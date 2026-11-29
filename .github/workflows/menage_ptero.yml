@@ -6,6 +6,8 @@
 # 2. Règle trois lignes du server.properties du Ptero (la mise en ligne ne l'envoie jamais) : rate-limit=1000,
 #    enable-query=false, entity-broadcast-range-percentage=80 ; l'ancien fichier est gardé à côté
 #    (server.properties.avant_menage). Pris en compte au prochain redémarrage.
+# 3. Avec la case « dynmap » : efface /dynmap (retiré du serveur), en dernier et borné à 70 min ; un lancement
+#    suivant reprend là où il s'est arrêté (le 29/11, 1 h n'a pas suffi). Sans risque serveur allumé (plus lu par aucun mod).
 # Pseudos, adresses et secrets jamais écrits dans le journal (dépôt public).
 name: Ménage du Ptero
 
@@ -16,6 +18,10 @@ on:
         description: "Phrase à taper pour lancer : SUPPRIMER LES VIEILLES COPIES"
         type: string
         default: ""
+      dynmap:
+        description: "Effacer aussi /dynmap (des millions de petits fichiers : peut demander plusieurs lancements)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -29,7 +35,7 @@ jobs:
     if: github.ref == 'refs/heads/main' && inputs.confirmation == 'SUPPRIMER LES VIEILLES COPIES'
     runs-on: ubuntu-latest
     environment: production
-    timeout-minutes: 90
+    timeout-minutes: 100
     env:
       PTERO_SFTP_HOST: ${{ secrets.PTERO_SFTP_HOST }}
       PTERO_SFTP_PORT: ${{ secrets.PTERO_SFTP_PORT }}
@@ -73,8 +79,7 @@ jobs:
           /dayz_map/dimensions/crac/bases_ancien_2026-10-16_22h17
           /dayz_map/dimensions/heralisz_matchs
           /tacz_backup
-          /limitless_vehicle_backup
-          /dynmap"
+          /limitless_vehicle_backup"
           {
             echo "## Vieilles copies supprimées"
             echo '```'
@@ -125,3 +130,17 @@ jobs:
           l "put -O / server.properties.avant_menage; put -O / server.properties" > /dev/null
           echo "server.properties réglé (ancien fichier gardé : server.properties.avant_menage) ; pris en compte au prochain redémarrage." \
             | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Effacer /dynmap (case cochée)
+        if: inputs.dynmap
+        timeout-minutes: 70
+        continue-on-error: true
+        run: |
+          R="$LFTP_SSH set net:max-retries 3; set net:timeout 60;"
+          l() { lftp -u "$PTERO_SFTP_USER,$PTERO_SFTP_PASSWORD" -p "$PTERO_PORT" "sftp://$PTERO_HOTE" -e "$R $1; bye"; }
+          if l "cls -d /dynmap" > /dev/null 2>&1; then
+            if l "rm -r /dynmap" > /dev/null 2>&1; then r="supprimé : /dynmap"; else r="ÉCHEC : /dynmap"; fi
+          else
+            r="absent : /dynmap"
+          fi
+          echo "$r" | tee -a "$GITHUB_STEP_SUMMARY"
