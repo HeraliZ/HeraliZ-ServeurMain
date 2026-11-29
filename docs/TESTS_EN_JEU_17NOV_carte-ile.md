@@ -2595,3 +2595,13 @@ Nouvel outil `.github/workflows/menage_ptero.yml` (« Ménage du Ptero », seule
   au nom masqué n'est PAS touché (inconnu : peut-être une sauvegarde du propriétaire) ;
 - règle le server.properties du Ptero : `rate-limit=1000`, `enable-query=false`, `entity-broadcast-range-percentage=80`
   (ancien fichier gardé : `server.properties.avant_menage`) ; même chose dans le dépôt.
+
+Résultat (29/11 au soir) :
+- supprimés : les 2 vieux mondes d'octobre, les 2 anciens mondes des bases, les anciennes arènes, `tacz_backup`,
+  `limitless_vehicle_backup`, `.bash_history` ;
+- `dynmap` : des millions de petits fichiers, pas fini en 1 h (effacé en partie). Il est passé dans une étape à part
+  (case « dynmap » de l'outil, 70 min au plus, un nouveau lancement reprend où il s'est arrêté), ou plus simple :
+  le supprimer depuis le gestionnaire de fichiers du panel Ptero (le panel efface sur la machine même, bien plus vite) ;
+  sans risque serveur allumé : plus aucun mod ne le lit ;
+- server.properties du Ptero : `rate-limit` 0 → 1000, `enable-query` true → false,
+  `entity-broadcast-range-percentage` 100 → 80 ; pris en compte au redémarrage qui a suivi.
