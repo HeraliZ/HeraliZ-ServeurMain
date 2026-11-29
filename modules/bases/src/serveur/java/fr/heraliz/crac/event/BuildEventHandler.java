@@ -75,6 +75,23 @@ public class BuildEventHandler {
                     StructureService.remove(sl, piece, StructureService.Cause.ADMIN);
                 }
                 event.setCanceled(true);
+                // 27/11 : au tick suivant (après l'accusé de la prédiction du joueur), la case et ses voisines renvoyées
+                // telles quelles, pièces restantes comprises (sinon un trou peut rester chez lui)
+                if (player instanceof ServerPlayer sp) {
+                    BlockPos centre = pos.immutable();
+                    sl.getServer().tell(new net.minecraft.server.TickTask(sl.getServer().getTickCount() + 1, () -> {
+                        for (BlockPos q : BlockPos.betweenClosed(centre.offset(-1, -1, -1), centre.offset(1, 1, 1))) {
+                            sp.connection.send(new net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket(sl, q));
+                            BlockEntity be2 = sl.getBlockEntity(q);
+                            if (be2 != null) {
+                                Packet<ClientGamePacketListener> pkt2 = be2.getUpdatePacket();
+                                if (pkt2 != null) {
+                                    sp.connection.send(pkt2);
+                                }
+                            }
+                        }
+                    }));
+                }
             }
         } else if (isBuildBlock) {
             event.setCanceled(true);
@@ -337,6 +354,18 @@ public class BuildEventHandler {
                         event.setUseItem(Result.DENY);
                         player.displayClientMessage(Txt.red(item instanceof fr.heraliz.crac.item.ClaimBlockItem
                             ? "crac.claim.half_level" : "crac.placable.half_level"), true);
+                        PlacementSync.revert(player, sl, event.getPos(), event.getFace());
+                        return;
+                    }
+                    if (placesSomething(item) && item instanceof BlockItem hb2 && event.getFace() == Direction.UP
+                        && fr.heraliz.crac.block.Adosse.peutDescendre(hb2.getBlock())
+                        && StructureBlock.standIssue(sl, event.getPos()) == StructureBlock.StandIssue.HALF_LEVEL
+                        && sl.getBlockState(event.getPos().above()).getBlock() instanceof StructureBlock) {
+                        // 27/11 (retour du propriétaire : « si un sol est au-dessus, je ne peux rien poser ») : plancher à
+                        // mi-bloc avec un plancher juste au-dessus (posé sur un 2e demi-mur) : la case du coffre est déjà
+                        // celle du plancher du haut (une case ne tient qu'un bloc) ; avant, rien ne se passait, sans message
+                        event.setUseItem(Result.DENY);
+                        player.displayClientMessage(Txt.red("crac.placable.sous_plancher"), true);
                         PlacementSync.revert(player, sl, event.getPos(), event.getFace());
                         return;
                     }

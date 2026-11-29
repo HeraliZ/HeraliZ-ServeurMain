@@ -2541,3 +2541,8 @@ de l'événement de clic (`PlayerInteractEvent.getPlayer`), qui ne s'applique pa
 jamais levé. Corrigé : méthode propre à la pose ; pose refusée aussi par « construction interdite » (`canBuild`) prise en
 compte ; objet reconnu d'abord par l'objet tenu en main ; toute erreur du correctif écrite au journal (10 premières).
 Journal attendu après un essai : « refus de WorldGuard levé (clic, crac:claim_block) » puis « (pose, crac:claim_block) ».
+
+Fusion avec main (29/11) : une autre session avait fait CRac 1.38.16 à 1.38.21 (armoire posée par CRac lui-même,
+`PoseArmoire`, sans passer par WorldGuard). La pose des coffres et autres objets de base passait encore par
+`PoseBasesBukkit`, qui gardait l'erreur du joueur lu avec la méthode de l'événement de clic : corrigée ici (CRac
+1.38.22-beta). Le nom du joueur n'est plus écrit dans ces lignes du journal (le workflow « Journaux » est public).

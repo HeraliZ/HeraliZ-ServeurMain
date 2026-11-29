@@ -180,6 +180,10 @@ public final class PoseBasesBukkit {
     /**
      * HIGHEST : pose d'un objet de base refusée par une région (annulée, ou « construction interdite ») : levée, CRac la juge
      * ensuite (événements de Forge). L'objet est reconnu par l'objet tenu en main, sinon par le bloc posé.
+     * 27/11 (3e essai, journal du 27/11 : « clic » levé 10 fois, « pose » jamais) : pendant cet événement, Mohist (comme
+     * CraftBukkit) n'a pas encore écrit le bloc dans le monde (états capturés, écrits seulement si l'événement passe) : le
+     * bloc lu à cet endroit était de l'air, la pose restait refusée. Le bloc posé se lit maintenant sur l'objet tenu dans
+     * la main de l'événement (le bloc du monde reste lu en premier, si un jour il y est déjà).
      */
     private static void pose(Object ev) {
         try {
