@@ -2566,6 +2566,14 @@ codés ». Quatre relectures (calcul du serveur, images par seconde, bugs depuis
 - **Réglages sans effet sur le jeu** : journal d'AuthMe au niveau INFO (FINE écrivait beaucoup, sans rotation), LiteBans
   ne cherche plus ses mises à jour au démarrage, plus aucune chauve-souris (`bukkit.yml` : ambient 0).
 
+- **Bases** (CRac 1.38.23-beta, relecture des bugs) : la levée du refus de WorldGuard levait aussi le refus d'**AuthMe**
+  pour un joueur pas encore connecté (/login) : avec un pseudo pris, sans mot de passe, on pouvait poser des objets de base
+  et l'armoire avec l'inventaire du compte. Plus rien n'est levé tant qu'AuthMe ne dit pas « connecté ». Pose de
+  l'armoire par CRac (`PoseArmoire`, autre session) : seulement quand on vise une pièce de base (avant, tout clic droit
+  avec l'armoire en main était pris : portes et coffres ne s'ouvraient plus, « une par clan » en boucle dans le chat) ;
+  refusée à terre, l'inventaire mis de côté par le ClashWar et sur un plancher posé sur des demi-murs ; après une erreur
+  pendant la pose, le monde ne reste plus en « capture des blocs ».
+
 À tester en jeu :
 - [ ] `/recolte info` après 20 min de jeu : bien plus de ressources posées qu'avant (avant : ~150) ;
 - [ ] icône du micro et arbres à abattre : comme avant.

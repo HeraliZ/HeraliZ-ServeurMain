@@ -51,6 +51,10 @@ public final class PoseBasesBukkit {
     /** Erreurs notées au journal (les premières seulement). */
     private static int erreurs;
     private static Object resultatDefaut, resultatRefus, resultatPermis;
+    /** AuthMe (29/11) : l'API et sa méthode « connecté », null si AuthMe n'est pas là ; getPlayer(UUID) de Bukkit. */
+    private static Object authMe;
+    private static Method estConnecte, bukkitJoueur;
+    private static boolean authMePresent;
 
     private PoseBasesBukkit() {
     }
@@ -134,11 +138,61 @@ public final class PoseBasesBukkit {
             // ignoreCancelled = false : c'est justement l'événement refusé par WorldGuard qu'on veut voir
             enregistrer.invoke(pm, interaction, e, haute, exec, proprio, false);
             enregistrer.invoke(pm, pose, e, haute, exec, proprio, false);
+            brancherAuthMe(bukkit, pm);
             fini = true;
             Crac.LOGGER.info("[CRac] objets de base : poses jugées par CRac, pas par les régions de WorldGuard (armoire, objets de base)");
         } catch (Throwable ex) {
             fini = true;
             Crac.LOGGER.warn("[CRac] objets de base : correctif WorldGuard impossible à brancher ({})", ex.toString());
+        }
+    }
+
+    /**
+     * AuthMe (29/11, audit des bugs) : lever le refus d'une région levait aussi celui d'AuthMe pour un joueur pas encore
+     * connecté (/login) : avec un pseudo pris, sans mot de passe, on posait des objets de base avec l'inventaire du compte.
+     * Rien n'est levé, ni l'armoire posée par {@link PoseArmoire}, tant qu'AuthMe ne dit pas « connecté ». AuthMe présent
+     * mais illisible : rien n'est levé (prudence).
+     */
+    private static void brancherAuthMe(Class<?> bukkit, Object pm) {
+        try {
+            bukkitJoueur = bukkit.getMethod("getPlayer", UUID.class);
+            Object plugin = pm.getClass().getMethod("getPlugin", String.class).invoke(pm, "AuthMe");
+            if (plugin == null) return;
+            authMePresent = true;
+            Class<?> api = Class.forName("fr.xephi.authme.api.v3.AuthMeApi", true, plugin.getClass().getClassLoader());
+            Object instance = api.getMethod("getInstance").invoke(null);
+            for (Method m : api.getMethods()) {
+                if (m.getName().equals("isAuthenticated") && m.getParameterCount() == 1) {
+                    authMe = instance;
+                    estConnecte = m;
+                }
+            }
+        } catch (Throwable ex) {
+            Crac.LOGGER.warn("[CRac] objets de base : AuthMe illisible, aucun refus levé ({})", ex.toString());
+        }
+    }
+
+    /** Le joueur Bukkit {@code bp} s'est connecté à AuthMe (vrai sans AuthMe). */
+    private static boolean authentifie(Object bp) {
+        if (!authMePresent) return true;
+        if (estConnecte == null || bp == null) return false;
+        try {
+            return Boolean.TRUE.equals(estConnecte.invoke(authMe, bp));
+        } catch (Throwable ex) {
+            erreur("AuthMe", ex);
+            return false;
+        }
+    }
+
+    /** Pour {@link PoseArmoire} : le joueur s'est connecté à AuthMe (vrai sans Bukkit ni AuthMe). */
+    static boolean authentifie(ServerPlayer sp) {
+        if (!fini) brancher(sp.server);
+        if (!authMePresent) return true;
+        try {
+            return bukkitJoueur != null && authentifie(bukkitJoueur.invoke(null, sp.getUUID()));
+        } catch (Throwable ex) {
+            erreur("AuthMe", ex);
+            return false;
         }
     }
 
@@ -158,7 +212,9 @@ public final class PoseBasesBukkit {
         try {
             if (!(getAction.invoke(ev) instanceof Enum<?> action) || !"RIGHT_CLICK_BLOCK".equals(action.name())) return;
             if (useItemInHand.invoke(ev) != resultatRefus && useInteractedBlock.invoke(ev) != resultatRefus) return;
-            ServerPlayer sp = joueur(getPlayer.invoke(ev));
+            Object bp = getPlayer.invoke(ev);
+            if (!authentifie(bp)) return;
+            ServerPlayer sp = joueur(bp);
             if (sp == null || sp.isSpectator()) return;
             InteractionHand main = getHand.invoke(ev) instanceof Enum<?> h && "OFF_HAND".equals(h.name())
                     ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
@@ -190,7 +246,9 @@ public final class PoseBasesBukkit {
             boolean annulee = Boolean.TRUE.equals(isCancelled.invoke(ev));
             boolean permise = Boolean.TRUE.equals(canBuild.invoke(ev));
             if (!annulee && permise) return;
-            ServerPlayer sp = joueur(getPlayerPose.invoke(ev));
+            Object bp = getPlayerPose.invoke(ev);
+            if (!authentifie(bp)) return;
+            ServerPlayer sp = joueur(bp);
             if (sp == null || sp.isSpectator()) return;
             ServerLevel sl = sp.serverLevel();
             Block bloc = null;

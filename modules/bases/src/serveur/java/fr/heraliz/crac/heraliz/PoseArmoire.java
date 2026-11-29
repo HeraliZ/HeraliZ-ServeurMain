@@ -43,6 +43,13 @@ public final class PoseArmoire {
         if (!(e.getItemStack().getItem() instanceof ClaimBlockItem)) {
             return;
         }
+        // 29/11 (audit des bugs) : seulement une armoire visée sur une pièce de base (l'armoire se pose sur une fondation) :
+        // avant, tout clic droit avec l'armoire en main était pris (porte, coffre, armoire ne s'ouvraient plus, « une par
+        // clan » en boucle dans le chat en gardant le clic enfoncé) ; et jamais pour un joueur pas encore connecté à AuthMe
+        if (!(p.serverLevel().getBlockState(e.getPos()).getBlock() instanceof fr.heraliz.crac.build.world.StructureBlock)
+            || !PoseBasesBukkit.authentifie(p)) {
+            return;
+        }
         e.setCanceled(true);
         e.setCancellationResult(InteractionResult.SUCCESS);
         InteractionHand main = e.getHand();
@@ -64,6 +71,18 @@ public final class PoseArmoire {
         if (p.getEyePosition().distanceToSqr(vise.getLocation()) > 6.0 * 6.0) {
             return;
         }
+        // 29/11 (audit des bugs) : le clic étant pris avant eux, les refus des autres écouteurs sont refaits ici : à terre
+        // (Réanimation), inventaire mis de côté par le ClashWar, plancher posé sur des demi-murs (aucune case libre)
+        if (fr.heraliz.noyau.api.ATerre.aTerre(p) || fr.heraliz.noyau.api.Matchs.inventaireRetenu(p)) {
+            return;
+        }
+        ServerLevel sl = (ServerLevel) p.level();
+        if (vise.getDirection() == net.minecraft.core.Direction.UP
+            && fr.heraliz.crac.build.world.StructureBlock.standIssue(sl, vise.getBlockPos())
+                == fr.heraliz.crac.build.world.StructureBlock.StandIssue.HALF_LEVEL) {
+            p.displayClientMessage(Txt.red("crac.claim.half_level"), true);
+            return;
+        }
         boolean avant = p.getAbilities().mayBuild;
         p.getAbilities().mayBuild = true;
         try {
@@ -71,6 +90,11 @@ public final class PoseArmoire {
             Crac.LOGGER.info("[CRac] armoire de {} : pose prise par CRac ({})", p.getGameProfile().getName(), r);
         } catch (RuntimeException ex) {
             Crac.LOGGER.warn("[CRac] armoire de {} : pose impossible ({})", p.getGameProfile().getName(), ex.toString());
+            // 29/11 (audit des bugs) : une erreur au milieu de la pose de Forge laissait le monde en « capture des blocs »
+            // (plus aucun bloc envoyé aux joueurs, mémoire qui se remplit)
+            ServerLevel sl = (ServerLevel) p.level();
+            sl.captureBlockSnapshots = false;
+            sl.capturedBlockSnapshots.clear();
         } finally {
             p.getAbilities().mayBuild = avant;
         }
