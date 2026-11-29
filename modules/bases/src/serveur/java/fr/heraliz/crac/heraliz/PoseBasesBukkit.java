@@ -47,7 +47,9 @@ public final class PoseBasesBukkit {
     private static MinecraftServer serveur;
     private static Method getPlayer, getUniqueId, getAction, getHand, useItemInHand, setUseItemInHand, setUseInteractedBlock,
             useInteractedBlock, getClickedBlock;
-    private static Method getBlockPlaced, getX, getY, getZ, setCancelled, setBuild, isCancelled;
+    private static Method getBlockPlaced, getX, getY, getZ, setCancelled, setBuild, isCancelled, canBuild, getPlayerPose, getHandPose;
+    /** Erreurs notées au journal (les premières seulement). */
+    private static int erreurs;
     private static Object resultatDefaut, resultatRefus, resultatPermis;
 
     private PoseBasesBukkit() {
@@ -99,6 +101,11 @@ public final class PoseBasesBukkit {
             setCancelled = pose.getMethod("setCancelled", boolean.class);
             setBuild = pose.getMethod("setBuild", boolean.class);
             isCancelled = pose.getMethod("isCancelled");
+            canBuild = pose.getMethod("canBuild");
+            // 29/11 : la méthode du joueur propre à BlockPlaceEvent (celle de PlayerInteractEvent ne s'y applique pas :
+            // « object is not an instance of declaring class », la pose n'était jamais levée)
+            getPlayerPose = pose.getMethod("getPlayer");
+            getHandPose = pose.getMethod("getHand");
             getX = bloc.getMethod("getX");
             getY = bloc.getMethod("getY");
             getZ = bloc.getMethod("getZ");
@@ -166,26 +173,45 @@ public final class PoseBasesBukkit {
             setUseItemInHand.invoke(ev, resultatPermis);
             noter("clic", bi.getBlock());
         } catch (Throwable ex) {
-            Crac.LOGGER.debug("[CRac] objets de base : clic Bukkit illisible ({})", ex.toString());
+            erreur("clic", ex);
         }
     }
 
-    /** HIGHEST : pose d'un objet de base refusée par une région : levée, CRac la juge ensuite (événements de Forge). */
+    /**
+     * HIGHEST : pose d'un objet de base refusée par une région (annulée, ou « construction interdite ») : levée, CRac la juge
+     * ensuite (événements de Forge). L'objet est reconnu par l'objet tenu en main, sinon par le bloc posé.
+     */
     private static void pose(Object ev) {
         try {
-            if (!Boolean.TRUE.equals(isCancelled.invoke(ev))) return;
-            ServerPlayer sp = joueur(getPlayer.invoke(ev));
+            boolean annulee = Boolean.TRUE.equals(isCancelled.invoke(ev));
+            boolean permise = Boolean.TRUE.equals(canBuild.invoke(ev));
+            if (!annulee && permise) return;
+            ServerPlayer sp = joueur(getPlayerPose.invoke(ev));
             if (sp == null || sp.isSpectator()) return;
-            Object b = getBlockPlaced.invoke(ev);
-            BlockPos pos = new BlockPos((int) getX.invoke(b), (int) getY.invoke(b), (int) getZ.invoke(b));
             ServerLevel sl = sp.serverLevel();
-            if (objetDeBase(sl, sl.getBlockState(pos).getBlock())) {
-                setCancelled.invoke(ev, false);
-                setBuild.invoke(ev, true);
-                noter("pose", sl.getBlockState(pos).getBlock());
+            Block bloc = null;
+            InteractionHand main = getHandPose.invoke(ev) instanceof Enum<?> h && "OFF_HAND".equals(h.name())
+                    ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
+            if (sp.getItemInHand(main).getItem() instanceof BlockItem bi && objetDeBase(sl, bi.getBlock())) {
+                bloc = bi.getBlock();
+            } else {
+                Object b = getBlockPlaced.invoke(ev);
+                Block pose = sl.getBlockState(new BlockPos((int) getX.invoke(b), (int) getY.invoke(b), (int) getZ.invoke(b))).getBlock();
+                if (objetDeBase(sl, pose)) bloc = pose;
             }
+            if (bloc == null) return;
+            setCancelled.invoke(ev, false);
+            setBuild.invoke(ev, true);
+            noter("pose", bloc);
         } catch (Throwable ex) {
-            Crac.LOGGER.debug("[CRac] objets de base : pose Bukkit illisible ({})", ex.toString());
+            erreur("pose", ex);
+        }
+    }
+
+    private static void erreur(String quoi, Throwable ex) {
+        if (erreurs < 10) {
+            erreurs++;
+            Crac.LOGGER.warn("[CRac] objets de base : {} Bukkit illisible ({})", quoi, ex.toString());
         }
     }
 

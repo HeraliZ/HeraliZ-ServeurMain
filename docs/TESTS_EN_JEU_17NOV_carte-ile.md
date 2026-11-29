@@ -2531,3 +2531,13 @@ base : refus de WorldGuard levé (clic, …) » pour les 20 premiers.
 
 Mise en ligne du 2e essai (accord du propriétaire, 25/11) : redémarrage, serveur reparti à 13 h 37 (heure UTC), aucune
 erreur Java.
+
+### 64 ter. 3e essai (29/11, CRac 1.38.16-beta)
+
+Toujours refusé après le 2e essai. Journal du 27/11 : « refus de WorldGuard levé (clic, crac:claim_block) » deux fois,
+mais jamais « (pose, …) ». Cause : une erreur dans le correctif lui-même : à la pose, le joueur était lu avec la méthode
+de l'événement de clic (`PlayerInteractEvent.getPlayer`), qui ne s'applique pas à l'événement de pose
+(`BlockPlaceEvent`) : erreur à chaque pose, rattrapée en silence (journal en mode débogage), et le refus de WorldGuard
+jamais levé. Corrigé : méthode propre à la pose ; pose refusée aussi par « construction interdite » (`canBuild`) prise en
+compte ; objet reconnu d'abord par l'objet tenu en main ; toute erreur du correctif écrite au journal (10 premières).
+Journal attendu après un essai : « refus de WorldGuard levé (clic, crac:claim_block) » puis « (pose, crac:claim_block) ».
