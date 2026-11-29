@@ -2579,3 +2579,19 @@ codés ». Quatre relectures (calcul du serveur, images par seconde, bugs depuis
 - [ ] icône du micro et arbres à abattre : comme avant.
 
 Pas testé : tout en jeu.
+
+### 65 bis. Choix du propriétaire (29/11) et ménage du Ptero
+
+Choix : mise en ligne oui ; ménage du Ptero « force la suppression, supprime toi » ; server.properties « tu peux pas le
+faire ? » ; zombies, balles et véhicules vus d'un peu moins loin : oui ; distance de vue : reste à 8 ; joueurs inactifs :
+non ; bruit des tirs : reste à 256.
+
+Nouvel outil `.github/workflows/menage_ptero.yml` (« Ménage du Ptero », seulement à la main, depuis main, phrase
+« SUPPRIMER LES VIEILLES COPIES ») :
+- supprime la liste exacte relevée le 29/11 : `dayz_map_ancien_2026-10-11_00h46` (5,9 Go), `dayz_map_echec_2026-10-11_00h11`,
+  `dayz_map/dimensions/crac/bases_ancien_2026-10-21_23h35` et `…_2026-10-16_22h17`, `dayz_map/dimensions/heralisz_matchs`
+  (anciennes arènes : plus aucun mod ne déclare ce monde), `tacz_backup`, `limitless_vehicle_backup`, `dynmap`,
+  `.bash_history` ; jamais le monde en service ni `/heralisz_matchs` (relu par le ClashWar). Le dossier d'environ 1,3 Go
+  au nom masqué n'est PAS touché (inconnu : peut-être une sauvegarde du propriétaire) ;
+- règle le server.properties du Ptero : `rate-limit=1000`, `enable-query=false`, `entity-broadcast-range-percentage=80`
+  (ancien fichier gardé : `server.properties.avant_menage`) ; même chose dans le dépôt.
