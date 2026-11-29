@@ -92,7 +92,6 @@ public final class PoseArmoire {
             Crac.LOGGER.warn("[CRac] armoire de {} : pose impossible ({})", p.getGameProfile().getName(), ex.toString());
             // 29/11 (audit des bugs) : une erreur au milieu de la pose de Forge laissait le monde en « capture des blocs »
             // (plus aucun bloc envoyé aux joueurs, mémoire qui se remplit)
-            ServerLevel sl = (ServerLevel) p.level();
             sl.captureBlockSnapshots = false;
             sl.capturedBlockSnapshots.clear();
         } finally {
