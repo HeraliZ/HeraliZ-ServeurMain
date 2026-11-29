@@ -2546,3 +2546,6 @@ Fusion avec main (29/11) : une autre session avait fait CRac 1.38.16 à 1.38.21 
 `PoseArmoire`, sans passer par WorldGuard). La pose des coffres et autres objets de base passait encore par
 `PoseBasesBukkit`, qui gardait l'erreur du joueur lu avec la méthode de l'événement de clic : corrigée ici (CRac
 1.38.22-beta). Le nom du joueur n'est plus écrit dans ces lignes du journal (le workflow « Journaux » est public).
+
+Mise en ligne de CRac 1.38.22-beta (accord du propriétaire, 29/11) : redémarrage, serveur reparti à 17 h 22 (heure UTC),
+aucune erreur Java.
