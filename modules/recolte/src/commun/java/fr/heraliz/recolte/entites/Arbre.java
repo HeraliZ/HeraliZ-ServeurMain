@@ -108,12 +108,28 @@ public class Arbre extends RessourceEntite {
     /** Ce que le joueur voit : le feuillage déborde du tronc, et l'arbre qui tombe s'étend sur toute sa hauteur. */
     @Override
     public AABB getBoundingBoxForCulling() {
-        double x = getX(), y = getY(), z = getZ(), h = HAUTEUR[espece()] + 1.0;
-        if (debout()) {
-            return new AABB(x - 3.5, y - 1.0, z - 3.5, x + 3.5, y + h, z + 3.5);
+        // 29/11 (audit FPS) : boîte gardée tant que l'arbre ne bouge ni ne change (avant : une nouvelle par image et par arbre)
+        double x = getX(), y = getY(), z = getZ();
+        int esp = espece();
+        boolean dr = debout();
+        if (boiteCulling != null && x == boiteX && y == boiteY && z == boiteZ && esp == boiteEspece && dr == boiteDebout) {
+            return boiteCulling;
         }
-        return new AABB(x - h - 3.5, y - 1.0, z - h - 3.5, x + h + 3.5, y + h, z + h + 3.5);
+        double h = HAUTEUR[esp] + 1.0;
+        boiteCulling = dr ? new AABB(x - 3.5, y - 1.0, z - 3.5, x + 3.5, y + h, z + 3.5)
+                : new AABB(x - h - 3.5, y - 1.0, z - h - 3.5, x + h + 3.5, y + h, z + h + 3.5);
+        boiteX = x;
+        boiteY = y;
+        boiteZ = z;
+        boiteEspece = esp;
+        boiteDebout = dr;
+        return boiteCulling;
     }
+
+    private AABB boiteCulling;
+    private double boiteX, boiteY, boiteZ;
+    private int boiteEspece;
+    private boolean boiteDebout;
 
     @Override
     public boolean shouldRenderAtSqrDistance(double distance2) {

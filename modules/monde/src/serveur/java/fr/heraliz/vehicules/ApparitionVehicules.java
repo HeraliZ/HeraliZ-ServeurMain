@@ -263,7 +263,15 @@ public final class ApparitionVehicules {
             pd.remove(ESSENCE);
         }
         if (e.level() instanceof ServerLevel l) {
-            Registre.de(l.getServer()).vu(e.getUUID(), e.getBlockX(), e.getBlockZ(), System.currentTimeMillis());
+            Registre reg = Registre.de(l.getServer());
+            long now = System.currentTimeMillis();
+            if (!reg.connu(e.getUUID())) {
+                // 29/11 (audit) : véhicule « oublié » (pas revu depuis oubli_jours) qui revient : il compte de nouveau, sinon le
+                // maximum laissait le vrai nombre de véhicules monter peu à peu ; il n'est jamais retiré (coffre, joueurs)
+                reg.ajouter(e.getUUID(), e.getBlockX(), e.getBlockZ(), now);
+            } else {
+                reg.vu(e.getUUID(), e.getBlockX(), e.getBlockZ(), now);
+            }
         }
     }
 
@@ -333,6 +341,10 @@ public final class ApparitionVehicules {
         void ajouter(UUID id, int x, int z, long now) {
             vehicules.put(id, new long[]{x, z, now});
             setDirty();
+        }
+
+        boolean connu(UUID id) {
+            return vehicules.containsKey(id);
         }
 
         void retirer(UUID id) {

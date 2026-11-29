@@ -53,6 +53,8 @@ public final class Apparition {
     private static final long TOUR_MIN_MS = 2_000L;
     /** Une place posée dont l'entité manque dans son coin de carte chargé depuis ce temps est libérée (ms). */
     private static final long ABSENTE_MS = 60_000L;
+    /** Places en attente regardées au plus par tick sans vrai travail (coin de carte pas chargé, joueur trop près...). */
+    private static final int PASSEES_MAX = 256;
 
     private static int curseur, curseurPosees, ticksMaintenance, examinees;
     private static long debutTourMs, prochainTravailMs, prochainePreteMs;
@@ -138,6 +140,7 @@ public final class Apparition {
             prochainePreteMs = Long.MAX_VALUE;
             changement = false;
         }
+        int passees = 0;
         while (curseur < liste.size()) {
             Places.Place p = liste.get(curseur++);
             if (p.etat != Places.ATTENTE) {
@@ -148,22 +151,31 @@ public final class Apparition {
                 continue;
             }
             examinees++;
-            examiner(s, monde(s), pl, p, now);
-            return;
+            // 29/11 (audit de perf) : une place dont le coin de carte n'est pas chargé ne coûte qu'un coup d'œil ; avant, elle
+            // prenait le tick entier (une place par tick) et un tour de ~3 000 places durait 2 à 2,5 min : un joueur qui
+            // passait près d'une place était presque toujours manqué (150 ressources posées sur 1 584). Jusqu'à
+            // PASSEES_MAX coups d'œil par tick, le tick s'arrête au premier vrai travail (contrôles, pose, nouveau tirage).
+            if (examiner(s, monde(s), pl, p, now) || ++passees >= PASSEES_MAX) {
+                return;
+            }
         }
         // fin du tour : le suivant quand une place sera prête, ou dans 2 s si certaines attendent leur coin de carte
         curseur = 0;
         prochainTravailMs = changement ? 0L : examinees > 0 ? debutTourMs + TOUR_MIN_MS : prochainePreteMs;
     }
 
-    /** Une place prête : coin de carte chargé par un joueur, personne trop près, puis contrôles et pose. */
-    private static void examiner(MinecraftServer s, ServerLevel l, Places pl, Places.Place p, long now) {
+    /**
+     * Une place prête : coin de carte chargé par un joueur, personne trop près, puis contrôles et pose. Rend vrai si un vrai
+     * travail a été fait (contrôles, pose ou nouveau tirage), faux pour une place qui attend encore (coup d'œil sans coût).
+     */
+    private static boolean examiner(MinecraftServer s, ServerLevel l, Places pl, Places.Place p, long now) {
         Reglages r = Reglages.get();
         if (!Terrain.Lecteur.charge(l, p.x, p.z)) {
             if (now - Math.max(p.depuis, p.prete) > r.attenteMaxMs()) {
                 tirer(l, pl, p, r);   // un coin où personne ne va : ailleurs (aucun tronçon chargé pour ça)
+                return true;
             }
-            return;
+            return false;
         }
         double cx = p.x + 0.5, cz = p.z + 0.5;
         double pres = (double) r.distanceJoueurs * r.distanceJoueurs;
@@ -174,18 +186,18 @@ public final class Apparition {
         for (ServerPlayer j : l.players()) {
             double dx = j.getX() - cx, dz = j.getZ() - cz, d2 = dx * dx + dz * dz;
             if (d2 < pres) {
-                return;   // quelqu'un la verrait apparaître : plus tard
+                return false;   // quelqu'un la verrait apparaître : plus tard
             }
             if (d2 <= vue) {
                 parUnJoueur = true;
             }
         }
         if (!parUnJoueur) {
-            return;
+            return false;
         }
         Terrain.Lecteur lc = Terrain.Lecteur.prendre(l, p.x, p.z, Terrain.rayonTroncons(r));
         if (lc == null) {
-            return;   // un tronçon voisin pas encore chargé : plus tard
+            return false;   // un tronçon voisin pas encore chargé : plus tard
         }
         controles++;
         double[] y = new double[1];
@@ -193,13 +205,14 @@ public final class Apparition {
         if (refus >= 0) {
             REFUS[refus]++;
             tirer(l, pl, p, r);
-            return;
+            return true;
         }
         if (poser(l, pl, p, p.x + 0.5, y[0], p.z + 0.5, l.getRandom().nextFloat() * 360.0F) != null) {
             posees++;
         } else {
             tirer(l, pl, p, r);
         }
+        return true;
     }
 
     /** Une place posée par seconde, à tour de rôle : son entité est-elle toujours là ? */

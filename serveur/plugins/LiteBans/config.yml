@@ -406,6 +406,6 @@ disable_login_ban_check: false
 disable_login_ban_check_servers: []
 
 # If enabled, LiteBans will notify you when an update is available.
-update_check: true
+update_check: false
 
 debug_level: 0

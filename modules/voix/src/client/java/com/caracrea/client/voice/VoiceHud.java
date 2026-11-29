@@ -179,9 +179,15 @@ public final class VoiceHud {
         }
     }
 
+    /** Textures déjà lissées (oubliées avec elles quand le jeu les remplace). */
+    private static final java.util.Set<Object> FILTREES = java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
+
     /** Une couche de l'icône, teintée {@code rgb}, opacité {@code a}, lissée (filtre linéaire de la texture). */
     private static void dessiner(GuiGraphics g, ResourceLocation tex, int x, int y, int rgb, float a) {
-        Minecraft.getInstance().getTextureManager().getTexture(tex).setFilter(true, false);
+        // 29/11 (audit FPS) : filtre réglé une seule fois par texture (avant : 4 à 6 fois par image, avec une liaison de
+        // texture chaque fois) ; une texture rechargée (F3+T, packs) est un nouvel objet : réglée de nouveau
+        net.minecraft.client.renderer.texture.AbstractTexture t = Minecraft.getInstance().getTextureManager().getTexture(tex);
+        if (FILTREES.add(t)) t.setFilter(true, false);
         RenderSystem.enableBlend();
         RenderSystem.setShaderColor(((rgb >> 16) & 0xFF) / 255f, ((rgb >> 8) & 0xFF) / 255f, (rgb & 0xFF) / 255f, a);
         g.blit(tex, x, y, ICONE_L, ICONE_H, 0, 0, TEX_L, TEX_H, TEX_L, TEX_H);

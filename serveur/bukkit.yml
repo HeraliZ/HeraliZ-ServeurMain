@@ -16,7 +16,7 @@ spawn-limits:
   water-animals: 0
   water-ambient: 0
   water-underground-creature: 0
-  ambient: 15
+  ambient: 0
 chunk-gc:
   period-in-ticks: 1200
 ticks-per:
@@ -25,6 +25,6 @@ ticks-per:
   water-spawns: 0
   water-ambient-spawns: 0
   water-underground-creature-spawns: 1
-  ambient-spawns: 1
+  ambient-spawns: 0
   autosave: 12000
 aliases: now-in-commands.yml

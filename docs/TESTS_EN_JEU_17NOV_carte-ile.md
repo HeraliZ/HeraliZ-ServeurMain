@@ -2549,3 +2549,25 @@ Fusion avec main (29/11) : une autre session avait fait CRac 1.38.16 à 1.38.21 
 
 Mise en ligne de CRac 1.38.22-beta (accord du propriétaire, 29/11) : redémarrage, serveur reparti à 17 h 22 (heure UTC),
 aucune erreur Java.
+
+## 65. Dernier tour d'optimisation avant l'ouverture (29/11)
+
+Demande du propriétaire : « un dernier tour global : tout parfaitement opti, le Ptero propre et léger, tous les mods bien
+codés ». Quatre relectures (calcul du serveur, images par seconde, bugs depuis le 23/11, réglages et Ptero). Corrigé :
+- **Récolte** (Récolte 1.1.3, `Apparition`) : une place qui attend un coin de carte pas chargé ne coûtait qu'un coup d'œil
+  mais prenait le tick entier (une place par tick : un tour de ~3 000 places durait 2 à 2,5 min, et un joueur qui passait
+  près d'une place était presque toujours manqué ; même cause que « 150 posées sur 1 584 »). Jusqu'à 256 coups d'œil par
+  tick, le tick s'arrête au premier vrai travail. Les arbres et les pierres devraient apparaître bien plus souvent autour
+  des joueurs.
+- **Véhicules** (Monde 1.4.3) : un véhicule apparu « oublié » (pas revu depuis 3 jours) qui revient compte de nouveau dans
+  le maximum de 40 (avant, le vrai nombre pouvait monter peu à peu).
+- **Images par seconde** : boîte de visibilité des arbres à abattre gardée au lieu d'être refaite à chaque image (Récolte) ;
+  texture de l'icône du micro réglée une seule fois au lieu de 4 à 6 fois par image (CaraCrea 1.7.5).
+- **Réglages sans effet sur le jeu** : journal d'AuthMe au niveau INFO (FINE écrivait beaucoup, sans rotation), LiteBans
+  ne cherche plus ses mises à jour au démarrage, plus aucune chauve-souris (`bukkit.yml` : ambient 0).
+
+À tester en jeu :
+- [ ] `/recolte info` après 20 min de jeu : bien plus de ressources posées qu'avant (avant : ~150) ;
+- [ ] icône du micro et arbres à abattre : comme avant.
+
+Pas testé : tout en jeu.
