@@ -1,7 +1,9 @@
 package fr.heraliz.casino.block.entity;
 
 import fr.heraliz.casino.block.DecorBlock;
+import fr.heraliz.casino.block.MachineBlock;
 import fr.heraliz.casino.decor.DecorType;
+import fr.heraliz.casino.machine.Footprint;
 import fr.heraliz.casino.registry.ModRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -135,6 +137,20 @@ public class DecorBlockEntity extends BlockEntity {
     @Override
     public AABB getRenderBoundingBox() {
         DecorType t = type();
+        // 23/12 : lampes de plafond (plus de 10 000 sur la carte) serrees sur leur bloc, 0,4 de marge pour le halo ; l'ancienne
+        // boite (3 x 4 x 3 blocs) traversait murs et plafonds : EntityCulling dessinait les lampes des pieces et etages voisins
+        switch (t) {
+            case AMPOULE, LAMPE, LUSTRE -> {
+                return new AABB(worldPosition).inflate(0.4);
+            }
+            case NEON_PLAFOND -> {
+                // deux blocs selon l'orientation ; le cone de lumiere descend 14 px sous le bloc
+                int[] c = Footprint.rotateCell(1, 0, 0, getBlockState().getValue(MachineBlock.FACING));
+                return new AABB(worldPosition).expandTowards(c[0], 0, c[2]).inflate(0.4).expandTowards(0, -0.5, 0);
+            }
+            default -> {
+            }
+        }
         int reach = t.footprint.reach() + (t.linked() ? DecorBlock.CHAIN_REACH : 0);
         return new AABB(worldPosition).inflate(reach, 1, reach).expandTowards(0, t.footprint.height(), 0);
     }

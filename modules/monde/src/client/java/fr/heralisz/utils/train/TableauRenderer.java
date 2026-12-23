@@ -29,6 +29,15 @@ public class TableauRenderer implements BlockEntityRenderer<TableauBlockEntity> 
 
     public TableauRenderer(BlockEntityRendererProvider.Context ctx) {}
 
+    /**
+     * 23/12 : EntityCulling ne le cache plus. Sa portée dépasse 64 blocs, et EntityCulling ne revoit plus un bloc au-delà de
+     * 64 : jugé caché de près, il restait invisible de loin, même en pleine vue.
+     */
+    @Override
+    public boolean shouldRenderOffScreen(TableauBlockEntity be) {
+        return true;
+    }
+
     @Override
     public int getViewDistance() {
         return 96;

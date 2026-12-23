@@ -17,11 +17,15 @@ import org.jetbrains.annotations.NotNull;
 
 @OnlyIn(Dist.CLIENT)
 public class IdleAnimationHandler {
+   /** HeraliZ (23/12) : dernier tick traité ; tout ce qui est lu ici ne change qu'une fois par tick, pas à chaque image. */
+   private static long dernierTick = Long.MIN_VALUE;
+
    @SubscribeEvent
    public static void onClientTick(RenderTickEvent event) {
       if (event.phase == Phase.END) {
          Minecraft mc = Minecraft.getInstance();
-         if (mc.level != null) {
+         if (mc.level != null && mc.level.getGameTime() != dernierTick) {
+            dernierTick = mc.level.getGameTime();
             for (AbstractClientPlayer clientPlayer : mc.level.players()) {
                // HeraliZ (14/10) : allongé (ramper, plongeon, Pose.SWIMMING hors de l'eau), les gestes debout de la mêlée
                // ne jouent pas sur un corps à plat (personnage tordu) : arrêtés comme sans arme de mêlée

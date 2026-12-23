@@ -192,25 +192,43 @@ public class BorneHologramme implements BlockEntityRenderer<BorneDepartEntite> {
         quad(vc, m, a, b, c, c, col, alpha);
     }
 
-    /** Trait lumineux de a à b : deux rubans croisés, dessinés des deux côtés. */
+    /** Trait lumineux de a à b : deux rubans croisés, dessinés des deux côtés (rien n'est alloué : 271 traits par image). */
     private static void segment(VertexConsumer vc, Matrix4f m, float ax, float ay, float az, float bx, float by, float bz,
                                 float largeur, float[] col, float alpha) {
-        Vector3f d = new Vector3f(bx - ax, by - ay, bz - az);
-        if (d.lengthSquared() < 1e-6f) {
+        float dx = bx - ax, dy = by - ay, dz = bz - az;
+        if (dx * dx + dy * dy + dz * dz < 1e-6f) {
             return;
         }
-        Vector3f u = new Vector3f(d).cross(0, 1, 0);
-        if (u.lengthSquared() < 1e-6f) {
-            u.set(1, 0, 0);
+        float ux = -dz, uz = dx, l = ux * ux + uz * uz;                 // d x (0, 1, 0)
+        if (l < 1e-6f) {
+            ux = 1f;
+            uz = 0f;
+            l = 1f;
         }
-        u.normalize(largeur);
-        Vector3f v = new Vector3f(d).cross(u).normalize(largeur);
-        for (Vector3f o : new Vector3f[]{u, v}) {
-            Vector3f p1 = new Vector3f(ax - o.x, ay - o.y, az - o.z), p2 = new Vector3f(ax + o.x, ay + o.y, az + o.z);
-            Vector3f p3 = new Vector3f(bx + o.x, by + o.y, bz + o.z), p4 = new Vector3f(bx - o.x, by - o.y, bz - o.z);
-            quad(vc, m, p1, p2, p3, p4, col, alpha);
-            quad(vc, m, p4, p3, p2, p1, col, alpha);
-        }
+        float k = largeur / Mth.sqrt(l);
+        ux *= k;
+        uz *= k;
+        float vx = dy * uz, vy = dz * ux - dx * uz, vz = -dy * ux;       // d x u
+        k = largeur / Mth.sqrt(vx * vx + vy * vy + vz * vz);
+        ruban(vc, m, ax, ay, az, bx, by, bz, ux, 0f, uz, col, alpha);
+        ruban(vc, m, ax, ay, az, bx, by, bz, vx * k, vy * k, vz * k, col, alpha);
+    }
+
+    /** Ruban de demi-largeur (ox, oy, oz) de a à b, des deux côtés. */
+    private static void ruban(VertexConsumer vc, Matrix4f m, float ax, float ay, float az, float bx, float by, float bz,
+                              float ox, float oy, float oz, float[] col, float alpha) {
+        sommet(vc, m, ax - ox, ay - oy, az - oz, col, alpha);
+        sommet(vc, m, ax + ox, ay + oy, az + oz, col, alpha);
+        sommet(vc, m, bx + ox, by + oy, bz + oz, col, alpha);
+        sommet(vc, m, bx - ox, by - oy, bz - oz, col, alpha);
+        sommet(vc, m, bx - ox, by - oy, bz - oz, col, alpha);
+        sommet(vc, m, bx + ox, by + oy, bz + oz, col, alpha);
+        sommet(vc, m, ax + ox, ay + oy, az + oz, col, alpha);
+        sommet(vc, m, ax - ox, ay - oy, az - oz, col, alpha);
+    }
+
+    private static void sommet(VertexConsumer vc, Matrix4f m, float x, float y, float z, float[] col, float alpha) {
+        vc.vertex(m, x, y, z).color(col[0], col[1], col[2], alpha).endVertex();
     }
 
     private static void quad(VertexConsumer vc, Matrix4f m, Vector3f a, Vector3f b, Vector3f c, Vector3f d, float[] col, float alpha) {

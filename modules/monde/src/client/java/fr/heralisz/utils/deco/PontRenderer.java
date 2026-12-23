@@ -192,14 +192,16 @@ public class PontRenderer implements BlockEntityRenderer<PontBlockEntity> {
         face(mx - T[0] * lh, my - T[1] * lh, mz - T[2] * lh, A, wh, nr, ep / 2, bT, u0, u1, vs0, vs1, li, false);
     }
 
+    /** Coins d'une face (une fois pour toutes : ce tableau était recréé pour chaque face, à chaque image). */
+    private static final float[][] COINS = {{-1, -1}, {1, -1}, {1, 1}, {-1, 1}};
+
     /**
      * Quad centré en (x, y, z), côtés A (demi-longueur ha) et B (demi-longueur hb) avec A x B = normale (sens
      * antihoraire vu de devant). u suit A (ou B si uSurB), v suit l'autre.
      */
     private void face(float x, float y, float z, float[] A, float ha, float[] B, float hb, float[] n,
                       float u0, float u1, float v0, float v1, int li, boolean uSurB) {
-        float[][] sg = {{-1, -1}, {1, -1}, {1, 1}, {-1, 1}};
-        for (float[] g : sg) {
+        for (float[] g : COINS) {
             float px = x + A[0] * ha * g[0] + B[0] * hb * g[1];
             float py = y + A[1] * ha * g[0] + B[1] * hb * g[1];
             float pz = z + A[2] * ha * g[0] + B[2] * hb * g[1];

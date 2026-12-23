@@ -59,6 +59,15 @@ public class EchelleRendu implements BlockEntityRenderer<EchelleBlockEntity> {
         }
     }
 
+    /**
+     * 23/12 : EntityCulling ne le cache plus. Sa portée dépasse 64 blocs, et EntityCulling ne revoit plus un bloc au-delà de
+     * 64 : jugé caché de près, il restait invisible de loin, même en pleine vue.
+     */
+    @Override
+    public boolean shouldRenderOffScreen(EchelleBlockEntity be) {
+        return true;
+    }
+
     /** Une échelle se voit de loin (étage d'une base pendant un raid). */
     @Override
     public int getViewDistance() {
