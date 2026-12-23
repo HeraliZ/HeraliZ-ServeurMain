@@ -33,8 +33,8 @@
   "reload": {
     "type": "magazine",
     "feed": {
-      "empty": 1.79,
-      "tactical": 2
+      "empty": 2.45,
+      "tactical": 2.01
     },
     "cooldown": {
       "empty": 3.04,
@@ -75,8 +75,7 @@
   },
   "allow_attachment_types": [
     "scope",
-    "muzzle",
-    "extended_mag"
+    "muzzle"
   ],
   "recoil": {
     "pitch": [
@@ -101,29 +100,16 @@
     "lie": 2,
     "aim": 0.14
   },
-  // 近战相关
   "melee": {
-    // 枪械距离参数，用来延升近战攻击范围
-    // 会与刺刀等配件的距离做加和
     "distance": 1,
-    // 使用时的冷却时间
-    // 会与刺刀等配件的冷却时间做加和
     "cooldown": 0.6,
-    // 默认近战数据，会被配件的数据替换掉
     "default": {
-      // 动画类型：没有枪托的为 melee_push，有枪托的为 melee_stock
       "animation_type": "melee_push",
-      // 刺刀距离参数，枪械里还有个刺刀攻击距离参数，两者做加和
       "distance": 1,
-      // 刺刀范围角度
       "range_angle": 40,
-      // 刺刀冷却时间，枪械里还有个刺刀冷却时间参数，两者做加和
       "cooldown": 0.2,
-      // 伤害值
       "damage": 1,
-      // 击退效果
       "knockback": 0.4,
-      // 前摇时长，单位：秒
       "prep": 0.1
     }
   },

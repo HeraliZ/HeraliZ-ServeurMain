@@ -958,7 +958,7 @@ public final class PosMap {
    }
 
    /** Enregistre les sommets émis par TaCZ (position dans le repère du modèle + UV). */
-   private static final class Recorder implements VertexConsumer {
+   private static final class Recorder implements ReleveSommets {
       private final List<Quad> out;
       private final float part, alt;
       private final byte kind, role;

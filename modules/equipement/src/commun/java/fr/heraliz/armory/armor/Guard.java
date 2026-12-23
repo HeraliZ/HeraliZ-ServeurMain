@@ -3,7 +3,7 @@ package fr.heraliz.armory.armor;
 /**
  * Protection d'un objet porte (0.9.0) : pieces de l'Armurerie (PieceDef, combinaisons comprises) et objets repris de
  * HeralisZ Armor (GearDef : ghillies, brassards, masques a gaz, objets event). Tous passent par le meme calcul
- * ({@link Protection}) et le meme plafond commun (75 %, radiation 100 %).
+ * ({@link Protection}) et le meme plafond commun (60 % par defaut, radiation 100 %).
  */
 public interface Guard {
     /** % contre les balles et projectiles. */
@@ -24,7 +24,7 @@ public interface Guard {
     /** Filtre les gaz : les effets de la config (poison par defaut) ne s'appliquent pas. */
     boolean gas();
 
-    /** Piece de tete : seule a compter sur un tir a la tete, un quart sur les autres coups. */
+    /** Piece de tete : seule a compter sur un tir a la tete, rien sur les autres coups ({@link Protection#HEAD_SHARE}). */
     boolean protectsHead();
 
     /** Couvre tout le corps (combinaison) : compte en entier sur la tete comme sur le corps. */

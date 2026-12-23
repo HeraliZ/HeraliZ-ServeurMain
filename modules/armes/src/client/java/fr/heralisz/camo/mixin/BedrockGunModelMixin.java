@@ -1,7 +1,9 @@
 package fr.heralisz.camo.mixin;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.tacz.guns.api.TimelessAPI;
+import com.tacz.guns.api.item.attachment.AttachmentType;
 import com.tacz.guns.client.model.BedrockGunModel;
 import com.tacz.guns.client.resource.GunDisplayInstance;
 import fr.heralisz.camo.Camo;
@@ -21,6 +23,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
+import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /** Remplace le rendu de l'arme par le rendu camo quand l'arme porte un camo (modèle principal et modèle LOD). */
@@ -84,6 +87,18 @@ public abstract class BedrockGunModelMixin {
       }
       PosMap map = PosMapCache.get(self, knife, texture);
       return map == null ? original : CamoRenderType.get(texture, map.glId, shaderId, parts);
+   }
+
+   /**
+    * Pochoir des lunettes : TaCZ l'efface sur TOUT l'écran après chaque arme dessinée (une fois par arme visible et par
+    * image), alors que seules les armes avec une lunette ou un viseur l'écrivent ou le lisent. Gardé pour elles seules : les
+    * viseurs l'effacent aussi eux-mêmes avant de s'en servir (BedrockAttachmentModel).
+    */
+   @Redirect(method = "render(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemDisplayContext;Lnet/minecraft/client/renderer/RenderType;II)V",
+      at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/RenderSystem;clear(IZ)V"))
+   private void heralisz$pochoir(int masque, boolean controle) {
+      ItemStack lunette = ((BedrockGunModel) (Object) this).getCurrentAttachmentItem().get(AttachmentType.SCOPE);
+      if (lunette != null && !lunette.isEmpty()) RenderSystem.clear(masque, controle);
    }
 
    /**

@@ -45,8 +45,8 @@
             "tactical": 3.47
         },
         "cooldown": {
-            "empty": 4.96,
-            "tactical": 5.96
+            "empty": 5.96,
+            "tactical": 4.96
         }
     },
     "draw_time": 0.35,

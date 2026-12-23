@@ -16,6 +16,7 @@ import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.fml.LogicalSide;
 
@@ -47,6 +48,7 @@ public final class AllongeServeur {
       Allonge.brancherRegle(AllongeServeur::peutSAllonger);
       Allonge.brancherTick(AllongeServeur::avantTick);
       MinecraftForge.EVENT_BUS.addListener(EventPriority.HIGH, false, GunShootEvent.class, AllongeServeur::avantTir);
+      MinecraftForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, PlayerEvent.PlayerChangedDimensionEvent.class, AllongeServeur::autreMonde);
       PlongeonServeur.brancher();
    }
 
@@ -126,6 +128,25 @@ public final class AllongeServeur {
       joueur.setForcedPose(donnees.isCrawling ? Pose.SWIMMING : null);
       Allonge.noter(donnees);
       return true;
+   }
+
+   /**
+    * Autre monde (spawn, extraction, arène) : le jeu du joueur repart debout (nouveau joueur local), mais TaCZ garde l'état
+    * allongé du serveur : couché pour les autres et tirs qui partent du sol jusqu'au premier saut (23/12). Relevé ici aussi,
+    * sans compter un relevé normal (pas de délai pour se rallonger : son jeu n'en compte pas).
+    */
+   private static void autreMonde(PlayerEvent.PlayerChangedDimensionEvent e) {
+      Player joueur = e.getEntity();
+      ShooterDataHolder donnees = IGunOperator.fromLivingEntity(joueur).getDataHolder();
+      if (donnees == null || !donnees.isCrawling) {
+         return;
+      }
+      donnees.isCrawling = false;
+      EtatAllonge etat = Allonge.etat(donnees);
+      if (etat != null) {
+         etat.heraliz$setEtaitAllonge(false);
+      }
+      joueur.setForcedPose(null);
    }
 
    /** Vrai si TaCZ relèverait ce joueur faute d'arme : l'objet qu'il a sorti (paquet de TaCZ) n'est pas une arme TaCZ. */

@@ -40,6 +40,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  *    serveur, qui garde le corps à plat en attendant la demande d'allongé, est prévenu tout de suite (paquet « se
  *    relever » de TaCZ, 2.12.0) ; avant, les autres joueurs le voyaient encore couché (rechargement « couché » sur un
  *    joueur debout) jusqu'à 4 s, et sans fin s'il enchaînait les sauts ;</li>
+ *    <li>relevé par son propre jeu (hors du sol, saut, à la nage, véhicule...) : le serveur est prévenu aussi, par le même
+ *    paquet « se relever » (23/12). TaCZ ne le dit pas : le serveur refait le calcul avec les positions reçues, et un
+ *    décrochage d'un seul tick (marche de 1/8 de bloc, neige, trappe) lui échappait quand la position suivante arrivait dans
+ *    le même tick. Il gardait alors à plat un joueur debout (couché pour les autres, tirs qui partent du sol, course
+ *    coupée) jusqu'au saut suivant ;</li>
  *    <li>refus du serveur (PaquetRefusAllonge) : le joueur est relevé au début du tick suivant.</li>
  * </ul>
  * Noms de TaCZ (non obfusqués) : remap = false. require = 0 : si TaCZ change ces méthodes, le ramper reste celui de TaCZ
@@ -147,6 +152,18 @@ public abstract class LocalPlayerCrawlMixin {
 
    @Inject(method = "tickCrawl()V", at = @At("RETURN"), require = 0)
    private void heraliz$noterApresTick(CallbackInfo ci) {
+      this.heraliz$finDeTick();
+   }
+
+   /**
+    * Fin du tick : si le jeu du joueur vient de le relever tout seul (aucun paquet n'est parti, contrairement à la touche),
+    * le serveur est prévenu. Sans effet s'il l'a déjà relevé ; rien après un refus du serveur (état déjà noté debout).
+    */
+   @Unique
+   private void heraliz$finDeTick() {
+      if (this.heraliz$etaitAllonge && !this.isCrawling) {
+         NetworkHandler.CHANNEL.sendToServer(new ClientMessagePlayerCrawl(false));
+      }
       this.heraliz$noter();
    }
 
@@ -176,7 +193,7 @@ public abstract class LocalPlayerCrawlMixin {
          this.isCrawling = false;
       }
       this.player.setForcedPose(this.isCrawling ? Pose.SWIMMING : null);
-      this.heraliz$noter();
+      this.heraliz$finDeTick();
    }
 
    /** Le joueur saute (TaCZ lit le champ jumping de Minecraft, rempli à partir de ceci). */

@@ -2,7 +2,8 @@ package fr.heraliz.loot.client.rendu;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.platform.TextureUtil;
-import com.mojang.blaze3d.systems.RenderSystem;
+import fr.heraliz.loot.HeralizLoot;
+import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.resources.ResourceLocation;
@@ -18,12 +19,16 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * Texture HD avec mipmaps + filtrage trilineaire/anisotrope :
  * les textures 1024px restent nettes de pres et ne scintillent pas de loin.
+ * 23/12 : lue, decodee et reduite en arriere-plan (une quarantaine de ms sur le fil d'affichage au premier regard
+ * sinon : l'image du jeu se figeait). En attendant, quelques images, un pixel transparent : rien n'est dessine.
  */
 public class HDTexture extends AbstractTexture {
     private static final Set<ResourceLocation> REGISTERED = ConcurrentHashMap.newKeySet();
     private static final int MAX_LEVELS = 4;
 
     private final ResourceLocation location;
+    /** Une premiere image est deja a la carte graphique (rechargement des ressources : elle reste jusqu'a la nouvelle). */
+    private boolean posee;
 
     public HDTexture(ResourceLocation location) {
         this.location = location;
@@ -38,7 +43,23 @@ public class HDTexture extends AbstractTexture {
     }
 
     @Override
-    public void load(ResourceManager resourceManager) throws IOException {
+    public void load(ResourceManager resourceManager) {
+        if (!posee) {
+            posee = true;
+            upload(new NativeImage[]{new NativeImage(1, 1, true)});
+        }
+        Util.backgroundExecutor().execute(() -> {
+            try {
+                NativeImage[] mips = decode(resourceManager);
+                Minecraft.getInstance().execute(() -> upload(mips));
+            } catch (IOException | RuntimeException e) {
+                HeralizLoot.LOG.warn("[HeraliZ Loot] Texture {} illisible", location, e);
+            }
+        });
+    }
+
+    /** L'image et ses reductions (sur n'importe quel fil : aucun appel graphique). */
+    private NativeImage[] decode(ResourceManager resourceManager) throws IOException {
         NativeImage base;
         try (InputStream in = resourceManager.open(location)) {
             base = NativeImage.read(in);
@@ -53,11 +74,7 @@ public class HDTexture extends AbstractTexture {
         for (int i = 1; i <= levels; i++) {
             mips[i] = downsample(mips[i - 1]);
         }
-        if (!RenderSystem.isOnRenderThreadOrInit()) {
-            RenderSystem.recordRenderCall(() -> upload(mips));
-        } else {
-            upload(mips);
-        }
+        return mips;
     }
 
     private void upload(NativeImage[] mips) {

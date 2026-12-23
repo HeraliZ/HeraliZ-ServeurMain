@@ -539,7 +539,7 @@ public final class CamoFx {
    // ------------------------------------------------------------------ copie des sommets de l'arme
 
    /** Transmet tout au tampon de TaCZ et garde une copie des sommets (x, y, z, u, v, nx, ny, nz). */
-   static final class Capture implements VertexConsumer {
+   static final class Capture implements ReleveSommets {
       private final VertexConsumer inner;
       final PosMap map;
       final int shaderId;

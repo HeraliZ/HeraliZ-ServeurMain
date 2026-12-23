@@ -73,7 +73,7 @@
     ],
     "fire_mode_adjust": {
         "auto": {
-            "damage": -5,
+            "damage": -2.9,
             "rpm": 380,
             "speed": -30,
             "knockback": 0,

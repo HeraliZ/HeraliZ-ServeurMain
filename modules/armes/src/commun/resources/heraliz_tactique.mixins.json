@@ -9,12 +9,14 @@
     "ObjetsAVieClicMixin",
     "ShooterDataHolderHorlogeMixin",
     "ShooterDataHolderMixin",
+    "TaczCourseFinieMixin",
     "TaczHitboxCorpsMixin",
     "TaczHorlogeBaseMixin",
     "TaczHorlogeTirMixin",
     "TaczPlombsMixin",
     "TaczSilencieuxSansTraceuseMixin",
     "TaczTirsRefusesMixin",
+    "TaczBalleSansFreinMixin",
     "TaczVerreBalleMixin"
   ],
   "injectors": {

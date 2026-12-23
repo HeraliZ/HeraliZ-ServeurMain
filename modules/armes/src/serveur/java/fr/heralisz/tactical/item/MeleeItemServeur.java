@@ -102,7 +102,11 @@ public class MeleeItemServeur extends MeleeItem {
       }
    }
 
+   /** Devant l'attaquant et pas loin : à sa place du moment, ou à celle où l'attaquant le voyait (23/12, PorteeMelee.boiteVue). */
    private static boolean devant(Player attacker, Entity cible, double portee) {
-      return fr.heralisz.tactical.util.VectorUtil.isInAngle(attacker.getEyePosition(), attacker.getLookAngle(), cible, demiAngleServeur(), portee + 1.0);
+      net.minecraft.world.phys.Vec3 oeil = attacker.getEyePosition(), regard = attacker.getLookAngle();
+      double demiAngle = demiAngleServeur();
+      return fr.heralisz.tactical.util.VectorUtil.isInAngle(oeil, regard, cible, demiAngle, portee + 1.0)
+         || fr.heralisz.tactical.util.VectorUtil.isInAngle(oeil, regard, PorteeMelee.boiteVue(attacker, cible), demiAngle, portee + 1.0);
    }
 }

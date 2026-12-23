@@ -7,7 +7,7 @@ import org.jetbrains.annotations.Nullable;
 /**
  * Une piece d'un ensemble (genere par tools/build_all.py dans ArmorCatalog).
  * <p>Protections (0.8.2) : meme echelle que HeralisZ Armor, en % par type de degat ; les % des pieces portees
- * s'additionnent, plafonnes a 75 % (radiation : 100 %). Aucune armure vanilla. Voir {@link Protection}.
+ * s'additionnent, plafonnes a 60 % ({@link Protection#CAP_DEFAUT}, reglable ; radiation : 100 %). Aucune armure vanilla.
  *
  * @param set        identifiant de l'ensemble (citadin, sentinelle...)
  * @param piece      head, face, chest, vest, hands, legs, knees, feet
@@ -72,7 +72,7 @@ public record PieceDef(String set, String piece, int tier, int durability, doubl
         };
     }
 
-    /** Piece de tete (casque, visage) : seule a compter sur un tir a la tete, un quart sur les autres coups. */
+    /** Piece de tete (casque, visage) : seule a compter sur un tir a la tete, rien sur les autres coups. */
     @Override
     public boolean protectsHead() {
         return "head".equals(piece) || "face".equals(piece);

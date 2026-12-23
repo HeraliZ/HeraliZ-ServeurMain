@@ -8,12 +8,15 @@ import java.util.UUID;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
+import net.minecraftforge.event.entity.living.LivingFallEvent;
 import net.minecraftforge.event.entity.living.MobEffectEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.Event;
+import net.minecraftforge.eventbus.api.EventPriority;
 import org.slf4j.Logger;
 
 /**
@@ -37,7 +40,9 @@ import org.slf4j.Logger;
  * des retards du réseau ni du serveur), vitesse de départ permise deux fois plus forte que celle de notre saut, plus la
  * poussée de l'air et une marge. Au-delà, le joueur est ramené au point de départ du saut (rien d'autre). Jamais jugé :
  * coup reçu pendant le saut (recul), véhicule, eau, échelle, élytres, lévitation ou chute lente, sol glissant (glace),
- * long vol (plus de 2 s : chute), créatif et spectateur. Rien ne tourne sans saut en cours d'un joueur à la jambe
+ * long vol (plus de 2 s : chute), créatif et spectateur. La distance s'arrête au paquet de la retombée ({@link #retombee},
+ * 23/12) : après un gel du serveur ou une coupure du réseau, les pas faits ensuite, reçus dans le même tick, comptaient
+ * dans le saut et ramenaient un joueur honnête 3 blocs en arrière. Rien ne tourne sans saut en cours d'un joueur à la jambe
  * cassée.
  */
 public final class JambeCasseeServeur {
@@ -52,10 +57,11 @@ public final class JambeCasseeServeur {
    private static final int DUREE_MAX = 40;
    /** Distance au sol permise après t ticks en l'air (t de 0 à DUREE_MAX). */
    private static final double[] PERMIS = new double[DUREE_MAX + 1];
-   /** Sauts en cours des joueurs à la jambe cassée : point de départ et heure. */
+   /** Sauts en cours des joueurs à la jambe cassée : point de départ, puis place de la retombée. */
    private static final Map<UUID, Saut> SAUTS = new HashMap<>();
 
-   private record Saut(double x, double y, double z) {
+   /** Départ du saut ; {@code retombe} : place exacte de la retombée (nul tant qu'elle n'est pas reçue). */
+   private record Saut(double x, double y, double z, Vec3 retombe) {
    }
 
    static {
@@ -77,6 +83,7 @@ public final class JambeCasseeServeur {
       MinecraftForge.EVENT_BUS.addListener(JambeCasseeServeur::applicable);
       MinecraftForge.EVENT_BUS.addListener(JambeCasseeServeur::connexion);
       MinecraftForge.EVENT_BUS.addListener(JambeCasseeServeur::saut);
+      MinecraftForge.EVENT_BUS.addListener(EventPriority.HIGHEST, true, LivingFallEvent.class, JambeCasseeServeur::retombee);
       MinecraftForge.EVENT_BUS.addListener(JambeCasseeServeur::atterrissage);
       MinecraftForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent e) -> SAUTS.remove(e.getEntity().getUUID()));
    }
@@ -88,7 +95,14 @@ public final class JambeCasseeServeur {
       }
       // sol glissant (glace) : l'élan au sol y est bien plus fort, pas jugé
       if (p.level().getBlockState(p.getOnPos()).getBlock().getFriction() > 0.61F) return;
-      SAUTS.put(p.getUUID(), new Saut(p.getX(), p.getY(), p.getZ()));
+      SAUTS.put(p.getUUID(), new Saut(p.getX(), p.getY(), p.getZ(), null));
+   }
+
+   /** Paquet de la retombée (Minecraft y compte la chute) : la distance du saut s'arrête là, pas au tick du serveur suivant. */
+   private static void retombee(LivingFallEvent e) {
+      if (SAUTS.isEmpty() || !(e.getEntity() instanceof ServerPlayer p)) return;
+      Saut s = SAUTS.get(p.getUUID());
+      if (s != null && s.retombe() == null) SAUTS.put(p.getUUID(), new Saut(s.x(), s.y(), s.z(), p.position()));
    }
 
    /** À l'atterrissage : distance au sol depuis le départ, comparée à un saut sans élan. */
@@ -102,9 +116,10 @@ public final class JambeCasseeServeur {
       }
       if (!p.onGround()) return;
       SAUTS.remove(p.getUUID());
-      int t = tempsEnLAir(p.getY() - s.y());
+      Vec3 fin = s.retombe() != null ? s.retombe() : p.position();
+      int t = tempsEnLAir(fin.y - s.y());
       if (t < 0) return;
-      double dx = p.getX() - s.x(), dz = p.getZ() - s.z();
+      double dx = fin.x - s.x(), dz = fin.z - s.z();
       double d = Math.sqrt(dx * dx + dz * dz);
       if (d <= permis(t) || d > 16.0) return; // au-delà de 16 blocs : téléporté, pas un saut
       p.connection.teleport(s.x(), s.y(), s.z(), p.getYRot(), p.getXRot());

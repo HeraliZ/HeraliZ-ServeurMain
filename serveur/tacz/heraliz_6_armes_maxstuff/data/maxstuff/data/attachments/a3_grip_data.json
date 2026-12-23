@@ -3,7 +3,7 @@
   "ads_addend": 0.025,
   "inaccuracy_addend": -0.50,
   "recoil_modifier": {
-    "pitch": -0.2,
-    "yaw": -0.55
+    "pitch": -0.15,
+    "yaw": -0.3
   }
 }

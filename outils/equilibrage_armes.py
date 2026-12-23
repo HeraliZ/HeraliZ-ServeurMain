@@ -100,6 +100,8 @@ DISPERSION_MIN = 2.5
 FAMILLE_ARME = {
     "tacz:deagle": "pistolet_50", "maxstuff:deagle_12g": "pistolet_pompe", "maxstuff:deagle_50bmg": "pistolet_50bmg",
     "tacz:minigun": "minigun",
+    # MK14 (Légendaire) : en « fusil_762 » il tuait moins vite que les fusils Rares ; même famille que le M14
+    "tacz:mk14": "fusil_308",
     "maxstuff:ar10": "fusil_308_rapide", "maxstuff:ar10b": "fusil_308_rapide", "maxstuff:mk11": "fusil_308_rapide",
     "maxstuff:dragonuv_svd": "precision_semi", "arkaniaz:ssg_08": "precision_338",
 }

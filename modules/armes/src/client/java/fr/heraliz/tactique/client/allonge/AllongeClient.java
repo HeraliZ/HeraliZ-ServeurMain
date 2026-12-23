@@ -104,8 +104,12 @@ public final class AllongeClient {
          reinitialiser();
          unSeulAppui();
       });
-      // réapparition, changement de dimension : nouveau joueur local, plus de plongeon en cours
-      MinecraftForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, ClientPlayerNetworkEvent.Clone.class, e -> finPlongeon());
+      // réapparition, changement de dimension : nouveau joueur local, debout, plus de plongeon en cours (23/12 : l'icône
+      // « allongé » restait affichée après un départ allongé, extraction ou /spawn)
+      MinecraftForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, ClientPlayerNetworkEvent.Clone.class, e -> {
+         allonge = false;
+         finPlongeon();
+      });
       MinecraftForge.EVENT_BUS.addListener(EventPriority.HIGH, false, GunShootEvent.class, AllongeClient::avantTir);
       MinecraftForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, InputEvent.Key.class, AllongeClient::toucheSansArme);
       MinecraftForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, TickEvent.ClientTickEvent.class, AllongeClient::toucheEcranOuvert);

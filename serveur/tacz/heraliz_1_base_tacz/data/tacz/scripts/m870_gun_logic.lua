@@ -72,6 +72,11 @@ function M.tick_reload(api)
     local reload_time = api:getReloadTime()
     -- Get cache from api, it will be used to count loaded ammo, mark reload interruptions, etc.
     local cache = api:getCachedScriptData()
+    -- HeraliZ (23/12) : arme mise en main pendant le rechargement d'une autre (echange dans l'inventaire) : rien n'est
+    -- enregistre pour elle ; on arrete ce rechargement, sinon l'erreur du script expulsait le joueur
+    if (cache == nil or cache.interrupted_time == nil) then
+        return NOT_RELOADING, -1
+    end
     local interrupted_time = cache.interrupted_time
     -- Handle interrupting reload
     if (interrupted_time ~= -1) then

@@ -3,6 +3,7 @@ package fr.heraliz.armory.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import fr.heraliz.armory.armor.PieceDef;
+import fr.heraliz.noyau.client.TexturesDouces;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -29,7 +30,7 @@ public class CurioPieceRenderer implements ICurioRenderer {
                                                                           float limbSwing, float limbSwingAmount, float partialTicks,
                                                                           float ageInTicks, float netHeadYaw, float headPitch) {
         ArmorModels.Variants v = ArmorModels.INSTANCE.get(def);
-        if (v == null || !(parent.getModel() instanceof HumanoidModel parentModel)) return;
+        if (v == null || !TexturesDouces.prete(v.texture()) || !(parent.getModel() instanceof HumanoidModel parentModel)) return;
         HumanoidModel<LivingEntity> model = ArmorModels.INSTANCE.modelFor(def, slotContext.entity());
         parentModel.copyPropertiesTo((HumanoidModel) model);
         model.setAllVisible(true);

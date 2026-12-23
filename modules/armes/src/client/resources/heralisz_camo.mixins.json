@@ -17,6 +17,7 @@
     "BedrockCubePerFaceAccessor",
     "BedrockCubeBoxRenduMixin",
     "BedrockCubePerFaceRenduMixin",
+    "CubesItemLectureMixin",
     "TimelessApiAffichageMixin",
     "ItemRendererBagMixin",
     "GunSmithTableScreenAccessor",
