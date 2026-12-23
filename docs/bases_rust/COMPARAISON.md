@@ -293,8 +293,11 @@ de textures sera choisi (proposé dans `maquettes/bases_v4/`). À mesurer avant 
 | Pièces de bateau | sans objet ici |
 
 **Ce que Minecraft ne permet pas, ou coûte trop**
-- Les collisions sont des boîtes droites : un mur en biais est découpé en petites marches. Une forme ronde ou penchée triche
-  toujours un peu.
+- Les collisions sont des boîtes droites : un mur en biais y est un escalier de dents d'un pixel. Depuis le 24/12, on ne les sent
+  plus : le pas du joueur est calculé contre le vrai bord droit (`GlisseBiais`), puis rejoué par Minecraft. On longe un mur en
+  biais exactement comme un mur droit (mesuré dans le vrai jeu : 2,47 blocs en 14 ticks au lieu de 0,2 à 1,5 selon le sens), et
+  on suit accroupi le bord d'une fondation en biais. Les balles et la visée gardent les dents (1,4 px au plus).
+- Reste droit sur la grille : coffres, armoire, échelle de raid (refusée sur un mur en biais).
 - Le joueur fait 0,6 bloc de large et monte 0,6 bloc sans sauter : d'où des marches de 6 px et des passages de 12 px au moins.
 - Coffres et armoire restent alignés sur les blocs : ils ne se tournent pas librement comme dans Rust.
 - Une pièce est dessinée avec le terrain, ce qui garde de bonnes images par seconde. En échange, une porte passe d'un coup de

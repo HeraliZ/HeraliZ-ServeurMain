@@ -94,7 +94,8 @@ Rien de cette liste n'a encore été testé en jeu. Le numéro (§) renvoie à l
 
 ### Bases façon Rust et nouveaux écrans (23/12 au soir, seulement une fois en ligne ; compte NON op, dans sa base)
 40. Escalier en L, en U et en colimaçon posés juste derrière une porte : on les monte debout, en courant, sac au dos.
-41. Trappe : l'ouvrir d'en bas, grimper, la refermer d'en haut ; un zombie en dessous ne monte pas.
+41. Trappe : l'ouvrir d'en bas, grimper (aussi sans viser l'échelle bien en face), la refermer d'en haut ; un zombie en
+    dessous ne monte pas.
 42. Porte de garage : ouvrir, fermer, un coffre posé juste à côté ; un inconnu ne l'ouvre pas.
 43. Marteau, clic droit maintenu sur une porte : « Tourner » la change de sens ; après 10 minutes, le choix a disparu.
 44. Barreaux et vitre du Bâtisseur : clic droit en visant l'ouverture de la fenêtre ; on tire entre les barreaux, la vitre
@@ -106,6 +107,8 @@ Rien de cette liste n'a encore été testé en jeu. Le numéro (§) renvoie à l
 49. Table d'armurier : fabriquer un objet « Fabricable », essayer un objet où il manque quelque chose (refus en rouge).
 50. `/hdv` : mettre un objet en vente, l'acheter avec un autre compte, retirer son argent. Distributeur du casino : déposer,
     retirer, mourir : le compte est intact.
+51. Carré collé à un triangle : longer ses murs en poussant dedans, dans les deux sens, en courant et en sautant : on glisse sans
+    s'accrocher ; accroupi, suivre le bord d'une fondation penchée sans tomber ni s'arrêter.
 
 ## À prévoir à part
 
