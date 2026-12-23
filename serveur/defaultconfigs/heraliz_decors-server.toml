@@ -17,7 +17,7 @@
 
 #Objets qui protègent de chaque zone : identifiants, * = n'importe quelle suite de lettres. Portés en armure, en
 #main gauche ou dans un emplacement Curios. Une nouvelle tenue de l'Armurerie s'ajoute ici, sans nouveau jar ;
-#relu tout seul quand le fichier change.
+#il compte au redémarrage du serveur.
 [protections]
 	#Zone de gaz.
 	gaz = ["heraliz_armory:gas_mask_*", "heraliz_armory:hazmat_suit", "heraliz_armory:hazmat_renforce_suit"]

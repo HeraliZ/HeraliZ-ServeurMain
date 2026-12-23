@@ -23,7 +23,7 @@ mais toujours utilisables si on les tape), `serveur/commands.yml`.
 | `/home` | CRac | du spawn, vers le home de la base de son clan (droit de clan, délai de 8 min partagé avec la réapparition à la base) ; base posée avant le 03/11 sans home posé : devant l'armoire |
 | `/sethome [nom]` | CRac | (03/11) poser le home de la base de son clan, là où l'on est : dans la zone de l'armoire, à un endroit sûr, droit « Gérer la base » ; un seul par base, le nouveau remplace l'ancien (nom de la commande : `Homes.COMMANDE_POSER`) |
 | `/rtp` | CRac | aller du spawn vers un point libre pour sa base |
-| `/spawn` | CRac | retour au spawn depuis sa base (`definir`, `effacer`, `voir` : staff) |
+| `/spawn` | CRac | se dégager au spawn (d'un décor, d'une chute) ; refusé sur la carte, base comprise, depuis le 23/10 : on en part par une extraction (`definir`, `effacer`, `voir` : staff) |
 | `/base info` | CRac | fiche des bases (coûts, raids) ; `/base effacer` : op |
 | `/base abandonner` (`confirmer`) | CRac | (15/11) abandonner la base de son clan dont l'armoire a été détruite pendant un raid (réservée 24 h au clan) : chef ou droit « Gérer la base » |
 | `/coeur deplacer` | CRac | déplacer le cœur du clan |
@@ -54,7 +54,7 @@ mais toujours utilisables si on les tape), `serveur/commands.yml`.
 |---|---|---|
 | `/combat` | Noyau | voir, poser ou retirer le tag de combat d'un joueur |
 | `/diag` | Noyau | diagnostic façon spark : `etat`, `profil [s] [intervalle]`, `stop`, `commandes`, `mesure [s]`, `fuites`, `client <joueur> [s]` (op 4, console) ; réglages des rapports automatiques : section `[diag]` du noyau |
-| `/recharger [module]` | Noyau | relit les données de tous les modules (ou d'un seul) sans redémarrer (op 4, console) : `quetes`, `caisses`, `casino`, `raretes`, `loot`, `saison`, `territoires`, `clans`, `herals`, `purge`, `coffres`, `zones`, `clashwar`, `evenements`, `armes`, `anticheat` (02/11 : les sous-commandes « recharger » de chaque module n'existent plus) |
+| `/recharger [module]` | Noyau | relit les données de tous les modules (ou d'un seul) sans redémarrer (op 4, console) : `quetes`, `caisses`, `casino`, `raretes`, `loot`, `saison`, `territoires`, `clans`, `herals`, `purge`, `coffres`, `zones`, `clashwar`, `evenements`, `armes` (aussi `[balles]` de `heralisz_tactical-server.toml`), `anticheat` (aussi `spartan-common.toml`) ; les autres réglages en `.toml` comptent au redémarrage (02/11 : les sous-commandes « recharger » de chaque module n'existent plus) |
 | `/redemarrage` | Noyau | `<minutes> [raison]` ou `annuler` : redémarrage doux, les joueurs se reconnectent seuls (op 4, console) |
 | `/clashwar coffre\|parties\|arenes` | ClashWar | coffres des matchs (`etat`, `rendre <joueur>`), parties en cours, arènes (op 2) ; anciennement `/matchs`, fondue dans `/clashwar` le 02/11 |
 | `/clashwar carte poser <carte>\|sauver\|quitter` | ClashWar | (23/11, op 2) retouche d'une carte en jeu : `poser` fait apparaître la carte dans le monde des arènes et y emmène (jamais prise par un match), `sauver` enregistre la carte où l'on se trouve dans `heraliz_clashwar/cartes_retouchees/<carte>.nbt` du serveur (passe devant celle du jar ; les matchs la prennent après le prochain redémarrage ; supprimer le fichier = retour à l'ancienne), `quitter` ramène au spawn |

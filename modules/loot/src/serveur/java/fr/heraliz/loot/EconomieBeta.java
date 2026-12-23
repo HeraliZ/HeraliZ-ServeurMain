@@ -3,7 +3,7 @@ package fr.heraliz.loot;
 /**
  * Économie de la bêta (03/11, suite de la demande du propriétaire : « les prix des PNJ réduits, le recycleur donne plus,
  * les améliorations pareil, pour que tout soit un peu plus simple ») : mêmes réglages que le loot de la bêta, section
- * [beta] de {@code heraliz_loot-server.toml} (relue toute seule), coupés avec lui par {@code actif = false}.
+ * [beta] de {@code heraliz_loot-server.toml} (lue au démarrage), coupés avec lui par {@code actif = false}.
  * <p>API lue par réflexion par HeraliZ Quêtes (prix des marchands, recycleur, hérals des quêtes) et HeraliZ Clans (arbre
  * d'améliorations, hérals des quêtes de clan) : ne jamais renommer cette classe ni changer cette signature. Côté serveur.
  * Pas d'effet sur la boutique, le casino, l'hôtel des ventes, les caisses ni les objets d'événement.

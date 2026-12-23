@@ -3,8 +3,8 @@ package fr.heralisz.utils.cycle;
 import net.minecraftforge.common.ForgeConfigSpec;
 
 /**
- * Réglages du cycle jour / nuit de la carte : heraliz_cycle-server.toml (config du serveur, relue seule quand le fichier
- * change ; voir {@link CycleServeur}). La pause (/cycle pause) n'est pas ici : elle est gardée avec le monde.
+ * Réglages du cycle jour / nuit de la carte : heraliz_cycle-server.toml (config du serveur, lue au démarrage ;
+ * voir {@link CycleServeur}). La pause (/cycle pause) n'est pas ici : elle est gardée avec le monde.
  */
 public final class CycleConfig {
     private CycleConfig() {

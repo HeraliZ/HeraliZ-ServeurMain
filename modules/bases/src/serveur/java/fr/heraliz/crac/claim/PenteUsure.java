@@ -3,7 +3,7 @@ package fr.heraliz.crac.claim;
 /**
  * Pente de l'usure des bases (HeraliZ, 03/11, demande du propriétaire) : une pièce (ou un objet posé) qui s'use perd
  * {@link #haute} % de ses PV max par heure réelle tant qu'il lui reste plus de {@link #seuil} % de ses PV, puis
- * {@link #basse} % par heure (section {@code [decay]} de {@code crac-server.toml}, relue quand le fichier change). Avec 10,
+ * {@link #basse} % par heure (section {@code [decay]} de {@code crac-server.toml}, lue au démarrage). Avec 10,
  * 30 et 5 : 7 h de 100 % à 30 %, puis 6 h jusqu'à 0, soit 13 h pour une pièce intacte, quel que soit son matériau.
  * <p>Aucun reste gardé par pièce : une seule horloge pour toute l'usure (heures écoulées, avancée à chaque passe
  * d'entretien de la minute, {@link ClaimMaintenanceManager}) ; la perte d'une passe est la différence des parties entières

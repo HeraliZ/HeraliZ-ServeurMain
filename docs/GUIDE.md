@@ -70,7 +70,7 @@ Règles :
 | Dossier | Type Forge | Qui fait foi | Recharge |
 |---|---|---|---|
 | `serveur/config/` | COMMON / CLIENT, et fichiers JSON des mods | le dépôt **complète** le serveur ; un fichier changé en jeu à part (ex. `butin_jeu/`, `marchands_jeu.json`) n'est jamais écrasé | selon le mod (`/recharger territoires`, `/recharger raretes`…) |
-| `serveur/defaultconfigs/` | SERVER (copiés dans `<monde>/serverconfig/`) | **le dépôt fait foi** : réécrit à chaque mise en ligne | redémarrage, ou relu par Forge à chaud pour certains |
+| `serveur/defaultconfigs/` | SERVER (copiés dans `<monde>/serverconfig/`) | **le dépôt fait foi** : réécrit à chaque mise en ligne | redémarrage du serveur (sauf usure des armes, `/recharger anticheat` et `[balles]` par `/recharger armes`) |
 
 Données des joueurs **hors du monde** (survivent à un changement de carte), à la racine du serveur :
 `heraliz_grades/` (grades, kits, bons, warps, zones VIP), `heraliz_quetes/` (progression, marchands en jeu, wipe),
@@ -328,7 +328,7 @@ donne donc :
 - `/diag` ou `/diag etat` : TPS, ms par tick (médiane, 95 %, 99 %, comparés aux objectifs 30 / 40 / 50 ms), mémoire,
   entités et tronçons par monde.
 - Rapports automatiques et seuil : section `[diag]` de `heraliz_noyau-server.toml` (`auto`, `seuil_ms`, `annoncer`),
-  relue seule quand le fichier change (`/diag auto` et `/diag seuil` retirés le 02/11).
+  lue au démarrage du serveur (`/diag auto` et `/diag seuil` retirés le 02/11).
 
 **spark retiré** (01/11, choix du propriétaire) : `/diag profil` le remplace. Son jar n'est plus dans `serveur/plugins/` :
 la mise en ligne l'efface du Ptero (son dossier de données y reste, sans effet).
@@ -342,8 +342,8 @@ la mise en ligne l'efface du Ptero (son dossier de données y reste, sans effet)
   - saison, territoires et Purge ;
   - zones dangereuses et ClashWar ;
   - modpack officiel de l'anticheat.
-  La liste des commandes jouées est la section `[recharger]` de `heraliz_noyau-server.toml`. Les réglages `.toml` se
-  relisent seuls quand leur fichier change.
+  La liste des commandes jouées est la section `[recharger]` de `heraliz_noyau-server.toml`. Les réglages `.toml` ne
+  comptent qu'au redémarrage du serveur.
 - **Tables de loot** : celles de `serveur/config/heraliz_loot/coffres/` passent devant celles du jar et se relisent par
   `/recharger loot`. `outils/loot_armes.py` écrit les deux copies.
 - **Code Java** : Forge oblige à redémarrer. `/redemarrage <minutes> [raison]` (ou `annuler`) :

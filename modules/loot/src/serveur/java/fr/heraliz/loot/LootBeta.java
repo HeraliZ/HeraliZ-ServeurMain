@@ -13,7 +13,7 @@ import net.minecraftforge.registries.ForgeRegistries;
 
 /**
  * Loot de la bêta (03/11, demande du propriétaire : « que tout soit un peu plus simple à avoir, sauf le couteau du T7 ») :
- * section [beta] de {@code heraliz_loot-server.toml}, relue toute seule quand le fichier change. Appliqué au moment du
+ * section [beta] de {@code heraliz_loot-server.toml}, lue au démarrage. Appliqué au moment du
  * tirage ({@link TablesCoffres}) : les tables ne sont pas réécrites, et {@code actif = false} rend le loot d'avant.
  * <ul>
  * <li><b>Quantité</b> : le nombre d'objets d'un conteneur (ou d'un zombie : 1 tirage) est multiplié, arrondi au hasard

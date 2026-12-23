@@ -2,7 +2,7 @@
 
 Lu dans les sources de modules/ (les plugins Bukkit — AuthMe, LiteBans, LuckPerms, WorldEdit, WorldGuard — et Minecraft lui-même ne sont pas comptés). « tous » = aucune permission demandée à l'entrée de la commande (une sous-commande ou le code peut en demander une) ; « réservé (droit du mod) » = entrée gardée par une règle du mod (grade du staff, droit de l'éditeur, console…) plutôt que par un niveau d'op.
 
-**87 commandes de premier niveau sur le serveur, 370 sous-commandes repérées** (plus 2 dans des modules jamais livrés avec le serveur normal : /boss, /bots).
+**87 commandes de premier niveau sur le serveur, 373 sous-commandes repérées** (plus 2 dans des modules jamais livrés avec le serveur normal : /boss, /bots).
 
 | Commande | Module | Entrée | Sous-commandes (niveau si différent) |
 |---|---|---|---|
@@ -12,10 +12,10 @@ Lu dans les sources de modules/ (les plugins Bukkit — AuthMe, LiteBans, LuckPe
 | `/armurier` | armes | op 4 | editer, registre |
 | `/avantages` | boutique | tous | couleur, nick, qui, reset |
 | `/banpc` | anticheat | staff (op 2) | info |
-| `/base` | bases | tous | abandonner, confirmer, effacer (op 4), info |
+| `/base` | bases | tous | abandonner, armoire (op 4), armoires (op 4), confirmer, effacer (op 4), info |
 | `/bon` | boutique | réservé (droit du mod) | editeur |
 | `/boss` | events (pas livré) | staff (op 2) | arene, decors, eveil, labo, mammouth, mere, n07, peste, reset, salle, station, sylvorn, vitrine |
-| `/bots` | banc (pas livré) | op 4 | action, camp, commandes, etat, frappes, gamerule, joueurs, jvm, lancer, mesure, off, pic, pregenerer, reseau, retirer, rythmes, scenario, stop, troncons, zone |
+| `/bots` | banc (pas livré) | op 4 | action, camp, cible, commandes, etat, frappes, gamerule, joueurs, jvm, lancer, mesure, off, pic, ping, pregenerer, reseau, retirer, rythmes, scenario, stop, troncons, zone |
 | `/bourse` | pnj | staff (op 2) | donner (op 4), info |
 | `/boutique` | boutique | tous | abonnement |
 | `/brume` | monde | staff (op 2) | auto, info |
@@ -87,7 +87,7 @@ Lu dans les sources de modules/ (les plugins Bukkit — AuthMe, LiteBans, LuckPe
 | `/tuto` | bases | staff (op 2) | finir, lancer, rejouer |
 | `/unbanpc` | anticheat | op 3 |  |
 | `/usure` | monde | staff (op 2) | config, definir, reparer, voir |
-| `/vehicules` | monde | staff (op 2) | donner, liste |
+| `/vehicules` | monde | staff (op 2) | apparus, donner, liste |
 | `/vitres` | armes | op 4 | pourquoi |
 | `/voix` | voix | tous | info, mute, mutes, stats, unmute |
 | `/warp` | boutique | tous | del (réservé (droit du mod)), description (réservé (droit du mod)), icone (réservé (droit du mod)), liste (réservé (droit du mod)), nom (réservé (droit du mod)), set (réservé (droit du mod)) |

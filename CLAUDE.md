@@ -52,6 +52,7 @@ Les modules (dossier → mods qu'il contient) :
 | `loot` | heraliz_loot : conteneurs, rotation, raretés |
 | `bunker` | heralisz_bunker (+ HBM Modernized, GPL) : portes, cartes d'accès, salles à carte |
 | `monde` | heralisz_utils (+ carte, corps, ping, usure, véhicules), heraliz_decors, heraliz_extraction, airstrike |
+| `recolte` | heraliz_recolte : arbres à abattre, gisements de pierre et de métal, hache-pioche de survie (barème : `serveur/config/heraliz_recolte/recolte.json`) |
 | `survie` | reanimation : joueurs à terre, réanimation, exécutions |
 | `clans` | heraliz_clansetbases (clans, hérals, saison, territoires) |
 | `bases` | crac : bases des clans façon Rust |
@@ -65,6 +66,7 @@ Les modules (dossier → mods qu'il contient) :
 | `interface` | heraliz_interface, dayzhotbar (joueurs seulement) |
 | `anticheat` | spartan (toujours un jar à part) |
 | `banc` | heraliz_banc : bots de charge, **jamais livré avec le serveur normal** (`livraison/banc/`) |
+| `capture` | heraliz_capture : joue un script dans un vrai client et fait des captures, **jamais livré** (`outils/client_essai.py` sur un PC, `outils/jeu_essai.py` et le workflow « Vrai jeu automatique » sur GitHub) |
 
 Les mods qui contiennent du code d'autres auteurs (sacs, bunker, armes, emotes, voix, anticheat) restent des jars à part :
 leurs licences ne doivent pas s'appliquer à notre code.
