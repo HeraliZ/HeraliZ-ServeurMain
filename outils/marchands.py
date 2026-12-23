@@ -48,6 +48,8 @@ PRIX_SOINS_A_PART = {
 # soins retirés du jeu (outils/donnees/objets_retires.json, identifiants figés) : plus vendus (03/11 : Attelle et bandage,
 # remplacé par le Bandage et l'Attelle, toujours en vente)
 SOINS_RETIRES = set(json.loads((RACINE / "outils" / "donnees" / "objets_retires.json").read_text(encoding="utf-8"))["soins"])
+# 23/12 : accessoires qui ne se montent sur aucune arme du jeu (même fichier) : plus vendus par Jack
+ACCESSOIRES_RETIRES = set(json.loads((RACINE / "outils" / "donnees" / "objets_retires.json").read_text(encoding="utf-8"))["accessoires"])
 # 28/10 (demande du propriétaire) : prix et ordre réglés en jeu au Registre du marchand le 24/10, repris comme base
 # (avant 110 / 100 / 85 / 70 / 65 / 40)
 NOURRITURE = [  # (objet, points de faim, prix)
@@ -90,12 +92,14 @@ JAMAIS_VENDUS = {"heraliz_recolte:hache_pioche"}
 # moins chacun) : un arbre (6 bûches) vaut 1,2 planche, un gisement de pierre (6 à 9 pierres brutes) un peu moins d'une
 # pierre taillée, un gisement de métal (4 à 8 minerais de métal) 0,6 fragment de métal, un gisement de titane (2 à 5
 # minerais de titane) 0,44 métal renforcé, en moyenne. Pas de plafond par jour (choix du propriétaire du 19/11).
+# 25/11 (retour du propriétaire : plus d'arbres et de pierre, métal plus rare) : 8, 12, 20 et 16 au lieu de 5, 8, 10 et 8 ;
+# écrit alors dans contremaitre.json seulement, repris ici le 23/12 (relancer cet outil remettait les anciens échanges).
 CONTREMAITRE = [  # (objet donné, nombre, objet reçu, nombre)
-    ("heraliz_recolte:buche", 5, "heraliz_composants:planches", 1),
+    ("heraliz_recolte:buche", 8, "heraliz_composants:planches", 1),
     ("heraliz_recolte:buche", 1, "heraliz_composants:brindilles", 5),
-    ("heraliz_recolte:pierre_brute", 8, "heraliz_composants:pierres_taillees", 1),
-    ("heraliz_recolte:minerai_fer", 10, "heraliz_composants:fragments_metal", 1),   # minerai de métal
-    ("heraliz_recolte:minerai_rare", 8, "heraliz_composants:metal_renforce", 1),    # minerai de titane
+    ("heraliz_recolte:pierre_brute", 12, "heraliz_composants:pierres_taillees", 1),
+    ("heraliz_recolte:minerai_fer", 20, "heraliz_composants:fragments_metal", 1),   # minerai de métal
+    ("heraliz_recolte:minerai_rare", 16, "heraliz_composants:metal_renforce", 1),    # minerai de titane
 ]
 # 19/11 (demande du propriétaire : « un PNJ qui vend directement des armes et des munitions : toutes les armes grises et
 # vertes, et quelques bleues ; ça doit rester cher, mais un joueur riche, ou un débutant avec un peu d'argent, peut
@@ -169,7 +173,8 @@ def nourriture():
 
 
 def accessoires():
-    l = [(k, r) for k, r in RARETES["accessoires"].items() if r in PRIX_ACCESSOIRES and ":ammo_mod" not in k]
+    l = [(k, r) for k, r in RARETES["accessoires"].items() if r in PRIX_ACCESSOIRES and ":ammo_mod" not in k
+         and k not in ACCESSOIRES_RETIRES]
     l.sort(key=lambda kv: (ORDRE.index(kv[1]), kv[0]))
     return [{"objet": "tacz:attachment", "nbt": '{AttachmentId:"%s"}' % k, "prix": PRIX_ACCESSOIRES[r]} for k, r in l]
 

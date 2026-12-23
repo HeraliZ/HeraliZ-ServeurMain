@@ -34,6 +34,8 @@ CONFIG_COFFRES = RACINE / "serveur/config/heraliz_loot/coffres"
 RARETES = RACINE / "serveur/config/heraliz_loot/raretes.json"
 # soins retirés du jeu (outils/donnees/objets_retires.json, identifiants figés) : jamais dans les conteneurs de soins
 SOINS_RETIRES = set(json.loads((RACINE / "outils/donnees/objets_retires.json").read_text(encoding="utf-8"))["soins"])
+# 23/12 : accessoires qui ne se montent sur aucune arme du jeu (même fichier) : plus dans le loot
+ACCESSOIRES_RETIRES = set(json.loads((RACINE / "outils/donnees/objets_retires.json").read_text(encoding="utf-8"))["accessoires"])
 TACZ = RACINE / "serveur/tacz"
 ARMES_JSON = RACINE / "serveur/config/heraliz_tactique/armes.json"
 COMPOSANTS_DEFS = RACINE / "modules/equipement/src/commun/java/fr/heraliz/composants/ComponentDefs.java"
@@ -471,7 +473,7 @@ def familles():
                     LOURDES if lourde(gid, fam_armes) else 1)
     accessoires = index_tacz("attachments")
     for aid, r in sorted(tout["accessoires"].items()):
-        if aid in accessoires:
+        if aid in accessoires and aid not in ACCESSOIRES_RETIRES:
             ajouter("accessoires", r, {"item": ACCESSOIRE, "nombre": [1, 1], "nbt": f'{{AttachmentId:"{aid}"}}',
                                        "_cat": "accessoires"})
     for i, r in sorted(tout["objets"].items()):

@@ -118,11 +118,6 @@
       },
       {
         "objet": "tacz:attachment",
-        "nbt": "{AttachmentId:\"gucci_attachments:laser_hs507c\"}",
-        "prix": 240
-      },
-      {
-        "objet": "tacz:attachment",
         "nbt": "{AttachmentId:\"gucci_attachments:muzzle_b_komodo\"}",
         "prix": 240
       },
@@ -470,11 +465,6 @@
         "objet": "tacz:attachment",
         "nbt": "{AttachmentId:\"wmags:wmag_smg\"}",
         "prix": 600
-      },
-      {
-        "objet": "tacz:attachment",
-        "nbt": "{AttachmentId:\"arkaniaz:sr25s\"}",
-        "prix": 1400
       },
       {
         "objet": "tacz:attachment",

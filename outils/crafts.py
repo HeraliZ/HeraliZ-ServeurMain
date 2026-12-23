@@ -96,6 +96,8 @@ SOIN = {"tissu": 1, "alcool": 1}
 SOINS_A_PART = {"heralisz_heal:condensed_milk": {"tissu": 12}, "heralisz_heal:vaseline": {"tissu": 12}}
 # soins retirés du jeu (identifiants figés, gardés pour ceux qui les ont) : plus fabriqués (03/11 : Attelle et bandage)
 SOINS_RETIRES = set(json.loads((RACINE / "outils/donnees/objets_retires.json").read_text(encoding="utf-8"))["soins"])
+# 23/12 : accessoires qui ne se montent sur aucune arme du jeu (même fichier) : plus fabriqués
+ACCESSOIRES_RETIRES = set(json.loads((RACINE / "outils/donnees/objets_retires.json").read_text(encoding="utf-8"))["accessoires"])
 
 # accessoires et viseurs : même règle que les armes et les soins (26/10, demande du propriétaire : « ils ont tous le même
 # prix, quelle que soit leur rareté ») : le niveau du composant suit la rareté de l'accessoire (Commun I, Peu commun II,
@@ -277,7 +279,7 @@ def main():
     acc = index("attachments")
     for aid, r in sorted(ra["accessoires"].items()):
         i = acc.get(aid)
-        if r not in NIVEAU or i is None or i.get("type") not in ACCESSOIRES:
+        if r not in NIVEAU or i is None or i.get("type") not in ACCESSOIRES or aid in ACCESSOIRES_RETIRES:
             continue
         onglet, compo = ACCESSOIRES[i["type"]]
         q = QUANTITE_ACCESSOIRE[r]
