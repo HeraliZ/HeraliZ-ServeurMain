@@ -14,7 +14,7 @@
 	#Range: 1 ~ 2305843009213693951
 	max_solde = 10000000
 
-#Paiements entre joueurs (/payer)
+#Paiements entre joueurs (/herals payer)
 [paiements]
 	#Montant minimal d'un paiement
 	#Range: 1 ~ 2305843009213693951
@@ -33,6 +33,4 @@
 	#Toute transaction d'un montant superieur ou egal declenche une sauvegarde immediate (sinon autosave 60 s)
 	#Range: 0 ~ 2305843009213693951
 	sauvegarde_immediate = 1000
-	#true : sur Mohist, enregistre cette economie comme fournisseur Vault pour les plugins
-	pont_vault = true
 

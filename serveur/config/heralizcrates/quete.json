@@ -1,258 +1,484 @@
 {
-  "_aide": "Chaque recompense : item (id), count (quantite), weight (poids du tirage), rarity (common/uncommon/rare/epic/legendary/mythic), nbt (optionnel, ex: {Enchantments:[{id:\"minecraft:sharpness\",lvl:5s}]}), name (optionnel, codes couleur &), commands (optionnel, {player} = pseudo), give_item (false = ne donne que les commandes). Astuce : tiens un objet en main et fais /heraliz loot add quete <poids> <rarete>. Puis /heraliz reload.",
+  "_aide": "Écrit par outils/caisses.py (ne pas modifier à la main). Chaque récompense : item, count, weight (poids du tirage), rarity, nbt, name, commands ({player} = pseudo), give_item (false = commandes seulement).",
   "rewards": [
     {
-      "item": "minecraft:gold_nugget",
+      "item": "heraliz_grades:bon",
       "count": 1,
-      "weight": 120,
+      "weight": 23000,
       "rarity": "common",
-      "name": "&e+250 hérals",
+      "name": "&7+150 hérals",
       "give_item": false,
       "commands": [
-        "eco donner {player} 250 Caisse de quêtes"
+        "eco donner {player} 150 Caisse"
       ]
     },
     {
-      "item": "heralisz_tactical:consumable",
-      "count": 3,
-      "weight": 60,
-      "rarity": "common",
-      "nbt": "{ConsumableId:\"heralisz_heal:ibuprofen\"}"
-    },
-    {
-      "item": "heralisz_tactical:consumable",
-      "count": 2,
-      "weight": 50,
-      "rarity": "common",
-      "nbt": "{ConsumableId:\"heralisz_heal:vaseline\"}"
-    },
-    {
-      "item": "geckolib:food_mre",
-      "count": 2,
-      "weight": 50,
-      "rarity": "common"
-    },
-    {
-      "item": "heralizcasino:jeton_1",
-      "count": 5,
-      "weight": 60,
-      "rarity": "common"
-    },
-    {
-      "item": "minecraft:gold_nugget",
+      "item": "heraliz_grades:bon",
       "count": 1,
-      "weight": 90,
+      "weight": 10000,
       "rarity": "uncommon",
-      "name": "&e+600 hérals",
+      "name": "&a+300 hérals",
       "give_item": false,
       "commands": [
-        "eco donner {player} 600 Caisse de quêtes"
+        "eco donner {player} 300 Caisse"
       ]
     },
     {
-      "item": "heraliz_composants:bocal_poudre",
-      "count": 4,
-      "weight": 50,
-      "rarity": "uncommon"
+      "item": "heraliz_grades:bon",
+      "count": 1,
+      "weight": 4000,
+      "rarity": "rare",
+      "name": "&9+600 hérals",
+      "give_item": false,
+      "commands": [
+        "eco donner {player} 600 Caisse"
+      ]
     },
     {
-      "item": "heraliz_composants:kit_pieces",
-      "count": 2,
-      "weight": 40,
-      "rarity": "uncommon"
+      "item": "heraliz_grades:bon",
+      "count": 1,
+      "weight": 500,
+      "rarity": "legendary",
+      "name": "&6Grade Rescapé · 7 jours",
+      "give_item": false,
+      "commands": [
+        "grade acheter {player} rescape 7"
+      ]
+    },
+    {
+      "item": "heraliz_grades:bon",
+      "count": 1,
+      "weight": 300,
+      "rarity": "mythic",
+      "name": "&cGrade Traqueur · 7 jours",
+      "give_item": false,
+      "commands": [
+        "grade acheter {player} traqueur 7"
+      ]
+    },
+    {
+      "item": "heraliz_grades:bon",
+      "count": 1,
+      "weight": 200,
+      "rarity": "mythic",
+      "name": "&cGrade Roi de la Zone · 7 jours",
+      "give_item": false,
+      "commands": [
+        "grade acheter {player} roi_de_la_zone 7"
+      ]
+    },
+    {
+      "item": "heraliz_grades:bon",
+      "count": 1,
+      "weight": 2000,
+      "rarity": "rare",
+      "name": "&9Grade Rescapé · 1 jour",
+      "give_item": false,
+      "commands": [
+        "grade acheter {player} rescape 1"
+      ]
+    },
+    {
+      "item": "heraliz_grades:bon",
+      "count": 1,
+      "weight": 1000,
+      "rarity": "epic",
+      "name": "&5Grade Traqueur · 1 jour",
+      "give_item": false,
+      "commands": [
+        "grade acheter {player} traqueur 1"
+      ]
+    },
+    {
+      "item": "reanimation:finisher",
+      "count": 1,
+      "nbt": "{Execution:\"chute_meteore\"}",
+      "weight": 3500,
+      "rarity": "rare"
+    },
+    {
+      "item": "reanimation:finisher",
+      "count": 1,
+      "nbt": "{Execution:\"combo_aerien\"}",
+      "weight": 3500,
+      "rarity": "rare"
+    },
+    {
+      "item": "reanimation:finisher",
+      "count": 1,
+      "nbt": "{Execution:\"faille\"}",
+      "weight": 3500,
+      "rarity": "rare"
+    },
+    {
+      "item": "reanimation:finisher",
+      "count": 1,
+      "nbt": "{Execution:\"courroux_ciel\"}",
+      "weight": 3500,
+      "rarity": "rare"
+    },
+    {
+      "item": "reanimation:finisher",
+      "count": 1,
+      "nbt": "{Execution:\"zero_absolu\"}",
+      "weight": 1000,
+      "rarity": "legendary"
+    },
+    {
+      "item": "reanimation:finisher",
+      "count": 1,
+      "nbt": "{Execution:\"onde_celeste\"}",
+      "weight": 1000,
+      "rarity": "legendary"
+    },
+    {
+      "item": "reanimation:finisher",
+      "count": 1,
+      "nbt": "{Execution:\"mille_coupes\"}",
+      "weight": 1000,
+      "rarity": "legendary"
+    },
+    {
+      "item": "reanimation:finisher",
+      "count": 1,
+      "nbt": "{Execution:\"freestyle_combo\"}",
+      "weight": 1000,
+      "rarity": "legendary"
     },
     {
       "item": "heralisz_tactical:consumable",
-      "count": 2,
-      "weight": 40,
+      "count": 1,
+      "weight": 1750,
       "rarity": "uncommon",
       "nbt": "{ConsumableId:\"heralisz_heal:ai2\"}"
     },
     {
       "item": "heralisz_tactical:consumable",
-      "count": 2,
-      "weight": 40,
+      "count": 1,
+      "weight": 1750,
       "rarity": "uncommon",
-      "nbt": "{ConsumableId:\"heralisz_heal:attelle_bandage\"}"
-    },
-    {
-      "item": "heralizcasino:jeton_5",
-      "count": 2,
-      "weight": 40,
-      "rarity": "uncommon"
-    },
-    {
-      "item": "minecraft:gold_nugget",
-      "count": 1,
-      "weight": 50,
-      "rarity": "rare",
-      "name": "&e+1 200 hérals",
-      "give_item": false,
-      "commands": [
-        "eco donner {player} 1200 Caisse de quêtes"
-      ]
-    },
-    {
-      "item": "heraliz_usure:kit_fortune",
-      "count": 1,
-      "weight": 35,
-      "rarity": "rare"
-    },
-    {
-      "item": "heralisz_utils:document_lootbonus",
-      "count": 1,
-      "weight": 20,
-      "rarity": "rare"
+      "nbt": "{ConsumableId:\"heralisz_heal:amoxycillin\"}"
     },
     {
       "item": "heralisz_tactical:consumable",
       "count": 1,
-      "weight": 25,
-      "rarity": "rare",
-      "nbt": "{ConsumableId:\"heralisz_heal:carfak\"}"
+      "weight": 1750,
+      "rarity": "uncommon",
+      "nbt": "{ConsumableId:\"heralisz_heal:attelle\"}"
     },
     {
       "item": "heralisz_tactical:consumable",
       "count": 1,
-      "weight": 20,
+      "weight": 1750,
+      "rarity": "uncommon",
+      "nbt": "{ConsumableId:\"heralisz_heal:goldenstar\"}"
+    },
+    {
+      "item": "heralisz_tactical:consumable",
+      "count": 1,
+      "weight": 2000,
       "rarity": "rare",
       "nbt": "{ConsumableId:\"heralisz_heal:blood_pack\"}"
     },
     {
+      "item": "heralisz_tactical:consumable",
+      "count": 1,
+      "weight": 2000,
+      "rarity": "rare",
+      "nbt": "{ConsumableId:\"heralisz_heal:carfak\"}"
+    },
+    {
+      "item": "heraliz_composants:alcool",
+      "count": 3,
+      "weight": 444,
+      "rarity": "uncommon"
+    },
+    {
+      "item": "heraliz_composants:bague_argent",
+      "count": 3,
+      "weight": 444,
+      "rarity": "uncommon"
+    },
+    {
+      "item": "heraliz_composants:batterie",
+      "count": 3,
+      "weight": 444,
+      "rarity": "uncommon"
+    },
+    {
+      "item": "heraliz_composants:bocal_poudre",
+      "count": 3,
+      "weight": 444,
+      "rarity": "uncommon"
+    },
+    {
+      "item": "heraliz_composants:brindilles",
+      "count": 3,
+      "weight": 444,
+      "rarity": "uncommon"
+    },
+    {
+      "item": "heraliz_composants:briquet",
+      "count": 3,
+      "weight": 444,
+      "rarity": "uncommon"
+    },
+    {
+      "item": "heraliz_composants:canon",
+      "count": 3,
+      "weight": 444,
+      "rarity": "uncommon"
+    },
+    {
+      "item": "heraliz_composants:caoutchouc",
+      "count": 3,
+      "weight": 444,
+      "rarity": "uncommon"
+    },
+    {
+      "item": "heraliz_composants:cigarettes",
+      "count": 3,
+      "weight": 444,
+      "rarity": "uncommon"
+    },
+    {
+      "item": "heraliz_composants:circuit_imprime",
+      "count": 3,
+      "weight": 444,
+      "rarity": "uncommon"
+    },
+    {
+      "item": "heraliz_composants:ferraille",
+      "count": 3,
+      "weight": 444,
+      "rarity": "uncommon"
+    },
+    {
+      "item": "heraliz_composants:kit_pieces",
+      "count": 3,
+      "weight": 444,
+      "rarity": "uncommon"
+    },
+    {
+      "item": "heraliz_composants:planches",
+      "count": 3,
+      "weight": 444,
+      "rarity": "uncommon"
+    },
+    {
+      "item": "heraliz_composants:plaque_identite",
+      "count": 3,
+      "weight": 444,
+      "rarity": "uncommon"
+    },
+    {
+      "item": "heraliz_composants:radio_cassee",
+      "count": 3,
+      "weight": 444,
+      "rarity": "uncommon"
+    },
+    {
+      "item": "heraliz_composants:ressort",
+      "count": 3,
+      "weight": 444,
+      "rarity": "uncommon"
+    },
+    {
+      "item": "heraliz_composants:scotch",
+      "count": 3,
+      "weight": 444,
+      "rarity": "uncommon"
+    },
+    {
+      "item": "heraliz_composants:tissu",
+      "count": 3,
+      "weight": 444,
+      "rarity": "uncommon"
+    },
+    {
+      "item": "heraliz_composants:alcool_ii",
+      "count": 2,
+      "weight": 278,
+      "rarity": "rare"
+    },
+    {
+      "item": "heraliz_composants:amulette",
+      "count": 2,
+      "weight": 278,
+      "rarity": "rare"
+    },
+    {
+      "item": "heraliz_composants:appareil_photo",
+      "count": 2,
+      "weight": 278,
+      "rarity": "rare"
+    },
+    {
+      "item": "heraliz_composants:bague_fiancailles",
+      "count": 2,
+      "weight": 278,
+      "rarity": "rare"
+    },
+    {
+      "item": "heraliz_composants:batterie_ii",
+      "count": 2,
+      "weight": 278,
+      "rarity": "rare"
+    },
+    {
+      "item": "heraliz_composants:bocal_poudre_ii",
+      "count": 2,
+      "weight": 278,
+      "rarity": "rare"
+    },
+    {
+      "item": "heraliz_composants:canon_ii",
+      "count": 2,
+      "weight": 278,
+      "rarity": "rare"
+    },
+    {
+      "item": "heraliz_composants:caoutchouc_ii",
+      "count": 2,
+      "weight": 278,
+      "rarity": "rare"
+    },
+    {
+      "item": "heraliz_composants:circuit_imprime_ii",
+      "count": 2,
+      "weight": 278,
+      "rarity": "rare"
+    },
+    {
+      "item": "heraliz_composants:crucifix",
+      "count": 2,
+      "weight": 278,
+      "rarity": "rare"
+    },
+    {
+      "item": "heraliz_composants:ferraille_ii",
+      "count": 2,
+      "weight": 278,
+      "rarity": "rare"
+    },
+    {
+      "item": "heraliz_composants:kit_pieces_ii",
+      "count": 2,
+      "weight": 278,
+      "rarity": "rare"
+    },
+    {
+      "item": "heraliz_composants:montre_gousset",
+      "count": 2,
+      "weight": 278,
+      "rarity": "rare"
+    },
+    {
+      "item": "heraliz_composants:pierres_taillees",
+      "count": 2,
+      "weight": 278,
+      "rarity": "rare"
+    },
+    {
+      "item": "heraliz_composants:ressort_ii",
+      "count": 2,
+      "weight": 278,
+      "rarity": "rare"
+    },
+    {
+      "item": "heraliz_composants:sac_ciment",
+      "count": 2,
+      "weight": 278,
+      "rarity": "rare"
+    },
+    {
+      "item": "heraliz_composants:scotch_ii",
+      "count": 2,
+      "weight": 278,
+      "rarity": "rare"
+    },
+    {
+      "item": "heraliz_composants:tissu_ii",
+      "count": 2,
+      "weight": 278,
+      "rarity": "rare"
+    },
+    {
       "item": "heralisz_bunker:keycard_fragment_green_1",
       "count": 1,
-      "weight": 10,
-      "rarity": "rare"
+      "weight": 1000,
+      "rarity": "epic"
     },
     {
       "item": "heralisz_bunker:keycard_fragment_green_2",
       "count": 1,
-      "weight": 10,
-      "rarity": "rare"
+      "weight": 1000,
+      "rarity": "epic"
     },
     {
       "item": "heralisz_bunker:keycard_fragment_green_3",
       "count": 1,
-      "weight": 10,
-      "rarity": "rare"
+      "weight": 1000,
+      "rarity": "epic"
     },
     {
       "item": "heralisz_bunker:keycard_fragment_green_4",
       "count": 1,
-      "weight": 10,
-      "rarity": "rare"
-    },
-    {
-      "item": "minecraft:paper",
-      "count": 1,
-      "weight": 30,
-      "rarity": "rare",
-      "name": "&6+1 Clé de Quêtes",
-      "give_item": false,
-      "commands": [
-        "heraliz givekey {player} quete 1"
-      ]
-    },
-    {
-      "item": "minecraft:gold_nugget",
-      "count": 1,
-      "weight": 30,
-      "rarity": "epic",
-      "name": "&e+2 500 hérals",
-      "give_item": false,
-      "commands": [
-        "eco donner {player} 2500 Caisse de quêtes"
-      ]
-    },
-    {
-      "item": "heraliz_usure:kit_standard",
-      "count": 1,
-      "weight": 20,
-      "rarity": "epic"
-    },
-    {
-      "item": "heralisz_tactical:consumable",
-      "count": 1,
-      "weight": 15,
-      "rarity": "epic",
-      "nbt": "{ConsumableId:\"heralisz_heal:surv12\"}"
-    },
-    {
-      "item": "heralizcasino:jeton_10",
-      "count": 2,
-      "weight": 21,
+      "weight": 1000,
       "rarity": "epic"
     },
     {
       "item": "heralisz_bunker:keycard_fragment_blue_1",
       "count": 1,
-      "weight": 6,
-      "rarity": "epic"
+      "weight": 375,
+      "rarity": "legendary"
     },
     {
       "item": "heralisz_bunker:keycard_fragment_blue_2",
       "count": 1,
-      "weight": 6,
-      "rarity": "epic"
+      "weight": 375,
+      "rarity": "legendary"
     },
     {
       "item": "heralisz_bunker:keycard_fragment_blue_3",
       "count": 1,
-      "weight": 6,
-      "rarity": "epic"
+      "weight": 375,
+      "rarity": "legendary"
     },
     {
       "item": "heralisz_bunker:keycard_fragment_blue_4",
       "count": 1,
-      "weight": 6,
+      "weight": 375,
+      "rarity": "legendary"
+    },
+    {
+      "item": "heraliz_usure:kit_fortune",
+      "count": 1,
+      "weight": 3000,
+      "rarity": "rare"
+    },
+    {
+      "item": "heraliz_usure:kit_standard",
+      "count": 1,
+      "weight": 1500,
       "rarity": "epic"
     },
     {
-      "item": "minecraft:gold_nugget",
+      "item": "heralizcasino:jeton_5",
+      "count": 2,
+      "weight": 5000,
+      "rarity": "uncommon"
+    },
+    {
+      "item": "heralizcrates:quete_key",
       "count": 1,
-      "weight": 9,
-      "rarity": "legendary",
-      "name": "&e+5 000 hérals",
+      "weight": 2000,
+      "rarity": "rare",
+      "name": "&9+1 Clé Quêtes",
       "give_item": false,
       "commands": [
-        "eco donner {player} 5000 Caisse de quêtes"
+        "heraliz givekey {player} quete 1"
       ]
-    },
-    {
-      "item": "heraliz_usure:kit_armurier",
-      "count": 1,
-      "weight": 8,
-      "rarity": "legendary"
-    },
-    {
-      "item": "heralisz_bunker:keycard_fragment_red_1",
-      "count": 1,
-      "weight": 2,
-      "rarity": "legendary"
-    },
-    {
-      "item": "heralisz_bunker:keycard_fragment_red_2",
-      "count": 1,
-      "weight": 2,
-      "rarity": "legendary"
-    },
-    {
-      "item": "heralisz_bunker:keycard_fragment_red_3",
-      "count": 1,
-      "weight": 2,
-      "rarity": "legendary"
-    },
-    {
-      "item": "heralisz_bunker:keycard_fragment_red_4",
-      "count": 1,
-      "weight": 2,
-      "rarity": "legendary"
-    },
-    {
-      "item": "heralizcrates:spectacle_key",
-      "count": 1,
-      "weight": 5,
-      "rarity": "mythic"
     }
   ]
 }

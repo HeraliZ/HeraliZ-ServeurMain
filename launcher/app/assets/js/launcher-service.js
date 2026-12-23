@@ -12,13 +12,14 @@ const { validateSelectedJvm, ensureJavaDirIsRoot, javaExecFromRoot, discoverBest
 const { getServerStatus } = require('helios-core/mojang')
 const Config = require('./configmanager')
 const ProcessBuilder = require('./processbuilder')
-const { Gardien } = require('./gardien')
+const { Gardien, versionPreuve, outilsInterdits, modulesJeu } = require('./gardien')
 const { createOfflineProfile } = require('./offline-profile')
 const { httpsUrl, validateDistribution, sansChemins } = require('./security')
 const { chargerClePublique, verifierPack } = require('./signature')
-const { CompteSite, erreurDiscord } = require('./compte-site')
+const { CompteSite, erreurDiscord, verifierInscription } = require('./compte-site')
 const Spartan = require('./spartan')
-const { effacerDonneesJeu } = require('./effacement')
+const { effacerDonneesJeu, retirerAnciennesVersions, cheminSur, effacerSansSuivre } = require('./effacement')
+const { ecarterJarsEnTrop, ecarterPacksAjoutes, controlerJava, oublierJava, controlerEmpreintes } = require('./integrite')
 
 // Jeton du compte du site, chiffré par le système (Windows : lié à la session de l'utilisateur ; Mac : trousseau ;
 // Linux : GNOME Keyring ou KWallet). Sans vrai chiffrement disponible, il n'est pas gardé : il faudra se reconnecter
@@ -68,6 +69,42 @@ const estJava = nom => /^javaw?(\.exe)?$/i.test(nom || '')
 function fichierBan() {
     return path.join(app.getPath('userData'), 'compte-banni.json')
 }
+// Date de la signature du dernier pack accepté sur ce PC (signature.js, v2) : un pack signé avant est refusé.
+function fichierPackSigne() {
+    return path.join(app.getPath('userData'), 'pack-signe.json')
+}
+function lireDatePack() {
+    try {
+        const date = JSON.parse(fs.readFileSync(fichierPackSigne(), 'utf8'))?.date
+        return Number.isSafeInteger(date) && date > 0 ? date : 0
+    } catch { return 0 }
+}
+function noterDatePack(date) {
+    if (!Number.isSafeInteger(date) || date <= lireDatePack()) return
+    try { fs.writeFileSync(fichierPackSigne(), JSON.stringify({ date })) } catch { /* sans mémoire : seulement moins de contrôle */ }
+}
+
+// Fichiers du pack dont l'empreinte SHA-256 est signée avec le pack : [{ chemin, sha256 }].
+function empreintesDuPack(modules, liste = []) {
+    for (const module of modules || []) {
+        const sha256 = module.rawModule?.artifact?.SHA256
+        if (typeof sha256 === 'string' && /^[a-f0-9]{64}$/i.test(sha256)) {
+            try { liste.push({ chemin: module.getPath(), sha256 }) } catch { /* module sans chemin */ }
+        }
+        empreintesDuPack(module.subModules, liste)
+    }
+    return liste
+}
+
+// Chemins sur ce PC de tous les fichiers du pack (modules et sous-modules de la distribution).
+function fichiersDuPack(modules, chemins = []) {
+    for (const module of modules || []) {
+        try { chemins.push(module.getPath()) } catch { /* module sans chemin */ }
+        fichiersDuPack(module.subModules, chemins)
+    }
+    return chemins
+}
+
 function lireBan() {
     try {
         const lu = JSON.parse(fs.readFileSync(fichierBan(), 'utf8'))
@@ -120,9 +157,11 @@ function detailTelechargement(octets, total, debut) {
 }
 
 class LauncherService {
-    constructor(config, notify, { compteSite, nomProcessus: nomDuProcessus = nomProcessus } = {}) {
+    constructor(config, notify, { compteSite, nomProcessus: nomDuProcessus = nomProcessus, verifierHumain = null } = {}) {
         this.config = config
         this.notify = notify
+        // anti-robot du site avant une création de compte (robot.js, fenêtre ouverte par index.js) ; null : aucun
+        this.verifierHumain = verifierHumain
         this.busy = false
         this.game = null
         this.nomProcessus = nomDuProcessus
@@ -237,9 +276,17 @@ class LauncherService {
         if (this.busy) throw new Error('Attends la fin de la préparation ou de la partie pour changer de compte.')
         if (!this.compteSite) throw new Error('Les comptes HeraliZ ne sont pas encore ouverts.')
         if (!value || value.acceptedRules !== true) throw new Error('Tu dois accepter le règlement pour continuer.')
-        const resultat = await this.compteSite.inscription({
-            pseudo: value.pseudo, email: value.email, motDePasse: value.password, confirmation: value.confirmation, conditions: true
-        }, this.etatSite?.motDePasseMin ?? 12)
+        const valeur = { pseudo: value.pseudo, email: value.email, motDePasse: value.password, confirmation: value.confirmation, conditions: true }
+        if (!this.etatSite) await this.etatComptes()
+        const motDePasseMin = this.etatSite?.motDePasseMin ?? 12
+        // anti-robot du site (Turnstile) : seulement une fois le formulaire juste, pour ne pas le refaire à chaque faute
+        if (this.etatSite?.robot === 'turnstile') {
+            const champs = verifierInscription(valeur, motDePasseMin)
+            if (Object.keys(champs).length > 0) throw Object.assign(new Error(Object.values(champs)[0]), { champs })
+            if (typeof this.verifierHumain !== 'function') throw new Error('Crée ton compte sur heraliz.fr, puis connecte-toi ici.')
+            valeur.robot = await this.verifierHumain()
+        }
+        const resultat = await this.compteSite.inscription(valeur, motDePasseMin)
         this.enregistrerCompte(resultat.compte, true)
         return { ...this.getState(), nouveauCompte: true }
     }
@@ -256,10 +303,14 @@ class LauncherService {
     }
 
     // Jeton de lancement signé par le site pour ce compte (Spartan, mode B), lié au dossier mods du jeu ; null sans site.
-    async jetonSpartan() {
+    // Clés du Gardien en version 2 (gardien.js) : le site signe engagement(empreinte des mods, clé publique), ce qui lie
+    // la clé publique du Gardien à ce jeton (le serveur refait le calcul) ; le site ne voit qu'une empreinte de plus.
+    async jetonSpartan(clesGardien = null) {
         if (!this.compteSite) return null
         const dossierMods = path.join(Config.getInstanceDirectory(), this.config.serverId, 'mods')
-        const jeton = await this.compteSite.jetonJeu(this.jetonActuel(), Spartan.empreinteMods(dossierMods))
+        const empreinte = Spartan.empreinteMods(dossierMods)
+        const jeton = await this.compteSite.jetonJeu(this.jetonActuel(),
+            clesGardien?.version === 2 ? Gardien.engagement(empreinte, clesGardien.publique) : empreinte)
         // launcher de production (clé de signature réglée) : le serveur refuse toute connexion sans jeton, inutile de
         // lancer Minecraft pour rien (site saturé, clé pas encore créée, site en panne) ; le joueur réessaie
         if (!jeton && chargerClePublique(this.config.distributionPublicKey)) {
@@ -461,7 +512,7 @@ class LauncherService {
         // (sans compte, le site refuse les fichiers du pack).
         if (this.compteSite) {
             const brut = await this.compteSite.pack(this.jetonActuel())
-            verifierPack(brut, brut?.heralizSignature, this.config)
+            noterDatePack(this.packVerifie(brut, brut?.heralizSignature2))
             const raw = validateDistribution(brut, this.config)
             return new HeliosDistribution(raw, Config.getCommonDirectory(), Config.getInstanceDirectory())
         }
@@ -479,25 +530,50 @@ class LauncherService {
             chunks.push(chunk)
         }
         const brut = JSON.parse(Buffer.concat(chunks).toString('utf8'))
-        // sans compte du site (essais) : la signature est le fichier distribution.sig à côté de la distribution
+        // sans compte du site (essais) : la signature est le fichier distribution.sig2 à côté de la distribution
         let signature = null
         if (chargerClePublique(this.config.distributionPublicKey)) {
             try {
-                signature = (await got(url.href.replace(/distribution\.json$/, 'distribution.sig'), { timeout: { request: 15000 }, retry: { limit: 1 } }).text()).trim()
+                signature = (await got(url.href.replace(/distribution\.json$/, 'distribution.sig2'), { timeout: { request: 15000 }, retry: { limit: 1 } }).text()).trim()
             } catch { /* absente : refusée ci-dessous */ }
         }
-        verifierPack(brut, signature, this.config)
+        noterDatePack(this.packVerifie(brut, signature))
         const raw = validateDistribution(brut, this.config)
         return new HeliosDistribution(raw, Config.getCommonDirectory(), Config.getInstanceDirectory())
     }
 
-    async ensureJava(server) {
+    // Pack signé vérifié (signature.js) ; refusé : signalé au staff (signalerIntegrite), puis l'erreur suit son cours
+    packVerifie(brut, signature) {
+        try {
+            return verifierPack(brut, signature, this.config, { dateMin: lireDatePack() })
+        } catch (erreur) {
+            this.signalerIntegrite('pack_refuse', sansChemins(erreur?.message || ''))
+            throw erreur
+        }
+    }
+
+    // Contrôle d'intégrité qui bloque le lancement, ou remet des fichiers en état (03/11, demande du propriétaire : « si
+    // le launcher empêche le lancement, ça ajoute l'info sur Discord ») : signalé par le site dans le salon privé du staff
+    // (compte-site.js, signalerRefus). Sans attendre la réponse, jamais bloquant, rien de personnel (ni chemin du PC, ni
+    // liste des programmes).
+    signalerIntegrite(raison, detail = '') {
+        try {
+            if (!this.compteSite) return
+            const jeton = this.jeton || dechiffrer(Config.getSelectedAccount()?.compte?.jeton)
+            if (!jeton) return
+            this.compteSite.signalerRefus(jeton, raison, detail, app.getVersion()).catch(() => {})
+        } catch { /* jamais bloquant */ }
+    }
+
+    // forcer : Java du jeu modifié depuis son installation (integrite.js) : jamais repris, un Java propre est téléchargé
+    async ensureJava(server, forcer = false) {
         this.emit('java', 'Recherche de Java 17…')
         const options = server.effectiveJavaOptions
-        let executable = Config.getJavaExecutable(this.config.serverId)
+        let executable = forcer ? null : Config.getJavaExecutable(this.config.serverId)
+        let installe = false
         const valid = executable && await validateSelectedJvm(ensureJavaDirIsRoot(executable), '17.x').catch(() => null)
         if (!valid) {
-            const found = await discoverBestJvmInstallation(Config.getDataDirectory(), '17.x')
+            const found = forcer ? null : await discoverBestJvmInstallation(Config.getDataDirectory(), '17.x')
             if (found) executable = javaExecFromRoot(found.path)
             else {
                 this.emit('java', 'Téléchargement de Java 17…', 0)
@@ -511,9 +587,34 @@ class LauncherService {
                 }
                 this.emit('java', 'Installation de Java 17…')
                 executable = await extractJdk(asset.path)
+                installe = true
             }
         }
         if (!await validateSelectedJvm(ensureJavaDirIsRoot(executable), '17.x')) throw new Error('Java 17 n’a pas pu être validé.')
+        // Java du jeu identique à son installation (programmes, bibliothèques, classes) : une bibliothèque ajoutée ou
+        // changée dans son dossier serait chargée par le jeu. Relevé pris à l'installation (ou au premier contrôle).
+        const racine = ensureJavaDirIsRoot(executable)
+        const releve = path.join(Config.getDataDirectory(), 'heraliz-java.json')
+        let controle = null
+        try {
+            controle = await controlerJava(racine, releve, { reprendre: installe })
+        } catch (erreur) {
+            console.warn('[HeraliZ/java] contrôle de Java impossible :', erreur?.code || erreur?.message)
+        }
+        if (controle?.etat === 'change') {
+            // jamais repris : un Java propre ou pas de partie (une erreur de téléchargement arrête le lancement)
+            console.warn('[HeraliZ/java] Java du jeu modifié depuis son installation :', controle.ecarts)
+            this.signalerIntegrite(forcer ? 'java_modifie_encore' : 'java_modifie', `${controle.ecarts.length} fichier(s) du Java : `
+                + controle.ecarts.slice(0, 3).map(e => path.basename(String(e))).join(', '))
+            if (forcer) throw new Error('Le Java téléchargé pour le jeu a été modifié aussitôt : vérifie ton antivirus, puis relance.')
+            this.emit('java', 'Java du jeu modifié : réinstallation d’un Java propre…')
+            oublierJava(racine, releve)
+            const sur = cheminSur(Config.getDataDirectory(), racine)
+            if (sur) effacerSansSuivre(sur)
+            Config.setJavaExecutable(this.config.serverId, null)
+            Config.save()
+            return this.ensureJava(server, true)
+        }
         Config.setJavaExecutable(this.config.serverId, executable)
         Config.save()
     }
@@ -544,6 +645,18 @@ class LauncherService {
                 }
             }
         }
+        // empreintes SHA-256 signées avec le pack (en plus du MD5 de Helios), avant de rien lancer (installeur de Forge
+        // compris) : un fichier qui ne correspond pas est retiré, la préparation suivante le retélécharge
+        const empreintes = empreintesDuPack(server.modules)
+        if (empreintes.length) {
+            const ecarts = await controlerEmpreintes(empreintes)
+            if (ecarts.length) {
+                this.signalerIntegrite('fichier_modifie', `${ecarts.length} fichier(s) : `
+                    + ecarts.slice(0, 3).map(c => path.basename(String(c))).join(', '))
+                for (const chemin of ecarts) await fs.remove(chemin).catch(() => {})
+                throw new Error('Un fichier du jeu ne correspond pas au pack HeraliZ : il a été retiré. Relance la préparation pour le retélécharger.')
+            }
+        }
         this.emit('install', 'Préparation de Forge 1.20.1…')
         for (const processor of processors) await processor.postDownload()
         return { version: await processors[0].getVersionJson(), loader: await processors[1].loadModLoaderVersionJson(server) }
@@ -567,6 +680,14 @@ class LauncherService {
         this.busy = true
         try {
             if (await this.partieDejaOuverte()) throw new Error('Minecraft est déjà ouvert. Ferme le jeu avant de relancer une partie.')
+            // injecteurs et éditeurs de mémoire ouverts (gardien.js) : pas de partie tant qu'ils le sont (le serveur
+            // expulserait de toute façon, Spartan [injection]) ; signalé au staff
+            const interdits = await outilsInterdits()
+            if (interdits.length) {
+                this.signalerIntegrite('outil_interdit', interdits.join(', '))
+                throw new Error(`Ferme ${interdits.join(', ')} pour jouer : les programmes de triche et d’injection sont interdits`
+                    + ' pendant la partie.')
+            }
             if (this.compteSite) {
                 this.emit('prepare', 'Vérification de ton compte HeraliZ…')
                 const etat = await this.verifierCompte()
@@ -589,12 +710,46 @@ class LauncherService {
             Config.setMaxRAM(this.config.serverId, `${settings.ramGB}G`)
             Config.save()
             const { version, loader } = await this.repair(distro, server)
+            // anciennes versions des mods et fichiers des gunpacks qui ont quitté le pack : effacés, jamais bloquant
+            try {
+                const r = retirerAnciennesVersions({
+                    dossierCommun: Config.getCommonDirectory(), dossierInstances: Config.getInstanceDirectory(),
+                    serveur: this.config.serverId, fichiers: fichiersDuPack(server.modules)
+                })
+                if (r.effaces.length) console.info('[HeraliZ/pack] anciennes versions retirées :', r.effaces.length)
+                if (r.erreurs.length) console.warn('[HeraliZ/pack] anciennes versions pas toutes retirées', r.erreurs.map(e => e.code))
+            } catch (erreur) {
+                console.warn('[HeraliZ/pack]', erreur?.message)
+            }
+            // dossier mods du jeu : le pack n'y met rien (ses mods sont dans le dossier du launcher) ; un jar posé là serait
+            // chargé par Forge : mis de côté (integrite.js), jamais bloquant
+            try {
+                const r = ecarterJarsEnTrop({ dossierInstances: Config.getInstanceDirectory(), serveur: this.config.serverId })
+                if (r.ecartes.length) {
+                    console.warn('[HeraliZ/integrite] jars mis de côté du dossier mods :', r.ecartes.length)
+                    this.signalerIntegrite('jars_ecartes', `${r.ecartes.length} jar(s) : ` + r.ecartes.slice(0, 3).join(', '))
+                }
+                if (r.erreurs.length) console.warn('[HeraliZ/integrite] jars pas tous mis de côté', r.erreurs)
+            } catch (erreur) {
+                console.warn('[HeraliZ/integrite]', erreur?.message)
+            }
+            // packs de textures ajoutés par le joueur (19/11, interdits : le serveur refuse un joueur qui en a un d'actif) :
+            // mis de côté (integrite.js), jamais bloquant ; nos packs sont dans nos jars, jamais dans ces dossiers
+            try {
+                const r = ecarterPacksAjoutes({ dossierInstances: Config.getInstanceDirectory(), serveur: this.config.serverId,
+                    fichiersPack: fichiersDuPack(server.modules) })
+                if (r.ecartes.length) console.warn('[HeraliZ/integrite] packs de textures mis de côté :', r.ecartes.length)
+                if (r.erreurs.length) console.warn('[HeraliZ/integrite] packs de textures pas tous mis de côté', r.erreurs)
+            } catch (erreur) {
+                console.warn('[HeraliZ/integrite]', erreur?.message)
+            }
             this.emit('launch', 'Démarrage de Minecraft…')
-            const jetonSpartan = await this.jetonSpartan()
+            // Gardien (gardien.js) : clés de ce lancement. Pack avec Spartan 2.10.0 ou plus récent : paire Ed25519, clé
+            // privée gardée ici, clé publique liée au jeton et donnée au jeu ; sinon ancien mode (clé HMAC donnée au jeu)
+            const clesGardien = Gardien.nouvellesCles(versionPreuve(server?.modules))
+            const jetonSpartan = await this.jetonSpartan(clesGardien)
             const pb = new ProcessBuilder(server, version, loader, profile, app.getVersion(), jetonSpartan)
-            // Gardien (gardien.js) : clé de ce lancement, donnée au jeu par son environnement
-            const cleGardien = Gardien.nouvelleCle()
-            pb.cleGardien = cleGardien
+            pb.cleGardien = clesGardien.jeu
             const jeu = pb.build()
             this.game = jeu
             jeu.once('spawn', () => {
@@ -602,8 +757,11 @@ class LauncherService {
                 this.arreterGardien()
                 try {
                     this.gardien = new Gardien({
-                        dossierJeu: pb.gameDir, pid: jeu.pid, cle: cleGardien,
-                        dossiersJars: [path.join(pb.gameDir, 'mods'), path.join(Config.getCommonDirectory(), 'modstore')]
+                        dossierJeu: pb.gameDir, pid: jeu.pid, cles: clesGardien,
+                        dossiersJars: [path.join(pb.gameDir, 'mods'), path.join(Config.getCommonDirectory(), 'modstore')],
+                        // 19/11 : bibliothèques d'agent Java ou de débogueur vues dans le jeu, jars comparés au pack signé
+                        modules: modulesJeu,
+                        attendues: Gardien.empreintesAttendues(empreintesDuPack(server.modules))
                     }).demarrer()
                 } catch (erreur) {
                     console.error('[HeraliZ/gardien]', erreur?.code || erreur?.message)

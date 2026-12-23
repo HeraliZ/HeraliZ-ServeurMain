@@ -20,9 +20,13 @@
 	#Seconds after placement / upgrade during which the owner can demolish a piece. -1 = always.
 	#Range: -1 ~ 1000000
 	demolishWindowSeconds = 600
-	#Max distance between the player's eyes and a piece to build, upgrade or repair it.
+	#Max distance between the player's eyes and a piece to build or repair it.
 	#Range: 2.0 ~ 32.0
 	reach = 8.0
+	#HeraliZ (27/10): max distance (blocks) between the player's eyes and the nearest point of a piece to
+	#upgrade it with the hammer (closer than the building reach: the player walks up to the piece).
+	#Range: 1.5 ~ 32.0
+	upgradeReach = 4.0
 	#Building data saved by an older version of the mod (v2 grid) cannot be used: by default the
 	#buildings of such a world are left untouched (not usable, nothing saved) and an error is logged. true = copy the old
 	#file aside (crac_buildings.dat.v2-<time>) and start with no buildings. The old structure blocks then clean themselves up.
@@ -77,6 +81,8 @@
 		l_stairs = 0.5
 		#Range: 0.05 ~ 20.0
 		ramp = 0.5
+		#Range: 0.05 ~ 20.0
+		triangle_ramp = 0.5
 
 #Costs. Format "modid:item=count" or "#tag=count". An empty list [] makes the action free.
 #An entry naming an unknown item or an empty tag blocks the action (logged at server start), it is never skipped.
@@ -97,6 +103,7 @@
 		window = ["heraliz_composants:brindilles=12"]
 		l_stairs = ["heraliz_composants:brindilles=24"]
 		ramp = ["heraliz_composants:brindilles=16"]
+		triangle_ramp = ["heraliz_composants:brindilles=8"]
 
 	#Cost to upgrade a full piece to each tier; multiplied per piece below (rounded up).
 	[cost.upgrade]
@@ -132,6 +139,8 @@
 			l_stairs = 1.0
 			#Range: 0.0 ~ 20.0
 			ramp = 1.0
+			#Range: 0.0 ~ 20.0
+			triangle_ramp = 1.0
 
 	#Items consumed by one repair, per tier.
 	[cost.repair]

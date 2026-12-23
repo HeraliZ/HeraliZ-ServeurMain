@@ -1,18 +1,16 @@
-#Monde des bases (dimension crac:bases) : reliefs et grands endroits plats, ou les joueurs construisent.
+#Bases des clans (sur la carte depuis le 21/10) et monde du tutoriel (crac:tuto). L'ancien monde des bases
+#(crac:bases) est ferme depuis le 02/11 : sa bordure n'est plus reglee ici.
 [bases]
-	#Taille de la bordure du monde des bases (blocs de cote, centree sur 0 0). 0 = laisser celle du jeu.
-	#Range: 0 ~ 60000000
-	bordure = 2500
 	#Vrai : en survie, les pieces de construction et le Claim Block ne se posent QUE dans le monde des bases
-	#(carte DayZ, spawn et autres mondes refuses). Le staff (creatif) n'est pas concerne.
+	#(la carte depuis le 21/10 ; spawn et autres mondes refuses). Le staff (creatif) n'est pas concerne.
 	construction_ici_seulement = true
-	#Faux : aucune creature dans le monde des bases (toute entite « Mob » : animaux, monstres, villageois,
+	#Faux : aucune creature dans le monde du tutoriel (toute entite « Mob » : animaux, monstres, villageois,
 	#marchands, golems, PNJ et zombies des mods ; apparitions, oeufs, cages, mods) ; celles deja la sont retirees.
 	#Les autres entites restent (textes flottants, objets poses, vehicules, cadavres, porte-armures).
 	creatures = false
-	#Creatures gardees malgre tout dans le monde des bases (identifiants, ex. "minecraft:villager").
+	#Creatures gardees malgre tout dans le monde du tutoriel (identifiants, ex. "minecraft:villager").
 	creatures_permises = ["heralizcasino:videur", "heraliz_quetes:pnj"]
-	#Faux : dans le monde des bases, aucun seau ne se vide (eau, lave, poissons), meme dans une base.
+	#Faux : dans le monde du tutoriel, aucun seau ne se vide (eau, lave, poissons), meme dans une cabane.
 	#Le staff en creatif n'est pas concerne.
 	seaux = false
 	#Rayon (blocs, autour de 0 0) ou l'on tire le point d'arrivee d'un joueur sans base ;
@@ -23,25 +21,26 @@
 	#Range: 0 ~ 4096
 	ecart_bases = 120
 
-#/home (du spawn vers un de ses homes), /zone base (du spawn vers un point au hasard du monde des bases) et /spawn (de sa base vers le spawn).
+#/home (du spawn vers le home de la base de son clan, pose avec /sethome ; devant l'armoire pour une base d'avant le 03/11), /rtp (du spawn vers un point au hasard du monde des bases) et /spawn (de sa base vers le spawn).
 [home]
-	#Secondes entre deux /home d'un meme joueur (gardees au redemarrage).
+	#Secondes entre deux teleportations vers la base, /home ET reapparition a la base partagees (25/10 : 480 = 8 min ;
+	#l'arbre du clan retire 1 min par palier de la branche « tp »). Gardees au redemarrage, jamais remises a zero par la mort.
 	#Range: 0 ~ 86400
-	delai_s = 180
-	#Secondes sans bouger ni etre blesse avant le depart (/home, /zone base et /spawn).
+	delai_s = 480
+	#Secondes sans bouger ni etre blesse avant le depart (/home, /rtp et /spawn).
 	#Range: 0 ~ 60
 	immobile_s = 3
-	#Secondes entre deux /zone base (alias /rtp) d'un meme joueur (gardees au redemarrage).
+	#Secondes entre deux /rtp (alias /rtp) d'un meme joueur (gardees au redemarrage).
 	#Range: 0 ~ 86400
 	zone_delai_s = 300
-	#Homes (/sethome) d'un joueur sans grade de la boutique (le staff n'a pas de limite).
+	#Plus lu depuis le 25/10 (un seul home par base, pose avec /sethome depuis le 03/11).
 	#Range: 0 ~ 100
 	homes_base = 1
-	#Homes en plus par rang de grade de la boutique (HeraliZ Grades : Rescape 1, Traqueur 2, Roi de la Zone 3).
+	#Plus lu depuis le 25/10 (un seul home par base, pose avec /sethome depuis le 03/11).
 	#Range: 0 ~ 100
 	homes_par_grade = 1
 	#Blocs autour du point /spawn defini par le staff (/spawn definir) qui comptent comme « au spawn »
-	#pour /home et /zone base (le monde du spawn heralisz:spawn compte toujours en entier).
+	#pour /home et /rtp (le monde du spawn heralisz:spawn compte toujours en entier).
 	#Range: 0 ~ 4096
 	spawn_rayon = 48
 
@@ -72,6 +71,9 @@
 
 #Protection de la base d'un nouveau joueur, une fois posee (pas de raid).
 [protection]
+	#Faux (HeraliZ, 27/10, choix du proprietaire) : plus aucune protection donnee toute seule a la base
+	#d'un nouveau joueur ; celles deja donnees sont retirees une fois. /protection donner (staff) marche toujours.
+	automatique = false
 	#Jours (temps reel) de protection de la base.
 	#Range: 0.0 ~ 365.0
 	jours = 4.0

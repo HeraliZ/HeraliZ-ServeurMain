@@ -4,9 +4,13 @@ namespace Azuriom\Plugin\Heraliz\Providers;
 
 use Azuriom\Extensions\Plugin\BasePluginServiceProvider;
 use Azuriom\Plugin\Heraliz\Adresse;
+use Azuriom\Plugin\Heraliz\Console;
+use Azuriom\Plugin\Heraliz\Purge;
 use Azuriom\Plugin\Heraliz\Discord\Comptes;
 use Azuriom\Plugin\Heraliz\Middleware\IpsBannies;
 use Azuriom\Plugin\Heraliz\Middleware\LimiteConnexion;
+use Azuriom\Plugin\Heraliz\Middleware\SuiviAzLink;
+use Azuriom\Plugin\Heraliz\Middleware\VotesProteges;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -60,11 +64,22 @@ class HeralizServiceProvider extends BasePluginServiceProvider
         // Pack de jeu signé pour le compte connecté (PackController) : 120 par minute et par adresse IP (un par partie)
         RateLimiter::for('heraliz-pack', fn (Request $request) => Limit::perMinute(120)->by(Adresse::de($request)));
 
+        // Lancements bloqués signalés par le launcher (LauncherController) : 10 par minute et par adresse IP
+        RateLimiter::for('heraliz-launcher', fn (Request $request) => Limit::perMinute(10)->by(Adresse::de($request)));
+
+        // Rapports de la politique de contenu (CspController) : 30 par minute et par adresse IP
+        RateLimiter::for('heraliz-csp', fn (Request $request) => Limit::perMinute(30)->by(Adresse::de($request)));
+
         // Points Boutique du serveur de jeu (PbController, requêtes signées) : 600 par minute
         RateLimiter::for('heraliz-pb', fn (Request $request) => Limit::perMinute(600)->by(Adresse::de($request)));
 
+        // Commandes jouées par la console du serveur de jeu (AzLink) : seulement celles de la liste de Console, pour le
+        // joueur concerné ; un compte admin du site piraté ne commande plus le serveur (audit du 02/11, point 15)
+        Console::brancher();
+
         // Connexion aux comptes, par le launcher (API d'Azuriom) comme par le site : 10 erreurs par adresse IP, puis
-        // 10 minutes d'attente ; 10 codes de double authentification faux par compte, puis 15 minutes (LimiteConnexion)
+        // 10 minutes d'attente ; 10 codes de double authentification faux par compte, puis 15 minutes ; pour un compte
+        // qui a accès à l'administration, 10 mots de passe faux, puis 15 minutes (LimiteConnexion)
         $this->router->pushMiddlewareToGroup('api', LimiteConnexion::class);
         $this->router->pushMiddlewareToGroup('web', LimiteConnexion::class);
 
@@ -72,6 +87,13 @@ class HeralizServiceProvider extends BasePluginServiceProvider
         // adresses des connexions du launcher notées pour chaque compte
         $this->router->pushMiddlewareToGroup('api', IpsBannies::class);
         $this->router->pushMiddlewareToGroup('web', IpsBannies::class);
+
+        // votes protégés contre les bots et les fermes de comptes (Votes\Garde : compte validé, vote vu par
+        // Top-Serveurs, une récompense par connexion) ; temps de jeu compté sur les relevés d'AzLink (Votes\TempsDeJeu)
+        $this->router->pushMiddlewareToGroup('web', VotesProteges::class);
+        $this->router->pushMiddlewareToGroup('api', SuiviAzLink::class);
+        // clics sur « Voter » (Votes\Clic) : 20 par minute et par compte
+        RateLimiter::for('heraliz-vote-clic', fn (Request $request) => Limit::perMinute(20)->by('u'.($request->user()?->id ?? Adresse::de($request))));
 
         // adresses des connexions et inscriptions du site (et des inscriptions du launcher, qui envoient Registered)
         Event::listen(Login::class, fn (Login $e) => rescue(fn () => Comptes::noterIp((int) $e->user->getAuthIdentifier(), Adresse::de(request())), null, false));
@@ -89,12 +111,17 @@ class HeralizServiceProvider extends BasePluginServiceProvider
 
         // toutes les 5 minutes (tâches planifiées d'Azuriom, /etc/cron.d/azuriom) : bans Discord, demandes au staff,
         // commandes du serveur de jeu (Discord\Comptes::balayer)
+        // une fois par jour : adresses IP et temps de jeu de plus d'un an effacés (page Confidentialité, Purge)
         $this->app->booted(function () {
-            $this->app->make(Schedule::class)
-                ->call(fn () => Comptes::balayer())
+            $planning = $this->app->make(Schedule::class);
+            $planning->call(fn () => Comptes::balayer())
                 ->everyFiveMinutes()
                 ->name('heraliz-discord')
                 ->withoutOverlapping(10);
+            $planning->call(fn () => Purge::balayer())
+                ->dailyAt('04:17')
+                ->name('heraliz-purge')
+                ->withoutOverlapping(60);
         });
     }
 

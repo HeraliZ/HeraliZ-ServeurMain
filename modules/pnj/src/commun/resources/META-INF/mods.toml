@@ -1,0 +1,38 @@
+# HeraliZ Quêtes : PNJ du spawn, quêtes, contrats, /quetes et suivi à l'écran (docs/QUETES_SCENARIO.md).
+# Ce fichier est IDENTIQUE dans les trois jars (-client, -serveur, -complet).
+modLoader="javafml"
+loaderVersion="${loader_version_range}"
+license="${mod_license}"
+
+[[mods]]
+modId="heraliz_quetes"
+version="${mod_version}"
+displayName="HeraliZ Quêtes"
+authors="${mod_authors}"
+description='''PNJ posés par le staff, quêtes et contrats, points de quête sur la carte, /quetes et suivi à l'écran.'''
+[[dependencies.heraliz_quetes]]
+    modId="forge"
+    mandatory=true
+    versionRange="${forge_version_range}"
+    ordering="NONE"
+    side="BOTH"
+[[dependencies.heraliz_quetes]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="${minecraft_version_range}"
+    ordering="NONE"
+    side="BOTH"
+# noyau : noms des objets dans les messages (fr.heraliz.noyau.api.NomsObjets) et règles communes, appelés
+# directement depuis le 03/11 (déclaré le 04/11) ; 21/11 : 1.1.5 au moins (inventaire tenu par un match, tronçons prêts)
+[[dependencies.heraliz_quetes]]
+    modId="heraliz_noyau"
+    mandatory=true
+    versionRange="[1.1.5,)"
+    ordering="AFTER"
+    side="BOTH"
+[[dependencies.heraliz_quetes]]
+    modId="caracrea"
+    mandatory=false
+    versionRange="[1.1.0,)"
+    ordering="AFTER"
+    side="BOTH"

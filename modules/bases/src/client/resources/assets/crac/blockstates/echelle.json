@@ -1,0 +1,49 @@
+{
+  "variants": {
+    "facing=north,partie=0": {
+      "model": "crac:block/echelle_bas"
+    },
+    "facing=north,partie=1": {
+      "model": "crac:block/echelle_milieu"
+    },
+    "facing=north,partie=2": {
+      "model": "crac:block/echelle_haut"
+    },
+    "facing=east,partie=0": {
+      "model": "crac:block/echelle_bas",
+      "y": 90
+    },
+    "facing=east,partie=1": {
+      "model": "crac:block/echelle_milieu",
+      "y": 90
+    },
+    "facing=east,partie=2": {
+      "model": "crac:block/echelle_haut",
+      "y": 90
+    },
+    "facing=south,partie=0": {
+      "model": "crac:block/echelle_bas",
+      "y": 180
+    },
+    "facing=south,partie=1": {
+      "model": "crac:block/echelle_milieu",
+      "y": 180
+    },
+    "facing=south,partie=2": {
+      "model": "crac:block/echelle_haut",
+      "y": 180
+    },
+    "facing=west,partie=0": {
+      "model": "crac:block/echelle_bas",
+      "y": 270
+    },
+    "facing=west,partie=1": {
+      "model": "crac:block/echelle_milieu",
+      "y": 270
+    },
+    "facing=west,partie=2": {
+      "model": "crac:block/echelle_haut",
+      "y": 270
+    }
+  }
+}

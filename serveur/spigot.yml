@@ -16,13 +16,14 @@ settings:
   bungeecord: false
   sample-count: 20
   player-shuffle: 0
-  user-cache-size: 100000
+  user-cache-size: 1000
   moved-wrongly-threshold: 0.0625
   moved-too-quickly-multiplier: 10.0
   timeout-time: 60
   restart-on-crash: true
   restart-script: ./start.sh
-  netty-threads: -1
+  # HeraliZ (23/11, choix du propriétaire) : -1 donnait un seul fil réseau à Netty pour tous les joueurs
+  netty-threads: 4
   attribute:
     maxHealth:
       max: 2048.0
@@ -34,7 +35,7 @@ settings:
   log-named-deaths: false
 messages:
   whitelist: Maintenance pour optimisation & update
-  unknown-command: Unknown command. Type "/help" for help.
+  unknown-command: Commande inconnue.
   server-full: The server is full!
   outdated-client: Outdated client! Please use {0}
   outdated-server: Outdated server! I'm still on {0}
@@ -46,7 +47,7 @@ commands:
   - testforblock
   - tellraw
   tab-complete: 0
-  send-namespaced: true
+  send-namespaced: false
   spam-exclusions:
   - /skill
   silent-commandblock-console: false
@@ -93,14 +94,14 @@ world-settings:
       raiders: 1
       misc: 16
       tick-inactive-villagers: false
-      ignore-spectators: false
+      ignore-spectators: true
     entity-tracking-range:
       players: 300
-      animals: 50
-      monsters: 60
-      misc: 16
-      display: 60
-      other: 64
+      animals: 40
+      monsters: 48
+      misc: 13
+      display: 48
+      other: 51
     ticks-per:
       hopper-transfer: 200
       hopper-check: 200

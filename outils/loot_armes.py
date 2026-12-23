@@ -1,6 +1,6 @@
 """Armes, accessoires, armures et composants dans les conteneurs de HeraliZ Loot (T1 à T7).
 
-Réécrit les tables mods/heraliz-loot/src/serveur/resources/data/heraliz_loot/coffres/t1.json à t7.json :
+Réécrit les tables modules/loot/src/serveur/resources/data/heraliz_loot/coffres/t1.json à t7.json :
 - quatre familles, chacune avec son nombre moyen pour 100 conteneurs ouverts (POUR_100) :
   armes TaCZ (raretés : section « armes » de serveur/config/heraliz_loot/raretes.json),
   accessoires TaCZ (section « accessoires »), pièces de l'Armurerie (section « objets » ; jamais les
@@ -15,7 +15,11 @@ Réécrit les tables mods/heraliz-loot/src/serveur/resources/data/heraliz_loot/c
   nourriture) et sont donc plus rares dans les conteneurs T1 à T7 ;
 - T7 (coffres d'événement : crash, boss…) : un peu de tout. Ses « autres » objets sont ceux du T6
   (nourriture, munitions, soins, grenades, sacs…) ; plus d'objets de Minecraft d'essai.
-- fragments des cartes d'accès (HeraliZ Bunker) : FRAGMENTS_POUR_100, ajoutés sans changer les autres poids.
+- fragments des cartes d'accès (HeraliZ Bunker) : FRAGMENTS_POUR_100, ajoutés sans changer les autres poids ;
+- objets rares en plus (EXTRAS : fusée d'extraction Épique en T5 à T7 ; objets Uniques à revendre, crâne de cristal,
+  sceptre et calice, en T7 seulement : UNIQUES_T7 ; outils de HeraliZ Récolte : hache et pioche en T2 à T5, hache-pioche
+  de survie en T6 et T7 ; cartes des deux bunkers, Légendaires, en T7 seulement ; combinaisons intégrales de plongée,
+  arctique et hazmat, Rares, de T3 à T7, et leurs versions renforcées, Épiques, en T6 et T7), de la même façon.
 Les anciens vêtements heralisz_armor (mod retiré) sont retirés des tables. À relancer après un
 changement des raretés, des gunpacks, de l'Armurerie ou des composants.
 `--simuler` : ouvre 100 conteneurs par palier (moyenne de 1 000 essais) et compte chaque famille.
@@ -25,16 +29,19 @@ from collections import Counter
 from pathlib import Path
 
 RACINE = Path(__file__).resolve().parent.parent
-COFFRES = RACINE / "mods/heraliz-loot/src/serveur/resources/data/heraliz_loot/coffres"
+COFFRES = RACINE / "modules/loot/src/serveur/resources/data/heraliz_loot/coffres"
+CONFIG_COFFRES = RACINE / "serveur/config/heraliz_loot/coffres"
 RARETES = RACINE / "serveur/config/heraliz_loot/raretes.json"
+# soins retirés du jeu (outils/donnees/objets_retires.json, identifiants figés) : jamais dans les conteneurs de soins
+SOINS_RETIRES = set(json.loads((RACINE / "outils/donnees/objets_retires.json").read_text(encoding="utf-8"))["soins"])
 TACZ = RACINE / "serveur/tacz"
 ARMES_JSON = RACINE / "serveur/config/heraliz_tactique/armes.json"
-COMPOSANTS_DEFS = RACINE / "mods/heraliz-composants/src/commun/java/fr/heraliz/composants/ComponentDefs.java"
+COMPOSANTS_DEFS = RACINE / "modules/equipement/src/commun/java/fr/heraliz/composants/ComponentDefs.java"
 
 # nombre moyen pour 100 conteneurs ouverts
 POUR_100 = {
     # 23/10 (choix du propriétaire) : armes, accessoires et armures montent petit à petit avec le palier
-    "armes":       {1: 5, 2: 7, 3: 9, 4: 11, 5: 13, 6: 15, 7: 25},
+    "armes":       {1: 5, 2: 7, 3: 9, 4: 13, 5: 16, 6: 19, 7: 25},   # 25/10 : T4 à T6 un peu plus (avant 11 / 13 / 15)
     # plans de fabrication retirés du jeu le 21/10 (système de craft à refaire) : plus de famille « plans »
     "accessoires": {1: 4, 2: 6, 3: 8, 4: 10, 5: 12, 6: 14, 7: 18},
     "armures":     {1: 11, 2: 13, 3: 15, 4: 17, 5: 19, 6: 21, 7: 27},
@@ -71,7 +78,12 @@ SACS_HORS_LOOT = ("backpack", "backpack_school", "backpack_expand1", "backpack_e
 # mêmes parts dans tous les paliers (choix du propriétaire, 22/10) : seul le nombre de sacs monte avec le palier
 PARTS_SACS = {t: {"commun": 62, "peu_commun": 24, "rare": 10, "epique": 3.5, "legendaire": 0.5} for t in range(1, 8)}  # 23/10
 PARTS_FAMILLE.update({("sacs", t): v for t, v in PARTS_SACS.items()})
-SACS_JAVA = RACINE / "mods/heralisz-backpack/src/commun/java/com/mrcrayfish/backpacked/core/ArkaniaZModItems.java"
+# familles dont les parts sont des chances fixes (02/11, audit n° 24, A258 ; décision : les parts d'origine) : une rareté
+# sans objet dans le loot n'est PAS répartie sur les autres. Sacs : Peu commun 24 %, Rare 10 %, Épique 3,5 %, Légendaire
+# 0,5 % des sacs prévus (POUR_100) ; la part Commun (62 %, le sac d'école, hors loot depuis le 22/10) ne donne pas de sac.
+# Avant : 63 / 26 / 9,2 / 1,3 %, un sac Épique ou Légendaire presque 3 fois plus souvent que décidé.
+PARTS_FIXES = {"sacs"}
+SACS_JAVA = RACINE / "modules/sacs/src/commun/java/com/mrcrayfish/backpacked/core/ArkaniaZModItems.java"
 # jerrican d'essence et chalumeau de réparation des véhicules : un peu plus rares
 OUTILS_VEHICULE = {"ywzj_vehicle:fuel_tank": 0.75, "ywzj_vehicle:repair_tool": 0.75}
 PARACHUTE = 0.19  # part du poids d'origine du parachute
@@ -106,7 +118,9 @@ CASES_POIDS = {
 # objets par ville après le changement / avant, par palier. 23/10 : 0,9 partout (« pas grand chose mais quand même ») ;
 # 24/10 (choix du propriétaire, « à l'aérodrome trop de conteneurs vides en T4-T5 ») : ×1,3 en T1-T2, ×1,5 en T3, ×2
 # en T4, ×2,2 en T5-T6 ; T7 (événements) inchangé
-FACTEUR_TOTAL = {1: 1.3, 2: 1.3, 3: 1.5, 4: 2.0, 5: 2.2, 6: 2.2, 7: 0.9}
+# 25/10 (retour d'un joueur : « très peu de caisses d'armes, même à l'aérodrome ») : encore plus de conteneurs remplis à la
+# fois, surtout en T5 et T6 (avant : 1,3 / 1,3 / 1,5 / 2,0 / 2,2 / 2,2)
+FACTEUR_TOTAL = {1: 1.5, 2: 1.5, 3: 1.8, 4: 2.4, 5: 2.8, 6: 3.0, 7: 0.9}
 # objets par conteneur avant le 23/10 au soir (mesurés sur les tables d'alors : 1 case en T1-T2, 1 à 2 en T3-T6, 1 à 3 en T7)
 OBJETS_AVANT = {1: 1.0, 2: 1.0, 3: 1.14, 4: 1.21, 5: 1.29, 6: 1.39, 7: 1.63}
 
@@ -127,11 +141,19 @@ PLAN = "heralisz_utils:plan_"
 RETIRES = ("heralisz_armor:", "simplefarming:")  # retirés des tables (mod retiré ; Simple Farming : choix du propriétaire)
 RARETE_COMPOSANT = {"COMMON": "commun", "UNCOMMON": "peu_commun", "RARE": "rare", "EPIC": "epique",
                     "LEGENDARY": "legendaire"}  # MYTHIC : jamais dans le loot
-ARMES_EXCLUES = {"cis:at_rpg_7_lvd"}  # jamais dans le loot (choix du propriétaire)
-ARMURES_EXCLUES = {"heraliz_armory:plongee_suit"}  # jamais dans le loot (23/10 : tenue de plongée pas lootable pour l'instant)
+ARMES_EXCLUES = {"cis:at_rpg_7_lvd",  # jamais dans le loot (choix du propriétaire)
+                 "maxstuff:m82a2",  # 25/10 : TaCZ refuse de charger cette arme (« rpm » à 0 dans le gunpack) ; elle tombait cassée
+                 # 31/10 (demande du propriétaire) : Vector Red Moon et Vector Enigma plus dans le loot (conteneurs T1 à T7,
+                 # coffres d'armes T7 de l'hélicoptère, zombies) ; elles restent dans le jeu (staff, boutique)
+                 "arkaniaz_custom:vectorhy", "arkaniaz_custom:vector_firmax"}
+# armes retirées du jeu (outils/donnees/objets_retires.json, identifiants figés) : plus dans aucun loot (conteneurs,
+# hélicoptère, zombies, largage), 03/11 : Deagle .12g et Thunderbird Short
+ARMES_EXCLUES |= set(json.loads((RACINE / "outils/donnees/objets_retires.json").read_text(encoding="utf-8"))["armes"])
+# 18/11 : la tenue de plongée n'est plus exclue ; comme les autres combinaisons intégrales (*_suit), elle sort par EXTRAS
+ARMURES_EXCLUES = set()
 # couteaux (skins heralisz_skins) : seulement ceux de 1, 2 ou 3 étoiles dans le loot, jamais les 4 étoiles (choix du
-# propriétaire, 23/10) ; rangs lus dans ETOILES de mods/heraliz-tactique/outils/skins_couteaux.py (non cité = 4)
-SKINS_COUTEAUX = RACINE / "mods/heraliz-tactique/outils/skins_couteaux.py"
+# propriétaire, 23/10) ; rangs lus dans ETOILES de modules/armes/outils/skins_couteaux.py (non cité = 4)
+SKINS_COUTEAUX = RACINE / "modules/armes/outils/skins_couteaux.py"
 
 
 def etoiles_couteaux():
@@ -144,31 +166,55 @@ def etoiles_couteaux():
 
 def couteau_4_etoiles(gid, etoiles):
     return gid.startswith("heralisz_skins:") and etoiles.get(gid.split(":", 1)[1], 4) >= 4
+
+
+# couteaux de Noël (22/11, choix du propriétaire) : seulement dans la caisse Noël, jamais dans le loot de la carte
+COUTEAUX_NOEL = set(json.loads((RACINE / "outils/donnees/noel.json").read_text(encoding="utf-8"))["couteaux"])
 COMPOSANTS_EXCLUS = {"tonnelet_poudre", "bocal_poudre_ii", "bocal_poudre_iii", "bocal_poudre_iv", "plaque_recyclee", "plaque_soudee", "plaque_metal", "plaque_renforcee"}  # jamais dans le loot
 COMPOSANTS_PLUS = {"clou": 3.0, "sac_ciment": 3.0, "equerres_acier": 3.0, "bocal_poudre": 7.0, "ferraille": 9.0}  # chance multipliée dans leur rareté
 # composants ajoutés en plus dans un palier, hors raretés du palier (nombre pour 100 conteneurs)
-EN_PLUS = {7: {"clou": 2, "sac_ciment": 2}}
+# 26/10 (demande du propriétaire : « T7 trop pauvre, plus de matériaux de base ») : plus de matériaux en T7, et un peu en T5-T6
+EN_PLUS = {5: {"planches": 2, "clou": 2},
+           6: {"planches": 3, "clou": 2, "sac_ciment": 2},
+           7: {"planches": 6, "clou": 5, "sac_ciment": 4, "pierres_taillees": 3, "fragments_metal": 2, "corde": 2}}
+# munitions dans les conteneurs T1 à T7 (26/10, demande du propriétaire : « des munitions variées », plus seulement dans
+# les conteneurs de munitions) : nombre pour 100 conteneurs, et quantité = celle de munitions.json x MUNITIONS_ECHELLE
+# 17/11 (demande du propriétaire pour la bêta : « donner un bon nombre de balles pour profiter des armes ») : environ
+# 2,5 à 3 fois plus de balles en vrac (avant : 6 à 12 pour 100 objets, quantités x 0,8 à 1,8 ; une arme trouvée venait
+# avec à peine 7 balles en vrac) : parts doublées, piles plus grosses
+MUNITIONS_POUR_100 = {1: 12, 2: 14, 3: 18, 4: 20, 5: 22, 6: 24, 7: 26}
+MUNITIONS_ECHELLE = {1: 1.0, 2: 1.1, 3: 1.3, 4: 1.5, 5: 1.7, 6: 1.9, 7: 2.2}
+MUNITIONS_HORS = ("tacz:40mm", "tacz:rpg_rocket", "tacz:50bmg", "Level:")  # jamais dans les conteneurs T1 à T7
+# 18/11 (demande du propriétaire) : les piles des caisses de munitions (munitions.json) x 2,2 ; les munitions des
+# conteneurs T1 à T7 gardent leurs quantités : elles partent des anciennes, gardées dans « _nombre_t »
 IGNORES = RETIRES  # pour la simulation (le mod ignore ce qui manque)
 # capsules du casino (HeraliZ Casino, objets heralizcasino:jeton_*), choix du propriétaire (22/10) : plus aucun héral
 # dans le casino, les capsules se trouvent sur la carte et s'échangent contre des objets à la caisse. Nombre de piles
 # pour 100 conteneurs, puis, par palier, (objet, quantité [min, max], part des piles) ; plus de valeur en haut.
 # 23/10 (choix du propriétaire) : seulement les capsules 1, 5 et 10, et assez dures à trouver : 1 conteneur sur 40 en
 # moyenne en contient (2,5 pour 100, tous paliers), la 1 courante, la 10 rare.
+# 19/11 (demande du propriétaire : « beaucoup trop dur d'en avoir », « que ce soit moins rare d'avoir 5-6 jetons bleus
+# dans un coffre ») : un conteneur T5 rapportait 0,15 capsule en moyenne (avant le réglage bêta) pour des échanges de la
+# caisse à 500 (sticker), 4 500 (clé de caisse) ou 6 000 (camo) capsules. Maintenant : des piles un peu plus souvent
+# (x 1,6 en T1 à x 3,2 en T7 : plus, elles prenaient la place des autres objets, -5 à -10 %) et surtout bien plus
+# grosses, la 10 (Rare, nom en bleu) en piles de 3 à 10 dès le T3 : environ 0,3 capsule par conteneur T1, 5,6 en T5,
+# 21 en T7, avant le réglage bêta (x 2,25 environ avec lui) ; les autres objets perdent 1 à 4 % de leur place.
 CAPSULE = "heralizcasino:"
-CAPSULES_POUR_100 = {t: 2.5 for t in range(1, 8)}
+CAPSULES_POUR_100 = {1: 4, 2: 4.5, 3: 5, 4: 5.5, 5: 6, 6: 6.5, 7: 8}
 CAPSULES = {
-    1: [("jeton_1", [1, 3], 1.0)],
-    2: [("jeton_1", [1, 4], 0.85), ("jeton_5", [1, 1], 0.15)],
-    3: [("jeton_1", [1, 4], 0.7), ("jeton_5", [1, 2], 0.25), ("jeton_10", [1, 1], 0.05)],
-    4: [("jeton_1", [2, 5], 0.6), ("jeton_5", [1, 2], 0.3), ("jeton_10", [1, 1], 0.1)],
-    5: [("jeton_1", [2, 5], 0.5), ("jeton_5", [1, 2], 0.35), ("jeton_10", [1, 1], 0.15)],
-    6: [("jeton_1", [3, 6], 0.4), ("jeton_5", [1, 3], 0.4), ("jeton_10", [1, 2], 0.2)],
-    7: [("jeton_1", [3, 8], 0.3), ("jeton_5", [1, 3], 0.4), ("jeton_10", [1, 2], 0.3)],
+    1: [("jeton_1", [2, 6], 0.85), ("jeton_5", [1, 2], 0.15)],
+    2: [("jeton_1", [3, 8], 0.6), ("jeton_5", [2, 4], 0.3), ("jeton_10", [2, 4], 0.1)],
+    3: [("jeton_1", [4, 10], 0.45), ("jeton_5", [2, 5], 0.35), ("jeton_10", [3, 5], 0.2)],
+    4: [("jeton_1", [5, 12], 0.35), ("jeton_5", [3, 6], 0.35), ("jeton_10", [3, 6], 0.3)],
+    5: [("jeton_1", [6, 14], 0.3), ("jeton_5", [3, 6], 0.35), ("jeton_10", [4, 7], 0.35)],
+    6: [("jeton_1", [8, 16], 0.25), ("jeton_5", [4, 8], 0.35), ("jeton_10", [5, 8], 0.4)],
+    7: [("jeton_1", [10, 20], 0.2), ("jeton_5", [5, 10], 0.35), ("jeton_10", [6, 10], 0.45)],
 }
 # kits de réparation de HeraliZ Utils (24/10, choix du propriétaire) : ils réparent les armes ET les armures (+15 / +35 /
 # +60 %). Nombre pour 100 conteneurs, puis part de chaque kit par palier (fortune, kit, armurier) ; plus de valeur en haut.
 KIT = "heraliz_usure:"
-KITS_POUR_100 = {1: 2, 2: 2.5, 3: 3, 4: 3.5, 5: 4, 6: 4.5, 7: 5}
+# 26/10 (demande du propriétaire : « beaucoup trop nombreux ») : environ 6 fois moins (avant 2 / 2,5 / 3 / 3,5 / 4 / 4,5 / 5)
+KITS_POUR_100 = {1: 0.3, 2: 0.35, 3: 0.45, 4: 0.55, 5: 0.65, 6: 0.75, 7: 1.0}
 KITS = {
     1: [("kit_fortune", 0.85), ("kit_standard", 0.14), ("kit_armurier", 0.01)],
     2: [("kit_fortune", 0.80), ("kit_standard", 0.17), ("kit_armurier", 0.03)],
@@ -182,43 +228,129 @@ VALEUR_CAPSULE = {"jeton_1": 1, "jeton_5": 5, "jeton_10": 10}
 # soins et nourriture de nouveau dans les conteneurs T1 à T7 (choix du propriétaire, 23/10), en plus de leurs propres
 # conteneurs : nombre pour 100 conteneurs. Soins : ceux de la table soins<niveau> (niveau = palier, 6 au plus), mêmes
 # parts de rareté ; nourriture : celle de nourriture.json, toujours Commun.
-# 25/10 (choix du propriétaire après l'ouverture : « pas assez de soins ») : deux fois plus de soins
-# (avant : {1: 6, 2: 7, 3: 8, 4: 8, 5: 9, 6: 10, 7: 10})
-SOINS_POUR_100 = {1: 12, 2: 14, 3: 16, 4: 16, 5: 18, 6: 20, 7: 20}
+# 24/10 (choix du propriétaire) : soins moins rares, trouvables aussi hors des conteneurs de soins (environ ×1,6)
+SOINS_POUR_100 = {1: 10, 2: 11, 3: 12, 4: 13, 5: 14, 6: 15, 7: 16}
 NOURRITURE_POUR_100 = {1: 12, 2: 12, 3: 10, 4: 10, 5: 8, 6: 8, 7: 6}
 # raretés imposées dans la section « objets » de raretes.json (choix du propriétaire, 23/10). Les grenades sont toutes
 # le même objet (heralisz_tactical:throwable) : M67, RGN, flash, fumigène, molotov = Rare.
 RARETES_IMPOSEES = {
     "heralisz_tactical:throwable": "rare",
+    # objets d'événement à revendre (25/10) : du plus courant au plus rare
+    "heraliz_evenements:dossier_classe": "rare", "heraliz_evenements:mallette_scellee": "epique",
+    "heraliz_evenements:disque_dur_militaire": "legendaire",
+    # objet de l'hélicoptère abattu (25/10) : le plus disputé, Légendaire
+    "heraliz_evenements:boite_noire_helico": "legendaire",
     "ywzj_vehicle:fuel_tank": "peu_commun", "ywzj_vehicle:repair_tool": "rare", "ywzj_vehicle:parachute_pack": "epique",
     "heralizcasino:jeton_1": "commun", "heralizcasino:jeton_5": "peu_commun", "heralizcasino:jeton_10": "rare",
-    # explosifs de CRac (23/10) : fabrication seulement, jamais dans le loot
+    # explosifs de CRac (23/10) : fabrication ; depuis le 18/11, aussi très rares dans le loot de T5 à T7 (EXTRAS)
     "crac:c4": "legendaire", "crac:explosive_charge": "epique",
+    # échelle de raid (03/11) : fabrication seulement, jamais dans le loot
+    "crac:echelle": "peu_commun",
+    # cœur de clan (19/11, choix du propriétaire après l'audit de l'économie : il n'avait aucune rareté et s'affichait
+    # Commun) : Légendaire ; prix inchangés (Bâtisseur 5 000 hérals, 3 750 pendant la bêta ; caisse du casino 20 000
+    # capsules ; caisse de vote 3 %)
+    "crac:coeur_clan": "legendaire",
     # kits de réparation (24/10) : fortune Rare, kit Épique, armurier Légendaire
     "heraliz_usure:kit_fortune": "rare", "heraliz_usure:kit_standard": "epique", "heraliz_usure:kit_armurier": "legendaire",
     # boîtes de munitions de TaCZ (24/10) : fer Rare, or Épique, diamant Légendaire (« Level » 0, 1, 2 ; RaretesObjets.boite)
     "tacz:ammo_box/0": "rare", "tacz:ammo_box/1": "epique", "tacz:ammo_box/2": "legendaire",
-    # pièces de l'épave de l'hélicoptère de patrouille (Airstrike 1.10.0, 24/10) : jamais dans le loot, revendues à Mila
-    # (outils/marchands.py, PIECES_HELICO) ; rareté selon leur prix
-    "airstrike:helico_tole": "commun", "airstrike:helico_cables": "peu_commun", "airstrike:helico_pale": "peu_commun",
-    "airstrike:helico_reservoir": "rare", "airstrike:helico_mitrailleuse": "rare", "airstrike:helico_avionique": "epique",
-    "airstrike:helico_turbine": "legendaire",
+    # frappes aériennes (26/10, demande du propriétaire) : fabrication seulement (Table d'armurier, onglet Divers), jamais
+    # dans le loot, les caisses ni les récompenses ; jumelles Légendaires, cartouches de plus en plus chères
+    "airstrike:designator": "legendaire", "airstrike:cartridge_light": "rare", "airstrike:cartridge_heavy": "epique",
+    "airstrike:cartridge_special": "legendaire",
+    # coffres de base par rareté (27/10) : fabrication seulement (Table d'armurier, onglet Rangement), jamais dans le loot
+    "crac:metal_crate": "commun", "crac:malle_chantier": "peu_commun", "crac:casier_metallique": "rare",
+    "crac:caisse_armes": "epique", "crac:coffre_fort": "legendaire",
+    # Table d'armurier de TaCZ à poser dans sa base (31/10) : fabrication seulement (Table d'armurier, onglet Divers)
+    "tacz:gun_smith_table": "legendaire",
+    # cartes d'accès entières (26/10) : même rareté que leurs fragments (19/11 : verte Épique, bleue Légendaire, rouge Unique)
+    "heralisz_bunker:keycard_green": "epique", "heralisz_bunker:keycard_blue": "legendaire", "heralisz_bunker:keycard_red": "unique",
+    # matières brutes de HeraliZ Récolte (16/11, choix du propriétaire, modules/recolte/A_FAIRE.md §3) : jamais dans le loot,
+    # récoltées sur la carte ; bûche et pierre brute Commun, minerai de métal Peu commun, minerai de titane Rare (les outils
+    # de la récolte : EXTRAS)
+    "heraliz_recolte:buche": "commun", "heraliz_recolte:pierre_brute": "commun",
+    "heraliz_recolte:minerai_fer": "peu_commun", "heraliz_recolte:minerai_rare": "rare",
 }
 # fragments des cartes d'accès de HeraliZ Bunker (24/10, demande du propriétaire) : 4 fragments numérotés par carte, les
 # 4 DIFFÉRENTS donnent la carte (grille 2 x 2 ou clic droit). Chaque numéro est tiré à part : on peut trouver plusieurs
-# fois le même, inutile sans les trois autres (voulu). Fragments de la carte verte Rare, bleue Épique, rouge Légendaire.
+# fois le même, inutile sans les trois autres (voulu). Fragments de la carte verte Épique, bleue Légendaire, rouge Unique
+# (19/11, retour du propriétaire : « le fragment vert est affiché en bleu alors qu'on a presque autant de chances d'avoir
+# un objet légendaire » ; par conteneur ouvert, un fragment vert sort 0,8 % du temps, moins qu'un objet Légendaire en
+# T5 ; avant : vert Rare, bleu Épique, rouge Légendaire). Même multiplicateur du réglage bêta pour Rare, Épique et
+# Légendaire ; le rouge, Unique, compte comme Légendaire pour le réglage (LootBeta.rareteReglage) : rien ne change pour
+# leurs chances, sauf la hausse voulue ci-dessous (FRAGMENTS_POUR_100).
 # Nombre de fragments (tous numéros) pour 100 conteneurs ouverts (vrais conteneurs, pas des parts) ; plus rare quand la
 # carte est meilleure. Ajoutés aux tables sans changer les poids des autres objets (ajouter_fragments).
 FRAGMENT = "heralisz_bunker:keycard_fragment_"
-RARETE_FRAGMENTS = {"green": "rare", "blue": "epique", "red": "legendaire"}
+RARETE_FRAGMENTS = {"green": "epique", "blue": "legendaire", "red": "unique"}
 # 24/10 (choix du propriétaire) : environ 1 000 conteneurs ouverts pour une carte verte complète, 2 000 pour une bleue,
-# 4 500 pour une rouge (8,3 fragments en moyenne pour avoir les 4 numéros) ; une arme sort 10 à 50 fois pour 100
-FRAGMENTS_POUR_100 = {
+# 4 500 pour une rouge (8,3 fragments en moyenne pour avoir les 4 numéros) ; une arme sort 10 à 50 fois pour 100.
+# 19/11 (demande du propriétaire : « augmente un peu la proba de toutes les cartes, une chance sur 1 000 -> 1 sur 850, que
+# la 1re carte verte ne soit pas au bout de 3 jours ») : toutes les chances x 1 000 / 850 (850, 1 700 et 3 825 conteneurs).
+HAUSSE_FRAGMENTS = 1000 / 850
+FRAGMENTS_POUR_100 = {c: {t: round(v * HAUSSE_FRAGMENTS, 4) for t, v in p.items()} for c, p in {
     "green": {2: 0.7, 3: 0.85, 4: 0.9, 5: 0.8},
     "blue": {4: 0.35, 5: 0.42, 6: 0.5},
     "red": {5: 0.15, 6: 0.2, 7: 1.2},
-}
+}.items()}
 RARETES_IMPOSEES.update({f"{FRAGMENT}{c}_{n}": r for c, r in RARETE_FRAGMENTS.items() for n in range(1, 5)})
+# objets rares ajoutés comme les fragments (sans changer les poids des autres) : nombre pour 100 conteneurs ouverts par
+# palier, et rareté. 25/10 (choix du propriétaire) : la fusée d'extraction (Terminal d'extraction : ouvre une zone
+# d'extraction n'importe où, à ciel ouvert) devient un loot Épique ; elle servira aussi au signal de la plateforme
+# pétrolière (docs/EVENEMENT_OIL_RIG.md).
+EXTRAS = {
+    "heraliz_extraction:extraction_terminal": ("epique", {5: 0.4, 6: 0.7, 7: 3.0}),
+}
+# objets Uniques à revendre de HeraliZ Composants (Mythiques dans ComponentDefs.java, jamais dans les familles ci-dessus)
+# 31/10 (décision du propriétaire) : seulement dans les coffres T7 (coffres d'événement : hélicoptère abattu, points T7
+# du staff...), très rares. UNIQUES_T7_POUR_100 objets pour 100 coffres T7 ouverts, partagés à parts égales : 2, soit
+# environ 1 coffre T7 sur 50 qui en contient un (la demande : 1 sur 40 à 60). Pourquoi 2 : c'est la chance d'une arme
+# Unique (couteau) dans un T7 (0,02 par coffre, docs/EVENEMENT_OIL_RIG.md §1.4) ; un Unique vaut 500 hérals chez Mila et
+# 2 500 XP de clan en don (presque le plafond du jour des dons, 3 000) : +10 hérals en moyenne par coffre T7 (qui en vaut
+# environ 280) ; moins souvent que la fusée d'extraction (3 pour 100). Jamais vendus, fabriqués ni recyclés (recycleur :
+# liste « jamais ») ; suivis par l'anti-duplication de Spartan (trackedItems de serveur/config/spartan-common.toml).
+UNIQUES_T7 = ("crane_cristal", "sceptre", "calice")
+UNIQUES_T7_POUR_100 = 2.0
+EXTRAS.update({COMPOSANT + i: ("unique", {7: UNIQUES_T7_POUR_100 / len(UNIQUES_T7)}) for i in UNIQUES_T7})
+# outils de HeraliZ Récolte (16/11, choix du propriétaire du 15/11, maquettes/recolte/PROPOSITION.md §4), chacun pour
+# 100 conteneurs : hache et pioche Rares (vendues aussi 1 200 hérals par le Bâtisseur ; usées, elles cassent) de T2 à T5 ;
+# hache-pioche de survie Légendaire (bois et pierre, 40 % de coups en moins) seulement en T6 et T7 (le T7 compte aussi le
+# coffre de l'épave de l'hélicoptère) et dans le largage public (outils/caisses.py, LARGAGE_RECOLTE) : jamais vendue ni
+# fabriquée, suivie par l'anti-duplication de Spartan
+EXTRAS.update({
+    "heraliz_recolte:hache": ("rare", {2: 0.3, 3: 0.4, 4: 0.5, 5: 0.4}),
+    "heraliz_recolte:pioche": ("rare", {2: 0.3, 3: 0.4, 4: 0.5, 5: 0.4}),
+    "heraliz_recolte:hache_pioche": ("legendaire", {6: 0.05, 7: 0.4}),
+})
+# cartes des bunkers de la carte (17/11, demande du propriétaire : « une nouvelle carte pour chaque bunker », HeraliZ
+# Bunker) : Légendaires, seulement en T7 (coffres d'événement, points T7 du staff, salles à carte rouges : leur loot est
+# celui du T7), 0,5 de chaque pour 100 coffres T7 : environ 1 coffre T7 sur 100 donne l'une des deux (une carte rouge
+# complète, 8,3 fragments, sort environ 1 fois pour 700 coffres T7). 2 passages par carte (usesBunker de
+# heralisz_bunker-common.toml, 18/11) : entrer et ressortir.
+EXTRAS.update({
+    "heralisz_bunker:keycard_bunker_bois": ("legendaire", {7: 0.5}),
+    "heralisz_bunker:keycard_bunker_pic": ("legendaire", {7: 0.5}),
+})
+# combinaisons intégrales de l'Armurerie (18/11, demande du propriétaire : « rendre moins rares la tenue de plongée et la
+# tenue arctique : jamais vues après beaucoup de T5 à T7 ; trop rares, les premiers à l'avoir prennent trop d'avance ») :
+# elles n'étaient dans AUCUN loot (familles : jamais les *_suit). Chacune, pour 100 conteneurs : Rare de T3 à T7, comme
+# un sac à dos en T4 à T6 ; hazmat aussi (seule protection de la zone de radiation, heraliz_decors-server.toml). Les
+# versions renforcées (Épiques, plus de points d'usure) seulement en T6 et T7, plus rares.
+TENUES = {3: 0.5, 4: 1.0, 5: 1.5, 6: 2.0, 7: 3.0}
+TENUES_RENFORCEES = {6: 0.3, 7: 0.8}
+EXTRAS.update({ARMURE + i: ("rare", TENUES) for i in ("plongee_suit", "arctique_suit", "hazmat_suit")})
+EXTRAS.update({ARMURE + i: ("epique", TENUES_RENFORCEES) for i in ("arctique_renforcee_suit", "hazmat_renforce_suit")})
+# explosifs de CRac (18/11, demande du propriétaire : « explosifs lootables depuis le T5 mais avec une chance extrêmement
+# faible ; un C4 ou 1-2 charges dans un T7, c'est déjà très bien : environ 1 chance sur 10 à 15 par T7 ») : C4 Légendaire,
+# charge explosive Épique (par 1 ou 2), pour 100 conteneurs AVANT le réglage « bêta » du loot, qui multiplie le nombre
+# d'objets et les chances des raretés hautes. Après lui (python outils/loot_armes.py --explosifs), un conteneur en donne :
+# T5 environ 1 sur 200, T6 1 sur 50, T7 1 sur 12. Fabriqués comme avant (heraliz_crafts : poudre, scotch, corde...) ;
+# raid d'un mur blindé (2 000 points) : 7 C4.
+EXTRAS.update({
+    "crac:c4": ("legendaire", {5: 0.045, 6: 0.22, 7: 1.55}),
+    "crac:explosive_charge": ("epique", {5: 0.16, 6: 0.65, 7: 3.25}, [1, 2]),
+})
+RARETES_IMPOSEES.update({i: v[0] for i, v in EXTRAS.items()})
 # armes de mêlée de GeckoLib (machette, tuyau de plomb, batte, masse…) et nourriture : Commun
 COMMUN_PREFIXES = ("geckolib:item_",)
 
@@ -258,27 +390,45 @@ def lourde(gid, familles):
 
 
 def lire_json(f):
+    """JSON des gunpacks, lu comme TaCZ le lit (26/10 : commentaires // et virgules en trop acceptés ; avant, 36 armes sur
+    120 tombaient en mode SEMI avec 1 balle parce que leur fiche n'était pas du JSON strict)."""
     try:
-        return json.load(open(f, encoding="utf-8-sig"))
-    except Exception:
+        t = open(f, encoding="utf-8-sig").read()
+    except OSError:
+        return None
+    try:
+        return json.loads(t)
+    except ValueError:
+        pass
+    try:
+        t = re.sub(r'("(?:\\.|[^"\\])*")|//[^\n]*', lambda m: m.group(1) or "", t)
+        return json.loads(re.sub(r",(\s*[}\]])", r"\1", t))
+    except ValueError:
         return None
 
 
 def index_tacz(genre):
     out = {}
     for f in glob.glob(str(TACZ / f"*/data/*/index/{genre}/*.json")):
-        ns = f.split("/data/")[1].split("/")[0]
+        ns = f.replace("\\", "/").split("/data/")[1].split("/")[0]
         d = lire_json(f)
         if d is not None:
             out[ns + ":" + Path(f).stem] = d
     return out
 
 
+# balles dans le chargeur d'une arme trouvée dans un conteneur : 50 % de sa capacité (« ammo_amount » de sa fiche),
+# arrondi en dessous, au moins 1, rien dans la chambre (31/10, demande du propriétaire ; 26/10 : 10 % ; avant : chargeur
+# plein + une balle dans la chambre). Repris par le largage (outils/caisses.py) et le butin des zombies
+# (outils/loot_zombies.py) ; le coffre T7 de l'hélicoptère est le T7 d'ici.
+CHARGE_ARME = 0.50
+
+
 def armes_du_jeu():
-    """id -> nbt de l'arme prête à tirer (mode de tir, chargeur plein), d'après les gunpacks."""
+    """id -> nbt de l'arme trouvée (premier mode de tir, chargeur à CHARGE_ARME), d'après les gunpacks."""
     donnees = {}
     for f in glob.glob(str(TACZ / "*/data/*/data/guns/*.json")):
-        ns = f.split("/data/")[1].split("/")[0]
+        ns = f.replace("\\", "/").split("/data/")[1].split("/")[0]
         d = lire_json(f)
         if d is not None:
             donnees[ns + ":" + Path(f).stem] = d
@@ -288,7 +438,11 @@ def armes_du_jeu():
             continue
         d = donnees.get(i.get("data", ""), {})
         mode = (d.get("fire_mode") or ["semi"])[0].upper()
-        armes[gid] = f'{{GunId:"{gid}",GunFireMode:"{mode}",GunCurrentAmmoCount:{d.get("ammo_amount", 1)},HasBulletInBarrel:1b}}'
+        try:
+            balles = max(1, int(int(d.get("ammo_amount", 1)) * CHARGE_ARME))
+        except (TypeError, ValueError):
+            balles = 1
+        armes[gid] = f'{{GunId:"{gid}",GunFireMode:"{mode}",GunCurrentAmmoCount:{balles},HasBulletInBarrel:0b}}'
     return armes
 
 
@@ -305,7 +459,7 @@ def familles():
             out[f].setdefault(r, []).append((entree, rel))
 
     for gid, r in sorted(tout["armes"].items()):
-        if gid in jeu and not couteau_4_etoiles(gid, etoiles):
+        if gid in jeu and not couteau_4_etoiles(gid, etoiles) and gid not in COUTEAUX_NOEL:
             ajouter("armes", r, {"item": ARME, "nombre": [1, 1], "nbt": jeu[gid], "_cat": "armes"},
                     LOURDES if lourde(gid, fam_armes) else 1)
     for f in (sorted(glob.glob(str(TACZ / "*/data/*/recipes/gun/*.json"))) if "plans" in POUR_100 else []):
@@ -326,13 +480,68 @@ def familles():
     for i, r in sacs().items():
         if i not in SACS_HORS_LOOT:
             ajouter("sacs", r, {"item": "backpacked:" + i, "nombre": [1, 1], "_cat": "sacs"})
-    for i, r, pile in re.findall(r'new Def\("([a-z_0-9]+)", "[^"]*", HeralizRarity\.([A-Z]+), (\d+)\)',
-                                 COMPOSANTS_DEFS.read_text(encoding="utf-8")):
+    for i, cat, r, pile in re.findall(r'new Def\("([a-z_0-9]+)", "([^"]*)", HeralizRarity\.([A-Z]+), (\d+)\)',
+                                      COMPOSANTS_DEFS.read_text(encoding="utf-8")):
         if r in RARETE_COMPOSANT and i not in COMPOSANTS_EXCLUS:
-            n = 1  # un seul exemplaire par case (seules les munitions sortent en quantité)
-            ajouter("composants", RARETE_COMPOSANT[r], {"item": COMPOSANT + i, "nombre": [1, n], "_cat": "composants"},
+            # quantité selon le palier : écrite par ecrire() (quantite_composant), la case garde ici sa sorte
+            ajouter("composants", RARETE_COMPOSANT[r], {"item": COMPOSANT + i, "nombre": [1, 1], "_cat": "composants",
+                                                        "_sorte": sorte_composant(i, cat)},
                     COMPOSANTS_PLUS.get(i, 1.0))
     return out
+
+
+# quantités des composants par case (26/10, demande du propriétaire : « trop de stacks de 1 : une balle, une ferraille,
+# un objet gris ») : (min, max, suite) par sorte, rareté et palier. suite = None : quantité tirée au hasard entre min et
+# max ; sinon chance de chaque exemplaire en plus du minimum (clé « suite » des tables, TablesCoffres) : les gros tas
+# restent rares. Composants Épiques (niveau III) : 2, 3, 4 ou 5 d'un coup est exceptionnel mais possible.
+# Sortes : « pieces » = composants de fabrication à niveaux (canon, ressort, tissu, batterie...), « base » = matériaux de
+# construction et de barricade (clous, corde, planches, ciment, métal...), « vente » = objets à revendre.
+def _q(*paliers):
+    """7 valeurs (T1 à T7) -> {palier: valeur}."""
+    return dict(zip(range(1, 8), paliers))
+
+
+QUANTITES = {
+    "pieces": {
+        "peu_commun": _q((1, 2, None), (1, 2, None), (1, 3, None), (1, 3, None), (2, 4, None), (2, 4, None), (2, 6, None)),
+        "rare": _q((1, 2, .25), (1, 2, .25), (1, 2, .3), (1, 3, .3), (1, 3, .3), (1, 3, .35), (1, 4, .35)),
+        "epique": _q((1, 3, .06), (1, 3, .06), (1, 3, .08), (1, 3, .08), (1, 5, .1), (1, 5, .12), (1, 5, .15)),
+        "legendaire": _q((1, 2, .04), (1, 2, .04), (1, 2, .05), (1, 2, .05), (1, 2, .06), (1, 3, .07), (1, 3, .1)),
+    },
+    "base": {
+        "commun": _q((2, 5, None), (2, 6, None), (3, 8, None), (3, 10, None), (4, 12, None), (5, 14, None), (8, 20, None)),
+        "peu_commun": _q((2, 5, None), (2, 6, None), (3, 8, None), (3, 10, None), (4, 12, None), (5, 14, None), (8, 20, None)),
+        "rare": _q((1, 3, None), (1, 3, None), (2, 5, None), (2, 5, None), (2, 8, None), (3, 8, None), (4, 12, None)),
+        "epique": _q((1, 2, .3), (1, 2, .3), (1, 3, .35), (1, 4, .4), (1, 4, .4), (2, 6, None), (2, 8, None)),
+        "legendaire": _q((1, 2, .15), (1, 2, .15), (1, 2, .2), (1, 3, .2), (1, 3, .25), (1, 4, .3), (1, 5, .4)),
+    },
+    "vente": {
+        "commun": _q((1, 2, None), (1, 2, None), (1, 2, None), (1, 3, None), (1, 3, None), (1, 3, None), (2, 4, None)),
+        "peu_commun": _q((1, 2, .3), (1, 2, .3), (1, 2, .3), (1, 2, None), (1, 2, None), (1, 2, None), (1, 3, None)),
+        "rare": _q((1, 1, None), (1, 1, None), (1, 2, .15), (1, 2, .15), (1, 2, .2), (1, 2, .2), (1, 2, None)),
+        "epique": _q(*[(1, 1, None)] * 6, (1, 2, .2)),
+        "legendaire": _q(*[(1, 1, None)] * 7),
+    },
+}
+
+
+def sorte_composant(i, cat):
+    if "vente" in cat:
+        return "vente"
+    if "construction" in cat or "barricades" in cat:
+        return "base"
+    return "pieces"
+
+
+def quantite_composant(e, r, t):
+    """Entrée de composant avec sa quantité du palier t (copie)."""
+    n = {k: v for k, v in e.items() if k != "_sorte"}
+    q = QUANTITES.get(e.get("_sorte", "pieces"), {}).get(r, {}).get(t)
+    if q:
+        n["nombre"] = [q[0], q[1]]
+        if q[2] is not None and q[1] > q[0]:
+            n["suite"] = q[2]
+    return n
 
 
 def de_famille(e):
@@ -350,6 +559,13 @@ def mult_autre(e, t):
     return next((m for mot, m in AUTRES if mot in cat), 1.0)
 
 
+def ecrire_texte(f, texte):
+    """Écrit texte (lignes en \\n) en gardant les fins de ligne du fichier déjà là : les tables du dépôt sont en CRLF
+    (31/10 : l'outil les réécrivait en LF, chaque ligne paraissait changée)."""
+    crlf = f.exists() and b"\r\n" in f.read_bytes()[:4096]
+    f.write_bytes((texte.replace("\n", "\r\n") if crlf else texte).encode("utf-8"))
+
+
 def ecrire_table(f, data):
     lignes = ["{"]
     for k, v in data.items():
@@ -359,10 +575,14 @@ def ecrire_table(f, data):
     lignes.append(",\n".join("  " + json.dumps(e, ensure_ascii=False) for e in data["objets"]))
     lignes.append(" ]")
     lignes.append("}")
-    f.write_text("\n".join(lignes) + "\n", encoding="utf-8")
+    ecrire_texte(f, "\n".join(lignes) + "\n")
+    # copie dans la config du serveur (24/10) : celle-là compte en jeu et se relit sans redémarrer (/recharger loot) ;
+    # celle du jar sert seulement si la config manque
+    CONFIG_COFFRES.mkdir(parents=True, exist_ok=True)
+    ecrire_texte(CONFIG_COFFRES / f.name, "\n".join(lignes) + "\n")
 
 
-MELEE = RACINE / "mods/heraliz-tactique/src/serveur/resources/data/heralisz_melee/index/melee"
+MELEE = RACINE / "modules/armes/src/serveur/resources/data/heralisz_melee/index/melee"
 
 
 def melee_absente(e):
@@ -392,9 +612,27 @@ def autres_de(data):
     for e in data["objets"]:
         if e.get("_cat") == "vide" or de_famille(e) or e["item"].startswith(RETIRES + ("backpacked:",)) or hors_coffres(e) or melee_absente(e) or e.get("_cat", "").startswith("materiaux"):
             continue
+        # 25/10 : objets de EXTRAS remis par ajouter_extras à chaque passage (avant, ils s'ajoutaient une fois de plus)
+        if e.get("_cat") == "extras" or e["item"] in EXTRAS:
+            continue
         e = dict(e)
         e.setdefault("_base", e["poids"])
         out.append(e)
+    return out
+
+
+def munitions_coffres(t):
+    """Munitions des conteneurs T1 à T7 : celles de munitions.json (sans les MUNITIONS_HORS), poids relatifs (somme 1),
+    quantités x MUNITIONS_ECHELLE[t] (au moins 2 balles)."""
+    liste = json.loads((COFFRES / "munitions.json").read_text(encoding="utf-8"))["objets"]
+    liste = [e for e in liste if e["item"] == "tacz:ammo" and e.get("poids", 0) > 0 and not any(h in e.get("nbt", "") for h in MUNITIONS_HORS)]
+    s = sum(e["poids"] for e in liste)
+    out = []
+    k = MUNITIONS_ECHELLE[t]
+    for e in liste:
+        a, b = e.get("_nombre_t", e.get("nombre", [1, 1]))
+        a, b = max(2, round(a * k)), max(2, round(b * k))
+        out.append(({"item": e["item"], "nombre": [a, max(a, b)], "nbt": e["nbt"], "_cat": "munitions_coffres"}, e["poids"] / s))
     return out
 
 
@@ -404,7 +642,8 @@ def tables_survie(t):
     nourr = json.loads((COFFRES / "nourriture.json").read_text(encoding="utf-8"))["objets"]
     out = []
     for liste in (soins, nourr):
-        liste = [e for e in liste if e.get("poids", 0) > 0 and not e["item"].startswith(RETIRES)]
+        # 18/11 : les « gros lots » de nourriture (une pile de 16 à 20) restent dans les caisses de nourriture
+        liste = [e for e in liste if e.get("poids", 0) > 0 and not e["item"].startswith(RETIRES) and e.get("_cat") != "nourriture_lot"]
         s = sum(e["poids"] for e in liste)
         out.append([(dict({k: v for k, v in e.items() if k not in ("poids", "_base")}, nombre=[1, 1]), e["poids"] / s) for e in liste])
     return out
@@ -431,18 +670,18 @@ def ecrire_facteurs(avant):
     l'ancienne valeur : Forge n'y remet pas un nouveau défaut)."""
     racine = Path(__file__).resolve().parents[1]
     vals = ", ".join(f"{min(1.0, FACTEUR_TOTAL[t] * avant[t] / cases_moyennes(t)):.3f}" for t in sorted(CASES_POIDS))
-    f = racine / "mods/heraliz-loot/src/serveur/java/fr/heraliz/loot/ConfigLoot.java"
+    f = racine / "modules/loot/src/serveur/java/fr/heraliz/loot/ConfigLoot.java"
     s = f.read_text(encoding="utf-8")
     nouveau = re.sub(r"(// facteurs_actifs \(outils/loot_armes\.py\)\n\s*List\.of\()[^)]*(\))", lambda m: m.group(1) + vals + m.group(2), s)
     if nouveau != s:
-        f.write_text(nouveau, encoding="utf-8")
+        ecrire_texte(f, nouveau)
     f = racine / "serveur/defaultconfigs/heraliz_loot-server.toml"
     s = f.read_text(encoding="utf-8")
     nouveau = re.sub(r"(?m)^(\s*facteurs_actifs = \[)[^\]]*(\])", lambda m: m.group(1) + vals + m.group(2), s)
     if nouveau == s and "facteurs_actifs" not in s:
         raise SystemExit(f"{f} : ligne facteurs_actifs introuvable")
     if nouveau != s:
-        f.write_text(nouveau, encoding="utf-8")
+        ecrire_texte(f, nouveau)
 
 
 def ajouter_fragments(objets, t):
@@ -465,6 +704,26 @@ def ajouter_fragments(objets, t):
     return objets[:i] + ajout + objets[i:]
 
 
+def ajouter_extras(objets, t):
+    """Objets de EXTRAS du palier t, placés juste après la case vide, comme les fragments : leur poids est calculé sur le
+    total de la table pour donner le nombre voulu pour 100 conteneurs (les poids des autres objets ne changent pas)."""
+    parts = {i: v[1][t] / 100 / cases_moyennes(t) for i, v in EXTRAS.items() if t in v[1]}
+    if not parts:
+        return objets
+    q = sum(parts.values())
+    total = sum(e["poids"] for e in objets) * q / (1 - q)
+    ajout = []
+    for i, part in parts.items():
+        # nombre par tirage : [1, 1], ou celui donné en 3e place de EXTRAS (charges explosives : 1 ou 2)
+        e = {"item": i, "nombre": list(EXTRAS[i][2]) if len(EXTRAS[i]) > 2 else [1, 1], "_cat": "extras",
+             "poids": max(1, round(total * part / q))}
+        if t == 7:
+            e["rarete"] = EXTRAS[i][0]
+        ajout.append(e)
+    k = next((k + 1 for k, e in enumerate(objets) if e.get("_cat") == "vide"), len(objets))
+    return objets[:k] + ajout + objets[k:]
+
+
 def ecrire():
     ecrire_raretes_sacs()
     ecrire_soins()
@@ -475,15 +734,28 @@ def ecrire():
     autres[7] = [dict(e) for e in autres[6]]
     tables[7]["_note"] = ("Coffres d'événement T7 (crash, boss...) : un peu de tout. "
                           "Écrit par outils/loot_armes.py (ne pas modifier à la main).")
+    # 02/11 (audit mods-2 §20) : les notes de T1 à T6 citaient un outil disparu (tools/gen_tables_rotation.py) et un ancien
+    # profil d'essai ; on garde leur description (lieux du palier) et on dit qui les écrit vraiment
+    for t in range(1, 7):
+        description = re.split(r" (?:Généré|Écrit) par ", tables[t].get("_note", ""))[0].strip()
+        tables[t]["_note"] = (description + " " if description else "") + \
+            "Écrit par outils/loot_armes.py (ne pas modifier à la main : changer l'outil et le relancer)."
     for t, parts in PARTS.items():
         data = tables[t]
         data["emplacements"] = [min(CASES_POIDS[t]), max(CASES_POIDS[t])]
         data["cases_poids"] = {str(n): w for n, w in sorted(CASES_POIDS[t].items())}
         cases = 1  # nombres « pour 100 » = parts des objets : chaque case tirée est pleine (presque jamais vide)
         p = {f: POUR_100[f][t] / 100 / cases for f in fams}
+        for f in PARTS_FIXES & set(p):  # part des raretés absentes du loot retirée (jamais répartie sur les autres)
+            parts_f = PARTS_FAMILLE.get((f, t), PARTS[t])
+            p[f] *= sum(parts_f.get(r, 0) for r in fams[f]) / sum(parts_f.values())
         base = [e["_base"] * mult_autre(e, t) for e in autres[t]]
         p["capsules"] = CAPSULES_POUR_100[t] / 100 / cases
         p["kits"] = KITS_POUR_100[t] / 100 / cases
+        p["munitions_t"] = MUNITIONS_POUR_100[t] / 100 / cases
+        # matériaux en plus (EN_PLUS) : comptés avec les autres parts (26/10 : ajoutés après, ils faisaient dépasser 100 %)
+        for i, n in EN_PLUS.get(t, {}).items():
+            p["plus_" + i] = n / 100 / cases
         p["soins"] = SOINS_POUR_100[t] / 100 / cases
         p["nourriture"] = NOURRITURE_POUR_100[t] / 100 / cases
         part_autres = AUTRES_POUR_100[t] / 100 / cases
@@ -503,7 +775,11 @@ def ecrire():
                     continue
                 s = sum(x for _, x in liste)
                 for e, x in liste:
+                    if f == "composants":
+                        e = quantite_composant(e, r, t)
                     rel.append((e, f, parts[r] / somme_parts * x / s, r))
+        for e, v in munitions_coffres(t):
+            rel.append((e, "munitions_t", v, None))
         for i, quantite, part in CAPSULES[t]:
             rel.append(({"item": CAPSULE + i, "nombre": quantite, "_cat": "capsules"}, "capsules", part, None))
         for i, part in KITS[t]:
@@ -513,8 +789,7 @@ def ecrire():
                 rel.append((dict(e, _cat=f), f, v, None))
         for i, n in EN_PLUS.get(t, {}).items():
             e, r = next((e, r) for r, l in fams["composants"].items() for e, _ in l if e["item"] == COMPOSANT + i)
-            p["plus_" + i] = n / 100 / cases
-            rel.append((e, "plus_" + i, 1.0, r))
+            rel.append((quantite_composant(e, r, t), "plus_" + i, 1.0, r))
         echelle = 1
         while True:
             reste = actifs * echelle / (1 - sum(p.values()))
@@ -535,6 +810,7 @@ def ecrire():
                 n["rarete"] = r
             objets.append(n)
         objets = ajouter_fragments(objets, t)
+        objets = ajouter_extras(objets, t)
         data["objets"] = objets
         ecrire_table(COFFRES / f"t{t}.json", data)
         print(f"T{t} : " + ", ".join(f"{sum(len(l) for r, l in fams[f].items() if r in PARTS_FAMILLE.get((f, t), PARTS[t]))} {f}" for f in fams))
@@ -562,7 +838,7 @@ def ecrire_soins():
     base = []
     for e in data["objets"]:
         m = re.search(r'ConsumableId:"([^"]+)"', e.get("nbt", ""))
-        if e["item"].startswith(RETIRES) or not m or ra.get(m.group(1)) not in PARTS_SOINS[1]:
+        if e["item"].startswith(RETIRES) or not m or ra.get(m.group(1)) not in PARTS_SOINS[1] or m.group(1) in SOINS_RETIRES:
             continue
         e = dict(e)
         e.setdefault("_base", e["poids"])
@@ -633,5 +909,40 @@ def simuler(essais=1000):
               "| fragments " + str({k: round(v / essais, 2) for k, v in fragments.items()}))
 
 
+def explosifs():
+    """Chance qu'un conteneur T5 à T7 donne un explosif de CRac (C4, charges explosives), réglage « bêta » du loot compris
+    (même calcul que le serveur : outils/loot_beta.py) ; lit les tables écrites (serveur/config/heraliz_loot/coffres)."""
+    import loot_beta as lb
+    r = lb.reglages()
+    q = r["quantite"] if r["actif"] else 1.0
+    for t in (5, 6, 7):
+        table = json.loads((CONFIG_COFFRES / f"t{t}.json").read_text(encoding="utf-8"))
+        w = lb.poids_beta(table, r)
+        tot = sum(w)
+        p = {i: sum(x for e, x in zip(table["objets"], w) if e["item"] == i) / tot for i in ("crac:c4", "crac:explosive_charge")}
+        cp = {int(k): v for k, v in table["cases_poids"].items()}
+        tc = sum(cp.values())
+
+        def aucun(pi):
+            s = 0.0
+            for n, v in cp.items():
+                x = n * q
+                cap = max(n, r["objets_max"])
+                if x > cap:
+                    s += v / tc * (1 - pi) ** cap
+                else:
+                    b, f = int(x), x - int(x)
+                    s += v / tc * ((1 - f) * (1 - pi) ** b + f * (1 - pi) ** (b + 1))
+            return s
+        tous = 1 - aucun(sum(p.values()))
+        print(f"T{t} : un explosif dans {tous * 100:.2f} % des conteneurs (1 sur {1 / tous:.0f}) ; C4 1 sur "
+              f"{1 / (1 - aucun(p['crac:c4'])):.0f}, charges 1 sur {1 / (1 - aucun(p['crac:explosive_charge'])):.0f}")
+
+
 if __name__ == "__main__":
-    simuler() if "--simuler" in sys.argv else ecrire()
+    if "--simuler" in sys.argv:
+        simuler()
+    elif "--explosifs" in sys.argv:
+        explosifs()
+    else:
+        ecrire()

@@ -1,0 +1,37 @@
+// HeraliZ : réglages communs à tous les modules. Chaque module garde son build.gradle (trois jars -client, -serveur,
+// -complet) ; ici seulement les versions des greffons et le partage du code entre modules.
+plugins {
+    id 'net.minecraftforge.gradle' version '[6.0,6.2)' apply false
+    id 'org.spongepowered.mixin' version '0.7.+' apply false
+}
+
+subprojects { p ->
+    // Audit du 02/11 (point 12) : nos classes sont compilées SANS les noms des variables locales (-g:source,lines) ; le
+    // fichier source et les numéros de ligne restent, pour les rapports de plantage et de /diag (fichier:ligne). Rien
+    // n'est renommé (classes lues par réflexion, mixins). Pas pour « sacs » : tout son code est celui de Backpacked
+    // (MrCrayfish, LGPL), rien de nous à protéger.
+    if (p.name != 'sacs') {
+        p.tasks.withType(JavaCompile).configureEach {
+            options.debug = true
+            options.debugOptions.debugLevel = 'source,lines'
+        }
+    }
+    // « devComplet » : tout le code d'un module (commun + client + serveur) en noms de développement, pour qu'un autre
+    // module compile contre lui : compileOnly project(path: ':<module>', configuration: 'devComplet').
+    // Jamais embarqué, jamais livré.
+    configurations.create('devComplet') {
+        canBeConsumed = true
+        canBeResolved = false
+    }
+    afterEvaluate {
+        if (!p.plugins.hasPlugin('java')) return
+        def devJar = p.tasks.register('devJar', Jar) {
+            archiveClassifier = 'dev'
+            destinationDirectory = p.layout.buildDirectory.dir('dev')
+            from p.sourceSets.main.output
+            ['client', 'serveur'].each { n -> if (p.sourceSets.findByName(n)) from p.sourceSets.getByName(n).output }
+            duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+        }
+        p.artifacts.add('devComplet', devJar)
+    }
+}

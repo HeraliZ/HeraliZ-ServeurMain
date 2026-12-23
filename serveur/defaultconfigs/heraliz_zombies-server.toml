@@ -1,39 +1,194 @@
-# Zombies de la survie (HeraliZ Utils). Ce fichier du dépôt fait foi pour le peuplement de la carte : la mise en ligne le
-# recopie dans le monde ; la section [zombies] garde ses valeurs par défaut (remises par Forge).
 
+[zombies]
+	#Remplacer les zombies qui apparaissent sur la carte par les zombies HeraliZ (tenue selon l'endroit).
+	#false : zombies de Minecraft comme avant.
+	actif = true
+	#Zombies de Minecraft remplaces partout sur la carte.
+	remplaces = ["minecraft:zombie", "minecraft:husk", "minecraft:zombie_villager"]
+	#Jamais sur la carte, d'ou qu'ils viennent (apparition, commande, oeuf, deja dans le monde) :
+	#retires des leur arrivee. Les zombies remplaces par les zombies HeraliZ ne passent pas par la.
+	interdits = ["minecraft:zombie", "minecraft:husk", "minecraft:zombie_villager", "minecraft:drowned"]
+	#Remplaces en plus dans l'arctique, la prison et les zones militaires ("que des zombies arctiques").
+	#Un nom qui finit par :* vaut pour tout le mod.
+	remplaces_zones_fermees = ["mutantszombies:*"]
+	#Seulement des zombies arctiques (aussi dans les zones « froid » de HeraliZ Decors).
+	villes_arctique = ["arctique"]
+	#Seulement des prisonniers.
+	villes_prison = ["prison"]
+	#Seulement des militaires.
+	villes_militaire = ["aerodrome", "base_sentinelle", "silo"]
+	#Surtout des hazmat (aussi dans les zones « gaz » et « radiation » de HeraliZ Decors).
+	villes_contaminees = ["gaz", "radio"]
+	#Part de hazmat dans une zone contaminee (le reste : zombies de ville).
+	#Range: 0.0 ~ 1.0
+	part_hazmat = 0.75
+	#Monstres au plus sur toute la carte ; au-dela, plus aucune apparition naturelle de monstre sur la carte. 0 : pas de plafond.
+	#Range: 0 ~ 100000
+	plafond_carte = 1500
+	#Monstres au plus dans un carre de 5 x 5 troncons (80 blocs) autour du point d'apparition. 0 : pas de plafond.
+	#Range: 0 ~ 10000
+	plafond_local = 0
+	#Comptage des monstres de la carte pour ces plafonds (19/11, audit des lenteurs) : true = seulement les
+	#monstres suivis a leur arrivee et a leur depart, et un recensement complet de la carte une fois par minute en controle ;
+	#false = toutes les entites de la carte parcourues chaque seconde, comme avant (plus lent avec beaucoup d'entites).
+	plafond_par_arrivees = true
+	#IA allegee des zombies HeraliZ : seulement les joueurs comme cibles, pas de village ni d'oeufs de tortue.
+	ia_allegee = true
+	#Taille maximale d'une recherche de chemin, par rapport a Minecraft (1.0), niveau moyen.
+	#Range: 0.1 ~ 1.0
+	ia_chemins = 0.5
+	#Recherches de chemin des zombies HeraliZ par tick, sur tout le serveur. 0 : pas de budget.
+	#Range: 0 ~ 10000
+	chemins_budget = 40
+	#Un zombie qui vise la meme case qu'un autre, a 4 blocs de lui, dans la seconde, reprend son chemin.
+	chemins_partage = true
+	#Niveaux d'IA selon le joueur le plus proche (blocs) : proche (IA complete), moyen, loin, puis endormi au-dela de lod_sommeil.
+	#Range: 4 ~ 128
+	lod_proche = 16
+	#Range: 8 ~ 256
+	lod_moyen = 40
+	#Range: 16 ~ 512
+	lod_sommeil = 64
+	#01/11 : temps de calcul des chemins des zombies au plus par tick (ms, tout le serveur) ; au-dela, un zombie garde
+	#son chemin en cours (il ne s'arrete plus) et reessaie au tick suivant. 0 : pas de limite de temps.
+	#Range: 0.0 ~ 50.0
+	chemins_budget_ms = 4.0
+	#01/11 : chemin vers sa cible garde un moment au lieu d'etre recalcule (Minecraft : toutes les 4 a 10 ticks, meme de
+	#loin et meme quand la cible est hors d'atteinte). Sous chemin_pres blocs : comme Minecraft.
+	#Range: 0 ~ 128
+	chemin_pres = 16
+	#De chemin_pres a 24 blocs : ticks au moins entre deux calculs vers la meme cible (Minecraft : 9 a 15).
+	#Range: 0 ~ 200
+	attente_moyen = 12
+	#Au-dela de 24 blocs (Minecraft : 9 a 20).
+	#Range: 0 ~ 400
+	attente_loin = 20
+	#Cible hors d'atteinte (toit, mur, cloture) restee au meme endroit : ticks au moins entre deux calculs (Minecraft : 4 a 10).
+	#Range: 0 ~ 400
+	attente_bloque = 20
+	#01/11 : Zombie Awareness cherche ses sons et odeurs seulement quand son tirage le demande, parmi ses seules entites
+	#de sens (meme resultat). false : recherche du mod.
+	awareness_rapide = true
+	#01/11 (choix du proprietaire) : false = aucun monstre ne ramasse plus les objets au sol (arme ou armure
+	#d'un joueur mort ; une recherche d'objets en moins a chaque tick pour chacun). true : comme Minecraft (une partie
+	#des zombies ramasse).
+	ramassage = false
+	#20/11 (audit du tick) : orbes d'experience lachees par un zombie HeraliZ tue par un joueur (5 points, en 2 ou 3
+	#orbes qui vivent jusqu'a 5 min ; au banc a 150 joueurs : ~100 orbes en meme temps, 0,8 ms par tick). L'experience
+	#ne sert a rien d'autre qu'a la barre d'experience. true : comme Minecraft. false : aucune orbe (choix du
+	#proprietaire, 20/11).
+	xp = false
+
+#Varietes des zombies HeraliZ, tirees a leur premiere arrivee. Le reste des zombies est marcheur.
+[varietes]
+	actif = true
+	#Part de coureurs : plus rapides, moins de vie.
+	#Range: 0.0 ~ 1.0
+	part_coureurs = 0.22
+	#Part de costauds : beaucoup de vie, lents, frappent plus fort, peu de recul (plus dans les zones militaires et dangereuses).
+	#Range: 0.0 ~ 1.0
+	part_costauds = 0.08
+	#Points de vie (Minecraft : 20).
+	#Range: 1.0 ~ 1000.0
+	vie_marcheur = 30.0
+	#Range: 1.0 ~ 1000.0
+	vie_coureur = 24.0
+	#Range: 1.0 ~ 1000.0
+	vie_costaud = 60.0
+	#Vitesse (Minecraft : 0,23).
+	#Range: 0.05 ~ 1.0
+	vitesse_marcheur = 0.23
+	#Range: 0.05 ~ 1.0
+	vitesse_coureur = 0.33
+	#Range: 0.05 ~ 1.0
+	vitesse_costaud = 0.2
+	#Degats en plus d'un costaud (Minecraft : 3 par coup).
+	#Range: 0.0 ~ 20.0
+	degats_costaud = 1.5
+
+#Peuplement de la carte (25/10) : population par secteurs (nature, villes, zones posees par /zombies zone), avec une reserve
+#qui se recharge lentement ; chaque joueur n'a qu'une chance de faire apparaitre un zombie a chaque passage, loin de tout
+#joueur, jamais a la vue d'un joueur, en interieur seulement si personne n'est proche, rarement pres d'une extraction ouverte.
 [peuplement]
 	actif = true
-	intervalle_secondes = 2
-	cible_nature = 6
-	cible_ville = 10
-	cible_par_valeur = 1.5
+	#Range: 1 ~ 60
+	intervalle_secondes = 3
+	#Range: 0.0 ~ 1.0
+	chance_essai = 0.35
+	#Range: 0.0 ~ 5.0
 	nuit = 1.25
-	bonus_par_joueur = 0.1
-	bonus_groupe_max = 0.4
-	cible_max = 24
-	rayon_compte = 64
-	distance_min = 24
-	distance_max = 56
-	distance_joueur_min = 20
+	#Range: 16 ~ 512
+	secteur = 64
+	#Range: 0 ~ 100
+	capacite_nature = 2
+	#Range: 0 ~ 100
+	capacite_ville = 4
+	#Range: 0.0 ~ 20.0
+	capacite_par_valeur = 1.0
+	#Range: 0.1 ~ 1440.0
+	regen_nature_minutes = 8.0
+	#Range: 0.1 ~ 1440.0
+	regen_ville_minutes = 5.0
+	#Range: 8 ~ 128
+	apparition_min = 32
+	#Range: 8 ~ 160
+	apparition_max = 72
+	#Range: 0 ~ 128
+	ecart_joueur = 28
+	#Range: 0 ~ 256
+	ecart_interieur = 40
+	test_vue = true
+	#Range: 16 ~ 256
+	vue_portee = 96
+	#Range: 0.0 ~ 1.0
 	part_hors_vue = 0.8
+	#Range: 0 ~ 200
+	max_autour = 14
+	#Range: 16 ~ 160
+	max_autour_rayon = 48
+	#Range: 0 ~ 512
+	extraction_rayon = 64
+	#Range: 0.0 ~ 1.0
+	extraction_facteur = 0.3
+	#Range: 0 ~ 256
+	extraction_vide = 24
+	#Range: 32 ~ 512
 	distance_retrait = 96
-	max_total = 1000
-	#24/10 : 45 coupait presque tout pendant l'ouverture (1 zombie posé en 5 min) ; 60 = environ 16 TPS
-	tick_max_ms = 60.0
+	#Range: 0 ~ 100000
+	# Banc du 25/10 (10 bots qui tirent sans arrêt, tous les zombies au même endroit) : 563 zombies = 34 ms par tick,
+	# 918 = 62 ms (trop) ; l'hébergeur est environ 2 fois plus lent par cœur que ce PC : 400 au plus pour l'ouverture, à
+	# remonter après des mesures avec de vrais joueurs (/zombies stats, /diag). Relu tout seul quand le fichier change.
+	max_total = 400
+	#Range: 0.0 ~ 1000.0
+	tick_max_ms = 45.0
 	suivre_doMobSpawning = false
 	bots = false
 
-#24/10 (performances) : intelligence des zombies HeraliZ, rien ne change de près (voir ZombieSurvieServeur)
-[ia]
+#Bruit et sang (25/10) : tirs, explosions et joueurs blesses attirent les zombies proches sans cible.
+[stimuli]
 	actif = true
-	#au-delà, sans cible : ni promenade ni Zombie Awareness (réveil dès qu'un joueur approche ou qu'on le touche)
-	distance_reduite = 48
-	#sous tant de blocs de sa cible, chemin recalculé comme dans Minecraft
-	chemin_pres = 12
-	#ticks au moins entre deux calculs de chemin vers la même cible : de 12 à 24 blocs, au-delà, cible hors d'atteinte restée sur place
-	attente_moyen = 15
-	attente_loin = 30
-	attente_bloque = 10
-	#portée de suivi au plus (Minecraft : 35, jusqu'à 87 avec le bonus de difficulté)
-	suivi_max = 40.0
-	awareness_rapide = true
+	#Range: 0 ~ 256
+	tir = 80
+	#Range: 0 ~ 256
+	tir_silencieux = 16
+	#Range: 0 ~ 256
+	explosion = 96
+	#Range: 0 ~ 64
+	sang = 14
+	#Range: 1 ~ 200
+	max_zombies = 16
+	#01/11 : zombies lances vers un bruit au plus par tick (les autres aux ticks suivants, 2 s au plus).
+	#Range: 1 ~ 200
+	par_tick = 4
+	#Taille de la recherche de chemin vers un bruit (Minecraft : 1.0) ; un bruit plus loin que la portee de suivi du
+	#zombie est vise a cette portee, dans sa direction.
+	#Range: 0.05 ~ 1.0
+	recherche = 0.25
+
+#Combat juste (25/10).
+[attaques]
+	#Range: 0 ~ 50
+	attaquants_max = 3
+	#Range: 1 ~ 200
+	fenetre_ticks = 30
+	esquive = true

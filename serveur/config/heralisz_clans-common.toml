@@ -35,7 +35,14 @@
 	#Secondes pour capturer une zone libre
 	#Range: 5 ~ 3600
 	duree_capture_neutre_s = 120
-	#Minutes de protection apres une capture
+	#Minutes pendant lesquelles un clan tient une zone apres l'avoir capturee : protegee tout ce temps (personne
+	#ne peut la prendre), puis elle redevient libre toute seule (revenu, bonus de loot et minutes tenues
+	#s'arretent) : il faut la recapturer. Une zone capturee avant cette regle redevient libre au demarrage si sa
+	#capture date de plus longtemps. 0 = ancienne regle : zone gardee jusqu'a ce qu'un autre clan la prenne
+	#Range: 0 ~ 10080
+	tenue_min = 120
+	#Minutes de protection apres une capture, seulement avec tenue_min = 0 ; avec une tenue, la zone est
+	#protegee pendant toute la tenue
 	#Range: 0 ~ 1440
 	protection_min = 10
 	#Minutes entre deux signaux de ravitaillement sur une meme zone
@@ -44,7 +51,7 @@
 	#true : seule l'equipe qui a lance le signal ouvre la caisse larguee
 	caisse_verrouillee_clan = false
 
-#Sources d'XP (les quetes sont dans config/heralisz_clans/quetes.json, les paliers dans niveaux.json)
+#Sources d'XP (les quetes sont dans config/heralisz_clans/quetes.json ; les paliers, les plafonds par jour et les dons dans niveaux.json)
 [xp]
 	#Range: 0 ~ 100000
 	capture = 150
@@ -74,13 +81,31 @@
 
 #Statistiques
 [stats]
-	#Minutes avant qu'un meme bloc de loot (cfm:loot_*) compte a nouveau pour un joueur
-	#Range: 0 ~ 1440
-	loot_delai_min = 5
 	#Anti-boost : minutes avant qu'un kill du meme tueur sur la meme victime compte a nouveau (stats, XP, quetes)
 	#Range: 0 ~ 1440
 	anti_boost_couple_min = 10
 	#Anti-boost : un joueur tue moins de N secondes apres sa reapparition (ou sa connexion) ne compte pas
 	#Range: 0 ~ 3600
 	anti_boost_reapparition_s = 60
+
+#Hologrammes de classement du spawn (/classement)
+[classements]
+	#Minutes entre deux mises a jour des hologrammes (seulement ceux qui ont un joueur a cote)
+	#Range: 1 ~ 60
+	maj_minutes = 2
+	#Distance (blocs) a laquelle un joueur doit etre d'un hologramme pour qu'il soit mis a jour
+	#Range: 8 ~ 512
+	distance_joueurs = 64
+
+#Historique du clan (onglet Historique : points de saison, morts et kills, membres, base, clan)
+[historique]
+	#Lignes gardees par clan au plus (les plus anciennes partent)
+	#Range: 50 ~ 5000
+	lignes_max = 500
+	#Jours gardes au plus (une ligne plus ancienne part)
+	#Range: 1 ~ 365
+	jours_max = 30
+	#Minutes regroupees en une ligne par joueur pour les petites actions (zombies, conteneurs)
+	#Range: 1 ~ 1440
+	regroupement_minutes = 30
 

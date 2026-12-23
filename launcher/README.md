@@ -75,12 +75,16 @@ Le jeu est lancé à part du launcher (« détaché ») : le joueur peut fermer 
 - `app/index.html`, `app/assets/css/heraliz.css`, `app/assets/js/renderer.js` : interface locale, sans contenu web distant.
 - `launcher-service.js` : profil, état serveur, Java, téléchargements et cycle de vie de Minecraft.
 - `processbuilder.js` : arguments Minecraft/Forge, conservés depuis Helios et adaptés aux profils locaux ; lancement détaché du jeu.
-- `mise-a-jour.js` : mise à jour du launcher lui-même (automatique ou annoncée selon le système).
+- `mise-a-jour.js` : mise à jour du launcher lui-même (automatique ou annoncée selon le système). Créée dans `index.js` avant tout le reste et sans lui.
+- `robot.js` : anti-robot du site avant une création de compte (Turnstile, réglé dans l’administration du site) : petite fenêtre isolée sur `heraliz.fr/heraliz/robot`, sans aucun accès au launcher ; la réponse est jointe à la création du compte.
+- `secours.js` : démarrage raté (fichier manquant ou cassé) : petite fenêtre « le launcher se répare », recherche d’une version plus récente, installée seule sous Windows et en AppImage ; sinon message « retélécharge-le sur heraliz.fr/telecharger ». La fenêtre du launcher ne s’ouvre jamais avant que toutes ses commandes soient branchées (sinon « No handler registered for 'heraliz:state' »).
 - `ci/publier.py` : mise en ligne sur heraliz.fr/telecharger (workflow « Launcher HeraliZ »).
 - `topo.js` : fond « carte » dessiné une fois par taille de fenêtre (rien d’animé).
 - `nouveautes.js` + `app/assets/images/nouveautes/` (images 960 × 540) : les trois nouveautés de l’accueil, la plus récente en premier.
 
-Les anciens templates EJS et scripts Helios restent comme référence dans les sources. Ils ne sont ni chargés ni inclus dans l’application construite. Le manifeste de construction énumère les fichiers actifs.
+Les anciens templates EJS et scripts Helios restent comme référence dans les sources. Ils ne sont ni chargés ni inclus dans l’application construite. Le manifeste de construction (`files` de `electron-builder.yml`) énumère les fichiers actifs : **un nouveau module, une image ou une police s’y ajoute**, sinon le launcher installé ne le trouve pas (1.14.0 à 1.15.0 : `gardien.js` et `integrite.js` oubliés, launcher planté au démarrage, à retélécharger une fois). `test/emballage.test.js` le vérifie à chaque `npm test`.
+
+L’onglet « Anticheat » et le détail de la fenêtre d’accord (`#anticheat-modele` de `index.html`) reprennent la page Confidentialité du site (`site/vm/pages_legales.php`, point 3) : changer les deux ensemble.
 
 ## Identité et doubles comptes
 

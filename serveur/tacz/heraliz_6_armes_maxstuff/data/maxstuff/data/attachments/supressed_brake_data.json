@@ -1,0 +1,15 @@
+{
+  "weight": 0.1,
+  "ads_addend": 0.08,
+  "inaccuracy_addend": -0.05,
+  "recoil_modifier": {
+    "pitch": -0.5,
+    "yaw": 0.3
+  },
+  "silence": {
+    "distance": {
+      "multiplier": 0.078125
+    },
+    "use_silence_sound": true
+  }
+}

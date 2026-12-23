@@ -203,7 +203,7 @@ exempt:
   exempt_players: []
 
 geoip:
-  enable: true
+  enable: false
   # Anyone from these locations will not be able to join.
   # A full list of countries that can be blacklisted (fifth column: Country): https://www.geonames.org/countries/
   # Example:
@@ -246,7 +246,9 @@ security:
 
 # If enabled, punishment broadcasts will be silent by default.
 # This can be overridden per-punishment by using the "-p" (public) flag (the opposite of "-s").
-silent: false
+# HeraliZ (28/10) : sanctions plus jamais annoncées à tout le chat ; seuls le staff (permission litebans.notify.silent,
+# donnée par HeraliZ Grades au staff connecté sur AuthMe ; les op l'ont d'office) et le joueur sanctionné les voient.
+silent: true
 
 # If enabled, punishments will be IP-based by default. (All bans will be IP bans, all mutes will be IP mutes, etc.)
 # Please note that this will affect the permissions required - `/ban` will require `litebans.ipban`, and `/mute` will require `litebans.ipmute` instead.
@@ -404,6 +406,6 @@ disable_login_ban_check: false
 disable_login_ban_check_servers: []
 
 # If enabled, LiteBans will notify you when an update is available.
-update_check: true
+update_check: false
 
 debug_level: 0

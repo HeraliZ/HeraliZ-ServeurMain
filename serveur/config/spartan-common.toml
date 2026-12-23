@@ -12,7 +12,7 @@
 [antidupe]
 	#Objets suivis (identifiants exacts, ou « mod:* » pour tout un mod). Seuls les objets
 	#NON empilables reçoivent un numéro (un numéro empêcherait d'empiler).
-	trackedItems = ["tacz:*", "backpacked:*", "heraliz_armory:*"]
+	trackedItems = ["tacz:*", "backpacked:*", "heraliz_armory:*", "airstrike:designator", "heraliz_composants:diamant", "heraliz_composants:lingot_or", "heraliz_composants:couronne", "heraliz_composants:idole_doree", "heraliz_composants:oeuf_orne", "heraliz_composants:crane_cristal", "heraliz_composants:sceptre", "heraliz_composants:calice", "heraliz_recolte:hache_pioche", "heralisz_bunker:keycard_bunker_bois", "heralisz_bunker:keycard_bunker_pic", "heraliz_quetes:bourse"]
 	#Intervalle entre deux relevés (secondes). Un relevé lit tout en une fois (~1 ms).
 	#Range: 5 ~ 300
 	scanSeconds = 20
@@ -114,7 +114,7 @@
 [scan]
 	#Premier contrôle après la connexion : délai minimum (secondes).
 	#Range: 3 ~ 600
-	firstScanMinSeconds = 10
+	firstScanMinSeconds = 3
 	#Contrôles suivants : intervalle aléatoire minimum (secondes).
 	#Range: 30 ~ 86400
 	intervalMinSeconds = 90
@@ -125,18 +125,26 @@
 	#Délai de réponse d'un contrôle (secondes). Deux absences de suite = alerte.
 	#Range: 15 ~ 600
 	responseTimeoutSeconds = 90
+	#Contrôle immédiat (08/11) : une touche des menus de triche ou la veille du jeu (code
+	#natif ou Java apparu en cours de partie) lance tout de suite un contrôle complet. Écart minimum entre deux
+	#contrôles immédiats d'un même joueur (secondes) ; 0 = coupé (on attend le contrôle au hasard suivant).
+	#Range: 0 ~ 3600
+	immediateScanGapSeconds = 60
 	#Classes de clients de triche connus, cherchées dans le jeu du joueur. Cette liste n'est
 	#jamais dans le jar : les développeurs de cheats ne la voient pas. À compléter avec les
 	#classes trouvées dans les preuves des tricheurs attrapés.
+	#Depuis le 02/11 : seule l'empreinte salée de leur PAQUET part au jeu (cherché dans les modules et les
+	#chargeurs de classes) ; les paquets de Minecraft, Forge, Java et Spartan ne sont jamais cherchés.
 	classProbes = ["baritone.api.BaritoneAPI", "net.wurstclient.WurstClient", "meteordevelopment.meteorclient.MeteorClient", "meteordevelopment.orbit.EventBus", "net.ccbluex.liquidbounce.LiquidBounce", "pro.mikey.xray.XRay"]
 	#Premier contrôle après la connexion : délai maximum (secondes).
 	#Range: 3 ~ 600
-	firstScanMaxSeconds = 30
+	firstScanMaxSeconds = 8
 	#Contrôles suivants : intervalle aléatoire maximum (secondes).
 	#Range: 30 ~ 86400
 	intervalMaxSeconds = 240
 	#Programmes de triche / d'injection : signalés s'ils tournent sur le PC du joueur (morceau du
 	#nom de l'exécutable, minuscules). Seuls les programmes correspondants sont envoyés au serveur.
+	#Depuis le 02/11 : envoyés au jeu en empreintes salées (seules les longueurs se voient).
 	processPatterns = ["cheatengine", "processhacker", "systeminformer", "x64dbg", "x32dbg", "ollydbg", "injector", "xenos", "recaf", "jd-gui", "bytecode-viewer"]
 	#Échantillons de la pile du thread de rendu par contrôle (~50 ms chacun) : un ESP injecté
 	#s'exécute à chaque image et finit par y apparaître. 0 = désactivé.
@@ -144,7 +152,12 @@
 	renderSamples = 40
 	#Morceaux de noms de DLL suspectes chargées dans le jeu (une DLL chargée depuis le dossier
 	#temporaire, Téléchargements ou le Bureau est signalée dans tous les cas).
+	#Depuis le 02/11 : jugés sur le serveur, jamais envoyés au jeu.
 	nativePatterns = ["inject", "cheat", "hack", "aimbot", "xray", "vape"]
+	#Overlays connus qui se branchent sur l'affichage ou se chargent dans le jeu (morceaux de noms de DLL) :
+	#ignorés, sauf s'ils viennent du dossier temporaire, des Téléchargements, du Bureau ou du dossier du jeu
+	#(où un vrai overlay n'est jamais). Jugé sur le serveur : la liste n'est plus dans le jar du joueur (02/11).
+	overlays = ["discord", "gameoverlayrenderer", "graphics-hook", "obs-", "nvspcap", "nvinject", "nvd3dum", "nvoglv", "rtsshooks", "rtss", "medal", "overwolf", "owclient", "rivatuner", "action_x64", "bdcam", "fraps", "xsplit", "amdhook", "atidxx", "steam", "epicgames", "uplay", "galaxy", "radeon", "igdumd", "igo64", "eosovh"]
 	#Active le contrôle d'intégrité du client.
 	enabled = true
 
@@ -161,6 +174,12 @@
 	#Le pack du serveur reste autorisé. Pour IMPOSER le pack du serveur, mettez aussi
 	#require-resource-pack=true dans server.properties.
 	blockCustomResourcePacks = true
+	#19/11 (décision du propriétaire) : true = un joueur qui a encore un pack de textures AJOUTÉ PAR LUI actif
+	#(dossiers resourcepacks / kiwipacks du jeu, « file/… ») est REFUSÉ à la connexion, avec un message clair qui
+	#lui dit lequel retirer (jamais de ban) ; false = alerte seulement. Jamais compté : le pack de base de
+	#Minecraft, les ressources des mods, nos packs rangés dans nos jars, celui du serveur. Le launcher 1.18.0 met
+	#ces packs de côté avant la partie. Mise en place prudente : règle « packs: » de [injection] rodage.
+	refuseCustomResourcePacks = true
 
 [bans]
 	#Alerte le staff quand un joueur se connecte avec l'IP d'un joueur banni (sans l'expulser).
@@ -169,7 +188,7 @@
 	#après N jours sans connexion. Les joueurs bannis sont conservés tant que le ban est actif.
 	#Range: 7 ~ 3650
 	playerDataRetentionDays = 180
-	#Durée max (heures) du ban d'IP qui accompagne un /sban. 0 = ne jamais bannir l'IP.
+	#Durée max (heures) du ban d'IP qui accompagne un /banpc. 0 = ne jamais bannir l'IP.
 	#Une IP est souvent partagée (4G, box familiale, lycée) : un ban d'IP long bannit des innocents.
 	#Le ban de compte et le ban matériel, eux, gardent la durée demandée.
 	#Range: 0 ~ 87600
@@ -220,12 +239,16 @@
 	#Un client honnête envoie toujours ses infos (mods, identifiant) juste après la connexion.
 	#S'il ne le fait pas dans le délai, son client a probablement été modifié.
 	handshake = true
-	#Agents Java autorisés (fragment du chemin). Ex : authlib-injector utilisé par certains launchers.
-	allowedJavaAgents = ["authlib-injector"]
+	#Agents Java autorisés (fragment du nom du fichier). VIDE sur HeraliZ (audit du 02/11) : le launcher HeraliZ
+	#n'en charge aucun, donc tout agent Java est un écart (refus en mode strict, alerte sinon). Un nom ici
+	#laissait passer en silence tout agent qui le portait (un outil d'injection renommé, par exemple).
+	allowedJavaAgents = []
 	#Exige que le jeu soit lancé avec les protections anti-injection
 	#(-XX:+DisableAttachMechanism). Le launcher officiel les ajoute : n'activer qu'une
 	#fois le launcher distribué, sinon tous les joueurs seraient signalés. Voir docs/LAUNCHER.md.
-	requireHardenedJvm = false
+	#HeraliZ (19/11, décision du propriétaire) : true. Tous les launchers (Windows, Mac, Linux) mettent la protection ;
+	#en détection silencieuse, un jeu sans elle donne une alerte (il est de toute façon refusé par strictOfficial).
+	requireHardenedJvm = true
 	#Intervalle maximum entre deux défis (secondes).
 	#Range: 10 ~ 7200
 	challengeMaxSeconds = 240
@@ -237,12 +260,32 @@
 	#Défi d'intégrité tournant : à intervalle aléatoire, le client doit prouver que son mod
 	#n'a pas été modifié. Chaque défi est différent (nombre, variante et classes aléatoires).
 	challenge = true
+	#Touches des menus de triche surveillées (codes GLFW), envoyées au jeu à la connexion (la liste n'est plus
+	#dans le jar du joueur). Un appui en jeu sur l'une d'elles, sans action du jeu attachée : alerte TricheMenu
+	#et capture. 96 = ², 344 = Maj droite (aucune action ne peut les prendre) ; autres possibles : 345 = Ctrl
+	#droit, 346 = Alt droit, 260 = Inser, 261 = Suppr, 268 = Origine, 269 = Fin, 266/267 = Page préc./suiv.,
+	#290 à 301 = F1 à F12. Ajouter une touche qu'un joueur peut prendre pour une action ne gêne pas (appui
+	#ignoré si une action y est attachée), mais une touche libre pressée par erreur donne une alerte.
+	touchesSurveillees = [96, 344]
+	#Mode strict : contrôles d'intégrité restés sans réponse, de suite, EN COURS DE PARTIE, avant de refuser le
+	#jeu (un jeu honnête répond toujours : le contrôle tourne à part du jeu). 0 = jamais (alerte seulement). Un jeu
+	#qui n'a jamais répondu depuis la connexion est refusé dès la 2e absence, comme avant.
+	#Range: 0 ~ 20
+	strictMissedScans = 3
 	#Délai de réponse à un défi (secondes).
 	#Range: 5 ~ 120
 	challengeTimeoutSeconds = 20
 	#Vérifie que le mod du joueur est EXACTEMENT le même build que celui du serveur.
 	#Sinon : expulsion avec consigne de relancer le launcher (pas une alerte de triche).
 	buildCheck = true
+	#Jeu IDENTIQUE au jeu officiel, sinon connexion REFUSÉE (règle d'accès, comme le jeton du launcher, même
+	#en détection silencieuse). Seuls les écarts CERTAINS refusent : jar en plus, modifié ou manquant, config
+	#Mixin inconnue, mod chargé hors du launcher, agent Java / débogueur / options d'injection, jeu sans les
+	#protections du launcher, Spartan d'une autre version ou modifié (défi faux), infos ou contrôles jamais
+	#envoyés, classe d'un cheat connu. Les indices devinés (overlays, threads, DLL, programmes ouverts) restent
+	#des ALERTES. Le joueur lit seulement « relance le jeu depuis le launcher » ; le staff reçoit la raison.
+	#false : tout redevient une alerte (en cas de refus à tort, à couper ici sans redémarrer).
+	strictOfficial = true
 	#Le client signale des traces d'injection (agents Java, threads anonymes).
 	#Best-effort : un client modifié peut ne rien signaler.
 	clientIntegrity = true
@@ -251,7 +294,7 @@
 	#Identifiants exacts d'items qui permettent de VOLER sur place ou de monter (jetpacks…)
 	#de VOTRE modpack. Porté, tenu en main ou dans un slot Curios : Fly, Vertical et NoFall
 	#ignorent le joueur (Speed aussi tant qu'il est en l'air).
-	flyHoverItems = ["mekanism:jetpack", "mekanism:armored_jetpack"]
+	flyHoverItems = []
 	#Détection de clics trop rapides ou trop réguliers (autoclicker).
 	autoclicker = true
 	#Fly : en l'air, un joueur suit la gravité de vanilla (trajectoire maximale recalculée depuis le
@@ -284,7 +327,7 @@
 	#Range: 0.1 ~ 5.0
 	verticalToleranceBlocks = 0.4
 	#Effets jamais signalés (ex : effets permanents donnés par l'armure d'un mod).
-	ignoredEffects = ["minecraft:bad_omen", "minecraft:hero_of_the_village"]
+	ignoredEffects = ["minecraft:bad_omen", "minecraft:hero_of_the_village", "heraliz_grades:bonus_loot", "minecraft:jump_boost"]
 	#Timer : jeu accéléré côté client (plus de 20 ticks par seconde). Avec les transactions, la
 	#cadence est bornée par l'horloge du serveur via les pings : ×2 vu en moins d'une seconde,
 	#×1,05 en une vingtaine de secondes, sans crédit à accumuler en restant immobile.
@@ -346,6 +389,36 @@
 	#(0,06 : un pas de 0,35 passe là où le maximum est 0,29).
 	#Range: 0.0 ~ 0.5
 	speedMarginPerTick = 0.06
+	#Vitesse soutenue (02/11) : sur speedSustainedSeconds de déplacement à pied entièrement suivi (aucun véhicule,
+	#train, eau, échelle, téléportation, recul…), distance parcourue contre le maximum physique SANS la marge par
+	#tick. Un speed hack réglé sous speedMarginPerTick (+10 à +20 %) y dépasse ; un sprint parfait non. Alerte
+	#« Speed » (renvoi seulement si movementSetback).
+	speedSustained = true
+	#Vitesse soutenue : dépassement toléré du maximum physique (0,12 = +12 %).
+	#Range: 0.03 ~ 1.0
+	speedSustainedRatio = 0.12
+	#Vitesse soutenue : durée comparée (secondes de déplacement suivi sans interruption).
+	#Range: 2 ~ 30
+	speedSustainedSeconds = 5
+	#Vitesse soutenue : distance minimale parcourue sur cette durée pour juger (blocs).
+	#Range: 2.0 ~ 200.0
+	speedSustainedMinBlocks = 12.0
+	#Latence trafiquée (02/11, « faux lag ») : la latence keepalive de Minecraft (dont TaCZ se sert pour remonter le
+	#temps des hitbox, jusqu'à 1 s) comparée aux réponses aux transactions. Chez un joueur honnête la première est
+	#toujours plus petite (lag et gels compris) ; un faux lag retient les réponses keepalive. Alerte « Latence »
+	#seulement. Quel que soit ce réglage, les marges de Spartan ne suivent plus une latence gonflée. Nécessite
+	#transactions.
+	fakeLag = true
+	#Faux lag : écart toléré (ms) entre une mesure keepalive et la plus grande réponse aux
+	#transactions des 30 dernières secondes.
+	#Range: 100 ~ 5000
+	fakeLagMarginMs = 300
+	#Faux lag : mesure keepalive en dessous de laquelle rien n'est suspect (ms).
+	#Range: 100 ~ 5000
+	fakeLagMinMs = 350
+	#Faux lag : mesures keepalive suspectes de suite avant l'alerte (une toutes les 15 s).
+	#Range: 2 ~ 20
+	fakeLagSamples = 3
 	#La vitesse maximale est recalculée à chaque tick avec la physique de vanilla : vitesse du
 	#joueur (effets, objets et armures de mods compris), sprint, sauts, glace, plafond bas, reculs et
 	#explosions avec leur valeur exacte, poussée des mobs. On ne peut pas accumuler d'élan en trichant
@@ -383,19 +456,28 @@
 	#Secret partagé avec le launcher (ou son serveur d'authentification) pour signer les jetons.
 	#Vide = vérification désactivée. Au moins 32 caractères aléatoires. NE JAMAIS LE PUBLIER.
 	launcherSecret = "__SPARTAN_LAUNCHER_SECRET__"
+	#Lien de téléchargement officiel du launcher, écrit en entier dans les messages de refus (launcher pas à
+	#jour, launcher qui ne répond pas, jeu lancé hors du launcher). Seul endroit de cette adresse côté serveur.
+	#Par défaut : le fichier Windows présenté par la page Launcher du site (Mac et Linux : page Launcher du site).
+	#Doit commencer par https://heraliz.fr/ (sinon le lien par défaut est utilisé).
+	lienTelechargement = "https://heraliz.fr/telecharger/HeraliZ-Launcher-Setup.exe"
 
-#Gardien : l'anticheat du launcher HeraliZ (1.14.0 ou plus récent). Pendant la partie, le launcher reste
-#en arrière-plan et regarde depuis l'extérieur du jeu les programmes de triche connus (Cheat Engine,
-#injecteurs, débogueurs, décompilateurs) et les jars du jeu ; le jeu relit ses rapports signés et les
-#envoie ici. Seuls les noms de la liste du launcher trouvés arrivent, jamais la liste des programmes.
-#Toujours des ALERTES au staff (« Gardien », « Gardien muet »), jamais d'expulsion, sauf required.
+#Gardien : l'anticheat du launcher HeraliZ. Pendant la partie, le launcher reste en arrière-plan et regarde
+#depuis l'extérieur du jeu les programmes de triche connus (Cheat Engine, injecteurs, débogueurs,
+#décompilateurs) et les jars du jeu. Seuls les noms de la liste du launcher trouvés arrivent, jamais la liste
+#des programmes. Depuis Spartan 2.10.0 et le launcher 1.16.0 (audit du 02/11), le SERVEUR vérifie lui-même
+#chaque rapport : signé par le launcher avec une clé liée au jeton du site, numéroté, avec le défi tiré par le
+#serveur pour la connexion. Le jeu ne fait que le transmettre : il ne peut plus inventer un rapport « propre ».
+#Toujours des ALERTES au staff (« Gardien », « Gardien muet »), jamais d'expulsion, sauf required et
+#ancienLauncher = "refuser".
 [gardien]
-	#Active le Gardien. Coupé tant que le launcher 1.14 (Gardien) n'est pas publié chez les joueurs : sinon chaque
-	#joueur au launcher plus ancien donne une alerte. À remettre à true juste après la publication du launcher.
-	enabled = false
+	#Active le Gardien. Remis le 27/10, juste après la publication du launcher 1.14.2 (les launchers installés se
+	#mettent à jour seuls ; un joueur encore sur un ancien launcher donne une alerte « jeu lancé sans Gardien »).
+	enabled = true
 	#true : connexion REFUSÉE si le jeu a été lancé sans le Gardien (launcher plus ancien que 1.14.0,
-	#autre lanceur). Activer une fois le nouveau launcher distribué à tous les joueurs.
-	required = false
+	#autre lanceur), avec le message « ton launcher n'est pas à jour ». Vrai par défaut depuis le 03/11.
+	#HeraliZ (03/11) : true, le launcher 1.16.1 est publié (les launchers se mettent à jour seuls au démarrage).
+	required = true
 	#Sans rapport du Gardien depuis ce temps (launcher fermé de force) : alerte « Gardien muet ».
 	#Range: 30 ~ 3600
 	silenceSeconds = 90
@@ -404,4 +486,286 @@
 	captureOnTool = true
 	#Noms de la liste du launcher à ne plus signaler (fausses alertes), ex. "injector".
 	ignoredTools = []
+	#Launcher 1.15.x ou plus ancien (jeton sans clé du Gardien) : ses rapports ne peuvent pas être prouvés, un jeu
+	#modifié peut les inventer. "noter" : écrit seulement dans « Jeu validé » ; "alerte" : une alerte
+	#« Gardien » par connexion ; "refuser" : connexion refusée (« lancez le jeu depuis le launcher à jour »).
+	#Dans tous les cas, un joueur déjà venu avec un Gardien prouvé (30 derniers jours) qui revient avec un ancien
+	#launcher donne une alerte.
+	#HeraliZ (03/11) : "refuser" (demande du propriétaire : bloquer un launcher modifié ou imité). Le launcher 1.16.1
+	#est publié ; un ancien launcher officiel lit « ton launcher n'est pas à jour : ferme-le et rouvre-le ». En cas de
+	#souci (beaucoup de joueurs Mac ou .deb pas encore à jour), repasser à "alerte" ici, sans redémarrer.
+	#Allowed Values: noter, alerte, refuser
+	ancienLauncher = "refuser"
+	#Défi du Gardien renouvelé toutes les N secondes : un rapport n'est « frais » que s'il porte le dernier ou
+	#l'avant-dernier défi. Plus bas = rejeu plus court, mais garder au moins 3 fois l'écart entre deux rapports
+	#du launcher (10 à 20 s).
+	#Range: 45 ~ 600
+	defiSeconds = 60
+	#Launcher 1.16 ou plus récent (clé du Gardien liée au jeton) : il doit PROUVER qu'il veille dans les
+	#preuveSecondes qui suivent le /login (un rapport signé avec le défi de la connexion). Un programme qui imite le
+	#launcher sans son Gardien, ou un jeu qui transmet un rapport qu'il n'a pas reçu du launcher (signature fausse),
+	#n'y arrive pas. "refuser" : connexion refusée avec un message clair (relancer depuis le launcher et le laisser
+	#ouvert) ; "alerte" : alerte « Gardien » seulement. Après cette première preuve, un launcher qui se tait reste
+	#une alerte « Gardien muet » (jamais d'expulsion en pleine partie : une déconnexion en combat tue).
+	#HeraliZ (03/11) : en cas de refus à tort (alertes « Launcher … aucun rapport signé » chez des joueurs honnêtes),
+	#repasser à "alerte" ici, sans redémarrer.
+	#Allowed Values: alerte, refuser
+	preuveExigee = "refuser"
+	#Délai pour la première preuve du Gardien après le /login (secondes). Un launcher
+	#honnête la donne en 15 à 40 s (un rapport toutes les 10 à 20 s, défi envoyé dès le /login).
+	#Range: 45 ~ 600
+	preuveSecondes = 120
 
+#Injection (03/11, demande du propriétaire) : alerte Discord + EXPULSION directe, même en détection
+#silencieuse et même si strictOfficial est coupé. Seulement les traces CERTAINES d'un code étranger dans le
+#jeu (aucun logiciel honnête n'en laisse). Restent des ALERTES : DLL au nom ou à l'emplacement douteux, overlay
+#inconnu (Discord, Steam, OBS, NVIDIA… connus sont ignorés), threads sans nom, DLL chargée en cours de partie,
+#débogueurs, décompilateurs et gestionnaires de processus ouverts, Gardien muet, jar changé pendant la partie.
+#Une capture d'écran est demandée d'abord (si autorisée), l'expulsion suit 5 s plus tard.
+[injection]
+	#Expulse le joueur (false : alertes seulement, comme avant).
+	expulser = true
+	#Capture d'écran avant l'expulsion (si le joueur l'a autorisée).
+	capture = true
+	#Réponse fausse au défi d'intégrité (Spartan du jeu modifié, fichier ou mémoire) : expulsion.
+	defiFaux = true
+	#Indices FORTS du contrôle d'intégrité qui expulsent (début de leur clé) : attach = programme attaché au jeu en
+	#cours de partie ; tamper: = anticheat modifié en mémoire ; class: = paquet d'un client de triche connu ;
+	#jvm:-javaagent / -agentlib / -agentpath / -xbootclasspath / -djava.system.class.loader /
+	#-djdk.attach.allowattachself = code injecté au lancement (agent, débogueur…) ; inject:thread: = thread
+	#démarré hors de tout module (DLL cachée) ; inject:hook: = affichage détourné vers du code sans module.
+	#19/11 : jvm:-dcom.sun.management / jvm:-xx:+managementserver = contrôle à distance de Java (JMX) ouvert au
+	#lancement ; natif:agent: = bibliothèque d'agent Java ou de débogueur (instrument, jdwp) chargée dans le jeu sans
+	#option de lancement ; inject:redef: = classe du jeu ou de l'anticheat modifiée en mémoire après son chargement.
+	indices = ["attach", "tamper:", "class:", "jvm:-javaagent", "jvm:-agentlib", "jvm:-agentpath", "jvm:-xbootclasspath", "jvm:-djava.system.class.loader", "jvm:-djdk.attach.allowattachself", "inject:thread:", "inject:hook:", "jvm:-dcom.sun.management", "jvm:-xx:+managementserver", "natif:agent:", "inject:redef:"]
+	#Indices de la liste ci-dessus qui doivent être revus au contrôle suivant (demandé aussitôt) avant l'expulsion :
+	#code natif caché, dont une trace passagère d'un seul relevé est concevable.
+	aConfirmer = ["inject:thread:", "inject:hook:"]
+	#Programmes vus par le Gardien du launcher qui expulsent (noms de la liste du launcher) : injecteurs et
+	#éditeurs de mémoire. Les autres (débogueurs, Process Hacker, décompilateurs…) restent des alertes.
+	outils = ["cheatengine", "cheat engine", "extremeinjector", "extreme injector", "xenos", "ghinjector", "gh injector", "dllinjector", "kdmapper", "artmoney", "squalr"]
+	#Règles « en rodage » (19/11) : jamais essayées sur de vrais PC de joueurs. Disjoncteur : si rodageJoueurs PC
+	#DIFFÉRENTS les déclenchent en moins de rodageMinutes, la règle est suspendue (alerte seulement, plus
+	#d'expulsion) pendant rodageRepriseMinutes, puis remise en service toute seule ; le staff est prévenu les deux
+	#fois (« Règle suspendue », « Règle remise en service »). Un PC = son compte, son bloc d'adresses IP, ses
+	#identifiants matériels et la clé du Gardien de son lancement : plusieurs comptes sur un PC, ou plusieurs PC
+	#derrière la même connexion, comptent pour
+	#un ; un PC qui a déjà coupé une règle ne la coupe plus seul (jusqu'au redémarrage) : il faut au moins un PC
+	#nouveau parmi les rodageJoueurs ; seuls, les mêmes PC restent expulsés. Une règle qui se trompe n'expulse
+	#jamais plus de rodageJoueurs - 1 PC nouveaux d'affilée. gardien:dll: = bibliothèque d'agent Java ou
+	#de débogueur vue DANS le jeu par le launcher ; gardien:cle: = clé du Gardien réutilisée (launcher imité) ;
+	#packs: = refus d'un joueur qui a un pack de textures ajouté par lui ([resources] refuseCustomResourcePacks).
+	#Vider la liste une fois les règles éprouvées (une semaine sans « Règle suspendue »).
+	rodage = ["natif:agent:", "inject:redef:", "gardien:dll:", "gardien:cle:", "packs:"]
+	#PC différents qui suspendent une règle en rodage (0 = disjoncteur coupé : la règle expulse toujours).
+	#Range: 0 ~ 1000
+	rodageJoueurs = 3
+	#Durée pendant laquelle ces PC sont comptés (minutes).
+	#Range: 1 ~ 10080
+	rodageMinutes = 60
+	#Minutes avant qu'une règle suspendue se remette en service toute seule (0 = suspendue jusqu'au redémarrage).
+	#Range: 0 ~ 10080
+	rodageRepriseMinutes = 60
+
+#Tirs TaCZ analysés par le serveur (audit du 02/11, point 14) : seuls les tirs qui touchent un JOUEUR comptent
+#(ni zombies, ni PNJ, ni bots). Toujours des ALERTES « Tirs » au staff avec les chiffres, jamais de coup annulé ni
+#de sanction. Un résumé de chaque session (tirs, touches, têtes, refus) est écrit dans config/spartan/tirs.log
+#pour régler les seuils : commencer haut, baisser en regardant le journal.
+[tirs]
+	#Active l'analyse des tirs TaCZ.
+	enabled = true
+	#Touches de joueurs gardées par tireur (les plus récentes).
+	#Range: 10 ~ 500
+	historyHits = 40
+	#Tirs à la tête : touches à distance (distanceMin) nécessaires avant de juger.
+	#Range: 5 ~ 500
+	headshotMinHits = 25
+	#Tirs à la tête : part des touches à distance qui touchent la tête, au-delà = alerte.
+	#Range: 0.3 ~ 1.0
+	headshotRatio = 0.75
+	#Tirs à la tête : seules les touches à au moins cette distance comptent (blocs).
+	#Range: 0.0 ~ 200.0
+	distanceMin = 10.0
+	#« Coup sec » : mouvement de visée (degrés) en moins de 100 ms juste avant le tir.
+	#Range: 10.0 ~ 180.0
+	snapDegrees = 35.0
+	#« Coups secs » suivis d'un tir à la tête, sur les touches gardées, avant l'alerte.
+	#Range: 2 ~ 500
+	snapHeadshots = 8
+	#Tirs refusés par TaCZ pour cadence trop rapide (COOL_DOWN) dans la fenêtre : alerte.
+	#Range: 3 ~ 1000
+	cooldownRefusals = 15
+	#Tirs refusés pour cadence : part minimale des tirs de la fenêtre (refusés / refusés + acceptés)
+	#pour l'alerte. Un « rapid fire » se fait refuser un tir sur deux ou plus ; un joueur honnête presque jamais.
+	#Range: 0.0 ~ 1.0
+	cooldownRatio = 0.2
+	#Tirs refusés par TaCZ pour horloge des tirs incohérente (NETWORK_FAIL, aussi en cas
+	#de gros lag) dans la fenêtre : alerte.
+	#Range: 5 ~ 1000
+	networkRefusals = 40
+	#Fenêtre de comptage des tirs refusés (secondes).
+	#Range: 2 ~ 600
+	refusalSeconds = 10
+	#Résumé de chaque session de tir dans config/spartan/tirs.log.
+	journal = true
+	#Cadence réelle (19/11) : TaCZ juge la cadence sur l'heure écrite par le jeu du joueur ; un jeu modifié
+	#envoyait d'un coup une rafale datée à la cadence de l'arme (jusqu'à 700 ms de tirs dans le même tick, 8 balles
+	#d'un fusil à 600 coups/min). Chaque tir est aussi daté par son arrivée sur le réseau : une rafale arrivée d'un
+	#coup est ÉTALÉE à la cadence de l'arme (tirs joués un peu plus tard, aucun perdu). Les à-coups du réseau
+	#(rafaleToleranceMs) et les tirs groupés par une coupure du réseau passent sans rien. false = TaCZ seul.
+	cadenceReelle = true
+	#Cadence réelle : avance (ms) que les heures des tirs peuvent prendre sur leur arrivée sans
+	#rien faire (à-coups du réseau). 150 = au plus 2 ou 3 tirs d'un coup au lieu de 8.
+	#Range: 50 ~ 1000
+	rafaleToleranceMs = 150
+	#Cadence réelle : un tir qui devrait attendre plus que ça (ms) pour suivre la cadence de l'arme
+	#est refusé (cadence soutenue plus rapide que l'arme). Un joueur honnête n'attend jamais plus de 200 ms.
+	#Range: 200 ~ 5000
+	rafaleAttenteMaxMs = 1000
+	#Cadence réelle : tirs étalés de plus de 450 ms moins rafaleToleranceMs (300 ms par défaut : aucun
+	#jeu honnête n'y arrive, TaCZ refuse lui-même un tir en retard de plus de ~400 ms) ou refusés, en 60 s,
+	#avant l'alerte « Tirs » au staff.
+	#Range: 2 ~ 1000
+	rafaleAlerte = 8
+	#Recul des hitbox (19/11) : TaCZ replace chaque cible là où elle était il y a « ping du tireur »
+	#(jusqu'à ServerHitboxLatencyMaxSaveMs de tacz-common.toml). Ce ping ne dépasse plus la latence mesurée par
+	#les transactions + 100 ms : un faux lag ne fait plus toucher un joueur déjà à couvert. Joueur honnête :
+	#rien ne change. Nécessite transactions.
+	reculPingMesure = true
+	#Visée forcée (19/11, « silent aim ») : un aimbot discret ne bouge pas l'écran du tricheur ; il envoie
+	#une visée tournée vers un joueur juste avant le tir, puis la vraie visée au paquet suivant. Le serveur voit
+	#les paquets dans l'ordre : visée d'avant, visée du tir (sur un joueur), visée d'après (revenue à celle
+	#d'avant). Compté seulement si la visée du tir est sur un joueur que les deux autres ne visent pas. ALERTE
+	#seulement, jamais de tir annulé ; chaque cas est noté dans config/spartan/tirs.log.
+	viseeForcee = true
+	#Visée forcée : saut minimal de la visée (degrés) vers le joueur, puis en revenant.
+	#Range: 8.0 ~ 90.0
+	viseeForceeDegres = 15.0
+	#Visée forcée : la visée d'après revient à moins de ces degrés de celle d'avant.
+	#Range: 1.0 ~ 15.0
+	viseeRetourDegres = 4.0
+	#Visée forcée : cas en 10 minutes avant l'alerte « Tirs » au staff.
+	#Range: 1 ~ 100
+	viseeForceeAlerte = 4
+
+#Interactions impossibles pour un jeu honnête (19/11) : Minecraft ne vérifie que la distance d'un clic droit
+#(6 blocs), jamais ce qu'il y a entre le joueur et l'objet. Un jeu modifié ouvrait à travers un mur les
+#conteneurs du loot (salles à carte comprises, sans carte), les coffres T7, les caisses des largages, fouillait
+#un joueur à terre derrière un mur. Le serveur refait le rayon du jeu : le clic à travers un mur (seuls les blocs
+#avec une collision arrêtent le rayon) ou hors de portée ne fait rien (« Tu ne vois pas ça d'ici. »). Chaque
+#refus est noté dans config/spartan/interactions.log ; ALERTE « Interaction » au staff à partir de alerteApres
+#refus, jamais de sanction. Pas jugés : créatif, spectateur, passager d'un véhicule, juste après une
+#téléportation. Les bases de CRac gardent leur propre refus.
+[interactions]
+	#Active le contrôle des interactions.
+	enabled = true
+	#Refuse l'ouverture quand aucune ligne de vue n'existe entre les yeux et l'objet.
+	ligneDeVue = true
+	#Refuse l'ouverture au-delà de la portée du joueur (4,5 blocs pour un bloc, 3 pour une entité)
+	#+ margePortee.
+	portee = true
+	#Marge ajoutée à la portée (blocs) : les yeux du joueur vus par le serveur ont un tick de retard.
+	#Range: 0.3 ~ 3.0
+	margePortee = 1.0
+	#Contrôle aussi le clic droit sur une entité (joueur à terre, caisse d'un largage, véhicule…).
+	entites = true
+	#Coup ou clic droit sur un joueur que l'anti-ESP cache à ce joueur depuis plus que son ping
+	#+ 300 ms (son jeu n'a pas ce joueur : paquet fabriqué) : refusé.
+	cibleCachee = true
+	#Blocs contrôlés en plus de ceux qui ouvrent un écran (conteneurs, coffres) : « mod:* » ou
+	#identifiants exacts. Les conteneurs du loot T2-T6 n'ont pas d'écran à eux : ils sont dans cette liste.
+	blocs = ["heraliz_loot:*", "airstrike:*"]
+	#Mods dont les objets occupent plusieurs blocs : les blocs d'un même objet ne se cachent pas l'un
+	#l'autre (conteneur de deux mètres, caisse longue).
+	multiBlocs = ["heraliz_loot"]
+	#Refus avant l'alerte au staff (dans fenetreMinutes). Un refus isolé (décalage du réseau) ne
+	#donne pas d'alerte.
+	#Range: 1 ~ 100
+	alerteApres = 3
+	#Fenêtre (minutes) dans laquelle les refus s'additionnent.
+	#Range: 1 ~ 240
+	fenetreMinutes = 10
+
+#Validation du jeu à chaque connexion (demande du propriétaire, 27/10). Une fois le joueur vérifié (jeton
+#du launcher + /login), quand le jeton est accepté, le défi d'intégrité réussi et le premier contrôle
+#d'intégrité terminé sans rien de suspect (jeu identique au jeu officiel) : « ✅ Jeu validé » dans le fil
+#Discord du joueur et une ligne dans la console, une fois par connexion. Sinon, au bout du délai :
+#« ⚠️ Validation jamais reçue » au staff (fil du joueur, « Informations du staff », staff en jeu) avec ce qui
+#manque. Un joueur sans message de validation n'a donc jamais été validé. Bots ignorés.
+[validation]
+	#Active les messages de validation du jeu.
+	enabled = true
+	#Délai (secondes) après le /login pour que le jeu soit validé, sinon alerte au staff. Un jeu honnête
+	#est validé en 10 à 20 s (premier contrôle 3 à 8 s après la connexion, premier défi 2 à 6 s).
+	#Range: 20 ~ 600
+	timeoutSeconds = 60
+
+
+#Suivi à travers les murs (03/11) : un joueur dont la visée SUIT un autre joueur qu'il ne peut pas voir (aucune
+#ligne de vue), plusieurs secondes et plusieurs fois. Seulement les paires proches déjà calculées par l'anti-ESP,
+#échantillonnées. Comptent comme VISIBLES (jamais suspect) : vitres, fenêtres, barreaux, feuillages et tout bloc
+#qui ne cache pas la vue, portes et trappes (souvent vitrées), blocs invisibles et barrières, porte ouverte, joueur
+#vu récemment, joueur entendu (tir, voix, pas : il marche sans être accroupi à portée des pas), en véhicule,
+#pseudo visible à travers le mur (joueur envoyé et pas accroupi), vu récemment par un allié de l'observateur
+#(annonces, ping), très proche. ALERTE au staff avec les chiffres et une capture d'écran : JAMAIS de sanction
+#automatique, le staff juge. Chaque épisode suspect est noté dans config/spartan/suivi.log (pour régler les
+#seuils). Nécessite l'anti-ESP actif et revealOnShot / revealOnVoice (sinon : coupé).
+[suiviMurs]
+	#Active la détection.
+	enabled = true
+	#Capture d'écran du joueur avec l'alerte (s'il l'a autorisée dans le launcher).
+	capture = true
+	#Un échantillon toutes les N ticks (2 = 10 par seconde).
+	#Range: 1 ~ 10
+	periodeTicks = 2
+	#Distance minimale (blocs) : plus près, on s'entend et on se devine.
+	#Range: 2.5 ~ 32.0
+	distanceMin = 4.0
+	#Distance maximale (blocs).
+	#Range: 8.0 ~ 256.0
+	distanceMax = 64.0
+	#Cible vue (ligne de vue) il y a moins de N secondes : visible (on suit où elle est partie).
+	#Range: 1.0 ~ 30.0
+	vuRecemmentSecondes = 4.0
+	#Cible entendue (tir, voix) il y a moins de N secondes : visible.
+	#Range: 1.0 ~ 30.0
+	entenduSecondes = 4.0
+	#Bruit de pas : une cible qui marche sans être accroupie à moins de N blocs est entendue.
+	#Range: 0.0 ~ 64.0
+	distancePas = 16.0
+	#Cible vue par un allié de l'observateur (clan, équipe) il y a moins de N secondes :
+	#visible (annonces en vocal, ping).
+	#Range: 0.0 ~ 120.0
+	allieSecondes = 15.0
+	#Visée « sur la cible » : taille apparente de la cible plus cette marge (degrés).
+	#Range: 0.5 ~ 10.0
+	margeDegres = 3.0
+	#Durée minimale d'un épisode suspect (secondes de suivi, cible cachée).
+	#Range: 1.0 ~ 30.0
+	dureeMinSecondes = 3.0
+	#Part minimale du temps de l'épisode avec la visée sur la cible.
+	#Range: 0.5 ~ 1.0
+	partSurCible = 0.85
+	#Déplacement minimal de la cible vu de l'observateur pendant l'épisode (degrés cumulés,
+	#observateur supposé immobile) : tenir un angle sur un ennemi immobile ne compte pas.
+	#Range: 5.0 ~ 360.0
+	balayageMinDegres = 20.0
+	#Corrélation minimale entre les mouvements de la visée et ceux de la cible (1 = identiques).
+	#Range: 0.5 ~ 1.0
+	correlationMin = 0.85
+	#Changements de sens de la cible suivis par la visée, au minimum, dans un épisode
+	#(prolonger une course en ligne droite se devine ; suivre ses virages, non).
+	#Range: 0 ~ 10
+	viragesMin = 1
+	#Épisodes suspects avant l'alerte (dans fenetreMinutes).
+	#Range: 1 ~ 50
+	episodesMin = 3
+	#Durée cumulée minimale de ces épisodes avant l'alerte (secondes).
+	#Range: 1.0 ~ 600.0
+	dureeTotaleMinSecondes = 12.0
+	#Fenêtre (minutes) dans laquelle les épisodes s'additionnent.
+	#Range: 1 ~ 240
+	fenetreMinutes = 15
+	#Délai minimal entre deux alertes pour le même joueur (minutes).
+	#Range: 1 ~ 1440
+	delaiAlerteMinutes = 30

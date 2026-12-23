@@ -1,0 +1,270 @@
+# Banc de charge : un VRAI serveur HeraliZ (Mohist de la Release « base-serveur » + nos mods de la branche) monté sur une
+# machine de GitHub, avec des bots qui jouent (module banc : /bots), mesuré par /bots mesure et le diagnostic du noyau
+# (/diag). Rien n'est envoyé au Ptero ni au site : AUCUN secret, monde généré sur place puis jeté. Les pseudos des bots
+# (HzBot001 à HzBot200) entrent sans mot de passe dans l'AuthMe de CE serveur d'essai seulement (serveur_local.py --banc,
+# 19/11) : la liste reste vide dans le dépôt et sur le Ptero.
+# Résultat : résumé de la tâche (TPS, ms par tick, ms par tick hors banc, machine Java réelle, mémoire, rythmes, tronçons et
+# ce qui les tient, temps par mod, pics, A/B, erreurs, rapports du diagnostic), journal de la tâche, artefact
+# « banc-rapport » (journal complet du serveur, rapports diag/, ramasse-miettes).
+# Lancement : « Run workflow » (onglet Actions, choisir la branche) ; ou un envoi sur une branche de travail (jamais main)
+# qui change CE fichier : réglages par défaut du formulaire (section env du job « banc »). Mode d'emploi : docs/GUIDE.md §12.
+name: Banc de charge
+
+on:
+  workflow_dispatch:
+    inputs:
+      bots:
+        description: "Nombre de bots (1 à 150 ; 10 % dans le tutoriel des bases, le reste par groupes de 5 sur la carte)"
+        type: number
+        default: 100
+      minutes:
+        description: "Minutes de mesure (1 à 20)"
+        type: number
+        default: 5
+      chauffe:
+        description: "Minutes de chauffe au moins avant la mesure (1 à 10 ; prolongée tant que du terrain se crée, 2 fois au plus)"
+        type: number
+        default: 4
+      diag:
+        description: "Diagnostic pendant la mesure : commandes séparées par ; ({s} = secondes de la mesure, {s300} = les mêmes, 300 au plus)"
+        type: string
+        default: "diag profil {s}; diag mesure {s300}"
+      monde:
+        description: "Monde généré (la vraie carte n'est pas dans le dépôt)"
+        type: choice
+        options: [normal, plat]
+        default: normal
+      scenario:
+        description: "Scénario : normal ; connexions (coût d'une connexion, une toutes les 10 s) ; teleportations (pics : extraction de groupe, 10 /spawn, groupe à la borne)"
+        type: choice
+        options: [normal, connexions, teleportations]
+        default: normal
+      regles:
+        description: "Essai A/B : règles de jeu changées dans TOUS les mondes, séparées par ; (ex. randomTickSpeed 0). Vide : aucune"
+        type: string
+        default: ""
+      ab:
+        description: "Avec des règles : une mesure SANS puis une mesure AVEC (deux fois la durée de mesure)"
+        type: boolean
+        default: false
+      distances:
+        description: "Distances vue/simulation du serveur (Ptero du 01/11 : 8/4 ; la vue 8 vient de heraliz_distances-server.toml)"
+        type: string
+        default: "8/4"
+      rythmes:
+        description: "Pour 150 joueurs : morts/connexions/voyages par minute, puis % du temps en combat (off : comme avant ; défaut : chiffres du propriétaire, haut de fourchette)"
+        type: string
+        default: "8/0.85/4/25"
+      mohist:
+        description: "Mohist du banc : vide = celui du serveur (Release « base-serveur ») ; « ci » = dernier build de Mohist 1.20.1 (site de Mohist) ou un numéro de build, pour l'essayer avant une mise à jour"
+        type: string
+        default: ""
+  push:
+    branches-ignore: [main]
+    paths: [".github/workflows/banc.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: banc-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  # Fabrication à part, sans aucun secret (comme « Serveur HeraliZ ») : seuls les mods changés sont refaits (caches de la
+  # mise en ligne et des branches). Les jars passent au job « banc » par le cache jars-<commit>.
+  fabriquer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      PYTHONIOENCODING: utf-8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('settings.gradle', 'build.gradle', 'gradle.properties', 'gradle/*.gradle', 'modules/*/build.gradle') }}
+          restore-keys: gradle-
+
+      - uses: actions/cache@v4
+        with:
+          path: modules/*/build/libs
+          key: jars-${{ github.sha }}
+          restore-keys: jars-
+
+      - name: Fabriquer les mods modifiés (banc compris)
+        run: python outils/sans_secrets.py python outils/construire.py --si-change
+
+  banc:
+    needs: fabriquer
+    runs-on: ubuntu-latest
+    timeout-minutes: 95
+    env:
+      PYTHONIOENCODING: utf-8
+      BANC: ${{ github.workspace }}/_banc
+      # formulaire (Run workflow), sinon réglages par défaut (envoi sur une branche)
+      BOTS: ${{ inputs.bots || 100 }}
+      MINUTES: ${{ inputs.minutes || 5 }}
+      CHAUFFE: ${{ inputs.chauffe || 4 }}
+      DIAG: ${{ inputs.diag || 'diag profil {s}; diag mesure {s300}' }}
+      MONDE: ${{ inputs.monde || 'normal' }}
+      SCENARIO: ${{ inputs.scenario || 'normal' }}
+      REGLES: ${{ inputs.regles || '' }}
+      AB: ${{ inputs.ab && 'oui' || 'non' }}
+      DISTANCES: ${{ inputs.distances || '8/4' }}
+      RYTHMES: ${{ inputs.rythmes || '8/0.85/4/25' }}
+      MOHIST: ${{ inputs.mohist || '' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Réglages du banc
+        run: |
+          B=$(printf '%s' "$BOTS" | tr -cd '0-9'); B=${B:-100}; [ "$B" -lt 1 ] && B=1; [ "$B" -gt 150 ] && B=150
+          M=$(printf '%s' "$MINUTES" | tr -cd '0-9'); M=${M:-5}; [ "$M" -lt 1 ] && M=1; [ "$M" -gt 20 ] && M=20
+          C=$(printf '%s' "$CHAUFFE" | tr -cd '0-9'); C=${C:-4}; [ "$C" -lt 1 ] && C=1; [ "$C" -gt 10 ] && C=10
+          # une seule ligne de console par commande (les ; séparent les commandes)
+          D=$(printf '%s' "$DIAG" | tr -d '\r\n')
+          P=""; [ "$MONDE" = "plat" ] && P="--plat"
+          case "$SCENARIO" in normal|connexions|teleportations) S="$SCENARIO" ;; *) S=normal ;; esac
+          # règles de jeu : lettres, chiffres, espaces, ; . _ - seulement ; A/B seulement s'il y en a
+          R=$(printf '%s' "$REGLES" | tr -cd 'A-Za-z0-9_ ;.-')
+          A=""; [ "$AB" = "oui" ] && [ -n "$(printf '%s' "$R" | tr -d ' ;')" ] && A="--ab"
+          V=$(printf '%s' "$DISTANCES" | cut -d/ -f1 | tr -cd '0-9'); V=${V:-8}; [ "$V" -lt 2 ] && V=2; [ "$V" -gt 32 ] && V=32
+          SIM=$(printf '%s' "$DISTANCES" | cut -s -d/ -f2 | tr -cd '0-9'); SIM=${SIM:-4}; [ "$SIM" -lt 2 ] && SIM=2; [ "$SIM" -gt 32 ] && SIM=32
+          RY=$(printf '%s' "$RYTHMES" | tr -cd 'A-Za-z0-9./'); RY=${RY:-8/0.85/4/25}
+          # durée au plus : 60 min, plus une mesure de plus en A/B
+          DM=60; [ -n "$A" ] && DM=$((60 + M + 3))
+          { echo "NB=$B"; echo "DUREE=$M"; echo "CH=$C"; echo "PLAT=$P"; echo "DIAG_CMD=$D"; echo "SCEN=$S"; echo "REGLES_CMD=$R";
+            echo "AB_OPT=$A"; echo "VUE=$V"; echo "SIMU=$SIM"; echo "RYTHMES_CMD=$RY"; echo "DUREE_MAX=$DM"; } >> "$GITHUB_ENV"
+          echo "$B bots, $C min de chauffe au moins, $M min de mesure, monde $MONDE, distances $V/$SIM, scénario $S, rythmes $RY"
+          echo "Règles de jeu : ${R:-aucune} ${A:+(A/B : sans puis avec)} ; diagnostic : $D"
+          echo "Machine : $(nproc) cœurs, $(free -m | awk '/^Mem:/{print $2}') Mo de mémoire"
+
+      # jars fabriqués par le job « fabriquer », rangés dans livraison/ sans rien recompiler
+      - uses: actions/cache/restore@v4
+        with:
+          path: modules/*/build/libs
+          key: jars-${{ github.sha }}
+          fail-on-cache-miss: true
+
+      - name: Ranger les jars fabriqués
+        run: python outils/construire.py --sans-build
+
+      # Mohist télécharge ses bibliothèques (Minecraft, Forge…) au premier démarrage : gardées d'un banc à l'autre
+      - name: Bibliothèques de Mohist (cache)
+        id: libs
+        uses: actions/cache/restore@v4
+        with:
+          path: _banc/libraries
+          key: mohist-libs-${{ hashFiles('serveur/mohist.sha256') }}
+
+      - name: Mohist (Release « base-serveur »)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$BANC"
+          # 20/11 : « ci » (dernier) ou un numéro = un autre build de Mohist 1.20.1 (site de Mohist), seulement sur ce banc ;
+          # l'API v2 du site répond 410 (retirée) : plusieurs adresses essayées, la première qui donne une liste de builds
+          M=$(printf '%s' "$MOHIST" | tr -cd 'a-z0-9')
+          if [ "$M" = "ci" ] || printf '%s' "$M" | grep -qE '^[0-9]+$'; then
+            OK=""
+            for API in "https://api.mohistmc.com/project/mohist/1.20.1/builds" \
+                       "https://api.mohistmc.com/projects/mohist/1.20.1/builds" \
+                       "https://mohistmc.com/api/v3/projects/mohist/1.20.1/builds" \
+                       "https://api.mohistmc.com/api/v2/projects/mohist/1.20.1/builds"; do
+              CODE=$(curl -sSL --retry 2 -o "$RUNNER_TEMP/builds_mohist.json" -w '%{http_code}' "$API" || echo erreur)
+              echo "$API -> $CODE : $(head -c 300 "$RUNNER_TEMP/builds_mohist.json" 2>/dev/null | tr -d '\n')"
+              if [ "$CODE" = "200" ]; then OK="$API"; break; fi
+            done
+            [ -n "$OK" ] || { echo "::error::aucune liste de builds de Mohist joignable"; exit 1; }
+            R=$(python3 - "$RUNNER_TEMP/builds_mohist.json" "$M" "$OK" <<'PY'
+          import json, sys
+          d = json.load(open(sys.argv[1], encoding="utf-8"))
+          b = d.get("builds", d.get("data", d)) if isinstance(d, dict) else d
+          b = [x for x in b if isinstance(x, dict)]
+          def num(x):
+              for k in ("number", "build_number", "buildNumber", "id", "build"):
+                  try:
+                      return int(x[k])
+                  except (KeyError, TypeError, ValueError):
+                      pass
+              return -1
+          b.sort(key=num)
+          x = b[-1] if sys.argv[2] == "ci" else next((y for y in b if num(y) == int(sys.argv[2])), None)
+          if x is None:
+              sys.exit(1)
+          url = next((x[k] for k in ("url", "download", "downloadUrl", "download_url", "file") if isinstance(x.get(k), str)
+                      and x[k].startswith("http")), sys.argv[3] + "/" + str(num(x)) + "/download")
+          print(num(x), url)
+          PY
+            ) || { echo "::error::liste des builds de Mohist illisible"; exit 1; }
+            N=${R%% *}; URL=${R#* }
+            curl -fL --retry 3 -o "$BANC/mohist-1.20.1-$N-server.jar" "$URL"
+            echo "Mohist d'essai : build $N ($URL), sha256 $(sha256sum "$BANC/mohist-1.20.1-$N-server.jar" | cut -d' ' -f1)"
+          else
+            JAR=$(cut -d' ' -f3 serveur/mohist.sha256)
+            gh release download base-serveur --pattern "$JAR" --dir "$BANC" --clobber
+            (cd "$BANC" && sha256sum -c "$GITHUB_WORKSPACE/serveur/mohist.sha256")
+          fi
+
+      - name: Serveur d'essai (réglages d'essai dans _banc seulement)
+        run: python outils/banc_charge.py preparer "$BANC" $PLAT --vue "$VUE" --simulation "$SIMU"
+
+      # le serveur fait tourner du code d'autres auteurs (mods, plugins) : aucun jeton dans son environnement
+      - name: Banc (démarrage, terrain, bots, chauffe, mesure, arrêt)
+        timeout-minutes: 85
+        run: |
+          python outils/sans_secrets.py python outils/banc_charge.py lancer "$BANC" --bots "$NB" --chauffe "$CH" \
+            --minutes "$DUREE" --diag "$DIAG_CMD" --scenario "$SCEN" --rythmes "$RYTHMES_CMD" --regles "$REGLES_CMD" $AB_OPT \
+            --rapport "$RUNNER_TEMP/banc-rapport" --duree-max "$DUREE_MAX"
+
+      - name: Bibliothèques de Mohist prêtes ?
+        id: libs_pretes
+        # pas avec un Mohist d'essai (case « mohist ») : ses bibliothèques ne vont pas dans le cache de celui du serveur
+        if: always() && steps.libs.outputs.cache-hit != 'true' && env.MOHIST == ''
+        run: |
+          if [ -n "$(find "$BANC/libraries" -name '*.jar' -print -quit 2>/dev/null)" ]; then echo "ok=true" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Garder les bibliothèques de Mohist
+        if: always() && steps.libs_pretes.outputs.ok == 'true'
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: _banc/libraries
+          key: mohist-libs-${{ hashFiles('serveur/mohist.sha256') }}
+
+      # un quota d'artefacts plein ne doit pas faire échouer le banc : tout est aussi dans le résumé et le journal
+      - name: Garder les rapports
+        if: always()
+        uses: actions/upload-artifact@v4
+        continue-on-error: true
+        with:
+          name: banc-rapport
+          path: ${{ runner.temp }}/banc-rapport
+          retention-days: 7
+          if-no-files-found: ignore

@@ -1,7 +1,7 @@
 # Journaux du serveur : LECTURE SEULE. Montre dans le résumé les erreurs Java du journal du serveur (logs/latest.log et
 # les deux journaux précédents) et la liste des rapports de plantage récents, avec leur cause. Les adresses IP sont
 # masquées. Rien n'est écrit ni supprimé sur le Ptero. Part d'une branche de travail quand ce fichier change, ou par
-# « Run workflow » (filtre facultatif : un mot à chercher, ex. « combat »).
+# « Run workflow » (filtre facultatif : un mot à chercher, ex. « duel »).
 name: Journaux du serveur
 
 on:
@@ -11,6 +11,10 @@ on:
         description: "Mot à chercher en plus des erreurs (facultatif)"
         type: string
         default: ""
+      anciens:
+        description: "Lire aussi les trois journaux précédents (sinon : seulement le journal en cours et les plantages)"
+        type: boolean
+        default: false
   push:
     branches-ignore: [main]
     paths: [".github/workflows/journaux.yml"]
@@ -21,14 +25,29 @@ permissions:
 jobs:
   journaux:
     runs-on: ubuntu-latest
+    # Depuis main : environnement « production » ; depuis une branche de travail : environnement « lecture », qui
+    # n'a qu'un accès en lecture au Ptero (sous-utilisateur sans écriture ni console ; docs/MISE_EN_LIGNE_GITHUB.md,
+    # section 7). Sans environnement réglé, GitHub les crée vides et les secrets du dépôt servent comme avant.
+    environment: ${{ github.ref == 'refs/heads/main' && 'production' || 'lecture' }}
     timeout-minutes: 15
     env:
       PTERO_SFTP_HOST: ${{ secrets.PTERO_SFTP_HOST }}
       PTERO_SFTP_PORT: ${{ secrets.PTERO_SFTP_PORT }}
       PTERO_SFTP_USER: ${{ secrets.PTERO_SFTP_USER }}
       PTERO_SFTP_PASSWORD: ${{ secrets.PTERO_SFTP_PASSWORD }}
-      FILTRE: ${{ inputs.filtre || 'combat' }}
+      FILTRE: ${{ inputs.filtre || 'matchs' }}
+      ANCIENS: ${{ inputs.anciens && 'oui' || '' }}
+      PTERO_SFTP_EMPREINTE: ${{ vars.PTERO_SFTP_EMPREINTE || secrets.PTERO_SFTP_EMPREINTE }}
     steps:
+      # seulement l'outil de l'empreinte du Ptero et celui des pseudos à masquer
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            outils/hote_connu.sh
+            outils/pseudos_a_masquer.py
+          sparse-checkout-cone-mode: false
+
       - name: Accès au Ptero
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq lftp
@@ -40,22 +59,45 @@ jobs:
           echo "::add-mask::$HOTE"
           echo "PTERO_HOTE=$HOTE" >> "$GITHUB_ENV"
           echo "PTERO_PORT=$PORT" >> "$GITHUB_ENV"
+          if bash outils/hote_connu.sh "$HOTE" "$PORT" "$RUNNER_TEMP/hotes_ptero" PTERO_SFTP_EMPREINTE <<< "${PTERO_SFTP_EMPREINTE:-}"; then
+            echo "LFTP_SSH=set sftp:connect-program $RUNNER_TEMP/hotes_ptero.ssh;" >> "$GITHUB_ENV"
+            echo "SFTP du Ptero : machine vérifiée par son empreinte."
+          else
+            echo "LFTP_SSH=set sftp:auto-confirm yes;" >> "$GITHUB_ENV"
+            echo "::warning::SFTP du Ptero : machine non vérifiée (variable PTERO_SFTP_EMPREINTE absente : voir le résumé)."
+          fi
 
       - name: Erreurs et plantages (lecture seule)
         run: |
-          R="set sftp:auto-confirm yes; set net:max-retries 3; set net:timeout 30;"
+          R="$LFTP_SSH set net:max-retries 3; set net:timeout 30;"
           l() { lftp -u "$PTERO_SFTP_USER,$PTERO_SFTP_PASSWORD" -p "$PTERO_PORT" "sftp://$PTERO_HOTE" -e "$R $1; bye"; }
           mkdir -p j c
-          # LECTURE SEULE : jamais « get -E » (lftp supprime alors le fichier du serveur après la copie ; jusqu'au 24/10,
-          # chaque passage effaçait le journal en cours du Ptero)
+          # LECTURE SEULE : jamais « get -E » (lftp efface alors le fichier du serveur après la copie : chaque passage
+          # effaçait le journal en cours du Ptero, corrigé une première fois le 24/10 dans l'ancien dépôt)
           l "lcd j; get /logs/latest.log" || true
-          # journaux tournés : noms datés (AAAA-MM-JJ-n.log.gz), les plus récents par le nom (l'heure des fichiers trompe)
-          for f in $(l "cls -1 /logs/" 2>/dev/null | grep '\.log\.gz$' | sort -V -r | head -4); do l "lcd j; get $f" || true; done
-          # rapports de plantage : l'horloge du Ptero peut être décalée, les noms ne suffisent pas : les 4 plus récents
-          # par le nom ET ceux du jour du dernier journal tourné
-          JOUR=$(ls j 2>/dev/null | grep -o '^[0-9]\{4\}-[0-9]\{2\}-[0-9]\{2\}' | sort -r | head -1)
-          for f in $( { l "cls -1 /crash-reports/" 2>/dev/null | sort -r | head -4; [ -n "$JOUR" ] && l "cls -1 /crash-reports/" 2>/dev/null | grep -F "crash-$JOUR"; } | sort -u); do l "lcd c; get $f" || true; done
-          masque() { sed -E 's/[0-9]{1,3}(\.[0-9]{1,3}){3}/x.x.x.x/g'; }
+          # journaux tournés : les plus récents par le nom daté (l'heure des fichiers du Ptero trompe)
+          # (« cls -1 » rend des chemins complets : on ne garde que le nom ; le Ptero tourne ses journaux en .log.zip)
+          noms() { l "cls -1 $1" 2>/dev/null | sed 's#.*/##' | tr -d '\r'; }
+          # 18/11 : les journaux précédents (pleins de joueurs) seulement sur demande ; dépôt public : le moins possible
+          if [ -n "$ANCIENS" ]; then
+            for f in $(noms /logs/ | grep -E '^20[0-9]{2}-[0-9]{2}-[0-9]{2}-[0-9]+\.log\.(gz|zip)$' | sort -V -r | head -3); do l "lcd j; get /logs/$f" || true; done
+          fi
+          for f in $(noms /crash-reports/ | grep -E '^crash-' | sort -r | head -4); do l "lcd c; get /crash-reports/$f" || true; done
+          # 20/11 : pseudos connus du serveur (caches de noms de Minecraft et de Forge, journaux rapatriés), JAMAIS affichés :
+          # remplacés par *** partout, en plus des motifs ci-dessous (ils laissaient passer d'autres formes de lignes)
+          mkdir -p caches_noms
+          l "lcd caches_noms; get /usercache.json; get /usernamecache.json" > /dev/null 2>&1 || true
+          python3 -I outils/pseudos_a_masquer.py pseudos.sed caches_noms j
+          rm -rf caches_noms
+          pseudos() { if [ -s pseudos.sed ]; then sed -E -f pseudos.sed; else cat; fi; }
+          # adresses IP et pseudos masqués (dépôt public : le résumé se lit par tous)
+          masque() { sed -E -e 's/[0-9]{1,3}(\.[0-9]{1,3}){3}/x.x.x.x/g' \
+            -e 's/([0-9a-fA-F]{1,4}:){4,7}[0-9a-fA-F]{1,4}/x:x:x:x/g' \
+            -e 's/[0-9a-fA-F]{1,4}(:[0-9a-fA-F]{1,4})+::([0-9a-fA-F]{1,4}(:[0-9a-fA-F]{1,4})*)?/x:x::x/g' \
+            -e "s/(ServerPlayer|Player)\['[^']*'/\1['***'/g" -e 's/name=[A-Za-z0-9_]{2,16}/name=***/g' \
+            -e 's/(UUID of player )[A-Za-z0-9_]{2,16}/\1***/g' -e 's/<[A-Za-z0-9_]{2,16}>/<***>/g' \
+            -e 's/[A-Za-z0-9_]{2,16}( joined the game| left the game| lost connection|\[\/x\.x\.x\.x|\[\/x:x:x:x|\[\/x:x::x)/***\1/g' \
+            -e 's/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/uuid/g' | pseudos; }
           {
             echo "## Rapports de plantage récents"
             for f in c/*; do [ -f "$f" ] || continue
@@ -63,25 +105,20 @@ jobs:
               grep -m1 -A40 -E '^Description:' "$f" | masque | head -60
               echo '```'
             done
+            # après le démarrage seulement (« Done (...) ») ; un journal tourné à minuit, sans démarrage, est gardé en entier
+            apres_demarrage() { if printf '%s\n' "$txt" 2>/dev/null | grep -q '\]: Done ('; then printf '%s\n' "$txt" | awk 'f; /\]: Done \(/{f=1}'; else printf '%s\n' "$txt"; fi; }
             for f in j/*; do [ -f "$f" ] || continue
-              case "$f" in *.gz) txt=$(zcat "$f");; *) txt=$(cat "$f");; esac
+              case "$f" in *.gz) txt=$(zcat "$f");; *.zip) txt=$(unzip -p "$f");; *) txt=$(cat "$f");; esac
               # seulement après le démarrage (« Done (... ) ») : les avertissements du chargement des mods noient le reste
-              txt=$(printf '%s\n' "$txt" | awk 'f; /\]: Done \(/{f=1}')
+              txt=$(apres_demarrage)
               echo "## Erreurs Java dans $(basename "$f")"; echo '```'
               printf '%s\n' "$txt" | grep -E -B2 -A25 'Exception|Error:|\bat fr\.|\bat com\.(heraliz|Spartan|caracrea)' \
-                | grep -v -E 'password|login|register' | masque | grep -v -E '^\s+at (java\.|jdk\.|net\.minecraftforge\.eventbus|cpw\.)' | head -500
-              echo '```'
-              echo "### Serveur en retard (Can't keep up)"; echo '```'
-              printf '%s\n' "$txt" | grep -F "Can't keep up" | masque | tail -60
-              echo '```'
-              # ce qui s'est passé juste avant un gros retard (5 s et plus)
-              echo "### Avant les gros retards"; echo '```'
-              printf '%s\n' "$txt" | grep -E -B40 "Can't keep up.*Running ([5-9][0-9]{3}|[0-9]{5,})ms" \
-                | grep -v -E 'password|login|register' | masque | tail -200
+                | grep -v -E 'password|login|register' | grep -v -i -E '\[chat\]|issued server command|: <[^>]+> |\] <[^>]+> ' | masque | grep -v -E '^\s+at (java\.|jdk\.|net\.minecraftforge\.eventbus|cpw\.)' | head -500
               echo '```'
               if [ -n "$FILTRE" ]; then
                 echo "### Lignes avec « $FILTRE »"; echo '```'
-                printf '%s\n' "$txt" | grep -i -F -- "$FILTRE" | grep -v -E 'password|login|register' | masque | tail -100
+                # 21/11 (audit de validation) : jamais le chat, les messages privés ni les commandes tapées (journal public)
+                printf '%s\n' "$txt" | grep -i -F -- "$FILTRE" | grep -v -E 'password|login|register' | grep -v -i -E '\[chat\]|issued server command|: <[^>]+> |\] <[^>]+> ' | masque | tail -100
                 echo '```'
               fi
             done

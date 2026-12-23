@@ -1,0 +1,16 @@
+{
+  "weight": 0.6,
+  "ads": {
+    "addend": 0.02
+  },
+  "pierce": {
+    "function": "if (x > 2) then y = x + 2 else y = x end"
+  },
+  "damage": {
+    "multiplier": 1.1
+  },
+  "ammo_speed": {
+    "multiplier": 1.1
+  },
+  "extended_mag_level": 1
+}

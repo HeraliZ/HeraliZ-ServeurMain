@@ -1,0 +1,45 @@
+{
+  "providers": [
+    {
+      "type": "space",
+      "advances": {
+        " ": 3.6,
+        " ": 4.8
+      }
+    },
+    {
+      "type": "ttf",
+      "file": "heraliz_noyau:dmsans_medium.ttf",
+      "size": 9.0,
+      "oversample": 8.0,
+      "shift": [
+        0.0,
+        1.2
+      ]
+    },
+    {
+      "type": "ttf",
+      "size": 9.0,
+      "oversample": 8.0,
+      "shift": [
+        0.0,
+        1.2
+      ],
+      "file": "heraliz_noyau:cyrillique_medium.ttf"
+    },
+    {
+      "type": "ttf",
+      "size": 9.0,
+      "oversample": 8.0,
+      "shift": [
+        0.0,
+        1.2
+      ],
+      "file": "heraliz_noyau:symboles.ttf"
+    },
+    {
+      "type": "reference",
+      "id": "minecraft:default"
+    }
+  ]
+}

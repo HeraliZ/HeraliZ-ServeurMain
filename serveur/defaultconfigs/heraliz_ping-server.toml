@@ -1,5 +1,5 @@
 
-#HeraliZ Ping : regles du serveur (modifiables en jeu : /ping admin)
+#HeraliZ Ping : regles du serveur (modifiables en jeu : /canal admin)
 [pings]
 	#Interrupteur general des pings
 	actif = true
@@ -22,6 +22,8 @@
 	max_par_joueur = 3
 	#Les spectateurs (mode spectateur, elimines en match) voient les pings de leur equipe ou clan
 	spectateurs_voient = false
+	#Hors match, un joueur sans clan envoie ses pings a son groupe s'il en a un (plus de groupes depuis le 24/10 : sans effet)
+	groupe_hors_match = true
 	#Marquer un point depuis la carte du monde (clic droit), sans portee ni ligne de vue, dans le monde du joueur
 	carte = true
 

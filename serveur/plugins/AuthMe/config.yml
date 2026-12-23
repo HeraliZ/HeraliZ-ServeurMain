@@ -116,7 +116,7 @@ settings:
     # Log level: INFO, FINE, DEBUG. Use INFO for general messages,
     # FINE for some additional detailed ones (like password failed),
     # and DEBUG for debugging
-    logLevel: FINE
+    logLevel: INFO
     # By default we schedule async tasks when talking to the database. If you want
     # typical communication with the database to happen synchronously, set this to false
     useAsyncTasks: true
@@ -131,7 +131,6 @@ settings:
         hideChat: false
         # Allowed commands for unauthenticated players
         allowCommands: 
-        - /registerserial
         - /login
         - /register
         - /l
@@ -224,6 +223,10 @@ settings:
         # UnrestrictedName:
         # - 'npcPlayer'
         # - 'npcPlayer2'
+        # HeraliZ (19/11) : TOUJOURS VIDE ici. En mode hors ligne, un pseudo de cette liste entre sans mot de passe.
+        # Les bots du banc de charge (HzBot001 à HzBot200) y sont ajoutés seulement dans le serveur d'essai que
+        # prépare outils/serveur_local.py --banc (jamais dans le dépôt ni sur le Ptero) ; outils/verifier.py refuse
+        # une liste non vide.
         UnrestrictedName: []
         # Below you can list all inventories names that AuthMe will ignore
         # for registration or login. Configure it at your own risk!!
@@ -423,7 +426,9 @@ Protection:
     countriesBlacklist: 
     - A1
     # Do we need to enable automatic antibot system?
-    enableAntiBot: true
+    # HeraliZ (23/11, choix du propriétaire) : coupé. Inscription en jeu par /register : à l'ouverture, 11 nouveaux joueurs
+    # à moins de 5 s d'écart fermaient le serveur aux nouveaux pendant 10 min. KauriVPN et Spartan filtrent les bots.
+    enableAntiBot: false
     # The interval in seconds
     antiBotInterval: 5
     # Max number of players allowed to login in the interval

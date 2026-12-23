@@ -24,6 +24,18 @@
 	#joueur 3 s et alerte le staff : 3, comme un coup de Minecraft.
 	#Range: 1.0 ~ 6.0
 	portee_max = 3.0
+	#Portée maximale (en blocs) des couteaux, clic gauche comme clic droit (04/11, choix du propriétaire : 2 ; avant 1) : couteaux
+	#TaCZ (M9, Karambit, Butterfly, CT, T) et couteaux de GeckoLib, jamais plus que portee_max. Les couteaux à vie
+	#(armes de mêlée) ont la portée de leur fiche (max_range, 2 depuis le 04/11). Mesurée comme portee_max. Le serveur
+	#refuse tout coup porté avec une arme de corps à corps en main au-delà de sa portée (plus 0,4 pour le décalage du
+	#réseau), même un coup de Minecraft envoyé par un jeu modifié.
+	#Range: 0.5 ~ 6.0
+	portee_couteaux = 2.0
+	#Demi-angle (en degrés) autour du regard du joueur dans lequel le serveur accepte une cible des armes de mêlée :
+	#le cône du coup plus la marge du regard en retard (réseau). Plus petit : moins de coups acceptés sur le côté ou
+	#dans le dos, mais des coups refusés aux joueurs qui ont du décalage. 100 : réglage d'origine.
+	#Range: 30.0 ~ 180.0
+	demi_angle_serveur = 100.0
 
 [allonge]
 	#Délai (en secondes) avant de pouvoir se rallonger, compté à partir du moment où le joueur s'est relevé
@@ -57,9 +69,10 @@
 [vitres]
 	#Les balles des armes TaCZ cassent le verre (verre, verre coloré ou teinté, vitres et vitres colorées : la même règle
 	#que TaCZ) et les blocs de blocs_en_plus. La balle casse la vitre et s'arrête dessus ; la vitre repousse seule, au
-	#même endroit et dans le même état. Le verre gorgé d'eau ne casse pas (l'eau se répandrait). Le réglage
+	#même endroit et dans le même état. Le verre gorgé d'eau ne casse pas (l'eau se répandrait), ni le verre qui
+	#touche l'eau (18/11 : labo sous-marin, aquariums ; l'eau entrerait par le trou). Le réglage
 	#DestroyGlass de tacz-common.toml doit rester à false : c'est HeraliZ qui casse (TaCZ ne regarde aucune zone
-	#protégée et dérange les blocs voisins). Pour savoir pourquoi une vitre ne casse pas : /vitres pourquoi (staff).
+	#protégée et dérange les blocs voisins). Pour savoir pourquoi une vitre ne casse pas : /vitres pourquoi (op 4).
 	#false : comme avant (les blocs de verre laissent passer les balles, les vitres les arrêtent, rien ne casse).
 	casser = true
 	#Délai (en minutes) avant qu'une vitre cassée repousse, compté en temps réel : une vitre dont le délai est passé
@@ -69,15 +82,19 @@
 	#(data/heraliz_vitres.dat, une liste par dimension).
 	#Range: 1 ~ 10080
 	delai_repousse_minutes = 5
-	#Dimensions où le verre ne casse jamais (spawn, anciens bunkers des clans) : les balles le
-	#traversent ou s'y arrêtent comme avant.
-	dimensions_protegees = ["heralisz:spawn", "heralisz_bases:bunkers"]
+	#Dimensions où le verre ne casse jamais (spawn, arènes du ClashWar) : les balles le traversent ou s'y arrêtent
+	#comme avant.
+	dimensions_protegees = ["heralisz:spawn", "heraliz_clashwar:arenes"]
 	#Rayon (en blocs) autour du point d'apparition du monde (dimension minecraft:overworld) où le verre ne casse pas,
 	#sur toute la hauteur. 0 : aucun. Le spawn des joueurs est un monde à part (heralisz:spawn, dans
 	#dimensions_protegees) ; sur la carte, le point d'apparition est au milieu d'une ville (-435 1118 sur la carte v3) :
 	#avec 64, le verre de cette ville ne cassait jamais.
 	#Range: 0 ~ 100000
 	rayon_spawn = 0
+	#Zones de la carte (dimension minecraft:overworld) où le verre ne casse jamais, sur toute la hauteur : « x z rayon »
+	#(un cercle, en blocs). 17/11 (demande du propriétaire) : le labo sous-marin, dont les 2 226 blocs de verre sont sous
+	#l'eau (x 1902..2036, z 1955..2071, à 87 blocs au plus de son centre) : une vitre cassée y ferait entrer l'eau.
+	zones_protegees = ["1980 2025 110"]
 	#Le verre ne casse pas dans les claims de CRac (bases des groupes).
 	proteger_claims_crac = true
 	#Blocs de verre qui ne cassent jamais (identifiants, par exemple "minecraft:tinted_glass").
@@ -104,6 +121,9 @@
 	#tireur et un même joueur. 0 : vraie place (déconseillé : elle serait envoyée au jeu du joueur).
 	#Range: 0.0 ~ 1.0
 	flou_lointain = 0.5
+	#Balles traçantes d'une arme à silencieux. false : aucune (le trait lumineux, vu par tous à 80 blocs, montrait
+	#d'où partait le tir silencieux ; mixin TaczSilencieuxSansTraceuseMixin). true : comme sans silencieux.
+	traceuses = false
 
 [couteaux]
 	#Couteaux TaCZ (Knife CT et T, karambits, papillons, M9 ; fiche technique arkaniaz:knife_data) frappés comme les
@@ -133,3 +153,46 @@
 	#Ouverture (en degrés) du cône du coup puissant (75, comme la Dague tactique).
 	#Range: 5.0 ~ 180.0
 	angle_lourd = 75.0
+
+[balles]
+	#Les balles des armes TaCZ avancent à chaque tick tant qu'elles sont dans la zone simulée, comme TaCZ le veut.
+	#Sans ça, Mohist leur applique la portée d'activation de Spigot (entity-activation-range, misc = 16 dans
+	#spigot.yml) : dès qu'un tick dépasse 50 ms, une balle à plus de 16 blocs de tout joueur pouvait s'arrêter près
+	#d'une seconde et mourir en chemin (vie de 0,5 à 1 s) : tir à distance en retard ou perdu. Aucun effet sans Mohist.
+	#false : comme avant.
+	toujours_actives = true
+	#Une balle que le serveur ne fait plus avancer (sortie de la zone simulée, simulation-distance de
+	#server.properties : à plus de 64 blocs de tout joueur) est retirée à la fin du tick suivant. Avant, elle restait
+	#figée là tant que le tronçon était chargé : des milliers en combat, une traçante qui partait de nulle part quand
+	#un joueur approchait, une balle qui se réveillait et touchait des minutes après le tir. Une balle qui avance
+	#n'est jamais retirée. false : comme avant.
+	retirer_figees = true
+
+[zombies]
+	#Balles des armes TaCZ contre les zombies (tag heraliz_tactique:zombies : zombies HeraliZ et de Minecraft, Zombie
+	#Brute, Blister, Crawler et Spitter des mutants) : il ne faut plus un chargeur par zombie (choix du propriétaire,
+	#18/11 : « une tête au sniper tue n'importe quel zombie ; au corps à corps ils doivent tanker, mais avec les armes
+	#il ne faut pas en mettre autant »). Le corps à corps ne change pas. false : dégâts de TaCZ tels quels.
+	actif = true
+	#Dégâts d'une balle sur un zombie : ceux de TaCZ (baisse avec la distance et accessoires compris) multipliés par
+	#cette valeur. 2 : une balle de 5,56 (6 dégâts) en fait 12, un marcheur (30 de vie) tombe en 3 balles au corps.
+	#Les fusils dont TaCZ donne 0 dégât aux créatures (.50 M82A3 et M95) prennent leurs dégâts contre les joueurs
+	#(armes.json).
+	#Range: 0.1 ~ 20.0
+	multiplicateur = 2.0
+	#Tir à la tête d'un zombie : au moins cette fois les dégâts d'un tir au corps (TaCZ : 1,2 à 1,75 selon l'arme).
+	#3,5 : une balle de 5,56 ou de 9 mm dans la tête tue un marcheur ou un coureur.
+	#Range: 1.0 ~ 20.0
+	tete = 3.5
+	#Un tir à la tête au fusil de précision (armes de type « sniper » de TaCZ : Dragunov, M82A3, M95, AWP, M200...)
+	#tue n'importe quel zombie, même un Zombie Brute (100 de vie, 16 d'armure). false : il compte comme les autres.
+	tete_precision_tue = true
+	#Les balles ne sont plus freinées par l'armure des zombies (Zombie Brute : 16 points d'armure, une balle de
+	#5,56 y perdait plus de la moitié de ses dégâts). Le corps à corps la subit toujours. false : comme TaCZ.
+	armure_ignoree = true
+
+[camos]
+	#Camos à vie : attente (en minutes) après une mort avec l'arme qui le portait, avant de pouvoir remettre le camo
+	#(choix du propriétaire : 15). 0 : aucune attente.
+	#Range: 0 ~ 1440
+	recharge_minutes = 15

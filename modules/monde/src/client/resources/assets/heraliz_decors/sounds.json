@@ -1,0 +1,6 @@
+{
+  "zone.geiger": {
+    "subtitle": "subtitles.heraliz_decors.zone.geiger",
+    "sounds": [ { "name": "geckolib:geiger", "stream": false } ]
+  }
+}

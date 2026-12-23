@@ -1,10 +1,11 @@
 {
-  "aide": "Voir le README de Heraliz Casino. Gains = somme rendue (mise comprise) sauf mention contraire. Apres modification : /casino reload",
+  "aide": "Voir le README de Heraliz Casino. Gains = somme rendue (mise comprise) sauf mention contraire. Apres modification : /recharger casino",
   "general": {
     "announce_min_profit": 5000,
     "announce_min_multiplier": 10.0,
     "jackpot_seed": 5000,
-    "jackpot_full_bet": 100
+    "jackpot_full_bet": 100,
+    "jackpot_part_mises": 0.01
   },
   "caisse": {
     "economie": {
@@ -20,23 +21,177 @@
     "echanges_objets": true,
     "echanges": [
       {
+        "item": "heralizcrates:camo_key",
+        "nbt": "",
+        "jetons": 4500,
+        "achat": false,
+        "vente": true
+      },
+      {
+        "item": "heralizcrates:spectacle_key",
+        "nbt": "",
+        "jetons": 10000,
+        "achat": false,
+        "vente": true
+      },
+      {
+        "item": "heralizcrates:gemme_key",
+        "nbt": "",
+        "jetons": 15000,
+        "achat": false,
+        "vente": true
+      },
+      {
+        "item": "heralisz_camo:camo_gold",
+        "nbt": "",
+        "jetons": 6000,
+        "achat": false,
+        "vente": true
+      },
+      {
+        "item": "heralisz_camo:camo_lava",
+        "nbt": "",
+        "jetons": 6000,
+        "achat": false,
+        "vente": true
+      },
+      {
+        "item": "heralisz_camo:camo_galaxy",
+        "nbt": "",
+        "jetons": 6000,
+        "achat": false,
+        "vente": true
+      },
+      {
+        "item": "heralisz_camo:camo_obsidian",
+        "nbt": "",
+        "jetons": 6000,
+        "achat": false,
+        "vente": true
+      },
+      {
+        "item": "heralisz_camo:camo_diamond",
+        "nbt": "",
+        "jetons": 6000,
+        "achat": false,
+        "vente": true
+      },
+      {
+        "item": "heralisz_camo:camo_dragon",
+        "nbt": "",
+        "jetons": 8000,
+        "achat": false,
+        "vente": true
+      },
+      {
+        "item": "heralisz_camo:camo_dark_matter",
+        "nbt": "",
+        "jetons": 10000,
+        "achat": false,
+        "vente": true
+      },
+      {
+        "item": "heralisz_camo:camo_liquid_chrome",
+        "nbt": "",
+        "jetons": 10000,
+        "achat": false,
+        "vente": true
+      },
+      {
+        "item": "heralisz_camo:stattrack_module",
+        "nbt": "",
+        "jetons": 2500,
+        "achat": false,
+        "vente": true
+      },
+      {
+        "item": "heralisz_camo:sticker_ace",
+        "nbt": "",
+        "jetons": 500,
+        "achat": false,
+        "vente": true
+      },
+      {
+        "item": "heralisz_camo:sticker_ace_holo",
+        "nbt": "",
+        "jetons": 1000,
+        "achat": false,
+        "vente": true
+      },
+      {
+        "item": "heralisz_camo:sticker_ace_gold",
+        "nbt": "",
+        "jetons": 1000,
+        "achat": false,
+        "vente": true
+      },
+      {
+        "item": "reanimation:finisher",
+        "nbt": "{Execution:\"chute_meteore\"}",
+        "jetons": 10000,
+        "achat": false,
+        "vente": true
+      },
+      {
+        "item": "reanimation:finisher",
+        "nbt": "{Execution:\"tag_final\"}",
+        "jetons": 10000,
+        "achat": false,
+        "vente": true
+      },
+      {
+        "item": "reanimation:finisher",
+        "nbt": "{Execution:\"main_joker\"}",
+        "jetons": 80000,
+        "achat": false,
+        "vente": true
+      },
+      {
+        "item": "reanimation:finisher",
+        "nbt": "{Execution:\"tempete_sakura\"}",
+        "jetons": 10000,
+        "achat": false,
+        "vente": true
+      },
+      {
         "item": "heraliz_composants:brindilles",
         "nbt": "",
-        "jetons": 4,
+        "jetons": 30,
         "achat": false,
         "vente": true
       },
       {
         "item": "heraliz_composants:planches",
         "nbt": "",
-        "jetons": 20,
+        "jetons": 60,
         "achat": false,
         "vente": true
       },
       {
         "item": "heraliz_composants:clou",
         "nbt": "",
-        "jetons": 25,
+        "jetons": 90,
+        "achat": false,
+        "vente": true
+      },
+      {
+        "item": "heraliz_composants:pierres_taillees",
+        "nbt": "",
+        "jetons": 170,
+        "achat": false,
+        "vente": true
+      },
+      {
+        "item": "heraliz_composants:sac_ciment",
+        "nbt": "",
+        "jetons": 220,
+        "achat": false,
+        "vente": true
+      },
+      {
+        "item": "crac:coeur_clan",
+        "nbt": "",
+        "jetons": 20000,
         "achat": false,
         "vente": true
       },
@@ -55,42 +210,61 @@
         "vente": true
       },
       {
-        "item": "heralisz_tactical:consumable",
-        "nbt": "{ConsumableId:\"heralisz_heal:attelle_bandage\"}",
-        "jetons": 60,
-        "achat": false,
-        "vente": true
-      },
-      {
         "item": "tacz:ammo",
         "nbt": "{AmmoId:\"tacz:9mm\"}",
-        "jetons": 3,
+        "jetons": 4,
         "achat": false,
         "vente": true
       },
       {
         "item": "heralisz_utils:document_lootbonus",
         "nbt": "",
-        "jetons": 2500,
-        "achat": false,
-        "vente": true
-      },
-      {
-        "item": "heralizcrates:spectacle_key",
-        "nbt": "",
-        "jetons": 5000,
+        "jetons": 25000,
         "achat": false,
         "vente": true
       }
     ],
-    "encaissements": [],
+    "encaissements": [
+      {
+        "nom": "Grade Rescapé (jours)",
+        "commande": "grade acheter {player} rescape {amount}",
+        "jetons": 10000,
+        "montant": 1
+      },
+      {
+        "nom": "Grade Traqueur (jours)",
+        "commande": "grade acheter {player} traqueur {amount}",
+        "jetons": 18000,
+        "montant": 1
+      },
+      {
+        "nom": "Grade Roi de la Zone (jours)",
+        "commande": "grade acheter {player} roi_de_la_zone {amount}",
+        "jetons": 30000,
+        "montant": 1
+      },
+      {
+        "nom": "Émote au hasard (pas encore débloquée)",
+        "commande": "emote debloquer {player} hasard",
+        "jetons": 22000,
+        "montant": 1
+      }
+    ],
     "entree": {
       "prix": 25,
       "validite_minutes": 60,
       "expulser_fauches": true,
       "expulser_spectateurs": false,
       "delai_expulsion": 4
-    }
+    },
+    "_aide_beta": "Catalogue de la bêta : surtout des cosmétiques (clés, camos, stickers, StatTrak, finishers, émotes), des grades à la journée et des matériaux de base ; rien pour le combat. Prix du 27/10 (demande du propriétaire). Le finisher Main du Joker ne s'obtient qu'ici (retiré des caisses par outils/caisses.py, EXCLUSIFS_CASINO)."
+  },
+  "compte": {
+    "aide": "Compte de capsules : /capsules (solde), /capsules deposer [nombre] (rien = tout), /capsules retirer <nombre>, au distributeur de capsules (ATM) du casino, ou a moins de \"distance\" blocs d'un distributeur ou d'une caisse (0 = partout hors de la carte). payer_caisse : la caisse, l'entree et les mises des machines prennent sur le compte ce qui manque dans l'inventaire (les gains des machines vont toujours sur le compte). max : plafond d'un compte.",
+    "actif": true,
+    "payer_caisse": true,
+    "distance": 6.0,
+    "max": 1000000000
   },
   "rotten": {
     "min_bet": 5,

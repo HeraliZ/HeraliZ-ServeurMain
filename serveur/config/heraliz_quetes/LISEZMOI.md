@@ -1,7 +1,7 @@
 # HeraliZ Quêtes : guide du staff
 
 Ce dossier est copié sur le Ptero par la mise en ligne (`config/heraliz_quetes/`). **Le dépôt fait foi** : une
-modification faite à la main sur le serveur est écrasée au prochain envoi. Après un changement : `/quete recharger` en
+modification faite à la main sur le serveur est écrasée au prochain envoi. Après un changement : `/recharger quetes` en
 jeu (pas besoin de redémarrer).
 
 - `pnj/<id>.json` : un fichier par PNJ (son nom, ses phrases, sa suite de quêtes). Depuis le 18/10, un seul PNJ :
@@ -18,6 +18,29 @@ main : prix et listes en tête du script) : **Mila** rachète les objets de vale
 les composants (moitié prix) ; **Jacqueline** vend tous les soins ; **le Doyen** vend 6 aliments en bon état ; **Jack**
 vend les accessoires d'armes Commun à Rare. On leur parle, puis « Voir ce que tu vends » / « Te vendre des objets ».
 Les poser : `/pnj creer mila`, `/pnj creer jacqueline`, `/pnj creer doyen`, `/pnj creer jack`.
+
+**Le Contremaître** (16/11, HeraliZ Récolte ; fichier `pnj/contremaitre.json`, marchand `"type": "troc"`, échanges
+**écrits** par `outils/marchands.py`, tableau `CONTREMAITRE`) ne vend ni ne rachète rien : il échange les matières brutes
+récoltées sur la carte contre les matériaux des bases (ceux que vend le Bâtisseur) : 5 bûches → 1 planche, 1 bûche →
+5 brindilles, 8 pierres brutes → 1 pierre taillée, 10 minerais de métal → 1 fragment de métal, 8 minerais de titane →
+1 métal renforcé. On lui parle, puis « Faire un échange ». Le poser au spawn, une fois : se placer là où il doit se
+tenir, regarder dans la direction où il doit regarder, puis `/pnj creer contremaitre` (`/pnj deplacer contremaitre`
+pour le bouger). Son apparence est dans son fichier ; pour lui donner la sienne : `/pnj apparence contremaitre moi`.
+Sans le mod HeraliZ Récolte sur le serveur, ses échanges ne s'affichent pas.
+
+**Le Passeur** (19/11, fichier `pnj/passeur.json`, articles **écrits** par `outils/marchands.py` : tableaux `PRIX_ARMES`,
+`ARMES_RARES_PASSEUR` et `PRIX_MUNITIONS`) fait passer des armes du continent et les vend cher : toutes les armes Commun et
+Peu commun des gunpacks, quatre Rares (Mk 23, UMP-45, M870, SKS tactique) et des balles : moins une arme doit tirer pour
+tuer, plus sa balle est chère (prix pendant la bêta : 9 mm et .45 ACP 6, .50 AE, 5,56 et 7,62 × 39 8, calibre 12 30, .308
+et .338 45 ; jamais 40 mm, roquettes ni .50 BMG). Armes neuves et vides. Revendu à Mila ou recyclé, un de
+ses articles ne rend jamais plus de 10 % de son prix (munitions : 20 %) (contrôle : `python outils/marchands.py --controle`). Le poser au spawn, une fois : se placer là où il doit se
+tenir, regarder dans la direction où il doit regarder, puis `/pnj creer passeur` (`/pnj deplacer passeur` pour le bouger).
+Son apparence (créateur de personnage) est dans son fichier.
+
+**Acheter** (19/11) : chez tous les vendeurs, « Acheter » ouvre un panneau de confirmation : l'objet et son prix à l'unité,
+la quantité (champ, − et +, ×1, ×10, une pile, Max), le total, le solde avant et après, puis Confirmer ou Annuler. Le
+serveur revérifie la quantité (2 304 au plus), le prix (s'il a changé, rien n'est acheté), la place dans l'inventaire et les
+hérals : tout ou rien.
 
 ### Créer son propre marchand, en jeu (sans fichier)
 
@@ -60,9 +83,14 @@ Règles décidées par le serveur (pour éviter la triche) :
   que l'objet de l'échange ; s'il n'y a pas la place pour ce que le joueur reçoit, rien n'est échangé ;
 - jamais d'objets à vie (couteaux, skins à vie), d'objets prêtés par un match, d'armes à camo à vie ni d'objets de
   quête, ni dans un échange, ni dans une vente, ni dans un rachat ;
-- pas d'argent infini : un objet vendu par un marchand **ou reçu par un échange** n'est jamais racheté contre des
-  hérals, et un objet reçu par un échange ne peut pas être donné dans un autre échange (pas de chaînes ni de boucles :
-  l'éditeur refuse l'échange et dit pourquoi).
+- pas d'argent infini (règle du 25/10, pour toujours) : un objet qu'un marchand vend au prix P (fichier ou Registre) est
+  racheté **au plus la moitié de P** (le prix de la règle de rareté s'il est plus bas ; plus petit P si plusieurs
+  marchands le vendent), et le recycleur refuse de le recycler si, en moyenne, ça rapporterait plus que cette moitié ;
+  un objet **reçu par un échange** n'est jamais racheté ni recyclé, et ne peut pas être donné dans un autre échange (pas
+  de chaînes ni de boucles : l'éditeur refuse l'échange et dit pourquoi). Contrôle des fichiers :
+  `python outils/marchands.py --controle` ;
+- une règle de rachat peut suivre l'état de l'objet (02/11, armes de Mila) : `"selon_etat_min": 10` = prix × état de
+  l'objet (usure d'une arme, durabilité), jamais moins de 10 % du prix ; sans cette clé, prix plein quel que soit l'état.
 
 ## 1. Poser un PNJ
 
@@ -84,6 +112,36 @@ sa première mission et « Infos sur les bases » (fiche /base info). Le tutorie
 Ses textes d'accueil et de radio sont dans les langues du mod (`outils/langues.py`, clés `heraliz_quetes.tuto.*`), pas
 dans `varga.json`. Le poser au spawn avant d'ouvrir le serveur : sans lui, les nouveaux ne peuvent pas commencer.
 
+### Le Guide et sa visite du spawn
+
+Le **Guide** (`/pnj creer guide`) accueille les nouveaux après la cinématique : une traînée verte au sol et un contour
+vert les mènent à lui (seulement chez eux). « Fais-moi visiter » : la caméra montre Mila, le Bâtisseur, Jacqueline, le
+Doyen, Jack, Maître Verlaine (commissaire-priseur, PNJ `commissaire`), puis les **points de la visite**, puis le
+Commandant Varga (un appui sur Espace = présentation suivante, depuis le 04/11). Ensuite la
+traînée et le contour passent sur Varga, jusqu'à ce que le joueur lui parle.
+
+Les points de la visite se posent EN JEU (op niveau 2) : se placer là où la caméra doit se tenir, **regarder la chose à
+montrer** (le bloc visé, jusqu'à 24 blocs), puis taper la commande. La caméra tourne un peu autour, de ce côté-là.
+
+| Commande | Point |
+|---|---|
+| `/guide point casino` | le casino (capsules) |
+| `/guide point armurier` | la Table d'armurier |
+| `/guide point coffre` | le coffre « Safe Planque 1 » |
+| `/guide point caisses` | les caisses |
+| `/guide point borne` | la borne de départ |
+| `/guide point recycleur` | le recycleur (sans point : le PNJ `recycleur` s'il est posé) |
+| `/guide points` · `/guide retirer <id>` | liste · effacer |
+| `/guide visite` | jouer la visite pour soi (essai) |
+
+Un point non posé : le Guide dit sa phrase sans caméra. Gardés à la racine du serveur
+(`heraliz_quetes/guide_points.json`), jamais écrasés par la mise en ligne.
+
+### Questions fréquentes (bouton « Questions »)
+
+Clé `faq` du fichier d'un PNJ (aujourd'hui Varga) : `[{"question": {"fr", "en", "ru"}, "reponse": {"fr", "en", "ru"}}]`.
+Le bouton apparaît dès qu'il y a une question ; 7 questions par page. Relu par `/recharger quetes`.
+
 ### Apparence des PNJ : le créateur de personnage (CaraCrea)
 
 Chaque PNJ a une apparence faite avec le créateur de personnage du serveur (le même que `/perso`), écrite dans son
@@ -91,7 +149,7 @@ fichier, clé `"apparence"` : `{"skin_tone": "tan", "hair_style": "buzz", "facia
 "tank_top", "shirt_color": "olive", "marks": ["scar_brow"], "wear": "dirty"...}`. Les noms des choix sont ceux du
 créateur (teint, yeux, sourcils, nez, bouche, cheveux, barbe, haut, bas, chaussures et leurs couleurs, marques, usure ;
 liste complète : `mods/caracrea/src/commun/java/com/caracrea/character/Catalog.java`). Le PNJ suit son fichier tout
-seul (après `/quete recharger`).
+seul (après `/recharger quetes`).
 
 | Commande | Effet |
 |---|---|
@@ -128,7 +186,7 @@ donner la réponse aux autres). Plus il y a de points, mieux c'est. Une quête d
 | `insigne_varga` | baguette : meubles, cadavres, casiers dans les villes (chacun le sien, 5 par joueur) | 15 et plus, dans plusieurs villes | 9 « Le 7e régiment » |
 | `deserteur` | baguette : 3 cadavres ou meubles (les carnets des déserteurs) | 3 et plus | 22 « Les déserteurs » |
 | `cachette_deserteurs` | baguette : une cachette (caisse, tiroir) | 1 à 3 | 22 |
-| `boite_noire` | baguette : un bloc d'une épave d'avion dans la zone de gaz | 1 à 3 | 29 « La boîte noire » |
+| `boite_noire` | baguette : un bloc d'une épave (avion, hélicoptère) dans la zone irradiée de Radio (17/11 : la carte en île n'a plus de zone de gaz) | 1 à 3 | 29 « La boîte noire » |
 | `salle_verte`, `salle_bleue`, `salle_rouge` | `/quete point ajouter` à l'intérieur de CHAQUE salle à carte de cette couleur (une seule suffit au joueur) | toutes | 24, 31, 38 |
 
 Sans ces points, la quête qui en a besoin attend (« pas encore prête ») et la suite s'arrête là.
@@ -188,8 +246,8 @@ Un texte peut être en français seulement (`"Bonjour"`) ou dans les trois langu
 | `fouiller` | ouvrir des conteneurs de HeraliZ Loot | `nombre`, `palier_min` (1 à 7), `modele` (morceau du nom), zone (`groupe` + `rayon`) |
 | `executer` | achever un joueur à terre (exécution de Réanimation ou coup de grâce) | `nombre` |
 | `fabriquer` | fabriquer une arme à feu à la Table d'armurier (TaCZ) | `nombre` |
-| `frappe` | appeler une frappe aérienne (jumelles d'Airstrike ; aujourd'hui introuvables pour les joueurs : quête 30 de Varga `desactivee`) | `nombre` |
-| `capturer` | capturer un territoire avec son clan : PAS ENCORE BRANCHÉ (quête `desactivee`) | |
+| `frappe` | appeler une frappe aérienne (jumelles d'Airstrike) | `nombre` |
+| `capturer` | capturer un territoire avec son clan : être au pied du drapeau quand le clan prend la zone (15/11 ; une prise forcée par le staff ne compte pas ; « Prendre le terrain » reste `desactivee` : un joueur sans clan y resterait bloqué) | `nombre` |
 
 Réglages communs : `libelle` (texte affiché), `marqueur` (`exact`, `zone` = distance arrondie, `aucun`), `delai`
 (secondes : au-delà, la quête échoue), `meme_point` (mêmes points que l'étape d'avant), `visible` (montrée avant d'y
@@ -208,3 +266,13 @@ Une quête dont la dernière étape ne se fait pas chez le PNJ se termine en rev
 ```
 
 `poids` : plus il est grand, plus le modèle sort souvent. La récompense peut être un calcul (`"{n}*6+50"`).
+
+## Recycleur
+
+PNJ `recycleur` (`pnj/recycleur.json`, marchand `"type": "recyclage"`) : à poser une fois au spawn, `/pnj creer recycleur`.
+Ses règles sont dans `recyclage.json`, **écrit par `outils/recyclage.py`** (jamais à la main) ; relu par `/recharger quetes`.
+
+PNJ `commissaire` (`pnj/commissaire.json`, marchand `"type": "hdv"`, 28/10) : le commissaire-priseur ; son bouton ouvre
+l'hôtel des ventes de HeraliZ Grades (`/hdv`, mêmes règles : au spawn seulement). À poser une fois : `/pnj creer commissaire`.
+Tout marchand de type `hdv` fait de même (aucun article, aucune règle de rachat).
+

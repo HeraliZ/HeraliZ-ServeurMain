@@ -11,6 +11,13 @@
 	#If true, group members may break (and place) normal blocks inside their own claim.
 	#If false, breaking inside ANY claim is fully blocked; raiding still works via explosives on building pieces and placables.
 	allowBreakInClaim = false
+	#HeraliZ: inside a claim, an item used on a block (barricade, armor stand, lead, firework...) is refused unless it
+	#belongs to CRac (plan, hammer, explosives) or is listed here (item ids). Blocks keep their own rule (placables only).
+	allowedItemsInClaims = []
+	#HeraliZ: minutes after its placement during which a Claim Block can be picked up with the hammer (right click) to
+	#be set again somewhere else, with its upkeep stock handed back. 0 = never.
+	#Range: 0 ~ 1440
+	claimMoveMinutes = 15
 	#Claim horizontal radius (XZ) for a tier 1 Claim Block.
 	#Range: 1 ~ 512
 	radiusL1 = 20
@@ -99,11 +106,15 @@
 	#If true, placable blocks inside claims must stand on something: a full top face below
 	#(ground, foundation, floor) or another placable. Stacked placables fall when what holds them is destroyed.
 	needSupport = true
+	#HeraliZ (11/11, owner's choice): blocks no player may place anywhere (creative excepted): Minecraft's chests and
+	#other storage blocks, the bases use CRac's chests (metal crate, trunk, locker, weapons crate, safe). Those already
+	#placed stay as they are (HP, raids, pickup). Block ids, or block tags written #modid:tag.
+	forbiddenBlocks = ["minecraft:chest", "minecraft:trapped_chest", "minecraft:barrel", "#minecraft:shulker_boxes", "minecraft:hopper", "minecraft:dispenser", "minecraft:dropper"]
 
 [group]
 	#Maximum number of members in a group.
 	#Range: 1 ~ 64
-	maxGroupSize = 7
+	maxGroupSize = 8
 	#Maximum length of a group name.
 	#Range: 3 ~ 64
 	groupNameMaxLength = 24
@@ -174,7 +185,9 @@
 	#foundation stands on, building pieces, placables (they have HP) and the Claim Block. Breaking into a claim
 	#starts its raid block.
 	#Outside claims CRac leaves the block list of a blast to the other mods (only its own blocks are kept out).
-	raidBreaksBlocks = true
+	#HeraliZ (23/11, choix du propriétaire) : false. Les explosifs ne cassent aucun bloc de la carte, seulement les pièces de
+	#base et les objets posés par les joueurs dans une base (coffres, table TaCZ...), qui ont des points de vie.
+	raidBreaksBlocks = false
 
 [zombies]
 	#If true, hostile mobs chew on building pieces blocking their way.
@@ -217,30 +230,51 @@
 	#Counted in server uptime (game time): days the server is down do not count.
 	#Range: 0.01 ~ 365.0
 	days = 3.0
-	#HP lost per minute by each piece of a decaying building.
+	#HP lost per minute by each piece of a decaying building that was never part of a base (no Claim Block ever,
+	#e.g. foundations left out in the wild). HeraliZ (03/11): every other piece follows the slope below.
 	#Range: 1 ~ 100000
 	hpPerMinute = 10
 	#Pieces placed or upgraded less than this many minutes ago do not decay,
 	#so a fresh twig foundation survives until its Claim Block is placed.
 	#Range: 0 ~ 100000
 	graceMinutes = 30
+	#HeraliZ (03/11): real hours an upkeep material (wood, stone, metal, armored) must stay empty in the Claim Block
+	#before the pieces of that material start to decay (counted while the server runs and the base is loaded, like
+	#the upkeep itself). Twig costs no upkeep and never decays this way. Refilling stops the decay at once; the delay
+	#then comes back hour for hour while the upkeep stays paid. 0 (owner's choice, 03/11) = decay as soon as the
+	#material runs out: the first 10 % go within the first hour.
+	#Range: 0.0 ~ 720.0
+	delayHours = 0.0
+	#HeraliZ (03/11): percent of its max HP a decaying piece or placable loses per real hour while it has more than
+	#thresholdPercent of its HP left: pieces whose upkeep ran out (after delayHours), parts of a base cut off from
+	#its Claim Block, bases whose Claim Block is gone, inactive bases. 10, 30 and 5: a full piece lasts 13 h.
+	#Range: 0.0 ~ 100.0
+	highPercentPerHour = 10.0
+	#HeraliZ (03/11): below or at this percent of its max HP, a decaying piece loses lowPercentPerHour.
+	#Range: 0.0 ~ 100.0
+	thresholdPercent = 30.0
+	#HeraliZ (03/11): percent of its max HP a decaying piece loses per real hour at or below thresholdPercent.
+	#Range: 0.0 ~ 100.0
+	lowPercentPerHour = 5.0
 	#If true, damaged pieces slowly self-repair while the claim is active and not raid-blocked.
 	autoRepair = true
 	#HP regenerated per minute by each damaged piece.
 	#Range: 1 ~ 100000
 	repairHpPerMinute = 15
 
-#HeraliZ: where CRac works, combat tag, the HeraliZ C4 (heralisz_tactical) and the clans.
+#HeraliZ: where CRac works, combat tag, C4 and the clans.
 [heraliz]
 	#Dimensions where nothing of CRac can be placed (building pieces, Claim Block, sleeping bags) and where CRac
-	#leaves explosions alone: the old clan bunkers of heralisz_bases.
-	blockedDimensions = ["heralisz_bases:bunkers"]
-	#If true, a combat-tagged player (persistentData long heralisz:combat_jusqua, set by HeraliZ Utils) cannot place,
+	#leaves explosions alone: the ClashWar arenas (02/11: the clan bunkers of heralisz_bases, removed, left the list).
+	blockedDimensions = ["heraliz_clashwar:arenes"]
+	#If true, a combat-tagged player (persistentData long heralisz:combat_jusqua, set by the noyau) cannot place,
 	#upgrade, repair or demolish pieces, place a Claim Block or pick up a placable until the tag ends.
 	combatBlocksBuilding = true
 	#ThrowableId of the heralisz_tactical explosives that count as a C4: the piece they are stuck to takes c4.damage
 	#(like the CRac C4: 1 for wood, 2 for stone, 4 for sheet metal, 7 for armored) instead of a generic blast.
-	c4ThrowableIds = ["heralisz_grenade:c4"]
+	#Empty (19/11): heralisz_tactical has no C4 throwable any more; the C4 of the server is the CRac C4 (crac:c4),
+	#which is always a C4 and needs nothing here.
+	c4ThrowableIds = []
 	#If true and HeraliZ Clans is installed, the clan of a group's owner gets into its claim like the group itself,
 	#each member by the BASE_* permissions of his rank (build, doors, chests, Claim Block).
 	clansAccess = true
@@ -250,13 +284,19 @@
 	#True gives CRac's original rules: no world block breaks outside claims, placables have HP and can be picked up
 	#everywhere.
 	cracRulesOutsideClaims = false
-	#If true (HeraliZ), only C4 damage building pieces and placables: the HeraliZ C4 (c4ThrowableIds), the CRac C4
-	#and the CRac Explosive Charge. Grenades, TNT and every other explosion, mobs (zombies), melee hits, tools, fire,
-	#projectiles and vehicles do nothing to them, and other blasts break nothing inside claims.
+	#If true (HeraliZ), only C4 damage building pieces and placables: the CRac C4 (crac:c4), the CRac Explosive
+	#Charge and the heralisz_tactical explosives of c4ThrowableIds (none today). Grenades, TNT and every other
+	#explosion, mobs (zombies), melee hits, tools, fire, projectiles and vehicles do nothing to them, and other blasts
+	#break nothing inside claims.
 	#Upkeep decay of the Claim Block (decay section) still applies.
 	onlyC4Damages = true
 	#HeraliZ: dimensions where NO explosion breaks any block (C4, grenades, TNT, creepers, airstrikes, other mods...),
 	#e.g. the map while it is being built: ["minecraft:overworld", "heralisz:spawn"]. Blasts still hurt players
 	#and mobs, and C4 still damage CRac pieces. Empty = off.
-	protectedDimensions = ["minecraft:overworld", "heralisz:spawn", "crac:bases"]
+	protectedDimensions = ["minecraft:overworld", "heralisz:spawn", "crac:bases", "crac:tuto"]
+	#HeraliZ: if true, a lifetime item (HeraliZ Tactique: knives, lifetime skins), or a backpack holding one (14/11), in
+	#a container of a base can only be taken out by those who may open the base's chests (its clan with the chests right,
+	#access given in the Claim Block): a raider sees it but cannot take it. False (default since 03/11, owner's choice) =
+	#anyone who opens the container takes it like any other item and becomes its owner.
+	lifetimeItemsOwnerOnly = false
 

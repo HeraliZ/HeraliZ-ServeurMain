@@ -1,0 +1,60 @@
+{
+  "_aide": "ClashWar HeraliZ : automatique (false = jamais lance tout seul : un admin le lance avec /clashwar lancer [format] [minutes], memes recompenses qu'une edition planifiee), jours (MONDAY..SUNDAY ou lundi..dimanche), heure HH:MM de depart, rotation des formats (1v1, 2v2, 3v3, 4v4), format_fixe vide = rotation ; /recharger clashwar pour relire. recompenses_clans_min : primes et cles versees seulement si au moins tant de clans differents ont une equipe dans le tableau, une seule prime par clan (sa meilleure place) ; saison_clans_min : meme regle pour les points de saison. coffres_en_fond : depots du Coffre ecrits en tache de fond (false : sur le fil du serveur, comme avant) ; coffres_par_tick et coffres_budget_ms : depots et retours du Coffre au plus par tick, et temps au plus par tick (ms). precharger_arrivees : les teleportations du ClashWar attendent que l'arrivee soit chargee (3 s au plus ; false : tout de suite, comme avant). arenes_au_demarrage : arenes posees d'avance des le demarrage du serveur (false : seulement a l'ouverture des inscriptions).",
+  "automatique": false,
+  "jours": [
+    "WEDNESDAY",
+    "SUNDAY"
+  ],
+  "heure": "20:30",
+  "fuseau": "Europe/Paris",
+  "rotation": [
+    "2v2",
+    "3v3",
+    "4v4",
+    "1v1"
+  ],
+  "format_fixe": "",
+  "min_equipes": 2,
+  "max_equipes": 32,
+  "annonce_minutes": 15,
+  "inscription_minutes": 10,
+  "choix_secondes": 10,
+  "preparation_secondes": 10,
+  "combat_secondes": 240,
+  "mort_subite_secondes": 60,
+  "limite_secondes": 90,
+  "pause_tours_secondes": 20,
+  "retour_secondes": 6,
+  "fin_secondes": 20,
+  "attente_arene_secondes": 90,
+  "manches_gagnantes": 3,
+  "degats_zone": 2.0,
+  "limites": {
+    "sniper": 1,
+    "pompe": 1
+  },
+  "kits": [
+    "clashwar_assaut",
+    "clashwar_smg",
+    "clashwar_pompe",
+    "clashwar_sniper",
+    "clashwar_tactique"
+  ],
+  "kit_defaut": "clashwar_assaut",
+  "recompenses": {
+    "vainqueur": 5000,
+    "finaliste": 2000,
+    "troisieme": 1000,
+    "demi_finaliste": 750,
+    "cle_event": "heralizcrates:event_key",
+    "cles_par_joueur": 1
+  },
+  "saison_clans_min": 4,
+  "recompenses_clans_min": 3,
+  "salle": "lobby_clashwar",
+  "coffres_en_fond": true,
+  "coffres_par_tick": 4,
+  "coffres_budget_ms": 6,
+  "precharger_arrivees": true,
+  "arenes_au_demarrage": false
+}

@@ -1,0 +1,18 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "fr.heralisz.utils.serveur.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": [
+    "TaczBoiteTrainMixin",
+    "TaczPassagersMixin",
+    "VehiculeConduiteMixin",
+    "VehiculeMessageMixin",
+    "VehiculeSansCoffreMixin",
+    "VehiculeStableMixin",
+    "ZombieAwarenessSensMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

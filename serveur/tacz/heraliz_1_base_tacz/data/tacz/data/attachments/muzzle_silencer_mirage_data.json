@@ -1,0 +1,24 @@
+{
+  "weight": 0.15,
+  "ads": {
+    "addend": 0.01
+  },
+  "inaccuracy": {
+    "multiplier": 0.85
+  },
+  "aim_inaccuracy": {
+    "multiplier": 0.95
+  },
+  "head_shot":{
+    "multiplier": 1.1
+  },
+  "effective_range": {
+    "multiplier": 1.1
+  },
+  "silence": {
+    "distance": {
+      "multiplier": 0.078125
+    },
+    "use_silence_sound": true
+  }
+}

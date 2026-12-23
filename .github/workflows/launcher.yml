@@ -208,6 +208,9 @@ jobs:
     needs: windows
     if: github.event_name == 'workflow_dispatch' && inputs.publier
     runs-on: ubuntu-latest
+    # Secrets de mise en ligne : environnement GitHub « production », réservé à main (audit du 02/11, point 15 ;
+    # réglage du propriétaire : docs/MISE_EN_LIGNE_GITHUB.md, section 7)
+    environment: production
     timeout-minutes: 20
     defaults:
       run:
@@ -233,9 +236,22 @@ jobs:
           enableCrossOsArchive: true
           fail-on-cache-miss: true
 
-      # paquet installé AVANT l'étape qui a les secrets (version figée)
+      # paquets installés AVANT l'étape qui a les secrets : paramiko et toutes ses dépendances à versions et empreintes
+      # figées (21/11, validation v9 : avant, seule la version de paramiko l'était ; outils/requis_sftp.txt)
       - name: Client SFTP
-        run: python -m pip install --quiet --disable-pip-version-check paramiko==5.0.0
+        run: |
+          python -m pip install --quiet --disable-pip-version-check --no-deps --only-binary=:all: --require-hashes -r ../outils/requis_sftp.txt
+
+      # Le launcher 1.16.0 et plus n'accepte que le pack signé en v2 (empreintes SHA-256 et date, audit du 02/11) : sans
+      # elle en ligne, il refuserait le pack et personne ne pourrait jouer. Le site dit s'il la sert (pack_v2).
+      - name: Pack signé en v2 sur le site
+        run: |
+          etat=$(curl -fsS --max-time 30 https://heraliz.fr/api/heraliz/etat || true)
+          case "$etat" in
+            *'"pack_v2":true'*) echo "Pack du site signé en v2 (SHA-256) : ce launcher l'acceptera." ;;
+            *) echo "::error::Le site ne sert pas encore le pack signé en v2 (empreintes SHA-256) : ce launcher le refuserait. Attendre que « Serveur HeraliZ » (pack du launcher) et « Site HeraliZ » aient fini sur main, puis relancer la publication."
+               exit 1 ;;
+          esac
 
       - name: Mise en ligne sur heraliz.fr/telecharger
         env:
@@ -244,6 +260,7 @@ jobs:
           SITE_SSH_UTILISATEUR: ${{ secrets.SITE_SSH_UTILISATEUR }}
           SITE_SSH_MDP: ${{ secrets.SITE_SSH_MDP }}
           LAUNCHER_SIGN_KEY: ${{ secrets.LAUNCHER_SIGN_KEY }}
+          SITE_SSH_EMPREINTE: ${{ vars.SITE_SSH_EMPREINTE || secrets.SITE_SSH_EMPREINTE }}
           PYTHONUTF8: "1"
         run: |
           shopt -s nullglob
@@ -259,6 +276,9 @@ jobs:
     needs: linux
     if: github.event_name == 'workflow_dispatch' && inputs.publier
     runs-on: ubuntu-latest
+    # Secrets de mise en ligne : environnement GitHub « production », réservé à main (audit du 02/11, point 15 ;
+    # réglage du propriétaire : docs/MISE_EN_LIGNE_GITHUB.md, section 7)
+    environment: production
     timeout-minutes: 20
     defaults:
       run:
@@ -286,9 +306,22 @@ jobs:
           enableCrossOsArchive: true
           fail-on-cache-miss: true
 
-      # paquet installé AVANT l'étape qui a les secrets (version figée)
+      # paquets installés AVANT l'étape qui a les secrets : paramiko et toutes ses dépendances à versions et empreintes
+      # figées (21/11, validation v9 : avant, seule la version de paramiko l'était ; outils/requis_sftp.txt)
       - name: Client SFTP
-        run: python -m pip install --quiet --disable-pip-version-check paramiko==5.0.0
+        run: |
+          python -m pip install --quiet --disable-pip-version-check --no-deps --only-binary=:all: --require-hashes -r ../outils/requis_sftp.txt
+
+      # Le launcher 1.16.0 et plus n'accepte que le pack signé en v2 (empreintes SHA-256 et date, audit du 02/11) : sans
+      # elle en ligne, il refuserait le pack et personne ne pourrait jouer. Le site dit s'il la sert (pack_v2).
+      - name: Pack signé en v2 sur le site
+        run: |
+          etat=$(curl -fsS --max-time 30 https://heraliz.fr/api/heraliz/etat || true)
+          case "$etat" in
+            *'"pack_v2":true'*) echo "Pack du site signé en v2 (SHA-256) : ce launcher l'acceptera." ;;
+            *) echo "::error::Le site ne sert pas encore le pack signé en v2 (empreintes SHA-256) : ce launcher le refuserait. Attendre que « Serveur HeraliZ » (pack du launcher) et « Site HeraliZ » aient fini sur main, puis relancer la publication."
+               exit 1 ;;
+          esac
 
       - name: Mise en ligne sur heraliz.fr/telecharger
         env:
@@ -297,6 +330,7 @@ jobs:
           SITE_SSH_UTILISATEUR: ${{ secrets.SITE_SSH_UTILISATEUR }}
           SITE_SSH_MDP: ${{ secrets.SITE_SSH_MDP }}
           LAUNCHER_SIGN_KEY: ${{ secrets.LAUNCHER_SIGN_KEY }}
+          SITE_SSH_EMPREINTE: ${{ vars.SITE_SSH_EMPREINTE || secrets.SITE_SSH_EMPREINTE }}
           PYTHONUTF8: "1"
         run: |
           python ci/publier.py latest-linux.yml \
@@ -311,6 +345,9 @@ jobs:
     needs: mac
     if: github.event_name == 'workflow_dispatch' && inputs.publier
     runs-on: ubuntu-latest
+    # Secrets de mise en ligne : environnement GitHub « production », réservé à main (audit du 02/11, point 15 ;
+    # réglage du propriétaire : docs/MISE_EN_LIGNE_GITHUB.md, section 7)
+    environment: production
     timeout-minutes: 20
     defaults:
       run:
@@ -338,9 +375,22 @@ jobs:
           enableCrossOsArchive: true
           fail-on-cache-miss: true
 
-      # paquet installé AVANT l'étape qui a les secrets (version figée)
+      # paquets installés AVANT l'étape qui a les secrets : paramiko et toutes ses dépendances à versions et empreintes
+      # figées (21/11, validation v9 : avant, seule la version de paramiko l'était ; outils/requis_sftp.txt)
       - name: Client SFTP
-        run: python -m pip install --quiet --disable-pip-version-check paramiko==5.0.0
+        run: |
+          python -m pip install --quiet --disable-pip-version-check --no-deps --only-binary=:all: --require-hashes -r ../outils/requis_sftp.txt
+
+      # Le launcher 1.16.0 et plus n'accepte que le pack signé en v2 (empreintes SHA-256 et date, audit du 02/11) : sans
+      # elle en ligne, il refuserait le pack et personne ne pourrait jouer. Le site dit s'il la sert (pack_v2).
+      - name: Pack signé en v2 sur le site
+        run: |
+          etat=$(curl -fsS --max-time 30 https://heraliz.fr/api/heraliz/etat || true)
+          case "$etat" in
+            *'"pack_v2":true'*) echo "Pack du site signé en v2 (SHA-256) : ce launcher l'acceptera." ;;
+            *) echo "::error::Le site ne sert pas encore le pack signé en v2 (empreintes SHA-256) : ce launcher le refuserait. Attendre que « Serveur HeraliZ » (pack du launcher) et « Site HeraliZ » aient fini sur main, puis relancer la publication."
+               exit 1 ;;
+          esac
 
       - name: Mise en ligne sur heraliz.fr/telecharger
         env:
@@ -349,6 +399,7 @@ jobs:
           SITE_SSH_UTILISATEUR: ${{ secrets.SITE_SSH_UTILISATEUR }}
           SITE_SSH_MDP: ${{ secrets.SITE_SSH_MDP }}
           LAUNCHER_SIGN_KEY: ${{ secrets.LAUNCHER_SIGN_KEY }}
+          SITE_SSH_EMPREINTE: ${{ vars.SITE_SSH_EMPREINTE || secrets.SITE_SSH_EMPREINTE }}
           PYTHONUTF8: "1"
         run: |
           # zip d'abord (fichier principal de latest-mac.yml, comme electron-builder), puis l'image disque à installer

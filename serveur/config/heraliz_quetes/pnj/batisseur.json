@@ -70,6 +70,26 @@
       {
         "objet": "crac:building_hammer",
         "prix": 50
+      },
+      {
+        "objet": "crac:claim_block",
+        "prix": 250
+      },
+      {
+        "objet": "crac:metal_crate",
+        "prix": 300
+      },
+      {
+        "objet": "crac:coeur_clan",
+        "prix": 5000
+      },
+      {
+        "objet": "heraliz_recolte:hache",
+        "prix": 1200
+      },
+      {
+        "objet": "heraliz_recolte:pioche",
+        "prix": 1200
       }
     ]
   }

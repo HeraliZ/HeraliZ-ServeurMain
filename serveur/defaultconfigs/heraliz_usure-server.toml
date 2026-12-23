@@ -6,12 +6,14 @@
     actif = true
     # Les armes s'usent aussi en mode creatif.
     usure_creatif = false
-    # Aucune usure sur une arme pretee par un match (matchs retires du serveur le 24/10).
+    # Aucune usure pendant un match du ClashWar (armes pretees).
     sans_usure_en_match = true
     # Petit affichage de l'etat de l'arme en main, en bas a droite (chaque joueur peut aussi le couper).
     hud_autorise = true
     # Dimensions ou les armes ne s'usent pas.
-    dimensions_sans_usure = []
+    dimensions_sans_usure = [
+        "heraliz_clashwar:arenes"
+]
     # Munitions des armes de corps a corps (couteaux faits en armes TaCZ) : categorie melee.
     munitions_corps_a_corps = [
         "arkaniaz:melee_weapon"
@@ -86,31 +88,51 @@
         eau = 0
         silencieux = 0
 
-# Reparation avec les kits (dans l'inventaire : prendre le kit, puis clic droit sur l'arme).
+# Reparation avec les kits (clic droit avec le kit en main : atelier de reparation).
+# Raretes : celles de HeraliZ Loot (couleur derriere l'objet dans les cases ; raretes.json, /rarete) : commun = gris,
+# peu_commun = vert, rare = bleu, epique = violet, legendaire = dore, unique = rouge.
+# reparations_max : reparations possibles d'une arme selon SA rarete. Chaque reparation en use une, quel que soit le
+# kit ; le compte est garde sur l'arme. 0 = l'arme ne se repare pas. Les armures n'ont pas de limite.
+# gain_kit : % d'etat rendu par un kit selon SA rarete (armes et armures).
 # perte_max_par_reparation : l'etat maximal de l'arme baisse d'autant (points de %) a chaque reparation (0 = jamais).
 # max_minimum : il ne descend jamais en dessous.
-# Par kit : gain = % d'etat rendu ; plafond = le kit ne monte pas l'arme au-dessus ; utilisations = reparations
-# par kit ; arme_ruinee = le kit peut reparer une arme ruinee.
+# Par kit : plafond = le kit ne monte pas l'arme au-dessus ; utilisations = reparations par kit ;
+# arme_ruinee = le kit peut reparer une arme ruinee.
+# 11/11 (demande du proprietaire) : armes grises 3 reparations, vertes 5, bleues 8, violettes 12, legendaires 17 ;
+# kits gris +15 %, verts +20 %, bleus +25 % (fortune), violets +35 % (kit), legendaires +50 % (armurier).
 [reparation]
     perte_max_par_reparation = 4
     max_minimum = 40
 
+    [reparation.reparations_max]
+        commun = 3
+        peu_commun = 5
+        rare = 8
+        epique = 12
+        legendaire = 17
+        unique = 17
+
+    [reparation.gain_kit]
+        commun = 15
+        peu_commun = 20
+        rare = 25
+        epique = 35
+        legendaire = 50
+        unique = 50
+
     [reparation.kit_fortune]
-        gain = 15
-        plafond = 65
-        utilisations = 2
-        arme_ruinee = false
+        plafond = 100
+        utilisations = 1
+        arme_ruinee = true
 
     [reparation.kit_standard]
-        gain = 35
-        plafond = 90
-        utilisations = 3
+        plafond = 100
+        utilisations = 2
         arme_ruinee = true
 
     [reparation.kit_armurier]
-        gain = 60
         plafond = 100
-        utilisations = 5
+        utilisations = 3
         arme_ruinee = true
 
 # surcharges : reglages par arme (ou groupe d'armes avec *). Le premier qui correspond s'applique (un nom

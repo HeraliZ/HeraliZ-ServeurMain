@@ -6,9 +6,9 @@
  * À chaque envoi : le thème « heraliz » devient le thème du site.
  * Une seule fois (repère « heraliz.api_launcher ») : l'API de connexion des comptes est activée, pour le launcher
  * (connexion, création de compte et double authentification avec le compte du site).
- * Une seule fois (repère « heraliz.reglages » dans les réglages) : nom et description du site, crédits, boutique en
- * crédits et en euros, menu, page Règlement, grades de la saison, trois premières actualités, serveur de jeu à
- * surveiller. Chaque élément n'est créé que s'il manque : rien de ce que l'administration a déjà changé n'est écrasé.
+ * Une seule fois (repère « heraliz.reglages » dans les réglages) : nom et description du site, monnaie du site (PB),
+ * menu, page Règlement, grades de la saison, trois premières actualités, serveur de jeu à surveiller. Chaque élément
+ * n'est créé que s'il manque : rien de ce que l'administration a déjà changé n'est écrasé.
  */
 
 use Azuriom\Extensions\Theme\ThemeManager;
@@ -36,9 +36,6 @@ chdir($dossier);
 require $dossier.'/vendor/autoload.php';
 $app = require $dossier.'/bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
-
-/** Caisse dont les clés sont vendues sur la boutique (« clés cosmétiques »), identifiant de HeraliZ Caisses. */
-const CAISSE_COSMETIQUE = 'spectacle';
 
 require __DIR__.'/pages_legales.php';
 
@@ -94,6 +91,16 @@ if (setting('heraliz.vote_pb') === null) {
     pbParVote();
 }
 
+// clé vote à 60 % (04/11, demande du propriétaire) : une seule fois (repère « heraliz.vote_cle_60 »), voir cleVoteSoixante ;
+// ensuite l'administration fait foi
+if (setting('heraliz.vote_cle_60') === null) {
+    cleVoteSoixante();
+}
+// 04/11 (relecture) : jumelle sans clé créée avec les récompenses du mois de l'autre : retirées, une seule fois
+if (setting('heraliz.vote_cle_60_mois') === null) {
+    cleVoteMois();
+}
+
 // boutique de la saison 1 et pages légales : une seule fois (repère « heraliz.boutique »), chaque élément seulement s'il
 // manque ; ensuite l'administration fait foi
 if (setting('heraliz.boutique') === null) {
@@ -104,6 +111,11 @@ if (setting('heraliz.boutique') === null) {
 // (repère « heraliz.site_v4 »), ensuite l'administration fait foi
 if (setting('heraliz.site_v4') === null) {
     siteV4();
+}
+
+// votes protégés contre les bots (27/10, demande du propriétaire) : à chaque envoi, le dépôt fait foi
+if (plugins()->isEnabled('vote')) {
+    votesProteges();
 }
 
 // pages légales : créées si elles manquent, remplacées tant qu'elles n'ont pas été modifiées dans l'administration
@@ -118,14 +130,10 @@ if (plugins()->isEnabled('vote')) {
     }
 }
 
-// boutique en Points Boutique (22/10) : le site ne vend plus que des PB (100 PB = 1 €, payés en euros), tout le reste
-// s'achète en jeu (/boutique). Une seule fois (repère « heraliz.boutique_pb ») : anciens articles, catégories et offres
-// de crédits retirés (aucun achat fait), lots de PB créés ; mis en vente seulement quand PB_EN_VENTE est vrai (la
-// commande « pb donner » doit exister sur le serveur), à chaque envoi tant que l'administration ne les a pas touchés.
-const PB_EN_VENTE = false;
+// boutique en Points Boutique (22/10) : le site ne vend que des PB (100 PB = 1 €, payés en euros), monnaie du compte
+// du site ; tout le reste s'achète en jeu (/boutique). Lots de PB : euros payés, PB reçus (bonus compris).
 const LOTS_PB = [[5, 500], [10, 1000], [20, 2150], [50, 5550], [100, 11500]];
 if (plugins()->isEnabled('shop')) {
-    boutiquePB();
     pbMonnaieDuSite();
 }
 
@@ -142,10 +150,49 @@ dire('Comptes du site dans le launcher : '.(setting('auth_api', false) ? 'connex
 dire('Extensions actives : '.(implode(', ', array_keys(plugins()->plugins())) ?: 'aucune'));
 dire('Boutique : '.(plugins()->isEnabled('shop') ? \Azuriom\Plugin\Shop\Models\Package::count().' article(s)' : 'extension absente'));
 dire('Votes : '.(plugins()->isEnabled('vote') ? \Azuriom\Plugin\Vote\Models\Site::count().' site(s) de vote' : 'extension absente'));
+securiteAdmin();
+
+/**
+ * Comptes qui ont accès à l'administration (audit du 02/11, point 15) : ils règlent la boutique et les votes, donc ce
+ * que joue la console du serveur de jeu. Le résumé dit combien ils sont, combien n'ont pas la double authentification
+ * et si l'administration l'exige ; il signale aussi les articles et récompenses dont une commande serait refusée par
+ * l'extension HeraliZ (Console : seules quelques commandes passent).
+ */
+function securiteAdmin(): void
+{
+    $roles = Role::all()->filter(fn (Role $r) => $r->is_admin || (method_exists($r, 'hasPermission') && $r->hasPermission('admin.access')));
+    $admins = User::whereIn('role_id', $roles->pluck('id'))->get();
+    $sansA2f = $admins->filter(fn (User $u) => method_exists($u, 'hasTwoFactorAuth') && ! $u->hasTwoFactorAuth())->count();
+    dire('Administration du site : '.$admins->count().' compte(s) avec accès, dont '.$sansA2f.' sans double authentification');
+    if (! setting('admin.force_2fa', false)) {
+        dire('::warning::Administration du site : la double authentification n’est PAS exigée pour y entrer (administration → '
+            .'Paramètres → Authentification → « Exiger la double authentification pour l’administration », à cocher depuis un '
+            .'compte admin qui l’a déjà activée dans son profil)');
+    } elseif ($sansA2f > 0) {
+        dire('Administration du site : double authentification exigée ; '.$sansA2f.' compte(s) admin devront l’activer avant d’y entrer');
+    }
+    $Console = \Azuriom\Plugin\Heraliz\Console::class;
+    if (! class_exists($Console)) {
+        return;
+    }
+    $modeles = ['Boutique : article' => \Azuriom\Plugin\Shop\Models\Package::class, 'Votes : récompense' => \Azuriom\Plugin\Vote\Models\Reward::class];
+    foreach ($modeles as $quoi => $modele) {
+        if (! class_exists($modele)) {
+            continue;
+        }
+        foreach ($modele::all() as $m) {
+            $refusees = $Console::refusees($m->commands);
+            if ($refusees !== []) {
+                dire('::warning::'.$quoi.' « '.$m->name.' » : commande refusée par HeraliZ, elle ne partira pas vers le serveur : « '
+                    .$refusees[0].' » (liste des commandes permises : site/extension/heraliz/src/Console.php)');
+            }
+        }
+    }
+}
 
 function reglagesDeDepart(string $contenu): void
 {
-    // site : nom, description, nom de la monnaie du site (crédits ; les hérals sont la monnaie du jeu)
+    // site : nom, description, nom de la monnaie du site (les PB ; les hérals sont la monnaie du jeu)
     $reglages = [];
     if (in_array(setting('name'), [null, '', 'Azuriom'], true)) {
         $reglages['name'] = 'HeraliZ';
@@ -154,9 +201,9 @@ function reglagesDeDepart(string $contenu): void
         $reglages['description'] = 'HeraliZ, serveur Minecraft de survie : loot, zombies, clans, bases et raids.';
     }
     if (in_array(setting('money'), [null, 'points', 'point|points'], true)) {
-        $reglages['money'] = 'crédit|crédits';
+        $reglages['money'] = 'PB|PB';
     }
-    // boutique : articles payés en crédits du site, crédits achetés en euros (maquettes validées)
+    // boutique : payée en monnaie du site (les PB), PB achetés en euros (pbMonnaieDuSite)
     if (setting('shop.use_site_money') === null) {
         $reglages['shop.use_site_money'] = true;
     }
@@ -283,49 +330,6 @@ function boutiqueDeDepart(): void
     dire('Boutique et pages légales : faites');
 }
 
-/** Chaque vote : 1 clé de la caisse « vote » et 10 hérals en jeu (joués par AzLink, joueur connecté). */
-function boutiquePB(): void
-{
-    $Categorie = \Azuriom\Plugin\Shop\Models\Category::class;
-    $Article = \Azuriom\Plugin\Shop\Models\Package::class;
-    if (setting('heraliz.boutique_pb') === null) {
-        foreach ($Article::all() as $a) {
-            $a->delete();
-        }
-        foreach ($Categorie::all() as $c) {
-            $c->delete();
-        }
-        $Offre = \Azuriom\Plugin\Shop\Models\Offer::class;
-        if (class_exists($Offre)) {
-            foreach ($Offre::all() as $o) {
-                $o->delete();
-            }
-        }
-        // payé directement en euros : plus de crédits du site
-        Setting::updateSettings('shop.use_site_money', false);
-        $serveur = Server::find(setting('servers.default')) ?? Server::first();
-        $c = $Categorie::create(colonnes('shop_categories', ['name' => 'Points Boutique', 'slug' => 'points-boutique',
-            'description' => '<p>Les <strong>Points Boutique (PB)</strong> se dépensent en jeu : tape <strong>/boutique</strong> pour acheter grades, clés et cosmétiques. Ils s’échangent aussi entre joueurs au spawn (/trade, taxe de 10 %). Aucun avantage en combat, aucun abonnement.</p>',
-            'position' => 1, 'is_enabled' => true]));
-        foreach (LOTS_PB as $i => [$euros, $pb]) {
-            $bonus = $pb - $euros * 100;
-            $Article::create(colonnes('shop_packages', [
-                'category_id' => $c->id, 'name' => number_format($pb, 0, ',', ' ').' PB',
-                'short_description' => $bonus > 0 ? '+'.number_format($bonus, 0, ',', ' ').' PB offerts' : 'Livrés en jeu tout de suite.',
-                'description' => '<p>'.number_format($pb, 0, ',', ' ').' Points Boutique crédités en jeu sur ton compte (sois connecté au serveur). À dépenser dans <strong>/boutique</strong>.</p><p>Contenu numérique livré immédiatement : <strong>aucun remboursement</strong> (voir les Conditions de vente).</p>',
-                'price' => $euros, 'position' => $i + 1,
-                'commands' => [['command' => 'pb donner {player} '.$pb.' achat', 'trigger' => 'purchase', 'require_online' => true, 'server' => $serveur?->id]],
-                'need_online' => true, 'is_enabled' => PB_EN_VENTE,
-            ]));
-        }
-        Setting::updateSettings('heraliz.boutique_pb', now()->toDateString());
-        dire('Boutique : passée aux Points Boutique ('.count(LOTS_PB).' lots, payés en euros ; anciens articles et crédits retirés)');
-    }
-    if (PB_EN_VENTE) {
-        $Article::where('is_enabled', false)->where('name', 'like', '% PB')->update(['is_enabled' => true]);
-    }
-}
-
 function siteV4(): void
 {
     $reglement = '<p><strong>Échelle des sanctions :</strong> avertissement, mute, ban temporaire, ban définitif. Triche et doubles comptes : ban définitif direct. Aucun remboursement en cas de sanction.</p><h2>1. Comptes</h2><p>Un compte = une personne. Prêt, partage, vente ou achat de compte interdits. Double compte pour contourner une sanction : ban de tous les comptes.</p><p><em>Sanction : Ban définitif</em></p><h2>2. Triche</h2><p>Client modifié, x-ray, aimbot, macros, autoclick, logiciels tiers, duplication, exploitation de bug : interdit. Un bug se signale au staff sur Discord, il ne s’exploite pas.</p><p><em>Sanction : Ban compte + IP + PC</em></p><h2>3. Respect</h2><p>Pas d’insultes graves, de harcèlement, de propos racistes, sexistes, homophobes ou à caractère sexuel, ni de menaces hors jeu (doxx, DDoS).</p><p><em>Sanction : Mute puis ban</em></p><h2>4. Chat et vocal</h2><p>Pas de spam, de flood, de majuscules en boucle ni de publicité pour d’autres serveurs. En vocal : pas de musique ni de bruits pour gêner.</p><p><em>Sanction : Mute</em></p><h2>5. PvP et raids</h2><p>Le PvP, le pillage et les raids font partie du jeu. Interdit : tuer en boucle un joueur qui réapparaît, bloquer le spawn, piéger les zones de départ.</p><p><em>Sanction : Avertissement puis ban temporaire</em></p><h2>6. Bases et constructions</h2><p>Pas de constructions offensantes, de bases qui bloquent une route, une extraction ou un lieu de loot, ni de lag volontaire (machines, entités en masse).</p><p><em>Sanction : Base effacée</em></p><h2>7. Clans et alliances</h2><p>Un clan peut s’allier, trahir et piller : c’est le jeu. Une arnaque prouvée hors des règles du /trade est sanctionnée.</p><p><em>Sanction : Selon le cas</em></p><h2>8. Échanges et argent réel</h2><p>Échanges uniquement par /trade au spawn. Vendre ou acheter objets, PB, hérals ou comptes contre de l’argent réel : interdit.</p><p><em>Sanction : Ban et retrait</em></p><h2>9. Staff</h2><p>Les décisions du staff s’appliquent. Une contestation se fait calmement par ticket sur Discord, pas dans le chat. Se faire passer pour le staff : ban.</p><p><em>Sanction : —</em></p><h2>10. Anticheat</h2><p>Le jeu se lance uniquement depuis le launcher HeraliZ, qui contrôle les fichiers du jeu et peut prendre des captures du jeu avec ton accord. Le contourner = triche.</p><p><em>Sanction : Ban compte + IP + PC</em></p><p>Dernière mise à jour : 22 octobre 2026. Une question ? Discord, salon #support.</p>';
@@ -358,12 +362,12 @@ function siteV4(): void
             }
         }
         if (! $Site::where('url', 'like', '%top-serveurs.net%')->exists()) {
-            $nouveau = $Site::create(colonnes('vote_sites', ['name' => 'Top-Serveurs', 'url' => 'https://top-serveurs.net/minecraft/vote/heraliz', 'vote_delay' => 120, 'has_verification' => false, 'is_enabled' => true]));
+            $nouveau = $Site::create(colonnes('vote_sites', ['name' => 'Top-Serveurs', 'url' => 'https://top-serveurs.net/minecraft/vote/heraliz', 'vote_delay' => 120, 'has_verification' => true, 'is_enabled' => true]));
             $Recompense = \Azuriom\Plugin\Vote\Models\Reward::class;
             if (method_exists($nouveau, 'rewards')) {
                 $nouveau->rewards()->sync($Recompense::pluck('id')->all());
             }
-            dire('Votes : Top-Serveurs ajouté (toutes les 2 h ; vérification à régler dans l’administration → Votes → Sites)');
+            dire('Votes : Top-Serveurs ajouté (toutes les 2 h ; jeton du serveur : secret GitHub TOPSERVEURS_TOKEN)');
         }
     }
 
@@ -371,9 +375,10 @@ function siteV4(): void
 }
 
 // PB = monnaie du compte du site (22/10, demande du propriétaire) : un seul porte-monnaie pour le site, le launcher et le
-// jeu (/boutique et /trade le liront par l'extension HeraliZ). Une seule fois (repère « heraliz.pb_monnaie ») : monnaie
-// « PB », boutique payée en monnaie du site, anciens lots (articles) retirés, offres de recharge créées. À chaque envoi :
-// chaque offre est proposée par chaque moyen de paiement actif (ajoutés plus tard dans l'administration).
+// jeu (/boutique et /trade le lisent par l'extension HeraliZ). Une seule fois (repère « heraliz.pb_monnaie ») : monnaie
+// « PB », boutique payée en monnaie du site, anciens lots en articles retirés, offres de recharge créées. À chaque envoi :
+// chaque offre est proposée par chaque moyen de paiement actif (ajoutés plus tard dans l'administration). (L'étape
+// d'avant, qui créait des lots en articles aussitôt retirés ici, a été enlevée le 02/11 : audit, point 41.)
 function pbMonnaieDuSite(): void
 {
     $Offre = \Azuriom\Plugin\Shop\Models\Offer::class;
@@ -435,6 +440,155 @@ function recompenseVote(): void
         dire('Votes : récompense « 1 clé vote + 10 hérals + 2 PB » créée (sites de vote à ajouter dans l’administration → Votes → Sites)');
     }
     Setting::updateSettings('heraliz.votes', now()->toDateString());
+}
+
+/**
+ * Votes protégés (règles dans Votes\Garde de l'extension HeraliZ) : vote réservé aux comptes connectés (plus de vote par
+ * simple pseudo) ; vérification de chaque site de vote cochée quand l'extension Vote sait la faire ; jeton du serveur
+ * Top-Serveurs repris du secret GitHub TOPSERVEURS_TOKEN (passé par theme.sh dans l'environnement, jamais dans le dépôt ;
+ * sans le secret, la clé déjà réglée dans l'administration est gardée). Un site sans vérification possible ne récompense
+ * qu'après le clic « Voter » de notre page, anti-robot passé (Votes\Clic de l'extension HeraliZ).
+ */
+function votesProteges(): void
+{
+    if (! setting('vote.auth-required', false)) {
+        Setting::updateSettings('vote.auth-required', true);
+    }
+    dire('Votes : réservés aux comptes du site connectés');
+
+    $Site = \Azuriom\Plugin\Vote\Models\Site::class;
+    $verifications = app(\Azuriom\Plugin\Vote\Verification\VoteChecker::class);
+    $jeton = trim((string) getenv('HERALIZ_TOPSERVEURS_TOKEN'));
+    $Garde = \Azuriom\Plugin\Heraliz\Votes\Garde::class;
+    foreach ($Site::all() as $site) {
+        // nom du site de vote sans « www. » (Site::hostFromUrl n'existe que depuis l'extension Vote 1.2.12)
+        $hote = parse_url((string) $site->url, PHP_URL_HOST);
+        $hote = is_string($hote) && $hote !== '' ? preg_replace('/^www\./', '', strtolower($hote)) : null;
+        $maj = [];
+        if ($hote === 'top-serveurs.net' && $jeton !== '' && $site->verification_key !== $jeton) {
+            $maj['verification_key'] = $jeton;
+        }
+        if (! $site->has_verification && $hote !== null && $verifications->hasVerificationForSite($hote)) {
+            $maj['has_verification'] = true;
+        }
+        if ($maj !== []) {
+            $site->update($maj);
+        }
+        if (! $site->is_enabled) {
+            continue;
+        }
+        $Stricte = \Azuriom\Plugin\Heraliz\Votes\VerificationStricte::class;
+        $valide = class_exists($Stricte) && $Stricte::geree($site) && $Stricte::cle($site) !== null
+            ? $Stricte::jetonValide($site) : true;
+        if ($valide === false) {
+            dire('::warning::Votes : '.$site->name.' REFUSE la clé de vérification enregistrée (« aucun serveur associé ») : '
+                .'ses votes passent à la protection par la page (clic « Voter » + anti-robot) ; corriger ou vider la clé dans '
+                .'l’administration → Votes → Sites → '.$site->name);
+        } elseif (class_exists($Garde) && $Garde::verifiable($site->fresh())) {
+            dire('Votes : '.$site->name.' : chaque vote vérifié auprès du site de vote'
+                .(class_exists($Stricte) && $Stricte::geree($site) ? ', sans récompense si le site de vote ne répond pas' : '')
+                .($valide === null ? ' (site de vote muet pendant le test de la clé : clé pas vérifiée)' : ''));
+        } else {
+            dire('Votes : '.$site->name.' : vérification impossible'.($hote === 'top-serveurs.net' ? ' (pas de jeton Top-Serveurs)' : '')
+                .' : récompense seulement après le clic « Voter » de la page du site, anti-robot passé, au moins 20 s avant');
+        }
+    }
+
+    // anti-robot du bouton « Voter » : le Turnstile de Cloudflare réglé dans l'administration (Paramètres → Sécurité,
+    // captcha), le même qui protège l'inscription sur le site
+    $turnstile = class_exists(\Azuriom\Plugin\Heraliz\Votes\Clic::class) && \Azuriom\Plugin\Heraliz\Votes\Clic::turnstile() !== null;
+    dire($turnstile
+        ? 'Votes : anti-robot Turnstile actif sur le bouton « Voter »'
+        : '::warning::Votes : anti-robot Turnstile pas réglé (administration → Paramètres → Sécurité → captcha « Turnstile ») : un programme connecté à un compte validé peut encore cliquer « Voter » à la place du joueur');
+}
+
+/** Commande qui donne la clé vote (les deux formes du joueur permises par Console : {player} et {name}). */
+function donneCleVote($commande): bool
+{
+    return (bool) preg_match('/givekey\s+\{(player|name)\}\s+vote\b/i', (string) $commande);
+}
+
+/**
+ * Clé vote une fois sur 0,6 (04/11, demande du propriétaire : « 60 % de chance d'avoir une clé vote, et pas 100 % »). À
+ * chaque vote, l'extension Vote tire UNE récompense parmi celles du site de vote, selon leurs chances (des poids : une
+ * récompense seule sort toujours). Chaque récompense tirée au vote qui donne la clé vote garde 60 % de ses chances, et une
+ * récompense jumelle sans la clé reçoit les 40 % restants : mêmes hérals, mêmes PB, mêmes sites de vote et même serveur ;
+ * ni image (supprimer l'une effacerait celle de l'autre) ni récompenses du mois (elles seraient données deux fois). Le
+ * joueur a toujours ses hérals et ses PB ; la clé, 6 votes sur 10. Une récompense du mois seulement (chances à 0) n'est pas
+ * touchée. Chaque récompense en une seule opération : une erreur ne laisse jamais une jumelle sans repère.
+ */
+function cleVoteSoixante(): void
+{
+    if (! plugins()->isEnabled('vote')) {
+        return;
+    }
+    $Recompense = \Azuriom\Plugin\Vote\Models\Reward::class;
+    $n = 0;
+    foreach ($Recompense::all() as $r) {
+        $commandes = array_values((array) ($r->commands ?? []));
+        $sansCle = array_values(array_filter($commandes, fn ($c) => ! donneCleVote($c)));
+        $chances = (float) $r->chances;
+        if (! $r->is_enabled || $chances <= 0 || count($sansCle) === count($commandes)) {
+            continue;   // récompense coupée, du mois seulement, ou sans clé vote
+        }
+        $nom = trim((string) preg_replace('/^\s*1 clé vote\s*\+\s*/u', '', (string) $r->name));
+        if ($nom === '' || $nom === trim((string) $r->name)) {
+            $nom = $r->name.' (sans clé)';
+        }
+        try {
+            \Illuminate\Support\Facades\DB::transaction(function () use ($Recompense, $r, $nom, $sansCle, $chances) {
+                $jumelle = $Recompense::create(colonnes('vote_rewards', [
+                    'name' => $nom, 'chances' => round($chances * 0.4, 2), 'money' => $r->money, 'commands' => $sansCle,
+                    'need_online' => $r->need_online, 'single_server' => $r->single_server, 'is_enabled' => true,
+                ]));
+                if (method_exists($r, 'sites')) {
+                    $jumelle->sites()->sync($r->sites->modelKeys());
+                }
+                if (method_exists($r, 'servers')) {
+                    $jumelle->servers()->sync($r->servers->modelKeys());
+                }
+                $r->update(['chances' => round($chances * 0.6, 2)]);
+            });
+        } catch (\Throwable $e) {
+            dire('::warning::Votes : « '.$r->name.' » non partagée ('.$e->getMessage().') : rien n’est changé pour elle');
+            continue;
+        }
+        $n++;
+        dire('Votes : « '.$r->name.' » garde 60 % de ses chances, « '.$nom.' » (sans la clé) reçoit les 40 % restants');
+    }
+    if ($n === 0) {
+        dire('Votes : aucune récompense tirée au vote ne donne la clé vote, rien n’est changé');
+    }
+    Setting::updateSettings('heraliz.vote_cle_60', now()->toDateString());
+}
+
+/**
+ * Correction du 04/11 (relecture) pour les sites où cleVoteSoixante a déjà tourné dans sa première version : elle copiait
+ * les récompenses du mois sur la jumelle sans clé, qui les aurait données une deuxième fois aux meilleurs voteurs. Une
+ * récompense sans la clé vote qui a exactement les mêmes récompenses du mois et le même argent qu'une récompense avec la
+ * clé est une de ces jumelles : ses récompenses du mois sont retirées. Une seule fois (repère « heraliz.vote_cle_60_mois »).
+ */
+function cleVoteMois(): void
+{
+    if (! plugins()->isEnabled('vote')) {
+        return;
+    }
+    $Recompense = \Azuriom\Plugin\Vote\Models\Reward::class;
+    $toutes = $Recompense::all();
+    $avecCle = $toutes->filter(fn ($r) => collect((array) ($r->commands ?? []))->contains(fn ($c) => donneCleVote($c)));
+    foreach ($toutes as $r) {
+        $mois = array_values((array) ($r->monthly_rewards ?? []));
+        if ($mois === [] || $avecCle->contains(fn ($k) => $k->is($r))) {
+            continue;
+        }
+        $double = $avecCle->contains(fn ($k) => array_values((array) ($k->monthly_rewards ?? [])) == $mois
+            && (float) $k->money === (float) $r->money);
+        if ($double) {
+            $r->update(['monthly_rewards' => []]);
+            dire('Votes : récompenses du mois retirées de « '.$r->name.' » (copie de celles de la récompense avec la clé)');
+        }
+    }
+    Setting::updateSettings('heraliz.vote_cle_60_mois', now()->toDateString());
 }
 
 function pbParVote(): void

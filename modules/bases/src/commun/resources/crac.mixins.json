@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "fr.heraliz.crac.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "crac-commun.refmap.json",
+  "mixins": [
+    "FireBlockMixin",
+    "FlowingFluidMixin",
+    "PlayerAccroupiMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

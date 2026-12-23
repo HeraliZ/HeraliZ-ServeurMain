@@ -8,7 +8,15 @@
 # - securite : fail2ban contre les essais de mots de passe SSH, LLMNR coupé (site/vm/securite.sh, aussi à la fin
 #   d'« installer ») ;
 # - mot_de_passe : change le mot de passe SSH de la VM pour celui du secret SITE_SSH_MDP_NOUVEAU
-#   (site/vm/mot_de_passe.sh), vérifie qu'il marche, puis dit de le recopier dans SITE_SSH_MDP.
+#   (site/vm/mot_de_passe.sh), vérifie qu'il marche, puis dit de le recopier dans SITE_SSH_MDP ;
+# - nouvelle_cle_pb : change la clé des Points Boutique du serveur de jeu (site/vm/nouvelle_cle_pb.sh) si elle a pu
+#   fuiter ; l'ancienne reste acceptée 7 jours au plus, le temps de la mise en ligne et du redémarrage du serveur.
+# - chercher_comptes : exporte, en lecture seule, les comptes du site (pseudo, Discord lié, comptes vus sur les mêmes
+#   adresses IP, e-mail ; jamais d'adresse IP) CHIFFRÉS avec la clé publique « cle_publique » (site/vm/chercher_comptes.sh) :
+#   le dépôt est public, rien n'apparaît en clair dans le journal ; la recherche par nom se fait hors de GitHub.
+# - bannir_comptes : ban définitif décidé par le staff des comptes du site dont les numéros sont dans « comptes »
+#   (site/vm/bannir_comptes.sh) : Discord lié banni par le bot, compte du site banni, adresses IP bloquées, ban compte
+#   + IP + PC envoyé au serveur de jeu. Aucun pseudo dans le journal.
 # Les accès sont dans les secrets SITE_* : jamais dans un fichier.
 name: Site HeraliZ
 
@@ -24,10 +32,18 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: "verifier : regarder la VM sans rien changer ; installer : installer ou mettre à jour le serveur web ; theme : mettre le site HeraliZ à jour (thème, comptes du launcher, boutique, votes) ; securite : bloquer les essais de mots de passe SSH (fail2ban) ; mot_de_passe : remplacer le mot de passe SSH de la VM par le secret SITE_SSH_MDP_NOUVEAU"
+        description: "verifier : regarder la VM sans rien changer ; installer : installer ou mettre à jour le serveur web ; theme : mettre le site HeraliZ à jour (thème, comptes du launcher, boutique, votes) ; securite : bloquer les essais de mots de passe SSH (fail2ban) ; mot_de_passe : remplacer le mot de passe SSH de la VM par le secret SITE_SSH_MDP_NOUVEAU ; nouvelle_cle_pb : changer la clé des Points Boutique du serveur de jeu (si elle a pu fuiter) ; chercher_comptes : exporter les comptes du site chiffrés (lecture seule) ; bannir_comptes : ban définitif (Discord, site, IP, PC) des comptes donnés"
         type: choice
-        options: [verifier, installer, theme, securite, mot_de_passe]
+        options: [verifier, installer, theme, securite, mot_de_passe, nouvelle_cle_pb, chercher_comptes, bannir_comptes]
         default: verifier
+      comptes:
+        description: "Seulement pour bannir_comptes : numéros des comptes du site, séparés par des virgules (ex. 12,34)"
+        type: string
+        default: ""
+      cle_publique:
+        description: "Seulement pour chercher_comptes : clé publique RSA (DER en base64, une ligne) qui chiffre l'export"
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -39,12 +55,17 @@ concurrency:
 jobs:
   site:
     runs-on: ubuntu-latest
+    # Secrets de mise en ligne : environnement GitHub « production », réservé à main (audit du 02/11, point 15 ;
+    # réglage du propriétaire : docs/MISE_EN_LIGNE_GITHUB.md, section 7)
+    environment: production
     timeout-minutes: 45
     env:
       SITE_SSH_HOTE: ${{ secrets.SITE_SSH_HOTE }}
       SITE_SSH_PORT: ${{ secrets.SITE_SSH_PORT }}
       SITE_SSH_UTILISATEUR: ${{ secrets.SITE_SSH_UTILISATEUR }}
       SITE_SSH_MDP: ${{ secrets.SITE_SSH_MDP }}
+      # empreinte de la VM (clés publiques : variable du dépôt ; outils/hote_connu.sh)
+      SITE_SSH_EMPREINTE: ${{ vars.SITE_SSH_EMPREINTE || secrets.SITE_SSH_EMPREINTE }}
       # seulement pour « mot_de_passe » : le nouveau mot de passe SSH de la VM
       SITE_SSH_MDP_NOUVEAU: ${{ secrets.SITE_SSH_MDP_NOUVEAU }}
       SITE_BDD_MDP: ${{ secrets.SITE_BDD_MDP }}
@@ -60,7 +81,11 @@ jobs:
       DISCORD_SALON_COMPTES: ${{ secrets.DISCORD_SALON_COMPTES }}
       DISCORD_ROLES_STAFF: ${{ secrets.DISCORD_ROLES_STAFF }}
       DISCORD_INVITATION: ${{ secrets.DISCORD_INVITATION }}
+      # votes : jeton du serveur Top-Serveurs (panel Top-Serveurs), facultatif ; sans lui, protection par la page de vote
+      TOPSERVEURS_TOKEN: ${{ secrets.TOPSERVEURS_TOKEN }}
       ACTION: ${{ inputs.action || 'theme' }}
+      CLE_PUBLIQUE: ${{ inputs.cle_publique }}
+      COMPTES: ${{ inputs.comptes }}
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
@@ -72,6 +97,12 @@ jobs:
           requis="SITE_SSH_HOTE SITE_SSH_UTILISATEUR SITE_SSH_MDP"
           [ "$ACTION" = installer ] && requis="$requis SITE_BDD_MDP"
           [ "$ACTION" = mot_de_passe ] && requis="$requis SITE_SSH_MDP_NOUVEAU"
+          [ "$ACTION" = chercher_comptes ] && requis="$requis CLE_PUBLIQUE"
+          [ "$ACTION" = bannir_comptes ] && requis="$requis COMPTES"
+          if [ "$ACTION" = bannir_comptes ] && ! [[ "$COMPTES" =~ ^[0-9]+(,[0-9]+)*$ ]]; then
+            echo "::error::comptes : numéros séparés par des virgules, sans espace (ex. 12,34) : rien n'est fait."
+            exit 1
+          fi
           manque=""
           for s in $requis; do
             if [ -n "${!s}" ]; then echo "$s : présent"; else echo "$s : MANQUANT"; manque="$manque $s"; fi
@@ -96,6 +127,18 @@ jobs:
             echo "Nouveau mot de passe : $n caractères, accepté"
           fi
           sudo apt-get update -qq && sudo apt-get install -y -qq sshpass dnsutils > /dev/null
+
+      # La VM est reconnue à son empreinte (variable SITE_SSH_EMPREINTE) avant d'y envoyer le mot de passe ; sans elle,
+      # comme avant, et le résumé donne les clés à recopier.
+      - name: Machine du site (empreinte)
+        run: |
+          if bash outils/hote_connu.sh "$SITE_SSH_HOTE" "$SSH_PORT" "$RUNNER_TEMP/hotes_site" SITE_SSH_EMPREINTE <<< "${SITE_SSH_EMPREINTE:-}"; then
+            echo "SSH_VERIF=-o StrictHostKeyChecking=yes -o UserKnownHostsFile=$RUNNER_TEMP/hotes_site" >> "$GITHUB_ENV"
+            echo "VM du site : machine vérifiée par son empreinte."
+          else
+            echo "SSH_VERIF=-o StrictHostKeyChecking=accept-new" >> "$GITHUB_ENV"
+            echo "::warning::VM du site : machine non vérifiée (variable SITE_SSH_EMPREINTE absente : voir le résumé)."
+          fi
 
       # adresses vues d'internet : quels noms mènent à la VM (HTTPS seulement pour ceux-là) ; aucune IP affichée
       - name: Adresses heraliz.fr
@@ -240,6 +283,20 @@ jobs:
                                                if not manque else "sans " + ", ".join(manque)))
                   if manque and "session" in nom.lower():
                       alerte(f"Cookie de session {nom} sans {', '.join(manque)} : la session d'un joueur pourrait être volée")
+
+          # en-têtes aussi sur les fichiers du launcher (avant le 02/11, nginx les perdait dans ces blocs) et politique de
+          # contenu (CSP, d'abord en mode rapport)
+          code, h, _ = lire("/telecharger/latest.yml", "HEAD")
+          if h is not None and code == 200:
+              manquent = [n for n in ("Strict-Transport-Security", "X-Content-Type-Options") if not h.get(n)]
+              print("En-têtes sur le téléchargement du launcher : " + ("tous présents" if not manquent else "absents : " + ", ".join(manquent)))
+              if manquent:
+                  conseils.append("en-têtes de sécurité perdus sur /telecharger/ et /launcher/ : lancer « installer »")
+          code, h, _ = lire("/")
+          csp = (h.get("Content-Security-Policy") or h.get("Content-Security-Policy-Report-Only") or "") if h else ""
+          print("Politique de contenu (CSP) : " + ("bloquante" if h and h.get("Content-Security-Policy") else "en mode rapport" if csp else "absente"))
+          if not csp:
+              conseils.append("pas de politique de contenu (CSP) : lancer « installer » (mode rapport d'abord)")
 
           # 3. Listes de fichiers et pack du launcher
           listes = [c for c in ("/launcher/", "/telecharger/", "/assets/", "/storage/", "/assets/plugins/", "/assets/themes/")
@@ -398,7 +455,7 @@ jobs:
       - name: Connexion à la VM
         run: |
           export SSHPASS="$SITE_SSH_MDP"
-          if ! sshpass -e ssh -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 -o PubkeyAuthentication=no \
+          if ! sshpass -e ssh $SSH_VERIF -o ConnectTimeout=20 -o PubkeyAuthentication=no \
               -p "$SSH_PORT" "$SITE_SSH_UTILISATEUR@$SITE_SSH_HOTE" true < /dev/null; then
             echo "::error::Connexion à la VM impossible : vérifier SITE_SSH_HOTE, SITE_SSH_UTILISATEUR, SITE_SSH_MDP (et SITE_SSH_PORT), et que la VM accepte la connexion par mot de passe."
             exit 1
@@ -462,7 +519,7 @@ jobs:
           echo "Archive du thème : $(du -h theme.tgz | cut -f1), $(find envoi -type f | wc -l) fichiers"
           export SSHPASS="$SITE_SSH_MDP"
           ARCHIVE="/tmp/heraliz_theme_$GITHUB_RUN_ID.tgz"
-          sshpass -e scp -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 -o PubkeyAuthentication=no -P "$SSH_PORT" \
+          sshpass -e scp $SSH_VERIF -o ConnectTimeout=20 -o PubkeyAuthentication=no -P "$SSH_PORT" \
             theme.tgz "$SITE_SSH_UTILISATEUR@$SITE_SSH_HOTE:$ARCHIVE" < /dev/null
           echo "ARCHIVE=$ARCHIVE" >> "$GITHUB_ENV"
 
@@ -477,11 +534,15 @@ jobs:
             if [ "$ACTION" = mot_de_passe ]; then
               printf 'UTILISATEUR=%q\nNOUVEAU_MDP=%q\n' "$SITE_SSH_UTILISATEUR" "$SITE_SSH_MDP_NOUVEAU"
             fi
+            if [ "$ACTION" = bannir_comptes ]; then
+              printf 'COMPTES=%q\n' "$COMPTES"
+            fi
             if [ "$ACTION" = theme ]; then
               printf 'ARCHIVE=%q\n' "$ARCHIVE"
               # secrets du Discord obligatoire (theme.sh les écrit dans storage/app/heraliz/discord.json, lisible par le site seul)
+              # et jeton Top-Serveurs (theme.sh le passe à reglages.php par l'environnement)
               for v in DISCORD_CLIENT_ID DISCORD_CLIENT_SECRET DISCORD_BOT_TOKEN DISCORD_PUBLIC_KEY DISCORD_GUILD_ID \
-                       DISCORD_SALON_COMPTES DISCORD_ROLES_STAFF DISCORD_INVITATION; do
+                       DISCORD_SALON_COMPTES DISCORD_ROLES_STAFF DISCORD_INVITATION TOPSERVEURS_TOKEN; do
                 printf '%s=%q\n' "$v" "${!v}"
               done
             fi
@@ -490,25 +551,46 @@ jobs:
             if [ "$ACTION" = installer ]; then cat site/vm/securite.sh; fi
           } > script_vm.sh
           export SSHPASS="$SITE_SSH_MDP"
-          OPTS=(-o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 -o ServerAliveInterval=15 -o PubkeyAuthentication=no)
+          OPTS=($SSH_VERIF -o ConnectTimeout=20 -o ServerAliveInterval=15 -o PubkeyAuthentication=no)
           DISTANT="/tmp/heraliz_site_$GITHUB_RUN_ID.sh"
           sshpass -e scp "${OPTS[@]}" -P "$SSH_PORT" script_vm.sh "$SITE_SSH_UTILISATEUR@$SITE_SSH_HOTE:$DISTANT" < /dev/null
           rm -f script_vm.sh
+          # « chercher_comptes » : la sortie (noms des comptes) ne passe jamais en clair dans le journal, public
+          SORTIE=/dev/stdout
+          [ "$ACTION" = chercher_comptes ] && SORTIE="$RUNNER_TEMP/export.json"
           # en root (sudo si l'utilisateur n'est pas root : son mot de passe passe par l'entrée, jamais en clair dans une commande)
           if [ "$SITE_SSH_UTILISATEUR" = root ] || [ "$ACTION" = verifier ]; then
             sshpass -e ssh "${OPTS[@]}" -p "$SSH_PORT" "$SITE_SSH_UTILISATEUR@$SITE_SSH_HOTE" \
-              "bash $DISTANT; r=\$?; rm -f $DISTANT; exit \$r" < /dev/null
+              "bash $DISTANT; r=\$?; rm -f $DISTANT; exit \$r" < /dev/null > "$SORTIE"
           else
             printf '%s\n' "$SITE_SSH_MDP" | sshpass -e ssh "${OPTS[@]}" -p "$SSH_PORT" "$SITE_SSH_UTILISATEUR@$SITE_SSH_HOTE" \
-              "sudo -S -p '' bash $DISTANT; r=\$?; rm -f $DISTANT; exit \$r"
+              "sudo -S -p '' bash $DISTANT; r=\$?; rm -f $DISTANT; exit \$r" > "$SORTIE"
           fi
+
+      # export chiffré : clé AES au hasard pour les données, elle-même chiffrée par la clé publique RSA ; seul le
+      # détenteur de la clé privée lit le résultat (le clair est effacé du runner)
+      - name: Export chiffré
+        if: env.ACTION == 'chercher_comptes'
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          umask 077
+          python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print(len(d["comptes"]), "compte(s),", len(d["memes_ips"]), "paire(s) de comptes sur une même adresse IP")' export.json
+          printf '%s' "$CLE_PUBLIQUE" | base64 -d > cle.der
+          openssl rand -hex 32 > aes.bin
+          openssl enc -aes-256-cbc -pbkdf2 -salt -pass file:aes.bin -in export.json -out export.enc
+          openssl pkeyutl -encrypt -pubin -keyform DER -inkey cle.der -pkeyopt rsa_padding_mode:oaep -in aes.bin -out aes.enc
+          shred -u export.json aes.bin 2>/dev/null || rm -f export.json aes.bin
+          echo "----- CLE -----"; base64 -w0 aes.enc; echo
+          echo "----- DONNEES -----"; base64 -w0 export.enc; echo
+          echo "----- FIN -----"
 
       # le nouveau mot de passe doit ouvrir la VM AVANT qu'on dise de remplacer l'ancien secret
       - name: Nouveau mot de passe
         if: env.ACTION == 'mot_de_passe'
         run: |
           export SSHPASS="$SITE_SSH_MDP_NOUVEAU"
-          if ! sshpass -e ssh -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 -o PubkeyAuthentication=no \
+          if ! sshpass -e ssh $SSH_VERIF -o ConnectTimeout=20 -o PubkeyAuthentication=no \
               -p "$SSH_PORT" "$SITE_SSH_UTILISATEUR@$SITE_SSH_HOTE" true < /dev/null; then
             echo "::error::Le nouveau mot de passe n'ouvre pas la VM. Essaie l'ancien (SITE_SSH_MDP) depuis le panneau de l'hébergeur ; rien d'autre n'a été touché."
             exit 1
@@ -548,6 +630,26 @@ jobs:
             fi
             echo "- portail des développeurs Discord → OAuth2 → Redirects : \`https://heraliz.fr/heraliz/discord/retour\`"
             echo "- portail des développeurs Discord → General Information → Interactions Endpoint URL : \`https://heraliz.fr/api/heraliz/discord/interactions\`"
+            echo
+            echo "### Votes protégés contre les bots"
+            echo "- un vote ne rapporte qu'à un compte connecté, Discord lié et validé, qui a déjà joué 10 minutes, une fois par connexion internet"
+            if [ -n "$TOPSERVEURS_TOKEN" ]; then
+              echo "- Top-Serveurs : **vérification active** (jeton du secret \`TOPSERVEURS_TOKEN\`) : seul un vrai vote est récompensé"
+            else
+              echo "- Top-Serveurs : pas de jeton (secret \`TOPSERVEURS_TOKEN\`) : récompense seulement après le clic « Voter » de la page du site, anti-robot passé, au moins 20 s avant"
+            fi
+            echo "- anti-robot du bouton « Voter » : le captcha Turnstile de l'administration (Paramètres → Sécurité) ; s'il n'est pas réglé, voir l'avertissement « Votes » de l'étape « Sur la VM »"
+            echo "- une même connexion qui vote pour 3 comptes ou plus en 24 h est signalée dans le salon privé des comptes (Discord)"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Nouvelle clé des Points Boutique
+        if: success() && env.ACTION == 'nouvelle_cle_pb'
+        run: |
+          {
+            echo "### Clé des Points Boutique changée ✅"
+            echo "- l'ancienne clé reste acceptée par le site **7 jours au plus**, et seulement jusqu'à ce que le serveur de jeu se serve de la nouvelle"
+            echo "- **à faire maintenant** : Actions → « Serveur HeraliZ » → *Run workflow* avec la case **redemarrer** (la mise en ligne écrit la nouvelle clé sur le Ptero, le redémarrage la fait lire au serveur de jeu)"
+            echo "- en attendant, /boutique et /trade marchent avec l'ancienne clé ; après le redémarrage, quelqu'un qui aurait volé l'ancienne ne peut plus rien faire"
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Résumé

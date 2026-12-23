@@ -1,0 +1,29 @@
+// CRac : bases des clans façon Rust (construction, raids, armoire, cœur de clan, Purge).
+plugins {
+    id 'net.minecraftforge.gradle'
+    id 'org.spongepowered.mixin'
+}
+
+apply from: rootProject.file('gradle/module-coupe.gradle')
+
+dependencies {
+    compileOnly project(path: ':clans', configuration: 'devComplet')
+    // noms des objets dans les messages (03/11) : fr.heraliz.noyau.api.NomsObjets
+    // dessin commun des zones (03/11) : fr.heraliz.noyau.client.zones, côté joueur seulement
+    compileOnly project(path: ':noyau', configuration: 'devComplet')
+    // inventaire mis de côté pendant le tutoriel (03/11) : Curios lu seulement s'il est chargé (bases/CuriosTuto)
+    compileOnly fg.deobf("blank:curios-forge:5.14.1")
+}
+
+// Essais automatiques de CRac (GameTests de Minecraft, 4 739 lignes) et leurs structures (data/crac/structures) :
+// src/essais, compilés à chaque fabrication (ils suivent le code qu'ils essaient) mais JAMAIS livrés : aucun des trois
+// jars ne prend cet ensemble de sources (02/11, audit : ils partaient dans le jar du serveur).
+sourceSets {
+    essais {
+        java.srcDirs = ['src/essais/java']
+        resources.srcDirs = ['src/essais/resources']
+        compileClasspath += main.output + serveur.output + main.compileClasspath
+    }
+}
+
+tasks.named('check').configure { dependsOn 'compileEssaisJava' }
