@@ -25,6 +25,10 @@ on:
         description: "Relevé de la pile toutes les … ms (4 à 10 ; 5 conseillé)"
         type: number
         default: 5
+      disque:
+        description: "Mesurer aussi la place prise sur le disque (12 min de plus)"
+        type: boolean
+        default: true
   push:
     branches-ignore: [main]
     paths: [".github/workflows/lenteurs.yml", "outils/diag_noms.py"]
@@ -252,6 +256,9 @@ jobs:
       # par le SFTP : plus de 15 min, libraries/ n'est pas compté) et le nombre de fichiers de joueurs du monde (un par
       # joueur venu au moins une fois).
       - name: Mémoire (ramasse-miettes) et disque (lecture seule)
+        env:
+          # disque : seulement si la case est cochée (« Run workflow ») ; sinon la mémoire seule, en une minute (23/12)
+          DUREE_DISQUE: ${{ inputs.disque && '720' || '0' }}
         run: |
           R="$LFTP_SSH set net:max-retries 3; set net:timeout 30;"
           l() { lftp -u "$PTERO_SFTP_USER,$PTERO_SFTP_PASSWORD" -p "$PTERO_PORT" "sftp://$PTERO_HOTE" -e "$R $1; bye"; }
@@ -278,7 +285,7 @@ jobs:
           done
           # nos dossiers d'abord (petits, et ce sont nos données), puis les autres
           DOSSIERS="$(printf '%s\n' $DOSSIERS | grep -E '^heral') $(printf '%s\n' $DOSSIERS | grep -v -E '^heral')"
-          fin=$(( $(date +%s) + 720 ))
+          fin=$(( $(date +%s) + ${DUREE_DISQUE:-720} ))
           : > disque.txt
           for d in "$MONDE/region" "$MONDE/entities" "$MONDE/poi" "$MONDE/data" "$MONDE/playerdata" "$MONDE/dimensions" $DOSSIERS; do
             [ "$(date +%s)" -lt "$fin" ] || { printf '?\t/%s (pas mesuré : temps écoulé)\n' "$d" >> disque.txt; continue; }
@@ -304,15 +311,38 @@ jobs:
                              r"(?: \([^)]*\))? (?P<av>\d+)M->(?P<ap>\d+)M\((?P<tot>\d+)M\) (?P<ms>[\d.]+)ms")
           CYCLE = re.compile(r"\]\[(?P<up>[\d.]+)s\].*GC\(\d+\) Concurrent Mark Cycle (?P<ms>[\d.]+)ms")
           GEANTS = re.compile(r"Humongous regions: \d+->(\d+)")
+          # 23/12 : détail de chaque pause, par numéro (étapes, fils au travail, temps processeur) : une pause longue avec peu de
+          # temps processeur attend le système (disque du journal, mémoire rangée sur le disque, machine partagée), pas Java
+          ETAPE = re.compile(r"\[gc,phases\s*\] GC\((\d+)\)   (Pre Evacuate Collection Set|Merge Heap Roots|Evacuate Collection Set|Post Evacuate Collection Set|Other): ([\d.]+)ms")
+          CPU = re.compile(r"\[gc,cpu\s*\] GC\((\d+)\) User=([\d.]+)s Sys=([\d.]+)s Real=([\d.]+)s")
+          FILS = re.compile(r"\[gc,task\s*\] GC\((\d+)\) Using (\d+) workers of (\d+)")
+          SURV = re.compile(r"\[gc,heap\s*\] GC\((\d+)\) (Survivor|Eden|Old) regions: (\d+)->(\d+)")
+          detail = {}
           pauses, cycles, init = [], [], []
           geants = epuise = 0
           with open(sys.argv[1], encoding="utf-8", errors="replace") as f:
               for l in f:
                   if "[gc,init" in l and len(init) < 20:
                       init.append(l.split("] ", 1)[-1].strip())
+                  m = ETAPE.search(l)
+                  if m:
+                      detail.setdefault(int(m.group(1)), {})[m.group(2).split()[0]] = m.group(3)
+                      continue
+                  m = CPU.search(l)
+                  if m:
+                      detail.setdefault(int(m.group(1)), {})["cpu"] = "User=%s Sys=%s Real=%s" % m.groups()[1:]
+                      continue
+                  m = FILS.search(l)
+                  if m:
+                      detail.setdefault(int(m.group(1)), {})["fils"] = m.group(2)
+                      continue
+                  m = SURV.search(l)
+                  if m:
+                      detail.setdefault(int(m.group(1)), {})[m.group(2)] = m.group(3) + ">" + m.group(4)
+                      continue
                   m = PAUSE.search(l)
                   if m:
-                      pauses.append((float(m["up"]), m["sorte"], int(m["av"]), int(m["ap"]), int(m["tot"]), float(m["ms"])))
+                      pauses.append((float(m["up"]), m["sorte"], int(m["av"]), int(m["ap"]), int(m["tot"]), float(m["ms"]), int(m["n"])))
                       continue
                   m = CYCLE.search(l)
                   if m:
@@ -370,6 +400,11 @@ jobs:
           print("Pauses de 100 ms et plus : %d" % len(longues))
           for p in longues[-15:]:
               print("  %8.0f s  %-60s %6.0f ms  (%d -> %d Mo)" % (p[0], p[1][:60], p[5], p[2], p[3]))
+          print("Détail des 40 dernières pauses jeunes (ms) : préparation / racines / copie / après / reste ; fils ; régions neuves, survivantes, vieilles ; temps processeur (s)")
+          for p in [x for x in pauses if x[1].startswith("Pause Young")][-40:]:
+              d = detail.get(p[6], {})
+              print("  %8.0f s %6.0f ms : %s ; %s fils ; %s" % (p[0], p[5], " / ".join(d.get(k, "?") for k in ("Pre", "Merge", "Evacuate", "Post", "Other")),
+                    d.get("fils", "?"), " ".join("%s %s" % (k, d.get(k, "?")) for k in ("Eden", "Survivor", "Old")) + " ; " + d.get("cpu", "?")))
           if cycles:
               print("Marquages concurrents (à côté du jeu, sans pause) : %d, %.0f ms en moyenne" % (len(cycles), statistics.mean(cycles)))
           print("Pauses complètes (Full GC) : %d ; évacuations ratées (To-space exhausted) : %d ; régions géantes au plus : %d"
