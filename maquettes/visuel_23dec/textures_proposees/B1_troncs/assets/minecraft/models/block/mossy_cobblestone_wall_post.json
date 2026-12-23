@@ -1,0 +1,6 @@
+{
+ "parent": "minecraft:block/template_wall_post",
+ "textures": {
+  "wall": "heralisz_utils:block/ecorces/sombre_mousse"
+ }
+}

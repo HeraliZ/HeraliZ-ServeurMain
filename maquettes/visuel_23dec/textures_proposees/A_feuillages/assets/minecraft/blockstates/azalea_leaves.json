@@ -1,0 +1,66 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "minecraft:block/azalea_leaves"
+   },
+   {
+    "model": "minecraft:block/azalea_leaves",
+    "y": 90
+   },
+   {
+    "model": "minecraft:block/azalea_leaves",
+    "y": 180
+   },
+   {
+    "model": "minecraft:block/azalea_leaves",
+    "y": 270
+   },
+   {
+    "model": "heralisz_utils:block/leaves/azalee_2"
+   },
+   {
+    "model": "heralisz_utils:block/leaves/azalee_2",
+    "y": 90
+   },
+   {
+    "model": "heralisz_utils:block/leaves/azalee_2",
+    "y": 180
+   },
+   {
+    "model": "heralisz_utils:block/leaves/azalee_2",
+    "y": 270
+   },
+   {
+    "model": "heralisz_utils:block/leaves/azalee_3"
+   },
+   {
+    "model": "heralisz_utils:block/leaves/azalee_3",
+    "y": 90
+   },
+   {
+    "model": "heralisz_utils:block/leaves/azalee_3",
+    "y": 180
+   },
+   {
+    "model": "heralisz_utils:block/leaves/azalee_3",
+    "y": 270
+   },
+   {
+    "model": "heralisz_utils:block/leaves/azalee_4"
+   },
+   {
+    "model": "heralisz_utils:block/leaves/azalee_4",
+    "y": 90
+   },
+   {
+    "model": "heralisz_utils:block/leaves/azalee_4",
+    "y": 180
+   },
+   {
+    "model": "heralisz_utils:block/leaves/azalee_4",
+    "y": 270
+   }
+  ]
+ }
+}

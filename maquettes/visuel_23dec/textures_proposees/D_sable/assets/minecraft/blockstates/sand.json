@@ -1,0 +1,15 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "heralisz_utils:block/sol/sable_1"
+   },
+   {
+    "model": "heralisz_utils:block/sol/sable_2"
+   },
+   {
+    "model": "heralisz_utils:block/sol/sable_3"
+   }
+  ]
+ }
+}

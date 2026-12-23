@@ -1,0 +1,6 @@
+{
+ "parent": "minecraft:block/leaves",
+ "textures": {
+  "all": "heralisz_utils:block/leaves/chene_3"
+ }
+}
