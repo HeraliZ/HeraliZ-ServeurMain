@@ -22,6 +22,8 @@ public class HzButton extends AbstractButton {
     private int accent;
     private Look look = Look.OUTLINE;
     private boolean danger;
+    /** Pictogramme a gauche du libelle (fr.heraliz.noyau.client.kit.Pictogrammes), -1 : aucun. */
+    private int picto = -1;
 
     public HzButton(int x, int y, int w, int h, Component label, int accent, Runnable action) {
         super(x, y, w, h, label);
@@ -36,6 +38,12 @@ public class HzButton extends AbstractButton {
 
     public HzButton accent(int rgb) {
         this.accent = rgb & 0xFFFFFF;
+        return this;
+    }
+
+    /** Pictogramme dessine a gauche du libelle. */
+    public HzButton picto(int p) {
+        this.picto = p;
         return this;
     }
 
@@ -97,14 +105,15 @@ public class HzButton extends AbstractButton {
                 Ui.soft(g, x, y, w, h, Ui.argb(accent, (int) (26 + 18 * k)));
                 Ui.softOutline(g, x + 1, y + 1, w - 2, h - 2, Ui.argb(accent, (int) (70 + 80 * k)));
                 int c = Ui.argb(Ui.mix(accent, 0xFFFFFF, 0.25f), 255);
-                Ui.spacedCentered(g, font, label, Ui.SMALL, x + w / 2f, y + (h - 6) / 2f, c, 0.6f);
+                Ui.spacedCentered(g, font, label, Ui.SMALL, x + w / 2f, y + h / 2f - Ui.milieu(9f), c, 0.6f);
             }
             default -> {
                 int fill, edge, text;
                 if (!active) {
-                    fill = Ui.argb(0xFFFFFF, 4);
-                    edge = Ui.argb(0xFFFFFF, 20);
-                    text = Ui.argb(0xFFFFFF, 105);
+                    // eteint mais lisible (23/12 : « presque invisibles ») : on voit ce qu'il fera
+                    fill = Ui.argb(0xFFFFFF, 5);
+                    edge = Ui.argb(look == Look.PRIMARY ? accent : 0xFFFFFF, look == Look.PRIMARY ? 70 : 34);
+                    text = Ui.argb(Ui.MUTED, 190);
                 } else if (look == Look.PRIMARY) {
                     fill = Ui.argb(accent, (int) (46 + 50 * k));
                     edge = Ui.argb(Ui.mix(accent, 0xFFFFFF, 0.3f * k), (int) (185 + 70 * k));
@@ -118,7 +127,13 @@ public class HzButton extends AbstractButton {
                 Ui.softOutline(g, x + 1, y + 1, w - 2, h - 2, edge);
                 if (active && look == Look.PRIMARY) g.fill(x + 2, y + 1, x + w - 2, y + 2, Ui.argb(Ui.mix(accent, 0xFFFFFF, 0.5f), (int) (50 + 60 * k)));
                 if (eclat > 0f) Ui.soft(g, x, y, w, h, Ui.argb(0xFFFFFF, (int) (46 * eclat)));
-                Ui.spacedCentered(g, font, label, Ui.BOLD, x + w / 2f, y + (h - 8) / 2f, text, 1.2f);
+                // libelle (et son pictogramme) centres ensemble ; trop long : espacement resserre, puis coupe avec « … »
+                int dispo = w - 12 - (picto >= 0 ? 14 : 0);
+                float esp = Ui.spacingFit(font, label, Ui.BOLD, 1.2f, 0.2f, dispo);
+                String l = Ui.spacedEllipsis(font, label, Ui.BOLD, esp, dispo);
+                float tw = Ui.spacedWidth(font, l, Ui.BOLD, esp), lx = x + (w - tw + (picto >= 0 ? 14 : 0)) / 2f;
+                if (picto >= 0) fr.heraliz.noyau.client.kit.Pictogrammes.dessiner(g, picto, lx - 14, y + h / 2f - 5f, 10, text);
+                Ui.spaced(g, font, l, Ui.BOLD, lx, y + h / 2f - Ui.milieu(11f), text, esp);
             }
         }
     }

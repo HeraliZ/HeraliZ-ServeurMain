@@ -2,6 +2,10 @@ package fr.heralisz.clans.client.gui.kit;
 
 import fr.heralisz.clans.HeraliszClans;
 import fr.heralisz.clans.client.ClientClans;
+import fr.heralisz.clans.model.Banniere;
+import fr.heraliz.noyau.client.kit.Formes;
+import fr.heraliz.noyau.client.kit.Jauge;
+import fr.heraliz.noyau.client.kit.Pictogrammes;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -36,6 +40,10 @@ public final class Ui {
      * echelle : un montant s'ecrit tout entier dans cette police ({@link #jetonsGlyphe}).
      */
     public static final ResourceLocation GROS = HeraliszClans.id("ui_gros");
+    /** Gras 9 : petites valeurs a lire d'un coup d'oeil (cout, gain, progression). */
+    public static final ResourceLocation SMALL_GRAS = HeraliszClans.id("ui_small_bold");
+    /** Gras 22 avec le glyphe « héral » : solde du clan. */
+    public static final ResourceLocation MONTANT = HeraliszClans.id("ui_montant");
 
     public static final int TEXT = 0xECEEF2, MUTED = 0xA3A9B5, FAINT = 0x7E8591, DANGER = 0xFF6B6B, OK = 0x5FD08A;
     public static final int ACCENT_NEUTRE = 0x6FA8FF, OR = 0xE8C36A, AMBRE = 0xE8B34A;
@@ -52,6 +60,24 @@ public final class Ui {
     /** Couleur d'accent courante : celle du clan du joueur, neutre sinon. */
     public static int accent() {
         return ClientClans.accent();
+    }
+
+    /**
+     * Couleur d'accent des ecrans d'un clan (23/12, « correct mais fade ») : la plus vive des deux couleurs de sa banniere,
+     * eclaircie si elle est trop sombre. Avant, seulement la premiere : une banniere nuit et bleu (celle de depart) donnait
+     * un accent gris, et tout l'ecran avec. Banniere sans vraie couleur (noir, blanc, gris) : le bleu neutre de la charte.
+     */
+    public static int vif(Banniere b) {
+        if (b == null) return ACCENT_NEUTRE;
+        int a = eclat(b.couleurA), z = eclat(b.couleurB);
+        if (Math.max(a, z) < 48) return ACCENT_NEUTRE;
+        return Banniere.lisible(a >= 90 || a >= z ? b.couleurA : b.couleurB);
+    }
+
+    /** Ecart entre la plus forte et la plus faible des trois composantes : 0 = gris, 255 = couleur pure. */
+    private static int eclat(int rgb) {
+        int r = rgb >> 16 & 255, v = rgb >> 8 & 255, b = rgb & 255;
+        return Math.max(r, Math.max(v, b)) - Math.min(r, Math.min(v, b));
     }
 
     /** Joue un son d'interface maison (source UI), rien si le son n'est pas enregistre. */
@@ -122,26 +148,33 @@ public final class Ui {
         return String.format(Locale.ROOT, "%02d/%02d", d.getDayOfMonth(), d.getMonthValue());
     }
 
-    /** Petite pastille ronde-carree (interrupteur) : pleine a l'accent si active, creuse sinon. */
+    /** Case a cocher : pleine a l'accent avec une coche si active, creuse sinon. */
     public static void pastille(GuiGraphics g, int x, int y, int taille, int rgb, boolean active, boolean hover) {
         if (active) {
-            soft(g, x, y, taille, taille, argb(rgb, hover ? 255 : 215));
-            softOutline(g, x + 1, y + 1, taille - 2, taille - 2, argb(mix(rgb, 0xFFFFFF, 0.35f), 200));
+            g.fill(x, y, x + taille, y + taille, argb(rgb, hover ? 255 : 225));
+            Pictogrammes.dessiner(g, Pictogrammes.COCHE, x + 0.5f, y + 0.5f, taille - 1f, 0xFFFFFFFF);
         } else {
-            soft(g, x, y, taille, taille, argb(0xFFFFFF, hover ? 22 : 10));
-            softOutline(g, x + 1, y + 1, taille - 2, taille - 2, argb(0xFFFFFF, hover ? 90 : 40));
+            g.fill(x, y, x + taille, y + taille, argb(0xFFFFFF, hover ? 26 : 8));
+            Formes.bord(Formes.tampon(g), g.pose().last().pose(), x, y, taille, taille, 1f, argb(0xFFFFFF, hover ? 150 : 70));
+            g.flush();
         }
     }
 
-    /** Point d'etat (en ligne / hors ligne) de 5 px. */
+    /** Point d'etat (en ligne / hors ligne) de 5 px, rond. */
     public static void point(GuiGraphics g, int x, int y, int rgb, int alpha) {
-        g.fill(x + 1, y, x + 4, y + 5, argb(rgb, alpha));
-        g.fill(x, y + 1, x + 5, y + 4, argb(rgb, alpha));
+        Formes.disque(Formes.tampon(g), g.pose().last().pose(), x + 2.5f, y + 2.5f, 2.3f, argb(rgb, alpha), Formes.pixel());
+        g.flush();
     }
 
     public static boolean french() {
         String code = Minecraft.getInstance().getLanguageManager().getSelected();
         return code != null && code.startsWith("fr");
+    }
+
+    /** Nombres a l'anglaise (1,240 et 2.48) ; en francais et en russe : 1 240 et 2,48. */
+    private static boolean anglais() {
+        String code = Minecraft.getInstance().getLanguageManager().getSelected();
+        return code == null || code.startsWith("en");
     }
 
     public static MutableComponent lit(String s, ResourceLocation font) {
@@ -173,12 +206,15 @@ public final class Ui {
         float w = 0;
         for (int i = 0; i < s.length(); i = s.offsetByCodePoints(i, 1)) {
             String ch = new String(Character.toChars(s.codePointAt(i)));
-            w += font.width(lit(ch, f)) + spacing;
+            w += font.getSplitter().stringWidth(lit(ch, f)) + spacing;
         }
         return Math.max(0, w - spacing);
     }
 
-    /** Texte en capitales espacees ; x = bord gauche. */
+    /**
+     * Texte en capitales espacees ; x = bord gauche. Lettres avancees de leur largeur exacte (avant : arrondie au point
+     * superieur, l'espacement sautait d'une lettre a l'autre) et chacune posee sur un point de l'ecran.
+     */
     public static void spaced(GuiGraphics g, Font font, String s, ResourceLocation f, float x, float y, int argb, float spacing) {
         String up = s.toUpperCase(Locale.ROOT);
         float cx = x;
@@ -186,14 +222,46 @@ public final class Ui {
             String ch = new String(Character.toChars(up.codePointAt(i)));
             MutableComponent c = lit(ch, f);
             g.pose().pushPose();
-            g.pose().translate(cx, y, 0);
+            placer(g, cx, y);
             // lettres envoyées au tampon, dessinées en une fois après la boucle (g.drawString vidait le tampon a
             // chaque lettre : un appel de dessin par lettre, a chaque image pour les HUD)
             font.drawInBatch(c, 0, 0, argb, false, g.pose().last().pose(), g.bufferSource(), Font.DisplayMode.NORMAL, 0, 15728880);
             g.pose().popPose();
-            cx += font.width(c) + spacing;
+            cx += font.getSplitter().stringWidth(c) + spacing;
         }
         g.flush();
+    }
+
+    // ------------------------------------------------------------------ texte pose sur le milieu de ses capitales
+    /** Taille (fichier .json) d'une police du kit. */
+    public static float taille(ResourceLocation police) {
+        if (police == SMALL || police == SMALL_GRAS) return 9f;
+        if (police == GROS) return 17f;
+        if (police == MONTANT) return 22f;
+        if (police == TITRE) return 14f;
+        return 11f;
+    }
+
+    /** Texte a sa vraie taille, milieu des capitales sur cy ; align -1 gauche, 0 centre, 1 droite. Rend sa largeur. */
+    public static float texte(GuiGraphics g, Font font, Component c, ResourceLocation police, float x, float cy, int argb, int align) {
+        float w = font.getSplitter().stringWidth(c);
+        g.pose().pushPose();
+        placer(g, align > 0 ? x - w : align == 0 ? x - w / 2f : x, cy - milieu(taille(police)));
+        g.drawString(font, c, 0, 0, argb, false);
+        g.pose().popPose();
+        return w;
+    }
+
+    /** Idem, texte brut, opaque, bord gauche en x. */
+    public static float texte(GuiGraphics g, Font font, String s, ResourceLocation police, float x, float cy, int rgb) {
+        return texte(g, font, lit(s, police), police, x, cy, argb(rgb, 255), -1);
+    }
+
+    /** Petites capitales espacees, milieu des capitales sur cy ; align comme {@link #texte}. Rend leur largeur. */
+    public static float caps(GuiGraphics g, Font font, String s, float x, float cy, int rgb, float espace, int align) {
+        float w = spacedWidth(font, s.toUpperCase(Locale.ROOT), SMALL, espace);
+        spaced(g, font, s, SMALL, align > 0 ? x - w : align == 0 ? x - w / 2f : x, cy - milieu(9f), argb(rgb, 255), espace);
+        return w;
     }
 
     public static void spacedCentered(GuiGraphics g, Font font, String s, ResourceLocation f, float cx, float y, int argb, float spacing) {
@@ -307,15 +375,13 @@ public final class Ui {
         int w = (int) spacedWidth(font, texte.toUpperCase(Locale.ROOT), SMALL, 0.6f) + 10, h = 11;
         soft(g, x, y, w, h, argb(rgb, 34));
         softOutline(g, x + 1, y + 1, w - 2, h - 2, argb(rgb, 90));
-        spaced(g, font, texte, SMALL, x + 5, y + 2.5f, argb(mix(rgb, 0xFFFFFF, 0.3f), 255), 0.6f);
+        spaced(g, font, texte, SMALL, x + 5, y + 5.5f - milieu(9f), argb(mix(rgb, 0xFFFFFF, 0.3f), 255), 0.6f);
         return w;
     }
 
-    /** Barre de progression fine : piste blanche a 10 %, remplissage de la couleur. ratio 0..1. */
+    /** Barre de progression aux bouts ronds, sans animation (animee : {@link Jauge}, gardee par l'ecran). ratio 0..1. */
     public static void bar(GuiGraphics g, int x, int y, int w, int h, float ratio, int rgb) {
-        g.fill(x, y, x + w, y + h, argb(0xFFFFFF, 22));
-        int fw = Math.round(w * Math.max(0, Math.min(1, ratio)));
-        if (fw > 0) g.fill(x, y, x + fw, y + h, argb(rgb, 235));
+        Jauge.tracer(g, x, y, w, h, ratio, rgb);
     }
 
     /** Tuile de statistique : gros chiffre en gras + legende en petites capitales espacees atténuees, sur verre leger. */
@@ -336,6 +402,60 @@ public final class Ui {
         g.drawString(font, in(valeur, GROS), 0, 0, argb(TEXT, 255), false);
         g.pose().popPose();
         spaced(g, font, legende, SMALL, x + 10, y + h - 13, argb(MUTED, 255), 0.8f);
+    }
+
+    /**
+     * Tuile avec son pictogramme (23/12) : carre teinte a gauche, valeur en gras 17, legende en petites capitales dessous.
+     * On reconnait la statistique avant de lire. Hauteur conseillee : 32. {@code police} : {@link #GROS}, ou {@link #BOLD}
+     * pour une valeur trop longue ({@link #ajuster}).
+     */
+    public static void tuile(GuiGraphics g, Font font, int x, int y, int w, int h, int picto, int teinte, ResourceLocation police, Component valeur,
+                             int couleur, String legende) {
+        carte(g, x, y, w, h, false);
+        ecusson(g, picto, x + 7, y + (h - 20) / 2, 20, teinte);
+        texte(g, font, in(valeur, police), police, x + 35, y + h / 2f - 4.5f, argb(couleur, 255), -1);
+        String l = spacedEllipsis(font, legende, SMALL, 0.8f, w - 35 - 6);
+        caps(g, font, l, x + 35, y + h / 2f + 8.5f, MUTED, 0.8f, -1);
+    }
+
+    /** {@link #GROS} si la valeur y tient dans {@code max}, sinon {@link #BOLD}. */
+    public static ResourceLocation ajuster(Font font, Component enGros, int max) {
+        return font.width(enGros) <= max ? GROS : BOLD;
+    }
+
+    /** Carte posee sur le verre : fond a peine plus clair, contour fin ; plus claire au survol quand on peut cliquer dessus. */
+    public static void carte(GuiGraphics g, int x, int y, int w, int h, boolean survol) {
+        soft(g, x, y, w, h, argb(0xFFFFFF, survol ? 20 : 10));
+        softOutline(g, x + 1, y + 1, w - 2, h - 2, argb(0xFFFFFF, survol ? 70 : 20));
+    }
+
+    /** Pictogramme dans son carre teinte (cote {@code c}, pictogramme a 60 %). */
+    public static void ecusson(GuiGraphics g, int picto, int x, int y, int c, int teinte) {
+        soft(g, x, y, c, c, argb(teinte, 36));
+        float t = Math.round(c * 0.6f), d = (c - t) / 2f;
+        Pictogrammes.dessiner(g, picto, x + d, y + d, t, argb(mix(teinte, 0xFFFFFF, 0.15f), 255));
+    }
+
+    /** Debut d'un fondu d'apparition : tout ce qui suit est dessine a l'opacite k (0..1). Rend l'opacite d'avant. */
+    public static float fonduDebut(GuiGraphics g, float k) {
+        float[] c = com.mojang.blaze3d.systems.RenderSystem.getShaderColor();
+        float avant = c[3];
+        if (k < 1f) g.setColor(c[0], c[1], c[2], avant * Math.max(0f, k));
+        return avant;
+    }
+
+    /** Fin du fondu ouvert par {@link #fonduDebut}. */
+    public static void fonduFin(GuiGraphics g, float avant) {
+        float[] c = com.mojang.blaze3d.systems.RenderSystem.getShaderColor();
+        if (c[3] != avant) g.setColor(c[0], c[1], c[2], avant);
+    }
+
+    /** Liste vide (charte du 23/12) : pictogramme, phrase courte, et ce qu'il faut faire (facultatif), centres sur (cx, cy). */
+    public static void vide(GuiGraphics g, Font font, int picto, String phrase, String aide, float cx, float cy, int maxw) {
+        boolean deux = aide != null && !aide.isEmpty();
+        Pictogrammes.dessiner(g, picto, cx - 11, cy - (deux ? 27 : 22), 22, argb(FAINT, 255));
+        texte(g, font, lit(ellipsis(font, phrase, BOLD, maxw), BOLD), BOLD, cx, cy + (deux ? 5 : 10), argb(TEXT, 255), 0);
+        if (deux) texte(g, font, lit(ellipsis(font, aide, SMALL, maxw), SMALL), SMALL, cx, cy + 18, argb(MUTED, 255), 0);
     }
 
     /** Milieu des capitales sous le point de dessin, polices DM Sans du mod (decalage 1) : taille x 0,49309 - 1. */
@@ -465,10 +585,10 @@ public final class Ui {
     }
 
     // ------------------------------------------------------------------ formats
-    /** Nombre avec separateur de milliers (espace fine en francais, virgule en anglais) : 12 450. */
+    /** Nombre avec separateur de milliers (espace fine en francais et en russe, virgule en anglais) : 12 450. */
     public static String nombre(long v) {
         String s = String.format(Locale.ROOT, "%,d", v);
-        return french() ? s.replace(',', ' ') : s;
+        return anglais() ? s : s.replace(',', ' ');
     }
 
     /** Montant avec symbole : « 12 450 $ ». */
@@ -481,10 +601,10 @@ public final class Ui {
         return (v >= 0 ? "+" : "-") + nombre(Math.abs(v)) + " " + symbole;
     }
 
-    /** Ratio a 2 decimales (virgule en francais) : 2,31. */
+    /** Ratio a 2 decimales (virgule en francais et en russe) : 2,31. */
     public static String ratio(double v) {
         String s = String.format(Locale.ROOT, "%.2f", v);
-        return french() ? s.replace('.', ',') : s;
+        return anglais() ? s : s.replace('.', ',');
     }
 
     /** Pourcentage lisible : 50, 12,5, 3,33, 0,25, 0,005 (virgule en francais). */
@@ -498,7 +618,7 @@ public final class Ui {
             s = s.replaceAll("0+$", "");
             if (s.endsWith(".")) s = s.substring(0, s.length() - 1);
         }
-        if (french()) s = s.replace('.', ',');
+        if (!anglais()) s = s.replace('.', ',');
         return s + " %";
     }
 
@@ -538,7 +658,7 @@ public final class Ui {
         softOutline(g, x + 1, y + 1, CROIX - 2, CROIX - 2, argb(0xFFFFFF, survol ? 130 : 40));
         Component c = lit("\u00D7", TITRE);
         g.pose().pushPose();
-        g.pose().translate(x + CROIX / 2f - font.width(c) / 2f, y + CROIX / 2f - 5.15f, 0);
+        g.pose().translate(x + CROIX / 2f - 3.11f, y + CROIX / 2f - 6.55f, 0); // milieu exact du dessin de « × » (mesuré)
         g.drawString(font, c, 0, 0, argb(survol ? 0xFFFFFF : MUTED, 255), false);
         g.pose().popPose();
     }

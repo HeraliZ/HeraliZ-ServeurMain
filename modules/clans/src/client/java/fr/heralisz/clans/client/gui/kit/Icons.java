@@ -30,8 +30,9 @@ public final class Icons {
         int u = (index % COLONNES) * TAILLE, v = (index / COLONNES) * TAILLE;
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
-        g.setColor(((rgb >> 16) & 255) / 255f, ((rgb >> 8) & 255) / 255f, (rgb & 255) / 255f, Math.max(0, Math.min(255, alpha)) / 255f);
+        float fondu = RenderSystem.getShaderColor()[3];                     // fondu d'apparition en cours : garde
+        g.setColor(((rgb >> 16) & 255) / 255f, ((rgb >> 8) & 255) / 255f, (rgb & 255) / 255f, Math.max(0, Math.min(255, alpha)) / 255f * fondu);
         g.blit(PLANCHE, x, y, taille, taille, u, v, TAILLE, TAILLE, LARGEUR, HAUTEUR);
-        g.setColor(1, 1, 1, 1);
+        g.setColor(1, 1, 1, fondu);
     }
 }

@@ -177,6 +177,7 @@ public class HzField extends AbstractWidget {
         boolean focus = isFocused();
         boolean err = !erreur.isEmpty();
         g.fill(x, y, x + w, y + h, Ui.argb(0x000000, !active ? 50 : focus ? 150 : isHovered ? 110 : 80));
+        if (active) Ui.softOutline(g, x + 1, y + 1, w - 2, h - 2, Ui.argb(0xFFFFFF, isHovered || focus ? 48 : 28));
         g.fill(x, y + h - 1, x + w, y + h, err ? Ui.argb(Ui.DANGER, 220) : Ui.argb(0xFFFFFF, isHovered ? 80 : 44));
         long m = net.minecraft.Util.getMillis();
         float dt = Math.min(0.1f, (m - vu) / 1000f);

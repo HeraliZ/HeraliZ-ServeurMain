@@ -9,8 +9,6 @@ import fr.heralisz.clans.client.gui.kit.Echelle;
 import fr.heralisz.clans.client.gui.kit.HzArea;
 import fr.heralisz.clans.client.gui.kit.HzButton;
 import fr.heralisz.clans.client.gui.kit.HzField;
-import fr.heralisz.clans.client.gui.kit.HzIcon;
-import fr.heralisz.clans.client.gui.kit.Icons;
 import fr.heralisz.clans.client.gui.kit.Ui;
 import fr.heralisz.clans.model.Banniere;
 import fr.heralisz.clans.model.Clan;
@@ -32,19 +30,22 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Fondation d'un clan (panneau 520 x 300, echelle forcee) : a gauche l'apercu vivant de la banniere (fanion 120 x 160,
+ * Fondation d'un clan (panneau 520 x 288, echelle forcee) : a gauche l'apercu vivant de la banniere (fanion 120 x 160,
  * clic = atelier) avec le nom et le tag saisis ; a droite TAG, NOM, DESCRIPTION, puis BANNIERE : une rangee de 8
  * modeles (vignettes cliquables, 2 pages : molette ou points) et « PERSONNALISER » qui ouvre l'{@link AtelierScreen}
- * (« VALIDER » y rend la banniere ici). Validations en ligne (regles de {@link Clan}), cout affiche, bouton PRIMARY
- * « FONDER LE CLAN » -> CreerClanC2S ; les erreurs du serveur arrivent en bandeau discret au-dessus du bouton
- * ({@link #erreurServeur}). La saisie survit a l'aller-retour dans l'atelier (meme instance d'ecran).
+ * (« VALIDER » y rend la banniere ici). Validations en ligne (regles de {@link Clan}). Au pied (23/12) : le cout et ce que le
+ * joueur a, en grand (rouge s'il en manque), et « FONDER LE CLAN » en dore -> CreerClanC2S ; les erreurs du serveur arrivent
+ * en bandeau discret au-dessus du bouton ({@link #erreurServeur}). La saisie survit a l'aller-retour dans l'atelier (meme
+ * instance d'ecran).
  */
 public class ClanCreateScreen extends Screen {
     /** Rangee de modeles (decalages depuis le coin du panneau ; colonne de droite a x = 208). */
-    public static final int DROITE_X = 208, MODELES_TITRE_Y = 110, MODELES_Y = 122, MODELE_W = 34, MODELE_H = 50, MODELE_PAS = 37,
-            MODELES_PAGE = 8, POINTS_Y = 177, PERSONNALISER_Y = 190, PERSONNALISER_W = 150;
+    public static final int DROITE_X = 208, MODELES_TITRE_Y = 137, MODELES_Y = 149, MODELE_W = 34, MODELE_H = 50, MODELE_PAS = 37,
+            MODELES_PAGE = 8, POINTS_Y = 203, PERSONNALISER_Y = 216, PERSONNALISER_W = 150;
+    /** Filet du pied, et bas de la carte de l'apercu. */
+    private static final int PIED_Y = 246, CARTE_BAS = 236;
     /** Apercu (fanion 120 x 160) : coin depuis le coin du panneau. */
-    public static final int APERCU_X = 44, APERCU_Y = 40, APERCU_W = 120, APERCU_H = 160;
+    public static final int APERCU_X = 44, APERCU_Y = 44, APERCU_W = 120, APERCU_H = 160;
     @Nullable
     private final Screen retour;
     private Banniere b;
@@ -101,14 +102,13 @@ public class ClanCreateScreen extends Screen {
     protected void init() {
         Echelle.forcer(this);
         pw = Math.min(520, width - 32);
-        ph = Math.min(300, height - 24);
+        ph = Math.min(288, height - 24);
         px = (width - pw) / 2;
         py = (height - ph) / 2;
-        int accent = b.accent();
+        int accent = Ui.vif(b);
         int rx = px + DROITE_X, rw = pw - DROITE_X - 16;
-        addRenderableWidget(new HzIcon(px + pw - 24, py + 9, 12, Icons.CROIX, Component.translatable("gui.fermer"), this::onClose));
         // TAG et NOM sont cote a cote : leurs erreurs partagent une seule ligne sous la rangee (voir render)
-        tag = new HzField(rx, py + 22, 60, 16, Clan.TAG_MAX, HzField.TAG).accent(accent).remplacerAuFocus(false).erreurVisible(false)
+        tag = new HzField(rx, py + 49, 60, 18, Clan.TAG_MAX, HzField.TAG).accent(accent).remplacerAuFocus(false).erreurVisible(false)
                 .placeholder(Component.translatable("gui.creation.tag_invite").getString());
         tag.transform(s -> s.toUpperCase(Locale.ROOT));
         tag.setValue(tagV);
@@ -118,7 +118,7 @@ public class ClanCreateScreen extends Screen {
         });
         if (!tagV.isEmpty()) tag.setErreur(cle(Clan.validerTag(tagV)));
         addRenderableWidget(tag);
-        nom = new HzField(rx + 72, py + 22, rw - 72, 16, Clan.NOM_MAX, HzField.TOUT).accent(accent).remplacerAuFocus(false).erreurVisible(false)
+        nom = new HzField(rx + 72, py + 49, rw - 72, 18, Clan.NOM_MAX, HzField.TOUT).accent(accent).remplacerAuFocus(false).erreurVisible(false)
                 .placeholder(Component.translatable("gui.creation.nom_invite").getString());
         nom.setValue(nomV);
         nom.setResponder(v -> {
@@ -127,7 +127,7 @@ public class ClanCreateScreen extends Screen {
         });
         if (!nomV.isEmpty()) nom.setErreur(cle(Clan.validerNom(nomV)));
         addRenderableWidget(nom);
-        desc = new HzArea(rx, py + 60, rw, 36, Clan.DESC_MAX, Clan.DESC_LIGNES).accent(accent)
+        desc = new HzArea(rx, py + 91, rw, 36, Clan.DESC_MAX, Clan.DESC_LIGNES).accent(accent)
                 .placeholder(Component.translatable("gui.creation.desc_invite").getString());
         desc.setValue(descV);
         desc.setResponder(v -> {
@@ -140,7 +140,7 @@ public class ClanCreateScreen extends Screen {
         reprendre = addRenderableWidget(new HzButton(rx + PERSONNALISER_W + 10, py + PERSONNALISER_Y, rw - PERSONNALISER_W - 10, 18,
                 Component.translatable("gui.creation.reprendre"), accent, this::reprendre).look(HzButton.Look.LINK));
         majReprendre();
-        valider =new HzButton(rx + rw - 130, py + ph - 16 - 18, 130, 18, Component.translatable("gui.fonder_le_clan"), accent, this::valider)
+        valider = new HzButton(rx + rw - 160, py + PIED_Y + 10, 160, 22, Component.translatable("gui.fonder_le_clan"), Ui.OR, this::valider)
                 .look(HzButton.Look.PRIMARY);
         addRenderableWidget(valider);
         titreBanniere = Component.translatable("gui.creation.banniere_modeles").getString();
@@ -181,8 +181,7 @@ public class ClanCreateScreen extends Screen {
     private void changerBanniere(Banniere n) {
         b = n;
         // l'accent suit la couleur A : on le propage sans reconstruire (les champs gardent leur focus)
-        int accent = b.accent();
-        valider.accent(accent);
+        int accent = Ui.vif(b);
         personnaliser.accent(accent);
         reprendre.accent(accent);
         tag.accent(accent);
@@ -216,7 +215,7 @@ public class ClanCreateScreen extends Screen {
     }
 
     /** Solde personnel si on le connait (snapshot, ou mod economie par reflexion), -1 sinon. */
-    private long soldePerso() {
+    static long soldePerso() {
         ClanSnapshot s = ClientClans.snapshot();
         if (s != null) return s.monSolde();
         if (!Ui.economiePresente()) return -1;
@@ -251,31 +250,30 @@ public class ClanCreateScreen extends Screen {
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         Ui.fond(g, width, height);
         Ui.glass(g, px, py, pw, ph);
-        int accent = b.accent();
+        int accent = Ui.vif(b);
         infos.clear();
-        // titre
-        Ui.spaced(g, font, title.getString(), Ui.BOLD, px + Ui.MARGE, py + 11, Ui.argb(Ui.TEXT, 255), 1.6f);
-        // filet sous le titre limite a la colonne de gauche : a droite, les champs TAG / NOM sont a la meme hauteur
-        Ui.hairline(g, px + 8, px + DROITE_X - 12, py + 28, 0xFFFFFF, 40, true, true);
+        Ui.titre(g, font, title.getString(), px + Ui.MARGE, py + 9);
+        Ui.hairline(g, px + 8, px + pw - 8, py + 28, 0xFFFFFF, 40, true, true);
         // apercu vivant (texture de travail unique : pas une texture par modele essaye) ; clic = atelier
         int bx = px + APERCU_X, by = py + APERCU_Y;
         boolean survolApercu = dans(mouseX, mouseY, bx, by, APERCU_W, APERCU_H);
-        Ui.soft(g, px + 16, py + 36, 176, ph - 52, Ui.argb(0xFFFFFF, survolApercu ? 9 : 5));
-        Ui.softOutline(g, px + 17, py + 37, 174, ph - 54, survolApercu ? Ui.argb(accent, 120) : Ui.argb(0xFFFFFF, 10));
+        Ui.carte(g, px + 16, py + 36, 176, CARTE_BAS - 36, survolApercu);
+        if (survolApercu) Ui.softOutline(g, px + 17, py + 37, 174, CARTE_BAS - 38, Ui.argb(accent, 170));
         BannerArt.drawVivante(g, b, bx, by, APERCU_W, APERCU_H);
         String n = nomV.isBlank() ? Component.translatable("gui.creation.nom_apercu").getString() : Clan.nettoyer(nomV);
         String t = tagV.isBlank() ? "" : "[" + tagV.toUpperCase(Locale.ROOT) + "]";
-        Ui.centered(g, font, Ui.lit(Ui.ellipsis(font, n, Ui.BOLD, 160), Ui.BOLD), px + 104, by + 170, Ui.argb(nomV.isBlank() ? Ui.FAINT : Ui.TEXT, 255));
-        if (!t.isEmpty()) Ui.centered(g, font, Ui.lit(t, Ui.FONT), px + 104, by + 182, Ui.argb(Ui.MUTED, 255));
+        Ui.texte(g, font, Ui.lit(Ui.ellipsis(font, n, Ui.BOLD, 160), Ui.BOLD), Ui.BOLD, px + 104, by + (t.isEmpty() ? 176 : 171),
+                Ui.argb(nomV.isBlank() ? Ui.MUTED : Ui.TEXT, 255), 0);
+        if (!t.isEmpty()) Ui.texte(g, font, Ui.lit(t, Ui.FONT), Ui.FONT, px + 104, by + 183, Ui.argb(accent, 255), 0);
         // 18/11 : plus de « Cliquer pour personnaliser » au survol (le cadre s'allume à l'accent, c'est assez clair)
         // libelles de droite
         int rx = px + DROITE_X, rw = pw - DROITE_X - 16;
-        Ui.spaced(g, font, Component.translatable("gui.creation.tag").getString(), Ui.SMALL, rx, py + 14, Ui.argb(Ui.MUTED, 255), 1.0f);
-        Ui.spaced(g, font, Component.translatable("gui.creation.nom").getString(), Ui.SMALL, rx + 72, py + 14, Ui.argb(Ui.MUTED, 255), 1.0f);
-        Ui.spaced(g, font, Component.translatable("gui.creation.description").getString(), Ui.SMALL, rx, py + 52, Ui.argb(Ui.MUTED, 255), 1.0f);
+        Ui.caps(g, font, Component.translatable("gui.creation.tag").getString(), rx, py + 42, Ui.MUTED, 1.0f, -1);
+        Ui.caps(g, font, Component.translatable("gui.creation.nom").getString(), rx + 72, py + 42, Ui.MUTED, 1.0f, -1);
+        Ui.caps(g, font, Component.translatable("gui.creation.description").getString(), rx, py + 84, Ui.MUTED, 1.0f, -1);
         // une seule ligne d'erreur sous la rangee TAG · NOM : celle du tag d'abord (les deux filets restent rouges)
         String e = !tag.getErreur().isEmpty() ? tag.getErreur() : nom.getErreur();
-        if (!e.isEmpty()) g.drawString(font, Ui.lit(Ui.ellipsis(font, e, Ui.SMALL, rw), Ui.SMALL), rx, py + 40, Ui.argb(Ui.DANGER, 255), false);
+        if (!e.isEmpty()) Ui.texte(g, font, Ui.ellipsis(font, e, Ui.SMALL, rw), Ui.SMALL, rx, py + 73, Ui.DANGER);
         // banniere : rangee de modeles + pagination
         Ui.section(g, font, titreBanniere, rx, py + MODELES_TITRE_Y, rw);
         List<Modeles.Modele> modeles = Modeles.tous();
@@ -297,20 +295,17 @@ public class ClanCreateScreen extends Screen {
             for (int p = 0; p < np; p++) {
                 int dx = x0 + p * 10;
                 boolean survol = dans(mouseX, mouseY, dx - 2, py + POINTS_Y - 2, 9, 9);
-                Ui.soft(g, dx, py + POINTS_Y, 5, 5, p == page ? Ui.argb(accent, 255) : Ui.argb(0xFFFFFF, survol ? 120 : 45));
+                Ui.point(g, dx, py + POINTS_Y, p == page ? accent : 0xFFFFFF, p == page ? 255 : survol ? 150 : 70);
             }
         }
         // 18/11 : plus de « formes, emblèmes, calques » à droite de PERSONNALISER (la place reste au lien REPRENDRE)
-        // pied : cout
-        int fy = py + ph - 16 - 18;
-        long solde = soldePerso();
-        Component c = Ui.jetons(cout(), Ui.SMALL);
-        g.drawString(font, Ui.in(Component.translatable("gui.cout", c), Ui.SMALL), rx, fy + 2, Ui.argb(Ui.MUTED, 255), false);
-        if (solde >= 0) {
-            boolean ok = solde >= cout();
-            g.drawString(font, Ui.in(Component.translatable("gui.vous_avez", Ui.jetons(solde, Ui.SMALL)), Ui.SMALL), rx, fy + 11,
-                    Ui.argb(ok ? Ui.FAINT : Ui.DANGER, 255), false);
-        }
+        // pied : ce que ca coute, ce que le joueur a
+        int fy = py + PIED_Y + 10;
+        Ui.hairline(g, px + 8, px + pw - 8, py + PIED_Y, 0xFFFFFF, 34, true, true);
+        long solde = soldePerso(), cout = cout();
+        montant(g, "gui.creation.cout", cout, px + 16, fy, Ui.OR);
+        if (solde >= 0) montant(g, "gui.creation.vous_avez", solde, px + 16 + 96, fy, solde >= cout ? Ui.TEXT : Ui.DANGER);
+        Ui.croix(g, font, px + pw - 22, py + 8, Ui.surCroix(mouseX, mouseY, px + pw - 22, py + 8));
         super.render(g, mouseX, mouseY, partialTick);
         // bandeau d'erreur serveur : au-dessus du bouton de validation (la rangee TAG · NOM a deja sa ligne d'erreur)
         if (!erreur.isEmpty()) {
@@ -319,13 +314,19 @@ public class ClanCreateScreen extends Screen {
             else {
                 int a = age > 5000 ? (int) (255 * (6000 - age) / 1000f) : 255;
                 int wTxt = font.width(Ui.lit(erreur, Ui.SMALL)) + 16;
-                int ex = px + pw - 16 - Math.min(wTxt, rw), ey = fy - 20;
+                int ex = px + pw - 16 - Math.min(wTxt, rw), ey = fy - 28;
                 Ui.soft(g, ex, ey, Math.min(wTxt, rw), 14, Ui.argb(Ui.DANGER, Math.min(a, 40)));
                 g.fill(ex, ey, ex + 2, ey + 14, Ui.argb(Ui.DANGER, a));
                 g.drawString(font, Ui.lit(Ui.ellipsis(font, erreur, Ui.SMALL, rw - 16), Ui.SMALL), ex + 8, ey + 3, Ui.argb(Ui.DANGER, Math.max(a, 4)), false);
             }
         }
         if (!infos.isEmpty()) Ui.tooltip(g, font, infos, mouseX, mouseY, accent);
+    }
+
+    /** Legende en petites capitales et montant en gras 17 dessous. */
+    private void montant(GuiGraphics g, String cle, long v, int x, int y, int rgb) {
+        Ui.caps(g, font, Component.translatable(cle).getString(), x, y + 3, Ui.MUTED, 0.8f, -1);
+        Ui.texte(g, font, Ui.jetonsGlyphe(v, Ui.GROS), Ui.GROS, x, y + 16, Ui.argb(rgb, 255), -1);
     }
 
     private static boolean dans(double mx, double my, int x, int y, int w, int h) {
@@ -335,6 +336,10 @@ public class ClanCreateScreen extends Screen {
     // ------------------------------------------------------------------ evenements
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
+        if (button == 0 && Ui.surCroix(mx, my, px + pw - 22, py + 8)) {
+            onClose();
+            return true;
+        }
         if (super.mouseClicked(mx, my, button)) return true;
         if (button != 0) return false;
         int rx = px + DROITE_X;

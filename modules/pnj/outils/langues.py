@@ -108,7 +108,7 @@ TEXTES = {
     "gui.heraliz_quetes.recycleur.herals_un": ("+ 1 héral sur ton compte", "+ 1 heral to your account", "+ 1 герал на счёт"),
     # 27/10 : un paquet incomplet se recycle aussi, chances au prorata (règle du propriétaire)
     "gui.heraliz_quetes.recycleur.paquet": ("Paquet de %s", "Pack of %s", "Пачка из %s"),
-    "gui.heraliz_quetes.recycleur.paquet_partiel": ("%s sur %s : moins de chances", "%s of %s: lower odds", "%s из %s: шансы ниже"),
+    "gui.heraliz_quetes.recycleur.paquet_partiel": ("%s sur %s", "%s of %s", "%s из %s"),
     "gui.heraliz_quetes.recycleur.etat_objet": ("état %s %%", "condition %s %%", "состояние %s %%"),
     "gui.heraliz_quetes.recycleur.etat.0": ("Se recycle", "Recyclable", "Перерабатывается"),
     "gui.heraliz_quetes.recycleur.etat.1": ("Ne se recycle pas", "Not recyclable", "Не перерабатывается"),
@@ -459,6 +459,7 @@ TEXTES = {
     "gui.heraliz_quetes.marchand.acheter": ("ACHETER", "BUY", "КУПИТЬ"),
     "gui.heraliz_quetes.marchand.inventaire": ("VOTRE INVENTAIRE", "YOUR INVENTORY", "ВАШ ИНВЕНТАРЬ"),
     "gui.heraliz_quetes.marchand.a_vendre": ("À VENDRE", "TO SELL", "НА ПРОДАЖУ"),
+    "gui.heraliz_quetes.marchand.choisis": ("Clique ce que tu veux vendre", "Click what you want to sell", "Нажми на то, что продаёшь"),
     "gui.heraliz_quetes.marchand.total": ("Total", "Total", "Итого"),
     "gui.heraliz_quetes.marchand.vendre": ("Vendre la sélection", "Sell selection", "Продать выбранное"),
     "gui.heraliz_quetes.marchand.tout": ("Tout vendre", "Sell everything", "Продать всё"),

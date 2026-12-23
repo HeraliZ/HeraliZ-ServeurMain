@@ -10,7 +10,8 @@ import net.minecraft.network.chat.Component;
 
 /**
  * Bouton-icone (croix de fermeture, chevrons...) : une icone de la planche, attenuee au repos, blanche au survol avec
- * un leger disque de fond. Le libelle sert d'infobulle et de narration.
+ * un leger disque de fond ; la croix est celle de la charte ({@link Ui#croix}, taille {@link Ui#CROIX}). Le libelle sert
+ * d'infobulle et de narration.
  */
 public class HzIcon extends AbstractButton {
     private final int icone;
@@ -43,6 +44,10 @@ public class HzIcon extends AbstractButton {
     protected void renderWidget(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         boolean hover = active && isHovered;
         int t = getWidth();
+        if (icone == Icons.CROIX) {
+            Ui.croix(g, net.minecraft.client.Minecraft.getInstance().font, getX() + (t - Ui.CROIX) / 2, getY() + (t - Ui.CROIX) / 2, hover);
+            return;
+        }
         if (hover) Ui.soft(g, getX() - 2, getY() - 2, t + 4, t + 4, Ui.argb(0xFFFFFF, 18));
         Icons.draw(g, icone, getX(), getY(), t, hover ? couleurSurvol : couleur, active ? 255 : 90);
     }

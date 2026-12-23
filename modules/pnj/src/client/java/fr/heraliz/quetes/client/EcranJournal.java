@@ -5,6 +5,9 @@ import fr.heraliz.quetes.client.kit.Echelle;
 import fr.heraliz.quetes.client.kit.SonsUi;
 import fr.heraliz.quetes.client.kit.Ui;
 import fr.heraliz.quetes.reseau.Reseau;
+import fr.heraliz.noyau.client.kit.Anim;
+import fr.heraliz.noyau.client.kit.Jauge;
+import fr.heraliz.noyau.client.kit.Pictogrammes;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -18,8 +21,10 @@ import net.minecraft.util.Mth;
 import org.joml.Matrix4f;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 /**
  * Journal des quêtes (/quetes ou touche J), refait le 25/10 d'après la maquette validée
@@ -34,11 +39,17 @@ import java.util.Locale;
  * 18/11 (retour du propriétaire : « pas besoin d'avoir autant de texte, c'est très intuitif ») : plus de pied avec les
  * touches (le panneau perd sa bande du bas : 320 -> 310, même hauteur que les quêtes du jour) ni de phrases d'état vide en
  * double ; reste seulement, quand on n'a aucune quête, qui aller voir.
+ * <p>
+ * 23/12 : sans aucune quête, un petit panneau (qui aller voir, et le bouton des quêtes du jour) au lieu de deux grands cadres
+ * vides ; croix de la charte ; barres de réputation et d'étapes épaissies, étapes en texte 11, cadeau devant la récompense ;
+ * la ligne choisie glisse, les boutons s'éclairent en douceur.
  */
 public final class EcranJournal extends Screen {
     private static final ResourceLocation TITRE = new ResourceLocation("heraliz_quetes", "ui_titre"),
             PETIT_GRAS = new ResourceLocation("heraliz_quetes", "ui_small_bold"), MICRO = new ResourceLocation("heraliz_quetes", "ui_micro");
-    private static final int LARGEUR = 560, HAUTEUR = 310, ENTETE = 44, MARGE = 16, LISTE = 172, LIGNE = 34, ECART = 4;
+    private static final int LARGEUR = 560, HAUTEUR = 310, ENTETE = 44, MARGE = 16, LISTE = 172, LIGNE = 38, ECART = 4;
+    /** Panneau sans aucune quête ; hauteur d'une étape. */
+    private static final int VIDE_L = 320, VIDE_H = 156, ETAPE = 15;
     private static final int BLANC = 0xFFFFFF;
     /** Couleurs des avatars des personnages (Varga : or). */
     private static final int[] TEINTES = {Ui.ACCENT_NEUTRE, Ui.OK, 0xC792EA, 0xFF8A65, 0x4FD1C5, Ui.OR};
@@ -59,6 +70,10 @@ public final class EcranJournal extends Screen {
     }
 
     private final List<Bouton> boutons = new ArrayList<>();
+    /** Temps réel : ligne choisie qui glisse (position dans la liste) et survol des boutons, un par nom. */
+    private final Anim.Horloge horloge = new Anim.Horloge();
+    private final Map<String, float[]> survols = new HashMap<>();
+    private float dt, glisse = -1;
 
     private EcranJournal(Reseau.Journal j) {
         super(Component.translatable("gui.heraliz_quetes.journal"));
@@ -75,6 +90,7 @@ public final class EcranJournal extends Screen {
             e.j = j;
             e.choix = 0;
             for (int i = 0; i < j.pnj().size(); i++) if (j.pnj().get(i).id().equals(id)) e.choix = i;
+            e.cadrer();
         } else if (j.ouvrir()) {
             SonsUi.ouvrir(0.6F);
             mc.setScreen(new EcranJournal(j));
@@ -88,10 +104,23 @@ public final class EcranJournal extends Screen {
     @Override
     protected void init() {
         Echelle.forcer(this, LARGEUR, HAUTEUR);
-        pw = Math.min(LARGEUR, width - 16);
-        ph = Math.min(HAUTEUR, height - 16);
+        cadrer();
+    }
+
+    /** Taille du panneau selon le contenu : petit tant qu'on n'a de quête chez personne. */
+    private void cadrer() {
+        boolean vide = j.pnj().isEmpty();
+        pw = Math.min(vide ? VIDE_L : LARGEUR, width - 16);
+        ph = Math.min(vide ? VIDE_H : HAUTEUR, height - 16);
         px = (width - pw) / 2;
         py = (height - ph) / 2;
+    }
+
+    /** Survol d'un bouton, de 0 à 1, en temps réel (même rythme à 30 et à 240 images par seconde). */
+    private float chaud(String cle, boolean dessus) {
+        float[] v = survols.computeIfAbsent(cle, k -> new float[1]);
+        v[0] = Anim.lisser(v[0], dessus ? 1f : 0f, dt, 16f);
+        return v[0];
     }
 
     @Override
@@ -154,7 +183,7 @@ public final class EcranJournal extends Screen {
     }
 
     private int cartesHaut() {
-        return haut() + 20;
+        return haut() + 24;
     }
 
     private int cartesBas() {
@@ -164,6 +193,11 @@ public final class EcranJournal extends Screen {
     // ------------------------------------------------------------------ souris
     @Override
     public boolean mouseClicked(double mx, double my, int b) {
+        if (b == 0 && Ui.surCroix(mx, my, px + pw - 22, py + 8)) {
+            SonsUi.clic(0.6F);
+            onClose();
+            return true;
+        }
         int x0 = px + MARGE;
         for (int i = 0; my >= listeHaut() && my < listeBas() && i < j.pnj().size(); i++) {
             int y = ligneY(i);
@@ -199,53 +233,68 @@ public final class EcranJournal extends Screen {
     @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
         boutons.clear();
+        dt = horloge.dt();
         Ui.fond(g, width, height);
         Ui.glass(g, px, py, pw, ph, 214);
         entete(g, mx, my);
+        if (j.pnj().isEmpty()) {
+            aucune(g, mx, my);
+            super.render(g, mx, my, pt);
+            return;
+        }
         liste(g, mx, my);
         int rx = droiteX(), rw = droiteL(), y0 = haut(), h = hauteurCorps();
         Ui.glass(g, rx, y0 - 2, rw, h + 2, 110);
         Reseau.JPnj p = choix < j.pnj().size() ? j.pnj().get(choix) : null;
         if (p != null) entetePnj(g, p, rx, rw, y0);
-        if (p == null || p.quetes().isEmpty()) {
-            vide(g, rx, rw, p == null ? y0 : y0 + 20, p == null ? h : h - 20, p == null ? t("vide_aide") : "");
-        } else {
-            quetes(g, p, rx, rw, mx, my);
-        }
+        if (p == null || p.quetes().isEmpty()) vide(g, rx, rw, y0 + 24, h - 24);
+        else quetes(g, p, rx, rw, mx, my);
         super.render(g, mx, my, pt);
     }
 
     private void entete(GuiGraphics g, int mx, int my) {
         icone(g, px + MARGE, py + 10, Ui.OR);
         float tx = px + MARGE + 32;
-        float tw = texte(g, t("titre"), TITRE, tx, py + 9 + cap(TITRE) / 2, Ui.TEXT);
+        float tw = texte(g, t("titre"), TITRE, tx, py + 15, Ui.TEXT);
         int enCours = 0;
         for (Reseau.JPnj p : j.pnj()) enCours += p.quetes().size();
-        float cw = caps(g, t("sous_titre", enCours, j.finies()), Ui.SMALL, 1.0f, tx, py + 27 + cap(Ui.SMALL) / 2, Ui.MUTED);
-        float xd = px + pw - 34;
+        float cw = caps(g, t("sous_titre", enCours, j.finies()), Ui.SMALL, 1.0f, tx, py + 31, Ui.MUTED);
+        float xd = px + pw - 30;
+        // quêtes du jour (26/10) : à gauche de la croix (sans aucune quête, le bouton est au milieu du panneau)
+        if (!j.pnj().isEmpty()) {
+            bouton(g, "jour", TexteClient.tr("gui.heraliz_quetes.jour.bouton_journal"), xd, py + 15, Ui.OR, true, mx, my, py, py + ENTETE, this::quetesDuJour);
+        }
         if (!j.titres().isEmpty()) {
             // titre porté : le dernier gagné
             String nom = TexteClient.str(j.titres().get(j.titres().size() - 1));
-            float place = xd - (tx + Math.max(tw, cw) + 16) - 10;
+            float place = px + pw - 8 - (tx + Math.max(tw, cw) + 16) - 10;
             String s = couperCaps(t("titre_actif", nom), MICRO, 0.8f, place);
-            if (!s.isEmpty()) puce(g, s, xd - capsLargeur(s, MICRO, 0.8f) - 10, py + 16, Ui.OR, false);
+            if (!s.isEmpty()) puce(g, s, px + pw - 8 - capsLargeur(s, MICRO, 0.8f) - 10, py + 33, Ui.OR, false);
         }
-        // quêtes du jour (26/10) : sous la croix, à droite de la ligne des compteurs, s'il reste la place
-        String jour = TexteClient.tr("gui.heraliz_quetes.jour.bouton_journal");
-        if (px + pw - 18 - capsLargeur(jour, PETIT_GRAS, 1.0f) - 16 > tx + cw + 10) {
-            bouton(g, jour, px + pw - 18, py + 31, Ui.OR, true, mx, my, py, py + ENTETE, () -> {
-                SonsUi.clic(0.6F);
-                Reseau.CANAL.sendToServer(new Reseau.JourAction(0, ""));
-            });
-        }
-        float fx = px + pw - 18, fy = py + 16;
-        boolean survol = mx >= fx - 8 && mx < fx + 8 && my >= fy - 8 && my < fy + 8;
-        centre(g, "×", Ui.BOLD, fx, fy, survol ? Ui.TEXT : Ui.MUTED);
-        boutons.add(new Bouton(fx - 8, fy - 8, 16, 16, () -> {
-            SonsUi.clic(0.6F);
-            onClose();
-        }));
+        Ui.croix(g, font, px + pw - 22, py + 8, Ui.surCroix(mx, my, px + pw - 22, py + 8));
         rect(g, px + 8, py + ENTETE, px + pw - 8, py + ENTETE + point(), Ui.argb(BLANC, 40));
+    }
+
+    private void quetesDuJour() {
+        SonsUi.clic(0.6F);
+        Reseau.CANAL.sendToServer(new Reseau.JourAction(0, ""));
+    }
+
+    /** Aucune quête chez personne : qui aller voir, et les quêtes du jour à un clic. */
+    private void aucune(GuiGraphics g, int mx, int my) {
+        float cx = px + pw / 2f;
+        centre(g, t("vide"), Ui.BOLD, cx, py + 66, Ui.TEXT);
+        List<FormattedCharSequence> l = font.split(Ui.lit(t("vide_aide"), Ui.FONT), pw - 2 * MARGE);
+        for (int i = 0; i < Math.min(2, l.size()); i++) {
+            ligne(g, l.get(i), Ui.FONT, cx - font.getSplitter().stringWidth(l.get(i)) / 2f, py + 83 + i * 11, Ui.MUTED);
+        }
+        String s = TexteClient.tr("gui.heraliz_quetes.jour.bouton_journal");
+        float w = Math.max(170, capsLargeur(s, Ui.BOLD, 1.2f) + 24), x = cx - w / 2f, y = py + VIDE_H - MARGE - 24;
+        float k = chaud("jour", mx >= x && mx < x + w && my >= y && my < y + 24);
+        rect(g, x, y, x + w, y + 24, Ui.argb(Ui.OR, 46 + Math.round(50 * k)));
+        cadre(g, x, y, w, 24, Ui.argb(Ui.mix(Ui.OR, BLANC, 0.3f * k), 190 + Math.round(65 * k)));
+        capsCentre(g, s, Ui.BOLD, 1.2f, cx, y + 12, BLANC);
+        boutons.add(new Bouton(x, y, w, 24, this::quetesDuJour));
     }
 
     /** Pictogramme du journal : carnet à pince, trois lignes, la première cochée. */
@@ -279,33 +328,33 @@ public final class EcranJournal extends Screen {
         boolean dansListe = my >= lHaut && my < lBas;
         g.flush();
         g.enableScissor(px + MARGE - 2, lHaut, px + MARGE + LISTE + 2, lBas);
+        // la ligne choisie : fond et trait qui glissent d'un personnage à l'autre
+        glisse = glisse < 0 ? choix : Anim.lisser(glisse, choix, dt, 20f);
+        float sy = haut() + 12 + glisse * (LIGNE + ECART) - (int) defileListe;
+        rect(g, x0, sy, x0 + LISTE, sy + LIGNE, Ui.argb(BLANC, 16));
+        rect(g, x0, sy + 2, x0 + 2, sy + LIGNE - 2, Ui.argb(Ui.OR, 255));
         for (int i = 0; i < j.pnj().size(); i++) {
             int y = ligneY(i);
             if (y + LIGNE <= lHaut || y >= lBas) continue;
             Reseau.JPnj p = j.pnj().get(i);
             boolean survol = dansListe && mx >= x0 && mx < x0 + LISTE && my >= y && my < y + LIGNE;
-            if (i == choix) {
-                rect(g, x0, y, x0 + LISTE, y + LIGNE, Ui.argb(BLANC, 12));
-                rect(g, x0, y + 2, x0 + 2, y + LIGNE - 2, Ui.argb(Ui.OR, 230));
-            } else if (survol) {
-                rect(g, x0, y, x0 + LISTE, y + LIGNE, Ui.argb(BLANC, 7));
-            }
+            float k = chaud("pnj" + i, survol && i != choix);
+            if (k > 0.02f) rect(g, x0, y, x0 + LISTE, y + LIGNE, Ui.argb(BLANC, Math.round(12 * k)));
             String nom = TexteClient.str(p.nom());
             int c = teinte(p.id());
-            rect(g, x0 + 8, y + 5, x0 + 26, y + 23, Ui.argb(c, 46));
-            cadre(g, x0 + 8, y + 5, 18, 18, Ui.argb(c, 190));
-            centre(g, lettre(nom), Ui.BOLD, x0 + 17, y + 14, Ui.TEXT);
+            rect(g, x0 + 8, y + 8, x0 + 30, y + 30, Ui.argb(c, 46));
+            cadre(g, x0 + 8, y + 8, 22, 22, Ui.argb(c, 190));
+            centre(g, lettre(nom), Ui.BOLD, x0 + 19, y + 19, Ui.TEXT);
             float cw = 0;
             if (!p.quetes().isEmpty()) {
                 String n = Integer.toString(p.quetes().size());
                 cw = capsLargeur(n, MICRO, 0.8f) + 10;
-                puce(g, n, x0 + LISTE - 4 - cw, y + 11, Ui.OR, true);
+                puce(g, n, x0 + LISTE - 6 - cw, y + 11, Ui.OR, true);
             }
-            texte(g, couper(nom, Ui.BOLD, LISTE - 36 - cw - 4), Ui.BOLD, x0 + 32, y + 5 + cap(Ui.BOLD) / 2, Ui.TEXT);
-            texte(g, couper(TexteClient.str(p.role()), Ui.SMALL, LISTE - 36), Ui.SMALL, x0 + 32, y + 16 + cap(Ui.SMALL) / 2, Ui.MUTED);
-            rect(g, x0 + 32, y + 27, x0 + LISTE - 8, y + 28.2f, Ui.argb(BLANC, 26));
+            texte(g, couper(nom, Ui.BOLD, LISTE - 42 - cw - 6), Ui.BOLD, x0 + 37, y + 10, Ui.TEXT);
+            texte(g, couper(TexteClient.str(p.role()), Ui.SMALL, LISTE - 45), Ui.SMALL, x0 + 37, y + 20.5f, Ui.MUTED);
             float ratio = p.repSuivant() <= 0 ? 1f : Mth.clamp(p.rep() / (float) p.repSuivant(), 0, 1);
-            rect(g, x0 + 32, y + 27, x0 + 32 + (LISTE - 40) * ratio, y + 28.2f, Ui.argb(Ui.OR, 220));
+            Jauge.tracer(g, x0 + 37, y + 29, LISTE - 45, 2.5f, ratio, Ui.OR);
         }
         g.flush();
         g.disableScissor();
@@ -318,32 +367,24 @@ public final class EcranJournal extends Screen {
 
     /** En-tête du personnage choisi : nom, rôle, niveau de réputation et sa barre. */
     private void entetePnj(GuiGraphics g, Reseau.JPnj p, float rx, float rw, float y0) {
-        float base = y0 + 6 + cap(Ui.BOLD);
         String niveau = TexteClient.tr("heraliz_quetes.niveau." + Mth.clamp(p.niveau(), 0, 4));
         String rep = p.repSuivant() > 0 ? t("reputation", niveau, p.rep(), p.repSuivant()) : t("reputation_max", niveau, p.rep());
-        float repW = capsLargeur(rep, MICRO, 0.8f);
-        capsDroite(g, rep, MICRO, 0.8f, rx + rw - 12, y0 + 9.5f, Ui.OR);
-        rect(g, rx + rw - 92, y0 + 15, rx + rw - 12, y0 + 16.2f, Ui.argb(BLANC, 26));
+        float repW = Math.max(96, largeur(rep, PETIT_GRAS));
+        droite(g, rep, PETIT_GRAS, rx + rw - 12, y0 + 7.5f, Ui.OR);
         float ratio = p.repSuivant() <= 0 ? 1f : Mth.clamp(p.rep() / (float) p.repSuivant(), 0, 1);
-        rect(g, rx + rw - 92, y0 + 15, rx + rw - 92 + 80 * ratio, y0 + 16.2f, Ui.argb(Ui.OR, 220));
-        float place = rw - 24 - Math.max(repW, 80) - 12;
-        float nw = texte(g, couper(TexteClient.str(p.nom()), Ui.BOLD, place), Ui.BOLD, rx + 12, base - cap(Ui.BOLD) / 2, Ui.TEXT);
+        Jauge.tracer(g, rx + rw - 12 - repW, y0 + 15, repW, 3, ratio, Ui.OR);
+        float place = rw - 24 - repW - 12;
+        float nw = texte(g, couper(TexteClient.str(p.nom()), TITRE, place), TITRE, rx + 12, y0 + 11.5f, Ui.TEXT);
         String role = couperCaps(TexteClient.str(p.role()), Ui.SMALL, 1.0f, place - nw - 8);
         // rôle sur la même ligne de base que le nom
-        if (!role.isEmpty()) caps(g, role, Ui.SMALL, 1.0f, rx + 12 + nw + 8, base - cap(Ui.SMALL) / 2, Ui.MUTED);
+        if (!role.isEmpty()) caps(g, role, Ui.SMALL, 1.0f, rx + 12 + nw + 8, y0 + 11.5f + (cap(TITRE) - cap(Ui.SMALL)) / 2f, Ui.MUTED);
     }
 
-    /** Aucune quête : carnet pâle, phrase, et qui aller voir quand on n'a encore aucune quête (aide vide : rien). */
-    private void vide(GuiGraphics g, float rx, float rw, float y0, float h, String aide) {
-        List<FormattedCharSequence> l = aide.isEmpty() ? List.of() : font.split(Ui.lit(aide, Ui.SMALL), (int) rw - 60);
-        // bloc centré dans la colonne : un peu plus bas sans la ligne d'aide
-        float cx = rx + rw / 2f, cy = y0 + h / 2f - (l.isEmpty() ? 7 : 14);
+    /** Aucune quête chez ce personnage : carnet pâle et phrase, au milieu de la colonne. */
+    private void vide(GuiGraphics g, float rx, float rw, float y0, float h) {
+        float cx = rx + rw / 2f, cy = y0 + h / 2f - 7;
         icone(g, cx - 11, cy - 30, Ui.FAINT);
         centre(g, t("vide"), Ui.BOLD, cx, cy + 8, Ui.TEXT);
-        for (int i = 0; i < l.size(); i++) {
-            float w = font.getSplitter().stringWidth(l.get(i));
-            ligne(g, l.get(i), Ui.SMALL, cx - w / 2f, cy + 22 + i * 9, Ui.MUTED);
-        }
     }
 
     private void quetes(GuiGraphics g, Reseau.JPnj p, float rx, float rw, int mx, int my) {
@@ -378,16 +419,17 @@ public final class EcranJournal extends Screen {
     }
 
     private float hauteur(Reseau.JQuete q, float w) {
-        return 30 + 9 * Math.max(0, resume(q, w).size() - 1) + 13 * q.etapes().size() + 22;
+        return 32 + 10 * Math.max(0, resume(q, w).size() - 1) + ETAPE * q.etapes().size() + 23;
     }
 
     /** Une quête : titre, difficulté, état, ce qu'il faut faire, étapes, récompense, actions. */
     private void carte(GuiGraphics g, Reseau.JQuete q, float x, float y, float w, float h, String nomPnj, int mx, int my, int haut, int bas) {
         boolean aRendre = q.aRendre(), suivie = q.suivie() && !aRendre, marquee = aRendre || suivie;
         int bord = aRendre ? Ui.OK : suivie ? Ui.OR : BLANC;
-        rect(g, x, y, x + w, y + h, Ui.argb(BLANC, marquee ? 9 : 5));
-        cadre(g, x, y, w, h, Ui.argb(bord, marquee ? 120 : 30));
-        if (marquee) rect(g, x, y + 2, x + 2, y + h - 2, Ui.argb(bord, 230));
+        rect(g, x, y, x + w, y + h, Ui.argb(BLANC, marquee ? 12 : 7));
+        if (aRendre) rect(g, x, y, x + w, y + h, Ui.argb(Ui.OK, 14));
+        cadre(g, x, y, w, h, Ui.argb(bord, marquee ? 130 : 36));
+        if (marquee) rect(g, x, y + 2, x + 2, y + h - 2, Ui.argb(bord, 255));
 
         // en-tête : titre, difficulté (points), état
         float lm = y + 10.5f;
@@ -404,43 +446,36 @@ public final class EcranJournal extends Screen {
             puce(g, s, xd - capsLargeur(s, MICRO, 0.8f) - 10, lm, Ui.OR, true);
         }
         List<FormattedCharSequence> resume = resume(q, w);
-        for (int i = 0; i < resume.size(); i++) ligne(g, resume.get(i), Ui.SMALL, x + 10, y + 20.5f + i * 9, Ui.MUTED);
+        for (int i = 0; i < resume.size(); i++) ligne(g, resume.get(i), Ui.SMALL, x + 10, y + 22f + i * 10, Ui.MUTED);
 
         // étapes : case (cochée si faite), libellé, « fait / total » et sa barre
-        float ly = y + 31 + 9 * Math.max(0, resume.size() - 1);
+        float ly = y + 35 + 10 * Math.max(0, resume.size() - 1);
         for (Reseau.JEtape e : q.etapes()) {
             int total = Math.max(1, e.total());
             boolean fini = e.etat() == 2 || e.fait() >= total;
             int fait = fini ? total : Mth.clamp(e.fait(), 0, total);
-            if (fini) {
-                rect(g, x + 10, ly - 3.2f, x + 16.4f, ly + 3.2f, Ui.argb(Ui.OK, 60));
-                coche(g, x + 10.8f, ly - 2.4f, 4.8f, 1.0f, Ui.argb(Ui.OK, 255));
-            } else {
-                cadre(g, x + 10, ly - 3.2f, 6.4f, 6.4f, Ui.argb(BLANC, e.etat() == 0 ? 60 : 110));
-            }
-            ResourceLocation police = fini ? Ui.SMALL : PETIT_GRAS;
-            int couleur = fini ? Ui.MUTED : e.etat() == 0 ? Ui.FAINT : Ui.TEXT;
-            texte(g, couper(TexteClient.str(e.libelle()), police, w - 100), police, x + 22, ly, couleur);
-            droite(g, fait + " / " + total, PETIT_GRAS, x + w - 10, ly, fini ? Ui.OK : Ui.TEXT);
-            rect(g, x + w - 70, ly + 4.6f, x + w - 10, ly + 5.6f, Ui.argb(BLANC, 22));
-            rect(g, x + w - 70, ly + 4.6f, x + w - 70 + 60f * fait / total, ly + 5.6f, Ui.argb(fini ? Ui.OK : Ui.OR, 220));
-            ly += 13;
+            if (fini) Pictogrammes.dessiner(g, Pictogrammes.COCHE, x + 9, ly - 5, 10, Ui.argb(Ui.OK, 255));
+            else cadre(g, x + 10.5f, ly - 3.5f, 7, 7, Ui.argb(BLANC, e.etat() == 0 ? 70 : 150));
+            texte(g, couper(TexteClient.str(e.libelle()), Ui.FONT, w - 108), Ui.FONT, x + 24, ly, fini || e.etat() == 0 ? Ui.MUTED : Ui.TEXT);
+            droite(g, fait + " / " + total, PETIT_GRAS, x + w - 10, ly - 1.5f, fini ? Ui.OK : Ui.TEXT);
+            Jauge.tracer(g, x + w - 74, ly + 3.5f, 64, 2.5f, fait / (float) total, fini ? Ui.OK : Ui.OR);
+            ly += ETAPE;
         }
 
         // pied de la carte : récompense, actions
-        float fy = y + h - 11;
+        float fy = y + h - 12;
         String rec = TexteClient.str(q.recompense());
         if (!rec.isEmpty()) {
-            float rw = caps(g, t("recompense"), MICRO, 0.8f, x + 10, fy, Ui.MUTED);
-            texte(g, couper(rec, PETIT_GRAS, w - 200), PETIT_GRAS, x + 10 + rw + 6, fy, Ui.OR);
+            Pictogrammes.dessiner(g, Pictogrammes.CADEAU, x + 9, fy - 5.5f, 10, Ui.argb(Ui.OR, 255));
+            texte(g, couper(rec, PETIT_GRAS, w - 196), PETIT_GRAS, x + 24, fy, Ui.OR);
         }
         float bd = x + w - 8;
         if (aRendre) {
-            droite(g, couper(t("retourner", nomPnj), Ui.SMALL, 150), Ui.SMALL, bd, fy, Ui.OK);
+            droite(g, couper(t("retourner", nomPnj), PETIT_GRAS, 170), PETIT_GRAS, bd - 2, fy, Ui.OK);
             return;
         }
         boolean conf = confirmer.equals(q.cle()) && System.currentTimeMillis() - confirmerA < 4000;
-        bd -= bouton(g, conf ? t("confirmer") : t("abandonner"), bd, fy, Ui.DANGER, conf, mx, my, haut, bas, () -> {
+        bd -= bouton(g, "abandon" + q.cle(), conf ? t("confirmer") : t("abandonner"), bd, fy, Ui.DANGER, conf, mx, my, haut, bas, () -> {
             if (confirmer.equals(q.cle()) && System.currentTimeMillis() - confirmerA < 4000) {
                 confirmer = "";
                 action(3, q.cle());
@@ -450,21 +485,17 @@ public final class EcranJournal extends Screen {
                 SonsUi.clic(0.6F);
             }
         }) + 5;
-        bouton(g, suivie ? t("ne_plus_suivre") : t("suivre"), bd, fy, suivie ? BLANC : Ui.OR, !suivie, mx, my, haut, bas,
+        bouton(g, "suivre" + q.cle(), suivie ? t("ne_plus_suivre") : t("suivre"), bd, fy, suivie ? BLANC : Ui.OR, false, mx, my, haut, bas,
                 () -> action(suivie ? 2 : 1, q.cle()));
     }
 
     /** Petit bouton aligné à droite sur xd, centré sur cy ; rend sa largeur. */
-    private float bouton(GuiGraphics g, String txt, float xd, float cy, int c, boolean plein, int mx, int my, int haut, int bas, Runnable action) {
+    private float bouton(GuiGraphics g, String cle, String txt, float xd, float cy, int c, boolean plein, int mx, int my, int haut, int bas, Runnable action) {
         float w = capsLargeur(txt, PETIT_GRAS, 1.0f) + 16, x = xd - w;
         boolean survol = mx >= x && mx < xd && my >= cy - 7 && my < cy + 7 && my >= haut && my < bas;
-        if (plein) {
-            rect(g, x, cy - 7, xd, cy + 7, Ui.argb(c, survol ? 90 : 60));
-            cadre(g, x, cy - 7, w, 14, Ui.argb(c, 220));
-        } else {
-            rect(g, x, cy - 7, xd, cy + 7, Ui.argb(c == BLANC ? BLANC : c, survol ? 20 : 6));
-            cadre(g, x, cy - 7, w, 14, Ui.argb(c, survol ? 170 : 90));
-        }
+        float k = chaud(cle, survol);
+        rect(g, x, cy - 7, xd, cy + 7, Ui.argb(c, plein ? 60 + Math.round(36 * k) : 8 + Math.round(26 * k)));
+        cadre(g, x, cy - 7, w, 14, Ui.argb(c, plein ? 220 + Math.round(35 * k) : 110 + Math.round(110 * k)));
         capsCentre(g, txt, PETIT_GRAS, 1.0f, x + w / 2f, cy, plein || c == BLANC ? Ui.TEXT : c);
         float y0 = Math.max(cy - 7, haut), y1 = Math.min(cy + 7, bas);
         if (y1 > y0) boutons.add(new Bouton(x, y0, w, y1 - y0, action));

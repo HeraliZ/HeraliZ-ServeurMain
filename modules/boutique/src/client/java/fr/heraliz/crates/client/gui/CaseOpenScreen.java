@@ -401,6 +401,11 @@ public class CaseOpenScreen extends Screen {
             }
             return true;
         }
+        if (Ui.surCroix(mx, my, px + pw - 22, py + 8)) {
+            SonsUi.clic(0.6f);
+            onClose();
+            return true;
+        }
         if (dans(mx, my, boutonX, boutonY, boutonW, BOUTON_H) && peutOuvrir()) {
             SonsUi.clic(0.6f);
             open();
@@ -462,6 +467,8 @@ public class CaseOpenScreen extends Screen {
         renderChances(g);
         Packets.Card survolee = renderGrille(g, mouseX, mouseY);
         renderBouton(g, mouseX, mouseY);
+        // croix de la charte ; pendant la roue, un clic la passe : pas de croix
+        if (state != State.SPIN && !gainVisible(now)) Ui.croix(g, font, px + pw - 22, py + 8, Ui.surCroix(mouseX, mouseY, px + pw - 22, py + 8));
 
         if (gainVisible(now)) {
             renderGain(g, mouseX, mouseY, now);
@@ -651,7 +658,8 @@ public class CaseOpenScreen extends Screen {
         float cx = px + pw / 2f;
         String nom = c.stack().getHoverName().getString() + (c.count() > 1 ? "  ×" + c.count() : "");
         nom = Ui.ellipsis(font, nom, NOM, pw - 2 * pad);
-        Ui.centered(g, font, Ui.lit(nom, NOM), cx, py + NOM_Y, Ui.argb(Ui.TEXT, 255));
+        // 23/12 : le nom prend la couleur de sa rareté HeraliZ (règle de tous nos écrans)
+        Ui.centered(g, font, Ui.lit(nom, NOM), cx, py + NOM_Y, Ui.argb(couleur(c.rarity()), 255));
         String rn = CardArt.rarity(c.rarity()).displayName().getString().toUpperCase(Locale.ROOT);
         Ui.spacedCentered(g, font, rn, SOUS_GRAS, cx, py + RARETE_Y, Ui.argb(couleur(c.rarity()), 255), ESP_RARETE);
     }
@@ -693,7 +701,7 @@ public class CaseOpenScreen extends Screen {
     private Packets.Card renderGrille(GuiGraphics g, int mx, int my) {
         Ui.spaced(g, font, Component.translatable("gui.heralizcrates.case.possible").getString(), TEXTE_GRAS, grilleX, basY, Ui.argb(Ui.MUTED, 255), ESP_SECTION);
         if (contents.isEmpty()) {
-            Ui.centered(g, font, Ui.lit(Component.translatable("gui.heralizcrates.case.empty").getString(), TEXTE), px + pw / 2f, grilleY + 13, Ui.argb(Ui.FAINT, 255));
+            Ui.centered(g, font, Ui.lit(Component.translatable("gui.heralizcrates.case.empty").getString(), TEXTE), px + pw / 2f, grilleY + 13, Ui.argb(Ui.MUTED, 255));
             return null;
         }
         Packets.Card survolee = null;
@@ -868,7 +876,7 @@ public class CaseOpenScreen extends Screen {
         carte(g, c, cx - GAIN_CARTE / 2, gainY + GAIN_CARTE_Y, GAIN_CARTE, GAIN_CARTE, GAIN_ITEM, 1f, 0f);
         String nom = c.stack().getHoverName().getString() + (c.count() > 1 ? "  ×" + c.count() : "");
         nom = Ui.ellipsis(font, nom, NOM, gainW - 32);
-        Ui.centered(g, font, Ui.lit(nom, NOM), cx, gainY + GAIN_NOM_Y, Ui.argb(Ui.TEXT, 255));
+        Ui.centered(g, font, Ui.lit(nom, NOM), cx, gainY + GAIN_NOM_Y, Ui.argb(col, 255));
 
         // boutons : « Encore (1 clé) » doré si une clé reste, « Fermer » éteint
         boolean encore = encoreVisible();
@@ -975,16 +983,17 @@ public class CaseOpenScreen extends Screen {
                     float ax = cx + sens * r * (float) Math.sin(a0), ay = cy - r * (float) Math.cos(a0);
                     float bx = cx + sens * r * (float) Math.sin(a1), by = cy - r * (float) Math.cos(a1);
                     int ca = lerp(haut, bas, (ay - y) / h), cb = lerp(haut, bas, (by - y) / h), cc = lerp(haut, bas, 0.5f);
+                    // sens de fill (23/12 : les deux étaient à l'envers, la carte graphique jetait les bouts ronds)
                     if (cote == 0) {
                         v(cx, cy, cc);
+                        v(ax, ay, ca);
                         v(bx, by, cb);
-                        v(ax, ay, ca);
-                        v(ax, ay, ca);
+                        v(bx, by, cb);
                     } else {
                         v(cx, cy, cc);
+                        v(bx, by, cb);
                         v(ax, ay, ca);
-                        v(bx, by, cb);
-                        v(bx, by, cb);
+                        v(ax, ay, ca);
                     }
                 }
             }

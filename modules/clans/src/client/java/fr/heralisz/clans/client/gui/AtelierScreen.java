@@ -115,7 +115,7 @@ public class AtelierScreen extends Screen implements Atelier {
     private int compteCalques = -1;
     private final Component[] outilsTitres = new Component[OUTILS.length], outilsTouches = new Component[OUTILS.length];
     private Component pied = Component.empty(), abandon = Component.empty();
-    private int piedCouleur = Ui.FAINT;
+    private int piedCouleur = Ui.MUTED;
     // infobulle de l'image courante
     @Nullable
     private Component infoTitre, infoSous;
@@ -161,7 +161,7 @@ public class AtelierScreen extends Screen implements Atelier {
         panneauCalque.placer(dx, py + DROITE_Y, dw);
         panneauFond.placer(dx, py + DROITE_Y, dw);
 
-        addRenderableWidget(new HzIcon(px + pw - 24, py + 9, 12, Icons.CROIX, Component.translatable("gui.fermer"), this::abandonner));
+        addRenderableWidget(new HzIcon(px + pw - 22, py + 8, Ui.CROIX, Icons.CROIX, Component.translatable("gui.fermer"), this::abandonner));
         hexa = new HzField(panneauFond.hexaX(), panneauFond.hexaY(), HEXA_W, HEXA_H, 6, HzField.HEXA).accent(acc).remplacerAuFocus(true)
                 .placeholder("RRGGBB");
         hexa.transform(v -> v.toUpperCase(Locale.ROOT));
@@ -181,7 +181,7 @@ public class AtelierScreen extends Screen implements Atelier {
         int fy = py + ph - PIED_Y_DEPUIS_BAS;
         libellePrincipal = Component.translatable(mode == Mode.CREATION ? "gui.atelier.valider" : "gui.action.enregistrer");
         libelleAttente = Component.translatable("gui.atelier.enregistrement");
-        principal = addRenderableWidget(new HzButton(px + pw - 16 - BOUTON_W, fy, BOUTON_W, BOUTON_H, libellePrincipal, acc, this::enregistrer)
+        principal = addRenderableWidget(new HzButton(px + pw - 16 - BOUTON_W, fy, BOUTON_W, BOUTON_H, libellePrincipal, Ui.OR, this::enregistrer)
                 .look(HzButton.Look.PRIMARY));
         annuler = addRenderableWidget(new HzButton(px + pw - 16 - BOUTON_W - 16 - ANNULER_W, fy, ANNULER_W, BOUTON_H,
                 Component.translatable("gui.atelier.annuler"), acc, this::abandonner).look(HzButton.Look.LINK));
@@ -213,7 +213,6 @@ public class AtelierScreen extends Screen implements Atelier {
         hexa.setY(selecteurOuvert || sel < 0 ? panneauFond.hexaY() : panneauCalque.hexaY());
         ajouter.accent(acc).look(selecteurOuvert ? HzButton.Look.PRIMARY : HzButton.Look.OUTLINE);
         ajouter.active = !b.pleine() || selecteurOuvert;
-        principal.accent(acc);
         annuler.accent(acc);
         principal.active = peutEnregistrer();
         principal.setMessage(envoyee != null ? libelleAttente : libellePrincipal);
@@ -230,7 +229,7 @@ public class AtelierScreen extends Screen implements Atelier {
     private void majPied() {
         if (mode == Mode.CREATION) {
             pied = Component.empty();
-            piedCouleur = Ui.FAINT;
+            piedCouleur = Ui.MUTED;
             return;
         }
         ClanSnapshot s = ClientClans.snapshot();
@@ -239,14 +238,14 @@ public class AtelierScreen extends Screen implements Atelier {
             piedCouleur = Ui.DANGER;
         } else if (!s.jePeux(Perm.MODIFIER_BANNIERE)) {
             pied = Ui.tr(Ui.SMALL, "gui.parametres.sans_permission");
-            piedCouleur = Ui.FAINT;
+            piedCouleur = Ui.MUTED;
         } else if (ClientClans.reste(s.cdBanniereMs()) > 0) {
             // delai decompte depuis la reception du snapshot (l'atelier n'en recoit pas forcement d'autre)
             pied = Ui.tr(Ui.SMALL, "gui.parametres.prochain", Ui.duree(ClientClans.reste(s.cdBanniereMs())));
             piedCouleur = Ui.AMBRE;
         } else {
             pied = Ui.tr(Ui.SMALL, "gui.atelier.pied_parametres");
-            piedCouleur = Ui.FAINT;
+            piedCouleur = Ui.MUTED;
         }
     }
 
@@ -347,7 +346,7 @@ public class AtelierScreen extends Screen implements Atelier {
 
     @Override
     public int accent() {
-        return b.accent();
+        return Ui.vif(b);
     }
 
     @Override
@@ -613,7 +612,7 @@ public class AtelierScreen extends Screen implements Atelier {
         int acc = accent();
         Ui.fond(g, width, height);
         Ui.glass(g, px, py, pw, ph);
-        Ui.spaced(g, font, titre, Ui.BOLD, px + Ui.MARGE, py + 11, Ui.argb(Ui.TEXT, 255), 1.6f);
+        Ui.titre(g, font, titre, px + Ui.MARGE, py + 9);
         Ui.hairline(g, px + 8, px + pw - 8, py + 28, 0xFFFFFF, 40, true, true);
         // separateurs de colonnes
         g.fill(px + LISTE_X - 8, py + 36, px + LISTE_X - 7, py + 296, Ui.argb(0xFFFFFF, 14));

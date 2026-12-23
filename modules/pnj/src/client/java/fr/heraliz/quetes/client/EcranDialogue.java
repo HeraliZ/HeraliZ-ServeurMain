@@ -4,12 +4,12 @@ import fr.heraliz.quetes.client.kit.Echelle;
 import fr.heraliz.quetes.client.kit.SonsUi;
 import fr.heraliz.quetes.client.kit.Ui;
 import fr.heraliz.quetes.reseau.Reseau;
+import fr.heraliz.noyau.client.kit.Anim;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import org.lwjgl.glfw.GLFW;
@@ -20,11 +20,12 @@ import java.util.List;
  * Dialogue avec un PNJ (style des écrans de clan, canevas 640 x 360) : en bas de l'écran, le nom et le métier du PNJ, son
  * texte qui s'écrit, et les réponses possibles (clic ou touches 1 à 9). Le monde reste visible derrière. L'écran ne fait
  * qu'envoyer le numéro de la réponse : c'est le serveur qui décide de la suite.
+ * <p>23/12 : lignes espacées, réponses en vraies lignes de boutons (fond au repos, survol doux) qui s'allument quand le texte
+ * est écrit, croix de la charte (comme Échap : on s'en va).
  */
 public final class EcranDialogue extends Screen {
-    /** Titre à sa vraie taille (police 14) : jamais de texte agrandi, flou (25/10, audit des écrans). */
-    private static final ResourceLocation TITRE = new ResourceLocation("heraliz_quetes", "ui_titre");
-    private static final int LIGNE = 17;
+    /** Hauteur d'une réponse (intervalle compris) et d'une ligne de texte. */
+    private static final int LIGNE = 20, TEXTE = 12;
     /** Marge gardée en haut de l'écran : le panneau ne grandit pas au-delà. */
     private static final int MARGE_HAUT = 10;
     private Reseau.Dialogue d;
@@ -35,6 +36,10 @@ public final class EcranDialogue extends Screen {
     /** Texte trop long pour le panneau : il défile (molette) ; pendant l'écriture, il suit la dernière ligne. */
     private int lignesTexte, defile;
     private boolean suivre = true;
+    /** Temps réel : survol de chaque réponse, et allumage des réponses quand le texte est écrit. */
+    private final Anim.Horloge horloge = new Anim.Horloge();
+    private float[] survols = new float[0];
+    private float pret;
 
     private EcranDialogue(Reseau.Dialogue d) {
         super(Component.translatable("gui.heraliz_quetes.dialogue"));
@@ -67,6 +72,8 @@ public final class EcranDialogue extends Screen {
         envoye = false;
         defile = 0;
         suivre = true;
+        survols = new float[d.options().size()];
+        pret = 0;
     }
 
     private int visibles() {
@@ -85,7 +92,7 @@ public final class EcranDialogue extends Screen {
         List<FormattedCharSequence> l = font.split(Ui.lit(texte, Ui.FONT), pw - 32);
         lignesTexte = l.size();
         // hauteur bornée à l'écran (avant, py pouvait passer sous 0) ; le reste du texte défile
-        ph = Math.min(34 + l.size() * 10 + 12 + d.options().size() * LIGNE + 10, height - 14 - MARGE_HAUT);
+        ph = Math.min(34 + l.size() * TEXTE + 12 + d.options().size() * LIGNE + 10, height - 14 - MARGE_HAUT);
         py = height - ph - 14;
     }
 
@@ -100,7 +107,7 @@ public final class EcranDialogue extends Screen {
 
     /** Défilement qui montre la fin de n lignes de texte. */
     private int defilePour(int n) {
-        return Math.max(0, 4 + n * 10 + 2 - (texteBas() - texteHaut()));
+        return Math.max(0, 4 + n * TEXTE + 2 - (texteBas() - texteHaut()));
     }
 
     @Override
@@ -127,13 +134,18 @@ public final class EcranDialogue extends Screen {
         int oy = py + ph - 10 - d.options().size() * LIGNE;
         for (int i = 0; i < d.options().size(); i++) {
             int y = oy + i * LIGNE;
-            if (mx >= px + 12 && mx < px + pw - 12 && my >= y && my < y + LIGNE - 2) return i;
+            if (mx >= px + 12 && mx < px + pw - 12 && my >= y && my < y + LIGNE - 3) return i;
         }
         return -1;
     }
 
     @Override
     public boolean mouseClicked(double mx, double my, int b) {
+        if (b == 0 && Ui.surCroix(mx, my, px + pw - 22, py + 6)) {
+            SonsUi.clic(0.6F);
+            onClose();
+            return true;
+        }
         int i = optionSous(mx, my);
         if (i >= 0) {
             choisir(i);
@@ -184,14 +196,15 @@ public final class EcranDialogue extends Screen {
         Ui.fondLeger(g, width, height);
         Ui.glass(g, px, py, pw, ph);
         int accent = Ui.OR;
-        g.fill(px + 1, py + 4, px + 3, py + ph - 4, Ui.argb(accent, 210));
+        g.fill(px + 1, py + 4, px + 3, py + ph - 4, Ui.argb(accent, 255));
 
         // nom et métier
         String nom = TexteClient.str(d.nom());
-        g.drawString(f, Ui.lit(nom, TITRE), px + 16, py + 9, Ui.argb(Ui.TEXT, 255), false);
-        int nw = f.width(Ui.lit(nom, TITRE));
+        Ui.titre(g, f, nom, px + 16, py + 7);
+        int nw = f.width(Ui.lit(nom, Ui.TITRE));
         String role = TexteClient.str(d.role());
-        if (!role.isEmpty()) Ui.spaced(g, f, role, Ui.SMALL, px + 16 + nw + 10, py + 13, Ui.argb(Ui.MUTED, 255), 0.8f);
+        if (!role.isEmpty()) Ui.spaced(g, f, role, Ui.SMALL, px + 16 + nw + 10, py + 11, Ui.argb(Ui.MUTED, 255), 0.8f);
+        Ui.croix(g, f, px + pw - 22, py + 6, Ui.surCroix(mx, my, px + pw - 22, py + 6));
         Ui.hairline(g, px + 16, px + pw - 16, py + 26, 0xFFFFFF, 40, false, true);
 
         // texte qui s'écrit
@@ -203,8 +216,8 @@ public final class EcranDialogue extends Screen {
         g.enableScissor(px + 2, th, px + pw - 2, Math.max(th, tb));
         int cy = th + 4 - defile;
         for (FormattedCharSequence l : lv) {
-            if (cy + 10 > th && cy < tb) g.drawString(f, l, px + 16, cy, Ui.argb(Ui.TEXT, 245), false);
-            cy += 10;
+            if (cy + TEXTE > th && cy < tb) g.drawString(f, l, px + 16, cy, Ui.argb(Ui.TEXT, 255), false);
+            cy += TEXTE;
         }
         g.disableScissor();
         if (max > 0 && tb > th) {
@@ -212,9 +225,11 @@ public final class EcranDialogue extends Screen {
             g.fill(px + pw - 7, by, px + pw - 5, by + barre, Ui.argb(0xFFFFFF, 60));
         }
 
-        // réponses
+        // réponses : elles s'allument quand le texte est écrit (un clic avant finit le texte)
+        float dt = horloge.dt();
+        pret = Anim.lisser(pret, ecrit() ? 1f : 0f, dt, 12f);
         int sous = optionSous(mx, my);
-        int oy = py + ph - 10 - d.options().size() * LIGNE;
+        int oy = py + ph - 10 - d.options().size() * LIGNE, h = LIGNE - 3;
         for (int i = 0; i < d.options().size(); i++) {
             Reseau.Option o = d.options().get(i);
             int y = oy + i * LIGNE, c = switch (o.style()) {
@@ -224,14 +239,13 @@ public final class EcranDialogue extends Screen {
                 case 4 -> Ui.ACCENT_NEUTRE;
                 default -> Ui.TEXT;
             };
-            boolean survol = i == sous && ecrit();
-            if (survol) {
-                Ui.soft(g, px + 12, y, pw - 24, LIGNE - 2, Ui.argb(0xFFFFFF, 16));
-                Ui.softOutline(g, px + 13, y + 1, pw - 26, LIGNE - 4, Ui.argb(c, 90));
-            }
-            Ui.chip(g, f, Integer.toString(i + 1), px + 16, y + 2, c);
+            float k = survols[i] = Anim.lisser(survols[i], i == sous && ecrit() ? 1f : 0f, dt, 18f);
+            Ui.soft(g, px + 12, y, pw - 24, h, Ui.argb(k > 0.01f ? c : 0xFFFFFF, Math.round(8 + 6 * pret + 24 * k)));
+            Ui.softOutline(g, px + 13, y + 1, pw - 26, h - 2, Ui.argb(k > 0.01f ? c : 0xFFFFFF, Math.round(18 + 14 * pret + 130 * k)));
+            Ui.chip(g, f, Integer.toString(i + 1), px + 16, y + (h - 11) / 2, c);
             String lib = Ui.ellipsis(f, TexteClient.str(o.libelle()), Ui.FONT, pw - 64);
-            g.drawString(f, Ui.lit(lib, Ui.FONT), px + 36, y + 4, Ui.argb(ecrit() ? c : Ui.FAINT, 255), false);
+            int rgb = Ui.mix(Ui.FAINT, o.style() == 0 || o.style() > 4 ? Ui.TEXT : Ui.mix(c, 0xFFFFFF, 0.25f), pret);
+            g.drawString(f, Ui.lit(lib, Ui.FONT), px + 38, y + 4, Ui.argb(Ui.mix(rgb, 0xFFFFFF, 0.5f * k), 255), false);
         }
         super.render(g, mx, my, pt);
     }

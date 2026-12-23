@@ -7,6 +7,8 @@ import fr.heraliz.quetes.client.kit.Net;
 import fr.heraliz.quetes.client.kit.SonsUi;
 import fr.heraliz.quetes.client.kit.Ui;
 import fr.heraliz.quetes.reseau.Reseau;
+import fr.heraliz.noyau.client.kit.Jauge;
+import fr.heraliz.noyau.client.kit.Pictogrammes;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -136,11 +138,9 @@ public final class EcranRecycleur extends AbstractContainerScreen<MenuRecycleur>
         Net.texte(g, f, Net.couper(f, titre, TITRE, 300), TITRE, tx, y + 22, Ui.TEXT);
         if (carte) {
             String bonus = tc("bonus");
-            puce(g, f, bonus, x + L - 34 - Net.capsLargeur(f, bonus, MICRO, 0.8f) - 10, y + 22, Ui.OK, false);
+            puce(g, f, bonus, x + L - 30 - Net.capsLargeur(f, bonus, MICRO, 0.8f) - 10, y + 15, Ui.OK, false);
         }
-        float fx = x + L - 18, fy = y + 22;
-        boolean survol = mx >= fx - 8 && mx < fx + 8 && my >= fy - 8 && my < fy + 8;
-        Net.centre(g, f, "×", Ui.BOLD, fx, fy, survol ? Ui.TEXT : Ui.MUTED);
+        Ui.croix(g, f, x + L - 22, y + 8, Ui.surCroix(mx, my, x + L - 22, y + 8));
         Net.rect(g, x + 8, y + ENTETE, x + L - 8, y + ENTETE + Net.point(), Ui.argb(BLANC, 40));
     }
 
@@ -196,27 +196,27 @@ public final class EcranRecycleur extends AbstractContainerScreen<MenuRecycleur>
             g.flush();
             g.renderItem(enCours, (int) bx + 5, (int) bxy + 5);
             float nomX = mx0 + 32;
-            Net.texte(g, f, Net.couper(f, enCours.getHoverName().getString(), Ui.BOLD, mx1 - nomX), Ui.BOLD, nomX, y0 + 15 + Net.cap(Ui.BOLD) / 2, Ui.TEXT);
+            Net.texte(g, f, Net.couper(f, enCours.getHoverName().getString(), Ui.BOLD, mx1 - nomX), Ui.BOLD, nomX, y0 + 15 + Net.cap(Ui.BOLD) / 2,
+                    rang >= 0 ? RARETES[rang] : Ui.TEXT);
             if (rang >= 0) {
                 Net.texte(g, f, TexteClient.tr("gui.heraliz_quetes.rarete." + rang), Ui.SMALL, nomX, y0 + 28 + Net.cap(Ui.SMALL) / 2, RARETES[rang]);
             }
             float p = Math.min(1f, menu.donnee(MenuRecycleur.D_PROGRES) / 1000f);
-            Net.rect(g, mx0, by, mx1, by + 2.4f, Ui.argb(BLANC, 26));
-            Net.rect(g, mx0, by, mx0 + (mx1 - mx0) * p, by + 2.4f, Ui.argb(actif ? Ui.OR : Ui.FAINT, 235));
-            Net.disque(g, mx0 + (mx1 - mx0) * p, by + 1.2f, 2.4f, Ui.argb(actif ? Ui.OR : Ui.FAINT, 255));
+            Jauge.tracer(g, mx0, by - 1, mx1 - mx0, 4, p, actif ? Ui.OR : Ui.FAINT);
             if (actif) {
                 Net.texte(g, f, t("progression", Math.round(p * 100)), Ui.SMALL, mx0, by + 9, Ui.MUTED);
                 float reste = (1 - p) * menu.donnee(MenuRecycleur.D_DIXIEMES) / 10f;
                 Net.droite(g, f, String.format(Locale.ROOT, "%.1f s", reste).replace('.', ','), PG, mx1, by + 9, Ui.TEXT);
                 int attente = menu.donnee(MenuRecycleur.D_ATTENTE);
-                if (attente > 0) Net.texte(g, f, t("attente", attente), Ui.SMALL, mx0, by + 20, Ui.FAINT);
+                if (attente > 0) Net.texte(g, f, t("attente", attente), Ui.SMALL, mx0, by + 20, Ui.MUTED);
             } else {
                 Net.texte(g, f, Net.couper(f, t("plein.1") + " " + t("plein.2"), Ui.SMALL, mx1 - mx0), Ui.SMALL, mx0, by + 9, Ui.AMBRE);
             }
         } else {
             // 18/11 : plus de mode d'emploi ; seulement « rien à recycler » quand ce qui est déposé ne se recycle pas
             if (etat == MenuRecycleur.RIEN) Net.centre(g, f, Net.couper(f, t("rien.1"), Ui.SMALL, mx1 - mx0), Ui.SMALL, (mx0 + mx1) / 2, y0 + 31, Ui.MUTED);
-            Net.rect(g, mx0, by, mx1, by + 2.4f, Ui.argb(BLANC, 18));
+            else Pictogrammes.dessiner(g, Pictogrammes.RECYCLER, (mx0 + mx1) / 2 - 12, y0 + 16, 24, Ui.argb(Ui.FAINT, 255));
+            Jauge.tracer(g, mx0, by - 1, mx1 - mx0, 4, 0, Ui.FAINT);
         }
         float ox = x0 + GAUCHE - 66;
         libelle(g, f, t("sortie"), ox, y0, 66);
@@ -226,7 +226,7 @@ public final class EcranRecycleur extends AbstractContainerScreen<MenuRecycleur>
         boolean survol = sortie && mx >= bx && mx < bx + bw && my >= bcy - 7 && my < bcy + 7;
         Net.rect(g, bx, bcy - 7, bx + bw, bcy + 7, Ui.argb(Ui.OR, sortie ? (survol ? 90 : 60) : 20));
         Net.cadre(g, bx, bcy - 7, bw, 14, Ui.argb(Ui.OR, sortie ? 220 : 80));
-        Net.capsCentre(g, f, t("tout_prendre"), PG, 1.0f, bx + bw / 2, bcy, sortie ? Ui.TEXT : Ui.FAINT);
+        Net.capsCentre(g, f, t("tout_prendre"), PG, 1.0f, bx + bw / 2, bcy, sortie ? Ui.TEXT : Ui.MUTED);
         int herals = menu.donnee(MenuRecycleur.D_HERALS);
         if (herals > 0) {
             // 18/11 : recycleur de terrain, les hérals vont dans la bourse de ses sorties (plus sur le compte)
@@ -354,12 +354,21 @@ public final class EcranRecycleur extends AbstractContainerScreen<MenuRecycleur>
         int y0 = topPos + ENTETE + 10, h = H - ENTETE - 34;
         float x = leftPos + M + GAUCHE + 12, w = leftPos + L - M - x, xi = x + 10;
         Ui.glass(g, (int) x, y0 - 2, (int) w, h + 2, 110);
-        libelle(g, f, t("apercu"), xi, y0 + 6, w - 20);
         int index = -1;
         if (hoveredSlot != null && hoveredSlot.hasItem() && !MenuRecycleur.estSortie(hoveredSlot.index)) index = hoveredSlot.index;
         else if (menu.donnee(MenuRecycleur.D_CASE) >= 0 && menu.donnee(MenuRecycleur.D_ETAT) != MenuRecycleur.VIDE) index = menu.donnee(MenuRecycleur.D_CASE);
         Reseau.ApercuCase a = index >= 0 ? cas(index) : null;
-        if (a == null || !menu.slots.get(index).hasItem()) return;   // 18/11 : vide, sans phrase d'aide
+        if (a == null || !menu.slots.get(index).hasItem()) {
+            libelle(g, f, t("apercu"), xi, y0 + 6, w - 20);
+            // 18/11 : vide, sans phrase d'aide ; 23/12 : une loupe pâle, on voit que quelque chose s'affichera ici
+            Pictogrammes.dessiner(g, Pictogrammes.LOUPE, x + w / 2 - 13, y0 + h / 2f - 13, 26, Ui.argb(Ui.FAINT, 255));
+            return;
+        }
+        // 23/12 : l'état (« Se recycle », « Protégé »...) en haut, à la place du mot « Aperçu » : en bas, avec cinq pièces, sa
+        // pastille recouvrait « Aucune pièce : 23 % »
+        int etat = Math.max(0, Math.min(ETATS.length - 1, a.etat()));
+        float pw = puce(g, f, t("etat." + etat), xi, y0 + 8.5f, ETATS[etat], true);
+        Net.rect(g, xi + pw + 6, y0 + 8.5f, x + w - 10, y0 + 8.5f + Net.point(), Ui.argb(BLANC, 30));
         ItemStack objet = menu.slots.get(index).getItem();
         int rang = Math.max(0, Math.min(5, a.rang()));
         float iy = y0 + 18;
@@ -370,7 +379,7 @@ public final class EcranRecycleur extends AbstractContainerScreen<MenuRecycleur>
         g.flush();
         g.renderItem(objet, (int) xi + 6, (int) iy + 6);
         float nx = xi + 34, nw = x + w - 10 - nx;
-        Net.texte(g, f, Net.couper(f, objet.getHoverName().getString(), Ui.BOLD, nw), Ui.BOLD, nx, y0 + 21 + Net.cap(Ui.BOLD) / 2, Ui.TEXT);
+        Net.texte(g, f, Net.couper(f, objet.getHoverName().getString(), Ui.BOLD, nw), Ui.BOLD, nx, y0 + 21 + Net.cap(Ui.BOLD) / 2, RARETES[rang]);
         // 27/10 : un paquet incomplet se recycle aussi : le tirage d'un paquet complet a lieu une fois sur par / dansCase
         // (serveur, Recyclage.tirer) ; chances, moyenne et hérals ci-dessous multipliés par cette part
         int dansCase = Math.min(objet.getCount(), a.par());
@@ -379,7 +388,8 @@ public final class EcranRecycleur extends AbstractContainerScreen<MenuRecycleur>
         String sous = TexteClient.tr("gui.heraliz_quetes.rarete." + rang) + paquet
                 + (a.usure() < 100 ? " · " + t("etat_objet", a.usure()) : "");
         Net.texte(g, f, Net.couper(f, sous, Ui.SMALL, nw), Ui.SMALL, nx, y0 + 34 + Net.cap(Ui.SMALL) / 2, RARETES[rang]);
-        float y = y0 + 58;
+        // hauteurs comptées pour le pire cas (5 pièces, moyenne, deux lignes d'explication) : fin à 196 sur 206
+        float y = y0 + 54;
         // objet abîmé : chances réduites selon son état (26/10, facteur envoyé par le serveur, en millièmes)
         float chance = (apercu == null ? 0.1f : apercu.chance()) * Math.max(0, Math.min(1000, a.facteur())) / 1000f;
         int max = apercu == null ? 2 : apercu.maxPieces();
@@ -399,14 +409,14 @@ public final class EcranRecycleur extends AbstractContainerScreen<MenuRecycleur>
                 g.pose().scale(0.75f, 0.75f, 1);
                 g.renderItem(c, 0, 0);
                 g.pose().popPose();
-                Net.texte(g, f, Net.couper(f, c.getHoverName().getString(), Ui.SMALL, w - 70), Ui.SMALL, xi + 19, y + 6, Ui.TEXT);
+                Net.texte(g, f, Net.couper(f, c.getHoverName().getString(), Ui.SMALL, w - 70), Ui.SMALL, xi + 19, y + 6, col != 0 ? col : Ui.TEXT);
                 int pct = Math.round((float) (part * (1 - Math.pow(1 - chance, n))) * 100);
                 Net.droite(g, f, pct + " %", PG, x + w - 10, y + 6, Ui.TEXT);
-                y += 17;
+                y += 16;
             }
-            y += 4;
+            y += 3;
             Net.rect(g, xi, y, x + w - 10, y + Net.point(), Ui.argb(BLANC, 26));
-            y += 7;
+            y += 6;
         }
         if (a.etat() == 0 || a.etat() == 4) {
             int total = 0;
@@ -420,7 +430,7 @@ public final class EcranRecycleur extends AbstractContainerScreen<MenuRecycleur>
             Net.droite(g, f, herals == 1 ? t("herals_n_un") : t("herals_n", herals), PG, x + w - 10, y + 16, Ui.OR);
             if (a.etat() == 4) {
                 List<FormattedCharSequence> l = f.split(Ui.lit(t("raison.4", a.par()), Ui.SMALL), (int) w - 20);
-                for (int i = 0; i < Math.min(2, l.size()); i++) Net.ligne(g, f, l.get(i), Ui.SMALL, xi, y + 30 + i * 9, Ui.AMBRE);
+                for (int i = 0; i < Math.min(2, l.size()); i++) Net.ligne(g, f, l.get(i), Ui.SMALL, xi, y + 28 + i * 9, Ui.AMBRE);
             }
         } else {
             // 15/11 : objet qui contient quelque chose (balles, accessoires, munitions, sac) : ce qu'il faut vider
@@ -429,8 +439,6 @@ public final class EcranRecycleur extends AbstractContainerScreen<MenuRecycleur>
             List<FormattedCharSequence> l = f.split(Ui.lit(raison, Ui.SMALL), (int) w - 20);
             for (int i = 0; i < Math.min(4, l.size()); i++) Net.ligne(g, f, l.get(i), Ui.SMALL, xi, y + 4 + i * 9, a.etat() == 2 ? Ui.DANGER : Ui.MUTED);
         }
-        int etat = Math.max(0, Math.min(ETATS.length - 1, a.etat()));
-        puce(g, f, t("etat." + etat), xi, y0 + h - 14, ETATS[etat], true);
     }
 
     private static Reseau.ApercuCase cas(int index) {
@@ -493,8 +501,7 @@ public final class EcranRecycleur extends AbstractContainerScreen<MenuRecycleur>
             }
             return true;
         }
-        float fx = leftPos + L - 18, fy = topPos + 22;
-        if (b == 0 && mx >= fx - 8 && mx < fx + 8 && my >= fy - 8 && my < fy + 8) {
+        if (b == 0 && Ui.surCroix(mx, my, leftPos + L - 22, topPos + 8)) {
             onClose();
             return true;
         }

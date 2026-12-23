@@ -4,13 +4,13 @@ import fr.heralisz.clans.client.PermsLocales;
 import fr.heralisz.clans.client.gui.kit.Hote;
 import fr.heralisz.clans.client.gui.kit.HzButton;
 import fr.heralisz.clans.client.gui.kit.HzScroll;
-import fr.heralisz.clans.client.gui.kit.Icons;
 import fr.heralisz.clans.client.gui.kit.Ui;
 import fr.heralisz.clans.model.ClanSnapshot;
 import fr.heralisz.clans.model.Grade;
 import fr.heralisz.clans.model.Perm;
 import fr.heralisz.clans.model.ReglagesPerms;
 import fr.heralisz.clans.registry.Sons;
+import fr.heraliz.noyau.client.kit.Pictogrammes;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -69,7 +69,7 @@ public final class EditeurJoueurs {
         this.y = y;
         this.w = w;
         this.h = h;
-        this.accent = s.accent();
+        this.accent = Ui.vif(s.banniere());
         this.rx = x + LARGEUR_MEMBRES + ECART;
         this.rw = w - LARGEUR_MEMBRES - ECART;
         this.lignes = PermsUi.lignes(seulementBase);
@@ -210,17 +210,17 @@ public final class EditeurJoueurs {
         int py = y + h - 10;
         if (m == null || m.grade() == Grade.CHEF) return;
         if (!gere) {
-            PermsUi.cadenas(g, rx, py - 1, Ui.FAINT, 220);
-            g.drawString(font, Ui.tr(Ui.SMALL, "gui.permissions.vos_permissions"), rx + 11, py, Ui.argb(Ui.FAINT, 255), false);
+            PermsUi.cadenas(g, rx, py - 1, Ui.MUTED, 255);
+            g.drawString(font, Ui.tr(Ui.SMALL, "gui.permissions.vos_permissions"), rx + 11, py, Ui.argb(Ui.MUTED, 255), false);
         } else if (!reglable(m)) {
-            PermsUi.cadenas(g, rx, py - 1, Ui.FAINT, 220);
-            g.drawString(font, Ui.tr(Ui.SMALL, "gui.permissions.refus.hierarchie"), rx + 11, py, Ui.argb(Ui.FAINT, 255), false);
+            PermsUi.cadenas(g, rx, py - 1, Ui.MUTED, 255);
+            g.drawString(font, Ui.tr(Ui.SMALL, "gui.permissions.refus.hierarchie"), rx + 11, py, Ui.argb(Ui.MUTED, 255), false);
         } else {
             int n = nombreReglages(PermsLocales.reglages(s, m.uuid()));
             Component t = n == 0 ? Ui.tr(Ui.SMALL, "gui.permissions.reglages.aucun", Component.translatable(m.grade().libelle()))
                     : n == 1 ? Ui.tr(Ui.SMALL, "gui.permissions.reglages.un")
                     : Ui.tr(Ui.SMALL, "gui.permissions.reglages.plusieurs", n);
-            g.drawString(font, t, rx, py, Ui.argb(n == 0 ? Ui.FAINT : Ui.MUTED, 255), false);
+            g.drawString(font, t, rx, py, Ui.argb(n == 0 ? Ui.MUTED : Ui.TEXT, 255), false);
         }
     }
 
@@ -236,7 +236,7 @@ public final class EditeurJoueurs {
             int derniere = Math.min(membres.size(), (getScroll() + getHeight()) / LIGNE_MEMBRE + 1);
             int lw = getWidth() - 4;
             if (membres.isEmpty()) {
-                g.drawString(font, Ui.tr(Ui.SMALL, "gui.permissions.aucun_membre"), getX() + 4, getY() + 6, Ui.argb(Ui.FAINT, 255), false);
+                g.drawString(font, Ui.tr(Ui.SMALL, "gui.permissions.aucun_membre"), getX() + 4, getY() + 6, Ui.argb(Ui.MUTED, 255), false);
                 return;
             }
             for (int i = premiere; i < derniere; i++) {
@@ -256,9 +256,9 @@ public final class EditeurJoueurs {
                 g.drawString(font, Ui.tr(Ui.SMALL, m.grade().libelle()), getX() + 30, ly + 14, Ui.argb(PermsUi.couleurGrade(m.grade(), accent), 220), false);
                 int droite = getX() + lw - 6;
                 if (m.grade() == Grade.CHEF) {
-                    Icons.draw(g, Icons.CHEF, droite - 10, ly + 7, 10, Ui.OR, 230);
+                    Pictogrammes.dessiner(g, Pictogrammes.COURONNE, droite - 11, ly + 6, 11, Ui.argb(Ui.OR, 255));
                 } else if (gere && !reglable) {
-                    PermsUi.cadenas(g, droite - 8, ly + 8, Ui.FAINT, 200);
+                    PermsUi.cadenas(g, droite - 8, ly + 8, Ui.MUTED, 230);
                 } else {
                     int n = nombreReglages(PermsLocales.reglages(s, m.uuid()));
                     if (n > 0) {
@@ -299,9 +299,9 @@ public final class EditeurJoueurs {
             if (m == null) return;
             if (m.grade() == Grade.CHEF) {
                 int cx = getX() + getWidth() / 2, cy = getY() + getScroll() + getHeight() / 2 - 18;
-                Icons.draw(g, Icons.CHEF, cx - 8, cy, 16, Ui.OR, 235);
+                Pictogrammes.dessiner(g, Pictogrammes.COURONNE, cx - 10, cy - 2, 20, Ui.argb(Ui.OR, 255));
                 Ui.centered(g, font, Ui.tr(Ui.BOLD, "gui.permissions.chef_titre"), cx, cy + 22, Ui.argb(Ui.TEXT, 255));
-                Ui.centered(g, font, Ui.tr(Ui.SMALL, "gui.permissions.chef_sous"), cx, cy + 35, Ui.argb(Ui.FAINT, 255));
+                Ui.centered(g, font, Ui.tr(Ui.SMALL, "gui.permissions.chef_sous"), cx, cy + 35, Ui.argb(Ui.MUTED, 255));
                 return;
             }
             ReglagesPerms r = PermsLocales.reglages(s, m.uuid());
@@ -321,7 +321,7 @@ public final class EditeurJoueurs {
                 if (e == Perm.Etat.AUTORISE) Ui.soft(g, getX(), ly, lw, l.h(), Ui.argb(Ui.OK, 18));
                 else if (e == Perm.Etat.REFUSE) Ui.soft(g, getX(), ly, lw, l.h(), Ui.argb(Ui.DANGER, 18));
                 if (PermsUi.dans(mouseX, mouseY, getX(), ly, lw, l.h())) Ui.soft(g, getX(), ly, lw, l.h(), Ui.argb(0xFFFFFF, 8));
-                g.drawString(font, libelles[p.ordinal()], getX() + 6, ly + 3, effectif ? Ui.argb(Ui.TEXT, 235) : Ui.argb(Ui.MUTED, 210), false);
+                g.drawString(font, libelles[p.ordinal()], getX() + 6, ly + 3, Ui.argb(effectif ? Ui.TEXT : Ui.MUTED, 255), false);
                 for (Perm.Etat col : Perm.Etat.values()) {
                     int cx = colX(col.ordinal());
                     String refus = refus(m, r, p, col);

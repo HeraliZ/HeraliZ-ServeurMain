@@ -74,7 +74,7 @@ public class PermissionsScreen extends Screen implements Hote {
         px = (width - pw) / 2;
         py = (height - ph) / 2;
         vSnapshot = ClientClans.versionSnapshot();
-        addRenderableWidget(new HzIcon(px + pw - 24, py + 10, 12, Icons.CROIX, Component.translatable("gui.fermer"), this::onClose));
+        addRenderableWidget(new HzIcon(px + pw - 22, py + 8, Ui.CROIX, Icons.CROIX, Component.translatable("gui.fermer"), this::onClose));
         ClanSnapshot s = ClientClans.snapshot();
         // 18/11 : plus de ligne d'astuce sous l'en-tête : l'éditeur monte d'autant
         editeur = s == null ? null : new EditeurJoueurs(this, s, px + Ui.MARGE, py + ENTETE + 10, pw - 2 * Ui.MARGE, ph - ENTETE - 10 - 14, seulementBase);
@@ -111,8 +111,8 @@ public class PermissionsScreen extends Screen implements Hote {
             // en-tete : banniere, titre, clan
             BannerArt.draw(g, s.banniere(), px + Ui.MARGE, py + 6, 24, 32);
             int tx = px + Ui.MARGE + 34;
-            Ui.spaced(g, font, getTitle().getString(), Ui.BOLD, tx, py + 11, Ui.argb(Ui.TEXT, 255), 1.2f);
-            g.drawString(font, Ui.lit("[" + s.tag() + "] " + s.nom(), Ui.SMALL), tx, py + 25, Ui.argb(Ui.MUTED, 255), false);
+            Ui.titre(g, font, getTitle().getString(), tx, py + 9);
+            Ui.texte(g, font, "[" + s.tag() + "] " + s.nom(), Ui.SMALL, tx, py + 31, Ui.MUTED);
             Ui.hairline(g, px + 8, px + pw - 8, py + ENTETE, 0xFFFFFF, 40, true, true);
             if (editeur != null) editeur.render(g, mouseX, mouseY);
         }

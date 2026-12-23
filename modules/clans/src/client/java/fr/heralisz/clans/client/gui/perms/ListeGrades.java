@@ -39,7 +39,7 @@ public final class ListeGrades extends HzScroll {
         this.hote = hote;
         this.s = s;
         this.modifiable = s.jeSuisChef();
-        this.couleur = s.accent();
+        this.couleur = Ui.vif(s.banniere());
         accent(couleur);
         for (Perm p : Perm.values()) libelles[p.ordinal()] = Ui.tr(Ui.FONT, p.libelle());
         infoLecture = List.of(Ui.tr(Ui.FONT, "gui.permissions.lecture_seule_grades"));
@@ -65,8 +65,8 @@ public final class ListeGrades extends HzScroll {
                 continue;
             }
             Perm p = l.perm();
-            if (PermsUi.dans(mouseX, mouseY, getX(), ly, lw, l.h())) Ui.soft(g, getX(), ly, lw, l.h(), Ui.argb(0xFFFFFF, 8));
-            g.drawString(font, libelles[p.ordinal()], getX() + 6, ly + 3, Ui.argb(Ui.TEXT, 230), false);
+            if (PermsUi.dans(mouseX, mouseY, getX(), ly, lw, l.h())) Ui.soft(g, getX(), ly, lw, l.h(), Ui.argb(0xFFFFFF, 14));
+            Ui.texte(g, font, libelles[p.ordinal()], Ui.FONT, getX() + 6, ly + l.h() / 2f, Ui.argb(Ui.TEXT, 255), -1);
             for (int i = 0; i < grades.length; i++) {
                 int cx = colX(i);
                 boolean on = (masques[i] & p.bit()) != 0;

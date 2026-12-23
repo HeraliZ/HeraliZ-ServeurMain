@@ -5,6 +5,8 @@ import fr.heraliz.grades.client.kit.Echelle;
 import fr.heraliz.grades.client.kit.HzButton;
 import fr.heraliz.grades.client.kit.SonsUi;
 import fr.heraliz.grades.client.kit.Ui;
+import fr.heraliz.noyau.client.kit.Anim;
+import fr.heraliz.noyau.client.kit.Pictogrammes;
 import fr.heraliz.grades.reseau.ReseauGrades;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -29,17 +31,24 @@ import java.util.Locale;
  * 18/11 (retour du propriétaire : « pas besoin d'avoir autant de texte, c'est très intuitif ») : plus de sous-titre, ni de
  * « seulement au spawn » en haut (le bouton le dit), ni de règle des 3 s (le serveur l'annonce au départ), ni de phrase
  * d'état vide en double ; reste, pour le staff seulement, la commande qui pose un warp.
+ * <p>
+ * 23/12 : un seul panneau (titre et croix de la charte) à la taille de son contenu ; aucun warp : petit panneau, sans deux
+ * cadres vides ; ligne choisie qui glisse, bouton doré.
  */
 public final class EcranWarps extends Screen {
     private static final int LISTE_L = 190, LIGNE_H = 26, ECART = 4;
-    /** Polices grasses à leur vraie taille : titre de l'écran 18, nom du warp choisi 15. */
-    private static final ResourceLocation TITRE = new ResourceLocation("heraliz_grades", "ui_titre"),
-            NOM = new ResourceLocation("heraliz_grades", "ui_nom");
+    /** Police grasse à sa vraie taille : nom du warp choisi, 15. */
+    private static final ResourceLocation NOM = new ResourceLocation("heraliz_grades", "ui_nom");
+    /** Marge du panneau autour de la liste et du warp choisi. */
+    private static final int M = 14;
 
     private final ReseauGrades.EtatWarps etat;
     private int choix, defile;
     private HzButton bouton;
     private int px, py, pw, ph;
+    /** Temps réel : ligne choisie qui glisse d'un warp à l'autre. */
+    private final Anim.Horloge horloge = new Anim.Horloge();
+    private float glisse = -1;
 
     private EcranWarps(ReseauGrades.EtatWarps etat) {
         super(Component.translatable("gui.heraliz_grades.warps.titre"));
@@ -82,12 +91,14 @@ public final class EcranWarps extends Screen {
     @Override
     protected void init() {
         Echelle.forcer(this, 560, 300);
-        pw = Math.min(560, width - 32);
-        ph = Math.min(300, height - 24);
+        boolean vide = etat.warps().isEmpty();
+        pw = Math.min(vide ? 330 : 560, width - 32);
+        // hauteur du contenu : la liste, ou le warp choisi (description, accès, bouton) ; sans warp, juste la phrase
+        ph = Math.min(34 + (vide ? 92 : Math.max(180, 32 + etat.warps().size() * (LIGNE_H + ECART))), height - 40);
         px = (width - pw) / 2;
-        py = (height - ph) / 2;
+        py = (height - ph) / 2 - 2;
         int rx = px + LISTE_L + 10, rw = pw - LISTE_L - 10, bas = py + ph - 14;
-        bouton = addRenderableWidget(new HzButton(rx + 14, bas - 20, rw - 28, 20, Component.empty(), Ui.ACCENT_NEUTRE, this::aller)
+        bouton = addRenderableWidget(new HzButton(rx + 14, bas - 20, rw - 28, 20, Component.empty(), Ui.OR, this::aller)
                 .look(HzButton.Look.PRIMARY));
         majBouton();
     }
@@ -107,11 +118,15 @@ public final class EcranWarps extends Screen {
         String cle = !etat.utilisable() ? "pas_spawn" : !w.permis() ? "reserve" : "aller";
         bouton.setMessage(Component.literal(t(cle)));
         bouton.active = etat.utilisable() && w.permis();
-        bouton.accent(couleur(w));
     }
 
     @Override
     public boolean mouseClicked(double mx, double my, int b) {
+        if (b == 0 && Ui.surCroix(mx, my, px + pw + M - 22, py + 1)) {
+            SonsUi.clic(0.6F);
+            onClose();
+            return true;
+        }
         int lx = px, ly = py + 34;
         for (int i = defile; i < Math.min(etat.warps().size(), defile + visibles()); i++) {
             int y = ly + 26 + (i - defile) * (LIGNE_H + ECART);
@@ -153,25 +168,31 @@ public final class EcranWarps extends Screen {
         Font f = font;
         Ui.fond(g, width, height);
 
-        // titre en gras 18 : même milieu des capitales que l'ancien texte 11 agrandi 1,6 fois depuis py + 2
-        Component titre = Ui.lit(t("titre").toUpperCase(Locale.ROOT), TITRE);
-        net(g, f, titre, px, py + 2 + 1.6f * milieu(11) - milieu(18), Ui.argb(Ui.TEXT, 255));
-        Ui.hairline(g, px, px + pw, py + 24, 0xFFFFFF, 60, false, true);
+        Ui.glass(g, px - M, py - 7, pw + 2 * M, ph + 7 + M);
+        Ui.titre(g, f, t("titre"), px, py + 2);
+        Ui.croix(g, f, px + pw + M - 22, py + 1, Ui.surCroix(mx, my, px + pw + M - 22, py + 1));
+        Ui.hairline(g, px, px + pw, py + 24, 0xFFFFFF, 60, true, true);
+        if (etat.warps().isEmpty()) {
+            vide(g, f, px, py + 34, pw, ph - 34);
+            super.render(g, mx, my, pt);
+            return;
+        }
 
         // liste
         int lx = px, ly = py + 34, lh = ph - 34;
-        Ui.glass(g, lx, ly, LISTE_L, lh);
+        Ui.glass(g, lx, ly, LISTE_L, lh, 110);
         Ui.section(g, f, t("liste"), lx + 10, ly + 10, LISTE_L - 20);
+        glisse = glisse < 0 ? choix : Anim.lisser(glisse, choix, horloge.dt(), 20f);
+        int sy = ly + 26 + Math.round((glisse - defile) * (LIGNE_H + ECART));
+        if (sy >= ly + 20 && sy + LIGNE_H <= ly + lh - 2) {
+            Ui.soft(g, lx + 8, sy, LISTE_L - 16, LIGNE_H, Ui.argb(Ui.OR, 26));
+            Ui.softOutline(g, lx + 9, sy + 1, LISTE_L - 18, LIGNE_H - 2, Ui.argb(Ui.OR, 120));
+        }
         for (int i = defile; i < Math.min(etat.warps().size(), defile + visibles()); i++) {
             ReseauGrades.VueWarp w = etat.warps().get(i);
             int y = ly + 26 + (i - defile) * (LIGNE_H + ECART), x0 = lx + 8, wl = LISTE_L - 16;
             boolean survol = mx >= x0 && mx < x0 + wl && my >= y && my < y + LIGNE_H;
-            if (i == choix) {
-                Ui.soft(g, x0, y, wl, LIGNE_H, Ui.argb(0xFFFFFF, 18));
-                Ui.softOutline(g, x0 + 1, y + 1, wl - 2, LIGNE_H - 2, Ui.argb(0xFFFFFF, 36));
-            } else if (survol) {
-                Ui.soft(g, x0, y, wl, LIGNE_H, Ui.argb(0xFFFFFF, 10));
-            }
+            if (survol && i != choix) Ui.soft(g, x0, y, wl, LIGNE_H, Ui.argb(0xFFFFFF, 14));
             g.renderItem(w.icone(), x0 + 5, y + 5);
             String nom = Ui.ellipsis(f, w.nom(), Ui.FONT, wl - 80);
             g.drawString(f, Ui.lit(nom, Ui.FONT), x0 + 26, y + 9, Ui.argb(w.permis() ? Ui.TEXT : Ui.MUTED, 255), false);
@@ -184,7 +205,7 @@ public final class EcranWarps extends Screen {
 
         // warp choisi
         int rx = px + LISTE_L + 10, rw = pw - LISTE_L - 10;
-        Ui.glass(g, rx, ly, rw, lh);
+        Ui.glass(g, rx, ly, rw, lh, 110);
         ReseauGrades.VueWarp w = choisi();
         if (w != null) {
             int c = couleur(w);
@@ -218,8 +239,6 @@ public final class EcranWarps extends Screen {
             g.drawString(f, Ui.lit(acces, Ui.SMALL), rx + 26, ya, Ui.argb(Ui.TEXT, 255), false);
             Ui.chip(g, f, t(w.permis() ? "ouvert" : "ferme"), rx + rw - 14 - (int) Ui.spacedWidth(f, t(w.permis() ? "ouvert" : "ferme")
                     .toUpperCase(Locale.ROOT), Ui.SMALL, 0.6f) - 10, ya - 1, w.permis() ? Ui.OK : Ui.FAINT);
-        } else {
-            vide(g, f, rx, ly, rw, lh);
         }
 
         super.render(g, mx, my, pt);
@@ -233,7 +252,8 @@ public final class EcranWarps extends Screen {
         boolean staff = Minecraft.getInstance().player != null && Minecraft.getInstance().player.hasPermissions(2);
         List<FormattedCharSequence> aide = staff ? f.split(Ui.lit(t("vide_aide_staff"), Ui.SMALL), w - 60) : List.of();
         // bloc centré : titre (milieu des capitales) 14 au-dessus de la première ligne d'aide, lignes de 10 ; seul, au milieu
-        float cx = x + w / 2f, cyTitre = aide.isEmpty() ? y + h / 2f : y + h / 2f - 7 - (aide.size() - 1) * 5f;
+        float cx = x + w / 2f, cyTitre = aide.isEmpty() ? y + h / 2f + 14 : y + h / 2f + 6 - (aide.size() - 1) * 5f;
+        Pictogrammes.dessiner(g, Pictogrammes.REPERE, cx - 13, cyTitre - 40, 26, Ui.argb(Ui.FAINT, 255));
         Component titre = Ui.lit(t("vide_titre"), Ui.BOLD);
         net(g, f, titre, cx - f.width(titre) / 2f, cyTitre - milieu(11), Ui.argb(Ui.TEXT, 255));
         for (int i = 0; i < aide.size(); i++) {
