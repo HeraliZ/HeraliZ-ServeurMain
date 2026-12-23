@@ -86,6 +86,16 @@ Rien de cette liste n'a encore été testé en jeu. Le numéro (§) renvoie à l
 39. Droits : un op 2 ne peut pas `/camos ajouter`, `/quete reset`, `/bourse donner` ; `/redemarrage 5` puis
     `annuler` : rien ne redémarre. (§49, 51, 52)
 
+### Bases façon Rust et nouveaux écrans (23/12 au soir, seulement une fois en ligne ; compte NON op, dans sa base)
+40. Escalier en L, en U et en colimaçon posés juste derrière une porte : on les monte debout, en courant, sac au dos.
+41. Trappe : l'ouvrir d'en bas, grimper, la refermer d'en haut ; un zombie en dessous ne monte pas.
+42. Porte de garage : ouvrir, fermer, un coffre posé juste à côté ; un inconnu ne l'ouvre pas.
+43. Marteau, clic droit maintenu sur une porte : « Tourner » la change de sens ; après 10 minutes, le choix a disparu.
+44. Barreaux et vitre du Bâtisseur dans une fenêtre : on tire entre les barreaux, la vitre arrête la balle.
+45. C4 : 1 sur le bois, 2 sur la pierre, 4 sur la tôle, 8 sur le blindé ; portes, garage et trappe : 1, 1, 2 et 4.
+46. Roue du plan : les 17 pièces, le prix en rouge quand il manque des brindilles ; armoire : les trois onglets.
+47. `/clan` : les neuf onglets ; recycleur ; journal de quêtes ; un marchand ; mourir une fois (écran de mort).
+
 ## À prévoir à part
 
 - **Soir chargé** : « Lenteurs du serveur » (profil 60 s) avec de vrais joueurs ; départs groupés à la borne ;
