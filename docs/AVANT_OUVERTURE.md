@@ -9,6 +9,12 @@ Rien de cette liste n'a encore été testé en jeu. Le numéro (§) renvoie à l
 - Pendant l'ouverture : toute mise en ligne se fait **avec** la case « redémarrer » (sinon le serveur garde les anciens
   mods alors que le launcher donne déjà les nouveaux : joueurs refusés par l'anticheat).
 - Après chaque redémarrage : « Journaux du serveur » sans erreur nouvelle.
+- **Version de l'audit du 23/12 en ligne** depuis le 23/12 à 23 h 48 (heure française) : serveur redémarré sans erreur, site et
+  launcher à jour ; à vide, 20 TPS et 1 ms par tick.
+- Voter une fois sur chaque site de vote, avec un compte du site : hérals et PB arrivent en jeu. (La mise à jour du site n'a pas
+  pu confirmer la clé de Top-Serveurs : contrôle trop strict, corrigé sur la branche, à confirmer par un vrai vote.)
+- Administration du site → Paramètres → Authentification : exiger la double authentification (un compte admin du site peut
+  commander la console du serveur).
 
 ## Essais à faire avant d'ouvrir
 
