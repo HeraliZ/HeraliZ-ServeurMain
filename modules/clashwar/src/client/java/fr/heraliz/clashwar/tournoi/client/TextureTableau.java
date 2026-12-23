@@ -3,18 +3,12 @@ package fr.heraliz.clashwar.tournoi.client;
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.BufferUploader;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.Tesselator;
-import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexSorting;
 import fr.heraliz.clashwar.HeralizClashWar;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -25,12 +19,12 @@ import org.lwjgl.opengl.GL30;
 import java.util.UUID;
 
 /**
- * Textures des murs-ecrans du ClashWar ({@value #TL} x {@value #TH} px, canevas 1024 x 512 a l'echelle 2) : le tableau du
+ * Textures des murs-ecrans du ClashWar ({@value #TL} x {@value #TH} px, a l'echelle du canevas de chaque peintre) : le tableau du
  * tournoi ({@link PeintreTableau}) et, depuis le 21/10, le classement des clans ({@link PeintreClassement}, panneau du
  * spawn). Chacune est peinte hors ecran (cible de rendu) <b>seulement</b> quand ses donnees changent et que quelqu'un la
- * regarde (mur visible ou ecran ouvert dans les 3 dernieres secondes), au debut de l'image. Le mur-ecran et l'ecran
- * {@code /clashwar tableau} n'affichent ensuite qu'un quadrilatere texture : rendu net (mipmaps), aucune allocation par
- * image. Fil de rendu.
+ * regarde (mur visible dans les 3 dernieres secondes), au debut de l'image. Le mur n'affiche ensuite qu'un quadrilatere
+ * texture : rendu net (mipmaps), aucune allocation par image. L'ecran {@code /clashwar tableau} dessine lui-meme les
+ * rencontres a leur vraie taille depuis le 23/12 ({@link EcranTableau}). Fil de rendu.
  */
 public final class TextureTableau {
     private TextureTableau() {
@@ -39,7 +33,7 @@ public final class TextureTableau {
     public static final int TL = 2048, TH = 1024;
     public static final ResourceLocation ID = HeralizClashWar.id("dynamic/cw_tableau");
 
-    /** Peintre d'une surface : canevas 1024 x 512 deja mis a l'echelle, pixels physiques par unite, joueur local. */
+    /** Peintre d'une surface : son canevas (deux fois plus large que haut) deja mis a l'echelle, pixels physiques par unite, joueur local. */
     interface Peintre {
         void peindre(GuiGraphics g, float pxParUnite, @javax.annotation.Nullable UUID moi);
     }
@@ -49,15 +43,18 @@ public final class TextureTableau {
         private final ResourceLocation id;
         private final java.util.function.IntSupplier version;
         private final Peintre peintre;
+        /** Largeur du canevas du peintre (unites). */
+        private final int canevas;
         private TextureTarget cible;
         private int versionDessinee = Integer.MIN_VALUE;
         private long demandeMs;
         private UUID moiDessine;
         private boolean prete;
 
-        Surface(ResourceLocation id, java.util.function.IntSupplier version, Peintre peintre) {
+        Surface(ResourceLocation id, java.util.function.IntSupplier version, int canevas, Peintre peintre) {
             this.id = id;
             this.version = version;
+            this.canevas = canevas;
             this.peintre = peintre;
         }
 
@@ -113,9 +110,9 @@ public final class TextureTableau {
             vue.translate(0f, 0f, -11000f);
             RenderSystem.applyModelViewMatrix();
             GuiGraphics g = new GuiGraphics(mc, mc.renderBuffers().bufferSource());
-            float echelle = TL / (float) PeintreTableau.L;
+            float echelle = TL / (float) canevas;
             g.pose().pushPose();
-            g.pose().scale(echelle, TH / (float) PeintreTableau.H, 1f);
+            g.pose().scale(echelle, echelle, 1f);
             peintre.peindre(g, echelle, moi);
             g.pose().popPose();
             g.flush();
@@ -141,9 +138,10 @@ public final class TextureTableau {
     }
 
     /** Tableau du tournoi. */
-    static final Surface TABLEAU = new Surface(ID, CwClient::version, (g, px, moi) -> PeintreTableau.peindre(g, CwClient.vue(), px, moi));
+    static final Surface TABLEAU = new Surface(ID, CwClient::version, PeintreTableau.L,
+            (g, px, moi) -> PeintreTableau.peindre(g, CwClient.vue(), px, moi));
     /** Classement des clans (panneau du spawn). */
-    static final Surface CLASSEMENT = new Surface(HeralizClashWar.id("dynamic/cw_classement"), CwClient::versionClassement,
+    static final Surface CLASSEMENT = new Surface(HeralizClashWar.id("dynamic/cw_classement"), CwClient::versionClassement, PeintreClassement.L,
             (g, px, moi) -> PeintreClassement.peindre(g, CwClient.classement()));
 
     /** Texture enregistree dont le numero GL est celui de la cible (jamais liberee par le gestionnaire). */
@@ -162,16 +160,6 @@ public final class TextureTableau {
         }
     }
 
-    /** Signale qu'on va afficher le tableau (a appeler a chaque image d'affichage) ; rend son identifiant. */
-    public static ResourceLocation demander() {
-        return TABLEAU.demander();
-    }
-
-    /** Vrai des que le tableau a ete peint une fois. */
-    public static boolean prete() {
-        return TABLEAU.prete();
-    }
-
     /** Force un nouveau dessin (rechargement des ressources, changement de langue). */
     static void invalider() {
         TABLEAU.invalider();
@@ -183,28 +171,6 @@ public final class TextureTableau {
         Minecraft mc = Minecraft.getInstance();
         TABLEAU.avantImage(mc);
         CLASSEMENT.avantImage(mc);
-    }
-
-    /** Dessine le tableau dans un rectangle d'interface (haut de l'image en haut). */
-    public static void dessinerGui(GuiGraphics g, float x0, float y0, float x1, float y1, float alpha) {
-        demander();
-        if (!prete()) return;
-        g.flush();
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
-        RenderSystem.setShaderTexture(0, ID);
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        RenderSystem.setShaderColor(1f, 1f, 1f, alpha);
-        Matrix4f m = g.pose().last().pose();
-        BufferBuilder bb = Tesselator.getInstance().getBuilder();
-        bb.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-        // la cible de rendu est stockee de bas en haut : v = 1 en haut de l'image
-        bb.vertex(m, x0, y0, 0f).uv(0f, 1f).endVertex();
-        bb.vertex(m, x0, y1, 0f).uv(0f, 0f).endVertex();
-        bb.vertex(m, x1, y1, 0f).uv(1f, 0f).endVertex();
-        bb.vertex(m, x1, y0, 0f).uv(1f, 1f).endVertex();
-        BufferUploader.drawWithShader(bb.end());
-        RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
     }
 
     /** Deconnexion : les cibles sont gardees (meme taille), le contenu sera repeint. */
