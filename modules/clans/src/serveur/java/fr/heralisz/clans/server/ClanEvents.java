@@ -199,7 +199,8 @@ public final class ClanEvents {
         Sync.ecranFerme(u);
         Sync.finSession(u);
         POS.remove(u);
-        KILLS_RECENTS.remove(u);
+        // KILLS_RECENTS reste (23/12, audit d'ouverture) : se reconnecter remettait à zéro les 10 min entre deux kills de la même
+        // victime (classement des tueurs, XP et quêtes du clan) ; vidé par vingtSecondes
         REAPPARU.remove(u);
         MINUTES.remove(u);
         ClanStore store = ClanStore.get();
@@ -621,6 +622,13 @@ public final class ClanEvents {
             }
         }
         DISTANCE_RESTE.keySet().removeIf(id -> store.get(id) == null);
+        if (!KILLS_RECENTS.isEmpty()) {
+            long delai = ClansConfig.BOOST_COUPLE_MIN.get() * 60_000L;
+            KILLS_RECENTS.values().removeIf(table -> {
+                table.values().removeIf(quand -> now - quand >= delai);
+                return table.isEmpty();
+            });
+        }
         ClanService.purger(now);
     }
 

@@ -66,7 +66,7 @@
 
 #Quetes de clan (catalogue dans config/heralisz_clans/quetes.json)
 [quetes]
-	#Heure du serveur (0-23) du tirage quotidien et hebdomadaire
+	#Heure de Paris (0-23) du tirage quotidien et hebdomadaire
 	#Range: 0 ~ 23
 	heure_tirage = 6
 	#Jour du tirage hebdomadaire (1 = lundi ... 7 = dimanche)

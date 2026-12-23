@@ -195,6 +195,8 @@ public final class EconomieCommands {
     private static int payer(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         ServerPlayer de = ctx.getSource().getPlayerOrException();
         ServerPlayer vers = EntityArgument.getPlayer(ctx, "joueur");
+        // 23/12 (audit d'ouverture ; « le cacher partout », 21/11) : staff caché = la réponse de Minecraft pour un joueur absent
+        if (!fr.heralisz.clans.server.PontVanish.visible(de, vers.getUUID())) throw EntityArgument.NO_PLAYERS_FOUND.create();
         long montant = LongArgumentType.getLong(ctx, "montant");
         ComptesStore s = store(ctx);
         if (s == null) return 0;
@@ -393,7 +395,8 @@ public final class EconomieCommands {
 
     /** Journal des opérations d'admin : une ligne par opération, à côté de comptes.json, jamais réécrit. */
     private static void noterAdmin(ComptesStore s, String auteur, Op op, String nom, UUID u, long montant, long avant, long apres, String motif) {
-        String ligne = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss").format(java.time.LocalDateTime.now()) + " | " + auteur + " | "
+        // 23/12 (audit d'ouverture) : heure française, comme /eco journal et les autres journaux (le serveur est en UTC)
+        String ligne = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss").format(java.time.LocalDateTime.now(ZoneId.of("Europe/Paris"))) + " | " + auteur + " | "
                 + op.name().toLowerCase(java.util.Locale.ROOT) + " | " + nom + " (" + u + ") | " + montant + " | " + avant + " -> " + apres
                 + " | " + motif.replace('|', '/');
         fr.heralisz.economie.HeraliszEconomie.LOG.info("[economie] admin : {}", ligne);

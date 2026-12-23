@@ -74,8 +74,18 @@ public final class ClanCommands {
         return Commands.argument(nom, StringArgumentType.word()).suggests(sugg);
     }
 
-    private static final SuggestionProvider<CommandSourceStack> SUGG_EN_LIGNE = (ctx, b) ->
-            SharedSuggestionProvider.suggest(ctx.getSource().getOnlinePlayerNames(), b);
+    /**
+     * Joueurs en ligne ; le staff caché seulement pour qui le voit (23/12, audit d'ouverture : « /clan inviter » puis Tab
+     * donnait son nom à tous les joueurs, alors qu'il est caché partout ailleurs depuis le 21/11).
+     */
+    private static final SuggestionProvider<CommandSourceStack> SUGG_EN_LIGNE = (ctx, b) -> {
+        ServerPlayer moi = ctx.getSource().getEntity() instanceof ServerPlayer p ? p : null;
+        List<String> l = new ArrayList<>();
+        for (ServerPlayer x : ctx.getSource().getServer().getPlayerList().getPlayers()) {
+            if (PontVanish.visible(moi, x.getUUID())) l.add(x.getGameProfile().getName());
+        }
+        return SharedSuggestionProvider.suggest(l, b);
+    };
 
     /** Noms des membres du clan de l'appelant. */
     private static final SuggestionProvider<CommandSourceStack> SUGG_MEMBRES = (ctx, b) -> {
@@ -423,7 +433,7 @@ public final class ClanCommands {
         if (c == null) return 0;
         Quetes.retirer(c, System.currentTimeMillis());
         ClanStore s = ClanStore.get();
-        if (s != null) s.marquerDirty();
+        if (s != null) s.marquerDirty(c);
         Sync.marquer(c);
         Reponses.ok(ctx.getSource(), Component.translatable("msg.admin.quetes", c.tag, c.quetesJour.size(), c.quetesSemaine.size()));
         return 1;

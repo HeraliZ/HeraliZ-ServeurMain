@@ -34,6 +34,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -75,6 +76,11 @@ public final class ClanService {
      */
     private static final Map<UUID, Long> DISSOLUTION_A_CONFIRMER = new HashMap<>();
     private static final long DISSOLUTION_CONFIRMER_MS = 30_000L;
+    /**
+     * Tags qui font passer un joueur pour le staff (23/12, audit d'ouverture) : « [ADMIN] Pseudo » dans le chat, la liste Tab
+     * et au-dessus de la tête. Refusés comme un tag déjà pris, sauf pour un op ; un clan qui en porte déjà un le garde.
+     */
+    private static final Set<String> TAGS_STAFF = Set.of("ADMIN", "STAFF", "MODO", "MODOS", "MODS", "GUIDE", "FONDA", "OWNER");
     /** Clan -> ms du dernier palier achete dans l'arbre (un second achat dans la seconde est refuse : double clic). */
     private static final Map<UUID, Long> DERNIER_ACHAT_ARBRE = new HashMap<>();
     private static final long ACHAT_ARBRE_ECART_MS = 1000L;
@@ -253,7 +259,7 @@ public final class ClanService {
 
     private static void changement(Clan c) {
         ClanStore s = store();
-        if (s != null) s.marquerDirty();
+        if (s != null) s.marquerDirty(c);   // 23/12 : ce clan seulement (avant : tous les clans remis en JSON à la minute)
         Sync.marquer(c);
     }
 
@@ -265,6 +271,11 @@ public final class ClanService {
     /** Place restante sur le compte d'un joueur avant son plafond. */
     private static long place(Economie eco, UUID u) {
         return Math.max(0, EconomieApi.maxSolde() - eco.solde(u));
+    }
+
+    /** Vrai si ce tag (en capitales) est réservé au staff et que le joueur n'est pas op. */
+    private static boolean tagDuStaff(ServerPlayer p, String tag) {
+        return TAGS_STAFF.contains(tag) && !p.hasPermissions(2);
     }
 
     // ------------------------------------------------------------------ creation
@@ -310,7 +321,7 @@ public final class ClanService {
             return false;
         }
         String tagP = Clan.nettoyer(tag).toUpperCase(Locale.ROOT), nomP = Clan.nettoyer(nom), descP = Clan.nettoyerDescription(description);
-        if (!s.tagLibre(tagP)) {
+        if (!s.tagLibre(tagP) || tagDuStaff(p, tagP)) {
             erreur(p, "msg.tag_pris");
             return false;
         }
@@ -397,7 +408,8 @@ public final class ClanService {
         if (!exiger(p, c, Perm.INVITER)) return false;
         MinecraftServer server = p.getServer();
         ServerPlayer cible = server == null ? null : server.getPlayerList().getPlayerByName(nom);
-        if (cible == null) {
+        // 23/12 (audit d'ouverture ; « le cacher partout », 21/11) : le staff caché est « pas en ligne » pour qui ne le voit pas
+        if (cible == null || !PontVanish.visible(p, cible.getUUID())) {
             erreur(p, "msg.joueur_hors_ligne", nom);
             return false;
         }
@@ -426,7 +438,7 @@ public final class ClanService {
             return false;
         }
         long now = now();
-        if (c.purgerInvitations(now)) s.marquerDirty();
+        if (c.purgerInvitations(now)) s.marquerDirty(c);
         if (c.invitationDe(cible.getUUID()) != null) {
             erreur(p, "msg.invitation_deja", nomCible);
             return false;
@@ -446,7 +458,7 @@ public final class ClanService {
             return false;
         }
         c.invitations.add(new Invitation(cible.getUUID(), p.getUUID(), p.getGameProfile().getName(), now + Invitation.DUREE_MS));
-        s.marquerDirty();
+        s.marquerDirty(c);
         info(p, "msg.invitation_envoyee", nomCible);
         cible.sendSystemMessage(prefixe(c).append(Component.translatable("msg.invitation_recue", c.tag, c.nom)));
         ClansNet.toPlayer(cible, new Packets.NoticeS2C(Packets.NoticeS2C.Genre.INVITATION, List.of(c.tag, c.nom), "invitation", c.banniere));
@@ -472,14 +484,14 @@ public final class ClanService {
         }
         if (inv.expiree(now)) {
             c.invitations.remove(inv);
-            s.marquerDirty();
+            s.marquerDirty(c);
             erreur(p, "msg.invitation_expiree");
             Sync.envoyerInvitations(p);
             return false;
         }
         if (!accepte) {
             c.invitations.remove(inv);
-            s.marquerDirty();
+            s.marquerDirty(c);
             REFUS.computeIfAbsent(c.id, k -> new HashMap<>()).put(u, now + REFUS_COOLDOWN_MS);
             info(p, "msg.invitation_refusee");
             Sync.envoyerInvitations(p);
@@ -517,7 +529,7 @@ public final class ClanService {
         l.chatClan = false;
         l.dernierNom = nom;
         s.marquerDirtyJoueurs();
-        for (Clan autre : s.tous()) if (autre != c && autre.retirerInvitation(u)) s.marquerDirty();
+        for (Clan autre : s.tous()) if (autre != c && autre.retirerInvitation(u)) s.marquerDirty(autre);
         changement(c);
         if (cache) {
             // annoncée seulement à ceux qui voient les cachés (staff connecté) et à lui-même
@@ -968,7 +980,7 @@ public final class ClanService {
                     return false;
                 }
                 Clan autre = s.parTag(v);
-                if (autre != null && autre != c) {
+                if (autre != null && autre != c || tagDuStaff(p, v)) {
                     erreur(p, "msg.tag_pris");
                     return false;
                 }
@@ -1431,7 +1443,7 @@ public final class ClanService {
         long now = now();
         c.membres.put(joueur, new Membre(joueur, nom, Grade.RECRUE, now, now, null));
         c.ajouterEvenement(new Evenement(now, Evenement.Genre.ARRIVEE, nom));
-        for (Clan autre : s.tous()) autre.retirerInvitation(joueur);
+        for (Clan autre : s.tous()) if (autre.retirerInvitation(joueur)) s.marquerDirty(autre);
         LienJoueur l = s.lien(joueur);
         l.clan = c.id;
         l.quitteLe = 0;

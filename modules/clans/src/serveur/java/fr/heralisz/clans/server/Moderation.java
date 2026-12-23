@@ -24,6 +24,12 @@ final class Moderation {
 
     /** Noeud de permission qui rend un joueur muet dans le chat de clan (faux par defaut). */
     static final String NOEUD_MUET = "heralisz.clans.mute";
+    /**
+     * 23/12 (audit d'ouverture) : noeud temoin, jamais donne a personne. Un operateur (ou un grade « * ») a TOUS les noeuds,
+     * donc aussi {@link #NOEUD_MUET} : le staff etait refuse comme muet dans le chat de son clan. Qui a aussi le temoin n'a
+     * pas ete rendu muet : il a tout.
+     */
+    private static final String NOEUD_TEMOIN = "heralisz.clans.mute_temoin";
 
     private static boolean resolu, essentialsResolu;
     private static Method bukkitGetPlayer, hasPermission, getPluginManager, getPlugin, essGetUser, essIsMuted;
@@ -68,7 +74,8 @@ final class Moderation {
         if (bukkitGetPlayer == null) return false;
         try {
             Object joueur = bukkitGetPlayer.invoke(null, p.getUUID());
-            if (joueur != null && Boolean.TRUE.equals(hasPermission.invoke(joueur, NOEUD_MUET))) return true;
+            if (joueur != null && Boolean.TRUE.equals(hasPermission.invoke(joueur, NOEUD_MUET))
+                    && !Boolean.TRUE.equals(hasPermission.invoke(joueur, NOEUD_TEMOIN))) return true;
             return muetEssentials(p.getUUID());
         } catch (ReflectiveOperationException | RuntimeException | LinkageError ex) {
             // API absente ou changee : on ne bloque personne, et on ne retente pas a chaque message

@@ -33,7 +33,7 @@ import java.util.Random;
 /**
  * Quetes de clan : catalogue {@code config/heralisz_clans/quetes.json} (ecrit avec les valeurs par defaut s'il manque ;
  * meme contenu que {@code tools/clans/gen_quetes.py}), tirage de 3 quetes « jour » a 06:00 et 2 quetes « semaine » le
- * lundi 06:00 (heure du serveur, config [quetes]), progression commune au clan, achevement automatique : XP au clan,
+ * lundi 06:00 (heure de Paris, config [quetes]), progression commune au clan, achevement automatique : XP au clan,
  * argent en banque, message aux membres en ligne, ligne de journal.
  *
  * <p>Fichier : un tableau d'entrees {@code {id, type, objectif, xp, argent, periode: "jour"|"semaine", titre_fr, titre_en}}.
@@ -350,7 +350,10 @@ public final class Quetes {
                     }
                 }
                 if (choisie == null) continue;
-                liste.set(k, choisie.copie());
+                // 23/12 (audit d'ouverture) : hérals x facteur « quêtes » de l'économie de la bêta, comme au tirage (avant : sans)
+                liste.set(k, new QueteEtat(choisie.id, choisie.type, choisie.periode, choisie.objectif, choisie.xp,
+                        fr.heralisz.clans.serveur.EconomieBetaClans.quete(choisie.argent), choisie.titreFr, choisie.titreEn,
+                        choisie.progression, choisie.terminee, choisie.termineeLe));
                 change = true;
                 HeraliszClans.LOG.info("[clans] [{}] quete « {} » remplacee par « {} » ({})", c.tag, q.id, choisie.id,
                         disponible(q.type) ? "clan sans zone possible" : "boss ou HeraliZ Loot absents");
