@@ -91,10 +91,15 @@ Rien de cette liste n'a encore été testé en jeu. Le numéro (§) renvoie à l
 41. Trappe : l'ouvrir d'en bas, grimper, la refermer d'en haut ; un zombie en dessous ne monte pas.
 42. Porte de garage : ouvrir, fermer, un coffre posé juste à côté ; un inconnu ne l'ouvre pas.
 43. Marteau, clic droit maintenu sur une porte : « Tourner » la change de sens ; après 10 minutes, le choix a disparu.
-44. Barreaux et vitre du Bâtisseur dans une fenêtre : on tire entre les barreaux, la vitre arrête la balle.
+44. Barreaux et vitre du Bâtisseur : clic droit en visant l'ouverture de la fenêtre ; on tire entre les barreaux, la vitre
+    arrête la balle ; le marteau les rend.
 45. C4 : 1 sur le bois, 2 sur la pierre, 4 sur la tôle, 8 sur le blindé ; portes, garage et trappe : 1, 1, 2 et 4.
 46. Roue du plan : les 17 pièces, le prix en rouge quand il manque des brindilles ; armoire : les trois onglets.
 47. `/clan` : les neuf onglets ; recycleur ; journal de quêtes ; un marchand ; mourir une fois (écran de mort).
+48. Atelier d'arme : poser puis retirer un accessoire, un camo et un sticker ; l'arme reste entière à l'écran.
+49. Table d'armurier : fabriquer un objet « Fabricable », essayer un objet où il manque quelque chose (refus en rouge).
+50. `/hdv` : mettre un objet en vente, l'acheter avec un autre compte, retirer son argent. Distributeur du casino : déposer,
+    retirer, mourir : le compte est intact.
 
 ## À prévoir à part
 
