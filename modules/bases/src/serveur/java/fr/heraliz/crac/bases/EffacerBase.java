@@ -179,6 +179,12 @@ final class EffacerBase {
                 if (b == null) {
                     continue;
                 }
+                // HeraliZ (23/12, audit) : jamais la base d'un AUTRE clan restée sans armoire (réservée 24 h après un raid), où ce
+                // joueur avait posé une pièce quand il en était membre ; au tutoriel, ses cabanes d'essai comme avant
+                if (!MondeBases.estTuto(level) && b.ownerGroup != null && (g == null || !b.ownerGroup.equals(g.id()))
+                    && GroupData.get(server).getById(b.ownerGroup) != null) {
+                    continue;
+                }
                 List<Piece> ps = store.piecesOf(b);
                 AABB zone = null;
                 for (Piece p : ps) {
@@ -210,16 +216,9 @@ final class EffacerBase {
         return new int[]{pieces, claims};
     }
 
+    /** Toutes ensemble (23/12, audit des lenteurs) : une par une, 40 bases de 800 pièces (/wipe serveur) gelaient le serveur. */
     static int retirer(ServerLevel level, Collection<Piece> pieces) {
-        StructureStore store = StructureStore.get(level);
-        int n = 0;
-        for (Piece p : new ArrayList<>(pieces)) {
-            if (store.index.piece(p.id) != null) {
-                StructureService.remove(level, p, StructureService.Cause.ADMIN);
-                n++;
-            }
-        }
-        return n;
+        return StructureService.removeAll(level, pieces, StructureService.Cause.ADMIN);
     }
 
     /**

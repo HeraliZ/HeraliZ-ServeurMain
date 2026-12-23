@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.UUID;
 import fr.heraliz.crac.Config;
 import fr.heraliz.crac.block.entity.ClaimBlockEntity;
+import fr.heraliz.crac.build.BuildConfig;
 import fr.heraliz.crac.build.logic.PieceIndex;
 import fr.heraliz.crac.build.model.Building;
 import fr.heraliz.crac.build.model.Piece;
@@ -205,6 +206,11 @@ public final class ClaimManager {
      * A building other than {@code own} with a block inside {@code zone} that the group does not control, or null.
      * A claim may take over the building its Claim Block stands on (Rust: place your own cupboard on it), never the
      * pieces of other groups that happen to lie around it.
+     * <p>HeraliZ (23/12, audit) : une première fondation jamais revendiquée ({@code maxPiecesWithoutClaim} pièce au plus) ne
+     * bloque plus. Sinon deux clans qui commencent à moins de 20 blocs l'un de l'autre se refusaient tous les deux leur
+     * armoire, et une fondation à 16 brindilles arrêtait l'agrandissement payé d'une zone. Comme dans Rust, la première
+     * armoire posée gagne ; la fondation restée dans la zone s'use, et le clan peut la démolir
+     * ({@link StructureService#intruse}).
      */
     @Nullable
     public static Building foreignBuildingIn(ServerLevel level, Claim zone, @Nullable Building own, UUID groupId) {
@@ -220,7 +226,7 @@ public final class ClaimManager {
             if (bounds.maxX < a.getX() - reach || bounds.minX > a.getX() + 1 + reach
                 || bounds.maxZ < a.getZ() - reach || bounds.minZ > a.getZ() + 1 + reach) continue;
             Building b = store.index.building(p.buildingId);
-            if (b == null || !touches(zone, p)) continue;
+            if (b == null || b.ownerGroup == null && b.pieces.size() <= BuildConfig.maxPiecesWithoutClaim.get() || !touches(zone, p)) continue;
             if (!controlled.containsKey(b.id)) {
                 controlled.put(b.id, controls(store, b, group));
             }

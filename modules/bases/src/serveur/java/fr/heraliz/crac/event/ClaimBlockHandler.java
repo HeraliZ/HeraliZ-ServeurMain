@@ -245,12 +245,21 @@ public final class ClaimBlockHandler {
         Group g = GroupData.get(level.getServer()).getById(claim.groupId());
         if (!ClanAccess.allows(g, player.getUUID(), ClanAccess.Action.MANAGE)) {
             event.setCanceled(true);
-            player.displayClientMessage(Txt.red("crac.claim.not_yours"), true);
+            // 23/12 : un membre du clan sans le droit « Gérer la base » apprend pourquoi (avant : « pas à ton groupe »)
+            player.displayClientMessage(Txt.red(fr.heraliz.crac.heraliz.BasesClans.duClanSansDroit(level.getServer(), g,
+                player.getUUID(), ClanAccess.Action.MANAGE) ? "crac.claim.gerer_clan" : "crac.claim.not_yours"), true);
             return;
         }
         if (RaidBlockManager.isRaidBlocked(level, claim, pos)) {
             event.setCanceled(true);
             player.displayClientMessage(Txt.red(RAID_BLOCKED_REMOVAL), true);
+            return;
+        }
+        // HeraliZ (23/12, audit) : ni en combat, comme au marteau (C2SPickupTraitement)
+        Component combat = Heraliz.combatProblem(player);
+        if (combat != null) {
+            event.setCanceled(true);
+            player.displayClientMessage(combat.copy().withStyle(ChatFormatting.RED), true);
         }
         // the claim itself goes in ClaimBlock.onRemove, once the block is really gone (a later listener may still cancel)
     }

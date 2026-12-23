@@ -1,7 +1,7 @@
 package fr.heraliz.crac.build.world;
 
 import it.unimi.dsi.fastutil.longs.LongArrayList;
-import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import it.unimi.dsi.fastutil.longs.LongLinkedOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -52,6 +52,14 @@ public final class StructureIntegrity {
     private static final Map<ResourceKey<Level>, LongSet> REFILL = new HashMap<>();
     /** Levels whose blocks of unknown pieces were already reported this session. */
     private static final Set<ResourceKey<Level>> REPORTED = new HashSet<>();
+    /**
+     * HeraliZ (23/12, audit avant l'ouverture) : temps donné par tick et par monde à la vérification des blocs de base qui
+     * viennent d'être chargés, et blocs vérifiés entre deux lectures de l'heure. Avant, tous dans le même tick : 741 ms de
+     * gel sur le serveur en ligne le 27/11, avec UN joueur, à l'arrivée près d'une base (la forme de chaque bloc est
+     * calculée à son premier chargement). Un bloc qui attend son tour garde ses pièces et ses faces enregistrées.
+     */
+    private static final long VERIFICATION_NS = 2_000_000L;
+    private static final int VERIFICATION_LOT = 8;
 
     private StructureIntegrity() {
     }
@@ -78,7 +86,7 @@ public final class StructureIntegrity {
 
     private static void queue(Map<ResourceKey<Level>, LongSet> map, Level level, long value) {
         if (level instanceof ServerLevel sl) {
-            map.computeIfAbsent(sl.dimension(), k -> new LongOpenHashSet()).add(value);
+            map.computeIfAbsent(sl.dimension(), k -> new LongLinkedOpenHashSet()).add(value);   // premier arrivé, premier vérifié
         }
     }
 
@@ -102,10 +110,7 @@ public final class StructureIntegrity {
             }
             collapseUnsupported(level, store);
         }
-        LongArrayList blocks = take(BLOCKS, level);
-        if (blocks != null) {
-            verifyBlocks(level, store, blocks);
-        }
+        verifierBlocs(level, store);
         LongArrayList chunks = take(CHUNKS, level);
         if (chunks != null) {
             for (long c : chunks) {
@@ -135,6 +140,22 @@ public final class StructureIntegrity {
     }
 
     // ------------------------------------------------------------------ block side
+
+    /** Vérifie les blocs en attente de ce monde, {@link #VERIFICATION_NS} par tick au plus ; le reste aux ticks suivants. */
+    private static void verifierBlocs(ServerLevel level, StructureStore store) {
+        if (!(BLOCKS.get(level.dimension()) instanceof LongLinkedOpenHashSet attente) || attente.isEmpty()) {
+            return;
+        }
+        long fin = System.nanoTime() + VERIFICATION_NS;
+        LongArrayList lot = new LongArrayList(VERIFICATION_LOT);
+        do {
+            lot.clear();
+            while (lot.size() < VERIFICATION_LOT && !attente.isEmpty()) {
+                lot.add(attente.removeFirstLong());   // retiré avant d'être vérifié : une vérification peut en redemander
+            }
+            verifyBlocks(level, store, lot);
+        } while (!attente.isEmpty() && System.nanoTime() < fin);
+    }
 
     private static void verifyBlocks(ServerLevel level, StructureStore store, LongArrayList batch) {
         int unknown = 0;

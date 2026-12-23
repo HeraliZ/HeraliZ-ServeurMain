@@ -83,7 +83,9 @@ public final class AccesBaseTraitement {
         if (g == null || !createur && !ClanAccess.allows(g, p.getUUID(), ClanAccess.Action.CHESTS)) {
             return;
         }
-        boolean gerer = createur || g.isOwner(p.getUUID());
+        // HeraliZ (23/12, audit) : une base par clan : la liste suit le clan, personne ne la change ici. Avant, le chef voyait
+        // « Ajouter un joueur » (« Donner l'accès » toujours refusé), et sa recherche montrait le staff caché, marqué en ligne
+        boolean gerer = !fr.heraliz.crac.heraliz.BasesClans.actif() && (createur || g.isOwner(p.getUUID()));
         AccesBase acces = AccesBase.get(p.server);
         String recherche = "";
         switch (m.action()) {
@@ -160,7 +162,8 @@ public final class AccesBaseTraitement {
                 ont.add(ligne(server, u, S2CAccesBase.GROUPE));
             }
         }
-        Map<UUID, String> donnes = AccesBase.get(server).de(g.id());
+        // accès donnés avant les bases de clan : sans effet (AccesBase.a), donc pas montrés
+        Map<UUID, String> donnes = fr.heraliz.crac.heraliz.BasesClans.actif() ? Map.of() : AccesBase.get(server).de(g.id());
         for (Map.Entry<UUID, String> e : donnes.entrySet()) {
             ont.add(new S2CAccesBase.Ligne(e.getKey(), e.getValue(), S2CAccesBase.ACCES, server.getPlayerList().getPlayer(e.getKey()) != null));
         }

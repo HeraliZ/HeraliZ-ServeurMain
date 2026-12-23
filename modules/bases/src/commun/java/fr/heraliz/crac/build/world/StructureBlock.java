@@ -4,6 +4,7 @@ import fr.heraliz.crac.build.model.PieceKind;
 import fr.heraliz.crac.build.model.Piece;
 import fr.heraliz.crac.pont.Serveur;
 import fr.heraliz.crac.build.geom.Footprints;
+import fr.heraliz.crac.build.geom.PieceSolids;
 import fr.heraliz.crac.build.geom.Poly;
 import fr.heraliz.crac.build.geom.ShapeRaster;
 import fr.heraliz.crac.build.model.PieceKey;
@@ -235,10 +236,17 @@ public class StructureBlock extends BaseEntityBlock {
             }
             return objet.state().use(level, player, hand, h);
         }
-        if (level.isClientSide()) {   // prédiction (corps client d'origine de StructureService.onUse)
-            for (Piece p : ClientMirror.view().occupants(pos)) {
-                if (p.kind().hasDoor() || p.kind() == PieceKind.WINDOW) {
-                    return InteractionResult.SUCCESS;
+        if (level.isClientSide()) {
+            // prédiction : même réponse que le serveur (StructureService.onUse). HeraliZ (23/12, audit) : « fait » seulement
+            // quand il se passe quelque chose (battant visé, vitre ou barreaux à poser). Avant, tout mur à porte ou à fenêtre
+            // répondait « fait » : debout devant lui, on ne pouvait ni manger, ni se soigner, ni lancer une grenade
+            if (hand == InteractionHand.MAIN_HAND) {
+                boolean vitre = player.getItemInHand(hand).getItem() instanceof fr.heraliz.crac.item.GlassWindowItem;
+                for (Piece p : ClientMirror.view().occupants(pos)) {
+                    if (p.kind().hasDoor() ? PieceSolids.viseBattant(p.key(), p.isOpen(), hit.getLocation())
+                        : vitre && p.kind() == PieceKind.WINDOW && p.insert() == Piece.INSERT_NONE) {
+                        return InteractionResult.SUCCESS;
+                    }
                 }
             }
             return InteractionResult.PASS;

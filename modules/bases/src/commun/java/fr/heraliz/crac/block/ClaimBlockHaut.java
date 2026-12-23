@@ -23,7 +23,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 /**
  * Case du haut de l'armoire à outils ({@link ClaimBlock}, CRac 1.10.0) : invisible (le bloc du bas dessine tout le
  * modèle), elle donne au casier sa forme sur 2 blocs et renvoie les clics au bloc du bas. Sans armoire dessous, elle
- * disparaît. Elle ne se casse pas : on casse l'armoire par le bas, ou n'importe où en créatif.
+ * disparaît. Seule, elle ne se casse pas : la casser casse l'armoire par le bas ({@code CasseBlocsServeur}, 23/12).
  */
 public class ClaimBlockHaut extends Block implements Adosse.Adossable {
     /** Formes du haut, par sens (x 0,5 à 15,5, z 3 à 15,75 dans le modèle tourné au nord). */
@@ -84,6 +84,17 @@ public class ClaimBlockHaut extends Block implements Adosse.Adossable {
             return Blocks.AIR.defaultBlockState();
         }
         return state;
+    }
+
+    /**
+     * HeraliZ (23/12, audit) : frappée à hauteur des yeux, l'armoire avance comme frappée en bas (avant : incassable, sans un
+     * mot). La dureté de la case reste -1 : ni explosion ni piston ne la touche seule.
+     */
+    @Override
+    public float getDestroyProgress(BlockState state, Player player, BlockGetter level, BlockPos pos) {
+        BlockPos bas = pos.below();
+        BlockState b = level.getBlockState(bas);
+        return b.getBlock() instanceof ClaimBlock ? b.getDestroyProgress(player, level, bas) : 0.0F;
     }
 
     @Override

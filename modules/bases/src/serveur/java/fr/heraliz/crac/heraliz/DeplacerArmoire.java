@@ -55,7 +55,8 @@ public final class DeplacerArmoire {
         }
         Group g = GroupData.get(level.getServer()).getById(claim.groupId());
         if (!ClanAccess.allows(g, player.getUUID(), ClanAccess.Action.MANAGE)) {
-            player.displayClientMessage(Txt.red("crac.claim.not_yours"), true);
+            player.displayClientMessage(Txt.red(BasesClans.duClanSansDroit(level.getServer(), g, player.getUUID(), ClanAccess.Action.MANAGE)
+                ? "crac.claim.gerer_clan" : "crac.claim.not_yours"), true);
             return;
         }
         if (fr.heraliz.crac.bases.MondeBases.estTuto(level) || fr.heraliz.crac.bases.Tutoriel.enCours(player)) {

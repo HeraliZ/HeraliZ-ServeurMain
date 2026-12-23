@@ -2,6 +2,12 @@ package fr.heraliz.crac.heraliz;
 
 import fr.heraliz.crac.Crac;
 import fr.heraliz.crac.block.ClaimBlock;
+import fr.heraliz.crac.block.ClaimBlockHaut;
+import fr.heraliz.crac.block.EchelleBlock;
+import fr.heraliz.crac.build.world.StructureBlock;
+import fr.heraliz.crac.claim.ClaimManager;
+import fr.heraliz.crac.item.C4Item;
+import fr.heraliz.crac.item.ExplosiveChargeItem;
 import fr.heraliz.crac.placable.PlacableSet;
 import fr.heraliz.crac.registry.ModBlocks;
 import java.lang.reflect.Method;
@@ -9,17 +15,19 @@ import java.lang.reflect.Proxy;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.server.ServerStartedEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.registries.ForgeRegistries;
 
 /**
  * Objets de base posés malgré les régions de WorldGuard (25/11, retour du propriétaire : « dé-op, en survie, j'ai posé une
@@ -34,7 +42,14 @@ import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
  * clan, échelle de raid), le refus de WorldGuard est levé en dernier (priorité HIGHEST) ; CRac les juge ensuite avec ses
  * propres règles (événements de Forge : armoire seulement dans un clan, hors des zones interdites, objets seulement dans la
  * base de son clan, sur une fondation...). Tout autre bloc (terre, blocs de Minecraft) reste refusé par WorldGuard. Le bloc
- * visé, lui, reste jugé par WorldGuard (un coffre protégé ne s'ouvre pas plus qu'avant).</p>
+ * visé, lui, reste jugé par WorldGuard (un coffre protégé ne s'ouvre pas plus qu'avant), sauf un bloc d'une base.</p>
+ * <p><b>23/12 (audit avant l'ouverture, joueurs non op)</b> : lancer un C4 ou une charge, poser une vitre ou des barreaux,
+ * une deuxième échelle sur la première, une caisse sur une caisse : refusés eux aussi par la région, sans un mot ; les
+ * portes, coffres, fours et armoires d'une base ne dépendent plus des drapeaux de la région (interact, use, chest-access) :
+ * CRac les protège. Et une pose refusée par une règle de nos mods (nombre de coffres, une table par base...) n'est plus
+ * rendue possible par ce correctif ({@link #refusDeNosMods}).</p>
+ * <p><b>23/12, casser l'armoire</b> : passé le délai du marteau ({@code claimMoveMinutes}), un clan qui déménage n'a que la
+ * casse pour retirer son armoire ; la région la refusait aussi ({@link #casse}).</p>
  * <p>Écouteurs Bukkit créés par réflexion (aucune dépendance de compilation), rattachés à un plugin déjà chargé, comme
  * {@code fr.heraliz.noyau.serveur.interactions.ClicObjetBukkit}. Sans Bukkit (solo) : rien.</p>
  */
@@ -55,6 +70,15 @@ public final class PoseBasesBukkit {
     private static Object authMe;
     private static Method estConnecte, bukkitJoueur;
     private static boolean authMePresent;
+    /**
+     * 23/12 (audit) : la pose en cours arrivée DÉJÀ refusée aux plugins (événement de Forge annulé par une règle de nos mods :
+     * {@code CoffresLimites}, tutoriel, carrières, ClashWar...) : elle n'est jamais levée. Avant, ce refus passait pour
+     * celui de WorldGuard et tombait avec lui : plus de limite de coffres ni de table par base pour personne.
+     */
+    private static Object refusDeNosMods;
+    /** 23/12 : {@code BlockBreakEvent} (l'armoire que son clan retire), et la casse arrivée déjà refusée par nos mods. */
+    private static Method getPlayerCasse, getBlockCasse, isCancelledCasse, setCancelledCasse;
+    private static Object casseDeNosMods;
 
     private PoseBasesBukkit() {
     }
@@ -132,15 +156,27 @@ public final class PoseBasesBukkit {
                 }
                 return objet(px, m, a);
             });
+            Object avant = Proxy.newProxyInstance(cl, new Class<?>[]{executeur}, (px, m, a) -> {
+                if (m.getName().equals("execute") && a != null && a.length == 2) {
+                    if (pose.isInstance(a[1])) avantPlugins(a[1]);
+                    return null;
+                }
+                return objet(px, m, a);
+            });
             Method enregistrer = pm.getClass().getMethod("registerEvent", Class.class, ecouteur, priorite, executeur, plugin, boolean.class);
             @SuppressWarnings({"unchecked", "rawtypes"})
             Object haute = Enum.valueOf((Class) priorite, "HIGHEST");
+            @SuppressWarnings({"unchecked", "rawtypes"})
+            Object basse = Enum.valueOf((Class) priorite, "LOWEST");
             // ignoreCancelled = false : c'est justement l'événement refusé par WorldGuard qu'on veut voir
             enregistrer.invoke(pm, interaction, e, haute, exec, proprio, false);
             enregistrer.invoke(pm, pose, e, haute, exec, proprio, false);
+            // avant les plugins : la pose est-elle déjà refusée par nos mods ?
+            enregistrer.invoke(pm, pose, e, basse, avant, proprio, false);
             brancherAuthMe(bukkit, pm);
+            brancherCasse(cl, pm, enregistrer, executeur, e, proprio, haute, basse);
             fini = true;
-            Crac.LOGGER.info("[CRac] objets de base : poses jugées par CRac, pas par les régions de WorldGuard (armoire, objets de base)");
+            Crac.LOGGER.info("[CRac] objets de base : poses jugées par CRac, pas par les régions de WorldGuard (armoire, objets de base, C4, portes et coffres des bases)");
         } catch (Throwable ex) {
             fini = true;
             Crac.LOGGER.warn("[CRac] objets de base : correctif WorldGuard impossible à brancher ({})", ex.toString());
@@ -203,33 +239,78 @@ public final class PoseBasesBukkit {
     }
 
     /**
-     * HIGHEST : clic droit avec un objet de base en main sur une pièce de base (fondation, plancher, mur), refusé par une
-     * région : le clic passe (CRac jugera la pose). 25/11, 2e essai : lever seulement le refus de l'objet ne suffisait pas :
-     * tant que le bloc VISÉ est refusé (useInteractedBlock DENY), le serveur ne pose rien, quel que soit l'objet. Le bloc
-     * visé n'est rendu que pour une pièce de CRac, que CRac protège lui-même (jamais un coffre, une porte de la carte...).
+     * Bloc d'une base, que CRac protège lui-même : pièce de construction, échelle de raid, armoire ou objet posé dans la zone
+     * d'une base (jamais un coffre, une porte de la carte...).
+     */
+    private static boolean blocDeBase(ServerLevel sl, BlockPos pos, Block b) {
+        return b instanceof StructureBlock || b instanceof EchelleBlock
+                || (b instanceof ClaimBlockHaut || objetDeBase(sl, b)) && ClaimManager.getAt(sl, pos) != null;
+    }
+
+    /**
+     * HIGHEST : clic droit refusé par une région alors que c'est à CRac de juger (événements de Forge, règles des bases).
+     * <ul>
+     * <li>Objet de CRac en main (armoire, coffre, échelle, vitre, clous...) sur un bloc d'une base ({@link #blocDeBase}) : le
+     * clic passe. 25/11, 2e essai : lever seulement le refus de l'objet ne suffisait pas : tant que le bloc VISÉ est refusé
+     * (useInteractedBlock DENY), le serveur ne pose rien, quel que soit l'objet.</li>
+     * <li>C4 ou charge en main (23/12) : le lancer passe, quel que soit le bloc visé. Le jeu refuse le lancer qui suit un clic
+     * dont l'objet est refusé : sans être op, aucun explosif ne partait dès qu'un bloc était à moins de 4,5 blocs.</li>
+     * <li>Autre objet ou main vide sur un bloc d'une base (23/12) : la porte, le coffre, le four, l'armoire répondent, sauf
+     * si la région refuse l'objet tenu lui-même.</li>
+     * </ul>
      */
     private static void interaction(Object ev) {
         try {
             if (!(getAction.invoke(ev) instanceof Enum<?> action) || !"RIGHT_CLICK_BLOCK".equals(action.name())) return;
-            if (useItemInHand.invoke(ev) != resultatRefus && useInteractedBlock.invoke(ev) != resultatRefus) return;
+            boolean refusObjet = useItemInHand.invoke(ev) == resultatRefus;
+            boolean refusBloc = useInteractedBlock.invoke(ev) == resultatRefus;
+            if (!refusObjet && !refusBloc) return;
             Object bp = getPlayer.invoke(ev);
             if (!authentifie(bp)) return;
             ServerPlayer sp = joueur(bp);
-            if (sp == null || sp.isSpectator()) return;
+            Object bloc = getClickedBlock.invoke(ev);
+            if (sp == null || sp.isSpectator() || bloc == null) return;
             InteractionHand main = getHand.invoke(ev) instanceof Enum<?> h && "OFF_HAND".equals(h.name())
                     ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
-            ItemStack st = sp.getItemInHand(main);
+            Item tenu = sp.getItemInHand(main).getItem();
             ServerLevel sl = sp.serverLevel();
-            if (!(st.getItem() instanceof BlockItem bi) || !objetDeBase(sl, bi.getBlock())) return;
-            Object vise = getClickedBlock.invoke(ev);
-            if (vise == null) return;
-            BlockPos pos = new BlockPos((int) getX.invoke(vise), (int) getY.invoke(vise), (int) getZ.invoke(vise));
-            if (!(sl.getBlockState(pos).getBlock() instanceof fr.heraliz.crac.build.world.StructureBlock)) return;
-            setUseInteractedBlock.invoke(ev, resultatDefaut);
-            setUseItemInHand.invoke(ev, resultatPermis);
-            noter("clic", bi.getBlock());
+            BlockPos pos = new BlockPos((int) getX.invoke(bloc), (int) getY.invoke(bloc), (int) getZ.invoke(bloc));
+            Block vise = sl.getBlockState(pos).getBlock();
+            ResourceLocation id = ForgeRegistries.ITEMS.getKey(tenu);
+            Block aPoser = tenu instanceof BlockItem bi && objetDeBase(sl, bi.getBlock()) ? bi.getBlock() : null;
+            boolean explosif = tenu instanceof C4Item || tenu instanceof ExplosiveChargeItem;
+            boolean deCrac = aPoser != null || id != null && "crac".equals(id.getNamespace());
+            boolean base = blocDeBase(sl, pos, vise);
+            boolean leve = false;
+            if (refusBloc && base && (deCrac || !refusObjet)) {
+                setUseInteractedBlock.invoke(ev, resultatDefaut);
+                leve = true;
+            }
+            if (refusObjet && (explosif || base && deCrac)) {
+                setUseItemInHand.invoke(ev, resultatPermis);
+                leve = true;
+            }
+            if (leve) {
+                noter("clic", id + " sur " + ForgeRegistries.BLOCKS.getKey(vise));
+            } else if (aPoser instanceof ClaimBlock) {
+                // visé ailleurs que sur une base : la région refusait sans un mot, on ne savait pas où poser l'armoire
+                sp.displayClientMessage(Txt.red("crac.claim.on_floor"), true);
+            } else if (aPoser != null && PlacableSet.contains(sl, aPoser)) {
+                sp.displayClientMessage(Txt.red(fr.heraliz.crac.placable.PlacableSupport.BASE_SEULEMENT), true);
+            }
         } catch (Throwable ex) {
             erreur("clic", ex);
+        }
+    }
+
+    /** LOWEST (23/12) : avant tous les plugins : une pose déjà refusée vient de nos mods, {@link #pose} ne la lèvera pas. */
+    private static void avantPlugins(Object ev) {
+        try {
+            boolean refusee = Boolean.TRUE.equals(isCancelled.invoke(ev)) || !Boolean.TRUE.equals(canBuild.invoke(ev));
+            refusDeNosMods = refusee ? ev : null;
+        } catch (Throwable ex) {
+            refusDeNosMods = ev;   // illisible : rien n'est levé (prudence)
+            erreur("pose (avant)", ex);
         }
     }
 
@@ -242,6 +323,10 @@ public final class PoseBasesBukkit {
      * la main de l'événement (le bloc du monde reste lu en premier, si un jour il y est déjà).
      */
     private static void pose(Object ev) {
+        if (ev == refusDeNosMods) {
+            refusDeNosMods = null;
+            return;
+        }
         try {
             boolean annulee = Boolean.TRUE.equals(isCancelled.invoke(ev));
             boolean permise = Boolean.TRUE.equals(canBuild.invoke(ev));
@@ -264,9 +349,65 @@ public final class PoseBasesBukkit {
             if (bloc == null) return;
             setCancelled.invoke(ev, false);
             setBuild.invoke(ev, true);
-            noter("pose", bloc);
+            noter("pose", ForgeRegistries.BLOCKS.getKey(bloc));
         } catch (Throwable ex) {
             erreur("pose", ex);
+        }
+    }
+
+    /** 23/12 : écouteurs de la casse d'un bloc. Séparés des poses : une erreur ici ne les débranche pas. */
+    private static void brancherCasse(ClassLoader cl, Object pm, Method enregistrer, Class<?> executeur, Object ecouteur,
+            Object proprio, Object haute, Object basse) {
+        try {
+            Class<?> casse = Class.forName("org.bukkit.event.block.BlockBreakEvent", false, cl);
+            getPlayerCasse = casse.getMethod("getPlayer");
+            getBlockCasse = casse.getMethod("getBlock");
+            isCancelledCasse = casse.getMethod("isCancelled");
+            setCancelledCasse = casse.getMethod("setCancelled", boolean.class);
+            Object avant = Proxy.newProxyInstance(cl, new Class<?>[]{executeur}, (px, m, a) -> {
+                if (m.getName().equals("execute") && a != null && a.length == 2) {
+                    if (casse.isInstance(a[1])) casseDeNosMods = Boolean.TRUE.equals(isCancelledCasse.invoke(a[1])) ? a[1] : null;
+                    return null;
+                }
+                return objet(px, m, a);
+            });
+            Object apres = Proxy.newProxyInstance(cl, new Class<?>[]{executeur}, (px, m, a) -> {
+                if (m.getName().equals("execute") && a != null && a.length == 2) {
+                    if (casse.isInstance(a[1])) casse(a[1]);
+                    return null;
+                }
+                return objet(px, m, a);
+            });
+            enregistrer.invoke(pm, casse, ecouteur, basse, avant, proprio, false);
+            enregistrer.invoke(pm, casse, ecouteur, haute, apres, proprio, false);
+        } catch (Throwable ex) {
+            Crac.LOGGER.warn("[CRac] armoire cassée : correctif WorldGuard impossible à brancher ({})", ex.toString());
+        }
+    }
+
+    /**
+     * HIGHEST (23/12) : armoire cassée, refusée par une région : levée ; {@code ClaimBlockHandler.onBreak} juge ensuite (son
+     * clan seulement, jamais pendant un raid). Tout autre bloc reste refusé. Avant : passé les 15 minutes du marteau, un clan
+     * ne pouvait plus jamais retirer son armoire (refus muet), donc plus déménager : une seule armoire par clan.
+     */
+    private static void casse(Object ev) {
+        if (ev == casseDeNosMods) {
+            casseDeNosMods = null;
+            return;
+        }
+        try {
+            if (!Boolean.TRUE.equals(isCancelledCasse.invoke(ev))) return;
+            Object bp = getPlayerCasse.invoke(ev);
+            if (!authentifie(bp)) return;
+            ServerPlayer sp = joueur(bp);
+            if (sp == null || sp.isSpectator()) return;
+            Object b = getBlockCasse.invoke(ev);
+            BlockPos pos = new BlockPos((int) getX.invoke(b), (int) getY.invoke(b), (int) getZ.invoke(b));
+            if (sp.serverLevel().getBlockState(pos).getBlock() != ModBlocks.CLAIM_BLOCK.get()) return;
+            setCancelledCasse.invoke(ev, false);
+            noter("casse", ForgeRegistries.BLOCKS.getKey(ModBlocks.CLAIM_BLOCK.get()));
+        } catch (Throwable ex) {
+            erreur("casse", ex);
         }
     }
 
@@ -277,11 +418,10 @@ public final class PoseBasesBukkit {
         }
     }
 
-    private static void noter(String quoi, Block b) {
+    private static void noter(String quoi, Object objet) {
         if (notes < 20) {
             notes++;
-            Crac.LOGGER.info("[CRac] objets de base : refus de WorldGuard levé ({}, {})", quoi,
-                    net.minecraftforge.registries.ForgeRegistries.BLOCKS.getKey(b));
+            Crac.LOGGER.info("[CRac] objets de base : refus de WorldGuard levé ({}, {})", quoi, objet);
         }
     }
 

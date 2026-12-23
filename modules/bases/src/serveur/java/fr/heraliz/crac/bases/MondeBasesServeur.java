@@ -40,6 +40,9 @@ public final class MondeBasesServeur {
     public static void demarre(ServerStartedEvent e) {
         ServerLevel l = e.getServer().getLevel(MondeBases.BASES);
         Crac.LOGGER.info("[CRac] bases des clans sur {}", l == null ? "?" : l.dimension().location());
+        // 23/12 (audit avant l'ouverture) : masque des zones interdites lu avant l'arrivée des joueurs ; avant, au premier
+        // plan de construction en main ou au premier /rtp : 271 ms de gel pour tout le serveur (rapport du 30/11)
+        fr.heraliz.crac.heraliz.ZonesConstruction.version();
     }
 
     @SubscribeEvent

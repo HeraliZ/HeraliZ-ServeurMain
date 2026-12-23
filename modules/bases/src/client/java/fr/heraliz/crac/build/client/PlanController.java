@@ -290,7 +290,7 @@ public final class PlanController {
             return Status.error(Heraliz.horsMondeBases(player));
         }
         StructureView view = ClientMirror.view();
-        MirrorStability.refresh(BuildClient.stability());
+        MirrorStability.refresh(BuildClient.stability(), supportBuilding(view, key));
         PlacementRules.Plan plan = PlacementRules.check(view, new LevelEnv(mc.level), key, BuildClient.stability(), BuildClient.maxSkirt());
         checkedBuilding = plan.ok() && plan.buildingId() != PlacementRules.NEW_BUILDING ? plan.buildingId() : supportBuilding(view, key);
         if (plan.result() == PlacementRules.Result.UNSTABLE) {

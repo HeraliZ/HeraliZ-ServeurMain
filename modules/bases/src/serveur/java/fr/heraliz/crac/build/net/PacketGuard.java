@@ -57,6 +57,22 @@ public final class PacketGuard {
         return true;
     }
 
+    /**
+     * HeraliZ (23/12, audit) : {@link #allow} avec un paquet d'avance, pour un genre qui n'utilise que cette règle. Un tick
+     * du serveur en retard fait traiter coup sur coup deux clics que le joueur a bien espacés : le deuxième était refusé
+     * sans un mot, la pièce n'apparaissait pas. La cadence moyenne reste d'un paquet par {@code minMillis}.
+     */
+    public static boolean allowAvance(ServerPlayer p, Limit limit, long minMillis) {
+        long now = Util.getMillis();
+        long[] libre = LAST.computeIfAbsent(p.getUUID(), k -> new long[Limit.values().length]);
+        int i = limit.ordinal();
+        if (libre[i] - now > minMillis) {
+            return false;
+        }
+        libre[i] = Math.max(now, libre[i]) + minMillis;
+        return true;
+    }
+
     @SubscribeEvent
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         LAST.remove(event.getEntity().getUUID());

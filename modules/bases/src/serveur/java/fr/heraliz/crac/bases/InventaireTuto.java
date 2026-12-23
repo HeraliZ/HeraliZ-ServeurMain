@@ -1,14 +1,18 @@
 package fr.heraliz.crac.bases;
 
 import fr.heraliz.crac.Crac;
+import fr.heraliz.noyau.api.EcrituresFond;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.lang.reflect.Method;
+import java.nio.channels.FileChannel;
 import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.nio.file.StandardOpenOption;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
@@ -567,7 +571,12 @@ public final class InventaireTuto {
         return true;
     }
 
-    /** Écrit le fichier d'un coup et vérifié (tmp, synchronisé, relu, mis en place) ; faux si quoi que ce soit échoue. */
+    /**
+     * Écrit le fichier d'un coup et vérifié (tmp, relu, mis en place) ; faux si quoi que ce soit échoue. 23/12 (audit avant
+     * l'ouverture) : il est ensuite poussé jusqu'au disque par le fil d'écriture ; avant, tout le serveur attendait ce disque
+     * (partagé, lent) à chaque joueur qui commence le tutoriel. Un plantage du serveur ne perd rien (fichier déjà en place) ;
+     * seule une panne de la machine entière dans la seconde qui suit le pourrait, comme pour tout fichier de joueur.
+     */
     static boolean ecrire(Path f, CompoundTag t) {
         Path tmp = f.resolveSibling(f.getFileName() + ".tmp");
         try {
@@ -577,13 +586,13 @@ public final class InventaireTuto {
             byte[] octets = mem.toByteArray();
             try (FileOutputStream out = new FileOutputStream(tmp.toFile())) {
                 out.write(octets);
-                out.getFD().sync();
             }
             CompoundTag relu = NbtIo.readCompressed(new ByteArrayInputStream(Files.readAllBytes(tmp)));
             if (!t.equals(relu)) {
                 throw new IOException("relecture différente");
             }
             Files.move(tmp, f, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+            EcrituresFond.voie("crac").puis(() -> pousserAuDisque(f));
             return true;
         } catch (IOException | RuntimeException e) {
             Crac.LOGGER.error("[CRac] tutoriel : écriture de {} impossible", f, e);
@@ -593,6 +602,17 @@ public final class InventaireTuto {
                 // rien
             }
             return false;
+        }
+    }
+
+    /** Fil d'écriture : attend que le fichier soit vraiment sur le disque. */
+    private static void pousserAuDisque(Path f) {
+        try (FileChannel c = FileChannel.open(f, StandardOpenOption.WRITE)) {
+            c.force(true);
+        } catch (NoSuchFileException e) {
+            // déjà rendu au joueur, et effacé
+        } catch (IOException e) {
+            Crac.LOGGER.warn("[CRac] tutoriel : {} pas confirmé par le disque ({})", f, e.toString());
         }
     }
 
