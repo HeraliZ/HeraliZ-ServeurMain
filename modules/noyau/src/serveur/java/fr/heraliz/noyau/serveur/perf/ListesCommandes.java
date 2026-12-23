@@ -11,7 +11,7 @@ import java.util.WeakHashMap;
 /**
  * Liste des commandes d'un joueur (complétion du chat), 23/12, audit avant l'ouverture. Minecraft la refait (chaque commande
  * de chaque mod et plugin, une permission demandée pour chacune) et la renvoie à chaque réapparition et à chaque changement de
- * monde : la moitié d'une connexion (65 à 75 ms sur 132 et 150 ms, rapports du serveur en ligne des 5 et 12/12), et une bonne
+ * monde : un tiers environ d'une connexion (132 et 150 ms, rapports du serveur en ligne des 5 et 12/12), et une bonne
  * part des 50 à 63 ms d'un {@code /spawn}. À 150 joueurs, quelqu'un part sur la carte ou en revient toutes les 3 à 4 secondes.
  * <p>Or le jeu du joueur garde sa liste tant qu'il reste connecté, et aucune de nos commandes ne dépend du monde (seulement du
  * niveau d'opérateur, du grade du staff et de la Purge, dont les changements renvoient eux-mêmes la liste par

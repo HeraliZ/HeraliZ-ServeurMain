@@ -219,8 +219,12 @@ public final class PlotsTuto extends SafeSavedData {
 
     /** Rayon (en tronçons) autour du centre qui couvre la parcelle et son anneau de murs. */
     private static final int RAYON_TRONCONS = 3;
-    /** Blocs barrière posés au plus par tick (17 000 en tout pour une parcelle). */
-    private static final int BLOCS_PAR_TICK = 3000;
+    /**
+     * Blocs barrière posés au plus par tick (17 000 en tout pour une parcelle, toutes parcelles confondues). 23/12, audit avant
+     * l'ouverture : 700 au lieu de 3000, soit 1 à 2 s de pose au lieu de 6 ticks bien plus longs à chaque nouvelle parcelle
+     * (50 nouveaux joueurs en quelques minutes à l'ouverture). Le joueur est tenu dans sa parcelle en attendant (tickJoueur).
+     */
+    private static final int BLOCS_PAR_TICK = 700;
     /** Murs en cours de pose : parcelle -> avancement. */
     private static final Map<Integer, Chantier> CHANTIERS = new HashMap<>();
 

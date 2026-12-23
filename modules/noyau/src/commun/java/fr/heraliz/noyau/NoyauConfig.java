@@ -108,6 +108,9 @@ public final class NoyauConfig {
    public static final ForgeConfigSpec.BooleanValue PAQUETS_TRONCONS_PARTAGES;
    /** Paquet d'un tronçon fabriqué une fois par tick et redonné aux joueurs qui le reçoivent dans ce tick. */
    public static volatile boolean paquetsTronconsPartages = true;
+   public static final ForgeConfigSpec.BooleanValue ENVOIS_GROUPES;
+   /** Paquets d'un joueur poussés ensemble vers internet au lieu d'un par un (23/12 ; coupé tant qu'il n'est pas essayé). */
+   public static volatile boolean envoisGroupes = false;
    // « Minecraft allégé », étape 2 (01/11)
    public static final ForgeConfigSpec.BooleanValue SUIVI_PAR_TRONCON;
    /** Suivi des entités par les joueurs : seules les entités proches (index par case) ou déjà vues sont jugées. */
@@ -149,6 +152,9 @@ public final class NoyauConfig {
    public static final ForgeConfigSpec.BooleanValue REGISTRES_EN_MEMOIRE;
    /** Partie « fml » de level.dat et réglages de génération gardés d'une sauvegarde à l'autre. */
    public static volatile boolean registresEnMemoire = true;
+   public static final ForgeConfigSpec.BooleanValue TRONCONS_INTACTS;
+   /** Tronçon relu du disque, ou quitté par un joueur, sans avoir changé : pas réécrit. */
+   public static volatile boolean tronconsIntacts = true;
    public static final ForgeConfigSpec.BooleanValue DONNEES_EN_FOND;
    /** Fichiers data/ des mondes (SavedData) : copiés sur le fil serveur, compressés et écrits en fond. */
    public static volatile boolean donneesEnFond = true;
@@ -389,6 +395,10 @@ public final class NoyauConfig {
             "extrait ou téléporté ensemble), son paquet n'est fabriqué qu'une fois (mêmes octets ; oublié dès qu'un bloc, une entité",
             "de bloc, la lumière ou les biomes du tronçon changent). false : un paquet par joueur, comme Minecraft.")
             .define("paquets_troncons_partages", true);
+      ENVOIS_GROUPES = b.comment("Réseau (23/12) : Minecraft pousse chaque paquet tout seul vers internet (12 octets utiles, environ 66 d'enveloppe).",
+            "true = les paquets déjà en file pour un joueur partent ensemble (regroupeur livré avec Netty : mêmes paquets, même",
+            "ordre ; Paper le fait par défaut). Pris en compte au redémarrage. false : comme Minecraft.")
+            .define("envois_groupes", false);
       SUIVI_PAR_TRONCON = b.comment("Minecraft allégé, étape 2 (01/11) : à chaque paquet de mouvement d'un joueur, Minecraft juge TOUTES les entités",
             "suivies du monde pour lui (77 ms par tick au banc à 150 joueurs, surtout les balles de TaCZ). true = seules celles des",
             "cases de 32 blocs à portée et celles qu'il voit déjà sont jugées, avec la décision de Minecraft refaite à l'identique",
@@ -452,6 +462,12 @@ public final class NoyauConfig {
             "plus une fois le serveur démarré. true = faits à la première sauvegarde, puis resservis tels quels (même contenu).",
             "false : refaits à chaque fois, comme Forge.")
             .define("registres_en_memoire", true);
+      TRONCONS_INTACTS = b.comment("Tronçons relus et jamais changés (23/12, audit avant l'ouverture) : Minecraft marque « à écrire » chaque tronçon qu'il",
+            "vient de lire, et réécrit donc tout le bord de la zone de chaque joueur (plus de 1 000 tronçons autour d'une arrivée",
+            "isolée) sans que rien n'ait bougé ; Mohist fait pareil de la rangée de tronçons qu'un joueur laisse derrière lui à",
+            "chaque pas de 16 blocs. true = pas marqué dans ces deux cas (le second : terrain seul, sans coffre, machine ni pièce de",
+            "base) ; le premier vrai changement (bloc, coffre, lumière) le marque comme avant. false : comme Minecraft et Mohist.")
+            .define("troncons_intacts", true);
       DONNEES_EN_FOND = b.comment("Fichiers data/ des mondes (19/11) : données de Minecraft, des mods et des nôtres qui n'ont pas leur propre écriture",
             "(territoires, corps, recycleurs, récolte, casino...). Leur contenu est relevé puis copié sur le fil du serveur ; la",
             "compression et l'écriture (fichier à côté puis remplacement) partent sur l'écrivain en fond du noyau. Pendant l'arrêt :",
@@ -497,7 +513,7 @@ public final class NoyauConfig {
             "coupé (les builds de Mohist d'après le 20/07/2025 font pareil). false : comme Mohist 916.")
             .define("permissions_sans_pile", true);
       LISTE_COMMANDES_UNE_FOIS = b.comment("Liste des commandes (23/12, audit avant l'ouverture) : Minecraft la refait et la renvoie au joueur à chaque",
-            "réapparition et à chaque changement de monde (la moitié d'une connexion, une bonne part des 50 à 63 ms d'un /spawn sur",
+            "réapparition et à chaque changement de monde (un tiers environ d'une connexion, une bonne part des 50 à 63 ms d'un /spawn sur",
             "le serveur en ligne), alors que son jeu la garde. true = envoyée une fois par connexion (et à chaque changement de",
             "grade ou de Purge) ; les opérateurs la reçoivent toujours. false : comme Minecraft.")
             .define("liste_commandes_une_fois", true);
@@ -565,6 +581,7 @@ public final class NoyauConfig {
       porteeSuiviRapide = PORTEE_SUIVI_RAPIDE.get();
       entitesParTroncon = ENTITES_PAR_TRONCON.get();
       paquetsTronconsPartages = PAQUETS_TRONCONS_PARTAGES.get();
+      envoisGroupes = ENVOIS_GROUPES.get();
       suiviParTroncon = SUIVI_PAR_TRONCON.get();
       suiviVoirRapide = SUIVI_VOIR_RAPIDE.get();
       tronconsSansTicket = TRONCONS_SANS_TICKET.get();
@@ -578,6 +595,7 @@ public final class NoyauConfig {
       mouvementsTronconsPrets = MOUVEMENTS_TRONCONS_PRETS.get();
       dechargementsForces = DECHARGEMENTS_FORCES.get();
       registresEnMemoire = REGISTRES_EN_MEMOIRE.get();
+      tronconsIntacts = TRONCONS_INTACTS.get();
       donneesEnFond = DONNEES_EN_FOND.get();
       joueursEtales = JOUEURS_ETALES.get();
       entitesEtalees = ENTITES_ETALEES.get();

@@ -735,7 +735,10 @@ public final class SuiviParTroncon {
       }
    }
 
-   /** Fin de chaque tick : index refaits si besoin ; toutes les 60 s, comparaison complète avec Minecraft. */
+   /**
+    * Fin de chaque tick : index refaits si besoin ; toutes les 60 s, comparaison complète avec Minecraft (23/12 : plus au même
+    * tick que la sauvegarde automatique, multiple de 1200 elle aussi et déjà le tick le plus long ; TronconsActifs est à 600).
+    */
    public static void finDuTick(int tick) {
       if (TOUS.isEmpty()) {
          return;
@@ -747,7 +750,7 @@ public final class SuiviParTroncon {
          }
          s.ecart = false;
       }
-      if (fiable && NoyauConfig.suiviParTroncon && tick % 1200 == 0) {
+      if (fiable && NoyauConfig.suiviParTroncon && tick % 1200 == 300) {
          for (int i = 0; i < TOUS.size(); i++) {
             SuiviParTroncon s = TOUS.get(i);
             if (s.utilise) {

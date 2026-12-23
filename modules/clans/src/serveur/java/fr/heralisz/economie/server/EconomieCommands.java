@@ -402,6 +402,7 @@ public final class EconomieCommands {
         fr.heralisz.economie.HeraliszEconomie.LOG.info("[economie] admin : {}", ligne);
         try {
             Path f = s.fichier().toAbsolutePath().getParent().resolve("journal_admin.log");
+            java.nio.file.Files.createDirectories(f.getParent());   // serveur tout neuf : dossier pas encore créé (23/12)
             java.nio.file.Files.writeString(f, ligne + System.lineSeparator(), java.nio.charset.StandardCharsets.UTF_8,
                     java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND);
         } catch (IOException | RuntimeException ex) {

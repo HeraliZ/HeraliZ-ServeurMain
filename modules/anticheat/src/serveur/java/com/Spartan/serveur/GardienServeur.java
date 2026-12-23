@@ -370,7 +370,8 @@ public final class GardienServeur {
             GardienJuge juge = JUGES.get(p.getUUID());
             // launcher 1.16 ou plus récent : première preuve exigée dans le délai (03/11)
             if (juge != null && juge.lien() == GardienJuge.Lien.PROUVE && e.dernierFrais == 0 && !e.preuveRefusee
-                    && now - e.arrivee > SpartanConfig.GARDIEN_PREUVE_SECONDES.get() * 1000L) {
+                    && now - e.arrivee > SpartanConfig.GARDIEN_PREUVE_SECONDES.get() * 1000L
+                            + (enCombat(p, now) ? ATTENTE_COMBAT_MS : 0L)) {
                 sansPreuve.add(p); // refusé hors de la boucle (un refus retire le joueur de la liste)
                 e.preuveRefusee = true;
             }
@@ -420,6 +421,17 @@ public final class GardienServeur {
             }
         }
         sansPreuve.clear();
+    }
+
+    /**
+     * Refus faute de preuve repoussé d'autant, au plus, tant que le joueur est en combat (23/12) : quitter le serveur en
+     * combat tue et laisse le corps sur place, même quand c'est nous qui fermons la connexion.
+     */
+    private static final long ATTENTE_COMBAT_MS = 120_000L;
+
+    /** Clé tenue à jour par le noyau (CombatTag.CLE_JUSQUA : fin du combat, epoch ms) ; absente sans lui ou hors combat. */
+    private static boolean enCombat(ServerPlayer p, long now) {
+        return p.getPersistentData().getLong("heralisz:combat_jusqua") > now;
     }
 
     /** Joueurs à refuser faute de première preuve (rempli et vidé à chaque passage, fil du serveur). */

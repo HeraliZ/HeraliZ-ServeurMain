@@ -18,6 +18,7 @@
     "BedrockCubeBoxRenduMixin",
     "BedrockCubePerFaceRenduMixin",
     "CubesItemLectureMixin",
+    "SecondOrderDynamicsMixin",
     "TimelessApiAffichageMixin",
     "ItemRendererBagMixin",
     "GunSmithTableScreenAccessor",

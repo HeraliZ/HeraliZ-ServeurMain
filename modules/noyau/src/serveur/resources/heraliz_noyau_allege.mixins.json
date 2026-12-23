@@ -48,7 +48,10 @@
     "TicketAcces",
     "TicketsEcheanceMixin",
     "AppuiMondeMixin",
-    "ListeCommandesMixin"
+    "ListeCommandesMixin",
+    "TronconIntactMixin",
+    "TronconQuitteMixin",
+    "CourseSansRenvoiMixin"
   ],
   "injectors": {
     "defaultRequire": 0
