@@ -1,11 +1,14 @@
 # Les balles touchent-elles bien ? (2e passage, 23/12)
 
-**Rien n'a été testé en jeu.** Tout vient du vrai code (TaCZ 1.1.8 décompilé, nos mixins, Mohist), de mesures faites avec les vraies
-classes et les vraies animations, et d'une simulation du tir complet (jeu de la cible, serveur, réseau, jeu du tireur, balle).
+**Rien n'a été testé en jeu par moi.** Tout vient du vrai code (TaCZ 1.1.8 décompilé, nos mixins, Mohist), de mesures faites avec les vraies
+classes et les vraies animations, d'une simulation du tir complet (jeu de la cible, serveur, réseau, jeu du tireur, balle) et des journaux du
+vrai jeu automatique de GitHub (23/12, version 614ec754).
 
-**En une phrase : non, pas assez. Contre un joueur qui bouge, 63 balles bien visées sur 100 comptent aujourd'hui ; avec les correctifs, 90 à 91.**
+**En une phrase : non, pas assez. Contre un joueur qui bouge, 63 balles bien visées sur 100 comptaient ; avec les correctifs, 90 à 91 (calcul).**
 Deux causes : le serveur juge le corps 1,5 à 2 ticks DEVANT l'image du tireur, et ce corps n'a pas la forme du joueur armé affiché.
-Aucun correctif n'est appliqué : ils attendent dans le dossier temporaire `scratchpad/p1_balles/` (liste au point 4).
+En plus, le grillage militaire de la carte arrête toutes les balles alors qu'on voit à travers (défaut 12).
+Enfin, le premier tir après chaque connexion est perdu (défaut 13, vu dans le vrai jeu).
+Les correctifs 1 à 8 sont enregistrés (version bbd6051b) ; 9 à 12 attendent dans le dossier temporaire `scratchpad/p1_balles/` (point 4).
 
 ## 1. Comment ça marche
 1. Clic : TaCZ regarde la touche une fois par tick du jeu (50 ms), joue le tir tout de suite chez le joueur, puis envoie l'heure du tir.
@@ -28,9 +31,9 @@ Aucun correctif n'est appliqué : ils attendent dans le dossier temporaire `scra
 
 ## 4. Défauts trouvés
 ### Tableau « situation → balles qui touchent » (sur 100 balles tirées sur le corps AFFICHÉ, n'importe où)
-20 ticks par seconde, ping du tireur 20 à 200 ms, 5 à 100 blocs. « Réglage seul » : `ServerHitboxOffset` 3,0 → 2,0.
+« Avant » : sans les correctifs. 20 ticks par seconde, ping du tireur 20 à 200 ms, 5 à 100 blocs. « Réglage seul » : `ServerHitboxOffset` 3,0 → 2,0.
 
-| Cible | Aujourd'hui | Réglage seul | Avec les correctifs |
+| Cible | Avant | Réglage seul | Avec les correctifs |
 |---|---|---|---|
 | Immobile | 87 | 87 | **94** |
 | Marche vers le tireur | 70 | 87 | **93** |
@@ -46,7 +49,7 @@ Aucun correctif n'est appliqué : ils attendent dans le dossier temporaire `scra
 | Passager, véhicule à 29 km/h | 56 | 71 | **92** |
 | Passager, véhicule à 58 km/h | 41 | 62 | **87** |
 
-| Moyenne des cibles à pied qui bougent | Aujourd'hui | Réglage seul | Avec les correctifs |
+| Moyenne des cibles à pied qui bougent | Avant | Réglage seul | Avec les correctifs |
 |---|---|---|---|
 | à 5 / 20 / 50 / 100 blocs | 60 / 65 / 67 / 56 | 73 / 74 / 74 / 62 | **94 / 93 / 89 / 74** |
 | ping du tireur 20 / 60 / 120 / 200 ms | 70 / 55 / 69 / 59 | 75 / 68 / 75 / 72 | **90 / 90 / 90 / 91** |
@@ -56,7 +59,7 @@ Aucun correctif n'est appliqué : ils attendent dans le dossier temporaire `scra
 
 À 200 blocs, un joueur n'est pas affiché (distance de vue 8 = 128 blocs) : aucun tir honnête possible.
 
-| Visée à la tête : touches (dont comptées « tête ») | Aujourd'hui | Avec les correctifs |
+| Visée à la tête : touches (dont comptées « tête ») | Avant | Avec les correctifs |
 |---|---|---|
 | Marche / course de profil | 76 (76) / 75 (75) | 100 (99) / 98 (98) |
 | Zigzag en courant / course en sautant | 60 (60) / 20 (10) | 92 (92) / 87 (74) |
@@ -74,9 +77,12 @@ Aucun correctif n'est appliqué : ils attendent dans le dossier temporaire `scra
 | 6 | PETIT | `RamperSansArme.java:57` | La couche « corps droit » (corps démembré, 24/10) a la priorité 50, TaCZ 93 à 96 : arme en main elle ne sert à rien, le torse tordu et la jambe pliée restent affichés. | `4_corps_allonge_couche` |
 | 7 | **IMPORTANT** (pompes automatiques) | `DegatsArmes.java` (`fenetre`) | Deux tirs partis à 1 tick d'écart partagent un seul plafond : le second ne fait **rien, même pas de croix**. Saiga 12 cliquée à fond : 0 % avec 5 ms d'écarts du réseau, 22 % avec 10 à 20 ms, 50 % à 15 ticks par seconde. AA-12 : 0 % à 20 ticks, 2 à 24 % à 15. Après : 0 %. | `6_deux_tirs_de_pompe` |
 | 8 | PETIT | TaCZ `ShootKey:50` | Clic enfoncé et relâché entre deux regards du jeu : aucun tir. Clic de 40 ms : 1 sur 5 perdu ; 30 ms : 2 sur 5 ; plus de 50 ms : jamais. | `7_clic_bref` |
-| 9 | PETIT | TaCZ `EntityKineticBullet:372` | Tireur en l'air : sa montée ou sa chute s'ajoute à la balle : 0,2 bloc à côté du viseur en moyenne à 20 blocs, 0,35 au plus (0,55 au pistolet). | `9_tir_en_sautant_AU_CHOIX` |
+| 9 | PETIT | TaCZ `EntityKineticBullet:372` | Tireur en l'air : sa montée ou sa chute s'ajoute à la balle : 0,2 bloc à côté du viseur en moyenne à 20 blocs, 0,37 au plus (0,57 au pistolet). | `9_tir_en_sautant_AU_CHOIX` |
 | 10 | PETIT | TaCZ `EntityKineticBullet:431-459` | Croix et son de touche envoyés même si les dégâts sont refusés (zone sans PvP, coéquipier en match). Jamais de croix sur une balle qui n'a pas touché. | laissé |
+| 12 | **IMPORTANT** | `Grillage.java` (décors), étiquette `tacz:bullet_ignore` | Le **grillage militaire** est une plaque pleine pour les balles : un ennemi visible derrière est intouchable (0 %). Maille vide à 78 % ; 30 098 blocs posés sur la carte. Les barreaux de fer, clôtures en bois, portails et feuilles, eux, laissent déjà passer les balles. | `10_grillage_traverse` |
+| 13 | **IMPORTANT** | Spartan `PorteJoueurs.java:172-210`, TaCZ `ClientMessageSyncBaseTimestamp` | **Le premier tir après chaque connexion ne part pas** (son et animation, aucune balle). L'anticheat retient la mise à l'heure des tirs jusqu'au /login : l'horloge du serveur est fausse de tout ce temps. Vu dans le vrai jeu : `NETWORK_FAIL=1` au premier tir, puis tout va bien. En automatique, 1 à 2 balles. Rien si le joueur a changé de monde ou est mort entre-temps. | `11_premier_tir_apres_connexion` |
 | 11 | IMPORTANT (essai) | `TirCible.java` | L'essai automatique vise avec l'image SUIVANTE : jusqu'à 1 tick en retard, soit +0,17 à +0,25 bloc sur un coureur même si le serveur est parfait. | `8_essai_visee` |
+| 14 | IMPORTANT (essai) | `outils/jeu_essai.py` | Un zombie met le faux tireur à terre pendant son inscription : 3 mesures sur 9 de « tir en courant » faites couché (0 balle). `ci_tirs` ne le replace qu'une fois : s'il meurt, toute la suite est fausse. | `12_essai_sans_zombies` |
 
 ### Réponses aux quatre questions sur la compensation du ping
 - **a) Ping lent à s'établir : vrai** (défaut 3), et surtout après chaque mort. Le correctif 5 en dépend : sans le 1, il descend à 49 touches sur 100 à 120 ms juste après une mort.
@@ -88,6 +94,7 @@ Aucun correctif n'est appliqué : ils attendent dans le dossier temporaire `scra
 | Cause | Fréquence | État |
 |---|---|---|
 | Corps devant l'image / mauvaise forme | 37 sur 100 contre une cible qui bouge | 9 à 10 après correctifs |
+| Premier tir après une connexion | à chaque connexion sur la carte | corrigé par le 11 |
 | Ping compté à 0 après une mort ou une connexion | 25 s à 2 min après chaque mort | corrigé ; reste les 25 premières secondes d'une connexion |
 | Coupure du réseau de plus de 300 ms | les tirs de la coupure | normal ; l'horloge est recalée (02/11) |
 | Tir étalé par l'anticheat, suivant refusé | très rare, déjà noté le 17/11 | laissé |
@@ -96,29 +103,37 @@ Aucun correctif n'est appliqué : ils attendent dans le dossier temporaire `scra
 | Cible sans arme TaCZ qui court | 78 à 80 % du corps compte (bras et jambes balancés) | laissé |
 | Carrosserie d'un véhicule lancé | pas de rattrapage du ping ; peut arrêter une balle tirée sur un passager | laissé |
 
-### Correctifs, dans l'ordre (tous vérifiés par `git apply --check` ensemble sur 614ec754 ; `noyau` et `armes` compilent : aucune erreur nouvelle)
-| Fichier | Risque |
-|---|---|
-| `1_ping_garde.patch` (noyau, petite classe `PingGarde`) | faible. À mettre avant le 5. |
-| `2_reglage_tacz.patch` | faible AVEC le 5. **Pas seul** : pire qu'aujourd'hui sous 20 ticks par seconde. |
-| `3_corps_arme.patch` | moyen : plus de places touchables qu'avant (jambes en marche à trois places), 14 % de corps jugé à côté de l'image, comme aujourd'hui. |
-| `4_corps_allonge_couche.patch` (client) | faible : change l'image d'un joueur allongé armé ; à regarder. |
-| `5_places_vues.patch` | moyen : cœur du tir. Retour en arrière sans refabriquer : `[balles] places_vues = false`. |
-| `6_deux_tirs_de_pompe.patch`, `7_clic_bref.patch` | faible. |
-| `8_essai_visee.patch` | nul (essai seulement). |
-| `9_tir_en_sautant_AU_CHOIX.patch` | choix du propriétaire. |
+### Correctifs
+**Déjà enregistrés par le coordinateur** (bbd6051b, relus : identiques aux miens, plus `/recharger armes` qui relit les deux réglages) : 1 `ping_garde`,
+2 `reglage_tacz` (jamais seul : pire qu'avant sous 20 ticks par seconde), 3 `corps_arme`, 4 `corps_allonge_couche`, 5 `places_vues`, 6 `deux_tirs_de_pompe`,
+7 `clic_bref`, 8 `essai_visee`. Risque principal : le 5, cœur du tir ; retour en arrière sans refabriquer par `[balles] places_vues = false`.
+Le 3 rend touchables les jambes en marche à trois places : 14 % du corps jugé reste à côté de l'image, comme avant.
+
+**À appliquer** (`git apply --check` bon sur bbd6051b ; `armes` compile avec 9 et 11, aucune erreur nouvelle) :
+
+| Fichier | Conseil | Risque |
+|---|---|---|
+| `11_premier_tir_apres_connexion.patch` (armes, serveur) | **oui** | très faible : deux petits messages par connexion |
+| `10_grillage_traverse.patch` (monde, un fichier de données) | **oui**, à dire au propriétaire | faible : plus à l'abri derrière un grillage, comme derrière une clôture |
+| `12_essai_sans_zombies.patch` (essai seulement) | oui | nul |
+| `9_tir_en_sautant_AU_CHOIX.patch` (armes) | question 2 | on sautera davantage en combat |
 
 Le 5 lit `LatenceCheck.pourRecul` de Spartan par réflexion : **ne plus renommer** cette méthode. Aucun paquet, identifiant ou format de sauvegarde ne change.
 
 ### Prouvé bon
-- La première balle part tout de suite ; aucun refus d'un tir honnête par Spartan (alertes et étalement seulement).
+- La première balle d'un tir part tout de suite (sauf défaut 13) ; Spartan ne refuse aucun tir honnête (alertes et étalement seulement).
+- Vrai jeu automatique (Glock 17, 10 clics) : 10 balles sur 10 parties en marchant à 60 et 120 ms, et touche de course tenue à 60 ms.
 - Deux tireurs dans le même tick, plombs, deux parts de dégâts : tout compte (l'invulnérabilité de Minecraft est remise à zéro avant chaque part).
 - Croix et son viennent du serveur, juste après les dégâts, et seulement pour le tireur.
 - Balles jamais figées en vol (`BallesEnVol`) ; bruit lointain et tir automatique des armes de serveur : sans effet sur les touches.
 - Ping de la cible sans effet ; rythme des positions intact ; tir à la tête compté sur la vraie tête, casque compris.
-- Feuilles, clôtures, portails et barreaux traversés ; 0 barrière invisible sur la carte (100 régions lues) ; pièces des bases : la balle suit la forme
-  dessinée de la pièce, fenêtres et demi-murs compris ; décors techniques invisibles sans forme solide.
-- Corps morts, joueurs en spectateur : jamais touchés. Clan allié : les balles comptent (rien ne les annule).
+- Feuilles, clôtures, portails et barreaux de fer de Minecraft traversés. **Aucune barrière invisible sur la carte** : 79 524 tronçons lus, aucun illisible,
+  0 `barrier`, 0 `structure_void` ; décors techniques invisibles (effets, ambiance) sans forme solide.
+- Garde-corps : seuls les montants et les lisses arrêtent une balle. Vitre : la première balle la casse et s'y arrête (décidé), la suivante passe.
+- Pièces des bases : la balle suit la vraie découpe (ouverture de fenêtre, demi-mur, porte ouverte), arrondie au 1/16 de bloc : au plus 0,06 bloc
+  invisible sur un mur droit, 0,09 sur un mur de biais, 0,4 au ras d'un toit. Jamais de balle au travers d'un mur.
+- Corps morts, joueurs en spectateur : jamais touchés. Clan allié : les balles comptent (tous les endroits qui annulent des dégâts ont été relus :
+  protégé du tutoriel, casino, match, à terre ; aucun ne regarde le clan).
 
 ## 5. Pas logique ou à améliorer
 - Accroupi, la caméra est à 1,1 bloc mais l'ennemi voit la tête jusqu'à 1,64 : on se croit caché et on dépasse d'environ 0,3 bloc (question 3).
@@ -132,6 +147,9 @@ Le 5 lit `LatenceCheck.pourRecul` de Spartan par réflexion : **ne plus renommer
    Conseil : oui, c'est la règle des grands jeux de tir. Risque : « je suis mort derrière le mur », un peu plus souvent qu'aujourd'hui (0,1 s de plus).
 2. **Tirer en sautant : aussi précis qu'au sol ?** Conseil : oui (la balle va où on vise). Risque : on sautera davantage en combat.
 3. **Accroupi : monter la caméra ou baisser le corps affiché ?** Conseil : après l'ouverture, rendu à valider.
+4. **Grillage : les balles passent au travers ?** Conseil : oui (correctif 10). Risque : moins d'abris dans les bases militaires.
+5. **Barreaux posés dans une fenêtre de base : les balles passent, comme dans Rust ?** Aujourd'hui une plaque pleine arrête tout (noté le 28/10) alors qu'on voit
+   par 57 % de l'ouverture. Conseil : oui pour les barreaux, non pour la vitre. Risque : tirer depuis sa base devient possible, y être touché aussi. Pas de correctif fait.
 
 ## 8. À tester en jeu (compte NON op, en survie, zone PvP)
 1. Cible qui court de côté à 20 blocs, puis qui court en sautant : viser le corps, avec l'avance de la balle. Compter 30 tirs.
@@ -140,15 +158,18 @@ Le 5 lit `LatenceCheck.pourRecul` de Spartan par réflexion : **ne plus renommer
 4. Mourir, revenir, tirer tout de suite sur un coureur avec 80 ms de ping ou plus.
 5. Saiga 12 cliquée le plus vite possible sur un joueur en armure : chaque tir qui touche fait des dégâts.
 6. En créatif, F3+B : le corps dessiné colle au joueur armé debout, accroupi, allongé.
+7. Tirer sur un joueur derrière le grillage d'une base militaire.
+8. Se reconnecter sur la carte, tirer UNE balle : le chargeur doit baisser de 1 et la balle toucher.
 
 ### Lire l'essai automatique `ci_tirs.json`
-Le premier passage (0 touche, même immobile) ne mesurait rien : le faux joueur n'était pas connecté à AuthMe. Milieu des décalages qui touchent, prévu AVANT la
-mesure (blocs, + = il faut viser devant) :
+Le premier passage (0 touche, même immobile) ne mesurait rien : le faux joueur n'était pas connecté à AuthMe. Pour le suivant, regarder d'abord que le tireur
+est debout et près de la cible (défaut 14) : des 0 partout ou « jamais vue » voudraient dire qu'il était à terre ou mort, pas que les balles ratent.
+Milieu des décalages qui touchent, prévu AVANT la mesure (blocs, + = il faut viser devant) :
 
-| | Sans `8_essai_visee` | Avec |
+| | Sans `8_essai_visee` (614ec754) | Avec (bbd6051b) |
 |---|---|---|
-| Aujourd'hui (3,0) | +0,52 à +0,66 ; saut +0,68 à +0,71 | +0,40 à +0,50 |
+| Avant (3,0) | +0,52 à +0,66 ; saut +0,68 à +0,71 | +0,40 à +0,50 |
 | `places_vues = false`, réglage 2,0 | +0,31 à +0,51 ; saut +0,50 à +0,58 | +0,11 à +0,22 |
 | `places_vues = true` | +0,17 à +0,31 ; saut +0,25 | 0 à 0,05 près |
 
-Si, avec le correctif 8, le milieu n'est pas à 0 : ajouter **18 ms** à `retard_image_ms` par 0,1 bloc positif (en retirer si négatif). Réglage relu en marche.
+Si, avec le correctif 8, le milieu n'est pas à 0 : ajouter **18 ms** à `retard_image_ms` par 0,1 bloc positif (en retirer si négatif), puis `/recharger armes`.

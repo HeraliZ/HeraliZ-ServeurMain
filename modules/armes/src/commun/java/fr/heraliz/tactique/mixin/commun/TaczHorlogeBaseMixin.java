@@ -3,10 +3,14 @@ package fr.heraliz.tactique.mixin.commun;
 import com.tacz.guns.entity.shooter.ShooterDataHolder;
 import com.tacz.guns.network.message.ClientMessageSyncBaseTimestamp;
 import fr.heraliz.tactique.tir.HorlogeTirs;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraftforge.network.NetworkEvent;
 import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * Horloge des tirs (retours du 02/11, « balles à blanc » et « 15 tirs refusés par TaCZ ») : quand le joueur répond à
@@ -26,5 +30,14 @@ public abstract class TaczHorlogeBaseMixin {
    )
    private static void heraliz$nouvelleBase(ShooterDataHolder donnees, long base) {
       HorlogeTirs.recaler(donnees, base, System.currentTimeMillis());
+   }
+
+   /** Première réponse après une connexion : elle a pu attendre le /login, l'échange est refait ({@link HorlogeTirs#reponse}). */
+   @Inject(method = "lambda$handle$0", at = @At("TAIL"), require = 0)
+   private static void heraliz$premiereReponse(NetworkEvent.Context contexte, long base, CallbackInfo ci) {
+      ServerPlayer joueur = contexte.getSender();
+      if (joueur != null) {
+         HorlogeTirs.reponse(joueur);
+      }
    }
 }

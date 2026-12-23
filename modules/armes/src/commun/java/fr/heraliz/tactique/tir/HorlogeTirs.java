@@ -2,6 +2,15 @@ package fr.heraliz.tactique.tir;
 
 import com.mojang.logging.LogUtils;
 import com.tacz.guns.entity.shooter.ShooterDataHolder;
+import com.tacz.guns.network.NetworkHandler;
+import com.tacz.guns.network.message.ServerMessageSyncBaseTimestamp;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.UUID;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.network.PacketDistributor;
 import org.slf4j.Logger;
 
 /**
@@ -26,6 +35,12 @@ import org.slf4j.Logger;
  * Un tir parti avec l'ancienne base juste après l'échange (le jeu du joueur répond au serveur avant d'avoir changé sa base)
  * est aussi remis à l'heure de la nouvelle base pendant 3 s, s'il collait à l'ancienne : sinon il échouait et relançait un
  * échange. Fil du serveur seulement (données d'un tireur).
+ * <p>
+ * Premier tir après une connexion (23/12, vu dans l'essai automatique : NETWORK_FAIL=1) : l'échange d'horloge part à
+ * l'entrée du joueur, mais Spartan retient sa réponse jusqu'au /login (PorteJoueurs). Le serveur notait alors l'heure du
+ * /login et le jeu du joueur celle de son entrée : des secondes d'écart, donc le premier tir de chaque connexion était refusé
+ * (son et animation, aucune balle), et ceux partis avant le nouvel échange aussi. L'échange est refait une fois à cette
+ * première réponse ({@link #reponse}) : deux petits messages par connexion.
  */
 public final class HorlogeTirs {
    private static final Logger LOG = LogUtils.getLogger();
@@ -40,8 +55,23 @@ public final class HorlogeTirs {
    private static int recalages;
    private static int remisALHeure;
    private static long prochainBilan;
+   /** Joueurs entrés, première réponse à l'échange d'horloge pas encore arrivée (oubliés au départ). Fil du serveur. */
+   private static final Set<UUID> ARRIVANTS = new HashSet<>();
 
    private HorlogeTirs() {
+   }
+
+   /** Partie serveur (ServeurTactique) : entrées et départs des joueurs. */
+   public static void brancher() {
+      MinecraftForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedInEvent e) -> ARRIVANTS.add(e.getEntity().getUUID()));
+      MinecraftForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent e) -> ARRIVANTS.remove(e.getEntity().getUUID()));
+   }
+
+   /** Réponse d'un joueur à l'échange d'horloge, déjà notée : la première après son entrée a pu attendre le /login, on refait. */
+   public static void reponse(ServerPlayer p) {
+      if (ARRIVANTS.remove(p.getUUID())) {
+         NetworkHandler.CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), new ServerMessageSyncBaseTimestamp());
+      }
    }
 
    /**
