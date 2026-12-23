@@ -52,13 +52,13 @@ def tourner(pieces, q):
 
 
 def escalier_l():
-    p = [boite(2, 46 - 5.5 * (s + 1), 24, 46 - 5.5 * s, max(0, 6 * (s + 1) - 3), 6 * (s + 1)) for s in range(4)]
+    p = [boite(2, 36 - 4 * (s + 1), 24, 36 - 4 * s, max(0, 6 * (s + 1) - 3), 6 * (s + 1)) for s in range(3)]
     p += [boite(2, 2, 24, 24, 21, 24), boite(22, 22, 24, 24, 0, 21)]
     return p + [boite(24 + 5.5 * s, 2, 29.5 + 5.5 * s, 24, 27 + 6 * s, 30 + 6 * s) for s in range(4)]
 
 
 def escalier_u():
-    p = [boite(2, 46 - 7 * (s + 1), 22.5, 46 - 7 * s, max(0, 6 * (s + 1) - 3), 6 * (s + 1)) for s in range(4)]
+    p = [boite(2, 30 - 4 * (s + 1), 22.5, 30 - 4 * s, max(0, 6 * (s + 1) - 3), 6 * (s + 1)) for s in range(3)]
     p += [boite(2, 2, 46, 18, 21, 24), boite(23, 16, 25, 18, 0, 21)]
     return p + [boite(25.5, 18 + 7 * s, 46, 25 + 7 * s, 27 + 6 * s, 30 + 6 * s) for s in range(4)]
 
@@ -84,6 +84,8 @@ def colimacon():
         a0, a1 = math.radians(90 + 45 * s), math.radians(90 + 45 * (s + 1))
         q = couper(base, math.sin(a0), -math.cos(a0), 24 * math.sin(a0) - 24 * math.cos(a0))
         q = couper(q, -math.sin(a1), math.cos(a1), -24 * math.sin(a1) + 24 * math.cos(a1))
+        if s == 0:
+            q = [(24 + (x - 24) * 12 / 22, 24 + (z - 24) * 12 / 22) for x, z in q]      # la première s'arrête avant l'entrée
         p.append((q, max(0, 6 * (s + 1) - 3), 6 * (s + 1), PIERRE))
     return p + [boite(22, 22, 26, 26, 0, 48, TOLE)]
 

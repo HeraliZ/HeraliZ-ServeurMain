@@ -76,11 +76,22 @@ public final class PieceSolids {
     private static final double PASSAGE_BIAIS = 14.0;
     public static final double ECHELLE_BAS = -48.0;
     public static final double ECHELLE_T = 1.5;
+    /**
+     * Première marche des escaliers, px de la case (HeraliZ, 23/12) : l'entrée est au bord 48, le mur finit à 46. À 46, la tête
+     * cognait le linteau en montant : un escalier posé juste derrière une porte ne se montait pas. Il faut que le corps du
+     * joueur (9,6 px) ait fini de passer dessous.
+     */
+    public static final double DEPART = 36.0;
+    /**
+     * La même pour l'escalier en U, dont la première volée tient toute la moitié de l'entrée : dans une case tournée de 30 ou
+     * 60°, le mur est plus épais et le corps plus long (ils ne tournent pas) ; à 36, on restait coincé sous le linteau.
+     */
+    public static final double DEPART_U = 30.0;
     /** Côté du poteau sous le coin intérieur du palier, px. */
     public static final double LANDING_POST = 2.0;
     /**
      * Escalier en U (HeraliZ, 23/12) : bord intérieur de chaque volée (20,5 px de large, 3 px de jour entre les deux),
-     * profondeur du palier du fond et profondeur d'une marche ; 8 marches de {@link #STEP_RISE}, ouvertes comme celles du L.
+     * profondeur du palier du fond et d'une marche de la seconde volée ; ouvert comme celui en L.
      */
     public static final double U_BORD = 22.5;
     public static final double U_PALIER = 16.0;
@@ -391,10 +402,10 @@ public final class PieceSolids {
         List<Prism> parts = new ArrayList<>();
         double in = INSET;
         double mid = CELL / 2;
-        double far = CELL - in;
-        for (int s = 0; s < 4; s++) {
+        double run = (DEPART - mid) / 3;
+        for (int s = 0; s < 3; s++) {   // la 4e montée est celle du palier
             double top = STEP_RISE * (s + 1);
-            parts.add(Prism.box(in, far - STEP_RUN * (s + 1), mid, far - STEP_RUN * s, Math.max(0, top - TREAD_T), top));
+            parts.add(Prism.box(in, DEPART - run * (s + 1), mid, DEPART - run * s, Math.max(0, top - TREAD_T), top));
         }
         double landing = 4 * STEP_RISE;
         parts.add(Prism.box(in, in, mid, mid, landing - TREAD_T, landing));
@@ -417,10 +428,10 @@ public final class PieceSolids {
         double far = CELL - in;
         double fond = in + U_PALIER;
         double landing = 4 * STEP_RISE;
-        for (int s = 0; s < 4; s++) {
-            double v1 = far - U_RUN * s;
+        double run = (DEPART_U - fond) / 3;
+        for (int s = 0; s < 3; s++) {   // la 4e montée est celle du palier
             double top = STEP_RISE * (s + 1);
-            parts.add(Prism.box(in, v1 - U_RUN, U_BORD, v1, Math.max(0, top - TREAD_T), top));
+            parts.add(Prism.box(in, DEPART_U - run * (s + 1), U_BORD, DEPART_U - run * s, Math.max(0, top - TREAD_T), top));
         }
         parts.add(Prism.box(in, in, far, fond, landing - TREAD_T, landing));
         parts.add(Prism.box(CELL / 2 - LANDING_POST / 2, fond - LANDING_POST, CELL / 2 + LANDING_POST / 2, fond, 0, landing - TREAD_T));
@@ -451,9 +462,12 @@ public final class PieceSolids {
     private static final int[] TOUR_U = {0, -1, -1, -1, 0, 1, 1, 1};
     private static final int[] TOUR_V = {1, 1, 0, -1, -1, -1, 0, 1};
 
-    /** Contour de la marche {@code s} (0..7) du colimaçon, repère local : du milieu au bord de la case, un huitième de tour. */
+    /**
+     * Contour de la marche {@code s} (0..7) du colimaçon, repère local : du milieu au bord de la case, un huitième de tour ; la
+     * première s'arrête à {@link #DEPART}, hors du linteau de l'entrée.
+     */
     public static double[][] marcheColimacon(int s) {
-        double m = CELL / 2, r = m - INSET;
+        double m = CELL / 2, r = (s == 0 ? DEPART : CELL - INSET) - m;
         int a = s & 7, b = (s + 1) & 7;
         return new double[][]{{m, m}, {m + r * TOUR_U[a], m + r * TOUR_V[a]}, {m + r * TOUR_U[b], m + r * TOUR_V[b]}};
     }

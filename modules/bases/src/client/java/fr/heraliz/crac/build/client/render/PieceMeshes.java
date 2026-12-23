@@ -370,14 +370,14 @@ public final class PieceMeshes {
         double t = PieceSolids.TREAD_T;
         double landing = 4 * rise;
         MeshBuilder.Frame f = MeshBuilder.Frame.CELL;
-        // flight 1: boards with nothing under them; the top one lies against the landing (its -v face is inside)
-        for (int s = 0; s < 4; s++) {
-            double v1 = far - run * s;
+        // flight 1: boards with nothing under them, up to the landing (the 4th rise), clear of the lintel of the entry
+        double depart = PieceSolids.DEPART, run1 = (depart - mid) / 3;
+        for (int s = 0; s < 3; s++) {
+            double v1 = depart - run1 * s;
             double top = rise * (s + 1);
-            r.box(f, in, mid, v1 - run, v1, Math.max(0, top - t), top, st, s == 3 ? MeshBuilder.SKIP_NNEG : 0);
+            r.box(f, in, mid, v1 - run1, v1, Math.max(0, top - t), top, st, 0);
         }
-        // the landing: its south face lies against the top step of flight 1
-        r.box(f, in, mid, in, mid, landing - t, landing, st, MeshBuilder.SKIP_NPOS);
+        r.box(f, in, mid, in, mid, landing - t, landing, st, 0);
         MeshBuilder.Style ps = new MeshBuilder.Style(Mat.BEAM).scale(16, 16).edges(16, 16).contact(0).vertical();
         double post = PieceSolids.LANDING_POST;
         r.box(f, mid - post, mid, mid - post, mid, 0, landing - t, ps, MeshBuilder.SKIP_TOP | MeshBuilder.SKIP_BOTTOM);
@@ -387,12 +387,12 @@ public final class PieceMeshes {
             double top = landing + rise * (s + 1);
             r.box(f, u0, u0 + run, in, mid, top - t, top, st, 0);
         }
-        // nosing strips on the front edge of each tread (the 4th step of flight 1 is level with the landing)
+        // nosing strips on the front edge of each tread
         MeshBuilder.Style ns = new MeshBuilder.Style(Mat.BEAM).scale(16, 16).edges(16, 16).contact(0);
         ns.capAlongU = false;
         for (int s = 0; s < 3; s++) {
             double y = rise * (s + 1);
-            r.box(f, in + 0.5, mid - 0.5, far - run * s - 1.5, far - run * s, y, y + 0.75, ns, MeshBuilder.SKIP_BOTTOM);
+            r.box(f, in + 0.5, mid - 0.5, depart - run1 * s - 1.5, depart - run1 * s, y, y + 0.75, ns, MeshBuilder.SKIP_BOTTOM);
         }
         for (int s = 0; s < 4; s++) {
             double y = landing + rise * (s + 1);
@@ -402,11 +402,9 @@ public final class PieceMeshes {
         double k = rise / run;
         double lip = 0.75;
         double depth = PieceSolids.TREAD_T;   // open stairs: the stringer stays within the boards' thickness
-        // flight 1, on u = mid, in the (v, y) plane: from the foot (v = far) up to the landing (v = mid)
-        double vTop = far - 3 * run;
+        // flight 1, on u = mid, in the (v, y) plane: from the foot (v = depart) up to the landing (v = mid)
         stringer(r, true, mid, new double[][][]{
-            {{far, rise + lip - depth}, {far, rise + lip}, {vTop, 4 * rise + lip}, {vTop, 4 * rise + lip - depth}},
-            {{vTop, 4 * rise + lip - depth}, {vTop, 4 * rise + lip}, {mid, 4 * rise + lip}, {mid, 4 * rise + lip - depth}}});
+            {{depart, rise + lip - depth}, {depart, rise + lip}, {mid, 4 * rise + lip}, {mid, 4 * rise + lip - depth}}});
         // flight 2, on v = mid, in the (u, y) plane: from the landing (u = mid) to the exit (u = far), capped at the top
         double y0 = 5 * rise + lip;
         double uCap = mid + (8 * rise - y0) / k;
@@ -442,10 +440,11 @@ public final class PieceMeshes {
         double t = PieceSolids.TREAD_T;
         double landing = 4 * rise;
         MeshBuilder.Frame f = MeshBuilder.Frame.CELL;
-        for (int s = 0; s < 4; s++) {
-            double v1 = far - run * s;
+        double depart = PieceSolids.DEPART_U, run1 = (depart - fond) / 3;
+        for (int s = 0; s < 3; s++) {
+            double v1 = depart - run1 * s;
             double top = rise * (s + 1);
-            r.box(f, in, bord, v1 - run, v1, Math.max(0, top - t), top, st, s == 3 ? MeshBuilder.SKIP_NNEG : 0);
+            r.box(f, in, bord, v1 - run1, v1, Math.max(0, top - t), top, st, 0);
         }
         r.box(f, in, far, in, fond, landing - t, landing, st, 0);
         for (int s = 0; s < 4; s++) {
@@ -458,9 +457,9 @@ public final class PieceMeshes {
         r.box(f, 24 - post / 2, 24 + post / 2, fond - post, fond, 0, landing - t, ps, MeshBuilder.SKIP_TOP | MeshBuilder.SKIP_BOTTOM);
         MeshBuilder.Style ns = new MeshBuilder.Style(Mat.BEAM).scale(16, 16).edges(16, 16).contact(0);
         ns.capAlongU = false;
-        for (int s = 0; s < 3; s++) {   // the 4th step of flight 1 is level with the landing
+        for (int s = 0; s < 3; s++) {
             double y = rise * (s + 1);
-            r.box(f, in + 0.5, bord - 0.5, far - run * s - 1.5, far - run * s, y, y + 0.75, ns, MeshBuilder.SKIP_BOTTOM);
+            r.box(f, in + 0.5, bord - 0.5, depart - run1 * s - 1.5, depart - run1 * s, y, y + 0.75, ns, MeshBuilder.SKIP_BOTTOM);
         }
         for (int s = 0; s < 4; s++) {
             double y = landing + rise * (s + 1);
@@ -469,10 +468,8 @@ public final class PieceMeshes {
         // inner stringers, in the (v, y) plane: flight 1 from its foot to the landing, flight 2 from the landing to the exit
         double k = rise / run;
         double lip = 0.75;
-        double vTop = far - 3 * run;
         stringer(r, true, bord, new double[][][]{
-            {{far, rise + lip - t}, {far, rise + lip}, {vTop, 4 * rise + lip}, {vTop, 4 * rise + lip - t}},
-            {{vTop, 4 * rise + lip - t}, {vTop, 4 * rise + lip}, {fond, 4 * rise + lip}, {fond, 4 * rise + lip - t}}});
+            {{depart, rise + lip - t}, {depart, rise + lip}, {fond, 4 * rise + lip}, {fond, 4 * rise + lip - t}}});
         double y0 = 5 * rise + lip;
         double vCap = fond + (8 * rise - y0) / k;
         MeshBuilder s2 = new MeshBuilder();
