@@ -149,10 +149,6 @@ public final class HudQuetes {
         }
     }
 
-    static String majuscules(String s) {
-        return s.toUpperCase(Locale.ROOT);
-    }
-
     // ------------------------------------------------------------------ texte à sa vraie taille, posé net
     /** Milieu des capitales sous le point de dessin (DM Sans du mod, décalage 1 : taille x 0,49309 - 1). */
     private static float milieu(ResourceLocation police) {

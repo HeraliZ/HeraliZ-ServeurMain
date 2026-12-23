@@ -15,7 +15,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.TagKey;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
@@ -106,7 +105,7 @@ final class Moteur {
     }
 
     // ------------------------------------------------------------------ accepter, avancer, terminer
-    /** Vrai si les points dont la quête a besoin existent (sinon : « pas encore prête »). */
+    /** Vrai si les points et les salles à carte dont la quête a besoin existent (sinon : « pas encore prête »). */
     static boolean prete(Defs.Quete q) {
         Points pts = points();
         for (Defs.Etape e : q.etapes) {
@@ -117,6 +116,10 @@ final class Moteur {
                 if (taille == 0 || (!e.oui("un_seul") && taille < e.nombre())) return false;
             }
             for (String id : Defs.liste(e.p, "point")) if (pts.point(id) == null) return false;
+            // 23/12 : « entrer dans une salle à carte » (18/11) : même règle que les points, la quête est sautée tant que le
+            // staff n'a créé aucune salle de cette couleur (avant : acceptée, impossible à finir, et toute la suite bloquée)
+            String salle = e.texte("salle", "");
+            if (!salle.isEmpty() && !Ponts.salleExiste(salle)) return false;
         }
         return true;
     }
@@ -630,11 +633,18 @@ final class Moteur {
         APRES_CAISSE.remove(u);
     }
 
-    /** Étape « fabriquer » : une arme de plus dans l'inventaire pendant que la Table d'armurier (TaCZ) est ouverte. */
+    /**
+     * Étape « fabriquer » : une arme de plus dans l'inventaire pendant que la Table d'armurier (TaCZ) est ouverte. Table
+     * fermée depuis le dernier relevé : l'inventaire est regardé une dernière fois (23/12 : une arme fabriquée puis la table
+     * fermée dans la demi-seconde ne comptait pas, il fallait en refabriquer une).
+     */
     private static boolean fabrication(ServerPlayer p) {
-        int n = Ponts.tableArmes(p) ? Ponts.armes(p) : -1;
-        Integer avant = ARMES.put(p.getUUID(), n);
-        return avant != null && avant >= 0 && n > avant;
+        boolean ouverte = Ponts.tableArmes(p);
+        Integer avant = ARMES.get(p.getUUID());
+        boolean suivie = avant != null && avant >= 0;
+        int n = ouverte || suivie ? Ponts.armes(p) : -1;
+        ARMES.put(p.getUUID(), ouverte ? n : -1);
+        return suivie && n > avant;
     }
 
     /** Étape « frappe » : une frappe aérienne de plus appelée par le joueur. */
@@ -896,13 +906,19 @@ final class Moteur {
     /**
      * 19/11 (audit) : au démarrage (premier tick, zones de HeraliZ Décors déjà lues), une étape « zone_danger » sans aucune
      * zone de ce genre sur la carte ne peut pas être finie (la boîte noire de Varga : zone de radiation de Radio, posée dans
-     * les données du monde, data/heraliz_zones.json) : une ligne claire dans le journal du serveur pour le staff.
+     * les données du monde, data/heraliz_zones.json) : une ligne claire dans le journal du serveur pour le staff. 23/12 :
+     * pareil pour une salle à carte dont la couleur n'a aucune salle (/salle creer) : ces quêtes sont sautées en attendant.
      */
     static void verifierZonesDanger() {
         for (Defs.Pnj d : Catalogue.tous()) {
             for (Defs.Quete q : d.suite) {
                 if (q.desactivee) continue;
                 for (Defs.Etape e : q.etapes) {
+                    String salle = e.texte("salle", "");
+                    if (!salle.isEmpty() && !Ponts.salleExiste(salle)) {
+                        LOG.warn("[heraliz_quetes] QUÊTE SAUTÉE : « {} » ({}) demande une salle à carte « {} » et aucune n'existe. La créer "
+                                + "avec /salle creer ; contrôle : /salle liste.", q.titre.francais(), d.id, salle);
+                    }
                     String genre = e.texte("zone_danger", "");
                     if (genre.isEmpty()) continue;
                     int n = Ponts.nombreZones(genre);
@@ -1248,9 +1264,5 @@ final class Moteur {
             }
         }
         return l;
-    }
-
-    static boolean estUnPnjValide(EntityType<?> t) {
-        return t == HeralizQuetes.PNJ.get();
     }
 }

@@ -104,6 +104,7 @@ public final class ServeurQuetes implements Partie {
         MinecraftForge.EVENT_BUS.addListener(ServeurQuetes::tickJoueur);
         MinecraftForge.EVENT_BUS.addListener(ServeurQuetes::tickServeur);
         MinecraftForge.EVENT_BUS.addListener(SaisonQuetes::ramassage);
+        MinecraftForge.EVENT_BUS.addListener(SaisonQuetes::poseParTable);
     }
 
     private static void demarrage(ServerStartedEvent e) {

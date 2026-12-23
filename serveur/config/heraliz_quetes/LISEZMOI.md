@@ -4,25 +4,30 @@ Ce dossier est copié sur le Ptero par la mise en ligne (`config/heraliz_quetes/
 modification faite à la main sur le serveur est écrasée au prochain envoi. Après un changement : `/recharger quetes` en
 jeu (pas besoin de redémarrer).
 
-- `pnj/<id>.json` : un fichier par PNJ (son nom, ses phrases, sa suite de quêtes). Depuis le 18/10, un seul PNJ :
-  le **Commandant Varga** (`varga.json`, 39 quêtes principales en 5 chapitres : Recrue, Soldat, Caporal, Sergent,
-  Officier ; scénario dans `docs/QUETES_SCENARIO.md`). Les 7 autres PNJ ont été retirés.
+- `pnj/<id>.json` : un fichier par PNJ (son nom, ses phrases, sa suite de quêtes). Un seul donne des missions, le
+  **Commandant Varga** (`varga.json`, 39 quêtes principales en 5 chapitres : Recrue, Soldat, Caporal, Sergent, Officier ;
+  scénario dans `docs/QUETES_SCENARIO.md`). Les autres tiennent le spawn : Mila, Jack, Jacqueline, le Doyen, le Bâtisseur,
+  le Passeur, le Contremaître, le recycleur, le commissaire-priseur et le Guide.
+- `journalieres.json` (quêtes du jour) et `recyclage.json` (recycleurs) sont **écrits** par `outils/quetes_journalieres.py`
+  et `outils/recyclage.py`, jamais à la main.
 - La progression des joueurs n'est PAS ici : elle est dans `heraliz_quetes/joueurs/` à la racine du serveur (hors du
   monde, elle survit aux changements de carte).
 - Les points de quête posés en jeu sont gardés avec le monde (`data/heraliz_quetes_points.dat`).
 
 ## 0. Les marchands
 
-Quatre PNJ sont des marchands (clé `marchand` de leur fichier, **écrite** par `python outils/marchands.py`, jamais à la
-main : prix et listes en tête du script) : **Mila** rachète les objets de valeur (Commun 20 → Mythique 1 500 hérals) et
-les composants (moitié prix) ; **Jacqueline** vend tous les soins ; **le Doyen** vend 6 aliments en bon état ; **Jack**
-vend les accessoires d'armes Commun à Rare. On leur parle, puis « Voir ce que tu vends » / « Te vendre des objets ».
-Les poser : `/pnj creer mila`, `/pnj creer jacqueline`, `/pnj creer doyen`, `/pnj creer jack`.
+Cinq PNJ sont des marchands simples (clé `marchand` de leur fichier, **écrite** par `python outils/marchands.py`, jamais à
+la main : prix et listes en tête du script) : **Mila** rachète les objets de valeur et les composants (Commun 2, Peu
+commun 8, Rare 20, Épique 50, Légendaire 200, Unique 500 hérals), les armes (15 à 500, selon leur état), les armures, les
+sacs, les grenades et les accessoires ; **Jacqueline** vend tous les soins ; **le Doyen** vend 6 aliments en bon état ;
+**Jack** vend les accessoires d'armes Commun à Rare ; **le Bâtisseur** vend les matériaux et les outils des bases. On leur
+parle, puis « Voir ce que tu vends » / « Te vendre des objets ». Les poser : `/pnj creer mila`, `/pnj creer jacqueline`,
+`/pnj creer doyen`, `/pnj creer jack`, `/pnj creer batisseur`.
 
 **Le Contremaître** (16/11, HeraliZ Récolte ; fichier `pnj/contremaitre.json`, marchand `"type": "troc"`, échanges
 **écrits** par `outils/marchands.py`, tableau `CONTREMAITRE`) ne vend ni ne rachète rien : il échange les matières brutes
-récoltées sur la carte contre les matériaux des bases (ceux que vend le Bâtisseur) : 5 bûches → 1 planche, 1 bûche →
-5 brindilles, 8 pierres brutes → 1 pierre taillée, 10 minerais de métal → 1 fragment de métal, 8 minerais de titane →
+récoltées sur la carte contre les matériaux des bases (ceux que vend le Bâtisseur) : 8 bûches → 1 planche, 1 bûche →
+5 brindilles, 12 pierres brutes → 1 pierre taillée, 20 minerais de métal → 1 fragment de métal, 16 minerais de titane →
 1 métal renforcé. On lui parle, puis « Faire un échange ». Le poser au spawn, une fois : se placer là où il doit se
 tenir, regarder dans la direction où il doit regarder, puis `/pnj creer contremaitre` (`/pnj deplacer contremaitre`
 pour le bouger). Son apparence est dans son fichier ; pour lui donner la sienne : `/pnj apparence contremaitre moi`.
@@ -65,7 +70,7 @@ Réservé aux op (niveau 4). Tout se fait en jeu, rien à écrire dans un fichie
    - onglet « Échanges » : **clic gauche** sur l'objet que le joueur DONNE, **clic droit** sur l'objet qu'il REÇOIT,
      les deux quantités (1 à 576), puis « Ajouter ». Exemple : 10 ferrailles contre 1 kit de réparation. Tout
      marchand peut avoir des échanges, même un vendeur ou un racheteur (les joueurs voient alors deux onglets).
-   - chaque ligne : ▲ pour la monter, ✕ pour la retirer, changer le chiffre puis « OK » (ou Entrée).
+   - chaque ligne : ↑ pour la monter, × pour la retirer, changer le chiffre puis « OK » (ou Entrée).
 5. **Autres commandes** : `/marchand nom <id> <nouveau nom>`, `/marchand role <id> <vendeur|racheteur|troc>` (ses
    listes sont gardées), `/pnj deplacer <id>`, `/pnj creer <id>` (en poser un deuxième).
 6. **Le supprimer** : bouton « Supprimer ce marchand » de l'éditeur (cliquer deux fois), ou
@@ -107,8 +112,9 @@ Se placer à l'endroit voulu, regarder dans la direction où le PNJ doit regarde
 | `/pnj liste` | les PNJ des fichiers, et combien sont posés |
 
 **Le Commandant Varga accueille les nouveaux joueurs** (son `id` doit rester `varga`) : après la cinématique, le
-suivi à droite leur dit d'aller le voir ; tant qu'ils n'ont pas fait le tutoriel des bases, il ne leur propose que
-sa première mission et « Infos sur les bases » (fiche /base info). Le tutoriel des bases vient à la création d'un clan (CRac).
+suivi à droite leur dit d'aller le voir ; tant qu'ils n'ont fini aucune mission (ni fait le tutoriel des bases), il ne leur
+propose que sa première mission et « Infos sur les bases » (fiche /base info). Le tutoriel des bases vient à la création d'un
+clan (CRac).
 Ses textes d'accueil et de radio sont dans les langues du mod (`outils/langues.py`, clés `heraliz_quetes.tuto.*`), pas
 dans `varga.json`. Le poser au spawn avant d'ouvrir le serveur : sans lui, les nouveaux ne peuvent pas commencer.
 
@@ -148,7 +154,7 @@ Chaque PNJ a une apparence faite avec le créateur de personnage du serveur (le 
 fichier, clé `"apparence"` : `{"skin_tone": "tan", "hair_style": "buzz", "facial_hair": "stubble", "shirt_style":
 "tank_top", "shirt_color": "olive", "marks": ["scar_brow"], "wear": "dirty"...}`. Les noms des choix sont ceux du
 créateur (teint, yeux, sourcils, nez, bouche, cheveux, barbe, haut, bas, chaussures et leurs couleurs, marques, usure ;
-liste complète : `mods/caracrea/src/commun/java/com/caracrea/character/Catalog.java`). Le PNJ suit son fichier tout
+liste complète : `modules/voix/src/commun/java/com/caracrea/character/Catalog.java`). Le PNJ suit son fichier tout
 seul (après `/recharger quetes`).
 
 | Commande | Effet |
@@ -157,8 +163,8 @@ seul (après `/recharger quetes`).
 | `/pnj apparence <id> fichier` | retour à l'apparence de son fichier |
 | `/pnj apparence <id> aucune` | plus d'apparence : son skin (ci-dessous) |
 
-Sans apparence, le skin d'un fichier PNG (64 × 64) : `mods/heraliz-quetes/src/client/resources/assets/heraliz_quetes/textures/pnj/<skin>.png`
-(puis refabriquer le mod), sinon Steve ou Alex.
+Sans apparence, le skin d'un fichier PNG (64 × 64) : `modules/pnj/src/client/resources/assets/heraliz_quetes/textures/pnj/<skin>.png`
+(dossier à créer, puis refabriquer le mod), sinon Steve ou Alex.
 
 ## 2. Poser les points de quête (sur la carte, en jeu)
 
@@ -179,17 +185,18 @@ Avec la baguette en main, le staff voit tous les points autour de lui (particule
 donner la réponse aux autres). Plus il y a de points, mieux c'est. Une quête dont un groupe est vide n'est pas proposée
 (« pas encore prête »).
 
-### Les groupes à poser (Commandant Varga)
+### Ce que demandent les missions de Varga (rien à poser depuis le 18/11)
 
-| Groupe | Où | Combien | Quête |
-|---|---|---|---|
-| `insigne_varga` | baguette : meubles, cadavres, casiers dans les villes (chacun le sien, 5 par joueur) | 15 et plus, dans plusieurs villes | 9 « Le 7e régiment » |
-| `deserteur` | baguette : 3 cadavres ou meubles (les carnets des déserteurs) | 3 et plus | 22 « Les déserteurs » |
-| `cachette_deserteurs` | baguette : une cachette (caisse, tiroir) | 1 à 3 | 22 |
-| `boite_noire` | baguette : un bloc d'une épave (avion, hélicoptère) dans la zone irradiée de Radio (17/11 : la carte en île n'a plus de zone de gaz) | 1 à 3 | 29 « La boîte noire » |
-| `salle_verte`, `salle_bleue`, `salle_rouge` | `/quete point ajouter` à l'intérieur de CHAQUE salle à carte de cette couleur (une seule suffit au joueur) | toutes | 24, 31, 38 |
+- **Insignes, carnets, sacoche et boîte noire** (missions 9, 22 et 29) se trouvent dans les conteneurs de loot, avec une
+  garantie : jamais plus de 20, 14 ou 8 conteneurs d'affilée sans rien. La boîte noire ne sort que dans la zone irradiée
+  de Radio.
+- **Salles à carte** (missions 24, 31 et 38 : verte, bleue, rouge) : il faut au moins une salle de chaque couleur, créée
+  avec `/salle creer` (HeraliZ Bunker). **À vérifier avant d'ouvrir : `/salle liste`.** Sans salle de cette couleur, la
+  mission est sautée (une ligne « QUÊTE SAUTÉE » dans le journal au démarrage) et revient d'elle-même dès que la salle
+  existe ; les quêtes du jour « entrer dans une salle » ne sont pas proposées non plus.
 
-Sans ces points, la quête qui en a besoin attend (« pas encore prête ») et la suite s'arrête là.
+Les groupes de points servent encore aux quêtes que vous écrirez (clé `groupe`) : une quête dont les points manquent est
+sautée de la même façon.
 
 ## 3. Écrire une quête
 
@@ -234,11 +241,11 @@ Un texte peut être en français seulement (`"Bonjour"`) ou dans les trois langu
 | `montrer` | avoir ces objets sur lui (armure portée comprise) | comme `donner` (rien n'est pris) |
 | `payer` | payer des hérals au PNJ | `herals` |
 | `tuer` | tuer des créatures | `cible` (`zombies`, `monstres`, un identifiant, `#tag`, `mod:*`), `nombre`, `arme` (`feu`, `melee`, `couteau`, ou une famille : `pistolet`, `smg`, `fusil`, `pompe`, `precision`, `mitrailleuse`), `arme_id`, `silencieux`, `distance_min`, `nuit`, `sans_degats` (touché = compteur à zéro), zone : `groupe` ou `point` + `rayon`, `participation` (boss : tous les joueurs à moins de N blocs comptent) |
-| `ramasser` | clic droit sur le point : il reçoit un objet de quête | `groupe`/`point`, `nombre` (de points), `objet` (modèle : document, carnet, lettre, photo, cle, cle_usb, colis, echantillon, plaque, piece ; en 3D : insigne_regiment, boite_noire, sacoche_deserteurs), `ref`, `nom`, `desc` |
-| `indice` | clic droit sur le point : une note s'affiche | `groupe`/`point`, `nombre`, `titre`, `texte` |
+| `ramasser` | clic droit sur le point : il reçoit un objet de quête | `groupe`/`point`, `nombre` (de points), `objet` (modèle : document, carnet, lettre, photo, cle, cle_usb, colis, echantillon, plaque, piece ; en 3D : insigne_regiment, boite_noire, sacoche_deserteurs), `ref`, `nom`, `desc`. Sans point à poser : `"source": "caisses"` (trouvé dans les conteneurs de loot) avec `chances` (de T1 à T7, 0.05 = 5 %), `garantie` (conteneurs d'affilée sans rien, au plus), `palier_min` et `zone_danger` (`radiation`...) |
+| `indice` | clic droit sur le point : une note s'affiche | `groupe`/`point`, `nombre`, `titre`, `texte` ; ou `"source": "caisses"` comme `ramasser` |
 | `code` | clic droit sur le point : taper un code | `groupe`/`point`, `code`, `titre` |
 | `deposer` | clic droit sur le point, l'objet en main | `groupe`/`point`, `nombre`, `objet_quete` ou `objet` / `tag` |
-| `endroit` | aller sur place | `groupe`/`point`, `nombre`, `rayon`, `un_seul` (tous les points du groupe, le premier atteint suffit) |
+| `endroit` | aller sur place | `groupe`/`point`, `nombre`, `rayon`, `un_seul` (tous les points du groupe, le premier atteint suffit) ; ou `salle` (`verte`, `bleue`, `rouge`) : entrer dans une salle à carte de cette couleur |
 | `tenir` | rester sur place N secondes (sortir = zéro) | `groupe`/`point`, `rayon`, `secondes` |
 | `attendre` | attendre (temps réel) | `secondes` |
 | `survivre` | rester en vie sur la carte | `secondes`, `vie_max` (n'avance que blessé : 8 = 4 cœurs) |

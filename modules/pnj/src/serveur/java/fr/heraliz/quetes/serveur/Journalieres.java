@@ -287,6 +287,8 @@ final class Journalieres {
     /** 3 quêtes de 3 familles différentes, au plus une salle à carte (elle demande une carte d'accès). */
     static List<Quete> tirerPropositions(Diff d, ServerPlayer p) {
         List<Quete> melange = new ArrayList<>(d.quetes());
+        // 23/12 : aucune salle à carte de cette couleur créée par le staff (/salle creer) : quête impossible, pas proposée
+        melange.removeIf(q -> q.type().equals("salle") && !Ponts.salleExiste(q.s("couleur")));
         Collections.shuffle(melange, HASARD);
         List<Quete> out = new ArrayList<>();
         List<String> familles = new ArrayList<>();
@@ -588,8 +590,14 @@ final class Journalieres {
                 Moteur.notif(p, Texte.cle("heraliz_quetes.jour.notif.place"), 0xFF6B6B);
                 return;
             }
-            // une case libre suffit (une seule pile) ; un reste éventuel attend de la place (02/11 : jamais au sol)
-            ObjetsARendre.donner(p, st);
+            // une case libre suffit : ce qui ne tient pas attend de la place (02/11 : jamais au sol). 23/12 : pile par pile, tout ce
+            // qui est annoncé (un bandage ne s'empile pas : la roue montrait « 3 bandages », le joueur n'en recevait qu'un)
+            int parPile = st.getCount();   // au plus une pile (voir objet), jamais 0 ici
+            for (int reste = r.nombre(); reste > 0; reste -= parPile) {
+                ItemStack pile = st.copy();
+                pile.setCount(Math.min(reste, parPile));
+                ObjetsARendre.donner(p, pile);
+            }
         }
         t.remove("remise");
         Ponts.sauverJoueur(p);
