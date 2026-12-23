@@ -195,8 +195,10 @@ public final class EcranBoutique extends Screen {
     // ------------------------------------------------------------------ mise en page
     @Override
     protected void init() {
-        Echelle.forcer(this);
-        // canevas 640 x 360 centré (la fenêtre « 1080p » sans sa barre de titre fait 640 x 352 : 4 unités hors champ en haut et en bas)
+        // 23/12 : place prise par l'écran (608 x 338) et un bord de 4 à 5 unités ; avant, la croix et les bords des cartes
+        // sortaient d'une fenêtre basse (1366 x 768, 1800 x 1020)
+        Echelle.forcerPlein(this, 616, 348);
+        // canevas 640 x 360 centré : ce qui dépasse de la fenêtre n'est que du vide
         ox = (width - GW) / 2;
         oy = (height - GH) / 2;
     }
