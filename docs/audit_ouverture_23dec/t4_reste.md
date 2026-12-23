@@ -3,7 +3,8 @@
 But : trouver ce que les corrections du jour cassent, avant les joueurs. Lu en entier : les 5 164 lignes de corrections de
 ces 8 modules, tous les réglages, plugins, outils, workflows et scripts du site changés aujourd'hui (jusqu'au commit 704ab10a).
 
-**Aucun défaut bloquant ni important trouvé.** 2 petits défauts avec correctif prêt, 3 remarques sans danger.
+**Aucun défaut bloquant ni important trouvé.** 3 petits défauts avec correctif (dont un dans mon premier correctif du site),
+2 remarques sans danger, 1 remarque retirée (mon erreur).
 **Rien n'a été testé en jeu par moi.** Vérifié ici : compilation des 8 modules (0 erreur nouvelle), calcul de toute l'économie,
 outils relancés dans une copie, vrai PHP et vrai nginx pour le script du site, journaux des essais automatiques du soir.
 
@@ -12,12 +13,15 @@ outils relancés dans une copie, vrai PHP et vrai nginx pour le script du site, 
 | Gravité | Où | Ce qui casse, avec la preuve | Correctif |
 |---|---|---|---|
 | PETIT (piège pour plus tard) | `outils/equilibrage_armes.py:331-335` | Cet outil calcule la rareté d'un accessoire d'après sa baisse de recul. Le recul de 4 crosses a été adouci aujourd'hui (861ba71f), pas leur rareté. Relancé, il les baisse d'un cran dans `raretes.json` (l. 807, 808, 821, 822) : `stock_heavy1` et `stock_heavy2` Peu commun vers Commun, `hera_cqr_stock` et `hera_cqr_stock_tan` Rare vers Peu commun. Couleur, prix, butin, recyclage et fabrication changeraient sans que personne l'ait voulu. Prouvé : relancé sur la version d'hier, il ne change rien ; sur celle d'aujourd'hui, ces 4 lignes. **Sans effet en jeu tant que personne ne le relance.** | `raretes_crosses.patch` : les 4 raretés sont écrites dans l'outil. Relancé avec : fichier identique |
-| PETIT (site) | `site/vm/theme.sh:260-261` | Depuis aujourd'hui, chaque envoi qui touche le site recharge PHP, même si rien n'a changé. Un rechargement coupe les pages en cours. Essai avec un vrai PHP 8.3 et un vrai nginx : la page en cours reçoit l'erreur 502, les suivantes passent tout de suite. Le jour de l'ouverture : une connexion au launcher, une création de compte ou un achat en PB tombé à cet instant échoue. L'achat n'est pas perdu : le serveur le revoit toutes les 30 s et rend les PB | `php_sans_coupure.patch` : PHP rechargé seulement si le réglage a changé. Bloc rejoué 3 fois : bon |
-| (retiré à la relecture) | `SupplyCrateEntityServeur.java:47`, `ExtractionTerminalEntityServeur.java:63` | Le rapport disait « 96 blocs au plus » d'après `view-distance=6` de `server.properties` : sur la carte, la distance de vue est de **8**, imposée par `heraliz_distances-server.toml`. Les notes du code (« 128 blocs ») sont justes | Rien à faire |
+| PETIT (site) | `site/vm/theme.sh:260-261` | Depuis aujourd'hui, chaque envoi qui touche le site recharge PHP, même si rien n'a changé. Un rechargement coupe les pages en cours. Essai avec un vrai PHP 8.3 et un vrai nginx : la page en cours reçoit l'erreur 502, les suivantes passent tout de suite. Le jour de l'ouverture : une connexion au launcher, une création de compte ou un achat en PB tombé à cet instant échoue. L'achat n'est pas perdu : le serveur le revoit toutes les 30 s et rend les PB | `php_sans_coupure.patch` : PHP rechargé seulement si le réglage a changé. **Déjà en place** |
+| PETIT (site), **trou de mon propre correctif** | `site/vm/theme.sh:263-264` (commit cbe31776) | Si le rechargement de PHP échoue une fois, le script s'arrête mais le nouveau réglage reste écrit. À l'envoi suivant, il le trouve identique, affiche « déjà réglé » et ne recharge plus : PHP garde l'ancien nombre de pages (5 d'origine) et le journal dit le contraire. Prouvé en rejouant le bloc avec une panne simulée | `php_sans_coupure_suite.patch` (1 ligne, **à ajouter**) : si le rechargement échoue, l'ancien réglage est remis, le script continue et réessaie au prochain envoi. 5 cas rejoués : bons |
+| (retiré à la relecture) | `SupplyCrateEntityServeur.java:47`, `ExtractionTerminalEntityServeur.java:63` | Le rapport disait « 96 blocs au plus » d'après `view-distance=6` de `server.properties` : sur la carte, la distance de vue est de **8**, imposée par `heraliz_distances-server.toml`. Les notes du code (« 128 blocs ») sont justes. Revérifié : `DistanceVue.java:65`. C'était mon erreur ; aucun autre point du rapport n'en dépend | Rien à faire |
 | PETIT (affichage) | `EcranBoutique.java:137-140` | Site lent : l'écran s'ouvre sans le solde ; si le solde arrive juste au moment où le joueur valide, « Paiement en cours » s'efface trop tôt. S'il reclique, le serveur refuse (`BoutiqueServeur`, `OCCUPES`) : jamais deux paiements | Rien à faire |
 | PETIT (affichage) | `ModModels.java:76`, `ModeleTrain.java:87` | Images de l'hélicoptère et du train lues en arrière-plan : si on les voit avant la fin de cette lecture, ils sont noirs quelques images, une seule fois par partie. Avant, le jeu se figeait | Rien à faire |
 
-Correctifs : `/tmp/claude-0/s/673933148454/scratchpad/t4_reste/`, contrôlés par `git apply --check`. Aucun ne touche le jeu.
+Correctifs : `/tmp/claude-0/s/673933148454/scratchpad/t4_reste/`. Aucun ne touche le jeu. `raretes_crosses` et `php_sans_coupure` sont
+déjà enregistrés (commit cbe31776, pas par moi) : contenu vérifié, identique. **`php_sans_coupure_suite` reste à ajouter**, avant
+l'envoi sur `main` : il s'applique par-dessus (`git apply --check` bon).
 
 **Conseil pour demain** : ne rien envoyer sur `main` qui touche le site pendant l'heure d'ouverture, même avec le correctif.
 
@@ -48,7 +52,8 @@ Correctifs : `/tmp/claude-0/s/673933148454/scratchpad/t4_reste/`, contrôlés pa
   carte ne perd qu'un passage ; un lecteur bloqué se débloque sans gêner un passage en cours.
 - Barricades : refusées au spawn, permises sur la carte, retirées après 24 h. Celles posées avant aujourd'hui n'ont pas de date :
   elles restent (voulu, `BarricadeEntity.java:48`). **À regarder ce soir** : s'il y en a encore au spawn devant un PNJ ou une porte,
-  se mettre à côté et taper `/kill @e[type=heralisz_bunker:wooden_barricade,distance=..20]`.
+  se mettre à côté et taper `/kill @e[type=heralisz_bunker:wooden_barricade,distance=..20]` (enlève aussi celles posées par le staff
+  dans ces 20 blocs).
 
 ### Carte
 - **Borne de départ** : un joueur par tick, les autres restent surveillés ; anneau bleu moins souvent au-delà de 4 départs.
@@ -102,7 +107,7 @@ Correctifs : `/tmp/claude-0/s/673933148454/scratchpad/t4_reste/`, contrôlés pa
 5. **Caisse** avec un grade à vie ; **bon** avec des PB.
 6. **Table d'armurier** à deux, inventaire de l'artisan plein.
 7. **Coffre personnel** : prendre un objet, fermer, se déconnecter aussitôt, revenir.
-8. **Hélicoptère** : arrivée, chute, épave et fumée vues à 90 blocs ; premier train vu de la partie.
+8. **Hélicoptère** : arrivée, chute, épave et fumée vues à une centaine de blocs (128 au plus) ; premier train vu de la partie.
 9. **Frappe au gaz** avec un masque, puis sans.
 10. **ClashWar** : se déconnecter en plein match, revenir.
 11. **`/redemarrage`** : tout le monde revient sans rien faire.
@@ -112,4 +117,5 @@ Correctifs : `/tmp/claude-0/s/673933148454/scratchpad/t4_reste/`, contrôlés pa
 
 - Le vrai trajet d'un clic avec WorldGuard et AuthMe sur le serveur en ligne : lu dans leur code, pas vu en jeu.
 - Le nombre de pages PHP selon la mémoire de la machine du site : juste sur le papier, à lire dans le journal de « verifier ».
+  Regarder aussi que le dernier envoi du site d'aujourd'hui est en vert : je n'ai pas consulté GitHub.
 - L'affluence elle-même (150 joueurs) : aucun essai ici ne la remplace.
