@@ -78,6 +78,7 @@ public final class ClientMirror {
             p.variant = o.variant();
             // stability is not synced: the building UI recomputes it over the mirror when needed
             p.stability = 100;
+            p.solidite = fr.heraliz.crac.build.logic.Stability.PLEINE;
             index.addBlock(key, p);
             BLOCK_COUNT.addTo(o.pieceId(), 1);
         }

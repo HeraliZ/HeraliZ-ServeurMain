@@ -127,6 +127,16 @@ public record PieceKey(PieceKind kind, BlockPos origin, LPoint anchor, int h, in
         return new PieceKey(this.kind, this.origin, this.anchor, this.h, this.orient, rot);
     }
 
+    /** Nombre de sens que {@link #tournee} parcourt avant de revenir au départ (HeraliZ, 23/12). */
+    public int sens() {
+        return this.kind == PieceKind.RAMP ? 4 : this.kind.rotations;
+    }
+
+    /** La même pièce tournée de {@code i} crans, comme la touche R ; une rampe garde sa hauteur (HeraliZ, 23/12). */
+    public PieceKey tournee(int i) {
+        return this.withRot(this.kind == PieceKind.RAMP ? this.rot & 4 | this.rot + i & 3 : (this.rot + i) % this.kind.rotations);
+    }
+
     public PieceKey withH(int h) {
         return new PieceKey(this.kind, this.origin, this.anchor, h, this.orient, this.rot);
     }

@@ -121,7 +121,7 @@ public final class TableArmurier {
         boolean contreLeMur = false;
         for (Occupant o : occ) {
             PieceKey k = o.key();
-            if (!k.kind().isWall() || k.kind().hasDoor() || k.orient() % 3 != 0) {
+            if (!k.kind().isWall() || k.kind().isPassage() || k.orient() % 3 != 0) {
                 return false;
             }
             // plan du mur : x constant (bord est-ouest de la case) pour une arête vers +z, z constant sinon (Adosse.dansMur)

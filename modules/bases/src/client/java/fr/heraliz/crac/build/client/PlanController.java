@@ -57,8 +57,15 @@ public final class PlanController {
 
     public enum Severity { OK, ERROR, HINT }
 
-    /** {@code sendable}: a click still goes to the server (the client may be wrong, e.g. about stability). */
-    public record Status(Severity severity, Component message, boolean sendable) {
+    /**
+     * {@code sendable}: a click still goes to the server (the client may be wrong, e.g. about stability). {@code solidite} :
+     * pour cent qu'aura la pièce une fois posée (HeraliZ, 23/12), -1 quand il n'y a rien à dire (fondation, refus).
+     */
+    public record Status(Severity severity, Component message, boolean sendable, int solidite) {
+        Status(Severity severity, Component message, boolean sendable) {
+            this(severity, message, sendable, -1);
+        }
+
         public boolean ok() {
             return this.severity == Severity.OK;
         }
@@ -260,7 +267,7 @@ public final class PlanController {
         }
         return switch (kind.family) {
             case WALL -> "crac.plan.hint_wall";
-            case VOLUME -> "crac.plan.hint_volume";
+            case VOLUME -> kind.isRamp() ? "crac.plan.hint_ramp" : "crac.plan.hint_volume";
             default -> "crac.plan.hint_surface";
         };
     }
@@ -322,7 +329,7 @@ public final class PlanController {
                 return Status.error(Txt.k("crac.build.need", BuildClient.describe(cost)));
             }
         }
-        return new Status(Severity.OK, Txt.c(PlacementRules.Result.OK.message), true);
+        return new Status(Severity.OK, Txt.c(PlacementRules.Result.OK.message), true, key.kind().isFoundation() ? -1 : plan.stability());
     }
 
     /** The building of the first support of a key (for the ghost of a refused roof), or 0. */

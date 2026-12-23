@@ -18,8 +18,8 @@ public final class BuildConfig {
 
     public static final IntValue maxPiecesWithoutClaim;
     public static final IntValue foundationMaxHeight;
-    public static final IntValue verticalLoss;
-    public static final IntValue cantileverLoss;
+    public static final IntValue verticalKeep;
+    public static final IntValue cantileverKeep;
     public static final IntValue minStability;
     public static final IntValue demolishWindowSeconds;
     public static final DoubleValue reach;
@@ -47,9 +47,11 @@ public final class BuildConfig {
             .defineInRange("maxPiecesWithoutClaim", 1, 1, 1000);
         foundationMaxHeight = b.comment("Max blocks between a foundation slab and the ground (filled with a solid skirt).")
             .defineInRange("foundationMaxHeight", 3, 0, 16);
-        verticalLoss = b.comment("Stability lost per vertical support (floor on walls, wall on wall).").defineInRange("verticalLoss", 5, 1, 100);
-        cantileverLoss = b.comment("Stability lost per floor hanging off a neighbouring floor.").defineInRange("cantileverLoss", 35, 1, 100);
-        minStability = b.comment("Minimum stability (0-100) to place a piece.").defineInRange("minStability", 10, 1, 100);
+        verticalKeep = b.comment("HeraliZ (23/12), as in Rust: percent of the stability below that a vertical support keeps (floor on walls,",
+                "wall on wall): 100, 86, 74, 64, 55...")
+            .defineInRange("verticalKeep", 86, 1, 99);
+        cantileverKeep = b.comment("Percent of its neighbour's stability that a floor hanging off it keeps.").defineInRange("cantileverKeep", 35, 1, 99);
+        minStability = b.comment("Minimum stability (0-100) to place a piece; a piece that drops below it collapses.").defineInRange("minStability", 5, 1, 100);
         demolishWindowSeconds = b.comment("Seconds after placement / upgrade during which the owner can demolish a piece. -1 = always.")
             .defineInRange("demolishWindowSeconds", 600, -1, 1000000);
         reach = b.comment("Max distance between the player's eyes and a piece to build or repair it.").defineInRange("reach", 8.0, 2.0, 32.0);
@@ -74,10 +76,10 @@ public final class BuildConfig {
         }
         b.push("multiplier");
         for (PieceKind k : PieceKind.values()) {
+            // 23/12 (demande du propriétaire : « au plus proche de Rust ») : toutes les pièces d'une matière ont les mêmes PV
+            // (1, 2, 4 et 8 C4) ; ce qui s'ouvre est moins solide (1, 1, 2 et 4 C4)
             double m = switch (k) {
-                case HALF_WALL, LOW_WALL, STAIRS_L, STAIRS_U, STAIRS_SPIRAL, RAMP, TRI_RAMP -> 0.5;
-                case DOORWAY, DOUBLE_DOORWAY, WALL_FRAME, HATCH -> 0.6;
-                case WINDOW, GARAGE -> 0.8;
+                case DOORWAY, DOUBLE_DOORWAY, GARAGE, HATCH -> 0.55;
                 default -> 1.0;
             };
             HP_MULT.put(k, b.defineInRange(k.id, m, 0.05, 20.0));
@@ -90,10 +92,12 @@ public final class BuildConfig {
             "An entry naming an unknown item or an empty tag blocks the action (logged at server start), it is never skipped.").push("cost");
         b.comment("Twig cost to place each piece (HeraliZ: brindilles of heraliz_composants, 19/10).").push("place");
         for (PieceKind k : PieceKind.values()) {
+            // 23/12 : les proportions de Rust (mur, demi-mur, escalier : 16 ; plancher, rampe, cadre, muret : la moitié ;
+            // plancher triangle : le quart)
             int sticks = switch (k) {
-                case TRI_FOUNDATION, TRI_FLOOR, TRI_ROOF, HALF_WALL, LOW_WALL, TRI_RAMP -> 8;
-                case DOORWAY, WINDOW, WALL_FRAME -> 12;
-                case STAIRS_L, STAIRS_U, STAIRS_SPIRAL -> 24;
+                case TRI_FLOOR -> 4;
+                case TRI_FOUNDATION, FLOOR, TRI_ROOF, LOW_WALL, WALL_FRAME, RAMP, TRI_RAMP -> 8;
+                case DOORWAY, WINDOW -> 12;
                 default -> 16;
             };
             PLACE_COST.put(k, b.defineList(k.id, List.of("heraliz_composants:brindilles=" + sticks), BuildConfig::isCostEntry));
@@ -132,7 +136,7 @@ public final class BuildConfig {
     }
 
     public static Stability.Params stability() {
-        return new Stability.Params(verticalLoss.get(), cantileverLoss.get(), minStability.get());
+        return new Stability.Params(verticalKeep.get(), cantileverKeep.get(), minStability.get());
     }
 
     public static int maxHp(Tier tier, PieceKind kind) {

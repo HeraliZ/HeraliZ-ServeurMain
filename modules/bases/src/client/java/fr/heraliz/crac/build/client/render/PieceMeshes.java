@@ -66,7 +66,7 @@ public final class PieceMeshes {
             case FLOOR, TRI_FLOOR -> floor(b, kind.shape, tier);
             case ROOF, TRI_ROOF -> roof(b, kind.shape, variant);
             case WALL, HALF_WALL, DOORWAY, DOUBLE_DOORWAY, WINDOW, WALL_FRAME, GARAGE, LOW_WALL -> wall(b, key, tier, state, variant);
-            case HATCH -> trappe(b, key.rot(), tier, (state & Piece.STATE_OPEN) != 0);
+            case HATCH -> trappe(b, key, tier, (state & Piece.STATE_OPEN) != 0);
             case STAIRS_L -> stairsL(b, key.rot());
             case STAIRS_U -> stairsU(b, key.rot());
             case STAIRS_SPIRAL -> colimacon(b, key.rot());
@@ -182,10 +182,11 @@ public final class PieceMeshes {
     /**
      * Trappe à échelle (HeraliZ, 23/12) : le plancher de tous les jours, percé au milieu ; le battant de métal (à ras du
      * plancher, ou debout), et l'échelle dessous (bois pour les paliers de bois, fer sinon). Le plancher ne tourne pas avec
-     * la pièce : ses planches restent dans le sens des planchers voisins.
+     * la pièce : ses planches restent dans le sens des planchers voisins. Battant et échelle sont dessinés pour le passage
+     * d'une case droite (16 à 32 px), puis agrandis avec leurs textures pour celui d'une case en biais.
      */
-    private static void trappe(MeshBuilder b, int rot, Tier tier, boolean ouverte) {
-        double t = PieceSolids.FLOOR_T, a = PieceSolids.PASSAGE0, z = PieceSolids.PASSAGE1;
+    private static void trappe(MeshBuilder b, PieceKey key, Tier tier, boolean ouverte) {
+        double t = PieceSolids.FLOOR_T, a = PieceSolids.passage0(key), z = 48 - a;
         MeshBuilder.Frame f = MeshBuilder.Frame.CELL;
         MeshBuilder.Style s = new MeshBuilder.Style(Mat.TRIM).scale(16, 16).edges(16, 48).top(0);
         s.top = Mat.FLOOR;
@@ -203,6 +204,9 @@ public final class PieceMeshes {
         b.vert(Mat.TRIM, new double[][]{{z, -t, a}, {z, -t, z}, {z, 0, z}, {z, 0, a}}, -1, 0, 16, 16, 0, false, 1f, Double.NaN);
         solives(b, Footprints.local(PieceKind.Shape.SQUARE), tier);
 
+        double large = (z - a) / 16;
+        a = 16;
+        z = 32;
         MeshBuilder r = new MeshBuilder();
         MeshBuilder.Style ls = new MeshBuilder.Style(Mat.TRAPPE).scale(16, 16).edges(16, 16).top(16);
         ls.end = Mat.IRON;
@@ -224,7 +228,20 @@ public final class PieceMeshes {
         for (double y = -44.5; y < -4; y += 5.5) {
             r.box(f, a + 3.1, z - 3.1, a + 0.35, a + 1.2, y, y + 1.0, bs, MeshBuilder.SKIP_UPOS | MeshBuilder.SKIP_UNEG);
         }
-        rotateInto(b, r, rot & 3);
+        if (large != 1) {
+            List<MeshFace> droit = List.copyOf(r.faces);
+            r.faces.clear();
+            for (MeshFace d : droit) {
+                double[] p = d.pos.clone();
+                for (int i = 0; i < p.length; i += 3) {
+                    p[i] = 24 + (p[i] - 24) * large;
+                    p[i + 1] = p[i + 1] > 0 ? p[i + 1] * large : p[i + 1];   // le battant levé reste carré
+                    p[i + 2] = 24 + (p[i + 2] - 24) * large;
+                }
+                r.faces.add(d.withGeometry(p, d.uv));
+            }
+        }
+        rotateInto(b, r, key.rot() & 3);
     }
 
     /** Joists under a floor. */

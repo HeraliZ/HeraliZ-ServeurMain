@@ -30,6 +30,9 @@ public class HammerRadialScreen extends RadialMenuScreen {
     private static final int DEMOLISH = -2;
     /** HeraliZ (28/10) : retirer la vitre ou les barreaux d'une fenêtre. */
     private static final int RETIRER = -3;
+    /** HeraliZ (23/12) : tourner la pièce posée, comme dans Rust, pendant le même délai que la démolition. */
+    private static final int TOURNER = -4;
+    private static final net.minecraft.resources.ResourceLocation ICONE_TOURNER = new net.minecraft.resources.ResourceLocation("crac", "textures/gui/tourner.png");
 
     private final Piece target;
     /** Tier ordinal per entry, or REPAIR / DEMOLISH. */
@@ -49,6 +52,9 @@ public class HammerRadialScreen extends RadialMenuScreen {
         }
         PieceInfoCache.Entry info = PieceInfoCache.get(target.id);
         if (info != null && info.canDemolish()) {
+            if (target.kind().seTourne()) {
+                this.entries.add(TOURNER);
+            }
             this.entries.add(DEMOLISH);
         }
     }
@@ -111,7 +117,7 @@ public class HammerRadialScreen extends RadialMenuScreen {
     private String problem(int i) {
         int entry = this.entries.get(i);
         LocalPlayer player = this.minecraft == null ? null : this.minecraft.player;
-        if (player == null || entry == DEMOLISH) {
+        if (player == null || entry == DEMOLISH || entry == TOURNER) {
             return null;
         }
         S2CPieceInfo info = this.info();
@@ -181,6 +187,9 @@ public class HammerRadialScreen extends RadialMenuScreen {
             List<BuildCost> cost = this.cost(entry);
             String name = Component.translatable("crac.hammer.repair").getString();
             this.label(g, cost.isEmpty() ? name : name + " · " + cost.get(0).count(), x, labelY, this.affordable(entry) ? text : a(ROUGE_PALE, 255 * alpha));
+        } else if (entry == TOURNER) {
+            BuildIcons.draw(g, ICONE_TOURNER, x - size / 2, top, size, alpha);
+            this.label(g, Component.translatable("crac.hammer.tourner").getString(), x, labelY, text);
         } else if (entry == RETIRER) {
             net.minecraft.world.item.ItemStack icone = new net.minecraft.world.item.ItemStack(this.target.insert() == Piece.INSERT_BARS
                 ? fr.heraliz.crac.registry.ModItems.METAL_WINDOW.get() : fr.heraliz.crac.registry.ModItems.GLASS_WINDOW.get());
@@ -214,7 +223,8 @@ public class HammerRadialScreen extends RadialMenuScreen {
         }
         int entry = this.entries.get(this.hovered);
         String title = (entry >= 0 ? Component.translatable("crac.hammer.upgrade_to", BuildClient.tierName(Tier.byOrdinal(entry)))
-            : Component.translatable(entry == REPAIR ? "crac.hammer.repair" : entry == RETIRER ? this.retirerCle() : "crac.hammer.demolish")).getString();
+            : Component.translatable(entry == REPAIR ? "crac.hammer.repair" : entry == RETIRER ? this.retirerCle()
+                : entry == TOURNER ? "crac.hammer.tourner" : "crac.hammer.demolish")).getString();
         lines.add(title(title));
         String problem = this.problem(this.hovered);
         if (entry == DEMOLISH) {
@@ -222,6 +232,8 @@ public class HammerRadialScreen extends RadialMenuScreen {
         } else if (problem != null && !"crac.hammer.not_enough".equals(problem)) {
             // not about materials: say why
             lines.add(line(Txt.c(problem), a(ROUGE_PALE, 255)));
+        } else if (entry == TOURNER) {
+            lines.add(line(Component.translatable("crac.hud.free"), a(VERT_PALE, 255)));
         } else if (entry == RETIRER) {
             lines.add(line(Component.translatable("crac.hammer.retirer_rendu"), a(ATTENUE, 255)));
         } else {
@@ -239,6 +251,8 @@ public class HammerRadialScreen extends RadialMenuScreen {
             HammerController.send(C2SHammer.DEMOLISH, Tier.TWIG);
         } else if (entry == RETIRER) {
             HammerController.send(C2SHammer.RETIRER_INSERT, Tier.TWIG);
+        } else if (entry == TOURNER) {
+            HammerController.send(C2SHammer.TOURNER, Tier.TWIG);
         } else {
             HammerController.send(C2SHammer.UPGRADE, Tier.byOrdinal(entry));
         }

@@ -96,11 +96,17 @@ public final class PlacementRules {
 
     /**
      * Outcome of a check. On success {@code blocks} lists the absolute blocks to write (terrain-covered wall halves are
-     * left out; the piece persists this list) and {@code skirt} the foundation skirt depths per column.
+     * left out; the piece persists this list) and {@code skirt} the foundation skirt depths per column. {@code solidite} :
+     * centièmes de pour cent ({@link Piece#solidite}).
      */
-    public record Plan(Result result, long buildingId, int stability, byte[] skirt, List<BlockPos> blocks) {
+    public record Plan(Result result, long buildingId, int solidite, byte[] skirt, List<BlockPos> blocks) {
         public boolean ok() {
             return this.result == Result.OK;
+        }
+
+        /** Stability the player reads, 0 to 100. */
+        public int stability() {
+            return Stability.affichee(this.solidite);
         }
 
         static Plan fail(Result r) {
@@ -139,7 +145,7 @@ public final class PlacementRules {
                 // that it can take the Claim Block
                 return Plan.fail(Result.OFF_GRID);
             }
-            stability = Stability.MAX;
+            stability = Stability.PLEINE;
         } else {
             List<Supports.Support> supports = Supports.of(view, key);
             if (supports.isEmpty()) {
@@ -180,7 +186,7 @@ public final class PlacementRules {
         }
 
         // 3. stability
-        if (!kind.isFoundation() && stability < params.minToPlace()) {
+        if (!kind.isFoundation() && !params.tient(stability)) {
             return Plan.fail(Result.UNSTABLE);
         }
 

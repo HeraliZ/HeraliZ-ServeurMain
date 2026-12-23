@@ -109,14 +109,12 @@ public final class PlanState {
             out.add(bit1 ? Frag.of("crac.rot.hinge_left", "hinge left") : Frag.of("crac.rot.hinge_right", "hinge right"));
             return out;
         }
-        if (kind == PieceKind.DOUBLE_DOORWAY || kind.isWall()) {
-            boolean door = kind == PieceKind.DOUBLE_DOORWAY;
-            out.add(bit0 ? (door ? Frag.of("crac.rot.opens_toward", "Opens toward you") : Frag.of("crac.rot.inside_toward", "Inside toward you"))
-                : (door ? Frag.of("crac.rot.opens_away", "Opens away") : Frag.of("crac.rot.inside_away", "Inside away")));
-            if (bit1) {
-                out.add(Frag.of("crac.rot.mirrored", "mirrored"));
-            }
+        if (kind == PieceKind.DOUBLE_DOORWAY) {
+            out.add(bit0 ? Frag.of("crac.rot.opens_toward", "Opens toward you") : Frag.of("crac.rot.opens_away", "Opens away"));
             return out;
+        }
+        if (kind.isWall()) {
+            return out;   // HeraliZ (23/12) : ses deux faces sont pareilles, rien ne se verrait
         }
         if (kind == PieceKind.TRI_RAMP) {
             int r = Math.floorMod(rot, 6);

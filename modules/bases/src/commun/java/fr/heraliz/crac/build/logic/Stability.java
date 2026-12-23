@@ -10,62 +10,82 @@ import fr.heraliz.crac.build.model.Piece;
 import fr.heraliz.crac.build.model.PieceKey;
 
 /**
- * Rust-like structural stability. Foundations are 100. A piece is worth the best of its supporters minus the cost
- * of the link: {@link Supports.Link#VERTICAL} costs {@code verticalLoss}, {@link Supports.Link#CANTILEVER} costs
- * {@code cantileverLoss}. A piece with no path to a foundation is worth 0 and collapses.
+ * Rust-like structural stability. Foundations are 100. A piece keeps part of the best of its supporters (HeraliZ, 23/12 :
+ * elle se multiplie, comme dans Rust ; avant, chaque lien en retirait un nombre fixe): {@link Supports.Link#VERTICAL} keeps
+ * {@code verticalKeep} %, {@link Supports.Link#CANTILEVER} {@code cantileverKeep} %, a piece standing directly on a surface
+ * all of it. Below {@code minToPlace} (or with no path to a foundation) it is worth 0 and collapses.
+ * <p>Le calcul se fait en centièmes de pour cent ({@link Piece#solidite}, 0 à 10 000) pour ne rien perdre en arrondis ;
+ * {@link Piece#stability} est ce que le joueur lit.
  */
 public final class Stability {
     public static final int MAX = 100;
+    /** {@link #MAX} en centièmes de pour cent. */
+    public static final int PLEINE = 100 * MAX;
 
-    public record Params(int verticalLoss, int cantileverLoss, int minToPlace) {
+    public record Params(int verticalKeep, int cantileverKeep, int minToPlace) {
         public Params {
-            verticalLoss = Math.max(1, verticalLoss);
-            cantileverLoss = Math.max(1, cantileverLoss);
+            // jamais 100 : un lien qui garde tout ferait tenir deux planchers en l'air l'un par l'autre
+            verticalKeep = Math.max(1, Math.min(99, verticalKeep));
+            cantileverKeep = Math.max(1, Math.min(99, cantileverKeep));
         }
 
-        public static final Params DEFAULT = new Params(5, 35, 10);
+        public static final Params DEFAULT = new Params(86, 35, 5);
 
-        public int cost(Supports.Link link) {
+        /** Ce que garde (centièmes de pour cent) une pièce tenue par ce lien à une pièce qui vaut {@code solidite}. */
+        public int apres(int solidite, Supports.Link link) {
             return switch (link) {
-                case DIRECT -> 0;
-                case VERTICAL -> this.verticalLoss;
-                case CANTILEVER -> this.cantileverLoss;
+                case DIRECT -> solidite;
+                case VERTICAL -> solidite * this.verticalKeep / 100;
+                case CANTILEVER -> solidite * this.cantileverKeep / 100;
             };
+        }
+
+        /** Assez pour être posée et pour tenir. */
+        public boolean tient(int solidite) {
+            return solidite >= this.minToPlace * 100;
         }
     }
 
     private Stability() {
     }
 
-    /** Value a new piece would get, using the stored stability of existing pieces. */
+    /** Ce que le joueur lit : le pour cent le plus proche, 1 au moins tant qu'il reste quelque chose. */
+    public static int affichee(int solidite) {
+        return solidite <= 0 ? 0 : Math.max(1, (solidite + 50) / 100);
+    }
+
+    /** Value (hundredths of a percent) a new piece would get, using the stored stability of existing pieces. */
     public static int estimate(StructureView view, PieceKey key, Params params) {
         if (Supports.isGrounded(key)) {
-            return MAX;
+            return PLEINE;
         }
         int best = 0;
         for (Supports.Support s : Supports.of(view, key)) {
-            best = Math.max(best, s.piece().stability - params.cost(s.link()));
+            best = Math.max(best, params.apres(s.piece().solidite, s.link()));
         }
-        return Math.max(0, best);
+        return best;
     }
 
     /**
-     * Recompute stability of {@code pieces} (typically a whole building) and store it in {@link Piece#stability}.
-     * Dijkstra on "max of min" paths: costs are positive, so cycles of floors leaning on each other converge.
+     * Recompute stability of {@code pieces} (typically a whole building) and store it in {@link Piece#solidite} and
+     * {@link Piece#stability}. Dijkstra from the foundations: a link never gives more than it takes, so cycles of floors
+     * leaning on each other converge. A piece left under {@code minToPlace} is worth 0.
      */
     public static void recompute(StructureView view, Collection<Piece> pieces, Params params) {
         Long2ObjectOpenHashMap<List<long[]>> carried = new Long2ObjectOpenHashMap<>();
         Long2IntOpenHashMap value = new Long2IntOpenHashMap();
         PriorityQueue<long[]> queue = new PriorityQueue<>((a, b) -> Long.compare(b[1], a[1]));
+        Supports.Link[] liens = Supports.Link.values();
         for (Piece p : pieces) {
+            p.solidite = 0;
             p.stability = 0;
             if (Supports.isGrounded(p.key())) {
-                value.put(p.id, MAX);
-                queue.add(new long[]{p.id, MAX});
+                value.put(p.id, PLEINE);
+                queue.add(new long[]{p.id, PLEINE});
                 continue;
             }
             for (Supports.Support s : Supports.of(view, p.key())) {
-                carried.computeIfAbsent(s.piece().id, k -> new ArrayList<>()).add(new long[]{p.id, params.cost(s.link())});
+                carried.computeIfAbsent(s.piece().id, k -> new ArrayList<>()).add(new long[]{p.id, s.link().ordinal()});
             }
         }
         while (!queue.isEmpty()) {
@@ -76,7 +96,7 @@ public final class Stability {
             List<long[]> next = carried.get(id);
             if (next == null) continue;
             for (long[] e : next) {
-                int nv = v - (int) e[1];
+                int nv = params.apres(v, liens[(int) e[1]]);
                 if (nv > value.getOrDefault(e[0], 0)) {
                     value.put(e[0], nv);
                     queue.add(new long[]{e[0], nv});
@@ -84,7 +104,9 @@ public final class Stability {
             }
         }
         for (Piece p : pieces) {
-            p.stability = Math.max(0, value.getOrDefault(p.id, 0));
+            int v = value.getOrDefault(p.id, 0);
+            p.solidite = params.tient(v) ? v : 0;
+            p.stability = affichee(p.solidite);
         }
     }
 

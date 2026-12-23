@@ -68,7 +68,16 @@ public final class BuildHud {
         String rotKey = BuildKeys.ROTATE.getTranslatedKeyMessage().getString();
 
         float margin = Math.max(8, Math.min(32, Math.round(w * 0.05F)));
-        float cw = 146.67F;
+        // la carte s'élargit avec sa rangée de touches (23/12 : « pièces » sortait du cadre pour les pièces que R tourne)
+        String shiftKey = Component.translatable("crac.hud.shift", rotKey).getString();
+        String turn = Component.translatable("crac.hud.turn").getString(), back = Component.translatable("crac.hud.back").getString();
+        String pieces = Component.translatable("crac.hud.pieces").getString();
+        float rangee = largeurTouche(font, useKey, 0.3F, 6.67F) + 2.67F + largeur(font, pieces, MINI);
+        if (hasMeaning) {
+            rangee += largeurTouche(font, rotKey, 0.3F, 6.67F) + largeurTouche(font, shiftKey, 0.3F, 6.67F) + largeur(font, turn, MINI)
+                + largeur(font, back, MINI) + 2 * (2.67F + 3.33F);
+        }
+        float cw = Math.max(146.67F, rangee + 13.33F);
         // la rangée des touches (cases de 7 de haut) tient toujours dans la carte, avec la même marge en bas
         float ch = (hasMeaning ? 42.33F : 36.33F) + 14;
         float x = w - margin - cw;
@@ -115,12 +124,12 @@ public final class BuildHud {
         int kcol = a(TEXTE, 184);
         if (hasMeaning) {
             kx += touche(g, font, rotKey, kx, kc, 7, 0.3F, 6.67F, px) + 2.67F;
-            kx += caps0(g, font, Component.translatable("crac.hud.turn").getString(), kx, kc, kcol) + 3.33F;
-            kx += touche(g, font, Component.translatable("crac.hud.shift", rotKey).getString(), kx, kc, 7, 0.3F, 6.67F, px) + 2.67F;
-            kx += caps0(g, font, Component.translatable("crac.hud.back").getString(), kx, kc, kcol) + 3.33F;
+            kx += caps0(g, font, turn, kx, kc, kcol) + 3.33F;
+            kx += touche(g, font, shiftKey, kx, kc, 7, 0.3F, 6.67F, px) + 2.67F;
+            kx += caps0(g, font, back, kx, kc, kcol) + 3.33F;
         }
         kx += touche(g, font, useKey, kx, kc, 7, 0.3F, 6.67F, px) + 2.67F;
-        caps0(g, font, Component.translatable("crac.hud.pieces").getString(), kx, kc, kcol);
+        caps0(g, font, pieces, kx, kc, kcol);
     }
 
     /** Small text after a key (not in capitals), lowered 1 unit to sit level with the key's letters; returns its width. */
@@ -156,7 +165,13 @@ public final class BuildHud {
                 text = BOUTON;
             }
         }
-        List<FormattedCharSequence> lines = font.split(lit(msg, MOYEN), Math.round(maxW - 18));
+        net.minecraft.network.chat.MutableComponent ligne = lit(msg, MOYEN);
+        if (st.solidite() >= 0) {
+            // 23/12 (comme dans Rust) : ce que vaudra la pièce une fois posée, avant de payer
+            ligne.append(lit(" · " + Component.translatable("crac.hud.stability", st.solidite()).getString(), MOYEN)
+                .withStyle(s -> s.withColor(stabilityColor(st.solidite()))));
+        }
+        List<FormattedCharSequence> lines = font.split(ligne, Math.round(maxW - 18));
         float tw = 0;
         for (FormattedCharSequence l : lines) {
             tw = Math.max(tw, font.width(l));

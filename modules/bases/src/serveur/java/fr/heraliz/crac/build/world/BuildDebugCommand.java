@@ -241,7 +241,7 @@ public final class BuildDebugCommand {
             wall(g, NORTH, PieceKind.WALL, 0, 0), wall(g, EAST, PieceKind.WALL, 0, 0), wall(g, WEST, PieceKind.WALL, 0, 0),
             PieceKey.on(PieceKind.FLOOR, g.origin(), g.footprint(), 2, 0));
         PieceKey c = PieceKey.square(PieceKind.FOUNDATION, o.offset(40, 0, 0), LPoint.ORIGIN, 0, 0, 0);
-        poses += poser(level, echecs, t, c, wall(c, SOUTH, PieceKind.WALL_FRAME, 0, 0), wall(c, NORTH, PieceKind.WALL, 0, 0),
+        poses += poser(level, echecs, t, c, across(c, SOUTH, PieceKind.FOUNDATION, 0), wall(c, SOUTH, PieceKind.WALL_FRAME, 0, 0), wall(c, NORTH, PieceKind.WALL, 0, 0),
             wall(c, EAST, PieceKind.LOW_WALL, 0, 0), wall(c, WEST, PieceKind.LOW_WALL, 0, 0));
         PieceKey q = PieceKey.square(PieceKind.FOUNDATION, o.offset(50, 0, 0), LPoint.ORIGIN, 0, 0, 0);
         PieceKey tri = across(q, NORTH, PieceKind.TRI_FOUNDATION, 0);

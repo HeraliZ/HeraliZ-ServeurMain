@@ -329,7 +329,7 @@ public class CoffreBlock extends Block implements EntityBlock, Adosse.Adossable 
                 }
                 if (level.getBlockEntity(c) instanceof StructureBlockEntity be) {
                     for (Occupant o : be.occupants()) {
-                        if (o.key().kind().hasDoor()) {
+                        if (o.key().kind().hasDoor() && !o.key().kind().isFrame()) {
                             return false;
                         }
                     }

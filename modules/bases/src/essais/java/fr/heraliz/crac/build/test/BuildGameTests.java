@@ -5,9 +5,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import fr.heraliz.crac.Crac;
-import fr.heraliz.crac.build.BuildConfig;
 import fr.heraliz.crac.build.geom.PieceSolids;
 import fr.heraliz.crac.build.logic.PieceIndex;
+import fr.heraliz.crac.build.logic.Supports;
 import fr.heraliz.crac.build.logic.Variants;
 import fr.heraliz.crac.build.model.Building;
 import fr.heraliz.crac.build.model.Piece;
@@ -166,16 +166,46 @@ public final class BuildGameTests {
     @GameTest(template = EMPTY)
     public static void newSupportRaisesStandingPieces(GameTestHelper h) {
         BlockPos o = ground(h);
-        int vertical = BuildConfig.verticalLoss.get();
-        int cantilever = BuildConfig.cantileverLoss.get();
         place(h, GT.surface(h.getLevel(), PieceKind.FOUNDATION, o), Tier.TWIG);
         place(h, GT.wall(h.getLevel(), PieceKind.WALL, o, Dir4.NORTH, 0), Tier.TWIG);
         place(h, GT.surface(h.getLevel(), PieceKind.FLOOR, o.above(3)), Tier.TWIG);
         Piece hanging = place(h, GT.surface(h.getLevel(), PieceKind.FLOOR, o.above(3).offset(3, 0, 0)), Tier.TWIG);
-        check(hanging.stability == 100 - vertical - cantilever, "cantilever stability " + hanging.stability);
+        check(hanging.stability == GT.stabilite(Supports.Link.VERTICAL, Supports.Link.CANTILEVER), "cantilever stability " + hanging.stability);
         place(h, GT.surface(h.getLevel(), PieceKind.FOUNDATION, o.offset(3, 0, 0)), Tier.TWIG);
         place(h, GT.wall(h.getLevel(), PieceKind.WALL, o.offset(3, 0, 0), Dir4.NORTH, 0), Tier.TWIG);
-        check(hanging.stability == 100 - vertical, "a wall under the floor did not raise it: " + hanging.stability);
+        check(hanging.stability == GT.stabilite(Supports.Link.VERTICAL), "a wall under the floor did not raise it: " + hanging.stability);
+        h.succeed();
+    }
+
+    /** HeraliZ (23/12) : tourner une pièce posée (marteau). Quatre tours ramènent la porte à son départ, avec ses PV et ce qu'elle porte. */
+    @GameTest(template = EMPTY)
+    public static void aPlacedDoorTurnsAndComesBack(GameTestHelper h) {
+        BlockPos o = ground(h);
+        ServerLevel level = h.getLevel();
+        ServerPlayer player = net.minecraftforge.common.util.FakePlayerFactory.get(level,
+            new com.mojang.authlib.GameProfile(UUID.randomUUID(), "crac_gametest"));
+        player.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+        place(h, GT.surface(level, PieceKind.FOUNDATION, o), Tier.WOOD);
+        Piece door = place(h, GT.wall(level, PieceKind.DOORWAY, o, Dir4.NORTH, 0), Tier.WOOD);
+        Piece floor = place(h, GT.surface(level, PieceKind.FLOOR, o.above(3)), Tier.WOOD);
+        StructureService.damage(level, door, 10, false);
+        PieceKey start = door.key();
+        int hp = door.hp;
+        for (int i = 1; i <= 4; i++) {
+            Piece before = door;
+            StructureService.Outcome out = StructureService.tourner(level, player, door);
+            check(out.ok() && out.piece() != null, "turn " + i + " refused: " + (out.ok() ? "" : out.message().getString()));
+            door = out.piece();
+            check(door.id != before.id, "a turned piece must get a new id");
+            check(door.key().equals(start.tournee(i)), "turn " + i + " gave " + door.key());
+            check(door.hp == hp && door.maxHp == before.maxHp && door.modifiedAt == before.modifiedAt, "turning changed health or dates");
+            assertGone(h, before);
+            assertInWorld(h, door);
+            check(exists(h, floor) && floor.stability == GT.stabilite(Supports.Link.VERTICAL), "the floor over the door lost its support");
+        }
+        check(door.key().equals(start), "four turns do not come back to the start");
+        Piece wall = place(h, GT.wall(level, PieceKind.WALL, o, Dir4.SOUTH, 0), Tier.WOOD);
+        check(!StructureService.tourner(level, player, wall).ok() && exists(h, wall), "a wall looks the same both ways: nothing to turn");
         h.succeed();
     }
 
@@ -467,7 +497,7 @@ public final class BuildGameTests {
             halves[i++] = place(h, GT.wall(level, PieceKind.HALF_WALL, o, d, 0), Tier.STONE);
         }
         Piece onHalf = place(h, halves[1].key().with(PieceKind.WALL, 0).withH(1), Tier.STONE);
-        check(onHalf.stability == 100 - BuildConfig.verticalLoss.get(), "a wall on a half wall has stability " + onHalf.stability);
+        check(onHalf.stability == GT.stabilite(Supports.Link.VERTICAL), "a wall on a half wall has stability " + onHalf.stability);
         Piece floor = place(h, PieceKey.on(PieceKind.FLOOR, f0.key().origin(), f0.key().footprint(), 1, 0), Tier.STONE);
         check(floor.key().baseY() == 24.0, "the floor does not sit half a wall up");
         assertInWorld(h, onHalf);

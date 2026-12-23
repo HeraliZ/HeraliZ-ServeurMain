@@ -72,8 +72,8 @@ public final class PieceSolids {
      * Trappe à échelle (HeraliZ, 23/12) : passage de 16 px au milieu du plancher, échelle d'un étage dessous contre un côté du
      * passage ; ouvert, le battant se tient debout du côté opposé : en montant, on arrive droit sur le plancher.
      */
-    public static final double PASSAGE0 = 16.0;
-    public static final double PASSAGE1 = 32.0;
+    private static final double PASSAGE_DROIT = 16.0;
+    private static final double PASSAGE_BIAIS = 14.0;
     public static final double ECHELLE_BAS = -48.0;
     public static final double ECHELLE_T = 1.5;
     /** Côté du poteau sous le coin intérieur du palier, px. */
@@ -127,7 +127,7 @@ public final class PieceSolids {
         if (kind.isWall()) {
             wall(local, kind, key.rot(), true, true, true, 24);
         } else if (kind == PieceKind.HATCH) {
-            trappe(local, key.rot(), true, true, true);
+            trappe(local, key, true, true, true);
         } else if (kind.isRoof()) {
             local.add(new Prism(Footprints.local(kind.shape), -FLOOR_T, ROOF_PEAK));
         } else if (kind.isRamp()) {
@@ -200,7 +200,7 @@ public final class PieceSolids {
     public static List<Prism> swing(PieceKey key) {
         List<Prism> local = new ArrayList<>();
         if (key.kind() == PieceKind.HATCH) {
-            turnInto(local, List.of(battantLeve()), key.rot() & 3);
+            turnInto(local, List.of(battantLeve(passage0(key))), key.rot() & 3);
         } else if (key.kind().hasDoor() && !key.kind().isFrame()) {
             openLeaves(local, key.kind(), EdgeFrame.of(key.rot()));
         }
@@ -215,9 +215,9 @@ public final class PieceSolids {
         List<Prism> local = new ArrayList<>();
         if (key.kind() == PieceKind.HATCH) {
             // ouverte : le battant levé, ou le bord du passage (d'en bas comme d'en haut)
-            double m = ouvert ? 1.0 : 0;
-            Prism bord = Prism.box(PASSAGE0 - m, PASSAGE0 - m, PASSAGE1 + m, PASSAGE1 + m, -FLOOR_T, 0);
-            turnInto(local, ouvert ? List.of(battantLeve(), bord) : List.of(bord), key.rot() & 3);
+            double a = passage0(key), m = ouvert ? 1.0 : 0;
+            Prism bord = Prism.box(a - m, a - m, CELL - a + m, CELL - a + m, -FLOOR_T, 0);
+            turnInto(local, ouvert ? List.of(battantLeve(a), bord) : List.of(bord), key.rot() & 3);
         } else if (key.kind() == PieceKind.GARAGE) {
             double c = CELL / 2.0;
             local.add(new Prism(EdgeFrame.of(key.rot()).rect(c - CADRE_W / 2, c + CADRE_W / 2, -CAISSON_HALF, CAISSON_HALF),
@@ -264,7 +264,7 @@ public final class PieceSolids {
             case FOUNDATION, TRI_FOUNDATION -> out.add(new Prism(Footprints.local(kind.shape), -FOUNDATION_T, 0));
             case FLOOR, TRI_FLOOR -> out.add(new Prism(Footprints.local(kind.shape), -FLOOR_T, 0));
             case ROOF, TRI_ROOF -> out.addAll(RoofField.of(kind.shape, variant).collision());
-            case HATCH -> trappe(out, key.rot(), (state & Piece.STATE_OPEN) == 0, (state & Piece.STATE_OPEN) != 0, false);
+            case HATCH -> trappe(out, key, (state & Piece.STATE_OPEN) == 0, (state & Piece.STATE_OPEN) != 0, false);
             case WALL, HALF_WALL, DOORWAY, DOUBLE_DOORWAY, WINDOW, WALL_FRAME, GARAGE, LOW_WALL -> {
                 boolean open = (state & Piece.STATE_OPEN) != 0;
                 boolean insert = (state & Piece.INSERT_MASK) != 0;
@@ -461,17 +461,27 @@ public final class PieceSolids {
     // ---------------------------------------------------------------- ladder hatch (HeraliZ, 23/12)
 
     /** Battant levé d'une trappe ouverte, au côté opposé à l'échelle (rot 0). */
-    private static Prism battantLeve() {
-        return Prism.box(PASSAGE0, PASSAGE1 - ECHELLE_T, PASSAGE1, PASSAGE1, 0, PASSAGE1 - PASSAGE0);
+    private static Prism battantLeve(double a) {
+        double b = CELL - a;
+        return Prism.box(a, b - ECHELLE_T, b, b, 0, b - a);
+    }
+
+    /**
+     * Bord du passage d'une trappe, px de la case (l'autre bord est à {@code CELL} moins lui) : 16, le bloc du milieu, dans une
+     * case droite ; 14 dans une case tournée de 30 ou 60° : le corps du joueur ne tourne pas avec elle et ne passait plus
+     * entre l'échelle et le battant levé (essai en vrai jeu du 23/12).
+     */
+    public static double passage0(PieceKey key) {
+        return key.orient() % 3 == 0 ? PASSAGE_DROIT : PASSAGE_BIAIS;
     }
 
     /**
      * Trappe à échelle : le plancher autour du passage, l'échelle, puis le battant fermé ou levé. {@code reserve} : en plus,
      * tout le passage sous le plancher (là où l'on grimpe) : ses cases appartiennent à la pièce, sans rien de solide.
      */
-    private static void trappe(List<Prism> out, int rot, boolean fermee, boolean ouverte, boolean reserve) {
+    private static void trappe(List<Prism> out, PieceKey key, boolean fermee, boolean ouverte, boolean reserve) {
         List<Prism> p = new ArrayList<>();
-        double a = PASSAGE0, b = PASSAGE1;
+        double a = passage0(key), b = CELL - a;
         p.add(Prism.box(0, 0, CELL, a, -FLOOR_T, 0));
         p.add(Prism.box(0, b, CELL, CELL, -FLOOR_T, 0));
         p.add(Prism.box(0, a, a, b, -FLOOR_T, 0));
@@ -481,17 +491,17 @@ public final class PieceSolids {
             p.add(Prism.box(a, a, b, b, -FLOOR_T, 0));
         }
         if (ouverte) {
-            p.add(battantLeve());
+            p.add(battantLeve(a));
         }
         if (reserve) {
             p.add(Prism.box(a, a, b, b, ECHELLE_BAS, -FLOOR_T));
         }
-        turnInto(out, p, rot & 3);
+        turnInto(out, p, key.rot() & 3);
     }
 
     /** Contour du passage d'une trappe, px du bâtiment. */
     public static double[][] passage(PieceKey key) {
-        double a = PASSAGE0, b = PASSAGE1;
+        double a = passage0(key), b = CELL - a;
         return Placement.of(key).apply(new double[][]{{a, a}, {b, a}, {b, b}, {a, b}});
     }
 
@@ -504,7 +514,8 @@ public final class PieceSolids {
         Placement p = Placement.of(key);
         double bx = (x - key.origin().getX()) * 16.0, bz = (z - key.origin().getZ()) * 16.0;
         double u = p.u(bx, bz), v = p.v(bx, bz);
-        return u > PASSAGE0 - 2 && u < PASSAGE1 + 2 && v > PASSAGE0 - 2 && v < PASSAGE1 + 2;
+        double a = passage0(key) - 2, b = CELL - a;
+        return u > a && u < b && v > a && v < b;
     }
 
     /** Mirror (stairs bit 2) then turn by {@code rot & 3} quarter turns about the square centre. */

@@ -479,7 +479,9 @@ final class Script {
             Object verdict = plan.getMethod("status").invoke(null);
             String dit = verdict == null ? "pas de plan en main" : verdict.getClass().getMethod("severity").invoke(verdict) + " « "
                 + ((net.minecraft.network.chat.Component) verdict.getClass().getMethod("message").invoke(verdict)).getString() + " »";
-            journal(mc, "pieces " + nom + " : " + n + " ; plan : " + dit + " ; fantôme : " + plan.getMethod("ghost").invoke(null));
+            Object marteau = Class.forName("fr.heraliz.crac.build.client.HammerController").getMethod("target").invoke(null);
+            journal(mc, "pieces " + nom + " : " + n + " ; plan : " + dit + " ; fantôme : " + plan.getMethod("ghost").invoke(null)
+                + " ; marteau : " + (marteau == null ? "rien" : marteau.getClass().getField("id").get(marteau) + " " + marteau.getClass().getMethod("key").invoke(marteau)));
         } catch (ReflectiveOperationException ex) {
             journal(mc, "pieces impossible : " + ex);
         }

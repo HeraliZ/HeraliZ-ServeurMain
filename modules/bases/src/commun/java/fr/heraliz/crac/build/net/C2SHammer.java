@@ -25,6 +25,8 @@ public record C2SHammer(int action, BlockPos pos, long pieceId, int tier) {
     public static final int DEMOLISH = 2;
     /** HeraliZ (28/10) : retirer la vitre ou les barreaux d'une fenêtre (rendus au joueur). */
     public static final int RETIRER_INSERT = 3;
+    /** HeraliZ (23/12) : tourner une pièce déjà posée, comme dans Rust. */
+    public static final int TOURNER = 4;
 
 
 

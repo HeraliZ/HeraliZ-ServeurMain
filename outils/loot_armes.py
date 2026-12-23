@@ -347,7 +347,7 @@ EXTRAS.update({ARMURE + i: ("epique", TENUES_RENFORCEES) for i in ("arctique_ren
 # charge explosive Épique (par 1 ou 2), pour 100 conteneurs AVANT le réglage « bêta » du loot, qui multiplie le nombre
 # d'objets et les chances des raretés hautes. Après lui (python outils/loot_armes.py --explosifs), un conteneur en donne :
 # T5 environ 1 sur 200, T6 1 sur 50, T7 1 sur 12. Fabriqués comme avant (heraliz_crafts : poudre, scotch, corde...) ;
-# raid d'un mur blindé (2 000 points) : 7 C4.
+# raid d'un mur blindé (2 000 points) : 8 C4 (285 dégâts chacun depuis le 23/12, comme dans Rust ; 7 avant).
 EXTRAS.update({
     "crac:c4": ("legendaire", {5: 0.045, 6: 0.22, 7: 1.55}),
     "crac:explosive_charge": ("epique", {5: 0.16, 6: 0.65, 7: 3.25}, [1, 2]),

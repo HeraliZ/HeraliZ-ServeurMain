@@ -163,6 +163,19 @@ public enum PieceKind {
         return this == WALL_FRAME || this == GARAGE;
     }
 
+    /** Mur que l'on traverse (porte, cadre, garage) : aucun objet ne prend la case de son montant (HeraliZ, 23/12). */
+    public boolean isPassage() {
+        return this.isWall() && (this.hasDoor() || this.isFrame());
+    }
+
+    /**
+     * Pièce dont le sens se voit, que le marteau tourne une fois posée (HeraliZ, 23/12, comme dans Rust) : portes, escaliers,
+     * rampe, trappe à échelle. Les autres sont pareilles dans tous les sens.
+     */
+    public boolean seTourne() {
+        return this == DOORWAY || this == DOUBLE_DOORWAY || this == HATCH || this.isVolume() && !this.isRetired();
+    }
+
     public boolean isTriangle() {
         return this.shape == Shape.TRIANGLE;
     }

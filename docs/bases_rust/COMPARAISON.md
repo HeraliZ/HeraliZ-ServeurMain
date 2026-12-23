@@ -17,6 +17,11 @@ les fichiers, ligne par ligne ; le côté Rust vient de recherches sur le web, a
   son dessin, ses règles et ses essais.
 - 1 mètre de Rust = 1 bloc chez nous. 1 px = 1/16 de bloc.
 
+**Fait depuis, le 23/12 au soir** (à valider par le propriétaire avant la mise en ligne) : les six pièces ; 1.1 tourner une pièce
+posée ; 1.3 mêmes PV partout ; 1.5 prix de pose ; 1.6 solidité qui se multiplie, affichée avant la pose ; 1.7 réparation toute
+seule ; 1.9 C4 à 285 (portes, garage et trappe à 55 %, coffre-fort, casier et table d'armurier ajustés pour garder leur nombre de
+C4) ; et les points « à compléter » de la fiche 4 et de la fiche 5 sur les coffres, les tables et les échelles.
+
 | Partie | Contenu |
 |---|---|
 | 1 | Le verdict |

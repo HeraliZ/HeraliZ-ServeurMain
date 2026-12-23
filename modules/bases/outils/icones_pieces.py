@@ -236,6 +236,29 @@ def schema(pieces):
     return out
 
 
+def tourner_icone():
+    """Flèche ronde de la roue du marteau (textures/gui/tourner.png) : « Tourner » une pièce posée."""
+    n = TAILLE * SS
+    c, r, e = n / 2, n * 0.315, n * 0.052
+    m = Image.new("L", (n, n), 0)
+    d = ImageDraw.Draw(m)
+    for k in range(0, 2801):                       # arc de 280°, bouts ronds
+        a = math.radians(-60 + k / 10)
+        x, y = c + r * math.cos(a), c + r * math.sin(a)
+        d.ellipse((x - e, y - e, x + e, y + e), fill=255)
+    a = math.radians(-60)                          # pointe au départ de l'arc, dans le sens inverse
+    px, py = c + r * math.cos(a), c + r * math.sin(a)
+    tx, ty = math.sin(a), -math.cos(a)             # tangente vers l'avant
+    q = n * 0.15
+    d.polygon([(px + tx * q * 1.15, py + ty * q * 1.15), (px + math.cos(a) * q, py + math.sin(a) * q),
+               (px - math.cos(a) * q, py - math.sin(a) * q)], fill=255)
+    im = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    bord = m.filter(ImageFilter.MaxFilter(2 * SS + 1)).filter(ImageFilter.GaussianBlur(SS))
+    im.paste(Image.new("RGBA", (n, n), (*TRAIT, 200)), (0, 0), bord)
+    im.paste(Image.new("RGBA", (n, n), (227, 230, 235, 255)), (0, 0), m)
+    return im.resize((TAILLE, TAILLE), Image.LANCZOS)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("pieces", nargs="*")
@@ -243,6 +266,13 @@ def main():
     a = ap.parse_args()
     noms = a.pieces or list(PIECES)
     vus = []
+    if "tourner" in noms or not a.pieces:
+        i = tourner_icone()
+        if a.apercu:
+            a.apercu.mkdir(parents=True, exist_ok=True)
+        i.save((a.apercu or TEX / "gui") / "tourner.png")
+        vus.append(("tourner", i))
+        noms = [n for n in noms if n != "tourner"]
     for n in noms:
         i, s = icone(PIECES[n]), None
         if a.apercu:

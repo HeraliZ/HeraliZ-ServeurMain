@@ -140,7 +140,7 @@
 [c4]
 	#HP damage dealt by one C4 charge to the single piece it is stuck to.
 	#Range: 1 ~ 100000
-	damage = 300
+	damage = 285
 	#C4 fuse time in seconds.
 	#Range: 0.5 ~ 300.0
 	fuseSeconds = 7.5
@@ -260,7 +260,7 @@
 	autoRepair = true
 	#HP regenerated per minute by each damaged piece.
 	#Range: 1 ~ 100000
-	repairHpPerMinute = 15
+	repairHpPerMinute = 2
 
 #HeraliZ: where CRac works, combat tag, C4 and the clans.
 [heraliz]
@@ -271,7 +271,7 @@
 	#upgrade, repair or demolish pieces, place a Claim Block or pick up a placable until the tag ends.
 	combatBlocksBuilding = true
 	#ThrowableId of the heralisz_tactical explosives that count as a C4: the piece they are stuck to takes c4.damage
-	#(like the CRac C4: 1 for wood, 2 for stone, 4 for sheet metal, 7 for armored) instead of a generic blast.
+	#(like the CRac C4: 1 for wood, 2 for stone, 4 for sheet metal, 8 for armored) instead of a generic blast.
 	#Empty (19/11): heralisz_tactical has no C4 throwable any more; the C4 of the server is the CRac C4 (crac:c4),
 	#which is always a C4 and needs nothing here.
 	c4ThrowableIds = []

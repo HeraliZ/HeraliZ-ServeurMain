@@ -4,9 +4,11 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import fr.heraliz.crac.build.BuildConfig;
 import fr.heraliz.crac.build.geom.EdgeFrame;
 import fr.heraliz.crac.build.geom.Placement;
 import fr.heraliz.crac.build.logic.PieceIndex;
+import fr.heraliz.crac.build.logic.Stability;
 import fr.heraliz.crac.build.logic.Supports;
 import fr.heraliz.crac.build.logic.Topology;
 import fr.heraliz.crac.build.model.Building;
@@ -42,6 +44,15 @@ public final class GT {
     public enum Dir4 { NORTH, EAST, SOUTH, WEST }
 
     private GT() {
+    }
+
+    /** Stability shown for a piece held to a foundation through these links, in order (HeraliZ, 23/12 : elle se multiplie). */
+    public static int stabilite(Supports.Link... liens) {
+        int v = Stability.PLEINE;
+        for (Supports.Link l : liens) {
+            v = BuildConfig.stability().apres(v, l);
+        }
+        return Stability.affichee(v);
     }
 
     // ------------------------------------------------------------------ keys

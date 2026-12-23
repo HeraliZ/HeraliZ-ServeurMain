@@ -8,15 +8,16 @@
 	#Max blocks between a foundation slab and the ground (filled with a solid skirt).
 	#Range: 0 ~ 16
 	foundationMaxHeight = 3
-	#Stability lost per vertical support (floor on walls, wall on wall).
+	#HeraliZ (23/12), as in Rust: percent of the stability below that a vertical support keeps (floor on walls,
+	#wall on wall): 100, 86, 74, 64, 55...
+	#Range: 1 ~ 99
+	verticalKeep = 86
+	#Percent of its neighbour's stability that a floor hanging off it keeps.
+	#Range: 1 ~ 99
+	cantileverKeep = 35
+	#Minimum stability (0-100) to place a piece; a piece that drops below it collapses.
 	#Range: 1 ~ 100
-	verticalLoss = 5
-	#Stability lost per floor hanging off a neighbouring floor.
-	#Range: 1 ~ 100
-	cantileverLoss = 35
-	#Minimum stability (0-100) to place a piece.
-	#Range: 1 ~ 100
-	minStability = 10
+	minStability = 5
 	#Seconds after placement / upgrade during which the owner can demolish a piece. -1 = always.
 	#Range: -1 ~ 1000000
 	demolishWindowSeconds = 600
@@ -70,31 +71,31 @@
 		#Range: 0.05 ~ 20.0
 		wall = 1.0
 		#Range: 0.05 ~ 20.0
-		half_wall = 0.5
+		half_wall = 1.0
 		#Range: 0.05 ~ 20.0
-		doorway = 0.6
+		doorway = 0.55
 		#Range: 0.05 ~ 20.0
-		double_doorway = 0.6
+		double_doorway = 0.55
 		#Range: 0.05 ~ 20.0
-		window = 0.8
+		window = 1.0
 		#Range: 0.05 ~ 20.0
-		l_stairs = 0.5
+		l_stairs = 1.0
 		#Range: 0.05 ~ 20.0
-		ramp = 0.5
+		ramp = 1.0
 		#Range: 0.05 ~ 20.0
-		triangle_ramp = 0.5
+		triangle_ramp = 1.0
 		#Range: 0.05 ~ 20.0
-		u_stairs = 0.5
+		u_stairs = 1.0
 		#Range: 0.05 ~ 20.0
-		wall_frame = 0.6
+		wall_frame = 1.0
 		#Range: 0.05 ~ 20.0
-		garage_door = 0.8
+		garage_door = 0.55
 		#Range: 0.05 ~ 20.0
-		low_wall = 0.5
+		low_wall = 1.0
 		#Range: 0.05 ~ 20.0
-		spiral_stairs = 0.5
+		spiral_stairs = 1.0
 		#Range: 0.05 ~ 20.0
-		floor_hatch = 0.6
+		floor_hatch = 0.55
 
 #Costs. Format "modid:item=count" or "#tag=count". An empty list [] makes the action free.
 #An entry naming an unknown item or an empty tag blocks the action (logged at server start), it is never skipped.
@@ -104,23 +105,23 @@
 	[cost.place]
 		foundation = ["heraliz_composants:brindilles=16"]
 		triangle_foundation = ["heraliz_composants:brindilles=8"]
-		floor = ["heraliz_composants:brindilles=16"]
-		triangle_floor = ["heraliz_composants:brindilles=8"]
+		floor = ["heraliz_composants:brindilles=8"]
+		triangle_floor = ["heraliz_composants:brindilles=4"]
 		roof = ["heraliz_composants:brindilles=16"]
 		triangle_roof = ["heraliz_composants:brindilles=8"]
 		wall = ["heraliz_composants:brindilles=16"]
-		half_wall = ["heraliz_composants:brindilles=8"]
+		half_wall = ["heraliz_composants:brindilles=16"]
 		doorway = ["heraliz_composants:brindilles=12"]
 		double_doorway = ["heraliz_composants:brindilles=16"]
 		window = ["heraliz_composants:brindilles=12"]
-		l_stairs = ["heraliz_composants:brindilles=24"]
-		ramp = ["heraliz_composants:brindilles=16"]
+		l_stairs = ["heraliz_composants:brindilles=16"]
+		ramp = ["heraliz_composants:brindilles=8"]
 		triangle_ramp = ["heraliz_composants:brindilles=8"]
-		u_stairs = ["heraliz_composants:brindilles=24"]
-		wall_frame = ["heraliz_composants:brindilles=12"]
+		u_stairs = ["heraliz_composants:brindilles=16"]
+		wall_frame = ["heraliz_composants:brindilles=8"]
 		garage_door = ["heraliz_composants:brindilles=16"]
 		low_wall = ["heraliz_composants:brindilles=8"]
-		spiral_stairs = ["heraliz_composants:brindilles=24"]
+		spiral_stairs = ["heraliz_composants:brindilles=16"]
 		floor_hatch = ["heraliz_composants:brindilles=16"]
 
 	#Cost to upgrade a full piece to each tier; multiplied per piece below (rounded up).

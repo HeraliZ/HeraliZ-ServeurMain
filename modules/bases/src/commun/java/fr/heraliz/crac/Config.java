@@ -261,7 +261,7 @@ public class Config {
             .define("mobExplosions", false);
         BUILDER.pop();
         BUILDER.push("c4");
-        c4Damage = BUILDER.comment("HP damage dealt by one C4 charge to the single piece it is stuck to.").defineInRange("damage", 300, 1, 100000);
+        c4Damage = BUILDER.comment("HP damage dealt by one C4 charge to the single piece it is stuck to.").defineInRange("damage", 285, 1, 100000);
         c4FuseSeconds = BUILDER.comment("C4 fuse time in seconds.").defineInRange("fuseSeconds", 7.5, 0.5, 300.0);
         c4BlockRadius = BUILDER.comment(
                 "Radius (blocks) around the block a C4 is stuck to in which it breaks ordinary blocks inside claims",
@@ -388,7 +388,7 @@ public class Config {
             .defineInRange("lowPercentPerHour", 5.0, 0.0, 100.0);
         autoRepairEnabled = BUILDER.comment("If true, damaged pieces slowly self-repair while the claim is active and not raid-blocked.")
             .define("autoRepair", true);
-        repairHpPerMinute = BUILDER.comment("HP regenerated per minute by each damaged piece.").defineInRange("repairHpPerMinute", 15, 1, 100000);
+        repairHpPerMinute = BUILDER.comment("HP regenerated per minute by each damaged piece.").defineInRange("repairHpPerMinute", 2, 1, 100000);
         BUILDER.pop();
         // Forge sends this file to every client at login: never put a secret in it.
         BUILDER.comment("HeraliZ: where CRac works, combat tag, C4 and the clans.").push("heraliz");
@@ -405,7 +405,7 @@ public class Config {
             .define("combatBlocksBuilding", true);
         heralizC4Ids = BUILDER.comment(
                 "ThrowableId of the heralisz_tactical explosives that count as a C4: the piece they are stuck to takes c4.damage",
-                "(like the CRac C4: 1 for wood, 2 for stone, 4 for sheet metal, 7 for armored) instead of a generic blast.",
+                "(like the CRac C4: 1 for wood, 2 for stone, 4 for sheet metal, 8 for armored) instead of a generic blast.",
                 "Empty (19/11): heralisz_tactical has no C4 throwable any more; the C4 of the server is the CRac C4 (crac:c4),",
                 "which is always a C4 and needs nothing here."
             )

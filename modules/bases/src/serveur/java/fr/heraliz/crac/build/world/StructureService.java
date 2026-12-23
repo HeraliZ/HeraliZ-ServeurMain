@@ -413,16 +413,7 @@ public final class StructureService {
         if (deny != null) {
             return Outcome.fail(deny);
         }
-        // HeraliZ (1.16.0) : zones où l'on ne construit pas sur la carte (villes, loot, rails, neige…)
-        Component zone = fr.heraliz.crac.heraliz.ZonesConstruction.refus(level, BlockPos.containing(key.centreWorld()), player);
-        if (zone == null) {
-            for (BlockPos q : plan.blocks()) {
-                zone = fr.heraliz.crac.heraliz.ZonesConstruction.refus(level, q, player);
-                if (zone != null) {
-                    break;
-                }
-            }
-        }
+        Component zone = zoneInterdite(level, player, key, plan);
         if (zone != null) {
             return Outcome.fail(zone);
         }
@@ -440,6 +431,16 @@ public final class StructureService {
         playPlace(level, p);
         fr.heraliz.crac.bases.Tutoriel.piecePosee(player, p);
         return Outcome.ok(p);
+    }
+
+    /** HeraliZ (1.16.0) : zones où l'on ne construit pas sur la carte (villes, loot, rails, neige…) ; null quand c'est permis. */
+    @Nullable
+    private static Component zoneInterdite(ServerLevel level, ServerPlayer player, PieceKey key, PlacementRules.Plan plan) {
+        Component zone = fr.heraliz.crac.heraliz.ZonesConstruction.refus(level, BlockPos.containing(key.centreWorld()), player);
+        for (int i = 0; zone == null && i < plan.blocks().size(); i++) {
+            zone = fr.heraliz.crac.heraliz.ZonesConstruction.refus(level, plan.blocks().get(i), player);
+        }
+        return zone;
     }
 
     /**
@@ -464,6 +465,7 @@ public final class StructureService {
         Piece p = new Piece(store.newPieceId(), key, b.id, tier, BuildConfig.maxHp(tier, key.kind()), owner, now, plan.skirt());
         p.blocks = plan.blocks();
         p.stability = plan.stability();
+        p.solidite = plan.solidite();
         store.index.addWithBlocks(p);
         p.variant = Variants.of(store.index, p);
         if (plan.buildingId() != PlacementRules.NEW_BUILDING) {
@@ -614,7 +616,7 @@ public final class StructureService {
             return false;
         }
         for (Piece p : occ) {
-            if (!p.kind().isWall() || p.kind().hasDoor() || p.key().orient() % 3 != 0 || !p.blocks.contains(pos)) {
+            if (!p.kind().isWall() || p.kind().isPassage() || p.key().orient() % 3 != 0 || !p.blocks.contains(pos)) {
                 return false;
             }
             LongSet ecrits = new LongOpenHashSet();
@@ -1026,6 +1028,106 @@ public final class StructureService {
             }
         }
         return Outcome.ok(p);
+    }
+
+    /**
+     * HeraliZ (23/12, demande du propriétaire : « au plus proche de Rust ») : tourner une pièce posée, au marteau, avec les
+     * droits et le délai de {@link #demolish}. Elle prend le sens suivant qui passe (ordre de la touche R, mêmes contrôles
+     * qu'à la pose) et garde matière, PV, propriétaire et dates. Gratuit. Refusé avec un explosif collé dessus : elle
+     * l'esquiverait.
+     */
+    public static Outcome tourner(ServerLevel level, ServerPlayer player, Piece p) {
+        StructureStore store = store(level);
+        if (store.holdsOldData()) {
+            return Outcome.fail(OLD_DATA);
+        }
+        if (!p.kind().seTourne()) {
+            return Outcome.fail("crac.build.tourner_rien");
+        }
+        if (!player.getAbilities().instabuild) {
+            Component combat = Heraliz.combatProblem(player);
+            if (combat != null) return Outcome.fail(combat);
+            if (!inReach(player, p)) return Outcome.fail("crac.build.too_far");
+            UUID group = controllingGroup(level, buildingOf(level, p));
+            if (!(group != null ? isMember(level, player, group, ClanAccess.Action.BUILD) : p.owner.equals(player.getUUID()))) {
+                return Outcome.fail("crac.build.not_yours");
+            }
+            int window = BuildConfig.demolishWindowSeconds.get();
+            if (window >= 0 && level.getGameTime() - p.modifiedAt > window * 20L && !fr.heraliz.crac.bases.Tutoriel.enCours(player)) {
+                return Outcome.fail(Txt.k("crac.build.tourner_tard", window / 60));
+            }
+        }
+        if (explosifColle(level, p)) {
+            return Outcome.fail("crac.build.tourner_explosif");
+        }
+        LevelEnv env = new LevelEnv(level);
+        Component refus = null;
+        PieceKey sens = null;
+        PlacementRules.Plan place = null;
+        // la pièce sort de l'index le temps de chercher (sinon elle se gênerait elle-même), et y revient quoi qu'il arrive
+        store.index.removeWithBlocks(p);
+        try {
+            for (int i = 1; i < p.key().sens() && sens == null; i++) {
+                PieceKey key = p.key().tournee(i);
+                PlacementRules.Plan plan = PlacementRules.check(store.index, env, key, BuildConfig.stability(), BuildConfig.foundationMaxHeight.get());
+                String deny = !plan.ok() ? plan.result().message
+                    : plan.buildingId() != p.buildingId ? PlacementRules.Result.TWO_BUILDINGS.message : worldProblem(level, player, key, plan);
+                if (deny == null) {
+                    deny = privilegeProblem(level, player, key, plan);
+                }
+                Component non = deny != null ? Txt.c(deny) : zoneInterdite(level, player, key, plan);
+                if (non == null) {
+                    sens = key;
+                    place = plan;
+                } else if (refus == null) {
+                    refus = non;
+                }
+            }
+        } finally {
+            store.index.addWithBlocks(p);
+        }
+        if (sens == null) {
+            return Outcome.fail(Component.translatable("crac.build.tourner_place", refus));
+        }
+        Piece tournee = remplacer(level, store, p, sens, place);
+        playPlace(level, tournee);
+        return Outcome.ok(tournee);
+    }
+
+    /**
+     * Met {@code key} à la place de {@code p} (même place dans le bâtiment, autre sens). Un nouveau numéro est obligatoire :
+     * le jeu des joueurs garde la forme d'un numéro qu'il connaît (ClientMirror). Les blocs de la nouvelle sont écrits avant
+     * d'effacer ceux de l'ancienne : pas de clignotement, et rien de posé autour ne se croit sans appui.
+     */
+    private static Piece remplacer(ServerLevel level, StructureStore store, Piece p, PieceKey key, PlacementRules.Plan plan) {
+        Piece q = new Piece(store.newPieceId(), key, p.buildingId, p.tier, p.maxHp, p.owner, p.placedAt, plan.skirt());
+        q.hp = p.hp;
+        q.modifiedAt = p.modifiedAt;
+        q.blocks = plan.blocks();
+        q.stability = plan.stability();
+        q.solidite = plan.solidite();
+        store.index.removeWithBlocks(p);
+        store.index.addWithBlocks(q);
+        q.variant = Variants.of(store.index, q);
+        Building b = store.index.building(q.buildingId);
+        if (b != null) {
+            if (b.claimSeat == p.id) {
+                b.claimSeat = q.id;   // l'armoire est posée sur une trappe
+            }
+            Stability.recompute(store.index, store.piecesOf(b), BuildConfig.stability());
+        }
+        store.setDirty();
+        writeBlocks(level, store, q);
+        eraseBlocks(level, p);
+        updateVariantsAround(level, store, p);
+        updateVariantsAround(level, store, q);
+        return q;
+    }
+
+    /** Un C4 ou une charge dont la mèche brûle est collé à la pièce (celui de CRac, ou celui des armes). */
+    private static boolean explosifColle(ServerLevel level, Piece p) {
+        return !level.getEntities((net.minecraft.world.entity.Entity) null, bounds(p).inflate(0.5), e ->
+            e instanceof fr.heraliz.crac.entity.StickyExplosiveEntity s ? !s.isDud() : fr.heraliz.crac.heraliz.HeralizC4.stuckBlock(e) != null).isEmpty();
     }
 
     /**
