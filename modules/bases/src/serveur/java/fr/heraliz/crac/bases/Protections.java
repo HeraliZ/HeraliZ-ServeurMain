@@ -251,7 +251,7 @@ public final class Protections {
             return;
         }
         if (g.size() > BasesReglages.i(BasesReglages.MEMBRES_MAX, 2)) {
-            T.chat(p, T.t("crac.protection.groupe_trop_grand", "Ta base n'est pas protégée : ton groupe a trop de membres."), ChatFormatting.YELLOW);
+            T.chat(p, T.t("crac.protection.groupe_trop_grand", "Ta base n'est pas protégée : ton clan a trop de membres."), ChatFormatting.YELLOW);
             return;
         }
         long fin = System.currentTimeMillis() + (long) (jours * 86_400_000L);
@@ -494,13 +494,13 @@ public final class Protections {
     private static int donner(CommandSourceStack src, ServerPlayer p, double jours) {
         Group g = GroupData.get(src.getServer()).getByMember(p.getUUID());
         if (g == null) {
-            fr.heraliz.crac.heraliz.Reply.fail(src, T.t("crac.protection.sans_groupe", "%s n'a pas de groupe (donc pas de base).",
+            fr.heraliz.crac.heraliz.Reply.fail(src, T.t("crac.protection.sans_groupe", "%s n'a pas de clan (donc pas de base).",
                 p.getGameProfile().getName()));
             return 0;
         }
         BasesDonnees.get(src.getServer()).proteger(g.id(), System.currentTimeMillis() + (long) (jours * 86_400_000L));
         majTextes(src.getServer());
-        fr.heraliz.crac.heraliz.Reply.ok(src, T.t("crac.protection.donnee", "Base du groupe %s protégée %s.", g.name(),
+        fr.heraliz.crac.heraliz.Reply.ok(src, T.t("crac.protection.donnee", "Base du clan %s protégée %s.", g.name(),
             T.duree((long) (jours * 86_400_000L))).withStyle(ChatFormatting.GREEN));
         return 1;
     }

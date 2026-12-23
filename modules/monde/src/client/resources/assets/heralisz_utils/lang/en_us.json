@@ -361,7 +361,7 @@
   "heralisz_utils.inspecter.l_vip": "Row 2: VIP chest",
   "heralisz_utils.inspecter.l_ender": "Rows 3 to 5: Ender chest",
   "heralisz_utils.inspecter.t_coffres": "%s's chests",
-  "heralisz_utils.inspecter.sans_base": "%s has no base (no group or no Claim Block).",
+  "heralisz_utils.inspecter.sans_base": "%s has no base (no clan or no tool cupboard placed).",
   "heralisz_utils.inspecter.conteneur": "%s · %s %s %s",
   "heralisz_utils.inspecter.base_vide": "No containers in %s's base.",
   "heralisz_utils.inspecter.base_chargement": "%s's base: %s map piece(s) to load, the view opens as soon as they are ready (10 s at most).",

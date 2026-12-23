@@ -899,9 +899,9 @@ public final class Tutoriel {
             String.valueOf(CABANE.get(PieceKind.FOUNDATION))).withStyle(ChatFormatting.YELLOW));
         Deplacements.apres(p, T.t("crac.tuto.etape3", "[Tuto] 3. Puis 5 murs, 1 porte (pièce « Porte » du plan, la porte est comprise) et 2 planchers par-dessus pour le toit.")
             .withStyle(ChatFormatting.YELLOW));
-        Deplacements.apres(p, T.t("crac.tuto.etape4", "[Tuto] 4. Pose le Claim Block sur une fondation, à l'intérieur : ta base est à toi, et protégée des raids.")
+        Deplacements.apres(p, T.t("crac.tuto.etape4", "[Tuto] 4. Pose l'armoire à outils sur une fondation, à l'intérieur : ta base est à toi, et protégée des raids.")
             .withStyle(ChatFormatting.YELLOW));
-        Deplacements.apres(p, T.t("crac.tuto.etape5", "[Tuto] 5. Marteau en main : passe tes pièces en bois, et mets des planches dans le Claim Block (entretien).")
+        Deplacements.apres(p, T.t("crac.tuto.etape5", "[Tuto] 5. Marteau en main : passe tes pièces en bois, et mets des planches dans l'armoire (entretien).")
             .withStyle(ChatFormatting.YELLOW));
     }
 
@@ -1076,12 +1076,12 @@ public final class Tutoriel {
         }
         BasesDonnees.Joueur j = BasesDonnees.get(p.server).joueur(p.getUUID());
         if (j.etape != BasesDonnees.Etape.PHASE || progression(p)[0] != Cabane.CLAIM) {
-            return T.t("crac.tuto.refus.claim_tot", "Le Claim Block, pas maintenant : suis les consignes de Varga.");
+            return T.t("crac.tuto.refus.claim_tot", "L'armoire à outils, pas maintenant : suis les consignes de Varga.");
         }
         Piece siege = StructureService.seatUnder(level, pos);
         Building b = batiment(level, p, j);
         if (siege == null || b == null || siege.buildingId != b.id) {
-            return T.t("crac.tuto.refus.claim_place", "Pose le Claim Block sur une fondation de ta cabane, à l'intérieur.");
+            return T.t("crac.tuto.refus.claim_place", "Pose l'armoire à outils sur une fondation de ta cabane, à l'intérieur.");
         }
         return null;
     }
@@ -1174,7 +1174,7 @@ public final class Tutoriel {
                 return;
             }
             e.setCanceled(true);
-            avertir(p, T.t("crac.tuto.refus.caisse", "Pose la caisse sur la case verte, à côté du Claim Block."));
+            avertir(p, T.t("crac.tuto.refus.caisse", "Pose la caisse sur la case verte, à côté de l'armoire."));
             return;
         }
         e.setCanceled(true);
