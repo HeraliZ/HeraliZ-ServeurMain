@@ -1,1 +1,1 @@
-{"_lisez_moi": "Scripts joués par le workflow « Vrai jeu automatique » à chaque envoi sur une branche de travail (un par machine)", "scripts": ["ci_ecrans_3.json"]}
+{"_lisez_moi": "Scripts joués par le workflow « Vrai jeu automatique » à chaque envoi sur une branche de travail (un par machine)", "scripts": ["ci_clics.json", "ci_base.json", "ci_ecrans_1.json"]}
