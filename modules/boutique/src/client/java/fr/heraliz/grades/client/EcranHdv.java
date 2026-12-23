@@ -4,8 +4,11 @@ import fr.heraliz.grades.client.boutique.Trace;
 import fr.heraliz.grades.client.boutique.Trace.P;
 import fr.heraliz.grades.client.kit.Echelle;
 import fr.heraliz.grades.client.kit.SonsUi;
+import fr.heraliz.grades.client.kit.Ui;
 import fr.heraliz.grades.hdv.RegleHdv;
 import fr.heraliz.grades.reseau.ReseauHdv;
+import fr.heraliz.noyau.client.kit.Anim;
+import fr.heraliz.noyau.client.kit.Pictogrammes;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -41,19 +44,28 @@ import static fr.heraliz.grades.client.boutique.Trace.a;
  * notes) ni de phrases d'aide (étapes 1 et 2, objets grisés, « clique un objet », « deuxième clic »…) ; le message de la
  * dernière action s'affiche à droite des onglets ; le panneau perd sa bande du bas (560 x 310, recentré) ; la taxe de mise
  * en vente se dit « non remboursable » sur sa ligne (c'était la note du pied).
+ * <p>
+ * 23/12 (« plus propres, belles, smooth, compréhensibles ») : tous les textes ont grandi d'un cran (les plus petits faisaient
+ * 3,7 et 5 unités), titre et croix de la charte, trait d'onglet qui glisse, flèches de page (il fallait deviner la molette),
+ * cases de l'inventaire plus grandes, liste vide avec un bouton « Vendre » au lieu de deux cadres vides, formulaire de vente
+ * visible (éteint) avant même d'avoir choisi l'objet.
  */
 public final class EcranHdv extends Screen {
     private static final int GW = 640, GH = 360;
-    private static final int OR = 0xE7C15A, OR_SOMBRE = 0x3A321A, TEXTE = 0xECEEF2, GRIS = 0x8B9099, LIGNE = 0x262A33, CLAIR = 0xC9CCD2,
-            BORD = 0x343944, PB_C = 0xA970FF, ROUGE = 0xEF5458, VERT = 0x62C46A, FOND = 0x0E1014, NUIT = 0x07080B, SOMBRE = 0x1B1608;
-    private static final int[] RARETE = {0xE9EBEF, 0x62C46A, 0x4F9DFF, 0xB47BFF, 0xF2B33D, 0xEF5458};
-    private static final int SANS_RARETE = 0x8E939B;
+    private static final int OR = 0xE7C15A, OR_SOMBRE = 0x3A321A, TEXTE = 0xECEEF2, GRIS = 0xA3A9B5, LIGNE = 0x2C313B, CLAIR = 0xD5D8DE,
+            BORD = 0x3E4450, PB_C = 0xA970FF, ROUGE = 0xFF6B6B, VERT = 0x5FD08A, BLEU = 0x6FA8FF, FOND = 0x0E1014, NUIT = 0x07080B, PALE = 0x7E8591;
+    private static final int[] RARETE = {0xB9BEC6, 0x5FD08A, 0x5AA9FF, 0xB57BFF, 0xF2B83A, 0xFF5A4E};
+    private static final int SANS_RARETE = 0xB9BEC6;
 
-    private static final P TITRE = Trace.p("bq_nom", 11, 0), SOUS = Trace.p("bq_petit", 6.5F, 1.33F), TXT = Trace.p("bq_petit", 6.5F, 0),
-            GRAS = Trace.p("bq_mini", 6.5F, 0), ONGLET = Trace.p("hv_onglet", 6, 1.33F), LABEL = Trace.p("hv_label", 5, 1.33F),
-            PETIT = Trace.p("hv_petit", 17 / 3F, 0), NOM_GRAND = Trace.p("bq_bouton", 9, 0), PAIE = Trace.p("bq_texte_gras", 7.5F, 0),
-            BOUTON = Trace.p("bq_mini", 6.5F, 2), BOUTON_PETIT = Trace.p("hv_label", 5, 1.33F), TOUCHE = Trace.p("hv_label", 5, 1),
-            RARE = Trace.p("hv_onglet", 6, 1), BADGE = Trace.p("hv_badge", 11 / 3F, 0), PASTILLE = Trace.p("hv_label", 5, 0);
+    /** Polices à leur vraie taille (em) : rien sous 6 (sauf « PB » dans son badge). */
+    private static final P SOUS = Trace.p("bq_petit", 6.5F, 1F), TXT = Trace.p("bq_texte", 7.5F, 0), GRAS = Trace.p("bq_texte_gras", 7.5F, 0),
+            ONGLET = Trace.p("bq_mini", 6.5F, 1.33F), LABEL = Trace.p("hv_onglet", 6, 0.9F), PETIT = Trace.p("bq_petit", 6.5F, 0),
+            GRAND = Trace.p("bq_bouton", 9, 0), RARE = Trace.p("hv_onglet", 6, 1), BADGE = Trace.p("hv_label", 5, 0), PASTILLE = Trace.p("hv_onglet", 6, 0),
+            COMPTE = Trace.p("bq_mini", 6.5F, 0);
+    /** Libellé d'un bouton : le plus espacé qui tient. */
+    private static final P[] BOUTON = {Trace.p("bq_mini", 6.5F, 1.4F), Trace.p("bq_mini", 6.5F, 0.8F), Trace.p("bq_mini", 6.5F, 0.3F), Trace.p("hv_onglet", 6, 0.2F)};
+    /** Haut et bas du contenu sous les onglets. */
+    private static final float Y0 = 92, Y1 = 316;
 
     private static final ResourceLocation TEX_PIECE = new ResourceLocation("heraliz_grades", "textures/gui/boutique/piece.png");
 
@@ -87,6 +99,10 @@ public final class EcranHdv extends Screen {
     private long messageA;
     private int ox, oy, sx, sy;
     private final List<Zone> zones = new ArrayList<>();
+    /** Temps réel : trait de l'onglet actif, survol des boutons (un par nom). */
+    private final Anim.Horloge horloge = new Anim.Horloge();
+    private final Map<String, float[]> survols = new HashMap<>();
+    private float dt, traitX, traitW = -1;
 
     private record Zone(float x, float y, float w, float h, Runnable action) {
         boolean dedans(double mx, double my) {
@@ -180,8 +196,8 @@ public final class EcranHdv extends Screen {
     }
 
     private static String nombre(long v) {
-        String s = String.format(Locale.ROOT, "%,d", v);
-        return fr.heraliz.grades.client.kit.Ui.french() ? s.replace(',', ' ') : s;
+        // les polices de la boutique n'ont pas l'espace fine de Ui.nombre
+        return Ui.nombre(v).replace('\u202f', '\u00a0');
     }
 
     private static int couleur(int rarete) {
@@ -246,6 +262,7 @@ public final class EcranHdv extends Screen {
         if (onglet == 0 && now - dernierePage > 10_000) demanderPage();
         if (onglet == 2 && now - derniereMes > 10_000) demanderMes();
         if (slot >= 0 && Minecraft.getInstance().player != null && Minecraft.getInstance().player.getInventory().getItem(slot).isEmpty()) slot = -1;
+        if (slot < 0 && focus >= 2) focus = 0;   // plus d'objet : le formulaire est éteint, rien ne s'y écrit
     }
 
     private void changerOnglet(int o) {
@@ -422,7 +439,7 @@ public final class EcranHdv extends Screen {
         int pdm = etat.taxePourDixMille();
         String s = pdm % 100 == 0 ? String.valueOf(pdm / 100) : pdm % 10 == 0 ? String.format(Locale.ROOT, "%.1f", pdm / 100.0)
                 : String.format(Locale.ROOT, "%.2f", pdm / 100.0);
-        return fr.heraliz.grades.client.kit.Ui.french() ? s.replace('.', ',') : s;
+        return Ui.anglais() ? s : s.replace('.', ',');
     }
 
     private String cleVente() {
@@ -474,13 +491,13 @@ public final class EcranHdv extends Screen {
     public void render(GuiGraphics g, int mx, int my, float pt) {
         sx = mx;
         sy = my;
+        dt = horloge.dt();
         zones.clear();
         voile(g);
         g.pose().pushPose();
         g.pose().translate(ox, oy, 0);
         Font f = font;
-        Trace.rect(g, 40, 20, 600, 330, a(FOND, 219));
-        Trace.bord(g, 40, 20, 560, 310, 1 / 3F, a(0x2C3039, 255));
+        Ui.glass(g, 40, 20, 560, 310, 222);
         entete(g, f);
         switch (onglet) {
             case 1 -> vendre(g, f);
@@ -496,129 +513,151 @@ public final class EcranHdv extends Screen {
         Trace.gradV(g, 0, height * 0.65F, width, height, a(0, 0), a(0, 110));
     }
 
+    /** Survol d'un bouton, de 0 à 1, en temps réel (même rythme à 30 et à 240 images par seconde). */
+    private float chaud(String cle, boolean dessus) {
+        float[] v = survols.computeIfAbsent(cle, k -> new float[1]);
+        v[0] = Anim.lisser(v[0], dessus ? 1F : 0F, dt, 16F);
+        return v[0];
+    }
+
     private void entete(GuiGraphics g, Font f) {
         // logo : marteau de commissaire-priseur dans un carré or
-        Trace.rect(g, 56, 31.33F, 78, 53.33F, a(OR_SOMBRE, 255));
-        Trace.bord(g, 56, 31.33F, 22, 22, 2 / 3F, a(OR, 255));
-        Trace.trait(g, 60.67F, 47.33F, 69.33F, 41.33F, 2, a(OR, 255));
-        Trace.trait(g, 66.33F, 38.67F, 73, 34, 4.67F, a(OR, 255));
-        Trace.m(g, f, t("titre"), 88.33F, 36, TITRE, a(TEXTE, 255), 260);
-        Trace.m(g, f, t("sous", nombre(etat.offres())), 88.33F, 51.67F, SOUS, a(GRIS, 255), 270);
-        // soldes, alignés à droite avant la croix
-        float x = 575;
+        Trace.rect(g, 56, 31, 78, 53, a(OR_SOMBRE, 255));
+        Trace.bord(g, 56, 31, 22, 22, 2 / 3F, a(OR, 255));
+        Trace.trait(g, 60.67F, 47, 69.33F, 41, 2, a(OR, 255));
+        Trace.trait(g, 66.33F, 38.33F, 73, 33.67F, 4.67F, a(OR, 255));
+        Ui.titre(g, f, t("titre"), 88, 29);
+        Trace.m(g, f, t("sous", nombre(etat.offres())), 88, 51, SOUS, a(GRIS, 255), 300);
+        // croix de la charte, soldes à sa gauche
+        Ui.croix(g, f, 578, 28, Ui.surCroix(sx - ox, sy - oy, 578, 28));
+        zone(577, 27, 16, 16, this::onClose);
+        float x = 569;
         String pb = etat.pb() < 0 || !etat.pbActif() ? "—" : nombre(etat.pb());
-        x -= solde(g, f, x, pb, "PB", true) + 4.67F;
+        x -= solde(g, f, x, pb, "PB", true) + 5;
         solde(g, f, x, nombre(etat.herals()), t("herals"), false);
-        boolean hv = survol(576, 37, 10, 10);
-        Trace.c(g, f, "×", 581, 42, TXT, a(hv ? TEXTE : GRIS, 255), 0);
-        zone(576, 37, 10, 10, this::onClose);
         Trace.rect(g, 48, 64, 592, 64 + 1 / 3F, a(LIGNE, 255));
         // onglets
-        float ox2 = 56;
+        float ox2 = 56, cibleX = 0, cibleW = 0;
         for (int i = 0; i < 3; i++) {
             String lab = t("onglet." + i);
             float tw = Trace.largeur(f, lab, ONGLET);
             int n = i == 2 ? etat.aRecuperer() : 0;
             String pastille = n > 0 ? String.valueOf(n) : "";
-            float pw = pastille.isEmpty() ? 0 : Math.max(6.67F, Trace.largeur(f, pastille, PASTILLE) + 4) + 4;
+            float pw = pastille.isEmpty() ? 0 : Math.max(9, Trace.largeur(f, pastille, PASTILLE) + 5) + 5;
             float w = tw + pw + 20;
-            boolean sel = onglet == i, hvo = !sel && survol(ox2, 64, w, 19.33F);
-            Trace.m(g, f, lab, ox2 + 10, 73.67F, ONGLET, a(sel || hvo ? TEXTE : GRIS, 255), 0);
+            boolean sel = onglet == i;
+            float k = chaud("onglet" + i, sel || survol(ox2, 64, w, 20));
+            Trace.m(g, f, lab, ox2 + 10, 74, ONGLET, a(Trace.mix(GRIS, TEXTE, k), 255), 0);
             if (!pastille.isEmpty()) {
-                float px = ox2 + 10 + tw + 4, pwi = pw - 4;
-                Trace.rect(g, px + 1.5F, 70.33F, px + pwi - 1.5F, 77, a(OR, 255));
-                Trace.disque(g, px + 1.5F, 73.67F, 3.33F, a(OR, 255));
-                Trace.disque(g, px + pwi - 1.5F, 73.67F, 3.33F, a(OR, 255));
-                Trace.c(g, f, pastille, px + pwi / 2, 73.67F, PASTILLE, a(SOMBRE, 255), 0);
+                float px = ox2 + 10 + tw + 5, pwi = pw - 5;
+                Trace.rect(g, px + 4.5F, 69.5F, px + pwi - 4.5F, 78.5F, a(OR, 255));
+                Trace.disque(g, px + 4.5F, 74, 4.5F, a(OR, 255));
+                Trace.disque(g, px + pwi - 4.5F, 74, 4.5F, a(OR, 255));
+                Trace.c(g, f, pastille, px + pwi / 2, 74, PASTILLE, a(0x1B1608, 255), 0);
             }
-            if (sel) Trace.rect(g, ox2 + 10, 82.67F, ox2 + 10 + tw + pw, 83.67F, a(OR, 255));
+            if (sel) {
+                cibleX = ox2 + 8;
+                cibleW = tw + pw + 4;
+            }
             int o = i;
-            zone(ox2, 64, w, 19.33F, () -> changerOnglet(o));
+            zone(ox2, 64, w, 20, () -> changerOnglet(o));
             ox2 += w;
         }
-        Trace.rect(g, 56, 83.33F, 584, 83.33F + 1 / 3F, a(LIGNE, 255));
+        // le trait glisse d'un onglet à l'autre
+        if (traitW < 0) {
+            traitX = cibleX;
+            traitW = cibleW;
+        }
+        traitX = Anim.lisser(traitX, cibleX, dt, 22F);
+        traitW = Anim.lisser(traitW, cibleW, dt, 22F);
+        Trace.rect(g, 56, 84, 584, 84 + 1 / 3F, a(LIGNE, 255));
+        Trace.rect(g, traitX, 82.67F, traitX + traitW, 84.33F, a(OR, 255));
         // message de la dernière action (vert : fait, rouge : refusé), 7 s, à droite des onglets (18/11 : avant, dans le pied)
         long age = System.currentTimeMillis() - messageA;
         if (!message.isEmpty() && age < 7000) {
             float al = 255 * Math.min(1, (7000 - age) / 600F);
-            Trace.d(g, f, t("msg." + message), 584, 73.67F, GRAS, a(messageOk ? VERT : ROUGE, Math.max(20, al)), 584 - ox2 - 10);
+            Trace.d(g, f, t("msg." + message), 584, 74, GRAS, a(messageOk ? VERT : ROUGE, Math.max(20, al)), 584 - ox2 - 10);
         }
     }
 
     /** Une case de solde, alignée à droite sur xd ; rend sa largeur. */
     private float solde(GuiGraphics g, Font f, float xd, String valeur, String unite, boolean pb) {
-        float iw = pb ? 7.33F : 6.67F;
-        float w = 5.33F + iw + 3.33F + Trace.largeur(f, valeur, GRAS) + 2.5F + Trace.largeur(f, unite, TXT) + 5.33F;
-        float x = xd - w, y = 34.67F, h = 15.33F;
-        Trace.rect(g, x, y, xd, y + h, a(0xFFFFFF, 8));
+        float iw = largeurIcone(pb ? RegleHdv.PB : RegleHdv.HERALS);
+        float w = 6 + iw + 4 + Trace.largeur(f, valeur, GRAS) + 3 + Trace.largeur(f, unite, TXT) + 6;
+        float x = xd - w, y = 27, h = 16;
+        Trace.rect(g, x, y, xd, y + h, a(0xFFFFFF, 10));
         Trace.bord(g, x, y, w, h, 1 / 3F, a(BORD, 255));
-        float cx = x + 5.33F;
-        if (pb) badgePb(g, f, cx, y + h / 2, iw);
-        else piece(g, cx, y + h / 2, iw);
-        cx += iw + 3.33F;
-        cx += Trace.m(g, f, valeur, cx, y + h / 2, GRAS, a(TEXTE, 255), 0) + 2.5F;
-        Trace.m(g, f, unite, cx, y + h / 2, TXT, a(TEXTE, 255), 0);
+        float cx = x + 6;
+        icone(g, f, pb ? RegleHdv.PB : RegleHdv.HERALS, cx, y + h / 2);
+        cx += iw + 4;
+        cx += Trace.m(g, f, valeur, cx, y + h / 2, GRAS, a(TEXTE, 255), 0) + 3;
+        Trace.m(g, f, unite, cx, y + h / 2, TXT, a(CLAIR, 255), 0);
         return w;
     }
 
-    private static void piece(GuiGraphics g, float x, float cy, float d) {
-        Trace.image(g, TEX_PIECE, x, cy - d / 2, d, d, 1);
+    private static float largeurIcone(int devise) {
+        return devise == RegleHdv.PB ? 11 : 8;
     }
 
-    private static void badgePb(GuiGraphics g, Font f, float x, float cy, float d) {
-        Trace.rect(g, x + 0.6F, cy - d / 2, x + d - 0.6F, cy + d / 2, a(PB_C, 255));
-        Trace.rect(g, x, cy - d / 2 + 0.6F, x + d, cy + d / 2 - 0.6F, a(PB_C, 255));
-        Trace.c(g, f, "PB", x + d / 2, cy, BADGE, a(0xFFFFFF, 255), 0);
-    }
-
-    /** Icône de la monnaie (pièce ou badge PB) posée à gauche en x. */
+    /** Icône de la monnaie (pièce, ou badge « PB ») posée à gauche en x. */
     private static void icone(GuiGraphics g, Font f, int devise, float x, float cy) {
-        if (devise == RegleHdv.PB) badgePb(g, f, x, cy, 7.33F);
-        else piece(g, x, cy, 6.67F);
+        if (devise == RegleHdv.PB) {
+            Trace.rect(g, x + 0.67F, cy - 4.33F, x + 10.33F, cy + 4.33F, a(PB_C, 255));
+            Trace.rect(g, x, cy - 3.67F, x + 11, cy + 3.67F, a(PB_C, 255));
+            Trace.c(g, f, "PB", x + 5.5F, cy, BADGE, a(0xFFFFFF, 255), 0);
+        } else {
+            Trace.image(g, TEX_PIECE, x, cy - 4, 8, 8, 1);
+        }
     }
 
-    /** Prix aligné à droite sur xd : nombre gras puis icône ; rend la largeur. */
-    private static float prix(GuiGraphics g, Font f, long v, int devise, float xd, float cy, int couleur) {
-        return prix(g, f, v, devise, xd, cy, couleur, GRAS);
-    }
-
+    /** Prix aligné à droite sur xd : nombre puis icône de la monnaie ; rend la largeur. */
     private static float prix(GuiGraphics g, Font f, long v, int devise, float xd, float cy, int couleur, P p) {
-        float iw = devise == RegleHdv.PB ? 7.33F : 6.67F;
+        float iw = largeurIcone(devise);
         icone(g, f, devise, xd - iw, cy);
-        float w = Trace.d(g, f, nombre(v), xd - iw - 3.33F, cy, p, a(couleur, 255), 0);
-        return w + iw + 3.33F;
+        float w = Trace.d(g, f, nombre(v), xd - iw - 3.5F, cy, p, a(couleur, 255), 0);
+        return w + iw + 3.5F;
     }
 
-    /** Case d'objet : fond teinté de la rareté, trait en bas, objet. */
+    /** Case d'objet : fond teinté de la rareté, trait en bas, objet (agrandi par tiers : ses points restent nets). */
     private void caseObjet(GuiGraphics g, ItemStack st, float x, float y, float s, boolean grise) {
-        int r = st.isEmpty() ? -2 : RegleHdv.rarete(st);
-        int c = r == -2 ? 0x2A2E36 : couleur(r);
-        Trace.gradV(g, x, y, x + s, y + s, a(0xFFFFFF, 5), a(c, st.isEmpty() ? 8 : 40));
+        int c = st.isEmpty() ? 0x3A3F4A : couleur(RegleHdv.rarete(st));
+        Trace.gradV(g, x, y, x + s, y + s, a(0xFFFFFF, 6), a(c, st.isEmpty() ? 14 : 46));
         Trace.rect(g, x, y + s - 1, x + s, y + s, a(c, 255));
         if (st.isEmpty()) return;
-        float k = Math.max(0.5F, (s - 2.5F) / 16F);
+        float k = Math.max(1 / 3F, (float) Math.floor((s - 1.9F) / 16F * 3F) / 3F);
         g.pose().pushPose();
         g.pose().translate(x + s / 2 - 8 * k, y + s / 2 - 8 * k, 0);
         g.pose().scale(k, k, 1);
         g.renderItem(st, 0, 0);
         g.pose().popPose();
-        if (grise) Trace.rect(g, x, y, x + s, y + s, a(FOND, 165));
+        if (grise) {
+            // au-dessus de l'objet, que le jeu dessine plus près de l'écran
+            g.pose().pushPose();
+            g.pose().translate(0, 0, 250);
+            Trace.rect(g, x, y, x + s, y + s, a(FOND, 165));
+            g.pose().popPose();
+        }
     }
 
     private void label(GuiGraphics g, Font f, String s, float x, float cy, int c, float maxw) {
         Trace.m(g, f, s, x, cy, LABEL, a(c, 255), maxw);
     }
 
+    /** Cadre d'une colonne : fond à peine plus clair, bord fin. */
+    private static void cadre(GuiGraphics g, float x0, float y0, float x1, float y1) {
+        Trace.rect(g, x0, y0, x1, y1, a(0xFFFFFF, 7));
+        Trace.bord(g, x0, y0, x1 - x0, y1 - y0, 1 / 3F, a(LIGNE, 255));
+    }
+
     /** Rangée de choix (une seule case allumée) ; rend l'index cliqué par l'action. */
-    private void choix(GuiGraphics g, Font f, float x, float y, float w, float h, String[] libelles, int actif, P p, java.util.function.IntConsumer clic) {
+    private void choix(GuiGraphics g, Font f, float x, float y, float w, float h, String[] libelles, int actif, java.util.function.IntConsumer clic) {
         float cw = w / libelles.length;
         for (int i = 0; i < libelles.length; i++) {
             float cx = x + i * cw;
             boolean on = i == actif, hv = !on && survol(cx, y, cw, h);
-            if (on) Trace.rect(g, cx, y, cx + cw, y + h, a(OR, 31));
-            else if (hv) Trace.rect(g, cx, y, cx + cw, y + h, a(0xFFFFFF, 8));
+            Trace.rect(g, cx, y, cx + cw, y + h, on ? a(OR, 46) : a(0xFFFFFF, hv ? 16 : 5));
             if (i > 0) Trace.rect(g, cx, y, cx + 1 / 3F, y + h, a(BORD, 255));
-            Trace.c(g, f, libelles[i], cx + cw / 2, y + h / 2, p, a(on ? TEXTE : GRIS, 255), cw - 4);
+            Trace.c(g, f, libelles[i], cx + cw / 2, y + h / 2, PETIT, a(on ? 0xFFFFFF : hv ? TEXTE : GRIS, 255), cw - 4);
             int k = i;
             zone(cx, y, cw, h, () -> {
                 SonsUi.clic(0.5F);
@@ -626,52 +665,68 @@ public final class EcranHdv extends Screen {
             });
         }
         Trace.bord(g, x, y, w, h, 1 / 3F, a(BORD, 255));
+        if (actif >= 0 && actif < libelles.length) Trace.bord(g, x + actif * cw, y, cw, h, 1 / 3F, a(OR, 210));
     }
 
-    private void bouton(GuiGraphics g, Font f, float x, float y, float w, float h, String s, boolean actif, boolean plein, P p, Runnable r) {
-        boolean hv = actif && survol(x, y, w, h);
-        if (plein && actif) {
-            Trace.rect(g, x, y, x + w, y + h, a(Trace.mix(OR, 0xFFFFFF, hv ? 0.12F : 0), 255));
-            Trace.c(g, f, s, x + w / 2, y + h / 2, p, a(SOMBRE, 255), w - 6);
+    /** Bouton de la charte : doré et rempli (action principale de l'écran) ou contour ; éteint mais lisible quand il ne peut rien. */
+    private void bouton(GuiGraphics g, Font f, String cle, float x, float y, float w, float h, String s, boolean actif, boolean plein, int c, Runnable r) {
+        float k = chaud(cle, actif && survol(x, y, w, h));
+        if (actif) {
+            Trace.rect(g, x, y, x + w, y + h, plein ? a(c, 50 + 50 * k) : a(k > 0.01F ? c : 0xFFFFFF, 9 + 26 * k));
+            Trace.bord(g, x, y, w, h, 2 / 3F, a(plein ? Trace.mix(c, 0xFFFFFF, 0.3F * k) : Trace.mix(BORD, c, plein ? 1 : 0.55F + 0.45F * k), 200 + 55 * k));
+            zone(x, y, w, h, r);
         } else {
-            Trace.rect(g, x, y, x + w, y + h, a(0xFFFFFF, hv ? 10 : 0));
-            Trace.bord(g, x, y, w, h, 1 / 3F, a(actif ? 0x4A4F59 : 0x2E323A, 255));
-            Trace.c(g, f, s, x + w / 2, y + h / 2, p, a(actif ? CLAIR : 0x7E8591, 255), w - 6);
+            Trace.rect(g, x, y, x + w, y + h, a(0xFFFFFF, 6));
+            Trace.bord(g, x, y, w, h, 1 / 3F, a(BORD, 255));
         }
-        if (actif) zone(x, y, w, h, r);
+        P p = BOUTON[BOUTON.length - 1];
+        for (P essai : BOUTON) {
+            if (Trace.largeur(f, s, essai) <= w - 8) {
+                p = essai;
+                break;
+            }
+        }
+        Trace.c(g, f, s, x + w / 2, y + h / 2, p, a(actif ? plein ? 0xFFFFFF : Trace.mix(TEXTE, 0xFFFFFF, k) : GRIS, 255), w - 6);
+    }
+
+    /** Rien à montrer : pictogramme, phrase courte, et le bouton qui mène à l'onglet Vendre. */
+    private void vide(GuiGraphics g, Font f, String phrase, float cx, float cy) {
+        Pictogrammes.dessiner(g, Pictogrammes.SAC, cx - 14, cy - 44, 28, a(PALE, 255));
+        Trace.c(g, f, phrase, cx, cy, GRAND, a(TEXTE, 255), 300);
+        bouton(g, f, "vide", cx - 65, cy + 14, 130, 22, t("onglet.1"), true, true, OR, () -> changerOnglet(1));
     }
 
     // ------------------------------------------------------------------ 1. Acheter
     private void acheterOnglet(GuiGraphics g, Font f) {
         // recherche
         boolean fr = focus == 1;
-        Trace.rect(g, 56, 99.67F, 156, 116.33F, a(0, 64));
-        Trace.bord(g, 56, 99.67F, 100, 16.67F, 1 / 3F, a(fr ? OR : BORD, fr ? 200 : 255));
-        Trace.anneau(g, 64, 107.33F, 2, 2.67F, a(0x6C717B, 255));
-        Trace.trait(g, 65.8F, 109.2F, 67.6F, 111, 2 / 3F, a(0x6C717B, 255));
+        Trace.rect(g, 56, Y0, 162, Y0 + 18, a(0, 90));
+        Trace.bord(g, 56, Y0, 106, 18, 1 / 3F, a(fr ? OR : BORD, 255));
+        Pictogrammes.dessiner(g, Pictogrammes.LOUPE, 60, Y0 + 4, 10, a(fr ? OR : GRIS, 255));
         if (recherche.isEmpty() && !fr) {
-            Trace.m(g, f, t("rechercher"), 71, 108, TXT, a(0x6C717B, 255), 82);
+            Trace.m(g, f, t("rechercher"), 73, Y0 + 9, TXT, a(PALE, 255), 86);
         } else {
             String s = recherche;
-            while (s.length() > 1 && Trace.largeur(f, s, TXT) > 80) s = s.substring(1);
-            float w = Trace.m(g, f, s, 71, 108, TXT, a(TEXTE, 255), 0);
-            if (fr && (System.currentTimeMillis() / 500) % 2 == 0) Trace.rect(g, 71 + w + 0.6F, 104, 71 + w + 1.2F, 112, a(OR, 255));
+            while (s.length() > 1 && Trace.largeur(f, s, TXT) > 82) s = s.substring(1);
+            float w = Trace.m(g, f, s, 73, Y0 + 9, TXT, a(TEXTE, 255), 0);
+            if (fr && (System.currentTimeMillis() / 500) % 2 == 0) Trace.rect(g, 73 + w + 0.67F, Y0 + 4, 73 + w + 1.33F, Y0 + 14, a(OR, 255));
         }
-        zone(56, 99.67F, 100, 16.67F, () -> focus = 1);
+        zone(56, Y0, 106, 18, () -> focus = 1);
         // catégories
-        label(g, f, t("categories"), 56, 127, GRIS, 100);
+        label(g, f, t("categories"), 56, 120, GRIS, 106);
         for (int i = 0; i < RegleHdv.CATEGORIES; i++) {
-            float y = 133.67F + i * 15.33F;
-            boolean on = i == categorie, hv = !on && survol(56, y, 100, 15.33F);
+            float y = 127 + i * 18;
+            boolean on = i == categorie;
+            float kc = chaud("cat" + i, !on && survol(56, y, 106, 18));
             if (on) {
-                Trace.rect(g, 56, y, 156, y + 15.33F, a(OR, 20));
-                Trace.rect(g, 56, y, 57, y + 15.33F, a(OR, 255));
-            } else if (hv) Trace.rect(g, 56, y, 156, y + 15.33F, a(0xFFFFFF, 8));
+                Trace.rect(g, 56, y, 162, y + 18, a(OR, 28));
+                Trace.rect(g, 56, y, 57.33F, y + 18, a(OR, 255));
+            } else if (kc > 0.02F) Trace.rect(g, 56, y, 162, y + 18, a(0xFFFFFF, 14 * kc));
             int n = page == null || i >= page.parCategorie().size() ? 0 : page.parCategorie().get(i);
-            float nw = Trace.d(g, f, nombre(n), 150.67F, y + 7.67F, PETIT, a(GRIS, 255), 0);
-            Trace.m(g, f, t("cat." + i), 61.33F, y + 7.67F, TXT, a(on ? TEXTE : CLAIR, 255), 150.67F - 61.33F - nw - 4);
+            float nw = Trace.d(g, f, nombre(n), 157, y + 9, PETIT, a(n > 0 ? on ? OR : CLAIR : PALE, 255), 0);
+            Trace.m(g, f, t("cat." + i), 62, y + 9, on ? GRAS : TXT, a(on ? TEXTE : CLAIR, 255), 157 - 62 - nw - 4);
             int k = i;
-            zone(56, y, 100, 15.33F, () -> {
+            zone(56, y, 106, 18, () -> {
                 if (categorie != k) {
                     categorie = k;
                     numPage = 0;
@@ -680,127 +735,154 @@ public final class EcranHdv extends Screen {
                 }
             });
         }
-        label(g, f, t("payer_en"), 56, 251.67F, GRIS, 100);
-        choix(g, f, 56, 258.67F, 100, 14, new String[]{t("tout"), t("herals_maj"), "PB"}, devise, PETIT, k -> {
+        label(g, f, t("payer_en"), 56, 262, GRIS, 106);
+        choix(g, f, 56, 268, 106, 16, new String[]{t("tout"), t("herals_maj"), "PB"}, devise, k -> {
             devise = k;
             if (k > 0) devisePaie = k == 2 ? RegleHdv.PB : RegleHdv.HERALS;
             armee = null;
             numPage = 0;
             demanderPage();
         });
-        label(g, f, t("trier_par"), 56, 283.67F, GRIS, 100);
-        choix(g, f, 56, 290.67F, 100, 14, new String[]{t("tri.0"), t("tri.1"), t("tri.2")}, tri, PETIT, k -> {
+        label(g, f, t("trier_par"), 56, 293, GRIS, 106);
+        choix(g, f, 56, Y1 - 16, 106, 16, new String[]{t("tri.0"), t("tri.1"), t("tri.2")}, tri, k -> {
             tri = k;
             numPage = 0;
             demanderPage();
         });
+        if (page != null && page.lignes().isEmpty()) {
+            // aucune offre : un seul cadre, la phrase et ce qu'on peut faire
+            cadre(g, 170, Y0, 584, Y1);
+            vide(g, f, t("aucune"), 377, 204);
+            return;
+        }
         liste(g, f);
         detail(g, f);
     }
 
     private void liste(GuiGraphics g, Font f) {
-        float x0 = 166, x1 = 430.67F, y0 = 99.67F, y1 = 314;
-        Trace.rect(g, x0, y0, x1, y1, a(0xFFFFFF, 5));
-        Trace.bord(g, x0, y0, x1 - x0, y1 - y0, 1 / 3F, a(LIGNE, 255));
-        label(g, f, t("col.objet"), 197.33F, 108.67F, GRIS, 85);
-        label(g, f, t("col.vendeur"), 286.67F, 108.67F, GRIS, 50);
-        label(g, f, t("col.reste"), 340, 108.67F, GRIS, 40);
-        Trace.d(g, f, t("col.prix"), 422.67F, 108.67F, LABEL, a(GRIS, 255), 40);
-        Trace.rect(g, x0, 117, x1, 117 + 1 / 3F, a(LIGNE, 255));
-        if (page == null || page.lignes().isEmpty()) {
-            Trace.c(g, f, page == null ? t("chargement") : t("aucune"), (x0 + x1) / 2, 200, TXT, a(GRIS, 255), x1 - x0 - 20);
-        } else {
-            for (int i = 0; i < page.lignes().size(); i++) {
-                ReseauHdv.LigneOffre o = page.lignes().get(i);
-                float y = 117.33F + i * 22;
-                int c = couleur(RegleHdv.rarete(o.objet()));
-                boolean sel = o.id().equals(choisie), hv = !sel && survol(x0, y, x1 - x0, 22);
-                if (sel) {
-                    Trace.rect(g, x0, y, x1, y + 22, a(c, 20));
-                    Trace.rect(g, x0, y, x0 + 1, y + 22, a(c, 255));
-                } else if (hv) Trace.rect(g, x0, y, x1, y + 22, a(0xFFFFFF, 6));
-                Trace.rect(g, x0, y + 22 - 1 / 3F, x1, y + 22, a(0xFFFFFF, 8));
-                caseObjet(g, o.objet(), 173.33F, y + 2, 18, false);
-                // prix dans la monnaie regardée (PB si le filtre est « PB »), l'autre prix en petit dessous
-                int d = devise == 2 ? RegleHdv.PB : o.prixHerals() > 0 ? RegleHdv.HERALS : RegleHdv.PB;
-                boolean deux = o.prixHerals() > 0 && o.prixPb() > 0;
-                float pw = prix(g, f, o.prix(d), d, 422.67F, deux ? y + 7.67F : y + 11, TEXTE);
-                if (deux) pw = Math.max(pw, prix(g, f, o.prix(1 - d), 1 - d, 422.67F, y + 15.33F, GRIS, PETIT));
-                String q = o.objet().getCount() > 1 ? "×" + o.objet().getCount() : "";
-                float qw = q.isEmpty() ? 0 : Trace.largeur(f, q, TXT) + 2.67F;
-                float nw = Trace.m(g, f, nom(o.objet()), 197.33F, y + 11, GRAS, a(c, 255), 286.67F - 197.33F - 4 - qw);
-                if (!q.isEmpty()) Trace.m(g, f, q, 197.33F + nw + 2.67F, y + 11, TXT, a(GRIS, 255), 0);
-                Trace.m(g, f, o.mienne() ? t("toi") : o.vendeur(), 286.67F, y + 11, TXT, a(GRIS, 255), 50);
-                Trace.m(g, f, duree(o.resteMs()), 340, y + 11, TXT, a(GRIS, 255), 422.67F - 340 - pw - 4);
-                String id = o.id();
-                zone(x0, y, x1 - x0, 22, () -> {
-                    if (!id.equals(choisie)) {
-                        choisie = id;
-                        armee = null;
-                        SonsUi.clic(0.5F);
-                    }
-                });
-            }
+        float x0 = 170, x1 = 436, xp = 429;
+        cadre(g, x0, Y0, x1, Y1);
+        label(g, f, t("col.objet"), 200, 101.5F, GRIS, 86);
+        label(g, f, t("col.vendeur"), 290, 101.5F, GRIS, 52);
+        label(g, f, t("col.reste"), 344, 101.5F, GRIS, 46);
+        Trace.d(g, f, t("col.prix"), xp, 101.5F, LABEL, a(GRIS, 255), 40);
+        Trace.rect(g, x0, 110, x1, 110 + 1 / 3F, a(LIGNE, 255));
+        if (page == null) {
+            Trace.c(g, f, t("chargement"), (x0 + x1) / 2, 200, TXT, a(GRIS, 255), x1 - x0 - 20);
+            return;
         }
-        Trace.rect(g, x0, 297.33F, x1, 297.33F + 1 / 3F, a(LIGNE, 255));
-        int p = page == null ? 0 : page.page() + 1, n = page == null ? 1 : page.pages();
-        Trace.c(g, f, t("page", p, n), (x0 + x1) / 2, 305.67F, PETIT, a(GRIS, 255), x1 - x0 - 10);
+        for (int i = 0; i < page.lignes().size(); i++) {
+            ReseauHdv.LigneOffre o = page.lignes().get(i);
+            float y = 110.33F + i * 23;
+            int c = couleur(RegleHdv.rarete(o.objet()));
+            boolean sel = o.id().equals(choisie);
+            float ks = chaud("offre" + i, sel || survol(x0, y, x1 - x0, 23));
+            if (sel) {
+                Trace.rect(g, x0 + 1 / 3F, y, x1 - 1 / 3F, y + 23, a(c, 36));
+                Trace.rect(g, x0, y, x0 + 1.67F, y + 23, a(c, 255));
+            } else if (ks > 0.02F) Trace.rect(g, x0 + 1 / 3F, y, x1 - 1 / 3F, y + 23, a(0xFFFFFF, 14 * ks));
+            Trace.rect(g, x0, y + 23 - 1 / 3F, x1, y + 23, a(0xFFFFFF, 12));
+            caseObjet(g, o.objet(), 176, y + 2.33F, 18, false);
+            // prix dans la monnaie regardée (PB si le filtre est « PB »), l'autre prix en petit dessous
+            int d = devise == 2 ? RegleHdv.PB : o.prixHerals() > 0 ? RegleHdv.HERALS : RegleHdv.PB;
+            boolean deux = o.prixHerals() > 0 && o.prixPb() > 0;
+            float pw = prix(g, f, o.prix(d), d, xp, deux ? y + 7 : y + 11.5F, TEXTE, GRAS);
+            if (deux) pw = Math.max(pw, prix(g, f, o.prix(1 - d), 1 - d, xp, y + 16.5F, GRIS, PETIT));
+            String q = o.objet().getCount() > 1 ? "×" + o.objet().getCount() : "";
+            float qw = q.isEmpty() ? 0 : Trace.largeur(f, q, TXT) + 3;
+            float nw = Trace.m(g, f, nom(o.objet()), 200, y + 11.5F, GRAS, a(c, 255), 290 - 200 - 5 - qw);
+            if (!q.isEmpty()) Trace.m(g, f, q, 200 + nw + 3, y + 11.5F, TXT, a(GRIS, 255), 0);
+            Trace.m(g, f, o.mienne() ? t("toi") : o.vendeur(), 290, y + 11.5F, TXT, a(o.mienne() ? OR : GRIS, 255), 50);
+            Trace.m(g, f, duree(o.resteMs()), 344, y + 11.5F, TXT, a(o.resteMs() < 3_600_000L ? OR : GRIS, 255), xp - 344 - pw - 4);
+            String id = o.id();
+            zone(x0, y, x1 - x0, 23, () -> {
+                if (!id.equals(choisie)) {
+                    choisie = id;
+                    armee = null;
+                    SonsUi.clic(0.5F);
+                }
+            });
+        }
+        // pages : flèches (et toujours la molette)
+        Trace.rect(g, x0, 295, x1, 295 + 1 / 3F, a(LIGNE, 255));
+        int p = page.page() + 1, n = Math.max(1, page.pages());
+        String txt = t("page", p, n);
+        float cx = (x0 + x1) / 2, demi = Trace.c(g, f, txt, cx, 305.67F, TXT, a(n > 1 ? TEXTE : GRIS, 255), 120) / 2 + 8;
+        if (n > 1) {
+            fleche(g, f, "←", cx - demi - 18, p > 1, -1);
+            fleche(g, f, "→", cx + demi, p < n, 1);
+        }
+    }
+
+    private void fleche(GuiGraphics g, Font f, String s, float x, boolean actif, int pas) {
+        bouton(g, f, "page" + pas, x, 298.67F, 18, 14, s, actif, false, OR, () -> {
+            numPage = Math.max(0, numPage + pas);
+            SonsUi.clic(0.5F);
+            demanderPage();
+        });
     }
 
     private void detail(GuiGraphics g, Font f) {
-        float x0 = 440.67F, x1 = 583.33F, y0 = 99.67F, y1 = 314, ix = 449.33F, xd = 574.67F;
-        Trace.rect(g, x0, y0, x1, y1, a(0xFFFFFF, 5));
-        Trace.bord(g, x0, y0, x1 - x0, y1 - y0, 1 / 3F, a(LIGNE, 255));
-        label(g, f, t("offre_choisie"), ix, 112, OR, xd - ix);
+        float x0 = 444, x1 = 584, ix = 452, xd = 576;
+        cadre(g, x0, Y0, x1, Y1);
+        label(g, f, t("offre_choisie"), ix, 102.5F, OR, xd - ix);
         ReseauHdv.LigneOffre o = offreChoisie();
-        if (o == null) return;   // liste vide : elle le dit déjà
+        if (o == null) return;   // liste en cours de chargement
         ItemStack st = o.objet();
         int r = RegleHdv.rarete(st), c = couleur(r);
-        caseObjet(g, st, ix, 122, 36.67F, false);
+        caseObjet(g, st, ix, 111, 36, false);
         String q = st.getCount() > 1 ? " ×" + st.getCount() : "";
-        Trace.m(g, f, nom(st) + q, 492.67F, 130.33F, NOM_GRAND, a(c, 255), xd - 492.67F);
-        if (r >= 0) Trace.m(g, f, t("rarete." + r).toUpperCase(Locale.ROOT), 492.67F, 143, RARE, a(c, 255), xd - 492.67F);
-        Trace.m(g, f, o.mienne() ? t("ta_vente") : t("vendu_par", o.vendeur()), 492.67F, 152.33F, PETIT, a(GRIS, 255), xd - 492.67F);
+        // nom entier : deux lignes s'il le faut
+        List<String> ls = Trace.lignes(f, nom(st) + q, GRAND, xd - 494);
+        boolean long2 = ls.size() > 1;
+        Trace.m(g, f, ls.get(0), 494, long2 ? 114.5F : 118, GRAND, a(c, 255), xd - 494);
+        if (long2) Trace.m(g, f, ls.size() > 2 ? ls.get(1) + " " + ls.get(2) : ls.get(1), 494, 124.5F, GRAND, a(c, 255), xd - 494);
+        float yr = long2 ? 135 : 131;
+        if (r >= 0) Trace.m(g, f, t("rarete." + r).toUpperCase(Locale.ROOT), 494, yr, RARE, a(c, 255), xd - 494);
+        Trace.m(g, f, o.mienne() ? t("ta_vente") : t("vendu_par", o.vendeur()), 494, yr + 10.5F, PETIT, a(GRIS, 255), xd - 494);
         // caractéristiques (deux lignes seulement quand il faut choisir la monnaie)
         boolean deux = o.prixHerals() > 0 && o.prixPb() > 0;
-        float y = 173;
+        float y = 164;
+        int restantes = deux ? 2 : 3;
         for (String[] kv : caracteristiques(st)) {
-            float lw = Trace.m(g, f, kv[0], ix, y, TXT, a(GRIS, 255), 50);
+            if (restantes-- <= 0) break;
+            float lw = Trace.m(g, f, kv[0], ix, y, TXT, a(GRIS, 255), 58);
             Trace.d(g, f, kv[1], xd, y, TXT, a(TEXTE, 255), xd - ix - lw - 6);
-            y += 14.67F;
-            if (y > (deux ? 190 : 205)) break;
+            y += 13.5F;
         }
         if (deux) {
-            choix(g, f, ix, 198.67F, xd - ix, 13.33F, new String[]{t("payer_herals"), t("payer_pb")}, devisePaie(o), PETIT, k -> {
+            choix(g, f, ix, 196, xd - ix, 16, new String[]{t("payer_herals"), t("payer_pb")}, devisePaie(o), k -> {
                 devisePaie = k;
                 armee = null;
             });
         }
+        Trace.rect(g, ix, 218.67F, xd, 219, a(LIGNE, 255));
         int d = devisePaie(o);
         long apres, prixO = o.prix(d), total = o.total(d);
         boolean pb = d == RegleHdv.PB;
         String u = devise(d);
         if (pb) {
-            kv(g, f, t("prix_vendeur"), nombre(prixO) + " PB", ix, xd, 223.67F, TXT, TEXTE);
-            kv(g, f, t("frais", etat.fraisPct()), "+ " + nombre(total - prixO) + " PB", ix, xd, 238.33F, TXT, TEXTE);
+            kv(g, f, t("prix_vendeur"), nombre(prixO) + " PB", ix, xd, 228, TXT, TEXTE);
+            kv(g, f, t("frais", etat.fraisPct()), "+ " + nombre(total - prixO) + " PB", ix, xd, 241, TXT, TEXTE);
         } else {
-            kv(g, f, t("prix_vendeur"), nombre(prixO) + " " + u, ix, xd, 223.67F, TXT, TEXTE);
-            kv(g, f, t("sans_frais"), "0", ix, xd, 238.33F, TXT, GRIS);
+            kv(g, f, t("prix_vendeur"), nombre(prixO) + " " + u, ix, xd, 228, TXT, TEXTE);
+            kv(g, f, t("sans_frais"), "0", ix, xd, 241, TXT, GRIS);
         }
-        kv(g, f, t("tu_paies"), nombre(total) + " " + u, ix, xd, 254.33F, PAIE, pb ? PB_C : OR);
+        kv(g, f, t("tu_paies"), nombre(total) + " " + u, ix, xd, 257, GRAND, pb ? PB_C : OR);
         long solde = pb ? etat.pb() : etat.herals();
         apres = solde - total;
-        kv(g, f, t("solde_apres"), solde < 0 ? "—" : nombre(apres) + " " + u, ix, xd, 269.33F, TXT, apres < 0 && solde >= 0 ? ROUGE : TEXTE);
+        kv(g, f, t("solde_apres"), solde < 0 ? "—" : nombre(apres) + " " + u, ix, xd, 272, TXT, apres < 0 && solde >= 0 ? ROUGE : TEXTE);
         boolean peut = !o.mienne() && peutPayer(o) && !attente;
         String lib = attente ? t("attente") : o.mienne() ? t("ta_vente_bouton") : !peutPayer(o) ? t("solde_bas")
                 : t(armee(o) ? "confirmer" : "acheter", nombre(total) + " " + (pb ? "PB" : u));
-        // en bas du panneau (18/11 : plus de « deuxième clic pour confirmer » dessous, le bouton le dit)
-        bouton(g, f, ix, 285.67F, xd - ix, 19.67F, lib, peut, true, BOUTON, this::acheter);
+        // en bas du panneau (18/11 : plus de « deuxième clic pour confirmer » dessous, le bouton le dit) ; vert au second clic
+        bouton(g, f, "acheter", ix, 284, xd - ix, 24, lib, peut, true, armee(o) ? VERT : OR, this::acheter);
     }
 
     private void kv(GuiGraphics g, Font f, String k, String v, float x, float xd, float cy, P p, int c) {
-        float lw = Trace.m(g, f, k, x, cy, p, a(p == PAIE ? TEXTE : GRIS, 255), (xd - x) * 0.6F);
-        Trace.d(g, f, v, xd, cy, p, a(c, 255), xd - x - lw - 6);
+        float vw = Trace.largeur(f, v, p);
+        Trace.m(g, f, k, x, cy, p == GRAND ? GRAS : p, a(p == GRAND ? TEXTE : GRIS, 255), Math.max(30, xd - x - vw - 6));
+        Trace.d(g, f, v, xd, cy, p, a(c, 255), xd - x - 30);
     }
 
     /** Usure, accessoires et munitions d'une arme ; usure d'un objet abîmable ; sinon la catégorie. */
@@ -831,34 +913,42 @@ public final class EcranHdv extends Screen {
     }
 
     // ------------------------------------------------------------------ 2. Vendre
+    /** Case de l'inventaire à vendre, et l'intervalle entre deux cases. */
+    private static final float CASE = 30, PAS = 33;
+
     private void vendre(GuiGraphics g, Font f) {
         var joueur = Minecraft.getInstance().player;
-        float x0 = 56, x1 = 374, y0 = 99.67F, y1 = 314, ix = 65.33F;
-        Trace.rect(g, x0, y0, x1, y1, a(0xFFFFFF, 5));
-        Trace.bord(g, x0, y0, x1 - x0, y1 - y0, 1 / 3F, a(LIGNE, 255));
-        label(g, f, t("ton_inventaire"), ix, 112.33F, OR, x1 - ix - 9);
+        float x0 = 56, x1 = 376, ix = 69;
+        cadre(g, x0, Y0, x1, Y1);
+        label(g, f, t("ton_inventaire"), ix, 103, OR, x1 - ix - 13);
         ItemStack survole = ItemStack.EMPTY;
         int refusSurvole = 0;
         if (joueur != null) {
             for (int k = 0; k < 36; k++) {
                 int ligne = k < 27 ? k / 9 : 3, col = k % 9;
                 int s = k < 27 ? k + 9 : k - 27;   // inventaire (9 à 35) puis barre d'objets (0 à 8)
-                float x = ix + col * 26.67F, y = 124.67F + ligne * 26.67F + (ligne == 3 ? 2.67F : 0);
+                float x = ix + col * PAS, y = 112 + ligne * PAS + (ligne == 3 ? 5 : 0);
                 ItemStack st = joueur.getInventory().getItem(s);
                 int refus = RegleHdv.refus(st);
-                boolean bloque = !st.isEmpty() && refus != RegleHdv.OK;
-                caseObjet(g, st, x, y, 24, bloque);
+                boolean bloque = !st.isEmpty() && refus != RegleHdv.OK, dessus = !st.isEmpty() && survol(x, y, CASE, CASE);
+                caseObjet(g, st, x, y, CASE, bloque);
                 if (!st.isEmpty() && st.getCount() > 1) {
-                    Trace.d(g, f, String.valueOf(st.getCount()), x + 22.67F, y + 20, PASTILLE, a(0xFFFFFF, bloque ? 120 : 255), 0);
+                    g.pose().pushPose();
+                    g.pose().translate(0, 0, 260);
+                    String n = String.valueOf(st.getCount());
+                    Trace.d(g, f, n, x + CASE - 1.33F, y + CASE - 5, COMPTE, a(0, 200), 0);
+                    Trace.d(g, f, n, x + CASE - 2, y + CASE - 5.67F, COMPTE, a(0xFFFFFF, bloque ? 130 : 255), 0);
+                    g.pose().popPose();
                 }
-                if (s == slot) Trace.bord(g, x - 2 / 3F, y - 2 / 3F, 25.33F, 25.33F, 2 / 3F, a(OR, 255));
-                if (!st.isEmpty() && survol(x, y, 24, 24)) {
+                if (s == slot) Trace.bord(g, x - 1, y - 1, CASE + 2, CASE + 2, 1, a(OR, 255));
+                else if (dessus && !bloque) Trace.bord(g, x, y, CASE, CASE, 2 / 3F, a(0xFFFFFF, 150));
+                if (dessus) {
                     survole = st;
                     refusSurvole = refus;
                 }
                 if (!st.isEmpty() && !bloque) {
                     int sl = s;
-                    zone(x, y, 24, 24, () -> {
+                    zone(x, y, CASE, CASE, () -> {
                         if (slot != sl) {
                             slot = sl;
                             prix = "";
@@ -871,38 +961,46 @@ public final class EcranHdv extends Screen {
                 }
             }
         }
-        // objet grisé survolé : pourquoi il ne se vend pas
-        if (!survole.isEmpty() && refusSurvole != RegleHdv.OK) {
-            caseObjet(g, survole, ix, 290, 13.33F, true);
-            List<String> ls = Trace.lignes(f, nom(survole) + " · " + t("refus." + refusSurvole), TXT, x1 - ix - 30);
-            for (int i = 0; i < Math.min(2, ls.size()); i++) {
-                Trace.m(g, f, ls.get(i), ix + 18, ls.size() > 1 ? 292.67F + i * 8 : 296.67F, TXT, a(GRIS, 255), x1 - ix - 30);
+        // objet survolé : son nom ; grisé, pourquoi il ne se vend pas
+        if (!survole.isEmpty()) {
+            boolean bloque = refusSurvole != RegleHdv.OK;
+            caseObjet(g, survole, ix, 262, 24, false);
+            Trace.m(g, f, nom(survole), ix + 32, bloque ? 268 : 274, GRAND, a(couleur(RegleHdv.rarete(survole)), 255), x1 - ix - 45);
+            if (bloque) {
+                List<String> ls = Trace.lignes(f, t("refus." + refusSurvole), TXT, x1 - ix - 45);
+                for (int i = 0; i < Math.min(2, ls.size()); i++) Trace.m(g, f, ls.get(i), ix + 32, 280 + i * 10, TXT, a(ROUGE, 255), x1 - ix - 45);
             }
-        } else if (!survole.isEmpty()) {
-            Trace.m(g, f, nom(survole), ix, 296.67F, TXT, a(GRIS, 255), x1 - ix - 9);
         }
+        // sans objet choisi : le même formulaire, éteint et sans clic (on voit ce qu'il faudra remplir)
+        int avant = zones.size();
         prixVente(g, f);
+        if (objetVente().isEmpty()) {
+            while (zones.size() > avant) zones.remove(zones.size() - 1);
+            Trace.rect(g, 385, 144, 583, Y1 - 1, a(FOND, 165));
+        }
     }
 
     private void prixVente(GuiGraphics g, Font f) {
-        float x0 = 384, x1 = 584, y0 = 99.67F, y1 = 314, ix = 393.33F, xd = 574.67F;
-        Trace.rect(g, x0, y0, x1, y1, a(0xFFFFFF, 5));
-        Trace.bord(g, x0, y0, x1 - x0, y1 - y0, 1 / 3F, a(LIGNE, 255));
+        float x0 = 384, x1 = 584, ix = 393, xd = 575;
+        cadre(g, x0, Y0, x1, Y1);
         String compte = t("ventes", etat.mesEnVente(), etat.ventesMax());
-        float cw = Trace.d(g, f, compte, xd, 111.67F, LABEL, a(etat.mesEnVente() >= etat.ventesMax() ? ROUGE : GRIS, 255), 0);
-        label(g, f, t("nouvelle_vente"), ix, 111.67F, OR, xd - ix - cw - 6);
+        float cw = Trace.d(g, f, compte, xd, 103, LABEL, a(etat.mesEnVente() >= etat.ventesMax() ? ROUGE : GRIS, 255), 0);
+        label(g, f, t("nouvelle_vente"), ix, 103, OR, xd - ix - cw - 6);
         ItemStack st = objetVente();
-        if (st.isEmpty()) return;
-        int c = couleur(RegleHdv.rarete(st));
-        caseObjet(g, st, ix, 121.33F, 26.67F, false);
-        String q = st.getCount() > 1 ? " ×" + st.getCount() : "";
-        Trace.m(g, f, nom(st) + q, 426, 125, NOM_GRAND, a(c, 255), xd - 426);
-        List<String> car = new ArrayList<>();
-        for (String[] kv : caracteristiques(st)) car.add(kv[0] + " " + kv[1]);
-        Trace.m(g, f, String.join(" · ", car.subList(0, Math.min(2, car.size()))), 426, 136.67F, PETIT, a(GRIS, 255), xd - 426);
+        caseObjet(g, st, ix, 111, 28, false);
+        if (st.isEmpty()) {
+            Pictogrammes.dessiner(g, Pictogrammes.PLUS, ix + 8, 119, 12, a(GRIS, 255));
+        } else {
+            int c = couleur(RegleHdv.rarete(st));
+            String q = st.getCount() > 1 ? " ×" + st.getCount() : "";
+            Trace.m(g, f, nom(st) + q, 428, 119, GRAND, a(c, 255), xd - 428);
+            List<String> car = new ArrayList<>();
+            for (String[] kv : caracteristiques(st)) car.add(kv[0] + " " + kv[1]);
+            Trace.m(g, f, String.join(" · ", car.subList(0, Math.min(2, car.size()))), 428, 132, PETIT, a(GRIS, 255), xd - 428);
+        }
         // monnaie : toujours un prix en hérals ; « Hérals + PB » ajoute un prix en PB (l'acheteur choisit)
-        label(g, f, t("monnaie"), ix, 156.33F, GRIS, 100);
-        choix(g, f, ix, 163, xd - ix, 14.33F, new String[]{t("herals_seuls"), t("herals_et_pb")}, deviseVente, PETIT, k -> {
+        label(g, f, t("monnaie"), ix, 149, GRIS, 100);
+        choix(g, f, ix, 155, xd - ix, 16, new String[]{t("herals_seuls"), t("herals_et_pb")}, deviseVente, k -> {
             deviseVente = k;
             venteArmee = null;
             if (k == RegleHdv.PB) focus = prix.isEmpty() ? 2 : 3;
@@ -913,88 +1011,92 @@ public final class EcranHdv extends Screen {
         boolean tropH = p > hmax, tropPb = avecPb && pb > plafondPb;
         float mid = (ix + xd) / 2;
         if (avecPb) {
-            label(g, f, t("prix_herals"), ix, 184.67F, GRIS, mid - 3 - ix);
-            label(g, f, t("prix_pb"), mid + 3, 184.67F, GRIS, xd - mid - 3);
+            label(g, f, t("prix_herals"), ix, 180, GRIS, mid - 5 - ix);
+            label(g, f, t("prix_pb"), mid + 3, 180, GRIS, xd - mid - 3);
             champPrix(g, f, ix, mid - 3, prix, 2, RegleHdv.HERALS, tropH);
             champPrix(g, f, mid + 3, xd, prixPb, 3, RegleHdv.PB, tropPb);
         } else {
-            label(g, f, t("prix_herals"), ix, 184.67F, GRIS, xd - ix);
+            label(g, f, t("prix_herals"), ix, 180, GRIS, xd - ix);
             champPrix(g, f, ix, xd, prix, 2, RegleHdv.HERALS, tropH);
         }
-        label(g, f, t("duree"), ix, 216, GRIS, 100);
+        label(g, f, t("duree"), ix, 213, GRIS, 100);
         String[] ds = new String[etat.durees().size()];
         for (int i = 0; i < ds.length; i++) ds[i] = t("heures", etat.durees().get(i));
-        choix(g, f, ix, 223, xd - ix, 14.67F, ds, dureeChoisie(), PETIT, k -> {
+        choix(g, f, ix, 219, xd - ix, 16, ds, dureeChoisie(), k -> {
             duree = k;
             venteArmee = null;
         });
+        boolean rouge = tropH || tropPb || avecPb && (!etat.pbActif() || p < 1 && pb >= 1);
         String max = !avecPb ? t("plafond_herals", nombre(hmax)) : !etat.pbActif() ? t("msg.pb_ferme")
                 : p < 1 && pb >= 1 ? t("herals_requis") : tropPb ? t("plafond_pb", nombre(plafondPb)) : t("plafond_herals", nombre(hmax));
-        Trace.m(g, f, max, ix, 246, PETIT, a(tropH || tropPb || avecPb && (!etat.pbActif() || p < 1 && pb >= 1) ? ROUGE : GRIS, 255), xd - ix);
-        Trace.rect(g, ix, 252, xd, 252 + 1 / 3F, a(LIGNE, 255));
+        Trace.m(g, f, max, ix, 243.5F, PETIT, a(rouge ? ROUGE : GRIS, 255), xd - ix);
+        Trace.rect(g, ix, 250, xd, 250 + 1 / 3F, a(LIGNE, 255));
         // taxe de mise en vente : payée maintenant, jamais rendue
         long taxe = taxeVente();
         boolean taxeTrop = etat.herals() < taxe;
-        kv(g, f, t("taxe", taux()), nombre(taxe) + " " + t("herals"), ix, xd, 258.67F, TXT, taxeTrop ? ROUGE : TEXTE);
+        kv(g, f, t("taxe", taux()), nombre(taxe) + " " + t("herals"), ix, xd, 258, TXT, taxeTrop ? ROUGE : TEXTE);
         String paie = nombre(Math.max(0, p)) + " " + t("herals") + (avecPb ? " · " + nombre(RegleHdv.total(RegleHdv.PB, Math.max(0, pb), etat.fraisPct())) + " PB" : "");
-        kv(g, f, t("acheteur_paie"), paie, ix, xd, 269.33F, TXT, TEXTE);
+        kv(g, f, t("acheteur_paie"), paie, ix, xd, 269.5F, TXT, TEXTE);
         String recois = nombre(Math.max(0, p)) + " " + t("herals") + (avecPb ? " " + t("ou") + " " + nombre(Math.max(0, pb)) + " PB" : "");
-        kv(g, f, t("tu_recois"), recois, ix, xd, 281, PAIE, OR);
+        kv(g, f, t("tu_recois"), recois, ix, xd, 282, GRAND, OR);
         boolean ok = venteValide();
         String lib = attente ? t("attente") : venteArmee() ? t("confirmer_vente", nombre(taxe)) : taxeTrop && p >= 1 ? t("taxe_solde_bas") : t("mettre");
-        bouton(g, f, ix, 291.33F, xd - ix, 20.67F, lib, ok, true, BOUTON, this::mettreEnVente);
+        bouton(g, f, "mettre", ix, 290.33F, xd - ix, 20, lib, ok, true, venteArmee() ? VERT : OR, this::mettreEnVente);
     }
 
     /** Champ de saisie d'un prix (focus = son numéro), icône de la monnaie à droite, bord rouge au-dessus du plafond. */
     private void champPrix(GuiGraphics g, Font f, float x0, float x1, String valeur, int numero, int devise, boolean trop) {
-        boolean fp = focus == numero;
-        Trace.rect(g, x0, 191.67F, x1, 208.67F, a(0, 77));
-        Trace.bord(g, x0, 191.67F, x1 - x0, 17, 1 / 3F, a(trop ? ROUGE : fp ? OR : 0x4A4F59, 255));
-        float iw = devise == RegleHdv.PB ? 7.33F : 6.67F;
-        float w = valeur.isEmpty() && !fp ? 0 : Trace.m(g, f, valeur, x0 + 6, 200.17F, NOM_GRAND, a(TEXTE, 255), x1 - x0 - 12 - iw - 3);
-        if (valeur.isEmpty() && !fp) Trace.m(g, f, "0", x0 + 6, 200.17F, NOM_GRAND, a(0x7E8591, 255), 0);
-        if (fp && (System.currentTimeMillis() / 500) % 2 == 0) Trace.rect(g, x0 + 6 + w + 1.5F, 195.5F, x0 + 6 + w + 2.17F, 204.83F, a(OR, 255));
-        icone(g, f, devise, x1 - 6 - iw, 200.17F);
-        zone(x0, 191.67F, x1 - x0, 17, () -> focus = numero);
+        boolean fp = focus == numero, hv = survol(x0, 186, x1 - x0, 18);
+        Trace.rect(g, x0, 186, x1, 204, a(0, 100));
+        Trace.bord(g, x0, 186, x1 - x0, 18, fp ? 2 / 3F : 1 / 3F, a(trop ? ROUGE : fp ? OR : hv ? GRIS : BORD, 255));
+        float iw = largeurIcone(devise);
+        float w = valeur.isEmpty() ? 0 : Trace.m(g, f, valeur, x0 + 6, 195, GRAND, a(trop ? ROUGE : TEXTE, 255), x1 - x0 - 12 - iw - 3);
+        if (valeur.isEmpty() && !fp) Trace.m(g, f, "0", x0 + 6, 195, GRAND, a(PALE, 255), 0);
+        if (fp && (System.currentTimeMillis() / 500) % 2 == 0) Trace.rect(g, x0 + 6 + w + 1.33F, 190, x0 + 6 + w + 2, 200, a(OR, 255));
+        icone(g, f, devise, x1 - 6 - iw, 195);
+        zone(x0, 186, x1 - x0, 18, () -> focus = numero);
     }
 
     // ------------------------------------------------------------------ 3. Mes ventes
     private void mesVentes(GuiGraphics g, Font f) {
+        if (mes.isEmpty()) {
+            cadre(g, 56, Y0, 584, Y1);
+            vide(g, f, t("aucune_vente"), 320, 204);
+            return;
+        }
         long recup = mes.stream().filter(l -> l.action() && l.genre() != ReseauHdv.EN_VENTE).count();
-        label(g, f, t("resume", etat.mesEnVente(), etat.ventesMax(), recup), 56, 108.33F, GRIS, 400);
-        bouton(g, f, 470.33F, 99.67F, 113.67F, 17.33F, t("tout_recuperer"), recup > 0 && !attente, true, BOUTON_PETIT, () -> {
+        label(g, f, t("resume", etat.mesEnVente(), etat.ventesMax(), recup), 56, 101.5F, recup > 0 ? OR : GRIS, 390);
+        bouton(g, f, "tout", 458, Y0, 126, 19, t("tout_recuperer"), recup > 0 && !attente, true, OR, () -> {
             attente = true;
             SonsUi.clic(0.8F);
             action(ReseauHdv.RECUPERER, "");
         });
-        float x0 = 56, x1 = 584, y0 = 124, y1 = 314;
-        Trace.rect(g, x0, y0, x1, y1, a(0xFFFFFF, 5));
-        Trace.bord(g, x0, y0, x1 - x0, y1 - y0, 1 / 3F, a(LIGNE, 255));
-        label(g, f, t("col.objet"), 88, 132.67F, GRIS, 200);
-        label(g, f, t("col.etat"), 346, 132.67F, GRIS, 80);
-        Trace.d(g, f, t("col.prix"), 490.67F, 132.67F, LABEL, a(GRIS, 255), 60);
-        Trace.rect(g, x0, 141, x1, 141 + 1 / 3F, a(LIGNE, 255));
-        if (mes.isEmpty()) {
-            Trace.c(g, f, t("aucune_vente"), (x0 + x1) / 2, 220, TXT, a(GRIS, 255), x1 - x0 - 20);
-        }
+        // le cadre s'arrête sous la dernière vente
+        float x0 = 56, x1 = 584, y0 = 117, lignes = Math.min(6, mes.size());
+        cadre(g, x0, y0, x1, y0 + 18 + lignes * 30);
+        label(g, f, t("col.objet"), 90, y0 + 9, GRIS, 200);
+        label(g, f, t("col.etat"), 336, y0 + 9, GRIS, 80);
+        Trace.d(g, f, t("col.prix"), 490, y0 + 9, LABEL, a(GRIS, 255), 60);
+        Trace.rect(g, x0, y0 + 17.67F, x1, y0 + 18, a(LIGNE, 255));
         defile = Math.max(0, Math.min(Math.max(0, mes.size() - 6), defile));
         for (int i = defile; i < Math.min(mes.size(), defile + 6); i++) {
             ReseauHdv.LigneMv l = mes.get(i);
-            float y = 141.33F + (i - defile) * 28;
-            Trace.rect(g, x0, y + 28 - 1 / 3F, x1, y + 28, a(0xFFFFFF, 10));
+            float y = y0 + 18 + (i - defile) * 30;
+            if (i > defile) Trace.rect(g, x0, y, x1, y + 1 / 3F, a(0xFFFFFF, 14));
+            if (survol(x0, y, x1 - x0, 30)) Trace.rect(g, x0 + 1 / 3F, y, x1 - 1 / 3F, y + 30, a(0xFFFFFF, 8));
             int c = couleur(RegleHdv.rarete(l.objet()));
-            caseObjet(g, l.objet(), 64, y + 5, 18, false);
+            caseObjet(g, l.objet(), 63, y + 5, 20, false);
             String q = l.objet().getCount() > 1 ? "×" + l.objet().getCount() : "";
-            float qw = q.isEmpty() ? 0 : Trace.largeur(f, q, TXT) + 2.67F;
-            float nw = Trace.m(g, f, nom(l.objet()), 88, y + 14, GRAS, a(c, 255), 340 - 88 - qw);
-            if (!q.isEmpty()) Trace.m(g, f, q, 88 + nw + 2.67F, y + 14, TXT, a(GRIS, 255), 0);
+            float qw = q.isEmpty() ? 0 : Trace.largeur(f, q, TXT) + 3;
+            float nw = Trace.m(g, f, nom(l.objet()), 90, y + 15, GRAND, a(c, 255), 330 - 90 - qw);
+            if (!q.isEmpty()) Trace.m(g, f, q, 90 + nw + 3, y + 15, TXT, a(GRIS, 255), 0);
             int ce = switch (l.genre()) {
                 case ReseauHdv.EN_VENTE, ReseauHdv.RESERVEE -> OR;
                 case ReseauHdv.EXPIRE -> ROUGE;
-                case ReseauHdv.RETIRE, ReseauHdv.ACHETE -> 0x4F9DFF;
+                case ReseauHdv.RETIRE, ReseauHdv.ACHETE -> BLEU;
                 default -> VERT;
             };
-            label(g, f, t("etat." + l.genre()), 346, y + 9.67F, ce, 140);
+            label(g, f, t("etat." + l.genre()), 336, y + 10, ce, 100);
             String sous = switch (l.genre()) {
                 case ReseauHdv.EN_VENTE -> t("reste", duree(l.tempsMs()));
                 case ReseauHdv.RESERVEE -> t("en_achat");
@@ -1006,26 +1108,26 @@ public final class EcranHdv extends Screen {
                 case ReseauHdv.TAXE_RENDUE -> t("taxe_rendue");
                 default -> t("retiree");
             };
-            Trace.m(g, f, sous, 346, y + 18, PETIT, a(GRIS, 255), 140);
             boolean grisPrix = l.genre() == ReseauHdv.EXPIRE || l.genre() == ReseauHdv.RETIRE;
+            float pw;
             if (l.prixPb() > 0) {
                 // vente en hérals avec un prix en PB en plus : les deux prix
-                prix(g, f, l.prix(), l.devise(), 491.33F, y + 10.67F, TEXTE);
-                prix(g, f, l.prixPb(), RegleHdv.PB, 491.33F, y + 18.67F, GRIS, PETIT);
+                pw = Math.max(prix(g, f, l.prix(), l.devise(), 490, y + 10, TEXTE, GRAS), prix(g, f, l.prixPb(), RegleHdv.PB, 490, y + 20.5F, GRIS, PETIT));
             } else {
-                prix(g, f, l.prix(), l.devise(), 491.33F, y + 14, grisPrix ? GRIS : TEXTE);
+                pw = prix(g, f, l.prix(), l.devise(), 490, y + 15, grisPrix ? GRIS : TEXTE, GRAS);
             }
-            float bx = 499.33F, bw = 76.67F, by = y + 6, bh = 16;
+            Trace.m(g, f, sous, 336, y + 20.5F, PETIT, a(GRIS, 255), 490 - 336 - pw - 6);
+            float bx = 500, bw = 76, by = y + 6.5F, bh = 17;
             String id = l.id();
             switch (l.genre()) {
-                case ReseauHdv.EN_VENTE -> bouton(g, f, bx, by, bw, bh, t("retirer"), !attente, false, BOUTON_PETIT, () -> {
+                case ReseauHdv.EN_VENTE -> bouton(g, f, "mv" + id, bx, by, bw, bh, t("retirer"), !attente, false, ROUGE, () -> {
                     attente = true;
                     SonsUi.clic(0.7F);
                     action(ReseauHdv.RETIRER, id);
                 });
-                case ReseauHdv.VENDU_PB_VERSE -> Trace.c(g, f, t("deja_verse"), bx + bw / 2, y + 14, PETIT, a(GRIS, 255), bw);
-                case ReseauHdv.VENDU_PB_ATTENTE, ReseauHdv.RESERVEE -> Trace.c(g, f, t("patiente"), bx + bw / 2, y + 14, PETIT, a(GRIS, 255), bw);
-                default -> bouton(g, f, bx, by, bw, bh, t("recuperer"), l.action() && !attente, true, BOUTON_PETIT, () -> {
+                case ReseauHdv.VENDU_PB_VERSE -> Trace.c(g, f, t("deja_verse"), bx + bw / 2, y + 15, PETIT, a(VERT, 255), bw);
+                case ReseauHdv.VENDU_PB_ATTENTE, ReseauHdv.RESERVEE -> Trace.c(g, f, t("patiente"), bx + bw / 2, y + 15, PETIT, a(GRIS, 255), bw);
+                default -> bouton(g, f, "mv" + id, bx, by, bw, bh, t("recuperer"), l.action() && !attente, false, OR, () -> {
                     attente = true;
                     SonsUi.clic(0.7F);
                     action(ReseauHdv.RECUPERER, id);
@@ -1033,8 +1135,8 @@ public final class EcranHdv extends Screen {
             }
         }
         if (mes.size() > 6) {
-            float h = 172.67F, th = h * 6 / mes.size(), ty = 141.33F + (h - th) * defile / Math.max(1, mes.size() - 6);
-            Trace.rect(g, 582, ty, 583, ty + th, a(0xFFFFFF, 60));
+            float h = 180, th = h * 6 / mes.size(), ty = y0 + 18 + (h - th) * defile / Math.max(1, mes.size() - 6);
+            Trace.rect(g, 581.67F, ty, 583.33F, ty + th, a(0xFFFFFF, 90));
         }
     }
 }

@@ -404,7 +404,6 @@ class Ecran:
 
 
 # polices (gras, taille de l'em, espacement) : mêmes que EcranBoutique
-TITRE = (True, 13, 1.93)
 NOM_GRAND = (True, 13, 1.4)
 NOM = (True, 11, 1.3)
 BOUTON = (True, 9, 0.85)
@@ -498,10 +497,15 @@ ONGLETS = ["grades", "beta", "cles", "mes_cles", "sur_mesure"]
 
 
 def entete(e, onglet):
-    e.texte(t("titre"), M, 20, TITRE, LIGHT, maxw=200, quoi="titre")
-    e.texte(t("sous." + ONGLETS[onglet]), M, 37, TEXTE, MUTED, maxw=430, quoi="sous-titre")
+    # 23/12 : titre et croix de la charte (Ui.titre : DM Sans gras de 14 ; Ui.croix : 14 de côté)
+    e.texte(t("titre"), M, 19.15, (True, 10.75, 0), LIGHT, maxw=200, quoi="titre")
+    e.texte(t("sous." + ONGLETS[onglet]), M, 34, TEXTE, MUTED, maxw=410, quoi="sous-titre")
+    crx = GW - M - 14
+    e.rect(crx, 14, crx + 14, 28, WHITE, 10)
+    e.border(crx + 1, 15, 12, 12, WHITE, 40)
+    e.c("×", crx + 7, 21, (True, 10.75, 0), MUTED)
     cw, ch = 158, 30
-    cx, cy = GW - M - cw, 14
+    cx, cy = crx - 8 - cw, 14
     e.grad(cx, cy, cx + cw, cy + ch, GOLD, 40, GOLD, 12)
     e.border(cx, cy, cw, ch, GOLD, 110)
     e.glow(cx + 16, cy + ch / 2, 18, 15, GOLD, 60)

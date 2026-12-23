@@ -152,6 +152,12 @@ public final class Ui {
         return code != null && code.startsWith("fr");
     }
 
+    /** Nombres à l'anglaise (1,240 et 2.48) ; en français et en russe : 1 240 et 2,48. */
+    public static boolean anglais() {
+        String code = Minecraft.getInstance().getLanguageManager().getSelected();
+        return code == null || code.startsWith("en");
+    }
+
     public static MutableComponent lit(String s, ResourceLocation font) {
         return Component.literal(s).withStyle(st -> st.withFont(font));
     }
@@ -405,7 +411,7 @@ public final class Ui {
     /** Nombre avec separateur de milliers (espace fine en francais, virgule en anglais) : 12 450. */
     public static String nombre(long v) {
         String s = String.format(Locale.ROOT, "%,d", v);
-        return french() ? s.replace(',', ' ') : s;
+        return anglais() ? s : s.replace(',', ' ');
     }
 
     /** Montant avec symbole : « 12 450 $ ». */
@@ -421,13 +427,13 @@ public final class Ui {
     /** Nombre a 1 decimale (virgule en francais, point sinon) : 12,5. */
     public static String decimale(double v) {
         String s = String.format(Locale.ROOT, "%.1f", v);
-        return french() ? s.replace('.', ',') : s;
+        return anglais() ? s : s.replace('.', ',');
     }
 
     /** Ratio a 2 decimales (virgule en francais) : 2,31. */
     public static String ratio(double v) {
         String s = String.format(Locale.ROOT, "%.2f", v);
-        return french() ? s.replace('.', ',') : s;
+        return anglais() ? s : s.replace('.', ',');
     }
 
     /** Pourcentage lisible : 50, 12,5, 3,33, 0,25, 0,005 (virgule en francais). */
@@ -441,7 +447,7 @@ public final class Ui {
             s = s.replaceAll("0+$", "");
             if (s.endsWith(".")) s = s.substring(0, s.length() - 1);
         }
-        if (french()) s = s.replace('.', ',');
+        if (!anglais()) s = s.replace('.', ',');
         return s + " %";
     }
 

@@ -1103,7 +1103,7 @@
   "gui.heraliz_grades.hdv.frais": "PB tax (%s %%)",
   "gui.heraliz_grades.hdv.sans_frais": "Tax (herals: none)",
   "gui.heraliz_grades.hdv.tu_paies": "You pay",
-  "gui.heraliz_grades.hdv.solde_apres": "Balance after purchase",
+  "gui.heraliz_grades.hdv.solde_apres": "Balance after",
   "gui.heraliz_grades.hdv.attente": "Please wait…",
   "gui.heraliz_grades.hdv.ta_vente_bouton": "Your sale",
   "gui.heraliz_grades.hdv.solde_bas": "Not enough funds",
