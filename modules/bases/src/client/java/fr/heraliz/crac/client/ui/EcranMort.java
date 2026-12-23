@@ -62,6 +62,13 @@ public final class EcranMort extends EcranGroupe {
         recuA = System.currentTimeMillis();
     }
 
+    /**
+     * Cause de la mort en cours, et le joueur mort (un autre objet après la réapparition). HeraliZ (23/12, vu en vrai jeu) :
+     * Minecraft rouvre l'écran de mort sans la cause quand un coffre ouvert se ferme : la ligne restait vide.
+     */
+    private static Component derniereCause = Component.empty();
+    private static java.lang.ref.WeakReference<Object> mort = new java.lang.ref.WeakReference<>(null);
+
     private static void ouverture(ScreenEvent.Opening e) {
         if (!(e.getNewScreen() instanceof DeathScreen ds)) {
             return;
@@ -75,9 +82,13 @@ public final class EcranMort extends EcranGroupe {
             if (champHardcore.getBoolean(ds)) {
                 return;
             }
-            Object o = champCause.get(ds);
+            Object o = champCause.get(ds), moi = net.minecraft.client.Minecraft.getInstance().player;
             if (o instanceof Component cc) {
                 c = cc;
+                derniereCause = cc;
+                mort = new java.lang.ref.WeakReference<>(moi);
+            } else if (moi != null && mort.get() == moi) {
+                c = derniereCause;
             }
         } catch (RuntimeException | IllegalAccessException ex) {
             return;

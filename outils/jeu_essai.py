@@ -224,11 +224,12 @@ def preparer_serveur(d, carte, options):
     monde = demarrage_essai.preparer(d, demarrage_essai.GRAINE)
     plat = options.get("monde") == "plat"
     # la vraie carte : mêmes réglages de monde que le Ptero (pas le monde plat du démarrage d'essai)
-    # monde plat : paisible, sinon un zombie met le faux joueur à terre pendant son inscription (essai du 23/12 : 3 mesures sur 9
-    # faites couché, sans pouvoir tirer)
+    # paisible au départ, sinon un zombie met le faux joueur à terre pendant son inscription (essais du 23/12 : 3 mesures sur 9
+    # faites couché, sans pouvoir tirer ; puis une base jamais construite, joueur mort en 10 s sur la carte). Un script qui veut
+    # des zombies le dit : {"console": "difficulty normal"}
     banc_charge.proprietes(d / "server.properties", dict({"white-list": "false", "max-players": "20"},
-                                                         **({"generate-structures": "false", "difficulty": "peaceful"} if plat
-                                                            else {"level-type": "minecraft\\:normal"})))
+                                                         **({"generate-structures": "false"} if plat
+                                                            else {"level-type": "minecraft\\:normal"}), difficulty="peaceful"))
     comptes = []
     if options.get("banc"):
         jars = sorted((RACINE / "livraison" / "banc").glob("heraliz_banc-*.jar"))

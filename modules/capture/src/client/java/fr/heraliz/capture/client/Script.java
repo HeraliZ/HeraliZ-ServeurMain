@@ -72,6 +72,8 @@ import java.util.concurrent.CompletableFuture;
  *     <li>(23/12, bases) {@code {"viser": [x, y, z]}} : regarde ce point du monde ; {@code {"roue": "tenir"}} puis
  *     {@code {"roue": 0}} : la roue du plan ou du marteau (CRac) reste ouverte, puis son n-ième choix (0 = en haut, puis dans le
  *     sens des aiguilles) ; {@code {"pieces": "nom"}} : pièces de base vues par le jeu et verdict du plan, dans le journal ;</li>
+ *     <li>(23/12, écrans) {@code {"clics": 300, "nom": "clan", "ouvrir": {"commande": "clan"}, "eviter": ["dissoudre"]}} : gestes au
+ *     hasard dans un écran, erreurs dans le journal ({@link Martelage}) ;</li>
  *     <li>{@code {"capture": "nom"}} : image {@code screenshots/nom.png} et une ligne dans {@code capture/journal.txt} (classe
  *     de l'écran ouvert) ; {@code {"fermer": true}} ; {@code {"fin": true}} : le jeu se ferme.</li>
  * </ul>
@@ -118,6 +120,10 @@ final class Script {
             tenues.clear();
         }
         if (!appuis.isEmpty() && --appuiTicks <= 0) relacher(mc);
+        if (Martelage.actif()) {   // clics au hasard en cours (étape « clics »)
+            Martelage.tick(mc);
+            return;
+        }
         if (ecranAttendu != null) {
             boolean ok = mc.screen != null && mc.screen.getClass().getSimpleName().contains(ecranAttendu);
             if (!ok && attente-- > 0) return;
@@ -272,6 +278,8 @@ final class Script {
             // {"reseau": [60, 5]} : ping simulé et irrégularité (ms), réglés par outils/jeu_essai.py, qui lit cette ligne
             JsonArray a = o.getAsJsonArray("reseau");
             journal(mc, "reseau> " + a.get(0).getAsInt() + " " + (a.size() > 1 ? a.get(1).getAsInt() : 0));
+        } else if (o.has("clics")) {
+            Martelage.lancer(o, e -> jouer(mc, e), l -> journal(mc, l));
         } else if (o.has("bouton")) {
             bouton(mc, o.get("bouton").getAsString());
         } else if (o.has("onglet")) {
@@ -379,7 +387,7 @@ final class Script {
         rechargement = mc.reloadResourcePacks();
     }
 
-    private static List<AbstractWidget> widgets(Screen s) {
+    static List<AbstractWidget> widgets(Screen s) {
         List<AbstractWidget> l = new ArrayList<>();
         for (GuiEventListener g : s.children()) if (g instanceof AbstractWidget w) l.add(w);
         return l;
