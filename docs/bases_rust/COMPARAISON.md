@@ -153,15 +153,15 @@ Ces fichiers sont remis à chaque mise en ligne et lus au démarrage : il faut u
 ## 3. Liste 2 : pièces et objets qui manquent
 
 Du plus utile au moins utile. Toutes changent l'aspect du jeu : **rendu à valider par le propriétaire avant la mise en ligne**,
-avec le jeu de textures retenu. « En cours » : une autre session écrivait la pièce le 23/12 au soir, rien n'est encore livré.
+avec le jeu de textures retenu. « Faite » : codée et essayée dans le vrai jeu le 23/12 au soir, pas encore en ligne.
 
 | N° | Pièce | Ce que ça apporte en jeu | État le 23/12 | Taille | Risque | Fiche |
 |---|---|---|---|---|---|---|
-| 2.1 | **Porte de garage** ([Rust](https://rusthelp.com/items/garage-door)) et **cadre de mur** ([Rust](https://rusthelp.com/building/stone-wall-frame)) | une ouverture de 2,4 blocs ; la porte monte au lieu de tourner, donc rien ne gêne devant : c'est la porte des salles de coffres | en cours | M | moyen | 4 |
-| 2.2 | **Trappe à échelle** ([Rust](https://rusthelp.com/items/ladder-hatch)) | monter d'un étage sans perdre une case pour l'escalier ; une porte de plus à casser entre deux étages | carrée : en cours ; triangle : pas commencée | L | moyen | 5 |
-| 2.3 | **Escalier en U** ([Rust](https://rusthelp.com/building/stone-block-stair-ushape)) | on ressort au-dessus de l'entrée : plus facile à placer dans une petite base | en cours | S | faible | 6 |
-| 2.4 | **Escalier en colimaçon carré** ([Rust](https://www.rustafied.com/updates/2017/12/5/building-30-what-you-need-to-know)) | un étage dans une seule case, en tournant autour d'un poteau | en cours | M | faible | 6 |
-| 2.5 | **Muret** ([Rust](https://rusthelp.com/building/twig-wall-low)) | tirer par-dessus, border une terrasse | en cours | S | faible | 6 |
+| 2.1 | **Porte de garage** ([Rust](https://rusthelp.com/items/garage-door)) et **cadre de mur** ([Rust](https://rusthelp.com/building/stone-wall-frame)) | une ouverture de 2,4 blocs ; la porte monte au lieu de tourner, donc rien ne gêne devant : c'est la porte des salles de coffres | **faite, à valider** | M | moyen | 4 |
+| 2.2 | **Trappe à échelle** ([Rust](https://rusthelp.com/items/ladder-hatch)) | monter d'un étage sans perdre une case pour l'escalier ; une porte de plus à casser entre deux étages | carrée : **faite, à valider** ; triangle : pas commencée | L | moyen | 5 |
+| 2.3 | **Escalier en U** ([Rust](https://rusthelp.com/building/stone-block-stair-ushape)) | on ressort au-dessus de l'entrée : plus facile à placer dans une petite base | **faite, à valider** | S | faible | 6 |
+| 2.4 | **Escalier en colimaçon carré** ([Rust](https://www.rustafied.com/updates/2017/12/5/building-30-what-you-need-to-know)) | un étage dans une seule case, en tournant autour d'un poteau | **faite, à valider** | M | faible | 6 |
+| 2.5 | **Muret** ([Rust](https://rusthelp.com/building/twig-wall-low)) | tirer par-dessus, border une terrasse | **faite, à valider** | S | faible | 6 |
 | 2.6 | **Marches de fondation** ([Rust](https://www.rustafied.com/updates/2017/12/5/building-30-what-you-need-to-know)) | entrer dans une base posée haut ; notre rampe d'un demi-étage le fait déjà | pas commencé | M | faible | 6 |
 | 2.7 | **Murs extérieurs hauts et portail** ([mur](https://wiki.rustclash.com/item/high-external-stone-wall), [portail](https://wiki.rustclash.com/item/high-external-stone-gate)) | une cour devant la base, qui éloigne les raids des portes | pas commencé | L | élevé | non |
 | 2.8 | **Volets** ([Rust](https://wiki.rustclash.com/item/wood-shutters)) ou **meurtrière** ([Rust](https://wiki.rustclash.com/item/metal-horizontal-embrasure)) | tirer à couvert depuis une fenêtre | pas commencé | M | moyen | non |
