@@ -324,8 +324,8 @@ Rien de tout cela n'a été testé en jeu.
   HzButton). Infobulle du kit d'interface corrigée aussi dans le kit de référence (`noyau`), recopié par
   `outils/copier_kit_ui.py`.
 - Nouveaux aperçus « rien ne déborde » : `modules/boutique/outils/apercu_staff.py` (panel du staff) et
-  `modules/bases/outils/apercu_mort.py` (écran de mort), en plus de ceux de la boutique, des caisses et de la Table
-  d'armurier.
+  `apercu_mort.py` (écran de mort ; retiré le 23/12, l'écran a été refait), en plus de ceux de la boutique, des caisses et
+  de la Table d'armurier.
 - Reste (chantier à part) : beaucoup d'anciens écrans agrandissent encore leurs textes avec `pose().scale` au lieu d'une
   police à la bonne taille (règle des interfaces) : `Ui.gros` / `Ui.tile` des kits, carte du monde (`Texte`), roue des
   frappes, HUD des matchs, quêtes (dialogue, journal, marchand, radio), atelier d'arme, emotes, joueur à terre.

@@ -4,7 +4,6 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import fr.heraliz.crac.Config;
 import fr.heraliz.crac.block.entity.ClaimBlockEntity;
 import fr.heraliz.crac.claim.UpkeepResource;
-import fr.heraliz.crac.client.kit.Pictos;
 import fr.heraliz.crac.client.kit.Textes;
 import fr.heraliz.crac.menu.ClaimUpkeepMenu;
 import fr.heraliz.noyau.client.kit.Anim;
@@ -14,6 +13,7 @@ import fr.heraliz.noyau.client.kit.EcranConteneurVerre;
 import fr.heraliz.noyau.client.kit.Formes;
 import fr.heraliz.noyau.client.kit.InventaireVerre;
 import fr.heraliz.noyau.client.kit.Palette;
+import fr.heraliz.noyau.client.kit.Pictogrammes;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -129,7 +129,7 @@ public class ClaimUpkeepScreen extends EcranConteneurVerre<ClaimUpkeepMenu> {
         if (this.minutesVues < 0) {
             Formes.coche(vc, m, ix + 4.5F, y + RESTE_CY, 8F, 1.4F, entree, clair);
         } else {
-            Pictos.horloge(vc, m, ix + 4.5F, y + RESTE_CY, 9.5F, clair);
+            Pictogrammes.centrer(vc, m, Pictogrammes.HORLOGE, ix + 4.5F, y + RESTE_CY, 11F, clair);
         }
         g.flush();
 

@@ -9,7 +9,7 @@ import org.joml.Matrix4f;
  * d'œil) : dessinés en formes sur une grille de 16 x 16, bords adoucis d'un pixel d'écran, donc nets à toutes les tailles
  * et à toutes les échelles (la planche d'icônes en images de 16 points sortait pixelisée). Rien n'est chargé ni alloué.
  * <p>
- * {@link #dessiner} vide le tampon des formes une fois à la fin. Couleur opaque conseillée : les parties d'un dessin se
+ * {@link #dessiner} vide le tampon des formes une fois à la fin ({@link #centrer} non). Couleur opaque conseillée : les parties d'un dessin se
  * recouvrent. Les trous (yeux du crâne, serrure…) prennent la couleur du verre.
  */
 public final class Pictogrammes {
@@ -18,7 +18,8 @@ public final class Pictogrammes {
 
     public static final int MEMBRES = 0, CRANE = 1, VISEUR = 2, DRAPEAU = 3, PIECE = 4, HORLOGE = 5, COEUR = 6, ETOILE = 7, COUPE = 8,
             CADENAS = 9, COCHE = 10, SUITE = 11, PLUS = 12, LISTE = 13, ECLAIR = 14, LOUPE = 15, COFFRE = 16, BOUCLIER = 17, REPERE = 18,
-            RECYCLER = 19, SAC = 20, CADEAU = 21, HAUT = 22, BAS = 23, RETIRER = 24, ALERTE = 25, COURONNE = 26, CLE = 27, NOMBRE = 28;
+            RECYCLER = 19, SAC = 20, CADEAU = 21, HAUT = 22, BAS = 23, RETIRER = 24, ALERTE = 25, COURONNE = 26, CLE = 27, PORTE = 28, MARTEAU = 29,
+            BOUCLIER_FENDU = 30, NOMBRE = 31;
 
     private static final int TROU = Palette.argb(Palette.VERRE, 255);
     /** Pentagone étoilé (rayon 6,6 et 2,9, centre 8 ; 8,6), calculé une fois. */
@@ -41,9 +42,19 @@ public final class Pictogrammes {
 
     /** Dessine le pictogramme dans le carré de côté {@code taille} dont le coin haut gauche est (x, y). */
     public static void dessiner(GuiGraphics g, int picto, float x, float y, float taille, int argb) {
+        tracer(Formes.tampon(g), g.pose().last().pose(), picto, x, y, taille, argb);
+        g.flush();
+    }
+
+    /** Pareil, centré en (cx, cy) et sans vider le tampon : pour les listes, avec les autres formes de l'écran. */
+    public static void centrer(VertexConsumer tampon, Matrix4f pose, int picto, float cx, float cy, float taille, int argb) {
+        tracer(tampon, pose, picto, cx - taille / 2f, cy - taille / 2f, taille, argb);
+    }
+
+    private static void tracer(VertexConsumer tampon, Matrix4f pose, int picto, float x, float y, float taille, int argb) {
         if ((argb >>> 24) == 0 || taille <= 0f) return;
-        vc = Formes.tampon(g);
-        m = g.pose().last().pose();
+        vc = tampon;
+        m = pose;
         ox = x;
         oy = y;
         k = taille / 16f;
@@ -227,11 +238,42 @@ public final class Pictogrammes {
                 trait(7.4f, 8.6f, 13f, 3f, 1.7f);
                 trait(11f, 5f, 13.2f, 7.2f, 1.7f);
             }
+            case PORTE -> {
+                // cadre, battant entrouvert moins vif, poignée
+                rect(2.56f, 0.32f, 4.16f, 15.68f);
+                rect(4.16f, 0.32f, 13.44f, 1.92f);
+                rect(11.84f, 1.92f, 13.44f, 15.68f);
+                c = attenuer(argb, 0.55f);
+                quatre(4.16f, 1.92f, 4.16f, 15.68f, 9.28f, 16.32f, 9.28f, 3.52f);
+                c = argb;
+                disque(8f, 8.8f, 0.88f);
+            }
+            case MARTEAU -> {
+                c = attenuer(argb, 0.75f);
+                trait(2.4f, 13.9f, 10.24f, 6.08f, 2.08f);
+                c = argb;
+                trait(5.6f, 2.4f, 13.9f, 10.7f, 3.84f);
+            }
+            case BOUCLIER_FENDU -> {
+                quatre(8f, 1.4f, 2.6f, 3.4f, 2.6f, 8f, 8f, 8f);
+                quatre(2.6f, 8f, 4.4f, 11.8f, 8f, 14.6f, 8f, 8f);
+                c = attenuer(argb, 0.7f);
+                quatre(8f, 1.4f, 8f, 8f, 13.4f, 8f, 13.4f, 3.4f);
+                quatre(13.4f, 8f, 8f, 8f, 8f, 14.6f, 11.6f, 11.8f);
+                c = TROU;
+                trait(9.7f, 1.3f, 6.8f, 6.7f, 1.2f);
+                trait(6.8f, 6.7f, 9.3f, 8.8f, 1.2f);
+                trait(9.3f, 8.8f, 7.3f, 14.6f, 1.2f);
+            }
             default -> {
             }
         }
-        g.flush();
         vc = null;
+    }
+
+    /** Couleur moins opaque (parties en retrait d'un dessin). */
+    private static int attenuer(int argb, float part) {
+        return Palette.argb(argb & 0xFFFFFF, Math.round((argb >>> 24) * part));
     }
 
     // ------------------------------------------------------------------ formes sur la grille

@@ -5,7 +5,6 @@ import fr.heraliz.crac.Config;
 import fr.heraliz.crac.block.entity.ClaimBlockEntity;
 import fr.heraliz.crac.client.group.GroupManageScreen;
 import fr.heraliz.crac.client.kit.HzField;
-import fr.heraliz.crac.client.kit.Pictos;
 import fr.heraliz.crac.client.kit.SonsUi;
 import fr.heraliz.crac.client.kit.Textes;
 import fr.heraliz.crac.client.kit.Ui;
@@ -17,6 +16,7 @@ import fr.heraliz.noyau.client.kit.Echelle;
 import fr.heraliz.noyau.client.kit.FondVerre;
 import fr.heraliz.noyau.client.kit.Formes;
 import fr.heraliz.noyau.client.kit.Palette;
+import fr.heraliz.noyau.client.kit.Pictogrammes;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -415,9 +415,9 @@ public class EcranAccesBase extends Screen {
 
     private static void picto(VertexConsumer vc, Matrix4f m, int droit, float cx, float cy, float t, int c) {
         switch (droit) {
-            case 0 -> Pictos.porte(vc, m, cx, cy, t, c);
-            case 1 -> Pictos.coffre(vc, m, cx, cy, t, c);
-            default -> Pictos.marteau(vc, m, cx, cy, t, c);
+            case 0 -> Pictogrammes.centrer(vc, m, Pictogrammes.PORTE, cx, cy, t, c);
+            case 1 -> Pictogrammes.centrer(vc, m, Pictogrammes.COFFRE, cx, cy, t * 1.3F, c);
+            default -> Pictogrammes.centrer(vc, m, Pictogrammes.MARTEAU, cx, cy, t, c);
         }
     }
 
@@ -463,9 +463,9 @@ public class EcranAccesBase extends Screen {
         VertexConsumer vc = Formes.tampon(g);
         Matrix4f m = g.pose().last().pose();
         tuile(vc, m, x, y + T1, LARGE, TH, cProt);
-        Pictos.bouclier(vc, m, x + 24, y + T1 + TH / 2F, 26F, Palette.argb(cProt, 255), !protegee);
+        Pictogrammes.centrer(vc, m, protegee ? Pictogrammes.BOUCLIER : Pictogrammes.BOUCLIER_FENDU, x + 24, y + T1 + TH / 2F, 30F, Palette.argb(cProt, 255));
         tuile(vc, m, x, y + T2, LARGE, TH, cEnt);
-        Pictos.horloge(vc, m, x + 24, y + T2 + TH / 2F, 24F, Palette.argb(cEnt, 255));
+        Pictogrammes.centrer(vc, m, Pictogrammes.HORLOGE, x + 24, y + T2 + TH / 2F, 28F, Palette.argb(cEnt, 255));
         if (connu) {
             float part = minutes < 0 ? 1F : (float) Math.min(1.0, minutes / Math.max(1.0, Config.upkeepHours.get() * 60.0));
             float jx = x + 46, jl = LARGE - 46 - 10, jy = y + T2 + TH - 9;

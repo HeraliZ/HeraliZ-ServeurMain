@@ -10,9 +10,6 @@ secours : dans l'interface, chaque lettre est retracée à la finesse exacte de 
 planche x8 réduite par la carte graphique rendait les petits textes pixelisés) ; la planche x8 lissée sert encore au texte
 tourné, animé ou dessiné dans le monde.
 
-Gardées telles quelles (EXCLUES) : les polices de la fiche `/base info` de CRac, réglées à la main pour son échelle non
-entière (oversample 3), la référence de netteté.
-
 Contrôle aussi que chaque espace de noms qui a des polices est dans `NOS_ESPACES` de
 `modules/interface/.../client/PolicesNettes.java` (sinon ses lettres ne seraient pas lissées).
 """
@@ -23,7 +20,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 OVERSAMPLE = 8.0
-EXCLUES = {"crac/font/ui_fiche.json", "crac/font/ui_fiche_gros.json", "crac/font/ui_fiche_mini.json"}
 POLICES_NETTES = ROOT / "modules/interface/src/main/java/fr/heraliz/interfaces/client/PolicesNettes.java"
 
 
@@ -48,8 +44,6 @@ def main():
     for p in polices():
         espace = p.parent.parent.name
         espaces.add(espace)
-        if f"{espace}/font/{p.name}" in EXCLUES:
-            continue
         donnees = json.loads(p.read_text(encoding="utf-8"))
         modifs = []
         for f in donnees.get("providers", []):

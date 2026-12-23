@@ -17,6 +17,10 @@ import fr.heralisz.camo.client.kit.SonsUi;
 import fr.heralisz.camo.client.kit.Ui;
 import fr.heralisz.camo.decor.client.RefitDecorTab;
 import fr.heralisz.camo.knife.KnifeSkins;
+import fr.heraliz.noyau.client.kit.Anim;
+import fr.heraliz.noyau.client.kit.CaseVerre;
+import fr.heraliz.noyau.client.kit.Formes;
+import fr.heraliz.noyau.client.kit.Pictogrammes;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -29,7 +33,6 @@ import net.minecraft.world.item.ItemStack;
 import org.slf4j.Logger;
 
 import javax.annotation.Nullable;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
@@ -46,6 +49,10 @@ import java.util.Locale;
  * 18/11 (demande du propriétaire : moins de texte, l'écran est intuitif) : croix « × » au lieu de « Échap Fermer », plus
  * de phrases d'aide ni de pieds de panneau dans les onglets ; restent les noms, valeurs, états, erreurs et la mise en
  * garde avant une pose définitive. Les précisions restent dans les infobulles.
+ * <p>
+ * 23/12 (charte des interfaces) : l'arme est entière et au centre du regard. Plus de panneaux sur les côtés (celui de
+ * gauche cachait le canon) : ce qu'on choisit tient en bandes sous les onglets ({@link #HAUT}), ce que ça change en bas ;
+ * entre les deux, l'arme seule, sans bords assombris. En-tête des autres écrans : nom de l'arme, onglets soulignés, croix.
  */
 public final class AtelierArme extends GunRefitScreen {
    private static final Logger LOG = LogUtils.getLogger();
@@ -94,7 +101,10 @@ public final class AtelierArme extends GunRefitScreen {
    private String signature = "";
    // en-tête, calculé à la construction
    private String nomArme = "", calibre = "";
-   private int barreX, barreW;
+   private float calibreX;
+   /** Trait sous l'onglet : où il doit être, où il est (il glisse, temps réel ; -1 : à poser tout de suite). */
+   private float ongletX, ongletW, traitX = -1, traitW;
+   private final Anim.Horloge horloge = new Anim.Horloge();
 
    public AtelierArme() {
       super();
@@ -152,9 +162,18 @@ public final class AtelierArme extends GunRefitScreen {
       this.rebuildWidgets();
    }
 
-   /** Haut du bandeau du bas (caractéristiques, confirmation) : les panneaux s'arrêtent 8 px au-dessus. */
-   int basPanneaux(int hauteurBandeau) {
-      return this.height - 14 - hauteurBandeau - 8;
+   /** Marge des bords de l'écran, haut des bandes de chaque onglet (sous le filet des onglets), bord du bas. */
+   static final int MARGE = 16, HAUT = 50, BAS = 8;
+
+   /** Largeur utile, entre les marges. */
+   int libre() {
+      return this.width - 2 * MARGE;
+   }
+
+   /** Couleur du nom d'un objet : sa rareté (charte), sinon celle du texte. */
+   static int couleurNom(ItemStack s) {
+      int c = CaseVerre.couleurRarete(s);
+      return c < 0 ? Ui.TEXT : Ui.mix(c, 0xFFFFFF, 0.25f);
    }
 
    /** Les couteaux ont leurs finitions de lame : pas d'onglet Camo. */
@@ -205,76 +224,56 @@ public final class AtelierArme extends GunRefitScreen {
       if (this.onglet != Onglet.PERSO) RefitDecorTab.arreter();
       if (this.onglet != Onglet.CAMO) RefitSkinTab.preview = null;
 
-      // sans codes de couleur « § » : le titre et la pastille sont dessinés lettre par lettre (« EBALLE DE 7.62X39MM »)
-      this.nomArme = TableArmurier.brut(gun.getHoverName().getString());
       GunData data = TimelessAPI.getCommonGunIndex(iGun.getGunId(gun)).map(CommonGunIndex::getGunData).orElse(null);
-      this.calibre = data == null ? "" : TimelessAPI.getClientAmmoIndex(data.getAmmoId()).map(ClientAmmoIndex::getName)
-         .map(n -> TableArmurier.brut(Component.translatable(n).getString())).orElse("");
 
-      // barre d'onglets, au centre en haut
-      List<Onglet> onglets = new ArrayList<>();
-      for (Onglet o : Onglet.values()) {
-         if (o != Onglet.CAMO || camoPossible(gun)) onglets.add(o);
-      }
-      int[] largeurs = new int[onglets.size()];
-      int total = 0;
-      for (int i = 0; i < onglets.size(); i++) {
-         largeurs[i] = (int) Ui.spacedWidth(this.font, tr("onglet." + onglets.get(i).cle).toUpperCase(Locale.ROOT), Ui.SMALL, 1.4f) + 20;
-         total += largeurs[i];
-      }
-      this.barreW = total + 4;
-      this.barreX = (this.width - this.barreW) / 2;
-      int x = this.barreX + 2;
-      for (int i = 0; i < onglets.size(); i++) {
-         Onglet o = onglets.get(i);
-         int w = largeurs[i];
-         this.addRenderableWidget(new Zone(x, 12, w, 17, (g, z, mx, my, pt) -> this.dessinerOnglet(g, z, o), () -> this.changerOnglet(o), null));
-         x += w;
-      }
-
-      // mode de tir (cliquable s'il y en a plusieurs) et fermeture
+      // à droite de l'en-tête : croix, mode de tir (cliquable s'il y en a plusieurs), puis « Décharger » s'il y a des balles
+      int droite = this.width - 8 - Ui.CROIX;
+      this.addRenderableWidget(new Zone(droite, 8, Ui.CROIX, Ui.CROIX, (g, z, mx, my, pt) -> Ui.croix(g, this.font, z.getX(), z.getY(), z.survol()), this::onClose, null));
+      droite -= 8;
       FireMode mode = iGun.getFireMode(gun);
       boolean plusieurs = data != null && data.getFireModeSet() != null && data.getFireModeSet().size() > 1;
       String texteMode = tr("mode", tr("mode." + mode.name().toLowerCase(Locale.ROOT)));
-      int cx = 16;
-      if (!this.calibre.isEmpty()) {
-         this.calibre = Dessins.couperEspace(this.font, this.calibre, Ui.SMALL, 0.6f, 110);
-         cx += Dessins.largeurChip(this.font, this.calibre) + 5;
-      }
-      int mw = Dessins.largeurChip(this.font, texteMode) + (plusieurs ? 10 : 0);
-      this.addRenderableWidget(new Zone(cx, 38, mw, 11, (g, z, mx, my, pt) -> {
-         // pastille « MODE : AUTO » (avec la flèche de changement quand l'arme a plusieurs modes)
-         int c = plusieurs ? Ui.accent() : Ui.MUTED;
-         boolean survol = plusieurs && z.survol();
-         int zx = z.getX(), zy = z.getY(), zw = z.getWidth();
-         Ui.soft(g, zx, zy, zw, 11, Ui.argb(c, survol ? 56 : 34));
-         Ui.softOutline(g, zx + 1, zy + 1, zw - 2, 9, Ui.argb(c, survol ? 170 : 90));
-         int texte = Ui.argb(Ui.mix(c, 0xFFFFFF, survol ? 0.6f : 0.3f), 255);
-         Ui.spaced(g, this.font, texteMode, Ui.SMALL, zx + 5, zy + 2.5f, texte, 0.6f);
-         if (plusieurs) Dessins.cycle(g, zx + zw - 11, zy + 3, texte);
-         if (survol) this.infobulle = List.of(trc("mode_aide"));
+      int mw = this.largeurBouton(texteMode) + (plusieurs ? 12 : 0);
+      droite -= mw;
+      this.addRenderableWidget(new Zone(droite, 8, mw, Ui.CROIX, (g, z, mx, my, pt) -> {
+         int c = this.dessinerBouton(g, z, texteMode, plusieurs);
+         if (plusieurs) Pictogrammes.dessiner(g, Pictogrammes.RECYCLER, z.getX() + z.getWidth() - 15, z.getY() + 2, 10, c);
+         if (plusieurs && z.survol()) this.infobulle = List.of(trc("mode_aide"));
       }, plusieurs ? this::changerMode : null, null));
-
-      // décharger (balles rendues à l'inventaire, chargeur gardé, vide) : seulement s'il y a des balles
+      // décharger : balles rendues à l'inventaire, chargeur gardé, vide
       boolean charge = iGun.getCurrentAmmoCount(gun) > 0 || iGun.hasBulletInBarrel(gun);
       if (charge && !iGun.useDummyAmmo(gun) && !iGun.useInventoryAmmo(gun)) {
          String texteDech = tr("decharger");
-         int dw = Dessins.largeurChip(this.font, texteDech);
-         this.addRenderableWidget(new Zone(cx + mw + 5, 38, dw, 11, (g, z, mx, my, pt) -> {
-            boolean survol = z.survol();
-            int zx = z.getX(), zy = z.getY(), zw = z.getWidth();
-            int c = Ui.accent();
-            Ui.soft(g, zx, zy, zw, 11, Ui.argb(c, survol ? 56 : 34));
-            Ui.softOutline(g, zx + 1, zy + 1, zw - 2, 9, Ui.argb(c, survol ? 170 : 90));
-            Ui.spaced(g, this.font, texteDech, Ui.SMALL, zx + 5, zy + 2.5f, Ui.argb(Ui.mix(c, 0xFFFFFF, survol ? 0.6f : 0.3f), 255), 0.6f);
-            if (survol) this.infobulle = List.of(trc("decharger_aide"));
+         int dw = this.largeurBouton(texteDech);
+         droite -= dw + 5;
+         this.addRenderableWidget(new Zone(droite, 8, dw, Ui.CROIX, (g, z, mx, my, pt) -> {
+            this.dessinerBouton(g, z, texteDech, true);
+            if (z.survol()) this.infobulle = List.of(trc("decharger_aide"));
          }, this::decharger, null));
       }
 
-      // fermeture : croix « × » des écrans du clan (18/11 : plus de touche « Échap » dessinée)
-      this.addRenderableWidget(new Zone(this.width - 16 - 15, 13, 15, 14, (g, z, mx, my, pt) ->
-         Ui.centre(g, this.font, Ui.lit("×", Ui.BOLD), Ui.BOLD, z.getX() + 7.5f, z.getY() + 7f, Ui.argb(z.survol() ? Ui.TEXT : Ui.MUTED, 255)),
-         this::onClose, null));
+      // titre : nom de l'arme (sans codes de couleur « § » : dessinés lettre par lettre, ils laisseraient leur lettre), calibre
+      int place = droite - 12 - MARGE;
+      this.nomArme = Ui.ellipsis(this.font, TableArmurier.brut(gun.getHoverName().getString()), Ui.TITRE, place);
+      this.calibreX = MARGE + this.font.width(Ui.lit(this.nomArme, Ui.TITRE)) + 9;
+      String cal = data == null ? "" : TimelessAPI.getClientAmmoIndex(data.getAmmoId()).map(ClientAmmoIndex::getName)
+         .map(n -> TableArmurier.brut(Component.translatable(n).getString())).orElse("");
+      float reste = MARGE + place - this.calibreX;
+      this.calibre = cal.isEmpty() || reste < 40 ? "" : Dessins.couperEspace(this.font, cal, Ui.SMALL, 0.8f, reste);
+
+      // onglets, sous le titre
+      int x = MARGE;
+      for (Onglet o : Onglet.values()) {
+         if (o == Onglet.CAMO && !camoPossible(gun)) continue;
+         float w = Ui.spacedWidth(this.font, tr("onglet." + o.cle).toUpperCase(Locale.ROOT), Ui.SMALL, 1.1f);
+         if (o == this.onglet) {
+            this.ongletX = x;
+            this.ongletW = w;
+         }
+         int zw = (int) Math.ceil(w) + 16;
+         this.addRenderableWidget(new Zone(x - 8, 29, zw, 16, (g, z, mx, my, pt) -> this.dessinerOnglet(g, z, o), () -> this.changerOnglet(o), null));
+         x += zw;
+      }
 
       this.partie().construire();
       this.signature = this.signatureActuelle();
@@ -383,34 +382,46 @@ public final class AtelierArme extends GunRefitScreen {
    }
 
    // ------------------------------------------------------------------ dessin
-   /** Bords assombris : l'arme au centre reste nette, les panneaux se lisent sur les côtés. */
+   /** Haut et bas assombris derrière les textes ; le milieu et les côtés restent à l'arme. */
    private void vignette(GuiGraphics g) {
-      int w = this.width, h = this.height;
-      Dessins.bandeVerticale(g, 0, Math.min(230, w / 3), h, 150, true);
-      Dessins.bandeVerticale(g, w - Math.min(250, w / 3), w, h, 160, false);
-      g.fillGradient(0, 0, w, 60, Ui.argb(0, 130), Ui.argb(0, 0));
-      g.fillGradient(0, h - 100, w, h, Ui.argb(0, 0), Ui.argb(0, 160));
+      g.fillGradient(0, 0, this.width, 70, Ui.argb(0, 170), Ui.argb(0, 0));
+      g.fillGradient(0, this.height - 80, this.width, this.height, Ui.argb(0, 0), Ui.argb(0, 130));
    }
 
    private void entete(GuiGraphics g) {
-      Ui.spaced(g, this.font, tr("titre"), Ui.SMALL, 16, 12, Ui.argb(Ui.MUTED, 255), 1.4f);
-      float max = (this.barreX - 24 - 16) / 1.45f;
-      Dessins.titre(g, this.font, Dessins.couperEspace(this.font, this.nomArme, Ui.BOLD, 0.9f, max), Ui.BOLD, 16, 21, 1.45f,
-         Ui.argb(Ui.TEXT, 255), 0.9f);
-      if (!this.calibre.isEmpty()) Ui.chip(g, this.font, this.calibre, 16, 38, Ui.MUTED);
-      Ui.glass(g, this.barreX, 10, this.barreW, 21, 170);
+      Ui.titre(g, this.font, this.nomArme, MARGE, 9);
+      // même ligne de base que le titre (capitales de 14 au-dessus, de 9 pour le calibre)
+      if (!this.calibre.isEmpty()) Ui.spacedMilieu(g, this.font, this.calibre, Ui.SMALL, this.calibreX, 16.2f, Ui.argb(Ui.MUTED, 255), 0.8f);
+      g.fill(MARGE, 45, this.width - MARGE, 46, Ui.argb(0xFFFFFF, 30));
+      float dt = this.horloge.dt();
+      if (this.traitX < 0) {
+         this.traitX = this.ongletX;
+         this.traitW = this.ongletW;
+      } else {
+         this.traitX = Anim.lisser(this.traitX, this.ongletX, dt, 22f);
+         this.traitW = Anim.lisser(this.traitW, this.ongletW, dt, 22f);
+      }
+      Formes.rect(Formes.tampon(g), g.pose().last().pose(), this.traitX, 44, this.traitX + this.traitW, 46, Ui.argb(Ui.accent(), 255));
+      g.flush();
    }
 
    private void dessinerOnglet(GuiGraphics g, Zone z, Onglet o) {
-      boolean actif = o == this.onglet;
+      int c = o == this.onglet ? 0xFFFFFF : z.survol() ? Ui.TEXT : Ui.MUTED;
+      Ui.spacedMilieu(g, this.font, tr("onglet." + o.cle), Ui.SMALL, z.getX() + 8, 36.5f, Ui.argb(c, 255), 1.1f);
+   }
+
+   private int largeurBouton(String texte) {
+      return (int) Math.ceil(Ui.spacedWidth(this.font, texte.toUpperCase(Locale.ROOT), Ui.SMALL, 0.7f)) + 14;
+   }
+
+   /** Bouton de l'en-tête, en contour, de la hauteur de la croix ; sans action, un simple cadre gris. Rend la couleur du texte. */
+   private int dessinerBouton(GuiGraphics g, Zone z, String texte, boolean action) {
+      boolean survol = action && z.survol();
       int x = z.getX(), y = z.getY(), w = z.getWidth(), h = z.getHeight();
-      if (actif) {
-         Ui.soft(g, x, y, w, h, Ui.argb(0xFFFFFF, 16));
-         g.fill(x + 8, y + h - 2, x + w - 8, y + h - 1, Ui.argb(Ui.accent(), 230));
-      } else if (z.survol()) {
-         Ui.soft(g, x, y, w, h, Ui.argb(0xFFFFFF, 8));
-      }
-      int c = actif ? Ui.TEXT : z.survol() ? Ui.mix(Ui.MUTED, Ui.TEXT, 0.5f) : Ui.MUTED;
-      Ui.spaced(g, this.font, tr("onglet." + o.cle), Ui.SMALL, x + 10, y + 5.5f, Ui.argb(c, 255), 1.4f);
+      Ui.soft(g, x, y, w, h, Ui.argb(0xFFFFFF, survol ? 30 : action ? 14 : 6));
+      Ui.softOutline(g, x + 1, y + 1, w - 2, h - 2, Ui.argb(0xFFFFFF, survol ? 130 : action ? 56 : 24));
+      int c = Ui.argb(survol ? 0xFFFFFF : action ? Ui.TEXT : Ui.MUTED, 255);
+      Ui.spacedMilieu(g, this.font, texte, Ui.SMALL, x + 7, y + h / 2f, c, 0.7f);
+      return c;
    }
 }

@@ -1,13 +1,13 @@
 package fr.heraliz.crac.client.ui;
 
 import fr.heraliz.crac.client.group.EcranGroupe;
-import fr.heraliz.crac.client.kit.Pictos;
 import fr.heraliz.crac.client.kit.Textes;
 import fr.heraliz.crac.network.C2SReapparition;
 import fr.heraliz.crac.network.NetworkHandler;
 import fr.heraliz.crac.network.S2CReapparition;
 import fr.heraliz.noyau.client.kit.Anim;
 import fr.heraliz.noyau.client.kit.Formes;
+import fr.heraliz.noyau.client.kit.Pictogrammes;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.lang.reflect.Field;
 import net.minecraft.client.gui.GuiGraphics;
@@ -203,9 +203,9 @@ public final class EcranMort extends EcranGroupe {
         VertexConsumer vc = Formes.tampon(g);
         int c = a(possible ? teinte : PALE, possible ? 255 : 150);
         if (i == 0) {
-            Pictos.joueurs(vc, g.pose().last().pose(), x + 19, y + 21, 18, c);
+            Pictogrammes.centrer(vc, g.pose().last().pose(), Pictogrammes.MEMBRES, x + 19, y + 21, 19, c);
         } else {
-            Pictos.porte(vc, g.pose().last().pose(), x + 19, y + 21, 18, c);
+            Pictogrammes.centrer(vc, g.pose().last().pose(), Pictogrammes.PORTE, x + 19, y + 21, 18, c);
         }
         g.flush();
         float tx = x + 35, tw = w - 35 - 8;

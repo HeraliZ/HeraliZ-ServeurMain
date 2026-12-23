@@ -29,8 +29,9 @@ import java.util.regex.Pattern;
  * Caractéristiques de l'arme tenue, avec ses accessoires, et ce que changerait l'accessoire choisi. Les chiffres sont ceux
  * des diagrammes de TaCZ (mêmes calculs), sauf les dégâts : ceux contre un joueur (armes.DegatsJoueurs, réglage du
  * serveur). 14/10 : onze caractéristiques (dégâts, cadence, portée, chargeur, dispersion au jugé et en visée, recul
- * vertical et horizontal, temps de visée, poids, vitesse des balles) sur 4 colonnes, et l'effet chiffré de chaque
- * accessoire sur l'arme ({@link #effets}).
+ * vertical et horizontal, temps de visée, poids, vitesse des balles), et l'effet chiffré de chaque accessoire sur l'arme
+ * ({@link #effets}). 23/12 : en deux blocs, la puissance à gauche et la tenue en main à droite : l'arme et son chargeur
+ * restent visibles entre les deux.
  */
 final class Stats {
    /** Fin des clés de titre des diagrammes de TaCZ (gui.tacz.gun_refit.property_diagrams.*), dans l'ordre affiché. */
@@ -38,7 +39,10 @@ final class Stats {
       "pitch", "yaw", "ads", "weight", "ammo_speed"};
    /** Chargeur : pas un diagramme de TaCZ, lu à part (AttachmentDataUtils). */
    private static final String CAPACITE = "ammo_capacity";
-   static final int COLONNES = 4, RANGEES = 3;
+   /** Les deux blocs : ce que fait la balle, comment l'arme se tient. */
+   static final List<String> PUISSANCE = List.of("damage", "rpm", "effective_range", CAPACITE, "ammo_speed"),
+      TENUE = List.of("pitch", "yaw", "hipfire_inaccuracy", "aim_inaccuracy", "ads", "weight");
+   static final int COLONNES = 2, RANGEES = 3, RANG_H = 18, HAUTEUR = RANGEES * RANG_H + 8;
    private static final Pattern NOMBRE = Pattern.compile("-?\\d+(?:[.,]\\d+)?");
 
    /** Une caractéristique : barre (0..1) avant et après, valeur affichée, écart avec l'accessoire choisi. */
@@ -191,49 +195,49 @@ final class Stats {
    }
 
    // ------------------------------------------------------------------ dessin
-   /** Panneau « Caractéristiques » : 4 colonnes, 3 rangées ; {@code avec} = nom de l'accessoire choisi (ou null). */
-   static void dessiner(GuiGraphics g, Font font, List<Ligne> lignes, @Nullable String avec, int x, int y, int w, int h, int accent) {
-      Ui.glass(g, x, y, w, h);
-      String titre = Component.translatable("gui.heralisz_camo.atelier.stats").getString();
-      Ui.spaced(g, font, titre, Ui.SMALL, x + 12, y + 9, Ui.argb(Ui.MUTED, 255), 1.0f);
-      int tw = (int) Ui.spacedWidth(font, titre.toUpperCase(Locale.ROOT), Ui.SMALL, 1.0f);
-      int filetFin = x + w - 12;
-      if (avec != null) {
-         String t = Component.translatable("gui.heralisz_camo.atelier.avec", avec).getString();
-         t = Dessins.couperEspace(font, t, Ui.SMALL, 0.8f, w / 2f - 12);
-         float aw = Ui.spacedWidth(font, t.toUpperCase(Locale.ROOT), Ui.SMALL, 0.8f);
-         Ui.spacedRight(g, font, t, Ui.SMALL, x + w - 12, y + 9, Ui.argb(accent, 255), 0.8f);
-         filetFin = (int) (x + w - 12 - aw - 8);
-      }
-      Ui.hairline(g, x + 12 + tw + 8, filetFin, y + 13, 0xFFFFFF, 40, false, true);
-      if (lignes.isEmpty()) {
-         Ui.centered(g, font, Ui.tr(Ui.SMALL, "gui.heralisz_camo.atelier.stats_aucune"), x + w / 2f, y + h / 2f, Ui.argb(Ui.FAINT, 255));
-         return;
-      }
-      int colW = (w - 24 - 12 * (COLONNES - 1)) / COLONNES;
-      for (int i = 0; i < Math.min(COLONNES * RANGEES, lignes.size()); i++) {
-         Ligne l = lignes.get(i);
-         int cx = x + 12 + (i % COLONNES) * (colW + 12);
-         int cy = y + 22 + (i / COLONNES) * 17;
-         float droite = cx + colW;
-         if (l.ecart() != null) {
-            Component e = Ui.lit(l.ecart(), Ui.SMALL);
-            Ui.right(g, font, e, droite, cy + 1, Ui.argb(l.mieux() ? Ui.OK : Ui.DANGER, 255));
-            droite -= font.width(e) + 4;
+   /**
+    * Un bloc de caractéristiques ({@code cles}, dans cet ordre), sur 2 colonnes et 3 rangées. Avec un accessoire choisi, ce qui
+    * change montre son écart en vert (mieux) ou en rouge (moins bien), à côté de la valeur s'il y a la place, sinon à sa place.
+    */
+   static void dessiner(GuiGraphics g, Font font, List<Ligne> lignes, List<String> cles, int x, int y, int w) {
+      Ui.glass(g, x, y, w, HAUTEUR);
+      int colW = (w - 20 - 14) / COLONNES, k = 0;
+      for (String cle : cles) {
+         Ligne l = null;
+         for (Ligne m : lignes) {
+            if (m.cle().equals(cle)) l = m;
          }
+         if (l == null) continue;
+         int cx = x + 10 + (k % COLONNES) * (colW + 14), cy = y + 4 + (k / COLONNES) * RANG_H;
+         k++;
+         float droite = cx + colW, milieu = cy + 7.5f;
+         String nom = Component.translatable("gui.heralisz_camo.atelier.stat." + cle).getString();
+         float nw = Ui.largeur(font, Ui.lit(nom, Ui.SMALL));
          Component v = Ui.lit(l.valeur(), Ui.FONT);
-         Ui.right(g, font, v, droite, cy, Ui.argb(Ui.TEXT, 255));
-         // nom coupé avant la valeur et l'écart (russe : « Скорострельность » + « 600 / мин »)
-         String nom = Component.translatable("gui.heralisz_camo.atelier.stat." + l.cle()).getString();
-         nom = Ui.ellipsis(font, nom, Ui.SMALL, (int) (droite - font.width(v) - 6 - cx));
-         g.drawString(font, Ui.lit(nom, Ui.SMALL), cx, cy + 1, Ui.argb(Ui.MUTED, 255), false);
+         float vw = Ui.largeur(font, v);
+         if (l.ecart() != null) {
+            Component e = Ui.lit(l.ecart(), Ui.BOLD);
+            Ui.droite(g, font, e, Ui.BOLD, droite, milieu, Ui.argb(l.mieux() ? Ui.OK : Ui.DANGER, 255));
+            droite -= Ui.largeur(font, e) + 5;
+            if (nw + 5 + vw <= droite - cx) Ui.droite(g, font, v, Ui.FONT, droite, milieu, Ui.argb(Ui.MUTED, 255));
+            else vw = -5;
+         } else {
+            Ui.droite(g, font, v, Ui.FONT, droite, milieu, Ui.argb(Ui.TEXT, 255));
+         }
+         // nom coupé avant la valeur (russe : « Скорострельность » + « 600 / мин »)
+         nom = Ui.ellipsis(font, nom, Ui.SMALL, (int) (droite - vw - 5 - cx));
+         Ui.gauche(g, font, Ui.lit(nom, Ui.SMALL), Ui.SMALL, cx, milieu, Ui.argb(Ui.MUTED, 255));
          // barre : la valeur actuelle en clair, l'écart avec l'accessoire choisi en vert (mieux) ou en rouge (moins bien)
-         int by = cy + 10;
-         g.fill(cx, by, cx + colW, by + 2, Ui.argb(0xFFFFFF, 22));
+         int by = cy + 14;
+         g.fill(cx, by, cx + colW, by + 2, Ui.argb(0xFFFFFF, 26));
          int a = Math.round(colW * Math.min(l.avant(), l.apres()));
          int b = Math.round(colW * Math.max(l.avant(), l.apres()));
-         if (a > 0) g.fill(cx, by, cx + a, by + 2, Ui.argb(0xFFFFFF, 190));
-         if (b > a) g.fill(cx + a, by, cx + b, by + 2, Ui.argb(l.mieux() ? Ui.OK : Ui.DANGER, 235));
+         if (a > 0) g.fill(cx, by, cx + a, by + 2, Ui.argb(0xFFFFFF, 200));
+         if (b > a) g.fill(cx + a, by, cx + b, by + 2, Ui.argb(l.mieux() ? Ui.OK : Ui.DANGER, 255));
+      }
+      if (k == 0) {
+         String t = Component.translatable("gui.heralisz_camo.atelier.stats_aucune").getString();
+         Ui.gauche(g, font, Ui.lit(Ui.ellipsis(font, t, Ui.SMALL, w - 20), Ui.SMALL), Ui.SMALL, x + 10, y + HAUTEUR / 2f, Ui.argb(Ui.MUTED, 255));
       }
    }
 }

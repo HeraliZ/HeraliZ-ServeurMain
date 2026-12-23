@@ -72,6 +72,14 @@ def arrondi(v):
 
 
 # ------------------------------------------------------------------ polices (comme Minecraft)
+def trouver_police(nom):
+    """Fichier d'une police « mod:fichier.ttf » : celles du kit sont partagées, dans les ressources du noyau (23/12)."""
+    ns, f = nom.split(":") if ":" in nom else ("heralisz_camo", nom)
+    for d in ROOT.glob(f"modules/*/src/*/resources/assets/{ns}/font/{f}"):
+        return d
+    sys.exit(f"police introuvable : {nom}")
+
+
 class Police:
     def __init__(self, nom):
         self.nom = nom
@@ -82,7 +90,7 @@ class Police:
             if p["type"] == "space":
                 self.espaces.update(p["advances"])
             elif p["type"] == "ttf":
-                fichier = ASSETS / "font" / p["file"].split(":")[1]
+                fichier = trouver_police(p["file"])
                 t = TTFont(fichier)
                 hh = t["hhea"].ascent - t["hhea"].descent
                 self.ttf.append(dict(fichier=str(fichier), cmap=t.getBestCmap(), hmtx=t["hmtx"].metrics, hh=hh,
@@ -175,6 +183,22 @@ def ajuster(s, pol, esp, maxw, reduire):
                 return s, MINI, e
         return couper_espace(s, MINI, 0.0, maxw), MINI, 0.0
     return couper_espace(s, pol, 0.0, maxw), pol, 0.0
+
+
+def deux_lignes(s, pol, maxw):
+    """Dessins.deuxLignes : une ou deux lignes coupées aux espaces, « … » seulement si deux ne suffisent pas."""
+    lignes, ligne = [], ""
+    for mot in s.split(" "):
+        essai = (ligne + " " + mot) if ligne else mot
+        if ligne and pol.exacte(essai) > maxw:
+            lignes.append(ligne)
+            ligne = mot
+        else:
+            ligne = essai
+    lignes.append(ligne)
+    if len(lignes) == 1:
+        return [ellipsis(s, pol, maxw)]
+    return [lignes[0], ellipsis(" ".join(lignes[1:]), pol, maxw)]
 
 
 def largeur_chip(s):
@@ -376,6 +400,7 @@ def dessiner(code, lw, lh, s, manque, sortie, garder=True):
         return t
 
     e = Ecran(lw, lh, s)
+    coupes = []
     W, H = e.w, e.h
     pw, ph = min(K["PANNEAU_L"], W - 24), min(K["PANNEAU_H"], H - 20)
     px, py = (W - pw) // 2, (H - ph) // 2
@@ -383,9 +408,9 @@ def dessiner(code, lw, lh, s, manque, sortie, garder=True):
     cx = px + K["GRILLE_X"]
     cw = K["COLONNES"] * K["CARTE_W"] + (K["COLONNES"] - 1) * K["ECART"]
     # ---- en-tête (TableArmurier.construire)
-    fw = K["FERMER_L"]
-    fx = px + pw - K["MARGE"] - fw
-    titre_w = math.ceil(max(caps_largeur(tr("titre_petit"), SMALL, K["ESP_TITRE_PETIT"]), caps_largeur(tr("titre"), GROS, K["ESP_TITRE"])))
+    # titre et croix de la charte (Ui.titre, Ui.croix) : gras 14, mêmes mesures que ui_nom
+    fx = px + pw - K["CROIX_BORD"] - K["CROIX_L"]
+    titre_w = NOM.largeur(tr("titre"))
     sx = max(cx, px + K["MARGE"] + titre_w + K["AVANT_FERMER"])
     en_main, dispo = tr("en_main"), tr("dispo")
     case_t = K["CASE"] + K["CASE_TEXTE"]
@@ -409,10 +434,8 @@ def dessiner(code, lw, lh, s, manque, sortie, garder=True):
         v1 = ellipsis(en_main, FONT, m1)
         filtres.append((sx, py + K["LIGNE2_Y"], K["LIGNE2_H"], en_main, m1, True))
         filtres.append((sx + case_t + FONT.largeur(v1) + K["FILTRE_ECART"], py + K["LIGNE2_Y"], K["LIGNE2_H"], dispo, m2, False))
-    # titre (à gauche, sans case : contrôlé seulement contre la place du bloc)
-    bloc_titre = (px + K["MARGE"], py + 4, titre_w + 1, 30)
-    e.texte(tr("titre_petit"), SMALL, px + K["MARGE"], py + K["TITRE_PETIT_CY"], GRIS, bloc_titre, "titre petit", centre_v=False, espace=K["ESP_TITRE_PETIT"])
-    e.texte(tr("titre"), GROS, px + K["MARGE"], py + K["TITRE_CY"], TEXTE, bloc_titre, "titre", centre_v=False, espace=K["ESP_TITRE"])
+    bloc_titre = (px + K["MARGE"], py + K["RECHERCHE_Y"], titre_w + 1, K["RECHERCHE_H"])
+    e.texte(tr("titre"), NOM, px + K["MARGE"], py + K["TITRE_Y"] + MILIEU_JAVA["ui_nom"], TEXTE, bloc_titre, "titre")
     e.case("titre", *bloc_titre)
     # recherche (HzField : texte à x + 4, milieu des capitales au milieu du champ)
     ry = py + K["RECHERCHE_Y"]
@@ -429,11 +452,10 @@ def dessiner(code, lw, lh, s, manque, sortie, garder=True):
         e.rect(zx, by, K["CASE"], K["CASE"], (111, 168, 255, 215) if coche else (255, 255, 255, 30))
         e.texte(vu, FONT, zx + case_t, by + K["CASE"] / 2, GRIS, (zx, zy, zw, zh), "filtre", centre_sur=(zx, by, zw, K["CASE"]))  # centré sur la case à cocher
         e.case("filtre " + texte, zx, zy, zw, zh)
-    # fermer : croix « × » (gras 11) centrée dans sa case de FERMER_L x 11 (18/11 : plus de touche « Échap » ni de « Fermer »)
-    fy = py + K["FERMER_Y"]
-    gl, dr = encre_px("×", BOLD)
-    e.texte("×", BOLD, fx + fw / 2 - (BOLD.exacte("×") + gl - dr) / 2, fy + 5.5, GRIS, (fx, fy, fw, 11), "croix de fermeture", centre_h=True)
-    e.case("fermer", fx, fy, fw, 11)
+    fy, fl = py + K["CROIX_BORD"], K["CROIX_L"]
+    e.rect(fx, fy, fl, fl, (255, 255, 255, 10), (255, 255, 255, 40))
+    e.texte("×", NOM, fx + fl / 2 - 3.11, fy + fl / 2 - 6.55 + MILIEU_JAVA["ui_nom"], GRIS, None, "croix de fermeture")
+    e.case("fermer", fx, fy, fl, fl)
     e.ligne_h(px + 8, px + pw - 8, py + entete, (255, 255, 255, 34))
     # ---- catégories
     gx, gy, gw = px + K["CAT_X"], py + entete + 8, K["CAT_W"]
@@ -471,16 +493,26 @@ def dessiner(code, lw, lh, s, manque, sortie, garder=True):
         y0 = cy + (k // K["COLONNES"]) * (K["CARTE_H"] + K["ECART"])
         w, h = K["CARTE_W"], K["CARTE_H"]
         e.rect(x0, y0, w, h, (255, 255, 255, 12), (255, 255, 255, 40) if k else (111, 168, 255, 230))
-        e.rect(x0 + w // 2 - 16, y0 + 4, 32, 32, (110, 110, 110, 255))
-        nom = ellipsis(noms[k], FONT, w - 8)
-        e.texte(nom, FONT, x0 + 4, y0 + K["CARTE_NOM_CY"], TEXTE, (x0 + 2, y0 + 36, w - 4, 15), "nom de carte", centre_v=False)
+        im = K["CARTE_IMAGE"]
+        e.rect(x0 + 3, y0 + (h - im) // 2, im, im, (110, 110, 110, 255))
+        tx, place = x0 + K["CARTE_TEXTE"], w - K["CARTE_TEXTE"] - K["CARTE_FIN"]
+        if FONT.largeur(noms[k]) <= place:
+            lignes_nom, pol_nom = [noms[k]], FONT
+        else:
+            lignes_nom, pol_nom = deux_lignes(noms[k], SMALL, place), SMALL
+        deux = len(lignes_nom) > 1
+        for i, l in enumerate(lignes_nom):
+            cyn = y0 + (K["CARTE_NOM2_CY"] + i * K["CARTE_LIGNE"] if deux else K["CARTE_NOM_CY"])
+            e.texte(l, pol_nom, tx, cyn, TEXTE, (tx - 1, cyn - 7, place + 2, 14), "nom de carte", centre_v=False)
+            if l.endswith("…"):
+                coupes.append(f"{code} : « {noms[k]} »")
         ok = k % 3 != 2
         st = tr("fabricable") if ok else tr("manque", 2)
-        pt = y0 + K["CARTE_ETAT_CY"] - 3
-        e.rect(x0 + 4, pt, 5, 5, VERT if ok else PALE)
-        t, pol, esp = ajuster(st, SMALL, K["ESP_CHIP"], w - 11 - 4, True)
-        e.texte(t, pol, x0 + 11, pt + 2.5, VERT if ok else GRIS, (x0 + 11, y0 + 49, w - 11 - 3, h - 49), "état de carte (centré sur son point)", espace=esp,
-                centre_sur=(x0 + 11, pt, w - 14, 5))
+        cye = y0 + (K["CARTE_ETAT2_CY"] if deux else K["CARTE_ETAT_CY"])
+        e.rect(tx + 1, cye - 2.5, 5, 5, VERT if ok else ROUGE)
+        t, pol, esp = ajuster(st, SMALL, K["ESP_CHIP"], w - K["CARTE_TEXTE"] - 10 - K["CARTE_FIN"], True)
+        e.texte(t, pol, tx + 10, cye, VERT if ok else ROUGE, (tx + 10, y0 + 2, place - 10 + 1, h - 3), "état de carte (centré sur son pictogramme)", espace=esp,
+                centre_sur=(tx - 1, cye - 4.5, 9, 9))
     # ---- détail
     dx = cx + cw + 8
     dy = py + entete + 8
@@ -492,9 +524,10 @@ def dessiner(code, lw, lh, s, manque, sortie, garder=True):
     e.rect(dx + 4 + (dw - 8) // 2 - 40, dy + 4 + 6, 80, modele_h - 12, (90, 90, 90, 255))
     y = dy + modele_h + 8
     nom_arme, calibre, ingredient = ARME[code]
-    nom = couper_espace(nom_arme, NOM, K["ESP_NOM"], w)
-    e.texte(nom, NOM, x, y + 5, TEXTE, (x, y - 4, w, 15), "nom de l'objet", centre_v=False, espace=K["ESP_NOM"])
-    y += 16
+    for l in deux_lignes(nom_arme, NOM, w):
+        e.texte(l, NOM, x, y + 5, TEXTE, (x - 1, y - 4, w + 2, 18), "nom de l'objet", centre_v=False)
+        y += 15
+    y += 1
     cat = cats[1]
     cat_w, cal_w = largeur_chip(cat), largeur_chip(calibre)
     if cat_w + 4 + cal_w > w:
@@ -562,7 +595,7 @@ def dessiner(code, lw, lh, s, manque, sortie, garder=True):
     bh = K["BOUTON_H"]
     texte = tr("manque_un", 2, ingredient) if manque else tr("fabriquer")
     vu = couper_espace(texte, BOLD, K["ESP_BOUTON"], bw - 12)
-    e.rect(x, by, bw, bh, (255, 107, 107, 20) if manque else (111, 168, 255, 34), (255, 107, 107, 200) if manque else (111, 168, 255, 170))
+    e.rect(x, by, bw, bh, (255, 107, 107, 24) if manque else (232, 195, 106, 46), (255, 107, 107, 120) if manque else (232, 195, 106, 185))
     xc, esp = x_caps_centre(e, vu, BOLD, K["ESP_BOUTON"], x + bw / 2)
     e.texte(vu, BOLD, xc, by + bh / 2, (255, 255, 255, 255), (x, by, bw, bh), "bouton", centre_h=True, espace=esp)
     # cases de l'en-tête : aucune ne doit en toucher une autre
@@ -580,7 +613,7 @@ def dessiner(code, lw, lh, s, manque, sortie, garder=True):
     if garder:
         sortie.mkdir(parents=True, exist_ok=True)
         e.img.save(fichier)
-    return fichier, e.debordements, e.decentres, entete, noms
+    return fichier, e.debordements, e.decentres, entete, noms, coupes
 
 
 ENCRE = ASSETS / "ui/encre.json"
@@ -656,7 +689,7 @@ def main():
         print(f"{ENCRE.relative_to(ROOT)} écrit.")
     elif not ENCRE.exists() or ENCRE.read_text(encoding="utf-8") != texte_encre:
         tous.append(f"{ENCRE.relative_to(ROOT)} pas à jour : relancer avec --encre")
-    decentres = []
+    decentres, coupes_tous = [], set()
     fenetres = [(1920, 1080, None), (1920, 1057, None), (1280, 720, None), (1280, 689, None), (1366, 705, None), (1920, 1080, 2)]
     for code in ("fr_fr", "en_us", "ru_ru"):
         for lw, lh, forcee in fenetres:
@@ -665,7 +698,8 @@ def main():
                 if manque and (lw, lh) not in ((1920, 1080), (1280, 720)):
                     continue
                 garder = toutes or (forcee is None and (lw, lh) in ((1920, 1080), (1280, 720)) and (code == "fr_fr" or not manque))
-                f, deb, dec, entete, noms = dessiner(code, lw, lh, s, manque, sortie, garder)
+                f, deb, dec, entete, noms, coupes = dessiner(code, lw, lh, s, manque, sortie, garder)
+                coupes_tous.update(coupes)
                 print(f"{f.relative_to(ROOT) if f.is_relative_to(ROOT) else f}{'' if garder else ' (contrôlé, non enregistré)'} : "
                       f"échelle {s}, en-tête {'1 ligne' if entete == K['ENTETE_1'] else '2 lignes'}, {len(deb)} débordement(s), {len(dec)} décentré(s)")
                 tous += [f"{code} {lw}x{lh} échelle {s} : {d}" for d in deb]
@@ -674,6 +708,8 @@ def main():
     if echelle_voulue(1280, 720) != 3:
         print(f"note : 1280 x 720 à l'échelle 3 n'existe pas (kit/Echelle choisit {echelle_voulue(1280, 720)} : 720 / 3 = 240 points de haut, moins que le canevas)")
     print()
+    if coupes_tous:
+        print("Noms encore coupés malgré les deux lignes (infobulle au survol) : " + ", ".join(sorted(coupes_tous)))
     if tous:
         print("DÉBORDEMENTS :")
         for d in tous:
