@@ -37,6 +37,9 @@ public class Gisement extends RessourceEntite {
 
     public Gisement(EntityType<? extends Gisement> type, Level level) {
         super(type, level);
+        // 23/12 (audit) : Minecraft crée l'entité avec la boîte de son type (1,7 m) et ne la refait que si une donnée CHANGE ;
+        // un gisement de pierre neuf (données de départ) arrêtait les balles 40 cm au-dessus de la pierre qu'on voit
+        this.refreshDimensions();
     }
 
     @Override
