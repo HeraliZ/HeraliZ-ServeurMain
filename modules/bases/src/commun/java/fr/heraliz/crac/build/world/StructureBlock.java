@@ -277,16 +277,23 @@ public class StructureBlock extends BaseEntityBlock {
      * HeraliZ (23/12) : on grimpe dans le passage d'une trappe comme à une échelle de Minecraft (le jeu du joueur, le serveur
      * et l'anticheat posent la même question à ce bloc). Lu seulement pour qui a les pieds dans une case de construction.
      * Les joueurs seulement : un zombie qui pousse contre une échelle y monte, une trappe oubliée ouverte lui livrait l'étage.
+     * <p>Au serveur, la réponse vaut pour toute la hauteur de la case demandée. L'anticheat la demande pour la place que le
+     * joueur ANNONCE, alors que le serveur vient de le faire tomber ou sauter lui-même (jusqu'à un bloc) : avec sa hauteur
+     * à lui, un joueur qui poussait en haut de l'échelle passait pour quelqu'un qui monte en plein air (fausses alertes
+     * « Vertical » au staff). Le jeu du joueur, qui décide de ses mouvements, garde la hauteur exacte.
      */
     @Override
     public boolean isLadder(BlockState state, LevelReader level, BlockPos pos, net.minecraft.world.entity.LivingEntity entity) {
         if (!(entity instanceof Player) || !(level.getBlockEntity(pos) instanceof StructureBlockEntity be)) {
             return false;
         }
+        double x = entity.getX(), z = entity.getZ();
+        boolean joueur = level.isClientSide();
+        double bas = joueur ? entity.getY() : pos.getY() + 1.0E-3, haut = joueur ? bas : pos.getY() + 1 - 1.0E-3;
         java.util.List<Occupant> l = be.occupants();
         for (int i = 0; i < l.size(); i++) {
             PieceKey k = l.get(i).key();
-            if (k.kind() == PieceKind.HATCH && PieceSolids.dansEchelle(k, entity.getX(), entity.getY(), entity.getZ())) {
+            if (k.kind() == PieceKind.HATCH && (PieceSolids.dansEchelle(k, x, bas, z) || !joueur && PieceSolids.dansEchelle(k, x, haut, z))) {
                 return true;
             }
         }

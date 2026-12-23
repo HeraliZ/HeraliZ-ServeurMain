@@ -30,8 +30,13 @@ vitre se posent en visant l'ouverture, le colimaçon se monte aussi par le bord.
 (chef, haut gradé, membre, recrue, ennemi, sans clan) ; WorldGuard les refusait dès qu'on voyait le sol de la carte par
 l'ouverture, corrigé. 250 pièces fermées de toutes les façons : un joueur allongé n'entre dans aucune.
 
+**Anticheat dans les nouvelles pièces** : 15 joueurs automatiques qui marchent, courent, sautent et grimpent au hasard, de 0 à
+150 ms de retard. Aucun retour en arrière. Sur la trappe, 4 fausses alertes au staff en 45 minutes, corrigées (0 ensuite) ; les
+trois tricheurs témoins restent repérés. Il en reste 1 en 15 minutes avec un réseau irrégulier à 150 ms.
+
 **Limite à connaître** : dans une case en biais (30° ou 60°), une trappe prend presque toute la place. 5 coffres posés sur 900 clics,
 contre 516 avec un plancher (case droite : 247 sur 450, contre 325). Libérer ces cases laisserait un coffre boucher l'échelle.
+L'échelle fait un mur de haut : dans une pièce d'un mur et demi, on descend par la trappe mais on ne remonte pas.
 
 **Codé mais éteint**, à allumer par un réglage quand le propriétaire le voudra (il faut un redémarrage) :
 - 1.2 : `maxPiecesWithoutClaim = 15` et `handBreakBeforeClaim = true` dans `crac-building.toml` ;
@@ -484,8 +489,8 @@ seule échelle ; ce n'est pas une porte de sas ; les murs s'appuient dessus comm
 contre 250 et 1 000 dans Rust : un peu plus solide, on peut garder.
 
 **À compléter ou à vérifier**
-1. **L'échelle et l'anti-triche.** Il demande au jeu si le bloc aux pieds se grimpe (`MovementEnv:62-64`), et la trappe répond oui :
-   en théorie, aucun retour en arrière. À essayer en premier, avec un autre joueur et avec du retard réseau.
+1. **L'échelle et l'anti-triche.** Il demande au jeu si le bloc aux pieds se grimpe (`MovementEnv:62-64`), et la trappe répond oui.
+   Essayé le 23/12 avec du retard réseau : aucun retour en arrière, fausses alertes corrigées dans `StructureBlock.isLadder`.
 2. **Les zombies.** Dans Minecraft, toute créature peut monter à une échelle qu'elle pousse. Fait le 23/12 : l'échelle d'une trappe
    ne sert qu'aux joueurs (`StructureBlock.isLadder`) ; à regarder en jeu.
 3. **Le message de refus** quand un coffre ou l'armoire est au milieu de la pièce du dessous : dire ce qui gêne, comme Rust depuis
