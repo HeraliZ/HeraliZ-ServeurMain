@@ -1,16 +1,18 @@
 package fr.heraliz.crac.client.ui;
 
 import fr.heraliz.crac.client.group.EcranGroupe;
-import fr.heraliz.crac.client.kit.Dessin;
-import fr.heraliz.crac.client.kit.Ui;
+import fr.heraliz.crac.client.kit.Pictos;
+import fr.heraliz.crac.client.kit.Textes;
 import fr.heraliz.crac.network.C2SReapparition;
 import fr.heraliz.crac.network.NetworkHandler;
 import fr.heraliz.crac.network.S2CReapparition;
+import fr.heraliz.noyau.client.kit.Anim;
+import fr.heraliz.noyau.client.kit.Formes;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.lang.reflect.Field;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.DeathScreen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.client.event.ScreenEvent;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.util.ObfuscationReflectionHelper;
@@ -94,7 +96,8 @@ public final class EcranMort extends EcranGroupe {
 
     @Override
     protected void initCanevas() {
-        placer(W, H);
+        Textes.oublier();
+        placer(avecBase() ? L_2 : L_1, H);
     }
 
     @Override
@@ -132,26 +135,17 @@ public final class EcranMort extends EcranGroupe {
 
     // ------------------------------------------------------------------ dessin
     /*
-     * 28/10 (demande du propriétaire) : écran agrandi de 20 % (S), même structure. Textes à leur vraie taille : polices
-     * ui_mort_* (assets/crac/font, tailles d'avant x 1,2), sans pose().scale ; lettres posées sur un point entier de
-     * l'écran (n) ; tout texte coupé par « … » s'il ne tient pas dans sa case (titre, sous-titre, cartes, boutons, pied).
+     * 23/12 (charte des interfaces) : le titre des autres écrans, ce qui a tué le joueur en clair, puis une carte par choix, à
+     * la taille de son contenu (une seule carte : panneau plus étroit). Un seul bouton plein, en or : la base si elle est
+     * possible, sinon le camp. Une carte refusée est grisée et dit pourquoi, ou dans combien de temps.
      */
-    private static final float S = 1.2F;
-    private static final float W = 330 * S, H = 160 * S, MARGE = 13.33F * S, ECART = 8 * S, CARTE_H = 84 * S;
-    private static final ResourceLocation M_TITRE = new ResourceLocation("crac", "ui_mort_titre"),
-            M_MINI = new ResourceLocation("crac", "ui_mort_mini"),
-            M_MINI_GRAS = new ResourceLocation("crac", "ui_mort_mini_bold"),
-            M_MOYEN = new ResourceLocation("crac", "ui_mort_moyen");
-    /** Décalage du haut des lettres (points du canevas) : ceux d'avant x S. */
-    private static final float D_MINI = 4.21F * S, D_MOYEN = 4.7F * S, D_TITRE = 3.91F * 0.93F * S;
-
-    /** Position ramenée sur un point entier de l'écran (lettres nettes). */
-    private float n(float v) {
-        return Math.round(v / this.px) * this.px;
-    }
+    private static final float MARGE = 14, ECART = 8, CARTE_H = 78, CARTES_Y = 66, H = CARTES_Y + CARTE_H + MARGE, L_1 = 236, L_2 = 356;
+    private final Anim.Horloge horloge = new Anim.Horloge();
+    /** Largeur affichée (elle suit la réponse du serveur, qui arrive juste après l'ouverture), -1 : à poser tout de suite. */
+    private float large = -1;
 
     private float carteX(int i) {
-        return this.x0 + MARGE + i * ((this.pw - 2 * MARGE - ECART) / 2 + ECART);
+        return this.x0 + MARGE + i * (this.carteW() + ECART);
     }
 
     private float carteW() {
@@ -159,116 +153,79 @@ public final class EcranMort extends EcranGroupe {
     }
 
     private float carteY() {
-        return this.y0 + 46 * S;
-    }
-
-    /** Texte simple, coupé à {@code place}. */
-    private void ligne(GuiGraphics g, String s, ResourceLocation f, float x, float y, float place, int argb) {
-        texte(g, this.font, lit(Ui.ellipsis(this.font, s, f, (int) Math.floor(place)), f), n(x), n(y), argb);
-    }
-
-    /** Capitales espacées raccourcies par « … » tant qu'elles dépassent {@code place}. */
-    private String coupe(String s, ResourceLocation f, float espace, float place) {
-        String t = s;
-        while (t.length() > 1 && largeurCaps(this.font, t, f, espace) > place) {
-            t = t.substring(0, t.length() - (t.endsWith("…") ? 2 : 1)).trim() + "…";
-        }
-        return t;
-    }
-
-    /** Capitales espacées coupées à {@code place} ; rend leur largeur. */
-    private float capsCoupees(GuiGraphics g, String s, ResourceLocation f, float x, float y, float espace, float place, int argb) {
-        return caps(g, this.font, coupe(s, f, espace, place), f, n(x), n(y), espace, argb);
+        return this.y0 + CARTES_Y;
     }
 
     @Override
     protected void rendu(GuiGraphics g, float mx, float my, float pt) {
+        float cible = avecBase() ? L_2 : L_1, dt = this.horloge.dt();
+        this.large = this.large < 0 || Math.abs(this.large - cible) < 0.5F ? cible : Anim.lisser(this.large, cible, dt, 24F);
+        placer(this.large, H);
         fond(g);
-        panneau(g, ACCENT);
-        String sous = this.cause.getString();
-        // en-tête sans « Échap fermer » ni croix : on ne quitte cet écran qu'en choisissant
-        float x = this.x0 + MARGE;
-        float place = this.pw - 2 * MARGE;
-        capsCoupees(g, Component.translatable("crac.mort.titre").getString(), M_TITRE, x, this.y0 + 14 * S - D_TITRE, 1.12F * S, place,
-            a(BLANC, 255));
-        if (!sous.isEmpty()) {
-            ligne(g, sous, M_MINI, x, this.y0 + 28.17F * S - D_MINI, place, a(ATTENUE, 255));
+        panneau(g, ROUGE);
+        float x = this.x0 + MARGE, place = this.pw - 2 * MARGE;
+        Textes.ecrire(g, Textes.TITRE, Component.translatable("crac.mort.titre").getString(), x, this.y0 + 18, a(BLANC, 255), Textes.GAUCHE);
+        String quoi = this.cause.getString();
+        if (!quoi.isEmpty()) {
+            Textes.ecrire(g, Textes.TEXTE_9, Textes.couper(Textes.TEXTE_9, quoi, place), x, this.y0 + 34, a(TEXTE, 255), Textes.GAUCHE);
         }
-        // titre de section : capitales espacées et filet qui s'efface vers la droite
-        float capsTop = this.y0 + 38 * S;
-        float sw = capsCoupees(g, Component.translatable("crac.mort.ou").getString(), M_MINI, x, capsTop - 2.46F * S, 0.8F * S, place,
-            a(ATTENUE, 255));
-        if (sw + 4.67F * S < place) {
-            degradeH(g, x + sw + 4.67F * S, capsTop + 1.75F * S, x + place, capsTop + 1.75F * S + this.px, a(BLANC, 41), a(BLANC, 0));
-        }
-        carteCamp(g, mx, my);
-        if (avecBase()) {
-            carteBase(g, mx, my);
-            // pied : délai partagé avec /home
-            float py = this.y0 + this.ph - 14 * S;
-            ligne(g, Component.translatable("crac.mort.partage").getString(), M_MINI, x, py - D_MINI, place, a(PALE, 255));
+        Textes.caps(g, Textes.GRAS_6, Component.translatable("crac.mort.ou").getString(), 0.8F, x, this.y0 + 55, a(ATTENUE, 255), Textes.GAUCHE);
+        g.flush();
+        rect(g, x, this.y0 + 44, x + place, this.y0 + 44 + this.px, a(BLANC, 26));
+        boolean base = avecBase(), ouverte = base && baseOuverte();
+        this.carte(g, mx, my, 0, true, !ouverte, "crac.mort.camp", Component.translatable("crac.mort.camp_aide").getString(), ATTENUE, "crac.mort.camp_bouton");
+        if (base) {
+            String etat;
+            int couleur;
+            if (ouverte) {
+                etat = Component.translatable("crac.mort.base_aide").getString();
+                couleur = ATTENUE;
+            } else if (raison == 0 || raison == 4) {
+                long s = (reste() + 999) / 1000;
+                etat = Component.translatable("crac.mort.base_attente", String.format("%d:%02d", s / 60, s % 60)).getString();
+                couleur = OR;
+            } else {
+                etat = Component.translatable("crac.mort.raison." + raison).getString();
+                couleur = ROUGE_PALE;
+            }
+            this.carte(g, mx, my, 1, ouverte, ouverte, "crac.mort.base", etat, couleur, "crac.mort.base_bouton");
         }
     }
 
-    /** Grand bouton en capitales (celui des écrans de groupe, x S, texte coupé s'il ne tient pas). */
-    private void boutonCarte(GuiGraphics g, float x, float y, float w, float h, String texte, int rgb, boolean survol, boolean actif) {
-        if (rgb == -2) {
-            Dessin.bouton(g, x, y, w, h, true, actif && survol ? 1 : 0, this.px);
+    /** Un choix : son dessin, son nom, où l'on arrive (ou pourquoi c'est refusé) et son bouton. Toute la carte se clique. */
+    private void carte(GuiGraphics g, float mx, float my, int i, boolean possible, boolean principal, String titre, String etat, int couleur, String bouton) {
+        float x = carteX(i), y = carteY(), w = carteW();
+        boolean survol = possible && actifs() && dans(mx, my, x, y, w, CARTE_H);
+        int teinte = i == 0 ? VERT : OR;
+        rect(g, x, y, x + w, y + CARTE_H, a(BLANC, survol ? 20 : possible ? 12 : 6));
+        contour(g, x, y, w, CARTE_H, this.px, a(BLANC, survol ? 90 : 26));
+        rect(g, x, y, x + 2, y + CARTE_H, a(possible ? teinte : PALE, possible ? 255 : 120));
+        VertexConsumer vc = Formes.tampon(g);
+        int c = a(possible ? teinte : PALE, possible ? 255 : 150);
+        if (i == 0) {
+            Pictos.joueurs(vc, g.pose().last().pose(), x + 19, y + 21, 18, c);
         } else {
-            boutonTeinte(g, x, y, w, h, rgb, actif && survol ? 1 : 0, this.px);
+            Pictos.porte(vc, g.pose().last().pose(), x + 19, y + 21, 18, c);
         }
-        int couleur = !actif ? a(PALE, 255) : rgb >= 0 ? a(mix(rgb, BLANC, survol ? 0.35F : 0.15F), 255) : a(BLANC, 255);
-        float espace = 0.8F * S;
-        String t = coupe(texte, M_MINI_GRAS, espace, w - 8 * S);
-        float tw = largeurCaps(this.font, t, M_MINI_GRAS, espace);
-        caps(g, this.font, t, M_MINI_GRAS, n(x + (w - tw) / 2), n(y + h / 2 - D_MINI), espace, couleur);
-    }
-
-    private void carteCamp(GuiGraphics g, float mx, float my) {
-        float x = carteX(0), y = carteY(), w = carteW(), in = 9 * S;
-        boolean hv = actifs() && dans(mx, my, x, y, w, CARTE_H);
-        boutonTeinte(g, x, y, w, CARTE_H, VERT, hv ? 1 : 0, this.px);
-        capsCoupees(g, Component.translatable("crac.mort.camp").getString(), M_MINI_GRAS, x + in, y + 10 * S - D_MINI, 0.8F * S, w - 2 * in,
-            a(VERT_PALE, 255));
-        ligne(g, Component.translatable("crac.mort.camp_aide").getString(), M_MOYEN, x + in, y + 24 * S - D_MOYEN, w - 2 * in, a(TEXTE, 255));
-        ligne(g, Component.translatable("crac.mort.camp_info").getString(), M_MINI, x + in, y + 36 * S - D_MINI, w - 2 * in, a(ATTENUE, 255));
-        boutonCarte(g, x + in, y + CARTE_H - 26 * S, w - 2 * in, 17 * S, Component.translatable("crac.mort.camp_bouton").getString(), -2, hv,
-            actifs());
-    }
-
-    private void carteBase(GuiGraphics g, float mx, float my) {
-        float x = carteX(1), y = carteY(), w = carteW(), in = 9 * S;
-        boolean ouverte = baseOuverte();
-        boolean hv = ouverte && actifs() && dans(mx, my, x, y, w, CARTE_H);
-        if (ouverte) {
-            boutonTeinte(g, x, y, w, CARTE_H, OR, hv ? 1 : 0, this.px);
+        g.flush();
+        float tx = x + 35, tw = w - 35 - 8;
+        Textes.ecrire(g, Textes.GRAS_11, Textes.couper(Textes.GRAS_11, Component.translatable(titre).getString(), tw), tx, y + 15, a(possible ? BLANC : GRIS, 255), Textes.GAUCHE);
+        Textes.Police pe = Textes.largeur(Textes.TEXTE_9, etat) <= tw ? Textes.TEXTE_9 : Textes.TEXTE_7;
+        Textes.ecrire(g, pe, Textes.couper(pe, etat, tw), tx, y + 28, a(couleur, 255), Textes.GAUCHE);
+        g.flush();
+        float bx = x + 9, by = y + CARTE_H - 27, bw = w - 17, bh = 19;
+        boolean vif = possible && actifs();
+        if (principal) {
+            degradeV(g, bx, by, bx + bw, by + bh, a(OR, vif ? survol ? 120 : 84 : 40), a(OR, vif ? survol ? 84 : 52 : 24));
+            contour(g, bx, by, bw, bh, this.px, a(OR, vif ? 255 : 120));
         } else {
-            rect(g, x, y, x + w, y + CARTE_H, a(BLANC, 8));
-            contour(g, x, y, w, CARTE_H, this.px, a(BLANC, 30));
+            rect(g, bx, by, bx + bw, by + bh, a(BLANC, survol ? 30 : 12));
+            contour(g, bx, by, bw, bh, this.px, a(BLANC, vif ? survol ? 150 : 80 : 30));
         }
-        capsCoupees(g, Component.translatable("crac.mort.base").getString(), M_MINI_GRAS, x + in, y + 10 * S - D_MINI, 0.8F * S, w - 2 * in,
-            a(ouverte ? OR : PALE, 255));
-        ligne(g, Component.translatable("crac.mort.base_aide").getString(), M_MOYEN, x + in, y + 24 * S - D_MOYEN, w - 2 * in,
-            a(ouverte ? TEXTE : GRIS, 255));
-        String etat;
-        int couleur;
-        if (raison < 0) {
-            etat = Component.translatable("crac.mort.verif").getString();
-            couleur = ATTENUE;
-        } else if (ouverte) {
-            etat = Component.translatable("crac.mort.base_ok").getString();
-            couleur = VERT;
-        } else if (raison == 0 || raison == 4) {
-            long s = (reste() + 999) / 1000;
-            etat = Component.translatable("crac.mort.base_attente", String.format("%d:%02d", s / 60, s % 60)).getString();
-            couleur = OR;
-        } else {
-            etat = Component.translatable("crac.mort.raison." + raison).getString();
-            couleur = ROUGE_PALE;
-        }
-        ligne(g, etat, M_MINI, x + in, y + 36 * S - D_MINI, w - 2 * in, a(couleur, 255));
-        boutonCarte(g, x + in, y + CARTE_H - 26 * S, w - 2 * in, 17 * S, Component.translatable("crac.mort.base_bouton").getString(), OR, hv,
-            ouverte && actifs());
+        String t = Component.translatable(bouton).getString();
+        Textes.Police p = Textes.largeurCaps(Textes.GRAS_7, t, 0.7F) <= bw - 8 ? Textes.GRAS_7 : Textes.GRAS_6;
+        Textes.caps(g, p, t, p == Textes.GRAS_7 ? 0.7F : 0.3F, bx + bw / 2, by + bh / 2, a(vif ? BLANC : GRIS, 255), Textes.CENTRE);
+        g.flush();
     }
 
     @Override

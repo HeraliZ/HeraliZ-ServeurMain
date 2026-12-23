@@ -285,7 +285,7 @@ public final class Dessin {
         if (etoile) {
             etoile(g, tx - 2.67F, y + h / 2, 1.8F, couleur);
         }
-        caps(g, font, texte, MINI_GRAS, tx, y + h / 2 - 4.21F, 0.52F, couleur);
+        caps(g, font, texte, MINI_GRAS, tx, y + h / 2 - 2.21F, 0.52F, couleur);
     }
 
     /** Largeur d'un {@link #petitBouton} qui contient {@code texte}. */
@@ -301,8 +301,7 @@ public final class Dessin {
         float y = cy - h / 2;
         rect(g, x, y, x + w, y + h, a(BLANC, 31));
         contour(g, x, y, w, h, px, a(BLANC, 61));
-        // un cran plus bas que les autres textes : les capitales tombent au milieu de la case
-        Ui.spaced(g, font, up, MINI_GRAS, x + (w - tw) / 2, cy - 3.21F, a(BLANC, 255), espace);
+        Ui.spaced(g, font, up, MINI_GRAS, x + (w - tw) / 2, cy - 2.21F, a(BLANC, 255), espace);
         return w;
     }
 
@@ -318,7 +317,7 @@ public final class Dessin {
         float y = cy - h / 2;
         rect(g, x, y, x + w, y + h, a(rgb, 34));
         contour(g, x, y, w, h, px, a(rgb, 90));
-        Ui.spaced(g, font, up, MINI, x + 3, cy - 4.21F, a(mix(rgb, BLANC, 0.3F), 255), 0.56F);
+        Ui.spaced(g, font, up, MINI, x + 3, cy - 2.21F, a(mix(rgb, BLANC, 0.3F), 255), 0.56F);
         return w;
     }
 

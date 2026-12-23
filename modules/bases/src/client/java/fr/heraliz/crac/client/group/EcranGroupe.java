@@ -67,7 +67,7 @@ public abstract class EcranGroupe extends EcranCanevas {
         caps(g, this.font, titre, TITRE, x, this.y0 + 14 - 3.91F * echelle, echelle, 1.12F, a(couleurTitre, 255));
         if (!sousTitre.isEmpty()) {
             String s = Ui.ellipsis(this.font, sousTitre, MINI, Math.round(place));
-            texte(g, this.font, lit(s, MINI), x, this.y0 + 28.17F - 4.21F, a(ATTENUE, 255));
+            texte(g, this.font, lit(s, MINI), x, this.y0 + 28.17F - 2.21F, a(ATTENUE, 255));
         }
         return this.y0 + 34;
     }
@@ -107,7 +107,7 @@ public abstract class EcranGroupe extends EcranCanevas {
             boutonTeinte(g, x, y, w, h, rgb, actif && survol ? 1 : 0, this.px);
         }
         int couleur = !actif ? a(PALE, 255) : rgb >= 0 ? a(mix(rgb, BLANC, survol ? 0.35F : 0.15F), 255) : a(rgb == -2 || survol ? BLANC : BOUTON, 255);
-        capsCentre(g, this.font, texte, MINI_GRAS, x + w / 2, y + h / 2 - 4.21F, 0.8F, couleur);
+        capsCentre(g, this.font, texte, MINI_GRAS, x + w / 2, y + h / 2 - 2.21F, 0.8F, couleur);
     }
 
     protected float largeurGrandBouton(String texte) {
@@ -123,7 +123,7 @@ public abstract class EcranGroupe extends EcranCanevas {
         while (!visible.isEmpty() && largeur(this.font, visible + "_", MOYEN) > w - 9) {
             visible = visible.substring(1);
         }
-        float ty = y + h / 2 - 4.7F;
+        float ty = y + h / 2 - 2.7F;
         if (texte.isEmpty() && !focus) {
             texte(g, this.font, lit(vide, MOYEN), x + 4.67F, ty, a(PALE, 255));
             return;
@@ -141,12 +141,12 @@ public abstract class EcranGroupe extends EcranCanevas {
 
     /** Libellé de champ en petites capitales. */
     protected void libelle(GuiGraphics g, String texte, float x, float capsTop) {
-        caps(g, this.font, texte, MINI, x, capsTop - 2.46F, 0.8F, a(ATTENUE, 255));
+        caps(g, this.font, texte, MINI, x, capsTop - 0.46F, 0.8F, a(ATTENUE, 255));
     }
 
     /** Titre de section : capitales espacées et un filet qui s'efface vers la droite. */
     protected void section(GuiGraphics g, String texte, float x, float capsTop, float largeurTotale) {
-        float w = caps(g, this.font, texte, MINI, x, capsTop - 2.46F, 0.8F, a(ATTENUE, 255));
+        float w = caps(g, this.font, texte, MINI, x, capsTop - 0.46F, 0.8F, a(ATTENUE, 255));
         degradeH(g, x + w + 4.67F, capsTop + 1.75F, x + largeurTotale, capsTop + 1.75F + this.px, a(BLANC, 41), a(BLANC, 0));
     }
 }

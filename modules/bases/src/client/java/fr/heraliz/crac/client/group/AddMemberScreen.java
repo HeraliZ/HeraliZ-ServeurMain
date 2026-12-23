@@ -75,7 +75,7 @@ public class AddMemberScreen extends EcranGroupe {
         this.entete(g, -1, Component.translatable("crac.gui.add_member").getString(), BLANC, Component.translatable("crac.gui.add_member_hint").getString());
         this.champ(g, this.listX(), this.y0 + 38, this.listW(), 15.33F, this.search, Component.translatable("crac.gui.search").getString(), true);
         if (this.filtered.isEmpty()) {
-            texte(g, this.font, lit(Component.translatable("crac.gui.no_players").getString(), MINI), this.listX(), this.listY() + 8 - 4.21F, a(ATTENUE, 255));
+            texte(g, this.font, lit(Component.translatable("crac.gui.no_players").getString(), MINI), this.listX(), this.listY() + 8 - 2.21F, a(ATTENUE, 255));
         }
         int end = Math.min(this.filtered.size(), this.scroll + VISIBLE);
         for (int idx = this.scroll; idx < end; idx++) {
@@ -87,11 +87,11 @@ public class AddMemberScreen extends EcranGroupe {
             }
             this.tete(g, e.id(), this.listX() + 5.33F, y + 4, 12);
             String name = Ui.ellipsis(this.font, e.name(), GRAS_9, Math.round(this.listW() - 60));
-            texte(g, this.font, lit(name, GRAS_9), this.listX() + 22.67F, y + ROW / 2 - 5.44F, a(BLANC, 255));
+            texte(g, this.font, lit(name, GRAS_9), this.listX() + 22.67F, y + ROW / 2 - 3.44F, a(BLANC, 255));
             if (hov) {
                 String add = Component.translatable("crac.gui.add").getString();
                 float aw = largeurCaps(this.font, add, MINI_GRAS, 0.6F);
-                caps(g, this.font, add, MINI_GRAS, this.listX() + this.listW() - 6 - aw, y + ROW / 2 - 4.21F, 0.6F, a(VERT_PALE, 255));
+                caps(g, this.font, add, MINI_GRAS, this.listX() + this.listW() - 6 - aw, y + ROW / 2 - 2.21F, 0.6F, a(VERT_PALE, 255));
             }
         }
         if (this.filtered.size() > VISIBLE) {

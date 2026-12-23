@@ -4,68 +4,74 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import fr.heraliz.crac.Config;
 import fr.heraliz.crac.block.entity.ClaimBlockEntity;
 import fr.heraliz.crac.claim.UpkeepResource;
-import fr.heraliz.crac.client.kit.Dessin;
+import fr.heraliz.crac.client.kit.Pictos;
+import fr.heraliz.crac.client.kit.Textes;
 import fr.heraliz.crac.menu.ClaimUpkeepMenu;
+import fr.heraliz.noyau.client.kit.Anim;
+import fr.heraliz.noyau.client.kit.CaseVerre;
 import fr.heraliz.noyau.client.kit.CasesEcran;
 import fr.heraliz.noyau.client.kit.EcranConteneurVerre;
 import fr.heraliz.noyau.client.kit.Formes;
 import fr.heraliz.noyau.client.kit.InventaireVerre;
 import fr.heraliz.noyau.client.kit.Palette;
-import fr.heraliz.noyau.client.kit.PoliceHud;
-import fr.heraliz.noyau.client.kit.TexteHud;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import net.minecraft.ChatFormatting;
+import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import org.joml.Matrix4f;
 
 /**
- * Armoire de la base, onglet Entretien : le stock de planches, pierre, métal et plaques, et le temps qu'il tient. 23/12 : en
- * verre comme les coffres, le sac et l'inventaire ({@link EcranConteneurVerre} du noyau, aperçu validé le 14/11), avec les
- * trois onglets de {@link EcranAccesBase} ; c'était le dernier écran des bases dans l'ancien style (fond bleu, police de
- * Minecraft). Même menu, mêmes cases, mêmes règles : côté serveur rien ne change.
- * <p>Sous chaque case : ce que l'armoire contient / ce qu'il faut pour {@code upkeepHours} heures ; le bord de la case dit
- * l'état (vert : assez, ambre : moins d'un quart, rouge : vide, discret : aucune pièce de cette matière). Case vide : l'objet
- * attendu en transparence, le détail au survol.
+ * Armoire de la base, onglet Entretien : le temps que la base tient encore, et le stock de planches, pierre, métal et plaques.
+ * 23/12 : même fenêtre que les onglets Accès et Base ({@link CadreArmoire}) ; en haut le temps restant, dessous une case par
+ * matière avec ce que l'armoire contient / ce qu'il faut pour {@code upkeepHours} heures et sa barre : on voit tout de suite
+ * laquelle manquera la première (avant : une seule barre pour tout). Même menu, mêmes cases, mêmes règles : côté serveur rien
+ * ne change.
+ * <p>Couleurs : vert, assez ; ambre, moins d'un quart ; rouge, vide ; discret, aucune pièce de cette matière. Case vide :
+ * l'objet attendu en transparence, le détail au survol.
  */
 public class ClaimUpkeepScreen extends EcranConteneurVerre<ClaimUpkeepMenu> {
     private static final int CASES = ClaimBlockEntity.SLOTS, CADRE = InventaireVerre.CADRE, PAD = InventaireVerre.PAD;
-    /** Onglets : haut, hauteur, écart. */
-    private static final int ONGLETS_Y = 26, ONGLETS_H = 13, ONGLETS_ECART = 4;
+    /** Inventaire du joueur : haut de la grille et de la barre d'accès rapide. */
+    private static final int GRILLE_Y = 122, BARRE_Y = 208;
     /** Cases du stock : coin de la première (cadre), écart de l'une à l'autre. */
-    private static final int STOCK_X = 25, STOCK_Y = 46, STOCK_PAS = 50;
-    /** Milieu des comptes et du compte à rebours, haut et épaisseur de la barre (depuis le haut du panneau). */
-    private static final float COMPTE_CY = 72.5F, RESTE_CY = 84F, BARRE_Y = 91F, BARRE_H = 3F;
+    private static final int STOCK_X = 25, STOCK_Y = 65, STOCK_PAS = 50;
+    /** Milieu du temps restant et des comptes, haut, largeur et épaisseur des barres. */
+    private static final float RESTE_CY = 56F, COMPTE_CY = 91.5F, JAUGE_Y = 97.5F, JAUGE_L = 40F, JAUGE_H = 2F;
 
-    private final TexteHud[] comptes = new TexteHud[CASES];
-    private final long[] comptesVus = new long[CASES];
     private final ItemStack[] fantomes = new ItemStack[CASES];
-    private TexteHud reste;
+    private final String[] stocks = new String[CASES], besoins = new String[CASES];
+    private final long[] comptesVus = new long[CASES];
+    private String reste;
     private int minutesVues, couleurReste;
     private boolean usureVue;
+    private long ouvert;
 
     public ClaimUpkeepScreen(ClaimUpkeepMenu menu, Inventory inv, Component titre) {
-        // trois rangées réservées au-dessus de l'inventaire : onglets, cases et comptes, compte à rebours et barre
         super(menu, inv, titre, CASES, 3);
-    }
-
-    /** Même titre que les deux autres onglets. */
-    @Override
-    protected String nom() {
-        return Component.translatable("crac.acces.titre").getString();
+        // fenêtre commune aux trois onglets de l'armoire
+        this.imageWidth = CadreArmoire.L;
+        this.imageHeight = CadreArmoire.H;
+        this.inventaire.disposer(CadreArmoire.MARGE, GRILLE_Y, BARRE_Y);
     }
 
     @Override
     protected void init() {
-        Arrays.fill(this.comptes, null);   // langue ou taille changée : textes refaits
-        this.reste = null;
+        CadreArmoire.ouvrir();
+        this.reste = null;   // langue ou taille changée : textes refaits
+        for (int i = 0; i < CASES; i++) {
+            this.stocks[i] = null;
+        }
+        if (this.ouvert == 0) {
+            this.ouvert = Util.getMillis();
+        }
         super.init();
     }
 
@@ -87,25 +93,44 @@ public class ClaimUpkeepScreen extends EcranConteneurVerre<ClaimUpkeepMenu> {
         }
     }
 
+    /** Tout le panneau : la fenêtre commune, le temps restant, le stock, puis l'inventaire comme dans les autres coffres. */
     @Override
     protected void renderBg(GuiGraphics g, float pt, int mx, int my) {
-        super.renderBg(g, pt, mx, my);
         int x = this.leftPos, y = this.topPos;
-        this.dessinerOnglets(g, mx, my);
+        CadreArmoire.dessiner(g, this.font, x, y, CadreArmoire.ENTRETIEN, mx, my);
         this.majReste();
+        float entree = Anim.sortie(Anim.progression(this.ouvert, 260));
 
         VertexConsumer vc = Formes.tampon(g);
         Matrix4f m = g.pose().last().pose();
+        this.inventaire.filet(vc, m, x + CadreArmoire.MARGE, x + this.imageWidth - CadreArmoire.MARGE, y);
+        for (int i = 0; i < this.menu.slots.size(); i++) {
+            Slot s = this.menu.slots.get(i);
+            if (s.isActive()) {
+                CaseVerre.dessiner(vc, m, x + s.x - PAD, y + s.y - PAD, CADRE, this.isHovering(s.x, s.y, 16, 16, mx, my));
+            }
+        }
         float px = Formes.pixel();
         for (int i = 0; i < CASES; i++) {
             int etat = this.etat(i);
-            if (etat >= 0) {
-                Formes.bord(vc, m, x + STOCK_X + i * STOCK_PAS, y + STOCK_Y, CADRE, CADRE, 2 * px, Palette.argb(etat, 190));
+            if (etat < 0) {
+                continue;
             }
+            float cx = x + STOCK_X + i * STOCK_PAS + CADRE / 2F, jx = cx - JAUGE_L / 2F, jy = y + JAUGE_Y;
+            Formes.bord(vc, m, x + STOCK_X + i * STOCK_PAS, y + STOCK_Y, CADRE, CADRE, 2 * px, Palette.argb(etat, 190));
+            float part = Math.min(1F, this.menu.stored(i) / (float) this.menu.needed(i));
+            Formes.rect(vc, m, jx, jy, jx + JAUGE_L, jy + JAUGE_H, Palette.argb(0xFFFFFF, 30));
+            Formes.rect(vc, m, jx, jy, jx + JAUGE_L * part * entree, jy + JAUGE_H, Palette.argb(etat, 240));
         }
-        float x0 = x + MARGE, x1 = x + this.imageWidth - MARGE, by = y + BARRE_Y;
-        Formes.rect(vc, m, x0, by, x1, by + BARRE_H, Palette.argb(0xFFFFFF, 26));
-        Formes.rect(vc, m, x0, by, x0 + (x1 - x0) * this.part(), by + BARRE_H, Palette.argb(this.couleurReste, 235));
+        // temps restant : pictogramme et texte, centrés ensemble
+        int clair = Palette.argb(Palette.clair(this.couleurReste, 0.2F), 255);
+        Textes.Police pr = Textes.largeur(Textes.GRAS_11, this.reste) + 14 <= CadreArmoire.L - 2 * CadreArmoire.MARGE ? Textes.GRAS_11 : Textes.GRAS_9;
+        float w = Textes.largeur(pr, this.reste), ix = x + (this.imageWidth - w - 13F) / 2F;
+        if (this.minutesVues < 0) {
+            Formes.coche(vc, m, ix + 4.5F, y + RESTE_CY, 8F, 1.4F, entree, clair);
+        } else {
+            Pictos.horloge(vc, m, ix + 4.5F, y + RESTE_CY, 9.5F, clair);
+        }
         g.flush();
 
         for (int i = 0; i < CASES; i++) {
@@ -114,13 +139,29 @@ public class ClaimUpkeepScreen extends EcranConteneurVerre<ClaimUpkeepMenu> {
             }
         }
 
+        Textes.ecrire(g, pr, this.reste, ix + 13F, y + RESTE_CY, clair, Textes.GAUCHE);
         for (int i = 0; i < CASES; i++) {
-            int besoin = this.menu.needed(i), stock = this.menu.stored(i), etat = this.etat(i);
-            int couleur = besoin <= 0 ? Palette.ATTENUE : etat == Palette.OK ? Palette.TEXTE : Palette.clair(etat, 0.25F);
-            this.compte(i, stock, besoin).ajouter(g, x + STOCK_X + i * STOCK_PAS + CADRE / 2F, y + COMPTE_CY, Palette.argb(couleur, 255), TexteHud.CENTRE, false);
+            this.compte(g, i, x + STOCK_X + i * STOCK_PAS + CADRE / 2F, y + COMPTE_CY);
         }
-        this.reste.ajouter(g, x + this.imageWidth / 2F, y + RESTE_CY, Palette.argb(Palette.clair(this.couleurReste, 0.2F), 255), TexteHud.CENTRE, false);
+        this.inventaire.etiquettes(g, x, y);
         g.flush();
+    }
+
+    /** « 120 / 96 » sous une case : ce qu'il y a (rouge s'il en manque trop) et ce qu'il faut, plus discret. */
+    private void compte(GuiGraphics g, int i, float cx, float cy) {
+        int besoin = this.menu.needed(i), stock = this.menu.stored(i), etat = this.etat(i);
+        long cle = (long) stock << 32 | besoin & 0xFFFFFFFFL;
+        if (this.stocks[i] == null || this.comptesVus[i] != cle) {
+            this.comptesVus[i] = cle;
+            this.stocks[i] = String.valueOf(stock);
+            this.besoins[i] = besoin <= 0 ? "" : " / " + besoin;
+        }
+        Textes.Police p = Textes.largeur(Textes.GRAS_9, this.stocks[i]) + Textes.largeur(Textes.TEXTE_9, this.besoins[i]) <= STOCK_PAS - 4 ? Textes.GRAS_9 : Textes.GRAS_7;
+        Textes.Police q = p == Textes.GRAS_9 ? Textes.TEXTE_9 : Textes.TEXTE_7;
+        float ws = Textes.largeur(p, this.stocks[i]), wb = Textes.largeur(q, this.besoins[i]), x0 = cx - (ws + wb) / 2F;
+        int couleur = besoin <= 0 ? Palette.ATTENUE : etat == Palette.OK ? Palette.TEXTE : Palette.clair(etat, 0.3F);
+        Textes.ecrire(g, p, this.stocks[i], x0, cy, Palette.argb(couleur, 255), Textes.GAUCHE);
+        Textes.ecrire(g, q, this.besoins[i], x0 + ws, cy, Palette.argb(Palette.ATTENUE, 255), Textes.GAUCHE);
     }
 
     /** Objet attendu dans une case vide, assombri. */
@@ -139,7 +180,7 @@ public class ClaimUpkeepScreen extends EcranConteneurVerre<ClaimUpkeepMenu> {
         g.pose().popPose();
     }
 
-    /** État d'une case (couleur du bord) : -1 quand aucune pièce de la base n'a besoin de cette matière. */
+    /** État d'une case (couleur du bord et de la barre) : -1 quand aucune pièce de la base n'a besoin de cette matière. */
     private int etat(int i) {
         int besoin = this.menu.needed(i), stock = this.menu.stored(i);
         if (besoin <= 0) {
@@ -148,17 +189,7 @@ public class ClaimUpkeepScreen extends EcranConteneurVerre<ClaimUpkeepMenu> {
         return stock <= 0 ? Palette.DANGER : stock < besoin * 0.25 ? Palette.ALERTE : Palette.OK;
     }
 
-    /** « 120/480 » (ou « 120 » sans besoin), dans la première police où il tient sous sa case ; refait s'il change. */
-    private TexteHud compte(int i, int stock, int besoin) {
-        long cle = (long) stock << 32 | besoin & 0xFFFFFFFFL;
-        if (this.comptes[i] == null || this.comptesVus[i] != cle) {
-            this.comptesVus[i] = cle;
-            this.comptes[i] = tient(besoin <= 0 ? String.valueOf(stock) : stock + "/" + besoin, STOCK_PAS - 4);
-        }
-        return this.comptes[i];
-    }
-
-    /** Compte à rebours : texte et couleur, refaits seulement s'ils changent. */
+    /** Temps restant : texte et couleur, refaits seulement s'ils changent. */
     private void majReste() {
         int minutes = this.menu.upkeepMinutes();
         boolean usure = this.menu.decayEnabled();
@@ -167,39 +198,33 @@ public class ClaimUpkeepScreen extends EcranConteneurVerre<ClaimUpkeepMenu> {
         }
         this.minutesVues = minutes;
         this.usureVue = usure;
-        Component texte;
+        this.reste = texteReste(minutes, usure).getString();
+        this.couleurReste = couleurReste(minutes, usure);
+    }
+
+    /** Ce que dit l'armoire du temps restant (aussi dans l'onglet Base). */
+    static Component texteReste(int minutes, boolean usure) {
         if (minutes < 0) {
-            texte = Component.translatable("crac.upkeep.none");
-            this.couleurReste = Palette.OK;
-        } else if (!usure) {
+            return Component.translatable("crac.upkeep.none");
+        }
+        if (!usure) {
             // dégradation coupée sur le serveur : l'entretien se consomme, mais rien ne s'use quand il manque
-            texte = minutes == 0 ? Component.translatable("crac.upkeep.empty_off") : Component.translatable("crac.upkeep.lasts", duree(minutes));
-            this.couleurReste = Palette.ATTENUE;
-        } else if (minutes == 0) {
-            texte = Component.translatable("crac.upkeep.decaying_now");
-            this.couleurReste = Palette.DANGER;
-        } else {
-            texte = Component.translatable("crac.upkeep.decays_in", duree(minutes));
-            this.couleurReste = minutes < 60 ? Palette.DANGER : minutes < 360 ? Palette.ALERTE : Palette.OK;
+            return minutes == 0 ? Component.translatable("crac.upkeep.empty_off") : Component.translatable("crac.upkeep.lasts", duree(minutes));
         }
-        this.reste = tient(texte.getString(), this.imageWidth - 2 * MARGE);
+        return minutes == 0 ? Component.translatable("crac.upkeep.decaying_now") : Component.translatable("crac.upkeep.decays_in", duree(minutes));
     }
 
-    /** Part de la barre remplie : temps qui reste sur {@code upkeepHours} heures (pleine sans entretien à payer). */
-    private float part() {
-        if (this.minutesVues < 0) {
-            return 1F;
+    static int couleurReste(int minutes, boolean usure) {
+        if (minutes < 0) {
+            return Palette.OK;
         }
-        return (float) Math.min(1.0, this.minutesVues / Math.max(1.0, Config.upkeepHours.get() * 60.0));
+        if (!usure) {
+            return Palette.ATTENUE;
+        }
+        return minutes < 60 ? Palette.DANGER : minutes < 360 ? Palette.ALERTE : Palette.OK;
     }
 
-    /** Texte gras 8, ou 6,5 s'il ne tient pas en {@code place} unités. */
-    private static TexteHud tient(String s, float place) {
-        TexteHud t = new TexteHud(PoliceHud.TEXTE_GRAS).texte(s);
-        return t.largeur() <= place ? t : new TexteHud(PoliceHud.MINI_GRAS).texte(s);
-    }
-
-    private static Component duree(int minutes) {
+    static Component duree(int minutes) {
         int h = minutes / 60, m = minutes % 60;
         return h > 0 ? Component.translatable("crac.upkeep.duration_hm", String.valueOf(h), String.valueOf(m))
             : Component.translatable("crac.upkeep.duration_m", String.valueOf(m));
@@ -221,52 +246,24 @@ public class ClaimUpkeepScreen extends EcranConteneurVerre<ClaimUpkeepMenu> {
         return l;
     }
 
-    // ------------------------------------------------------------------------------------------------ onglets
-
-    private String[] noms() {
-        return new String[]{Component.translatable("crac.acces.onglet.entretien").getString(), Component.translatable("crac.acces.onglet.acces").getString(),
-            Component.translatable("crac.acces.onglet.base").getString()};
-    }
-
-    /** Onglet n° {@code i} (x, largeur depuis le bord gauche du panneau), mêmes largeurs que dans {@link EcranAccesBase}. */
-    private float[] onglet(String[] noms, int i) {
-        float x = MARGE;
-        for (int k = 0; k < i; k++) {
-            x += Dessin.largeurPetitBouton(this.font, noms[k], false) + 8 + ONGLETS_ECART;
-        }
-        return new float[]{x, Dessin.largeurPetitBouton(this.font, noms[i], false) + 8};
-    }
-
-    /** Onglet sous la souris, -1 sinon. */
-    private int ongletSous(String[] noms, double mx, double my) {
-        double ry = my - this.topPos, rx = mx - this.leftPos;
-        if (ry >= ONGLETS_Y && ry < ONGLETS_Y + ONGLETS_H) {
-            for (int i = 0; i < noms.length; i++) {
-                float[] o = this.onglet(noms, i);
-                if (rx >= o[0] && rx < o[0] + o[1]) {
-                    return i;
-                }
-            }
-        }
-        return -1;
-    }
-
-    private void dessinerOnglets(GuiGraphics g, int mx, int my) {
-        String[] noms = this.noms();
-        int survol = this.ongletSous(noms, mx, my);
-        for (int i = 0; i < noms.length; i++) {
-            float[] o = this.onglet(noms, i);
-            Dessin.petitBouton(g, this.font, this.leftPos + o[0], this.topPos + ONGLETS_Y, o[1], ONGLETS_H, noms[i], i == 0 ? Dessin.VERT : -1, survol == i, false, Formes.pixel());
-        }
-    }
+    // ------------------------------------------------------------------------------------------------ souris
 
     @Override
     public boolean mouseClicked(double mx, double my, int bouton) {
-        int onglet = bouton == 0 ? this.ongletSous(this.noms(), mx, my) : -1;
-        if (onglet > 0) {
-            EcranAccesBase.demander(this.menu.pos(), onglet == 2);
-            return true;
+        if (bouton == 0) {
+            if (CadreArmoire.surCroix(this.leftPos, this.topPos, mx, my)) {
+                this.onClose();
+                return true;
+            }
+            int onglet = CadreArmoire.onglet(this.leftPos, this.topPos, mx, my);
+            if (onglet > 0) {
+                CadreArmoire.clic();
+                EcranAccesBase.demander(this.menu.pos(), onglet == CadreArmoire.BASE);
+            }
+            if (onglet >= 0) {
+                return true;
+            }
         }
-        return onglet == 0 || super.mouseClicked(mx, my, bouton);
+        return super.mouseClicked(mx, my, bouton);
     }
 }

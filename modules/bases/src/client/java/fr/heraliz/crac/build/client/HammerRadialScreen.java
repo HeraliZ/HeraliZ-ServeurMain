@@ -10,6 +10,7 @@ import fr.heraliz.crac.build.model.Tier;
 import fr.heraliz.crac.build.net.C2SHammer;
 import fr.heraliz.crac.build.net.S2CPieceInfo;
 import fr.heraliz.crac.build.world.BuildCost;
+import fr.heraliz.crac.client.kit.Textes;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
@@ -23,6 +24,9 @@ import static fr.heraliz.crac.client.kit.Dessin.*;
  * Hammer wheel on the targeted piece: upgrade to each tier (with its cost), repair, and demolish while allowed. The
  * current tier has a white edge, lower tiers are dimmed, Demolish is red; the hub tells what the entry under the mouse
  * costs or why it cannot be used.
+ * <p>23/12 : une matière par case, à sa couleur (la même que dans la fiche technique), avec ses deux matières à payer (en rouge
+ * celle qui manque) ; tout ce qui est refusé est grisé ; le moyeu dit la solidité gagnée (« 250 → 500 PV »). Roue prévue pour
+ * huit cases.
  */
 @OnlyIn(Dist.CLIENT)
 public class HammerRadialScreen extends RadialMenuScreen {
@@ -72,7 +76,24 @@ public class HammerRadialScreen extends RadialMenuScreen {
 
     @Override
     protected boolean enabled(int i) {
-        return this.problem(i) == null;
+        return this.refus(i) == null;
+    }
+
+    /** Refus de chaque case, recalculés à chaque tick (lus plusieurs fois par image : distance, inventaire). */
+    private final java.util.Map<Integer, String> refus = new java.util.HashMap<>();
+
+    @Nullable
+    private String refus(int i) {
+        if (!this.refus.containsKey(i)) {
+            this.refus.put(i, this.problem(i));
+        }
+        return this.refus.get(i);
+    }
+
+    @Override
+    public void tick() {
+        this.refus.clear();
+        super.tick();
     }
 
     @Override
@@ -95,7 +116,18 @@ public class HammerRadialScreen extends RadialMenuScreen {
         if (this.active(i)) {
             return Look.CURRENT;
         }
-        return entry >= 0 && entry < this.target.tier.ordinal() ? Look.DIMMED : Look.NORMAL;
+        return this.refus(i) != null ? Look.DIMMED : Look.NORMAL;
+    }
+
+    @Override
+    protected int bande(int i) {
+        int entry = this.entries.get(i);
+        return entry >= 0 ? couleur(Tier.byOrdinal(entry)) : entry == DEMOLISH ? ROUGE : -1;
+    }
+
+    /** Couleur d'une matière : la même que dans la fiche technique des bases. */
+    private static int couleur(Tier t) {
+        return fr.heraliz.crac.client.ui.EcranFicheBase.couleur(t.id);
     }
 
     @Override
@@ -146,79 +178,77 @@ public class HammerRadialScreen extends RadialMenuScreen {
         return null;
     }
 
+    /** Refus faute de matières : le moyeu montre alors les matières et ce qui manque, pas la phrase. */
+    private static boolean matieres(String problem) {
+        return problem.startsWith("crac.hammer.not_enough") || problem.startsWith("crac.hammer.need");
+    }
+
     private String retirerCle() {
         return this.target.insert() == Piece.INSERT_BARS ? "crac.hammer.retirer_barreaux" : "crac.hammer.retirer_vitre";
     }
 
-    private boolean affordable(int entry) {
-        LocalPlayer player = this.minecraft == null ? null : this.minecraft.player;
-        return player == null || BuildClient.has(player, this.cost(entry));
+    /** « 250 → 500 PV » : solidité de la pièce avant et après, d'après les réglages reçus du serveur ; null sans eux. */
+    @Nullable
+    private Component solidite(Tier tier) {
+        if (!fr.heraliz.crac.build.BuildConfig.SPEC.isLoaded()) {
+            return null;
+        }
+        S2CPieceInfo info = this.info();
+        int avant = info != null ? info.maxHp() : fr.heraliz.crac.build.BuildConfig.maxHp(this.target.tier, this.target.kind());
+        return Component.translatable("crac.wheel.gain", avant, fr.heraliz.crac.build.BuildConfig.maxHp(tier, this.target.kind()));
     }
 
     @Override
     protected void drawEntry(GuiGraphics g, int i, float x, float y, boolean hover, float alpha) {
         int entry = this.entries.get(i);
-        float size = hover ? 23.33F : 20.67F;
-        float top = y - 17.33F;
-        float labelY = top + size + 5.67F;
-        int text = a(TEXTE, 217 * alpha);
+        // image, nom, puis ce qu'il faut payer ; sans prix, l'image et le nom descendent au milieu de la case
+        List<BuildCost> cost = entry == REPAIR || entry > this.target.tier.ordinal() ? this.cost(entry) : List.of();
+        float mid = y - (cost.isEmpty() ? 6 : 11), size = hover ? 34 * 1.12F : 34;
+        float top = mid - size / 2;
+        float labelY = mid + 22.5F;
+        int text = a(BLANC, 255 * alpha);
         if (entry >= 0) {
             Tier tier = Tier.byOrdinal(entry);
             String name = BuildClient.tierName(tier).getString();
             if (!BuildIcons.draw(g, BuildIcons.tier(tier), x - size / 2, top, size, alpha)) {
                 this.label(g, name, x, top + size / 2, text);
             }
-            String label;
-            int color = text;
-            if (entry == this.target.tier.ordinal()) {
-                label = Component.translatable("crac.wheel.current", name).getString();
-            } else if (entry < this.target.tier.ordinal()) {
-                label = name;
-            } else {
-                List<BuildCost> cost = this.cost(entry);
-                label = cost.isEmpty() ? name : name + " · " + cost.get(0).count();
-                if (!this.affordable(entry)) {
-                    color = a(ROUGE_PALE, 255 * alpha);
-                }
-            }
-            this.label(g, label, x, labelY, color);
+            this.label(g, entry == this.target.tier.ordinal() ? Component.translatable("crac.wheel.current", name).getString() : name, x, labelY, text);
         } else if (entry == REPAIR) {
-            marteaux(g, x, top + size / 2, size * 0.32F, a(0xE3E6EB, 255 * alpha));
-            List<BuildCost> cost = this.cost(entry);
-            String name = Component.translatable("crac.hammer.repair").getString();
-            this.label(g, cost.isEmpty() ? name : name + " · " + cost.get(0).count(), x, labelY, this.affordable(entry) ? text : a(ROUGE_PALE, 255 * alpha));
+            marteaux(g, x, top + size / 2, size * 0.36F, a(0xE3E6EB, 255 * alpha));
+            this.label(g, Component.translatable("crac.hammer.repair").getString(), x, labelY, text);
         } else if (entry == TOURNER) {
             BuildIcons.draw(g, ICONE_TOURNER, x - size / 2, top, size, alpha);
             this.label(g, Component.translatable("crac.hammer.tourner").getString(), x, labelY, text);
         } else if (entry == RETIRER) {
-            net.minecraft.world.item.ItemStack icone = new net.minecraft.world.item.ItemStack(this.target.insert() == Piece.INSERT_BARS
-                ? fr.heraliz.crac.registry.ModItems.METAL_WINDOW.get() : fr.heraliz.crac.registry.ModItems.GLASS_WINDOW.get());
-            g.pose().pushPose();
-            g.pose().translate(x - size / 2, top, 0);
-            g.pose().scale(size / 16.0F, size / 16.0F, 1);
-            g.renderItem(icone, 0, 0);
-            g.pose().popPose();
+            objet(g, new net.minecraft.world.item.ItemStack(this.target.insert() == Piece.INSERT_BARS
+                ? fr.heraliz.crac.registry.ModItems.METAL_WINDOW.get() : fr.heraliz.crac.registry.ModItems.GLASS_WINDOW.get()), x - size / 2, top, size);
             this.label(g, Component.translatable(this.retirerCle()).getString(), x, labelY, text);
         } else {
-            croix(g, x, top + size / 2, size * 0.22F, size * 0.09F, a(ROUGE_PALE, 255 * alpha));
-            String name = Component.translatable("crac.hammer.demolish").getString();
+            croix(g, x, top + size / 2, size * 0.24F, size * 0.11F, a(hover ? BLANC : ROUGE_PALE, 255 * alpha));
             PieceInfoCache.Entry e = PieceInfoCache.get(this.target.id);
             int left = e == null ? -1 : e.demolishSecondsLeft();
-            this.label(g, left > 0 ? name + " · " + String.format("%d:%02d", left / 60, left % 60) : name, x, labelY, a(ROSE, 255 * alpha));
+            this.label(g, Component.translatable("crac.hammer.demolish").getString(), x, labelY, text);
+            if (left > 0) {
+                this.label(g, String.format("%d:%02d", left / 60, left % 60), x, labelY + 9, a(ROSE, 255 * alpha));
+            }
+        }
+        if (!cost.isEmpty()) {
+            this.prix(g, cost, x, labelY + 10.5F, Textes.GRAS_9, false);
         }
     }
 
     @Override
     protected void drawHub(GuiGraphics g, float cx, float cy) {
         List<HubLine> lines = new ArrayList<>();
-        if (this.hovered < 0) {
+        if (this.hovered < 0 || this.active(this.hovered)) {
             lines.add(title(BuildClient.pieceName(this.target.kind()).getString()));
-            lines.add(line(BuildClient.tierName(this.target.tier), a(OR, 255)));
+            lines.add(line(BuildClient.tierName(this.target.tier), a(mix(couleur(this.target.tier), BLANC, 0.3F), 255)));
             S2CPieceInfo info = this.info();
             if (info != null) {
-                lines.add(line(Component.translatable("crac.wheel.hp", info.hp(), info.maxHp()), a(ATTENUE, 255)));
+                lines.add(line(Component.translatable("crac.wheel.hp", info.hp(), info.maxHp()), a(TEXTE, 255)));
             }
-            this.hub(g, cx, cy, lines, 0.67F);
+            this.hub(g, cx, cy, lines);
             return;
         }
         int entry = this.entries.get(this.hovered);
@@ -226,20 +256,26 @@ public class HammerRadialScreen extends RadialMenuScreen {
             : Component.translatable(entry == REPAIR ? "crac.hammer.repair" : entry == RETIRER ? this.retirerCle()
                 : entry == TOURNER ? "crac.hammer.tourner" : "crac.hammer.demolish")).getString();
         lines.add(title(title));
-        String problem = this.problem(this.hovered);
+        String problem = this.refus(this.hovered);
+        if (entry > this.target.tier.ordinal()) {
+            Component pv = this.solidite(Tier.byOrdinal(entry));
+            if (pv != null) {
+                lines.add(line(pv, a(VERT_PALE, 255)));
+            }
+        }
         if (entry == DEMOLISH) {
-            lines.add(line(Component.translatable("crac.hammer.no_refund"), a(ATTENUE, 255)));
-        } else if (problem != null && !"crac.hammer.not_enough".equals(problem)) {
+            lines.add(line(Component.translatable("crac.hammer.no_refund"), a(ROSE, 255)));
+        } else if (problem != null && !matieres(problem)) {
             // not about materials: say why
             lines.add(line(Txt.c(problem), a(ROUGE_PALE, 255)));
         } else if (entry == TOURNER) {
             lines.add(line(Component.translatable("crac.hud.free"), a(VERT_PALE, 255)));
         } else if (entry == RETIRER) {
-            lines.add(line(Component.translatable("crac.hammer.retirer_rendu"), a(ATTENUE, 255)));
+            lines.add(line(Component.translatable("crac.hammer.retirer_rendu"), a(TEXTE, 255)));
         } else {
-            lines.addAll(PlanRadialScreen.costLines(this.minecraft == null ? null : this.minecraft.player, this.cost(entry)));
+            lines.add(costs(this.cost(entry)));
         }
-        this.hub(g, cx, cy, lines, 0.67F);
+        this.hub(g, cx, cy, lines);
     }
 
     @Override

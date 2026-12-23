@@ -93,16 +93,16 @@ public final class BuildHud {
         BuildIcons.draw(g, BuildIcons.piece(kind), ix + 0.67F, iy + 0.67F, 20, 1);
         float tx = ix + 21.33F + 5.33F;
         float room = x + cw - 6.67F - tx;
-        caps(g, font, Ui.ellipsis(font, BuildClient.pieceName(kind).getString(), GRAS_9, Math.round(room)), GRAS_9, tx, y + 10 - 3.02F, 0.8F, a(BLANC, 255));
+        caps(g, font, Ui.ellipsis(font, BuildClient.pieceName(kind).getString(), GRAS_9, Math.round(room)), GRAS_9, tx, y + 10 - 1.02F, 0.8F, a(BLANC, 255));
         // cost: green when the player has it, then how much he has (one material)
         String c = cost.isEmpty() ? Component.translatable("crac.hud.free").getString() : BuildClient.describe(cost);
         float cy = y + 21.67F;
         String have = cost.size() == 1 && !player.getAbilities().instabuild
             ? " · " + Component.translatable("crac.hud.have", BuildClient.count(player, cost.get(0))).getString() : "";
         String shown = Ui.ellipsis(font, c, MINI, Math.round(room - (have.isEmpty() ? 0 : largeur(font, have, MINI))));
-        texte(g, font, lit(shown, MINI), tx, cy - 4.21F, a(ok ? VERT_PALE : ROUGE_PALE, 255));
+        texte(g, font, lit(shown, MINI), tx, cy - 2.21F, a(ok ? VERT_PALE : ROUGE_PALE, 255));
         if (!have.isEmpty() && shown.equals(c)) {
-            texte(g, font, lit(have, MINI), tx + largeur(font, shown, MINI), cy - 4.21F, a(ATTENUE, 255));
+            texte(g, font, lit(have, MINI), tx + largeur(font, shown, MINI), cy - 2.21F, a(ATTENUE, 255));
         }
         float ky = y + 36.33F;
         if (hasMeaning) {
@@ -111,10 +111,10 @@ public final class BuildHud {
             int mc = note.overridden() ? 0xFFB060 : 0xE8D49A;
             float mw = Math.min(largeur(font, m, MINI), cw - 13.33F);
             String ms = Ui.ellipsis(font, m, MINI, Math.round(cw - 13.33F));
-            texte(g, font, lit(ms, MINI), x + 6.67F, ly - 4.21F, a(mc, 255));
+            texte(g, font, lit(ms, MINI), x + 6.67F, ly - 2.21F, a(mc, 255));
             if (!note.text().isEmpty() && ms.equals(m)) {
                 String n = Ui.ellipsis(font, " · " + note.display().getString(), MINI, Math.round(cw - 13.33F - mw));
-                texte(g, font, lit(n, MINI), x + 6.67F + mw, ly - 4.21F, a(note.overridden() ? 0xFFB060 : ATTENUE, 255));
+                texte(g, font, lit(n, MINI), x + 6.67F + mw, ly - 2.21F, a(note.overridden() ? 0xFFB060 : ATTENUE, 255));
             }
             ky = y + 42.33F;
         }
@@ -134,7 +134,7 @@ public final class BuildHud {
 
     /** Small text after a key (not in capitals), lowered 1 unit to sit level with the key's letters; returns its width. */
     private static float caps0(GuiGraphics g, Font font, String s, float x, float cy, int argb) {
-        texte(g, font, lit(s, MINI), x, cy - 3.21F, argb);
+        texte(g, font, lit(s, MINI), x, cy - 2.21F, argb);
         return largeur(font, s, MINI);
     }
 
@@ -185,7 +185,7 @@ public final class BuildHud {
         float dy = top + 7.33F;
         halo(g, contentX + 1.67F, dy, 3.33F, 3.33F, a(dot, 110));
         disque(g, contentX + 1.67F, dy, 1.67F, a(dot, 255));
-        float ly = top + 7.33F - 4.7F;
+        float ly = top + 7.33F - 2.7F;
         for (FormattedCharSequence l : lines) {
             g.pose().pushPose();
             g.pose().translate(contentX + 6.67F, ly, 0);
@@ -216,29 +216,29 @@ public final class BuildHud {
             if (BuildIcons.draw(g, BuildIcons.tier(tier), ix, y + 7.33F, 10, 1)) {
                 tx += 14;
             }
-            caps(g, font, BuildClient.pieceName(target.kind()).getString(), MOYEN_GRAS, tx, y + 7 - 2.68F, 0.68F, a(BLANC, 255));
-            texte(g, font, BuildClient.tierName(tier).copy().withStyle(s -> s.withFont(MINI)), tx, y + 16.33F - 4.21F, a(0xC8C8C8, 255));
+            caps(g, font, BuildClient.pieceName(target.kind()).getString(), MOYEN_GRAS, tx, y + 7 - 0.68F, 0.68F, a(BLANC, 255));
+            texte(g, font, BuildClient.tierName(tier).copy().withStyle(s -> s.withFont(MINI)), tx, y + 16.33F - 2.21F, a(0xC8C8C8, 255));
             float barY = y + 23.33F;
             rect(g, ix, barY, ix + inner, barY + 2, a(BLANC, 26));
             if (info != null && info.maxHp() > 0) {
                 String max = " / " + info.maxHp();
                 String hp = String.valueOf(info.hp());
                 float mw = largeur(font, max, MINI);
-                texte(g, font, lit(max, MINI), ix + inner - mw, y + 12.33F - 4.21F, a(ATTENUE, 255));
-                texte(g, font, lit(hp, MOYEN_GRAS), ix + inner - mw - largeur(font, hp, MOYEN_GRAS), y + 12.33F - 4.7F, a(BLANC, 255));
+                texte(g, font, lit(max, MINI), ix + inner - mw, y + 12.33F - 2.21F, a(ATTENUE, 255));
+                texte(g, font, lit(hp, MOYEN_GRAS), ix + inner - mw - largeur(font, hp, MOYEN_GRAS), y + 12.33F - 2.7F, a(BLANC, 255));
                 float r = Math.max(0, Math.min(1, (float) info.hp() / info.maxHp()));
                 int[] col = healthColors(r);
                 degradeH(g, ix, barY, ix + inner * r, barY + 2, a(col[0], 255), a(col[1], 255));
                 String stab = Component.translatable("crac.hud.stability", info.stability()).getString();
-                texte(g, font, lit(stab, MINI), ix, y + 32.33F - 4.21F, a(stabilityColor(info.stability()), 255));
+                texte(g, font, lit(stab, MINI), ix, y + 32.33F - 2.21F, a(stabilityColor(info.stability()), 255));
             } else {
-                texte(g, font, lit("…", MINI), ix, y + 32.33F - 4.21F, a(ATTENUE, 255));
+                texte(g, font, lit("…", MINI), ix, y + 32.33F - 2.21F, a(ATTENUE, 255));
             }
             if (demolish) {
                 int left = entry.demolishSecondsLeft();
                 String d = (left < 0 ? Component.translatable("crac.hud.demolish_allowed")
                     : Component.translatable("crac.hud.demolish_time", String.format("%d:%02d", left / 60, left % 60))).getString();
-                texte(g, font, lit(d, MINI), ix + inner - largeur(font, d, MINI), y + 32.33F - 4.21F, a(ROSE, 255));
+                texte(g, font, lit(d, MINI), ix + inner - largeur(font, d, MINI), y + 32.33F - 2.21F, a(ROSE, 255));
             }
             rect(g, ix, y + 39.33F, ix + inner, y + 39.33F + px, a(BLANC, 23));
             int kcol = a(TEXTE, 184);
@@ -257,7 +257,7 @@ public final class BuildHud {
             arc(g, cx, cy, 10.5F, 12, 0, progress, a(0x7CC0FF, 255));
             String s = Component.translatable("crac.hud.repairing").getString();
             float sw = largeurCaps(font, s, MINI_GRAS, 0.6F);
-            caps(g, font, s, MINI_GRAS, cx - 16 - sw, cy - 4.21F, 0.6F, a(0xCFE6FF, 255));
+            caps(g, font, s, MINI_GRAS, cx - 16 - sw, cy - 2.21F, 0.6F, a(0xCFE6FF, 255));
         }
         Component msg = HammerController.message();
         if (msg != null) {
@@ -287,10 +287,10 @@ public final class BuildHud {
         card(g, x, y, cw, ch, px);
         float ix = x + 6, inner = cw - 12;
         String nom = (armoire ? Component.translatable("crac.hud.armoire") : st.getBlock().getName()).getString();
-        caps(g, font, nom, MOYEN_GRAS, ix, y + 7 - 2.68F, 0.68F, a(BLANC, 255));
+        caps(g, font, nom, MOYEN_GRAS, ix, y + 7 - 0.68F, 0.68F, a(BLANC, 255));
         Component sous = armoire ? Component.translatable("crac.hud.armoire_delai", fr.heraliz.crac.Config.claimMoveMinutes.get())
             : Component.translatable("crac.hud.vide_seulement");
-        texte(g, font, sous.copy().withStyle(s -> s.withFont(MINI)), ix, y + 16.33F - 4.21F, a(0xC8C8C8, 255));
+        texte(g, font, sous.copy().withStyle(s -> s.withFont(MINI)), ix, y + 16.33F - 2.21F, a(0xC8C8C8, 255));
         rect(g, ix, y + 23.33F, ix + inner, y + 23.33F + px, a(BLANC, 23));
         float kx = ix + touche(g, font, keyName(Minecraft.getInstance().options.keyUse, "crac.hud.rmb"), ix, y + 30.67F, 7, 0.3F, 6.67F, px) + 2.67F;
         caps0(g, font, Component.translatable(armoire ? "crac.hud.deplacer_hint" : "crac.hud.ramasser_hint").getString(), kx, y + 30.67F, a(TEXTE, 184));

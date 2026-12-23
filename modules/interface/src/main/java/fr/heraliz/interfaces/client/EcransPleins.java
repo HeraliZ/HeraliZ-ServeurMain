@@ -38,8 +38,11 @@ public final class EcransPleins {
     /**
      * Écrans à cases de nos mods qui sont des panneaux pleins (charte du clan, pas le style DayZ) : HUD caché aussi. 14/11 :
      * l'inventaire, le sac à dos, la fouille et les coffres passent en verre (choix du propriétaire) : HUD caché derrière.
+     * 23/12 : l'armoire de la base (son onglet Entretien est un conteneur, les deux autres non : le HUD apparaissait et
+     * disparaissait à chaque onglet), le coffre de véhicule, l'atelier de réparation et la fouille d'un joueur aussi.
      */
-    private static final Set<String> PANNEAUX = Set.of("EcranRecycleur", "EcranInventaire", "EcranSac", "EcranConteneur", "CoffreScreen");
+    private static final Set<String> PANNEAUX = Set.of("EcranRecycleur", "EcranInventaire", "EcranSac", "EcranConteneur", "CoffreScreen",
+            "ClaimUpkeepScreen", "EcranCoffreVehicule", "EcranReparation", "SearchScreen");
 
     /**
      * Écran de modification d'arme de TaCZ et ses sous-classes (l'atelier d'arme du mod tactique) : TaCZ y dessine l'arme

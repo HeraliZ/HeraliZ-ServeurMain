@@ -83,12 +83,11 @@ public final class RaidBlockOverlay {
         rect(g, x + px, y + px, x + w - px, y + 2 * px, a(BLANC, 26));
         cadenas(g, x + 6, y + h / 2 - 5, 10, a(ROUGE, 255));
         float tx = x + 6 + 10 + 4.67F;
-        caps(g, font, title, MINI_GRAS, tx, y + 8 - 4.21F, 0.85F, a(ROSE, 255));
-        texte(g, font, Ui.lit(line, MINI), tx, y + 15.67F - 4.21F, a(BLANC, 179));
-        // milieu des capitales à sa place d'avant : titre de 13 réduit à 0,94 posé à h / 2 - 7,41 x 0,94, milieu de ses
-        // capitales 0,94 x (13 x 0,49309 - 1) plus bas, soit h / 2 - 1,88
+        caps(g, font, title, MINI_GRAS, tx, y + 8 - 2.21F, 0.85F, a(ROSE, 255));
+        texte(g, font, Ui.lit(line, MINI), tx, y + 15.67F - 2.21F, a(BLANC, 179));
+        // milieu des chiffres au milieu de la carte
         g.pose().pushPose();
-        placer(g, x + w - 6 - timeW, y + h / 2 - 1.88F - (TAILLE_MINUTEUR * 0.49309F - 1F));
+        placer(g, x + w - 6 - timeW, y + h / 2 - (TAILLE_MINUTEUR * 0.49309F - 1F));
         g.drawString(font, Ui.lit(time, MINUTEUR), 0, 0, a(BLANC, 255), false);
         g.pose().popPose();
     }

@@ -513,7 +513,7 @@ public final class Ui {
         softOutline(g, x + 1, y + 1, CROIX - 2, CROIX - 2, argb(0xFFFFFF, survol ? 130 : 40));
         Component c = lit("\u00D7", TITRE);
         g.pose().pushPose();
-        g.pose().translate(x + CROIX / 2f - font.width(c) / 2f, y + CROIX / 2f - 5.15f, 0);
+        g.pose().translate(x + CROIX / 2f - 4.03f, y + CROIX / 2f - 6.55f, 0);
         g.drawString(font, c, 0, 0, argb(survol ? 0xFFFFFF : MUTED, 255), false);
         g.pose().popPose();
     }

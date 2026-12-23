@@ -90,7 +90,7 @@ public class GroupCreateScreen extends EcranGroupe {
         this.champ(g, this.fx(), this.nameY(), this.fw(), 15.33F, this.name, "", this.focus == 1);
         this.libelle(g, Component.translatable("crac.gui.group_tag").getString(), this.fx(), this.tagY() - 7);
         this.champ(g, this.fx(), this.tagY(), this.tagW(), 15.33F, this.tag, "", this.focus == 2);
-        texte(g, this.font, lit(Component.translatable("crac.gui.tag_hint").getString(), MINI), this.fx() + this.tagW() + 6, this.tagY() + 7.67F - 4.21F, a(ATTENUE, 255));
+        texte(g, this.font, lit(Component.translatable("crac.gui.tag_hint").getString(), MINI), this.fx() + this.tagW() + 6, this.tagY() + 7.67F - 2.21F, a(ATTENUE, 255));
         this.libelle(g, Component.translatable("crac.gui.group_color").getString(), this.fx(), this.hueY() - 7);
         // hue bar, its cursor, and the colour it gives
         float hx = this.fx(), hy = this.hueY(), hw = this.hueW(), hh = 10;
@@ -109,7 +109,7 @@ public class GroupCreateScreen extends EcranGroupe {
         // preview of the name in its colour
         if (!this.name.isEmpty() || !this.tag.isEmpty()) {
             String preview = this.name + (this.tag.isEmpty() ? "" : "  [" + this.tag + "]");
-            texte(g, this.font, lit(preview, GRAS_9), this.fx(), this.y0 + 150 - 5.44F, a(mix(color, BLANC, 0.5F), 255));
+            texte(g, this.font, lit(preview, GRAS_9), this.fx(), this.y0 + 150 - 3.44F, a(mix(color, BLANC, 0.5F), 255));
         }
         rect(g, this.fx(), this.y0 + H - 38, this.fx() + this.fw(), this.y0 + H - 38 + this.px, a(BLANC, 20));
         float[] b = this.createRect();

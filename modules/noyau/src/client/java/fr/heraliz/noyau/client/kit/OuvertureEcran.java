@@ -9,7 +9,8 @@ import net.minecraftforge.eventbus.api.EventPriority;
 
 /**
  * Ouverture en fondu de nos écrans (23/12, demande du propriétaire : interfaces « smooth ») : {@value #DUREE_MS} ms, en temps
- * réel, seulement quand on vient du jeu (passer d'un onglet ou d'un de nos écrans à l'autre reste immédiat, sans clignoter).
+ * réel, seulement quand on vient du jeu (passer d'un onglet ou d'un de nos écrans à l'autre reste immédiat, sans clignoter,
+ * même quand le serveur ferme le premier avant d'ouvrir le second : onglets de l'armoire de la base).
  * Jamais pour ce qui doit répondre tout de suite (roues, chat) ni pour les machines du casino (scène en 3D). Hors de ces
  * quelques images, un test et on sort.
  */
@@ -18,14 +19,20 @@ public final class OuvertureEcran {
     }
 
     private static final int DUREE_MS = 130;
-    /** Début du fondu en cours, 0 sans fondu ; couleur du rendu changée pendant cette image. */
-    private static long debut;
+    /** Un de nos écrans fermé depuis moins longtemps que ça : le suivant en est la suite (deux ticks et l'aller du réseau). */
+    private static final int SUITE_MS = 200;
+    /** Début du fondu en cours, 0 sans fondu ; dernier de nos écrans fermé ; couleur du rendu changée pendant cette image. */
+    private static long debut, fermeA = -SUITE_MS;
     private static boolean change;
 
     public static void enregistrer() {
         MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, ScreenEvent.Opening.class, e -> {
             Screen avant = e.getCurrentScreen(), apres = e.getNewScreen();
-            debut = apres != null && nous(apres) && (avant == null || !nous(avant)) ? Util.getMillis() : 0;
+            long m = Util.getMillis();
+            debut = apres != null && nous(apres) && (avant == null ? m - fermeA > SUITE_MS : !nous(avant)) ? m : 0;
+        });
+        MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, ScreenEvent.Closing.class, e -> {
+            if (nous(e.getScreen())) fermeA = Util.getMillis();
         });
         MinecraftForge.EVENT_BUS.addListener(EventPriority.HIGHEST, false, ScreenEvent.Render.Pre.class, e -> {
             if (debut == 0) return;

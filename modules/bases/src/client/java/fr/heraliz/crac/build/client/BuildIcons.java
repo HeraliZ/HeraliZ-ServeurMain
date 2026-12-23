@@ -12,8 +12,10 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
 /**
- * 64x64 GUI icons of pieces ({@code textures/gui/pieces/<kind>.png}) and tiers ({@code textures/gui/tiers/<tier>.png}).
- * Callers fall back to text when an icon is missing.
+ * GUI icons of pieces ({@code textures/gui/pieces/<kind>.png}) and tiers ({@code textures/gui/tiers/<tier>.png}), of any size
+ * (drawn from 0 to 1). Callers fall back to text when an icon is missing.
+ * <p>23/12 : lues en lissé, elles sont toujours montrées à une taille qui n'est pas la leur (au point près : traits en escalier,
+ * ou qui sautent une ligne quand l'image est réduite).
  */
 @OnlyIn(Dist.CLIENT)
 public final class BuildIcons {
@@ -31,7 +33,13 @@ public final class BuildIcons {
     }
 
     public static boolean has(ResourceLocation tex) {
-        return PRESENT.computeIfAbsent(tex, t -> Minecraft.getInstance().getResourceManager().getResource(t).isPresent());
+        return PRESENT.computeIfAbsent(tex, t -> {
+            boolean la = Minecraft.getInstance().getResourceManager().getResource(t).isPresent();
+            if (la) {
+                Minecraft.getInstance().getTextureManager().getTexture(t).setFilter(true, false);
+            }
+            return la;
+        });
     }
 
     /** Resource packs changed. */
