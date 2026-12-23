@@ -19,7 +19,8 @@ public final class Pictogrammes {
     public static final int MEMBRES = 0, CRANE = 1, VISEUR = 2, DRAPEAU = 3, PIECE = 4, HORLOGE = 5, COEUR = 6, ETOILE = 7, COUPE = 8,
             CADENAS = 9, COCHE = 10, SUITE = 11, PLUS = 12, LISTE = 13, ECLAIR = 14, LOUPE = 15, COFFRE = 16, BOUCLIER = 17, REPERE = 18,
             RECYCLER = 19, SAC = 20, CADEAU = 21, HAUT = 22, BAS = 23, RETIRER = 24, ALERTE = 25, COURONNE = 26, CLE = 27, PORTE = 28, MARTEAU = 29,
-            BOUCLIER_FENDU = 30, NOMBRE = 31;
+            BOUCLIER_FENDU = 30, CORPS = 31, VISAGE = 32, OEIL = 33, CHEVEUX = 34, TSHIRT = 35, PANTALON = 36, CHAUSSURE = 37, CICATRICE = 38,
+            DE = 39, NOMBRE = 40;
 
     private static final int TROU = Palette.argb(Palette.VERRE, 255);
     /** Pentagone étoilé (rayon 6,6 et 2,9, centre 8 ; 8,6), calculé une fois. */
@@ -264,6 +265,74 @@ public final class Pictogrammes {
                 trait(9.7f, 1.3f, 6.8f, 6.7f, 1.2f);
                 trait(6.8f, 6.7f, 9.3f, 8.8f, 1.2f);
                 trait(9.3f, 8.8f, 7.3f, 14.6f, 1.2f);
+            }
+            // créateur de personnage (lus par nom, par réflexion, dans le module voix : ne pas renommer)
+            case CORPS -> {
+                disque(8f, 3.2f, 2.3f);
+                rect(5.4f, 6.2f, 10.6f, 11f);
+                trait(3.9f, 7f, 3.5f, 11.2f, 1.7f);
+                trait(12.1f, 7f, 12.5f, 11.2f, 1.7f);
+                rect(5.4f, 11.4f, 7.7f, 15.2f);
+                rect(8.3f, 11.4f, 10.6f, 15.2f);
+            }
+            case VISAGE -> {
+                disque(8f, 8f, 6.3f);
+                c = TROU;
+                disque(5.7f, 6.8f, 1.05f);
+                disque(10.3f, 6.8f, 1.05f);
+                anneau(8f, 8.4f, 3f, 1.1f, 0.33f, 0.67f);
+            }
+            case OEIL -> {
+                quatre(1.2f, 8f, 8f, 8f, 8f, 3.7f, 4.4f, 4.7f);
+                quatre(14.8f, 8f, 11.6f, 4.7f, 8f, 3.7f, 8f, 8f);
+                quatre(1.2f, 8f, 4.4f, 11.3f, 8f, 12.3f, 8f, 8f);
+                quatre(14.8f, 8f, 8f, 8f, 8f, 12.3f, 11.6f, 11.3f);
+                c = TROU;
+                disque(8f, 8f, 3f);
+                c = argb;
+                disque(8f, 8f, 1.5f);
+            }
+            case CHEVEUX -> {
+                c = attenuer(argb, 0.45f);
+                disque(8f, 9.4f, 4.9f);
+                c = argb;
+                anneau(8f, 8.6f, 4.3f, 4f, 0.74f, 1f);
+                anneau(8f, 8.6f, 4.3f, 4f, 0f, 0.26f);
+                quatre(2.2f, 7.4f, 2.6f, 11.4f, 4.4f, 11f, 5.4f, 7f);
+                quatre(13.8f, 7.4f, 10.6f, 7f, 11.6f, 11f, 13.4f, 11.4f);
+            }
+            case TSHIRT -> {
+                rect(4.7f, 4.4f, 11.3f, 14f);
+                quatre(5.4f, 2.4f, 1.2f, 5.6f, 3.2f, 8.4f, 5.4f, 6.8f);
+                quatre(10.6f, 2.4f, 10.6f, 6.8f, 12.8f, 8.4f, 14.8f, 5.6f);
+                rect(5.4f, 4.2f, 10.6f, 5f);
+                quatre(5.4f, 2.4f, 5.4f, 4.2f, 7.1f, 4.2f, 6.2f, 2.4f);
+                quatre(10.6f, 2.4f, 9.8f, 2.4f, 8.9f, 4.2f, 10.6f, 4.2f);
+            }
+            case PANTALON -> {
+                rect(3.8f, 1.8f, 12.2f, 4.6f);
+                quatre(3.8f, 4.4f, 3.2f, 14.4f, 6.9f, 14.4f, 8.1f, 4.4f);
+                quatre(12.2f, 4.4f, 7.9f, 4.4f, 9.1f, 14.4f, 12.8f, 14.4f);
+            }
+            case CHAUSSURE -> {
+                rect(3.2f, 2.4f, 7.8f, 9.4f);
+                quatre(3.2f, 9f, 3.2f, 12.4f, 13.8f, 12.4f, 7.8f, 8f);
+                rect(2.8f, 12.9f, 14.2f, 14.3f);
+            }
+            case CICATRICE -> {
+                trait(3.4f, 12.6f, 12.6f, 3.4f, 1.6f);
+                trait(4.2f, 9.2f, 6.8f, 11.8f, 1.3f);
+                trait(6.7f, 6.7f, 9.3f, 9.3f, 1.3f);
+                trait(9.2f, 4.2f, 11.8f, 6.8f, 1.3f);
+            }
+            case DE -> {
+                rect(2.6f, 2.6f, 13.4f, 13.4f);
+                c = TROU;
+                disque(5.4f, 5.4f, 1.15f);
+                disque(10.6f, 5.4f, 1.15f);
+                disque(8f, 8f, 1.15f);
+                disque(5.4f, 10.6f, 1.15f);
+                disque(10.6f, 10.6f, 1.15f);
             }
             default -> {
             }

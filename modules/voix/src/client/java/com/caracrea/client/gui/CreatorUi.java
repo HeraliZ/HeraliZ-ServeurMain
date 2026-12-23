@@ -2,33 +2,36 @@ package com.caracrea.client.gui;
 
 import com.caracrea.client.gui.kit.Ui;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import org.joml.Matrix4f;
 
 import java.util.Locale;
 
 /**
- * Drawing of the character creator (validated mock-up): rectangles, gradients, discs and strokes at free coordinates (the
- * thin borders are one screen pixel, as on the mock-up), and text placed between pixels. The look follows the clan screens'
- * kit ({@link Ui}) with the red of the logo as accent.
+ * Drawing of the character creator and of the voice chat window: rectangles, gradients, discs and strokes at free coordinates
+ * (the thin borders are one screen pixel), controls (options, sliders, switches), and text placed by the middle of its
+ * capitals, on whole screen pixels. The look follows the clan screens' kit ({@link Ui}).
+ * <p>23/12 (charte des interfaces) : bleu pour ce qui est choisi, or pour valider, rouge seulement pour un danger ; les textes
+ * se posent par le milieu de leurs capitales (avant, tous deux unités trop haut dans leurs cases), jamais agrandis.
  */
 final class CreatorUi {
     private CreatorUi() {
     }
 
-    /** DM Sans: titles (bold 13), category names (bold 9), body text (7.5) and small text (6.5). */
-    static final ResourceLocation TITLE = font("ui_titre"), BOLD_9 = font("ui_small_bold"), TEXT = font("ui_moyen"),
-            TEXT_BOLD = font("ui_moyen_bold"), MINI = font("ui_mini"), MINI_BOLD = font("ui_mini_bold"),
-            AIDE = font("ui_aide"), BOUTON_BOLD = font("ui_bouton_bold");
+    /** DM Sans at its true sizes: bold 11 (names), 9 (values, options), 7.5 (small labels). */
+    static final ResourceLocation NAME = font("ui_bold"), BOLD_9 = font("ui_small_bold"), TEXT_9 = font("ui_small"), TEXT = font("ui_moyen"),
+            TEXT_BOLD = font("ui_moyen_bold");
+    /** Text alignments. */
+    static final int LEFT = -1, CENTRE = 0, RIGHT = 1;
 
-    static final int ACCENT = 0xE3201B, WHITE = 0xFFFFFF, LIGHT = 0xECEEF2, OPTION = 0xC3C8D0, BUTTON = 0xC9CDD4, GREY = 0x9AA0AA,
-            MUTED = 0xA3A9B5, FAINT = 0x7E8591, KEYS = 0x7E848E, VALUE = 0xF2C9C6, PINK = 0xF08A86, WELCOME = 0xE9B8B4,
-            DANGER = 0xFF6B6B, NIGHT = 0x050608, GLASS = 0x0D0F14, SCAR = 0xE07A7A;
+    /** Chosen (fill and edge), confirm, text colours, danger. */
+    static final int SELECT = 0x3E7EE6, SELECT_EDGE = 0xA9C7FF, GOLD = 0xE8C36A, WHITE = 0xFFFFFF, LIGHT = 0xECEEF2, OPTION = 0xD3D7DE, MUTED = 0xA3A9B5,
+            FAINT = 0x7E8591, DANGER = 0xFF6B6B, NIGHT = 0x050608, GLASS = 0x0D0F14, SCAR = 0xE07A7A;
 
     private static ResourceLocation font(String name) {
         return new ResourceLocation("caracrea", name);
@@ -61,11 +64,13 @@ final class CreatorUi {
         return g.bufferSource().getBuffer(RenderType.gui());
     }
 
+    /** Plain rectangle, its edges on whole screen pixels (a line one pixel thick never disappears, whatever the interface scale). */
     static void rect(GuiGraphics g, float x0, float y0, float x1, float y1, int argb) {
         if (x1 <= x0 || y1 <= y0 || argb >>> 24 == 0) {
             return;
         }
-        quad(buffer(g), g.pose().last().pose(), x0, y0, x1, y1, argb, argb, argb, argb);
+        Matrix4f m = g.pose().last().pose();
+        quad(buffer(g), m, snap(x0, m.m00(), m.m30()), snap(y0, m.m11(), m.m31()), snap(x1, m.m00(), m.m30()), snap(y1, m.m11(), m.m31()), argb, argb, argb, argb);
         g.flush();
     }
 
@@ -87,17 +92,18 @@ final class CreatorUi {
         g.flush();
     }
 
-    /** Inner border of thickness {@code t} (the mock-up's "inset 0 0 0 1px" with t = one screen pixel). */
+    /** Inner border of thickness {@code t} (one screen pixel), its edges on whole screen pixels. */
     static void border(GuiGraphics g, float x, float y, float w, float h, float t, int argb) {
         if (argb >>> 24 == 0 || w <= 0 || h <= 0) {
             return;
         }
         VertexConsumer vc = buffer(g);
         Matrix4f m = g.pose().last().pose();
-        quad(vc, m, x, y, x + w, y + t, argb, argb, argb, argb);
-        quad(vc, m, x, y + h - t, x + w, y + h, argb, argb, argb, argb);
-        quad(vc, m, x, y + t, x + t, y + h - t, argb, argb, argb, argb);
-        quad(vc, m, x + w - t, y + t, x + w, y + h - t, argb, argb, argb, argb);
+        float x0 = snap(x, m.m00(), m.m30()), y0 = snap(y, m.m11(), m.m31()), x1 = snap(x + w, m.m00(), m.m30()), y1 = snap(y + h, m.m11(), m.m31());
+        quad(vc, m, x0, y0, x1, y0 + t, argb, argb, argb, argb);
+        quad(vc, m, x0, y1 - t, x1, y1, argb, argb, argb, argb);
+        quad(vc, m, x0, y0 + t, x0 + t, y1 - t, argb, argb, argb, argb);
+        quad(vc, m, x1 - t, y0 + t, x1, y1 - t, argb, argb, argb, argb);
         g.flush();
     }
 
@@ -108,7 +114,13 @@ final class CreatorUi {
         if (f - d <= 0.0005F || argb >>> 24 == 0) {
             return;
         }
-        int n = Math.max(2, (int) Math.ceil(64 * (f - d) * Math.max(1, rOut / 8)));
+        int edge = argb & 0xFFFFFF;
+        // one screen pixel fading across each edge (half inside, half outside): no stairs, and the true size
+        float soft = (float) (1 / Math.max(1, Minecraft.getInstance().getWindow().getGuiScale()));
+        // sides of about two and a half screen pixels: round at every size, without a hundred sides for a small dot
+        int n = Math.max(2, (int) Math.ceil((f - d) * Math.max(16, Math.min(96, 2.5F * rOut / soft))));
+        rOut = Math.max(soft / 2, rOut - soft / 2);
+        rIn = rIn > soft ? Math.min(rIn + soft / 2, rOut) : rIn;
         VertexConsumer vc = buffer(g);
         Matrix4f m = g.pose().last().pose();
         double t0 = d * 2 * Math.PI;
@@ -120,6 +132,16 @@ final class CreatorUi {
             vertex(vc, m, cx + rIn * s0, cy - rIn * c0, argb);
             vertex(vc, m, cx + rIn * s1, cy - rIn * c1, argb);
             vertex(vc, m, cx + rOut * s1, cy - rOut * c1, argb);
+            vertex(vc, m, cx + (rOut + soft) * s0, cy - (rOut + soft) * c0, edge);
+            vertex(vc, m, cx + rOut * s0, cy - rOut * c0, argb);
+            vertex(vc, m, cx + rOut * s1, cy - rOut * c1, argb);
+            vertex(vc, m, cx + (rOut + soft) * s1, cy - (rOut + soft) * c1, edge);
+            if (rIn > soft) {
+                vertex(vc, m, cx + rIn * s0, cy - rIn * c0, argb);
+                vertex(vc, m, cx + (rIn - soft) * s0, cy - (rIn - soft) * c0, edge);
+                vertex(vc, m, cx + (rIn - soft) * s1, cy - (rIn - soft) * c1, edge);
+                vertex(vc, m, cx + rIn * s1, cy - rIn * c1, argb);
+            }
             s0 = s1;
             c0 = c1;
         }
@@ -178,92 +200,73 @@ final class CreatorUi {
         g.flush();
     }
 
-    /** Tick mark in a square of side {@code s} (top-left corner x, y). */
-    static void check(GuiGraphics g, float x, float y, float s, float t, int argb) {
-        float ax = x, ay = y + s * 0.55F, bx = x + s * 0.38F, by = y + s * 0.9F, cx = x + s, cy = y + s * 0.12F;
-        stroke(g, ax, ay, bx, by, t, argb);
-        stroke(g, bx, by, cx, cy, t, argb);
-        disc(g, bx, by, t / 2, argb);
-    }
+    // ------------------------------------------------------------------ buttons
 
-    /** Die of the Random button: a thin square and five dots (7.3 px). */
-    static void die(GuiGraphics g, float x, float y, int argb) {
-        float s = 7.33F;
-        border(g, x, y, s, s, 0.67F, argb);
-        float[][] dots = {{2, 2}, {5.33F, 2}, {3.67F, 3.67F}, {2, 5.33F}, {5.33F, 5.33F}};
-        for (float[] d : dots) {
-            disc(g, x + d[0], y + d[1], 0.67F, argb);
-        }
-    }
-
-    // ------------------------------------------------------------------ panels and buttons
-
-    /** Glass panel of the mock-up: dark background at 78 %, a one-pixel border and a lighter edge at the top. */
-    static void glass(GuiGraphics g, float x, float y, float w, float h, float px) {
-        rect(g, x, y, x + w, y + h, a(GLASS, 199));
-        border(g, x, y, w, h, px, a(WHITE, 26));
-        rect(g, x + px, y + px, x + w - px, y + 2 * px, a(WHITE, 41));
-    }
-
-    /** Background of a button (secondary, or red when {@code primary}); {@code hover} from 0 to 1. */
+    /** Background of a button (outlined, or gold when {@code primary}); {@code hover} from 0 to 1. */
     static void button(GuiGraphics g, float x, float y, float w, float h, boolean primary, float hover, float px) {
         if (primary) {
-            gradientH(g, x, y, x + w, y + h, a(ACCENT, 77 + 34 * hover), a(ACCENT, 31 + 26 * hover));
-            border(g, x, y, w, h, px, a(ACCENT, 140 + 60 * hover));
+            gradientV(g, x, y, x + w, y + h, a(GOLD, 84 + 36 * hover), a(GOLD, 52 + 32 * hover));
+            border(g, x, y, w, h, px, a(GOLD, 255));
         } else {
-            rect(g, x, y, x + w, y + h, a(WHITE, 13 + 9 * hover));
-            border(g, x, y, w, h, px, a(WHITE, 31 + 30 * hover));
+            rect(g, x, y, x + w, y + h, a(WHITE, 16 + 16 * hover));
+            border(g, x, y, w, h, px, a(WHITE, 60 + 80 * hover));
         }
     }
 
-    /** Keyboard key (light chip) centred on {@code cy}; returns its width. */
-    static float key(GuiGraphics g, Font font, String text, float x, float cy, float h, float spacing, float minW, int fill, float px) {
-        String up = text.toUpperCase(Locale.ROOT);
-        float tw = Ui.spacedWidth(font, up, MINI_BOLD, spacing);
-        float w = Math.max(minW, tw + 4.67F);
-        float y = cy - h / 2;
-        rect(g, x, y, x + w, y + h, fill);
-        border(g, x, y, w, h, px, a(WHITE, 61));
-        Ui.spaced(g, font, up, MINI_BOLD, x + (w - tw) / 2, cy - 4.21F, a(WHITE, 255), spacing);
-        return w;
-    }
-
-    /** Key of the shortcut row (23/10, rendu validé) : 7,5 px gras, hauteur et largeur mini au choix. */
-    static float keyLarge(GuiGraphics g, Font font, String text, float x, float cy, float h, float spacing, float minW, int fill, float px) {
-        String up = text.toUpperCase(Locale.ROOT);
-        float tw = Ui.spacedWidth(font, up, TEXT_BOLD, spacing);
-        float w = Math.max(minW, tw + 4.67F);
-        float y = cy - h / 2;
-        rect(g, x, y, x + w, y + h, fill);
-        border(g, x, y, w, h, px, a(WHITE, 61));
-        Ui.spaced(g, font, up, TEXT_BOLD, x + (w - tw) / 2, cy - 4.9F, a(WHITE, 255), spacing);
-        return w;
-    }
-
-    /** Arrow key drawn as a small centred triangle (dir : 0 up, 1 down, 2 left, 3 right) instead of a font glyph. */
-    static float keyArrow(GuiGraphics g, float x, float cy, float h, float w, int dir, int fill, float px) {
-        float y = cy - h / 2;
-        rect(g, x, y, x + w, y + h, fill);
-        border(g, x, y, w, h, px, a(WHITE, 61));
-        triangle(g, x + w / 2, cy, h * 0.26F, dir, a(WHITE, 255));
-        return w;
-    }
-
-    /** Filled triangle pointing up / down / left / right, centred on (cx, cy), half-size k, drawn as thin strips. */
-    static void triangle(GuiGraphics g, float cx, float cy, float k, int dir, int argb) {
-        int n = 12;
-        float len = 1.8F * k;
-        for (int i = 0; i < n; i++) {
-            float t0 = (float) i / n, t1 = (float) (i + 1) / n;
-            float half = k * 1.1F * (t0 + t1) / 2;
-            switch (dir) {
-                case 0 -> rect(g, cx - half, cy - k + t0 * len, cx + half, cy - k + t1 * len, argb);
-                case 1 -> rect(g, cx - half, cy + k - t1 * len, cx + half, cy + k - t0 * len, argb);
-                case 2 -> rect(g, cx - k + t0 * len, cy - half, cx - k + t1 * len, cy + half, argb);
-                default -> rect(g, cx + k - t1 * len, cy - half, cx + k - t0 * len, cy + half, argb);
-            }
+    /** Background of an option: discreet grey, blue when chosen. */
+    static void optionBack(GuiGraphics g, float x, float y, float w, float h, float px, boolean on, float hover, float alpha) {
+        if (on) {
+            gradientV(g, x, y, x + w, y + h, a(SELECT, 190 * alpha), a(SELECT, 130 * alpha));
+            border(g, x, y, w, h, px, a(SELECT_EDGE, 235 * alpha));
+        } else {
+            rect(g, x, y, x + w, y + h, a(WHITE, (15 + 15 * hover) * alpha));
+            border(g, x, y, w, h, px, a(WHITE, (34 + 70 * hover) * alpha));
         }
     }
+
+    /** An option with its centred label, bold when chosen and when it fits. Returns true when the label had to be cut. */
+    static boolean option(GuiGraphics g, Font font, float x, float y, float w, float h, float px, String label, boolean small, boolean on, float hover,
+                          float alpha) {
+        optionBack(g, x, y, w, h, px, on, hover, alpha);
+        float room = w - 4;
+        ResourceLocation f = small ? TEXT : TEXT_9, bold = small ? TEXT_BOLD : BOLD_9;
+        if (on && width(font, label, bold) <= room) {
+            f = bold;
+        }
+        String s = Ui.ellipsis(font, label, f, Math.max(8, (int) room));
+        text(g, font, s, f, x + w / 2, y + h / 2, a(on ? WHITE : mix(OPTION, WHITE, hover), 255 * alpha), CENTRE);
+        return !s.equals(label);
+    }
+
+    /** Track of a slider from {@code x0} to {@code x1}, filled between {@code from} and the knob. */
+    static void slide(GuiGraphics g, float x0, float x1, float cy, float from, float knob, boolean enabled, float alpha) {
+        rect(g, x0, cy - 1, x1, cy + 1, a(WHITE, 40 * alpha));
+        if (enabled) {
+            rect(g, Math.min(from, knob), cy - 1, Math.max(from, knob), cy + 1, a(SELECT, 255 * alpha));
+        }
+    }
+
+    /** Knob of a slider. */
+    static void knob(GuiGraphics g, float x, float cy, boolean enabled, float hover, float alpha) {
+        if (enabled) {
+            disc(g, x, cy, 5F + 0.6F * hover, a(SELECT, 255 * alpha));
+            disc(g, x, cy, 3.4F, a(WHITE, 255 * alpha));
+        } else {
+            disc(g, x, cy, 3F, a(FAINT, 255 * alpha));
+        }
+    }
+
+    /** On/off switch ending at {@code right}; {@code on} goes from 0 to 1 while the knob moves. */
+    static void toggle(GuiGraphics g, float right, float cy, float on, boolean hover) {
+        float w = SWITCH_W, r = 6, x = right - w;
+        int c = a(mix(hover ? 0x5A606C : 0x474C57, hover ? 0x5B93EE : SELECT, on), 255);
+        ring(g, x + r, cy, 0, r, 0.5F, 1, c);
+        ring(g, right - r, cy, 0, r, 0, 0.5F, c);
+        rect(g, x + r, cy - r, right - r, cy + r, c);
+        disc(g, x + r + on * (w - 2 * r), cy, 4, a(mix(0xC4C9D2, WHITE, on), 255));
+    }
+
+    static final float SWITCH_W = 24;
 
     /** Chevron ‹ or › drawn with two strokes, centred on (cx, cy). */
     static void chevron(GuiGraphics g, float cx, float cy, float k, boolean left, float t, int argb) {
@@ -274,59 +277,56 @@ final class CreatorUi {
         disc(g, tipX, cy, t / 2, argb);
     }
 
-    static float keyWidth(Font font, String text, float spacing, float minW) {
-        return Math.max(minW, Ui.spacedWidth(font, text.toUpperCase(Locale.ROOT), MINI_BOLD, spacing) + 4.67F);
-    }
-
     // ------------------------------------------------------------------ text
 
-    /** Text at a free position (nothing below an opacity of 4: Minecraft would draw it opaque). */
-    static void text(GuiGraphics g, Font font, Component c, float x, float y, int argb) {
+    /** Middle of the capitals below the drawing point (Minecraft 1.20.1 with DM Sans: size x 0.49309 - 1). */
+    private static float middle(ResourceLocation f) {
+        return switch (f.getPath()) {
+            case "ui", "ui_bold" -> 4.424F;
+            case "ui_small", "ui_small_bold" -> 3.438F;
+            default -> 2.698F;   // ui_moyen, ui_moyen_bold
+        };
+    }
+
+    private static float snap(float v, float scale, float shift) {
+        double s = Math.max(1, Minecraft.getInstance().getWindow().getGuiScale());
+        return scale == 0 ? v : v + ((float) (Math.round((scale * v + shift) * s) / s) - (scale * v + shift)) / scale;
+    }
+
+    /** Text aligned on {@code x}, the middle of its capitals on {@code cy} (nothing below an opacity of 4: Minecraft would draw it opaque). */
+    static void text(GuiGraphics g, Font font, String s, ResourceLocation f, float x, float cy, int argb, int align) {
         if (argb >>> 24 < 4) {
             return;
         }
+        Component c = Ui.lit(s, f);
+        float w = align == LEFT ? 0 : font.getSplitter().stringWidth(c);
+        Matrix4f m = g.pose().last().pose();
         g.pose().pushPose();
-        g.pose().translate(x, y, 0);
+        g.pose().translate(snap(align == LEFT ? x : align == CENTRE ? x - w / 2 : x - w, m.m00(), m.m30()), snap(cy - middle(f), m.m11(), m.m31()), 0);
         g.drawString(font, c, 0, 0, argb, false);
         g.pose().popPose();
     }
 
-    static void text(GuiGraphics g, Font font, Component c, float x, float y, float scale, int argb) {
-        if (argb >>> 24 < 4) {
-            return;
-        }
-        g.pose().pushPose();
-        g.pose().translate(x, y, 0);
-        g.pose().scale(scale, scale, 1);
-        g.drawString(font, c, 0, 0, argb, false);
-        g.pose().popPose();
-    }
-
-    /** Spaced capitals with their left edge at x; returns their width. */
-    static float caps(GuiGraphics g, Font font, String s, ResourceLocation f, float x, float y, float spacing, int argb) {
+    /** Spaced capitals, aligned like {@link #text}; returns their width. */
+    static float caps(GuiGraphics g, Font font, String s, ResourceLocation f, float x, float cy, float spacing, int argb, int align) {
         String up = s.toUpperCase(Locale.ROOT);
-        if (argb >>> 24 >= 4) {
-            Ui.spaced(g, font, up, f, x, y, argb, spacing);
+        float w = capsWidth(font, up, f, spacing);
+        float cx = align == LEFT ? x : align == CENTRE ? x - w / 2 : x - w;
+        for (int i = 0; i < up.length(); i = up.offsetByCodePoints(i, 1)) {
+            String ch = new String(Character.toChars(up.codePointAt(i)));
+            text(g, font, ch, f, cx, cy, argb, LEFT);
+            cx += font.getSplitter().stringWidth(Ui.lit(ch, f)) + spacing;
         }
-        return Ui.spacedWidth(font, up, f, spacing);
-    }
-
-    /** Spaced capitals drawn at {@code scale} (the spacing is in screen layout pixels); returns their width. */
-    static float caps(GuiGraphics g, Font font, String s, ResourceLocation f, float x, float y, float scale, float spacing, int argb) {
-        g.pose().pushPose();
-        g.pose().translate(x, y, 0);
-        g.pose().scale(scale, scale, 1);
-        float w = caps(g, font, s, f, 0, 0, spacing / scale, argb);
-        g.pose().popPose();
-        return w * scale;
+        return w;
     }
 
     static float capsWidth(Font font, String s, ResourceLocation f, float spacing) {
-        return Ui.spacedWidth(font, s.toUpperCase(Locale.ROOT), f, spacing);
-    }
-
-    static MutableComponent lit(String s, ResourceLocation f) {
-        return Ui.lit(s, f);
+        String up = s.toUpperCase(Locale.ROOT);
+        float w = 0;
+        for (int i = 0; i < up.length(); i = up.offsetByCodePoints(i, 1)) {
+            w += font.getSplitter().stringWidth(Ui.lit(new String(Character.toChars(up.codePointAt(i))), f)) + spacing;
+        }
+        return Math.max(0, w - spacing);
     }
 
     static float width(Font font, String s, ResourceLocation f) {

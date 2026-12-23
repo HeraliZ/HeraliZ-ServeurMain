@@ -1,8 +1,6 @@
 package com.caracrea.client.gui;
 
-import com.caracrea.client.CompositeSkins;
 import com.caracrea.client.gui.kit.Echelle;
-import com.caracrea.client.gui.kit.HzButton;
 import com.caracrea.client.gui.kit.SonsUi;
 import com.caracrea.client.gui.kit.Ui;
 import com.caracrea.client.voice.TabIcons;
@@ -12,7 +10,6 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import org.lwjgl.glfw.GLFW;
 
@@ -21,20 +18,22 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 
+import static com.caracrea.client.gui.CreatorUi.*;
+
 /**
  * The volume of each player's voice for you (0 to 200 %), and a button to silence someone completely. Kept on your
- * computer, across sessions. HeraliZ interface style. C'est le menu vocal (touche « menu vocal », « ) » en AZERTY) :
- * ouvert depuis la touche, il a aussi un bouton vers les réglages complets du chat vocal.
+ * computer, across sessions. C'est l'onglet « Joueurs » de la fenêtre du chat vocal, celui qu'ouvre la touche « menu
+ * vocal » (« ) » en AZERTY) ; les groupes et les réglages sont dans les autres onglets ({@link VoiceUi}).
  */
 public class VoiceVolumesScreen extends Screen {
-    private static final int ROW = 24;
-    /** Largeur du bouton « couper » (assez pour le russe « Заглушить »). */
-    private static final int MUTE_W = 60;
+    private static final int ROW = 26, STEP = ROW + VoiceUi.GAP;
+    /** From the left of a row: name, slider; width of the value column. */
+    private static final int NAME_X = 32, SLIDER_X = 188, VALUE_W = 40;
 
     private final Screen parent;
     private final List<PlayerInfo> players = new ArrayList<>();
-    private int px, py, pw, ph, listY, listH;
-    private float scroll;
+    private VoiceUi.Frame frame;
+    private float scroll, muteW;
     private UUID dragging;
 
     public VoiceVolumesScreen(Screen parent) {
@@ -54,98 +53,87 @@ public class VoiceVolumesScreen extends Screen {
             }
         }
         players.sort(Comparator.comparing(info -> info.getProfile().getName().toLowerCase(java.util.Locale.ROOT)));
-        pw = Math.min(440, width - 24);
-        ph = Math.min(320, height - 12);
-        px = (width - pw) / 2;
-        py = (height - ph) / 2;
-        listY = py + 48;
-        listH = py + ph - 40 - listY;
-        if (parent == null) {
-            // Ouvert par la touche du menu vocal : les réglages complets (micro, son, réseau...) sont à un clic.
-            addRenderableWidget(new HzButton(px + Ui.MARGE, py + ph - 28, 100, 18, Component.translatable("caracrea.voice.settings.open"),
-                    Ui.accent(), () -> minecraft.setScreen(new VoiceSettingsScreen(this))));
-        }
-        addRenderableWidget(new HzButton(px + pw - Ui.MARGE - 100, py + ph - 28, 100, 18, Component.translatable("gui.done"), Ui.accent(),
-                this::onClose).look(HzButton.Look.PRIMARY));
+        frame = new VoiceUi.Frame(this, font);
+        muteW = Math.max(VoiceUi.buttonWidth(font, VoiceUi.tr("caracrea.voice.volumes.mute")),
+                VoiceUi.buttonWidth(font, VoiceUi.tr("caracrea.voice.volumes.unmute")));
     }
 
-    private int maxScroll() {
-        return Math.max(0, players.size() * (ROW + 3) - listH);
+    private int content() {
+        return players.isEmpty() ? VoiceUi.EMPTY_H : players.size() * STEP - VoiceUi.GAP;
+    }
+
+    private float maxScroll() {
+        return Math.max(0, content() - frame.room);
+    }
+
+    /** Width of the rows: the scrollbar takes its place on the right when there is one. */
+    private int rowW() {
+        return frame.inner - (maxScroll() > 0 ? 8 : 0);
     }
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        // 18/11 : le titre seul (plus de « Réglez la voix de chacun, ou coupez quelqu'un. »)
-        VoiceUi.panel(g, font, width, height, px, py, pw, ph, title.getString(), "");
-        VoiceUi.close(g, px + pw - Ui.MARGE - 7, py + 14, mouseX, mouseY);
+        frame.render(g, this, content(), VoiceUi.PLAYERS, mouseX, mouseY);
         if (players.isEmpty()) {
-            Ui.centered(g, font, Ui.tr(Ui.FONT, "caracrea.voice.volumes.empty"), px + pw / 2f, listY + 20, Ui.argb(Ui.MUTED, 255));
+            VoiceUi.empty(g, font, "MEMBRES", VoiceUi.tr("caracrea.voice.volumes.empty"), frame.x + frame.w / 2F, frame.top);
+            return;
         }
         scroll = Mth.clamp(scroll, 0, maxScroll());
-        boolean inList = VoiceUi.inside(mouseX, mouseY, px, listY, pw, listH);
+        boolean inList = VoiceUi.inside(mouseX, mouseY, frame.x, frame.top, frame.w, frame.view);
         int mx = inList || dragging != null ? mouseX : -1000;
         int my = inList || dragging != null ? mouseY : -1000;
-        g.enableScissor(px, listY, px + pw, listY + listH);
-        int y = listY - Math.round(scroll);
+        g.enableScissor(frame.x, frame.top, frame.x + frame.w, frame.top + frame.view);
+        int y = frame.top - Math.round(scroll);
         for (PlayerInfo info : players) {
-            if (y + ROW > listY && y < listY + listH) {
-                row(g, info, px + Ui.MARGE, y, pw - 2 * Ui.MARGE, mx, my);
+            if (y + ROW > frame.top && y < frame.top + frame.view) {
+                row(g, info, frame.left, y, rowW(), mx, my);
             }
-            y += ROW + 3;
+            y += STEP;
         }
         g.disableScissor();
-        Ui.hairline(g, px + Ui.MARGE, px + pw - Ui.MARGE, py + ph - 36, 0xFFFFFF, 30, true, true);
-        super.render(g, mouseX, mouseY, partialTick);
+        frame.bar(g, frame.top, frame.view, content(), scroll);
     }
 
-    private int sliderX(int x, int w) {
-        return x + Math.min(150, w / 3) + 30;
+    private float muteX() {
+        return frame.left + rowW() - 8 - muteW;
     }
 
-    private int sliderW(int x, int w) {
-        return x + w - 8 - MUTE_W - 46 - sliderX(x, w);
+    private float sliderEnd() {
+        return muteX() - 10 - VALUE_W;
     }
 
     private void row(GuiGraphics g, PlayerInfo info, int x, int y, int w, int mouseX, int mouseY) {
         UUID uuid = info.getProfile().getId();
         boolean hover = VoiceUi.inside(mouseX, mouseY, x, y, w, ROW);
+        float cy = y + ROW / 2F;
         VoiceUi.rowBackground(g, x, y, w, ROW, hover);
-        boolean talking = VoiceActivity.isTalking(uuid);
-        ResourceLocation skin = CompositeSkins.skinFor(uuid);
-        Ui.soft(g, x + 5, y + 4, 16, 16, talking ? Ui.argb(Ui.OK, 255) : Ui.argb(0xFFFFFF, 30));
-        g.blit(skin, x + 6, y + 5, 14, 14, 32, 32, 32, 32, 256, 256);
-        g.blit(skin, x + 6, y + 5, 14, 14, 160, 32, 32, 32, 256, 256);
-        String name = Ui.ellipsis(font, info.getProfile().getName(), Ui.FONT, Math.min(150, w / 3) - 8);
-        g.drawString(font, Ui.lit(name, Ui.FONT), x + 26, y + (ROW - 8) / 2, Ui.argb(Ui.TEXT, 255), false);
+        VoiceUi.head(g, uuid, x + 7, y + 5, VoiceActivity.isTalking(uuid));
+        String name = Ui.ellipsis(font, info.getProfile().getName(), Ui.FONT, SLIDER_X - NAME_X - 24);
+        text(g, font, name, Ui.FONT, x + NAME_X, cy, a(LIGHT, 255), LEFT);
         int state = TabIcons.state(uuid);
         if (state >= 0) {
-            int nx = x + 28 + font.width(Ui.lit(name, Ui.FONT));
-            g.blit(TabIcons.TEXTURE, nx, y + 8, 8, 8, state * 16, 0, 16, 16, TabIcons.COUNT * 16, 16);
+            g.blit(TabIcons.TEXTURE, x + NAME_X + 4 + font.width(Ui.lit(name, Ui.FONT)), y + 9, 8, 8, state * 16, 0, 16, 16, TabIcons.COUNT * 16, 16);
         }
         float volume = VoiceVolumes.get(uuid);
-        int sx = sliderX(x, w);
-        int sw = sliderW(x, w);
-        VoiceUi.slider(g, sx, y + ROW / 2 - 1, sw, volume / 2, hover && VoiceUi.inside(mouseX, mouseY, sx - 4, y, sw + 8, ROW) || uuid.equals(dragging));
-        Ui.right(g, font, Ui.lit(Math.round(volume * 100) + " %", Ui.BOLD), sx + sw + 42, y + (ROW - 8) / 2f,
-                volume == 0 ? Ui.argb(Ui.DANGER, 255) : Ui.argb(0xFFFFFF, 255));
-        int bx = x + w - 8 - MUTE_W;
         boolean muted = volume == 0;
-        boolean over = VoiceUi.inside(mouseX, mouseY, bx, y + 4, MUTE_W, ROW - 8);
-        Ui.soft(g, bx, y + 4, MUTE_W, ROW - 8, muted ? Ui.argb(Ui.DANGER, over ? 120 : 80) : Ui.argb(0xFFFFFF, over ? 18 : 7));
-        Ui.softOutline(g, bx + 1, y + 5, MUTE_W - 2, ROW - 10, muted ? Ui.argb(Ui.DANGER, 200) : over ? Ui.argb(Ui.accent(), 230) : Ui.argb(0xFFFFFF, 46));
-        Ui.spacedCentered(g, font, Component.translatable(muted ? "caracrea.voice.volumes.unmute" : "caracrea.voice.volumes.mute").getString(),
-                Ui.SMALL, bx + MUTE_W / 2f, y + (ROW - 6) / 2f, 0xFFFFFFFF, 0.6f);
+        float from = x + SLIDER_X, to = sliderEnd(), knob = from + (to - from) * volume / 2, middle = (from + to) / 2;
+        boolean over = uuid.equals(dragging) || hover && mouseX >= from - 6 && mouseX < to + 6;
+        slide(g, from, to, cy, from, knob, true, 1);
+        rect(g, middle - 0.33F, cy - 3, middle + 0.33F, cy + 3, a(WHITE, 110));   // 100 %
+        knob(g, knob, cy, true, over ? 1 : 0, 1);
+        text(g, font, Math.round(volume * 100) + " %", BOLD_9, to + VALUE_W, cy, a(muted ? DANGER : WHITE, 255), RIGHT);
+        VoiceUi.button(g, font, muteX(), y + 5, muteW, ROW - 10, VoiceUi.tr(muted ? "caracrea.voice.volumes.unmute" : "caracrea.voice.volumes.mute"),
+                muted ? DANGER : WHITE, muted, VoiceUi.inside(mouseX, mouseY, muteX(), y + 5, muteW, ROW - 10));
     }
 
     private PlayerInfo at(double my) {
-        int index = (int) Math.floor((my - listY + scroll) / (ROW + 3));
+        int index = (int) Math.floor((my - frame.top + scroll) / STEP);
         return index >= 0 && index < players.size() ? players.get(index) : null;
     }
 
     private void setFrom(UUID uuid, double mx) {
-        int x = px + Ui.MARGE;
-        int w = pw - 2 * Ui.MARGE;
-        float value = (float) Mth.clamp((mx - sliderX(x, w)) / sliderW(x, w), 0, 1) * 2;
+        float from = frame.left + SLIDER_X;
+        float value = (float) Mth.clamp((mx - from) / (sliderEnd() - from), 0, 1) * 2;
         float stepped = Math.round(value * 20) / 20F;
         VoiceVolumes.set(uuid, Math.abs(stepped - 1) < 0.051F ? 1 : stepped);
     }
@@ -158,19 +146,25 @@ public class VoiceVolumesScreen extends Screen {
         if (button != GLFW.GLFW_MOUSE_BUTTON_LEFT) {
             return false;
         }
-        if (VoiceUi.inside(mx, my, px + pw - Ui.MARGE - 10, py + 11, 13, 13)) {
+        if (frame.onCross(mx, my)) {
             SonsUi.clic(0.6F);
             onClose();
             return true;
         }
-        if (VoiceUi.inside(mx, my, px, listY, pw, listH)) {
+        int tab = frame.tabAt(mx, my);
+        if (tab > VoiceUi.PLAYERS) {
+            SonsUi.clic(0.6F);
+            VoiceUi.open(parent, tab);
+            return true;
+        }
+        if (VoiceUi.inside(mx, my, frame.x, frame.top, frame.w, frame.view)) {
             PlayerInfo info = at(my);
             if (info != null) {
                 UUID uuid = info.getProfile().getId();
-                if (mx >= px + pw - Ui.MARGE - 8 - MUTE_W) {
+                if (mx >= muteX() - 2) {
                     VoiceVolumes.set(uuid, VoiceVolumes.get(uuid) == 0 ? 1 : 0);
                     SonsUi.clic(0.6F);
-                } else if (mx >= sliderX(px + Ui.MARGE, pw - 2 * Ui.MARGE) - 6) {
+                } else if (mx >= frame.left + SLIDER_X - 6) {
                     dragging = uuid;
                     setFrom(uuid, mx);
                 }
@@ -203,12 +197,13 @@ public class VoiceVolumesScreen extends Screen {
 
     @Override
     public void onClose() {
-        VoiceVolumes.save();
         minecraft.setScreen(parent);
     }
 
+    /** Also when another tab replaces this one, or when the server closes it: the volumes are always written. */
     @Override
     public void removed() {
+        VoiceVolumes.save();
         Echelle.restaurer();
         super.removed();
     }

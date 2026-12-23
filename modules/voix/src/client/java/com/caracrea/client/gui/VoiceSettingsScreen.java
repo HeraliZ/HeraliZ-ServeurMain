@@ -7,10 +7,13 @@ import com.caracrea.client.gui.kit.SonsUi;
 import com.caracrea.client.gui.kit.Ui;
 import com.caracrea.client.voice.VoiceClient;
 import com.caracrea.voice.net.VoiceProtocol;
+import net.minecraft.Util;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
+import net.minecraft.network.chat.Style;
 import net.minecraft.util.Mth;
 import net.minecraftforge.common.ForgeConfigSpec;
 import org.lwjgl.glfw.GLFW;
@@ -24,17 +27,23 @@ import java.util.function.IntConsumer;
 import java.util.function.IntSupplier;
 import java.util.function.Supplier;
 
+import static com.caracrea.client.gui.CreatorUi.*;
+
 /**
- * Settings of the built-in voice chat ({@code /voix}, or the « Réglages » button of the voice menu, key ")" on AZERTY), in
- * the HeraliZ interface style: a glass panel with four tabs — <i>General</i> (on / off, push-to-talk or voice activation
+ * Settings of the built-in voice chat ({@code /voix}, or the voice menu, key ")" on AZERTY): the last four tabs of the voice
+ * chat window ({@link VoiceUi}) — <i>General</i> (on / off, push-to-talk or voice activation
  * with an automatic or set threshold on a live meter, mute, couper tout le monde, mode de voix chuchoter / parler /
  * crier, icons), <i>Microphone</i> (device, amplification, automatic volume, noise suppression strength,
  * and the microphone test: hear yourself with a large level meter showing the background level and the threshold),
  * <i>Sound</i> (output, volume, 3D, walls, jitter buffer, sound test) and <i>Network</i> (UDP or game connection, ping,
- * losses, buffer, bit rates). The per-player volumes and the groups are a click away. Changes apply at once.
+ * losses, buffer, bit rates). Changes apply at once.
+ * <p>23/12 : une ligne = un nom et sa commande ; l'explication s'affiche quand la souris s'arrête sur la ligne (avant, une
+ * phrase sous chaque nom, tout le temps), et la touche d'un réglage est dessinée à côté de son nom.
  */
 public class VoiceSettingsScreen extends Screen {
-    private static final String[] TABS = {"general", "micro", "sound", "network"};
+    private static final int TABS = 4;
+    /** The mouse stays this long on a row before its explanation shows, in milliseconds; width of the explanation. */
+    private static final int HINT_MS = 450, HINT_W = 210;
     private static final int[] BUFFERS = {0, 40, 60, 80, 120, 200};
 
     private final Screen parent;
@@ -42,10 +51,10 @@ public class VoiceSettingsScreen extends Screen {
     private final List<String> microphones = new ArrayList<>();
     private final List<String> speakers = new ArrayList<>();
     private int tab;
-    private int px, py, pw, ph;
-    private int listY, listH;
-    private float scroll;
-    private Row dragging;
+    private VoiceUi.Frame frame;
+    private float px, scroll;
+    private Row dragging, hovered;
+    private long hoveredAt;
     private float shownLevel;
     private float peak;
     private long peakTime;
@@ -66,12 +75,8 @@ public class VoiceSettingsScreen extends Screen {
         speakers.clear();
         speakers.add("");
         speakers.addAll(VoiceClient.speakers());
-        pw = Math.min(500, width - 24);
-        ph = Math.min(330, height - 12);
-        px = (width - pw) / 2;
-        py = (height - ph) / 2;
-        listY = py + 66;
-        listH = py + ph - 40 - listY;
+        frame = new VoiceUi.Frame(this, font);
+        px = VoiceUi.pixel();
         managed = managed();
         if (managed) {
             initManaged();
@@ -93,12 +98,22 @@ public class VoiceSettingsScreen extends Screen {
         general.add(new Threshold());
         general.add(new Toggle("mute", c.muted::get, v -> set(c.muted, v)) {
             @Override
+            KeyMapping key() {
+                return VoiceClient.MUTE;
+            }
+
+            @Override
             String hint() {
                 return text("caracrea.voice.mute.hint", VoiceClient.MUTE.getTranslatedKeyMessage());
             }
         });
         // Couper tout le monde : on n'entend plus aucune voix, les autres nous entendent toujours.
         general.add(new Toggle("mute_all", c.deafened::get, v -> set(c.deafened, v)) {
+            @Override
+            KeyMapping key() {
+                return VoiceClient.MUTE_ALL;
+            }
+
             @Override
             String hint() {
                 return text("caracrea.voice.mute_all.hint", keyName(VoiceClient.MUTE_ALL));
@@ -108,6 +123,11 @@ public class VoiceSettingsScreen extends Screen {
         general.add(new Segments("voice_mode", () -> new String[]{text(VoiceClient.modeKey(VoiceProtocol.MODE_WHISPER)),
                 text(VoiceClient.modeKey(VoiceProtocol.MODE_TALK)), text(VoiceClient.modeKey(VoiceProtocol.MODE_SHOUT))},
                 VoiceClient::voiceMode, VoiceClient::setVoiceMode) {
+            @Override
+            KeyMapping key() {
+                return VoiceClient.MODE;
+            }
+
             @Override
             String hint() {
                 return text("caracrea.voice.voice_mode.hint", keyName(VoiceClient.MODE));
@@ -175,16 +195,6 @@ public class VoiceSettingsScreen extends Screen {
                 decimal(VoiceClient.kbpsDown(), 0)), () -> Ui.TEXT));
         tabs.add(network);
 
-        int accent = Ui.accent();
-        int by = py + ph - 28;
-        addRenderableWidget(new HzButton(px + Ui.MARGE, by, 130, 18, Component.translatable("caracrea.voice.volumes.open"), accent,
-                () -> minecraft.setScreen(new VoiceVolumesScreen(this))));
-        if (VoiceClient.groupsAllowed()) {
-            addRenderableWidget(new HzButton(px + Ui.MARGE + 136, by, 90, 18, Component.translatable("caracrea.voice.groups.open"), accent,
-                    () -> minecraft.setScreen(new VoiceGroupsScreen(this))));
-        }
-        addRenderableWidget(new HzButton(px + pw - Ui.MARGE - 100, by, 100, 18, Component.translatable("gui.done"), accent, this::onClose)
-                .look(HzButton.Look.PRIMARY));
         scroll = 0;
     }
 
@@ -194,12 +204,10 @@ public class VoiceSettingsScreen extends Screen {
     }
 
     private void initManaged() {
-        int accent = Ui.accent();
         if (VoiceClient.otherVoiceChat()) {
-            addRenderableWidget(new HzButton(px + pw / 2 - 110, py + 170, 220, 20, Component.translatable("caracrea.voice.managed.open_svc"), accent,
+            addRenderableWidget(new HzButton(width / 2 - 110, frame.top + 52, 220, 20, Component.translatable("caracrea.voice.managed.open_svc"), SELECT,
                     this::openSvc).look(HzButton.Look.PRIMARY));
         }
-        addRenderableWidget(new HzButton(px + pw - Ui.MARGE - 100, py + ph - 28, 100, 18, Component.translatable("gui.done"), accent, this::onClose));
     }
 
     /** Opens Simple Voice Chat's own settings (its public screen), or its main menu. */
@@ -223,20 +231,14 @@ public class VoiceSettingsScreen extends Screen {
 
     private void renderManaged(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         boolean svc = VoiceClient.svcActive() || VoiceClient.otherVoiceChat();
-        VoiceUi.panel(g, font, width, height, px, py, pw, ph, title.getString(), "");
-        VoiceUi.close(g, px + pw - Ui.MARGE - 7, py + 14, mouseX, mouseY);
-        int cardX = px + Ui.MARGE;
-        int cardW = pw - 2 * Ui.MARGE;
-        Ui.soft(g, cardX, py + 70, cardW, 130, Ui.argb(0xFFFFFF, 6));
-        Ui.centered(g, font, Ui.tr(Ui.BOLD, svc ? "caracrea.voice.managed.svc" : "caracrea.voice.managed.off"), px + pw / 2f, py + 100,
-                Ui.argb(0xFFFFFF, 255));
-        String hint = Component.translatable(svc ? "caracrea.voice.managed.svc.hint" : "caracrea.voice.managed.off.hint").getString();
-        int y = py + 120;
-        for (var line : font.split(Ui.lit(hint, Ui.FONT), cardW - 40)) {
-            g.drawString(font, line, (int) (px + pw / 2f - font.width(line) / 2f), y, Ui.argb(Ui.MUTED, 255), false);
+        frame.render(g, this, VoiceClient.otherVoiceChat() ? 78 : 48, -1, mouseX, mouseY);
+        float cx = width / 2F;
+        CreatorUi.text(g, font, text(svc ? "caracrea.voice.managed.svc" : "caracrea.voice.managed.off"), NAME, cx, frame.top + 8, a(WHITE, 255), CENTRE);
+        int y = frame.top + 20;
+        for (var line : font.split(Ui.lit(text(svc ? "caracrea.voice.managed.svc.hint" : "caracrea.voice.managed.off.hint"), TEXT_9), frame.inner)) {
+            g.drawString(font, line, Math.round(cx - font.width(line) / 2F), y, a(OPTION, 255), false);
             y += 11;
         }
-        Ui.hairline(g, px + Ui.MARGE, px + pw - Ui.MARGE, py + ph - 36, 0xFFFFFF, 30, true, true);
         super.render(g, mouseX, mouseY, partialTick);
     }
 
@@ -274,11 +276,20 @@ public class VoiceSettingsScreen extends Screen {
     }
 
     private int contentHeight() {
-        int h = 0;
+        int h = -VoiceUi.GAP;
         for (Row row : visible()) {
-            h += row.height() + 3;
+            h += row.height() + VoiceUi.GAP;
         }
         return h;
+    }
+
+    private int maxScroll() {
+        return Math.max(0, contentHeight() - frame.room);
+    }
+
+    /** Width of the rows: the scrollbar takes its place on the right when there is one. */
+    private int rowW() {
+        return frame.inner - (maxScroll() > 0 ? 8 : 0);
     }
 
     // ---------------------------------------------------------------- render
@@ -304,92 +315,41 @@ public class VoiceSettingsScreen extends Screen {
             renderManaged(g, mouseX, mouseY, partialTick);
             return;
         }
-        VoiceUi.panel(g, font, width, height, px, py, pw, ph, title.getString(), status());
-        status(g);
-        VoiceUi.close(g, px + pw - Ui.MARGE - 7, py + 14, mouseX, mouseY);
-        // Tabs.
-        int tx = px + Ui.MARGE;
-        int accent = Ui.accent();
-        for (int i = 0; i < TABS.length; i++) {
-            String name = text("caracrea.voice.tab." + TABS[i]);
-            int w = (int) Ui.spacedWidth(font, name.toUpperCase(Locale.ROOT), Ui.BOLD, 1.0f);
-            boolean over = VoiceUi.inside(mouseX, mouseY, tx - 4, py + 44, w + 8, 16);
-            Ui.spaced(g, font, name, Ui.BOLD, tx, py + 48, Ui.argb(i == tab ? 0xFFFFFF : over ? Ui.TEXT : Ui.MUTED, 255), 1.0f);
-            if (i == tab) {
-                g.fill(tx, py + 58, tx + w, py + 59, Ui.argb(accent, 230));
-            }
-            tx += w + 18;
-        }
-        // Rows.
-        int max = Math.max(0, contentHeight() - listH);
-        scroll = Mth.clamp(scroll, 0, max);
-        boolean inList = VoiceUi.inside(mouseX, mouseY, px, listY, pw, listH);
+        frame.render(g, this, contentHeight(), VoiceUi.GENERAL + tab, mouseX, mouseY);
+        scroll = Mth.clamp(scroll, 0, maxScroll());
+        boolean inList = VoiceUi.inside(mouseX, mouseY, frame.x, frame.top, frame.w, frame.view);
         int mx = inList || dragging != null ? mouseX : -1000;
         int my = inList || dragging != null ? mouseY : -1000;
-        g.enableScissor(px, listY, px + pw, listY + listH);
-        int y = listY - Math.round(scroll);
-        int x = px + Ui.MARGE;
-        int w = pw - 2 * Ui.MARGE - (max > 0 ? 6 : 0);
+        g.enableScissor(frame.x, frame.top, frame.x + frame.w, frame.top + frame.view);
+        int y = frame.top - Math.round(scroll);
+        int w = rowW();
+        Row under = null;
         for (Row row : visible()) {
-            if (y + row.height() > listY && y < listY + listH) {
-                row.render(g, x, y, w, mx, my);
+            if (y + row.height() > frame.top && y < frame.top + frame.view) {
+                row.render(g, frame.left, y, w, mx, my);
+                if (VoiceUi.inside(mx, my, frame.left, y, w * 0.38F, row.height())) {
+                    under = row;   // on its name: the explanation never covers the control being used
+                }
             }
-            y += row.height() + 3;
+            y += row.height() + VoiceUi.GAP;
         }
         g.disableScissor();
-        if (max > 0) {
-            int thumb = Math.max(14, listH * listH / (listH + max));
-            int thumbY = listY + Math.round((listH - thumb) * scroll / max);
-            g.fill(px + pw - Ui.MARGE - 2, listY, px + pw - Ui.MARGE, listY + listH, Ui.argb(0xFFFFFF, 14));
-            g.fill(px + pw - Ui.MARGE - 2, thumbY, px + pw - Ui.MARGE, thumbY + thumb, Ui.argb(0xFFFFFF, 90));
-        }
-        Ui.hairline(g, px + Ui.MARGE, px + pw - Ui.MARGE, py + ph - 36, 0xFFFFFF, 30, true, true);
+        frame.bar(g, frame.top, frame.view, contentHeight(), scroll);
         super.render(g, mouseX, mouseY, partialTick);
-    }
-
-    /** One line under the title: what the voice chat does right now. */
-    private String status() {
-        if (!VoiceClient.serverSupported()) {
-            return text(VoiceClient.otherVoiceChat() ? "caracrea.voice.status.other" : "caracrea.voice.status.server_off");
-        }
-        if (!CaraCreaConfig.CLIENT.voiceChat.get()) {
-            return text("caracrea.voice.status.off");
-        }
-        if (VoiceClient.microphoneUnavailable()) {
-            return text("caracrea.voice.status.no_mic");
-        }
-        return text("caracrea.voice.status.on");
-    }
-
-    /** Status chip at the right of the title. */
-    private void status(GuiGraphics g) {
-        String label;
-        int color;
-        if (!VoiceClient.serverSupported()) {
-            label = text(VoiceClient.otherVoiceChat() ? "caracrea.voice.chip.svc" : "caracrea.voice.chip.off");
-            color = Ui.MUTED;
-        } else if (!CaraCreaConfig.CLIENT.voiceChat.get()) {
-            label = text("caracrea.voice.chip.disabled");
-            color = Ui.DANGER;
-        } else {
-            switch (VoiceClient.transportState()) {
-                case "UDP" -> {
-                    int rtt = VoiceClient.rttMs();
-                    label = rtt >= 0 ? text("caracrea.voice.chip.udp_ping", rtt) : text("caracrea.voice.chip.udp");
-                    color = Ui.OK;
+        // The explanation of a row, once the mouse has stopped on its name.
+        if (under != hovered || dragging != null) {
+            hovered = under;
+            hoveredAt = Util.getMillis();
+        } else if (under != null && Util.getMillis() - hoveredAt > HINT_MS) {
+            String hint = under.hint();
+            if (!hint.isEmpty()) {
+                List<Component> lines = new ArrayList<>();
+                for (FormattedText line : font.getSplitter().splitLines(Ui.lit(hint, Ui.SMALL), HINT_W, Style.EMPTY)) {
+                    lines.add(Ui.lit(line.getString().trim(), Ui.SMALL));
                 }
-                case "CONNECTING" -> {
-                    label = text("caracrea.voice.chip.connecting");
-                    color = Ui.AMBRE;
-                }
-                default -> {
-                    label = text("caracrea.voice.chip.tcp");
-                    color = Ui.AMBRE;
-                }
+                Ui.tooltip(g, font, lines, mouseX, mouseY, SELECT);
             }
         }
-        int tw = (int) Ui.spacedWidth(font, title.getString().toUpperCase(Locale.ROOT), Ui.BOLD, 1.6f);
-        Ui.chip(g, font, label, px + Ui.MARGE + tw + 10, py + 13, color);
     }
 
     // ---------------------------------------------------------------- rows
@@ -419,14 +379,25 @@ public class VoiceSettingsScreen extends Screen {
             return t.equals(k) ? "" : t;
         }
 
+        /** Key of this setting, shown next to its name when it has one. */
+        KeyMapping key() {
+            return null;
+        }
+
         void render(GuiGraphics g, int x, int y, int w, int mouseX, int mouseY) {
             boolean hover = VoiceUi.inside(mouseX, mouseY, x, y, w, height());
             VoiceUi.rowBackground(g, x, y, w, height(), hover);
-            VoiceUi.label(g, font, x, y, labelWidth(w), name(), hint(), hover);
+            float cy = y + VoiceUi.ROW / 2F;
+            String s = Ui.ellipsis(font, name().getString(), Ui.FONT, labelWidth(w));
+            CreatorUi.text(g, font, s, Ui.FONT, x + 9, cy, a(hover ? WHITE : LIGHT, 255), LEFT);
+            KeyMapping key = key();
+            if (key != null && !key.isUnbound()) {
+                VoiceUi.key(g, font, key.getTranslatedKeyMessage().getString(), x + 9 + CreatorUi.width(font, s, Ui.FONT) + 7, cy);
+            }
         }
 
         int labelWidth(int w) {
-            return w / 2 - 8;
+            return w / 2 - 12;
         }
 
         boolean click(double mx, double my, int x, int y, int w) {
@@ -448,6 +419,9 @@ public class VoiceSettingsScreen extends Screen {
     private class Toggle extends Row {
         final BooleanSupplier value;
         final Consumer<Boolean> change;
+        /** Where the knob is, from 0 (off) to 1 (on), and the last picture: it slides, in real time. */
+        private float place;
+        private long seen;
 
         Toggle(String key, BooleanSupplier value, Consumer<Boolean> change) {
             super(key);
@@ -457,13 +431,17 @@ public class VoiceSettingsScreen extends Screen {
 
         @Override
         int labelWidth(int w) {
-            return w - 90;
+            return w - 110;
         }
 
         @Override
         void render(GuiGraphics g, int x, int y, int w, int mouseX, int mouseY) {
             super.render(g, x, y, w, mouseX, mouseY);
-            VoiceUi.toggle(g, font, x + w, y, height(), value.getAsBoolean(), VoiceUi.inside(mouseX, mouseY, x, y, w, height()));
+            long now = Util.getMillis();
+            float target = value.getAsBoolean() ? 1 : 0;
+            place = seen == 0 ? target : place + (target - place) * (1 - (float) Math.exp(-24 * (now - seen) / 1000F));
+            seen = now;
+            toggle(g, x + w - 8, y + height() / 2F, place, VoiceUi.inside(mouseX, mouseY, x, y, w, height()));
         }
 
         @Override
@@ -499,7 +477,17 @@ public class VoiceSettingsScreen extends Screen {
         @Override
         void render(GuiGraphics g, int x, int y, int w, int mouseX, int mouseY) {
             super.render(g, x, y, w, mouseX, mouseY);
-            VoiceUi.segments(g, font, controlX(x, w), y + 5, controlW(x, w), height() - 10, labels.get(), selected.getAsInt(), mouseX, mouseY);
+            String[] names = labels.get();
+            float cx = controlX(x, w), cw = (controlW(x, w) + 3F) / names.length - 3;
+            boolean small = false;
+            for (String name : names) {
+                small |= CreatorUi.width(font, name, BOLD_9) > cw - 6;
+            }
+            for (int i = 0; i < names.length; i++) {
+                float ox = cx + i * (cw + 3);
+                boolean on = i == selected.getAsInt(), over = !on && VoiceUi.inside(mouseX, mouseY, ox, y + 3, cw, height() - 6);
+                option(g, font, ox, y + 3, cw, height() - 6, px, names[i], small, on, over ? 1 : 0, 1);
+            }
         }
 
         @Override
@@ -510,7 +498,7 @@ public class VoiceSettingsScreen extends Screen {
                 return false;
             }
             int n = labels.get().length;
-            int index = Mth.clamp((int) ((mx - cx) * n / cw), 0, n - 1);
+            int index = Mth.clamp((int) ((mx - cx) * n / (cw + 3)), 0, n - 1);
             change.accept(index);
             SonsUi.clic(0.6F);
             return true;
@@ -518,6 +506,7 @@ public class VoiceSettingsScreen extends Screen {
     }
 
     private class Slider extends Row {
+        private static final int VALUE_W = 44;
         final ForgeConfigSpec.DoubleValue value;
         final double max;
 
@@ -531,10 +520,13 @@ public class VoiceSettingsScreen extends Screen {
         void render(GuiGraphics g, int x, int y, int w, int mouseX, int mouseY) {
             super.render(g, x, y, w, mouseX, mouseY);
             int cx = controlX(x, w);
-            int cw = controlW(x, w) - 46;
-            boolean hover = VoiceUi.inside(mouseX, mouseY, cx - 4, y, cw + 8, height()) || dragging == this;
-            VoiceUi.slider(g, cx, y + height() / 2 - 1, cw, (float) (value.get() / max), hover);
-            Ui.right(g, font, Ui.lit(Math.round(value.get() * 100) + " %", Ui.BOLD), x + w - 8, y + (height() - 8) / 2f, Ui.argb(0xFFFFFF, 255));
+            int cw = controlW(x, w) - VALUE_W;
+            float cy = y + height() / 2F, knob = cx + cw * (float) Mth.clamp(value.get() / max, 0, 1), normal = cx + (float) (cw / max);
+            boolean hover = VoiceUi.inside(mouseX, mouseY, cx - 6, y, cw + 12, height()) || dragging == this;
+            slide(g, cx, cx + cw, cy, cx, knob, true, 1);
+            rect(g, normal - 0.33F, cy - 3, normal + 0.33F, cy + 3, a(WHITE, 110));   // 100 %
+            knob(g, knob, cy, true, hover ? 1 : 0, 1);
+            CreatorUi.text(g, font, Math.round(value.get() * 100) + " %", BOLD_9, x + w - 9, cy, a(WHITE, 255), RIGHT);
         }
 
         @Override
@@ -549,7 +541,7 @@ public class VoiceSettingsScreen extends Screen {
 
         @Override
         void drag(double mx, int x, int w) {
-            double t = Mth.clamp((mx - controlX(x, w)) / (controlW(x, w) - 46), 0, 1) * max;
+            double t = Mth.clamp((mx - controlX(x, w)) / (controlW(x, w) - VALUE_W), 0, 1) * max;
             double stepped = Math.round(t * 20) / 20.0;
             value.set(Math.abs(stepped - 1) < 0.051 ? 1 : stepped);
         }
@@ -571,25 +563,14 @@ public class VoiceSettingsScreen extends Screen {
             super.render(g, x, y, w, mouseX, mouseY);
             int cx = controlX(x, w);
             int cw = controlW(x, w);
-            int cy = y + 5;
-            int ch = height() - 10;
+            float cy = y + height() / 2F;
             String current = value.get();
             String name = current.isEmpty() ? text("caracrea.voice.device.default") : current;
-            boolean left = VoiceUi.inside(mouseX, mouseY, cx, cy, 16, ch);
-            boolean right = VoiceUi.inside(mouseX, mouseY, cx + cw - 16, cy, 16, ch);
-            Ui.soft(g, cx, cy, cw, ch, Ui.argb(0xFFFFFF, 10));
-            Ui.softOutline(g, cx + 1, cy + 1, cw - 2, ch - 2, Ui.argb(0xFFFFFF, 30));
-            arrow(g, cx + 6, cy + ch / 2, true, left ? Ui.argb(Ui.accent(), 255) : Ui.argb(Ui.MUTED, 255));
-            arrow(g, cx + cw - 10, cy + ch / 2, false, right ? Ui.argb(Ui.accent(), 255) : Ui.argb(Ui.MUTED, 255));
-            Ui.centered(g, font, Ui.lit(Ui.ellipsis(font, name, Ui.FONT, cw - 32), Ui.FONT), cx + cw / 2f, cy + (ch - 8) / 2f,
-                    Ui.argb(Ui.TEXT, 255));
-        }
-
-        private void arrow(GuiGraphics g, int x, int cy, boolean left, int color) {
-            for (int i = 0; i < 4; i++) {
-                int px = left ? x + i : x + 3 - i;
-                g.fill(px, cy - i - 1, px + 1, cy + i + 1, color);
-            }
+            boolean over = VoiceUi.inside(mouseX, mouseY, cx, y, cw, height()), left = over && mouseX < cx + cw / 2;
+            optionBack(g, cx, y + 3, cw, height() - 6, px, false, over ? 0.6F : 0, 1);
+            chevron(g, cx + 9, cy, 3, true, 1.3F, a(left ? WHITE : MUTED, 255));
+            chevron(g, cx + cw - 9, cy, 3, false, 1.3F, a(over && !left ? WHITE : MUTED, 255));
+            CreatorUi.text(g, font, Ui.ellipsis(font, name, TEXT_9, cw - 36), TEXT_9, cx + cw / 2F, cy, a(LIGHT, 255), CENTRE);
         }
 
         @Override
@@ -620,13 +601,10 @@ public class VoiceSettingsScreen extends Screen {
         @Override
         void render(GuiGraphics g, int x, int y, int w, int mouseX, int mouseY) {
             super.render(g, x, y, w, mouseX, mouseY);
-            String v = Ui.ellipsis(font, value.get(), Ui.BOLD, controlW(x, w));
-            Ui.right(g, font, Ui.lit(v, Ui.BOLD), x + w - 8, y + (height() - 8) / 2f, Ui.argb(color.getAsInt(), 255));
+            String v = Ui.ellipsis(font, value.get(), BOLD_9, controlW(x, w));
+            CreatorUi.text(g, font, v, BOLD_9, x + w - 9, y + height() / 2F, a(color.getAsInt(), 255), RIGHT);
         }
     }
-
-    /** Largeur du bouton d'une ligne d'action (assez pour le russe « Воспроизвести »). */
-    private static final int BOUTON_ACTION = 110;
 
     private class Action extends Row {
         final String button;
@@ -643,20 +621,19 @@ public class VoiceSettingsScreen extends Screen {
         @Override
         void render(GuiGraphics g, int x, int y, int w, int mouseX, int mouseY) {
             super.render(g, x, y, w, mouseX, mouseY);
-            int bw = BOUTON_ACTION;
-            int bx = x + w - 8 - bw;
-            int by = y + 5;
+            float bw = buttonW(), bx = x + w - 8 - bw;
             boolean on = enabled.getAsBoolean();
-            boolean over = on && VoiceUi.inside(mouseX, mouseY, bx, by, bw, height() - 10);
-            Ui.soft(g, bx, by, bw, height() - 10, Ui.argb(0xFFFFFF, !on ? 4 : over ? 18 : 7));
-            Ui.softOutline(g, bx + 1, by + 1, bw - 2, height() - 12, over ? Ui.argb(Ui.accent(), 230) : Ui.argb(0xFFFFFF, on ? 46 : 20));
-            Ui.spacedCentered(g, font, text(button), Ui.BOLD, bx + bw / 2f, by + (height() - 18) / 2f,
-                    on ? 0xFFFFFFFF : Ui.argb(Ui.FAINT, 255), 1.0f);
+            VoiceUi.button(g, font, bx, y + 3, bw, height() - 6, text(button), on ? WHITE : FAINT, false,
+                    on && VoiceUi.inside(mouseX, mouseY, bx, y + 3, bw, height() - 6));
+        }
+
+        private float buttonW() {
+            return Math.max(70, VoiceUi.buttonWidth(font, text(button)));
         }
 
         @Override
         boolean click(double mx, double my, int x, int y, int w) {
-            if (mx >= x + w - 8 - BOUTON_ACTION && enabled.getAsBoolean()) {
+            if (mx >= x + w - 8 - buttonW() && enabled.getAsBoolean()) {
                 action.run();
                 SonsUi.clic(0.6F);
                 return true;
@@ -691,7 +668,7 @@ public class VoiceSettingsScreen extends Screen {
             float threshold = CaraCreaConfig.CLIENT.activationThreshold.get().floatValue();
             boolean passes = CaraCreaConfig.CLIENT.pushToTalk.get() ? VoiceClient.transmitting()
                     : manual() ? shownLevel >= threshold : VoiceClient.voiceDetected();
-            VoiceUi.meter(g, controlX(x, w), y + 9, controlW(x, w), 8, shownLevel, passes, manual() ? threshold : -1, -1);
+            VoiceUi.meter(g, controlX(x, w), y + height() / 2F - 3, controlW(x, w), 6, shownLevel, passes, manual() ? threshold : -1, -1);
         }
 
         @Override
@@ -718,32 +695,32 @@ public class VoiceSettingsScreen extends Screen {
 
         @Override
         int height() {
-            return 54;
+            return 48;
+        }
+
+        @Override
+        String hint() {
+            return text(VoiceClient.testing() ? "caracrea.voice.mic_test.on" : "caracrea.voice.mic_test.hint");
         }
 
         @Override
         void render(GuiGraphics g, int x, int y, int w, int mouseX, int mouseY) {
-            boolean hover = VoiceUi.inside(mouseX, mouseY, x, y, w, height());
-            VoiceUi.rowBackground(g, x, y, w, height(), hover);
-            VoiceUi.label(g, font, x, y, w - 16, name(), text(VoiceClient.testing() ? "caracrea.voice.mic_test.on" : "caracrea.voice.mic_test.hint"),
-                    hover);
+            super.render(g, x, y, w, mouseX, mouseY);
             float level = VoiceUi.scale(VoiceClient.micLevelDb());
             float floor = VoiceUi.scale(VoiceClient.micFloorDb());
             boolean voice = VoiceClient.voiceDetected();
-            int mx = x + 8;
-            int mw = w - 16;
-            VoiceUi.meter(g, mx, y + 28, mw, 10, level, voice, -1, floor);
-            int px2 = mx + Math.round(mw * peak);
-            g.fill(px2 - 1, y + 27, px2, y + 39, Ui.argb(0xFFFFFF, 200));
+            int mx = x + 9, mw = w - 18;
+            VoiceUi.meter(g, mx, y + 23, mw, 8, level, voice, -1, floor);
+            float top = mx + mw * peak;
+            rect(g, top - 0.5F, y + 22, top + 0.5F, y + 32, a(WHITE, 220));
             for (int db = -60; db <= 0; db += 10) {
-                int tx = mx + Math.round(mw * VoiceUi.scale(db));
-                g.fill(tx, y + 39, tx + 1, y + 41, Ui.argb(0xFFFFFF, 50));
+                float tx = mx + mw * VoiceUi.scale(db);
+                rect(g, tx, y + 32, tx + px, y + 34, a(WHITE, 90));
             }
             String readout = text("caracrea.voice.mic_test.lecture", text("caracrea.voice.mic_test.level"),
                     decimal(Math.max(-99, VoiceClient.micLevelDb()), 0), text("caracrea.voice.mic_test.floor"),
                     decimal(Math.max(-99, VoiceClient.micFloorDb()), 0), text(voice ? "caracrea.voice.mic_test.voice" : "caracrea.voice.mic_test.silence"));
-            g.drawString(font, Ui.lit(Ui.ellipsis(font, readout, Ui.SMALL, mw), Ui.SMALL), mx, y + 43,
-                    Ui.argb(voice ? Ui.OK : Ui.MUTED, 255), false);
+            CreatorUi.text(g, font, Ui.ellipsis(font, readout, TEXT, mw), TEXT, mx, y + 40.5F, a(voice ? Ui.OK : MUTED, 255), LEFT);
         }
     }
 
@@ -757,7 +734,7 @@ public class VoiceSettingsScreen extends Screen {
         if (button != GLFW.GLFW_MOUSE_BUTTON_LEFT) {
             return false;
         }
-        if (VoiceUi.inside(mx, my, px + pw - Ui.MARGE - 10, py + 11, 13, 13)) {
+        if (frame.onCross(mx, my)) {
             SonsUi.clic(0.6F);
             onClose();
             return true;
@@ -765,28 +742,26 @@ public class VoiceSettingsScreen extends Screen {
         if (managed) {
             return false;
         }
-        int tx = px + Ui.MARGE;
-        for (int i = 0; i < TABS.length; i++) {
-            int w = (int) Ui.spacedWidth(font, text("caracrea.voice.tab." + TABS[i]).toUpperCase(Locale.ROOT), Ui.BOLD, 1.0f);
-            if (VoiceUi.inside(mx, my, tx - 4, py + 44, w + 8, 16)) {
-                if (tab != i) {
-                    tab = i;
+        int clicked = frame.tabAt(mx, my);
+        if (clicked >= 0) {
+            if (clicked != VoiceUi.GENERAL + tab) {
+                SonsUi.clic(0.6F);
+                if (clicked < VoiceUi.GENERAL) {
+                    VoiceUi.open(parent, clicked);
+                } else {
+                    tab = clicked - VoiceUi.GENERAL;
                     scroll = 0;
-                    SonsUi.clic(0.6F);
                 }
-                return true;
             }
-            tx += w + 18;
+            return true;
         }
-        if (VoiceUi.inside(mx, my, px, listY, pw, listH)) {
-            int y = listY - Math.round(scroll);
-            int x = px + Ui.MARGE;
-            int w = pw - 2 * Ui.MARGE - (contentHeight() > listH ? 6 : 0);
+        if (VoiceUi.inside(mx, my, frame.x, frame.top, frame.w, frame.view)) {
+            int y = frame.top - Math.round(scroll);
             for (Row row : visible()) {
                 if (my >= y && my < y + row.height()) {
-                    return row.click(mx, my, x, y, w);
+                    return row.click(mx, my, frame.left, y, rowW());
                 }
-                y += row.height() + 3;
+                y += row.height() + VoiceUi.GAP;
             }
         }
         return false;
@@ -795,7 +770,7 @@ public class VoiceSettingsScreen extends Screen {
     @Override
     public boolean mouseDragged(double mx, double my, int button, double dx, double dy) {
         if (dragging != null) {
-            dragging.drag(mx, px + Ui.MARGE, pw - 2 * Ui.MARGE - (contentHeight() > listH ? 6 : 0));
+            dragging.drag(mx, frame.left, rowW());
             return true;
         }
         return super.mouseDragged(mx, my, button, dx, dy);
@@ -813,14 +788,16 @@ public class VoiceSettingsScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mx, double my, double delta) {
-        scroll = Mth.clamp(scroll - (float) delta * 20, 0, Math.max(0, contentHeight() - listH));
+        if (!managed) {
+            scroll = Mth.clamp(scroll - (float) delta * 20, 0, maxScroll());
+        }
         return true;
     }
 
     @Override
     public boolean keyPressed(int key, int scan, int modifiers) {
         if (key == GLFW.GLFW_KEY_TAB && !managed) {
-            tab = (tab + 1) % TABS.length;
+            tab = (tab + 1) % TABS;
             scroll = 0;
             return true;
         }
@@ -829,7 +806,7 @@ public class VoiceSettingsScreen extends Screen {
 
     /** Opens on a given tab (0 general, 1 microphone, 2 sound, 3 network). */
     public VoiceSettingsScreen tab(int index) {
-        tab = Mth.clamp(index, 0, TABS.length - 1);
+        tab = Mth.clamp(index, 0, TABS - 1);
         return this;
     }
 
