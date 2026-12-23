@@ -138,7 +138,7 @@ public abstract class TaczHitboxCorpsMixin {
          return;
       }
       Entity tireur = balle.getOwner();
-      HistoriqueCorps.Vue vue = HistoriqueCorps.vue(cible, tireur, heraliz$fraction(joueur, de, a));
+      HistoriqueCorps.Vue vue = HistoriqueCorps.vue(cible, tireur, heraliz$fraction(joueur, de, balle.getDeltaMovement()));
       if (vue != null) {
          cir.setReturnValue(heraliz$corpsVu(balle, joueur, vue, de, a));
          return;
@@ -182,10 +182,13 @@ public abstract class TaczHitboxCorpsMixin {
          : new EntityKineticBullet.EntityResult(cible, de.add(a.subtract(de).scale(meilleure.t())), meilleure.morceau().tete()));
    }
 
-   /** Part du trajet de ce tick (0 à 1) que la balle a faite en arrivant à la hauteur de la cible. */
+   /**
+    * Part du trajet de ce tick (0 à 1) que la balle a faite en arrivant à la hauteur de la cible. Trajet entier
+    * ({@code trajet}), pas celui que TaCZ coupe au premier mur : devant un mur, la balle serait crue 45 ms plus tard.
+    */
    @Unique
-   private static double heraliz$fraction(Player cible, Vec3 de, Vec3 a) {
-      double x = a.x - de.x, y = a.y - de.y, z = a.z - de.z;
+   private static double heraliz$fraction(Player cible, Vec3 de, Vec3 trajet) {
+      double x = trajet.x, y = trajet.y, z = trajet.z;
       double l2 = x * x + y * y + z * z;
       return l2 < 1.0E-6D ? 0.5D
          : Mth.clamp(((cible.getX() - de.x) * x + (cible.getY() + 0.9D - de.y) * y + (cible.getZ() - de.z) * z) / l2, 0.0D, 1.0D);
