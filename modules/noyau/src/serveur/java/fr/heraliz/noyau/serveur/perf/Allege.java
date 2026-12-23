@@ -82,6 +82,8 @@ public final class Allege {
    public static long arriveesPrechargees, tpRetardes;
    /** Paquets de mouvement refusés : le joueur entrait dans un tronçon pas encore complet. */
    public static long mouvementsRefuses;
+   /** Changements de monde sans attendre un tronçon de l'ancien monde (23/12, AppuiMondeMixin). */
+   public static long appuisOublies;
    /** Ticks où les déchargements forcés ont été bornés, et déchargements reportés au tick suivant (somme). */
    public static long dechargementsBornes, dechargementsReportes;
    /** Sauvegardes où la partie « fml » de level.dat et les réglages de génération ont été resservis. */
@@ -165,8 +167,9 @@ public final class Allege {
                   + " %d remplacées), demandées d'avance %d, /tp retardés %d", arriveesToutDeSuite, arriveesAttendues,
             arriveesAttendues == 0 ? 0.0 : (double) arriveesTicksAttendus / arriveesAttendues, arriveesDelaiDepasse, arriveesAbandonnees,
             arriveesRemplacees, arriveesPrechargees, tpRetardes));
-      l.append(String.format(Locale.ROOT, " ; mouvements refusés (tronçon pas prêt) %d ; attentes de tronçon évitées (api.Troncons) %d",
-            mouvementsRefuses, fr.heraliz.noyau.api.Troncons.attentesEvitees));
+      l.append(String.format(Locale.ROOT, " ; mouvements refusés (tronçon pas prêt) %d ; attentes de tronçon évitées (api.Troncons) %d ;"
+                  + " changements de monde sans attente %d",
+            mouvementsRefuses, fr.heraliz.noyau.api.Troncons.attentesEvitees, appuisOublies));
       l.append(String.format(Locale.ROOT, " ; grands déchargements bornés %d ticks (%d déchargements reportés)", dechargementsBornes, dechargementsReportes));
       l.append(String.format(Locale.ROOT, " ; level.dat : partie fml resservie %d fois, réglages de génération %d fois ; fichiers data/ écrits en fond %d",
             fmlResservis, reglagesResservis, donneesEnFond));

@@ -203,6 +203,8 @@ public final class Diag {
             try {
                 Thread t = filServeur;
                 boolean profil = Profileur.actif;
+                String machine = Machine.minute();   // 23/12 : un relevé par minute, une ligne de journal par heure
+                if (machine != null) LOG.info("[diag] {}", machine);
                 // 19/11 (audit, point C15) : relevés dès releves_des_ms (50 ms), pas seulement après le seuil ; le rapport,
                 // lui, n'est écrit que pour un tick plus long que le seuil (fin du tick)
                 long seuil = Math.min(NoyauConfig.DIAG_SEUIL_MS.get(), NoyauConfig.diagRelevesDesMs) * 1_000_000L;
@@ -369,6 +371,8 @@ public final class Diag {
         jvm(ligne);
         String d = disque(srv);
         if (!d.isEmpty()) ligne.accept(d);
+        String machine = Machine.ligne();   // 23/12 : mémoire rangée sur le disque, processeur pris par d'autres
+        if (!machine.isEmpty()) ligne.accept(machine);
         ligne.accept(String.format(Locale.ROOT, "Ticks (derniers %d) : %.1f ms en moyenne, médiane %.1f, 95 %% %.1f, 99 %% %.1f, max %.0f ms, %s TPS%n",
                 ticksNb, msMoyen(), msCentile(50), msCentile(95), msCentile(99), msMax(), tps()));
         ligne.accept("  objectifs : moyenne <= 30 ms, 95 % <= 40 ms, 99 % < 50 ms\n");
