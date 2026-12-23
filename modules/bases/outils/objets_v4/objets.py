@@ -953,12 +953,10 @@ def caisse_armes():
     P("patte_1", "corps", (18.25, 5.0, 1.75), (19.5, 7.75, 2.5), patte)
 
     def prise(A, c):
-        y, z = (c.a[1] + c.b[1]) / 2, (c.a[2] + c.b[2]) / 2
         A.boite(c.a, c.b, gomme(A), 0.3, 4, "x")
         for k in range(7):
             x = c.a[0] + 0.55 + k * 0.565
             A.boite((x - 0.12, c.a[1] - 0.02, c.a[2] - 0.03), (x + 0.12, c.b[1] + 0.02, c.b[2] + 0.02), poly(A), 0.1, 2)
-        del y, z
     P("prise", "corps", (13.75, 5.0, 1.75), (18.25, 6.25, 2.5), prise)
 
     # poignées de côté : cuvette et barre
@@ -1125,11 +1123,9 @@ def coffre_fort():
     P("cadre_e", "corps", (14.0, 3.0, 2.75), (15.5, 29.5, 4.0), cadre("y"), ouvert="west")
 
     def gond(A, c):
-        x, z = (c.a[0] + c.b[0]) / 2, (c.a[2] + c.b[2]) / 2
         A.boite(c.a, c.b, sombre(A), 0.24, 4, "y")
         for y0, y1 in ((c.a[1] - 0.0, c.a[1] + 0.5), (c.b[1] - 0.5, c.b[1]), ((c.a[1] + c.b[1]) / 2 - 0.18, (c.a[1] + c.b[1]) / 2 + 0.18)):
             A.boite((c.a[0] - 0.03, y0, c.a[2] - 0.03), (c.b[0] + 0.03, y1, c.b[2] + 0.03), or_(A), 0.2, 3)
-        del x, z
     for k, y0 in enumerate((5.0, 22.5)):
         P(f"gond_{k}", "corps", (15.5, y0, 2.75), (16.0, y0 + 5.0, 4.0), gond)
 
@@ -1142,6 +1138,7 @@ def coffre_fort():
     # ------------------------------------------------------------------------------------------- porte blindée
     o.m.os_mobile("porte", (15.5, 16.0, 3.25), "y", [(0, 0), (0.3, 0), (1, -100)])
     o.m.os_mobile("poignee", (8.0, 12.0, 2.25), "z", [(0, 0), (0.3, -90), (1, -90)], parent="porte")
+    YP = (5.5, 15.25, 25.0)              # bas des trois pênes
 
     def porte(A, c):
         """Dalle de la porte ; au dos, le mécanisme : tôle d'acier, crémaillère, trois tringles et leurs guides."""
@@ -1161,7 +1158,6 @@ def coffre_fort():
         for x in (x0 + 1.0, x1 - 1.0):
             for y in (y0 + 1.1, y1 - 1.1):
                 A.tete((x, y, z1), "south", 0.32, or_(A), 0.2)
-    YP = (5.5, 15.25, 25.0)
     P("porte", "porte", (2.0, 3.0, 2.5), (14.0, 29.5, 4.0), porte, ouvert="south west east up down", devant=0.7, ciel=1.0)
 
     def panneau(A, c):

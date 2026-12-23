@@ -69,16 +69,13 @@ def reduire(im, w, h):
 def accentuer(rgb, force=0.55, rayon=0.8):
     """Léger accentuage de la clarté seule (sur les couleurs, il cernerait le laiton de bleu)."""
     lum = rgb @ [0.299, 0.587, 0.114]
-    im = Image.fromarray(np.clip(lum, 0, 1).astype(np.float32))
     h, w = lum.shape
     p = np.pad(lum, 2, mode="edge").astype(np.float32)
-    del im
     k = np.exp(-(np.arange(-2, 3) ** 2) / (2 * rayon ** 2))
     k /= k.sum()
-    flou = sum(k[i] * p[i:i + h, 2:2 + w] for i in range(5))
+    flou = sum(k[i] * p[i:i + h, 2:2 + w] for i in range(5))                  # les colonnes, puis les lignes
     q = np.pad(flou, ((0, 0), (2, 2)), mode="edge")
     flou = sum(k[i] * q[:, i:i + w] for i in range(5))
-    # flou séparable : colonnes puis lignes (approché aux bords)
     neuf = np.clip(lum + (lum - flou) * force, 0, 1)
     r = np.clip(neuf / np.maximum(lum, 0.02), 0.45, 1.8)
     return np.clip(rgb * r[..., None], 0, 1)
@@ -153,7 +150,9 @@ def ranger(faces, tailles=(256, 512, 1024)):
                     libres.append((pose[0], pose[1] + h, w, rangee - h))
             places[i] = (pose[0] + BORD, pose[1] + BORD)
         if ok:
-            tex = np.zeros((T, T, 4))
+            # place libre : couleur moyenne, pleine (vide, elle percerait les bords vus de loin et les éclats du bloc cassé)
+            tex = np.ones((T, T, 4))
+            tex[..., :3] = np.concatenate([f[..., :3].reshape(-1, 3) for f in faces]).mean(0)
             for i, (px, py) in enumerate(places):
                 a = np.pad(faces[i], ((BORD, BORD), (BORD, BORD), (0, 0)), mode="edge")
                 tex[py - BORD:py - BORD + a.shape[0], px - BORD:px - BORD + a.shape[1]] = a

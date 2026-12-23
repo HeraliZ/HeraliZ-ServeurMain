@@ -12,7 +12,7 @@ import objets
 import planches
 import vues
 
-SERRE = {"coeur_clan": 0.86, "claim_block": 0.92, "casier_metallique": 0.92, "coffre_fort": 0.92}      # cadrage plus serré que les planches
+SERRE = {"coeur_clan": 1.08, "claim_block": 0.92, "casier_metallique": 0.92, "coffre_fort": 0.92}      # cadrage plus serré que les planches
 
 
 def main():
@@ -29,7 +29,7 @@ def main():
             vues.photo(fond + vues.quads_objet(cf, t), oeil, cible, (1280, 720), champ * SERRE.get(n, 0.80), 2).save(D / f"{n}_{suf}.jpg", quality=92)
         if ob.m.cles:
             _, oeil, cible, champ, _, _ = pv[1]
-            vues.photo(fond + vues.quads_objet(mo, 1.0), oeil, cible, (1280, 720), champ * SERRE.get(n, 0.80) * 1.12, 2).save(D / f"{n}_ouvert_apres.jpg", quality=92)
+            vues.photo(fond + vues.quads_objet(mo, 1.0), oeil, cible, (1280, 720), champ * SERRE.get(n, 0.80) * 1.24, 2).save(D / f"{n}_ouvert_apres.jpg", quality=92)
         print("page", n, flush=True)
 
 
