@@ -31,7 +31,8 @@ import java.util.List;
  * Reconnexion automatique après un redémarrage du serveur (24/10, « le jeu reconnecte tout seul les joueurs ») :
  * déconnecté avec le message du redémarrage ({@code heraliz.redemarrage.deconnexion}, envoyé par {@code /redemarrage}
  * du noyau), le joueur voit un écran d'attente au lieu de l'écran de déconnexion de Minecraft ; son jeu essaie de revenir
- * sur le même serveur 40 s après, puis toutes les 20 s, pendant 10 minutes (un échec pendant ce temps ramène à l'attente).
+ * sur le même serveur 40 à 60 s après (décalé d'un joueur à l'autre), puis toutes les 20 s, pendant 10 minutes (un échec
+ * pendant ce temps ramène à l'attente).
  * Bouton « Annuler » : écran titre.
  * <p>Audit du 02/11, point 28 : seul un échec « serveur injoignable » (connexion refusée ou délai dépassé, serveur encore
  * en train de démarrer ou de s'arrêter) ramène à l'attente. Toute autre raison (serveur plein, banni, VPN refusé, jeu pas à
@@ -69,7 +70,9 @@ public final class Reconnexion {
         boolean redemarrage = raison != null && raison.getContents() instanceof TranslatableContents tc && CLE.equals(tc.getKey());
         if (redemarrage) {
             jusqua = maintenant + DUREE;
-            prochainEssai = maintenant + PREMIER_ESSAI;
+            // 23/12 (audit) : le redémarrage déconnecte tout le monde au même instant ; sans décalage, 150 jeux revenaient
+            // dans la même seconde. L'écart tiré ici est gardé par les essais suivants (toutes les 20 s)
+            prochainEssai = maintenant + PREMIER_ESSAI + java.util.concurrent.ThreadLocalRandom.current().nextLong(ENTRE_ESSAIS);
         } else if (jusqua == 0 || maintenant > jusqua) {
             return;
         } else if (!injoignable(raison)) {

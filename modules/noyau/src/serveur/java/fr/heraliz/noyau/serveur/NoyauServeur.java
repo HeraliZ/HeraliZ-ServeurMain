@@ -49,6 +49,7 @@ public final class NoyauServeur implements Partie {
       fr.heraliz.noyau.serveur.perf.TronconsForces.enregistrer();
       fr.heraliz.noyau.serveur.perf.Allege.enregistrer();
       fr.heraliz.noyau.serveur.perf.TicsAleatoires.enregistrer();
+      fr.heraliz.noyau.serveur.perf.EntitesToujoursActives.enregistrer();   // hélicoptère, caisses, grenades jamais figés (23/12)
       fr.heraliz.noyau.serveur.interactions.ClicObjetBukkit.enregistrer();
       fr.heraliz.noyau.serveur.sons.PasEntendus.enregistrer();   // pas des autres joueurs et des monstres (03/11)
       fr.heraliz.noyau.serveur.survie.RegenLente.enregistrer();   // vie qui remonte lentement (04/11)

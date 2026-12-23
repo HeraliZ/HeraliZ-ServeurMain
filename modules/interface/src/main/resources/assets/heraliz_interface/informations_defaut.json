@@ -81,21 +81,15 @@
     },
     {
       "commande": "/home",
-      "fr": "Du spawn, retourner devant l’armoire de la base de son clan (délai de 8 min, partagé avec la réapparition à la base)",
-      "en": "From the spawn, go back to your clan base’s cupboard (8 min cooldown, shared with respawning at the base)",
-      "ru": "Со спавна вернуться к шкафу базы клана (перезарядка 8 мин, общая с возрождением на базе)"
+      "fr": "Du spawn, revenir au home de ta base, posé avec /sethome (une fois toutes les 8 min)",
+      "en": "From the spawn, back to your base's home, set with /sethome (once every 8 min)",
+      "ru": "Со спавна — к дому своей базы, заданному через /sethome (раз в 8 мин)"
     },
     {
       "commande": "/rtp",
       "fr": "Du spawn, partir vers un coin libre pour bâtir",
       "en": "From spawn, go to a free spot to build",
       "ru": "Со спавна — в свободное место для постройки"
-    },
-    {
-      "commande": "/spawn",
-      "fr": "De sa base, revenir au spawn",
-      "en": "From your base, go back to spawn",
-      "ru": "С базы — обратно на спавн"
     },
     {
       "commande": "/tpa",
@@ -123,9 +117,9 @@
     },
     {
       "commande": "/extractions",
-      "fr": "Les extractions ouvertes en ce moment",
-      "en": "Extractions open right now",
-      "ru": "Открытые сейчас эвакуации"
+      "fr": "Les extractions ouvertes : le seul moyen de revenir de la carte au spawn",
+      "en": "Extractions open right now: the only way back from the map to the spawn",
+      "ru": "Открытые сейчас эвакуации: с карты на спавн можно вернуться только через них"
     },
     {
       "commande": "/kit",
