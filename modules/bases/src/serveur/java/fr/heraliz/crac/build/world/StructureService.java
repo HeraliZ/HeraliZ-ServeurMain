@@ -1191,6 +1191,16 @@ public final class StructureService {
                 player.displayClientMessage(Txt.red("crac.build.not_yours"), true);
                 return InteractionResult.CONSUME;
             }
+            // HeraliZ (23/12, audit) : comme poser une pièce, ni en combat ni en raid block (avant : une fenêtre se fermait d'un
+            // clic en plein raid, alors que la construction est annoncée bloquée au défenseur)
+            if (player instanceof ServerPlayer poseur && !player.getAbilities().instabuild) {
+                Component combat = Heraliz.combatProblem(poseur);
+                boolean raid = Config.raidBlockBuilding.get() && RaidBlockManager.isRaidBlocked(sl, claimOf(sl, buildingOf(sl, p)), p.centreBlock());
+                if (combat != null || raid) {
+                    player.displayClientMessage(combat != null ? combat.copy().withStyle(net.minecraft.ChatFormatting.RED) : Txt.red("crac.build.raid_blocked"), true);
+                    return InteractionResult.CONSUME;
+                }
+            }
             p.setInsert(insert);
             if (!player.getAbilities().instabuild) {
                 stack.shrink(1);

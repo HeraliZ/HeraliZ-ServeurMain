@@ -32,10 +32,15 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBundlePacket;
 import net.minecraft.network.protocol.game.ClientboundInitializeBorderPacket;
+import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
@@ -434,27 +439,53 @@ public final class DepartServeur {
         double duree = Math.max(1, d.fin - d.debut);
         double p = Mth.clamp((maintenant - d.debut) / duree, 0.0, 1.0);
         double h = 0.1 + p * 1.9, rayon = 0.95 - 0.25 * p, tour = maintenant * 0.32;
-        if (maintenant % pas == 0) {
-            for (int i = 0; i < 8; i++) {
-                double a = tour + i * (Math.PI * 2 / 8);
-                ici.sendParticles(BLEU, sp.getX() + Math.cos(a) * rayon, sp.getY() + h, sp.getZ() + Math.sin(a) * rayon, 1, 0, 0, 0, 0);
-            }
+        if (maintenant % pas != 0) {
+            return;
+        }
+        List<Packet<ClientGamePacketListener>> grains = new ArrayList<>(9);
+        for (int i = 0; i < 8; i++) {
+            double a = tour + i * (Math.PI * 2 / 8);
+            grains.add(grain(BLEU, sp.getX() + Math.cos(a) * rayon, sp.getY() + h, sp.getZ() + Math.sin(a) * rayon, 1, 0, 0, 0, 0));
         }
         if (maintenant % (2 * pas) == 0) {                         // étincelles qui montent vers l'anneau
-            ici.sendParticles(BLEU_PALE, sp.getX(), sp.getY() + 0.1, sp.getZ(), 3, 0.5, 0.05, 0.5, 0);
+            grains.add(grain(BLEU_PALE, sp.getX(), sp.getY() + 0.1, sp.getZ(), 3, 0.5, 0.05, 0.5, 0));
+        }
+        envoyer(ici, sp.getX(), sp.getY() + h, sp.getZ(), grains);
+    }
+
+    /** Une particule, écrite comme le fait {@code ServerLevel.sendParticles}. */
+    private static Packet<ClientGamePacketListener> grain(ParticleOptions type, double x, double y, double z, int nombre,
+                                                          double dx, double dy, double dz, double vitesse) {
+        return new ClientboundLevelParticlesPacket(type, false, x, y, z, (float) dx, (float) dy, (float) dz, (float) vitesse, nombre);
+    }
+
+    /**
+     * Les particules d'un même dessin partent en un seul envoi pour chaque joueur à 32 blocs (portée de
+     * {@code ServerLevel.sendParticles}). 23/12 : un envoi par grain avant, jusqu'à 340 par seconde pour chaque joueur du
+     * camp quand plusieurs joueurs partent ensemble. Même image à l'écran.
+     */
+    private static void envoyer(ServerLevel ici, double x, double y, double z, List<Packet<ClientGamePacketListener>> grains) {
+        ClientboundBundlePacket lot = new ClientboundBundlePacket(grains);
+        Vec3 centre = new Vec3(x, y, z);
+        for (ServerPlayer p : ici.players()) {
+            if (p.blockPosition().closerToCenterThan(centre, 32.0)) {
+                p.connection.send(lot);
+            }
         }
     }
 
     /** Au départ : éclair, colonne de lumière et anneau qui s'ouvre. */
     private static void envol(ServerLevel ici, double x, double y, double z) {
-        ici.sendParticles(ParticleTypes.FLASH, x, y + 1.0, z, 1, 0, 0, 0, 0);
+        List<Packet<ClientGamePacketListener>> grains = new ArrayList<>(41);
+        grains.add(grain(ParticleTypes.FLASH, x, y + 1.0, z, 1, 0, 0, 0, 0));
         for (int k = 0; k < 16; k++) {
-            ici.sendParticles(ParticleTypes.END_ROD, x, y + 0.2 + k * 0.22, z, 2, 0.12, 0.05, 0.12, 0.01);
+            grains.add(grain(ParticleTypes.END_ROD, x, y + 0.2 + k * 0.22, z, 2, 0.12, 0.05, 0.12, 0.01));
         }
         for (int i = 0; i < 24; i++) {
             double a = i * (Math.PI * 2 / 24);
-            ici.sendParticles(BLEU, x + Math.cos(a) * 0.6, y + 0.15, z + Math.sin(a) * 0.6, 0, Math.cos(a), 0.0, Math.sin(a), 0.25);
+            grains.add(grain(BLEU, x + Math.cos(a) * 0.6, y + 0.15, z + Math.sin(a) * 0.6, 0, Math.cos(a), 0.0, Math.sin(a), 0.25));
         }
+        envoyer(ici, x, y + 1.0, z, grains);
     }
 
     /** À l'arrivée : nuage de poussière du sol et souffle qui part en anneau. */

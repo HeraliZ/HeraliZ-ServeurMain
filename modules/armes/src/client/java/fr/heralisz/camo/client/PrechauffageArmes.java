@@ -74,6 +74,14 @@ public final class PrechauffageArmes {
    @Nullable
    private static CompletableFuture<Void> petitEnCours;
    private static final Runnable RIEN = () -> {};
+   /**
+    * Autres grandes images vues d'un coup en plein combat (6 à 13 ms chacune sur le fil d'affichage) : explosifs, avion et
+    * caisse du largage, avion de la frappe, autocollants, deux couteaux. Une image absente est ignorée.
+    */
+   private static final String[] AUTRES = {"crac:textures/entity/c4.png", "crac:textures/entity/explosive_charge.png",
+      "airstrike:textures/entity/cargo_plane.png", "airstrike:textures/entity/supply_crate.png",
+      "airstrike:textures/entity/attack_jet.png", "heralisz_camo:textures/decor/stickers.png",
+      "heralisz_melee:textures/melee/quenching_uv.png", "heralisz_melee:textures/melee/treasure_kn_uv.png"};
    @Nullable
    private static GunDisplayInstance enCours;
    private static boolean enCoursModele;
@@ -214,6 +222,7 @@ public final class PrechauffageArmes {
       for (ClientAmmoIndex x : ClientIndexManager.AMMO_INDEX.values()) p[n++] = x;
       petits = p;
       petitSuivant = 0;
+      for (String t : AUTRES) TexturesDAvance.demander(new ResourceLocation(t));
    }
 
    private static void oublier() {

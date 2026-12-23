@@ -17,7 +17,8 @@
     "TaczSilencieuxSansTraceuseMixin",
     "TaczTirsRefusesMixin",
     "TaczBalleSansFreinMixin",
-    "TaczVerreBalleMixin"
+    "TaczVerreBalleMixin",
+    "TaczToucheProcheMixin"
   ],
   "injectors": {
     "defaultRequire": 1

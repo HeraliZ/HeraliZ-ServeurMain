@@ -147,6 +147,10 @@
 	#extrait ou téléporté ensemble), son paquet n'est fabriqué qu'une fois (mêmes octets ; oublié dès qu'un bloc, une entité
 	#de bloc, la lumière ou les biomes du tronçon changent). false : un paquet par joueur, comme Minecraft.
 	paquets_troncons_partages = true
+	#Réseau (23/12) : Minecraft pousse chaque paquet tout seul vers internet (12 octets utiles, environ 66 d'enveloppe).
+	#true = les paquets déjà en file pour un joueur partent ensemble (regroupeur livré avec Netty : mêmes paquets, même
+	#ordre ; Paper le fait par défaut). Pris en compte au redémarrage. false : comme Minecraft.
+	envois_groupes = false
 	#Minecraft allégé, étape 2 (01/11) : à chaque paquet de mouvement d'un joueur, Minecraft juge TOUTES les entités
 	#suivies du monde pour lui (77 ms par tick au banc à 150 joueurs, surtout les balles de TaCZ). true = seules celles des
 	#cases de 32 blocs à portée et celles qu'il voit déjà sont jugées, avec la décision de Minecraft refaite à l'identique
@@ -211,6 +215,12 @@
 	#plus une fois le serveur démarré. true = faits à la première sauvegarde, puis resservis tels quels (même contenu).
 	#false : refaits à chaque fois, comme Forge.
 	registres_en_memoire = true
+	#Tronçons relus et jamais changés (23/12, audit avant l'ouverture) : Minecraft marque « à écrire » chaque tronçon qu'il
+	#vient de lire, et réécrit donc tout le bord de la zone de chaque joueur (plus de 1 000 tronçons autour d'une arrivée
+	#isolée) sans que rien n'ait bougé ; Mohist fait pareil de la rangée de tronçons qu'un joueur laisse derrière lui à
+	#chaque pas de 16 blocs. true = pas marqué dans ces deux cas (le second : terrain seul, sans coffre, machine ni pièce de
+	#base) ; le premier vrai changement (bloc, coffre, lumière) le marque comme avant. false : comme Minecraft et Mohist.
+	troncons_intacts = true
 	#Fichiers data/ des mondes (19/11) : données de Minecraft, des mods et des nôtres qui n'ont pas leur propre écriture
 	#(territoires, corps, recycleurs, récolte, casino...). Leur contenu est relevé puis copié sur le fil du serveur ; la
 	#compression et l'écriture (fichier à côté puis remplacement) partent sur l'écrivain en fond du noyau. Pendant l'arrêt :
@@ -257,7 +267,7 @@
 	#coupé (les builds de Mohist d'après le 20/07/2025 font pareil). false : comme Mohist 916.
 	permissions_sans_pile = true
 	#Liste des commandes (23/12, audit avant l'ouverture) : Minecraft la refait et la renvoie au joueur à chaque
-	#réapparition et à chaque changement de monde (la moitié d'une connexion, une bonne part des 50 à 63 ms d'un /spawn sur
+	#réapparition et à chaque changement de monde (un tiers environ d'une connexion, une bonne part des 50 à 63 ms d'un /spawn sur
 	#le serveur en ligne), alors que son jeu la garde. true = envoyée une fois par connexion (et à chaque changement de
 	#grade ou de Purge) ; les opérateurs la reçoivent toujours. false : comme Minecraft.
 	liste_commandes_une_fois = true

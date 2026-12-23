@@ -73,6 +73,11 @@ public final class BuildHud {
         float ch = (hasMeaning ? 42.33F : 36.33F) + 14;
         float x = w - margin - cw;
         float y = h - margin - ch;
+        // 23/12 (captures d'un vrai jeu en 1920 x 1080) : écran étroit, la carte arrive au-dessus de la barre d'objets : ses
+        // touches passaient sous la faim. Elle se pose alors au-dessus des jauges.
+        if (x < w / 2.0F + 100) {
+            y = Math.min(y, h - 43 - ch);
+        }
         card(g, x, y, cw, ch, px);
         float ix = x + 6.67F, iy = y + 6;
         rect(g, ix, iy, ix + 21.33F, iy + 21.33F, a(BLANC, 10));
