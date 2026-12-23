@@ -69,6 +69,9 @@ import java.util.concurrent.CompletableFuture;
  *     {@code {"profil_cpu": "nom", "secondes": 30}} : où passe le temps du fil de rendu ({@link Profileur}) ;
  *     {@code {"tir_cible": "HzBot001", ...}} : tirs réels sur un joueur qui court, touches comptées ({@link TirCible}) ;
  *     {@code {"reseau": [60, 5]}} : ping simulé entre le jeu et le serveur ;</li>
+ *     <li>(23/12, bases) {@code {"viser": [x, y, z]}} : regarde ce point du monde ; {@code {"roue": "tenir"}} puis
+ *     {@code {"roue": 0}} : la roue du plan ou du marteau (CRac) reste ouverte, puis son n-ième choix (0 = en haut, puis dans le
+ *     sens des aiguilles) ; {@code {"pieces": "nom"}} : pièces de base vues par le jeu et verdict du plan, dans le journal ;</li>
  *     <li>{@code {"capture": "nom"}} : image {@code screenshots/nom.png} et une ligne dans {@code capture/journal.txt} (classe
  *     de l'écran ouvert) ; {@code {"fermer": true}} ; {@code {"fin": true}} : le jeu se ferme.</li>
  * </ul>
@@ -219,6 +222,15 @@ final class Script {
             JsonArray a = o.getAsJsonArray("regard");
             mc.player.setYRot(a.get(0).getAsFloat());
             mc.player.setXRot(a.get(1).getAsFloat());
+        } else if (o.has("viser")) {
+            JsonArray a = o.getAsJsonArray("viser");
+            Vec3 v = new Vec3(a.get(0).getAsDouble(), a.get(1).getAsDouble(), a.get(2).getAsDouble()).subtract(mc.player.getEyePosition());
+            mc.player.setYRot((float) Math.toDegrees(Math.atan2(-v.x, v.z)));
+            mc.player.setXRot((float) -Math.toDegrees(Math.atan2(v.y, Math.hypot(v.x, v.z))));
+        } else if (o.has("roue")) {
+            roue(mc, o.get("roue").getAsString());
+        } else if (o.has("pieces")) {
+            pieces(mc, o.get("pieces").getAsString());
         } else if (o.has("echelle")) {
             mc.options.guiScale().set(o.get("echelle").getAsInt());
             mc.resizeDisplay();
@@ -408,6 +420,48 @@ final class Script {
             }
         }
         journal(mc, "champ de saisie introuvable (écran " + nomEcran(mc.screen) + ")");
+    }
+
+    /** Roue du plan ou du marteau (CRac) : « tenir » la garde ouverte sans bouton tenu, un nombre prend ce choix. */
+    private static void roue(Minecraft mc, String quoi) {
+        try {
+            Class<?> c = Class.forName("fr.heraliz.crac.build.client.RadialMenuScreen");
+            if (quoi.equals("tenir")) {
+                c.getField("benchHold").setBoolean(null, true);
+                return;
+            }
+            if (!c.isInstance(mc.screen)) {
+                journal(mc, "roue " + quoi + " : aucune roue ouverte (écran " + nomEcran(mc.screen) + ")");
+                return;
+            }
+            Screen s = mc.screen;
+            var choix = c.getDeclaredField("hovered");
+            choix.setAccessible(true);
+            choix.setInt(s, Integer.parseInt(quoi));
+            var prendre = c.getDeclaredMethod("commit");
+            prendre.setAccessible(true);
+            prendre.invoke(s);
+        } catch (ReflectiveOperationException ex) {
+            journal(mc, "roue impossible : " + ex);
+        }
+    }
+
+    /** Pièces de base connues du jeu (reçues du serveur), et ce que le plan en main dit de l'endroit visé. */
+    private static void pieces(Minecraft mc, String nom) {
+        try {
+            Object vue = Class.forName("fr.heraliz.crac.build.world.ClientMirror").getMethod("view").invoke(null);
+            java.util.TreeMap<String, Integer> n = new java.util.TreeMap<>();
+            for (Object p : (java.util.Collection<?>) vue.getClass().getMethod("allPieces").invoke(vue)) {
+                n.merge(p.getClass().getMethod("kind").invoke(p) + " " + p.getClass().getField("tier").get(p), 1, Integer::sum);
+            }
+            Class<?> plan = Class.forName("fr.heraliz.crac.build.client.PlanController");
+            Object verdict = plan.getMethod("status").invoke(null);
+            String dit = verdict == null ? "pas de plan en main" : verdict.getClass().getMethod("severity").invoke(verdict) + " « "
+                + ((net.minecraft.network.chat.Component) verdict.getClass().getMethod("message").invoke(verdict)).getString() + " »";
+            journal(mc, "pieces " + nom + " : " + n + " ; plan : " + dit + " ; fantôme : " + plan.getMethod("ghost").invoke(null));
+        } catch (ReflectiveOperationException ex) {
+            journal(mc, "pieces impossible : " + ex);
+        }
     }
 
     private static String vise(Minecraft mc) {

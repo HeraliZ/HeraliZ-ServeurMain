@@ -33,7 +33,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: jeu-${{ github.ref }}
+  # un lancement à la main a son propre groupe : il n'arrête pas les essais d'un envoi (ni l'inverse)
+  group: jeu-${{ github.ref }}-${{ inputs.script || 'envoi' }}
   cancel-in-progress: true
 
 jobs:
