@@ -265,6 +265,36 @@ public final class GlisseBiais {
         return out;
     }
 
+    /**
+     * Le vrai plan d'un mur en biais touché en {@code p} (sur une dent de sa collision) par la face tournée vers (fx, fz) :
+     * {nx, 0, nz, x, y, z}, normale et point ramené dessus ; null si ce qui est touché n'est pas en biais.
+     */
+    @Nullable
+    public static double[] surface(List<Occupant> pieces, Vec3 p, int fx, int fz) {
+        double pres = 2 * PX;
+        double[] out = null;
+        for (Occupant o : pieces) {
+            PieceKey key = o.key();
+            double[] t = PieceGeometry.get(key, o.state(), o.variant()).biais();
+            double x = p.x - key.origin().getX();
+            double y = (p.y - key.origin().getY()) * 16.0;
+            double z = p.z - key.origin().getZ();
+            for (int k = 0; k < t.length; k += N) {
+                double nx = t[k + 4];
+                double nz = t[k + 5];
+                if (nx * fx + nz * fz < 0.3 || y < t[k + 7] - 1 || y > t[k + 8] + 1) continue;
+                double dx = x - t[k] * PX;
+                double dz = z - t[k + 1] * PX;
+                double u = dx * t[k + 2] + dz * t[k + 3];
+                double d = dx * nx + dz * nz;
+                if (Math.abs(d) >= pres || u < -PX || u > (t[k + 6] + 1) * PX) continue;
+                pres = Math.abs(d);
+                out = new double[]{nx, 0, nz, p.x - d * nx, p.y, p.z - d * nz};
+            }
+        }
+        return out;
+    }
+
     /** Distance (blocs) du joueur centré en (x, z) au ras des dents du bord {@code k} ; négative : dans une dent. */
     private static double ecart(double[] b, int k, double x, double z, double hx, double hz) {
         double nx = b[k + 4];

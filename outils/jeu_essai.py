@@ -182,6 +182,33 @@ def textures_dans_jar(mods, repere, prefixe, dossiers):
     raise SystemExit("[jeu] aucun jar joueur ne contient " + repere)
 
 
+def assets_dans_jars(mods, dossier):
+    """Modèles et textures proposés au propriétaire pour plusieurs mods (<dossier>/<modid>/…), mis dans la copie d'essai du jar de
+    chacun de ces mods, comme textures_dans_jar."""
+    reste = {d.name: {"assets/" + f.relative_to(dossier).as_posix(): f for f in sorted(d.rglob("*")) if f.is_file()}
+             for d in sorted(dossier.iterdir()) if d.is_dir()}
+    if not reste:
+        raise SystemExit("[jeu] aucun modèle dans %s" % dossier)
+    for jar in sorted(mods.glob("*.jar")):
+        with zipfile.ZipFile(jar) as z:
+            anciens = set(z.namelist())
+            ici = [m for m in reste if "assets/%s/lang/fr_fr.json" % m in anciens]
+            if not ici:
+                continue
+            neufs = {n: f for m in ici for n, f in reste.pop(m).items()}
+            copie = jar.with_suffix(".essai")
+            with zipfile.ZipFile(copie, "w", zipfile.ZIP_DEFLATED) as n:
+                for e in z.infolist():
+                    if e.filename not in neufs:
+                        n.writestr(e, z.read(e))
+                for nom, f in neufs.items():
+                    n.write(f, nom)
+        os.replace(copie, jar)
+        dire("modèles d'essai dans %s : %d fichiers, dont %d remplacés" % (jar.name, len(neufs), len(anciens & set(neufs))))
+    if reste:
+        raise SystemExit("[jeu] aucun jar joueur pour : " + ", ".join(sorted(reste)))
+
+
 def dossier_de_jeu(jeu, script, serveur, vue=None):
     """Dossier du client : exactement ce que donne le launcher (mods joueurs, gunpacks), plus HeraliZ Capture et le script."""
     mods = jeu / "mods"
@@ -207,6 +234,9 @@ def dossier_de_jeu(jeu, script, serveur, vue=None):
     bases = script.get("options", {}).get("textures_bases")
     if bases:           # pièces et objets de base : un dossier « assets » du dépôt
         textures_dans_jar(mods, "assets/crac/lang/fr_fr.json", "assets/", [RACINE / bases])
+    modeles = script.get("options", {}).get("modeles")
+    if modeles:         # modèles de plusieurs mods : un dossier « assets » du dépôt, un sous-dossier par mod
+        assets_dans_jars(mods, RACINE / modeles)
     options = dict(OPTIONS, **({"renderDistance": str(vue)} if vue else {}))
     (jeu / "options.txt").write_text("".join("%s:%s\n" % kv for kv in options.items()), encoding="utf-8")
     (jeu / "capture").mkdir(exist_ok=True)
