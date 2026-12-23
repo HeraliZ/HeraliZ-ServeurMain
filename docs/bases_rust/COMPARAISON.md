@@ -22,6 +22,15 @@ posée ; 1.3 mêmes PV partout ; 1.5 prix de pose ; 1.6 solidité qui se multipl
 seule ; 1.9 C4 à 285 (portes, garage et trappe à 55 %, coffre-fort, casier et table d'armurier ajustés pour garder leur nombre de
 C4) ; et les points « à compléter » de la fiche 4 et de la fiche 5 sur les coffres, les tables et les échelles.
 
+**Contrôlé en conditions réelles** (vrai serveur à part, faux joueurs, 23/12 au soir) : 75 essais de C4 sur 15 pièces et 5 matières,
+24 chutes en chaîne comparées à un calcul séparé, 138 gestes de droits (chef, haut gradé, membre, recrue, ennemi, sans clan),
+1 350 poses de coffres, 816 rotations. Deux petits défauts trouvés, corrigés : le C4 collé en bas d'une porte à mi-hauteur
+touchait le demi-mur si le défenseur ouvrait pendant la mèche ; un coffre sans place ne disait rien. Dans le vrai jeu : barreaux et
+vitre se posent en visant l'ouverture, le colimaçon se monte aussi par le bord.
+
+**Limite à connaître** : dans une case en biais (30° ou 60°), une trappe prend presque toute la place. 5 coffres posés sur 900 clics,
+contre 516 avec un plancher (case droite : 247 sur 450, contre 325). Libérer ces cases laisserait un coffre boucher l'échelle.
+
 **Codé mais éteint**, à allumer par un réglage quand le propriétaire le voudra (il faut un redémarrage) :
 - 1.2 : `maxPiecesWithoutClaim = 15` et `handBreakBeforeClaim = true` dans `crac-building.toml` ;
 - 1.8 : `rustBrackets = true` et `slotCapacity = 10000` dans `crac-server.toml`.
@@ -473,10 +482,10 @@ contre 250 et 1 000 dans Rust : un peu plus solide, on peut garder.
 **À compléter ou à vérifier**
 1. **L'échelle et l'anti-triche.** Il demande au jeu si le bloc aux pieds se grimpe (`MovementEnv:62-64`), et la trappe répond oui :
    en théorie, aucun retour en arrière. À essayer en premier, avec un autre joueur et avec du retard réseau.
-2. **Les zombies.** Dans Minecraft, toute créature peut monter à une échelle qu'elle pousse. Une trappe laissée ouverte leur ouvre
-   sans doute l'étage : à regarder en jeu, et à décider.
+2. **Les zombies.** Dans Minecraft, toute créature peut monter à une échelle qu'elle pousse. Fait le 23/12 : l'échelle d'une trappe
+   ne sert qu'aux joueurs (`StructureBlock.isLadder`) ; à regarder en jeu.
 3. **Le message de refus** quand un coffre ou l'armoire est au milieu de la pièce du dessous : dire ce qui gêne, comme Rust depuis
-   [novembre 2026](https://rust.facepunch.com/news/printed_and_polished).
+   [novembre 2026](https://rust.facepunch.com/news/printed_and_polished). Fait le 23/12, et aussi quand un coffre n'a pas la place.
 4. **L'échelle de raid** ne doit pas s'accrocher au battant levé : `EchelleBlock:316` n'écarte que les murs avec porte.
 5. **Se fermer sur quelqu'un** : refus quand il est dans le passage (`StructureService:1303-1311`), à vérifier pieds sur l'échelle.
 
