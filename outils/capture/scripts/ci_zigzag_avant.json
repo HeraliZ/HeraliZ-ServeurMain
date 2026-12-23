@@ -1,0 +1,16 @@
+{
+ "_lisez_moi": [
+  "Le même essai que ci_zigzag.json, avec l'ancien jugement des balles (places devinées avec la vitesse)."
+ ],
+ "options": {
+  "comme": "ci_zigzag.json",
+  "reglages": {
+   "heralisz_tactical-server.toml": {
+    "places_vues": "false"
+   },
+   "tacz-common.toml": {
+    "ServerHitboxOffset": "3.0"
+   }
+  }
+ }
+}
