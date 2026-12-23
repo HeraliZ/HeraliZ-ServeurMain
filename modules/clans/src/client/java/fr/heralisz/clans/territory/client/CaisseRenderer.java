@@ -28,6 +28,15 @@ public class CaisseRenderer implements BlockEntityRenderer<CaisseRavitaillementB
         ps.popPose();
     }
 
+    /**
+     * 23/12 : EntityCulling ne le cache plus. Sa portée dépasse 64 blocs, et EntityCulling ne revoit plus un bloc au-delà de
+     * 64 : jugé caché de près, il restait invisible de loin, même en pleine vue.
+     */
+    @Override
+    public boolean shouldRenderOffScreen(CaisseRavitaillementBlockEntity be) {
+        return true;
+    }
+
     @Override
     public int getViewDistance() {
         return 96;

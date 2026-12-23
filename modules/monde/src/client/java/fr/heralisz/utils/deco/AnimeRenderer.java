@@ -62,7 +62,8 @@ public class AnimeRenderer implements BlockEntityRenderer<AnimeBlockEntity> {
      *  derrière les murs). */
     @Override
     public boolean shouldRenderOffScreen(AnimeBlockEntity be) {
-        return be.genre().rayon > 2;
+        // plus de 64 blocs de portée (lanterne de corde) : EntityCulling ne revoit plus un bloc au-delà de 64
+        return be.genre().rayon > 2 || be.genre().vue > 64;
     }
 
     @Override

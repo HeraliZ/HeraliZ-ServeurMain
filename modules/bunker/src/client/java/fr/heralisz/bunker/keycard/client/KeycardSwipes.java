@@ -116,6 +116,11 @@ public final class KeycardSwipes {
       if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES || ACTIVE.isEmpty()) return;
       Minecraft mc = Minecraft.getInstance();
       if (mc.level == null) return;
+      // 23/12 : un joueur parti pendant son passage de carte n'est plus jamais dessiné, donc jamais retiré par of() : la
+      // liste restait occupée et cette boucle tournait à chaque image jusqu'à la fin de la partie
+      long maintenant = mc.level.getGameTime();
+      ACTIVE.values().removeIf(s -> Math.abs(maintenant - s.start()) > LENGTH);
+      if (ACTIVE.isEmpty()) return;
       Vec3 cam = event.getCamera().getPosition();
       PoseStack ps = event.getPoseStack();
       MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();

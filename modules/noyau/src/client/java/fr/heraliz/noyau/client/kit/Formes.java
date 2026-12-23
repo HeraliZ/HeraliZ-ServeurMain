@@ -18,7 +18,11 @@ public final class Formes {
     private Formes() {
     }
 
-    /** Segments d'un tour complet pour un rayon de 12 (plus pour un grand rayon). */
+    /**
+     * Segments d'un tour complet pour un rayon de 12. Plus pour un grand rayon, moins pour un petit (au moins 12) : l'écart
+     * au vrai cercle est le même à tous les rayons, sous 0,012 unité (23/12 ; avant, 72 segments même pour un disque de
+     * 2 unités : l'icône « allongé » envoyait 22 000 sommets par image).
+     */
     private static final int SEGMENTS_TOUR = 72;
 
     /** Tampon des formes (rendu « gui » du jeu, quadrilatères colorés). */
@@ -204,7 +208,8 @@ public final class Formes {
                            int argb, float flou) {
         float d = Math.max(0f, Math.min(1f, de)), f = Math.max(d, Math.min(1f, a));
         if (f - d <= 0.0005f || (argb >>> 24) == 0 || rExt <= rInt) return;
-        int n = Math.max(2, (int) Math.ceil(SEGMENTS_TOUR * (f - d) * Math.max(1f, rExt / 12f)));
+        float tour = rExt >= 12f ? SEGMENTS_TOUR * rExt / 12f : Math.max(12f, SEGMENTS_TOUR * (float) Math.sqrt(rExt / 12f));
+        int n = Math.max(2, (int) Math.ceil(tour * (f - d)));
         float h = Math.min(flou / 2f, (rExt - rInt) / 2f);
         float r0 = rInt > 0f ? rInt + h : 0f, r1 = rExt - h;
         int vide = argb & 0xFFFFFF;
