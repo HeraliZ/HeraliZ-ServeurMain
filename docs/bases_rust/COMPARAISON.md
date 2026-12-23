@@ -31,7 +31,8 @@ vitre se posent en visant l'ouverture, le colimaçon se monte aussi par le bord.
 l'ouverture, corrigé. 250 pièces fermées de toutes les façons : un joueur allongé n'entre dans aucune.
 
 **Anticheat dans les nouvelles pièces** : 15 joueurs automatiques qui marchent, courent, sautent et grimpent au hasard, de 0 à
-150 ms de retard. Aucun retour en arrière. Sur la trappe, 4 fausses alertes au staff en 45 minutes, corrigées (0 ensuite) ; les
+150 ms de retard. Trois petits retours en arrière en 45 minutes de jeu cumulées, tous dans des escaliers (l'ancien compris), 7 en
+15 minutes avec un réseau irrégulier. Sur la trappe, 4 fausses alertes au staff en 45 minutes, corrigées (0 ensuite) ; les
 trois tricheurs témoins restent repérés. Il en reste 1 en 15 minutes avec un réseau irrégulier à 150 ms.
 
 **Limite à connaître** : dans une case en biais (30° ou 60°), une trappe prend presque toute la place. 5 coffres posés sur 900 clics,
@@ -490,7 +491,8 @@ contre 250 et 1 000 dans Rust : un peu plus solide, on peut garder.
 
 **À compléter ou à vérifier**
 1. **L'échelle et l'anti-triche.** Il demande au jeu si le bloc aux pieds se grimpe (`MovementEnv:62-64`), et la trappe répond oui.
-   Essayé le 23/12 avec du retard réseau : aucun retour en arrière, fausses alertes corrigées dans `StructureBlock.isLadder`.
+   Essayé le 23/12 avec du retard réseau : aucun retour en arrière à l'échelle, fausses alertes corrigées dans
+   `StructureBlock.isLadder`. Rapport complet des essais : `AUDIT.md`.
 2. **Les zombies.** Dans Minecraft, toute créature peut monter à une échelle qu'elle pousse. Fait le 23/12 : l'échelle d'une trappe
    ne sert qu'aux joueurs (`StructureBlock.isLadder`) ; à regarder en jeu.
 3. **Le message de refus** quand un coffre ou l'armoire est au milieu de la pièce du dessous : dire ce qui gêne, comme Rust depuis
