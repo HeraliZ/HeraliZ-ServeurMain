@@ -110,6 +110,7 @@ public final class Bots {
     public static void init() {
         MinecraftForge.EVENT_BUS.addListener(Bots::commandes);
         MinecraftForge.EVENT_BUS.addListener(Bots::tick);
+        MinecraftForge.EVENT_BUS.addListener(EventPriority.HIGHEST, Cible::avant);
         MinecraftForge.EVENT_BUS.addListener(Bots::mort);
         MinecraftForge.EVENT_BUS.addListener(Bots::arret);
         MinecraftForge.EVENT_BUS.addListener(Bots::changementMonde);
@@ -165,6 +166,31 @@ public final class Bots {
                             return 1;
                         })))
                 .then(Commands.literal("etat").executes(Bots::etat))
+                // cible d'essai des tirs (23/12) : /bots cible <longueur> <allure> [face] [retards en %]
+                .then(Commands.literal("cible")
+                        .then(Commands.literal("stop").executes(x -> {
+                            Pilote p = Cible.pilote();
+                            Cible.oublier();
+                            if (p != null) retirer(x.getSource().getServer(), p);
+                            return p == null ? 0 : 1;
+                        }))
+                        .then(Commands.literal("ping").then(Commands.argument("joueur", StringArgumentType.word())
+                                .then(Commands.argument("ms", IntegerArgumentType.integer(0, 2000)).executes(x -> {
+                                    // latence connue du serveur mise tout de suite (sinon plusieurs minutes de moyennes)
+                                    ServerPlayer j = x.getSource().getServer().getPlayerList().getPlayerByName(StringArgumentType.getString(x, "joueur"));
+                                    if (j == null) return 0;
+                                    HeralizBanc.LOG.info("[banc] CIBLE : latence du tireur {} -> {} ms", j.latency, IntegerArgumentType.getInteger(x, "ms"));
+                                    j.latency = IntegerArgumentType.getInteger(x, "ms");
+                                    return 1;
+                                }))))
+                        .then(Commands.argument("longueur", IntegerArgumentType.integer(1, 200))
+                                .then(Commands.argument("allure", StringArgumentType.word())
+                                        .suggests((c, b) -> SharedSuggestionProvider.suggest(Cible.NOMS, b))
+                                        .executes(x -> cible(x, false, 0))
+                                        .then(Commands.argument("face", BoolArgumentType.bool())
+                                                .executes(x -> cible(x, BoolArgumentType.getBool(x, "face"), 0))
+                                                .then(Commands.argument("retards", IntegerArgumentType.integer(0, 90)).executes(x ->
+                                                        cible(x, BoolArgumentType.getBool(x, "face"), IntegerArgumentType.getInteger(x, "retards"))))))))
                 .then(Commands.literal("scenario")
                         .then(Commands.literal("stop").executes(x -> Scenario.arreter(x.getSource())))
                         .then(Commands.argument("nombre", IntegerArgumentType.integer(1, MAX))
@@ -279,6 +305,25 @@ public final class Bots {
                     ok(x, "heralisz_utils.bots.reglage", "Réglage des bots : %s = %s", "troncons", "diag");
                     return 1;
                 })));
+    }
+
+    /** Cible d'essai des tirs : la même est gardée d'un réglage à l'autre. */
+    private static int cible(CommandContext<CommandSourceStack> x, boolean face, int retards) {
+        CommandSourceStack s = x.getSource();
+        Vec3 ici = s.getPosition();
+        Pilote p = Cible.pilote();
+        if (p == null || !p.enLigne()) {
+            if (lancer(s.getServer(), s.getLevel(), ici, 1, 8) == 0) return 0;
+            Pilote[] t = pilotes();
+            p = t[t.length - 1];
+        }
+        String allure = StringArgumentType.getString(x, "allure");
+        if (!Cible.regler(p, s.getLevel(), ici, IntegerArgumentType.getInteger(x, "longueur"), allure, face, retards)) {
+            s.sendFailure(Component.translatableWithFallback("heralisz_utils.bots.action_inconnue", "Action inconnue : %s", allure));
+            return 0;
+        }
+        ok(x, "heralisz_utils.bots.reglage", "Réglage des bots : %s = %s", "cible", p.nom + " " + allure);
+        return 1;
     }
 
     private static int lancer(CommandContext<CommandSourceStack> x, int rayon) {
@@ -513,6 +558,10 @@ public final class Bots {
         // ce que ferait sa connexion : paquets de position, tick de la connexion
         j = p.joueur;
         if (j == null || j.hasDisconnected()) return;
+        if (p.etat == Pilote.Etat.CIBLE) {
+            Cible.tick(j);
+            return;
+        }
         if (j.isAlive()) position(p, j);
         long t1 = System.nanoTime();
         j.doTick();
@@ -531,6 +580,10 @@ public final class Bots {
             p.neuf = false;
             j.setGameMode(GameType.SURVIVAL);
             Kit.donner(j, R);
+            if (Cible.est(p)) {
+                Cible.installer(p, j);
+                return;
+            }
             j.setHealth(j.getMaxHealth());
             j.getFoodData().setFoodLevel(20);
             allerVers(p, p.zone, -1);
@@ -920,6 +973,7 @@ public final class Bots {
         Rythmes.couper();
         Zones.vider(srv);
         Camp.oublier();
+        Cible.oublier();
     }
 
     /** Départ définitif : déconnexion (son corps reste s'il est mort), fichiers effacés. */

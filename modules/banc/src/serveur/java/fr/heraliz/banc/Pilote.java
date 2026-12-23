@@ -19,7 +19,8 @@ import java.util.UUID;
  * les rythmes ({@link Rythmes}), il revient plus tard là où il était.
  */
 final class Pilote {
-    enum Etat { PREPARATION, DEPART, EN_JEU, MORT, CAMP, BORNE, HORS_LIGNE }
+    /** CIBLE : cible d'essai des tirs ({@link Cible}). */
+    enum Etat { PREPARATION, DEPART, EN_JEU, MORT, CAMP, BORNE, HORS_LIGNE, CIBLE }
 
     final String nom;
     final UUID id;
