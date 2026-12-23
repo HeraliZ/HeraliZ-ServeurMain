@@ -138,6 +138,9 @@ public final class DesignatorLogic {
     }
 
     public static void designate(ServerPlayer player, Vec3 target) {
+        // 23/12 (avant l'ouverture) : à terre, pas de frappe, comme pas de tir. Le jeu normal lâche les jumelles ; un jeu modifié
+        // envoyait quand même la demande et bombardait celui qui venait de le mettre à terre
+        if (!player.isAlive() || fr.heraliz.noyau.api.ATerre.aTerre(player)) return;
         ItemStack held = heldDesignator(player);
         if (held.isEmpty()) return;
         StrikeType type = DesignatorItem.cartridge(held);

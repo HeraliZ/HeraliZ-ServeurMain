@@ -33,5 +33,7 @@
 	#Uses a different kind of mob alert noise, might break immersion a bit ;)
 	soundUseAlternateAlertNoise = false
 	#Only spawn sound sense entities in Overworld
-	awareness_Sound_OverworldOnly = false
+	#HeraliZ (23/12, audit avant ouverture) : seulement sur la carte. Au spawn, au tutoriel et dans les arènes il n'y a aucun
+	#zombie : chaque porte, coffre ou bloc posé y créait pour rien une entité invisible envoyée 20 fois par seconde aux joueurs.
+	awareness_Sound_OverworldOnly = true
 

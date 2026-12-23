@@ -13,6 +13,8 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.EntityMountEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.IEventBus;
 import org.joml.Vector3f;
 import org.ywzj.vehicle.entity.misc.VehiclePart;
@@ -40,6 +42,8 @@ import java.util.Locale;
  * (au milieu), l'arrière, l'avant ; sans aucune place sûre, sur le véhicule (règle de Minecraft pour toute monture).
  * Jamais de l'autre côté d'un mur. Rien n'est changé pour une sortie déjà sûre (le cas normal en terrain dégagé) ; sinon
  * le joueur est replacé (un petit saut chez lui, seulement dans ce cas).
+ * <p><b>Joueur qui quitte le jeu assis dans un véhicule</b> (23/12, {@link #onDepart}) : contrôlé tout de suite, sa place
+ * étant enregistrée avant la fin du tick.
  * <p>Seulement au moment d'une sortie (rien à chaque tick sans sortie) ; réglage {@code sortie_sure}
  * ({@link VehiculesConfig#SORTIE_SURE}), à false : endroit du moteur tel quel. Le jar d'ywzj n'est pas touché.
  */
@@ -108,6 +112,7 @@ public final class SortieSure {
     static void enregistrer(IEventBus bus) {
         bus.addListener(SortieSure::onMonture);
         bus.addListener(SortieSure::onTick);
+        bus.addListener(EventPriority.LOW, SortieSure::onDepart);
     }
 
     /** Un joueur descend d'un véhicule (quelle qu'en soit la cause) : il est encore à sa place ; vérifié en fin de tick. */
@@ -129,6 +134,26 @@ public final class SortieSure {
             if (sure != null && sure != ici) sp.teleportTo(sure.x, sure.y, sure.z);
         }
         A_VERIFIER.clear();
+    }
+
+    /**
+     * Joueur qui quitte le jeu (déconnexion, expulsion, arrêt du serveur) assis dans un véhicule (23/12) : Limitless Vehicle
+     * le fait descendre dans ce même évènement (priorité normale), puis Minecraft enregistre aussitôt sa place et retire le
+     * joueur : la vérification de fin de tick arrivait trop tard. Véhicule collé au mur d'une base, on quittait le jeu et on
+     * revenait de l'autre côté du mur, dans la base fermée. Vérifié ici, avant l'enregistrement (place posée sans paquet : le
+     * joueur est déjà parti).
+     */
+    private static void onDepart(PlayerEvent.PlayerLoggedOutEvent e) {
+        if (A_VERIFIER.isEmpty() || !(e.getEntity() instanceof ServerPlayer sp) || !sp.isAlive() || sp.isPassenger()) return;
+        for (int i = A_VERIFIER.size() - 1; i >= 0; i--) { // sa dernière sortie du tick
+            Sortie s = A_VERIFIER.get(i);
+            if (s.joueur() != sp) continue;
+            if (sp.level() != s.vehicule().level()) return;
+            Vec3 ici = sp.position();
+            Vec3 sure = verifier(s.vehicule(), sp, s.place(), ici);
+            if (sure != null && sure != ici) sp.setPos(sure.x, sure.y, sure.z);
+            return;
+        }
     }
 
     /**

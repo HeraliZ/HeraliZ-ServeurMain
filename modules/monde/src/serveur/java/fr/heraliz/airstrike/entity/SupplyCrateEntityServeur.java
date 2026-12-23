@@ -37,6 +37,21 @@ public class SupplyCrateEntityServeur extends SupplyCrateEntity {
       super(type, level);
    }
 
+    /** Cette caisse seule : voir {@link #getIndirectPassengers()}. */
+    private final java.util.List<net.minecraft.world.entity.Entity> soiMeme = java.util.List.of(this);
+
+    /**
+     * Caisse, parachutes et fumée verte vus de loin, comme prévu à l'enregistrement de l'entité (256 blocs) : Spigot remplace
+     * la portée de toute entité de mod par {@code entity-tracking-range.other} de spigot.yml (40 blocs en vrai) ; Minecraft
+     * garde ensuite la plus grande entre celle-ci et celle des genres de ses passagers : en se donnant elle-même, la caisse
+     * retrouve la sienne (limitée par la distance de vue, 128 blocs). Cette liste n'est lue pour elle que par le suivi des
+     * entités (personne ne monte dessus).
+     */
+    @Override
+    public Iterable<net.minecraft.world.entity.Entity> getIndirectPassengers() {
+        return soiMeme;
+    }
+
     // ---------------------------------------------------------------- server parts of tick() (original bodies)
 
     @Override

@@ -4,6 +4,7 @@ import fr.heraliz.airstrike.AirstrikeMod;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
+import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.phys.Vec3;
 
 import java.io.BufferedReader;
@@ -16,6 +17,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.StringTokenizer;
 
 /**
  * Reads the {@code .geo} files produced by tools/modelgen.
@@ -39,10 +41,10 @@ public final class GeoLoader {
     private GeoLoader() {
     }
 
-    private static List<String> read(ResourceLocation geo) {
+    private static List<String> read(ResourceManager manager, ResourceLocation geo) {
         List<String> lines = new ArrayList<>();
         try {
-            Optional<Resource> res = Minecraft.getInstance().getResourceManager().getResource(geo);
+            Optional<Resource> res = manager.getResource(geo);
             if (res.isPresent()) {
                 try (BufferedReader r = res.get().openAsReader()) {
                     String l;
@@ -70,14 +72,20 @@ public final class GeoLoader {
     }
 
     public static GeoModel load(ResourceLocation geo) {
+        return load(Minecraft.getInstance().getResourceManager(), geo);
+    }
+
+    /** Lecture d'un modèle avec ces ressources (sur n'importe quel fil : aucun appel graphique). */
+    public static GeoModel load(ResourceManager manager, ResourceLocation geo) {
         Meta meta = new Meta();
         GeoPart root = new GeoPart("root", 0, 0, 0, 0, 0, 0);
         Map<String, GeoPart> parts = new HashMap<>();
         GeoPart current = null;
-        List<String> lines = read(geo);
+        List<String> lines = read(manager, geo);
         // first pass: texture size (needed before boxes)
         for (String raw : lines) {
-            String[] t = raw.trim().split("\\s+");
+            if (!raw.contains("texture")) continue;
+            String[] t = words(raw);
             if (t.length >= 3 && t[0].equals("texture")) {
                 meta.texW = Integer.parseInt(t[1]);
                 meta.texH = Integer.parseInt(t[2]);
@@ -87,7 +95,7 @@ public final class GeoLoader {
         for (String raw : lines) {
             String line = raw.trim();
             if (line.isEmpty() || line.startsWith("#")) continue;
-            String[] t = line.split("\\s+");
+            String[] t = words(line);
             try {
                 switch (t[0]) {
                     case "pass" -> meta.passes.put(t[1], t[2]);
@@ -125,8 +133,17 @@ public final class GeoLoader {
                 AirstrikeMod.LOGGER.warn("Bad line in {}: {}", geo, line);
             }
         }
+        for (GeoPart p : parts.values()) p.trim();
         AirstrikeMod.LOGGER.debug("Loaded {} ({} parts, {} boxes, {} quads)", geo, parts.size(), boxes, quads);
         return new GeoModel(root, meta);
+    }
+
+    /** Les mots d'une ligne ({@code split} compilait une expression régulière à chacune des milliers de lignes). */
+    private static String[] words(String line) {
+        StringTokenizer t = new StringTokenizer(line);
+        String[] out = new String[t.countTokens()];
+        for (int i = 0; i < out.length; i++) out[i] = t.nextToken();
+        return out;
     }
 
     private static float f(String s) {

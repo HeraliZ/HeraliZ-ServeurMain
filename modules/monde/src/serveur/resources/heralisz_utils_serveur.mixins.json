@@ -8,8 +8,10 @@
     "TaczPassagersMixin",
     "VehiculeConduiteMixin",
     "VehiculeMessageMixin",
+    "VehiculeMessagesRetiresMixin",
     "VehiculeSansCoffreMixin",
     "VehiculeStableMixin",
+    "ZombieAwarenessBruitMixin",
     "ZombieAwarenessSensMixin"
   ],
   "injectors": {

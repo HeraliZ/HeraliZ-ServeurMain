@@ -13,7 +13,6 @@ import fr.heraliz.airstrike.client.render.SupplyCrateRenderer;
 import fr.heraliz.airstrike.registry.ModEntities;
 import fr.heraliz.airstrike.registry.ModParticles;
 import net.minecraft.client.renderer.entity.NoopRenderer;
-import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
@@ -59,6 +58,6 @@ public final class ClientSetup {
 
     @SubscribeEvent
     public static void onReloadListeners(RegisterClientReloadListenersEvent event) {
-        event.registerReloadListener((ResourceManagerReloadListener) manager -> ModModels.invalidate());
+        event.registerReloadListener(new ModModels.Chargement());
     }
 }

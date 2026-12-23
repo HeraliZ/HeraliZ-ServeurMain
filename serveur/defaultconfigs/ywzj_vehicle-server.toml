@@ -4,7 +4,9 @@
 showVehicleInfoDistance = 0.0
 #服务端向玩家广播其所在世界超视距实体的时间间隔（单位：tick）
 #Range: 1 ~ 72000
-#HeraliZ (19/11, audit F12) : 20 (une fois par seconde au lieu de quatre) : à chaque passage, le mod passe en revue
-#toutes les entités de chaque monde ; les véhicules proches restent suivis normalement.
-serverBroadcastEntitiesInterval = 20
+#HeraliZ (23/12, audit d'ouverture) : 72000 (une fois par heure, le maximum permis ; 20 avant). À chaque passage, le mod
+#passe en revue toutes les entités de chaque monde et envoie la position de TOUS les véhicules du monde à chaque joueur
+#assis dans un véhicule : seulement utile aux radars et aux armes, qu'aucun de nos 4 véhicules n'a, et lisible par un jeu
+#modifié (vision de tous les véhicules de la carte). Les véhicules proches restent suivis normalement.
+serverBroadcastEntitiesInterval = 72000
 

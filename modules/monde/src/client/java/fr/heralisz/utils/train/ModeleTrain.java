@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.resources.ResourceLocation;
@@ -79,6 +80,15 @@ public final class ModeleTrain {
         }
         CACHE.clear();
         MIPMAPS.clear();
+    }
+
+    /** Textures de la rame lues et décodées en arrière-plan (23/12 : 73 ms pour voiture.png, sur le fil d'affichage au premier
+     *  train vu sinon). Le fichier n'a qu'un niveau : {@link #lier} refait les mipmaps une fois la texture arrivée. */
+    static void prechaufferTextures() {
+        for (String nom : new String[]{"loco", "voiture", "bogie", "soufflet"}) {
+            ResourceLocation tex = new ResourceLocation(HeraliszUtils.MODID, "textures/train/" + nom + ".png");
+            Minecraft.getInstance().getTextureManager().preload(tex, Util.backgroundExecutor()).thenRun(() -> MIPMAPS.remove(tex));
+        }
     }
 
     private static String chaine(ByteBuffer b) {

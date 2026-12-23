@@ -314,6 +314,7 @@
   "heralisz_utils.depart.recherche": "Recherche d'un point d'arrivée sûr…",
   "heralisz_utils.depart.echec": "Aucun point d'arrivée sûr pour l'instant : réessaie dans un moment (ou préviens le staff).",
   "heralisz_utils.depart.arrive": "Te voilà sur la carte. Bonne chance.",
+  "heralisz_utils.spawn.ferme": "Au spawn, portes et boutons ne s'utilisent pas.",
   "heralisz_utils.depart.annule_blesse": "Départ annulé : tu as été blessé.",
   "heralisz_utils.depart.borne_place": "Pas de place devant toi pour la borne (%s).",
   "heralisz_utils.depart.borne_posee": "Borne de départ posée en %s, tournée vers toi.",

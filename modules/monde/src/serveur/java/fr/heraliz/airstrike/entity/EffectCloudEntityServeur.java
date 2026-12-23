@@ -31,6 +31,19 @@ public class EffectCloudEntityServeur extends EffectCloudEntity {
       super(type, level);
    }
 
+    /** Ce nuage seul : voir {@link #getIndirectPassengers()}. */
+    private final java.util.List<Entity> soiMeme = java.util.List.of(this);
+
+    /**
+     * Fumée de signal (frappe annoncée, épave de l'hélicoptère) vue de loin, comme prévu à l'enregistrement de l'entité
+     * (256 blocs) : même correction que la caisse ({@code SupplyCrateEntityServeur}). Écran de fumée, gaz et feu : portée de
+     * Spigot, comme avant (beaucoup de particules, utiles seulement de près).
+     */
+    @Override
+    public Iterable<Entity> getIndirectPassengers() {
+        return getKind() == MARKER ? soiMeme : super.getIndirectPassengers();
+    }
+
    /**
     * Nuage d'un événement (épave de l'hélicoptère, 25/10) : jamais de bloc de feu, quel que soit le réglage, et jamais
     * sauvegardé (au redémarrage, il n'est plus là, comme l'épave).
@@ -104,6 +117,10 @@ public class EffectCloudEntityServeur extends EffectCloudEntity {
                 }
                 case GAS -> {
                     if (e.getItemBySlot(EquipmentSlot.HEAD).is(GAS_MASKS)) continue;
+                    // 23/12 : nos masques se portent dans un emplacement Curios, jamais sur la tête (l'étiquette ci-dessus est
+                    // vide) : le porteur gardait nausée, faiblesse et lenteur alors que la frappe dit « le masque à gaz protège »
+                    if (e instanceof net.minecraft.server.level.ServerPlayer sp
+                            && fr.heraliz.decors.serveur.ZonesServeur.protegeDuGaz(sp)) continue;
                     e.addEffect(new MobEffectInstance(MobEffects.POISON, 70, 1, true, true, true));
                     e.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 160, 0, true, false, true));
                     e.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 120, 0, true, false, true));

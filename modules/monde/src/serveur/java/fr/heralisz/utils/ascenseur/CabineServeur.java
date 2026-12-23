@@ -17,10 +17,12 @@ import net.minecraftforge.fml.util.ObfuscationReflectionHelper;
 
 /**
  * Cabine de l'ascenseur côté serveur (créée par Ascenseur.CABINE_USINE dans un monde serveur) : départ vers un palier,
- * déplacement en douceur, arrivée, sauvegarde. Tout ce qui est debout sur le plancher (joueurs et créatures) est porté
- * à chaque tick, et rien ne passe à travers le plancher. Pour les joueurs, le compteur « vole depuis trop longtemps » du
- * serveur est remis à zéro tant qu'ils sont portés (sinon un trajet de plus de 4 secondes au milieu du puits les ferait
- * expulser pour vol) ; leur propre client les porte aussi (PorteurCabine), si bien que les deux restent d'accord.
+ * déplacement en douceur, arrivée, sauvegarde. Les créatures debout sur le plancher sont portées à chaque tick, et rien
+ * ne passe à travers le plancher. Les joueurs sont portés par leur propre jeu (PorteurCabine), qui envoie leur position :
+ * le serveur ne les déplace pas (23/12). Il les montait avant avec sa cabine, en avance d'un trajet du réseau sur celle
+ * qu'ils voient : leur position suivante, plus basse, traversait le plancher du serveur et était refusée (un renvoi en
+ * arrière toutes les deux positions en montant, impossible de marcher dans la cabine). Leur compteur « vole depuis trop
+ * longtemps » est toujours remis à zéro (sinon un trajet de plus de 4 secondes les ferait expulser pour vol).
  */
 public class CabineServeur extends Cabine {
     /** ServerGamePacketListenerImpl.aboveGroundTickCount (nom SRG f_9737_). */
@@ -72,18 +74,22 @@ public class CabineServeur extends Cabine {
 
     /** Monte ou descend avec la cabine, jamais sous le plancher ; ni chute ni « vol » comptés pendant le trajet. */
     private void porter(LivingEntity e, double dy) {
-        e.setPos(e.getX(), Math.max(e.getY() + dy, plancher()), e.getZ());
         e.fallDistance = 0;
+        if (e instanceof ServerPlayer sp) {
+            // porté par son propre jeu (PorteurCabine) : sa position vient de lui, voir la classe
+            if (sp.connection != null && AU_DESSUS_DU_SOL != null) {
+                try {
+                    AU_DESSUS_DU_SOL.setInt(sp.connection, 0);
+                } catch (IllegalAccessException ignored) {
+                    // pas grave : au pire, le contrôle anti-vol du serveur reste actif
+                }
+            }
+            return;
+        }
+        e.setPos(e.getX(), Math.max(e.getY() + dy, plancher()), e.getZ());
         e.setOnGround(true);
         if (e.getDeltaMovement().y < 0) {
             e.setDeltaMovement(e.getDeltaMovement().multiply(1, 0, 1));
-        }
-        if (e instanceof ServerPlayer sp && sp.connection != null && AU_DESSUS_DU_SOL != null) {
-            try {
-                AU_DESSUS_DU_SOL.setInt(sp.connection, 0);
-            } catch (IllegalAccessException ignored) {
-                // pas grave : au pire, le contrôle anti-vol du serveur reste actif
-            }
         }
     }
 

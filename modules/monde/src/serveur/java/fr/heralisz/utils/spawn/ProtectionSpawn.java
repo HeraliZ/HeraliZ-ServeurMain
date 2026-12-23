@@ -246,6 +246,11 @@ public final class ProtectionSpawn {
                 || b instanceof net.minecraft.world.level.block.ButtonBlock) {
             e.setUseBlock(Event.Result.DENY);
             e.setCanceled(true);
+            // 23/12 : refus dit au joueur (avant : la porte ne répondait pas, sans un mot)
+            if (e.getHand() == net.minecraft.world.InteractionHand.MAIN_HAND) {
+                sp.displayClientMessage(net.minecraft.network.chat.Component.translatableWithFallback("heralisz_utils.spawn.ferme",
+                        "Au spawn, portes et boutons ne s'utilisent pas.").withStyle(net.minecraft.ChatFormatting.GRAY), true);
+            }
         }
     }
 }

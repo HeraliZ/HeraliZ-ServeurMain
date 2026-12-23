@@ -314,6 +314,8 @@ public final class CoffresPersonnels {
          * une neuve.
          */
         private ListTag copie;
+        /** Compte les changements : le menu sait s'il s'est passé quelque chose depuis son ouverture (23/12). */
+        private int version;
 
         Coffre(Donnees donnees) {
             super(CASES_MAX);
@@ -330,6 +332,7 @@ public final class CoffresPersonnels {
         public void setChanged() {
             super.setChanged();
             this.copie = null;
+            this.version++;
             this.donnees.setDirty();
         }
 
@@ -441,6 +444,9 @@ public final class CoffresPersonnels {
         private final ServerLevel level;
         private final BlockPos pos;
         private final Block bloc;
+        private final Coffre coffre;
+        /** {@code coffre.version} à l'ouverture. */
+        private final int versionOuverte;
 
         private static final MenuType<?>[] TYPES = {MenuType.GENERIC_9x1, MenuType.GENERIC_9x2, MenuType.GENERIC_9x3, MenuType.GENERIC_9x4,
                 MenuType.GENERIC_9x5, MenuType.GENERIC_9x6};
@@ -453,6 +459,8 @@ public final class CoffresPersonnels {
             this.level = level;
             this.pos = pos;
             this.bloc = bloc;
+            this.coffre = c;
+            this.versionOuverte = c.version;
         }
 
         /** Lignes du menu pour ce nombre de cases (1 à 6). */
@@ -477,6 +485,9 @@ public final class CoffresPersonnels {
         public void removed(Player p) {
             super.removed(p);
             if (!(p instanceof ServerPlayer sp)) return;
+            // 23/12 : refermé sans que rien n'y ait changé : rien à enregistrer (avant : le joueur, sur le fil du serveur, et le
+            // fichier des coffres de tous les joueurs, à chaque fermeture)
+            if (this.coffre.version == this.versionOuverte) return;
             try {
                 // déconnecté coffre ouvert (25/10, audit) : le joueur est enregistré par Minecraft ; le coffre doit l'être
                 // aussi, sinon un plantage avant la sauvegarde du monde copiait (ou perdait) ce qu'il venait de déplacer

@@ -39,6 +39,8 @@ public class CorpsEntityServeur extends CorpsEntity {
     private boolean enChute = true;
     private final net.minecraft.core.BlockPos.MutableBlockPos dessous = new net.minecraft.core.BlockPos.MutableBlockPos();
     private boolean premierTick = true;
+    /** Temps de jeu du prochain passage de {@link #seconde()} (voir tickServeur). */
+    private long prochaineSeconde;
 
     // ------------------------------------------------------------------ creation (serveur)
     /**
@@ -226,7 +228,15 @@ public class CorpsEntityServeur extends CorpsEntity {
             if (!accueillir()) return;
         }
         if (enChute && !isNoGravity()) tomber();
-        if ((tickCount + getId()) % 20 == 0) seconde();
+        // 23/12 (audit) : a l'heure du monde, plus « un tick de l'entite sur 20 ». Mohist (ActivationRange de Spigot) saute
+        // un tick sur 4 pres d'un joueur et 19 sur 20 a plus de 16 blocs de tous, toujours les memes : pour un corps sur
+        // quatre (et 19 sur 20 loin des joueurs) le bon tick n'arrivait jamais. Le corps restait apres ses 10 minutes et
+        // disparaissait sous les yeux du joueur qui s'approchait.
+        long maintenant = level().getGameTime();
+        if (maintenant >= prochaineSeconde) {
+            prochaineSeconde = maintenant + 20;
+            seconde();
+        }
     }
 
     /** Premier tick serveur (creation ou rechargement du chunk) : actions d'administration en attente, registre. */

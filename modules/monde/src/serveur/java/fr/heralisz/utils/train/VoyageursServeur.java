@@ -104,8 +104,9 @@ public final class VoyageursServeur {
         }
     }
 
-    /** Distance permise par tick (un peu plus que la course), réserve de 3 ticks pour les paquets regroupés par le réseau. */
-    private static final float PAS_MAX = 1.2f, RESERVE = 3.6f;
+    /** Distance permise par tick (un peu plus que la course), et réserve pour les paquets regroupés : 1,5 s de course (23/12 :
+     *  3,6 blocs seulement avant, un serveur ou un réseau arrêté plus de 0,6 s renvoyait le passager en arrière). */
+    private static final float PAS_MAX = 1.2f, RESERVE = 9f;
     /** Par joueur : {réserve en millièmes de bloc, tick du serveur de la dernière mise à jour}. Thread du serveur. */
     private static final java.util.Map<java.util.UUID, long[]> BUDGETS = new java.util.HashMap<>();
 

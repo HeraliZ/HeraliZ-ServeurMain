@@ -269,6 +269,14 @@ public final class ZonesServeur {
     }
 
     /**
+     * Masque à gaz ou combinaison Hazmat porté et pas usé (liste « gaz » des réglages). Lu aussi par le nuage de la frappe au
+     * gaz (23/12, EffectCloudEntityServeur) : même règle que les zones de gaz de la carte.
+     */
+    public static boolean protegeDuGaz(ServerPlayer p) {
+        return protege(p, ConfigZones.PROTECTION_GAZ.get());
+    }
+
+    /**
      * Pièce portée qui protège de ce genre de zone et n'est pas usée (la vraie pile, modifiable), sinon EMPTY ;
      * usee[i] passe à vrai si une pièce de ce genre est portée mais usée.
      */

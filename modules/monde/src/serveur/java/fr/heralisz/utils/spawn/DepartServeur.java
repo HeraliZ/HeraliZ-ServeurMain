@@ -286,6 +286,7 @@ public final class DepartServeur {
         List<Runnable> apres = new ArrayList<>();                 // téléportations après le parcours de la liste
         int controles = 0;
         boolean recoursCeTick = false;
+        int pas = 2 * (1 + (EN_COURS.size() - 1) / DEPARTS_PLEIN_EFFET);
         for (Iterator<Map.Entry<UUID, EnCours>> it = EN_COURS.entrySet().iterator(); it.hasNext(); ) {
             Map.Entry<UUID, EnCours> en = it.next();
             EnCours d = en.getValue();
@@ -352,7 +353,7 @@ public final class DepartServeur {
             }
             int reste = d.fin - maintenant;
             ServerLevel ici = sp.serverLevel();
-            anneau(ici, sp, maintenant, d);
+            anneau(ici, sp, maintenant, d, pas);
             if (reste > 0) {
                 if (reste % 20 == 0) {
                     sp.displayClientMessage(t("compte", "Départ dans %s s : ne bouge pas.", String.valueOf(reste / 20)), true);
@@ -366,7 +367,9 @@ public final class DepartServeur {
                 // pouvait marcher ou prendre un autre téléporteur, puis partait quand même
                 Arrivee a = d.trouvee;
                 int attendu = maintenant - Math.max(d.fin, d.trouveeA);
-                if (Prechargement.pret(carte, a.x(), a.z()) || attendu >= ATTENTE_ARRIVEE) {
+                // 23/12 : un seul départ par tick (un changement de monde prend quelques millisecondes) ; les autres partent
+                // aux ticks suivants, toujours surveillés
+                if (apres.isEmpty() && (Prechargement.pret(carte, a.x(), a.z()) || attendu >= ATTENTE_ARRIVEE)) {
                     it.remove();
                     apres.add(() -> partir(sp, carte, a));
                 } else if (attendu % 20 == 0) {
@@ -416,21 +419,28 @@ public final class DepartServeur {
     private static final DustParticleOptions BLEU_PALE = new DustParticleOptions(new Vector3f(0.70f, 0.95f, 1.0f), 0.8f);
 
     /**
+     * Jusqu'à tant de départs en même temps, l'anneau de chacun est redessiné tous les 2 ticks ; au-delà (jour d'ouverture,
+     * groupe envoyé par le staff), moins souvent. 23/12 : chaque joueur à 32 blocs reçoit 4 paquets par tick et par départ ;
+     * 20 départs devant 100 joueurs en faisaient 8 000 par tick. Le total reste maintenant celui de {@value} départs.
+     */
+    private static final int DEPARTS_PLEIN_EFFET = 4;
+
+    /**
      * Pendant le délai : un anneau de lumière bleue tourne autour du joueur et monte des pieds à la tête. 01/11 : un tick
      * sur deux : 4 paquets par tick en moyenne au lieu de 8, pour chaque joueur à 32 blocs ; la poussière bleue reste à
-     * l'écran 8 à 40 ticks, l'anneau a le même air.
+     * l'écran 8 à 40 ticks, l'anneau a le même air. {@code pas} : ticks entre deux dessins ({@link #DEPARTS_PLEIN_EFFET}).
      */
-    private static void anneau(ServerLevel ici, ServerPlayer sp, int maintenant, EnCours d) {
+    private static void anneau(ServerLevel ici, ServerPlayer sp, int maintenant, EnCours d, int pas) {
         double duree = Math.max(1, d.fin - d.debut);
         double p = Mth.clamp((maintenant - d.debut) / duree, 0.0, 1.0);
         double h = 0.1 + p * 1.9, rayon = 0.95 - 0.25 * p, tour = maintenant * 0.32;
-        if ((maintenant & 1) == 0) {
+        if (maintenant % pas == 0) {
             for (int i = 0; i < 8; i++) {
                 double a = tour + i * (Math.PI * 2 / 8);
                 ici.sendParticles(BLEU, sp.getX() + Math.cos(a) * rayon, sp.getY() + h, sp.getZ() + Math.sin(a) * rayon, 1, 0, 0, 0, 0);
             }
         }
-        if (maintenant % 4 == 0) {                                 // étincelles qui montent vers l'anneau
+        if (maintenant % (2 * pas) == 0) {                         // étincelles qui montent vers l'anneau
             ici.sendParticles(BLEU_PALE, sp.getX(), sp.getY() + 0.1, sp.getZ(), 3, 0.5, 0.05, 0.5, 0);
         }
     }

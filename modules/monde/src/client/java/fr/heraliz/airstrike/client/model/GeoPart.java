@@ -9,6 +9,7 @@ import org.joml.Vector3f;
 import org.joml.Vector4f;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -90,15 +91,27 @@ public final class GeoPart {
             float u1 = uvs[f * 4], vv1 = uvs[f * 4 + 1], u2 = uvs[f * 4 + 2], vv2 = uvs[f * 4 + 3];
             list.add(quad(faces[f], u1, vv1, u2, vv2, texW, texH, normals[f][0], normals[f][1], normals[f][2]));
         }
-        float[] grown = new float[quads.length + list.size() * 23];
-        System.arraycopy(quads, 0, grown, 0, quads.length);
-        int o = quads.length;
+        int o = quadCount * 23;
+        quads = room(quads, o + list.size() * 23);
         for (float[] q : list) {
-            System.arraycopy(q, 0, grown, o, 23);
+            System.arraycopy(q, 0, quads, o, 23);
             o += 23;
         }
-        quads = grown;
         quadCount += list.size();
+    }
+
+    /**
+     * Le tableau avec au moins {@code n} places : il double quand il est plein (23/12 : il était recopié en entier à chaque
+     * face, 1,8 Go recopiés et un gel d'une demi-seconde à une seconde et demie pour les 7 500 faces de l'hélicoptère).
+     */
+    private static float[] room(float[] a, int n) {
+        return n <= a.length ? a : Arrays.copyOf(a, Math.max(n, a.length * 2));
+    }
+
+    /** Fin de lecture : rend la place en trop des tableaux de cette pièce. */
+    void trim() {
+        if (quads.length != quadCount * 23) quads = Arrays.copyOf(quads, quadCount * 23);
+        if (smooth.length != smoothCount * 32) smooth = Arrays.copyOf(smooth, smoothCount * 32);
     }
 
     /**
@@ -112,9 +125,9 @@ public final class GeoPart {
             cu += corners[i * 8 + 3] * 0.25f;
             cv += corners[i * 8 + 4] * 0.25f;
         }
-        float[] grown = new float[smooth.length + 32];
-        System.arraycopy(smooth, 0, grown, 0, smooth.length);
-        int o = smooth.length;
+        int o = smoothCount * 32;
+        smooth = room(smooth, o + 32);
+        float[] grown = smooth;
         for (int i = 0; i < 4; i++) {
             int k = i * 8;
             float u = corners[k + 3], v = corners[k + 4];
@@ -129,7 +142,6 @@ public final class GeoPart {
             grown[o + k + 6] = corners[k + 6];
             grown[o + k + 7] = corners[k + 7];
         }
-        smooth = grown;
         smoothCount++;
     }
 
