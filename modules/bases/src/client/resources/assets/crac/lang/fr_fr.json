@@ -669,6 +669,7 @@
   "crac.base.armoire.joueur": "Seul un joueur en jeu peut s'y téléporter.",
   "crac.base.armoire.inconnue": "Aucune armoire pour le clan « %s » (/base armoires pour la liste).",
   "crac.base.armoire.tp": "Téléporté à l'armoire du clan %s.",
+  "crac.placable.sans_place": "Pas de place ici : une pièce de construction occupe la case. Vise un endroit libre du sol.",
   "crac.placable.sous_plancher": "Pas de place sous le plancher du dessus : il faut un mur plein (pas un demi-mur) sous le plancher du haut.",
   "crac.plan.hint_ramp": "Vise une fondation, un plancher ou le haut d'un mur.",
   "crac.hammer.tourner": "Tourner",

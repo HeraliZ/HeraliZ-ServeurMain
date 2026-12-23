@@ -211,7 +211,8 @@ public final class BuildDebugCommand {
     /**
      * Pièces de Rust ajoutées le 23/12 (HeraliZ), une par bâtiment, tous les 10 blocs vers l'est (même sol que {@link #essai}) :
      * escalier en U, colimaçon (une fondation au sud pour arriver, un plancher au-dessus pour sortir), trappe à échelle, porte de
-     * garage, cadre et murets, puis la trappe et la porte de garage sur une case tournée de 60°, derrière un triangle.
+     * garage, cadre et murets, puis la trappe et la porte de garage sur une case tournée de 60°, derrière un triangle. Enfin les
+     * trois escaliers sans murs autour, pour les photos.
      */
     private static int pieces(CommandSourceStack src, BlockPos pos, String id) {
         Tier t = Tier.byId(id);
@@ -258,6 +259,11 @@ public final class BuildDebugCommand {
                 garage = true;
             }
             poses += poser(level, echecs, t, PieceKey.on(PieceKind.HATCH, carre.origin(), carre.footprint(), 2, 0));
+        }
+        PieceKind[] libres = {PieceKind.STAIRS_U, PieceKind.STAIRS_SPIRAL, PieceKind.STAIRS_L};
+        for (int i = 0; i < libres.length; i++) {   // sans murs, pour les photos
+            PieceKey f = PieceKey.square(PieceKind.FOUNDATION, o.offset(62 + 6 * i, 0, 0), LPoint.ORIGIN, 0, 0, 0);
+            poses += poser(level, echecs, t, f, PieceKey.on(libres[i], f.origin(), f.footprint(), 0, 0));
         }
         Reply.ok(src, Component.literal("Pièces de Rust : " + poses + " posées, " + echecs.size() + " refusées"));
         for (String e : echecs) {

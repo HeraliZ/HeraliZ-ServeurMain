@@ -669,6 +669,7 @@
   "crac.base.armoire.joueur": "Only a player in game can teleport there.",
   "crac.base.armoire.inconnue": "No tool cupboard for the clan \"%s\" (/base armoires for the list).",
   "crac.base.armoire.tp": "Teleported to the tool cupboard of the clan %s.",
+  "crac.placable.sans_place": "No room here: a building piece takes up this spot. Aim at a free part of the floor.",
   "crac.placable.sous_plancher": "No room under the floor above: the upper floor needs a full wall under it (not a half wall).",
   "crac.plan.hint_ramp": "Aim at a foundation, a floor or the top of a wall.",
   "crac.hammer.tourner": "Rotate",

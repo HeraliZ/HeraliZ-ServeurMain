@@ -164,6 +164,12 @@ public class ObjetAdossable extends BlockItem {
             }
         }
         p = this.horsDuMur(ctx);
+        if (ctx.getPlayer() instanceof net.minecraft.server.level.ServerPlayer sp && (p == null || p.etat(this.getBlock()) == null)) {
+            // HeraliZ (23/12, audit) : case prise par une pièce (mur, passage sous une trappe) sans case libre à côté, ou pas la
+            // place pour les deux cases du coffre : avant, le clic ne faisait rien et ne disait rien
+            sp.displayClientMessage(fr.heraliz.crac.heraliz.Txt.red("crac.placable.sans_place"), true);
+            return InteractionResult.FAIL;
+        }
         if (p == null || p.cible() == null) {
             return super.place(ctx);
         }

@@ -669,6 +669,7 @@
   "crac.base.armoire.joueur": "Телепортироваться может только игрок в игре.",
   "crac.base.armoire.inconnue": "Нет шкафа у клана «%s» (/base armoires — список).",
   "crac.base.armoire.tp": "Телепорт к шкафу клана %s.",
+  "crac.placable.sans_place": "Здесь нет места: клетку занимает часть постройки. Наведись на свободное место на полу.",
   "crac.placable.sous_plancher": "Нет места под верхним полом: под верхним полом нужна полная стена (не полустена).",
   "crac.plan.hint_ramp": "Наведись на фундамент, пол или верх стены.",
   "crac.hammer.tourner": "Повернуть",
