@@ -96,6 +96,11 @@ def main():
     for (c, t), n in sorted(total.items(), key=lambda kv: (kv[0][0], -kv[1])):
         print("  %-16s %-55s %d" % (c, t, n))
     print("[analyse] %d signalements ; liste : signalements.tsv" % len(lignes))
+    # la liste dans le journal aussi (seulement des noms de classes et de méthodes) : lisible sans télécharger l'artefact
+    print("::group::Liste complète")
+    for l in lignes:
+        print("SB\t" + "\t".join(str(x) for x in l)[:420])
+    print("::endgroup::")
 
 
 if __name__ == "__main__":
