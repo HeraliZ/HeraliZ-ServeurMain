@@ -51,6 +51,7 @@ Contrôles :
                        javac) ;
   - authme           : aucun pseudo sans mot de passe (UnrestrictedName vide) dans l'AuthMe du serveur en jeu
                        (serveur/plugins/AuthMe/config.yml ; les bots du banc n'y sont que dans son serveur d'essai) ;
+                       mémoire des comptes coupée (« caching: false », 23/12 : sinon des inscriptions restent sans connexion) ;
   - langues          : textes français, anglais et russe avec les mêmes paramètres et codes couleur
                        (outils/verifier_langues.py ; un texte pas encore traduit n'est qu'un avertissement), et chaque
                        clé citée par le code de TOUS les modules présente et appelée avec assez de valeurs (21/11) ;
@@ -495,6 +496,11 @@ def main():
     if libres:
         print("[authme]      serveur/plugins/AuthMe/config.yml : UnrestrictedName n'est pas vide (%d pseudo(s) qui entrent "
               "sans mot de passe, dont %s) : remettre « UnrestrictedName: [] »" % (len(libres), ", ".join(libres[:3])))
+        erreurs += 1
+    # mémoire des comptes d'AuthMe (23/12) : allumée, une inscription sur dix restait sans connexion, puis le joueur était expulsé
+    f = D / "serveur" / "plugins" / "AuthMe" / "config.yml"
+    if f.exists() and re.search(r"(?m)^\s*caching:\s*true\s*$", f.read_text(encoding="utf-8", errors="replace")):
+        print("[authme]      serveur/plugins/AuthMe/config.yml : remettre « caching: false » (inscriptions sans connexion)")
         erreurs += 1
     # trois langues : paramètres (%s...) et codes couleur identiques, sinon le joueur voit un texte cassé
     code, out = lancer([str(O / "verifier_langues.py")] + [p.name for p in choisis])
