@@ -133,6 +133,10 @@ def cles_du_code(projet, textes):
 
 # ------------------------------------------------------------------------------------------------ tous les modules
 JAMAIS_LIVRES = ("_gabarit", "capture", "banc")
+# nos textes, et ceux que nous donnons aux mods des autres auteurs : ces derniers sont dans notre pack intégré, posé tout en
+# haut (pour les textes d'un même espace de noms, Forge garde ceux du PREMIER mod chargé : dans nos jars, chargés après,
+# « Masse » restait « Sledge Hammer », « Plan : AK-12 » restait « PLAN AK12 »...)
+MOTIFS_LANG = ("src/*/resources/assets/*/lang/*.json", "src/*/resources/resourcepacks/heraliz_terrain/assets/*/lang/*.json")
 # code des autres auteurs dans nos jars (outils/construire.py, DOSSIERS_TIERS) : un défaut y est seulement signalé (on ne
 # change pas leur code pour un texte ; ex. Backpacked cite « backpacked.backpack.wandering_bag », son texte s'appelle
 # « backpack.backpacked.wandering_bag » : nom du sac des marchands ambulants, absents de la carte)
@@ -149,7 +153,7 @@ def textes_reunis():
     """Textes de tous nos jars, des autres auteurs et de Minecraft : (clés par langue, texte de référence par clé)."""
     cles = {code: set() for code in LANGUES}
     ref = {}
-    for f in sorted(ROOT.glob("modules/*/src/*/resources/assets/*/lang/*.json")):
+    for f in sorted(f for m in MOTIFS_LANG for f in ROOT.glob("modules/*/" + m)):
         if f.relative_to(ROOT).parts[1] in JAMAIS_LIVRES or f.stem not in LANGUES:
             continue
         d = lire([f])
@@ -317,7 +321,7 @@ def main():
     for projet in projets:
         # modid -> langue -> fichiers (src/commun, src/client, src/main...)
         groupes = defaultdict(lambda: defaultdict(list))
-        for f in sorted((ROOT / "modules" / projet).glob("src/*/resources/assets/*/lang/*.json")):
+        for f in sorted(f for m in MOTIFS_LANG for f in (ROOT / "modules" / projet).glob(m)):
             groupes[f.parent.parent.name][f.stem].append(f)
         for modid, langues in sorted(groupes.items()):
             ref_code = "fr_fr" if "fr_fr" in langues else "en_us" if "en_us" in langues else None
