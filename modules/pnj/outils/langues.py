@@ -1110,9 +1110,6 @@ TEXTES = {
     "gui.heraliz_quetes.aide_staff.envoyer": ("Envoyer",
         "Send",
         "Отправить"),
-    "gui.heraliz_quetes.aide_staff.annuler": ("Annuler",
-        "Cancel",
-        "Отмена"),
     # 18/11 (demande du propriétaire : « pouvoir quitter le tuto si on ne veut pas le faire ») : le second clic confirme
     "gui.heraliz_quetes.aide_staff.quitter": ("Quitter le tuto",
         "Leave tutorial",

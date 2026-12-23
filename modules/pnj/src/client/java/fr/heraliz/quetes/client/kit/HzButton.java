@@ -19,7 +19,7 @@ public class HzButton extends AbstractButton {
     private final Runnable action;
     private int accent;
     private Look look = Look.OUTLINE;
-    private boolean danger;
+    private boolean danger, choisi;
 
     public HzButton(int x, int y, int w, int h, Component label, int accent, Runnable action) {
         super(x, y, w, h, label);
@@ -29,6 +29,12 @@ public class HzButton extends AbstractButton {
 
     public HzButton look(Look look) {
         this.look = look;
+        return this;
+    }
+
+    /** Pastille choisie : meme police et meme taille, seulement teinte et contour plus forts. */
+    public HzButton choisi(boolean b) {
+        this.choisi = b;
         return this;
     }
 
@@ -92,10 +98,10 @@ public class HzButton extends AbstractButton {
                 if (k > 0f) g.fill(x, y + h - 1, x + Math.round(tw * k), y + h, Ui.argb(accent, 160));
             }
             case PILL -> {
-                Ui.soft(g, x, y, w, h, Ui.argb(accent, (int) (26 + 18 * k)));
-                Ui.softOutline(g, x + 1, y + 1, w - 2, h - 2, Ui.argb(accent, (int) (70 + 80 * k)));
-                int c = Ui.argb(Ui.mix(accent, 0xFFFFFF, 0.25f), 255);
-                Ui.spacedCentered(g, font, label, Ui.SMALL, x + w / 2f, y + (h - 6) / 2f, c, 0.6f);
+                Ui.soft(g, x, y, w, h, Ui.argb(accent, choisi ? (int) (70 + 14 * k) : (int) (26 + 18 * k)));
+                Ui.softOutline(g, x + 1, y + 1, w - 2, h - 2, choisi ? Ui.argb(Ui.mix(accent, 0xFFFFFF, 0.3f), 240) : Ui.argb(accent, (int) (70 + 80 * k)));
+                int c = Ui.argb(Ui.mix(accent, 0xFFFFFF, choisi ? 0.6f : 0.25f), 255);
+                Ui.spacedCentered(g, font, Ui.ellipsisEspace(font, label, Ui.SMALL, 0.6f, w - 6), Ui.SMALL, x + w / 2f, y + (h - 6) / 2f, c, 0.6f);
             }
             default -> {
                 int fill, edge, text;
@@ -116,7 +122,7 @@ public class HzButton extends AbstractButton {
                 Ui.softOutline(g, x + 1, y + 1, w - 2, h - 2, edge);
                 if (active && look == Look.PRIMARY) g.fill(x + 2, y + 1, x + w - 2, y + 2, Ui.argb(Ui.mix(accent, 0xFFFFFF, 0.5f), (int) (50 + 60 * k)));
                 if (eclat > 0f) Ui.soft(g, x, y, w, h, Ui.argb(0xFFFFFF, (int) (46 * eclat)));
-                Ui.spacedCentered(g, font, label, Ui.BOLD, x + w / 2f, y + (h - 8) / 2f, text, 1.2f);
+                Ui.spacedCentered(g, font, Ui.ellipsisEspace(font, label, Ui.BOLD, 1.2f, w - 6), Ui.BOLD, x + w / 2f, y + (h - 8) / 2f, text, 1.2f);
             }
         }
     }

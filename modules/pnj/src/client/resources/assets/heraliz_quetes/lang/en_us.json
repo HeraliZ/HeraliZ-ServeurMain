@@ -611,7 +611,6 @@
   "gui.heraliz_quetes.aide_staff.aide": "The chat comes back at the end of the tutorial. A problem? Write it here: the online staff and the staff Discord get it.",
   "gui.heraliz_quetes.aide_staff.invite": "Your problem…",
   "gui.heraliz_quetes.aide_staff.envoyer": "Send",
-  "gui.heraliz_quetes.aide_staff.annuler": "Cancel",
   "gui.heraliz_quetes.aide_staff.quitter": "Leave tutorial",
   "gui.heraliz_quetes.aide_staff.quitter_sur": "Sure? Leave"
 }

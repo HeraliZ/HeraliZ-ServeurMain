@@ -176,7 +176,7 @@ public final class Ui {
         g.pose().popPose();
     }
 
-    /** Pourcentage lisible : 50, 12,5, 3,33, 0,25, 0,005 (virgule en francais). */
+    /** Pourcentage lisible : 50, 12,5, 3,33, 0,25, 0,005 (virgule, sauf en anglais). */
     public static String pct(double v) {
         String s;
         if (v <= 0) s = "0";
@@ -187,7 +187,7 @@ public final class Ui {
             s = s.replaceAll("0+$", "");
             if (s.endsWith(".")) s = s.substring(0, s.length() - 1);
         }
-        if (CardArt.french()) s = s.replace('.', ',');
+        if (!fr.heraliz.crates.client.gui.kit.Ui.anglais()) s = s.replace('.', ',');
         return s + " %";
     }
 }

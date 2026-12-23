@@ -31,6 +31,9 @@ import java.util.Map;
  * barre. Onglet Échanges (1.11.0) : une ligne par échange (objet donné et quantité → objet reçu et quantité), ajout par
  * deux clics dans la barre d'objets (gauche = donné, droit = reçu). Marchand créé en jeu : « Supprimer ce marchand »
  * (deux clics). Chaque changement part au serveur, qui revérifie les droits, l'enregistre et renvoie la liste à jour.
+ * <p>23/12 : titre et croix de la charte ; « Enregistrer » ne mord plus sur le dernier prix ; « Supprimer » et « Revenir au
+ * fichier » passent en haut, au bout des onglets (en bas, ils recouvraient « Ajouter » dans les échanges) ; l'aide est sous
+ * le trait, avec la barre d'objets dont elle parle ; un seul bouton plein, « Ajouter ».
  */
 public final class EcranEditionMarchand extends Screen {
     private static final int[] RARETES = {0xAAAAAA, 0x5FD06E, 0x508CFF, 0xB96EF0, 0xF0BE46, 0xEB4646};
@@ -51,7 +54,8 @@ public final class EcranEditionMarchand extends Screen {
     /** « Supprimer ce marchand » cliqué une fois : le prochain clic confirme. */
     private boolean confirmerSuppr;
     private static final int CASE = 18;
-    private static final ResourceLocation TITRE = new ResourceLocation("heraliz_quetes", "ui_titre");
+    /** Prix d'une règle : écart entre deux champs, largeur de « Enregistrer ». */
+    private static final int ECART = 4, ENREGISTRER = 88;
 
     private EcranEditionMarchand(Reseau.Edition e) {
         super(Component.translatable("gui.heraliz_quetes.edition"));
@@ -115,6 +119,11 @@ public final class EcranEditionMarchand extends Screen {
         return !echanges() && e.rachat() ? reglesParPage() : lignesParPage();
     }
 
+    /** Largeur d'un des 6 champs de prix d'une règle : entre le bord de la carte et « Enregistrer ». */
+    private int largeurPrix() {
+        return (pw - 2 * 27 - ENREGISTRER - 10 - 5 * ECART) / 6;
+    }
+
     private int nombre() {
         return echanges() ? e.echanges().size() : e.rachat() ? e.regles().size() : e.articles().size();
     }
@@ -143,12 +152,11 @@ public final class EcranEditionMarchand extends Screen {
         // onglets : ce qu'il vend (ou rachète) / ses échanges ; un marchand de troc n'a que les échanges
         if (!e.troc()) {
             String principal = TexteClient.tr(e.rachat() ? "gui.heraliz_quetes.edition.onglet.rachat" : "gui.heraliz_quetes.edition.onglet.vente");
-            HzButton b1 = addRenderableWidget(new HzButton(px + 18, py + 29, 120, 13, Component.literal(principal), Ui.OR,
-                    () -> changerOnglet(ONGLET_PRINCIPAL)));
-            HzButton b2 = addRenderableWidget(new HzButton(px + 142, py + 29, 120, 13,
+            addRenderableWidget(new HzButton(px + 16, py + 28, 110, 14, Component.literal(principal), Ui.OR,
+                    () -> changerOnglet(ONGLET_PRINCIPAL)).look(HzButton.Look.PILL).choisi(!echanges()));
+            addRenderableWidget(new HzButton(px + 130, py + 28, 110, 14,
                     Component.literal(TexteClient.tr("gui.heraliz_quetes.edition.onglet.echanges", e.echanges().size())), Ui.OR,
-                    () -> changerOnglet(ONGLET_ECHANGES)));
-            (echanges() ? b2 : b1).look(HzButton.Look.PRIMARY);
+                    () -> changerOnglet(ONGLET_ECHANGES)).look(HzButton.Look.PILL).choisi(echanges()));
         }
         if (allerFin) {
             allerFin = false;
@@ -163,17 +171,17 @@ public final class EcranEditionMarchand extends Screen {
         else if (e.rachat()) initRachat(bas);
         else initVente(bas);
         // pages
-        addRenderableWidget(new HzButton(px + 18, bas, 20, 18, Component.literal("←"), Ui.ACCENT_NEUTRE, () -> {
+        addRenderableWidget(new HzButton(px + 16, bas, 20, 18, Component.literal("←"), Ui.ACCENT_NEUTRE, () -> {
             page--;
             aRefaire = true;
         })).active = page > 0;
-        addRenderableWidget(new HzButton(px + 78, bas, 20, 18, Component.literal("→"), Ui.ACCENT_NEUTRE, () -> {
+        addRenderableWidget(new HzButton(px + 76, bas, 20, 18, Component.literal("→"), Ui.ACCENT_NEUTRE, () -> {
             page++;
             aRefaire = true;
         })).active = page < pages() - 1;
         if (e.cree()) {
             // marchand créé en jeu : pas de fichier où revenir, on peut le supprimer (deux clics)
-            addRenderableWidget(new HzButton(px + pw - 18 - 120, bas, 120, 18,
+            addRenderableWidget(new HzButton(px + pw - 16 - 150, py + 28, 150, 14,
                     Component.literal(TexteClient.tr(confirmerSuppr ? "gui.heraliz_quetes.edition.supprimer_ok" : "gui.heraliz_quetes.edition.supprimer")),
                     Ui.DANGER, () -> {
                 if (!confirmerSuppr) {
@@ -184,11 +192,11 @@ public final class EcranEditionMarchand extends Screen {
                 }
                 envoyer(Reseau.Modif.SUPPRIMER, 0, 0, 0);
                 onClose();
-            })).look(confirmerSuppr ? HzButton.Look.PRIMARY : HzButton.Look.OUTLINE);
+            }).look(HzButton.Look.PILL).choisi(confirmerSuppr));
         } else if (e.modifie()) {
-            addRenderableWidget(new HzButton(px + pw - 18 - 120, bas, 120, 18,
+            addRenderableWidget(new HzButton(px + pw - 16 - 150, py + 28, 150, 14,
                     Component.literal(TexteClient.tr("gui.heraliz_quetes.edition.reinitialiser")), Ui.MUTED,
-                    () -> envoyer(Reseau.Modif.REINITIALISER, 0, 0, 0)));
+                    () -> envoyer(Reseau.Modif.REINITIALISER, 0, 0, 0)).look(HzButton.Look.PILL));
         }
     }
 
@@ -196,7 +204,7 @@ public final class EcranEditionMarchand extends Screen {
         int n0 = page * lignesParPage();
         for (int i = n0; i < Math.min(e.articles().size(), n0 + lignesParPage()); i++) {
             Reseau.EArticle a = e.articles().get(i);
-            int y = py + 52 + (i - n0) * LIGNE, xd = px + pw - 18;
+            int y = py + 52 + (i - n0) * LIGNE, xd = px + pw - 16;
             final int index = i;
             addRenderableWidget(new HzButton(xd - 22, y + 4, 22, 16, Component.literal("×"), Ui.DANGER,
                     () -> envoyer(Reseau.Modif.RETIRER, index, 0, 0)));
@@ -210,7 +218,7 @@ public final class EcranEditionMarchand extends Screen {
             };
             valider.put(b, enregistrer);
             addRenderableWidget(new HzButton(xd - 86, y + 4, 34, 16,
-                    Component.literal(TexteClient.tr("gui.heraliz_quetes.edition.ok")), Ui.OR, enregistrer).look(HzButton.Look.PRIMARY));
+                    Component.literal(TexteClient.tr("gui.heraliz_quetes.edition.ok")), Ui.OR, enregistrer).look(HzButton.Look.OUTLINE));
         }
         ajoutPrix(bas, Reseau.Modif.AJOUTER_MAIN, 50);
     }
@@ -230,7 +238,7 @@ public final class EcranEditionMarchand extends Screen {
             }
         };
         valider.put(prixAjout, ajouter);
-        addRenderableWidget(new HzButton(ax + 9 * CASE + 70, bas, 70, 18,
+        addRenderableWidget(new HzButton(ax + 9 * CASE + 72, bas, 80, 18,
                 Component.literal(TexteClient.tr("gui.heraliz_quetes.edition.ajouter")), Ui.OK, ajouter).look(HzButton.Look.PRIMARY));
     }
 
@@ -238,9 +246,9 @@ public final class EcranEditionMarchand extends Screen {
         int n0 = page * reglesParPage();
         for (int r = n0; r < Math.min(e.regles().size(), n0 + reglesParPage()); r++) {
             Reseau.ERegle regle = e.regles().get(r);
-            int y = py + 54 + (r - n0) * (REGLE_H + 6), cw = (pw - 36 - 18 - 90) / 6;
+            int y = py + 54 + (r - n0) * (REGLE_H + 6), cw = largeurPrix();
             HzField[] boites = new HzField[6];
-            for (int k = 0; k < 6; k++) boites[k] = champ(px + 27 + k * (cw + 3), y + 34, cw, regle.prix()[k]);
+            for (int k = 0; k < 6; k++) boites[k] = champ(px + 27 + k * (cw + ECART), y + 34, cw, regle.prix()[k]);
             final int index = r;
             Runnable enregistrer = () -> {
                 for (int k = 0; k < 6; k++) {
@@ -249,8 +257,8 @@ public final class EcranEditionMarchand extends Screen {
                 }
             };
             for (HzField b : boites) valider.put(b, enregistrer);
-            addRenderableWidget(new HzButton(px + pw - 27 - 84, y + 32, 84, 16,
-                    Component.literal(TexteClient.tr("gui.heraliz_quetes.edition.enregistrer")), Ui.OR, enregistrer).look(HzButton.Look.PRIMARY));
+            addRenderableWidget(new HzButton(px + pw - 27 - ENREGISTRER, y + 34, ENREGISTRER, 16,
+                    Component.literal(TexteClient.tr("gui.heraliz_quetes.edition.enregistrer")), Ui.OR, enregistrer).look(HzButton.Look.OUTLINE));
             addRenderableWidget(new HzButton(px + pw - 27 - 22, y + 5, 22, 14, Component.literal("×"), Ui.DANGER,
                     () -> envoyer(Reseau.Modif.RETIRER_REGLE, index, 0, 0)));
         }
@@ -258,7 +266,7 @@ public final class EcranEditionMarchand extends Screen {
     }
 
     private void initEchanges(int bas) {
-        int n0 = page * lignesParPage(), xd = px + pw - 18;
+        int n0 = page * lignesParPage(), xd = px + pw - 16;
         for (int i = n0; i < Math.min(e.echanges().size(), n0 + lignesParPage()); i++) {
             Reseau.EEchange x = e.echanges().get(i);
             int y = py + 52 + (i - n0) * LIGNE;
@@ -277,7 +285,7 @@ public final class EcranEditionMarchand extends Screen {
             valider.put(bd, enregistrer);
             valider.put(br, enregistrer);
             addRenderableWidget(new HzButton(xd - 86, y + 4, 34, 16,
-                    Component.literal(TexteClient.tr("gui.heraliz_quetes.edition.ok")), Ui.OR, enregistrer).look(HzButton.Look.PRIMARY));
+                    Component.literal(TexteClient.tr("gui.heraliz_quetes.edition.ok")), Ui.OR, enregistrer).look(HzButton.Look.OUTLINE));
         }
         // ajouter : objet donné (clic gauche dans la barre) × quantité → objet reçu (clic droit) × quantité
         int x0 = px + 118 + 9 * CASE + 4;
@@ -294,7 +302,7 @@ public final class EcranEditionMarchand extends Screen {
         };
         valider.put(nDonneAjout, ajouter);
         valider.put(nRecuAjout, ajouter);
-        addRenderableWidget(new HzButton(x0 + 126, bas, 46, 18,
+        addRenderableWidget(new HzButton(x0 + 130, bas, 80, 18,
                 Component.literal(TexteClient.tr("gui.heraliz_quetes.edition.ajouter")), Ui.OK, ajouter).look(HzButton.Look.PRIMARY));
     }
 
@@ -333,23 +341,26 @@ public final class EcranEditionMarchand extends Screen {
     }
 
     // ------------------------------------------------------------------ dessin
+    /** Bout droit de l'état du marchand (modifié, créé…), à gauche de la croix. */
+    private static final int ETAT = 32;
+
     @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
         Font f = font;
         Ui.fond(g, width, height);
         Ui.glass(g, px, py, pw, ph, 215);
-        // nom à la vraie taille de la police du titre (14), jamais agrandi
-        g.drawString(f, Ui.lit(TexteClient.str(e.nom()), TITRE), px + 18, py + 11, Ui.argb(Ui.TEXT, 255), false);
+        Ui.titre(g, f, Ui.ellipsis(f, TexteClient.str(e.nom()), Ui.TITRE, pw / 2), px + 16, py + 9);
+        Ui.croix(g, f, px + pw - 22, py + 8, Ui.surCroix(mx, my, px + pw - 22, py + 8));
         if (e.troc()) {
-            Ui.spaced(g, f, TexteClient.tr("gui.heraliz_quetes.edition.echanges").toUpperCase(), Ui.SMALL, px + 19, py + 32, Ui.argb(Ui.OR, 255), 0.8f);
+            Ui.spaced(g, f, TexteClient.tr("gui.heraliz_quetes.edition.echanges").toUpperCase(), Ui.SMALL, px + 16, py + 31, Ui.argb(Ui.MUTED, 255), 0.8f);
         }
         String etat = e.cree() ? "gui.heraliz_quetes.edition.cree" : e.modifie() ? "gui.heraliz_quetes.edition.modifie" : "gui.heraliz_quetes.edition.fichier";
-        Ui.spacedRight(g, f, TexteClient.tr(etat), Ui.SMALL, px + pw - 18, py + 18, Ui.argb(e.cree() || e.modifie() ? Ui.AMBRE : Ui.MUTED, 255), 0.6f);
-        Ui.hairline(g, px + 18, px + pw - 18, py + 44, 0xFFFFFF, 30, false, true);
+        Ui.spacedRight(g, f, TexteClient.tr(etat), Ui.SMALL, px + pw - ETAT, py + 11, Ui.argb(e.cree() || e.modifie() ? Ui.AMBRE : Ui.MUTED, 255), 0.6f);
+        Ui.hairline(g, px + 16, px + pw - 16, py + 46, 0xFFFFFF, 40, false, true);
         List<Component> bulle = echanges() ? echanges(g, f, mx, my) : e.rachat() ? rachat(g, f, mx, my) : vente(g, f, mx, my);
         int bas = py + ph - 30;
-        Ui.hairline(g, px + 18, px + pw - 18, bas - 8, 0xFFFFFF, 30, false, true);
-        Ui.centered(g, f, Ui.lit((page + 1) + "/" + pages(), Ui.BOLD), px + 58, bas + 5, Ui.argb(Ui.TEXT, 255));
+        Ui.hairline(g, px + 16, px + pw - 16, bas - 20, 0xFFFFFF, 30, false, true);
+        Ui.centered(g, f, Ui.lit((page + 1) + "/" + pages(), Ui.BOLD), px + 56, bas + 5, Ui.argb(Ui.TEXT, 255));
         List<Component> b2 = barre(g, f, mx, my, bas);
         if (b2 != null) bulle = b2;
         super.render(g, mx, my, pt);
@@ -360,13 +371,13 @@ public final class EcranEditionMarchand extends Screen {
         List<Component> bulle = null;
         int n0 = page * lignesParPage();
         if (e.articles().isEmpty()) {
-            Ui.spaced(g, f, TexteClient.tr("gui.heraliz_quetes.edition.vide"), Ui.SMALL, px + 18, py + 56, Ui.argb(Ui.MUTED, 255), 0.4f);
+            Ui.centered(g, f, Ui.lit(TexteClient.tr("gui.heraliz_quetes.edition.vide"), Ui.FONT), px + pw / 2f, py + 130, Ui.argb(Ui.MUTED, 255));
         }
         for (int i = n0; i < Math.min(e.articles().size(), n0 + lignesParPage()); i++) {
             Reseau.EArticle a = e.articles().get(i);
             int y = py + 52 + (i - n0) * LIGNE, col = couleur(a.rarete());
             if ((i - n0) % 2 == 0) g.fill(px + 14, y, px + pw - 14, y + LIGNE - 2, Ui.argb(0xFFFFFF, 6));
-            Ui.right(g, f, Ui.lit(String.valueOf(i + 1), Ui.SMALL), px + 32, y + 9, Ui.argb(Ui.FAINT, 255));
+            Ui.right(g, f, Ui.lit(String.valueOf(i + 1), Ui.SMALL), px + 32, y + 9, Ui.argb(Ui.MUTED, 255));
             g.fill(px + 38, y + 2, px + 58, y + 22, Ui.argb(col, 40));
             g.renderItem(a.objet(), px + 40, y + 4);
             String nom = Ui.ellipsis(f, Noms.de(a.objet()), Ui.BOLD, pw - 300);
@@ -380,7 +391,7 @@ public final class EcranEditionMarchand extends Screen {
                 sous = (sous.isEmpty() ? "" : sous + " · ") + TexteClient.tr("gui.heraliz_quetes.edition.faim", cuisses, parCuisse);
             }
             if (!sous.isEmpty()) g.drawString(f, Ui.lit(sous, Ui.SMALL), px + 64, y + 14, Ui.argb(faim > 0 ? Ui.OK : col, 255), false);
-            Ui.right(g, f, Ui.lit(TexteClient.tr("gui.heraliz_quetes.marchand.herals"), Ui.SMALL), px + pw - 18 - 170, y + 8, Ui.argb(Ui.MUTED, 255));
+            Ui.right(g, f, Ui.lit(TexteClient.tr("gui.heraliz_quetes.marchand.herals"), Ui.SMALL), px + pw - 16 - 170, y + 8, Ui.argb(Ui.MUTED, 255));
             if (mx >= px + 38 && mx < px + 58 && my >= y + 2 && my < y + 22) bulle = new ArrayList<>(getTooltipFromItem(Minecraft.getInstance(), a.objet()));
         }
         return bulle;
@@ -388,9 +399,9 @@ public final class EcranEditionMarchand extends Screen {
 
     private List<Component> echanges(GuiGraphics g, Font f, int mx, int my) {
         List<Component> bulle = null;
-        int n0 = page * lignesParPage(), xd = px + pw - 18;
+        int n0 = page * lignesParPage(), xd = px + pw - 16;
         if (e.echanges().isEmpty()) {
-            Ui.spaced(g, f, TexteClient.tr("gui.heraliz_quetes.edition.echanges_vide"), Ui.SMALL, px + 18, py + 56, Ui.argb(Ui.MUTED, 255), 0.4f);
+            Ui.centered(g, f, Ui.lit(TexteClient.tr("gui.heraliz_quetes.edition.echanges_vide"), Ui.FONT), px + pw / 2f, py + 130, Ui.argb(Ui.MUTED, 255));
         }
         // place des deux noms : entre les icônes et les champs de quantité
         int nomW = Math.max(30, (xd - 192 - (px + 38) - 2 * 26 - 14) / 2);
@@ -398,7 +409,7 @@ public final class EcranEditionMarchand extends Screen {
             Reseau.EEchange x = e.echanges().get(i);
             int y = py + 52 + (i - n0) * LIGNE;
             if ((i - n0) % 2 == 0) g.fill(px + 14, y, px + pw - 14, y + LIGNE - 2, Ui.argb(0xFFFFFF, 6));
-            Ui.right(g, f, Ui.lit(String.valueOf(i + 1), Ui.SMALL), px + 32, y + 9, Ui.argb(Ui.FAINT, 255));
+            Ui.right(g, f, Ui.lit(String.valueOf(i + 1), Ui.SMALL), px + 32, y + 9, Ui.argb(Ui.MUTED, 255));
             int xa = px + 38;
             bulle = cote(g, f, x.donne(), xa, y, nomW, mx, my, bulle, TexteClient.tr("gui.heraliz_quetes.edition.donne"));
             int xr = xa + 26 + nomW + 14;
@@ -425,7 +436,7 @@ public final class EcranEditionMarchand extends Screen {
         int ax = px + 118, choisie = caseAjout(), recu = echanges() ? caseRecuAjout() : -1;
         String aide = echanges() ? "gui.heraliz_quetes.edition.ajout_echange"
                 : e.rachat() ? "gui.heraliz_quetes.edition.ajout_regle" : "gui.heraliz_quetes.edition.main_vide";
-        g.drawString(f, Ui.lit(Ui.ellipsis(f, TexteClient.tr(aide), Ui.SMALL, px + pw - 18 - ax), Ui.SMALL), ax, bas - 19, Ui.argb(Ui.FAINT, 255), false);
+        g.drawString(f, Ui.lit(Ui.ellipsis(f, TexteClient.tr(aide), Ui.SMALL, pw - 32), Ui.SMALL), px + 16, bas - 14, Ui.argb(Ui.MUTED, 255), false);
         for (int k = 0; k < 9; k++) {
             int x = ax + k * CASE;
             ItemStack s = caseBarre(k);
@@ -446,7 +457,8 @@ public final class EcranEditionMarchand extends Screen {
             Ui.centered(g, f, Ui.lit("→", Ui.BOLD), x0 + 61, bas + 5, Ui.argb(Ui.OR, 255));
             if (recu >= 0) g.renderItem(caseBarre(recu), x0 + 68, bas + 1);
         } else if (e.rachat()) {
-            Ui.spaced(g, f, TexteClient.tr("gui.heraliz_quetes.edition.aide_rachat"), Ui.SMALL, px + 18, bas - 30, Ui.argb(Ui.FAINT, 255), 0.4f);
+            g.drawString(f, Ui.lit(Ui.ellipsis(f, TexteClient.tr("gui.heraliz_quetes.edition.aide_rachat"), Ui.SMALL, pw - 32), Ui.SMALL), px + 16, bas - 33,
+                    Ui.argb(Ui.MUTED, 255), false);
         }
         return bulle;
     }
@@ -473,6 +485,11 @@ public final class EcranEditionMarchand extends Screen {
 
     @Override
     public boolean mouseClicked(double mx, double my, int bouton) {
+        if (bouton == 0 && Ui.surCroix(mx, my, px + pw - 22, py + 8)) {
+            SonsUi.clic(0.6F);
+            onClose();
+            return true;
+        }
         int ax = px + 118, bas = py + ph - 30;
         if (my >= bas && my < bas + CASE && mx >= ax && mx < ax + 9 * CASE) {
             int k = (int) ((mx - ax) / CASE);
@@ -524,18 +541,18 @@ public final class EcranEditionMarchand extends Screen {
     }
 
     private List<Component> rachat(GuiGraphics g, Font f, int mx, int my) {
-        int cw = (pw - 36 - 18 - 90) / 6, n0 = page * reglesParPage();
+        int cw = largeurPrix(), n0 = page * reglesParPage();
         if (e.regles().isEmpty()) {
-            Ui.spaced(g, f, TexteClient.tr("gui.heraliz_quetes.edition.regles_vide"), Ui.SMALL, px + 18, py + 56, Ui.argb(Ui.MUTED, 255), 0.4f);
+            Ui.centered(g, f, Ui.lit(TexteClient.tr("gui.heraliz_quetes.edition.regles_vide"), Ui.FONT), px + pw / 2f, py + 130, Ui.argb(Ui.MUTED, 255));
         }
         for (int r = n0; r < Math.min(e.regles().size(), n0 + reglesParPage()); r++) {
             Reseau.ERegle regle = e.regles().get(r);
             int y = py + 54 + (r - n0) * (REGLE_H + 6);
-            Ui.glass(g, px + 18, y, pw - 36, REGLE_H, 110);
+            Ui.glass(g, px + 16, y, pw - 32, REGLE_H, 110);
             String titre = Ui.ellipsis(f, TexteClient.tr("gui.heraliz_quetes.edition.regle", r + 1, nomRegle(regle.tag())), Ui.BOLD, pw - 36 - 18 - 40);
             g.drawString(f, Ui.lit(titre, Ui.BOLD), px + 27, y + 7, Ui.argb(Ui.TEXT, 255), false);
             for (int k = 0; k < 6; k++) {
-                Ui.spaced(g, f, TexteClient.tr("gui.heraliz_quetes.rarete." + k).toUpperCase(), Ui.SMALL, px + 27 + k * (cw + 3), y + 23,
+                Ui.spaced(g, f, TexteClient.tr("gui.heraliz_quetes.rarete." + k).toUpperCase(), Ui.SMALL, px + 27 + k * (cw + ECART), y + 23,
                         Ui.argb(couleur(k), 255), 0.4f);
             }
         }

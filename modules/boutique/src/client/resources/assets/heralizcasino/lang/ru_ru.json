@@ -431,7 +431,7 @@
   "screen.heralizcasino.admin.tile.players": "Игроки",
   "screen.heralizcasino.admin.tile.avg": "Средняя ставка",
   "screen.heralizcasino.admin.tile.max_win": "Крупнейший выигрыш",
-  "screen.heralizcasino.admin.theo": "теоретически %s %%",
+  "screen.heralizcasino.admin.theo": "Теоретический возврат: %s %%",
   "screen.heralizcasino.admin.chart_profit": "Прибыль казино по дням (%s дн.)",
   "screen.heralizcasino.admin.chart_volume": "Крышек поставлено по дням (%s дн.)",
   "screen.heralizcasino.admin.day_tip": "%s · прибыль %s · поставлено %s · выплачено %s · ставок: %s",

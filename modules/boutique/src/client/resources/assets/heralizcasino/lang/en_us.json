@@ -431,7 +431,7 @@
   "screen.heralizcasino.admin.tile.players": "Players",
   "screen.heralizcasino.admin.tile.avg": "Average bet",
   "screen.heralizcasino.admin.tile.max_win": "Biggest win",
-  "screen.heralizcasino.admin.theo": "theoretical %s %%",
+  "screen.heralizcasino.admin.theo": "Theoretical RTP: %s %%",
   "screen.heralizcasino.admin.chart_profit": "Casino profit per day (%s d)",
   "screen.heralizcasino.admin.chart_volume": "Caps wagered per day (%s d)",
   "screen.heralizcasino.admin.day_tip": "%s · profit %s · wagered %s · paid %s · %s bets",

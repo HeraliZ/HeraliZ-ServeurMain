@@ -431,7 +431,7 @@
   "screen.heralizcasino.admin.tile.players": "Joueurs",
   "screen.heralizcasino.admin.tile.avg": "Mise moyenne",
   "screen.heralizcasino.admin.tile.max_win": "Plus gros gain",
-  "screen.heralizcasino.admin.theo": "théorique %s %%",
+  "screen.heralizcasino.admin.theo": "Redistribution théorique : %s %%",
   "screen.heralizcasino.admin.chart_profit": "Bénéfice du casino par jour (%s j)",
   "screen.heralizcasino.admin.chart_volume": "Capsules misées par jour (%s j)",
   "screen.heralizcasino.admin.day_tip": "%s · bénéfice %s · misé %s · payé %s · %s mises",

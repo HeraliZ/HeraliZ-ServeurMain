@@ -58,11 +58,6 @@ public final class CardArt {
         g.pose().popPose();
     }
 
-    public static boolean french() {
-        String code = Minecraft.getInstance().getLanguageManager().getSelected();
-        return code != null && code.startsWith("fr");
-    }
-
     /**
      * Infobulle d'une carte : nom, badge de rarete et chance, quantite, puis les lignes propres a l'objet (enchantements...).
      * 14/11 (demande du proprietaire : le meme badge de rarete partout) : la rarete de la carte est le badge du noyau

@@ -611,7 +611,6 @@
   "gui.heraliz_quetes.aide_staff.aide": "Чат вернётся в конце обучения. Проблема? Напиши здесь: её получат персонал в игре и Discord персонала.",
   "gui.heraliz_quetes.aide_staff.invite": "Твоя проблема…",
   "gui.heraliz_quetes.aide_staff.envoyer": "Отправить",
-  "gui.heraliz_quetes.aide_staff.annuler": "Отмена",
   "gui.heraliz_quetes.aide_staff.quitter": "Выйти",
   "gui.heraliz_quetes.aide_staff.quitter_sur": "Точно выйти?"
 }

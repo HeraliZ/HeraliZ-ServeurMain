@@ -65,7 +65,7 @@
   "gui.heralizcrates.editor.col.chance": "Chance",
   "gui.heralizcrates.editor.pick": "Pick an item from your inventory",
   "gui.heralizcrates.editor.dirty": "Not saved",
-  "gui.heralizcrates.editor.confirm_exit": "Press Esc again to leave without saving",
+  "gui.heralizcrates.editor.confirm_exit": "Once more to leave without saving",
   "gui.heralizcrates.editor.empty": "No items",
   "gui.heralizcrates.case.no_key": "You need a %s to open this crate",
   "gui.heralizcrates.case.error.session": "This screen expired: open the crate again.",

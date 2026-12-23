@@ -32,12 +32,17 @@ import java.util.Map;
  * liste des grades et la création d'un grade, à droite la fiche du grade choisi en quatre onglets (Apparence,
  * Permissions, Kits, Joueurs). L'écran ne fait qu'envoyer des demandes : le serveur vérifie tout (op, /login, bornes),
  * enregistre et renvoie l'état. Les objets glissés dans un kit sont COPIÉS depuis l'inventaire (ils restent au joueur).
+ * <p>
+ * 23/12 : titre et croix de la charte (la croix demande confirmation comme Échap) ; les options ne se chevauchent plus ;
+ * noms des kits en DM Sans ; « Enregistrer » en doré ; tout tient dans une fenêtre basse.
  */
 public final class EcranEditeurGrades extends Screen {
     private enum Onglet { APPARENCE, PERMISSIONS, KITS, JOUEURS }
 
     private static final int[] PALETTE = {0xE5484D, 0xFF8A3D, 0xFFC23A, 0xF5C842, 0x5FD08A, 0x2EC4B6, 0x8FD3FF, 0x4C7DFF, 0x9146FF, 0xB48CFF, 0xFF6FB5, 0xA0A6B0};
     private static final int LIGNE = 19, CASE = 18;
+    /** Croix, premier onglet, première option et pas des options (depuis ox et oy). */
+    private static final int CROIX_X = 606, CROIX_Y = 20, ONGLETS = 341, OPTIONS = 60, PAS_OPTION = 28;
     /** Nom du grade en tête de fiche : police grasse 14 à sa vraie taille (jamais de texte agrandi, il deviendrait flou). */
     private static final ResourceLocation NOM_FICHE = new ResourceLocation("heraliz_grades", "ui_fiche");
 
@@ -158,13 +163,13 @@ public final class EcranEditeurGrades extends Screen {
     // ------------------------------------------------------------------ mise en page
     @Override
     protected void init() {
-        Echelle.forcer(this);
+        Echelle.forcerPlein(this, 624, 344);
         ox = (width - 640) / 2;
         oy = (height - 360) / 2;
         Grade g = grade();
         // gauche : création d'un grade
         champNouveau = addRenderableWidget(new HzField(ox + 22, oy + 318, 102, 16, 24, s -> s.matches("[a-z0-9_]*")).placeholder(t("nouveau_id")));
-        addRenderableWidget(new HzButton(ox + 128, oy + 318, 26, 16, Component.literal("+"), 0xB98CFF, this::creer).look(HzButton.Look.PRIMARY));
+        addRenderableWidget(new HzButton(ox + 128, oy + 318, 26, 16, Component.literal("+"), Ui.OR, this::creer));
         // bas : actions
         int by = oy + 322;
         // largeurs : « SUPPRIMER LE GRADE » (116 px) et « ENREGISTRER » (74 px) ne touchent plus leur bord
@@ -174,14 +179,14 @@ public final class EcranEditeurGrades extends Screen {
                 charger();
                 rebuildWidgets();
             }));
-            addRenderableWidget(new HzButton(ox + 532, by, 84, 16, Component.literal(t("enregistrer")), couleur, this::enregistrerGrade).look(HzButton.Look.PRIMARY));
+            addRenderableWidget(new HzButton(ox + 532, by, 84, 16, Component.literal(t("enregistrer")), Ui.OR, this::enregistrerGrade).look(HzButton.Look.PRIMARY));
         } else if (onglet == Onglet.KITS) {
             if (kitChoisi >= 0) addRenderableWidget(new HzButton(ox + 184, by, 120, 16, Component.literal(t("supprimer_kit")), Ui.DANGER, this::supprimerKit).danger());
             addRenderableWidget(new HzButton(ox + 462, by, 64, 16, Component.literal(t("annuler")), Ui.MUTED, () -> {
                 chargerKit();
                 rebuildWidgets();
             }));
-            addRenderableWidget(new HzButton(ox + 532, by, 84, 16, Component.literal(t("enregistrer")), couleur, this::enregistrerKit).look(HzButton.Look.PRIMARY));
+            addRenderableWidget(new HzButton(ox + 532, by, 84, 16, Component.literal(t("enregistrer")), Ui.OR, this::enregistrerKit).look(HzButton.Look.PRIMARY));
         }
         // onglet Apparence : champs
         if (onglet == Onglet.APPARENCE) {
@@ -258,6 +263,11 @@ public final class EcranEditeurGrades extends Screen {
 
     @Override
     public boolean mouseClicked(double mx, double my, int b) {
+        if (b == 0 && Ui.surCroix(mx, my, ox + CROIX_X, oy + CROIX_Y)) {
+            SonsUi.clic(0.6F);
+            onClose();
+            return true;
+        }
         if (super.mouseClicked(mx, my, b)) return true;
         // liste des grades
         List<Grade> grades = Grade.values();
@@ -277,7 +287,7 @@ public final class EcranEditeurGrades extends Screen {
         // onglets
         Onglet[] os = Onglet.values();
         for (int i = 0; i < os.length; i++) {
-            if (dans(mx, my, ox + 358 + i * 65, oy + 18, 62, 16)) {
+            if (dans(mx, my, ox + ONGLETS + i * 65, oy + 19, 62, 16)) {
                 if (onglet != os[i]) {
                     onglet = os[i];
                     SonsUi.clic(0.6F);
@@ -308,6 +318,11 @@ public final class EcranEditeurGrades extends Screen {
         return super.mouseScrolled(mx, my, delta);
     }
 
+    /** Haut de la ligne d'option i (onglet Apparence). */
+    private int option(int i) {
+        return oy + OPTIONS + i * PAS_OPTION;
+    }
+
     private boolean clicApparence(double mx, double my) {
         for (int i = 0; i < PALETTE.length; i++) {
             if (dans(mx, my, ox + 184 + (i % 6) * 17, oy + 134 + (i / 6) * 17, 14, 14)) {
@@ -327,11 +342,11 @@ public final class EcranEditeurGrades extends Screen {
                 }
             }
         }
-        if (dans(mx, my, ox + 580, oy + 60, 30, 14)) gras = !gras;
-        else if (dans(mx, my, ox + 580, oy + 82, 30, 14)) prefixe = !prefixe;
-        else if (dans(mx, my, ox + 580, oy + 104, 30, 14)) colonne = !colonne;
-        else if (dans(mx, my, ox + 530, oy + 126, 14, 14)) ordre = Math.max(0, ordre - 1);
-        else if (dans(mx, my, ox + 596, oy + 126, 14, 14)) ordre = Math.min(999, ordre + 1);
+        if (dans(mx, my, ox + 580, option(0) + 6, 30, 14)) gras = !gras;
+        else if (dans(mx, my, ox + 580, option(1) + 6, 30, 14)) prefixe = !prefixe;
+        else if (dans(mx, my, ox + 580, option(2) + 6, 30, 14)) colonne = !colonne;
+        else if (dans(mx, my, ox + 530, option(3) + 6, 14, 14)) ordre = Math.max(0, ordre - 1);
+        else if (dans(mx, my, ox + 596, option(3) + 6, 14, 14)) ordre = Math.min(999, ordre + 1);
         else return false;
         SonsUi.clic(0.5F);
         return true;
@@ -382,7 +397,7 @@ public final class EcranEditeurGrades extends Screen {
     /** Texte d'une puce de kit (le dernier = « + Nouveau »), coupé à la largeur choisie par {@link #puces()}. */
     private String nomPuce(List<ReseauGrades.KitEdite> l, int i) {
         String n = i < l.size() ? l.get(i).nom() : "+ " + t("kit_nouveau");
-        return Ui.ellipsis(font, n, Style.DEFAULT_FONT, nomPuceMax);
+        return Ui.ellipsis(font, n, Ui.FONT, nomPuceMax);
     }
 
     private int nomPuceMax = 148;
@@ -406,7 +421,7 @@ public final class EcranEditeurGrades extends Screen {
         List<int[]> out = new ArrayList<>();
         int x = ox + 184, y = oy + 50;
         for (int i = 0; i <= l.size(); i++) {
-            int w = font.width(nomPuce(l, i)) + 14;
+            int w = font.width(Ui.lit(nomPuce(l, i), Ui.FONT)) + 14;
             if (x > ox + 184 && x + w > ox + 346) {
                 x = ox + 184;
                 y += 20;
@@ -528,10 +543,13 @@ public final class EcranEditeurGrades extends Screen {
         Ui.centered(g, font, Ui.lit(s, Ui.BOLD), x + 7, y + 3, Ui.argb(Ui.MUTED, 255));
     }
 
-    private void ligne(GuiGraphics g, int x, int y, int w, String nom, String aide) {
+    /** Place d'un interrupteur, ou de « - valeur + », au bout d'une ligne : l'aide s'arrête avant. */
+    private static final int INTERRUPTEUR = 44, COMPTEUR = 106;
+
+    private void ligne(GuiGraphics g, int x, int y, int w, String nom, String aide, int reglage) {
         Ui.soft(g, x, y, w, 26, Ui.argb(0xFFFFFF, 7));
-        g.drawString(font, Ui.lit(nom, Ui.BOLD), x + 6, y + 4, Ui.argb(Ui.TEXT, 255), false);
-        if (!aide.isEmpty()) g.drawString(font, Ui.lit(Ui.ellipsis(font, aide, Ui.SMALL, w - 110), Ui.SMALL), x + 6, y + 15, Ui.argb(Ui.MUTED, 255), false);
+        g.drawString(font, Ui.lit(nom, Ui.BOLD), x + 6, y + (aide.isEmpty() ? 9 : 4), Ui.argb(Ui.TEXT, 255), false);
+        if (!aide.isEmpty()) g.drawString(font, Ui.lit(Ui.ellipsis(font, aide, Ui.SMALL, w - 6 - reglage), Ui.SMALL), x + 6, y + 15, Ui.argb(Ui.MUTED, 255), false);
     }
 
     private static String valeur(PermsGrades.Perm p, int v) {
@@ -554,7 +572,7 @@ public final class EcranEditeurGrades extends Screen {
 
         // ---- gauche : liste
         Ui.glass(g, ox + 12, oy + 12, 150, 336);
-        Ui.spaced(g, f, t("grades").toUpperCase(Locale.ROOT), Ui.SMALL, ox + 22, oy + 22, Ui.argb(Ui.MUTED, 255), 1.0f);
+        Ui.titre(g, f, t("grades"), ox + 24, oy + 19);
         List<Grade> grades = Grade.values();
         for (int i = defile; i < Math.min(grades.size(), defile + visibles()); i++) {
             Grade x = grades.get(i);
@@ -571,29 +589,30 @@ public final class EcranEditeurGrades extends Screen {
             String fam = t("famille_" + x.type.name().toLowerCase(Locale.ROOT)).toUpperCase(Locale.ROOT);
             int famW = (int) Math.ceil(Ui.spacedWidth(f, fam, Ui.SMALL, 0.4f));
             g.drawString(f, Ui.lit(Ui.ellipsis(f, x.nomLocal(), Ui.BOLD, 112 - famW), Ui.BOLD), ox + 36, y + 5, Ui.argb(x.couleur, 255), false);
-            Ui.spacedRight(g, f, fam, Ui.SMALL, ox + 152, y + 6, Ui.argb(Ui.FAINT, 255), 0.4f);
+            Ui.spacedRight(g, f, fam, Ui.SMALL, ox + 152, y + 6, Ui.argb(Ui.MUTED, 255), 0.4f);
         }
-        Ui.spaced(g, f, t("nouveau").toUpperCase(Locale.ROOT), Ui.SMALL, ox + 22, oy + 306, Ui.argb(Ui.FAINT, 255), 0.6f);
+        Ui.spaced(g, f, t("nouveau").toUpperCase(Locale.ROOT), Ui.SMALL, ox + 22, oy + 306, Ui.argb(Ui.MUTED, 255), 0.6f);
 
         // ---- droite : fiche
         Ui.glass(g, ox + 170, oy + 12, 458, 336);
         Ui.soft(g, ox + 184, oy + 22, 8, 8, Ui.argb(couleur, 255));
         // gras 14, coupé à la même largeur (110 x 1,3) ; même milieu des capitales que l'ancien texte 11 agrandi 1,3 fois
-        net(g, f, Ui.lit(Ui.ellipsis(f, gr.nomLocal(), NOM_FICHE, 143), NOM_FICHE), ox + 198, oy + 19 + 1.3f * milieu(11) - milieu(14),
+        net(g, f, Ui.lit(Ui.ellipsis(f, gr.nomLocal(), NOM_FICHE, 135), NOM_FICHE), ox + 198, oy + 19 + 1.3f * milieu(11) - milieu(14),
                 Ui.argb(couleur, 255));
         long nb = etat.membres().stream().filter(m -> m.grade().equals(gr.id)).count();
         if (gr.attribuable()) g.drawString(f, Ui.lit(t("joueurs_nb", nb), Ui.SMALL), ox + 198, oy + 33, Ui.argb(Ui.MUTED, 255), false);
+        Ui.croix(g, f, ox + CROIX_X, oy + CROIX_Y, Ui.surCroix(mx, my, ox + CROIX_X, oy + CROIX_Y));
         Onglet[] os = Onglet.values();
         for (int i = 0; i < os.length; i++) {
-            int x = ox + 358 + i * 65;
+            int x = ox + ONGLETS + i * 65;
             boolean on = os[i] == onglet;
             if (on) {
-                Ui.soft(g, x, oy + 18, 62, 16, Ui.argb(couleur, 40));
-                g.fill(x + 4, oy + 32, x + 58, oy + 33, Ui.argb(couleur, 255));
-            } else if (dans(mx, my, x, oy + 18, 62, 16)) {
-                Ui.soft(g, x, oy + 18, 62, 16, Ui.argb(0xFFFFFF, 10));
+                Ui.soft(g, x, oy + 19, 62, 16, Ui.argb(couleur, 40));
+                g.fill(x + 4, oy + 33, x + 58, oy + 34, Ui.argb(couleur, 255));
+            } else if (dans(mx, my, x, oy + 19, 62, 16)) {
+                Ui.soft(g, x, oy + 19, 62, 16, Ui.argb(0xFFFFFF, 10));
             }
-            Ui.spacedCentered(g, f, t("onglet_" + os[i].name().toLowerCase(Locale.ROOT)).toUpperCase(Locale.ROOT), Ui.SMALL, x + 31, oy + 23,
+            Ui.spacedCentered(g, f, t("onglet_" + os[i].name().toLowerCase(Locale.ROOT)).toUpperCase(Locale.ROOT), Ui.SMALL, x + 31, oy + 24,
                     Ui.argb(on ? Ui.TEXT : Ui.MUTED, 255), 0.8f);
         }
         Ui.hairline(g, ox + 184, ox + 614, oy + 42, 0xFFFFFF, 50, false, true);
@@ -617,18 +636,18 @@ public final class EcranEditeurGrades extends Screen {
 
     private void dessinerApparence(GuiGraphics g, int mx, int my, Grade gr) {
         Font f = font;
-        Ui.spaced(g, f, t("nom_affiche").toUpperCase(Locale.ROOT), Ui.SMALL, ox + 184, oy + 50, Ui.argb(Ui.FAINT, 255), 0.6f);
-        Ui.spaced(g, f, t("anglais").toUpperCase(Locale.ROOT), Ui.SMALL, ox + 184, oy + 82, Ui.argb(Ui.FAINT, 255), 0.6f);
-        Ui.spaced(g, f, t("russe").toUpperCase(Locale.ROOT), Ui.SMALL, ox + 288, oy + 82, Ui.argb(Ui.FAINT, 255), 0.6f);
-        g.drawString(f, Ui.lit(t("identifiant", gr.id), Ui.SMALL), ox + 184, oy + 112, Ui.argb(Ui.FAINT, 255), false);
-        Ui.spaced(g, f, t("couleur").toUpperCase(Locale.ROOT), Ui.SMALL, ox + 184, oy + 124, Ui.argb(Ui.FAINT, 255), 0.6f);
+        Ui.spaced(g, f, t("nom_affiche").toUpperCase(Locale.ROOT), Ui.SMALL, ox + 184, oy + 50, Ui.argb(Ui.MUTED, 255), 0.6f);
+        Ui.spaced(g, f, t("anglais").toUpperCase(Locale.ROOT), Ui.SMALL, ox + 184, oy + 82, Ui.argb(Ui.MUTED, 255), 0.6f);
+        Ui.spaced(g, f, t("russe").toUpperCase(Locale.ROOT), Ui.SMALL, ox + 288, oy + 82, Ui.argb(Ui.MUTED, 255), 0.6f);
+        g.drawString(f, Ui.lit(t("identifiant", gr.id), Ui.SMALL), ox + 184, oy + 112, Ui.argb(Ui.MUTED, 255), false);
+        Ui.spaced(g, f, t("couleur").toUpperCase(Locale.ROOT), Ui.SMALL, ox + 184, oy + 124, Ui.argb(Ui.MUTED, 255), 0.6f);
         for (int i = 0; i < PALETTE.length; i++) {
             int x = ox + 184 + (i % 6) * 17, y = oy + 134 + (i / 6) * 17;
             Ui.soft(g, x, y, 14, 14, Ui.argb(PALETTE[i], 255));
             if ((PALETTE[i] & 0xFFFFFF) == (couleur & 0xFFFFFF)) Ui.softOutline(g, x - 1, y - 1, 16, 16, Ui.argb(0xFFFFFF, 255));
         }
         g.drawString(f, Ui.lit(t("ou_code"), Ui.SMALL), ox + 260, oy + 180, Ui.argb(Ui.MUTED, 255), false);
-        Ui.spaced(g, f, t("famille").toUpperCase(Locale.ROOT), Ui.SMALL, ox + 184, oy + 202, Ui.argb(Ui.FAINT, 255), 0.6f);
+        Ui.spaced(g, f, t("famille").toUpperCase(Locale.ROOT), Ui.SMALL, ox + 184, oy + 202, Ui.argb(Ui.MUTED, 255), 0.6f);
         if (gr.interne) {
             String fixe = t("famille_fixe", t("famille_" + gr.type.name().toLowerCase(Locale.ROOT)));
             g.drawString(f, Ui.lit(Ui.ellipsis(f, fixe, Ui.SMALL, 208), Ui.SMALL), ox + 184, oy + 216, Ui.argb(Ui.MUTED, 255), false);
@@ -650,20 +669,22 @@ public final class EcranEditeurGrades extends Screen {
             }
         }
         // options
-        Ui.spaced(g, f, t("options").toUpperCase(Locale.ROOT), Ui.SMALL, ox + 400, oy + 50, Ui.argb(Ui.FAINT, 255), 0.6f);
-        ligne(g, ox + 400, oy + 54, 214, t("gras"), "");
-        interrupteur(g, ox + 580, oy + 60, gras);
-        ligne(g, ox + 400, oy + 76, 214, t("prefixe"), t("prefixe_aide"));
-        interrupteur(g, ox + 580, oy + 82, prefixe);
-        ligne(g, ox + 400, oy + 98, 214, t("colonne"), "");
-        interrupteur(g, ox + 580, oy + 104, colonne);
-        ligne(g, ox + 400, oy + 120, 214, t("rang"), t("rang_aide"));
-        bouton(g, ox + 530, oy + 126, "−", dans(mx, my, ox + 530, oy + 126, 14, 14));
-        Ui.centered(g, f, Ui.lit(String.valueOf(ordre), Ui.BOLD), ox + 570, oy + 129, Ui.argb(Ui.TEXT, 255));
-        bouton(g, ox + 596, oy + 126, "+", dans(mx, my, ox + 596, oy + 126, 14, 14));
+        Ui.spaced(g, f, t("options").toUpperCase(Locale.ROOT), Ui.SMALL, ox + 400, oy + 50, Ui.argb(Ui.MUTED, 255), 0.6f);
+        ligne(g, ox + 400, option(0), 214, t("gras"), "", INTERRUPTEUR);
+        interrupteur(g, ox + 580, option(0) + 6, gras);
+        ligne(g, ox + 400, option(1), 214, t("prefixe"), t("prefixe_aide"), INTERRUPTEUR);
+        interrupteur(g, ox + 580, option(1) + 6, prefixe);
+        ligne(g, ox + 400, option(2), 214, t("colonne"), "", INTERRUPTEUR);
+        interrupteur(g, ox + 580, option(2) + 6, colonne);
+        ligne(g, ox + 400, option(3), 214, t("rang"), t("rang_aide"), 90);
+        int yr = option(3) + 6;
+        bouton(g, ox + 530, yr, "−", dans(mx, my, ox + 530, yr, 14, 14));
+        Ui.centered(g, f, Ui.lit(String.valueOf(ordre), Ui.BOLD), ox + 570, yr + 3, Ui.argb(Ui.TEXT, 255));
+        bouton(g, ox + 596, yr, "+", dans(mx, my, ox + 596, yr, 14, 14));
         // aperçu
-        Ui.spaced(g, f, t("apercu").toUpperCase(Locale.ROOT), Ui.SMALL, ox + 400, oy + 156, Ui.argb(Ui.FAINT, 255), 0.6f);
-        Ui.soft(g, ox + 400, oy + 166, 214, 40, Ui.argb(0x000000, 90));
+        int ya = option(4) + 8;
+        Ui.spaced(g, f, t("apercu").toUpperCase(Locale.ROOT), Ui.SMALL, ox + 400, ya, Ui.argb(Ui.MUTED, 255), 0.6f);
+        Ui.soft(g, ox + 400, ya + 10, 214, 40, Ui.argb(0x000000, 90));
         String pseudo = Minecraft.getInstance().player.getGameProfile().getName();
         // police du vrai chat et du vrai tab (DM Sans, ChatHeraliz / TabHeraliz) : plus la police pixel de Minecraft
         Component prefixeTexte = Component.literal(fr.toUpperCase(Locale.ROOT) + " ").withStyle(st -> st.withColor(couleur).withFont(gras ? Ui.BOLD : Ui.FONT));
@@ -672,8 +693,8 @@ public final class EcranEditeurGrades extends Screen {
         Component tab = Component.literal(t("apercu_tab") + " ").withStyle(st -> st.withColor(Ui.MUTED).withFont(Ui.FONT)).append(prefixe ? prefixeTexte : Component.empty())
                 .append(Component.literal(pseudo).withStyle(st -> st.withColor(Ui.TEXT)));
         // aperçus coupés à la largeur du cadre (214 - 12)
-        apercuCoupe(g, chat, ox + 406, oy + 173, 202);
-        apercuCoupe(g, tab, ox + 406, oy + 189, 202);
+        apercuCoupe(g, chat, ox + 406, ya + 17, 202);
+        apercuCoupe(g, tab, ox + 406, ya + 33, 202);
     }
 
     /** Ligne en couleurs coupée avec « … » si elle dépasse la largeur. */
@@ -688,15 +709,16 @@ public final class EcranEditeurGrades extends Screen {
 
     private void dessinerPermissions(GuiGraphics g, int mx, int my, Grade gr) {
         Font f = font;
-        Ui.spaced(g, f, t("groupe_deplacements").toUpperCase(Locale.ROOT), Ui.SMALL, ox + 184, oy + 50, Ui.argb(Ui.FAINT, 255), 0.6f);
-        Ui.spaced(g, f, t("groupe_coffres").toUpperCase(Locale.ROOT), Ui.SMALL, ox + 402, oy + 50, Ui.argb(Ui.FAINT, 255), 0.6f);
+        Ui.spaced(g, f, t("groupe_deplacements").toUpperCase(Locale.ROOT), Ui.SMALL, ox + 184, oy + 50, Ui.argb(Ui.MUTED, 255), 0.6f);
+        Ui.spaced(g, f, t("groupe_coffres").toUpperCase(Locale.ROOT), Ui.SMALL, ox + 402, oy + 50, Ui.argb(Ui.MUTED, 255), 0.6f);
         for (PermsGrades.Perm p : PermsGrades.TOUTES) {
             int[] xy = place(p);
             int x = xy[0], y = xy[1], droite = x + 210;
             Integer v = perms.get(p.cle());
             int base = Grade.SURVIVANT.perms.getOrDefault(p.cle(), p.defaut());
             ligne(g, x, y, 210, Component.translatable("heraliz_grades.perm." + p.cle()).getString(),
-                    v == null ? t("comme_survivant", valeur(p, base)) : Component.translatable("heraliz_grades.perm." + p.cle() + ".aide").getString());
+                    v == null ? t("comme_survivant", valeur(p, base)) : Component.translatable("heraliz_grades.perm." + p.cle() + ".aide").getString(),
+                    p.sorte() == PermsGrades.Sorte.OUI_NON ? INTERRUPTEUR : COMPTEUR);
             if (p.sorte() == PermsGrades.Sorte.OUI_NON) {
                 interrupteur(g, droite - 34, y + 6, (v == null ? base : v) >= 1);
                 if (v == null) Ui.soft(g, droite - 34, y + 6, 30, 14, Ui.argb(0x000000, 90));
@@ -719,12 +741,13 @@ public final class EcranEditeurGrades extends Screen {
             int x = p.get(i)[0], y = p.get(i)[1], w = p.get(i)[2];
             boolean on = i < l.size() ? i == kitChoisi : kitChoisi < 0;
             Ui.soft(g, x, y, w, 16, Ui.argb(on ? couleur : 0xFFFFFF, on ? 50 : 10));
-            g.drawString(f, Component.literal(nomPuce(l, i)), x + 7, y + 4, Ui.argb(on ? Ui.TEXT : Ui.MUTED, 255), false);
+            Ui.softOutline(g, x + 1, y + 1, w - 2, 14, Ui.argb(on ? couleur : 0xFFFFFF, on ? 170 : 40));
+            g.drawString(f, Ui.lit(nomPuce(l, i), Ui.FONT), x + 7, y + 4, Ui.argb(on ? Ui.TEXT : Ui.MUTED, 255), false);
         }
         // le reste de la colonne descend sous la dernière rangée de puces
         int dy = decalageKits();
-        Ui.spaced(g, f, t("kit_nom").toUpperCase(Locale.ROOT), Ui.SMALL, ox + 184, oy + 73 + dy, Ui.argb(Ui.FAINT, 255), 0.6f);
-        ligne(g, ox + 184, oy + 102 + dy, 150, t("recharge"), "");
+        Ui.spaced(g, f, t("kit_nom").toUpperCase(Locale.ROOT), Ui.SMALL, ox + 184, oy + 73 + dy, Ui.argb(Ui.MUTED, 255), 0.6f);
+        ligne(g, ox + 184, oy + 102 + dy, 150, t("recharge"), "", COMPTEUR);
         bouton(g, ox + 270, oy + 108 + dy, "−", dans(mx, my, ox + 270, oy + 108 + dy, 14, 14));
         String r = kitRecharge >= 24 && kitRecharge % 24 == 0 ? t("jours", kitRecharge / 24) : t("heures", kitRecharge);
         Ui.centered(g, f, Ui.lit(r, Ui.BOLD), ox + 302, oy + 111 + dy, Ui.argb(Ui.TEXT, 255));
@@ -736,11 +759,11 @@ public final class EcranEditeurGrades extends Screen {
             ay += 10;
         }
         // contenu
-        Ui.spaced(g, f, t("kit_contenu").toUpperCase(Locale.ROOT), Ui.SMALL, ox + 350, oy + 61, Ui.argb(Ui.FAINT, 255), 0.6f);
+        Ui.spaced(g, f, t("kit_contenu").toUpperCase(Locale.ROOT), Ui.SMALL, ox + 350, oy + 61, Ui.argb(Ui.MUTED, 255), 0.6f);
         for (int i = 0; i < 27; i++) {
             int sx = ox + 350 + (i % 9) * CASE, sy = oy + 70 + (i / 9) * CASE;
             boolean s = dans(mx, my, sx, sy, CASE, CASE);
-            Ui.soft(g, sx + 1, sy + 1, CASE - 2, CASE - 2, Ui.argb(0x000000, s ? 120 : 80));
+            Ui.soft(g, sx + 1, sy + 1, CASE - 2, CASE - 2, Ui.argb(0xFFFFFF, s ? 30 : 14));
             if (!kitObjets[i].isEmpty()) {
                 g.renderItem(kitObjets[i], sx + 1, sy + 1);
                 g.renderItemDecorations(f, kitObjets[i], sx + 1, sy + 1);
@@ -748,13 +771,13 @@ public final class EcranEditeurGrades extends Screen {
             }
         }
         // inventaire du joueur
-        Ui.spaced(g, f, t("ton_inventaire").toUpperCase(Locale.ROOT), Ui.SMALL, ox + 350, oy + 131, Ui.argb(Ui.FAINT, 255), 0.6f);
+        Ui.spaced(g, f, t("ton_inventaire").toUpperCase(Locale.ROOT), Ui.SMALL, ox + 350, oy + 131, Ui.argb(Ui.MUTED, 255), 0.6f);
         var inv = Minecraft.getInstance().player.getInventory().items;
         for (int i = 0; i < 36; i++) {
             int slot = i < 27 ? i + 9 : i - 27;
             int sx = ox + 350 + (i % 9) * CASE, sy = oy + 140 + (i / 9) * CASE + (i >= 27 ? 4 : 0);
             boolean s = dans(mx, my, sx, sy, CASE, CASE);
-            Ui.soft(g, sx + 1, sy + 1, CASE - 2, CASE - 2, Ui.argb(0x000000, s ? 110 : 60));
+            Ui.soft(g, sx + 1, sy + 1, CASE - 2, CASE - 2, Ui.argb(0xFFFFFF, s ? 26 : 10));
             ItemStack st = inv.get(slot);
             if (!st.isEmpty()) {
                 g.renderItem(st, sx + 1, sy + 1);

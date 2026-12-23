@@ -28,13 +28,66 @@ public final class UiKit {
      */
     public static boolean clan;
 
-    /** En style clan : le texte passe en DM Sans (gras si le composant l'etait), sinon inchange. */
-    public static Component prep(Component c) {
-        if (!clan || c == null) return c;
-        net.minecraft.resources.ResourceLocation f = c.getStyle().getFont();
-        if (f.getNamespace().equals(HeralizCasino.MODID) && f.getPath().startsWith("ui")) return c;
-        boolean bold = c.getStyle().isBold();
-        return c.copy().withStyle(s -> s.withBold(false).withFont(bold ? fr.heraliz.casino.client.screen.kit.Ui.BOLD : fr.heraliz.casino.client.screen.kit.Ui.FONT));
+    // ------------------------------------------------------------------ texte du style clan (23/12)
+    /**
+     * Tailles du style clan : une police par taille. Avant, le texte de 11 etait reduit a 60 ou 70 % : lettres grises et
+     * baveuses. L'echelle demandee choisit la taille (1 : 11 ; 0,8 et plus : 9 ; en dessous : 8) ; trop long, le texte prend
+     * la taille d'en dessous, puis finit par « ... ».
+     */
+    private static final float[] TAILLES = {11, 9, 8};
+    private static final int[] INTERLIGNES = {12, 10, 9};
+    private static final ResourceLocation[] NORMALES = {fr.heraliz.casino.client.screen.kit.Ui.FONT, fr.heraliz.casino.client.screen.kit.Ui.SMALL,
+            HeralizCasino.id("ui_petit")},
+            GRASSES = {fr.heraliz.casino.client.screen.kit.Ui.BOLD, new ResourceLocation("heralizcrates", "ui_small_bold"),
+                    new ResourceLocation("heralizcrates", "ui_compte_bold")};
+
+    /** Taille (rang dans {@link #TAILLES}) voulue pour une echelle. */
+    private static int rang(float echelle) {
+        return echelle >= 0.95f ? 0 : echelle >= 0.8f ? 1 : 2;
+    }
+
+    private static Component habiller(Component c, boolean gras, int rang) {
+        ResourceLocation f = (gras ? GRASSES : NORMALES)[rang];
+        return c.copy().withStyle(s -> s.withBold(false).withFont(f));
+    }
+
+    /** Milieu des capitales sous le point de dessin (DM Sans, decalage 1). */
+    private static float milieu(float taille) {
+        return taille * 0.49309f - 1f;
+    }
+
+    /** Largeur d'un libelle du style clan a cette echelle. */
+    public static int largeur(Component c, boolean gras, float echelle) {
+        return font().width(habiller(c, gras, rang(echelle)));
+    }
+
+    /**
+     * Texte du style clan, a sa vraie taille et sur un point entier de l'ecran. {@code milieuY} : milieu des capitales ;
+     * align : -1 gauche, 0 centre, 1 droite ; {@code maxW} 0 : pas de limite. Rend la largeur dessinee.
+     */
+    public static float net(GuiGraphics g, Component c, boolean gras, float x, float milieuY, float maxW, int color, float echelle, int align) {
+        int rang = rang(echelle);
+        Component t = habiller(c, gras, rang);
+        float w = font().width(t);
+        while (maxW > 0 && w > maxW && rang < TAILLES.length - 1) {
+            t = habiller(c, gras, ++rang);
+            w = font().width(t);
+        }
+        if (maxW > 0 && w > maxW) {
+            ResourceLocation f = (gras ? GRASSES : NORMALES)[rang];
+            t = fr.heraliz.casino.client.screen.kit.Ui.lit(fr.heraliz.casino.client.screen.kit.Ui.ellipsis(font(), c.getString(), f, (int) maxW), f);
+            w = font().width(t);
+        }
+        poser(g, t.getVisualOrderText(), align < 0 ? x : align == 0 ? x - w / 2 : x - w, milieuY - milieu(TAILLES[rang]), color);
+        return w;
+    }
+
+    private static void poser(GuiGraphics g, FormattedCharSequence t, float x, float y, int color) {
+        double s = Minecraft.getInstance().getWindow().getGuiScale();
+        g.pose().pushPose();
+        g.pose().translate((float) (Math.round(x * s) / s), (float) (Math.round(y * s) / s), 0);
+        g.drawString(font(), t, 0, 0, 0xFF000000 | color, false);
+        g.pose().popPose();
     }
 
     private static ResourceLocation tex() {
@@ -128,8 +181,10 @@ public final class UiKit {
 
     /** Texte a l'echelle donnee ; align : -1 gauche, 0 centre, 1 droite ; (x, y) = point d'ancrage haut. */
     public static void text(GuiGraphics g, Component c, float x, float y, int color, float scale, int align, boolean shadow) {
-        c = prep(c);
-        if (clan) shadow = false;
+        if (clan) {
+            net(g, c, c.getStyle().isBold(), x, y + scale * milieu(11), 0, color, scale, align);
+            return;
+        }
         Font f = font();
         float w = f.width(c) * scale;
         float x0 = align < 0 ? x : align == 0 ? x - w / 2 : x - w;
@@ -164,7 +219,10 @@ public final class UiKit {
 
     /** Texte reduit si besoin pour tenir dans maxW. */
     public static void fitted(GuiGraphics g, Component c, float x, float y, float maxW, int color, float scale, int align, boolean shadow) {
-        c = prep(c);
+        if (clan) {
+            net(g, c, c.getStyle().isBold(), x, y + scale * milieu(11), Math.max(1, maxW), color, scale, align);
+            return;
+        }
         float w = font().width(c) * scale;
         float s = w > maxW ? scale * maxW / w : scale;
         text(g, c, x, y + (scale - s) * 4, color, s, align, shadow);
@@ -172,7 +230,12 @@ public final class UiKit {
 
     /** Paragraphe coupe a la largeur ; renvoie la hauteur utilisee. */
     public static int wrapped(GuiGraphics g, Component c, float x, float y, int maxW, int color, float scale) {
-        c = prep(c);
+        if (clan) {
+            int rang = rang(scale), pas = INTERLIGNES[rang];
+            List<FormattedCharSequence> l = font().split(habiller(c, c.getStyle().isBold(), rang), Math.max(10, maxW));
+            for (int i = 0; i < l.size(); i++) poser(g, l.get(i), x, y + scale * milieu(11) - milieu(TAILLES[rang]) + i * pas, color);
+            return l.size() * pas;
+        }
         List<FormattedCharSequence> lines = font().split(c, Math.max(10, (int) (maxW / scale)));
         g.pose().pushPose();
         g.pose().translate(x, y, 0);
@@ -183,7 +246,7 @@ public final class UiKit {
     }
 
     public static int wrappedHeight(Component c, int maxW, float scale) {
-        c = prep(c);
+        if (clan) return font().split(habiller(c, c.getStyle().isBold(), rang(scale)), Math.max(10, maxW)).size() * INTERLIGNES[rang(scale)];
         return Math.round(font().split(c, Math.max(10, (int) (maxW / scale))).size() * 10 * scale);
     }
 

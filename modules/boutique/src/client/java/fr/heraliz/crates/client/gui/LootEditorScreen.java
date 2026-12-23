@@ -1,6 +1,8 @@
 package fr.heraliz.crates.client.gui;
 
 import fr.heraliz.noyau.client.kit.Noms;
+import fr.heraliz.crates.client.gui.kit.Echelle;
+import fr.heraliz.crates.client.gui.kit.SonsUi;
 import fr.heraliz.crates.crate.CrateType;
 import fr.heraliz.crates.loot.LootRarity;
 import fr.heraliz.crates.network.HzNet;
@@ -24,11 +26,13 @@ import java.util.Locale;
  * d'objets et total des chances, pastille « Editeur · staff »), une ligne par objet avec sa quantite, sa rarete (clic
  * pour changer) et sa chance en %. Changer une chance reequilibre les autres (elles gardent leurs proportions ; les
  * poids sont remis sur 100 000). Suppression au survol d'une ligne, ajout depuis l'inventaire.
+ * <p>23/12 : titre et croix de la charte, échelle des autres écrans, textes plus grands, « Ajouter un objet » en vrai bouton
+ * (c'était une ligne de lettres minuscules) ; « Non enregistré » passe en haut à droite.
  */
 public class LootEditorScreen extends Screen {
     /** Total des poids apres une saisie de pourcentage : 1 000 = 1 %. */
     private static final int NORMAL_TOTAL = 100_000;
-    private static final int ROW_H = 20, HEAD_H = 52, FOOT_H = 36;
+    private static final int ROW_H = 20, HEAD_H = 56, FOOT_H = 40, MARGE = 14;
     /** Largeur de la pastille de rarete : « Легендарный » tient en entier (67 px). */
     private static final int RARITY_W = 74;
 
@@ -94,7 +98,6 @@ public class LootEditorScreen extends Screen {
     private int scroll, confirmExitAt = -1000, ticks;
     private int left, top, pw, ph;
     private int colCount, colRarity, colPct, colDelete;
-    private HzButton addBtn, saveBtn;
 
     public LootEditorScreen(CrateType type, int version, List<Packets.Row> source) {
         super(Component.translatable("gui.heralizcrates.editor.title", type.crateName()));
@@ -110,23 +113,25 @@ public class LootEditorScreen extends Screen {
     // =================================================================== mise en page
     @Override
     protected void init() {
-        pw = Math.min(400, width - 24);
+        Echelle.forcer(this);
+        pw = Math.min(420, width - 24);
         int maxRows = Math.max(3, (height - 12 - HEAD_H - FOOT_H) / ROW_H);
         int shown = Math.max(3, Math.min(rows.size(), maxRows));
         ph = HEAD_H + shown * ROW_H + FOOT_H;
         left = (width - pw) / 2;
         top = (height - ph) / 2;
-        colDelete = left + pw - 18;
+        colDelete = left + pw - MARGE - 10;
         colPct = colDelete - 10 - 50;
         colRarity = colPct - 10 - RARITY_W;
-        colCount = colRarity - 10 - 34;
+        colCount = colRarity - 18 - 34;
         slots.clear();
         for (int i = 0; i < shown; i++) slots.add(new Slot());
-        int fy = top + ph - 26;
-        // « + Ajouter un objet » : bouton sans texte, posé sur les capitales vertes dessinées par render
-        addBtn = addRenderableWidget(new HzButton(left + 14, fy + 4, 110, 12, Component.empty(), type.glow, this::openPicker).look(HzButton.Look.LINK));
-        saveBtn = addRenderableWidget(new HzButton(left + pw - 14 - 96, fy - 1, 96, 19, Component.translatable("gui.heralizcrates.editor.save"),
-                Ui.OK, this::save).look(HzButton.Look.PRIMARY));
+        int by = top + ph - 12 - 19;
+        String ajout = Component.translatable("gui.heralizcrates.editor.add").getString();
+        int aw = Math.round(Ui.spacedWidth(font, ajout.toUpperCase(Locale.ROOT), Ui.BOLD, 1.2f)) + 22;
+        addRenderableWidget(new HzButton(left + MARGE, by, aw, 19, Component.literal(ajout), Ui.OK, this::openPicker));
+        addRenderableWidget(new HzButton(left + pw - MARGE - 104, by, 104, 19, Component.translatable("gui.heralizcrates.editor.save"), fr.heraliz.crates.client.gui.kit.Ui.OR,
+                this::save).look(HzButton.Look.PRIMARY));
         bind();
     }
 
@@ -302,7 +307,7 @@ public class LootEditorScreen extends Screen {
     private static String fmtPct(double v) {
         String s = String.format(Locale.ROOT, "%.2f", v).replaceAll("0+$", "");
         if (s.endsWith(".")) s = s.substring(0, s.length() - 1);
-        return CardArt.french() ? s.replace('.', ',') : s;
+        return fr.heraliz.crates.client.gui.kit.Ui.anglais() ? s : s.replace('.', ',');
     }
 
     // =================================================================== boucle et entrees
@@ -323,6 +328,12 @@ public class LootEditorScreen extends Screen {
                 if (!s.count.getValue().equals(want)) s.count.setValue(want);
             }
         }
+    }
+
+    @Override
+    public void removed() {
+        Echelle.restaurer();
+        super.removed();
     }
 
     @Override
@@ -352,6 +363,11 @@ public class LootEditorScreen extends Screen {
                 picking = false;
                 bind();
             }
+            return true;
+        }
+        if (button == 0 && fr.heraliz.crates.client.gui.kit.Ui.surCroix(mx, my, left + pw - 22, top + 8)) {
+            SonsUi.clic(0.6F);
+            onClose();
             return true;
         }
         int r = hoveredRow(mx, my);
@@ -401,33 +417,34 @@ public class LootEditorScreen extends Screen {
     public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
         renderBackground(g);
         int glow = type.glow & 0xFFFFFF;
-        CardArt.soft(g, left, top, pw, ph, 0xF00B0C0F);
-        CardArt.softOutline(g, left + 1, top + 1, pw - 2, ph - 2, Ui.argb(0xFFFFFF, 16));
+        fr.heraliz.crates.client.gui.kit.Ui.glass(g, left, top, pw, ph, 235);
         Ui.hairline(g, left + 1, left + pw - 1, top, glow, 200, true, true);
 
-        // en-tete : nom de la caisse en capitales, nombre d'objets et total des chances, pastille « Editeur · staff »
-        String nom = type.crateName().getString().toUpperCase(Locale.ROOT);
-        g.pose().pushPose();
-        g.pose().translate(left + 14, top + 10, 0);
-        g.pose().scale(1.1f, 1.1f, 1);
-        Ui.spaced(g, font, nom, Ui.BOLD, 0, 0, Ui.argb(Ui.TEXT, 255), 1.5f);
-        g.pose().popPose();
+        // en-tete : nom de la caisse, pastille « Editeur · staff » et croix ; dessous, nombre d'objets et total des chances, et
+        // l'etat des modifications a droite
+        String badge = Component.translatable("gui.heralizcrates.editor.badge").getString().toUpperCase(Locale.ROOT);
+        int badgeW = Math.round(Ui.spacedWidth(font, badge, Ui.SMALL, 0.6f)) + 12, badgeX = left + pw - 30 - badgeW;
+        fr.heraliz.crates.client.gui.kit.Ui.titre(g, font, Ui.ellipsis(font, type.crateName().getString(), fr.heraliz.crates.client.gui.kit.Ui.TITRE,
+                badgeX - left - MARGE - 10), left + MARGE, top + 9);
+        fr.heraliz.crates.client.gui.kit.Ui.croix(g, font, left + pw - 22, top + 8, !picking && fr.heraliz.crates.client.gui.kit.Ui.surCroix(mouseX, mouseY, left + pw - 22, top + 8));
+        CardArt.soft(g, badgeX, top + 9, badgeW, 12, Ui.argb(glow, 34));
+        CardArt.softOutline(g, badgeX + 1, top + 10, badgeW - 2, 10, Ui.argb(glow, 110));
+        Ui.spaced(g, font, badge, Ui.SMALL, badgeX + 6, top + 11.5f, Ui.argb(Ui.mix(glow, 0xFFFFFF, 0.3f), 255), 0.6f);
         long tot = total();
         String resume = Component.translatable("gui.heralizcrates.editor.summary", rows.size(), rows.isEmpty() ? "0" : fmtPct(tot > 0 ? 100.0 : 0)).getString();
-        g.drawString(font, Ui.lit(resume, CardArt.MINI), left + 14, top + 25, Ui.argb(Ui.MUTED, 255), false);
-        String badge = Component.translatable("gui.heralizcrates.editor.badge").getString().toUpperCase(Locale.ROOT);
-        int badgeW = Math.round(Ui.spacedWidth(font, badge, CardArt.MINI_GRAS, 0.8f)) + 10, badgeX = left + pw - 14 - badgeW;
-        CardArt.soft(g, badgeX, top + 11, badgeW, 10, Ui.argb(glow, 34));
-        CardArt.softOutline(g, badgeX + 1, top + 12, badgeW - 2, 8, Ui.argb(glow, 110));
-        Ui.spaced(g, font, badge, CardArt.MINI_GRAS, badgeX + 5, top + 12.5f, Ui.argb(Ui.mix(glow, 0xFFFFFF, 0.3f), 255), 0.8f);
+        g.drawString(font, Ui.lit(resume, Ui.SMALL), left + MARGE, top + 26, Ui.argb(Ui.MUTED, 255), false);
+        if (dirty) {
+            boolean quitter = ticks - confirmExitAt <= 60;
+            Component etat = Ui.tr(Ui.SMALL, quitter ? "gui.heralizcrates.editor.confirm_exit" : "gui.heralizcrates.editor.dirty");
+            g.drawString(font, etat, left + pw - MARGE - font.width(etat), top + 26, Ui.argb(quitter ? Ui.DANGER : fr.heraliz.crates.client.gui.kit.Ui.AMBRE, 255), false);
+        }
 
         // en-tetes de colonnes
-        int hy = top + 40;
-        int faint = Ui.argb(Ui.FAINT, 255);
-        Ui.spaced(g, font, Component.translatable("gui.heralizcrates.editor.col.item").getString(), CardArt.MINI, left + 34, hy, faint, 1.0f);
-        Ui.spaced(g, font, Component.translatable("gui.heralizcrates.editor.col.count").getString(), CardArt.MINI, colCount + 1, hy, faint, 1.0f);
-        Ui.spaced(g, font, Component.translatable("gui.heralizcrates.editor.col.rarity").getString(), CardArt.MINI, colRarity + 1, hy, faint, 1.0f);
-        Ui.spaced(g, font, Component.translatable("gui.heralizcrates.editor.col.chance").getString(), CardArt.MINI, colPct + 1, hy, faint, 1.0f);
+        int hy = top + 43, gris = Ui.argb(Ui.MUTED, 255);
+        Ui.spaced(g, font, Component.translatable("gui.heralizcrates.editor.col.item").getString(), Ui.SMALL, left + 34, hy, gris, 0.4f);
+        Ui.spaced(g, font, Component.translatable("gui.heralizcrates.editor.col.count").getString(), Ui.SMALL, colCount, hy, gris, 0.4f);
+        Ui.spaced(g, font, Component.translatable("gui.heralizcrates.editor.col.rarity").getString(), Ui.SMALL, colRarity, hy, gris, 0.4f);
+        Ui.spaced(g, font, Component.translatable("gui.heralizcrates.editor.col.chance").getString(), Ui.SMALL, colPct, hy, gris, 0.4f);
 
         // lignes
         int rt = rowsTop();
@@ -448,8 +465,7 @@ public class LootEditorScreen extends Screen {
             CardArt.item(g, row.stack, left + 22, y + ROW_H / 2f, 16);
             int nameX = left + 34, nameW = colCount - nameX - 8;
             String name = Noms.de(row.stack);
-            String shown = font.plainSubstrByWidth(name, nameW);
-            Component nameC = Ui.lit(shown, Ui.FONT);
+            Component nameC = Ui.lit(Ui.ellipsis(font, name, Ui.FONT, nameW), Ui.FONT);
             g.drawString(font, nameC, nameX, y + 6, row.missing ? Ui.argb(Ui.DANGER, 255) : Ui.argb(Ui.TEXT, 255), false);
             String tagKey = row.missing ? "gui.heralizcrates.editor.missing" : row.commandOnly ? "gui.heralizcrates.editor.command"
                     : row.orig < 0 ? "gui.heralizcrates.editor.new" : null;
@@ -475,29 +491,7 @@ public class LootEditorScreen extends Screen {
             g.fill(bx, ty, bx + 1, ty + th, Ui.argb(glow, 200));
         }
 
-        // pied : etat des modifications
-        Ui.hairline(g, left + 14, left + pw - 14, top + ph - FOOT_H + 1, 0xFFFFFF, 18, true, true);
-        Component state = null;
-        int stateColor = 0;
-        if (dirty && ticks - confirmExitAt <= 60) {
-            state = Ui.tr(Ui.SMALL, "gui.heralizcrates.editor.confirm_exit");
-            stateColor = Ui.argb(Ui.DANGER, 230);
-        } else if (dirty) {
-            state = Ui.tr(Ui.SMALL, "gui.heralizcrates.editor.dirty");
-            stateColor = Ui.argb(0xFFC83A, 220);
-        }
-        // « + Ajouter un objet » en capitales vertes
-        String ajout = Component.translatable("gui.heralizcrates.editor.add").getString().toUpperCase(Locale.ROOT);
-        int aw = Math.round(Ui.spacedWidth(font, ajout, CardArt.MINI_GRAS, 1.2f));
-        addBtn.setBounds(left + 14, top + ph - 22, aw, 12);
-        boolean addHover = addBtn.isHoveredOrFocused() && !picking;
-        Ui.spaced(g, font, ajout, CardArt.MINI_GRAS, left + 14, top + ph - 20, Ui.argb(addHover ? 0xCFF3DA : 0x9BE3B3, 255), 1.2f);
-        if (state != null) {
-            int sx = saveBtn.getX() - 10 - font.width(state);
-            if (sx > left + 14 + aw + 16) {
-                g.drawString(font, state, sx, top + ph - 21, stateColor, false);
-            }
-        }
+        Ui.hairline(g, left + MARGE, left + pw - MARGE, top + ph - FOOT_H + 1, 0xFFFFFF, 24, false, true);
 
         super.render(g, mouseX, mouseY, partial);
 

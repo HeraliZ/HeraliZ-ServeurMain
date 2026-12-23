@@ -7,7 +7,7 @@ bouton). Même moteur que les aperçus de la boutique ; refuse tout texte qui d�
 
 Vues : Fondateur sur l'onglet Joueurs (toutes les actions sur un joueur, la plus chargée), Admin sur l'onglet Serveur,
 Fondateur sur l'onglet Économie (03/11 : neuf onglets, clés à donner, confirmation en rouge).
-Les mesures sont celles de EcranStaff.java : à changer des deux côtés.
+Les mesures sont celles de EcranStaff.java : à changer des deux côtés. 23/12 : titre et croix de la charte, sans « Échap ».
 """
 import json
 import sys
@@ -23,7 +23,8 @@ LX, LW, RX, RW = 16, 170, 194, 430
 ACCENT, WHITE, LIGHT, MUTED, FAINT, GOLD, OK = 0xE3201B, 0xFFFFFF, 0xECEEF2, 0x8F95A0, 0x5A5F69, 0xF2C14E, 0x6FD08C
 BLEU, VERT, ROUGE, ORANGE = 0x5B8DEF, 0x4CAF7A, 0xE5484D, 0xFF8A3D
 DANGER_C = 0xFF8A80
-TITRE, ONGLET, BOUTON, CARTE = (True, 13, 1.93), (True, 9, 1.05), (True, 9, 0.85), (True, 9, 0)
+ONGLET, BOUTON, CARTE = (True, 9, 1.05), (True, 9, 0.85), (True, 9, 0)
+TITRE = (True, 14 / 1.302, 0)  # Ui.titre : DM Sans gras de 14 (taille du fichier de police ; 1,302 fois celle des maquettes)
 TEXTE, VALEUR, PETIT, PETIT_GRAS, MINI, MICRO, NOM = (False, 7.5, 0), (True, 7.5, 0), (False, 6.5, 0), (True, 6.5, 0), (True, 6.5, 0.56), \
     (True, 5.6, 0.4), (True, 13, 1.4)
 JOUEURS = ["avertir", "muet_court", "muet_long", "expulser", "ban_temp", "ban_pc", "message", "aller_voir", "faire_venir", "liberer",
@@ -55,13 +56,17 @@ class Vue:
 
     def entete(self, grade, couleur, n, onglets, actif, sous=None):
         e = self.e
-        tw = e.texte(self.t("titre").upper(), M, 17, TITRE, LIGHT, quoi="titre")
+        tw = e.texte(self.t("titre"), M, 19, TITRE, LIGHT, quoi="titre")
+        # croix de la charte (Ui.croix : 14 de côté)
+        cx = GW - M - 14
+        e.border(cx + 1, 15, 12, 12, WHITE, 40)
+        e.c("×", cx + 7, 21, TITRE, MUTED)
         g = self.T["grade.heraliz_grades." + grade]
         bw = e.largeur(g, PETIT_GRAS) + 10
         bx = M + tw + 8
-        e.rect(bx, 16.5, bx + bw, 27.5, couleur, 40)
-        e.border(bx, 16.5, bw, 11, couleur, 200)
-        e.c(g.upper(), bx + bw / 2, 22, PETIT_GRAS, couleur)
+        e.rect(bx, 17.5, bx + bw, 28.5, couleur, 40)
+        e.border(bx, 17.5, bw, 11, couleur, 200)
+        e.c(g.upper(), bx + bw / 2, 23, PETIT_GRAS, couleur)
         e.texte(self.t(sous) if sous else self.t("sous", n), M, 35, TEXTE, MUTED, maxw=GW - 2 * M, quoi="sous-titre")
         x = M
         # marge des onglets comme EcranStaff (28/10) : réduite si la rangée ne tient pas ; écart de 2 au lieu de 4 quand la
@@ -299,7 +304,7 @@ class Vue:
         e = self.e
         x, cy = M, 348
         touches = ((self.t("t_clic"), self.t("eco.deux_clics")),) if economie else ((self.t("t_entree"), self.t("valider")),)
-        for k, v in (("P", self.t("panel")), (self.t("t_echap"), self.t("fermer"))) + touches:
+        for k, v in (("P", self.t("panel")),) + touches:
             kw = e.largeur(k, PETIT_GRAS) + 6
             e.border(x, cy - 5, kw, 10, WHITE, 90)
             e.c(k, x + kw / 2, cy, PETIT_GRAS, LIGHT)

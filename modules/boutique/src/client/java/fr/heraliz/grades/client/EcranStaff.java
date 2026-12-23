@@ -5,6 +5,7 @@ import fr.heraliz.grades.client.boutique.Trace;
 import fr.heraliz.grades.client.boutique.Trace.P;
 import fr.heraliz.grades.client.kit.Echelle;
 import fr.heraliz.grades.client.kit.SonsUi;
+import fr.heraliz.grades.client.kit.Ui;
 import fr.heraliz.grades.reseau.ReseauGrades;
 import fr.heraliz.grades.reseau.ReseauStaff;
 import fr.heraliz.grades.staff.ActionStaff;
@@ -44,6 +45,9 @@ import static fr.heraliz.grades.client.boutique.Trace.a;
  * <p>
  * L'écran n'affiche que ce que le serveur envoie (actions permises à ce grade) et ne fait que DEMANDER : droits, cible,
  * durée, raison, tout est revérifié par le serveur ({@code PanelStaff}). Les actions lourdes demandent deux clics.
+ * <p>
+ * 23/12 : titre et croix de la charte, comme la boutique (« Échap : fermer » quitte le pied) ; la dernière ligne des actions
+ * récentes ne sort plus de son cadre ; tout tient dans une fenêtre basse.
  */
 public final class EcranStaff extends Screen {
     // ------------------------------------------------------------------ mesures (maquette en 1920 x 1080 : divisées par 3)
@@ -59,7 +63,7 @@ public final class EcranStaff extends Screen {
     private static final String[] RAISONS = {"insultes", "spam", "pub", "comportement", "triche"};
     private static final Grade[] COLONNES = {Grade.GUIDE, Grade.HELPER, Grade.MODERATEUR, Grade.ADMIN, Grade.FONDATEUR};
 
-    private static final P TITRE = Trace.p("bq_titre", 13, 1.93F), NOM = Trace.p("bq_titre", 13, 1.4F), ONGLET = Trace.p("bq_bouton", 9, 1.05F),
+    private static final P NOM = Trace.p("bq_titre", 13, 1.4F), ONGLET = Trace.p("bq_bouton", 9, 1.05F),
             BOUTON = Trace.p("bq_bouton", 9, 0.85F), CARTE = Trace.p("bq_bouton", 9, 0), TEXTE = Trace.p("bq_texte", 7.5F, 0),
             VALEUR = Trace.p("bq_texte_gras", 7.5F, 0), PETIT = Trace.p("bq_petit", 6.5F, 0), PETIT_GRAS = Trace.p("bq_mini", 6.5F, 0),
             MINI = Trace.p("bq_mini", 6.5F, 0.56F), MICRO = Trace.p("bq_micro", 5.6F, 0.4F);
@@ -237,7 +241,7 @@ public final class EcranStaff extends Screen {
     // ------------------------------------------------------------------ mise en page
     @Override
     protected void init() {
-        Echelle.forcer(this);
+        Echelle.forcerPlein(this, 616, 348);
         ox = (width - GW) / 2;
         oy = (height - GH) / 2;
     }
@@ -454,14 +458,22 @@ public final class EcranStaff extends Screen {
     }
 
     private void entete(GuiGraphics g, Font f) {
-        float tw = Trace.texte(g, f, t("commandes".equals(onglet) ? "titre_commandes" : "titre"), M, 17, TITRE, a(LIGHT, 255));
+        String titre = t("commandes".equals(onglet) ? "titre_commandes" : "titre");
+        Ui.titre(g, f, titre, M, 17);
+        float tw = f.width(Ui.lit(titre, Ui.TITRE));
+        int crx = GW - M - Ui.CROIX;
+        Ui.croix(g, f, crx, 14, Ui.surCroix(sx - ox, sy - oy, crx, 14));
+        zone(crx - 1, 13, Ui.CROIX + 2, Ui.CROIX + 2, () -> {
+            SonsUi.clic(0.6F);
+            onClose();
+        });
         // badge du grade
         String gr = nomGrade(etat.grade());
         int c = couleurGrade(etat.grade());
         float bw = Trace.largeur(f, gr, PETIT_GRAS) + 10, bx = M + tw + 8;
-        Trace.rect(g, bx, 16.5F, bx + bw, 27.5F, a(c, 40));
-        Trace.bord(g, bx, 16.5F, bw, 11, 1 / 3F, a(c, 200));
-        Trace.c(g, f, gr.toUpperCase(Locale.ROOT), bx + bw / 2, 22, PETIT_GRAS, a(c, 255), 0);
+        Trace.rect(g, bx, 17.5F, bx + bw, 28.5F, a(c, 40));
+        Trace.bord(g, bx, 17.5F, bw, 11, 1 / 3F, a(c, 200));
+        Trace.c(g, f, gr.toUpperCase(Locale.ROOT), bx + bw / 2, 23, PETIT_GRAS, a(c, 255), 0);
         String sous = "permissions".equals(onglet) ? t("sous_permissions")
                 : "economie".equals(onglet) ? t("sous_economie")
                 : "commandes".equals(onglet) ? (survolCmdAvant != null ? "/" + survolCmdAvant + " · " + descriptionCmd(survolCmdAvant) : t("sous_commandes"))
@@ -501,9 +513,9 @@ public final class EcranStaff extends Screen {
 
     private void pied(GuiGraphics g, Font f) {
         float x = M, cy = 348;
-        String[][] touches = "permissions".equals(onglet) || "commandes".equals(onglet) ? new String[][]{{t("t_clic"), t("cocher")}, {t("t_echap"), t("fermer")}}
-                : "economie".equals(onglet) ? new String[][]{{"P", t("panel")}, {t("t_echap"), t("fermer")}, {t("t_clic"), t("eco.deux_clics")}}
-                : new String[][]{{"P", t("panel")}, {t("t_echap"), t("fermer")}, {t("t_entree"), t("valider")}};
+        String[][] touches = "permissions".equals(onglet) || "commandes".equals(onglet) ? new String[][]{{t("t_clic"), t("cocher")}}
+                : "economie".equals(onglet) ? new String[][]{{"P", t("panel")}, {t("t_clic"), t("eco.deux_clics")}}
+                : new String[][]{{"P", t("panel")}, {t("t_entree"), t("valider")}};
         for (String[] k : touches) {
             float kw = Trace.largeur(f, k[0], PETIT_GRAS) + 6;
             Trace.bord(g, x, cy - 5, kw, 10, 1 / 3F, a(WHITE, 90));
@@ -798,8 +810,8 @@ public final class EcranStaff extends Screen {
         verre(g, M, by, GW - 2 * M, BAS - by, 199);
         Trace.texte(g, f, t("dernieres"), M + 10, by + 8, MINI, a(MUTED, 255));
         List<ReseauStaff.Ligne> h = etat.historique();
-        for (int k = 0; k < Math.min(3, h.size()); k++) ligneHisto(g, f, h.get(k), M + 10, by + 22 + k * 11, GW - 2 * M - 20);
-        if (h.isEmpty()) Trace.m(g, f, t("histo_vide"), M + 10, by + 22, PETIT, a(FAINT, 255), GW - 2 * M - 20);
+        for (int k = 0; k < Math.min(3, h.size()); k++) ligneHisto(g, f, h.get(k), M + 10, by + 20 + k * 10, GW - 2 * M - 20);
+        if (h.isEmpty()) Trace.m(g, f, t("histo_vide"), M + 10, by + 20, PETIT, a(FAINT, 255), GW - 2 * M - 20);
     }
 
     private void ligneHisto(GuiGraphics g, Font f, ReseauStaff.Ligne l, float x, float cy, float w) {

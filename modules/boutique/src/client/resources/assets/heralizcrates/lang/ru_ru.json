@@ -65,7 +65,7 @@
   "gui.heralizcrates.editor.col.chance": "Шанс",
   "gui.heralizcrates.editor.pick": "Выбери предмет из инвентаря",
   "gui.heralizcrates.editor.dirty": "Не сохранено",
-  "gui.heralizcrates.editor.confirm_exit": "Ещё раз Esc — выйти без сохранения",
+  "gui.heralizcrates.editor.confirm_exit": "Ещё раз — выйти без сохранения",
   "gui.heralizcrates.editor.empty": "Нет предметов",
   "gui.heralizcrates.case.no_key": "Нужен %s, чтобы открыть этот кейс",
   "gui.heralizcrates.case.error.session": "Окно устарело: открой кейс заново.",

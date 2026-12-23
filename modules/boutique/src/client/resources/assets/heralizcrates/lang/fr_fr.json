@@ -65,7 +65,7 @@
   "gui.heralizcrates.editor.col.chance": "Chance",
   "gui.heralizcrates.editor.pick": "Choisis un objet de ton inventaire",
   "gui.heralizcrates.editor.dirty": "Non enregistré",
-  "gui.heralizcrates.editor.confirm_exit": "Échap encore pour quitter sans enregistrer",
+  "gui.heralizcrates.editor.confirm_exit": "Encore une fois pour quitter sans enregistrer",
   "gui.heralizcrates.editor.empty": "Aucun objet",
   "gui.heralizcrates.case.no_key": "Il te faut une %s pour ouvrir cette caisse",
   "gui.heralizcrates.case.error.session": "L'interface a expiré : rouvre la caisse.",
