@@ -33,6 +33,8 @@ public class EcranAccesBase extends EcranGroupe {
     private int defile = 0;
     /** Défilement des joueurs trouvés (TROUVES_VUS lignes visibles, molette au-dessus d'elles). */
     private int defileTrouves = 0;
+    /** L'onglet Base est demandé (sinon Accès) : lu à la réponse du serveur. */
+    private static boolean versBase;
 
     private EcranAccesBase(S2CAccesBase etat) {
         super(Component.translatable("crac.acces.titre"));
@@ -51,12 +53,16 @@ public class EcranAccesBase extends EcranGroupe {
             e.defile = Mth.clamp(e.defile, 0, Math.max(0, m.ont().size() - e.lignesVues()));
             e.defileTrouves = Mth.clamp(e.defileTrouves, 0, Math.max(0, m.trouves().size() - TROUVES_VUS));
         } else {
-            mc.setScreen(new EcranAccesBase(m));
+            EcranAccesBase e = new EcranAccesBase(m);
+            e.ongletBase = versBase;
+            versBase = false;
+            mc.setScreen(e);
         }
     }
 
-    /** Depuis l'onglet Entretien : demande l'onglet Accès au serveur. */
-    public static void demander(BlockPos pos) {
+    /** Depuis l'onglet Entretien : demande l'onglet Accès (ou Base) au serveur. */
+    public static void demander(BlockPos pos, boolean base) {
+        versBase = base;
         NetworkHandler.CHANNEL.sendToServer(new C2SAccesBase(pos, C2SAccesBase.Action.OUVRIR, "", null));
     }
 

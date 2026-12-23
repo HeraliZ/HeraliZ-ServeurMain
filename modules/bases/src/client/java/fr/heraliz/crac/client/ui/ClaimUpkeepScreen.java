@@ -1,284 +1,272 @@
 package fr.heraliz.crac.client.ui;
 
-import java.util.ArrayList;
-import java.util.List;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import fr.heraliz.crac.Config;
 import fr.heraliz.crac.block.entity.ClaimBlockEntity;
 import fr.heraliz.crac.claim.UpkeepResource;
-import fr.heraliz.crac.client.group.GroupTheme;
-import fr.heraliz.crac.client.kit.Ui;
+import fr.heraliz.crac.client.kit.Dessin;
 import fr.heraliz.crac.menu.ClaimUpkeepMenu;
-import net.minecraft.client.Minecraft;
+import fr.heraliz.noyau.client.kit.CasesEcran;
+import fr.heraliz.noyau.client.kit.EcranConteneurVerre;
+import fr.heraliz.noyau.client.kit.Formes;
+import fr.heraliz.noyau.client.kit.InventaireVerre;
+import fr.heraliz.noyau.client.kit.Palette;
+import fr.heraliz.noyau.client.kit.PoliceHud;
+import fr.heraliz.noyau.client.kit.TexteHud;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Locale;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import org.joml.Matrix4f;
 
-public class ClaimUpkeepScreen extends AbstractContainerScreen<ClaimUpkeepMenu> {
-    private static final int CELL_BG = -16117472;
-    private static final int CELL_BORDER = -14404269;
-    private static final int OK_BORDER = -12598694;
-    private static final int LOW_BORDER = -2056144;
-    private static final int EMPTY_BORDER = -4179669;
-    private static final int GHOST_VEIL = -1341517536;
-    /** Text and bar colour of the countdown when the server has decay turned off: nothing to warn about. */
-    private static final int NEUTRAL = -9536363;
-    /**
-     * Comptes des cases et compte à rebours : DM Sans gras 10 à sa vraie taille (avant : police de Minecraft réduite à 0,75
-     * et 0,8 ; même hauteur des capitales et même largeur à quelques pour cent près). Un compte à rebours trop long passe à
-     * la police suivante, plus petite (avant : réduit jusqu'à tenir). Tailles dans le même ordre.
-     */
-    private static final ResourceLocation[] POLICES = {new ResourceLocation("crac", "ui_compte"), new ResourceLocation("crac", "ui_small_bold"),
-            new ResourceLocation("crac", "ui_moyen_bold"), new ResourceLocation("crac", "ui_mini_bold")};
-    private static final float[] TAILLES = {10F, 9F, 7.5F, 6.5F};
-    private List<Component> pendingTooltip;
+/**
+ * Armoire de la base, onglet Entretien : le stock de planches, pierre, métal et plaques, et le temps qu'il tient. 23/12 : en
+ * verre comme les coffres, le sac et l'inventaire ({@link EcranConteneurVerre} du noyau, aperçu validé le 14/11), avec les
+ * trois onglets de {@link EcranAccesBase} ; c'était le dernier écran des bases dans l'ancien style (fond bleu, police de
+ * Minecraft). Même menu, mêmes cases, mêmes règles : côté serveur rien ne change.
+ * <p>Sous chaque case : ce que l'armoire contient / ce qu'il faut pour {@code upkeepHours} heures ; le bord de la case dit
+ * l'état (vert : assez, ambre : moins d'un quart, rouge : vide, discret : aucune pièce de cette matière). Case vide : l'objet
+ * attendu en transparence, le détail au survol.
+ */
+public class ClaimUpkeepScreen extends EcranConteneurVerre<ClaimUpkeepMenu> {
+    private static final int CASES = ClaimBlockEntity.SLOTS, CADRE = InventaireVerre.CADRE, PAD = InventaireVerre.PAD;
+    /** Onglets : haut, hauteur, écart. */
+    private static final int ONGLETS_Y = 26, ONGLETS_H = 13, ONGLETS_ECART = 4;
+    /** Cases du stock : coin de la première (cadre), écart de l'une à l'autre. */
+    private static final int STOCK_X = 25, STOCK_Y = 46, STOCK_PAS = 50;
+    /** Milieu des comptes et du compte à rebours, haut et épaisseur de la barre (depuis le haut du panneau). */
+    private static final float COMPTE_CY = 72.5F, RESTE_CY = 84F, BARRE_Y = 91F, BARRE_H = 3F;
 
-    public ClaimUpkeepScreen(ClaimUpkeepMenu menu, Inventory inv, Component title) {
-        super(menu, inv, title);
-        this.imageWidth = 176;
-        this.imageHeight = 165;
-        this.titleLabelX = 8;
-        this.titleLabelY = 6;
-        this.inventoryLabelX = 8;
-        this.inventoryLabelY = 71;
+    private final TexteHud[] comptes = new TexteHud[CASES];
+    private final long[] comptesVus = new long[CASES];
+    private final ItemStack[] fantomes = new ItemStack[CASES];
+    private TexteHud reste;
+    private int minutesVues, couleurReste;
+    private boolean usureVue;
+
+    public ClaimUpkeepScreen(ClaimUpkeepMenu menu, Inventory inv, Component titre) {
+        // trois rangées réservées au-dessus de l'inventaire : onglets, cases et comptes, compte à rebours et barre
+        super(menu, inv, titre, CASES, 3);
+    }
+
+    /** Même titre que les deux autres onglets. */
+    @Override
+    protected String nom() {
+        return Component.translatable("crac.acces.titre").getString();
     }
 
     @Override
-    protected void renderBg(GuiGraphics g, float pt, int mouseX, int mouseY) {
-        int x = this.leftPos;
-        int y = this.topPos;
-        GroupTheme.panel(g, x, y, this.imageWidth, this.imageHeight);
-        g.fill(x + 7, y + 18, x + this.imageWidth - 7, y + 19, -15327174);
-
-        for (int i = 0; i < ClaimBlockEntity.SLOTS; i++) {
-            int cx = x + ClaimUpkeepMenu.SLOT_X[i] - 1;
-            int cy = y + 26 - 1;
-            int need = this.needed(i);
-            int have = this.stored(i);
-            int border = need <= 0 ? -14404269 : (have <= 0 ? -4179669 : (have < need * 0.25 ? -2056144 : -12598694));
-            cell(g, cx, cy, border);
-        }
-
-        int barX = x + 8;
-        int barY = y + 62;
-        int barW = this.imageWidth - 16;
-        int barH = 5;
-        g.fill(barX, barY, barX + barW, barY + barH, -16117472);
-        GroupTheme.border(g, barX - 1, barY - 1, barW + 2, barH + 2, -14404269);
-        int minutes = this.upkeepMinutes();
-        if (minutes != 0) {
-            double full = Math.max(1.0, Config.upkeepHours.get() * 60.0);
-            double frac = minutes < 0 ? 1.0 : Math.min(1.0, minutes / full);
-            int w = (int)Math.round(barW * frac);
-            if (w > 0) {
-                g.fill(barX, barY, barX + w, barY + barH, this.decays() ? barColor(minutes) : NEUTRAL);
-            }
-        }
-
-        int ix = x + 8;
-        int iy = y + 82;
-
-        for (int r = 0; r < 3; r++) {
-            for (int c = 0; c < 9; c++) {
-                cell(g, ix + c * 18 - 1, iy + r * 18 - 1, -14404269);
-            }
-        }
-
-        for (int c = 0; c < 9; c++) {
-            cell(g, ix + c * 18 - 1, y + 140 - 1, -14404269);
-        }
-    }
-
-    private static void cell(GuiGraphics g, int x, int y, int border) {
-        g.fill(x, y, x + 18, y + 18, -16117472);
-        GroupTheme.border(g, x, y, 18, 18, border);
+    protected void init() {
+        Arrays.fill(this.comptes, null);   // langue ou taille changée : textes refaits
+        this.reste = null;
+        super.init();
     }
 
     @Override
-    protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
-        g.drawString(this.font, Component.translatable("crac.upkeep.title"), this.titleLabelX, this.titleLabelY, -6504193, false);
-        // onglet Accès de l'armoire (1.10.0) : qui a l'accès à la base, donné par le propriétaire
-        Component acces = Component.translatable("crac.upkeep.onglet_acces");
-        int[] r = this.ongletAcces();
-        boolean survol = mouseX >= this.leftPos + r[0] && mouseX < this.leftPos + r[0] + r[2] && mouseY >= this.topPos + r[1] && mouseY < this.topPos + r[1] + r[3];
-        g.fill(r[0], r[1], r[0] + r[2], r[1] + r[3], survol ? 0x405FD08A : 0x205FD08A);
-        GroupTheme.border(g, r[0], r[1], r[2], r[3], survol ? 0xFF5FD08A : 0xA05FD08A);
-        g.drawString(this.font, acces, r[0] + 4, r[1] + 2, survol ? 0xFFFFFFFF : 0xFF9BE3B3, false);
-        g.drawString(this.font, this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY, -9536363, false);
+    protected void disposer() {
+        super.disposer();
+        for (int i = 0; i < CASES; i++) {
+            CasesEcran.placer(this.menu.slots.get(i), STOCK_X + i * STOCK_PAS + PAD, STOCK_Y + PAD);
+        }
+    }
 
-        for (int i = 0; i < ClaimBlockEntity.SLOTS; i++) {
-            int sx = ClaimUpkeepMenu.SLOT_X[i];
-            int sy = 26;
-            int need = this.needed(i);
+    // ------------------------------------------------------------------------------------------------ dessin
+
+    @Override
+    public void render(GuiGraphics g, int mx, int my, float pt) {
+        super.render(g, mx, my, pt);
+        if (this.hoveredSlot != null && this.hoveredSlot.index < CASES && !this.hoveredSlot.hasItem()) {
+            g.renderComponentTooltip(this.font, this.infobulle(this.hoveredSlot.index), mx, my);
+        }
+    }
+
+    @Override
+    protected void renderBg(GuiGraphics g, float pt, int mx, int my) {
+        super.renderBg(g, pt, mx, my);
+        int x = this.leftPos, y = this.topPos;
+        this.dessinerOnglets(g, mx, my);
+        this.majReste();
+
+        VertexConsumer vc = Formes.tampon(g);
+        Matrix4f m = g.pose().last().pose();
+        float px = Formes.pixel();
+        for (int i = 0; i < CASES; i++) {
+            int etat = this.etat(i);
+            if (etat >= 0) {
+                Formes.bord(vc, m, x + STOCK_X + i * STOCK_PAS, y + STOCK_Y, CADRE, CADRE, 2 * px, Palette.argb(etat, 190));
+            }
+        }
+        float x0 = x + MARGE, x1 = x + this.imageWidth - MARGE, by = y + BARRE_Y;
+        Formes.rect(vc, m, x0, by, x1, by + BARRE_H, Palette.argb(0xFFFFFF, 26));
+        Formes.rect(vc, m, x0, by, x0 + (x1 - x0) * this.part(), by + BARRE_H, Palette.argb(this.couleurReste, 235));
+        g.flush();
+
+        for (int i = 0; i < CASES; i++) {
             if (!this.menu.getSlot(i).hasItem()) {
-                Item item = ClaimBlockEntity.resourceForSlot(i).item();
-                if (item != Items.AIR) {
-                    g.renderFakeItem(new ItemStack(item), sx, sy);
-                    g.fill(sx, sy, sx + 16, sy + 16, -1341517536);
-                }
+                this.fantome(g, i, x + STOCK_X + i * STOCK_PAS + PAD, y + STOCK_Y + PAD);
             }
-
-            int have = this.stored(i);
-            String label = need <= 0 ? String.valueOf(have) : have + "/" + need;
-            int col = need <= 0 ? -9536363 : (have <= 0 ? -4179669 : -3878166);
-            // centré sous la case, milieu des capitales à sa place d'avant (police de Minecraft réduite à 0,75 posée à
-            // y + 18,5 : capitales de 7, milieu à 18,5 + 0,75 x 3,5)
-            Component compte = Component.literal(label);
-            this.texte(g, compte, 0, sx + 8 - this.largeur(compte, 0) / 2F, sy + 21.125F, col, false);
         }
 
-        int minutes = this.upkeepMinutes();
-        Component text;
-        int col;
-        if (minutes < 0) {
-            text = Component.translatable("crac.upkeep.none");
-            col = -12598694;
-        } else if (!this.decays()) {
-            // the server turned decay off: upkeep is still used, but nothing decays when it runs out
-            text = minutes == 0 ? Component.translatable("crac.upkeep.empty_off") : Component.translatable("crac.upkeep.lasts", duration(minutes));
-            col = NEUTRAL;
-        } else if (minutes == 0) {
-            text = Component.translatable("crac.upkeep.decaying_now");
-            col = -4179669;
-        } else {
-            text = Component.translatable("crac.upkeep.decays_in", duration(minutes));
-            col = barColor(minutes);
+        for (int i = 0; i < CASES; i++) {
+            int besoin = this.menu.needed(i), stock = this.menu.stored(i), etat = this.etat(i);
+            int couleur = besoin <= 0 ? Palette.ATTENUE : etat == Palette.OK ? Palette.TEXTE : Palette.clair(etat, 0.25F);
+            this.compte(i, stock, besoin).ajouter(g, x + STOCK_X + i * STOCK_PAS + CADRE / 2F, y + COMPTE_CY, Palette.argb(couleur, 255), TexteHud.CENTRE, false);
         }
-
-        // plus petit et sous les comptes des cases (20/10 : « DÉGRADATION EN COURS » les recouvrait) ; la plus grande police
-        // qui tient dans le panneau, milieu des capitales à sa place d'avant (y 56 + 0,8 x 3,5)
-        int p = 0;
-        while (p < POLICES.length - 1 && this.largeur(text, p) > this.imageWidth - 12) p++;
-        this.texte(g, text, p, this.imageWidth / 2F - this.largeur(text, p) / 2F, 58.8F, col, true);
+        this.reste.ajouter(g, x + this.imageWidth / 2F, y + RESTE_CY, Palette.argb(Palette.clair(this.couleurReste, 0.2F), 255), TexteHud.CENTRE, false);
+        g.flush();
     }
 
-    // ------------------------------------------------------------------ texte à sa vraie taille, posé net
-
-    /** Largeur exacte du texte dans la police n° {@code police} de {@link #POLICES}. */
-    private float largeur(Component c, int police) {
-        return this.font.getSplitter().stringWidth(Ui.in(c, POLICES[police]));
-    }
-
-    /**
-     * Texte dans la police n° {@code police} : bord gauche en x, milieu des capitales sur cy (DM Sans du mod, décalage 1 :
-     * taille x 0,49309 - 1 sous le point de dessin), posé sur un point de l'écran.
-     */
-    private void texte(GuiGraphics g, Component c, int police, float x, float cy, int couleur, boolean ombre) {
+    /** Objet attendu dans une case vide, assombri. */
+    private void fantome(GuiGraphics g, int i, int x, int y) {
+        Item item = ClaimBlockEntity.resourceForSlot(i).item();
+        if (item == Items.AIR) {
+            return;
+        }
+        if (this.fantomes[i] == null || !this.fantomes[i].is(item)) {
+            this.fantomes[i] = new ItemStack(item);
+        }
+        g.renderFakeItem(this.fantomes[i], x, y);
         g.pose().pushPose();
-        placer(g, x, cy - (TAILLES[police] * 0.49309F - 1F));
-        g.drawString(this.font, Ui.in(c, POLICES[police]), 0, 0, couleur, ombre);
+        g.pose().translate(0, 0, 200);   // devant l'objet (dessiné vers 150)
+        g.fill(x, y, x + 16, y + 16, Palette.argb(Palette.VERRE, 150));
         g.pose().popPose();
     }
 
-    /** Pose le dessin qui suit sur le point d'écran le plus proche (lettres nettes ; repris du kit des Caisses). */
-    private static void placer(GuiGraphics g, float x, float y) {
-        Matrix4f m = g.pose().last().pose();
-        double s = Minecraft.getInstance().getWindow().getGuiScale();
-        float ex = m.m00() * x + m.m30(), ey = m.m11() * y + m.m31();
-        float rx = (float) (Math.round(ex * s) / s), ry = (float) (Math.round(ey * s) / s);
-        float kx = m.m00() == 0 ? 1 : m.m00(), ky = m.m11() == 0 ? 1 : m.m11();
-        g.pose().translate(x + (rx - ex) / kx, y + (ry - ey) / ky, 0);
-    }
-
-    /** Bouton « Accès » en haut à droite (x, y, w, h dans l'écran). */
-    private int[] ongletAcces() {
-        int w = this.font.width(Component.translatable("crac.upkeep.onglet_acces")) + 8;
-        return new int[]{this.imageWidth - 7 - w, 3, w, 12};
-    }
-
-    @Override
-    public boolean mouseClicked(double mx, double my, int bouton) {
-        int[] r = this.ongletAcces();
-        if (bouton == 0 && mx >= this.leftPos + r[0] && mx < this.leftPos + r[0] + r[2] && my >= this.topPos + r[1] && my < this.topPos + r[1] + r[3]) {
-            EcranAccesBase.demander(this.menu.pos());
-            return true;
+    /** État d'une case (couleur du bord) : -1 quand aucune pièce de la base n'a besoin de cette matière. */
+    private int etat(int i) {
+        int besoin = this.menu.needed(i), stock = this.menu.stored(i);
+        if (besoin <= 0) {
+            return -1;
         }
-        return super.mouseClicked(mx, my, bouton);
+        return stock <= 0 ? Palette.DANGER : stock < besoin * 0.25 ? Palette.ALERTE : Palette.OK;
     }
 
-    /** Même échelle que l'inventaire (avant : échelle forcée, écran tout petit en grande interface). */
-    @Override
-    public void render(GuiGraphics g, int mouseX, int mouseY, float pt) {
-        this.pendingTooltip = null;
-        this.renderBackground(g);
-        super.render(g, mouseX, mouseY, pt);
-        this.collectUpkeepTooltip(mouseX, mouseY);
-        if (this.pendingTooltip != null) {
-            g.renderComponentTooltip(this.font, this.pendingTooltip, mouseX, mouseY);
-        } else if (this.menu.getCarried().isEmpty() && this.hoveredSlot != null && this.hoveredSlot.hasItem()) {
-            g.renderTooltip(this.font, this.hoveredSlot.getItem(), mouseX, mouseY);
+    /** « 120/480 » (ou « 120 » sans besoin), dans la première police où il tient sous sa case ; refait s'il change. */
+    private TexteHud compte(int i, int stock, int besoin) {
+        long cle = (long) stock << 32 | besoin & 0xFFFFFFFFL;
+        if (this.comptes[i] == null || this.comptesVus[i] != cle) {
+            this.comptesVus[i] = cle;
+            this.comptes[i] = tient(besoin <= 0 ? String.valueOf(stock) : stock + "/" + besoin, STOCK_PAS - 4);
         }
+        return this.comptes[i];
     }
 
-    private void collectUpkeepTooltip(int mouseX, int mouseY) {
-        for (int i = 0; i < ClaimBlockEntity.SLOTS; i++) {
-            int sx = this.leftPos + ClaimUpkeepMenu.SLOT_X[i];
-            int sy = this.topPos + 26;
-            if (mouseX >= sx && mouseX < sx + 16 && mouseY >= sy && mouseY < sy + 16) {
-                if (this.menu.getSlot(i).hasItem()) {
-                    return;
-                }
-
-                UpkeepResource res = ClaimBlockEntity.resourceForSlot(i);
-                Item item = res.item();
-                int need = this.needed(i);
-                List<Component> lines = new ArrayList<>();
-                lines.add(Component.translatable("crac.upkeep.res_title", Component.translatable("crac.upkeep.res." + res.name().toLowerCase(java.util.Locale.ROOT))).withStyle(net.minecraft.ChatFormatting.AQUA));
-                if (item != Items.AIR) {
-                    lines.add(Component.translatable("crac.upkeep.item", item.getDescription().copy().withStyle(net.minecraft.ChatFormatting.WHITE)).withStyle(net.minecraft.ChatFormatting.GRAY));
-                }
-
-                lines.add(need <= 0 ? Component.translatable("crac.upkeep.no_pieces").withStyle(net.minecraft.ChatFormatting.DARK_GRAY) : Component.translatable("crac.upkeep.needs", need, fmtHours()).withStyle(net.minecraft.ChatFormatting.GRAY));
-                this.pendingTooltip = lines;
-                return;
-            }
+    /** Compte à rebours : texte et couleur, refaits seulement s'ils changent. */
+    private void majReste() {
+        int minutes = this.menu.upkeepMinutes();
+        boolean usure = this.menu.decayEnabled();
+        if (this.reste != null && minutes == this.minutesVues && usure == this.usureVue) {
+            return;
         }
+        this.minutesVues = minutes;
+        this.usureVue = usure;
+        Component texte;
+        if (minutes < 0) {
+            texte = Component.translatable("crac.upkeep.none");
+            this.couleurReste = Palette.OK;
+        } else if (!usure) {
+            // dégradation coupée sur le serveur : l'entretien se consomme, mais rien ne s'use quand il manque
+            texte = minutes == 0 ? Component.translatable("crac.upkeep.empty_off") : Component.translatable("crac.upkeep.lasts", duree(minutes));
+            this.couleurReste = Palette.ATTENUE;
+        } else if (minutes == 0) {
+            texte = Component.translatable("crac.upkeep.decaying_now");
+            this.couleurReste = Palette.DANGER;
+        } else {
+            texte = Component.translatable("crac.upkeep.decays_in", duree(minutes));
+            this.couleurReste = minutes < 60 ? Palette.DANGER : minutes < 360 ? Palette.ALERTE : Palette.OK;
+        }
+        this.reste = tient(texte.getString(), this.imageWidth - 2 * MARGE);
     }
 
-    private static String fmtHours() {
-        double h = Config.upkeepHours.get();
-        return h == Math.floor(h) ? String.valueOf((int)h) : String.valueOf(h);
+    /** Part de la barre remplie : temps qui reste sur {@code upkeepHours} heures (pleine sans entretien à payer). */
+    private float part() {
+        if (this.minutesVues < 0) {
+            return 1F;
+        }
+        return (float) Math.min(1.0, this.minutesVues / Math.max(1.0, Config.upkeepHours.get() * 60.0));
     }
 
-    private static Component duration(int minutes) {
-        int h = minutes / 60;
-        int m = minutes % 60;
+    /** Texte gras 8, ou 6,5 s'il ne tient pas en {@code place} unités. */
+    private static TexteHud tient(String s, float place) {
+        TexteHud t = new TexteHud(PoliceHud.TEXTE_GRAS).texte(s);
+        return t.largeur() <= place ? t : new TexteHud(PoliceHud.MINI_GRAS).texte(s);
+    }
+
+    private static Component duree(int minutes) {
+        int h = minutes / 60, m = minutes % 60;
         return h > 0 ? Component.translatable("crac.upkeep.duration_hm", String.valueOf(h), String.valueOf(m))
             : Component.translatable("crac.upkeep.duration_m", String.valueOf(m));
     }
 
-    private static int barColor(int minutes) {
-        if (minutes < 0) {
-            return -12598694;
-        } else if (minutes == 0) {
-            return -4179669;
-        } else if (minutes < 60) {
-            return -4179669;
-        } else {
-            return minutes < 360 ? -2056144 : -12598694;
+    /** Case vide survolée : la matière, l'objet attendu, la quantité qu'il faut. */
+    private List<Component> infobulle(int i) {
+        UpkeepResource res = ClaimBlockEntity.resourceForSlot(i);
+        Item item = res.item();
+        int besoin = this.menu.needed(i);
+        List<Component> l = new ArrayList<>(3);
+        l.add(Component.translatable("crac.upkeep.res_title", Component.translatable("crac.upkeep.res." + res.name().toLowerCase(Locale.ROOT))));
+        if (item != Items.AIR) {
+            l.add(Component.translatable("crac.upkeep.item", item.getDescription().copy().withStyle(ChatFormatting.WHITE)).withStyle(ChatFormatting.GRAY));
+        }
+        double h = Config.upkeepHours.get();
+        l.add(besoin <= 0 ? Component.translatable("crac.upkeep.no_pieces").withStyle(ChatFormatting.DARK_GRAY)
+            : Component.translatable("crac.upkeep.needs", besoin, h == Math.floor(h) ? String.valueOf((int) h) : String.valueOf(h)).withStyle(ChatFormatting.GRAY));
+        return l;
+    }
+
+    // ------------------------------------------------------------------------------------------------ onglets
+
+    private String[] noms() {
+        return new String[]{Component.translatable("crac.acces.onglet.entretien").getString(), Component.translatable("crac.acces.onglet.acces").getString(),
+            Component.translatable("crac.acces.onglet.base").getString()};
+    }
+
+    /** Onglet n° {@code i} (x, largeur depuis le bord gauche du panneau), mêmes largeurs que dans {@link EcranAccesBase}. */
+    private float[] onglet(String[] noms, int i) {
+        float x = MARGE;
+        for (int k = 0; k < i; k++) {
+            x += Dessin.largeurPetitBouton(this.font, noms[k], false) + 8 + ONGLETS_ECART;
+        }
+        return new float[]{x, Dessin.largeurPetitBouton(this.font, noms[i], false) + 8};
+    }
+
+    /** Onglet sous la souris, -1 sinon. */
+    private int ongletSous(String[] noms, double mx, double my) {
+        double ry = my - this.topPos, rx = mx - this.leftPos;
+        if (ry >= ONGLETS_Y && ry < ONGLETS_Y + ONGLETS_H) {
+            for (int i = 0; i < noms.length; i++) {
+                float[] o = this.onglet(noms, i);
+                if (rx >= o[0] && rx < o[0] + o[1]) {
+                    return i;
+                }
+            }
+        }
+        return -1;
+    }
+
+    private void dessinerOnglets(GuiGraphics g, int mx, int my) {
+        String[] noms = this.noms();
+        int survol = this.ongletSous(noms, mx, my);
+        for (int i = 0; i < noms.length; i++) {
+            float[] o = this.onglet(noms, i);
+            Dessin.petitBouton(g, this.font, this.leftPos + o[0], this.topPos + ONGLETS_Y, o[1], ONGLETS_H, noms[i], i == 0 ? Dessin.VERT : -1, survol == i, false, Formes.pixel());
         }
     }
 
-    // the numbers come with the menu: the Claim Block itself only tells clients its colour
-
-    private int needed(int slot) {
-        return this.menu.needed(slot);
-    }
-
-    private int stored(int slot) {
-        return this.menu.stored(slot);
-    }
-
-    private int upkeepMinutes() {
-        return this.menu.upkeepMinutes();
-    }
-
-    private boolean decays() {
-        return this.menu.decayEnabled();
+    @Override
+    public boolean mouseClicked(double mx, double my, int bouton) {
+        int onglet = bouton == 0 ? this.ongletSous(this.noms(), mx, my) : -1;
+        if (onglet > 0) {
+            EcranAccesBase.demander(this.menu.pos(), onglet == 2);
+            return true;
+        }
+        return onglet == 0 || super.mouseClicked(mx, my, bouton);
     }
 }

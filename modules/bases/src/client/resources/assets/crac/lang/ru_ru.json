@@ -438,7 +438,6 @@
   "crac.zone.attendre": "Следующий /rtp через %s.",
   "crac.zone.depuis_spawn": "/rtp работает только со спавна. С карты туда возвращаются через эвакуацию (/extractions).",
   "block.crac.claim_block_haut": "Шкаф с инструментами (верх)",
-  "crac.upkeep.onglet_acces": "Доступ ›",
   "crac.acces.titre": "Шкаф базы",
   "crac.acces.sous": "База: %s",
   "crac.acces.sous_protegee": "База: %s · под защитой ещё %s",
