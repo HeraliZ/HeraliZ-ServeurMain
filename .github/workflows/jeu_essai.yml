@@ -6,8 +6,7 @@
 # Résultat : artefact « jeu-captures-<script> » (images, journal du script, journaux du serveur et du client), et les images
 # en petit dans le journal de la tâche (étape « Images dans le journal »).
 # Lancement : « Run workflow » (un script), ou un envoi sur une branche de travail (jamais main) qui change ce fichier, l'outil,
-# un script ci_*.json ou un pack d'images d'essai (outils/capture/packs/) : alors tous les scripts de ci_liste.json, en
-# parallèle, chacun sur sa machine.
+# ou un script ci_*.json : alors tous les scripts de ci_liste.json, en parallèle, chacun sur sa machine.
 name: Vrai jeu automatique
 
 on:
@@ -27,7 +26,6 @@ on:
       - ".github/workflows/jeu_essai.yml"
       - "outils/jeu_essai.py"
       - "outils/capture/scripts/ci_*.json"
-      - "outils/capture/packs/**"
 
 permissions:
   contents: read

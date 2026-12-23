@@ -2,7 +2,7 @@
   "_lisez_moi": [
     "Rendu visuel (étude b15 du 23/12) : huit vues de la carte à midi, profil Performance, avec les textures proposées (maquettes/visuel_23dec), actives dès le démarrage. Rien n'est posé dans le jeu des joueurs."
   ],
-  "options": {"vue": 8, "textures": ["A_feuillages", "B1_troncs", "C_eau", "D_sable", "E_terre", "F_litiere"], "packs": ["visuel"], "largeur": 1600},
+  "options": {"vue": 8, "textures": ["A_feuillages", "B1_troncs", "C_eau", "D_sable", "E_terre", "F_litiere"], "largeur": 1600},
   "depart": 120,
   "etapes": [
     {"attendre": 60},
