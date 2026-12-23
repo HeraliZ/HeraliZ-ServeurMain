@@ -274,6 +274,8 @@ final class Script {
             journal(mc, "reseau> " + a.get(0).getAsInt() + " " + (a.size() > 1 ? a.get(1).getAsInt() : 0));
         } else if (o.has("bouton")) {
             bouton(mc, o.get("bouton").getAsString());
+        } else if (o.has("onglet")) {
+            onglet(mc, o.get("onglet").getAsString());
         } else if (o.has("champ")) {
             champ(mc, o.get("champ").getAsInt(), o.has("valeur") ? o.get("valeur").getAsString() : "");
         } else if (o.has("widgets")) {
@@ -401,6 +403,25 @@ final class Script {
             }
         }
         journal(mc, "bouton introuvable : " + texte + " (écran " + nomEcran(mc.screen) + ")");
+    }
+
+    /** {@code {"onglet": "MEMBRES"}} : onglet d'un écran qui a une méthode {@code onglet(<énumération>)} (écran de clan). */
+    private static void onglet(Minecraft mc, String nom) {
+        if (mc.screen != null) {
+            for (java.lang.reflect.Method m : mc.screen.getClass().getMethods()) {
+                if (!m.getName().equals("onglet") || m.getParameterCount() != 1 || !m.getParameterTypes()[0].isEnum()) continue;
+                for (Object v : m.getParameterTypes()[0].getEnumConstants()) {
+                    if (!((Enum<?>) v).name().equalsIgnoreCase(nom)) continue;
+                    try {
+                        m.invoke(mc.screen, v);
+                    } catch (ReflectiveOperationException ex) {
+                        journal(mc, "onglet impossible : " + nom + " (" + ex + ")");
+                    }
+                    return;
+                }
+            }
+        }
+        journal(mc, "onglet introuvable : " + nom + " (écran " + nomEcran(mc.screen) + ")");
     }
 
     /** Clic dans le n-ième champ de saisie de l'écran (0 = le premier), puis texte tapé. */
