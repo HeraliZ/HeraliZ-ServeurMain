@@ -157,9 +157,13 @@ jobs:
       # celle-ci (vérifiée le 21/11 contre celle que publie Maven Central). Refusée : le job échoue, rien n'est envoyé.
       - name: JOML (empreinte vérifiée)
         run: |
-          mkdir -p "$RUNNER_TEMP/joml"
-          curl -fsSL --retry 3 -o "$RUNNER_TEMP/joml/joml-1.10.5.jar" https://repo1.maven.org/maven2/org/joml/joml/1.10.5/joml-1.10.5.jar
-          echo "cac9f22f83a7aa33eebda73c16ff5261e3cb4911b6bafcf4c79ea486099d0c9a  $RUNNER_TEMP/joml/joml-1.10.5.jar" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/joml"; JAR="$RUNNER_TEMP/joml/joml-1.10.5.jar"
+          # 23/12 : Maven Central refuse par moments (429, « trop de demandes ») et tout s'arrêtait là ; à défaut, sa copie
+          # officielle chez Google : même fichier, même empreinte exigée
+          for depot in https://repo1.maven.org/maven2 https://maven-central.storage-download.googleapis.com/maven2; do
+            if curl -fsSL --retry 3 -o "$JAR" "$depot/org/joml/joml/1.10.5/joml-1.10.5.jar"; then break; fi
+          done
+          echo "cac9f22f83a7aa33eebda73c16ff5261e3cb4911b6bafcf4c79ea486099d0c9a  $JAR" | sha256sum -c -
 
       # liste des noms perso interdits (un par ligne), gardée dans un secret du dépôt s'il existe (pas créé : choix du
       # propriétaire du 21/11) : jamais écrite dans le dépôt
