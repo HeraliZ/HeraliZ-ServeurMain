@@ -17,16 +17,17 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Arrivée d'un nouveau joueur avec le Commandant Varga (18/10, choix du propriétaire) :
+ * Arrivée d'un nouveau joueur avec le Guide puis le Commandant Varga (choix du propriétaire du 18/10, revus le 20/10 et le
+ * 22/10) :
  * <ol>
- *    <li>la cinématique d'arrivée finie (HeraliZ Utils), le suivi à droite dit « Va voir le Commandant Varga pour
- *    commencer le tutoriel », avec la distance jusqu'à lui et des lueurs sur lui quand on est près ;</li>
- *    <li>Varga ne propose alors QUE « Faire ma base » (et « Au revoir ») : ni mission, ni commerce ({@link Dialogues}) ;</li>
- *    <li>le bouton lance le tutoriel des bases de CRac ({@code TutorielApi.lancer}) ; dans le monde des bases, Varga donne
- *    les consignes une par une à la radio (en bas à gauche de l'écran, {@link Reseau.Radio}) et le suivi montre l'étape
- *    en cours de la cabane ;</li>
- *    <li>la cabane finie, Varga le laisse se débrouiller (« reviens me voir pour des missions ») : ses quêtes principales
- *    s'ouvrent comme avant.</li>
+ *    <li>la cinématique d'arrivée finie (HeraliZ Utils), le suivi à droite l'envoie voir le Guide (visite du spawn), puis
+ *    Varga, avec la distance et des lueurs quand on est près ;</li>
+ *    <li>tant qu'il n'a fini aucune mission, Varga propose sa première mission, la fiche des bases et ses questions
+ *    ({@link Dialogues}) ;</li>
+ *    <li>le tutoriel des bases (CRac, {@code TutorielApi}) vient à la création d'un clan : dans le monde des bases, Varga
+ *    donne les consignes une par une à la radio (en bas à gauche de l'écran, {@link Reseau.Radio}) et le suivi montre
+ *    l'étape en cours de la cabane ;</li>
+ *    <li>la cabane finie, Varga le laisse se débrouiller (« reviens me voir pour des missions »).</li>
  * </ol>
  * Sans CRac (ou sans monde des bases), rien de tout cela : Varga donne ses quêtes comme avant. L'état du tutoriel est lu
  * chez CRac à chaque fois (rien n'est gardé ici, sauf la dernière étape vue, pour ne parler qu'aux changements).
@@ -272,11 +273,12 @@ final class Accueil {
 
     /**
      * « Va voir le guide », puis « Va voir le Commandant Varga » : tutoriel à faire, cinématique finie, en survie, pas
-     * encore de mission en cours (la première mission de Varga peut passer avant la base, choix du propriétaire du 20/10).
+     * encore de mission en cours (la première mission de Varga peut passer avant la base, choix du propriétaire du 20/10) ni
+     * finie (23/12 : sans base de clan, « Bienvenue sur HeraliZ » revenait à l'écran entre deux quêtes, pour toujours).
      */
     private static boolean intro(ServerPlayer p, int tuto) {
         return tuto == 0 && !p.isCreative() && !p.isSpectator() && Ponts.cinematiqueFinie(p)
-                && Donnees.de(p.getUUID()).actives.isEmpty();
+                && Donnees.de(p.getUUID()).actives.isEmpty() && Donnees.de(p.getUUID()).finies.isEmpty();
     }
 
     /** Le PNJ vers qui envoyer le nouveau joueur : le guide tant que la visite n'est pas faite, ensuite Varga. */

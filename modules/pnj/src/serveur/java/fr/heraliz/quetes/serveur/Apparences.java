@@ -125,10 +125,6 @@ final class Apparences {
         return t.contains("Values") ? t : null;
     }
 
-    static boolean egales(CompoundTag a, CompoundTag b) {
-        return a == null ? b == null || b.isEmpty() : a.equals(b);
-    }
-
     /** Pour les messages : les noms des choix d'une apparence (« skin_tone=tan, hair_style=buzz... »). */
     static String decrire(CompoundTag tag) {
         if (tag == null || !pret()) return "";

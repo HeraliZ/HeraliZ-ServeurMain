@@ -99,7 +99,6 @@ final class Dialogues {
 
     private static void accueil(ServerPlayer p, Pnj ent, Defs.Pnj def, Texte entete) {
         if (Moteur.nettoyer(p)) Moteur.envoyerSuivi(p);
-        // nouveau joueur : le Commandant Varga ne propose que le tutoriel des bases (Accueil), pas encore ses missions
         // le guide (20/10) : la visite du spawn, proposée tant qu'elle n'est pas faite, et toujours possible à revoir
         if (def.id.equals(Accueil.GUIDE)) {
             boolean neuf = Accueil.visiteAFaire(p);
@@ -111,8 +110,11 @@ final class Dialogues {
                     new Rep(Texte.cle("heraliz_quetes.dialogue.revoir"), 3, () -> fermer(p))));
             return;
         }
-        // nouveau joueur, base pas faite : Varga propose sa première mission OU le tutoriel des bases (20/10)
-        if (def.id.equals(Accueil.PNJ) && Accueil.tutoAFaire(p) && Donnees.de(p.getUUID()).actives.isEmpty()) {
+        // nouveau joueur, base pas faite : Varga propose sa première mission OU le tutoriel des bases (20/10). 23/12 : seulement
+        // avant sa première quête finie ; depuis le 22/10 un joueur sans base de clan reste « à faire » pour toujours : Varga lui
+        // reparlait de sa « première mission » à chaque visite, et le texte de fin de ses quêtes n'était jamais montré
+        if (def.id.equals(Accueil.PNJ) && Accueil.tutoAFaire(p) && Donnees.de(p.getUUID()).actives.isEmpty()
+                && Donnees.de(p.getUUID()).finies.isEmpty()) {
             List<Rep> choix = new ArrayList<>();
             Donnees.DJoueur j0 = Donnees.de(p.getUUID());
             Defs.Quete premiere = prochaine(j0, j0.pnj(def.id), def);
@@ -282,7 +284,7 @@ final class Dialogues {
             // revient d'elle-même dès que ses points existent (la suite est relue depuis le début)
             if (!Moteur.prete(q)) {
                 if (PAS_PRETES.add(def.id + ":" + q.id)) {
-                    LOG.warn("[heraliz_quetes] quête « {} » de {} sautée : ses points de quête ne sont pas tous posés (/quete baguette)",
+                    LOG.warn("[heraliz_quetes] quête « {} » de {} sautée : ses points de quête (/quete baguette) ou sa salle à carte (/salle creer) manquent",
                             q.id, def.id);
                 }
                 continue;

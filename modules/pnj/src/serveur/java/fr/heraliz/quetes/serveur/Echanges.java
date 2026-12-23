@@ -56,7 +56,6 @@ final class Echanges {
         return Marchands.objet(new Defs.ArticleDef(e.recu(), e.nbtRecu(), 0), 1);
     }
 
-    /** Objet qui ne s'échange jamais : à vie, prêté par un match, camo à vie, objet de quête, registre du marchand. */
     /**
      * Sac à dos qui contient quelque chose (liste « Items » de l'objet, écrite à chaque changement) : jamais vendu,
      * recyclé ni échangé, son contenu disparaîtrait avec lui (25/10).
@@ -70,6 +69,7 @@ final class Echanges {
         return false;
     }
 
+    /** Objet qui ne s'échange jamais : à vie, prêté par un match, camo à vie, objet de quête, registre du marchand. */
     static boolean interdit(ItemStack s) {
         if (s.isEmpty()) return false;
         if (sacPlein(s)) return true;

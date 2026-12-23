@@ -10,6 +10,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraftforge.event.entity.player.EntityItemPickupEvent;
 import net.minecraftforge.registries.ForgeRegistries;
 
@@ -156,9 +158,31 @@ final class SaisonQuetes {
     private static final Set<UUID> TABLE = new HashSet<>();
     /** Armes au sol déjà comptées (identifiant de l'objet au sol) : l'évènement revient à chaque tick où on la touche. */
     private static final Set<UUID> COMPTEES = new java.util.LinkedHashSet<>();
+    /** Objets au sol posés par la table -> leur artisan (les derniers seulement : ramassés au tick suivant). */
+    private static final Map<UUID, UUID> ARTISANS = new java.util.LinkedHashMap<>();
 
     static void oublier(UUID u) {
         TABLE.remove(u);
+    }
+
+    /**
+     * Objet que la Table d'armurier vient de poser aux pieds de l'artisan : réservé à lui (audit du 23/12). TaCZ et TaCZ
+     * Addon le posent sans délai et sans propriétaire : à la table du spawn, partagée par tout le serveur, un joueur collé à
+     * l'artisan pouvait ramasser l'arme ou les munitions avant lui (et toucher ses points de saison). Reconnu à sa place
+     * exacte (celle du joueur dont la table est ouverte) et à son délai nul (un objet jeté attend 40 ticks, celui d'un bloc
+     * 10). Inventaire plein : il attend l'artisan au sol, les autres ne peuvent pas le prendre.
+     */
+    static void poseParTable(EntityJoinLevelEvent e) {
+        if (TABLE.isEmpty() || e.getLevel().isClientSide() || e.loadedFromDisk()
+                || !(e.getEntity() instanceof ItemEntity sol) || sol.hasPickUpDelay()) return;
+        for (Player j : e.getLevel().players()) {
+            if (j.getX() != sol.getX() || j.getZ() != sol.getZ()) continue;
+            if (!TABLE.contains(j.getUUID()) && !Ponts.tableArmes(j)) continue;
+            sol.setTarget(j.getUUID());
+            ARTISANS.put(sol.getUUID(), j.getUUID());
+            if (ARTISANS.size() > 64) ARTISANS.remove(ARTISANS.keySet().iterator().next());
+            return;
+        }
     }
 
     /**
@@ -178,6 +202,8 @@ final class SaisonQuetes {
         ItemEntity sol = e.getItem();
         ItemStack s = sol.getItem();
         if (s.isEmpty() || sol.getAge() >= AGE_FABRIQUEE || Ponts.gunId(s) == null || Ponts.couteau(s)) return;
+        UUID artisan = ARTISANS.get(sol.getUUID());
+        if (artisan != null && !artisan.equals(p.getUUID())) return;   // touchée par un voisin de table : pas la sienne
         if (!COMPTEES.add(sol.getUUID())) return;
         if (COMPTEES.size() > 256) COMPTEES.remove(COMPTEES.iterator().next());
         int r = Ponts.rarete(s);

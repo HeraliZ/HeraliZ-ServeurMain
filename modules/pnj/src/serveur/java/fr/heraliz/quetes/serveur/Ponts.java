@@ -124,6 +124,33 @@ final class Ponts {
         }
     }
 
+    /**
+     * Au moins une salle à carte de cette couleur (« verte », « bleue », « rouge ») existe (HeraliZ Bunker, {@code /salle
+     * creer}) ; lu dans ce que la liste des salles de chaque monde sauvegarde ({@code SallesMonde.get(monde).save}), seulement
+     * quand un joueur demande une quête et au démarrage. Faux sans HeraliZ Bunker (« entrer dans une salle » ne se valide
+     * alors jamais) ; vrai si on ne peut pas le savoir : la quête reste proposée.
+     */
+    static boolean salleExiste(String couleur) {
+        if (Moteur.serveur == null) return true;
+        try {
+            Method liste = Class.forName("fr.heralisz.bunker.serveur.salle.SallesMonde").getMethod("get", net.minecraft.server.level.ServerLevel.class);
+            for (net.minecraft.server.level.ServerLevel l : Moteur.serveur.getAllLevels()) {
+                if (!(liste.invoke(null, l) instanceof net.minecraft.world.level.saveddata.SavedData salles)) return true;
+                for (Tag x : salles.save(new CompoundTag()).getList("Salles", Tag.TAG_COMPOUND)) {
+                    String niveau = x instanceof CompoundTag c ? c.getString("Niveau") : "";
+                    // mêmes couleurs que SallesMonde.couleurIci
+                    if (couleur.equals(niveau.equals("GREEN") ? "verte" : niveau.equals("BLUE") ? "bleue" : "rouge")) return true;
+                }
+            }
+            return false;
+        } catch (ClassNotFoundException ex) {
+            return false;
+        } catch (ReflectiveOperationException | LinkageError | RuntimeException ex) {
+            LOG.warn("[heraliz_quetes] liste des salles à carte illisible ({})", ex.toString());
+            return true;
+        }
+    }
+
     /** Niveau (0 : dehors) de la zone dangereuse de ce genre (« gaz », « radiation », « froid ») en ce point de la carte. */
     static float zoneDanger(String genre, net.minecraft.core.BlockPos pos) {
         if (!zoneCherchee) {
@@ -676,7 +703,6 @@ final class Ponts {
         }
     }
 
-    /** Ouvre la fiche technique des bases de CRac (/base info) chez le joueur ; false si impossible. */
     private static Method hdvOuvrir;
 
     /** Hôtel des ventes de HeraliZ Grades ({@code HdvApi.ouvrir}, par réflexion) ; sans le mod : rien. */
@@ -700,6 +726,7 @@ final class Ponts {
         }
     }
 
+    /** Ouvre la fiche technique des bases de CRac (/base info) chez le joueur ; false si impossible. */
     static boolean tutoFiche(ServerPlayer p) {
         if (!tuto() || tutoFiche == null) return false;
         try {

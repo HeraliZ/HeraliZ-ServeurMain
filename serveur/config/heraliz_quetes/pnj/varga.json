@@ -121,9 +121,9 @@
         "ru": "Как вернуться на спавн?"
       },
       "reponse": {
-        "fr": "Par une zone d'extraction. Sur la carte, plusieurs zones sont ouvertes en même temps et changent toutes les heures : tape /extractions ou ouvre ta carte (M) pour les voir. Tiens la zone jusqu'au bout et tu reviens au spawn avec tout ce que tu portes.",
-        "en": "Through an extraction zone. On the map, several zones are open at the same time and they all change every hour: type /extractions or open your map (M) to see them. Hold the zone until the end and you come back to spawn with everything you carry.",
-        "ru": "Через зону эвакуации. На карте открыто сразу несколько зон, и каждый час они меняются: набери /extractions или открой карту (M), чтобы их увидеть. Удержи зону до конца — и вернёшься на спавн со всем, что при тебе."
+        "fr": "Par une zone d'extraction. Sur la carte, plusieurs zones sont ouvertes en même temps et changent toutes les 30 minutes : tape /extractions ou ouvre ta carte (M) pour les voir. Tiens la zone jusqu'au bout et tu reviens au spawn avec tout ce que tu portes.",
+        "en": "Through an extraction zone. On the map, several zones are open at the same time and they all change every 30 minutes: type /extractions or open your map (M) to see them. Hold the zone until the end and you come back to spawn with everything you carry.",
+        "ru": "Через зону эвакуации. На карте открыто сразу несколько зон, и каждые 30 минут они меняются: набери /extractions или открой карту (M), чтобы их увидеть. Удержи зону до конца — и вернёшься на спавн со всем, что при тебе."
       }
     },
     {
@@ -1430,9 +1430,9 @@
       },
       "difficulte": 4,
       "demande": {
-        "fr": "L'aviation ne répond plus. Va fouiller 5 conteneurs militaires T6 (aérodrome) et récupère leur matériel.",
-        "en": "The air force isn't answering. Go search 5 T6 military containers (airfield) and recover their gear.",
-        "ru": "Авиация не отвечает. Обыщи 5 военных контейнеров T6 (аэродром) и забери снаряжение."
+        "fr": "L'aviation ne répond plus. Va fouiller 5 conteneurs militaires T6 (île arctique au nord, plateforme pétrolière à l'ouest) et récupère leur matériel.",
+        "en": "The air force isn't answering. Go search 5 T6 military containers (Arctic island in the north, oil platform in the west) and recover their gear.",
+        "ru": "Авиация не отвечает. Обыщи 5 военных контейнеров T6 (арктический остров на севере, нефтяная платформа на западе) и забери снаряжение."
       },
       "fin": {
         "fr": "Avec ça, on se passera d'eux.",
