@@ -253,7 +253,7 @@
     {"attendre": 8},
     {"appui": "key.use", "ticks": 2},
     {"attendre": 25},
-    {"touche": "key.backpack"},
+    {"appui": "key.backpack", "ticks": 3},
     {"attendre": 50},
     {"capture": "k50_sac"},
     {"fermer": true},
