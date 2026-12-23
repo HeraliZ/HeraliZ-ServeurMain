@@ -187,7 +187,9 @@ public final class CombatService {
         }
         MinecraftServer s = p.getServer();
         String nom = p.getGameProfile().getName();
-        boolean serveurArrete = arret || s == null || !s.isRunning();
+        // 23/12 (audit) : serveur qui plante : Minecraft sort de sa boucle sans ServerStoppingEvent et isRunning() reste vrai,
+        // puis il deconnecte tout le monde. isStopped() est deja vrai a ce moment-la : un plantage ne tue plus personne
+        boolean serveurArrete = arret || s == null || !s.isRunning() || s.isStopped();
         // 19/11 (audit) : jamais dans le monde du spawn, sans PvP (un joueur extrait sous le feu y arrivait encore tague :
         // mort et corps pillable au spawn s'il quittait le jeu juste apres)
         boolean auSpawn = MONDE_SPAWN.equals(p.level().dimension().location());
