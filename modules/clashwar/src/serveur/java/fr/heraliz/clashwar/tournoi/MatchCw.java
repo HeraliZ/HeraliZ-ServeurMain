@@ -735,7 +735,10 @@ public final class MatchCw extends Partie {
         if (rencontre.tour == dernier) return Component.translatable("clashwar.fin.suite.podium");
         if (e == null) return Component.translatable("clashwar.fin.suite.qualifie", gagnante.nom());
         if (e != gagnante) {
-            boolean demi = rencontre.tour == dernier - 1 && tab.troisieme() != null;
+            // 23/12 (audit d'ouverture) : trois équipes, l'autre demi-finale est une exemption : 3e sans jouer (Tableau.avancer),
+            // le panneau annonçait pourtant « Prochain match : match pour la 3e place »
+            boolean demi = rencontre.tour == dernier - 1 && tab.troisieme() != null
+                    && tab.tour(rencontre.tour).get(1 - rencontre.index).statut != Tableau.Statut.EXEMPT;
             return Component.translatable(demi ? "clashwar.fin.suite.troisieme" : "clashwar.fin.suite.elimine");
         }
         Tableau.Rencontre suivante = tab.tour(rencontre.tour + 1).get(rencontre.index / 2);

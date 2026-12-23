@@ -109,6 +109,7 @@
   "clashwar.cmd.mur_viser": "Наведитесь на вертикальную стену.",
   "clashwar.cmd.recharge": "Настройки ClashWar перезагружены.",
   "clashwar.cmd.rien": "Нет подходящего ClashWar.",
+  "clashwar.cmd.format": "Неизвестный формат: 1v1, 2v2, 3v3 или 4v4. Ничего не открыто.",
   "clashwar.ecran.eliminee": "Выбыла",
   "clashwar.ecran.fermer": "Закрыть",
   "clashwar.ecran.tableau": "Турнирная сетка",

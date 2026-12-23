@@ -772,7 +772,9 @@ public final class DownedManagerServeur {
       endAction(p, true);
       DownedState s = get(p);
       if (s != null) {
-         boolean shuttingDown = p.server == null || !p.server.isRunning();
+         // 23/12 (audit d'ouverture) : serveur qui plante : isRunning() reste vrai quand Minecraft déconnecte tout le monde, mais
+         // isStopped() est déjà vrai ; sans lui, un plantage tuait les joueurs à terre (même correction que le combat du noyau)
+         boolean shuttingDown = p.server == null || !p.server.isRunning() || p.server.isStopped();
          if (!shuttingDown && (Boolean)ReanimationConfig.DIE_ON_DISCONNECT.get()) {
             kill(s, DISCONNECT);
          } else {

@@ -109,6 +109,7 @@
   "clashwar.cmd.mur_viser": "Visez une paroi verticale.",
   "clashwar.cmd.recharge": "Réglages du ClashWar relus.",
   "clashwar.cmd.rien": "Aucun ClashWar concerné.",
+  "clashwar.cmd.format": "Format inconnu : 1v1, 2v2, 3v3 ou 4v4. Rien n'est ouvert.",
   "clashwar.ecran.eliminee": "Éliminée",
   "clashwar.ecran.fermer": "Fermer",
   "clashwar.ecran.tableau": "Tableau du tournoi",
