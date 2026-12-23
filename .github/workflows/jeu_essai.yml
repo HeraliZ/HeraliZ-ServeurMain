@@ -1,0 +1,138 @@
+# Vrai jeu automatique (23/12, audit avant l'ouverture) : un VRAI serveur HeraliZ (Mohist de la Release « base-serveur »,
+# nos mods, plugins et réglages de la branche, la vraie carte de la Release « carte-loot ») et un VRAI client Minecraft
+# (Forge 47.4.0 et exactement les mods du launcher) sur une machine de GitHub, sans carte graphique (Xvfb et Mesa). Le
+# client joue un script comme un joueur SANS droits d'opérateur et fait des captures (outils/jeu_essai.py,
+# outils/capture/scripts/ci_*.json). Rien n'est envoyé au Ptero ni au site : AUCUN secret, tout est jeté après.
+# Résultat : artefact « jeu-captures » (images, journal du script, journaux du serveur et du client).
+# Lancement : « Run workflow », ou un envoi sur une branche de travail (jamais main) qui change ce fichier, l'outil, un
+# script ci_*.json ou un pack d'images d'essai (outils/capture/packs/).
+name: Vrai jeu automatique
+
+on:
+  workflow_dispatch:
+    inputs:
+      script:
+        description: "Script joué (outils/capture/scripts/)"
+        type: string
+        default: "ci_ouverture.json"
+      taille:
+        description: "Taille de la fenêtre du jeu"
+        type: string
+        default: "1920x1080"
+  push:
+    branches-ignore: [main]
+    paths:
+      - ".github/workflows/jeu_essai.yml"
+      - "outils/jeu_essai.py"
+      - "outils/capture/scripts/ci_*.json"
+      - "outils/capture/packs/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: jeu-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  jeu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      PYTHONIOENCODING: utf-8
+      ESSAI: ${{ github.workspace }}/_banc
+      LANCEUR: ${{ github.workspace }}/_jeu/lanceur
+      SCRIPT: ${{ inputs.script || 'ci_ouverture.json' }}
+      TAILLE: ${{ inputs.taille || '1920x1080' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Caches de Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('settings.gradle', 'build.gradle', 'gradle.properties', 'gradle/*.gradle', 'modules/*/build.gradle') }}
+          restore-keys: gradle-
+
+      - name: Jars déjà fabriqués (cache)
+        uses: actions/cache@v4
+        with:
+          path: modules/*/build/libs
+          key: jars-${{ github.sha }}
+          restore-keys: jars-
+
+      - name: Fabriquer les mods modifiés (HeraliZ Capture compris)
+        timeout-minutes: 75
+        run: python outils/sans_secrets.py python outils/construire.py --si-change
+
+      - name: Bibliothèques de Mohist (cache)
+        uses: actions/cache/restore@v4
+        with:
+          path: _banc/libraries
+          key: mohist-libs-${{ hashFiles('serveur/mohist.sha256') }}
+
+      - name: Mohist et la carte (Releases « base-serveur » et « carte-loot »)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$ESSAI" _jeu
+          JAR=$(cut -d' ' -f3 serveur/mohist.sha256)
+          gh release download base-serveur --pattern "$JAR" --dir "$ESSAI" --clobber
+          (cd "$ESSAI" && sha256sum -c "$GITHUB_WORKSPACE/serveur/mohist.sha256")
+          gh release download carte-loot --pattern "*.zip" --output _jeu/carte.zip --clobber
+
+      - name: Minecraft et Forge des joueurs (cache)
+        id: lanceur
+        uses: actions/cache/restore@v4
+        with:
+          path: _jeu/lanceur
+          key: jeu-1.20.1-47.4.0-v1
+
+      - name: Écran virtuel et rendu sans carte graphique
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 libgl1 libopenal1 libflite1 mesa-utils > /dev/null
+          pip install -q pillow
+          xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX" glxinfo -B | grep -E "renderer|core profile version" || true
+          echo "Machine : $(nproc) cœurs, $(free -m | awk '/^Mem:/{print $2}') Mo de mémoire"
+
+      - name: Minecraft 1.20.1 et Forge 47.4.0 (client)
+        run: python outils/sans_secrets.py python outils/jeu_essai.py client "$LANCEUR"
+
+      - name: Garder Minecraft et Forge pour la prochaine fois
+        if: steps.lanceur.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: _jeu/lanceur
+          key: jeu-1.20.1-47.4.0-v1
+
+      - name: Jouer le script
+        timeout-minutes: 70
+        run: |
+          S=$(basename "$SCRIPT")
+          xvfb-run -a -s "-screen 0 1920x1080x24 +extension GLX +render -noreset" \
+            python outils/sans_secrets.py python outils/jeu_essai.py jouer "$ESSAI" "$LANCEUR" "outils/capture/scripts/$S" \
+            --carte _jeu/carte.zip --taille "$TAILLE" --rapport "$RUNNER_TEMP/jeu"
+
+      - name: Garder les captures et les journaux
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jeu-captures
+          path: ${{ runner.temp }}/jeu
+          retention-days: 7
+          if-no-files-found: warn

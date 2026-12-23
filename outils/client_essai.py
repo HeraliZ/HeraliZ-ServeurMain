@@ -24,6 +24,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import chemins  # noqa: E402
 
+# 23/12 : aussi sous Linux (vrai jeu automatique de GitHub, outils/jeu_essai.py)
+SYSTEME = "windows" if os.name == "nt" else "linux"
 COPIER = ("config", "defaultconfigs", "resourcepacks", "tacz", "emotes", "options.txt", "servers.dat")
 
 
@@ -99,7 +101,7 @@ def regles_ok(regles):
     ok = False
     for r in regles:
         os_ = r.get("os", {})
-        vaut = (not os_ or os_.get("name") in (None, "windows")) and not r.get("features")
+        vaut = (not os_ or os_.get("name") in (None, SYSTEME)) and not r.get("features")
         if vaut:
             ok = r["action"] == "allow"
     return ok
@@ -130,12 +132,14 @@ def commande(dossier, version, pseudo, memoire, taille, serveur):
         p = libdir / chemin_lib(lib)
         if p.exists():
             cp.append(str(p))
-    cp.append(str(inst / "versions" / version / (version + ".jar")))
+    jar = inst / "versions" / version / (version + ".jar")   # posé par CurseForge ; pas par l'installeur de Forge
+    if jar.exists():
+        cp.append(str(jar))
     natives = dossier / "natives"
     natives.mkdir(exist_ok=True)
     larg, haut = taille.split("x")
-    val = {"library_directory": str(libdir), "classpath_separator": ";", "version_name": version, "natives_directory": str(natives),
-           "launcher_name": "heraliz-essai", "launcher_version": "1", "classpath": ";".join(cp), "auth_player_name": pseudo,
+    val = {"library_directory": str(libdir), "classpath_separator": os.pathsep, "version_name": version, "natives_directory": str(natives),
+           "launcher_name": "heraliz-essai", "launcher_version": "1", "classpath": os.pathsep.join(cp), "auth_player_name": pseudo,
            "game_directory": str(dossier), "assets_root": str(inst / "assets"), "assets_index_name": parent["assetIndex"]["id"],
            "auth_uuid": uuid_hors_ligne(pseudo), "auth_access_token": "0", "clientid": "0", "auth_xuid": "0", "user_type": "legacy",
            "version_type": "release"}

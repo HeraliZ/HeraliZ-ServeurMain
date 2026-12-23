@@ -17,6 +17,7 @@ __pycache__/
 /_serveur_local/
 /_banc/
 /_essai/
+/_jeu/
 /libs/*.tmp
 outils/chemins_local.json
 outils/noms_interdits.txt

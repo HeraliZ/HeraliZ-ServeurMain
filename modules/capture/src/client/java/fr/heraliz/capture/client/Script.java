@@ -8,15 +8,21 @@ import com.mojang.logging.LogUtils;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.client.event.ClientChatReceivedEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.registries.ForgeRegistries;
 import org.slf4j.Logger;
@@ -29,6 +35,7 @@ import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * Lecteur du script {@code <jeu>/capture/script.json} : {@code {"depart": ticks après l'entrée dans le monde, "etapes": [...]}}.
@@ -47,6 +54,14 @@ import java.util.Locale;
  *     "rotation": 0}} : pièce choisie dans la roue du plan de construction ;</li>
  *     <li>{@code {"attendre": 40}} ; {@code {"attendre_ecran": "EcranBoutique", "max": 100}} : jusqu'à ce que l'écran ouvert
  *     ait ce nom de classe ;</li>
+ *     <li>(23/12, vrai jeu automatique de GitHub : {@code outils/jeu_essai.py}) {@code {"console": "tp @j 0 80 0"}} : commande
+ *     tapée dans la console du serveur d'essai ({@code @j} = le joueur) par l'outil, qui lit cette ligne du journal ;
+ *     {@code {"cacher_hud": true}} ; {@code {"case": 2}} : case de la barre d'objets (0 à 8) ; {@code {"fov": 70}} ;
+ *     {@code {"profil": "qualite"}} : profil graphique de HeraliZ Interface ; {@code {"packs": ["file/essai"]}} : packs de
+ *     ressources ajoutés (liste vide : ceux de départ) ; {@code {"vise": "nom"}} : ce que vise le joueur ; {@code {"lire":
+ *     [x, y, z]}} : bloc vu par le joueur à cet endroit ; {@code {"ips": "nom"}} : images par seconde ;
+ *     {@code {"widgets": true}} : boutons et champs de l'écran ouvert dans le journal ; {@code {"bouton": "Créer"}} : clic sur
+ *     le bouton qui porte ce texte ; {@code {"champ": 0, "valeur": "TST"}} : texte tapé dans le n-ième champ de saisie ;</li>
  *     <li>{@code {"capture": "nom"}} : image {@code screenshots/nom.png} et une ligne dans {@code capture/journal.txt} (classe
  *     de l'écran ouvert) ; {@code {"fermer": true}} ; {@code {"fin": true}} : le jeu se ferme.</li>
  * </ul>
@@ -62,6 +77,8 @@ final class Script {
     private static final List<KeyMapping> tenues = new ArrayList<>();
     private static int tenueTicks;
     private static String ecranAttendu;
+    private static CompletableFuture<Void> rechargement;
+    private static List<String> packsDepart;
 
     static void tick(TickEvent.ClientTickEvent e) {
         if (e.phase != TickEvent.Phase.END) return;
@@ -69,6 +86,11 @@ final class Script {
         if (!charge) charger(mc);
         if (etapes == null || index >= etapes.size() || mc.player == null || mc.level == null) return;
         if (++dansLeMonde < depart) return;
+        if (rechargement != null) {
+            // textures en cours de rechargement (étape « packs »)
+            if (!rechargement.isDone() || mc.getOverlay() != null) return;
+            rechargement = null;
+        }
         if (!tenues.isEmpty() && --tenueTicks <= 0) {
             for (KeyMapping k : tenues) k.setDown(false);
             tenues.clear();
@@ -185,6 +207,37 @@ final class Script {
             String nom = o.get("capture").getAsString().replaceAll("[^a-zA-Z0-9_-]", "_");
             Screenshot.grab(mc.gameDirectory, nom + ".png", mc.getMainRenderTarget(), c -> { });
             journal(mc, "capture " + nom + " : " + nomEcran(mc.screen));
+        } else if (o.has("console")) {
+            journal(mc, "console> " + o.get("console").getAsString());
+        } else if (o.has("cacher_hud")) {
+            mc.options.hideGui = o.get("cacher_hud").getAsBoolean();
+        } else if (o.has("case")) {
+            mc.player.getInventory().selected = Math.floorMod(o.get("case").getAsInt(), 9);
+        } else if (o.has("fov")) {
+            mc.options.fov().set(o.get("fov").getAsInt());
+        } else if (o.has("profil")) {
+            profil(mc, o.get("profil").getAsString());
+        } else if (o.has("packs")) {
+            packs(mc, o.getAsJsonArray("packs"));
+        } else if (o.has("vise")) {
+            journal(mc, "vise " + o.get("vise").getAsString() + " : " + vise(mc));
+        } else if (o.has("lire")) {
+            JsonArray a = o.getAsJsonArray("lire");
+            BlockPos ici = mc.player.blockPosition();
+            BlockPos p = new BlockPos(coord(a.get(0), ici.getX()), coord(a.get(1), ici.getY()), coord(a.get(2), ici.getZ()));
+            journal(mc, "bloc " + p.toShortString() + " : " + mc.level.getBlockState(p));
+        } else if (o.has("bouton")) {
+            bouton(mc, o.get("bouton").getAsString());
+        } else if (o.has("champ")) {
+            champ(mc, o.get("champ").getAsInt(), o.has("valeur") ? o.get("valeur").getAsString() : "");
+        } else if (o.has("widgets")) {
+            if (mc.screen == null) journal(mc, "widgets : aucun écran");
+            else for (AbstractWidget w : widgets(mc.screen)) {
+                journal(mc, "widget " + w.getClass().getSimpleName() + " [" + w.getMessage().getString() + "] " + w.getX() + "," + w.getY()
+                    + " " + w.getWidth() + "x" + w.getHeight() + (w.active ? "" : " inactif") + (w.visible ? "" : " caché"));
+            }
+        } else if (o.has("ips")) {
+            journal(mc, "ips " + o.get("ips").getAsString() + " : " + mc.fpsString);
         } else if (o.has("fermer")) {
             if (mc.screen instanceof AbstractContainerScreen<?>) mc.player.closeContainer();
             else mc.setScreen(null);
@@ -192,6 +245,99 @@ final class Script {
             journal(mc, "fin du script");
             mc.stop();
         }
+    }
+
+    /** Messages du chat reçus (refus, réponses des commandes) : dans le journal de la capture. */
+    static void chat(ClientChatReceivedEvent e) {
+        Minecraft mc = Minecraft.getInstance();
+        if (etapes != null) journal(mc, "chat< " + e.getMessage().getString().replace('\n', ' '));
+    }
+
+    /** Profil graphique de HeraliZ Interface (performance, equilibre, qualite), mipmaps comprises. */
+    private static void profil(Minecraft mc, String nom) {
+        try {
+            Class<?> q = Class.forName("fr.heraliz.interfaces.client.Qualite");
+            Class<?> p = Class.forName("fr.heraliz.interfaces.client.Qualite$Profil");
+            for (Object x : p.getEnumConstants()) {
+                if (((Enum<?>) x).name().equalsIgnoreCase(nom)) {
+                    q.getMethod("appliquer", p).invoke(null, x);
+                    q.getMethod("appliquerMipmaps").invoke(null);
+                    return;
+                }
+            }
+            journal(mc, "profil inconnu : " + nom);
+        } catch (ReflectiveOperationException ex) {
+            journal(mc, "profil impossible : " + ex);
+        }
+    }
+
+    /** Packs de ressources du dossier resourcepacks/ ajoutés par-dessus ceux de départ ; l'étape suivante attend la fin. */
+    private static void packs(Minecraft mc, JsonArray noms) {
+        PackRepository depot = mc.getResourcePackRepository();
+        if (packsDepart == null) packsDepart = new ArrayList<>(depot.getSelectedIds());
+        depot.reload();
+        List<String> ids = new ArrayList<>(packsDepart);
+        for (JsonElement el : noms) {
+            if (depot.isAvailable(el.getAsString())) ids.add(el.getAsString());
+            else journal(mc, "pack absent : " + el.getAsString() + " (vus : " + depot.getAvailableIds() + ")");
+        }
+        depot.setSelected(ids);
+        journal(mc, "packs : " + depot.getSelectedIds());
+        rechargement = mc.reloadResourcePacks();
+    }
+
+    private static List<AbstractWidget> widgets(Screen s) {
+        List<AbstractWidget> l = new ArrayList<>();
+        for (GuiEventListener g : s.children()) if (g instanceof AbstractWidget w) l.add(w);
+        return l;
+    }
+
+    private static void cliquer(Screen s, AbstractWidget w) {
+        double x = w.getX() + w.getWidth() / 2.0, y = w.getY() + w.getHeight() / 2.0;
+        s.mouseMoved(x, y);
+        s.mouseClicked(x, y, 0);
+        s.mouseReleased(x, y, 0);
+    }
+
+    /** Clic sur le premier bouton visible et actif de l'écran dont le texte contient celui-ci. */
+    private static void bouton(Minecraft mc, String texte) {
+        if (mc.screen != null) {
+            for (AbstractWidget w : widgets(mc.screen)) {
+                if (w.visible && w.active && w.getMessage().getString().toLowerCase(Locale.ROOT).contains(texte.toLowerCase(Locale.ROOT))) {
+                    cliquer(mc.screen, w);
+                    return;
+                }
+            }
+        }
+        journal(mc, "bouton introuvable : " + texte + " (écran " + nomEcran(mc.screen) + ")");
+    }
+
+    /** Clic dans le n-ième champ de saisie de l'écran (0 = le premier), puis texte tapé. */
+    private static void champ(Minecraft mc, int n, String valeur) {
+        if (mc.screen != null) {
+            for (AbstractWidget w : widgets(mc.screen)) {
+                boolean saisie = false;
+                for (Class<?> c = w.getClass(); c != null; c = c.getSuperclass()) {
+                    String nom = c.getSimpleName();
+                    saisie |= nom.contains("EditBox") || nom.contains("Field") || nom.contains("Champ");
+                }
+                if (saisie && n-- == 0) {
+                    cliquer(mc.screen, w);
+                    for (char c : valeur.toCharArray()) mc.screen.charTyped(c, 0);
+                    return;
+                }
+            }
+        }
+        journal(mc, "champ de saisie introuvable (écran " + nomEcran(mc.screen) + ")");
+    }
+
+    private static String vise(Minecraft mc) {
+        HitResult h = mc.hitResult;
+        if (h instanceof BlockHitResult b && h.getType() == HitResult.Type.BLOCK) {
+            return "bloc " + b.getBlockPos().toShortString() + " face " + b.getDirection() + " " + mc.level.getBlockState(b.getBlockPos());
+        }
+        if (h instanceof EntityHitResult en) return "entite " + ForgeRegistries.ENTITY_TYPES.getKey(en.getEntity().getType());
+        return "rien";
     }
 
     /** Coordonnée absolue (nombre) ou relative au joueur (« ~2 »). */
