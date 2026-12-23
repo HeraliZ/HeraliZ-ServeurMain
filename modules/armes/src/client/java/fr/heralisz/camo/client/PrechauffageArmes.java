@@ -2,24 +2,33 @@ package fr.heralisz.camo.client;
 
 import com.tacz.guns.api.TimelessAPI;
 import com.tacz.guns.api.item.IGun;
+import com.tacz.guns.client.model.BedrockGunModel;
+import com.tacz.guns.client.resource.ClientAssetLoadDispatcher;
 import com.tacz.guns.client.resource.ClientIndexManager;
 import com.tacz.guns.client.resource.GunDisplayInstance;
+import com.tacz.guns.client.resource.index.ClientAmmoIndex;
+import com.tacz.guns.client.resource.index.ClientAttachmentIndex;
 import com.tacz.guns.config.client.ResourceConfig;
 import fr.heralisz.camo.HeraliszCamo;
+import fr.heraliz.noyau.client.TexturesDAvance;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import org.apache.commons.lang3.tuple.Pair;
 
 import javax.annotation.Nullable;
 import java.lang.reflect.Field;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * Préchauffage en fond des modèles des armes TaCZ (audit des images par seconde du 19/11, point 4).
@@ -32,13 +41,17 @@ import java.util.Map;
  * dans son propre fil, « tacz-client-asset-preload »), jar intact :
  * <ul>
  *     <li>d'abord les armes tenues par les autres joueurs présents (relevé toutes les 10 ticks) ;</li>
- *     <li>puis toutes les armes, une à la fois : leur LOD (petit), et le modèle complet de celles qui n'en ont pas.</li>
+ *     <li>puis toutes les armes, une à la fois : leur LOD (petit), et le modèle complet de celles qui n'en ont pas ;</li>
+ *     <li>puis (23/12) les accessoires montés sur les armes et les douilles : TaCZ ne prépare que ceux rangés dans
+ *     l'inventaire du joueur, les autres étaient lus au premier regard ou au premier tir (jusqu'à 20 ms chacun) ;</li>
+ *     <li>et (23/12) les armes d'un conteneur ouvert (corps, coffre) : prise en main tout de suite, une arme jamais vue
+ *     figeait l'image 15 à 100 ms ; les textures des armes en main sont décodées en fond ({@link TexturesDAvance}).</li>
  * </ul>
  * Une seule demande à la fois, la suivante quand elle est finie, et rien tant que l'arme en main du joueur n'est pas
  * prête : le fil de TaCZ reste libre pour ses propres préchauffages. Rien si le chargement à la demande de TaCZ est coupé
  * (EnableLazyClientAssetLoad, tacz-client.toml : ses warmUp chargeraient alors tout de suite, ici même). Mémoire : les
- * modèles lus restent jusqu'au rechargement des ressources (≈ 40 Mo de Java pour toutes les armes). Rien n'est créé à
- * chaque tick en dehors des relevés.
+ * modèles lus restent jusqu'au rechargement des ressources (≈ 60 Mo de Java pour toutes les armes, 30 pour les accessoires).
+ * Rien n'est créé à chaque tick en dehors des relevés.
  */
 @Mod.EventBusSubscriber(modid = HeraliszCamo.MODID, value = Dist.CLIENT)
 public final class PrechauffageArmes {
@@ -55,6 +68,12 @@ public final class PrechauffageArmes {
    private static ResourceLocation[] cles = new ResourceLocation[0];
    private static GunDisplayInstance[] armes = new GunDisplayInstance[0];
    private static int suivante;
+   /** Accessoires et munitions (ClientAttachmentIndex, ClientAmmoIndex), préparés après les armes, et le dernier demandé. */
+   private static Object[] petits = new Object[0];
+   private static int petitSuivant;
+   @Nullable
+   private static CompletableFuture<Void> petitEnCours;
+   private static final Runnable RIEN = () -> {};
    @Nullable
    private static GunDisplayInstance enCours;
    private static boolean enCoursModele;
@@ -84,13 +103,46 @@ public final class PrechauffageArmes {
       if (!pret(mc.player.getMainHandItem())) return;
       if (++tour % RELEVE == 0) {
          for (AbstractClientPlayer p : mc.level.players()) {
-            if (p != mc.player && (demander(p.getMainHandItem()) || demander(p.getOffhandItem()))) return;
+            if (p == mc.player) continue;
+            texture(p.getMainHandItem(), false);
+            if (demander(p.getMainHandItem()) || demander(p.getOffhandItem())) return;
          }
+         aPortee(mc.player);
          if (copiePerimee()) copier();
       }
       while (suivante < armes.length) {
          if (demander(armes[suivante++])) return;
       }
+      // accessoires et douilles : un à la fois, le suivant quand le fil de TaCZ a fini le précédent
+      if (petitSuivant >= petits.length || (petitEnCours != null && !petitEnCours.isDone())) return;
+      Object o = petits[petitSuivant++];
+      if (o instanceof ClientAttachmentIndex a) a.warmUp();
+      else if (o instanceof ClientAmmoIndex m) m.warmUp();
+      petitEnCours = CompletableFuture.runAsync(RIEN, ClientAssetLoadDispatcher.executor());
+   }
+
+   /** Armes que le joueur peut avoir en main d'un instant à l'autre : sa barre (textures) et le conteneur ouvert. */
+   private static void aPortee(LocalPlayer joueur) {
+      for (int i = 0; i < 9; i++) texture(joueur.getInventory().getItem(i), true);
+      if (joueur.containerMenu == joueur.inventoryMenu) return;
+      for (Slot s : joueur.containerMenu.slots) {
+         if (s.container == joueur.getInventory() || !(s.getItem().getItem() instanceof IGun)) continue;
+         ClientIndexManager.warmUpItemModel(s.getItem());
+         texture(s.getItem(), true);
+      }
+   }
+
+   /**
+    * Fait décoder en fond la texture de cette arme, une fois son modèle lu : la complète pour le joueur ({@code complete}),
+    * celle de la version allégée quand il y en a une pour les autres.
+    */
+   private static void texture(ItemStack stack, boolean complete) {
+      if (stack.isEmpty() || !(stack.getItem() instanceof IGun)) return;
+      GunDisplayInstance d = TimelessAPI.getGunDisplay(stack).orElse(null);
+      if (d == null) return;
+      Pair<BedrockGunModel, ResourceLocation> lod = !complete && lu(LOD, d) ? d.getLodModel() : null;
+      if (lod != null) TexturesDAvance.demander(lod.getRight());
+      else if (lu(MODELE, d) && d.getModelTexture() != null) TexturesDAvance.demander(d.getModelTexture());
    }
 
    /** Vrai si une demande vient d'être faite pour cette arme. */
@@ -156,6 +208,12 @@ public final class PrechauffageArmes {
       cles = c;
       armes = a;
       suivante = 0;
+      Object[] p = new Object[ClientIndexManager.ATTACHMENT_INDEX.size() + ClientIndexManager.AMMO_INDEX.size()];
+      int n = 0;
+      for (ClientAttachmentIndex x : ClientIndexManager.ATTACHMENT_INDEX.values()) p[n++] = x;
+      for (ClientAmmoIndex x : ClientIndexManager.AMMO_INDEX.values()) p[n++] = x;
+      petits = p;
+      petitSuivant = 0;
    }
 
    private static void oublier() {
@@ -163,6 +221,9 @@ public final class PrechauffageArmes {
       cles = new ResourceLocation[0];
       armes = new GunDisplayInstance[0];
       suivante = 0;
+      petits = new Object[0];
+      petitSuivant = 0;
+      petitEnCours = null;
    }
 
    /** Chargement à la demande de TaCZ (sinon ses warmUp chargent tout de suite, sur le fil qui les appelle). */

@@ -2,7 +2,7 @@
   "weight": 0.28,
   "ads_addend": -0.03,
   "recoil_modifier": {
-    "pitch": -0.25,
+    "pitch": -0.15,
     "yaw": -0.3
   }
 }

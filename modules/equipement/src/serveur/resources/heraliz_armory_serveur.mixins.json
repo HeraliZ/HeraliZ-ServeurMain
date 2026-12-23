@@ -6,7 +6,9 @@
   "mixins": [
     "TaczHitboxCibleMixin",
     "GeckolibMessagesMixin",
-    "CuriosContenuPorteurMixin"
+    "CuriosContenuPorteurMixin",
+    "TaczAddonCoffresMixin",
+    "TaczAddonTableMixin"
   ],
   "injectors": {
     "defaultRequire": 0

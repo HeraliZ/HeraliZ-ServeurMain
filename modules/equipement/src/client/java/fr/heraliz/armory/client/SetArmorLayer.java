@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import fr.heraliz.armory.armor.PieceDef;
 import fr.heraliz.armory.item.SetArmorItem;
+import fr.heraliz.noyau.client.TexturesDouces;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.Model;
@@ -83,7 +84,7 @@ public class SetArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>> e
     private void renderPiece(PieceDef def, ItemStack stack, EquipmentSlot slot, T entity, PoseStack pose, MultiBufferSource buffers,
                              int light) {
         ArmorModels.Variants v = ArmorModels.INSTANCE.get(def);
-        if (v == null) return;
+        if (v == null || !TexturesDouces.prete(v.texture())) return;
         HumanoidModel<LivingEntity> model = ArmorModels.INSTANCE.modelFor(def, entity);
         getParentModel().copyPropertiesTo((HumanoidModel) model);
         setPartVisibility(model, def.isSuit() ? null : slot);

@@ -44,4 +44,15 @@ public class VectorUtil {
          return distance > maxDistance ? false : angleBetween(view, distanceVector) <= maxAngle || angleBetween(view, positionVector) <= maxAngle;
       }
    }
+
+   /** HeraliZ (23/12) : même calcul pour une boîte (place où l'attaquant voyait la cible, PorteeMelee.boiteVue). */
+   public static boolean isInAngle(Vec3 origin, Vec3 view, AABB box, double maxAngle, double maxDistance) {
+      Vec3 distanceVector = distanceVector(origin, box);
+      double distance = distanceVector.length();
+      if (distance == 0.0) {
+         return true;
+      }
+      return distance <= maxDistance
+         && (angleBetween(view, distanceVector) <= maxAngle || angleBetween(view, box.getCenter().subtract(origin)) <= maxAngle);
+   }
 }

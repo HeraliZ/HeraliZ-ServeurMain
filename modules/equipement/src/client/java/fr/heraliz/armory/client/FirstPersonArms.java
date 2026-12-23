@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import fr.heraliz.armory.HeralizArmory;
 import fr.heraliz.armory.armor.PieceDef;
 import fr.heraliz.armory.item.PieceItem;
+import fr.heraliz.noyau.client.TexturesDouces;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.PlayerModel;
@@ -81,7 +82,7 @@ public final class FirstPersonArms {
     private static void render(PieceDef def, ItemStack item, LivingEntity player, boolean right, ModelPart pose, PoseStack stack,
                                MultiBufferSource buffers, int light) {
         ArmorModels.Variants v = ArmorModels.INSTANCE.get(def);
-        if (v == null) return;
+        if (v == null || !TexturesDouces.prete(v.texture())) return;
         HumanoidModel<LivingEntity> model = ArmorModels.INSTANCE.modelFor(def, player);
         ModelPart arm = right ? model.rightArm : model.leftArm;
         arm.copyFrom(pose);

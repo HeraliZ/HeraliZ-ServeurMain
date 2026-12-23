@@ -1,5 +1,7 @@
 package fr.heraliz.tactique.melee;
 
+import com.tacz.guns.config.common.OtherConfig;
+import com.tacz.guns.util.HitboxHelper;
 import fr.heralisz.tactical.api.HeraliszTacticalAPI;
 import fr.heralisz.tactical.api.collision.ITargetFilter;
 import fr.heralisz.tactical.api.item.IMeleeWeapon;
@@ -9,6 +11,7 @@ import fr.heralisz.tactical.item.melee.CombatData;
 import fr.heraliz.tactique.onglets.Couteaux;
 import java.util.List;
 import javax.annotation.Nullable;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
@@ -30,9 +33,15 @@ import net.minecraftforge.common.ForgeConfigSpec;
  *    <li>Tout coup porté avec une de ces armes en main, coup de Minecraft compris, est revérifié par le serveur
  *    ({@link #porteeEnMain}, PorteeMeleeServeur).</li>
  * </ul>
+ * <b>Joueur qui bouge</b> (23/12) : le serveur le juge aussi à la place où l'attaquant le voyait en frappant ({@link #boiteVue}),
+ * comme les balles. Avant : à sa place du moment au serveur, 1,3 à 2,2 blocs plus loin que sur l'écran pour un joueur qui
+ * s'éloigne en courant (30 à 120 ms de ping) ; un couteau à 2 blocs ne le touchait presque jamais, alors que le jeu de
+ * l'attaquant jouait le bruit du coup reçu.
+ * <p>
  * Mesure : des yeux du joueur au point le plus proche de la boîte de la cible, comme le cône de LR et comme l'anticheat
  * Spartan (contrôle « Reach » : 3,3 + au moins 0,3 de marge ; au-delà, il annule le coup et bloque les coups du joueur
- * 3 s). Avec 3, un coup accepté par HeraliZ ne fait jamais réagir Spartan.
+ * 3 s). Avec 3, un coup accepté par HeraliZ ne fait jamais réagir Spartan : sa marge suit aussi le chemin que la cible vient
+ * de faire (ReachCheck, 23/12).
  */
 public final class PorteeMelee {
    /** Réglage par défaut : la portée d'un coup de Minecraft. */
@@ -42,6 +51,13 @@ public final class PorteeMelee {
     * qu'il voyait et l'arrivée du paquet, la cible a pu bouger. 3 + 0,4 reste sous le seuil de Spartan (au moins 3,6).
     */
    public static final double MARGE_SERVEUR = 0.4D;
+   /**
+    * Retard (ticks) de l'image des autres joueurs en plus du ping : position envoyée un tick sur deux, puis rejointe en 3
+    * ticks, 3,4 en moyenne. Avec 3, un coup de couteau sur dix à la limite de sa portée resterait perdu (écarts du réseau).
+    */
+   private static final int RETARD_AFFICHAGE = 4;
+   /** Cible plus loin que cela (blocs) en ce moment : partie pour de bon (téléportée), pas de rattrapage. */
+   private static final double RATTRAPAGE_MAX = 6.0D;
 
    private PorteeMelee() {
    }
@@ -101,10 +117,32 @@ public final class PorteeMelee {
       return Math.min(portee, max());
    }
 
-   /** Distance des yeux de l'attaquant au point le plus proche de la boîte de la cible (0 si les yeux sont dedans). */
+   /**
+    * Boîte d'un joueur à la place où l'attaquant le voyait en frappant (23/12) : celle d'il y a son ping et le retard
+    * d'affichage, gardée par TaCZ pour les balles (HitboxHelper, 0,3 s au plus, {@code ServerHitboxLatencyFix}). Sa boîte
+    * actuelle dans tous les autres cas : chez le joueur, créature, l'un des deux dans un véhicule ou le train (ils y bougent
+    * ensemble), rattrapage de TaCZ coupé.
+    */
+   public static AABB boiteVue(Entity attaquant, Entity cible) {
+      if (attaquant instanceof ServerPlayer a && cible instanceof ServerPlayer c && !a.isPassenger() && !c.isPassenger()
+         && OtherConfig.SERVER_HITBOX_LATENCY_FIX.get()) {
+         return HitboxHelper.getBoundingBox(c, Math.max(0, Mth.floor(a.latency / 50.0D + 0.5D)) + RETARD_AFFICHAGE);
+      }
+      return cible.getBoundingBox();
+   }
+
+   /**
+    * Distance des yeux de l'attaquant au point le plus proche de la boîte de la cible (0 si les yeux sont dedans) ; au
+    * serveur, pour un joueur : la plus courte des deux places, l'actuelle et celle que l'attaquant voyait
+    * ({@link #boiteVue}). Jamais plus sévère que la seule place actuelle.
+    */
    public static double distance(Entity attaquant, Entity cible) {
       Vec3 oeil = attaquant.getEyePosition();
-      AABB boite = cible.getBoundingBox();
+      double actuelle = distance(oeil, cible.getBoundingBox());
+      return actuelle > RATTRAPAGE_MAX ? actuelle : Math.min(actuelle, distance(oeil, boiteVue(attaquant, cible)));
+   }
+
+   private static double distance(Vec3 oeil, AABB boite) {
       double x = Mth.clamp(oeil.x, boite.minX, boite.maxX);
       double y = Mth.clamp(oeil.y, boite.minY, boite.maxY);
       double z = Mth.clamp(oeil.z, boite.minZ, boite.maxZ);

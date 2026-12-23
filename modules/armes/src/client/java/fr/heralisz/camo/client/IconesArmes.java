@@ -510,7 +510,7 @@ public final class IconesArmes {
    }
 
    /** Relève les sommets dessinés par TaCZ (cadrage d'une photo), sans rien envoyer à la carte graphique. */
-   private static final class Cadre implements VertexConsumer {
+   private static final class Cadre implements ReleveSommets {
       private float[] p = new float[3 * 4096];
       private int n;
 

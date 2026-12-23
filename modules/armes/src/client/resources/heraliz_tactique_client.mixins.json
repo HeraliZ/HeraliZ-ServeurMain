@@ -8,6 +8,10 @@
     "LocalPlayerCrawlMixin",
     "LocalPlayerShootCouteauMixin",
     "LocalPlayerAimCouteauMixin",
+    "LocalPlayerSprintTirMixin",
+    "ShootKeyCourseMixin",
+    "LocalPlayerShootCourseMixin",
+    "LocalPlayerReloadCourseMixin",
     "TaczAllongeAnimationMixin",
     "TaczTeteAllongeMixin",
     "PlayerModelTorseAvantMixin",
@@ -22,7 +26,8 @@
     "SonsMonoMixin",
     "TaczBalleArretMixin",
     "TrousDeBalleMixin",
-    "AccessoireEnMainMixin"
+    "AccessoireEnMainMixin",
+    "TaczListesConnexionMixin"
   ],
   "injectors": {
     "defaultRequire": 1

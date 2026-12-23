@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 import fr.heralisz.tactical.util.VectorUtil;
 import fr.heraliz.tactique.melee.PorteeMelee;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.decoration.ArmorStand;
@@ -42,7 +43,10 @@ public class ConeFilter implements ITargetFilter {
 
       for (Entity livingentity : attacker.level().getEntitiesOfClass(Entity.class, area)) {
          boolean flag = !(livingentity instanceof ArmorStand armorStand && armorStand.isMarker());
-         boolean inAngle = VectorUtil.isInAngle(origin, direction, livingentity, halfAngle, range);
+         // HeraliZ (23/12) : au serveur, un joueur est aussi cherché à la place où l'attaquant le voyait (comme les balles)
+         boolean inAngle = VectorUtil.isInAngle(origin, direction, livingentity, halfAngle, range)
+            || livingentity instanceof ServerPlayer
+               && VectorUtil.isInAngle(origin, direction, PorteeMelee.boiteVue(attacker, livingentity), halfAngle, range);
          boolean self = this.excludeSelf && livingentity == attacker;
          boolean see = ITargetFilter.hasLineOfSight(attacker, livingentity);
          if (!self && flag && inAngle && see) {

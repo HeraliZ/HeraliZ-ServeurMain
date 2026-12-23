@@ -69,7 +69,7 @@
   },
   "draw_time": 1.33,
   "put_away_time": 1,
-  "sprint_time": 0.5,
+  "sprint_time": 0.2,
   "aim_time": 0.05,
   "weight": 2.1,
   "movement_speed": {

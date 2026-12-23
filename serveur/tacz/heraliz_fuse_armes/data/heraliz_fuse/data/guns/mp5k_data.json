@@ -21,12 +21,12 @@
   "reload": {
     "type": "magazine",
     "feed": {
-      "empty": 3.25,
-      "tactical": 2
+      "empty": 2.95,
+      "tactical": 1.65
     },
     "cooldown": {
-      "empty": 4.0515,
-      "tactical": 2.25
+      "empty": 3.37,
+      "tactical": 1.95
     }
   },
   "draw_time": 0.6,

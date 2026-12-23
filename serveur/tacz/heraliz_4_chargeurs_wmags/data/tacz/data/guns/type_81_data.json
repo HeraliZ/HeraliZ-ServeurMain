@@ -2,23 +2,23 @@
   "ammo": "tacz:762x39",
   "ammo_amount": 30,
   "extended_mag_ammo_amount": [
-    40,
-    50,
-    60
+    33,
+    36,
+    40
   ],
   "bolt": "closed_bolt",
   "rpm": 630,
   "bullet": {
     "life": 0.75,
     "bullet_amount": 1,
-    "damage": 9,
+    "damage": 7.2,
     "tracer_count_interval": 0,
     "extra_damage": {
       "armor_ignore": 0.2,
       "head_shot_multiplier": 1.5,
       "damage_adjust": [
-        {"distance": 25, "damage": 9},
-        {"distance": 55, "damage": 7},
+        {"distance": 25, "damage": 7.2},
+        {"distance": 55, "damage": 5.2},
         {"distance": "infinite", "damage": 4.5}
       ]
     },
@@ -56,9 +56,7 @@
     "semi"
   ],
   "fire_mode_adjust": {
-    // 半自动状态的数值调整，如无调整可不写
     "semi": {
-      // 加算，半自动模式的开火数值调整，如无调整可不写
       "damage": 2,
       "rpm": -330,
       "speed": 20,
@@ -68,18 +66,6 @@
       "aim_inaccuracy": -0.05,
       "other_inaccuracy": -0.5
     }
-    // 多连发状态的数值调整，如无调整可不写
-    // "burst": {
-    // 加算，多连发模式的开火数值调整，如无调整可不写
-    // "damage": 0,
-    // "rpm": 0,
-    // "speed": 0,
-    // "knockback": 0,
-    // "armor_ignore": 0,
-    // "head_shot_multiplier": 0,
-    // "aim_inaccuracy": 0,
-    // "other_inaccuracy": 0
-    // }
   },
   "burst_data": {
     "continuous_shoot": false,
@@ -107,26 +93,15 @@
     "lie": 4,
     "aim": 0.1
   },
-  // 近战相关
   "melee": {
-    // 枪械距离参数，用来延升近战攻击范围
-    // 会与刺刀等配件的距离做加和
     "distance": 1,
-    // 使用时的冷却时间
     "cooldown": 0.6,
-    // 默认近战数据，会被配件的数据替换掉
     "default": {
-      // 动画类型：没有枪托的为 melee_push，有枪托的为 melee_stock
       "animation_type": "melee_stock",
-      // 刺刀距离参数，枪械里还有个刺刀攻击距离参数，两者做加和
       "distance": 1,
-      // 刺刀范围角度
       "range_angle": 30,
-      // 伤害值
       "damage": 2,
-      // 击退效果
       "knockback": 0.5,
-      // 前摇时长，单位：秒
       "prep": 0.1
     }
   },

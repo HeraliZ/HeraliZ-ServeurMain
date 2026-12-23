@@ -57,6 +57,11 @@ function M.tick_reload(api)
     local reload_time = api:getReloadTime()
     -- 从玩家身上获取脚本开头缓存的数据
     local cache = api:getCachedScriptData()
+    -- HeraliZ (23/12) : arme mise en main pendant le rechargement d'une autre (echange dans l'inventaire) : rien n'est
+    -- enregistre pour elle ; on arrete ce rechargement, sinon l'erreur du script expulsait le joueur
+    if (cache == nil or cache.needed_count == nil) then
+        return NOT_RELOADING, -1
+    end
     -- 照例检查是否有参数缺失
     if (reload_feed == nil or reload_cooldown == nil or empty_feed == nil or empty_cooldown == nil) then
         return NOT_RELOADING, -1

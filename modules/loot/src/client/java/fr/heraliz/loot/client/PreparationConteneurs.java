@@ -1,6 +1,7 @@
 package fr.heraliz.loot.client;
 
 import fr.heraliz.loot.HeralizLoot;
+import fr.heraliz.loot.client.rendu.coffres.Designs;
 import fr.heraliz.loot.client.rendu.conteneurs.Allegement;
 import fr.heraliz.loot.client.rendu.conteneurs.Conteneurs;
 import fr.heraliz.loot.client.rendu.mesh.Mesh;
@@ -22,6 +23,9 @@ import java.util.concurrent.atomic.AtomicInteger;
  * résultat ({@link Conteneurs#maillages}, {@link Allegement#de} : déjà sûrs entre fils, gardés pour la partie). Un
  * conteneur demandé par le terrain avant la fin est fait à la demande, comme avant. Les vues (faces de bloc, liées à la
  * grande texture des blocs) restent faites à la première vue : c'est rapide.
+ * <p>
+ * 23/12 : les 7 coffres T7 aussi ({@link Designs}). Avant, chacun était fabriqué à sa première vue sur le fil
+ * d'affichage : l'image s'arrêtait un instant, souvent en plein largage.
  */
 final class PreparationConteneurs {
     private static volatile boolean lance;
@@ -32,9 +36,15 @@ final class PreparationConteneurs {
     static void lancer() {
         if (lance) return;
         lance = true;
-        List<String> noms = new ArrayList<>();
-        for (String nom : Conteneurs.noms()) noms.add(nom);
-        if (noms.isEmpty()) return;
+        List<Runnable> travaux = new ArrayList<>();
+        for (String nom : Conteneurs.noms()) {
+            travaux.add(() -> {
+                Mesh[] m = Conteneurs.maillages(nom);
+                if (m != null) Allegement.de(nom, m[0]);
+            });
+        }
+        for (String nom : Designs.noms()) travaux.add(() -> Designs.get(nom));
+        if (travaux.isEmpty()) return;
         int fils = Math.max(1, Math.min(4, Runtime.getRuntime().availableProcessors() / 2));
         AtomicInteger numero = new AtomicInteger();
         ExecutorService pool = Executors.newFixedThreadPool(fils, r -> {
@@ -44,18 +54,17 @@ final class PreparationConteneurs {
             return t;
         });
         long debut = System.nanoTime();
-        AtomicInteger reste = new AtomicInteger(noms.size());
-        for (String nom : noms) {
+        AtomicInteger reste = new AtomicInteger(travaux.size());
+        for (Runnable travail : travaux) {
             pool.execute(() -> {
                 try {
-                    Mesh[] m = Conteneurs.maillages(nom);
-                    if (m != null) Allegement.de(nom, m[0]);
+                    travail.run();
                 } catch (RuntimeException e) {
-                    // fait à la demande par le terrain, comme avant
+                    // fait à la demande (terrain, coffre T7 à l'écran), comme avant
                 }
                 if (reste.decrementAndGet() == 0) {
                     pool.shutdown();
-                    HeralizLoot.LOG.info("[loot] {} maillages de conteneurs prêts en fond ({} fils, {} ms)", noms.size(), fils,
+                    HeralizLoot.LOG.info("[loot] {} maillages de conteneurs prêts en fond ({} fils, {} ms)", travaux.size(), fils,
                             (System.nanoTime() - debut) / 1_000_000);
                 }
             });
