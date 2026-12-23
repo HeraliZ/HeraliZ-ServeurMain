@@ -150,7 +150,7 @@ public final class PanelClans {
             }
             c.niveau = niveau;
             c.xp = reste;
-            s.marquerDirty();
+            s.marquerDirty(c);
             if (niveau < niveauAvant) redescendu(c, niveauAvant);
         }
         Sync.marquer(c);

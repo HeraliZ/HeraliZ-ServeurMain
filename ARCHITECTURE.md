@@ -367,7 +367,7 @@ Rien de tout cela n'a été testé en jeu.
 
 **Événements et saison automatique — 25/10 (soir)**
 - **Saison sans commande** : la première commence toute seule (premier démarrage), sans date de fin ; `/saison reset`
-  (puis `confirmer`) remet tous les clans à 0 et relance aussitôt une saison ; `/saison fin 25/12/2026 20:00` programme la
+  (puis `confirmer`) remet tous les clans à 0 et relance aussitôt une saison ; `/saison fin 24/01/2027 20:00` programme la
   fin (annoncée à tous ; la saison est figée et archivée à cette heure), `/saison fin annuler`. `/saison commencer` et
   `/saison terminer` n'existent plus ; `/wipe tout` relance aussi une saison.
 - **Module `evenements`** (`heraliz_evenements`, 20e module) : Directeur (planning `serveur/config/heraliz_evenements/

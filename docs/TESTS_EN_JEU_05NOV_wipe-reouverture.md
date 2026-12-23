@@ -17,7 +17,7 @@ Choix du propriétaire (05/11) :
 - [ ] Ses clés : « Mes clés » de `/boutique` garde les clés **vote**, Gemme, Camo et emotes ; plus de clés de quête,
   d'événement, de chantier, trauma, largage, boss ni de stickers.
 - [ ] Ses ventes à l'hôtel des ventes ont disparu (même s'il n'est pas revenu).
-- [ ] Naro / Patoches_ (Fondateurs) : inventaire, coffres, hérals, couteaux, camos, emotes et clés gardés ; plus de clan
+- [ ] Les Fondateurs : inventaire, coffres, hérals, couteaux, camos, emotes et clés gardés ; plus de clan
   ni de base ; un couteau qui était dans un coffre de leur base revient dans leur inventaire (ou à la connexion).
 - [ ] Plus aucun clan, aucune base (armoires, pièces), hologramme « Meilleurs tueurs » vide, classement des clans et du
   ClashWar vides, nouvelle saison (`/saison`).

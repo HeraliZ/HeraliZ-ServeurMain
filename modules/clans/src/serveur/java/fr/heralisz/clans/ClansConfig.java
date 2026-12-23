@@ -93,7 +93,7 @@ public final class ClansConfig {
         b.pop();
 
         b.comment("Quetes de clan (catalogue dans config/heralisz_clans/quetes.json)").push("quetes");
-        QUETES_HEURE = b.comment("Heure du serveur (0-23) du tirage quotidien et hebdomadaire").defineInRange("heure_tirage", 6, 0, 23);
+        QUETES_HEURE = b.comment("Heure de Paris (0-23) du tirage quotidien et hebdomadaire").defineInRange("heure_tirage", 6, 0, 23);
         QUETES_JOUR_SEMAINE = b.comment("Jour du tirage hebdomadaire (1 = lundi ... 7 = dimanche)").defineInRange("jour_tirage_semaine", 1, 1, 7);
         QUETES_PAR_JOUR = b.comment("Nombre de quetes « jour » tirees").defineInRange("par_jour", 3, 1, 8);
         QUETES_PAR_SEMAINE = b.comment("Nombre de quetes « semaine » tirees").defineInRange("par_semaine", 2, 1, 8);

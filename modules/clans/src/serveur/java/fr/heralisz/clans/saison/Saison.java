@@ -72,6 +72,8 @@ public final class Saison {
 
     public static final ZoneId PARIS = ZoneId.of("Europe/Paris");
     private static final DateTimeFormatter HEURE = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss").withZone(PARIS);
+    /** Date écrite dans les messages aux joueurs (le journal et les archives gardent {@link #HEURE}). */
+    private static final DateTimeFormatter DATE_JOUEURS = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm").withZone(PARIS);
     public static final String[] CATEGORIES = {"pve", "pvp", "events"};
 
     static Bareme bareme = Bareme.defaut();
@@ -731,7 +733,7 @@ public final class Saison {
         if (ms > 0) {
             journal("--- fin de la saison " + d.numero + " programmee le " + HEURE.format(Instant.ofEpochMilli(ms)));
             annoncer(Component.translatableWithFallback("msg.saison.fin_programmee", "La saison %s se terminera le %s (heure de Paris).",
-                    d.numero, HEURE.format(Instant.ofEpochMilli(ms))).withStyle(ChatFormatting.GOLD));
+                    d.numero, DATE_JOUEURS.format(Instant.ofEpochMilli(ms))).withStyle(ChatFormatting.GOLD));
         } else {
             journal("--- fin de la saison " + d.numero + " annulee : plus de date de fin");
         }
@@ -740,6 +742,7 @@ public final class Saison {
     /** Fige la saison : classement archive avec les membres de chaque clan (preuve pour les prix). */
     public static void terminer(String motif) {
         if (!d.active) return;
+        cacheSale = true;   // 23/12 : preuve pour les prix, jamais le classement gardé (clan dissous ou renommé depuis moins de 30 s)
         List<Ligne> l = classement();
         d.active = false;
         JsonObject a = new JsonObject();

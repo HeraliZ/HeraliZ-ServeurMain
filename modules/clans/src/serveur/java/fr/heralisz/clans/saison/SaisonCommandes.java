@@ -136,8 +136,17 @@ public final class SaisonCommandes {
         Reponses.ok(c.getSource(), Component.literal(Saison.fin() > 0
                 ? "La saison " + Saison.numero() + " se termine le " + DATE.format(Instant.ofEpochMilli(Saison.fin())) + " (heure de Paris)."
                 : "La saison " + Saison.numero() + " n'a pas de date de fin."));
-        Reponses.ligne(c.getSource(), Component.literal("Programmer : /saison fin 25/12/2026 20:00 · retirer : /saison fin annuler"));
+        Reponses.ligne(c.getSource(), Component.literal("Programmer : /saison fin " + exempleFin() + " · retirer : /saison fin annuler"));
         return 1;
+    }
+
+    /**
+     * Date donnée en exemple : dans un mois, à 20:00 (heure de Paris). 23/12 (audit d'ouverture) : avant, l'exemple écrit en dur
+     * était le 25/12/2026, lendemain de l'ouverture ; recopié tel quel, il fermait les clans tout de suite (derniers jours de
+     * la saison) et arrêtait la saison le lendemain.
+     */
+    private static String exempleFin() {
+        return DateTimeFormatter.ofPattern("dd/MM/uuuu").format(java.time.LocalDate.now(Saison.PARIS).plusMonths(1)) + " 20:00";
     }
 
     private static int finProgrammer(CommandContext<CommandSourceStack> c) {
@@ -146,13 +155,18 @@ public final class SaisonCommandes {
         try {
             ms = java.time.LocalDateTime.parse(saisie, SAISIE).atZone(Saison.PARIS).toInstant().toEpochMilli();
         } catch (java.time.format.DateTimeParseException ex) {
-            return Reponses.echec(c.getSource(), Component.literal("Date illisible : écris par exemple /saison fin 25/12/2026 20:00 (heure de Paris)."));
+            return Reponses.echec(c.getSource(), Component.literal("Date illisible : écris par exemple /saison fin " + exempleFin() + " (heure de Paris)."));
         }
         if (ms <= System.currentTimeMillis()) return Reponses.echec(c.getSource(), Component.literal("Cette date est déjà passée."));
         if (!Saison.active()) return Reponses.echec(c.getSource(), Component.literal("Aucune saison en cours (/saison reset pour en lancer une)."));
         Saison.programmerFin(ms);
         Reponses.ok(c.getSource(), Component.literal("La saison " + Saison.numero() + " se terminera le " + DATE.format(Instant.ofEpochMilli(ms))
                 + " : le classement sera figé et archivé."));
+        // 23/12 (audit d'ouverture) : date à moins de « verrou_jours » (7) : les clans se ferment tout de suite, le staff le sait
+        if (Saison.verrou()) {
+            Reponses.avert(c.getSource(), Component.literal("Attention, cette date est proche : dès maintenant et jusqu'à la fin de la saison,"
+                    + " personne ne peut fonder ni rejoindre un clan. Pour rouvrir : une date plus lointaine, ou /saison fin annuler."));
+        }
         return 1;
     }
 
