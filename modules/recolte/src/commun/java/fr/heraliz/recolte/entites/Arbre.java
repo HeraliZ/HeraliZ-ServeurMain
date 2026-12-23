@@ -48,6 +48,9 @@ public class Arbre extends RessourceEntite {
 
     public Arbre(EntityType<? extends Arbre> type, Level level) {
         super(type, level);
+        // 23/12 (audit) : Minecraft crée l'entité avec la boîte de son type (12 m) et ne la refait que si une donnée CHANGE ;
+        // un bouleau neuf (toutes ses données à leur valeur de départ) gardait 2,8 m de tronc invisible au-dessus de lui
+        this.refreshDimensions();
     }
 
     @Override
