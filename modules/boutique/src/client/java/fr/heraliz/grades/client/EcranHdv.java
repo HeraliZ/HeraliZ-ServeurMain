@@ -1021,7 +1021,8 @@ public final class EcranHdv extends Screen {
         Trace.rect(g, x0, 186, x1, 204, a(0, 100));
         Trace.bord(g, x0, 186, x1 - x0, 18, fp ? 2 / 3F : 1 / 3F, a(trop ? ROUGE : fp ? OR : hv ? GRIS : BORD, 255));
         float iw = largeurIcone(devise);
-        float w = valeur.isEmpty() ? 0 : Trace.m(g, f, valeur, x0 + 6, 195, GRAND, a(trop ? ROUGE : TEXTE, 255), x1 - x0 - 12 - iw - 3);
+        // le prix se lit par milliers dès la saisie (chiffres seulement, neuf au plus) : « 12 500 »
+        float w = valeur.isEmpty() ? 0 : Trace.m(g, f, nombre(nombreTape(valeur)), x0 + 6, 195, GRAND, a(trop ? ROUGE : TEXTE, 255), x1 - x0 - 12 - iw - 3);
         if (valeur.isEmpty() && !fp) Trace.m(g, f, "0", x0 + 6, 195, GRAND, a(PALE, 255), 0);
         if (fp && (System.currentTimeMillis() / 500) % 2 == 0) Trace.rect(g, x0 + 6 + w + 1.33F, 190, x0 + 6 + w + 2, 200, a(OR, 255));
         icone(g, f, devise, x1 - 6 - iw, 195);
