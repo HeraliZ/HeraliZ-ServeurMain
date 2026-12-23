@@ -76,7 +76,8 @@ Rien de cette liste n'a encore été testé en jeu. Le numéro (§) renvoie à l
 34. Moins de 3 clans : pas de primes ; 3 clans ou plus : primes et clés une seule fois. *6 comptes.* (§24, 31)
 
 ### Événements
-35. `/event liste`, un largage tombe sur l'île, sa caisse donne du loot. (§6, 49)
+35. `/event`, puis `/event lancer largage avec_points` (op) : un largage tombe sur l'île, sa caisse donne du loot. Tout seul :
+    toutes les 3 h 30, avec au moins 4 joueurs. (§6, 49)
 36. Hélicoptère abattu : coffre T7 + 2 T6 fermés pendant le feu, puis ouverts. (§13, 31, 44, 51)
 
 ### Staff
@@ -89,7 +90,7 @@ Rien de cette liste n'a encore été testé en jeu. Le numéro (§) renvoie à l
 
 - **Soir chargé** : « Lenteurs du serveur » (profil 60 s) avec de vrais joueurs ; départs groupés à la borne ;
   `/diagclient 30` au spawn avec 20 joueurs armés.
-- **Tournoi** (mercredi et dimanche 20 h 30) : essais 32 à 34 en vrai, arènes prêtes à temps en 4v4.
+- **Tournoi** (lancé à la main par un admin, `/clashwar lancer`) : essais 32 à 34 en vrai, arènes prêtes à temps en 4v4.
 - **Redémarrages** : pendant le feu de l'hélicoptère, pendant une porte de bunker ouverte ; coffre du clan, profils,
   recycleur de la carte intacts après.
 

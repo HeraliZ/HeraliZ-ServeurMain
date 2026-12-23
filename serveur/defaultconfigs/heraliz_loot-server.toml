@@ -37,7 +37,7 @@
 
 # Loot de la bêta (03/11, demande du propriétaire : « tout un peu plus simple à avoir, sauf le couteau du T7 »). Appliqué
 # au moment du tirage (tables inchangées) : conteneurs T1 à T7, soins / nourriture / munitions, salles à carte, coffres T7
-# (hélicoptère, points T7) et zombies. Relu tout seul quand ce fichier change. Chiffres avant / après :
+# (hélicoptère, points T7) et zombies. Lu au démarrage du serveur. Chiffres avant / après :
 # python outils/loot_beta.py (essayer 2 : --quantite 2 --raretes 2) ; en jeu : /heralizloot beta.
 # FIN DE LA BÊTA : actif = false (le loot redevient celui des tables).
 [beta]

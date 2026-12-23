@@ -19,7 +19,7 @@ import java.util.UUID;
  * jeu du joueur, {@link DiagClients}). Voir {@link Diag}.
  * <p>02/11 (audit point 36) : {@code start} (ancien nom de {@code profil}), {@code profil stop} (= {@code stop}),
  * {@code auto on|off} et {@code seuil <ms>} (déjà dans la section {@code [diag]} de {@code heraliz_noyau-server.toml},
- * relue seule quand le fichier change) sont retirés.</p>
+ * lue au démarrage) sont retirés.</p>
  */
 public final class CommandeDiag {
     private CommandeDiag() {

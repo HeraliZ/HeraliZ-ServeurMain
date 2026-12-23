@@ -157,7 +157,7 @@
 	#Range: 0 ~ 100000
 	# Banc du 25/10 (10 bots qui tirent sans arrêt, tous les zombies au même endroit) : 563 zombies = 34 ms par tick,
 	# 918 = 62 ms (trop) ; l'hébergeur est environ 2 fois plus lent par cœur que ce PC : 400 au plus pour l'ouverture, à
-	# remonter après des mesures avec de vrais joueurs (/zombies stats, /diag). Relu tout seul quand le fichier change.
+	# remonter après des mesures avec de vrais joueurs (/zombies stats, /diag). Compte au redémarrage du serveur.
 	max_total = 400
 	#Range: 0.0 ~ 1000.0
 	tick_max_ms = 45.0

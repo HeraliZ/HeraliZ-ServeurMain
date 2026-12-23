@@ -34,7 +34,7 @@ import java.util.function.ToIntFunction;
  *     casino, raretés, tables de loot, saison, territoires, clans, hérals, Purge, coffres des bases, zones, ClashWar,
  *     événements, dégâts des armes, modpack officiel de l'anticheat) au lieu d'avoir sa propre sous-commande
  *     « recharger » ; puis les commandes en plus de {@code [recharger] commandes} de {@code heraliz_noyau-server.toml}
- *     (vide par défaut). Les réglages en .toml se relisent seuls quand leur fichier change.</li>
+ *     (vide par défaut). Les réglages en .toml ne comptent qu'au redémarrage.</li>
  *     <li>{@code /redemarrage <minutes> [raison]} (ou {@code annuler}) : pour du code Java, Forge oblige à redémarrer.
  *     Compte à rebours annoncé à tous (titre et chat à 5, 3, 2 et 1 min, 30 s puis chaque seconde des 10 dernières),
  *     sauvegarde complète, joueurs déconnectés avec le message {@value #CLE_DECONNEXION} (leur jeu se reconnecte tout seul

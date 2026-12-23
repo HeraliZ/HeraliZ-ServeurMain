@@ -204,7 +204,7 @@ java -Xms16G -Xmx16G -XX:+UseG1GC -XX:+ParallelRefProcEnabled -XX:MaxGCPauseMill
      -XX:G1ReservePercent=15 -XX:G1HeapWastePercent=5 -XX:G1MixedGCCountTarget=4
      -XX:InitiatingHeapOccupancyPercent=20 -XX:G1MixedGCLiveThresholdPercent=90
      -XX:G1RSetUpdatingPauseTimePercent=5 -XX:SurvivorRatio=32 -XX:+PerfDisableSharedMem
-     -XX:MaxTenuringThreshold=1 -Dfile.encoding=UTF-8
+     -XX:MaxTenuringThreshold=1 -Dfile.encoding=UTF-8 -Dsun.net.inetaddr.ttl=3600
      -Xlog:gc:file=logs/gc.log:time,uptime:filecount=5,filesize=10M
      -jar mohist-1.20.1-916-server.jar nogui
 ```
@@ -214,6 +214,15 @@ java -Xms16G -Xmx16G -XX:+UseG1GC -XX:+ParallelRefProcEnabled -XX:MaxGCPauseMill
 Si le conteneur n'a que **16 Go** : `-Xms12G -Xmx12G` et ces valeurs à la place (celles du banc) :
 `-XX:G1NewSizePercent=30 -XX:G1MaxNewSizePercent=40 -XX:G1HeapRegionSize=8M -XX:G1ReservePercent=20
 -XX:InitiatingHeapOccupancyPercent=15`, le reste identique.
+
+**`-Dsun.net.inetaddr.ttl=3600`** (23/12) : le serveur garde l'adresse du site une heure au lieu de 30 s ; une petite panne
+du site ou de l'annuaire d'adresses ne gêne plus la boutique, Discord ni les votes. Si le site change d'adresse, le serveur
+le suit après une heure ou un redémarrage.
+
+**Mémoire d'échange (« Swap ») : 0** (23/12). Sur le serveur en ligne, presque vide, le ramasse-miettes s'est arrêté 99 à
+905 ms alors qu'il n'avait presque rien à faire : la mémoire de Java avait été envoyée sur le disque par la machine, ou un
+voisin prenait le processeur. Dans les réglages du serveur chez l'hébergeur (« Swap », partie réservée à l'hébergeur), mettre
+**0**, et demander des **cœurs réservés**. Aucun réglage de Java ni aucun mod ne peut corriger ces arrêts.
 
 À ne pas faire : donner à Java toute la mémoire du conteneur ; 32 Go pile (plus de « Compressed Oops », voir section 2) ;
 ZGC avec Java 17 ; un `-Xms` plus petit que `-Xmx`. `-XX:+AlwaysPreTouch` réserve toute la mémoire au démarrage (10 à
@@ -302,9 +311,9 @@ par seconde, compressés au cinquième).
 | Processeur | récent, haute fréquence (environ 5 GHz en pointe : Ryzen 7000/9000, EPYC 4004/4005, Xeon récents), 8 cœurs réservés ou plus | le jeu tourne sur **un seul cœur** : c'est sa vitesse qui compte (section 8) ; les autres cœurs servent au réseau, à la compression, au ramasse-miettes, à l'anticheat, à la voix |
 | Mémoire du conteneur | **24 Go** (20 Go au strict minimum) | 16 Go pour Java + 3 à 4 Go que Java prend en plus + marge. Ce qui reste sur la machine sert au système à garder les fichiers du monde en mémoire (tronçons relus plus vite) : utile, mais à ne pas donner à Java |
 | Disque | **NVMe local** (pas un disque réseau), 50 Go libres de plus que la taille actuelle du serveur (le 20/11 : monde 1,2 Go, dont 600 Mo de mondes qui ne sont plus chargés ; plus de 8 Go de vieilles copies à la racine, voir « Copier le serveur » ; le détail : « Lenteurs du serveur », partie « Mémoire et disque ») | chaque opération d'argent (banque du clan, hôtel des ventes) est écrite sur le disque AVANT d'être faite, sur le fil du jeu (protection contre les copies) ; chaque téléportation et chaque réapparition lisent des centaines de tronçons |
-| Réseau | **200 Mbit/s garantis en sortie** (1 Gbit/s idéal), protection anti-DDoS qui laisse passer l'UDP 24454 | prévu 35 à 50 Mbit/s en moyenne à 150 joueurs, le double dans les pics (arrivées en groupe, redémarrage, largage), plus la voix (5 à 15 Mbit/s) |
+| Réseau | **200 Mbit/s garantis en sortie** (1 Gbit/s idéal), protection anti-DDoS qui laisse passer l'UDP 24454 | prévu 50 à 65 Mbit/s en moyenne à 150 joueurs avec les correctifs du 23/12 (70 à 100 sans eux), enveloppes des paquets comprises ; le double dans les pics (arrivées en groupe, redémarrage, largage) ; plus la voix (5 à 15 Mbit/s). Si le graphique du panel approche 150 Mbit/s : `envois_groupes = true` (`[perf]` de `heraliz_noyau-server.toml`, compte au redémarrage) enlève encore un tiers |
 | Ports | TCP **25565** (le jeu) et UDP **24454** (la voix de proximité) | dans Pterodactyl : une deuxième « allocation » 24454 sur la même adresse que le jeu. Rien d'autre (RCON est coupé ; le « query » UDP 25565 seulement si un site de classement le demande : le launcher et le site ne s'en servent pas) |
-| Base MySQL | une base pour LiteBans | les sanctions (bans, mutes) y sont gardées, pas dans le dossier du serveur |
+| Base de données | aucune | (23/12) les sanctions de LiteBans sont dans une base locale, dans `plugins/LiteBans/` du serveur : elles suivent la copie du dossier. Une base MySQL ne sert que si les secrets `LITEBANS_DB_USER` et `LITEBANS_DB_PASSWORD` existent sur GitHub |
 
 ### Ligne Java (Java 17, comme aujourd'hui)
 
@@ -319,7 +328,7 @@ java -Xms16G -Xmx16G -XX:+UseG1GC -XX:+ParallelRefProcEnabled -XX:MaxGCPauseMill
      -XX:G1ReservePercent=15 -XX:G1HeapWastePercent=5 -XX:G1MixedGCCountTarget=4
      -XX:InitiatingHeapOccupancyPercent=20 -XX:G1MixedGCLiveThresholdPercent=90
      -XX:G1RSetUpdatingPauseTimePercent=5 -XX:SurvivorRatio=32 -XX:+PerfDisableSharedMem
-     -XX:MaxTenuringThreshold=1 -Dfile.encoding=UTF-8
+     -XX:MaxTenuringThreshold=1 -Dfile.encoding=UTF-8 -Dsun.net.inetaddr.ttl=3600
      -Xlog:gc*:file=gc.log:time,uptime,level,tags:filecount=5,filesize=20M
      -jar mohist-1.20.1-916-server.jar nogui
 ```

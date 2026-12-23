@@ -302,12 +302,12 @@ public final class NoyauConfig {
             "personne : quêtes, marchands, recycleur, caisses, casino, raretés, tables de loot, saison, territoires, clans, hérals,",
             "Purge, coffres des bases, zones dangereuses, ClashWar, événements, dégâts des armes, modpack officiel de l'anticheat",
             "(02/11 : chaque module s'inscrit lui-même ; leurs sous-commandes « recharger » n'existent plus). Ici : commandes EN PLUS",
-            "jouées ensuite (vide par défaut). Les réglages en .toml se relisent seuls quand leur fichier change.")
+            "jouées ensuite (vide par défaut). Les réglages en .toml ne comptent qu'au redémarrage.")
             .defineListAllowEmpty(List.of("commandes"), () -> RECHARGER_DEFAUT, o -> o instanceof String);
       b.pop();
       b.push("commandes");
       COMMANDES_RETIREES = b.comment("Commandes retirées pour de bon (02/11) : Minecraft et mods, console comprise (racine en minuscules, sans /",
-            "ni espace de noms). Appliqué au démarrage et quand ce fichier change ; une commande enlevée de la liste ne revient",
+            "ni espace de noms). Appliqué au démarrage ; une commande enlevée de la liste ne revient",
             "qu'au redémarrage. Jamais une commande de plugin (Bukkit) : celles-là, voir cachees.")
             .defineListAllowEmpty(List.of("retirees"), () -> RETIREES_DEFAUT, o -> o instanceof String);
       COMMANDES_CACHEES = b.comment("Noms cachés de la liste des commandes (complétion du chat, panneau du staff), toujours utilisables si on les",
@@ -322,7 +322,7 @@ public final class NoyauConfig {
       REGEN_MODE = b.comment("Vie qui remonte toute seule (04/11, choix du propriétaire : « on récupère nos PV très vite »). « lente » : la",
             "récupération de Minecraft est coupée (règle naturalRegeneration à false, posée par le serveur) et remplacée par la",
             "nôtre, réglée ci-dessous ; « coupee » : aucune récupération, seulement les soins ; « minecraft » : comme Minecraft (le",
-            "ventre plein et la saturation rendent 1 cœur par seconde). Relu sans redémarrer.")
+            "ventre plein et la saturation rendent 1 cœur par seconde). Compte au redémarrage.")
             .define("regeneration", "lente", o -> o instanceof String s && (s.equals("lente") || s.equals("coupee") || s.equals("minecraft")));
       REGEN_PV = b.comment("Mode « lente » : vie rendue à chaque palier (en PV : 2 = 1 cœur).")
             .defineInRange("regen_pv", 2.0, 0.5, 20.0);
@@ -526,7 +526,7 @@ public final class NoyauConfig {
       b.pop();
       b.push("monde");
       TICS_ALEATOIRES = b.comment("Tics aléatoires (01/11, choix du propriétaire : carte figée) : gamerule randomTickSpeed de CHAQUE monde, réglée",
-            "au chargement du monde (mondes créés plus tard compris), après le démarrage et quand ce fichier change, par l'API du jeu",
+            "au chargement du monde (mondes créés plus tard compris) et après le démarrage, par l'API du jeu",
             "comme /gamerule. 0 : plus aucun tic aléatoire (herbe, feuilles, neige, glace, cultures, lave… ne changent plus seuls) ;",
             "3 : valeur de Minecraft ; -1 : ne pas toucher (la valeur déjà enregistrée dans le monde reste).")
             .defineInRange("tics_aleatoires", 0, -1, 4096);

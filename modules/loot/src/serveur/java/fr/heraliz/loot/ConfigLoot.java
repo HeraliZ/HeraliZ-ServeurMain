@@ -5,7 +5,7 @@ import net.minecraftforge.common.ForgeConfigSpec;
 
 /**
  * Réglages serveur de la rotation du loot (fichier {@code heraliz_loot-server.toml}, dans {@code serverconfig/} du
- * monde). Relus à chaud quand le fichier change : les zones sont alors recalculées.
+ * monde). Lus au démarrage du serveur (ModernFix retient les relectures de Forge).
  */
 public final class ConfigLoot {
     private ConfigLoot() {}

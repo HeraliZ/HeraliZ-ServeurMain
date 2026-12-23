@@ -35,7 +35,7 @@ public final class ConfigZones {
         b.pop();
         b.comment("Objets qui protègent de chaque zone : identifiants, * = n'importe quelle suite de lettres. Portés en armure, en",
                 "main gauche ou dans un emplacement Curios. Une nouvelle tenue de l'Armurerie s'ajoute ici, sans nouveau jar ;",
-                "relu tout seul quand le fichier change.").push("protections");
+                "il compte au redémarrage du serveur.").push("protections");
         // 19/11 (audit) : « *respirator* » et « *gasmask* » retirés, aucun objet de l'Armurerie ne s'appelle ainsi (ses
         // masques : gas_mask_*)
         PROTECTION_GAZ = b.comment("Zone de gaz.").defineListAllowEmpty("gaz", List.of("heraliz_armory:gas_mask_*",

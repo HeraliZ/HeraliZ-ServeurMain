@@ -613,8 +613,8 @@ Noyau 1.1.4, Monde 1.3.3, Quêtes 1.23.1, CRac 1.38.6-beta, Tactique 2.59.3, Sac
 - [ ] **Spawn sans mort** : au spawn, `/combat marquer <joueur>` (staff), puis le joueur quitte le jeu : à son retour,
       vivant, rien de perdu, pas de message « déconnecté en plein combat ». Journal du serveur : « sans sanction (monde
       du spawn) ».
-- [ ] **`/spawn` depuis sa base** : pendant le compte à rebours, tirer sur un autre joueur (ou `/combat marquer
-      <joueur>`) : pas de départ, message « Tu es en combat : /spawn dans … s. ». Hors combat : départ comme avant.
+- [ ] **`/spawn` sur la carte** (base comprise, depuis le 23/10) : refusé, on part par une extraction. Au spawn, en combat
+      (`/combat marquer <joueur>`) : pas de départ, message « Tu es en combat : /spawn dans … s. ».
 - [ ] Quêtes : trois textes s'affichaient en clé brute ; ils sont écrits en français, anglais et russe (quête finie
       mais hérals en attente ; vente refusée quand les hérals ne peuvent pas être versés ; pour le staff, dans
       l'édition d'un marchand). Le dernier se voit facilement : ajouter un rachat plus cher que la moitié du prix de
