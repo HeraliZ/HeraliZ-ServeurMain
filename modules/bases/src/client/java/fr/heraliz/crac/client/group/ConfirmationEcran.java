@@ -11,8 +11,7 @@ import static fr.heraliz.crac.client.kit.Dessin.*;
 
 /**
  * Confirmation des écrans de groupe (quitter, dissoudre, nommer chef) au style des maquettes : la question, « Non » et
- * « Oui » (en rouge quand l'action est lourde). Échap répond « Non » : retour à l'écran qui a demandé. Le panneau admin
- * garde sa propre confirmation ({@link ConfirmScreen}).
+ * « Oui » (en rouge quand l'action est lourde). Échap répond « Non » : retour à l'écran qui a demandé.
  */
 public class ConfirmationEcran extends EcranGroupe {
     private static final float W = 240;

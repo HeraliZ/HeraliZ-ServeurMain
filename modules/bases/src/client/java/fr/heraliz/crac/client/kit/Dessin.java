@@ -268,6 +268,31 @@ public final class Dessin {
         contour(g, x, y, w, h, px, a(rgb, 102 + 70 * survol));
     }
 
+    /**
+     * Petit bouton en capitales (maquette « petitBouton » : onglets, Donner, Retirer...) ; {@code rgb} : couleur du texte et du
+     * contour (-1 : neutre) ; {@code px} : un pixel d'écran.
+     */
+    public static void petitBouton(GuiGraphics g, Font font, float x, float y, float w, float h, String texte, int rgb, boolean survol, boolean etoile, float px) {
+        if (rgb < 0) {
+            bouton(g, x, y, w, h, false, survol ? 1 : 0, px);
+        } else {
+            boutonTeinte(g, x, y, w, h, rgb, survol ? 1 : 0, px);
+        }
+        int couleur = a(rgb < 0 ? (survol ? BLANC : BOUTON) : mix(rgb, BLANC, survol ? 0.35F : 0.15F), 255);
+        float tw = largeurCaps(font, texte, MINI_GRAS, 0.52F);
+        float icone = etoile ? 4.67F : 0;
+        float tx = x + (w - tw - icone) / 2 + icone;
+        if (etoile) {
+            etoile(g, tx - 2.67F, y + h / 2, 1.8F, couleur);
+        }
+        caps(g, font, texte, MINI_GRAS, tx, y + h / 2 - 4.21F, 0.52F, couleur);
+    }
+
+    /** Largeur d'un {@link #petitBouton} qui contient {@code texte}. */
+    public static float largeurPetitBouton(Font font, String texte, boolean etoile) {
+        return largeurCaps(font, texte, MINI_GRAS, 0.52F) + 9.33F + (etoile ? 4.67F : 0);
+    }
+
     /** Touche du clavier (pastille claire) centrée sur cy ; rend sa largeur. */
     public static float touche(GuiGraphics g, Font font, String texte, float x, float cy, float h, float espace, float minW, float px) {
         String up = texte.toUpperCase(Locale.ROOT);

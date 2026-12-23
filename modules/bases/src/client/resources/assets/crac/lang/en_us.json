@@ -438,7 +438,6 @@
   "crac.zone.attendre": "Next /rtp in %s.",
   "crac.zone.depuis_spawn": "/rtp only works from the spawn. From the map, an extraction takes you back there (/extractions).",
   "block.crac.claim_block_haut": "Tool cabinet (top)",
-  "crac.upkeep.onglet_acces": "Access ›",
   "crac.acces.titre": "Base cabinet",
   "crac.acces.sous": "%s's base",
   "crac.acces.sous_protegee": "%s's base · protected for %s more",

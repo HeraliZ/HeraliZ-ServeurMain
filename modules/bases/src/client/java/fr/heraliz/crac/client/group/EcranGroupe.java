@@ -88,25 +88,13 @@ public abstract class EcranGroupe extends EcranCanevas {
         contour(g, x, y, w, h, this.px, a(BLANC, 26));
     }
 
-    /** Petit bouton en capitales (maquette « petitBouton ») ; {@code rgb} : couleur du texte et du contour (-1 : neutre). */
+    /** Petit bouton en capitales ({@link fr.heraliz.crac.client.kit.Dessin#petitBouton}). */
     protected void petitBouton(GuiGraphics g, float x, float y, float w, float h, String texte, int rgb, boolean survol, boolean etoile) {
-        if (rgb < 0) {
-            bouton(g, x, y, w, h, false, survol ? 1 : 0, this.px);
-        } else {
-            boutonTeinte(g, x, y, w, h, rgb, survol ? 1 : 0, this.px);
-        }
-        int couleur = a(rgb < 0 ? (survol ? BLANC : BOUTON) : mix(rgb, BLANC, survol ? 0.35F : 0.15F), 255);
-        float tw = largeurCaps(this.font, texte, MINI_GRAS, 0.52F);
-        float icone = etoile ? 4.67F : 0;
-        float tx = x + (w - tw - icone) / 2 + icone;
-        if (etoile) {
-            etoile(g, tx - 2.67F, y + h / 2, 1.8F, couleur);
-        }
-        caps(g, this.font, texte, MINI_GRAS, tx, y + h / 2 - 4.21F, 0.52F, couleur);
+        fr.heraliz.crac.client.kit.Dessin.petitBouton(g, this.font, x, y, w, h, texte, rgb, survol, etoile, this.px);
     }
 
     protected float largeurPetitBouton(String texte, boolean etoile) {
-        return largeurCaps(this.font, texte, MINI_GRAS, 0.52F) + 9.33F + (etoile ? 4.67F : 0);
+        return fr.heraliz.crac.client.kit.Dessin.largeurPetitBouton(this.font, texte, etoile);
     }
 
     /** Grand bouton en capitales ; {@code rgb} : couleur (-1 : neutre, -2 : principal rouge). */
