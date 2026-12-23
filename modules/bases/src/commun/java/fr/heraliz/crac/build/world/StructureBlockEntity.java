@@ -3,6 +3,7 @@ package fr.heraliz.crac.build.world;
 import fr.heraliz.crac.pont.Serveur;
 import java.util.ArrayList;
 import java.util.List;
+import fr.heraliz.crac.build.geom.ShapeRaster;
 import fr.heraliz.crac.registry.ModBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -172,6 +173,24 @@ public class StructureBlockEntity extends BlockEntity {
             this.occlusion = s;
         }
         return s;
+    }
+
+    /**
+     * Faces de la case fermées par ses pièces : {@link ShapeRaster#fullFaces} de {@link #occlusionShape()}, sans construire
+     * cette forme quand elle n'est pas déjà là (HeraliZ, 23/12) : demandées pour chaque bloc d'une base à chaque chargement
+     * de son tronçon ({@code StructureIntegrity}).
+     */
+    public int facesPleines() {
+        if (this.occlusion != null) {
+            return ShapeRaster.fullFaces(this.occlusion);
+        }
+        long[] voxels = new long[64];
+        for (Occupant o : this.occupants) {
+            if (o.occludes()) {
+                o.ajouterOcclusion(this.worldPosition, voxels);
+            }
+        }
+        return ShapeRaster.facesPleines(voxels);
     }
 
     @Override

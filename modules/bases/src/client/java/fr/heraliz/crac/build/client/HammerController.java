@@ -56,6 +56,7 @@ public final class HammerController {
     @Nullable
     private static Component message;
     private static long messageAt;
+    private static long messageDuree = MESSAGE_MS;
     /** HeraliZ (28/10) : objet posé sous le viseur (à la place d'une pièce), et quand le dernier ramassage est parti. */
     @Nullable
     private static BlockPos objet;
@@ -92,7 +93,7 @@ public final class HammerController {
 
     @Nullable
     public static Component message() {
-        return message != null && Util.getMillis() - messageAt < MESSAGE_MS ? message : null;
+        return message != null && Util.getMillis() - messageAt < messageDuree ? message : null;
     }
 
     public static void reset() {
@@ -123,14 +124,19 @@ public final class HammerController {
     }
 
     private static void say(String msg) {
-        message = fr.heraliz.crac.heraliz.Txt.c(msg);
+        montrer(fr.heraliz.crac.heraliz.Txt.c(msg));
+    }
+
+    /** HeraliZ (23/12) : un long refus reste le temps de le lire (8 s au plus) ; avant, 1,5 s quelle que soit sa longueur. */
+    private static void montrer(Component msg) {
+        message = msg;
         messageAt = Util.getMillis();
+        messageDuree = Math.max(MESSAGE_MS, Math.min(8000L, msg.getString().length() * 50L));
     }
 
     /** HeraliZ (03/11) : refus du serveur (amélioration, démolition...), montré au-dessus du viseur ({@link RefusServeur}). */
     static void refusServeur(Component msg) {
-        message = Component.literal(msg.getString());
-        messageAt = Util.getMillis();
+        montrer(Component.literal(msg.getString()));
     }
 
     @SubscribeEvent

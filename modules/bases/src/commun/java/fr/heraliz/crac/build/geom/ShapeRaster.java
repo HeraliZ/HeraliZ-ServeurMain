@@ -171,6 +171,34 @@ public final class ShapeRaster {
         return rasterize(solids, pos.getX() - origin.getX(), pos.getY() - origin.getY(), pos.getZ() - origin.getZ(), outward);
     }
 
+    /**
+     * Même masque que {@link #fullFaces} de la forme de ces voxels ({@link #voxels}), lu sur les bits (HeraliZ, 23/12) : une
+     * face est pleine quand tous les voxels qui la touchent le sont.
+     */
+    public static int facesPleines(long[] voxels) {
+        boolean bas = true;
+        boolean haut = true;
+        boolean nord = true;
+        boolean sud = true;
+        boolean ouest = true;
+        boolean est = true;
+        for (int i = 0; i < 4; i++) {
+            bas &= voxels[i] == -1L;
+            haut &= voxels[60 + i] == -1L;
+        }
+        for (int y = 0; y < 16; y++) {
+            nord &= (voxels[y * 4] & 0xFFFFL) == 0xFFFFL;
+            sud &= voxels[y * 4 + 3] >>> 48 == 0xFFFFL;
+        }
+        for (long l : voxels) {
+            ouest &= (l & 0x0001_0001_0001_0001L) == 0x0001_0001_0001_0001L;
+            est &= (l & 0x8000_8000_8000_8000L) == 0x8000_8000_8000_8000L;
+        }
+        return (bas ? 1 << Direction.DOWN.get3DDataValue() : 0) | (haut ? 1 << Direction.UP.get3DDataValue() : 0)
+            | (nord ? 1 << Direction.NORTH.get3DDataValue() : 0) | (sud ? 1 << Direction.SOUTH.get3DDataValue() : 0)
+            | (ouest ? 1 << Direction.WEST.get3DDataValue() : 0) | (est ? 1 << Direction.EAST.get3DDataValue() : 0);
+    }
+
     /** Bit mask of block faces (by {@link Direction#get3DDataValue()}) fully covered by the shape. */
     public static int fullFaces(VoxelShape shape) {
         if (shape.isEmpty()) {

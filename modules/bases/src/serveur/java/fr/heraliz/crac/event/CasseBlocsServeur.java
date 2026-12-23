@@ -29,6 +29,17 @@ public final class CasseBlocsServeur {
                 return;
             }
         }
+        // HeraliZ (23/12, audit) : la case du haut de l'armoire (à hauteur des yeux) casse l'armoire par le bas, par le chemin
+        // normal (droits du clan, raid, combat, stock rendu une seule fois) ; elle part avec elle et ne donne rien elle-même
+        if (e.getState().getBlock() instanceof fr.heraliz.crac.block.ClaimBlockHaut && !e.getPlayer().isCreative()
+            && e.getPlayer() instanceof net.minecraft.server.level.ServerPlayer sp) {
+            e.setCanceled(true);
+            net.minecraft.core.BlockPos bas = e.getPos().below();
+            if (e.getLevel().getBlockState(bas).getBlock() instanceof fr.heraliz.crac.block.ClaimBlock) {
+                sp.gameMode.destroyBlock(bas);
+            }
+            return;
+        }
         if (CasseBlocs.libre(e.getPlayer())) {
             return;
         }

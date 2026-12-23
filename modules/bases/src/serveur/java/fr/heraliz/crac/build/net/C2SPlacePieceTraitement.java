@@ -33,7 +33,7 @@ public final class C2SPlacePieceTraitement {
         if (!PacketGuard.near(player, level, key, PacketGuard.reach() + PacketGuard.KEY_SLACK)) {
             return;
         }
-        if (!PacketGuard.allow(player, PacketGuard.Limit.PLACE, C2SPlacePiece.COOLDOWN_MS)) {
+        if (!PacketGuard.allowAvance(player, PacketGuard.Limit.PLACE, C2SPlacePiece.COOLDOWN_MS)) {
             return;
         }
         StructureService.Outcome out = StructureService.place(level, player, key);

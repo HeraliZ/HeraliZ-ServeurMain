@@ -172,7 +172,7 @@ public final class Deplacements {
         }
         boolean staff = staff(p);
         if (!staff && !auSpawn(p)) {
-            T.chat(p, T.t("crac.zone.depuis_spawn", "/rtp ne marche que depuis le spawn. Depuis ta base, /spawn y ramène."),
+            T.chat(p, T.t("crac.zone.depuis_spawn", "/rtp ne marche que depuis le spawn. De la carte, on y revient par une extraction (/extractions)."),
                 ChatFormatting.RED);
             return 0;
         }
@@ -253,7 +253,7 @@ public final class Deplacements {
                 return 0;
             }
             if (!MondeBases.estBases(p.level()) || !dansSaBase(p)) {
-                T.chat(p, T.t("crac.spawn.depuis_base", "/spawn ne marche que depuis ta base (dans la zone de ton Claim Block)."),
+                T.chat(p, T.t("crac.spawn.depuis_base", "/spawn ne sert pas ici. De la carte, on revient au spawn par une extraction (/extractions)."),
                     ChatFormatting.RED);
                 return 0;
             }

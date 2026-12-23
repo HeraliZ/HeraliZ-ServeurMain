@@ -1,8 +1,12 @@
 package fr.heraliz.crac.build.client;
 
+import fr.heraliz.crac.block.ClaimBlockHaut;
 import fr.heraliz.crac.build.world.ClientMirror;
 import fr.heraliz.crac.client.RaidBlockOverlay;
+import net.minecraft.client.Minecraft;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
@@ -56,6 +60,20 @@ public final class BuildClientSetup {
         public static void onClientTick(TickEvent.ClientTickEvent event) {
             if (event.phase == TickEvent.Phase.END) {
                 RadialMenuScreen.tickLatch();
+                fissuresArmoire();
+            }
+        }
+
+        /**
+         * HeraliZ (23/12, audit) : armoire frappée par sa case du haut (invisible : le modèle entier est dessiné par celle du
+         * bas) : les fissures vont sur le modèle ; sans elles, on croit que rien n'avance et on lâche le clic.
+         */
+        private static void fissuresArmoire() {
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.gameMode != null && mc.gameMode.isDestroying() && mc.level != null && mc.player != null
+                && mc.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK
+                && mc.level.getBlockState(hit.getBlockPos()).getBlock() instanceof ClaimBlockHaut) {
+                mc.level.destroyBlockProgress(mc.player.getId(), hit.getBlockPos().below(), mc.gameMode.getDestroyStage());
             }
         }
 

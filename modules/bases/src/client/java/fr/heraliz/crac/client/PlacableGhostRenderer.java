@@ -8,6 +8,10 @@ import java.util.ArrayList;
 import java.util.List;
 import fr.heraliz.crac.Config;
 import fr.heraliz.crac.build.client.BuildClient;
+import fr.heraliz.crac.build.logic.Assises;
+import fr.heraliz.crac.build.world.ClientMirror;
+import fr.heraliz.crac.build.world.StructureBlock;
+import fr.heraliz.crac.network.S2CNearbyClaims;
 import fr.heraliz.crac.placable.MultiBlocks;
 import fr.heraliz.crac.placable.PlacableSet;
 import fr.heraliz.crac.placable.PlacableSupport;
@@ -146,11 +150,15 @@ public final class PlacableGhostRenderer {
                             BufferSource buffers = mc.renderBuffers().bufferSource();
                             BlockRenderDispatcher dispatcher = mc.getBlockRenderer();
                             ClientClaimCache.ClaimHere here = ClientClaimCache.claimAt(placePos);
-                            if (here != ClientClaimCache.ClaimHere.NONE) {
+                            // HeraliZ (23/12, audit) : l'armoire à outils se pose là où il n'y a pas encore de zone : son
+                            // fantôme et sa raison partout (avant, aucun aperçu pour la première armoire d'un clan)
+                            boolean armoire = PlacableSet.isClaimAnchor(blockItem.getBlock());
+                            if (armoire || here != ClientClaimCache.ClaimHere.NONE) {
                                 // the server's reasons (BuildEventHandler.placeProblem), first failing one shown ; HeraliZ
                                 // (11/11) : un coffre ou rangement de Minecraft ne se pose plus, nulle part
-                                String why = PlacableSet.poseInterdite(state) ? PlacableSet.POSE_INTERDITE : null;
-                                for (BlockPos cell : cells) {
+                                String why = armoire ? refusArmoire(mc.level, placePos)
+                                    : PlacableSet.poseInterdite(state) ? PlacableSet.POSE_INTERDITE : null;
+                                for (BlockPos cell : armoire ? List.<BlockPos>of() : cells) {
                                     ClientClaimCache.ClaimHere claim = ClientClaimCache.claimAt(cell);
                                     if (why == null && claim != ClientClaimCache.ClaimHere.OWN) {
                                         // HeraliZ (11/11) : la base d'un autre clan : un objet de base ne se pose que dans la sienne
@@ -161,11 +169,11 @@ public final class PlacableGhostRenderer {
                                     why = "crac.build.raid_blocked";
                                 }
                                 // HeraliZ (11/11) : sur une fondation ou un plancher de la base, jamais sur le terrain de la zone
-                                if (why == null) {
+                                if (why == null && !armoire) {
                                     why = PlacableSupport.solDeBaseProblem(mc.level, cells);
                                 }
                                 // a placable stands on a floor or another placable
-                                if (why == null && PlacableSupport.enabled()) {
+                                if (why == null && !armoire && PlacableSupport.enabled()) {
                                     why = PlacableSupport.supportProblem(mc.level, cells, state);
                                 }
                                 boolean ok = !blocked && why == null;
@@ -208,6 +216,35 @@ public final class PlacableGhostRenderer {
                 }
             }
         }
+    }
+
+    /**
+     * HeraliZ (23/12, audit) : pourquoi l'armoire à outils ne se poserait pas en {@code pos}, ou null : ceux des refus du
+     * serveur (ClaimBlockHandler.placementProblem) que le jeu du joueur peut connaître. Le serveur dit toujours le sien.
+     */
+    @Nullable
+    private static String refusArmoire(Level level, BlockPos pos) {
+        if (Config.SPEC.isLoaded()) {
+            int rayon = Math.max(Math.max(Config.claimRadiusL1.get(), Config.claimRadiusL2.get()),
+                Math.max(Config.claimRadiusL3.get(), Config.claimRadiusL4.get()));
+            int ecart = rayon * 2 + 1 + Config.claimSpacingMargin.get();
+            for (S2CNearbyClaims.ClaimEntry c : ClientClaimCache.get()) {
+                if (c.ownedByMe()) {
+                    return "crac.claim.one_per_group";
+                }
+                if (Math.max(Math.abs(c.center().getX() - pos.getX()), Math.abs(c.center().getZ() - pos.getZ())) < ecart) {
+                    return "crac.build.too_close";
+                }
+            }
+        }
+        StructureBlock.StandIssue dessus = StructureBlock.standIssue(level, pos.below());
+        if (dessus == StructureBlock.StandIssue.HALF_LEVEL) {
+            return "crac.claim.half_level";
+        }
+        if (Assises.seatUnder(ClientMirror.view(), pos) == null) {
+            return dessus == StructureBlock.StandIssue.PARTLY_COVERED ? "crac.claim.cut" : "crac.claim.on_floor";
+        }
+        return null;
     }
 
     /** HeraliZ (03/11) : dernier refus du serveur pour un objet posé ({@code RefusServeur}), montré sous le viseur 2 s. */

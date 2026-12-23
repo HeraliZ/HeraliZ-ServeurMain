@@ -25,6 +25,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.entity.item.ItemTossEvent;
+import net.minecraftforge.event.server.ServerStartedEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
 import org.jetbrains.annotations.NotNull;
@@ -67,6 +68,23 @@ public final class CoeurDeplacement extends SafeSavedData {
         d.clans.clear();
         d.limites.clear();
         d.setDirty();
+    }
+
+    /**
+     * HeraliZ (23/12, audit) : le temps où le serveur est arrêté ne compte pas. À chaque démarrage, un cœur pas encore reposé
+     * retrouve son délai entier ; avant, un arrêt plus long que le délai (10 min) pendant un déplacement faisait perdre
+     * TOUS ses points de saison au clan dès la première seconde, sans qu'il ait pu rien faire.
+     */
+    @SubscribeEvent
+    public static void demarrage(ServerStartedEvent e) {
+        CoeurDeplacement d = get(e.getServer());
+        long mini = System.currentTimeMillis() + Purge.deplacementMinutes * 60_000L;
+        for (Map.Entry<UUID, Long> x : d.limites.entrySet()) {
+            if (x.getValue() < mini) {
+                x.setValue(mini);
+                d.setDirty();
+            }
+        }
     }
 
     /** Chaque seconde : délais dépassés. */

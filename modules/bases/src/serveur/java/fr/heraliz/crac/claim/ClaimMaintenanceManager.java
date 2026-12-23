@@ -1,7 +1,9 @@
 package fr.heraliz.crac.claim;
 
 import fr.heraliz.crac.heraliz.Txt;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -60,6 +62,12 @@ public final class ClaimMaintenanceManager {
     private static long nextRunTick = -1L;
     /** Unités de travail de la passe par tick (environ 0,1 à 0,2 ms). */
     private static final int BUDGET = 2000;
+    /**
+     * HeraliZ (23/12, audit des lenteurs) : pièces usées jusqu'au bout retirées par tick ({@link #retirerUsees}). Toute la
+     * base suit la même horloge : dans une base abandonnée de 800 pièces, 350 à 650 arrivaient à 0 à la même minute, et
+     * chacune refaisait seule la stabilité et le découpage de tout le bâtiment (plus d'une demi-seconde de gel).
+     */
+    private static final int LOT_USEES = 20;
     /** La passe en cours (null entre deux passes). */
     @Nullable
     private static Passe passe;
@@ -252,6 +260,8 @@ public final class ClaimMaintenanceManager {
         @Nullable
         long[] placables;
         int placable;
+        /** HeraliZ (23/12) : pièces usées jusqu'au bout (1 PV), pas encore retirées : par lots, du haut vers le bas. */
+        final ArrayDeque<Piece> usees = new ArrayDeque<>();
 
         Monde(ServerLevel level, Passe passe) {
             this.level = level;
@@ -290,6 +300,8 @@ public final class ClaimMaintenanceManager {
                 m = new Monde(p.mondes.get(p.monde), p);
                 p.courant = m;
                 budget -= 1 + m.claimed.size();
+            } else if (!m.usees.isEmpty()) {
+                budget -= retirerUsees(m);
             } else if (m.claim < m.claims.size()) {
                 budget -= claim(server, m, m.claims.get(m.claim++));
             } else if (m.buildings == null) {
@@ -387,19 +399,47 @@ public final class ClaimMaintenanceManager {
             return 1;
         }
         List<Piece> pieces = m.store.piecesOf(b);
+        List<Piece> finies = new ArrayList<>();
         for (Piece p : pieces) {
             int bit = bit(p);
             if ((usure & bit) != 0) {
                 if (m.now - p.modifiedAt < m.graceTicks || !StructureService.isLoaded(level, p)) continue;
                 int perte = rapide ? m.decayHp : m.pente.perte(p.hp, p.maxHp, m.horlogeAvant, m.horlogeApres);
-                if (perte > 0) {
+                if (perte > 0 && perte >= p.hp) {
+                    // sa fin : retirée avec les autres, par lots (même protection des nouveaux joueurs que damage)
+                    if (!fr.heraliz.crac.bases.Protections.pieceProtegee(level, p, StructureService.Cause.DECAY)) {
+                        p.hp = 1;
+                        m.store.setDirty();
+                        finies.add(p);
+                    }
+                } else if (perte > 0) {
                     StructureService.damage(level, p, perte, false, StructureService.Cause.DECAY);
                 }
             } else if (repair && (impaye & bit) == 0 && p.hp < p.maxHp && StructureService.isLoaded(level, p)) {
                 StructureService.heal(level, p, m.repairHp);
             }
         }
+        // du haut vers le bas : ce qui porte part en dernier, presque rien ne tombe ni ne se découpe en route
+        finies.sort(Comparator.comparingInt((Piece p) -> p.key().h()).reversed());
+        m.usees.addAll(finies);
         return 1 + pieces.size();
+    }
+
+    /**
+     * HeraliZ (23/12, audit des lenteurs) : un lot de {@link #LOT_USEES} pièces usées jusqu'au bout, retirées ensemble (un
+     * seul calcul de stabilité par bâtiment). Un lot par tick : rend tout le budget du tick. Une pièce réparée ou améliorée
+     * entre-temps reste ; une pièce déchargée finira à une prochaine passe (elle est gardée à 1 PV).
+     */
+    private static int retirerUsees(Monde m) {
+        List<Piece> lot = new ArrayList<>(LOT_USEES);
+        while (lot.size() < LOT_USEES && !m.usees.isEmpty()) {
+            Piece p = m.usees.poll();
+            if (p.hp <= 1 && StructureService.isLoaded(m.level, p)) {
+                lot.add(p);
+            }
+        }
+        StructureService.removeAll(m.level, lot, StructureService.Cause.DECAY);
+        return BUDGET;
     }
 
     /**

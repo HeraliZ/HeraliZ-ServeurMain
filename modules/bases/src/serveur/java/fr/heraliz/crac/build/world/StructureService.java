@@ -256,6 +256,17 @@ public final class StructureService {
         return isMember(level, player, c, ClanAccess.Action.BUILD);
     }
 
+    /**
+     * HeraliZ (23/12, audit) : une pièce que personne n'a jamais revendiquée (la première fondation d'un autre) restée dans
+     * la zone d'une armoire dont le joueur peut construire la base : il la démolit quand il veut, sans délai. Rien d'autre
+     * ne la casserait (seul le C4 abîme une pièce) et elle empêche de bâtir à sa place jusqu'à ce qu'elle s'use.
+     */
+    public static boolean intruse(ServerLevel level, Player player, Piece p) {
+        Building b = buildingOf(level, p);
+        return b != null && b.ownerGroup == null && claimOf(level, b) == null
+            && isMember(level, player, ClaimManager.getAt(level, p.centreBlock()), ClanAccess.Action.BUILD);
+    }
+
     /** Whether one of the piece's collision boxes in {@code blocks} is within reach of the player's eyes. */
     private static boolean inReach(Player player, PieceKey key, List<BlockPos> blocks) {
         if (player.getAbilities().instabuild) {
@@ -655,7 +666,7 @@ public final class StructureService {
         }
         BlockState cur = level.getBlockState(pos);
         if (cur.getBlock() instanceof StructureBlock block) {
-            BlockState want = block.stateFor(be.occlusionShape());
+            BlockState want = block.withFaces(be.facesPleines());
             if (want != cur) {
                 internalEdits++;
                 try {
@@ -708,6 +719,25 @@ public final class StructureService {
             return;
         }
         removeBatch(level, store, List.of(piece), cause, 0);
+    }
+
+    /**
+     * HeraliZ (23/12, audit des lenteurs) : retire plusieurs pièces ensemble (usure d'une base abandonnée, base effacée) : un
+     * seul calcul de stabilité et un seul découpage par bâtiment au lieu d'un par pièce (base de 800 pièces : 20 à 30 fois
+     * moins long). Celles qui ne tiennent plus tombent comme avant. Rend le nombre de pièces retirées, sans celles-là.
+     */
+    public static int removeAll(ServerLevel level, java.util.Collection<Piece> pieces, Cause cause) {
+        StructureStore store = store(level);
+        List<Piece> lot = new ArrayList<>(pieces.size());
+        for (Piece p : pieces) {
+            if (store.index.piece(p.id) == p) {
+                lot.add(p);
+            }
+        }
+        if (!lot.isEmpty()) {
+            removeBatch(level, store, lot, cause, 0);
+        }
+        return lot.size();
     }
 
     /**
@@ -775,8 +805,15 @@ public final class StructureService {
         }
     }
 
-    /** After a removal, pieces cut off from the part holding the claim become a separate, unclaimed building. */
+    /**
+     * After a removal, pieces cut off from the part holding the claim become a separate, unclaimed building. HeraliZ (23/12,
+     * audit) : sauf dans une base tenue par un clan (son armoire est posée, ou a sauté en raid depuis moins de 24 h) : elle
+     * garde toutes ses pièces, même un bout dont la fondation du milieu a sauté. Avant, ce bout devenait pour toujours un
+     * autre bâtiment : la fondation manquante était refusée (« Relierait deux bâtiments différents »), on ne pouvait ni
+     * construire dessus ni le démolir. Comme dans Rust, reposer la fondation recolle la base.
+     */
     private static void split(ServerLevel level, StructureStore store, Building b) {
+        if (claimOf(level, b) != null || fr.heraliz.crac.heraliz.ArmoiresPerdues.groupeReserve(level, b) != null) return;
         List<Piece> pieces = store.piecesOf(b);
         if (pieces.size() <= 1) return;
         Long2ObjectOpenHashMap<List<Piece>> adj = new Long2ObjectOpenHashMap<>();
@@ -962,10 +999,11 @@ public final class StructureService {
             if (combat != null) return Outcome.fail(combat);
             if (!inReach(player, p)) return Outcome.fail("crac.build.too_far");
             UUID group = controllingGroup(level, buildingOf(level, p));
-            boolean allowed = group != null ? isMember(level, player, group, ClanAccess.Action.BUILD) : p.owner.equals(player.getUUID());
+            boolean intruse = intruse(level, player, p);
+            boolean allowed = intruse || (group != null ? isMember(level, player, group, ClanAccess.Action.BUILD) : p.owner.equals(player.getUUID()));
             if (!allowed) return Outcome.fail("crac.build.not_yours");
             int window = BuildConfig.demolishWindowSeconds.get();
-            if (window >= 0 && !tuto && level.getGameTime() - p.modifiedAt > window * 20L) {
+            if (window >= 0 && !tuto && !intruse && level.getGameTime() - p.modifiedAt > window * 20L) {
                 return Outcome.fail(Txt.k("crac.build.demolish_late", window / 60));
             }
             String coupe = coupure(store(level), buildingOf(level, p), p);
@@ -998,6 +1036,8 @@ public final class StructureService {
      * autre partie qui garde une fondation tiendrait debout, coupée de l'armoire (sans fondation, une partie tombe avec la
      * pièce démolie : permis). La pièce sous l'armoire (son siège) ne part que s'il ne reste aucune autre fondation. Rien
      * pour un bâtiment sans armoire (un bout déjà coupé se démolit librement). Le staff en créatif n'est pas concerné.
+     * <p>23/12 (audit) : un bout déjà coupé par un raid reste à la base ({@link #split}) : il ne compte pas ici (sinon plus
+     * rien ne se démolirait dans cette base).
      */
     @Nullable
     static String coupure(StructureStore store, @Nullable Building b, Piece p) {
@@ -1019,37 +1059,43 @@ public final class StructureService {
         }
         Long2ObjectOpenHashMap<List<Piece>> adj = new Long2ObjectOpenHashMap<>();
         for (Piece q : pieces) {
-            if (q.id == p.id) continue;
             for (Supports.Support s : Supports.of(store.index, q.key())) {
                 Piece n = s.piece();
-                if (n.buildingId != b.id || n.id == p.id) continue;
+                if (n.buildingId != b.id) continue;
                 adj.computeIfAbsent(q.id, k -> new ArrayList<>()).add(n);
                 adj.computeIfAbsent(n.id, k -> new ArrayList<>()).add(q);
             }
             if (q.kind().isFoundation()) {
                 for (Piece n : Topology.foundationsSharingEdge(store.index, q.key())) {
-                    if (n.buildingId != b.id || n.id == p.id) continue;
+                    if (n.buildingId != b.id) continue;
                     adj.computeIfAbsent(q.id, k -> new ArrayList<>()).add(n);
                 }
             }
         }
-        LongSet atteintes = new LongOpenHashSet();
-        ArrayDeque<Piece> file = new ArrayDeque<>();
-        file.add(siege);
-        atteintes.add(siege.id);
-        while (!file.isEmpty()) {
-            for (Piece n : adj.getOrDefault(file.poll().id, List.of())) {
-                if (atteintes.add(n.id)) {
-                    file.add(n);
-                }
-            }
-        }
+        LongSet avant = atteintes(adj, siege, Long.MIN_VALUE);
+        LongSet apres = atteintes(adj, siege, p.id);
         for (Piece q : pieces) {
-            if (q.id != p.id && q.kind().isFoundation() && !atteintes.contains(q.id)) {
+            if (q.id != p.id && q.kind().isFoundation() && avant.contains(q.id) && !apres.contains(q.id)) {
                 return "crac.build.coupe_base";
             }
         }
         return null;
+    }
+
+    /** Les pièces reliées à {@code depart} par {@code adj} sans passer par la pièce {@code sans}. */
+    private static LongSet atteintes(Long2ObjectOpenHashMap<List<Piece>> adj, Piece depart, long sans) {
+        LongSet vues = new LongOpenHashSet();
+        ArrayDeque<Piece> file = new ArrayDeque<>();
+        file.add(depart);
+        vues.add(depart.id);
+        while (!file.isEmpty()) {
+            for (Piece n : adj.getOrDefault(file.poll().id, List.of())) {
+                if (n.id != sans && vues.add(n.id)) {
+                    file.add(n);
+                }
+            }
+        }
+        return vues;
     }
 
     /**
@@ -1107,6 +1153,9 @@ public final class StructureService {
         if (!(level instanceof ServerLevel sl) || hand != InteractionHand.MAIN_HAND) {
             return InteractionResult.PASS;
         }
+        if (player instanceof ServerPlayer lanceur && explosifContre(sl, lanceur, pos, hit.getLocation())) {
+            return lanceur.gameMode.useItem(lanceur, sl, lanceur.getItemInHand(hand), hand);
+        }
         Piece p = pieceAt(sl, pos, hit.getLocation());
         if (p == null) {
             return InteractionResult.PASS;
@@ -1151,6 +1200,27 @@ public final class StructureService {
             return InteractionResult.CONSUME;
         }
         return InteractionResult.PASS;
+    }
+
+    /**
+     * HeraliZ (23/12, audit) : un C4 ou une charge en main sur la porte d'une base qui n'est pas la sienne : il doit partir.
+     * Le jeu du joueur croit que la porte a répondu au clic (SUCCESS dans {@code StructureBlock.use}) et n'envoie jamais le
+     * lancer : sans s'accroupir ni reculer, un raid contre une porte ne donnait que « verrouillée ». Le lancer part donc de ce
+     * clic (une seule fois : rien d'autre n'arrive du joueur). Ses propres portes s'ouvrent comme avant. Même test que
+     * {@code StructureBlock.use} (le battant visé) : sur une fenêtre ou un encadrement, le jeu du joueur envoie le lancer
+     * lui-même, il partirait deux fois.
+     */
+    private static boolean explosifContre(ServerLevel level, ServerPlayer player, BlockPos pos, Vec3 vise) {
+        net.minecraft.world.item.Item tenu = player.getMainHandItem().getItem();
+        if (!(tenu instanceof fr.heraliz.crac.item.C4Item) && !(tenu instanceof fr.heraliz.crac.item.ExplosiveChargeItem)) {
+            return false;
+        }
+        for (Piece p : store(level).index.occupants(pos)) {
+            if (p.kind().hasDoor() && PieceSolids.viseBattant(p.key(), p.isOpen(), vise) && !canUseDoor(level, player, p)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Doors of a claimed (or once claimed) building only open for its group; never-claimed doors are free. */

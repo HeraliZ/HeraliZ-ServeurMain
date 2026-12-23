@@ -48,6 +48,12 @@ public record Occupant(long pieceId, long buildingId, PieceKey key, Tier tier, i
         return PieceShapes.occlusion(this.key, etatOcclusion(this.key.kind(), Piece.etatVisible(this.key.kind(), this.state)), this.variant, pos);
     }
 
+    /** Ajoute à {@code voxels} les voxels de {@link #occlusion}, sans construire de forme ({@link PieceShapes#ajouterOcclusion}). */
+    public void ajouterOcclusion(BlockPos pos, long[] voxels) {
+        PieceShapes.ajouterOcclusion(this.key, etatOcclusion(this.key.kind(), Piece.etatVisible(this.key.kind(), this.state)), this.variant,
+            pos, voxels);
+    }
+
     /**
      * Fenêtre (HeraliZ, 28/10, demande du propriétaire : « on voit à travers les barreaux, pas à travers la vitre ») : la
      * collision des barreaux et de la vitre est la même (plaque pleine qui arrête joueurs et balles), mais leur occlusion

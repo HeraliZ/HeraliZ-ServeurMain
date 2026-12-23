@@ -194,6 +194,10 @@ public final class ClaimGameTests {
             platform(level, strangerRef);
             Building foreign = StructureService.buildingOf(level, foundation(h, strangerRef, Tier.TWIG, stranger));
             check(foreign != null, "test setup: the stranger's foundation has no building");
+            // HeraliZ (23/12): a lone never-claimed foundation blocks nobody's claim
+            String lone = ClaimBlockHandler.placementProblem(level, owner, g, GT.cellSeat(o));
+            check(lone == null, "claim refused over a stranger's lone foundation: " + lone);
+            place(h, GT.wall(level, PieceKind.WALL, strangerRef, GT.Dir4.NORTH, 0), Tier.TWIG, stranger);
 
             String problem = ClaimBlockHandler.placementProblem(level, owner, g, GT.cellSeat(o));
             check(problem != null && fr.heraliz.crac.heraliz.Txt.c(problem).getString().contains("Another group"), "claim accepted over a stranger's building: " + problem);
@@ -232,6 +236,8 @@ public final class ClaimGameTests {
             platform(level, high);
             mine = foundation(h, base, Tier.TWIG, owner.getUUID());
             theirs = foundation(h, high, Tier.TWIG, stranger);
+            // two pieces: a lone never-claimed foundation blocks nobody's claim (HeraliZ, 23/12)
+            place(h, GT.wall(level, PieceKind.WALL, high, GT.Dir4.NORTH, 0), Tier.TWIG, stranger);
             String problem = ClaimBlockHandler.placementProblem(level, owner, g, claimPos);
             check(problem == null, "test setup: tier 1 claim refused: " + problem);
             Claim c = claim(level, claimPos, g);

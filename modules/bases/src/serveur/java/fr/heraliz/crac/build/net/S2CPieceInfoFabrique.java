@@ -22,10 +22,11 @@ public final class S2CPieceInfoFabrique {
     public static S2CPieceInfo of(ServerLevel level, ServerPlayer player, Piece p) {
         boolean creative = player.getAbilities().instabuild;
         int window = BuildConfig.demolishWindowSeconds.get();
-        int left = window < 0 ? -1 : (int) Math.max(0, window - (level.getGameTime() - p.modifiedAt) / 20L);
+        boolean intruse = StructureService.intruse(level, player, p);
+        int left = window < 0 || intruse ? -1 : (int) Math.max(0, window - (level.getGameTime() - p.modifiedAt) / 20L);
         UUID group = StructureService.controllingGroup(level, StructureService.buildingOf(level, p));
         boolean mine = group != null ? StructureService.isMember(level, player, group, fr.heraliz.crac.heraliz.ClanAccess.Action.BUILD) : p.owner.equals(player.getUUID());
-        boolean canDemolish = creative || (mine && left != 0);
+        boolean canDemolish = creative || intruse || (mine && left != 0);
         return new S2CPieceInfo(p.id, true, p.hp, p.maxHp, p.stability, p.tier.ordinal(), left, canDemolish,
             StructureService.hasPrivilege(level, player, p));
     }

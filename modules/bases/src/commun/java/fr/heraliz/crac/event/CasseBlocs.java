@@ -6,6 +6,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.event.entity.player.PlayerEvent;
@@ -38,7 +39,12 @@ public final class CasseBlocs {
 
     /** Bloc que les règles de CRac laissent casser (bloc de revendication, accès de pillards). */
     public static boolean exception(BlockState s) {
-        return s.is(ModBlocks.CLAIM_BLOCK.get()) || s.is(ACCES_RAID);
+        return armoire(s) || s.is(ACCES_RAID);
+    }
+
+    /** L'armoire de la base, par sa case du bas ou celle du haut (à hauteur des yeux ; 23/12). */
+    private static boolean armoire(BlockState s) {
+        return s.is(ModBlocks.CLAIM_BLOCK.get()) || s.is(ModBlocks.CLAIM_BLOCK_HAUT.get());
     }
 
     /** Le bloc vraiment visé : dans une case de mur, l'objet adossé qu'on vise (armoire, caisse ; Adosse, 1.11.0). */
@@ -64,6 +70,17 @@ public final class CasseBlocs {
             return;
         }
         BlockState s = vise(e.getLevel(), e.getPos(), e.getLevel().getBlockState(e.getPos()), e.getEntity());
+        // HeraliZ (23/12, audit) : armoire frappée avec un outil qui ne casse aucun bloc (hache et pioche de récolte...) : les
+        // fissures avançaient jusqu'au bout, puis rien, sans un mot. Refusé tout de suite, et dit au joueur (chez lui)
+        ItemStack tenu = e.getEntity().getMainHandItem();
+        if (armoire(s) && !libre(e.getEntity()) && !tenu.isEmpty()
+            && !tenu.getItem().canAttackBlock(s, e.getLevel(), e.getPos(), e.getEntity())) {
+            e.setCanceled(true);
+            if (e.getLevel().isClientSide()) {
+                e.getEntity().displayClientMessage(fr.heraliz.crac.heraliz.Txt.red("crac.armoire.main_vide"), true);
+            }
+            return;
+        }
         if (libre(e.getEntity()) || exception(s) || Carrieres.permet(e.getLevel(), e.getPos(), s)) {
             return;
         }
