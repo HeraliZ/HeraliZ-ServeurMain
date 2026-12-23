@@ -86,6 +86,11 @@ public final class CombatService {
     private static final Set<UUID> A_RENVOYER = new HashSet<>();
     /** Seules racines permises au joueur tague ou a terre. */
     private static volatile Set<String> commandes = Set.copyOf(NoyauConfig.COMMANDES_COMBAT_DEFAUT);
+    /**
+     * 23/12 : commandes que Bukkit ({@code /plugins}, {@code /version}, {@code /help} : liste des plugins, leur version) et
+     * Forge ({@code /forge}, {@code /config} : niveau 0, LuckPerms ne peut pas les fermer) laissent à tous les joueurs.
+     */
+    private static final Set<String> RESERVEES_STAFF = Set.of("forge", "config", "plugins", "pl", "version", "ver", "about", "help", "?");
     /** Seules racines permises sur la carte (overworld), hors staff. */
     private static volatile Set<String> commandesCarte = Set.copyOf(NoyauConfig.COMMANDES_CARTE_DEFAUT);
     private static boolean arret;
@@ -359,6 +364,13 @@ public final class CombatService {
     @javax.annotation.Nullable
     public static Refus refus(ServerPlayer p, String racine) {
         if (p == null || racine == null || racine.isEmpty()) return null;
+        if (RESERVEES_STAFF.contains(racine) && !p.hasPermissions(2)) {
+            boolean aide = racine.equals("help") || racine.equals("?");
+            return new Refus((aide ? Component.translatableWithFallback("noyau.commande.aide",
+                    "Besoin d'aide ? Écris /aide suivi de ta question : le staff la reçoit.")
+                    : Component.translatableWithFallback("noyau.commande.reservee", "/%s : réservé au staff.", racine))
+                    .withStyle(s -> s.withColor(0xFF8A8A)), false);
+        }
         Refus r = refusCombat(p, racine);
         return r != null ? r : refusCarte(p, racine);
     }
@@ -369,7 +381,7 @@ public final class CombatService {
         if (!NoyauConfig.vrai(NoyauConfig.REFUS_COMMANDES, true)) return null;
         long reste = CombatTag.restantMs(p);
         // a terre (Reanimation) : pas de fuite ni de rangement pendant qu'on peut l'achever, le fouiller ou le relever
-        boolean aTerre = reste <= 0 && ATerre.aTerreReanimation(p);
+        boolean aTerre = ATerre.aTerreReanimation(p);   // 23/12 : meme en combat (le bandeau est cache a terre, le refus etait muet)
         if (reste <= 0 && !aTerre) return null;
         if (NoyauConfig.vrai(NoyauConfig.OPS_EXEMPTES, false) && p.hasPermissions(2)) return null;
         if (commandes.contains(racine)) return null;

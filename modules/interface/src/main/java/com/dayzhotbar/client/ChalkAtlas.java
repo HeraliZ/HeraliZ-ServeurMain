@@ -8,6 +8,7 @@ import com.mojang.blaze3d.vertex.BufferUploader;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.GameRenderer;
@@ -15,15 +16,31 @@ import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.ResourceLocation;
 import org.joml.Matrix4f;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
- * The {@link SlotArt} cells in one texture, painted again when the GUI scale
- * or the slant changes, and drawn tinted, one texel per screen pixel.
+ * The {@link SlotArt} cells in one texture per GUI scale (and slant), drawn tinted, one texel per screen pixel.
+ * <p>23/12 : peindre les cellules prend 10 à 80 ms (140 la première fois). C'était fait sur le fil d'affichage à chaque
+ * changement d'échelle, donc deux fois par corps fouillé (l'écran de fouille baisse l'échelle d'interface puis la rend) :
+ * l'image sautait. Chaque échelle est maintenant peinte une seule fois et gardée, en arrière-plan ; le temps qu'elle
+ * arrive (quelques images), la barre est dessinée avec l'échelle d'avant.
  */
 final class ChalkAtlas {
-    private static final ResourceLocation ID = new ResourceLocation(DayzHotbar.MOD_ID, "hotbar_chalk");
     private static final int COLUMNS = 8;
+    /** Échelles gardées (2 Mo chacune au plus) ; la plus ancienne est rendue au-delà. */
+    private static final int KEPT = 6;
 
+    /** The cells painted for one scale and slant, and their texture. */
+    private record Painted(SlotArt art, int width, int height, ResourceLocation id) {
+    }
+
+    private final List<Painted> painted = new ArrayList<>(KEPT);
+    private int count;
+    /** Cells being painted in the background, null if none. */
+    private SlotArt pending;
     private SlotArt art;
+    private ResourceLocation texture;
     private int textureWidth;
     private int textureHeight;
     private BufferBuilder buffer;
@@ -32,13 +49,13 @@ final class ChalkAtlas {
     /** Starts a batch of cells. */
     SlotArt begin(GuiGraphics g, float guiScale, float k) {
         if (art == null || art.scale != guiScale || art.k != k) {
-            paint(guiScale, k);
+            choose(guiScale, k);
         }
         g.flush();
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
-        RenderSystem.setShaderTexture(0, ID);
+        RenderSystem.setShaderTexture(0, texture);
         buffer = Tesselator.getInstance().getBuilder();
         buffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
         pose = g.pose().last().pose();
@@ -73,13 +90,58 @@ final class ChalkAtlas {
         return Math.round(v * art.scale) / art.scale;
     }
 
-    private void paint(float guiScale, float k) {
-        art = new SlotArt(guiScale, k);
+    /** Atlas already painted for this scale, or painted now (first one) or in the background (the current one meanwhile). */
+    private void choose(float guiScale, float k) {
+        for (int i = 0; i < painted.size(); i++) {
+            Painted p = painted.get(i);
+            if (p.art.scale == guiScale && p.art.k == k) {
+                use(p);
+                return;
+            }
+        }
+        if (art == null) {
+            SlotArt first = new SlotArt(guiScale, k);
+            install(first, paint(first));
+            return;
+        }
+        if (pending != null && pending.scale == guiScale && pending.k == k) {
+            return;
+        }
+        SlotArt next = new SlotArt(guiScale, k);
+        pending = next;
+        Util.backgroundExecutor().execute(() -> {
+            NativeImage image = paint(next);
+            Minecraft.getInstance().execute(() -> install(next, image));
+        });
+    }
+
+    private void use(Painted p) {
+        art = p.art;
+        texture = p.id;
+        textureWidth = p.width;
+        textureHeight = p.height;
+    }
+
+    /** Render thread: uploads the painted cells and draws with them from now on. */
+    private void install(SlotArt done, NativeImage image) {
+        if (pending == done) {
+            pending = null;
+        }
+        if (painted.size() >= KEPT) {
+            Minecraft.getInstance().getTextureManager().release(painted.remove(0).id);
+        }
+        ResourceLocation id = new ResourceLocation(DayzHotbar.MOD_ID, "hotbar_chalk_" + count++);
+        Painted p = new Painted(done, image.getWidth(), image.getHeight(), id);
+        Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(image));
+        painted.add(p);
+        use(p);
+    }
+
+    /** The cells of an atlas (any thread: no graphics call). */
+    private static NativeImage paint(SlotArt art) {
         int cellX = art.cellPixelsX();
         int cellY = art.cellPixelsY();
-        textureWidth = cellX * COLUMNS;
-        textureHeight = cellY * ((SlotArt.CELLS + COLUMNS - 1) / COLUMNS);
-        NativeImage image = new NativeImage(textureWidth, textureHeight, true);
+        NativeImage image = new NativeImage(cellX * COLUMNS, cellY * ((SlotArt.CELLS + COLUMNS - 1) / COLUMNS), true);
         for (int cell = 0; cell < SlotArt.CELLS; cell++) {
             Chalk chalk = art.paint(cell);
             int ox = cell % COLUMNS * cellX;
@@ -93,7 +155,6 @@ final class ChalkAtlas {
                 }
             }
         }
-        // Replaces (and frees) the texture painted for the previous scale.
-        Minecraft.getInstance().getTextureManager().register(ID, new DynamicTexture(image));
+        return image;
     }
 }

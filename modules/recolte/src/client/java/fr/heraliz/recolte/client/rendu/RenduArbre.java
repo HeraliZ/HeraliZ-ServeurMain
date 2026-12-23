@@ -60,7 +60,7 @@ public final class RenduArbre extends EntityRenderer<Arbre> {
     @Override
     public void render(Arbre a, float lacetEntite, float partiel, PoseStack pose, MultiBufferSource tampons, int lumiere) {
         ModeleArbre ma = ModelesRecolte.arbre(a.espece());
-        if (ma == null) {
+        if (ma == null || !ma.modele.prete()) {
             return;
         }
         ModeleCuit mod = ma.modele;

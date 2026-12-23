@@ -33,6 +33,11 @@ import net.minecraftforge.registries.ForgeRegistries;
 public final class ObjetsNeutres {
    /** Mods dont les objets construisent ou raident : WorldGuard les juge toujours. */
    private static final Set<String> CONSTRUCTION = Set.of("minecraft", "crac");
+   /**
+    * 23/12 : objets qui posent une ENTITÉ (jamais un bloc) et que leur mod juge seul : la barricade en bois. La région de la
+    * carte la refusait à tout joueur non op, sans un mot, alors qu'elle se fabrique à la Table d'armurier.
+    */
+   private static final Set<String> JUGES_PAR_LEUR_MOD = Set.of("heralisz_bunker:wooden_barricade");
    private static final Map<Class<?>, Boolean> NEUTRES = new ConcurrentHashMap<>();
    private static volatile String useOn;
 
@@ -44,7 +49,7 @@ public final class ObjetsNeutres {
       Item it = s.getItem();
       ResourceLocation id = ForgeRegistries.ITEMS.getKey(it);
       if (id == null || CONSTRUCTION.contains(id.getNamespace()) || posant(it)) return false;
-      if (s.isEdible()) return true;
+      if (s.isEdible() || JUGES_PAR_LEUR_MOD.contains(id.toString())) return true;
       return NEUTRES.computeIfAbsent(it.getClass(), c -> !agitSurBloc(c));
    }
 

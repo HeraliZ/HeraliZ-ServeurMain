@@ -1,5 +1,7 @@
 package fr.heraliz.recolte.client.modeles;
 
+import net.minecraft.Util;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
 
@@ -27,6 +29,8 @@ public final class ModeleCuit {
     public final float[] tout;
 
     private RenderType decoupe, decoupeFaces, translucide, translucideFaces;
+    /** Texture demandée, texture à la carte graphique (fil d'affichage). */
+    private boolean demandee, prete;
 
     ModeleCuit(String nom, ResourceLocation texture, Map<String, float[]> groupes, Map<String, float[]> pivots) {
         this.nom = nom;
@@ -60,6 +64,19 @@ public final class ModeleCuit {
     @Nullable
     public float[] pivot(String nom) {
         return pivots.get(nom);
+    }
+
+    /**
+     * Vrai si la texture est prête. 23/12 : la première fois, elle est lue et décodée en arrière-plan (10 à 24 ms par arbre
+     * ou gisement sur le fil d'affichage sinon, à chaque nouvelle sorte rencontrée) ; rien n'est dessiné en attendant.
+     */
+    public boolean prete() {
+        if (!demandee) {
+            demandee = true;
+            Minecraft.getInstance().getTextureManager().preload(texture, Util.backgroundExecutor())
+                    .whenComplete((rien, erreur) -> prete = true);
+        }
+        return prete;
     }
 
     /** Rendu du cahier des charges : découpé (transparence par seuil), sans élimination des faces arrière. */

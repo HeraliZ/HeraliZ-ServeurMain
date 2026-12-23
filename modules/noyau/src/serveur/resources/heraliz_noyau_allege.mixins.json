@@ -47,7 +47,8 @@
     "TronconsReposMixin",
     "TicketAcces",
     "TicketsEcheanceMixin",
-    "AppuiMondeMixin"
+    "AppuiMondeMixin",
+    "ListeCommandesMixin"
   ],
   "injectors": {
     "defaultRequire": 0

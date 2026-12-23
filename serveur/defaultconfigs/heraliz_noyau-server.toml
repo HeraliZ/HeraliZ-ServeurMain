@@ -256,6 +256,11 @@
 	#journal de débogage coupé ici (permissions.debug.console de mohist.yml). true = pile pas relevée tant que ce journal est
 	#coupé (les builds de Mohist d'après le 20/07/2025 font pareil). false : comme Mohist 916.
 	permissions_sans_pile = true
+	#Liste des commandes (23/12, audit avant l'ouverture) : Minecraft la refait et la renvoie au joueur à chaque
+	#réapparition et à chaque changement de monde (la moitié d'une connexion, une bonne part des 50 à 63 ms d'un /spawn sur
+	#le serveur en ligne), alors que son jeu la garde. true = envoyée une fois par connexion (et à chaque changement de
+	#grade ou de Purge) ; les opérateurs la reçoivent toujours. false : comme Minecraft.
+	liste_commandes_une_fois = true
 	#Points d'intérêt (20/11, audit du tick ; mesurés depuis le 19/11) : à la lecture de chaque tronçon, Minecraft relit sur
 	#le disque, EN ATTENDANT sur le fil du serveur, les « points d'intérêt » de chaque étage (lits et postes des villageois,
 	#ruches, portails, paratonnerres) pour les comparer aux blocs (Ptero : jusqu'à 26 ms pour un tronçon ; banc : 84 ms).

@@ -11,6 +11,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -26,6 +27,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * « moved too quickly » : il réessaie dès que le tronçon est prêt, une fraction de seconde plus tard). Paquet sans
  * position, joueur monté, téléportation en attente, premier tick, changement de monde : Minecraft. Réglage :
  * {@code [perf] mouvements_troncons_prets}. Aucun objet créé.
+ * <p>
+ * Aussi (23/12) : rafale de positions après un gel du serveur ou une coupure du réseau, voir {@link #heraliz$rafale}.
  */
 @Mixin(ServerGamePacketListenerImpl.class)
 public abstract class MouvementsPretsMixin {
@@ -35,9 +38,38 @@ public abstract class MouvementsPretsMixin {
    private int tickCount;
    @Shadow
    private Vec3 awaitingPositionFromClient;
+   @Shadow
+   private int receivedMovePacketCount;
+   @Shadow
+   private int knownMovePacketCount;
 
    @Shadow
    public abstract void teleport(double x, double y, double z, float lacet, float tangage);
+
+   @Shadow
+   public abstract void resetPosition();
+
+   /** Positions jugées ensemble au plus (0,5 s de jeu : 3,6 blocs en course avec sauts ; la limite de Mohist est de 10). */
+   @Unique
+   private static final int RAFALE = 10;
+
+   /**
+    * Rafale de positions : après un gel du serveur (ou une coupure du réseau) de plus de 1,4 s, toutes les positions
+    * envoyées pendant ce temps sont traitées d'un coup, et Minecraft mesure chacune depuis la place du joueur au début du
+    * tick. Passé la moitié de la rafale, Mohist ne permet plus que 10 blocs en tout : un joueur honnête qui court en sautant
+    * les dépasse au 29e paquet (« moved too quickly » : renvoyé jusqu'à 7 blocs en arrière, puis figé un aller-retour). Le
+    * point de départ de la mesure est donc repris toutes les {@link #RAFALE} positions reçues dans le même tick, comme s'il
+    * y avait eu un tick entre elles. Rien ne change en temps normal (1 ou 2 positions par tick), ni pour la limite d'un
+    * paquet seul, ni pour les murs (« moved wrongly »).
+    */
+   @Inject(method = "handleMovePlayer", at = @At("HEAD"))
+   private void heraliz$rafale(ServerboundMovePlayerPacket paquet, CallbackInfo ci) {
+      int recues = this.receivedMovePacketCount - this.knownMovePacketCount;
+      if (recues >= RAFALE && recues % RAFALE == 0 && this.awaitingPositionFromClient == null && this.player != null
+            && this.player.server.isSameThread() && !this.player.isPassenger()) {
+         this.resetPosition();
+      }
+   }
 
    @Inject(method = "handleMovePlayer", at = @At("HEAD"), cancellable = true)
    private void heraliz$versTronconPret(ServerboundMovePlayerPacket paquet, CallbackInfo ci) {

@@ -16,6 +16,7 @@ public final class PartieServeur implements Partie {
    public void init(IEventBus busMod) {
       ReglagesCartesServeur.brancher(busMod);   // heralisz_bunker-common.toml : serveur seulement (audit du 02/11, point 11)
       SallesBranchement.brancher();
+      LecteursServeur.brancher();                // 23/12 : cartes d'accès permises aux joueurs (WorldGuard les refusait hors op)
       BunkerPont.REGLES = new BunkerServeur();   // 17/11 : portes de bunker (20 min ouvertes, annonce dans le tchat)
    }
 }

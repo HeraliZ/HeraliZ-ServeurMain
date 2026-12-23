@@ -46,6 +46,9 @@ public final class BarricadeRegistry {
             BarricadeEntity b = BARRICADE.get().create(ctx.getLevel());
             if (b == null) return InteractionResult.FAIL;
             b.moveTo(where.pos().x, where.pos().y, where.pos().z, where.yaw(), 0.0F);
+            if (!ctx.getPlayer().getAbilities().instabuild) {
+               b.dater();
+            }
             ctx.getLevel().addFreshEntity(b);
             ctx.getLevel().playSound(null, b.blockPosition(), SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, 1.0F, 0.8F);
             if (!ctx.getPlayer().getAbilities().instabuild) {

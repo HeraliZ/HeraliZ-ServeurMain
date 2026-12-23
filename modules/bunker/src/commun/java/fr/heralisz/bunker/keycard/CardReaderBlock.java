@@ -147,6 +147,27 @@ public class CardReaderBlock extends HorizontalDirectionalBlock {
       }
    }
 
+   /**
+    * 23/12 (lecteur rouge de la plateforme pétrolière, trouvé « refusé » pour toujours) : un lecteur hors attente dont plus
+    * aucune minuterie ne viendra finir le passage refusait toutes les cartes, de tout le monde. Les minuteries des blocs ne
+    * suivent pas une carte refaite avec un outil ni un morceau de carte collé. Il est remis en attente comme à la fin d'un
+    * passage : signal coupé, voisins et portes prévenus. -> son état en attente ; null : passage en cours, sa minuterie
+    * est là, rien n'est touché. Côté serveur seulement.
+    */
+   @Nullable
+   BlockState debloquer(ServerLevel level, BlockPos pos, BlockState state) {
+      if (level.getBlockTicks().hasScheduledTick(pos, this) || level.getBlockTicks().willTickThisTick(pos, this)) {
+         return null;
+      }
+      BlockState attente = state.setValue(STATUS, Status.IDLE).setValue(POWERED, false);
+      level.setBlock(pos, attente, Block.UPDATE_ALL);
+      if (state.getValue(POWERED)) {
+         this.updateSupport(level, pos, state);
+         KeycardDoors.notifyDoors(level, pos, this.level);
+      }
+      return attente;
+   }
+
    /** La carte de son dernier passage se casse dans la fente, comme un outil de Minecraft : bruit et éclats de la carte. */
    private static void casser(ServerLevel level, BlockPos pos, Direction facing, ItemStack carte) {
       Vec3 fente = ReaderGeometry.slot(pos, facing, 0.5).add(ReaderGeometry.front(facing).scale(0.08));

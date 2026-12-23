@@ -43,6 +43,14 @@ public class BarricadeEntity extends Entity {
    private static final int SEGMENTS = LOGS;
    private static final EntityDataAccessor<Float> HP = SynchedEntityData.defineId(BarricadeEntity.class, EntityDataSerializers.FLOAT);
    private final BarricadePart[] parts = new BarricadePart[SEGMENTS];
+   /** 23/12 : une barricade posée par un joueur disparaît au bout de ce temps (elle ne se ramasse pas, sinon elle restait toujours). */
+   private static final long DUREE_MS = 24 * 3_600_000L;
+   /** Heure de pose par un joueur en survie ; 0 : posée par le staff, ou avant le 23/12 : elle reste. */
+   private long poseeLe;
+
+   void dater() {
+      this.poseeLe = System.currentTimeMillis();
+   }
 
    public BarricadeEntity(EntityType<? extends BarricadeEntity> type, Level level) {
       super(type, level);
@@ -113,6 +121,10 @@ public class BarricadeEntity extends Entity {
          this.partsZ = this.getZ();
          this.partsYaw = this.getYRot();
       }
+      if (this.poseeLe > 0L && this.tickCount % 1200 == 20 && !this.level().isClientSide
+            && System.currentTimeMillis() - this.poseeLe > DUREE_MS) {
+         this.discard();
+      }
    }
 
    @Override
@@ -169,11 +181,15 @@ public class BarricadeEntity extends Entity {
       if (tag.contains("Hp")) {
          this.entityData.set(HP, tag.getFloat("Hp"));
       }
+      this.poseeLe = tag.getLong("PoseeLe");
    }
 
    @Override
    protected void addAdditionalSaveData(CompoundTag tag) {
       tag.putFloat("Hp", this.hp());
+      if (this.poseeLe > 0L) {
+         tag.putLong("PoseeLe", this.poseeLe);
+      }
    }
 
    @Override
