@@ -238,6 +238,12 @@ public class StructureBlock extends BaseEntityBlock {
 
     @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        if (hand == InteractionHand.MAIN_HAND && player.getItemInHand(hand).getItem() instanceof fr.heraliz.crac.item.GlassWindowItem
+            && fr.heraliz.crac.item.GlassWindowItem.ouverture(level, player) != null) {
+            // HeraliZ (23/12, audit) : une vitre ou des barreaux en main, une fenêtre vide dans le regard : l'objet s'en occupe
+            // (GlassWindowItem.use, aussitôt après). Avant, toute fenêtre vide de la case visée les prenait, même cachée
+            return InteractionResult.PASS;
+        }
         // clic sur la partie d'un objet adossé (armoire, caisse) qui est dans cette case : c'est l'objet qu'on utilise
         fr.heraliz.crac.block.Adosse.Voisin objet = fr.heraliz.crac.block.Adosse.contenant(level, pos, hit.getLocation());
         if (objet != null) {
@@ -252,13 +258,11 @@ public class StructureBlock extends BaseEntityBlock {
         }
         if (level.isClientSide()) {
             // prédiction : même réponse que le serveur (StructureService.onUse). HeraliZ (23/12, audit) : « fait » seulement
-            // quand il se passe quelque chose (battant visé, vitre ou barreaux à poser). Avant, tout mur à porte ou à fenêtre
+            // quand il se passe quelque chose (battant visé). Avant, tout mur à porte ou à fenêtre
             // répondait « fait » : debout devant lui, on ne pouvait ni manger, ni se soigner, ni lancer une grenade
             if (hand == InteractionHand.MAIN_HAND) {
-                boolean vitre = player.getItemInHand(hand).getItem() instanceof fr.heraliz.crac.item.GlassWindowItem;
                 for (Piece p : ClientMirror.view().occupants(pos)) {
-                    if (p.kind().hasDoor() ? PieceSolids.viseBattant(p.key(), p.isOpen(), hit.getLocation())
-                        : vitre && p.kind() == PieceKind.WINDOW && p.insert() == Piece.INSERT_NONE) {
+                    if (p.kind().hasDoor() && PieceSolids.viseBattant(p.key(), p.isOpen(), hit.getLocation())) {
                         return InteractionResult.SUCCESS;
                     }
                 }

@@ -263,7 +263,8 @@ public final class PoseBasesBukkit {
      * clic passe. 25/11, 2e essai : lever seulement le refus de l'objet ne suffisait pas : tant que le bloc VISÉ est refusé
      * (useInteractedBlock DENY), le serveur ne pose rien, quel que soit l'objet.</li>
      * <li>C4 ou charge en main (23/12) : le lancer passe, quel que soit le bloc visé. Le jeu refuse le lancer qui suit un clic
-     * dont l'objet est refusé : sans être op, aucun explosif ne partait dès qu'un bloc était à moins de 4,5 blocs.</li>
+     * dont l'objet est refusé : sans être op, aucun explosif ne partait dès qu'un bloc était à moins de 4,5 blocs. Pareil pour
+     * la vitre et les barreaux : visés par l'ouverture, le bloc touché derrière est souvent le sol de la carte.</li>
      * <li>Autre objet ou main vide sur un bloc d'une base (23/12) : la porte, le coffre, le four, l'armoire répondent, sauf
      * si la région refuse l'objet tenu lui-même.</li>
      * </ul>
@@ -281,7 +282,7 @@ public final class PoseBasesBukkit {
                 setUseInteractedBlock.invoke(ev, resultatDefaut);
                 leve = true;
             }
-            if (refusObjet && (c.explosif || c.base && c.deCrac)) {
+            if (refusObjet && (c.sansBloc || c.base && c.deCrac)) {
                 setUseItemInHand.invoke(ev, resultatPermis);
                 leve = true;
             }
@@ -298,8 +299,11 @@ public final class PoseBasesBukkit {
         }
     }
 
-    /** Un clic droit sur un bloc, lu une fois : {@code aPoser} = l'objet de base tenu (sinon null). */
-    private record Clic(ServerPlayer sp, Item tenu, Block vise, @Nullable Block aPoser, boolean explosif, boolean deCrac, boolean base) {
+    /**
+     * Un clic droit sur un bloc, lu une fois : {@code aPoser} = l'objet de base tenu (sinon null) ; {@code sansBloc} = objet qui
+     * ne fait jamais rien au bloc visé (C4, charge, vitre, barreaux).
+     */
+    private record Clic(ServerPlayer sp, Item tenu, Block vise, @Nullable Block aPoser, boolean sansBloc, boolean deCrac, boolean base) {
     }
 
     private static boolean clicDroitBloc(Object ev) throws ReflectiveOperationException {
@@ -322,9 +326,9 @@ public final class PoseBasesBukkit {
         Block vise = sl.getBlockState(pos).getBlock();
         ResourceLocation id = ForgeRegistries.ITEMS.getKey(tenu);
         Block aPoser = tenu instanceof BlockItem bi && objetDeBase(sl, bi.getBlock()) ? bi.getBlock() : null;
-        boolean explosif = tenu instanceof C4Item || tenu instanceof ExplosiveChargeItem;
+        boolean sansBloc = tenu instanceof C4Item || tenu instanceof ExplosiveChargeItem || tenu instanceof fr.heraliz.crac.item.GlassWindowItem;
         boolean deCrac = aPoser != null || id != null && "crac".equals(id.getNamespace());
-        return new Clic(sp, tenu, vise, aPoser, explosif, deCrac, blocDeBase(sl, pos, vise));
+        return new Clic(sp, tenu, vise, aPoser, sansBloc, deCrac, blocDeBase(sl, pos, vise));
     }
 
     /** LOWEST (23/12) : avant tous les plugins : une pose déjà refusée vient de nos mods, {@link #pose} ne la lèvera pas. */
@@ -417,8 +421,8 @@ public final class PoseBasesBukkit {
      * <ul>
      * <li>ce que CRac juge de toute façon (objet de CRac sur un bloc d'une base, pose d'un objet de base, armoire cassée) est
      * permis d'avance : ni refus, ni message, ni fumée, comme pour un op ;</li>
-     * <li>ce dont le refus n'est levé qu'en partie ensuite (C4 lancé vers un bloc de la carte, porte ou coffre d'une base avec
-     * un autre objet en main), ou que CRac explique lui-même en français (armoire ou coffre visé hors d'une base) reste
+     * <li>ce dont le refus n'est levé qu'en partie ensuite (C4 ou barreaux vers un bloc de la carte, porte ou coffre d'une base
+     * avec un autre objet en main), ou que CRac explique lui-même en français (armoire ou coffre visé hors d'une base) reste
      * refusé ici, mais sans message ; {@link #interaction} juge comme avant.</li>
      * </ul>
      * Mêmes conditions que {@link #interaction}, {@link #pose} et {@link #casse}, qui restent en place derrière.
@@ -433,7 +437,7 @@ public final class PoseBasesBukkit {
                 Clic c = clic(ev);
                 if (c == null) return;
                 if (c.base && c.deCrac) permettreWg.invoke(d, true);
-                else if (c.explosif || c.aPoser != null || c.base && clicBlocWg.isInstance(d)) taireWg.invoke(d, true);
+                else if (c.sansBloc || c.aPoser != null || c.base && clicBlocWg.isInstance(d)) taireWg.invoke(d, true);
             } else if (evtCasse != null && evtCasse.isInstance(ev)) {
                 if (armoireCassee(ev)) permettreWg.invoke(d, true);
             }

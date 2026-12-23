@@ -26,7 +26,9 @@ C4) ; et les points « à compléter » de la fiche 4 et de la fiche 5 sur les c
 24 chutes en chaîne comparées à un calcul séparé, 138 gestes de droits (chef, haut gradé, membre, recrue, ennemi, sans clan),
 1 350 poses de coffres, 816 rotations. Deux petits défauts trouvés, corrigés : le C4 collé en bas d'une porte à mi-hauteur
 touchait le demi-mur si le défenseur ouvrait pendant la mèche ; un coffre sans place ne disait rien. Dans le vrai jeu : barreaux et
-vitre se posent en visant l'ouverture, le colimaçon se monte aussi par le bord.
+vitre se posent en visant l'ouverture, le colimaçon se monte aussi par le bord. Barreaux et vitre : 3 328 clics de six joueurs
+(chef, haut gradé, membre, recrue, ennemi, sans clan) ; WorldGuard les refusait dès qu'on voyait le sol de la carte par
+l'ouverture, corrigé. 250 pièces fermées de toutes les façons : un joueur allongé n'entre dans aucune.
 
 **Limite à connaître** : dans une case en biais (30° ou 60°), une trappe prend presque toute la place. 5 coffres posés sur 900 clics,
 contre 516 avec un plancher (case droite : 247 sur 450, contre 325). Libérer ces cases laisserait un coffre boucher l'échelle.
@@ -267,6 +269,8 @@ de textures sera choisi (proposé dans `maquettes/bases_v4/`). À mesurer avant 
 10. **Murs extérieurs hauts et portail** ? *Conseil : pas maintenant.*
 11. **C4 à 285** pour avoir 1, 2, 4 et 8 ? *Conseil : comme tu veux, la différence est petite.*
 12. **5 min sans construire pendant un raid** : Rust ne l'a pas. On garde ? *Conseil : oui.*
+13. **Tirer depuis l'échelle d'une trappe** : possible aujourd'hui, alors que c'est interdit depuis l'échelle de raid (ta demande du
+    03/11). Même règle partout ? *Conseil : oui, une petite modification prête à poser.*
 
 ## 5. À ne pas faire, et les limites de Minecraft
 

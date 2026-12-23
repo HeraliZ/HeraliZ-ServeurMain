@@ -1267,12 +1267,6 @@ public final class StructureService {
         if (p == null) {
             return InteractionResult.PASS;
         }
-        if (!p.kind().hasDoor() && p.kind() != PieceKind.WINDOW && player.getItemInHand(hand).getItem() instanceof fr.heraliz.crac.item.GlassWindowItem) {
-            // des barreaux en main, dans la même case qu'une fenêtre vide : c'est elle qu'on vise
-            for (Piece f : store(sl).index.occupants(pos)) {
-                p = f.kind() == PieceKind.WINDOW && f.insert() == Piece.INSERT_NONE ? f : p;
-            }
-        }
         if (p.kind().hasDoor()) {
             // HeraliZ : une porte s'ouvre ou se ferme en visant la porte elle-même, pas son encadrement
             if (!fr.heraliz.crac.build.geom.PieceSolids.viseBattant(p.key(), p.isOpen(), hit.getLocation())) {

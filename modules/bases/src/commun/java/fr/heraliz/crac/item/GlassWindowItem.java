@@ -48,13 +48,16 @@ public class GlassWindowItem extends Item {
         return fait ? InteractionResultHolder.consume(reste) : InteractionResultHolder.pass(reste);
     }
 
-    /** L'ouverture vide que le regard traverse, à portée de main et devant tout autre bloc, ou null. */
+    /**
+     * La fenêtre vide que le regard traverse, à portée de main et devant tout autre bloc, ou null. Son cadre compte aussi
+     * (un cheveu plus loin que ce que le regard touche) : accroupi, un clic sur le cadre n'arrive qu'ici.
+     */
     @Nullable
-    private static BlockHitResult ouverture(Level level, Player player) {
-        Vec3 oeil = player.getEyePosition(), fin = oeil.add(player.getLookAngle().scale(player.getBlockReach()));
+    public static BlockHitResult ouverture(Level level, Player player) {
+        Vec3 oeil = player.getEyePosition(), regard = player.getLookAngle(), fin = oeil.add(regard.scale(player.getBlockReach()));
         fin = level.clip(new ClipContext(oeil, fin, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, player)).getLocation();
-        Vec3 bout = fin;
-        return BlockGetter.traverseBlocks(oeil, fin, level, (l, pos) -> {
+        Vec3 bout = fin.add(regard.scale(0.01));
+        return BlockGetter.traverseBlocks(oeil, bout, level, (l, pos) -> {
             if (l.getBlockEntity(pos) instanceof StructureBlockEntity be) {
                 for (Occupant o : be.occupants()) {
                     if (o.key().kind() == PieceKind.WINDOW && (o.state() & Piece.INSERT_MASK) == 0) {
