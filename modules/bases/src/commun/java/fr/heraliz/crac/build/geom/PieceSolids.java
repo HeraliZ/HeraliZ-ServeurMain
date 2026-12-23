@@ -445,7 +445,7 @@ public final class PieceSolids {
 
     /**
      * Escalier en colimaçon (HeraliZ, 23/12 ; rot 0, avant le miroir et les quarts de tour) : huit marches en éventail autour du
-     * poteau, la première au sud-ouest de l'entrée (côté +v), la dernière au sud-est, au-dessus de l'entrée. Ouvert comme les
+     * poteau, la première à gauche de l'entrée (côté +v), la dernière à droite, au-dessus de l'entrée. Ouvert comme les
      * autres : des planches de {@link #TREAD_T} px.
      */
     private static void colimacon(List<Prism> out, int rot) {
@@ -459,17 +459,35 @@ public final class PieceSolids {
         turnInto(out, parts, rot);
     }
 
-    private static final int[] TOUR_U = {0, -1, -1, -1, 0, 1, 1, 1};
-    private static final int[] TOUR_V = {1, 1, 0, -1, -1, -1, 0, 1};
-
     /**
-     * Contour de la marche {@code s} (0..7) du colimaçon, repère local : du milieu au bord de la case, un huitième de tour ; la
-     * première s'arrête à {@link #DEPART}, hors du linteau de l'entrée.
+     * Contour de la marche {@code s} (0..7) du colimaçon, repère local : du milieu au bord de la case, dans le sens de la montée.
+     * La première tient toute la largeur de l'entrée, à {@link #DEPART} (hors du linteau) : on y arrive de face comme par le
+     * bord. Le reste du tour, du coin de l'entrée (45°) à la sortie (360°), est coupé en huit parts égales.
      */
     public static double[][] marcheColimacon(int s) {
-        double m = CELL / 2, r = (s == 0 ? DEPART : CELL - INSET) - m;
-        int a = s & 7, b = (s + 1) & 7;
-        return new double[][]{{m, m}, {m + r * TOUR_U[a], m + r * TOUR_V[a]}, {m + r * TOUR_U[b], m + r * TOUR_V[b]}};
+        double m = CELL / 2, part = 315.0 / 8, a = 45 + part * s, b = a + part;
+        List<double[]> out = new ArrayList<>(5);
+        out.add(new double[]{m, m});
+        if (s == 0) {
+            out.add(new double[]{m, DEPART});
+            out.add(new double[]{INSET, DEPART});
+        } else {
+            out.add(bordColimacon(a));
+            for (double coin = 135; coin < 360; coin += 90) {
+                if (coin > a && coin < b) {
+                    out.add(bordColimacon(coin));
+                }
+            }
+        }
+        out.add(bordColimacon(b));
+        return out.toArray(new double[0][]);
+    }
+
+    /** Point du bord des marches du colimaçon à {@code angle} degrés de l'entrée (+v), en tournant vers -u. */
+    private static double[] bordColimacon(double angle) {
+        double m = CELL / 2, x = -Math.sin(Math.toRadians(angle)), z = Math.cos(Math.toRadians(angle));
+        double r = (m - INSET) / Math.max(Math.abs(x), Math.abs(z));
+        return new double[]{m + r * x, m + r * z};
     }
 
     // ---------------------------------------------------------------- ladder hatch (HeraliZ, 23/12)

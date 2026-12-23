@@ -63,29 +63,16 @@ def escalier_u():
     return p + [boite(25.5, 18 + 7 * s, 46, 25 + 7 * s, 27 + 6 * s, 30 + 6 * s) for s in range(4)]
 
 
-def couper(poly, a, b, c):
-    """Partie du contour convexe où a x + b z <= c."""
-    out = []
-    for i, p in enumerate(poly):
-        q = poly[(i + 1) % len(poly)]
-        dp, dq = a * p[0] + b * p[1] - c, a * q[0] + b * q[1] - c
-        if dp <= 0:
-            out.append(p)
-        if (dp < 0) != (dq < 0) and dp != dq:
-            t = dp / (dp - dq)
-            out.append((p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])))
-    return out
-
-
 def colimacon():
-    """Huit marches en éventail autour d'un poteau (PieceSolids.spirale)."""
-    p, base = [], [(2.0, 2.0), (46.0, 2.0), (46.0, 46.0), (2.0, 46.0)]
+    """Huit marches en éventail autour d'un poteau (PieceSolids.marcheColimacon)."""
+    def bord(angle):
+        x, z = -math.sin(math.radians(angle)), math.cos(math.radians(angle))
+        r = 22 / max(abs(x), abs(z))
+        return 24 + r * x, 24 + r * z
+    p = []
     for s in range(8):
-        a0, a1 = math.radians(90 + 45 * s), math.radians(90 + 45 * (s + 1))
-        q = couper(base, math.sin(a0), -math.cos(a0), 24 * math.sin(a0) - 24 * math.cos(a0))
-        q = couper(q, -math.sin(a1), math.cos(a1), -24 * math.sin(a1) + 24 * math.cos(a1))
-        if s == 0:
-            q = [(24 + (x - 24) * 12 / 22, 24 + (z - 24) * 12 / 22) for x, z in q]      # la première s'arrête avant l'entrée
+        a, b = 45 + 315 / 8 * s, 45 + 315 / 8 * (s + 1)
+        q = [(24.0, 24.0)] + ([(24.0, 36.0), (2.0, 36.0)] if s == 0 else [bord(a)] + [bord(c) for c in (135, 225, 315) if a < c < b]) + [bord(b)]
         p.append((q, max(0, 6 * (s + 1) - 3), 6 * (s + 1), PIERRE))
     return p + [boite(22, 22, 26, 26, 0, 48, TOLE)]
 
