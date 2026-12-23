@@ -37,8 +37,8 @@ public final class Jauges implements IGuiOverlay {
     private static final int NOIR = 0x0B0C0E, VIE = 0xC23A2E, FAIM = 0xD2902A, ARMURE = 0x9DB4CC, AIR = 0x58C6E8, PERTE = 0xF3D6C6, OR = 0xF2C64B;
     private static final int POISON = 0x7C9C2E, FLETRI = 0x5C5A5E, GEL = 0x8CCFE6, FAIM_MALADE = 0x8A8A35;
     /** Milieu des capitales sous le point de dessin (DM Sans gras 6,5 du noyau). */
-    private static final float MILIEU_TEXTE = 1.17f;
-    private static final Style POLICE = Style.EMPTY.withFont(new ResourceLocation("heraliz_noyau", "hud_mini_gras"));
+    static final float MILIEU_TEXTE = 1.17f;
+    static final Style POLICE = Style.EMPTY.withFont(new ResourceLocation("heraliz_noyau", "hud_mini_gras"));
     private static final FormattedCharSequence[] NOMBRES = new FormattedCharSequence[101];
 
     /** Minecraft allait dessiner ses cœurs à cette image. */

@@ -75,6 +75,10 @@ MATERIAUX = [  # matériaux de construction du Bâtisseur (heraliz_composants), 
     # CRac garde ses règles : une armoire par joueur, un cœur par clan, posés seulement dans sa base.
     ("crac:claim_block", 250),    # 28/10 : prix réglé en jeu le 24/10, repris comme base (avant 500)
     ("crac:metal_crate", 300),
+    # 23/12 (demande du propriétaire : « au plus proche de Rust ») : barreaux et vitre d'une fenêtre de base, codés depuis
+    # octobre mais introuvables ; on tire entre les barreaux, la vitre arrête les balles
+    ("crac:metal_window", 300),
+    ("crac:glass_window", 500),
     ("crac:coeur_clan", 5000),    # 02/11 (choix du propriétaire, A322) : 5 000 au lieu de 1 000, jugé trop bon marché
     # 16/11 (HeraliZ Récolte, choix du propriétaire du 15/11, maquettes/recolte/PROPOSITION.md §4) : la hache (arbres) et
     # la pioche (gisements), Rares, aussi trouvées dans le loot T2 à T5 ; usées, elles cassent

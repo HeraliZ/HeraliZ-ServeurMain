@@ -7,6 +7,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -55,18 +57,6 @@ public final class HotbarOverlay implements IGuiOverlay {
     private long lastActivityMs;
     private final Item[] lastItems = new Item[10];
     private final int[] lastCounts = new int[10];
-    /** "0" to "127": slot numbers and stack counts without building a new string every frame. */
-    private static final String[] NUMBERS = new String[128];
-
-    static {
-        for (int i = 0; i < NUMBERS.length; i++) {
-            NUMBERS[i] = Integer.toString(i);
-        }
-    }
-
-    private static String number(int n) {
-        return n >= 0 && n < NUMBERS.length ? NUMBERS[n] : Integer.toString(n);
-    }
 
     /**
      * Points a hotbar slot out with a soft green glow that pulses, until called again with -1. Called by reflection
@@ -230,7 +220,7 @@ public final class HotbarOverlay implements IGuiOverlay {
             renderItem(g, mc.font, player, partialTick, inv.items.get(i), x + 2, top + 2, seed++);
             count(labels, p, inv.items.get(i), x, bottom);
             if (HotbarConfig.NUMBERS.get()) {
-                labels.topLeft(number(i + 1), p.shear(x + 2.5f, top + 2.5f), top + 2.5f,
+                labels.topLeft(i + 1, p.shear(x + 2.5f, top + 2.5f), top + 2.5f,
                         argb(BONE, (i == inv.selected ? 1f : 0.65f) * fade));
             }
         }
@@ -280,7 +270,7 @@ public final class HotbarOverlay implements IGuiOverlay {
 
     private static void count(Labels labels, Slant p, ItemStack stack, int slotX, int bottom) {
         if (!stack.isEmpty() && stack.getCount() != 1) {
-            labels.bottomRight(number(stack.getCount()), p.shear(slotX + SLOT - 2, bottom - 2), bottom - 2, 0xFFFFFFFF);
+            labels.bottomRight(stack.getCount(), p.shear(slotX + SLOT - 2, bottom - 2), bottom - 2, 0xFFFFFFFF);
         }
     }
 
@@ -404,37 +394,51 @@ public final class HotbarOverlay implements IGuiOverlay {
         }
     }
 
-    /** Small text whose font pixels each cover whole screen pixels, so it stays sharp at every GUI scale. */
+    /** Numéros des cases et quantités, dans la police des jauges ({@link Jauges#POLICE}) à sa vraie taille (23/12). */
     private static final class Labels {
-        private static final int DIGIT_HEIGHT = 7;
+        /** Haut et bas des chiffres, sous l'ordonnée donnée au dessin (hauteur de 4,55 autour de {@link Jauges#MILIEU_TEXTE}). */
+        private static final float HAUT = Jauges.MILIEU_TEXTE - 2.275f, BAS = Jauges.MILIEU_TEXTE + 2.275f;
+        /** 0 à 127, gardés : rien n'est créé à chaque image. */
+        private static final FormattedCharSequence[] TEXTES = new FormattedCharSequence[128];
 
         private GuiGraphics g;
         private Font font;
         private float guiScale;
-        private float size;
 
         /** Set up for this frame (one instance, reused). */
         Labels set(GuiGraphics g, Font font, float guiScale) {
             this.g = g;
             this.font = font;
             this.guiScale = guiScale;
-            this.size = Math.max(1, Math.round(guiScale * 0.5f)) / guiScale;
             return this;
         }
 
-        void topLeft(String text, float x, float y, int color) {
-            draw(text, x, y, color);
+        private static FormattedCharSequence texte(int n) {
+            boolean garde = n >= 0 && n < TEXTES.length;
+            if (garde && TEXTES[n] != null) {
+                return TEXTES[n];
+            }
+            FormattedCharSequence t = Component.literal(Integer.toString(n)).withStyle(Jauges.POLICE).getVisualOrderText();
+            if (garde) {
+                TEXTES[n] = t;
+            }
+            return t;
         }
 
-        void bottomRight(String text, float right, float bottom, int color) {
-            draw(text, right - (font.width(text) - 1) * size, bottom - DIGIT_HEIGHT * size, color);
+        void topLeft(int n, float x, float y, int color) {
+            draw(texte(n), x, y - HAUT, color);
         }
 
-        private void draw(String text, float x, float y, int color) {
+        void bottomRight(int n, float right, float bottom, int color) {
+            FormattedCharSequence t = texte(n);
+            draw(t, right - font.width(t), bottom - BAS, color);
+        }
+
+        private void draw(FormattedCharSequence t, float x, float y, int color) {
             g.pose().pushPose();
             g.pose().translate(snap(x), snap(y), 200);
-            g.pose().scale(size, size, 1);
-            g.drawString(font, text, 0, 0, color, true);
+            g.drawString(font, t, 0.5f, 0.5f, (color >>> 24) * 3 / 4 << 24, false);
+            g.drawString(font, t, 0f, 0f, color, false);
             g.pose().popPose();
         }
 

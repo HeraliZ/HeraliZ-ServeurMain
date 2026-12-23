@@ -397,6 +397,8 @@
     "crac:casier_metallique": "rare",
     "crac:caisse_armes": "epique",
     "crac:coffre_fort": "legendaire",
+    "crac:metal_window": "peu_commun",
+    "crac:glass_window": "rare",
     "tacz:gun_smith_table": "legendaire",
     "crac:echelle": "peu_commun",
     "heraliz_recolte:buche": "commun",

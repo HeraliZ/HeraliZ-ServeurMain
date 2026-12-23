@@ -263,6 +263,8 @@ RARETES_IMPOSEES = {
     # coffres de base par rareté (27/10) : fabrication seulement (Table d'armurier, onglet Rangement), jamais dans le loot
     "crac:metal_crate": "commun", "crac:malle_chantier": "peu_commun", "crac:casier_metallique": "rare",
     "crac:caisse_armes": "epique", "crac:coffre_fort": "legendaire",
+    # fenêtre de base (23/12) : barreaux et vitre, vendus par le Bâtisseur, jamais dans le loot
+    "crac:metal_window": "peu_commun", "crac:glass_window": "rare",
     # Table d'armurier de TaCZ à poser dans sa base (31/10) : fabrication seulement (Table d'armurier, onglet Divers)
     "tacz:gun_smith_table": "legendaire",
     # cartes d'accès entières (26/10) : même rareté que leurs fragments (19/11 : verte Épique, bleue Légendaire, rouge Unique)

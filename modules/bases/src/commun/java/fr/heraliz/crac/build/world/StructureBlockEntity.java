@@ -136,6 +136,42 @@ public class StructureBlockEntity extends BlockEntity {
         return objets.isEmpty() ? piece : Shapes.or(piece, objets);
     }
 
+    /** Forme de la case sans les barreaux de ses fenêtres (null : pas de barreaux), gardée avec la liste d'occupants dont elle vient. */
+    private record SansBarreaux(List<Occupant> occupants, @Nullable VoxelShape forme) {
+    }
+
+    @Nullable
+    private volatile SansBarreaux sansBarreaux;
+
+    /**
+     * HeraliZ (23/12, comme dans Rust) : ce qui arrête une balle dans cette case : la collision, sauf les barreaux d'une
+     * fenêtre, entre lesquels on tire. La vitre, elle, arrête les balles ; joueurs, C4 et grenades ne passent ni l'un ni l'autre.
+     */
+    public VoxelShape contreUneBalle(net.minecraft.world.level.BlockGetter level) {
+        List<Occupant> occ = this.occupants;
+        SansBarreaux c = this.sansBarreaux;
+        if (c == null || c.occupants() != occ) {
+            VoxelShape s = null;
+            if (occ.stream().anyMatch(StructureBlockEntity::aBarreaux)) {
+                s = Shapes.empty();
+                for (Occupant o : occ) {
+                    s = Shapes.joinUnoptimized(s, aBarreaux(o)
+                        ? fr.heraliz.crac.build.geom.PieceShapes.shape(o.key(), o.state() & ~fr.heraliz.crac.build.model.Piece.INSERT_MASK, o.variant(), this.worldPosition)
+                        : o.shape(this.worldPosition), BooleanOp.OR);
+                }
+                s = s.optimize();
+            }
+            c = new SansBarreaux(occ, s);
+            this.sansBarreaux = c;
+        }
+        return c.forme() == null ? this.avecObjets(level, false) : joindre(c.forme(), fr.heraliz.crac.block.Adosse.morceaux(level, this.worldPosition));
+    }
+
+    private static boolean aBarreaux(Occupant o) {
+        return o.key().kind() == fr.heraliz.crac.build.model.PieceKind.WINDOW
+            && (o.state() & fr.heraliz.crac.build.model.Piece.INSERT_MASK) >> fr.heraliz.crac.build.model.Piece.INSERT_SHIFT == fr.heraliz.crac.build.model.Piece.INSERT_BARS;
+    }
+
     /** Forme de visée : {@link #shape()}, sauf les portes de sas bloquées, visées ouvertes (Piece.STATE_SAS). */
     public VoxelShape shapeVisee() {
         List<Occupant> occ = this.occupants;

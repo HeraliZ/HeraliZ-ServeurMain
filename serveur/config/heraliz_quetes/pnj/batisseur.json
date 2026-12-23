@@ -80,6 +80,14 @@
         "prix": 300
       },
       {
+        "objet": "crac:metal_window",
+        "prix": 300
+      },
+      {
+        "objet": "crac:glass_window",
+        "prix": 500
+      },
+      {
         "objet": "crac:coeur_clan",
         "prix": 5000
       },

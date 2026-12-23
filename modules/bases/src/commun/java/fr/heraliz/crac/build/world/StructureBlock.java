@@ -182,9 +182,23 @@ public class StructureBlock extends BaseEntityBlock {
     @Override
     public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
         if (level.getBlockEntity(pos) instanceof StructureBlockEntity be) {
+            if (ctx instanceof net.minecraft.world.phys.shapes.EntityCollisionContext e && e.getEntity() instanceof net.minecraft.world.entity.projectile.Projectile p
+                && p.getType() == Balle.TYPE) {
+                return be.contreUneBalle(level);   // on tire entre des barreaux (23/12, comme dans Rust)
+            }
             return be.avecObjets(level, false);   // gardée (StructureBlockEntity#avecObjets)
         }
         return fr.heraliz.crac.block.Adosse.morceaux(level, pos);
+    }
+
+    /** La balle de TaCZ (null sans TaCZ), lue à la première balle qui rencontre une base : les registres sont alors remplis. */
+    private static final class Balle {
+        static final net.minecraft.world.entity.EntityType<?> TYPE = lire(new net.minecraft.resources.ResourceLocation("tacz", "bullet"));
+
+        private static net.minecraft.world.entity.EntityType<?> lire(net.minecraft.resources.ResourceLocation id) {
+            var types = net.minecraftforge.registries.ForgeRegistries.ENTITY_TYPES;
+            return types.containsKey(id) ? types.getValue(id) : null;
+        }
     }
 
     @Override
