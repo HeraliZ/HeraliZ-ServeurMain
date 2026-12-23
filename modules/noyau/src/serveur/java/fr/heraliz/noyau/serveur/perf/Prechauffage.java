@@ -11,6 +11,7 @@ import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.server.ServerAboutToStartEvent;
 import net.minecraftforge.event.server.ServerStartedEvent;
 import net.minecraftforge.event.server.ServerStoppingEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.forgespi.language.IModFileInfo;
 import net.minecraftforge.forgespi.language.IModInfo;
@@ -52,8 +53,13 @@ import java.util.jar.Manifest;
  *    fil du serveur (plugin, son chargeur, son jar ; et le chargeur interne d'un plugin qui charge son vrai jar lui-même,
  *    comme LuckPerms), puis un fil à part lit leurs classes par leur propre chargeur, quelques-unes à la fois : Mohist les
  *    traduit alors avant l'arrivée des joueurs.</li>
+ *    <li><b>Première sauvegarde</b> (23/12, suivi de {@code registres_en_memoire}) : la première sauvegarde automatique de
+ *    chaque démarrage prenait 137 à 170 ms d'un seul tick (rapports des 29/11 et 21/12, sans joueur : instantané des registres
+ *    de Forge, réglages de génération des mondes, classes lues), 10 min après l'ouverture, donc en plein jeu. Elle est faite
+ *    ici, à la fin du démarrage, avant le premier joueur ; les suivantes reprennent ce que {@link MemoiresSauvegarde} a gardé.</li>
  * </ul>
- * Rien ne tourne sur le fil du serveur à part le relevé des plugins. Arrêt du serveur : les fils s'arrêtent.
+ * Rien ne tourne sur le fil du serveur à part le relevé des plugins et cette première sauvegarde. Arrêt du serveur : les fils
+ * s'arrêtent.
  */
 public final class Prechauffage {
    private Prechauffage() {
@@ -75,6 +81,7 @@ public final class Prechauffage {
          if (NoyauConfig.classesPrechargees) lancer("HeraliZ-classes", Prechauffage::classesDesMods);
       });
       MinecraftForge.EVENT_BUS.addListener((ServerStartedEvent e) -> tickPlugins = e.getServer().getTickCount() + DELAI_PLUGINS);
+      MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, (ServerStartedEvent e) -> premiereSauvegarde(e.getServer()));
       MinecraftForge.EVENT_BUS.addListener((TickEvent.ServerTickEvent e) -> {
          if (tickPlugins >= 0 && e.phase == TickEvent.Phase.END && e.getServer().getTickCount() >= tickPlugins) {
             tickPlugins = -1;
@@ -91,6 +98,18 @@ public final class Prechauffage {
    public static String etat() {
       return String.format(Locale.ROOT, "Préchauffage du démarrage : classes des mods %s (%d lues, %d refusées) ; plugins %s (%d plugins, %d classes, %d refusées)%n",
             etatClasses, classes, echecs, etatPlugins, plugins, classesPlugins, echecsPlugins);
+   }
+
+   /** La sauvegarde automatique de Minecraft, une fois, avant le premier joueur (la première coûte 137 à 170 ms). */
+   private static void premiereSauvegarde(MinecraftServer srv) {
+      if (!NoyauConfig.registresEnMemoire) return;   // rien n'est gardé : la suivante coûterait autant
+      long debut = System.nanoTime();
+      try {
+         srv.saveEverything(true, false, false);
+         LOG.info("[noyau] première sauvegarde faite avant l'arrivée des joueurs ({} ms)", (System.nanoTime() - debut) / 1_000_000);
+      } catch (RuntimeException ex) {
+         LOG.warn("[noyau] première sauvegarde : {}", ex.toString());   // celle de Minecraft suivra dans 10 min
+      }
    }
 
    private static void lancer(String nom, Runnable travail) {

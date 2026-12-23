@@ -61,8 +61,12 @@ public final class RenduGisement extends EntityRenderer<Gisement> {
         int etape = g.etape();
         ModeleCuit mc = ModelesRecolte.gisement(g.type(), etape);
         this.shadowRadius = Math.max(0.3F, g.getBbWidth() * 0.55F);
-        if (mc == null) {
+        if (mc == null || !mc.prete()) {
             return;
+        }
+        ModeleCuit suivant = ModelesRecolte.gisement(g.type(), etape + 1);
+        if (suivant != null) {
+            suivant.prete(); // lue d'avance : il change de modèle sous les coups, sans clignoter
         }
         long heure = g.level().getGameTime();
         float echelle = pop(g, etape, heure, partiel);

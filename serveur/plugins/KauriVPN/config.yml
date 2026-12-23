@@ -5,7 +5,7 @@
 # If you find that you run out of your free 20,000 queries, you may purchase a license on https://funkemunky.cc/shop
 license: ''
 # Message only sent with commands disabled below. Supports color codes ('&')
-kickMessage: Proxies are not allowed on our server
+kickMessage: '&cVPN ou proxy détecté : coupe-le, puis reviens. &7/ VPN or proxy detected: turn it off, then come back.'
 # Caching results will lower your query usage, but results may be out of date.
 cachedResults: true
 # All players with any of the following characters in the beginning of their name will be whitelisted

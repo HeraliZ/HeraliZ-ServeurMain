@@ -10,6 +10,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -91,6 +92,15 @@ final class Donnees {
      * sauvegarde suivante (toutes les 30 s, et à l'arrêt), tant que leur progression est en mémoire.
      */
     private static final Set<UUID> ECHECS = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    /**
+     * 23/12 (audit avant l'ouverture) : sauvegarde des 30 s étalée sur {@value #TICKS_DU_TOUR} ticks. Avant, tous les joueurs
+     * changés (150 : tous) passaient en texte dans le même tick, et leurs 150 fichiers se suivaient sur le fil d'écriture
+     * (9 ms chacun sur le serveur en ligne) : qui rendait une quête juste après faisait attendre tout le serveur jusqu'à la
+     * fin de cette file, plus d'une seconde ({@link #ecrireMaintenant}).
+     */
+    private static final int TICKS_DU_TOUR = 200;
+    private static final ArrayDeque<UUID> TOUR = new ArrayDeque<>();
+    private static int parTick;
 
     private Donnees() {
     }
@@ -105,6 +115,7 @@ final class Donnees {
         CACHE.clear();
         SALES.clear();
         ECHECS.clear();
+        TOUR.clear();
     }
 
     static void arreter() {
@@ -112,6 +123,7 @@ final class Donnees {
         CACHE.clear();
         SALES.clear();
         ECHECS.clear();
+        TOUR.clear();
         dossier = null;
     }
 
@@ -149,11 +161,33 @@ final class Donnees {
     }
 
     static void toutEcrire() {
+        reprendreEchecs();
+        for (UUID u : new ArrayList<>(SALES)) ecrire(u);
+    }
+
+    private static void reprendreEchecs() {
         for (UUID u : ECHECS) {
             ECHECS.remove(u);
             if (CACHE.containsKey(u)) SALES.add(u);
         }
-        for (UUID u : new ArrayList<>(SALES)) ecrire(u);
+    }
+
+    /** Toutes les 30 s : les joueurs « à écrire » de maintenant passent aux ticks suivants ({@link #tick}). */
+    static void commencerTour() {
+        reprendreEchecs();
+        TOUR.clear();   // un tour dure bien moins de 30 s ; un joueur encore dedans est toujours dans SALES
+        TOUR.addAll(SALES);
+        parTick = (TOUR.size() + TICKS_DU_TOUR - 1) / TICKS_DU_TOUR;
+    }
+
+    /** Chaque tick : la suite du tour en cours (rien quand il est fini). */
+    static void tick() {
+        for (int n = parTick; n > 0 && !TOUR.isEmpty(); ) {
+            UUID u = TOUR.poll();
+            if (!SALES.contains(u)) continue;   // écrit entre-temps (quête payée, départ)
+            ecrire(u);
+            n--;
+        }
     }
 
     private static Path fichier(UUID u) {

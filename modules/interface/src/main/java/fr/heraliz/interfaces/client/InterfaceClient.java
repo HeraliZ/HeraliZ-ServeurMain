@@ -10,6 +10,7 @@ import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.screens.AccessibilityOnboardingScreen;
 import net.minecraft.client.gui.screens.OptionsScreen;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.Screen;
@@ -54,7 +55,8 @@ public final class InterfaceClient {
         Screen s = e.getNewScreen();
         if (s == null || titreEnPanne || !InterfaceConfig.oui(InterfaceConfig.TITRE_ACTIF, true)) return;
         if (s.getClass() == TitleScreen.class || s instanceof JoinMultiplayerScreen || s instanceof SelectWorldScreen
-                || s instanceof RealmsMainScreen) {
+                || s instanceof RealmsMainScreen || s instanceof AccessibilityOnboardingScreen) {
+            // 23/12 : l'ecran « Bienvenue dans Minecraft » (narrateur) du tout premier lancement aussi
             e.setNewScreen(new EcranTitre());
         }
     }

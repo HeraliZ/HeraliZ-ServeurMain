@@ -284,7 +284,9 @@ public final class ServeurQuetes implements Partie {
         GardeRecycleur.tick(e.getServer());
         RecycleurCarteEntiteServeur.reessayerEcritures(e.getServer());   // 21/11 : rien tant qu'aucune écriture n'a raté
         if (ticks % 20 == 11) Journalieres.tick(e.getServer());
-        if (fr.heraliz.noyau.api.Etalement.tour(++ticks, 600, DECALAGE_ECRITURE)) Donnees.toutEcrire();
+        // 23/12 (audit avant l'ouverture) : étalée sur 10 s (avant : tous les joueurs dans le même tick)
+        if (fr.heraliz.noyau.api.Etalement.tour(++ticks, 600, DECALAGE_ECRITURE)) Donnees.commencerTour();
+        Donnees.tick();
     }
 
     private static void action(ServerPlayer p, Reseau.Action a) {

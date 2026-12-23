@@ -495,7 +495,7 @@ final class Commandes {
     private static final String[] MARQUES = {"heraliz_cinematique_vue", "heraliz_cinematique_finie", "heraliz_guide_visite",
             "heraliz_batisseur_presente", "heraliz_kit_depart", "heraliz_varga_parle"};
     /** En plus pour le wipe de la réouverture (05/11) : quête du jour en cours et gains, bonus de loot (clan, objet, bons). */
-    private static final String[] MARQUES_REOUVERTURE = {Journalieres.CLE, "HeralizBonusLoot"};
+    private static final String[] MARQUES_REOUVERTURE = {Journalieres.CLE, "HeralizBonusLoot", "reanimation_executions"};
 
     /**
      * Remise à zéro complète : cabane d'essai du tutoriel (jamais la base du clan), coffre de match, inventaire mis de côté

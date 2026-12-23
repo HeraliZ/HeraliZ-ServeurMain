@@ -1,6 +1,13 @@
 {
   "replace": false,
   "values": [
-    "heraliz_noyau:deconnexion_combat"
+    "heraliz_noyau:deconnexion_combat",
+    "minecraft:on_fire",
+    "minecraft:in_fire",
+    "minecraft:magic",
+    "minecraft:wither",
+    "minecraft:freeze",
+    "minecraft:starve",
+    "minecraft:outside_border"
   ]
 }

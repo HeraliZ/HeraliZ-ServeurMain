@@ -2,6 +2,7 @@ package fr.heralisz.bunker.barricade;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -16,17 +17,30 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * Où et si une barricade peut être posée. Même calcul pour la pose (serveur, qui décide) et pour l'aperçu vert / rouge
  * affiché quand on la tient en main (client).
  * Refusée si un rondin ou un pied entre dans un bloc, un prop, une entité ou une autre barricade, ou si elle ne repose
- * pas sur le sol (2 rondins au plus peuvent dépasser dans le vide).
+ * pas sur le sol (2 rondins au plus peuvent dépasser dans le vide). Jamais au spawn (23/12).
  */
 public final class BarricadePlacement {
    /** Position au sol (centre de la barricade), orientation et validité. */
    public record Result(Vec3 pos, float yaw, boolean valid) {
    }
 
+   /** Le monde du spawn de HeraliZ Utils : protégé (ni dégâts, ni créatures), mais sans région WorldGuard. */
+   private static final ResourceLocation SPAWN = new ResourceLocation("heralisz", "spawn");
+
    private BarricadePlacement() {
    }
 
    public static Result compute(Level level, Player player, BlockHitResult hit) {
+      Result r = calculer(level, player, hit);
+      // 23/12 (audit avant ouverture) : jamais au spawn, sauf en créatif (staff). Rien n'y empêchait un joueur de murer un
+      // PNJ ou une porte avec des barricades (150 points de vie, sans limite de nombre, jamais retirées)
+      if (r.valid() && !player.getAbilities().instabuild && level.dimension().location().equals(SPAWN)) {
+         return new Result(r.pos(), r.yaw(), false);
+      }
+      return r;
+   }
+
+   private static Result calculer(Level level, Player player, BlockHitResult hit) {
       float yaw = player.getYRot() + 180.0F;
       BlockPos pos = hit.getBlockPos();
       double y;

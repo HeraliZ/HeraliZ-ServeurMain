@@ -4,6 +4,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -42,7 +43,12 @@ public class KeycardItem extends Item {
          return InteractionResult.PASS;
       }
       if (state.getValue(CardReaderBlock.STATUS) != CardReaderBlock.Status.IDLE) {
-         return InteractionResult.FAIL;
+         // 23/12 : passage en cours, refusé ; lecteur resté bloqué sans minuterie, remis en attente puis la carte passe (le
+         // clic arrive au serveur même si le joueur voit encore un lecteur occupé)
+         state = world instanceof ServerLevel sl ? reader.debloquer(sl, ctx.getClickedPos(), state) : null;
+         if (state == null) {
+            return InteractionResult.FAIL;
+         }
       }
       Player player = ctx.getPlayer();
       Direction facing = state.getValue(CardReaderBlock.FACING);

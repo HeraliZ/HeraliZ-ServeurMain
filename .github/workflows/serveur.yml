@@ -509,7 +509,7 @@ jobs:
           case "$HOTE" in *:*) [ -z "$PORT" ] && PORT="${HOTE##*:}"; HOTE="${HOTE%%:*}";; esac
           PORT="${PORT:-2022}"
           echo "::add-mask::$HOTE"
-          if ! timeout 20 nc -z -w 15 "$HOTE" "$PORT"; then
+          if ! timeout 20 nc -z -w 15 "$HOTE" "$PORT" > /dev/null 2>&1; then   # nc écrit l'adresse IP dans le journal public
             echo "::error::Le SFTP du Ptero ne répond pas depuis GitHub (port $PORT). Vérifier PTERO_SFTP_HOST (adresse seule, sans sftp:// ni :port), PTERO_SFTP_PORT, et que le SFTP est ouvert sur internet."
             exit 1
           fi

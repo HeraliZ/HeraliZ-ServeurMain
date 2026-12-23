@@ -15,6 +15,7 @@ public final class ClientNoyau implements Partie {
    @Override
    public void init(IEventBus busMod) {
       fr.heraliz.noyau.client.diag.DiagClient.init();
+      TexturesDAvance.enregistrer();   // tenues et armes : images décodées en fond, avant d'être vues (23/12)
       BadgeRarete.enregistrer(busMod);   // badge de rareté des infobulles, dessiné (14/11)
       fr.heraliz.noyau.client.kit.InfobulleVerre.enregistrer();   // infobulles des écrans en verre (14/11)
       fr.heraliz.noyau.client.effets.EffetsHud.enregistrer(busMod);   // effets à l'écran de jeu, V2 (14/11)
