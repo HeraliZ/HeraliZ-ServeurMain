@@ -148,15 +148,20 @@ public final class Conflicts {
 
     /**
      * HeraliZ (23/12) : {@code autre} est dans le passage de l'échelle de la trappe, qui descend d'un étage au milieu de la
-     * case (les murs, sur les bords, ne la gênent jamais ; deux trappes l'une sous l'autre font une seule échelle).
+     * case (deux trappes l'une sous l'autre font une seule échelle). Un mur aussi : sur le bord de la case il ne gêne jamais,
+     * mais celui d'une case tournée autrement à l'étage du dessous peut passer en plein milieu.
      */
     private static boolean echelleGenee(PieceKey trappe, PieceKey autre) {
-        if (trappe.kind() != PieceKind.HATCH || autre.kind().isWall() || !trappe.origin().equals(autre.origin())) {
+        if (trappe.kind() != PieceKind.HATCH || !trappe.origin().equals(autre.origin())) {
             return false;
         }
         double base = trappe.baseY();
         double[] passage = {base + PieceSolids.ECHELLE_BAS, base - PieceSolids.FLOOR_T};
-        return overlap(passage, extent(autre)) > 0 && Poly.overlaps(PieceSolids.passage(trappe), Footprints.polygon(autre), 0.1);
+        if (overlap(passage, extent(autre)) <= 0) {
+            return false;
+        }
+        double[][] plan = autre.kind().isWall() ? PieceSolids.wallSlab(autre).poly() : Footprints.polygon(autre);
+        return Poly.overlaps(PieceSolids.passage(trappe), plan, 0.1);
     }
 
     /** Exact interior overlap of the plan regions (touching never counts). */
