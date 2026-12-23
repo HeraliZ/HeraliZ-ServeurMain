@@ -10,7 +10,7 @@ les fichiers, ligne par ligne ; le côté Rust vient de recherches sur le web, a
 **Pour lire**
 - `PieceKind:5` veut dire « fichier PieceKind, ligne 5 », dans la version du 23/12 (`3aaf842f8`). La partie 9 dit où est
   chaque fichier.
-- **Six pièces étaient en cours d'ajout pendant l'écriture** (escalier en U, cadre de mur, porte de garage, mur bas,
+- **Six pièces étaient en cours d'ajout pendant l'écriture** (escalier en U, cadre de mur, porte de garage, muret,
   colimaçon, trappe à échelle). La comparaison porte sur la version d'avant elles ; la partie 3 et les fiches 4 à 6 disent
   ce que j'ai lu de ce travail et ce qu'il y manque. Des lignes ont donc bougé depuis.
 - Tailles de travail : **S** = un réglage ou quelques lignes ; **M** = plusieurs fichiers ; **L** = une pièce nouvelle avec
@@ -32,15 +32,16 @@ les fichiers, ligne par ligne ; le côté Rust vient de recherches sur le web, a
 ## 1. Le verdict
 
 1. **Le cœur est déjà celui de Rust** : même grille de carrés et de triangles de 3 m, mêmes gestes (on pose en brindilles, on
-   améliore au marteau), mêmes cinq matières et mêmes PV, presque le même nombre de C4 par mur, effondrement, 10 minutes pour
+   améliore au marteau), mêmes cinq matières et mêmes PV de base, presque le même nombre de C4 par mur, effondrement, 10 minutes pour
    démolir, armoire et entretien.
-2. **Sur 96 points comparés** : 20 identiques, 23 proches, 25 différents (dont 13 par votre choix) et 28
-   absents (dont 4 par votre choix).
+2. **Sur 96 points comparés** : 20 identiques, 23 proches, 25 différents (dont 13 par ton choix) et 28
+   absents (dont 4 par ton choix).
 3. **Ce qui manque le plus à un joueur de Rust** : tourner une pièce déjà posée, et six pièces, toutes en cours d'ajout :
-   porte de garage, cadre de mur, trappe à échelle, escalier en U, colimaçon, mur bas. Elles ramènent les absents à 22.
+   porte de garage, cadre de mur, trappe à échelle, escalier en U, colimaçon, muret. Une fois livrées, il ne restera que
+   22 absents.
 4. **Les règles les plus éloignées** : une seule pièce avant l'armoire, des PV réduits pour les petites pièces, les prix de
    pose, la réparation toute seule trop rapide, l'entretien au même taux pour une petite et une grande base.
-5. **Le reste vient de vos choix : on les garde.** Ordre conseillé : les chiffres avant la remise à zéro du 24/12, puis les six
+5. **Le reste vient de tes choix : on les garde.** Ordre conseillé : les chiffres avant la remise à zéro du 24/12, puis les six
    pièces et le marteau qui tourne ; le début sans armoire et l'entretien par paliers après l'ouverture.
 
 ## 2. Liste 1 : logique et réglages à rapprocher de Rust
@@ -54,7 +55,7 @@ Du plus utile au moins utile pour un joueur de Rust.
 | 1.3 | **Mêmes PV pour toutes les pièces** | toutes les pièces d'une matière ont les mêmes PV ([escalier](https://wiki.rustclash.com/building/stone-u-shaped-stairs), [rampe](https://wiki.rustclash.com/building/stone-ramp), [fenêtre](https://wiki.rustclash.com/building/armored-window)) | demi-mur, escalier et rampe à 50 %, fenêtre à 80 % (`crac-building.toml:73-83`) | 100 % partout ; les portes restent à 60 % | S | faible |
 | 1.4 | **Barreaux et vitre** | barreaux de bois ou de métal, vitre renforcée ([barreaux](https://wiki.rustclash.com/item/metal-window-bars), [vitre](https://wiki.rustclash.com/item/reinforced-glass-window)) | déjà codés, mais aucun moyen d'en obtenir (`ModItems:27-28`) | en vente chez le Bâtisseur ou à fabriquer ; les balles passent entre les barreaux | S | faible |
 | 1.5 | **Prix de pose** | plancher et rampe : moitié d'un mur ; plancher triangle : un quart ; demi-mur et escalier : comme un mur ([mur](https://rusthelp.com/building/twig-wall), [plancher](https://rusthelp.com/building/twig-floor), [triangle](https://rusthelp.com/building/twig-floor-triangle), [demi-mur](https://rusthelp.com/building/twig-wall-half)) | plancher et rampe : comme un mur ; plancher triangle et demi-mur : moitié ; escalier : une fois et demie (`crac-building.toml:93-106`) | les proportions de Rust | S | faible |
-| 1.6 | **Solidité** | elle se multiplie : environ × 0,86 par mur empilé, chute sous 5 % ([guide de 2016](https://steamcommunity.com/sharedfiles/filedetails/?id=720344213), [réglage cité](https://umod.org/community/rust/4943-disabling-structure-stability)) | −5 par mur, −35 par plancher dans le vide, pose refusée sous 10 % (`crac-building.toml:13-19`) | le pourcentage affiché avant la pose (S), puis la règle de Rust (M) | S, puis M | faible |
+| 1.6 | **Solidité** | elle se multiplie : environ × 0,86 par mur empilé, chute sous 5 %, chiffres non officiels ([guide de 2016](https://steamcommunity.com/sharedfiles/filedetails/?id=720344213), [réglage cité](https://umod.org/community/rust/4943-disabling-structure-stability)) | −5 par mur, −35 par plancher dans le vide, pose refusée sous 10 % (`crac-building.toml:13-19`) | le pourcentage affiché avant la pose (S), puis la règle de Rust (M) | S, puis M | faible |
 | 1.7 | **Réparation toute seule** | à la vitesse de l'usure ([réglages](https://help.gtxgaming.co.uk/en/article/how-to-adjust-decay-on-your-rust-server-xmh7hb)), soit 1,4 à 2,8 PV par minute (calculé) | 15 PV par minute (`crac-server.toml:263`) | 2 PV par minute | S | faible |
 | 1.8 | **Entretien par paliers** | 10, 15, 20 puis 33 % du prix selon la taille de la base ([réglages](https://help.gtxgaming.co.uk/en/article/how-to-adjust-decay-on-your-rust-server-xmh7hb), [calcul](https://www.corrosionhour.com/rust-decay-upkeep-variable/)) | 10 % pour toutes (`ClaimUpkeep:45`) | les quatre paliers, après l'ouverture | M | moyen |
 | 1.9 | **C4 par mur** (facultatif) | 1, 2, 4 et 8 ([bois](https://rusthelp.com/building/wood-wall), [pierre](https://rusthelp.com/building/stone-wall), [métal](https://rusthelp.com/building/metal-wall), [blindé](https://rusthelp.com/building/armored-wall)) | 1, 2, 4 et 7 (`crac-server.toml:143`) | 285 dégâts au lieu de 300 | S | faible |
@@ -93,7 +94,7 @@ Fiche 2.
 
 **1.7 Réparation toute seule.** À 15 PV par minute, un mur en pierre à moitié cassé redevient neuf en 17 minutes sans rien
 faire ; à 2 PV, en 2 heures : le marteau redevient utile après un raid. L'audit du 23/12 écrit que Rust n'a pas de réparation
-automatique : elle existe, mais à la vitesse de l'usure.
+automatique (`p5_bases_regles.md:105`) : elle existe, mais à la vitesse de l'usure.
 
 **1.8 Entretien par paliers.** Les petites bases ne paient rien de plus, les grandes bien davantage (tableau dans la fiche 3).
 À annoncer aux joueurs, donc pas le premier soir.
@@ -106,18 +107,18 @@ bord : le coffre-fort et la table d'armurier (600 PV, `crac-placable-hp.txt:11-1
 
 | Fichier et ligne | Réglage | Aujourd'hui | Proposé | Même valeur par défaut dans le code |
 |---|---|---|---|---|
-| `crac-building.toml:73` | PV du demi-mur | 0.5 | **1.0** | `BuildConfig:78` |
-| `crac-building.toml:79` | PV de la fenêtre | 0.8 | **1.0** | `BuildConfig:80` |
-| `crac-building.toml:81` | PV de l'escalier en L | 0.5 | **1.0** | `BuildConfig:78` |
-| `crac-building.toml:83` | PV de la rampe | 0.5 | **1.0** | `BuildConfig:78` |
-| `crac-building.toml:95` | brindilles d'un plancher | 16 | **8** | `BuildConfig:93-98` |
-| `crac-building.toml:96` | brindilles d'un plancher triangle | 8 | **4** | `BuildConfig:93-98` |
-| `crac-building.toml:100` | brindilles d'un demi-mur | 8 | **16** | `BuildConfig:93-98` |
-| `crac-building.toml:104` | brindilles d'un escalier en L | 24 | **16** | `BuildConfig:93-98` |
-| `crac-building.toml:105` | brindilles d'une rampe | 16 | **8** | `BuildConfig:93-98` |
-| `crac-server.toml:263` | réparation toute seule, PV par minute | 15 | **2** | `Config:391` |
-| `crac-server.toml:143` (facultatif) | dégâts d'un C4 | 300 | **285** | `Config:264` |
-| `crac-building.toml:75` et `crac-building.toml:77` (facultatif, avec le C4) | PV des portes | 0.6 | **0.55** | `BuildConfig:79` |
+| `crac-building.toml:73` | `half_wall`, PV du demi-mur | 0.5 | **1.0** | `BuildConfig:78` |
+| `crac-building.toml:79` | `window`, PV de la fenêtre | 0.8 | **1.0** | `BuildConfig:80` |
+| `crac-building.toml:81` | `l_stairs`, PV de l'escalier en L | 0.5 | **1.0** | `BuildConfig:78` |
+| `crac-building.toml:83` | `ramp`, PV de la rampe | 0.5 | **1.0** | `BuildConfig:78` |
+| `crac-building.toml:95` | `floor`, brindilles d'un plancher | 16 | **8** | `BuildConfig:93-98` |
+| `crac-building.toml:96` | `triangle_floor`, brindilles d'un plancher triangle | 8 | **4** | `BuildConfig:93-98` |
+| `crac-building.toml:100` | `half_wall`, brindilles d'un demi-mur | 8 | **16** | `BuildConfig:93-98` |
+| `crac-building.toml:104` | `l_stairs`, brindilles d'un escalier en L | 24 | **16** | `BuildConfig:93-98` |
+| `crac-building.toml:105` | `ramp`, brindilles d'une rampe | 16 | **8** | `BuildConfig:93-98` |
+| `crac-server.toml:263` | `repairHpPerMinute`, réparation toute seule, PV par minute | 15 | **2** | `Config:391` |
+| `crac-server.toml:143` (facultatif) | `damage`, dégâts d'un C4 | 300 | **285** | `Config:264` |
+| `crac-building.toml:75` et `crac-building.toml:77` (facultatif, avec le C4) | `doorway` et `double_doorway`, PV des portes | 0.6 | **0.55** | `BuildConfig:79` |
 
 **Les six pièces en cours d'ajout**, pour qu'elles partent tout de suite avec les valeurs de Rust :
 
@@ -142,7 +143,7 @@ avec le jeu de textures retenu. « En cours » : une autre session écrivait la 
 | 2.2 | **Trappe à échelle** ([Rust](https://rusthelp.com/items/ladder-hatch)) | monter d'un étage sans perdre une case pour l'escalier ; une porte de plus à casser entre deux étages | carrée : en cours ; triangle : pas commencée | L | moyen | 5 |
 | 2.3 | **Escalier en U** ([Rust](https://rusthelp.com/building/stone-block-stair-ushape)) | on ressort au-dessus de l'entrée : plus facile à placer dans une petite base | en cours | S | faible | 6 |
 | 2.4 | **Escalier en colimaçon carré** ([Rust](https://www.rustafied.com/updates/2017/12/5/building-30-what-you-need-to-know)) | un étage dans une seule case, en tournant autour d'un poteau | en cours | M | faible | 6 |
-| 2.5 | **Mur bas** ([Rust](https://rusthelp.com/building/twig-wall-low)) | tirer par-dessus, border une terrasse | en cours | S | faible | 6 |
+| 2.5 | **Muret** ([Rust](https://rusthelp.com/building/twig-wall-low)) | tirer par-dessus, border une terrasse | en cours | S | faible | 6 |
 | 2.6 | **Marches de fondation** ([Rust](https://www.rustafied.com/updates/2017/12/5/building-30-what-you-need-to-know)) | entrer dans une base posée haut ; notre rampe d'un demi-étage le fait déjà | pas commencé | M | faible | 6 |
 | 2.7 | **Murs extérieurs hauts et portail** ([mur](https://wiki.rustclash.com/item/high-external-stone-wall), [portail](https://wiki.rustclash.com/item/high-external-stone-gate)) | une cour devant la base, qui éloigne les raids des portes | pas commencé | L | élevé | non |
 | 2.8 | **Volets** ([Rust](https://wiki.rustclash.com/item/wood-shutters)) ou **meurtrière** ([Rust](https://wiki.rustclash.com/item/metal-horizontal-embrasure)) | tirer à couvert depuis une fenêtre | pas commencé | M | moyen | non |
@@ -164,19 +165,19 @@ avec le jeu de textures retenu. « En cours » : une autre session écrivait la 
 
 ### Ce que toute pièce nouvelle doit toucher
 
-« Fait » : déjà vu dans le travail en cours pour les six pièces, le 23/12 à 19 h 25 (heure universelle).
+« Écrit » : vu dans le travail en cours pour les six pièces, le 23/12 à 19 h 27 (heure universelle). Pas essayé.
 
 | | Où | Pour les six pièces en cours |
 |---|---|---|
-| 1 | `PieceKind` : **à la fin de la liste**, jamais au milieu, car les numéros d'ordre sont gardés dans les blocs et les paquets (`PieceKind:18-23`) ; hauteurs (`PieceKind:149-155`, `PieceKind:161-166`). 32 pièces au plus (5 bits, `Occupant:77-91`) : 14 avant elles, 20 avec | fait |
-| 2 | `PieceKey` : centre (`PieceKey:234-249`), sens (`PieceKey:36-80`) | fait |
-| 3 | `PieceSolids` : forme (`PieceSolids:215-235`) et place réservée (`PieceSolids:95-112`) | fait |
-| 4 | `Conflicts:48-65`, `Supports:34-89`, `Topology:26-60` : ce qu'elle gêne, ce qui la tient, ce qu'elle tient | fait |
-| 5 | `Sockets:344-357` : où le fantôme s'accroche ; `PlanState:93-138` : la phrase sur le sens | fait |
-| 6 | Dessin : `PieceMeshes:61-71`, `TwigMeshes:64-110` (brindilles), `PieceBakery:172-184`. Viser 150 faces au plus par pièce | fait ; nombre de faces à mesurer |
-| 7 | Réglages : `BuildConfig:76-84` et `BuildConfig:92-100`, puis trois lignes dans `crac-building.toml` (PV, prix de pose, prix d'amélioration) | fait, **mais valeurs à rapprocher de Rust** (tableau à la fin de la partie 2) |
-| 8 | Textes `piece.crac.<id>` en français, anglais et russe | fait |
-| 9 | Icône de la roue (`textures/gui/pieces/<id>.png`) et dessin du plan en main (`textures/item/plan/schematic/<id>.png`) dans `modules/bases/src/client/resources/assets/crac/` | fait |
+| 1 | `PieceKind` : **à la fin de la liste**, jamais au milieu, car les numéros d'ordre sont gardés dans les blocs et les paquets (`PieceKind:18-23`) ; hauteurs (`PieceKind:149-155`, `PieceKind:161-166`). 32 pièces au plus (5 bits, `Occupant:77-91`) : 14 avant elles, 20 avec | écrit |
+| 2 | `PieceKey` : centre (`PieceKey:234-249`), sens (`PieceKey:36-80`) | écrit |
+| 3 | `PieceSolids` : forme (`PieceSolids:215-235`) et place réservée (`PieceSolids:95-112`) | écrit |
+| 4 | `Conflicts:48-65`, `Supports:34-89`, `Topology:32-110` : ce qu'elle gêne, ce qui la tient, ce qu'elle tient | écrit |
+| 5 | `Sockets:344-357` : où le fantôme s'accroche ; `PlanState:96-138` : la phrase sur le sens | écrit |
+| 6 | Dessin : `PieceMeshes:61-71`, `TwigMeshes:64-110` (brindilles), `PieceBakery:172-184`. Viser 150 faces au plus par pièce | écrit ; nombre de faces à mesurer |
+| 7 | Réglages : `BuildConfig:76-84` et `BuildConfig:92-100`, puis trois lignes dans `crac-building.toml` (PV, prix de pose, prix d'amélioration) | écrit, **mais valeurs à rapprocher de Rust** (tableau à la fin de la partie 2) |
+| 8 | Textes `piece.crac.<id>` en français, anglais et russe | écrit |
+| 9 | Icône de la roue (`textures/gui/pieces/<id>.png`) et dessin du plan en main (`textures/item/plan/schematic/<id>.png`) dans `modules/bases/src/client/resources/assets/crac/` | écrit |
 | 10 | `NetworkHandler:35-40` : numéro de protocole + 1, une fois par lot : serveur et joueurs changent ensemble | **à faire** : toujours 32 |
 | 11 | La roue du plan (`PlanRadialScreen:23`) prend toute seule les pièces nouvelles : 11 avant, 17 avec les six, soit 30 px par case pour des icônes de 21 px | rendu à valider |
 | 12 | Un essai par pièce dans `modules/bases/src/essais` | **à faire** |
@@ -191,7 +192,7 @@ ne plus revenir à un ancien jar : il ne saurait pas les lire.
 de haut, 3 blocs de long. Accroche : sur le terrain, dans la zone de sa base, bout à bout. Collision : plaque pleine ; le portail
 s'ouvre comme une double porte. PV : 500 comme Rust ; entretien : 20 % du prix, la règle de Rust depuis [août 2026](https://rust.facepunch.com/news/power-trip).
 À coder : un objet posé nouveau (sur le modèle de la barricade), ses PV, son portail, son entretien, l'aperçu, et une exception à
-la règle « les objets se posent seulement sur un sol de sa base » (`BuildEventHandler:211-266`, votre choix du 11/11). Risque
+la règle « les objets se posent seulement sur un sol de sa base » (`BuildEventHandler:211-266`, ton choix du 11/11). Risque
 élevé : terrain en pente, murs partout sur la carte, images par seconde.
 
 **2.8 Volets ou meurtrière (M).** Aspect : deux volets de bois, ou une plaque de métal fendue. Accroche : clic droit dans une
@@ -240,7 +241,7 @@ de textures sera choisi (proposé dans `maquettes/bases_v4/`). À mesurer avant 
 5. **Réparation toute seule** : 2 PV par minute au lieu de 15 ? *Conseil : oui.*
 6. **Début** : 15 pièces avant l'armoire, et des brindilles que l'on casse à la main tant qu'il n'y a pas d'armoire ? Puis, plus
    tard, dans toutes les bases ? *Conseil : oui, la première étape après l'ouverture, la seconde quelques semaines après.*
-7. **Six pièces nouvelles** (escalier en U, colimaçon, porte de garage, cadre de mur, mur bas, trappe) : tes rendus à valider. Elles
+7. **Six pièces nouvelles** (escalier en U, colimaçon, porte de garage, cadre de mur, muret, trappe) : tes rendus à valider. Elles
    sortent ensemble ? *Conseil : oui, puis la trappe triangle ; les marches en dernier.*
 8. **Charge explosive** : elle vaut une roquette de Rust (4 par mur en pierre), pas une sacoche (10). On garde ? *Conseil : oui.*
 9. **Barreaux et vitre** : en vente chez le Bâtisseur (300 et 500 hérals pour commencer), et les balles passent entre les
@@ -286,7 +287,7 @@ pièce prend le sens suivant qui passe. Sinon le jeu dit pourquoi, comme Rust le
 
 **Règles**
 - Pièces : porte, double porte, escaliers (miroir compris), rampe (elle garde sa hauteur) et trappe à échelle. Pas les fondations,
-  planchers, murs, demi-murs, fenêtres, murs bas, cadres et portes de garage : leurs deux faces sont pareilles, rien ne se verrait.
+  planchers, murs, demi-murs, fenêtres, murets, cadres et portes de garage : leurs deux faces sont pareilles, rien ne se verrait.
 - Mêmes droits, même portée et mêmes 10 min que « Démolir » (`StructureService:993-1008`). Refusé en combat, et pendant un raid
   comme une amélioration (`StructureService:951-954`).
 - Refusé si quelqu'un est dans la nouvelle forme, ou si un explosif est collé à la pièce (sinon on esquive un C4 dont la mèche
@@ -302,7 +303,7 @@ pièce prend le sens suivant qui passe. Sinon le jeu dit pourquoi, comme Rust le
    place de tourner ».
 3. `StructureService.remplacer(level, p, cle)`, sur le modèle de `StructureService:587-594` et `StructureService:461-477` :
    - `index.removeWithBlocks(p)`, puis `PlacementRules.check` avec la nouvelle clé, `worldProblem`, `privilegeProblem` et les zones
-     interdites (`StructureService:402-428`) ;
+     interdites (`StructureService:402-428`) ; sans la limite de pièces sans armoire, puisque leur nombre ne change pas ;
    - refus : `index.addWithBlocks(p)`, rien n'a changé ;
    - accord : une nouvelle `Piece` avec un **nouveau numéro** (`StructureStore:310`), le même bâtiment, la même matière, les mêmes
      PV, propriétaire et dates (`Piece:35-42`), porte fermée. Puis `addWithBlocks`, `Variants.of`, `setDirty`, `writeBlocks` de la
@@ -352,8 +353,8 @@ armoire ; `ProtectionGameTests:608-640` relu.
 
 `PlanController:294` calcule déjà la solidité de la pièce visée (`Plan.stability`, `PlacementRules:101`) : la garder dans l'état du
 fantôme (`PlanController:325`) et l'écrire dans la carte sous le viseur (`BuildHud:133-181`), avec le texte `crac.hud.stability` et les
-couleurs du marteau (`BuildHud:305-309`). Rien à garder, rien à envoyer. Rust ne le montre pas avant la pose, mais il l'affiche au
-marteau.
+couleurs du marteau (`BuildHud:305-309`). Rien à garder, rien à envoyer. Rust l'affiche au marteau ; avant la
+pose, pas trouvé.
 
 **C. La règle de Rust (M)**
 
@@ -431,8 +432,8 @@ toutes nos portes : garder. Une grille ou une vitrine à poser dans le cadre vid
 
 **À compléter ou à vérifier**
 1. **Les valeurs** : porte de garage 0.6 et non 0.8, cadre 1.0 et 8 brindilles (tableau à la fin de la partie 2).
-2. **Les coffres contre la porte de garage.** `Adosse:405` et `CoffreBlock:332` refusent tout objet qui touche la case d'une porte,
-   « son battant ouvert passerait dans l'objet ». Le rideau n'a pas de battant : laisser poser (`hasDoor() && !isFrame()`), sinon
+2. **Les coffres contre la porte de garage.** `Adosse:405` et `CoffreBlock:332` refusent tout objet qui dépasse dans la case d'une
+   porte, « son battant ouvert passerait dans l'objet ». Le rideau n'a pas de battant : laisser poser (`hasDoor() && !isFrame()`), sinon
    la pièce perd son intérêt.
 3. **Le cadre vide pris pour un mur plein.** Ces endroits demandent seulement « ce mur a-t-il une porte ? » : `Adosse:565`,
    `StructureService:617`, `TableArmurier:124`, `EchelleBlock:390`. Un coffre peut donc prendre la case du montant, le dos dans le
@@ -482,7 +483,7 @@ fait 13,9 px de rayon : un trou de 16 × 14 px y tient, soit 12 px libres devant
 superposées ; mur posé dessus ; la fondation du dessous détruite. En jeu : monter en combat, tomber dans le trou, fermer sur un
 joueur, tirer à travers le trou.
 
-### Fiche 6 : escaliers, mur bas et marches (2.3 à 2.6)
+### Fiche 6 : escaliers, muret et marches (2.3 à 2.6)
 
 **Escalier en U (S, en cours).** *Déjà écrit* : deux volées de 20,5 px, un palier de 16 px au fond, 8 marches de 6 px, la sortie
 au-dessus de l'entrée, le miroir avec R. *Par rapport à Rust* : pareil. *À vérifier* : le plancher posé après, du côté de la sortie ; la
@@ -493,8 +494,8 @@ l'entrée. *Par rapport à Rust* : là-bas une pièce fait un demi-étage, il en
 vérifier* : monter sans s'arrêter, car les boîtes d'une marche en biais font de petites dents ; deux colimaçons l'un sur l'autre
 (2,8 blocs de libre au-dessus de chaque marche).
 
-**Mur bas (S, en cours).** *Déjà écrit* : 16 px de haut, rien ne repose dessus. *Par rapport à Rust* : pareil, un tiers de mur. *À
-vérifier* : un joueur saute par-dessus, comme dans Rust ; un plancher sur ce bord a besoin d'un autre appui.
+**Muret (S, en cours).** *Déjà écrit* : 16 px de haut, rien ne repose dessus. *Par rapport à Rust* : pareil, un tiers de mur. *À
+vérifier* : un joueur saute par-dessus (dans Rust aussi, connaissance du jeu) ; un plancher sur ce bord a besoin d'un autre appui.
 
 **Marches de fondation (M, à faire en dernier, ou jamais).** Des sources disent que Rust les a retirées (partie 8), et notre rampe d'un
 demi-étage fait déjà ce travail. Si tu les veux :
@@ -512,7 +513,7 @@ en arme, et avec du retard réseau.
 
 ## 7. La comparaison complète, point par point
 
-96 points, à la version `3aaf842f8` (avant les six pièces en cours d'ajout). « Par votre choix » : une décision du propriétaire.
+96 points, à la version `3aaf842f8` (avant les six pièces en cours d'ajout). « Ton choix » : une décision du propriétaire.
 « Connaissance du jeu » : fait connu des joueurs, non retrouvé dans une page lue.
 
 | Partie | Identiques | Proches | Différents | Absents |
@@ -539,7 +540,7 @@ en arme, et avec du retard réseau.
 | A7 | Cadre de plancher triangle | le même, en triangle ([cadre triangle](https://rusthelp.com/building/stone-floor-triangle-frame)) | n'existe pas (`PieceKind:5-23`) | **absent** | 2.2 |
 | A8 | Mur | 3 m de haut ([échelle](https://github.com/danheim/rust-base-builder)) | 3 blocs de haut, 4 px d'épaisseur (`PieceKind:11`, `PieceSolids:25`, `PieceSolids:281`) | identique | Rien |
 | A9 | Demi-mur | moitié de la hauteur, mais PV et prix d'un mur entier ([Building 3.0](https://www.rustafied.com/updates/2017/12/5/building-30-what-you-need-to-know), [demi-mur](https://wiki.rustclash.com/building/twig-half-wall)) | 1,25 bloc seul, 1,5 bloc sous une autre pièce ; moitié des PV et du prix (`PieceKind:12`, `PieceSolids:43`, `crac-building.toml:73`, `crac-building.toml:100`) | proche | 1.3 et 1.5 |
-| A10 | Mur bas | un tiers de la hauteur, moitié prix ([mur bas](https://rusthelp.com/building/twig-wall-low)) | en cours d'ajout le 23/12 ; absent de la version livrée (`PieceKind:5-23`) | **absent** | 2.5 |
+| A10 | Muret (« low wall ») | un tiers de la hauteur, moitié prix ([muret](https://rusthelp.com/building/twig-wall-low)) | en cours d'ajout le 23/12 ; absent de la version livrée (`PieceKind:5-23`) | **absent** | 2.5 |
 | A11 | Encadrement de porte | mur percé ; la porte est un objet à part ([encadrement](https://rusthelp.com/building/stone-wall-doorway), [porte](https://rusthelp.com/items/wooden-door)) | la porte est comprise dans la pièce et suit sa matière (`PieceKind:13`, `PieceSolids:283-294`) | **différent** | Garder : plus simple, et toutes les portes posées en dépendent |
 | A12 | Fenêtre | mur percé qui reçoit barreaux, vitre, volets ou meurtrière ([fenêtre](https://rusthelp.com/building/stone-wall-window)) | même pièce, trou de 28 × 16 px ; place prévue pour barreaux et vitre (`PieceKind:15`, `PieceSolids:35-36`, `Piece:22-26`) | proche | 1.4 |
 | A13 | Cadre de mur | grand trou pour double porte, porte de garage, vitrine ou grillage ([cadre](https://rusthelp.com/building/stone-wall-frame)) | en cours d'ajout le 23/12 ; la double porte, elle, est une pièce complète (`PieceKind:14`) | **absent** | 2.1 |
@@ -548,15 +549,15 @@ en arme, et avec du retard réseau.
 | A16 | Escalier en colimaçon carré | un demi-étage, s'empile ([Building 3.0](https://www.rustafied.com/updates/2017/12/5/building-30-what-you-need-to-know)) | en cours d'ajout le 23/12 ; absent de la version livrée (`PieceKind:5-23`) ; d'un étage entier | **absent** | 2.4 |
 | A17 | Escalier en colimaçon triangle | le même, en triangle ([colimaçon triangle](https://rusthelp.com/building/stone-block-stair-spiral-triangle)) | n'existe pas (`PieceKind:5-23`) | **absent** | Pas maintenant : trop étroit pour un joueur de Minecraft |
 | A18 | Rampe | carrée, moitié prix d'un mur ([rampe](https://rusthelp.com/building/stone-ramp)) | carrée, d'un étage ou d'un demi-étage avec R (`PieceKind:17`, `PieceKey:216-219`) ; rampe triangle retirée (`PieceKind:125-130`) | proche | Rien : la rampe triangle n'existe pas dans Rust |
-| A19 | Toit carré | existe ([toit](https://rusthelp.com/building/stone-roof)) | retiré le 26/10 (`PieceKind:121-130`) | **absent** (par votre choix) | Garder votre choix |
-| A20 | Toit triangle | existe ([toit triangle](https://rusthelp.com/building/stone-roof-triangle)) | retiré le 26/10 (`PieceKind:121-130`) | **absent** (par votre choix) | Garder votre choix |
+| A19 | Toit carré | existe ([toit](https://rusthelp.com/building/stone-roof)) | retiré le 26/10 (`PieceKind:121-130`) | **absent** (ton choix) | Garder ton choix |
+| A20 | Toit triangle | existe ([toit triangle](https://rusthelp.com/building/stone-roof-triangle)) | retiré le 26/10 (`PieceKind:121-130`) | **absent** (ton choix) | Garder ton choix |
 
 ### B. Prix, PV, réparation
 
 | N° | Point | Rust | Chez nous | Écart | Proposition |
 |---|---|---|---|---|---|
-| B1 | Prix de pose | en bois : 50 pour fondation, mur, demi-mur, escalier ; 35 pour porte et fenêtre ; 25 pour plancher, rampe, cadre, mur bas, fondation triangle ; 13 pour plancher triangle ([mur](https://rusthelp.com/building/twig-wall), [porte](https://rusthelp.com/building/twig-wall-doorway), [plancher](https://rusthelp.com/building/twig-floor), [demi-mur](https://rusthelp.com/building/twig-wall-half), [triangle](https://rusthelp.com/building/twig-floor-triangle)) | en brindilles : 16 pour fondation, mur, plancher, double porte et rampe ; 12 pour porte et fenêtre ; 8 pour demi-mur et triangles ; 24 pour l'escalier (`crac-building.toml:93-106`) | **différent** | 1.5 |
-| B2 | Prix d'amélioration | suit la taille : porte 70 % d'un mur, plancher 50 %, plancher triangle 25 % ([mur](https://rusthelp.com/building/stone-wall), [porte](https://rusthelp.com/building/stone-wall-doorway), [plancher](https://rusthelp.com/building/stone-floor), [triangle](https://rusthelp.com/building/stone-floor-triangle)) | le même pour toutes les pièces (`crac-building.toml:115-143`, `BuildConfig:108-111`) | **différent** (par votre choix) | Question 2 |
+| B1 | Prix de pose | en bois : 50 pour fondation, mur, demi-mur, escalier ; 35 pour porte et fenêtre ; 25 pour plancher, rampe, cadre, muret, fondation triangle ; 13 pour plancher triangle ([mur](https://rusthelp.com/building/twig-wall), [porte](https://rusthelp.com/building/twig-wall-doorway), [plancher](https://rusthelp.com/building/twig-floor), [demi-mur](https://rusthelp.com/building/twig-wall-half), [triangle](https://rusthelp.com/building/twig-floor-triangle)) | en brindilles : 16 pour fondation, mur, plancher, double porte et rampe ; 12 pour porte et fenêtre ; 8 pour demi-mur et triangles ; 24 pour l'escalier (`crac-building.toml:93-106`) | **différent** | 1.5 |
+| B2 | Prix d'amélioration | suit la taille : porte 70 % d'un mur, plancher 50 %, plancher triangle 25 % ([mur](https://rusthelp.com/building/stone-wall), [porte](https://rusthelp.com/building/stone-wall-doorway), [plancher](https://rusthelp.com/building/stone-floor), [triangle](https://rusthelp.com/building/stone-floor-triangle)) | le même pour toutes les pièces (`crac-building.toml:115-143`, `BuildConfig:108-111`) | **différent** (ton choix) | Question 2 |
 | B3 | Matière d'un palier | une seule : pour un mur, 200 bois, 300 pierre, 200 métal ou 25 métal haute qualité ([bois](https://rusthelp.com/building/wood-wall), [pierre](https://rusthelp.com/building/stone-wall), [métal](https://rusthelp.com/building/metal-wall), [blindé](https://rusthelp.com/building/armored-wall)) | deux objets par palier, 5 et 5, par exemple 5 planches et 5 clous (`crac-building.toml:110-113`) | **différent** | Garder : ce sont notre récolte et nos marchands |
 | B4 | PV des matières | 10, 250, 500, 1 000, 2 000 ([tableau](https://wiki.rustclash.com/building/twig-half-wall)) | les mêmes (`crac-building.toml:45-53`) | identique | Rien |
 | B5 | PV selon la pièce | aucune différence : toutes les pièces d'une matière ont les mêmes PV ([escalier](https://wiki.rustclash.com/building/stone-u-shaped-stairs), [rampe](https://wiki.rustclash.com/building/stone-ramp), [fenêtre](https://wiki.rustclash.com/building/armored-window)) | demi-mur, escalier et rampe à 50 %, fenêtre à 80 %, portes à 60 % (`crac-building.toml:73-83`) | **différent** | 1.3 |
@@ -568,8 +569,8 @@ en arme, et avec du retard réseau.
 |---|---|---|---|---|---|
 | C1 | Poser en brindilles, améliorer au marteau | [plan](https://wiki.rustclash.com/item/building-plan), [marteau](https://wiki.rustclash.com/item/hammer) | même geste (`StructureService:439`, `StructureService:943-971`) | identique | Rien |
 | C2 | Grille de construction | carrés et triangles de 3 m qui se mélangent ([échelle](https://github.com/danheim/rust-base-builder)) | la même (`PieceKind:32-35`, `PieceSolids:23`) | identique | Rien |
-| C3 | Sens de la première fondation | tournée librement ([pose libre](https://www.corrosionhour.com/rust-foundation-freehand-placement/) ; angle : connaissance du jeu) | quarts de tour seulement (`PlacementRules:59-95`) | **différent** (par votre choix) | Garder votre choix (18/10) |
-| C4 | Fondations en marches | accroche un demi-étage plus haut ou plus bas ([Building 3.0](https://www.rustafied.com/updates/2017/12/5/building-30-what-you-need-to-know)) | par crans d'un demi-mur, jusqu'à un mur entre voisines (`PieceKind:56-63`) ; 3 blocs de vide au plus dessous (`crac-building.toml:10`) | proche (par votre choix) | Rien (votre choix du 06/11) |
+| C3 | Sens de la première fondation | tournée librement ([pose libre](https://www.corrosionhour.com/rust-foundation-freehand-placement/) ; angle : connaissance du jeu) | quarts de tour seulement (`PlacementRules:59-95`) | **différent** (ton choix) | Garder ton choix (18/10) |
+| C4 | Fondations en marches | accroche un demi-étage plus haut ou plus bas ([Building 3.0](https://www.rustafied.com/updates/2017/12/5/building-30-what-you-need-to-know)) | par crans d'un demi-mur, jusqu'à un mur entre voisines (`PieceKind:56-63`) ; 3 blocs de vide au plus dessous (`crac-building.toml:10`) | proche (ton choix) | Rien (ton choix du 06/11) |
 | C5 | Aperçu avant la pose | fantôme coloré ; depuis novembre 2026, le jeu dit ce qui gêne ([Printed and Polished](https://rust.facepunch.com/news/printed_and_polished)) | vert ou rouge, avec la raison du refus (`PlanController:221-222`, `BuildHud:133-181`) | identique | Rien |
 | C6 | Tourner avant de poser | touche R (connaissance du jeu) ; escaliers en miroir avec Maj + R depuis novembre 2026 ([Printed and Polished](https://rust.facepunch.com/news/printed_and_polished)) | R et Maj + R, miroir compris (`PlanController:170-177`) | identique | Rien |
 | C7 | Roues du plan et du marteau | clic droit ([marteau](https://wiki.rustclash.com/item/hammer)) | pareil (`PlanRadialScreen:23`, `HammerRadialScreen:38-54`) | identique | Rien |
@@ -583,10 +584,10 @@ en arme, et avec du retard réseau.
 | C15 | Hauteur maximale | la solidité : 19 étages en théorie ([guide de 2016](https://steamcommunity.com/sharedfiles/filedetails/?id=720344213)), 4 à 7 selon des joueurs ([discussion](https://steamcommunity.com/app/252490/discussions/0/617320628252965920)) | la zone de l'armoire : 16 à 25 blocs au-dessus, soit 5 à 8 étages (`crac-server.toml:35-44`) | **différent** | Garder : la hauteur utile est la même |
 | C16 | Effondrement | ce qui n'est plus tenu tombe ([guide](https://xgamingserver.com/blog/rust-base-building-guide/)) | pareil (`StructureService:750-784`, `StructureIntegrity:401-421`) | identique | Rien |
 | C17 | Démolir au marteau | 10 min ([Hammer Time](https://umod.org/plugins/hammer-time), [Devblog 66](https://rust.facepunch.com/news/devblog-66)) ; une note officielle de mars 2026 parle de 5 min ([Shipshape](https://rust.facepunch.com/news/shipshape)) | 10 min après la pose ou une amélioration (`crac-building.toml:22`, `StructureService:1005-1008`) | identique | Rien |
-| C18 | Démolir n'importe quelle pièce | oui (connaissance du jeu) | sauf une fondation du milieu qui couperait la base (`StructureService:1031-1083`) | **différent** (par votre choix) | Garder votre choix (03/11) |
+| C18 | Démolir n'importe quelle pièce | oui (connaissance du jeu) | sauf une fondation du milieu qui couperait la base (`StructureService:1031-1083`) | **différent** (ton choix) | Garder ton choix (03/11) |
 | C19 | Tourner une pièce posée | au marteau, 10 min après la pose ; escaliers en L et en U aussi depuis novembre 2026 ([Devblog 66](https://rust.facepunch.com/news/devblog-66), [Printed and Polished](https://rust.facepunch.com/news/printed_and_polished)) | n'existe pas : améliorer, réparer, démolir, retirer (`C2SHammer:22-27`) | **absent** | 1.1 |
 | C20 | Sauter des paliers | des brindilles au métal d'un coup (connaissance du jeu) | pareil (`StructureService:955`) | identique | Rien |
-| C21 | Réparer après une attaque | 30 s d'attente ([Devblog 194](https://rust.facepunch.com/news/devblog-194)) | 5 min pour toute la base (`StructureService:952-954`, `StructureService:979-982`) | **différent** (par votre choix) | Garder votre choix (blocage de raid) |
+| C21 | Réparer après une attaque | 30 s d'attente ([Devblog 194](https://rust.facepunch.com/news/devblog-194)) | 5 min pour toute la base (`StructureService:952-954`, `StructureService:979-982`) | **différent** (ton choix) | Garder ton choix (blocage de raid) |
 | C22 | Côté fort, côté faible | les outils abîment plus la face intérieure ; les explosifs, pareil des deux côtés ([raid](https://www.rustafied.com/raiding-in-rust/)) | n'existe pas : seuls les explosifs comptent (`crac-server.toml:292`) | **absent** | Ne pas faire : sans effet chez nous |
 | C23 | Apparences des matières | plusieurs styles par matière ([boutique](https://rust.facepunch.com/skins)) et papiers peints ([papiers peints](https://rust.facepunch.com/store/pack/floorandceiling)) | un seul style par matière (`Tier:5-9`) | **absent** | 2.9 |
 
@@ -596,28 +597,28 @@ en arme, et avec du retard réseau.
 |---|---|---|---|---|---|
 | D1 | L'armoire | 1 000 de bois, 100 PV, 24 cases ([armoire](https://rusthelp.com/items/tool-cupboard)) | 250 hérals chez le Bâtisseur, 100 PV (`batisseur.json:74-76`, `crac-placable-hp.txt:6`) | proche | Rien |
 | D2 | Portée | environ 16 m autour de tout le bâtiment, qui grandit avec lui ([Building 3.0](https://www.rustafied.com/updates/2017/12/5/building-30-what-you-need-to-know), [bases](https://www.corrosionhour.com/rust-tool-cupboard-the-basics/)) | carré fixe : 20 à 29 blocs de chaque côté de l'armoire, selon l'arbre du clan (`crac-server.toml:23-32`, `ArbreBases:18-27`) | **différent** | Garder : récompense de clan |
-| D3 | Nombre d'armoires | une par bâtiment, sans limite de bâtiments ([armoire](https://wiki.facepunch.com/rust/the_tool_cupboard)) | une par clan (`ClaimBlockHandler:195-197`, `BasesClans:28-37`) | **différent** (par votre choix) | Garder votre choix (21/10) |
-| D4 | Deuxième bâtiment | permis, avec sa propre armoire ([armoire](https://wiki.facepunch.com/rust/the_tool_cupboard)) | refusé dans une zone déjà prise, même la sienne (`StructureService:342-344`) | **différent** (par votre choix) | Garder (suite du choix précédent) |
-| D5 | Autorisations | on s'autorise en ouvrant l'armoire, sauf si elle est verrouillée ([première base](https://www.corrosionhour.com/rust-tutorial-2019-your-first-base/)) | les droits viennent du clan et du grade (`ClanAccess:20-38`, `crac-server.toml:280`) | **différent** (par votre choix) | Garder votre choix |
+| D3 | Nombre d'armoires | une par bâtiment, sans limite de bâtiments ([armoire](https://wiki.facepunch.com/rust/the_tool_cupboard)) | une par clan (`ClaimBlockHandler:195-197`, `BasesClans:28-37`) | **différent** (ton choix) | Garder ton choix (21/10) |
+| D4 | Deuxième bâtiment | permis, avec sa propre armoire ([armoire](https://wiki.facepunch.com/rust/the_tool_cupboard)) | refusé dans une zone déjà prise, même la sienne (`StructureService:342-344`) | **différent** (ton choix) | Garder (suite du choix précédent) |
+| D5 | Autorisations | on s'autorise en ouvrant l'armoire, sauf si elle est verrouillée ([première base](https://www.corrosionhour.com/rust-tutorial-2019-your-first-base/)) | les droits viennent du clan et du grade (`ClanAccess:20-38`, `crac-server.toml:280`) | **différent** (ton choix) | Garder ton choix |
 | D6 | Construire chez un autre | seulement brindilles et échelles en bois ([armoire](https://wiki.facepunch.com/rust/the_tool_cupboard)) | échelles de raid seulement (`BuildEventHandler:186-207`) | proche | Rien |
 | D7 | Entretien | payé toutes les 24 h dans l'armoire, avec la matière de chaque pièce ([Devblog 189](https://rust.facepunch.com/news/devblog-189)) | pareil : 1 objet par pièce, soit 10 % d'une amélioration (`crac-server.toml:73-93`) | proche | Rien |
 | D8 | Paliers d'entretien | 10 % du prix pour les premières pièces, puis 15, 20 et 33 % ([réglages](https://help.gtxgaming.co.uk/en/article/how-to-adjust-decay-on-your-rust-server-xmh7hb), [calcul](https://www.corrosionhour.com/rust-decay-upkeep-variable/)) | 10 % pour toutes (`ClaimUpkeep:45`) | **différent** | 1.8 |
 | D9 | Taxe de groupe | rien jusqu'à 4 joueurs, puis +2 % chacun, puis +4 % ([Breach and Clear](https://rust.facepunch.com/news/breach-and-clear), septembre 2026) | n'existe pas ; 8 joueurs au plus par clan (`crac-server.toml:117`) | **absent** | Inutile : +8 % au plus |
 | D10 | Réserve de l'armoire | 24 cases ([armoire](https://rusthelp.com/items/tool-cupboard)) | 2 000 objets par matière (`crac-server.toml:96`, `ClaimBlockEntity:86-88`) | proche | 10 000 si on prend les paliers |
-| D11 | Brindilles et entretien | elles tombent en 1 h quand l'armoire n'a plus de bois ([armoire](https://wiki.facepunch.com/rust/the_tool_cupboard)) | elles ne coûtent rien et ne s'usent pas dans une base (`ClaimUpkeep:26-28`) | **différent** (par votre choix) | Garder votre choix (24/10) |
-| D12 | Durée sans entretien | brindilles 1 h, bois 3 h, pierre 5 h, métal 8 h, blindé 12 h ([durées](https://xgamingserver.com/blog/rust-decay-and-upkeep-guide/)) | 13 h pour toutes les matières (`PenteUsure:6-7`, `crac-server.toml:252-258`) | **différent** (par votre choix) | Question 3 |
+| D11 | Brindilles et entretien | elles tombent en 1 h quand l'armoire n'a plus de bois ([armoire](https://wiki.facepunch.com/rust/the_tool_cupboard)) | elles ne coûtent rien et ne s'usent pas dans une base (`ClaimUpkeep:26-28`) | **différent** (ton choix) | Garder ton choix (24/10) |
+| D12 | Durée sans entretien | brindilles 1 h, bois 3 h, pierre 5 h, métal 8 h, blindé 12 h ([durées](https://xgamingserver.com/blog/rust-decay-and-upkeep-guide/)) | 13 h pour toutes les matières (`PenteUsure:6-7`, `crac-server.toml:252-258`) | **différent** (ton choix) | Question 3 |
 | D13 | Réparation toute seule | oui, à la vitesse de l'usure ([réglages](https://help.gtxgaming.co.uk/en/article/how-to-adjust-decay-on-your-rust-server-xmh7hb)) : 1,4 à 2,8 PV par minute | oui, 15 PV par minute, soit 5 à 11 fois plus vite (`crac-server.toml:263`, `ClaimMaintenanceManager:418-419`) | **différent** | 1.7 |
 | D14 | Tout améliorer ou réparer depuis l'armoire | pas dans le jeu officiel : plugins seulement ([BetterTC](https://codefling.com/plugins/bettertc), [Base Repair](https://umod.org/plugins/base-repair)) | n'existe pas non plus (`ClaimUpkeepScreen:118-156`) | identique | Confort possible, hors de Rust |
-| D15 | Armoire détruite | 24 h sans usure ([réglages](https://help.gtxgaming.co.uk/en/article/how-to-adjust-decay-on-your-rust-server-xmh7hb)) ; en mode Softcore, la zone reste 48 h aux siens ([Soft Refresh](https://rust.facepunch.com/news/soft-refresh)) | 24 h sans usure, et réservées à son clan (`ArmoiresPerdues:44-58`, `ClaimMaintenanceManager:387-389`) | proche (par votre choix) | Garder votre choix (15/11) |
-| D16 | Blocage pendant un raid | rien : un plugin seulement ([NoEscape](https://umod.org/community/no-escape/1969-only-blocks-repairsbuilding-for-a-few-seconds)) | 5 min sans construire après chaque explosion (`crac-server.toml:125-135`) | **différent** (par votre choix) | Garder votre choix |
-| D17 | Zones interdites | les lieux de la carte, contour rouge ([notes de mise à jour](https://steamdb.info/patchnotes/14622975)) | villes, loot, rails, neige…, sol rouge (`ZonesConstruction:20-28`, `ZonesInterdites:25-38`) | proche (par votre choix) | Garder votre choix (21/10) |
+| D15 | Armoire détruite | 24 h sans usure ([réglages](https://help.gtxgaming.co.uk/en/article/how-to-adjust-decay-on-your-rust-server-xmh7hb)) ; en mode Softcore, la zone reste 48 h aux siens ([Soft Refresh](https://rust.facepunch.com/news/soft-refresh)) | 24 h sans usure, et réservées à son clan (`ArmoiresPerdues:44-58`, `ClaimMaintenanceManager:387-389`) | proche (ton choix) | Garder ton choix (15/11) |
+| D16 | Blocage pendant un raid | rien : un plugin seulement ([NoEscape](https://umod.org/community/no-escape/1969-only-blocks-repairsbuilding-for-a-few-seconds)) | 5 min sans construire après chaque explosion (`crac-server.toml:125-135`) | **différent** (ton choix) | Garder ton choix |
+| D17 | Zones interdites | les lieux de la carte, contour rouge ([notes de mise à jour](https://steamdb.info/patchnotes/14622975)) | villes, loot, rails, neige…, sol rouge (`ZonesConstruction:20-28`, `ZonesInterdites:25-38`) | proche (ton choix) | Garder ton choix (21/10) |
 
 ### E. Portes, fenêtres, défense
 
 | N° | Point | Rust | Chez nous | Écart | Proposition |
 |---|---|---|---|---|---|
-| E1 | Serrure à clé | sur une porte ou un coffre ([serrures](https://www.corrosionhour.com/how-to-lock-doors-in-rust/)) | n'existe pas : les droits du clan ouvrent (`StructureService:1240-1247`) | **absent** (par votre choix) | Garder votre choix |
-| E2 | Serrure à code | code à partager ([serrure à code](https://wiki.rustclash.com/item/code-lock)) | n'existe pas, même raison (`StructureService:1240-1247`) | **absent** (par votre choix) | Garder votre choix |
+| E1 | Serrure à clé | sur une porte ou un coffre ([serrures](https://www.corrosionhour.com/how-to-lock-doors-in-rust/)) | n'existe pas : les droits du clan ouvrent (`StructureService:1240-1247`) | **absent** (ton choix) | Garder ton choix |
+| E2 | Serrure à code | code à partager ([serrure à code](https://wiki.rustclash.com/item/code-lock)) | n'existe pas, même raison (`StructureService:1240-1247`) | **absent** (ton choix) | Garder ton choix |
 | E3 | Porte simple | bois 200 PV, métal 250 ([bois](https://rusthelp.com/items/wooden-door), [métal](https://rusthelp.com/items/sheet-metal-door)) | bois 150 PV, pierre 300, tôle 600 (`crac-building.toml:75`) | proche | Rien |
 | E4 | Double porte | se met dans un cadre de mur ([double porte](https://rusthelp.com/items/sheet-metal-double-door)) | pièce complète, mêmes PV que la simple (`PieceKind:14`, `crac-building.toml:77`) | proche | Rien |
 | E5 | Porte blindée | 1 000 PV ([porte blindée](https://rusthelp.com/items/armored-door)) | 1 200 PV (`crac-building.toml:53`, `crac-building.toml:75`) | proche | Rien |
@@ -632,16 +633,16 @@ en arme, et avec du retard réseau.
 | E14 | Murs extérieurs hauts et portails | 500 PV ([mur](https://wiki.rustclash.com/item/high-external-stone-wall), [portail](https://wiki.rustclash.com/item/high-external-stone-gate)) ; entretien de 20 % depuis août 2026 ([Power Trip](https://rust.facepunch.com/news/power-trip)) | n'existe pas (`PieceKind:5-23`) | **absent** | 2.7 |
 | E15 | Barricades | bois 250 PV, barbelée 400, pierre 100 ([bois](https://wiki.rustclash.com/item/wooden-barricade), [barbelée](https://wiki.rustclash.com/item/barbed-wooden-barricade), [pierre](https://wiki.rustclash.com/item/stone-barricade)) | une seule, en bois, 150 PV, retirée après 24 h (`BarricadeEntity:29`, `BarricadeEntity:46-47`) | proche | Rien |
 | E16 | Échelle en bois | 100 PV, posable chez les autres ([échelle](https://wiki.rustclash.com/item/wooden-ladder)) | 150 PV, posable chez les autres (`EchelleBlock:60-61`, `BuildEventHandler:186-207`) | proche | Rien |
-| E17 | Sas | deux portes, chacune ouverte à la main (connaissance du jeu) | automatique : ouvrir une porte ferme l'autre (`StructureService:1249-1273`) | **différent** (par votre choix) | Garder votre choix (20/10) |
+| E17 | Sas | deux portes, chacune ouverte à la main (connaissance du jeu) | automatique : ouvrir une porte ferme l'autre (`StructureService:1249-1273`) | **différent** (ton choix) | Garder ton choix (20/10) |
 
 ### F. Dormir, ranger, se défendre
 
 | N° | Point | Rust | Chez nous | Écart | Proposition |
 |---|---|---|---|---|---|
-| F1 | Sacs et lits | sac : 5 min d'attente, lit : environ 2 min, 15 au plus ([sac](https://wiki.rustclash.com/item/sleeping-bag), [lit](https://wiki.rustclash.com/item/bed), [limite](https://rust.facepunch.com/news/bags-to-battles)) | ni sac ni lit : au camp, ou à la base une fois toutes les 8 min (`Reapparition:20-29`, `crac-bases.toml:29`, `PlacableHpManager:106-120`) | **différent** (par votre choix) | Garder votre choix (25/10) |
+| F1 | Sacs et lits | sac : 5 min d'attente, lit : environ 2 min, 15 au plus ([sac](https://wiki.rustclash.com/item/sleeping-bag), [lit](https://wiki.rustclash.com/item/bed), [limite](https://rust.facepunch.com/news/bags-to-battles)) | ni sac ni lit : au camp, ou à la base une fois toutes les 8 min (`Reapparition:20-29`, `crac-bases.toml:29`, `PlacableHpManager:106-120`) | **différent** (ton choix) | Garder ton choix (25/10) |
 | F2 | Coffres | petit : 18 cases, 150 PV ; grand : 48 cases, 300 PV ([petit](https://rusthelp.com/items/wood-storage-box), [grand](https://rusthelp.com/items/large-wood-box)) | cinq coffres de 18 à 78 cases, 100 à 600 PV, en nombre limité (`ModItems:29-44`, `crac-placable-hp.txt:7-11`, `coffres.json:3-9`) | proche | Rien |
-| F3 | Tourelles et pièges | tourelle automatique, lance-flammes, piège à loup ([tourelle](https://rusthelp.com/items/auto-turret), [lance-flammes](https://rusthelp.com/items/flame-turret), [piège](https://rusthelp.com/items/snap-trap)) | n'existe pas (`ModItems:18-56`) | **absent** | Ne pas faire pour l'instant (liste 2, fin) |
-| F4 | Où poser les objets | presque partout (connaissance du jeu) | dans la base de son clan, sur une fondation ou un plancher (`BuildEventHandler:219-261`) | **différent** (par votre choix) | Garder votre choix (11/11) |
+| F3 | Tourelles et pièges | tourelle automatique, lance-flammes, piège à loup ([tourelle](https://rusthelp.com/items/auto-turret), [lance-flammes](https://rusthelp.com/items/flame-turret), [piège](https://rusthelp.com/items/snap-trap)) | n'existe pas (`ModItems:18-56`) | **absent** | Ne pas faire pour l'instant (partie 5) |
+| F4 | Où poser les objets | presque partout (connaissance du jeu) | dans la base de son clan, sur une fondation ou un plancher (`BuildEventHandler:219-261`) | **différent** (ton choix) | Garder ton choix (11/11) |
 
 ### G. Le raid
 
@@ -654,8 +655,8 @@ en arme, et avec du retard réseau.
 | G5 | Mèche et ratés | 6 à 12 s, 20 % de ratés ([sacoche](https://wiki.rustclash.com/item/satchel-charge)) | 4 à 10 s, 15 % de ratés (`crac-server.toml:158-160`) | proche | Rien |
 | G6 | Dégâts autour | la sacoche n'abîme que sa pièce ([sacoche](https://wiki.rustclash.com/item/satchel-charge)) | C4 : sa pièce ; charge : aussi les voisines visibles, jamais derrière (`BlastDamage:50-61`, `BlastDamage:149-160`) | proche | Rien |
 | G7 | Outils, feu, balles, engins | possibles : outils ([outils](https://www.corrosionhour.com/the-best-way-to-destroy-walls-in-rust/)), bélier sur bois et pierre ([bélier](https://wiki.rustclash.com/item/battering-ram)) | aucun effet sur une base (`crac-server.toml:287-292`) | **absent** | Ne pas faire |
-| G8 | Décor de la carte | incassable (connaissance du jeu) | aucun bloc de la carte ne casse (`crac-server.toml:188-190`) | identique (par votre choix) | Rien (votre choix du 23/11) |
-| G9 | Heures de raid | à toute heure ; horaires seulement en mode Softcore ([Common Ground](https://rust.facepunch.com/news/common-ground)) | à toute heure (`purge.json:3`) | identique (par votre choix) | Rien (votre choix du 15/11) |
+| G8 | Décor de la carte | incassable (connaissance du jeu) | aucun bloc de la carte ne casse (`crac-server.toml:188-190`) | identique (ton choix) | Rien (ton choix du 23/11) |
+| G9 | Heures de raid | à toute heure ; horaires seulement en mode Softcore ([Common Ground](https://rust.facepunch.com/news/common-ground)) | à toute heure (`purge.json:3`) | identique (ton choix) | Rien (ton choix du 15/11) |
 
 ## 8. Ce qui n'a pas pu être vérifié
 
