@@ -3,6 +3,7 @@ package fr.heraliz.tactique.client.tir;
 import com.tacz.guns.api.TimelessAPI;
 import com.tacz.guns.api.entity.ShootResult;
 import com.tacz.guns.api.item.IGun;
+import com.tacz.guns.client.input.ShootKey;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
@@ -31,6 +32,11 @@ public final class TirEnCourant {
    private static final long REPRISE_MS = 400L;
    /** Un clic refusé parce que l'arme se relève est gardé ce temps (ms) : plus long que le plus long « sprint_time » (0,5 s). */
    private static final long CLIC_GARDE_MS = 600L;
+   /**
+    * Arme suivie sans trou depuis moins que ce temps (ms). TaCZ ne regarde la touche qu'une fois par tick (50 ms) : un clic
+    * plus bref que cela pouvait passer entre deux regards et ne faire partir aucun tir (23/12).
+    */
+   private static final long SUIVI_MS = 150L;
    /** Reste de course (s) compté comme nul : sinon un tick en avance de quelques ms faisait attendre 50 ms de plus. */
    private static final float MARGE_S = 0.02F;
    /** Une pression de la touche de course plus récente que ce temps (ms) est une vraie demande de courir. */
@@ -70,14 +76,20 @@ public final class TirEnCourant {
          : TimelessAPI.getCommonGunIndex(ig.getGunId(arme)).map(i -> i.getGunData().getSprintTime()).orElse(0.0F);
    }
 
-   /** Demande de tir de ce tick (touche de TaCZ) : aussi vraie pour un clic gardé. */
+   /** Demande de tir de ce tick (touche de TaCZ) : aussi vraie pour un clic gardé, ou enfoncé et relâché entre deux ticks. */
    public static boolean demande(boolean touche) {
+      // arme en main au tick d'avant aussi : les clics donnés sans arme (coups de poing, menus) ne font pas partir un tir
+      boolean suivi = System.currentTimeMillis() - dernierPassage < SUIVI_MS;
+      boolean clic = false;
+      while (ShootKey.SHOOT_KEY.consumeClick()) {
+         clic = suivi;
+      }
       LocalPlayer joueur = Minecraft.getInstance().player;
       if (joueur != null) {
          suivre(joueur);
       }
-      toucheEnfoncee = touche;
-      return touche || clicGarde != 0L && System.currentTimeMillis() - clicGarde < CLIC_GARDE_MS;
+      toucheEnfoncee = touche || clic;
+      return toucheEnfoncee || clicGarde != 0L && System.currentTimeMillis() - clicGarde < CLIC_GARDE_MS;
    }
 
    /** Juste avant l'appel du tir de TaCZ ; {@link #resultat} vient juste après. */

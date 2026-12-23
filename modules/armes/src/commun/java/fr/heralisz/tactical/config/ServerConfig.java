@@ -2,6 +2,7 @@ package fr.heralisz.tactical.config;
 
 import fr.heraliz.tactique.allonge.Allonge;
 import fr.heraliz.tactique.couteaux.CoupsCouteau;
+import fr.heraliz.tactique.hitbox.HistoriqueCorps;
 import fr.heraliz.tactique.melee.PorteeMelee;
 import fr.heraliz.tactique.son.SonLointain;
 import fr.heraliz.tactique.vitres.Vitres;
@@ -59,6 +60,9 @@ public class ServerConfig {
    /** HeraliZ : balles de TaCZ qui volent jusqu'au bout et ne restent jamais figées (fr.heraliz.tactique.serveur.BallesEnVol). */
    public static BooleanValue BALLES_TOUJOURS_ACTIVES;
    public static BooleanValue BALLES_RETIRER_FIGEES;
+   /** HeraliZ : joueurs jugés là où le tireur les voyait (fr.heraliz.tactique.hitbox.HistoriqueCorps, 23/12). */
+   public static BooleanValue BALLES_PLACES_VUES;
+   public static IntValue BALLES_RETARD_IMAGE;
    // HeraliZ : balles contre les zombies (18/11)
    public static BooleanValue ZOMBIES_ACTIF;
    public static DoubleValue ZOMBIES_MULTIPLICATEUR;
@@ -243,6 +247,16 @@ public class ServerConfig {
             "un joueur approchait, une balle qui se réveillait et touchait des minutes après le tir. Une balle qui avance",
             "n'est jamais retirée. false : comme avant.")
          .define("retirer_figees", true);
+      BALLES_PLACES_VUES = builder.comment(
+            "Une balle tirée par un joueur sur un joueur est jugée sur la vraie place et la vraie pose de la cible telles que",
+            "le tireur les voyait (son ping, plus retard_image_ms). false : calcul de TaCZ, qui devine la place à partir de",
+            "la vitesse (ServerHitboxOffset de tacz-common.toml) : faux dès que la cible saute ou change de sens.")
+         .define("places_vues", true);
+      BALLES_RETARD_IMAGE = builder.comment(
+            "Retard de l'image des autres joueurs en plus du ping, en millisecondes : position envoyée un tick sur deux, 3",
+            "ticks pour la rejoindre à l'écran, puis attente du tick suivant du serveur. Trop petit : il faut tirer devant un",
+            "coureur ; trop grand : il faut tirer derrière. Ces deux réglages sont relus par /recharger armes.")
+         .defineInRange("retard_image_ms", HistoriqueCorps.RETARD_DEFAUT_MS, 0, 500);
       builder.pop();
       // HeraliZ : balles contre les zombies (18/11 ; lu par le serveur seulement, à chaque balle ; fr.heraliz.tactique.serveur.ZombiesArmes)
       builder.push("zombies");

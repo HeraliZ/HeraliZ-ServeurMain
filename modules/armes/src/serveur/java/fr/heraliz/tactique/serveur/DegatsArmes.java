@@ -238,13 +238,16 @@ public final class DegatsArmes {
    }
 
    /**
-    * Écart (en ticks, entre les départs) jusqu'où deux plombs sont du même tir : 1 (même tick, avec une marge d'un tick ;
-    * aucun fusil à pompe ne tire 1 200 coups par minute), ou toute la rafale si l'arme en main du tireur est en mode BURST.
+    * Écart (en ticks, entre les départs) jusqu'où deux plombs sont du même tir : 0 (tous les plombs d'une décharge partent
+    * dans le même tick, 23/12), ou toute la rafale si l'arme en main du tireur est en mode BURST. Avec une marge d'un tick,
+    * deux tirs dont les paquets arrivaient serrés, ou deux tirs d'un serveur à 15 ou 10 ticks par seconde, étaient pris pour
+    * un seul : le second ne faisait aucun dégât, même pas de croix (Saiga 12 cliquée à fond : jusqu'à un tir sur quatre avec
+    * 10 ms d'écarts du réseau).
     */
    private static long fenetre(LivingEntity tireur, ResourceLocation arme) {
-      if (IGun.getMainHandFireMode(tireur) != FireMode.BURST) return 1L;
+      if (IGun.getMainHandFireMode(tireur) != FireMode.BURST) return 0L;
       BurstData rafale = TimelessAPI.getCommonGunIndex(arme).map(CommonGunIndex::getGunData).map(GunData::getBurstData).orElse(null);
-      if (rafale == null || rafale.getCount() <= 1 || rafale.getBpm() <= 0) return 1L;
+      if (rafale == null || rafale.getCount() <= 1 || rafale.getBpm() <= 0) return 0L;
       return 1L + (long) Math.ceil((rafale.getCount() - 1) * 1200.0 / rafale.getBpm());
    }
 }

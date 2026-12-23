@@ -167,6 +167,15 @@
 	#un joueur approchait, une balle qui se réveillait et touchait des minutes après le tir. Une balle qui avance
 	#n'est jamais retirée. false : comme avant.
 	retirer_figees = true
+	#Une balle tirée par un joueur sur un joueur est jugée sur la vraie place et la vraie pose de la cible telles que
+	#le tireur les voyait (son ping, plus retard_image_ms). false : calcul de TaCZ, qui devine la place à partir de
+	#la vitesse (ServerHitboxOffset de tacz-common.toml) : faux dès que la cible saute ou change de sens.
+	places_vues = true
+	#Retard de l'image des autres joueurs en plus du ping, en millisecondes : position envoyée un tick sur deux, 3
+	#ticks pour la rejoindre à l'écran, puis attente du tick suivant du serveur. Trop petit : il faut tirer devant un
+	#coureur ; trop grand : il faut tirer derrière. Ces deux réglages sont relus par /recharger armes.
+	#Range: 0 ~ 500
+	retard_image_ms = 200
 
 [zombies]
 	#Balles des armes TaCZ contre les zombies (tag heraliz_tactique:zombies : zombies HeraliZ et de Minecraft, Zombie
