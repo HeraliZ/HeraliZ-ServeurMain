@@ -1031,6 +1031,28 @@ public final class StructureService {
     }
 
     /**
+     * HeraliZ (23/12, audit) : la pièce entrerait dans un objet adossé (malle, armoire...) dont une partie dépasse dans les
+     * cases {@code blocks}. Un coffre glissé sous une marche dépasse dans les cases de l'escalier : tourné, une autre marche
+     * lui passait au travers.
+     */
+    private static boolean dansUnObjet(ServerLevel level, PieceKey key, List<BlockPos> blocks) {
+        for (BlockPos pos : blocks) {
+            List<fr.heraliz.crac.block.Adosse.Voisin> objets = fr.heraliz.crac.block.Adosse.voisins(level, pos, 1);
+            if (objets.isEmpty()) {
+                continue;
+            }
+            for (AABB box : PlacementRules.worldBoxes(key, List.of(pos))) {
+                for (fr.heraliz.crac.block.Adosse.Voisin o : objets) {
+                    if (o.boite().intersects(box)) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
      * HeraliZ (23/12, demande du propriétaire : « au plus proche de Rust ») : tourner une pièce posée, au marteau, avec les
      * droits et le délai de {@link #demolish}. Elle prend le sens suivant qui passe (ordre de la touche R, mêmes contrôles
      * qu'à la pose) et garde matière, PV, propriétaire et dates. Gratuit. Refusé avec un explosif collé dessus : elle
@@ -1074,6 +1096,9 @@ public final class StructureService {
                     : plan.buildingId() != p.buildingId ? PlacementRules.Result.TWO_BUILDINGS.message : worldProblem(level, player, key, plan);
                 if (deny == null) {
                     deny = privilegeProblem(level, player, key, plan);
+                }
+                if (deny == null && dansUnObjet(level, key, plan.blocks())) {
+                    deny = PlacementRules.Result.OBSTRUCTED.message;
                 }
                 Component non = deny != null ? Txt.c(deny) : zoneInterdite(level, player, key, plan);
                 if (non == null) {
