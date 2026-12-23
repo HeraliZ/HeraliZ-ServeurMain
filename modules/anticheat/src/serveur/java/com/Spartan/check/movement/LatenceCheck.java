@@ -37,11 +37,19 @@ public class LatenceCheck extends MovementCheck {
      * 350 ms dans le temps et toucher un joueur déjà à couvert) ne recule plus les hitbox que de son vrai ping. Joueur
      * honnête : la même latence qu'avant (sa latence keepalive est toujours la plus petite). Fil du serveur.
      * <p>
+     * 23/12 : Minecraft ne mesure rien pendant les 25 premières secondes d'une connexion (latence 0) : à 120 ms, un joueur
+     * qui revenait en plein combat visait juste et touchait un coureur 2 fois sur 12 (vrai jeu). Le temps de cette première
+     * mesure, le ping est la plus petite réponse aux transactions.
+     * <p>
      * Lue aussi par Tactique (HistoriqueCorpsServeur, par réflexion) : ne jamais renommer cette méthode ni sa classe.
      */
     public static int pourRecul(ServerPlayer tireur) {
         appelsRecul++;
         int l = Math.max(0, tireur.latency);
+        if (l == 0) {
+            LatenceSuivi s = SUIVIS.get(tireur.getUUID());
+            return s == null || !SpartanConfig.TRANSACTIONS.get() ? 0 : s.plusPetite();
+        }
         return SpartanConfig.TIRS_RECUL_MESURE.get() ? Math.min(l, effective(tireur)) : l;
     }
 
