@@ -2619,6 +2619,8 @@ choix à faire, ordre du jour J). **Rien n'a été testé à la main.**
 - [ ] sur la carte : une fondation, l'armoire, puis le reste ; un C4 lancé à 2 blocs d'un mur, puis contre une porte ;
 - [ ] pendant ces poses : aucun message en anglais, pas de fumée noire ; une terre posée sur la carte reste refusée, avec
       « Zone protégée : tu ne peux pas faire ça ici. » ;
+- [ ] les messages parlent d'« armoire », de « base » et de « clan » : plus jamais « Claim Block », « claim » ou « groupe » (en français, en
+      anglais et en russe) ;
 - [ ] cœur de clan contre un mur : le jeu dit de le poser au milieu de la pièce ; C4 en main, clic sur l'armoire d'un autre clan : il part ;
 - [ ] plus de 15 minutes après : casser son armoire, elle tombe avec son contenu et se repose ailleurs ;
 - [ ] une fondation du milieu détruite par un raid : la reposer recolle la base ; vitre ou barreaux pendant le raid : refusés ;

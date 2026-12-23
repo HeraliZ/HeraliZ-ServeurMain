@@ -29,8 +29,8 @@ script), et la relecture des journaux du serveur en ligne. **Personne n'a joué 
 | Pire tick quand on change de monde (100 joueurs) | 832 ms | **211 ms** | banc de charge |
 | Grosse base qui apparaît près d'un joueur | 741 ms d'un coup | **2 ms par tick** | relevé en ligne, puis essai |
 | Base abandonnée de 800 pièces qui s'écroule | 837 à 1 217 ms d'un coup | **9 à 14 ms par tick, pendant 2 s** | essai |
-| Balles bien visées qui touchent un joueur qui zigzague (15 et 40 m, ping 0, 60 et 120 ms) | 93 % | **100 %** (288 sur 288) | vrai jeu, même script des deux côtés |
-| Les mêmes, avec celles visées à 0,3 bloc près | 88 % (pire cas 74 %) | **97 %** (pire cas 90 %) | idem |
+| Balles bien visées qui touchent un joueur qui zigzague (15 et 40 m, ping 0, 60 et 120 ms) | 94 % (deux mesures : 93 et 95) | **100 %** (288 sur 288) | vrai jeu, même script des deux côtés |
+| Les mêmes, avec celles visées à 0,3 bloc près | 89 % (deux mesures : 88 et 90 ; pire cas 74 %) | **97 %** (pire cas 90 %) | idem |
 | Balles bien visées sur un joueur qui court droit (15, 40 et 80 m, ping 0, 60 et 120 ms) | 98 % | **100 %** (288 sur 288) | idem |
 | Balles passées à côté (0,6 à 0,8 bloc) comptées à tort comme touchées, course droite | 59 % | **43 %** | idem |
 | Tir avec la touche de course tenue | 0 % des clics (certaines armes) | **96 à 100 %** | simulation, puis vrai jeu |
@@ -60,6 +60,9 @@ Bases :
 - une fondation étrangère isolée n'empêche plus de poser son armoire ; l'armoire peut être reprise après 15 minutes ;
 - plus de message en anglais (« Hey! Sorry, but you can't place that block here. ») ni de fumée noire à chaque armoire, coffre,
   cœur ou C4 posé ; ailleurs, la zone protégée est annoncée dans la langue du joueur ;
+- un seul mot par chose : l'objet s'appelait « Armoire à outils (Claim Block) », « Claim Block » ou « claim » selon le message, et le
+  clan « groupe ». C'est maintenant partout **armoire à outils (TC)**, **base** et **clan**, dans les trois langues, tutoriel de Varga
+  compris ;
 - vitres et barreaux ne se posent plus pendant un raid ; la barricade est permise sur la carte et disparaît après 24 h ;
 - cœur de clan contre un mur : le jeu dit enfin pourquoi c'est refusé (le poser au milieu d'une pièce) ; C4 en main, cliquer une armoire
   ennemie lance le C4 au lieu d'être refusé (sur un **coffre** ennemi, il s'ouvre : s'accroupir pour lancer) ;
@@ -97,6 +100,9 @@ avec_points`. **Rien sur `main` pendant la soirée.** En cas de souci : fiche r�
   bloqué une mise en ligne. Une deuxième source, contrôlée de la même façon, est ajoutée (`serveur.yml`, `branches.yml`).
 - `/diag mesure` comptait aussi les entités déjà disparues : les balles y étaient annoncées 18 fois trop lourdes (9,45 ms au lieu de
   0,53). Le staff aurait cherché le lag au mauvais endroit : corrigé.
+- GitHub affiche 23 alertes de sécurité : elles viennent des outils qui **fabriquent** le launcher, pas de ce que reçoivent les joueurs. Une
+  seule bibliothèque livrée est concernée (mise à jour du launcher, gravité moyenne : une comparaison de versions lente). À mettre à
+  jour après l'ouverture, rien d'urgent.
 
 ## Pas testé
 
