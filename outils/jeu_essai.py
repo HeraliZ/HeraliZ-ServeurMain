@@ -16,7 +16,8 @@ Réglages d'un script, dans son champ « options » (tous facultatifs) : {"monde
 et le serveur (étape « reseau » du script, Relais) ; {"taille": "640x360"} fenêtre du jeu ; {"vue": 6} distance de vue ;
 {"reglages": {"heralisz_tactical-server.toml": {"places_vues": "false"}}} valeurs changées dans defaultconfigs/ ou config/ de
 CE serveur d'essai (comparer avant / après) ; {"comme": "ci_tirs.json"} étapes et réglages repris d'un autre script ;
-{"packs": ["visuel"]} packs d'essai (outils/capture/packs/, ou « visuel » de {"textures": [...]}) actifs dès le démarrage ;
+{"textures": ["A_feuillages"]} et {"textures_bases": "maquettes/.../assets"} textures proposées, mises dans la copie d'essai du
+mod (vues avant / après) ;
 {"largeur": 1920} largeur des images montrées dans le journal de la tâche (960 sinon).
 
 Le client entre comme un nouveau joueur : /register, puis le créateur de personnage (PREAMBULE). Sans ça, AuthMe ne le dit
@@ -146,10 +147,6 @@ OPTIONS = {
 }
 
 
-# packs du jeu des joueurs, dans leur ordre (journal du 23/12) : un pack d'essai se met après, donc par-dessus
-PACKS_BASE = ["vanilla", "mod_resources", "heraliz_interface:textures", "heraliz_interface:herbe", "heralisz_utils:terrain"]
-
-
 def lire_script(chemin):
     """Script et ses options ; « comme » : étapes, départ et options d'un autre script du même dossier, les siennes en plus."""
     s = json.loads(Path(chemin).read_text(encoding="utf-8"))
@@ -161,15 +158,28 @@ def lire_script(chemin):
     return s
 
 
-def pack_visuel(pack, lots):
-    """Textures proposées au propriétaire (maquettes/visuel_23dec) réunies dans un pack d'essai, choisi en jeu par l'étape
-    {"packs": ["file/visuel"]} : les vues avant et après se font dans la même partie, au même endroit et à la même heure."""
-    base = RACINE / "maquettes" / "visuel_23dec" / "textures_proposees"
-    shutil.rmtree(pack, ignore_errors=True)
-    for lot in lots:
-        shutil.copytree(base / Path(lot).name / "assets", pack / "assets", dirs_exist_ok=True)
-    (pack / "pack.mcmeta").write_text('{"pack": {"pack_format": 15, "description": "essai"}}', encoding="utf-8")
-    dire("pack d'essai « visuel » : %s, %d fichiers" % (", ".join(lots), sum(f.is_file() for f in pack.rglob("*"))))
+def textures_dans_jar(mods, repere, prefixe, dossiers):
+    """Textures proposées au propriétaire, mises dans la COPIE d'essai du jar qui contient le fichier « repere » : les vues
+    avant et après montrent ce que donnerait le vrai mod. (Le jeu refuse tout pack ajouté par un joueur : PackImpose.)"""
+    neufs = {prefixe + f.relative_to(d).as_posix(): f for d in dossiers for f in sorted(d.rglob("*")) if f.is_file()}
+    if not neufs:
+        raise SystemExit("[jeu] aucune texture dans %s" % ", ".join(str(d) for d in dossiers))
+    for jar in sorted(mods.glob("*.jar")):
+        with zipfile.ZipFile(jar) as z:
+            anciens = set(z.namelist())
+            if repere not in anciens:
+                continue
+            copie = jar.with_suffix(".essai")
+            with zipfile.ZipFile(copie, "w", zipfile.ZIP_DEFLATED) as n:
+                for e in z.infolist():
+                    if e.filename not in neufs:
+                        n.writestr(e, z.read(e))
+                for nom, f in neufs.items():
+                    n.write(f, nom)
+        os.replace(copie, jar)
+        dire("textures d'essai dans %s : %d fichiers, dont %d remplacés" % (jar.name, len(neufs), len(anciens & set(neufs))))
+        return
+    raise SystemExit("[jeu] aucun jar joueur ne contient " + repere)
 
 
 def dossier_de_jeu(jeu, script, serveur, vue=None):
@@ -189,16 +199,15 @@ def dossier_de_jeu(jeu, script, serveur, vue=None):
     shutil.rmtree(jeu / "tacz", ignore_errors=True)
     shutil.copytree(RACINE / "serveur" / "tacz", jeu / "tacz",
                     ignore=lambda d, noms: ["data"] if Path(d).parent == RACINE / "serveur" / "tacz" and "data" in noms else [])
-    essai = RACINE / "outils" / "capture" / "packs"
-    if essai.is_dir():
-        shutil.copytree(essai, jeu / "resourcepacks", dirs_exist_ok=True)
-    if script.get("options", {}).get("textures"):
-        pack_visuel(jeu / "resourcepacks" / "visuel", script["options"]["textures"])
+    lots = script.get("options", {}).get("textures")
+    if lots:            # décor : lots de maquettes/visuel_23dec (étude b15)
+        base = RACINE / "maquettes" / "visuel_23dec" / "textures_proposees"
+        textures_dans_jar(mods, "resourcepacks/heraliz_terrain/pack.mcmeta", "resourcepacks/heraliz_terrain/assets/",
+                          [base / Path(lot).name / "assets" for lot in lots])
+    bases = script.get("options", {}).get("textures_bases")
+    if bases:           # pièces et objets de base : un dossier « assets » du dépôt
+        textures_dans_jar(mods, "assets/crac/lang/fr_fr.json", "assets/", [RACINE / bases])
     options = dict(OPTIONS, **({"renderDistance": str(vue)} if vue else {}))
-    if script.get("options", {}).get("packs"):
-        # actifs dès le démarrage, au-dessus des nôtres (23/12 : rechargées en cours de partie, les textures de la carte
-        # demandaient deux fois leur mémoire et la machine de GitHub s'arrêtait)
-        options["resourcePacks"] = json.dumps(PACKS_BASE + ["file/" + p for p in script["options"]["packs"]])
     (jeu / "options.txt").write_text("".join("%s:%s\n" % kv for kv in options.items()), encoding="utf-8")
     (jeu / "capture").mkdir(exist_ok=True)
     etapes = (PREAMBULE if script.get("options", {}).get("connexion", True) else []) + script["etapes"]
