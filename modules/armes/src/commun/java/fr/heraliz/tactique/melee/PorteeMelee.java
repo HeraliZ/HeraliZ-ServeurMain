@@ -8,6 +8,7 @@ import fr.heralisz.tactical.api.item.IMeleeWeapon;
 import fr.heralisz.tactical.config.ServerConfig;
 import fr.heralisz.tactical.item.index.MeleeWeaponIndex;
 import fr.heralisz.tactical.item.melee.CombatData;
+import fr.heraliz.tactique.hitbox.HistoriqueCorps;
 import fr.heraliz.tactique.onglets.Couteaux;
 import java.util.List;
 import javax.annotation.Nullable;
@@ -126,7 +127,7 @@ public final class PorteeMelee {
    public static AABB boiteVue(Entity attaquant, Entity cible) {
       if (attaquant instanceof ServerPlayer a && cible instanceof ServerPlayer c && !a.isPassenger() && !c.isPassenger()
          && OtherConfig.SERVER_HITBOX_LATENCY_FIX.get()) {
-         return HitboxHelper.getBoundingBox(c, Math.max(0, Mth.floor(a.latency / 50.0D + 0.5D)) + RETARD_AFFICHAGE);
+         return HitboxHelper.getBoundingBox(c, Mth.floor(HistoriqueCorps.ping(a) / 50.0D + 0.5D) + RETARD_AFFICHAGE);
       }
       return cible.getBoundingBox();
    }

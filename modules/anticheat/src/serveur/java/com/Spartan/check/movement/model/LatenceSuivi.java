@@ -20,32 +20,42 @@ package com.Spartan.check.movement.model;
  * <p>Tableau fixe (aucun objet créé par paquet).
  */
 public final class LatenceSuivi {
-    private static final int SECONDES = 30;
+    private static final int SECONDES = 30, AUCUNE = Integer.MAX_VALUE;
+    private static final long TRANCHE_NS = 1_000_000_000L;
     private final int[] maxParSeconde = new int[SECONDES];
     private int pos;
     private int maxCourant;
-    private int plusPetite = -1;
+    /** Plus petite réponse de la tranche d'une seconde en cours (commencée à {@link #tranche}) et de la précédente. */
+    private int minCourant = AUCUNE, minAvant = AUCUNE;
+    private long tranche;
     private int derniereLissee = -1;
     private int suspectes;
     private int derniereMesure;
 
-    /** Réponse à une transaction : aller-retour en nanosecondes. */
-    public void pong(long rttNanos) {
+    /** Réponse à une transaction arrivée à {@code nanos} (System.nanoTime) : aller-retour en nanosecondes. */
+    public void pong(long rttNanos, long nanos) {
         int ms = (int) Math.min(60_000, Math.max(0, rttNanos / 1_000_000L));
         if (ms > maxCourant) {
             maxCourant = ms;
         }
-        if (plusPetite < 0 || ms < plusPetite) {
-            plusPetite = ms;
+        if (minCourant == AUCUNE || nanos - tranche >= TRANCHE_NS) {
+            tranche = nanos;
+            minAvant = minCourant;
+            minCourant = AUCUNE;
+        }
+        if (ms < minCourant) {
+            minCourant = ms;
         }
     }
 
     /**
-     * Plus petite réponse aux transactions depuis la connexion (ms), 0 si aucune : le ping du joueur, à moins d'une image près,
-     * connu dès sa première seconde de jeu (23/12). Les réponses retardées par le chargement du monde n'y changent rien.
+     * Le ping du joueur en ce moment (23/12) : la plus petite des 20 à 40 dernières réponses aux transactions (ms), 0 si aucune
+     * encore. Connu dès sa première seconde de jeu, suivi en deux secondes ; les réponses retardées par une image lente, un gel
+     * ou le chargement du monde n'y changent rien.
      */
-    public int plusPetite() {
-        return Math.max(0, plusPetite);
+    public int recente() {
+        int m = Math.min(minCourant, minAvant);
+        return m == AUCUNE ? 0 : m;
     }
 
     /** Plus grande réponse aux transactions sur les 30 dernières secondes (ms), 0 si aucune. */
