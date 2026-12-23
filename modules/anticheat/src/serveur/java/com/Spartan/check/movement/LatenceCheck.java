@@ -36,6 +36,8 @@ public class LatenceCheck extends MovementCheck {
      * les transactions + 100 ms ({@link #effective}). Un « faux lag » (réponses keepalive retenues pour remonter jusqu'à
      * 350 ms dans le temps et toucher un joueur déjà à couvert) ne recule plus les hitbox que de son vrai ping. Joueur
      * honnête : la même latence qu'avant (sa latence keepalive est toujours la plus petite). Fil du serveur.
+     * <p>
+     * Lue aussi par Tactique (HistoriqueCorpsServeur, par réflexion) : ne jamais renommer cette méthode ni sa classe.
      */
     public static int pourRecul(ServerPlayer tireur) {
         appelsRecul++;

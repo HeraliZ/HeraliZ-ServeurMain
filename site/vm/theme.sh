@@ -257,7 +257,10 @@ pm.min_spare_servers = $pretes
 pm.max_spare_servers = $libres
 pm.max_requests = 1000
 CONF
-  if "php-fpm$PHP_V" -t > /dev/null 2>&1; then
+  if [ -f "$TRAVAIL/pool.avant" ] && cmp -s "$TRAVAIL/pool.avant" "$POOL"; then
+    # 23/12 : rien de changé, PHP n'est pas rechargé (cela coupe les pages en cours : connexion au launcher, achat en PB…)
+    echo "Pages PHP à la fois : $pages_php (déjà réglé)"
+  elif "php-fpm$PHP_V" -t > /dev/null 2>&1; then
     systemctl reload "php$PHP_V-fpm"
     echo "Pages PHP à la fois : $pages_php"
   else
