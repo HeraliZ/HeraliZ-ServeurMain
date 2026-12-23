@@ -24,6 +24,7 @@ public final class LatenceSuivi {
     private final int[] maxParSeconde = new int[SECONDES];
     private int pos;
     private int maxCourant;
+    private int plusPetite = -1;
     private int derniereLissee = -1;
     private int suspectes;
     private int derniereMesure;
@@ -34,6 +35,17 @@ public final class LatenceSuivi {
         if (ms > maxCourant) {
             maxCourant = ms;
         }
+        if (plusPetite < 0 || ms < plusPetite) {
+            plusPetite = ms;
+        }
+    }
+
+    /**
+     * Plus petite réponse aux transactions depuis la connexion (ms), 0 si aucune : le ping du joueur, à moins d'une image près,
+     * connu dès sa première seconde de jeu (23/12). Les réponses retardées par le chargement du monde n'y changent rien.
+     */
+    public int plusPetite() {
+        return Math.max(0, plusPetite);
     }
 
     /** Plus grande réponse aux transactions sur les 30 dernières secondes (ms), 0 si aucune. */

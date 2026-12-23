@@ -113,6 +113,17 @@ class Point14Test {
     }
 
     @Test
+    void pingConnuDesLaPremiereSeconde() {
+        LatenceSuivi l = new LatenceSuivi();
+        assertEquals(0, l.plusPetite(), "rien reçu");
+        // le monde se charge : premières réponses très en retard, puis le vrai ping (120 ms, plus l'attente de l'image)
+        for (int rtt : new int[]{2400, 900, 131, 122, 127, 640, 124}) {
+            l.pong(rtt * 1_000_000L);
+        }
+        assertEquals(122, l.plusPetite());
+    }
+
+    @Test
     void statistiquesDeTir() {
         StatsTirs s = new StatsTirs(40);
         for (int k = 0; k < 30; k++) {

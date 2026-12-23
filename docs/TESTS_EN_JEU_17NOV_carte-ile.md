@@ -2605,3 +2605,33 @@ Résultat (29/11 au soir) :
   sans risque serveur allumé : plus aucun mod ne le lit ;
 - server.properties du Ptero : `rate-limit` 0 → 1000, `enable-query` true → false,
   `entity-broadcast-range-percentage` 100 → 80 ; pris en compte au redémarrage qui a suivi.
+
+## 66. Grand audit de la veille d'ouverture (23/12)
+
+Demande du propriétaire : « un gros audit sur tous les mods », puis « le plus important c'est les lags, le système de build et
+de base à la façon Rust, et le PvP avec les armes […] faut passer plusieurs fois pour être sûr ». Trois passages, un banc de
+150 faux joueurs et un vrai jeu piloté par un script : tout est dans `docs/audit_ouverture_23dec/LISEZMOI.md` (résultats,
+choix à faire, ordre du jour J). **Rien n'a été testé à la main.**
+
+À tester en jeu, avec un compte **jamais op**, en survie (20 minutes ; détail : `b12_joueur_non_op.md`, partie 8) :
+- [ ] une carte d'accès sur un lecteur vert : la porte s'ouvre (elle était refusée à tous les joueurs sans droits) ;
+- [ ] sur la carte : une fondation, l'armoire, puis le reste ; un C4 lancé à 2 blocs d'un mur, puis contre une porte ;
+- [ ] plus de 15 minutes après : casser son armoire, elle tombe avec son contenu et se repose ailleurs ;
+- [ ] une fondation du milieu détruite par un raid : la reposer recolle la base ; vitre ou barreaux pendant le raid : refusés ;
+- [ ] onglet Entretien de l'armoire (refait en verre) : poser et retirer des planches, passer sur Accès et Base, revenir ;
+- [ ] manger, se soigner, lancer une grenade en visant un mur de porte de près ;
+- [ ] barricade posée sur la carte, refusée au spawn.
+
+À deux joueurs (60 ms de ping ou plus) :
+- [ ] 30 tirs sur un joueur qui court, qui saute, qui change de sens, à 15 puis 40 blocs ; pareil devant un mur ;
+- [ ] tirer la touche de course tenue ; recharger un M870 en courant ; première visée à la lunette sans à-coup ;
+- [ ] mourir, revenir, tirer tout de suite ; se reconnecter sur la carte et tirer une balle : elle part ;
+- [ ] couteau sur un joueur qui fuit ; grenade flash à 5 blocs (environ 4 s) ;
+- [ ] `places_vues = false` puis `/recharger armes` : les tirs marchent encore ; remettre `true`, recommencer ;
+- [ ] tomber à terre l'inventaire plein, un objet tenu à la souris : pas de plantage, rien de perdu ;
+- [ ] quitter le jeu assis dans un véhicule garé contre une base : on revient dehors.
+
+Staff, après la mise en ligne :
+- [ ] « Journaux du serveur » sans erreur nouvelle ; `/diag etat` : « changements de monde sans attente », « listes de commandes
+      pas refaites » et « tronçons intacts pas réécrits » au-dessus de 0 ;
+- [ ] `/diag etat` noté à 30, 60 et 100 joueurs (moins de 40 ms : on peut ajouter des places).
