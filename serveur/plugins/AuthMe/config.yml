@@ -4,7 +4,9 @@ DataSource:
     backend: SQLITE
     # Enable the database caching system, should be disabled on bungeecord environments
     # or when a website integration is being used.
-    caching: true
+    # HeraliZ (23/12) : toujours false. Avec true, un nouveau joueur sur dix environ voyait « Inscription effectuée ! »
+    # sans être connecté, puis était expulsé (AuthMe relit sa mémoire avant qu'elle soit à jour, CacheDataSource.saveAuth).
+    caching: false
     # Database host address
     mySQLHost: ''
     # Database port
