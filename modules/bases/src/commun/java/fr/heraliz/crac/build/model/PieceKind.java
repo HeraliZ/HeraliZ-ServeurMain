@@ -20,7 +20,26 @@ public enum PieceKind {
      * {@code rot} = coin bas (0..2) + 3 pour une demi-montée. Toujours en dernier : les ordinaux sont gardés dans les
      * blocs et les paquets.
      */
-    TRI_RAMP("triangle_ramp", "Triangle Ramp", Family.VOLUME, Shape.TRIANGLE, 6);
+    TRI_RAMP("triangle_ramp", "Triangle Ramp", Family.VOLUME, Shape.TRIANGLE, 6),
+    /**
+     * HeraliZ (23/12, demande du propriétaire : « au plus proche de Rust ») : escalier en U. Une volée le long d'un côté,
+     * un palier au fond, la seconde volée revient de l'autre côté : on sort au-dessus de l'entrée. {@code rot} comme
+     * l'escalier en L : quarts de tour (bits 0-1) et miroir (bit 2 : on monte d'abord par l'autre côté).
+     */
+    STAIRS_U("u_stairs", "U-Shaped Stairs", Family.VOLUME, Shape.SQUARE, 8),
+    /** Cadre de mur (HeraliZ, 23/12, comme dans Rust) : presque tout le mur ouvert, sans porte. */
+    WALL_FRAME("wall_frame", "Wall Frame", Family.WALL, Shape.EDGE, 4),
+    /** Porte de garage (HeraliZ, 23/12) : le même cadre fermé par un rideau de métal qui monte ; rien ne bat devant ni derrière. */
+    GARAGE("garage_door", "Garage Door", Family.WALL, Shape.EDGE, 4),
+    /** Muret (HeraliZ, 23/12) : un tiers de mur, on tire par-dessus accroupi ; rien ne repose dessus. */
+    LOW_WALL("low_wall", "Low Wall", Family.WALL, Shape.EDGE, 4),
+    /** Escalier en colimaçon (HeraliZ, 23/12) : huit marches autour d'un poteau, on sort au-dessus de l'entrée. */
+    STAIRS_SPIRAL("spiral_stairs", "Spiral Stairs", Family.VOLUME, Shape.SQUARE, 8),
+    /**
+     * Trappe à échelle (HeraliZ, 23/12) : un plancher percé au milieu, un battant qui s'ouvre comme une porte et une échelle
+     * qui descend d'un étage. {@code rot} : quarts de tour (côté de l'échelle).
+     */
+    HATCH("floor_hatch", "Ladder Hatch", Family.SURFACE, Shape.SQUARE, 4);
 
     public enum Family { SURFACE, WALL, VOLUME }
 
@@ -98,7 +117,7 @@ public enum PieceKind {
 
     /** Walkable surfaces that walls, stairs and ramps can stand on. Roofs are not. */
     public boolean isWalkableSurface() {
-        return this == FOUNDATION || this == TRI_FOUNDATION || this == FLOOR || this == TRI_FLOOR;
+        return this == FOUNDATION || this == TRI_FOUNDATION || this == FLOOR || this == TRI_FLOOR || this == HATCH;
     }
 
     public boolean isSurface() {
@@ -134,8 +153,14 @@ public enum PieceKind {
         return this == RAMP || this == TRI_RAMP;
     }
 
+    /** Un battant ou un rideau s'ouvre et se ferme (état {@code Piece.STATE_OPEN}) : portes, porte de garage, trappe. */
     public boolean hasDoor() {
-        return this == DOORWAY || this == DOUBLE_DOORWAY;
+        return this == DOORWAY || this == DOUBLE_DOORWAY || this == GARAGE || this == HATCH;
+    }
+
+    /** Grande ouverture : cadre de mur ou porte de garage. */
+    public boolean isFrame() {
+        return this == WALL_FRAME || this == GARAGE;
     }
 
     public boolean isTriangle() {
@@ -148,7 +173,7 @@ public enum PieceKind {
      */
     public int topUnits() {
         return switch (this.family) {
-            case WALL -> this == HALF_WALL ? 1 : 2;
+            case WALL -> this == HALF_WALL || this == LOW_WALL ? 1 : 2;
             case VOLUME -> 2;
             case SURFACE -> 0;
         };
@@ -160,7 +185,7 @@ public enum PieceKind {
      */
     public int minH() {
         return switch (this) {
-            case FLOOR, TRI_FLOOR, ROOF, TRI_ROOF -> 1 - H_FONDATIONS;
+            case FLOOR, TRI_FLOOR, ROOF, TRI_ROOF, HATCH -> 1 - H_FONDATIONS;
             default -> -H_FONDATIONS;
         };
     }

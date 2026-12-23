@@ -67,6 +67,10 @@ public final class BuildDebugCommand {
             .then(Commands.literal("essai")
                 .then(Commands.argument("pos", BlockPosArgument.blockPos())
                     .executes(c -> essai(c.getSource(), BlockPosArgument.getLoadedBlockPos(c, "pos")))))
+            .then(Commands.literal("pieces")
+                .then(Commands.argument("pos", BlockPosArgument.blockPos())
+                    .then(Commands.argument("tier", StringArgumentType.word())
+                        .executes(c -> pieces(c.getSource(), BlockPosArgument.getLoadedBlockPos(c, "pos"), StringArgumentType.getString(c, "tier"))))))
             .then(Commands.literal("doors")
                 .then(Commands.argument("pos", BlockPosArgument.blockPos())
                     .then(Commands.argument("radius", IntegerArgumentType.integer(1, 96))
@@ -198,6 +202,64 @@ public final class BuildDebugCommand {
         fr.heraliz.crac.block.ClaimBlock.poserHaut(level, o7, armoire);
         poses += poser(level, echecs, Tier.STONE, wall(f7, NORTH, PieceKind.WALL, 0, 0), wall(f7, WEST, PieceKind.WALL, 0, 0));
         Reply.ok(src, Component.literal("Parcours d'essai : " + poses + " pièces posées, " + echecs.size() + " refusées"));
+        for (String e : echecs) {
+            Reply.fail(src, Component.literal(e));
+        }
+        return poses;
+    }
+
+    /**
+     * Pièces de Rust ajoutées le 23/12 (HeraliZ), une par bâtiment, tous les 10 blocs vers l'est (même sol que {@link #essai}) :
+     * escalier en U, colimaçon (une fondation au sud pour arriver, un plancher au-dessus pour sortir), trappe à échelle, porte de
+     * garage, cadre et murets, puis la trappe et la porte de garage sur une case tournée de 60°, derrière un triangle.
+     */
+    private static int pieces(CommandSourceStack src, BlockPos pos, String id) {
+        Tier t = Tier.byId(id);
+        if (t == null) {
+            Reply.fail(src, Component.translatable("crac.cmd.unknown_tier", id));
+            return 0;
+        }
+        ServerLevel level = src.getLevel();
+        BlockPos o = pos.above();
+        List<String> echecs = new ArrayList<>();
+        int poses = 0;
+        PieceKind[] escaliers = {PieceKind.STAIRS_U, PieceKind.STAIRS_SPIRAL};
+        for (int i = 0; i < escaliers.length; i++) {
+            PieceKey f = PieceKey.square(PieceKind.FOUNDATION, o.offset(10 * i, 0, 0), LPoint.ORIGIN, 0, 0, 0);
+            PieceKey s = across(f, SOUTH, PieceKind.FOUNDATION, 0);
+            poses += poser(level, echecs, t, f, s, wall(f, NORTH, PieceKind.WALL, 0, 0), wall(f, EAST, PieceKind.WALL, 0, 0),
+                wall(f, WEST, PieceKind.WALL, 0, 0), wall(s, EAST, PieceKind.WALL, 0, 0), wall(s, WEST, PieceKind.WINDOW, 0, 0),
+                PieceKey.on(PieceKind.FLOOR, s.origin(), s.footprint(), 2, 0), PieceKey.on(escaliers[i], f.origin(), f.footprint(), 0, 0));
+        }
+        PieceKey h = PieceKey.square(PieceKind.FOUNDATION, o.offset(20, 0, 0), LPoint.ORIGIN, 0, 0, 0);
+        poses += poser(level, echecs, t, h, across(h, SOUTH, PieceKind.FOUNDATION, 0), wall(h, NORTH, PieceKind.WALL, 0, 0),
+            wall(h, EAST, PieceKind.WALL, 0, 0), wall(h, WEST, PieceKind.WALL, 0, 0),
+            PieceKey.on(PieceKind.HATCH, h.origin(), h.footprint(), 2, 0), wall(h, NORTH, PieceKind.HALF_WALL, 2, 0),
+            wall(h, EAST, PieceKind.HALF_WALL, 2, 0), wall(h, WEST, PieceKind.LOW_WALL, 2, 0));
+        PieceKey g = PieceKey.square(PieceKind.FOUNDATION, o.offset(30, 0, 0), LPoint.ORIGIN, 0, 0, 0);
+        poses += poser(level, echecs, t, g, across(g, SOUTH, PieceKind.FOUNDATION, 0), wall(g, SOUTH, PieceKind.GARAGE, 0, 0),
+            wall(g, NORTH, PieceKind.WALL, 0, 0), wall(g, EAST, PieceKind.WALL, 0, 0), wall(g, WEST, PieceKind.WALL, 0, 0),
+            PieceKey.on(PieceKind.FLOOR, g.origin(), g.footprint(), 2, 0));
+        PieceKey c = PieceKey.square(PieceKind.FOUNDATION, o.offset(40, 0, 0), LPoint.ORIGIN, 0, 0, 0);
+        poses += poser(level, echecs, t, c, wall(c, SOUTH, PieceKind.WALL_FRAME, 0, 0), wall(c, NORTH, PieceKind.WALL, 0, 0),
+            wall(c, EAST, PieceKind.LOW_WALL, 0, 0), wall(c, WEST, PieceKind.LOW_WALL, 0, 0));
+        PieceKey q = PieceKey.square(PieceKind.FOUNDATION, o.offset(50, 0, 0), LPoint.ORIGIN, 0, 0, 0);
+        PieceKey tri = across(q, NORTH, PieceKind.TRI_FOUNDATION, 0);
+        poses += poser(level, echecs, t, q, tri);
+        for (int e = 0; e < 3; e++) {
+            PieceKey carre = Topology.across(tri, e, PieceKind.FOUNDATION, 0);
+            if (carre.footprint().equals(q.footprint()) || carre.centreWorld().x < o.getX() + 52) {
+                continue;   // la case tournée, à l'est du triangle
+            }
+            poses += poser(level, echecs, t, carre);
+            boolean garage = false;
+            for (int k : freeEdges(carre, List.of(tri))) {
+                poses += poser(level, echecs, t, Topology.wallOn(carre, k, garage ? PieceKind.WALL : PieceKind.GARAGE, 0, 0));
+                garage = true;
+            }
+            poses += poser(level, echecs, t, PieceKey.on(PieceKind.HATCH, carre.origin(), carre.footprint(), 2, 0));
+        }
+        Reply.ok(src, Component.literal("Pièces de Rust : " + poses + " posées, " + echecs.size() + " refusées"));
         for (String e : echecs) {
             Reply.fail(src, Component.literal(e));
         }

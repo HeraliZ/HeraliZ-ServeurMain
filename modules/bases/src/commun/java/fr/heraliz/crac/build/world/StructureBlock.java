@@ -255,6 +255,25 @@ public class StructureBlock extends BaseEntityBlock {
         return m != null ? m.structureUtiliser(level, pos, player, hand, hit) : InteractionResult.PASS;
     }
 
+    /**
+     * HeraliZ (23/12) : on grimpe dans le passage d'une trappe comme à une échelle de Minecraft (le jeu du joueur, le serveur
+     * et l'anticheat posent la même question à ce bloc). Lu seulement pour qui a les pieds dans une case de construction.
+     */
+    @Override
+    public boolean isLadder(BlockState state, LevelReader level, BlockPos pos, net.minecraft.world.entity.LivingEntity entity) {
+        if (!(level.getBlockEntity(pos) instanceof StructureBlockEntity be)) {
+            return false;
+        }
+        java.util.List<Occupant> l = be.occupants();
+        for (int i = 0; i < l.size(); i++) {
+            PieceKey k = l.get(i).key();
+            if (k.kind() == PieceKind.HATCH && PieceSolids.dansEchelle(k, entity.getX(), entity.getY(), entity.getZ())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     // ------------------------------------------------------------------ standing on a piece
 
     /** Why the top of a structure block crossed by a walkable surface cannot hold a block (placable, Claim Block). */
@@ -301,8 +320,7 @@ public class StructureBlock extends BaseEntityBlock {
             if (!k.kind().isWalkableSurface() || Math.abs(16.0 * k.origin().getY() + k.baseY() - top) > 1e-6) continue;
             double x0 = (pos.getX() - k.origin().getX()) * 16.0;
             double z0 = (pos.getZ() - k.origin().getZ()) * 16.0;
-            double[][] c = Poly.clipRect(Footprints.solidPolygon(k), x0, z0, x0 + 16, z0 + 16);
-            covered += c == null ? 0 : Poly.area(c);
+            covered += Footprints.aireSol(k, x0, z0, x0 + 16, z0 + 16);
         }
         return covered;
     }
@@ -368,8 +386,7 @@ public class StructureBlock extends BaseEntityBlock {
                         if (nVues == vues.length) vues = java.util.Arrays.copyOf(vues, nVues * 2);
                         vues[nVues++] = o.pieceId();
                         double ox = 16.0 * k.origin().getX(), oz = 16.0 * k.origin().getZ();
-                        double[][] c = Poly.clipRect(Footprints.solidPolygon(k), x0 - ox, z0 - oz, x1 - ox, z1 - oz);
-                        couvert += c == null ? 0 : Poly.area(c);
+                        couvert += Footprints.aireSol(k, x0 - ox, z0 - oz, x1 - ox, z1 - oz);
                     }
                 }
             }
@@ -400,8 +417,7 @@ public class StructureBlock extends BaseEntityBlock {
             if (!k.kind().isWalkableSurface() || Math.abs(16.0 * k.origin().getY() + k.baseY() - mid) > 1e-6) continue;
             double x0 = (pos.getX() - k.origin().getX()) * 16.0;
             double z0 = (pos.getZ() - k.origin().getZ()) * 16.0;
-            double[][] c = Poly.clipRect(Footprints.solidPolygon(k), x0, z0, x0 + 16, z0 + 16);
-            covered += c == null ? 0 : Poly.area(c);
+            covered += Footprints.aireSol(k, x0, z0, x0 + 16, z0 + 16);
         }
         return covered >= 256.0 - 1e-6;
     }

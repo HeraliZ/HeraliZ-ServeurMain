@@ -11,6 +11,7 @@ import fr.heraliz.crac.build.model.Dirs;
 import fr.heraliz.crac.build.model.LPoint;
 import fr.heraliz.crac.build.model.Piece;
 import fr.heraliz.crac.build.model.PieceKey;
+import fr.heraliz.crac.build.model.PieceKind;
 import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.Nullable;
 
@@ -50,7 +51,7 @@ public final class Conflicts {
         double top = PieceKey.UNIT_H * key.topUnits();
         return switch (key.kind()) {
             case FOUNDATION, TRI_FOUNDATION -> new double[]{base - PieceSolids.FOUNDATION_T, base};
-            case FLOOR, TRI_FLOOR -> new double[]{base - PieceSolids.FLOOR_T, base};
+            case FLOOR, TRI_FLOOR, HATCH -> new double[]{base - PieceSolids.FLOOR_T, base};
             case ROOF, TRI_ROOF -> new double[]{base - PieceSolids.FLOOR_T, base + PieceSolids.ROOF_PEAK};
             default -> new double[]{base, base + top};
         };
@@ -142,7 +143,20 @@ public final class Conflicts {
 
     /** Extents overlapping by more than 0 and plan interiors overlapping (exact). */
     public static boolean overlaps(PieceKey a, PieceKey b) {
-        return overlap(extentAgainst(a, b), extentAgainst(b, a)) > 0 && planOverlap(a, b);
+        return overlap(extentAgainst(a, b), extentAgainst(b, a)) > 0 && planOverlap(a, b) || echelleGenee(a, b) || echelleGenee(b, a);
+    }
+
+    /**
+     * HeraliZ (23/12) : {@code autre} est dans le passage de l'échelle de la trappe, qui descend d'un étage au milieu de la
+     * case (les murs, sur les bords, ne la gênent jamais ; deux trappes l'une sous l'autre font une seule échelle).
+     */
+    private static boolean echelleGenee(PieceKey trappe, PieceKey autre) {
+        if (trappe.kind() != PieceKind.HATCH || autre.kind().isWall() || !trappe.origin().equals(autre.origin())) {
+            return false;
+        }
+        double base = trappe.baseY();
+        double[] passage = {base + PieceSolids.ECHELLE_BAS, base - PieceSolids.FLOOR_T};
+        return overlap(passage, extent(autre)) > 0 && Poly.overlaps(PieceSolids.passage(trappe), Footprints.polygon(autre), 0.1);
     }
 
     /** Exact interior overlap of the plan regions (touching never counts). */

@@ -77,8 +77,7 @@ public final class Assises {
             }
             double x0 = (pos.getX() - k.origin().getX()) * 16.0;
             double z0 = (pos.getZ() - k.origin().getZ()) * 16.0;
-            double[][] c = Poly.clipRect(Footprints.solidPolygon(k), x0, z0, x0 + 16, z0 + 16);
-            double area = c == null ? 0 : Poly.area(c);
+            double area = Footprints.aireSol(k, x0, z0, x0 + 16, z0 + 16);
             if (area <= 0) continue;
             double[] acc = covered.computeIfAbsent(p.buildingId, id -> new double[2]);
             acc[0] += area;

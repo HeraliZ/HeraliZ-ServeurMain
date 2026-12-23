@@ -54,8 +54,37 @@ public final class PieceSolids {
      * dessous ; un poteau tient le coin intérieur du palier. On passe sous la seconde volée.
      */
     public static final double TREAD_T = 3.0;
+    /**
+     * Cadre de mur et porte de garage (HeraliZ, 23/12) : ouverture de 38 px (2,4 blocs) sur 39,5 px. Porte de garage : le
+     * caisson du rideau est toujours sous le linteau (de {@link #RIDEAU_BAS} en haut) ; ouverte, le bas du rideau dépasse
+     * un peu et on passe dessous (33 px : 2,06 blocs).
+     */
+    public static final double CADRE_W = 38.0;
+    public static final double CADRE_H = 39.5;
+    public static final double RIDEAU_BAS = 34.5;
+    public static final double RIDEAU_OUVERT = 33.0;
+    public static final double CAISSON_HALF = 1.75;
+    /** Hauteur du muret (HeraliZ, 23/12) : un bloc, un tiers de mur. */
+    public static final double MURET = 16.0;
+    /** Demi-côté du poteau de l'escalier en colimaçon (HeraliZ, 23/12). */
+    public static final double COLIMACON_POTEAU = 2.0;
+    /**
+     * Trappe à échelle (HeraliZ, 23/12) : passage de 16 px au milieu du plancher, échelle d'un étage dessous contre un côté du
+     * passage ; ouvert, le battant se tient debout du côté opposé : en montant, on arrive droit sur le plancher.
+     */
+    public static final double PASSAGE0 = 16.0;
+    public static final double PASSAGE1 = 32.0;
+    public static final double ECHELLE_BAS = -48.0;
+    public static final double ECHELLE_T = 1.5;
     /** Côté du poteau sous le coin intérieur du palier, px. */
     public static final double LANDING_POST = 2.0;
+    /**
+     * Escalier en U (HeraliZ, 23/12) : bord intérieur de chaque volée (20,5 px de large, 3 px de jour entre les deux),
+     * profondeur du palier du fond et profondeur d'une marche ; 8 marches de {@link #STEP_RISE}, ouvertes comme celles du L.
+     */
+    public static final double U_BORD = 22.5;
+    public static final double U_PALIER = 16.0;
+    public static final double U_RUN = 7.0;
     /**
      * One threshold everywhere (reservation, raster, render): a solid touches a block when its plan area inside the
      * block exceeds TOUCH px² and its y overlap exceeds TOUCH px. Geometry below it is dropped on both sides.
@@ -97,6 +126,8 @@ public final class PieceSolids {
         List<Prism> local = new ArrayList<>();
         if (kind.isWall()) {
             wall(local, kind, key.rot(), true, true, true, 24);
+        } else if (kind == PieceKind.HATCH) {
+            trappe(local, key.rot(), true, true, true);
         } else if (kind.isRoof()) {
             local.add(new Prism(Footprints.local(kind.shape), -FLOOR_T, ROOF_PEAK));
         } else if (kind.isRamp()) {
@@ -150,7 +181,7 @@ public final class PieceSolids {
             }
             local.add(new Prism(post, RENDER_FOOT, top));
         }
-        if (key.kind().hasDoor()) {
+        if (key.kind().hasDoor() && !key.kind().isFrame()) {
             List<Prism> leaves = new ArrayList<>();
             openLeaves(leaves, key.kind(), EdgeFrame.of(key.rot()));
             for (Prism p : leaves) {
@@ -162,10 +193,15 @@ public final class PieceSolids {
         return transform(key, local);
     }
 
-    /** A door's swing region: its open leaves on the swing side, y 0..DOOR_H, in building px; empty for other kinds. */
+    /**
+     * A door's swing region: its open leaves on the swing side, y 0..DOOR_H, in building px; the raised leaf of a ladder
+     * hatch; empty for other kinds (a garage door rolls up inside its own wall).
+     */
     public static List<Prism> swing(PieceKey key) {
         List<Prism> local = new ArrayList<>();
-        if (key.kind().hasDoor()) {
+        if (key.kind() == PieceKind.HATCH) {
+            turnInto(local, List.of(battantLeve()), key.rot() & 3);
+        } else if (key.kind().hasDoor() && !key.kind().isFrame()) {
             openLeaves(local, key.kind(), EdgeFrame.of(key.rot()));
         }
         return transform(key, local);
@@ -177,7 +213,16 @@ public final class PieceSolids {
      */
     public static List<Prism> battants(PieceKey key, boolean ouvert) {
         List<Prism> local = new ArrayList<>();
-        if (key.kind().hasDoor()) {
+        if (key.kind() == PieceKind.HATCH) {
+            // ouverte : le battant levé, ou le bord du passage (d'en bas comme d'en haut)
+            double m = ouvert ? 1.0 : 0;
+            Prism bord = Prism.box(PASSAGE0 - m, PASSAGE0 - m, PASSAGE1 + m, PASSAGE1 + m, -FLOOR_T, 0);
+            turnInto(local, ouvert ? List.of(battantLeve(), bord) : List.of(bord), key.rot() & 3);
+        } else if (key.kind() == PieceKind.GARAGE) {
+            double c = CELL / 2.0;
+            local.add(new Prism(EdgeFrame.of(key.rot()).rect(c - CADRE_W / 2, c + CADRE_W / 2, -CAISSON_HALF, CAISSON_HALF),
+                ouvert ? RIDEAU_OUVERT : 0, CADRE_H));
+        } else if (key.kind().hasDoor()) {
             EdgeFrame f = EdgeFrame.of(key.rot());
             if (ouvert) {
                 openLeaves(local, key.kind(), f);
@@ -219,7 +264,8 @@ public final class PieceSolids {
             case FOUNDATION, TRI_FOUNDATION -> out.add(new Prism(Footprints.local(kind.shape), -FOUNDATION_T, 0));
             case FLOOR, TRI_FLOOR -> out.add(new Prism(Footprints.local(kind.shape), -FLOOR_T, 0));
             case ROOF, TRI_ROOF -> out.addAll(RoofField.of(kind.shape, variant).collision());
-            case WALL, HALF_WALL, DOORWAY, DOUBLE_DOORWAY, WINDOW -> {
+            case HATCH -> trappe(out, key.rot(), (state & Piece.STATE_OPEN) == 0, (state & Piece.STATE_OPEN) != 0, false);
+            case WALL, HALF_WALL, DOORWAY, DOUBLE_DOORWAY, WINDOW, WALL_FRAME, GARAGE, LOW_WALL -> {
                 boolean open = (state & Piece.STATE_OPEN) != 0;
                 boolean insert = (state & Piece.INSERT_MASK) != 0;
                 if (kind.hasDoor()) {
@@ -229,6 +275,8 @@ public final class PieceSolids {
                 wall(out, kind, key.rot(), !open, open, insert, halfTop(kind, variant));
             }
             case STAIRS_L -> stairsL(out, key.rot());
+            case STAIRS_U -> stairsU(out, key.rot());
+            case STAIRS_SPIRAL -> colimacon(out, key.rot());
             case RAMP, TRI_RAMP -> out.addAll(Rampes.collision(key, variant));
         }
         return out;
@@ -280,6 +328,19 @@ public final class PieceSolids {
         switch (kind) {
             case WALL -> out.add(new Prism(f.rect(0, l, -t, t), 0, 48));
             case HALF_WALL -> out.add(new Prism(f.rect(0, l, -t, t), 0, halfTop));
+            case LOW_WALL -> out.add(new Prism(f.rect(0, l, -t, t), 0, MURET));
+            case WALL_FRAME, GARAGE -> {
+                double h = CADRE_W / 2;
+                out.add(new Prism(f.rect(0, c - h, -t, t), 0, 48));
+                out.add(new Prism(f.rect(c + h, l, -t, t), 0, 48));
+                out.add(new Prism(f.rect(c - h, c + h, -t, t), CADRE_H, 48));
+                if (kind == PieceKind.GARAGE) {
+                    out.add(new Prism(f.rect(c - h, c + h, -CAISSON_HALF, CAISSON_HALF), RIDEAU_BAS, CADRE_H));
+                    if (closedLeaf || openLeaves) {
+                        out.add(new Prism(f.rect(c - h, c + h, -LEAF_HALF, LEAF_HALF), closedLeaf ? 0 : RIDEAU_OUVERT, RIDEAU_BAS));
+                    }
+                }
+            }
             case DOORWAY, DOUBLE_DOORWAY -> {
                 double h = kind == PieceKind.DOORWAY ? DOOR_W / 2 : DOOR_W;
                 out.add(new Prism(f.rect(0, c - h, -t, t), 0, 48));
@@ -345,7 +406,108 @@ public final class PieceSolids {
         turnInto(out, parts, rot);
     }
 
-    /** Mirror (L stairs bit 2) then turn by {@code rot & 3} quarter turns about the square centre. */
+    /**
+     * U stairs (HeraliZ, 23/12; rot 0, before the mirror and the quarter turns): flight 1 along the west side climbing
+     * towards -v, a landing across the whole north side, flight 2 along the east side climbing back towards +v to the next
+     * level, above the entry. Open like the L stairs: boards of {@link #TREAD_T} px, a post under the landing's front edge.
+     */
+    private static void stairsU(List<Prism> out, int rot) {
+        List<Prism> parts = new ArrayList<>();
+        double in = INSET;
+        double far = CELL - in;
+        double fond = in + U_PALIER;
+        double landing = 4 * STEP_RISE;
+        for (int s = 0; s < 4; s++) {
+            double v1 = far - U_RUN * s;
+            double top = STEP_RISE * (s + 1);
+            parts.add(Prism.box(in, v1 - U_RUN, U_BORD, v1, Math.max(0, top - TREAD_T), top));
+        }
+        parts.add(Prism.box(in, in, far, fond, landing - TREAD_T, landing));
+        parts.add(Prism.box(CELL / 2 - LANDING_POST / 2, fond - LANDING_POST, CELL / 2 + LANDING_POST / 2, fond, 0, landing - TREAD_T));
+        for (int s = 0; s < 4; s++) {
+            double v0 = fond + U_RUN * s;
+            double top = landing + STEP_RISE * (s + 1);
+            parts.add(Prism.box(CELL - U_BORD, v0, far, v0 + U_RUN, top - TREAD_T, top));
+        }
+        turnInto(out, parts, rot);
+    }
+
+    /**
+     * Escalier en colimaçon (HeraliZ, 23/12 ; rot 0, avant le miroir et les quarts de tour) : huit marches en éventail autour du
+     * poteau, la première au sud-ouest de l'entrée (côté +v), la dernière au sud-est, au-dessus de l'entrée. Ouvert comme les
+     * autres : des planches de {@link #TREAD_T} px.
+     */
+    private static void colimacon(List<Prism> out, int rot) {
+        List<Prism> parts = new ArrayList<>();
+        for (int s = 0; s < 8; s++) {
+            double top = STEP_RISE * (s + 1);
+            parts.add(new Prism(marcheColimacon(s), Math.max(0, top - TREAD_T), top));
+        }
+        double m = CELL / 2, p = COLIMACON_POTEAU;
+        parts.add(Prism.box(m - p, m - p, m + p, m + p, 0, CELL));
+        turnInto(out, parts, rot);
+    }
+
+    private static final int[] TOUR_U = {0, -1, -1, -1, 0, 1, 1, 1};
+    private static final int[] TOUR_V = {1, 1, 0, -1, -1, -1, 0, 1};
+
+    /** Contour de la marche {@code s} (0..7) du colimaçon, repère local : du milieu au bord de la case, un huitième de tour. */
+    public static double[][] marcheColimacon(int s) {
+        double m = CELL / 2, r = m - INSET;
+        int a = s & 7, b = (s + 1) & 7;
+        return new double[][]{{m, m}, {m + r * TOUR_U[a], m + r * TOUR_V[a]}, {m + r * TOUR_U[b], m + r * TOUR_V[b]}};
+    }
+
+    // ---------------------------------------------------------------- ladder hatch (HeraliZ, 23/12)
+
+    /** Battant levé d'une trappe ouverte, au côté opposé à l'échelle (rot 0). */
+    private static Prism battantLeve() {
+        return Prism.box(PASSAGE0, PASSAGE1 - ECHELLE_T, PASSAGE1, PASSAGE1, 0, PASSAGE1 - PASSAGE0);
+    }
+
+    /**
+     * Trappe à échelle : le plancher autour du passage, l'échelle, puis le battant fermé ou levé. {@code reserve} : en plus,
+     * tout le passage sous le plancher (là où l'on grimpe) : ses cases appartiennent à la pièce, sans rien de solide.
+     */
+    private static void trappe(List<Prism> out, int rot, boolean fermee, boolean ouverte, boolean reserve) {
+        List<Prism> p = new ArrayList<>();
+        double a = PASSAGE0, b = PASSAGE1;
+        p.add(Prism.box(0, 0, CELL, a, -FLOOR_T, 0));
+        p.add(Prism.box(0, b, CELL, CELL, -FLOOR_T, 0));
+        p.add(Prism.box(0, a, a, b, -FLOOR_T, 0));
+        p.add(Prism.box(b, a, CELL, b, -FLOOR_T, 0));
+        p.add(Prism.box(a + 1.5, a, b - 1.5, a + ECHELLE_T, ECHELLE_BAS, -FLOOR_T));
+        if (fermee) {
+            p.add(Prism.box(a, a, b, b, -FLOOR_T, 0));
+        }
+        if (ouverte) {
+            p.add(battantLeve());
+        }
+        if (reserve) {
+            p.add(Prism.box(a, a, b, b, ECHELLE_BAS, -FLOOR_T));
+        }
+        turnInto(out, p, rot & 3);
+    }
+
+    /** Contour du passage d'une trappe, px du bâtiment. */
+    public static double[][] passage(PieceKey key) {
+        double a = PASSAGE0, b = PASSAGE1;
+        return Placement.of(key).apply(new double[][]{{a, a}, {b, a}, {b, b}, {a, b}});
+    }
+
+    /** Le point du monde (pieds d'un joueur) est dans le passage de l'échelle d'une trappe, sous son plancher : on y grimpe. */
+    public static boolean dansEchelle(PieceKey key, double x, double y, double z) {
+        double dy = (y - key.origin().getY()) * 16.0 - key.baseY();
+        if (dy < ECHELLE_BAS - 1 || dy > -0.25) {
+            return false;
+        }
+        Placement p = Placement.of(key);
+        double bx = (x - key.origin().getX()) * 16.0, bz = (z - key.origin().getZ()) * 16.0;
+        double u = p.u(bx, bz), v = p.v(bx, bz);
+        return u > PASSAGE0 - 2 && u < PASSAGE1 + 2 && v > PASSAGE0 - 2 && v < PASSAGE1 + 2;
+    }
+
+    /** Mirror (stairs bit 2) then turn by {@code rot & 3} quarter turns about the square centre. */
     private static void turnInto(List<Prism> out, List<Prism> parts, int rot) {
         boolean mirror = (rot & 4) != 0;
         for (Prism p : parts) {

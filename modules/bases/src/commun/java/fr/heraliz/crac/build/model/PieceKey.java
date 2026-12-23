@@ -16,8 +16,8 @@ import org.jetbrains.annotations.Nullable;
  * <ul>
  * <li>SURFACE / VOLUME: {@code (anchor, orient)} is the canonical footprint of the kind's shape (the vertex whose
  * outgoing direction is {@code orient}, 0..2 for squares, 0..3 for triangles). Volume {@code rot}: bits 0-1 quarter
- * turn, bit 2 mirror (L stairs) or half rise (ramp); triangle ramp: low corner 0..2, + 3 for a half rise. Surfaces have
- * {@code rot = 0}.</li>
+ * turn, bit 2 mirror (stairs) or half rise (ramp); triangle ramp: low corner 0..2, + 3 for a half rise. Surfaces have
+ * {@code rot = 0}, but the ladder hatch (quarter turn of its ladder).</li>
  * <li>WALL: {@code (anchor, orient)} is the canonical edge (direction 0..5). {@code rot} bit 0 flips the inside face
  * (door swing side), bit 1 mirrors the hinge.</li>
  * </ul>
@@ -48,7 +48,7 @@ public record PieceKey(PieceKind kind, BlockPos origin, LPoint anchor, int h, in
                 for (int m = 0; m < ((4 - j) & 3); m++) {
                     anchor = anchor.plus(k + 3 * m);
                 }
-                if (kind.isVolume()) {
+                if (kind.isVolume() || kind == PieceKind.HATCH) {
                     r = (r & ~3) | ((r + j) & 3);
                 }
                 orient = o;
@@ -241,7 +241,7 @@ public record PieceKey(PieceKind kind, BlockPos origin, LPoint anchor, int h, in
         }
         double dy = switch (this.kind) {
             case FOUNDATION, TRI_FOUNDATION -> -8.0;
-            case FLOOR, TRI_FLOOR -> -1.5;
+            case FLOOR, TRI_FLOOR, HATCH -> -1.5;
             case ROOF, TRI_ROOF -> 10.5;
             default -> 12.0 * this.topUnits();
         };

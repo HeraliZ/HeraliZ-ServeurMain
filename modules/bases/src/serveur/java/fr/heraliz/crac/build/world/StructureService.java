@@ -1253,6 +1253,9 @@ public final class StructureService {
      * open doors they could not pass, or passed doors they thought closed. The old bit is cleared here.
      */
     private static void majSas(ServerLevel level, Piece door) {
+        if (!door.kind().isWall()) {
+            return;   // trappe (23/12) : pas une porte de sas
+        }
         Building b = buildingOf(level, door);
         List<Piece> portes = b == null ? List.of(door) : portesDuSas(store(level).piecesOf(b), door);
         for (Piece d : portes) {
@@ -1286,7 +1289,7 @@ public final class StructureService {
                 continue;
             }
             for (Piece o : pieces) {
-                if (o != door && o.kind().hasDoor() && !out.contains(o) && bords.contains(bord(o))) {
+                if (o != door && o.kind().isWall() && o.kind().hasDoor() && !out.contains(o) && bords.contains(bord(o))) {
                     out.add(o);
                 }
             }
@@ -1531,6 +1534,13 @@ public final class StructureService {
 
     private static void playDoor(ServerLevel level, Piece p, boolean open) {
         boolean wood = p.tier == Tier.TWIG || p.tier == Tier.WOOD;
+        if (p.kind() == PieceKind.GARAGE || p.kind() == PieceKind.HATCH) {
+            // rideau et battant de métal, quel que soit le mur (23/12) ; le rideau, plus lourd, sonne plus grave
+            float ton = p.kind() == PieceKind.GARAGE ? 0.62F : 0.85F;
+            level.playSound(null, BlockPos.containing(centre(p)), open ? SoundEvents.IRON_TRAPDOOR_OPEN : SoundEvents.IRON_TRAPDOOR_CLOSE,
+                SoundSource.BLOCKS, 1.0F, ton + level.random.nextFloat() * 0.08F);
+            return;
+        }
         SoundEvent snd = wood
             ? (open ? SoundEvents.WOODEN_DOOR_OPEN : SoundEvents.WOODEN_DOOR_CLOSE)
             : (open ? SoundEvents.IRON_DOOR_OPEN : SoundEvents.IRON_DOOR_CLOSE);

@@ -83,6 +83,18 @@
 		ramp = 0.5
 		#Range: 0.05 ~ 20.0
 		triangle_ramp = 0.5
+		#Range: 0.05 ~ 20.0
+		u_stairs = 0.5
+		#Range: 0.05 ~ 20.0
+		wall_frame = 0.6
+		#Range: 0.05 ~ 20.0
+		garage_door = 0.8
+		#Range: 0.05 ~ 20.0
+		low_wall = 0.5
+		#Range: 0.05 ~ 20.0
+		spiral_stairs = 0.5
+		#Range: 0.05 ~ 20.0
+		floor_hatch = 0.6
 
 #Costs. Format "modid:item=count" or "#tag=count". An empty list [] makes the action free.
 #An entry naming an unknown item or an empty tag blocks the action (logged at server start), it is never skipped.
@@ -104,6 +116,12 @@
 		l_stairs = ["heraliz_composants:brindilles=24"]
 		ramp = ["heraliz_composants:brindilles=16"]
 		triangle_ramp = ["heraliz_composants:brindilles=8"]
+		u_stairs = ["heraliz_composants:brindilles=24"]
+		wall_frame = ["heraliz_composants:brindilles=12"]
+		garage_door = ["heraliz_composants:brindilles=16"]
+		low_wall = ["heraliz_composants:brindilles=8"]
+		spiral_stairs = ["heraliz_composants:brindilles=24"]
+		floor_hatch = ["heraliz_composants:brindilles=16"]
 
 	#Cost to upgrade a full piece to each tier; multiplied per piece below (rounded up).
 	[cost.upgrade]
@@ -141,6 +159,18 @@
 			ramp = 1.0
 			#Range: 0.0 ~ 20.0
 			triangle_ramp = 1.0
+			#Range: 0.0 ~ 20.0
+			u_stairs = 1.0
+			#Range: 0.0 ~ 20.0
+			wall_frame = 1.0
+			#Range: 0.0 ~ 20.0
+			garage_door = 1.0
+			#Range: 0.0 ~ 20.0
+			low_wall = 1.0
+			#Range: 0.0 ~ 20.0
+			spiral_stairs = 1.0
+			#Range: 0.0 ~ 20.0
+			floor_hatch = 1.0
 
 	#Items consumed by one repair, per tier.
 	[cost.repair]

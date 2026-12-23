@@ -32,6 +32,10 @@ public enum Mat {
     GLASS("glass", true),
     /** Window bars, door handles, hinges. */
     IRON("iron", true),
+    /** Rideau de la porte de garage (HeraliZ, 23/12) : tôle à lames, une image pour un mur entier (48 px). */
+    GARAGE("garage", true),
+    /** Battant de la trappe à échelle (HeraliZ, 23/12) : 16 x 16 px. */
+    TRAPPE("trappe", true),
     /** Rope lashings of twig sticks. */
     ROPE("rope", true),
     /** Cut ends of the straw bundles of twig walls (twig only). */
@@ -72,7 +76,7 @@ public enum Mat {
     public boolean crackable(Tier tier) {
         return switch (this) {
             case WALL, DOOR -> tier != Tier.TWIG;
-            case FLOOR, FLOOR_UNDER, FOUNDATION_TOP, FOUNDATION_SIDE, ROOF, SIDE, RAMP -> true;
+            case FLOOR, FLOOR_UNDER, FOUNDATION_TOP, FOUNDATION_SIDE, ROOF, SIDE, RAMP, GARAGE, TRAPPE -> true;
             default -> false;
         };
     }

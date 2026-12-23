@@ -65,8 +65,11 @@ public final class PieceMeshes {
             case FOUNDATION, TRI_FOUNDATION -> foundation(b, kind.shape);
             case FLOOR, TRI_FLOOR -> floor(b, kind.shape, tier);
             case ROOF, TRI_ROOF -> roof(b, kind.shape, variant);
-            case WALL, HALF_WALL, DOORWAY, DOUBLE_DOORWAY, WINDOW -> wall(b, key, tier, state, variant);
+            case WALL, HALF_WALL, DOORWAY, DOUBLE_DOORWAY, WINDOW, WALL_FRAME, GARAGE, LOW_WALL -> wall(b, key, tier, state, variant);
+            case HATCH -> trappe(b, key.rot(), tier, (state & Piece.STATE_OPEN) != 0);
             case STAIRS_L -> stairsL(b, key.rot());
+            case STAIRS_U -> stairsU(b, key.rot());
+            case STAIRS_SPIRAL -> colimacon(b, key.rot());
             case RAMP, TRI_RAMP -> rampe(b, key, variant);
         }
         List<MeshFace> out = new ArrayList<>(b.faces.size() + 16);
@@ -173,6 +176,60 @@ public final class PieceMeshes {
         double[][] poly = Footprints.local(shape);
         double t = PieceSolids.FLOOR_T;
         b.prism(poly, -t, 0, Mat.FLOOR, Mat.FLOOR_UNDER, Mat.TRIM, 16, 16, 0, 48, true, true, 1f, Double.NaN);
+        solives(b, poly, tier);
+    }
+
+    /**
+     * Trappe à échelle (HeraliZ, 23/12) : le plancher de tous les jours, percé au milieu ; le battant de métal (à ras du
+     * plancher, ou debout), et l'échelle dessous (bois pour les paliers de bois, fer sinon). Le plancher ne tourne pas avec
+     * la pièce : ses planches restent dans le sens des planchers voisins.
+     */
+    private static void trappe(MeshBuilder b, int rot, Tier tier, boolean ouverte) {
+        double t = PieceSolids.FLOOR_T, a = PieceSolids.PASSAGE0, z = PieceSolids.PASSAGE1;
+        MeshBuilder.Frame f = MeshBuilder.Frame.CELL;
+        MeshBuilder.Style s = new MeshBuilder.Style(Mat.TRIM).scale(16, 16).edges(16, 48).top(0);
+        s.top = Mat.FLOOR;
+        s.bottom = Mat.FLOOR_UNDER;
+        s.capAlongU = false;
+        int cotes = MeshBuilder.SKIP_NPOS | MeshBuilder.SKIP_NNEG;
+        b.box(f, 0, 48, 0, a, -t, 0, s, MeshBuilder.SKIP_NPOS);
+        b.box(f, 0, 48, z, 48, -t, 0, s, MeshBuilder.SKIP_NNEG);
+        b.box(f, 0, a, a, z, -t, 0, s, cotes | MeshBuilder.SKIP_UPOS);
+        b.box(f, z, 48, a, z, -t, 0, s, cotes | MeshBuilder.SKIP_UNEG);
+        // tranche du plancher autour du passage
+        b.vert(Mat.TRIM, new double[][]{{a, -t, a}, {z, -t, a}, {z, 0, a}, {a, 0, a}}, 0, 1, 16, 16, 0, false, 1f, Double.NaN);
+        b.vert(Mat.TRIM, new double[][]{{a, -t, z}, {z, -t, z}, {z, 0, z}, {a, 0, z}}, 0, -1, 16, 16, 0, false, 1f, Double.NaN);
+        b.vert(Mat.TRIM, new double[][]{{a, -t, a}, {a, -t, z}, {a, 0, z}, {a, 0, a}}, 1, 0, 16, 16, 0, false, 1f, Double.NaN);
+        b.vert(Mat.TRIM, new double[][]{{z, -t, a}, {z, -t, z}, {z, 0, z}, {z, 0, a}}, -1, 0, 16, 16, 0, false, 1f, Double.NaN);
+        solives(b, Footprints.local(PieceKind.Shape.SQUARE), tier);
+
+        MeshBuilder r = new MeshBuilder();
+        MeshBuilder.Style ls = new MeshBuilder.Style(Mat.TRAPPE).scale(16, 16).edges(16, 16).top(16);
+        ls.end = Mat.IRON;
+        ls.capAlongU = false;
+        if (ouverte) {
+            ls.top = Mat.IRON;
+            ls.bottom = Mat.IRON;
+            r.box(f, a + 0.3, z - 0.3, z - 1.4, z - 0.15, 0.1, 15.9, ls, 0);
+        } else {
+            ls.side = Mat.IRON;
+            r.box(f, a + 0.06, z - 0.06, a + 0.06, z - 0.06, -2.4, -0.2, ls, 0);
+        }
+        Mat m = tier == Tier.TWIG || tier == Tier.WOOD ? Mat.BEAM : Mat.IRON;
+        MeshBuilder.Style es = new MeshBuilder.Style(m).scale(16, 16).edges(16, 16).vertical();
+        double bas = PieceSolids.ECHELLE_BAS + 0.15, haut = ouverte ? -0.6 : -3.2;
+        r.box(f, a + 1.6, a + 3.1, a + 0.08, a + 1.45, bas, haut, es, 0);
+        r.box(f, z - 3.1, z - 1.6, a + 0.08, a + 1.45, bas, haut, es, 0);
+        MeshBuilder.Style bs = new MeshBuilder.Style(m).scale(16, 16).edges(16, 16);
+        for (double y = -44.5; y < -4; y += 5.5) {
+            r.box(f, a + 3.1, z - 3.1, a + 0.35, a + 1.2, y, y + 1.0, bs, MeshBuilder.SKIP_UPOS | MeshBuilder.SKIP_UNEG);
+        }
+        rotateInto(b, r, rot & 3);
+    }
+
+    /** Joists under a floor. */
+    private static void solives(MeshBuilder b, double[][] poly, Tier tier) {
+        double t = PieceSolids.FLOOR_T;
         if (tier == Tier.STONE) {
             return;
         }
@@ -348,7 +405,98 @@ public final class PieceMeshes {
         rotateSettled(b, m, rot & 3);
     }
 
-    /** How far the inner stringers of L stairs stand proud of the flight's side. */
+    /**
+     * U stairs (HeraliZ, 23/12) in the rot-0 frame, then mirrored and turned like the collision ({@link PieceSolids}): same
+     * open boards, nosing strips, post and inner stringers as the L stairs. Flight 2 is flight 1's twin seen from behind.
+     */
+    private static void stairsU(MeshBuilder b, int rot) {
+        MeshBuilder r = new MeshBuilder();
+        MeshBuilder.Style st = new MeshBuilder.Style(Mat.SIDE).edges(16, 48).contact(0);
+        st.top = Mat.FLOOR;
+        st.bottom = Mat.FLOOR_UNDER;
+        st.capAlongU = false;
+        st.capScale = 48;
+        double in = PieceSolids.INSET;
+        double far = 48 - in;
+        double fond = in + PieceSolids.U_PALIER;
+        double bord = PieceSolids.U_BORD;
+        double run = PieceSolids.U_RUN;
+        double rise = PieceSolids.STEP_RISE;
+        double t = PieceSolids.TREAD_T;
+        double landing = 4 * rise;
+        MeshBuilder.Frame f = MeshBuilder.Frame.CELL;
+        for (int s = 0; s < 4; s++) {
+            double v1 = far - run * s;
+            double top = rise * (s + 1);
+            r.box(f, in, bord, v1 - run, v1, Math.max(0, top - t), top, st, s == 3 ? MeshBuilder.SKIP_NNEG : 0);
+        }
+        r.box(f, in, far, in, fond, landing - t, landing, st, 0);
+        for (int s = 0; s < 4; s++) {
+            double v0 = fond + run * s;
+            double top = landing + rise * (s + 1);
+            r.box(f, 48 - bord, far, v0, v0 + run, top - t, top, st, 0);
+        }
+        MeshBuilder.Style ps = new MeshBuilder.Style(Mat.BEAM).scale(16, 16).edges(16, 16).contact(0).vertical();
+        double post = PieceSolids.LANDING_POST;
+        r.box(f, 24 - post / 2, 24 + post / 2, fond - post, fond, 0, landing - t, ps, MeshBuilder.SKIP_TOP | MeshBuilder.SKIP_BOTTOM);
+        MeshBuilder.Style ns = new MeshBuilder.Style(Mat.BEAM).scale(16, 16).edges(16, 16).contact(0);
+        ns.capAlongU = false;
+        for (int s = 0; s < 3; s++) {   // the 4th step of flight 1 is level with the landing
+            double y = rise * (s + 1);
+            r.box(f, in + 0.5, bord - 0.5, far - run * s - 1.5, far - run * s, y, y + 0.75, ns, MeshBuilder.SKIP_BOTTOM);
+        }
+        for (int s = 0; s < 4; s++) {
+            double y = landing + rise * (s + 1);
+            r.box(f, 48 - bord + 0.5, far - 0.5, fond + run * s, fond + run * s + 1.5, y, y + 0.75, ns, MeshBuilder.SKIP_BOTTOM);
+        }
+        // inner stringers, in the (v, y) plane: flight 1 from its foot to the landing, flight 2 from the landing to the exit
+        double k = rise / run;
+        double lip = 0.75;
+        double vTop = far - 3 * run;
+        stringer(r, true, bord, new double[][][]{
+            {{far, rise + lip - t}, {far, rise + lip}, {vTop, 4 * rise + lip}, {vTop, 4 * rise + lip - t}},
+            {{vTop, 4 * rise + lip - t}, {vTop, 4 * rise + lip}, {fond, 4 * rise + lip}, {fond, 4 * rise + lip - t}}});
+        double y0 = 5 * rise + lip;
+        double vCap = fond + (8 * rise - y0) / k;
+        MeshBuilder s2 = new MeshBuilder();
+        stringer(s2, true, bord, new double[][][]{
+            {{fond, y0 - t}, {fond, y0}, {vCap, 8 * rise}, {vCap, 8 * rise - t}},
+            {{vCap, 8 * rise - t}, {vCap, 8 * rise}, {far, 8 * rise}, {far, 8 * rise - t}}});
+        mirrorInto(r, s2);   // its board stands on the other side of the gap
+        MeshBuilder m = new MeshBuilder();
+        if ((rot & 4) != 0) {
+            mirrorInto(m, r);
+        } else {
+            m.faces.addAll(r.faces);
+        }
+        rotateSettled(b, m, rot & 3);
+    }
+
+    /**
+     * Escalier en colimaçon (HeraliZ, 23/12), même repère et même suite que les autres : huit marches triangulaires autour
+     * du poteau ({@link PieceSolids#marcheColimacon}).
+     */
+    private static void colimacon(MeshBuilder b, int rot) {
+        MeshBuilder r = new MeshBuilder();
+        double rise = PieceSolids.STEP_RISE;
+        for (int s = 0; s < 8; s++) {
+            double top = rise * (s + 1);
+            r.prism(PieceSolids.marcheColimacon(s), Math.max(0, top - PieceSolids.TREAD_T), top, Mat.FLOOR, Mat.FLOOR_UNDER, Mat.SIDE,
+                48, 48, 48, 48, true, true, 1f, 0);
+        }
+        MeshBuilder.Style ps = new MeshBuilder.Style(Mat.BEAM).scale(16, 16).edges(16, 16).contact(0).vertical();
+        double p = PieceSolids.COLIMACON_POTEAU;
+        r.box(MeshBuilder.Frame.CELL, 24 - p, 24 + p, 24 - p, 24 + p, 0, 48, ps, MeshBuilder.SKIP_BOTTOM);
+        MeshBuilder m = new MeshBuilder();
+        if ((rot & 4) != 0) {
+            mirrorInto(m, r);
+        } else {
+            m.faces.addAll(r.faces);
+        }
+        rotateSettled(b, m, rot & 3);
+    }
+
+    /** How far the inner stringers of L and U stairs stand proud of the flight's side. */
     private static final double STRINGER = 0.5;
 
     /**
@@ -666,7 +814,7 @@ public final class PieceMeshes {
         boolean half = kind == PieceKind.HALF_WALL;
         double y0 = WALL_BOTTOM;
         // a half wall nothing rests on stands 20 px high, 24 when loaded (PieceSolids.halfTop)
-        double top = half ? PieceSolids.halfTop(kind, variant) : 48;
+        double top = kind == PieceKind.LOW_WALL ? PieceSolids.MURET : half ? PieceSolids.halfTop(kind, variant) : 48;
         double y1 = top - 1;
         double us = WALL_END;
         double ue = len - us;
@@ -674,14 +822,14 @@ public final class PieceMeshes {
         // walls of different directions cross outside the posts: their horizontal faces are kept apart (§10.3)
         MeshBuilder w = new MeshBuilder();
         double ow = kind == PieceKind.DOUBLE_DOORWAY ? PieceSolids.DOOR_W
-            : kind == PieceKind.WINDOW ? PieceSolids.WINDOW_W / 2 : PieceSolids.DOOR_W / 2;
+            : kind == PieceKind.WINDOW ? PieceSolids.WINDOW_W / 2 : kind.isFrame() ? PieceSolids.CADRE_W / 2 : PieceSolids.DOOR_W / 2;
         double sill = PieceSolids.WINDOW_SILL;
         double head = PieceSolids.WINDOW_HEAD;
-        double doorH = PieceSolids.DOOR_H;
+        double doorH = kind.isFrame() ? PieceSolids.CADRE_H : PieceSolids.DOOR_H;
 
         List<double[]> prof = new ArrayList<>();
         switch (kind) {
-            case DOORWAY, DOUBLE_DOORWAY -> {
+            case DOORWAY, DOUBLE_DOORWAY, WALL_FRAME, GARAGE -> {
                 prof.add(new double[]{us, y0, c - ow, y1});
                 prof.add(new double[]{c + ow, y0, ue, y1});
                 prof.add(new double[]{c - ow, doorH, c + ow, y1});
@@ -712,7 +860,9 @@ public final class PieceMeshes {
             }
         }
 
-        if (kind.hasDoor()) {
+        if (kind == PieceKind.GARAGE) {
+            glissieres(w, f, c, ow);
+        } else if (kind.hasDoor()) {
             // the stops belong to the frame: they drop with the body
             doorStops(w, f, c, ow, tier);
         } else if (kind == PieceKind.WINDOW) {
@@ -736,6 +886,8 @@ public final class PieceMeshes {
         } else if (kind == PieceKind.DOUBLE_DOORWAY) {
             doorLeaf(b, f, c - ow, false, open, ow - LEAF_MEET, tier, false);
             doorLeaf(b, f, c + ow, true, open, ow - LEAF_MEET, tier, true);
+        } else if (kind == PieceKind.GARAGE) {
+            rideau(b, f, c, ow, open);
         }
 
         // corner posts per owned 24 px band (§6.5): end A is the edge's start (local u = 0), end B its end (u = 48)
@@ -855,17 +1007,20 @@ public final class PieceMeshes {
         boolean full = y1 > 40;
         List<double[]> bands = new ArrayList<>();
         List<double[]> frames = new ArrayList<>();
-        boolean door = kind.hasDoor();
+        boolean door = kind.hasDoor() || kind.isFrame();
         boolean window = kind == PieceKind.WINDOW;
+        boolean bas = y1 < 17;   // muret : une seule bande, la seconde passerait dessus
         double sill = PieceSolids.WINDOW_SILL;
-        double head = door ? PieceSolids.DOOR_H : PieceSolids.WINDOW_HEAD;
+        double head = kind.isFrame() ? PieceSolids.CADRE_H : door ? PieceSolids.DOOR_H : PieceSolids.WINDOW_HEAD;
         switch (tier) {
             case TWIG -> {
             }
             case WOOD -> {
                 double d = 1.0;
                 bands.add(new double[]{4, 8, d});
-                bands.add(full ? new double[]{38, 42, d} : new double[]{y1 - 8, y1 - 4, d});
+                if (!bas) {
+                    bands.add(full ? new double[]{38, 42, d} : new double[]{y1 - 8, y1 - 4, d});
+                }
                 if (door || window) {
                     double bottom = door ? 0 : sill - 2;
                     frames.add(new double[]{c - ow - 2, bottom, c - ow, head, 0.75, 1});
@@ -912,7 +1067,7 @@ public final class PieceMeshes {
                     if (kind == PieceKind.WALL) {
                         frames.add(new double[]{c - 1.5, 11, c + 1.5, 36, 1.0, 1});
                     }
-                } else {
+                } else if (!bas) {
                     bands.add(new double[]{y1 - 5, y1 - 2, d});
                 }
                 if (door || window) {
@@ -1030,6 +1185,36 @@ public final class PieceMeshes {
         }
         b.poly(Mat.POST_TOP, top, uv, 0, 1, 0, 1f, Double.NaN);
         b.poly(Mat.POST_TOP, bot, uv, 0, -1, 0, 0.85f, Double.NaN);
+    }
+
+    /** Porte de garage (HeraliZ, 23/12) : les deux glissières de fer et le caisson du rideau, qui font partie du cadre. */
+    private static void glissieres(MeshBuilder w, MeshBuilder.Frame f, double c, double ow) {
+        MeshBuilder.Style is = new MeshBuilder.Style(Mat.IRON).scale(16, 16).edges(16, 16).contact(0).vertical();
+        int bouts = MeshBuilder.SKIP_TOP | MeshBuilder.SKIP_BOTTOM;
+        double n = PieceSolids.CAISSON_HALF - 0.15, h = PieceSolids.CADRE_H, b = PieceSolids.RIDEAU_BAS;
+        w.box(f, c - ow, c - ow + 1.2, -n, n, WALL_BOTTOM, b, is, bouts | MeshBuilder.SKIP_UNEG);
+        w.box(f, c + ow - 1.2, c + ow, -n, n, WALL_BOTTOM, b, is, bouts | MeshBuilder.SKIP_UPOS);
+        MeshBuilder.Style cs = new MeshBuilder.Style(Mat.IRON).scale(16, 16).edges(16, 16);
+        w.box(f, c - ow, c + ow, -PieceSolids.CAISSON_HALF, PieceSolids.CAISSON_HALF, b, h, cs,
+            MeshBuilder.SKIP_TOP | MeshBuilder.SKIP_UPOS | MeshBuilder.SKIP_UNEG);
+    }
+
+    /** Le rideau : baissé jusqu'au sol, ou remonté dans son caisson (il n'en dépasse que la barre du bas). */
+    private static void rideau(MeshBuilder b, MeshBuilder.Frame f, double c, double ow, boolean ouvert) {
+        double haut = PieceSolids.RIDEAU_BAS, u0 = c - ow + 0.6, u1 = c + ow - 0.6;
+        double pied = ouvert ? PieceSolids.RIDEAU_OUVERT : 0;
+        int cotes = MeshBuilder.SKIP_UPOS | MeshBuilder.SKIP_UNEG;
+        if (!ouvert) {
+            MeshBuilder.Style rs = new MeshBuilder.Style(Mat.GARAGE).scale(48, 48).edges(16, 16).contact(0);
+            b.box(f, u0, u1, -0.55, 0.55, LEAF_FOOT, haut, rs, cotes | MeshBuilder.SKIP_TOP | MeshBuilder.SKIP_BOTTOM);
+        }
+        MeshBuilder.Style is = new MeshBuilder.Style(Mat.IRON).scale(16, 16).edges(16, 16);
+        b.box(f, u0, u1, -0.95, 0.95, pied + (ouvert ? 0 : 0.1), pied + 1.45, is, cotes);
+        // poignée, sur les deux faces
+        if (!ouvert) {
+            b.box(f, c - 3, c + 3, 0.55, 1.35, 13.5, 14.6, is, MeshBuilder.SKIP_NNEG);
+            b.box(f, c - 3, c + 3, -1.35, -0.55, 13.5, 14.6, is, MeshBuilder.SKIP_NPOS);
+        }
     }
 
     /** Gap between a closed leaf and the jamb or head of its opening (§10.5), px. */

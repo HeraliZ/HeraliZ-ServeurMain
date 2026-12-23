@@ -230,17 +230,28 @@ public final class Variants {
         return out;
     }
 
-    /** The wall drawing the post of a vertex for the 24 px band {@code band} (absolute h): highest tier, then oldest. */
+    /**
+     * The wall drawing the post of a vertex for the 24 px band {@code band} (absolute h): highest tier, then oldest.
+     * HeraliZ (23/12) : un mur entier passe avant un demi-mur ou un muret, plus bas que la bande : leur poteau laissait un
+     * trou dans le coin du mur d'à côté.
+     */
     @Nullable
     public static Piece postOwner(List<Piece> walls, int band) {
         Piece best = null;
         for (Piece w : walls) {
             if (w.key().h() > band || w.key().top() <= band) continue;
-            if (best == null || w.tier.ordinal() > best.tier.ordinal() || (w.tier == best.tier && w.id < best.id)) {
+            boolean court = court(w.kind());
+            boolean mieux = best == null || court(best.kind()) && !court;
+            if (mieux || court == court(best.kind())
+                && (w.tier.ordinal() > best.tier.ordinal() || (w.tier == best.tier && w.id < best.id))) {
                 best = w;
             }
         }
         return best;
+    }
+
+    private static boolean court(PieceKind kind) {
+        return kind == PieceKind.HALF_WALL || kind == PieceKind.LOW_WALL;
     }
 
     public static long wallPosts(StructureView view, Piece wall) {

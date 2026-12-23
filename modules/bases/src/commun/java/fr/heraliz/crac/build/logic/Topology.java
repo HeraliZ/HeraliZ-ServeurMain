@@ -31,7 +31,7 @@ public final class Topology {
 
     /** Surfaces that can lean on each other sideways (cantilever). Foundations are grounded and never need it. */
     public static boolean canCantilever(PieceKind kind) {
-        return kind == PieceKind.FLOOR || kind == PieceKind.TRI_FLOOR || kind.isRoof();
+        return kind == PieceKind.FLOOR || kind == PieceKind.TRI_FLOOR || kind == PieceKind.HATCH || kind.isRoof();
     }
 
     /** Height h of a wall's top: a full wall at h - 2 or a half wall at h - 1 both end at h. */
@@ -39,11 +39,11 @@ public final class Topology {
         return wall.top();
     }
 
-    /** Walls on {@code edge} whose top is {@code top}. */
+    /** Walls on {@code edge} whose top is {@code top} and can carry something (HeraliZ, 23/12 : jamais un muret). */
     public static List<Piece> wallsWithTop(StructureView view, EdgeKey edge, int top) {
         List<Piece> out = new ArrayList<>(2);
         for (Piece w : view.wallsOnEdge(edge)) {
-            if (w.key().top() == top) {
+            if (w.key().top() == top && w.kind() != PieceKind.LOW_WALL) {
                 out.add(w);
             }
         }
@@ -98,11 +98,14 @@ public final class Topology {
         return out;
     }
 
-    /** Walkable surfaces at the volume's height with exactly its footprint (what stairs and ramps stand on). */
+    /**
+     * Walkable surfaces at the volume's height with exactly its footprint (what stairs and ramps stand on); never a ladder
+     * hatch, which needs its middle free (HeraliZ, 23/12).
+     */
     public static List<Piece> walkableUnder(StructureView view, PieceKey volume) {
         List<Piece> out = new ArrayList<>(1);
         for (Piece s : view.withFootprint(volume.footprint())) {
-            if (s.key().h() == volume.h() && s.kind().isWalkableSurface()) {
+            if (s.key().h() == volume.h() && s.kind().isWalkableSurface() && s.kind() != PieceKind.HATCH) {
                 out.add(s);
             }
         }

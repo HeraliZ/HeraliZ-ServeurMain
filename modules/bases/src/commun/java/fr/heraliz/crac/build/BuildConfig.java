@@ -75,9 +75,9 @@ public final class BuildConfig {
         b.push("multiplier");
         for (PieceKind k : PieceKind.values()) {
             double m = switch (k) {
-                case HALF_WALL, STAIRS_L, RAMP, TRI_RAMP -> 0.5;
-                case DOORWAY, DOUBLE_DOORWAY -> 0.6;
-                case WINDOW -> 0.8;
+                case HALF_WALL, LOW_WALL, STAIRS_L, STAIRS_U, STAIRS_SPIRAL, RAMP, TRI_RAMP -> 0.5;
+                case DOORWAY, DOUBLE_DOORWAY, WALL_FRAME, HATCH -> 0.6;
+                case WINDOW, GARAGE -> 0.8;
                 default -> 1.0;
             };
             HP_MULT.put(k, b.defineInRange(k.id, m, 0.05, 20.0));
@@ -91,9 +91,9 @@ public final class BuildConfig {
         b.comment("Twig cost to place each piece (HeraliZ: brindilles of heraliz_composants, 19/10).").push("place");
         for (PieceKind k : PieceKind.values()) {
             int sticks = switch (k) {
-                case TRI_FOUNDATION, TRI_FLOOR, TRI_ROOF, HALF_WALL, TRI_RAMP -> 8;
-                case DOORWAY, WINDOW -> 12;
-                case STAIRS_L -> 24;
+                case TRI_FOUNDATION, TRI_FLOOR, TRI_ROOF, HALF_WALL, LOW_WALL, TRI_RAMP -> 8;
+                case DOORWAY, WINDOW, WALL_FRAME -> 12;
+                case STAIRS_L, STAIRS_U, STAIRS_SPIRAL -> 24;
                 default -> 16;
             };
             PLACE_COST.put(k, b.defineList(k.id, List.of("heraliz_composants:brindilles=" + sticks), BuildConfig::isCostEntry));

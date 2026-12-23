@@ -127,7 +127,9 @@ public final class PlanState {
         }
         int q = rot & 3;
         boolean bit2 = (rot & 4) != 0;
-        if (kind == PieceKind.STAIRS_L) {
+        if (kind == PieceKind.HATCH) {
+            out.add(q == 0 ? Frag.of("crac.rot.ladder", "Ladder facing you") : new Frag("crac.rot.turned_cap", "Turned %s\u00b0", q * 90));
+        } else if (kind == PieceKind.STAIRS_L || kind == PieceKind.STAIRS_U || kind == PieceKind.STAIRS_SPIRAL) {
             out.add(q == 0 ? Frag.of("crac.rot.entry_facing", "Entry facing you") : new Frag("crac.rot.turned_cap", "Turned %s\u00b0", q * 90));
             out.add(bit2 ? Frag.of("crac.rot.turns_left", "turns left") : Frag.of("crac.rot.turns_right", "turns right"));
         } else if (kind == PieceKind.RAMP) {

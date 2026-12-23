@@ -350,7 +350,7 @@ public final class Sockets {
             return kind.isFoundation() ? onTerrain(view, kind, rot, aim) : null;
         }
         return switch (kind.family) {
-            case SURFACE -> kind.isFoundation() ? foundationOn(view, kind, aim, p) : floorOn(view, kind, aim, p);
+            case SURFACE -> kind.isFoundation() ? foundationOn(view, kind, aim, p) : floorOn(view, kind, rot, aim, p);
             case WALL -> wallOn(view, kind, rot, aim, p);
             case VOLUME -> volumeOn(view, kind, rot, aim, p);
         };
@@ -396,7 +396,7 @@ public final class Sockets {
     }
 
     @Nullable
-    private static PieceKey floorOn(StructureView view, PieceKind kind, Aim aim, Piece p) {
+    private static PieceKey floorOn(StructureView view, PieceKind kind, int rot, Aim aim, Piece p) {
         PieceKey pk = p.key();
         Vec3 hit = aim.hit();
         List<PieceKey> keys = new ArrayList<>();
@@ -431,7 +431,9 @@ public final class Sockets {
                 keys.add(Topology.across(pk, e, kind, pk.h()));
             }
         }
-        return preferFree(view, keys, p.buildingId);
+        PieceKey k = preferFree(view, keys, p.buildingId);
+        // HeraliZ (23/12) : l'échelle d'une trappe se met devant le joueur, la touche R la tourne
+        return k != null && kind == PieceKind.HATCH ? k.withRot(volumeRot(k, rot, aim.look())) : k;
     }
 
     @Nullable
@@ -724,14 +726,16 @@ public final class Sockets {
 
     /**
      * The edge (footprint index) where stairs or a ramp lead to the next level: the L stairs exit (east side at rot 0,
-     * west when mirrored), the high end of a ramp (+v side), turned by the quarter turns.
+     * west when mirrored), the high end of a ramp (+v side), the entry side for the U and spiral stairs (+v side, one
+     * floor up; HeraliZ, 23/12), turned by the quarter turns.
      */
     public static int exitEdge(PieceKey volume) {
         if (volume.kind().isRamp()) {
             return fr.heraliz.crac.build.geom.Rampes.coteHaut(volume);
         }
         int r = volume.rot();
-        int base = volume.kind() == PieceKind.RAMP ? 2 : (r & 4) != 0 ? 3 : 1;
+        boolean retour = volume.kind() == PieceKind.STAIRS_U || volume.kind() == PieceKind.STAIRS_SPIRAL;
+        int base = retour ? 2 : (r & 4) != 0 ? 3 : 1;
         return (base + (r & 3)) & 3;
     }
 
