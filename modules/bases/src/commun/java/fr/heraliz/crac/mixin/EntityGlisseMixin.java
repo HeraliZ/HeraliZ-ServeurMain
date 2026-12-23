@@ -4,11 +4,9 @@ import fr.heraliz.crac.build.geom.GlisseBiais;
 import fr.heraliz.crac.build.world.GlisseMonde;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -29,15 +27,6 @@ public abstract class EntityGlisseMixin {
     @Nullable
     private Vec3 crac$vitesse;
 
-    @Shadow
-    public abstract Level level();
-
-    @Shadow
-    public abstract Vec3 getDeltaMovement();
-
-    @Shadow
-    public abstract void setDeltaMovement(Vec3 v);
-
     @ModifyVariable(method = "collide", at = @At("HEAD"), argsOnly = true)
     private Vec3 crac$tenirEchelle(Vec3 voulu) {
         return (Object) this instanceof Player p ? GlisseMonde.tenir(p, voulu) : voulu;
@@ -52,8 +41,8 @@ public abstract class EntityGlisseMixin {
         GlisseBiais.Glisse g = GlisseMonde.corriger(p, voulu, cir.getReturnValue());
         if (g != null) {
             cir.setReturnValue(g.deplacement());
-            if (this.level().isClientSide()) {
-                this.crac$vitesse = g.vitesse(this.getDeltaMovement());
+            if (p.level().isClientSide()) {
+                this.crac$vitesse = g.vitesse(p.getDeltaMovement());
             }
         }
     }
@@ -64,7 +53,7 @@ public abstract class EntityGlisseMixin {
         Vec3 v = this.crac$vitesse;
         if (v != null) {
             this.crac$vitesse = null;
-            this.setDeltaMovement(v);
+            ((Entity) (Object) this).setDeltaMovement(v);
         }
     }
 }

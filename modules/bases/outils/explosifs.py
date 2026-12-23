@@ -371,7 +371,8 @@ def modele_c4():
     lot = masque_texte(["LOT HZ-07  ·  HERALIZ ARMORY"], 72)
     jaune = col(214, 190, 70)
     for x0, x1 in ((-5.4, -0.1), (0.1, 5.4)):
-        dec = (Decal(etiq, (x0 + 0.35, 2.4, -2.1), (x1 - x0 - 0.7, 0, 0), (0, 0, 0.85), jaune, 0.9,
+        # dessus : dans le même sens que les chiffres (collée au mur : +z en haut, -x à droite)
+        dec = (Decal(etiq, (x1 - 0.35, 2.4, -1.25), (-(x1 - x0 - 0.7), 0, 0), (0, 0, -0.85), jaune, 0.9,
                      normale=(0, 1, 0)),
                Decal(etiq, (x1 - 0.45, 2.05, -3.9), (-(x1 - x0 - 0.9), 0, 0), (0, -0.95, 0), jaune, 0.9,
                      normale=(0, 0, -1)),
@@ -555,7 +556,9 @@ def geo(ident, os_, cubes, tw, th, bornes):
             if c.rot:
                 e["pivot"] = [round(-c.pivot[0], 4), round(c.pivot[1], 4), round(c.pivot[2], 4)]
                 e["rotation"] = [round(-c.rot[0], 4), round(-c.rot[1], 4), round(c.rot[2], 4)]
-            e["uv"] = {f: {"uv": [round(u, 5), round(v, 5)], "uv_size": [round(w, 5), round(h, 5)]}
+            # Cube.point peint chaque face en miroir de GeoQuad (GeckoLib 4.4.7 pose u + largeur sur le premier sommet) : largeur
+            # négative, sinon chiffres du minuteur et inscriptions sont à l'envers en jeu (vu sur les captures du 23/12)
+            e["uv"] = {f: {"uv": [round(u + w, 5), round(v, 5)], "uv_size": [round(-w, 5), round(h, 5)]}
                        for f, (u, v, w, h) in c.uv.items()}
             lst.append(e)
         if lst:
