@@ -95,6 +95,12 @@ public final class ChatHeraliz {
 
     // ------------------------------------------------------------------ messages
     /**
+     * Début du message (en anglais, dans le code de WorldGuard) d'un geste refusé par une zone de la carte (23/12) : « Hey!
+     * Sorry, but you can't place that block here. ». Montré dans la barre d'action, dans la langue du joueur.
+     */
+    private static final String REFUS_WORLDGUARD = "Hey! Sorry, but you can't ";
+
+    /**
      * Le composant dans la police {@code p} du chat, sans le « gras » de Minecraft (18/11, retour du propriétaire : le grade
      * « FONDATEUR » semblait écrit deux fois l'un sur l'autre). Minecraft fait le gras en redessinant chaque lettre décalée
      * d'un point : sur une police DM Sans, déjà grasse pour le nom, on voyait deux textes. Les morceaux en gras passent dans
@@ -138,6 +144,10 @@ public final class ChatHeraliz {
             return;
         }
         if (cle.equals("chat.type.admin")) return;
+        if (cle.isEmpty() && m.getString().startsWith(REFUS_WORLDGUARD)) {
+            Minecraft.getInstance().gui.setOverlayMessage(Component.translatable("heraliz_grades.zone_protegee").withStyle(net.minecraft.ChatFormatting.RED), false);
+            return;
+        }
         int c = cle.equals("chat.clan") ? ReseauChat.CLAN
                 : cle.startsWith("commands.message.display") ? MP
                 : cle.equals("chat.type.text") || cle.equals("chat.type.announcement") ? ReseauChat.GLOBAL : INFO;
