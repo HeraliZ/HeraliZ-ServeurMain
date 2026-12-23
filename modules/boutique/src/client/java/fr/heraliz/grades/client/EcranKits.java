@@ -1,5 +1,6 @@
 package fr.heraliz.grades.client;
 
+import fr.heraliz.noyau.client.kit.Noms;
 import fr.heraliz.grades.Grade;
 import fr.heraliz.grades.client.kit.Echelle;
 import fr.heraliz.grades.client.kit.HzButton;
@@ -304,7 +305,7 @@ public final class EcranKits extends Screen {
                 g.renderItem(s, sx + 1, sy + 1);
                 String quantite = s.getCount() > 1 ? "×" + s.getCount() : "";
                 float qw = quantite.isEmpty() ? 0 : f.width(Ui.lit(quantite, Ui.BOLD)) + 6;
-                net(g, f, Ui.lit(Ui.ellipsis(f, s.getHoverName().getString(), Ui.FONT, (int) (cl - CASE - 8 - qw)), Ui.FONT), sx + CASE + 7,
+                net(g, f, Ui.lit(Ui.ellipsis(f, Noms.de(s), Ui.FONT, (int) (cl - CASE - 8 - qw)), Ui.FONT), sx + CASE + 7,
                         sy + CASE / 2f - milieu(11), Ui.argb(Ui.TEXT, 255));
                 if (!quantite.isEmpty()) {
                     net(g, f, Ui.lit(quantite, Ui.BOLD), sx + cl - f.width(Ui.lit(quantite, Ui.BOLD)), sy + CASE / 2f - milieu(11), Ui.argb(Ui.MUTED, 255));

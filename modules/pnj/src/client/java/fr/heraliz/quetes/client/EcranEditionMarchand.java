@@ -1,5 +1,6 @@
 package fr.heraliz.quetes.client;
 
+import fr.heraliz.noyau.client.kit.Noms;
 import fr.heraliz.quetes.client.kit.Echelle;
 import fr.heraliz.quetes.client.kit.HzButton;
 import fr.heraliz.quetes.client.kit.SonsUi;
@@ -368,7 +369,7 @@ public final class EcranEditionMarchand extends Screen {
             Ui.right(g, f, Ui.lit(String.valueOf(i + 1), Ui.SMALL), px + 32, y + 9, Ui.argb(Ui.FAINT, 255));
             g.fill(px + 38, y + 2, px + 58, y + 22, Ui.argb(col, 40));
             g.renderItem(a.objet(), px + 40, y + 4);
-            String nom = Ui.ellipsis(f, a.objet().getHoverName().getString(), Ui.BOLD, pw - 300);
+            String nom = Ui.ellipsis(f, Noms.de(a.objet()), Ui.BOLD, pw - 300);
             g.drawString(f, Ui.lit(nom, Ui.BOLD), px + 64, y + 4, Ui.argb(Ui.TEXT, 255), false);
             String sous = a.rarete() >= 0 ? TexteClient.tr("gui.heraliz_quetes.rarete." + a.rarete()) : "";
             int faim = faim(a.objet());
@@ -412,7 +413,7 @@ public final class EcranEditionMarchand extends Screen {
     private List<Component> cote(GuiGraphics g, Font f, ItemStack s, int x, int y, int nomW, int mx, int my, List<Component> bulle, String quoi) {
         g.fill(x, y + 2, x + 20, y + 22, Ui.argb(0xFFFFFF, 14));
         g.renderItem(s, x + 2, y + 4);
-        g.drawString(f, Ui.lit(Ui.ellipsis(f, s.getHoverName().getString(), Ui.BOLD, nomW), Ui.BOLD), x + 26, y + 4, Ui.argb(Ui.TEXT, 255), false);
+        g.drawString(f, Ui.lit(Ui.ellipsis(f, Noms.de(s), Ui.BOLD, nomW), Ui.BOLD), x + 26, y + 4, Ui.argb(Ui.TEXT, 255), false);
         g.drawString(f, Ui.lit(quoi, Ui.SMALL), x + 26, y + 14, Ui.argb(Ui.MUTED, 255), false);
         if (mx >= x && mx < x + 20 && my >= y + 2 && my < y + 22) return new ArrayList<>(getTooltipFromItem(Minecraft.getInstance(), s));
         return bulle;
@@ -502,7 +503,7 @@ public final class EcranEditionMarchand extends Screen {
         Item it = rl == null ? null : ForgeRegistries.ITEMS.getValue(rl);
         if (it == null || it == Items.AIR) return tag.substring(1);
         // objet sans nom traduit (arme TaCZ sans GunId : « item.tacz.modern_kinetic_gun ») : nom lisible
-        String nom = new ItemStack(it).getHoverName().getString();
+        String nom = Noms.de(new ItemStack(it));
         if (!nom.equals(it.getDescriptionId())) return nom;
         if ("tacz".equals(rl.getNamespace())) {
             switch (rl.getPath()) {

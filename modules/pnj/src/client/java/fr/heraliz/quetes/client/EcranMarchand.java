@@ -1,5 +1,6 @@
 package fr.heraliz.quetes.client;
 
+import fr.heraliz.noyau.client.kit.Noms;
 import fr.heraliz.quetes.Contenu;
 import fr.heraliz.quetes.client.kit.Echelle;
 import fr.heraliz.quetes.client.kit.HzButton;
@@ -551,7 +552,7 @@ public final class EcranMarchand extends Screen {
         Ui.hairline(g, x0 + 14, x0 + CONF_L - 14, y0 + 25, 0xFFFFFF, 30, false, true);
         // l'article : icône teintée de sa rareté, nom à la couleur de sa rareté, rareté, prix à l'unité
         icone(g, a.objet(), x0 + 14, y0 + 33, col);
-        g.drawString(f, Ui.lit(Ui.ellipsis(f, a.objet().getHoverName().getString(), Ui.BOLD, tw), Ui.BOLD), x0 + 54, y0 + 33,
+        g.drawString(f, Ui.lit(Ui.ellipsis(f, Noms.de(a.objet()), Ui.BOLD, tw), Ui.BOLD), x0 + 54, y0 + 33,
                 Ui.argb(col, 255), false);
         if (a.rarete() >= 0) {
             g.drawString(f, Ui.lit(TexteClient.tr("gui.heraliz_quetes.rarete." + a.rarete()), Ui.SMALL), x0 + 54, y0 + 44, Ui.argb(col, 255), false);
@@ -611,8 +612,8 @@ public final class EcranMarchand extends Screen {
             g.drawString(f, Ui.lit("×" + x.nRecu(), Ui.BOLD), c[0] + 112, c[1] + 18, Ui.argb(Ui.TEXT, 255), false);
             // texte : ce qu'on reçoit, contre quoi, combien on en a
             int tx = c[0] + 138, tw = cl - 138 - 6;
-            g.drawString(f, Ui.lit(Ui.ellipsis(f, x.recu().getHoverName().getString(), Ui.BOLD, tw), Ui.BOLD), tx, c[1] + 6, Ui.argb(col, 255), false);
-            String contre = TexteClient.tr("gui.heraliz_quetes.marchand.contre", x.nDonne(), x.donne().getHoverName().getString());
+            g.drawString(f, Ui.lit(Ui.ellipsis(f, Noms.de(x.recu()), Ui.BOLD, tw), Ui.BOLD), tx, c[1] + 6, Ui.argb(col, 255), false);
+            String contre = TexteClient.tr("gui.heraliz_quetes.marchand.contre", x.nDonne(), Noms.de(x.donne()));
             g.drawString(f, Ui.lit(Ui.ellipsis(f, contre, Ui.SMALL, tw), Ui.SMALL), tx, c[1] + 17, Ui.argb(Ui.MUTED, 255), false);
             String etat = !x.actif() ? TexteClient.tr("gui.heraliz_quetes.marchand.echange_coupe")
                     : !possible && abime(x.donne()) ? TexteClient.tr("gui.heraliz_quetes.marchand.abime")
@@ -666,7 +667,7 @@ public final class EcranMarchand extends Screen {
             g.pose().scale(1.5f, 1.5f, 1f);
             g.renderItem(a.objet(), 0, 0);
             g.pose().popPose();
-            String nom = Ui.ellipsis(f, a.objet().getHoverName().getString(), Ui.BOLD, cl - 50);
+            String nom = Ui.ellipsis(f, Noms.de(a.objet()), Ui.BOLD, cl - 50);
             g.drawString(f, Ui.lit(nom, Ui.BOLD), c[0] + 44, c[1] + 6, Ui.argb(a.rarete() >= 0 ? col : Ui.TEXT, 255), false);
             if (a.rarete() >= 0) g.drawString(f, Ui.lit(TexteClient.tr("gui.heraliz_quetes.rarete." + a.rarete()), Ui.SMALL), c[0] + 44, c[1] + 17, Ui.argb(col, 255), false);
             boolean assez = a.prix() <= b.solde();
@@ -708,7 +709,7 @@ public final class EcranMarchand extends Screen {
             if (!s.isEmpty() && mx >= c[0] && mx < c[0] + CASE && my >= c[1] && my < c[1] + CASE) {
                 bulle = new ArrayList<>();
                 int teinte = prend ? couleur(b.rarSlots()[i]) : Ui.MUTED;
-                bulle.add(Ui.lit(s.getHoverName().getString(), Ui.BOLD).withStyle(st -> st.withColor(teinte)));
+                bulle.add(Ui.lit(Noms.de(s), Ui.BOLD).withStyle(st -> st.withColor(teinte)));
                 if (prend) {
                     bulle.add(Ui.lit(TexteClient.tr("gui.heraliz_quetes.marchand.prix", Ui.nombre(b.prixSlots()[i])), Ui.FONT));
                     if (s.getCount() > 1) bulle.add(Ui.lit(TexteClient.tr("gui.heraliz_quetes.marchand.prix_pile", s.getCount(), Ui.nombre(prixCase(i))), Ui.FONT));
@@ -753,7 +754,7 @@ public final class EcranMarchand extends Screen {
             total += prixCase(i);
             points += Math.max(0, b.pointsSlots()[i]);
             if (n++ >= max) continue;
-            String nom = Ui.ellipsis(f, s.getHoverName().getString() + (s.getCount() > 1 ? " ×" + s.getCount() : ""), Ui.FONT, rw - 70);
+            String nom = Ui.ellipsis(f, Noms.de(s) + (s.getCount() > 1 ? " ×" + s.getCount() : ""), Ui.FONT, rw - 70);
             g.drawString(f, Ui.lit(nom, Ui.FONT), rx + 9, y, Ui.argb(couleur(b.rarSlots()[i]), 255), false);
             Ui.right(g, f, Ui.lit(Ui.nombre(prixCase(i)), Ui.BOLD), rx + rw - 9, y, Ui.argb(Ui.TEXT, 255));
             y += 11;

@@ -1,5 +1,6 @@
 package fr.heraliz.quetes.client;
 
+import fr.heraliz.noyau.client.kit.Noms;
 import fr.heraliz.quetes.client.kit.Echelle;
 import fr.heraliz.quetes.client.kit.Net;
 import fr.heraliz.quetes.client.kit.SonsUi;
@@ -200,7 +201,7 @@ public final class EcranJournalieres extends Screen {
     private static String nom(Reseau.JRec r) {
         String n = TexteClient.str(r.nom());
         if (!n.isEmpty()) return n;
-        n = r.icone().isEmpty() ? r.id() : r.icone().getHoverName().getString();
+        n = r.icone().isEmpty() ? r.id() : Noms.de(r.icone());
         return r.nombre() > 1 ? TexteClient.tr("heraliz_quetes.jour.r.nombre", n, r.nombre()) : n;
     }
 

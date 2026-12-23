@@ -1,5 +1,6 @@
 package fr.heraliz.quetes.client;
 
+import fr.heraliz.noyau.client.kit.Noms;
 import fr.heraliz.quetes.Contenu;
 import fr.heraliz.quetes.bloc.MenuRecycleur;
 import fr.heraliz.quetes.client.kit.Echelle;
@@ -196,7 +197,7 @@ public final class EcranRecycleur extends AbstractContainerScreen<MenuRecycleur>
             g.flush();
             g.renderItem(enCours, (int) bx + 5, (int) bxy + 5);
             float nomX = mx0 + 32;
-            Net.texte(g, f, Net.couper(f, enCours.getHoverName().getString(), Ui.BOLD, mx1 - nomX), Ui.BOLD, nomX, y0 + 15 + Net.cap(Ui.BOLD) / 2,
+            Net.texte(g, f, Net.couper(f, Noms.de(enCours), Ui.BOLD, mx1 - nomX), Ui.BOLD, nomX, y0 + 15 + Net.cap(Ui.BOLD) / 2,
                     rang >= 0 ? RARETES[rang] : Ui.TEXT);
             if (rang >= 0) {
                 Net.texte(g, f, TexteClient.tr("gui.heraliz_quetes.rarete." + rang), Ui.SMALL, nomX, y0 + 28 + Net.cap(Ui.SMALL) / 2, RARETES[rang]);
@@ -379,7 +380,7 @@ public final class EcranRecycleur extends AbstractContainerScreen<MenuRecycleur>
         g.flush();
         g.renderItem(objet, (int) xi + 6, (int) iy + 6);
         float nx = xi + 34, nw = x + w - 10 - nx;
-        Net.texte(g, f, Net.couper(f, objet.getHoverName().getString(), Ui.BOLD, nw), Ui.BOLD, nx, y0 + 21 + Net.cap(Ui.BOLD) / 2, RARETES[rang]);
+        Net.texte(g, f, Net.couper(f, Noms.de(objet), Ui.BOLD, nw), Ui.BOLD, nx, y0 + 21 + Net.cap(Ui.BOLD) / 2, RARETES[rang]);
         // 27/10 : un paquet incomplet se recycle aussi : le tirage d'un paquet complet a lieu une fois sur par / dansCase
         // (serveur, Recyclage.tirer) ; chances, moyenne et hérals ci-dessous multipliés par cette part
         int dansCase = Math.min(objet.getCount(), a.par());
@@ -409,7 +410,7 @@ public final class EcranRecycleur extends AbstractContainerScreen<MenuRecycleur>
                 g.pose().scale(0.75f, 0.75f, 1);
                 g.renderItem(c, 0, 0);
                 g.pose().popPose();
-                Net.texte(g, f, Net.couper(f, c.getHoverName().getString(), Ui.SMALL, w - 70), Ui.SMALL, xi + 19, y + 6, col != 0 ? col : Ui.TEXT);
+                Net.texte(g, f, Net.couper(f, Noms.de(c), Ui.SMALL, w - 70), Ui.SMALL, xi + 19, y + 6, col != 0 ? col : Ui.TEXT);
                 int pct = Math.round((float) (part * (1 - Math.pow(1 - chance, n))) * 100);
                 Net.droite(g, f, pct + " %", PG, x + w - 10, y + 6, Ui.TEXT);
                 y += 16;

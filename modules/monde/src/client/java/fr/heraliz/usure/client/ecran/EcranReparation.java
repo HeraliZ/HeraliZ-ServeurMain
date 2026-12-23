@@ -1,5 +1,6 @@
 package fr.heraliz.usure.client.ecran;
 
+import fr.heraliz.noyau.client.kit.Noms;
 import fr.heraliz.usure.MenuReparation;
 import fr.heraliz.usure.Reparation;
 import fr.heraliz.usure.Usure;
@@ -102,7 +103,7 @@ public final class EcranReparation extends AbstractContainerScreen<MenuReparatio
         float tx = x + M + 34;
         Net.texte(g, f, t("titre"), TITRE, tx, y + 9 + Net.cap(TITRE) / 2, Ui.TEXT);
         ItemStack kit = minecraft == null || minecraft.player == null ? ItemStack.EMPTY : minecraft.player.getInventory().getItem(menu.caseKit());
-        String sous = (kit.isEmpty() ? "" : kit.getHoverName().getString() + " · ")
+        String sous = (kit.isEmpty() ? "" : Noms.de(kit) + " · ")
                 + t("utilisations", menu.donnee(MenuReparation.D_RESTANTES), menu.donnee(MenuReparation.D_TOTAL));
         Net.texte(g, f, Net.couper(f, sous, Ui.SMALL, L - M - 34 - 28), Ui.SMALL, tx, y + 27 + Net.cap(Ui.SMALL) / 2, Ui.MUTED);
         float fx = x + L - 16, fy = y + 14;
@@ -132,7 +133,7 @@ public final class EcranReparation extends AbstractContainerScreen<MenuReparatio
         float ax = x + AX, aw = x + L - M - ax;
         ItemStack objet = menu.slots.get(0).getItem();
         if (code == MenuReparation.VIDE || objet.isEmpty()) return;   // 18/11 : case vide, sans phrase d'aide
-        Net.texte(g, f, Net.couper(f, objet.getHoverName().getString(), Ui.BOLD, aw), Ui.BOLD, ax, y + 70, Ui.TEXT);
+        Net.texte(g, f, Net.couper(f, Noms.de(objet), Ui.BOLD, aw), Ui.BOLD, ax, y + 70, Ui.TEXT);
         boolean arme = menu.donnee(MenuReparation.D_GENRE) == MenuReparation.ARME;
         // une arme déjà au mieux, ou sans réparation, garde la barre : on voit ce qui ne se répare plus (11/11)
         boolean barre = code == MenuReparation.OK || arme && (code == MenuReparation.PLAFOND || code == MenuReparation.PLUS_DE_REPARATION);

@@ -404,6 +404,7 @@ class Ecran:
 
 
 # polices (gras, taille de l'em, espacement) : mêmes que EcranBoutique
+TITRE = (True, 13, 1.93)  # plus dans EcranBoutique (titre de la charte, 23/12) ; lu par maquette_staff.py
 NOM_GRAND = (True, 13, 1.4)
 NOM = (True, 11, 1.3)
 BOUTON = (True, 9, 0.85)

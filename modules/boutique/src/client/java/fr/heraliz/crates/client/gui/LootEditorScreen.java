@@ -1,5 +1,6 @@
 package fr.heraliz.crates.client.gui;
 
+import fr.heraliz.noyau.client.kit.Noms;
 import fr.heraliz.crates.crate.CrateType;
 import fr.heraliz.crates.loot.LootRarity;
 import fr.heraliz.crates.network.HzNet;
@@ -446,7 +447,7 @@ public class LootEditorScreen extends Screen {
             g.fill(left + 9, y + 4, left + 10, y + ROW_H - 4, Ui.argb(col, 255));
             CardArt.item(g, row.stack, left + 22, y + ROW_H / 2f, 16);
             int nameX = left + 34, nameW = colCount - nameX - 8;
-            String name = row.stack.getHoverName().getString();
+            String name = Noms.de(row.stack);
             String shown = font.plainSubstrByWidth(name, nameW);
             Component nameC = Ui.lit(shown, Ui.FONT);
             g.drawString(font, nameC, nameX, y + 6, row.missing ? Ui.argb(Ui.DANGER, 255) : Ui.argb(Ui.TEXT, 255), false);

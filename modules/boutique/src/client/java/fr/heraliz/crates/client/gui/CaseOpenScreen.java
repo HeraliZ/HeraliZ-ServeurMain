@@ -1,5 +1,6 @@
 package fr.heraliz.crates.client.gui;
 
+import fr.heraliz.noyau.client.kit.Noms;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import fr.heraliz.crates.block.CrateAnim;
 import fr.heraliz.crates.client.gui.kit.Echelle;
@@ -656,7 +657,7 @@ public class CaseOpenScreen extends Screen {
         Packets.Card c = at(indexSousRepere());
         if (c == null) return;
         float cx = px + pw / 2f;
-        String nom = c.stack().getHoverName().getString() + (c.count() > 1 ? "  ×" + c.count() : "");
+        String nom = Noms.de(c.stack()) + (c.count() > 1 ? "  ×" + c.count() : "");
         nom = Ui.ellipsis(font, nom, NOM, pw - 2 * pad);
         // 23/12 : le nom prend la couleur de sa rareté HeraliZ (règle de tous nos écrans)
         Ui.centered(g, font, Ui.lit(nom, NOM), cx, py + NOM_Y, Ui.argb(couleur(c.rarity()), 255));
@@ -874,7 +875,7 @@ public class CaseOpenScreen extends Screen {
         int cx = width / 2;
         Ui.spacedCentered(g, font, Component.translatable("gui.heralizcrates.case.won").getString(), TEXTE_GRAS, cx, gainY + GAIN_TITRE_Y, Ui.argb(Ui.MUTED, 255), ESP_SECTION);
         carte(g, c, cx - GAIN_CARTE / 2, gainY + GAIN_CARTE_Y, GAIN_CARTE, GAIN_CARTE, GAIN_ITEM, 1f, 0f);
-        String nom = c.stack().getHoverName().getString() + (c.count() > 1 ? "  ×" + c.count() : "");
+        String nom = Noms.de(c.stack()) + (c.count() > 1 ? "  ×" + c.count() : "");
         nom = Ui.ellipsis(font, nom, NOM, gainW - 32);
         Ui.centered(g, font, Ui.lit(nom, NOM), cx, gainY + GAIN_NOM_Y, Ui.argb(col, 255));
 
