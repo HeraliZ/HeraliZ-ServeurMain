@@ -2,7 +2,7 @@
   "_lisez_moi": [
     "Photos de toutes les pièces de base (paille, bois, pierre, tôle, blindé) et de tous les objets de base, pour comparer avant / après un changement de modèles ou de textures (demande du propriétaire du 23/12). Monde plat, midi. Écrit par un petit programme."
   ],
-  "options": {"monde": "plat", "vue": 8, "largeur": 1920},
+  "options": {"monde": "plat", "vue": 8, "largeur": 1920, "textures_bases": "maquettes/bases_v4/assets"},
   "depart": 120,
   "etapes": [
     {"attendre": 60},
