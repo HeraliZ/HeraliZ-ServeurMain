@@ -314,6 +314,7 @@
   "heralisz_utils.depart.recherche": "Looking for a safe arrival point…",
   "heralisz_utils.depart.echec": "No safe arrival point right now: try again in a moment (or tell the staff).",
   "heralisz_utils.depart.arrive": "You're on the map. Good luck.",
+  "heralisz_utils.spawn.ferme": "At spawn, doors and buttons can't be used.",
   "heralisz_utils.depart.annule_blesse": "Departure cancelled: you were hurt.",
   "heralisz_utils.depart.borne_place": "No room in front of you for the terminal (%s).",
   "heralisz_utils.depart.borne_posee": "Departure terminal placed at %s, facing you.",

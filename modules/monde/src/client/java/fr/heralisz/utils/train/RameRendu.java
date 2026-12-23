@@ -27,6 +27,26 @@ public final class RameRendu {
 
     static void vider() {
         ModeleTrain.vider();
+        pret = 0;
+    }
+
+    /** Fichiers des modèles de la rame (caisses, bogies, essieu), et combien d'étapes de {@link #prechauffer} sont faites. */
+    private static String[] pieces;
+    private static int pret;
+
+    /** Un peu à chaque tick dès l'arrivée sur la carte (23/12) : les textures d'abord (en arrière-plan), puis un modèle par
+     *  tick. Sinon tout se chargeait sur l'image où le premier train apparaît, et elle sautait. */
+    static void prechauffer() {
+        if (pieces == null) {
+            java.util.Set<String> s = new java.util.LinkedHashSet<>(java.util.Arrays.asList(Horaire.MODELES));
+            for (Horaire.Vehicule v : Horaire.RAME) s.add("bogie_" + v.modele);
+            s.add("essieu");
+            pieces = s.toArray(new String[0]);
+        }
+        if (pret > pieces.length) return;
+        if (pret == 0) ModeleTrain.prechaufferTextures();
+        else ModeleTrain.get(pieces[pret - 1]);
+        pret++;
     }
 
     /** Ouverture (0..1) de chaque porte pour cet instant : portes latérales à quai (mouvement adouci au départ et à

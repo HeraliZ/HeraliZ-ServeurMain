@@ -74,7 +74,9 @@ public final class AttaquesZombiesServeur {
         if (s.debutFrappe >= 0 || s.enVol || s.debutBond >= 0 || m.tickCount < s.prochaineFrappe) return;
         s.debutFrappe = m.tickCount;
         s.cibleFrappe = e.getEntity();
-        m.level().broadcastEntityEvent(m, AttaquesZombies.EVT_FRAPPE);
+        // 23/12 : rien à annoncer pour le zombie HeraliZ, son geste est déjà le coup de bras de Minecraft (un paquet de moins par
+        // coup à chaque joueur proche, dont son jeu ne faisait rien)
+        if (g != Genre.SURVIE) m.level().broadcastEntityEvent(m, AttaquesZombies.EVT_FRAPPE);
         if (g == Genre.BRUTE) m.playSound(SoundEvents.RAVAGER_ROAR, 1.2f, 0.7f);
     }
 

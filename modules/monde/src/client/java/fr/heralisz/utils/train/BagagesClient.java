@@ -15,6 +15,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -25,6 +26,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.InputEvent;
@@ -81,7 +83,7 @@ public final class BagagesClient {
     }
 
     /** Dessin des bagages (étape AFTER_ENTITIES, comme les voitures). */
-    static void dessiner(PoseStack ps, Vec3 cam, float partial) {
+    static void dessiner(PoseStack ps, Vec3 cam, Frustum frustum, float partial) {
         Horaire h = Horaire.get();
         Minecraft mc = Minecraft.getInstance();
         if (h == null || mc.level == null) return;
@@ -99,6 +101,9 @@ public final class BagagesClient {
                 if (places.isEmpty()) continue;
                 h.placer(veh, e.s(), PL);
                 if (cam.distanceToSqr(PL.x, PL.y, PL.z) > 64 * 64) continue;
+                // 23/12 : voiture hors du champ de vision (même boîte que RameRendu) : rien à dessiner. Avant, les six bagages
+                // de chaque voiture (environ 3 200 faces, recalculées à chaque image) étaient dessinés même dans le dos
+                if (!frustum.isVisible(new AABB(PL.x - 13, PL.y - 1, PL.z - 13, PL.x + 13, PL.y + 6, PL.z + 13))) continue;
                 for (int k = 0; k < places.size(); k++) {
                     Bagages.Place b = places.get(k);
                     if (passe == 1) {

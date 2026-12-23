@@ -66,6 +66,7 @@ final class TenueCorps {
     @SuppressWarnings({"unchecked", "rawtypes"})
     static void rendre(CorpsEntity e, float lacet, float pt, PoseStack ps, MultiBufferSource buffers, int lumiere) {
         if (panne || e.tenue().isEmpty()) return;
+        PoseStack.Pose avant = ps.last();
         try {
             Mannequin m = mannequin(e);
             if (m == null) return;
@@ -101,6 +102,8 @@ final class TenueCorps {
         } catch (Throwable t) {
             // un autre mod qui refuse un joueur factice : plus de tenue sur les corps jusqu'au redemarrage, jamais de plantage
             panne = true;
+            // pose rendue telle quelle : une pose laissee en plus fait planter le jeu a la fin de l'image (23/12)
+            while (ps.last() != avant && !ps.clear()) ps.popPose();
             HeralizCorps.LOG.warn("[corps] tenue des corps coupee (rendu impossible) : {}", t.toString());
         }
     }

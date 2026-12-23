@@ -1,9 +1,12 @@
+# HeraliZ (23/12, audit avant ouverture) : aucune apparition naturelle pour les zombies de ce mod. Ceux de la carte sont
+# posés par HeraliZ (heraliz_zombies-server.toml) et ceux des vagues par les clans (config/heralisz_clans/assaut.json), qui
+# ne lisent pas ces réglages. La règle doMobSpawning est déjà à false : ceci évite des brutes partout si elle revenait à true.
 #If true, Blister Zombies will spawn naturally | default: true
-blisterZombiesSpawnNaturally = true
+blisterZombiesSpawnNaturally = false
 #If true, Crawlers will spawn naturally | default: true
-crawlersSpawnNaturally = true
+crawlersSpawnNaturally = false
 #If true, Spitter Zombies will spawn naturally | default: true
 spitterZombiesSpawnNaturally = false
 #If true, Zombie Brutes will spawn naturally | default: true
-zombieBrutesSpawnNaturally = true
+zombieBrutesSpawnNaturally = false
 

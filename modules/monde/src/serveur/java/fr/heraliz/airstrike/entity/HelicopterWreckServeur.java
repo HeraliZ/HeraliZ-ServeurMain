@@ -61,6 +61,18 @@ public class HelicopterWreckServeur extends HelicopterWreck {
         super(type, level);
     }
 
+    /** Cette épave seule : voir {@link #getIndirectPassengers()}. */
+    private final java.util.List<Entity> soiMeme = java.util.List.of(this);
+
+    /**
+     * Épave vue de loin sous sa colonne de fumée, comme prévu à l'enregistrement de l'entité (256 blocs) : même correction que
+     * la caisse ({@code SupplyCrateEntityServeur}).
+     */
+    @Override
+    public Iterable<Entity> getIndirectPassengers() {
+        return soiMeme;
+    }
+
     @Nullable
     public static HelicopterWreckServeur epave(String id) {
         HelicopterWreckServeur w = EPAVES.get(id);

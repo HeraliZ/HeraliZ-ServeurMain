@@ -53,6 +53,21 @@ public class ExtractionTerminalEntityServeur extends ExtractionTerminalEntity {
         super(type, level);
     }
 
+    /** Cette entité seule : voir {@link #getIndirectPassengers()}. */
+    private final java.util.List<net.minecraft.world.entity.Entity> soiMeme = java.util.List.of(this);
+
+    /**
+     * Zone ouverte vue de loin, comme prévu à l'enregistrement de l'entité (256 blocs) : sa colonne de fumée est le repère du
+     * joueur. Spigot remplace la portée de toute entité de mod par {@code entity-tracking-range.other} de spigot.yml (40 blocs
+     * en vrai) ; Minecraft garde ensuite la plus grande entre celle-ci et celle des genres de ses passagers : en se donnant
+     * elle-même, la zone retrouve la sienne (limitée par la distance de vue, 128 blocs). Cette liste n'est lue pour elle que
+     * par le suivi des entités (personne ne monte dessus). Zone fermée : rien à voir, portée de Spigot.
+     */
+    @Override
+    public Iterable<net.minecraft.world.entity.Entity> getIndirectPassengers() {
+        return isOpen() ? soiMeme : super.getIndirectPassengers();
+    }
+
     public void setup(ServerPlayer owner, int durationTicks, int lifetimeTicks, float radius) {
         this.ownerId = owner.getUUID();
         this.lifetime = Math.max(20, lifetimeTicks);

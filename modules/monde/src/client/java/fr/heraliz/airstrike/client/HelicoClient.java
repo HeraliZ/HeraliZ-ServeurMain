@@ -183,6 +183,7 @@ public final class HelicoClient {
             s = new Suivi(id);
             SUIVIS.put(id, s);
             LISTE.add(s);
+            ModModels.prechaufferHelicoptere();
         }
         return s;
     }

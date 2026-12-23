@@ -42,8 +42,17 @@ public class TagMur extends Deco {
         return this.defaultBlockState().setValue(FACING, f.getAxis().isHorizontal() ? f : c.getHorizontalDirection().getOpposite());
     }
 
+    /**
+     * Change le dessin du tag : réservé au créatif, main vide, comme {@link TacheSang#use} (23/12, avant l'ouverture : tout
+     * joueur en survie changeait d'un clic droit, pour de bon et pour tout le monde, les tags posés sur la carte, et ne
+     * pouvait ni manger ni se soigner en les visant).
+     */
     @Override
     public InteractionResult use(BlockState s, Level l, BlockPos p, Player j, InteractionHand m, BlockHitResult r) {
+        if (!j.getAbilities().instabuild || !j.getItemInHand(m).isEmpty()) {
+            return InteractionResult.PASS;
+        }
+
         if (!l.isClientSide) {
             TagMur.Motif[] v = TagMur.Motif.values();
             l.setBlock(p, s.setValue(MOTIF, v[(s.getValue(MOTIF).ordinal() + 1) % v.length]), 3);

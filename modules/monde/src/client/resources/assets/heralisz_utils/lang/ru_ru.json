@@ -314,6 +314,7 @@
   "heralisz_utils.depart.recherche": "Поиск безопасной точки прибытия…",
   "heralisz_utils.depart.echec": "Сейчас нет безопасной точки прибытия: попробуй чуть позже (или сообщи администрации).",
   "heralisz_utils.depart.arrive": "Ты на карте. Удачи.",
+  "heralisz_utils.spawn.ferme": "На спавне двери и кнопки не работают.",
   "heralisz_utils.depart.annule_blesse": "Отправка отменена: тебя ранили.",
   "heralisz_utils.depart.borne_place": "Перед тобой нет места для терминала (%s).",
   "heralisz_utils.depart.borne_posee": "Терминал отправки установлен в %s, повёрнут к тебе.",

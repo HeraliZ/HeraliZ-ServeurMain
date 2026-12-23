@@ -1,6 +1,7 @@
 package fr.heralisz.utils.serveur.mixin;
 
 import fr.heraliz.vehicules.SortieVitesse;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.network.NetworkEvent;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -18,12 +19,19 @@ import org.ywzj.vehicle.network.message.ClientVehicleAction;
  * <p>Sur le message et non sur {@code AbstractVehicle} : un mixin sur cette classe empêchait le serveur de démarrer (banc du
  * 14/11 : Limitless Vehicle n'arrivait plus à charger ses véhicules). remap = false : classe d'ywzj, nom de la lambda tel
  * qu'il est dans son jar ; require = 0 et config non obligatoire : s'il change, rien ne plante (plus de limite de vitesse).
+ * <p>23/12 : une action (moteur, porte...) n'est acceptée que d'un joueur assis dans CE véhicule. Limitless Vehicle prend
+ * celle de n'importe qui pour n'importe quel véhicule du même monde : un jeu modifié coupait de loin le moteur des autres.
  */
 @Mixin(value = ClientVehicleAction.class, remap = false)
 public abstract class VehiculeMessageMixin {
-    @Inject(method = "lambda$onClientMessageReceived$0", at = @At("HEAD"), require = 0)
+    @Inject(method = "lambda$onClientMessageReceived$0", at = @At("HEAD"), require = 0, cancellable = true)
     private static void heralizVehicules$sortieVolontaire(NetworkEvent.Context contexte, ClientVehicleAction message,
             CallbackInfo ci) {
+        ServerPlayer joueur = contexte.getSender();
+        if (joueur != null && (joueur.getVehicle() == null || joueur.getVehicle().getId() != message.vehicleEntityId)) {
+            ci.cancel();
+            return;
+        }
         if (message.leaveVehicle && !SortieVitesse.permise(contexte.getSender())) message.leaveVehicle = false;
     }
 }
