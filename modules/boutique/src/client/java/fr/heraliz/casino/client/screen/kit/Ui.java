@@ -463,4 +463,31 @@ public final class Ui {
     public static String tempsJeu(long ticks) {
         return duree(ticks * 50L);
     }
+
+    // ------------------------------------------------------------------ en-tete commun (charte du 23/12)
+    /** Titre d'ecran : DM Sans gras 14, une seule police (celle du noyau) pour tous nos mods. */
+    public static final ResourceLocation TITRE = new ResourceLocation("heraliz_noyau", "ui_titre");
+    /** Cote de la croix de fermeture, en unites d'interface. */
+    public static final int CROIX = 14;
+
+    /** Titre d'un ecran : meme police, meme taille, meme couleur partout. */
+    public static void titre(GuiGraphics g, Font font, String texte, int x, int y) {
+        g.drawString(font, lit(texte, TITRE), x, y, argb(TEXT, 255), false);
+    }
+
+    /** Croix de fermeture ({@link #CROIX} de cote), la meme partout ; s'eclaire au survol. */
+    public static void croix(GuiGraphics g, Font font, int x, int y, boolean survol) {
+        soft(g, x, y, CROIX, CROIX, argb(0xFFFFFF, survol ? 30 : 10));
+        softOutline(g, x + 1, y + 1, CROIX - 2, CROIX - 2, argb(0xFFFFFF, survol ? 130 : 40));
+        Component c = lit("\u00D7", TITRE);
+        g.pose().pushPose();
+        g.pose().translate(x + CROIX / 2f - font.width(c) / 2f, y + CROIX / 2f - 5.15f, 0);
+        g.drawString(font, c, 0, 0, argb(survol ? 0xFFFFFF : MUTED, 255), false);
+        g.pose().popPose();
+    }
+
+    /** La souris est-elle sur la croix posee en (x, y) ? Un pixel de marge : facile a viser. */
+    public static boolean surCroix(double mx, double my, int x, int y) {
+        return mx >= x - 1 && mx < x + CROIX + 1 && my >= y - 1 && my < y + CROIX + 1;
+    }
 }
