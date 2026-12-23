@@ -203,6 +203,68 @@ public final class GlisseBiais {
         return new Glisse(new Vec3(r.x, y, r.z), tx, tz);
     }
 
+    /**
+     * Accroupi au bord d'un sol en biais (HeraliZ, 24/12) : Minecraft retient le joueur en retirant chaque axe tour à tour, ce
+     * qui l'arrêtait le long d'un bord penché dès qu'il poussait un peu vers le vide (jusqu'à 80 % plus lent). Il suit
+     * maintenant ce bord comme un bord droit, un coin de son corps toujours au-dessus du sol.
+     *
+     * @param porte  la boîte donnée (déjà descendue de {@code pas}) touche quelque chose : le joueur ne tomberait pas
+     * @param obtenu le pas laissé par Minecraft
+     * @return le pas le long du bord, ou null si celui de Minecraft est le bon
+     */
+    @Nullable
+    public static Vec3 retenir(Pieces pieces, java.util.function.Predicate<AABB> porte, AABB boite, Vec3 voulu, Vec3 obtenu, double pas) {
+        double dx = voulu.x;
+        double dz = voulu.z;
+        double hx = boite.getXsize() * 0.5;
+        double hz = boite.getZsize() * 0.5;
+        double cx = boite.minX + hx;
+        double cz = boite.minZ + hz;
+        // Minecraft avance parfois un peu plus vers le vide (jusqu'au bout d'une dent), puis ne bouge plus : à une dent près, le
+        // bord est le meilleur chemin
+        double mieux = obtenu.x * dx + obtenu.z * dz - PORTEE * Math.sqrt(dx * dx + dz * dz);
+        Vec3 out = null;
+        boolean essaye = false;
+        int y = Mth.floor(boite.minY - 0.01);
+        for (int x = Mth.floor(boite.minX); x <= Mth.floor(boite.maxX); x++) {
+            for (int z = Mth.floor(boite.minZ); z <= Mth.floor(boite.maxZ); z++) {
+                List<Occupant> l = pieces.dans(x, y, z);
+                for (int i = 0; l != null && i < l.size(); i++) {
+                    Occupant o = l.get(i);
+                    PieceKey key = o.key();
+                    double[] t = PieceGeometry.get(key, o.state(), o.variant()).biais();
+                    for (int k = 0; k < t.length; k += N) {
+                        if (Math.abs(key.origin().getY() + t[k + 8] * PX - boite.minY) > 0.02) continue;   // pas le sol où il est
+                        double nx = t[k + 4];
+                        double nz = t[k + 5];
+                        double a = dx * nx + dz * nz;
+                        double px = key.origin().getX() + t[k] * PX;
+                        double pz = key.origin().getZ() + t[k + 1] * PX;
+                        double d = (cx - px) * nx + (cz - pz) * nz - hx * Math.abs(nx) - hz * Math.abs(nz) + 1e-3;
+                        if (Math.abs(d) > PORTEE) continue;   // loin de ce bord, ou de l'autre côté (la pièce voisine)
+                        if (!essaye) {
+                            // le pas entier garde un appui : Minecraft le refusait parce qu'il essaie un axe à la fois
+                            if (porte.test(boite.move(dx, -pas, dz))) {
+                                return voulu;
+                            }
+                            essaye = true;
+                        }
+                        if (a <= 1e-9 || d + a <= 0) continue;   // ce pas ne sort pas de ce côté
+                        double m = -d - a;   // au ras du vrai bord (Minecraft laisse aller jusqu'au bout des dents, un pixel plus loin)
+                        double fx = dx + m * nx;
+                        double fz = dz + m * nz;
+                        double u = (cx + fx - Math.copySign(hx, nx) - px) * t[k + 2] + (cz + fz - Math.copySign(hz, nz) - pz) * t[k + 3];
+                        double g = fx * dx + fz * dz;
+                        if (g <= mieux || u < 0 || u > t[k + 6] * PX || !porte.test(boite.move(fx, -pas, fz))) continue;
+                        mieux = g;
+                        out = new Vec3(fx, voulu.y, fz);
+                    }
+                }
+            }
+        }
+        return out;
+    }
+
     /** Distance (blocs) du joueur centré en (x, z) au ras des dents du bord {@code k} ; négative : dans une dent. */
     private static double ecart(double[] b, int k, double x, double z, double hx, double hz) {
         double nx = b[k + 4];

@@ -8,7 +8,8 @@
     "EntityGlisseMixin",
     "FireBlockMixin",
     "FlowingFluidMixin",
-    "PlayerAccroupiMixin"
+    "PlayerAccroupiMixin",
+    "PlayerBordBiaisMixin"
   ],
   "injectors": {
     "defaultRequire": 0

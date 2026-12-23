@@ -47,6 +47,12 @@ public final class GlisseMonde implements GlisseBiais.Pieces, GlisseBiais.Pousse
         return GlisseBiais.corriger(m, m, p.getBoundingBox(), voulu, obtenu, auSol ? p.getStepHeight() : 0);
     }
 
+    /** Le pas d'un joueur accroupi au bord d'un sol en biais ({@link GlisseBiais#retenir}) ; null : celui de Minecraft est le bon. */
+    @Nullable
+    public static Vec3 retenir(Player p, Vec3 voulu, Vec3 obtenu) {
+        return GlisseBiais.retenir(new GlisseMonde(p, voulu), b -> !p.level().noCollision(p, b), p.getBoundingBox(), voulu, obtenu, p.maxUpStep());
+    }
+
     /** Le pas voulu par un joueur sur l'échelle d'une trappe, sans glisser de côté ({@link PieceSolids#tenirEchelle}) ; sinon le même. */
     public static Vec3 tenir(Player p, Vec3 voulu) {
         if (p.onGround() || voulu.x == 0 && voulu.z == 0) {
