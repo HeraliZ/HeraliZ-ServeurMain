@@ -1232,10 +1232,15 @@ public final class StructureService {
 
     /** Melee hit on a twig piece (Rust: twigs break by hand). */
     public static void meleeHit(ServerLevel level, ServerPlayer player, BlockPos pos, Vec3 hit, float strength) {
-        // HeraliZ: only C4 damage pieces, twigs do not break by hand either
-        if (!BuildConfig.twigMeleeDamage.get() || Heraliz.onlyC4()) return;
+        // HeraliZ: only C4 damage pieces, twigs do not break by hand either (but, if set so, those of a building that never
+        // had a tool cupboard : 23/12, comme dans Rust, éteint par défaut)
+        if (!BuildConfig.twigMeleeDamage.get() || Heraliz.onlyC4() && !BuildConfig.twigSansArmoire.get()) return;
         Piece p = pieceAt(level, pos, hit);
         if (p == null || p.tier != Tier.TWIG) return;
+        if (Heraliz.onlyC4()) {
+            Building b = buildingOf(level, p);
+            if (b == null || b.ownerGroup != null || claimOf(level, b) != null) return;
+        }
         int dmg = Math.max(1, Math.round(BuildConfig.twigMeleeHit.get() * Math.max(0.1F, strength)));
         level.playSound(null, pos, SoundEvents.WOOD_HIT, SoundSource.BLOCKS, 1.0F, 1.0F);
         damage(level, p, dmg, false);

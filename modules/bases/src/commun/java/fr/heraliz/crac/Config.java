@@ -112,6 +112,9 @@ public class Config {
         .defineInRange("perPieceArmored", 1, 0, 100000);
     public static final IntValue upkeepSlotCapacity = BUILDER.comment("Max items stockpiled per upkeep slot. Withdrawals are limited to one stack at a time.")
         .defineInRange("slotCapacity", 2000, 64, 100000);
+    public static final BooleanValue upkeepBrackets = BUILDER.comment("HeraliZ (23/12), as in Rust: big bases pay more per piece (the first 15 pieces x1, the next 50 x1.5, the next 125 x2,",
+            "the rest x3.33). To turn on with a bigger slotCapacity (10000) and after telling the players.")
+        .define("rustBrackets", false);
 
     static {
         BUILDER.pop();

@@ -94,6 +94,9 @@
 	#Max items stockpiled per upkeep slot. Withdrawals are limited to one stack at a time.
 	#Range: 64 ~ 100000
 	slotCapacity = 2000
+	#HeraliZ (23/12), as in Rust: big bases pay more per piece (the first 15 pieces x1, the next 50 x1.5, the next 125 x2,
+	#the rest x3.33). To turn on with a bigger slotCapacity (10000) and after telling the players.
+	rustBrackets = false
 
 #Placable blocks (vanilla blocks with HP) placed and picked up in adventure mode.
 [placables]

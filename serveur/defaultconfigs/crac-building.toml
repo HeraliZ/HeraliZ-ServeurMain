@@ -39,6 +39,9 @@
 	#HP removed by one full-strength melee hit on a twig piece.
 	#Range: 1 ~ 1000
 	meleeHit = 3
+	#HeraliZ (23/12), as in Rust: even when only C4 damages bases, the twigs of a building that never had a tool
+	#cupboard break by hand. To turn on together with a higher rules.maxPiecesWithoutClaim (15).
+	handBreakBeforeClaim = false
 
 #Health per tier, multiplied by the piece multiplier below.
 [health]

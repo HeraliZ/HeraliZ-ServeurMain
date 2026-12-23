@@ -26,6 +26,7 @@ public final class BuildConfig {
     public static final DoubleValue upgradeReach;
     public static final BooleanValue twigMeleeDamage;
     public static final IntValue twigMeleeHit;
+    public static final BooleanValue twigSansArmoire;
     public static final IntValue repairPercent;
     public static final DoubleValue repairSeconds;
     public static final BooleanValue repairBlockedDuringRaid;
@@ -67,6 +68,9 @@ public final class BuildConfig {
         b.comment("Twig pieces can be broken by hand, like in Rust.").push("twig");
         twigMeleeDamage = b.define("meleeDamage", true);
         twigMeleeHit = b.comment("HP removed by one full-strength melee hit on a twig piece.").defineInRange("meleeHit", 3, 1, 1000);
+        twigSansArmoire = b.comment("HeraliZ (23/12), as in Rust: even when only C4 damages bases, the twigs of a building that never had a tool",
+                "cupboard break by hand. To turn on together with a higher rules.maxPiecesWithoutClaim (15).")
+            .define("handBreakBeforeClaim", false);
         b.pop();
 
         b.comment("Health per tier, multiplied by the piece multiplier below.").push("health");
