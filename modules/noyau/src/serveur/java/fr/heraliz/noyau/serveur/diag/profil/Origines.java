@@ -95,6 +95,7 @@ public final class Origines {
             {"fr.heraliz.clashwar", "clashwar · heraliz_clashwar", "NOUS", "clashwar"},
             {"fr.heraliz.evenements", "evenements · heraliz_evenements", "NOUS", "evenements"},
             {"fr.heraliz.quetes", "pnj · heraliz_quetes", "NOUS", "pnj"},
+            {"fr.heraliz.recolte", "recolte · heraliz_recolte", "NOUS", "recolte"},
             {"fr.heraliz.grades", "boutique · heraliz_grades", "NOUS", "boutique"},
             {"fr.heraliz.casino", "boutique · heralizcasino", "NOUS", "boutique"},
             {"fr.heraliz.crates", "boutique · heralizcrates", "NOUS", "boutique"},

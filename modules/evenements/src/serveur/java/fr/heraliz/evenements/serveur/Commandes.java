@@ -75,8 +75,14 @@ public final class Commandes {
         }
     }
 
+    /**
+     * Réponse d'une commande. 23/12 (audit avant ouverture) : à un joueur, par un message direct. La règle
+     * {@code sendCommandFeedback} est à false sur nos mondes : {@code sendSuccess} n'affichait rien à un joueur sans droits, et
+     * {@code /event} (ouverte à tous) restait muette.
+     */
     private static void ok(CommandSourceStack s, Component c) {
-        s.sendSuccess(() -> c, false);
+        if (s.getEntity() instanceof net.minecraft.server.level.ServerPlayer p) p.sendSystemMessage(c);
+        else s.sendSuccess(() -> c, false);
     }
 
     private static int echec(CommandSourceStack s, String texte) {
