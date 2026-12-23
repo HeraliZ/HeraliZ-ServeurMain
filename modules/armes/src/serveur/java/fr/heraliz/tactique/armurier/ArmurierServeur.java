@@ -398,6 +398,16 @@ public final class ArmurierServeur {
          }
          s.sendSuccess(() -> Component.translatableWithFallback("heraliz_tactique.armurier.degats_relus",
             "Dégâts des armes relus : %s arme(s) réglée(s), renvoyés aux joueurs connectés.", String.valueOf(n)), true);
+         // balles jugées là où le tireur voit sa cible (23/12) : coupées ou réglées sans redémarrer
+         if (!fr.heraliz.tactique.serveur.HistoriqueCorpsServeur.relire()) {
+            s.sendFailure(Component.translatableWithFallback("heraliz_tactique.armurier.balles_illisible",
+               "Réglages [balles] illisibles : ceux d'avant restent."));
+            return 1;
+         }
+         String vues = String.valueOf(fr.heralisz.tactical.config.ServerConfig.BALLES_PLACES_VUES.get());
+         String retard = String.valueOf(fr.heralisz.tactical.config.ServerConfig.BALLES_RETARD_IMAGE.get());
+         s.sendSuccess(() -> Component.translatableWithFallback("heraliz_tactique.armurier.balles_relues",
+            "Balles : places_vues = %s, retard_image_ms = %s.", vues, retard), true);
          return 1;
       });
    }

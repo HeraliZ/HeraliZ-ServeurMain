@@ -46,7 +46,7 @@
 	TargetSoundDistance = 512
 	#DEV: Server hitbox offset (If the hitbox is ahead, fill in a negative number)
 	#Range: -1.7976931348623157E308 ~ 1.7976931348623157E308
-	ServerHitboxOffset = 3.0
+	ServerHitboxOffset = 2.0
 	#Server hitbox latency fix
 	ServerHitboxLatencyFix = true
 	#The maximum latency (in milliseconds) for the server hitbox latency fix saved

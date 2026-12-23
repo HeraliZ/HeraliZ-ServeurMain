@@ -38,6 +38,11 @@ public final class RamperSansArme {
    private static final ResourceLocation GESTES = new ResourceLocation("tacz", "rifle_default.player_animation");
    /** Au-dessus des couches de TaCZ et de la mêlée de LR (40 à 42) : de toute façon arrêtées sans arme et allongé. */
    private static final int PRIORITE = 45;
+   /**
+    * Au-dessus des quatre couches de TaCZ (93 à 96, InnerThirdPersonManager) : à 50, le corps droit ne servait que sans arme ;
+    * arme en main, TaCZ reprenait le torse et la jambe pliée, et la hitbox (corps droit) était à côté de l'image (23/12).
+    */
+   private static final int PRIORITE_CORPS = 97;
    /** Fondu entre deux gestes et à l'entrée / la sortie, en ticks. */
    private static final int FONDU = 4;
    /** Vitesse des jambes (walkAnimation) pour passer à « lie_move », et pour revenir à « lie » (écart : pas de va-et-vient). */
@@ -54,7 +59,7 @@ public final class RamperSansArme {
    private static void enregistrer() {
       PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(COUCHE, PRIORITE, joueur -> new ModifierLayer<>());
       // torse et jambes droits par-dessus tout, avec ou sans arme (CorpsAllonge)
-      PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(CORPS, PRIORITE + 5, CorpsAllonge::new);
+      PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(CORPS, PRIORITE_CORPS, CorpsAllonge::new);
    }
 
    private static void tick(TickEvent.ClientTickEvent e) {

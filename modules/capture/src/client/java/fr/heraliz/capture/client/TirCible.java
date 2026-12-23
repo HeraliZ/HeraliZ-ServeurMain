@@ -149,7 +149,9 @@ final class TirCible {
         Vec3 v = new Vec3(c.getX() - c.xo, c.getY() - c.yo, c.getZ() - c.zo);
         // demi-tour : la vitesse lissée repart du nouveau sens
         vitesse = v.x * vitesse.x < 0 ? v : vitesse.scale(0.7).add(v.scale(0.3));
-        viser(mc, mc.getFrameTime());
+        // l'image que le joueur vient de voir : fin du tick d'avant (partiel 1). mc.getFrameTime() est déjà celui de l'image
+        // SUIVANTE : avec les places du tick d'avant, la visée partait jusqu'à un tick en retard (0,17 à 0,25 bloc sur un coureur)
+        viser(mc, 1.0F);
         visee.setDown(true);
         boolean droit = c.getX() > de + 3 && c.getX() < a - 3;
         if (phase < 0) {

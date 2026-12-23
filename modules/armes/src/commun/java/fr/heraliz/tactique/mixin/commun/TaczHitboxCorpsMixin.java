@@ -5,6 +5,7 @@ import com.tacz.guns.entity.EntityKineticBullet;
 import com.tacz.guns.util.EntityUtil;
 import com.tacz.guns.util.HitboxHelper;
 import com.tacz.guns.util.block.BlockRayTrace;
+import fr.heraliz.tactique.hitbox.HistoriqueCorps;
 import fr.heraliz.tactique.hitbox.HitboxCorps;
 import java.util.List;
 import net.minecraft.server.level.ServerPlayer;
@@ -52,6 +53,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * touché et le corps (milieu de la place du joueur, à la hauteur du point) : seul ce qui est du même côté que le corps
  * compte. Un bras qui dépasse d'une ouverture (porte ouverte, fenêtre, coin de mur) reste touché.
  * <p>
+ * 23/12 (« les balles touchent bien ») : pour un joueur visé par un joueur, la place et la pose ne sont plus celles que TaCZ
+ * devine à partir de sa vitesse, mais celles que le tireur voyait ({@link HistoriqueCorps}, vraies places gardées tick par
+ * tick). Le calcul de TaCZ reste pour le train, pour un tireur qui n'est pas un joueur et si le réglage est coupé.
+ * <p>
  * Cible : EntityUtil de TaCZ 1.1.8 (getHitResult : null = manqué ; findEntityOnPath / findEntitiesOnPath : recherche des
  * entités). Seul le serveur décide. Noms de TaCZ : remap = false. require = 0 : si TaCZ change ces fonctions, son calcul
  * revient, rien ne plante.
@@ -64,9 +69,12 @@ public abstract class TaczHitboxCorpsMixin {
    /** Plus vite qu'un joueur à pied (sprint 0,28, saut en courant jusqu'à 0,5 bloc par tick), en blocs par tick. */
    @Unique
    private static final double HERALIZ$VITESSE_MAX = 0.6D;
-   /** Ticks de recul de TaCZ en plus du ping : position gardée du tick d'avant, décalage ServerHitboxOffset - 5 (-2). */
+   /** Ticks de recul de TaCZ en plus du ping : position gardée du tick d'avant, décalage ServerHitboxOffset - 5 (-2 à -3,5). */
    @Unique
-   private static final int HERALIZ$RECUL_TACZ = 3;
+   private static final int HERALIZ$RECUL_TACZ = 5;
+   /** Véhicule lancé (blocs par tick) : ses passagers sont cherchés là où le tireur les voyait. */
+   @Unique
+   private static final double HERALIZ$VITESSE_VUE = 0.8D;
    /** Rayon de recherche maximal (TaCZ garde au plus 1 s de positions). */
    @Unique
    private static final double HERALIZ$RECHERCHE_MAX = 16.0D;
@@ -108,6 +116,10 @@ public abstract class TaczHitboxCorpsMixin {
    /** Recul de la place corrigée par TaCZ (ping du tireur + 3 ticks) à la vitesse d'un joueur, plus une marge. */
    @Unique
    private static double heraliz$rayonRecherche(Entity tireur) {
+      int recul = HistoriqueCorps.recul(tireur);
+      if (recul >= 0) {
+         return Math.min(HERALIZ$RECHERCHE_MAX, 0.5D + recul / 50.0D * HERALIZ$VITESSE_VUE);
+      }
       int ticks = 0;
       if (tireur instanceof ServerPlayer sp && OtherConfig.SERVER_HITBOX_LATENCY_FIX.get()) {
          ticks = Mth.clamp(Mth.floor(sp.latency / 1000.0D * 20.0D + 0.5D), 0, 20);
@@ -126,6 +138,11 @@ public abstract class TaczHitboxCorpsMixin {
          return;
       }
       Entity tireur = balle.getOwner();
+      HistoriqueCorps.Vue vue = HistoriqueCorps.vue(cible, tireur, heraliz$fraction(joueur, de, a));
+      if (vue != null) {
+         cir.setReturnValue(heraliz$corpsVu(balle, joueur, vue, de, a));
+         return;
+      }
       AABB boite = HitboxHelper.getFixedBoundingBox(cible, tireur);
       // tri rapide : les morceaux ne sortent jamais de la boîte de TaCZ agrandie de cette marge (bras tendus devant avec
       // une arme ; allongé ou à terre : corps couché sur près d'un bloc de chaque côté ; assis : jambes devant)
@@ -154,7 +171,7 @@ public abstract class TaczHitboxCorpsMixin {
          double k = essais == 1 ? 0.5D : i * 0.5D;
          Vec3 pieds = new Vec3(Mth.lerp(k, x0, x1), Mth.lerp(k, y0, y1), Mth.lerp(k, z0, z1));
          HitboxCorps.Touche t = HitboxCorps.toucher(HitboxCorps.morceaux(joueur, pieds, 1.0F), de, a);
-         if (t != null && heraliz$derriereUnMur(balle, joueur, pieds, de.add(a.subtract(de).scale(t.t())))) {
+         if (t != null && heraliz$derriereUnMur(balle, joueur, pieds, joueur.getBbHeight(), de.add(a.subtract(de).scale(t.t())))) {
             t = null;   // morceau qui dépasse d'une porte ou d'un mur, corps de l'autre côté
          }
          if (t != null && (meilleure == null || t.t() < meilleure.t())) {
@@ -165,13 +182,52 @@ public abstract class TaczHitboxCorpsMixin {
          : new EntityKineticBullet.EntityResult(cible, de.add(a.subtract(de).scale(meilleure.t())), meilleure.morceau().tete()));
    }
 
+   /** Part du trajet de ce tick (0 à 1) que la balle a faite en arrivant à la hauteur de la cible. */
+   @Unique
+   private static double heraliz$fraction(Player cible, Vec3 de, Vec3 a) {
+      double x = a.x - de.x, y = a.y - de.y, z = a.z - de.z;
+      double l2 = x * x + y * y + z * z;
+      return l2 < 1.0E-6D ? 0.5D
+         : Mth.clamp(((cible.getX() - de.x) * x + (cible.getY() + 0.9D - de.y) * y + (cible.getZ() - de.z) * z) / l2, 0.0D, 1.0D);
+   }
+
    /**
-    * Un bloc solide pour une balle est-il entre le point touché et le corps du joueur (milieu de sa place {@code pieds}, à la
-    * hauteur du point, ramenée dans sa taille) ? Un seul rayon, seulement quand un morceau est touché.
+    * La balle contre le joueur tel que le tireur le voyait : le corps, dans la pose d'alors, essayé un peu avant, au moment et
+    * un peu après (la touche la plus proche du tireur compte ; un seul essai s'il ne bougeait pas).
     */
    @Unique
-   private static boolean heraliz$derriereUnMur(Projectile balle, Player joueur, Vec3 pieds, Vec3 point) {
-      double haut = joueur.getBbHeight();
+   private static EntityKineticBullet.EntityResult heraliz$corpsVu(Projectile balle, Player joueur, HistoriqueCorps.Vue v, Vec3 de, Vec3 a) {
+      // tri rapide : aucun morceau ne sort de cette boîte (bras et jambes 0,7 bloc du milieu ; couché 1,8 ; assis 1,2)
+      double marge = v.pose == Pose.SWIMMING ? 2.0D : joueur.isPassenger() ? 1.4D : 1.1D;
+      AABB large = new AABB(Math.min(v.x0, v.x1) - marge, Math.min(v.y0, v.y1) - 0.8D, Math.min(v.z0, v.z1) - marge,
+         Math.max(v.x0, v.x1) + marge, Math.max(v.y0, v.y1) + 2.6D, Math.max(v.z0, v.z1) + marge);
+      if (!large.contains(de) && large.clip(de, a).isEmpty()) {
+         return null;
+      }
+      // le corps ne change pas d'un essai à l'autre : posé une fois à l'origine, c'est la balle qui est décalée
+      List<HitboxCorps.Morceau> corps = HitboxCorps.morceaux(joueur, Vec3.ZERO, 1.0F, v.pose, v.nage, v.marche);
+      double haut = joueur.getDimensions(v.pose).height;
+      int essais = Math.abs(v.x1 - v.x0) + Math.abs(v.y1 - v.y0) + Math.abs(v.z1 - v.z0) < 0.02D ? 1 : 3;
+      HitboxCorps.Touche meilleure = null;
+      for (int i = 0; i < essais; i++) {
+         double k = essais == 1 ? 0.5D : i * 0.5D;
+         Vec3 pieds = new Vec3(Mth.lerp(k, v.x0, v.x1), Mth.lerp(k, v.y0, v.y1), Mth.lerp(k, v.z0, v.z1));
+         HitboxCorps.Touche t = HitboxCorps.toucher(corps, de.subtract(pieds), a.subtract(pieds));
+         if (t != null && (meilleure == null || t.t() < meilleure.t())
+            && !heraliz$derriereUnMur(balle, joueur, pieds, haut, de.add(a.subtract(de).scale(t.t())))) {
+            meilleure = t;
+         }
+      }
+      return meilleure == null ? null
+         : new EntityKineticBullet.EntityResult(joueur, de.add(a.subtract(de).scale(meilleure.t())), meilleure.morceau().tete());
+   }
+
+   /**
+    * Un bloc solide pour une balle est-il entre le point touché et le corps du joueur (milieu de sa place {@code pieds}, à la
+    * hauteur du point, ramenée dans sa taille {@code haut}) ? Un seul rayon, seulement quand un morceau est touché.
+    */
+   @Unique
+   private static boolean heraliz$derriereUnMur(Projectile balle, Player joueur, Vec3 pieds, double haut, Vec3 point) {
       Vec3 corps = new Vec3(pieds.x, Mth.clamp(point.y, pieds.y + 0.1D, pieds.y + Math.max(0.2D, haut - 0.1D)), pieds.z);
       double d2 = corps.distanceToSqr(point);
       if (d2 < 1.0E-4D) {

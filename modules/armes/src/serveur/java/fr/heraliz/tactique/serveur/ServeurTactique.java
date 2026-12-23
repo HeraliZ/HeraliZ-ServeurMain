@@ -30,6 +30,7 @@ public final class ServeurTactique implements Partie {
       JambeCasseeServeur.brancher();
       // balles de TaCZ : toujours actives pour Spigot, retirées dès qu'elles ne tournent plus (01/11)
       BallesEnVol.brancher();
+      HistoriqueCorpsServeur.brancher();
       // portée des armes de corps à corps vérifiée à chaque coup porté, couteaux et batte à 2 blocs (04/11)
       PorteeMeleeServeur.brancher();
       // feu du molotov au nom de son lanceur, balles incendiaires (3 s de feu, un tic par balle) : audit du 15/11
