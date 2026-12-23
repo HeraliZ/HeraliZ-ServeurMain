@@ -62,7 +62,7 @@
   "heraliz_emote.config.unit_seconds": "s",
   "heraliz_emote.refused.locked": "Emote à débloquer dans la caisse des emotes",
   "heraliz_emote.no_weapon": "Pas d'arme après une emote (encore %s s)",
-  "heraliz_emote.menu.locked_btn": "À débloquer dans la caisse des emotes",
+  "heraliz_emote.menu.locked_btn": "À débloquer en caisse",
   "heraliz_emote.menu.locked_tip": "À débloquer dans la caisse des emotes",
   "heraliz_emote.cmd.tout": "%s : %s emote(s) débloquée(s)",
   "heraliz_emote.cmd.complet": "%s a déjà toutes les emotes",
