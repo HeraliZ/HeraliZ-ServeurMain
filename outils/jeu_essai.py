@@ -155,6 +155,17 @@ def lire_script(chemin):
     return s
 
 
+def pack_visuel(pack, lots):
+    """Textures proposées au propriétaire (maquettes/visuel_23dec) réunies dans un pack d'essai, choisi en jeu par l'étape
+    {"packs": ["file/visuel"]} : les vues avant et après se font dans la même partie, au même endroit et à la même heure."""
+    base = RACINE / "maquettes" / "visuel_23dec" / "textures_proposees"
+    shutil.rmtree(pack, ignore_errors=True)
+    for lot in lots:
+        shutil.copytree(base / Path(lot).name / "assets", pack / "assets", dirs_exist_ok=True)
+    (pack / "pack.mcmeta").write_text('{"pack": {"pack_format": 15, "description": "essai"}}', encoding="utf-8")
+    dire("pack d'essai « visuel » : %s, %d fichiers" % (", ".join(lots), sum(f.is_file() for f in pack.rglob("*"))))
+
+
 def dossier_de_jeu(jeu, script, serveur, vue=None):
     """Dossier du client : exactement ce que donne le launcher (mods joueurs, gunpacks), plus HeraliZ Capture et le script."""
     mods = jeu / "mods"
@@ -175,6 +186,8 @@ def dossier_de_jeu(jeu, script, serveur, vue=None):
     essai = RACINE / "outils" / "capture" / "packs"
     if essai.is_dir():
         shutil.copytree(essai, jeu / "resourcepacks", dirs_exist_ok=True)
+    if script.get("options", {}).get("textures"):
+        pack_visuel(jeu / "resourcepacks" / "visuel", script["options"]["textures"])
     options = dict(OPTIONS, **({"renderDistance": str(vue)} if vue else {}))
     (jeu / "options.txt").write_text("".join("%s:%s\n" % kv for kv in options.items()), encoding="utf-8")
     (jeu / "capture").mkdir(exist_ok=True)
