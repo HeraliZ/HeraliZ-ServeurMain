@@ -4,12 +4,14 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.logging.LogUtils;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.screens.DisconnectedScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.core.BlockPos;
@@ -24,6 +26,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.client.event.ClientChatReceivedEvent;
 import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.fml.util.ObfuscationReflectionHelper;
 import net.minecraftforge.registries.ForgeRegistries;
 import org.slf4j.Logger;
 
@@ -43,7 +46,8 @@ import java.util.concurrent.CompletableFuture;
  * <ul>
  *     <li>{@code {"commande": "boutique"}} : commande envoyée au serveur (sans « / ») ; {@code {"chat": "texte"}} ;</li>
  *     <li>{@code {"touche": "key.heraliz_quetes.journal"}} : un appui sur une touche des options ;
- *     {@code {"maintenir": "key.use", "ticks": 40}} : touche tenue ;</li>
+ *     {@code {"maintenir": "key.use", "ticks": 40}} : touche tenue ; {@code {"appui": "key.tacz.reload.desc", "ticks": 2}} :
+ *     vrai appui du clavier ou de la souris (événements d'entrée compris : TaCZ, voix, roues) ;</li>
  *     <li>{@code {"ecran": "classe.Complete"}} : écran ouvert chez le joueur (constructeur sans argument ou avec l'écran
  *     parent) ;</li>
  *     <li>{@code {"entite": "heraliz_quetes:pnj", "nom": "Mila"}} : clic droit sur l'entité de ce type la plus proche (8 blocs,
@@ -61,7 +65,10 @@ import java.util.concurrent.CompletableFuture;
  *     ressources ajoutés (liste vide : ceux de départ) ; {@code {"vise": "nom"}} : ce que vise le joueur ; {@code {"lire":
  *     [x, y, z]}} : bloc vu par le joueur à cet endroit ; {@code {"ips": "nom"}} : images par seconde ;
  *     {@code {"widgets": true}} : boutons et champs de l'écran ouvert dans le journal ; {@code {"bouton": "Créer"}} : clic sur
- *     le bouton qui porte ce texte ; {@code {"champ": 0, "valeur": "TST"}} : texte tapé dans le n-ième champ de saisie ;</li>
+ *     le bouton qui porte ce texte ; {@code {"champ": 0, "valeur": "TST"}} : texte tapé dans le n-ième champ de saisie ;
+ *     {@code {"profil_cpu": "nom", "secondes": 30}} : où passe le temps du fil de rendu ({@link Profileur}) ;
+ *     {@code {"tir_cible": "HzBot001", ...}} : tirs réels sur un joueur qui court, touches comptées ({@link TirCible}) ;
+ *     {@code {"reseau": [60, 5]}} : ping simulé entre le jeu et le serveur ;</li>
  *     <li>{@code {"capture": "nom"}} : image {@code screenshots/nom.png} et une ligne dans {@code capture/journal.txt} (classe
  *     de l'écran ouvert) ; {@code {"fermer": true}} ; {@code {"fin": true}} : le jeu se ferme.</li>
  * </ul>
@@ -76,14 +83,26 @@ final class Script {
     private static int index, attente, depart = 200, dansLeMonde;
     private static final List<KeyMapping> tenues = new ArrayList<>();
     private static int tenueTicks;
+    /** Vrais appuis en cours (étape « appui ») : touche ou bouton de souris, ticks restants. */
+    private static final List<InputConstants.Key> appuis = new ArrayList<>();
+    private static int appuiTicks;
+    private static java.lang.reflect.Method souris;
     private static String ecranAttendu;
     private static CompletableFuture<Void> rechargement;
     private static List<String> packsDepart;
+    private static boolean tirs;
 
     static void tick(TickEvent.ClientTickEvent e) {
         if (e.phase != TickEvent.Phase.END) return;
         Minecraft mc = Minecraft.getInstance();
         if (!charge) charger(mc);
+        if (etapes != null && index < etapes.size() && mc.level == null && mc.screen instanceof DisconnectedScreen d) {
+            // mis dehors par le serveur (23/12) : la raison dans le journal, et le jeu se ferme au lieu d'attendre pour rien
+            index = etapes.size();
+            journal(mc, "deconnecte> " + d.getNarrationMessage().getString().replace('\n', ' '));
+            mc.stop();
+            return;
+        }
         if (etapes == null || index >= etapes.size() || mc.player == null || mc.level == null) return;
         if (++dansLeMonde < depart) return;
         if (rechargement != null) {
@@ -95,6 +114,7 @@ final class Script {
             for (KeyMapping k : tenues) k.setDown(false);
             tenues.clear();
         }
+        if (!appuis.isEmpty() && --appuiTicks <= 0) relacher(mc);
         if (ecranAttendu != null) {
             boolean ok = mc.screen != null && mc.screen.getClass().getSimpleName().contains(ecranAttendu);
             if (!ok && attente-- > 0) return;
@@ -106,6 +126,8 @@ final class Script {
             attente--;
             return;
         }
+        if (tirs && TirCible.actif()) return;   // essai de tir en cours (étape « tir_cible »)
+        tirs = false;
         JsonObject o = etapes.get(index++);
         try {
             jouer(mc, o);
@@ -166,6 +188,8 @@ final class Script {
                 tenues.add(k);
             }
             tenueTicks = o.has("ticks") ? o.get("ticks").getAsInt() : 20;
+        } else if (o.has("appui")) {
+            appui(mc, o.get("appui"), o.has("ticks") ? o.get("ticks").getAsInt() : 2);
         } else if (o.has("position")) {
             // {"position": "nom"} : position, pose et appui au sol du joueur dans le journal
             journal(mc, String.format(Locale.ROOT, "position %s : %.3f %.3f %.3f pose=%s sol=%s accroupi=%s", o.get("position").getAsString(),
@@ -226,6 +250,16 @@ final class Script {
             BlockPos ici = mc.player.blockPosition();
             BlockPos p = new BlockPos(coord(a.get(0), ici.getX()), coord(a.get(1), ici.getY()), coord(a.get(2), ici.getZ()));
             journal(mc, "bloc " + p.toShortString() + " : " + mc.level.getBlockState(p));
+        } else if (o.has("profil_cpu")) {
+            // le script continue pendant la mesure (faire suivre d'une attente)
+            new Profileur(mc.gameDirectory.toPath().resolve("capture"), o.get("profil_cpu").getAsString(), o.has("secondes") ? o.get("secondes").getAsInt() : 30).start();
+        } else if (o.has("tir_cible")) {
+            tirs = true;
+            TirCible.lancer(mc, o, l -> journal(mc, l));
+        } else if (o.has("reseau")) {
+            // {"reseau": [60, 5]} : ping simulé et irrégularité (ms), réglés par outils/jeu_essai.py, qui lit cette ligne
+            JsonArray a = o.getAsJsonArray("reseau");
+            journal(mc, "reseau> " + a.get(0).getAsInt() + " " + (a.size() > 1 ? a.get(1).getAsInt() : 0));
         } else if (o.has("bouton")) {
             bouton(mc, o.get("bouton").getAsString());
         } else if (o.has("champ")) {
@@ -244,6 +278,51 @@ final class Script {
         } else if (o.has("fin")) {
             journal(mc, "fin du script");
             mc.stop();
+        }
+    }
+
+    /**
+     * Vrai appui, comme avec le clavier ou la souris : passe par les événements d'entrée de Forge (TaCZ, voix, roues… ne
+     * regardent pas l'état des touches de Minecraft) ; relâché après {@code ticks}. Une touche ou plusieurs.
+     */
+    private static void appui(Minecraft mc, JsonElement noms, int ticks) {
+        relacher(mc);
+        List<String> l = new ArrayList<>();
+        if (noms.isJsonArray()) for (JsonElement el : noms.getAsJsonArray()) l.add(el.getAsString());
+        else l.add(noms.getAsString());
+        for (String n : l) {
+            KeyMapping k = touche(mc, n);
+            if (k == null || k.isUnbound()) {
+                journal(mc, "touche inconnue ou sans réglage : " + n);
+                continue;
+            }
+            appuis.add(k.getKey());
+            entree(mc, k.getKey(), 1);
+        }
+        appuiTicks = ticks;
+    }
+
+    private static void relacher(Minecraft mc) {
+        for (InputConstants.Key k : appuis) entree(mc, k, 0);
+        appuis.clear();
+    }
+
+    /** {@code action} de GLFW : 1 enfoncé, 0 relâché. */
+    private static void entree(Minecraft mc, InputConstants.Key k, int action) {
+        long fenetre = mc.getWindow().getWindow();
+        if (k.getType() != InputConstants.Type.MOUSE) {
+            mc.keyboardHandler.keyPress(fenetre, k.getValue(), 0, action, 0);
+            return;
+        }
+        try {
+            if (souris == null) {
+                // MouseHandler.onPress(fenêtre, bouton, action, modificateurs), privé
+                souris = ObfuscationReflectionHelper.findMethod(net.minecraft.client.MouseHandler.class, "m_91530_",
+                    long.class, int.class, int.class, int.class);
+            }
+            souris.invoke(mc.mouseHandler, fenetre, k.getValue(), action, 0);
+        } catch (ReflectiveOperationException | RuntimeException ex) {
+            journal(mc, "clic de souris impossible : " + ex);
         }
     }
 

@@ -1,0 +1,884 @@
+{
+ "_lisez_moi": [
+  "Essai de tir automatique (23/12) : les balles touchent-elles un joueur qui court, là où le tireur le voit ? Monde plat, faux joueur du banc (/bots cible), vraie AK-47, visée parfaite, ping simulé. Résultat : tableau « tirs » du journal et du résumé de la tâche (outils/jeu_essai.py, workflow « Vrai jeu automatique »)."
+ ],
+ "options": {
+  "monde": "plat",
+  "banc": true,
+  "reseau": true,
+  "taille": "640x360",
+  "vue": 8
+ },
+ "depart": 200,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "gamerule doMobSpawning false"
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "weather clear"
+  },
+  {
+   "console": "gamemode survival @j"
+  },
+  {
+   "console": "effect give @j minecraft:resistance infinite 4 true"
+  },
+  {
+   "console": "effect give @j minecraft:saturation infinite 4 true"
+  },
+  {
+   "console": "clear @j"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 200.5 -60 200.5 0 0"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "console": "execute as @e[type=!minecraft:player] at @s run kill @s"
+  },
+  {
+   "case": 0
+  },
+  {
+   "reseau": [
+    0,
+    0
+   ]
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "console": "bots cible ping @j 0"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 190.5 -60 215.5 run bots cible 20 immobile true 0"
+  },
+  {
+   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:ak47\",GunCurrentAmmoCount:900,GunFireMode:\"AUTO\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "tir_cible": "HzBot001",
+   "nom": "15 m, immobile, ping 0",
+   "de": 190.5,
+   "a": 210.5,
+   "tirs": 30,
+   "hauteur": 1.1,
+   "decalages": [
+    0.0
+   ],
+   "image": "15_m_immobile_ping_0"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 190.5 -60 240.5 run bots cible 20 immobile true 0"
+  },
+  {
+   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:ak47\",GunCurrentAmmoCount:900,GunFireMode:\"AUTO\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "tir_cible": "HzBot001",
+   "nom": "40 m, immobile, ping 0",
+   "de": 190.5,
+   "a": 210.5,
+   "tirs": 30,
+   "hauteur": 1.1,
+   "decalages": [
+    0.0
+   ]
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 190.5 -60 280.5 run bots cible 20 immobile true 0"
+  },
+  {
+   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:ak47\",GunCurrentAmmoCount:900,GunFireMode:\"AUTO\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "tir_cible": "HzBot001",
+   "nom": "80 m, immobile, ping 0",
+   "de": 190.5,
+   "a": 210.5,
+   "tirs": 30,
+   "hauteur": 1.1,
+   "decalages": [
+    0.0
+   ],
+   "image": "80_m_immobile_ping_0"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 190.5 -60 215.5 run bots cible 20 course false 0"
+  },
+  {
+   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:ak47\",GunCurrentAmmoCount:900,GunFireMode:\"AUTO\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "tir_cible": "HzBot001",
+   "nom": "15 m, course de profil, ping 0",
+   "de": 190.5,
+   "a": 210.5,
+   "tirs": 12,
+   "hauteur": 1.1,
+   "decalages": [
+    -0.8,
+    -0.6,
+    -0.4,
+    -0.2,
+    0.0,
+    0.2,
+    0.4,
+    0.6,
+    0.8
+   ]
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 190.5 -60 215.5 run bots cible 20 course true 0"
+  },
+  {
+   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:ak47\",GunCurrentAmmoCount:900,GunFireMode:\"AUTO\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "tir_cible": "HzBot001",
+   "nom": "15 m, course de face, ping 0",
+   "de": 190.5,
+   "a": 210.5,
+   "tirs": 12,
+   "hauteur": 1.1,
+   "decalages": [
+    -0.8,
+    -0.6,
+    -0.4,
+    -0.2,
+    0.0,
+    0.2,
+    0.4,
+    0.6,
+    0.8
+   ]
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 190.5 -60 240.5 run bots cible 20 course false 0"
+  },
+  {
+   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:ak47\",GunCurrentAmmoCount:900,GunFireMode:\"AUTO\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "tir_cible": "HzBot001",
+   "nom": "40 m, course de profil, ping 0",
+   "de": 190.5,
+   "a": 210.5,
+   "tirs": 12,
+   "hauteur": 1.1,
+   "decalages": [
+    -0.8,
+    -0.6,
+    -0.4,
+    -0.2,
+    0.0,
+    0.2,
+    0.4,
+    0.6,
+    0.8
+   ]
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 190.5 -60 240.5 run bots cible 20 course true 0"
+  },
+  {
+   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:ak47\",GunCurrentAmmoCount:900,GunFireMode:\"AUTO\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "tir_cible": "HzBot001",
+   "nom": "40 m, course de face, ping 0",
+   "de": 190.5,
+   "a": 210.5,
+   "tirs": 12,
+   "hauteur": 1.1,
+   "decalages": [
+    -0.8,
+    -0.6,
+    -0.4,
+    -0.2,
+    0.0,
+    0.2,
+    0.4,
+    0.6,
+    0.8
+   ]
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 190.5 -60 280.5 run bots cible 20 course false 0"
+  },
+  {
+   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:ak47\",GunCurrentAmmoCount:900,GunFireMode:\"AUTO\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "tir_cible": "HzBot001",
+   "nom": "80 m, course de profil, ping 0",
+   "de": 190.5,
+   "a": 210.5,
+   "tirs": 12,
+   "hauteur": 1.1,
+   "decalages": [
+    -0.8,
+    -0.6,
+    -0.4,
+    -0.2,
+    0.0,
+    0.2,
+    0.4,
+    0.6,
+    0.8
+   ],
+   "image": "80_m_course_de_profil_ping_0"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 190.5 -60 280.5 run bots cible 20 course true 0"
+  },
+  {
+   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:ak47\",GunCurrentAmmoCount:900,GunFireMode:\"AUTO\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "tir_cible": "HzBot001",
+   "nom": "80 m, course de face, ping 0",
+   "de": 190.5,
+   "a": 210.5,
+   "tirs": 12,
+   "hauteur": 1.1,
+   "decalages": [
+    -0.8,
+    -0.6,
+    -0.4,
+    -0.2,
+    0.0,
+    0.2,
+    0.4,
+    0.6,
+    0.8
+   ],
+   "image": "80_m_course_de_face_ping_0"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 190.5 -60 240.5 run bots cible 20 saut false 0"
+  },
+  {
+   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:ak47\",GunCurrentAmmoCount:900,GunFireMode:\"AUTO\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "tir_cible": "HzBot001",
+   "nom": "40 m, course en sautant, ping 0",
+   "de": 190.5,
+   "a": 210.5,
+   "tirs": 12,
+   "hauteur": 1.1,
+   "decalages": [
+    -0.8,
+    -0.6,
+    -0.4,
+    -0.2,
+    0.0,
+    0.2,
+    0.4,
+    0.6,
+    0.8
+   ]
+  },
+  {
+   "reseau": [
+    60,
+    0
+   ]
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "console": "bots cible ping @j 60"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 190.5 -60 215.5 run bots cible 20 course false 0"
+  },
+  {
+   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:ak47\",GunCurrentAmmoCount:900,GunFireMode:\"AUTO\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "tir_cible": "HzBot001",
+   "nom": "15 m, course de profil, ping 60",
+   "de": 190.5,
+   "a": 210.5,
+   "tirs": 12,
+   "hauteur": 1.1,
+   "decalages": [
+    -0.8,
+    -0.6,
+    -0.4,
+    -0.2,
+    0.0,
+    0.2,
+    0.4,
+    0.6,
+    0.8
+   ]
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 190.5 -60 215.5 run bots cible 20 course true 0"
+  },
+  {
+   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:ak47\",GunCurrentAmmoCount:900,GunFireMode:\"AUTO\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "tir_cible": "HzBot001",
+   "nom": "15 m, course de face, ping 60",
+   "de": 190.5,
+   "a": 210.5,
+   "tirs": 12,
+   "hauteur": 1.1,
+   "decalages": [
+    -0.8,
+    -0.6,
+    -0.4,
+    -0.2,
+    0.0,
+    0.2,
+    0.4,
+    0.6,
+    0.8
+   ]
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 190.5 -60 240.5 run bots cible 20 course false 0"
+  },
+  {
+   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:ak47\",GunCurrentAmmoCount:900,GunFireMode:\"AUTO\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "tir_cible": "HzBot001",
+   "nom": "40 m, course de profil, ping 60",
+   "de": 190.5,
+   "a": 210.5,
+   "tirs": 12,
+   "hauteur": 1.1,
+   "decalages": [
+    -0.8,
+    -0.6,
+    -0.4,
+    -0.2,
+    0.0,
+    0.2,
+    0.4,
+    0.6,
+    0.8
+   ]
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 190.5 -60 240.5 run bots cible 20 course true 0"
+  },
+  {
+   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:ak47\",GunCurrentAmmoCount:900,GunFireMode:\"AUTO\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "tir_cible": "HzBot001",
+   "nom": "40 m, course de face, ping 60",
+   "de": 190.5,
+   "a": 210.5,
+   "tirs": 12,
+   "hauteur": 1.1,
+   "decalages": [
+    -0.8,
+    -0.6,
+    -0.4,
+    -0.2,
+    0.0,
+    0.2,
+    0.4,
+    0.6,
+    0.8
+   ]
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 190.5 -60 280.5 run bots cible 20 course false 0"
+  },
+  {
+   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:ak47\",GunCurrentAmmoCount:900,GunFireMode:\"AUTO\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "tir_cible": "HzBot001",
+   "nom": "80 m, course de profil, ping 60",
+   "de": 190.5,
+   "a": 210.5,
+   "tirs": 12,
+   "hauteur": 1.1,
+   "decalages": [
+    -0.8,
+    -0.6,
+    -0.4,
+    -0.2,
+    0.0,
+    0.2,
+    0.4,
+    0.6,
+    0.8
+   ],
+   "image": "80_m_course_de_profil_ping_60"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 190.5 -60 280.5 run bots cible 20 course true 0"
+  },
+  {
+   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:ak47\",GunCurrentAmmoCount:900,GunFireMode:\"AUTO\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "tir_cible": "HzBot001",
+   "nom": "80 m, course de face, ping 60",
+   "de": 190.5,
+   "a": 210.5,
+   "tirs": 12,
+   "hauteur": 1.1,
+   "decalages": [
+    -0.8,
+    -0.6,
+    -0.4,
+    -0.2,
+    0.0,
+    0.2,
+    0.4,
+    0.6,
+    0.8
+   ],
+   "image": "80_m_course_de_face_ping_60"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 190.5 -60 240.5 run bots cible 20 saut false 0"
+  },
+  {
+   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:ak47\",GunCurrentAmmoCount:900,GunFireMode:\"AUTO\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "tir_cible": "HzBot001",
+   "nom": "40 m, course en sautant, ping 60",
+   "de": 190.5,
+   "a": 210.5,
+   "tirs": 12,
+   "hauteur": 1.1,
+   "decalages": [
+    -0.8,
+    -0.6,
+    -0.4,
+    -0.2,
+    0.0,
+    0.2,
+    0.4,
+    0.6,
+    0.8
+   ]
+  },
+  {
+   "reseau": [
+    120,
+    0
+   ]
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "console": "bots cible ping @j 120"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 190.5 -60 215.5 run bots cible 20 course false 0"
+  },
+  {
+   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:ak47\",GunCurrentAmmoCount:900,GunFireMode:\"AUTO\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "tir_cible": "HzBot001",
+   "nom": "15 m, course de profil, ping 120",
+   "de": 190.5,
+   "a": 210.5,
+   "tirs": 12,
+   "hauteur": 1.1,
+   "decalages": [
+    -0.8,
+    -0.6,
+    -0.4,
+    -0.2,
+    0.0,
+    0.2,
+    0.4,
+    0.6,
+    0.8
+   ]
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 190.5 -60 215.5 run bots cible 20 course true 0"
+  },
+  {
+   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:ak47\",GunCurrentAmmoCount:900,GunFireMode:\"AUTO\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "tir_cible": "HzBot001",
+   "nom": "15 m, course de face, ping 120",
+   "de": 190.5,
+   "a": 210.5,
+   "tirs": 12,
+   "hauteur": 1.1,
+   "decalages": [
+    -0.8,
+    -0.6,
+    -0.4,
+    -0.2,
+    0.0,
+    0.2,
+    0.4,
+    0.6,
+    0.8
+   ]
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 190.5 -60 240.5 run bots cible 20 course false 0"
+  },
+  {
+   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:ak47\",GunCurrentAmmoCount:900,GunFireMode:\"AUTO\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "tir_cible": "HzBot001",
+   "nom": "40 m, course de profil, ping 120",
+   "de": 190.5,
+   "a": 210.5,
+   "tirs": 12,
+   "hauteur": 1.1,
+   "decalages": [
+    -0.8,
+    -0.6,
+    -0.4,
+    -0.2,
+    0.0,
+    0.2,
+    0.4,
+    0.6,
+    0.8
+   ]
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 190.5 -60 240.5 run bots cible 20 course true 0"
+  },
+  {
+   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:ak47\",GunCurrentAmmoCount:900,GunFireMode:\"AUTO\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "tir_cible": "HzBot001",
+   "nom": "40 m, course de face, ping 120",
+   "de": 190.5,
+   "a": 210.5,
+   "tirs": 12,
+   "hauteur": 1.1,
+   "decalages": [
+    -0.8,
+    -0.6,
+    -0.4,
+    -0.2,
+    0.0,
+    0.2,
+    0.4,
+    0.6,
+    0.8
+   ]
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 190.5 -60 280.5 run bots cible 20 course false 0"
+  },
+  {
+   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:ak47\",GunCurrentAmmoCount:900,GunFireMode:\"AUTO\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "tir_cible": "HzBot001",
+   "nom": "80 m, course de profil, ping 120",
+   "de": 190.5,
+   "a": 210.5,
+   "tirs": 12,
+   "hauteur": 1.1,
+   "decalages": [
+    -0.8,
+    -0.6,
+    -0.4,
+    -0.2,
+    0.0,
+    0.2,
+    0.4,
+    0.6,
+    0.8
+   ],
+   "image": "80_m_course_de_profil_ping_120"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 190.5 -60 280.5 run bots cible 20 course true 0"
+  },
+  {
+   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:ak47\",GunCurrentAmmoCount:900,GunFireMode:\"AUTO\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "tir_cible": "HzBot001",
+   "nom": "80 m, course de face, ping 120",
+   "de": 190.5,
+   "a": 210.5,
+   "tirs": 12,
+   "hauteur": 1.1,
+   "decalages": [
+    -0.8,
+    -0.6,
+    -0.4,
+    -0.2,
+    0.0,
+    0.2,
+    0.4,
+    0.6,
+    0.8
+   ],
+   "image": "80_m_course_de_face_ping_120"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 190.5 -60 240.5 run bots cible 20 saut false 0"
+  },
+  {
+   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:ak47\",GunCurrentAmmoCount:900,GunFireMode:\"AUTO\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "tir_cible": "HzBot001",
+   "nom": "40 m, course en sautant, ping 120",
+   "de": 190.5,
+   "a": 210.5,
+   "tirs": 12,
+   "hauteur": 1.1,
+   "decalages": [
+    -0.8,
+    -0.6,
+    -0.4,
+    -0.2,
+    0.0,
+    0.2,
+    0.4,
+    0.6,
+    0.8
+   ]
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 190.5 -60 240.5 run bots cible 20 course false 20"
+  },
+  {
+   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:ak47\",GunCurrentAmmoCount:900,GunFireMode:\"AUTO\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "tir_cible": "HzBot001",
+   "nom": "40 m, course de profil, ping 120, paquets en retard",
+   "de": 190.5,
+   "a": 210.5,
+   "tirs": 12,
+   "hauteur": 1.1,
+   "decalages": [
+    -0.8,
+    -0.6,
+    -0.4,
+    -0.2,
+    0.0,
+    0.2,
+    0.4,
+    0.6,
+    0.8
+   ]
+  },
+  {
+   "reseau": [
+    120,
+    20
+   ]
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "console": "bots cible ping @j 120"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 190.5 -60 240.5 run bots cible 20 course false 0"
+  },
+  {
+   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:ak47\",GunCurrentAmmoCount:900,GunFireMode:\"AUTO\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "tir_cible": "HzBot001",
+   "nom": "40 m, course de profil, ping 120 irrégulier (20 ms)",
+   "de": 190.5,
+   "a": 210.5,
+   "tirs": 12,
+   "hauteur": 1.1,
+   "decalages": [
+    -0.8,
+    -0.6,
+    -0.4,
+    -0.2,
+    0.0,
+    0.2,
+    0.4,
+    0.6,
+    0.8
+   ]
+  },
+  {
+   "reseau": [
+    120,
+    0
+   ]
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "console": "bots cible ping @j 0"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 190.5 -60 240.5 run bots cible 20 course false 0"
+  },
+  {
+   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:ak47\",GunCurrentAmmoCount:900,GunFireMode:\"AUTO\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "tir_cible": "HzBot001",
+   "nom": "40 m, course de profil, ping 120 mais inconnu du serveur (juste connecté)",
+   "de": 190.5,
+   "a": 210.5,
+   "tirs": 12,
+   "hauteur": 1.1,
+   "decalages": [
+    -0.8,
+    -0.6,
+    -0.4,
+    -0.2,
+    0.0,
+    0.2,
+    0.4,
+    0.6,
+    0.8
+   ]
+  },
+  {
+   "console": "bots cible stop"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "fin": true
+  }
+ ]
+}

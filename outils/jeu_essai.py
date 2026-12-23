@@ -8,18 +8,28 @@ serveur les commandes que le script demande (étape « console »).
         télécharge Minecraft 1.20.1 (site de Mojang), ses bibliothèques et ses fichiers (sans les sons), puis installe Forge
     python outils/jeu_essai.py jouer <serveur> <lanceur> <script.json> --carte <carte.zip> [--rapport <dossier>]
         prépare et démarre le serveur, lance le client, attend la fin du script, range les captures et les journaux
+    python outils/jeu_essai.py montrer <rapport> [--largeur 960]
+        captures en petit dans le journal de la tâche GitHub (lignes « IMG », pour qui ne peut pas télécharger l'artefact)
+
+Réglages d'un script, dans son champ « options » (tous facultatifs) : {"monde": "plat"} monde plat neuf au lieu de la carte
+(essais de tir) ; {"banc": true} bots de charge sur ce serveur (cible des tirs) ; {"reseau": true} ping simulé entre le client
+et le serveur (étape « reseau » du script, Relais) ; {"taille": "640x360"} fenêtre du jeu ; {"vue": 6} distance de vue.
 
 Rien n'est envoyé au Ptero ni au site ; aucun secret ; tout est jeté après. Compte hors ligne « HzCapture », inventé.
 Workflow : .github/workflows/jeu_essai.yml. Étapes possibles d'un script : en tête de
 modules/capture/src/client/java/fr/heraliz/capture/client/Script.java.
 """
 import argparse
+import asyncio
+import base64
 import concurrent.futures
 import hashlib
 import json
 import os
+import random
 import re
 import shutil
+import socket
 import subprocess
 import sys
 import threading
@@ -122,7 +132,7 @@ OPTIONS = {
 }
 
 
-def dossier_de_jeu(jeu, script, serveur):
+def dossier_de_jeu(jeu, script, serveur, vue=None):
     """Dossier du client : exactement ce que donne le launcher (mods joueurs, gunpacks), plus HeraliZ Capture et le script."""
     mods = jeu / "mods"
     shutil.rmtree(mods, ignore_errors=True)
@@ -142,7 +152,8 @@ def dossier_de_jeu(jeu, script, serveur):
     essai = RACINE / "outils" / "capture" / "packs"
     if essai.is_dir():
         shutil.copytree(essai, jeu / "resourcepacks", dirs_exist_ok=True)
-    (jeu / "options.txt").write_text("".join("%s:%s\n" % kv for kv in OPTIONS.items()), encoding="utf-8")
+    options = dict(OPTIONS, **({"renderDistance": str(vue)} if vue else {}))
+    (jeu / "options.txt").write_text("".join("%s:%s\n" % kv for kv in options.items()), encoding="utf-8")
     (jeu / "capture").mkdir(exist_ok=True)
     shutil.copy2(script, jeu / "capture" / "script.json")
     (jeu / "capture" / "journal.txt").unlink(missing_ok=True)
@@ -150,14 +161,23 @@ def dossier_de_jeu(jeu, script, serveur):
     dire("dossier de jeu : %d mods joueurs + capture, serveur %s" % (len(livres), serveur))
 
 
-def preparer_serveur(d, carte):
+def preparer_serveur(d, carte, options):
     import banc_charge
     import demarrage_essai
     monde = demarrage_essai.preparer(d, demarrage_essai.GRAINE)
+    plat = options.get("monde") == "plat"
     # la vraie carte : mêmes réglages de monde que le Ptero (pas le monde plat du démarrage d'essai)
-    banc_charge.proprietes(d / "server.properties", {"level-type": "minecraft\\:normal", "white-list": "false",
-                                                     "max-players": "20"})
-    if carte:
+    banc_charge.proprietes(d / "server.properties", dict({"white-list": "false", "max-players": "20"},
+                                                         **({"generate-structures": "false"} if plat
+                                                            else {"level-type": "minecraft\\:normal"})))
+    comptes = [PSEUDO.lower()]
+    if options.get("banc"):
+        jars = sorted((RACINE / "livraison" / "banc").glob("heraliz_banc-*.jar"))
+        if not jars:
+            raise SystemExit("[jeu] module banc pas fabriqué : python outils/construire.py banc")
+        shutil.copy2(jars[-1], d / "mods" / jars[-1].name)
+        comptes += ["hzbot%03d" % i for i in range(1, 31)]
+    if carte and not plat:
         n = 0
         with zipfile.ZipFile(carte) as z:
             for i in z.infolist():
@@ -172,20 +192,82 @@ def preparer_serveur(d, carte):
         dire("carte de l'île : %d fichiers dans %s" % (n, monde))
     # le compte du client entre sans mot de passe dans l'AuthMe de CE serveur d'essai seulement (comme les bots du banc)
     banc_charge.remplacer(d / "plugins" / "AuthMe" / "config.yml",
-                          [(r"^([ \t]*)UnrestrictedName:[ \t]*\[\][ \t]*$", r"\1UnrestrictedName:\n\1- '" + PSEUDO.lower() + "'")])
+                          [(r"^([ \t]*)UnrestrictedName:[ \t]*\[\][ \t]*$",
+                            r"\1UnrestrictedName:" + "".join("\\n\\1- '%s'" % c for c in comptes))])
+    # accès réservé au launcher officiel (jeton, Gardien, jeu identique) : levé ici seulement, ce client d'essai a un mod en plus
+    # (HeraliZ Capture) et n'est pas lancé par le launcher. Les contrôles de jeu (combat, déplacements, joueurs cachés) restent.
+    banc_charge.remplacer(d / "config" / "spartan-common.toml",
+                          [(r"^(\s*%s\s*=\s*)\S+" % cle, r"\g<1>" + v) for cle, v in (
+                              ("strictOfficial", "false"), ("required", "false"), ("expulser", "false"),
+                              ("refuseCustomResourcePacks", "false"), ("ancienLauncher", '"alerte"'), ("preuveExigee", '"alerte"'))])
     # contrôle des VPN : interroge un site extérieur pour chaque adresse, inutile pour 127.0.0.1
     for j in (d / "plugins").glob("KauriVPN*.jar"):
         j.unlink()
     return monde, demarrage_essai.PORT
 
 
+class Relais(threading.Thread):
+    """Ping simulé : relais local entre le client et le serveur ; chaque sens est retardé de la moitié du ping, plus un
+    retard irrégulier (« gigue »), sans jamais changer l'ordre. Réglé en marche par l'étape « reseau » du script."""
+
+    def __init__(self, port, vers):
+        super().__init__(daemon=True)
+        self.port, self.vers = port, vers
+        self.ping = self.gigue = 0
+        self.pret = threading.Event()
+
+    def run(self):
+        asyncio.run(self.servir())
+
+    async def servir(self):
+        srv = await asyncio.start_server(self.relier, "127.0.0.1", self.port)
+        self.pret.set()
+        async with srv:
+            await srv.serve_forever()
+
+    async def relier(self, lire_c, ecrire_c):
+        lire_s, ecrire_s = await asyncio.open_connection("127.0.0.1", self.vers)
+        for e in (ecrire_c, ecrire_s):
+            e.get_extra_info("socket").setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+        await asyncio.gather(self.sens(lire_c, ecrire_s), self.sens(lire_s, ecrire_c), return_exceptions=True)
+
+    async def sens(self, lire, ecrire):
+        file = asyncio.Queue()
+
+        async def vider():
+            while True:
+                quand, d = await file.get()
+                reste = quand - time.monotonic()
+                if reste > 0:
+                    await asyncio.sleep(reste)
+                if d is None:
+                    ecrire.close()
+                    return
+                ecrire.write(d)
+                await ecrire.drain()
+
+        envoi = asyncio.create_task(vider())
+        dernier = 0.0
+        while True:
+            try:
+                d = await lire.read(65536)
+            except OSError:
+                d = b""
+            dernier = max(dernier, time.monotonic() + self.ping / 2000 + random.random() * self.gigue / 1000)
+            file.put_nowait((dernier, d or None))
+            if not d:
+                break
+        await envoi
+
+
 class Suivi(threading.Thread):
     """Lit au fur et à mesure le journal de la capture : « console> commande » est tapée dans la console du serveur."""
 
-    def __init__(self, fichier, serveur):
+    def __init__(self, fichier, serveur, relais=None):
         super().__init__(daemon=True)
-        self.fichier, self.serveur = fichier, serveur
+        self.fichier, self.serveur, self.relais = fichier, serveur, relais
         self.fini = threading.Event()
+        self.dehors = ""
         self.arret = False
         self.lignes = []
 
@@ -205,7 +287,12 @@ class Suivi(threading.Thread):
                 dire("client |", l[:400])
                 if l.startswith("console> "):
                     self.serveur.commande(l[9:].replace("@j", PSEUDO))
+                elif l.startswith("reseau> ") and self.relais:
+                    self.relais.ping, self.relais.gigue = (int(x) for x in l.split()[1:3])
                 elif l == "fin du script":
+                    self.fini.set()
+                elif l.startswith("deconnecte> "):
+                    self.dehors = l[12:]
                     self.fini.set()
             time.sleep(0.1)
 
@@ -222,9 +309,16 @@ def jouer(a):
     jar = sorted(d.glob("mohist-*.jar"))
     if not jar:
         raise SystemExit("[jeu] jar de Mohist absent de %s" % d)
-    monde, port = preparer_serveur(d, Path(a.carte) if a.carte else None)
-    adresse = "127.0.0.1:%d" % port
-    dossier_de_jeu(jeu, Path(a.script), adresse)
+    options = json.loads(Path(a.script).read_text(encoding="utf-8")).get("options", {})
+    taille = options.get("taille") or a.taille
+    monde, port = preparer_serveur(d, Path(a.carte) if a.carte else None, options)
+    relais = None
+    if options.get("reseau"):
+        relais = Relais(port + 1, port)
+        relais.start()
+        relais.pret.wait(10)
+    adresse = "127.0.0.1:%d" % (relais.port if relais else port)
+    dossier_de_jeu(jeu, Path(a.script), adresse, options.get("vue"))
 
     env = banc_charge.environnement("java")
     env["JDK_JAVA_OPTIONS"] = "-Xmx%dM -Dheraliz.essai.sansAuthme=true -Dfile.encoding=UTF-8" % a.memoire_serveur
@@ -245,15 +339,15 @@ def jouer(a):
         os.environ["HERALIZ_LANCEUR"] = str(lanceur)
         import chemins
         chemins.LANCEUR = lanceur
-        cmd = client_essai.commande(jeu, VERSION, PSEUDO, "%dM" % a.memoire_client, a.taille, adresse)
+        cmd = client_essai.commande(jeu, VERSION, PSEUDO, "%dM" % a.memoire_client, taille, adresse)
         ce = dict(os.environ, LIBGL_ALWAYS_SOFTWARE="1", GALLIUM_DRIVER="llvmpipe", ALSOFT_DRIVERS="null", vblank_mode="0")
-        suivi = Suivi(jeu / "capture" / "journal.txt", serveur)
+        suivi = Suivi(jeu / "capture" / "journal.txt", serveur, relais)
         suivi.start()
         debut = time.time()
         depuis = serveur.nb()
         with open(rapport / "client.log", "wb") as log:
             client = subprocess.Popen(cmd, cwd=jeu, stdout=log, stderr=subprocess.STDOUT, env=ce)
-        dire("client lancé (%s)" % a.taille)
+        dire("client lancé (%s)" % taille)
         if serveur.attendre(re.escape(PSEUDO) + r".*(logged in with entity|joined the game|a rejoint)", depuis, a.attente_client * 60):
             dire("%s est entré sur le serveur %d s après le lancement du client" % (PSEUDO, time.time() - debut))
         else:
@@ -262,7 +356,9 @@ def jouer(a):
         limite = time.time() + a.duree * 60
         while time.time() < limite and client.poll() is None and not suivi.fini.is_set() and serveur.vivant():
             time.sleep(1)
-        if suivi.fini.is_set():
+        if suivi.dehors:
+            dire("ÉCHEC : joueur mis dehors par le serveur : %s" % suivi.dehors)
+        elif suivi.fini.is_set():
             dire("script fini en %d s" % (time.time() - debut))
             code = 0
         else:
@@ -284,12 +380,56 @@ def jouer(a):
         if serveur.vivant():
             serveur.arreter(120)
         ranger(jeu, rapport)
+        if suivi:
+            resumer(suivi.lignes)
         if code:
             for nom, n in (("client.log", 120), ("serveur.log", 60)):
                 f = rapport / nom
                 if f.exists():
+                    utiles = [l[:300] for l in f.read_text(encoding="utf-8", errors="replace").splitlines()
+                              if re.search(r"refusé|Disconnect|lost connection|[Kk]icked|crash|FATAL|Exception in", l)]
+                    print("===== lignes utiles de %s (%d)" % (nom, len(utiles)))
+                    print("\n".join(utiles[:40]))
                     print("===== fin de %s" % nom)
                     print("\n".join(f.read_text(encoding="utf-8", errors="replace").splitlines()[-n:]))
+
+
+def resumer(lignes):
+    """Essais de tir du script : un tableau dans le journal et dans le résumé de la tâche GitHub."""
+    t = []
+    for l in lignes:
+        m = re.match(r"tirs (.+?) : TOTAL (\d+)/(\d+) ; (.*)$", l)
+        if m:
+            t.append((m[1], int(m[2]), int(m[3]), m[4].strip()))
+    if not t:
+        return
+    sortie = ["| essai | touchées / tirées | par décalage de visée (blocs, + = devant) |", "|---|---|---|"]
+    sortie += ["| %s | %d / %d (%d %%) | %s |" % (n, x, y, round(100 * x / max(1, y)), d) for n, x, y, d in t]
+    print("\n".join(["===== tirs sur une cible"] + sortie), flush=True)
+    s = os.environ.get("GITHUB_STEP_SUMMARY")
+    if s:
+        with open(s, "a", encoding="utf-8") as f:
+            f.write("### Tirs sur une cible\n\n" + "\n".join(sortie) + "\n")
+
+
+def montrer(rapport, largeur):
+    """Captures en petit (JPEG) dans le journal : « IMG <nom> <partie>/<parties> <base64> » (texte seulement, 8 000 par ligne)."""
+    from io import BytesIO
+
+    from PIL import Image
+    for p in sorted((rapport / "captures").glob("*.jpg")):
+        im = Image.open(p)
+        if im.width > largeur:
+            im = im.resize((largeur, round(im.height * largeur / im.width)), Image.LANCZOS)
+        b = BytesIO()
+        im.save(b, "JPEG", quality=62, optimize=True)
+        x = base64.b64encode(b.getvalue()).decode()
+        parts = [x[i:i + 8000] for i in range(0, len(x), 8000)]
+        for i, m in enumerate(parts):
+            print("IMG %s %d/%d %s" % (p.stem, i + 1, len(parts), m))
+    for p in sorted(rapport.glob("profil-*.txt")):
+        print("===== %s" % p.name)
+        print(p.read_text(encoding="utf-8", errors="replace")[:20000])
 
 
 def ranger(jeu, rapport):
@@ -311,6 +451,8 @@ def ranger(jeu, rapport):
             + sorted((jeu / "crash-reports").glob("*.txt")):
         if src.exists():
             shutil.copy2(src, rapport / ("client_" + src.name))
+    for p in sorted((jeu / "capture").glob("profil-*.txt")):
+        shutil.copy2(p, rapport / p.name)
     dire("%d captures dans %s" % (n, sortie))
 
 
@@ -332,7 +474,13 @@ def main():
     j.add_argument("--attente", type=float, default=12, help="minutes pour le démarrage du serveur")
     j.add_argument("--attente-client", type=float, default=15, help="minutes pour l'entrée du client")
     j.add_argument("--duree", type=float, default=40, help="minutes pour le script")
+    m = sp.add_parser("montrer")
+    m.add_argument("rapport")
+    m.add_argument("--largeur", type=int, default=960)
     a = ap.parse_args()
+    if a.quoi == "montrer":
+        montrer(Path(a.rapport), a.largeur)
+        return 0
     if a.quoi == "client":
         installer_client(Path(a.lanceur).resolve())
         return 0
