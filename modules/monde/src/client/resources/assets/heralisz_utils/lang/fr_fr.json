@@ -361,7 +361,7 @@
   "heralisz_utils.inspecter.l_vip": "2e ligne : coffre VIP",
   "heralisz_utils.inspecter.l_ender": "Lignes 3 à 5 : coffre de l'Ender",
   "heralisz_utils.inspecter.t_coffres": "Coffres de %s",
-  "heralisz_utils.inspecter.sans_base": "%s n'a pas de base (pas de groupe ou pas de Claim Block).",
+  "heralisz_utils.inspecter.sans_base": "%s n'a pas de base (pas de clan ou pas d'armoire posée).",
   "heralisz_utils.inspecter.conteneur": "%s · %s %s %s",
   "heralisz_utils.inspecter.base_vide": "Aucun conteneur dans la base de %s.",
   "heralisz_utils.inspecter.base_chargement": "Base de %s : %s morceau(x) de carte à charger, la vue s'ouvre dès qu'ils sont prêts (10 s au plus).",

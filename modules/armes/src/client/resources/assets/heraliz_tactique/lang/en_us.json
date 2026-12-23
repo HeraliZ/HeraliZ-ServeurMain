@@ -35,7 +35,7 @@
   "heraliz_tactique.vitres.dimension": "Protected dimension (%s, dimensions_protegees): nothing breaks there.",
   "heraliz_tactique.vitres.zone": "Inside a protected zone (zones_protegees: %s %s, radius %s): nothing breaks there.",
   "heraliz_tactique.vitres.spawn": "%s blocks from the world spawn point (%s): within the rayon_spawn of %s blocks, nothing breaks.",
-  "heraliz_tactique.vitres.claim": "Inside a CRac claim (claim block at %s): nothing breaks there (proteger_claims_crac).",
+  "heraliz_tactique.vitres.claim": "Inside a base (tool cupboard at %s): nothing breaks there (proteger_claims_crac).",
   "heraliz_tactique.a_vie.titre": "Drop this item?",
   "heraliz_tactique.a_vie.texte": "Lifetime item: on the ground it is no longer protected.",
   "heraliz_tactique.a_vie.non": "No, keep it",

@@ -361,7 +361,7 @@
   "heralisz_utils.inspecter.l_vip": "Ряд 2: VIP-сейф",
   "heralisz_utils.inspecter.l_ender": "Ряды 3–5: сундук Края",
   "heralisz_utils.inspecter.t_coffres": "Сейфы: %s",
-  "heralisz_utils.inspecter.sans_base": "У %s нет базы (нет группы или Claim Block).",
+  "heralisz_utils.inspecter.sans_base": "У %s нет базы (нет клана или шкафа).",
   "heralisz_utils.inspecter.conteneur": "%s · %s %s %s",
   "heralisz_utils.inspecter.base_vide": "На базе %s нет контейнеров.",
   "heralisz_utils.inspecter.base_chargement": "База %s: нужно загрузить частей карты: %s, окно откроется, как только они будут готовы (не дольше 10 с).",
