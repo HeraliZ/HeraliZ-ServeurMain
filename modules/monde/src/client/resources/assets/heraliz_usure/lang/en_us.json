@@ -148,7 +148,7 @@
   "heraliz_usure.atelier.en_attente": "Your item from the repair bench is waiting for you: make room in your inventory.",
   "heraliz_usure.atelier.rendu": "Your item from the repair bench is back in your inventory.",
   "gui.heraliz_usure.atelier.titre": "Repair",
-  "gui.heraliz_usure.atelier.utilisations": "%s / %s use(s)",
+  "gui.heraliz_usure.atelier.utilisations": "Uses: %s / %s",
   "gui.heraliz_usure.atelier.objet": "Item to repair",
   "gui.heraliz_usure.atelier.max": "In red: no longer repairable (max %s → %s)",
   "gui.heraliz_usure.atelier.max_stable": "In red: no longer repairable (max %s)",
@@ -161,6 +161,5 @@
   "gui.heraliz_usure.atelier.code.6": "This item cannot be repaired with a kit.",
   "gui.heraliz_usure.atelier.code.7": "No repairs left.",
   "gui.heraliz_usure.atelier.reparer": "Repair",
-  "gui.heraliz_usure.atelier.annuler": "Cancel",
   "gui.heraliz_usure.atelier.inventaire": "Inventory"
 }

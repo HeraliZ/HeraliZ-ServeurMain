@@ -108,7 +108,7 @@ public final class HudExtraction {
         TEMPS.ajouter(g, x + lw - MARGE, y + 5.5f, Palette.argb(Bandeau.TEXTE, ease), TexteHud.DROITE, true);
         if (p.dedans()) AIDE_DEDANS.ajouter(g, x + MARGE, y + 13.75f, Palette.argb(Bandeau.ATTENUE, ease), TexteHud.GAUCHE, true);
         else AIDE_DEHORS.ajouter(g, x + MARGE, y + 13.75f, Palette.argb(ROUGE_TEXTE, ease), TexteHud.GAUCHE, true);
-        if (!ZONE.vide()) ZONE.ajouter(g, x + lw - MARGE, y + 13.75f, Palette.argb(Bandeau.FAIBLE, ease), TexteHud.DROITE, true);
+        if (!ZONE.vide()) ZONE.ajouter(g, x + lw - MARGE, y + 13.75f, Palette.argb(Bandeau.ATTENUE, ease), TexteHud.DROITE, true);
         g.flush();
     }
 }

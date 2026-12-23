@@ -633,12 +633,12 @@ def reanimateur(etat, dossier):
     if etat == "en_cours":
         anneau(e, cx, cy, 0.45, palette("OK"))
         e.texte(secondes(3.3), cx, cy, P["chiffre_petit"], palette("TEXTE"), align=0)
-        l2, c2 = T["hud.reanimation.move_to_cancel"], palette("ATTENUE")
+        l2, c2 = T["hud.reanimation.move_to_cancel"], mix(palette("ATTENUE"), palette("TEXTE"), 0.5)
     elif etat == "attente":
         anneau(e, cx, cy, 1.0, palette("OK"), alpha=C["anneau"]["ATTENTE_ALPHA"])
         an = C["anneau"]
         e.arc(cx, cy, an["RAYON"] - an["EPAISSEUR"] / 2, an["RAYON"] + an["EPAISSEUR"] / 2, 0.30, 0.30 + an["ATTENTE_ARC"], 0xFFFFFF, 230)
-        l2, c2 = T["hud.reanimation.attente"], palette("ATTENUE")
+        l2, c2 = T["hud.reanimation.attente"], mix(palette("ATTENUE"), palette("TEXTE"), 0.5)
     elif etat == "reussie":
         anneau(e, cx, cy, 1.0, palette("OK"))
         coche(e, cx, cy, palette("OK"))
@@ -654,6 +654,9 @@ def reanimateur(etat, dossier):
         e.defauts.append("[%s] ligne du nom %.1f > %.1f" % (LANGUE, w, c["LIGNE_MAX"]))
     x = cx - w / 2
     y1 = cy + c["LIGNE1_CY"]
+    # 23/12 : voile léger derrière les deux lignes (lisibles aussi sur un sol clair)
+    dl = max(w, P["mini"].largeur(l2)) / 2 + c["VOILE_F"]
+    voile_doux(e, cx - dl, y1 - 12, cx + dl, cy + c["LIGNE2_CY"] + 11, c["VOILE_F"], 8, 0x000000, c["VOILE_ALPHA"] * a)
     x += e.texte(avant, x, y1, P["texte"], palette("TEXTE"), 255 * a)
     x += e.texte(PSEUDO, x, y1, P["texte_gras"], palette("TEXTE"), 255 * a)
     e.texte(apres, x, y1, P["texte"], palette("TEXTE"), 255 * a)

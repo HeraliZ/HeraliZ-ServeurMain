@@ -2,7 +2,6 @@
   "key.categories.heraliz_carte": "HeraliZ · Carte",
   "key.heraliz_carte.ouvrir": "Ouvrir la carte",
   "heraliz_carte.titre": "Carte",
-  "heraliz_carte.monde": "Monde · %s",
   "heraliz_carte.calques": "Calques",
   "heraliz_carte.calque.territoires": "Territoires des clans",
   "heraliz_carte.calque.extractions": "Zones d'extraction",
@@ -40,8 +39,6 @@
   "heraliz_carte.panneau.marquer": "Marquer pour le clan",
   "heraliz_carte.panneau.drapeau": "Drapeau",
   "heraliz_carte.bas.carre": "Carré",
-  "heraliz_carte.clan.resume": "%s territoires · %s en ligne",
-  "heraliz_carte.clan.aucun": "Sans clan",
   "heraliz_carte.extraction": "Extraction %s",
   "heraliz_carte.extraction.ferme": "Ferme dans %s",
   "heraliz_carte.extraction.permanente": "Toujours ouverte",
@@ -98,5 +95,7 @@
   "heraliz_carte.cmd.recycleurs.finie": "Recherche des recycleurs finie (%s min %s s) : %s recycleur(s) sur la carte (%s ajouté(s), %s retiré(s)).",
   "heraliz_carte.cmd.recycleurs.erreurs": "%s tronçon(s) illisible(s) : aucun repère retiré par prudence (journal du serveur).",
   "heraliz_carte.base": "Base du clan",
-  "heraliz_carte.base.aide": "armoire de la base de ton clan, pour y revenir à pied"
+  "heraliz_carte.base.aide": "armoire de la base de ton clan, pour y revenir à pied",
+  "heraliz_carte.metres": "%s m",
+  "heraliz_carte.kilometres": "%s km"
 }

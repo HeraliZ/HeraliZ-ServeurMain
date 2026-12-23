@@ -8,7 +8,7 @@ restantes de l'arme), dans les trois langues.
 Même moteur que les autres aperçus (modules/boutique/outils/apercu_boutique.py) : canevas 640 x 360 unités, rendu à
 l'échelle 3 (1920 x 1080, l'échelle que l'écran force), polices DM Sans du jeu à leur vraie taille (taille du .json de
 heraliz_usure / 1,302). Mêmes mesures que le code (panneau 228 x 252 centré, cases de 20, aperçu à droite de la case,
-boutons 74 x 14). Un texte qui dépasse sa place, dans n'importe quelle langue, arrête le script (code 1). Textes : fichiers
+bouton de 15 de haut). Un texte qui dépasse sa place, dans n'importe quelle langue, arrête le script (code 1). Textes : fichiers
 de langue de heraliz_usure (ceux d'avant le 11/11 en dur ci-dessous pour l'écran d'avant). Chaque image a sa version
 agrandie autour de l'aperçu (« _zoom ») et les comparaisons « avant | après » sont côte à côte.
 """
@@ -41,7 +41,7 @@ MICRO_CAPS = (True, 7.5 / 1.302, 0.6)
 L, H, ENTETE, M, CASE = 228, 252, 44, 16, 20
 CIBLE_X, CIBLE_Y, INV_X, INV_Y = 18, 66, 16, 148
 AX = CIBLE_X + CASE + 10
-BY, BH, BW = 116, 14, 74
+BY, BH, BW = 116, 15, L - M - AX  # 23/12 : un seul bouton, « Réparer », sous l'aperçu
 X0, Y0 = (GW - L) // 2, (GH - H) // 2
 POINT = 1 / 3
 
@@ -162,7 +162,10 @@ def entete(e, kit_nom, restantes, total):
     e.m(t("titre"), tx, y + 9 + 14 * 0.53763 / 2, TITRE, TEXT, maxw=L - M - 34 - 28, quoi="titre")
     sous = kit_nom + " · " + t("utilisations", restantes, total)
     e.m(couper(e, sous, SMALL, L - M - 34 - 28), tx, y + 27 + 9 * 0.53763 / 2, SMALL, MUTED)
-    e.c("×", x + L - 16, y + 14, BOLD, MUTED)
+    # croix commune à nos écrans (Ui.croix : carré de 14, à 8 des bords)
+    e.rect(x + L - 22, y + 8, x + L - 8, y + 22, BLANC, 10)
+    e.border(x + L - 22, y + 8, 14, 14, BLANC, 40)
+    e.c("×", x + L - 15, y + 15, TITRE, MUTED)
     e.rect(x + 8, y + ENTETE, x + L - 8, y + ENTETE + POINT, BLANC, 40)
 
 
@@ -295,9 +298,7 @@ def ecran(sortie, cas, mode, kit=("kit_fortune", 1, 1)):
     entete(e, NOMS[ab.LANGUE][1], kit[1], kit[2])
     cases(e, cas["icone"], cas["rarete"])
     (apercu_avant if mode == "avant" else apercu_apres)(e, cas)
-    rx = X0 + L - M - BW
-    bouton(e, t("annuler"), rx - 6 - BW, Y0 + BY, MUTED, True)
-    bouton(e, t("reparer"), rx, Y0 + BY, OK, cas["code"] == "ok", survol=cas["code"] == "ok")
+    bouton(e, t("reparer"), X0 + AX, Y0 + BY, OR, cas["code"] == "ok", survol=cas["code"] == "ok")
     libelle(e, t("inventaire"), X0 + M, Y0 + INV_Y - 10, 9 * (CASE + 2) - 2)
     DEFAUTS.extend(e.defauts)
     e.defauts = []

@@ -10,7 +10,7 @@
     {
       "type": "ttf",
       "file": "heraliz_noyau:dmsans_bold.ttf",
-      "size": 6.77,
+      "size": 9.0,
       "oversample": 8.0,
       "shift": [
         0.0,
@@ -19,7 +19,7 @@
     },
     {
       "type": "ttf",
-      "size": 6.77,
+      "size": 9.0,
       "oversample": 8.0,
       "shift": [
         0.0,
@@ -29,7 +29,7 @@
     },
     {
       "type": "ttf",
-      "size": 6.77,
+      "size": 9.0,
       "oversample": 8.0,
       "shift": [
         0.0,

@@ -2,7 +2,6 @@
   "key.categories.heraliz_carte": "HeraliZ · Map",
   "key.heraliz_carte.ouvrir": "Open the map",
   "heraliz_carte.titre": "Map",
-  "heraliz_carte.monde": "World · %s",
   "heraliz_carte.calques": "Layers",
   "heraliz_carte.calque.territoires": "Clan territories",
   "heraliz_carte.calque.extractions": "Extraction zones",
@@ -40,8 +39,6 @@
   "heraliz_carte.panneau.marquer": "Mark for the clan",
   "heraliz_carte.panneau.drapeau": "Flag",
   "heraliz_carte.bas.carre": "Square",
-  "heraliz_carte.clan.resume": "%s territories · %s online",
-  "heraliz_carte.clan.aucun": "No clan",
   "heraliz_carte.extraction": "Extraction %s",
   "heraliz_carte.extraction.ferme": "Closes in %s",
   "heraliz_carte.extraction.permanente": "Always open",
@@ -98,5 +95,7 @@
   "heraliz_carte.cmd.recycleurs.finie": "Recycler search finished (%s min %s s): %s recycler(s) on the map (%s added, %s removed).",
   "heraliz_carte.cmd.recycleurs.erreurs": "%s unreadable chunk(s): no marker removed, to be safe (server log).",
   "heraliz_carte.base": "Clan base",
-  "heraliz_carte.base.aide": "your clan base's tool cupboard, to walk back to it"
+  "heraliz_carte.base.aide": "your clan base's tool cupboard, to walk back to it",
+  "heraliz_carte.metres": "%s m",
+  "heraliz_carte.kilometres": "%s km"
 }

@@ -2,7 +2,6 @@
   "key.categories.heraliz_carte": "HeraliZ · Карта",
   "key.heraliz_carte.ouvrir": "Открыть карту",
   "heraliz_carte.titre": "Карта",
-  "heraliz_carte.monde": "Мир · %s",
   "heraliz_carte.calques": "Слои",
   "heraliz_carte.calque.territoires": "Территории кланов",
   "heraliz_carte.calque.extractions": "Зоны эвакуации",
@@ -40,8 +39,6 @@
   "heraliz_carte.panneau.marquer": "Отметить для клана",
   "heraliz_carte.panneau.drapeau": "Флаг",
   "heraliz_carte.bas.carre": "Квадрат",
-  "heraliz_carte.clan.resume": "Территорий: %s · в сети: %s",
-  "heraliz_carte.clan.aucun": "Без клана",
   "heraliz_carte.extraction": "Эвакуация %s",
   "heraliz_carte.extraction.ferme": "Закроется через %s",
   "heraliz_carte.extraction.permanente": "Всегда открыта",
@@ -98,5 +95,7 @@
   "heraliz_carte.cmd.recycleurs.finie": "Поиск переработчиков завершён (%s мин %s с): переработчиков на карте: %s (добавлено: %s, удалено: %s).",
   "heraliz_carte.cmd.recycleurs.erreurs": "Нечитаемых чанков: %s; ни одна метка не удалена из осторожности (журнал сервера).",
   "heraliz_carte.base": "База клана",
-  "heraliz_carte.base.aide": "шкаф базы твоего клана, чтобы дойти до неё пешком"
+  "heraliz_carte.base.aide": "шкаф базы твоего клана, чтобы дойти до неё пешком",
+  "heraliz_carte.metres": "%s м",
+  "heraliz_carte.kilometres": "%s км"
 }

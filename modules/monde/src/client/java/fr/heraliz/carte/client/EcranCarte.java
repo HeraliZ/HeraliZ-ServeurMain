@@ -3,6 +3,8 @@ package fr.heraliz.carte.client;
 import fr.heraliz.airstrike.client.HelicoCarte;
 import fr.heraliz.carte.CarteConfig;
 import fr.heraliz.carte.Lieu;
+import fr.heraliz.noyau.client.kit.Jauge;
+import fr.heraliz.noyau.client.kit.Pictogrammes;
 import fr.heraliz.ping.PingType;
 import fr.heraliz.ping.client.PingsClient;
 import fr.heraliz.ping.client.gui.kit.Echelle;
@@ -44,23 +46,27 @@ import java.util.Locale;
  *     le serveur).</li>
  *     <li>Souris : glisser = déplacer, molette ou boutons + / − = zoom, clic = choisir une zone (fiche à droite), clic
  *     droit = marquer un point pour son clan (ping) ou retirer son propre ping. Espace = revenir sur soi ; la touche de
- *     la carte ou Échap = fermer.</li>
+ *     la carte, Échap ou la croix = fermer.</li>
  * </ul>
+ * <p>23/12 (charte des interfaces) : titre, croix et textes des panneaux comme dans nos autres écrans ({@link Texte#net}) ; plus de
+ * « Monde · … » ni de « Sans clan » (la liste des territoires prend la place) ; les noms posés sur le terrain ne changent pas.
  */
 public final class EcranCarte extends Screen {
     static final String SATELLITE = "satellite", RELIEF = "relief";
-    private static final int TEXTE = 0xECEEF2, GRIS = 0xA3A9B5, PALE = 0x7E8591, NEUTRE = 0x6FA8FF, EXTRACTION = 0x50E6A0,
+    private static final int TEXTE = 0xECEEF2, GRIS = 0xA3A9B5, NEUTRE = 0x6FA8FF, EXTRACTION = 0x50E6A0,
             EXTRACTION_TEXTE = 0x7DF0B8, HELICO = 0xFF5A36, ROUGE = 0xFF6B6B, VERT = 0x5FD08A, AMBRE = 0xE8B34A, PROTEGEE = 0x7FD3FF, TENUE = 0x9AA3B2,
             FOND = 0x07090C, VERRE = 0x0D0F14;
     /** Géométrie (unités d'interface du canevas 640 x 360). */
-    private static final float MARGE = 8, PANNEAU_L = 176, FICHE_L = 170, LIGNE_CALQUE = 14, LIGNE_ZONE = 18, BAS_H = 22, VUE_H = 21,
-            BOUTON = 21;
+    private static final float MARGE = 8, PANNEAU_L = 176, FICHE_L = 176, LIGNE_CALQUE = 15, LIGNE_ZONE = 18, BAS_H = 22, VUE_H = 20,
+            BOUTON = 20;
+    /** Opacité des panneaux : la carte ne doit pas gêner leurs textes. */
+    private static final int VERRE_ALPHA = 224;
+    /** Marge intérieure des panneaux, espace entre les capitales (étiquettes, boutons). */
+    private static final float M = 12, ESPACE = 0.7f;
     /**
-     * Tailles des textes, en échelle des polices du kit (DM Sans 11 pour {@link Ui#FONT} et {@link Ui#BOLD}) : capitales
-     * 7,5, texte 8,5 à 9,5, titres 12,5 à 14 unités. Rien sous 7,5 : en 1080p, c'est 22 px d'écran.
+     * Petites étiquettes posées sur le terrain (lieux, extractions, pings, grille), en échelle des polices de 11 du kit : 7,5
+     * unités, le plancher. Les panneaux ont leurs polices à leur vraie taille ({@link Texte}).
      */
-    private static final float S_CAPS = 0.68f, S_PETIT = 0.77f, S_TEXTE = 0.82f, S_NOM = 0.86f, S_TITRE_FICHE = 1.14f, S_TITRE = 1.27f;
-    /** Petites étiquettes posées sur la carte (lieux, extractions, pings, grille) : 7,5 unités, le plancher. */
     private static final float S_ETIQUETTE = 0.68f;
     private static final int GRILLE = 500;
     private static final float K_MAX = 3f;
@@ -129,6 +135,9 @@ public final class EcranCarte extends Screen {
     public EcranCarte() {
         super(Component.translatable("heraliz_carte.titre"));
     }
+
+    /** Avancée d'une capture dans la fiche d'une zone (jauge du noyau : elle glisse d'une valeur à l'autre). */
+    private final Jauge jaugeCapture = new Jauge();
 
     // =================================================================== ouverture, fermeture
     @Override
@@ -799,7 +808,7 @@ public final class EcranCarte extends Screen {
             float ad = visibiliteDrapeaux();
             if (ad > 0.04f && z.drapeau()) {
                 etiquette(I18n.get("heraliz_carte.panneau.drapeau"), Ui.BOLD, sx(z.drapeauX() + 0.5), sy(z.drapeauZ() + 0.5) + R_DRAPEAU * e + 4.5f,
-                        Formes.argb(c, ad), S_CAPS, 0.5f, true, 0.6f);
+                        Formes.argb(c, ad), S_ETIQUETTE, 0.5f, true, 0.6f);
             }
             etiquette(z.nom(), Ui.BOLD, X, Y, 0xFFFFFFFF, (8f + 2.5f * z01) / 11f, 0.8f + 0.3f * z01, true, 0.9f);
             // pastille d'état : fond sombre, contour de la couleur, capitales. En vue d'ensemble, seulement les états qui
@@ -811,14 +820,14 @@ public final class EcranCarte extends Screen {
             if (ap < 0.05f) continue;
             // sous le nom (demi-hauteur du nom + 2) : avant, la pastille touchait le nom d'une ville du même endroit et
             // n'était jamais posée
-            float w = Texte.largeurEspacee(font, s, Ui.BOLD, S_CAPS, 0.5f) + 8, h = 10.5f, py = Y + (8f + 2.5f * z01) / 2 + 2 + h / 2;
+            float w = Texte.largeurCaps(font, s, 0.5f) + 8, h = 11, py = Y + (8f + 2.5f * z01) / 2 + 2 + h / 2;
             if (sousPanneau(X - w / 2, py) || sousPanneau(X + w / 2, py) || !placer(X, py, w, h)) continue;
             fonds.add(() -> {
                 Ui.soft(gr, Math.round(X - w / 2), Math.round(py - h / 2), Math.round(w), Math.round(h), Formes.argb(0x0A0C10, 0.85f * ap));
                 Ui.softOutline(gr, Math.round(X - w / 2) + 1, Math.round(py - h / 2) + 1, Math.round(w) - 2, Math.round(h) - 2,
                         Formes.argb(cs, 0.5f * ap));
             });
-            textes.add(() -> Texte.espaceeCentree(gr, font, s, Ui.BOLD, X, py - 11 * S_CAPS / 2, Formes.argb(cs, ap), S_CAPS, 0.5f, false));
+            textes.add(() -> Texte.caps(gr, font, s, X, Math.round(py - h / 2) + h / 2, Formes.argb(cs, ap), 0.5f, Texte.CENTRE));
         }
     }
 
@@ -865,39 +874,52 @@ public final class EcranCarte extends Screen {
     /** Pas d'image de la carte : son titre seul (18/11 : plus de phrase dessous, elle redisait le titre). */
     private void messageFond(GuiGraphics g) {
         String titre = I18n.get(fond == null ? "heraliz_carte.fond.absent.titre" : "heraliz_carte.fond.autre_monde.titre");
-        float w = Texte.largeurEspacee(font, titre, Ui.BOLD, 1f, 1.4f) + 28;
-        float x = ox - w / 2, y = MARGE + 34;
-        Ui.glass(g, Math.round(x), Math.round(y), Math.round(w), 26);
-        Texte.espaceeCentree(g, font, titre, Ui.BOLD, ox, y + 8, Formes.argb(TEXTE, 1f), 1f, 1.4f, false);
+        float w = Texte.largeur(font, titre, Texte.TITRE) + 32, x = ox - w / 2, y = MARGE + 34;
+        Ui.glass(g, Math.round(x), Math.round(y), Math.round(w), 28);
+        Texte.net(g, font, titre, Texte.TITRE, ox, y + 14, Formes.argb(TEXTE, 1f), Texte.CENTRE);
     }
+
+    private static final float INTER_L = 16, INTER_H = 9;
 
     /** Petit interrupteur Activé / Désactivé (pastille arrondie et bouton rond). */
     private static void interrupteur(float x, float y, boolean actif, int couleur, boolean survol) {
-        float w = 13, h = 7.5f, r = h / 2;
+        float w = INTER_L, h = INTER_H, r = h / 2;
         int fond = actif ? Formes.argb(couleur, survol ? 1f : 0.88f) : Formes.argb(0xFFFFFF, survol ? 0.16f : 0.10f);
         Formes.rect(x + r, y, x + w - r, y + h, fond);
         Formes.disque(x + r, y + r, r, fond);
         Formes.disque(x + w - r, y + r, r, fond);
-        Formes.disque(actif ? x + w - r : x + r, y + r, r - 0.95f, actif ? 0xFFFFFFFF : 0xFF969BA5);
+        Formes.disque(actif ? x + w - r : x + r, y + r, r - 1.2f, actif ? 0xFFFFFFFF : 0xFFB4B9C3);
     }
+
+    /** Milieu du titre d'un panneau sous son bord haut ; nom d'une carte que le staff n'a pas nommée (LieuxData). */
+    private static final float TITRE_CY = 14.9f;
+    private static final String NOM_PAR_DEFAUT = "HeraliZ";
 
     private void panneauGauche(GuiGraphics g, int mx, int my) {
         float x = MARGE, y = MARGE, w = PANNEAU_L, h = height - 2 * MARGE;
-        Ui.glass(g, (int) x, (int) y, (int) w, (int) h);
-        float xi = x + 11, xd = x + w - 11;
+        Ui.glass(g, (int) x, (int) y, (int) w, (int) h, VERRE_ALPHA);
+        float xi = x + M, xd = x + w - M;
+        // ---- en-tête : titre, nom donné à la carte par le staff (/carte nom), filet
+        Ui.titre(g, font, I18n.get("heraliz_carte.titre"), Math.round(xi), Math.round(y + 9));
+        String nom = LieuxClient.nomCarte();
+        if (!nom.isEmpty() && !nom.equals(NOM_PAR_DEFAUT)) {
+            float xn = xi + Texte.largeur(font, I18n.get("heraliz_carte.titre"), Texte.TITRE) + 8;
+            Texte.net(g, font, Texte.couper(font, nom, Texte.PETIT, xd - xn), Texte.PETIT, xn, y + TITRE_CY, Formes.argb(GRIS, 1f), Texte.GAUCHE);
+        }
+        g.fill(Math.round(xi), Math.round(y + 28), Math.round(xd), Math.round(y + 28) + 1, 0x1AFFFFFF);
         // ---- calques : survol, interrupteurs et icônes, puis textes
         String[] cles = {"heraliz_carte.calque.territoires", "heraliz_carte.calque.extractions", "heraliz_carte.calque.lieux",
                 "heraliz_carte.calque.clan", "heraliz_carte.calque.pings", "heraliz_carte.calque.grille"};
         int nClan = monClan == null ? 0 : allies.size() + 1;
         String[] comptes = {Sources.clansPresents() ? String.valueOf(zones.size()) : "—", String.valueOf(ouvertes.size()),
-                String.valueOf(lieuxIci.size()), nClan == 0 ? "—" : String.valueOf(nClan), String.valueOf(PingsClient.n), Ui.nombre(GRILLE) + " m"};
+                String.valueOf(lieuxIci.size()), nClan == 0 ? "—" : String.valueOf(nClan), String.valueOf(PingsClient.n), metres(GRILLE)};
         int[] couleurs = {couleurClan(), EXTRACTION, 0xF5D76E, couleurClan(), ROUGE, NEUTRE};
         int[] icones = {Icones.DRAPEAU, Icones.SORTIE, Icones.index("etoile"), Icones.DISQUE, Icones.LOSANGE, Icones.CIBLE};
         boolean[] actifs = {territoires, extractions, lieux, clan, pings, grille};
         Runnable[] bascules = {() -> territoires = !territoires, () -> extractions = !extractions, () -> lieux = !lieux, () -> clan = !clan,
                 () -> pings = !pings, () -> grille = !grille};
-        float ys = y + 44;
-        float yl = ys + 8;
+        section(g, I18n.get("heraliz_carte.calques"), xi, y + 39, xd);
+        float yl = y + 47;
         float x0 = x + 5, x1 = x + w - 5;
         boolean[] survols = new boolean[cles.length];
         for (int i = 0; i < cles.length; i++) {
@@ -913,7 +935,7 @@ public final class EcranCarte extends Screen {
         Formes.debut(g);
         for (int i = 0; i < cles.length; i++) {
             float ly = yl + i * LIGNE_CALQUE;
-            interrupteur(xd - 13, ly + (LIGNE_CALQUE - 1 - 7.5f) / 2, actifs[i], couleurs[i], survols[i]);
+            interrupteur(xd - INTER_L, ly + (LIGNE_CALQUE - 1 - INTER_H) / 2, actifs[i], couleurs[i], survols[i]);
         }
         Formes.fin();
         Icones.debut(g);
@@ -922,25 +944,21 @@ public final class EcranCarte extends Screen {
             Icones.icone(icones[i], xi + 3.5f, ly + (LIGNE_CALQUE - 1) / 2f, 3.6f, Formes.argb(couleurs[i], actifs[i] ? 1f : 0.45f));
         }
         Icones.fin();
-        Texte.espacee(g, font, I18n.get("heraliz_carte.titre"), Ui.BOLD, xi, y + 10, Formes.argb(TEXTE, 1f), S_TITRE, 2.6f, false);
-        String nom = LieuxClient.nomCarte().isEmpty() ? "HeraliZ" : LieuxClient.nomCarte();
-        Texte.ecrire(g, font, Texte.couper(font, I18n.get("heraliz_carte.monde", nom), Ui.FONT, S_PETIT, xd - xi), Ui.FONT, xi, y + 26,
-                Formes.argb(GRIS, 1f), S_PETIT);
-        section(g, I18n.get("heraliz_carte.calques"), xi, ys - 3.5f, xd);
         for (int i = 0; i < cles.length; i++) {
-            float ly = yl + i * LIGNE_CALQUE, ty = ly + (LIGNE_CALQUE - 1) / 2f - 11 * S_TEXTE / 2;
-            String lib = Texte.couper(font, I18n.get(cles[i]), Ui.FONT, S_TEXTE, xd - 13 - 26 - (xi + 11));
-            Texte.ecrire(g, font, lib, Ui.FONT, xi + 11, ty, Formes.argb(actifs[i] ? TEXTE : GRIS, 1f), S_TEXTE);
-            Texte.droite(g, font, comptes[i], Ui.FONT, xd - 18, ty + 0.3f, Formes.argb(GRIS, 1f), S_PETIT);
+            float cy = yl + i * LIGNE_CALQUE + (LIGNE_CALQUE - 1) / 2f;
+            float lc = Texte.net(g, font, comptes[i], Texte.PETIT, xd - INTER_L - 6, cy, Formes.argb(GRIS, 1f), Texte.DROITE);
+            Texte.net(g, font, Texte.couper(font, I18n.get(cles[i]), Texte.PETIT, xd - INTER_L - 12 - lc - (xi + 12)), Texte.PETIT, xi + 12, cy,
+                    Formes.argb(actifs[i] ? TEXTE : GRIS, 1f), Texte.GAUCHE);
         }
         // ---- territoires
-        float yt = yl + LIGNE_CALQUE * cles.length + 8;
+        float yt = yl + LIGNE_CALQUE * cles.length + 9;
         section(g, I18n.get("heraliz_carte.territoires"), xi, yt, xd);
         listeY0 = yt + 8;
-        listeY1 = y + h - 44 - (zonesHors > 0 ? 12 : 0);
+        float bas = y + h - (monClan != null ? CLAN_H : 6) - (zonesHors > 0 ? 12 : 0);
+        listeY1 = listeY0 + Math.max(1, (int) ((bas - listeY0) / LIGNE_ZONE)) * LIGNE_ZONE;   // jamais une ligne coupée
         if (zones.isEmpty()) {
-            Texte.ecrire(g, font, Texte.couper(font, I18n.get("heraliz_carte.aucun_territoire"), Ui.FONT, S_PETIT, xd - xi), Ui.FONT, xi,
-                    listeY0 + 4, Formes.argb(PALE, 1f), S_PETIT);
+            Texte.net(g, font, Texte.couper(font, I18n.get("heraliz_carte.aucun_territoire"), Texte.PETIT, xd - xi), Texte.PETIT, xi, listeY0 + 8,
+                    Formes.argb(GRIS, 1f), Texte.GAUCHE);
         } else {
             int visibles = Math.max(1, (int) ((listeY1 - listeY0) / LIGNE_ZONE));
             defilement = Mth.clamp(defilement, 0, Math.max(0, zones.size() - visibles));
@@ -956,36 +974,40 @@ public final class EcranCarte extends Screen {
                 // ascenseur discret
                 float hb = listeY1 - listeY0, part = visibles / (float) zones.size();
                 float yb = listeY0 + hb * (defilement / zones.size());
-                g.fill((int) (x + w - 4), (int) yb, (int) (x + w - 3), (int) (yb + hb * part), 0x40FFFFFF);
+                g.fill((int) (x + w - 5), (int) listeY0, (int) (x + w - 3), (int) listeY1, 0x14FFFFFF);
+                g.fill((int) (x + w - 5), (int) yb, (int) (x + w - 3), (int) (yb + hb * part), 0x6EFFFFFF);
             }
         }
         if (zonesHors > 0) {
             // territoires de l'ancienne carte (centre hors de la bordure) : cachés, à reposer en jeu
-            Texte.ecrire(g, font, Texte.couper(font, I18n.get("heraliz_carte.territoires_hors", String.valueOf(zonesHors)), Ui.FONT, S_PETIT,
-                    xd - xi), Ui.FONT, xi, listeY1 + 2, Formes.argb(AMBRE, 0.9f), S_PETIT);
+            Texte.net(g, font, Texte.couper(font, I18n.get("heraliz_carte.territoires_hors", String.valueOf(zonesHors)), Texte.PETIT, xd - xi),
+                    Texte.PETIT, xi, listeY1 + 7, Formes.argb(AMBRE, 1f), Texte.GAUCHE);
         }
-        // ---- mon clan
-        float yc = y + h - 38;
-        Ui.hairline(g, (int) xi, (int) xd, (int) yc, 0xFFFFFF, 34, false, false);
-        if (monClan != null) {
-            Sources.banniere(g, monClan.banniere(), (int) xi, (int) yc + 7, 13, 20);
-            String n = Texte.couper(font, monClan.nom(), Ui.BOLD, S_NOM, xd - xi - 50);
-            Texte.ecrire(g, font, n, Ui.BOLD, xi + 19, yc + 8, Formes.argb(TEXTE, 1f), S_NOM);
-            Texte.ecrire(g, font, "[" + monClan.tag() + "]", Ui.FONT, xi + 22 + Texte.largeur(font, n, Ui.BOLD, S_NOM), yc + 8.4f,
-                    Formes.argb(GRIS, 1f), S_TEXTE);
-            String resume = I18n.get("heraliz_carte.clan.resume", String.valueOf(monClan.territoires()), String.valueOf(monClan.enLigne()));
-            Texte.espacee(g, font, Texte.couperEspacee(font, resume, Ui.BOLD, S_CAPS, 0.6f, xd - xi - 30), Ui.BOLD, xi + 19, yc + 20,
-                    Formes.argb(GRIS, 1f), S_CAPS, 0.6f, false);
-        } else {
-            Texte.espacee(g, font, I18n.get("heraliz_carte.clan.aucun"), Ui.BOLD, xi, yc + 14, Formes.argb(PALE, 1f), S_CAPS, 0.8f, false);
+        // ---- mon clan : bannière, nom, étiquette, territoires tenus et membres en ligne
+        if (monClan == null) return;
+        float yc = y + h - CLAN_H + 4;
+        g.fill(Math.round(xi), Math.round(yc), Math.round(xd), Math.round(yc) + 1, 0x1AFFFFFF);
+        Sources.banniere(g, monClan.banniere(), (int) xi, (int) yc + 7, 13, 20);
+        float xt = xi + 20;
+        String tag = "[" + monClan.tag() + "]";
+        float lt = Texte.largeur(font, tag, Texte.PETIT) + 4;
+        float ln = Texte.net(g, font, Texte.couper(font, monClan.nom(), Texte.GRAS, xd - xt - lt), Texte.GRAS, xt, yc + 12, Formes.argb(TEXTE, 1f), Texte.GAUCHE);
+        Texte.net(g, font, tag, Texte.PETIT, xt + ln + 4, yc + 12, Formes.argb(GRIS, 1f), Texte.GAUCHE);
+        float xp = xt;
+        int[][] resume = {{Pictogrammes.DRAPEAU, monClan.territoires()}, {Pictogrammes.MEMBRES, monClan.enLigne()}};
+        for (int[] v : resume) {
+            Pictogrammes.dessiner(g, v[0], xp, yc + 19, 9, Formes.argb(GRIS, 1f));
+            xp += 12 + Texte.net(g, font, String.valueOf(v[1]), Texte.PETIT, xp + 12, yc + 23.5f, Formes.argb(TEXTE, 1f), Texte.GAUCHE) + 12;
         }
     }
 
-    /** Titre de section : capitales espacées et filet qui s'efface à droite. */
+    /** Bas du panneau de gauche : le clan du joueur. */
+    private static final float CLAN_H = 38;
+
+    /** Titre de section : petites capitales et filet qui s'efface à droite ; y = milieu des lettres. */
     private void section(GuiGraphics g, String titre, float x, float y, float xd) {
-        Texte.espacee(g, font, titre, Ui.BOLD, x, y - 11 * S_CAPS / 2, Formes.argb(GRIS, 1f), S_CAPS, 1.1f, false);
-        float tw = Texte.largeurEspacee(font, titre, Ui.BOLD, S_CAPS, 1.1f);
-        Ui.hairline(g, (int) (x + tw + 6), (int) xd, Math.round(y), 0xFFFFFF, 46, false, true);
+        float tw = Texte.caps(g, font, titre, x, y, Formes.argb(GRIS, 1f), 0.9f, Texte.GAUCHE);
+        Ui.hairline(g, (int) (x + tw + 6), (int) xd, (int) y, 0xFFFFFF, 46, false, true);
     }
 
     private int couleurEtat(Sources.Zone z) {
@@ -1023,20 +1045,16 @@ public final class EcranCarte extends Screen {
         // état à droite : « 62 % » pendant une capture (court), sinon le libellé
         boolean capture = "CAPTURE".equals(z.etat());
         String etat = capture ? Math.round(z.progression() * 100) + " %" : libelleEtat(z);
-        float le = Texte.largeurEspacee(font, etat, Ui.BOLD, S_CAPS, 0.6f);
-        float lc = z.libre() ? 0 : Texte.largeurEspacee(font, z.proprioTag(), Ui.BOLD, S_CAPS, 0.5f) + 7;
-        float maxNom = x1 - x0 - 16 - le - (lc > 0 ? lc + 6 : 0);
-        String nom = Texte.couper(font, z.nom(), Ui.BOLD, S_NOM, maxNom);
-        float ty = milieu - 11 * S_NOM / 2;
-        Texte.ecrire(g, font, nom, Ui.BOLD, x0 + 11, ty, Formes.argb(TEXTE, 1f), S_NOM);
+        float le = Texte.caps(g, font, etat, x1 - 7, milieu, Formes.argb(couleurEtat(z), 1f), ESPACE, Texte.DROITE);
+        float lc = z.libre() ? 0 : Texte.largeurCaps(font, z.proprioTag(), 0.5f) + 7;
+        float maxNom = x1 - x0 - 18 - le - (lc > 0 ? lc + 5 : 0);
+        float ln = Texte.net(g, font, Texte.couper(font, z.nom(), Texte.GRAS, maxNom), Texte.GRAS, x0 + 11, milieu, Formes.argb(TEXTE, 1f), Texte.GAUCHE);
         if (lc > 0) {
-            float xc = x0 + 14 + Texte.largeur(font, nom, Ui.BOLD, S_NOM);
-            Ui.soft(g, Math.round(xc), Math.round(milieu - 5), Math.round(lc), 10, Formes.argb(c, 0.16f));
-            Ui.softOutline(g, Math.round(xc) + 1, Math.round(milieu - 4), Math.round(lc) - 2, 8, Formes.argb(c, 0.55f));
-            Texte.espacee(g, font, z.proprioTag(), Ui.BOLD, xc + 3.5f, milieu - 11 * S_CAPS / 2, Formes.argb(Ui.mix(c, 0xFFFFFF, 0.2f), 1f),
-                    S_CAPS, 0.5f, false);
+            float xc = Math.round(x0 + 11 + ln + 5);
+            Ui.soft(g, (int) xc, Math.round(milieu - 5), Math.round(lc), 10, Formes.argb(c, 0.16f));
+            Ui.softOutline(g, (int) xc + 1, Math.round(milieu - 4), Math.round(lc) - 2, 8, Formes.argb(c, 0.55f));
+            Texte.caps(g, font, z.proprioTag(), xc + Math.round(lc) / 2f, Math.round(milieu - 5) + 5, Formes.argb(Ui.mix(c, 0xFFFFFF, 0.2f), 1f), 0.5f, Texte.CENTRE);
         }
-        Texte.espaceeDroite(g, font, etat, Ui.BOLD, x1 - 6, milieu - 11 * S_CAPS / 2, Formes.argb(couleurEtat(z), 1f), S_CAPS, 0.6f);
         if (y >= listeY0 && y + LIGNE_ZONE <= listeY1 + 1) {
             cibles.add(new Cible(x0, y, x1, y + LIGNE_ZONE - 1, () -> {
                 selection = z.id();
@@ -1048,21 +1066,26 @@ public final class EcranCarte extends Screen {
 
     private void basculeVue(GuiGraphics g, int mx, int my) {
         String sat = I18n.get("heraliz_carte.vue.satellite"), rel = I18n.get("heraliz_carte.vue.relief");
-        float s = 0.73f;
-        float ls = Texte.largeurEspacee(font, sat, Ui.BOLD, s, 1.3f) + 16, lr = Texte.largeurEspacee(font, rel, Ui.BOLD, s, 1.3f) + 16;
-        float w = ls + lr + 6, x = width - MARGE - w, y = MARGE;
+        float ls = Texte.largeurCaps(font, sat, 1f) + 16, lr = Texte.largeurCaps(font, rel, 1f) + 16;
+        float w = ls + lr + 6 + 4 + Ui.CROIX + 3, x = width - MARGE - w, y = MARGE;
         vueX0 = x;
-        Ui.glass(g, Math.round(x), (int) y, Math.round(w), (int) VUE_H);
+        Ui.glass(g, Math.round(x), (int) y, Math.round(w), (int) VUE_H, VERRE_ALPHA);
         bouton(g, mx, my, sat, x + 3, y + 3, ls, VUE_H - 6, !relief, () -> relief = false);
         bouton(g, mx, my, rel, x + 3 + ls, y + 3, lr, VUE_H - 6, relief, () -> relief = true);
+        // la croix de nos autres écrans, au bout de la même barre
+        int cx = Math.round(width - MARGE - 3 - Ui.CROIX), cy = (int) y + 3;
+        Ui.croix(g, font, cx, cy, Ui.surCroix(mx, my, cx, cy));
+        cibles.add(new Cible(cx - 1, cy - 1, cx + Ui.CROIX + 1, cy + Ui.CROIX + 1, () -> {
+            SonsUi.clic(0.6f);
+            onClose();
+        }));
     }
 
     private void bouton(GuiGraphics g, int mx, int my, String texte, float x, float y, float w, float h, boolean actif, Runnable action) {
         boolean survol = mx >= x && mx < x + w && my >= y && my < y + h;
-        if (actif) Ui.soft(g, Math.round(x), Math.round(y), Math.round(w), Math.round(h), 0x24FFFFFF);
-        else if (survol) Ui.soft(g, Math.round(x), Math.round(y), Math.round(w), Math.round(h), 0x10FFFFFF);
-        Texte.espaceeCentree(g, font, texte, Ui.BOLD, x + w / 2, y + h / 2 - 11 * 0.73f / 2, Formes.argb(actif ? 0xFFFFFF : GRIS, 1f), 0.73f,
-                1.3f, false);
+        if (actif) Ui.soft(g, Math.round(x), Math.round(y), Math.round(w), Math.round(h), 0x2EFFFFFF);
+        else if (survol) Ui.soft(g, Math.round(x), Math.round(y), Math.round(w), Math.round(h), 0x14FFFFFF);
+        Texte.caps(g, font, texte, x + w / 2, y + h / 2, Formes.argb(actif || survol ? 0xFFFFFF : GRIS, 1f), 1f, Texte.CENTRE);
         cibles.add(new Cible(x, y, x + w, y + h, () -> {
             action.run();
             SonsUi.clic(0.4f);
@@ -1072,16 +1095,19 @@ public final class EcranCarte extends Screen {
     /** Boutons + et − (au-dessus de la boussole). */
     private void boutonsZoom(GuiGraphics g, int mx, int my) {
         float x = width - MARGE - BOUTON, y = height - MARGE - BAS_H - 6 - 2 * BOUTON;
-        Ui.glass(g, Math.round(x), Math.round(y), Math.round(BOUTON), Math.round(2 * BOUTON));
-        String[] signes = {"+", "−"};
+        Ui.glass(g, Math.round(x), Math.round(y), Math.round(BOUTON), Math.round(2 * BOUTON), VERRE_ALPHA);
         float[] facteurs = {1.5f, 1f / 1.5f};
         for (int i = 0; i < 2; i++) {
             float by = y + i * BOUTON;
             boolean survol = mx >= x && mx < x + BOUTON && my >= by && my < by + BOUTON;
             if (survol) Ui.soft(g, Math.round(x + 2), Math.round(by + 2), Math.round(BOUTON - 4), Math.round(BOUTON - 4), 0x14FFFFFF);
-            float s = 1.1f;
-            Texte.ecrire(g, font, signes[i], Ui.BOLD, x + BOUTON / 2 - Texte.largeur(font, signes[i], Ui.BOLD, s) / 2, by + BOUTON / 2 - 11 * s / 2,
-                    Formes.argb(survol ? 0xFFFFFF : TEXTE, 1f), s);
+            // signes dessinés : exactement au milieu de leur bouton
+            float X = x + BOUTON / 2, Y = by + BOUTON / 2, t = 0.65f;
+            int c = Formes.argb(survol ? 0xFFFFFF : TEXTE, 1f);
+            Formes.debut(g);
+            Formes.rect(X - 3.5f, Y - t, X + 3.5f, Y + t, c);
+            if (i == 0) Formes.rect(X - t, Y - 3.5f, X + t, Y + 3.5f, c);
+            Formes.fin();
             float f = facteurs[i];
             cibles.add(new Cible(x, by, x + BOUTON, by + BOUTON, () -> {
                 zoomer(f);
@@ -1096,6 +1122,8 @@ public final class EcranCarte extends Screen {
         for (Sources.Zone z : zones) if (z.id().equals(id)) return z;
         return null;
     }
+
+    private static final float LIGNE_FICHE = 15;
 
     private void ficheZone(GuiGraphics g, int mx, int my) {
         Sources.Zone z = selection == null ? null : zone(selection);
@@ -1135,10 +1163,10 @@ public final class EcranCarte extends Screen {
         lignes.add(new String[]{I18n.get("heraliz_carte.panneau.distance"), metres(Math.hypot(z.x() + 0.5 - px, z.z() + 0.5 - pz))});
         couleurs.add(TEXTE);
         boolean capture = "CAPTURE".equals(z.etat()) && !z.capteurTag().isEmpty();
-        float h = 44 + (capture ? 32 : 0) + lignes.size() * 14 + 30;
+        float h = 46 + (capture ? 34 : 0) + lignes.size() * LIGNE_FICHE + 33;
         ficheY1 = y + h;
-        Ui.glass(g, Math.round(x), Math.round(y), Math.round(w), Math.round(h));
-        float xi = x + 10, xd = x + w - 10;
+        Ui.glass(g, Math.round(x), Math.round(y), Math.round(w), Math.round(h), VERRE_ALPHA);
+        float xi = x + M, xd = x + w - M;
         // en-tête : bannière (propriétaire, sinon clan qui capture), nom, état, niveau
         Object ban = !z.libre() ? z.proprioBanniere() : capture ? z.capteurBanniere() : null;
         if (ban != null) {
@@ -1148,41 +1176,41 @@ public final class EcranCarte extends Screen {
             Icones.icone(Icones.ANNEAU, xi + 7.5f, y + 20, 7f, Formes.argb(NEUTRE, 0.9f));
             Icones.fin();
         }
-        String nom = Texte.couperEspacee(font, z.nom(), Ui.BOLD, S_TITRE_FICHE, 1.3f, xd - xi - 22);
-        Texte.espacee(g, font, nom, Ui.BOLD, xi + 22, y + 9, Formes.argb(TEXTE, 1f), S_TITRE_FICHE, 1.3f, false);
-        float pw = pastille(g, libelleEtat(z), xi + 22, y + 24, ce);
-        pastille(g, "T" + Math.max(1, z.valeur()), xi + 26 + pw, y + 24, 0xB478FF);
-        float yy = y + 42;
+        Texte.net(g, font, Texte.couper(font, z.nom(), Texte.TITRE, xd - xi - 22), Texte.TITRE, xi + 22, y + TITRE_CY, Formes.argb(TEXTE, 1f), Texte.GAUCHE);
+        float pw = pastille(g, libelleEtat(z), xi + 22, y + 25, ce);
+        pastille(g, "T" + Math.max(1, z.valeur()), xi + 26 + pw, y + 25, 0xB478FF);
+        float yy = y + 44;
         if (capture) {
-            String t = I18n.get("heraliz_carte.panneau.prennent", z.capteurNom());
-            Texte.ecrire(g, font, Texte.couper(font, t, Ui.FONT, S_TEXTE, xd - xi), Ui.FONT, xi, yy, Formes.argb(z.capteurCouleur(), 1f), S_TEXTE);
-            Ui.bar(g, Math.round(xi), Math.round(yy + 12), Math.round(xd - xi), 3, z.progression(), z.capteurCouleur());
-            Texte.espacee(g, font, Math.round(z.progression() * 100) + " %", Ui.BOLD, xi, yy + 18, Formes.argb(GRIS, 1f), S_CAPS, 0.7f, false);
-            yy += 32;
+            String t = I18n.get("heraliz_carte.panneau.prennent", z.capteurNom()), pct = Math.round(z.progression() * 100) + " %";
+            float lp = Texte.net(g, font, pct, Texte.GRAS, xd, yy + 7, Formes.argb(TEXTE, 1f), Texte.DROITE);
+            Texte.net(g, font, Texte.couper(font, t, Texte.PETIT, xd - xi - lp - 6), Texte.PETIT, xi, yy + 7, Formes.argb(z.capteurCouleur(), 1f), Texte.GAUCHE);
+            jaugeCapture.dessiner(g, xi, yy + 17, xd - xi, 5, z.progression(), z.capteurCouleur());
+            yy += 34;
         }
         for (int i = 0; i < lignes.size(); i++) {
             String[] l = lignes.get(i);
-            float ty = yy + 7 - 11 * S_TEXTE / 2;
-            Texte.ecrire(g, font, l[0], Ui.FONT, xi, ty, Formes.argb(GRIS, 1f), S_TEXTE);
-            Texte.droite(g, font, Texte.couper(font, l[1], Ui.BOLD, S_TEXTE, (xd - xi) * 0.55f), Ui.BOLD, xd, ty, Formes.argb(couleurs.get(i), 1f),
-                    S_TEXTE);
-            Ui.hairline(g, Math.round(xi), Math.round(xd), Math.round(yy + 13.5f), 0xFFFFFF, 16, false, false);
-            yy += 14;
+            float cy = yy + LIGNE_FICHE / 2;
+            float lv = Texte.net(g, font, Texte.couper(font, l[1], Texte.GRAS, (xd - xi) * 0.6f), Texte.GRAS, xd, cy, Formes.argb(couleurs.get(i), 1f), Texte.DROITE);
+            Texte.net(g, font, Texte.couper(font, l[0], Texte.PETIT, xd - xi - lv - 6), Texte.PETIT, xi, cy, Formes.argb(GRIS, 1f), Texte.GAUCHE);
+            yy += LIGNE_FICHE;
+            if (i < lignes.size() - 1) g.fill(Math.round(xi), Math.round(yy), Math.round(xd), Math.round(yy) + 1, 0x10FFFFFF);
         }
         // bouton : lancer le ravitaillement (zone de son clan, prêt, permission) ou marquer la zone pour son clan
-        float by = yy + 7, bh = 17;
+        float by = yy + 8, bh = 18;
         boolean ravitailler = z.monClan() && z.ravitaillementMs() == 0 && z.peutRavitailler();
         String libelle = I18n.get(ravitailler ? "heraliz_carte.panneau.lancer" : "heraliz_carte.panneau.marquer");
         boolean survol = mx >= xi && mx < xd && my >= by && my < by + bh;
         if (ravitailler) {
-            Ui.soft(g, Math.round(xi), Math.round(by), Math.round(xd - xi), Math.round(bh), 0xFF000000 | (survol ? Ui.mix(c, 0xFFFFFF, 0.15f) : c));
+            // bouton principal : verre doré, comme dans tous nos écrans
+            int bx = Math.round(xi), bly = Math.round(by), bl = Math.round(xd - xi), bhh = Math.round(bh);
+            Ui.soft(g, bx, bly, bl, bhh, Formes.argb(Ui.OR, survol ? 0.38f : 0.2f));
+            Ui.softOutline(g, bx + 1, bly + 1, bl - 2, bhh - 2, Formes.argb(survol ? Ui.mix(Ui.OR, 0xFFFFFF, 0.3f) : Ui.OR, survol ? 1f : 0.75f));
         } else {
             Ui.soft(g, Math.round(xi), Math.round(by), Math.round(xd - xi), Math.round(bh), survol ? 0x1FFFFFFF : 0x10FFFFFF);
             Ui.softOutline(g, Math.round(xi) + 1, Math.round(by) + 1, Math.round(xd - xi) - 2, Math.round(bh) - 2, 0x48FFFFFF);
         }
-        String lib = Texte.couperEspacee(font, libelle, Ui.BOLD, 0.73f, 1.1f, xd - xi - 10);
-        Texte.espaceeCentree(g, font, lib, Ui.BOLD, (xi + xd) / 2, by + bh / 2 - 11 * 0.73f / 2, ravitailler ? 0xFF0D0F14 : 0xFFFFFFFF, 0.73f,
-                1.1f, false);
+        Texte.caps(g, font, Texte.couperCaps(font, libelle, 0.9f, xd - xi - 10), (xi + xd) / 2, Math.round(by) + bh / 2, 0xFFFFFFFF, 0.9f,
+                Texte.CENTRE);
         cibles.add(new Cible(xi, by, xd, by + bh, () -> {
             if (ravitailler) Sources.ravitailler(z.id());
             else marquer(PingType.ALLER, z.drapeau() ? z.drapeauX() : z.x(), z.drapeau() ? z.drapeauZ() : z.z());
@@ -1195,24 +1223,25 @@ public final class EcranCarte extends Screen {
 
     /** Pastille d'état (capitales sur fond teinté) ; rend sa largeur. */
     private float pastille(GuiGraphics g, String texte, float x, float y, int rgb) {
-        float w = Texte.largeurEspacee(font, texte, Ui.BOLD, S_CAPS, 0.6f) + 10, h = 10.5f;
+        float w = Math.round(Texte.largeurCaps(font, texte, 0.6f) + 10), h = 11;
+        x = Math.round(x);
+        y = Math.round(y);
         Ui.soft(g, Math.round(x), Math.round(y), Math.round(w), Math.round(h), Formes.argb(rgb, 0.16f));
         Ui.softOutline(g, Math.round(x) + 1, Math.round(y) + 1, Math.round(w) - 2, Math.round(h) - 2, Formes.argb(rgb, 0.5f));
-        Texte.espacee(g, font, texte, Ui.BOLD, x + 5, y + h / 2 - 11 * S_CAPS / 2, Formes.argb(Ui.mix(rgb, 0xFFFFFF, 0.3f), 1f), S_CAPS, 0.6f, false);
+        Texte.caps(g, font, texte, x + w / 2, y + h / 2, Formes.argb(Ui.mix(rgb, 0xFFFFFF, 0.3f), 1f), 0.6f, Texte.CENTRE);
         return w;
     }
 
     private void barreBas(GuiGraphics g, int mx, int my) {
         double wx = mondeX(mx), wz = mondeZ(my);
         String xs = Ui.nombre((long) Math.floor(wx)), zs = Ui.nombre((long) Math.floor(wz));
-        float s = 0.86f, sl = 0.73f;
         // largeurs réservées : la barre ne bouge pas quand les nombres changent sous la souris
-        float lnum = Math.max(Texte.largeur(font, "-00 000", Ui.FONT, s), Math.max(Texte.largeur(font, xs, Ui.FONT, s), Texte.largeur(font, zs, Ui.FONT, s)));
+        float lnum = Math.max(Texte.largeur(font, "-00 000", Texte.PETIT), Math.max(Texte.largeur(font, xs, Texte.PETIT), Texte.largeur(font, zs, Texte.PETIT)));
         // échelle : la plus grande longueur ronde qui tient dans ~44 unités
         float metres = ECHELLES[0];
         for (float m : ECHELLES) if (m * k <= 44) metres = m;
         float barre = metres * k;
-        String echelle = metres >= 1000 ? Ui.nombre((long) (metres / 1000)) + " km" : Ui.nombre((long) metres) + " m";
+        String echelle = metres >= 1000 ? I18n.get("heraliz_carte.kilometres", Ui.nombre((long) (metres / 1000))) : metres(metres);
         String carre = null;
         if (lim != null) {
             carre = dansCarte(wx, wz) ? colonne((int) Math.floor((wx - grilleX0()) / GRILLE)) + (int) (Math.floor((wz - grilleZ0()) / GRILLE) + 1) : "—";
@@ -1220,10 +1249,10 @@ public final class EcranCarte extends Screen {
         // 18/11 (demande du propriétaire : moins de texte) : plus d'aide des touches (clic, clic droit, Espace, fermer)
         String lcarreTitre = I18n.get("heraliz_carte.bas.carre");
         // largeurs
-        float lx = Texte.largeur(font, "X", Ui.BOLD, sl) + 4 + lnum + 8 + Texte.largeur(font, "Z", Ui.BOLD, sl) + 4 + lnum;
-        float lcarre = Math.max(Texte.largeur(font, "AA00", Ui.BOLD, s), carre == null ? 0 : Texte.largeur(font, carre, Ui.BOLD, s));
-        float lc = carre == null ? 0 : Texte.largeurEspacee(font, lcarreTitre, Ui.BOLD, S_CAPS, 0.8f) + 5 + lcarre;
-        float le = 44 + 5 + Texte.largeur(font, "2 000 m", Ui.FONT, S_TEXTE);
+        float lx = Texte.largeurCaps(font, "X", 0) + 5 + lnum + 8 + Texte.largeurCaps(font, "Z", 0) + 5 + lnum;
+        float lcarre = Math.max(Texte.largeur(font, "AA00", Texte.GRAS), carre == null ? 0 : Texte.largeur(font, carre, Texte.GRAS));
+        float lc = carre == null ? 0 : Texte.largeurCaps(font, lcarreTitre, 0.8f) + 6 + lcarre;
+        float le = 44 + 5 + Texte.largeur(font, metres(2000), Texte.PETIT);
         float sep = 16;
         float w = 20 + lx + sep + (carre == null ? 0 : lc + sep) + le;
         float centre = (MARGE + PANNEAU_L + width - BOUTON - MARGE) / 2f;
@@ -1231,22 +1260,18 @@ public final class EcranCarte extends Screen {
         basX0 = x;
         basX1 = x + w;
         basY0 = y;
-        Ui.glass(g, Math.round(x), Math.round(y), Math.round(w), Math.round(BAS_H));
+        Ui.glass(g, Math.round(x), Math.round(y), Math.round(w), Math.round(BAS_H), VERRE_ALPHA);
         float cxb = x + 10, ym = y + BAS_H / 2f;
-        float tyv = ym - 11 * s / 2, tyl = ym - 11 * sl / 2;
-        Texte.ecrire(g, font, "X", Ui.BOLD, cxb, tyl, Formes.argb(GRIS, 1f), sl);
-        cxb += Texte.largeur(font, "X", Ui.BOLD, sl) + 4;
-        Texte.ecrire(g, font, xs, Ui.FONT, cxb, tyv, Formes.argb(TEXTE, 1f), s);
-        cxb += lnum + 8;
-        Texte.ecrire(g, font, "Z", Ui.BOLD, cxb, tyl, Formes.argb(GRIS, 1f), sl);
-        cxb += Texte.largeur(font, "Z", Ui.BOLD, sl) + 4;
-        Texte.ecrire(g, font, zs, Ui.FONT, cxb, tyv, Formes.argb(TEXTE, 1f), s);
-        cxb += lnum;
+        int gris = Formes.argb(GRIS, 1f), clair = Formes.argb(TEXTE, 1f);
+        for (int i = 0; i < 2; i++) {
+            cxb += Texte.caps(g, font, i == 0 ? "X" : "Z", cxb, ym, gris, 0, Texte.GAUCHE) + 5;
+            Texte.net(g, font, i == 0 ? xs : zs, Texte.PETIT, cxb, ym, clair, Texte.GAUCHE);
+            cxb += lnum + (i == 0 ? 8 : 0);
+        }
         cxb = separateur(g, cxb, y, sep);
         if (carre != null) {
-            Texte.espacee(g, font, lcarreTitre, Ui.BOLD, cxb, ym - 11 * S_CAPS / 2, Formes.argb(GRIS, 1f), S_CAPS, 0.8f, false);
-            cxb += Texte.largeurEspacee(font, lcarreTitre, Ui.BOLD, S_CAPS, 0.8f) + 5;
-            Texte.ecrire(g, font, carre, Ui.BOLD, cxb, tyv, Formes.argb(TEXTE, 1f), s);
+            cxb += Texte.caps(g, font, lcarreTitre, cxb, ym, gris, 0.8f, Texte.GAUCHE) + 6;
+            Texte.net(g, font, carre, Texte.GRAS, cxb, ym, clair, Texte.GAUCHE);
             cxb += lcarre;
             cxb = separateur(g, cxb, y, sep);
         }
@@ -1255,7 +1280,7 @@ public final class EcranCarte extends Screen {
         g.fill(bx0, byb, bx1, byb + 1, 0xFFFFFFFF);
         g.fill(bx0, byb - 4, bx0 + 1, byb + 1, 0xFFFFFFFF);
         g.fill(bx1 - 1, byb - 4, bx1, byb + 1, 0xFFFFFFFF);
-        Texte.ecrire(g, font, echelle, Ui.FONT, cxb + barre + 5, ym - 11 * S_TEXTE / 2, Formes.argb(TEXTE, 1f), S_TEXTE);
+        Texte.net(g, font, echelle, Texte.PETIT, cxb + barre + 5, ym, clair, Texte.GAUCHE);
     }
 
     private float separateur(GuiGraphics g, float x, float y, float sep) {
@@ -1271,22 +1296,22 @@ public final class EcranCarte extends Screen {
         Formes.anneau(X, Y, r - unPixel / 2, unPixel, 0x30FFFFFF);
         Formes.fin();
         Icones.debut(g);
-        Icones.icone(Icones.NORD, X, Y - 3f, 6f, 0xFFFF6B6B);
+        Icones.icone(Icones.NORD, X, Y - 3f, 5.5f, 0xFFFF6B6B);
         Icones.fin();
-        Texte.espaceeCentree(g, font, "N", Ui.BOLD, X, Y + 1.6f, 0xFFFFFFFF, S_CAPS, 0, false);
+        Texte.caps(g, font, "N", X, Y + 4.8f, 0xFFFFFFFF, 0, Texte.CENTRE);
     }
 
     // =================================================================== menu « marquer ici »
     private void menuMarquer(GuiGraphics g, int mx, int my) {
         PingType[] types = PingType.values();
         String titre = I18n.get("heraliz_carte.menu.titre");
-        float lh = 14;
+        float lh = 15;
         float lmax = 0;
-        for (PingType t : types) lmax = Math.max(lmax, Texte.largeur(font, I18n.get(t.cle()), Ui.FONT, S_TEXTE));
-        float w = Math.max(Math.max(110, lmax + 34), Texte.largeurEspacee(font, titre, Ui.BOLD, S_CAPS, 0.9f) + 18), h = 22 + types.length * lh + 4;
+        for (PingType t : types) lmax = Math.max(lmax, Texte.largeur(font, I18n.get(t.cle()), Texte.PETIT));
+        float w = Math.max(Math.max(110, lmax + 34), Texte.largeurCaps(font, titre, 0.9f) + 20), h = 22 + types.length * lh + 4;
         float x = Mth.clamp(menuX, 4, width - w - 4), y = Mth.clamp(menuY, 4, height - h - 4);
-        Ui.glass(g, Math.round(x), Math.round(y), Math.round(w), Math.round(h));
-        Texte.espacee(g, font, titre, Ui.BOLD, x + 9, y + 8, Formes.argb(GRIS, 1f), S_CAPS, 0.9f, false);
+        Ui.glass(g, Math.round(x), Math.round(y), Math.round(w), Math.round(h), 242);
+        Texte.caps(g, font, titre, x + 10, y + 11, Formes.argb(GRIS, 1f), 0.9f, Texte.GAUCHE);
         // un clic dans le menu ne traverse pas ; seules ses cibles comptent tant qu'il est ouvert
         menuDebut = cibles.size();
         cibles.add(new Cible(x, y, x + w, y + h, () -> {
@@ -1306,7 +1331,7 @@ public final class EcranCarte extends Screen {
             PingType t = types[i];
             float ly = y + 20 + i * lh;
             boolean survol = mx >= x + 3 && mx < x + w - 3 && my >= ly && my < ly + lh;
-            Texte.ecrire(g, font, I18n.get(t.cle()), Ui.FONT, x + 23, ly + lh / 2 - 11 * S_TEXTE / 2, Formes.argb(survol ? 0xFFFFFF : TEXTE, 1f), S_TEXTE);
+            Texte.net(g, font, I18n.get(t.cle()), Texte.PETIT, x + 23, ly + lh / 2, Formes.argb(survol ? 0xFFFFFF : TEXTE, 1f), Texte.GAUCHE);
             cibles.add(new Cible(x + 3, ly, x + w - 3, ly + lh, () -> {
                 marquer(t, menuMondeX, menuMondeZ);
                 menu = false;
@@ -1529,7 +1554,7 @@ public final class EcranCarte extends Screen {
     // =================================================================== formats
     /** « 1 860 m » (espace de milliers en français). */
     private static String metres(double d) {
-        return Ui.nombre(Math.round(d)) + " m";
+        return I18n.get("heraliz_carte.metres", Ui.nombre(Math.round(d)));
     }
 
     /** Durée courte : « 2 j 3 h », « 3 h 12 », « 7 min », « 45 s ». */

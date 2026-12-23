@@ -6,6 +6,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.PoseStack.Pose;
 import com.mojang.math.Axis;
+import fr.heraliz.noyau.client.kit.Pictogrammes;
 import fr.heraliz.reanimation.client.kit.Echelle;
 import fr.heraliz.reanimation.client.kit.HzButton;
 import fr.heraliz.reanimation.client.kit.SonsUi;
@@ -38,21 +39,22 @@ import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
+/**
+ * Choix de l'exécution : la liste à gauche (rangée par groupes), l'aperçu en volume à droite, ce qu'elle fait dessous.
+ * <p>23/12 (charte des interfaces) : titre et croix communs ; une ligne par exécution (avant : « VERROUILLÉE » en rouge sous
+ * presque chaque nom), un cadenas gris pour celles à gagner, une coche verte pour celle qui est équipée ; bouton en or.
+ */
 public class ExecutionScreen extends Screen {
    /** Peaux de Minecraft de l'aperçu (tireur sans peau, victime) : avant celles du bot d'essai, retiré. */
    private static final ResourceLocation SKIN_STEVE = new ResourceLocation("textures/entity/player/wide/steve.png");
    private static final ResourceLocation SKIN_KAI = new ResourceLocation("textures/entity/player/wide/kai.png");
    private static final ExecutionType[] TYPES = Arrays.stream(ExecutionType.values()).filter(ExecutionType::selectable).toArray(ExecutionType[]::new);
    private static final int[] ROWS = rows();
-   private static final int ROW_H = 24;
-   private static final int HEADER_H = 14;
+   /** Ligne d'une exécution et son écart, titre d'un groupe, haut de la liste et de l'aperçu, bas du panneau (bouton). */
+   private static final int ROW_H = 18, ROW_GAP = 2, HEADER_H = 17, TOP = 38, FOOT = 42;
    private static final ResourceLocation FLOOR = new ResourceLocation("textures/block/coarse_dirt.png");
    /** DM Sans gras 14 (nom de l'exécution choisie), à sa vraie taille. */
    private static final ResourceLocation TITRE = new ResourceLocation("reanimation", "ui_titre");
-   private static final int GOLD = -863622;
-   private static final int RED = -2084822;
-   private static final int GREEN = -11214726;
-   private static final int GREY = -4671304;
    private int shown;
    private int ticks;
    private int x0;
@@ -60,8 +62,6 @@ public class ExecutionScreen extends Screen {
    private int w;
    private int h;
    private HzButton equip;
-   private int closeX;
-   private int closeY;
    private boolean opened;
    private PlayerModel<LivingEntity> actorModel;
    private PlayerModel<LivingEntity> victimModel;
@@ -137,10 +137,8 @@ public class ExecutionScreen extends Screen {
       this.actorSkin = mc.player != null ? mc.player.getSkinTextureLocation() : SKIN_KAI;
       this.victimSkin = this.actorSkin.equals(SKIN_STEVE) ? SKIN_KAI : SKIN_STEVE;
       this.equip = (HzButton)this.addRenderableWidget(
-         new HzButton(this.listX(), this.y0 + this.h - 34, this.listW(), 20, Component.empty(), Ui.accent(), this::equipShown).look(HzButton.Look.PRIMARY)
+         new HzButton(this.listX(), this.y0 + this.h - 34, this.listW(), 20, Component.empty(), Ui.OR, this::equipShown).look(HzButton.Look.PRIMARY)
       );
-      this.closeX = this.x0 + this.w - 16 - 9;
-      this.closeY = this.y0 + 15;
       this.refreshButton();
       this.scrollBy(0);
       this.reveal();
@@ -155,15 +153,23 @@ public class ExecutionScreen extends Screen {
    }
 
    private int listTop() {
-      return this.y0 + 44;
+      return this.y0 + TOP;
    }
 
    private int listBottom() {
-      return this.y0 + this.h - 44;
+      return this.y0 + this.h - FOOT;
    }
 
    private static int rowH(int row) {
-      return ROWS[row] < 0 ? 14 : 24;
+      return ROWS[row] < 0 ? HEADER_H : ROW_H + ROW_GAP;
+   }
+
+   private int crossX() {
+      return this.x0 + this.w - 8 - Ui.CROIX;
+   }
+
+   private boolean onCross(double mx, double my) {
+      return Ui.surCroix(mx, my, this.crossX(), this.y0 + 8);
    }
 
    private int rowY(int row) {
@@ -196,10 +202,11 @@ public class ExecutionScreen extends Screen {
             int y = this.rowY(row);
             int top = this.listTop();
             int bottom = this.listBottom();
-            if (y - (row > 0 && ROWS[row - 1] < 0 ? 14 : 0) < top) {
-               this.scrollBy(y - top - (row > 0 && ROWS[row - 1] < 0 ? 14 : 0));
-            } else if (y + 24 > bottom) {
-               this.scrollBy(y + 24 - bottom);
+            int titre = row > 0 && ROWS[row - 1] < 0 ? HEADER_H : 0;
+            if (y - titre < top) {
+               this.scrollBy(y - top - titre);
+            } else if (y + ROW_H + ROW_GAP > bottom) {
+               this.scrollBy(y + ROW_H + ROW_GAP - bottom);
             }
          }
       }
@@ -210,7 +217,7 @@ public class ExecutionScreen extends Screen {
    }
 
    private int previewY() {
-      return this.y0 + 44;
+      return this.y0 + TOP;
    }
 
    private int previewW() {
@@ -218,7 +225,7 @@ public class ExecutionScreen extends Screen {
    }
 
    private int previewH() {
-      return this.h - 44 - 96;
+      return this.h - TOP - 88;
    }
 
    private void refreshButton() {
@@ -286,7 +293,7 @@ public class ExecutionScreen extends Screen {
    }
 
    public boolean mouseClicked(double mx, double my, int button) {
-      if (button == 0 && mx >= this.closeX - 3 && mx < this.closeX + 10 && my >= this.closeY - 3 && my < this.closeY + 10) {
+      if (button == 0 && this.onCross(mx, my)) {
          SonsUi.clic(0.6F);
          this.onClose();
          return true;
@@ -295,7 +302,7 @@ public class ExecutionScreen extends Screen {
       for (int row = 0; row < ROWS.length; row++) {
          int i = ROWS[row];
          int y = this.rowY(row);
-         if (i >= 0 && my >= this.listTop() && my < this.listBottom() && mx >= this.listX() && mx < this.listX() + this.listW() && my >= y && my < y + 24 - 3) {
+         if (i >= 0 && my >= this.listTop() && my < this.listBottom() && mx >= this.listX() && mx < this.listX() + this.listW() && my >= y && my < y + ROW_H) {
             long now = Util.getMillis();
             boolean twice = i == this.lastClicked && now - this.lastClick < 350L;
             this.lastClicked = i;
@@ -336,10 +343,9 @@ public class ExecutionScreen extends Screen {
       Ui.fond(g, this.width, this.height);
       Ui.glass(g, this.x0, this.y0, this.w, this.h);
       int accent = Ui.accent();
-      // ---- header: title, progress, close cross
+      // ---- header: title, how many are unlocked, close cross
       String title = this.title.getString();
-      Ui.spaced(g, this.font, title, Ui.BOLD, this.x0 + 16, this.y0 + 16, Ui.argb(Ui.TEXT, 255), 1.6F);
-      int tw = (int)Ui.spacedWidth(this.font, title.toUpperCase(Locale.ROOT), Ui.BOLD, 1.6F);
+      Ui.titre(g, this.font, title, this.x0 + 16, this.y0 + 9);
       int owned = 0;
 
       for (ExecutionType type : TYPES) {
@@ -348,20 +354,10 @@ public class ExecutionScreen extends Screen {
          }
       }
 
-      int sel = indexOf(ClientUnlocks.selected());
-      Component sub = sel >= 0
-         ? Component.translatable("menu.reanimation.subtitle", owned, TYPES.length, TYPES[sel].displayName())
-         : Component.translatable("menu.reanimation.subtitle_none", owned, TYPES.length);
-      g.drawString(this.font, Ui.in(sub, Ui.FONT), this.x0 + 16 + tw + 16, this.y0 + 16, Ui.argb(Ui.MUTED, 255), false);
-      boolean overClose = mx >= this.closeX - 3 && mx < this.closeX + 10 && my >= this.closeY - 3 && my < this.closeY + 10;
-      int cc = overClose ? Ui.argb(Ui.TEXT, 255) : Ui.argb(Ui.MUTED, 255);
-
-      for (int i = 0; i < 7; i++) {
-         g.fill(this.closeX + i, this.closeY + i, this.closeX + i + 1, this.closeY + i + 1, cc);
-         g.fill(this.closeX + 6 - i, this.closeY + i, this.closeX + 7 - i, this.closeY + i + 1, cc);
-      }
-
-      Ui.hairline(g, this.x0 + 16, this.x0 + this.w - 16, this.y0 + 34, 0xFFFFFF, 36, false, true);
+      String sub = Component.translatable("menu.reanimation.subtitle_none", owned, TYPES.length).getString();
+      this.net(g, sub, Ui.SMALL, this.x0 + 16 + this.font.width(Ui.lit(title, TITRE)) + 10, this.y0 + 14.9F, Ui.argb(Ui.MUTED, 255));
+      Ui.croix(g, this.font, this.crossX(), this.y0 + 8, this.onCross(mx, my));
+      g.fill(this.x0 + 16, this.y0 + 28, this.x0 + this.w - 16, this.y0 + 29, Ui.argb(0xFFFFFF, 22));
       // ---- list
       int top = this.listTop();
       int bottom = this.listBottom();
@@ -373,13 +369,10 @@ public class ExecutionScreen extends Screen {
             if (ROWS[row] < 0) {
                ExecutionType.Group group = ExecutionType.Group.values()[-1 - ROWS[row]];
                String name = Component.translatable("menu.reanimation.group." + group.name().toLowerCase(Locale.ROOT)).getString();
-               if (group == ExecutionType.Group.NOEL) {
-                  Ui.spaced(g, this.font, name, Ui.SMALL, this.listX(), y + 4, Ui.argb(0xE04848, 255), 1.0F);
-                  int nw = (int)Ui.spacedWidth(this.font, name.toUpperCase(Locale.ROOT), Ui.SMALL, 1.0F);
-                  Ui.hairline(g, this.listX() + nw + 8, this.listX() + this.listW(), y + 8, 0xE04848, 60, false, true);
-               } else {
-                  Ui.section(g, this.font, name, this.listX(), y + 4, this.listW());
-               }
+               int rgb = group == ExecutionType.Group.NOEL ? 0xFF6B6B : Ui.MUTED;
+               Ui.spaced(g, this.font, name, Ui.SMALL, this.listX(), y + 4, Ui.argb(rgb, 255), 0.8F);
+               int nw = (int)Ui.spacedWidth(this.font, name.toUpperCase(Locale.ROOT), Ui.SMALL, 0.8F);
+               Ui.hairline(g, this.listX() + nw + 8, this.listX() + this.listW(), y + 8, rgb, 60, false, true);
             } else {
                this.renderEntry(g, ROWS[row], y, mx, my, accent);
             }
@@ -394,7 +387,7 @@ public class ExecutionScreen extends Screen {
          int barH = Math.max(12, view * view / content);
          int barY = top + (view - barH) * this.scroll / Math.max(1, content - view);
          g.fill(bx, top, bx + 2, bottom, Ui.argb(0xFFFFFF, 18));
-         g.fill(bx, barY, bx + 2, barY + barH, Ui.argb(accent, 200));
+         g.fill(bx, barY, bx + 2, barY + barH, Ui.argb(0xFFFFFF, 110));
       }
 
       // ---- preview stage
@@ -411,30 +404,30 @@ public class ExecutionScreen extends Screen {
       ExecutionType type = TYPES[this.shown];
       boolean have = ClientUnlocks.owns(type);
       boolean on = equipped(this.shown);
-      int dy = py + ph + 9;
-      // nom en gras 14 à sa vraie taille (avant : gras 11 agrandi 1,3 fois), milieu des capitales au même endroit
+      int dy = py + ph + 8;
       String name = Ui.ellipsis(this.font, type.displayName().getString(), TITRE, (int)(pw * 0.55F));
-      this.texteNet(g, Ui.lit(name, TITRE), px, dy + 1.3F * milieu(11.0F) - milieu(14.0F), Ui.argb(0xFFFFFF, 255));
+      this.net(g, name, TITRE, px, dy + 6.5F, Ui.argb(0xFFFFFF, 255));
       int cx = px + pw;
-      String state = Component.translatable(on ? "menu.reanimation.badge_equipped" : (have ? "menu.reanimation.badge_owned" : "menu.reanimation.badge_locked")).getString();
-      int stateRgb = on ? Ui.OK : (have ? Ui.MUTED : Ui.DANGER);
-      cx -= (int)Ui.spacedWidth(this.font, state.toUpperCase(Locale.ROOT), Ui.SMALL, 0.6F) + 10;
-      Ui.chip(g, this.font, state, cx, dy + 1, stateRgb);
+      if (on || !have) {
+         String state = Component.translatable(on ? "menu.reanimation.badge_equipped" : "menu.reanimation.badge_locked").getString();
+         cx -= (int)Ui.spacedWidth(this.font, state.toUpperCase(Locale.ROOT), Ui.SMALL, 0.6F) + 10;
+         Ui.chip(g, this.font, state, cx, dy + 1, on ? Ui.OK : Ui.MUTED);
+         cx -= 4;
+      }
+
       String group = Component.translatable("menu.reanimation.group." + type.group().name().toLowerCase(Locale.ROOT)).getString();
-      cx -= (int)Ui.spacedWidth(this.font, group.toUpperCase(Locale.ROOT), Ui.SMALL, 0.6F) + 14;
+      cx -= (int)Ui.spacedWidth(this.font, group.toUpperCase(Locale.ROOT), Ui.SMALL, 0.6F) + 10;
       Ui.chip(g, this.font, group, cx, dy + 1, type.group() == ExecutionType.Group.NOEL ? 0xE04848 : accent);
-      dy += 17;
-      dy = this.paragraph(g, type.description(), px, dy, pw, 3, Ui.argb(Ui.TEXT, 215));
+      dy += 19;
+      dy = this.paragraph(g, type.description(), px, dy, pw, 3, Ui.argb(Ui.TEXT, 255));
       if (!have) {
-         this.paragraph(g, Component.translatable("menu.reanimation.locked_hint"), px, dy + 2, pw, 2, Ui.argb(Ui.DANGER, 255));
+         // où la gagner : cadenas et une ligne
+         Pictogrammes.dessiner(g, Pictogrammes.CADENAS, px, dy + 3, 9, Ui.argb(Ui.AMBRE, 255));
+         this.paragraph(g, Component.translatable("menu.reanimation.locked_hint"), px + 13, dy + 3, pw - 13, 2, Ui.argb(Ui.AMBRE, 255));
       } else if (type.headroom > 0) {
          this.paragraph(g, Component.translatable("menu.reanimation.air"), px, dy + 2, pw, 2, Ui.argb(Ui.AMBRE, 255));
       }
 
-      // ---- footer: filet au-dessus du bouton Équiper, sous la liste seulement (18/11 : plus de note sur les armes à
-      // côté, demande du propriétaire : moins de texte ; elle chevauchait aussi la ligne « verrouillée » sous une
-      // description de trois lignes)
-      Ui.hairline(g, this.x0 + 16, this.listX() + this.listW() + 6, this.y0 + this.h - 41, 0xFFFFFF, 30, true, true);
       super.render(g, mx, my, pt);
    }
 
@@ -442,25 +435,29 @@ public class ExecutionScreen extends Screen {
       ExecutionType type = TYPES[i];
       int ex = this.listX();
       int ew = this.listW();
-      int eh = 21;
+      int eh = ROW_H;
       boolean hover = mx >= ex && mx < ex + ew && my >= ey && my < ey + eh && my >= this.listTop() && my < this.listBottom();
       boolean owned = ClientUnlocks.owns(type);
       boolean equipped = equipped(i);
       if (i == this.shown) {
-         Ui.soft(g, ex, ey, ew, eh, Ui.argb(accent, hover ? 44 : 30));
-         Ui.softOutline(g, ex + 1, ey + 1, ew - 2, eh - 2, Ui.argb(accent, 200));
+         Ui.soft(g, ex, ey, ew, eh, Ui.argb(SELECTION, hover ? 150 : 120));
+         Ui.softOutline(g, ex + 1, ey + 1, ew - 2, eh - 2, Ui.argb(SELECTION_BORD, 220));
       } else {
-         Ui.soft(g, ex, ey, ew, eh, Ui.argb(0xFFFFFF, hover ? 16 : 6));
+         Ui.soft(g, ex, ey, ew, eh, Ui.argb(0xFFFFFF, hover ? 22 : 9));
       }
 
-      g.fill(ex + 1, ey + 3, ex + 3, ey + eh - 3, Ui.argb(equipped ? Ui.OK : (owned ? Ui.mix(accent, 0xFFFFFF, 0.2F) : Ui.DANGER), owned || equipped ? 255 : 150));
-      g.drawString(this.font, Ui.in(type.displayName(), Ui.FONT), ex + 9, ey + 2, owned ? Ui.argb(0xFFFFFF, 255) : Ui.argb(Ui.MUTED, 255), false);
-      String status = Component.translatable(
-            equipped ? "menu.reanimation.badge_equipped" : (owned ? "menu.reanimation.badge_owned" : "menu.reanimation.badge_locked")
-         )
-         .getString();
-      Ui.spaced(g, this.font, status, Ui.SMALL, ex + 9, ey + 12, equipped ? Ui.argb(Ui.OK, 255) : (owned ? Ui.argb(Ui.FAINT, 255) : Ui.argb(Ui.DANGER, 200)), 0.6F);
+      float cy = ey + eh / 2.0F;
+      int text = i == this.shown || equipped ? 0xFFFFFF : owned ? Ui.TEXT : Ui.MUTED;
+      this.net(g, Ui.ellipsis(this.font, type.displayName().getString(), Ui.FONT, ew - 30), Ui.FONT, ex + 9, cy, Ui.argb(text, 255));
+      if (equipped) {
+         Pictogrammes.dessiner(g, Pictogrammes.COCHE, ex + ew - 18, cy - 5, 10, Ui.argb(Ui.OK, 255));
+      } else if (!owned) {
+         Pictogrammes.dessiner(g, Pictogrammes.CADENAS, ex + ew - 17, cy - 4.5F, 9, Ui.argb(i == this.shown ? Ui.TEXT : Ui.FAINT, 255));
+      }
    }
+
+   /** Ligne choisie : le même bleu que dans le créateur de personnage et la voix. */
+   private static final int SELECTION = 0x3E7EE6, SELECTION_BORD = 0xA9C7FF;
 
    private int paragraph(GuiGraphics g, Component text, int x, int y, int width, int max, int color) {
       List<FormattedCharSequence> lines = this.font.split(Ui.in(text, Ui.FONT), width);
@@ -471,13 +468,6 @@ public class ExecutionScreen extends Screen {
       }
 
       return y;
-   }
-
-   private static void outline(GuiGraphics g, int x, int y, int w, int h, int color) {
-      g.fill(x, y, x + w, y + 1, color);
-      g.fill(x, y + h - 1, x + w, y + h, color);
-      g.fill(x, y, x + 1, y + h, color);
-      g.fill(x + w - 1, y, x + w, y + h, color);
    }
 
    private void renderPreview(GuiGraphics g, int px, int py, int pw, int ph, float pt) {
@@ -631,11 +621,11 @@ public class ExecutionScreen extends Screen {
       g.pose().translate(x + (rx - ex) / kx, y + (ry - ey) / ky, 0.0F);
    }
 
-   /** Texte à sa vraie taille : bord gauche x, point de dessin y, posé sur un point de l'écran. */
-   private void texteNet(GuiGraphics g, Component c, float x, float y, int argb) {
+   /** Texte à sa vraie taille : bord gauche en x, milieu des capitales sur cy, posé sur un point de l'écran. */
+   private void net(GuiGraphics g, String texte, ResourceLocation police, float x, float cy, int argb) {
       g.pose().pushPose();
-      placer(g, x, y);
-      g.drawString(this.font, c, 0, 0, argb, false);
+      placer(g, x, cy - milieu(police.equals(TITRE) ? 14.0F : police.equals(Ui.SMALL) ? 9.0F : 11.0F));
+      g.drawString(this.font, Ui.lit(texte, police), 0, 0, argb, false);
       g.pose().popPose();
    }
 }

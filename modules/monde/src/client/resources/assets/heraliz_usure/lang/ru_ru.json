@@ -161,6 +161,5 @@
   "gui.heraliz_usure.atelier.code.6": "Этот предмет нельзя починить набором.",
   "gui.heraliz_usure.atelier.code.7": "Ремонтов больше не осталось.",
   "gui.heraliz_usure.atelier.reparer": "Починить",
-  "gui.heraliz_usure.atelier.annuler": "Отмена",
   "gui.heraliz_usure.atelier.inventaire": "Инвентарь"
 }

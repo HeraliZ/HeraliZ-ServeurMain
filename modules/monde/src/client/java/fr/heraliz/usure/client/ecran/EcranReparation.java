@@ -1,5 +1,8 @@
 package fr.heraliz.usure.client.ecran;
 
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import fr.heraliz.noyau.client.kit.CaseVerre;
+import fr.heraliz.noyau.client.kit.Formes;
 import fr.heraliz.noyau.client.kit.Noms;
 import fr.heraliz.usure.MenuReparation;
 import fr.heraliz.usure.Reparation;
@@ -24,7 +27,7 @@ import java.util.List;
 /**
  * Atelier de réparation (26/10, demande du propriétaire) : au style des écrans de clan (verre, DM Sans à sa vraie taille),
  * panneau 228 x 252 : en-tête (kit et utilisations restantes), case de l'objet à réparer, état avant → après en
- * pourcentage avec sa barre (part rendue en vert), boutons « Annuler » et « Réparer », puis l'inventaire. La case du kit
+ * pourcentage avec sa barre (part rendue en vert), bouton « Réparer », puis l'inventaire. La case du kit
  * en main est grisée (bloquée). Le serveur calcule et décide de tout ({@code MenuReparationServeur}) ; l'écran lit l'état
  * synchronisé du menu.
  * <p>11/11 (demande du propriétaire : l'état maximal qui baisse n'était pas compris) : pour une arme, la part de la barre
@@ -35,6 +38,8 @@ import java.util.List;
  * <p>18/11 (retour du propriétaire : « pas besoin d'autant de texte, c'est intuitif ») : plus de phrase quand la case est
  * vide (« Pose une arme… »), plus de note « Pièce d'armure : jusqu'à 100 % » ; la ligne rouge des armes reste (perte
  * définitive de l'état maximal, demandée le 11/11).
+ * <p>23/12 (charte des interfaces) : croix commune à nos écrans, un seul bouton (« Annuler » faisait la même chose que la croix
+ * et Échap), en or comme tout ce qui valide, et les cases de verre de l'inventaire ({@link CaseVerre}).
  */
 public final class EcranReparation extends AbstractContainerScreen<MenuReparation> {
     private static final int L = 228, H = 252, ENTETE = 44, M = 16, CASE = MenuReparation.CASE;
@@ -43,7 +48,7 @@ public final class EcranReparation extends AbstractContainerScreen<MenuReparatio
     private static final int ROUGE_DOUX = Ui.mix(Ui.DANGER, Ui.MUTED, 0.25f);
     private static final ResourceLocation TITRE = Net.TITRE, PG = Net.PETIT_GRAS, MICRO = Net.MICRO;
     /** Zone de l'aperçu (droite de la case) et boutons (depuis le coin du panneau). */
-    private static final int AX = MenuReparation.CIBLE_X + CASE + 10, BY = 116, BH = 14, BW = 74;
+    private static final int AX = MenuReparation.CIBLE_X + CASE + 10, BY = 116, BH = 15, BW = L - M - AX;
 
     public EcranReparation(MenuReparation menu, Inventory inv, Component titre) {
         super(menu, inv, titre);
@@ -89,9 +94,9 @@ public final class EcranReparation extends AbstractContainerScreen<MenuReparatio
             Slot s = menu.slots.get(k);
             float cx = x + s.x - 2, cy = y + s.y - 2;
             boolean kit = k == menu.indexKit();
-            Net.rect(g, cx, cy, cx + CASE, cy + CASE, Ui.argb(0x000000, kit ? 150 : 90));
-            int bord = kit ? Ui.argb(Ui.OK, 150) : hoveredSlot == s ? Ui.argb(Ui.OR, 200) : Ui.argb(BLANC, k == 0 ? 70 : 34);
-            Net.cadre(g, cx, cy, CASE, CASE, bord);
+            VertexConsumer vc = Formes.tampon(g);
+            CaseVerre.dessiner(vc, g.pose().last().pose(), cx, cy, CASE, hoveredSlot == s && !kit);
+            if (kit || k == 0) Net.cadre(g, cx, cy, CASE, CASE, kit ? Ui.argb(Ui.OK, 170) : Ui.argb(BLANC, 90));
         }
         apercu(g, f, x, y);
         boutons(g, f, x, y, mx, my);
@@ -106,9 +111,7 @@ public final class EcranReparation extends AbstractContainerScreen<MenuReparatio
         String sous = (kit.isEmpty() ? "" : Noms.de(kit) + " · ")
                 + t("utilisations", menu.donnee(MenuReparation.D_RESTANTES), menu.donnee(MenuReparation.D_TOTAL));
         Net.texte(g, f, Net.couper(f, sous, Ui.SMALL, L - M - 34 - 28), Ui.SMALL, tx, y + 27 + Net.cap(Ui.SMALL) / 2, Ui.MUTED);
-        float fx = x + L - 16, fy = y + 14;
-        boolean survol = mx >= fx - 8 && mx < fx + 8 && my >= fy - 8 && my < fy + 8;
-        Net.centre(g, f, "×", Ui.BOLD, fx, fy, survol ? Ui.TEXT : Ui.MUTED);
+        Ui.croix(g, f, x + L - 8 - Ui.CROIX, y + 8, Ui.surCroix(mx, my, x + L - 8 - Ui.CROIX, y + 8));
         Net.rect(g, x + 8, y + ENTETE, x + L - 8, y + ENTETE + Net.point(), Ui.argb(BLANC, 40));
     }
 
@@ -190,9 +193,8 @@ public final class EcranReparation extends AbstractContainerScreen<MenuReparatio
     }
 
     private void boutons(GuiGraphics g, Font f, int x, int y, int mx, int my) {
-        float rx = x + L - M - BW, ax = rx - 6 - BW, by = y + BY;
-        bouton(g, f, t("annuler"), ax, by, Ui.MUTED, true, dans(mx, my, ax, by));
-        bouton(g, f, t("reparer"), rx, by, Ui.OK, peutReparer(), peutReparer() && dans(mx, my, rx, by));
+        float bx = x + AX, by = y + BY;
+        bouton(g, f, t("reparer"), bx, by, Ui.OR, peutReparer(), peutReparer() && dans(mx, my, bx, by));
     }
 
     private static boolean dans(double mx, double my, float bx, float by) {
@@ -200,24 +202,23 @@ public final class EcranReparation extends AbstractContainerScreen<MenuReparatio
     }
 
     private static void bouton(GuiGraphics g, Font f, String txt, float bx, float by, int c, boolean actif, boolean survol) {
-        Net.rect(g, bx, by, bx + BW, by + BH, Ui.argb(c, !actif ? 14 : survol ? 90 : 50));
-        Net.cadre(g, bx, by, BW, BH, Ui.argb(c, actif ? 210 : 70));
-        Net.capsCentre(g, f, txt, PG, 1.0f, bx + BW / 2f, by + BH / 2f, actif ? Ui.TEXT : Ui.FAINT);
+        Net.rect(g, bx, by, bx + BW, by + BH, actif ? Ui.argb(c, survol ? 105 : 62) : Ui.argb(BLANC, 10));
+        Net.cadre(g, bx, by, BW, BH, actif ? Ui.argb(c, 235) : Ui.argb(BLANC, 50));
+        Net.capsCentre(g, f, txt, PG, 1.0f, bx + BW / 2f, by + BH / 2f, actif ? BLANC : Ui.FAINT);
     }
 
     @Override
     public boolean mouseClicked(double mx, double my, int b) {
         if (b == 0) {
-            float rx = leftPos + L - M - BW, ax = rx - 6 - BW, by = topPos + BY;
-            if (dans(mx, my, rx, by)) {
+            if (dans(mx, my, leftPos + AX, topPos + BY)) {
                 if (peutReparer() && minecraft != null && minecraft.gameMode != null) {
                     minecraft.gameMode.handleInventoryButtonClick(menu.containerId, MenuReparation.BOUTON_REPARER);
                     SonsUi.clic(0.6F);
                 }
                 return true;
             }
-            float fx = leftPos + L - 16, fy = topPos + 14;
-            if (dans(mx, my, ax, by) || mx >= fx - 8 && mx < fx + 8 && my >= fy - 8 && my < fy + 8) {
+            if (Ui.surCroix(mx, my, leftPos + L - 8 - Ui.CROIX, topPos + 8)) {
+                SonsUi.clic(0.6F);
                 onClose();
                 return true;
             }

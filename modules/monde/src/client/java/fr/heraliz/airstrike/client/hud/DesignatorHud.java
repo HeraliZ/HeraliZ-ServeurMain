@@ -405,10 +405,10 @@ public final class DesignatorHud {
         return Component.translatable("airstrike.hud.metres", valeur).getString();
     }
 
-    /** « 4 », « 2,5 » (virgule en français). */
+    /** « 4 », « 2,5 » (virgule en français et en russe, point en anglais). */
     private static String zoom(float z) {
         boolean entier = Math.abs(z - Math.round(z)) < 0.05f;
         String s = entier ? Integer.toString(Math.round(z)) : String.format(Locale.ROOT, "%.1f", z);
-        return Minecraft.getInstance().getLanguageManager().getSelected().startsWith("fr") ? s.replace('.', ',') : s;
+        return Minecraft.getInstance().getLanguageManager().getSelected().startsWith("en") ? s : s.replace('.', ',');
     }
 }
