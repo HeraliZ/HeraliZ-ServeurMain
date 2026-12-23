@@ -49,7 +49,7 @@ public final class EcranStaff extends Screen {
     // ------------------------------------------------------------------ mesures (maquette en 1920 x 1080 : divisées par 3)
     private static final int GW = 640, GH = 360, M = 16, HAUT = 80, BAS = 332;
     private static final int LX = 16, LW = 170, RX = 194, RW = 430;
-    private static final int ACCENT = 0xE3201B, WHITE = 0xFFFFFF, LIGHT = 0xECEEF2, MUTED = 0x8F95A0, FAINT = 0x5A5F69, NIGHT = 0x050608,
+    private static final int ACCENT = 0xE3201B, WHITE = 0xFFFFFF, LIGHT = 0xECEEF2, MUTED = 0xA3A9B5, FAINT = 0x7E8591, NIGHT = 0x050608,
             GLASS = 0x0D0F14, OK = 0x6FD08C, DANGER = 0xFF8A80, GOLD = 0xF2C14E;
     private static final int BLEU = 0x5B8DEF, VERT = 0x4CAF7A, ROUGE = 0xE5484D, ORANGE = 0xFF8A3D, TEAL = 0x5BC8D6, VIOLET = 0xB48CFF;
     private static final Map<String, Integer> COULEUR_SECTION = Map.ofEntries(Map.entry("moderation", BLEU), Map.entry("aide", VERT),

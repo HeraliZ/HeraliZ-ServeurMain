@@ -29,7 +29,7 @@ public final class DesignatorHud {
     private static final ResourceLocation MASK = new ResourceLocation(AirstrikeMod.MODID, "textures/gui/binocular_mask.png");
     private static final ResourceLocation MINI = new ResourceLocation(AirstrikeMod.MODID, "ui_mini"),
             MINI_GRAS = new ResourceLocation(AirstrikeMod.MODID, "ui_mini_bold");
-    private static final int ROUGE = 0xFF4A3D, VERT = 0x5FD08A, AMBRE = 0xE8B34A, MUET = 0x8F95A0;
+    private static final int ROUGE = 0xFF4A3D, VERT = 0x5FD08A, AMBRE = 0xE8B34A, MUET = 0xA3A9B5;
     private static final int TRAIT = 0xC7FFFFFF, TRAIT_OMBRE = 0x40000000;
 
     private DesignatorHud() {

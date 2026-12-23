@@ -22,7 +22,7 @@ public final class Ui {
     /** DM Sans Medium (texte courant), Bold (titres, boutons), Medium petit corps (legendes). */
     public static final ResourceLocation FONT = HeralizCrates.id("ui"), BOLD = HeralizCrates.id("ui_bold"), SMALL = HeralizCrates.id("ui_small");
 
-    public static final int TEXT = 0xECEEF2, MUTED = 0x8F95A0, FAINT = 0x5A5F69, DANGER = 0xFF6B6B, OK = 0x5FD08A;
+    public static final int TEXT = 0xECEEF2, MUTED = 0xA3A9B5, FAINT = 0x7E8591, DANGER = 0xFF6B6B, OK = 0x5FD08A;
 
     public static MutableComponent lit(String s, ResourceLocation font) {
         return Component.literal(s).withStyle(st -> st.withFont(font));

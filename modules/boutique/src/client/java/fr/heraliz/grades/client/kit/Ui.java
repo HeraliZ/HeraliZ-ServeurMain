@@ -32,7 +32,7 @@ public final class Ui {
     /** DM Sans Bold 17 a sa vraie taille (chiffres des tuiles). */
     public static final ResourceLocation GROS = new ResourceLocation("heraliz_grades", "ui_gros");
 
-    public static final int TEXT = 0xECEEF2, MUTED = 0x8F95A0, FAINT = 0x5A5F69, DANGER = 0xFF6B6B, OK = 0x5FD08A;
+    public static final int TEXT = 0xECEEF2, MUTED = 0xA3A9B5, FAINT = 0x7E8591, DANGER = 0xFF6B6B, OK = 0x5FD08A;
     public static final int ACCENT_NEUTRE = 0x6FA8FF, OR = 0xE8C36A, AMBRE = 0xE8B34A;
     /** Fond des panneaux verre et son opacite. */
     public static final int VERRE = 0x0D0F14, VERRE_ALPHA = 200;

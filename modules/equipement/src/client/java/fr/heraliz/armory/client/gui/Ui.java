@@ -17,7 +17,7 @@ public final class Ui {
     private Ui() {}
 
     public static final ResourceLocation FONT = HeralizArmory.id("ui"), BOLD = HeralizArmory.id("ui_bold"), SMALL = HeralizArmory.id("ui_small");
-    public static final int TEXT = 0xECEEF2, MUTED = 0x8F95A0, FAINT = 0x5A5F69, ACCENT = 0x6FA8FF, OR = 0xE8C36A;
+    public static final int TEXT = 0xECEEF2, MUTED = 0xA3A9B5, FAINT = 0x7E8591, ACCENT = 0x6FA8FF, OR = 0xE8C36A;
     public static final int VERRE = 0x0D0F14, VERRE_ALPHA = 200;
 
     public static int argb(int rgb, int alpha) {

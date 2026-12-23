@@ -190,7 +190,7 @@ public class UiButton extends AbstractButton {
             if (selected) g.fill(x + 3, y + h - 2, x + w - 3, y + h - 1, fr.heraliz.casino.client.screen.kit.Ui.argb(accent, 230));
         }
         if (text == null) return;
-        int color = !active && !selected ? 0x5A5F69 : selected || hover || primary ? 0xFFFFFF : 0xC9CDD6;
+        int color = !active && !selected ? 0x7E8591 : selected || hover || primary ? 0xFFFFFF : 0xC9CDD6;
         Component t2 = text.copy().withStyle(st -> st.withBold(false).withFont(bold || primary
                 ? fr.heraliz.casino.client.screen.kit.Ui.BOLD : fr.heraliz.casino.client.screen.kit.Ui.FONT));
         float k = textScale;

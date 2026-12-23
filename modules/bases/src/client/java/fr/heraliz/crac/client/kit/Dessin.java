@@ -24,8 +24,8 @@ public final class Dessin {
             MOYEN_GRAS = police("ui_moyen_bold"), MINI = police("ui_mini"), MINI_GRAS = police("ui_mini_bold");
 
     /** Couleurs des maquettes (accent = rouge du logo). */
-    public static final int ACCENT = 0xE3201B, BLANC = 0xFFFFFF, TEXTE = 0xECEEF2, BOUTON = 0xC9CDD4, GRIS = 0x9AA0AA, ATTENUE = 0x8F95A0,
-            PALE = 0x5A5F69, VERT = 0x5FD08A, VERT_PALE = 0x9BE3B3, ROUGE = 0xFF6B6B, ROUGE_PALE = 0xFF8A80, ROSE = 0xFFB3AC,
+    public static final int ACCENT = 0xE3201B, BLANC = 0xFFFFFF, TEXTE = 0xECEEF2, BOUTON = 0xC9CDD4, GRIS = 0x9AA0AA, ATTENUE = 0xA3A9B5,
+            PALE = 0x7E8591, VERT = 0x5FD08A, VERT_PALE = 0x9BE3B3, ROUGE = 0xFF6B6B, ROUGE_PALE = 0xFF8A80, ROSE = 0xFFB3AC,
             OR = 0xE8C36A, NUIT = 0x050608, VERRE = 0x0D0F14;
 
     private static ResourceLocation police(String nom) {

@@ -21,7 +21,7 @@ final class TextesCible {
             case "legendary" -> 0xFFAA00;
             case "unique" -> 0xFF3B3B;
             case "common" -> 0xFFFFFF;
-            default -> 0x8F95A0;
+            default -> 0xA3A9B5;
         };
     }
 

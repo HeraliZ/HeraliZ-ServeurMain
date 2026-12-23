@@ -45,7 +45,7 @@ import static fr.heraliz.grades.client.boutique.Trace.mix;
 public final class AtmScreen extends Screen {
     // ------------------------------------------------------------------ mesures de la maquette
     private static final int GW = 640, GH = 360, M = 16, GAUCHE = 290;
-    private static final int WHITE = 0xFFFFFF, LIGHT = 0xECEEF2, MUTED = 0x8F95A0, FAINT = 0x5A5F69, NIGHT = 0x050608, GLASS = 0x0D0F14,
+    private static final int WHITE = 0xFFFFFF, LIGHT = 0xECEEF2, MUTED = 0xA3A9B5, FAINT = 0x7E8591, NIGHT = 0x050608, GLASS = 0x0D0F14,
             GOLD = 0xF2C14E, OK = 0x6FD08C, DANGER = 0xFF8A80, CAPSULE = 0xE0503C;
     private static final P TITRE = Trace.p("bq_titre", 13, 1.93F), BOUTON = Trace.p("bq_bouton", 9, 0.85F), MINI = Trace.p("bq_mini", 6.5F, 0.56F),
             MINI_NUM = Trace.p("bq_mini", 6.5F, 0.5F), TEXTE = Trace.p("bq_texte", 7.5F, 0), TEXTE_GRAS = Trace.p("bq_bouton", 9, 0),

@@ -636,7 +636,7 @@ public final class EcranHdv extends Screen {
         } else {
             Trace.rect(g, x, y, x + w, y + h, a(0xFFFFFF, hv ? 10 : 0));
             Trace.bord(g, x, y, w, h, 1 / 3F, a(actif ? 0x4A4F59 : 0x2E323A, 255));
-            Trace.c(g, f, s, x + w / 2, y + h / 2, p, a(actif ? CLAIR : 0x5A5F69, 255), w - 6);
+            Trace.c(g, f, s, x + w / 2, y + h / 2, p, a(actif ? CLAIR : 0x7E8591, 255), w - 6);
         }
         if (actif) zone(x, y, w, h, r);
     }
@@ -952,7 +952,7 @@ public final class EcranHdv extends Screen {
         Trace.bord(g, x0, 191.67F, x1 - x0, 17, 1 / 3F, a(trop ? ROUGE : fp ? OR : 0x4A4F59, 255));
         float iw = devise == RegleHdv.PB ? 7.33F : 6.67F;
         float w = valeur.isEmpty() && !fp ? 0 : Trace.m(g, f, valeur, x0 + 6, 200.17F, NOM_GRAND, a(TEXTE, 255), x1 - x0 - 12 - iw - 3);
-        if (valeur.isEmpty() && !fp) Trace.m(g, f, "0", x0 + 6, 200.17F, NOM_GRAND, a(0x5A5F69, 255), 0);
+        if (valeur.isEmpty() && !fp) Trace.m(g, f, "0", x0 + 6, 200.17F, NOM_GRAND, a(0x7E8591, 255), 0);
         if (fp && (System.currentTimeMillis() / 500) % 2 == 0) Trace.rect(g, x0 + 6 + w + 1.5F, 195.5F, x0 + 6 + w + 2.17F, 204.83F, a(OR, 255));
         icone(g, f, devise, x1 - 6 - iw, 200.17F);
         zone(x0, 191.67F, x1 - x0, 17, () -> focus = numero);

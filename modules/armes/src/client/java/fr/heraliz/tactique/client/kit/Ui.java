@@ -32,7 +32,7 @@ public final class Ui {
     /** DM Sans Medium (texte courant), Bold (titres, boutons), Medium petit corps (legendes). */
     public static final ResourceLocation FONT = new ResourceLocation("heraliz_tactique", "ui"), BOLD = new ResourceLocation("heraliz_tactique", "ui_bold"), SMALL = new ResourceLocation("heraliz_tactique", "ui_small");
 
-    public static final int TEXT = 0xECEEF2, MUTED = 0x8F95A0, FAINT = 0x5A5F69, DANGER = 0xFF6B6B, OK = 0x5FD08A;
+    public static final int TEXT = 0xECEEF2, MUTED = 0xA3A9B5, FAINT = 0x7E8591, DANGER = 0xFF6B6B, OK = 0x5FD08A;
     public static final int ACCENT_NEUTRE = 0x6FA8FF, OR = 0xE8C36A, AMBRE = 0xE8B34A;
     /** Fond des panneaux verre et son opacite. */
     public static final int VERRE = 0x0D0F14, VERRE_ALPHA = 200;

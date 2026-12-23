@@ -45,7 +45,7 @@ public class CartridgeWheelScreen extends Screen {
     private static final float R_IN = 58f, R_OUT = 118f, GAP = 0.9f;
     /** Décalage vers le bas du contenu du centre (niveau, nom, barres, état), sans la ligne « Relâcher » d'avant. */
     private static final float CENTRE_DY = 8f;
-    private static final int TEXT = 0xECEEF2, MUTED = 0x8F95A0, OK = 0x5FD08A, DANGER = 0xFF6B6B;
+    private static final int TEXT = 0xECEEF2, MUTED = 0xA3A9B5, OK = 0x5FD08A, DANGER = 0xFF6B6B;
     /** Damage, area, duration (0..1) shown by the bars of the centre, per strike. */
     private static final float[][] STATS = new float[StrikeType.values().length][];
 

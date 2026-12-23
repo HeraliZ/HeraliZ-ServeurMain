@@ -17,7 +17,8 @@ public final class ClientNoyau implements Partie {
       fr.heraliz.noyau.client.diag.DiagClient.init();
       TexturesDAvance.enregistrer();   // tenues et armes : images décodées en fond, avant d'être vues (23/12)
       BadgeRarete.enregistrer(busMod);   // badge de rareté des infobulles, dessiné (14/11)
-      fr.heraliz.noyau.client.kit.InfobulleVerre.enregistrer();   // infobulles des écrans en verre (14/11)
+      fr.heraliz.noyau.client.kit.InfobulleVerre.enregistrer();   // infobulles en verre (14/11), partout (23/12)
+      fr.heraliz.noyau.client.kit.OuvertureEcran.enregistrer();   // nos écrans s'ouvrent en fondu (23/12)
       fr.heraliz.noyau.client.effets.EffetsHud.enregistrer(busMod);   // effets à l'écran de jeu, V2 (14/11)
       // 18/11 : messages à l'écran dans le style commun (bandeaux à droite, et au-dessus de la barre : BarreActionMixin)
       fr.heraliz.noyau.net.NoyauNet.BANDEAU.brancher(p -> Bandeaux.ajouter(p.titre().getString(),

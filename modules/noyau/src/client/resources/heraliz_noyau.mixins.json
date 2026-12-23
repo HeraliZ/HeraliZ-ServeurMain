@@ -8,6 +8,8 @@
     "BarreActionMixin",
     "CaseAcces",
     "CaseVideMixin",
+    "CompteObjetMixin",
+    "InfobulleTexteMixin",
     "MesureBlocRenduMixin",
     "MesureEntiteRenduMixin",
     "SurvolCaseMixin"

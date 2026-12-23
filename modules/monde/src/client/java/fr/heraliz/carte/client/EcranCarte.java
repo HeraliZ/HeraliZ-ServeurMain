@@ -49,7 +49,7 @@ import java.util.Locale;
  */
 public final class EcranCarte extends Screen {
     static final String SATELLITE = "satellite", RELIEF = "relief";
-    private static final int TEXTE = 0xECEEF2, GRIS = 0x8F95A0, PALE = 0x5A5F69, NEUTRE = 0x6FA8FF, EXTRACTION = 0x50E6A0,
+    private static final int TEXTE = 0xECEEF2, GRIS = 0xA3A9B5, PALE = 0x7E8591, NEUTRE = 0x6FA8FF, EXTRACTION = 0x50E6A0,
             EXTRACTION_TEXTE = 0x7DF0B8, HELICO = 0xFF5A36, ROUGE = 0xFF6B6B, VERT = 0x5FD08A, AMBRE = 0xE8B34A, PROTEGEE = 0x7FD3FF, TENUE = 0x9AA3B2,
             FOND = 0x07090C, VERRE = 0x0D0F14;
     /** Géométrie (unités d'interface du canevas 640 x 360). */

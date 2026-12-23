@@ -19,7 +19,7 @@ public final class Palette {
     /** Bleu : information. */
     public static final int INFO = 0x6FA8FF;
     /** Texte principal, texte atténué, texte très atténué. */
-    public static final int TEXTE = 0xECEEF2, ATTENUE = 0x8F95A0, TRES_ATTENUE = 0x5A5F69;
+    public static final int TEXTE = 0xECEEF2, ATTENUE = 0xA3A9B5, TRES_ATTENUE = 0x7E8591;
     /** Fond des panneaux « verre » et son opacité (80 %). */
     public static final int VERRE = 0x0D0F14, VERRE_ALPHA = 204;
     /** Bord d'un pixel (blanc à 10 %) et liseré clair du haut (blanc à 16 %) du verre. */

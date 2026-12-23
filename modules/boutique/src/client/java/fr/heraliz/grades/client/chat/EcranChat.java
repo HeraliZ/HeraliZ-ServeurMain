@@ -131,7 +131,7 @@ public final class EcranChat extends ChatScreen {
             Trace.bord(g, x0, y, x1 - x0, h, 1 / 3F, a(actif ? col : 0xFFFFFF, actif ? 220 : 50));
             String nom = Component.translatable("gui.heraliz_grades.chat.onglet." + ONGLETS[c]).getString();
             float tx = x0 + 6;
-            Trace.m(g, font, nom, tx, y + h / 2, ChatHeraliz.ONGLET, a(eteint ? 0x5A5F69 : actif ? 0xFFFFFF : 0xC3C8D0, 255), 0);
+            Trace.m(g, font, nom, tx, y + h / 2, ChatHeraliz.ONGLET, a(eteint ? 0x7E8591 : actif ? 0xFFFFFF : 0xC3C8D0, 255), 0);
             if (ChatHeraliz.NON_LUS[c] > 0 && !actif) {
                 float bx = x1 - 9;
                 Trace.disque(g, bx + 2.5F, y + h / 2, 3.5F, a(0xE3201B, 255));

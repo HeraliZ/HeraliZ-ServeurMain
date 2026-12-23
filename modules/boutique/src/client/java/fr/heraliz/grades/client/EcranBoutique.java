@@ -47,7 +47,7 @@ import static fr.heraliz.grades.client.boutique.Trace.mix;
 public final class EcranBoutique extends Screen {
     // ------------------------------------------------------------------ mesures de la maquette
     private static final int GW = 640, GH = 360, M = 16, HAUT = 86, BAS = 336;
-    private static final int ACCENT = 0xE3201B, WHITE = 0xFFFFFF, LIGHT = 0xECEEF2, OPTION = 0xC3C8D0, MUTED = 0x8F95A0, FAINT = 0x5A5F69,
+    private static final int ACCENT = 0xE3201B, WHITE = 0xFFFFFF, LIGHT = 0xECEEF2, OPTION = 0xC3C8D0, MUTED = 0xA3A9B5, FAINT = 0x7E8591,
             PINK = 0xF08A86, NIGHT = 0x050608, GLASS = 0x0D0F14, GOLD = 0xF2C14E, DISCORD = 0x5865F2, OK = 0x6FD08C, DANGER = 0xFF8A80,
             NOIR_BADGE = 0x10131A;
     private static final String LIEN_PB = "https://heraliz.fr/shop", LIEN_DISCORD = "https://discord.gg/heraliz";

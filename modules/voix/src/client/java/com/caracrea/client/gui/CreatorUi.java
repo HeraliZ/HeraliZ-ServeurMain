@@ -27,7 +27,7 @@ final class CreatorUi {
             AIDE = font("ui_aide"), BOUTON_BOLD = font("ui_bouton_bold");
 
     static final int ACCENT = 0xE3201B, WHITE = 0xFFFFFF, LIGHT = 0xECEEF2, OPTION = 0xC3C8D0, BUTTON = 0xC9CDD4, GREY = 0x9AA0AA,
-            MUTED = 0x8F95A0, FAINT = 0x5A5F69, KEYS = 0x7E848E, VALUE = 0xF2C9C6, PINK = 0xF08A86, WELCOME = 0xE9B8B4,
+            MUTED = 0xA3A9B5, FAINT = 0x7E8591, KEYS = 0x7E848E, VALUE = 0xF2C9C6, PINK = 0xF08A86, WELCOME = 0xE9B8B4,
             DANGER = 0xFF6B6B, NIGHT = 0x050608, GLASS = 0x0D0F14, SCAR = 0xE07A7A;
 
     private static ResourceLocation font(String name) {
