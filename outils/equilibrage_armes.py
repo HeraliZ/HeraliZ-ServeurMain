@@ -332,6 +332,10 @@ RARETE_ACCESSOIRE = {
     # munitions spéciales et accessoires qui touchent aux dégâts
     "tacz:ammo_mod_hp": "legendaire", "tacz:ammo_mod_fmj": "epique", "tacz:ammo_mod_he": "legendaire",
     "tacz:ammo_mod_i": "epique", "gucci_attachments:stock_precise": "legendaire",
+    # 23/12 : bonus de recul baissés, rareté gardée (couleur, prix, loot et fabrication inchangés) ; sans ces lignes, relancer
+    # cet outil les baissait d'un cran dans raretes.json
+    "gucci_attachments:stock_heavy1": "peu_commun", "gucci_attachments:stock_heavy2": "peu_commun",
+    "maxstuff:hera_cqr_stock": "rare", "maxstuff:hera_cqr_stock_tan": "rare",
 }
 
 
