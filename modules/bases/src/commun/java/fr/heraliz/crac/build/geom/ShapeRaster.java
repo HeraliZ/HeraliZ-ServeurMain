@@ -29,6 +29,14 @@ public final class ShapeRaster {
     private ShapeRaster() {
     }
 
+    /**
+     * De combien (px) les dents de {@link #voxels} dépassent au plus d'un bord en biais de {@code p}, le long de sa normale
+     * (nx, nz) : le joueur glisse au ras de cette distance ({@link GlisseBiais}).
+     */
+    static double debord(Prism p, double nx, double nz) {
+        return Math.abs(nx) + Math.abs(nz);
+    }
+
     private static int bit(int x, int y, int z) {
         return x | z << 4 | y << 8;
     }

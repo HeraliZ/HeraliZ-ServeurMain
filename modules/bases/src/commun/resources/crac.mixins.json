@@ -5,6 +5,7 @@
   "compatibilityLevel": "JAVA_17",
   "refmap": "crac-commun.refmap.json",
   "mixins": [
+    "EntityGlisseMixin",
     "FireBlockMixin",
     "FlowingFluidMixin",
     "PlayerAccroupiMixin"

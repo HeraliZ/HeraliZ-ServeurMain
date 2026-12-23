@@ -550,6 +550,31 @@ public final class PieceSolids {
         return u > a && u < b && v > a && v < b;
     }
 
+    /** Glissement de côté rattrapé par tick en haut d'une échelle de trappe, blocs ({@link #tenirEchelle}). */
+    private static final double RATTRAPAGE = 0.05;
+
+    /**
+     * HeraliZ (24/12) : sur l'échelle d'une trappe, un joueur qui pousse vers elle sans la viser bien en face glissait de côté et
+     * retombait (une montée sur deux à 20° près) : Minecraft le laisse filer le long d'une échelle, et celle-ci n'a ni mur ni
+     * bloc à côté. Il est maintenant ramené au milieu. Qui pousse franchement de côté s'en va comme avant.
+     *
+     * @return le pas (x, z) corrigé, ou null si rien ne change
+     */
+    @Nullable
+    public static double[] tenirEchelle(PieceKey key, double x, double z, double dx, double dz) {
+        Placement p = Placement.of(key);
+        double m = CELL / 2;
+        double[] l = Poly.rotateCell(new double[][]{{m, 0}}, key.rot() & 3)[0];
+        double ex = (p.x(l[0], l[1]) - p.x(m, m)) / m, ez = (p.z(l[0], l[1]) - p.z(m, m)) / m;   // vers l'échelle
+        double vers = dx * ex + dz * ez, cote = dx * -ez + dz * ex;
+        if (vers < 1e-3 || Math.abs(cote) > 1.8 * vers) {
+            return null;
+        }
+        double ici = (x - key.origin().getX() - p.x(m, m) / 16.0) * -ez + (z - key.origin().getZ() - p.z(m, m) / 16.0) * ex;
+        double c = Math.max(-RATTRAPAGE, Math.min(RATTRAPAGE, -ici));
+        return new double[]{vers * ex - c * ez, vers * ez + c * ex};
+    }
+
     /** Mirror (stairs bit 2) then turn by {@code rot & 3} quarter turns about the square centre. */
     private static void turnInto(List<Prism> out, List<Prism> parts, int rot) {
         boolean mirror = (rot & 4) != 0;

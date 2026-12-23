@@ -1,0 +1,678 @@
+{
+ "_lisez_moi": [
+  "Images par seconde et armes (24/12) : le fil de rendu est relevé pendant 20 s dans chaque cas (profil-<nom>.txt) et les images par seconde notées : mains vides, arme nue, avec accessoires, en visée, avec skin, skin à effet 3D, arme la plus lourde, puis 12 armes posées devant et 10 faux joueurs armés. Fenêtre petite exprès : sans carte graphique, une grande fenêtre ne mesurerait que le remplissage de l'écran. Comparer les cas entre eux, et le même script avant / après un correctif."
+ ],
+ "options": {
+  "monde": "plat",
+  "banc": true,
+  "taille": "640x360",
+  "vue": 6
+ },
+ "depart": 200,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "console": "gamerule doMobSpawning false"
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "weather clear"
+  },
+  {
+   "console": "gamemode survival @j"
+  },
+  {
+   "console": "effect give @j minecraft:resistance infinite 4 true"
+  },
+  {
+   "console": "effect give @j minecraft:saturation infinite 4 true"
+  },
+  {
+   "console": "clear @j"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 200.5 -60 200.5 0 5"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "console": "execute as @e[type=!minecraft:player] at @s run kill @s"
+  },
+  {
+   "case": 0
+  },
+  {
+   "tir_cible": "personne",
+   "nom": "fenetre active, aucune cible"
+  },
+  {
+   "regard": [
+    0,
+    5
+   ]
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "console": "item replace entity @j weapon.mainhand with minecraft:air"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "capture": "a0_mains_vides"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "profil_cpu": "a0_mains_vides",
+   "secondes": 20
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "ips": "a0_mains_vides milieu"
+  },
+  {
+   "attendre": 220
+  },
+  {
+   "ips": "a0_mains_vides fin"
+  },
+  {
+   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:m4a1\",GunCurrentAmmoCount:30,GunFireMode:\"AUTO\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "capture": "a1_arme_nue_m4a1"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "profil_cpu": "a1_arme_nue_m4a1",
+   "secondes": 20
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "ips": "a1_arme_nue_m4a1 milieu"
+  },
+  {
+   "attendre": 220
+  },
+  {
+   "ips": "a1_arme_nue_m4a1 fin"
+  },
+  {
+   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:m4a1\",GunCurrentAmmoCount:30,GunFireMode:\"AUTO\",HasBulletInBarrel:1b,AttachmentSCOPE:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:scope_acog_ta31\"}},AttachmentMUZZLE:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:muzzle_silencer_phantom_s1\"}},AttachmentGRIP:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:grip_vertical_ranger\"}},AttachmentSTOCK:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:stock_militech_b5\"}},AttachmentEXTENDED_MAG:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"wmags:wmag_556\"}},AttachmentLASER:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:laser_peq15\"}}}"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "capture": "a2_arme_accessoires_m4a1"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "profil_cpu": "a2_arme_accessoires_m4a1",
+   "secondes": 20
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "ips": "a2_arme_accessoires_m4a1 milieu"
+  },
+  {
+   "attendre": 220
+  },
+  {
+   "ips": "a2_arme_accessoires_m4a1 fin"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "capture": "a3_visee_lunette_x4"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "appui": "key.tacz.aim.desc",
+   "ticks": 470
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "profil_cpu": "a3_visee_lunette_x4",
+   "secondes": 20
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "ips": "a3_visee_lunette_x4 milieu"
+  },
+  {
+   "attendre": 220
+  },
+  {
+   "ips": "a3_visee_lunette_x4 fin"
+  },
+  {
+   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:m4a1\",GunCurrentAmmoCount:30,GunFireMode:\"AUTO\",HasBulletInBarrel:1b,HeraliszCamo:\"gold\"}"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "capture": "a4_arme_skin_or"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "profil_cpu": "a4_arme_skin_or",
+   "secondes": 20
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "ips": "a4_arme_skin_or milieu"
+  },
+  {
+   "attendre": 220
+  },
+  {
+   "ips": "a4_arme_skin_or fin"
+  },
+  {
+   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:m4a1\",GunCurrentAmmoCount:30,GunFireMode:\"AUTO\",HasBulletInBarrel:1b,HeraliszCamo:\"phenix\"}"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "capture": "a5_arme_skin_phenix_effet3d"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "profil_cpu": "a5_arme_skin_phenix_effet3d",
+   "secondes": 20
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "ips": "a5_arme_skin_phenix_effet3d milieu"
+  },
+  {
+   "attendre": 220
+  },
+  {
+   "ips": "a5_arme_skin_phenix_effet3d fin"
+  },
+  {
+   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:rpk\",GunCurrentAmmoCount:30,GunFireMode:\"AUTO\",HasBulletInBarrel:1b,AttachmentEXTENDED_MAG:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"wmags:wmag_rpk\"}},AttachmentSCOPE:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:sight_okp7\"}}}"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "capture": "a6_rpk_chargeur_wmag"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "profil_cpu": "a6_rpk_chargeur_wmag",
+   "secondes": 20
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "ips": "a6_rpk_chargeur_wmag milieu"
+  },
+  {
+   "attendre": 220
+  },
+  {
+   "ips": "a6_rpk_chargeur_wmag fin"
+  },
+  {
+   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"heraliz_fuse:stakeout\",GunCurrentAmmoCount:30,GunFireMode:\"AUTO\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "capture": "a7_stakeout_fusil"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "profil_cpu": "a7_stakeout_fusil",
+   "secondes": 20
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "ips": "a7_stakeout_fusil milieu"
+  },
+  {
+   "attendre": 220
+  },
+  {
+   "ips": "a7_stakeout_fusil fin"
+  },
+  {
+   "console": "item replace entity @j weapon.mainhand with minecraft:air"
+  },
+  {
+   "console": "kill @e[type=minecraft:armor_stand]"
+  },
+  {
+   "attendre": 5
+  },
+  {
+   "console": "execute in minecraft:overworld run summon minecraft:armor_stand 194.5 -60 207.5 {ShowArms:1b,NoGravity:1b,Rotation:[180f,0f]}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon minecraft:armor_stand 196.9 -60 207.5 {ShowArms:1b,NoGravity:1b,Rotation:[180f,0f]}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon minecraft:armor_stand 199.3 -60 207.5 {ShowArms:1b,NoGravity:1b,Rotation:[180f,0f]}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon minecraft:armor_stand 201.7 -60 207.5 {ShowArms:1b,NoGravity:1b,Rotation:[180f,0f]}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon minecraft:armor_stand 204.1 -60 207.5 {ShowArms:1b,NoGravity:1b,Rotation:[180f,0f]}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon minecraft:armor_stand 206.5 -60 207.5 {ShowArms:1b,NoGravity:1b,Rotation:[180f,0f]}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon minecraft:armor_stand 194.5 -60 210.5 {ShowArms:1b,NoGravity:1b,Rotation:[180f,0f]}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon minecraft:armor_stand 196.9 -60 210.5 {ShowArms:1b,NoGravity:1b,Rotation:[180f,0f]}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon minecraft:armor_stand 199.3 -60 210.5 {ShowArms:1b,NoGravity:1b,Rotation:[180f,0f]}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon minecraft:armor_stand 201.7 -60 210.5 {ShowArms:1b,NoGravity:1b,Rotation:[180f,0f]}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon minecraft:armor_stand 204.1 -60 210.5 {ShowArms:1b,NoGravity:1b,Rotation:[180f,0f]}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon minecraft:armor_stand 206.5 -60 210.5 {ShowArms:1b,NoGravity:1b,Rotation:[180f,0f]}"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "capture": "b0_12_porteurs_sans_arme"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "profil_cpu": "b0_12_porteurs_sans_arme",
+   "secondes": 20
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "ips": "b0_12_porteurs_sans_arme milieu"
+  },
+  {
+   "attendre": 220
+  },
+  {
+   "ips": "b0_12_porteurs_sans_arme fin"
+  },
+  {
+   "console": "kill @e[type=minecraft:armor_stand]"
+  },
+  {
+   "attendre": 5
+  },
+  {
+   "console": "execute in minecraft:overworld run summon minecraft:armor_stand 194.5 -60 207.5 {ShowArms:1b,NoGravity:1b,Rotation:[180f,0f],HandItems:[{id:\"tacz:modern_kinetic_gun\",Count:1b,tag:{GunId:\"tacz:m4a1\",GunCurrentAmmoCount:30,GunFireMode:\"AUTO\",HasBulletInBarrel:1b}},{}]}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon minecraft:armor_stand 196.9 -60 207.5 {ShowArms:1b,NoGravity:1b,Rotation:[180f,0f],HandItems:[{id:\"tacz:modern_kinetic_gun\",Count:1b,tag:{GunId:\"tacz:m4a1\",GunCurrentAmmoCount:30,GunFireMode:\"AUTO\",HasBulletInBarrel:1b}},{}]}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon minecraft:armor_stand 199.3 -60 207.5 {ShowArms:1b,NoGravity:1b,Rotation:[180f,0f],HandItems:[{id:\"tacz:modern_kinetic_gun\",Count:1b,tag:{GunId:\"tacz:m4a1\",GunCurrentAmmoCount:30,GunFireMode:\"AUTO\",HasBulletInBarrel:1b}},{}]}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon minecraft:armor_stand 201.7 -60 207.5 {ShowArms:1b,NoGravity:1b,Rotation:[180f,0f],HandItems:[{id:\"tacz:modern_kinetic_gun\",Count:1b,tag:{GunId:\"tacz:m4a1\",GunCurrentAmmoCount:30,GunFireMode:\"AUTO\",HasBulletInBarrel:1b}},{}]}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon minecraft:armor_stand 204.1 -60 207.5 {ShowArms:1b,NoGravity:1b,Rotation:[180f,0f],HandItems:[{id:\"tacz:modern_kinetic_gun\",Count:1b,tag:{GunId:\"tacz:m4a1\",GunCurrentAmmoCount:30,GunFireMode:\"AUTO\",HasBulletInBarrel:1b}},{}]}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon minecraft:armor_stand 206.5 -60 207.5 {ShowArms:1b,NoGravity:1b,Rotation:[180f,0f],HandItems:[{id:\"tacz:modern_kinetic_gun\",Count:1b,tag:{GunId:\"tacz:m4a1\",GunCurrentAmmoCount:30,GunFireMode:\"AUTO\",HasBulletInBarrel:1b}},{}]}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon minecraft:armor_stand 194.5 -60 210.5 {ShowArms:1b,NoGravity:1b,Rotation:[180f,0f],HandItems:[{id:\"tacz:modern_kinetic_gun\",Count:1b,tag:{GunId:\"tacz:m4a1\",GunCurrentAmmoCount:30,GunFireMode:\"AUTO\",HasBulletInBarrel:1b}},{}]}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon minecraft:armor_stand 196.9 -60 210.5 {ShowArms:1b,NoGravity:1b,Rotation:[180f,0f],HandItems:[{id:\"tacz:modern_kinetic_gun\",Count:1b,tag:{GunId:\"tacz:m4a1\",GunCurrentAmmoCount:30,GunFireMode:\"AUTO\",HasBulletInBarrel:1b}},{}]}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon minecraft:armor_stand 199.3 -60 210.5 {ShowArms:1b,NoGravity:1b,Rotation:[180f,0f],HandItems:[{id:\"tacz:modern_kinetic_gun\",Count:1b,tag:{GunId:\"tacz:m4a1\",GunCurrentAmmoCount:30,GunFireMode:\"AUTO\",HasBulletInBarrel:1b}},{}]}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon minecraft:armor_stand 201.7 -60 210.5 {ShowArms:1b,NoGravity:1b,Rotation:[180f,0f],HandItems:[{id:\"tacz:modern_kinetic_gun\",Count:1b,tag:{GunId:\"tacz:m4a1\",GunCurrentAmmoCount:30,GunFireMode:\"AUTO\",HasBulletInBarrel:1b}},{}]}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon minecraft:armor_stand 204.1 -60 210.5 {ShowArms:1b,NoGravity:1b,Rotation:[180f,0f],HandItems:[{id:\"tacz:modern_kinetic_gun\",Count:1b,tag:{GunId:\"tacz:m4a1\",GunCurrentAmmoCount:30,GunFireMode:\"AUTO\",HasBulletInBarrel:1b}},{}]}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon minecraft:armor_stand 206.5 -60 210.5 {ShowArms:1b,NoGravity:1b,Rotation:[180f,0f],HandItems:[{id:\"tacz:modern_kinetic_gun\",Count:1b,tag:{GunId:\"tacz:m4a1\",GunCurrentAmmoCount:30,GunFireMode:\"AUTO\",HasBulletInBarrel:1b}},{}]}"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "capture": "b1_12_armes_nues"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "profil_cpu": "b1_12_armes_nues",
+   "secondes": 20
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "ips": "b1_12_armes_nues milieu"
+  },
+  {
+   "attendre": 220
+  },
+  {
+   "ips": "b1_12_armes_nues fin"
+  },
+  {
+   "console": "kill @e[type=minecraft:armor_stand]"
+  },
+  {
+   "attendre": 5
+  },
+  {
+   "console": "execute in minecraft:overworld run summon minecraft:armor_stand 194.5 -60 207.5 {ShowArms:1b,NoGravity:1b,Rotation:[180f,0f],HandItems:[{id:\"tacz:modern_kinetic_gun\",Count:1b,tag:{GunId:\"tacz:m4a1\",GunCurrentAmmoCount:30,GunFireMode:\"AUTO\",HasBulletInBarrel:1b,AttachmentSCOPE:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:scope_acog_ta31\"}},AttachmentMUZZLE:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:muzzle_silencer_phantom_s1\"}},AttachmentGRIP:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:grip_vertical_ranger\"}},AttachmentSTOCK:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:stock_militech_b5\"}},AttachmentEXTENDED_MAG:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"wmags:wmag_556\"}},AttachmentLASER:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:laser_peq15\"}}}},{}]}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon minecraft:armor_stand 196.9 -60 207.5 {ShowArms:1b,NoGravity:1b,Rotation:[180f,0f],HandItems:[{id:\"tacz:modern_kinetic_gun\",Count:1b,tag:{GunId:\"tacz:m4a1\",GunCurrentAmmoCount:30,GunFireMode:\"AUTO\",HasBulletInBarrel:1b,AttachmentSCOPE:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:scope_acog_ta31\"}},AttachmentMUZZLE:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:muzzle_silencer_phantom_s1\"}},AttachmentGRIP:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:grip_vertical_ranger\"}},AttachmentSTOCK:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:stock_militech_b5\"}},AttachmentEXTENDED_MAG:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"wmags:wmag_556\"}},AttachmentLASER:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:laser_peq15\"}}}},{}]}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon minecraft:armor_stand 199.3 -60 207.5 {ShowArms:1b,NoGravity:1b,Rotation:[180f,0f],HandItems:[{id:\"tacz:modern_kinetic_gun\",Count:1b,tag:{GunId:\"tacz:m4a1\",GunCurrentAmmoCount:30,GunFireMode:\"AUTO\",HasBulletInBarrel:1b,AttachmentSCOPE:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:scope_acog_ta31\"}},AttachmentMUZZLE:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:muzzle_silencer_phantom_s1\"}},AttachmentGRIP:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:grip_vertical_ranger\"}},AttachmentSTOCK:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:stock_militech_b5\"}},AttachmentEXTENDED_MAG:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"wmags:wmag_556\"}},AttachmentLASER:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:laser_peq15\"}}}},{}]}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon minecraft:armor_stand 201.7 -60 207.5 {ShowArms:1b,NoGravity:1b,Rotation:[180f,0f],HandItems:[{id:\"tacz:modern_kinetic_gun\",Count:1b,tag:{GunId:\"tacz:m4a1\",GunCurrentAmmoCount:30,GunFireMode:\"AUTO\",HasBulletInBarrel:1b,AttachmentSCOPE:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:scope_acog_ta31\"}},AttachmentMUZZLE:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:muzzle_silencer_phantom_s1\"}},AttachmentGRIP:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:grip_vertical_ranger\"}},AttachmentSTOCK:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:stock_militech_b5\"}},AttachmentEXTENDED_MAG:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"wmags:wmag_556\"}},AttachmentLASER:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:laser_peq15\"}}}},{}]}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon minecraft:armor_stand 204.1 -60 207.5 {ShowArms:1b,NoGravity:1b,Rotation:[180f,0f],HandItems:[{id:\"tacz:modern_kinetic_gun\",Count:1b,tag:{GunId:\"tacz:m4a1\",GunCurrentAmmoCount:30,GunFireMode:\"AUTO\",HasBulletInBarrel:1b,AttachmentSCOPE:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:scope_acog_ta31\"}},AttachmentMUZZLE:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:muzzle_silencer_phantom_s1\"}},AttachmentGRIP:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:grip_vertical_ranger\"}},AttachmentSTOCK:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:stock_militech_b5\"}},AttachmentEXTENDED_MAG:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"wmags:wmag_556\"}},AttachmentLASER:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:laser_peq15\"}}}},{}]}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon minecraft:armor_stand 206.5 -60 207.5 {ShowArms:1b,NoGravity:1b,Rotation:[180f,0f],HandItems:[{id:\"tacz:modern_kinetic_gun\",Count:1b,tag:{GunId:\"tacz:m4a1\",GunCurrentAmmoCount:30,GunFireMode:\"AUTO\",HasBulletInBarrel:1b,AttachmentSCOPE:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:scope_acog_ta31\"}},AttachmentMUZZLE:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:muzzle_silencer_phantom_s1\"}},AttachmentGRIP:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:grip_vertical_ranger\"}},AttachmentSTOCK:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:stock_militech_b5\"}},AttachmentEXTENDED_MAG:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"wmags:wmag_556\"}},AttachmentLASER:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:laser_peq15\"}}}},{}]}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon minecraft:armor_stand 194.5 -60 210.5 {ShowArms:1b,NoGravity:1b,Rotation:[180f,0f],HandItems:[{id:\"tacz:modern_kinetic_gun\",Count:1b,tag:{GunId:\"tacz:m4a1\",GunCurrentAmmoCount:30,GunFireMode:\"AUTO\",HasBulletInBarrel:1b,AttachmentSCOPE:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:scope_acog_ta31\"}},AttachmentMUZZLE:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:muzzle_silencer_phantom_s1\"}},AttachmentGRIP:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:grip_vertical_ranger\"}},AttachmentSTOCK:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:stock_militech_b5\"}},AttachmentEXTENDED_MAG:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"wmags:wmag_556\"}},AttachmentLASER:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:laser_peq15\"}}}},{}]}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon minecraft:armor_stand 196.9 -60 210.5 {ShowArms:1b,NoGravity:1b,Rotation:[180f,0f],HandItems:[{id:\"tacz:modern_kinetic_gun\",Count:1b,tag:{GunId:\"tacz:m4a1\",GunCurrentAmmoCount:30,GunFireMode:\"AUTO\",HasBulletInBarrel:1b,AttachmentSCOPE:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:scope_acog_ta31\"}},AttachmentMUZZLE:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:muzzle_silencer_phantom_s1\"}},AttachmentGRIP:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:grip_vertical_ranger\"}},AttachmentSTOCK:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:stock_militech_b5\"}},AttachmentEXTENDED_MAG:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"wmags:wmag_556\"}},AttachmentLASER:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:laser_peq15\"}}}},{}]}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon minecraft:armor_stand 199.3 -60 210.5 {ShowArms:1b,NoGravity:1b,Rotation:[180f,0f],HandItems:[{id:\"tacz:modern_kinetic_gun\",Count:1b,tag:{GunId:\"tacz:m4a1\",GunCurrentAmmoCount:30,GunFireMode:\"AUTO\",HasBulletInBarrel:1b,AttachmentSCOPE:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:scope_acog_ta31\"}},AttachmentMUZZLE:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:muzzle_silencer_phantom_s1\"}},AttachmentGRIP:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:grip_vertical_ranger\"}},AttachmentSTOCK:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:stock_militech_b5\"}},AttachmentEXTENDED_MAG:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"wmags:wmag_556\"}},AttachmentLASER:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:laser_peq15\"}}}},{}]}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon minecraft:armor_stand 201.7 -60 210.5 {ShowArms:1b,NoGravity:1b,Rotation:[180f,0f],HandItems:[{id:\"tacz:modern_kinetic_gun\",Count:1b,tag:{GunId:\"tacz:m4a1\",GunCurrentAmmoCount:30,GunFireMode:\"AUTO\",HasBulletInBarrel:1b,AttachmentSCOPE:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:scope_acog_ta31\"}},AttachmentMUZZLE:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:muzzle_silencer_phantom_s1\"}},AttachmentGRIP:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:grip_vertical_ranger\"}},AttachmentSTOCK:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:stock_militech_b5\"}},AttachmentEXTENDED_MAG:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"wmags:wmag_556\"}},AttachmentLASER:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:laser_peq15\"}}}},{}]}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon minecraft:armor_stand 204.1 -60 210.5 {ShowArms:1b,NoGravity:1b,Rotation:[180f,0f],HandItems:[{id:\"tacz:modern_kinetic_gun\",Count:1b,tag:{GunId:\"tacz:m4a1\",GunCurrentAmmoCount:30,GunFireMode:\"AUTO\",HasBulletInBarrel:1b,AttachmentSCOPE:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:scope_acog_ta31\"}},AttachmentMUZZLE:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:muzzle_silencer_phantom_s1\"}},AttachmentGRIP:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:grip_vertical_ranger\"}},AttachmentSTOCK:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:stock_militech_b5\"}},AttachmentEXTENDED_MAG:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"wmags:wmag_556\"}},AttachmentLASER:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:laser_peq15\"}}}},{}]}"
+  },
+  {
+   "console": "execute in minecraft:overworld run summon minecraft:armor_stand 206.5 -60 210.5 {ShowArms:1b,NoGravity:1b,Rotation:[180f,0f],HandItems:[{id:\"tacz:modern_kinetic_gun\",Count:1b,tag:{GunId:\"tacz:m4a1\",GunCurrentAmmoCount:30,GunFireMode:\"AUTO\",HasBulletInBarrel:1b,AttachmentSCOPE:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:scope_acog_ta31\"}},AttachmentMUZZLE:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:muzzle_silencer_phantom_s1\"}},AttachmentGRIP:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:grip_vertical_ranger\"}},AttachmentSTOCK:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:stock_militech_b5\"}},AttachmentEXTENDED_MAG:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"wmags:wmag_556\"}},AttachmentLASER:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:laser_peq15\"}}}},{}]}"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "capture": "b2_12_armes_accessoires"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "profil_cpu": "b2_12_armes_accessoires",
+   "secondes": 20
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "ips": "b2_12_armes_accessoires milieu"
+  },
+  {
+   "attendre": 220
+  },
+  {
+   "ips": "b2_12_armes_accessoires fin"
+  },
+  {
+   "console": "kill @e[type=minecraft:armor_stand]"
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 193 -60 205 208 -57 216 minecraft:barrier outline"
+  },
+  {
+   "console": "bots action tir false"
+  },
+  {
+   "console": "bots action grenades false"
+  },
+  {
+   "console": "bots action fumigenes false"
+  },
+  {
+   "console": "bots action soins false"
+  },
+  {
+   "console": "bots action frappes false"
+  },
+  {
+   "console": "bots action largages false"
+  },
+  {
+   "console": "bots action fouille false"
+  },
+  {
+   "console": "bots action course false"
+  },
+  {
+   "console": "bots action construction false"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 200.5 -60 210.5 run bots lancer 10 8"
+  },
+  {
+   "attendre": 300
+  },
+  {
+   "console": "execute in minecraft:overworld run spreadplayers 200.5 210.5 1 4 under -50 false @a[name=!HzCapture]"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "capture": "c1_10_joueurs_armes"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "profil_cpu": "c1_10_joueurs_armes",
+   "secondes": 20
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "ips": "c1_10_joueurs_armes milieu"
+  },
+  {
+   "attendre": 220
+  },
+  {
+   "ips": "c1_10_joueurs_armes fin"
+  },
+  {
+   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:m4a1\",GunCurrentAmmoCount:30,GunFireMode:\"AUTO\",HasBulletInBarrel:1b,AttachmentSCOPE:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:scope_acog_ta31\"}},AttachmentMUZZLE:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:muzzle_silencer_phantom_s1\"}},AttachmentGRIP:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:grip_vertical_ranger\"}},AttachmentSTOCK:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:stock_militech_b5\"}},AttachmentEXTENDED_MAG:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"wmags:wmag_556\"}},AttachmentLASER:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:laser_peq15\"}}}"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "capture": "c2_10_joueurs_armes_et_moi"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "profil_cpu": "c2_10_joueurs_armes_et_moi",
+   "secondes": 20
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "ips": "c2_10_joueurs_armes_et_moi milieu"
+  },
+  {
+   "attendre": 220
+  },
+  {
+   "ips": "c2_10_joueurs_armes_et_moi fin"
+  },
+  {
+   "console": "item replace entity @j weapon.mainhand with minecraft:air"
+  },
+  {
+   "console": "item replace entity @a[name=!HzCapture] hotbar.0 with minecraft:air"
+  },
+  {
+   "console": "item replace entity @a[name=!HzCapture] weapon.mainhand with minecraft:air"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "capture": "c0_10_joueurs_mains_vides"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "profil_cpu": "c0_10_joueurs_mains_vides",
+   "secondes": 20
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "ips": "c0_10_joueurs_mains_vides milieu"
+  },
+  {
+   "attendre": 220
+  },
+  {
+   "ips": "c0_10_joueurs_mains_vides fin"
+  },
+  {
+   "fin": true
+  }
+ ]
+}
