@@ -13,7 +13,13 @@ serveur les commandes que le script demande (étape « console »).
 
 Réglages d'un script, dans son champ « options » (tous facultatifs) : {"monde": "plat"} monde plat neuf au lieu de la carte
 (essais de tir) ; {"banc": true} bots de charge sur ce serveur (cible des tirs) ; {"reseau": true} ping simulé entre le client
-et le serveur (étape « reseau » du script, Relais) ; {"taille": "640x360"} fenêtre du jeu ; {"vue": 6} distance de vue.
+et le serveur (étape « reseau » du script, Relais) ; {"taille": "640x360"} fenêtre du jeu ; {"vue": 6} distance de vue ;
+{"reglages": {"heralisz_tactical-server.toml": {"places_vues": "false"}}} valeurs changées dans defaultconfigs/ ou config/ de
+CE serveur d'essai (comparer avant / après) ; {"comme": "ci_tirs.json"} étapes et réglages repris d'un autre script.
+
+Le client entre comme un nouveau joueur : /register, puis le créateur de personnage (PREAMBULE). Sans ça, AuthMe ne le dit
+pas « connecté » et l'anticheat retient tous les messages des mods (tirs, clans, bases) : premier essai du 23/12, 0 balle sur
+1 200 acceptée. {"connexion": false} : sans ce début.
 
 Rien n'est envoyé au Ptero ni au site ; aucun secret ; tout est jeté après. Compte hors ligne « HzCapture », inventé.
 Workflow : .github/workflows/jeu_essai.yml. Étapes possibles d'un script : en tête de
@@ -28,6 +34,7 @@ import json
 import os
 import random
 import re
+import secrets
 import shutil
 import socket
 import subprocess
@@ -45,6 +52,11 @@ MINECRAFT = "1.20.1"
 FORGE = "47.4.0"   # version de Forge des joueurs (gradle.properties, outils/pack_launcher.py)
 VERSION = "%s-forge-%s" % (MINECRAFT, FORGE)
 PSEUDO = "HzCapture"
+# début de chaque script : inscription et connexion à AuthMe (mot de passe au hasard, « @mdp »), puis personnage validé (Entrée)
+PREAMBULE = [
+    {"attendre": 40}, {"commande": "register @mdp @mdp"}, {"attendre_ecran": "CharacterCreatorScreen", "max": 600}, {"attendre": 40},
+    {"capture": "a00_personnage"}, {"touche_ecran": 257}, {"attendre": 60}, {"fermer": True}, {"attendre": 20},
+]
 MANIFESTE = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json"
 FICHIERS = "https://resources.download.minecraft.net/"
 INSTALLEUR = "https://files.minecraftforge.net/maven/net/minecraftforge/forge/{0}-{1}/forge-{0}-{1}-installer.jar".format(MINECRAFT, FORGE)
@@ -132,6 +144,17 @@ OPTIONS = {
 }
 
 
+def lire_script(chemin):
+    """Script et ses options ; « comme » : étapes, départ et options d'un autre script du même dossier, les siennes en plus."""
+    s = json.loads(Path(chemin).read_text(encoding="utf-8"))
+    autre = s.get("options", {}).get("comme")
+    if autre:
+        base = lire_script(Path(chemin).parent / Path(autre).name)
+        s = dict(base, **{k: v for k, v in s.items() if k != "options"}, options=dict(base.get("options", {}), **s["options"]))
+        s["options"].pop("comme")
+    return s
+
+
 def dossier_de_jeu(jeu, script, serveur, vue=None):
     """Dossier du client : exactement ce que donne le launcher (mods joueurs, gunpacks), plus HeraliZ Capture et le script."""
     mods = jeu / "mods"
@@ -155,7 +178,9 @@ def dossier_de_jeu(jeu, script, serveur, vue=None):
     options = dict(OPTIONS, **({"renderDistance": str(vue)} if vue else {}))
     (jeu / "options.txt").write_text("".join("%s:%s\n" % kv for kv in options.items()), encoding="utf-8")
     (jeu / "capture").mkdir(exist_ok=True)
-    shutil.copy2(script, jeu / "capture" / "script.json")
+    etapes = (PREAMBULE if script.get("options", {}).get("connexion", True) else []) + script["etapes"]
+    texte = json.dumps(dict(script, etapes=etapes), ensure_ascii=False).replace("@mdp", secrets.token_urlsafe(18))
+    (jeu / "capture" / "script.json").write_text(texte, encoding="utf-8")
     (jeu / "capture" / "journal.txt").unlink(missing_ok=True)
     shutil.rmtree(jeu / "screenshots", ignore_errors=True)
     dire("dossier de jeu : %d mods joueurs + capture, serveur %s" % (len(livres), serveur))
@@ -170,7 +195,7 @@ def preparer_serveur(d, carte, options):
     banc_charge.proprietes(d / "server.properties", dict({"white-list": "false", "max-players": "20"},
                                                          **({"generate-structures": "false"} if plat
                                                             else {"level-type": "minecraft\\:normal"})))
-    comptes = [PSEUDO.lower()]
+    comptes = []
     if options.get("banc"):
         jars = sorted((RACINE / "livraison" / "banc").glob("heraliz_banc-*.jar"))
         if not jars:
@@ -190,10 +215,19 @@ def preparer_serveur(d, carte, options):
                     shutil.copyfileobj(src, f)
                 n += 1
         dire("carte de l'île : %d fichiers dans %s" % (n, monde))
-    # le compte du client entre sans mot de passe dans l'AuthMe de CE serveur d'essai seulement (comme les bots du banc)
-    banc_charge.remplacer(d / "plugins" / "AuthMe" / "config.yml",
-                          [(r"^([ \t]*)UnrestrictedName:[ \t]*\[\][ \t]*$",
-                            r"\1UnrestrictedName:" + "".join("\\n\\1- '%s'" % c for c in comptes))])
+    # les bots entrent sans mot de passe dans l'AuthMe de CE serveur d'essai seulement ; le client, lui, s'inscrit (PREAMBULE)
+    if comptes:
+        banc_charge.remplacer(d / "plugins" / "AuthMe" / "config.yml",
+                              [(r"^([ \t]*)UnrestrictedName:[ \t]*\[\][ \t]*$",
+                                r"\1UnrestrictedName:" + "".join("\\n\\1- '%s'" % c for c in comptes))])
+    for nom, cles in options.get("reglages", {}).items():
+        # réglages du monde : déjà recopiés dans <monde>/serverconfig par demarrage_essai.preparer
+        fichiers = [f for f in (d / "defaultconfigs" / nom, d / monde / "serverconfig" / nom, d / "config" / nom) if f.exists()]
+        if not fichiers:
+            raise SystemExit("[jeu] réglage introuvable : %s" % nom)
+        for f in fichiers:
+            banc_charge.remplacer(f, [(r"^(\s*%s\s*=\s*)\S.*$" % re.escape(c), r"\g<1>" + v) for c, v in cles.items()])
+        dire("réglages de l'essai : %s %s" % (nom, cles))
     # accès réservé au launcher officiel (jeton, Gardien, jeu identique) : levé ici seulement, ce client d'essai a un mod en plus
     # (HeraliZ Capture) et n'est pas lancé par le launcher. Les contrôles de jeu (combat, déplacements, joueurs cachés) restent.
     banc_charge.remplacer(d / "config" / "spartan-common.toml",
@@ -309,7 +343,8 @@ def jouer(a):
     jar = sorted(d.glob("mohist-*.jar"))
     if not jar:
         raise SystemExit("[jeu] jar de Mohist absent de %s" % d)
-    options = json.loads(Path(a.script).read_text(encoding="utf-8")).get("options", {})
+    script = lire_script(a.script)
+    options = script.get("options", {})
     taille = options.get("taille") or a.taille
     monde, port = preparer_serveur(d, Path(a.carte) if a.carte else None, options)
     relais = None
@@ -318,13 +353,17 @@ def jouer(a):
         relais.start()
         relais.pret.wait(10)
     adresse = "127.0.0.1:%d" % (relais.port if relais else port)
-    dossier_de_jeu(jeu, Path(a.script), adresse, options.get("vue"))
+    dossier_de_jeu(jeu, script, adresse, options.get("vue"))
 
     env = banc_charge.environnement("java")
     env["JDK_JAVA_OPTIONS"] = "-Xmx%dM -Dheraliz.essai.sansAuthme=true -Dfile.encoding=UTF-8" % a.memoire_serveur
     relance = banc_charge.installation_prevue(d, jar[-1])
-    serveur = demarrage_essai.ServeurEssai(["java"] + (banc_charge.PARENT_LEGER if relance else []) + ["-jar", jar[-1].name, "nogui"],
-                                           d, rapport / "serveur.log", env)
+    class ServeurJeu(demarrage_essai.ServeurEssai):
+        """Aussi dans le journal de la tâche : tout ce qui touche le joueur d'essai (tirs refusés, poses jugées, alertes)."""
+        IMPORTANT = re.compile(demarrage_essai.ServeurEssai.IMPORTANT.pattern + "|" + PSEUDO + r"|\[armes\]|\[Spartan\]|\[CRac\]")
+
+    serveur = ServeurJeu(["java"] + (banc_charge.PARENT_LEGER if relance else []) + ["-jar", jar[-1].name, "nogui"],
+                         d, rapport / "serveur.log", env)
     client = suivi = None
     code = 1
     try:
