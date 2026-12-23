@@ -205,10 +205,11 @@ public final class AtelierArme extends GunRefitScreen {
       if (this.onglet != Onglet.PERSO) RefitDecorTab.arreter();
       if (this.onglet != Onglet.CAMO) RefitSkinTab.preview = null;
 
-      this.nomArme = gun.getHoverName().getString();
+      // sans codes de couleur « § » : le titre et la pastille sont dessinés lettre par lettre (« EBALLE DE 7.62X39MM »)
+      this.nomArme = TableArmurier.brut(gun.getHoverName().getString());
       GunData data = TimelessAPI.getCommonGunIndex(iGun.getGunId(gun)).map(CommonGunIndex::getGunData).orElse(null);
       this.calibre = data == null ? "" : TimelessAPI.getClientAmmoIndex(data.getAmmoId()).map(ClientAmmoIndex::getName)
-         .map(n -> Component.translatable(n).getString()).orElse("");
+         .map(n -> TableArmurier.brut(Component.translatable(n).getString())).orElse("");
 
       // barre d'onglets, au centre en haut
       List<Onglet> onglets = new ArrayList<>();
