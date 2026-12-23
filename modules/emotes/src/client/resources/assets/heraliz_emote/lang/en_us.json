@@ -62,7 +62,7 @@
   "heraliz_emote.config.unit_seconds": "s",
   "heraliz_emote.refused.locked": "Emote to unlock in the emote crate",
   "heraliz_emote.no_weapon": "No weapons after an emote (%s s left)",
-  "heraliz_emote.menu.locked_btn": "Unlock in the emote crate",
+  "heraliz_emote.menu.locked_btn": "Unlocked from crates",
   "heraliz_emote.menu.locked_tip": "To unlock in the emote crate",
   "heraliz_emote.cmd.tout": "%s: %s emote(s) unlocked",
   "heraliz_emote.cmd.complet": "%s already has every emote",
