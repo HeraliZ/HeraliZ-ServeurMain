@@ -102,8 +102,24 @@ clan, exécutions, emotes (vide : aucune emote débloquée), coffre T7 (style Da
 barre de soin, liste des joueurs (Tab), pings, réglages de la voix, Table d'armurier, caisse, dialogues et marchand de
 Mila, warps (avec message quand la liste est vide), boutique, panel du staff, éditeur des bons.
 
+## Tous les écrans dans le vrai jeu automatique (23/12)
+
+Sur GitHub, sans PC : un envoi sur une branche de travail qui change `outils/capture/scripts/ci_*.json` joue les scripts de
+`ci_liste.json`, chacun sur sa machine (vrai serveur, vraie carte, vrai client), et garde les photos (« Vrai jeu automatique »,
+onglet Actions). Un seul script : « Run workflow » avec son nom.
+
+| Script | Ce qu'il fait |
+|---|---|
+| `ci_ecrans_1` | HUD, inventaire, clan sans clan, quêtes, emotes, carte, menus, voix, atelier d'arme (3 onglets), T7, mort |
+| `ci_ecrans_2` | caisse, Mila, Varga, table d'armurier, recycleur, kits, boutique, éditeurs, panel, hôtel des ventes |
+| `ci_ecrans_3` | clan rempli (9 onglets), roues du plan et du marteau, armoire, fiche technique, coffres, sac, ClashWar, casino |
+| `ci_recycleur`, `ci_pieces`, `ci_bases_vues`, `ci_base` | recyclage complet, pièces de base, matières, base d'un joueur de clan puis raid |
+| `ci_clics` | plus de 10 000 gestes au hasard (clics, molette, saisie) dans une quarantaine d'écrans |
+
+Pour `ci_clics`, lire dans le journal une ligne « clics … » par écran et les lignes « ERREUR CLIC » (aucune attendue). Un écran
+nouveau ou refait s'ajoute à ce script (`{"clics": 300, "nom": "…", "ouvrir": {…}}`, mod `capture`).
+
 ## Pas encore capturés
 
-Écran du clan avec un clan (le script ne sait pas encore remplir le formulaire de création), Atelier d'arme (la touche de
-TaCZ ne s'ouvre pas par le script), sacs à dos, fouille d'un corps et d'un joueur à terre, écran Graphismes (constructeur
-à deux arguments), `/trade` (il faut deux joueurs). Rien de tout cela n'a été joué par un vrai joueur : à tester en jeu.
+Fouille d'un corps et d'un joueur à terre, écran Graphismes (constructeur à deux arguments), `/trade` (il faut deux joueurs),
+tableau du ClashWar pendant un tournoi. Rien de tout cela n'a été joué par un vrai joueur : à tester en jeu.
