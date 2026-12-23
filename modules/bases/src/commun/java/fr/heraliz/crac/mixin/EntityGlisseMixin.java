@@ -29,7 +29,14 @@ public abstract class EntityGlisseMixin {
 
     @ModifyVariable(method = "collide", at = @At("HEAD"), argsOnly = true)
     private Vec3 crac$tenirEchelle(Vec3 voulu) {
-        return (Object) this instanceof Player p ? GlisseMonde.tenir(p, voulu) : voulu;
+        if (!((Object) this instanceof Player p) || !p.level().isClientSide()) {
+            return voulu;
+        }
+        Vec3 v = GlisseMonde.tenir(p, voulu);
+        if (v != voulu) {
+            p.setDeltaMovement(v.x, p.getDeltaMovement().y, v.z);   // l'élan de côté est perdu
+        }
+        return v;
     }
 
     @Inject(method = "collide", at = @At("RETURN"), cancellable = true)

@@ -6,6 +6,7 @@ import fr.heraliz.crac.build.model.PieceKey;
 import fr.heraliz.crac.build.model.PieceKind;
 import java.util.List;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
@@ -53,9 +54,12 @@ public final class GlisseMonde implements GlisseBiais.Pieces, GlisseBiais.Pousse
         return GlisseBiais.retenir(new GlisseMonde(p, voulu), b -> !p.level().noCollision(p, b), p.getBoundingBox(), voulu, obtenu, p.maxUpStep());
     }
 
-    /** Le pas voulu par un joueur sur l'échelle d'une trappe, sans glisser de côté ({@link PieceSolids#tenirEchelle}) ; sinon le même. */
+    /**
+     * Le pas voulu par un joueur sur l'échelle d'une trappe, sans glisser de côté ({@link PieceSolids#tenirEchelle}) ; sinon le
+     * même. Jeu du joueur seulement.
+     */
     public static Vec3 tenir(Player p, Vec3 voulu) {
-        if (p.onGround() || voulu.x == 0 && voulu.z == 0) {
+        if (p.onGround() || p.xxa == 0 && p.zza == 0) {
             return voulu;
         }
         BlockPos pieds = p.blockPosition();
@@ -67,7 +71,8 @@ public final class GlisseMonde implements GlisseBiais.Pieces, GlisseBiais.Pousse
         for (int i = 0; i < l.size(); i++) {
             PieceKey k = l.get(i).key();
             if (k.kind() == PieceKind.HATCH && PieceSolids.dansEchelle(k, p.getX(), p.getY(), p.getZ())) {
-                double[] d = PieceSolids.tenirEchelle(k, p.getX(), p.getZ(), voulu.x, voulu.z);
+                float a = p.getYRot() * Mth.DEG_TO_RAD, s = Mth.sin(a), c = Mth.cos(a);   // comme Entity.getInputVector
+                double[] d = PieceSolids.tenirEchelle(k, p.getX(), p.getZ(), voulu.x, voulu.z, p.xxa * c - p.zza * s, p.zza * c + p.xxa * s);
                 return d == null ? voulu : new Vec3(d[0], voulu.y, d[1]);
             }
         }

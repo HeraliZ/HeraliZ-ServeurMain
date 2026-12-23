@@ -556,20 +556,23 @@ public final class PieceSolids {
     /**
      * HeraliZ (24/12) : sur l'échelle d'une trappe, un joueur qui pousse vers elle sans la viser bien en face glissait de côté et
      * retombait (une montée sur deux à 20° près) : Minecraft le laisse filer le long d'une échelle, et celle-ci n'a ni mur ni
-     * bloc à côté. Il est maintenant ramené au milieu. Qui pousse franchement de côté s'en va comme avant.
+     * bloc à côté. Il est maintenant ramené au milieu. Qui pousse franchement de côté s'en va comme avant. Décidé par le jeu du
+     * joueur seulement : lui seul sait de quel côté il pousse, et le pas qu'il annonce est ordinaire pour le serveur.
      *
+     * @param ix direction poussée par le joueur (x, z), de n'importe quelle longueur : l'élan gardé du sol, lui, ne compte pas
      * @return le pas (x, z) corrigé, ou null si rien ne change
      */
     @Nullable
-    public static double[] tenirEchelle(PieceKey key, double x, double z, double dx, double dz) {
+    public static double[] tenirEchelle(PieceKey key, double x, double z, double dx, double dz, double ix, double iz) {
         Placement p = Placement.of(key);
         double m = CELL / 2;
         double[] l = Poly.rotateCell(new double[][]{{m, 0}}, key.rot() & 3)[0];
         double ex = (p.x(l[0], l[1]) - p.x(m, m)) / m, ez = (p.z(l[0], l[1]) - p.z(m, m)) / m;   // vers l'échelle
-        double vers = dx * ex + dz * ez, cote = dx * -ez + dz * ex;
-        if (vers < 1e-3 || Math.abs(cote) > 1.8 * vers) {
-            return null;
+        double pousse = ix * ex + iz * ez, cote = ix * -ez + iz * ex;
+        if (pousse <= 0 || Math.abs(cote) > 1.2 * pousse) {
+            return null;   // à plus de 50° de l'échelle
         }
+        double vers = dx * ex + dz * ez;
         double ici = (x - key.origin().getX() - p.x(m, m) / 16.0) * -ez + (z - key.origin().getZ() - p.z(m, m) / 16.0) * ex;
         double c = Math.max(-RATTRAPAGE, Math.min(RATTRAPAGE, -ici));
         return new double[]{vers * ex - c * ez, vers * ez + c * ex};
