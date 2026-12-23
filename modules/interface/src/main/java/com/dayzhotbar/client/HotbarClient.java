@@ -5,6 +5,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.GameType;
 import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
 import net.minecraftforge.client.event.RenderGuiOverlayEvent;
+import net.minecraftforge.client.gui.overlay.ForgeGui;
 import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.eventbus.api.EventPriority;
@@ -14,6 +15,7 @@ import net.minecraftforge.fml.config.ModConfig;
 
 public final class HotbarClient {
     private static final HotbarOverlay OVERLAY = new HotbarOverlay();
+    private static final Jauges JAUGES = new Jauges();
 
     private HotbarClient() {
     }
@@ -30,12 +32,15 @@ public final class HotbarClient {
 
     private static void registerOverlays(RegisterGuiOverlaysEvent event) {
         event.registerAbove(VanillaGuiOverlay.HOTBAR.id(), "hotbar", OVERLAY);
+        event.registerAbove(VanillaGuiOverlay.EXPERIENCE_BAR.id(), "jauges", JAUGES);
     }
 
     private static void replaceVanillaHotbar(RenderGuiOverlayEvent.Pre event) {
         if (event.getOverlay().id().equals(VanillaGuiOverlay.HOTBAR.id()) && shouldReplace()) {
             event.setCanceled(true);
             OVERLAY.requestFrame();
+        } else if (HotbarConfig.GAUGES.get() && Minecraft.getInstance().gui instanceof ForgeGui gui && shouldReplace() && JAUGES.remplace(event, gui)) {
+            event.setCanceled(true);
         }
     }
 

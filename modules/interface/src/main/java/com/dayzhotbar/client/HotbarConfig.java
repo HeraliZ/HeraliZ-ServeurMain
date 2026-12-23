@@ -13,6 +13,7 @@ public final class HotbarConfig {
     public static final ForgeConfigSpec.ConfigValue<String> BLOOD_COLOR;
     public static final ForgeConfigSpec.BooleanValue NUMBERS;
     public static final ForgeConfigSpec.BooleanValue DIM_WHEN_IDLE;
+    public static final ForgeConfigSpec.BooleanValue GAUGES;
 
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
@@ -34,6 +35,8 @@ public final class HotbarConfig {
                 .define("slotNumbers", true);
         DIM_WHEN_IDLE = b.comment("Les cadres s'estompent apres quelques secondes sans changer d'objet, comme dans DayZ.")
                 .define("dimWhenIdle", true);
+        GAUGES = b.comment("Vie, faim, armure et air en jauges penchees au-dessus de la barre (false : coeurs et gigots de Minecraft).")
+                .define("gauges", true);
         b.pop();
         SPEC = b.build();
     }
