@@ -187,10 +187,32 @@ final class DefinitionsGrades {
                 LOG.warn("[grades] kit {}/{} : objet inconnu ignoré ({})", grade, o.get("id").getAsString(), x.getAsString());
                 continue;
             }
-            objets.add(s);
+            objets.add(bonne(s));
         }
         return new KitDef(grade, o.get("id").getAsString(), o.get("nom").getAsString(),
                 Math.max(1, Math.min(RECHARGE_MAX_H, o.get("recharge_heures").getAsInt())), List.copyOf(objets));
+    }
+
+    /** Nourriture du mod de nourriture (geckolib222), null sans lui ; son état est dans la clé « FoodState » (0 : bonne). */
+    private static final Class<?> NOURRITURE = classeNourriture();
+
+    private static Class<?> classeNourriture() {
+        try {
+            return Class.forName("software.bernie.example.item.CustomFoodItem");
+        } catch (ClassNotFoundException | LinkageError ex) {
+            return null;
+        }
+    }
+
+    /**
+     * Nourriture d'un kit enregistrée sans état (23/12) : bonne, comme celle du kit de départ. Avant, HeraliZ Loot en tirait
+     * un au hasard une fois l'objet dans l'inventaire : pourrie ou périmée deux fois sur trois.
+     */
+    private static ItemStack bonne(ItemStack s) {
+        if (NOURRITURE != null && NOURRITURE.isInstance(s.getItem()) && (s.getTag() == null || !s.getTag().contains("FoodState"))) {
+            s.getOrCreateTag().putInt("FoodState", 0);
+        }
+        return s;
     }
 
     /** Premier démarrage : kits de config/heraliz_grades/kits.json (format d'avant la 2.0.0), un « kit » par grade. */
@@ -212,7 +234,7 @@ final class DefinitionsGrades {
                     if (item == null || !ForgeRegistries.ITEMS.containsKey(id)) continue;
                     ItemStack s = new ItemStack(item, Math.max(1, Math.min(64, ob.has("nombre") ? ob.get("nombre").getAsInt() : 1)));
                     if (ob.has("nbt")) s.setTag(TagParser.parseTag(ob.get("nbt").getAsString()));
-                    objets.add(s);
+                    objets.add(bonne(s));
                 }
                 int h = (int) Math.max(1, Math.min(RECHARGE_MAX_H, Math.round(o.get("recharge_heures").getAsDouble())));
                 KITS.add(new KitDef(g.id, "kit", "Kit " + g.nomFr, h, List.copyOf(objets)));

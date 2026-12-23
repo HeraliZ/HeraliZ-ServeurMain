@@ -37,6 +37,7 @@ import java.nio.file.StandardCopyOption;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.HexFormat;
 import java.util.LinkedHashMap;
@@ -74,6 +75,8 @@ final class BonServeur {
     private static final Set<String> UTILISES = new LinkedHashSet<>();
     private static final Map<String, EnCours> EN_COURS = new LinkedHashMap<>();
     private static final Set<String> OCCUPES = new HashSet<>();
+    /** Heure de la dernière demande de versement de chaque bon (23/12, en mémoire seulement), voir {@link #reprendre}. */
+    private static final Map<String, Long> DEMANDES = new HashMap<>();
     private static Path dossier, fichierUtilises, fichierEnCours;
     private static byte[] cle;
     private static MinecraftServer serveur;
@@ -119,6 +122,7 @@ final class BonServeur {
         UTILISES.clear();
         EN_COURS.clear();
         OCCUPES.clear();
+        DEMANDES.clear();
         cle = null;
         Path f = dossier.resolve("bons.cle");
         try {
@@ -467,6 +471,7 @@ final class BonServeur {
     private static void crediter(EnCours c, boolean annoncer) {
         UUID u = UUID.fromString(c.uuid);
         OCCUPES.add(c.id);
+        DEMANDES.put(c.id, System.currentTimeMillis());
         Pb.crediter("bon-" + c.id, c.joueur, c.pb, "bon", r -> {
             OCCUPES.remove(c.id);
             if (r != null && r.code() == 200 && r.ok()) {
@@ -532,8 +537,16 @@ final class BonServeur {
             Pb.statut("bon-" + c.id, r -> {
                 OCCUPES.remove(c.id);
                 if (r == null || r.code() != 200) return;
-                if (r.corps().has("fait") && r.corps().get("fait").getAsBoolean()) c.etat = "appliquer";
-                else c.etat = "rendre";
+                if (r.corps().has("fait") && r.corps().get("fait").getAsBoolean()) {
+                    c.etat = "appliquer";
+                } else if (System.currentTimeMillis() - DEMANDES.getOrDefault(c.id, 0L) < 120_000L) {
+                    // 23/12 : « pas fait » trop tôt, comme la boutique et /trade : la demande de versement (site lent, réponse
+                    // perdue) peut encore arriver au site ; le bon serait rendu ET les PB versés. Revu dans 30 s.
+                    return;
+                } else {
+                    c.etat = "rendre";
+                }
+                DEMANDES.remove(c.id);
                 sauverEnCours();
             });
         }

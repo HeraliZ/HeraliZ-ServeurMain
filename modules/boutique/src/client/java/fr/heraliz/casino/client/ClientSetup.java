@@ -75,10 +75,8 @@ public final class ClientSetup {
 
     @SubscribeEvent
     public static void registerReloadListeners(RegisterClientReloadListenersEvent event) {
-        event.registerReloadListener((ResourceManagerReloadListener) resourceManager -> {
-            GlowFilter.clear();
-            StaticModel.clear();
-        });
+        event.registerReloadListener(new GlowFilter.Masques());
+        event.registerReloadListener((ResourceManagerReloadListener) resourceManager -> StaticModel.clear());
     }
 
     @SubscribeEvent

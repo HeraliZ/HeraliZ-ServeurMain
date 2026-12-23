@@ -14,10 +14,13 @@ import java.util.function.Predicate;
  * Caisse des emotes : chaque recompense debloque une emote de HeraliZ Emote ({@code emote debloquer {player} <id>}). Le
  * tirage ne garde que les emotes que le joueur n'a pas encore ; s'il les a toutes, la cle est refusee (pas consommee).
  * HeraliZ Emote est lu par reflexion ({@code fr.heraliz.emote.serveur.EmotesApi}) : sans lui, rien n'est filtre.
+ * 23/12 : meme regle pour les grades de quelques jours, qui ne donnent rien a un joueur dont le grade est a vie.
  */
 public final class EmotesCaisse {
     /** Debut de la commande d'une recompense de la caisse des emotes. */
     public static final String COMMANDE = "emote debloquer {player} ";
+    /** Debut de la commande d'une recompense « grade de la boutique pour quelques jours ». */
+    private static final String GRADE = "grade acheter {player} ";
 
     private static boolean cherche;
     @Nullable
@@ -28,12 +31,15 @@ public final class EmotesCaisse {
 
     /**
      * Recompenses permises pour ce joueur : jamais une emote qu'il a deja, dans toutes les caisses (26/10 : la caisse
-     * Evenement donne aussi des emotes) ; les autres recompenses restent toutes permises.
+     * Evenement donne aussi des emotes), ni quelques jours d'un grade qui ne lui donneraient rien (grade a vie au moins
+     * aussi haut : avant, la cle etait perdue) ; les autres recompenses restent toutes permises.
      */
     public static Predicate<LootEntry> permis(ServerPlayer p, CrateType type) {
-        if (!api()) return e -> true;
+        boolean emotes = api();
         return e -> {
-            String id = emoteDe(e);
+            String grade = gradeDe(e);
+            if (grade != null && fr.heraliz.grades.serveur.GradesApi.gradeSansEffet(p.getUUID(), grade)) return false;
+            String id = emotes ? emoteDe(e) : null;
             if (id == null) return true;
             try {
                 return !Boolean.TRUE.equals(a.invoke(null, p, id));
@@ -51,6 +57,18 @@ public final class EmotesCaisse {
             if (s.startsWith(COMMANDE)) return s.substring(COMMANDE.length()).trim();
         }
         return null;
+    }
+
+    /** Id du grade que donne cette recompense (rien d'autre dedans : pas d'objet), ou null. */
+    @Nullable
+    private static String gradeDe(LootEntry e) {
+        if (e.giveItem || e.commands.size() != 1) return null;
+        String c = e.commands.get(0);
+        String s = c.startsWith("/") ? c.substring(1) : c;
+        if (!s.startsWith(GRADE)) return null;
+        String reste = s.substring(GRADE.length()).trim();
+        int fin = reste.indexOf(' ');
+        return fin < 0 ? reste : reste.substring(0, fin);
     }
 
     /** Toutes les emotes {id, nom} de HeraliZ Emote (vide sans lui) : butin par defaut de la caisse. */

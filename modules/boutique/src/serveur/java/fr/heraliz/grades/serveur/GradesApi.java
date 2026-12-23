@@ -25,6 +25,18 @@ public final class GradesApi {
     }
 
     /**
+     * Vrai si quelques jours du grade de la boutique {@code grade} ne donneraient rien à ce joueur : il en a déjà un à vie, au
+     * moins aussi haut (même règle que {@link RegistreGrades#acheter}, réponse VIE_DEJA). Les caisses ne tirent pas ce lot
+     * pour lui (23/12).
+     */
+    public static boolean gradeSansEffet(UUID joueur, String grade) {
+        RegistreGrades r = ServeurGrades.registre;
+        RegistreGrades.Fiche f = r == null || joueur == null ? null : r.fiche(joueur);
+        Grade g = Grade.parId(grade);
+        return g != null && f != null && f.boutique() != null && f.finBoutique() == 0L && g.rang <= f.boutique().rang;
+    }
+
+    /**
      * Valeur d'une permission de grade pour ce joueur (2.0.0, réglée dans l'éditeur des grades) : le meilleur réglage de
      * ses grades, sinon celui de Survivant. Clés : {@code tpa_recharge}, {@code tpa_delai}, {@code home_recharge},
      * {@code rtp_recharge} (secondes), {@code homes} (nombre), {@code planque_lignes}, {@code coffre_vip_lignes} (lignes de

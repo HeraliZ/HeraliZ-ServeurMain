@@ -18,6 +18,7 @@ import java.io.Writer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 
 /**
  * Partie serveur de la configuration du casino : lecture et ecriture de config/heralizcasino/casino.json, reglages
@@ -49,8 +50,11 @@ public final class CasinoConfigServeur {
                 s = new CasinoConfig.Settings();
             }
             s.sanitized();
-            try (Writer w = Files.newBufferedWriter(f, StandardCharsets.UTF_8)) {
-                CasinoConfig.GSON.toJson(s, w);
+            try {
+                ecrire(f, s);
+            } catch (IOException e) {
+                // bien lus : un disque plein ne fait pas repartir le casino avec les reglages d'usine
+                HeralizCasino.LOGGER.warn("[HeralizCasino] {} impossible a reecrire, reglages lus gardes", f, e);
             }
         } catch (Exception e) {
             HeralizCasino.LOGGER.error("[HeralizCasino] Lecture de {} impossible, reglages par defaut utilises", f, e);
@@ -168,8 +172,18 @@ public final class CasinoConfigServeur {
     public static void save() throws IOException {
         Path f = file();
         Files.createDirectories(f.getParent());
-        try (Writer w = Files.newBufferedWriter(f, StandardCharsets.UTF_8)) {
-            CasinoConfig.GSON.toJson(CasinoConfig.get(), w);
+        ecrire(f, CasinoConfig.get());
+    }
+
+    /**
+     * Ecrit les reglages dans un fichier a cote, puis remplace casino.json d'un coup (23/12) : reecrit a chaque demarrage, il
+     * pouvait rester vide si le serveur etait coupe pendant l'ecriture, et le casino repartait avec les reglages d'usine.
+     */
+    private static void ecrire(Path f, CasinoConfig.Settings s) throws IOException {
+        Path tmp = f.resolveSibling(f.getFileName() + ".tmp");
+        try (Writer w = Files.newBufferedWriter(tmp, StandardCharsets.UTF_8)) {
+            CasinoConfig.GSON.toJson(s, w);
         }
+        Files.move(tmp, f, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
     }
 }

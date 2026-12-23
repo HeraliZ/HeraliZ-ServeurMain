@@ -94,6 +94,9 @@ public final class ClesApi {
         var srv = ServerLifecycleHooks.getCurrentServer();
         ServerPlayer p = srv == null ? null : srv.getPlayerList().getPlayer(joueur);
         if (p != null) fr.heraliz.crates.cles.MigrationCles.convertir(p);
+        // 23/12 : objets qui attendaient de la place dans son inventaire (caisses, /trade, kits) : effacés aussi, ils lui
+        // étaient rendus à sa reconnexion, après la remise à zéro
+        if (srv != null) fr.heraliz.crates.loot.PendingRewards.oublierObjets(srv, joueur);
         return ComptesCles.wipe(srv, joueur, ComptesCles.GARDEES_REOUVERTURE);
     }
 

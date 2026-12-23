@@ -66,6 +66,8 @@ import java.util.UUID;
  */
 final class TpaServeur {
     private static final long EXPIRATION_MS = 60_000L;
+    /** Temps entre deux demandes d'un même joueur vers des joueurs différents (23/12). */
+    private static final long ECART_DEMANDES_MS = 5_000L;
     private static final String CLE_COMBAT = "heralisz:combat_jusqua", DRAPEAU_MATCH = "heralisz:en_match";
 
     /** Demande en cours : qui veut venir (clé : le joueur visé, une demande à la fois par demandeur). */
@@ -376,6 +378,20 @@ final class TpaServeur {
         long reste = reste(p.getUUID());
         if (reste > 0 && !staff(p)) {
             return refus(p, Component.translatableWithFallback("heraliz_grades.tpa.recharge", "Prochaine téléportation dans %s.", duree(reste)));
+        }
+        // 23/12 : une demande encore en attente n'est pas renvoyée (avant : chaque /tpa répété écrivait deux lignes de plus
+        // dans le chat de l'autre, sans limite), et pas plus d'une demande toutes les 5 s en changeant de joueur
+        long maintenant = System.currentTimeMillis();
+        for (Map<UUID, Demande> m : RECUES.values()) {
+            Demande d = m.get(p.getUUID());
+            if (d == null || d.fin() <= maintenant) continue;
+            if (d.cible().equals(cible.getUUID())) {
+                return refus(p, Component.translatableWithFallback("heraliz_grades.tpa.deja",
+                        "Ta demande à %s attend encore sa réponse (60 s au plus).", cible.getDisplayName()));
+            }
+            if (d.fin() - maintenant > EXPIRATION_MS - ECART_DEMANDES_MS) {
+                return refus(p, Component.translatableWithFallback("message.heraliz_grades.lien.attends", "Attends un peu avant de recommencer."));
+            }
         }
         // une seule demande à la fois par demandeur : l'ancienne tombe
         RECUES.values().forEach(m -> m.remove(p.getUUID()));

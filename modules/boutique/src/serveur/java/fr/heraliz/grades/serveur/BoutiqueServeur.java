@@ -7,6 +7,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.logging.LogUtils;
 import fr.heraliz.grades.reseau.ReseauBoutique;
+import fr.heraliz.noyau.api.Notifs;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -69,6 +70,13 @@ final class BoutiqueServeur {
      */
     private static final Map<UUID, long[]> SOLDES = new java.util.HashMap<>();
     private static final long SOLDE_GARDE_MS = 5000;
+    /**
+     * /boutique demandés dont le solde n'est pas encore arrivé : joueur -> heure de la demande (23/12). Au bout d'une seconde,
+     * l'écran s'ouvre sans lui : quand l'adresse du site ne se trouve plus (panne de DNS), la réponse peut mettre bien plus
+     * que le délai de {@link Pb}, qui ne compte pas cette recherche. La réponse ne fait alors que mettre le solde à jour.
+     */
+    private static final Map<UUID, Long> OUVERTURES = new java.util.HashMap<>();
+    private static final long ATTENTE_SOLDE_MS = 1000;
     private static Path fichierArticles, fichierEnCours, dossier;
     private static long dateArticles = -1;
     private static MinecraftServer serveur;
@@ -91,6 +99,7 @@ final class BoutiqueServeur {
         EN_COURS.clear();
         OCCUPES.clear();
         SOLDES.clear();
+        OUVERTURES.clear();
         try {
             if (Files.exists(fichierEnCours)) {
                 for (JsonElement e : JsonParser.parseString(Files.readString(fichierEnCours, StandardCharsets.UTF_8)).getAsJsonArray()) {
@@ -113,11 +122,13 @@ final class BoutiqueServeur {
         serveur = null;
         OCCUPES.clear();
         SOLDES.clear();
+        OUVERTURES.clear();
     }
 
     /** Départ du joueur : son dernier solde n'est plus gardé (21/11). */
     static void oublier(UUID joueur) {
         SOLDES.remove(joueur);
+        OUVERTURES.remove(joueur);
     }
 
     /** Solde connu après une réponse du site à un achat (-1 : inconnu, la prochaine ouverture redemande au site). */
@@ -128,6 +139,7 @@ final class BoutiqueServeur {
 
     static void tick() {
         if (serveur == null) return;
+        if (!OUVERTURES.isEmpty()) ouvrirSansAttendre();
         if (++ticks % 200 == 0) relireSiChange();
         if (ticks % 600 == 0) reprendre();
     }
@@ -191,7 +203,8 @@ final class BoutiqueServeur {
     // ------------------------------------------------------------------ écran
     /**
      * /boutique : demande le solde au site, puis ouvre l'écran (solde inconnu = -1 si le site ne répond pas) ; moins de 5 s
-     * après la dernière demande, ouvre tout de suite avec le dernier solde connu (21/11, {@link #SOLDES}).
+     * après la dernière demande, ouvre tout de suite avec le dernier solde connu (21/11, {@link #SOLDES}) ; site lent ou
+     * muet : ouvre au bout d'une seconde, sans le solde (23/12, {@link #OUVERTURES}).
      */
     static int ouvrir(ServerPlayer p) {
         if (!PontBukkit.authentifie(p)) {
@@ -212,19 +225,37 @@ final class BoutiqueServeur {
         long maintenant = System.currentTimeMillis();
         long[] connu = SOLDES.get(u);
         if (connu != null && maintenant - connu[1] >= 0 && maintenant - connu[1] < SOLDE_GARDE_MS) {
+            OUVERTURES.remove(u);
             envoyer(p, true, connu[0], "", false);
             return 1;
         }
         long[] demande = {connu == null ? -1 : connu[0], maintenant};
         SOLDES.put(u, demande);
+        OUVERTURES.put(u, maintenant);
         Pb.solde(p.getGameProfile().getName(), r -> {
             long solde = r != null && r.code() == 200 ? r.nombre("solde") : -1;
             // réponse d'une demande plus récente ou d'un achat déjà arrivée : elle n'est pas écrasée
             if (solde >= 0 && SOLDES.get(u) == demande) demande[0] = solde;
+            // écran déjà ouvert sans attendre (23/12) : jamais rouvert, seul le solde change ; pas pendant un achat (sa
+            // réponse donne le solde, et l'écran doit rester sur « Paiement en cours »)
+            boolean ouvre = OUVERTURES.remove(u, maintenant);
             ServerPlayer j = serveur == null ? null : serveur.getPlayerList().getPlayer(u);
-            if (j != null) envoyer(j, true, solde, "", false);
+            if (j != null && (ouvre || (solde >= 0 && !OCCUPES.contains(u)))) envoyer(j, ouvre, solde, "", false);
         });
         return 1;
+    }
+
+    /** Site lent ou muet (23/12) : une seconde après /boutique, l'écran s'ouvre avec le dernier solde connu (-1 : « — »). */
+    private static void ouvrirSansAttendre() {
+        long maintenant = System.currentTimeMillis();
+        for (java.util.Iterator<Map.Entry<UUID, Long>> it = OUVERTURES.entrySet().iterator(); it.hasNext(); ) {
+            Map.Entry<UUID, Long> e = it.next();
+            if (maintenant - e.getValue() < ATTENTE_SOLDE_MS) continue;
+            it.remove();
+            ServerPlayer j = serveur.getPlayerList().getPlayer(e.getKey());
+            long[] connu = SOLDES.get(e.getKey());
+            if (j != null) envoyer(j, true, connu == null ? -1 : connu[0], "", false);
+        }
     }
 
     static void envoyer(ServerPlayer p, boolean ouvrir, long solde, String message, boolean ok) {
@@ -237,13 +268,22 @@ final class BoutiqueServeur {
     }
 
     // ------------------------------------------------------------------ achat
+    /**
+     * 23/12 : chaque refus répond à l'écran (comme /kit depuis le 25/10) ; sans réponse, il restait sur « Paiement en cours »
+     * jusqu'à ce que le joueur le ferme.
+     */
     private static void acheter(ServerPlayer p, String id) {
+        if (serveur == null || !PontBukkit.authentifie(p)) return;
         Article a = article(id);
-        if (a == null || serveur == null) return;
-        if (!PontBukkit.authentifie(p)) return;
+        if (a == null) {
+            // article retiré de boutique.json pendant que l'écran était ouvert : la liste à jour part avec le message
+            envoyer(p, false, -1, "erreur", false);
+            return;
+        }
         Component non = Restrictions.empechement(p);
         if (non != null) {
             p.sendSystemMessage(non.copy().withStyle(net.minecraft.ChatFormatting.RED));
+            envoyer(p, false, -1, "", false);
             return;
         }
         if (!Pb.actif()) {
@@ -251,7 +291,11 @@ final class BoutiqueServeur {
             return;
         }
         UUID u = p.getUUID();
-        if (!OCCUPES.add(u)) return;
+        if (!OCCUPES.add(u)) {
+            // un achat d'avant est encore en cours, ou revu avec le site (toutes les 30 s tant qu'il ne répond pas)
+            envoyer(p, false, -1, "injoignable", false);
+            return;
+        }
         EnCours c = new EnCours();
         c.ref = Pb.ref("achat");
         c.joueur = p.getGameProfile().getName();
@@ -306,6 +350,7 @@ final class BoutiqueServeur {
                 if (j != null) {
                     j.sendSystemMessage(Component.translatableWithFallback("message.heraliz_grades.boutique.partiel",
                             "Ton achat n'a été livré qu'en partie : le staff est prévenu et va le terminer.").withStyle(net.minecraft.ChatFormatting.GOLD));
+                    envoyer(j, false, solde, "", false);
                 }
                 return;
             }
@@ -329,7 +374,8 @@ final class BoutiqueServeur {
                     OCCUPES.remove(u);
                     noterSolde(u, -1);   // remboursé (ou pas encore) : solde relu à la prochaine ouverture
                     ServerPlayer k = serveur == null ? null : serveur.getPlayerList().getPlayer(u);
-                    if (k != null) envoyer(k, false, -1, "rembourse", false);
+                    // 23/12 : « rendus » seulement si le site l'a confirmé (sinon réessayé toutes les 30 s, voir rendu)
+                    if (k != null) envoyer(k, false, -1, EN_COURS.containsKey(c.ref) ? "injoignable" : "rembourse", false);
                 });
             }
         });
@@ -378,7 +424,7 @@ final class BoutiqueServeur {
             if (OCCUPES.contains(u)) continue;
             OCCUPES.add(u);
             if ("rembourser".equals(c.etat)) {
-                rembourser(c, () -> OCCUPES.remove(u));
+                rembourser(c, () -> rendu(c, u));
                 continue;
             }
             Pb.statut(c.ref, r -> {
@@ -389,7 +435,7 @@ final class BoutiqueServeur {
                 if (r.corps().has("fait") && r.corps().get("fait").getAsBoolean()) {
                     c.etat = "rembourser";
                     sauver();
-                    rembourser(c, () -> OCCUPES.remove(u));
+                    rembourser(c, () -> rendu(c, u));
                 } else if (System.currentTimeMillis() - heureRef(c.ref) < 120_000L) {
                     // « pas fait » trop tôt : la demande de débit (site lent, réponse perdue) peut encore arriver au site ;
                     // l'oublier maintenant ferait payer sans livraison ni remboursement. Revu dans 30 s (comme /trade).
@@ -401,6 +447,18 @@ final class BoutiqueServeur {
                 }
             });
         }
+    }
+
+    /** Achat repris (23/12) : PB rendus par le site, dit au joueur s'il est là (avant : rendus sans rien dire). */
+    private static void rendu(EnCours c, UUID u) {
+        OCCUPES.remove(u);
+        if (EN_COURS.containsKey(c.ref)) return;   // le site n'a pas encore rendu les PB : réessayé dans 30 s
+        noterSolde(u, -1);
+        ServerPlayer j = serveur == null ? null : serveur.getPlayerList().getPlayer(u);
+        if (j == null) return;
+        Notifs.envoyer(j, Component.translatableWithFallback("gui.heraliz_grades.boutique.titre", "Boutique"),
+                Component.translatableWithFallback("gui.heraliz_grades.boutique.msg.rembourse", "Livraison impossible : tes PB ont été rendus"),
+                Notifs.OR, 6);
     }
 
     /** Heure de création d'une référence « type-horodatage(base 36)-hasard » ({@link Pb#ref}) ; 0 si illisible. */
