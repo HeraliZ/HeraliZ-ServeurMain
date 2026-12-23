@@ -214,6 +214,59 @@ else
 fi
 rm -f "$TRAVAIL/heraliz-nginx-t.avant"
 
+echo "== Affluence (beaucoup de joueurs en même temps)"
+# 23/12 (audit avant ouverture) : chaque launcher télécharge 15 fichiers à la fois, donc 150 joueurs = 2 250 connexions. Les
+# réglages d'usine (768 connexions par processus nginx, 5 pages PHP à la fois) feraient échouer des téléchargements et attendre
+# les pages. Jamais moins que ce qui est déjà réglé ; refusé par nginx ou PHP : réglages d'avant remis.
+NGINX_CONF=/etc/nginx/nginx.conf
+if [ -f "$NGINX_CONF" ]; then
+  cp "$NGINX_CONF" "$TRAVAIL/nginx-conf.avant"
+  places=$(awk '$1 == "worker_connections" {gsub(";", "", $2); print $2; exit}' "$NGINX_CONF")
+  if [[ "$places" =~ ^[0-9]+$ ]] && [ "$places" -lt 8192 ]; then
+    sed -i -E 's/^([[:space:]]*)worker_connections[[:space:]]+[0-9]+;/\1worker_connections 8192;/' "$NGINX_CONF"
+  fi
+  grep -qE '^[[:space:]]*worker_rlimit_nofile' "$NGINX_CONF" \
+    || sed -i -E '0,/^[[:space:]]*events[[:space:]]*\{/s//worker_rlimit_nofile 32768;\n&/' "$NGINX_CONF"
+  if nginx -t > /dev/null 2>&1; then
+    systemctl reload nginx
+  else
+    cp "$TRAVAIL/nginx-conf.avant" "$NGINX_CONF"
+    nginx -t > /dev/null 2>&1 && systemctl reload nginx
+    echo "::warning::Affluence : nginx a refusé le réglage, remis comme avant."
+  fi
+  rm -f "$TRAVAIL/nginx-conf.avant"
+  echo "Serveur web : $(awk '$1 == "worker_connections" {gsub(";", "", $2); print $2; exit}' "$NGINX_CONF") connexions par processus ($(nproc) processeurs)"
+fi
+PHP_V=$(grep -oE 'php[0-9]+\.[0-9]+-fpm\.sock' "$SITE_NGINX_T" | head -n 1 | grep -oE '[0-9]+\.[0-9]+' || true)
+if [ -n "$PHP_V" ] && [ -d "/etc/php/$PHP_V/fpm/pool.d" ]; then
+  # pages PHP à la fois : selon la mémoire de la VM (70 Mo par page, 900 Mo gardés pour le reste), de 5 à 40
+  pages_php=$(( ($(awk '/^MemTotal/ {print int($2 / 1024)}' /proc/meminfo) - 900) / 70 ))
+  [ "$pages_php" -gt 40 ] && pages_php=40
+  [ "$pages_php" -lt 5 ] && pages_php=5
+  pretes=$(( pages_php / 4 )); [ "$pretes" -lt 2 ] && pretes=2
+  libres=$(( pages_php / 2 )); [ "$libres" -lt 3 ] && libres=3
+  POOL="/etc/php/$PHP_V/fpm/pool.d/zz-heraliz.conf"
+  if [ -f "$POOL" ]; then cp "$POOL" "$TRAVAIL/pool.avant"; else rm -f "$TRAVAIL/pool.avant"; fi
+  cat > "$POOL" <<CONF
+; Site HeraliZ, écrit par site/vm/theme.sh (lu après www.conf, dont il change ces réglages) : modifier le dépôt, pas ce fichier.
+[www]
+pm = dynamic
+pm.max_children = $pages_php
+pm.start_servers = $pretes
+pm.min_spare_servers = $pretes
+pm.max_spare_servers = $libres
+pm.max_requests = 1000
+CONF
+  if "php-fpm$PHP_V" -t > /dev/null 2>&1; then
+    systemctl reload "php$PHP_V-fpm"
+    echo "Pages PHP à la fois : $pages_php"
+  else
+    if [ -f "$TRAVAIL/pool.avant" ]; then cp "$TRAVAIL/pool.avant" "$POOL"; else rm -f "$POOL"; fi
+    echo "::warning::Affluence : PHP a refusé le réglage, remis comme avant."
+  fi
+  rm -f "$TRAVAIL/pool.avant"
+fi
+
 echo "== Réglages"
 # jeton du serveur Top-Serveurs (vérification des votes) : secret GitHub passé à php par l'environnement (export dans ce
 # sous-shell), jamais en argument d'une commande ; reglages.php l'écrit dans le site de vote Top-Serveurs
