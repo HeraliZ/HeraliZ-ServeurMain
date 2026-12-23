@@ -192,8 +192,10 @@ def preparer_serveur(d, carte, options):
     monde = demarrage_essai.preparer(d, demarrage_essai.GRAINE)
     plat = options.get("monde") == "plat"
     # la vraie carte : mêmes réglages de monde que le Ptero (pas le monde plat du démarrage d'essai)
+    # monde plat : paisible, sinon un zombie met le faux joueur à terre pendant son inscription (essai du 23/12 : 3 mesures sur 9
+    # faites couché, sans pouvoir tirer)
     banc_charge.proprietes(d / "server.properties", dict({"white-list": "false", "max-players": "20"},
-                                                         **({"generate-structures": "false"} if plat
+                                                         **({"generate-structures": "false", "difficulty": "peaceful"} if plat
                                                             else {"level-type": "minecraft\\:normal"})))
     comptes = []
     if options.get("banc"):
