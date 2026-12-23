@@ -130,6 +130,10 @@ if [ -f /var/www/azuriom/.env ]; then
     echo "::warning::Mode débogage du site actif (APP_DEBUG=true) : une erreur montrerait le code et les réglages."
   fi
 fi
+# affluence (23/12) : posé par « theme » ; d'usine, 768 connexions par processus et 5 pages PHP à la fois
+if [ -f /etc/nginx/nginx.conf ]; then
+  echo "Affluence : nginx $(awk '$1 == "worker_connections" {gsub(";", "", $2); print $2; exit}' /etc/nginx/nginx.conf) connexions par processus x $(nproc) ; PHP $(cat /etc/php/*/fpm/pool.d/*.conf 2> /dev/null | awk -F= '/^pm.max_children/ {gsub(/ /, "", $2); n = $2} END {print n}') pages à la fois"
+fi
 SITE_NGINX=/etc/nginx/sites-available/heraliz
 if [ -f "$SITE_NGINX" ]; then
   echo "nginx : HSTS $(grep -q Strict-Transport-Security "$SITE_NGINX" /etc/nginx/heraliz-entetes.conf 2> /dev/null && echo oui || echo 'non (lancer « securite »)'), adresse IP impossible à falsifier $(grep -q 'fastcgi_param HTTP_HOST' "$SITE_NGINX" && echo oui || echo 'non (lancer « securite »)')"
