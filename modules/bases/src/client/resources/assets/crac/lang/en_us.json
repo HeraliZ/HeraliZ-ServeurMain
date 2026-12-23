@@ -532,6 +532,7 @@
   "crac.coeur.holo.non_classe": "UNRANKED",
   "crac.coeur.sans_clan": "You need a clan to place a clan core.",
   "crac.coeur.hors_base": "The clan core goes in your clan's base, near your tool cupboard.",
+  "crac.coeur.case_prise": "No room here: place the core in the middle of the room, not against a wall.",
   "crac.coeur.deja": "Your clan already has a core placed (%s %s %s).",
   "crac.purge.debut": "☠ THE PURGE BEGINS! Clan bases can be raided until %s.",
   "crac.purge.fin": "The Purge is over: bases can no longer be raided. A heart capture already started goes on to the end.",

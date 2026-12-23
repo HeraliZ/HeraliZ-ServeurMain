@@ -1221,8 +1221,7 @@ public final class StructureService {
      * lui-même, il partirait deux fois.
      */
     private static boolean explosifContre(ServerLevel level, ServerPlayer player, BlockPos pos, Vec3 vise) {
-        net.minecraft.world.item.Item tenu = player.getMainHandItem().getItem();
-        if (!(tenu instanceof fr.heraliz.crac.item.C4Item) && !(tenu instanceof fr.heraliz.crac.item.ExplosiveChargeItem)) {
+        if (!explosif(player.getMainHandItem())) {
             return false;
         }
         for (Piece p : store(level).index.occupants(pos)) {
@@ -1231,6 +1230,11 @@ public final class StructureService {
             }
         }
         return false;
+    }
+
+    /** Un C4 ou une charge explosive. */
+    public static boolean explosif(ItemStack s) {
+        return s.getItem() instanceof fr.heraliz.crac.item.C4Item || s.getItem() instanceof fr.heraliz.crac.item.ExplosiveChargeItem;
     }
 
     /** Doors of a claimed (or once claimed) building only open for its group; never-claimed doors are free. */
