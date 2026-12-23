@@ -10,6 +10,9 @@
    },
    "tacz-common.toml": {
     "ServerHitboxOffset": "3.0"
+   },
+   "spartan-common.toml": {
+    "reculPingMesure": "false"
    }
   }
  }

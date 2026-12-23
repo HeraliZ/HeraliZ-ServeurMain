@@ -15,7 +15,9 @@ Réglages d'un script, dans son champ « options » (tous facultatifs) : {"monde
 (essais de tir) ; {"banc": true} bots de charge sur ce serveur (cible des tirs) ; {"reseau": true} ping simulé entre le client
 et le serveur (étape « reseau » du script, Relais) ; {"taille": "640x360"} fenêtre du jeu ; {"vue": 6} distance de vue ;
 {"reglages": {"heralisz_tactical-server.toml": {"places_vues": "false"}}} valeurs changées dans defaultconfigs/ ou config/ de
-CE serveur d'essai (comparer avant / après) ; {"comme": "ci_tirs.json"} étapes et réglages repris d'un autre script.
+CE serveur d'essai (comparer avant / après) ; {"comme": "ci_tirs.json"} étapes et réglages repris d'un autre script ;
+{"packs": ["visuel"]} packs d'essai (outils/capture/packs/, ou « visuel » de {"textures": [...]}) actifs dès le démarrage ;
+{"largeur": 1920} largeur des images montrées dans le journal de la tâche (960 sinon).
 
 Le client entre comme un nouveau joueur : /register, puis le créateur de personnage (PREAMBULE). Sans ça, AuthMe ne le dit
 pas « connecté » et l'anticheat retient tous les messages des mods (tirs, clans, bases) : premier essai du 23/12, 0 balle sur
@@ -144,6 +146,10 @@ OPTIONS = {
 }
 
 
+# packs du jeu des joueurs, dans leur ordre (journal du 23/12) : un pack d'essai se met après, donc par-dessus
+PACKS_BASE = ["vanilla", "mod_resources", "heraliz_interface:textures", "heraliz_interface:herbe", "heralisz_utils:terrain"]
+
+
 def lire_script(chemin):
     """Script et ses options ; « comme » : étapes, départ et options d'un autre script du même dossier, les siennes en plus."""
     s = json.loads(Path(chemin).read_text(encoding="utf-8"))
@@ -189,6 +195,10 @@ def dossier_de_jeu(jeu, script, serveur, vue=None):
     if script.get("options", {}).get("textures"):
         pack_visuel(jeu / "resourcepacks" / "visuel", script["options"]["textures"])
     options = dict(OPTIONS, **({"renderDistance": str(vue)} if vue else {}))
+    if script.get("options", {}).get("packs"):
+        # actifs dès le démarrage, au-dessus des nôtres (23/12 : rechargées en cours de partie, les textures de la carte
+        # demandaient deux fois leur mémoire et la machine de GitHub s'arrêtait)
+        options["resourcePacks"] = json.dumps(PACKS_BASE + ["file/" + p for p in script["options"]["packs"]])
     (jeu / "options.txt").write_text("".join("%s:%s\n" % kv for kv in options.items()), encoding="utf-8")
     (jeu / "capture").mkdir(exist_ok=True)
     etapes = (PREAMBULE if script.get("options", {}).get("connexion", True) else []) + script["etapes"]
@@ -361,6 +371,8 @@ def jouer(a):
     script = lire_script(a.script)
     options = script.get("options", {})
     taille = options.get("taille") or a.taille
+    if options.get("largeur"):
+        (rapport / "largeur.txt").write_text(str(int(options["largeur"])), encoding="utf-8")   # images de l'étape « montrer »
     monde, port = preparer_serveur(d, Path(a.carte) if a.carte else None, options)
     relais = None
     if options.get("reseau"):
@@ -471,12 +483,15 @@ def montrer(rapport, largeur):
     from io import BytesIO
 
     from PIL import Image
+    voulue = rapport / "largeur.txt"
+    if voulue.exists():
+        largeur = int(voulue.read_text(encoding="utf-8"))
     for p in sorted((rapport / "captures").glob("*.jpg")):
         im = Image.open(p)
         if im.width > largeur:
             im = im.resize((largeur, round(im.height * largeur / im.width)), Image.LANCZOS)
         b = BytesIO()
-        im.save(b, "JPEG", quality=62, optimize=True)
+        im.save(b, "JPEG", quality=62 if largeur <= 960 else 78, optimize=True)
         x = base64.b64encode(b.getvalue()).decode()
         parts = [x[i:i + 8000] for i in range(0, len(x), 8000)]
         for i, m in enumerate(parts):
