@@ -47,7 +47,7 @@ Code réel, à lire avant de changer quoi que ce soit (les deux côtés doivent 
 - **Protections** : jeu sans `DisableAttachMechanism`, agent Java (`allowedJavaAgents` vide : aucun n'est permis) : écart.
 - **Launcher à jour et qui veille** (03/11, `[gardien]`) : jeu lancé sans Gardien (`required = true`) ou launcher 1.15 et
   plus ancien (`ancienLauncher = "refuser"`) : refus « ton launcher n'est pas à jour, ferme-le et rouvre-le » ; launcher
-  1.16 et plus récent sans première preuve du Gardien dans les `preuveSecondes` (120 s) après le /login, ou avec un
+  1.16 et plus récent sans première preuve du Gardien dans les `preuveSecondes` (180 s) après le /login, ou avec un
   rapport signé d'une autre clé avant toute preuve (`preuveExigee = "refuser"`) : refus « le launcher ne répond pas,
   relance depuis le launcher et laisse-le ouvert ». Toujours un refus de connexion propre, jamais un plantage du jeu
   (fragile, contournable, et un joueur honnête en pâtirait).

@@ -12,6 +12,7 @@ import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.client.event.RenderPlayerEvent;
+import net.minecraftforge.client.event.sound.SoundEngineLoadEvent;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -29,6 +30,7 @@ public final class CaraCreaClient {
         modBus.addListener(CaraCreaClient::registerLayers);
         modBus.addListener(CaraCreaClient::addLayers);
         modBus.addListener(com.caracrea.client.voice.VoiceHud::registerOverlay);
+        modBus.addListener(CaraCreaClient::soundReloaded);
         MinecraftForge.EVENT_BUS.addListener(com.caracrea.client.voice.VoiceHud::renderIcons);
         MinecraftForge.EVENT_BUS.addListener(CaraCreaClient::clientTick);
         MinecraftForge.EVENT_BUS.addListener(CaraCreaClient::loggingOut);
@@ -46,6 +48,11 @@ public final class CaraCreaClient {
     private static void registerLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
         event.registerLayerDefinition(DetailModel.DEFAULT, () -> DetailModel.createLayer(BodyType.MALE));
         event.registerLayerDefinition(DetailModel.SLIM, () -> DetailModel.createLayer(BodyType.FEMALE));
+    }
+
+    /** The game opened its sound again (headset unplugged or plugged back in): the voices follow. */
+    private static void soundReloaded(SoundEngineLoadEvent event) {
+        VoiceClient.soundReloaded();
     }
 
     /** Adds the 3D body layer to both player renderers (wide and slim arms). */

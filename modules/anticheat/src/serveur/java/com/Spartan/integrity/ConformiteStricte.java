@@ -28,7 +28,8 @@ import java.util.WeakHashMap;
  * honnête peut en avoir (Discord, Steam, NVIDIA…).
  *
  * <p>Le joueur ne lit qu'une consigne courte (relancer depuis le launcher, qui remet les fichiers officiels) ; la raison
- * exacte va au staff (Discord, fil du joueur, et en jeu). {@code strictOfficial = false} coupe tout sans redémarrer.
+ * exacte va au staff (Discord, fil du joueur, et en jeu). {@code strictOfficial = false}, puis {@code /recharger
+ * anticheat}, coupe tout sans redémarrer.
  */
 public final class ConformiteStricte {
     /** Fournisseurs de mods d'un jeu officiel : dossier mods, Minecraft / Forge, jars imbriqués, dossier du launcher. */

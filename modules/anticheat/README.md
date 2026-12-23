@@ -35,7 +35,7 @@ connu, Spartan modifié en mémoire, Spartan d'une autre version, défi faux (ou
 envoyées, aucun contrôle d'intégrité réussi depuis la connexion, dossier mods ni vide ni officiel. Le joueur lit « relance
 le jeu depuis le launcher » ; le staff reçoit la raison (fil du joueur et « Informations du staff »). Les indices devinés
 (overlays, threads, DLL, programmes ouverts, code d'origine inconnue) restent des alertes. Refus à tort : passer
-`strictOfficial = false` (relu sans redémarrer). `officiel.json` est relu tout seul quand la mise en ligne le change.
+`strictOfficial = false`, puis `/recharger anticheat` (sans redémarrer). `officiel.json` est relu tout seul quand la mise en ligne le change.
 Tests : `ConformiteStricteTest`. Essayé le 27/10 sur un serveur de test avec un vrai jeu : jeu officiel accepté (défi
 réussi, contrôle propre), jeu avec un jar en plus refusé en 3 s.
 
@@ -115,7 +115,7 @@ inconnu » : reconnu par l'empreinte de son jar (le launcher range les mods sous
 (murailles 1 à 4, 7, 8) ne fait JAMAIS d'expulsion ni de ban automatique, et rien
 n'est affiché au joueur. Le staff reçoit sur Discord le pseudo, les indices et le
 rapport complet en pièce jointe, surveille le joueur en spectateur, puis décide
-(`/sban`). Le tricheur ne sait pas qu'il est repéré, ni par quoi.
+(`/banpc`). Le tricheur ne sait pas qu'il est repéré, ni par quoi.
 
 ---
 
@@ -140,10 +140,19 @@ défi avec sa copie du jar joueur. Un joueur avec un autre jar joueur (pas à jo
 ## 2. Configuration — `config/spartan-common.toml`
 
 Ce fichier n'est **jamais envoyé aux joueurs** (type `COMMON` de Forge). Il peut
-donc contenir l'URL du webhook Discord en sécurité. Forge le recharge
-automatiquement quand on l'enregistre depuis un éditeur ; certains outils qui
-remplacent le fichier au lieu de le modifier (ex. `sed -i`) ne sont pas
-détectés : en cas de doute, **redémarrer le serveur**.
+donc contenir l'URL du webhook Discord en sécurité.
+
+**Changer un réglage sans redémarrer** (23/12) : modifier le fichier sur le Ptero,
+puis `/recharger anticheat` (op 4) ou `recharger anticheat` dans la console. La
+réponse dit ce qui a changé ; un fichier abîmé (guillemet oublié, nom mal écrit,
+nombre interdit) est refusé et rien ne change. Sans cette commande, le changement
+ne compte qu'au redémarrage : ModernFix, installé sur le serveur, retient les
+relectures automatiques de Forge (et heureusement : sans lui, le fichier est parfois
+lu à moitié puis remis aux valeurs par défaut). Recopier ensuite le changement dans
+`serveur/config/spartan-common.toml` du dépôt, sinon la mise en ligne l'efface.
+
+L'extrait ci-dessous montre les principaux réglages et leur sens ; les vraies valeurs
+du serveur sont dans `serveur/config/spartan-common.toml`.
 
 ```toml
 [general]
@@ -194,7 +203,7 @@ détectés : en cas de doute, **redémarrer le serveur**.
 [integrity]
     silentClientDetections = true # ← jamais d'expulsion pour ce qui vient du jeu du joueur : alerte staff
     handshake = true
-    handshakeTimeoutSeconds = 90  # un client à 100 mods peut rester figé après la connexion
+    handshakeTimeoutSeconds = 60  # un client à 100 mods peut rester figé après la connexion
     clientIntegrity = true
     allowedJavaAgents = []        # vide : le launcher HeraliZ ne charge aucun agent Java (tout agent = écart)
     buildCheck = true             # même build que le serveur, sinon « relancez le launcher »
@@ -278,7 +287,7 @@ ne jamais la publier (ni sur Discord, ni dans un dépôt Git).
 | `/spartan reference add <joueur>` | 3 | Complète la référence avec un 2e PC propre (autre version de Java, autre Windows…). |
 | `/spartan reference info` / `clear` | 2 / 3 | Résumé / effacement de la référence. |
 | `/spartan esp [joueur]` | 2 | Anti-ESP : coût et activité, ou ce que ce joueur reçoit (voir section 6). |
-| `/spartan esp bench [n] [rayon]` | 3 | Coût de l'anti-ESP sur votre carte avec *n* joueurs fictifs. |
+| `/recharger anticheat` | 4 | Relit les réglages (`config/spartan-common.toml`) et le modpack officiel, sans redémarrer. |
 
 ### Comment marche le ban
 - **Compte** : ajouté aux bans de Minecraft → refusé **dès l'écran de
@@ -462,7 +471,7 @@ aggravé : c'est la signature d'une injection après le lancement.
   Mixin (mod ESP / X-ray / fly, client injecté qui passe par Mixin) est inconnue, et le rapport dit ce qu'elle modifie ;
 - l'empreinte du dossier mods officiel, comparée dès la connexion (mod ajouté, retiré ou modifié).
 
-La mise en ligne la dépose dans `config/spartan/officiel.json` ; `/recharger anticheat` la relit sans redémarrer.
+La mise en ligne la dépose dans `config/spartan/officiel.json` ; relue toute seule (10 s), ou par `/recharger anticheat`.
 
 **Client de référence (facultatif, en plus)** : `/spartan reference learn <ton pseudo>` depuis un jeu PROPRE apprend
 aussi ce qui ne se voit qu'en jeu (modules et composants de lancement, chargeurs de classes, origines du code,
@@ -476,7 +485,7 @@ bibliothèques du lanceur). À refaire après une mise à jour du modpack ; `/sp
    le **rapport complet en pièce jointe** (aussi dans `config/spartan/evidence/`).
 2. `/spartan report <joueur>` en jeu pour revoir les indices, `/spartan scan <joueur>`
    pour un nouveau contrôle immédiat.
-3. Surveiller le joueur en spectateur, puis `/sban` si c'est confirmé.
+3. Surveiller le joueur en spectateur, puis `/banpc` si c'est confirmé.
 
 ### Limites (honnêtement)
 Aucun anticheat ne peut garantir 100 % : le code du cheat tourne sur le PC du
@@ -543,16 +552,14 @@ joueurs immobiles ne coûtent presque rien (résultat repris tant que rien ne bo
 et qu'aucun bloc ne change entre eux). Mesuré en jeu : **70 joueurs en mouvement
 serrés dans une petite ville ≈ 3,5 ms de calcul par tick**, sur un cœur séparé.
 
-Pour mesurer sur **votre carte** avant d'avoir 70 joueurs : placez-vous au milieu
-d'une zone dense (ville, base militaire) et tapez `/spartan esp bench 70 150`.
-En jeu, `/spartan esp` donne le coût réel des 5 dernières secondes.
+En jeu, `/spartan esp` donne le coût réel des 5 dernières secondes (l'outil d'essai
+`/spartan esp bench` a été retiré le 02/11).
 
 ### Commandes
 | Commande | Niveau op | Effet |
 |---|---|---|
 | `/spartan esp` | 2 | Coût et activité de l'anti-ESP (5 dernières secondes). |
 | `/spartan esp <joueur>` | 2 | Joueurs cachés à ce joueur et joueurs qu'il reçoit (vérifie aussi que Minecraft applique bien la décision). |
-| `/spartan esp bench [n] [rayon]` | 3 | Coût estimé sur la carte avec *n* joueurs fictifs autour de vous. |
 
 ### Mod de clan : coéquipiers toujours visibles
 Les équipes vanilla (`/team`) sont reconnues d'office. Un mod de clan déclare son

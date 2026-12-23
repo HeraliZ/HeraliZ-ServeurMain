@@ -51,6 +51,12 @@ final class StructuresCrac {
     private static final int MAX_BOXES = 32;
     /** Cases calculées par tick serveur au plus. */
     private static final int BUDGET = 1024;
+    /**
+     * Temps donné à ces calculs par tick (23/12) : une case jamais vue coûte 0,03 à 0,3 ms (sa forme est construite), soit
+     * 50 à 250 ms d'un coup pour 1024 cases à l'arrivée près d'une base. Le reste passe aux ticks suivants : d'ici là la case
+     * est lue avec les drapeaux de son état, comme toute case pas encore calculée.
+     */
+    private static final long BUDGET_NS = 2_000_000L;
     /** Au-delà, la table d'un monde est vidée (elle se reremplit au besoin). */
     private static final int MAX_CASES = 131_072;
 
@@ -115,7 +121,11 @@ final class StructuresCrac {
         if (!Reflet.utilisable()) { // classes de CRac cherchées sur le thread serveur, jamais par un thread de calcul
             return;
         }
+        long fin = System.nanoTime() + BUDGET_NS;
         for (int n = 0; n < BUDGET; n++) {
+            if ((n & 7) == 7 && System.nanoTime() > fin) {
+                return; // le reste au tick suivant
+            }
             Demande d = DEMANDES.poll();
             if (d == null) {
                 return;

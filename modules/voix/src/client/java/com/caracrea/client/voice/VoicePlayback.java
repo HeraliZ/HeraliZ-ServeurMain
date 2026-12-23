@@ -34,6 +34,8 @@ final class VoicePlayback {
     private volatile Stream[] list = new Stream[0];
     private final Thread thread;
     private volatile boolean running = true;
+    /** The game opened its sound again (other default device, headset back): ours must follow. */
+    private volatile boolean reopen;
     private volatile int testFrames;
     /** Kind of output in use, for the settings screen. */
     volatile String output = "";
@@ -53,6 +55,11 @@ final class VoicePlayback {
     void stop() {
         running = false;
         thread.interrupt();
+    }
+
+    /** Opens the sound output again at the next frame. */
+    void reopen() {
+        reopen = true;
     }
 
     /** Network thread: a frame of someone's voice. {@code dx dy dz}: where they stand relative to us, 1/8 block. */
@@ -151,8 +158,11 @@ final class VoicePlayback {
         try {
             while (running) {
                 VoiceClient.Settings settings = VoiceClient.settings();
-                // (Re)open the output when its device or the game's directional audio changes.
-                if (out == null || !settings.outputDevice().equals(openedDevice) || settings.hrtf() != openedHrtf) {
+                // (Re)open the output when its device or the game's directional audio changes, and when the device is gone
+                // or the game had to open its own sound again (23/12: a headset unplugged and plugged back in silenced
+                // the voices until the player reconnected).
+                if (out == null || reopen || out.lost() || !settings.outputDevice().equals(openedDevice) || settings.hrtf() != openedHrtf) {
+                    reopen = false;
                     if (out != null) {
                         out.close();
                     }
