@@ -1495,3 +1495,7 @@ heraliz_crafts/data/heraliz_crafts/recipes/armes/maxstuff_thunderbird_short.json
 heralisz_skins/assets/heralisz_skins/display/guns/ak47_faille_display.json
 heralisz_skins/assets/heralisz_skins/geo_models/gun/ak47_faille_geo.json
 heralisz_skins/assets/heralisz_skins/textures/gun/uv/ak47_faille.png
+
+# 23/12 : recettes des deux accessoires qui ne se montent sur aucune arme (outils/donnees/objets_retires.json)
+heraliz_crafts/data/heraliz_crafts/recipes/accessoires/arkaniaz_sr25s.json
+heraliz_crafts/data/heraliz_crafts/recipes/accessoires/gucci_attachments_laser_hs507c.json
