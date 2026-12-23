@@ -187,7 +187,7 @@ public class HzField extends AbstractWidget {
         Font font = Minecraft.getInstance().font;
         int tx = x + 4, ty = y + (h - 8) / 2;
         if (value.isEmpty() && !placeholder.isEmpty()) {
-            g.drawString(font, Ui.lit(placeholder, Ui.FONT), tx, ty, Ui.argb(Ui.FAINT, 255), false);
+            g.drawString(font, Ui.lit(placeholder, Ui.FONT), tx + 4, ty, Ui.argb(Ui.FAINT, 255), false);   // après le curseur
         }
         Component text = Ui.lit(value, Ui.FONT);
         if (focus && replace && !value.isEmpty()) {

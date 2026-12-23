@@ -1,7 +1,6 @@
 package fr.heraliz.emote.client;
 
 import fr.heraliz.emote.client.gui.kit.Echelle;
-import fr.heraliz.emote.client.gui.kit.HzButton;
 import fr.heraliz.emote.client.gui.kit.SonsUi;
 import fr.heraliz.emote.client.gui.kit.Ui;
 import net.minecraft.client.Minecraft;
@@ -13,7 +12,6 @@ import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.sounds.SoundManager;
-import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraftforge.common.ForgeConfigSpec;
@@ -26,6 +24,7 @@ import java.util.Locale;
 /**
  * Settings screen, opened from the mods list ("Config"). HeraliZ interface style (clans kit copy): glass panel, one row
  * per setting (name, short explanation, switch or slider), same settings and same saving as before.
+ * <p>23/12: house title and close cross; no more "Done" button, it did the same (settings are saved on closing).
  */
 public class HeralizConfigScreen extends Screen {
     private static final int ROW = 25;
@@ -34,7 +33,6 @@ public class HeralizConfigScreen extends Screen {
     private final Screen parent;
     private final List<AbstractWidget> rows = new ArrayList<>();
     private int px, py, pw, ph;
-    private int closeX, closeY;
 
     public HeralizConfigScreen(@Nullable Screen parent) {
         super(Component.translatable("heraliz_emote.config.title"));
@@ -48,11 +46,11 @@ public class HeralizConfigScreen extends Screen {
         // 18/11 : plus de phrase d'aide sous l'en-tête (« Vise un joueur qui danse et fais Maj + clic droit… ») : les
         // réglages montent de 10 et le panneau perd autant
         pw = Math.min(440, width - 24);
-        ph = Math.min(9 * ROW + 82, height - 12);
+        ph = Math.min(9 * ROW + 52 + 12, height - 12);
         px = (width - pw) / 2;
         py = (height - ph) / 2;
         int x = px + Ui.MARGE, w = pw - 2 * Ui.MARGE;
-        int y = py + 42;
+        int y = py + 52;
         toggle(x, y, w, "enabled", HeralizConfig.BORROW_ENABLED);
         toggle(x, y += ROW, w, "empty_hand_only", HeralizConfig.EMPTY_HAND_ONLY);
         toggle(x, y += ROW, w, "sync_emote", HeralizConfig.SYNC_EMOTE);
@@ -62,11 +60,6 @@ public class HeralizConfigScreen extends Screen {
         slider(x, y += ROW, w, "reach", HeralizConfig.REACH, 2, 16);
         toggle(x, y += ROW, w, "other_players", HeralizConfig.OTHER_PLAYERS_SOUNDS);
         toggle(x, y += ROW, w, "hide_emotecraft_emotes", HeralizConfig.HIDE_EMOTECRAFT_EMOTES);
-        Component done = CommonComponents.GUI_DONE;
-        addRenderableWidget(new HzButton(px + pw - Ui.MARGE - 110, py + ph - 28, 110, 18, done, Ui.accent(), this::onClose)
-                .look(HzButton.Look.PRIMARY));
-        closeX = px + pw - Ui.MARGE - 9;
-        closeY = py + 15;
     }
 
     private void toggle(int x, int y, int w, String key, ForgeConfigSpec.BooleanValue setting) {
@@ -219,18 +212,10 @@ public class HeralizConfigScreen extends Screen {
             Ui.band(g, 0, height - height / 3, width, height, Ui.accent(), 14, width / 3);
         }
         Ui.glass(g, px, py, pw, ph);
-        Ui.spaced(g, font, title.getString(), Ui.BOLD, px + Ui.MARGE, py + 16, Ui.argb(Ui.TEXT, 255), 1.6f);
-        int tw = (int) Ui.spacedWidth(font, title.getString().toUpperCase(Locale.ROOT), Ui.BOLD, 1.6f);
-        g.drawString(font, Ui.lit(Component.translatable("heraliz_emote.config.section").getString(), Ui.FONT), px + Ui.MARGE + tw + 14, py + 16,
-                Ui.argb(Ui.MUTED, 255), false);
-        boolean overClose = mouseX >= closeX - 3 && mouseX < closeX + 10 && mouseY >= closeY - 3 && mouseY < closeY + 10;
-        for (int i = 0; i < 7; i++) {
-            int c = overClose ? Ui.argb(Ui.TEXT, 255) : Ui.argb(Ui.MUTED, 255);
-            g.fill(closeX + i, closeY + i, closeX + i + 1, closeY + i + 1, c);
-            g.fill(closeX + 6 - i, closeY + i, closeX + 7 - i, closeY + i + 1, c);
-        }
-        Ui.hairline(g, px + Ui.MARGE, px + pw - Ui.MARGE, py + 34, 0xFFFFFF, 36, false, true);
-        Ui.hairline(g, px + Ui.MARGE, px + pw - Ui.MARGE, py + ph - 36, 0xFFFFFF, 30, true, true);
+        Ui.titre(g, font, title.getString(), px + Ui.MARGE, py + 9);
+        Ui.spaced(g, font, Component.translatable("heraliz_emote.config.section").getString(), Ui.SMALL, px + Ui.MARGE, py + 28, Ui.argb(Ui.MUTED, 255), 0.8f);
+        Ui.croix(g, font, px + pw - 22, py + 8, Ui.surCroix(mouseX, mouseY, px + pw - 22, py + 8));
+        Ui.hairline(g, px + Ui.MARGE, px + pw - Ui.MARGE, py + 43, 0xFFFFFF, 40, false, true);
         super.render(g, mouseX, mouseY, partialTick);
         for (AbstractWidget r : rows) {
             if (r.isHovered()) {
@@ -252,7 +237,7 @@ public class HeralizConfigScreen extends Screen {
 
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
-        if (button == 0 && mx >= closeX - 3 && mx < closeX + 10 && my >= closeY - 3 && my < closeY + 10) {
+        if (button == 0 && Ui.surCroix(mx, my, px + pw - 22, py + 8)) {
             SonsUi.clic(0.6F);
             onClose();
             return true;

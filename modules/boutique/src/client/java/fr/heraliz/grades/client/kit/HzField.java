@@ -189,7 +189,7 @@ public class HzField extends AbstractWidget {
         int place = w - 8 - (suffix.isEmpty() ? 0 : font.width(Ui.lit(suffix, Ui.SMALL)) + 4);
         if (value.isEmpty() && !placeholder.isEmpty()) {
             // invite coupee a la largeur du champ (avant le suffixe)
-            g.drawString(font, Ui.lit(Ui.ellipsis(font, placeholder, Ui.FONT, place), Ui.FONT), tx, ty, Ui.argb(Ui.FAINT, 255), false);
+            g.drawString(font, Ui.lit(Ui.ellipsis(font, placeholder, Ui.FONT, place - 4), Ui.FONT), tx + 4, ty, Ui.argb(Ui.FAINT, 255), false);
         }
         // texte trop long : on montre la fin (celle qu'on tape)
         String vu = value;

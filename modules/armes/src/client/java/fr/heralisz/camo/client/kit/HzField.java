@@ -192,7 +192,7 @@ public class HzField extends AbstractWidget {
         // place du texte dans le champ (rien ne déborde : invite coupée avec « … », saisie trop longue montrée par sa fin)
         int place = w - 8 - (suffix.isEmpty() ? 0 : font.width(Ui.lit(suffix, Ui.SMALL)) + 4);
         if (value.isEmpty() && !placeholder.isEmpty()) {
-            Ui.gauche(g, font, Ui.lit(Ui.ellipsis(font, placeholder, Ui.FONT, place), Ui.FONT), Ui.FONT, tx, cy, Ui.argb(Ui.FAINT, 255));
+            Ui.gauche(g, font, Ui.lit(Ui.ellipsis(font, placeholder, Ui.FONT, place - 4), Ui.FONT), Ui.FONT, tx + 4, cy, Ui.argb(Ui.FAINT, 255));   // après le curseur
         }
         String vu = value;
         while (vu.length() > 1 && font.width(Ui.lit(vu, Ui.FONT)) > place - 2) vu = vu.substring(vu.offsetByCodePoints(0, 1));

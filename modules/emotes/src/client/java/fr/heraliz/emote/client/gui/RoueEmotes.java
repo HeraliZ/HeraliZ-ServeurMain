@@ -43,6 +43,8 @@ import java.util.UUID;
  * <li>18/11 (retour du propriétaire : « pas besoin d'autant de texte, c'est intuitif ») : plus de sous-titre « Roue rapide ·
  * page » (la page est au milieu), de « Clic : jouer », de « Vise une case » ni de pied d'aide des touches ; seul un refus
  * s'écrit sous les boutons.</li>
+ * <li>23/12 : emotes à débloquer lisibles, survols et numéro de page en douceur (la page tient le milieu tant qu'aucune case
+ * n'est visée).</li>
  * </ul>
  */
 public final class RoueEmotes extends Screen {
@@ -54,6 +56,10 @@ public final class RoueEmotes extends Screen {
     private final Screen parent;
     private float cx, cy;
     private int survol = -1;
+    private final Net.Horloge horloge = new Net.Horloge();
+    /** Survol de chaque case et bouton, de 0 à 1. */
+    private final java.util.Map<Object, float[]> survols = new java.util.HashMap<>();
+    private float dt, pageY = -1;
     @Nullable
     private Component statut;
     private long statutA;
@@ -72,7 +78,7 @@ public final class RoueEmotes extends Screen {
     protected void init() {
         Echelle.forcer(this, L, H);
         cx = width / 2f;
-        cy = height / 2f - 8;
+        cy = height / 2f - 4;
     }
 
     @Override
@@ -192,6 +198,7 @@ public final class RoueEmotes extends Screen {
     @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
         boutons.clear();
+        dt = horloge.dt();
         Ui.fond(g, width, height);
         survol = caseSous(mx, my);
         int accent = Ui.accent();
@@ -199,7 +206,7 @@ public final class RoueEmotes extends Screen {
 
         // 18/11 (retour du propriétaire : pas de texte d'aide) : le titre seul au-dessus de la roue (la page est au milieu)
         float haut = cy - RAYON - CASE / 2f;
-        centre(g, t("titre"), TITRE, cx, haut - 20, Ui.TEXT);
+        centre(g, t("titre"), TITRE, cx, haut - 15, Ui.TEXT);
         anneau(g, cx, cy, RAYON, point(), Ui.argb(BLANC, 22));
 
         for (int k = 0; k < CASES; k++) caseEmote(g, k, accent);
@@ -212,24 +219,25 @@ public final class RoueEmotes extends Screen {
         } else if (survol >= 0) {
             centre(g, t("vide"), Ui.SMALL, cx, cy - 4, Ui.MUTED);
         }
-        fleche(g, "←", cx - 24, cy + 22, mx, my, () -> changerPage(-1));
-        capsCentre(g, (page() + 1) + " / " + PAGES, Ui.SMALL, 0.8f, cx, cy + 22, Ui.TEXT);
-        fleche(g, "→", cx + 24, cy + 22, mx, my, () -> changerPage(1));
+        pageY = pageY < 0 ? 22 : Net.lisser(pageY, survol >= 0 ? 22 : 0, dt, 18f);
+        fleche(g, "←", cx - 24, cy + pageY, mx, my, () -> changerPage(-1));
+        capsCentre(g, (page() + 1) + " / " + PAGES, Ui.SMALL, 0.8f, cx, cy + pageY, Ui.TEXT);
+        fleche(g, "→", cx + 24, cy + pageY, mx, my, () -> changerPage(1));
 
         // boutons
-        float by = cy + RAYON + CASE / 2f + 22, bw = 128, bh = 18, ecart = 8;
-        bouton(g, t("toutes"), cx - bw - ecart / 2, by, bw, bh, accent, true, mx, my, () -> {
+        float by = cy + RAYON + CASE / 2f + 18, bw = 128, bh = 18, ecart = 8;
+        bouton(g, t("toutes"), cx - bw - ecart / 2, by, bw, bh, mx, my, () -> {
             SonsUi.clic(0.6F);
             Minecraft.getInstance().setScreen(new EmoteBrowserScreen());
         });
-        bouton(g, t("modifier"), cx + ecart / 2, by, bw, bh, BLANC, false, mx, my, () -> {
+        bouton(g, t("modifier"), cx + ecart / 2, by, bw, bh, mx, my, () -> {
             SonsUi.clic(0.6F);
             // 04/11 : notre écran (maquette validée) à la place du menu d'Emotecraft
             Minecraft.getInstance().setScreen(new EditionRoue(this));
         });
 
         // message (refus) seulement ; 18/11 : plus de pied d'aide (CLIC jouer, MOLETTE page, 1-8 case, ÉCHAP fermer)
-        float y = by + 22;
+        float y = by + 16;
         if (statut != null && System.currentTimeMillis() - statutA < 4000) {
             centre(g, couper(statut.getString(), Ui.SMALL, L), Ui.SMALL, cx, y, Ui.DANGER);
         }
@@ -241,15 +249,12 @@ public final class RoueEmotes extends Screen {
         float x = (float) (cx + Math.cos(ang) * RAYON - CASE / 2f), y = (float) (cy + Math.sin(ang) * RAYON - CASE / 2f);
         boolean sv = k == survol;
         EmoteHolder h = emote(k);
+        float t = chaud(k, sv && h != null);
         rect(g, x, y, x + CASE, y + CASE, Ui.argb(Ui.VERRE, 225));
-        if (sv && h != null) {
-            rect(g, x, y, x + CASE, y + CASE, Ui.argb(accent, 46));
-            cadre(g, x, y, CASE, CASE, Ui.argb(accent, 230));
-            rect(g, x, y, x + CASE, y + 2, Ui.argb(accent, 255));
-        } else {
-            cadre(g, x, y, CASE, CASE, Ui.argb(BLANC, sv ? 70 : 34));
-        }
-        texte(g, String.valueOf(k + 1), Ui.SMALL, x + 5, y + 8, Ui.FAINT);
+        if (t > 0.02f) rect(g, x, y, x + CASE, y + CASE, Ui.argb(accent, Math.round(46 * t)));
+        cadre(g, x, y, CASE, CASE, Ui.argb(Ui.mix(BLANC, accent, t), Math.round(34 + 196 * t)));
+        if (t > 0.02f) rect(g, x, y, x + CASE, y + 2, Ui.argb(accent, Math.round(255 * t)));
+        texte(g, String.valueOf(k + 1), Ui.SMALL, x + 5, y + 8, Ui.MUTED);
         if (h == null) {
             centre(g, t("vide"), Ui.SMALL, x + CASE / 2f, y + CASE / 2f, Ui.FAINT);
             return;
@@ -258,7 +263,7 @@ public final class RoueEmotes extends Screen {
         boolean verrou = !DeblocagesClient.debloquee(anim.getUuid());
         EmoteIcons.Icon icone = EmoteIcons.get(anim);
         int ix = Math.round(x + (CASE - 32) / 2f), iy = Math.round(y + 7);
-        if (verrou) RenderSystem.setShaderColor(0.42f, 0.44f, 0.48f, 0.7f);
+        if (verrou) RenderSystem.setShaderColor(0.62f, 0.62f, 0.62f, 1f);
         if (icone != null) {
             g.blit(icone.texture(), ix, iy, 32, 32, 0, 0, icone.width(), icone.height(), icone.width(), icone.height());
         } else {
@@ -268,17 +273,16 @@ public final class RoueEmotes extends Screen {
         }
         if (verrou) {
             RenderSystem.setShaderColor(1, 1, 1, 1);
-            cadenas(g, ix + 25, iy + 23);
+            Net.cadenas(g, ix + 29, iy + 28);
         }
-        int c = sv ? Ui.TEXT : verrou ? Ui.FAINT : Ui.MUTED;
+        int c = Ui.mix(verrou ? Ui.MUTED : Ui.TEXT, BLANC, t);
         centre(g, couper(nom(anim).getString(), Ui.SMALL, CASE - 8), Ui.SMALL, x + CASE / 2f, y + CASE - 10, c);
     }
 
-    private static void cadenas(GuiGraphics g, float x, float y) {
-        int c = Ui.argb(0xD8DCE4, 235);
-        rect(g, x - 1, y - 1, x + 9, y + 10, Ui.argb(Ui.VERRE, 210));
-        cadre(g, x + 1.5f, y, 5, 5, c);
-        rect(g, x, y + 4, x + 8, y + 9, c);
+    private float chaud(Object cle, boolean dessus) {
+        float[] v = survols.computeIfAbsent(cle, k -> new float[1]);
+        v[0] = Net.lisser(v[0], dessus ? 1f : 0f, dt, 16f);
+        return v[0];
     }
 
     private void fleche(GuiGraphics g, String s, float x, float y, int mx, int my, Runnable action) {
@@ -287,15 +291,11 @@ public final class RoueEmotes extends Screen {
         boutons.add(new Bouton(x - 8, y - 7, 16, 14, action));
     }
 
-    private void bouton(GuiGraphics g, String txt, float x, float cyb, float w, float h, int c, boolean plein, int mx, int my, Runnable action) {
-        boolean sv = mx >= x && mx < x + w && my >= cyb - h / 2 && my < cyb + h / 2;
-        if (plein) {
-            rect(g, x, cyb - h / 2, x + w, cyb + h / 2, Ui.argb(c, sv ? 90 : 60));
-            cadre(g, x, cyb - h / 2, w, h, Ui.argb(c, 220));
-        } else {
-            rect(g, x, cyb - h / 2, x + w, cyb + h / 2, Ui.argb(BLANC, sv ? 20 : 6));
-            cadre(g, x, cyb - h / 2, w, h, Ui.argb(BLANC, sv ? 170 : 90));
-        }
+    private void bouton(GuiGraphics g, String txt, float x, float cyb, float w, float h, int mx, int my, Runnable action) {
+        float k = chaud(txt, mx >= x && mx < x + w && my >= cyb - h / 2 && my < cyb + h / 2);
+        rect(g, x, cyb - h / 2, x + w, cyb + h / 2, Ui.argb(Ui.VERRE, 200));
+        rect(g, x, cyb - h / 2, x + w, cyb + h / 2, Ui.argb(BLANC, Math.round(8 + 14 * k)));
+        cadre(g, x, cyb - h / 2, w, h, Ui.argb(BLANC, Math.round(80 + 100 * k)));
         capsCentre(g, txt, Ui.SMALL, 1.0f, x + w / 2, cyb, Ui.TEXT);
         boutons.add(new Bouton(x, cyb - h / 2, w, h, action));
     }
