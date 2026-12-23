@@ -75,11 +75,14 @@ public class FlagPanelScreen extends Screen {
         } else {
             BannerArt.draw(g, z.banniere(), px + 16, y - 2, 30, 40);
             int tx = px + 54;
-            g.drawString(font, Ui.lit(z.proprioNom(), Ui.BOLD), tx, y, Ui.argb(Ui.TEXT, 255), false);
-            g.drawString(font, Ui.lit("[" + z.proprioTag() + "]", Ui.FONT), tx + font.width(Ui.lit(z.proprioNom(), Ui.BOLD)) + 6, y, Ui.argb(accent, 255), false);
-            g.drawString(font, Ui.tr(Ui.SMALL, "zone.depuis", Ui.duree(z.tenueDepuisMs())), tx, y + 12, Ui.argb(Ui.MUTED, 255), false);
-            g.drawString(font, Ui.tr(Ui.SMALL, "zone.bonus_loot", z.lootBonus()), tx, y + 24, Ui.argb(Ui.OK, 230), false);
-            if (z.membre()) Ui.chip(g, font, Component.translatable("gui.drapeau.votre_clan").getString(), tx, y + 36 - 2, accent);
+            // « Votre clan » a la suite du nom et du tag (23/12 : sous les trois lignes, la pastille touchait le bonus de loot)
+            String votre = Component.translatable("gui.drapeau.votre_clan").getString(), tag = "[" + z.proprioTag() + "]";
+            int vw = z.membre() ? (int) Ui.spacedWidth(font, votre.toUpperCase(java.util.Locale.ROOT), Ui.SMALL, 0.6f) + 18 : 0, tagW = font.width(Ui.lit(tag, Ui.FONT));
+            float nw = Ui.texte(g, font, Ui.ellipsis(font, z.proprioNom(), Ui.BOLD, W - 54 - 16 - tagW - 6 - vw), Ui.BOLD, tx, y + 5, Ui.TEXT);
+            Ui.texte(g, font, tag, Ui.FONT, tx + nw + 6, y + 5, accent);
+            if (vw > 0) Ui.chip(g, font, votre, Math.round(tx + nw + 6 + tagW + 8), y, accent);
+            Ui.texte(g, font, Component.translatable("zone.depuis", Ui.duree(z.tenueDepuisMs())).getString(), Ui.SMALL, tx, y + 19, Ui.MUTED);
+            Ui.texte(g, font, Component.translatable("zone.bonus_loot", z.lootBonus()).getString(), Ui.SMALL, tx, y + 32, Ui.OK);
         }
         // ravitaillement
         int ry = py + 90;

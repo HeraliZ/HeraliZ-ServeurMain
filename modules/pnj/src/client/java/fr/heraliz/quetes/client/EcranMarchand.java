@@ -42,7 +42,7 @@ import java.util.Set;
  * Le serveur revérifie tout (quantité, prix confirmé, place, hérals) : c'est lui qui décide.
  * <p>
  * 23/12 : titre et croix de la charte ; racheteur : panneau à la taille de son contenu et cases plus grandes (avant, la moitié
- * de l'écran vide) ; vendeur : nom à la couleur de sa rareté, prix en rouge et bouton grisé quand on n'a pas de quoi (le clic
+ * de l'écran vide) ; vendeur et échanges : panneau à la hauteur (et à la largeur) de ses articles ; vendeur : nom à la couleur de sa rareté, prix en rouge et bouton grisé quand on n'a pas de quoi (le clic
  * ouvre toujours le panneau d'achat, qui dit ce qui manque).
  */
 public final class EcranMarchand extends Screen {
@@ -89,11 +89,12 @@ public final class EcranMarchand extends Screen {
         }
         if (mc.screen instanceof EcranMarchand e && e.b.entite() == m.entite()) {
             boolean onglets = e.onglets();
+            int articles = e.b.articles().size(), echanges = e.b.echanges().size();
             e.b = m;
             e.choisies.removeIf(c -> m.prixSlots()[c] <= 0);
             if (m.troc()) e.ongletEchanges = true;
             else if (m.echanges().isEmpty()) e.ongletEchanges = false;
-            if (onglets != e.onglets()) e.aRefaire = true;
+            if (onglets != e.onglets() || articles != m.articles().size() || echanges != m.echanges().size()) e.aRefaire = true;
             // panneau d'achat ouvert : le même article (même objet) au même rang, prix à jour ; sinon il se ferme
             if (e.enAchat != null) {
                 Reseau.Article neuf = null;
@@ -119,10 +120,8 @@ public final class EcranMarchand extends Screen {
     @Override
     protected void init() {
         Echelle.forcer(this, 600, 330);
-        // racheteur sans autre onglet : inventaire et sélection seulement, le panneau s'y ajuste
-        boolean petit = b.rachat() && !onglets() && !b.troc();
-        pw = Math.min(petit ? 516 : 600, width - 24);
-        ph = Math.min(petit ? 252 : 330, height - 20);
+        pw = Math.min(largeur(), width - 24);
+        ph = Math.min(hauteur(), height - 20);
         px = (width - pw) / 2;
         py = (height - ph) / 2;
         vendreSel = null;
@@ -152,6 +151,29 @@ public final class EcranMarchand extends Screen {
             vendreSel = addRenderableWidget(new HzButton(bx, py + ph - 32, bw, 20,
                     Component.literal(TexteClient.tr("gui.heraliz_quetes.marchand.vendre")), Ui.OR, this::vendre).look(HzButton.Look.PRIMARY));
         }
+    }
+
+    /** Colonnes d'articles : autant que d'articles, de 2 à {@link #COLS}. */
+    private int colonnes() {
+        return onglets() ? COLS : Math.max(2, Math.min(COLS, b.articles().size()));
+    }
+
+    /** Largeur du panneau : racheteur (inventaire et sélection), peu d'articles, ou toute la place. */
+    private int largeur() {
+        if (onglets() || b.troc()) return 600;
+        return b.rachat() ? 516 : Math.max(340, 28 + colonnes() * 143);
+    }
+
+    /** Hauteur du panneau : celle de l'onglet le plus rempli (la même pour les deux : rien ne saute), 330 au plus. */
+    private int hauteur() {
+        int h = b.rachat() ? 252 : 0;
+        if (!b.rachat() && !b.troc()) h = b.articles().isEmpty() ? 150 : 76 + rangs(b.articles().size(), colonnes()) * (CARTE_H + 8);
+        if (b.troc() || onglets()) h = Math.max(h, b.echanges().isEmpty() ? 150 : 76 + rangs(b.echanges().size(), COLS_E) * (CARTE_H + 8));
+        return Math.min(330, h);
+    }
+
+    private static int rangs(int n, int colonnes) {
+        return (n + colonnes - 1) / colonnes;
     }
 
     /** Deux onglets : un vendeur ou un racheteur qui a aussi des échanges. */
@@ -385,11 +407,11 @@ public final class EcranMarchand extends Screen {
     }
 
     private int carteL() {
-        return (pw - 36 - (COLS - 1) * 8) / COLS;
+        return (pw - 36 - (colonnes() - 1) * 8) / colonnes();
     }
 
     private int[] posCarte(int n) {
-        int x = px + 18 + (n % COLS) * (carteL() + 8), y = py + 56 + (n / COLS) * (CARTE_H + 8) - defil;
+        int c = colonnes(), x = px + 18 + (n % c) * (carteL() + 8), y = py + 56 + (n / c) * (CARTE_H + 8) - defil;
         return new int[]{x, y};
     }
 
@@ -479,14 +501,12 @@ public final class EcranMarchand extends Screen {
             return true;
         }
         if (ongletEchanges) {
-            int rangs = (b.echanges().size() + COLS_E - 1) / COLS_E;
-            int max = Math.max(0, rangs * (CARTE_H + 8) - (ph - 76));
+            int max = Math.max(0, rangs(b.echanges().size(), COLS_E) * (CARTE_H + 8) - (ph - 76));
             defil = (int) Math.max(0, Math.min(max, defil - d * 26));
             return true;
         }
         if (b.rachat()) return false;
-        int rangs = (b.articles().size() + COLS - 1) / COLS;
-        int max = Math.max(0, rangs * (CARTE_H + 8) - (ph - 76));
+        int max = Math.max(0, rangs(b.articles().size(), colonnes()) * (CARTE_H + 8) - (ph - 76));
         defil = (int) Math.max(0, Math.min(max, defil - d * 26));
         return true;
     }
@@ -527,7 +547,7 @@ public final class EcranMarchand extends Screen {
         g.fill(0, 0, width, height, Ui.argb(Ui.VERRE, 160));
         Ui.glass(g, x0, y0, CONF_L, CONF_H, 252);
         g.fill(x0 + 2, y0 + 1, x0 + CONF_L - 2, y0 + 2, Ui.argb(Ui.OR, 200));
-        Ui.spaced(g, f, TexteClient.tr("gui.heraliz_quetes.achat.titre"), Ui.SMALL, x0 + 14, y0 + 11, Ui.argb(Ui.MUTED, 255), 0.8f);
+        Ui.titre(g, f, TexteClient.tr("gui.heraliz_quetes.achat.titre"), x0 + 14, y0 + 7);
         Ui.hairline(g, x0 + 14, x0 + CONF_L - 14, y0 + 25, 0xFFFFFF, 30, false, true);
         // l'article : icône teintée de sa rareté, nom à la couleur de sa rareté, rareté, prix à l'unité
         icone(g, a.objet(), x0 + 14, y0 + 33, col);
@@ -614,7 +634,7 @@ public final class EcranMarchand extends Screen {
 
     /** Onglet vide : pictogramme et message au milieu de la liste. */
     private void vide(GuiGraphics g, Font f, String cle) {
-        int cx = px + pw / 2, cy = py + ph / 2 + 10;
+        int cx = px + pw / 2, cy = py + (44 + ph) / 2 + 12;
         Pictogrammes.dessiner(g, Pictogrammes.SAC, cx - 13, cy - 34, 26, Ui.argb(Ui.FAINT, 255));
         Ui.centered(g, f, Ui.lit(Ui.ellipsis(f, TexteClient.tr(cle), Ui.BOLD, pw - 40), Ui.BOLD), cx, cy, Ui.argb(Ui.TEXT, 255));
     }

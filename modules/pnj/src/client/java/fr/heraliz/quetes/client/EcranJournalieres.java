@@ -423,10 +423,13 @@ public final class EcranJournalieres extends Screen {
             tirage = null;
             return;
         }
-        float y0 = py + ENTETE + 10, milieu = px + pw / 2f;
+        // la bande tourne au milieu du panneau, puis monte pour laisser la place à ce qu'on obtient (23/12 : grand vide dessous)
+        long finiDepuis = System.currentTimeMillis() - tirageA - DUREE_TIRAGE;
+        float monte = finiDepuis <= 0 ? 0f : Anim.douce(finiDepuis / 280f), bandeH = 30 + 86;
+        float y0 = py + ENTETE + 10 + (1f - monte) * (bas() - (py + ENTETE + 10) - bandeH) / 2f, milieu = px + pw / 2f;
         capsCentre(g, t("tirage", nomDiff(d.id()).toUpperCase(Locale.ROOT)), PETIT_GRAS, 1.0f, milieu, y0 + 8, Ui.MUTED);
         float sy = y0 + 30, sh = 86, cw = 52, gap = 6;
-        Ui.glass(g, px + M, (int) sy, pw - 2 * M, (int) sh, 120);
+        Ui.glass(g, px + M, Math.round(sy), pw - 2 * M, (int) sh, 120);
         // position de la bande : ralentit jusqu'au gagnant (léger décalage dans sa carte, comme la roue des caisses)
         float t = Mth.clamp((System.currentTimeMillis() - tirageA) / (float) DUREE_TIRAGE, 0, 1);
         if (t >= 1 && !tirageFini) {
@@ -437,7 +440,7 @@ public final class EcranJournalieres extends Screen {
         float cible = tirage.gagnant() * (cw + gap) + cw / 2f - 9;
         float decal = cible * ease;
         g.flush();
-        g.enableScissor(px + M + 1, (int) sy + 1, px + pw - M - 1, (int) (sy + sh) - 1);
+        g.enableScissor(px + M + 1, Math.round(sy) + 1, px + pw - M - 1, Math.round(sy + sh) - 1);
         for (int k = 0; k < tirage.bande().size(); k++) {
             float x = milieu - decal + k * (cw + gap);
             if (x + cw < px + M || x > px + pw - M) continue;
@@ -454,10 +457,11 @@ public final class EcranJournalieres extends Screen {
         }
         g.flush();
         g.disableScissor();
-        Net.rect(g, milieu - 0.6f, sy + 2, milieu + 0.6f, sy + sh - 2, Ui.argb(Ui.OR, 255));
+        // arrêtée, la bande ne garde du repère que ses deux pointes : le trait barrait l'objet gagné
+        if (!tirageFini) Net.rect(g, milieu - 0.6f, sy + 2, milieu + 0.6f, sy + sh - 2, Ui.argb(Ui.OR, 255));
         Net.triangle(g, milieu - 4, sy + 2, milieu + 4, sy + 2, milieu, sy + 7, Ui.argb(Ui.OR, 255));
         Net.triangle(g, milieu - 4, sy + sh - 2, milieu + 4, sy + sh - 2, milieu, sy + sh - 7, Ui.argb(Ui.OR, 255));
-        if (tirageFini) {
+        if (tirageFini && monte >= 1f) {
             int idx = tirage.bande().get(tirage.gagnant());
             Reseau.JRec r = idx >= 0 && idx < d.recompenses().size() ? d.recompenses().get(idx) : null;
             if (r != null) {
