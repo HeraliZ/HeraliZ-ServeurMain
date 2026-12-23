@@ -128,7 +128,8 @@ public final class Moniteur {
         Map<String, double[]> m = new HashMap<>();
         for (ForgeTimings<T> t : donnees) {
             T o = t.getObject().get();
-            if (o == null) continue;
+            // 23/12 : le chronomètre de Forge garde les disparus jusqu'au passage de la mémoire : 5 707 balles comptées pour 12 en vol
+            if (o == null || o instanceof Entity e && e.isRemoved() || o instanceof BlockEntity be && be.isRemoved()) continue;
             double[] a = m.computeIfAbsent(cle.apply(o), k -> new double[2]);
             a[0] += t.getAverageTimings() / 1_000_000.0;
             a[1]++;
@@ -176,7 +177,7 @@ public final class Moniteur {
     public static void ecrireMesure(StringBuilder b) {
         Map<String, double[]> ent = regrouper(TimeTracker.ENTITY_UPDATE.getTimingData(), Moniteur::typeEntite);
         Map<String, double[]> blocs = regrouper(TimeTracker.BLOCK_ENTITY_UPDATE.getTimingData(), Moniteur::typeBloc);
-        b.append("Temps moyen pris à chaque tick (chronomètre de Forge, 100 derniers ticks de chaque objet).\n\n");
+        b.append("Temps moyen pris à chaque tick (chronomètre de Forge, 100 derniers ticks de chaque objet encore là).\n\n");
         table(b, "Entités par mod", parMod(ent), 15);
         table(b, "Entités par type", ent, 25);
         table(b, "Entités de bloc par mod", parMod(blocs), 15);
