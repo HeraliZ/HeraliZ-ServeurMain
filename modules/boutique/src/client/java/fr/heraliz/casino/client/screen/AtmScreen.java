@@ -6,11 +6,14 @@ import fr.heraliz.casino.item.ChipItem;
 import fr.heraliz.casino.net.ActionPacket;
 import fr.heraliz.casino.net.CasinoNet;
 import fr.heraliz.casino.net.ComptePacket;
-import fr.heraliz.casino.registry.ModRegistry;
+import fr.heraliz.grades.client.boutique.Boutons;
 import fr.heraliz.grades.client.boutique.Trace;
 import fr.heraliz.grades.client.boutique.Trace.P;
 import fr.heraliz.grades.client.kit.Echelle;
 import fr.heraliz.grades.client.kit.SonsUi;
+import fr.heraliz.grades.client.kit.Ui;
+import fr.heraliz.noyau.client.kit.Noms;
+import fr.heraliz.noyau.client.kit.Pictogrammes;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -27,33 +30,37 @@ import net.minecraftforge.registries.ForgeRegistries;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 
 import static fr.heraliz.grades.client.boutique.Trace.a;
-import static fr.heraliz.grades.client.boutique.Trace.mix;
 
 /**
- * Ecran du distributeur de capsules (« ATM », 27/10), maquette validee par le proprietaire (outils/maquette_atm.py,
- * maquettes/atm_capsules) : canevas de 640 x 360 unites (echelle forcee par {@link Echelle}), style de la boutique (voile
- * sombre sur le monde, verre, polices a leur vraie taille). A gauche le solde du compte et les capsules portees, puis les
- * derniers mouvements ; a droite deposer et retirer (boutons et nombre tape), puis ce que fait le compte a la caisse.
- * <p>Il n'affiche que ce que le serveur envoie (ComptePacket) : chaque operation part au serveur, qui decide de tout et
- * renvoie le resultat, ecrit ici (jamais dans le chat). Mesures recopiees de la maquette : changer l'un, c'est changer
- * l'autre.
+ * Écran du distributeur de capsules (« ATM », 27/10) : canevas de 640 x 360 unités (échelle forcée par {@link Echelle}),
+ * polices à leur vraie taille.
+ * <p>23/12 (« plus propres, belles, smooth, compréhensibles ») : un panneau au lieu de quatre cartes sur tout l'écran. À
+ * gauche ce qu'on a sur soi et « Déposer », à droite le compte et « Retirer » : chaque bouton est sous le nombre qu'il fait
+ * baisser, et les deux nombres glissent vers leur nouvelle valeur. Dessous, une ligne (le résultat de l'opération, sinon à
+ * quoi servent le compte et les capsules sur soi) et les derniers mouvements. Croix de la charte, plus de touches en pied.
+ * <p>Il n'affiche que ce que le serveur envoie (ComptePacket) : chaque opération part au serveur, qui décide de tout et
+ * renvoie le résultat, écrit ici (jamais dans le chat). Mesures recopiées dans outils/maquette_atm.py, qui contrôle les
+ * trois langues : changer l'un, c'est changer l'autre.
  */
 public final class AtmScreen extends Screen {
-    // ------------------------------------------------------------------ mesures de la maquette
-    private static final int GW = 640, GH = 360, M = 16, GAUCHE = 290;
-    private static final int WHITE = 0xFFFFFF, LIGHT = 0xECEEF2, MUTED = 0xA3A9B5, FAINT = 0x7E8591, NIGHT = 0x050608, GLASS = 0x0D0F14,
-            GOLD = 0xF2C14E, OK = 0x6FD08C, DANGER = 0xFF8A80, CAPSULE = 0xE0503C;
-    private static final P TITRE = Trace.p("bq_titre", 13, 1.93F), BOUTON = Trace.p("bq_bouton", 9, 0.85F), MINI = Trace.p("bq_mini", 6.5F, 0.56F),
-            MINI_NUM = Trace.p("bq_mini", 6.5F, 0.5F), TEXTE = Trace.p("bq_texte", 7.5F, 0), TEXTE_GRAS = Trace.p("bq_bouton", 9, 0),
-            PETIT = Trace.p("bq_petit", 6.5F, 0), PETIT_GRAS = Trace.p("bq_mini", 6.5F, 0), CHIFFRE_GRAND = Trace.p("bq_titre", 13, 0);
+    // ------------------------------------------------------------------ mesures
+    /** Canevas, panneau, puis colonnes (deux cartes de même largeur) et hauteurs des trois bandes. */
+    private static final int GW = 640, GH = 360, PX = 40, PY = 24, PW = 560, PH = 312, X0 = PX + 16, X1 = PX + PW - 16, LC = 258;
+    private static final float YC = PY + 52, HC = 122, YL = PY + 182, YM = PY + 207, RANG = 14.6F;
+    private static final int VISIBLES = 5;
+    private static final int TEXTE = 0xECEEF2, GRIS = 0xA3A9B5, PALE = 0x7E8591, LIGNE = 0x2C313B, BORD = 0x3E4450, OR = 0xE7C15A, VERT = 0x5FD08A,
+            ROUGE = 0xFF6B6B;
+    private static final P SOUS = Trace.p("bq_petit", 6.5F, 1F), LABEL = Trace.p("hv_onglet", 6, 0.9F), TXT = Trace.p("bq_texte", 7.5F, 0),
+            GRAS = Trace.p("bq_texte_gras", 7.5F, 0), PETIT = Trace.p("bq_petit", 6.5F, 0), GRAND = Trace.p("bq_bouton", 9, 0),
+            CHIFFRE = Trace.p("bq_titre", 13, 0);
     private static final long[] DEPOTS = {100, 500, 1000}, RETRAITS = {100, 1000, 5000};
+    private static final ResourceLocation[] CAPSULES = {image(1), image(5), image(10)};
     /** Chiffres tapes, au plus. */
     private static final int MAX_CHIFFRES = 10;
-    /** Duree d'affichage du resultat d'une operation (ms). */
+    /** Durée d'affichage du résultat d'une opération (ms). */
     private static final long MESSAGE_MS = 7000;
 
     private final AtmBlockEntity be;
@@ -68,6 +75,11 @@ public final class AtmScreen extends Screen {
     /** Champ dont le nombre a ete envoye (0 : un bouton) : efface si l'operation reussit. */
     private int envoiChamp;
     private final Map<String, String> noms = new HashMap<>();
+    private final Boutons boutons = new Boutons();
+    /** Nombres affichés : ils rejoignent la vraie valeur en douceur (-1 : pas encore vus). */
+    private final double[] glisse = {-1, -1};
+    /** Premier mouvement affiché (molette). */
+    private int defile;
 
     private record Zone(float x, float y, float w, float h, Runnable action) {
         boolean dedans(double mx, double my) {
@@ -88,10 +100,14 @@ public final class AtmScreen extends Screen {
         return Chips.format(v);
     }
 
+    private static ResourceLocation image(int valeur) {
+        return new ResourceLocation("heralizcasino", "textures/item/jeton_" + valeur + ".png");
+    }
+
     // ------------------------------------------------------------------ cycle
     @Override
     protected void init() {
-        Echelle.forcer(this);
+        Echelle.forcer(this, PW, PH);
         ox = (width - GW) / 2;
         oy = (height - GH) / 2;
         if (envoiA == 0 && minecraft != null && minecraft.player != null) {
@@ -205,6 +221,12 @@ public final class AtmScreen extends Screen {
         return super.charTyped(c, mods);
     }
 
+    @Override
+    public boolean mouseScrolled(double mx, double my, double delta) {
+        defile = Math.max(0, Math.min(Math.max(0, ComptePacket.clientMouvements.size() - VISIBLES), defile + (delta < 0 ? 1 : -1)));
+        return true;
+    }
+
     private void zone(float x, float y, float w, float h, Runnable r) {
         zones.add(new Zone(x, y, w, h, r));
     }
@@ -220,22 +242,31 @@ public final class AtmScreen extends Screen {
         sx = mx;
         sy = my;
         zones.clear();
-        voile(g);
+        float dt = boutons.avancer();
+        Trace.voile(g, width, height);
         g.pose().pushPose();
         g.pose().translate(ox, oy, 0);
         Font f = font;
-        long[] surToi = surToi();
+        Ui.glass(g, PX, PY, PW, PH, 222);
         entete(g, f);
-        carteSolde(g, f, M, 60, GAUCHE, 118, surToi);
-        carteMouvements(g, f, M, 186, GAUCHE, 150);
-        float xd = M + GAUCHE + 10;
-        carteOperations(g, f, xd, 60, GW - M - xd, 170, surToi[3]);
-        carteCaisse(g, f, xd, 238, GW - M - xd, 98);
-        pied(g, f);
+        long[] surToi = surToi();
+        surToi(g, f, X0, surToi, glisser(0, surToi[3], dt));
+        compte(g, f, X1 - LC, glisser(1, ComptePacket.clientSolde, dt));
+        ligne(g, f);
+        mouvements(g, f);
         g.pose().popPose();
     }
 
-    /** Capsules portees : nombre de capsules de 1, de 5, de 10, puis leur valeur totale. */
+    /** Le nombre affiché se rapproche de {@code cible} (à peu près un quart de seconde). */
+    private long glisser(int i, long cible, float dt) {
+        double v = glisse[i];
+        v = v < 0 ? cible : v + (cible - v) * (1 - Math.exp(-14 * dt));
+        if (Math.abs(cible - v) < 0.5) v = cible;
+        glisse[i] = v;
+        return Math.round(v);
+    }
+
+    /** Capsules portées : nombre de capsules de 1, de 5, de 10, puis leur valeur totale. */
     private long[] surToi() {
         long[] n = new long[4];
         if (minecraft == null || minecraft.player == null) return n;
@@ -252,124 +283,151 @@ public final class AtmScreen extends Screen {
         return n;
     }
 
-    /** Le monde reste visible derriere un voile sombre (plus sombre sur les cotes) : celui de la boutique. */
-    private void voile(GuiGraphics g) {
-        float[] at = {0, 0.24F, 0.46F, 0.62F, 1};
-        int[] al = {235, 215, 185, 200, 232};
-        for (int i = 0; i < at.length - 1; i++) {
-            Trace.gradH(g, width * at[i], 0, width * at[i + 1], height, a(NIGHT, al[i]), a(NIGHT, al[i + 1]));
-        }
-        Trace.gradV(g, 0, 0, width, height * 0.3F, a(0, 90), a(0, 0));
-        Trace.gradV(g, 0, height * 0.6F, width, height, a(0, 0), a(0, 120));
-    }
-
-    private static void verre(GuiGraphics g, float x, float y, float w, float h) {
-        Trace.rect(g, x, y, x + w, y + h, a(GLASS, 199));
-        Trace.bord(g, x, y, w, h, 1 / 3F, a(WHITE, 26));
-        Trace.rect(g, x + 1 / 3F, y + 1 / 3F, x + w - 1 / 3F, y + 2 / 3F, a(WHITE, 41));
-    }
-
-    private static void filetHaut(GuiGraphics g, float x, float y, float w, int c) {
-        float mid = x + w / 2;
-        Trace.gradH(g, x + 10, y, mid, y + 2 / 3F, a(c, 0), a(c, 255));
-        Trace.gradH(g, mid, y, x + w - 10, y + 2 / 3F, a(c, 255), a(c, 0));
+    private static void cadre(GuiGraphics g, float x, float y, float w, float h) {
+        Trace.rect(g, x, y, x + w, y + h, a(0xFFFFFF, 7));
+        Trace.bord(g, x, y, w, h, 1 / 3F, a(LIGNE, 255));
     }
 
     private static void filet(GuiGraphics g, float x0, float x1, float y) {
-        Trace.rect(g, x0, y, x1, y + 1 / 3F, a(WHITE, 23));
+        Trace.rect(g, x0, y, x1, y + 1 / 3F, a(LIGNE, 255));
     }
 
-    /** Bouton (fond en degrade de sa couleur, plus vif au survol ; eteint : gris) ; un clic lance l'action s'il est actif. */
-    private void bouton(GuiGraphics g, Font f, float x, float y, float w, float h, String texte, boolean actif, int c, Runnable action) {
-        if (actif) {
-            float hv = survol(x, y, w, h) ? 1 : 0;
-            Trace.gradH(g, x, y, x + w, y + h, a(c, 77 + 34 * hv), a(c, 31 + 26 * hv));
-            Trace.bord(g, x, y, w, h, 1 / 3F, a(c, 140 + 60 * hv));
-            zone(x, y, w, h, action);
-        } else {
-            Trace.rect(g, x, y, x + w, y + h, a(WHITE, 13));
-            Trace.bord(g, x, y, w, h, 1 / 3F, a(WHITE, 31));
-        }
-        Trace.c(g, f, texte, x + w / 2, y + h / 2, BOUTON, a(actif ? WHITE : FAINT, 255), w - 6);
-    }
-
-    /** Champ du nombre tape (clic : il prend le clavier). */
-    private void champ(GuiGraphics g, Font f, float x, float y, float w, float h, int quel, boolean actif) {
-        StringBuilder s = saisie(quel);
-        boolean focus = champ == quel && actif;
-        Trace.rect(g, x, y, x + w, y + h, a(WHITE, 12));
-        Trace.bord(g, x, y, w, h, 1 / 3F, a(WHITE, focus ? 60 : survol(x, y, w, h) ? 50 : 40));
-        if (s.length() > 0) {
-            float tw = Trace.m(g, f, nombre(valeur(s)), x + 6, y + h / 2, TEXTE, a(LIGHT, 255), w - 10);
-            if (focus && (System.currentTimeMillis() / 500) % 2 == 0) Trace.rect(g, x + 6 + tw + 1, y + 3.5F, x + 6 + tw + 1.5F, y + h - 3.5F, a(WHITE, 200));
-        } else {
-            Trace.m(g, f, t("autre_nombre"), x + 6, y + h / 2, PETIT, a(FAINT, 255), w - 10);
-            if (focus && (System.currentTimeMillis() / 500) % 2 == 0) Trace.rect(g, x + 6, y + 3.5F, x + 6.5F, y + h - 3.5F, a(WHITE, 200));
-        }
-        if (actif) zone(x, y, w, h, () -> champ = quel);
-    }
-
-    /** Objet (capsule) dessine a la taille voulue. */
-    private static void objet(GuiGraphics g, ItemStack s, float x, float y, float d) {
-        g.pose().pushPose();
-        g.pose().translate(x, y, 0);
-        g.pose().scale(d / 16F, d / 16F, 1);
-        g.renderItem(s, 0, 0);
-        g.pose().popPose();
-    }
-
-    private static ItemStack capsule(int index) {
-        return new ItemStack(ModRegistry.chip(index));
+    private void bouton(GuiGraphics g, Font f, String nom, float x, float y, float w, float h, String s, boolean actif, boolean plein, Runnable r) {
+        boutons.dessiner(g, f, nom, x, y, w, h, s, actif, plein, OR, survol(x, y, w, h));
+        if (actif) zone(x, y, w, h, r);
     }
 
     private void entete(GuiGraphics g, Font f) {
-        Trace.texte(g, f, Trace.tenir(f, t("titre"), TITRE, GW - 2 * M), M, 18, TITRE, a(LIGHT, 255));
-        Trace.texte(g, f, Trace.tenir(f, t("sous_titre"), TEXTE, GW - 2 * M), M, 35, TEXTE, a(MUTED, 255));
-        filet(g, M, GW - M, 50);
+        Ui.titre(g, f, t("titre"), X0, PY + 9);
+        Trace.m(g, f, t("sous_titre"), X0, PY + 31, SOUS, a(GRIS, 255), 400);
+        int cx = PX + PW - 22, cy = PY + 8;
+        Ui.croix(g, f, cx, cy, Ui.surCroix(sx - ox, sy - oy, cx, cy));
+        zone(cx - 1, cy - 1, 16, 16, this::onClose);
+        filet(g, PX + 8, PX + PW - 8, PY + 44);
     }
 
-    private void carteSolde(GuiGraphics g, Font f, float x, float y, float w, float h, long[] surToi) {
-        verre(g, x, y, w, h);
-        filetHaut(g, x, y, w, GOLD);
-        Trace.lueur(g, x + 34, y + 44, 34, 30, a(CAPSULE, 70));
-        objet(g, capsule(2), x + 14, y + 24, 21);
-        Trace.texte(g, f, Trace.tenir(f, t("sur_ton_compte"), MINI, w - 60), x + 50, y + 22, MINI, a(mix(GOLD, WHITE, 0.35F), 255));
-        boolean actif = ComptePacket.clientActif;
-        String solde = actif ? nombre(ComptePacket.clientSolde) : "—";
+    /** Haut d'une carte : son nom, le grand nombre et « capsules » (l'icône, à gauche, est posée par l'appelant). */
+    private void montant(GuiGraphics g, Font f, float x, String nom, String valeur) {
+        cadre(g, x, YC, LC, HC);
+        Trace.m(g, f, nom, x + 12, YC + 11, LABEL, a(GRIS, 255), LC - 24);
         String unite = t("capsules");
-        float wu = Trace.largeur(f, unite, TEXTE_GRAS) + 4;
-        float w1 = Trace.texte(g, f, Trace.tenir(f, solde, CHIFFRE_GRAND, w - 60 - wu), x + 50, y + 33, CHIFFRE_GRAND, a(WHITE, 255));
-        if (actif) Trace.texte(g, f, unite, x + 50 + w1 + 4, y + 33 + CHIFFRE_GRAND.cap() - TEXTE_GRAS.cap(), TEXTE_GRAS, a(GOLD, 255));
-        filet(g, x + 10, x + w - 10, y + 62);
-        Trace.texte(g, f, t("sur_toi"), x + 10, y + 70, MINI, a(MUTED, 255));
-        Trace.d(g, f, t("n_capsules", nombre(surToi[3])), x + w - 10, y + 70 + MINI.cap() / 2, PETIT_GRAS, a(LIGHT, 255), w - 80);
-        float cx = x + 10;
-        for (int k = 2; k >= 0; k--) {
-            objet(g, capsule(k), cx, y + 82, 14);
-            cx += 16;
-            cx += Trace.m(g, f, "× " + nombre(surToi[k]), cx, y + 89, TEXTE_GRAS, a(LIGHT, 255), 0) + 14;
-        }
-        Trace.texte(g, f, Trace.tenir(f, t("note_capsules"), PETIT, w - 20), x + 10, y + h - 14, PETIT, a(FAINT, 255));
+        float wu = Trace.largeur(f, unite, GRAND) + 4;
+        float w = Trace.m(g, f, valeur, x + 44, YC + 27, CHIFFRE, a(0xFFFFFF, 255), LC - 56 - wu);
+        Trace.texte(g, f, unite, x + 48 + w, YC + 27 + CHIFFRE.cap() / 2 - GRAND.cap(), GRAND, a(OR, 255));
+        filet(g, x + 12, x + LC - 12, YC + 52);
     }
 
-    private void carteMouvements(GuiGraphics g, Font f, float x, float y, float w, float h) {
-        verre(g, x, y, w, h);
-        Trace.texte(g, f, t("mouvements"), x + 10, y + 10, MINI, a(MUTED, 255));
+    /** Ce qu'on porte : total, nombre de capsules de chaque sorte, et déposer. */
+    private void surToi(GuiGraphics g, Font f, float x, long[] n, long affiche) {
+        montant(g, f, x, t("sur_toi"), nombre(affiche));
+        Trace.image(g, CAPSULES[2], x + 14, YC + 20, 21, 21, 1);
+        float cx = x + 44;
+        for (int k = 2; k >= 0; k--) {
+            Trace.image(g, CAPSULES[k], cx, YC + 37, 8, 8, n[k] > 0 ? 1 : 0.45F);
+            cx += 10.5F;
+            cx += Trace.m(g, f, "× " + nombre(n[k]), cx, YC + 41, PETIT, a(n[k] > 0 ? TEXTE : PALE, 255), 0) + 9;
+        }
+        boolean ouvert = ouvert();
+        long porte = n[3];
+        Trace.m(g, f, t("deposer"), x + 12, YC + 62, LABEL, a(GRIS, 255), LC - 24);
+        float bw = 45, bx = x + 12, by = YC + 70;
+        for (long v : DEPOTS) {
+            bouton(g, f, "d" + v, bx, by, bw, 18, nombre(v), ouvert && porte >= v, false, () -> envoyer(AtmBlockEntity.ACTION_DEPOSER, v, 0));
+            bx += bw + 4;
+        }
+        bouton(g, f, "tout", bx, by, x + LC - 12 - bx, 18, t("tout_deposer"), ouvert && porte > 0, true, () -> envoyer(AtmBlockEntity.ACTION_DEPOSER, 0, 0));
+        saisie(g, f, x, 1, ouvert);
+    }
+
+    /** Le compte : solde, gardé même en cas de mort, et retirer. */
+    private void compte(GuiGraphics g, Font f, float x, long affiche) {
+        montant(g, f, x, t("sur_ton_compte"), ComptePacket.clientActif ? nombre(affiche) : "—");
+        Pictogrammes.dessiner(g, Pictogrammes.COFFRE, x + 13, YC + 19, 23, a(OR, 255));
+        Pictogrammes.dessiner(g, Pictogrammes.BOUCLIER, x + 44, YC + 36.5F, 9, a(VERT, 255));
+        Trace.m(g, f, t("garde"), x + 56, YC + 41, PETIT, a(GRIS, 255), LC - 68);
+        boolean ouvert = ouvert();
+        long solde = ComptePacket.clientSolde;
+        Trace.m(g, f, t("retirer"), x + 12, YC + 62, LABEL, a(GRIS, 255), LC - 24);
+        float bw = (LC - 24 - 2 * 4) / 3F, bx = x + 12;
+        for (long v : RETRAITS) {
+            bouton(g, f, "r" + v, bx, YC + 70, bw, 18, nombre(v), ouvert && solde >= v, false, () -> envoyer(AtmBlockEntity.ACTION_RETIRER, v, 0));
+            bx += bw + 4;
+        }
+        saisie(g, f, x, 2, ouvert);
+    }
+
+    /** Boutons allumés : pendant l'aller-retour habituel avec le serveur ils ne s'éteignent pas (un clic ne fait rien clignoter). */
+    private boolean ouvert() {
+        return ComptePacket.clientActif && (!enAttente() || System.currentTimeMillis() - envoiA < 600);
+    }
+
+    /** Champ du nombre tapé (un clic : il prend le clavier) et son « OK ». */
+    private void saisie(GuiGraphics g, Font f, float carte, int quel, boolean actif) {
+        float x = carte + 12, y = YC + 92, w = LC - 24 - 38, h = 18;
+        StringBuilder s = saisie(quel);
+        boolean prend = champ == quel && actif, dessus = actif && survol(x, y, w, h);
+        Trace.rect(g, x, y, x + w, y + h, a(0, 100));
+        Trace.bord(g, x, y, w, h, prend ? 2 / 3F : 1 / 3F, a(prend ? OR : dessus ? GRIS : BORD, 255));
+        float tw = 0;
+        if (s.length() > 0) tw = Trace.m(g, f, nombre(valeur(s)), x + 7, y + h / 2, GRAS, a(TEXTE, 255), w - 26);
+        else if (!prend) Trace.m(g, f, t("autre_nombre"), x + 7, y + h / 2, TXT, a(PALE, 255), w - 26);
+        if (prend && (System.currentTimeMillis() / 500) % 2 == 0) Trace.rect(g, x + 8 + tw, y + 4, x + 8.67F + tw, y + h - 4, a(OR, 255));
+        Trace.image(g, CAPSULES[2], x + w - 16, y + 4, 10, 10, actif ? 1 : 0.45F);
+        if (actif) zone(x, y, w, h, () -> champ = quel);
+        bouton(g, f, "ok" + quel, x + w + 4, y, 34, h, t("ok"), actif && valeur(s) > 0, false, () -> valider(quel));
+    }
+
+    /** Une ligne sous les cartes : le résultat de l'opération pendant 7 s, sinon à quoi servent les deux nombres du haut. */
+    private void ligne(GuiGraphics g, Font f) {
+        long age = System.currentTimeMillis() - ComptePacket.clientMessageA;
+        Component msg = ComptePacket.clientMessage;
+        float al = msg != null && ComptePacket.clientMessageA >= ouvertA && age < MESSAGE_MS ? Math.min(1, Math.min(age / 120F, (MESSAGE_MS - age) / 400F)) : 0;
+        float cy = YL + 8.5F;
+        if (al < 1) {
+            boolean paie = ComptePacket.clientActif && ComptePacket.clientPaiement;
+            String s = enAttente() ? t("attente") : t(!ComptePacket.clientActif ? "compte_ferme" : paie ? "usage" : "caisse_non");
+            int c = paie || enAttente() ? GRIS : ROUGE;
+            Trace.m(g, f, s, X0 + 12, cy, PETIT, a(c, 255 * (1 - al)), X1 - X0 - 24);
+        }
+        if (al > 0) {
+            int c = ComptePacket.clientMessageOk ? VERT : ROUGE;
+            Trace.rect(g, X0, YL, X1, YL + 17, a(c, 34 * al));
+            Trace.bord(g, X0, YL, X1 - X0, 17, 1 / 3F, a(c, 150 * al));
+            Pictogrammes.dessiner(g, ComptePacket.clientMessageOk ? Pictogrammes.COCHE : Pictogrammes.ALERTE, X0 + 11, cy - 5, 10, a(c, 255 * al));
+            Trace.m(g, f, msg.getString(), X0 + 26, cy, GRAS, a(TEXTE, Math.max(20, 255 * al)), X1 - X0 - 38);
+        }
+    }
+
+    private void mouvements(GuiGraphics g, Font f) {
+        float h = 93;
+        cadre(g, X0, YM, X1 - X0, h);
+        Trace.m(g, f, t("mouvements"), X0 + 12, YM + 10.5F, LABEL, a(GRIS, 255), X1 - X0 - 24);
         List<ComptePacket.Mouvement> l = ComptePacket.clientMouvements;
-        if (!ComptePacket.clientActif || l.isEmpty()) {
-            Trace.m(g, f, t(ComptePacket.clientActif ? "aucun_mouvement" : "compte_ferme"), x + 14, y + 30, PETIT, a(FAINT, 255), w - 28);
+        float cx = (X0 + X1) / 2F;
+        if (!ComptePacket.clientActif) {
+            // la ligne du dessus dit déjà que le compte est fermé
+            Pictogrammes.dessiner(g, Pictogrammes.CADENAS, cx - 12, YM + 36, 24, a(PALE, 255));
+            return;
+        }
+        if (l.isEmpty()) {
+            Pictogrammes.dessiner(g, Pictogrammes.HORLOGE, cx - 9, YM + 30, 18, a(PALE, 255));
+            Trace.c(g, f, t("aucun_mouvement"), cx, YM + 60, TXT, a(GRIS, 255), X1 - X0 - 24);
             return;
         }
         long passe = Math.max(0, (System.currentTimeMillis() - ComptePacket.clientRecu) / 1000);
-        float ly = y + 24;
-        for (int i = 0; i < l.size() && i < 7; i++) {
-            ComptePacket.Mouvement m = l.get(i);
-            int c = m.n() > 0 ? OK : m.genre().equals("retrait") ? GOLD : DANGER;
-            Trace.rect(g, x + 8, ly - 1, x + w - 8, ly + 13, a(WHITE, 6));
-            Trace.m(g, f, (m.n() > 0 ? "+" : "−") + nombre(Math.abs(m.n())), x + 14, ly + 6, TEXTE_GRAS, a(c, 255), 54);
-            Trace.m(g, f, libelle(m), x + 70, ly + 6, TEXTE, a(LIGHT, 255), w - 70 - 70);
-            Trace.d(g, f, quand(m.age() + passe), x + w - 14, ly + 6, PETIT, a(FAINT, 255), 60);
-            ly += 16;
+        defile = Math.max(0, Math.min(Math.max(0, l.size() - VISIBLES), defile));
+        for (int i = 0; i < VISIBLES && defile + i < l.size(); i++) {
+            ComptePacket.Mouvement m = l.get(defile + i);
+            int c = m.n() > 0 ? VERT : m.genre().equals("retrait") ? OR : ROUGE;
+            float y = YM + 18 + i * RANG, cy = y + RANG / 2;
+            filet(g, X0 + 12, X1 - 12, y);
+            Trace.m(g, f, (m.n() > 0 ? "+" : "−") + nombre(Math.abs(m.n())), X0 + 12, cy, GRAS, a(c, 255), 66);
+            Trace.m(g, f, libelle(m), X0 + 84, cy, TXT, a(TEXTE, 255), X1 - X0 - 84 - 100);
+            Trace.d(g, f, quand(m.age() + passe), X1 - 12, cy, PETIT, a(GRIS, 255), 84);
+        }
+        if (l.size() > VISIBLES) {
+            float ht = VISIBLES * RANG, p = ht * VISIBLES / l.size(), y = YM + 18 + (ht - p) * defile / (l.size() - VISIBLES);
+            Trace.rect(g, X1 - 4, y, X1 - 2.33F, y + p, a(0xFFFFFF, 90));
         }
     }
 
@@ -399,7 +457,7 @@ public final class AtmScreen extends Screen {
                 } catch (Exception ignore) {
                 }
             }
-            return s.getHoverName().getString();
+            return Noms.de(s);
         });
     }
 
@@ -409,85 +467,5 @@ public final class AtmScreen extends Screen {
         if (s < 86400) return t("quand.heures", s / 3600);
         if (s < 2 * 86400) return t("quand.hier");
         return t("quand.jours", s / 86400);
-    }
-
-    private void carteOperations(GuiGraphics g, Font f, float x, float y, float w, float h, long porte) {
-        verre(g, x, y, w, h);
-        boolean ouvert = ComptePacket.clientActif && !enAttente();
-        long solde = ComptePacket.clientSolde;
-        // deposer
-        Trace.texte(g, f, t("deposer"), x + 10, y + 10, MINI, a(OK, 255));
-        bouton(g, f, x + 10, y + 20, w - 20, 18, t("tout_deposer", nombre(porte)).toUpperCase(Locale.ROOT), ouvert && porte > 0, OK,
-                () -> envoyer(AtmBlockEntity.ACTION_DEPOSER, 0, 0));
-        float bw = (w - 20 - 2 * 4) / 3;
-        for (int i = 0; i < DEPOTS.length; i++) {
-            long v = DEPOTS[i];
-            bouton(g, f, x + 10 + i * (bw + 4), y + 42, bw, 15, nombre(v), ouvert && porte >= v, OK,
-                    () -> envoyer(AtmBlockEntity.ACTION_DEPOSER, v, 0));
-        }
-        champ(g, f, x + 10, y + 61, w - 20 - 40, 15, 1, ouvert);
-        bouton(g, f, x + w - 10 - 36, y + 61, 36, 15, t("ok"), ouvert && valeur(saisieDepot) > 0, OK, () -> valider(1));
-        filet(g, x + 10, x + w - 10, y + 86);
-        // retirer
-        Trace.texte(g, f, t("retirer"), x + 10, y + 94, MINI, a(GOLD, 255));
-        for (int i = 0; i < RETRAITS.length; i++) {
-            long v = RETRAITS[i];
-            bouton(g, f, x + 10 + i * (bw + 4), y + 104, bw, 15, nombre(v), ouvert && solde >= v, GOLD,
-                    () -> envoyer(AtmBlockEntity.ACTION_RETIRER, v, 0));
-        }
-        champ(g, f, x + 10, y + 123, w - 20 - 40, 15, 2, ouvert);
-        bouton(g, f, x + w - 10 - 36, y + 123, 36, 15, t("ok"), ouvert && valeur(saisieRetrait) > 0, GOLD, () -> valider(2));
-        // resultat de la derniere operation (envoye par le serveur), sinon la regle du retrait
-        long age = System.currentTimeMillis() - ComptePacket.clientMessageA;
-        Component msg = ComptePacket.clientMessage;
-        if (msg != null && ComptePacket.clientMessageA >= ouvertA && age < MESSAGE_MS) {
-            int c = ComptePacket.clientMessageOk ? OK : DANGER;
-            float al = Math.min(1, (MESSAGE_MS - age) / 600F);
-            // une ligne, deux au plus (grands nombres) : la case grandit vers le bas de la carte
-            List<String> l = Trace.lignes(f, msg.getString(), PETIT_GRAS, w - 32);
-            int n = Math.min(2, l.size());
-            float bh = n > 1 ? 22.5F : 14;
-            Trace.rect(g, x + 10, y + 144, x + w - 10, y + 144 + bh, a(c, 30 * al));
-            Trace.bord(g, x + 10, y + 144, w - 20, bh, 1 / 3F, a(c, 120 * al));
-            for (int k = 0; k < n; k++) {
-                Trace.m(g, f, l.get(k), x + 16, y + 151 + k * 8.5F, PETIT_GRAS, a(mix(c, WHITE, 0.3F), Math.max(20, 255 * al)), w - 32);
-            }
-        } else if (!ComptePacket.clientActif) {
-            Trace.m(g, f, t("compte_ferme"), x + 10, y + 151, PETIT_GRAS, a(DANGER, 255), w - 20);
-        } else {
-            List<String> l = Trace.lignes(f, t("note_retrait"), PETIT, w - 20);
-            for (int k = 0; k < l.size() && k < 2; k++) Trace.texte(g, f, Trace.tenir(f, l.get(k), PETIT, w - 20), x + 10, y + 145 + k * 8.5F, PETIT, a(FAINT, 255));
-        }
-    }
-
-    private void carteCaisse(GuiGraphics g, Font f, float x, float y, float w, float h) {
-        verre(g, x, y, w, h);
-        Trace.texte(g, f, Trace.tenir(f, t("caisse_titre"), MINI, w - 20), x + 10, y + 10, MINI, a(MUTED, 255));
-        boolean paie = ComptePacket.clientActif && ComptePacket.clientPaiement;
-        if (paie) Trace.coche(g, x + 10, y + 22, 6, 1.2F, a(OK, 255));
-        else Trace.rect(g, x + 10, y + 24.5F, x + 16, y + 25.7F, a(DANGER, 255));
-        Trace.texte(g, f, Trace.tenir(f, t(paie ? "caisse_oui" : "caisse_non"), TEXTE_GRAS, w - 31), x + 21, y + 23, TEXTE_GRAS, a(LIGHT, 255));
-        float ly = y + 38;
-        List<String> l = Trace.lignes(f, t("caisse_explication"), PETIT, w - 20);
-        for (int k = 0; k < l.size() && k < 4; k++) {
-            Trace.texte(g, f, Trace.tenir(f, l.get(k), PETIT, w - 20), x + 10, ly, PETIT, a(MUTED, 255));
-            ly += 9;
-        }
-        Trace.texte(g, f, Trace.tenir(f, t("machines"), PETIT_GRAS, w - 20), x + 10, ly + 6, PETIT_GRAS, a(FAINT, 255));
-    }
-
-    private void pied(GuiGraphics g, Font f) {
-        float cy = 348, x = M;
-        String[][] touches = {{"echap", "fermer"}, {"entree", "valider"}};
-        for (String[] k : touches) {
-            String kl = t("touche." + k[0]).toUpperCase(Locale.ROOT);
-            float tw = Trace.largeur(f, kl, MINI_NUM), w = Math.max(9, tw + 4.67F);
-            Trace.rect(g, x, cy - 4.5F, x + w, cy + 4.5F, a(WHITE, 30));
-            Trace.bord(g, x, cy - 4.5F, w, 9, 1 / 3F, a(WHITE, 61));
-            Trace.c(g, f, kl, x + w / 2, cy, MINI_NUM, a(WHITE, 255), 0);
-            x += w + 3.5F;
-            x += Trace.m(g, f, t("pied." + k[1]), x, cy, PETIT, a(MUTED, 255), 0) + 10;
-        }
-        if (enAttente()) Trace.d(g, f, t("attente"), GW - M, cy, PETIT, a(FAINT, 255), GW - M - x - 8);
     }
 }

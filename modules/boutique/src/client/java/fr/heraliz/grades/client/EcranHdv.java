@@ -1,5 +1,6 @@
 package fr.heraliz.grades.client;
 
+import fr.heraliz.grades.client.boutique.Boutons;
 import fr.heraliz.grades.client.boutique.Trace;
 import fr.heraliz.grades.client.boutique.Trace.P;
 import fr.heraliz.grades.client.kit.Echelle;
@@ -24,10 +25,8 @@ import net.minecraftforge.registries.ForgeRegistries;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 
 import static fr.heraliz.grades.client.boutique.Trace.a;
 
@@ -53,7 +52,7 @@ import static fr.heraliz.grades.client.boutique.Trace.a;
 public final class EcranHdv extends Screen {
     private static final int GW = 640, GH = 360;
     private static final int OR = 0xE7C15A, OR_SOMBRE = 0x3A321A, TEXTE = 0xECEEF2, GRIS = 0xA3A9B5, LIGNE = 0x2C313B, CLAIR = 0xD5D8DE,
-            BORD = 0x3E4450, PB_C = 0xA970FF, ROUGE = 0xFF6B6B, VERT = 0x5FD08A, BLEU = 0x6FA8FF, FOND = 0x0E1014, NUIT = 0x07080B, PALE = 0x7E8591;
+            BORD = 0x3E4450, PB_C = 0xA970FF, ROUGE = 0xFF6B6B, VERT = 0x5FD08A, BLEU = 0x6FA8FF, FOND = 0x0E1014, PALE = 0x7E8591;
     private static final int[] RARETE = {0xB9BEC6, 0x5FD08A, 0x5AA9FF, 0xB57BFF, 0xF2B83A, 0xFF5A4E};
     private static final int SANS_RARETE = 0xB9BEC6;
 
@@ -62,8 +61,6 @@ public final class EcranHdv extends Screen {
             ONGLET = Trace.p("bq_mini", 6.5F, 1.33F), LABEL = Trace.p("hv_onglet", 6, 0.9F), PETIT = Trace.p("bq_petit", 6.5F, 0),
             GRAND = Trace.p("bq_bouton", 9, 0), RARE = Trace.p("hv_onglet", 6, 1), BADGE = Trace.p("hv_label", 5, 0), PASTILLE = Trace.p("hv_onglet", 6, 0),
             COMPTE = Trace.p("bq_mini", 6.5F, 0);
-    /** Libellé d'un bouton : le plus espacé qui tient. */
-    private static final P[] BOUTON = {Trace.p("bq_mini", 6.5F, 1.4F), Trace.p("bq_mini", 6.5F, 0.8F), Trace.p("bq_mini", 6.5F, 0.3F), Trace.p("hv_onglet", 6, 0.2F)};
     /** Haut et bas du contenu sous les onglets. */
     private static final float Y0 = 92, Y1 = 316;
 
@@ -99,9 +96,8 @@ public final class EcranHdv extends Screen {
     private long messageA;
     private int ox, oy, sx, sy;
     private final List<Zone> zones = new ArrayList<>();
-    /** Temps réel : trait de l'onglet actif, survol des boutons (un par nom). */
-    private final Anim.Horloge horloge = new Anim.Horloge();
-    private final Map<String, float[]> survols = new HashMap<>();
+    private final Boutons boutons = new Boutons();
+    /** Trait de l'onglet actif : il glisse d'un onglet à l'autre. */
     private float dt, traitX, traitW = -1;
 
     private record Zone(float x, float y, float w, float h, Runnable action) {
@@ -491,9 +487,9 @@ public final class EcranHdv extends Screen {
     public void render(GuiGraphics g, int mx, int my, float pt) {
         sx = mx;
         sy = my;
-        dt = horloge.dt();
+        dt = boutons.avancer();
         zones.clear();
-        voile(g);
+        Trace.voile(g, width, height);
         g.pose().pushPose();
         g.pose().translate(ox, oy, 0);
         Font f = font;
@@ -507,17 +503,8 @@ public final class EcranHdv extends Screen {
         g.pose().popPose();
     }
 
-    private void voile(GuiGraphics g) {
-        Trace.rect(g, 0, 0, width, height, a(NUIT, 170));
-        Trace.gradV(g, 0, 0, width, height * 0.35F, a(0, 80), a(0, 0));
-        Trace.gradV(g, 0, height * 0.65F, width, height, a(0, 0), a(0, 110));
-    }
-
-    /** Survol d'un bouton, de 0 à 1, en temps réel (même rythme à 30 et à 240 images par seconde). */
-    private float chaud(String cle, boolean dessus) {
-        float[] v = survols.computeIfAbsent(cle, k -> new float[1]);
-        v[0] = Anim.lisser(v[0], dessus ? 1F : 0F, dt, 16F);
-        return v[0];
+    private float chaud(String nom, boolean dessus) {
+        return boutons.chaud(nom, dessus);
     }
 
     private void entete(GuiGraphics g, Font f) {
@@ -668,25 +655,9 @@ public final class EcranHdv extends Screen {
         if (actif >= 0 && actif < libelles.length) Trace.bord(g, x + actif * cw, y, cw, h, 1 / 3F, a(OR, 210));
     }
 
-    /** Bouton de la charte : doré et rempli (action principale de l'écran) ou contour ; éteint mais lisible quand il ne peut rien. */
-    private void bouton(GuiGraphics g, Font f, String cle, float x, float y, float w, float h, String s, boolean actif, boolean plein, int c, Runnable r) {
-        float k = chaud(cle, actif && survol(x, y, w, h));
-        if (actif) {
-            Trace.rect(g, x, y, x + w, y + h, plein ? a(c, 50 + 50 * k) : a(k > 0.01F ? c : 0xFFFFFF, 9 + 26 * k));
-            Trace.bord(g, x, y, w, h, 2 / 3F, a(plein ? Trace.mix(c, 0xFFFFFF, 0.3F * k) : Trace.mix(BORD, c, plein ? 1 : 0.55F + 0.45F * k), 200 + 55 * k));
-            zone(x, y, w, h, r);
-        } else {
-            Trace.rect(g, x, y, x + w, y + h, a(0xFFFFFF, 6));
-            Trace.bord(g, x, y, w, h, 1 / 3F, a(BORD, 255));
-        }
-        P p = BOUTON[BOUTON.length - 1];
-        for (P essai : BOUTON) {
-            if (Trace.largeur(f, s, essai) <= w - 8) {
-                p = essai;
-                break;
-            }
-        }
-        Trace.c(g, f, s, x + w / 2, y + h / 2, p, a(actif ? plein ? 0xFFFFFF : Trace.mix(TEXTE, 0xFFFFFF, k) : GRIS, 255), w - 6);
+    private void bouton(GuiGraphics g, Font f, String nom, float x, float y, float w, float h, String s, boolean actif, boolean plein, int c, Runnable r) {
+        boutons.dessiner(g, f, nom, x, y, w, h, s, actif, plein, c, survol(x, y, w, h));
+        if (actif) zone(x, y, w, h, r);
     }
 
     /** Rien à montrer : pictogramme, phrase courte, et le bouton qui mène à l'onglet Vendre. */
