@@ -24,6 +24,13 @@ public final class AmpouleDesign extends DecorDesign {
     static final float HX = 8, HY = 15.8f, HZ = 8, BULB_Y = 5.4f;
 
     private Mesh rose = Mesh.EMPTY, wire = Mesh.EMPTY, bulbOn = Mesh.EMPTY, bulbOff = Mesh.EMPTY;
+    /**
+     * Formes de loin (23/12, audit des a-coups) : a plus de 10 blocs, le fil torsade (deux brins de 0,009 bloc) fait moins
+     * d'un pixel. 223 ampoules autour de la Prison, jusqu'a 63 en vue a la fois, chacune refaite 2 a 20 fois par seconde
+     * (DecorRenderer) : 2 376 sommets et 65 a 100 microsecondes a chaque fois avant, 320 sommets et une dizaine maintenant.
+     */
+    private Mesh wireLoin = Mesh.EMPTY, bulbOnLoin = Mesh.EMPTY, bulbOffLoin = Mesh.EMPTY;
+    private static final float LOIN = 10 * 16;
 
     public AmpouleDesign() {
         super("ampoule_fil", 0xFFD890);
@@ -82,6 +89,26 @@ public final class AmpouleDesign extends DecorDesign {
         }
         bulbOn = on.build();
         bulbOff = off.build();
+
+        MeshBuilder l = new MeshBuilder();
+        l.push().translate(HX, 0, HZ);
+        l.cylinder(0.14f, bottom, top, 4, CABLE, null, null);
+        l.cylinder(0.2f, (top + bottom) / 2 - 0.45f, (top + bottom) / 2 + 0.45f, 4, RUBBER, null, null);
+        l.cylinder(0.52f, BULB_Y + 1.15f, bottom, 6, DARK, DARK, DARK);
+        l.pop();
+        Occlusion.bake(l, 0.2f, 1.4f, 0.4f, Float.NaN);
+        wireLoin = l.build();
+        MeshBuilder onLoin = new MeshBuilder(), offLoin = new MeshBuilder();
+        for (MeshBuilder m : new MeshBuilder[]{onLoin, offLoin}) {
+            m.push().translate(HX, BULB_Y, HZ);
+            m.sphere(1.05f, 8, 6, m == onLoin ? BULB_ON : BULB_OFF);
+            m.push().translate(0, 0.6f, 0);
+            m.cylinder(0.5f, 0, 0.6f, 6, m == onLoin ? BULB_ON : BULB_OFF, null, null);
+            m.pop();
+            m.pop();
+        }
+        bulbOnLoin = onLoin.build();
+        bulbOffLoin = offLoin.build();
     }
 
     @Override
@@ -96,9 +123,11 @@ public final class AmpouleDesign extends DecorDesign {
         float swayX = s.item ? 0 : 2.4f * (float) Math.sin(t * 0.05f + s.seed * 5);
         float swayZ = s.item ? 0 : 1.8f * (float) Math.sin(t * 0.037f + s.seed * 11);
         p.push().translate(HX, HY, HZ).rotX(swayX).rotZ(swayZ).translate(-HX, -HY, -HZ);
-        out.solid(p, wire, 0);
+        float cx = s.camX - HX, cy = s.camY - BULB_Y, cz = s.camZ - HZ;
+        boolean loin = !s.item && cx * cx + cy * cy + cz * cz > LOIN * LOIN;
+        out.solid(p, loin ? wireLoin : wire, 0);
         float lit = v.on ? level(t, s.item) : 0;
-        out.solid(p, lit > 0.05f ? bulbOn : bulbOff, lit > 0.05f ? lit : 0);
+        out.solid(p, lit > 0.05f ? loin ? bulbOnLoin : bulbOn : loin ? bulbOffLoin : bulbOff, lit > 0.05f ? lit : 0);
         if (lit > 0.05f && !s.item) {
             out.billboard(p, Sprite.HALO, HX, BULB_Y, HZ, 4.6f * lit, 0, 0xFFC878, 0.6f * lit);
             out.billboard(p, Sprite.HALO, HX, BULB_Y, HZ, 1.8f * lit, 0, 0xFFF4D8, 0.8f * lit);

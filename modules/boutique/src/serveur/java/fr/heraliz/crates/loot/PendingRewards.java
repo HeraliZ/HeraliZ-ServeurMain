@@ -171,6 +171,20 @@ public class PendingRewards extends SavedData {
         }
     }
 
+    /**
+     * Remise à zéro de la réouverture (23/12, {@link fr.heraliz.crates.api.ClesApi#wipeReouverture}) : les objets qui
+     * attendaient de la place dans l'inventaire de ce joueur partent avec le reste (avant, ils lui étaient rendus à sa
+     * reconnexion, APRÈS la remise à zéro). Les tirages de caisses en cours restent : leur clé (de vote ou achetée) fait
+     * partie de ce qui est gardé pour tous.
+     */
+    public static void oublierObjets(MinecraftServer server, UUID joueur) {
+        PendingRewards a = get(server);
+        ListTag l = a.objets.remove(joueur);
+        if (l == null) return;
+        a.sauverMaintenant(server);
+        fr.heraliz.crates.HeralizCrates.LOGGER.info("[HeralizCrates] remise à zéro : {} objet(s) en attente de {} effacé(s)", l.size(), joueur);
+    }
+
     /** Ajoute une recompense en attente et retourne l'etiquette enregistree (pour la retirer ensuite avec remove). */
     public CompoundTag add(UUID player, CompoundTag reward, CrateType type) {
         CompoundTag t = reward.copy();

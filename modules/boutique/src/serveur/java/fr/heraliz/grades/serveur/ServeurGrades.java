@@ -199,7 +199,6 @@ public final class ServeurGrades implements Partie {
             TabServeur.tick(e.getServer(), false);
             return;
         }
-        if (ticks % 200 == 0) KitsServeur.relireSiChange();
         if (ticks % 120 == 0) LienDiscord.suivre();
         VanishServeur.appliquer(e.getServer());
         // contrôle toutes les 2 s : tout est relu (grade expiré, clan, connexion AuthMe du staff), seul ce qui change part
@@ -219,7 +218,7 @@ public final class ServeurGrades implements Partie {
                         ? net.minecraft.network.chat.Component.translatableWithFallback("message.heraliz_grades.achat_reserve_demarre",
                         "Ton grade %s, qui était en réserve, démarre maintenant.", f.boutique().nom())
                         : net.minecraft.network.chat.Component.translatableWithFallback("message.heraliz_grades.achat_fin",
-                        "Ton grade de la boutique est terminé. Il ne se renouvelle pas tout seul : tu peux le racheter sur le site."));
+                        "Ton grade de la boutique est terminé. Il ne se renouvelle pas tout seul : tu peux le racheter avec /boutique, au spawn."));
             }
         }
         for (ServerPlayer p : srv.getPlayerList().getPlayers()) {

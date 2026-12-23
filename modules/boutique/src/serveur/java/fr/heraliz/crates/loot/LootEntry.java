@@ -75,8 +75,23 @@ public final class LootEntry {
         return it != null && it != Items.AIR && weight > 0 && count > 0;
     }
 
+    /** Objet déjà trouvé pour le texte itemLu (23/12) : l'ouverture d'une grosse caisse demande isValid() des milliers de fois. */
+    @Nullable
+    private String itemLu;
+    @Nullable
+    private Item itemTrouve;
+
     @Nullable
     private Item resolveItem() {
+        if (itemLu != null && itemLu.equals(item)) return itemTrouve;
+        Item it = chercherItem();
+        itemLu = item;
+        itemTrouve = it;
+        return it;
+    }
+
+    @Nullable
+    private Item chercherItem() {
         ResourceLocation rl = ResourceLocation.tryParse(item);
         if (rl == null) return null;
         Item it = ForgeRegistries.ITEMS.getValue(rl);

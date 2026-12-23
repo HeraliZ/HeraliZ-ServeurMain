@@ -259,9 +259,12 @@ public final class LootManager {
     private static void write(Path file, JsonObject o) {
         try {
             Files.createDirectories(file.getParent());
-            try (Writer w = Files.newBufferedWriter(file, StandardCharsets.UTF_8)) {
+            // 23/12 : à côté puis remplacé d'un coup, un arrêt pendant l'écriture ne vide plus un butin changé en jeu
+            Path tmp = file.resolveSibling(file.getFileName() + ".tmp");
+            try (Writer w = Files.newBufferedWriter(tmp, StandardCharsets.UTF_8)) {
                 GSON.toJson(o, w);
             }
+            Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
         } catch (IOException e) {
             HeralizCrates.LOGGER.error("[HeralizCrates] Impossible d'ecrire {}", file, e);
         }

@@ -236,6 +236,13 @@ public final class EchangeServeur {
         Map<UUID, Demande> miennes = DEMANDES.get(p.getUUID());
         Demande sa = miennes == null ? null : miennes.get(cible.getUUID());
         if (sa != null && sa.expire() > System.currentTimeMillis()) return accepter(p, cible);
+        // 23/12 : une demande encore en attente n'est pas renvoyée (avant : une ligne de plus dans le chat de l'autre à chaque
+        // /trade répété, sans limite)
+        Map<UUID, Demande> recues = DEMANDES.get(cible.getUUID());
+        Demande mienne = recues == null ? null : recues.get(p.getUUID());
+        if (mienne != null && mienne.expire() > System.currentTimeMillis()) {
+            return refuse(p, msg("attend", "Ta demande à %s attend encore sa réponse (60 s au plus).", cible.getDisplayName()));
+        }
         DEMANDES.computeIfAbsent(cible.getUUID(), k -> new HashMap<>()).put(p.getUUID(), new Demande(p.getUUID(), System.currentTimeMillis() + DEMANDE_MS));
         String nom = p.getGameProfile().getName();
         MutableComponent oui = Component.literal("[").append(msg("accepter", "Accepter")).append("]").withStyle(s -> s.withColor(ChatFormatting.GREEN).withBold(true)

@@ -17,7 +17,12 @@ import java.util.Deque;
 public final class MeshBuilder {
     private static final float PI = (float) Math.PI;
 
-    private float[] data = new float[Mesh.STRIDE * 2048];
+    /**
+     * Capacite de depart modeste, elle double au besoin (23/12, comme dans les caisses) : les ecrans des machines a sous
+     * refont jusqu'a dix maillages a chaque image ; a 90 Ko de depart chacun, une seule machine creait 0,5 a 0,9 Mo de memoire
+     * par image (a-coups du ramasse-miettes) et passait le plus clair de son temps a la remplir de zeros.
+     */
+    private float[] data = new float[Mesh.STRIDE * 64];
     private int size;
     private Matrix4f mat = new Matrix4f();
     private final Matrix3f nmat = new Matrix3f();

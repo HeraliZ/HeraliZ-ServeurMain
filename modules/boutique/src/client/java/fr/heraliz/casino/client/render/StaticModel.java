@@ -91,8 +91,13 @@ public final class StaticModel {
         }
     }
 
+    /**
+     * Sommets prepares avant leur envoi a la carte graphique. 23/12 : petit au depart, il double tout seul quand il faut
+     * (avant : 147 Ko d'un coup, trois fois par machine ou decor vu de loin, meme sans rien d'anime ; des dizaines de Mo
+     * repris d'un coup en tournant la tete vers le casino).
+     */
     private static final class Acc {
-        float[] d = new float[9 * 4096];
+        float[] d = new float[9 * 64];
         int size, n;
 
         void put(float x, float y, float z, float u, float v, float r, float g, float b, float a) {

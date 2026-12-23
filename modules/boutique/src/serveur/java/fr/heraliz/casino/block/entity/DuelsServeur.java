@@ -23,6 +23,7 @@ import static fr.heraliz.casino.block.entity.DuelBlockEntity.IDLE;
 import static fr.heraliz.casino.block.entity.DuelBlockEntity.OPEN;
 import static fr.heraliz.casino.block.entity.DuelBlockEntity.PLAYING;
 import static fr.heraliz.casino.block.entity.DuelBlockEntity.SHOW_TICKS;
+import static fr.heraliz.casino.block.entity.DuelBlockEntity.VOID;
 import static fr.heraliz.casino.block.entity.DuelBlockEntity.WIN_A;
 import static fr.heraliz.casino.block.entity.DuelBlockEntity.WIN_B;
 
@@ -61,7 +62,11 @@ public final class DuelsServeur {
     }
 
     // =================================================================== verrou et forfait
-    /** Toutes les secondes pendant la partie : un joueur qui a quitte la table depuis 10 s perd par forfait. */
+    /**
+     * Toutes les secondes pendant la partie : un joueur qui a quitte la table depuis 10 s perd par forfait. Les deux absents
+     * depuis 10 s (23/12 : redemarrage en plein duel, les deux partis ensemble) : duel annule, chacun reprend sa mise ; avant,
+     * le premier cote etait juge d'abord et l'autre touchait tout le pot sans etre la non plus.
+     */
     private static void checkPresence(DuelBlockEntity be, ServerLevel level) {
         BlockPos worldPosition = be.getBlockPos();
         double cx = worldPosition.getX() + 0.5, cy = worldPosition.getY(), cz = worldPosition.getZ() + 0.5;
@@ -70,6 +75,12 @@ public final class DuelsServeur {
             ServerPlayer sp = be.player(be.player(side));
             boolean here = sp != null && sp.isAlive() && sp.level() == level && sp.distanceToSqr(cx, cy, cz) < 12 * 12;
             be.absent[side] = here ? 0 : be.absent[side] + 20;
+        }
+        if (be.absent[1] >= FORFEIT_TICKS && be.absent[2] >= FORFEIT_TICKS) {
+            be.finish(level, VOID);
+            return;
+        }
+        for (int side = 1; side <= 2; side++) {
             if (be.absent[side] >= FORFEIT_TICKS) {
                 int stay = 3 - side;
                 Component msg = Component.translatable("message.heralizcasino.duel.forfeit", be.name(side), be.name(stay)).withStyle(ChatFormatting.GOLD);

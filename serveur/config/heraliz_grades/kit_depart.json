@@ -1,5 +1,5 @@
 {
-  "_note": "Kit de départ (mod heraliz-grades, KitDepart) : donné UNE seule fois à chaque nouveau joueur, à son arrivée au spawn après la cinématique (marque heraliz_kit_depart, effacée par /wipe). Relu au démarrage du serveur. Objets : item (identifiant), nombre (1 à 64), nbt (facultatif). Inventaire plein : le reste tombe à ses pieds. Nourriture toujours avec FoodState:0 (bonne) : sans état, le jeu en tire un au hasard (une fois sur trois pourrie).",
+  "_note": "Kit de départ (mod heraliz-grades, KitDepart) : donné UNE seule fois à chaque nouveau joueur, à son arrivée au spawn après la cinématique (marque heraliz_kit_depart, effacée par /wipe). Relu au démarrage du serveur. Objets : item (identifiant), nombre (1 à 64), nbt (facultatif). Inventaire plein : le reste attend une place libre (jamais au sol). Nourriture toujours avec FoodState:0 (bonne) : sans état, le jeu en tire un au hasard (une fois sur trois pourrie).",
   "actif": true,
   "objets": [
     {

@@ -29,7 +29,8 @@ import java.util.List;
  * Kit de départ (Grades 2.4.1, 23/10, choix du propriétaire) : donné UNE seule fois à chaque nouveau joueur, à son
  * arrivée au spawn après la cinématique (marque {@code heraliz_cinematique_finie} d'Utils) ; marque à nous
  * {@value #MARQUE} dans les données persistantes (effacée par /wipe de HeraliZ Quêtes). Contenu :
- * {@code config/heraliz_grades/kit_depart.json}, relu au démarrage. Inventaire plein : le reste tombe à ses pieds.
+ * {@code config/heraliz_grades/kit_depart.json}, relu au démarrage. Inventaire plein : le reste attend une place libre
+ * ({@link fr.heraliz.crates.loot.PendingRewards}), jamais au sol.
  * Pas en créatif ni en spectateur. Fil serveur.
  */
 final class KitDepart {
