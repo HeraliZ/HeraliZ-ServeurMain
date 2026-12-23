@@ -97,19 +97,30 @@ final class Gardien {
         FICHIERS.execute(() -> ecrireDefi(defi));
     }
 
+    /**
+     * Trois essais (audit du 23/12) : un antivirus peut tenir le fichier un instant. Avant, un seul : le défi suivant
+     * n'arrive qu'une minute plus tard, une grande partie du temps laissé au launcher pour prouver qu'il veille.
+     */
     private static void ecrireDefi(String defi) {
-        try {
-            Path d = dossier();
-            Files.createDirectories(d);
-            Path tmp = d.resolve("gardien-defi.txt.tmp");
-            Files.writeString(tmp, defi + "\n", StandardCharsets.UTF_8);
+        for (int essai = 0; essai < 3; essai++) {
             try {
-                Files.move(tmp, d.resolve("gardien-defi.txt"), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
-            } catch (AtomicMoveNotSupportedException e) {
-                Files.move(tmp, d.resolve("gardien-defi.txt"), StandardCopyOption.REPLACE_EXISTING);
+                Path d = dossier();
+                Files.createDirectories(d);
+                Path tmp = d.resolve("gardien-defi.txt.tmp");
+                Files.writeString(tmp, defi + "\n", StandardCharsets.UTF_8);
+                try {
+                    Files.move(tmp, d.resolve("gardien-defi.txt"), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+                } catch (AtomicMoveNotSupportedException e) {
+                    Files.move(tmp, d.resolve("gardien-defi.txt"), StandardCopyOption.REPLACE_EXISTING);
+                }
+                return;
+            } catch (Exception e) {
+                try {
+                    Thread.sleep(700L);
+                } catch (InterruptedException fin) {
+                    return;
+                }
             }
-        } catch (Exception ignore) {
-            // fichier verrouillé (antivirus) : le prochain défi, une minute plus tard, réessaie
         }
     }
 

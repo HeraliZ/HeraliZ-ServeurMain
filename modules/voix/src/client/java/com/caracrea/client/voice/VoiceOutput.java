@@ -65,6 +65,11 @@ abstract class VoiceOutput {
 
     abstract void close();
 
+    /** The sound device is gone (headset unplugged): the output must be opened again. Asked every frame. */
+    boolean lost() {
+        return false;
+    }
+
     abstract String describe();
 
     /** The best output that opens: 3D, then stereo, then silent (always silent in test runs: no real device). */
@@ -117,10 +122,14 @@ abstract class VoiceOutput {
         /** Buffers queued per voice before it starts (40 ms), and at most (drift guard). */
         private static final int START = 2;
         private static final int MAX_QUEUED = 8;
+        /** ALC_EXT_disconnect: 0 once the device is gone. */
+        private static final int ALC_CONNECTED = 0x313;
 
         private final long device;
         private final long context;
         private final boolean hrtf;
+        private final boolean tellsLost;
+        private int frames;
         private final Map<UUID, Source> sources = new HashMap<>();
         private final ShortBuffer data = BufferUtils.createShortBuffer(VoiceCodec.FRAME);
         private final Clock clock = new Clock();
@@ -129,6 +138,13 @@ abstract class VoiceOutput {
             this.device = device;
             this.context = context;
             this.hrtf = hrtf;
+            tellsLost = ALC10.alcIsExtensionPresent(device, "ALC_EXT_disconnect");
+        }
+
+        /** Every 3 s only: enough to follow a headset, and a device lost right after opening is not reopened in a loop. */
+        @Override
+        boolean lost() {
+            return tellsLost && ++frames % 150 == 0 && ALC10.alcGetInteger(device, ALC_CONNECTED) == ALC10.ALC_FALSE;
         }
 
         static OpenAl open(String name, boolean hrtf) {

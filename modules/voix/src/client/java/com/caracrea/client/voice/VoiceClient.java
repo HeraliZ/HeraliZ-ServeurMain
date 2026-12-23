@@ -109,6 +109,9 @@ public final class VoiceClient {
     /** Voice number (in the voice packets) to player. */
     private static volatile UUID[] byVoiceId = new UUID[0];
     private static Microphone microphone;
+    /** The game opened its sound again since the last tick, and when ours last followed. */
+    private static volatile boolean soundReloaded;
+    private static long followedAt;
     private static volatile boolean testing;
     private static long testingSince;
     private static boolean transportForced;
@@ -463,6 +466,14 @@ public final class VoiceClient {
         return testing;
     }
 
+    /**
+     * The game opened its sound again: headset unplugged or plugged back in, other default device (or a resource reload).
+     * The voices must follow, or they stay silent until the player reconnects (23/12).
+     */
+    public static void soundReloaded() {
+        soundReloaded = true;
+    }
+
     public static void testSound() {
         VoicePlayback current = playback;
         if (current != null) {
@@ -589,6 +600,17 @@ public final class VoiceClient {
                 // Nothing to mute, nobody to hear or to talk to.
             }
             return;
+        }
+        // At most every 3 s: without any sound device left, the game opens its own again at every tick.
+        if (soundReloaded && System.currentTimeMillis() - followedAt > 3000) {
+            soundReloaded = false;
+            followedAt = System.currentTimeMillis();
+            if (playback != null) {
+                playback.reopen();
+            }
+            if (microphone != null) {
+                microphone.retry();
+            }
         }
         if (playback == null) {
             playback = new VoicePlayback();

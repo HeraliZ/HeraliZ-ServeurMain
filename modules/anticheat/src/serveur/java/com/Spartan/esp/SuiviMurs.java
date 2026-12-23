@@ -74,8 +74,8 @@ final class SuiviMurs {
     }
 
     /**
-     * Début de la boucle des paires (chaque tick) : vrai si ce tick échantillonne. Les réglages sont relus à chaque
-     * échantillonnage (fichier rechargé à chaud par Forge).
+     * Début de la boucle des paires (chaque tick) : vrai si ce tick échantillonne. Les réglages sont lus à chaque
+     * échantillonnage ({@code /recharger anticheat} les change sans redémarrer).
      */
     static boolean debut(long tick) {
         if (tick % periode != 0) {

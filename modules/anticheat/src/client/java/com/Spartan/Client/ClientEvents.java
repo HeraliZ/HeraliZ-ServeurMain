@@ -38,6 +38,8 @@ public class ClientEvents {
 
     private static boolean wasConnected = false;
     private static boolean launchSent = false;
+    /** Identifiant de la carte mère envoyé pour cette connexion (lu sur un fil à part, voir ComponentInfo). */
+    private static boolean uuidEnvoye = false;
     private static boolean threadsReported = false;
     /** Packs de ressources actifs envoyés au serveur (19/11 : renvoyés quand ils changent en cours de partie). */
     private static java.util.List<String> packsEnvoyes = java.util.List.of();
@@ -50,6 +52,7 @@ public class ClientEvents {
         }
         // Empreinte du dossier mods calculée en arrière-plan dès l'écran titre.
         ModsHasher.startIfNeeded(FMLPaths.MODSDIR.get());
+        ComponentInfo.demarrer(); // de même pour l'identifiant de la carte mère
 
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.level == null || minecraft.player == null) {
@@ -64,13 +67,14 @@ public class ClientEvents {
         if (!wasConnected) {
             wasConnected = true;
             launchSent = false;
+            uuidEnvoye = false;
             threadsReported = false;
             ticks = 0;
             ModMessages.sendToServer(new BuildPacket(Fingerprint.buildId()));
             packsEnvoyes = ResourcePackUtil.getActiveResourcePacks();
             ModMessages.sendToServer(new ResourcePackPacket(packsEnvoyes));
             ModMessages.sendToServer(new ModsPacket(ModUtils.getActiveMods()));
-            ModMessages.sendToServer(new TestPacket(ComponentInfo.getSystemUUID()));
+            envoyerUuid();
             ModMessages.sendToServer(new TestPacket(ComponentInfo.getHWID()));
             reportJavaAgents();
             // 08/11 : veille légère (fil à part, toutes les 3 s) ; un changement suspect = contrôle complet immédiat
@@ -90,6 +94,8 @@ public class ClientEvents {
                 ModMessages.sendToServer(new ClientReportPacket("jvm", jvm));
             }
         }
+
+        envoyerUuid(); // pas encore lu à la connexion (Windows lent) : envoyé dès qu'il est prêt
 
         // Jeton du launcher + empreinte réelle des mods, dès que l'empreinte est prête.
         if (!launchSent) {
@@ -112,6 +118,18 @@ public class ClientEvents {
                 packsEnvoyes = packs;
                 ModMessages.sendToServer(new ResourcePackPacket(packs));
             }
+        }
+    }
+
+    /** Identifiant de la carte mère : envoyé une fois par connexion, dès qu'il est lu. */
+    private static void envoyerUuid() {
+        if (uuidEnvoye) {
+            return;
+        }
+        String uuid = ComponentInfo.uuidSiPret();
+        if (uuid != null) {
+            uuidEnvoye = true;
+            ModMessages.sendToServer(new TestPacket(uuid));
         }
     }
 

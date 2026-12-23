@@ -1,12 +1,47 @@
 package com.Spartan.Utils;
 
+import com.Spartan.Spartan;
 import java.security.MessageDigest;
 import oshi.SystemInfo;
 import oshi.hardware.ComputerSystem;
 import oshi.hardware.HardwareAbstractionLayer;
 
 public class ComponentInfo {
-    public static String getSystemUUID() {
+    /** Identifiant de la carte mère, lu une seule fois ; null tant qu'il n'est pas prêt. */
+    private static volatile String uuid;
+    private static boolean demarre;
+
+    /**
+     * Lit l'identifiant de la carte mère sur un fil à part, dès l'écran titre (audit du 23/12). Avant, il était relu à
+     * chaque connexion sur le fil du jeu, sans protection : cette lecture passe par un service de Windows (WMI), sans
+     * limite de temps. Service lent ou bloqué : jeu figé, jeton du launcher envoyé trop tard, joueur honnête refusé ;
+     * bibliothèque retenue par un antivirus : jeu fermé à chaque connexion.
+     */
+    public static void demarrer() {
+        if (demarre) {
+            return;
+        }
+        demarre = true;
+        Thread t = new Thread(() -> {
+            String lu;
+            try {
+                lu = getSystemUUID();
+            } catch (Throwable e) {
+                Spartan.LOGGER.warn("[Spartan] Identifiant de la carte mère illisible : {}", e.toString());
+                lu = null;
+            }
+            uuid = lu == null || lu.isBlank() ? "unknown" : lu;
+        }, "Spartan-materiel");
+        t.setDaemon(true);
+        t.start();
+    }
+
+    /** L'identifiant de la carte mère (« unknown » : illisible, ignoré par le serveur), ou null s'il n'est pas encore lu. */
+    public static String uuidSiPret() {
+        return uuid;
+    }
+
+    private static String getSystemUUID() {
         SystemInfo si = new SystemInfo();
         HardwareAbstractionLayer hal = si.getHardware();
         ComputerSystem cs = hal.getComputerSystem();

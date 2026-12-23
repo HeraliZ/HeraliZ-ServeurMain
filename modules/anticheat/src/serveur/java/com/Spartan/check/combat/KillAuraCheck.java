@@ -9,6 +9,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -42,6 +43,12 @@ public class KillAuraCheck extends CombatCheck {
     @Override
     public void onAttack(ServerPlayer p, Entity target) {
         if (!SpartanConfig.CHECK_KILLAURA.get() || p.isSpectator()) {
+            return;
+        }
+        // HeraliZ (23/12, audit) : seulement les corps vivants. Un arbre de la récolte fait 9 à 12 m de haut : son centre est
+        // à 5 ou 6 m, et un joueur honnête collé au tronc qui regarde l'entaille était compté « hors du regard » (coups
+        // bloqués 3 s, alertes au staff). Un arbre ou une pierre ne se défend pas : rien à tricher ici
+        if (!(target instanceof LivingEntity)) {
             return;
         }
         AABB box = target.getBoundingBox();

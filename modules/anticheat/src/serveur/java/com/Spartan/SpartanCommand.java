@@ -4,6 +4,7 @@ import com.Spartan.check.Check;
 import com.Spartan.check.CheckManager;
 import com.Spartan.check.Mitigation;
 import com.Spartan.check.movement.MovementEngine;
+import com.Spartan.config.SpartanConfig;
 import com.Spartan.esp.VisibilityEngine;
 import com.Spartan.integrity.ChallengeManager;
 import com.Spartan.integrity.LauncherGate;
@@ -30,7 +31,7 @@ import net.minecraft.server.level.ServerPlayer;
  *   /spartan report <joueur> indices du dernier contrôle d'intégrité
  *   /spartan suspects        joueurs en ligne dont le dernier contrôle est suspect
  *   /spartan reference learn|add <joueur> | info | clear   client de référence (op 3)
- *   /recharger anticheat        relit config/spartan/officiel.json (modpack officiel, op 3)
+ *   /recharger anticheat     relit config/spartan-common.toml (les réglages) et config/spartan/officiel.json (op 4)
  *   /spartan esp [joueur]    anti-ESP : coût et activité, ou ce que ce joueur reçoit des autres
  * Outils d'essai retirés du serveur en jeu (audit du 02/11, point 36) : esp bench, selfscan, discordtest. L'état des
  * webhooks Discord est écrit au démarrage (journal, alerts.log et fil « Informations du staff »).
@@ -41,16 +42,17 @@ public class SpartanCommand {
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         // 02/11 (audit point 36) : plus de « /spartan officiel » ; /recharger (noyau) relit config/spartan/officiel.json
-        // (/recharger anticheat). Par réflexion : Spartan ne dépend pas du noyau.
+        // (/recharger anticheat). Par réflexion : Spartan ne dépend pas du noyau. 23/12 : et les réglages, seul moyen de
+        // couper une règle sans redémarrer (voir SpartanConfig.relire).
         try {
             Class.forName("fr.heraliz.noyau.api.Rechargements").getMethod("ajouter", String.class, java.util.function.ToIntFunction.class)
                     .invoke(null, "anticheat", (java.util.function.ToIntFunction<CommandSourceStack>) src -> {
                         String resume = ScanManager.reloadOfficial();
                         src.sendSuccess(() -> Component.literal("Modpack officiel relu : " + resume).withStyle(ChatFormatting.AQUA), true);
-                        return 1;
+                        return relireReglages(src);
                     });
         } catch (ReflectiveOperationException | LinkageError e) {
-            // sans le noyau : officiel.json ne se relit qu'au redémarrage
+            // sans le noyau : les réglages et officiel.json ne se relisent qu'au redémarrage
         }
         dispatcher.register(Commands.literal("spartan")
                 .requires(src -> src.hasPermission(2))
@@ -171,6 +173,20 @@ public class SpartanCommand {
                                     }
                                     return 1;
                                 }))));
+    }
+
+    /** Relit les réglages (config/spartan-common.toml) et dit ce qui a changé ; 0 si le fichier est refusé. */
+    private static int relireReglages(CommandSourceStack src) {
+        List<String> changes;
+        try {
+            changes = SpartanConfig.relire();
+        } catch (IllegalStateException e) {
+            src.sendFailure(Component.literal("Réglages de l'anticheat inchangés : " + e.getMessage()));
+            return 0;
+        }
+        String texte = changes.isEmpty() ? "aucun changement" : String.join(", ", changes);
+        src.sendSuccess(() -> Component.literal("Réglages de l'anticheat relus : " + texte).withStyle(ChatFormatting.AQUA), true);
+        return 1;
     }
 
     /** Apprend (ou complète) le client de référence depuis le jeu d'un joueur DE CONFIANCE. */

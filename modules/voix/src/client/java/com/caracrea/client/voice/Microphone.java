@@ -39,6 +39,10 @@ final class Microphone {
     private static final float[] RATES = {48_000, 44_100, 32_000, 24_000, 16_000};
     /** Voice activation keeps sending this many frames after the voice drops (end of words). */
     private static final int HANGOVER = 20;
+    /** Without a microphone (none, or unplugged while playing), another try this often. */
+    private static final long RETRY_NS = 10_000_000_000L;
+    /** ALC_EXT_disconnect: 0 once the device is gone. */
+    private static final int ALC_CONNECTED = 0x313;
 
     private final String device;
     private final Thread thread;
@@ -51,7 +55,7 @@ final class Microphone {
     volatile boolean transmitting;
     /** Whether the latest frame held a voice, as automatic activation sees it. */
     volatile boolean detected;
-    /** Set when no microphone could be opened. */
+    /** Set while no microphone works: none could be opened, or it was unplugged. */
     volatile boolean unavailable;
     volatile String kind = "";
 
@@ -65,6 +69,11 @@ final class Microphone {
 
     void stop() {
         running = false;
+        LockSupport.unpark(thread);
+    }
+
+    /** The game's sound devices changed: without a microphone, tries again now. A working one is left alone. */
+    void retry() {
         LockSupport.unpark(thread);
     }
 
@@ -126,21 +135,38 @@ final class Microphone {
         return opened;
     }
 
+    /** Opens the microphone, and opens it again when it comes back (23/12: unplugged once, it stayed silent until reconnecting). */
     private void run() {
-        Source opened;
-        try {
-            opened = open();
-        } catch (RuntimeException | LinkageError e) {
-            opened = null;
+        boolean told = false;
+        while (running) {
+            Source opened;
+            try {
+                opened = open();
+            } catch (RuntimeException | LinkageError e) {
+                opened = null;
+            }
+            if (opened == null) {
+                if (!told) {
+                    told = true;
+                    CaraCrea.LOGGER.warn("Voice chat: no microphone could be opened{}", device.isEmpty() ? "" : " (" + device + ")");
+                }
+            } else {
+                told = false;
+                source = opened;
+                kind = opened.kind();
+                CaraCrea.LOGGER.info("Voice chat: microphone through {}", kind);
+                if (!capture(opened)) {
+                    return;
+                }
+                CaraCrea.LOGGER.warn("Voice chat: microphone lost (unplugged?)");
+            }
+            unavailable = true; // also stops a microphone test in progress
+            LockSupport.parkNanos(RETRY_NS);
         }
-        if (opened == null) {
-            unavailable = true;
-            CaraCrea.LOGGER.warn("Voice chat: no microphone could be opened{}", device.isEmpty() ? "" : " (" + device + ")");
-            return;
-        }
-        source = opened;
-        kind = opened.kind();
-        CaraCrea.LOGGER.info("Voice chat: microphone through {}", kind);
+    }
+
+    /** Reads, measures and sends until stopped; true when the microphone was lost, and is worth another try. */
+    private boolean capture(Source opened) {
         short[] frame = new short[FRAME];
         byte[] packet = new byte[VoiceCodec.MAX_PACKET];
         VoiceClient.Settings first = VoiceClient.settings();
@@ -152,6 +178,7 @@ final class Microphone {
         boolean wasSent = false;
         try {
             while (running && opened.read(frame)) {
+                unavailable = false;
                 int number = sequence++;
                 VoiceClient.Settings settings = VoiceClient.settings();
                 float gain = settings.micGain();
@@ -217,9 +244,11 @@ final class Microphone {
                 wasSent = send;
                 transmitting = send;
             }
+            return running;
         } catch (RuntimeException e) {
             unavailable = true; // also stops a microphone test in progress
             CaraCrea.LOGGER.error("Voice chat: microphone stopped", e);
+            return false;
         } finally {
             transmitting = false;
             opened.close();
@@ -266,6 +295,7 @@ final class Microphone {
 
         @Override
         public boolean read(short[] frame) {
+            long since = System.nanoTime();
             while (running) {
                 int available = ALC10.alcGetInteger(handle, ALC11.ALC_CAPTURE_SAMPLES);
                 if (ALC10.alcGetError(handle) != ALC10.ALC_NO_ERROR) {
@@ -279,6 +309,11 @@ final class Microphone {
                     }
                     ALC11.alcCaptureSamples(handle, frame, FRAME);
                     return true;
+                }
+                // A frame takes 20 ms. Nothing for half a second: an unplugged device gives no error, only no sound.
+                if (System.nanoTime() - since > 500_000_000L && ALC10.alcGetInteger(handle, ALC_CONNECTED) == ALC10.ALC_FALSE
+                        && ALC10.alcGetError(handle) == ALC10.ALC_NO_ERROR) {
+                    return false;
                 }
                 // 48 samples per millisecond: sleep about until the frame is complete.
                 long ms = Math.max(1, Math.min(5, (FRAME - available) / 48 - 1));

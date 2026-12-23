@@ -4,6 +4,9 @@
 # SPARTAN_DISCORD_SANCTIONS, et par la clé lue sur la VM du site, qui signe les jetons pour le compte connecté au
 # launcher (vide si absent). Pour refaire ce fichier après l'ajout d'un réglage :
 # fabriquer Spartan, puis partir de mods/spartan/build/config-modele/spartan-common.toml.
+# Urgence (23/12) : changer un réglage dans ce fichier sur le Ptero, puis « recharger anticheat » dans la console (ou
+# /recharger anticheat, op 4) : pris tout de suite, sans redémarrer. Sans cette commande, il ne compte qu'au redémarrage.
+# Le recopier ensuite dans le dépôt, sinon la prochaine mise en ligne remet l'ancien.
 
 
 #Anti-duplication : chaque objet de valeur non empilable reçoit un numéro unique invisible ; si le même
@@ -231,8 +234,10 @@
 [integrity]
 	#Délai (secondes) pour recevoir les infos du client. Un client chargé de 100 mods peut
 	#rester figé longtemps juste après la connexion : ne pas descendre trop bas.
+	#HeraliZ (23/12) : 60 au lieu de 15 (un PC lent figé plus de 15 s à l'arrivée lisait à tort « lancez le jeu depuis le
+	#launcher »). Avant le jeton et le /login, ni chat, ni commande, ni paquet de mod ne passe : risque faible.
 	#Range: 10 ~ 600
-	handshakeTimeoutSeconds = 15
+	handshakeTimeoutSeconds = 60
 	#Intervalle minimum entre deux défis (secondes).
 	#Range: 10 ~ 3600
 	challengeMinSeconds = 60
@@ -284,7 +289,7 @@
 	#protections du launcher, Spartan d'une autre version ou modifié (défi faux), infos ou contrôles jamais
 	#envoyés, classe d'un cheat connu. Les indices devinés (overlays, threads, DLL, programmes ouverts) restent
 	#des ALERTES. Le joueur lit seulement « relance le jeu depuis le launcher » ; le staff reçoit la raison.
-	#false : tout redevient une alerte (en cas de refus à tort, à couper ici sans redémarrer).
+	#false : tout redevient une alerte (refus à tort : à couper ici, puis /recharger anticheat, sans redémarrer).
 	strictOfficial = true
 	#Le client signale des traces d'injection (agents Java, threads anonymes).
 	#Best-effort : un client modifié peut ne rien signaler.
@@ -493,7 +498,7 @@
 	#launcher donne une alerte.
 	#HeraliZ (03/11) : "refuser" (demande du propriétaire : bloquer un launcher modifié ou imité). Le launcher 1.16.1
 	#est publié ; un ancien launcher officiel lit « ton launcher n'est pas à jour : ferme-le et rouvre-le ». En cas de
-	#souci (beaucoup de joueurs Mac ou .deb pas encore à jour), repasser à "alerte" ici, sans redémarrer.
+	#souci (beaucoup de joueurs Mac ou .deb pas encore à jour), repasser à "alerte" ici, puis /recharger anticheat.
 	#Allowed Values: noter, alerte, refuser
 	ancienLauncher = "refuser"
 	#Défi du Gardien renouvelé toutes les N secondes : un rapport n'est « frais » que s'il porte le dernier ou
@@ -508,13 +513,14 @@
 	#ouvert) ; "alerte" : alerte « Gardien » seulement. Après cette première preuve, un launcher qui se tait reste
 	#une alerte « Gardien muet » (jamais d'expulsion en pleine partie : une déconnexion en combat tue).
 	#HeraliZ (03/11) : en cas de refus à tort (alertes « Launcher … aucun rapport signé » chez des joueurs honnêtes),
-	#repasser à "alerte" ici, sans redémarrer.
+	#repasser à "alerte" ici, puis /recharger anticheat.
 	#Allowed Values: alerte, refuser
 	preuveExigee = "refuser"
 	#Délai pour la première preuve du Gardien après le /login (secondes). Un launcher
 	#honnête la donne en 15 à 40 s (un rapport toutes les 10 à 20 s, défi envoyé dès le /login).
+	#HeraliZ (23/12) : 180 au lieu de 120 (PC très lent, ou fichier du défi retenu par un antivirus : jusqu'à 2 minutes).
 	#Range: 45 ~ 600
-	preuveSecondes = 120
+	preuveSecondes = 180
 
 #Injection (03/11, demande du propriétaire) : alerte Discord + EXPULSION directe, même en détection
 #silencieuse et même si strictOfficial est coupé. Seulement les traces CERTAINES d'un code étranger dans le

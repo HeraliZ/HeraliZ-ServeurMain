@@ -1,12 +1,20 @@
 package com.Spartan.config;
 
+import com.electronwill.nightconfig.core.CommentedConfig;
+import com.electronwill.nightconfig.core.UnmodifiableConfig;
+import com.electronwill.nightconfig.core.file.FileNotFoundAction;
+import com.electronwill.nightconfig.toml.TomlFormat;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraftforge.common.ForgeConfigSpec;
+import net.minecraftforge.fml.config.ConfigTracker;
+import net.minecraftforge.fml.config.ModConfig;
 
 /**
  * Configuration de Spartan (fichier config/spartan-common.toml du serveur).
@@ -464,7 +472,7 @@ public class SpartanConfig {
         HANDSHAKE_TIMEOUT = b.comment(
                 "Délai (secondes) pour recevoir les infos du client. Un client chargé de 100 mods peut",
                 "rester figé longtemps juste après la connexion : ne pas descendre trop bas.")
-                .defineInRange("handshakeTimeoutSeconds", 15, 10, 600);
+                .defineInRange("handshakeTimeoutSeconds", 60, 10, 600);
         CHECK_CLIENT_INTEGRITY = b.comment(
                 "Le client signale des traces d'injection (agents Java, threads anonymes).",
                 "Best-effort : un client modifié peut ne rien signaler.")
@@ -490,7 +498,7 @@ public class SpartanConfig {
                 "protections du launcher, Spartan d'une autre version ou modifié (défi faux), infos ou contrôles jamais",
                 "envoyés, classe d'un cheat connu. Les indices devinés (overlays, threads, DLL, programmes ouverts) restent",
                 "des ALERTES. Le joueur lit seulement « relance le jeu depuis le launcher » ; le staff reçoit la raison.",
-                "false : tout redevient une alerte (en cas de refus à tort, à couper ici sans redémarrer).")
+                "false : tout redevient une alerte (refus à tort : à couper ici, puis /recharger anticheat, sans redémarrer).")
                 .define("strictOfficial", true);
         CHECK_CHALLENGE = b.comment(
                 "Défi d'intégrité tournant : à intervalle aléatoire, le client doit prouver que son mod",
@@ -591,7 +599,7 @@ public class SpartanConfig {
                 .defineInList("preuveExigee", "refuser", List.of("alerte", "refuser"));
         GARDIEN_PREUVE_SECONDES = b.comment("Délai pour la première preuve du Gardien après le /login (secondes). Un launcher",
                 "honnête la donne en 15 à 40 s (un rapport toutes les 10 à 20 s, défi envoyé dès le /login).")
-                .defineInRange("preuveSecondes", 120, 45, 600);
+                .defineInRange("preuveSecondes", 180, 45, 600);
         b.pop();
 
         b.comment("Injection (03/11, demande du propriétaire) : alerte Discord + EXPULSION directe, même en détection",
@@ -1208,5 +1216,67 @@ public class SpartanConfig {
     public static String secret(ForgeConfigSpec.ConfigValue<String> v) {
         String s = v.get();
         return s == null || s.isBlank() || s.startsWith("__SPARTAN_") ? "" : s.trim();
+    }
+
+    // ------------------------------------------------------------------ relecture sans redémarrer
+    /** Nom que Forge donne au fichier de ces réglages (identifiant du mod, type COMMON). */
+    private static final String FICHIER = "spartan-common.toml";
+
+    /**
+     * Relit config/spartan-common.toml sans redémarrer : {@code /recharger anticheat} (audit du 23/12). Un fichier changé
+     * n'est pas relu tout seul sur le serveur : ModernFix retient les relectures de Forge ({@code
+     * mixin.bugfix.fix_config_crashes}), avec raison (sans lui, un fichier enregistré depuis le panneau est parfois lu à
+     * moitié, puis remis aux valeurs par défaut). Ici, le fichier est lu à part et contrôlé en entier, puis les réglages
+     * changent d'un seul coup ; à la moindre valeur fausse, manquante ou inconnue, rien ne change. Le fichier n'est jamais
+     * écrit. Fil du serveur.
+     *
+     * @return les réglages qui ont changé, avec leur nouvelle valeur (jamais celle d'un webhook ou d'un secret)
+     * @throws IllegalStateException fichier refusé, avec la raison à montrer au staff
+     */
+    public static List<String> relire() {
+        ModConfig config = ConfigTracker.INSTANCE.fileMap().get(FICHIER);
+        if (config == null || config.getConfigData() == null) {
+            throw new IllegalStateException("réglages pas encore chargés");
+        }
+        CommentedConfig lus;
+        try {
+            lus = TomlFormat.instance().createParser().parse(config.getFullPath(), FileNotFoundAction.THROW_ERROR);
+        } catch (RuntimeException e) {
+            throw new IllegalStateException(FICHIER + " illisible (" + e.getMessage() + ")", e);
+        }
+        List<String> faux = new ArrayList<>();
+        SPEC.correct(lus, (action, chemin, lue, defaut) -> faux.add(String.join(".", chemin)));
+        // le second contrôle : setConfig écrirait tout le fichier, secrets compris, dans le journal s'il restait un défaut
+        if (!faux.isEmpty() || !SPEC.isCorrect(lus)) {
+            throw new IllegalStateException(FICHIER + " : " + faux.size() + " réglage(s) faux, manquant(s) ou inconnu(s) : "
+                    + String.join(", ", faux.subList(0, Math.min(5, faux.size()))) + (faux.size() > 5 ? "…" : ""));
+        }
+        Map<ForgeConfigSpec.ConfigValue<?>, Object> avant = new LinkedHashMap<>();
+        noter(SPEC.getValues(), avant);
+        SPEC.setConfig(lus);
+        List<String> changes = new ArrayList<>();
+        avant.forEach((reglage, ancienne) -> {
+            Object valeur = reglage.get();
+            if (!Objects.equals(ancienne, valeur)) {
+                changes.add(String.join(".", reglage.getPath()) + (montrable(valeur) ? " = " + valeur : " (changé)"));
+            }
+        });
+        return changes;
+    }
+
+    /** Note la valeur en cours de chaque réglage de la table et de ses sous-tables. */
+    private static void noter(UnmodifiableConfig table, Map<ForgeConfigSpec.ConfigValue<?>, Object> valeurs) {
+        for (Object o : table.valueMap().values()) {
+            if (o instanceof ForgeConfigSpec.ConfigValue<?> reglage) {
+                valeurs.put(reglage, reglage.get());
+            } else if (o instanceof UnmodifiableConfig sousTable) {
+                noter(sousTable, valeurs);
+            }
+        }
+    }
+
+    /** Oui/non, nombre ou mot court (« alerte », « refuser ») : ni un secret, ni une longue liste. */
+    private static boolean montrable(Object valeur) {
+        return valeur instanceof Boolean || valeur instanceof Number || valeur instanceof String s && s.matches("[a-z]{1,12}");
     }
 }
