@@ -87,7 +87,7 @@ class Point14Test {
         // joueur honnête : transactions à 60 ms, keepalive à 40 ms ; puis un gel de 10 s (les deux le voient)
         for (int s = 0; s < 300; s++) {
             boolean gel = s >= 100 && s < 110;
-            l.pong((gel ? 10_000 : 60) * 1_000_000L);
+            l.pong((gel ? 10_000 : 60) * 1_000_000L, s * 1_000_000_000L);
             if (s % 15 == 0) {
                 int mesure = s == 105 ? 10_000 : 40;
                 lissee = (lissee * 3 + mesure) / 4;
@@ -99,7 +99,7 @@ class Point14Test {
         int lf = 40;
         int max = 0;
         for (int s = 0; s < 120; s++) {
-            f.pong(60 * 1_000_000L);
+            f.pong(60 * 1_000_000L, s * 1_000_000_000L);
             if (s % 15 == 0 && s > 0) {
                 lf = (lf * 3 + 840) / 4;
             }
@@ -112,15 +112,40 @@ class Point14Test {
         assertEquals(40, l.effective(40));
     }
 
-    @Test
-    void pingConnuDesLaPremiereSeconde() {
-        LatenceSuivi l = new LatenceSuivi();
-        assertEquals(0, l.plusPetite(), "rien reçu");
-        // le monde se charge : premières réponses très en retard, puis le vrai ping (120 ms, plus l'attente de l'image)
-        for (int rtt : new int[]{2400, 900, 131, 122, 127, 640, 124}) {
-            l.pong(rtt * 1_000_000L);
+    /** Une réponse par tick pendant {@code secondes}, aller-retour {@code rtt} ms, plus l'attente de l'image (0 à 15 ms). */
+    private static long reponses(LatenceSuivi l, long t, double secondes, int rtt) {
+        for (int k = 0; k < secondes * 20; k++) {
+            t += 50_000_000L;
+            l.pong((rtt + k * 7 % 16) * 1_000_000L, t);
         }
-        assertEquals(122, l.plusPetite());
+        return t;
+    }
+
+    @Test
+    void pingDuTireurJusteDesLaPremiereSecondeEtMalgreUnGel() {
+        LatenceSuivi l = new LatenceSuivi();
+        assertEquals(0, l.recente(), "rien reçu");
+        long t = -5_000_000_000L; // System.nanoTime peut être négatif
+        // le monde se charge : premières réponses très en retard, puis le vrai ping
+        for (int rtt : new int[]{2400, 900, 131, 122, 127, 640, 124}) {
+            l.pong(rtt * 1_000_000L, t += 50_000_000L);
+        }
+        assertEquals(122, l.recente());
+        t = reponses(l, t, 3, 60);
+        assertEquals(60, l.recente());
+        // gel d'une seconde et demie : les 30 réponses arrivent d'un coup, la plus vieille avec 1,5 s de retard
+        t += 1_500_000_000L;
+        for (int k = 30; k > 0; k--) {
+            l.pong((60 + 50L * k) * 1_000_000L, t);
+        }
+        assertTrue(l.recente() <= 110, "gel : " + l.recente());
+        t = reponses(l, t, 0.5, 60);
+        assertEquals(60, l.recente(), "une demi-seconde après le gel");
+        // le ping change pour de bon : suivi en deux secondes, dans les deux sens
+        t = reponses(l, t, 2.1, 150);
+        assertEquals(150, l.recente(), "ping plus grand");
+        reponses(l, t, 0.1, 40);
+        assertEquals(40, l.recente(), "ping plus petit : tout de suite");
     }
 
     @Test

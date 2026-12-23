@@ -27,8 +27,9 @@ import net.minecraft.world.level.Level;
  * puis attente du tick suivant du serveur. La pose (debout, accroupi, couché), que le jeu montre tout de suite, est celle
  * d'il y a « ping + {@value #RETARD_POSE_MS} ms ». Le vol de la balle est suivi à l'intérieur du tick ({@code fraction}).
  * <p>
- * Ping : jamais plus que {@code ServerHitboxLatencyMaxSaveMs}, et la mesure de Spartan contre le faux lag
- * ({@code LatenceCheck.pourRecul}, branchée par HistoriqueCorpsServeur). Passagers du train : TaCZ et BallesTrain, comme avant.
+ * Ping : celui que Spartan mesure à chaque tick, pas la moyenne lente de Minecraft ({@code LatenceCheck.pourRecul}, branchée par
+ * HistoriqueCorpsServeur), jamais plus que {@code ServerHitboxLatencyMaxSaveMs}. Passagers du train : TaCZ et BallesTrain, comme
+ * avant.
  * <p>
  * Coût : par joueur et par tick, une recherche et sept nombres écrits dans des tableaux (aucun objet créé), ~5 à 10 µs par
  * tick à 150 joueurs. Fil du serveur seulement.
@@ -137,8 +138,13 @@ public final class HistoriqueCorps {
       return actif && tireur instanceof ServerPlayer t ? pingDe(t) + retardMs + MARGE_MS + 25 : -1;
    }
 
+   /** Ping de ce joueur en ce moment (ms) : la mesure de Spartan, sinon celle de Minecraft. */
+   public static int ping(ServerPlayer joueur) {
+      return Math.max(0, ping.applyAsInt(joueur));
+   }
+
    private static int pingDe(ServerPlayer tireur) {
-      return Mth.clamp(ping.applyAsInt(tireur), 0, pingMaxMs);
+      return Math.min(ping(tireur), pingMaxMs);
    }
 
    /**

@@ -30,27 +30,35 @@ public class LatenceCheck extends MovementCheck {
         return s == null || !SpartanConfig.TRANSACTIONS.get() ? l : s.effective(l);
     }
 
+    /** Écart toléré (ms) entre le ping mesuré et la latence de Minecraft, voir {@link #pourRecul}. */
+    private static final int MARGE_RECUL_MS = 150;
+
     /**
-     * Latence dont TaCZ se sert pour remonter le temps des hitbox quand ce joueur tire (19/11, mixin TaczReculMixin sur
-     * HitboxHelper.getFixedBoundingBox, balles et explosions) : celle de Minecraft, jamais plus que la latence mesurée par
-     * les transactions + 100 ms ({@link #effective}). Un « faux lag » (réponses keepalive retenues pour remonter jusqu'à
-     * 350 ms dans le temps et toucher un joueur déjà à couvert) ne recule plus les hitbox que de son vrai ping. Joueur
-     * honnête : la même latence qu'avant (sa latence keepalive est toujours la plus petite). Fil du serveur.
+     * Ping de ce joueur (ms) pour juger ses balles, explosions et coups là où il voyait sa cible : lu par TaCZ (19/11, mixin
+     * TaczReculMixin sur HitboxHelper.getFixedBoundingBox) et par Tactique (HistoriqueCorpsServeur, par réflexion : ne jamais
+     * renommer cette méthode ni sa classe). Fil du serveur.
      * <p>
-     * 23/12 : Minecraft ne mesure rien pendant les 25 premières secondes d'une connexion (latence 0) : à 120 ms, un joueur
-     * qui revenait en plein combat visait juste et touchait un coureur 2 fois sur 12 (vrai jeu). Le temps de cette première
-     * mesure, le ping est la plus petite réponse aux transactions.
+     * 23/12 : c'est la mesure des transactions ({@link LatenceSuivi#recente}), plus la latence de Minecraft. Celle-ci n'est
+     * mesurée que toutes les 15 à 25 s et ne garde qu'un quart de chaque mesure : 0 au début d'une connexion, puis fausse pendant
+     * une minute après un seul gel au mauvais moment. Vrai jeu : 196 ms comptés pour un tireur à 60, une balle bien visée sur
+     * deux perdue sur une cible qui zigzague.
      * <p>
-     * Lue aussi par Tactique (HistoriqueCorpsServeur, par réflexion) : ne jamais renommer cette méthode ni sa classe.
+     * Jamais plus que la latence de Minecraft + {@value #MARGE_RECUL_MS} ms : retenir ses réponses aux transactions ne suffit pas
+     * pour toucher un joueur déjà à couvert. Retenir les réponses keepalive (« faux lag ») ne sert plus à rien. Pas encore de
+     * réponse, ou réglage coupé : la latence de Minecraft.
      */
     public static int pourRecul(ServerPlayer tireur) {
         appelsRecul++;
         int l = Math.max(0, tireur.latency);
-        if (l == 0) {
-            LatenceSuivi s = SUIVIS.get(tireur.getUUID());
-            return s == null || !SpartanConfig.TRANSACTIONS.get() ? 0 : s.plusPetite();
+        if (!SpartanConfig.TIRS_RECUL_MESURE.get() || !SpartanConfig.TRANSACTIONS.get()) {
+            return l;
         }
-        return SpartanConfig.TIRS_RECUL_MESURE.get() ? Math.min(l, effective(tireur)) : l;
+        LatenceSuivi s = SUIVIS.get(tireur.getUUID());
+        int mesure = s == null ? 0 : s.recente();
+        if (mesure == 0 || l == 0) {
+            return Math.max(mesure, l);
+        }
+        return Math.min(mesure, l + MARGE_RECUL_MS);
     }
 
     /** Appels de TaCZ à {@link #pourRecul} depuis le démarrage (0 : le Mixin n'est pas branché, voir TirsTacz). */
@@ -62,7 +70,7 @@ public class LatenceCheck extends MovementCheck {
 
     @Override
     public void onPong(ServerPlayer player, long sentNanos, long nanos) {
-        SUIVIS.computeIfAbsent(player.getUUID(), u -> new LatenceSuivi()).pong(nanos - sentNanos);
+        SUIVIS.computeIfAbsent(player.getUUID(), u -> new LatenceSuivi()).pong(nanos - sentNanos, nanos);
     }
 
     /** Une fois par seconde (appelé à chaque tick du joueur hors grâce). */

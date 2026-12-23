@@ -707,10 +707,10 @@ public class SpartanConfig {
                         "jeu honnête n'y arrive, TaCZ refuse lui-même un tir en retard de plus de ~400 ms) ou refusés, en 60 s,",
                         "avant l'alerte « Tirs » au staff.")
                 .defineInRange("rafaleAlerte", 8, 2, 1000);
-        TIRS_RECUL_MESURE = b.comment("Recul des hitbox (19/11) : TaCZ replace chaque cible là où elle était il y a « ping du tireur »",
-                        "(jusqu'à ServerHitboxLatencyMaxSaveMs de tacz-common.toml). Ce ping ne dépasse plus la latence mesurée par",
-                        "les transactions + 100 ms : un faux lag ne fait plus toucher un joueur déjà à couvert. Joueur honnête :",
-                        "rien ne change. Nécessite transactions.")
+        TIRS_RECUL_MESURE = b.comment("Recul des hitbox (19/11) : une balle est jugée là où la cible était il y a « ping du tireur »",
+                        "(jusqu'à ServerHitboxLatencyMaxSaveMs de tacz-common.toml). Ce ping est celui mesuré à chaque tick par les",
+                        "transactions (23/12), pas la moyenne lente de Minecraft, qu'un seul gel fausse pendant une minute ; un faux",
+                        "lag ne fait plus toucher un joueur déjà à couvert. false : le ping de Minecraft. Nécessite transactions.")
                 .define("reculPingMesure", true);
         TIRS_VISEE_FORCEE = b.comment("Visée forcée (19/11, « silent aim ») : un aimbot discret ne bouge pas l'écran du tricheur ; il envoie",
                         "une visée tournée vers un joueur juste avant le tir, puis la vraie visée au paquet suivant. Le serveur voit",
