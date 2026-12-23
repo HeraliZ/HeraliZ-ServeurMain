@@ -1,0 +1,81 @@
+# Relecture automatique du code Java (23/12, audit avant l'ouverture) : SpotBugs sur nos jars fabriqués (sans le code des
+# autres auteurs), outils/analyse_statique.py. Aucun secret, rien n'est livré ni envoyé au Ptero.
+# Résultat : résumé par sorte dans le journal, liste complète dans l'artefact « analyse-statique » (signalements.tsv).
+name: Relecture automatique du code
+
+on:
+  workflow_dispatch:
+  push:
+    branches-ignore: [main]
+    paths: [".github/workflows/analyse_statique.yml", "outils/analyse_statique.py"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: analyse-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  analyse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      PYTHONIOENCODING: utf-8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('settings.gradle', 'build.gradle', 'gradle.properties', 'gradle/*.gradle', 'modules/*/build.gradle') }}
+          restore-keys: gradle-
+
+      - uses: actions/cache@v4
+        with:
+          path: modules/*/build/libs
+          key: jars-${{ github.sha }}
+          restore-keys: jars-
+
+      - name: Fabriquer les mods modifiés
+        timeout-minutes: 75
+        run: python outils/sans_secrets.py python outils/construire.py --si-change
+
+      # Minecraft et Forge en noms SRG (les mêmes que dans nos jars) : l'analyse connaît leurs classes
+      - uses: actions/cache@v4
+        with:
+          path: _jeu/lanceur
+          key: jeu-1.20.1-47.4.0-v1
+
+      - name: Minecraft 1.20.1 et Forge 47.4.0 (client)
+        run: python outils/sans_secrets.py python outils/jeu_essai.py client _jeu/lanceur
+
+      - name: SpotBugs
+        run: |
+          V=4.8.6
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/spotbugs.tgz" "https://github.com/spotbugs/spotbugs/releases/download/$V/spotbugs-$V.tgz"
+          mkdir -p "$RUNNER_TEMP/spotbugs" && tar -xzf "$RUNNER_TEMP/spotbugs.tgz" -C "$RUNNER_TEMP/spotbugs"
+
+      - name: Relecture automatique
+        run: python outils/sans_secrets.py python outils/analyse_statique.py "$RUNNER_TEMP/spotbugs" "$RUNNER_TEMP/analyse" --libs _jeu/lanceur --memoire 10g
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: analyse-statique
+          path: ${{ runner.temp }}/analyse/signalements.tsv
+          retention-days: 7
+          if-no-files-found: warn
