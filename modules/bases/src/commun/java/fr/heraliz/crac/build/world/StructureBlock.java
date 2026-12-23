@@ -272,10 +272,11 @@ public class StructureBlock extends BaseEntityBlock {
     /**
      * HeraliZ (23/12) : on grimpe dans le passage d'une trappe comme à une échelle de Minecraft (le jeu du joueur, le serveur
      * et l'anticheat posent la même question à ce bloc). Lu seulement pour qui a les pieds dans une case de construction.
+     * Les joueurs seulement : un zombie qui pousse contre une échelle y monte, une trappe oubliée ouverte lui livrait l'étage.
      */
     @Override
     public boolean isLadder(BlockState state, LevelReader level, BlockPos pos, net.minecraft.world.entity.LivingEntity entity) {
-        if (!(level.getBlockEntity(pos) instanceof StructureBlockEntity be)) {
+        if (!(entity instanceof Player) || !(level.getBlockEntity(pos) instanceof StructureBlockEntity be)) {
             return false;
         }
         java.util.List<Occupant> l = be.occupants();
