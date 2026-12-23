@@ -636,7 +636,6 @@
   "screen.heralizcasino.entry.leave": "Leave",
   "screen.heralizcasino.entry.cant_pay": "You can't pay: not enough caps (they are found on the map).",
   "screen.heralizcasino.entry.change": "You give %s, he gives you back %s caps.",
-  "screen.heralizcasino.entry.hint": "Enter: pay · Esc: leave",
   "overlay.heralizcasino.eject.title": "BROKE",
   "overlay.heralizcasino.eject.title_staff": "EXPELLED",
   "overlay.heralizcasino.eject.sub": "Out of caps: security will see you out.",

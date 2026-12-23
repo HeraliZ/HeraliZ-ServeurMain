@@ -6,6 +6,7 @@ import fr.heraliz.clashwar.moteur.MoteurSons;
 import fr.heraliz.clashwar.moteur.api.Kit;
 import fr.heraliz.clashwar.moteur.net.PaquetsMoteur;
 import fr.heraliz.clashwar.reseau.MatchsNet;
+import fr.heraliz.noyau.client.kit.Anim;
 import fr.heraliz.noyau.client.kit.Bandeau;
 import fr.heraliz.noyau.client.kit.Echelle;
 import fr.heraliz.noyau.client.kit.Formes;
@@ -49,6 +50,8 @@ import java.util.Set;
  * Choix au clic ou aux touches 1 a 9 ; le serveur valide (limites) et renvoie l'etat ; l'ecran se ferme a la fin du
  * choix. Echelle forcee (canevas 640 x 360). Textes nets a leur vraie taille ({@link TexteNet}), prepares a chaque
  * changement d'etat ({@link MoteurClient#versionChoix()}) ; a chaque image, seul le nombre de secondes peut changer.
+ * <p>23/12 : disposition inchangee ; survol des cartes en douceur, textes gris plus lisibles, noms des classes en russe (ils
+ * sortaient en anglais). Pas de croix : le choix est impose, l'ecran ne se ferme pas.
  */
 public class ChoixClasseScreen extends Screen {
     // ------------------------------------------------------------------ mesures (unites, maquette 1a)
@@ -58,7 +61,7 @@ public class ChoixClasseScreen extends Screen {
     private static final float ANNEAU_R = 12f, ANNEAU_EP = 1.5f;
     private static final int VERRE_ALPHA = 214, BORD_ALPHA = 26, LISERE_ALPHA = 41, VOILE_ALPHA = 150;
     /** Couleurs (palette du noyau). */
-    private static final int TEXTE = Palette.TEXTE, ATTENUE = Bandeau.ATTENUE, FAIBLE = Bandeau.FAIBLE, MUTED = Palette.ATTENUE,
+    private static final int TEXTE = Palette.TEXTE, ATTENUE = Bandeau.ATTENUE, MUTED = Palette.ATTENUE,
             TRES_FAIBLE = Palette.TRES_ATTENUE, ROUGE = Ui.DANGER, JAUGE = 0xD9DDE4;
     /** Polices (vraie taille) : titre, nom de classe et secondes. */
     private static final ResourceLocation F_TITRE = HudMoteur.gras(17), F_NOM = HudMoteur.gras(14);
@@ -74,6 +77,8 @@ public class ChoixClasseScreen extends Screen {
         final TexteNet arme1 = TexteNet.ui(Ui.BOLD, 11), arme1b = TexteNet.ui(Ui.BOLD, 11), secondaire = TexteNet.ui(Ui.SMALL, 9);
         final TexteNet dispo = TexteNet.ui(Ui.SMALL, 9), dispoGras = TexteNet.hud(PoliceHud.MINI_GRAS);
         boolean deuxLignes, mien, pleine;
+        /** Survol, de 0 a 1, en temps reel. */
+        float chaud;
         /** Disponibilite : 0 libre / limite, 1 choisie par un coequipier, 2 prise (limite atteinte), 3 mon choix. */
         int etatDispo;
     }
@@ -95,6 +100,7 @@ public class ChoixClasseScreen extends Screen {
     private boolean attente, defautVisible;
     private int nombreTouches;
     private int secondesMontrees = -1;
+    private final Anim.Horloge horloge = new Anim.Horloge();
     // textes de l'en-tete et du pied
     private final TexteNet titre = TexteNet.ui(F_TITRE, 17), sousTitre = TexteNet.ui(Ui.FONT, 11);
     private final TexteNet secondes = TexteNet.ui(F_NOM, 14);
@@ -211,7 +217,7 @@ public class ChoixClasseScreen extends Screen {
             ca.arme2 = i < c.apercus2().size() ? c.apercus2().get(i) : ItemStack.EMPTY;
             ca.propres.clear();
             for (Objet o : objets.get(i)) if (!tous.contains(o.cle()) && !o.pile().isEmpty()) ca.propres.add(o.pile());
-            ca.nom.texte(k.nom(francais), inner - 14);
+            ca.nom.texte(nom(k, kits, francais), inner - 14);
             String cleRole = "matchs.classe." + k.classe() + ".role";
             ca.role.texte(I18n.exists(cleRole) ? I18n.get(cleRole) : "", inner);
             ca.touche.texte(Integer.toString(i + 1));
@@ -255,9 +261,9 @@ public class ChoixClasseScreen extends Screen {
                 ca.dispo.texte(max != null && !seul ? I18n.get("matchs.choix.limite", max) : I18n.get("matchs.choix.libre"), inner);
             }
             // classe donnee a la fin du temps : la premiere dont la classe n'est pas pleine dans l'equipe (comme le serveur)
-            if (defautNom == null && !pleineEquipe) defautNom = k.nom(francais);
+            if (defautNom == null && !pleineEquipe) defautNom = nom(k, kits, francais);
         }
-        if (defautNom == null && n > 0) defautNom = kits.get(0).nom(francais);
+        if (defautNom == null && n > 0) defautNom = nom(kits.get(0), kits, francais);
 
         // pied
         nombreTouches = Math.min(9, n);
@@ -268,6 +274,18 @@ public class ChoixClasseScreen extends Screen {
         defaut.texte(defautVisible ? I18n.get("matchs.choix.defaut", defautNom) : "", 170);
         float placeAttente = PW - 2 * M - (touches.largeur() + 8 + 6 + aide.largeur() + 18) - 7 - (defaut.largeur() + 14);
         attenteTexte.texte(attente ? I18n.get("matchs.choix.attente", String.join(", ", enCours)) : "", Math.max(20, placeAttente));
+    }
+
+    /**
+     * Nom d'une classe : celui de son kit en francais et en anglais (seules langues des kits) ; dans une autre langue, le nom
+     * traduit de la classe si un seul kit propose la porte.
+     */
+    private static String nom(Kit k, List<Kit> kits, boolean francais) {
+        String cle = "matchs.classe." + k.classe();
+        if (francais || Ui.anglais() || Kit.CLASSE_PERSO.equals(k.classe()) || !I18n.exists(cle)) return k.nom(francais);
+        int memes = 0;
+        for (Kit autre : kits) if (autre.classe().equals(k.classe())) memes++;
+        return memes == 1 ? I18n.get(cle) : k.nom(false);
     }
 
     private static int largeurCarte(int n) {
@@ -393,6 +411,9 @@ public class ChoixClasseScreen extends Screen {
         float pix = Formes.pixel();
         float ax = px + PW - M - ANNEAU_R, ay = py + ENTETE / 2f;
 
+        float dt = horloge.dt();
+        for (int i = 0; i < n; i++) cartes[i].chaud = Anim.lisser(cartes[i].chaud, i == survol && !cartes[i].pleine && !cartes[i].mien ? 1f : 0f, dt, 18f);
+
         // ---- formes
         VertexConsumer vc = Formes.tampon(g);
         Matrix4f m = g.pose().last().pose();
@@ -417,7 +438,7 @@ public class ChoixClasseScreen extends Screen {
         }
         Formes.rect(vc, m, px + M, py + ENTETE, px + PW - M, py + ENTETE + pix, Palette.argb(0xFFFFFF, BORD_ALPHA));
         // cartes
-        for (int i = 0; i < n; i++) formesCarte(vc, m, cartes[i], x0 + i * (cw + ECART), cy0, cw, i == survol, pix);
+        for (int i = 0; i < n; i++) formesCarte(vc, m, cartes[i], x0 + i * (cw + ECART), cy0, cw, pix);
         // pied : filet et cadre de la touche
         float fy = py + PH - 14;
         Formes.rect(vc, m, px + M, py + PH - 28, px + PW - M, py + PH - 28 + pix, Palette.argb(0xFFFFFF, 18));
@@ -455,7 +476,7 @@ public class ChoixClasseScreen extends Screen {
         touches.ajouter(g, px + M + lw / 2f, fy, Palette.argb(ATTENUE, 255), TexteNet.CENTRE, false);
         aide.ajouter(g, px + M + lw + 6, fy, Palette.argb(MUTED, 255), TexteNet.GAUCHE, false);
         if (attente) attenteTexte.ajouter(g, xa + 7, fy, Palette.argb(ATTENUE, 255), TexteNet.GAUCHE, false);
-        if (defautVisible) defaut.ajouter(g, px + PW - M, fy, Palette.argb(FAIBLE, 255), TexteNet.DROITE, false);
+        if (defautVisible) defaut.ajouter(g, px + PW - M, fy, Palette.argb(MUTED, 255), TexteNet.DROITE, false);
         g.flush();
 
         // ---- cartes prises : voile au-dessus des images, puis « Prise par ... » en clair
@@ -481,15 +502,15 @@ public class ChoixClasseScreen extends Screen {
     }
 
     /** Fond, contour, bande de la carte choisie, touche, jauges, filet et marque de disponibilite. */
-    private void formesCarte(VertexConsumer vc, Matrix4f m, Carte ca, float x, float y, int w, boolean survol, float pix) {
-        boolean choisi = ca.mien, sur = survol && !ca.pleine && !choisi;
+    private void formesCarte(VertexConsumer vc, Matrix4f m, Carte ca, float x, float y, int w, float pix) {
+        boolean choisi = ca.mien;
         if (choisi) {
             Formes.rect(vc, m, x, y, x + w, y + CARTE_H, Palette.argb(couleur, 22));
             Formes.bord(vc, m, x, y, w, CARTE_H, pix, Palette.argb(couleur, 255));
             Formes.rect(vc, m, x, y, x + w, y + 2, Palette.argb(couleur, 255));
         } else {
-            Formes.rect(vc, m, x, y, x + w, y + CARTE_H, Palette.argb(0xFFFFFF, sur ? 12 : 7));
-            Formes.bord(vc, m, x, y, w, CARTE_H, pix, Palette.argb(0xFFFFFF, sur ? 70 : 24));
+            Formes.rect(vc, m, x, y, x + w, y + CARTE_H, Palette.argb(0xFFFFFF, Math.round(7 + 8 * ca.chaud)));
+            Formes.bord(vc, m, x, y, w, CARTE_H, pix, Palette.argb(0xFFFFFF, Math.round(24 + 70 * ca.chaud)));
         }
         // touche
         float kx = x + w - PAD - 10, ky = y + 8;
@@ -551,7 +572,7 @@ public class ChoixClasseScreen extends Screen {
         switch (ca.etatDispo) {
             case 3 -> ca.dispoGras.ajouter(g, tx + 9, dy, Palette.argb(Palette.clair(couleur, 0.25f), 255), TexteNet.GAUCHE, false);
             case 1 -> ca.dispo.ajouter(g, tx + 6, dy, Palette.argb(ATTENUE, 255), TexteNet.GAUCHE, false);
-            case 0 -> ca.dispo.ajouter(g, tx, dy, Palette.argb(FAIBLE, 255), TexteNet.GAUCHE, false);
+            case 0 -> ca.dispo.ajouter(g, tx, dy, Palette.argb(MUTED, 255), TexteNet.GAUCHE, false);
             default -> {
                 // prise : dessinee au-dessus du voile (render)
             }

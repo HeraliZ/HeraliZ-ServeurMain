@@ -9,7 +9,6 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 
@@ -18,11 +17,9 @@ import java.util.List;
 /**
  * Une note, une lettre, un indice trouvé sur un point de quête : un panneau au milieu de l'écran, à lire ; un clic ou
  * Échap le ferme. 18/11 (retour du propriétaire : pas de texte d'aide) : plus de « Cliquer pour fermer » en bas, le
- * panneau perd cette bande.
+ * panneau perd cette bande. 23/12 : titre et croix de la charte (un clic n'importe où ferme toujours).
  */
 public final class EcranNote extends Screen {
-    /** Titre à sa vraie taille (police 14) : jamais de texte agrandi, flou (25/10, audit des écrans). */
-    private static final ResourceLocation TITRE = new ResourceLocation("heraliz_quetes", "ui_titre");
     private final String titre, texte;
     private int px, py, pw, ph;
     private List<FormattedCharSequence> lignes = List.of();
@@ -64,6 +61,7 @@ public final class EcranNote extends Screen {
 
     @Override
     public boolean mouseClicked(double mx, double my, int b) {
+        SonsUi.clic(0.5F);
         onClose();
         return true;
     }
@@ -93,8 +91,9 @@ public final class EcranNote extends Screen {
         Ui.fond(g, width, height);
         Ui.glass(g, px, py, pw, ph, 225);
         g.fill(px + 1, py + 4, px + 3, py + ph - 4, Ui.argb(Ui.OR, 210));
-        g.drawString(f, Ui.lit(Ui.ellipsis(f, titre, TITRE, pw - 36), TITRE), px + 18, py + 12, Ui.argb(Ui.TEXT, 255), false);
-        Ui.hairline(g, px + 18, px + pw - 18, py + 32, 0xFFFFFF, 40, false, true);
+        Ui.titre(g, f, Ui.ellipsis(f, titre, Ui.TITRE, pw - 18 - 34), px + 18, py + 9);
+        Ui.croix(g, f, px + pw - 22, py + 8, Ui.surCroix(mx, my, px + pw - 22, py + 8));
+        Ui.hairline(g, px + 18, px + pw - 18, py + 30, 0xFFFFFF, 40, false, true);
         // texte coupé à sa zone, qui défile à la molette s'il est trop long
         int max = maxDefile(), h = haut(), b = bas();
         defile = Mth.clamp(defile, 0, max);
@@ -107,7 +106,7 @@ public final class EcranNote extends Screen {
         g.disableScissor();
         if (max > 0) {
             int zone = b - h, barre = Math.max(16, zone * zone / (zone + max)), by = h + (zone - barre) * defile / max;
-            g.fill(px + pw - 7, by, px + pw - 5, by + barre, Ui.argb(0xFFFFFF, 60));
+            g.fill(px + pw - 7, by, px + pw - 5, by + barre, Ui.argb(0xFFFFFF, 90));
         }
         super.render(g, mx, my, pt);
     }

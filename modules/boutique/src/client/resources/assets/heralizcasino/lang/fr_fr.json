@@ -636,7 +636,6 @@
   "screen.heralizcasino.entry.leave": "Partir",
   "screen.heralizcasino.entry.cant_pay": "Tu n'as pas de quoi payer : pas assez de capsules (elles se trouvent sur la carte).",
   "screen.heralizcasino.entry.change": "Tu donnes %s, il te rend %s capsules.",
-  "screen.heralizcasino.entry.hint": "Entrée : payer · Échap : partir",
   "overlay.heralizcasino.eject.title": "FAUCHÉ",
   "overlay.heralizcasino.eject.title_staff": "EXPULSÉ",
   "overlay.heralizcasino.eject.sub": "Plus une capsule : la sécurité te raccompagne.",

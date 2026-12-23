@@ -636,7 +636,6 @@
   "screen.heralizcasino.entry.leave": "Уйти",
   "screen.heralizcasino.entry.cant_pay": "Тебе нечем платить: не хватает крышек (они находятся на карте).",
   "screen.heralizcasino.entry.change": "Ты отдаёшь %s, он возвращает тебе %s крышек.",
-  "screen.heralizcasino.entry.hint": "Enter: оплатить · Esc: уйти",
   "overlay.heralizcasino.eject.title": "НА МЕЛИ",
   "overlay.heralizcasino.eject.title_staff": "ВЫДВОРЕН",
   "overlay.heralizcasino.eject.sub": "Ни одной крышки: охрана проводит тебя к выходу.",
