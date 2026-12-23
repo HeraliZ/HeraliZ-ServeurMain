@@ -33,9 +33,10 @@ public final class CwConfig {
     /**
      * Lancement tout seul aux jours et heure du planning (25/11, choix du propriétaire : faux, « c'est un admin qui le lance »
      * avec /clashwar lancer ; mêmes récompenses qu'une édition planifiée). Faux : ni annonce, ni ouverture automatique, et
-     * aucune date de prochaine édition montrée aux joueurs.
+     * aucune date de prochaine édition montrée aux joueurs. 23/12 : faux aussi sans fichier ou avec un fichier illisible
+     * (une faute de frappe dans clashwar.json relançait sinon le ClashWar tout seul, mercredi et dimanche à 20:30).
      */
-    public boolean automatique = true;
+    public boolean automatique = false;
     /** Jours de l'evenement (defaut mercredi et dimanche). */
     public List<DayOfWeek> jours = List.of(DayOfWeek.WEDNESDAY, DayOfWeek.SUNDAY);
     /** Heure de depart (fin des inscriptions). */
@@ -57,9 +58,9 @@ public final class CwConfig {
     /** Durees du deroule (secondes). */
     public int choixSecondes = 10, preparationSecondes = 10, combatSecondes = 240, mortSubiteSecondes = 60,
             limiteSecondes = 90, pauseToursSecondes = 20, retourSecondes = 6, finSecondes = 20, attenteArene = 90;
-    /** Manches gagnantes d'un match de recherche et destruction (3 = au meilleur des 5). */
+    /** Manches gagnantes d'un match (3 = au meilleur des 5). */
     public int manchesGagnantes = 3;
-    /** Degats par seconde hors de la zone pendant la mort subite (ancien mode, plus utilise depuis la 0.12.0). */
+    /** Degats par seconde hors de la zone pendant la mort subite ({@code MatchCw.degatsZone}). */
     public float degatsZone = 2f;
     /** Limites par equipe : classe de kit -> nombre maximum. */
     public Map<String, Integer> limites = new LinkedHashMap<>(Map.of("sniper", 1, "pompe", 1));
@@ -70,8 +71,8 @@ public final class CwConfig {
     public long recompenseVainqueur = 5000, recompenseFinaliste = 2000, recompenseTroisieme = 1000, recompenseDemi = 750;
     /**
      * Clans differents au moins pour qu'une edition rapporte des points de saison (pas de tournoi entre deux clans
-     * complices) ; 02/11 (audit) : sorti du code ({@code Recompenses}). L'onglet Saison de HeraliZ Clans en affiche une
-     * copie ({@code SaisonVue}) : changer les deux ensemble.
+     * complices) ; 02/11 (audit) : sorti du code ({@code Recompenses}). L'onglet Saison de HeraliZ Clans lit cette valeur
+     * par son nom ({@code saison/Ponts}) : ne pas la renommer.
      */
     public int saisonClansMin = 4;
     /**

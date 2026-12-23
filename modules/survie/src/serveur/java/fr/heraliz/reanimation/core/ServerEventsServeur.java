@@ -119,14 +119,20 @@ public final class ServerEventsServeur {
       }
    }
 
+   /**
+    * À terre, on ne jette rien : l'objet revient dans l'inventaire. Ce qui n'y tient pas tombe à ses pieds (événement laissé
+    * passer). 23/12 (audit d'ouverture) : avant, ce reste était rejeté par {@code player.drop}, qui repasse par ici ; avec un
+    * inventaire plein et un objet à la souris (mis à terre pendant une fouille), la boucle était sans fin : plantage du
+    * serveur, ou mort sans corps et affaires perdues.
+    */
    @SubscribeEvent(priority = EventPriority.HIGH)
    public static void onToss(ItemTossEvent event) {
       Player player = event.getPlayer();
       if (!player.level().isClientSide && Downed.isDowned(player)) {
-         event.setCanceled(true);
          ItemStack stack = event.getEntity().getItem();
-         if (!player.getInventory().add(stack) && !stack.isEmpty()) {
-            player.drop(stack, false);
+         player.getInventory().add(stack);
+         if (stack.isEmpty()) {
+            event.setCanceled(true);
          }
       }
    }

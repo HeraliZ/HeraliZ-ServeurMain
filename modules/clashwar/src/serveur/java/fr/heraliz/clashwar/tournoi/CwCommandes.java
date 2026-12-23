@@ -78,10 +78,9 @@ public final class CwCommandes {
                         .executes(c -> lancer(c, null, CwConfig.get().inscriptionMinutes))
                         .then(Commands.argument("format", StringArgumentType.word())
                                 .suggests((c, b) -> SharedSuggestionProvider.suggest(Arrays.stream(Format.values()).map(f -> f.nom), b))
-                                .executes(c -> lancer(c, Format.parNom(StringArgumentType.getString(c, "format")), CwConfig.get().inscriptionMinutes))
+                                .executes(c -> lancerFormat(c, CwConfig.get().inscriptionMinutes))
                                 .then(Commands.argument("minutes", IntegerArgumentType.integer(1, 60))
-                                        .executes(c -> lancer(c, Format.parNom(StringArgumentType.getString(c, "format")),
-                                                IntegerArgumentType.getInteger(c, "minutes"))))))
+                                        .executes(c -> lancerFormat(c, IntegerArgumentType.getInteger(c, "minutes"))))))
                 .then(Commands.literal("cloturer").requires(s -> s.hasPermission(2)).executes(c -> {
                     Tournoi t = Tournois.courant();
                     if (t == null || t.etat != Tournoi.Etat.INSCRIPTION || t.simulation) return erreur(c, "clashwar.cmd.rien");
@@ -135,6 +134,15 @@ public final class CwCommandes {
         return Component.translatable("clashwar.classement.ligne", String.valueOf(rang), tag, String.valueOf(x.titres),
                 String.valueOf(x.matchsGagnes), String.valueOf(x.matchs), String.valueOf(x.eliminations), String.valueOf(x.morts),
                 String.format(java.util.Locale.ROOT, "%.2f", x.kd()));
+    }
+
+    /**
+     * {@code lancer <format> [minutes]} : un format inconnu est refuse (23/12 : « lancer 10 », en pensant aux minutes, ou
+     * « lancer 3x3 » ouvrait a tout le serveur le format suivant de la rotation).
+     */
+    private static int lancerFormat(CommandContext<CommandSourceStack> c, int minutes) {
+        Format format = Format.parNom(StringArgumentType.getString(c, "format"));
+        return format == null ? erreur(c, "clashwar.cmd.format") : lancer(c, format, minutes);
     }
 
     private static int lancer(CommandContext<CommandSourceStack> c, Format format, int minutes) {

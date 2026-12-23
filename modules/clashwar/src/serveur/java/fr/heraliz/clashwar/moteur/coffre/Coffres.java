@@ -1537,7 +1537,10 @@ public final class Coffres {
                 garde = false;
             }
             if (garde) {
-                MatchApi.rejoindre(p, partie);
+                // 23/12 (audit d'ouverture) : revenu en plein match, MatchCw l'a rattache a la salle d'attente ; il etait remis
+                // ici dans le match, donc ramene dans l'arene : visible, sans arme et intouchable jusqu'a la manche suivante
+                Partie actuelle = MatchApi.partieDe(u);
+                if (actuelle == null || actuelle == partie) MatchApi.rejoindre(p, partie);
                 return;
             }
         }

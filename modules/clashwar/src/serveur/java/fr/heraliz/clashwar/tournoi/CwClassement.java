@@ -89,11 +89,17 @@ public final class CwClassement {
 
     /**
      * Remise à zéro du serveur ({@code /wipe serveur} de HeraliZ Quêtes, appelé par réflexion : ne pas renommer) :
-     * classement des clans effacé.
+     * classement des clans effacé, et le dernier champion avec lui (23/12, audit d'ouverture : son clan est dissous, mais
+     * il restait affiché en grand sur le mur du spawn et sous le classement vide). Le numéro d'édition continue.
      */
     public static void toutEffacer(MinecraftServer s) {
         LIGNES.clear();
         sauver(s);
+        CwEtat.champion = null;
+        CwEtat.sauver(s);
+        // mur et panneau du spawn remis à jour tout de suite pour ceux qui restent connectés
+        Tournois.marquerVue();
+        Tournois.diffuserClassement(s);
     }
 
     static void charger(MinecraftServer s) {

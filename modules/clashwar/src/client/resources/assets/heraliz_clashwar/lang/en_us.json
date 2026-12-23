@@ -109,6 +109,7 @@
   "clashwar.cmd.mur_viser": "Look at a vertical wall.",
   "clashwar.cmd.recharge": "ClashWar settings reloaded.",
   "clashwar.cmd.rien": "No ClashWar to act on.",
+  "clashwar.cmd.format": "Unknown format: 1v1, 2v2, 3v3 or 4v4. Nothing was opened.",
   "clashwar.ecran.eliminee": "Eliminated",
   "clashwar.ecran.fermer": "Close",
   "clashwar.ecran.tableau": "Tournament bracket",

@@ -301,7 +301,9 @@ public final class HudMatchCw {
         fin = p;
         finRecuMs = Util.getMillis();
         hud = CwPaquets.MatchHudS2C.AUCUN;
-        F_TOUR.texte(Component.translatable("clashwar.fin.tour", p.tour(), p.gagnantes() * 2 - 1).getString());
+        // 23/12 (audit d'ouverture) : le serveur n'a pas les textes du mod, il envoie la cle du tour (« clashwar.tour.demi ») :
+        // traduite ici (avant : la cle s'affichait telle quelle en tete du panneau)
+        F_TOUR.texte(Component.translatable("clashwar.fin.tour", Component.translatable(p.tour()), p.gagnantes() * 2 - 1).getString());
         F_ISSUE.texte(Component.translatable(p.issue() == CwPaquets.FIN_VICTOIRE ? "clashwar.fin.victoire"
                 : p.issue() == CwPaquets.FIN_DEFAITE ? "clashwar.fin.defaite" : "clashwar.fin.termine").getString());
         F_TAG_A.texte(p.tagA());
