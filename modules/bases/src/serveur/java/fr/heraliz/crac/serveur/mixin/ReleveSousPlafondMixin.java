@@ -12,11 +12,11 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * HeraliZ (24/12) : lâcher « accroupi » en avançant sous un plafond bas (marche d'escalier, plancher sur demi-murs, fenêtre)
- * ramenait parfois le joueur en arrière. Son jeu le garde accroupi, puisqu'il ne tient pas debout là où il arrive ; le serveur,
- * qui ne connaissait encore que la place d'avant, l'avait déjà relevé, et le refusait à la nouvelle. Ici, un joueur accroupi il
- * y a moins d'une demi-seconde, qui arrive là où il ne tient qu'accroupi, l'est avant que son pas soit jugé. Rien d'autre n'est
- * permis de plus : n'importe qui peut s'accroupir.
+ * HeraliZ (24/12) : s'accroupir ou se relever en avançant sous un plafond bas (marche d'escalier, plancher sur demi-murs,
+ * fenêtre) ramenait parfois le joueur en arrière. Son jeu le garde accroupi, puisqu'il ne tient pas debout là où il arrive ; le
+ * serveur, qui ne connaissait encore que la place d'avant, l'avait déjà relevé (ou pas encore baissé), et le refusait à la
+ * nouvelle. Ici, un joueur qui appuie sur « accroupi », ou qui l'était il y a moins d'une demi-seconde, et qui arrive là où il ne
+ * tient qu'accroupi, l'est avant que son pas soit jugé. Rien d'autre n'est permis de plus : n'importe qui peut s'accroupir.
  */
 @Mixin(ServerGamePacketListenerImpl.class)
 public abstract class ReleveSousPlafondMixin {
@@ -33,7 +33,7 @@ public abstract class ReleveSousPlafondMixin {
             this.crac$accroupi = p.tickCount;
             return;
         }
-        if (pose != Pose.STANDING || p.tickCount - this.crac$accroupi > 10 || p.isPassenger()) {
+        if (pose != Pose.STANDING || !p.isShiftKeyDown() && p.tickCount - this.crac$accroupi > 10 || p.isPassenger()) {
             return;
         }
         double x = packet.getX(p.getX()), y = packet.getY(p.getY()), z = packet.getZ(p.getZ());
