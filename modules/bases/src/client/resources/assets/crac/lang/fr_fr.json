@@ -532,6 +532,7 @@
   "crac.coeur.holo.non_classe": "NON CLASSÉ",
   "crac.coeur.sans_clan": "Il faut un clan pour poser un cœur de clan.",
   "crac.coeur.hors_base": "Le cœur de clan se pose dans la base de ton clan, près de votre armoire.",
+  "crac.coeur.case_prise": "Pas la place ici : pose le cœur au milieu de la pièce, pas contre un mur.",
   "crac.coeur.deja": "Ton clan a déjà un cœur posé (%s %s %s).",
   "crac.purge.debut": "☠ LA PURGE COMMENCE ! Les bases des clans sont raidables jusqu'à %s.",
   "crac.purge.fin": "La Purge est finie : les bases ne se raident plus. Une prise de cœur commencée va jusqu'au bout.",

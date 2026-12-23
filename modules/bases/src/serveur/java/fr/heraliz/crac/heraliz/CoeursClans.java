@@ -22,6 +22,9 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.event.level.BlockEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -144,6 +147,19 @@ public final class CoeursClans extends SafeSavedData {
         }
         if (level.getBlockEntity(e.getPos()) instanceof CoeurClanBlockEntity be) {
             be.setGroupe(groupe);
+        }
+    }
+
+    /**
+     * 23/12 (vrai jeu) : les murs prennent toute la rangée de cases qui longe le bord d'une fondation ; contre un mur, le jeu
+     * ne posait rien, sans un mot. Un clan sans cœur posé ne marque aucun point de saison : le joueur sait où le mettre.
+     */
+    @SubscribeEvent
+    public static void casePrise(PlayerInteractEvent.RightClickBlock e) {
+        if (e.getItemStack().getItem() instanceof BlockItem bi && bi.getBlock() instanceof CoeurClanBlock && e.getEntity() instanceof ServerPlayer p
+                && !new BlockPlaceContext(p, e.getHand(), e.getItemStack(), e.getHitVec()).canPlace()) {
+            p.displayClientMessage(Component.translatableWithFallback("crac.coeur.case_prise",
+                "Pas la place ici : pose le cœur au milieu de la pièce, pas contre un mur.").withStyle(ChatFormatting.RED), true);
         }
     }
 

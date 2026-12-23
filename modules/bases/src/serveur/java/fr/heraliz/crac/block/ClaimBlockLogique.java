@@ -67,6 +67,11 @@ public final class ClaimBlockLogique {
                 Group g = GroupData.get(sl.getServer()).getById(claim.groupId());
                 boolean member = ClanAccess.allows(g, sp.getUUID(), ClanAccess.Action.CHESTS);
                 if (!member && !sp.getAbilities().instabuild) {
+                    // HeraliZ (23/12) : C4 ou charge en main, le lancer part de ce clic, comme sur une porte (StructureService.onUse) :
+                    // le jeu du joueur croit que l'armoire a répondu et n'envoie rien d'autre
+                    if (StructureService.explosif(sp.getItemInHand(hand))) {
+                        return sp.gameMode.useItem(sp, sl, sp.getItemInHand(hand), hand);
+                    }
                     sp.displayClientMessage(Txt.red("crac.claim.not_yours"), true);
                     return InteractionResult.CONSUME;
                 } else {
