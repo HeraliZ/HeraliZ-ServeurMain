@@ -61,8 +61,9 @@ class Fabrique:
         cube = {"origin": cf - t / 2, "size": t, "pivot": cf, "r": r, "uv": {}, "zone": {}, "masque": masque, "os": os_}
         e = euler_zyx(r)
         cube["rotation"] = [-e[0], -e[1], e[2]]
-        # face du fichier d'après sa normale au repos : e1 = -y (pointe), e2 = +z, e3 = +x
-        noms = {(1, 1): "down", (1, -1): "up", (2, 1): "south", (2, -1): "north", (3, 1): "east", (3, -1): "west"}
+        # face du fichier d'après sa normale au repos : e1 = -y (pointe), e2 = +z, e3 = +x ; le côté des +x s'appelle « west »
+        # dans le fichier (le jeu échange est et ouest : FaceUVsItem.getFace)
+        noms = {(1, 1): "down", (1, -1): "up", (2, 1): "south", (2, -1): "north", (3, 1): "west", (3, -1): "east"}
         for f, zone in faces.items():
             k, s = abs(f), (1 if f > 0 else -1)
             if k == 1:
@@ -86,7 +87,7 @@ class Fabrique:
         matière sans se voir (paroi de gorge ou tour de rivet qui traverse la lame ou le manche) ; « dens » : finesse de sa
         texture une fois allongée (couleur unie : elle n'a pas besoin de points)."""
         cachees = cachees or {}
-        axe = {"west": (0, 1), "east": (0, -1), "up": (1, 1), "down": (1, -1), "south": (2, 1), "north": (2, -1)}
+        axe = {"west": (0, -1), "east": (0, 1), "up": (1, 1), "down": (1, -1), "south": (2, 1), "north": (2, -1)}
         nom = {v: k for k, v in axe.items()}
         lame = {"e": 0, "s": 1, "h": 2}
         infos = {id(c): [] for o in self.os.values() for c in o["cubes"]}

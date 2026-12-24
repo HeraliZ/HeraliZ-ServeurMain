@@ -258,22 +258,23 @@ class Modele:
 
 
 def coins_face(f, lo, hi):
-    """Coins (haut gauche, haut droite, bas droite, bas gauche de la texture) et normale d'une face, repère vu.
-    Mêmes sens que TaCZ (BedrockCubePerFace) et Blockbench : vue de l'extérieur du cube."""
+    """Coins (haut gauche, haut droite, bas droite, bas gauche de la texture) et normale d'une face, repère vu (x = -x du fichier).
+    Exactement TaCZ : BedrockCubePerFace pose les sommets, BedrockPolygon leur donne (u2, v1), (u1, v1), (u1, v2), (u2, v2), et
+    FaceUVsItem.getFace échange les noms, dans le repère retourné du jeu : « west » du fichier est du côté des x les plus
+    grands du fichier, « east » des plus petits (contrôlé sur les vraies classes du jeu, 24/12)."""
     x0, y0, z0 = lo
     x1, y1, z1 = hi
-    # dans le repère vu : nord = -z (vu de derrière), sud = +z, est du fichier = +x du fichier = -x vu
     if f == "north":
         return np.array([[x1, y1, z0], [x0, y1, z0], [x0, y0, z0], [x1, y0, z0]]), np.array([0, 0, -1.0])
     if f == "south":
         return np.array([[x0, y1, z1], [x1, y1, z1], [x1, y0, z1], [x0, y0, z1]]), np.array([0, 0, 1.0])
-    if f == "east":   # +x du fichier : -x vu
-        return np.array([[x0, y1, z0], [x0, y1, z1], [x0, y0, z1], [x0, y0, z0]]), np.array([-1.0, 0, 0])
-    if f == "west":
+    if f == "east":   # x le plus petit du fichier : +x vu
         return np.array([[x1, y1, z1], [x1, y1, z0], [x1, y0, z0], [x1, y0, z1]]), np.array([1.0, 0, 0])
+    if f == "west":
+        return np.array([[x0, y1, z0], [x0, y1, z1], [x0, y0, z1], [x0, y0, z0]]), np.array([-1.0, 0, 0])
     if f == "up":
-        return np.array([[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]]), np.array([0, 1.0, 0])
-    return np.array([[x0, y0, z1], [x1, y0, z1], [x1, y0, z0], [x0, y0, z0]]), np.array([0, -1.0, 0])
+        return np.array([[x1, y1, z1], [x0, y1, z1], [x0, y1, z0], [x1, y1, z0]]), np.array([0, 1.0, 0])
+    return np.array([[x1, y0, z0], [x0, y0, z0], [x0, y0, z1], [x1, y0, z1]]), np.array([0, -1.0, 0])
 
 
 def boite_uv(uv, s, miroir):
