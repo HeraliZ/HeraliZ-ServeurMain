@@ -6,6 +6,7 @@ import fr.heraliz.noyau.api.Troncons;
 import fr.heraliz.recolte.HeralizRecolte;
 import fr.heraliz.recolte.serveur.Reglages;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -27,8 +28,8 @@ import javax.annotation.Nullable;
 import java.util.BitSet;
 
 /**
- * Ce qu'un arbre touché devient dans le monde (24/12) : sa souche, le jeune arbre à mi-délai, son retour exact, et le rattrapage
- * après un arrêt brutal. Rien n'est jamais chargé exprès, rien n'attend un tronçon ({@link Troncons}) : un arbre dont le coin de
+ * Ce qu'un arbre touché devient dans le monde (24/12) : sa souche, le jeune arbre à mi-délai et son retour, à une autre place autour de la sienne
+ * ({@link Ailleurs}), et le rattrapage après un arrêt brutal. Rien n'est jamais chargé exprès, rien n'attend un tronçon ({@link Troncons}) : un arbre dont le coin de
  * carte n'est pas là dort jusqu'à son chargement ; si son heure est passée, il revient à ce moment-là.
  * <p>Tous ses blocs changent dans le même tick : un seul paquet par tranche de tronçon (16 × 16 × 16) pour chaque joueur, aucun
  * voisin prévenu, aucune lumière à refaire (un arbre laisse passer le jour). Fil du serveur seulement.</p>
@@ -49,23 +50,30 @@ final class Repousse {
     /** Tronçon voisin pas encore complet : nouvel essai (ms), autant de fois, puis l'arbre dort jusqu'au prochain chargement. */
     private static final long VOISIN_MS = 2_000L;
     private static final int VOISIN_ESSAIS = 5;
+    /**
+     * Entre le choix d'une place et l'arbre qui y pousse (ms) : le temps que ce choix soit écrit dans le fichier du monde. Un arrêt brutal entre les deux ne
+     * peut alors ni perdre l'arbre, ni en laisser deux.
+     */
+    private static final int CHOISIE_MS = 14_000;
+    /** Place prise au moment de grandir : tant d'essais, puis il va ailleurs. Vieille souche : ôtée hors de vue, ou au bout de tant d'essais. */
+    private static final int PRISE_MAX = 3, SOUCHE_MAX = 4;
     /** Le feuillage ne pousse pas à moins de tant de blocs d'une pièce de base, et s'en écarte quand on la pose. */
     static final int ELAGAGE = 2;
     /** Couches de sol de la carte : le pied d'un arbre prend leur place. */
     private static final TagKey<Block> COUCHES = TagKey.create(Registries.BLOCK, new ResourceLocation("heraliz_decors", "couches"));
 
     // depuis le démarrage, pour /recolte info
-    static int repousses, jeunes, rattrapes;
+    static int repousses, jeunes, rattrapes, deplaces;
 
     // ------------------------------------------------------------------ une échéance
     static void traiter(ServerLevel l, Foret foret, Fiche f, long now) {
         Reglages.ArbresCarte r = Reglages.get().arbresCarte;
-        if (f.etat == Fiche.ENTAMEE) {
+        if (f.etat == Fiche.ENTAMEE && !(f.force && f.ancre != null)) {
             refermer(foret, f, now, r);
             return;
         }
-        if (f.entier && f.verifiee && f.total <= 0 && f.etat == Fiche.A_COMPLETER && now >= f.retour) {
-            foret.oublier(f);   // revenu entier, et ses tronçons enregistrés depuis : plus rien à contrôler, même loin de tout joueur
+        if (f.entier && f.verifiee && f.total <= 0 && f.etat == Fiche.A_COMPLETER && now >= f.retour && f.ancien == null && !f.force) {
+            foret.finir(f);   // revenu entier, et ses tronçons enregistrés depuis : plus rien à contrôler, même loin de tout joueur
             return;
         }
         for (long t : f.troncons) {
@@ -82,6 +90,22 @@ final class Repousse {
         if (!f.verifiee && !verifier(l, foret, f, now)) {
             return;
         }
+        boolean vieilleSouche = !ranger(l, foret, f, r);
+        if (f.force && f.ancre != null) {
+            // /wipe : l'arbre qui a poussé ailleurs s'en va, celui de la carte revient ; un instant plus tard, le temps que ses voisins s'en aillent aussi
+            raser(l, f.debout(), f, null);
+            Ailleurs.refermer(l, f.pied);
+            foret.planifier(foret.rapatrier(f, now), now + CHOISIE_MS / 4);
+            return;
+        }
+        if (f.etat == Fiche.DEPLACE) {
+            if (vieilleSouche) {
+                foret.planifier(f, now + CONTROLE_MS / 4);
+            } else if (f.ancien != null && Troncons.charge(l, f.ancien)) {
+                foret.oublierAncien(f);
+            }
+            return;
+        }
         if (f.etat == Fiche.A_COMPLETER) {
             if (now < f.retour && !f.force) {
                 foret.planifier(f, f.retour);
@@ -90,42 +114,132 @@ final class Repousse {
             }
             return;
         }
-        boolean retour = f.force || now >= f.retour;
-        Arbre jeune = r.jeune() && f.etat == Fiche.SOUCHE ? Jeunes.de(f.arbre) : null;
-        if (!retour && (jeune == null || now < f.milieu())) {
-            foret.planifier(f, jeune == null ? f.retour : f.milieu());
+        if (f.force) {
+            revenir(l, foret, f, now, r);
+        } else if (f.etat == Fiche.SOUCHE) {
+            chercher(l, foret, f, now, r);
+        } else if (now < f.retour) {
+            foret.planifier(f, f.retour);
+        } else {
+            grandir(l, foret, f, now, r);
+        }
+    }
+
+    /** /wipe et le staff : l'arbre de la carte revient exactement à sa place, dès qu'elle est libre. */
+    private static void revenir(ServerLevel l, Foret foret, Fiche f, long now, Reglages.ArbresCarte r) {
+        if (!placeLibre(l, f, f.arbre, r.margeBase())) {
+            foret.planifier(f, now + r.reessaiMinutes() * 60_000L);
+        } else if (occupee(l, f.pied, f.sens, f.arbre)) {
+            foret.planifier(f, now + alea(l.random, PRES_MIN_MS, PRES_MAX_MS));
+        } else {
+            devenirGrand(l, foret, f, now);
+        }
+    }
+
+    private static void devenirGrand(ServerLevel l, Foret foret, Fiche f, long now) {
+        if (f.etat == Fiche.JEUNE && f.jeune != null) {
+            raser(l, f.jeune, f, null);
+        }
+        int manque = planter(l, foret, f, f.arbre, f.cases, now);
+        repousses++;
+        revenu(foret, f, now);
+        f.entier = manque == 0;
+    }
+
+    /**
+     * Un arbre abattu cherche où repousser, à mi-délai (un jeune arbre d'abord) ou au bout du délai : une place est choisie, écrite dans le fichier du monde, puis
+     * l'arbre y pousse, si elle convient toujours et si personne ne le verrait apparaître.
+     */
+    private static void chercher(ServerLevel l, Foret foret, Fiche f, long now, Reglages.ArbresCarte r) {
+        Arbre petit = r.jeune() ? Jeunes.de(f.arbre) : null;
+        long debut = petit == null ? f.retour : f.milieu();
+        if (now < debut) {
+            foret.planifier(f, debut);
             return;
         }
-        if (!f.force && joueurPres(l, f.pied, r.distanceJoueurs())) {
+        Fiche.Place p = f.prevue;
+        if (p == null) {
+            p = Ailleurs.tirer(l, foret, f, r);
+            if (p != null) {
+                foret.prevoir(f, p, now);
+                foret.planifier(f, now + CHOISIE_MS);
+            } else if (++f.etape < Ailleurs.ETAPES) {
+                foret.planifier(f, now + alea(l.random, 1_000, 4_000));
+            } else {
+                f.etape = 0;   // rien de libre nulle part (base, forêt serrée) : plus tard
+                foret.planifier(f, now + r.reessaiMinutes() * 60_000L);
+            }
+            return;
+        }
+        if (!foret.enregistree(f, now)) {
+            foret.presse = true;
+            foret.setDirty();   // Minecraft a pu l'écrire de son côté, sans que l'on sache quand
+            foret.planifier(f, now + 4_000L);
+            return;
+        }
+        if (!Ailleurs.tient(l, foret, f, p, r)) {
+            foret.prevoir(f, null, now);
+            f.etape = 0;
+            foret.planifier(f, now + 1_000L);
+            return;
+        }
+        if (Ailleurs.vu(l, p.pied(), p.arbre().forme().hauteur(), r.distanceJoueurs()) || occupee(l, p.pied(), p.sens(), p.arbre())) {
             foret.planifier(f, now + alea(l.random, PRES_MIN_MS, PRES_MAX_MS));
             return;
         }
-        Arbre forme = retour ? f.arbre : jeune;
-        if (!placeLibre(l, f, forme, r.margeBase())) {
+        BlockPos quitte = f.pied;
+        Fiche n = foret.demenager(f);
+        Arbre jeune = r.jeune() && now < n.retour ? Jeunes.de(n.arbre) : null;
+        if (jeune == null) {
+            devenirGrand(l, foret, n, now);
+        } else {
+            planter(l, foret, n, jeune, null, now);
+            jeunes++;
+            n.etat = Fiche.JEUNE;
+            n.jeune = jeune;
+            foret.planifier(n, n.retour);
+        }
+        ranger(l, foret, n, r);
+        if (deplaces++ == 0) {
+            HeralizRecolte.LOG.info("[recolte] premier arbre repousse ailleurs : {} de {} a {}", n.arbre.forme().nom(), quitte.toShortString(), n.pied.toShortString());
+        }
+    }
+
+    /** Le jeune arbre devient grand, à sa place. Une base ou un autre arbre a pris la place entre-temps : quelques essais, puis il s'en va chercher ailleurs. */
+    private static void grandir(ServerLevel l, Foret foret, Fiche f, long now, Reglages.ArbresCarte r) {
+        if (Ailleurs.vu(l, f.pied, f.arbre.forme().hauteur(), r.distanceJoueurs()) || occupee(l, f.pied, f.sens, f.arbre)) {
+            foret.planifier(f, now + alea(l.random, PRES_MIN_MS, PRES_MAX_MS));
+            return;
+        }
+        if (placeLibre(l, f, f.arbre, r.margeBase()) && Ailleurs.peutGrandir(l, f)) {
+            devenirGrand(l, foret, f, now);
+            return;
+        }
+        if (++f.prise < PRISE_MAX) {
             foret.planifier(f, now + r.reessaiMinutes() * 60_000L);
             return;
         }
-        if (occupee(l, f, forme)) {
-            foret.planifier(f, now + alea(l.random, PRES_MIN_MS, PRES_MAX_MS));
-            return;
+        raser(l, f.jeune, f, null);
+        Ailleurs.refermer(l, f.pied);
+        f.etat = Fiche.SOUCHE;
+        f.jeune = null;
+        f.prise = f.etape = 0;
+        foret.setDirty();
+        foret.planifier(f, now + 1_000L);
+    }
+
+    /** La souche de la place quittée : ôtée quand personne ne la regarde, ou au bout d'un moment. Vrai si elle n'est plus là. */
+    private static boolean ranger(ServerLevel l, Foret foret, Fiche f, Reglages.ArbresCarte r) {
+        if (f.ancien == null || !Troncons.charge(l, f.ancien)) {
+            return true;
         }
-        if (retour) {
-            if (f.etat == Fiche.JEUNE && f.jeune != null) {
-                raser(l, f.jeune, f, null);
+        if (Ailleurs.souche(l, f.ancien)) {
+            if (++f.soucheVue < SOUCHE_MAX && Ailleurs.vu(l, f.ancien, 1, r.distanceJoueurs())) {
+                return false;
             }
-            int manque = planter(l, foret, f, forme, f.cases, now);
-            repousses++;
-            revenu(foret, f, now);
-            f.entier = manque == 0;
-        } else {
-            planter(l, foret, f, forme, null, now);
-            jeunes++;
-            f.etat = Fiche.JEUNE;
-            f.jeune = forme;
-            f.intact();
-            foret.setDirty();
-            foret.planifier(f, f.retour);
+            Ailleurs.oterSouche(l, f.ancien);
         }
+        return true;
     }
 
     /** Entamé puis laissé : l'entaille se referme au bout du délai de repousse (elle ne sert jamais à récolter deux fois). */
@@ -140,7 +254,7 @@ final class Repousse {
             foret.setDirty();
             foret.planifier(f, now);
         } else {
-            foret.oublier(f);
+            foret.finir(f);
         }
     }
 
@@ -185,7 +299,7 @@ final class Repousse {
             }
         }
         if (libres > 0) {
-            if (!f.force && joueurPres(l, f.pied, r.distanceJoueurs())) {
+            if (!f.force && Ailleurs.vu(l, f.pied, f.arbre.forme().hauteur(), r.distanceJoueurs())) {
                 foret.planifier(f, now + alea(l.random, PRES_MIN_MS, PRES_MAX_MS));
                 return;
             }
@@ -203,7 +317,14 @@ final class Repousse {
             foret.setDirty();
             foret.planifier(f, f.touche + r.repousseMs());
         } else {
-            foret.oublier(f);
+            foret.finir(f);
+            if (f.ancien != null && Troncons.charge(l, f.ancien)) {
+                if (Ailleurs.souche(l, f.ancien)) {
+                    foret.planifier(f, now + CONTROLE_MS / 4);
+                } else {
+                    foret.oublierAncien(f);   // ses coins de carte sont enregistrés depuis longtemps : elle ne reviendra pas
+                }
+            }
         }
     }
 
@@ -216,6 +337,18 @@ final class Repousse {
      */
     static boolean verifier(ServerLevel l, Foret foret, Fiche f, long now) {
         f.verifiee = true;
+        if (f.ancre != null && !f.ancre.pied().equals(f.pied) && foret.parPied(f.ancre.pied()) == null
+                && Troncons.etat(l, f.ancre.pied()) == f.ancre.arbre().etat(f.ancre.sens(), 0)) {
+            // la carte d'origine a été remise (fichiers du monde remplacés) : son arbre est à sa place, celui d'ailleurs est de trop
+            HeralizRecolte.LOG.info("[recolte] arbre {} en {} : la carte a ete remise, plus de place ailleurs", f.arbre.forme().nom(), f.pied.toShortString());
+            raser(l, f.debout(), f, null);
+            Ailleurs.oterSouche(l, f.pied);
+            foret.oublier(f);
+            return false;
+        }
+        if (f.etat == Fiche.SOUCHE && f.prevue != null && adopter(l, foret, f, now)) {
+            return false;
+        }
         BlockState ici = l.getBlockState(f.pied);
         boolean arbre = ici == f.arbre.etat(f.sens, 0);
         Arbre petit = f.jeune != null ? f.jeune : Jeunes.de(f.arbre);
@@ -226,7 +359,7 @@ final class Repousse {
             foret.oublier(f);
             return false;
         }
-        if (f.etat == Fiche.ENTAMEE || f.etat == Fiche.A_COMPLETER) {
+        if (f.etat == Fiche.ENTAMEE || f.etat == Fiche.A_COMPLETER || f.etat == Fiche.DEPLACE) {
             if (arbre) {
                 return true;
             }
@@ -253,6 +386,33 @@ final class Repousse {
             f.jeune = jeune ? petit : null;
             f.intact();
             foret.setDirty();
+        }
+        return true;
+    }
+
+    /**
+     * Arrêt brutal juste après la repousse : le monde a été enregistré, pas la fiche. L'arbre est déjà debout à la place prévue : c'est lui, il n'en repousse pas
+     * un deuxième.
+     */
+    private static boolean adopter(ServerLevel l, Foret foret, Fiche f, long now) {
+        Fiche.Place p = f.prevue;
+        BlockState la = Troncons.etat(l, p.pied());
+        Arbre petit = Jeunes.de(p.arbre());
+        boolean grand = la == p.arbre().etat(p.sens(), 0), jeune = petit != null && la == petit.etat(p.sens(), 0);
+        if (!grand && !jeune) {
+            return false;
+        }
+        rattrapes++;
+        BlockPos quitte = f.pied;
+        Fiche n = foret.demenager(f);
+        Ailleurs.oterSouche(l, quitte);
+        planter(l, foret, n, jeune ? petit : n.arbre, null, now);   // un tronçon voisin a pu être enregistré avant lui
+        if (jeune) {
+            n.etat = Fiche.JEUNE;
+            n.jeune = petit;
+            foret.planifier(n, n.retour);
+        } else {
+            revenu(foret, n, now);
         }
         return true;
     }
@@ -300,6 +460,13 @@ final class Repousse {
         f.abattu = now;
         f.retour = now + (long) (r.repousseMs() * (1.0 + r.hasard() * (2.0 * l.random.nextDouble() - 1.0)));
         f.intact();
+        f.etape = f.prise = f.soucheVue = 0;
+        if (f.ancre == null && f.sol == 0) {
+            f.sol = Ailleurs.sousLePied(l, f.pied);
+        }
+        if (f.prevue != null) {
+            foret.prevoir(f, null, now);
+        }
         if (f.cases == null) {
             f.cases = Foret.completes(f.arbre);
         }
@@ -391,24 +558,13 @@ final class Repousse {
     }
 
     /** Quelqu'un (ou un véhicule, un cadavre) se tient là où le tronc va revenir. */
-    private static boolean occupee(ServerLevel l, Fiche f, Arbre a) {
-        AABB b = new AABB(f.pied).minmax(new AABB(a.place(f.pied, f.sens, Math.min(3, a.forme().troncs() - 1))));
+    private static boolean occupee(ServerLevel l, BlockPos pied, Direction sens, Arbre a) {
+        AABB b = new AABB(pied).minmax(new AABB(a.place(pied, sens, Math.min(3, a.forme().troncs() - 1)))).inflate(0.6, 0.0, 0.6);
         return !l.getEntities((Entity) null, b, e -> !e.isSpectator() && (e instanceof LivingEntity || e.isPickable() || e.canBeCollidedWith())).isEmpty();
     }
 
-    static boolean joueurPres(ServerLevel l, BlockPos pied, int distance) {
-        double x = pied.getX() + 0.5, z = pied.getZ() + 0.5, d2 = (double) distance * distance;
-        for (ServerPlayer j : l.players()) {
-            double dx = j.getX() - x, dz = j.getZ() - z;
-            if (dx * dx + dz * dz < d2 && !j.isSpectator()) {
-                return true;
-            }
-        }
-        return false;
-    }
-
     /** Un bloc de CRac (pièce de base, armoire, coffre...). */
-    private static boolean deBase(BlockState s) {
+    static boolean deBase(BlockState s) {
         return "crac".equals(s.getBlock().builtInRegistryHolder().key().location().getNamespace());
     }
 
@@ -489,8 +645,12 @@ final class Repousse {
         if (f != null && (f.debout() != a || f.etat == Fiche.JEUNE || f.etat == Fiche.SOUCHE)) {
             return;   // un jeune arbre : l'arbre d'origine sait déjà toutes les siennes
         }
-        if (f == null) {
-            f = foret.nouvelle(pied, a, etat.getValue(Arbre.FACING), Fiche.A_COMPLETER);
+        if (f == null || f.etat == Fiche.DEPLACE) {
+            if (f == null) {
+                f = foret.nouvelle(pied, a, etat.getValue(Arbre.FACING), Fiche.A_COMPLETER);
+            }
+            f.etat = Fiche.A_COMPLETER;
+            f.abattu = 0L;
             f.retour = now + CONTROLE_MS;
             foret.planifier(f, f.retour);
         }

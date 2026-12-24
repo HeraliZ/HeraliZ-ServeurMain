@@ -70,6 +70,22 @@ public final class Sols {
       return s.is(NATURELS) && s.getFluidState().isEmpty() && !s.is(ARBRES) && !s.hasBlockEntity();
    }
 
+   /** Souche d'un arbre abattu (nom figé de HeraliZ Décors). */
+   public static boolean souche(BlockState s) {
+      return BuiltInRegistries.BLOCK.getKey(s.getBlock()).getPath().startsWith("arbre_souche_");
+   }
+
+   /** Souche laissée par un abattage : l'arbre repousse ailleurs. Faux pour une souche du décor, qui reste. */
+   public static boolean soucheAbattue(BlockState s) {
+      return souche(s) && s.getValues().entrySet().stream().noneMatch(e -> e.getKey().getName().equals("decor") && Boolean.TRUE.equals(e.getValue()));
+   }
+
+   /** Buisson modelé : une forme d'arbre qui ne se coupe pas et que l'on traverse. */
+   public static boolean buisson(BlockState s) {
+      String n = BuiltInRegistries.BLOCK.getKey(s.getBlock()).getPath();
+      return s.is(ARBRES) && (n.startsWith("arbre_buisson") || n.startsWith("arbre_arbuste"));
+   }
+
    /** Couche de sol qui ressemble à un bloc plein du terrain ({@code heraliz_decors:couche_<sol>}). */
    private static final Map<String, String> EN_COUCHE = Map.ofEntries(Map.entry("grass_block", "herbe"), Map.entry("moss_block", "herbe"), Map.entry("podzol", "litiere"),
          Map.entry("litiere", "litiere"), Map.entry("mousse_sol", "mousse"), Map.entry("sand", "sable"), Map.entry("sandstone", "sable"), Map.entry("sable_tasse", "sable_tasse"),

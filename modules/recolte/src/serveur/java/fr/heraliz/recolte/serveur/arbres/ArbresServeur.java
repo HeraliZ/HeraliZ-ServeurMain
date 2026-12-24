@@ -50,6 +50,11 @@ public final class ArbresServeur {
     /** Tronçons dont les souches ont déjà été reprises depuis le démarrage. */
     private static final LongOpenHashSet SCRUTES = new LongOpenHashSet();
     static int reprises;
+    /** Souches d'un arbre qui a déjà repoussé ailleurs (arrêt brutal) : ôtées au tick suivant leur chargement. */
+    private static final List<BlockPos> DE_TROP = new ArrayList<>();
+    /** Une place choisie part dans le fichier du monde au plus tôt tant de ticks après la précédente. */
+    private static final int PRESSE = 200;
+    private static int derniereEcriture;
     /**
      * Tronçons à vrais arbres qu'il faut avoir vus pour dire que la carte a les siens : la nouvelle île en montre des centaines autour d'un
      * seul joueur ; quelques arbres plantés par le staff sur l'ancienne carte ne suffisent pas à lui retirer ses arbres à abattre.
@@ -93,8 +98,8 @@ public final class ArbresServeur {
     public static void demarrer(ServerLevel carte) {
         Foret f = Foret.de(carte);
         int[] n = compter(f);
-        HeralizRecolte.LOG.info("[recolte] vrais arbres de la carte : {} ({} entame(s), {} abattu(s), {} jeune(s), {} a completer)",
-                vraisArbres(carte) ? "oui" : "non", n[Fiche.ENTAMEE], n[Fiche.SOUCHE], n[Fiche.JEUNE], n[Fiche.A_COMPLETER]);
+        HeralizRecolte.LOG.info("[recolte] vrais arbres de la carte : {} ({} entame(s), {} abattu(s), {} jeune(s), {} a completer, {} repousse(s) ailleurs)",
+                vraisArbres(carte) ? "oui" : "non", n[Fiche.ENTAMEE], n[Fiche.SOUCHE], n[Fiche.JEUNE], n[Fiche.A_COMPLETER], n[Fiche.DEPLACE]);
     }
 
     /** Le serveur va s'arrêter, les joueurs sont encore là. */
@@ -110,8 +115,10 @@ public final class ArbresServeur {
         A_ELAGUER.clear();
         SCRUTES.clear();
         SCRUTES.trim();
+        DE_TROP.clear();
+        derniereEcriture = 0;
         decouverte = false;
-        Repousse.repousses = Repousse.jeunes = Repousse.rattrapes = reprises = boises = 0;
+        Repousse.repousses = Repousse.jeunes = Repousse.rattrapes = Repousse.deplaces = reprises = boises = 0;
     }
 
     /** Fin de chaque tick. */
@@ -134,6 +141,14 @@ public final class ArbresServeur {
             }
             A_ELAGUER.clear();
         }
+        if (!DE_TROP.isEmpty() && s.getTickCount() % 20 == 7) {
+            for (BlockPos p : DE_TROP) {
+                if (f.parAncien(p) != null) {
+                    Ailleurs.oterSouche(carte, p);
+                }
+            }
+            DE_TROP.clear();
+        }
         Foret.Echeance e = f.prochaine();
         if (e != null && e.quand() <= now) {
             int budget = Reglages.get().arbresCarte.examensParTick();
@@ -146,7 +161,8 @@ public final class ArbresServeur {
                 e = f.prochaine();
             }
         }
-        if (f.isDirty() && Etalement.tour(s.getTickCount(), SAUVEGARDE, DECALAGE)) {
+        if (f.isDirty() && (Etalement.tour(s.getTickCount(), SAUVEGARDE, DECALAGE) || f.presse && s.getTickCount() - derniereEcriture >= PRESSE)) {
+            derniereEcriture = s.getTickCount();
             f.sauver(carte);
         }
     }
@@ -169,7 +185,7 @@ public final class ArbresServeur {
         long now = System.currentTimeMillis();
         for (Fiche a : ici) {
             a.essais = 0;
-            if (a.dort || !a.verifiee) {
+            if (a.dort || !a.verifiee || a.force) {
                 f.planifier(a, now + Repousse.alea(l.random, 800, 2500));
             }
         }
@@ -231,6 +247,10 @@ public final class ArbresServeur {
         if (a == null || f.parPied(p) != null) {
             return;
         }
+        if (f.parAncien(p) != null) {
+            DE_TROP.add(p);   // il a déjà repoussé ailleurs : son coin de carte a été enregistré avant
+            return;
+        }
         Fiche n = f.nouvelle(p, a, s.getValue(Souche.FACING), Fiche.SOUCHE);
         Repousse.abattue(l, f, n, System.currentTimeMillis());
         n.verifiee = false;   // ses voisins ont pu garder un bout de son feuillage
@@ -272,7 +292,7 @@ public final class ArbresServeur {
     // ------------------------------------------------------------------ staff et /wipe
     /** Nombre de fiches par état. */
     static int[] compter(Foret f) {
-        int[] n = new int[4];
+        int[] n = new int[5];
         for (Fiche a : f.toutes()) {
             n[a.etat]++;
         }
@@ -288,7 +308,7 @@ public final class ArbresServeur {
         long now = System.currentTimeMillis();
         int n = 0;
         for (Fiche a : new ArrayList<>(f.toutes())) {
-            if (a.etat == Fiche.ENTAMEE && a.cases == null) {
+            if (a.etat == Fiche.ENTAMEE && a.cases == null && a.ancre == null) {
                 f.oublier(a);
                 continue;
             }
@@ -326,6 +346,35 @@ public final class ArbresServeur {
         return false;
     }
 
+    /**
+     * Tous les arbres à moins de {@code rayon} blocs tombent d'un coup, sans donner de bois (staff : dégager un terrain, essayer la repousse) ; ils repoussent
+     * comme les autres. Rend leur nombre.
+     */
+    public static int raser(ServerLevel l, Vec3 ici, int rayon) {
+        if (!monde(l)) {
+            return 0;
+        }
+        Foret f = Foret.de(l);
+        long now = System.currentTimeMillis();
+        int n = 0;
+        BlockPos c = BlockPos.containing(ici);
+        for (BlockPos q : BlockPos.betweenClosed(c.offset(-rayon, -24, -rayon), c.offset(rayon, 24, rayon))) {
+            BlockState s = Troncons.etat(l, q);
+            if (s == null || !(s.getBlock() instanceof Arbre a) || !Arbre.pied(s, q).equals(q) || c.distSqr(new BlockPos(q.getX(), c.getY(), q.getZ())) > rayon * rayon
+                    || !Abattage.coupable(l, a, q)) {
+                continue;
+            }
+            BlockPos p = q.immutable();
+            Fiche a1 = f.parPied(p);
+            if (a1 == null || a1.debout() != a) {
+                a1 = f.nouvelle(p, a, s.getValue(Arbre.FACING), Fiche.ENTAMEE);
+            }
+            Repousse.abattre(l, f, a1, now);
+            n++;
+        }
+        return n;
+    }
+
     /** Le temps passe pour les arbres touchés autour (essais du staff) : comme si tant de minutes s'étaient écoulées. Rend leur nombre. */
     public static int avancer(ServerLevel carte, Vec3 ici, double rayon, int minutes) {
         Foret f = Foret.de(carte);
@@ -345,7 +394,10 @@ public final class ArbresServeur {
         return n;
     }
 
-    /** Pour /recolte info : {entamés, abattus, jeunes, à compléter, minutes avant le prochain retour (-1 : aucun), abattus et repoussés depuis le démarrage}. */
+    /**
+     * Pour /recolte info : {entamés, abattus, jeunes, à compléter, minutes avant le prochain retour (-1 : aucun), abattus et repoussés depuis le démarrage,
+     * repoussés ailleurs que sur la carte d'origine}.
+     */
     public static int[] etat(ServerLevel carte) {
         Foret f = Foret.de(carte);
         int[] n = compter(f);
@@ -356,6 +408,6 @@ public final class ArbresServeur {
             }
         }
         return new int[]{n[Fiche.ENTAMEE], n[Fiche.SOUCHE], n[Fiche.JEUNE], n[Fiche.A_COMPLETER],
-                pres == Long.MAX_VALUE ? -1 : (int) Math.max(0L, (pres - now + 59_999L) / 60_000L), Abattage.abattus, Repousse.repousses};
+                pres == Long.MAX_VALUE ? -1 : (int) Math.max(0L, (pres - now + 59_999L) / 60_000L), Abattage.abattus, Repousse.repousses, n[Fiche.DEPLACE]};
     }
 }

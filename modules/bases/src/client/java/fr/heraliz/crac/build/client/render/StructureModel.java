@@ -56,6 +56,14 @@ public final class StructureModel implements IDynamicBakedModel {
     public static final ModelProperty<Integer> COTES_SOL = new ModelProperty<>();
 
     /**
+     * Côtés dessinés sans demander à Minecraft si le voisin les cache (bit {@code 1 << Direction.get3DDataValue()}, 24/12) : on voyait le ciel à travers le bord
+     * d'une fondation posée à mi-hauteur contre une pente. Sa case a le dessous plein et le côté à moitié ; la forme qui sert à cacher les faces
+     * ({@code StructureBlock.getOcclusionShape}, une plaque par face pleine) ne touche alors ce côté que par la tranche de la plaque du dessous, qu'une couche
+     * de sol d'un huitième suffit à couvrir : tout le côté disparaissait.
+     */
+    public static final ModelProperty<Integer> COTES_LIBRES = new ModelProperty<>();
+
+    /**
      * The quads of every occupant in the block, from the occupant keys carried by the model data (render threads never
      * read the client mirror): {@code bake(phase).get(pos - anchorBlock)}.
      */
@@ -91,8 +99,30 @@ public final class StructureModel implements IDynamicBakedModel {
         BlockPos at = data.get(StructureBlockEntity.POS);
         BlockPos p = at != null ? at : pos;
         ModelData.Builder b = data.derive().with(RESOLVED, avecMoitiesLaissees(level, occ, p, resolve(occ, p)));
+        int libres = cotesLibres(level, p, state);
+        if (libres != 0) {
+            b = b.with(COTES_LIBRES, libres);
+        }
         BlockState sol = data.get(StructureBlockEntity.SOL);
         return (sol == null ? b : b.with(COTES_SOL, cotesDuSol(level, p, sol))).build();
+    }
+
+    /** Voir {@link #COTES_LIBRES} : seulement une case au dessous plein, et ses côtés pas pleins contre un voisin qui n'est ni une pièce, ni un bloc plein. */
+    private static int cotesLibres(BlockAndTintGetter level, BlockPos pos, BlockState state) {
+        if (!(state.getBlock() instanceof StructureBlock) || !state.getValue(StructureBlock.FACE[Direction.DOWN.get3DDataValue()])) {
+            return 0;
+        }
+        int libres = 0;
+        for (Direction d : Direction.Plane.HORIZONTAL) {
+            if (!state.getValue(StructureBlock.FACE[d.get3DDataValue()])) {
+                BlockPos n = pos.relative(d);
+                BlockState voisin = level.getBlockState(n);
+                if (voisin.canOcclude() && !(voisin.getBlock() instanceof StructureBlock) && !voisin.isSolidRender(level, n)) {
+                    libres |= 1 << d.get3DDataValue();
+                }
+            }
+        }
+        return libres;
     }
 
     private static int cotesDuSol(BlockAndTintGetter level, BlockPos pos, BlockState sol) {
@@ -244,7 +274,11 @@ public final class StructureModel implements IDynamicBakedModel {
         if (layer < 0 && renderType != null) {
             return sol;
         }
-        if (all.length == 1 && layer >= 0 && sol.isEmpty()) {
+        Integer libres = data.get(COTES_LIBRES);
+        if (libres != null && side != null && (libres & 1 << s) != 0) {
+            return sol;   // rendu avec les faces jamais cachées
+        }
+        if (all.length == 1 && layer >= 0 && sol.isEmpty() && (libres == null || side != null)) {
             return all[0].get(layer, s);
         }
         List<BakedQuad> out = new ArrayList<>(sol);
@@ -254,6 +288,13 @@ public final class StructureModel implements IDynamicBakedModel {
             } else {
                 for (int l = 0; l < LAYERS.length; l++) {
                     out.addAll(q.get(l, s));
+                }
+            }
+            for (int d = 2; libres != null && side == null && d < 6; d++) {
+                for (int l = 0; (libres & 1 << d) != 0 && l < LAYERS.length; l++) {
+                    if (layer < 0 || layer == l) {
+                        out.addAll(q.get(l, d));
+                    }
                 }
             }
         }

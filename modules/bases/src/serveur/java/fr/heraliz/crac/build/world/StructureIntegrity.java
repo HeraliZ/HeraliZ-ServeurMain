@@ -84,6 +84,37 @@ public final class StructureIntegrity {
         queue(REFILL, level, pos.asLong());
     }
 
+    /** Couche de sol à rendre au-dessus d'un terrain entaillé, dont la place est encore prise (24/12) : une fois par seconde, dix fois au plus. */
+    private static final class Dessus {
+        private ServerLevel level;
+        private BlockPos pos;
+        private net.minecraft.world.level.block.state.BlockState sol;
+        private int essais;
+    }
+
+    private static final List<Dessus> DESSUS = new ArrayList<>();
+    private static boolean rend;
+
+    static void queueDessus(ServerLevel level, BlockPos pos, net.minecraft.world.level.block.state.BlockState sol) {
+        if (rend) {
+            return;   // déjà dans la liste
+        }
+        Dessus d = new Dessus();
+        d.level = level;
+        d.pos = pos.immutable();
+        d.sol = sol;
+        DESSUS.add(d);
+    }
+
+    private static void rendreDessus(ServerLevel level) {
+        rend = true;
+        try {
+            DESSUS.removeIf(d -> d.level == level && (StructureService.rendreDessus(level, d.pos, d.sol) || ++d.essais >= 10));
+        } finally {
+            rend = false;
+        }
+    }
+
     private static void queue(Map<ResourceKey<Level>, LongSet> map, Level level, long value) {
         if (level instanceof ServerLevel sl) {
             map.computeIfAbsent(sl.dimension(), k -> new LongLinkedOpenHashSet()).add(value);   // premier arrivé, premier vérifié
@@ -97,6 +128,7 @@ public final class StructureIntegrity {
         GROUND.clear();
         REFILL.clear();
         REPORTED.clear();
+        DESSUS.clear();
     }
 
     /** Called every server tick per level. */
@@ -120,6 +152,9 @@ public final class StructureIntegrity {
         LongArrayList ground = take(GROUND, level);
         if (ground != null) {
             checkGroundAt(level, store, ground);
+        }
+        if (!DESSUS.isEmpty() && level.getGameTime() % 20 == 0) {
+            rendreDessus(level);
         }
         LongArrayList refill = take(REFILL, level);
         if (refill != null) {

@@ -209,13 +209,20 @@ entités, et l'ancienne carte ne change pas, même si le staff y plante quelques
   l'arbre qui bascule (`client/arbres/ChutesTroncs` : un tampon dans la carte graphique, aucune entité ; bout du tronc taillé en pointe,
   arbre penché couché à plat quand même). Puis il s'émiette, sans jamais de transparence : le feuillage, puis le tronc de la cime au pied.
   Sa souche reste : un bloc par forme, `heraliz_decors:arbre_souche_<forme>`, qui dit quel arbre était là et dans quel sens.
-- **Repousser** (`serveur/arbres/`) : seuls les arbres touchés ont une fiche (`Fiche`, gardée par `Foret` dans
-  `<monde>/data/heraliz_arbres.dat`) ; un jeune arbre à mi-délai, puis le même arbre, exactement à sa place, si personne n'est à
-  moins de 32 blocs et si la place est libre. Une base sur la souche : il attend. Rien n'est jamais chargé exprès : un coin de carte
-  déchargé rattrape son retard quand un joueur y revient.
+- **Repousser ailleurs** (`serveur/arbres/`, demande du propriétaire du 24/12 au soir : « qu'il repousse pas toujours au même endroit, un peu à la
+  Rust », « si on build sur un arbre qui existait déjà, il repousse à un endroit à côté ») : seuls les arbres touchés ont une fiche (`Fiche`, gardée
+  par `Foret` dans `<monde>/data/heraliz_arbres.dat`). À mi-délai, `Ailleurs` tire une place à moins de `rayon` blocs de la place d'origine (toujours
+  elle : une forêt ne dérive pas), où un arbre de la même espèce et de la même taille tient en entier ; un jeune arbre y pousse, puis le grand. Sol
+  naturel comme le sien, 4 blocs entre deux troncs, 5 d'une base, jamais sur ou contre une route, un sentier, un bâtiment, de l'eau, une zone
+  d'extraction, un point d'arrivée. Rien de libre : plus loin (`rayon_max`), sa propre place, puis plus tard. Jamais à moins de 32 blocs d'un joueur, ni
+  devant ses yeux. La vieille souche s'en va et le sol se referme. Un arbre de rue, entre deux murs, revient à sa place : lui seul y tient. Rien n'est
+  jamais chargé exprès : un coin de carte déchargé rattrape son retard quand un joueur y revient. `/wipe tout` et `/recolte arbres retablir` remettent
+  la forêt d'origine, arbre par arbre.
 - **Bases** : une pièce ne traverse pas un tronc ; le feuillage s'écarte à deux blocs d'une pièce, et revient quand elle part.
 - **Arrêt brutal** : la fiche et la souche se rattrapent l'une l'autre (`Repousse.verifier`, `ArbresServeur.scruter`) : jamais un
-  arbre perdu, en double, ni du bois en double.
+  arbre perdu, en double, ni du bois en double. La nouvelle place est écrite dans le fichier AVANT que l'arbre n'y pousse (`Fiche.prevue`,
+  `Foret.enregistree`) : au redémarrage, un arbre déjà debout là est reconnu. Une souche de la place quittée qui réapparaît est ôtée. Carte d'origine
+  remise (fichiers du monde remplacés, `.dat` gardé) : l'arbre d'origine est vu à sa place, la fiche s'efface.
 - **Intouchables** : une forme sans souche (pièces du figuier géant, troncs couchés, rochers, roseaux, buissons), un arbre planté sur du bois (houppier
   d'un arbre géant ou d'un arbre tombé entre deux immeubles), les arbres du spawn et, à la main, `arbres_carte.intouchables`, cercles
   `[x, z, rayon]`. Un court message le dit à celui qui frappe du bois avec une hache ; sans hache, rien.

@@ -528,12 +528,40 @@ public final class StructureService {
                 syncFaces(level, pos, be);
             }
         }
+        if (p.kind().isFoundation()) {
+            oterSouchesAutour(level, p);
+        }
     }
 
-    /** Ce qui est posé sur le terrain qu'une fondation entaille : une couche s'en va (gardée, elle revient) ; une plante tombe toute seule. */
+    /**
+     * Une souche est plus large que sa case (jusqu'à trois blocs pour un géant) : celle d'un arbre abattu juste à côté d'une fondation entrerait dans la pièce.
+     * Elle s'en va ; l'arbre repousse ailleurs (HeraliZ Récolte garde sa fiche).
+     */
+    private static void oterSouchesAutour(ServerLevel level, Piece p) {
+        int haut = PlacementRules.hautDalle(p.key());
+        for (BlockPos pos : PieceIndex.blocksOf(p)) {
+            if (pos.getY() != haut) {
+                continue;
+            }
+            for (BlockPos n : BlockPos.betweenClosed(pos.offset(-1, -1, -1), pos.offset(1, 2, 1))) {
+                if (fr.heraliz.noyau.api.Troncons.charge(level, n) && Sols.soucheAbattue(level.getBlockState(n))) {
+                    setBlockInternal(level, n.immutable(), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL | Block.UPDATE_MOVE_BY_PISTON);
+                }
+            }
+        }
+    }
+
+    /**
+     * Ce qui est posé sur le terrain qu'une fondation entaille : une couche s'en va (gardée, elle revient) ; une plante tombe toute seule ; une souche ou un
+     * buisson s'en va pour de bon, sans que HeraliZ Récolte y voie un arbre retiré par le staff (drapeau « déplacé ») : il repousse ailleurs.
+     */
     @Nullable
     private static BlockState oterDessus(ServerLevel level, BlockPos pos) {
         BlockState s = level.getBlockState(pos);
+        if (Sols.souche(s) || Sols.buisson(s)) {
+            setBlockInternal(level, pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL | (Sols.souche(s) ? Block.UPDATE_MOVE_BY_PISTON : 0));
+            return null;
+        }
         if (!Sols.couche(s)) {
             return null;
         }
@@ -545,9 +573,15 @@ public final class StructureService {
     static void rendre(ServerLevel level, BlockPos pos, StructureBlockEntity be) {
         BlockState dessus = be.solDessus();
         setBlockInternal(level, pos, be.reste(), Block.UPDATE_ALL);
-        BlockPos haut = pos.above();
-        if (dessus == null || !fr.heraliz.noyau.api.Troncons.charge(level, haut)) {
-            return;
+        if (dessus != null) {
+            rendreDessus(level, pos.above(), dessus);
+        }
+    }
+
+    /** Faux : un objet posé sur le plancher est encore là (il s'en va juste après sa fondation), à refaire ({@link StructureIntegrity#queueDessus}). */
+    static boolean rendreDessus(ServerLevel level, BlockPos haut, BlockState dessus) {
+        if (!fr.heraliz.noyau.api.Troncons.charge(level, haut)) {
+            return true;
         }
         if (level.getBlockEntity(haut) instanceof StructureBlockEntity mur) {
             if (mur.sol() == null) {
@@ -555,7 +589,11 @@ public final class StructureService {
             }
         } else if (Sols.libre(level.getBlockState(haut))) {
             setBlockInternal(level, haut, dessus, Block.UPDATE_ALL);
+        } else {
+            StructureIntegrity.queueDessus(level, haut, dessus);
+            return false;
         }
+        return true;
     }
 
     /** The list with {@code o} replacing the entry of the same piece in place (stable order), or appended. */

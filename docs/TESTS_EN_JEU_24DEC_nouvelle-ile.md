@@ -42,7 +42,8 @@ complète est dans `serveur/commandes/ile_24dec.txt` (lignes « warp nom »).
 
 ## 5. Bois et base
 
-- [ ] Couper cinq arbres différents : l'arbre tombe, la souche reste, le bois arrive ; il repousse au même endroit (45 minutes).
+- [ ] Couper cinq arbres différents : l'arbre tombe, la souche reste, le bois arrive ; il repousse un peu à côté (45 minutes), jamais sous les yeux d'un joueur, et la vieille souche disparaît.
+- [ ] Raser un bout de forêt, y bâtir : aucun arbre ne repousse dans la base ni contre elle ; la forêt repousse autour.
 - [ ] Poser une armoire et quelques pièces dans une clairière, sur une pente, dans la neige et sur le sable.
 - [ ] Essayer de construire en ville et sur une route : refusé, avec un message clair.
 

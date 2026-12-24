@@ -57,10 +57,11 @@
   "heraliz_recolte.cmd.vider.ok": "Récolte vidée : %1$s ressource(s) retirée(s), %2$s place(s) tirée(s) de nouveau ; celles des coins de carte déchargés partiront à leur chargement.",
   "heraliz_recolte.recu": "+%1$s %2$s",
   "heraliz_recolte.refus.arbre_decor": "Cet arbre-là ne se coupe pas.",
-  "heraliz_recolte.cmd.info.arbres": "Arbres de la carte : %1$s abattu(s), %2$s jeune(s), %3$s entamé(s), %4$s à compléter ; depuis le démarrage : %5$s abattu(s), %6$s repoussé(s).",
+  "heraliz_recolte.cmd.info.arbres": "Arbres de la carte : %1$s abattu(s), %2$s jeune(s), %3$s entamé(s), %4$s à compléter ; depuis le démarrage : %5$s abattu(s), %6$s repoussé(s) ; repoussés à une autre place : %7$s.",
   "heraliz_recolte.cmd.arbres.retablir": "%s arbre(s) de la carte reviennent : ici tout de suite, ailleurs quand un joueur y passe.",
   "heraliz_recolte.cmd.arbres.planter": "Arbre %s planté ici.",
   "heraliz_recolte.cmd.arbres.inconnu": "Forme d'arbre inconnue : %s.",
   "heraliz_recolte.cmd.arbres.place": "Pas la place pour ce tronc ici.",
-  "heraliz_recolte.cmd.arbres.avancer": "%1$s arbre(s) touché(s) à moins de %2$s blocs vieillissent de %3$s min."
+  "heraliz_recolte.cmd.arbres.avancer": "%1$s arbre(s) touché(s) à moins de %2$s blocs vieillissent de %3$s min.",
+  "heraliz_recolte.cmd.arbres.raser": "%1$s arbre(s) abattu(s) à moins de %2$s blocs : ils repousseront."
 }

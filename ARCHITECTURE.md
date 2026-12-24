@@ -667,7 +667,7 @@ Ce que l'île a apporté aux mods :
 - **Foule** (`fr.heraliz.noyau.client.EnvoisGroupes`, `armory/client/Lod`) : envois groupés dès le premier joueur ; au-delà de vingt tenues à l'écran, version lointaine
   dès 10 blocs, sauf pour les dix plus proches. Une nouvelle couche dessinée sur un joueur passe par `EnvoisGroupes.tampon`, sinon le gain est perdu. 60 joueurs complets : 66 ms par image → 51 ; 100 joueurs : 86 → 57 (24/12, `ci_foule_dense.json`). Retour : `foule_groupee = false`.
 - **Arbres modelés** `heraliz_decors:arbre_<espèce>_<n>[facing, case]` : une forme par bloc, tronc solide, couronne libre ; la même forêt se dessine 40 à 44 % plus vite que
-  les mêmes arbres en blocs (24/12, `ci_foret.json`). Tous s'abattent à la hache, laissent leur souche (`arbre_souche_<forme>`) et repoussent à leur place, 45 min plus tard
+  les mêmes arbres en blocs (24/12, `ci_foret.json`). Tous s'abattent à la hache, laissent leur souche (`arbre_souche_<forme>`) et repoussent à une autre place, à moins de 10 blocs de la leur (`recolte/serveur/arbres/Ailleurs`), 45 min plus tard
   (HeraliZ Récolte : `modules/recolte/A_FAIRE.md` section 9, `arbres_carte` de `recolte.json`) ; les arbres-entités n'existent plus que sur l'ancienne carte.
 - **Rochers, roseaux, troncs moussus, arbustes de neige** (`arbre_<nom>` aussi, même bloc) : semés par `terrain/vegetation.py` et `paysage.py` ; un rocher arrête les
   balles, un roseau non ; aucun ne se coupe. Barque sur l'eau : `barque_a_flot`, jamais `barque_peche` (posée au ras de la surface).

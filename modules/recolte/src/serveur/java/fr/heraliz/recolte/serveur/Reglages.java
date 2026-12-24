@@ -260,12 +260,15 @@ public final class Reglages {
      * @param jeune           un jeune arbre de la même espèce à la moitié du délai
      * @param distanceJoueurs rien ne pousse si un joueur est plus près (blocs)
      * @param reessaiMinutes  place prise (base, objet posé) : nouvel essai après ce temps
-     * @param margeBase       aucune pièce de base à moins de tant de blocs du tronc
+     * @param margeBase       aucune pièce de base à moins de tant de blocs de l'arbre, couronne comprise
+     * @param rayon           il repousse à une place tirée au sort à moins de tant de blocs de la sienne (0 : toujours exactement à la sienne)
+     * @param rayonMax        rien de libre dans ce rayon (base, forêt serrée) : on cherche plus loin, jusque-là
+     * @param ecart           deux troncs ne sont jamais plus proches (blocs)
      * @param examensParTick  arbres regardés au plus par tick
      * @param intouchables    arbres qui tiennent un décor (arbre tombé entre deux immeubles...) : cercles {x, z, rayon} où rien ne se coupe
      */
     public record ArbresCarte(String mode, int[] coups, int repousseMinutes, double hasard, boolean jeune, int distanceJoueurs,
-                              int reessaiMinutes, int margeBase, int examensParTick, int[][] intouchables) {
+                              int reessaiMinutes, int margeBase, int rayon, int rayonMax, int ecart, int examensParTick, int[][] intouchables) {
         static ArbresCarte lire(JsonObject o) {
             JsonObject c = objet(o, "coups");
             int[] coups = new int[TAILLES.length];
@@ -277,7 +280,8 @@ public final class Reglages {
             return new ArbresCarte("carte".equals(mode) || "entites".equals(mode) ? mode : "auto", coups,
                     entier(o, "repousse_minutes", 45, 0, 100_000), reel(o, "hasard", 0.25, 0.0, 0.9),
                     j == null || !j.isJsonPrimitive() || !j.getAsJsonPrimitive().isBoolean() || j.getAsBoolean(),
-                    entier(o, "distance_joueurs", 32, 0, 128), entier(o, "reessai_minutes", 10, 1, 1440), entier(o, "marge_base", 3, 0, 8),
+                    entier(o, "distance_joueurs", 32, 0, 128), entier(o, "reessai_minutes", 10, 1, 1440), entier(o, "marge_base", 5, 0, 8),
+                    entier(o, "rayon", 10, 0, 24), entier(o, "rayon_max", 30, 0, 48), entier(o, "ecart_troncs", 4, 1, 12),
                     entier(o, "examens_par_tick", 4, 1, 64), cercles(o, "intouchables"));
         }
 

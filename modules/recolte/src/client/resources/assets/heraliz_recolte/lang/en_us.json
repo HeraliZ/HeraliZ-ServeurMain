@@ -57,10 +57,11 @@
   "heraliz_recolte.cmd.vider.ok": "Harvesting cleared: %1$s resource(s) removed, %2$s place(s) drawn again; those in unloaded areas of the map will go when they load.",
   "heraliz_recolte.recu": "+%1$s %2$s",
   "heraliz_recolte.refus.arbre_decor": "This tree can't be cut down.",
-  "heraliz_recolte.cmd.info.arbres": "Map trees: %1$s felled, %2$s young, %3$s partly cut, %4$s to complete; since startup: %5$s felled, %6$s regrown.",
+  "heraliz_recolte.cmd.info.arbres": "Map trees: %1$s felled, %2$s young, %3$s partly cut, %4$s to complete; since startup: %5$s felled, %6$s regrown; regrown in another spot: %7$s.",
   "heraliz_recolte.cmd.arbres.retablir": "%s map tree(s) are coming back: here right away, elsewhere when a player goes there.",
   "heraliz_recolte.cmd.arbres.planter": "Tree %s planted here.",
   "heraliz_recolte.cmd.arbres.inconnu": "Unknown tree shape: %s.",
   "heraliz_recolte.cmd.arbres.place": "No room for this trunk here.",
-  "heraliz_recolte.cmd.arbres.avancer": "%1$s touched tree(s) within %2$s blocks are now %3$s min older."
+  "heraliz_recolte.cmd.arbres.avancer": "%1$s touched tree(s) within %2$s blocks are now %3$s min older.",
+  "heraliz_recolte.cmd.arbres.raser": "%1$s tree(s) felled within %2$s blocks: they will grow back."
 }

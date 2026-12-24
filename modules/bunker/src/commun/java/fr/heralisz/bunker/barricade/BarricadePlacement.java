@@ -20,7 +20,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * <p>Sol (24/12, demande du propriétaire : « qu'elle s'aligne bien sur la pente, et qu'elle se mette pas sur un bloc avec en
  * dessous, au niveau des pieds, un trou ») : le sol est relevé sous chaque segment et sous les deux jambes de force ; les
  * rondins suivent sa pente ({@link Result#pente}, {@link Result#travers}), les poteaux restent droits, et tout touche le sol.
- * Un trou ou une marche sous un pied : elle glisse d'elle-même jusqu'à un sol qui la porte (0,6 bloc au plus), sinon elle est
+ * Un trou ou une marche sous un pied : elle glisse d'elle-même jusqu'à un sol qui la porte (0,9 bloc au plus), sinon elle est
  * refusée. Sur un sol plat ou une dalle, rien ne change : pente nulle, même place.
  */
 public final class BarricadePlacement {
@@ -49,7 +49,7 @@ public final class BarricadePlacement {
    /** Pied des jambes de force, derrière le mur (blocs ; modèle : 7,5 px). */
    private static final double JAMBE = 7.5 / 16.0;
    /** Un pied dans le vide : de combien elle peut glisser pour trouver un sol qui la porte. */
-   private static final double[] GLISSES = {0.15, -0.15, 0.3, -0.3, 0.45, -0.45, 0.6, -0.6};
+   private static final double[] GLISSES = {0.15, -0.15, 0.3, -0.3, 0.45, -0.45, 0.6, -0.6, 0.75, -0.75, 0.9, -0.9};
 
    /** Le monde du spawn de HeraliZ Utils : protégé (ni dégâts, ni créatures), mais sans région WorldGuard. */
    private static final ResourceLocation SPAWN = new ResourceLocation("heralisz", "spawn");

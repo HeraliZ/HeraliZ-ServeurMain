@@ -283,12 +283,15 @@ final class Vie {
 
     private static ServerData serveur;
     private static int retour = -1;
+    /** Heure du départ, quand le serveur est tué net pendant l'absence : l'outil écrit ce fichier quand il est de nouveau prêt. */
+    private static long tue;
+    private static final java.nio.file.Path PRET = net.minecraftforge.fml.loading.FMLPaths.GAMEDIR.get().resolve("capture").resolve("serveur_pret.txt");
 
     /**
      * {@code {"reconnecter": 60}} : le joueur ferme sa partie (comme « Se déconnecter » du menu) et revient sur le même serveur après tant
      * de ticks. L'étape suivante attend qu'il soit de nouveau dans le monde.
      */
-    static void partir(Minecraft mc, int ticks) {
+    static void partir(Minecraft mc, int ticks, boolean tuer, Consumer<String> journal) {
         serveur = mc.getCurrentServer();
         if (serveur == null) {
             serveur = new ServerData("essai", mc.getConnection().getConnection().getRemoteAddress().toString().replaceAll("^.*/", ""), false);
@@ -296,6 +299,11 @@ final class Vie {
         retour = ticks;
         mc.level.disconnect();
         mc.clearLevel(new TitleScreen());
+        tue = 0L;
+        if (tuer) {
+            tue = System.currentTimeMillis();
+            journal.accept("console> !tuer");   // compris par outils/jeu_essai.py : kill -9, puis le serveur repart
+        }
     }
 
     /** Appelé hors du monde, à chaque tick : vrai tant que le retour est en cours. */
@@ -305,9 +313,68 @@ final class Vie {
             retour--;
             return true;
         }
+        if (tue > 0L && !(java.nio.file.Files.exists(PRET) && PRET.toFile().lastModified() >= tue)) return true;
         retour = -1;
         ConnectScreen.startConnecting(new TitleScreen(), mc, ServerAddress.parseString(serveur.ip), serveur, false);
         return true;
+    }
+
+    // ------------------------------------------------------------------ arbres autour
+    private static final Map<String, java.util.Set<BlockPos>> ARBRES = new HashMap<>();
+
+    /**
+     * {@code {"arbres": "nom", "rayon": 32}} : les troncs d'arbres modelés autour du joueur (rayon en blocs), les souches, l'écart entre les deux plus proches, la
+     * pièce de base la plus près d'un tronc ; la même étape une deuxième fois (même nom) dit combien ont disparu et combien sont nouveaux, et de combien de
+     * blocs les nouveaux sont loin de la place vide la plus proche.
+     */
+    static void arbres(Minecraft mc, JsonObject o, Consumer<String> journal) {
+        String nom = o.get("arbres").getAsString();
+        int r = o.has("rayon") ? o.get("rayon").getAsInt() : 32;
+        BlockPos c = mc.player.blockPosition();
+        java.util.Set<BlockPos> pieds = new java.util.LinkedHashSet<>();
+        List<BlockPos> bases = new ArrayList<>();
+        int souches = 0, jeunes = 0;
+        for (BlockPos p : BlockPos.betweenClosed(c.offset(-r, -30, -r), c.offset(r, 30, r))) {
+            if (Math.hypot(p.getX() - c.getX(), p.getZ() - c.getZ()) > r) continue;
+            BlockState s = mc.level.getBlockState(p);
+            String id = nom(s);
+            if (id.startsWith("crac:")) bases.add(p.immutable());
+            if (!id.startsWith("heraliz_decors:arbre_") || id.contains("buisson") || id.contains("arbuste")) continue;
+            if (id.startsWith("heraliz_decors:arbre_souche_")) {
+                souches++;
+                continue;
+            }
+            boolean pied = true;
+            for (Map.Entry<net.minecraft.world.level.block.state.properties.Property<?>, Comparable<?>> e : s.getValues().entrySet()) {
+                String n = e.getKey().getName();
+                if ((n.equals("case") || n.equals("dizaine")) && !e.getValue().toString().equals("0")) pied = false;
+            }
+            if (pied) pieds.add(p.immutable());
+            if (pied && id.contains("jeune")) jeunes++;
+        }
+        double serre = 99.0, base = 99.0;
+        for (BlockPos a : pieds) {
+            for (BlockPos b : pieds) if (a != b) serre = Math.min(serre, Math.hypot(a.getX() - b.getX(), a.getZ() - b.getZ()));
+            for (BlockPos b : bases) base = Math.min(base, Math.max(Math.abs(a.getX() - b.getX()), Math.abs(a.getZ() - b.getZ())));
+        }
+        String suite = "";
+        java.util.Set<BlockPos> avant = ARBRES.putIfAbsent(nom, pieds);
+        if (avant != null) {
+            List<BlockPos> neufs = new ArrayList<>(pieds), partis = new ArrayList<>(avant);
+            neufs.removeAll(avant);
+            partis.removeAll(pieds);
+            double loin = 0.0, somme = 0.0;
+            for (BlockPos a : neufs) {
+                double d = 99.0;
+                for (BlockPos b : partis) d = Math.min(d, Math.hypot(a.getX() - b.getX(), a.getZ() - b.getZ()));
+                loin = Math.max(loin, d);
+                somme += d;
+            }
+            suite = String.format(Locale.ROOT, " ; depuis le premier relevé : %d arbres au départ, %d partis, %d à une place nouvelle (à %.1f blocs en moyenne, %.1f au plus, d'une place vide)",
+                avant.size(), partis.size(), neufs.size(), neufs.isEmpty() ? 0.0 : somme / neufs.size(), loin);
+        }
+        journal.accept(String.format(Locale.ROOT, "arbres %s : %d debout (dont %d jeunes), %d souches, troncs les plus proches à %.1f blocs, base la plus proche d'un tronc à %.0f blocs (%d blocs de base)%s",
+            nom, pieds.size(), jeunes, souches, serre, base, bases.size(), suite));
     }
 
     // ------------------------------------------------------------------ relevé d'une zone
@@ -358,7 +425,7 @@ final class Vie {
             if (v) casses++;
             if (w) entrees++;
             if (!v && !w) autres++;
-            if (dits.size() < 12) dits.add(BlockPos.of(e.getKey()).toShortString() + " " + nom(a) + " -> " + nom(b));
+            if (dits.size() < 40) dits.add(BlockPos.of(e.getKey()).toShortString() + " " + nom(a) + " -> " + nom(b));
         }
         journal.accept("releve " + nom + " BILAN : " + vus + " blocs comparés, " + casses + " vitre(s) cassée(s), " + entrees + " bloc(s) d'eau entré(s), " + autres
             + " autre(s) changement(s)" + (dits.isEmpty() ? "" : " : " + String.join(" | ", dits)));

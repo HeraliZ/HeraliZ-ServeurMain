@@ -30,7 +30,7 @@ import java.util.function.ToIntFunction;
  * metal, rare), {@code /recolte retirer} (la ressource chargée la plus proche ; sa place repart ailleurs),
  * {@code /recolte vider} (toutes les places tirées de nouveau), {@code /recolte arbres} (24/12, vrais arbres de la
  * carte : {@code retablir}, tous ceux abattus reviennent tout de suite, comme à un wipe ; {@code planter <forme>}, un arbre de la carte
- * là où l'on se tient ; {@code avancer <minutes>}, le temps passe pour ceux d'autour, pour voir la repousse sans attendre). Réglages relus par {@code /recharger recolte} (noyau).
+ * là où l'on se tient ; {@code raser <rayon>}, tous ceux d'autour tombent, sans bois ; {@code avancer <minutes>}, le temps passe pour ceux d'autour, pour voir la repousse sans attendre). Réglages relus par {@code /recharger recolte} (noyau).
  */
 final class Commandes {
     private Commandes() {
@@ -56,6 +56,8 @@ final class Commandes {
                         .then(Commands.literal("planter").then(Commands.argument("forme", StringArgumentType.word())
                                 .suggests((c, b) -> SharedSuggestionProvider.suggest(ArbresServeur.formes(), b))
                                 .executes(Commandes::planter)))
+                        .then(Commands.literal("raser").then(Commands.argument("rayon", IntegerArgumentType.integer(1, 32))
+                                .executes(Commandes::raser)))
                         .then(Commands.literal("avancer").then(Commands.argument("minutes", IntegerArgumentType.integer(1, 1440))
                                 .executes(Commandes::avancer)))));
         inscrireRechargement("recolte", Commandes::recharger);
@@ -128,8 +130,8 @@ final class Commandes {
         ServerLevel carte = Apparition.monde(srv);
         if (ArbresServeur.vraisArbres(carte)) {
             int[] a = ArbresServeur.etat(carte);
-            MutableComponent l = t("heraliz_recolte.cmd.info.arbres", "Arbres de la carte : %1$s abattu(s), %2$s jeune(s), %3$s entamé(s), %4$s à compléter ; depuis le démarrage : %5$s abattu(s), %6$s repoussé(s).",
-                    a[1], a[2], a[0], a[3], a[5], a[6]);
+            MutableComponent l = t("heraliz_recolte.cmd.info.arbres", "Arbres de la carte : %1$s abattu(s), %2$s jeune(s), %3$s entamé(s), %4$s à compléter ; depuis le démarrage : %5$s abattu(s), %6$s repoussé(s) ; repoussés à une autre place : %7$s.",
+                    a[1], a[2], a[0], a[3], a[5], a[6], a[7]);
             if (a[4] >= 0) {
                 l.append(t("heraliz_recolte.cmd.info.prochaine", " Prochain retour dans %s min.", a[4]));
             }
@@ -242,6 +244,13 @@ final class Commandes {
     }
 
     /** /recolte arbres avancer <minutes> : pour voir la repousse sans attendre (il faut toujours s'éloigner, ou être spectateur). */
+    private static int raser(CommandContext<CommandSourceStack> c) {
+        CommandSourceStack s = c.getSource();
+        int rayon = IntegerArgumentType.getInteger(c, "rayon"), n = ArbresServeur.raser(s.getLevel(), s.getPosition(), rayon);
+        ok(s, t("heraliz_recolte.cmd.arbres.raser", "%1$s arbre(s) abattu(s) à moins de %2$s blocs : ils repousseront.", n, rayon));
+        return n;
+    }
+
     private static int avancer(CommandContext<CommandSourceStack> c) {
         CommandSourceStack s = c.getSource();
         int minutes = IntegerArgumentType.getInteger(c, "minutes");

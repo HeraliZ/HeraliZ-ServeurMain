@@ -118,11 +118,20 @@ final class Abattage {
             foret.oublier(f);   // autre arbre à la même place (carte retouchée par le staff)
             f = null;
         }
+        if (f != null && f.etat == Fiche.DEPLACE) {
+            f.etat = Fiche.ENTAMEE;   // il avait repoussé ailleurs : sa place d'origine reste connue
+            foret.planifier(f, now + reglages.arbresCarte.repousseMs());
+        }
         if (f == null) {
             f = foret.nouvelle(pied, a, sens, Fiche.ENTAMEE);
             foret.planifier(f, now + reglages.arbresCarte.repousseMs());
         }
         frapper(l, foret, f, a, taille, j, outil, p, boite, now);
+    }
+
+    /** Un arbre de la carte qui se coupe : ni un morceau d'arbre géant, ni un tronc couché, ni un arbre qui tient le décor. */
+    static boolean coupable(ServerLevel l, Arbre a, BlockPos pied) {
+        return Troncs.abattable(a) && !Reglages.get().arbresCarte.intouchable(pied.getX(), pied.getZ()) && !surDuBois(l, pied);
     }
 
     /** Planté sur une bûche ou une écorce de Minecraft (les géants du décor en sont faits), pas sur une souche ni sur un autre bloc modelé. */
