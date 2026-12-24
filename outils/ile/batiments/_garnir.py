@@ -338,7 +338,7 @@ def _garnir(v, nom, genre, niveau, trace):
         for q, _ in pauvres:
             if id(q) in ilots:
                 k = ilots[id(q)]
-                ilots[id(q)] = min(k, 3) if q.y == bas or q.creve > 1 else max(1, k // 2)
+                ilots[id(q)] = min(k, 3 if q.y == bas else 2 if q.creve > 1 else max(1, k // 2))
     for q, c in pauvres:
         x0, z0, _, _ = q.boite
         if id(q) in ilots:
@@ -367,7 +367,7 @@ def _garnir(v, nom, genre, niveau, trace):
         faites, n = [], 0
         for i, (q, zone, c, p) in enumerate(travail):
             etat_ = _etat(v) if prudent else None
-            n += _une(v, q, zone, c, parts[i], niveau, nom, faites, trace, p, alea, leger=len(travail) > 14 and q.creve < 2 and not p, chez=_habite(nom, genre))
+            n += _une(v, q, zone, c, parts[i], niveau, nom, faites, trace, p, alea, leger=len(travail) > 14 and not p and q.y != min(t[0].y for t in travail), chez=_habite(nom, genre))
             if prudent and _casse(v, avant, hors0):                       # cette scène coupe un passage : on l'enlève
                 _remettre(v, etat_)
                 n = max(0, n - 1)
@@ -416,7 +416,7 @@ def _choix_pepite(q, nom, genre):
 
 
 def _une(v, q, zone, choix, part, niveau, nom, faites, trace, pep, alea, leger=False, chez=False):
-    """Une scène dans une zone d'une pièce. Renvoie 1 si quelque chose a été posé. leger : grand bâtiment, étage fermé : moins d'objets (images par seconde)."""
+    """Une scène dans une zone d'une pièce. Renvoie 1 si quelque chose a été posé. leger : grand bâtiment (plus de 14 pièces à garnir) : moins d'objets par pièce, sauf la pépite et l'étage du bas (images par seconde)."""
     x, z, l, p = zone
     centre = (x + l / 2, z + p / 2)
     cle = lambda s: s[0] + ":" + str(sorted(s[1].items()))  # noqa: E731
@@ -439,6 +439,8 @@ def _une(v, q, zone, choix, part, niveau, nom, faites, trace, pep, alea, leger=F
             o["poste"] = False
     _echanger(v, q.loot, alea, chez)
     k = dict(o, butin=part, desordre=2, regl=regl)
+    if leger and f == "bureau":
+        k["postes"] = 3
     if f not in ("classe",):
         k["niveau"] = max(1, niv)
     r = SC.SCENES[f](v, x, q.y, z, l, p, **k)

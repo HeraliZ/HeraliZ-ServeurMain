@@ -33,7 +33,7 @@ VUES = [
     ["lavandou", -1081.5, "+1.7", 1521.5, 210, 0],
     ["lavandou_haut", -1024, "+34", 1457, 45, 26],
     ["hautecol", 646.5, "+1.7", -344.5, 250, 0],
-    ["rive_est", 856.5, "+1.7", 961.5, 20, 0],
+    ["rive_est", 980.5, "+1.7", 936.5, 180, -5],
 ]
 ETANGS = [(-22, 178, 9, 7), (-62, 176, 8, 6), (-52, 284, 10, 7), (-14, 236, 7, 8)]                     # les_etangs : x, z, demi-axes
 
@@ -224,6 +224,26 @@ def nom(v, x, z):
     return grande(v, x, z)[0]
 
 
+def affiche(v):
+    """Panneau d'affichage au bord de la place, tourné vers le puits ou la fontaine (dès que son dessin existe)."""
+    import _jardins as J
+    if str(U.ILE / "batiments") not in sys.path:
+        sys.path.insert(1, str(U.ILE / "batiments"))
+    from _petits import dessine
+    c = next((b for b in v.b if b["nom"] in ("hameau_puits", "hameau_fontaine")), None)
+    if c is None or not dessine("panneau_affichage"):
+        return
+    cx, cz = c["x"] + c["l"] // 2, c["z"] + c["p"] // 2
+    for dz in (-7, 7, -6, 6, -8, 8, -9, 9):
+        for dx in (-3, 2, 0, -5, 4):
+            x, z = cx + dx, cz + dz
+            i, j = x - v.x0, z - v.z0
+            if v.des.libre[j - 1:j + 2, i - 1:i + 3].all() and (v.des.sol[j, i:i + 2] == U.SOL["pave_rond"]).all():
+                J.objet(v, "m", x if dz < 0 else x + 1, z, "panneau_affichage", "south" if dz < 0 else "north")
+                v.des.libre[j, i:i + 2] = False
+                return
+
+
 def finir(v, fam="chene", arbres=5, bancs=3, etals=0, voitures=0, lampes=True, garees=.12):
     import _jardins as J
     J.annexes(v, part_garage=.18, part_abri=.4, part_serre=.10, part_bucher=.35)
@@ -231,6 +251,7 @@ def finir(v, fam="chene", arbres=5, bancs=3, etals=0, voitures=0, lampes=True, g
     J.tout_amenager(v)
     for p in v.places:
         J.place_vivante(v, p["nom"], arbres=arbres, fam=fam, bancs=bancs, etals=etals, jardinieres=3, lampes=2 if lampes else 0, voitures=voitures)
+    affiche(v)
     v.cloturer(lambda b: b.get("clot"))
     J.breches(v)
     if lampes:

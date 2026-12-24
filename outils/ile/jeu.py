@@ -802,6 +802,70 @@ def noms_de_la_carte(I):
     return out
 
 
+def warps_du_staff(I, B, drapeaux):
+    """[(identifiant, nom, x, y, z, lacet)] : une place où l'on tient debout, dans les vrais blocs, près du drapeau de chaque ville et devant l'entrée du plus grand bâtiment de chaque
+    lieu ; on regarde le lieu. Pour le staff seulement (/warp set <nom> staff)."""
+    out = []
+    if B.a is None:
+        return out
+    par = {d[0]: d for d in drapeaux}
+    for q in I.lieux:
+        if q["sorte"] == "hameau":
+            continue
+        d = par.get(q["id"])
+        if d:
+            depart = [(d[1], d[2], d[3])]
+        else:                                                         # les plus grands bâtiments d'abord, leur entrée principale, un pas dehors
+            l = sorted((p for p in I.poses if p["taille"][0] and p["zone"] == q["id"]), key=lambda p: -p["taille"][0] * p["taille"][2])[:8]
+            depart = []
+            for p in l:
+                for e in sorted(liste(p["notes"].get("entrees")), key=lambda e: not e.get("principale", True)):
+                    dx, dz = {"south": (0, 1), "north": (0, -1), "east": (1, 0), "west": (-1, 0)}.get(e.get("face"), (0, 0))
+                    depart.append((p["x"] + e["p"][0] + 3 * dx, p["y"] + e["p"][1], p["z"] + e["p"][2] + 3 * dz))
+            depart.append((int(q["x"]), int(math.ceil(I.sol(q["x"], q["z"]))), int(q["z"])))
+        place = None
+        for x, y, z in depart:
+            A, D = B.carre(x, z, 9)
+            eau = B.b.ID("water")
+            for u, w in sorted(((u, w) for u in range(1, 18) for w in range(1, 18)), key=lambda c: (abs(math.hypot(c[0] - 9, c[1] - 9) - (3 if d else 0)), c)):
+                for k in sorted(range(y + 58, y + 71), key=lambda k: abs(k - y - 64)):
+                    # 3 x 3 cases libres sur 2 de haut, un sol plein sous les pieds, au sec
+                    if D[k - 1, w, u] and not D[k:k + 2, w - 1:w + 2, u - 1:u + 2].any() and A[k, w, u] != eau:
+                        place = (x - 9 + u, k - 64, z - 9 + w)
+                        break
+                if place:
+                    break
+            if place:
+                break
+        if not place:
+            avis("warp du staff de %s : aucune place où tenir debout" % q["nom"])
+            continue
+        cx, cz = (d[1], d[3]) if d else (q["x"], q["z"])
+        lacet = math.degrees(math.atan2(-(cx - place[0] - 0.5), cz - place[2] - 0.5))
+        out.append((slug(q["nom"])[:32], q["nom"], place[0] + 0.5, place[1], place[2] + 0.5, int(round(lacet / 15) * 15)))
+    return out
+
+
+def resume_par_lieu(I, ext, arr, chambres, bunkers, t7, machines, zomb):
+    """Une ligne par lieu : conteneurs par palier, salles à carte et coffres, zombies, extraction et arrivée les plus proches."""
+    n, zone = defaultdict(Counter), {z[0]: z[1] for z in zomb}
+    for x, _, z, nom, _ in I.conteneurs():
+        q, m = I.lieu(x, z), NIVEAU.match(nom)
+        n[q["id"] if q else ""][int(m[1]) if m else 0] += 1
+    out = ["", "Lieu par lieu (conteneurs T1 à T6, salles à carte comprises ; distances depuis le centre)"]
+    for q in sorted(I.lieux, key=lambda q: ("zone", "lieu", "hameau").index(q["sorte"])):
+        c = n[q["id"]]
+        plus = ["salle " + s[1] for s in chambres if s[4] == q["id"]] + ["porte de bunker" for b in bunkers if math.hypot(b[1] - q["x"], b[3] - q["z"]) < q["r"] * 1.15 + 10]
+        plus += ["coffre T7"] * any(t[0] == q["id"] for t in t7) + ["recycleur"] * any(m[5] == q["nom"] for m in machines)
+        genre = "ville" if q["sorte"] == "zone" else zone.get(q["id"], "campagne")
+        def pres(l, i, j):
+            return min((math.hypot(e[i] - q["x"], e[j] - q["z"]) for e in l), default=0)
+        out.append("- %s : %d conteneurs (%s)%s ; zombies « %s » ; extraction à %d blocs, arrivée à %d" % (
+            q["nom"], sum(c.values()), " ".join(str(c[k]) for k in range(1, 7)), " ; " + ", ".join(plus) if plus else "", genre, pres(ext, 2, 4), pres(arr, 1, 3)))
+    out.append("- Campagne (hors de tout lieu) : %d conteneurs (%s)" % (sum(n[""].values()), " ".join(str(n[""][k]) for k in range(1, 7))))
+    return out
+
+
 def recycleurs_poses(I):
     """[(x, y, z, face, bâtiment, lieu)] des recycleurs de terrain (recycleurs.py, posés dans leur bâtiment) ; dit ceux qui manquent."""
     out = []
@@ -832,12 +896,21 @@ def nb(v):
     return ("%.3f" % v).rstrip("0").rstrip(".") if isinstance(v, float) else str(v)
 
 
-def commandes(I, terr, drapeaux, ext, arr, chambres, bunkers, t7, lieux, zomb):
+# Protection de la carte : sans région WorldGuard, un joueur poserait des blocs, de l'eau ou du feu n'importe où (nos mods ne refusent que de casser). La région __global__
+# couvre tout le monde, sans coordonnées ; « interact », « use », « chest-access », « pvp » : tout le jeu (conteneurs, portes, véhicules, combat) passe par là.
+REGLES_CARTE = [("passthrough", "deny"), ("interact", "allow"), ("use", "allow"), ("chest-access", "allow"), ("pvp", "allow"), ("ride", "allow"), ("fire-spread", "deny"), ("lava-fire", "deny")]
+MONDE = "dayz_map"                                 # level-name du serveur : le nom du monde de la carte pour WorldGuard
+
+
+def commandes(I, terr, drapeaux, ext, arr, chambres, bunkers, t7, lieux, zomb, warps):
     O = "execute in minecraft:overworld "
     l = ["# 24/12 : réglages de la nouvelle île, juste après la bascule de la carte (écrit par jeu.py, à relancer avec lui ; ne pas modifier à la main).",
          "# Envoyé par le workflow « Commandes du serveur » (lot %s). Une commande de console par ligne." % VERSION, "",
          "# Bordure (centre de l'île), train, points de quête restés sur l'ancienne carte",
          "worldborder center 0 0", "worldborder set %d" % BORDURE, "train reseau reseau_v4", "train actif true", "quete points vider_carte confirmer", "",
+         "# Protection de toute la carte (WorldGuard) : ni bloc, ni seau, ni feu hors des bases ; ouvrir, conduire et se battre restent permis"]
+    l += ["rg flag __global__ -w %s %s %s" % (MONDE, *q) for q in REGLES_CARTE]
+    l += ["",
          "# Drapeaux des %d territoires (centreFixe : le centre de la zone ne bouge pas)" % len(terr)]
     l += ["territoire drapeau %s en %d %d %d %s" % (i, x, y, z, c) for i, x, y, z, c in drapeaux]
     l += ["", "# Noms de la carte M : gares, villages, lieux (les villes ont le leur par les territoires ; les deux bunkers n'y sont pas)"]
@@ -859,6 +932,10 @@ def commandes(I, terr, drapeaux, ext, arr, chambres, bunkers, t7, lieux, zomb):
         l += [O + "positioned %d %d %d rotated %d 0 run heralizloot point ajouter %s %s evenement 900" % (x, y, z, a, i, t) for i, t, x, y, z, a in t7]
     l += ["", "# Zombies hors des villes à drapeau"]
     l += [O + "positioned %d 100 %d run zombies zone ajouter %s %s %d" % (x, z, i, t, r) for i, t, x, z, r in zomb]
+    if warps:
+        l += ["", "# Warps du staff : un par ville et par grand lieu, invisibles des joueurs (« /warp <nom> »)"]
+        l += [O + "positioned %s %s %s rotated %d 0 run warp set %s staff" % (nb(x), nb(y), nb(z), a, i) for i, _, x, y, z, a in warps]
+        l += ["warp nom %s %s" % (i, n) for i, n, _, _, _, _ in warps]
     l += ["", "# Recycleurs de la carte M, puis contrôles", "carte recycleurs chercher", "salle liste", "territoire liste", "depart liste", "extraction rotation"]
     return "\n".join(l) + "\n"
 
@@ -1145,7 +1222,8 @@ def main():
     t7 = points_t7(I, B, chambres)
     lieux = noms_de_la_carte(I)
     zomb = zones_de_zombies(I)
-    lot = commandes(I, terr, drapeaux, ext, arr, chambres, bunkers, t7, lieux, zomb)
+    warps = warps_du_staff(I, B, drapeaux)
+    lot = commandes(I, terr, drapeaux, ext, arr, chambres, bunkers, t7, lieux, zomb, warps)
     ecrire(S / "depot/serveur/commandes" / (VERSION + ".txt"), lot)
     interdit, b = zones_de_construction(I, S, effets, ext)
     dit += b
@@ -1163,16 +1241,14 @@ def main():
                % (len(terr), len(drapeaux), len(chambres), len(bunkers), len(t7), len(T7), len(lieux), len(zomb)))
     machines = recycleurs_poses(I)
     dit.append("Recycleurs de terrain : %d%s" % (len(machines), " (" + ", ".join("%s %d %d %d" % (m[5], *m[:3]) for m in machines) + ")" if machines else ""))
-    dit.append("Lot de commandes %s : %d commandes" % (VERSION, len(c or [])))
-    ecrire(S / "controle.txt", "\n".join(dit + ["", "%d point(s) à revoir :" % len(AVIS)] + ["- " + t for t in AVIS]) + "\n")
-    ecrire(S / "points.json", json.dumps({"extractions": ext, "arrivees": arr, "drapeaux": drapeaux, "salles": chambres, "bunkers": bunkers, "t7": t7, "lieux": lieux, "zombies": zomb, "recycleurs": machines}, ensure_ascii=False, indent=1) + "\n")
+    dit.append("Lot de commandes %s : %d commandes, dont %d warps du staff" % (VERSION, len(c or []), len(warps)))
+    dit += ["", "%d point(s) à revoir :" % len(AVIS)] + ["- " + t for t in AVIS] + resume_par_lieu(I, ext, arr, chambres, bunkers, t7, machines, zomb)
+    ecrire(S / "controle.txt", "\n".join(dit) + "\n")
+    ecrire(S / "points.json", json.dumps({"extractions": ext, "arrivees": arr, "drapeaux": drapeaux, "salles": chambres, "bunkers": bunkers, "t7": t7, "lieux": lieux, "zombies": zomb, "recycleurs": machines, "warps": warps}, ensure_ascii=False, indent=1) + "\n")
     apercu(I, S / "apercu.jpg", terr, drapeaux, effets, ext, arr, chambres, bunkers, t7, lieux)
     if interdit is not None:
         apercu(I, S / "apercu_bases.jpg", terr, [], effets, ext, [], [], [], [], [], interdit)
     print("\n".join(dit))
-    print("%d point(s) à revoir (%s)" % (len(AVIS), S / "controle.txt"))
-    for t in AVIS[:40]:
-        print("  -", t)
 
 
 if __name__ == "__main__":

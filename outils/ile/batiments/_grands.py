@@ -5,7 +5,7 @@
 
 (x, z) = coin NORD-OUEST de l'emprise au sol, quel que soit le sens ; `face` = le côté vers lequel regarde l'avant de l'engin.
 emprise(nom, face) -> (est-ouest, hauteur, nord-sud) en blocs. Un objet pas encore dessiné paraît en boîtes grises dans l'aperçu : même taille, rien à changer après.
-Noms : camion_militaire_abime, semi_remorque_couche, autocar_accidente, avion_chasse_abime, helicoptere_ecrase, helicoptere_pose (entier, sur son aire), avion_leger_epave, voile_parachute (donnees/grands_objets.json)."""
+Noms : camion_militaire_abime, semi_remorque_couche, autocar_accidente, avion_chasse_abime, helicoptere_ecrase, helicoptere_pose (entier, sur son aire), avion_leger_epave, voile_parachute, bimoteur_verins (donnees/grands_objets.json)."""
 import json
 from pathlib import Path
 

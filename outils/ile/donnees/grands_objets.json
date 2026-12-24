@@ -6,5 +6,6 @@
  "helicoptere_ecrase": {"taille": [7, 4, 11], "objets": [["helicoptere_ecrase_cabine", 2, 0, 0], ["helicoptere_ecrase_queue", 2, 0, 6], ["helicoptere_ecrase_pale_gauche", 0, 0, 2], ["helicoptere_ecrase_pale_droite", 5, 0, 2]]},
  "helicoptere_pose": {"taille": [7, 4, 11], "objets": [["helicoptere_pose_cabine", 2, 0, 0], ["helicoptere_pose_queue", 2, 0, 6], ["helicoptere_pose_pale_gauche", 0, 3, 2], ["helicoptere_pose_pale_droite", 5, 3, 2]]},
  "avion_leger_epave": {"taille": [9, 3, 8], "objets": [["avion_leger_epave_avant", 3, 0, 0], ["avion_leger_epave_arriere", 3, 0, 4], ["avion_leger_epave_aile_gauche", 0, 0, 1], ["avion_leger_epave_aile_droite", 6, 0, 1]]},
- "voile_parachute": {"taille": [8, 4, 8], "objets": [["voile_parachute_ag", 0, 0, 0], ["voile_parachute_ad", 4, 0, 0], ["voile_parachute_fg", 0, 0, 4], ["voile_parachute_fd", 4, 0, 4]]}
+ "voile_parachute": {"taille": [8, 4, 8], "objets": [["voile_parachute_ag", 0, 0, 0], ["voile_parachute_ad", 4, 0, 0], ["voile_parachute_fg", 0, 0, 4], ["voile_parachute_fd", 4, 0, 4]]},
+ "bimoteur_verins": {"taille": [13, 5, 12], "objets": [["bimoteur_verins_cabine", 4, 0, 0], ["bimoteur_verins_queue", 3, 1, 8], ["bimoteur_verins_aile_gauche", 0, 0, 2], ["bimoteur_verins_moteur_droit", 7, 0, 2], ["bimoteur_verins_aile_deposee", 9, 0, 0]]}
 }

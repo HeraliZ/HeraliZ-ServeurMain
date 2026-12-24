@@ -60,7 +60,7 @@ POSES = [
     ["radio_stand", 3, 1309, 1360, 2, {"genre": "loterie", "route": 1}],
 ]
 # nom, x, hauteur de l'œil, z, lacet, tangage
-VUES = [["centrale_place", 1330, "+1.7", 1256, 172, -14], ["centrale_gravats", 1362, "+5", 1099, 30, -2], ["centrale_haut", 1398, "+62", 1112, 48, 27], ["reacteur_hall", 1345.5, 93.6, 1171.5, 96, 4],
+VUES = [["centrale_place", 1330, "+1.7", 1256, 172, -14], ["centrale_gravats", 1326, "+12", 1082, 350, 6], ["centrale_haut", 1398, "+62", 1112, 48, 27], ["reacteur_hall", 1345.5, 93.6, 1171.5, 96, 4],
         ["couloir_dore", 1310, 88.6, 1185.5, 270, 3], ["salle_commande", 1325.5, 88.6, 1197.5, 264, 12], ["turbines", 1362, 84, 1221, 120, 10], ["tour_pied", 1421, "+1.7", 1196, 180, -28],
         ["tour_effondree", 1452, "+14", 1268, 120, 6], ["avenue_entree", 1012, "+1.7", 1401, 262, -4], ["ville_place", 1136, "+1.7", 1409, 130, -8], ["immeubles_haut", 1230, "+45", 1410, 110, 22],
         ["parc_entree", 1246, "+1.7", 1360, 262, -6], ["grande_roue", 1300, "+1.7", 1360, 272, -18], ["parc_haut", 1262, "+34", 1330, 300, 20], ["montagnes_russes", 1334, "+1.7", 1377, 320, -10], ["autos", 1284.5, 77.7, 1336.5, 235, 6],

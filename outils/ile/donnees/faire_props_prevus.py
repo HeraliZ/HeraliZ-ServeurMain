@@ -321,6 +321,14 @@ voile_parachute_ad|4x4x4|suite
 voile_parachute_fg|4x4x4|suite
 voile_parachute_fd|4x4x4|suite
 """)
+# vague 8 (24/12) : le bimoteur en réparation du hangar de l'aérodrome (à poser avec _grands.poser_grand, nom bimoteur_verins : 13 x 5 x 12)
+p("exterieur", 8, """
+bimoteur_verins_cabine|3x4x8|fuselage, pare-brise, vérins
+bimoteur_verins_queue|5x4x4|queue, dérive et empennage (en hauteur : première case un bloc au-dessus du sol)
+bimoteur_verins_aile_gauche|4x3x5|aile gauche, moteur capots ouverts
+bimoteur_verins_moteur_droit|2x3x5|nacelle vide, moteur droit sur son chariot
+bimoteur_verins_aile_deposee|4x2x7|bout d'aile droite sur deux tréteaux
+""")
 json.dump(L, open(Path(__file__).with_name("props_prevus.json"), "w"), ensure_ascii=False, indent=0)
 from collections import Counter
 print(len(L), Counter((v["qui"], v["vague"]) for v in L.values()))

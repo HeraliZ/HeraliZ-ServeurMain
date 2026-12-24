@@ -203,18 +203,29 @@ def barrage_voute(v, alea, o):
         v.boite(x, P - 3, uz1 + 1, x, P + 12, uz1 + 1, BET)
     for x in range(ux0 - 1, ux1 + 2):
         v.pose(x, P + 13, uz1 + 1, SOMBRE)
-    # trois groupes : socle, alternateur rond, excitatrice ; celui du milieu est démonté, son rotor est posé à côté
+    # trois groupes : socle, alternateur peint en bleu, plate-forme avec garde-corps et échelle, excitatrice ; celui du milieu est ouvert, son rotor est posé à côté
     for k, x in enumerate((57, 69, 81)):
-        for r, y0, y1, e in ((4, 1, 1, BET), (3, 2, 3, "d:beton_peint_bleu" if k != 1 else "d:panneau_polaire_blanc"), (2, 4, 4, "d:panneau_polaire_blanc"), (1, 5, 6, "d:carlingue_grise")):
-            if k == 1 and y0 > 3:
+        for a, c in rond(x, 37, 4.4):
+            v.pose(a, P + 1, c, BET)
+        gros, bord = rond(x, 37, 3.6), couronne(rond(x, 37, 3.6))
+        for a, c in gros:
+            if k == 1 and (a, c) not in bord:                          # cuve ouverte : on voit le fond
+                v.pose(a, P + 1, c, "polished_deepslate"), v.boite(a, P + 2, c, a, P + 4, c, "air")
                 continue
-            for a, c in rond(x, 37, r):
-                v.boite(a, P + y0, c, a, P + y1, c, e)
+            v.boite(a, P + 2, c, a, P + 3, c, "d:beton_peint_bleu"), v.pose(a, P + 4, c, "d:tole_larmee")
         if k == 1:
-            for a, c in rond(x, 37, 2):
-                v.pose(a, P + 3, c, "air")
-            for a, c in rond(x, 37, 1):
-                v.pose(a + 6, P + 1, c + 5, "d:carlingue_grise"), v.pose(a + 6, P + 2, c + 5, SOMBRE)
+            for a, c in rond(x + 6, 43, 1.5):                         # rotor sorti de sa cuve
+                v.boite(a, P + 1, c, a, P + 2, c, "d:carlingue_grise")
+            v.boite(x + 6, P + 3, 43, x + 6, P + 4, 43, "d:conduit")
+            continue
+        garde(v, gros, P + 4, sauf={(x + 4, 37)})
+        v.pose(x + 5, P + 1, 37, "d:beton_banche_escalier[facing=west]")
+        for y in range(P + 2, P + 5):
+            v.pose(x + 4, y, 37, "d:echelle_jaune[facing=east]")
+        for a, c in rond(x, 37, 1.5):
+            v.pose(a, P + 5, c, "d:panneau_polaire_blanc")
+        for y in (P + 6, P + 7):
+            v.pose(x, y, 37, "d:carlingue_grise")
     # conduites forcées : elles descendent la face aval puis entrent dans l'usine
     croix = ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1))
     for x in (57, 69, 81):

@@ -100,7 +100,7 @@ LIENS = [
     # rive ouest : la voie express dessert la résidence et le chantier ; de là, d'immeuble en immeuble jusqu'au parking
     lien("vertigny_passerelle_7", (427, 81, 183), (427, 81, 188), fleche=0.3), lien("vertigny_passerelle_8", (428, 81, 200), (428, 80, 206), fleche=0.3),
     lien("vertigny_passerelle_1", (428, 100, 233), (428, 100, 246), fleche=0.8), lien("vertigny_passerelle_2", (412, 111, 331), (412, 109, 346), fleche=1.0), lien("vertigny_passerelle_3", (384, 97, 356), (407, 97, 356), fleche=2.0),
-    lien("vertigny_pont_racines", (370, 92, 325), (370, 93, 333), bas=9), lien("vertigny_tronc_toit", (368, 86, 228), (411, 88, 221), bas=10),
+    lien("vertigny_pont_racines", (370, 92, 325), (370, 93, 333), bas=9), lien("vertigny_tronc_toit", (368, 86, 228), (411, 88, 221), bas=10, sol=8),
     # au-dessus de la rivière
     lien("vertigny_grue_couchee", (430, 108, 225), (493, 98, 222), bas=12), lien("vertigny_tronc_riviere", (504, 74, 322), (432, 85, 312), bas=14, d=4),
     # rive est
@@ -292,6 +292,33 @@ def amenager(T, poses):
     mat[place] = np.where(g[place] < 0.47, 42, np.where(g[place] < 0.60, 15, 0))
     occ[place] = 7
 
+    # ---- pied des arbres tombés : la terre soulevée par les racines fait un tertre d'herbe, d'où l'on monte sur le tronc
+    pris_ = np.isin(occ, (1, 2, 5, 9)) | (eau > h) | bati
+    buttes = []
+    for p in poses:
+        V = AS.volume(p["nom"], p["graine"], p["quarts"], p["opts"])
+        if V.notes.get("tertre") and "sol" not in p["opts"]:
+            buttes.append([V.notes["tertre"][0] + p["x"] - x0, V.notes["tertre"][1] + p["y"], V.notes["tertre"][2] + p["z"] - z0])
+            continue
+        a, c, y = p["z"] - z0, p["x"] - x0, 71 - p["y"] + V.cave
+        a0, a1, c0, c1 = max(0, a), min(H, a + V.p), max(0, c), min(L, c + V.l)
+        if a1 > a0 and c1 > c0 and y + 6 > 0 and p["nom"] != "vertigny_figuier":
+            pris_[a0:a1, c0:c1] |= (V.a[max(0, y):y + 6, a0 - a:a1 - a, c0 - c:c1 - c] > 1).any(0)
+    ecart = nd.distance_transform_edt(~pris_)
+    tertres = np.zeros((H, L), bool)
+    for X_, Y_, Z_ in buttes:
+        r = np.hypot(xx - x0 - X_, zz - z0 - Z_)
+        s = h + 1.0 + n / 8.0
+        cible = Y_ - 0.4 - 0.62 * np.maximum(0, r - 1.4) - 0.3 * tr
+        m = (r < 12) & (cible > s) & (ecart > 1.5)
+        s = s + (cible - s) * np.clip((ecart - 1.0) / 3, 0, 1)
+        e = np.round(s[m] * 8).astype(int)
+        h[m], n[m] = e // 8 - 1, e % 8
+        mat[m] = np.where(g[m] > 0.62, 8, 0)
+        occ[m] = 7
+        tertres |= m
+    couvert |= nd.binary_dilation(tertres, iterations=1)
+
     # ---- cours et abords des immeubles : dalles et goudron crevés, mousse, terre ; plus loin, la friche
     dv = nd.distance_transform_edt(~rue)
     abords = np.isin(occ, (3, 8)) & (eau <= h) & ((d <= 7) | (dv <= 4)) & ~place & ~quai
@@ -341,8 +368,9 @@ def amenager(T, poses):
             sol = "herbe" if g2[k, i] > 0.42 else "litiere"
             v.pose(i, y + 1 - Y0, k, "d:couche_touffe[niveau=%d,sol=%s,plante=%s]" % (N, sol, plante) if al.random() < 0.42 else "d:couche_%s[niveau=%d]" % (sol, N))
     for k, i in np.argwhere((place | quai) & (np.isin(mat, (0, 15))) & ~bord):
-        if al.random() < 0.36 and v.lire(i, 1, k) == 0:
-            v.pose(i, 1, k, "d:couche_touffe[niveau=%d,sol=%s,plante=%s]" % (1 + int(g2[k, i] > 0.55), "herbe" if g2[k, i] > 0.35 else "litiere", "herbe" if al.random() < 0.5 else "fougere"))
+        y = int(h[k, i]) + 1 - Y0
+        if al.random() < 0.36 and v.lire(i, y, k) == 0:
+            v.pose(i, y, k, "d:couche_touffe[niveau=%d,sol=%s,plante=%s]" % (min(7, int(n[k, i]) + 1 + int(g2[k, i] > 0.55)), "herbe" if g2[k, i] > 0.35 else "litiere", "herbe" if al.random() < 0.5 else "fougere"))
 
     # ---- arbres : la place est une forêt, les rues ont la leur
     pris = []

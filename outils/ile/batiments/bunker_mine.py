@@ -373,10 +373,6 @@ def puits(v):
         v.boite(55, y0 - 1, 33, 57, y0 - 1, 35, LARME)
         v.boite(55, y0 + 3, 33, 57, y0 + 3, 35, LARME)
     # plancher de la recette -11 autour de la trémie, garde-corps
-    for x in range(53, 60):
-        for z in range(31, 38):
-            if v.lire(x, N1, z) == 1:
-                pass
     for x, z, c in [(x, 30, "s") for x in range(53, 60)] + [(60, z, "o") for z in range(31, 38)] + [(x, 38, "n") for x in range(56, 60)] + [(52, z, "e") for z in range(31, 35)]:
         if v.lire(x, N1 + 1, z) == 1:
             garde(v, x, N1 + 1, z, c)
@@ -748,8 +744,6 @@ def c_portail(v, al, o):
         for x in (21, 27):
             v.boite(x, y - 1, z, x, y + 5, z, BETON)
         v.boite(21, y + 6, z, 27, y + 6, z, BETON)
-        if y + 6 > 0:
-            pass
         if k % 3 == 1:
             for x in (22, 26):
                 for q in range(1, 5):

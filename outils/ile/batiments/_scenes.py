@@ -736,7 +736,7 @@ def _rayons(S, alea, themes, niveau, butin, desordre, poste, dense, ilots=True, 
     P = _rangees(S, alea, "etagere_" + themes[0], maxi=int(30 * dense), ilots=ilots)
     if ilots and S.surface > 14 or not ilots:                            # les murs restés nus
         for _ in range(2 if S.surface < 60 else 4):
-            if sum(o.nom.startswith("etagere") for o in P.o) < S.surface / 6.5 * dense:
+            if sum(o.nom.startswith("etagere") for o in P.o) < min(S.surface / 6.5 * dense, S.regl.get("maxi", 99)):
                 P.contre("etagere_" + themes[0], role=90)
     for o in list(P.o):                                                  # un thème par rangée
         t = themes[int(o.role) % len(themes)]

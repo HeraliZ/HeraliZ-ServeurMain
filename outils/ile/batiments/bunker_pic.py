@@ -444,8 +444,6 @@ def p_caverne(v, S):
 
 def p_refectoire(v, S):
     s = S["refectoire"]                                                          # 20 x 14 ; portes au sud x 4 et 16
-    for z in (0, 9):
-        pass
     s.rang("n", 0, ["cuisine_meuble_bas", "cuisine_evier", "cuisine_meuble_bas", "cuisine_plaques", "cuisine_plaques", "cuisine_meuble_bas", None, "refrigerateur", "refrigerateur_ouvert"])
     for x in (0, 1, 2, 5):
         s.adosse("n", x, "cuisine_meuble_haut", haut=3)
@@ -741,8 +739,7 @@ def p_controle(v, S):
         s.a(11, z, "chaise_bureau" if z != 3 else "chaise_bureau_renversee", "east")
     s.a(14, 1, "d:console_sonar", "west")
     s.a(14, 9, "d:console_navigation", "west")
-    for z in (5, 6):
-        s.a(9, z, "table_tactique", "south") if z == 5 else None
+    s.a(9, 5, "table_tactique", "south")
     s.a(9, 6, "d:chaise_metal", "north")
     s.a(10, 4, "d:chaise_metal", "south")
     s.a(9, 11, "etagere_archives", "north")
@@ -808,9 +805,6 @@ def p_controle(v, S):
 
 def p_detente(v, S):
     s = S["detente"]                                                             # 18 x 19 ; porte est z 9
-    for z in (1, 3, 5):
-        for x in (1, 2, 3, 4):
-            pass
     for x in range(0, 8):
         s.adosse("n", x, "bibliotheque")
     for x in (2, 3, 4, 5, 6):                                                    # deux rayonnages de livres dos à dos

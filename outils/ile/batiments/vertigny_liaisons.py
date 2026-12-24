@@ -2,6 +2,7 @@
 
 Chaque liaison est une pose à part (villes/vertigny.py) : {"y": …, "chevauche": 1, "a": [x, y, z], "b": [x, y, z], …}, points dans le repère du volume ; y = hauteur où l'on marche.
 L'air du passage perce les murs des immeubles ; note « sol » = « air » : le terrain et ses arbres ne changent pas. Aucun cube de feuilles : branches nues, mousse, lianes."""
+import math
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -33,7 +34,7 @@ def _tronc(nom, taille, note, defaut):
                          percer=True, mousse=0.45, degager=3, lianes=0.06)
         if modele:
             motte(v, k, a, b, d)
-            montee(v, k, d, abs(b[0] - a[0]) >= abs(b[2] - a[2]), o.get("cote", 1))
+            montee(v, k, d, abs(b[0] - a[0]) >= abs(b[2] - a[2]), o.get("cote", 1), o.get("sol"))
         rejets(v, k, o.get("rejets", 2))
         for x, y, z, e in o.get("appuis", ()):                       # marches de fortune pour monter sur le tronc
             v.pose(x, y, z, e)
@@ -56,20 +57,29 @@ def motte(v, ligne, a, b, d):
             v.pose(*p, e)
 
 
-def montee(v, ligne, d, lo, cote=1):
-    """La terre soulevée contre le tronc, près de la motte : quatre marches pour y monter."""
+def montee(v, ligne, d, lo, cote=1, sol=None):
+    """La terre soulevée contre le tronc, près de la motte : un tertre d'herbe en pente douce, d'où l'on monte dessus. sol : hauteur où l'on marche au pied (toit plat) ; None : la ville lève
+    elle-même le terrain à cet endroit (note « tertre »)."""
     larg = max(2, d)
-    for i in range(4):
-        x, y, z = ligne[3 + i]
-        for e in (0, 1):
-            w = (larg - larg // 2 + e) if cote > 0 else (-larg // 2 - 1 - e)
-            p = (x, z + w) if lo else (x + w, z)
-            for q in range(y - 7, y - 3 + i - (e if i < 3 else 0)):
-                if v.dedans(p[0], q, p[1]) and v.lire(p[0], q, p[1]) < 2:
-                    v.pose(p[0], q, p[1], "rooted_dirt")
-            for q in range(y - 3 + i, y + 3):
-                if v.dedans(p[0], q, p[1]) and v.lire(p[0], q, p[1]) < 2:
-                    v.pose(p[0], q, p[1], "air")
+    x, y, z = ligne[6]
+    w = larg - larg // 2 + 1 if cote > 0 else -(larg // 2) - 2       # milieu du tertre, à deux cases du tronc
+    c = (x, z + w) if lo else (x + w, z)
+    v.notes["tertre"] = [c[0], y, c[1]]
+    for i in range(-1, 2):                                           # au sommet, la place de se tenir debout
+        for j in range(-1, 2):
+            for q in range(y, y + 3):
+                if v.dedans(c[0] + i, q, c[1] + j) and v.lire(c[0] + i, q, c[1] + j) < 2:
+                    v.pose(c[0] + i, q, c[1] + j, "air")
+    if sol is None:
+        return
+    for i in range(-7, 8):
+        for j in range(-7, 8):
+            p = (c[0] + i, c[1] + j)
+            s = y - 0.4 - 0.62 * max(0.0, math.hypot(i, j) - 1.4) - 0.25 * float(v.alea.random())
+            for q in range(sol, int(math.floor(s)) + 1):
+                n = min(8, int(round((s - q) * 8)))
+                if n > 0 and v.dedans(p[0], q, p[1]) and v.lire(p[0], q, p[1]) < 2:
+                    v.pose(p[0], q, p[1], ("grass_block" if s - q < 2 else "dirt") if n >= 8 else "d:couche_herbe[niveau=%d]" % n)
 
 
 def miettes(v, mini=5):

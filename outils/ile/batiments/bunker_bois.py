@@ -385,8 +385,6 @@ def dehors(v, alea):
     v.boite(41, 6, 139, 58, 6, 139, "d:tole_larmee")
     for x0, x1 in ((42, 44), (55, 57)):
         v.boite(x0, 1, 139, x1, 5, 139, "c:blindage")
-    for x in (44, 55):
-        pass
     for x in (45, 54):
         v.pose(x, 5, 140, "c:lampe_grillagee[facing=south,lit=true]")
         v.pose(x, 3, 140, "d:panneau_danger[facing=south]")
@@ -531,9 +529,6 @@ def m_hall(v, S):
     s.dallage(7, 0, 12, 6, "d:beton_piste")
     s.dallage(8, 13, 11, 13, RAYURES)
     s.dallage(7, 6, 12, 6, RAYURES)
-    for z in (7, 8, 9):
-        for x, f in ((3, "west"), (4, "east")):
-            pass
     for x, f in ((5, "north"), (6, "north"), (13, "north"), (14, "north")):
         s.a(x, 14 if x < 10 else 13, "d:siege_gare", f) if v.libre(s.x0 + x, A + 1, s.z0 + (14 if x < 10 else 13)) else None
     s.a(5, 12, "t2_valise", "south")
@@ -566,9 +561,6 @@ def m_sas(v, S):
     for x in (2, 11):
         s.plafond(x, 4, "d:projecteur[pose=plafond]", "south")
     s.tubes([(4, 7), (9, 7), (4, 2), (9, 2), (2, 1), (11, 1), (4, 5)], "AUAAEAA")
-    # l'écluse vue du dedans : montants rayés
-    for x in (3, 10):
-        pass
 
 
 def m_vestibule(v, S):
@@ -833,8 +825,6 @@ def m_labo(v, S):
     for z, n, f in ((3, "paillasse_labo", "north"), (4, "paillasse_labo", "south"), (6, "t5_paillasse_labo_cassee", "north"), (7, "paillasse_labo", "south")):
         s.a(3, z, n, f)
         s.a(5, z, "paillasse_labo" if z != 7 else "paillasse_labo_cassee", f)
-    for x in range(3, 7):                                                        # étagère haute au-dessus de la paillasse
-        pass
     s.a(4, 2, "tabouret_bar", "south")
     s.a(6, 5, "tabouret_bar", "north")
     s.a(3, 8, "chaise_bureau_renversee", "east")
