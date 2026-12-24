@@ -15,8 +15,6 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 
-import java.util.Set;
-
 /**
  * Skins animés (shader) des armes de mêlée HeralisZ Tactical : une arme « heralisz_melee:&lt;arme&gt;__&lt;finition&gt; »
  * est dessinée avec la finition sur la lame (rôles des pièces : KnifeType), le manche garde sa texture.
@@ -24,20 +22,15 @@ import java.util.Set;
 @Mod.EventBusSubscriber(modid = HeraliszCamo.MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class MeleeCamo {
    private static final String NAMESPACE = "heralisz_melee";
-   /** Kukri et Katana sans skin : la texture porte l'éclat du métal, dessiné par {@link AcierOrigine} quand le joueur a l'arme en main. */
-   private static final Set<String> LAMES_NUES = Set.of(NAMESPACE + ":kukri", NAMESPACE + ":katana");
 
    private MeleeCamo() {
    }
 
    @SubscribeEvent
    public static void onClientSetup(FMLClientSetupEvent event) {
-      MeleeRenderHooks.set((stack, model, texture, original, enMain) -> {
+      MeleeRenderHooks.set((stack, model, texture, original) -> {
          Skin skin = of(stack);
-         if (skin == null) {
-            return enMain && nue(stack) ? AcierOrigine.rendu(texture, original) : original;
-         }
-         if (CamoShaders.get(skin.finish.shaderId) == null) {
+         if (skin == null || CamoShaders.get(skin.finish.shaderId) == null) {
             return original;
          }
          PosMap map = PosMapCache.get(model, skin.knife);
@@ -57,11 +50,6 @@ public final class MeleeCamo {
       }
       BedrockModel model = HeraliszTacticalClientAPI.getMeleeDisplay(stack).map(MeleeDisplayInstance::getModel).orElse(null);
       return model != null && PosMapCache.prechauffer(model, skin.knife, null);
-   }
-
-   private static boolean nue(ItemStack stack) {
-      CompoundTag tag = stack.getTag();
-      return tag != null && LAMES_NUES.contains(tag.getString("MeleeWeaponId"));
    }
 
    private record Skin(KnifeType knife, KnifeFinish finish) {}

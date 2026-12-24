@@ -42,13 +42,7 @@ public enum KnifeType {
       "octagon3", Part.METAL, "octagon4", Part.METAL, "octagon5", Part.METAL), 0F, 0),
    CS2_PUSH("cs2_push", Map.of("push_r", Part.NOIR_MAT, "push_l", Part.NOIR_MAT, "bone3", Part.BLADE, "bone2", Part.BLADE,
       "dos_r", Part.BLADE, "dos_l", Part.BLADE), 0F, 0),
-   CS2_STILETTO("cs2_stiletto", Map.of("a", Part.ORIGINAL, "a2", Part.ORIGINAL, "embouts", Part.METAL), 0F, 0),
-   // lame HeraliZ (24/12, dessin à nous) : bois, bagues et rivets d'origine ; garde, pommeau, anneau et soie dans la finition
-   KUKRI("kukri", Map.of("garde", Part.METAL, "pommeau", Part.METAL, "anneau", Part.METAL, "soie", Part.METAL,
-      "plaquettes", Part.ORIGINAL, "entretoises", Part.ORIGINAL, "rivets", Part.ORIGINAL), 0F, 0),
-   // lame HeraliZ (24/12, dessin à nous) : seule la lame prend le skin ; collier doré, garde, manche et fourreau d'origine
-   KATANA("katana", Map.of("habaki", Part.ORIGINAL, "garde", Part.ORIGINAL, "manche", Part.ORIGINAL, "tresse", Part.ORIGINAL,
-      "ferrures", Part.ORIGINAL, "menuki", Part.ORIGINAL, "1p_effect", Part.ORIGINAL), 0F, 0);
+   CS2_STILETTO("cs2_stiletto", Map.of("a", Part.ORIGINAL, "a2", Part.ORIGINAL, "embouts", Part.METAL), 0F, 0);
 
    public final String id;
    private final Map<String, Part> parts;

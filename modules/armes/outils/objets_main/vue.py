@@ -8,7 +8,7 @@ import moderngl
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 ICI = Path(__file__).resolve().parent
-sys.path[:0] = [str(ICI), str(ICI.parent / "lames")]
+sys.path[:0] = [str(ICI), str(ICI.parent / "lecteur_tacz")]
 import moteur as M
 
 DEPOT = M.DEPOT

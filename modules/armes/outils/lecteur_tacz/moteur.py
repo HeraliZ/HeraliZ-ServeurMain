@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Moteur commun des lames HeraliZ (Kukri, Katana) : modèle Bedrock et animations relus comme TaCZ les joue.
+"""Modèles Bedrock et animations relus comme TaCZ les joue ; sert aux animations de soins et aux objets tenus en main.
 
 Repères (les mêmes que modules/armes/outils/couteaux_coups.py) : tout se calcule dans le repère « vu », celui de
 l'écran (x à droite, y en haut, z vers les yeux, 16 = 1 bloc). Un fichier Bedrock a l'axe x inversé : position

@@ -146,12 +146,10 @@ Rien de cette liste n'a encore été testé en jeu. Le numéro (§) renvoie à l
 67. Armures : porter deux ou trois tenues complètes (8 pièces), se regarder, viser, s'accroupir, regarder un autre joueur de près et de
     loin. Les treize tenues retirées ne sortent plus d'aucun conteneur ni de l'onglet créatif. Compte neuf : la tenue de départ a ses 8 pièces.
 68. Miner chaque sorte de rocher jusqu'au bout, abattre un épicéa et un bouleau : l'entaille s'ouvre, l'arbre tombe, la récolte est la même.
-69. Kukri et Katana (staff, dans aucune caisse) : `/give <joueur> heralisz_tactical:melee{MeleeWeaponId:"heralisz_melee:kukri"}` puis
-    `katana` : tirer la lame, frapper un zombie des deux clics, inspecter ; un autre joueur regarde.
-70. Coffre T7 et caisse de largage : le nouvel écran s'ouvre, la fouille avance, le butin se prend, l'écran se ferme en s'éloignant.
-71. Mourir près d'une base ou au bord d'une ville, rester 5 secondes sur l'écran de mort, puis revenir ; plus tard `/diag etat`, ligne
+69. Coffre T7 et caisse de largage : le nouvel écran s'ouvre, la fouille avance, le butin se prend, l'écran se ferme en s'éloignant.
+70. Mourir près d'une base ou au bord d'une ville, rester 5 secondes sur l'écran de mort, puis revenir ; plus tard `/diag etat`, ligne
     des tronçons : aucune écriture abandonnée.
-72. Porte de bunker et sas : ouvrir, passer, s'éloigner de plus de 150 blocs, revenir : le jeu ne plante pas.
+71. Porte de bunker et sas : ouvrir, passer, s'éloigner de plus de 150 blocs, revenir : le jeu ne plante pas.
 
 ## À prévoir à part
 

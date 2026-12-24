@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Atelier des petits objets tenus en main (soins, grenades) et des sacs : plaques et pavés dans le repère « vu » de lames/moteur.py
+"""Atelier des petits objets tenus en main (soins, grenades) et des sacs : plaques et pavés dans le repère « vu » de lecteur_tacz/moteur.py
 (x à droite, y en haut, z vers les yeux), chaque face peinte en relief à sa place en 3D (matière, coutures, sangles, étiquettes), ombre
 de contact calculée (moderngl), le tout rangé dans une seule image. Écrit le modèle Bedrock (mêmes os, mêmes pivots) et la texture.
 Les faces rondes qui regardent dans quatre directions à angle droit partagent un os tourné (« base_t1 »...) : le jeu a peu de pièces à
@@ -14,7 +14,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 ICI = Path(__file__).resolve().parent
-sys.path[:0] = [str(ICI), str(ICI.parent / "lames")]
+sys.path[:0] = [str(ICI), str(ICI.parent / "lecteur_tacz")]
 import moteur as M
 
 SS = 4                                   # finesse de peinture : 4 x 4 points par point de texture
