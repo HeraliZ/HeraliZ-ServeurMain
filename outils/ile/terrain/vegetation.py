@@ -220,7 +220,8 @@ def _candidats(T, F, C, passe):
         w = lisse(q["r"] + 10, q["r"] * 0.55, np.hypot(x - O - q["x"], z - O - q["z"])); p = p * (1 - w) + (0.05 if passe == 0 else 0) * w * vert
         if RUE_LA(F): e = np.where((w > 0.5) & vert, 11, e)
     if passe == 0 and "tordu" in F["modeles"]: k = vert & C["paroi"][z, x] & (u4 < 0.30); p = np.where(k, np.maximum(p, 0.30), p); e = np.where(k, 14, e)
-    if passe: p = p * ((d > (0.30 if passe < 3 else 0.55)) | (ne & (p > (0.3 if passe < 3 else 0.5))))
+    rv = RIVES * lisse(32, 13, C["deau2"][z, x])                          # le long des rivières et des lacs : moins d'arbres, plus espacés (l'eau et les roseaux coûtent déjà cher à dessiner)
+    if passe: p = p * (1 - rv) * ((d > (0.30 if passe < 3 else 0.55)) | (ne & (p > (0.3 if passe < 3 else 0.5))))
     # taille : grands arbres au cœur des bois, petits en lisière ; quelques vieux chênes isolés
     ta = 0.12 + 0.50 * lisse(0.15, 0.95, d) + 0.66 * (u2 - 0.35); ta = np.where(d < 0.10, 0.10 + 0.85 * u2 ** 0.8, ta); ta = np.clip(ta - 0.35 * lisse(26, 52, alt), 0, 0.999) * TAILLES[passe]
     fm = _choisir(e.ravel(), u3.ravel(), ta.ravel(), F).reshape(M, M); ray, bas = F["ray"][fm], F["bas"][fm]
@@ -228,7 +229,12 @@ def _candidats(T, F, C, passe):
     ok &= (x > 24) & (z > 24) & (x < N - 24) & (z < N - 24)
     r = 1.5 * np.where(np.isin(fm[ok], F["idx"].get("palmier", [-9])), np.minimum(F["ray"][fm[ok]], 3.9), F["ray"][fm[ok]])                                          # écart entre deux troncs : 0,75 fois la somme des rayons de couronne (les cimes se lisent)
     if passe == 0: r = r * (1 + 0.45 * (1 - lisse(0.05, 0.45, d[ok])))
+    r = r * (1 + 0.6 * rv[ok]) * np.where(np.isin(fm[ok], BOULEAUX(F)), BOULEAU, 1.0)
     return x[ok], z[ok], fm[ok], r.astype(np.float64), len(TAILLES) - passe + 0.55 * ta[ok] + 0.45 * u4[ok], tirages(4, s + 7, M)[ok]
+
+
+RIVES, BOULEAU = 0.85, 1.07                                             # force de l'éclaircie au bord de l'eau douce (0 : aucune) ; écart entre bouleaux, leur cime est devenue plus étroite
+def BOULEAUX(F): return [i + q for i in F["idx"].get("bouleau", []) for q in range(4)]  # noqa: E302
 
 
 RUE = {"clairval": 11, "valmont": 11, "port": 11, "tcherno": 12, "mirage": 13}      # essences des arbres isolés dans ces villes, dès que ces modèles sont livrés
@@ -280,9 +286,9 @@ def disposer(T):
     sec = eau < -90; S = h.astype(f32) + n8 / f32(8); g = np.maximum(np.abs(np.diff(S, axis=0, append=S[-1:])), np.abs(np.diff(S, axis=1, append=S[:, -1:]))); del S; g = nd.maximum_filter(g, 3)
     dbat = nd.distance_transform_edt(oc != 9).astype(f32) if (oc == 9).any() else np.full((N, N), 999, f32)
     dvoie = nd.distance_transform_edt((oc < 1) | (oc > 7)).astype(f32) if ((oc > 0) & (oc < 8)).any() else np.full((N, N), 999, f32)
-    deau = nd.distance_transform_edt(sec).astype(f32)
+    deau = nd.distance_transform_edt(sec).astype(f32); deau2 = nd.distance_transform_edt(eau <= PL.MER).astype(f32)
     ch = lambda l, gr, o=3: BR.champ(1024, 4.0, l, gr, o)  # noqa: E731
-    C = dict(paroi=nd.maximum_filter(g, 9) > 3.0, g=g, dbat=dbat, dvoie=dvoie, deau=deau, bos=ch(95.0, 301), saules=ch(60.0, 302), palmes=ch(70.0, 303), morts=ch(110.0, 304), bois_neige=ch(150.0, 305, 4), bouleaux=ch(240.0, 306), plage=ch(80.0, 307),
+    C = dict(paroi=nd.maximum_filter(g, 9) > 3.0, g=g, dbat=dbat, dvoie=dvoie, deau=deau, deau2=deau2, bos=ch(95.0, 301), saules=ch(60.0, 302), palmes=ch(70.0, 303), morts=ch(110.0, 304), bois_neige=ch(150.0, 305, 4), bouleaux=ch(240.0, 306), plage=ch(80.0, 307),
              chaud=nd.gaussian_filter((T["bio"][2::4, 2::4] == 8).astype(f32), 26), neige=nd.gaussian_filter((mat[2::4, 2::4] == MA.NEIGE).astype(f32), 3.5))
     X, Z, FM, r, pri, tir = (np.concatenate(q) for q in zip(*(_candidats(T, F, C, k) for k in range(len(TAILLES)))))
     gar = _glouton(np.argsort(-pri, kind="stable"), X, Z, r, np.full((256, 256), -1, np.int64), np.full(len(X), -1, np.int64), 256).astype(bool); k = int(gar.sum())
@@ -321,7 +327,7 @@ def disposer(T):
         X, Z, G = x[k], z[k], fm[k] + (tour[k] * 4).astype(np.int32); av = bas.copy(); g, G = _entiers(T, F, bas, X, Z, G, nd.maximum_filter(oc, 5) > 0, 1, (4, 8, 12, 16, 20, 24)); P.append(np.stack([X[g], Z[g], G[g], X[g] * 0, X[g] * 0 + 4], 1).astype(np.int32)); fm[k] = -1; roc = bas > av
     k = (fm >= 0) & ~nd.maximum_filter(roc, 3)[z, x]; P.append(_tourner(np.stack([x[k], z[k], fm[k], so[k] * 0, so[k]], 1).astype(np.int32), tour[k], F))
     q = np.zeros((N, N), np.uint8); q[P[-1][:, 1], P[-1][:, 0]] = 1; q = nd.maximum_filter(q, 3); pris |= q; pris |= roc; bas |= q
-    if "roseau" in F["modeles"]: P.append(_roseaux(T, F, pris, bas))
+    if "roseau" in F["modeles"]: P.append(_roseaux(T, F, pris, bas, np.concatenate(P)))
     P.append(_troncs(T, F, pris, bas))
     T["_plantes"], T["_pris"] = np.concatenate(P), pris
     return T["_plantes"]
@@ -330,11 +336,13 @@ def disposer(T):
 TRONCS = 0.60                                                         # part des places plates du cœur des bois qui portent un tronc couché (0 : aucun)
 
 
+PLAFOND = 1000                                                        # faces de près d'un tronçon de rive, roseaux compris : au-delà, pas de roseau de plus
 ROSEAUX = 0.36                                                        # part des cases de rive qui portent des roseaux au cœur des touffes (0 : aucun)
 
 
-def _roseaux(T, F, pris, bas):
-    """Roseaux et quenouilles par touffes au bord des lacs et des rivières calmes : sur la berge, et les pieds dans l'eau là où elle fait un bloc de profondeur. Marque leur place dans pris."""
+def _roseaux(T, F, pris, bas, P):
+    """Roseaux et quenouilles par touffes au bord des lacs et des rivières calmes : sur la berge, et les pieds dans l'eau là où elle fait un bloc de profondeur ; moins, ou aucun, là où le tronçon porte déjà
+    beaucoup d'arbres et de rochers (P : les plantes déjà posées ; PLAFOND faces de près par tronçon en tout). Marque leur place dans pris."""
     vide = np.zeros((0, 5), np.int32); h, eau, oc, bio, mat = (T[k] for k in ("h", "eau", "occupe", "bio", "mat"))
     if ROSEAUX <= 0: return vide
     douce = (eau > PL.MER) & (eau < PL.MER + 45); n = np.where(douce, eau, -99); C = np.ones((3, 3)); haute = nd.maximum_filter(n, 3)
@@ -344,7 +352,9 @@ def _roseaux(T, F, pris, bas):
     t = BR.champ(1024, 4.0, 52.0, 331, 3)[z // 4, x // 4]; u = np.array(_hasards(x, z, 61)); v = np.array(_hasards(x, z, 62)); g = u < ROSEAUX * lisse(-0.02, 0.14, t); x, z, v = x[g], z[g], v[g]; dans = eau[z, x] > -90
     l, e = (np.array(F["idx"].get(c, [])) for c in ("roseau", "roseau_eau"))
     if not len(l) or not len(e): return vide
-    f = np.where(dans, e[(v * len(e)).astype(int) % len(e)], l[(v * len(l)).astype(int) % len(l)]); f = f + (v * 997 % 1 * 4).astype(int) % F["quarts"][f]; pris[z, x] = 1; bas[z, x] = 1
+    f = np.where(dans, e[(v * len(e)).astype(int) % len(e)], l[(v * len(l)).astype(int) % len(l)]); f = f + (v * 997 % 1 * 4).astype(int) % F["quarts"][f]; charge = np.zeros((N // 16, N // 16)); np.add.at(charge, (P[:, 1] >> 4, P[:, 0] >> 4), F["faces"][P[:, 2]]); t = (z >> 4) * (N // 16) + (x >> 4)
+    o = np.lexsort((np.array(_hasards(x, z, 63)), t)); fa = F["faces"][f][o]; cu = np.cumsum(fa); d_ = np.flatnonzero(np.r_[True, np.diff(t[o]) > 0]); g = np.zeros(len(x), bool)
+    g[o] = cu - np.repeat(cu[d_] - fa[d_], np.diff(np.r_[d_, len(x)])) <= PLAFOND - charge.ravel()[t[o]]; x, z, f, dans = x[g], z[g], f[g], dans[g]; pris[z, x] = 1; bas[z, x] = 1
     return np.stack([x, z, f, x * 0, np.where(dans, 6, 1)], 1).astype(np.int32)
 
 

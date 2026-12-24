@@ -87,11 +87,11 @@ def vertigny_tour_miroir(v, alea, o):
     # poste de sécurité dans l'angle nord-est du hall
     plan(v, 20, 8, 0, """
 #d###
-#...m
-#.c.m
+#..mm
+#.c..
 #.b.a
 #.b.a
-##i##""".replace("m", "M").replace("a", "A"), {"M": "ecran_mural_casse>o", "A": "l:t3_casier_police>o", "b": "bureau_metal", "c": "chaise_bureau"}, h=4, cloison="d:enduit_blanc", porte="acacia_door")
+##i##""".replace("m", "M").replace("a", "A"), {"M": "ecran_mural_casse>s", "A": "l:t3_casier_police>o", "b": "bureau_metal", "c": "chaise_bureau"}, h=4, cloison="d:enduit_blanc", porte="acacia_door")
     v.conteneur(22, 1, 9, "t3_caisse_police", "south")
     # premier étage : open space ; deuxième : salle des serveurs et salles de réunion
     bureaux(v, 6)
@@ -196,7 +196,7 @@ def direction(v, y):
  .BBCC..#..cccccc..BB.
  ...f...#..tttttt.....
  .bb.x..#..tttttt..l..
- .c...h.#..cc.ccc.....
+ .c....h#..cc.ccc.....
  .p..kk.d.............
 """, leg, sol=None, cloison="d:lambris_blanc")
     # la terrasse : bacs plantés devenus un petit bois
@@ -351,8 +351,8 @@ D....
 .bb.bb.bb..#...#..bb..bb.a..
 .c..c...c..#.t.#..c...c..A..
 ...........d.t.d............
-.bb.bb.rr..#.m.#..bb..bb....
-.c...c.....#...#...c..c..k..
+.bb.bb.rr..#...#..bb..bb....
+.c...c.....#.mm#...c..c..k..
 ...........#####............
 """, leg)
     # tout en haut : la salle de crise du préfet
