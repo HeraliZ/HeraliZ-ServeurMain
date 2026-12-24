@@ -118,6 +118,46 @@ def detachees(faces, planche, trou=2, petite=5):
     return out
 
 
+TRANCHE = 0.20                                                           # une carte vue à moins de onze degrés de son plan n'est plus des feuilles, c'est une lame
+
+
+def _elargir(m, k):
+    """Image pleine élargie de k points de chaque côté."""
+    for a in (0, 1):
+        t = np.cumsum(np.pad(m.astype(np.int32), [(k + 1, k) if i == a else (0, 0) for i in (0, 1)]), a)
+        n = m.shape[a]
+        m = np.take(t, np.arange(2 * k + 1, 2 * k + 1 + n), a) - np.take(t, np.arange(n), a) > 0
+    return m
+
+
+def pointes(faces, planche, trace=None):
+    """[face] : points, sur la pire des vues, qu'une carte de feuilles vue par la tranche peint hors de la couronne : une pointe ou une lame, là où un arbre a des feuilles.
+    La couronne : ce que l'on voit sans ces cartes, sans ses parties plus fines qu'un tiers de bloc, élargie d'autant."""
+    P = np.array([[f.p[i] for i in (0, 1, 2, len(f.p) - 1)] for f in faces], float) / 16
+    U = np.array([[f.uv[i] for i in (0, 1, 2, len(f.p) - 1)] for f in faces], float)
+    n = np.cross(P[:, 2] - P[:, 0], P[:, 3] - P[:, 1])
+    n /= np.maximum(np.linalg.norm(n, axis=1), 1e-9)[:, None]
+    feuille = np.array([getattr(f, "vers", None) is not None for f in faces])
+    q = P.reshape(-1, 3)
+    c = (q.min(0) + q.max(0)) / 2
+    r = float(np.linalg.norm(q - c, axis=1).max()) + .05
+    e, out = TAILLE / (2 * r), np.zeros(len(faces))
+    k = max(1, int(round(e / 6)))
+    for v in COTES[(COTES[:, 1] > -0.3) & (COTES[:, 1] < 0.6)]:
+        y, p = v
+        oeil = np.array([math.sin(y) * math.cos(p), math.sin(p), math.cos(y) * math.cos(p)])
+        tranche = np.append(feuille & (np.abs(n @ oeil) < TRANCHE), False)
+        N = _premieres(P, U, planche.a[..., 3] >= 0.5, TAILLE, v, c, r)
+        plein = (N >= 0) & ~tranche[N]
+        gras = _elargir(~_elargir(~plein, k), 3 * k)
+        s = (N >= 0) & tranche[N] & ~gras
+        b = np.bincount(N[s], minlength=len(faces)) / e ** 2             # en blocs carrés
+        if trace is not None:
+            trace.append((b.max(), v, N, s))
+        out = np.maximum(out, b)
+    return out
+
+
 def garder(faces, planche, budget=0.06, visible=0.20, tours=4, fixes=None):
     """Numéros des faces à garder ; budget : part de tout ce que l'on voit qui peut changer de main (la face d'à côté, juste derrière, prend la place) ;
     fixes : faces retirées seulement si on ne les voit jamais (le bois : une branche en moins ouvrirait un trou dans la fourche)."""

@@ -9,10 +9,10 @@ from pathlib import Path
 import numpy as np
 
 import arbres_textures as T
-from arbres import _tient, clarte, frange, LARGE, PPB, Morceau, _branche, _plans, couper, croix, Couronne, boule, cadre, coeur, eclairer, portrait, tenir, touffe
+from arbres import _tient, clarte, frange, surface, LARGE, PPB, Morceau, _branche, _plans, couper, croix, Couronne, boule, cadre, coeur, eclairer, portrait, tenir, touffe
 from arbres_bois import SOL, anneaux_tronc, branche_libre, cases_tronc, courbe, decouper, ligne, rompu, souche, tube
 from arbres_bois import rond as _rond
-from elagage import detachees, garder
+from elagage import detachees, garder, pointes
 from arbres_geants import FORMES as GEANTS, geant
 from arbres_nature import NEIGE, ROCHERS, ROSEAUX, TRONCS, arbuste_neige, rocher, roseau, tronc_couche
 from geo import Planche, repartir, tourner
@@ -827,10 +827,81 @@ def _rattacher(m, planche, assez=26, pas=3.0, tours=5):
                 f.p = f.p - f.vers * pas
 
 
+def _rentrer(m, planche, assez=0.13, pas=3.0, tours=4):
+    """Aucune lame : une carte de feuilles qui dépasse seule de la couronne quand on la voit par la tranche rentre dans la couronne, avec son verso ; sa voisine croisée reste.
+    assez : blocs carrés hors de la couronne à partir desquels elle se remarque."""
+    for _ in range(tours):
+        l = [m.f[i] for i in np.flatnonzero(pointes(m.f, planche) >= assez)]
+        if not l:
+            return
+        g = {(f.touffe, tuple(f.p.mean(0).round(2))) for f in l}
+        for f in m.f:
+            if getattr(f, "vers", None) is not None and (f.touffe, tuple(f.p.mean(0).round(2))) in g:
+                f.p = f.p - f.vers * pas
+
+
+def _double(f):
+    g = f.copie()
+    g.touffe, g.vers = f.touffe, f.vers
+    return g
+
+
+def _vides(cle):
+    """Numéros des cases où l'arbre livré ne dessine rien (arbres_vides.json) : FormesArbres.java les marque d'un « ! », elles doivent le rester."""
+    if not _VIDES:
+        _VIDES.update(json.loads(Path(__file__).with_name("arbres_vides.json").read_text()))
+    return set(_VIDES.get(cle, ()))
+
+
+_VIDES = {}
+
+
+def _pleines(cle, cases):
+    v = _vides(cle)
+    return [c for i, c in enumerate(cases) if i not in v]
+
+
+def _remplir(cle, cases, pres, loin, horizon):
+    """Chaque case qui dessinait quelque chose dessine encore au moins une face : la plus proche d'une case qui en a plusieurs lui est confiée."""
+    for c in _pleines(cle, cases):
+        if pres.get(c) or loin.get(c) or horizon.get(c):
+            continue
+        a, mieux = np.array(c, float) * 16, None
+        for part, portee in ((pres, LARGE), (loin, 48.0)):
+            for d, l in part.items():
+                for f in l if len(l) > 1 else ():
+                    e = max((a - f.p.min(0)).max(), (f.p.max(0) - a - 16).max())
+                    if e <= portee and (mieux is None or e < mieux[0]):
+                        mieux = (e, part, d, f)
+            if mieux:
+                break
+        if mieux:
+            _, part, d, f = mieux
+            part[d] = [x for x in part[d] if x is not f]
+            part[c] = list(part.get(c, ())) + [f]
+
+
+def _egaler(P, pres, loin, colonne, assez=0.08, borne=1.22):
+    """De loin, autant de feuillage que de près : sinon l'arbre se remplit ou se dégarnit d'un coup à 32 blocs. La couronne lointaine est un peu élargie ou resserrée autour
+    de son milieu (d'un sapin ou d'un cyprès : autour du tronc, à hauteur égale)."""
+    but, l, total = surface(P, pres), [f for f in loin if f.mat != "bois"], 1.0
+    for _ in range(2):
+        t = but / max(surface(P, l), 1e-3)
+        if abs(t - 1) < assez:
+            return
+        t = np.clip(total * (t if colonne else math.sqrt(t)), 1 / borne, borne) / total
+        total *= t
+        p = np.concatenate([f.p for f in l])
+        bas, haut = p.min(0), p.max(0)
+        c = np.array([8.0, 0, 8.0]) if colonne else (bas + haut) / 2 * (1, 0 if bas[1] < 8 else 1, 1) + (0, bas[1] if bas[1] < 8 else 0, 0)
+        for f in l:
+            f.p = c + (f.p - c) * ((t, 1, t) if colonne else (t, t, t))
+
+
 def fabriquer(P, espece, forme, places=None):
     """Les trois versions d'un arbre, ses cases (figées dès la première livraison : arbres_cases.json) et sa souche. L'image de l'arbre entier est rangée dans la planche (places : voir reserver)."""
     fab, formes = ESPECES[espece]
-    q, g = formes[forme], graine(espece, forme)
+    q, g, horizon = formes[forme], graine(espece, forme), None
     fige, m = cases_figees().get(nom(espece, forme)), eclairer(_pres(P, espece, forme))
     if fab is conifere:                                                 # un sapin perd très peu de branches, jamais celles de la cime
         elaguer(P, m, 0.03, 0.72)
@@ -839,8 +910,14 @@ def fabriquer(P, espece, forme, places=None):
     if fige:                                                            # forme déjà livrée : mêmes cases, dans le même ordre
         if m.tronc != fige[0][:fige[1]]:
             raise SystemExit("%s : le tronc ne passe plus par les mêmes cases, déjà posées sur la carte" % nom(espece, forme))
-        m.f = tenir(m.f, fige[0], 17.6)
-        pres = repartir(m.f, portee=17.6, dabord=m.tronc, seulement=fige[0], essais=8 if len(m.f) < 600 else 1, large=LARGE)
+        m.f = tenir(m.f, _pleines(nom(espece, forme), fige[0]), 17.6)
+        if not q.get("volume") and any(getattr(f, "vers", None) is not None for f in m.f):      # l'image de l'horizon reste celle d'avant ; de loin, une carte par la tranche s'ouvre en éventail, sans lame
+            horizon = Morceau()
+            horizon.f = [_double(f) for f in m.f]
+            _rentrer(m, getattr(m, "planche", P))
+            _rattacher(m, getattr(m, "planche", P))
+            m.f = tenir(m.f, _pleines(nom(espece, forme), fige[0]), 17.6)
+        pres = repartir(m.f, portee=17.6, dabord=m.tronc, seulement=_pleines(nom(espece, forme), fige[0]), essais=8 if len(m.f) < 600 else 1, large=LARGE)
         toutes = fige[0]
     else:
         pres = couper(m)
@@ -848,17 +925,19 @@ def fabriquer(P, espece, forme, places=None):
     Q = getattr(m, "planche", P)                                         # images de près et de loin ; l'horizon est toujours dans P
     k = eclairer(fab(P, q, g, 1))
     elaguer(P, k, q.get("elague"))
+    if any(f.mat != "bois" for f in m.f) and any(f.mat != "bois" for f in k.f) and not q.get("volume"):
+        _egaler(Q, m.f, k.f, fab in (conifere, colonne))
     if any(f.mat != "bois" for f in m.f) and any(f.mat != "bois" for f in k.f):      # même clarté de près et de loin : rien ne s'éclaire quand la version change
         for _ in range(2):
             t = clarte(Q, m.f) / np.maximum(clarte(Q, k.f), 1e-3)
             for f in k.f:
                 if f.mat != "bois":
                     f.vc = np.clip(f.vc * t, 0, 1)
-    k.f = tenir(k.f, toutes, 48)
+    k.f = tenir(k.f, _pleines(nom(espece, forme), toutes), 48)
     if q.get("volume"):
         h = fab(P, q, g, 2)
     else:                                                               # à l'horizon : l'image de l'arbre entier sur deux plans croisés
-        im, bo = portrait(Q, m, PPB_LOIN)
+        im, bo = portrait(Q, horizon or m, PPB_LOIN)
         cle, h = "portrait_" + nom(espece, forme), Morceau()
         P.poser(cle, im, *(places or {}).get(cle, ()), seuil=0.35)           # les branches fines ne disparaissent pas
         croix(h, P, cle, bo, k=EPAIS, morceaux=(max(1, int(math.ceil((bo[1] - bo[0]) / 206))), max(1, int(math.ceil((bo[3] - bo[2]) / 175)))))
@@ -867,5 +946,9 @@ def fabriquer(P, espece, forme, places=None):
         s = Morceau()
         d = dict(m.pied)
         souche(s, Q, d.pop("eco"), "coupe3" if q.get("brule") else COUPES[espece], d.pop("axe"), d.pop("rs"), d.pop("ys"), g + 5, n=7 if fab in (conifere, mort, colonne) else 8 if q.get("rt", 4) > 3.4 else 6, **d)
-    return dict(m=m, pres=pres, loin=repartir(k.f, portee=48, dabord=(), seulement=toutes, essais=8), horizon=repartir(tenir(h.f, toutes, 104), portee=104, dabord=toutes, seulement=toutes, essais=0), souche=s, planche=Q, cases=toutes,
+    cle = nom(espece, forme)
+    loin = repartir(k.f, portee=48, dabord=(), seulement=_pleines(cle, toutes), essais=8)
+    loin_ = repartir(tenir(h.f, toutes, 104), portee=104, dabord=toutes, seulement=toutes, essais=0)
+    _remplir(cle, toutes, pres, loin, loin_)
+    return dict(m=m, pres=pres, loin=loin, horizon=loin_, souche=s, planche=Q, cases=toutes,
                 faces=(len(m.f), len(k.f), len(h.f)))

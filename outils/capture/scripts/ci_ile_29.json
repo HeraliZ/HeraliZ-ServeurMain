@@ -268,14 +268,14 @@
    "capture": "routes_vues_pont_port"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j 115.5 76.38 429.9 96 4"
+   "console": "execute in minecraft:overworld run tp @j 103.5 76.38 429.9 100 4"
   },
   {
    "attendre": 150
   },
   {
    "regard": [
-    96,
+    100,
     4
    ]
   },

@@ -467,6 +467,21 @@ def clarte(P, faces, tours=6):
     return (s / max(n, 1)) ** (1 / GAMMA)
 
 
+def surface(P, faces, tours=6):
+    """Blocs carrés de feuillage que l'on voit, en moyenne : de côté, et de vingt degrés plus haut."""
+    s, q, a = 0, Morceau(), math.radians(-20)
+    for k in range(tours):
+        l = tourner([f for f in faces if f.mat != "bois"], angle=360 / tours * k + 7)
+        for pente in (False, True):
+            if pente:
+                for f in l:
+                    y, z = f.p[:, 1].copy(), f.p[:, 2] - 8
+                    f.p[:, 1], f.p[:, 2], f.n = y * math.cos(a) + z * math.sin(a), z * math.cos(a) - y * math.sin(a) + 8, None
+            q.f = l
+            s += (portrait(P, q, 10, 1, brut=True)[..., 3] >= 0.5).sum() / 100
+    return s / (2 * tours)
+
+
 def portrait(P, m, ppb=10, fin=4, brut=False):
     """Image de l'arbre entier vu de face, ombre comprise : (image H x L x 4, (x0, x1, y0, y1) en pixels de modèle)."""
     V, U, C = [], [], []
