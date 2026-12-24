@@ -151,87 +151,10 @@ final class LotT1a2 {
         decalO(b, D_FLAQUE, 'y', 6.0f, 0, 12.4f, 5.4f, 4.0f, 30, 0.07f);
     }
 
-    // =================================================================== 8. palette de marchandises
-
-    /** Carton imprimé (coin bas-arrière-gauche), scotch brun sur le dessus. */
-    static void cartonImp(MeshBuilder b, float x0, float y0, float z0, float w, float h, float d, Mat m, Mat avant, Mat cote) {
-        b.bevelBox(x0, y0, z0, x0 + w, y0 + h, z0 + d, 0.1f, m, new Mat[]{cote, cote, null, null, null, avant}, 0);
-        b.box(x0 + w / 2 - 0.45f, y0 + h - 0.02f, z0 - 0.04f, x0 + w / 2 + 0.45f, y0 + h + 0.04f, z0 + d + 0.04f, SCOTCH_BRUN);
-        b.box(x0 + w / 2 - 0.45f, y0 + h - 0.9f, z0 + d - 0.02f, x0 + w / 2 + 0.45f, y0 + h - 0.03f, z0 + d + 0.04f, SCOTCH_BRUN);
-    }
-
     static final float[][] PAL_CARTONS = {
             // x0, z0, couche, sorte (0 eau, 1 biscottes, 2 lessive, 3 fragile)
             {6.7f, 1.0f, 0, 0}, {12.9f, 1.0f, 0, 1}, {19.1f, 1.0f, 0, 0}, {6.7f, 6.8f, 0, 2}, {12.9f, 6.8f, 0, 0}, {19.1f, 6.8f, 0, 3},
             {6.7f, 1.0f, 1, 1}, {12.9f, 1.0f, 1, 0}, {19.1f, 1.0f, 1, 2}, {12.9f, 6.8f, 1, 3}};
-
-    /**
-     * Palette Europe (1,2 x 0,8 m) sur deux blocs, deux couches de cartons filmés ; le film est déchiré à l'avant où des
-     * cartons ont été pris, un carton éventré a laissé tomber ses bouteilles ; planche cassée, palette grisée.
-     */
-    static void paletteCartons(MeshBuilder b) {
-        float x0 = 6.4f, x1 = 25.6f, z0 = 0.5f, z1 = 13.3f;
-        Random r = new Random(61);
-        for (float z : new float[]{z0, (z0 + z1) / 2 - 0.8f, z1 - 1.6f}) b.bevelBox(x0, 0, z, x1, 0.35f, z + 1.6f, 0.05f, BOIS_GRIS);
-        for (float x : new float[]{x0, (x0 + x1) / 2 - 0.8f, x1 - 1.6f}) {
-            for (float z : new float[]{z0, (z0 + z1) / 2 - 0.8f, z1 - 1.6f}) b.bevelBox(x, 0.35f, z + 0.05f, x + 1.6f, 1.6f, z + 1.55f, 0.06f, PINE);
-            b.bevelBox(x, 1.6f, z0, x + 1.6f, 1.95f, z1, 0.05f, BOIS_GRIS);
-        }
-        float[] zp = {z0, z0 + 2.9f, (z0 + z1) / 2 - 0.8f, z1 - 4.5f, z1 - 2.3f};
-        float[] wp = {2.3f, 1.6f, 1.6f, 1.6f, 2.3f};
-        for (int k = 0; k < 5; k++) {
-            float c = 0.85f + r.nextFloat() * 0.2f;
-            b.color(c, c, c * 0.97f);
-            if (k == 4) {
-                // planche avant cassée : un morceau manque, l'autre est fendu et relevé
-                b.bevelBox(x0, 1.95f, zp[k], x0 + 7.6f, 2.3f, zp[k] + wp[k], 0.05f, BOIS_GRIS);
-                b.push().translate(x1, 2.3f, zp[k]).rotateZ(-7);
-                b.bevelBox(-8.4f, -0.35f, 0, 0, 0, wp[k], 0.05f, BOIS_GRIS);
-                b.pop();
-            } else {
-                b.bevelBox(x0, 1.95f, zp[k], x1, 2.3f, zp[k] + wp[k], 0.05f, k % 2 == 0 ? BOIS_GRIS : PINE);
-            }
-        }
-        b.color(1);
-        // cartons
-        Mat[] av = {CT_EAU, CT_BISCOTTES, CT_LESSIVE, CT_FRAGILE};
-        float w = 6.1f, h = 4.6f, d = 5.6f;
-        for (float[] c : PAL_CARTONS) {
-            float y = 2.3f + c[2] * (h + 0.08f);
-            float ang = c[2] == 1 && c[1] < 3 ? (c[0] - 12.9f) * 0.35f + 1.2f : 0;
-            b.push().translate(c[0] + w / 2, y, c[1] + d / 2).rotateY(ang).translate(-(c[0] + w / 2), -y, -(c[1] + d / 2));
-            Mat m = c[2] == 0 && r.nextFloat() < 0.5f ? CARTON_MOUILLE : CARTON;
-            cartonImp(b, c[0], y, c[1], w, h, d, m, c[1] > 3 ? av[(int) c[3]] : null, c[0] > 18 || c[0] < 7 ? av[(int) c[3]] : null);
-            b.pop();
-        }
-        // carton éventré en haut à gauche de l'avant : rabats ouverts, bouteilles d'eau
-        float ex = 6.7f, ey = 2.3f + h + 0.08f, ez = 6.8f;
-        LotT1a.cartonOuvert(b, ex + w / 2 - 0.2f, ey + 0.07f, ez + d / 2 - 0.4f, 6, 1);
-        bouteillePet(b, 13.0f, 15.0f, -10, PET_EAU, PLASTIC_BLUE, 1);
-        bouteillePet(b, 19.6f, 14.6f, 35, PET_EAU, PLASTIC_BLUE, 0.7f);
-        // usure : moisissure et auréoles sur les cartons du bas, coulures sur les dés, papiers
-        decalT(b, MOUSSE_VERTE, 22.1f, 3.2f, 12.4f, 5.0f, 1.6f, 0, 0, 0, 0.16f);
-        decalO(b, AUREOLE, 'y', 14.4f, 2.3f + 2 * h + 0.08f, 3.6f, 2.4f, 2.4f, 20, 0.12f);
-        decalT(b, BOUE_2, 16.0f, 0.9f, z1 + 0.02f, 18.0f, 1.8f, 0, 0, 0, 0.05f);
-        jonchee(b, 2.0f, 13.6f, 30.0f, 15.6f, 6, FEUILLES, 1.3f, 62);
-        b.push().translate(28.4f, 0, 11.0f).rotateY(70);
-        b.bevelBox(-2.4f, 0, -0.75f, 2.4f, 0.3f, 0.75f, 0.05f, BOIS_GRIS);
-        b.pop();
-    }
-
-    /** Film étirable (passe translucide) autour des deux couches, déchiré à l'avant gauche. */
-    static void paletteFilm(MeshBuilder b) {
-        float x0 = 6.55f, x1 = 25.35f, z0 = 0.85f, z1 = 12.55f, y0 = 2.1f, y1 = 11.55f, ym = 6.9f;
-        b.face(FILM, v(0, 0, -1), p(x1, y0, z0), p(x0, y0, z0), p(x0, y1, z0), p(x1, y1, z0));
-        b.face(FILM, v(1, 0, 0), p(x1, y0, z1), p(x1, y0, z0), p(x1, y1, z0), p(x1, y1, z1));
-        b.face(FILM, v(-1, 0, 0), p(x0, y0, z0), p(x0, y0, z1), p(x0, ym, z1), p(x0, ym, z0));
-        b.face(FILM, v(0, 0, 1), p(12.6f, y0, z1), p(x1, y0, z1), p(x1, y1, z1), p(12.6f, y1, z1));
-        b.face(FILM, v(0, 0, 1), p(x0, y0, z1), p(12.6f, y0, z1), p(12.6f, ym - 1.2f, z1), p(x0, ym - 2.6f, z1));
-        b.face(FILM, v(0, 1, 0), p(12.6f, y1 + 0.05f, z0), p(x1, y1 + 0.05f, z0), p(x1, y1 + 0.05f, z1), p(12.6f, y1 + 0.05f, z1));
-        // lambeaux qui pendent
-        b.ribbon(new float[][]{p(9.0f, ym - 2.4f, z1 + 0.05f), p(9.4f, ym - 3.6f, z1 + 0.6f), p(9.2f, 1.4f, z1 + 1.4f)}, new float[]{2.4f, 1.6f, 0.6f}, v(1, 0, 0.1f), FILM);
-        b.ribbon(new float[][]{p(12.6f, y1, z1 - 2.0f), p(12.0f, y1 + 0.4f, z1 - 0.5f), p(11.0f, y1 - 0.8f, z1 + 0.6f)}, new float[]{1.6f, 1.2f, 0.4f}, v(0, 0.2f, 1), FILM);
-    }
 
     // =================================================================== 9. cagettes de marché
 
@@ -627,50 +550,6 @@ final class LotT1a2 {
         b.lathe(new float[][]{{CBR + 0.25f, CBY - 1.6f}, {CBR + 0.32f, CBY + 0.1f}, {CBR + 0.05f, CBY + 0.35f}, {CBR - 0.15f, CBY + 0.1f}, {CBR - 0.1f, CBY - 1.0f},
                 {CBR + 0.2f, CBY - 4.0f}, {CBR + 0.35f, 8.0f}, {CBR + 0.1f, 5.6f}, {2.6f, 4.2f}, {2.0f, 3.4f}}, 18, 0, 360, SAC_TRANSP, 1, 1, 0.06f, 0.5f, 119, false);
         b.pop();
-    }
-
-    // =================================================================== 24. bac de recyclage
-
-    /** Bac de tri (corps gris, couvercle jaune) débordant de bouteilles plastique et de cartons, couvercle soulevé. */
-    static void bacRecyclage(MeshBuilder b) {
-        float cx = 8.0f, cz = 5.3f;
-        b.color(0.5f, 0.52f, 0.54f);
-        LotT1a.bac(b, cx, cz, PLASTIQUE_USE, null, 0);
-        b.color(0.86f, 0.7f, 0.18f);
-        LotT1a.couvercleBac(b, cx, cz, PLASTIQUE_USE, 11);
-        b.color(1);
-        float yp = 13.95f, zp = cz - 4.25f;
-        b.push().translate(0, yp, zp).rotateX(-11).translate(0, -yp, -zp);
-        decalO(b, L_TRI, 'y', cx, yp + 0.75f, zp + 4.6f, 5.6f, 2.8f, 0, 0.05f);
-        decalO(b, FISSURE, 'y', cx + 2.0f, yp + 0.75f, zp + 7.4f, 2.0f, 2.0f, 40, 0.09f);
-        b.pop();
-        // contenu qui déborde : bouteilles, canettes, cartons pliés
-        champ(b, cx - 3.5f, cz - 3.9f, cx + 3.5f, cz + 3.9f, 12.6f, 0.6f, 0.8f, 6, 6, 121, ORDURES);
-        Mat[] et = {PET_EAU, PET_SODA, PET_JUS, PET_EAU, PET_HUILE};
-        Random r = new Random(122);
-        for (int k = 0; k < 6; k++) {
-            float x = cx - 2.6f + r.nextFloat() * 5.2f, z = cz - 2.6f + r.nextFloat() * 5.6f;
-            b.push().translate(0, 12.5f + (k % 2) * 0.5f + (z > cz + 2 ? 0.6f : 0), 0);
-            bouteillePet(b, x, z, r.nextFloat() * 360, et[k % et.length], k % 2 == 0 ? PLASTIC_BLUE : PAINT_RED, 0.75f + r.nextFloat() * 0.25f);
-            b.pop();
-        }
-        b.push().translate(cx - 1.4f, 12.6f, cz + 3.4f).rotateY(12).rotateX(-14);
-        b.bevelBox(-2.8f, 0, -0.14f, 2.8f, 3.2f, 0.14f, 0.05f, CARTON, new Mat[]{null, null, null, null, null, CT_LESSIVE}, 0);
-        b.pop();
-        canette(b, cx + 2.4f, 13.0f, cz + 2.0f, CAN_MENTHE, 90);
-        // tombés au pied
-        bouteillePet(b, 12.6f, 12.0f, 70, PET_SODA, PAINT_RED, 0.55f);
-        bouteillePet(b, 4.2f, 13.6f, -20, PET_EAU, PLASTIC_BLUE, 0.9f);
-        canetteEcrasee(b, 9.0f, 14.6f, CAN_ORANGE, 15, 123);
-        b.push().translate(2.4f, 0, 9.6f).rotateY(80);
-        b.bevelBox(-3.0f, 0, -0.14f, 3.0f, 0.28f, 4.0f, 0.05f, CARTON_MOUILLE);
-        b.pop();
-        // usure
-        decalT(b, L_TRI, cx, 9.0f, LotT1a.avantBac(cz, 9.0f), 4.4f, 2.2f, 0, 2.56f, 0, 0.06f);
-        decalT(b, GRIFFURES, cx - 1.4f, 5.0f, LotT1a.avantBac(cz, 5.0f), 2.6f, 1.3f, 0, 2.56f, 25, 0.06f);
-        decalT(b, BOUE_1, cx, 1.9f, LotT1a.avantBac(cz, 1.9f), 6.0f, 1.8f, 0, 2.56f, 0, 0.06f);
-        decalT(b, AUREOLE, LotT1a.flancBac(cx, 7.0f), 7.0f, cz - 0.1f, 2.4f, 2.4f, 90, 2.33f, 0, 0.06f);
-        jonchee(b, 1.0f, 11.0f, 15.0f, 15.6f, 4, PAPIER, 1.0f, 124);
     }
 
     // =================================================================== 25. présentoir à journaux

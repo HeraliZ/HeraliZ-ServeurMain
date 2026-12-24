@@ -1,0 +1,134 @@
+{
+ "loader": "forge:obj",
+ "model": "heraliz_loot:models/block/conteneurs/t1_etagere_garage.obj",
+ "flip_v": false,
+ "automatic_culling": false,
+ "shade_quads": true,
+ "emissive_ambient": true,
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout_mipped",
+ "textures": {
+  "particle": "minecraft:block/iron_block"
+ },
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
+   ],
+   "translation": [
+    0.574,
+    -2.897,
+    -0.966
+   ],
+   "scale": [
+    0.435,
+    0.435,
+    0.435
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0.036,
+    -0.661,
+    0.199
+   ],
+   "scale": [
+    0.242,
+    0.242,
+    0.242
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    -0.072,
+    -3.321,
+    -0.398
+   ],
+   "scale": [
+    0.485,
+    0.485,
+    0.485
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    0.431,
+    0.118,
+    -0.195
+   ],
+   "scale": [
+    0.271,
+    0.271,
+    0.271
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    0.431,
+    0.118,
+    -0.195
+   ],
+   "scale": [
+    0.271,
+    0.271,
+    0.271
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.532,
+    -0.288,
+    0.159
+   ],
+   "scale": [
+    0.334,
+    0.334,
+    0.334
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.532,
+    -0.288,
+    0.159
+   ],
+   "scale": [
+    0.334,
+    0.334,
+    0.334
+   ]
+  }
+ }
+}

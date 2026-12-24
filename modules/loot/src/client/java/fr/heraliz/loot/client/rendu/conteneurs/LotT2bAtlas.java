@@ -139,11 +139,6 @@ public final class LotT2bAtlas {
     /** Bois de bout (cernes) : tranches de bûches, bouts de manche. */
     public static final Mat BOUT_BOIS = fit(R_BOUT_BOIS);
 
-    /** Tranche d'une pile d'assiettes (une tuile = hauteur de la pile, voir LotT2bKit.pileAssiettes). */
-    public static Mat pileAssiettes(float hauteur) {
-        return Mat.tri(R_PILE_ASSIETTES[0], R_PILE_ASSIETTES[1], R_PILE_ASSIETTES[2], R_PILE_ASSIETTES[3], hauteur).page(PAGE);
-    }
-
     static Mat tri(int[] r, float world) {
         return Mat.tri(r[0], r[1], r[2], r[3], world).page(PAGE);
     }

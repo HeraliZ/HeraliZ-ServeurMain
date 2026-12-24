@@ -15,7 +15,6 @@ final class LotT4b2 {
 
     static void enregistrer() {
         Conteneurs.ajouter("t4_sacs_sable", "t4", "tissu", "Sacs de sable", "Sandbags", LotT4b2::sacsSable);
-        Conteneurs.ajouter("t4_jerricans", "t4", "metal", "Jerricans militaires", "Military jerrycans", LotT4b2::jerricans);
         Conteneurs.ajouter("t4_rations", "t4", "carton", "Cartons de rations", "Ration boxes", LotT4b2::rations);
         Conteneurs.ajouter("t4_caisse_medicale", "t4", "metal", "Caisse médicale militaire", "Military medical chest", LotT4b2::caisseMedicale);
         LotT4b3.enregistrer();
@@ -70,81 +69,6 @@ final class LotT4b2 {
             b.cylinder(0.17f, -0.55f, 0.55f, 7, AtlasLoot.BRASS, null, AtlasLoot.BRASS);
             b.pop();
         }
-    }
-
-    // =================================================================== 6. jerricans
-    /** Jerrican métallique (47 x 35 x 16,5 cm) debout, face large vers +Z, base en (0, 0, 0). */
-    static void jerrican(MeshBuilder b, boolean bouchonOuvert, boolean pochoir) {
-        float W = 5.5f, T = 2.64f, H = 7.4f, w = W / 2, t = T / 2;
-        b.bevelBox(-w, 0, -t, w, H, t, 0.42f, ACIER);
-        // cordon de soudure tout autour (milieu de l'épaisseur)
-        b.bevelBox(-w - 0.07f, 0.35f, -0.13f, w + 0.07f, H - 0.35f, 0.13f, 0.05f, ACIER);
-        // X embouti sur les deux faces, cadre
-        float bx = w - 0.75f, by0 = 0.75f, by1 = H - 1.05f;
-        float ang = (float) Math.toDegrees(Math.atan2(by1 - by0, 2 * bx)), lx = (float) Math.hypot(2 * bx, by1 - by0);
-        for (int s = -1; s <= 1; s += 2) {
-            for (int c = -1; c <= 1; c += 2) {
-                float ep = c > 0 ? 0.18f : 0.31f, rentre = c > 0 ? 0.02f : 0.08f;
-                b.push().translate(0, (by0 + by1) / 2, s * (t - rentre)).rotateZ(c * ang);
-                b.bevelBox(-lx / 2, -0.3f, s > 0 ? 0 : -ep - rentre + 0.02f, lx / 2, 0.3f, s > 0 ? ep + rentre - 0.02f : 0, 0.05f, ACIER);
-                b.pop();
-            }
-        }
-        // poignées (trois, dans l'épaisseur), bec verseur au coin
-        for (float x : new float[]{-1.7f, 0, 1.7f}) {
-            b.bevelBox(x - 0.25f, H - 0.1f, -0.85f, x + 0.25f, H + 0.45f, -0.45f, 0.06f, ACIER);
-            b.bevelBox(x - 0.25f, H - 0.1f, 0.45f, x + 0.25f, H + 0.45f, 0.85f, 0.06f, ACIER);
-            b.tube(new float[][]{p(x, H + 0.35f, -0.75f), p(x, H + 0.75f, -0.45f), p(x, H + 0.75f, 0.45f), p(x, H + 0.35f, 0.75f)}, fill(4, 0.2f), 6, ACIER, false, false, 0, false);
-        }
-        b.push().translate(-w + 0.75f, H - 0.35f, 0).rotateZ(35);
-        b.cylinder(0.55f, 0, 1.05f, 10, ACIER, null, null);
-        if (bouchonOuvert) {
-            b.disc(0.5f, 1.04f, 10, INTERIEUR_SALE, true);
-            b.translate(-0.75f, 1.25f, 0).rotateZ(-110);
-        } else {
-            b.translate(0, 1.0f, 0);
-        }
-        b.cylinder(0.66f, 0, 0.42f, 10, AtlasLoot.STEEL, AtlasLoot.STEEL, AtlasLoot.STEEL);
-        b.pop();
-        b.bevelBox(-w + 1.2f, H + 0.05f, -0.2f, -w + 2.0f, H + 0.3f, 0.2f, 0.05f, AtlasLoot.STEEL);
-        if (pochoir) {
-            pochoir(b, S_F34, 'z', 0, H - 1.25f, t, 2.2f, 0.55f);
-            pochoir(b, S_LOT, 'z', 0, 0.3f, t, 3.0f, 0.36f);
-        }
-        coulure(b, 'z', -1.7f, H - 0.4f, t, 0.8f, 0);
-        coulure(b, 'Z', 1.2f, H - 0.4f, -t, 0.9f, 1);
-        coulure(b, 'X', w, H - 0.6f, 0.6f, 0.7f, 2);
-        boue(b, 'z', 0, 0, t, W - 0.5f, 1.3f, 0);
-    }
-
-    /**
-     * Deux jerricans olive : l'un couché sur une caisse en bois, bouchon ouvert ; l'autre debout au pied du mur ; bec
-     * verseur souple tombé au sol, flaque de carburant séchée.
-     */
-    static void jerricans(MeshBuilder b) {
-        float x0 = 1.3f, x1 = 9.5f, z0 = 0.6f, z1 = 7.2f, h = 4.6f;
-        b.bevelBox(x0, 0, z0, x1, h - 0.8f, z1, 0.12f, BOIS_KAKI);
-        b.bevelBox(x0 - 0.06f, h - 0.82f, z0 - 0.06f + 0.06f, x1 + 0.06f, h, z1 + 0.06f, 0.12f, BOIS_KAKI);
-        for (float x : new float[]{x0 + 0.6f, x1 - 1.5f}) b.bevelBox(x, 0.2f, z1 - 0.02f, x + 0.9f, h - 0.9f, z1 + 0.3f, 0.08f, BOIS_KAKI);
-        Kit.poigneeCorde(b, x0 - 0.05f, 2.4f, (z0 + z1) / 2, 2.6f, -1);
-        pochoir(b, S_CART, 'z', 5.1f, 2.3f, z1, 4.2f, 0.95f);
-        boue(b, 'z', 5.1f, 0, z1, 8.0f, 1.4f, 1);
-        // jerrican couché sur la caisse, face X vers le haut
-        b.push().translate(5.0f, h + 1.32f + 0.02f, 4.1f).rotateY(184).rotateX(-90).translate(0, -3.7f, 0);
-        jerrican(b, true, false);
-        b.pop();
-        // jerrican debout, légèrement tourné
-        b.push().translate(12.65f, 0, 2.5f).rotateY(-9);
-        jerrican(b, false, true);
-        b.pop();
-        // bec verseur souple au sol, flaque
-        b.tube(new float[][]{p(9.6f, 0.38f, 11.4f), p(11.2f, 0.38f, 12.4f), p(13.0f, 0.38f, 11.8f), p(13.8f, 0.38f, 10.6f)}, fill(4, 0.36f), 8, AtlasLoot.RUBBER, true, false, 0, false);
-        b.push().translate(13.8f, 0.52f, 10.6f).rotateZ(90).rotateX(-40);
-        b.cylinder(0.5f, -0.2f, 0.6f, 10, ACIER, ACIER, ACIER);
-        b.pop();
-        b.color(0.45f);
-        decal(b, AUREOLE, 'y', 12.2f, 0, 7.8f, 6.0f, 4.6f, 20);
-        b.color(1);
     }
 
     // =================================================================== 7. rations

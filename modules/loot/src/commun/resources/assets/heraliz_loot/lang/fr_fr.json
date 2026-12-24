@@ -541,6 +541,7 @@
  "block.heraliz_loot.meuble.armoire_renversee": "Armoire renversée",
  "block.heraliz_loot.meuble.baie_serveurs_ouverte": "Baie de serveurs ouverte",
  "block.heraliz_loot.meuble.baie_serveurs_tombee": "Baie de serveurs tombée",
+ "block.heraliz_loot.meuble.barque_peche_fouille": "Barque de pêche",
  "block.heraliz_loot.meuble.bibliotheque": "Bibliothèque",
  "block.heraliz_loot.meuble.bibliotheque_renversee": "Bibliothèque renversée",
  "block.heraliz_loot.meuble.boite_lettres_pied": "Boîte aux lettres",
@@ -556,6 +557,7 @@
  "block.heraliz_loot.meuble.caisses_militaires_renversees": "Caisses militaires renversées",
  "block.heraliz_loot.meuble.camion_militaire_abime_fouille": "Camion militaire abandonné",
  "block.heraliz_loot.meuble.canape_use": "Canapé usé",
+ "block.heraliz_loot.meuble.caravane_abandonnee_fouille": "Caravane abandonnée",
  "block.heraliz_loot.meuble.cartons_archives": "Cartons d'archives",
  "block.heraliz_loot.meuble.cartons_eventres": "Cartons éventrés",
  "block.heraliz_loot.meuble.cartons_medicaux_eventres": "Cartons médicaux éventrés",
@@ -644,7 +646,5 @@
  "block.heraliz_loot.meuble.table_tactique": "Table tactique",
  "block.heraliz_loot.meuble.tente_igloo": "Tente de camping",
  "block.heraliz_loot.meuble.vitrine_refrigeree": "Vitrine réfrigérée",
- "block.heraliz_loot.meuble.wagonnet_renverse": "Wagonnet renversé",
- "block.heraliz_loot.meuble.barque_peche_fouille": "Barque de pêche",
- "block.heraliz_loot.meuble.caravane_abandonnee_fouille": "Caravane abandonnée"
+ "block.heraliz_loot.meuble.wagonnet_renverse": "Wagonnet renversé"
 }

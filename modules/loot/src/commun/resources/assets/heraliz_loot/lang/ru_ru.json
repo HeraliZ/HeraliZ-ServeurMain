@@ -541,6 +541,7 @@
   "block.heraliz_loot.meuble.armoire_renversee": "Опрокинутый шкаф",
   "block.heraliz_loot.meuble.baie_serveurs_ouverte": "Открытая серверная стойка",
   "block.heraliz_loot.meuble.baie_serveurs_tombee": "Упавшая серверная стойка",
+  "block.heraliz_loot.meuble.barque_peche_fouille": "Рыбацкая лодка",
   "block.heraliz_loot.meuble.bibliotheque": "Книжный шкаф",
   "block.heraliz_loot.meuble.bibliotheque_renversee": "Опрокинутый книжный шкаф",
   "block.heraliz_loot.meuble.boite_lettres_pied": "Почтовый ящик",
@@ -556,6 +557,7 @@
   "block.heraliz_loot.meuble.caisses_militaires_renversees": "Опрокинутые армейские ящики",
   "block.heraliz_loot.meuble.camion_militaire_abime_fouille": "Брошенный военный грузовик",
   "block.heraliz_loot.meuble.canape_use": "Потёртый диван",
+  "block.heraliz_loot.meuble.caravane_abandonnee_fouille": "Брошенный дом на колёсах",
   "block.heraliz_loot.meuble.cartons_archives": "Архивные коробки",
   "block.heraliz_loot.meuble.cartons_eventres": "Разорванные коробки",
   "block.heraliz_loot.meuble.cartons_medicaux_eventres": "Разорванные медицинские коробки",
@@ -644,7 +646,5 @@
   "block.heraliz_loot.meuble.table_tactique": "Тактический стол",
   "block.heraliz_loot.meuble.tente_igloo": "Туристическая палатка",
   "block.heraliz_loot.meuble.vitrine_refrigeree": "Холодильная витрина",
-  "block.heraliz_loot.meuble.wagonnet_renverse": "Опрокинутая вагонетка",
-  "block.heraliz_loot.meuble.barque_peche_fouille": "Рыбацкая лодка",
-  "block.heraliz_loot.meuble.caravane_abandonnee_fouille": "Брошенный дом на колёсах"
+  "block.heraliz_loot.meuble.wagonnet_renverse": "Опрокинутая вагонетка"
 }

@@ -1,0 +1,963 @@
+{
+ "_lisez_moi": [
+  "Lumière douce (occlusion ambiante) : coupée dans le profil Performance, d'où des carrés de lumière dans les pièces. Mesurée coupée puis allumée, deux fois à chaque endroit, dans la même partie (24/12).",
+  "Mêmes endroits que ci_fluidite_meubles.json."
+ ],
+ "options": {
+  "monde": "plat",
+  "carte_locale": "outils/capture/parcelles/meubles.zip",
+  "vue": 10,
+  "largeur": 1600
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "gamerule doMobSpawning false"
+  },
+  {
+   "console": "gamerule randomTickSpeed 0"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 106.00 -60.00 40.50 -90 0"
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "regard": [
+    -90,
+    0
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "lumiere_douce": false
+  },
+  {
+   "attendre": 170
+  },
+  {
+   "mesurer": "rue_en_long__sans_1",
+   "secondes": 6
+  },
+  {
+   "capture": "l_rue_en_long_sans"
+  },
+  {
+   "lumiere_douce": true
+  },
+  {
+   "attendre": 170
+  },
+  {
+   "mesurer": "rue_en_long__douce_1",
+   "secondes": 6
+  },
+  {
+   "capture": "l_rue_en_long_douce"
+  },
+  {
+   "lumiere_douce": true
+  },
+  {
+   "attendre": 170
+  },
+  {
+   "mesurer": "rue_en_long__douce_2",
+   "secondes": 6
+  },
+  {
+   "lumiere_douce": false
+  },
+  {
+   "attendre": 170
+  },
+  {
+   "mesurer": "rue_en_long__sans_2",
+   "secondes": 6
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 114.50 -60.00 39.50 180 0"
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "regard": [
+    180,
+    0
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "lumiere_douce": false
+  },
+  {
+   "attendre": 170
+  },
+  {
+   "mesurer": "rue_devant_fenetre__sans_1",
+   "secondes": 6
+  },
+  {
+   "capture": "l_rue_devant_fenetre_sans"
+  },
+  {
+   "lumiere_douce": true
+  },
+  {
+   "attendre": 170
+  },
+  {
+   "mesurer": "rue_devant_fenetre__douce_1",
+   "secondes": 6
+  },
+  {
+   "capture": "l_rue_devant_fenetre_douce"
+  },
+  {
+   "lumiere_douce": true
+  },
+  {
+   "attendre": 170
+  },
+  {
+   "mesurer": "rue_devant_fenetre__douce_2",
+   "secondes": 6
+  },
+  {
+   "lumiere_douce": false
+  },
+  {
+   "attendre": 170
+  },
+  {
+   "mesurer": "rue_devant_fenetre__sans_2",
+   "secondes": 6
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 93.50 -60.00 33.50 145 12"
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "regard": [
+    145,
+    12
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "lumiere_douce": false
+  },
+  {
+   "attendre": 170
+  },
+  {
+   "mesurer": "dans_les_bureaux__sans_1",
+   "secondes": 6
+  },
+  {
+   "capture": "l_dans_les_bureaux_sans"
+  },
+  {
+   "lumiere_douce": true
+  },
+  {
+   "attendre": 170
+  },
+  {
+   "mesurer": "dans_les_bureaux__douce_1",
+   "secondes": 6
+  },
+  {
+   "capture": "l_dans_les_bureaux_douce"
+  },
+  {
+   "lumiere_douce": true
+  },
+  {
+   "attendre": 170
+  },
+  {
+   "mesurer": "dans_les_bureaux__douce_2",
+   "secondes": 6
+  },
+  {
+   "lumiere_douce": false
+  },
+  {
+   "attendre": 170
+  },
+  {
+   "mesurer": "dans_les_bureaux__sans_2",
+   "secondes": 6
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 89.50 -60.00 47.00 0 5"
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "regard": [
+    0,
+    5
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "lumiere_douce": false
+  },
+  {
+   "attendre": 170
+  },
+  {
+   "mesurer": "dans_les_archives__sans_1",
+   "secondes": 6
+  },
+  {
+   "capture": "l_dans_les_archives_sans"
+  },
+  {
+   "lumiere_douce": true
+  },
+  {
+   "attendre": 170
+  },
+  {
+   "mesurer": "dans_les_archives__douce_1",
+   "secondes": 6
+  },
+  {
+   "capture": "l_dans_les_archives_douce"
+  },
+  {
+   "lumiere_douce": true
+  },
+  {
+   "attendre": 170
+  },
+  {
+   "mesurer": "dans_les_archives__douce_2",
+   "secondes": 6
+  },
+  {
+   "lumiere_douce": false
+  },
+  {
+   "attendre": 170
+  },
+  {
+   "mesurer": "dans_les_archives__sans_2",
+   "secondes": 6
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 100.50 -60.00 33.50 180 5"
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "regard": [
+    180,
+    5
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "lumiere_douce": false
+  },
+  {
+   "attendre": 170
+  },
+  {
+   "mesurer": "dans_les_serveurs__sans_1",
+   "secondes": 6
+  },
+  {
+   "capture": "l_dans_les_serveurs_sans"
+  },
+  {
+   "lumiere_douce": true
+  },
+  {
+   "attendre": 170
+  },
+  {
+   "mesurer": "dans_les_serveurs__douce_1",
+   "secondes": 6
+  },
+  {
+   "capture": "l_dans_les_serveurs_douce"
+  },
+  {
+   "lumiere_douce": true
+  },
+  {
+   "attendre": 170
+  },
+  {
+   "mesurer": "dans_les_serveurs__douce_2",
+   "secondes": 6
+  },
+  {
+   "lumiere_douce": false
+  },
+  {
+   "attendre": 170
+  },
+  {
+   "mesurer": "dans_les_serveurs__sans_2",
+   "secondes": 6
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 26.00 -59.00 40.50 -90 0"
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "regard": [
+    -90,
+    0
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "lumiere_douce": false
+  },
+  {
+   "attendre": 170
+  },
+  {
+   "mesurer": "bout_de_rue__sans_1",
+   "secondes": 6
+  },
+  {
+   "capture": "l_bout_de_rue_sans"
+  },
+  {
+   "lumiere_douce": true
+  },
+  {
+   "attendre": 170
+  },
+  {
+   "mesurer": "bout_de_rue__douce_1",
+   "secondes": 6
+  },
+  {
+   "capture": "l_bout_de_rue_douce"
+  },
+  {
+   "lumiere_douce": true
+  },
+  {
+   "attendre": 170
+  },
+  {
+   "mesurer": "bout_de_rue__douce_2",
+   "secondes": 6
+  },
+  {
+   "lumiere_douce": false
+  },
+  {
+   "attendre": 170
+  },
+  {
+   "mesurer": "bout_de_rue__sans_2",
+   "secondes": 6
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 34.00 -46.60 40.50 -90 28"
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "regard": [
+    -90,
+    28
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "lumiere_douce": false
+  },
+  {
+   "attendre": 170
+  },
+  {
+   "mesurer": "au_dessus__sans_1",
+   "secondes": 6
+  },
+  {
+   "capture": "l_au_dessus_sans"
+  },
+  {
+   "lumiere_douce": true
+  },
+  {
+   "attendre": 170
+  },
+  {
+   "mesurer": "au_dessus__douce_1",
+   "secondes": 6
+  },
+  {
+   "capture": "l_au_dessus_douce"
+  },
+  {
+   "lumiere_douce": true
+  },
+  {
+   "attendre": 170
+  },
+  {
+   "mesurer": "au_dessus__douce_2",
+   "secondes": 6
+  },
+  {
+   "lumiere_douce": false
+  },
+  {
+   "attendre": 170
+  },
+  {
+   "mesurer": "au_dessus__sans_2",
+   "secondes": 6
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 62.50 -43.00 397.50 -90 6"
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "regard": [
+    -90,
+    6
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "lumiere_douce": false
+  },
+  {
+   "attendre": 170
+  },
+  {
+   "mesurer": "bunker_archives__sans_1",
+   "secondes": 6
+  },
+  {
+   "capture": "l_bunker_archives_sans"
+  },
+  {
+   "lumiere_douce": true
+  },
+  {
+   "attendre": 170
+  },
+  {
+   "mesurer": "bunker_archives__douce_1",
+   "secondes": 6
+  },
+  {
+   "capture": "l_bunker_archives_douce"
+  },
+  {
+   "lumiere_douce": true
+  },
+  {
+   "attendre": 170
+  },
+  {
+   "mesurer": "bunker_archives__douce_2",
+   "secondes": 6
+  },
+  {
+   "lumiere_douce": false
+  },
+  {
+   "attendre": 170
+  },
+  {
+   "mesurer": "bunker_archives__sans_2",
+   "secondes": 6
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 49.00 -43.00 387.50 -90 2"
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "regard": [
+    -90,
+    2
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "lumiere_douce": false
+  },
+  {
+   "attendre": 170
+  },
+  {
+   "mesurer": "bunker_couloir__sans_1",
+   "secondes": 6
+  },
+  {
+   "capture": "l_bunker_couloir_sans"
+  },
+  {
+   "lumiere_douce": true
+  },
+  {
+   "attendre": 170
+  },
+  {
+   "mesurer": "bunker_couloir__douce_1",
+   "secondes": 6
+  },
+  {
+   "capture": "l_bunker_couloir_douce"
+  },
+  {
+   "lumiere_douce": true
+  },
+  {
+   "attendre": 170
+  },
+  {
+   "mesurer": "bunker_couloir__douce_2",
+   "secondes": 6
+  },
+  {
+   "lumiere_douce": false
+  },
+  {
+   "attendre": 170
+  },
+  {
+   "mesurer": "bunker_couloir__sans_2",
+   "secondes": 6
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 419.50 -53.00 142.50 176 0"
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "regard": [
+    176,
+    0
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "lumiere_douce": false
+  },
+  {
+   "attendre": 170
+  },
+  {
+   "mesurer": "bellerive_rue__sans_1",
+   "secondes": 6
+  },
+  {
+   "capture": "l_bellerive_rue_sans"
+  },
+  {
+   "lumiere_douce": true
+  },
+  {
+   "attendre": 170
+  },
+  {
+   "mesurer": "bellerive_rue__douce_1",
+   "secondes": 6
+  },
+  {
+   "capture": "l_bellerive_rue_douce"
+  },
+  {
+   "lumiere_douce": true
+  },
+  {
+   "attendre": 170
+  },
+  {
+   "mesurer": "bellerive_rue__douce_2",
+   "secondes": 6
+  },
+  {
+   "lumiere_douce": false
+  },
+  {
+   "attendre": 170
+  },
+  {
+   "mesurer": "bellerive_rue__sans_2",
+   "secondes": 6
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 416.50 -53.00 107.50 90 0"
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "regard": [
+    90,
+    0
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "lumiere_douce": false
+  },
+  {
+   "attendre": 170
+  },
+  {
+   "mesurer": "bellerive_fenetre__sans_1",
+   "secondes": 6
+  },
+  {
+   "capture": "l_bellerive_fenetre_sans"
+  },
+  {
+   "lumiere_douce": true
+  },
+  {
+   "attendre": 170
+  },
+  {
+   "mesurer": "bellerive_fenetre__douce_1",
+   "secondes": 6
+  },
+  {
+   "capture": "l_bellerive_fenetre_douce"
+  },
+  {
+   "lumiere_douce": true
+  },
+  {
+   "attendre": 170
+  },
+  {
+   "mesurer": "bellerive_fenetre__douce_2",
+   "secondes": 6
+  },
+  {
+   "lumiere_douce": false
+  },
+  {
+   "attendre": 170
+  },
+  {
+   "mesurer": "bellerive_fenetre__sans_2",
+   "secondes": 6
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 409.20 -53.00 102.50 25 8"
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "regard": [
+    25,
+    8
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "lumiere_douce": false
+  },
+  {
+   "attendre": 170
+  },
+  {
+   "mesurer": "bellerive_dedans__sans_1",
+   "secondes": 6
+  },
+  {
+   "capture": "l_bellerive_dedans_sans"
+  },
+  {
+   "lumiere_douce": true
+  },
+  {
+   "attendre": 170
+  },
+  {
+   "mesurer": "bellerive_dedans__douce_1",
+   "secondes": 6
+  },
+  {
+   "capture": "l_bellerive_dedans_douce"
+  },
+  {
+   "lumiere_douce": true
+  },
+  {
+   "attendre": 170
+  },
+  {
+   "mesurer": "bellerive_dedans__douce_2",
+   "secondes": 6
+  },
+  {
+   "lumiere_douce": false
+  },
+  {
+   "attendre": 170
+  },
+  {
+   "mesurer": "bellerive_dedans__sans_2",
+   "secondes": 6
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 424.00 -32.00 164.00 172 24"
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "regard": [
+    172,
+    24
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "lumiere_douce": false
+  },
+  {
+   "attendre": 170
+  },
+  {
+   "mesurer": "bellerive_dessus__sans_1",
+   "secondes": 6
+  },
+  {
+   "capture": "l_bellerive_dessus_sans"
+  },
+  {
+   "lumiere_douce": true
+  },
+  {
+   "attendre": 170
+  },
+  {
+   "mesurer": "bellerive_dessus__douce_1",
+   "secondes": 6
+  },
+  {
+   "capture": "l_bellerive_dessus_douce"
+  },
+  {
+   "lumiere_douce": true
+  },
+  {
+   "attendre": 170
+  },
+  {
+   "mesurer": "bellerive_dessus__douce_2",
+   "secondes": 6
+  },
+  {
+   "lumiere_douce": false
+  },
+  {
+   "attendre": 170
+  },
+  {
+   "mesurer": "bellerive_dessus__sans_2",
+   "secondes": 6
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 26.00 -60.00 40.50 -90 0"
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "regard": [
+    -90,
+    0
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "lumiere_douce": false
+  },
+  {
+   "attendre": 170
+  },
+  {
+   "mesurer": "course_rue__sans_1",
+   "secondes": 6
+  },
+  {
+   "capture": "l_course_rue_sans"
+  },
+  {
+   "lumiere_douce": true
+  },
+  {
+   "attendre": 170
+  },
+  {
+   "mesurer": "course_rue__douce_1",
+   "secondes": 6
+  },
+  {
+   "capture": "l_course_rue_douce"
+  },
+  {
+   "lumiere_douce": true
+  },
+  {
+   "attendre": 170
+  },
+  {
+   "mesurer": "course_rue__douce_2",
+   "secondes": 6
+  },
+  {
+   "lumiere_douce": false
+  },
+  {
+   "attendre": 170
+  },
+  {
+   "mesurer": "course_rue__sans_2",
+   "secondes": 6
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 419.50 -53.00 168.00 178 0"
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "regard": [
+    178,
+    0
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "lumiere_douce": false
+  },
+  {
+   "attendre": 170
+  },
+  {
+   "mesurer": "course_bellerive__sans_1",
+   "secondes": 6
+  },
+  {
+   "capture": "l_course_bellerive_sans"
+  },
+  {
+   "lumiere_douce": true
+  },
+  {
+   "attendre": 170
+  },
+  {
+   "mesurer": "course_bellerive__douce_1",
+   "secondes": 6
+  },
+  {
+   "capture": "l_course_bellerive_douce"
+  },
+  {
+   "lumiere_douce": true
+  },
+  {
+   "attendre": 170
+  },
+  {
+   "mesurer": "course_bellerive__douce_2",
+   "secondes": 6
+  },
+  {
+   "lumiere_douce": false
+  },
+  {
+   "attendre": 170
+  },
+  {
+   "mesurer": "course_bellerive__sans_2",
+   "secondes": 6
+  },
+  {
+   "fin": true
+  }
+ ]
+}

@@ -61,7 +61,7 @@ import java.util.concurrent.CompletableFuture;
  *     <li>(23/12, vrai jeu automatique de GitHub : {@code outils/jeu_essai.py}) {@code {"console": "tp @j 0 80 0"}} : commande
  *     tapée dans la console du serveur d'essai ({@code @j} = le joueur) par l'outil, qui lit cette ligne du journal ;
  *     {@code {"cacher_hud": true}} ; {@code {"case": 2}} : case de la barre d'objets (0 à 8) ; {@code {"fov": 70}} ;
- *     {@code {"profil": "qualite"}} : profil graphique de HeraliZ Interface ; {@code {"packs": ["file/essai"]}} : packs de
+ *     {@code {"profil": "qualite"}} : profil graphique de HeraliZ Interface ; {@code {"lumiere_douce": true}} : occlusion ambiante ; {@code {"packs": ["file/essai"]}} : packs de
  *     ressources ajoutés (liste vide : ceux de départ) ; {@code {"vise": "nom"}} : ce que vise le joueur ; {@code {"lire":
  *     [x, y, z]}} : bloc vu par le joueur à cet endroit ; {@code {"ips": "nom"}} : images par seconde ;
  *     {@code {"mesurer": "nom", "secondes": 10}} : durée de chaque image pendant ce temps, faces et pixels calculés ({@link Mesure}) ;
@@ -264,6 +264,8 @@ final class Script {
             mc.options.fov().set(o.get("fov").getAsInt());
         } else if (o.has("profil")) {
             profil(mc, o.get("profil").getAsString());
+        } else if (o.has("lumiere_douce")) {
+            mc.options.ambientOcclusion().set(o.get("lumiere_douce").getAsBoolean());      // son rappel reconstruit les tronçons
         } else if (o.has("packs")) {
             packs(mc, o.getAsJsonArray("packs"));
         } else if (o.has("vise")) {

@@ -1,16 +1,19 @@
 {
  "variants": {
-  "facing=north": {
-   "model": "heraliz_loot:block/hd/t1_range_chaussures"
-  },
-  "facing=east": {
-   "model": "heraliz_loot:block/hd/t1_range_chaussures"
-  },
   "facing=south": {
-   "model": "heraliz_loot:block/hd/t1_range_chaussures"
+   "model": "heraliz_loot:block/conteneurs/t1_range_chaussures"
   },
   "facing=west": {
-   "model": "heraliz_loot:block/hd/t1_range_chaussures"
+   "model": "heraliz_loot:block/conteneurs/t1_range_chaussures",
+   "y": 90
+  },
+  "facing=north": {
+   "model": "heraliz_loot:block/conteneurs/t1_range_chaussures",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "heraliz_loot:block/conteneurs/t1_range_chaussures",
+   "y": 270
   }
  }
 }

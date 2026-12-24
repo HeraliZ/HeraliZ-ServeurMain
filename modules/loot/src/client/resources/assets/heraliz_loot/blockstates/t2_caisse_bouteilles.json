@@ -1,18 +1,18 @@
 {
  "variants": {
-  "facing=north": {
-   "model": "heraliz_loot:block/t2_caisse_bouteilles"
-  },
-  "facing=east": {
-   "model": "heraliz_loot:block/t2_caisse_bouteilles",
-   "y": 90
-  },
   "facing=south": {
-   "model": "heraliz_loot:block/t2_caisse_bouteilles",
-   "y": 180
+   "model": "heraliz_loot:block/conteneurs/t2_caisse_bouteilles"
   },
   "facing=west": {
-   "model": "heraliz_loot:block/t2_caisse_bouteilles",
+   "model": "heraliz_loot:block/conteneurs/t2_caisse_bouteilles",
+   "y": 90
+  },
+  "facing=north": {
+   "model": "heraliz_loot:block/conteneurs/t2_caisse_bouteilles",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "heraliz_loot:block/conteneurs/t2_caisse_bouteilles",
    "y": 270
   }
  }

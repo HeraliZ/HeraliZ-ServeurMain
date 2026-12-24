@@ -1,18 +1,18 @@
 {
  "variants": {
-  "facing=north": {
-   "model": "heraliz_loot:block/t2_boite_aux_lettres"
-  },
-  "facing=east": {
-   "model": "heraliz_loot:block/t2_boite_aux_lettres",
-   "y": 90
-  },
   "facing=south": {
-   "model": "heraliz_loot:block/t2_boite_aux_lettres",
-   "y": 180
+   "model": "heraliz_loot:block/conteneurs/t2_boite_aux_lettres"
   },
   "facing=west": {
-   "model": "heraliz_loot:block/t2_boite_aux_lettres",
+   "model": "heraliz_loot:block/conteneurs/t2_boite_aux_lettres",
+   "y": 90
+  },
+  "facing=north": {
+   "model": "heraliz_loot:block/conteneurs/t2_boite_aux_lettres",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "heraliz_loot:block/conteneurs/t2_boite_aux_lettres",
    "y": 270
   }
  }

@@ -30,15 +30,12 @@ public final class LotT3b {
         Conteneurs.ajouter("t3_extincteurs", "t3", "metal", "Extincteurs", "Fire extinguishers", LotT3b::extincteurs);
         Conteneurs.ajouter("t3_brancard", "t3", "tissu", "Brancard", "Stretcher", LotT3b::brancard);
         Conteneurs.ajouter("t3_coffre_pickup", "t3", "metal", "Coffre de pick-up", "Pickup truck toolbox", LotT3b::coffrePickup);
-        Conteneurs.ajouter("t3_glaciere_gibier", "t3", "plastique", "Glacière de chasse", "Hunting cooler", LotT3b::glaciereGibier);
         Conteneurs.ajouter("t3_ratelier_chasse", "t3", "bois", "Râtelier de chasse", "Hunting gun rack", LotT3b::ratelierChasse);
         Conteneurs.ajouter("t3_caisse_pieges", "t3", "bois", "Caisse de pièges", "Trap crate", LotT3b::caissePieges);
-        Conteneurs.ajouter("t3_caisse_cartouches", "t3", "bois", "Caisse de cartouches", "Shotgun shell crate", LotT3b::caisseCartouches);
         Conteneurs.ajouter("t3_sacs_appats", "t3", "tissu", "Sacs d'appâts", "Bait bags", LotT3b::sacsAppats);
         Conteneurs.ajouter("t3_trousse_soins", "t3", "tissu", "Trousse de soins", "First aid kit", LotT3b::trousseSoins);
         Conteneurs.ajouter("t3_sac_tactique", "t3", "tissu", "Sac tactique", "Tactical backpack", LotT3b::sacTactique);
         Conteneurs.ajouter("t3_caisse_douane", "t3", "bois", "Caisse saisie en douane", "Seized customs crate", LotT3b::caisseDouane);
-        Conteneurs.ajouter("t3_jerricans_essence", "t3", "metal", "Jerricans d'essence", "Fuel jerry cans", LotT3b::jerricansEssence);
         Conteneurs.ajouter("t3_caisse_securite_civile", "t3", "plastique", "Caisse de la sécurité civile", "Civil defence case", LotT3b::caisseSecuriteCivile);
         Conteneurs.ajouter("t3_mirador_coffre", "t3", "plastique", "Coffre de mirador", "Hunting stand chest", LotT3b::miradorCoffre);
         Conteneurs.collision("t3_mirador_coffre", new float[]{3.0f, 0, 5.2f, 13.0f, 6.2f, 12.0f}, new float[]{3.2f, 0, 0.2f, 12.8f, 30.0f, 5.4f});
@@ -960,66 +957,6 @@ public final class LotT3b {
         jonchee(b, 3.0f, 9.2f, 29.0f, 13.0f, 9, FEUILLES, 1.5f, 23);
     }
 
-    // =================================================================== 10. glacière de chasse
-
-    /** Couteau de chasse (lame acier, garde, manche de bois) à plat le long de X local. */
-    static void couteau(MeshBuilder b) {
-        b.push().rotateX(90).translate(0, 0, -0.05f);
-        b.prism(new float[][]{{0, -0.3f}, {2.5f, -0.25f}, {3.1f, 0.15f}, {2.6f, 0.32f}, {0, 0.3f}}, 0.1f, CHROME_PIQUE, METAL_NU);
-        b.pop();
-        b.bevelBox(-0.2f, -0.06f, -0.55f, 0, 0.12f, 0.55f, 0.04f, AtlasCivil.BRASS);
-        b.bevelBox(-2.2f, -0.12f, -0.32f, -0.2f, 0.2f, 0.32f, 0.12f, NOYER_CROSSE);
-    }
-
-    /**
-     * Grande glacière de chasseur (90 x 45 x 45 cm) : cuve olive, couvercle camouflé entrouvert, poignées de corde,
-     * loquets de caoutchouc. Filet de sang séché qui a coulé du couvercle, boue au pied, couteau oublié dessus.
-     */
-    static void glaciereGibier(MeshBuilder b) {
-        float x0 = 1.3f, x1 = 14.7f, z0 = 0.8f, z1 = 8.0f, yb = 0.4f, hc = 5.6f;
-        for (float x : new float[]{x0 + 0.6f, x1 - 1.8f}) {
-            for (float z : new float[]{z0 + 0.6f, z1 - 1.8f}) b.bevelBox(x, 0, z, x + 1.2f, yb + 0.1f, z + 1.2f, 0.12f, CAOUTCHOUC_USE);
-        }
-        b.bevelBox(x0, yb, z0, x1, hc, z1, 0.6f, OLIVE_PL);
-        // tenons moulés et poignées de corde aux deux bouts
-        for (int s = -1; s <= 1; s += 2) {
-            float xs = s < 0 ? x0 : x1;
-            for (float z : new float[]{z0 + 1.6f, z1 - 1.6f}) b.bevelBox(xs - 0.45f, 3.8f, z - 0.45f, xs + 0.45f, 5.2f, z + 0.45f, 0.2f, OLIVE_PL);
-            float xr = xs + s * 0.55f;
-            b.tube(new float[][]{p(xr, 4.6f, z0 + 1.6f), p(xr + s * 0.3f, 3.2f, z0 + 2.4f), p(xr + s * 0.35f, 2.8f, (z0 + z1) / 2), p(xr + s * 0.3f, 3.2f, z1 - 2.4f), p(xr, 4.6f, z1 - 1.6f)},
-                    rayons(5, 0.16f), 6, AtlasLoot.ROPE, true, true, 0, false);
-            b.push().translate(xr + s * 0.35f, 2.8f, (z0 + z1) / 2).rotateX(90);
-            b.cylinder(0.32f, -1.0f, 1.0f, 8, OLIVE_PL, OLIVE_PL, OLIVE_PL);
-            b.pop();
-        }
-        // couvercle camouflé, entrouvert à l'avant
-        b.push().translate(0, hc, z0 + 0.2f).rotateX(-3.5f);
-        b.bevelBox(x0 - 0.12f, 0, -0.32f, x1 + 0.12f, 1.5f, z1 - z0 - 0.08f, 0.5f, CAMO_CHASSE);
-        b.bevelBox(x0 + 1.0f, 1.45f, 0.8f, x1 - 1.0f, 1.62f, z1 - z0 - 1.2f, 0.12f, CAMO_CHASSE);
-        decal(b, GRIFFURES, 'y', 4.0f, 1.62f, 3.6f, 3.0f, 1.4f, 25);
-        decal(b, AUREOLE, 'y', 11.0f, 1.62f, 2.8f, 2.6f, 2.6f);
-        b.push().translate(9.2f, 1.62f, 4.6f).rotateY(-24);
-        couteau(b);
-        b.pop();
-        b.pop();
-        b.box(x0 + 0.7f, hc - 0.02f, z1 - 0.7f, x1 - 0.7f, hc + 0.36f, z1 - 0.62f, INTERIEUR_SALE);
-        // loquets en T, bouchon de vidange
-        for (float x : new float[]{4.0f, 12.0f}) {
-            b.bevelBox(x - 0.45f, 3.9f, z1 - 0.05f, x + 0.45f, 6.4f, z1 + 0.25f, 0.12f, CAOUTCHOUC_USE);
-            b.bevelBox(x - 0.9f, 6.2f, z1 + 0.0f, x + 0.9f, 6.75f, z1 + 0.3f, 0.12f, CAOUTCHOUC_USE);
-        }
-        b.push().translate(x0 + 1.6f, 1.4f, z1).rotateX(90);
-        b.cylinder(0.5f, 0, 0.35f, 10, NOIR_MAT, null, NOIR_MAT);
-        b.pop();
-        // sang séché qui a coulé, boue, mousse, scotch sur une fêlure
-        decal(b, SANG_2, 'z', 8.2f, 3.6f, z1, 2.6f, 2.2f, -80);
-        boue(b, 'z', 8.0f, yb, z1, 14.0f, 2.6f, 1);
-        boue(b, 'x', x0, yb, 4.4f, 6.4f, 2.2f, 0);
-        boue(b, 'X', x1, yb, 4.4f, 6.4f, 2.2f, 1);
-        scotchZ(b, 1.6f, 3.6f, 3.4f, 2.4f, z1, 0.7f, SCOTCH);
-        jonchee(b, 1.0f, 8.6f, 15.0f, 12.0f, 6, FEUILLES, 1.3f, 5);
-    }
-
     // =================================================================== 11. râtelier de chasse
 
     /** Crosse (profil de côté, épaisseur 0,62 px) le long de Y local, talon en y = 0, busc vers -Z. */
@@ -1213,78 +1150,6 @@ public final class LotT3b {
     // =================================================================== 13. caisse de cartouches
 
     static final float[][] TEINTES_CART = {{0.78f, 0.3f, 0.26f}, {0.36f, 0.6f, 0.36f}, {0.36f, 0.48f, 0.74f}, {0.86f, 0.72f, 0.3f}, {0.62f, 0.62f, 0.62f}};
-
-    /** Boîte de 25 cartouches (11 x 11 x 7 cm) couchée, teinte k, imprimé dessus ; ouverte : culots visibles. */
-    static void boiteCartouches(MeshBuilder b, int k, boolean ouverte) {
-        float[] c = TEINTES_CART[Math.floorMod(k, TEINTES_CART.length)];
-        b.color(c[0], c[1], c[2]);
-        if (!ouverte) {
-            b.bevelBox(-0.88f, 0, -0.88f, 0.88f, 1.1f, 0.88f, 0.05f, CHEMISE);
-            decal(b, BOITE_CART, 'y', 0, 1.1f, 0, 1.7f, 1.0f, 90);
-            decal(b, BOITE_CART, 'z', 0, 0.55f, 0.88f, 1.7f, 0.9f);
-        } else {
-            b.bevelBox(-0.88f, 0, -0.88f, 0.88f, 0.9f, 0.88f, 0.05f, CHEMISE);
-            b.push().translate(0, 0.9f, -0.88f).rotateX(-115);
-            b.bevelBox(-0.88f, -0.04f, 0, 0.88f, 0.04f, 1.76f, 0.02f, CHEMISE);
-            b.pop();
-        }
-        b.color(1);
-        if (ouverte) {
-            for (int i = 0; i < 3; i++) {
-                for (int j = 0; j < 3; j++) {
-                    if (i == 2 && j == 0) continue;
-                    b.push().translate(-0.55f + i * 0.55f, 0.92f, -0.55f + j * 0.55f);
-                    b.cylinder(0.24f, -0.04f, 0.02f, 8, AtlasCivil.BRASS, null, AtlasCivil.BRASS);
-                    b.pop();
-                }
-            }
-        }
-    }
-
-    /**
-     * Caisse en planches (60 x 42 x 25 cm) pleine de boîtes de cartouches de chasse aux couleurs passées, couvercle
-     * glissé de travers ; boîtes empilées à côté, une boîte crevée, cartouches et douilles vides au sol.
-     */
-    static void caisseCartouches(MeshBuilder b) {
-        float cx0 = 1.0f, cz0 = 0.6f, L = 9.6f, W = 6.8f, H = 4.0f;
-        caissePlanches(b, cx0, 0, cz0, L, W, H, AtlasLoot.WOOD, 7);
-        b.box(cx0 + 0.42f, 2.4f, cz0 + 0.42f, cx0 + L - 0.42f, 2.46f, cz0 + W - 0.42f, INTERIEUR_SALE);
-        int k = 0;
-        for (int i = 0; i < 4; i++) {
-            for (int j = 0; j < 3; j++) {
-                k++;
-                if (k == 4 || k == 9) continue;
-                b.push().translate(cx0 + 0.4f + 1.05f + i * 2.1f, 2.47f, cz0 + 0.4f + 1.0f + j * 1.95f).rotateY((k * 37) % 9 - 4);
-                boiteCartouches(b, k, k == 7);
-                b.pop();
-            }
-        }
-        // couvercle glissé de travers sur la caisse
-        b.push().translate(8.6f, H + 0.01f, 4.6f).rotateY(-8);
-        for (int q = 0; q < 3; q++) b.bevelBox(-L / 2, 0.42f, -W / 2 + q * W / 3 + 0.05f, L / 2, 0.82f, -W / 2 + (q + 1) * W / 3 - 0.05f, 0.07f, AtlasLoot.WOOD);
-        for (float x : new float[]{-L / 2 + 0.8f, L / 2 - 1.3f}) b.bevelBox(x, 0, -W / 2 + 0.6f, x + 0.5f, 0.44f, W / 2 - 0.6f, 0.06f, AtlasLoot.WOOD);
-        clous(b, -L / 2 + 0.5f, L / 2 - 0.5f, 0.62f, W / 2 + 0.0f, 2);
-        b.pop();
-        decal(b, S_CHASSE, 'z', cx0 + L / 2, 1.8f, cz0 + W, 4.6f, 1.15f);
-        // à côté : pile de boîtes, une boîte crevée, cartouches et douilles
-        for (int q = 0; q < 3; q++) {
-            b.push().translate(13.4f + (q % 2) * 0.15f, q * 1.11f, 2.4f).rotateY(q * 9 - 6);
-            boiteCartouches(b, q + 2, false);
-            b.pop();
-        }
-        b.push().translate(12.6f, 0, 7.6f).rotateY(35);
-        boiteCartouches(b, 0, true);
-        b.pop();
-        float[][] cart = {{11.0f, 9.4f, 20, 0}, {12.4f, 10.2f, 75, 0}, {9.6f, 10.8f, -30, 1}, {13.8f, 9.6f, 140, 1}, {7.4f, 11.6f, 60, 1}, {10.6f, 12.2f, 10, 1}, {14.2f, 11.4f, -60, 0}};
-        for (float[] q : cart) {
-            b.push().translate(q[0], 0.33f, q[1]).rotateY(q[2]);
-            cartouche(b, q[3] > 0 ? AtlasCivil.PAINT_RED : AtlasCivil.PLASTIC_GREEN, q[3] > 0);
-            b.pop();
-        }
-        boue(b, 'z', cx0 + L / 2, 0, cz0 + W, L - 0.6f, 1.6f, 1);
-        coulure(b, 'z', cx0 + 0.6f, H - 0.3f, cz0 + W, 1.0f, 2);
-        decal(b, AUREOLE, 'X', cx0 + L, 2.0f, cz0 + 3.0f, 2.6f, 2.6f);
-    }
 
     // =================================================================== 14. sacs d'appâts
 
@@ -1535,66 +1400,6 @@ public final class LotT3b {
         boue(b, 'z', 8.0f, 1.5f, z1, 10.0f, 1.6f, 0);
         decal(b, FISSURE, 'x', x0, 4.0f, 5.4f, 3.0f, 3.0f);
         decal(b, MOUSSE_VERTE, 'x', x0, 1.2f, 5.0f, 3.0f, 1.0f);
-    }
-
-    // =================================================================== 18. jerricans d'essence
-
-    /** Jerrican de 20 L (47 x 35 x 16,5 cm) debout : base en y = 0, grandes faces vers ±Z, bouchon à gauche. */
-    static void jerrican(MeshBuilder b, boolean bouchon) {
-        b.bevelBox(-2.8f, 0, -1.3f, 2.8f, 7.4f, 1.3f, 0.45f, ROUGE_POMPIER);
-        b.bevelBox(-2.86f, 0.25f, -0.1f, 2.86f, 7.15f, 0.1f, 0.05f, ROUGE_POMPIER);
-        for (int s = -1; s <= 1; s += 2) {
-            for (int a = -1; a <= 1; a += 2) {
-                float r = a > 0 ? 0.12f : 0.17f;
-                b.push().translate(0, 3.6f, s * 1.3f).rotateZ(a * 38);
-                b.bevelBox(-2.85f, -0.2f, s > 0 ? -0.06f - (a > 0 ? 0 : 0.05f) : -r, 2.85f, 0.2f, s > 0 ? r : 0.06f + (a > 0 ? 0 : 0.05f), 0.07f, ROUGE_POMPIER);
-                b.pop();
-            }
-        }
-        for (float x : new float[]{-1.4f, 0, 1.4f}) b.bevelBox(x - 0.18f, 7.2f, -0.18f, x + 0.18f, 8.3f, 0.18f, 0.06f, ROUGE_POMPIER);
-        b.tube(new float[][]{p(-1.9f, 8.2f, 0), p(1.9f, 8.2f, 0)}, rayons(2, 0.22f), 8, ROUGE_POMPIER, true, true, 0, false);
-        b.push().translate(-2.05f, 7.2f, 0);
-        b.cylinder(0.5f, 0, 0.55f, 10, ROUGE_POMPIER, null, bouchon ? null : INTERIEUR_SALE);
-        if (bouchon) {
-            b.cylinder(0.62f, 0.5f, 0.85f, 10, METAL_NU, null, METAL_NU);
-            b.bevelBox(0.2f, 0.6f, -0.15f, 1.6f, 0.79f, 0.15f, 0.05f, METAL_NU);
-        }
-        b.pop();
-        decal(b, L_ESSENCE, 'z', 0.6f, 6.4f, 1.3f, 2.6f, 0.65f);
-        coulure(b, 'z', -1.75f, 6.9f, 1.3f, 0.8f, 1);
-        coulure(b, 'Z', 1.75f, 6.9f, -1.3f, 0.8f, 2);
-        boue(b, 'z', 0, 0.45f, 1.3f, 4.6f, 1.3f, 0);
-    }
-
-    /** Entonnoir de tôle (20 cm) d'axe Y local, pointe en y = 0. */
-    static void entonnoir(MeshBuilder b) {
-        b.lathe(new float[][]{{0.28f, 0}, {0.3f, 1.6f}, {1.7f, 3.3f}, {1.78f, 3.4f}}, 14, 0, 360, GALVA_ROUILLE, 1, 1, 0, 0, 0, false);
-        b.lathe(new float[][]{{1.7f, 3.38f}, {0.26f, 1.65f}}, 14, 0, 360, INTERIEUR_SALE, 1, 1, 0, 0, 0, true);
-        b.push().translate(1.8f, 2.8f, 0).rotateZ(90);
-        b.torus(0.45f, 0.07f, 8, 3, 0, 180, GALVA_ROUILLE);
-        b.pop();
-    }
-
-    /**
-     * Trois jerricans de 20 L en tôle rouge (deux debout contre le mur, un couché), entonnoir planté dans l'un ;
-     * rouille, coulures, taches d'essence au sol.
-     */
-    static void jerricansEssence(MeshBuilder b) {
-        b.push().translate(3.6f, 0, 1.6f).rotateY(4);
-        jerrican(b, true);
-        b.pop();
-        b.push().translate(10.4f, 0, 2.4f).rotateY(-9);
-        jerrican(b, false);
-        b.pop();
-        b.push().translate(10.4f - 2.05f * (float) Math.cos(Math.toRadians(9)), 7.75f, 2.4f - 2.05f * (float) Math.sin(Math.toRadians(9))).rotateZ(-6);
-        entonnoir(b);
-        b.pop();
-        b.push().translate(7.6f, 1.49f, 13.2f).rotateY(-22).rotateX(-90);
-        jerrican(b, true);
-        b.pop();
-        decal(b, CHIFFON, 'y', 5.0f, 0, 7.6f, 4.6f, 3.6f, 30);
-        decal(b, CHIFFON, 'y', 12.4f, 0, 6.8f, 2.6f, 2.2f, -20);
-        decal(b, AUREOLE, 'y', 13.2f, 0.02f, 11.4f, 3.0f, 2.4f);
     }
 
     // =================================================================== 19. caisse de la sécurité civile

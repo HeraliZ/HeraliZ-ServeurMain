@@ -114,13 +114,6 @@ final class LotT1aKit {
         }, segs, n - 1, m, Math.max(0.3f, per / w), Math.max(0.3f, len / w), true, dedans ? MeshBuilder.Orient.IN : MeshBuilder.Orient.OUT);
     }
 
-    /** Profil (rayon, y) décalé en y (centrer un sac couché sur son milieu). */
-    static float[][] decale(float[][] prof, float dy) {
-        float[][] o = new float[prof.length][];
-        for (int i = 0; i < prof.length; i++) o[i] = new float[]{prof[i][0], prof[i][1] + dy};
-        return o;
-    }
-
     /** Point du repère local transformé (sommet d'un sac, ouverture...). */
     static Vector3f point(Matrix4f t, float x, float y, float z) {
         return t.transformPosition(x, y, z, new Vector3f());
@@ -163,12 +156,6 @@ final class LotT1aKit {
     /** Matrice monde : translation puis rotations (degrés, ordre Y, X, Z). */
     static Matrix4f place(float x, float y, float z, float ry, float rx, float rz) {
         return new Matrix4f().translate(x, y, z).rotateY((float) Math.toRadians(ry)).rotateX((float) Math.toRadians(rx)).rotateZ((float) Math.toRadians(rz));
-    }
-
-    /** Profil d'un sac poubelle 60 L debout (Ø 45, 70 cm) noué en haut ; h = hauteur totale (px). */
-    static float[][] profilSac(float r, float h) {
-        return new float[][]{{0.01f, 0}, {r * 0.7f, 0.05f}, {r * 0.95f, h * 0.08f}, {r * 1.02f, h * 0.25f}, {r, h * 0.45f}, {r * 0.92f, h * 0.62f},
-                {r * 0.72f, h * 0.76f}, {r * 0.42f, h * 0.86f}, {r * 0.16f, h * 0.92f}, {r * 0.12f, h * 0.95f}, {r * 0.2f, h * 0.975f}, {0.01f, h}};
     }
 
     /** Nœud d'un sac (deux oreilles de plastique) au sommet (x, y, z). */
@@ -286,31 +273,6 @@ final class LotT1aKit {
         if (bas != null) b.disc(r, y0, segs, bas, false);
     }
 
-    /**
-     * Anneau (couronne) d'axe Y à la hauteur y, entre rIn et rOut, texture FIT du disque entier de rayon R ;
-     * bombe : la couronne se soulève de bombe px au milieu (flanc de pneu). up : face vers +Y (sinon -Y).
-     */
-    static void anneau(MeshBuilder b, float y, float rIn, float rOut, float R, float bombe, int segs, int rangs, Mat m, boolean up) {
-        float sg = up ? 1 : -1;
-        for (int i = 0; i < segs; i++) {
-            double a0 = 2 * Math.PI * i / segs, a1 = 2 * Math.PI * (i + 1) / segs;
-            float c0 = (float) Math.cos(a0), s0 = (float) Math.sin(a0), c1 = (float) Math.cos(a1), s1 = (float) Math.sin(a1);
-            for (int k = 0; k < rangs; k++) {
-                float ra = rIn + (rOut - rIn) * k / rangs, rb = rIn + (rOut - rIn) * (k + 1) / rangs;
-                float ya = y + sg * bombe * (float) Math.sin(Math.PI * k / rangs), yb = y + sg * bombe * (float) Math.sin(Math.PI * (k + 1) / rangs);
-                float[][] pts = {p(ra * c0, ya, ra * s0), p(rb * c0, yb, rb * s0), p(rb * c1, yb, rb * s1), p(ra * c1, ya, ra * s1)};
-                float[][] uv = new float[4][];
-                for (int q = 0; q < 4; q++) {
-                    float uu = (pts[q][0] / R * (up ? 1 : -1) + 1) / 2, vv = (pts[q][2] / R + 1) / 2;
-                    uv[q] = new float[]{m.u(uu), m.v(vv)};
-                }
-                float pente = (float) (sg * bombe * Math.PI / (rOut - rIn) * Math.cos(Math.PI * (k + 0.5) / rangs));
-                float[] nn = norm(-pente * (c0 + c1) / 2, sg, -pente * (s0 + s1) / 2);
-                b.poly(pts, uv, null, nn);
-            }
-        }
-    }
-
     /** Bornes planaires (projection FIT) d'un ensemble de points pour la normale n. */
     static float[] bornes(float[] n, float[]... pts) {
         float[] r = {Float.MAX_VALUE, -Float.MAX_VALUE, Float.MAX_VALUE, -Float.MAX_VALUE};
@@ -322,11 +284,6 @@ final class LotT1aKit {
             r[3] = Math.max(r[3], ab[1]);
         }
         return r;
-    }
-
-    static float[] norm(float x, float y, float z) {
-        float l = (float) Math.sqrt(x * x + y * y + z * z);
-        return l < 1e-8f ? new float[]{0, 1, 0} : new float[]{x / l, y / l, z / l};
     }
 
     // =================================================================== petits déchets
@@ -416,42 +373,9 @@ final class LotT1aKit {
         b.pop();
     }
 
-    /** Brique de lait (1 L, 7 x 7 x 24 cm) couchée, toit en pignon. */
-    static void briqueLait(MeshBuilder b, float x, float z, float ang) {
-        b.push().translate(x, 0, z).rotateY(ang);
-        b.bevelBox(-1.9f, 0, -0.56f, 1.5f, 1.12f, 0.56f, 0.06f, WHITE);
-        b.extrudeProfileX(new float[][]{{-0.56f, 0.02f}, {0, 0.56f}, {0.56f, 0.02f}}, 1.5f, 1.9f, WHITE);
-        b.push().translate(1.5f, 0.56f, 0).rotateZ(-90);
-        b.bevelBox(-0.5f, 0, -0.56f, 0.5f, 0.75f, 0.56f, 0.04f, WHITE);
-        b.pop();
-        b.bevelBox(-1.6f, 0.2f, 0.565f, 1.2f, 0.95f, 0.6f, 0.02f, PLASTIC_BLUE);
-        b.pop();
-    }
-
     /** Éclats de verre au sol. */
     static void eclats(MeshBuilder b, float cx, float cz, float r, int n, Mat m, long graine) {
         KitUsure.debris(b, cx, cz, r, n, m, graine);
-    }
-
-    // =================================================================== composants de mobilier urbain
-
-    /** Roue (axe X) : pneu plein, moyeu ; centre (x, y, z), rayon r, largeur e. */
-    static void roue(MeshBuilder b, float x, float y, float z, float r, float e, Mat pneu, Mat moyeu) {
-        b.push().translate(x, y, z).rotateZ(90);
-        b.cylinder(r, -e / 2, e / 2, 12, pneu, pneu, pneu);
-        b.cylinder(r * 0.5f, e / 2 + 0.04f, e / 2 + 0.16f, 10, moyeu, null, moyeu);
-        b.cylinder(r * 0.5f, -e / 2 - 0.16f, -e / 2 - 0.04f, 10, moyeu, moyeu, null);
-        b.pop();
-    }
-
-    /** Roulette pivotante : platine, chape, roue ; le bas de la roue touche y = 0. */
-    static void roulette(MeshBuilder b, float x, float z, float r, float hChape, float ang, Mat chape, Mat pneu) {
-        b.push().translate(x, 0, z).rotateY(ang);
-        float yc = r;
-        roue(b, 0, yc, 0, r, r * 0.55f, pneu, METAL_NU);
-        for (int s = -1; s <= 1; s += 2) b.bevelBox(s * r * 0.4f - 0.08f, yc - 0.15f, -0.3f, s * r * 0.4f + 0.08f, yc + r + hChape * 0.4f, 0.3f, 0.04f, chape);
-        b.bevelBox(-r * 0.48f, yc + r + hChape * 0.4f - 0.02f, -0.45f, r * 0.48f, yc + r + hChape, 0.45f, 0.06f, chape);
-        b.pop();
     }
 
     /** Rng partagé (graines reproductibles). */

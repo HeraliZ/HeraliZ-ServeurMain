@@ -1,16 +1,19 @@
 {
  "variants": {
-  "facing=north": {
-   "model": "heraliz_loot:block/hd/t2_buffet"
-  },
-  "facing=east": {
-   "model": "heraliz_loot:block/hd/t2_buffet"
-  },
   "facing=south": {
-   "model": "heraliz_loot:block/hd/t2_buffet"
+   "model": "heraliz_loot:block/conteneurs/t2_buffet"
   },
   "facing=west": {
-   "model": "heraliz_loot:block/hd/t2_buffet"
+   "model": "heraliz_loot:block/conteneurs/t2_buffet",
+   "y": 90
+  },
+  "facing=north": {
+   "model": "heraliz_loot:block/conteneurs/t2_buffet",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "heraliz_loot:block/conteneurs/t2_buffet",
+   "y": 270
   }
  }
 }

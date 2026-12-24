@@ -61,14 +61,6 @@ final class LotT2bKit {
         return s;
     }
 
-    /** Cadre de porte ou de côté (deux montants, deux traverses), face avant en zf, épaisseur zf - zb. */
-    static void cadre(MeshBuilder b, float x0, float y0, float x1, float y1, float zb, float zf, float lm, float lh, float lb, Mat m) {
-        bois(b, x0, y0, zb, x0 + lm, y1, zf, 0.12f, m);
-        bois(b, x1 - lm, y0, zb, x1, y1, zf, 0.12f, m);
-        bois(b, x0 + lm, y1 - lh, zb + 0.04f, x1 - lm, y1, zf - 0.04f, 0.12f, m);
-        bois(b, x0 + lm, y0, zb + 0.04f, x1 - lm, y0 + lb, zf - 0.04f, 0.12f, m);
-    }
-
     /** Panneau en retrait dans un cadre (x0..x1, y0..y1 : jour du cadre), plate-bande bombée ; zf = face du cadre. */
     static void panneau(MeshBuilder b, float x0, float y0, float x1, float y1, float zf, Mat m) {
         bois(b, x0 - 0.25f, y0 - 0.25f, zf - 0.62f, x1 + 0.25f, y1 + 0.25f, zf - 0.32f, 0.06f, m);
@@ -81,48 +73,6 @@ final class LotT2bKit {
         b.push().translate(x, y, z).rotateX(90);
         b.lathe(new float[][]{{r * 0.45f, -0.05f}, {r * 0.4f, r * 0.5f}, {r, r * 1.0f}, {r * 0.85f, r * 1.6f}, {0.01f, r * 1.75f}}, 8, 0, 360, m, 1, 1, 0, 0, 0, false);
         b.pop();
-    }
-
-    /** Charnière à fiche (laiton) : axe vertical centré en (x, z), de y à y + h. */
-    static void fiche(MeshBuilder b, float x, float y, float z, float h) {
-        b.push().translate(x, y, z);
-        b.cylinder(0.19f, 0.2f, h - 0.2f, 6, BRASS, null, null);
-        b.lathe(new float[][]{{0.01f, 0}, {0.16f, 0.02f}, {0.2f, 0.2f}}, 6, 0, 360, BRASS, 1, 1, 0, 0, 0, false);
-        b.lathe(new float[][]{{0.2f, h - 0.2f}, {0.16f, h - 0.02f}, {0.01f, h}}, 6, 0, 360, BRASS, 1, 1, 0, 0, 0, false);
-        b.pop();
-    }
-
-    /** Entrée de serrure en laiton (écusson + trou de clé) sur une face avant en z. */
-    static void serrure(MeshBuilder b, float x, float y, float z) {
-        b.push().translate(x, y, z);
-        b.slab(new float[][]{{0, 0.75f}, {-0.42f, 0.35f}, {-0.42f, -0.55f}, {0, -0.8f}, {0.42f, -0.55f}, {0.42f, 0.35f}}, 0.12f, 0.04f, false, BRASS, null, BRASS);
-        b.pop();
-        b.box(x - 0.08f, y - 0.42f, z + 0.065f, x + 0.08f, y + 0.12f, z + 0.1f, DARK);
-        b.push().translate(x, y + 0.18f, z + 0.065f).rotateX(90);
-        b.cylinder(0.14f, 0, 0.035f, 8, DARK, null, DARK);
-        b.pop();
-    }
-
-    /** Pied miche (boule aplatie) sous un meuble. */
-    static void piedMiche(MeshBuilder b, float x, float z, float r, float h, Mat m) {
-        b.push().translate(x, 0, z);
-        b.lathe(new float[][]{{0.01f, 0}, {r * 0.7f, 0.02f}, {r, h * 0.35f}, {r * 0.92f, h * 0.68f}, {r * 0.6f, h * 0.88f}, {r * 0.55f, h}}, 10, 0, 360, m, 1, 1, 0, 0, 0, false);
-        b.pop();
-    }
-
-    // ================================================================== textiles
-    /** Pile de linge plié (n pièces) posée en y, coin arrière gauche (x0, z0) ; renvoie le haut de la pile. */
-    static float linge(MeshBuilder b, float x0, float y, float z0, float w, float d, int n, Mat[] mats, long graine) {
-        Random r = new Random(graine);
-        for (int k = 0; k < n; k++) {
-            float e = 0.45f + r.nextFloat() * 0.3f, dx = (r.nextFloat() - 0.5f) * 0.4f, dz = (r.nextFloat() - 0.5f) * 0.3f;
-            float cx = x0 + w / 2 + dx, cz = z0 + d / 2 + dz;
-            b.push().translate(cx, y, cz).rotateY((k % 2 == 0 ? 1 : -1) * (3.0f + r.nextFloat() * 1.5f));
-            b.bevelBox(-w / 2, 0, -d / 2, w / 2, e, d / 2, Math.min(0.24f, e * 0.45f), mats[k % mats.length], null, NY);
-            b.pop();
-            y += e - 0.03f;
-        }
-        return y;
     }
 
     /**
@@ -165,84 +115,16 @@ final class LotT2bKit {
         b.pop();
     }
 
-    /** Assiette à plat (repère local, posée en y = 0) : dessous bombé, dessus peint au niveau du marli. */
-    static void assiette(MeshBuilder b, float r, Mat dessus) {
-        b.lathe(new float[][]{{r * 0.6f, 0}, {r * 0.8f, 0.07f}, {r, 0.19f}, {r * 0.985f, 0.22f}}, 11, 0, 360, WHITE, 1, 1, 0, 0, 0, false);
-        b.disc(r * 0.6f, 0.004f, 14, WHITE, false);
-        b.disc(r * 0.985f, 0.22f, 14, dessus, true);
-    }
-
-    /** Pile d'assiettes (n) posée en (x, y, z). */
-    static void pile(MeshBuilder b, float x, float y, float z, float r, int n, Mat dessus) {
-        float h = n * 0.2f;
-        b.push().translate(x, y, z);
-        b.cylinder(r, 0, h, 14, LotT2bAtlas.pileAssiettes(h), null, dessus);
-        b.pop();
-    }
-
     /** Bouteille de vin (30 cm) d'axe +Y local, base en 0 ; capsule de couleur. */
     static void bouteille(MeshBuilder b, Mat verre, Mat capsule, int segs) {
         b.lathe(new float[][]{{0.01f, 0.02f}, {0.5f, 0}, {0.6f, 0.1f}, {0.6f, 3.0f}, {0.5f, 3.35f}, {0.27f, 3.72f}, {0.235f, 3.95f}}, segs, 0, 360, verre, 1, 1, 0, 0, 0, false);
         b.lathe(new float[][]{{0.235f, 3.95f}, {0.235f, 4.38f}, {0.27f, 4.42f}, {0.27f, 4.8f}, {0.01f, 4.81f}}, segs, 0, 360, capsule, 1, 1, 0, 0, 0, false);
     }
 
-    /** Bocal (contenu peint déroulé) debout en (x, y, z), couvercle à vis rouillé ou joint orange. */
-    static void bocal(MeshBuilder b, float x, float y, float z, float r, float h, Mat contenu, boolean joint) {
-        b.push().translate(x, y, z);
-        b.cylinder(r, 0, h, 12, contenu, null, null);
-        b.lathe(new float[][]{{r, h}, {r * 0.86f, h + 0.25f}, {r * 0.86f, h + 0.3f}}, 12, 0, 360, contenu, 1, 1, 0, 0, 0, false);
-        if (joint) {
-            b.push().translate(0, h + 0.3f, 0);
-            b.torus(r * 0.88f, 0.09f, 12, 4, 0, 360, AtlasCivil.ORANGE);
-            b.pop();
-            Mat verre = contenu.sub(0, 0, 1, 0.1f);
-            b.cylinder(r * 0.9f, h + 0.3f, h + 0.52f, 12, verre, null, verre);
-        } else {
-            b.cylinder(r * 0.9f, h + 0.28f, h + 0.62f, 12, ROUILLE, null, METAL_NU);
-        }
-        b.pop();
-    }
-
-    /** Boîte de conserve debout en (x, y, z) : étiquette déroulée (avant en u = 0,25), couvercle serti. */
-    static void conserve(MeshBuilder b, float x, float y, float z, float r, float h, Mat etiquette) {
-        b.push().translate(x, y, z);
-        b.cylinder(r, 0.1f, h - 0.1f, 12, etiquette, null, null);
-        b.cylinder(r + 0.04f, 0, 0.12f, 12, METAL_NU, null, null);
-        b.cylinder(r + 0.04f, h - 0.12f, h, 12, METAL_NU, null, METAL_NU);
-        b.pop();
-    }
-
     /** Bûche (cylindre d'écorce, bouts de bois) couchée selon X local. */
     static void buche(MeshBuilder b, float l, float r) {
         b.push().rotateZ(-90);
         b.cylinder(r, -l / 2, l / 2, 9, ECORCE, BOUT_BOIS, BOUT_BOIS);
-        b.pop();
-    }
-
-    /** Boîte englobante {x0, y0, z0, x1, y1, z1} d'une construction (bâtie à blanc) : pour recaler une pièce penchée. */
-    static float[] bornes(java.util.function.Consumer<MeshBuilder> f) {
-        MeshBuilder t = new MeshBuilder();
-        f.accept(t);
-        float[] bo = {1e9f, 1e9f, 1e9f, -1e9f, -1e9f, -1e9f};
-        t.shade(0, (x, y, z, nx, ny, nz, rgb) -> {
-            bo[0] = Math.min(bo[0], x);
-            bo[1] = Math.min(bo[1], y);
-            bo[2] = Math.min(bo[2], z);
-            bo[3] = Math.max(bo[3], x);
-            bo[4] = Math.max(bo[4], y);
-            bo[5] = Math.max(bo[5], z);
-        });
-        return bo;
-    }
-
-    /**
-     * Construit f recalé : posé au sol (y min = 0) et, si mur, touchant le mur (z min = 0,05). f est construite
-     * dans le repère du modèle (sans transformation en cours).
-     */
-    static void recaler(MeshBuilder b, boolean mur, java.util.function.Consumer<MeshBuilder> f) {
-        float[] bo = bornes(f);
-        b.push().translate(0, -bo[1], mur ? 0.05f - bo[2] : 0);
-        f.accept(b);
         b.pop();
     }
 

@@ -1,16 +1,19 @@
 {
  "variants": {
-  "facing=north": {
-   "model": "heraliz_loot:block/hd/t2_vaisselier"
-  },
-  "facing=east": {
-   "model": "heraliz_loot:block/hd/t2_vaisselier"
-  },
   "facing=south": {
-   "model": "heraliz_loot:block/hd/t2_vaisselier"
+   "model": "heraliz_loot:block/conteneurs/t2_vaisselier"
   },
   "facing=west": {
-   "model": "heraliz_loot:block/hd/t2_vaisselier"
+   "model": "heraliz_loot:block/conteneurs/t2_vaisselier",
+   "y": 90
+  },
+  "facing=north": {
+   "model": "heraliz_loot:block/conteneurs/t2_vaisselier",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "heraliz_loot:block/conteneurs/t2_vaisselier",
+   "y": 270
   }
  }
 }

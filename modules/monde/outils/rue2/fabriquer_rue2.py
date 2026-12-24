@@ -24,16 +24,20 @@ ICI = Path(__file__).resolve().parent
 VEHICULES_1 = ("civilian_vehicle_1", "civilian_vehicle_5", "police_car", "pickup")                              # débuts de nom : un programme partagé entre plusieurs images
 VEHICULES_2 = ("civilian_vehicle_2", "civilian_vehicle_3", "civilian_vehicle_4", "civilian_vehicle_6", "civilian_vehicle_7", "civilian_vehicle_8", "civilian_vehicle_9", "van_", "ambulance")
 VEHICULES_3 = ("bus_", "tanker_", "tractor_")
+CONTENEURS_1 = ("t2_armoire", "t1_bac_roulant", "t1_bac_recyclage", "t2_sac_randonnee", "t2_commode", "t1_matelas", "t2_trousse_secours", "t2_malle", "t1_etagere_garage", "t2_etagere_conserves", "t1_pots_peinture", "t1_palette_cartons")
+CONTENEURS_3 = ("t1_coffre_jouets", "t2_etabli", "t1_benne", "t1_pneus", "t2_caisse_bouteilles", "t1_etal_marche", "t2_buffet", "t1_jerricans", "t3_jerricans_essence", "t4_jerricans", "t2_servante", "t2_vaisselier", "t2_casier_vin", "t2_brouette", "t3_caisse_cartouches", "t3_glaciere_gibier")
+CONTENEURS_2 = ("t2_caisse_outils", "t2_outils_jardin", "t2_boite_aux_lettres", "t2_frigo", "t2_sacs_grain", "t2_glaciere", "t2_coffre_jardin", "t1_mini_frigo", "t1_bibliotheque", "t1_cuisiniere", "t1_range_chaussures", "t1_sacs_poubelle")
 FAMILLES = [("usine", ("energie", "commande"), 512), ("quai", ("usine", "port", "camp"), 512), ("jardin", ("jardin",), 512),
             ("rue", ("signalisation", "rue", "poteaux"), 512), ("desert", ("desert",), 512),
             ("epaves", ("epaves",), 512),
-            ("mobilier", ("mobilier",), 256), ("vehicules_1", ("vehicules",), 1024, VEHICULES_1), ("vehicules_2", ("vehicules",), 1024, VEHICULES_2), ("vehicules_3", ("vehicules",), 1024, VEHICULES_3), ("accidentee", ("vehicules",), 256, ("voiture_accidentee",)), ("moto", ("moto",), 256)]        # image, programmes, taille
+            ("mobilier", ("mobilier",), 256), ("vehicules_1", ("vehicules",), 1024, VEHICULES_1), ("vehicules_2", ("vehicules",), 1024, VEHICULES_2), ("vehicules_3", ("vehicules",), 1024, VEHICULES_3), ("accidentee", ("vehicules",), 256, ("voiture_accidentee",)), ("moto", ("moto",), 256),
+            ("conteneurs_1", ("conteneurs",), 512, CONTENEURS_1), ("conteneurs_2", ("conteneurs_2",), 512, CONTENEURS_2), ("conteneurs_3", ("conteneurs_3",), 512, CONTENEURS_3)]        # image, programmes, taille
 JAVA = ICI.parents[1] / "src/commun/java/fr/heraliz/decors/BlocsRue2.java"
 
 
 # image : mod dont les blocs existent déjà (ni Java, ni noms) ; ETATS : leurs états de bloc sont réécrits aussi (notre avant est au sud), le modèle entier dans la partie nommée
-AILLEURS = {"epaves": "heralisz_utils", "mobilier": "heraliz_decors", "vehicules_1": "heraliz_loot", "vehicules_2": "heraliz_loot", "vehicules_3": "heraliz_loot", "accidentee": "heraliz_decors", "moto": "heraliz_loot"}
-DOSSIER = {"heraliz_loot": "ark/"}                                                                              # dossier des modèles remplacés, sous models/block
+AILLEURS = {"epaves": "heralisz_utils", "mobilier": "heraliz_decors", "vehicules_1": "heraliz_loot", "vehicules_2": "heraliz_loot", "vehicules_3": "heraliz_loot", "accidentee": "heraliz_decors", "moto": "heraliz_loot", "conteneurs_1": "heraliz_loot", "conteneurs_2": "heraliz_loot", "conteneurs_3": "heraliz_loot"}
+DOSSIER = {"heraliz_loot": "ark/"}                                                                              # dossier des modèles remplacés, sous models/block (conteneurs de butin : « conteneurs »)
 ETATS = {"banc_parc": (None, 0), "banc_parc_casse": (None, 0), "lampadaire_casse": (None, 0), "lampadaire_tombe": ("pied", 0), "voiture_accidentee": ("r0_g", 180)}     # partie, quart de tour (180 : modèle au nez vers le nord)
 
 
@@ -84,13 +88,16 @@ def modele(ns, chemin, planche, m, particule):
 
 def ailleurs(image, ns, L, taille, copie):
     """Blocs déjà en jeu d'un autre mod : on ne refait que leur image et leurs modèles (et leurs versions de loin, « _loin »)."""
-    B = A.ASSETS.parent / ns if ns != "heraliz_loot" else ICI.parents[2] / "loot/src/client/resources/assets/heraliz_loot"; M = B / "models/block"; P = A.Planche(image, L, taille).peindre(); t = f"{ns}:block/{image}"; q = DOSSIER.get(ns, ""); faits = [B / f"textures/block/{image}.png", M / f"{image}/{image}.mtl"]
+    B = A.ASSETS.parent / ns if ns != "heraliz_loot" else ICI.parents[2] / "loot/src/client/resources/assets/heraliz_loot"; M = B / "models/block"; P = A.Planche(image, L, taille).peindre(); t = f"{ns}:block/{image}"; butin = image.startswith("conteneurs"); d_ = "conteneurs" if butin else image
+    q = "conteneurs/" if butin else DOSSIER.get(ns, ""); faits = [B / f"textures/block/{image}.png", M / f"{d_}/{image}.mtl"]
     for f in faits: f.parent.mkdir(parents=True, exist_ok=True)
     Image.fromarray(P.img, "RGBA").save(faits[0], optimize=True); F.ecrire(faits[1], F.MTL.format(t=t))
     for m in L:
-        o = M / f"{image}/{m.nom}.obj"; j = M / f"{q}{m.nom}.json"; F.ecrire(o, m.obj(image).replace("outils/meubles", "outils/rue2")); d = modele(ns, f"{image}/{m.nom}", P, m, F.PARTICULE[m.matiere])
+        o = M / f"{d_}/{m.nom}.obj"; j = M / f"{q}{m.nom}.json"; F.ecrire(o, m.obj(image).replace("outils/meubles", "outils/rue2")); d = modele(ns, f"{d_}/{m.nom}", P, m, F.PARTICULE[m.matiere])
         if not m.nom.endswith("_loin"): d["display"] = F.affichage(m)
         F.ecrire(j, json.dumps(d, indent=1) + "\n"); faits += [o, j]
+        if butin:                                                          # conteneur de butin : quatre sens, plus de maillage fabriqué par le jeu
+            e = B / f"blockstates/{m.nom}.json"; i = B / f"models/item/{m.nom}.json"; F.ecrire(e, json.dumps({"variants": {f"facing={fa}": {"model": f"{ns}:block/{q}{m.nom}", **({"y": y} if y else {})} for fa, y in F.ANGLE.items()}}, indent=1) + "\n"); F.ecrire(i, json.dumps({"parent": f"{ns}:block/{q}{m.nom}"}, indent=1) + "\n"); faits += [e, i]
         if m.nom in ETATS:
             e = B / f"blockstates/{m.nom}.json"; v = {}
             for c in json.loads(e.read_text(encoding="utf-8"))["variants"]: p = dict(x.split("=") for x in c.split(",")); y = (F.ANGLE[p["facing"]] + ETATS[m.nom][1]) % 360; v[c] = {"model": f"{ns}:block/{m.nom}", **({"y": y} if y else {})} if p.get("partie") == ETATS[m.nom][0] else {"model": f"{ns}:block/rue2/vide_{m.matiere}"}

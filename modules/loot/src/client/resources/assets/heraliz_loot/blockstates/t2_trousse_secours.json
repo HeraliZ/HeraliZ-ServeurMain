@@ -1,16 +1,19 @@
 {
  "variants": {
-  "facing=north": {
-   "model": "heraliz_loot:block/hd/t2_trousse_secours"
-  },
-  "facing=east": {
-   "model": "heraliz_loot:block/hd/t2_trousse_secours"
-  },
   "facing=south": {
-   "model": "heraliz_loot:block/hd/t2_trousse_secours"
+   "model": "heraliz_loot:block/conteneurs/t2_trousse_secours"
   },
   "facing=west": {
-   "model": "heraliz_loot:block/hd/t2_trousse_secours"
+   "model": "heraliz_loot:block/conteneurs/t2_trousse_secours",
+   "y": 90
+  },
+  "facing=north": {
+   "model": "heraliz_loot:block/conteneurs/t2_trousse_secours",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "heraliz_loot:block/conteneurs/t2_trousse_secours",
+   "y": 270
   }
  }
 }

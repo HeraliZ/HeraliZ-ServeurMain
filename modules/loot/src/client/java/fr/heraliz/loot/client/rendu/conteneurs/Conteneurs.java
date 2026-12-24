@@ -75,24 +75,15 @@ public final class Conteneurs {
     }
 
     static {
-        civil("t2_caisse_outils", ConteneursT2::caisseOutils);
         civil("t2_caisse_ferme", ConteneursT2::caisseFerme);
-        civil("t2_boite_aux_lettres", ConteneursT2::boiteAuxLettres);
-        civil("t2_frigo", ConteneursT2::frigo);
         civil("t2_valise", ConteneursT2::valise);
         civil("t2_cartons", ConteneursT2::cartons);
-        civil("t2_commode", ConteneursT2::commode);
-        civil("t2_sacs_grain", ConteneursT2::sacsGrain);
         civil("t2_caisses_pommes", ConteneursT2::caissesPommes);
-        civil("t2_glaciere", ConteneursT2::glaciere);
         civil("t2_panier", ConteneursT2::panier);
         civil("t2_bac_rangement", ConteneursT2::bacRangement);
-        civil("t2_caisse_bouteilles", ConteneursT2::caisseBouteilles);
         civil("t2_sac_sport", ConteneursT2::sacSport);
-        civil("t2_malle", ConteneursT2::malle);
         civil("t2_seau", ConteneursT2::seau);
         civil("t2_caisse_lait", ConteneursT2::caisseLait);
-        civil("t2_coffre_jardin", ConteneursT2::coffreJardin);
         civil("t2_boites_chaussures", ConteneursT2::boitesChaussures);
         civil("t2_sacoche", ConteneursT2::sacoche);
         civil("t3_valise_arme", ConteneursT3::valiseArme);
@@ -179,7 +170,6 @@ public final class Conteneurs {
 
     static {
         COLLISIONS.put("t2_seau", new float[][]{{3.0f, 0, 0.6f, 15.0f, 5.0f, 7.0f}});
-        COLLISIONS.put("t2_frigo", new float[][]{{2.8f, 0, 0.5f, 13.2f, 29.6f, 10.6f}});
         COLLISIONS.put("t4_caisse_radio", new float[][]{{2.5f, 0, 0.5f, 13.5f, 12.8f, 7.5f}});
         COLLISIONS.put("t2_panier", new float[][]{{3.6f, 0, 1.6f, 12.4f, 4.4f, 7.2f}});
     }

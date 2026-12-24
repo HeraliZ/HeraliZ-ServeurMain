@@ -162,7 +162,7 @@ class Etat:
         if pb > 0:
             lampe = mix(L["LAMPE_LOIN"], L["LAMPE_PRES"], float(lisse(6, 14, j)))
             teinte = mix(teinte, lampe / float(lampe @ LUM), pb)
-            cible = mix(cible, min(l0 * L["LAMPE_PLUS"], L["LAMPE_MAX"]), pb * n)
+            cible = mix(cible, min(l0 * L["LAMPE_PLUS"], L["LAMPE_MAX"]), pb * max(n, 1 - float(lisse(0, L["DEDANS"], i))))
         v = teinte * cible
         if v.max() > 1:                                                  # trop fort : on va vers le blanc juste ce qu'il faut
             v = np.minimum(v, 1.0)

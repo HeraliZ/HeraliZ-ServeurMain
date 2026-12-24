@@ -541,6 +541,7 @@
   "block.heraliz_loot.meuble.armoire_renversee": "Toppled wardrobe",
   "block.heraliz_loot.meuble.baie_serveurs_ouverte": "Open server rack",
   "block.heraliz_loot.meuble.baie_serveurs_tombee": "Fallen server rack",
+  "block.heraliz_loot.meuble.barque_peche_fouille": "Fishing boat",
   "block.heraliz_loot.meuble.bibliotheque": "Bookcase",
   "block.heraliz_loot.meuble.bibliotheque_renversee": "Toppled bookcase",
   "block.heraliz_loot.meuble.boite_lettres_pied": "Mailbox",
@@ -556,6 +557,7 @@
   "block.heraliz_loot.meuble.caisses_militaires_renversees": "Spilled military crates",
   "block.heraliz_loot.meuble.camion_militaire_abime_fouille": "Abandoned military truck",
   "block.heraliz_loot.meuble.canape_use": "Worn sofa",
+  "block.heraliz_loot.meuble.caravane_abandonnee_fouille": "Abandoned caravan",
   "block.heraliz_loot.meuble.cartons_archives": "Archive boxes",
   "block.heraliz_loot.meuble.cartons_eventres": "Torn boxes",
   "block.heraliz_loot.meuble.cartons_medicaux_eventres": "Torn medical boxes",
@@ -644,7 +646,5 @@
   "block.heraliz_loot.meuble.table_tactique": "Tactical table",
   "block.heraliz_loot.meuble.tente_igloo": "Camping tent",
   "block.heraliz_loot.meuble.vitrine_refrigeree": "Refrigerated display",
-  "block.heraliz_loot.meuble.wagonnet_renverse": "Overturned mine cart",
-  "block.heraliz_loot.meuble.barque_peche_fouille": "Fishing boat",
-  "block.heraliz_loot.meuble.caravane_abandonnee_fouille": "Abandoned caravan"
+  "block.heraliz_loot.meuble.wagonnet_renverse": "Overturned mine cart"
 }

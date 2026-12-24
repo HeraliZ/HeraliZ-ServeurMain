@@ -32,10 +32,13 @@ final class Lumiere {
     static final float OMBRE_PLUS = 1.05f;
     /** Le plein soleil bas (matin, soir) un peu plus lumineux qu'avant (1 : pareil). */
     static final float DORE_PLUS = 1.13f;
-    /** Couleur d'une lampe ou d'une torche : tout près, puis au bout de sa portée. */
-    static final float[] LAMPE_PRES = {1.00f, 0.93f, 0.70f}, LAMPE_LOIN = {1.00f, 0.79f, 0.48f};
-    /** Tout près d'une lampe, la nuit : clarté laissée à la couleur (1 : blanc comme avant). Un peu plus loin : gain. */
-    static final float LAMPE_MAX = 0.955f, LAMPE_PLUS = 1.06f;
+    /** Couleur d'une lampe ou d'une torche : tout près, puis au bout de sa portée. Blanc un peu chaud : avec l'orange de Minecraft, une pièce entière tournait au brun
+     *  et les meubles perdaient leurs couleurs (24/12, photos des bunkers de la nouvelle île). */
+    static final float[] LAMPE_PRES = {1.00f, 0.955f, 0.82f}, LAMPE_LOIN = {1.00f, 0.88f, 0.68f};
+    /** Tout près d'une lampe, la nuit ou à l'intérieur : clarté laissée à la couleur (1 : blanc comme avant). Un peu plus loin : gain. */
+    static final float LAMPE_MAX = 0.955f, LAMPE_PLUS = 1.18f;
+    /** Jusqu'à ce niveau de lumière du ciel, une case compte comme l'intérieur d'un bâtiment (lampes traitées comme la nuit). */
+    static final float DEDANS = 5f;
     // ----------------------------------------------------------------------------------------------------------------
 
     private static final float LR = 0.2126f, LG = 0.7152f, LB = 0.0722f;
@@ -98,7 +101,7 @@ final class Lumiere {
             tr += (ar / la - tr) * pb;
             tg += (ag / la - tg) * pb;
             tb += (ab / la - tb) * pb;
-            cible += (Math.min(l0 * LAMPE_PLUS, LAMPE_MAX) - cible) * pb * nuit;
+            cible += (Math.min(l0 * LAMPE_PLUS, LAMPE_MAX) - cible) * pb * Math.max(nuit, 1f - lisse(0f, DEDANS, niveauCiel));
         }
         r = tr * cible;
         g = tg * cible;

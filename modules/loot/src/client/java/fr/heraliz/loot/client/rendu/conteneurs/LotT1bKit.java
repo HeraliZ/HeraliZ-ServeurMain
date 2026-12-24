@@ -109,16 +109,6 @@ final class LotT1bKit {
         b.pop();
     }
 
-    /** Canette (6,6 x 12 cm) debout. */
-    static void canette(MeshBuilder b, float x, float y, float z, Mat etiquette) {
-        b.push().translate(x, y, z);
-        b.lathe(new float[][]{{0.4f, 0}, {0.53f, 0.12f}, {0.53f, 1.75f}, {0.42f, 1.92f}}, 12, 0, 360, AtlasUsure.METAL_NU, 1, 1, 0, 0, 0, false);
-        b.cylinder(0.575f, 0.2f, 1.68f, 12, etiquette, null, null);
-        b.disc(0.42f, 1.92f, 12, AtlasUsure.METAL_NU, true);
-        b.disc(0.4f, 0.001f, 10, AtlasUsure.METAL_NU, false);
-        b.pop();
-    }
-
     /** Canette couchée (axe le long de X tourné de ang degrés autour de Y), écrasée ou non. */
     static void canetteCouchee(MeshBuilder b, float x, float z, float ang, Mat etiquette, boolean ecrasee) {
         b.push().translate(x, 0.58f * (ecrasee ? 0.7f : 1f), z).rotateY(ang).rotateZ(90);
