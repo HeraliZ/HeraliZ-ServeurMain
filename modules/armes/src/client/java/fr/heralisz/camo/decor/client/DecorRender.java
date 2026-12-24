@@ -461,18 +461,28 @@ public final class DecorRender {
       if (bone == null) return;
       int n = BLOCS.size();
       float[] rel = relatifs(bone, n);
-      Map<CleSticker, Decal> parModele = DECALS.get(gunModel);
+      Map<CleSticker, Decal[]> parModele = DECALS.get(gunModel);
       if (parModele == null) {
          parModele = new HashMap<>();
          DECALS.put(gunModel, parModele);
       }
-      Decal d = parModele.get(cle);
-      if (d == null || !d.valable(rel, n, at)) {
+      Decal[] gardes = parModele.get(cle);
+      if (gardes == null) {
+         if (parModele.size() >= DECALS_PAR_MODELE) parModele.clear();
+         gardes = new Decal[VARIANTES];
+         parModele.put(cle, gardes);
+      }
+      int i = 0;
+      while (i < VARIANTES && gardes[i] != null && !gardes[i].valable(rel, n, at)) i++;
+      Decal d = i < VARIANTES ? gardes[i] : null;
+      if (d == null) {
          d = new Decal(rel, n, cle.finish());
          calculer(d, bone, cle.cell(), at);
-         if (parModele.size() >= DECALS_PAR_MODELE) parModele.clear();
-         parModele.put(cle, d);
+         i = Math.min(i, VARIANTES - 1);
       }
+      // le dernier servi passe devant : c'est le plus ancien qui laisse sa place
+      System.arraycopy(gardes, 0, gardes, 1, i);
+      gardes[0] = d;
       d.emettre(vc);
    }
 
@@ -495,8 +505,14 @@ public final class DecorRender {
    /** Écart toléré entre deux images pour une pièce « qui n'a pas bougé » (bruit des calculs ; 1/1000 de bloc). */
    private static final float EPS_RELATIF = 1e-3F;
    private static final int DECALS_PAR_MODELE = 128;
-   /** Géométrie gardée : modèle d'arme -> sticker -> décalque (oubliée avec le modèle). */
-   private static final Map<Object, Map<CleSticker, Decal>> DECALS = new WeakHashMap<>();
+   /**
+    * Calculs gardés par sticker. La même arme se dessine souvent de plusieurs façons dans la même image : en main par TaCZ
+    * ({@link #photographiee}) et gardée toute prête sur le personnage, inventaire ouvert ; culasse en mouvement chez un joueur, au
+    * repos chez un autre. Avec un seul, chaque dessin déferait le calcul de l'autre, et tout serait refait à chaque image.
+    */
+   private static final int VARIANTES = 3;
+   /** Géométrie gardée : modèle d'arme -> sticker -> ses derniers décalques, le plus récent d'abord (oubliée avec le modèle). */
+   private static final Map<Object, Map<CleSticker, Decal[]>> DECALS = new WeakHashMap<>();
 
    private record CleSticker(DecorData.Placement at, int cell, int finish) {
    }
