@@ -105,13 +105,16 @@ def roche(g, tons, couches=1.0, fissures=0.9, lichen=0.02, mousse=(138, 142, 96)
     le jeu retourne la pierre en miroir et une tache y dessinerait des losanges."""
     r = np.random.default_rng(g)
     n = N * K
-    c = grain(r, n, 4.5, 20) + 0.5 * grain(r, n, 9, 34)                     # couches de roche
+    y, x = np.mgrid[0:n, 0:n].astype(float)
+    pli = 9.0 * grain(r, n, n / 7, n / 9)                                    # couches plissées, qui s'interrompent
+    c = nd.map_coordinates(grain(r, n, 4.0, 13) + 0.45 * grain(r, n, 8, 20), [y + pli, x], order=1, mode="grid-wrap")
     relief = np.roll(c, 2, 0) - np.roll(c, -2, 0)
     v = couches * (0.45 * c / c.std() + 0.75 * relief / relief.std()) + 0.65 * grain(r, n, 4.2, 5.0) + 0.60 * grain(r, n, 1.8, 2.2)
     f = grain(r, n, 9, 13)                                                 # fissures : là où un bruit doux change de signe
     trait = np.clip(1 - np.abs(f) / 0.055, 0, 1) * np.clip(0.2 + grain(r, n, 14, 14), 0, 1)
     v = v / v.std() - fissures * 1.6 * trait + fissures * 0.5 * np.roll(trait, 5, 0)
     v = plat(reduire(v), 0.92, 3.2)
+    v = v - 0.95 * (v.mean(1, keepdims=True) - v.mean())                     # aucune bande qui continue d'un bloc à l'autre
     v = v / v.std()
     img = np.array(tons, float)[np.clip(((v * contraste + 0.52) * len(tons)).astype(int), 0, len(tons) - 1)]
     froid = reduire(grain(r, n, n / 12))                                   # grains tantôt chauds, tantôt un peu bleutés

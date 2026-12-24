@@ -87,7 +87,7 @@ def bitume(g, couleur, force=1.0, traits=0, herbe=0, colmate=0, reprise=0.0):
 def bitumes(lot):
     """Côtés : ces deux laines bouchent aussi les murs abîmés, au milieu des bétons gris ; elles y montrent la même brique noircie, dans les
     mêmes rangs. Dessous : plafond de béton."""
-    murs = [(2, trous(341, None, 0.84, suie=0.22, usure=0.20)), (1, trous(342, {"g": 0.36, "h": 0.3}, 0.84, suie=0.18, usure=0.16)), (1, trous(343, {"d": 0.4, "b": 0.3}, 0.84, suie=0.2))]
+    murs = [(2, trous(341, None, 0.74, suie=0.30, usure=0.20)), (1, trous(342, {"g": 0.30, "h": 0.2}, 0.74, suie=0.26, usure=0.16)), (1, trous(343, {"d": 0.3, "b": 0.2}, 0.74, suie=0.28))]
     plafond = chape(351, (130, 126, 117), "Concrete048", 0.5, 0.055)
     b = (93, 93, 91)                                                     # gris moyen, à peine froid
     lot.bloc("black_wool", [(6, bitume(1, b)), (5, bitume(2, b)), (2, bitume(3, b, colmate=1)), (1, bitume(4, b, traits=2, herbe=14)), (1, bitume(9, b, reprise=0.3))], tours=True,
@@ -120,7 +120,8 @@ def chapes(lot):
     a = (150, 145, 134)
     lot.bloc("gray_wool", [(5, chape(11, a, "Concrete048", 0.5, 0.070)), (5, chape(12, a, "Concrete048", 0.5, 0.070)), (1, chape(13, a, "Concrete048", 0.5, 0.070, traits=1))], tours=True)
     f = (139, 136, 128)
-    murs = [(2, maconnerie(361, fentes=2, **PIERRE)), (2, maconnerie(362, fentes=1, usure=0.18, **PIERRE)), (1, maconnerie(363, fentes=1, mousse=0.5, **PIERRE))]
+    murs = [(2, maconnerie(361, ciment=0.42, **PIERRE)), (1, maconnerie(362, ciment=0.30, **PIERRE)), (1, maconnerie(363, fentes=1, mousse=0.5, **PIERRE)),
+            (1, maconnerie(364, ciment=0.52, **PIERRE))]
     lot.bloc("cracked_stone_bricks", [(3, chape(21, f, "Concrete035", 0.6, traits=2)), (3, chape(22, f, "Concrete035", 0.6, traits=1)),
                                       (2, chape(23, f, "Concrete035", 0.6, traits=2, herbe=16, mousse=0.7))], tours=True, cotes=murs)
 

@@ -47,7 +47,7 @@ def graver(img, t, force=0.46):
 # ------------------------------------------------------------------------------------------------ briques et pierres
 def maconnerie(g, rangs=8, par_rang=4, palette=(), mortier=(160, 146, 124), joint=8, arrondi=6, poids=None, ecart=0.022, gr=0.018, photo=("Bricks101", 0.4), haut=7.0,
                force=0.55, decal=0.5, gigue=0.0, hauteurs=None, plan=0, mousse=0.0, usure=0.0, nb=36, nettete=0.35, creux_=0.10, sobres=None, restes=None, suie=0.0,
-               fentes=0, ondule=0.0, creuse=0.0, bosses=0.5, ton_joint=0.8):
+               fentes=0, ondule=0.0, creuse=0.0, bosses=0.5, ton_joint=0.8, ciment=0.0):
     """Couleur par brique, grain photo, arêtes, joints en creux. Une brique à cheval sur deux blocs a la même couleur dans toutes les variantes,
     prise dans les « sobres » premiers tons : rien de voyant ne se répète à chaque bloc."""
     num, d, u, v, bord = (np.roll(a, (K // 2, K // 2), (0, 1)) for a in appareil(G, rangs, par_rang, decal, joint, arrondi, gigue, 500 + plan, hauteurs, ondule, creuse))
@@ -80,6 +80,14 @@ def maconnerie(g, rangs=8, par_rang=4, palette=(), mortier=(160, 146, 124), join
         for _ in range(fentes):
             f = np.maximum(f, fissure(r, G, (r.uniform(20, 70), r.uniform(50, 200)), np.pi / 2 + r.uniform(-0.8, 0.8), r.uniform(150, 220), 3.0, 0.8, 2))
         img = graver(img, f)
+    if ciment:                                                           # reprise au ciment : une tache libre au milieu du bloc, fendue
+        f = champ(r, G, 24, 30) + 0.5 * champ(r, G, 9) + 0.2 * champ(r, G, 3)
+        f = f / f.std() + 2.4 * fenetre(G, 90) - 5.0 * (1 - fenetre(G, 34))
+        w = lisse(-0.05, 0.05, f - np.quantile(f, 1 - ciment))
+        o = np.clip(np.roll(w, (4, 4), (0, 1)) - w, 0, 1)
+        cim = rampe(0.7 * champ(r, G, 3.4) + 0.6 * champ(r, G, 13), degrade((150, 145, 133), 0.055, 0.006))
+        fi = fissure(r, G, (r.uniform(40, 80), r.uniform(80, 170)), np.pi / 2 + r.uniform(-0.5, 0.5), 210, 2.8, 0.7, 2)
+        img = melange(eclat(img, 1 - 0.34 * nd.gaussian_filter(o, 1.0, mode="wrap")), graver(eclat(cim, ombre(1.2 * champ(r, G, 7), 0.5, 1.0)), fi, 0.42), w)
     if suie:
         img = eclat(img, 1 - suie * lisse(-0.6, 1.4, champ(r, G, 24) * fenetre(G, 60) + 0.4))
     if restes:                                                           # lambeaux d'enduit accrochés aux bords
