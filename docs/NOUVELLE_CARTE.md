@@ -15,8 +15,8 @@ L'île est fabriquée par `outils/ile/` (workflow « Nouvelle carte (fabrication
 - **pour nous** : `controle.txt` (chiffres et défauts à revoir), `apercu.jpg`, `apercu_bases.jpg` (en rouge : on n'y bâtit pas).
 
 Une fois les blocs écrits, `jeu.py --apres-regions` relit la vraie carte et complète `controle.txt` : conteneurs recouverts (retirés
-des zones de loot), obstacles sur la voie du train, hauteur des quais, salles à carte où l'on entrerait sans la carte. Les huit
-recycleurs de terrain sont dans leurs bâtiments (`outils/ile/recycleurs.py`), rien à poser en jeu.
+des zones de loot), obstacles sur la voie du train, hauteur des quais, routes fermées aux voitures, salles à carte où l'on entrerait
+sans la carte. Les huit recycleurs de terrain sont dans leurs bâtiments (`outils/ile/recycleurs.py`), rien à poser en jeu.
 
 **Le jour du changement**
 1. Une fabrication réussie, `controle.txt` relu, lumière calculée (message d'envoi avec `[lumière]`) : sinon le serveur la calcule

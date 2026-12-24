@@ -149,9 +149,10 @@ def moellons(g, nb, palette, mortier, poids=None, joint=3.4, arrondi=11, aplati=
 
 # ------------------------------------------------------------------------------------------------ enduits peints
 def enduit(g, couleur, ecart=0.040, stries=0.5, froid=0.008, delave=0.0, matiere=("PaintedPlaster012", 0.55), trou=None, couche=None, traits=0, coule=0.0,
-           sale=(0.86, 0.80, 0.70), nb=22):
+           sale=(0.86, 0.80, 0.70), nb=22, eclats=None):
     """Mur enduit et peint : très calme (il se répète cent fois) ; les accidents sont dans les variantes.
-    trou : (part de la surface écaillée, part où la brique est à nu) ; couche : ton de l'enduit d'accroche sous la peinture."""
+    trou : (part de la surface écaillée, part où la brique est à nu) ; couche : ton de l'enduit d'accroche sous la peinture ;
+    eclats : part de la surface en petits éclats de peinture, au milieu du bloc (jamais coupés par son bord, donc pas de tache carrée sur un grand mur)."""
     r = np.random.default_rng(g)
     w = fenetre(G, 70)
     v = 0.60 * grain(matiere[0], G, matiere[1], (r.random(), r.random()), rayon=9) + 0.45 * champ(r, G, 4.2)
@@ -169,6 +170,13 @@ def enduit(g, couleur, ecart=0.040, stries=0.5, froid=0.008, delave=0.0, matiere
         img = srgb(lin(img) * (1 - coule * c[..., None] * (1 - np.array(sale))))
     for _ in range(traits):
         img = graver(img, fissure(r, G, (r.uniform(20, 60), r.uniform(60, 190)), np.pi / 2 + r.uniform(-0.5, 0.5), r.uniform(150, 210), 2.4, 0.5, 1), 0.34)
+    if eclats:
+        i = (np.arange(G) + 0.5) / G - 0.5
+        d = np.hypot(i[:, None] * r.uniform(1.0, 1.5) - r.uniform(-0.08, 0.08), i[None, :] * r.uniform(1.0, 1.5) - r.uniform(-0.08, 0.08))
+        f = champ(r, G, 15) + 0.40 * champ(r, G, 6) + 0.15 * champ(r, G, 2.6)
+        f = f / f.std() - 4.5 * lisse(0.16, 0.44, d)
+        k = lisse(-0.04, 0.04, f - np.quantile(f, 1 - eclats))
+        img = entaille(img, None, k, rampe(0.8 * champ(r, G, 4) + 0.5 * champ(r, G, 11), degrade(couche or ACCROCHE, 0.040, 0.008)), 3)
     if trou is not None:
         accroche = rampe(0.8 * champ(r, G, 4) + 0.5 * champ(r, G, 11), degrade(couche or ACCROCHE, 0.055, 0.008))
         f = champ(r, G, 28, 34) + 0.42 * champ(r, G, 9) + 0.18 * champ(r, G, 3.2)                      # écailles : grandes formes libres
@@ -243,7 +251,7 @@ def briques(lot):
     """Brique blanche, claire et ocre sont mélangées dans les mêmes murs : c'est la même brique, peinte puis écaillée. Quelques briques nues dans
     la blanche, quelques briques encore peintes dans les autres."""
     rg = dict(palette=[(148, 98, 79), (139, 90, 74), (160, 110, 87), (124, 84, 73), (168, 123, 98)], poids=[4, 4, 3, 2, 1], sobres=3, mortier=(160, 147, 126), **RANGS)
-    lot.bloc("gray_terracotta", [(7, maconnerie(201, **rg)), (7, maconnerie(202, **rg)), (1, maconnerie(203, usure=0.10, restes={"h": 0.2, "g": 0.4}, **rg)), (1, maconnerie(204, usure=0.14, restes={"b": 0.35}, **rg))])
+    lot.bloc("gray_terracotta", [(7, maconnerie(201, **rg)), (7, maconnerie(202, **rg)), (1, maconnerie(203, usure=0.10, **rg)), (1, maconnerie(204, usure=0.14, **rg))])
     bl = dict(sobres=3, mortier=(197, 187, 165), ecart=0.009, **RANGS)
     m = BLANC + PAILLE[:2]
     lot.bloc("white_terracotta", [(5, maconnerie(211, palette=BLANC, **bl)), (4, maconnerie(212, palette=m, poids=[5, 5, 4, 3, 1, 1], **bl)), (2, maconnerie(213, palette=m, poids=[4, 4, 3, 2, 3, 3], **bl))])
@@ -270,9 +278,10 @@ def mortier(g, creuse=False):
     v = 0.6 * grain("PaintedPlaster015", G, 0.5, (r.random(), r.random()), rayon=12) + 0.55 * champ(r, G, 5) + 0.5 * champ(r, G, 20) * fenetre(G, 60)
     img = eclat(rampe(v, degrade((156, 146, 128), 0.065, 0.008)), ombre(1.6 * champ(r, G, 6), 0.5, 1.0))
     if creuse:
+        i = (np.arange(G) + 0.5) / G - 0.5                                # au milieu du bloc, jamais coupé par son bord
         f = champ(r, G, 18, 24) + 0.5 * champ(r, G, 8) + 0.2 * champ(r, G, 3)
-        f = f / f.std() - 5.0 * (1 - fenetre(G, 30))
-        img = entaille(img, None, lisse(-0.04, 0.04, f - np.quantile(f, 0.76)), briques_nues(g + 1), 4)
+        f = f / f.std() - 4.5 * lisse(0.18, 0.46, np.hypot(i[:, None], i[None, :]))
+        img = entaille(img, None, lisse(-0.04, 0.04, f - np.quantile(f, 0.90)), briques_nues(g + 1), 4)
     return tons(net(reduire(img, N), 0.3), 26)
 
 
@@ -281,16 +290,16 @@ def nus(lot):
     from rues import chape
     sol = [(1, chape(371, (124, 117, 105), "Concrete032", 0.5, 0.07)), (1, chape(372, (124, 117, 105), "Concrete032", 0.5, 0.07, traits=1))]
     plafond = "heralisz_utils:block/ville/gray_concrete_plafond"
-    lot.bloc("gray_concrete", sol, tours=True, dessous=chape(373, (134, 126, 113), "Concrete048", 0.5, 0.055), cotes=[(6, trous(301)), (6, trous(305, None, usure=0.18)), (1, trous(302, {"h": 0.42, "g": 0.30})), (1, trous(303, {"b": 0.38, "d": 0.34}))], fois=2)
-    lot.bloc("light_blue_terracotta", [(1, chape(374, (120, 112, 99), "Concrete032", 0.5, 0.07))], tours=True, dessous=plafond, cotes=[(6, trous(312, None, 0.95, usure=0.22)), (1, trous(311, {"d": 0.40, "h": 0.25}, 0.95, usure=0.18)), (1, trous(313, {"b": 0.45}, 0.95))], fois=2)
+    lot.bloc("gray_concrete", sol, tours=True, dessous=chape(373, (134, 126, 113), "Concrete048", 0.5, 0.055), cotes=[(6, trous(301)), (6, trous(305, None, usure=0.18)), (1, trous(302, None, usure=0.24)), (1, trous(303, None, usure=0.14))], fois=2)
+    lot.bloc("light_blue_terracotta", [(1, chape(374, (120, 112, 99), "Concrete032", 0.5, 0.07))], tours=True, dessous=plafond, cotes=[(6, trous(312, None, 0.95, usure=0.22)), (1, trous(311, None, 0.95, usure=0.18)), (1, trous(313, None, 0.95))], fois=2)
     lot.bloc("black_concrete", [(5, mortier(321)), (5, mortier(322)), (1, mortier(323, True))])
 
 
 def enduits(lot):
     ro = (163, 86, 74)                                                   # rouge passé
-    lot.bloc("purple_concrete", [(7, enduit(401, ro, delave=0.8)), (7, enduit(402, ro, delave=0.8)), (2, enduit(403, ro, delave=1.0, traits=1)), (1, enduit(404, ro, delave=0.8, trou=(0.26, 0.10)))])
+    lot.bloc("purple_concrete", [(7, enduit(401, ro, delave=0.8)), (7, enduit(402, ro, delave=0.8)), (2, enduit(403, ro, delave=1.0, traits=1)), (1, enduit(404, ro, delave=0.8, eclats=0.05, couche=(190, 150, 128)))])
     cr = (229, 216, 200)                                                 # crème à peine rosé
-    lot.bloc("white_concrete", [(7, enduit(411, cr, 0.030)), (7, enduit(412, cr, 0.030)), (2, enduit(413, cr, 0.030, traits=1)), (1, enduit(414, cr, 0.030, trou=(0.24, 0.08)))])
+    lot.bloc("white_concrete", [(7, enduit(411, cr, 0.030)), (7, enduit(412, cr, 0.030)), (2, enduit(413, cr, 0.030, traits=1)), (1, enduit(414, cr, 0.030, eclats=0.05, couche=(206, 192, 170)))])
     sa = (196, 180, 149)                                                 # sable
     lot.bloc("orange_concrete", [(5, enduit(421, sa, 0.032)), (5, enduit(422, sa, 0.032)), (1, enduit(423, sa, 0.032, traits=1))])
     H = "heraliz_decors"
