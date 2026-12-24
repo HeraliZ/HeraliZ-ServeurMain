@@ -23,10 +23,6 @@
      0.25
     ],
     "faces": [
-     "DOWN",
-     "UP",
-     "WEST",
-     "EAST",
      "NORTH"
     ],
     "detail": false,
@@ -59,9 +55,6 @@
     ],
     "faces": [
      "DOWN",
-     "UP",
-     "WEST",
-     "EAST",
      "NORTH"
     ],
     "detail": false,
@@ -94,9 +87,6 @@
     ],
     "faces": [
      "DOWN",
-     "UP",
-     "WEST",
-     "EAST",
      "NORTH"
     ],
     "detail": false,
@@ -129,9 +119,6 @@
     ],
     "faces": [
      "DOWN",
-     "UP",
-     "WEST",
-     "EAST",
      "NORTH"
     ],
     "detail": false,
@@ -164,9 +151,6 @@
     ],
     "faces": [
      "DOWN",
-     "UP",
-     "WEST",
-     "EAST",
      "NORTH"
     ],
     "detail": false,
@@ -199,9 +183,6 @@
     ],
     "faces": [
      "DOWN",
-     "UP",
-     "WEST",
-     "EAST",
      "NORTH"
     ],
     "detail": false,
@@ -234,9 +215,6 @@
     ],
     "faces": [
      "DOWN",
-     "UP",
-     "WEST",
-     "EAST",
      "NORTH"
     ],
     "detail": false,
@@ -269,9 +247,6 @@
     ],
     "faces": [
      "DOWN",
-     "UP",
-     "WEST",
-     "EAST",
      "NORTH"
     ],
     "detail": false,
@@ -304,9 +279,6 @@
     ],
     "faces": [
      "DOWN",
-     "UP",
-     "WEST",
-     "EAST",
      "NORTH"
     ],
     "detail": false,
@@ -339,9 +311,6 @@
     ],
     "faces": [
      "DOWN",
-     "UP",
-     "WEST",
-     "EAST",
      "NORTH"
     ],
     "detail": false,
@@ -374,9 +343,6 @@
     ],
     "faces": [
      "DOWN",
-     "UP",
-     "WEST",
-     "EAST",
      "NORTH"
     ],
     "detail": false,
@@ -408,10 +374,6 @@
      0.25
     ],
     "faces": [
-     "DOWN",
-     "UP",
-     "WEST",
-     "EAST",
      "NORTH"
     ],
     "detail": false,
@@ -444,9 +406,6 @@
     ],
     "faces": [
      "DOWN",
-     "UP",
-     "WEST",
-     "EAST",
      "NORTH"
     ],
     "detail": false,
@@ -481,8 +440,8 @@
      "DOWN",
      "UP",
      "WEST",
-     "EAST",
-     "NORTH"
+     "NORTH",
+     "EAST"
     ],
     "detail": false,
     "rotation": [
@@ -513,12 +472,7 @@
      0.125
     ],
     "faces": [
-     "DOWN",
-     "UP",
-     "WEST",
-     "EAST",
-     "NORTH",
-     "SOUTH"
+     "NORTH"
     ],
     "detail": false,
     "rotation": [
@@ -549,12 +503,7 @@
      0.125
     ],
     "faces": [
-     "DOWN",
-     "UP",
-     "WEST",
-     "EAST",
-     "NORTH",
-     "SOUTH"
+     "NORTH"
     ],
     "detail": true,
     "rotation": [
@@ -585,12 +534,7 @@
      0.125
     ],
     "faces": [
-     "DOWN",
-     "UP",
-     "WEST",
-     "EAST",
-     "NORTH",
-     "SOUTH"
+     "NORTH"
     ],
     "detail": false,
     "rotation": [
@@ -621,12 +565,7 @@
      0.125
     ],
     "faces": [
-     "DOWN",
-     "UP",
-     "WEST",
-     "EAST",
-     "NORTH",
-     "SOUTH"
+     "NORTH"
     ],
     "detail": true,
     "rotation": [
@@ -657,12 +596,7 @@
      0.125
     ],
     "faces": [
-     "DOWN",
-     "UP",
-     "WEST",
-     "EAST",
-     "NORTH",
-     "SOUTH"
+     "NORTH"
     ],
     "detail": false,
     "rotation": [
@@ -693,12 +627,7 @@
      0.125
     ],
     "faces": [
-     "DOWN",
-     "UP",
-     "WEST",
-     "EAST",
-     "NORTH",
-     "SOUTH"
+     "NORTH"
     ],
     "detail": true,
     "rotation": [
@@ -729,12 +658,7 @@
      0.125
     ],
     "faces": [
-     "DOWN",
-     "UP",
-     "WEST",
-     "EAST",
-     "NORTH",
-     "SOUTH"
+     "NORTH"
     ],
     "detail": false,
     "rotation": [
@@ -765,12 +689,7 @@
      0.125
     ],
     "faces": [
-     "DOWN",
-     "UP",
-     "WEST",
-     "EAST",
-     "NORTH",
-     "SOUTH"
+     "NORTH"
     ],
     "detail": true,
     "rotation": [
@@ -801,12 +720,7 @@
      0.125
     ],
     "faces": [
-     "DOWN",
-     "UP",
-     "WEST",
-     "EAST",
-     "NORTH",
-     "SOUTH"
+     "NORTH"
     ],
     "detail": false,
     "rotation": [
@@ -837,12 +751,7 @@
      0.125
     ],
     "faces": [
-     "DOWN",
-     "UP",
-     "WEST",
-     "EAST",
-     "NORTH",
-     "SOUTH"
+     "NORTH"
     ],
     "detail": true,
     "rotation": [
@@ -873,12 +782,7 @@
      0.125
     ],
     "faces": [
-     "DOWN",
-     "UP",
-     "WEST",
-     "EAST",
-     "NORTH",
-     "SOUTH"
+     "NORTH"
     ],
     "detail": false,
     "rotation": [
@@ -909,12 +813,7 @@
      0.125
     ],
     "faces": [
-     "DOWN",
-     "UP",
-     "WEST",
-     "EAST",
-     "NORTH",
-     "SOUTH"
+     "NORTH"
     ],
     "detail": true,
     "rotation": [
@@ -945,12 +844,7 @@
      0.125
     ],
     "faces": [
-     "DOWN",
-     "UP",
-     "WEST",
-     "EAST",
-     "NORTH",
-     "SOUTH"
+     "NORTH"
     ],
     "detail": false,
     "rotation": [
@@ -981,12 +875,7 @@
      0.125
     ],
     "faces": [
-     "DOWN",
-     "UP",
-     "WEST",
-     "EAST",
-     "NORTH",
-     "SOUTH"
+     "NORTH"
     ],
     "detail": true,
     "rotation": [
@@ -1017,12 +906,7 @@
      0.125
     ],
     "faces": [
-     "DOWN",
-     "UP",
-     "WEST",
-     "EAST",
-     "NORTH",
-     "SOUTH"
+     "NORTH"
     ],
     "detail": false,
     "rotation": [
@@ -1053,12 +937,7 @@
      0.125
     ],
     "faces": [
-     "DOWN",
-     "UP",
-     "WEST",
-     "EAST",
-     "NORTH",
-     "SOUTH"
+     "NORTH"
     ],
     "detail": true,
     "rotation": [
@@ -1089,12 +968,7 @@
      0.125
     ],
     "faces": [
-     "DOWN",
-     "UP",
-     "WEST",
-     "EAST",
-     "NORTH",
-     "SOUTH"
+     "NORTH"
     ],
     "detail": false,
     "rotation": [
@@ -1125,12 +999,7 @@
      0.125
     ],
     "faces": [
-     "DOWN",
-     "UP",
-     "WEST",
-     "EAST",
-     "NORTH",
-     "SOUTH"
+     "NORTH"
     ],
     "detail": true,
     "rotation": [
@@ -1161,12 +1030,7 @@
      0.125
     ],
     "faces": [
-     "DOWN",
-     "UP",
-     "WEST",
-     "EAST",
-     "NORTH",
-     "SOUTH"
+     "NORTH"
     ],
     "detail": false,
     "rotation": [
@@ -1197,12 +1061,7 @@
      0.125
     ],
     "faces": [
-     "DOWN",
-     "UP",
-     "WEST",
-     "EAST",
-     "NORTH",
-     "SOUTH"
+     "NORTH"
     ],
     "detail": true,
     "rotation": [
@@ -1233,12 +1092,7 @@
      0.125
     ],
     "faces": [
-     "DOWN",
-     "UP",
-     "WEST",
-     "EAST",
-     "NORTH",
-     "SOUTH"
+     "NORTH"
     ],
     "detail": false,
     "rotation": [
@@ -1269,12 +1123,7 @@
      0.125
     ],
     "faces": [
-     "DOWN",
-     "UP",
-     "WEST",
-     "EAST",
-     "NORTH",
-     "SOUTH"
+     "NORTH"
     ],
     "detail": true,
     "rotation": [
@@ -1305,12 +1154,7 @@
      0.125
     ],
     "faces": [
-     "DOWN",
-     "UP",
-     "WEST",
-     "EAST",
-     "NORTH",
-     "SOUTH"
+     "NORTH"
     ],
     "detail": false,
     "rotation": [
@@ -1341,12 +1185,7 @@
      0.125
     ],
     "faces": [
-     "DOWN",
-     "UP",
-     "WEST",
-     "EAST",
-     "NORTH",
-     "SOUTH"
+     "NORTH"
     ],
     "detail": true,
     "rotation": [
@@ -1377,12 +1216,7 @@
      0.125
     ],
     "faces": [
-     "DOWN",
-     "UP",
-     "WEST",
-     "EAST",
-     "NORTH",
-     "SOUTH"
+     "NORTH"
     ],
     "detail": false,
     "rotation": [
@@ -1413,12 +1247,7 @@
      0.125
     ],
     "faces": [
-     "DOWN",
-     "UP",
-     "WEST",
-     "EAST",
-     "NORTH",
-     "SOUTH"
+     "NORTH"
     ],
     "detail": true,
     "rotation": [
@@ -1449,12 +1278,7 @@
      0.125
     ],
     "faces": [
-     "DOWN",
-     "UP",
-     "WEST",
-     "EAST",
-     "NORTH",
-     "SOUTH"
+     "NORTH"
     ],
     "detail": false,
     "rotation": [
@@ -1485,12 +1309,7 @@
      0.125
     ],
     "faces": [
-     "DOWN",
-     "UP",
-     "WEST",
-     "EAST",
-     "NORTH",
-     "SOUTH"
+     "NORTH"
     ],
     "detail": true,
     "rotation": [
@@ -1521,12 +1340,7 @@
      0.125
     ],
     "faces": [
-     "DOWN",
-     "UP",
-     "WEST",
-     "EAST",
-     "NORTH",
-     "SOUTH"
+     "NORTH"
     ],
     "detail": false,
     "rotation": [
@@ -1557,12 +1371,7 @@
      0.125
     ],
     "faces": [
-     "DOWN",
-     "UP",
-     "WEST",
-     "EAST",
-     "NORTH",
-     "SOUTH"
+     "NORTH"
     ],
     "detail": true,
     "rotation": [
@@ -1593,10 +1402,6 @@
      0.25
     ],
     "faces": [
-     "DOWN",
-     "UP",
-     "WEST",
-     "EAST",
      "NORTH"
     ],
     "detail": false,
@@ -1628,10 +1433,7 @@
      0.25
     ],
     "faces": [
-     "DOWN",
      "UP",
-     "WEST",
-     "EAST",
      "NORTH"
     ],
     "detail": true,
@@ -1663,10 +1465,6 @@
      0.25
     ],
     "faces": [
-     "DOWN",
-     "UP",
-     "WEST",
-     "EAST",
      "NORTH"
     ],
     "detail": false,
@@ -1698,10 +1496,6 @@
      0.25
     ],
     "faces": [
-     "DOWN",
-     "UP",
-     "WEST",
-     "EAST",
      "NORTH"
     ],
     "detail": true,
@@ -1734,9 +1528,6 @@
     ],
     "faces": [
      "DOWN",
-     "UP",
-     "WEST",
-     "EAST",
      "NORTH"
     ],
     "detail": false,
@@ -1769,9 +1560,6 @@
     ],
     "faces": [
      "DOWN",
-     "UP",
-     "WEST",
-     "EAST",
      "NORTH"
     ],
     "detail": true,
@@ -1803,10 +1591,6 @@
      0.25
     ],
     "faces": [
-     "DOWN",
-     "UP",
-     "WEST",
-     "EAST",
      "NORTH"
     ],
     "detail": false,
@@ -1839,9 +1623,6 @@
     ],
     "faces": [
      "DOWN",
-     "UP",
-     "WEST",
-     "EAST",
      "NORTH"
     ],
     "detail": true,
@@ -1873,10 +1654,6 @@
      0.25
     ],
     "faces": [
-     "DOWN",
-     "UP",
-     "WEST",
-     "EAST",
      "NORTH"
     ],
     "detail": false,
@@ -1909,9 +1686,6 @@
     ],
     "faces": [
      "DOWN",
-     "UP",
-     "WEST",
-     "EAST",
      "NORTH"
     ],
     "detail": true,
@@ -1943,10 +1717,7 @@
      0.25
     ],
     "faces": [
-     "DOWN",
      "UP",
-     "WEST",
-     "EAST",
      "NORTH"
     ],
     "detail": false,
@@ -1978,10 +1749,7 @@
      0.25
     ],
     "faces": [
-     "DOWN",
      "UP",
-     "WEST",
-     "EAST",
      "NORTH"
     ],
     "detail": true,
@@ -2013,10 +1781,6 @@
      0.25
     ],
     "faces": [
-     "DOWN",
-     "UP",
-     "WEST",
-     "EAST",
      "NORTH"
     ],
     "detail": false,
@@ -2048,10 +1812,6 @@
      0.25
     ],
     "faces": [
-     "DOWN",
-     "UP",
-     "WEST",
-     "EAST",
      "NORTH"
     ],
     "detail": true,
@@ -2083,10 +1843,8 @@
      2.75
     ],
     "faces": [
-     "DOWN",
      "UP",
      "WEST",
-     "EAST",
      "NORTH",
      "SOUTH"
     ],
@@ -2112,7 +1870,6 @@
      "DOWN",
      "UP",
      "WEST",
-     "EAST",
      "NORTH",
      "SOUTH"
     ],
@@ -2145,11 +1902,9 @@
      1.75
     ],
     "faces": [
-     "DOWN",
      "UP",
      "WEST",
-     "NORTH",
-     "SOUTH"
+     "NORTH"
     ],
     "detail": true
    },
@@ -2170,11 +1925,9 @@
      2.75
     ],
     "faces": [
-     "DOWN",
      "UP",
-     "WEST",
-     "EAST",
      "NORTH",
+     "EAST",
      "SOUTH"
     ],
     "detail": false
@@ -2198,9 +1951,8 @@
     "faces": [
      "DOWN",
      "UP",
-     "WEST",
-     "EAST",
      "NORTH",
+     "EAST",
      "SOUTH"
     ],
     "detail": true,
@@ -2232,11 +1984,9 @@
      1.75
     ],
     "faces": [
-     "DOWN",
      "UP",
-     "EAST",
      "NORTH",
-     "SOUTH"
+     "EAST"
     ],
     "detail": true
    },
@@ -2259,10 +2009,7 @@
     "faces": [
      "DOWN",
      "UP",
-     "WEST",
-     "EAST",
-     "NORTH",
-     "SOUTH"
+     "EAST"
     ],
     "detail": true,
     "rotation": [
@@ -2296,8 +2043,8 @@
      "DOWN",
      "UP",
      "WEST",
-     "EAST",
      "NORTH",
+     "EAST",
      "SOUTH"
     ],
     "detail": true,
@@ -2329,12 +2076,8 @@
      0.5
     ],
     "faces": [
-     "DOWN",
-     "UP",
      "WEST",
-     "EAST",
-     "NORTH",
-     "SOUTH"
+     "NORTH"
     ],
     "detail": true,
     "rotation": [
@@ -2365,12 +2108,8 @@
      0.5
     ],
     "faces": [
-     "DOWN",
-     "UP",
      "WEST",
-     "EAST",
-     "NORTH",
-     "SOUTH"
+     "NORTH"
     ],
     "detail": true,
     "rotation": [
@@ -2401,12 +2140,8 @@
      0.5
     ],
     "faces": [
-     "DOWN",
-     "UP",
-     "WEST",
-     "EAST",
      "NORTH",
-     "SOUTH"
+     "EAST"
     ],
     "detail": true,
     "rotation": [
@@ -2437,12 +2172,8 @@
      0.5
     ],
     "faces": [
-     "DOWN",
-     "UP",
-     "WEST",
-     "EAST",
      "NORTH",
-     "SOUTH"
+     "EAST"
     ],
     "detail": true,
     "rotation": [
@@ -2473,11 +2204,7 @@
      2.0
     ],
     "faces": [
-     "DOWN",
      "UP",
-     "WEST",
-     "EAST",
-     "NORTH",
      "SOUTH"
     ],
     "detail": true
@@ -2499,12 +2226,8 @@
      1.75
     ],
     "faces": [
-     "DOWN",
      "UP",
-     "WEST",
-     "EAST",
-     "NORTH",
-     "SOUTH"
+     "NORTH"
     ],
     "detail": true
    }
@@ -2559,30 +2282,6 @@
      97.5,
      4.625,
      0.875
-    ],
-    "detail": false
-   },
-   {
-    "name": "coque_tr_b_0_0",
-    "v": [
-     -2.34248,
-     -4.68724,
-     -6.26283,
-     2.34248,
-     -4.68724,
-     -6.26283,
-     2.31849,
-     -4.66658,
-     -6.01485,
-     -2.31849,
-     -4.66658,
-     -6.01485
-    ],
-    "uv": [
-     77.875,
-     98.875,
-     4.75,
-     0.25
     ],
     "detail": false
    },
@@ -2779,30 +2478,6 @@
     "detail": false
    },
    {
-    "name": "coque_tr_b_1_0",
-    "v": [
-     -4.93941,
-     -4.25956,
-     -5.32594,
-     -2.34248,
-     -4.68724,
-     -6.26283,
-     -2.31849,
-     -4.66658,
-     -6.01485,
-     -4.77121,
-     -4.24076,
-     -5.14194
-    ],
-    "uv": [
-     82.875,
-     98.875,
-     2.75,
-     0.25
-    ],
-    "detail": false
-   },
-   {
     "name": "coque_lisere_1",
     "v": [
      -4.96905,
@@ -2991,30 +2666,6 @@
      94.75,
      3.125,
      1.75
-    ],
-    "detail": false
-   },
-   {
-    "name": "coque_tr_b_2_0",
-    "v": [
-     -6.20513,
-     -3.34584,
-     -2.37435,
-     -4.93941,
-     -4.25956,
-     -5.32594,
-     -4.77121,
-     -4.24076,
-     -5.14194,
-     -5.95679,
-     -3.32913,
-     -2.35098
-    ],
-    "uv": [
-     85.875,
-     98.875,
-     3.375,
-     0.25
     ],
     "detail": false
    },
@@ -3211,30 +2862,6 @@
     "detail": false
    },
    {
-    "name": "coque_tr_b_3_0",
-    "v": [
-     -6.26757,
-     -2.37917,
-     2.63622,
-     -6.20513,
-     -3.34584,
-     -2.37435,
-     -5.95679,
-     -3.32913,
-     -2.35098,
-     -6.01938,
-     -2.3619,
-     2.61161
-    ],
-    "uv": [
-     89.5,
-     98.875,
-     5.125,
-     0.25
-    ],
-    "detail": false
-   },
-   {
     "name": "coque_lisere_3",
     "v": [
      -6.31153,
@@ -3423,30 +3050,6 @@
      91.125,
      3.125,
      3.25
-    ],
-    "detail": false
-   },
-   {
-    "name": "coque_tr_b_4_0",
-    "v": [
-     -5.00069,
-     -2.25,
-     5.65383,
-     -6.26757,
-     -2.37917,
-     2.63622,
-     -6.01938,
-     -2.3619,
-     2.61161,
-     -4.83487,
-     -2.24601,
-     5.46678
-    ],
-    "uv": [
-     94.875,
-     98.875,
-     3.25,
-     0.25
     ],
     "detail": false
    },
@@ -3643,30 +3246,6 @@
     "detail": false
    },
    {
-    "name": "coque_tr_b_5_0",
-    "v": [
-     -2.37687,
-     -2.25,
-     6.63041,
-     -5.00069,
-     -2.25,
-     5.65383,
-     -4.83487,
-     -2.24601,
-     5.46678,
-     -2.35177,
-     -2.24818,
-     6.38168
-    ],
-    "uv": [
-     98.375,
-     98.875,
-     2.75,
-     0.25
-    ],
-    "detail": false
-   },
-   {
     "name": "coque_lisere_5",
     "v": [
      -2.37912,
@@ -3855,30 +3434,6 @@
      91.125,
      4.75,
      3.25
-    ],
-    "detail": false
-   },
-   {
-    "name": "coque_tr_b_6_0",
-    "v": [
-     2.37687,
-     -2.25,
-     6.63041,
-     -2.37687,
-     -2.25,
-     6.63041,
-     -2.35177,
-     -2.24818,
-     6.38168,
-     2.35177,
-     -2.24818,
-     6.38168
-    ],
-    "uv": [
-     101.375,
-     98.875,
-     4.75,
-     0.25
     ],
     "detail": false
    },
@@ -4075,30 +3630,6 @@
     "detail": false
    },
    {
-    "name": "coque_tr_b_7_0",
-    "v": [
-     5.00069,
-     -2.25,
-     5.65383,
-     2.37687,
-     -2.25,
-     6.63041,
-     2.35177,
-     -2.24818,
-     6.38168,
-     4.83487,
-     -2.24601,
-     5.46678
-    ],
-    "uv": [
-     106.375,
-     98.875,
-     2.75,
-     0.25
-    ],
-    "detail": false
-   },
-   {
     "name": "coque_lisere_7",
     "v": [
      5.03267,
@@ -4287,30 +3818,6 @@
      91.125,
      3.125,
      3.25
-    ],
-    "detail": false
-   },
-   {
-    "name": "coque_tr_b_8_0",
-    "v": [
-     6.26757,
-     -2.37917,
-     2.63622,
-     5.00069,
-     -2.25,
-     5.65383,
-     4.83487,
-     -2.24601,
-     5.46678,
-     6.01938,
-     -2.3619,
-     2.61161
-    ],
-    "uv": [
-     109.375,
-     98.875,
-     3.25,
-     0.25
     ],
     "detail": false
    },
@@ -4507,30 +4014,6 @@
     "detail": false
    },
    {
-    "name": "coque_tr_b_9_0",
-    "v": [
-     6.20513,
-     -3.34584,
-     -2.37435,
-     6.26757,
-     -2.37917,
-     2.63622,
-     6.01938,
-     -2.3619,
-     2.61161,
-     5.95679,
-     -3.32913,
-     -2.35098
-    ],
-    "uv": [
-     112.875,
-     98.875,
-     5.125,
-     0.25
-    ],
-    "detail": false
-   },
-   {
     "name": "coque_lisere_9",
     "v": [
      6.24828,
@@ -4723,30 +4206,6 @@
     "detail": false
    },
    {
-    "name": "coque_tr_b_10_0",
-    "v": [
-     4.93941,
-     -4.25956,
-     -5.32594,
-     6.20513,
-     -3.34584,
-     -2.37435,
-     5.95679,
-     -3.32913,
-     -2.35098,
-     4.77121,
-     -4.24076,
-     -5.14194
-    ],
-    "uv": [
-     118.25,
-     98.875,
-     3.375,
-     0.25
-    ],
-    "detail": false
-   },
-   {
     "name": "coque_lisere_10",
     "v": [
      4.96905,
@@ -4935,30 +4394,6 @@
      97.5,
      2.625,
      1.125
-    ],
-    "detail": false
-   },
-   {
-    "name": "coque_tr_b_11_0",
-    "v": [
-     2.34248,
-     -4.68724,
-     -6.26283,
-     4.93941,
-     -4.25956,
-     -5.32594,
-     4.77121,
-     -4.24076,
-     -5.14194,
-     2.31849,
-     -4.66658,
-     -6.01485
-    ],
-    "uv": [
-     121.875,
-     98.875,
-     2.75,
-     0.25
     ],
     "detail": false
    },

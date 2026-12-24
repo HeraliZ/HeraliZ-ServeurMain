@@ -26,8 +26,8 @@
      "DOWN",
      "UP",
      "WEST",
-     "EAST",
      "NORTH",
+     "EAST",
      "SOUTH"
     ],
     "detail": false
@@ -52,8 +52,8 @@
      "DOWN",
      "UP",
      "WEST",
-     "EAST",
      "NORTH",
+     "EAST",
      "SOUTH"
     ],
     "detail": false
@@ -78,8 +78,8 @@
      "DOWN",
      "UP",
      "WEST",
-     "EAST",
      "NORTH",
+     "EAST",
      "SOUTH"
     ],
     "detail": false
@@ -104,8 +104,8 @@
      "DOWN",
      "UP",
      "WEST",
-     "EAST",
      "NORTH",
+     "EAST",
      "SOUTH"
     ],
     "detail": false
@@ -129,8 +129,8 @@
     "faces": [
      "DOWN",
      "WEST",
-     "EAST",
      "NORTH",
+     "EAST",
      "SOUTH"
     ],
     "detail": false
@@ -155,8 +155,8 @@
      "DOWN",
      "UP",
      "WEST",
-     "EAST",
      "NORTH",
+     "EAST",
      "SOUTH"
     ],
     "detail": false
@@ -181,8 +181,8 @@
      "DOWN",
      "UP",
      "WEST",
-     "EAST",
      "NORTH",
+     "EAST",
      "SOUTH"
     ],
     "detail": false
@@ -206,8 +206,8 @@
     "faces": [
      "DOWN",
      "WEST",
-     "EAST",
      "NORTH",
+     "EAST",
      "SOUTH"
     ],
     "detail": false
@@ -232,8 +232,8 @@
      "DOWN",
      "UP",
      "WEST",
-     "EAST",
-     "NORTH"
+     "NORTH",
+     "EAST"
     ],
     "detail": false
    },
@@ -254,12 +254,9 @@
      0.25000000000000044
     ],
     "faces": [
-     "DOWN",
-     "UP",
      "WEST",
-     "EAST",
      "NORTH",
-     "SOUTH"
+     "EAST"
     ],
     "detail": true,
     "rotation": [
@@ -293,8 +290,8 @@
      "DOWN",
      "UP",
      "WEST",
-     "EAST",
-     "NORTH"
+     "NORTH",
+     "EAST"
     ],
     "detail": false
    },
@@ -318,8 +315,8 @@
      "DOWN",
      "UP",
      "WEST",
-     "EAST",
-     "NORTH"
+     "NORTH",
+     "EAST"
     ],
     "detail": true
    },
@@ -343,8 +340,8 @@
      "DOWN",
      "UP",
      "WEST",
-     "EAST",
-     "NORTH"
+     "NORTH",
+     "EAST"
     ],
     "detail": false
    },
@@ -368,8 +365,8 @@
      "DOWN",
      "UP",
      "WEST",
-     "EAST",
-     "NORTH"
+     "NORTH",
+     "EAST"
     ],
     "detail": true
    }

@@ -24,11 +24,7 @@
     ],
     "faces": [
      "DOWN",
-     "UP",
-     "WEST",
-     "EAST",
-     "NORTH",
-     "SOUTH"
+     "NORTH"
     ],
     "detail": false,
     "rotation": [
@@ -60,10 +56,9 @@
     ],
     "faces": [
      "DOWN",
-     "UP",
      "WEST",
-     "EAST",
      "NORTH",
+     "EAST",
      "SOUTH"
     ],
     "detail": false

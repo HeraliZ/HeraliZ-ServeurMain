@@ -1,5 +1,5 @@
 {
-  "_aide": "Objets retirés du jeu. Leur identifiant est figé (CLAUDE.md, règle 8) : ils restent enregistrés et marchent pour les joueurs qui en ont (une arme garde ses fichiers de gunpack et ses dégâts), mais ne sont plus jamais fabriqués (outils/crafts.py), vendus par un marchand (outils/marchands.py), donnés par une caisse ou un largage (outils/caisses.py), mis dans le loot des conteneurs, de l'hélicoptère et des zombies (outils/loot_armes.py, outils/loot_zombies.py) ni en récompense d'une quête du jour (outils/quetes_journalieres.py). Un accessoire qui ne va sur aucune arme est retiré de la même façon (« accessoires » : loot, Jack et Table d'armurier). Ils peuvent toujours être revendus, recyclés ou rapportés à Varga. Après un changement ici : relancer ces outils, et ajouter les recettes retirées à serveur/tacz_retires.txt. Les onglets du mode créatif les cachent aussi (fr.heraliz.tactique.onglets.Retires, module armes : même liste à tenir à jour).",
+  "_aide": "Objets retirés du jeu. Leur identifiant est figé (CLAUDE.md, règle 8) : ils restent enregistrés et marchent pour les joueurs qui en ont (une arme garde ses fichiers de gunpack et ses dégâts), mais ne sont plus jamais fabriqués (outils/crafts.py), vendus par un marchand (outils/marchands.py), donnés par une caisse ou un largage (outils/caisses.py), mis dans le loot des conteneurs, de l'hélicoptère et des zombies (outils/loot_armes.py, outils/loot_zombies.py) ni en récompense d'une quête du jour (outils/quetes_journalieres.py). Une tenue retirée (« tenues » : toutes les pièces heraliz_armory:<tenue>_*) ne sort plus d'aucun conteneur ; ses pièces déjà trouvées se portent, se réparent et se revendent comme avant. Un accessoire qui ne va sur aucune arme est retiré de la même façon (« accessoires » : loot, Jack et Table d'armurier). Ils peuvent toujours être revendus, recyclés ou rapportés à Varga. Après un changement ici : relancer ces outils, et ajouter les recettes retirées à serveur/tacz_retires.txt. Les onglets du mode créatif les cachent aussi (fr.heraliz.tactique.onglets.Retires, module armes : même liste à tenir à jour).",
   "soins": {
     "heralisz_heal:attelle_bandage": "03/11, choix du propriétaire : remplacé par le Bandage et l'Attelle séparés"
   },
@@ -10,5 +10,20 @@
   "accessoires": {
     "arkaniaz:sr25s": "23/12, audit avant l'ouverture : ne se monte sur aucune arme du jeu (silencieux du SR-25, arme retirée ; outils/accessoires.py, PROPRES)",
     "gucci_attachments:laser_hs507c": "23/12, audit avant l'ouverture : ne se monte sur aucune arme du jeu (modèle qui flotte ; outils/accessoires.py, EXCLUS)"
+  },
+  "tenues": {
+    "rescape": "24/12, choix du propriétaire : dix tenues complètes au lieu de vingt-trois",
+    "woodland": "24/12, choix du propriétaire : dix tenues complètes au lieu de vingt-trois",
+    "nomade": "24/12, choix du propriétaire : dix tenues complètes au lieu de vingt-trois",
+    "sentinelle": "24/12, choix du propriétaire : dix tenues complètes au lieu de vingt-trois",
+    "rempart": "24/12, choix du propriétaire : dix tenues complètes au lieu de vingt-trois",
+    "scorpion": "24/12, choix du propriétaire : dix tenues complètes au lieu de vingt-trois",
+    "contrat": "24/12, choix du propriétaire : dix tenues complètes au lieu de vingt-trois",
+    "fennec": "24/12, choix du propriétaire : dix tenues complètes au lieu de vingt-trois",
+    "barricade": "24/12, choix du propriétaire : dix tenues complètes au lieu de vingt-trois",
+    "beton": "24/12, choix du propriétaire : dix tenues complètes au lieu de vingt-trois",
+    "meute": "24/12, choix du propriétaire : dix tenues complètes au lieu de vingt-trois",
+    "corbeau": "24/12, choix du propriétaire : dix tenues complètes au lieu de vingt-trois",
+    "titan": "24/12, choix du propriétaire : dix tenues complètes au lieu de vingt-trois"
   }
 }

@@ -26,8 +26,8 @@
      "DOWN",
      "UP",
      "WEST",
-     "EAST",
      "NORTH",
+     "EAST",
      "SOUTH"
     ],
     "detail": false
@@ -52,8 +52,8 @@
      "DOWN",
      "UP",
      "WEST",
-     "EAST",
      "NORTH",
+     "EAST",
      "SOUTH"
     ],
     "detail": false
@@ -78,9 +78,8 @@
      "DOWN",
      "UP",
      "WEST",
-     "EAST",
      "NORTH",
-     "SOUTH"
+     "EAST"
     ],
     "detail": false,
     "rotation": [
@@ -112,10 +111,9 @@
     ],
     "faces": [
      "DOWN",
-     "UP",
      "WEST",
-     "EAST",
      "NORTH",
+     "EAST",
      "SOUTH"
     ],
     "detail": false,
@@ -147,11 +145,6 @@
      0.5
     ],
     "faces": [
-     "DOWN",
-     "UP",
-     "WEST",
-     "EAST",
-     "NORTH",
      "SOUTH"
     ],
     "detail": false,
@@ -186,8 +179,8 @@
      "DOWN",
      "UP",
      "WEST",
-     "EAST",
      "NORTH",
+     "EAST",
      "SOUTH"
     ],
     "detail": false,
@@ -222,9 +215,8 @@
      "DOWN",
      "UP",
      "WEST",
-     "EAST",
      "NORTH",
-     "SOUTH"
+     "EAST"
     ],
     "detail": false,
     "rotation": [
@@ -256,10 +248,9 @@
     ],
     "faces": [
      "DOWN",
-     "UP",
      "WEST",
-     "EAST",
-     "NORTH"
+     "NORTH",
+     "EAST"
     ],
     "detail": true
    },
@@ -283,8 +274,8 @@
      "DOWN",
      "UP",
      "WEST",
-     "EAST",
      "NORTH",
+     "EAST",
      "SOUTH"
     ],
     "detail": false,
@@ -319,8 +310,8 @@
      "DOWN",
      "UP",
      "WEST",
-     "EAST",
      "NORTH",
+     "EAST",
      "SOUTH"
     ],
     "detail": true,
@@ -355,8 +346,8 @@
      "DOWN",
      "UP",
      "WEST",
-     "EAST",
      "NORTH",
+     "EAST",
      "SOUTH"
     ],
     "detail": true,
@@ -391,8 +382,8 @@
      "DOWN",
      "UP",
      "WEST",
-     "EAST",
      "NORTH",
+     "EAST",
      "SOUTH"
     ],
     "detail": false
@@ -418,9 +409,9 @@
     "faces": [
      "DOWN",
      "UP",
-     "EAST",
      "WEST",
      "NORTH",
+     "EAST",
      "SOUTH"
     ],
     "detail": false
@@ -444,9 +435,9 @@
     "faces": [
      "DOWN",
      "UP",
-     "EAST",
      "WEST",
      "NORTH",
+     "EAST",
      "SOUTH"
     ],
     "detail": false
@@ -470,9 +461,9 @@
     "faces": [
      "DOWN",
      "UP",
-     "EAST",
      "WEST",
      "NORTH",
+     "EAST",
      "SOUTH"
     ],
     "detail": false,
@@ -505,10 +496,9 @@
     ],
     "faces": [
      "DOWN",
-     "UP",
-     "EAST",
      "WEST",
      "NORTH",
+     "EAST",
      "SOUTH"
     ],
     "detail": false,
@@ -540,11 +530,6 @@
      0.5
     ],
     "faces": [
-     "DOWN",
-     "UP",
-     "EAST",
-     "WEST",
-     "NORTH",
      "SOUTH"
     ],
     "detail": false,
@@ -577,10 +562,9 @@
     ],
     "faces": [
      "DOWN",
-     "UP",
-     "EAST",
      "WEST",
      "NORTH",
+     "EAST",
      "SOUTH"
     ],
     "detail": false,
@@ -613,11 +597,9 @@
     ],
     "faces": [
      "DOWN",
-     "UP",
-     "EAST",
      "WEST",
      "NORTH",
-     "SOUTH"
+     "EAST"
     ],
     "detail": false,
     "rotation": [
@@ -649,10 +631,9 @@
     ],
     "faces": [
      "DOWN",
-     "UP",
-     "EAST",
      "WEST",
-     "NORTH"
+     "NORTH",
+     "EAST"
     ],
     "detail": true
    },
@@ -675,9 +656,9 @@
     "faces": [
      "DOWN",
      "UP",
-     "EAST",
      "WEST",
      "NORTH",
+     "EAST",
      "SOUTH"
     ],
     "detail": false,
@@ -709,11 +690,10 @@
      0.75
     ],
     "faces": [
-     "DOWN",
      "UP",
-     "EAST",
      "WEST",
      "NORTH",
+     "EAST",
      "SOUTH"
     ],
     "detail": true,
@@ -745,11 +725,10 @@
      0.75
     ],
     "faces": [
-     "DOWN",
      "UP",
-     "EAST",
      "WEST",
      "NORTH",
+     "EAST",
      "SOUTH"
     ],
     "detail": true,
@@ -783,9 +762,9 @@
     "faces": [
      "DOWN",
      "UP",
-     "EAST",
      "WEST",
      "NORTH",
+     "EAST",
      "SOUTH"
     ],
     "detail": false

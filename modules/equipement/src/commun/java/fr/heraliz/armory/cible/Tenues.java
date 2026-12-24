@@ -69,7 +69,7 @@ public final class Tenues {
     static {
         List<Tenue> l = new ArrayList<>();
         l.add(SANS_ARMURE);
-        SetCatalog.SETS.stream().filter(s -> s.kit() && !s.pieces().isEmpty()).sorted(Comparator.comparingInt(SetDef::level))
+        SetCatalog.SETS.stream().filter(s -> s.kit() && !SetDef.retiree(s.set()) && !s.pieces().isEmpty()).sorted(Comparator.comparingInt(SetDef::level))
                 .forEach(s -> {
                     int rang = 1;
                     for (PieceDef p : s.pieces()) rang = Math.max(rang, p.tier());

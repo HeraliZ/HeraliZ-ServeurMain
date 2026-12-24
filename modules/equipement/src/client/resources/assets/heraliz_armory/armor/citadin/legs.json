@@ -25,8 +25,8 @@
     "faces": [
      "UP",
      "WEST",
-     "EAST",
      "NORTH",
+     "EAST",
      "SOUTH"
     ],
     "detail": false
@@ -51,8 +51,8 @@
      "DOWN",
      "UP",
      "WEST",
-     "EAST",
      "NORTH",
+     "EAST",
      "SOUTH"
     ],
     "detail": false
@@ -74,10 +74,6 @@
      0.25
     ],
     "faces": [
-     "DOWN",
-     "UP",
-     "WEST",
-     "EAST",
      "NORTH"
     ],
     "detail": true
@@ -104,8 +100,8 @@
      "DOWN",
      "UP",
      "WEST",
-     "EAST",
      "NORTH",
+     "EAST",
      "SOUTH"
     ],
     "detail": false
@@ -131,9 +127,9 @@
     "faces": [
      "DOWN",
      "UP",
-     "EAST",
      "WEST",
      "NORTH",
+     "EAST",
      "SOUTH"
     ],
     "detail": false

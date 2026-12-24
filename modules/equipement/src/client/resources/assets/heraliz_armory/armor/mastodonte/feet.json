@@ -23,10 +23,9 @@
      5.5
     ],
     "faces": [
-     "DOWN",
      "WEST",
-     "EAST",
      "NORTH",
+     "EAST",
      "SOUTH"
     ],
     "detail": false
@@ -50,8 +49,8 @@
     "faces": [
      "DOWN",
      "WEST",
-     "EAST",
-     "NORTH"
+     "NORTH",
+     "EAST"
     ],
     "detail": false
    },
@@ -75,8 +74,8 @@
      "DOWN",
      "UP",
      "WEST",
-     "EAST",
      "NORTH",
+     "EAST",
      "SOUTH"
     ],
     "detail": false
@@ -100,8 +99,8 @@
     "faces": [
      "DOWN",
      "WEST",
-     "EAST",
      "NORTH",
+     "EAST",
      "SOUTH"
     ],
     "detail": false
@@ -125,8 +124,8 @@
     "faces": [
      "DOWN",
      "WEST",
-     "EAST",
      "NORTH",
+     "EAST",
      "SOUTH"
     ],
     "detail": false
@@ -149,10 +148,9 @@
     ],
     "faces": [
      "DOWN",
-     "UP",
      "WEST",
-     "EAST",
      "NORTH",
+     "EAST",
      "SOUTH"
     ],
     "detail": false,
@@ -184,9 +182,6 @@
      0.25
     ],
     "faces": [
-     "DOWN",
-     "WEST",
-     "EAST",
      "SOUTH"
     ],
     "detail": true
@@ -210,10 +205,9 @@
      5.75
     ],
     "faces": [
-     "DOWN",
-     "EAST",
      "WEST",
      "NORTH",
+     "EAST",
      "SOUTH"
     ],
     "detail": false
@@ -236,9 +230,9 @@
     ],
     "faces": [
      "DOWN",
-     "EAST",
      "WEST",
-     "NORTH"
+     "NORTH",
+     "EAST"
     ],
     "detail": false
    },
@@ -261,9 +255,9 @@
     "faces": [
      "DOWN",
      "UP",
-     "EAST",
      "WEST",
      "NORTH",
+     "EAST",
      "SOUTH"
     ],
     "detail": false
@@ -286,9 +280,9 @@
     ],
     "faces": [
      "DOWN",
-     "EAST",
      "WEST",
      "NORTH",
+     "EAST",
      "SOUTH"
     ],
     "detail": false
@@ -311,9 +305,9 @@
     ],
     "faces": [
      "DOWN",
-     "EAST",
      "WEST",
      "NORTH",
+     "EAST",
      "SOUTH"
     ],
     "detail": false
@@ -336,10 +330,9 @@
     ],
     "faces": [
      "DOWN",
-     "UP",
-     "EAST",
      "WEST",
      "NORTH",
+     "EAST",
      "SOUTH"
     ],
     "detail": false,
@@ -371,9 +364,6 @@
      0.25
     ],
     "faces": [
-     "DOWN",
-     "EAST",
-     "WEST",
      "SOUTH"
     ],
     "detail": true

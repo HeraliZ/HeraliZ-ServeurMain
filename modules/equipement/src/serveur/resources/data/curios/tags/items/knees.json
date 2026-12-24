@@ -1,6 +1,8 @@
 {
   "replace": false,
   "values": [
+    "heraliz_armory:citadin_knees",
+    "heraliz_armory:ranger_knees",
     "heraliz_armory:nomade_knees",
     "heraliz_armory:gardien_knees",
     "heraliz_armory:cobra_knees",
@@ -8,6 +10,8 @@
     "heraliz_armory:siberie_knees",
     "heraliz_armory:scorpion_knees",
     "heraliz_armory:contrat_knees",
+    "heraliz_armory:belier_knees",
+    "heraliz_armory:blizzard_knees",
     "heraliz_armory:barricade_knees",
     "heraliz_armory:meute_knees",
     "heraliz_armory:corbeau_knees",

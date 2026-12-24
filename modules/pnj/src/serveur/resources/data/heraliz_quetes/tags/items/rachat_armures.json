@@ -90,6 +90,10 @@
       "required": false
     },
     {
+      "id": "heraliz_armory:belier_knees",
+      "required": false
+    },
+    {
       "id": "heraliz_armory:belier_legs",
       "required": false
     },
@@ -146,6 +150,10 @@
       "required": false
     },
     {
+      "id": "heraliz_armory:blizzard_knees",
+      "required": false
+    },
+    {
       "id": "heraliz_armory:blizzard_legs",
       "required": false
     },
@@ -166,11 +174,23 @@
       "required": false
     },
     {
+      "id": "heraliz_armory:citadin_hands",
+      "required": false
+    },
+    {
       "id": "heraliz_armory:citadin_head",
       "required": false
     },
     {
+      "id": "heraliz_armory:citadin_knees",
+      "required": false
+    },
+    {
       "id": "heraliz_armory:citadin_legs",
+      "required": false
+    },
+    {
+      "id": "heraliz_armory:citadin_vest",
       "required": false
     },
     {
@@ -299,6 +319,10 @@
     },
     {
       "id": "heraliz_armory:gardien_chest",
+      "required": false
+    },
+    {
+      "id": "heraliz_armory:gardien_face",
       "required": false
     },
     {
@@ -438,6 +462,10 @@
       "required": false
     },
     {
+      "id": "heraliz_armory:mastodonte_face",
+      "required": false
+    },
+    {
       "id": "heraliz_armory:meute_chest",
       "required": false
     },
@@ -566,7 +594,15 @@
       "required": false
     },
     {
+      "id": "heraliz_armory:ranger_hands",
+      "required": false
+    },
+    {
       "id": "heraliz_armory:ranger_head",
+      "required": false
+    },
+    {
+      "id": "heraliz_armory:ranger_knees",
       "required": false
     },
     {
@@ -686,6 +722,10 @@
       "required": false
     },
     {
+      "id": "heraliz_armory:siberie_face",
+      "required": false
+    },
+    {
       "id": "heraliz_armory:siberie_feet",
       "required": false
     },
@@ -711,6 +751,10 @@
     },
     {
       "id": "heraliz_armory:vipere_chest",
+      "required": false
+    },
+    {
+      "id": "heraliz_armory:vipere_face",
       "required": false
     },
     {

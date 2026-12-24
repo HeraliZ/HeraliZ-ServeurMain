@@ -1,7 +1,9 @@
 {
   "replace": false,
   "values": [
+    "heraliz_armory:citadin_hands",
     "heraliz_armory:rescape_hands",
+    "heraliz_armory:ranger_hands",
     "heraliz_armory:woodland_hands",
     "heraliz_armory:nomade_hands",
     "heraliz_armory:gardien_hands",
