@@ -707,6 +707,7 @@ def petit_parachute(v, alea, o):
     if vraie:                                                              # la voile modelée : accrochée à son arbre mort, elle retombe jusqu'au sol
         from _grands import poser_grand
         poser_grand(v, 4, 1, 1, "voile_parachute", "south")
+        sapin(v, 1, 3, 16, 1, .85); sapin(v, 15, 6, 12, 1, .85)
     else:
         sapin(v, 6, 6, 16, 1, .85); sapin(v, 11, 4, 12, 1, .85)
     a, b = choix(v, o, "voile", [("d:toile_safran", "yellow_wool"), ("yellow_wool", "d:bache_kaki")])

@@ -364,7 +364,7 @@ def _garnir(v, nom, genre, niveau, trace):
         etat_ = _etat(v)
         if _echanger(v, laids, alea, _habite(nom, genre)) and _casse(v, avant, hors0):
             _remettre(v, etat_)
-    if re.search("stand_tir|kiosque", nom):                              # les postes de tir et le kiosque du parc restent dégagés
+    if re.search("stand_tir|kiosque|avion_ecrase", nom):                 # les postes de tir, le kiosque du parc et la carlingue de l'avion restent comme leur équipe les a faits
         return 0
     ps = Q.pieces(v, 9, avant)
     l_ = [q for q in ps if _permise(q, interdits)]

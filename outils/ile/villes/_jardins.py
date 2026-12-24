@@ -1851,6 +1851,8 @@ def grand_objet(v, nom, x, z, face="south", rayon=9, zones=(0,), genre="m", lot=
     for a, b in sorted(((a, b) for a in range(-rayon, rayon + 1) for b in range(-rayon, rayon + 1)), key=lambda q: q[0] ** 2 + q[1] ** 2):
         i, j = i0 + a, j0 + b
         if all(0 <= j + q < v.H and 0 <= i + p < v.W and bon[j + q, i + p] for p, q in large):
+            if plat and float(np.ptp([v.sol[j + q, i + p] for p, q in l])) > 2.0:      # à cheval sur une terrasse : un pied resterait dans le vide
+                continue
             v.des.objet(genre, i + v.x0, j + v.z0, nom, face)
             for p, q in l:
                 v.des.libre[j + q, i + p] = False

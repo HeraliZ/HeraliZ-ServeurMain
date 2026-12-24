@@ -134,7 +134,16 @@ def arbre_pont(v, al, o):
     except Exception as e:  # noqa: BLE001
         v.avis.append("dégâts : %s" % e)
     # l'arbre : souche dans la cour au nord, tronc qui monte vers le sud
+    import blocs as B
+    import numpy as np
+    avant = v.a.copy()
     v.notes["passage"] = D.arbre_couche(v, (12, 1, 6), (12, 17, 62), diametre=4, essence="chene", cime=.66, racines=True, feuillage=.9, percer=True, mousse=.35, degager=3, lianes=.05)
+    for y, z, x in np.argwhere((avant != v.a) & (avant > 1)):          # un meuble entamé par le tronc est écrasé : retiré en entier, jamais coupé en deux
+        n, k = str(B.NOMS[avant[y, z, x]]), int(v.a[y, z, x])
+        if n.startswith("heraliz_decors:") and "case=" in n and k > 1:
+            v.a[y, z, x] = avant[y, z, x]
+            D.enlever(v, int(x), int(y) - v.cave, int(z))
+            v.a[y, z, x] = k
     try:
         D.lierre(v, ["south", "north"], densite=.3)
         D.verdure(v, 2, 1, za + 1, 21, 20, za + 18, densite=.25)

@@ -757,6 +757,7 @@ def _remettre(v, e):
 
 def abimer(v, alea, n, essais=6):
     """Abîme la maison : 1 trou dans le toit et lierre ; 2 toit effondré et mur ouvert ; 3 ruine (étage crevé, deux brèches, feu ou arbre couché, végétation). Garde l'essai où l'on circule le mieux."""
+    import numpy as np
     import _degats as D
     n = max(0, min(3, int(n)))
     toits = {k: y for k, y in v.__dict__.get("toits", {}).items()}
@@ -804,13 +805,14 @@ def abimer(v, alea, n, essais=6):
         if d == 0:
             break
     _remettre(v, meilleur[1])
-    for i in [int(i) for i in np.unique(v.a) if i > 1]:                  # un meuble dont un pied donne dans le trou est tombé avec le plancher
+    for i in [int(i) for i in np.unique(v.a) if i > 1]:                  # un meuble resté au bord du trou garde le bout de plancher qui le porte
         c = B.NOMS[i].split(":")[1].split("[")[0]
         if B.NOMS[i].startswith("heraliz_decors:") and (c in FOUILLE or c.startswith("lit_")):
             for y, z, x in np.argwhere(v.a == i):
-                p = (int(x), int(y) - v.cave, int(z))
-                if v.lire(*p) == i and v.dedans(p[0], p[1] - 1, p[2]) and v.lire(p[0], p[1] - 1, p[2]) == 1:
-                    D.enlever(v, *p)
+                x, y, z = int(x), int(y) - v.cave - 1, int(z)
+                if v.dedans(x, y, z) and v.lire(x, y, z) == 1:
+                    sols = [v.nom_de(x + a, y, z + b) for a, b in ((-1, 0), (1, 0), (0, -1), (0, 1)) if v.dedans(x + a, y, z + b) and D.g_de(v, x + a, y, z + b) == "plein"]
+                    v.pose(x, y, z, sols[0] if sols else "oak_planks")
     D.lierre(v, ("south", "north") if colle else [("south", "west"), ("east", "north"), ("west", "north"), ("south", "east")][int(alea.integers(4))], densite=(.18, .3, .45)[n - 1])
     if n > 1:
         D.verdure(v, x0, 0, z0, x1, min(v.h - 1, 9), z1, densite=.2 * n)

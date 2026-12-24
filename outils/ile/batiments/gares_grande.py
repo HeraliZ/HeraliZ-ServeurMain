@@ -35,12 +35,12 @@ ETAGE = """
 #oo##oo##oo##oo##oo###oo##oo##oo##oo##oo##oo##oo##oo##oo##oo##
 #aa..aa..aa.+I.r....+....................+....mm.mm.....+.VV.#
 #...........+.......+....................+.....c..c.....+....#
-#.uu...v....d.......d....................d..............d....#
+#.uu...v....d..EE...d....................d..............d....#
 #.uu........+..mm...+ssssssssssssssssssss+.....*......kk+....#
 #......*....+...c...+ssssssssssssssssssss+WW...........n+..C.#
 #kk.........+.......+ssssssssssssssssssss++++++d+++++++++++d+#
 #K..aa.aa...+..*....+ssssssssssssssssssss+..............+..ss#
-#...........+....EE.+ssssssssssssssssssss+.LL..*..A.....+..ss#
+#...........+.......+ssssssssssssssssssss+.LL..*..A.....+..ss#
 #++++d+++++++++d++++#ssssssssssssssssssss+.LL.....A.....+..ss#
 #....................ssssssssssssssssssss+..........NN..+..ss#
 #.jj...*...kk...*....ssssssssssssssssssss+QQ........ee.f+....#

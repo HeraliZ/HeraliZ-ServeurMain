@@ -124,11 +124,11 @@ def camping_accueil(v, alea, o):
     toit_doux(v, X - 1, Z - 1, X + 18, Z + 10, 6, TOIT_D, TOIT, "x", 1, BLANC, comble="")
     b.lampes([(5, 3), (5, 7), (14, 2)], 4)
     garnir_a(v, X, 0, Z, [(2, 4, "comptoir_accueil", "s"), (3, 4, "l:t1_comptoir_accueil", "s"), (4, 4, "comptoir_accueil", "s"), (5, 4, "l:t2_comptoir_accueil", "s"), (6, 4, "comptoir_accueil", "s"), (7, 4, "comptoir_accueil", "s"),
-                          (3, 2, "chaise_bureau", "s"), (6, 2, "chaise_bureau_renversee", "e"), (8, 1, "carte_murale_tactique", "s", 1), (1, 1, "l:t2_classeur_metal", "s"), (9, 1, "etagere_archives", "s"),
+                          (3, 2, "chaise_bureau", "s"), (6, 2, "chaise_bureau_renversee", "e"), (1, 1, "l:t2_classeur_metal", "s"), (9, 1, "etagere_archives", "s"),
                           (10, 6, "l:t1_presentoir_journaux", "o"), (10, 8, "l:t1_distributeur_snacks", "o"), (1, 7, "canape_use", "e"), (1, 5, "plante_renversee", "e"), (8, 6, "l:t1_valise_ouverte", "n"), (4, 6, "papiers_au_sol", "s"), (3, 8, "table_basse", "s"),
                           (12, 1, "bureau_travail", "s"), (13, 2, "chaise_bureau_renversee", "n"), (16, 1, "l:t2_etagere_archives_penchee", "s"), (16, 4, "l:t2_cartons_archives", "o"), (14, 4, "cartons_eventres", "n"), (13, 3, "papiers_au_sol", "s"),
                           (12, 6, "l:t2_outils_jardin", "e"), (13, 8, "l:t2_tondeuse", "n"), (15, 6, "l:t1_etagere_garage", "s"), (16, 8, "l:t2_caisse_outils", "o")])
-    v.meuble(X + 3, 2, Z + 1, "tableau_liege", "south")                  # contre le mur du fond, au-dessus du comptoir
+    v.meuble(X + 3, 2, Z + 1, "tableau_liege", "south"); v.meuble(X + 8, 2, Z + 1, "carte_murale_tactique", "south")      # contre le mur du fond
     auvent(v, X + 1, Z + 11, X + 16, Z + 13, 4)
     for x, t_, f in ((2, "banc_parc", "n"), (9, "l:t1_boite_lettres_pied", "s"), (12, "poubelle_ville", "s"), (14, "velo_abandonne", "s")):
         tente(v, X + x, 1, Z + 12, t_, F4[f], 1)
