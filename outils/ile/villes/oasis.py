@@ -29,7 +29,7 @@ POSES = [
 ]
 VUES = [
     ["oasis_mare", 1070.5, "+2.4", 650.5, 214, 4],
-    ["oasis_camp", 1086.5, "+2.6", 621.5, 218, 6],
+    ["oasis_camp", 1088.5, 69.4, 630.5, 194, 9],
     ["oasis_bergerie", 1038.5, "+5", 611.5, 66, 14],
     ["oasis_camion", 1029.5, "+2.6", 661.5, 52, 8],
 ]
@@ -45,9 +45,10 @@ def _creuser(T, rg):
     h, n, eau, mat, occ, bio = (T[k][f] for k in ("h", "n", "eau", "mat", "occupe", "bio"))
     zz, xx = np.mgrid[z0:z1, x0:x1]
     b = nd.gaussian_filter(rg.standard_normal(h.shape), 3.2); b /= b.std()
-    d = np.minimum(np.hypot((xx - 1083) / 14.5, (zz - 637.2) / 6.9), np.hypot((xx - 1093) / 8.0, (zz - 652) / 5.5) + .1) + .15 * b
-    loin = nd.distance_transform_edt(~((occ > 0) & (occ != 7))) > 2.5
-    mare = (d < 1) & loin & (occ == 0)
+    d = np.minimum(np.hypot((xx - 1083) / 15.0, (zz - 637) / 8.3), np.hypot((xx - 1093) / 8.0, (zz - 652) / 5.5) + .1) + .15 * b
+    libre = (occ == 0) | (occ == 3)                                      # 3 : talus au pied des tentes et du pont
+    loin = nd.distance_transform_edt(libre) > 3.2
+    mare = (d < 1) & loin & libre
     neuf = mare & (eau < 0)
     fond = np.round(62.4 - 2.4 * np.clip(1 - d, 0, 1) ** .7).astype(int)
     h[neuf] = np.minimum(fond, 62)[neuf]; n[neuf] = 0; eau[neuf] = EAU; mat[neuf] = np.where(b > .3, 3, 5)[neuf]
@@ -56,15 +57,15 @@ def _creuser(T, rg):
     dn = nd.distance_transform_edt(~neuf)
     S = h + 1 + n / 8.0
     cible = 64 + np.clip(dist - 1.6, 0, None) * .20
-    berge = ~mouille & (occ == 0) & (dn < 16) & (dist < 14)
-    docc = nd.distance_transform_edt((occ == 0) | mouille)               # la plage se raccorde sans marche aux abords des tentes, du pont et du terrain d'origine
+    berge = ~mouille & libre & (dn < 16) & (dist < 14)
+    docc = nd.distance_transform_edt(libre | mouille)               # la plage se raccorde sans marche aux abords des tentes, du pont et du terrain d'origine
     w = np.clip((14 - dist) / 7, 0, 1) * np.clip((docc - 1) / 4, 0, 1)
     t = np.where(berge, S - w * np.clip(S - cible, 0, None), S)
     l = nd.gaussian_filter(np.where(mouille, 64, t), 1.4)
     t = np.where(berge, S + w * (np.clip(l, 64, S) - S), S)
     e = np.round(t * 8).astype(int)
     h[berge], n[berge] = (e // 8 - 1)[berge], (e % 8)[berge]
-    vert = ~mouille & (occ == 0) & (dist < 4.6 + 1.7 * b) & np.isin(mat, (3, 5, 10, 12)) & ((dn < 24) | (b > .4))
+    vert = ~mouille & libre & (dist < 4.6 + 1.7 * b) & np.isin(mat, (3, 5, 10, 12)) & ((dn < 24) | (b > .4))
     plage = vert & (dist < 1.6) & (b < .1)
     mat[vert & ~plage] = 1; bio[vert] = 9
     return dist, b
@@ -133,7 +134,7 @@ def amenager(T, poses):
     # ---------------------------------------------------------------- vie du camp, bord de l'eau, abords du puits
     for x, z, nom, f in ((1093, 616, "campfire[lit=false]", "s"), (1092, 615, "d:rocher[taille=petit]", "s"), (1094, 615, "d:rocher[taille=petit]", "s"), (1092, 617, "d:rocher[taille=petit]", "s"),
                          (1094, 617, "d:rocher[taille=petit]", "s"), (1093, 619, "d:coussin_rouge", "s"), (1090, 616, "d:coussin", "s"), (1096, 615, "d:coussin_bleu", "s"), (1096, 618, "t1_loot_civil_19", "n"),
-                         (1089, 611, "d:jarre[taille=grand]", "s"), (1090, 611, "d:jarre[taille=moyen]", "s"), (1100, 611, "t2_glaciere", "s"), (1086, 612, "hay_block", "s"),
+                         (1089, 611, "d:jarre[taille=grand]", "s"), (1090, 611, "d:jarre[taille=moyen]", "s"), (1100, 611, "t2_glaciere", "s"), (1078, 603, "charrette_foin", "e"), (1101, 621, "=c:rechaud", "s"), (1099, 619, "d:jarre[taille=moyen]", "s"),
                          (1088, 626, "t2_panier", "s"), (1089, 626, "d:petite_jarre", "s"), (1090, 627, "d:jarre[taille=petit]", "s"), (1092, 623, "corde_linge", "s"),
                          (1056, 668, "t1_caisses_biere", "w"), (1047, 667, "d:rouleaux_tapis", "s")):
         if S.libre(x, z) and eau_a(x, z) > 1.2:

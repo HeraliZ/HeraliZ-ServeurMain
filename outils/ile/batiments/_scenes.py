@@ -1275,6 +1275,49 @@ def salon(v, x, y, z, l, p, niveau=2, butin=None, desordre=2, lampes=False, vide
     return _ecrire(S, P, lampes, "lampe")
 
 
+GROS = ("armoire_chambre", "bibliotheque", "velo_abandonne", "canape_use", "bureau_chambre", "armoire_renversee", "portant_vetements")       # un seul de chaque dans un grenier
+_RIEN, _UN = {"devant": None}, {"devant": "un"}
+TAS = (                                                                  # au milieu d'un grand grenier, là où l'on tient debout : ce qu'on a posé et jamais rangé
+    [("etagere_vetements", 0, 0, False, _UN), ("cartons_archives", 2, 0, False, _RIEN), ("cartons_eventres", 1, 2, False, _RIEN)],
+    [("canape_use", 0, 0, False, _UN), ("cartons_archives", 2, 0, False, _RIEN), ("bureau_chambre", 0, 2, True, _UN)],
+    [("armoire_renversee", 0, 0, False, _UN), ("cartons_archives", 2, 1, False, _RIEN), ("chaise_bois_renversee", 2, 0, False, _RIEN)],
+    [("etagere_garage", 0, 0, False, _UN), ("cartons_archives", 2, 0, False, _RIEN), ("velo_abandonne", 0, 2, True, _RIEN)],
+    [("lit_enfant", 0, 0, False, _RIEN), ("cartons_archives", 1, 0, False, _RIEN), ("fauteuil_use", 2, 0, False, _UN)])
+PETITS = ("fauteuil_use", "table_chevet", "chaise_bois_renversee", "lampadaire_salon", "plante_morte", "chaise_bois")
+
+
+def grenier(v, x, y, z, l, p, niveau=2, butin=None, desordre=2, lampes=False, vider=False, alea=None, regl=None):
+    """Ce qu'une famille monte au grenier : une étagère de linge, une autre d'outils, une bibliothèque renversée, un vieux fauteuil, un vélo, des cartons de souvenirs. Jamais deux fois le même gros meuble."""
+    S, alea, butin = _debut(v, x, y, z, l, p, butin, vider, alea, regl)
+    P, faits = Plan(S, alea), []
+    gros, petits = list(GROS), list(PETITS)
+    alea.shuffle(gros)
+    alea.shuffle(petits)
+    seconde = ("etagere_garage", "etagere_conserves", "etagere_garage_penchee")[int(alea.integers(3))]
+    n, c = S.surface, None
+    if n > 58:
+        for i in alea.permutation(len(TAS)):
+            t = P.milieu(TAS[int(i)], role="tas")
+            if t:
+                faits += [_centre(o, S) for o in t]
+                c = faits[-1]
+                gros = [m for m in gros if m not in [o.nom for o in t]]
+                break
+    for nom in ["etagere_vetements", "bibliotheque_renversee"] + ([seconde] if n > 44 else []) + gros[:1 + min(3, n // 34)] + petits[:1 + min(3, n // 40)]:
+        o = P.contre(nom, ecart=faits, serre=0.25, devant="un")
+        if o:
+            faits.append(_centre(o, S))
+            if nom == "bibliotheque_renversee":
+                P.traine("jonchee[taille=petit]", 2, faits[-1], 2)
+    for nom in ("cartons_archives", "cartons_eventres", "cartons_archives", "chaise_bois_renversee")[:2 + min(2, n // 44)]:      # le tas de cartons ouvert pour chercher quelque chose
+        o = P.coin([nom], pres=c, rayon=3 if c else 99, devant="un")
+        c = c or (_centre(o, S) if o else None)
+    P.traine("papiers_au_sol", 1 + (n > 40), c or (S.l / 2, S.p / 2), 2)
+    P.traine("jonchee[taille=petit]", 1 + n // 60, (S.l / 2, S.p / 2), 8)
+    _butin(P, alea, niveau, butin)
+    return _ecrire(S, P, lampes, "lampe")
+
+
 def chambre(v, x, y, z, l, p, niveau=2, butin=None, desordre=2, lampes=False, vider=False, alea=None, regl=None):
     """Lit la tête au mur et ses chevets, armoire (parfois tombée), petit bureau, vêtements et cartons."""
     S, alea, butin = _debut(v, x, y, z, l, p, butin, vider, alea, regl)
@@ -1465,7 +1508,7 @@ def couloir(v, x, y, z, l, p, style="immeuble", niveau=2, butin=None, desordre=2
     return _ecrire(S, P, lampes)
 
 
-SCENES = {"salon": salon, "chambre": chambre, "classe": classe, "magasin": magasin, "hall": hall, "couloir": couloir, "archives": archives, "reserve": reserve, "atelier": atelier, "bureau": bureau, "dortoir": dortoir, "infirmerie": infirmerie, "cuisine": cuisine, "salle_serveurs": salle_serveurs}
+SCENES = {"grenier": grenier, "salon": salon, "chambre": chambre, "classe": classe, "magasin": magasin, "hall": hall, "couloir": couloir, "archives": archives, "reserve": reserve, "atelier": atelier, "bureau": bureau, "dortoir": dortoir, "infirmerie": infirmerie, "cuisine": cuisine, "salle_serveurs": salle_serveurs}
 
 
 # ------------------------------------------------------------------------------------------------ contrôle
@@ -1525,7 +1568,7 @@ def essai(nombre=40, graine=1, dur=False):
     seuls = [q for q in sys_argv() if q in SCENES]
     lots = [("archives", {"theme": t, "niveau": n}) for t, n in zip(THEMES, (3, 5, 4, 2, 2, 6, 3, 3, 5, 2))] + [("reserve", {}), ("atelier", {}), ("atelier", {"theme": "garage", "niveau": 1}), ("bureau", {}),
             ("bureau", {"style": "militaire", "niveau": 5}), ("dortoir", {}), ("dortoir", {"style": "civil"}), ("infirmerie", {}), ("cuisine", {}), ("cuisine", {"style": "collective"}), ("salle_serveurs", {}),
-            ("salon", {}), ("chambre", {}), ("classe", {}), ("magasin", {}), ("hall", {})] + [("couloir", {"style": q}) for q in COULOIRS]
+            ("salon", {}), ("grenier", {}), ("chambre", {}), ("classe", {}), ("magasin", {}), ("hall", {})] + [("couloir", {"style": q}) for q in COULOIRS]
     for nom, k in [q for q in lots if not seuls or q[0] in seuls]:
         t0, n, b, m, peu, vides = 0.0, 0, 0, 0, 0, 0
         for _ in range(nombre):

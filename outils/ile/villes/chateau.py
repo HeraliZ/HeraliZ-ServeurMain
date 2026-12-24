@@ -27,7 +27,7 @@ def _v(nom, x, y, z, lacet, tangage):
 
 VUES = [
     _v("chateau_arrivee", 31.5, "+1.7", 87.5, 180, -7),                   # le front d'entrée, depuis l'esplanade
-    _v("chateau_cour", 23.5, 132.7, 47.5, 200, -9),                       # la cour, le chêne et le donjon
+    _v("chateau_cour", 41.4, 132.7, 49.6, 160, -10),                       # la cour, le chêne et le donjon
     _v("chateau_donjon", 43.5, 132.7, 31.5, 156, -24),                    # l'angle éventré
     _v("chateau_chartrier", 37.4, 144.7, 7.6, 50, 8),                     # archives au deuxième étage du donjon
     _v("chateau_logis", 53.5, 132.7, 44.6, 172, -4),                      # le camp de survivants sous la charpente

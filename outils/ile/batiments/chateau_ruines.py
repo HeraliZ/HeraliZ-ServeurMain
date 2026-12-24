@@ -405,8 +405,8 @@ def puits(s):
                 v.boite(x + dx, -10, z + dz, x + dx, 0, z + dz, CB); v.pose(x + dx, 1, z + dz, PB if (dx + dz) % 2 or dx * dz else DAL)
     v.pose(x + 2, 1, z + 1, "air"); v.pose(x + 2, 1, z + 2, "air")
     for d in (-2, 2):
-        v.boite(x, 2, z + d, x, 3, z + d, "spruce_fence")
-    v.boite(x, 4, z - 2, x, 4, z + 2, LOG % "z"); v.pose(x, 3, z, "chain"); v.pose(x, 2, z, "u:seau_corde[facing=east]")
+        poutre(v, x, 2, z + d, "south", "droite", 3, "bois")
+    poutre(v, x, 4, z - 1, "south", "plate", 3, "bois"); v.pose(x, 3, z, "chain"); v.pose(x, 2, z, "u:seau_corde[facing=east]")
 
 
 # ---------------------------------------------------------------------- dessous
@@ -640,10 +640,10 @@ def chateau_passage(v, alea, o):
     gaine(1, 14, 8, X + 1, 19, 14)
     # la bouche : une grotte basse sous un rocher en surplomb, au pied de l'à-pic
     for x in range(1, 14):
-        for y in range(0, 9):
+        for y in range(-3, 9):
             for z in range(25, 35):
                 n3, n1 = s.e(x, z + y)
-                if ((x - 7) / 5.4) ** 2 + ((y - 1.3) / 5.4) ** 2 + ((z - 29.4) / 4.3) ** 2 < 1 + .22 * n1 and v.lire(x, y, z) in (0, 1) and not (x == X and z < 30):
+                if ((x - 7) / 5.4) ** 2 + (max(0, y - 1.3) / 5.4) ** 2 + ((z - 29.4) / 4.3) ** 2 < 1 + .22 * n1 and v.lire(x, y, z) in (0, 1) and not (x == X and z < 30):
                     v.pose(x, y, z, "andesite" if s.e(y + 20, z + x)[0] > .9 else "stone")
     v.vide(X - 1, 1, 30, X + 1, 3, 35); v.vide(X - 2, 1, 33, X + 2, 4, 35); v.boite(X - 1, 0, 30, X + 1, 0, 35, "coarse_dirt")
     v.pose(X - 1, 3, 30, "stone"); v.pose(X + 1, 1, 31, "stone"); v.pose(X + 1, 3, 32, "stone")
