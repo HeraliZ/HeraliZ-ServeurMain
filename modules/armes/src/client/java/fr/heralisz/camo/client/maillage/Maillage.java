@@ -67,6 +67,8 @@ final class Maillage {
    final int[] sous;
    /** Quadrilatères de TaCZ gardés, dans l'ordre de tous ceux du modèle (faces vides comprises) : voir PosMap. */
    final int[] faces;
+   /** Faces du modèle, faces vides comprises (toutes celles que PosMap compte). */
+   final int total;
    /** Faces au repos, dans le repère de leur pièce ({@link #PAR_FACE}). */
    final float[] plat;
    private final IdentityHashMap<BedrockPart, Integer> noeuds = new IdentityHashMap<>();
@@ -99,6 +101,7 @@ final class Maillage {
       }
       this.nbSommets = c.nbQuads * 4;
       this.faces = Arrays.copyOf(c.faces, c.nbQuads);
+      this.total = c.vus;
       this.plat = aplatir(c.sommets, c.nbQuads);
    }
 

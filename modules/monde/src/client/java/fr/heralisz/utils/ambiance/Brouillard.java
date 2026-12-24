@@ -34,6 +34,7 @@ public final class Brouillard {
     /** Couleur de brume voulue par le ciel en dégradé, avant les zones et la fumée ; voulueOk : réglée pour cette image. */
     private static final float[] VOULUE = new float[3];
     private static boolean voulueOk;
+    private static final float[] MATIN = new float[3], DORE = new float[3];
     /** 0 : la brume a la couleur du ciel .. 1 : une zone ou une fumée lui a donné la sienne (lu par {@link Ciel}). */
     static float ecart;
     /** Dernière brume du terrain : début, fin et distance de vue, en blocs (épaisseur de la brume du ciel). */
@@ -143,9 +144,19 @@ public final class Brouillard {
         if (Ambiance.brume > 0.01f) {
             float j = Mth.lerp(Ambiance.nuit, 0.78f, 0.16f);
             float k = Ambiance.brume * 0.75f;
-            C[0] = Mth.lerp(k, C[0], 0.92f * j);
-            C[1] = Mth.lerp(k, C[1], 0.94f * j);
-            C[2] = Mth.lerp(k, C[2], 0.97f * j);
+            MATIN[0] = 0.92f * j;
+            MATIN[1] = 0.94f * j;
+            MATIN[2] = 0.97f * j;
+            if (voulueOk) {                                              // 24/12 : dorée face au soleil levant, blanc cassé dans son dos
+                org.joml.Vector3f regard = e.getCamera().getLookVector();
+                PaletteCiel.matinVers(regard.x(), regard.z(), 1f, DORE);
+                for (int i = 0; i < 3; i++) {
+                    MATIN[i] = Mth.lerp(Ambiance.nuit, DORE[i], MATIN[i]);
+                }
+            }
+            C[0] = Mth.lerp(k, C[0], MATIN[0]);
+            C[1] = Mth.lerp(k, C[1], MATIN[1]);
+            C[2] = Mth.lerp(k, C[2], MATIN[2]);
         }
         e.setRed(C[0]);
         e.setGreen(C[1]);

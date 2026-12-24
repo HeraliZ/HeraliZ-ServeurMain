@@ -270,8 +270,8 @@ def enduits(lot):
     for g, nom, c, e, q in ((440, "enduit_blanc", (235, 228, 212), 0.024, (208, 196, 172)), (450, "enduit_ocre", (199, 129, 84), 0.036, (194, 158, 120)),
                             (460, "enduit_sable", (217, 191, 148), 0.030, (192, 168, 130)), (470, "enduit_bleu", (112, 149, 184), 0.036, (190, 180, 160))):
         lot.bloc(nom, [(6, enduit(g, c, e, delave=0.5)), (6, enduit(g + 1, c, e, delave=0.5)), (1, enduit(g + 2, c, e, delave=0.5, traits=1))], espace=H)
-        lot.bloc(nom + "_use", [(3, enduit(g + 3, c, e, delave=0.7, trou=(0.24, 0), couche=q)), (3, enduit(g + 4, c, e, delave=0.7, trou=(0.16, 0), couche=q, traits=1)),
-                                (2, enduit(g + 5, c, e, delave=0.8, trou=(0.40, 0.17), couche=q))], espace=H, miroir=True)
+        lot.bloc(nom + "_use", [(5, enduit(g + 3, c, e, delave=0.7, trou=(0.26, 0), couche=q)), (5, enduit(g + 4, c, e, delave=0.7, trou=(0.17, 0), couche=q, traits=1)),
+                                (1, enduit(g + 5, c, e, delave=0.8, trou=(0.44, 0.17), couche=q))], espace=H, miroir=True)
 
 
 def dessiner(lot):

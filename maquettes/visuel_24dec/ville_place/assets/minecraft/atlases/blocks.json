@@ -1,0 +1,11 @@
+{
+ "sources": [
+  {
+   "type": "filter",
+   "pattern": {
+    "namespace": "^minecraft$",
+    "path": "^block/(?:urss|portal|normal|stove|washer|television|torch_on|scarecrow|computer|web|bathtub|toilet|brick|bench|brazier|light|shelf_1|shelf_2|shelf_3|refrigerator|bed_1|boiler|trash_can|rail_activator|drawer_1|chair_1|trapdoor|sink_1|test)$"
+   }
+  }
+ ]
+}

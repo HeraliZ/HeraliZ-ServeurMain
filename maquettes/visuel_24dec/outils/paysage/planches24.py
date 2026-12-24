@@ -16,11 +16,13 @@ from PIL import Image
 ICI = Path(__file__).resolve().parent
 sys.path.insert(0, str(ICI))
 import ambiance24 as A  # noqa: E402
+import verdure24  # noqa: E402
 import vues24 as V  # noqa: E402
 from etiquettes import coller, etiquette, titre  # noqa: E402
 
-NOTE = "Image calculée hors du jeu sur la vraie carte, réglage Performance (celui de tout le monde)."
-OUEST = {"riviere_ouest": (-1060.5, 80.5, 75, -6), "ville_ouest": (-1000.5, 770.5, 90, -4)}
+NOTE = "Calculé hors du jeu, vraie carte, réglage Performance."
+OUEST = {"riviere_ouest": (-1060.5, 80.5, 75, -6), "ville_ouest": (-1000.5, 770.5, 90, -4), "foret_est": (560.5, 440.5, 290, -2), "neige_ouest": (-160.5, -1660.5, 60, 2)}
+VEGETATION = ("paysage_teintes", "paysage_feuillages", "paysage_herbes", "paysage_sols")
 # planche : (titre, sous-titre, lots posés dans « après », lignes [(titre, vue, moment, réglages)], lumière et ciel neufs ?)
 PLANCHES = {
     "1_ciel_et_lumiere_midi": ("1. Ciel et lumière, à midi", "Un vrai ciel profond avec des nuages, soleil un peu chaud, ombres un peu bleutées. " + NOTE, (),
@@ -28,10 +30,16 @@ PLANCHES = {
     "2_matin_soir_pluie": ("2. Ciel et lumière : matin, soir, couchant, pluie", "Matin et soir dorés, couchers de soleil riches, pluie bleu ardoise au lieu du gris. " + NOTE, (),
                            [("Matin, plage", "plage", "matin", {}), ("Soir, ville", "ville_ouest", "x", {"tick": 12200}), ("Couchant, rivière", "riviere_ouest", "x", {"tick": 12600}),
                             ("Pluie, rivière", "riviere", "pluie", {})]),
+    "3_foret_et_herbe": ("3. Forêt, herbe et pentes", "Mêmes arbres, en plus vivant : plus de noir, herbe plus fine, un peu dorée, quelques fleurs. " + NOTE, VEGETATION,
+                         [("Forêt, midi", "foret", "midi", {}), ("Forêt, brume du matin", "foret_est", "x", {"tick": 1000, "brume": 0.8}), ("Pente", "pente", "midi", {}),
+                          ("Rivière", "riviere", "midi", {})]),
+    "4_rochers_neige_mer": ("4. Rochers, neige et mer", "Pierre plus chaude avec ses couches, neige bleutée avec des reliefs, eau moins violette. " + NOTE, VEGETATION,
+                            [("Arche de pierre", "rocher", "midi", {}), ("Île arctique, midi", "neige", "midi", {}), ("Île arctique, soir", "neige_ouest", "x", {"tick": 12000, "froid": 1.0}),
+                             ("Côte", "ruisseau", "midi", {})]),
 }
 
 
-def paire(piles, zones, nuages, vue, moment, reglages, L=1200, large=796, seulement=None):
+def paire(piles, zones, nuages, vue, moment, reglages, L=1200, large=796, verts=None):
     R, _, cache = V.chemins()
     x, z, lacet, tangage = {**V.VUES, **OUEST}[vue]
     ims, mes = [], []
@@ -39,7 +47,7 @@ def paire(piles, zones, nuages, vue, moment, reglages, L=1200, large=796, seulem
         sc = V.SceneRapide(p, R, int(x), int(z), cache=cache)
         n = zones.niveau(x, z)
         e = A.Etat(neuf=bool(i), zone=n, **reglages) if moment == "x" else V.etat(sc, x, z, zones, moment, bool(i), **reglages)
-        a = A.image(sc, (x, sc.sol(x, z) + 1.62, z), lacet, tangage, e, L=L, H=L * 9 // 16, tex_nuages=nuages)
+        a = A.image(sc, (x, sc.sol(x, z) + 1.62, z), lacet, tangage, e, L=L, H=L * 9 // 16, tex_nuages=nuages, verdure=verts if i else None)
         mes.append(A.mesures(a))
         im = Image.fromarray((np.clip(a, 0, 1) * 255 + 0.5).astype(np.uint8)).resize((large, large * 9 // 16), Image.LANCZOS)
         ims.append(etiquette(im, ("AVANT", "APRÈS")[i], 18))
@@ -70,10 +78,10 @@ def main():
             continue
         piles, blocs = (V.pile(MC), V.pile(MC, lots)), []
         for lt, vue, moment, reg in lignes:
-            ims, m = paire(piles, zones, nuages, vue, moment, reg)
+            ims, m = paire(piles, zones, nuages, vue, moment, reg, verts=verdure24.tables() if lots else None)
             print("%-26s %-22s clarté %.3f -> %.3f (%+.0f %%)  saturation %.3f -> %.3f (%+.0f %%)" % (nom, lt, m[0][0], m[1][0], 100 * (m[1][0] / m[0][0] - 1),
                                                                                                 m[0][1], m[1][1], 100 * (m[1][1] / m[0][1] - 1)), flush=True)
-            blocs.append([coller([[titre(1600, lt, hauteur=34)], [coller([ims])]], 0)])
+            blocs.append([coller([[titre(1600, lt, hauteur=44)], [coller([ims])]], 0)])
         ecrire(coller([[titre(1600, t, sous, 76)], *blocs], 4), o.sortie / (nom + ".jpg"))
 
 

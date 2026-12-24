@@ -21,6 +21,7 @@ import org.lwjgl.opengl.GL32;
 import org.lwjgl.system.MemoryUtil;
 import org.slf4j.Logger;
 
+import javax.annotation.Nullable;
 import java.nio.ByteBuffer;
 import java.nio.IntBuffer;
 import java.util.Random;
@@ -114,8 +115,10 @@ final class EnvoiCarte {
    /** Modèle rangé dans la carte graphique : ses sommets et la façon de les lire. */
    static final class Modele {
       int tampon, lecture;
-      /** Position au repos et partie de l'arme par sommet (skins), ou 0. */
+      /** Position au repos et partie de l'arme par sommet (skins : PosMap.repos), ou 0 ; et le tableau d'où elle vient. */
       int repos;
+      @Nullable
+      private int[] peau;
 
       /** Libère la carte graphique (fil de rendu ; une seule fois). */
       void liberer() {
@@ -281,6 +284,26 @@ final class EnvoiCarte {
       return m;
    }
 
+   /** Range la position au repos des sommets du modèle dans la carte graphique (premier dessin avec un skin, ou carte refaite). */
+   private static void habiller(Modele m, Maillage maillage, int[] peau) {
+      IntBuffer b = MemoryUtil.memAllocInt(maillage.nbSommets * 2);
+      try {
+         for (int q = 0; q < maillage.faces.length; q++) {
+            for (int k = 0; k < 8; k++) b.put(q * 8 + k, peau[maillage.faces[q] * 8 + k]);
+         }
+         if (m.repos == 0) m.repos = GlStateManager._glGenBuffers();
+         GlStateManager._glBindVertexArray(m.lecture);
+         GlStateManager._glBindBuffer(GL15.GL_ARRAY_BUFFER, m.repos);
+         GL15.glBufferData(GL15.GL_ARRAY_BUFFER, b, GL15.GL_STATIC_DRAW);
+         GL20.glEnableVertexAttribArray(A_REPOS);
+         GL30.glVertexAttribIPointer(A_REPOS, 2, GL11.GL_UNSIGNED_INT, 8, 0L);
+         m.peau = peau;
+      } finally {
+         MemoryUtil.memFree(b);
+         VertexBuffer.unbind();
+      }
+   }
+
    // ------------------------------------------------------------------ une arme
 
    /** Pose et lumière de la pièce de ce rang. */
@@ -389,15 +412,21 @@ final class EnvoiCarte {
       }
    }
 
-   /** Place puis dessine, avec l'état et le programme de ce rendu ; à la place exacte de « endBatch(type) » de TaCZ. */
+   /**
+    * Place puis dessine, avec l'état et le programme de ce rendu ; à la place exacte de « endBatch(type) » de TaCZ.
+    * @param peau voir {@link EnvoiProcesseur#dessiner}
+    */
    static void dessiner(RenderType type, Modele modele, Maillage maillage, int[] visibles, int nbVisibles, int nbSommets, int couleur, int surcouche,
-                        boolean peau) {
+                        @Nullable int[] peau) {
       try {
-         placer(modele, maillage.debuts, maillage.nombres, visibles, nbVisibles, nbSommets, couleur, surcouche, peau);
+         if (peau != null && modele.peau != peau) habiller(modele, maillage, peau);
+         placer(modele, maillage.debuts, maillage.nombres, visibles, nbVisibles, nbSommets, couleur, surcouche, peau != null);
          type.setupRenderState();
          sortie.bind();
+         if (peau != null) Maillages.repos(true);
          sortie.drawWithShader(RenderSystem.getModelViewMatrix(), RenderSystem.getProjectionMatrix(), RenderSystem.getShader());
       } finally {
+         if (peau != null) Maillages.repos(false);
          VertexBuffer.unbind();
          type.clearRenderState();
       }

@@ -123,15 +123,31 @@ public final class PosMap {
    private final java.util.Map<Long, float[]> restByUv;
    /** Silhouette de l'arme au repos (les effets s'y adaptent). */
    public final GunShape shape;
+   /** Position au repos et partie de chaque coin (voir {@link #coder}) ; null pour un sac. */
+   @Nullable
+   private final int[] repos;
 
-   private PosMap(int glId, int size, byte[] parts, java.util.Map<Long, float[]> restByUv, GunShape shape) {
+   private PosMap(int glId, int size, byte[] parts, java.util.Map<Long, float[]> restByUv, GunShape shape, @Nullable int[] repos) {
       this.glId = glId;
       this.size = size;
       this.parts = parts;
       this.restByUv = restByUv;
       this.shape = shape;
+      this.repos = repos;
       BY_GL.put(glId, this);
       VRAM.addAndGet(bytes(size));
+   }
+
+   /**
+    * Position au repos et partie de chaque coin des faces du modèle, dans l'ordre du relevé (faces vides comprises) : 2 entiers par
+    * coin, à écrire à la place de la couleur et de la surcouche (toujours blanche et vide sur une arme) quand l'arme est dessinée
+    * par le maillage gardé. Les dessins des skins la lisent là (uniforme CamoRepos) au lieu de la chercher dans la carte à chaque
+    * pixel : 4 lectures et 80 opérations de moins, et une position juste jusqu'au bord des petites faces (24/12).
+    * @param faces nombre de faces du modèle : null s'il ne correspond pas
+    */
+   @Nullable
+   public int[] repos(int faces) {
+      return this.repos != null && this.repos.length == faces * 8 ? this.repos : null;
    }
 
    /** Mémoire vidéo d'une carte de côté n (RGBA16F : 8 octets par texel). */
@@ -230,16 +246,19 @@ public final class PosMap {
       final byte[] parts;
       final java.util.Map<Long, float[]> rest;
       final GunShape shape;
+      @Nullable
+      final int[] repos;
       /** Texels RGBA en demi-précision, hors du tas Java : libérés à l'envoi, ou si la carte est abandonnée. */
       @Nullable
       private ShortBuffer texels;
 
-      private Preparee(int n, ShortBuffer texels, byte[] parts, java.util.Map<Long, float[]> rest, GunShape shape) {
+      private Preparee(int n, ShortBuffer texels, byte[] parts, java.util.Map<Long, float[]> rest, GunShape shape, @Nullable int[] repos) {
          this.n = n;
          this.texels = texels;
          this.parts = parts;
          this.rest = rest;
          this.shape = shape;
+         this.repos = repos;
       }
 
       /** Libère les texels (une seule fois). */
@@ -300,7 +319,7 @@ public final class PosMap {
       try {
          ShortBuffer t = p.texels;
          if (t == null) throw new IllegalStateException("carte de positions déjà libérée");
-         return new PosMap(upload(t, p.n), p.n, p.parts, p.rest, p.shape);
+         return new PosMap(upload(t, p.n), p.n, p.parts, p.rest, p.shape, p.repos);
       } finally {
          p.liberer();
       }
@@ -494,7 +513,28 @@ public final class PosMap {
       // texels en demi-précision (format de la texture, RGBA16F) : moitié moins à envoyer qu'en GL_FLOAT, conversion faite ici
       ShortBuffer texels = MemoryUtil.memAllocShort(px.length);
       for (int i = 0; i < px.length; i++) texels.put(i, demi(px[i]));
-      return new Preparee(n, texels, parts, rest, shape);
+      return new Preparee(n, texels, parts, rest, shape, gun || knife != null ? coder(restArr, partArr) : null);
+   }
+
+   /**
+    * Par coin : x et y au repos (16 bits chacun, de -1 à 1), puis z (16 bits) et la partie (8 bits). Lu par camo_gabarit.vsh
+    * (outils/generer_camos.py) : couleur r, g = x ; b, a = y ; surcouche x = z, y = partie.
+    */
+   private static int[] coder(float[] rest, float[] part) {
+      int[] c = new int[part.length * 8];
+      for (int q = 0; q < part.length; q++) {
+         int p = Math.round(clamp01(part[q]) * 255.0F) << 16;
+         for (int k = 0; k < 4; k++) {
+            int o = q * 12 + k * 3;
+            c[q * 8 + k * 2] = seize(rest[o]) | seize(rest[o + 1]) << 16;
+            c[q * 8 + k * 2 + 1] = seize(rest[o + 2]) | p;
+         }
+      }
+      return c;
+   }
+
+   private static int seize(float v) {
+      return Math.max(0, Math.min(65535, Math.round((v + 1.0F) * 32767.5F)));
    }
 
    /**

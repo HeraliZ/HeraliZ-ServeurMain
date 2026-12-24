@@ -112,7 +112,7 @@ def srgb_mul(img, f):
 
 # ------------------------------------------------------------------------------------------------ blocs de la carte
 def murs(lot):
-    a, b = (224, 210, 180), (213, 196, 162)
+    a, b = (223, 211, 186), (212, 198, 169)
     lot.bloc("yellow_wool", [(10, papier(601, a, b)), (10, papier(602, a, b)), (3, papier(603, a, b, traits=1)), (2, papier(604, a, b, tache=0.8)), (1, papier(605, a, b, dechire=0.20))])
 
 

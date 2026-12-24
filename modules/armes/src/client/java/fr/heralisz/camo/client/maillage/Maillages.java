@@ -1,5 +1,6 @@
 package fr.heralisz.camo.client.maillage;
 
+import com.mojang.blaze3d.shaders.Uniform;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -13,6 +14,8 @@ import com.tacz.guns.client.model.bedrock.BedrockPart;
 import fr.heralisz.camo.HeraliszCamo;
 import fr.heralisz.camo.client.CamoFx;
 import fr.heralisz.camo.client.CamoRenderType;
+import fr.heralisz.camo.client.CamoShaders;
+import fr.heralisz.camo.client.PosMap;
 import fr.heralisz.camo.decor.client.DecorRender;
 import fr.heralisz.camo.mixin.RenderTypeAccessor;
 import fr.heralisz.tactical.config.ServerConfig.DessinArmes;
@@ -21,6 +24,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraftforge.api.distmarker.Dist;
@@ -222,13 +226,38 @@ public final class Maillages {
 
    private static void dessiner(Suivi s, MultiBufferSource.BufferSource source, RenderType type) {
       if (nbSommets > 0) {
-         if (parLaCarte) EnvoiCarte.dessiner(type, s.carte, choisi, visibles, nbVisibles, nbSommets, couleur, surcouche, false);
-         else EnvoiProcesseur.dessiner(type, choisi, visibles, nbVisibles, nbSommets, couleur, surcouche);
+         int[] peau = couleur == -1 ? peau(type, choisi) : null;
+         if (parLaCarte) EnvoiCarte.dessiner(type, s.carte, choisi, visibles, nbVisibles, nbSommets, couleur, surcouche, peau);
+         else EnvoiProcesseur.dessiner(type, choisi, visibles, nbVisibles, nbSommets, couleur, surcouche, peau);
       }
       if (TARDIF.finir()) {
          source.endBatch(type);
       }
    }
+
+   /**
+    * Position au repos des coins du modèle ({@link PosMap#repos}) si ce rendu est un skin dont le programme sait la lire, sinon
+    * null : le programme la cherche alors dans la carte de positions, comme sans maillage gardé.
+    */
+   @Nullable
+   private static int[] peau(RenderType type, Maillage m) {
+      CamoRenderType.Info info = CamoRenderType.info(type);
+      if (info == null) {
+         return null;
+      }
+      ShaderInstance programme = CamoShaders.get(info.shaderId());
+      PosMap carte = programme == null || programme.getUniform(REPOS) == null ? null : PosMap.byGlId(info.posMap());
+      return carte == null ? null : carte.repos(m.total);
+   }
+
+   /** Prévient le programme du skin (uniforme CamoRepos) que les coins portent leur position au repos ; à remettre à faux après le dessin. */
+   static void repos(boolean oui) {
+      ShaderInstance programme = RenderSystem.getShader();
+      Uniform u = programme == null ? null : programme.getUniform(REPOS);
+      if (u != null) u.set(oui ? 1 : 0);
+   }
+
+   private static final String REPOS = "CamoRepos";
 
    /**
     * Une pièce d'un modèle dessinée à part par TaCZ (BedrockAttachmentModel.renderTempPart : corps de lunette, anneau, verre),

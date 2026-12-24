@@ -18,7 +18,7 @@ ICI = Path(__file__).resolve().parent
 sys.path.insert(0, str(ICI))
 import atelier  # noqa: E402
 
-FAMILLES = ["rues", "facades", "toits", "interieurs", "industrie", "vitres"]
+FAMILLES = ["rues", "facades", "toits", "interieurs", "industrie", "place"]
 
 
 def main():

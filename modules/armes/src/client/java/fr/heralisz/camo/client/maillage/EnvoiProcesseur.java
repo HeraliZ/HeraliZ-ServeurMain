@@ -11,6 +11,7 @@ import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL15;
 import org.lwjgl.system.MemoryUtil;
 
+import javax.annotation.Nullable;
 import java.util.IdentityHashMap;
 import java.util.Map;
 
@@ -65,8 +66,12 @@ final class EnvoiProcesseur {
       }
    }
 
-   /** Place les sommets visibles puis dessine, avec l'état et le programme de ce rendu ; à la place de « endBatch(type) » de TaCZ. */
-   static void dessiner(RenderType type, Maillage m, int[] visibles, int nbVisibles, int nbSommets, int couleur, int surcouche) {
+   /**
+    * Place les sommets visibles puis dessine, avec l'état et le programme de ce rendu ; à la place de « endBatch(type) » de TaCZ.
+    * @param peau skin : position au repos de chaque coin du modèle (PosMap.repos), écrite à la place de la couleur et de la
+    *             surcouche ; sinon null
+    */
+   static void dessiner(RenderType type, Maillage m, int[] visibles, int nbVisibles, int nbSommets, int couleur, int surcouche, @Nullable int[] peau) {
       int octets = nbSommets * OCTETS_SOMMET;
       if (octets > capacite) {
          capacite = Math.max(octets, capacite * 2);
@@ -76,7 +81,7 @@ final class EnvoiProcesseur {
       sens = 0;
       if (uneFace == Boolean.TRUE) viser();
       if (sortie == null) sortie = new Direct();
-      int sommets = placer(m, visibles, nbVisibles, couleur, surcouche);
+      int sommets = placer(m, visibles, nbVisibles, couleur, surcouche, peau);
       if (sommets == 0) return;
       try {
          type.setupRenderState();
@@ -86,8 +91,10 @@ final class EnvoiProcesseur {
          }
          sortie.bind();
          sortie.remplir(sommets);
+         if (peau != null) Maillages.repos(true);
          sortie.drawWithShader(RenderSystem.getModelViewMatrix(), RenderSystem.getProjectionMatrix(), RenderSystem.getShader());
       } finally {
+         if (peau != null) Maillages.repos(false);
          VertexBuffer.unbind();
          type.clearRenderState();
       }
@@ -124,8 +131,9 @@ final class EnvoiProcesseur {
    }
 
    /** Écrit les sommets des pièces visibles, au format des entités de Minecraft ; rend leur nombre. */
-   private static int placer(Maillage m, int[] visibles, int nbVisibles, int couleur, int surcouche) {
+   private static int placer(Maillage m, int[] visibles, int nbVisibles, int couleur, int surcouche, @Nullable int[] peau) {
       final float[] f = m.plat;
+      final int[] faces = m.faces;
       long o = adresse;
       for (int k = 0; k < nbVisibles; k++) {
          int r = visibles[k];
@@ -155,8 +163,13 @@ final class EnvoiProcesseur {
             if (signe * (f[q] * ex + f[q + 1] * ey + f[q + 2] * ez + f[q + 3]) < DERRIERE) continue;
             float px = f[q + 4], py = f[q + 5], pz = f[q + 6];
             int n = octet(n00 * px + n10 * py + n20 * pz) | octet(n01 * px + n11 * py + n21 * pz) << 8 | octet(n02 * px + n12 * py + n22 * pz) << 16;
+            int c = peau == null ? 0 : faces[q / Maillage.PAR_FACE] * 8;
             for (int v = q + 7; v < q + 27; v += 5) {
                float x = f[v], y = f[v + 1], z = f[v + 2];
+               if (peau != null) {
+                  couleur = peau[c++];
+                  surcouche = peau[c++];
+               }
                MemoryUtil.memPutFloat(o, m00 * x + m10 * y + m20 * z + m30);
                MemoryUtil.memPutFloat(o + 4, m01 * x + m11 * y + m21 * z + m31);
                MemoryUtil.memPutFloat(o + 8, m02 * x + m12 * y + m22 * z + m32);

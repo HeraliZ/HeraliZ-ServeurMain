@@ -1,0 +1,6 @@
+newmtl mur
+map_Kd heraliz_decors:block/arcade_sable_mur
+newmtl listel
+map_Kd heraliz_decors:block/arcade_sable_milieu
+newmtl dessous
+map_Kd heraliz_decors:block/arcade_sable_piedroit

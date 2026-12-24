@@ -3,6 +3,7 @@ package fr.heralisz.utils.ambiance;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import fr.heralisz.utils.HeraliszUtils;
 import java.nio.file.Path;
+import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -10,8 +11,12 @@ import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.PathPackResources;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackSource;
+import net.minecraft.world.level.FoliageColor;
+import net.minecraft.world.level.GrassColor;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
 import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.RegisterColorHandlersEvent;
 import net.minecraftforge.client.event.RegisterDimensionSpecialEffectsEvent;
 import net.minecraftforge.client.event.RegisterShadersEvent;
 import net.minecraftforge.event.AddPackFindersEvent;
@@ -56,6 +61,22 @@ public final class AmbianceClient {
             HeraliszUtils.LOG.error("Ciel en dégradé HeraliZ illisible : ciel d'une seule couleur", ex);
             Ciel.shDegrade = null;
         }
+    }
+
+    /** Verts de l'herbe et des arbres nuancés d'un endroit à l'autre ({@link Verdure}) ; l'inventaire et la main ne changent pas. */
+    @SubscribeEvent
+    public static void verts(RegisterColorHandlersEvent.Block e) {
+        if (!Verdure.ACTIF) return;
+        e.register((s, l, p, i) -> l == null || p == null ? GrassColor.getDefaultColor()
+                : Verdure.teinter(BiomeColors.getAverageGrassColor(l, p), p.getX(), p.getZ(), Verdure.HERBE),
+                Blocks.GRASS_BLOCK, Blocks.GRASS, Blocks.FERN, Blocks.TALL_GRASS, Blocks.LARGE_FERN);
+        e.register((s, l, p, i) -> l == null || p == null ? FoliageColor.getDefaultColor()
+                : Verdure.teinter(BiomeColors.getAverageFoliageColor(l, p), p.getX(), p.getZ(), Verdure.FEUILLES),
+                Blocks.OAK_LEAVES, Blocks.JUNGLE_LEAVES, Blocks.ACACIA_LEAVES, Blocks.DARK_OAK_LEAVES, Blocks.MANGROVE_LEAVES, Blocks.VINE);
+        e.register((s, l, p, i) -> p == null ? FoliageColor.getBirchColor()
+                : Verdure.teinter(FoliageColor.getBirchColor(), p.getX(), p.getZ(), Verdure.BOULEAU), Blocks.BIRCH_LEAVES);
+        e.register((s, l, p, i) -> p == null ? FoliageColor.getEvergreenColor()
+                : Verdure.teinter(FoliageColor.getEvergreenColor(), p.getX(), p.getZ(), Verdure.EPICEA), Blocks.SPRUCE_LEAVES);
     }
 
     @SubscribeEvent

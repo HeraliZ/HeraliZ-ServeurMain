@@ -28,6 +28,8 @@ final class PaletteCiel {
     /** Sous la pluie, tout le ciel est multiplié par cette couleur ; un orage l'assombrit encore un peu. */
     static final float[] PLUIE_FORCE = {0.70f, 0.735f, 0.775f};
     static final float ORAGE_FORCE = 0.80f;
+    /** Brume du matin : du côté du soleil (dorée), dos au soleil (blanc cassé). */
+    static final float[] MATIN_SOLEIL = {252, 226, 184}, MATIN_DOS = {222, 218, 212};
     /** Épaisseur de la brume claire au-dessus de l'horizon (plus grand : monte plus haut) et sa forme. */
     static final float BRUME_HAUT = 0.27f, BRUME_FORME = 2.0f;
     /** Moitié de brume du terrain par temps clair, en part de la distance de vue : sert d'étalon à l'épaisseur. */
@@ -87,12 +89,25 @@ final class PaletteCiel {
 
     /** Couleur du bas du ciel dans une direction horizontale (x, z) : c'est aussi celle de la brume quand on regarde par là. */
     static void basVers(float x, float z, float[] sortie) {
-        float n = (float) Math.sqrt(x * x + z * z);
-        float a = n > 1e-6f ? x * Math.signum(soleilX) / n : 0f;
-        float k = (float) Math.pow(Lumiere.lisse(-0.35f, 1f, a), 1.5);
+        float k = coteSoleil(x, z);
         for (int i = 0; i < 3; i++) {
             sortie[i] = mix(bas[i], basSoleil[i], k);
         }
+    }
+
+    /** Brume du matin dans une direction : dorée face au soleil. clarte : 1 le jour, plus bas avant l'aube. */
+    static void matinVers(float x, float z, float clarte, float[] sortie) {
+        float k = coteSoleil(x, z);
+        for (int i = 0; i < 3; i++) {
+            sortie[i] = mix(MATIN_DOS[i], MATIN_SOLEIL[i], k) / 255f * clarte;
+        }
+    }
+
+    /** 0 : dos au soleil .. 1 : face au soleil, dans une direction horizontale (x, z). */
+    private static float coteSoleil(float x, float z) {
+        float n = (float) Math.sqrt(x * x + z * z);
+        float a = n > 1e-6f ? x * Math.signum(soleilX) / n : 0f;
+        return (float) Math.pow(Lumiere.lisse(-0.35f, 1f, a), 1.5);
     }
 
     /**

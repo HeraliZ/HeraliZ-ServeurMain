@@ -15,13 +15,17 @@ ICI = Path(__file__).resolve().parent
 sys.path.insert(0, str(ICI))
 import ambiance24 as A  # noqa: E402
 import vues24 as V  # noqa: E402
-from planches24 import OUEST  # noqa: E402
+import verdure24  # noqa: E402
+from planches24 import OUEST, VEGETATION  # noqa: E402
 
 # nom : (vue, réglages du ciel après, lots posés avant, lots posés après) ; avant = jeu en ligne sauf si des lots sont donnés
 PAIRES = {
     "ciel_plage_midi": ("plage", {"tick": 6000}, (), ()), "ciel_riviere_couchant": ("riviere_ouest", {"tick": 12600}, (), ()),
     "ciel_ville_soir": ("ville_ouest", {"tick": 12200}, (), ()), "ciel_riviere_pluie": ("riviere", {"tick": 6000, "pluie": 1.0}, (), ()),
     "ciel_foret_midi": ("foret", {"tick": 6000}, (), ()),
+    "vegetation_foret_midi": ("foret", {"tick": 6000}, (), VEGETATION), "vegetation_foret_matin": ("foret_est", {"tick": 1000, "brume": 0.8}, (), VEGETATION),
+    "vegetation_pente": ("pente", {"tick": 6000}, (), VEGETATION), "vegetation_rocher": ("rocher", {"tick": 6000}, (), VEGETATION),
+    "neige_soir": ("neige_ouest", {"tick": 12000, "froid": 1.0}, (), VEGETATION),
 }
 
 
@@ -30,13 +34,15 @@ def main():
     numba.set_num_threads(2)
     R, MC, cache = V.chemins()
     zones, nuages, sortie = A.Zones(R.replace("region", "data/heraliz_zones.json")), V.nuages_defaut(), ICI.parents[1] / "page"
+    verts = verdure24.tables()
     sortie.mkdir(parents=True, exist_ok=True)
     for nom in voulues:
         vue, reg, lots0, lots1 = PAIRES[nom]
         x, z, lacet, tangage = {**V.VUES, **OUEST}[vue]
         for i, lots in enumerate((lots0, lots1)):
             sc = V.SceneRapide(V.pile(MC, lots), R, int(x), int(z), cache=cache)
-            a = A.image(sc, (x, sc.sol(x, z) + 1.62, z), lacet, tangage, A.Etat(neuf=bool(i), zone=zones.niveau(x, z), **reg), L=1920, H=1080, tex_nuages=nuages)
+            a = A.image(sc, (x, sc.sol(x, z) + 1.62, z), lacet, tangage, A.Etat(neuf=bool(i), zone=zones.niveau(x, z), **reg), L=1920, H=1080, tex_nuages=nuages,
+                        verdure=verts if i and nom[:4] != "ciel" else None)
             im = Image.fromarray((np.clip(a, 0, 1) * 255 + 0.5).astype(np.uint8)).resize((1280, 720), Image.LANCZOS)
             f = sortie / ("%s_%s.jpg" % (nom, ("avant", "apres")[i]))
             im.save(f, quality=85, optimize=True)
