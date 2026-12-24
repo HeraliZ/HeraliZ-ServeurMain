@@ -1799,7 +1799,8 @@ def colorer(v, part=8, rues=None, zone=None, tons=("bleu", "sauge", "ocre"), nom
         x, z = b["x"], b["z"]
         pres = sorted((math.hypot(x - a, z - c), t) for a, c, t in vus)[:2]
         n = {t: sum(q == t for _, _, q in vus) for t in tons}
-        t = min(tons, key=lambda t: (any(q == t for _, q in pres[:1]), n[t], any(q == t for _, q in pres), U.hachage(x + len(t), z, 172)))
+        choix = [q for q in tons if q != "ocre" or b["nom"] not in ("mitoyenne_boutique", "mitoyenne_oriel")] or tons      # le rouge passé reste aux petites maisons
+        t = min(choix, key=lambda t: (any(q == t for _, q in pres[:1]), n[t], any(q == t for _, q in pres), U.hachage(x + len(t), z, 172)))
         b["opts"]["facade"] = TONS[t]
         vus.append((x, z, t))
     return len(mis), len(tous)

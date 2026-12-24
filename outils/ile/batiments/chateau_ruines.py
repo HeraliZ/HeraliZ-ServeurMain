@@ -479,10 +479,10 @@ def eboulis(s):
             if (x > 61 or z < 4) and (v.libre(x, 1, z) or "_stairs" in v.nom_de(x, 1, z)):
                 h = coulee(x, z)
                 e = int(math.floor(h * 2))
-                if h < -9 or v.lire(x, 7, z) > 1 and h < 1:
+                if h < -9 or v.lire(x, 7, z) > 1 and h < 1 or max(0, x - 61) + max(0, 4 - z) > 4:      # le coin même est au-dessus du vide
                     continue
                 m = CM if s.e(x, z)[0] > .3 else CB
-                v.boite(x, -10, z, x, e // 2, z, m) if e // 2 >= -10 else None
+                v.boite(x, min(-7, e // 2), z, x, e // 2, z, m)
                 if e % 2 and v.dedans(x, e // 2 + 1, z):
                     v.pose(x, e // 2 + 1, z, ("mossy_" if m == CM else "") + "cobblestone_slab[type=bottom]")
 
@@ -499,6 +499,12 @@ def asseoir(s):
             for y in range(-bas, 0):
                 if v.lire(x, y, z) == 0:
                     v.pose(x, y, z, "dirt")
+    for x in range(v.l):                                                  # le pied des murs descend jusqu'au sol, plus bas de 1 à 6 blocs au sud et au nord-ouest
+        for z in range(60):
+            if (x < 4 or x > 61 or z < 4) and "cobblestone_stairs" in v.nom_de(x, 1, z):
+                for y in range(-7, 1):
+                    if v.lire(x, y, z) == 0:
+                        v.pose(x, y, z, CB)
 
 
 # ---------------------------------------------------------------------- sol de la cour

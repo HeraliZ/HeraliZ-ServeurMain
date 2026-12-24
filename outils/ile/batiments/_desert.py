@@ -555,16 +555,12 @@ def abimer(v, n, *recettes):
         f()
 
 
-def arbuste(v, x, y, z, tronc="oak_log", feuilles="oak_leaves[persistent=true]", h=2):
-    """Petit arbre de cour (oranger, olivier) : houppier de trois étages, sans replat où l'on resterait perché."""
-    v.boite(x, y, z, x, y + h - 1, z, tronc)
-    t = y + h
-    for dx in range(-1, 2):
-        for dz in range(-1, 2):
-            v.pose(x + dx, t, z + dz, feuilles)
-            if abs(dx) + abs(dz) < 2:
-                v.pose(x + dx, t + 1, z + dz, feuilles)
-    v.pose(x, t + 2, z, feuilles)
+def arbuste(v, x, y, z, h=2):
+    """Petit arbre de cour modelé (oranger, olivier ; h > 2 : un grand figuier). Jamais de cubes de feuilles : refusés par le propriétaire le 24/12."""
+    from _arbres3d import arbre
+    e, f = ("pommier", 2) if h > 2 else ("jeune_tordu", (x + z) % 2)
+    if not arbre(v, x, y, z, e, f, (x * 3 + z) % 4):
+        arbre(v, x, y, z, "arbuste", (x + z) % 3, (x + z) % 4)
 
 
 # ======================================================================================================================= meubles à fouiller

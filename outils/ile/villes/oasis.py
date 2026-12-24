@@ -45,7 +45,7 @@ def _creuser(T, rg):
     h, n, eau, mat, occ, bio = (T[k][f] for k in ("h", "n", "eau", "mat", "occupe", "bio"))
     zz, xx = np.mgrid[z0:z1, x0:x1]
     b = nd.gaussian_filter(rg.standard_normal(h.shape), 3.2); b /= b.std()
-    d = np.minimum(np.hypot((xx - 1083) / 15.0, (zz - 637) / 8.3), np.hypot((xx - 1093) / 8.0, (zz - 652) / 5.5) + .1) + .15 * b
+    d = np.minimum(np.hypot((xx - 1083) / 15.0, (zz - 638) / 7.7), np.hypot((xx - 1093) / 8.0, (zz - 652) / 5.5) + .1) + .17 * b
     libre = np.isin(occ, (0, 3, 8))                                      # 3 : talus au pied des tentes et du pont ; 8 : le long d'un mur
     loin = nd.distance_transform_edt(libre) > 3.2
     mare = (d < 1) & loin & libre
@@ -156,8 +156,16 @@ def amenager(T, poses):
                 pieds.append((x + a, z + b)); break
         else:
             print("[oasis] palmier sans place", x, z)
+    def devant(x, z):
+        """Juste devant un des points de vue : pas de tronc collé à l'objectif."""
+        for _, cx, _, cz, la, _ in VUES:
+            a, b = x + .5 - cx, z + .5 - cz
+            d = math.hypot(a, b)
+            if d < 4.5 or d < 13 and abs((math.degrees(math.atan2(-a, b)) - la + 180) % 360 - 180) < 16:
+                return True
+        return False
     dbat = _loin(occ, (9, 8, 1, 2, 4, 5))
-    place = [(x, z) for x in range(x0, x1) for z in range(z0, z1) if 1.4 < eau_a(x, z) < 8.5 and dbat[z - z0, x - x0] > 2.6 and S.libre(x, z)]
+    place = [(x, z) for x in range(x0, x1) for z in range(z0, z1) if 1.4 < eau_a(x, z) < 8.5 and dbat[z - z0, x - x0] > 2.6 and S.libre(x, z) and not devant(x, z)]
     rg.shuffle(place)
     k = 0
     for x, z in place:
@@ -169,7 +177,7 @@ def amenager(T, poses):
     for x, z in pieds:
         for q in range(int(rg.integers(1, 4))):
             a, b = x + int(rg.integers(-4, 5)), z + int(rg.integers(-4, 5))
-            if not S.libre(a, b) or occ[b + 2048, a + 2048] or eau_a(a, b) < 1.2:
+            if not S.libre(a, b) or occ[b + 2048, a + 2048] or eau_a(a, b) < 1.2 or devant(a, b):
                 continue
             u = rg.random()
             if u < .34:
