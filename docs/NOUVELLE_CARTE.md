@@ -14,10 +14,15 @@ L'île est fabriquée par `outils/ile/` (workflow « Nouvelle carte (fabrication
   drapeaux, lieux de la carte M, 28 extractions, 24 arrivées, salles à carte, portes des bunkers, points T7, zones de zombies) ;
 - **pour nous** : `controle.txt` (chiffres et défauts à revoir), `apercu.jpg`, `apercu_bases.jpg` (en rouge : on n'y bâtit pas).
 
+Une fois les blocs écrits, `jeu.py --apres-regions` relit la vraie carte et complète `controle.txt` : conteneurs recouverts (retirés
+des zones de loot), obstacles sur la voie du train, hauteur des quais, salles à carte où l'on entrerait sans la carte. Les huit
+recycleurs de terrain sont dans leurs bâtiments (`outils/ile/recycleurs.py`), rien à poser en jeu.
+
 **Le jour du changement**
 1. Une fabrication réussie, `controle.txt` relu, lumière calculée (message d'envoi avec `[lumière]`) : sinon le serveur la calcule
    pendant que les joueurs explorent, et il rame.
-2. Copier `depot/` de l'archive dans le dépôt, le tracé du train (`pour_le_mod.tar.gz`) et le fond de la carte M (§5) dans le mod,
+2. Copier `depot/` de l'archive dans le dépôt, le tracé du train (`pour_le_mod.tar.gz`) et le fond de la carte M (`fond_carte.tar.gz`,
+   même Release : §5) dans le mod,
    envoyer sur `main`, attendre la mise en ligne (nouveau jar joueur).
 3. Aussitôt après : « Remplacer la carte de loot » (§8), source `release`, tag `carte-ile`, lot `ile_24dec`, case `/wipe tout`
    cochée ; d'abord à blanc, puis pour de vrai. Entre les deux envois, l'ancienne carte tourne avec les réglages de la nouvelle.
@@ -139,7 +144,7 @@ AuthMe, bans, `/spawn definir` (`crac/spawn.json`, il désigne le monde du spawn
 | Labo sous-marin (tenue de plongée, vitres) | `config/heraliz_armory-common.toml` (`labo_zones`), `defaultconfigs/heralisz_tactical-server.toml` (`zones_protegees`) | écrits par `outils/ile/jeu.py` (24/12) |
 | Neige de la récolte | `config/heraliz_recolte/recolte.json` (`neige.contour`) | écrit par `outils/ile/jeu.py` (24/12) |
 | Masque des zones de construction des bases | `config/crac/zones_construction.json` + `zones_construction_masque.png` | nouvelle île : écrit par `outils/ile/jeu.py` ; sinon `python outils/zones_construction.py` sur la nouvelle carte (zones de loot, zones à effets, voie du train), rendu à valider |
-| Fond de la carte M | `modules/monde/src/client/resources/assets/heraliz_carte/carte/` | `python outils/carte_monde.py <copie du monde> --installer`, puis fabriquer : **nouveau jar joueur** |
+| Fond de la carte M | `modules/monde/src/client/resources/assets/heraliz_carte/carte/` | nouvelle île : contenu de `fond_carte.tar.gz` (Release `carte-ile`) ; sinon `python outils/carte_monde.py <copie du monde> --installer`. Puis fabriquer : **nouveau jar joueur** |
 | Voie du train | `assets/heralisz_utils/train/reseau_v4.json` (dans le mod ; nouvelle île) | nouvelle voie, ou train désactivé si la carte n'en a pas |
 | Bordure de la carte | `level.dat` (gardé) | `/worldborder center …` et `/worldborder set …` à la taille de la nouvelle carte |
 | Zones WorldGuard de la carte | `plugins/WorldGuard/worlds/dayz_map/` | à relire |
@@ -249,6 +254,8 @@ est remplacé par celui du dépôt (case « villes_du_depot », cochée par déf
 **Essayé** : sur un faux Ptero local (dossiers et faux panel) : essai à blanc sans aucun changement, refus sans la
 phrase ou hors de `main`, vraie exécution, retour en arrière sur un échec de renommage. Rejoué le 24/12 avec une archive de la
 nouvelle île : lot de 180 commandes après le wipe, panne au milieu (tout revient identique), dépôt pas à jour (rien ne bouge).
+Les 182 commandes du lot ont aussi été jouées sur un vrai serveur local avec la vraie île (toutes acceptées) ; sur GitHub, le travail
+« lumiere » les rejoue à chaque île éclairée (`outils/ile/jouer_lot.py`).
 **Jamais lancé sur le vrai Ptero** ; l'envoi par SFTP et le téléchargement de la Release n'ont pas été essayés.
 
 ## 9. Questions pour le propriétaire
