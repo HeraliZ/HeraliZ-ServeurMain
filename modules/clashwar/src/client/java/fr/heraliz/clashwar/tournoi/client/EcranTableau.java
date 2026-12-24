@@ -156,13 +156,15 @@ public class EcranTableau extends Screen {
         if (z != null) survolee = z;
         eclat = Anim.lisser(eclat, z != null ? 1 : 0, dt, 18f);
         if (survolee != null && eclat > 0.02f) plan.eclairer(g, survolee, eclat);
-        if (z == null || z.equipe() >= infos.size()) return;
+        // vue reçue depuis le dernier tick (tournoi annulé : plus d'équipes) : le plan est encore celui d'avant, pas d'infobulle
+        List<VueTableau.Equipe> equipes = CwClient.vue().equipes();
+        if (z == null || z.equipe() >= infos.size() || z.equipe() >= equipes.size()) return;
         List<Component> l = infos.get(z.equipe());
         if (z.direct()) {
             l = new ArrayList<>(l);
             l.add(Ui.lit(PeintreTableau.tr("clashwar.ecran.regarder"), Ui.SMALL).withStyle(s -> s.withColor(Ui.DANGER)));
         }
-        Ui.tooltip(g, font, l, mx, my, CwClient.vue().equipes().get(z.equipe()).couleur());
+        Ui.tooltip(g, font, l, mx, my, equipes.get(z.equipe()).couleur());
     }
 
     private void accueil(GuiGraphics g) {
