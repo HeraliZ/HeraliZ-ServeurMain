@@ -384,6 +384,12 @@ def main():
                 if l.startswith("[lod]"):
                     print(l.strip())
             erreurs += 1
+    # corrections de la carte (24/12) : listes de blocs posées en jeu par /carte corrections
+    if any(p.name == "monde" for p in choisis):
+        code, out = lancer([str(chemins.DEPOT / "outils" / "corrections_carte.py")])
+        if code != 0:
+            print("\n".join(l for l in out.splitlines() if l.startswith("[corrections]")))
+            erreurs += 1
     # tenues vues de loin : les faces écrites par tenues_loin.py doivent suivre les modèles et les images des tenues, sinon
     # les joueurs au-delà de 24 blocs gardent l'ancienne allure
     if any(p.name == "equipement" for p in choisis):
