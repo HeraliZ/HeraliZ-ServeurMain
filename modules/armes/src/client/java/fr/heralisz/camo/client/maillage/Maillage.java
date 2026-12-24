@@ -9,6 +9,7 @@ import com.tacz.guns.client.model.bedrock.BedrockModel;
 import com.tacz.guns.client.model.bedrock.BedrockPart;
 import com.tacz.guns.client.model.bedrock.BedrockPolygon;
 import com.tacz.guns.client.model.bedrock.BedrockVertex;
+import fr.heralisz.camo.decor.client.DecorRender;
 import fr.heralisz.camo.mixin.BedrockCubeBoxAccessor;
 import fr.heralisz.camo.mixin.BedrockCubePerFaceAccessor;
 import org.joml.Matrix3f;
@@ -32,8 +33,10 @@ import java.util.List;
  *    <li>Un cube tourné est chez TaCZ une pièce sans nom, à un seul cube et immobile (265 par arme) : sa rotation est
  *    faite ici, dans les sommets de la pièce qui le porte.</li>
  *    <li>Les faces sans surface (faces vides des gunpacks, tranches des cubes plats) ne sont pas gardées : elles ne se
- *    dessinent pas. Sauf pour les skins à effet 3D (complet) : la silhouette de l'arme se mesure aussi sur elles.</li>
- *    <li>Les pièces sans aucun sommet ni rendu à appeler dans leur descendance sont laissées de côté.</li>
+ *    dessinent pas. Sauf pour les skins à effet 3D et les armes à autocollants (complet) : la silhouette de l'arme et les
+ *    faces qu'un cube cache se mesurent aussi sur elles.</li>
+ *    <li>Les pièces sans aucun sommet ni rendu à appeler dans leur descendance sont laissées de côté (sauf complet : un
+ *    autocollant se repère au premier os de son nom, même vide).</li>
  * </ul>
  * Fabriqué hors du fil de rendu ({@link Maillages}) : rien n'y est lu de l'animation en cours, et rien n'y change ensuite.
  */
@@ -50,6 +53,8 @@ final class Maillage {
    static final int OCTETS = 36;
    /** Flottants par face de {@link #plat} : plan (normale géométrique et distance), normale du modèle, 4 x (x, y, z, u, v). */
    static final int PAR_FACE = 27;
+   /** Distance du plan d'une face sans surface (maillage complet) : jamais envoyée. */
+   static final float SANS_SURFACE = -1.0E30F;
 
    final BedrockPart[] pieces;
    final byte[] genres;
@@ -71,7 +76,32 @@ final class Maillage {
    final int total;
    /** Faces au repos, dans le repère de leur pièce ({@link #PAR_FACE}). */
    final float[] plat;
+   /** Pièces réunies dans chaque rang, pour les autocollants (maillage complet ; null pour un rang que TaCZ ne leur donne pas). */
+   final Releve[] releves;
+   /** Toutes les pièces sont relevées : les autocollants peuvent se passer du dessin de TaCZ. */
+   final boolean ornable;
    private final IdentityHashMap<BedrockPart, Integer> noeuds = new IdentityHashMap<>();
+
+   /** Pièces de TaCZ réunies dans un nœud, leur place dans ce nœud, et l'os nommé auquel TaCZ les rattache ({@link DecorRender}). */
+   static final class Releve {
+      @Nullable
+      private final String os;
+      private final List<BedrockPart> pieces = new ArrayList<>();
+      private final List<Matrix4f> places = new ArrayList<>();
+      private final List<Matrix3f> normales = new ArrayList<>();
+      @Nullable
+      private DecorRender.Bloc bloc;
+
+      Releve(@Nullable String os) {
+         this.os = os;
+      }
+
+      /** Fabriqué au premier dessin orné (fil de rendu). */
+      DecorRender.Bloc bloc() {
+         if (this.bloc == null) this.bloc = DecorRender.bloc(this.os, this.pieces, this.places, this.normales);
+         return this.bloc;
+      }
+   }
 
    private Maillage(Constructeur c) {
       int n = c.nb;
@@ -94,6 +124,15 @@ final class Maillage {
          this.debuts[this.rangs[i]] = c.debuts[i];
          this.nombres[this.rangs[i]] = c.nombres[i];
       }
+      this.releves = new Releve[geo];
+      boolean tout = c.complet;
+      for (int i = 0; i < n; i++) {
+         Releve r = c.releves[i];
+         if (r == null) continue;
+         if (r.os == null || this.rangs[i] < 0) tout = false;
+         else this.releves[this.rangs[i]] = r;
+      }
+      this.ornable = tout;
       this.sous = new int[n];
       for (int i = n - 1; i >= 0; i--) {
          if (this.rangs[i] >= 0) this.sous[i] += this.nombres[this.rangs[i]];
@@ -121,7 +160,7 @@ final class Maillage {
             f[o + 2] = (float) nz;
             f[o + 3] = (float) -(nx * s[i] + ny * s[i + 1] + nz * s[i + 2]);
          } else {
-            f[o + 3] = -1.0E30F;   // sans surface : « derrière » la caméra, jamais envoyée
+            f[o + 3] = SANS_SURFACE;
          }
          System.arraycopy(s, i + 5, f, o + 4, 3);
          for (int v = 0; v < 4; v++) System.arraycopy(s, i + v * 8, f, o + 7 + v * 5, 5);
@@ -129,7 +168,7 @@ final class Maillage {
       return f;
    }
 
-   /** @param complet garde aussi les faces sans surface, à leur place (relevé des effets 3D : CamoFx) */
+   /** @param complet garde aussi les faces sans surface, à leur place (relevé des effets 3D : CamoFx ; autocollants : DecorRender) */
    static Maillage construire(BedrockModel modele, boolean complet) {
       Constructeur c = new Constructeur(modele, complet);
       for (BedrockPart racine : modele.getShouldRender()) c.piece(racine, -1);
@@ -166,7 +205,11 @@ final class Maillage {
       BedrockPart[] pieces = new BedrockPart[64];
       byte[] genres = new byte[64];
       int[] parents = new int[64], fins = new int[64], debuts = new int[64], nombres = new int[64];
+      Releve[] releves = new Releve[64];
       int nb;
+      /** Os nommé en cours : celui auquel TaCZ rattache les pièces sans nom. */
+      @Nullable
+      private String os;
       /** x, y, z, u, v, nx, ny, nz par sommet. */
       float[] sommets = new float[8 * 4 * 1024];
       int[] faces = new int[1024];
@@ -192,6 +235,7 @@ final class Maillage {
             this.fins = Arrays.copyOf(this.fins, t);
             this.debuts = Arrays.copyOf(this.debuts, t);
             this.nombres = Arrays.copyOf(this.nombres, t);
+            this.releves = Arrays.copyOf(this.releves, t);
          }
          int i = this.nb++;
          this.pieces[i] = piece;
@@ -199,13 +243,24 @@ final class Maillage {
          this.parents[i] = parent;
          this.debuts[i] = this.nbQuads * 4;
          this.nombres[i] = 0;
+         this.releves[i] = null;
          return i;
+      }
+
+      private void relever(int noeud, BedrockPart p, @Nullable Matrix4f place, @Nullable Matrix3f normale) {
+         Releve r = this.releves[noeud];
+         if (r == null) r = this.releves[noeud] = new Releve(this.os);
+         r.pieces.add(p);
+         r.places.add(place);
+         r.normales.add(normale);
       }
 
       void piece(BedrockPart p, int parent) {
          BedrockPart chargeur = "additional_magazine".equals(p.name) && this.modele instanceof BedrockGunModel ? this.modele.getNode("magazine") : null;
          boolean bis = "additional_magazine".equals(p.name) && this.modele instanceof BedrockGunModel;
          int i = this.noeud(bis ? CHARGEUR_BIS : PIECE, p, parent);
+         String osAvant = this.os;
+         if (!bis && p.name != null) this.os = p.name;
          boolean utile = this.contenu(p, i);
          if (chargeur != null && chargeur != p) {
             // TaCZ (BedrockGunModel.renderAdditionalMagazine) redessine aussi le chargeur de l'arme dans cette pose ; ses quads
@@ -219,9 +274,10 @@ final class Maillage {
             if (!u) this.nb = c;
             utile |= u;
          }
+         this.os = osAvant;
          this.fins[i] = this.nb;
          // rien à dessiner ni à appeler là-dessous : le nœud et sa descendance sont oubliés
-         if (!utile && !(p instanceof FunctionalBedrockPart f && f.functionalRenderer != null)) this.nb = i;
+         if (!this.complet && !utile && !(p instanceof FunctionalBedrockPart f && f.functionalRenderer != null)) this.nb = i;
       }
 
       /** Cubes de la pièce puis ses enfants ; vrai s'il y a quelque chose à dessiner ou à appeler. */
@@ -230,6 +286,8 @@ final class Maillage {
          this.normale.identity();
          int courant = noeud;
          for (BedrockCube c : p.cubes) this.cube(c, courant);
+         // les cubes propres des deux chargeurs du rechargement ne sont pas relevés : TaCZ les dessine sans passer par la pièce
+         if (this.complet && this.genres[noeud] == PIECE && !p.cubes.isEmpty()) this.relever(noeud, p, null, null);
          // les adaptateurs d'accessoires cachent aussi leurs cubes tournés, un par un (BedrockGunModel) : jamais fondus
          boolean separer = "attachment_adapter".equals(p.name);
          boolean utile = false;
@@ -247,6 +305,7 @@ final class Maillage {
                   this.normale.rotate(this.rotation);
                }
                for (BedrockCube c : e.cubes) this.cube(c, courant);
+               if (this.complet && !e.cubes.isEmpty()) this.relever(courant, e, new Matrix4f(this.pose), new Matrix3f(this.normale));
             } else {
                if (courant >= 0) {
                   utile |= this.nombres[courant] > 0;

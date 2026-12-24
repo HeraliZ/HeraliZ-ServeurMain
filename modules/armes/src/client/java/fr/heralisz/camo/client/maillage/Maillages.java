@@ -57,8 +57,9 @@ import java.util.function.Function;
  * <p>
  * Branché dans BedrockModel.render (BedrockModelFxMixin) et BedrockAttachmentModel.renderTempPart, à la place exacte du dessin
  * de TaCZ : même ordre, même programme, même état. L'effet 3D d'un skin (CamoFx) relève ici ce qu'il lui faut, juste après le
- * dessin ({@link #copier}, {@link #centres}). Ce qui lit les sommets au passage garde le chemin d'origine : autocollants et
- * StatTrack (DecorRender), icônes photographiées (IconesArmes), cartes de positions des skins (PosMap).
+ * dessin ({@link #copier}, {@link #centres}), et les autocollants la pose de ses pièces ({@link #relever}). Ce qui lit les
+ * sommets au passage garde le chemin d'origine : icônes photographiées (IconesArmes), cartes de positions des skins (PosMap),
+ * arme ouverte à l'écran de personnalisation (DecorPick).
  * <p>
  * Un modèle est mis à plat en fond à son premier dessin (l'image n'attend jamais, TaCZ dessine en attendant) et oublié quand
  * il n'a pas servi depuis 5 minutes ou que TaCZ l'a rechargé. Interrupteurs, pour revenir au dessin de TaCZ sans nouvelle
@@ -94,7 +95,7 @@ public final class Maillages {
    public static final class Suivi {
       @Nullable
       private volatile Maillage maillage;
-      /** Le même avec toutes ses faces, si l'arme porte un skin à effet 3D (voir {@link Maillage#construire}). */
+      /** Le même avec toutes ses faces, si l'arme porte un skin à effet 3D ou des autocollants (voir {@link Maillage#construire}). */
       @Nullable
       private volatile Maillage complet;
       private boolean completDemande;
@@ -136,7 +137,7 @@ public final class Maillages {
 
    @Nullable
    private static Suivi enCours;
-   /** Maillage dessiné : celui du modèle, ou le complet pour un skin à effet 3D. */
+   /** Maillage dessiné : celui du modèle, ou le complet pour un skin à effet 3D ou des autocollants. */
    private static Maillage choisi;
    /** Un modèle est en train d'être dessiné : un autre qui serait dessiné au milieu passe par TaCZ. */
    private static boolean occupe;
@@ -153,6 +154,9 @@ public final class Maillages {
    private static Matrix4f[] posesDe = new Matrix4f[0];
    private static Matrix3f[] normalesDe = new Matrix3f[0];
    private static int[] lumieres = new int[0];
+   /** Dernier parcours passé par chaque nœud : ceux de l'image en cours sont les pièces visibles. */
+   private static int[] passages = new int[0];
+   private static int passage;
    private static final Quaternionf ROTATION = new Quaternionf();
    private static final Matrix4f DEPART = new Matrix4f();
    private static final Matrix3f DEPART_NORMALE = new Matrix3f();
@@ -180,6 +184,7 @@ public final class Maillages {
          couleur = octet(r) | octet(g) << 8 | octet(b) << 16 | octet(a) << 24;
          surcouche = superposition;
          parcourir(choisi, 0, choisi.pieces.length, pile.last().pose(), pile.last().normal(), ctx, lumiere);
+         if (DecorRender.actif()) relever(0, choisi.pieces.length);
       } catch (RuntimeException | LinkageError e) {
          // le dessin de TaCZ prend la suite ; si l'erreur vient d'une de ses fonctions, elle s'y reproduira comme avant
          abandonner(s, modele, source, type, e);
@@ -284,7 +289,7 @@ public final class Maillages {
       delegues = ((Porteur) modele).heralisz$delegues();
       MultiBufferSource.BufferSource source = Minecraft.getInstance().renderBuffers().bufferSource();
       try {
-         parLaCarte = s.carte != null && Duel.parLaCarte() && m.sous[noeud] >= SOMMETS_CARTE;
+         parLaCarte = m == s.maillage && s.carte != null && Duel.parLaCarte() && m.sous[noeud] >= SOMMETS_CARTE;
          source.endLastBatch();
          TARDIF.preparer(source, type);
          couleur = -1;
@@ -294,6 +299,7 @@ public final class Maillages {
          for (int i = 0; i < chemin.size() - 1; i++) placer(chemin.get(i), DEPART, DEPART_NORMALE);
          piece.visible = true;
          parcourir(m, noeud, m.fins[noeud], DEPART, DEPART_NORMALE, ctx, lumiere);
+         if (DecorRender.actif()) relever(noeud, m.fins[noeud]);
          dessiner(s, source, type);
       } catch (RuntimeException | LinkageError e) {
          abandonner(s, modele, source, type, e);
@@ -302,6 +308,19 @@ public final class Maillages {
       piece.visible = false;
       occupe = false;
       return true;
+   }
+
+   /** Autocollants et StatTrack : les pièces visibles et leur pose, dans l'ordre du dessin, à la place du relevé fait pièce par pièce chez TaCZ. */
+   private static void relever(int premier, int fin) {
+      Maillage m = choisi;
+      // tout est fabriqué avant d'être donné : une erreur ici laisse TaCZ relever l'arme lui-même
+      for (int k = 0; k < nbVisibles; k++) if (m.releves[visibles[k]] != null) m.releves[visibles[k]].bloc();
+      for (int i = premier; i < fin; i++) {
+         if (passages[i] != passage) continue;
+         if (m.genres[i] == Maillage.PIECE && m.pieces[i].name != null) DecorRender.onOs(m.pieces[i].name, posesDe[i], normalesDe[i]);
+         Maillage.Releve r = m.rangs[i] < 0 ? null : m.releves[m.rangs[i]];
+         if (r != null) DecorRender.onBloc(r.bloc(), posesDe[i], normalesDe[i]);
+      }
    }
 
    // ------------------------------------------------------------------ relevé du modèle qui vient d'être dessiné (CamoFx.relever)
@@ -354,10 +373,11 @@ public final class Maillages {
       EnvoiProcesseur.centres(choisi, reperes, vues);
    }
 
-   /** Modèle prêt pour ce rendu, ou null : TaCZ le dessine (réglage, pas encore mis à plat, trop petit, autocollants, abandonné...). */
+   /** Modèle prêt pour ce rendu, ou null : TaCZ le dessine (réglage, pas encore mis à plat, trop petit, abandonné...). */
    @Nullable
    private static Suivi pret(BedrockModel modele, RenderType type, ItemDisplayContext ctx) {
-      if (origine() || occupe || ctx == ItemDisplayContext.GUI || !RenderSystem.isOnRenderThread() || DecorRender.actif()
+      boolean orne = DecorRender.actif();
+      if (origine() || occupe || ctx == ItemDisplayContext.GUI || !RenderSystem.isOnRenderThread() || orne && DecorRender.photographiee()
          || !convient(type)) {
          return null;
       }
@@ -365,8 +385,8 @@ public final class Maillages {
       if (s.abandonne) {
          return null;
       }
-      Maillage m = CamoFx.effet(type) ? complet(s, modele) : s.maillage;
-      if (m == null || m.nbSommets < SOMMETS_MIN) {
+      Maillage m = orne || CamoFx.effet(type) ? complet(s, modele) : s.maillage;
+      if (m == null || m.nbSommets < SOMMETS_MIN || orne && !m.ornable) {
          return null;
       }
       choisi = m;
@@ -456,6 +476,7 @@ public final class Maillages {
    private static void parcourir(Maillage m, int premier, int fin, Matrix4f pose, Matrix3f normale, ItemDisplayContext ctx, int lumiere) {
       if (poses.length < fin) agrandir(fin);
       nbVisibles = nbSommets = 0;
+      passage++;
       int i = premier;
       while (i < fin) {
          BedrockPart p = m.pieces[i];
@@ -498,6 +519,7 @@ public final class Maillages {
          posesDe[i] = w;
          normalesDe[i] = n;
          lumieres[i] = l;
+         passages[i] = passage;
          int rang = m.rangs[i];
          if (rang >= 0) {
             EnvoiCarte.poser(rang, w, n, l);
@@ -520,6 +542,7 @@ public final class Maillages {
       posesDe = Arrays.copyOf(posesDe, t);
       normalesDe = Arrays.copyOf(normalesDe, t);
       lumieres = Arrays.copyOf(lumieres, t);
+      passages = Arrays.copyOf(passages, t);
    }
 
    /** Même pose que BedrockPart.translateAndRotateAndScale (BedrockPartMixin) et que PoseStack, sans pile. */

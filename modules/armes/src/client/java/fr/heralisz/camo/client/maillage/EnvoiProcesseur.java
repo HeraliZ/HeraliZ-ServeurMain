@@ -160,7 +160,7 @@ final class EnvoiProcesseur {
          }
          int q = m.debuts[r] / 4 * Maillage.PAR_FACE, fin = q + m.nombres[r] / 4 * Maillage.PAR_FACE;
          for (; q < fin; q += Maillage.PAR_FACE) {
-            if (signe * (f[q] * ex + f[q + 1] * ey + f[q + 2] * ez + f[q + 3]) < DERRIERE) continue;
+            if (f[q + 3] == Maillage.SANS_SURFACE || signe * (f[q] * ex + f[q + 1] * ey + f[q + 2] * ez + f[q + 3]) < DERRIERE) continue;
             float px = f[q + 4], py = f[q + 5], pz = f[q + 6];
             int n = octet(n00 * px + n10 * py + n20 * pz) | octet(n01 * px + n11 * py + n21 * pz) << 8 | octet(n02 * px + n12 * py + n22 * pz) << 16;
             int c = peau == null ? 0 : faces[q / Maillage.PAR_FACE] * 8;
