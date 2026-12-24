@@ -8,6 +8,9 @@
   "heraliz_decors:litiere",
   "heraliz_decors:couche_litiere",
   "heraliz_decors:mousse_sol",
-  "heraliz_decors:couche_mousse"
+  "heraliz_decors:couche_mousse",
+  "heraliz_decors:couche_touffe",
+  "heraliz_decors:neige_escalier",
+  "heraliz_decors:neige_dalle"
  ]
 }

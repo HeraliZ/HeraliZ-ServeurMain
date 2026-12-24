@@ -6,6 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.StairBlock;
@@ -43,8 +44,11 @@ final class BlocsConstruction {
         cube("pierre_seche", MapColor.SAND, SoundType.STONE, 1.8f);
         cube("brique_claire", MapColor.TERRACOTTA_WHITE, SoundType.STONE, 1.6f);
         // sols envahis et sols de forêt
-        cube("litiere", MapColor.PODZOL, SoundType.ROOTED_DIRT, 0.6f);
-        cube("mousse_sol", MapColor.COLOR_GREEN, SoundType.MOSS, 0.5f);
+        Blocs.bloc("litiere", () -> new Sol(prop(MapColor.PODZOL, SoundType.ROOTED_DIRT, 0.6f)));
+        Blocs.bloc("mousse_sol", () -> new Sol(prop(MapColor.COLOR_GREEN, SoundType.MOSS, 0.5f)));
+        // toits enneigés (Belcourt, arctique) : escalier et dalle du bloc de neige de Minecraft
+        Blocs.bloc("neige_escalier", () -> new StairBlock(Blocks.SNOW_BLOCK::defaultBlockState, prop(MapColor.SNOW, SoundType.SNOW, 0.4f)));
+        Blocs.bloc("neige_dalle", () -> new SlabBlock(prop(MapColor.SNOW, SoundType.SNOW, 0.4f)));
         cube("bitume_fissure", MapColor.COLOR_BLACK, SoundType.STONE, 1.8f);
         cube("trottoir_envahi", MapColor.STONE, SoundType.STONE, 1.8f);
         // intérieurs : carrelages, sols souples, moquettes, parquets
@@ -84,6 +88,18 @@ final class BlocsConstruction {
 
     private static RegistryObject<Block> cube(String nom, MapColor c, SoundType son, float durete) {
         return Blocs.bloc(nom, () -> new Block(prop(c, son, durete)));
+    }
+
+    /** Sol de forêt : pas d'ombre de coin autour de lui, comme les couches de sol ({@link fr.heraliz.decors.bloc.Couche}) : une pente reste d'un seul tenant. */
+    private static final class Sol extends Block {
+        Sol(BlockBehaviour.Properties p) {
+            super(p);
+        }
+
+        @Override
+        public float getShadeBrightness(BlockState s, BlockGetter l, BlockPos p) {
+            return 1.0f;
+        }
     }
 
     /** Couverture de toit : bloc plein, escalier et dalle, dans la même matière. */

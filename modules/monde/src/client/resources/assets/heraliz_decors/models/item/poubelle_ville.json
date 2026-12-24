@@ -1,0 +1,124 @@
+{
+ "parent": "heraliz_decors:block/rue2/poubelle_ville",
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
+   ],
+   "translation": [
+    -0.053,
+    0.951,
+    0.016
+   ],
+   "scale": [
+    0.799,
+    0.799,
+    0.799
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -0.134,
+    0.942,
+    -0.042
+   ],
+   "scale": [
+    0.426,
+    0.426,
+    0.426
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0.268,
+    -0.117,
+    0.084
+   ],
+   "scale": [
+    0.852,
+    0.852,
+    0.852
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    0.002,
+    2.13,
+    0.062
+   ],
+   "scale": [
+    0.488,
+    0.488,
+    0.488
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    0.002,
+    2.13,
+    0.062
+   ],
+   "scale": [
+    0.488,
+    0.488,
+    0.488
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.002,
+    1.919,
+    0.089
+   ],
+   "scale": [
+    0.587,
+    0.587,
+    0.587
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.002,
+    1.919,
+    0.089
+   ],
+   "scale": [
+    0.587,
+    0.587,
+    0.587
+   ]
+  }
+ }
+}

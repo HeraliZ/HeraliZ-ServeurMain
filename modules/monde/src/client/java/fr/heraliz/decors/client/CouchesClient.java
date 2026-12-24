@@ -15,6 +15,6 @@ public final class CouchesClient {
 
     @SubscribeEvent
     public static void objets(RegisterColorHandlersEvent.Item e) {
-        e.register((pile, i) -> GrassColor.get(0.5, 1.0), BlocsCouches.HERBE.get());
+        e.register((pile, i) -> GrassColor.get(0.5, 1.0), BlocsCouches.HERBE.get(), BlocsCouches.TOUFFE.get());
     }
 }

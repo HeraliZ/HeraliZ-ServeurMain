@@ -1,0 +1,124 @@
+{
+ "parent": "heraliz_decors:block/rue2/glissiere_pliee",
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
+   ],
+   "translation": [
+    0.542,
+    0.306,
+    5.085
+   ],
+   "scale": [
+    0.961,
+    0.961,
+    0.961
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0.0,
+    2.088,
+    2.502
+   ],
+   "scale": [
+    0.45,
+    0.45,
+    0.45
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0.0,
+    2.176,
+    -5.004
+   ],
+   "scale": [
+    0.9,
+    0.9,
+    0.9
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    1.028,
+    2.829,
+    2.299
+   ],
+   "scale": [
+    0.536,
+    0.536,
+    0.536
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    1.028,
+    2.829,
+    2.299
+   ],
+   "scale": [
+    0.536,
+    0.536,
+    0.536
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    1.159,
+    3.46,
+    2.375
+   ],
+   "scale": [
+    0.604,
+    0.604,
+    0.604
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    1.159,
+    3.46,
+    2.375
+   ],
+   "scale": [
+    0.604,
+    0.604,
+    0.604
+   ]
+  }
+ }
+}

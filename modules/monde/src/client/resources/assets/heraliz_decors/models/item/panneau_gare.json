@@ -1,0 +1,124 @@
+{
+ "parent": "heraliz_decors:block/rue2/panneau_gare",
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
+   ],
+   "translation": [
+    -0.036,
+    -3.764,
+    -0.575
+   ],
+   "scale": [
+    0.515,
+    0.515,
+    0.515
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -0.144,
+    -0.71,
+    0.47
+   ],
+   "scale": [
+    0.235,
+    0.235,
+    0.235
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0.288,
+    -3.42,
+    -0.94
+   ],
+   "scale": [
+    0.47,
+    0.47,
+    0.47
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    0.048,
+    -0.128,
+    0.16
+   ],
+   "scale": [
+    0.288,
+    0.288,
+    0.288
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    0.048,
+    -0.128,
+    0.16
+   ],
+   "scale": [
+    0.288,
+    0.288,
+    0.288
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.054,
+    -0.356,
+    0.598
+   ],
+   "scale": [
+    0.324,
+    0.324,
+    0.324
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.054,
+    -0.356,
+    0.598
+   ],
+   "scale": [
+    0.324,
+    0.324,
+    0.324
+   ]
+  }
+ }
+}

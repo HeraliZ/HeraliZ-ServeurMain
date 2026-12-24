@@ -1,0 +1,124 @@
+{
+ "parent": "heraliz_decors:block/rue2/grille_egout",
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
+   ],
+   "translation": [
+    1.207,
+    5.336,
+    4.489
+   ],
+   "scale": [
+    0.876,
+    0.876,
+    0.876
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0.0,
+    4.934,
+    1.337
+   ],
+   "scale": [
+    0.514,
+    0.514,
+    0.514
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0.0,
+    7.869,
+    -2.674
+   ],
+   "scale": [
+    1.029,
+    1.029,
+    1.029
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    0.953,
+    5.741,
+    1.628
+   ],
+   "scale": [
+    0.519,
+    0.519,
+    0.519
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    0.953,
+    5.741,
+    1.628
+   ],
+   "scale": [
+    0.519,
+    0.519,
+    0.519
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    1.075,
+    6.472,
+    1.075
+   ],
+   "scale": [
+    0.585,
+    0.585,
+    0.585
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    1.075,
+    6.472,
+    1.075
+   ],
+   "scale": [
+    0.585,
+    0.585,
+    0.585
+   ]
+  }
+ }
+}

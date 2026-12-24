@@ -43,9 +43,46 @@ COUCHES = {
 }
 
 
+# plante posée sur une couche : (textures, teinte du biome) ; images déjà dans le jeu
+PLANTES = {"herbe": (["grass", "grass2", "grass3", "grass4"], 1), "fougere": (["fern"], 1), "fleur_jaune": (["dandelion"], 0), "fleur_blanche": (["oxeye_daisy"], 0)}
+TOUFFE = ("Couche de sol avec une plante", "Ground layer with a plant", "Слой почвы с растением")
+
+
 def ecrire(f, o):
     f.parent.mkdir(parents=True, exist_ok=True)
     f.write_text(json.dumps(o, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+
+
+def croix(y, teinte, cx=8.0, cz=8.0):
+    """Deux plans croisés, comme l'herbe de Minecraft, le pied à la hauteur y."""
+    face = lambda: dict(uv=[0, 0, 16, 16], texture="#cross", **({"tintindex": 0} if teinte else {}))  # noqa: E731
+    t = {"origin": [cx, 8, cz], "axis": "y", "angle": 45, "rescale": True}
+    return [{"from": [cx - 7.2, y, cz], "to": [cx + 7.2, y + 16, cz], "shade": False, "rotation": t, "faces": {"north": face(), "south": face()}},
+            {"from": [cx, y, cz - 7.2], "to": [cx, y + 16, cz + 7.2], "shade": False, "rotation": t, "faces": {"west": face(), "east": face()}}]
+
+
+def touffes():
+    """couche_touffe[niveau, sol, plante] : la couche d'herbe ou de feuilles mortes au même niveau, et une plante dessus ; deux plans, aucune image."""
+    parts, X = [], "heraliz_decors:block/couche/"
+    tete = {"parent": "minecraft:block/block", "ambientocclusion": False, "render_type": "minecraft:cutout_mipped"}
+    for n in range(1, 9):
+        for s in ("herbe", "litiere"):
+            l = json.loads((A / ("blockstates/couche_%s.json" % s)).read_text(encoding="utf-8"))["variants"]["niveau=%d" % n]
+            parts.append({"when": {"niveau": str(n), "sol": s}, "apply": l})
+        for teinte in (0, 1):
+            ecrire(A / ("models/block/couche/gabarit_plante_%s%d.json" % ("teinte_" if teinte else "", n)),
+                   {**tete, "textures": {"particle": "#cross"}, "elements": croix(2 * n, teinte, *((7.0, 9.0) if teinte else (8.0, 8.0)))})
+        for p, (images, teinte) in PLANTES.items():
+            l = []
+            for k, t in enumerate(images):
+                m = "plante_%s_%d%s" % (p, n, "" if k == 0 else "_%d" % (k + 1))
+                ecrire(A / ("models/block/couche/%s.json" % m), {"parent": X + "gabarit_plante_%s%d" % ("teinte_" if teinte else "", n), "textures": {"cross": M + t}})
+                l += [dict(model=X + m, **({"y": y} if y else {})) for y in (0, 90, 180, 270)]           # décalée du centre : quatre places possibles
+            parts.append({"when": {"niveau": str(n), "plante": p}, "apply": l})
+    ecrire(A / "blockstates/couche_touffe.json", {"multipart": parts})
+    f = lambda uv: dict(uv=uv, texture="#t", tintindex=0)  # noqa: E731
+    boite = {"from": [0, 0, 0], "to": [16, 4, 16], "faces": {"up": f([0, 0, 16, 16]), "down": f([0, 0, 16, 16]), **{c: f([0, 12, 16, 16]) for c in ("north", "south", "west", "east")}}}
+    ecrire(A / "models/item/couche_touffe.json", {**tete, "textures": {"particle": "#t", "t": M + "grass_block_top", "cross": M + "grass"}, "elements": [boite] + croix(4, 1)})
 
 
 def main():
@@ -74,11 +111,13 @@ def main():
             etats["niveau=%d" % n] = l if len(l) > 1 else l[0]
         ecrire(A / ("blockstates/couche_%s.json" % nom), {"variants": etats})
         ecrire(A / ("models/item/couche_%s.json" % nom), {"parent": "heraliz_decors:block/couche/%s_2" % nom})
-    for langue, i in (("fr_fr", 2), ("en_us", 3), ("ru_ru", 4)):
+    touffes()
+    textes = {**{n: c[2:] for n, c in COUCHES.items()}, "touffe": TOUFFE}
+    for langue, i in (("fr_fr", 0), ("en_us", 1), ("ru_ru", 2)):
         f = A / ("lang/%s.json" % langue)
         s = f.read_bytes().decode("utf-8")
         o = json.loads(s)
-        manque = [(("block.heraliz_decors.couche_" + n), c[i]) for n, c in COUCHES.items() if o.get("block.heraliz_decors.couche_" + n) != c[i]]
+        manque = [(("block.heraliz_decors.couche_" + n), c[i]) for n, c in textes.items() if o.get("block.heraliz_decors.couche_" + n) != c[i]]
         if any(k in o for k, _ in manque):
             raise SystemExit("texte changé à la main dans %s : corriger ici d'abord" % f.name)
         if manque:

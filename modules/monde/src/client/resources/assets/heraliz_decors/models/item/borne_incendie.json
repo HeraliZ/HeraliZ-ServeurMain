@@ -1,0 +1,124 @@
+{
+ "parent": "heraliz_decors:block/rue2/borne_incendie",
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
+   ],
+   "translation": [
+    -0.227,
+    1.084,
+    -0.028
+   ],
+   "scale": [
+    0.94,
+    0.94,
+    0.94
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -0.13,
+    1.255,
+    -0.233
+   ],
+   "scale": [
+    0.464,
+    0.464,
+    0.464
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0.259,
+    0.51,
+    0.465
+   ],
+   "scale": [
+    0.927,
+    0.927,
+    0.927
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    -0.36,
+    2.394,
+    -0.033
+   ],
+   "scale": [
+    0.555,
+    0.555,
+    0.555
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    -0.36,
+    2.394,
+    -0.033
+   ],
+   "scale": [
+    0.555,
+    0.555,
+    0.555
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -0.415,
+    2.352,
+    -0.1
+   ],
+   "scale": [
+    0.639,
+    0.639,
+    0.639
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -0.415,
+    2.352,
+    -0.1
+   ],
+   "scale": [
+    0.639,
+    0.639,
+    0.639
+   ]
+  }
+ }
+}

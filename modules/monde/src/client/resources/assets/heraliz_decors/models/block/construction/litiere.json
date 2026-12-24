@@ -1,5 +1,5 @@
 {
- "parent": "minecraft:block/cube_bottom_top",
+ "parent": "heraliz_decors:block/construction/gabarit_sol",
  "textures": {
   "top": "heraliz_decors:block/construction/litiere",
   "side": "heraliz_decors:block/construction/litiere_cote",

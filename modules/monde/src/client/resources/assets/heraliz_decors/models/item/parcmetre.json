@@ -1,0 +1,124 @@
+{
+ "parent": "heraliz_decors:block/rue2/parcmetre",
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
+   ],
+   "translation": [
+    0.835,
+    -3.206,
+    -1.645
+   ],
+   "scale": [
+    0.517,
+    0.517,
+    0.517
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0.334,
+    -0.651,
+    0.1
+   ],
+   "scale": [
+    0.238,
+    0.238,
+    0.238
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    -0.668,
+    -3.302,
+    -0.201
+   ],
+   "scale": [
+    0.475,
+    0.475,
+    0.475
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    0.478,
+    0.053,
+    -0.55
+   ],
+   "scale": [
+    0.291,
+    0.291,
+    0.291
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    0.478,
+    0.053,
+    -0.55
+   ],
+   "scale": [
+    0.291,
+    0.291,
+    0.291
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.538,
+    -0.275,
+    -0.227
+   ],
+   "scale": [
+    0.327,
+    0.327,
+    0.327
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.538,
+    -0.275,
+    -0.227
+   ],
+   "scale": [
+    0.327,
+    0.327,
+    0.327
+   ]
+  }
+ }
+}

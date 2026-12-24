@@ -1,0 +1,124 @@
+{
+ "parent": "heraliz_decors:block/rue2/abribus",
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
+   ],
+   "translation": [
+    -3.858,
+    -4.38,
+    0.807
+   ],
+   "scale": [
+    0.287,
+    0.287,
+    0.287
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -2.4,
+    -0.875,
+    0.03
+   ],
+   "scale": [
+    0.15,
+    0.15,
+    0.15
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    4.8,
+    -3.75,
+    -0.06
+   ],
+   "scale": [
+    0.3,
+    0.3,
+    0.3
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    -2.053,
+    -0.655,
+    1.674
+   ],
+   "scale": [
+    0.184,
+    0.184,
+    0.184
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    -2.053,
+    -0.655,
+    1.674
+   ],
+   "scale": [
+    0.184,
+    0.184,
+    0.184
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -2.464,
+    -0.757,
+    2.527
+   ],
+   "scale": [
+    0.221,
+    0.221,
+    0.221
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -2.464,
+    -0.757,
+    2.527
+   ],
+   "scale": [
+    0.221,
+    0.221,
+    0.221
+   ]
+  }
+ }
+}

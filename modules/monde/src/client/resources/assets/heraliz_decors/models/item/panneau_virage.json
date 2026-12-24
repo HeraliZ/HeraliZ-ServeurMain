@@ -1,0 +1,124 @@
+{
+ "parent": "heraliz_decors:block/rue2/panneau_virage",
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
+   ],
+   "translation": [
+    0.063,
+    -3.953,
+    -0.32
+   ],
+   "scale": [
+    0.496,
+    0.496,
+    0.496
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -0.293,
+    -0.719,
+    0.526
+   ],
+   "scale": [
+    0.232,
+    0.232,
+    0.232
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0.587,
+    -3.438,
+    -1.052
+   ],
+   "scale": [
+    0.463,
+    0.463,
+    0.463
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    0.2,
+    -0.192,
+    0.333
+   ],
+   "scale": [
+    0.283,
+    0.283,
+    0.283
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    0.2,
+    -0.192,
+    0.333
+   ],
+   "scale": [
+    0.283,
+    0.283,
+    0.283
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.226,
+    -0.368,
+    0.798
+   ],
+   "scale": [
+    0.319,
+    0.319,
+    0.319
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.226,
+    -0.368,
+    0.798
+   ],
+   "scale": [
+    0.319,
+    0.319,
+    0.319
+   ]
+  }
+ }
+}

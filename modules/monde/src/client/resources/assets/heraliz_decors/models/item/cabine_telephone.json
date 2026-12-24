@@ -1,0 +1,124 @@
+{
+ "parent": "heraliz_decors:block/rue2/cabine_telephone",
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
+   ],
+   "translation": [
+    0.0,
+    -3.886,
+    -1.75
+   ],
+   "scale": [
+    0.324,
+    0.324,
+    0.324
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0.0,
+    -1.248,
+    0.0
+   ],
+   "scale": [
+    0.169,
+    0.169,
+    0.169
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0.0,
+    -4.496,
+    0.0
+   ],
+   "scale": [
+    0.338,
+    0.338,
+    0.338
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    0.0,
+    -0.534,
+    -0.449
+   ],
+   "scale": [
+    0.194,
+    0.194,
+    0.194
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    0.0,
+    -0.534,
+    -0.449
+   ],
+   "scale": [
+    0.194,
+    0.194,
+    0.194
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.0,
+    -1.097,
+    0.0
+   ],
+   "scale": [
+    0.233,
+    0.233,
+    0.233
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.0,
+    -1.097,
+    0.0
+   ],
+   "scale": [
+    0.233,
+    0.233,
+    0.233
+   ]
+  }
+ }
+}

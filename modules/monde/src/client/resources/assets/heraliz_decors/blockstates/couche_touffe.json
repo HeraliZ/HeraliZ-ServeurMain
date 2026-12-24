@@ -1,0 +1,1828 @@
+{
+ "multipart": [
+  {
+   "when": {
+    "niveau": "1",
+    "sol": "herbe"
+   },
+   "apply": [
+    {
+     "model": "heraliz_decors:block/couche/herbe_1"
+    },
+    {
+     "model": "heraliz_decors:block/couche/herbe_1",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/herbe_1",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/herbe_1",
+     "y": 270
+    },
+    {
+     "model": "heraliz_decors:block/couche/herbe_1_2"
+    },
+    {
+     "model": "heraliz_decors:block/couche/herbe_1_2",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/herbe_1_2",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/herbe_1_2",
+     "y": 270
+    }
+   ]
+  },
+  {
+   "when": {
+    "niveau": "1",
+    "sol": "litiere"
+   },
+   "apply": [
+    {
+     "model": "heraliz_decors:block/couche/litiere_1"
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_1",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_1",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_1",
+     "y": 270
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_1_2"
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_1_2",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_1_2",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_1_2",
+     "y": 270
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_1_3"
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_1_3",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_1_3",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_1_3",
+     "y": 270
+    }
+   ]
+  },
+  {
+   "when": {
+    "niveau": "1",
+    "plante": "herbe"
+   },
+   "apply": [
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_1"
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_1",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_1",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_1",
+     "y": 270
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_1_2"
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_1_2",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_1_2",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_1_2",
+     "y": 270
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_1_3"
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_1_3",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_1_3",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_1_3",
+     "y": 270
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_1_4"
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_1_4",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_1_4",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_1_4",
+     "y": 270
+    }
+   ]
+  },
+  {
+   "when": {
+    "niveau": "1",
+    "plante": "fougere"
+   },
+   "apply": [
+    {
+     "model": "heraliz_decors:block/couche/plante_fougere_1"
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_fougere_1",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_fougere_1",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_fougere_1",
+     "y": 270
+    }
+   ]
+  },
+  {
+   "when": {
+    "niveau": "1",
+    "plante": "fleur_jaune"
+   },
+   "apply": [
+    {
+     "model": "heraliz_decors:block/couche/plante_fleur_jaune_1"
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_fleur_jaune_1",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_fleur_jaune_1",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_fleur_jaune_1",
+     "y": 270
+    }
+   ]
+  },
+  {
+   "when": {
+    "niveau": "1",
+    "plante": "fleur_blanche"
+   },
+   "apply": [
+    {
+     "model": "heraliz_decors:block/couche/plante_fleur_blanche_1"
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_fleur_blanche_1",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_fleur_blanche_1",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_fleur_blanche_1",
+     "y": 270
+    }
+   ]
+  },
+  {
+   "when": {
+    "niveau": "2",
+    "sol": "herbe"
+   },
+   "apply": [
+    {
+     "model": "heraliz_decors:block/couche/herbe_2"
+    },
+    {
+     "model": "heraliz_decors:block/couche/herbe_2",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/herbe_2",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/herbe_2",
+     "y": 270
+    },
+    {
+     "model": "heraliz_decors:block/couche/herbe_2_2"
+    },
+    {
+     "model": "heraliz_decors:block/couche/herbe_2_2",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/herbe_2_2",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/herbe_2_2",
+     "y": 270
+    }
+   ]
+  },
+  {
+   "when": {
+    "niveau": "2",
+    "sol": "litiere"
+   },
+   "apply": [
+    {
+     "model": "heraliz_decors:block/couche/litiere_2"
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_2",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_2",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_2",
+     "y": 270
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_2_2"
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_2_2",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_2_2",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_2_2",
+     "y": 270
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_2_3"
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_2_3",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_2_3",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_2_3",
+     "y": 270
+    }
+   ]
+  },
+  {
+   "when": {
+    "niveau": "2",
+    "plante": "herbe"
+   },
+   "apply": [
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_2"
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_2",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_2",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_2",
+     "y": 270
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_2_2"
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_2_2",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_2_2",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_2_2",
+     "y": 270
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_2_3"
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_2_3",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_2_3",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_2_3",
+     "y": 270
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_2_4"
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_2_4",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_2_4",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_2_4",
+     "y": 270
+    }
+   ]
+  },
+  {
+   "when": {
+    "niveau": "2",
+    "plante": "fougere"
+   },
+   "apply": [
+    {
+     "model": "heraliz_decors:block/couche/plante_fougere_2"
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_fougere_2",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_fougere_2",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_fougere_2",
+     "y": 270
+    }
+   ]
+  },
+  {
+   "when": {
+    "niveau": "2",
+    "plante": "fleur_jaune"
+   },
+   "apply": [
+    {
+     "model": "heraliz_decors:block/couche/plante_fleur_jaune_2"
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_fleur_jaune_2",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_fleur_jaune_2",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_fleur_jaune_2",
+     "y": 270
+    }
+   ]
+  },
+  {
+   "when": {
+    "niveau": "2",
+    "plante": "fleur_blanche"
+   },
+   "apply": [
+    {
+     "model": "heraliz_decors:block/couche/plante_fleur_blanche_2"
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_fleur_blanche_2",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_fleur_blanche_2",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_fleur_blanche_2",
+     "y": 270
+    }
+   ]
+  },
+  {
+   "when": {
+    "niveau": "3",
+    "sol": "herbe"
+   },
+   "apply": [
+    {
+     "model": "heraliz_decors:block/couche/herbe_3"
+    },
+    {
+     "model": "heraliz_decors:block/couche/herbe_3",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/herbe_3",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/herbe_3",
+     "y": 270
+    },
+    {
+     "model": "heraliz_decors:block/couche/herbe_3_2"
+    },
+    {
+     "model": "heraliz_decors:block/couche/herbe_3_2",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/herbe_3_2",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/herbe_3_2",
+     "y": 270
+    }
+   ]
+  },
+  {
+   "when": {
+    "niveau": "3",
+    "sol": "litiere"
+   },
+   "apply": [
+    {
+     "model": "heraliz_decors:block/couche/litiere_3"
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_3",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_3",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_3",
+     "y": 270
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_3_2"
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_3_2",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_3_2",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_3_2",
+     "y": 270
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_3_3"
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_3_3",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_3_3",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_3_3",
+     "y": 270
+    }
+   ]
+  },
+  {
+   "when": {
+    "niveau": "3",
+    "plante": "herbe"
+   },
+   "apply": [
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_3"
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_3",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_3",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_3",
+     "y": 270
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_3_2"
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_3_2",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_3_2",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_3_2",
+     "y": 270
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_3_3"
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_3_3",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_3_3",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_3_3",
+     "y": 270
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_3_4"
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_3_4",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_3_4",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_3_4",
+     "y": 270
+    }
+   ]
+  },
+  {
+   "when": {
+    "niveau": "3",
+    "plante": "fougere"
+   },
+   "apply": [
+    {
+     "model": "heraliz_decors:block/couche/plante_fougere_3"
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_fougere_3",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_fougere_3",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_fougere_3",
+     "y": 270
+    }
+   ]
+  },
+  {
+   "when": {
+    "niveau": "3",
+    "plante": "fleur_jaune"
+   },
+   "apply": [
+    {
+     "model": "heraliz_decors:block/couche/plante_fleur_jaune_3"
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_fleur_jaune_3",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_fleur_jaune_3",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_fleur_jaune_3",
+     "y": 270
+    }
+   ]
+  },
+  {
+   "when": {
+    "niveau": "3",
+    "plante": "fleur_blanche"
+   },
+   "apply": [
+    {
+     "model": "heraliz_decors:block/couche/plante_fleur_blanche_3"
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_fleur_blanche_3",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_fleur_blanche_3",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_fleur_blanche_3",
+     "y": 270
+    }
+   ]
+  },
+  {
+   "when": {
+    "niveau": "4",
+    "sol": "herbe"
+   },
+   "apply": [
+    {
+     "model": "heraliz_decors:block/couche/herbe_4"
+    },
+    {
+     "model": "heraliz_decors:block/couche/herbe_4",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/herbe_4",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/herbe_4",
+     "y": 270
+    },
+    {
+     "model": "heraliz_decors:block/couche/herbe_4_2"
+    },
+    {
+     "model": "heraliz_decors:block/couche/herbe_4_2",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/herbe_4_2",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/herbe_4_2",
+     "y": 270
+    }
+   ]
+  },
+  {
+   "when": {
+    "niveau": "4",
+    "sol": "litiere"
+   },
+   "apply": [
+    {
+     "model": "heraliz_decors:block/couche/litiere_4"
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_4",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_4",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_4",
+     "y": 270
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_4_2"
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_4_2",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_4_2",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_4_2",
+     "y": 270
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_4_3"
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_4_3",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_4_3",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_4_3",
+     "y": 270
+    }
+   ]
+  },
+  {
+   "when": {
+    "niveau": "4",
+    "plante": "herbe"
+   },
+   "apply": [
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_4"
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_4",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_4",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_4",
+     "y": 270
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_4_2"
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_4_2",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_4_2",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_4_2",
+     "y": 270
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_4_3"
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_4_3",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_4_3",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_4_3",
+     "y": 270
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_4_4"
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_4_4",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_4_4",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_4_4",
+     "y": 270
+    }
+   ]
+  },
+  {
+   "when": {
+    "niveau": "4",
+    "plante": "fougere"
+   },
+   "apply": [
+    {
+     "model": "heraliz_decors:block/couche/plante_fougere_4"
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_fougere_4",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_fougere_4",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_fougere_4",
+     "y": 270
+    }
+   ]
+  },
+  {
+   "when": {
+    "niveau": "4",
+    "plante": "fleur_jaune"
+   },
+   "apply": [
+    {
+     "model": "heraliz_decors:block/couche/plante_fleur_jaune_4"
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_fleur_jaune_4",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_fleur_jaune_4",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_fleur_jaune_4",
+     "y": 270
+    }
+   ]
+  },
+  {
+   "when": {
+    "niveau": "4",
+    "plante": "fleur_blanche"
+   },
+   "apply": [
+    {
+     "model": "heraliz_decors:block/couche/plante_fleur_blanche_4"
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_fleur_blanche_4",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_fleur_blanche_4",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_fleur_blanche_4",
+     "y": 270
+    }
+   ]
+  },
+  {
+   "when": {
+    "niveau": "5",
+    "sol": "herbe"
+   },
+   "apply": [
+    {
+     "model": "heraliz_decors:block/couche/herbe_5"
+    },
+    {
+     "model": "heraliz_decors:block/couche/herbe_5",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/herbe_5",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/herbe_5",
+     "y": 270
+    },
+    {
+     "model": "heraliz_decors:block/couche/herbe_5_2"
+    },
+    {
+     "model": "heraliz_decors:block/couche/herbe_5_2",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/herbe_5_2",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/herbe_5_2",
+     "y": 270
+    }
+   ]
+  },
+  {
+   "when": {
+    "niveau": "5",
+    "sol": "litiere"
+   },
+   "apply": [
+    {
+     "model": "heraliz_decors:block/couche/litiere_5"
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_5",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_5",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_5",
+     "y": 270
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_5_2"
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_5_2",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_5_2",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_5_2",
+     "y": 270
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_5_3"
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_5_3",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_5_3",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_5_3",
+     "y": 270
+    }
+   ]
+  },
+  {
+   "when": {
+    "niveau": "5",
+    "plante": "herbe"
+   },
+   "apply": [
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_5"
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_5",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_5",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_5",
+     "y": 270
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_5_2"
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_5_2",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_5_2",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_5_2",
+     "y": 270
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_5_3"
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_5_3",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_5_3",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_5_3",
+     "y": 270
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_5_4"
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_5_4",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_5_4",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_5_4",
+     "y": 270
+    }
+   ]
+  },
+  {
+   "when": {
+    "niveau": "5",
+    "plante": "fougere"
+   },
+   "apply": [
+    {
+     "model": "heraliz_decors:block/couche/plante_fougere_5"
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_fougere_5",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_fougere_5",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_fougere_5",
+     "y": 270
+    }
+   ]
+  },
+  {
+   "when": {
+    "niveau": "5",
+    "plante": "fleur_jaune"
+   },
+   "apply": [
+    {
+     "model": "heraliz_decors:block/couche/plante_fleur_jaune_5"
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_fleur_jaune_5",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_fleur_jaune_5",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_fleur_jaune_5",
+     "y": 270
+    }
+   ]
+  },
+  {
+   "when": {
+    "niveau": "5",
+    "plante": "fleur_blanche"
+   },
+   "apply": [
+    {
+     "model": "heraliz_decors:block/couche/plante_fleur_blanche_5"
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_fleur_blanche_5",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_fleur_blanche_5",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_fleur_blanche_5",
+     "y": 270
+    }
+   ]
+  },
+  {
+   "when": {
+    "niveau": "6",
+    "sol": "herbe"
+   },
+   "apply": [
+    {
+     "model": "heraliz_decors:block/couche/herbe_6"
+    },
+    {
+     "model": "heraliz_decors:block/couche/herbe_6",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/herbe_6",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/herbe_6",
+     "y": 270
+    },
+    {
+     "model": "heraliz_decors:block/couche/herbe_6_2"
+    },
+    {
+     "model": "heraliz_decors:block/couche/herbe_6_2",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/herbe_6_2",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/herbe_6_2",
+     "y": 270
+    }
+   ]
+  },
+  {
+   "when": {
+    "niveau": "6",
+    "sol": "litiere"
+   },
+   "apply": [
+    {
+     "model": "heraliz_decors:block/couche/litiere_6"
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_6",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_6",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_6",
+     "y": 270
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_6_2"
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_6_2",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_6_2",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_6_2",
+     "y": 270
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_6_3"
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_6_3",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_6_3",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_6_3",
+     "y": 270
+    }
+   ]
+  },
+  {
+   "when": {
+    "niveau": "6",
+    "plante": "herbe"
+   },
+   "apply": [
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_6"
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_6",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_6",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_6",
+     "y": 270
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_6_2"
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_6_2",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_6_2",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_6_2",
+     "y": 270
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_6_3"
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_6_3",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_6_3",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_6_3",
+     "y": 270
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_6_4"
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_6_4",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_6_4",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_6_4",
+     "y": 270
+    }
+   ]
+  },
+  {
+   "when": {
+    "niveau": "6",
+    "plante": "fougere"
+   },
+   "apply": [
+    {
+     "model": "heraliz_decors:block/couche/plante_fougere_6"
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_fougere_6",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_fougere_6",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_fougere_6",
+     "y": 270
+    }
+   ]
+  },
+  {
+   "when": {
+    "niveau": "6",
+    "plante": "fleur_jaune"
+   },
+   "apply": [
+    {
+     "model": "heraliz_decors:block/couche/plante_fleur_jaune_6"
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_fleur_jaune_6",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_fleur_jaune_6",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_fleur_jaune_6",
+     "y": 270
+    }
+   ]
+  },
+  {
+   "when": {
+    "niveau": "6",
+    "plante": "fleur_blanche"
+   },
+   "apply": [
+    {
+     "model": "heraliz_decors:block/couche/plante_fleur_blanche_6"
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_fleur_blanche_6",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_fleur_blanche_6",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_fleur_blanche_6",
+     "y": 270
+    }
+   ]
+  },
+  {
+   "when": {
+    "niveau": "7",
+    "sol": "herbe"
+   },
+   "apply": [
+    {
+     "model": "heraliz_decors:block/couche/herbe_7"
+    },
+    {
+     "model": "heraliz_decors:block/couche/herbe_7",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/herbe_7",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/herbe_7",
+     "y": 270
+    },
+    {
+     "model": "heraliz_decors:block/couche/herbe_7_2"
+    },
+    {
+     "model": "heraliz_decors:block/couche/herbe_7_2",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/herbe_7_2",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/herbe_7_2",
+     "y": 270
+    }
+   ]
+  },
+  {
+   "when": {
+    "niveau": "7",
+    "sol": "litiere"
+   },
+   "apply": [
+    {
+     "model": "heraliz_decors:block/couche/litiere_7"
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_7",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_7",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_7",
+     "y": 270
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_7_2"
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_7_2",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_7_2",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_7_2",
+     "y": 270
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_7_3"
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_7_3",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_7_3",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_7_3",
+     "y": 270
+    }
+   ]
+  },
+  {
+   "when": {
+    "niveau": "7",
+    "plante": "herbe"
+   },
+   "apply": [
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_7"
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_7",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_7",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_7",
+     "y": 270
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_7_2"
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_7_2",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_7_2",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_7_2",
+     "y": 270
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_7_3"
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_7_3",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_7_3",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_7_3",
+     "y": 270
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_7_4"
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_7_4",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_7_4",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_7_4",
+     "y": 270
+    }
+   ]
+  },
+  {
+   "when": {
+    "niveau": "7",
+    "plante": "fougere"
+   },
+   "apply": [
+    {
+     "model": "heraliz_decors:block/couche/plante_fougere_7"
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_fougere_7",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_fougere_7",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_fougere_7",
+     "y": 270
+    }
+   ]
+  },
+  {
+   "when": {
+    "niveau": "7",
+    "plante": "fleur_jaune"
+   },
+   "apply": [
+    {
+     "model": "heraliz_decors:block/couche/plante_fleur_jaune_7"
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_fleur_jaune_7",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_fleur_jaune_7",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_fleur_jaune_7",
+     "y": 270
+    }
+   ]
+  },
+  {
+   "when": {
+    "niveau": "7",
+    "plante": "fleur_blanche"
+   },
+   "apply": [
+    {
+     "model": "heraliz_decors:block/couche/plante_fleur_blanche_7"
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_fleur_blanche_7",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_fleur_blanche_7",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_fleur_blanche_7",
+     "y": 270
+    }
+   ]
+  },
+  {
+   "when": {
+    "niveau": "8",
+    "sol": "herbe"
+   },
+   "apply": [
+    {
+     "model": "heraliz_decors:block/couche/herbe_8"
+    },
+    {
+     "model": "heraliz_decors:block/couche/herbe_8",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/herbe_8",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/herbe_8",
+     "y": 270
+    },
+    {
+     "model": "heraliz_decors:block/couche/herbe_8_2"
+    },
+    {
+     "model": "heraliz_decors:block/couche/herbe_8_2",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/herbe_8_2",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/herbe_8_2",
+     "y": 270
+    }
+   ]
+  },
+  {
+   "when": {
+    "niveau": "8",
+    "sol": "litiere"
+   },
+   "apply": [
+    {
+     "model": "heraliz_decors:block/couche/litiere_8"
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_8",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_8",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_8",
+     "y": 270
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_8_2"
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_8_2",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_8_2",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_8_2",
+     "y": 270
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_8_3"
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_8_3",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_8_3",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/litiere_8_3",
+     "y": 270
+    }
+   ]
+  },
+  {
+   "when": {
+    "niveau": "8",
+    "plante": "herbe"
+   },
+   "apply": [
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_8"
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_8",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_8",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_8",
+     "y": 270
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_8_2"
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_8_2",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_8_2",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_8_2",
+     "y": 270
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_8_3"
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_8_3",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_8_3",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_8_3",
+     "y": 270
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_8_4"
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_8_4",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_8_4",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_herbe_8_4",
+     "y": 270
+    }
+   ]
+  },
+  {
+   "when": {
+    "niveau": "8",
+    "plante": "fougere"
+   },
+   "apply": [
+    {
+     "model": "heraliz_decors:block/couche/plante_fougere_8"
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_fougere_8",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_fougere_8",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_fougere_8",
+     "y": 270
+    }
+   ]
+  },
+  {
+   "when": {
+    "niveau": "8",
+    "plante": "fleur_jaune"
+   },
+   "apply": [
+    {
+     "model": "heraliz_decors:block/couche/plante_fleur_jaune_8"
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_fleur_jaune_8",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_fleur_jaune_8",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_fleur_jaune_8",
+     "y": 270
+    }
+   ]
+  },
+  {
+   "when": {
+    "niveau": "8",
+    "plante": "fleur_blanche"
+   },
+   "apply": [
+    {
+     "model": "heraliz_decors:block/couche/plante_fleur_blanche_8"
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_fleur_blanche_8",
+     "y": 90
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_fleur_blanche_8",
+     "y": 180
+    },
+    {
+     "model": "heraliz_decors:block/couche/plante_fleur_blanche_8",
+     "y": 270
+    }
+   ]
+  }
+ ]
+}

@@ -391,14 +391,15 @@ def mousse_sol(var):
     return aplanir(c, 34, .85)
 
 
-def terre_cote(dessus, g):
-    """Côté d'un bloc de sol : notre terre, le dessus qui déborde un peu."""
+def flanc(dessus, g):
+    """Flanc d'un sol de forêt : le même tapis que le dessus, quelques poches de terre. Se raccorde dans les deux sens, donc s'empile sans
+    couture, et garde la couleur moyenne du dessus : sur une pente, aucun carré brun ne ressort."""
     t = np.asarray(Image.open(PACK / "dirt.png").convert("RGB"), np.float32)[:N, :N] / 255
-    e = 3.2 + 3.6 * np.random.default_rng(g).random(N)
-    e = (e + np.roll(e, 1) + np.roll(e, -1)) / 3
-    y = np.arange(N)[:, None] + .5
-    t = t * (1 - .35 * ((y >= e[None]) & (y < e[None] + 1.2)))[..., None]
-    return mel(t, dessus, (y < e[None]).astype(float))
+    q = reduire(np.repeat(b(5, 4, g, 3)[..., None], 3, 2))[..., 0]
+    k = doux(.60, .68, q)
+    t = t * (dessus.mean((0, 1)) / t.mean((0, 1))) * .82
+    a = mel(dessus * (1 - .25 * doux(.52, .60, q) * (1 - k))[..., None], t, k)
+    return np.clip(a * (dessus.mean((0, 1)) / a.mean((0, 1))), 0, 1)
 
 
 def fentes(g, nb):
@@ -930,7 +931,7 @@ OUTILS = {
                 "plafond_dalles", "beton_peint_vert", "beton_peint_bleu", "mur_serveurs", "sol_technique", "panneau_dore", "panneau_cadrans", "panneau_synoptique", "treillis_acier", "treillis_rouge",
                 "gros_tuyau_jaune", "gros_tuyau_gris"],
     "axe": ["bardeau", "bardage_blanc", "bardage_gris", "bardage_rouge", "parquet_clair", "parquet_sombre", "lambris_blanc", "linoleum_gris", "linoleum_vert"],
-    "shovel": ["litiere", "couche_litiere", "mousse_sol", "couche_mousse"],
+    "shovel": ["litiere", "couche_litiere", "mousse_sol", "couche_mousse", "couche_touffe", "neige_escalier", "neige_dalle"],
     "hoe": ["chaume"],
 }
 TEXTES = {
@@ -946,6 +947,8 @@ TEXTES = {
     "bardage_rouge": ("Bardage rouge sombre", "Dark red clapboard", "Тёмно-красная деревянная обшивка"),
     "pierre_seche": ("Pierre sèche", "Dry stone", "Сухая каменная кладка"),
     "brique_claire": ("Briques claires", "Pale bricks", "Светлый кирпич"),
+    "neige_escalier": ("Escalier de neige", "Snow stairs", "Снежные ступеньки"),
+    "neige_dalle": ("Dalle de neige", "Snow slab", "Снежная плита"),
     "litiere": ("Litière de feuilles", "Leaf litter", "Лесная подстилка"),
     "mousse_sol": ("Tapis de mousse", "Moss ground", "Моховой покров"),
     "bitume_fissure": ("Bitume fissuré", "Cracked asphalt", "Потрескавшийся асфальт"),
@@ -1014,6 +1017,10 @@ def gabarits():
     def modele(nom, *elements):
         ecrire(M + "gabarit_toit_%s.json" % nom, {"parent": "minecraft:block/block", "textures": {"particle": "#devant"},
                                                   "elements": [{"from": a, "to": z, "shade": False, "faces": x} for a, z, x in elements]})
+    # sol de forêt : cube dont les flancs ont la même clarté que le dessus
+    plein = {"up": "top", "down": "bottom", "north": "side", "south": "side", "west": "side", "east": "side"}
+    ecrire(M + "gabarit_sol.json", {"parent": "minecraft:block/block", "textures": {"particle": "#top"},
+                                    "elements": [{"from": [0, 0, 0], "to": [16, 16, 16], "shade": False, "faces": {c: f(t, [0, 0, 16, 16], c) for c, t in plein.items()}}]})
     # monte vers l'est : marche basse à l'ouest (x 0 à 8), marche haute à l'est
     modele("escalier",
            ([0, 0, 0], [8, 8, 16], {"down": f("dessous", [0, 0, 8, 16], "down"), "up": f("dessus", [0, 0, 8, 16]), "west": f("devant", [0, 8, 16, 16], "west"),
@@ -1131,18 +1138,43 @@ def tuyau_bloc(nom, ton, g):
     ecrire("models/item/%s.json" % nom, {"parent": T + nom + "_objet"})
 
 
+def neige():
+    """Toits enneigés : escalier et dalle ordinaires, image du bloc de neige de Minecraft (aucune image à nous)."""
+    n, etats = "minecraft:block/snow", {}
+    for s, q in (("", "stairs"), ("_interieur", "inner_stairs"), ("_exterieur", "outer_stairs")):
+        ecrire(M + "neige_escalier%s.json" % s, {"parent": "minecraft:block/" + q, "textures": {k: n for k in ("bottom", "top", "side")}})
+    for s, q in (("", "slab"), ("_haut", "slab_top")):
+        ecrire(M + "neige_dalle%s.json" % s, {"parent": "minecraft:block/" + q, "textures": {k: n for k in ("bottom", "top", "side")}})
+    for face, tour in (("east", 0), ("south", 90), ("west", 180), ("north", 270)):
+        for h in ("bottom", "top"):
+            for s in ("straight", "inner_left", "inner_right", "outer_left", "outer_right"):
+                y = (tour + (270 if h == "bottom" and s.endswith("left") else 90 if h == "top" and s.endswith("right") else 0)) % 360
+                e = {"model": T + "neige_escalier" + ("_interieur" if s.startswith("inner") else "_exterieur" if s.startswith("outer") else "")}
+                e.update({**({"x": 180} if h == "top" else {}), **({"y": y} if y else {}), **({"uvlock": True} if y or h == "top" else {})})
+                etats["facing=%s,half=%s,shape=%s" % (face, h, s)] = e
+    ecrire("blockstates/neige_escalier.json", {"variants": etats})
+    ecrire("blockstates/neige_dalle.json", {"variants": {"type=bottom": {"model": T + "neige_dalle"}, "type=top": {"model": T + "neige_dalle_haut"}, "type=double": {"model": "minecraft:block/snow_block"}}})
+    for s in ("escalier", "dalle"):
+        ecrire("models/item/neige_%s.json" % s, {"parent": T + "neige_" + s})
+    f = Path(__file__).resolve().parents[1] / "src/serveur/resources/data/minecraft/tags/blocks/snow.json"          # l'herbe dessous se couvre de neige
+    f.write_text(json.dumps({"replace": False, "values": ["heraliz_decors:neige_escalier", "heraliz_decors:neige_dalle"]}, indent=1) + "\n", encoding="utf-8", newline="\n")
+
+
 def sol(nom, peindre, poids, cote, bas, tours):
     im = {}
     for v in range(len(poids)):
         a = peindre(v)
         im[nv(nom, v)] = reduire(a) if a.shape[0] == C else a
-    if cote == "terre":
-        im[nom + "_cote"] = terre_cote(im[nom], len(nom))
-        cote = T + nom + "_cote"
+    foret = cote == "terre"
+    if foret:                                                              # un bloc sur trois montre un peu de terre sur ses flancs
+        im[nom + "_cote"] = flanc(im[nom], len(nom))
     for k, a in palette(im, 36).items():
         image(k, a)
         if not k.endswith("_cote"):
-            ecrire(M + k + ".json", {"parent": "minecraft:block/cube_bottom_top", "textures": {"top": T + k, "side": cote, "bottom": bas}})
+            if foret:                                                      # même clarté sur les flancs que dessus, comme les couches de sol : une pente se lit d'un seul tenant
+                ecrire(M + k + ".json", {"parent": T + "gabarit_sol", "textures": {"top": T + k, "side": T + (nom + "_cote" if k == nom else k), "bottom": bas}})
+            else:
+                ecrire(M + k + ".json", {"parent": "minecraft:block/cube_bottom_top", "textures": {"top": T + k, "side": cote, "bottom": bas}})
     l = [dict(model=T + nv(nom, v), **({"y": y} if y else {}), **({"weight": p} if p != 1 else {})) for v, p in enumerate(poids) for y in ((0, 90, 180, 270) if tours else (0,))]
     ecrire("blockstates/%s.json" % nom, {"variants": {"": l}})
     ecrire("models/item/%s.json" % nom, {"parent": T + nom})
@@ -1194,6 +1226,8 @@ def main():
         cube(n, *MURS[n])
     for n in filter(veut, SOLS):
         sol(n, *SOLS[n])
+    if veut("neige"):
+        neige()
     for n in filter(veut, INTERIEURS):
         cube(n, *INTERIEURS[n])
     for n in filter(veut, TREILLIS):

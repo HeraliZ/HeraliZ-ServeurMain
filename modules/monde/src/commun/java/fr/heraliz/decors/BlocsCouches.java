@@ -1,6 +1,7 @@
 package fr.heraliz.decors;
 
 import fr.heraliz.decors.bloc.Couche;
+import fr.heraliz.decors.bloc.CoucheTouffe;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -28,6 +29,10 @@ public final class BlocsCouches {
     public static final RegistryObject<Block> ROCHE = couche("couche_roche", MapColor.STONE, SoundType.STONE, 1.5f);
     public static final RegistryObject<Block> LITIERE = couche("couche_litiere", MapColor.PODZOL, SoundType.ROOTED_DIRT, 0.4f);
     public static final RegistryObject<Block> MOUSSE = couche("couche_mousse", MapColor.COLOR_GREEN, SoundType.MOSS, 0.4f);
+
+    /** Couche d'herbe ou de feuilles mortes avec une plante dessus, dans la même case. */
+    public static final RegistryObject<Block> TOUFFE = Blocs.bloc("couche_touffe", () -> new CoucheTouffe(BlockBehaviour.Properties.of()
+            .mapColor(MapColor.GRASS).strength(0.5f, 6.0f).sound(SoundType.GRASS).noLootTable().forceSolidOn()));
 
     private BlocsCouches() {}
 

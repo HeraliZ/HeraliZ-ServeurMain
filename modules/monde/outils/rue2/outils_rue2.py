@@ -31,6 +31,18 @@ def _ajoute_a_moi(self, f, cle, *a, **k):
 
 Meuble._ajoute = _ajoute_a_moi
 
+# les faces ajourées (vitres, feuillages, grilles) ne font pas d'ombre pleine sur ce qui est derrière elles
+import atelier_meubles as _atelier  # noqa: E402
+
+_ombres_pleines = _atelier._ombres
+_atelier._ombres = lambda m, recoit, porte, dirs, taille: _ombres_pleines(m, recoit, [f for f in porte if not getattr(f, "ajouree", False)] or porte, dirs, taille)
+
+
+def ajouree(f):
+    """Marque une face ajourée : pas d'ombre portée."""
+    f.ajouree = True; return f
+
+
 GRIS_CLAIR, GRIS, ANTHRA, NOIR = "#a9aca6", "#83898a", "#3a3e42", "#1d1f21"
 KAKI, KAKI_CLAIR, ROUGE, JAUNE, BLEU = "#5b5f47", "#77795c", "#9c2f26", "#c99a2c", "#34556e"
 
@@ -150,3 +162,78 @@ def _bout_plat(self, C, n, r, N, p, cle, D):
 
 
 Meuble._bout_plat = _bout_plat
+
+
+# ------------------------------------------------------------------------------------------------ rue : panneaux, verre, usure
+def impacts(T, n=3, g=1, marge=1.6, r=0.28):
+    """Impacts de balles : trou noir, collerette de métal nu, coulure de rouille."""
+    a = np.random.default_rng(g)
+    for _ in range(n):
+        x, y = a.uniform(marge, T.w - marge), a.uniform(marge, T.h_ - marge); q = r * a.uniform(0.8, 1.3)
+        T.mettre(np.maximum(np.abs(T.s - x) - q * 0.5, np.maximum(y - T.t, T.t - y - q * a.uniform(5, 9))), "#7a4a28", 0.45); T.mettre(T.disque(x, y, q * 1.7), "#a9a59b", 0.75); T.mettre(T.disque(x, y, q * 1.25), "#8a5a34", 0.6); T.mettre(T.disque(x, y, q * 0.8), "#0c0c0d", 1, haut=-0.1, rond=0.1)
+
+
+def nom_efface(T, x0, y0, x1, y1, g=1, coul="#1d1e20", reste=0.55):
+    """Nom de lieu devenu illisible : lettres mangées par le soleil et la rouille."""
+    a = np.random.default_rng(g); av = T.c.copy(); h = (y1 - y0); x = x0
+    while x < x1 - h * 0.5:
+        l = h * a.uniform(0.55, 0.85); k = a.integers(4); m = x + l / 2
+        for d in ([T.rect(x, y0, x + h * 0.2, y1), T.rect(x, y0, x + l, y0 + h * 0.2)], [T.rect(x, y0, x + h * 0.2, y1), T.rect(x + l - h * 0.2, y0, x + l, y1)], [np.abs(T.disque(m, (y0 + y1) / 2, h * 0.40)) - h * 0.10], [T.trait(x, y1, m, y0) - h * 0.1, T.trait(m, y0, x + l, y1) - h * 0.1])[k]: T.mettre(d, coul, 0.9)
+        x += l + h * 0.22
+        if a.random() < 0.12: x += h * 0.4
+    q = lisse(1 - reste, 1 - reste + 0.12, bruit3(T.P, 0.55, g + 9, 4)); T.c = mel(T.c, av, 0.25 + 0.75 * q)
+
+
+def bombe(T, pts, ep=0.7, coul="#17181a", g=1):
+    """Trait à la bombe : bord flou, coulures."""
+    a = np.random.default_rng(g); c = hexa(coul)
+    for (x0, y0), (x1, y1) in zip(pts[:-1], pts[1:]):
+        d = T.trait(x0, y0, x1, y1); T.c = mel(T.c, c, 0.92 * lisse(ep * 0.72, ep * 0.36, d))
+        if a.random() < 0.6: k = a.uniform(0.2, 0.9); x, y = x0 + (x1 - x0) * k, y0 + (y1 - y0) * k; T.c = mel(T.c, c, 0.85 * lisse(ep * 0.22, ep * 0.10, T.trait(x, y, x, y + a.uniform(1.0, 3.2))))
+
+
+def vitre(T, etat=0, g=1, cadre=0.35, teinte="#b3c4c0"):
+    """Vitre découpée (sans vraie transparence) : 0 entière (reflets et poussière), 1 étoilée, 2 brisée : il ne reste que des éclats le long du cadre."""
+    a = np.random.default_rng(g); T.fond(teinte); T.c *= (0.86 + 0.24 * bruit3(T.P, 0.4, g, 3))[..., None]; b = np.minimum(np.minimum(T.s, T.w - T.s), np.minimum(T.t, T.h_ - T.t)); al = b < cadre * 0.45
+    if etat < 2:
+        q = (T.s * 0.9 + T.t) ; pas = max(T.w, T.h_) * 0.62
+        for k, e in ((0.30, 0.34), (0.42, 0.14), (0.78, 0.20)): al |= np.abs((q / pas) % 1 - k) * pas < e
+        al |= (bruit3(T.P, 2.6, g + 3, 2) > 0.60 + 0.22 * np.clip((T.h_ - T.t) / 3.0, 0, 1)) & (T.t > T.h_ - 3.2)
+        if etat == 1:
+            cx, cy = T.w * a.uniform(0.35, 0.65), T.h_ * a.uniform(0.3, 0.6); m = np.zeros(T.s.shape, bool); an = np.sort(a.uniform(0, 2 * math.pi, 11))
+            for i, t in enumerate(an):
+                x, y, u = cx, cy, t
+                for _ in range(5):
+                    x1, y1 = x + math.cos(u) * T.w * 0.14, y + math.sin(u) * T.w * 0.14; m |= T.trait(x, y, x1, y1) < 0.11; x, y = x1, y1; u += a.uniform(-0.5, 0.5)
+            for r in (0.7, 1.6, 2.8): m |= (np.abs(np.hypot(T.s - cx, T.t - cy) - r - 0.5 * np.sin(5 * np.arctan2(T.t - cy, T.s - cx))) < 0.10)
+            T.c = np.where(m[..., None], hexa("#dfe9e6"), T.c); al |= m; al &= ~(np.hypot(T.s - cx, T.t - cy) < 0.45)
+    else:
+        for cote, L in (("h", T.w), ("b", T.w), ("g", T.h_), ("d", T.h_)):
+            x = 0.0; u, v = (T.s, T.t if cote == "h" else T.h_ - T.t) if cote in "hb" else (T.t, T.s if cote == "g" else T.w - T.s)
+            while x < L:
+                l = a.uniform(1.2, 3.2); p = a.uniform(0.4, 0.36 * min(T.w, T.h_)) * (1.3 if cote == "b" else 0.8); m = x + l * a.uniform(0.2, 0.8)
+                al |= (u > x) & (u < x + l) & (v < p * np.clip(np.minimum((u - x) / max(0.1, m - x), (x + l - u) / max(0.1, x + l - m)), 0, 1)); x += l
+        T.c = np.where((~_dedans(al, 2))[..., None], hexa("#dce7e3"), T.c)
+    T.a = np.where(al, 1.0, 0.0); T.b += 0.3
+
+
+def _dedans(m, n):
+    """Points à plus de n points du bord de la forme."""
+    q = m.copy()
+    for _ in range(n * SS): q &= np.roll(q, 1, 0) & np.roll(q, -1, 0) & np.roll(q, 1, 1) & np.roll(q, -1, 1)
+    return q
+
+
+def feuillage(T, g=1, tiges=26, verts=("#4e6b35", "#6c8142", "#3c552c"), fleurs=None, haut=1.0, sec=0.0, large=0.30, base=None):
+    """Touffe découpée : tiges, feuilles, fleurs éventuelles ; pousse depuis le bas de la face."""
+    a = np.random.default_rng(g); T.fond(verts[0]); T.a[:] = 0; H = T.h_; b0, b1 = base or (T.w * 0.12, T.w * 0.88)
+    def pose(d, c): k = d < 0; T.c = np.where(k[..., None], hexa(c), T.c) if isinstance(c, str) else np.where(k[..., None], c, T.c); T.a = np.where(k, 1.0, T.a)
+    for i in range(tiges):
+        x0 = a.uniform(b0, b1); h = H * haut * a.uniform(0.45, 0.98); x1 = x0 + a.uniform(-0.28, 0.28) * T.w; x1 = float(np.clip(x1, 0.6, T.w - 0.6)); v = hexa("#8a7a4c") if a.random() < sec else hexa(verts[a.integers(len(verts))]); v = v * a.uniform(0.75, 1.2); xm, ym = (x0 * 0.7 + x1 * 0.3), H - h * 0.55
+        pose(np.minimum(T.trait(x0, H, xm, ym), T.trait(xm, ym, x1, H - h)) - 0.10, v * 0.85)
+        for k in (0.35, 0.55, 0.75, 0.95):
+            x, y = (x0 + (xm - x0) * k * 1.8, H - h * k) if k < 0.55 else (xm + (x1 - xm) * (k - 0.55) / 0.45, H - h * k); t = a.uniform(-0.6, 0.6) + (0 if a.random() < 0.5 else math.pi); l = large * a.uniform(2.2, 4.6); u, w = (T.s - x) * math.cos(t) + (T.t - y) * math.sin(t), -(T.s - x) * math.sin(t) + (T.t - y) * math.cos(t)
+            pose(np.hypot((u - l / 2) / (l / 2), w / large) - 1, v * a.uniform(0.9, 1.15))
+        if fleurs and a.random() < 0.55:
+            c = hexa(fleurs[a.integers(len(fleurs))])
+            for _ in range(7): u, w = a.uniform(-0.75, 0.75), a.uniform(-0.55, 0.55); pose(T.disque(x1 + u, H - h + 0.6 + w, 0.27), c * a.uniform(0.7, 1.15))
