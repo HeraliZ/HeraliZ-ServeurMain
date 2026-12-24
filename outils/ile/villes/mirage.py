@@ -248,8 +248,13 @@ def amenager(T, poses):
         q = np.asarray(pts, np.int64).reshape(-1, 4)
         q = q[(q[:, 0] >= x0) & (q[:, 0] < x1) & (q[:, 2] >= z0) & (q[:, 2] < z1)]
         deja[q[:, 2] - z0, q[:, 0] - x0] = True
+    pres_voie = nd.distance_transform_edt(~voie) < 9
     for k in (1, 2):
-        bloc(d & voie & ~deja & ((n == 0) | (k == 2)), "air", k)
+        bloc(d & pres_voie & ~deja & ((n == 0) | (k == 2)), "air", k)
+    bout = ~d & ~voie & ~bati & (mat == 5) & (np.hypot(xx - 1400, zz - 219) < 15)      # là où la rue pavée devient piste : le sable reprend ses droits
+    bloc(bout & (n == 0), "air", 1)
+    for k in range(1, 8):
+        bloc(bout & (n == k), "d:couche_sable[niveau=%d]" % k, 1)
     occ[d & ~voie] = 7
     # ---- rampe du fort : pavée, droite, bordée de deux murets ; demi-marches tous les trois blocs
     a0, a1, zc = 1437, 1459, 430

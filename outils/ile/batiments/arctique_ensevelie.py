@@ -10,7 +10,7 @@ BOIS, SOMBRE = "spruce_planks", "dark_oak_planks"
 
 @batiment("arctique_station_ensevelie", "arctique", (55, 16, 47), niveau=5, zones=("arctique",), cave=12, unique=True, variantes=1,
           note="vieille station en bois sous la neige : tourelle, couloir étayé, dortoir, cuisine, radio, réserve, chenil ; toit crevé par où l'on descend")
-@eclaire("c:ampoule_fil", 6)
+@eclaire("c:ampoule_fil", 7)
 def arctique_station_ensevelie(v, alea, o):
     v.notes["sol"] = "enterre"
     F = -8                                                               # plancher ; plafond à F + 4

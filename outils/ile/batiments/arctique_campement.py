@@ -7,7 +7,7 @@ from registre import batiment  # noqa: E402
 
 
 @batiment("arctique_igloo", "arctique", (17, 10, 21), niveau=4, zones=("arctique",), cave=3, variantes=2, note="grand igloo, tunnel d'entrée coudé, bat-flanc de glace et peaux ; un coffre bien garni")
-@eclaire("c:ampoule_fil", 6)
+@eclaire("c:ampoule_fil", 7)
 def arctique_igloo(v, alea, o):
     v.notes["sol"] = "enterre"
     cx, cz, R = 8, 8, 6.6
@@ -71,7 +71,7 @@ def tente_pyramide(v, cx, cz, r, h, mat, porte="s"):
 
 
 @batiment("arctique_campement", "arctique", (37, 12, 31), niveau=4, zones=("arctique",), cave=2, variantes=2, note="camp d'expédition : deux tentes pyramides, une grande tente de réunion, traîneaux, foyer, fanions")
-@eclaire("c:ampoule_fil", 6)
+@eclaire("c:ampoule_fil", 7)
 def arctique_campement(v, alea, o):
     v.notes["sol"] = "enterre"
     # grande tente tunnel (toile kaki), le long du nord
@@ -129,7 +129,7 @@ def arctique_campement(v, alea, o):
 
 
 @batiment("arctique_pomme", "arctique", (11, 11, 13), niveau=4, zones=("arctique",), cave=3, variantes=3, note="refuge rouge en coque ronde sur quatre pieds : deux couchettes, un poêle, une radio")
-@eclaire("c:ampoule_fil", 6)
+@eclaire("c:ampoule_fil", 7)
 def arctique_pomme(v, alea, o):
     v.notes["sol"] = "pilotis"
     c, cy, R = 5, 5.0, 4.4
@@ -163,7 +163,7 @@ def arctique_pomme(v, alea, o):
 
 
 @batiment("arctique_garde", "arctique", (25, 14, 19), niveau=5, zones=("arctique",), cave=4, variantes=2, note="poste de garde à l'entrée de la piste : guérite sur pilotis bas, barrière, sacs de sable, projecteur")
-@eclaire("c:ampoule_fil", 6)
+@eclaire("c:ampoule_fil", 7)
 def arctique_garde(v, alea, o):
     # guérite à pans coupés, vitrée sur trois côtés
     S = octogone(7, 7, 4, 2)
@@ -199,7 +199,7 @@ def arctique_garde(v, alea, o):
 
 
 @batiment("arctique_mat", "arctique", (21, 46, 21), niveau=4, zones=("arctique",), cave=3, variantes=1, note="mât radio de 40 m haubané, petit abri d'émetteur au pied")
-@eclaire("c:ampoule_fil", 6)
+@eclaire("c:ampoule_fil", 7)
 def arctique_mat(v, alea, o):
     v.notes["sol"] = "enterre"
     c = 10

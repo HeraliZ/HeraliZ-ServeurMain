@@ -336,7 +336,7 @@ def _colonnes(A, h, n, eau, mat, x0, z0, surf, part, nsurf, sous, ep, couche, pi
                     jj, ii = j + (q == 0) - (q == 1), i + (q == 2) - (q == 3)
                     if 0 <= jj < D and 0 <= ii < L:
                         bas = min(bas, h[jj, ii] if eau[j, i] > h[j, i] else max(h[jj, ii], eau[jj, ii]))        # au fond de l'eau aussi (elle est transparente)
-                if h[j, i] - bas < 3:
+                if h[j, i] - bas < 3 or ep[m] < 6:                               # sol meuble (herbe, sable, neige…) : lissé même sur une marche plus haute
                     for y in range(max(1, bas + 65), min(a, H - 1) + 1):
                         A[y, j, i] = couche[m, 8]
 

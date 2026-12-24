@@ -1072,6 +1072,96 @@
 "apercu": "d:enduit_blanc",
 "note": "barre lisse en pente, monte vers facing"
 },
+"heraliz_decors:poutre_pente_bois": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"pente": [
+"1x1",
+"1x2_bas",
+"1x2_haut",
+"2x1_bas",
+"2x1_haut",
+"plate",
+"droite",
+"croisee"
+],
+"bout": [
+"non",
+"bas",
+"haut",
+"deux"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "minecraft:spruce_planks",
+"note": "barre lisse en pente, monte vers facing"
+},
+"heraliz_decors:poutre_croix_bois_3": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"partie": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "minecraft:spruce_planks",
+"note": "grande croix de 3 x 3 blocs (à poser avec diagonales.croix)"
+},
+"heraliz_decors:poutre_croix_bois_4": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"partie": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "minecraft:spruce_planks",
+"note": "grande croix de 4 x 4 blocs (à poser avec diagonales.croix)"
+},
 "heraliz_decors:cable_pente": {
 "p": {
 "facing": [

@@ -69,7 +69,7 @@ POSES = _murs() + [
 
 # photos du vrai jeu : nom, x, œil (+ au-dessus du sol, ou y exact), z, lacet, tangage
 VUES = [["porte", 1553, "+2", -984, 214, -4], ["avant_cour", 1573, "+1.8", -1032, 190, -4], ["pied_de_l_aile", 1514, "+1.8", -1094, 265, -4], ["chemin_de_ronde", 1640, 84.6, -1017, 110, 8],
-        ["cour_helicoptere", 1636, 78.6, -1056, 205, 0], ["rotonde", 1577.5, 82.6, -1111.5, 270, 8], ["aile_a", 1569.5, 82.6, -1111.5, 90, 8], ["cellule_du_tunnel", 1531.5, 78.6, -1115, 160, 24],
+        ["cour_helicoptere", 1636, 78.6, -1056, 205, 0], ["rotonde", 1577.5, 82.6, -1111.5, 270, 8], ["aile_a", 1569.5, 82.6, -1111.5, 90, 8], ["cellule_du_tunnel", 1531.3, 78.6, -1116.4, 152, 30],
         ["aile_b_effondree", 1587.5, 86.6, -1159.5, 210, 8], ["refectoire", 1607.5, 83.6, -1121.5, 330, 14], ["archives", 1524.4, 78.6, -1057, 30, 14], ["reserve_des_scelles", 1524, 83.6, -1063, 20, 10],
         ["chapelle", 1560.5, 78.6, -1160, 180, -2], ["quai", 1681, 66.6, -885, 0, 6]]
 

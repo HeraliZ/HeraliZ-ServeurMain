@@ -9,7 +9,7 @@ from registre import batiment  # noqa: E402
 
 @batiment("arctique_passerelles", "arctique", (90, 14, 86), niveau=4, zones=("arctique",), cave=8, unique=True, variantes=1,
           note="réseau de passerelles fermées de la base et son carrefour ; un tronçon éventré par la tempête")
-@eclaire("d:neon_plafonnier", 6)
+@eclaire("d:neon_plafonnier", 7)
 def arctique_passerelles(v, alea, o):
     v.notes["sol"] = "pilotis"
     ox, oz = PASSERELLES
@@ -114,7 +114,7 @@ def arctique_passerelles(v, alea, o):
 
 @batiment("arctique_parabole", "arctique", (25, 32, 29), niveau=5, zones=("arctique",), cave=5, unique=True, variantes=1,
           note="grande parabole de 17 m sur son socle de béton : salle des émetteurs, échelle et galerie sous la coupole")
-@eclaire("d:neon_plafonnier", 6)
+@eclaire("d:neon_plafonnier", 7)
 def arctique_parabole(v, alea, o):
     c, cz = 12, 11
     S = octo(c, cz, 6, 3)

@@ -8,7 +8,7 @@ from registre import batiment  # noqa: E402
 
 @batiment("arctique_generateurs", "arctique", (35, 20, 31), niveau=4, zones=("arctique",), cave=4, unique=True, variantes=2,
           note="centrale : trois groupes diesel, salle de contrôle, tableaux électriques, atelier ; toit crevé au-dessus du groupe qui a brûlé")
-@eclaire("c:lampe_grillagee", 6, hauteur=9)
+@eclaire("c:lampe_grillagee", 7)
 def arctique_generateurs(v, alea, o):
     X0, X1, Z0, Z1 = 2, 32, 4, 25
     v.boite(X0, -3, Z0, X1, 0, Z1, BP)

@@ -14,8 +14,8 @@ def amenager(T, poses):
     return U.amenager(ID, T, poses)
 
 
-VUES = [["place_du_marche", 141, "+1.7", 420, 320, 2], ["mairie", 146, "+1.7", 436, 190, -8], ["grand_rue", 200, "+1.7", 412, 75, -2], ["eglise", 234, "+1.7", 446, 180, -10], ["quai", 168, "+1.7", 476, 150, 0],
-        ["moulin", 131, "+1.7", 497, 200, -4], ["moulin_du_quai", 146, "+1.7", 462, 60, 2], ["vieux_pont", 88, "+1.7", 467, 195, 0], ["rue_des_jardins", 40, "+1.7", 440, 60, 3], ["ecole", 160, "+1.7", 253, 340, 2],
+VUES = [["place_du_marche", 141, "+1.7", 420, 320, 2], ["mairie", 145, "+1.7", 436, 190, -8], ["grand_rue", 200, "+1.7", 412, 75, -2], ["eglise", 234, "+1.7", 446, 180, -10], ["quai", 168, "+1.7", 476, 150, 0],
+        ["moulin", 131, "+1.7", 497, 200, -4], ["moulin_du_quai", 146, "+1.7", 463, 60, 2], ["vieux_pont", 88, "+1.7", 467, 195, 0], ["rue_des_jardins", 40, "+1.7", 440, 60, 3], ["ecole", 160, "+1.7", 253, 340, 2],
         ["stade", 84, "+3", 645, 215, 8], ["supermarche", 226, "+1.7", 612, 270, 2], ["pont_neuf", 233, "+1.7", 545, 175, 0], ["ferme", 55, "+1.7", 309, 84, 0]]
 
 MAISONS = ["pavillon_sous_sol", "villa_tour", "maison_bois_galerie", "maison_village_lucarnes", "maison_brique_equerre", "maison_plain_pied", "maison_de_maitre"]

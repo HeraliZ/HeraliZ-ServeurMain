@@ -1,3 +1,4 @@
-"""Postes de contrôle des routes hors des villes : au bout arctique du pont de glace (la piste passe dans la barrière). Les chicanes des ponts sont posées par routes/ponts.py."""
+"""Poste de contrôle au bout arctique du pont de glace : la guérite, sa barrière et ses sacs de sable sont au BORD de la piste, jamais en travers (c'est la seule route vers l'Arctique).
+Les barrages des ponts sont posés par routes/ouvrages.py et laissent toujours une file libre."""
 VOIES = []
-POSES = [["arctique_garde", 1, -964, -1249, 0, {"route": 1}]]
+POSES = [["arctique_garde", 1, -979, -1249, 0, {}]]

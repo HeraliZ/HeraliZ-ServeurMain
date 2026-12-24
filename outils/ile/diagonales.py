@@ -58,7 +58,7 @@ def _suite(v, x, y, z, face, pente, n, etat, forcer):
 
 
 def poutre(v, x, y, z, face, pente="1x1", n=4, mat="acier", bouts=(True, True), forcer=False):
-    """Poutre pleine, demi-bloc de côté (béton : un peu plus), n cases. mat : acier, rouille, jaune, rouge, blanc, beton. bouts : fermer le départ et l'arrivée (faux là où une autre pièce la continue)."""
+    """Poutre pleine, demi-bloc de côté (béton : un peu plus), n cases. mat : acier, rouille, jaune, rouge, blanc, beton, bois. bouts : fermer le départ et l'arrivée (faux là où une autre pièce la continue)."""
     def etat(i, p):
         b, h = bouts[0] and i == 0, bouts[1] and i == n - 1
         return "d:poutre_pente_%s[bout=%s,facing=%s,pente=%s]" % (mat, "deux" if b and h else "bas" if b else "haut" if h else "non", face, p)
@@ -87,7 +87,7 @@ def cable(v, x, y, z, face, pente="1x1", n=4, suspentes=0, bas=None, forcer=Fals
 
 
 def croix(v, x, y, z, face="east", taille=4, mat="acier", forcer=False):
-    """Croix de contreventement de 3 x 3 ou 4 x 4 cases, d'un seul tenant ; (x, y, z) : case du bas, départ ; elle s'étend vers `face`. mat : acier, rouille, jaune."""
+    """Croix de contreventement de 3 x 3 ou 4 x 4 cases, d'un seul tenant ; (x, y, z) : case du bas, départ ; elle s'étend vers `face`. mat : acier, rouille, jaune, bois."""
     dx, dz = VEC[face]
     P = [(1, 1), (0, 0), (2, 2), (0, 2), (2, 0)] if taille == 3 else [(1, 1), (0, 0), (2, 2), (3, 3), (0, 3), (1, 2), (2, 1), (3, 0)]
     if not forcer and not all(v.dedans(x + dx * a, y + h, z + dz * a) and v.libre(x + dx * a, y + h, z + dz * a) for a, h in P):

@@ -110,31 +110,19 @@ def murs_parvis(T, B):
     return np.array(out, np.int64).reshape(-1, 4)
 
 
-def ligne(n, ya, yb, fleche):
-    """Câble tendu sur n cases de ya à yb (il monte) : plat, puis 1 pour 4, puis 1 pour 2, au plus près d'une courbe qui pend de « fleche » blocs ; la pente ne fait que croître : aucune ondulation. [(case, y, pente)]."""
+def ligne(n, ya, yb):
+    """Câble bien tendu sur n cases de ya à yb (il monte) : une seule pente de 1 pour 4, à plat seulement contre les appuis. [(case, y, pente)]."""
     d = yb - ya
-    c = [ya + d * i / n - 4 * fleche * i / n * (1 - i / n) for i in range(n + 1)]
-    mieux = None
-    for k in range(d + 1):                                               # k tronçons de 1 pour 2, les autres de 1 pour 4
-        plat = n - 4 * (d - k) - 2 * k
-        if plat < 0:
-            continue
-        l, y = [(i, ya, "plate") for i in range(plat)], ya
-        for m, q in [(4, "1x4_%d")] * (d - k) + [(2, None)] * k:
-            i0 = len(l)
-            l += [(i0 + u, y, q % (u + 1) if q else ("1x2_bas", "1x2_haut")[u]) for u in range(m)]
-            y += 1
-        e = sum((yy + {"plate": 0, "1x4_1": .12, "1x4_2": .37, "1x4_3": .62, "1x4_4": .87, "1x2_bas": .25, "1x2_haut": .75}[q] - c[i]) ** 2 for i, yy, q in l)
-        if mieux is None or e < mieux[0]:
-            mieux = (e, l)
-    return mieux[1]
+    plat = n - 4 * d
+    a = plat // 2
+    return [(i, ya, "plate") for i in range(a)] + [(a + 4 * k + u, ya + k, "1x4_%d" % (u + 1)) for k in range(d) for u in range(4)] + [(n - plat + a + i, yb, "plate") for i in range(plat - a)]
 
 
 def cables(B):
     """Les deux câbles du téléphérique, lisses, tendus d'appui en appui."""
     out = []
     for (_, za, ya), (zb, _, yb) in zip(APPUIS, APPUIS[1:]):
-        for i, y, p in ligne(zb - za - 1, ya, yb, (zb - za) / 40):
+        for i, y, p in ligne(zb - za - 1, ya, yb):
             out += [(x, y, za + 1 + i, B.ID("d:cable_pente[facing=south,pente=%s,suspente=false]" % p)) for x in (-954, -966)]
     return np.array(out, np.int64)
 
@@ -150,8 +138,8 @@ CENTRE = ["mitoyenne_brique", "neige_ville_immeuble_cafe", "mitoyenne_redents", 
 
 
 PARVIS = (-807, -893, -771, -881)                                       # x0, z0, x1, z1 : sol à 88, comme les quais
-PYLONES = {-806: (92, 15), -743: (97, 22)}                                # z du pylône : (hauteur du sol, hauteur du câble au-dessus)
-APPUIS = [(-898, -878, 92), (-810, -802, 108), (-747, -739, 120), (-704, -698, 126)]     # câbles : première et dernière case de chaque appui, hauteur
+PYLONES = {-806: (92, 15), -743: (97, 21)}                                # z du pylône : (hauteur du sol, hauteur du câble au-dessus)
+APPUIS = [(-898, -878, 92), (-810, -802, 108), (-747, -739, 119), (-704, -698, 126)]     # câbles : première et dernière case de chaque appui, hauteur
 
 
 def rues(v):

@@ -249,25 +249,23 @@ def buisson(g, essence):
 
 
 def rocher(g, R, H, matiere):
-    """Rocher d'un seul tenant, à demi enterré, taillé en facettes ; dessus adouci d'une couche fine."""
-    r = np.random.default_rng(g); blocs_, co = {"gris": (["stone"], "d:couche_roche"), "moussu": (["stone", "stone", "mossy_cobblestone"], "d:couche_mousse"), "sable": (["sandstone"], "d:couche_sable"), "neige": (["stone"], "d:couche_neige" if "heraliz_decors:couche_neige" in B.DEFS else "snow")}[matiere]
-    bl = [B.ID(b) for b in blocs_]; n = int(R * 1.5) + 2; al = r.uniform(0.70, 1.0); C = set(); ph = r.uniform(0, 6.28, 3)
-    P = [(r.uniform(0, 6.28), r.uniform(-0.15, 0.95), r.uniform(0.66, 0.92)) for _ in range(6)]
+    """Rocher d'un seul tenant, à demi enterré : flancs droits coupés en pans, dessus à peine incliné et adouci d'une couche fine (jamais d'escalier à 45°) ; les gros ont un second étage."""
+    r = np.random.default_rng(g); bloc, co = {"gris": ("stone", "d:couche_roche"), "moussu": ("stone", "d:couche_mousse"), "sable": ("sandstone", "d:couche_sable"),
+                                              "neige": ("stone", "d:couche_neige" if "heraliz_decors:couche_neige" in B.DEFS else "snow")}[matiere]
+    i = B.ID(bloc); n = int(R * 1.4) + 2; k = int(r.integers(5, 8)); t0 = r.uniform(0, 6.28); haut = {}
+    pans = [(t0 + 6.283 * q / k + r.uniform(-0.25, 0.25), r.uniform(0.70, 1.0)) for q in range(k)]; al, an = r.uniform(0.70, 1.0), r.uniform(0, 3.14); px, pz = r.uniform(-0.20, 0.20, 2)
+    etages = [(1.0, 0.0, 0.0, H if R < 2.4 else 0.55 * H)] + ([(r.uniform(0.52, 0.70), *r.uniform(-0.18, 0.18, 2), H)] if R >= 2.4 else [])
     for x in range(-n, n + 1):
         for z in range(-n, n + 1):
-            for y in range(-2, int(H) + 2):
-                u, v, w = x / R, z / (R * al), y / H
-                if u * u + v * v + w * w < 1.12 and all((u * math.cos(t) + v * math.sin(t)) * math.sqrt(1 - s * s) + w * s < d for t, s, d in P): C.add((x, y, z))
-    C |= {(0, y, 0) for y in range(-2, 1)}; reste = {(0, 0, 0)}; pile = [(0, 0, 0)]
-    while pile:                                                       # d'un seul tenant
-        a, b, c = pile.pop()
-        for q in ((a + 1, b, c), (a - 1, b, c), (a, b + 1, c), (a, b - 1, c), (a, b, c + 1), (a, b, c - 1)):
-            if q in C and q not in reste: reste.add(q); pile.append(q)
-    L = [(x, y, z, bl[int((math.sin(0.5 * x + ph[0]) + math.sin(0.6 * y + ph[1]) + math.sin(0.5 * z + ph[2]) + 3) / 6 * len(bl) * 0.999)], TR) for x, y, z in reste if y > -2]
-    for (x, y, z) in reste:
-        if (x, y + 1, z) not in reste and y >= 0:
-            v = sum((x + a, y + 1, z + b) in reste for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)))
-            if v: L.append((x, y + 1, z, B.ID("%s[%s=%d]" % (co, "layers" if co == "snow" else "niveau", min(7, 1 + 2 * v))), F))
+            u, v = x * math.cos(an) + z * math.sin(an), (-x * math.sin(an) + z * math.cos(an)) / al
+            for e, dx, dz, y in etages:
+                if all((u - dx * R) * math.cos(t) + (v - dz * R) * math.sin(t) < d * R * e for t, d in pans): haut[x, z] = max(haut.get((x, z), 0), max(1.0, y + px * x + pz * z))
+    haut.setdefault((0, 0), 1.0); L = []
+    for (x, z), y in haut.items():
+        p = int(y); c = int(round((y - p) * 8)); p, c = (p + 1, 0) if c == 8 else (p, c)
+        L += [(x, q, z, i, TR) for q in range(-1, p)]
+        if c == 0 and matiere != "gris": p, c = p, 1
+        if c: L.append((x, p, z, B.ID("%s[%s=%d]" % (co, "layers" if co == "snow" else "niveau", c)), F))
     return np.array(L, np.int32)
 
 

@@ -8,7 +8,7 @@ from registre import batiment  # noqa: E402
 
 @batiment("arctique_infirmerie", "arctique", (21, 20, 56), niveau=4, zones=("arctique",), cave=8, unique=True, variantes=1,
           note="infirmerie voûtée : accueil, salle de soins, salle commune, pharmacie, quarantaine, bloc opératoire")
-@eclaire("d:neon_plafonnier", 6, hauteur=9)
+@eclaire("d:neon_plafonnier", 7)
 def arctique_infirmerie(v, alea, o):
     v.notes["sol"] = "pilotis"
     c, y, z0, z1 = 10, PONT, 9, 43

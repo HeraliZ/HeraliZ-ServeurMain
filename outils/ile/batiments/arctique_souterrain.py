@@ -81,7 +81,7 @@ def mammouth(cx, y, cz):
 
 @batiment("arctique_labo_souterrain", "arctique", (88, 14, 70), niveau=6, zones=("arctique",), cave=26, unique=True, variantes=1,
           note="labo creusé dans la glace : descente, sas, cabanes, salle du mammouth, chambre du puits ; salle à carte rouge")
-@eclaire("d:lampe_mineur[facing=south,pose=plafond]", 5, hauteur=8, maxi=60)
+@eclaire("d:lampe_mineur[facing=south,pose=plafond]", 7)
 def arctique_labo_souterrain(v, alea, o):
     v.notes["sol"] = "enterre"
     L, P, cave = v.l, v.p, v.cave

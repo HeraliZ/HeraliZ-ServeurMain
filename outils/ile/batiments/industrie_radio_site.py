@@ -160,47 +160,26 @@ def radio_tour_effondree(v, alea, o):
             col = [y for y in range(8, 60) if v.lire(x, y, z) > 1]
             if col and max(col) < 58 and (x * 5 + z * 3) % 7 == 0 and v.lire(x, max(col) + 1, z) == 0:
                 v.pose(x, max(col) + 1, z, "d:barreaux")
-    # grands pans couchés : morceaux de coque courbe posés au sol, côté sud-est, dedans et dehors
-    def pan(ox, oz, ang, L, l, h0, creux):
-        ca, sa = math.cos(math.radians(ang)), math.sin(math.radians(ang))
-        for i in range(-L * 2, L * 2 + 1):
-            for j in range(-l * 2, l * 2 + 1):
-                a, b = i / 2, j / 2
-                if abs(a) > L - .8 * abs(math.sin(b * 1.3 + ang)) or abs(b) > l - .7 * abs(math.cos(a * 1.1)):
-                    continue
-                y = h0 + creux * (1 - (b / l) ** 2) + a * .12
-                x, z = int(round(ox + a * ca - b * sa)), int(round(oz + a * sa + b * ca))
-                for q in range(int(y), int(y) + 1):
-                    if v.dedans(x, q, z) and (v.libre(x, q, z)):
-                        v.pose(x, q, z, BET if (i + j) % 9 else "light_gray_concrete")
-                if v.dedans(x, 0, z) and v.lire(x, 0, z) < 2 and (x, z) not in fond_:
-                    pass
-    pan(41, 40, 35, 10, 6, 1, 3.2), pan(47, 24, 100, 8, 5, 1, 2.6), pan(26, 45, 170, 9, 4, 1, 2.2)
-    # talus tout autour de la brèche
-    H, W = {}, {}
-    for x in range(8, 58):
-        for z in range(8, 58):
+    # ce qui est tombé : un grand talus dehors et dedans, au pied de la brèche (sud-est), des pans de coque plantés dedans, des fers
+    W = {}
+    for x in range(2, 58):
+        for z in range(2, 58):
             d, a = math.hypot(x - cx, z - cz), (math.degrees(math.atan2(x - cx, z - cz)) + 360) % 360
             dd = min(abs(a - 35), 360 - abs(a - 35))
-            if dd < 105:
-                k = 6.5 - abs(d - 22) * .62 - (dd / 105) ** 2 * 4 + 1.6 * math.sin(x * .6 + z * .2) + 1.1 * math.cos(z * .7 - x * .3)
-                W[x, z] = max(0.0, min(1.0, k / 6.5))
-                H[x, z] = max(0, int(k * .42))                        # un fond bas ; le relief vient des tas
-    for x, z in list(H):
-        if x in (8, 57) or z in (8, 57):
-            H[x, z] = 0
-    H = relief(v, H)
-    for (x, z), k in sorted(H.items()):
-        if k > 0 and (x, z) not in fond_:
-            v.pose(x, 0, z, "gravel") if v.lire(x, 0, z) == 0 else None
-    eboulis(v, H, 1)
-    for (x, z), k in H.items():
-        if (x, z) in fond_ and k > 0 and v.lire(x, 0, z) == 1:
-            v.pose(x, 0, z, BET)
-    H2 = {(x, z): max(0, int(2.4 - .22 * math.hypot(x - 33, z - 33) + .8 * math.sin(x * .8) + .7 * math.cos(z * .9))) for x, z in rond(33, 33, 11)}
-    eboulis(v, relief(v, H2), 0)
-    chaos(v, {c: w for c, w in W.items() if w > .12 and 4 < c[0] < 56 and 4 < c[1] < 56}, 1, 34, 20, 16, 5.2, ecart=3.6, rayon=4.2)
-    chaos(v, {(x, z): max(.15, 1 - math.hypot(x - 33, z - 33) / 13) for x, z in rond(33, 33, 11)}, 0, 9, 5, 5, 3.6)
+            k = 1 - (abs(d - 22) / 13.5) ** 1.6 - (dd / 108) ** 2.4
+            if d < 22:
+                k = max(k, .62 - (math.hypot(x - 35, z - 36) / 15) ** 2)
+            bord = min(x - 1, 58 - x, z - 1, 58 - z)
+            if k > .04 and bord > 0:
+                W[x, z] = min(1.0, k, bord / 7)
+    haut = talus(v, W, 6.4, lambda x, z: 0 if (x, z) in fond_ else 1)
+    for (x, z) in haut:
+        if (x, z) not in fond_ and v.lire(x, 0, z) == 0:
+            v.pose(x, 0, z, "gravel")
+    for x, z, ang, l, h, inc in ((44, 41, -38, 5.5, 9, 52), (50, 27, -78, 4.5, 7, 68), (35, 50, 8, 5, 8, 40), (38, 33, 140, 4.5, 7, 34), (52, 44, 118, 3, 5, 76), (26, 44, 24, 3.5, 6, 60)):
+        pan_penche(v, x, haut.get((x, z), 1), z, ang, l, h, inc)
+    for x, z, f, q, n, m in ((47, 35, "south", "1x2", 7, "acier"), (41, 46, "west", "2x1", 5, "rouille"), (55, 36, "north", "1x1", 4, "rouille"), (31, 39, "east", "1x2", 6, "rouille"), (43, 52, "east", "1x1", 5, "acier")):
+        poutre(v, x, haut.get((x, z), 1), z, f, q, n, m)
     # chaussée et îlot : ce qui en reste
     for x, z in rond(cx, cz, 4):
         if v.libre(x, 0, z):

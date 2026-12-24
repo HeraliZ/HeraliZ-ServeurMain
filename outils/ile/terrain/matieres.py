@@ -1,5 +1,6 @@
 """Codes de terrain.npz : matières du dessus, biomes, types de forêt. Une matière = (blocs du dessus avec leur part, blocs de la sous-couche,
-épaisseur de la sous-couche, couche fine de même matière). Un seul bloc par matière : la variété vient des nappes, jamais d'un mélange bloc par bloc (effet damier). Sous une couche fine, on pose le premier bloc de la sous-couche : jamais de bloc d'herbe (il redevient de la terre à l'ombre), mais
+épaisseur de la sous-couche, couche fine de même matière). Épaisseur de 6 et plus : roche (une marche de 3 blocs y reste une paroi ombrée) ;
+en dessous : sol meuble (toujours lissé en couches pleines par l'assembleur). Un seul bloc par matière : la variété vient des nappes, jamais d'un mélange bloc par bloc (effet damier). Sous une couche fine, on pose le premier bloc de la sous-couche : jamais de bloc d'herbe (il redevient de la terre à l'ombre), mais
 un bloc vert sur toutes ses faces (mousse), sinon le flanc brun de la terre dessine des hachures à chaque marche."""
 HERBE, HERBE_SECHE, TERRE, GRAVIER, ROCHE, SABLE, NEIGE, GRES, LITIERE, BOUE, SABLE_TASSE, HERBE_MORTE, GALETS, GLACE, FALAISE, MOUSSE, ROCHE_BRUNE, \
     CORNICHE_HERBE, CORNICHE_HERBE_BRUNE, CORNICHE_NEIGE, CORNICHE_NEIGE_BRUNE, CORNICHE_SABLE = range(22)
@@ -20,7 +21,7 @@ MATIERES = {
     HERBE_SECHE: ("herbe sèche", [("minecraft:grass_block", 1.0)], ["minecraft:moss_block", "minecraft:dirt"], 3, "d:couche_herbe"),
     TERRE: ("terre", [("minecraft:dirt", 1.0)], ["minecraft:dirt"], 3, "d:couche_terre"),
     GRAVIER: ("gravier", [("minecraft:gravel", 1.0)], ["minecraft:dirt", "minecraft:stone"], 2, "d:couche_gravier"),
-    ROCHE: ("roche", [("minecraft:stone", 1.0)], ["minecraft:stone"], 4, "d:couche_roche"),
+    ROCHE: ("roche", [("minecraft:stone", 1.0)], ["minecraft:stone"], 9, "d:couche_roche"),
     SABLE: ("sable", [("minecraft:sand", 1.0)], ["minecraft:sand", "minecraft:sandstone"], 4, "d:couche_sable"),
     NEIGE: ("neige", [("minecraft:snow_block", 1.0)], ["minecraft:snow_block", "minecraft:dirt"], 3, NEIGE_FINE),
     GRES: ("grès", [("minecraft:sandstone", 1.0)], ["minecraft:sandstone"], 6, "d:couche_sable_tasse"),

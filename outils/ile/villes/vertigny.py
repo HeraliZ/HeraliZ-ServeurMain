@@ -2,8 +2,6 @@
 
 Rive ouest : rue du quai, rue des Tilleuls, rue du Pont ; rive est : place centrale devenue forêt, rue inondée, île du figuier. Au-dessus, le réseau d'en haut : voie express, grue couchée,
 arbres tombés, branches, passerelles : on traverse la ville sans toucher le sol."""
-import math
-
 # ------------------------------------------------------------------------------------------------ voies : les portes sont celles de routes/reseau.json
 VOIES = [
     {"classe": "avenue", "nom": "avenue", "points": [[332, 381], [358, 377], [388, 381], [418, 388], [447, 391], [470, 391], [492, 394], [516, 397], [540, 405], [560, 417], [574.9, 429.4]]},
@@ -78,10 +76,10 @@ def vers_local(cle, face):
 
 
 # ------------------------------------------------------------------------------------------------ le réseau d'en haut : d'un point du monde à l'autre (x, y où l'on marche, z)
-T_LIENS = {"vertigny_passerelle_1": (12, 18, 34), "vertigny_passerelle_2": (12, 18, 36), "vertigny_passerelle_3": (52, 18, 12), "vertigny_passerelle_4": (40, 18, 12), "vertigny_passerelle_5": (12, 20, 30),
+T_LIENS = {"vertigny_passerelle_1": (12, 18, 34), "vertigny_passerelle_2": (12, 18, 36), "vertigny_passerelle_3": (52, 18, 12), "vertigny_passerelle_4": (12, 20, 32), "vertigny_passerelle_5": (34, 20, 12),
            "vertigny_passerelle_6": (12, 16, 28), "vertigny_passerelle_7": (12, 16, 28), "vertigny_passerelle_8": (12, 16, 28), "vertigny_pont_racines": (20, 24, 44), "vertigny_grue_couchee": (96, 40, 22),
            "vertigny_figuier": (56, 76, 60), "vertigny_tronc_riviere": (92, 44, 40), "vertigny_tronc_toit": (66, 36, 36), "vertigny_tronc_ile": (34, 30, 66),
-           "vertigny_tronc_tilleuls": (74, 36, 36)}
+           "vertigny_tronc_tilleuls": (74, 36, 36), "vertigny_passerelle_9": (90, 26, 12), "vertigny_passerelle_10": (12, 24, 58), "vertigny_passerelle_11": (28, 16, 12)}
 OUVRE = {}                                                             # clé d'immeuble -> ouvertures (repère de l'immeuble)
 
 
@@ -106,12 +104,11 @@ LIENS = [
     # au-dessus de la rivière
     lien("vertigny_grue_couchee", (430, 108, 225), (493, 98, 222), bas=12), lien("vertigny_tronc_riviere", (504, 74, 322), (432, 85, 312), bas=14, d=4),
     # rive est
-    lien("vertigny_passerelle_6", (500, 81, 200), (500, 82, 206), fleche=0.3), None,
+    lien("vertigny_passerelle_6", (500, 81, 200), (500, 82, 206), fleche=0.3),
     lien("vertigny_tronc_ile", (508, 73, 317), (511, 80, 268), bas=10, d=4),
     # en travers de la rue des Tilleuls : il a cassé le coin de l'immeuble de brique
     lien("vertigny_tronc_tilleuls", (358, 78, 299), (407, 85, 309), bas=12, d=4),
 ]
-LIENS = [q for q in LIENS if q]
 X, Z = 398, 256                                                        # figuier de rue : une branche dans l'art déco, l'autre à la banque
 LIENS.append(["vertigny_figuier", 0, X, Z, 0, {"y": 67, "chevauche": 1, "pied": [420 - X, 282 - Z], "sol": 3, "nord": [423 - X, 100 - 67, 274 - Z], "sud": [424 - X, 98 - 67, 306 - Z]}])
 
@@ -121,8 +118,6 @@ ouvrir("banque", 412, 111, 331, "south", 3, 3); ouvrir("miroir", 412, 109, 346, 
 ouvrir("briques", 370, 92, 325, "south"); ouvrir("parking", 370, 93, 333, "north"); ouvrir("arbre", 511, 80, 270, "south", 5, 5); ouvrir("coupee", 514, 94, 233, "south", 5, 5)
 ouvrir("administration", 521, 104, 389, "south", 7, 6); ouvrir("administration", 521, 100, 389, "south", 5, 4)
 # du Grand Hôtel à la voie express, et du centre administratif au toit du grand magasin
-T_LIENS["vertigny_passerelle_4"], T_LIENS["vertigny_passerelle_5"], T_LIENS["vertigny_passerelle_9"] = (12, 20, 32), (34, 20, 12), (90, 26, 12)
-T_LIENS["vertigny_passerelle_10"], T_LIENS["vertigny_passerelle_11"] = (12, 24, 58), (28, 16, 12)
 LIENS.append(lien("vertigny_passerelle_4", (536, 80, 172), (536, 81, 187), fleche=0.8)); ouvrir("hotel", 536, 80, 172, "south")
 LIENS.append(lien("vertigny_passerelle_5", (540, 100, 359), (555, 98, 359), fleche=0.8)); ouvrir("administration", 540, 100, 359, "east"); ouvrir("magasin", 555, 98, 359, "west", 3, 3)
 # et le plus long : de la tour de verre au centre administratif, soixante-dix blocs de planches au-dessus de la rivière
@@ -180,7 +175,6 @@ def amenager(T, poses):
     from volume import Volume
     import blocs as B
     AS = sys.modules.get("assembler") or sys.modules["__main__"]
-    import _arbres3d as A3
     from volume import CONT, cellule
     from vertigny_aides import lampadaire, petit_arbre, voiture
     x0, z0, x1, z1 = CADRE

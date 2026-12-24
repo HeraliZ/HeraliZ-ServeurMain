@@ -425,6 +425,7 @@ class Blocs:
             import blocs
             self.a, self.b = assembler, blocs
             assembler.charger_plan()
+            assembler._PLAN["T"] = I.T                                # le même terrain que nous : nos clairières y sont
             n = len(blocs.NOMS)
             self.dur = np.zeros(n, bool)
             self._classer(0)
@@ -539,6 +540,17 @@ def loin_des_lieux(I, X, Z, zone, autres, radio):
     return ok & ~e & (d > 60)
 
 
+def clairiere(I, x, z, r=10, bord=6):
+    """Pas d'arbre à moins de r blocs de (x, z), et de moins en moins de forêt en approchant : l'herbe reste. Écrit dans le terrain du plan, donc dans les régions (main() le range)."""
+    i, j = I.i(x, z)
+    m = r + bord
+    a, b = slice(max(0, i - m), i + m + 1), slice(max(0, j - m), j + m + 1)
+    f = I.T["foret"][a, b]
+    zz, xx = np.mgrid[a.start:a.start + f.shape[0], b.start:b.start + f.shape[1]]
+    f[...] = f * np.clip((np.hypot(zz - i, xx - j) - r) / bord, 0, 1)
+    I.clairieres = getattr(I, "clairieres", 0) + 1
+
+
 def extractions(I, B, radio):
     """Points à ciel ouvert, plats, secs, loin des villes et des bâtiments, jamais en Arctique, étalés au mieux sur la grande île."""
     pas = 6
@@ -553,7 +565,7 @@ def extractions(I, B, radio):
     ok = base & (plat <= 3.2) & ~np.isin(I.T["bio"][zz, xx], NEIGE) & (foret < 0.45) & loin_des_lieux(I, X, Z, 110, 45, radio)
     # montagnes du nord-ouest : rien d'aussi plat ; là où la meilleure place serait à plus de 380 blocs, une pente un peu plus forte ou enneigée est admise
     vide = nd.distance_transform_edt(~ok) * pas > 380 if ok.any() else ~ok
-    pire = base & vide & (plat <= 5.4) & (foret < 0.6) & loin_des_lieux(I, X, Z, 80, 40, radio)
+    pire = base & vide & (plat <= 5.4) & (foret < 0.85) & loin_des_lieux(I, X, Z, 80, 40, radio)
     cout = np.where(pire, 150, 0) + np.minimum(plat, 6) * 45 + foret * 80
     ok |= pire
     c = np.stack([X[ok], Z[ok]], 1).astype(float)
@@ -575,9 +587,11 @@ def extractions(I, B, radio):
         note = dm.min(), -d.mean()
         if best is None or note > best[0]:
             best = (note, pris)
+    for k in best[1]:
+        clairiere(I, *c[k])
     out = []
     for k in best[1]:
-        # autour du point choisi, le meilleur endroit vérifié dans les vrais blocs (arbres, rochers, clôtures)
+        # autour du point choisi, le meilleur endroit vérifié dans les vrais blocs (arbres, rochers, clôtures) : d'abord la clairière
         l = np.argsort(np.hypot(*(c - c[k]).T) + cout)[:260]
         for j in l:
             x, z = int(c[j][0]), int(c[j][1])
@@ -741,18 +755,20 @@ def points_t7(I, B, chambres):
     out = []
     if B.a is None:
         return out
+    eau = B.b.ID("water")
     for id_, t in T7.items():
         q = I.par[id_]
         l = [(int(NIVEAU.match(n)[1]), x, y, z) for x, y, z, n, _ in I.conteneurs() if math.hypot(x - q["x"], z - q["z"]) < q["r"] * 1.15 + 10 and NIVEAU.match(n)]
         l = [c for c in l if not any(b[0] <= c[1] <= b[3] and b[1] <= c[2] <= b[4] and b[2] <= c[3] <= b[5] for _, _, b, _, _ in chambres)]
-        for _, x, y, z in sorted(l, key=lambda c: (-c[0], c[1], c[3]))[:60]:
+        l = sorted(l, key=lambda c: (-c[0], c[1], c[3]))[:60]
+        for mouille, x, y, z in [(0, *c[1:]) for c in l] + [(1, *c[1:]) for c in l]:                      # au sec d'abord (cale noyée du labo sous-marin)
             A, D = B.carre(x, z, 5)
             fait = None
             for dz in range(-3, 4):
                 for dx in range(-3, 4):
                     a, b, k = 5 + dz, 5 + dx, y + 64
                     # 3 x 3 cases libres sur 2 de haut, sol plein dessous (le plus grand coffre fait deux blocs de large)
-                    if not D[k:k + 2, a - 1:a + 2, b - 1:b + 2].any() and D[k - 1, a - 1:a + 2, b - 1:b + 2].all():
+                    if not D[k:k + 2, a - 1:a + 2, b - 1:b + 2].any() and D[k - 1, a - 1:a + 2, b - 1:b + 2].all() and (mouille or A[k, a, b] != eau):
                         fait = (x + dx, y, z + dz)
                         break
                 if fait:
@@ -1334,8 +1350,12 @@ def main():
     ecrire(S / "depot/serveur/defaultconfigs/heraliz_loot-server.toml", toml)
     for c, t in reglages_du_depot(I, froid).items():
         ecrire(S / "depot" / c, t)
+    ext = extractions(I, B, radio)                                   # en premier : leurs clairières changent la végétation
+    if I.plan is not None and getattr(I, "clairieres", 0):
+        tmp = o.terrain.with_name("%s_%d.tmp" % (o.terrain.stem, os.getpid()))
+        tmp.write_bytes(pickle.dumps(dict(I.plan, T={k: v for k, v in I.T.items() if not k.startswith("_")}), 4))
+        tmp.replace(o.terrain)
     drapeaux = [(z["id"], *place_du_drapeau(I, B, PLAN.ZONE[z["id"]])) for z in terr]
-    ext = extractions(I, B, radio)
     arr, part = arrivees(I, terr, radio, froid, {"villes": 200, "loot": 40})
     chambres = salles(I)
     bunkers = portes_de_bunker(I, B)

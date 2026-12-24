@@ -12,6 +12,7 @@ ICI = Path(__file__).resolve().parent
 for _p in (str(ICI), str(ICI.parent)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
+import heapq  # noqa: E402
 import numpy as np  # noqa: E402
 from numba import njit  # noqa: E402
 
@@ -879,46 +880,78 @@ def gravats(v, cases, y, part=0.5, gros=0.25, alea=None):
             v.pose(x, y, z, "d:gravats[taille=%s]" % ("grand" if r.random() < gros else "moyen" if r.random() < 0.5 else "petit"))
 
 
-def chaos(v, poids, y0=1, n=20, blocs=12, fers=10, haut=4.5, mur="d:beton_banche", clair="d:enduit_blanc_use", mats=None, ecart=4.0, rayon=3.6):
-    """Éboulement irrégulier dans un volume : tas de toutes tailles, gros morceaux, fers tordus. poids : {(x, z): 0 à 1} (1 : là où c'est tombé). y0 : première case au-dessus du sol."""
-    from _degats import tas as _tas
-    r = v.alea
-    mats = mats or (mur, mur, "light_gray_concrete", mur, "gray_wool", mur, "cobblestone")
+def bruit(v, P, L, pas):
+    """Bosses douces de `pas` blocs, valeurs de -1 à 1, taille (P, L)."""
+    from scipy import ndimage as nd
+    g = nd.zoom(v.alea.random((P // pas + 4, L // pas + 4)) * 2 - 1, pas, order=3)
+    a, b = int(v.alea.integers(pas)), int(v.alea.integers(pas))
+    return np.clip(g[a:a + P, b:b + L], -1, 1)
 
-    def dessus(x, z):
-        y = y0 - 1
-        while v.dedans(x, y + 1, z) and v.lire(x, y + 1, z) > 1 and B.DEFS[B.base(v.lire(x, y + 1, z))]["plein"]:
+
+def talus(v, W, haut=5.0, sol=lambda x, z: 1, fond="d:beton_banche", dalle="d:beton_banche_dalle", autre="cobblestone", autre_dalle="cobblestone_slab", pied="gravel", bosses=.3):
+    """Gravats d'un seul tenant : pente d'au plus un bloc par case, demi-blocs, matières par grandes taches, gravier au pied.
+    W : {(x, z): 0 à 1}, où c'est tombé ; sol(x, z) : première case libre avant l'éboulement. Renvoie {(x, z): première case libre après}."""
+    P, L = v.a.shape[1:]
+    A, G = np.zeros((P, L)), np.zeros((P, L))
+    for x, z in W:
+        A[z, x] = W[x, z]
+    for z in range(P):
+        for x in range(L):
+            G[z, x] = sol(x, z)
+    plein = np.minimum(1, A * 2.5)
+    S = np.where(A > 0, G + np.maximum(0, haut * A * (1 + bosses * 1.3 * bruit(v, P, L, 9)) + haut * bosses * .8 * bruit(v, P, L, 5) * plein + .5 * bruit(v, P, L, 3) * plein), G)
+    for _ in range(60):
+        M = np.pad(S, 1, mode="edge")
+        N = np.maximum(G, np.minimum(S, np.minimum.reduce([M[:-2, 1:-1], M[2:, 1:-1], M[1:-1, :-2], M[1:-1, 2:]]) + 1))
+        if np.abs(N - S).max() < 1e-6:
+            break
+        S = N
+    t1, t2 = bruit(v, P, L, 8), bruit(v, P, L, 4)
+    out = {}
+    for z, x in np.argwhere(S - G >= .25):
+        z, x = int(z), int(x)
+        e2 = int(round((S[z, x]) * 2))
+        bas, e, d = int(G[z, x]), fond, dalle
+        if t1[z, x] > .3:
+            e, d = autre, autre_dalle
+        if S[z, x] - G[z, x] < 1.4 and t2[z, x] > -.1:
+            e = pied
+        y = bas
+        if v.lire(x, bas, z) == 0 and bas > 0:
+            pass
+        while y < e2 // 2:
+            if v.lire(x, y, z) < 2:
+                v.pose(x, y, z, e)
             y += 1
-        return y
-    l = sorted(poids, key=lambda c: -poids[c] * r.random() ** .6)
-    pris = []
+        if e2 % 2 and v.lire(x, y, z) < 2:
+            v.pose(x, y, z, d + "[type=bottom]")
+            y += 1
+        out[x, z] = y
+    return out
 
-    def places(k, e):
-        out = []
-        for c in l:
-            if len(out) >= k:
-                break
-            if all((c[0] - a) ** 2 + (c[1] - b) ** 2 >= e * e for a, b in pris):
-                pris.append(c), out.append(c)
-        return out
-    for i, (x, z) in enumerate(places(n, ecart)):
-        t = poids[x, z]
-        _tas(v, x, dessus(x, z) + 1, z, 1.4 + rayon * t * (.4 + .6 * r.random()), .8 + haut * t * (.45 + .65 * r.random()), mats[i % len(mats)], garder=0)
-    pris.clear()
-    for x, z in places(blocs, 4.5):                                   # gros morceaux, un angle cassé, à moitié pris dans les tas
-        a, b, c = int(r.integers(2, 5)), int(r.integers(1, 4)), int(r.integers(1, 4))
-        y, e = dessus(x, z), clair if r.random() < .25 else mur
-        for i in range(a):
-            for j in range(c):
-                for k in range(0, b + 1):
-                    if k == b and (i in (0, a - 1) and j in (0, c - 1) or (i + j) % 3 == 0):
-                        continue
-                    if v.dedans(x + i, y + k, z + j) and v.lire(x + i, y + k, z + j) < 2 and v.lire(x + i, y + k - 1, z + j) > 1:
-                        v.pose(x + i, y + k, z + j, e)
-    pris.clear()
-    for x, z in places(fers, 4.0):
-        f = HOR[int(r.integers(4))]
-        poutre(v, x, dessus(x, z) + 1, z, f, ("1x1", "2x1", "1x2")[int(r.integers(3))], int(r.integers(3, 7)), "rouille" if r.random() < .6 else "acier")
+
+def pan_penche(v, x, y, z, ang, l, h, incl, mat="d:beton_banche", fers=2):
+    """Morceau de mur tombé, à moitié pris dans les gravats : l de demi-largeur, h de haut, incl en degrés (90 : resté debout), bord cassé et fers tordus. ang : sens de sa longueur."""
+    r = v.alea
+    ca, sa, ci, si, f = math.cos(math.radians(ang)), math.sin(math.radians(ang)), math.cos(math.radians(incl)), math.sin(math.radians(incl)), r.random() * 6
+    face = min(HOR, key=lambda t: -(VEC[t][0] * -sa + VEC[t][1] * ca))
+    bord = {}
+    for i in range(int(l * 5) + 1):
+        for s in (-1, 1):
+            a = s * i / 5 * 1.0
+            lim = h - 1.1 * abs(math.sin(a * .9 + f)) - 1.6 * (abs(a) / l) ** 3
+            b = -2.0
+            while b <= lim:
+                X, Y, Z = int(round(x + a * ca - b * ci * sa)), int(round(y + b * si)), int(round(z + a * sa + b * ci * ca))
+                if v.dedans(X, Y, Z) and v.lire(X, Y, Z) < 2:
+                    v.pose(X, Y, Z, mat)
+                    bord[s * i] = (X, Y, Z)
+                b += .4
+    l_ = [bord[k] for k in sorted(bord)]
+    for k in range(fers):
+        if l_:
+            X, Y, Z = l_[int((k + .5) * len(l_) / fers)]
+            poutre(v, X, Y + 1, Z, face if incl < 75 or k % 2 else OPP[face], ("2x1", "1x1")[k % 2], int(r.integers(2, 4)), "rouille")
 
 
 def lampadaire(v, x, z, face="south", y=1, h=4, allume=False):
@@ -1114,34 +1147,38 @@ def lumiere(v):
     return lampes[c], _etendre(ciel, O)[c], O[c]
 
 
-class _Partie:
-    """Une fenêtre d'un volume, avec le même langage (pose, a, vu, cave, notes)."""
+@njit(cache=True)
+def _portee(op, poids, y, z, x, r, marque, tour, qy, qz, qx, qd, allume):
+    """Poids des cases sombres à r pas ou moins de (y, z, x), par le chemin de la lumière. allume : les éteint au passage."""
+    H, P, L = op.shape
+    qy[0], qz[0], qx[0], qd[0], marque[y, z, x] = y, z, x, 0, tour
+    a, b, g = 0, 1, 0
+    while a < b:
+        Y, Z, X, d = qy[a], qz[a], qx[a], qd[a]
+        a += 1
+        g += poids[Y, Z, X]
+        if allume:
+            poids[Y, Z, X] = 0
+        if d == r:
+            continue
+        for k in range(6):
+            u, w, t = Y + (k == 0) - (k == 1), Z + (k == 2) - (k == 3), X + (k == 4) - (k == 5)
+            if 0 <= u < H and 0 <= w < P and 0 <= t < L and marque[u, w, t] != tour and not op[u, w, t]:
+                marque[u, w, t] = tour
+                qy[b], qz[b], qx[b], qd[b] = u, w, t, d + 1
+                b += 1
+    return g
 
-    def __init__(s, v, fen, xo, zo):
-        s.v, s.a, s.vu, s.cave, s.notes, s.xo, s.zo = v, v.a[fen], v.vu[fen], v.cave, v.notes, xo, zo
 
-    def pose(s, x, y, z, e):
-        s.v.pose(x + s.xo, y, z + s.zo, e)
-
-
-def eclairer(v, lampe="d:neon_plafonnier", mini=7, boite=None, maxi=60, hauteur=6, haute="d:lampe_suspendue[taille=grand]", sauf=()):
-    """Ajoute des lampes tant qu'un endroit où l'on marche, à l'abri, reçoit moins de `mini`. lampe : sous un plafond proche ; haute : au bout d'une chaîne quand le plafond est loin.
-    boite, sauf : (x0, y0, z0, x1, y1, z1), limites et coins laissés sombres. Renvoie le nombre de lampes."""
+def eclairer(v, lampe="d:neon_plafonnier", mini=7, boite=None, maxi=140, hauteur=6, haute="d:lampe_suspendue[taille=grand]", mur="d:projecteur[facing=%s,pose=mur]", sauf=(), assez=9, ecart=5):
+    """Pose le moins de lampes possible pour qu'on voie où l'on marche (`mini` au niveau des yeux, à l'abri). Chaque lampe est mise là où elle éclaire le plus de cases sombres.
+    lampe : sous un plafond proche (6 blocs au plus) ; mur, haute : dans une salle haute, au mur à 4 blocs du sol, ou au bout d'une chaîne au milieu ; None : jamais.
+    boite, sauf : (x0, y0, z0, x1, y1, z1), limites et coins laissés sombres ; assez : on s'arrête quand une lampe de plus n'éclairerait plus que quelques cases. Renvoie le nombre de lampes."""
     v.controler(False)
-    if boite:                                                         # seulement la partie utile du volume (6 blocs de marge) : un grand bâtiment reste rapide
-        zo, xo = max(0, boite[2] - 6), max(0, boite[0] - 6)
-        fen = np.s_[:, zo:boite[5] + 7, xo:boite[3] + 7]
-        boite = (boite[0] - xo, boite[1], boite[2] - zo, boite[3] - xo, boite[4], boite[5] - zo)
-        sauf = [(q[0] - xo, q[1], q[2] - zo, q[3] - xo, q[4], q[5] - zo) for q in sauf]
-    else:
-        zo, xo, fen = 0, 0, np.s_[:, :, :]
-    vrai, v = v, _Partie(v, fen, xo, zo)
-    vu = v.vu
-    H, P, L = v.a.shape
+    vu, (H, P, L) = v.vu, v.a.shape
     ln, ciel, O = lumiere(v)
     cube = np.array([i > 1 and B.DEFS[NOMS[i].split("[")[0]]["plein"] for i in range(int(v.a.max()) + 1)])
-    plaf = np.zeros(v.a.shape, bool)
-    plaf[:-1] = (v.a[:-1] == 1) & cube[v.a[1:]]
+    C = cube[v.a]
     yeux, abri, couvert = np.zeros_like(vu), np.zeros_like(vu), np.zeros((P, L), bool)
     yeux[1:] = vu[:-1]
     for y in range(H - 1, -1, -1):
@@ -1149,79 +1186,94 @@ def eclairer(v, lampe="d:neon_plafonnier", mini=7, boite=None, maxi=60, hauteur=
         couvert = couvert | O[y]
     M = np.zeros_like(vu)
     for b, ok in [(boite or (0, -v.cave, 0, L - 1, H, P - 1), True)] + [(q, False) for q in sauf]:
-        M[max(0, b[1] + v.cave):b[4] + v.cave + 1, b[2]:b[5] + 1, b[0]:b[3] + 1] = ok
-    noir = yeux & abri & M & (v.a <= 1) & (np.maximum(ln, np.where(ciel >= 9, ciel, 0)) < mini)
-    n = 0
+        M[max(0, b[1] + v.cave):b[4] + v.cave + 1, max(0, b[2]):b[5] + 1, max(0, b[0]):b[3] + 1] = ok
+    clair = np.maximum(ln, np.where(ciel >= 9, ciel, 0))
+    noir = yeux & abri & M & (v.a <= 1) & (clair < mini)
+    if not noir.any():
+        return 0
+    poids = noir.astype(np.int32) + (noir & (clair < 3))                                                            # une case toute noire compte double
+    sol = np.full(v.a.shape, -99, np.int32)                                                                         # dernier plancher où l'on marche, sous chaque case d'air
+    for y in range(H):
+        sol[y] = np.where(vu[y], y, np.where(O[y], -99, sol[y - 1] if y else -99))
+    air = (v.a == 1) & M
+    pris = np.zeros((P + 8, L + 8), bool)
+    cand = []
+    plaf = np.zeros_like(air)
+    plaf[:-1] = air[:-1] & C[1:]
+    h = np.arange(H)[:, None, None] - sol
+    for y, z, x in np.argwhere(plaf & (h >= 2) & (h <= hauteur) & (sol >= 0)):
+        cand.append((lampe, int(y), int(z), int(x), "bas", 0))
+    loin = np.zeros((P, L), np.int32)
+    if haute or mur:
+        dessus = np.full((P, L), H)
+        for y in range(H - 1, 0, -1):
+            dessus = np.where(air[y], dessus, y)
+            for z, x in np.argwhere(air[y] & (h[y] == 3) & (dessus - y >= 3 + hauteur - 5)):                          # à quatre blocs du plancher, plafond loin
+                z, x, d = int(z), int(x), int(dessus[z, x])
+                if mur:
+                    for f, dx, dz in (("south", 0, -1), ("north", 0, 1), ("east", -1, 0), ("west", 1, 0)):
+                        if 0 <= z + dz < P and 0 <= x + dx < L and C[y, z + dz, x + dx] and C[y - 1, z + dz, x + dx]:
+                            cand.append((mur % f, y, z, x, "mur", 0))
+                            break
+                if haute and d < H and O[d, z, x] and x % 2 == 0 and z % 2 == 0:
+                    cand.append((haute, y, z, x, "chaine", d))
+    niv = {e: LUM.get(NOMS[B.ID(e)].split("[")[0], 13) for e in {c[0] for c in cand}}
+    marque, q = np.zeros(v.a.shape, np.int32), [np.zeros(9000, np.int32) for _ in range(4)]
+    tour, tas, lignes = 0, [], [set(), set()]
 
-    def allumer(X, Y, Z, e):
-        nonlocal ln, noir, n
-        niv = LUM.get(NOMS[B.ID(e)].split("[")[0], 13)
-        f = np.s_[max(0, Y - 14):Y + 15, max(0, Z - 14):Z + 15, max(0, X - 14):X + 15]
-        t = np.zeros(ln[f].shape, np.int16)
-        t[Y - f[0].start, Z - f[1].start, X - f[2].start] = niv
-        ln[f] = np.maximum(ln[f], _etendre(t, O[f]))
-        noir &= ln < mini
+    def note(c):
+        nonlocal tour
+        tour += 1
+        g = _portee(O, poids, c[1], c[2], c[3], niv[c[0]] - mini, marque, tour, *q, False)
+        coin = sum(1 for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)) if not (0 <= c[2] + a < P and 0 <= c[3] + b < L) or O[c[1], c[2] + a, c[3] + b])
+        aligne = .04 * ((c[3] in lignes[0]) + (c[2] in lignes[1])) if c[4] != "mur" else 0
+        return g, g * ({"bas": 1 - .03 * coin, "mur": .95, "chaine": .72}[c[4]] + aligne)
+    for k, c in enumerate(cand):
+        g, s = note(c)
+        if g >= assez:
+            tas.append((-s, k))
+    heapq.heapify(tas)
+    n = 0
+    while tas and n < maxi:
+        _, k = heapq.heappop(tas)
+        c = cand[k]
+        e, y, z, x, sorte, d = c
+        if v.a[y, z, x] != 1 or pris[z + 4, x + 4] and sorte != "bas":
+            continue
+        g, s = note(c)
+        if g < assez:
+            continue
+        if tas and s < -tas[0][0] - 1e-6:
+            heapq.heappush(tas, (-s, k))
+            continue
+        if sorte == "chaine":
+            for m in range(y + 1, d):
+                v.pose(x, m - v.cave, z, "chain")
+        if "facing" in B.DEFS[NOMS[B.ID(e)].split("[")[0]]["p"] and "facing" not in e:                              # réglette dans le sens de la pièce
+            lx = sum(1 for a in range(-6, 7) if 0 <= x + a < L and not O[y, z, x + a])
+            lz = sum(1 for a in range(-6, 7) if 0 <= z + a < P and not O[y, z + a, x])
+            e = (e[:-1] + "," if e.endswith("]") else e + "[") + "facing=%s]" % ("south" if lx >= lz else "east")
+        v.pose(x, y - v.cave, z, e)
+        tour += 1
+        _portee(O, poids, y, z, x, niv[c[0]] - mini, marque, tour, *q, True)
+        lignes[0].add(x), lignes[1].add(z)
+        if sorte != "bas":
+            pris[z + 4 - ecart + 1:z + 4 + ecart, x + 4 - ecart + 1:x + 4 + ecart] = True
         n += 1
-    niveau = LUM.get(NOMS[B.ID(lampe)].split("[")[0], 13)
-    while noir.any() and n < maxi:
-        q = np.argwhere(noir)
-        y, z, x = (int(t) for t in q[np.lexsort((q[:, 2], q[:, 1], q[:, 0], ln[tuple(q.T)]))[0]])
-        w = np.s_[max(0, y - 8):y + 9, max(0, z - 9):z + 10, max(0, x - 9):x + 10]
-        o = np.array([w[0].start, w[1].start, w[2].start])
-        s = np.zeros(noir[w].shape, np.int16)
-        s[y - o[0], z - o[1], x - o[2]] = niveau - mini + 1
-        D = _etendre(s, O[w])
-        c = [k for k in np.argwhere(plaf[w] & (D > 0)) if any(vu[tuple(k + o + (-h, 0, 0))] for h in range(2, hauteur + 1) if k[0] + o[0] - h >= 0)]
-        if c:
-            c.sort(key=lambda k: (abs(int(D[tuple(k)]) - (niveau - mini + 1) // 2), int(k[1] * 31 + k[2] * 17) % 7))
-            best, bk = -99, None
-            for k in c[:: max(1, len(c) // 12)][:14]:
-                t = np.zeros_like(s)
-                t[tuple(k)] = niveau
-                g = int((noir[w] & (_etendre(t, O[w]) >= mini)).sum())
-                bord = min(1, sum(bool(O[w][k[0], k[1] + a, k[2] + b2]) for a, b2 in ((1, 0), (-1, 0), (0, 1), (0, -1)) if 0 <= k[1] + a < s.shape[1] and 0 <= k[2] + b2 < s.shape[2]))
-                if g - 2 * bord > best:
-                    best, bk = g - 2 * bord, k
-            if best >= 0:
-                Y, Z, X = (int(a) for a in bk + o)
-                lx = sum(1 for a in range(-6, 7) if 0 <= X + a < L and not O[Y, Z, X + a])
-                lz = sum(1 for a in range(-6, 7) if 0 <= Z + a < P and not O[Y, Z + a, X])
-                f = "facing" in B.DEFS[NOMS[B.ID(lampe)].split("[")[0]]["p"] and "[" not in lampe
-                v.pose(X, Y - v.cave, Z, "%s[facing=%s]" % (lampe, "south" if lx >= lz else "east") if f else lampe)
-                plaf[Y, Z, X] = False
-                allumer(X, Y, Z, lampe)
-                continue
-        fait = False                                                  # plafond loin : lampe pendue à quatre blocs du sol, là où elle éclaire le plus
-        if haute:
-            niv, C = LUM.get(NOMS[B.ID(haute)].split("[")[0], 13), []
-            for a in range(-6, 7, 2):
-                for b in range(-6, 7, 2):
-                    X, Z = x + a, z + b
-                    if not (0 <= X < L and 0 <= Z < P) or v.a[y, Z, X] != 1:
-                        continue
-                    k = y
-                    while k < H and v.a[k, Z, X] == 1:
-                        k += 1
-                    if k < H and O[k, Z, X] and k - y >= 4 and all(ln[y + 3 if y + 3 < H else H - 1, Z + d if 0 <= Z + d < P else Z, X] < 14 for d in (-1, 0, 1)):
-                        C.append((min(k - 1, y + 3), Z, X, k))
-            best, bk = 3, None
-            for h, Z, X, k in C:
-                f = np.s_[max(0, h - 9):h + 10, max(0, Z - 11):Z + 12, max(0, X - 11):X + 12]
-                t = np.zeros(noir[f].shape, np.int16)
-                t[h - f[0].start, Z - f[1].start, X - f[2].start] = niv
-                g = int((noir[f] & (_etendre(t, O[f]) >= mini)).sum()) - .05 * (k - h)
-                if g > best:
-                    best, bk = g, (h, Z, X, k)
-            if bk:
-                h, Z, X, k = bk
-                for m in range(h + 1, k):
-                    v.pose(X, m - v.cave, Z, "chain")
-                v.pose(X, h - v.cave, Z, haute)
-                allumer(X, h, Z, haute)
-                fait = True
-        if not fait:
-            noir[y, z, x] = False
     return n
+
+
+def degager_portes(v):
+    """Après des dégâts : jamais de gravats contre une porte, devant ou derrière."""
+    ids = [i for i in np.unique(v.a) if i > 1 and ("porte_" in NOMS[i] or "_door[" in NOMS[i])]
+    gene = {int(i) for i in np.unique(v.a) if i > 1 and any(t in NOMS[i] for t in (":gravats", ":eboulis_", ":debris_"))}
+    if not gene:
+        return
+    for y, z, x in np.argwhere(np.isin(v.a, ids)):
+        for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            a, b = x + dx, z + dz
+            if 0 <= a < v.a.shape[2] and 0 <= b < v.a.shape[1] and int(v.a[y, b, a]) in gene:
+                v.a[y, b, a] = 1
 
 
 def coupe_de(v, x0, y0, z0, x1, y1, z1, f):

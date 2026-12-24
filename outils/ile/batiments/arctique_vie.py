@@ -10,7 +10,7 @@ LAMBRIS = "birch_planks"
 
 @batiment("arctique_vie", "arctique", (53, 24, 46), niveau=4, zones=("arctique",), cave=8, unique=True, variantes=1,
           note="quartier de vie sur pilotis : cuisine, réfectoire, salon, chambres, salle de sport")
-@eclaire("d:neon_plafonnier", 6)
+@eclaire("d:neon_plafonnier", 7)
 def arctique_vie(v, alea, o):
     v.notes["sol"] = "pilotis"
     y, y2 = PONT, PONT + 5

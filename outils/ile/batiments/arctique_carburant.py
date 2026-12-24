@@ -29,7 +29,7 @@ def citerne(v, x0, z0, y, lon, mat=TB, bande=PO, crevee=False):
 
 @batiment("arctique_carburant", "arctique", (43, 16, 35), niveau=4, zones=("arctique",), cave=4, unique=True, variantes=2,
           note="dépôt de carburant : citernes couchées, cuves, pompes ; une citerne percée")
-@eclaire("c:lampe_grillagee", 6)
+@eclaire("c:lampe_grillagee", 7)
 def arctique_carburant(v, alea, o):
     # ------------------------------------------------------------------ cuvette de rétention : muret de béton, fond en contrebas d'un bloc
     v.boite(2, -3, 3, 28, 0, 31, BP)

@@ -12,7 +12,7 @@ COUPOLE = "quartz_pillar"
 
 @batiment("arctique_dome", "arctique", (29, 34, 38), niveau=5, zones=("arctique",), cave=8, unique=True, variantes=2,
           note="dôme radar : local électronique, escalier, coupole avec sa grande antenne, trou de tempête")
-@eclaire("c:lampe_grillagee", 6, hauteur=8)
+@eclaire("c:lampe_grillagee", 7)
 def arctique_dome(v, alea, o):
     v.notes["sol"] = "pilotis"
     c, y = 14, PONT

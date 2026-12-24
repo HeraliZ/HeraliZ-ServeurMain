@@ -4,6 +4,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from vertigny_aides import *  # noqa: E402,F401,F403
 from vertigny_aides import _disque  # noqa: E402,F401
+from diagonales import poutre  # noqa: E402
 
 BRIQUE_B, VERRE, ARDOISE = "white_terracotta", "light_blue_stained_glass", "cyan_terracotta"
 CHAMBRE_H = ("""
@@ -443,15 +444,18 @@ BB.B..
     v.murs(X0, toit + 1, Z0, X1, toit + 1, Z1, BL)
     trou = _disque(v, 23, 21, 7.5)
     for x in range(VX0 - 1, VX1 + 2):
-        for k in range(9):
+        for z in (VZ0 - 1, VZ1 + 1):
+            v.boite(x, toit, z, x, toit + 1, z, "polished_deepslate")
+        rang = (x - VX0 + 1) % 4
+        if rang == 0:                                                # arbalétriers d'acier, lisses ; au-dessus du trou, un sur deux n'est plus qu'un moignon
+            casse = (x - VX0 + 1) % 8 and any((x, VZ0 - 1 + k) in trou or (x, VZ1 + 1 - k) in trou for k in range(1, 9))
+            for z, f in ((VZ0, "south"), (VZ1, "north")):
+                poutre(v, x, toit + 2, z, f, "1x1", (3 if f == "south" else 2) if casse else 8, "acier")
+        for k in range(1, 9):
             for z in (VZ0 - 1 + k, VZ1 + 1 - k):
-                ferme = (x - VX0 + 1) % 4 == 0 or k in (0, 8)
-                if k == 0:
-                    v.boite(x, toit, z, x, toit + 1, z, "polished_deepslate")
-                elif ferme and not ((x, z) in trou and (x - VX0 + 1) % 8):
-                    v.pose(x, toit + 1 + k, z, "polished_deepslate"); v.pose(x, toit + k, z, "polished_deepslate") if k > 1 else None
-                elif (x, z) not in trou and alea.random() < 0.62:
+                if rang and (x, z) not in trou and alea.random() < 0.55:
                     v.pose(x, toit + 1 + k, z, "glass")
+    poutre(v, VX0 - 1, toit + 10, VZ0 + 7, "east", "plate", VX1 - VX0 + 3, "acier")
     v.vide(38, toit, 8, 40, toit, 12); cage(v, 38, 8, [12, toit], "north", 1, None)
     v.murs(37, toit + 1, 7, 41, toit + 3, 13, P); v.boite(37, toit + 4, 7, 41, toit + 4, 13, "smooth_stone"); v.vide(39, toit + 1, 13, 39, toit + 2, 13)
     v.conteneur(9, toit + 1, 9, "t4_paquetage", "south"); v.conteneur(37, toit + 1, 15, "t3_armoire_fusils", "south"); v.boite(36, toit, 14, 38, toit, 17, "smooth_stone")

@@ -8,7 +8,7 @@ from registre import batiment  # noqa: E402
 
 @batiment("arctique_labo", "arctique", (55, 36, 38), niveau=5, zones=("arctique",), cave=20, unique=True, variantes=1,
           note="laboratoire de glaciologie : carothèque, salle de découpe, labo, halle de forage et son puits de 18 m")
-@eclaire("d:neon_plafonnier", 6)
+@eclaire("d:neon_plafonnier", 7)
 def arctique_labo(v, alea, o):
     v.notes["sol"] = "pilotis"
     y = PONT

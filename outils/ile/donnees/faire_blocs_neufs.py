@@ -62,10 +62,11 @@ N["heraliz_decors:couche_touffe"] = {"p": {"niveau": [str(i) for i in range(1, 9
                                      "plein": False, "opaque": False, "apercu": "d:couche_herbe", "note": "couche d'herbe ou de feuilles mortes, et une plante dessus"}
 # pièces en pente, lisses, qui se suivent de bloc en bloc (à la place des cubes en escalier) ; mode d'emploi et aides de pose : diagonales.py
 _CO, _EAU, _P = ["north", "east", "south", "west"], ["false", "true"], ["1x1", "1x2_bas", "1x2_haut", "2x1_bas", "2x1_haut", "plate", "droite"]
-for _m, _a in (("acier", "d:treillis_acier"), ("rouille", "minecraft:brown_terracotta"), ("jaune", "minecraft:yellow_terracotta"), ("beton", "d:beton_banche"), ("rouge", "d:treillis_rouge"), ("blanc", "d:enduit_blanc")):
+for _m, _a in (("acier", "d:treillis_acier"), ("rouille", "minecraft:brown_terracotta"), ("jaune", "minecraft:yellow_terracotta"), ("beton", "d:beton_banche"), ("rouge", "d:treillis_rouge"), ("blanc", "d:enduit_blanc"), ("bois", "minecraft:spruce_planks")):
     N["heraliz_decors:poutre_pente_" + _m] = {"p": {"facing": _CO, "pente": _P + ["croisee"], "bout": ["non", "bas", "haut", "deux"], "waterlogged": _EAU}, "plein": False, "opaque": False, "apercu": _a, "note": "barre lisse en pente, monte vers facing"}
     if _m not in ("beton", "blanc"):
-        N["heraliz_decors:treillis_pente_" + _m] = {"p": {"facing": _CO, "pente": _P, "waterlogged": _EAU}, "plein": False, "opaque": False, "apercu": _a, "note": "treillis d'un bloc de côté, en pente, droit ou debout"}
+        if _m != "bois":
+            N["heraliz_decors:treillis_pente_" + _m] = {"p": {"facing": _CO, "pente": _P, "waterlogged": _EAU}, "plein": False, "opaque": False, "apercu": _a, "note": "treillis d'un bloc de côté, en pente, droit ou debout"}
         for _t in (3, 4) if _m != "rouge" else ():
             N["heraliz_decors:poutre_croix_%s_%d" % (_m, _t)] = {"p": {"facing": _CO, "partie": [str(i) for i in range(8)], "waterlogged": _EAU}, "plein": False, "opaque": False, "apercu": _a,
                                                                 "note": "grande croix de %d x %d blocs (à poser avec diagonales.croix)" % (_t, _t)}

@@ -52,6 +52,7 @@ def neons(v, pts, y0=2):
 @batiment("prison_refectoire", "militaire", (45, 17, 29), niveau=3, zones=("prison",), cave=4, unique=True, variantes=1,
           note="réfectoire (dix tables scellées, coursive de surveillance) et cuisine : fourneaux, marmites, chambre froide, réserve de conserves")
 def prison_refectoire(v, alea, o):
+    v.notes["garnir"] = False                                            # la salle est déjà garnie : ni rayonnages le long des murs, ni meubles sur les tables
     # ------------------------------------------------------------------ salle haute à portiques de béton, cuisine basse à l'est
     base(v, 1, 3, 27, 25, 8, GRIS, BET, hs=2)
     base(v, 27, 5, 43, 23, 5, GRIS, BET, "d:carrelage_blanc", hs=2)

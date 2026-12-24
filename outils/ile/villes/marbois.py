@@ -62,6 +62,7 @@ def rues(v):
 PLACE = [(-1364, -146), (-1338, -130), (-1312, -119), (-1300, -128), (-1302, -154), (-1312, -174), (-1340, -182), (-1370, -180)]
 SCIERIE = [(-1470, -92), (-1454, -92), (-1404, -92), (-1404, -58), (-1408, -40), (-1398, -18), (-1452, -14), (-1480, -30), (-1484, -58)]
 CIMETIERE = (-1316, -212, -1302, -188)                                   # à l'est de l'église
+VERGER = (-1338, -57, -1308, -33)                                        # entre la station-service et la rue de la Halte
 
 
 def dessiner():
@@ -85,7 +86,8 @@ def dessiner():
     v.sur("petit_belvedere", "chemin_de_la_cote", (-1476, -328), "g", retrait=2, style="rien")
     # grand sapin mort tombé en travers de la rue des Sapins
     v.poser("sapin_tombe", -1341, -270, 1, style="rien", verifier=False, y=int(float(v.top[-251 - v.z0, -1335 - v.x0]) + .5) - 1, chevauche=1, route=1)
-    for p in (SCIERIE, [(-1350, -220), (-1298, -220), (-1298, -180), (-1350, -180)], [(-1300, -168), (-1270, -168), (-1270, -132), (-1300, -132)]):
+    for p in (SCIERIE, [(-1350, -220), (-1298, -220), (-1298, -180), (-1350, -180)], [(-1300, -168), (-1270, -168), (-1270, -132), (-1300, -132)],
+              [(VERGER[0] - 2, VERGER[1] - 2), (VERGER[2] + 2, VERGER[1] - 2), (VERGER[2] + 2, VERGER[3] + 2), (VERGER[0] - 2, VERGER[3] + 2)]):
         J.reserver(v, J.cases(v, p))
     # maisons
     kw = dict(style="chalet", etendue=(9, 9, 6), dmax=5)
@@ -119,7 +121,7 @@ def dessiner():
     v.des.objet("arbre", cx, cz, "chene", 10, 9)
     for x, z, f in ((cx - 9, cz, "west"), (cx + 9, cz, "east"), (cx, cz + 9, "south"), (cx, cz - 9, "north")):
         J.objet(v, "m", x, z, "banc_parc", f)
-    J.place_vivante(v, "place_du_chene", arbres=2, fam="chene", ks=(3, 4), bancs=5, etals=6, jardinieres=3, lampes=5, voitures=1, marge=5)
+    J.place_vivante(v, "place_du_chene", arbres=4, fam="tilleul", ks=(0, 1, 2), bancs=5, etals=6, jardinieres=3, lampes=5, voitures=1, marge=5)
     J.etaler(v, J.cases(v, SCIERIE), "terre")
     # église : allée, cimetière à l'est
     import random
@@ -133,7 +135,21 @@ def dessiner():
             if al.random() < .86:
                 J.objet(v, "b", x, z, al.choice(("mossy_cobblestone_wall", "stone_brick_wall", "stone_brick_wall", "mossy_stone_brick_wall", "cobblestone_stairs[facing=south]")))
                 J.etaler(v, J.cases(v, x0=x, z0=z + 1, x1=x, z1=z + 2), "terre", True)
-    J.arbre(v, x1 - 2, z0 + 2, "sapin", 7, 5)
+    for x, z, k in ((x0 + 1, z0 + 1, 1), (x0 + 1, z1 - 1, 0), (x1 - 1, z1 - 1, 2), (x1 - 1, z0 + 1, 1)):
+        J.arbre(v, x, z, "cypres", k, 2)
+    J.arbre(v, -1299, -171, "marronnier", 0, 5)                          # de part et d'autre de l'auberge
+    J.arbre(v, -1299, -130, "marronnier", 1, 4)
+    # verger à l'abandon : pommiers en rangs, quelques manques, clôture couchée par endroits, cagettes et échelle laissées là
+    x0, z0, x1, z1 = VERGER
+    J.ligne_cloture(v, [(x0, z0), (x1, z0), (x1, z1), (x0, z1), (x0, z0)], "cloture_bois", trous=[(x0 + 15, z0, 2), (x1, z0 + 17, 2), (x0 + 6, z1, 1)])
+    for a in range(5):
+        for b in range(4):
+            if al.random() < .85:
+                J.arbre(v, x0 + 3 + a * 6 + al.choice((0, 0, 1)), z0 + 3 + b * 6, "pommier", al.randrange(3), 3)
+    for x, z, t, n, f in ((x0 + 9, z0 + 6, "c", "t2_caisses_pommes", "south"), (x0 + 18, z0 + 11, "c", "t2_panier", "west"), (x0 + 22, z0 + 18, "c", "t2_caisses_pommes", "east"), (x0 + 12, z0 + 17, "c", "t2_brouette", "south"),
+                          (x0 + 14, z0 + 5, "c", "t2_ruche", "south"), (x0 + 16, z0 + 5, "c", "t2_ruche", "south")):
+        J.objet(v, t, x, z, n, f)
+    J.etaler(v, J.cases(v, x0=x0 + 1, z0=z0 + 1, x1=x1 - 1, z1=z1 - 1), "herbe_haute", True)
     # parc à grumes : piles de troncs calées, billots, engins
     for x, z, n, s in ((-1424, -53, 10, "x"), (-1470, -74, 7, "z"), (-1466, -21, 9, "x"), (-1442, -52, 8, "x"), (-1480, -66, 6, "z"), (-1405, -36, 7, "z")):
         for a in range(n):

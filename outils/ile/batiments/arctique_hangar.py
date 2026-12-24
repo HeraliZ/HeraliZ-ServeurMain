@@ -83,7 +83,7 @@ def avion(v, cx, y, z0, moteur_droit=True):
 
 @batiment("arctique_hangar", "arctique", (69, 26, 70), niveau=5, zones=("arctique",), cave=4, unique=True, variantes=2,
           note="hangar en arche enfoui sous la neige : bimoteur à skis, atelier, bureau en conteneurs, magasin de survie, voûte crevée au fond")
-@eclaire("c:lampe_grillagee", 5, hauteur=8, maxi=30)
+@eclaire("c:lampe_grillagee", 7)
 def arctique_hangar(v, alea, o):
     v.notes["sol"] = "enterre"
     c, Z0, Z1, D, H0 = 34, 15, 58, 18, 15

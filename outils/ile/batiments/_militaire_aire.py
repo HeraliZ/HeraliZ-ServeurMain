@@ -42,15 +42,21 @@ def mat(v, x, y, z, haut=11, faces=("north", "south")):
 
 
 def ecran(v, x, y, z, n, axe="x", haut=3, sacs=True):
-    """Écran de béton anti-éclats (n blocs), joints creux tous les trois, sacs de sable au pied d'un côté."""
+    """Écran anti-éclats : dalles de béton en T (pied au sol), joints creux tous les trois, une arête cassée de temps en temps, sacs de sable au pied d'un côté."""
+    PIED = "d:beton_banche_dalle[type=bottom]"
     for i in range(n):
         a, b = (x + i, z) if axe == "x" else (x, z + i)
         if not v.libre(a, y, b):
             continue
-        v.boite(a, y, b, a, y + haut - 1, b, BETON if i % 3 != 2 else "d:beton_banche_mur")
-        q = (a, b + 1) if axe == "x" else (a + 1, b)
-        if sacs and i % 3 != 2 and v.libre(q[0], y, q[1]):
-            v.pose(q[0], y, q[1], "c:sacs_sable")
+        casse = i % 3 == 1 and (x + z + i) % 4 == 0
+        h = haut - casse
+        v.boite(a, y, b, a, y + h - 1, b, BETON if i % 3 != 2 else "d:beton_banche_mur")
+        if casse:
+            v.pose(a, y + h, b, PIED)
+        for s in (1, -1):
+            q = (a, b + s) if axe == "x" else (a + s, b)
+            if v.libre(q[0], y, q[1]):
+                v.pose(q[0], y, q[1], "c:sacs_sable" if s == 1 and sacs and i % 3 != 2 else PIED)
 
 
 def nid(v, x, y, z, vers="north", arme="t5_mitrailleuse_trepied", caisse="t4_caisses_munitions"):
