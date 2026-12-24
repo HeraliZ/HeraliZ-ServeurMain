@@ -4,7 +4,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
@@ -24,6 +23,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * Surface d'eau animée posée DANS un bloc d'eau : le bloc est noyé (l'eau reste, on nage comme avant) et dessine juste
  * au-dessus de la surface une nappe translucide (léger voile, fines caustiques qui ondulent, lente dérive vers FACING).
  * Une seule texture partout et jamais tournée au hasard : aucun raccord d'un bloc à l'autre. Aucune collision.
+ * Elle ne coule jamais (24/12) : un bloc noyé ordinaire demande à son eau de couler dès qu'un bloc change à côté. Dans un bassin, l'eau
+ * voisine coule très bien toute seule ; mais les flaques posées à sec dans les couloirs du labo sous-marin les inondaient au premier corps
+ * tombé ou à la première barricade posée à côté.
  */
 public class EauDecor extends Block implements SimpleWaterloggedBlock {
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
@@ -59,14 +61,6 @@ public class EauDecor extends Block implements SimpleWaterloggedBlock {
     @Override
     public FluidState getFluidState(BlockState s) {
         return s.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(s);
-    }
-
-    @Override
-    public BlockState updateShape(BlockState s, Direction d, BlockState n, LevelAccessor l, BlockPos p, BlockPos np) {
-        if (s.getValue(WATERLOGGED)) {
-            l.scheduleTick(p, Fluids.WATER, Fluids.WATER.getTickDelay(l));
-        }
-        return s;
     }
 
     @Override
