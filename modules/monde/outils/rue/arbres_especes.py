@@ -2,13 +2,15 @@
 
 Ajouter une forme : une ligne de plus dans ESPECES, À LA FIN de la liste de son espèce (les numéros des formes sont figés : ils sont sur la carte).
 Longueurs en blocs, rayons de bois en pixels."""
+import json
 import math
+from pathlib import Path
 
 import numpy as np
 
 import arbres_textures as T
 from arbres import PPB, Morceau, _branche, _plans, couper, croix, Couronne, boule, cadre, coeur, eclairer, portrait, tenir, touffe
-from arbres_bois import anneaux_tronc, branche_libre, cases_tronc, courbe, decouper, ligne, rompu, souche, tube
+from arbres_bois import SOL, anneaux_tronc, branche_libre, cases_tronc, courbe, decouper, ligne, rompu, souche, tube
 from arbres_bois import rond as _rond
 from arbres_geants import FORMES as GEANTS, geant
 from geo import Planche, repartir, tourner
@@ -45,8 +47,8 @@ def conifere(P, forme, g, niveau=0):
     pen0 = forme.get("pente", 0.16)
     bas = nu + 0.24 * R0 + pen0 * R0 - 2.0                              # hauteur du premier étage pour que ses pointes soient à « nu »
     haut_t = 16.0 * round(H * 0.86 / 16)
-    ys = [-4, 4, 16] + [y for y in range(48, int(H), 32 if niveau == 0 else 48) if y < haut_t - 8] + [haut_t]
-    rs = [rt * 1.5 if y < 0 else rt * 1.16 if y == 4 else max(0.6, rt * (1 - (max(y, 0) / H) ** 1.15)) for y in ys]
+    ys = [SOL, 4, 16] + [y for y in range(48, int(H), 32 if niveau == 0 else 48) if y < haut_t - 8] + [haut_t]
+    rs = [rt * 1.80 if y < 0 else rt * 1.16 if y == 4 else max(0.6, rt * (1 - (max(y, 0) / H) ** 1.15)) for y in ys]
     opt = dict(lobes=forme.get("lobes", 4), bosses=forme.get("bosses", 0.03))
     m.tronc, m.dur = cases_tronc([(axe, ys, rs)], haut_t)
     m.rayon, m.pied = rt, dict(axe=axe, ys=ys, rs=rs, eco=eco, **opt)
@@ -110,7 +112,7 @@ def feuillu(P, forme, g, niveau=0):
     for i, l in enumerate(axes_):
         axe, Fi, ri = ligne(l), l[-1][0] * 16.0, rt * (1.0 if i == 0 else forme.get("rt2", 0.8))
         ys = anneaux_tronc(Fi)
-        rs = [ri * (1.45 if y < 0 else 1.14 if y == 4 else 1.0 - (1 - forme.get("fin", 0.74)) * (y / Fi)) for y in ys]
+        rs = [ri * (1.75 if y < 0 else 1.14 if y == 4 else 1.0 - (1 - forme.get("fin", 0.74)) * (y / Fi)) for y in ys]
         tiges.append((axe, ys, rs))
         opt = dict(tour=2.0 if ri > 6 else 1.0, lobes=forme.get("lobes", 4) if i == 0 else 0, bosses=forme.get("bosses", 0.04))
         q, n = np.random.default_rng(g + 5 + i), 8 if ri > 3.4 else 6
@@ -169,12 +171,12 @@ def feuillu(P, forme, g, niveau=0):
         for q in cen:
             boule(m, P, forme["images"], q, R * r.uniform(0.92, 1.05), r, 3 if niveau == 0 else 2, niveau == 0, r.uniform(0.94, 1.05), apl, 17.6 if niveau == 0 else 46.0)
     else:
-        coeur(m, P, forme["plein"], C, np.random.default_rng(g + 2), kc, 35.0 if niveau == 0 else 80.0, 0.74)
-        for i, q in enumerate(cen if niveau == 0 else cen[:nombre_touffes(forme, Rb * 1.6, 0.66)]):
+        coeur(m, P, forme["plein"], C, np.random.default_rng(g + 2), kc + (0.01 if niveau else 0.0), 35.0 if niveau == 0 else 80.0, 0.74 if niveau == 0 else 0.86)
+        for i, q in enumerate(cen if niveau == 0 else cen[:nombre_touffes(forme, Rb * 1.45, 0.70)]):
             if niveau == 0:
                 touffe(m, P, forme["images"], q, R * r.uniform(0.90, 1.05), r, dehors[i], i % 5 < 4, r.uniform(0.95, 1.06), apl)
             else:                                                       # de loin : trois fois moins de touffes, plus grandes, portées par les mêmes cases
-                touffe(m, P, forme["images"], q * 0.95 + C.c * 0.05, R * 1.6, r, dehors[i], False, r.uniform(0.95, 1.04), apl, reste=50.0)
+                touffe(m, P, forme["images"], q * 0.95 + C.c * 0.05, R * 1.45, r, dehors[i], True, r.uniform(0.95, 1.04), apl, reste=50.0, haut=0.62)      # la carte à plat cache la croix des deux autres, vues de face
     if niveau:
         for fo, rf, tige in haut:                                       # le tronc va jusqu'au cœur
             tube(m, P, eco2, [fo, C.c * (1, 0, 1) + (0, max(fo[1] + 8, C.c[1] - 0.45 * C.a[1]), 0)], [rf, rf * 0.7], 4, tour=1.0)
@@ -222,10 +224,10 @@ def colonne(P, forme, g, niveau=0):
     H, R, y0, rt = forme["h"] * 16.0, forme["r"] * 16.0, forme["nu"] * 16.0, forme["rt"]
     axe = ligne(forme.get("axe") or [(0, 0, 0), (forme["h"], *r.uniform(-0.12, 0.12, 2))])
     ys = anneaux_tronc(H * 0.7)
-    rs = [rt * (1.4 if y < 0 else 1.12 if y == 4 else 1 - 0.7 * y / H) for y in ys]
+    rs = [rt * (1.7 if y < 0 else 1.12 if y == 4 else 1 - 0.7 * y / H) for y in ys]
     m.tronc, m.dur = cases_tronc([(axe, ys, rs)], H * 0.7)
     m.rayon, m.pied = rt, dict(axe=axe, ys=ys, rs=rs, eco=forme["ecorce"], lobes=4, bosses=0.04)
-    tube(m, P, forme["ecorce"], [axe(y) for y in (-4, 4, y0 + 14)], [rt * 1.4, rt * 1.12, rt], 6 if niveau == 0 else 4, lobes=4 if niveau == 0 else 0, alea=np.random.default_rng(g + 5))
+    tube(m, P, forme["ecorce"], [axe(y) for y in (SOL, 4, y0 + 14)], [rt * 1.7, rt * 1.12, rt], 6 if niveau == 0 else 4, lobes=4 if niveau == 0 else 0, alea=np.random.default_rng(g + 5))
     n, nz = (6, max(4, int(math.ceil((H - y0) / 33)))) if niveau == 0 else (5, max(3, int(math.ceil((H - y0) / 70))))
     profil = lambda u: R * min(1.0, (u / 0.13 + 0.10) ** 0.62) * (1 - max(0.0, (u - 0.32) / 0.68) ** 1.75) ** 0.85  # noqa: E731
     dep, k = r.uniform(0, 6), r.uniform(0.90, 1.08, (nz + 1, n))
@@ -346,7 +348,7 @@ def mort(P, forme, g, niveau=0):
         axe, Fi, ri = ligne(l), l[-1][0] * 16.0, rt * (1.0 if i == 0 else forme.get("rt2", 0.8))
         ys = [y for y in anneaux_tronc(Fi) if y >= l[0][0] * 16 or i == 0]
         ys = ys if ys[0] <= l[0][0] * 16 or i == 0 else [l[0][0] * 16] + ys
-        rs = [ri * (1.5 if y < 0 else 1.16 if y == 4 else 1 - forme.get("fin", 0.42) * y / Fi) for y in ys]
+        rs = [ri * (1.80 if y < 0 else 1.16 if y == 4 else 1 - forme.get("fin", 0.42) * y / Fi) for y in ys]
         z = list(range(len(ys))) if niveau == 0 else sorted({0, 1, len(ys) - 1} | set(range(1, len(ys), 2)))
         opt = dict(lobes=forme.get("lobes", 4) if i == 0 else 0, bosses=forme.get("bosses", 0.07))
         an = tube(m, P, eco, [axe(ys[k]) for k in z], [rs[k] for k in z], (8 if ri > 6 else 7) if niveau == 0 else 4, tour=2.0 if ri > 6 else 1.0, alea=np.random.default_rng(g + 5 + i), **(opt if niveau == 0 else {}))
@@ -657,6 +659,20 @@ def graine(espece, forme):
     return sum(ord(c) * (i + 3) for i, c in enumerate(espece)) % 9973 + 7 * forme + ESPECES[espece][1][forme].get("graine", 0)
 
 
+def cases_figees():
+    """{nom: (cases, nombre de cases de tronc)} : la liste et l'ordre des cases de chaque forme livrée. Ils sont sur la carte : ils ne changent JAMAIS, même si le dessin change."""
+    f = Path(__file__).with_name("arbres_cases.json")
+    return {k: ([tuple(c) for c in v["cases"]], v["troncs"]) for k, v in json.loads(f.read_text(encoding="utf8")).items()} if f.exists() else {}
+
+
+def figer(neuves):
+    """Ajoute à arbres_cases.json les formes nouvelles : [(nom, cases, troncs)]."""
+    f = Path(__file__).with_name("arbres_cases.json")
+    o = json.loads(f.read_text(encoding="utf8")) if f.exists() else {}
+    o.update({n: {"troncs": k, "cases": [list(c) for c in l]} for n, l, k in neuves if n not in o})
+    f.write_text("{\n" + ",\n".join(' "%s": %s' % (k, json.dumps(v, separators=(",", ":"))) for k, v in o.items()) + "\n}\n", encoding="utf8")
+
+
 def reserver(P, toutes):
     """Place de l'image de chaque arbre entier dans la planche, les plus hautes d'abord : elles tiennent toutes sans trous. toutes : [(espece, forme)]."""
     l = []
@@ -676,16 +692,23 @@ def reserver(P, toutes):
 
 
 def fabriquer(P, espece, forme, places=None):
-    """Les trois versions d'un arbre, ses cases et sa souche. L'image de l'arbre entier est rangée dans la planche (places : voir reserver)."""
+    """Les trois versions d'un arbre, ses cases (figées dès la première livraison : arbres_cases.json) et sa souche. L'image de l'arbre entier est rangée dans la planche (places : voir reserver)."""
     fab, formes = ESPECES[espece]
     q, g = formes[forme], graine(espece, forme)
     m = eclairer(fab(P, q, g))
-    pres = couper(m)
+    fige = cases_figees().get(nom(espece, forme))
+    if fige:                                                            # forme déjà livrée : mêmes cases, dans le même ordre
+        if m.tronc != fige[0][:fige[1]]:
+            raise SystemExit("%s : le tronc ne passe plus par les mêmes cases, déjà posées sur la carte" % nom(espece, forme))
+        pres = repartir(tenir(m.f, fige[0], 17.6), portee=17.6, dabord=m.tronc, seulement=fige[0], essais=8 if len(m.f) < 600 else 1)
+        toutes = fige[0]
+    else:
+        pres = couper(m)
+        toutes = m.tronc + sorted((c for c in pres if c not in m.tronc), key=lambda c: (c[1], c[2], c[0]))
     Q = getattr(m, "planche", P)                                         # images de près et de loin ; l'horizon est toujours dans P
     im, bo = portrait(Q, m, PPB_LOIN)
     cle = "portrait_" + nom(espece, forme)
     P.poser(cle, im, *(places or {}).get(cle, ()))
-    toutes = m.tronc + [c for c in pres if c not in m.tronc]
     k = eclairer(fab(P, q, g, 1))
     hb, lb = bo[3] - bo[2], bo[1] - bo[0]
     h = Morceau()
@@ -695,5 +718,5 @@ def fabriquer(P, espece, forme, places=None):
         s = Morceau()
         d = dict(m.pied)
         souche(s, Q, d.pop("eco"), "coupe3" if q.get("brule") else COUPES[espece], d.pop("axe"), d.pop("rs"), d.pop("ys"), g + 5, n=7 if fab in (conifere, mort, colonne) else 8 if q.get("rt", 4) > 3.4 else 6, **d)
-    return dict(m=m, pres=pres, loin=repartir(tenir(k.f, toutes, 48), portee=48, dabord=(), seulement=toutes, essais=8), horizon=repartir(tenir(h.f, toutes, 104), portee=104, dabord=toutes, seulement=toutes, essais=0), souche=s, planche=Q,
+    return dict(m=m, pres=pres, loin=repartir(tenir(k.f, toutes, 48), portee=48, dabord=(), seulement=toutes, essais=8), horizon=repartir(tenir(h.f, toutes, 104), portee=104, dabord=toutes, seulement=toutes, essais=0), souche=s, planche=Q, cases=toutes,
                 faces=(len(m.f), len(k.f), len(h.f)))

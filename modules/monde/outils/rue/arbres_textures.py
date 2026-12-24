@@ -277,33 +277,28 @@ def ecorce_bouleau(L, H, g):
     return np.dstack([np.clip(col, 0, 1), np.ones((H, L))])
 
 
-def aiguilles(N, g, clair, moyen, sombre, nb=95, long=(8.5, 12.5)):
-    """Masse de pin : houppes de longues aiguilles en étoile au bout des rameaux, serrées, contour arrondi."""
+def aiguilles(N, g, clair, moyen, sombre, nb=58, long=(9.5, 13.0)):
+    """Masse de pin : houppes d'aiguilles bien séparées, en étoile au bout de leur rameau, sombres au cœur et claires au bout ; contour irrégulier."""
     r = np.random.default_rng(g)
     D = Dessin(N, N)
     clair, moyen, sombre = (np.array(k, float) for k in (clair, moyen, sombre))
-    c = N / 2
-    bord = _contour(N, r, 0.17)
-    for i in range(7):
-        a = 2 * math.pi * i / 7 + r.normal(0, 0.2)
-        l = N * 0.36
-        D.tige([(c, c), (c + math.cos(a + 0.15) * l * 0.5, c + math.sin(a + 0.15) * l * 0.5), (c + math.cos(a) * l, c + math.sin(a) * l)], 1.2, 0.5, (0.55, 0.36, 0.22), 0.0)
-    lot = []
+    c, bord, lot = N / 2, _contour(N, r, 0.17), []
     for i in range(nb):
         k = math.sqrt((i + 0.5) / nb)
-        a = i * 2.399963 + r.normal(0, 0.15)
-        R = k * max(4.0, float(bord(a)) - long[1] * 0.80) * r.uniform(0.94, 1.02)
-        lot.append((r.random(), c + math.cos(a) * R, c + math.sin(a) * R, a, k))
-    lot.sort()
-    for z, x, y, a, k in lot:
-        ton = float(np.clip(0.30 + 0.34 * z + 0.14 * (1 - y / N * 2) + r.normal(0, 0.05), 0, 1))
-        for j in range(26):
-            b = 2 * math.pi * j / 26 + r.normal(0, 0.12)
-            vers = math.cos(b - a) * k                                    # les aiguilles qui vont vers dehors sont plus longues
-            t = float(np.clip(ton + r.normal(0, 0.09), 0, 1))
-            col = sombre + (moyen - sombre) * min(1, t * 2) if t < 0.5 else moyen + (clair - moyen) * (t - 0.5) * 2
-            D.forme(x, y, b, r.uniform(*long) * (0.80 + 0.22 * vers), 1.55, col, 1 + z + r.uniform(0, 0.02), pli=0.10, base=0.72, rond=0.3, pointe=0.6)
-    return D.finir(seuil=0.40, trou=lambda X, Y: np.where(np.hypot(X - c, Y - c) < 0.95 * bord(np.arctan2(Y - c, X - c)), 0.47, 0), fond=sombre * 0.62)
+        a = i * 2.399963 + r.normal(0, 0.16)
+        R = k * max(4.0, float(bord(a)) - long[1] * 0.74) * r.uniform(0.94, 1.02)
+        lot.append((r.random() * 0.75 + 0.25 * k, c + math.cos(a) * R, c + math.sin(a) * R, a, k))
+    for z, x, y, a, k in sorted(lot):
+        D.tige([(x - math.cos(a) * 9, y - math.sin(a) * 9), (x, y)], 0.8, 0.6, (0.46, 0.31, 0.20), z - 0.05)
+        ton, tei = float(np.clip(0.26 + 0.34 * z + 0.12 * (1 - y / N * 2) + r.normal(0, 0.05), 0, 1)), 1 + r.normal(0, 1, 3) * (0.06, 0.03, 0.06)
+        for couche, (n, f, plus) in enumerate(((22, 1.0, -0.10), (15, 0.66, 0.14))):      # longues aiguilles dessous, courtes et claires dessus
+            for j in range(n):
+                b = 2 * math.pi * (j + 0.5 * couche) / n + r.normal(0, 0.10)
+                t = float(np.clip(ton + plus + r.normal(0, 0.08), 0, 1))
+                col = sombre + (moyen - sombre) * min(1, t * 2) if t < 0.5 else moyen + (clair - moyen) * (t - 0.5) * 2
+                D.forme(x, y, b, r.uniform(*long) * f * (0.84 + 0.24 * math.cos(b - a) * k), 1.45, col * tei, 1 + z + 0.02 * couche + r.uniform(0, 0.015), pli=0.10, base=0.52, bout=np.minimum(clair * 1.06, 1), rond=0.35,
+                        pointe=0.6)
+    return D.finir(seuil=0.40, trou=lambda X, Y: np.where(np.hypot(X - c, Y - c) < 0.90 * bord(np.arctan2(Y - c, X - c)), 0.47, 0), fond=sombre * 0.55)
 
 
 def rideau(L, H, g, clair, moyen, sombre, brins=11):

@@ -239,6 +239,15 @@ public final class Legers {
         return t.isIdentity() ? null : new Matrix4f(t.getMatrix());
     }
 
+    /**
+     * Pour un autre module qui fabrique lui-même les modèles de ses arbres (décors : tout dans un seul fichier) : une case d'arbre avec ses versions de loin et
+     * d'horizon (null : rien à dessiner à cette distance). À appeler pendant {@link ModelEvent.ModifyBakingResult}, avant ou après {@link #remplacer}.
+     */
+    public static BakedModel versions(BakedModel entier, BakedModel loin, BakedModel horizon) {
+        if (pied == null) arbre();
+        return new ModeleLeger(entier, Famille.ARBRES, pied != null, loin == null ? ModeleFige.vide(entier) : loin, horizon == null ? ModeleFige.vide(entier) : horizon, false);
+    }
+
     // ------------------------------------------------------------------------------------------ versions calculées
     /**
      * Le modèle {@code entier} avec une version légère, calculée en fond une fois la grande texture prête. À appeler pendant

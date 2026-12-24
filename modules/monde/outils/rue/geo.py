@@ -143,6 +143,30 @@ def texte_mtl(tex):
     return "newmtl corps\nmap_Kd %s\nKa 0 0 0\nnewmtl bois\nmap_Kd %s\nKa 0 0 0\nforge_TintIndex -1\nnewmtl lumiere\nmap_Kd %s\nKa 1 1 1\n" % (tex, tex, tex)
 
 
+def binaire(pieces, planches, dossier):
+    """Toutes les pièces dans un seul fichier, lu d'un coup par le jeu (ModelesArbres.java) : des milliers de petits fichiers coûtaient plusieurs secondes au démarrage.
+    pieces : [(nom, [[faces de près, de loin, d'horizon] par case])] ; chaque version : [(face dans le repère de sa case, planche)]. Entiers gros-boutistes ;
+    par face : planche (+ 16 si elle prend la teinte), normale (3 octets), puis 4 sommets : x, y, z en 1/2048 de bloc, u, v en 1/65535 de l'image, rouge, vert, bleu."""
+    import struct
+    texte = lambda s: struct.pack(">H", len(s.encode())) + s.encode()  # noqa: E731
+    noms = [p.nom for p in planches]
+    tete, corps, total = [struct.pack(">IH", 0x41524231, len(noms))] + [texte("%s:block/%s" % (dossier, n)) for n in noms] + [struct.pack(">H", len(pieces))], [], 0
+    for nom, cases in pieces:
+        tete.append(texte(nom) + struct.pack(">H", len(cases)))
+        for versions in cases:
+            tete.append(struct.pack(">3H", *(len(v) for v in versions)))
+            for v in versions:
+                for f, pl in v:
+                    n = np.trunc(f.normale() * 127).astype(int)
+                    o = [struct.pack(">B3b", noms.index(pl.nom) + (0 if f.mat == "bois" else 16), *n)]
+                    for i in (0, 1, 2, len(f.p) - 1):                    # un triangle répète son dernier point
+                        p, u, c = np.round(f.p[i] / 16 * 2048).astype(int), f.uv[i], (np.clip(f.vc[i], 0, 1) * 255).astype(int)
+                        o.append(struct.pack(">3h2H3B", *p, int(round(u[0] / pl.L * 65535)), int(round(u[1] / pl.H * 65535)), *c))
+                    corps.append(b"".join(o))
+                    total += 1
+    return b"".join(tete) + struct.pack(">I", total) + b"".join(corps)
+
+
 # ------------------------------------------------------------------------------------------------ quelles cases portent les faces
 def repartir(faces, interdites=(), portee=16.0, coeur=(0, 0, 0), dabord=(), seulement=None, essais=60):
     """{case: faces} : chaque face va à une case dont elle ne s'écarte pas de plus d'un bloc (limite du jeu : au-delà, le morceau de carte peut

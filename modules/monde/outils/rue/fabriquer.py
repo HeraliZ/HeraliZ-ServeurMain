@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Fabrique les palmiers et les arbres de l'île (modèles, images, états de bloc, objets, textes, étiquettes, formes Java).
 
-    python modules/monde/outils/rue/fabriquer.py [--sortie DOSSIER] [--seulement palmiers,arbres]
+    python modules/monde/outils/rue/fabriquer.py [--sortie DOSSIER] [--seulement palmiers,arbres] [--apercu DOSSIER]
 Sans --sortie : écrit dans modules/monde (à lancer depuis le dépôt). Demande numpy, numba et Pillow. Ajouter un arbre : ESPECES de arbres_especes.py."""
 import argparse
 import json
@@ -39,6 +39,12 @@ class Sortie:
         f.parent.mkdir(parents=True, exist_ok=True)
         planche.image().save(f, optimize=True)
         self.fichiers.append("textures/block/%s.png" % planche.nom)
+
+    def donnees(self, rel, octets):
+        f = self.a / rel
+        if not f.exists() or f.read_bytes() != octets:
+            f.write_bytes(octets)
+        self.fichiers.append(rel)
 
     def modele(self, chemin, faces, planche, rendu="minecraft:cutout_mipped", ombre=False, occlusion=False, affichage=None, particule=None, serre=False):
         """models/block/<chemin>.obj et .json ; renvoie le nom du modèle."""
@@ -193,51 +199,67 @@ def _loin_axe(p):
     return float(np.hypot(p[:, 0] - 8, p[:, 2] - 8).max())
 
 
-def arbres(s, especes=None):
-    """Un bloc par forme : arbre_<espece>_<n>[facing, case]. Trois versions par case : c<n> (de près), c<n>_loin, c<n>_horizon ; une version absente ne dessine
-    rien (convention des versions de loin)."""
+def arbres(s, especes=None, apercu=None):
+    """Un bloc par forme : arbre_<espece>_<n>[facing, case], une souche par arbre. Trois versions par case : de près, de loin, d'horizon ; une version absente ne dessine
+    rien. Le mod reçoit toutes les faces dans un seul fichier, arbres.bin (voir ModelesArbres.java). apercu : dossier où écrire aussi un modèle OBJ par case et par version
+    (c<n>, c<n>_loin, c<n>_horizon), pour les outils de dessin hors du jeu."""
     import arbres_especes as AR
     P = AR.planche()
-    D = []
+    D, pieces = [], []
     vide = {"textures": {"particle": NS + ":block/arbres"}, "elements": []}
-    s.ecrire("models/block/arbre/vide.json", vide, serre=True)
+    for q in (s, apercu):
+        if q:
+            q.ecrire("models/block/arbre/vide.json", vide, serre=True)
+    unique = {"variants": {"": {"model": NS + ":block/arbre/vide"}}}
     toutes = [(e, f) for e in especes or AR.ESPECES for f in range(len(AR.ESPECES[e][1]))]
     places = AR.reserver(P, toutes)
-    for e in especes or AR.ESPECES:
-        for f in range(len(AR.ESPECES[e][1])):
-            nom, d = AR.nom(e, f), AR.fabriquer(P, e, f, places)
-            m = d["m"]
-            reste = sorted((c for c in d["pres"] if c not in m.tronc), key=lambda c: (c[1], c[2], c[0]))
-            cases, v, vides = m.tronc + reste, {}, []
-            for k, c in enumerate(cases):
-                modele = None
-                for n in ("pres", "loin", "horizon"):
-                    l = d[n].get(c)
+    for e, f in toutes:
+        nom, d = AR.nom(e, f), AR.fabriquer(P, e, f, places)
+        m = d["m"]
+        cases, v, vides, piece = d["cases"], {}, [], []
+        for k, c in enumerate(cases):
+            versions = [(n, G.deplacer(d[n].get(c) or [], (-16 * c[0], -16 * c[1], -16 * c[2])), P if n == "horizon" else d["planche"]) for n in ("pres", "loin", "horizon")]
+            piece.append([[(q, pl) for q in l] for _, l, pl in versions])
+            plein = any(l for _, l, _ in versions)
+            if not plein:
+                vides.append(k)
+            if apercu:
+                for n, l, pl in versions:
                     if l:
-                        s.modele("arbre/%s/c%d%s" % (nom, k, "" if n == "pres" else "_" + n), G.deplacer(l, (-16 * c[0], -16 * c[1], -16 * c[2])), P if n == "horizon" else d["planche"], serre=True)
-                        modele = "%s:block/arbre/%s/c%d" % (NS, nom, k)
-                if modele and not d["pres"].get(c):
-                    s.ecrire("models/block/arbre/%s/c%d.json" % (nom, k), vide, serre=True)
-                if not modele:
-                    vides.append(k)
+                        apercu.modele("arbre/%s/c%d%s" % (nom, k, "" if n == "pres" else "_" + n), l, pl, serre=True)
+                if plein and not versions[0][1]:
+                    apercu.ecrire("models/block/arbre/%s/c%d.json" % (nom, k), vide, serre=True)
                 for sens, y in TOURS:
-                    v["case=%d,facing=%s" % (k, sens)] = {"model": modele or NS + ":block/arbre/vide", **({"y": y} if y and modele else {})}
-            s.ecrire("blockstates/arbre_%s.json" % nom, {"variants": v}, serre=True)
-            h = [q for l in d["horizon"].values() for q in l]
-            s.objet("arbre_" + nom, s.modele("arbre/%s/objet" % nom, h, P, affichage=affichage(h, (0, 45, 0)), serre=True))
-            if d["souche"]:                                              # le tronc coupé (bloc arbre_souche_<nom>, sans objet)
-                mod = s.modele("arbre/%s/souche" % nom, d["souche"].f, d["planche"], serre=True)
-                s.ecrire("blockstates/arbre_souche_%s.json" % nom, {"variants": {"facing=" + t: {"model": mod, **({"y": y} if y else {})} for t, y in TOURS}}, serre=True)
-            s.etats["arbre_" + nom] = {"facing": [t for t, _ in TOURS], "case": [str(i) for i in range(len(cases))]}
-            s.textes["arbre_" + nom] = AR.NOMS_FORMES.get((e, f)) or tuple("%s %d" % (t, f + 1) for t in AR.TEXTES[e])
-            s.faces["arbre_%s (près, loin, horizon)" % nom] = "%d / %d / %d" % d["faces"]
-            feuilles = [q.p for q, g in zip(m.f, m.genre) if g > 0] or [q.p for q in m.f if _loin_axe(q.p) > 1.8 * m.rayon + 6]    # arbre mort : ses branches
-            haut = max(float(q.p[:, 1].max()) for q in m.f) / 16
-            D.append(dict(nom=nom, espece=e, taille=AR.taille(e, haut), hauteur=int(round(haut)), troncs=len(m.tronc), souche="arbre_souche_" + nom if d["souche"] else "", brule=bool(AR.ESPECES[e][1][f].get("brule")), tons=AR.TONS[e],
-                          cases=[list(c) for c in cases], dur={str(cases.index(c)): b for c, b in m.dur.items()}, vides=vides, faces=list(d["faces"]),
-                          tronc=round(m.rayon / 16, 2), couronne=round(max([_loin_axe(p) for p in feuilles] or [16.0]) / 16, 1), nu=round(max(0, min([float(p[:, 1].min()) for p in feuilles] or [0])) / 16, 1)))
-    for Q in [P] + [f() for f in AR.PLANCHES.values()]:                  # la planche des arbres, et celles que des espèces partagent (palmiers)
-        s.image(Q)
+                    v["case=%d,facing=%s" % (k, sens)] = {"model": NS + (":block/arbre/%s/c%d" % (nom, k) if plein else ":block/arbre/vide"), **({"y": y} if y and plein else {})}
+        pieces.append((nom, piece))
+        s.ecrire("blockstates/arbre_%s.json" % nom, unique, serre=True)
+        h = [q for l in d["horizon"].values() for q in l]
+        o = affichage(h, (0, 45, 0))
+        s.objet("arbre_" + nom, s.modele("arbre/objet/" + nom, h, P, affichage=o, serre=True))
+        if d["souche"]:                                                  # le tronc coupé (bloc arbre_souche_<nom>, sans objet)
+            pieces.append(("souche_" + nom, [[[(q, d["planche"]) for q in d["souche"].f], [], []]]))
+            s.ecrire("blockstates/arbre_souche_%s.json" % nom, unique, serre=True)
+        if apercu:
+            apercu.ecrire("blockstates/arbre_%s.json" % nom, {"variants": v}, serre=True)
+            apercu.objet("arbre_" + nom, apercu.modele("arbre/%s/objet" % nom, h, P, affichage=o, serre=True))
+            if d["souche"]:
+                mod = apercu.modele("arbre/%s/souche" % nom, d["souche"].f, d["planche"], serre=True)
+                apercu.ecrire("blockstates/arbre_souche_%s.json" % nom, {"variants": {"facing=" + t: {"model": mod, **({"y": y} if y else {})} for t, y in TOURS}}, serre=True)
+        s.etats["arbre_" + nom] = {"facing": [t for t, _ in TOURS], "case": [str(i) for i in range(len(cases))]}
+        s.textes["arbre_" + nom] = AR.NOMS_FORMES.get((e, f)) or tuple("%s %d" % (t, f + 1) for t in AR.TEXTES[e])
+        s.faces["arbre_%s (près, loin, horizon)" % nom] = "%d / %d / %d" % d["faces"]
+        feuilles = [q.p for q, g in zip(m.f, m.genre) if g > 0] or [q.p for q in m.f if _loin_axe(q.p) > 1.8 * m.rayon + 6]    # arbre mort : ses branches
+        haut = max(float(q.p[:, 1].max()) for q in m.f) / 16
+        D.append(dict(nom=nom, espece=e, taille=AR.taille(e, haut), hauteur=int(round(haut)), troncs=len(m.tronc), souche="arbre_souche_" + nom if d["souche"] else "",
+                      brule=bool(AR.ESPECES[e][1][f].get("brule")), tons=AR.TONS[e], cases=[list(c) for c in cases], dur={str(cases.index(c)): b for c, b in m.dur.items()}, vides=vides,
+                      faces=list(d["faces"]), tronc=round(m.rayon / 16, 2), couronne=round(max([_loin_axe(p) for p in feuilles] or [16.0]) / 16, 1),
+                      nu=round(max(0, min([float(p[:, 1].min()) for p in feuilles] or [0])) / 16, 1)))
+    AR.figer([(q["nom"], q["cases"], q["troncs"]) for q in D])
+    planches = [P] + [f() for f in AR.PLANCHES.values()]                 # la planche des arbres, et celles que des espèces partagent (palmiers)
+    for q in (s, apercu):
+        for pl in planches if q else ():
+            q.image(pl)
+    s.donnees("arbres.bin", G.binaire(pieces, planches, NS))
     s.textes["arbre_souche"] = ("Souche", "Tree stump", "Пень")
     return D
 
@@ -259,13 +281,11 @@ def ecrire_textes(dossier, textes):
         f = Path(dossier) / (l + ".json")
         d = json.loads(f.read_text(encoding="utf8"))
         neuf = {"block.%s.%s" % (NS, k): v[i] for k, v in textes.items()}
-        o = {}
-        for k, v in d.items():
-            if k in neuf:
-                continue
-            o[k] = v
+        absents, o = {k: v for k, v in neuf.items() if k not in d}, {}
+        for k, v in d.items():                                          # un texte déjà là garde sa place
+            o[k] = neuf.get(k, v)
             if k == ANCRE:
-                o.update(neuf)
+                o.update(absents)
         t = json.dumps(o, ensure_ascii=False, indent=1)
         f.write_text(t + ("\n" if f.read_text(encoding="utf8").endswith("\n") else ""), encoding="utf8")
 
@@ -274,6 +294,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--sortie", help="dossier « assets/heraliz_decors » (défaut : celui de modules/monde)")
     ap.add_argument("--seulement", default="palmiers,arbres")
+    ap.add_argument("--apercu", help="dossier « assets/heraliz_decors » où écrire aussi un modèle OBJ par case d'arbre (outils de dessin hors du jeu)")
     ap.add_argument("--langues", help="dossier « lang » du mod à compléter")
     ap.add_argument("--java", help="fichier FormesRue.java à écrire")
     ap.add_argument("--donnees", help="écrit aussi les données (cases, états, faces) dans ce fichier JSON")
@@ -284,8 +305,11 @@ def main():
         D["palmiers"] = palmiers(s)
         s.nettoyer(["palmier"])
     if "arbres" in o.seulement:
-        D["arbres"] = arbres(s)
-        s.nettoyer(["arbre"])
+        apercu = Sortie(o.apercu) if o.apercu else None
+        D["arbres"] = arbres(s, apercu=apercu)
+        for q in (s, apercu):
+            if q:
+                q.nettoyer(["arbre"])
     D["etats"], D["faces"], D["textes"], D["fichiers"] = s.etats, s.faces, s.textes, sorted(set(s.fichiers))
     D["boites"] = s.boites
     langues = Path(o.langues) if o.langues else (None if o.sortie else s.a / "lang")

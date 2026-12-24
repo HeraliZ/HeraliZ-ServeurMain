@@ -177,10 +177,10 @@ def _plans(m, P, cles, c, R, r, n, teinte, aplati=0.88, opaque=0.42, decale=0.22
         m.feuille(p, uv, teinte, envers=0.96, opaque=opaque)
 
 
-def touffe(m, P, cles, c, R, r, dehors, dessus=True, teinte=1.0, aplati=0.90, opaque=0.42, reste=23.6, fond=0.30):
+def touffe(m, P, cles, c, R, r, dehors, dessus=True, teinte=1.0, aplati=0.90, opaque=0.42, reste=23.6, fond=0.30, haut=0.94):
     """Une touffe posée sur le cœur de la couronne : deux demi-images de feuillage dressées et croisées (où que soit l'œil, l'une des deux fait le contour), et, si « dessus »,
     une carte à plat par-dessus, d'une seule face (le relief vu de devant). Rien ne descend dans le cœur : ce serait peint pour rien.
-    c : centre de la case (px) ; fond : part de R enfoncée dans le cœur ; reste : distance (px) dont une carte peut s'écarter du centre de sa case."""
+    c : centre de la case (px) ; fond : part de R enfoncée dans le cœur ; haut : part de R dressée au-dessus ; reste : distance (px) dont une carte peut s'écarter du centre de sa case."""
     e, d = np.array([1, aplati, 1]), np.array(dehors, float) + r.normal(0, 0.10, 3)
     d /= np.linalg.norm(d)
     A = np.cross((0, 1.0, 0) if abs(d[1]) < 0.85 else (1.0, 0, 0), d)
@@ -191,7 +191,7 @@ def touffe(m, P, cles, c, R, r, dehors, dessus=True, teinte=1.0, aplati=0.90, op
         w = dep + math.pi / 2 * i + r.uniform(-0.2, 0.2)
         T, n = A * math.cos(w) + B * math.sin(w), -A * math.sin(w) + B * math.cos(w)
         n = n * r.uniform(-0.22, 0.22)
-        q = [d * 0.94 + n - T * k, -d * fond - T, -d * fond + T, d * 0.94 + n + T * k]
+        q = [d * haut + n - T * k, -d * fond - T, -d * fond + T, d * haut + n + T * k]
         lot.append((q, ((0.5 - k / 2, 0), (0, 0.60), (1, 0.60), (0.5 + k / 2, 0)), True, (1.04, 0.70)))
     if dessus:
         w, p = r.uniform(0, 2 * math.pi), math.radians(r.uniform(6, 26))
@@ -202,13 +202,13 @@ def touffe(m, P, cles, c, R, r, dehors, dessus=True, teinte=1.0, aplati=0.90, op
         U, V = U * math.cos(w) + V * math.sin(w), -U * math.sin(w) + V * math.cos(w)
         o = d * 0.30
         lot.append(([o + (-U + V) * 0.96, o + (-U - V) * 0.96, o + (U - V) * 0.96, o + (U + V) * 0.96], ((0, 0), (0, 1), (1, 1), (1, 0)), False, (1.05, 0.80)))
-    for q, uv, deux, (haut, bas) in lot:
+    for q, uv, deux, (clair, bas) in lot:
         q = np.array(q) * e
         s = min(R, reste / np.abs(q).max())                                                          # reste à portée de la case
         p = q * s + np.clip(reste - np.abs(q * s).max(0), 0, 3.0) * r.uniform(-1, 1, 3) + c          # petit écart : casse les alignements
         x, y, L, H = P.lieux[cles[int(r.integers(len(cles)))]]
         m1 = r.random() < 0.5
-        m.feuille(p, [(x + L * (1 - u if m1 else u), y + H * v) for u, v in uv], np.ones((4, 3)) * teinte * np.array([haut, bas, bas, haut])[:, None], envers=0.96, opaque=opaque, deux=deux)
+        m.feuille(p, [(x + L * (1 - u if m1 else u), y + H * v) for u, v in uv], np.ones((4, 3)) * teinte * np.array([clair, bas, bas, clair])[:, None], envers=0.96, opaque=opaque, deux=deux)
 
 
 def boule(m, P, cles, c, R, r, n=3, chapeau=True, teinte=1.0, aplati=0.9, reste=17.6, bas=0.72):

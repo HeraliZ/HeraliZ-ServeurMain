@@ -6,6 +6,9 @@ import numpy as np
 from geo import Face
 
 
+SOL = -12                                                              # bas des troncs (px), sous la surface du sol
+
+
 def rond(az):
     """Clarté d'une paroi verticale d'azimut az (0 = devant, +z), en continu : le tronc paraît rond quel que soit le sens de pose."""
     return 0.74 + 0.10 * math.cos(az - 0.5)
@@ -31,7 +34,7 @@ def tube(m, P, cle, pts, rayons, n, tour=1.0, v0=0.0, ech=2.0, clair=1.0, phase=
         haut = np.full(n, 0.06)
         haut[(np.round(np.arange(lobes) * n / lobes).astype(int) + int(q.integers(n))) % n] = q.uniform(0.24, 0.44, lobes)
         for i in range(len(p)):
-            k[i] += haut * max(0.0, 1 - (p[i][1] - p[0][1]) / 18.0) ** 1.4
+            k[i] += haut * min(1.0, max(0.0, 1 - (p[i][1] + 4) / 18.0)) ** 1.4
     anneaux = []
     for i in range(len(p)):
         a = a - t[i] * (a @ t[i])
@@ -83,9 +86,10 @@ def ligne(points):
 
 
 def anneaux_tronc(F, pas=31.0):
-    """Hauteurs des anneaux d'un tronc de 0 à F pixels : serrés au pied, puis réguliers, tous les 2 blocs au plus (chaque pan tient à portée d'une case)."""
+    """Hauteurs des anneaux d'un tronc de 0 à F pixels : serrés au pied, puis réguliers, tous les 2 blocs au plus (chaque pan tient à portée d'une case).
+    Le pied s'enfonce de trois quarts de bloc : dans une pente, il ne flotte pas du côté du vide."""
     n = max(1, int(math.ceil((F - 16) / pas)))
-    return [-4, 4, 16] + [16 + (F - 16) * (i + 1) / n for i in range(n)]
+    return [SOL, 4, 16] + [16 + (F - 16) * (i + 1) / n for i in range(n)]
 
 
 def cases_tronc(tiges, haut):
@@ -182,7 +186,7 @@ def souche(m, P, eco, coupe, axe, rs, ys, g, lobes=4, bosses=0.04, n=8, h=8.0, v
     q = np.random.default_rng(g)
     r_ = lambda y: float(np.interp(y, ys, rs))  # noqa: E731
     a = len(m.f)
-    tube(m, P, eco, [axe(-4), axe(4), axe(h)], [r_(-4), r_(4), r_(h) * 1.02], n, tour=2.0 if r_(4) > 6 and v0 == 0 else 1.0, v0=v0, lobes=lobes, bosses=bosses, alea=q)
+    tube(m, P, eco, [axe(SOL), axe(4), axe(h)], [r_(SOL), r_(4), r_(h) * 1.02], n, tour=2.0 if r_(4) > 6 and v0 == 0 else 1.0, v0=v0, lobes=lobes, bosses=bosses, alea=q)
     haut = [f.p[np.argsort(f.p[:, 1])[-2:]] for f in m.f[a + n:a + 2 * n]]    # bord du haut : les points du dernier anneau
     pts = np.unique(np.round(np.concatenate(haut), 3), axis=0)
     c = pts.mean(0)
