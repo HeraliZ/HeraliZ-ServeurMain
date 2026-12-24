@@ -1,6 +1,7 @@
 package fr.heraliz.crates.client.render.scene.crates;
 
 import fr.heraliz.crates.block.CrateAnim;
+import fr.heraliz.crates.client.render.mesh.Lustre;
 import fr.heraliz.crates.client.render.mesh.Mat;
 import fr.heraliz.crates.client.render.mesh.Mesh;
 import fr.heraliz.crates.client.render.mesh.MeshBuilder;
@@ -62,6 +63,8 @@ public final class Graffiti extends Design {
 
     private Mesh site = Mesh.EMPTY, buff = Mesh.EMPTY, cage = Mesh.EMPTY, cageMesh = Mesh.EMPTY, door = Mesh.EMPTY, doorMesh = Mesh.EMPTY;
     private Mesh canBody = Mesh.EMPTY, canCap = Mesh.EMPTY, cone = Mesh.EMPTY, roller = Mesh.EMPTY, lampHead = Mesh.EMPTY, lampCone = Mesh.EMPTY;
+    /** Fresque finie (remplissage, contour, reflets) : ce qu'on voit de la caisse posee, au lieu d'un mur gris. */
+    private Mesh[] fresque = {Mesh.EMPTY, Mesh.EMPTY, Mesh.EMPTY};
     private final Mesh[] fillSl = new Mesh[NS], lineSl = new Mesh[NS], shineSl = new Mesh[NS], buffSl = new Mesh[NS];
 
     public Graffiti() {
@@ -92,6 +95,14 @@ public final class Graffiti extends Design {
         return b.build();
     }
 
+    /** Une couche entiere de la fresque (une seule face), pour la caisse posee. */
+    private static Mesh entiere(Mat m, float z) {
+        MeshBuilder b = new MeshBuilder();
+        b.poly(new float[][]{v(PX0, PY0, z), v(PX1, PY0, z), v(PX1, PY1, z), v(PX0, PY1, z)},
+                new float[][]{{m.u(0), m.v(1)}, {m.u(1), m.v(1)}, {m.u(1), m.v(0)}, {m.u(0), m.v(0)}}, null, v(0, 0, 1));
+        return b.build();
+    }
+
     @Override
     protected void build() {
         MeshBuilder b = new MeshBuilder();
@@ -99,20 +110,10 @@ public final class Graffiti extends Design {
         b.box(-6f, 0, WALL_Z, 22f, SW_T, 17.5f, PAVING);
         b.box(-6f, 0, 17.5f, 22f, SW_T + 0.15f, 19.2f, CONCRETE);
         b.box(-6f, -0.4f, 19.2f, 22f, 0.1f, 21f, STEEL);
-        // mur de briques, chaperon de beton, barbele
+        // mur de briques, chaperon de beton (24/12 : plus de barbele, 500 faces de fil emmele)
         b.box(WALL_X0, 0, WALL_Z0, WALL_X1, WALL_TOP, WALL_Z, BRICK);
         b.box(WALL_X0 - 0.3f, WALL_TOP, WALL_Z0 - 0.3f, WALL_X1 + 0.3f, WALL_TOP + 0.8f, WALL_Z + 0.3f, CONCRETE);
         b.box(WALL_X0 - 0.2f, 0, WALL_Z - 0.05f, WALL_X1 + 0.2f, 1.6f, WALL_Z + 0.25f, CONCRETE);
-        for (float x = WALL_X0 + 1; x < WALL_X1; x += 5) bar(b, v(x, WALL_TOP + 0.8f, (WALL_Z0 + WALL_Z) / 2), v(x, WALL_TOP + 2.8f, (WALL_Z0 + WALL_Z) / 2), 0.1f, STEEL);
-        int nh = 120;
-        float[][] coil = new float[nh][];
-        float[] cr = new float[nh];
-        for (int i = 0; i < nh; i++) {
-            float u = i / (float) (nh - 1), th = u * 26 * (float) Math.PI;
-            coil[i] = v(Ease.lerp(WALL_X0 + 0.3f, WALL_X1 - 0.3f, u), WALL_TOP + 2.0f + 0.9f * (float) Math.sin(th), (WALL_Z0 + WALL_Z) / 2 + 0.9f * (float) Math.cos(th));
-            cr[i] = 0.07f;
-        }
-        b.tube(coil, cr, 4, STEEL, false, false, 0, false);
         // cage a bombes : cadre, tablette
         float y0 = SW_T, y1 = SW_T + CG_H;
         float[][] cn = {{CG_X0, CG_Z0}, {CG_X1, CG_Z0}, {CG_X1, CG_Z1}, {CG_X0, CG_Z1}};
@@ -138,6 +139,8 @@ public final class Graffiti extends Design {
         b.box(-1.8f, 0, -1.8f, -1.55f, 2.6f, 1.8f, PLASTIC);
         b.box(1.55f, 0, -1.8f, 1.8f, 2.6f, 1.8f, PLASTIC);
         b.pop();
+        Lustre.metal(b, STEEL);
+        Lustre.laque(b, PLASTIC);
         Occlusion.bake(b, 0.5f, 5f, 0.5f, 0f);
         site = b.build();
         // aplat "buffe" (gris de la voirie) sous la fresque
@@ -145,6 +148,7 @@ public final class Graffiti extends Design {
         bf.face(CONCRETE, v(0, 0, 1), v(PX0 - 0.6f, PY0 - 0.6f, WALL_Z + 0.01f), v(PX1 + 0.6f, PY0 - 0.6f, WALL_Z + 0.01f),
                 v(PX1 + 0.6f, PY1 + 0.6f, WALL_Z + 0.01f), v(PX0 - 0.6f, PY1 + 0.6f, WALL_Z + 0.01f));
         buff = bf.build();
+        fresque = new Mesh[]{entiere(FILL, WALL_Z + 0.03f), entiere(OUTLINE, WALL_Z + 0.045f), entiere(SHINE, WALL_Z + 0.06f)};
         for (int i = 0; i < NS; i++) {
             fillSl[i] = slice(FILL, i, WALL_Z + 0.03f);
             lineSl[i] = slice(OUTLINE, i, WALL_Z + 0.045f);
@@ -169,6 +173,7 @@ public final class Graffiti extends Design {
         dr.face(SIGN, v(0, 0, 1), v(dw / 2 - 1.8f, CG_H / 2 - 0.2f, 0.12f), v(dw / 2 + 1.8f, CG_H / 2 - 0.2f, 0.12f),
                 v(dw / 2 + 1.8f, CG_H / 2 + 1.9f, 0.12f), v(dw / 2 - 1.8f, CG_H / 2 + 1.9f, 0.12f));
         dr.box(dw - 0.5f, CG_H * 0.42f, -0.1f, dw + 0.15f, CG_H * 0.42f + 0.6f, 0.3f, STEEL);
+        Lustre.metal(dr, STEEL);
         door = dr.build();
         MeshBuilder dm = new MeshBuilder();
         dm.face(MESH, v(0, 0, 1), v(0.2f, 0.3f, 0), v(dw - 0.2f, 0.3f, 0), v(dw - 0.2f, CG_H - 0.3f, 0), v(0.2f, CG_H - 0.3f, 0));
@@ -177,10 +182,12 @@ public final class Graffiti extends Design {
         MeshBuilder cb = new MeshBuilder();
         cb.cylinder(0.6f, 0, 2.0f, 14, CAN, CAN, CAN);
         cb.lathe(new float[][]{{0.6f, 2.0f}, {0.5f, 2.2f}, {0.32f, 2.36f}}, 14, 0, 360, CAN, 1, 1, 0, 0, 0, false);
+        Lustre.metal(cb, CAN);
         canBody = cb.build();
         MeshBuilder cc = new MeshBuilder();
         cc.cylinder(0.42f, 2.34f, 2.95f, 12, CAN, null, CAN);
         cc.box(-0.12f, 2.65f, 0.3f, 0.12f, 2.85f, 0.5f, STEEL);
+        Lustre.laque(cc, CAN);
         canCap = cc.build();
         // cone de pulverisation (large cote mur)
         MeshBuilder co = new MeshBuilder();
@@ -195,6 +202,7 @@ public final class Graffiti extends Design {
         MeshBuilder lh = new MeshBuilder();
         lh.bevelBox(-1.2f, -0.5f, -0.9f, 1.2f, 0.4f, 0.9f, 0.2f, STEEL);
         lh.face(Mat.WHITE, v(0, -1, 0), v(-1.0f, -0.52f, -0.7f), v(1.0f, -0.52f, -0.7f), v(1.0f, -0.52f, 0.7f), v(-1.0f, -0.52f, 0.7f));
+        Lustre.metal(lh, STEEL);
         lampHead = lh.build();
         MeshBuilder lc = new MeshBuilder();
         Geo.cone(lc, v(0, 0, 0), v(0, 0, -1), 1f, 1f, 16, Mat.WHITE);
@@ -212,7 +220,7 @@ public final class Graffiti extends Design {
         ps.body = STEEL;
         ps.face = LOCKFACE;
         ps.shackle = CAN;
-        ps.trim = PLASTIC;
+        ps.trim = CAN;
         ps.hole = STEEL;
         lock = new Padlock(ps);
         lock.build(detail);
@@ -337,7 +345,11 @@ public final class Graffiti extends Design {
     protected void model(CrateState s, Pose p, DrawList out) {
         float gl = glowLevel(s);
         out.solid(p, site, gl);
-        out.solidTinted(p, buff, gl, 0.5f, 0.5f, 0.54f);
+        if (!s.active) {
+            // au repos, la fresque est finie ; pendant l'ouverture, le mur est repasse en gris puis les bombes la refont
+            for (Mesh f : fresque) out.translucent(p, f, 0xFFFFFF, 1f);
+            out.additive(p, fresque[0], 0xFFFFFF, 0.30f);
+        } else out.solidTinted(p, buff, gl, 0.5f, 0.5f, 0.54f);
         // la fresque, tranche par tranche (chaque bombe decouvre ses tranches)
         float neon = s.active ? Ease.smooth(Ease.range(s.t, POP, POP + 4)) * (1 - Ease.smooth(Ease.range(s.t, BUFF0, BUFF1))) : 0;
         float pulse = 0.6f + 0.4f * (float) Math.sin(s.time * 0.25f);

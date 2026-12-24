@@ -794,6 +794,7 @@ public final class Blocs {
     // ------------------------------------------------------------------ blocs maison : désert (Mirage) et base arctique (1.5.0)
     static {
         BlocsMaison.enregistrer();
+        BlocsCouches.enregistrer();          // couches de sol de la nouvelle carte (routes et terrain en pente douce)
     }
 
     private Blocs() {}

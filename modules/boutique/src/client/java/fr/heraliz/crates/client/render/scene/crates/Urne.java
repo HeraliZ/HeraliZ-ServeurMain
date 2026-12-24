@@ -1,6 +1,7 @@
 package fr.heraliz.crates.client.render.scene.crates;
 
 import fr.heraliz.crates.block.CrateAnim;
+import fr.heraliz.crates.client.render.mesh.Lustre;
 import fr.heraliz.crates.client.render.mesh.Mat;
 import fr.heraliz.crates.client.render.mesh.Mesh;
 import fr.heraliz.crates.client.render.mesh.MeshBuilder;
@@ -36,16 +37,19 @@ import static fr.heraliz.crates.client.render.scene.Geo.v;
  */
 public final class Urne extends Design {
     private static final Mat MARBLE = Mat.MAIN;
-    private static final Mat CLOTH = Mat.MAIN2;
+    /** MAIN2 (24/12) : devant de table en velours drape a franges d'or, rideau de l'isoloir, velours a plat. */
+    private static final Mat DRAPE = Mat.fit(512, 0, 512, 192), CURTAIN = Mat.fit(512, 192, 320, 320), CLOTH = Mat.tri(832, 192, 192, 320, 22);
+    /** Chant de la dalle : marbre sans filet. */
+    private static final Mat CHANT = Mat.fit(100, 410, 312, 8);
     private static final Mat GOLD = Mat.TRIM;
     private static final Mat NAVY = Mat.ACCENT;
-    private static final Mat SIGN = Mat.EMBLEM;
+    /** Enseigne en deux moities l'une sous l'autre dans la tuile : lettres deux fois plus fines. */
+    private static final Mat SIGN_G = Mat.fit(512, 512, 256, 128), SIGN_D = Mat.fit(512, 640, 256, 128);
     private static final Mat LOCKFACE = Mat.LOCK;
     private static final Mat GLASS = Mat.DECAL_A;
     private static final Mat OAK = Mat.INTERIOR;
     private static final Mat PAPER = Mat.GEM.asFit();
     private static final Mat BLACK = Mat.DARK;
-    private static final Mat CURTAIN = Mat.SPECIAL;
     /** Rouleau de chiffres (colonne gauche de DECAL_B) et tampon "A VOTE !" (le reste de la tuile). */
     private static final Mat DIGITS = Mat.fit(256, 768, 48, 256), STAMP = Mat.fit(256 + 56, 768, 200, 256);
 
@@ -91,16 +95,22 @@ public final class Urne extends Design {
     protected void build() {
         MeshBuilder b = new MeshBuilder();
         // sol de marbre
-        b.bevelBox(-5f, 0, -5f, 21f, 0.8f, 21f, 0.2f, MARBLE);
+        b.bevelBox(-5f, 0, -5f, 21f, 0.8f, 21f, 0.2f, CHANT, new Mat[]{null, null, null, MARBLE, null, null}, MeshBuilder.SKIP_NY);
         // table nappee : jupe de tissu, plateau, frange d'or
-        b.box(-1f, 0.8f, 6f, 17f, TABLE_Y, 14f, CLOTH);
-        b.box(-1.2f, TABLE_Y - 0.05f, 5.8f, 17.2f, TABLE_Y + 0.05f, 14.2f, CLOTH);
-        b.box(-1.25f, 1.2f, 14.18f, 17.25f, 1.5f, 14.28f, GOLD);
-        b.box(-1.25f, TABLE_Y - 0.4f, 14.18f, 17.25f, TABLE_Y - 0.1f, 14.28f, GOLD);
+        // (le dessous et le dessus de la jupe, caches, ne sont pas dessines)
+        b.face(DRAPE, v(0, 0, 1), v(-1f, 0.8f, 14f), v(17f, 0.8f, 14f), v(17f, TABLE_Y, 14f), v(-1f, TABLE_Y, 14f));
+        b.face(DRAPE, v(0, 0, -1), v(-1f, 0.8f, 6f), v(17f, 0.8f, 6f), v(17f, TABLE_Y, 6f), v(-1f, TABLE_Y, 6f));
+        b.face(DRAPE.sub(0, 0, 0.45f, 1), v(-1, 0, 0), v(-1f, 0.8f, 6f), v(-1f, 0.8f, 14f), v(-1f, TABLE_Y, 14f), v(-1f, TABLE_Y, 6f));
+        b.face(DRAPE.sub(0.55f, 0, 1, 1), v(1, 0, 0), v(17f, 0.8f, 6f), v(17f, 0.8f, 14f), v(17f, TABLE_Y, 14f), v(17f, TABLE_Y, 6f));
+        b.box(-1.25f, TABLE_Y - 0.12f, 5.75f, 17.25f, TABLE_Y + 0.05f, 14.25f, CLOTH);
+        // jonc de laiton tout autour du plateau
+        bar(b, v(-1.25f, TABLE_Y - 0.12f, 14.25f), v(17.25f, TABLE_Y - 0.12f, 14.25f), 0.14f, GOLD);
+        bar(b, v(-1.25f, TABLE_Y - 0.12f, 5.75f), v(-1.25f, TABLE_Y - 0.12f, 14.25f), 0.14f, GOLD);
+        bar(b, v(17.25f, TABLE_Y - 0.12f, 5.75f), v(17.25f, TABLE_Y - 0.12f, 14.25f), 0.14f, GOLD);
         // pile d'enveloppes et tampon sur son encreur
         Random r = new Random(9);
-        for (int i = 0; i < 9; i++) {
-            b.push().translate(1.4f + (r.nextFloat() - 0.5f) * 0.3f, TABLE_Y + 0.1f + i * 0.09f, 10f + (r.nextFloat() - 0.5f) * 0.3f).rotateY((r.nextFloat() - 0.5f) * 20).scale(1.3f);
+        for (int i = 0; i < 5; i++) {
+            b.push().translate(1.4f + (r.nextFloat() - 0.5f) * 0.3f, TABLE_Y + 0.1f + i * 0.16f, 10f + (r.nextFloat() - 0.5f) * 0.3f).rotateY((r.nextFloat() - 0.5f) * 20).scale(1.3f);
             envelope(b);
             b.pop();
         }
@@ -119,13 +129,17 @@ public final class Urne extends Design {
             b.box(c[0] - 0.3f, 0.8f, c[1] - 0.3f, c[0] + 0.3f, ROD_Y + 0.6f, c[1] + 0.3f, OAK);
         }
         b.box(bx0 - 0.3f, ROD_Y + 0.6f, bz0 - 0.3f, bx1 + 0.3f, ROD_Y + 1.1f, BOOTH_Z + 0.3f, OAK);
-        b.face(CURTAIN, v(-1, 0, 0), v(bx0, 0.9f, bz0), v(bx0, 0.9f, BOOTH_Z), v(bx0, ROD_Y, BOOTH_Z), v(bx0, ROD_Y, bz0));
-        b.face(CURTAIN, v(1, 0, 0), v(bx1, 0.9f, bz0), v(bx1, 0.9f, BOOTH_Z), v(bx1, ROD_Y, BOOTH_Z), v(bx1, ROD_Y, bz0));
+        b.face(CURTAIN.sub(0, 0, 0.34f, 1), v(-1, 0, 0), v(bx0, 0.9f, bz0), v(bx0, 0.9f, BOOTH_Z), v(bx0, ROD_Y, BOOTH_Z), v(bx0, ROD_Y, bz0));
+        b.face(CURTAIN.sub(0.5f, 0, 0.84f, 1), v(1, 0, 0), v(bx1, 0.9f, bz0), v(bx1, 0.9f, BOOTH_Z), v(bx1, ROD_Y, BOOTH_Z), v(bx1, ROD_Y, bz0));
         b.face(CURTAIN, v(0, 0, 1), v(bx0, 0.9f, bz0 + 0.1f), v(bx1, 0.9f, bz0 + 0.1f), v(bx1, ROD_Y, bz0 + 0.1f), v(bx0, ROD_Y, bz0 + 0.1f));
         b.box(3f, 8f, bz0 + 0.1f, 13f, 8.4f, bz0 + 1.6f, OAK);
         bar(b, v(bx0, ROD_Y - 0.2f, BOOTH_Z + 0.35f), v(bx1, ROD_Y - 0.2f, BOOTH_Z + 0.35f), 0.12f, GOLD);
-        b.face(SIGN, v(0, 0, 1), v(2f, ROD_Y + 1.1f, BOOTH_Z + 0.32f), v(14f, ROD_Y + 1.1f, BOOTH_Z + 0.32f), v(14f, ROD_Y + 4.1f, BOOTH_Z + 0.32f), v(2f, ROD_Y + 4.1f, BOOTH_Z + 0.32f));
-        b.box(1.8f, ROD_Y + 0.9f, BOOTH_Z, 14.2f, ROD_Y + 4.3f, BOOTH_Z + 0.3f, NAVY);
+        float sy0 = ROD_Y + 1.1f, sy1 = ROD_Y + 4.1f, sz = BOOTH_Z + 0.34f;
+        b.face(SIGN_G, v(0, 0, 1), v(2f, sy0, sz), v(8f, sy0, sz), v(8f, sy1, sz), v(2f, sy1, sz));
+        b.face(SIGN_D, v(0, 0, 1), v(8f, sy0, sz), v(14f, sy0, sz), v(14f, sy1, sz), v(8f, sy1, sz));
+        b.box(1.7f, ROD_Y + 0.8f, BOOTH_Z - 0.1f, 14.3f, ROD_Y + 4.4f, BOOTH_Z + 0.3f, GOLD);
+        Lustre.metal(b, GOLD);
+        Lustre.laque(b, NAVY, BLACK);
         Occlusion.bake(b, 0.5f, 5f, 0.5f, 0f);
         site = b.build();
         // rideau : bandes verticales (glissent sur la tringle)
@@ -140,9 +154,10 @@ public final class Urne extends Design {
                     new float[][]{{CURTAIN.u(0), CURTAIN.v(1)}, {CURTAIN.u(0.2f), CURTAIN.v(1)}, {CURTAIN.u(0.2f), CURTAIN.v(0)}, {CURTAIN.u(0), CURTAIN.v(0)}}, null, v(0, 0, -1));
             for (int k = 0; k < 3; k++) {
                 c.push().translate(-sw / 2 + sw * (k + 0.5f) / 3, ROD_Y - 0.2f, 0.35f).rotateX(90);
-                c.torus(0.2f, 0.05f, 8, 3, 0, 360, GOLD);
+                c.torus(0.2f, 0.06f, 7, 3, 0, 360, GOLD);
                 c.pop();
             }
+            Lustre.metal(c, GOLD);
             strip[i] = c.build();
         }
         // urne : verre, cadre bleu et or, pile d'enveloppes au fond
@@ -152,19 +167,20 @@ public final class Urne extends Design {
         MeshBuilder f = new MeshBuilder();
         float[][] cn = {{UX0, UZ0}, {UX1, UZ0}, {UX1, UZ1}, {UX0, UZ1}};
         for (int i = 0; i < 4; i++) {
-            f.box(cn[i][0] - 0.22f, TABLE_Y, cn[i][1] - 0.22f, cn[i][0] + 0.22f, UTOP, cn[i][1] + 0.22f, NAVY);
+            f.box(cn[i][0] - 0.22f, TABLE_Y, cn[i][1] - 0.22f, cn[i][0] + 0.22f, UTOP, cn[i][1] + 0.22f, GOLD);
             float[] a = cn[i], c = cn[(i + 1) % 4];
-            f.box(Math.min(a[0], c[0]) - 0.25f, TABLE_Y, Math.min(a[1], c[1]) - 0.25f, Math.max(a[0], c[0]) + 0.25f, TABLE_Y + 0.6f, Math.max(a[1], c[1]) + 0.25f, NAVY);
+            f.box(Math.min(a[0], c[0]) - 0.25f, TABLE_Y, Math.min(a[1], c[1]) - 0.25f, Math.max(a[0], c[0]) + 0.25f, TABLE_Y + 0.6f, Math.max(a[1], c[1]) + 0.25f, GOLD);
             f.push().translate(cn[i][0], TABLE_Y + 0.6f, cn[i][1]);
             f.sphere(0.35f, 8, 5, GOLD);
             f.pop();
         }
-        f.box(UX0 - 0.26f, TABLE_Y + 0.55f, UZ1 + 0.2f, UX1 + 0.26f, TABLE_Y + 0.7f, UZ1 + 0.28f, GOLD);
         f.box(UCX - 0.6f, UTOP - 1.2f, UZ1 - 0.05f, UCX + 0.6f, UTOP - 0.1f, UZ1 + 0.25f, GOLD);
+        Lustre.metal(f, GOLD);
+        Lustre.laque(f, NAVY);
         frame = f.build();
         MeshBuilder pl = new MeshBuilder();
         Random rp = new Random(3);
-        for (int i = 0; i < 26; i++) {
+        for (int i = 0; i < 24; i++) {
             float x = UX0 + 0.9f + rp.nextFloat() * (UX1 - UX0 - 1.8f), z = UZ0 + 0.8f + rp.nextFloat() * (UZ1 - UZ0 - 1.6f);
             pl.push().translate(x, TABLE_Y + 0.15f + (i / 7) * 0.35f + rp.nextFloat() * 0.3f, z).rotateY(rp.nextFloat() * 360).rotateX((rp.nextFloat() - 0.5f) * 40).scale(1.2f);
             envelope(pl);
@@ -180,6 +196,8 @@ public final class Urne extends Design {
         ld.bevelBox(-1.7f, 0.8f, ld0 - 1.6f, 1.7f, 2.2f, ld0 - 0.3f, 0.12f, NAVY);
         ld.box(-1.3f, 1.05f, ld0 - 0.31f, 1.3f, 1.95f, ld0 - 0.26f, BLACK);
         ld.box(-lw - 0.1f, 0.2f, -0.35f, lw + 0.1f, 0.55f, 0.05f, GOLD);
+        Lustre.metal(ld, GOLD);
+        Lustre.laque(ld, NAVY, BLACK);
         lid = ld.build();
         // levier (repere : pivot sur le flanc droit du couvercle)
         MeshBuilder lv = new MeshBuilder();
@@ -190,6 +208,8 @@ public final class Urne extends Design {
         lv.push().translate(0.3f, 2.6f, 0.3f);
         lv.sphere(0.4f, 10, 6, BLACK);
         lv.pop();
+        Lustre.metal(lv, GOLD);
+        Lustre.laque(lv, BLACK);
         lever = lv.build();
         // enveloppe volante et sa lueur ; hologramme du tampon ; lueur interieure de l'urne
         MeshBuilder ev = new MeshBuilder();

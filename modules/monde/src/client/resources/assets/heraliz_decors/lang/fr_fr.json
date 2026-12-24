@@ -347,5 +347,17 @@
  "block.heraliz_decors.echelle_bois_brut": "Échelle en bois brut",
  "block.heraliz_decors.echelle_givree": "Échelle givrée",
  "block.heraliz_decors.echelle_corde_desert": "Échelle de corde du désert",
- "block.heraliz_decors.tableau_ecole": "Tableau d'école"
+ "block.heraliz_decors.tableau_ecole": "Tableau d'école",
+ "block.heraliz_decors.couche_asphalte": "Couche d'asphalte",
+ "block.heraliz_decors.couche_asphalte_use": "Couche d'asphalte usé",
+ "block.heraliz_decors.couche_trottoir": "Couche de trottoir",
+ "block.heraliz_decors.couche_bordure": "Bordure de trottoir",
+ "block.heraliz_decors.couche_gravier": "Couche de gravier",
+ "block.heraliz_decors.couche_terre": "Couche de terre",
+ "block.heraliz_decors.couche_pave": "Couche de pavés",
+ "block.heraliz_decors.couche_beton": "Couche de béton",
+ "block.heraliz_decors.couche_herbe": "Couche d'herbe",
+ "block.heraliz_decors.couche_sable": "Couche de sable",
+ "block.heraliz_decors.couche_sable_tasse": "Couche de sable tassé",
+ "block.heraliz_decors.couche_roche": "Couche de roche"
 }

@@ -1,0 +1,6 @@
+{
+ "parent": "heraliz_decors:block/couche/gabarit_teinte_6",
+ "textures": {
+  "t": "minecraft:block/grass_block_top"
+ }
+}

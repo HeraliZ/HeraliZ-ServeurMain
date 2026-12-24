@@ -347,5 +347,17 @@
  "block.heraliz_decors.echelle_bois_brut": "Лестница из жердей",
  "block.heraliz_decors.echelle_givree": "Заиндевевшая лестница",
  "block.heraliz_decors.echelle_corde_desert": "Пустынная верёвочная лестница",
- "block.heraliz_decors.tableau_ecole": "Школьная доска"
+ "block.heraliz_decors.tableau_ecole": "Школьная доска",
+ "block.heraliz_decors.couche_asphalte": "Слой асфальта",
+ "block.heraliz_decors.couche_asphalte_use": "Слой старого асфальта",
+ "block.heraliz_decors.couche_trottoir": "Слой тротуара",
+ "block.heraliz_decors.couche_bordure": "Бордюр",
+ "block.heraliz_decors.couche_gravier": "Слой гравия",
+ "block.heraliz_decors.couche_terre": "Слой земли",
+ "block.heraliz_decors.couche_pave": "Слой брусчатки",
+ "block.heraliz_decors.couche_beton": "Слой бетона",
+ "block.heraliz_decors.couche_herbe": "Слой травы",
+ "block.heraliz_decors.couche_sable": "Слой песка",
+ "block.heraliz_decors.couche_sable_tasse": "Слой утрамбованного песка",
+ "block.heraliz_decors.couche_roche": "Слой камня"
 }

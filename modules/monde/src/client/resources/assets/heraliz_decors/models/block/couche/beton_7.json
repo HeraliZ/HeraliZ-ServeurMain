@@ -1,0 +1,6 @@
+{
+ "parent": "heraliz_decors:block/couche/gabarit_7",
+ "textures": {
+  "t": "heraliz_decors:block/beton_banche"
+ }
+}

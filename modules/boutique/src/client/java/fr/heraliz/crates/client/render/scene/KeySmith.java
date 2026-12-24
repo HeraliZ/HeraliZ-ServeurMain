@@ -1,5 +1,6 @@
 package fr.heraliz.crates.client.render.scene;
 
+import fr.heraliz.crates.client.render.mesh.Lustre;
 import fr.heraliz.crates.client.render.mesh.Mat;
 import fr.heraliz.crates.client.render.mesh.Mesh;
 import fr.heraliz.crates.client.render.mesh.MeshBuilder;
@@ -47,6 +48,7 @@ public final class KeySmith {
         bow.accept(b, g);
         b.pop();
         g.pop();
+        Lustre.metal(b, metal, accent);
         Occlusion.bake(b, 0.22f, 1.6f, 0.4f, Float.NaN);
         return new Mesh[]{b.build(), g.build()};
     }

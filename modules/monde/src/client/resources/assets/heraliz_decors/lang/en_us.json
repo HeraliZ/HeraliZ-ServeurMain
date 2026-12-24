@@ -347,5 +347,17 @@
  "block.heraliz_decors.echelle_bois_brut": "Rough branch ladder",
  "block.heraliz_decors.echelle_givree": "Frosted ladder",
  "block.heraliz_decors.echelle_corde_desert": "Desert rope ladder",
- "block.heraliz_decors.tableau_ecole": "School blackboard"
+ "block.heraliz_decors.tableau_ecole": "School blackboard",
+ "block.heraliz_decors.couche_asphalte": "Asphalt layer",
+ "block.heraliz_decors.couche_asphalte_use": "Worn asphalt layer",
+ "block.heraliz_decors.couche_trottoir": "Pavement layer",
+ "block.heraliz_decors.couche_bordure": "Kerb layer",
+ "block.heraliz_decors.couche_gravier": "Gravel layer",
+ "block.heraliz_decors.couche_terre": "Dirt layer",
+ "block.heraliz_decors.couche_pave": "Cobblestone layer",
+ "block.heraliz_decors.couche_beton": "Concrete layer",
+ "block.heraliz_decors.couche_herbe": "Grass layer",
+ "block.heraliz_decors.couche_sable": "Sand layer",
+ "block.heraliz_decors.couche_sable_tasse": "Packed sand layer",
+ "block.heraliz_decors.couche_roche": "Rock layer"
 }

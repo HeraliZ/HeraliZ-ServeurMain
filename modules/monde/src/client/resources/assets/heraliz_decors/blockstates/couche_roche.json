@@ -1,0 +1,28 @@
+{
+ "variants": {
+  "niveau=1": {
+   "model": "heraliz_decors:block/couche/roche_1"
+  },
+  "niveau=2": {
+   "model": "heraliz_decors:block/couche/roche_2"
+  },
+  "niveau=3": {
+   "model": "heraliz_decors:block/couche/roche_3"
+  },
+  "niveau=4": {
+   "model": "heraliz_decors:block/couche/roche_4"
+  },
+  "niveau=5": {
+   "model": "heraliz_decors:block/couche/roche_5"
+  },
+  "niveau=6": {
+   "model": "heraliz_decors:block/couche/roche_6"
+  },
+  "niveau=7": {
+   "model": "heraliz_decors:block/couche/roche_7"
+  },
+  "niveau=8": {
+   "model": "heraliz_decors:block/couche/roche_8"
+  }
+ }
+}

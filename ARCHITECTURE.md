@@ -304,8 +304,8 @@ Rien de tout cela n'a été testé en jeu.
 - **Recycleur** : bloc `heraliz_quetes:recycleur` (2 × 1, modèle écrit par `modules/pnj/outils/recycleur_modele.py
   --installer`), mêmes règles que le PNJ recycleur, incassable en survie.
 - **Soins** : Bandage (Commun : saignement + 2 cœurs) et Attelle (Peu commun : jambe cassée), modèles en main écrits par
-  `modules/armes/outils/soins_rendus.py --installer` (squelette et animations d'« Attelle et bandage ») ; « Attelle et
-  bandage » passe Rare ; dans les conteneurs de soins et chez Jacqueline ; anciens pansements d'ArkaniaZ changés en Bandage.
+  `modules/armes/outils/objets_main/fabriquer.py` (tous les soins et les grenades depuis le 24/12 ; animations :
+  `animations_soins.py`) ; « Attelle et bandage » passe Rare ; dans les conteneurs de soins et chez Jacqueline ; anciens pansements d'ArkaniaZ changés en Bandage.
 - **Faim** : deux fois plus lente (`[survie] faim_facteur` = 0,5, `FaimMixin` de `noyau`).
 - **Clans** : 4 membres au départ, 8 au plus (paliers aux niveaux 10/20/30/40, 455 000 hérals) ; aucune alliance.
 - **Réapparition et /home** : écran de mort « Au camp » / « À la base » ; `/home` automatique devant l'armoire ; délai

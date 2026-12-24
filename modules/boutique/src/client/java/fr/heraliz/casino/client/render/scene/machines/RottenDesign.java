@@ -22,49 +22,47 @@ import static fr.heraliz.casino.client.render.mesh.MeshBuilder.p;
 import static fr.heraliz.casino.client.render.mesh.MeshBuilder.v;
 
 /**
- * Machine a sous "Rotten", montage de recuperation : un vieux televiseur kaki scotche pose sur une caisse de munitions,
- * une porte de tole et deux futs (toxique, carburant) sur une palette, batterie et cables ; le titre "ROTTEN" est
- * affiche en haut de l'ecran, barbeles, antenne tordue et baladeuse qui gresille sur le televiseur, guirlande verte,
- * seau rouille en guise de tabouret.
+ * Machine a sous "Rotten" : une borne de casino clandestin peinte en vert militaire, facade ou un zombie flotte dans une
+ * cuve eclairee, deux tubes de liquide toxique le long de l'ecran, enseigne ronde au neon (danger biologique), manometre et
+ * lampe de chantier sur le dessus ; le titre "ROTTEN" est affiche en haut de l'ecran.
  * L'ecran (6 x 5 symboles) rejoue la partie tiree par le serveur : rouleaux qui defilent,
  * MUTATIONS (les symboles choisis se transforment en clowns ou en WILD), tours gratuits Savant Fou et Invasion Totale.
  */
 public final class RottenDesign extends MachineDesign<RottenView> {
-    // ---- atlas : partage avec tools/textures (PaintRotten) ; symboles en cases de 128 (8 par rangee)
-    public static final int SYM_Y = 0, BLUR_Y = 256;
-    public static final int[] R_WIRE = {768, 128, 128, 128};
-    public static final int[] R_FLASH = {896, 128, 128, 128};
-    public static final int[] R_BAR = {384, 384, 256, 128};
-    public static final int[] R_CAB = {0, 512, 256, 256};
-    public static final int[] R_RUST = {256, 512, 256, 256};
-    public static final int[] R_TOPPER = {512, 512, 512, 256};
-    public static final int[] R_SCREEN = {0, 768, 256, 256};
-    public static final int[] R_PANEL = {256, 768, 256, 256};
-    public static final int[] R_STEEL = {512, 768, 128, 128};
-    public static final int[] R_BTN_RED = {640, 768, 128, 128};
-    public static final int[] R_BTN_YEL = {768, 768, 128, 128};
-    public static final int[] R_SEAT = {896, 768, 128, 128};
-    public static final int[] R_DARK = {512, 896, 128, 64};
-    public static final int[] R_LED = {640, 896, 128, 64};
-    public static final int[] R_GLASS = {768, 896, 128, 64};
-    public static final int[] R_BEZEL = {896, 896, 128, 128};
-    /** Zombie des gros gains (buste calme / qui rugit) et main plaquee sur la vitre (images detourees). */
-    public static final int[] R_ZOMBIE_A = {640, 384, 128, 128};
-    public static final int[] R_ZOMBIE_B = {768, 384, 128, 128};
-    public static final int[] R_HAND = {896, 384, 128, 128};
+    // ---- atlas : partage avec modules/boutique/outils/bornes/atlas_rotten.py ; symboles en cases de 160 (6 par rangee)
+    static final int CASE = 160;
+    public static final int[] R_TOPPER = {320, 320, 512, 160};
+    /** Main plaquee sur la vitre, zombie des gros gains (calme / qui rugit) : images detourees. */
+    public static final int[] R_HAND = {832, 320, 128, 128};
+    public static final int[] R_BAR = {832, 448, 128, 32};
+    public static final int[] R_LED = {960, 448, 32, 32};
+    public static final int[] R_DARK = {992, 448, 32, 32};
+    public static final int[] R_SCREEN = {0, 480, 384, 536};
+    public static final int[] R_ZOMBIE_A = {384, 480, 320, 320};
+    public static final int[] R_ZOMBIE_B = {704, 480, 320, 320};
+    public static final int[] R_BTN_RED = {384, 800, 160, 160};
+    public static final int[] R_BTN_YEL = {544, 800, 160, 160};
+    public static final int[] R_FLASH = {704, 864, 96, 96};
+    public static final int[] R_GLASS = {800, 864, 128, 160};
 
-    static final Mat CAB = Mats.tri(R_CAB, 16), RUST = Mats.tri(R_RUST, 12), TOPPER = Mats.fit(R_TOPPER);
-    static final Mat SCREEN = Mats.fit(R_SCREEN), PANEL = Mats.fit(R_PANEL), STEEL = Mats.tri(R_STEEL, 6);
-    static final Mat BTN_RED = Mats.fit(R_BTN_RED), BTN_YEL = Mats.fit(R_BTN_YEL), SEAT = Mats.tri(R_SEAT, 6);
-    static final Mat DARK = Mats.tri(R_DARK, 6), LED = Mats.fit(R_LED), GLASS = Mats.fit(R_GLASS);
-    static final Mat BEZEL = Mats.tri(R_BEZEL, 6), WIRE = Mats.tri(R_WIRE, 4), FLASH = Mats.fit(R_FLASH);
-    static final Mat BAR = Mats.fit(R_BAR);
+    static final Mat TOPPER = Mats.fit(R_TOPPER), SCREEN = Mats.fit(R_SCREEN), BAR = Mats.fit(R_BAR);
+    static final Mat BTN_RED = Mats.fit(R_BTN_RED), BTN_YEL = Mats.fit(R_BTN_YEL);
+    static final Mat DARK = Mats.tri(R_DARK, 6), LED = Mats.fit(R_LED), GLASS = Mats.fit(R_GLASS), FLASH = Mats.fit(R_FLASH);
     static final Mat ZOMBIE_A = Mats.fit(R_ZOMBIE_A), ZOMBIE_B = Mats.fit(R_ZOMBIE_B), HAND = Mats.fit(R_HAND);
+    /** Pieces de cette machine dans la feuille commune des bornes. */
+    static final Bornes.Pieces PIECES = Bornes.pieces(0, 5, 6);
+    static final Mat ENSEIGNE = PIECES.enseigne(0, 0, 112, 112), MANO = PIECES.enseigne(120, 4, 64, 64);
+
+    private static final Mat[] SYM = new Mat[14], FLOU = new Mat[Rotten.WILD + 1];
+
+    static {
+        for (int s = 0; s < SYM.length; s++) SYM[s] = Mat.fit((s % 6) * CASE, (s / 6) * CASE, CASE, CASE);
+        for (int s = 0; s < FLOU.length; s++) FLOU[s] = s < 7 ? Mat.fit(960, s * 64, 64, 64) : Mat.fit(704 + (s - 7) * 64, 800, 64, 64);
+    }
 
     /** Symbole (net ou flou) dans l'atlas. */
     static Mat symbol(int s, boolean blur) {
-        if (blur && s <= Rotten.WILD) return Mat.fit((s % 8) * 128, BLUR_Y + (s / 8) * 128, 128, 128);
-        return Mat.fit((s % 8) * 128, SYM_Y + (s / 8) * 128, 128, 128);
+        return blur && s <= Rotten.WILD ? FLOU[s] : SYM[s];
     }
 
     // ---- cotes (px)
@@ -73,15 +71,15 @@ public final class RottenDesign extends MachineDesign<RottenView> {
     static final float RX0 = 2.3f, RX1 = 13.7f, RY0 = 20.2f, RY1 = 29.4f;
     static final float CW = (RX1 - RX0) / Rotten.REELS, CH = (RY1 - RY0) / Rotten.ROWS;
     static final float[] SPIN_BTN = {12.1f, 16.7f, 15.3f}, BONUS_BTN = {3.8f, 16.7f, 15.3f};
-    /** Ampoule de la baladeuse pendue a la potence rouillee vissee sur le televiseur (a droite). */
+    /** Lampe de chantier posee sur la borne (a droite). */
     static final float[] BULB = {14.4f, SlotRig.TV_Y1 + 2.1f, 12.9f};
     static final int TOXIC = 0x9CFF3A, BLOOD = 0xFF3A2A, GOLD = 0xFFD36A, PURPLE = 0xC06AFF, WHITE = 0xF4F0E8;
     /** Grille affichee au repos. */
     static final int[] IDLE = {
             9, 4, 7, 1, 3, 0, 6, 2, 9, 4, 5, 8, 1, 2, 0, 3, 7, 4, 6, 1, 2, 9, 5, 3, 0, 1, 8, 4, 7, 2};
 
-    private Mesh body = Mesh.EMPTY, kit = Mesh.EMPTY, topperGlow = Mesh.EMPTY, screenBg = Mesh.EMPTY, glass = Mesh.EMPTY, bars = Mesh.EMPTY;
-    private Mesh spinBtn = Mesh.EMPTY, bonusBtn = Mesh.EMPTY, bulb = Mesh.EMPTY, bulbGlow = Mesh.EMPTY, garland = Mesh.EMPTY, bodyLights = Mesh.EMPTY;
+    private Mesh kit = Mesh.EMPTY, lumieres = Mesh.EMPTY, lisere = Mesh.EMPTY, topperGlow = Mesh.EMPTY, screenBg = Mesh.EMPTY, glass = Mesh.EMPTY, bars = Mesh.EMPTY;
+    private Mesh spinBtn = Mesh.EMPTY, bonusBtn = Mesh.EMPTY, bulb = Mesh.EMPTY, bulbGlow = Mesh.EMPTY, garland = Mesh.EMPTY;
 
     public RottenDesign() {
         super("rotten", TOXIC, BLOOD);
@@ -94,69 +92,63 @@ public final class RottenDesign extends MachineDesign<RottenView> {
     @Override
     protected void build() {
         float[] nz = v(0, 0, 1);
-        MeshBuilder b = new MeshBuilder();
-        MeshBuilder k = new MeshBuilder();
-        // ---- montage de recuperation : palette, deux futs (toxique, carburant), vieille porte de tole en travers,
-        // caisse de munitions sous le televiseur
-        BunkerKit.pallet(k, -0.3f, 0, 0.8f, 16.3f, 1.1f, 16.0f, 7, Recup.PALLET);
-        SlotRig.drum(k, 3.3f, 1.1f, 7.6f, Recup.DRUM_TOXIC, 90, seg(14));
-        SlotRig.drum(k, 12.7f, 1.1f, 7.6f, Recup.DRUM_OLIVE, 75, seg(14));
-        b.bevelBox(-0.2f, 10.4f, 2.6f, 16.2f, 11.0f, 14.6f, 0.08f, RUST);
-        SlotRig.crate(k, 2.4f, 11.0f, 4.2f, 13.6f, SlotRig.TV_Y0, 13.8f, Recup.AMMO);
-        // affiche "biohazard" scotchee sur la caisse, sous le pupitre
-        b.face(PANEL.sub(0.12f, 0.02f, 0.88f, 0.7f), nz, p(6.8f, 11.2f, 13.87f), p(9.2f, 11.2f, 13.87f), p(9.2f, 13.4f, 13.87f), p(6.8f, 13.4f, 13.87f));
-        // ---- vieux televiseur (plastique kaki crasseux, adhesif en croix), pupitre : caisse a munitions kaki
-        k.color(0.7f, 0.74f, 0.6f);
-        SlotRig.tv(k, Recup.PLASTIC, k, true);
-        k.color(1);
-        SlotRig.embrasure(k, Recup.DARK, WY0, SlotRig.PY1);
-        SlotRig.deck(k, Recup.OLIVE, Recup.DARK);
-        // ---- batterie devant le fut de gauche, cables jusqu'au pupitre (devant la tole)
-        SlotRig.battery(k, 3.4f, 1.1f, 12.7f, 8);
-        SlotRig.cable(k, new float[][]{p(2.2f, 4.2f, 12.2f), p(1.5f, 7.5f, 15.0f), p(1.9f, 11.2f, 15.1f), p(2.8f, 13.7f, 15.3f)}, true);
-        SlotRig.cable(k, new float[][]{p(4.6f, 4.2f, 12.4f), p(5.2f, 8.0f, 15.2f), p(4.6f, 11.4f, 15.0f), p(4.4f, 13.7f, 15.4f)}, false);
-        // ---- sur le televiseur : rouleau de barbeles, antenne tordue, potence rouillee et sa baladeuse (le titre
-        // ROTTEN est affiche par l'ecran lui-meme)
-        float ty = SlotRig.TV_Y1;
-        float[][] wire = new float[30][];
-        for (int i = 0; i < 30; i++) {
-            double a = i * 1.9;
-            wire[i] = p(0.8f + 14.4f * i / 29f, ty + 0.55f + 0.42f * (float) Math.sin(a), 12.5f + 0.6f * (float) Math.cos(a));
+        // k : carrosserie ; lum : ses parties eclairees (facade, tubes, enseigne) ; tout est sur la feuille des bornes
+        MeshBuilder k = new MeshBuilder(), lum = new MeshBuilder();
+        BorneRig.caisse(k, lum, PIECES);
+        BorneRig.cadre(k, PIECES);
+        BorneRig.pupitre(k, SPIN_BTN, 1.2f, BONUS_BTN, 1.0f);
+        BorneRig.tabouret(k);
+        // ---- tubes de liquide toxique devant les montants, coiffes de laiton
+        for (float x : new float[]{1.2f, 14.8f}) {
+            BorneRig.tube(lum, x, SlotRig.TV_FRONT - 0.02f, 0.46f, 19.3f, 34.9f, 6, 5, Bornes.LIQUIDE);
+            for (float y : new float[]{18.7f, 34.8f}) {
+                k.push().translate(x, y, SlotRig.TV_FRONT);
+                k.cylinder(0.60f, 0, 0.7f, 8, Bornes.LAITON, Bornes.LAITON, Bornes.LAITON);
+                k.pop();
+            }
         }
-        b.tube(wire, fill(30, 0.07f), 4, WIRE, false, false, 0, false);
-        for (int i = 0; i < 7; i++) {
-            b.push().translate(1.3f + i * 2.25f, ty + 0.55f, 12.5f).rotateY(i * 50).rotateZ(35);
-            b.box6(-0.5f, -0.04f, -0.04f, 0.5f, 0.04f, 0.04f, WIRE, WIRE, WIRE, WIRE, WIRE, WIRE);
-            b.pop();
+        // ---- sur le dessus : enseigne ronde au neon, manometre sur son tuyau de laiton, pied de la lampe
+        float ty = SlotRig.TV_Y1, ez = 12.9f, er = 3.05f, ey = ty + 3.35f;
+        for (float x : new float[]{6.6f, 9.4f}) {
+            k.push().translate(x, ty, ez - 0.35f);
+            k.cylinder(0.22f, 0, 1.4f, 6, Bornes.LAITON, null, null);
+            k.pop();
         }
-        SlotRig.antenna(k, 4.6f, 10.5f);
-        float armY = BULB[1] + 1.9f;
-        b.bevelBox(BULB[0] - 0.16f, ty - 0.2f, 9.9f, BULB[0] + 0.16f, armY + 0.16f, 10.3f, 0.04f, RUST);
-        b.bevelBox(BULB[0] - 0.14f, armY - 0.14f, 9.9f, BULB[0] + 0.14f, armY + 0.14f, BULB[2] + 0.12f, 0.04f, RUST);
-        b.bevelBox(BULB[0] - 0.035f, BULB[1] + 0.55f, BULB[2] - 0.035f, BULB[0] + 0.035f, armY - 0.1f, BULB[2] + 0.035f, 0.01f, WIRE);
-        BunkerKit.cageLamp(b, BULB[0], BULB[1], BULB[2], RUST);
-        // ---- guirlande d'ampoules vertes sur le haut du televiseur
-        MeshBuilder bulbs = new MeshBuilder();
-        b.color(0.35f, 0.6f, 0.2f);
-        SlotRig.garland(k, b, bulbs, LED, p(0.5f, SlotRig.TV_Y1 + 0.4f, SlotRig.TV_FRONT + 0.3f), p(15.5f, SlotRig.TV_Y1 + 0.4f, SlotRig.TV_FRONT + 0.3f), 0.9f, 8);
-        b.color(1);
-        garland = bulbs.build();
-        // ---- sac de sable au pied, tabouret : seau rouille retourne, coussin de siege de voiture
-        BunkerKit.sandbag(k, 14.4f, 1.1f, 14.0f, 3.4f, 1.5f, 2.0f, 20, 3, Recup.BURLAP);
-        k.push().translate(8, 0, 24);
-        k.lathe(new float[][]{{2.65f, 0}, {2.35f, 7.3f}, {0.05f, 7.35f}}, seg(12), 0, 360, Recup.RUST, 1, 1, 0, 0, 0, false);
-        k.torus(2.62f, 0.12f, seg(12), 3, 0, 360, Recup.RUST);
-        k.cylinder(2.5f, 7.3f, 8.6f, seg(12), Recup.VINYL, null, Recup.VINYL);
+        k.push().translate(8, ey, ez).rotateX(90);
+        k.cylinder(er - 0.06f, -0.7f, -0.02f, 20, Bornes.NOIR, Bornes.NOIR, null);
         k.pop();
-        Occlusion.bake(b, 0.35f, 3f, 0.45f, 0f);
-        Occlusion.bake(k, 0.35f, 3f, 0.45f, 0f);
-        body = b.build();
+        lum.face(ENSEIGNE, nz, p(8 - er, ey - er, ez), p(8 + er, ey - er, ez), p(8 + er, ey + er, ez), p(8 - er, ey + er, ez));
+        float mx = 2.2f, my = ty + 1.75f, mr = 1.15f;
+        k.push().translate(mx, ty, ez - 0.4f);
+        k.cylinder(0.24f, 0, 0.9f, 6, Bornes.LAITON, null, null);
+        k.pop();
+        k.push().translate(mx, my, ez - 0.05f).rotateX(90);
+        k.cylinder(mr - 0.03f, -0.55f, 0.03f, 12, Bornes.LAITON, Bornes.LAITON, null);
+        k.pop();
+        k.face(MANO, nz, p(mx - mr, my - mr, ez), p(mx + mr, my - mr, ez), p(mx + mr, my + mr, ez), p(mx - mr, my + mr, ez));
+        k.push().translate(BULB[0], ty, BULB[2]);
+        k.cylinder(0.62f, 0, 0.35f, 8, Bornes.LAITON, null, Bornes.LAITON);
+        k.cylinder(0.26f, 0.35f, BULB[1] - ty - 0.35f, 6, Bornes.LAITON, null, null);
+        for (int i = 0; i < 4; i++) {
+            k.push().rotateY(45 + i * 90).translate(0.74f, BULB[1] - ty, 0);
+            k.box6(-0.05f, -0.75f, -0.05f, 0.05f, 0.70f, 0.05f, Bornes.LAITON, Bornes.LAITON, null, null, Bornes.LAITON, Bornes.LAITON);
+            k.pop();
+        }
+        k.push().translate(0, BULB[1] - ty, 0);
+        k.lathe(new float[][]{{0.86f, 0.62f}, {0.80f, 0.80f}, {0.05f, 1.02f}}, 8, 0, 360, Bornes.LAITON, 1, 1, 0, 0, 0, false);
+        k.pop();
+        k.pop();
+        // ---- rampe d'ampoules dans la traverse du haut
+        MeshBuilder bulbs = new MeshBuilder();
+        BorneRig.ampoules(k, bulbs, BorneRig.AMP_Y, SlotRig.TV_FRONT + 0.02f, 1.5f, 14.5f, BorneRig.AMPOULES);
+        garland = bulbs.build();
+        Occlusion.bake(k, 0.35f, 3f, 0.40f, 0f);
         kit = k.build();
+        lumieres = lum.build();
+        MeshBuilder li = new MeshBuilder();
+        BorneRig.lisere(li);
+        lisere = li.build();
 
-        // voyant de marche du televiseur (calque lumineux de la carrosserie figee)
-        MeshBuilder lb = new MeshBuilder();
-        SlotRig.led(lb, LED);
-        bodyLights = lb.build();
         // titre ROTTEN affiche en haut de l'ecran (calque lumineux)
         MeshBuilder tg = new MeshBuilder();
         SlotRig.title(tg, TOPPER);
@@ -168,51 +160,44 @@ public final class RottenDesign extends MachineDesign<RottenView> {
         MeshBuilder br = new MeshBuilder();
         br.face(BAR, nz, p(WX0 + 0.1f, WY0 + 0.1f, SZ + 0.02f), p(WX1 - 0.1f, WY0 + 0.1f, SZ + 0.02f), p(WX1 - 0.1f, RY0 - 0.12f, SZ + 0.02f),
                 p(WX0 + 0.1f, RY0 - 0.12f, SZ + 0.02f));
-        br.face(BAR, nz, p(WX0 + 0.1f, RY1 + 0.12f, SZ + 0.02f), p(WX1 - 0.1f, RY1 + 0.12f, SZ + 0.02f), p(WX1 - 0.1f, WY1 - 0.1f, SZ + 0.02f),
-                p(WX0 + 0.1f, WY1 - 0.1f, SZ + 0.02f));
+        br.face(BAR, nz, p(WX0 + 0.1f, RY1 + 0.12f, SZ + 0.02f), p(WX1 - 0.1f, RY1 + 0.12f, SZ + 0.02f), p(WX1 - 0.1f, WY1 + 0.12f, SZ + 0.02f),
+                p(WX0 + 0.1f, WY1 + 0.12f, SZ + 0.02f));
+        // fond sombre derriere les rouleaux
+        br.color(0.55f);
+        br.face(DARK, nz, p(WX0 + 0.1f, RY0 - 0.12f, SZ + 0.015f), p(WX1 - 0.1f, RY0 - 0.12f, SZ + 0.015f), p(WX1 - 0.1f, RY1 + 0.12f, SZ + 0.015f),
+                p(WX0 + 0.1f, RY1 + 0.12f, SZ + 0.015f));
+        br.color(1);
         bars = br.build();
         MeshBuilder gl = new MeshBuilder();
         gl.face(GLASS, nz, p(WX0, WY0, FZ - 0.05f), p(WX1, WY0, FZ - 0.05f), p(WX1, SlotRig.PY1, FZ - 0.05f), p(WX0, SlotRig.PY1, FZ - 0.05f));
         glass = gl.build();
         // boutons du pupitre
-        spinBtn = button(SPIN_BTN, 1.2f, BTN_RED);
-        bonusBtn = button(BONUS_BTN, 1.0f, BTN_YEL);
+        MeshBuilder bt = new MeshBuilder();
+        BorneRig.bouton(bt, SPIN_BTN, 1.2f, BTN_RED);
+        spinBtn = bt.build();
+        bt.reset();
+        BorneRig.bouton(bt, BONUS_BTN, 1.0f, BTN_YEL);
+        bonusBtn = bt.build();
         MeshBuilder bu = new MeshBuilder();
         bu.push().translate(BULB[0], BULB[1], BULB[2]);
-        bu.sphere(0.42f, 8, 6, LED);
+        bu.sphere(0.50f, 8, 5, LED);
         bu.pop();
         bulb = bu.build();
         MeshBuilder bg = new MeshBuilder();
         bg.push().translate(BULB[0], BULB[1], BULB[2]);
-        bg.sphere(0.7f, 8, 6, LED);
+        bg.sphere(0.66f, 8, 5, LED);
         bg.pop();
         bulbGlow = bg.build();
-    }
-
-    private static float[] fill(int n, float v) {
-        float[] o = new float[n];
-        java.util.Arrays.fill(o, v);
-        return o;
-    }
-
-    /** Gros bouton rond sur le pupitre incline. */
-    private Mesh button(float[] at, float r, Mat face) {
-        MeshBuilder b = new MeshBuilder();
-        b.push().translate(8, 15.5f, 14.8f).rotateX(10).translate(at[0] - 8, 1.4f, at[2] - 14.8f);
-        b.cylinder(r + 0.25f, 0, 0.2f, seg(16), STEEL, null, STEEL);
-        b.cylinder(r, 0.2f, 0.62f, seg(16), face, null, face);
-        b.pop();
-        return b.build();
     }
 
     // =================================================================== rendu
     @Override
     protected void body(Pose p, DrawList out) {
-        out.solid(p, body, 0);
-        out.sheet(Recup.SHEET);
+        out.sheet(Bornes.SHEET);
         out.solid(p, kit, 0);
+        out.solid(p, lumieres, 0.95f);
+        out.additive(p, lisere, TOXIC, 0.38f);
         out.sheet(null);
-        out.solid(p, bodyLights, 0.9f);
     }
 
     @Override
@@ -222,7 +207,9 @@ public final class RottenDesign extends MachineDesign<RottenView> {
         // ---- enseigne : gresille de temps en temps (ambiance), clignote pendant les bonus
         float flick = s.item ? 1 : Ease.hash((int) (s.time / 2) + (int) (s.seed * 997)) > 0.965f ? 0.25f : 1f;
         out.solid(p, topperGlow, 0.8f * flick);
-        out.additive(p, garland, TOXIC, (0.55f + 0.35f * s.pulse(0.07f)) * flick);
+        out.sheet(Bornes.SHEET);
+        out.additive(p, garland, 0xFFE2A0, (0.55f + 0.35f * s.pulse(0.07f)) * flick);
+        out.sheet(null);
         float bulbK = s.item ? 1 : Ease.hash((int) (s.time / 3) + 7) > 0.9f ? 0.1f : 0.85f + 0.15f * (float) Math.sin(s.time * 1.7f);
         out.solid(p, bulb, bulbK);
         out.additive(p, bulbGlow, 0xFFD89A, 0.4f * bulbK);

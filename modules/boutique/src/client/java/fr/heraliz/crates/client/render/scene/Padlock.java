@@ -1,6 +1,7 @@
 package fr.heraliz.crates.client.render.scene;
 
 import fr.heraliz.crates.block.CrateAnim;
+import fr.heraliz.crates.client.render.mesh.Lustre;
 import fr.heraliz.crates.client.render.mesh.Mat;
 import fr.heraliz.crates.client.render.mesh.Mesh;
 import fr.heraliz.crates.client.render.mesh.MeshBuilder;
@@ -70,6 +71,8 @@ public final class Padlock {
         b.color(1f);
         if (s.decorate != null) s.decorate.accept(b, s);
         b.pop();
+        Lustre.metal(b, s.trim);
+        Lustre.laque(b, s.body, s.face);
         Occlusion.bake(b, 0.25f, 2.2f, 0.45f, Float.NaN);
         body = b.build();
 
@@ -89,6 +92,7 @@ public final class Padlock {
         float[] radii = new float[pa.length];
         java.util.Arrays.fill(radii, s.wire);
         sh.tube(pa, radii, Math.max(6, Math.round(10 * detail)), s.shackle, true, true, 0, false);
+        Lustre.metal(sh, s.shackle);
         shackle = sh.build();
 
         MeshBuilder g = new MeshBuilder();

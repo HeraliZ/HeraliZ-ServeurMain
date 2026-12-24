@@ -69,7 +69,8 @@ public final class AmbianceClient {
         if (!Verdure.ACTIF) return;
         e.register((s, l, p, i) -> l == null || p == null ? GrassColor.getDefaultColor()
                 : Verdure.teinter(BiomeColors.getAverageGrassColor(l, p), p.getX(), p.getZ(), Verdure.HERBE),
-                Blocks.GRASS_BLOCK, Blocks.GRASS, Blocks.FERN, Blocks.TALL_GRASS, Blocks.LARGE_FERN);
+                Blocks.GRASS_BLOCK, Blocks.GRASS, Blocks.FERN, Blocks.TALL_GRASS, Blocks.LARGE_FERN,
+                fr.heraliz.decors.BlocsCouches.HERBE.get());
         e.register((s, l, p, i) -> l == null || p == null ? FoliageColor.getDefaultColor()
                 : Verdure.teinter(BiomeColors.getAverageFoliageColor(l, p), p.getX(), p.getZ(), Verdure.FEUILLES),
                 Blocks.OAK_LEAVES, Blocks.JUNGLE_LEAVES, Blocks.ACACIA_LEAVES, Blocks.DARK_OAK_LEAVES, Blocks.MANGROVE_LEAVES, Blocks.VINE);

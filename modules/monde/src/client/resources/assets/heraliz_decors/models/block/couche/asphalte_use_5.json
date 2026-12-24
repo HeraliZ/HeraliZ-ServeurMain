@@ -1,0 +1,6 @@
+{
+ "parent": "heraliz_decors:block/couche/gabarit_5",
+ "textures": {
+  "t": "minecraft:block/green_wool"
+ }
+}

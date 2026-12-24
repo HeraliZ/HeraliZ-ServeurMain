@@ -39,9 +39,14 @@ public final class StaticCrate {
     private StaticCrate() {
     }
 
-    /** Eclairage des entites de Minecraft (directions monde). */
-    private static final Vector3f L0 = new Vector3f(0.2f, 1f, -0.7f).normalize();
-    private static final Vector3f L1 = new Vector3f(-0.2f, 1f, 0.7f).normalize();
+    /**
+     * Eclairage de vitrine (24/12), dans le repere de la caisse : lampe principale en haut a gauche devant, appoint a droite,
+     * contre-jour. Avant, c'etaient les deux lampes du monde : la face avant d'une caisse tournee vers l'est ou l'ouest etait
+     * deux fois plus sombre que celle d'une caisse tournee vers le sud.
+     */
+    private static final Vector3f LAMPE = new Vector3f(-0.45f, 0.75f, 0.85f).normalize();
+    private static final Vector3f APPOINT = new Vector3f(0.75f, 0.25f, 0.55f).normalize();
+    private static final Vector3f CONTRE = new Vector3f(0.30f, 0.50f, -0.80f).normalize();
 
     private static final Map<String, Baked> CACHE = new ConcurrentHashMap<>();
     private static final Set<String> PENDING = ConcurrentHashMap.newKeySet();
@@ -122,8 +127,9 @@ public final class StaticCrate {
         s.time = 0;
         s.seed = 0;
         s.item = item;
-        // caisse posee : les parties animees au repos sont dessinees a part (Design.idle) ; icone : tout est fige
-        s.frozen = !item;
+        // les parties animees au repos (Coeur de la Gemme, boule et etoile du spectacle) sont dessinees a part par Design.idle ;
+        // sans animations dans le monde, rien ne les dessinait : la caisse posee etait vide au centre. Elles sont figees avec le reste.
+        s.frozen = !item && CrateRenderer.ANIMATIONS_MONDE;
         s.runes = false;
         s.beams = false;
         return s;
@@ -197,7 +203,6 @@ public final class StaticCrate {
         }
         Matrix4f model = new Matrix4f().translation(0.5f, 0, 0.5f).rotateY((float) Math.toRadians(yRotDeg)).translate(-0.5f, 0, -0.5f)
                 .scale(1f / 16f);
-        Matrix3f modelN = model.normal(new Matrix3f());
         Acc solid = new Acc(), trans = new Acc(), glow = new Acc();
         Matrix4f m = new Matrix4f();
         Matrix3f n = new Matrix3f();
@@ -207,7 +212,7 @@ public final class StaticCrate {
             DrawList.Op o = list.get(i);
             if (o.sprite != null || o.mesh == null) continue;
             m.set(model).mul(o.m);
-            n.set(modelN).mul(o.m.normal(new Matrix3f()));
+            o.m.normal(n);
             switch (o.type) {
                 case DrawList.SOLID -> {
                     emit(o.mesh, m, n, solid, o.r, o.g, o.b, 1f, true, true, p, nv);
@@ -242,7 +247,8 @@ public final class StaticCrate {
             if (lit) {
                 n.transform(d[o + 5], d[o + 6], d[o + 7], nv);
                 if (nv.lengthSquared() > 1e-8f) nv.normalize();
-                k = Math.min(1f, 0.4f + 0.6f * (Math.max(0f, nv.dot(L0)) + Math.max(0f, nv.dot(L1))));
+                k = Math.min(1f, 0.40f + 0.10f * nv.y + 0.50f * Math.max(0f, nv.dot(LAMPE)) + 0.22f * Math.max(0f, nv.dot(APPOINT))
+                        + 0.10f * Math.max(0f, nv.dot(CONTRE)));
             }
             float cr = r * k, cg = g * k, cb = b * k;
             if (vcol) {

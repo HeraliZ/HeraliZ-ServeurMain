@@ -1,0 +1,92 @@
+{
+ "variants": {
+  "niveau=1": [
+   {
+    "model": "heraliz_decors:block/couche/pave_1"
+   },
+   {
+    "model": "heraliz_decors:block/couche/pave_1_2"
+   },
+   {
+    "model": "heraliz_decors:block/couche/pave_1_3"
+   }
+  ],
+  "niveau=2": [
+   {
+    "model": "heraliz_decors:block/couche/pave_2"
+   },
+   {
+    "model": "heraliz_decors:block/couche/pave_2_2"
+   },
+   {
+    "model": "heraliz_decors:block/couche/pave_2_3"
+   }
+  ],
+  "niveau=3": [
+   {
+    "model": "heraliz_decors:block/couche/pave_3"
+   },
+   {
+    "model": "heraliz_decors:block/couche/pave_3_2"
+   },
+   {
+    "model": "heraliz_decors:block/couche/pave_3_3"
+   }
+  ],
+  "niveau=4": [
+   {
+    "model": "heraliz_decors:block/couche/pave_4"
+   },
+   {
+    "model": "heraliz_decors:block/couche/pave_4_2"
+   },
+   {
+    "model": "heraliz_decors:block/couche/pave_4_3"
+   }
+  ],
+  "niveau=5": [
+   {
+    "model": "heraliz_decors:block/couche/pave_5"
+   },
+   {
+    "model": "heraliz_decors:block/couche/pave_5_2"
+   },
+   {
+    "model": "heraliz_decors:block/couche/pave_5_3"
+   }
+  ],
+  "niveau=6": [
+   {
+    "model": "heraliz_decors:block/couche/pave_6"
+   },
+   {
+    "model": "heraliz_decors:block/couche/pave_6_2"
+   },
+   {
+    "model": "heraliz_decors:block/couche/pave_6_3"
+   }
+  ],
+  "niveau=7": [
+   {
+    "model": "heraliz_decors:block/couche/pave_7"
+   },
+   {
+    "model": "heraliz_decors:block/couche/pave_7_2"
+   },
+   {
+    "model": "heraliz_decors:block/couche/pave_7_3"
+   }
+  ],
+  "niveau=8": [
+   {
+    "model": "heraliz_decors:block/couche/pave_8"
+   },
+   {
+    "model": "heraliz_decors:block/couche/pave_8_2"
+   },
+   {
+    "model": "heraliz_decors:block/couche/pave_8_3"
+   }
+  ]
+ }
+}
