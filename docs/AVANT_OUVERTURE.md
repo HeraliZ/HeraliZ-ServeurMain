@@ -16,6 +16,12 @@ Rien de cette liste n'a encore été testé en jeu. Le numéro (§) renvoie à l
 - Administration du site → Paramètres → Authentification : exiger la double authentification (un compte admin du site peut
   commander la console du serveur).
 
+- **Caisse de Noël** : posée dans aucun monde (carte lue en entier le 24/12), ses clés ne servent donc à rien sans elle.
+  `/heraliz givecrate <pseudo> noel` (op 4), puis la poser au spawn.
+- **Bâtisseur** : s'il n'a pas d'apparence, se mettre devant lui et taper `/pnj apparence batisseur moi`.
+- **Dans l'ordre** : mise en ligne, 20 minutes d'essai avec un compte neuf et sans droits, sauvegarde sur le panneau du Ptero,
+  `/wipe reouverture` (deux codes à recopier), `/whitelist off`.
+
 ## Essais à faire avant d'ouvrir
 
 ### Connexion et arrivée
@@ -113,7 +119,9 @@ Rien de cette liste n'a encore été testé en jeu. Le numéro (§) renvoie à l
 ### Nouveautés de la nuit du 24/12 (seulement une fois en ligne ; à deux, sur un vrai PC)
 52. Armes en main, se regarder l'un l'autre : marcher, courir, viser, tourner la tête, ranger l'arme. Corps normal, aucune secousse ;
     les images par seconde doivent être meilleures qu'hier, surtout à plusieurs armés. En cas de souci : `/dessinarmes origine`.
-53. Skins Or, Diamant, Damascus, Phénix et un couteau : les tenir, les inspecter, tirer. Autocollants et StatTrack toujours en place.
+53. Skins d'armes (les 64 refaits, plus aucun morceau en 3D) : Or, Diamant, Damascus, Phénix, Singularité, un skin de Noël, sur
+    un fusil, un pistolet et un sac ; les tenir, les inspecter, tirer. Autocollants et StatTrack toujours en place. Atelier, onglet
+    Camo : chaque carte montre l'image du skin, un clic l'essaie sur l'arme. Un couteau : comme avant.
 54. Tirer sur la pierre, le bois, la tôle, un mur penché d'une base : de petits trous propres, à plat sur le mur.
 55. Traverser une grande ville en courant : aucun conteneur ne change de forme sous les yeux (ils sont allégés au-delà de 40 blocs).
 56. Forêt, rivière, ville, à midi, au coucher du soleil, sous la pluie et la nuit : aucune image violette et noire, aucun scintillement.
@@ -140,6 +148,10 @@ Rien de cette liste n'a encore été testé en jeu. Le numéro (§) renvoie à l
 68. Miner chaque sorte de rocher jusqu'au bout, abattre un épicéa et un bouleau : l'entaille s'ouvre, l'arbre tombe, la récolte est la même.
 69. Kukri et Katana (staff, dans aucune caisse) : `/give <joueur> heralisz_tactical:melee{MeleeWeaponId:"heralisz_melee:kukri"}` puis
     `katana` : tirer la lame, frapper un zombie des deux clics, inspecter ; un autre joueur regarde.
+70. Coffre T7 et caisse de largage : le nouvel écran s'ouvre, la fouille avance, le butin se prend, l'écran se ferme en s'éloignant.
+71. Mourir près d'une base ou au bord d'une ville, rester 5 secondes sur l'écran de mort, puis revenir ; plus tard `/diag etat`, ligne
+    des tronçons : aucune écriture abandonnée.
+72. Porte de bunker et sas : ouvrir, passer, s'éloigner de plus de 150 blocs, revenir : le jeu ne plante pas.
 
 ## À prévoir à part
 
