@@ -1,0 +1,340 @@
+{
+ "_lisez_moi": [
+  "Nouvelle carte (outils/ile, Release « carte-ile ») : une photo par endroit. Écrit par un programme de l'atelier du 24/12."
+ ],
+ "options": {
+  "vue": 8,
+  "largeur": 1600,
+  "carte": "carte-ile"
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -814.0 88.08 -884.0 321 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    321,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "routes_vues_gare_belcourt"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1036.0 73.08 276.0 127 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    127,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "routes_vues_gare_mirage"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 117.0 77.08 907.5 92 2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    92,
+    2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "routes_vues_quai_lac"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1162.0 71.88 623.0 321 2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    321,
+    2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "routes_vues_gare_port"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -640.0 82.08 984.0 36 -1"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    36,
+    -1
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "routes_vues_gare_valmont"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1230.0 84.08 -172.0 228 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    228,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "routes_vues_gare_marbois"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 38.0 76.08 -810.0 320 -1"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    320,
+    -1
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "routes_vues_gare_aerodrome"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1091.0 79.08 1108.0 227 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    227,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "routes_vues_gare_radio"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 658.0 70.88 1158.0 128 1"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    128,
+    1
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "routes_vues_gare_gaz"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1195.2 83.08 -54.5 175 10"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    175,
+    10
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "routes_vues_passage_niveau_1"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -681.7 89.88 -837.4 272 10"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    272,
+    10
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "routes_vues_passage_niveau_2"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -392.0 75.45 1462.0 160 -6"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -392.0 0 1462.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 160 -6"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    160,
+    -6
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "tcherno_place_eglise"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -440.0 73.83 1440.0 90 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -440.0 0 1440.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 90 -4"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    90,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "tcherno_mairie"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -402.0 71.70 1548.0 180 -2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -402.0 0 1548.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 180 -2"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    180,
+    -2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "tcherno_grande_rue"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -334.0 71.95 1450.0 160 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -334.0 0 1450.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 160 0"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    160,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "tcherno_rempart"
+  },
+  {
+   "console": "diag etat"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "fin": true
+  }
+ ]
+}

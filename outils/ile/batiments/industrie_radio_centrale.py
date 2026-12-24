@@ -919,3 +919,6 @@ def radio_centrale(v, alea, o):
         machines(v, RX0, 1, RZ0, RX1, 14, RZ1)
     if p in (None, 4):
         machines(v, 5, 1, 26, 18, 11, 46)
+    if p is None:
+        butin(v, (4, 6), 68, garder=("t6_poste_securite", "t6_boite_noire"))
+        moins_t6(v, 9)

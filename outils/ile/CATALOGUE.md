@@ -82,3 +82,47 @@ Taille = largeur x hauteur x profondeur, en blocs, pour celui qui regarde l’ob
 
 `. $S/ville/env.sh ; cd $S/ile ; $PY apercu.py batiments/<fichier>.py <nom> [--graine 2] [--vues dehors|etages|pieces|tout] [--biome desert|snowy_plains] [--nuit] [--oeil "x,y,z,lacet,tangage;…"] [--sortie x.jpg]` : moins de 10 s.
 Yeux d’un joueur : plancher + 2,62 ; lacet 0 = regarde au sud, 90 ouest, 180 nord, 270 est ; tangage positif : vers le bas.
+
+## Bâtiments de ville (`batiments/ville_*.py`)
+Façade au sud. Options de tous : `{"degats": 0 à 3, "vegetal": 0 à 1}` (1 toit percé, 2 angle écroulé, 3 presque jusqu'en bas), `"palette"` pour la matière des murs. Poids : faces dessinées hors cubes pleins, sans l'allègement des conteneurs au loin.
+
+| Nom | Largeur x profondeur | Hauteur | Cave | Butin | Poids | Ce que c'est |
+|---|---|---|---|---|---|---|
+| `ville_angle_cafe` | 24 x 24 | 40 | 3 | 32 | 30 000 | immeuble d'ANGLE pour carrefour : rues au sud et à l'est, coin arrondi au sud-est coiffé d'un dôme, café en bas ; mitoyen au nord et à l'ouest (façades alignées sur les immeubles de 22 x 20 par le bord de rue) |
+| `ville_angle_quincaillerie` | 22 x 22 | 32 | 3 | 30 | 19 000 | immeuble d'ANGLE à pan coupé pour carrefour : rues au sud et à l'est, porte de la quincaillerie dans le pan coupé ; mitoyen au nord et à l'ouest (façades alignées sur les immeubles de 22 x 20 par le bord de rue) |
+| `ville_commissariat` | 36 x 27 | 22 | 8 | 40 | 20 000 | commissariat : hall barricadé, bureaux, interrogatoire, garage (porte au nord) ; cellules, scellés et armurerie au sous-sol ; vestiaires, briefing et transmissions à l'étage |
+| `ville_cinema` | 36 x 40 | 24 | 3 | 18 | 10 000 | cinéma de quartier : marquise au sud, hall à confiserie, deux salles en gradins au nord, cabine de projection à l'étage, sorties de secours au nord |
+| `ville_banque` | 32 x 27 | 22 | 8 | 24 | 8 000 | banque : colonnade et fronton au sud, guichets, bureaux ; sous-sol : salle des coffres ouverte par des pillards, archives |
+| `ville_bibliotheque` | 36 x 24 | 20 | 3 | 22 | 16 000 | bibliothèque : deux niveaux autour d'un vide éclairé par une verrière, salle de lecture, réserve d'archives ; un survivant vit à l'étage |
+| `ville_ecole` | 58 x 52 | 22 | 3 | 36 | 27 000 | école : deux niveaux de classes, gymnase au sud-est, cour et préau au sud-ouest (à clore d'une grille) ; façade d'entrée au sud |
+| `ville_eglise` | 34 x 48 | 52 | 3 | 14 | 18 000 | église : clocher-porche à flèche, nef et bas-côtés, transept, abside ; campement de réfugiés |
+| `ville_barre` | 57 x 22 | 32 | 3 | 40 | 41 000 | barre d'habitation : deux cages, loggias au sud, cinq niveaux ; pignons aveugles (peut se prolonger par une autre barre à l'est ou à l'ouest) |
+| `ville_tour` | 32 x 26 | 50 | 3 | 38 | 34 000 | tour d'habitation de neuf niveaux : hall, deux logements par palier, escalier central, toit accessible ; petit parvis au sud |
+| `ville_bureaux` | 31 x 26 | 42 | 3 | 38 | 37 000 | immeuble de bureaux de sept niveaux à mur-rideau : hall, plateaux, salle de réunion, salle des serveurs, archives, étage occupé par des survivants ; toit accessible |
+| `ville_petits_bureaux` | 24 x 20 | 26 | 3 | 26 | 17 000 | petit immeuble de bureaux de quatre niveaux (planchers à 0, 5, 9 et 13, toit à 17) : cabinet médical et salle d'attente, plateau, salle de réunion et archives, étage occupé ; toit accessible |
+| `ville_hopital` | 59 x 38 | 32 | 8 | 48 | 56 000 | hôpital : urgences et sas d'ambulance devant à l'ouest, accueil au centre, 3 étages, sous-sol, héliport ; prévoir une cour devant |
+| `ville_hotel` | 45 x 28 | 36 | 3 | 36 | 42 000 | grand hôtel : marquise au sud, terrasse possible devant ; réception, bar, restaurant, 30 chambres |
+| `ville_immeuble_boulangerie` | 22 x 20 | 29 | 3 | 31 | 20 000 | immeuble mitoyen (se colle à ses voisins à l'est et à l'ouest) : boulangerie au rez-de-chaussée, 3 étages d'appartements, chambres sous les toits |
+| `ville_immeuble_pharmacie` | 22 x 20 | 29 | 3 | 31 | 19 000 | immeuble mitoyen (se colle à ses voisins à l'est et à l'ouest) : pharmacie au rez-de-chaussée, 3 étages d'appartements, chambres sous les toits |
+| `ville_immeuble_cafe` | 22 x 20 | 25 | 3 | 28 | 20 000 | immeuble mitoyen (se colle à ses voisins à l'est et à l'ouest) : cafe au rez-de-chaussée, 2 étages d'appartements, chambres sous les toits |
+| `ville_immeuble_epicerie` | 22 x 20 | 29 | 3 | 31 | 21 000 | immeuble mitoyen (se colle à ses voisins à l'est et à l'ouest) : epicerie au rez-de-chaussée, 3 étages d'appartements, chambres sous les toits |
+| `ville_immeuble_coiffeur` | 22 x 20 | 25 | 3 | 28 | 17 000 | immeuble mitoyen (se colle à ses voisins à l'est et à l'ouest) : coiffeur au rez-de-chaussée, 2 étages d'appartements, chambres sous les toits |
+| `ville_immeuble_librairie` | 22 x 20 | 33 | 3 | 34 | 21 000 | immeuble mitoyen (se colle à ses voisins à l'est et à l'ouest) : librairie au rez-de-chaussée, 4 étages d'appartements, chambres sous les toits |
+| `ville_immeuble_vetements` | 22 x 20 | 29 | 3 | 31 | 19 000 | immeuble mitoyen (se colle à ses voisins à l'est et à l'ouest) : vetements au rez-de-chaussée, 3 étages d'appartements, chambres sous les toits |
+| `ville_immeuble_armurerie` | 22 x 20 | 25 | 3 | 28 | 17 000 | immeuble mitoyen (se colle à ses voisins à l'est et à l'ouest) : armurerie au rez-de-chaussée, 2 étages d'appartements, chambres sous les toits |
+| `ville_immeuble_laverie` | 22 x 20 | 29 | 3 | 31 | 19 000 | immeuble mitoyen (se colle à ses voisins à l'est et à l'ouest) : laverie au rez-de-chaussée, 3 étages d'appartements, chambres sous les toits |
+| `ville_theatre` | 36 x 46 | 32 | 3 | 30 | 19 000 | théâtre : péristyle et fronton au sud, foyer, parterre et balcon, scène à cintres, loges et magasin de costumes ; décor abandonné en pleine représentation |
+| `ville_stade` | 64 x 58 | 24 | 3 | 34 | 24 000 | stade de quartier : tribune couverte au sud (vestiaires, douches, infirmerie, bureau dessous), pelouse et piste au nord ; un camp d'accueil abandonné occupe une moitié du terrain. Grand emplacement plat de 64 x 58 |
+| `ville_mairie` | 42 x 36 | 42 | 3 | 32 | 26 000 | mairie : hall, état civil, archives, salle du conseil, bureau du maire, combles, campanile à horloge |
+| `ville_gradins` | 34 x 28 | 38 | 3 | 42 | 36 000 | résidence en gradins de sept niveaux (planchers à 0, 5, 9, 13, 17, 21, 25, toit à 29) : chaque étage recule au sud et à l'est, terrasses plantées ; salle de sport et restaurant en bas ; quatre façades finies |
+| `ville_tour_mince` | 20 x 20 | 60 | 3 | 34 | 33 000 | tour mince de douze niveaux (planchers à 0, 5, 9 … 45, toit à 49) : un logement par étage, grands balcons d'angle en quinconce, toit accessible avec réservoir ; quatre façades finies |
+| `ville_residence_l` | 40 x 34 | 32 | 3 | 44 | 41 000 | résidence en L de cinq niveaux (planchers à 0, 5, 9, 13, 17, toit à 21) : coursives et escalier extérieur côté cour (cour au nord-est, comprise), balcons au sud et à l'ouest ; toit accessible |
+| `ville_pompiers` | 42 x 27 | 34 | 3 | 34 | 15 000 | caserne de pompiers : trois grandes portes au sud (prévoir une dalle devant), tour d'exercice à l'est ; dortoirs, réfectoire et bureau à l'étage |
+| `ville_station_service` | 46 x 38 | 16 | 3 | 15 | 12 000 | station-service : auvent à quatre pompes, boutique, tunnel de lavage ; accès voiture par les deux côtés de la façade sud |
+| `ville_garage` | 38 x 26 | 14 | 3 | 18 | 9 000 | garage automobile : trois postes de travail, magasin de pièces, bureau et vitrine ; dalle devant pour les voitures |
+| `ville_marche_couvert` | 36 x 24 | 20 | 3 | 20 | 15 000 | halle de marché ouverte sur quatre côtés : poteaux de bois sur dés de pierre, charpente, toit d'ardoise à lanterneau, étals ; au milieu d'une place |
+| `ville_supermarche` | 52 x 44 | 18 | 3 | 40 | 21 000 | supermarché de plain-pied avec réserve, chambre froide, quai de livraison à l'arrière et locaux du personnel ; prévoir un parking devant |
+| `ville_poste_police` | 30 x 21 | 16 | 3 | 18 | 9 000 | petit poste de police de village, un niveau : accueil, bureau, deux cellules, armurerie et scellés ; auvent à voiture à l'est (compris) ; bandeau bleu, façade au sud |
+| `ville_cabinet_medical` | 24 x 20 | 15 | 3 | 17 | 6 000 | cabinet médical de village, un niveau : accueil et salle d'attente, deux salles de soins, réserve ; croix verte sur mât, façade au sud |
+| `ville_bureau_poste` | 20 x 21 | 22 | 3 | 18 | 6 000 | bureau de poste de village : guichet et tri des colis au rez-de-chaussée (colis éventrés à fouiller, un ou deux de bon niveau), logement du receveur à l'étage ; façade au sud |
+| `ville_salle_fetes` | 34 x 24 | 20 | 3 | 18 | 12 000 | salle des fêtes de village : grande salle sous charpente avec estrade, banquet abandonné, cuisine, sanitaires, réserve ; servait de refuge ; façade au sud |

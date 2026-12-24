@@ -4,6 +4,7 @@
 T : les tableaux de terrain.npz et T["occupe"] (0 libre, 1 à 5 voies, 8 autour d'un bâtiment, 9 bâtiment).
 Même résultat quel que soit le découpage : les places sont tirées une fois pour toute l'île (disposer), les herbes de la position de chaque bloc.
     python vegetation.py : chiffres (arbres, feuilles par tronçon) sur le terrain seul."""
+import math
 import sys
 from pathlib import Path
 
@@ -22,7 +23,7 @@ import plan as PL  # noqa: E402
 
 N, O = 4096, 2048
 f32 = np.float32
-PAYSAGE = bool(__import__("os").environ.get("PAYSAGE"))              # à l'essai : pas encore dans l'île
+PAYSAGE = (ICI / "paysage.py").exists()                               # icebergs, banquise, aiguilles de roche, arches
 # part de l'espace laissée aux arbres isolés dans chaque lieu (le reste : 0,02) ; Vertigny est envahie par la végétation
 LIEUX = {"vertigny": 0.30, "marbois": 0.10, "belcourt": 0.05, "aerodrome": 0.0, "arctique": 0.0, "silo": 0.03, "prison": 0.004, "base_sentinelle": 0.0, "gaz": 0.008, "radio": 0.05, "mirage": 0.004}
 MELANGE = {1: [("chene", .60), ("hetre", .32), ("bouleau", .08)], 2: [("bouleau", .84), ("chene", .16)], 3: [("pin", .80), ("sapin", .12), ("bouleau", .08)], 4: [("sapin", .86), ("pin", .10), ("mort", .04)],
@@ -153,7 +154,9 @@ def _choisir(es, u, taille, F):
     for e, l in MELANGE.items():
         c = 0.0
         for nom, p in l:
-            m = (es == e) & (u >= c) & (u < c + p + 1e-6); c += p; q = np.array(F["idx"][nom]); out[m] = q[np.clip((taille[m] * len(q)).astype(int), 0, len(q) - 1)]
+            m = (es == e) & (u >= c) & (u < c + p + 1e-6); c += p
+            if nom not in F["modeles"]: continue                          # pas encore modelé : pas d'arbre du tout, plus jamais d'arbre en blocs
+            q = np.array(F["idx"][nom]); out[m] = q[np.clip((taille[m] * len(q)).astype(int), 0, len(q) - 1)]
     return out
 
 
@@ -162,48 +165,57 @@ def _tourner(P, u, F):
     q = (u * 8).astype(np.int32); f = P[:, 2]; P[:, 3] = np.where(F["tour"][f] > 0, q, 0); P[:, 2] = f + np.where(F["tour"][f] > 0, 0, q % F["quarts"][f]); return P
 
 
+def _candidats(T, F, C, passe):
+    """Un arbre possible par case de 4 blocs. Passage 0 : tous les arbres ; 1 et 2, en forêt seulement : des moyens puis des jeunes pousses dans les trous (forêt serrée)."""
+    M = 1024; h, n8, eau, oc, mat, es, fo = (T[k] for k in ("h", "n", "eau", "occupe", "mat", "essence", "foret")); s = 1000 * passe
+    z0, x0 = np.mgrid[0:M, 0:M].astype(np.int32) * 4
+    x, z = x0 + (tirages(4, s + 1, M) * 4).astype(np.int32), z0 + (tirages(4, s + 2, M) * 4).astype(np.int32)
+    d = fo[z, x] / f32(255); e = es[z, x].copy(); m = mat[z, x]; bio = T["bio"][z, x]; u1, u2, u3, u4 = (tirages(4, s + k, M) for k in (3, 4, 5, 6)); de = C["deau"][z, x]
+    vert = np.isin(m, VERT); alt = h[z, x] - 62
+    # probabilité d'un arbre
+    p = lisse(0.08, 0.50, d) + 0.02 * (d > 0.02)
+    p = np.maximum(p, np.where(vert & (C["bos"] > 0.21), 0.42 * lisse(0.21, 0.32, C["bos"]), np.where(vert, 0.010, 0)))
+    rive = lisse(9, 3, de) * (alt < 45); p = np.maximum(p, np.where(vert, 0.16 * rive * lisse(-0.05, 0.15, C["saules"]), 0))      # saules et aulnes le long de l'eau
+    des = (np.isin(m, (MA.SABLE, MA.SABLE_TASSE)) & np.isin(bio, (8, 9))) | ((bio == 9) & (de < 20)); p = np.where(des, np.maximum(0.30 * lisse(16, 5, de) * lisse(-0.10, 0.10, C["palmes"]), 0.0006), p)
+    pla = (bio == 2) & (m == MA.SABLE) & (C["chaud"] > 0.03); p = np.where(pla, 0.075 * lisse(-0.05, 0.15, C["plage"]), p); des = des | pla          # plages chaudes, près du désert
+    mo = (m == MA.HERBE_MORTE) | ((bio == 14) & (m == MA.TERRE)); p = np.where(mo, np.maximum(0.55 * lisse(0.04, 0.30, C["morts"]), 0.015), p)
+    # neige : sapins enneigés partout où le sol est enneigé (Arctique, Belcourt, sommets) ; bord fondu : quelques-uns du côté vert, quelques arbres sans neige du côté blanc
+    ne = m == MA.NEIGE; nf = C["neige"]; p = np.where(ne, 0.62 * lisse(0.02, 0.20, C["bois_neige"]) * lisse(48, 30, alt), p)
+    e = np.where(des, 7, np.where(mo, 6, np.where(ne, np.where(nf + 0.7 * u4 > 0.55, 8, 4), e)))
+    e = np.where((e == 0) | ((d < 0.10) & (rive < 0.4) & vert), np.where((nf > 0.06) | (alt > 42), 4, np.where(alt > 30, 3, np.where(C["bouleaux"] > 0.12, 2, 1))), e); e = np.where((rive > 0.35) & vert & (d < 0.4) & (u4 < 0.8), 9, e)
+    e = np.where(vert & (nf > 0.08) & (u4 < 1.6 * nf), 8, e)
+    for q in PL.ZONES:
+        w = lisse(q["r"] + 26, q["r"] - 16, np.hypot(x - O - q["x"], z - O - q["z"])); p = p * (1 - w) + (LIEUX.get(q["id"], 0.022) if passe == 0 else 0) * w * (vert | mo | des | ne)
+    for q in PL.HAMEAUX: w = lisse(q["r"] + 10, q["r"] * 0.55, np.hypot(x - O - q["x"], z - O - q["z"])); p = p * (1 - w) + (0.05 if passe == 0 else 0) * w * vert
+    if passe: p = p * ((d > 0.30) | (ne & (p > 0.3)))
+    # taille : grands arbres au cœur des bois, petits en lisière ; quelques vieux chênes isolés
+    ta = 0.12 + 0.50 * lisse(0.15, 0.95, d) + 0.66 * (u2 - 0.35); ta = np.where(d < 0.10, 0.10 + 0.85 * u2 ** 0.8, ta); ta = np.clip(ta - 0.35 * lisse(26, 52, alt), 0, 0.999) * (1.0, 0.62, 0.26)[passe]
+    fm = _choisir(e.ravel(), u3.ravel(), ta.ravel(), F).reshape(M, M); ray, bas = F["ray"][fm], F["bas"][fm]
+    ok = (fm >= 0) & (u1 < p) & (eau[z, x] < -90) & (oc[z, x] == 0) & (C["g"][z, x] < 0.95) & (h[z, x] >= 62) & (de > 2.5) & (C["dbat"][z, x] > ray * 0.92 + 0.5) & (C["dvoie"][z, x] > np.maximum(2.6, bas + 1.2)) & ~np.isin(m, NU)
+    ok &= (x > 24) & (z > 24) & (x < N - 24) & (z < N - 24)
+    r = 1.5 * F["ray"][fm[ok]]                                          # écart entre deux troncs : 0,75 fois la somme des rayons de couronne (les cimes se lisent)
+    if passe == 0: r = r * (1 + 0.45 * (1 - lisse(0.05, 0.45, d[ok])))
+    return x[ok], z[ok], fm[ok], r.astype(np.float64), 2 - passe + 0.55 * ta[ok] + 0.45 * u4[ok], tirages(4, s + 7, M)[ok]
+
+
+VERT = (MA.HERBE, MA.HERBE_SECHE, MA.LITIERE, MA.MOUSSE)
+NU = (MA.FALAISE, MA.GLACE, MA.GRES, MA.CORNICHE_HERBE, MA.CORNICHE_HERBE_BRUNE, MA.CORNICHE_NEIGE, MA.CORNICHE_NEIGE_BRUNE, MA.CORNICHE_SABLE)
+
+
 def disposer(T):
     """Places de toutes les plantes en volume. Gardé dans T["_plantes"] : (x, z, forme, rotation, sorte) et T["_pris"] (pieds : pas d'herbe dessus)."""
     if "_plantes" in T: return T["_plantes"]
     F = formes(); h, n8, eau, oc, mat, es, fo = (T[k] for k in ("h", "n", "eau", "occupe", "mat", "essence", "foret"))
-    sec = eau < -90; S = h.astype(f32) + n8 / f32(8); g = np.maximum(np.abs(np.diff(S, axis=0, append=S[-1:])), np.abs(np.diff(S, axis=1, append=S[:, -1:]))); g = nd.maximum_filter(g, 3)
+    sec = eau < -90; S = h.astype(f32) + n8 / f32(8); g = np.maximum(np.abs(np.diff(S, axis=0, append=S[-1:])), np.abs(np.diff(S, axis=1, append=S[:, -1:]))); del S; g = nd.maximum_filter(g, 3)
     dbat = nd.distance_transform_edt(oc != 9).astype(f32) if (oc == 9).any() else np.full((N, N), 999, f32)
     dvoie = nd.distance_transform_edt((oc < 1) | (oc > 7)).astype(f32) if ((oc > 0) & (oc < 8)).any() else np.full((N, N), 999, f32)
     deau = nd.distance_transform_edt(sec).astype(f32)
-    M = 1024
-    z0, x0 = np.mgrid[0:M, 0:M].astype(np.int32) * 4
-    x, z = x0 + (tirages(4, 1, M) * 4).astype(np.int32), z0 + (tirages(4, 2, M) * 4).astype(np.int32)
-    ch = lambda l, gr, o=3: BR.champ(M, 4.0, l, gr, o)  # noqa: E731
-    d = fo[z, x] / f32(255); e = es[z, x].copy(); m = mat[z, x]; u1, u2, u3, u4 = (tirages(4, k, M) for k in (3, 4, 5, 6))
-    vert = np.isin(m, (MA.HERBE, MA.HERBE_SECHE, MA.LITIERE, MA.MOUSSE)); alt = h[z, x] - 62
-    # probabilité d'un arbre
-    p = 0.95 * lisse(0.10, 0.62, d) + 0.02 * (d > 0.02)
-    bos = ch(95.0, 301); p = np.maximum(p, np.where(vert & (bos > 0.21), 0.42 * lisse(0.21, 0.32, bos), np.where(vert, 0.010, 0)))
-    rive = lisse(9, 3, deau[z, x]) * (h[z, x] - 62 < 45); p = np.maximum(p, np.where(vert, 0.16 * rive * lisse(-0.05, 0.15, ch(60.0, 302)), 0))      # saules et aulnes le long de l'eau
-    des = (np.isin(m, (MA.SABLE, MA.SABLE_TASSE)) & np.isin(T["bio"][z, x], (8, 9))) | ((T["bio"][z, x] == 9) & (deau[z, x] < 20)); p = np.where(des, np.maximum(0.30 * lisse(16, 5, deau[z, x]) * lisse(-0.10, 0.10, ch(70.0, 303)), 0.0006), p)
-    chaud = nd.gaussian_filter((T["bio"][2::4, 2::4] == 8).astype(f32), 26); pla = (T["bio"][z, x] == 2) & (m == MA.SABLE) & (chaud > 0.03)          # plages chaudes, près du désert
-    p = np.where(pla, 0.075 * lisse(-0.05, 0.15, ch(80.0, 307)), p); des = des | pla
-    mo = (m == MA.HERBE_MORTE) | ((T["bio"][z, x] == 14) & np.isin(m, (MA.TERRE, MA.HERBE_MORTE))); p = np.where(mo, np.maximum((0.55 if "mort" in F["modeles"] else 0.16) * lisse(0.04, 0.30, ch(110.0, 304)), 0.010), p)
-    # neige : sapins enneigés partout où le sol est enneigé (Arctique, Belcourt, sommets) ; bord fondu : quelques-uns du côté vert, quelques arbres sans neige du côté blanc
-    ne = m == MA.NEIGE; nf = nd.gaussian_filter((mat[2::4, 2::4] == MA.NEIGE).astype(f32), 3.5); p = np.where(ne, 0.50 * lisse(0.02, 0.22, ch(150.0, 305, 4)) * lisse(48, 30, alt), p)
-    e = np.where(des, 7, np.where(mo, 6, np.where(ne, np.where(nf + 0.7 * u4 > 0.55, 8, 4), e)))
-    e = np.where((e == 0) | ((d < 0.10) & (rive < 0.4) & vert), np.where((nf > 0.06) | (alt > 42), 4, np.where(alt > 30, 3, np.where(ch(240.0, 306) > 0.12, 2, 1))), e); e = np.where((rive > 0.35) & vert & (d < 0.4) & (u4 < 0.8), 9, e)
-    e = np.where(vert & (nf > 0.08) & (u4 < 1.6 * nf), 8, e)
-    for q in PL.ZONES:
-        k = np.hypot(x - O - q["x"], z - O - q["z"]); w = lisse(q["r"] + 26, q["r"] - 16, k); c = LIEUX.get(q["id"], 0.022)
-        p = p * (1 - w) + c * w * (vert | mo | des | ne)
-    for q in PL.HAMEAUX: w = lisse(q["r"] + 10, q["r"] * 0.55, np.hypot(x - O - q["x"], z - O - q["z"])); p = p * (1 - w) + 0.05 * w * vert
-    # taille : grands arbres au cœur des bois, petits en lisière ; quelques vieux chênes isolés
-    ta = 0.10 + 0.50 * lisse(0.15, 0.95, d) + 0.62 * (u2 - 0.35); ta = np.where(d < 0.10, 0.10 + 0.85 * u2 ** 0.8, ta); ta = np.clip(ta - 0.35 * lisse(26, 52, alt), 0, 0.999)
-    fm = _choisir(e.ravel(), u3.ravel(), ta.ravel(), F).reshape(M, M)
-    ray, bas = F["ray"][fm], F["bas"][fm]
-    ok = (fm >= 0) & (u1 < p) & sec[z, x] & (oc[z, x] == 0) & (g[z, x] < 0.95) & (h[z, x] >= 62) & (deau[z, x] > 2.5) & (dbat[z, x] > ray * 0.92 + 0.5) & (dvoie[z, x] > np.maximum(2.6, bas + 1.2)) & ~np.isin(m, (MA.FALAISE, MA.GLACE, MA.GRES))
-    ok &= (x > 24) & (z > 24) & (x < N - 24) & (z < N - 24)
-    X, Z, FM = x[ok], z[ok], fm[ok]; r = 1.5 * F["ray"][FM]                              # écart entre deux troncs : 0,75 fois la somme des rayons de couronne (les cimes se lisent)
-    r = r * (1 + 0.45 * (1 - lisse(0.05, 0.5, d[ok])))
-    pri = 0.55 * ta[ok] + 0.45 * u4[ok]; ordre = np.argsort(-pri, kind="stable")
-    gar = _glouton(ordre, X, Z, r.astype(np.float64), np.full((256, 256), -1, np.int64), np.full(len(X), -1, np.int64), 256).astype(bool)
-    P = [_tourner(np.stack([X[gar], Z[gar], FM[gar], np.zeros(gar.sum(), np.int32), np.zeros(gar.sum(), np.int32)], 1).astype(np.int32), tirages(4, 7, M)[ok][gar], F)]
+    ch = lambda l, gr, o=3: BR.champ(1024, 4.0, l, gr, o)  # noqa: E731
+    C = dict(g=g, dbat=dbat, dvoie=dvoie, deau=deau, bos=ch(95.0, 301), saules=ch(60.0, 302), palmes=ch(70.0, 303), morts=ch(110.0, 304), bois_neige=ch(150.0, 305, 4), bouleaux=ch(240.0, 306), plage=ch(80.0, 307),
+             chaud=nd.gaussian_filter((T["bio"][2::4, 2::4] == 8).astype(f32), 26), neige=nd.gaussian_filter((mat[2::4, 2::4] == MA.NEIGE).astype(f32), 3.5))
+    X, Z, FM, r, pri, tir = (np.concatenate(q) for q in zip(*(_candidats(T, F, C, k) for k in range(3))))
+    gar = _glouton(np.argsort(-pri, kind="stable"), X, Z, r, np.full((256, 256), -1, np.int64), np.full(len(X), -1, np.int64), 256).astype(bool); k = int(gar.sum())
+    P = [_tourner(np.stack([X[gar], Z[gar], FM[gar], np.zeros(k, np.int32), np.zeros(k, np.int32)], 1).astype(np.int32), tir[gar], F)]
     pris = np.zeros((N, N), np.uint8); pris[P[0][:, 1], P[0][:, 0]] = 1; pris = nd.maximum_filter(pris, 3)
     loin = nd.distance_transform_edt(pris == 0).astype(f32)
 
@@ -211,7 +223,7 @@ def disposer(T):
     M2 = 819; z0, x0 = np.mgrid[0:M2, 0:M2].astype(np.int32) * 5; x, z = x0 + (tirages(5, 11, M2) * 5).astype(np.int32), z0 + (tirages(5, 12, M2) * 5).astype(np.int32)
     ch = lambda l, gr, o=3: BR.champ(M2, 5.0, l, gr, o)  # noqa: E731
     u, v, w4 = tirages(5, 13, M2), tirages(5, 14, M2), tirages(5, 15, M2); d = fo[z, x] / f32(255); m = mat[z, x]; bio = T["bio"][z, x]; alt = h[z, x] - 62
-    vert = np.isin(m, (MA.HERBE, MA.HERBE_SECHE, MA.LITIERE, MA.MOUSSE)); lis = np.exp(-((d - 0.22) / 0.16) ** 2)
+    vert = np.isin(m, VERT); lis = np.exp(-((d - 0.22) / 0.16) ** 2)
     base = sec[z, x] & (oc[z, x] == 0) & (loin[z, x] > 1.6) & (h[z, x] >= 62) & (dbat[z, x] > 3.5) & (dvoie[z, x] > 2.4) & (x > 24) & (z > 24) & (x < N - 24) & (z < N - 24)
     fm = np.full((M2, M2), -1, np.int32); so = np.zeros((M2, M2), np.int32)
     def poser(cond, nom, t, sorte=1):
@@ -294,7 +306,28 @@ def met(out, c, x, y, z, i): out[c, 0] = x; out[c, 1] = y; out[c, 2] = z; out[c,
 
 
 @njit(cache=True)
-def _herbes(x0, z0, L, D, h, n8, eau, oc, mat, bio, foret, pris, touffe, fleur, ids, out, ecrire):
+def _litiere(P, ray, x0, z0, L, D, h, n8, eau, oc, mat, sol, ids, out, ecrire):
+    """Feuilles mortes au pied de chaque arbre, bord irrégulier ; sol : tableau local marqué 1 là où il y en a."""
+    c = 0; HH, WW = h.shape
+    for p in range(len(P)):
+        px, pz = P[p, 0], P[p, 1]; r = 0.40 * ray[P[p, 2]] + 0.9; k = int(r + 1.5)
+        for Z in range(max(z0, pz - k, 0), min(z0 + D, pz + k + 1, HH)):
+            for X in range(max(x0, px - k, 0), min(x0 + L, px + k + 1, WW)):
+                if sol[Z - z0, X - x0] or oc[Z, X] != 0 or eau[Z, X] > -90: continue
+                m = mat[Z, X]
+                if m != 0 and m != 1 and m != 15: continue
+                if math.sqrt((X - px) ** 2 + (Z - pz) ** 2) > r + 1.7 * (hasard(X, Z, 41) - 0.55): continue
+                sol[Z - z0, X - x0] = 1
+                if ecrire: met(out, c, X, h[Z, X], Z, ids[0])
+                c += 1
+                if n8[Z, X] > 0:
+                    if ecrire: met(out, c, X, h[Z, X] + 1, Z, ids[n8[Z, X]])
+                    c += 1
+    return c
+
+
+@njit(cache=True)
+def _herbes(x0, z0, L, D, h, n8, eau, oc, mat, bio, foret, pris, touffe, fleur, ids, out, ecrire, sol):
     """Herbes, fleurs, fougères, nénuphars, herbiers marins. Sur une couche fine : la case est remise à plat (bloc plein ou sol nu), à trois huitièmes près."""
     c = 0
     HA, HH0, HH1, FO, GF0, GF1, PI, BO, PA, CO, MB, MR, BM, CA0, CAC, NEN, ZO, ZH0, ZH1, GR, LI, MO = [ids[k] for k in range(22)]
@@ -323,6 +356,7 @@ def _herbes(x0, z0, L, D, h, n8, eau, oc, mat, bio, foret, pris, touffe, fleur, 
                 continue
             if oc[Z, X] != 0 or pris[Z, X] or y < 62: continue
             m, k = mat[Z, X], n8[Z, X]
+            if sol[Z - z0, X - x0]: m = 8
             if m == 5 or m == 10:                                         # désert
                 if bio[Z, X] != 8: continue
                 if u < 0.0035:
@@ -339,9 +373,9 @@ def _herbes(x0, z0, L, D, h, n8, eau, oc, mat, bio, foret, pris, touffe, fleur, 
                 if u < 0.012: i, j = BM, 0
                 elif m == 11 and u < 0.012 + 0.16 * min(1.0, max(0.0, touffe[Z // 4, X // 4] * 4)): i, j = HA, 0
                 else: continue
-            elif m == 0 or m == 1 or m == 8 or m == 15:
+            elif m == 0 or m == 1 or m == 8 or m == 15 or m == 17 or m == 18:
                 t, f = touffe[Z // 4, X // 4], foret[Z, X] / 255.0
-                d = (0.026 + 0.17 * min(1.0, max(0.0, (t + 0.02) * 3.4))) * (1 - 0.35 * f)
+                d = (0.026 + 0.17 * min(1.0, max(0.0, (t + 0.02) * 3.4))) * (1 - 0.35 * f) + 0.035 * f
                 b = (h[Z, X] * 8 + n8[Z, X]) - min(h[Z, X + 1] * 8 + n8[Z, X + 1], h[Z, X - 1] * 8 + n8[Z, X - 1], h[Z + 1, X] * 8 + n8[Z + 1, X], h[Z - 1, X] * 8 + n8[Z - 1, X])
                 if b >= 5: d += 0.09                                      # au bord d'une marche : des touffes cassent la ligne
                 if u >= d: continue
@@ -356,12 +390,13 @@ def _herbes(x0, z0, L, D, h, n8, eau, oc, mat, bio, foret, pris, touffe, fleur, 
             sol = LI if m == 8 else MO if m == 15 else GR
             if m == 2: sol = ids[23]
             yy = y
-            if k > 0 and ids[24] > 0 and j == 0 and (m == 0 or m == 1 or m == 8 or m == 11) and i != MB and i != MR and i != BM:        # couche fine avec sa touffe (d:couche_touffe), dès que ce bloc existe
-                if ecrire: met(out, c, X, y + 1, Z, ids[24 + (k - 1) + 7 * ((4 if m == 8 else 0) + (1 if i == FO else 2 if i == PI else 3 if i == BO or i == PA or i == CO else 0))])
+            if ids[24] > 0 and j == 0 and m != 15 and i != MB and i != MR and i != BM:        # couche et touffe dans le même bloc (d:couche_touffe) ; sol plein : niveau 8 à la place du bloc du dessus
+                if ecrire: met(out, c, X, y + 1 if k else y, Z, ids[24 + (k - 1 if k else 7) + 8 * ((4 if m == 8 else 0) + (1 if i == FO else 2 if i == PI else 3 if i == BO or i == PA or i == CO else 0))])
                 c += 1
                 continue
             if k > 2: continue                                            # une marche se verrait : pas d'herbe là
-            if k > 0:                                                     # creux d'un ou deux huitièmes sous la touffe
+            if j and b >= 8: continue                                     # grande herbe au bord d'une marche : le bloc plein qu'il lui faut ferait une tache sombre
+            if True:                                                      # creux d'un ou deux huitièmes au plus ; sous une plante de Minecraft, il faut un vrai bloc d'herbe
                 if ecrire: met(out, c, X, yy, Z, sol)
                 c += 1
             if ecrire: met(out, c, X, yy + 1, Z, i)
@@ -375,10 +410,13 @@ def _herbes(x0, z0, L, D, h, n8, eau, oc, mat, bio, foret, pris, touffe, fleur, 
 _IDS = None
 
 
+def _LIT(): return np.array([B.ID("d:litiere")] + [B.ID("d:couche_litiere[niveau=%d]" % k) for k in range(1, 8)], np.int64)
+
+
 def _touffes():
-    """d:couche_touffe[niveau, sol, plante] s'il existe (couche fine et sa touffe dans le même bloc) : 7 niveaux x 2 sols x 4 plantes ; sinon des zéros."""
-    if "heraliz_decors:couche_touffe" not in B.DEFS: return [0] * 56
-    return [B.ID("d:couche_touffe[niveau=%d,sol=%s,plante=%s]" % (k, sol, pl)) for sol in ("herbe", "litiere") for pl in ("herbe", "fougere", "fleur_jaune", "fleur_blanche") for k in range(1, 8)]
+    """d:couche_touffe[niveau, sol, plante] s'il existe (couche fine et sa touffe dans le même bloc) : 8 niveaux x 2 sols x 4 plantes ; sinon des zéros."""
+    if "heraliz_decors:couche_touffe" not in B.DEFS: return [0] * 64
+    return [B.ID("d:couche_touffe[niveau=%d,sol=%s,plante=%s]" % (k, sol, pl)) for sol in ("herbe", "litiere") for pl in ("herbe", "fougere", "fleur_jaune", "fleur_blanche") for k in range(1, 9)]
 
 
 def _ids():
@@ -400,7 +438,8 @@ def planter(T, x0, z0, L, D, herbes=True):
     if herbes:
         if "_touffe" not in T: T["_touffe"], T["_fleur"] = BR.champ(1024, 4.0, 46.0, 321, 4), BR.champ(1024, 4.0, 75.0, 322, 3)
         w = (a, b, L, D, *k, T["mat"], T["bio"], T["foret"], T["_pris"], T["_touffe"], T["_fleur"], _ids())
-        q = _herbes(*w, vide, False); H = np.zeros((q, 5), np.int64); _herbes(*w, H, True); A = np.concatenate([H, A])
+        Q = P[(P[:, 4] == 0) & ~np.isin(P[:, 2], F["idx"]["palmier"])]; sol = np.zeros((D, L), np.uint8); v = (Q, F["ray"], a, b, L, D, *k, T["mat"]); q = _litiere(*v, sol, _LIT(), vide, False); K = np.zeros((q, 5), np.int64); sol[:] = 0; _litiere(*v, sol, _LIT(), K, True)
+        q = _herbes(*w, vide, False, sol); H = np.zeros((q, 5), np.int64); _herbes(*w, H, True, sol); A = np.concatenate([K, H, A])
     A[:, 0] -= O; A[:, 2] -= O
     if PAYSAGE:                                                           # icebergs, banquise, aiguilles de roche, arches (paysage.py)
         import paysage as PA

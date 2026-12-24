@@ -10,7 +10,7 @@ ZJ = ("clairval", "valmont", "tcherno", "port", "marbois", "belcourt")
 
 @maison("jardin_cabanon", "petit", (8, 7, 8), niveau=1, zones=ZJ, cave=2, note="cabanon à outils")
 def jardin_cabanon(v, alea, o):
-    mur, toit = choix(alea, o, "palette", [("d:bardage_gris", TUILE_GRISE), ("d:bardage_blanc", ARDOISE), ("d:bardage_rouge", ARGENT), ("spruce_planks", BRUN)])
+    mur, toit = choix(alea, o, "palette", [("d:bardage_gris", TUILE_GRISE), ("d:bardage_blanc", ARDOISE), ("spruce_planks", ARGENT), ("spruce_planks", BRUN)])
     v.piece(1, 0, 1, 6, 3, 6, mur=mur, sol="spruce_planks")
     v.murs(1, 0, 1, 6, 0, 6, "d:pierre_seche"); v.vide(2, 3, 2, 5, 3, 5)
     toit_doux(v, 1, 1, 6, 6, 3, toit, "z", pignon=mur, bas=3)
@@ -87,14 +87,16 @@ def jardin_tonnelle(v, alea, o):
         v.boite(0, 4, z, 8, 4, z, b + "_log[axis=x]")
     for x in (1, 3, 5, 7):
         v.boite(x, 5, 0, x, 5, 8, sl(b + "_slab"))
-    for x in range(1, 8):
+    for x in range(1, 8):                                                # lattes et tapis de verdure posé dessus, lianes sur les côtés : pas de cubes de feuilles
         for z in range(1, 8):
-            if alea.random() < .5 and v.lire(x, 5, z) == 1:
-                v.pose(x, 5, z, "oak_leaves[persistent=true]")
-    for x, z in ((1, 1), (7, 7), (7, 1)):
-        for y in (3, 4):
-            if v.lire(x, y, z) in (0, 1):
-                v.pose(x, y, z, "oak_leaves[persistent=true]")
+            if v.lire(x, 5, z) == 1 and x % 2 == 0:
+                v.pose(x, 5, z, b + "_trapdoor[half=bottom,open=false,facing=north]")
+    for x in (0, 8):
+        for z in range(1, 8):
+            if alea.random() < .6:
+                for y in range(4, 4 - int(alea.integers(1, 4)), -1):
+                    if v.lire(x, y, z) == 0 and v.dedans(x, y, z):
+                        v.pose(x, y, z, "vine[%s=true]" % ("east" if x == 0 else "west")) if v.lire(1 if x == 0 else 7, y, z) > 1 else None
     v.pose(4, 1, 4, "d:table_rustique[facing=south]"); v.pose(3, 1, 4, "d:chaise_paillee[facing=east]"); v.pose(5, 1, 4, "d:chaise_paillee[facing=west]"); v.pose(4, 1, 2, "d:banc_parc[facing=south]")
     v.conteneur(6, 1, 2, "t2_glaciere", "south"); v.pose(4, 4, 4, "d:lanterne_fer[pose=plafond]") if v.lire(4, 5, 4) > 1 else None
     v.boite(3, 0, 8, 5, 0, 8, "stone_bricks"); v.entree(4, 8, "south", 1)

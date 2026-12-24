@@ -6,7 +6,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _desert as D  # noqa: E402
 from _desert import BLANC, BRIQUE, SABLE  # noqa: E402,F401
 from _degats import tas  # noqa: E402
-from registre import batiment  # noqa: E402
+from _desert import batiment  # noqa: E402
 
 Z = ("mirage",)
 PS, DAL = "d:pierre_sable", "d:pierre_sable_dalle[type=bottom]"

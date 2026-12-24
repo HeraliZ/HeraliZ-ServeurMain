@@ -109,7 +109,7 @@ def ferme_maison_seule(v, alea, o):
 
 @maison("ferme_grange", "ferme", (14, 17, 20), niveau=1, zones=ZF + ("mirage",), cave=3, note="grande grange en planches : foin, fenil avec escalier, porte charretière au sud, petite porte derrière")
 def ferme_grange(v, alea, o):
-    mur, toit = choix(alea, o, "palette", [("d:bardage_gris", TOLE), ("d:bardage_rouge", TUILE_GRISE), ("d:bardage_rouge", ARGENT)])
+    mur, toit = choix(alea, o, "palette", [("d:bardage_gris", TOLE), ("d:bardage_rouge", TUILE_GRISE), ("spruce_planks", TUILE_BRUNE), ("d:bardage_gris", TUILE_BRUNE)])
     X0, X1, Z0, Z1 = 1, 12, 1, 17
     v.vide(X0, 1, Z0, X1, 7, Z1); v.boite(X0, 0, Z0, X1, 0, Z1, "coarse_dirt")
     v.murs(X0, 0, Z0, X1, 1, Z1, "d:pierre_seche"); v.murs(X0, 2, Z0, X1, 6, Z1, mur)
@@ -194,7 +194,7 @@ def ferme_etable(v, alea, o):
 
 @maison("ferme_hangar", "ferme", (17, 9, 12), niveau=1, zones=ZF, cave=3, note="hangar ouvert au sud : tracteur, bois, établi")
 def ferme_hangar(v, alea, o):
-    toit = choix(alea, o, "toit", [BITUME, TOLE, TOLE]); mur = choix(alea, o, "mur", ["d:bardage_rouge", "d:bardage_gris"])
+    toit = choix(alea, o, "toit", [BITUME, TOLE, TOLE]); mur = choix(alea, o, "mur", ["spruce_planks", "d:bardage_gris"])
     X0, X1, Z0, Z1 = 1, 15, 1, 10
     v.vide(X0, 1, Z0, X1, 6, Z1); v.boite(X0, 0, Z0, X1, 0, Z1, "gravel")
     v.boite(X0, 0, Z0, X1, 1, Z0, "d:pierre_seche"); v.boite(X0, 2, Z0, X1, 6, Z0, mur)
@@ -220,7 +220,7 @@ def ferme_hangar(v, alea, o):
 
 @maison("ferme_poulailler", "ferme", (12, 7, 10), niveau=1, zones=ZF + ("port",), cave=2, note="poulailler en planches et son enclos grillagé")
 def ferme_poulailler(v, alea, o):
-    mur, toit = choix(alea, o, "palette", [("d:bardage_rouge", ARGENT), ("d:bardage_gris", TOLE)])
+    mur, toit = choix(alea, o, "palette", [("spruce_planks", ARGENT), ("d:bardage_gris", TOLE)])
     v.boite(1, 0, 1, 10, 0, 8, "coarse_dirt")
     v.piece(1, 1, 1, 5, 4, 5, mur=mur, sol="spruce_planks")
     for x in (1, 5):

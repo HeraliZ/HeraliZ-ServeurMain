@@ -34,68 +34,68 @@
    "console": "weather clear 100000"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j 1146.1 81.38 887.0 10 16"
+   "console": "execute in minecraft:overworld run tp @j -1360.0 81.08 -146.0 262 0"
   },
   {
    "attendre": 150
   },
   {
-   "console": "execute in minecraft:overworld positioned 1146.1 0 887.0 positioned over motion_blocking_no_leaves run tp @j ~ ~3.38 ~ 10 16"
+   "console": "execute in minecraft:overworld positioned -1360.0 0 -146.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 262 0"
   },
   {
    "attendre": 20
   },
   {
    "regard": [
-    10,
-    16
+    262,
+    0
    ]
   },
   {
    "attendre": 14
   },
   {
-   "capture": "nature_vues_cratere"
+   "capture": "marbois_place_du_chene"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j 1357.7 96.63 -338.4 352 4"
+   "console": "execute in minecraft:overworld run tp @j -1331.0 81.08 -160.0 180 -8"
   },
   {
    "attendre": 150
   },
   {
-   "console": "execute in minecraft:overworld positioned 1357.7 0 -338.4 positioned over motion_blocking_no_leaves run tp @j ~ ~2.38 ~ 352 4"
+   "console": "execute in minecraft:overworld positioned -1331.0 0 -160.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 180 -8"
   },
   {
    "attendre": 20
   },
   {
    "regard": [
-    352,
-    4
+    180,
+    -8
    ]
   },
   {
    "attendre": 14
   },
   {
-   "capture": "nature_vues_desert_canyon"
+   "capture": "marbois_eglise"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j 1113.3 74.08 -168.2 203 -2"
+   "console": "execute in minecraft:overworld run tp @j -1318.0 80.70 -158.0 275 -2"
   },
   {
    "attendre": 150
   },
   {
-   "console": "execute in minecraft:overworld positioned 1113.3 0 -168.2 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 203 -2"
+   "console": "execute in minecraft:overworld positioned -1318.0 0 -158.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 275 -2"
   },
   {
    "attendre": 20
   },
   {
    "regard": [
-    203,
+    275,
     -2
    ]
   },
@@ -103,64 +103,40 @@
    "attendre": 14
   },
   {
-   "capture": "nature_vues_palmiers_oasis"
+   "capture": "marbois_auberge"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j 1647.4 64.38 -91.7 1 4"
+   "console": "execute in minecraft:overworld run tp @j -1399.0 79.20 -40.0 180 2"
   },
   {
    "attendre": 150
   },
   {
-   "console": "execute in minecraft:overworld positioned 1647.4 0 -91.7 positioned over motion_blocking_no_leaves run tp @j ~ ~1.38 ~ 1 4"
+   "console": "execute in minecraft:overworld positioned -1399.0 0 -40.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 180 2"
   },
   {
    "attendre": 20
   },
   {
    "regard": [
-    1,
-    4
+    180,
+    2
    ]
   },
   {
    "attendre": 14
   },
   {
-   "capture": "nature_vues_plage_chaude"
+   "capture": "marbois_grand_rue_sud"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j -1008.8 77.33 -1352.3 182 -2"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "console": "execute in minecraft:overworld positioned -1008.8 0 -1352.3 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 182 -2"
-  },
-  {
-   "attendre": 20
-  },
-  {
-   "regard": [
-    182,
-    -2
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "nature_vues_arctique"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j -423.5 202.75 -567.7 0 10"
+   "console": "execute in minecraft:overworld run tp @j -1371.0 87.83 -326.0 0 2"
   },
   {
    "attendre": 150
   },
   {
-   "console": "execute in minecraft:overworld positioned -423.5 0 -567.7 positioned over motion_blocking_no_leaves run tp @j ~ ~0.38 ~ 0 10"
+   "console": "execute in minecraft:overworld positioned -1371.0 0 -326.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 0 2"
   },
   {
    "attendre": 20
@@ -168,167 +144,23 @@
   {
    "regard": [
     0,
-    10
+    2
    ]
   },
   {
    "attendre": 14
   },
   {
-   "capture": "nature_vues_sommet"
+   "capture": "marbois_grand_rue_nord"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j -1330.0 67.33 556.0 150 0"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "console": "execute in minecraft:overworld positioned -1330.0 0 556.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 150 0"
-  },
-  {
-   "attendre": 20
-  },
-  {
-   "regard": [
-    150,
-    0
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "port_place_du_port"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j -1440.0 65.70 512.0 170 -2"
+   "console": "execute in minecraft:overworld run tp @j -1428.0 78.83 -45.0 175 -4"
   },
   {
    "attendre": 150
   },
   {
-   "console": "execute in minecraft:overworld positioned -1440.0 0 512.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 170 -2"
-  },
-  {
-   "attendre": 20
-  },
-  {
-   "regard": [
-    170,
-    -2
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "port_quai_ouest"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j -1392.0 65.58 556.0 200 0"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "console": "execute in minecraft:overworld positioned -1392.0 0 556.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 200 0"
-  },
-  {
-   "attendre": 20
-  },
-  {
-   "regard": [
-    200,
-    0
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "port_anse"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j -1312.0 66.70 545.0 180 -6"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "console": "execute in minecraft:overworld positioned -1312.0 0 545.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 180 -6"
-  },
-  {
-   "attendre": 20
-  },
-  {
-   "regard": [
-    180,
-    -6
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "port_capitainerie"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j -1344.0 72.95 640.0 200 4"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "console": "execute in minecraft:overworld positioned -1344.0 0 640.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 200 4"
-  },
-  {
-   "attendre": 20
-  },
-  {
-   "regard": [
-    200,
-    4
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "port_grande_rue"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j -1420.0 76.70 726.0 190 4"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "console": "execute in minecraft:overworld positioned -1420.0 0 726.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 190 4"
-  },
-  {
-   "attendre": 20
-  },
-  {
-   "regard": [
-    190,
-    4
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "port_terrasse_haute"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j -1330.0 90.13 690.0 175 14"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "console": "execute in minecraft:overworld positioned -1330.0 0 690.0 positioned over motion_blocking_no_leaves run tp @j ~ ~14.38 ~ 175 14"
+   "console": "execute in minecraft:overworld positioned -1428.0 0 -45.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 175 -4"
   },
   {
    "attendre": 20
@@ -336,30 +168,30 @@
   {
    "regard": [
     175,
-    14
+    -4
    ]
   },
   {
    "attendre": 14
   },
   {
-   "capture": "port_vue_du_port"
+   "capture": "marbois_scierie"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j -1440.0 67.20 595.0 95 0"
+   "console": "execute in minecraft:overworld run tp @j -1437.0 79.45 -65.0 250 0"
   },
   {
    "attendre": 150
   },
   {
-   "console": "execute in minecraft:overworld positioned -1440.0 0 595.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 95 0"
+   "console": "execute in minecraft:overworld positioned -1437.0 0 -65.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 250 0"
   },
   {
    "attendre": 20
   },
   {
    "regard": [
-    95,
+    250,
     0
    ]
   },
@@ -367,31 +199,193 @@
    "attendre": 14
   },
   {
-   "capture": "port_rue_des_filets"
+   "capture": "marbois_scierie_dedans"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j -1420.0 71.58 650.0 180 4"
+   "console": "execute in minecraft:overworld run tp @j -1404.0 78.95 -50.0 88 3"
   },
   {
    "attendre": 150
   },
   {
-   "console": "execute in minecraft:overworld positioned -1420.0 0 650.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 180 4"
+   "console": "execute in minecraft:overworld positioned -1404.0 0 -50.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 88 3"
   },
   {
    "attendre": 20
   },
   {
    "regard": [
-    180,
-    4
+    88,
+    3
    ]
   },
   {
    "attendre": 14
   },
   {
-   "capture": "port_montee"
+   "capture": "marbois_parc_a_grumes"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1424.0 88.70 -214.0 150 -6"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -1424.0 0 -214.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 150 -6"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    150,
+    -6
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "marbois_poste_forestier"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1242.0 85.20 -214.0 330 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -1242.0 0 -214.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 330 0"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    330,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "marbois_halte"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1424.0 89.70 -222.0 60 -8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -1424.0 0 -222.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 60 -8"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    60,
+    -8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "marbois_tour_de_guet"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1312.0 87.20 -251.0 92 2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -1312.0 0 -251.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 92 2"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    92,
+    2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "marbois_rue_des_sapins"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1440.0 89.70 -311.0 100 2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -1440.0 0 -311.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 100 2"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    100,
+    2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "marbois_chemin_de_la_cote"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1372.0 113.13 -112.0 165 28"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -1372.0 0 -112.0 positioned over motion_blocking_no_leaves run tp @j ~ ~32.38 ~ 165 28"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    165,
+    28
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "marbois_survol"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1872.0 68.38 397.0 160 -10"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    160,
+    -10
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "maritime_plateforme_arrivee"
   },
   {
    "console": "diag etat"

@@ -932,6 +932,33 @@ def butin(v, niveaux=(2, 4), total=30, part=0.5, garder=(), ecart=2.5):
     return {"neufs": mis, "anciens": len(v.loot) - mis, "fixes": fixes}
 
 
+# T6 -> T5 de même encombrement (la carte n'a qu'une poignée de T6 pleins à la fois : le reste passe en T5, même place, même face)
+T5_DE_T6 = {"t6_baie_serveurs": "t5_baie_serveurs_ouverte", "t6_cartons_archives": "t5_cartons_archives", "t6_fut_biologique": "t5_kit_decontamination", "t6_caisson_plomb": "t5_bloc_batteries", "t6_caisse_labo": "t5_glaciere_vaccins",
+            "t6_capsule_echantillons": "t5_glaciere_vaccins", "t6_valise_diplomatique": "t5_cartons_archives", "t6_mallette_ouverte": "t5_cartons_archives", "t6_caisse_scellee": "t5_cantine_onu", "t6_coffre_mural": "t5_cantine_onu",
+            "t6_armoire_cles": "t5_casier_militaire_ouvert", "t6_terminal_biometrique": "t5_classeur_metal", "t6_frigo_labo": "soins5_armoire_pharmacie", "t6_station_satellite": "t5_caisse_transmissions", "t6_caisse_prototype": "t5_caisse_optiques",
+            "t6_coffre_fort_grand": "t5_casier_militaire_ouvert"}
+
+
+def moins_t6(v, garder=1):
+    """Ne garde que `garder` conteneurs T6 dans le bâtiment (hors salle à carte) ; les autres deviennent des T5 qui tiennent exactement dans les mêmes cases."""
+    from _degats import enlever
+    s = v.notes.get("salle", {}).get("boite")
+    l = [q for q in v.loot if q[3].startswith("t6_") and not (s and s[0] <= q[0] <= s[3] and s[1] <= q[1] <= s[4] and s[2] <= q[2] <= s[5])]
+    fixes = [q for q in l if q[3] not in T5_DE_T6 and "t5" + q[3][2:] not in CONT]
+    autres = [q for q in l if q not in fixes]
+    r = np.random.default_rng(len(l) * 7 + 1)
+    autres = [autres[int(k)] for k in r.permutation(len(autres))]
+    for x, y, z, n in autres[max(0, garder - len(fixes)):]:
+        t = T5_DE_T6.get(n) or "t5" + n[2:]
+        f = B.decouper(v.nom_de(x, y, z))[1].get("facing", "south")
+        if t not in CONT:
+            continue
+        enlever(v, x, y, z)
+        if not v.conteneur(x, y, z, t, f):
+            v.avis.pop()
+            v.conteneur(x, y, z, n, f)
+
+
 def coupe_de(v, x0, y0, z0, x1, y1, z1, f):
     """Efface (met « rien » ou de l'air) les cases où f(x, y, z) est vrai : bâtiment éventré."""
     for y in range(y0, y1 + 1):

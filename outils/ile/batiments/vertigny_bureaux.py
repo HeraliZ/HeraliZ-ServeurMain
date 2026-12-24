@@ -121,12 +121,12 @@ def vertigny_tour_miroir(v, alea, o):
     verdure(v, X0, 6, Z0, X1, 66, Z1, 0.22, portee=3)
     # toit : édicule du noyau, antennes, friche
     boite(v, (11, 11, 21, 17), toit + 4, toit + 4, "cyan_terracotta")
+    v.conteneur(19, toit + 1, 9, "t4_caisse_radio", "south"); v.conteneur(9, toit + 1, 13, "t4_cantine", "east")
     toit_technique(v, (X0 + 2, Z0 + 1, X1 - 2, 10), toit, BETON, None, objets=("grand_groupe_ventilation", "groupe_ventilation", "antenne_parabolique"), friche=0.5)
     facades(v, (X0, Z0, X1, Z1 - 7), toit + 1, toit + 1, lambda u, n, y, c: "cyan_terracotta" if 1 < u < n - 2 else None)
     v.vide(12, toit + 1, 18, 21, toit + 3, 20)
     for y in range(toit + 5, toit + 12):
         v.pose(20, y, 13, "chain")
-    v.conteneur(19, toit + 1, 9, "t4_caisse_radio", "south"); v.conteneur(9, toit + 1, 13, "t4_cantine", "east")
     lierre(v, "tout", 0.16, y0=1, y1=60, epais=0.35, laisser_vitres=0.25, descend=True)
     breches(v, o)
 
@@ -197,12 +197,12 @@ def direction(v, y):
 """, leg, sol=None, cloison="d:lambris_blanc")
     # la terrasse : bacs plantés devenus un petit bois
     v.boite(6, y, 22, 27, y, 27, "smooth_stone")
+    v.conteneur(12, y + 1, 26, "t3_glaciere_gibier", "north"); v.meuble(20, y + 1, 26, "transat", "south")
     prairie(v, 7, 22, 26, 27, y, 0.75, arbustes=0.03)
     for x, z, h in ((9, 25, 7), (16, 26, 5), (24, 24, 8)):
         petit_arbre(v, x, y + 1, z, h)
     facade(v, (5, 5, 28, 28), "s", y + 1, y + 1, lambda u, n, q: "cyan_terracotta" if 1 < u < n - 2 else None)
     v.vide(15, y + 1, 21, 17, y + 2, 21)
-    v.conteneur(12, y + 1, 26, "t3_glaciere_gibier", "north"); v.meuble(20, y + 1, 26, "transat", "south")
 
 
 # ------------------------------------------------------------------------------------------------ centre administratif
@@ -378,7 +378,7 @@ D....
                 x, z = pos(u)
                 if v.nom_de(x, ys[i] + 1, z).endswith("rooted_dirt"):
                     if alea.random() < 0.55:
-                        v.pose(x, ys[i] + 2, z, (FEUILLE["oak"], "fern", FEUILLE["azalea"], "azalea", "grass")[int(alea.integers(5))])
+                        v.pose(x, ys[i] + 2, z, ("azalea", "fern", "flowering_azalea", "azalea", "grass")[int(alea.integers(5))])
                     a, b = x + VEC[f][0] * 2, z + VEC[f][1] * 2
                     if alea.random() < 0.6:
                         for k in range(int(alea.integers(1, 5))):

@@ -107,7 +107,7 @@ def hopital(v, alea, o):
     for x in (1, 48):
         for i in range(4):
             b.escalier(x, 7, niv[i], 5, "north", 2, "stone_brick_stairs", "smooth_stone", premier=i == 0)
-        b.garde({"y": 15, (x, 5): "", (x + 2, 5): "n", (x + 3, 5): "n", (x + 1, 4): "e"} if False else {"y": 15, (x + 2, 5): "n", (x + 3, 5): "n"})
+        b.garde({"y": 15, (x + 2, 5): "n", (x + 3, 5): "n"})
     b.ascenseur(29, 4, niv, 19, cabine=5)
     # chaufferie : chaudières et tuyaux
     for x in (7, 14):

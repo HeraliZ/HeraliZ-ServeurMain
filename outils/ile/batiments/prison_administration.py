@@ -119,8 +119,12 @@ def prison_administration(v, alea, o):
     v.porte(X1, 1, 13, "b:metal_door", "east"); v.entree(X1 + 1, 13, "east", principale=False)
     v.porte(X0, 1, 12, "b:metal_door", "west"); v.entree(X0 - 1, 12, "west", principale=False)
 
-    def fen(x, y, z, l=2):
-        v.boite(x, y, z, x + l - 1, y + 1, z, "glass_pane"); v.boite(x, y - 1, z, x + l - 1, y - 1, z, PIERRE); v.boite(x, y + 2, z, x + l - 1, y + 2, z, PIERRE)
+    for x in (X0, 15, 27, X1):                                           # pilastres de pierre sur la façade et derrière
+        for z in (Z0 - 1, Z1 + 1):
+            v.boite(x, -3, z, x, 9, z, PIERRE)
+
+    def fen(x, y, z, l=2):                                               # fenêtres nues dans l'enduit : pas d'encadrement, la façade reste calme
+        v.boite(x, y, z, x + l - 1, y + 1, z, "glass_pane")
     for x in (5, 10, 30, 35):
         for y in (2, E + 2):
             fen(x, y, Z1)
@@ -134,7 +138,7 @@ def prison_administration(v, alea, o):
             for y in (2, E + 2):
                 if x == X0 and y > 5 and z == 7:
                     continue
-                v.boite(x, y, z, x, y + 1, z + 1, "glass_pane"); v.boite(x, y - 1, z, x, y - 1, z + 1, PIERRE); v.boite(x, y + 2, z, x, y + 2, z + 1, PIERRE)
+                v.boite(x, y, z, x, y + 1, z + 1, "glass_pane")
     # ------------------------------------------------------------------ meubles du rez
     meubler(v, X0, 1, Z0, """
         1 1 s etagere_archives ; 3 1 s t4_etagere_archives ; 5 1 s etagere_archives_penchee ; 8 1 s t3_etagere_archives ; 1 3 s etagere_archives ; 3 3 s t3_etagere_archives_penchee ; 7 4 s t4_etagere_archives_tombee ; 1 5 n t3_classeur_ouvert ; 2 5 n classeur_metal ; 5 3 s cartons_eventres ; 9 5 s cartons_archives ; 6 5 s papiers_au_sol ; 4 5 s papiers_au_sol ; 10 3 o t4_cartons_archives

@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _desert as D  # noqa: E402
 from _desert import BRIQUE  # noqa: E402
 from _degats import mur_ouvert, tas, trou_toit  # noqa: E402
-from registre import batiment  # noqa: E402
+from _desert import batiment  # noqa: E402
 from volume import Volume  # noqa: E402
 
 Z = ("mirage",)

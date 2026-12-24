@@ -6,7 +6,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _desert as D  # noqa: E402
 from _desert import JARRE, JARRE_M, LAMPE, Etage, Mat  # noqa: E402
 from _degats import mur_ouvert, trou_toit  # noqa: E402
-from registre import batiment  # noqa: E402
+from _desert import batiment  # noqa: E402
 from volume import Volume  # noqa: E402
 
 PS, DAL = "d:pierre_sable", "d:pierre_sable_dalle[type=bottom]"
@@ -50,10 +50,10 @@ def desert_caravanserail(v, alea, o):
            "B": ("b", "hay_block"), "F": ("b", "oak_fence"), "g": ("b", "oak_fence_gate[facing=west]")}
     # ------------------------------------------------------------------ rez-de-chaussée
     nord = ["##K######K###K####K#K####K###K####K##",
-            "#a..b#c.c.....%e.e.e..%f..f..x.#h..i#",
+            "#a..b#c.c.....%e.e.e..%G..H..x.#h..i#",
             "#....#........%.......%........#....#",
             "#....d........%.......%........d....#",
-            "#j...#....c...%L..J..L%.....f..#b...#",
+            "#j...#....c...%L..J..L%f....I..#b...#",
             "#%%d%##%%%VV%%#%%VVV%%#%%VV%%%##%d%%#"]
     sud = ["#%d%%##%%d%%%%#VVVVV#%%%%d%%##%%d%%%#",
            "#1.1.#2..3..45#.....#6..7..8.#l..m..#",
@@ -89,7 +89,7 @@ def desert_caravanserail(v, alea, o):
         mettre(r, c, "L")
     leg = dict(com, **{
         "a": ("m", "etagere_archives_vide", "south"), "b": ("b", "barrel[facing=up]"), "c": ("m", "etal_bois", "south"), "e": ("m", "etagere_archives", "south"), "f": ("c", "t2_sacs_grain", "south"),
-        "h": ("m", "etagere_poteries", "south"), "i": ("c", "t2_tonneau", "south"), "x": ("c", "t1_palette_cartons", "south"),
+        "h": ("m", "etagere_poteries", "south"), "i": ("c", "t2_tonneau", "south"), "x": ("c", "t1_palette_cartons", "south"), "G": ("c", "t2_etagere_garage", "south"), "H": ("c", "t3_etagere_garage_penchee", "south"), "I": ("c", "t2_etagere_garage_tombee", "south"),
         "1": ("c", "t1_vestiaire", "south"), "2": ("m", "comptoir_accueil", "south"), "3": ("m", "bibliotheque", "south"), "4": ("c", "t1_classeur_metal", "south"), "5": ("m", "lampadaire_salon", "south"),
         "t": ("m", "table_plateau", "south"), "9": ("m", "banquette_orientale", "north"), "0": ("m", "plante_morte", "north"), "z": ("m", "chaise_bois", "north"),
         "6": ("c", "t1_frigo_boissons", "south"), "7": ("m", "comptoir_accueil", "south"), "8": ("m", "etagere_poteries", "south"), "y": ("m", "table_cuisine", "south"), "l": ("c", "t2_cuisiniere_bois", "south"),

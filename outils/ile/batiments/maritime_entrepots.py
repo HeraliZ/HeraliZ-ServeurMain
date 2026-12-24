@@ -201,7 +201,7 @@ def entrepot_frigo(v, alea, o):
         if k != 1:
             v.boite(x, 1 if k != 2 else 3, Z1 + 1, x + 2, 4, Z1 + 1, "yellow_concrete")
         for a in (x - 1, x + 3):
-            v.pose(a, 1, Z1 + 2, "d:pneu[axis=z]"); v.pose(a, 2, Z1 + 2, "d:pneu[axis=z]")
+            v.pose(a, 1, Z1 + 2, "polished_deepslate_wall")
         v.boite(x - 1, 6, Z1 + 1, x + 3, 6, Z1 + 1, "d:tole_grise_dalle[type=top]"); v.boite(x - 1, 6, Z1 + 2, x + 3, 6, Z1 + 2, "d:tole_grise_dalle")
         v.boite(x, 0, Z1 + 4, x + 2, 0, Z1 + 4, "magenta_concrete")
     v.porte(28, 1, Z1, "d:porte_atelier", "south"); v.porte(X1, 1, 5, "d:porte_atelier", "east")
@@ -274,6 +274,18 @@ def entrepot_frigo(v, alea, o):
         v.pose(12, 9, z, "d:gaine_calorifugee[north=true,south=true]")
     for y in range(1, 9):
         v.pose(X1 + 1, y, 16, "d:echelle_jaune[facing=east]")
+    # façade nord : poteaux de béton, groupes froids au sol, collecteur et descentes, bandeau de petites vitres
+    for x in range(X0, X1 + 1, 5):
+        v.boite(x, 0, Z0 - 1, x, 7, Z0 - 1, S); v.pose(x, 8, Z0 - 1, "d:beton_banche_dalle"); v.boite(x, -3, Z0 - 1, x, -1, Z0 - 1, S)
+    for x in range(X0 + 2, X1 - 1, 5):
+        v.boite(x, 4, Z0, x + 1, 4, Z0, "glass_pane") if x < 22 else None
+    for x in (7, 12, 22):
+        v.boite(x, 0, 0, x + 1, 0, 1, S)
+        for dx, dz, p in ((0, 0, "no"), (1, 0, "ne"), (0, 1, "so"), (1, 1, "se")):
+            v.pose(x + dx, 1, dz, "d:grand_groupe_ventilation[partie=%s]" % p)
+        v.boite(x, 2, 1, x, 5, 1, "d:gros_tuyau_gris")
+    v.boite(X0, 5, 0, X1, 5, 0, "d:gros_tuyau_gris"); v.boite(X1, 1, 0, X1, 4, 0, "d:gros_tuyau_gris"); v.boite(7, 5, 1, 7, 5, 1, "d:gros_tuyau_gris")
+    v.pose(18, 1, 1, "d:pneu[axis=y]"); v.pose(28, 1, 1, "d:gravats[taille=petit]")
     v.pose(X1, 9, 16, AIR); K(26, 9, 10, "t2_sac_randonnee", "south"); v.usure(X0, 1, Z0, X1, 5, Z1, W, "d:tole_blanche_givree", 0.05)
     # la première chambre froide est la pièce « signature » : rayonnages de conserves, un penché, un au sol
     echanger(v, {"t1_cagettes_marche": (None, "t1_cagettes_marche"), "nourriture3_loot_nourriture_1": None, "t2_congelateur_coffre": (None, "t2_congelateur_coffre"), "t1_vestiaire": ("t2_casiers_ecole_ouverts", None), "t2_glaciere": None})
@@ -343,6 +355,8 @@ def halle_poissons(v, alea, o):
         fenetre(v, x + 1, 3, Z0, "north", 2, 2, None, "glass_pane", None, P)
     for z in (4,):
         fenetre(v, X1, 2, z + 1, "east", 2, 2, None, "glass_pane", None, P)
+    for x in (7, 12, 17, 22):                                               # chaînages du mur nord, au droit des colonnes
+        v.boite(x, 1, Z0, x, 6, Z0, P)
     # étals carrelés : deux rangées, glace et cagettes
     for z in (10, 14):
         for x in list(range(4, 7)) + list(range(9, 12)) + list(range(18, 21)) + list(range(23, 26)):

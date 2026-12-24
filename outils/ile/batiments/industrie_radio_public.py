@@ -86,6 +86,7 @@ def radio_maternelle(v, alea, o):
     if d > 1:
         lierre(v, "west", .35)
     butin(v, (4, 6), 26)
+    moins_t6(v, 0)
 
 
 @batiment("radio_piscine", "public", (50, 20, 38), niveau=5, zones=("radio",), cave=7, unique=True, note="piscine couverte à sec : bassin de 24 x 10, plongeoirs, gradins, horloge, vestiaires et douches ; verrière du sud en partie tombée")
@@ -222,6 +223,7 @@ def radio_piscine(v, alea, o):
     v.usure(x0, 1, z0, x1, H, z1, BL, "d:enduit_blanc_use", .06)
     machines(v, x0, 1, z0, x1, H + 1, z1)
     butin(v, (4, 6), 24)
+    moins_t6(v, 1)
 
 
 @batiment("radio_supermarche", "commerce", (46, 13, 38), niveau=4, zones=("radio",), cave=3, unique=True, note="supermarché devenu centre de distribution des secours : rayons, caisses, boucherie, réserve et quai ; un angle du toit est tombé")
@@ -282,3 +284,4 @@ def radio_supermarche(v, alea, o):
     if d:
         toit_effondre(v, X + 26, Z + 11, X + 37, Z + 11 + 3 + d * 2, vers="west") if False else trou_toit(v, X + 33, Z + 15, 2.4 + d * .7)
     butin(v, (4, 6), 30)
+    moins_t6(v, 1)

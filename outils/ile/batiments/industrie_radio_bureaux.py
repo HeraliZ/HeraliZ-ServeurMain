@@ -230,6 +230,8 @@ p.........f""")
         plancher_effondre(v, X + 25, Z + 8, X + 33, Z + 11, 9, vers="west")
     if d > 2:
         trou_toit(v, X + 29, Z + 8, 4)
+    butin(v, (4, 6), 38)
+    moins_t6(v, 1)
 
 
 LEG_L = dict(LEG_R, **{

@@ -5,7 +5,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _desert as D  # noqa: E402
 from _desert import JARRE, JARRE_M, LAMPE, LUSTRE, PIERRE, Etage  # noqa: E402
 from _degats import mur_ouvert, trou_toit  # noqa: E402
-from registre import batiment  # noqa: E402
+from _desert import batiment  # noqa: E402
 
 Z = ("mirage",)
 
@@ -42,7 +42,7 @@ def _kiosque(v, x, z, y, bloc="d:enduit_blanc"):
     D.coupole(v, x + 2.5, z + 2.5, y + 5, 2.9, bloc, h=4)
 
 
-@batiment("desert_palais", "desert", (47, 28, 47), niveau=4, zones=Z, cave=3, variantes=2, unique=True,
+@batiment("desert_palais", "desert", (47, 28, 47), niveau=4, maxi=48, zones=Z, cave=3, variantes=2, unique=True,
           note="palais : jardin intérieur, galeries d'arcades sur deux niveaux, salle d'audience sous coupole, appartements, salle d'armes, garage")
 def desert_palais(v, alea, o):
     m = PIERRE
@@ -113,9 +113,9 @@ K........d
 d........K
 #.......a#
 #%%%G%%%%#
-#.......h#
-#g..Lj...#
-#i....k..#
+#5...A..B#
+#..iL...i#
+#.C.D..E.#
 ##########
 ##########
 #l..m..n.#
@@ -147,16 +147,16 @@ W.w.x...y#
 #1..2...3#
 #........#
 d....L...K
-#4..4..5.#
+#4..4..6.#
 ###M##M###
 """, dict(com, **{
         "a": ("m", "bibliotheque", "west"), "b": ("c", "t3_caisse_preuves", "south"), "c": ("c", "t4_cantine_officier", "south"), "e": ("m", "table_renversee", "south"), "f": ("c", "t3_valise_arme", "south"),
-        "g": ("m", "etagere_archives", "east"), "h": ("m", "etagere_archives_vide", "west"), "i": ("m", "papiers_au_sol", "south"), "k": ("m", "classeur_tombe", "south"),
+        "5": ("c", "t3_etagere_archives", "south"), "A": ("c", "t2_etagere_archives_penchee", "south"), "B": ("m", "cartons_archives", "west"), "C": ("m", "etagere_archives", "north"), "D": ("c", "t3_cartons_eventres", "north"), "E": ("c", "t3_classeur_ouvert", "north"), "i": ("m", "papiers_au_sol", "south"),
         "l": ("c", "t3_armoire_fusils", "south"), "m": ("m", "ratelier_vide", "south"), "n": ("c", "t3_ratelier_chasse", "south"), "p": ("m", "casier_militaire", "west"), "q": ("m", "table_cuisine", "south"),
         "o": ("c", "munitions2_loot_munitions_3", "north"), "r": ("c", "t3_caisse_cartouches", "north"), "t": ("m", "etagere_poteries", "south"), "s": ("b", "barrel[facing=up]"),
         "w": ("c", "t1_etagere_garage", "south"), "x": ("c", "t2_etabli", "south"), "y": ("c", "t1_pneus", "west"), "z": ("c", "t1_jerricans", "west"),
         "H": ("bloc_mur", "d:tole_blanche", 1, 4),
-        "1": ("m", "bureau_metal", "south"), "2": ("c", "t3_casier_police", "south"), "3": ("m", "casier_militaire", "west"), "4": ("m", "chaise_bureau", "north"), "5": ("c", "t3_sac_tactique", "north"),
+        "1": ("m", "bureau_metal", "south"), "2": ("c", "t3_casier_police", "south"), "3": ("m", "casier_militaire", "west"), "4": ("m", "chaise_bureau", "north"), "6": ("c", "t3_sac_tactique", "north"),
     }), mur=m.mur, cloison=bl, sols=("d:dallage_sable",), plafond="d:bois_palmier")
     # ------------------------------------------------------------------ rez-de-chaussée : salle d'audience, galeries, jardin, vestibule
     g19 = "~" * 19
@@ -166,11 +166,11 @@ d....L...K
         c = "P" if r in (17, 20, 24, 27) else "," if 21 <= r <= 23 else "A"
         L.append(",," + c + g19 + c + ",,")
     L += [",,PAAPAA###,,,###AAPAAP,,", "," * 25, ",,L,,,,,,,,,L,,,,,,,,,L,,", "#%%d%%%##AAMMMAA##%%%d%%#",
-          "#a..bc.%B.......B%1..2.3#", "#......%.........%......#", "#.g....%.........%.4....#", "#......d....u....d......#", "#b.f...%.........%5....6#", "#..L...%B.......B%...L..#", "v.i....%.........%......v",
-          "#ee..h.%.........%7..8..#", "##MM###%###VVV###%###MM##"]
+          "#a..bc.%B.......B%1..2.3#", "#......%.........%......#", "#.g..+.%.........%.4....#", "#......d....u....d......#", "#b.f...%.........%5....6#", "#..L.+.%B.......B%...L..#", "v.i....%.........%......v",
+          "#ee.r.h%.........%7..8..#", "##MM###%###VVV###%###MM##"]
     Etage(v, 11, 1, 0, 4, "\n".join(L), dict(com, **{
         "a": ("m", "bureau_travail", "south"), "b": ("m", "classeur_metal", "east"), "c": ("c", "t1_classeur_metal", "south"), "g": ("m", "bureau_renverse", "south"), "f": ("m", "chaise_bureau_renversee", "south"),
-        "e": ("m", "cartons_eventres", "north"), "h": ("c", "t1_cartons_ecrases", "north"), "i": ("m", "plante_morte", "north"), "B": ("m", "banquette_orientale", "south"),
+        "e": ("m", "cartons_eventres", "north"), "h": ("c", "t1_cartons_ecrases", "north"), "i": ("m", "plante_morte", "north"), "B": ("m", "banquette_orientale", "south"), "+": ("m", "papiers_au_sol", "south"), "r": ("m", "classeur_ouvert", "north"),
         "1": ("c", "t3_bureau_police", "south"), "2": ("m", "casier_militaire", "south"), "3": ("c", "t3_gilet_caisse", "west"), "4": ("m", "chaise_bois_renversee", "south"), "5": ("m", "ratelier_vide", "east"),
         "6": ("m", "casier_militaire", "west"), "7": ("c", "t3_sac_police", "north"), "8": ("m", "banc_eglise", "north"),
     }), mur=m.mur, cloison=m.mur, sols=("white_wool", "d:carreaux_terre_cuite"), dehors="d:dallage_sable", plafond="d:bois_cedre", teinte="blanc")
@@ -178,14 +178,14 @@ d....L...K
     com2 = dict(com, **{"V": ("vide", 3)})
     Etage(v, 1, 1, 5, 4, """
 ###M##M###
-#aaa..aaa#
+#aa.aa.aa#
 #........#
-K..b..b..#
-K........#
-#...uQQ..#
-K....QQ..#
-K..b..b..#
-#........#
+K.X..Y..=#
+K..Z..;.=#
+#...+...=#
+#....*b..#
+K......t.#
+K.T.+..!.#
 #aaa..aca#
 #####v####
 #####d####
@@ -221,10 +221,11 @@ K.....L..D
 #.h....w.#
 ###M##M###
 """, dict(com2, **{
-        "a": ("m", "bibliotheque", "south"), "b": ("m", "table_cuisine", "south"), "c": ("c", "t1_bibliotheque", "south"), "(": ("m", "table_chevet", "south"), "e": ("c", "t1_table_chevet", "south"),
+        "a": ("m", "bibliotheque", "south"), "b": ("m", "table_cuisine", "south"), "c": ("c", "t1_bibliotheque", "south"), "+": ("m", "papiers_au_sol", "south"), "=": ("m", "bibliotheque", "west"),
+        ";": ("m", "etagere_archives", "north"), "X": ("c", "t3_etagere_archives", "south"), "Y": ("c", "t3_etagere_archives_penchee", "south"), "Z": ("c", "t2_etagere_archives", "north"), "T": ("c", "t3_etagere_archives_tombee", "south"), "*": ("m", "cartons_eventres", "south"), "t": ("m", "chaise_bois", "north"), "!": ("m", "chaise_bois_renversee", "south"), "(": ("m", "table_chevet", "south"), "e": ("c", "t1_table_chevet", "south"),
         "l": ("m", "lit_double", "south"), "j": ("m", "fauteuil_use", "west"), "h": ("m", "armoire_chambre", "north"), "n": ("c", "t2_commode", "north"),
         "1": ("m", "baignoire", "south"), "2": ("m", "lavabo_colonne", "south"), "3": ("m", "toilettes", "west"), "4": ("m", "douche", "east"), "5": ("c", "t1_panier_linge", "north"), "6": ("m", "machine_a_laver", "north"),
-        "7": ("m", "lampadaire_salon", "east"), "8": ("m", "banquette_orientale", "east"), "p": ("m", "table_plateau", "south"), "t": ("m", "bureau_chambre", "west"), "w": ("c", "t2_valises_anciennes", "north"),
+        "7": ("m", "lampadaire_salon", "east"), "8": ("m", "banquette_orientale", "east"), "p": ("m", "table_plateau", "south"), "w": ("c", "t2_valises_anciennes", "north"),
     }), mur=m.mur, cloison=bl, sols=("d:bois_palmier",), plafond="d:bois_palmier")
     Etage(v, 36, 1, 5, 4, """
 ###M##M###

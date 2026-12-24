@@ -118,7 +118,22 @@ def pont_treillis(V,v,r,p0,p1,theme='prison'):
     for s,d,nom in ([(L*.22,1.8,'vehicules_voiture_de_police'),(L*.36,-1.9,'vehicules_voiture_civile_5_bleue'),(L*.78,1.7,'vehicules_bus_vert')] if not glace else [(L*.30,1.6,'vehicules_pick_up'),(L*.72,-1.6,'vehicules_camionnette_verte')]):
         p,h,T=lieu(s,d); carcasse(V,p[0],math.floor(h+.2),p[1],nom,cap_de(T))
     if glace: barge(V,v,r,p0,p1)
+    chicane(V,t,L)
     return t
+def chicane(V,t,L):
+    """Contrôle abandonné aux deux bouts d'un grand pont : sacs de sable, hérissons et barrage en quinconce ; il reste toujours un passage."""
+    for bout in(0,1):
+        for s0,cote,nom in((5.0,1,'sacs'),(10.5,-1,'herisson'),(16.0,1,'barrage')):
+            S=s0 if bout==0 else L-s0; w=t.w; m=(np.abs(t.s-S)<=.55*w)&(t.d*cote>.4)&(np.abs(t.d)<t.ch-.1)
+            for n,(X,Z,yb,f,d) in enumerate(sorted(zip(t.X[m],t.Z[m],t.yb[m],t.f[m],t.d[m]),key=lambda q:abs(q[4]))):
+                y=int(yb)
+                if f>0: V.pose(X,y,Z,couche('beton',8)); y+=1
+                if nom=='sacs': V.pose(X,y,Z,D_+'sacs_sable[facing=%s]'%('north' if bout==0 else 'south'))
+                elif nom=='herisson' and n%2==0: V.pose(X,y,Z,'heralisz_utils:herisson[facing=north]' if 'facing' in B_HER() else 'heralisz_utils:herisson')
+                elif nom=='barrage' and n%2==0: V.pose(X,y,Z,D_+'sacs_sable[facing=%s]'%('south' if bout==0 else 'north'))
+def B_HER():
+    import blocs as B
+    return B.DEFS['heralisz_utils:herisson']['p']
 def barge(V,v,r,p0,p1):
     """Barge échouée sous le pont, prise de travers contre une pile, dans la glace."""
     q=p0+int((p1-p0)*.62); c=r.axe.P[q]+np.array([-r.axe.T[q][1],r.axe.T[q][0]])*9; a=math.atan2(r.axe.T[q][1],r.axe.T[q][0])+math.radians(62); u=np.array([math.cos(a),math.sin(a)]); w=np.array([-u[1],u[0]]); mer=62

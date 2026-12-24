@@ -22,6 +22,12 @@ VOIES = [
     {"classe": "rue", "points": EST},
     {"classe": "rue", "points": BOUCLE_SUD},
     {"classe": "rue", "points": BOUCLE_NORD},
+    # parc d'attractions : parvis, allée centrale vers la grande roue, allées des manèges
+    {"classe": "place", "mat": "pave", "points": [[1250, 1346], [1261, 1344], [1262, 1357], [1262, 1371], [1251, 1366], [1247, 1356]]},
+    {"classe": "chemin", "points": [[1262, 1357], [1276, 1358], [1291, 1356], [1306, 1357], [1323, 1356]]},
+    {"classe": "chemin", "points": [[1298, 1356], [1300, 1350], [1298, 1345]]},
+    {"classe": "chemin", "points": [[1291, 1356], [1294, 1364], [1293, 1371]]},
+    {"classe": "chemin", "points": [[1306, 1357], [1307, 1370], [1312, 1381], [1322, 1388]]},
 ]
 POSES = [
     # la centrale
@@ -30,7 +36,7 @@ POSES = [
     ["radio_tour_effondree", 0, 1388, 1200, 0, {}],
     ["radio_bassin", 0, 1396, 1272, 0, {}],
     ["poste_electrique", 0, 1240, 1190, 3, {}],
-    ["radio_administration", 0, 1294, 1266, 2, {}],
+    ["radio_administration", 0, 1294, 1266, 2, {"route": 1}],
     ["radio_labo", 0, 1346, 1265, 2, {}],
     # la ville-dortoir
     ["radio_barre", 0, 1003, 1359, 0, {"degats": 1}],
@@ -40,14 +46,25 @@ POSES = [
     ["radio_foyer", 0, 1166, 1266, 0, {"degats": 1}],
     ["radio_fetes", 0, 1111, 1432, 2, {"degats": 2}],
     ["radio_hotel", 0, 1077, 1409, 3, {"degats": 1}],
-    ["radio_supermarche", 0, 1168, 1410, 1, {"degats": 2}],
+    ["radio_supermarche", 0, 1168, 1410, 1, {"degats": 2, "route": 1}],
     ["radio_maternelle", 0, 1096, 1506, 2, {"degats": 2}],
     ["radio_piscine", 0, 1152, 1506, 2, {"degats": 2}],
+    # le parc d'attractions, jamais rouvert
+    ["radio_parc_entree", 0, 1263, 1342, 1, {"route": 1}],
+    ["radio_grande_roue", 0, 1326, 1337, 1, {"route": 1}],
+    ["radio_autos_tamponneuses", 0, 1281, 1318, 0, {"route": 1}],
+    ["radio_carrousel", 0, 1282, 1372, 2, {"route": 1}],
+    ["radio_montagnes_russes", 0, 1314, 1381, 2, {"route": 1}],
+    ["radio_stand", 1, 1280, 1345, 0, {"genre": "confiserie", "route": 1}],
+    ["radio_stand", 2, 1306, 1345, 0, {"genre": "tir", "route": 1}],
+    ["radio_stand", 3, 1309, 1360, 2, {"genre": "loterie", "route": 1}],
 ]
 # nom, x, hauteur de l'œil, z, lacet, tangage
 VUES = [["centrale_place", 1330, "+1.7", 1256, 172, -14], ["centrale_gravats", 1352, "+1.7", 1112, 25, -14], ["centrale_haut", 1398, "+62", 1112, 48, 27], ["reacteur_hall", 1338.5, 94.6, 1179.5, 160, 0],
         ["couloir_dore", 1310, 88.6, 1185.5, 270, 3], ["salle_commande", 1330.5, 88.6, 1188, 0, 8], ["turbines", 1362, 84, 1221, 120, 10], ["tour_pied", 1421, "+1.7", 1196, 180, -28],
         ["tour_effondree", 1452, "+14", 1268, 120, 6], ["avenue_entree", 1012, "+1.7", 1401, 262, -4], ["ville_place", 1136, "+1.7", 1409, 130, -8], ["immeubles_haut", 1230, "+45", 1410, 110, 22],
+        ["parc_entree", 1246, "+1.7", 1360, 262, -6], ["grande_roue", 1300, "+1.7", 1360, 272, -18], ["parc_haut", 1262, "+34", 1330, 300, 20], ["montagnes_russes", 1334, "+1.7", 1377, 320, -10], ["autos", 1284.5, 77.7, 1336.5, 235, 6],
+        ["piscine_dedans", 1190, 80.5, 1513, 60, 8], ["fetes_salle", 1136, 85, 1452, 0, 0], ["hotel_hall", 1097, 82, 1431, 185, 2], ["supermarche_dedans", 1171, 80.6, 1440, 300, 4], ["maternelle_cour", 1119, "+1.7", 1503, 0, 2], ["ville_place_est", 1112, "+1.7", 1422, 250, -10],
         ["labo", 1360, "+1.7", 1259, 330, -5], ["cimetiere_vehicules", 1238, "+6", 1262, 250, 14]]
 
 
@@ -104,6 +121,16 @@ def amenager(T, poses):
         d.pres(x, z, t, "s", 2, sur=(0, 1, 2, 3, 7, 8))
     d.lampadaires(av[2:], 27, 9.2, 6, .4)
     d.lampadaires(no[2:], 34, 7.0, 5, .4), d.lampadaires(d.courbe(BOUCLE_SUD), 32, 7.0, 5, .45), d.lampadaires(d.courbe(BOUCLE_NORD), 32, 7.0, 5, .45), d.lampadaires(es[4:], 42, 7.0, 5, .5)
+    # parc : clôture basse percée, lampadaires, bancs, jouets et poussettes laissés sur place
+    d.cloture([(1262, 1340), (1268, 1318), (1286, 1313), (1318, 1316), (1348, 1328), (1368, 1346), (1374, 1380), (1368, 1420), (1322, 1424), (1292, 1404), (1274, 1392), (1263, 1375)], haut=None, trous=[(1318, 1316, 3), (1374, 1380, 4), (1292, 1404, 3)], casse=.06)
+    d.lampadaires([(1262, 1357), (1276, 1358), (1291, 1356), (1306, 1357), (1323, 1356)], 16, 4.6, 5, .3, deux=True), d.lampadaires([(1307, 1364), (1312, 1381), (1322, 1388)], 15, 4.6, 5, .5)
+    for x, z, t, f in ((1277, 1354, "=d:banc_parc", "s"), (1296, 1362, "=d:banc_parc", "n"), (1318, 1352, "=d:banc_parc_casse", "s"), (1301, 1365, "=d:banc_parc", "o"), (1321, 1361, "l:t1_poussette", "s"), (1288, 1362, "l:t1_poubelle_parc", "n"), (1300, 1348, "=d:jonchee[taille=grand]", "s"),
+                       (1310, 1376, "l:t4_sac_a_dos", "s"), (1322, 1347, "l:t5_kit_decontamination", "s"), (1276, 1366, "l:t1_poussette", "e"), (1306, 1396, "=u:panneau_radiation", "s"), (1319, 1330, "l:t5_aide_humanitaire", "s"), (1278, 1400, "tourniquet", "s"),
+                       (1274, 1384, "balancoire", "e"), (1290, 1398, "toboggan", "n"), (1254, 1349, "=u:panneau_radiation", "o"), (1256, 1366, "=d:barrage_routier", "o"), (1254, 1362, "=u:epave_brulee", "s")):
+        try:
+            d.pres(x, z, t, f, 4, sur=(0, 1, 2, 3, 7, 8), pente=1)
+        except Exception:                                             # nom absent du catalogue : on s'en passe
+            pass
     # places : lampadaires, bancs, fûts, caisses de la centrale
     for x, z, t, f in ((1296, 1229, "=d:banc_parc", "s"), (1318, 1229, "=d:banc_parc_casse", "s"), (1364, 1229, "=d:banc_parc", "s"), (1372, 1258, "l:t4_caisse_genie", "n"), (1378, 1250, "l:t5_groupe_electrogene", "o"),
                        (1384, 1242, "=d:fut_radioactif", "s"), (1385, 1242, "=d:fut_radioactif", "s"), (1384, 1243, "=d:fut_renverse", "e"), (1288, 1229, "l:t5_palette_largage", "s")):

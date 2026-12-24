@@ -1,7 +1,8 @@
 """Codes de terrain.npz : matières du dessus, biomes, types de forêt. Une matière = (blocs du dessus avec leur part, blocs de la sous-couche,
 épaisseur de la sous-couche, couche fine de même matière). Un seul bloc par matière : la variété vient des nappes, jamais d'un mélange bloc par bloc (effet damier). Sous une couche fine, on pose le premier bloc de la sous-couche : jamais de bloc d'herbe (il redevient de la terre à l'ombre), mais
 un bloc vert sur toutes ses faces (mousse), sinon le flanc brun de la terre dessine des hachures à chaque marche."""
-HERBE, HERBE_SECHE, TERRE, GRAVIER, ROCHE, SABLE, NEIGE, GRES, LITIERE, BOUE, SABLE_TASSE, HERBE_MORTE, GALETS, GLACE, FALAISE, MOUSSE, ROCHE_BRUNE = range(17)
+HERBE, HERBE_SECHE, TERRE, GRAVIER, ROCHE, SABLE, NEIGE, GRES, LITIERE, BOUE, SABLE_TASSE, HERBE_MORTE, GALETS, GLACE, FALAISE, MOUSSE, ROCHE_BRUNE, \
+    CORNICHE_HERBE, CORNICHE_HERBE_BRUNE, CORNICHE_NEIGE, CORNICHE_NEIGE_BRUNE, CORNICHE_SABLE = range(22)
 MATIERES = {
     HERBE: ("herbe", [("minecraft:grass_block", 1.0)], ["minecraft:moss_block", "minecraft:dirt"], 3, "d:couche_herbe"),
     HERBE_SECHE: ("herbe sèche", [("minecraft:grass_block", 1.0)], ["minecraft:moss_block", "minecraft:dirt"], 3, "d:couche_herbe"),
@@ -18,8 +19,14 @@ MATIERES = {
     GALETS: ("galets", [("minecraft:gravel", 1.0)], ["minecraft:gravel", "minecraft:stone"], 2, "d:couche_gravier"),
     GLACE: ("glace", [("minecraft:packed_ice", 1.0)], ["minecraft:packed_ice", "minecraft:stone"], 3, None),
     MOUSSE: ("mousse", [("d:mousse_sol", 1.0)], ["d:mousse_sol", "minecraft:dirt"], 3, "d:couche_mousse"),
-    FALAISE: ("falaise", [("minecraft:stone", 1.0)], ["minecraft:stone"], 8, "d:couche_roche"),
-    ROCHE_BRUNE: ("roche brune, par nappes", [("minecraft:andesite", 1.0)], ["minecraft:andesite"], 8, "d:couche_roche"),
+    FALAISE: ("falaise", [("minecraft:stone", 1.0)], ["minecraft:stone"], 9, "d:couche_roche"),
+    ROCHE_BRUNE: ("roche brune, par bancs", [("minecraft:andesite", 1.0)], ["minecraft:andesite"], 9, "d:couche_roche"),
+    # bord d'une paroi : le dessus du lieu, la roche nue juste dessous sur toute la hauteur
+    CORNICHE_HERBE: ("bord de falaise en herbe", [("minecraft:grass_block", 1.0)], ["minecraft:stone"], 9, "d:couche_herbe"),
+    CORNICHE_HERBE_BRUNE: ("bord de falaise en herbe, roche brune", [("minecraft:grass_block", 1.0)], ["minecraft:andesite"], 9, "d:couche_herbe"),
+    CORNICHE_NEIGE: ("bord de falaise enneigé", [("minecraft:snow_block", 1.0)], ["minecraft:stone"], 9, "minecraft:snow"),
+    CORNICHE_NEIGE_BRUNE: ("bord de falaise enneigé, roche brune", [("minecraft:snow_block", 1.0)], ["minecraft:andesite"], 9, "minecraft:snow"),
+    CORNICHE_SABLE: ("bord de falaise en sable", [("minecraft:sandstone", 1.0)], ["minecraft:sandstone"], 9, "d:couche_sable"),
 }
 BIOMES = ["minecraft:ocean", "minecraft:deep_ocean", "minecraft:beach", "minecraft:river", "minecraft:plains", "minecraft:forest", "minecraft:birch_forest", "minecraft:taiga",
           "minecraft:desert", "minecraft:savanna", "minecraft:snowy_plains", "minecraft:snowy_beach", "minecraft:ocean", "minecraft:swamp",

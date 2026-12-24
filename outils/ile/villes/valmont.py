@@ -16,7 +16,7 @@ def amenager(T, poses):
 
 VUES = [["vieux_pont", -724, "+1.7", 856, 268, 0], ["halle", -654, "+1.7", 860, 62, 0], ["rue_basse", -740, "+1.7", 850, 178, 0], ["rue_haute", -786, "+1.7", 822, 170, 2], ["montee_nord", -738, "+1.7", 812, 92, -4],
         ["moulin", -716, "+1.7", 832, 300, 0], ["eglise", -652, "+1.7", 912, 0, -8], ["vue_du_bourg", -650, "+14", 930, 140, 8], ["mairie", -826, "+1.7", 872, 180, -6], ["rue_tanneurs", -746, "+1.7", 905, 180, 0],
-        ["ferme", -600, "+1.7", 812, 230, 2], ["champs", -560, "+3", 850, 45, 4], ["gare", -640, "+1.7", 990, 40, 0]]
+        ["ferme", -600, "+1.7", 812, 230, 2], ["champs", -630, "+1.7", 782, 215, 2], ["gare", -640, "+1.7", 990, 40, 0]]
 
 VIEUX = ["bourg_etroite", "bourg_galerie", "bourg_echoppe", "bourg_passage", "bourg_etroite", "bourg_galerie", "maison_colombages", "mitoyenne_porche", "bourg_echoppe", "pecheur_pierre"]
 MAISONS = ["maison_village_lucarnes", "maison_de_maitre", "maison_colombages", "pecheur_pierre", "ferme_maison_seule", "ferme_longere_seule", "maison_bois_galerie"]
@@ -58,6 +58,7 @@ def dessiner():
     v.sur("ferme_pigeonnier_murs", "grande_rue", (-548, 811), "d", retrait=6, style="ferme")
     v.sur("ferme_longere", "grande_rue", (-880, 834), "g", retrait=5, style="ferme")
     v.sur("ville_garage", "grande_rue", (-506, 819), "d", retrait=2, style="commerce")
+    v.sur("ville_cabinet_medical", "grande_rue", (-644, 840), "g", retrait=1, style="mitoyen")
     v.poser("petit_lavoir", -752, 936, 0, style="rien")
     v.poser("petit_verger", -640, 700, 0, style="rien")
     v.poser("petit_rucher", -868, 912, 0, style="rien")
@@ -98,9 +99,11 @@ def dessiner():
     J.champ(v, [(-906, 780), (-850, 770), (-820, 790), (-828, 816), (-905, 812)], "wheat[age=7]", "x") if False else None
     J.champ(v, [(-906, 852), (-856, 862), (-852, 900), (-900, 905)], "beetroots[age=3]", "z")
     J.tout_amenager(v)
+    W.details(v, J, 20)
     J.place_vivante(v, "place_halle", arbres=5, fam="chene", ks=(0, 1, 2), bancs=5, etals=5, jardinieres=5, lampes=4, voitures=1)
     J.place_vivante(v, "place_mairie", arbres=3, bancs=4, etals=0, jardinieres=4, lampes=2)
     v.cloturer(lambda b: b.get("clot"))
+    W.allees(v)
     J.poteaux(v)
     J.breches(v, .75)
     for b in v.b:
@@ -112,6 +115,7 @@ def dessiner():
     J.trottoirs(v)
     J.garees(v, part=.22)
     J.scenes_de_rue(v, 5)
+    W.arbres_modeles(v)
     v.sauver()
     return v
 

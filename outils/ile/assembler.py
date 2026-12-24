@@ -20,6 +20,7 @@ ICI = Path(__file__).resolve().parent
 sys.path[:0] = [str(ICI), str(ICI / "terrain"), str(ICI / "routes")]
 import blocs as B  # noqa: E402
 import monde as M  # noqa: E402
+import niveaux  # noqa: E402
 import plan as PLAN  # noqa: E402
 import registre as R  # noqa: E402
 from volume import CONT, OPP, cellule  # noqa: E402
@@ -235,8 +236,9 @@ def preparer():
         v = volume(p["nom"], p["graine"], p["quarts"], p["opts"])
         pj.append({"nom": p["nom"], "x": p["x"], "y": p["y"], "z": p["z"], "quarts": p["quarts"], "zone": zone_de(p["x"] + p["l"] // 2, p["z"] + p["p"] // 2), "ville": p["ville"], "genre": p["genre"],
                    "taille": [p["l"], p["h"], p["p"], p["cave"]], "loot": [[x + p["x"], y + p["y"], z + p["z"], n] for x, y, z, n in v.loot], "notes": v.notes})
+    montee = [] if LEGER else niveaux.monter(pj, T)                      # quelques meubles passent de T2 à T3 et de T3 à T4 (surprises des petits lieux comprises)
     (SORTIES / "poses.json").write_text(json.dumps(pj, ensure_ascii=False))
-    d = {"poses": poses, "extra": extra, "noms": list(B.NOMS)}
+    d = {"poses": poses, "extra": extra, "noms": list(B.NOMS), "montee": montee}
     if LEGER:                                                         # essai d'une ville : seulement les cases changées du terrain (3 Mo au lieu de 170)
         base = lire_terrain()
         d["cases"] = {k: (lambda q: (q.astype(np.uint32), np.ravel(T[k])[q]))(np.flatnonzero(T[k] != base[k])) for k in base}
@@ -309,6 +311,17 @@ def _colonnes(A, h, n, eau, mat, x0, z0, surf, part, nsurf, sous, ep, couche, pi
                     A[y, j, i] = eau_id
             elif n[j, i] > 0 and a + 1 < H:
                 A[a + 1, j, i] = couche[m, n[j, i]]
+            # pente douce : un bloc plein dont un côté est à l'air devient la couche pleine de la même matière (ses côtés n'ont pas d'ombre, plus de damier) ;
+            # paroi de 3 blocs et plus : la roche reste, ombrée ; voies (codes 40 et plus) : rien ne change
+            if m < 40 and couche[m, 8] > 0 and eau[j, i] <= h[j, i]:
+                bas = h[j, i]
+                for q in range(4):
+                    jj, ii = j + (q == 0) - (q == 1), i + (q == 2) - (q == 3)
+                    if 0 <= jj < D and 0 <= ii < L:
+                        bas = min(bas, max(h[jj, ii], eau[jj, ii]))
+                if h[j, i] - bas < 3:
+                    for y in range(max(1, bas + 65), min(a, H - 1) + 1):
+                        A[y, j, i] = couche[m, 8]
 
 
 _MAT = None
@@ -390,6 +403,7 @@ def zone(P, x0, z0, L, D, vegetation=True):
                     q = d.pop("ControllerRel")
                     d["ControllerPos"] = {"X": X + q[0], "Y": Y + q[1], "Z": Z + q[2]}
                 be[(X, Y, Z)] = {k: (M.Octet(w) if k in ("state", "locked") else w) for k, w in d.items()}
+    niveaux.poser(A, x0, z0, P.get("montee", ()))
     return A, be
 
 

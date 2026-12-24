@@ -538,6 +538,418 @@
 "apercu": "d:couche_herbe",
 "note": "couche d'herbe ou de feuilles mortes, et une plante dessus"
 },
+"heraliz_decors:poutre_pente_acier": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"pente": [
+"1x1",
+"1x2_bas",
+"1x2_haut",
+"2x1_bas",
+"2x1_haut",
+"plate",
+"droite"
+],
+"bout": [
+"non",
+"bas",
+"haut",
+"deux"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "d:treillis_acier",
+"note": "barre lisse en pente, monte vers facing"
+},
+"heraliz_decors:treillis_pente_acier": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"pente": [
+"1x1",
+"1x2_bas",
+"1x2_haut",
+"2x1_bas",
+"2x1_haut",
+"plate",
+"droite"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "d:treillis_acier",
+"note": "treillis d'un bloc de côté, en pente, droit ou debout"
+},
+"heraliz_decors:poutre_croix_acier_3": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"partie": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "d:treillis_acier",
+"note": "grande croix de 3 x 3 blocs (à poser avec diagonales.croix)"
+},
+"heraliz_decors:poutre_croix_acier_4": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"partie": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "d:treillis_acier",
+"note": "grande croix de 4 x 4 blocs (à poser avec diagonales.croix)"
+},
+"heraliz_decors:poutre_pente_rouille": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"pente": [
+"1x1",
+"1x2_bas",
+"1x2_haut",
+"2x1_bas",
+"2x1_haut",
+"plate",
+"droite"
+],
+"bout": [
+"non",
+"bas",
+"haut",
+"deux"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "minecraft:brown_terracotta",
+"note": "barre lisse en pente, monte vers facing"
+},
+"heraliz_decors:treillis_pente_rouille": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"pente": [
+"1x1",
+"1x2_bas",
+"1x2_haut",
+"2x1_bas",
+"2x1_haut",
+"plate",
+"droite"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "minecraft:brown_terracotta",
+"note": "treillis d'un bloc de côté, en pente, droit ou debout"
+},
+"heraliz_decors:poutre_croix_rouille_3": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"partie": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "minecraft:brown_terracotta",
+"note": "grande croix de 3 x 3 blocs (à poser avec diagonales.croix)"
+},
+"heraliz_decors:poutre_croix_rouille_4": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"partie": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "minecraft:brown_terracotta",
+"note": "grande croix de 4 x 4 blocs (à poser avec diagonales.croix)"
+},
+"heraliz_decors:poutre_pente_jaune": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"pente": [
+"1x1",
+"1x2_bas",
+"1x2_haut",
+"2x1_bas",
+"2x1_haut",
+"plate",
+"droite"
+],
+"bout": [
+"non",
+"bas",
+"haut",
+"deux"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "minecraft:yellow_terracotta",
+"note": "barre lisse en pente, monte vers facing"
+},
+"heraliz_decors:treillis_pente_jaune": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"pente": [
+"1x1",
+"1x2_bas",
+"1x2_haut",
+"2x1_bas",
+"2x1_haut",
+"plate",
+"droite"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "minecraft:yellow_terracotta",
+"note": "treillis d'un bloc de côté, en pente, droit ou debout"
+},
+"heraliz_decors:poutre_croix_jaune_3": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"partie": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "minecraft:yellow_terracotta",
+"note": "grande croix de 3 x 3 blocs (à poser avec diagonales.croix)"
+},
+"heraliz_decors:poutre_croix_jaune_4": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"partie": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "minecraft:yellow_terracotta",
+"note": "grande croix de 4 x 4 blocs (à poser avec diagonales.croix)"
+},
+"heraliz_decors:poutre_pente_beton": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"pente": [
+"1x1",
+"1x2_bas",
+"1x2_haut",
+"2x1_bas",
+"2x1_haut",
+"plate",
+"droite"
+],
+"bout": [
+"non",
+"bas",
+"haut",
+"deux"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "d:beton_banche",
+"note": "barre lisse en pente, monte vers facing"
+},
+"heraliz_decors:cable_pente": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"pente": [
+"1x1",
+"1x2_bas",
+"1x2_haut",
+"2x1_bas",
+"2x1_haut",
+"plate",
+"droite",
+"1x4_1",
+"1x4_2",
+"1x4_3",
+"1x4_4"
+],
+"suspente": [
+"false",
+"true"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "minecraft:chain",
+"note": "câble de pont, suspente ; sans collision"
+},
 "heraliz_decors:treillis_acier": {
 "p": {},
 "plein": true,

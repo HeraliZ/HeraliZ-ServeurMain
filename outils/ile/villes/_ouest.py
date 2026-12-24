@@ -23,21 +23,35 @@ def hauteurs(v, pente=.38, bas=.45, haut=.9):
         m = float(np.median(sol))
         if b.get("parent") is not None:
             p = v.b[b["parent"]]
-            y = min(max(m, p["_marche"] - 2.0), p["_marche"] + 2.0)
+            loin = max(0, max(p["x"] - b["x"] - b["l"], b["x"] - p["x"] - p["l"], p["z"] - b["z"] - b["p"], b["z"] - p["z"] - p["p"]))
+            e = 1.5 + .4 * loin                                          # plus l'annexe est loin de la maison, plus elle suit le terrain
+            for x, z, face, pr in f.entrees[:1]:
+                dx, dz = {"south": (0, 1), "north": (0, -1), "west": (-1, 0), "east": (1, 0)}[face]
+                q, r = min(v.H - 1, max(0, j + int(z) + 2 * dz)), min(v.W - 1, max(0, i + int(x) + 2 * dx))
+                m = .4 * m + .6 * float(v.sol[q, r])                     # surtout la hauteur du sol devant la porte
+            y = min(max(m, p["_marche"] - e), p["_marche"] + e)
         else:
-            e = [q for q in f.entrees if q[3]] or f.entrees or [(b["l"] // 2, b["p"] // 2, "south", True)]
+            e = [q for q in f.entrees if q[3]] or f.entrees or [(b["l"] // 2, b["p"] // 2, U.FACES[b["q"]], True)]
             l = []
-            for x, z, face, _ in e:
+            for x, z, face, _ in e:                                      # la rue droit devant la porte, sinon la plus proche
                 a, c = min(v.H - 1, max(0, j + int(z))), min(v.W - 1, max(0, i + int(x)))
-                k = float(d[a, c])
-                if k < 40:
-                    l.append((k, float(v.top[jj[a, c], ii[a, c]])))
+                dx, dz = {"south": (0, 1), "north": (0, -1), "west": (-1, 0), "east": (1, 0)}[face]
+                for k in range(0, 22):
+                    p, q = a + dz * k, c + dx * k
+                    if 0 <= p < v.H and 0 <= q < v.W and voie[p, q]:
+                        l.append((float(k), float(v.top[p, q])))
+                        break
+            if not l:
+                for x, z, face, _ in e:
+                    a, c = min(v.H - 1, max(0, j + int(z))), min(v.W - 1, max(0, i + int(x)))
+                    if d[a, c] < 40:
+                        l.append((float(d[a, c]), float(v.top[jj[a, c], ii[a, c]])))
             if not l:
                 y = m
             else:
                 k, r = min(l)
                 k = max(0.0, k - 1)
-                y = min(max(m, r - bas - pente * k), r + haut + pente * k) if k > 1.5 else r
+                y = min(max(m, r - bas - pente * k), r + haut + pente * k) if k > (4.5 if b["style"] in ("mitoyen", "centre") else 1.5) else r
         b["_marche"] = float(np.floor(y + .3))
         b["opts"]["y"] = int(np.floor(y + .3)) - 1
 
@@ -98,9 +112,8 @@ def allees(v, mats=("gravier", "dalles", "gravier"), styles=None, portee=70, gra
             continue
         f = U.fiche(b["nom"], b["graine"], b["q"], {k: o for k, o in b["opts"].items() if k not in ("chevauche", "route", "y")})
         mat = al.choice(mats)
-        for ex, ez, face, pr in f.entrees:
-            if not pr:
-                continue
+        dist = lambda e: float(v.D[min(v.H - 1, max(0, b["z"] - v.z0 + int(e[1]))), min(v.W - 1, max(0, b["x"] - v.x0 + int(e[0])))])  # noqa: E731, B023
+        for ex, ez, face, pr in sorted((e for e in f.entrees if e[3]), key=dist)[:1]:
             dx, dz = {"south": (0, 1), "north": (0, -1), "west": (-1, 0), "east": (1, 0)}[face]
             x, z = b["x"] - v.x0 + int(ex), b["z"] - v.z0 + int(ez)
             k = 0
@@ -133,7 +146,7 @@ def allees(v, mats=("gravier", "dalles", "gravier"), styles=None, portee=70, gra
             while c is not None:
                 l.append(c)
                 c = vu[c]
-            if sum(not dur[j, i] and not voie[j, i] for j, i in l) < 2:
+            if sum(not dur[j, i] and not voie[j, i] for j, i in l) < 2 or len(l) > 14 + 2.6 * float(v.D[z, x]):
                 continue
             for k, (j, i) in enumerate(l):
                 s, t = l[min(k + 1, len(l) - 1)], l[max(k - 1, 0)]
@@ -149,4 +162,131 @@ def allees(v, mats=("gravier", "dalles", "gravier"), styles=None, portee=70, gra
                     v.des.libre[p, q] = False
             n += 1
     v.des.obj = [e for e in v.des.obj if (int(e[1]), int(e[2])) not in oter or e[0] == "sol"]
+    return n
+
+
+# ------------------------------------------------------------------------------------------------ un détail unique par maison
+# (nom, largeur, profondeur, objets [type, i, j, nom, face]) : i vers la droite de la façade, j vers la rue ; types : m prop, c conteneur, b pile de blocs, s sol (matière), v véhicule
+SCENES = [
+    ("tente au fond du jardin", 5, 4, [("m", 0, 2, "tente_igloo", "south"), ("c", 3, 1, "t2_sac_randonnee", "west"), ("b", 3, 3, "campfire[lit=false]"), ("b", 4, 2, "spruce_log[axis=x]")]),
+    ("feu de camp et trois sièges", 5, 5, [("b", 2, 2, "campfire[lit=false]"), ("m", 2, 0, "chaise_bois", "south"), ("m", 0, 2, "fauteuil_use", "east"), ("m", 4, 2, "chaise_bois_renversee", "west"), ("c", 3, 4, "t1_caisses_biere", "north")]),
+    ("voiture sur cales", 5, 7, [("v", 2, 3, "vehicules_voiture_civile_1_orange", "south"), ("c", 0, 1, "t1_pneus", "east"), ("c", 4, 5, "t2_caisse_outils", "west")]),
+    ("départ en catastrophe", 5, 3, [("c", 0, 1, "t2_valises_anciennes", "south"), ("c", 2, 1, "t1_valise_ouverte", "south"), ("c", 3, 2, "t1_tas_vetements", "south"), ("c", 4, 0, "t1_poussette", "south")]),
+    ("tombe creusée au pied d'un arbre", 3, 4, [("s", 1, 1, "terre"), ("s", 1, 2, "terre"), ("s", 1, 3, "terre"), ("b", 1, 0, "spruce_fence|spruce_fence"), ("b", 0, 3, "poppy"), ("b", 2, 2, "oxeye_daisy")]),
+    ("poste de guet en sacs de sable", 5, 3, [("m", 0, 0, "sacs_sable", "south"), ("m", 1, 0, "sacs_sable", "south"), ("m", 2, 0, "sacs_sable", "south"), ("m", 4, 1, "sacs_sable", "east"), ("c", 1, 1, "munitions2_loot_munitions_3", "south"), ("m", 2, 2, "chaise_bois", "north")]),
+    ("panier de basket", 3, 5, [("b", 1, 0, "d:poteau_basket|d:poteau_basket|d:poteau_basket"), ("s", 0, 2, "beton"), ("s", 1, 2, "beton"), ("s", 2, 2, "beton"), ("s", 0, 3, "beton"), ("s", 1, 3, "beton"), ("s", 2, 3, "beton"), ("s", 0, 1, "beton"), ("s", 1, 1, "beton"), ("s", 2, 1, "beton")]),
+    ("barque retournée", 4, 3, [("m", 1, 1, "barque_buche", "south"), ("c", 3, 0, "t2_caisse_peche", "south")]),
+    ("billot, hache et bois fendu", 4, 3, [("b", 1, 1, "spruce_log[axis=y]"), ("b", 3, 0, "spruce_log[axis=z]|spruce_log[axis=z]"), ("b", 3, 1, "spruce_log[axis=z]|spruce_log[axis=z]"), ("b", 3, 2, "spruce_log[axis=z]"), ("c", 0, 2, "t2_outils_jardin", "east")]),
+    ("goûter abandonné", 5, 4, [("m", 1, 2, "table_scellee", "south"), ("m", 4, 1, "parasol", "south"), ("c", 0, 3, "t2_glaciere", "south")]),
+    ("moteur sorti au palan", 4, 4, [("m", 1, 1, "moteur_diesel", "south"), ("c", 3, 2, "t2_servante", "west"), ("b", 0, 3, "d:pneu"), ("c", 0, 0, "t1_jerricans", "east")]),
+    ("matelas au clair de lune", 4, 3, [("m", 0, 2, "matelas_brule", "south"), ("c", 2, 1, "t1_grand_cabas", "south"), ("b", 3, 0, "campfire[lit=false]")]),
+    ("citerne d'eau de pluie", 3, 3, [("m", 0, 2, "cuve_inox", "south"), ("c", 2, 2, "t2_seau", "south")]),
+    ("antenne bricolée", 3, 3, [("m", 1, 1, "antenne_mobile", "south"), ("c", 2, 2, "t4_poste_radio", "south")]),
+    ("clapiers et mangeoire", 4, 3, [("c", 0, 0, "t2_clapier", "south"), ("c", 3, 1, "t2_sacs_grain", "south"), ("b", 0, 2, "hay_block")]),
+    ("ruches", 5, 3, [("c", 0, 1, "t2_ruche", "south"), ("c", 2, 1, "t2_ruche", "south"), ("c", 4, 1, "t2_ruche", "south")]),
+    ("moto couchée", 4, 3, [("v", 1, 1, "vehicules_moto", "east"), ("c", 3, 2, "t3_topcase_moto", "south")]),
+    ("terrasse de fortune sur palettes", 4, 3, [("s", 0, 0, "planches"), ("s", 1, 0, "planches"), ("s", 2, 0, "planches"), ("s", 3, 0, "planches"), ("s", 0, 1, "planches"), ("s", 1, 1, "planches"), ("s", 2, 1, "planches"), ("s", 3, 1, "planches"),
+                                                ("m", 0, 1, "canape_use", "south"), ("m", 3, 1, "fauteuil_use", "west"), ("c", 2, 2, "t1_caisses_biere", "south")]),
+    ("poupées alignées", 4, 3, [("m", 0, 1, "balancoire", "south"), ("c", 3, 2, "t1_coffre_jouets", "west")]),
+    ("toboggan et bac à sable", 5, 5, [("m", 0, 3, "toboggan", "south"), ("s", 2, 2, "sable"), ("s", 3, 2, "sable"), ("s", 2, 3, "sable"), ("s", 3, 3, "sable"), ("s", 4, 3, "sable"), ("c", 4, 1, "t1_coffre_jouets", "south")]),
+    ("fauteuil roulant devant la porte", 3, 2, [("m", 1, 1, "fauteuil_roulant", "south"), ("c", 2, 0, "t2_trousse_secours", "south")]),
+    ("camionnette de déménagement", 5, 8, [("v", 2, 3, "vehicules_camionnette_jaune", "south"), ("c", 0, 7, "t1_cartons_demenagement", "south"), ("m", 3, 7, "meuble_tele", "south")]),
+    ("voiture de police garée de travers", 7, 5, [("v", 3, 2, "vehicules_voiture_de_police", "east"), ("c", 6, 4, "t3_caisse_police", "south")]),
+    ("séchoir à linge oublié", 4, 3, [("m", 0, 1, "corde_linge", "south"), ("c", 3, 2, "t1_panier_linge", "south")]),
+    ("barricade de meubles", 5, 2, [("m", 0, 1, "armoire_renversee", "south"), ("m", 2, 1, "table_renversee", "south"), ("c", 4, 1, "t2_malle", "south")]),
+    ("générateur et câbles", 4, 3, [("c", 0, 1, "t5_groupe_electrogene", "south"), ("m", 2, 1, "cables_au_sol", "south"), ("m", 3, 2, "touret_cable", "south")]),
+    ("cabine d'essayage improvisée : portant et miroir", 4, 2, [("m", 0, 1, "portant_vetements", "south"), ("c", 3, 1, "t2_boites_chaussures", "south")]),
+    ("étal de légumes au portail", 4, 2, [("m", 0, 1, "etal_bois", "south"), ("c", 2, 1, "t1_cagettes_marche", "south"), ("c", 3, 0, "t2_caisses_pommes", "south")]),
+    ("réfrigérateurs entassés", 4, 3, [("m", 0, 2, "refrigerateur_tombe", "south"), ("c", 2, 1, "nourriture1_refrigerateur_ouvert", "south"), ("c", 3, 1, "t1_mini_frigo", "south")]),
+    ("lit sorti dehors", 4, 4, [("m", 0, 2, "lit_defait", "south"), ("c", 3, 1, "t1_table_chevet_lampe", "south"), ("m", 3, 3, "lampadaire_salon", "south")]),
+    ("bibliothèque vidée par la fenêtre", 5, 3, [("c", 0, 2, "t1_bibliotheque_renversee", "south"), ("m", 1, 1, "papiers_au_sol", "south"), ("m", 2, 2, "papiers_au_sol", "east"), ("m", 3, 0, "papiers_au_sol", "west"), ("c", 4, 1, "t1_cartons_eventres", "south")]),
+    ("chasseur : trophées et pièges", 4, 3, [("c", 0, 1, "t3_ratelier_chasse", "south"), ("c", 2, 1, "t3_caisse_pieges", "south"), ("b", 3, 2, "campfire[lit=false]")]),
+    ("voiture brûlée", 5, 6, [("v", 2, 2, "u:epave_brulee", "south"), ("b", 0, 4, "d:tas_fer[taille=petit]"), ("b", 4, 1, "d:pneu")]),
+    ("brancard et sacs", 4, 3, [("c", 0, 1, "t3_brancard", "south"), ("c", 3, 2, "t3_sac_secours", "south"), ("m", 2, 2, "chariot_linge", "south")]),
+    ("caddies en cercle", 5, 4, [("c", 0, 1, "t1_chariot_courses", "east"), ("c", 2, 0, "nourriture1_chariot_courses", "south"), ("c", 4, 1, "t1_caddie_renverse", "west"), ("b", 2, 2, "campfire[lit=false]")]),
+    ("vieux poêle et marmites", 3, 2, [("c", 0, 1, "t2_cuisiniere_bois", "south"), ("c", 2, 1, "t4_norvegiens_cuisine", "south")]),
+    ("cabane d'enfant en cartons", 4, 3, [("b", 0, 1, "c:cabane_carton"), ("c", 2, 1, "t1_cartons_ecrases", "south"), ("c", 3, 2, "t1_cartable", "south")]),
+    ("bidons et entonnoir : réserve d'essence", 4, 2, [("c", 0, 1, "t3_jerricans_essence", "south"), ("c", 2, 1, "t1_fut_brule", "south"), ("c", 3, 1, "t1_jerricans", "south")]),
+    ("tapis et banquettes au soleil", 4, 4, [("m", 0, 3, "tapis_salon", "south"), ("m", 3, 2, "chaise_bois", "west"), ("c", 3, 0, "t2_panier", "south")]),
+    ("atelier vélo", 4, 3, [("m", 0, 1, "velo_abandonne", "south"), ("c", 3, 1, "t2_etabli", "west"), ("m", 0, 2, "velo_abandonne", "north")]),
+    ("piano de fortune : bureau dehors", 4, 3, [("c", 0, 1, "t1_bureau_renverse", "south"), ("m", 3, 1, "chaise_bureau_renversee", "south"), ("m", 2, 2, "papiers_au_sol", "south")]),
+    ("largage raté : caisse ouverte", 4, 3, [("c", 0, 1, "t4_caisse_filet", "south"), ("c", 2, 1, "t3_caisses_militaires_renversees", "south")]),
+    ("congélateur branché sur batterie", 4, 2, [("c", 0, 1, "t2_congelateur_coffre", "south"), ("m", 2, 1, "cables_au_sol", "south"), ("c", 3, 1, "t1_jerricans", "south")]),
+    ("coin pêche : cannes et casiers", 4, 2, [("c", 0, 1, "t2_caisse_peche", "south"), ("c", 1, 1, "t2_casier_peche", "south"), ("m", 2, 1, "filet_peche", "south")]),
+]
+HIVER = [
+    ("motoneige en panne", 4, 4, [("m", 1, 2, "motoneige", "south"), ("c", 3, 1, "t2_caisse_outils", "west")]),
+    ("traîneau chargé", 4, 3, [("m", 0, 1, "traineau", "south"), ("c", 3, 1, "t4_paquetage", "west"), ("m", 3, 2, "skis_croises", "south")]),
+    ("famille de bonshommes de neige", 4, 2, [("b", 0, 1, "snow_block|snow_block|carved_pumpkin[facing=south]"), ("b", 2, 0, "snow_block|snow_block|carved_pumpkin[facing=south]"), ("b", 3, 1, "snow_block|carved_pumpkin[facing=south]")]),
+    ("igloo commencé", 5, 5, [("b", 1, 0, "snow_block|snow_block"), ("b", 2, 0, "snow_block|snow_block"), ("b", 3, 0, "snow_block|snow_block"), ("b", 0, 1, "snow_block|snow_block"), ("b", 0, 2, "snow_block"), ("b", 4, 1, "snow_block|snow_block"), ("b", 4, 2, "snow_block|snow_block"),
+                             ("b", 4, 3, "snow_block"), ("b", 1, 4, "snow_block"), ("c", 2, 2, "t2_materiel_camping", "south")]),
+    ("mur de neige de tranchée", 6, 2, [("b", 0, 0, "snow_block|snow_block"), ("b", 1, 0, "snow_block"), ("b", 2, 0, "snow_block|snow_block"), ("b", 3, 0, "snow_block"), ("b", 4, 0, "snow_block|snow_block"), ("c", 2, 1, "munitions3_loot_munitions_4", "north")]),
+    ("luges et anoraks", 4, 2, [("m", 0, 1, "traineau", "south"), ("c", 3, 1, "t1_vestiaire", "south")]),
+]
+
+
+def details(v, J, decal=0, hiver=False, styles=("chalet", "pavillon", "maison", "village", "neige")):
+    """Donne à chaque maison une petite scène qu'aucune autre maison de la ville n'a (les listes se prolongent d'une ville à l'autre par `decal`). Rend {numéro de maison: nom de la scène}."""
+    import blocs as B
+    from volume import CONT
+    l = (HIVER + SCENES) if hiver else SCENES
+    ete = ("poppy", "oxeye_daisy")
+    faits, k = {}, decal
+    reste = [l[(k + i) % len(l)] for i in range(len(l))]
+    for b in v.b:
+        if b.get("parent") is not None or b["style"] not in styles or not reste:
+            continue
+        lo, al = U.Lot(v, b), J.seme(v, b, "detail")
+        w, p = lo.w, lo.p
+        for s in list(reste):
+            nom, L, P, objets = s
+            c = lo.chercher(L, P, -9, w + 8, -p - 13, 9, 0, note=lambda i, j: (0 if j > -2 else 3) + abs(i + L / 2 - w / 2) * .1 + al.random() * 4)
+            if not c:
+                continue
+            for t, i, j, n, *f in objets:
+                f = f[0] if f else "south"
+                if hiver and (n in ete):
+                    continue
+                if t == "m":
+                    if "heraliz_decors:" + n not in B.DEFS:
+                        continue
+                    lo.objet("m", c[0] + i, c[1] + j, n, f)
+                elif t == "c":
+                    if n in CONT:
+                        lo.objet("c", c[0] + i, c[1] + j, n, f)
+                elif t == "b":
+                    lo.objet("b", c[0] + i, c[1] + j, n)
+                elif t == "s":
+                    lo.sol(c[0] + i, c[1] + j, c[0] + i, c[1] + j, n)
+                elif t == "v":
+                    lo.objet("voiture", c[0] + i, c[1] + j, n, f)
+            lo.prendre(c[0], c[1], c[0] + L - 1, c[1] + P - 1)
+            faits[b["n"]] = nom
+            reste.remove(s)
+            break
+    return faits
+
+
+def arbres_modeles(v):
+    """Aucun arbre en cubes de feuilles : une essence sans modèle (batiments/_arbres3d.py) est remplacée par la plus proche qui en a un ; un buisson sans modèle est ôté. Les arbres morts n'ont pas de feuilles : ils restent."""
+    import sys
+    b = str(U.ILE / "batiments")
+    if b not in sys.path:
+        sys.path.insert(1, b)
+    from _arbres3d import FICHES
+    esp = {"chene": "chene", "hetre": "hetre", "bouleau": "bouleau", "saule": "saule", "pin": "pin", "sapin": "epicea", "sapin_neige": "epicea_neige"}
+    autre = {"hetre": "chene", "bouleau": "chene", "saule": "chene", "pin": "sapin", "sapin_neige": "sapin"}
+    F, out, n = U.formes(), [], 0
+    for e in v.des.obj:
+        if e[0] == "arbre":
+            f = e[3]
+            if f.startswith("buisson") and "buisson" not in FICHES:
+                n += 1
+                continue
+            if f in esp and esp[f] not in FICHES and f in autre:
+                e[3] = autre[f]
+                e[4] = min(int(e[4]), len(F[e[3]]) - 1)
+                n += 1
+        out.append(e)
+    v.des.obj = out
     return n

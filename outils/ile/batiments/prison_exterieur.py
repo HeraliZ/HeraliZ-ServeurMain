@@ -10,53 +10,49 @@ SUIE = "smooth_red_sandstone"                                            # ici :
 
 
 def helico(v, x0, y, cz):
-    """Hélicoptère écrasé sur le ventre, nez à l'est. x0 : cassure de la poutre de queue ; y : sol ; cz : axe. Porte coulissante ouverte au sud."""
-    e, g = CARG + "_escalier", CARG + "_dalle"
-    b = y + 1
-    for i in range(7, 15):                                               # cabine : 8 de long, 3 de large dedans
+    """Hélicoptère écrasé, nez à l'est, poutre de queue pliée jusqu'au sol. x0 : milieu de la poutre ; y : sol ; cz : axe. Longueur 26, rotor 18. Porte coulissante ouverte au sud."""
+    e, g, V = CARG + "_escalier", CARG + "_dalle", "gray_stained_glass_pane"
+    b = y + 2
+    for i in range(7, 15):                                               # cabine : ventre, flancs, toit arrondi
         x = x0 + i
         v.boite(x, b, cz - 1, x, b, cz + 1, CARG)
         v.pose(x, b, cz - 2, st(e, "s", "top")); v.pose(x, b, cz + 2, st(e, "n", "top"))
         for s in (-2, 2):
-            v.pose(x, b + 1, cz + s, CARB); v.boite(x, b + 2, cz + s, x, b + 3, cz + s, CAR)
-            if i in (9, 10, 13):
-                v.pose(x, b + 2, cz + s, "gray_stained_glass_pane")
-        v.vide(x, b + 1, cz - 1, x, b + 3, cz + 1)
-        v.boite(x, b + 4, cz - 1, x, b + 4, cz + 1, CAR if i > 11 else CARF); v.pose(x, b + 4, cz - 2, st(e, "s")); v.pose(x, b + 4, cz + 2, st(e, "n"))
-    v.boite(x0 + 7, b + 1, cz - 1, x0 + 7, b + 3, cz + 1, CARF)          # cloison arrière brûlée
-    for i, r, h0, h1 in ((15, 2, 0, 1), (16, 1, 0, 1), (17, 0, 0, 0)):   # nez écrasé
-        x = x0 + i
-        v.boite(x, b + h0, cz - r, x, b + h1, cz + r, CARB if i == 16 else CAR)
-        if i == 15:
-            v.boite(x, b + 2, cz - 2, x, b + 3, cz + 2, "gray_stained_glass_pane"); v.vide(x, b + 2, cz - 1, x, b + 2, cz)
-            v.boite(x, b + 4, cz - 1, x, b + 4, cz + 1, st(e, "o"))
-        if i == 16:
-            v.pose(x, b + 2, cz + 1, "gray_stained_glass_pane"); v.pose(x, b + 2, cz, st(e, "o")); v.pose(x, b + 2, cz - 1, 0)
+            v.pose(x, b + 1, cz + s, CARB); v.pose(x, b + 2, cz + s, V if i in (8, 9, 12, 13, 14) else CAR)
+        v.vide(x, b + 1, cz - 1, x, b + 2, cz + 1)
+        v.boite(x, b + 3, cz - 1, x, b + 3, cz + 1, CAR if i > 12 else CARF); v.pose(x, b + 3, cz - 2, st(e, "s")); v.pose(x, b + 3, cz + 2, st(e, "n"))
+    v.boite(x0 + 7, b + 1, cz - 1, x0 + 7, b + 2, cz + 1, CARF)          # cloison arrière brûlée
+    x = x0 + 15                                                          # verrière et nez en pente
+    v.boite(x, b, cz - 2, x, b, cz + 2, CARG); v.boite(x, b + 1, cz - 2, x, b + 1, cz + 2, CARB); v.boite(x, b + 2, cz - 2, x, b + 2, cz + 2, V); v.boite(x, b + 3, cz - 1, x, b + 3, cz + 1, st(e, "o"))
+    v.pose(x, b + 2, cz - 1, "air"); v.pose(x, b + 2, cz, "air")
+    v.boite(x + 1, b, cz - 1, x + 1, b, cz + 1, CARG); v.boite(x + 1, b + 1, cz - 1, x + 1, b + 1, cz + 1, CAR); v.boite(x + 1, b + 2, cz - 1, x + 1, b + 2, cz + 1, st(e, "o"))
+    v.pose(x + 1, b + 1, cz - 2, st(e, "s")); v.pose(x + 1, b + 1, cz + 2, st(e, "n"))
+    v.pose(x + 2, b, cz, CARG); v.pose(x + 2, b + 1, cz, st(e, "o")); v.pose(x + 2, b, cz - 1, st(e, "s", "top")); v.pose(x + 2, b, cz + 1, st(e, "n", "top"))
     # porte coulissante ouverte au sud, marchepied
-    v.vide(x0 + 11, b + 1, cz + 2, x0 + 12, b + 3, cz + 2); v.boite(x0 + 11, b, cz + 2, x0 + 12, b, cz + 2, CARG); v.boite(x0 + 11, b, cz + 3, x0 + 12, b, cz + 3, st(e, "n"))
-    # turbine, mât, moyeu
-    v.boite(x0 + 7, b + 5, cz - 1, x0 + 11, b + 5, cz + 1, CARF); v.boite(x0 + 12, b + 5, cz - 1, x0 + 12, b + 5, cz + 1, st(e, "o")); v.boite(x0 + 6, b + 5, cz, x0 + 6, b + 5, cz, st(e, "e"))
-    v.pose(x0 + 10, b + 6, cz, CARF); v.pose(x0 + 9, b + 6, cz, st(e, "e")); v.pose(x0 + 11, b + 6, cz, st(e, "o")); v.pose(x0 + 10, b + 7, cz, "polished_blackstone_wall"); v.pose(x0 + 10, b + 8, cz, CARG)
-    # pales : une entière au nord, une pliée au sud, une au sol, une plantée
-    for k in range(1, 10):
-        v.pose(x0 + 10, b + 8 - (k > 6), cz - k, g + "[type=%s]" % ("bottom" if k <= 3 or k > 6 else "top" if k > 8 else "bottom"))
-    for k in range(1, 5):
-        v.pose(x0 + 10, b + 8 - (k > 2), cz + k, g + "[type=%s]" % ("bottom" if k in (1, 2) else "top" if k == 3 else "bottom"))
-    # poutre de queue, cassée
-    for i in (5, 6):
-        x = x0 + i
-        v.boite(x, b + 2, cz - 1, x, b + 3, cz + 1, CAR); v.pose(x, b + 1, cz, st(e, "e", "top")); v.pose(x, b + 4, cz, CARF)
-    v.pose(x0 + 5, b + 3, cz - 1, st(e, "s")); v.pose(x0 + 5, b + 3, cz + 1, st(e, "n")); v.pose(x0 + 5, b + 2, cz - 1, st(e, "s", "top")); v.pose(x0 + 5, b + 2, cz + 1, st(e, "n", "top"))
-    for i in range(1, 5):
-        v.pose(x0 + i, b + 3 - (i < 3), cz, CAR if i != 3 else CARB)
-    # empennage, plus loin, couché de travers : poutre, dérive rouge, petit rotor
-    for k in range(6):
-        v.pose(x0 - 4 - k, y + 1, cz + 3, CAR if k != 2 else CARB)
-    v.boite(x0 - 9, y + 2, cz + 3, x0 - 8, y + 2, cz + 3, CARB); v.boite(x0 - 9, y + 3, cz + 3, x0 - 9, y + 4, cz + 3, CARB); v.pose(x0 - 8, y + 3, cz + 3, st(e, "o"))
-    v.boite(x0 - 9, y + 1, cz + 4, x0 - 9, y + 1, cz + 6, g + "[type=bottom]")
-    # patin arraché, longue pale au sol
-    v.boite(x0 + 2, y + 1, cz + 7, x0 + 10, y + 1, cz + 7, g + "[type=bottom]")
-    v.boite(x0 + 8, y + 1, cz - 5, x0 + 13, y + 1, cz - 5, "d:tole_larmee_dalle[type=bottom]")
+    v.vide(x0 + 10, b + 1, cz + 2, x0 + 11, b + 2, cz + 2); v.boite(x0 + 10, b, cz + 2, x0 + 11, b, cz + 2, CARG); v.boite(x0 + 10, b - 1, cz + 3, x0 + 11, b - 1, cz + 3, st(e, "n"))
+    v.boite(x0 + 8, b + 1, cz + 3, x0 + 9, b + 2, cz + 3, 0)
+    # turbine, mât, moyeu, quatre pales : deux entières qui s'affaissent, une cassée, un moignon
+    v.boite(x0 + 8, b + 4, cz - 1, x0 + 11, b + 4, cz + 1, CARF); v.boite(x0 + 12, b + 4, cz - 1, x0 + 12, b + 4, cz + 1, st(e, "o")); v.boite(x0 + 7, b + 4, cz - 1, x0 + 7, b + 4, cz + 1, st(e, "e"))
+    v.pose(x0 + 10, b + 5, cz, "polished_blackstone_wall"); v.pose(x0 + 10, b + 6, cz, CARG)
+    for dx, dz, n in ((0, -1, 9), (1, 0, 9), (0, 1, 4), (-1, 0, 2)):
+        for k in range(1, n + 1):
+            v.pose(x0 + 10 + dx * k, b + 6 - (k > 5), cz + dz * k, g + "[type=%s]" % ("top" if 5 < k < 8 else "bottom"))
+    # poutre de queue pliée, dérive et petit rotor au sol
+    v.boite(x0 + 6, b + 1, cz - 1, x0 + 6, b + 2, cz + 1, CAR); v.boite(x0 + 6, b + 3, cz - 1, x0 + 6, b + 3, cz + 1, st(e, "e")); v.boite(x0 + 6, b, cz - 1, x0 + 6, b, cz + 1, st(e, "e", "top"))
+    v.boite(x0 + 5, b + 1, cz, x0 + 5, b + 2, cz, CAR); v.pose(x0 + 5, b + 2, cz - 1, st(e, "s")); v.pose(x0 + 5, b + 2, cz + 1, st(e, "n")); v.pose(x0 + 5, b + 1, cz - 1, st(e, "s", "top")); v.pose(x0 + 5, b + 1, cz + 1, st(e, "n", "top"))
+    for i, yy in ((4, 2), (3, 2), (2, 2), (1, 2), (0, 1), (-1, 1), (-2, 1), (-3, 0), (-4, 0), (-5, 0)):
+        v.pose(x0 + i, b + yy, cz, CARB if i in (1, -3) else CAR)
+        if i in (1, -2):
+            v.pose(x0 + i, b + yy + 1, cz, st(e, "e"))
+    v.pose(x0, b + 2, cz, "d:cables_pendants") if False else None
+    for s in (-2, -1, 1, 2):
+        v.pose(x0 - 2, b + 1, cz + s, g + "[type=bottom]")
+    v.boite(x0 - 6, b - 1, cz, x0 - 5, b - 1, cz, CAR); v.boite(x0 - 6, b, cz, x0 - 6, b + 2, cz, CARB); v.pose(x0 - 5, b + 1, cz, CARB); v.pose(x0 - 5, b + 2, cz, st(e, "o")); v.pose(x0 - 6, b + 3, cz, CAR)
+    v.meuble(x0 - 7, b - 1, cz + 1, "helice_avion", "south")
+    # patins : l'un tient encore, l'autre est arraché
+    v.boite(x0 + 8, y + 1, cz - 3, x0 + 14, y + 1, cz - 3, "d:tole_larmee_dalle[type=bottom]"); v.boite(x0 + 4, y + 1, cz + 7, x0 + 10, y + 1, cz + 7, "d:tole_larmee_dalle[type=bottom]")
+    v.boite(x0 + 15, y + 1, cz + 6, x0 + 20, y + 1, cz + 6, g + "[type=bottom]")
+    meubler(v, x0, b + 1, cz, "8 -1 e t4_sac_a_dos ; 8 0 e t5_sac_radio ; 8 1 e t4_caisse_grenades ; 13 -1 e d:siege_avion ; 13 1 e d:siege_avion ; 10 -1 s d:siege_avion_double ; 14 -1 o d:tableau_bord".replace(" ; 14 -1 o d:tableau_bord", ""))
 
 
 def guerite(v, cx, cz, porte="east"):
@@ -118,8 +114,8 @@ def prison_cour(v, alea, o):
     v.pose(X0 - 1, 1, mz, "d:poteau_basket[facing=east]"); v.boite(X0 - 1, 1, mz, X0 - 1, 3, mz, "d:poteau_basket[facing=east]"); v.pose(X0, 3, mz, 0); v.pose(X0 - 1, 4, mz, "d:panier_basket[facing=east]")
     v.boite(X1 + 1, 1, mz, X1 + 1, 3, mz, "d:poteau_basket[facing=west]"); v.pose(X1 + 1, 4, mz, "d:panier_basket[facing=west]")
     # ------------------------------------------------------------------ l'hélicoptère, en travers du terrain, suie et éclats
-    hx, hz = 26, 20
-    for x in range(hx - 11, hx + 20):
+    hx, hz = 27, 20
+    for x in range(hx - 11, hx + 24):
         for z in range(hz - 8, hz + 10):
             d = math.hypot((x - hx - 9) / 1.5, z - hz) + m[z, x] * 1.1
             if d < 5.2 and v.lire(x, 0, z) > 0:
@@ -128,10 +124,10 @@ def prison_cour(v, alea, o):
     for x, z, t in ((hx + 19, hz + 1, "moyen"), (hx + 18, hz - 3, "petit"), (hx + 15, hz + 4, "petit"), (hx - 2, hz + 1, "petit"), (hx + 4, hz - 3, "petit")):
         if v.lire(x, 1, z) in (0, 1):
             v.pose(x, 1, z, "d:gravats[taille=%s]" % t)
-    v.boite(hx + 1, 1, hz + 7, hx + 1, 1, hz + 7, 0)
+    meubler(v, 0, 1, 0, "%d %d s t4_loot_militaire_14 ; %d %d e t4_caisse_medicale" % (hx + 14, hz + 5, hx + 1, hz - 5))
     # ------------------------------------------------------------------ préau au nord : toit de tôle grise sur poteaux de béton, bancs, téléphone, lavabos
     a, b, c, d = 20, 46, 2, 7
-    v.boite(a, 0, c, b, 0, d, LISSE)
+    v.boite(a, 0, c, b, 0, d, LISSE); v.boite(a, 1, c, b, 1, d, 0)
     v.boite(a, 1, c, b, 4, c, "d:enduit_gris"); v.boite(a, 1, c, b, 1, c, PIERRE)
     for x in range(a, b + 1, 13):
         v.boite(x, 1, d, x, 3, d, BET); v.boite(x, 1, c, x, 4, c, BET); v.boite(x, 4, c, x, 4, d, BET)
@@ -140,7 +136,7 @@ def prison_cour(v, alea, o):
             v.pose(x, 5 - (k > 3), z, "d:tole_grise_dalle[type=%s]" % ("top" if k in (0, 1, 4, 5) else "bottom"))
         v.pose(x, 4, d, BET)
     meubler(v, 0, 1, 0, """
-        22 3 s banc_eglise ; 26 3 s d:telephone_mural ; 28 3 s d:lavabo_sale ; 29 3 s d:lavabo_sale ; 30 3 s d:lavabo_sale ; 35 3 s banc_eglise ; 39 3 s t2_sac_sport ; 42 4 s table_renversee ; 44 3 s t1_poubelle_metal ; 24 5 s papiers_au_sol
+        23 3 s banc_eglise ; 26 3 s d:telephone_mural ; 28 3 s d:lavabo_sale ; 29 3 s d:lavabo_sale ; 30 3 s d:lavabo_sale ; 35 3 s banc_eglise ; 39 3 s t2_sac_sport ; 42 4 s table_renversee ; 44 3 s t1_poubelle_metal ; 24 5 s papiers_au_sol
         37 5 e t3_loot_prison_2""".replace("26 3 s d:telephone_mural", "26 3 s telephone_mural 1"))
     # ------------------------------------------------------------------ musculation au sud-ouest : dalle, bancs, sac de frappe sous un portique, barres
     for x in range(12, 28):
@@ -170,7 +166,7 @@ def prison_cour(v, alea, o):
     # projecteurs sur mâts aux deux coins éloignés
     for x, z, f in ((58, 4, "south"), (57, 49, "north"), (4, 50, "north")):
         v.boite(x, 0, z, x, 0, z, LISSE); v.boite(x, 1, z, x, 9, z, "d:treillis_acier"); v.pose(x, 10, z, LISSE); v.pose(x, 11, z, "d:projecteur[facing=%s,pose=sol]" % f)
-    hors_circulation(v, hx, 5, hz - 3, hx + 17, 10, hz + 3)
+    hors_circulation(v, hx - 7, 4, hz - 3, hx + 18, 10, hz + 3)
 
 
 @batiment("prison_cimetiere", "petit", (23, 12, 19), niveau=3, zones=("prison",), cave=4, unique=True, variantes=1, note="petit cimetière de la prison : tombes sans nom, un trou resté ouvert")
@@ -193,27 +189,23 @@ def prison_cimetiere(v, alea, o):
             v.pose(x, 0, z, PIERRE); v.pose(x, 1, z, "stone_brick_wall")
     for x in (9, 13):
         v.boite(x, 0, P - 1, x, 2, P - 1, PIERRE); v.pose(x, 3, P - 1, "stone_brick_slab[type=bottom]")
-    for z in (3, 7, 11, 15):                                             # quatre rangs de tombes : stèle, dalle, terre
+    for z in (3, 7, 11, 15):                                             # quatre rangs de tombes : stèle à marche, dalle ou terre
         for x in (2, 5, 8, 15, 18, 20):
-            if (x, z) in ((18, 7), (8, 15), (15, 3)):
+            if (x, z) in ((18, 7), (20, 7), (8, 15), (15, 3)):
                 continue
-            k = int(alea.integers(0, 5))
-            for d in (0, 1, 2):
-                if v.lire(x, 1, z + d) not in (0, 1):
-                    v.pose(x, 1, z + d, 0)
-            v.pose(x, 1, z, ("stone_brick_wall", "andesite_wall", "stone_brick_stairs[facing=north]", "andesite_wall", "stone_brick_wall")[k])
-            v.pose(x, 0, z + 1, "coarse_dirt" if k % 2 else "podzol"); v.pose(x, 0, z + 2, "coarse_dirt" if k % 2 else "podzol")
-            if k in (0, 2):
-                v.pose(x, 1, z + 1, "stone_brick_slab[type=bottom]"); v.pose(x, 1, z + 2, "stone_brick_slab[type=bottom]")
+            k = int(alea.integers(0, 6))
+            for a in (-1, 0, 1):
+                for d in (0, 1, 2, 3):
+                    if v.lire(x + a, 1, z + d) > 1 and "wall" not in v.nom_de(x + a, 1, z + d):
+                        v.pose(x + a, 1, z + d, 0)
+            v.pose(x, 1, z, ("polished_andesite_stairs[facing=north]", "stone_brick_stairs[facing=north]")[k % 2])
+            for d in (1, 2):
+                v.pose(x, 0, z + d, "podzol")
+                v.pose(x, 1, z + d, "smooth_stone_slab[type=bottom]" if k in (0, 1, 3) else "d:couche_terre[niveau=%d]" % (3 if d == 1 else 2))
     # tombe ouverte : trou, tas de terre, pelle ; au fond, ce que cherchait l'évadé
     v.vide(18, -2, 7, 19, 1, 9); v.pose(18, -2, 9, "coarse_dirt"); v.pose(19, -2, 9, "coarse_dirt"); v.pose(18, -1, 9, "coarse_dirt")
     v.conteneur(18, -2, 7, "t4_cantine", "south"); v.conteneur(19, -2, 7, "t4_sac_marin", "south")
     v.boite(20, 1, 7, 21, 1, 9, "coarse_dirt"); v.pose(20, 2, 8, "d:couche_terre[niveau=5]"); v.pose(21, 2, 8, "d:couche_terre[niveau=3]")
     v.pose(19, -3, 8, "dirt")
-    # vieil arbre mort contre le mur, banc
-    for y in range(1, 8):
-        v.pose(4, y, 1, "dark_oak_log[axis=y]")
-    for a, b, c, d in ((5, 6, 1, "x"), (6, 7, 1, "x"), (3, 5, 1, "x"), (2, 6, 1, "x"), (4, 7, 2, "z"), (4, 8, 3, "z")):
-        v.pose(a, b, c, "dark_oak_log[axis=%s]" % d)
     meubler(v, 0, 1, 0, "13 2 s d:banc_parc ; 14 13 o t2_outils_jardin")
     v.entree(11, P - 1, "south")

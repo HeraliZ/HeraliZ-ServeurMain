@@ -15,10 +15,30 @@ def simplifier(P,tol=.03):
         d=P[b]-P[a]; l=np.linalg.norm(d); q=P[a+1:b]-P[a]; e=np.linalg.norm(q-np.outer(q@d/max(l*l,1e-9),d),axis=1) if l>1e-6 else np.linalg.norm(q,axis=1); k=int(np.argmax(e))
         if e[k]>tol or b-a>60: k=k if e[k]>tol else (b-a)//2-1; k+=a+1; g[k]=True; pile+=[(a,k),(k,b)]
     return np.flatnonzero(g)
-def hauteurs(v,X):
+class Noeuds:
+    """Groupes de carrefours voisins et leurs routes : loin d'eux, une route a simplement la hauteur de son axe (rien à mêler)."""
+    def __init__(s,v,rayon=30.):
+        s.v=v; C=np.array([c[4] for c in v.carrefours]) if v.carrefours else np.zeros((0,2)); s.C=C; n=len(C); g=np.arange(n)
+        def racine(a):
+            while g[a]!=a: g[a]=g[g[a]]; a=g[a]
+            return a
+        if n:
+            for a,b in cKDTree(C).query_pairs(rayon): a,b=racine(a),racine(b); g[a]=b
+        s.g=np.array([racine(a) for a in range(n)],int); s.routes={}
+        for q,c in zip(s.g,v.carrefours): s.routes.setdefault(int(q),set()).update((c[0],c[2]))
+        s.arbre=cKDTree(C) if n else None
+    def pres(s,X,d=26.):
+        """[(numéro du groupe, indices des points de X à moins de d d'un de ses carrefours)]."""
+        if s.arbre is None or not len(X): return []
+        e,i=s.arbre.query(X,distance_upper_bound=d); o=np.flatnonzero(np.isfinite(e)); q=s.g[i[o]]; return [(int(k),o[q==k]) for k in np.unique(q)]
+    def hauteurs(s,X,base):
+        H=np.array(base,float)
+        for k,o in s.pres(X): h=hauteurs(s.v,X[o],[s.v.routes[j] for j in s.routes[k]]); H[o]=np.where(np.isfinite(h),h,H[o])
+        return H
+def hauteurs(v,X,routes=None):
     """Hauteur de la chaussée en des points quelconques, mêlée aux croisements comme pour les blocs."""
     H=np.zeros(len(X)); W=np.zeros(len(X)); a,b=X.min(0)-12,X.max(0)+12
-    for r in v.routes:
+    for r in v.routes if routes is None else routes:
         P=r.axe.P
         if (P.max(0)<a).any() or (P.min(0)>b).any(): continue
         D,i=r.axe.arbre.query(X,distance_upper_bound=float(r.CH.max())+7); o=np.isfinite(D)
@@ -45,11 +65,9 @@ def bandes(v):
             o[m]|=c
         return o
     # la chaussée : hauteur de l'axe et des deux bords (mêlées aux croisements), arrondi en travers effacé près d'un carrefour où l'on n'est pas prioritaire
-    S=[]; tout=[]
-    for r in v.routes: N=np.stack([-r.axe.T[:,1],r.axe.T[:,0]],1); tout+=[r.axe.P,r.axe.P-N*r.CH[:,None],r.axe.P+N*r.CH[:,None]]
-    H=hauteurs(v,np.concatenate(tout)); i=0
+    S=[]; Q=Noeuds(v)
     for j,r in enumerate(v.routes):
-        n=r.axe.n; y,yl,yr=(np.where(np.isfinite(H[i+k*n:i+(k+1)*n]),H[i+k*n:i+(k+1)*n],r.axe.h) for k in range(3)); i+=3*n; f=np.ones(n); hors=np.ones(n,bool); e=np.arange(n)
+        n=r.axe.n; N=np.stack([-r.axe.T[:,1],r.axe.T[:,0]],1); y,yl,yr=(Q.hauteurs(X,r.axe.h) for X in(r.axe.P,r.axe.P-N*r.CH[:,None],r.axe.P+N*r.CH[:,None])); f=np.ones(n); hors=np.ones(n,bool); e=np.arange(n)
         N=np.stack([-r.axe.T[:,1],r.axe.T[:,0]],1); T3=[r.axe.P,r.axe.P-N*r.CH[:,None],r.axe.P+N*r.CH[:,None]]
         for a,k,b,q,_ in v.carrefours:
             if b!=j or v.routes[a].MA[min(k,v.routes[a].axe.n-1)]>1: continue
@@ -72,10 +90,12 @@ def bandes(v):
                 if len(h)<3: continue
                 k=g[h]; ajouter('c',r.axe.P[k],S[j]['y'][k],2*float(r.CH[k[0]]),m=int(r.MA[k[0]]),q=np.stack([S[j]['l'][k],S[j]['r'][k],S[j]['f'][k]],1),j=int(r.TR[k[0]]<=.4))
     for q in v.bords:                                                    # bords : trottoir ou rive
-        n=len(q['P']); y=hauteurs(v,q['P']); dehors=dans_place(q['P']+q['N']*.8); dur=q['MA']<3; tr=np.where(q['pont'],np.maximum(q['TR'],1.0),q['TR']); ville=(tr>.4)&dur&~dehors; camp=(tr<=.4)&(q['MA']<=1); loin=np.full(n,9.)
-        for o in v.routes:
-            if o.MA[0]>1 or (o.axe.P.max(0)+8<q['P'].min(0)).any() or (o.axe.P.min(0)-8>q['P'].max(0)).any(): continue
-            D,k=o.axe.arbre.query(q['P'],distance_upper_bound=9); g=np.isfinite(D); loin[g]=np.minimum(loin[g],D[g]-o.CH[k[g]])
+        n=len(q['P']); y=Q.hauteurs(q['P'],[v.routes[j].axe.h[min(k,v.routes[j].axe.n-1)] for j,k in zip(q['j'],q['k'])]); dehors=dans_place(q['P']+q['N']*.8); dur=q['MA']<3; tr=np.where(q['pont'],np.maximum(q['TR'],1.0),q['TR']); ville=(tr>.4)&dur&~dehors; camp=(tr<=.4)&(q['MA']<=1); loin=np.zeros(n)
+        for u,g in Q.pres(q['P']):
+            loin[g]=9.
+            for o in (v.routes[j] for j in Q.routes[u]):
+                if o.MA[0]<=1: D,k=o.axe.arbre.query(q['P'][g],distance_upper_bound=9); w=np.isfinite(D); loin[g[w]]=np.minimum(loin[g[w]],D[w]-o.CH[k[w]])
+        loin[loin>8]=0
         coin=(loin>.1)&(q['MA']<=1)&~q['pont']
         for g in _suites(coin,q['ferme']):                                # arrondis : le vide entre les deux chaussées
             if len(g)>=4: ajouter('a',q['P'][g],y[g],3.0,m=int(q['MA'][g[len(g)//2]]),s=1)

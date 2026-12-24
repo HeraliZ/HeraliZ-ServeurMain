@@ -113,6 +113,7 @@ o........_........D
         plancher_effondre(v, X + 20, Z + 8, X + 26, Z + 10, 5, vers="west")
     if d > 2:
         incendie(v, X, 9, Z, X + 9, 13, Z + 11, .5)
+    butin(v, (1, 3), 18)
 
 
 @batiment("gaz_vestiaires", "industrie", (42, 14, 24), niveau=2, zones=("gaz",), cave=3, unique=True, note="vestiaires, douches et réfectoire des ouvriers : brique, toit de tôle à deux pentes")
@@ -203,6 +204,7 @@ D...........p........d.jj.jj.jj.jJ.o
         mur_ouvert(v, X - 1, 1, Z + 6, "west", 4, 3)
     if d > 2:
         incendie(v, X + 21, 0, Z - 1, X + 36, 8, Z + 5, .7)
+    butin(v, (1, 3), 15)
 
 
 @batiment("gaz_garde", "industrie", (26, 11, 17), niveau=3, zones=("gaz",), cave=3, unique=True, note="poste de garde : loge, vestiaire, auvent au-dessus de la voie (8 de large, nord-sud) et barrière levante")
@@ -255,6 +257,7 @@ def gaz_garde(v, alea, o):
         for z in range(3, 15):
             if v.lire(x, 0, z) == 0:
                 v.pose(x, 0, z, "black_wool")
+    butin(v, (2, 3), 7)
 
 
 @batiment("gaz_pompage", "industrie", (31, 17, 22), niveau=3, zones=("gaz",), cave=6, unique=True, note="station de pompage : voûte de béton, quatre groupes de pompes dans la fosse, passerelle et pupitre, collecteurs dehors")
@@ -368,6 +371,7 @@ def gaz_pompage(v, alea, o):
     d = o.get("degats", 0)
     if d:
         trou_toit(v, 10, int(zc), 1.5 + d)
+    butin(v, (2, 4), 9)
 
 
 @batiment("gaz_atelier", "industrie", (37, 17, 28), niveau=3, zones=("gaz",), cave=4, unique=True, note="atelier d'entretien : halle à toit en dents de scie, pont roulant, fosse, camion en réparation, magasin grillagé, bureau vitré en mezzanine")
@@ -536,6 +540,7 @@ def gaz_atelier(v, alea, o):
         trou_toit(v, 13, 8, 1.5 + d)
     if d > 1:
         mur_ouvert(v, x0, 1, 18, "west", 5, 5)
+    butin(v, (2, 4), 22)
 
 
 @batiment("gaz_quai", "industrie", (35, 24, 96), niveau=3, zones=("gaz",), cave=16, unique=True,

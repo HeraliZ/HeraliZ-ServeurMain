@@ -11,7 +11,7 @@ import _urbain as U  # noqa: E402
 ID = "marbois"
 VOIES, POSES = U.lire(ID)
 VUES = [["place_du_chene", -1360, "+1.7", -146, 262, 0], ["eglise", -1331, "+1.7", -160, 180, -8], ["auberge", -1318, "+1.7", -158, 275, -2], ["grand_rue_sud", -1399, "+1.7", -40, 180, 2], ["grand_rue_nord", -1371, "+1.7", -326, 0, 2],
-        ["scierie", -1428, "+1.7", -45, 175, -4], ["scierie_dedans", -1440, "+1.7", -68, 250, 0], ["parc_a_grumes", -1404, "+1.7", -50, 88, 3], ["poste_forestier", -1424, "+1.7", -214, 150, -6], ["halte", -1242, "+1.7", -214, 330, 0],
+        ["scierie", -1428, "+1.7", -45, 175, -4], ["scierie_dedans", -1437, "+1.7", -65, 250, 0], ["parc_a_grumes", -1404, "+1.7", -50, 88, 3], ["poste_forestier", -1424, "+1.7", -214, 150, -6], ["halte", -1242, "+1.7", -214, 330, 0],
         ["tour_de_guet", -1424, "+1.7", -222, 60, -8], ["rue_des_sapins", -1312, "+1.7", -251, 92, 2], ["chemin_de_la_cote", -1440, "+1.7", -311, 100, 2], ["survol", -1372, "+34", -112, 165, 28]]
 
 
@@ -52,7 +52,7 @@ def rues(v):
     v.rue("rue_de_la_halte", "rue", [d3, (-1252, -90), (-1282, -100), (-1310, -119), (-1338, -130), ("grand_rue", -1361, -140)], R=26, onde=(1.4, 56))
     v.rue("rue_des_sapins", "rue", [("rue_de_la_halte", -1262, -94), (-1256, -122), (-1246, -148), (-1240, -174), (-1240, -196), (-1246, -220), (-1262, -242), (-1290, -254), (-1322, -252), (-1354, -244), ("grand_rue", -1392, -250)], R=22)
     v.rue("rue_de_la_scierie", "rue", [("grand_rue", -1378, -106), (-1402, -112), (-1428, -108), (-1452, -96), (-1472, -76), c6], R=22)
-    v.rue("cour_de_la_scierie", "chemin", [("grand_rue", -1402, -52), (-1424, -46), (-1450, -47), (-1467, -58), ("rue_de_la_scierie", -1474, -74)], R=14)
+    v.rue("cour_de_la_scierie", "chemin", [("grand_rue", -1402, -52), (-1424, -44), (-1450, -45), (-1468, -57), ("rue_de_la_scierie", -1474, -74)], R=14)
     v.rue("chemin_de_la_cote", "chemin", [("grand_rue", -1370, -312), (-1398, -318), (-1428, -310), (-1458, -314), (-1480, -330)], R=18)
     v.rue("chemin_du_guet", "chemin", [("grand_rue", -1396, -226), (-1420, -222), (-1444, -212), (-1470, -208), (-1492, -186), (-1496, -158), (-1482, -130), (-1462, -112), ("rue_de_la_scierie", -1446, -100)], R=18)
 
@@ -70,7 +70,7 @@ def dessiner():
     v.place("place_du_chene", PLACE, "paves")
     v.tracer()
     # lieux qui font le village
-    v.poser("scierie", -1455, -86, 0, style="rien")
+    v.poser("scierie", -1455, -85, 0, style="rien")
     v.poser("hangar_charpente", -1446, -41, 0, style="rien")
     v.poser("petit_camp_bucherons", -1477, -46, 0, style="rien")
     v.poser("eglise_bois", -1342, -216, 0, style="rien")
@@ -81,6 +81,8 @@ def dessiner():
     v.sur("petit_station_service", "grand_rue", (-1398, -34), "d", retrait=1, style="commerce")
     v.sur("ferme_longere", "rue_des_sapins", (-1300, -254), "d", retrait=3, style="ferme")
     v.sur("petit_belvedere", "chemin_de_la_cote", (-1476, -328), "g", retrait=2, style="rien")
+    # grand sapin mort tombé en travers de la rue des Sapins
+    v.poser("sapin_tombe", -1341, -270, 1, style="rien", verifier=False, y=int(float(v.top[-251 - v.z0, -1335 - v.x0]) + .5) - 1, chevauche=1, route=1)
     for p in (SCIERIE, [(-1350, -220), (-1298, -220), (-1298, -180), (-1350, -180)], [(-1300, -168), (-1270, -168), (-1270, -132), (-1300, -132)]):
         J.reserver(v, J.cases(v, p))
     # maisons
@@ -144,10 +146,10 @@ def dessiner():
         J.objet(v, "c", x, z, n, "south")
     J.tout_amenager(v)
     W.adoucir(v)
-    print(W.allees(v), "allées ajoutées")
+    print(len(W.details(v, J, 0)), "maisons avec leur détail à elles ;", W.allees(v), "allées ajoutées")
     n = W.bosquets(v, J, [("sapin", 9), ("chene", 1)])
     v.cloturer(lambda b: dict(b["clot"], rue=b["clot"]["rue"] and {"haie": "cloture_bois", "haie_claire": "cloture_bois", "mur_grille": "muret_mousse", "muret_beton": "muret_mousse", "palissade": "cloture_bois"}.get(b["clot"]["rue"], b["clot"]["rue"]),
-                              cote=None if b["n"] % 3 else "haie_sombre", fond=None) if b.get("clot") and b["style"] == "chalet" else b.get("clot"))
+                              cote=None if b["n"] % 3 else "cloture_bois", fond=None) if b.get("clot") and b["style"] == "chalet" else b.get("clot"))
     J.poteaux(v)
     J.breches(v)
     J.signalisation(v, feux=False, bus=1)
@@ -156,6 +158,7 @@ def dessiner():
     J.trottoirs(v)
     J.garees(v, part=.2)
     J.scenes_de_rue(v, 2)
+    W.arbres_modeles(v)
     v.sauver()
     print(n, "arbres ajoutés")
     return v

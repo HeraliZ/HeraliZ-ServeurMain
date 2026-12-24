@@ -374,9 +374,8 @@ def petit_cabine(v, alea, o):
     v.entree(5, 8)
 
 
-@batiment("petit_passage_niveau", "petit", (25, 13, 25), niveau=1, zones=R_, cave=3, note="ancien passage à niveau : maison du garde, barrières levées, rails qui se perdent dans l'herbe")
-def petit_passage_niveau(v, alea, o):
-    v.notes["axe_rail"], v.notes["axe_route_x"] = 19, 18
+def _maison_garde(v, alea, o):
+    """Maison du garde-barrière : cuisine et registre des trains en bas, chambre sous le toit."""
     mur, toit = choix(v, o, "mur", ["brown_concrete", "gray_terracotta", "white_concrete"]), choix(v, o, "toit", ["deepslate_tile", "d:tuile_brune"])
     # maison du garde : cuisine en bas, chambre sous le toit
     x0, x1, z0, z1 = 2, 10, 2, 9
@@ -399,6 +398,12 @@ def petit_passage_niveau(v, alea, o):
     v.pose(7, 3, 6, "lantern[hanging=true]"); v.pose(6, 7, 6, "lantern[hanging=true]") if False else None
     v.boite(x1 + 1, 0, 7, x1 + 1, 9, 7, "stone_bricks"); v.pose(x1 + 1, 10, 7, "stone_brick_wall")
     muret(v, [(1, 11), (3, 11)], "granite", "granite_slab", 1, 0); muret(v, [(7, 11), (11, 11)], "granite", "granite_slab", 1, .1); v.meuble(8, 1, 10, "corde_linge", "south") if False else None
+
+
+@batiment("petit_passage_niveau", "petit", (25, 13, 25), niveau=1, zones=R_, cave=3, note="ancien passage à niveau : maison du garde, barrières levées, rails qui se perdent dans l'herbe")
+def petit_passage_niveau(v, alea, o):
+    v.notes["axe_rail"], v.notes["axe_route_x"] = 19, 18
+    _maison_garde(v, alea, o)
     # la voie : ballast, traverses, rails de fer ; la route passe en travers (x = 15 à 21)
     n = champ(v, ech=3)
     for x in range(v.l):
@@ -425,6 +430,16 @@ def petit_passage_niveau(v, alea, o):
     surprise(v, o, [(3, 1, 8, "t3_caisse_cartouches", "north"), (8, 5, 3, "t3_sac_carabine", "south"), (9, 5, 3, "t4_cantine", "south")], 1)
     chemin(v, [(5, 10), (6, 13), (12, 14), (16, 12)], "gravel", 1.5)
     fondations(v, "stone_bricks"); herbes(v, 18, ("grass", "grass", "fern"), (0, 0, 13, 24))
+
+
+@batiment("petit_garde_barriere", "petit", (14, 13, 14), niveau=1, zones=R_, cave=3, note="maison de garde-barrière en service : registre des trains, potager, brouette ; à côté d'un vrai passage à niveau")
+def petit_garde_barriere(v, alea, o):
+    _maison_garde(v, alea, o)
+    v.conteneur(12, 1, 11, "t1_bac_roulant", "west"); v.conteneur(2, 1, 12, "t2_brouette", "south") if False else v.conteneur(9, 1, 12, "t2_outils_jardin", "north")
+    v.pose(12, 1, 9, "d:signal_ferroviaire[facing=south]") if "heraliz_decors:signal_ferroviaire" in B.DEFS else None
+    surprise(v, o, [(3, 1, 8, "t3_caisse_cartouches", "north"), (8, 5, 3, "t3_sac_carabine", "south"), (9, 5, 3, "t3_malle_balisage", "south")], 1)
+    chemin(v, [(5, 10), (6, 13)], "gravel", 1.5)
+    fondations(v, "stone_bricks"); herbes(v, 10, ("grass", "grass", "fern"))
 
 
 @batiment("petit_tunnel", "petit", (25, 15, 25), niveau=2, zones=R_, cave=3, note="tunnel routier effondré : voitures prises au piège, campement près de l'entrée")

@@ -59,7 +59,6 @@ def station_service(v, alea, o):
         for z in (oz + 20, oz + 23):
             for k, q in ((1, "bas"), (2, "haut")):
                 v.pose(x, k, z, "d:pompe_essence[facing=east,partie=%s]" % q)
-        v.pose(x, 1, oz + 19, "l:t1_poubelle_metal[facing=south]") if False else None
         v.pose(x, 5, oz + 21, "c:neon_plafond[facing=north,lit=%s]" % ("true" if x < ox + 10 else "false"))
     v.conteneur(ox + 6, 1, oz + 21, "t1_poubelle_metal", "west")
     v.conteneur(ox + 19, 1, oz + 26, "t3_jerricans_essence", "south")
@@ -145,7 +144,6 @@ def garage(v, alea, o):
     for z in range(0, 16):
         for x in range(0, 32):
             v.pose(ox + x, 6, oz + z, "d:tole_grise" if (x % 8) not in (3, 4) or z in (0, 1, 14, 15) else "glass")
-    b.terrasse({**N, "y": 6}, 6, "d:tole_grise", 0, P["dalle"], P["cadre"], corniche=False) if False else None
     v.toit_pentes(ox - 1, oz - 1, ox + 32, oz + 16, 7, "d:tole_grise_escalier", "x", P["mur"], debord=1, faitage="d:tole_grise", pente=0.5)
     # ponts élévateurs et voitures, fosse
     for x, car, h in ((3, "vehicules_voiture_civile_1_rouge", 1), (18, "vehicules_camionnette_verte", 1)):
@@ -171,7 +169,6 @@ def garage(v, alea, o):
                 v.pose(ox + a, y, oz + 15, "diamond_block")
     v.boite(ox + 1, 0, oz + 17, ox + 21, 0, oz + 21, "black_wool")
     v.boite(ox + 22, 0, oz + 17, ox + 31, 0, oz + 18, "smooth_stone")
-    v.conteneur(ox + 26, 1, oz + 20, "vehicules_moto", "east") if False else None
     v.conteneur(ox + 21, 1, oz + 18, "t1_pneus", "south")
     v.conteneur(ox + 1, 1, oz + 18, "t1_benne", "south")
     b.enseigne("GARAGE", 3, 9, 17, "snow_block", ("blue_wool", "red_concrete", "d:mur_prison_bas")[int(alea.integers(3))]) if v.h > 15 else None

@@ -5,14 +5,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _desert as D  # noqa: E402
 from _desert import BLANC, BRIQUE, JARRE, JARRE_M, JARRE_P, LAMPE, SABLE, Etage  # noqa: E402
 from _degats import incendie, mur_ouvert, trou_toit  # noqa: E402
-from registre import batiment  # noqa: E402
+from _desert import batiment  # noqa: E402
 
 Z = ("mirage",)
 PS, DAL = "d:pierre_sable", "d:pierre_sable_dalle[type=bottom]"
 
 
 # ======================================================================================================================= grande tour de guet
-@batiment("desert_tour_guet", "desert", (17, 40, 19), niveau=3, zones=Z, cave=5, variantes=1, unique=True, note="grande tour de guet de 36 blocs : base talutée, six niveaux, escalier dans l'épaisseur, plate-forme à mâchicoulis, feu de signal")
+@batiment("desert_tour_guet", "desert", (17, 40, 19), niveau=3, mini=10, zones=Z, cave=5, variantes=1, unique=True, note="grande tour de guet de 36 blocs : base talutée, six niveaux, escalier dans l'épaisseur, plate-forme à mâchicoulis, feu de signal")
 def desert_tour_guet(v, alea, o):
     m = BRIQUE
     X0, Z0 = 2, 2
@@ -80,7 +80,7 @@ def desert_tour_guet(v, alea, o):
     # meubles
     f = [(1, [("c", 11, 4, "t2_tonneau", "south"), ("m", 9, 3, "etagere_archives_vide", "south"), ("b", 12, 12, "barrel[facing=up]"), ("m", 6, 12, "sacs_sable", "north"), ("c", 12, 8, "t3_boucliers", "west")]),
          (6, [("m", 5, 8, "lit_superpose_bois", "south"), ("m", 11, 7, "table_cuisine", "south"), ("c", 12, 12, "t4_cantine", "north"), ("m", 4, 12, "casier_militaire", "east")]),
-         (11, [("m", 5, 5, "etagere_archives", "south"), ("c", 3, 7, "t3_caisse_cartouches", "east"), ("m", 6, 10, "table_renversee", "south"), ("b", 4, 12, "d:jarre[taille=grand]")]),
+         (11, [("m", 4, 4, "etagere_militaire", "south"), ("c", 3, 7, "t3_caisse_cartouches", "east"), ("m", 6, 10, "table_renversee", "south"), ("b", 4, 12, "d:jarre[taille=grand]")]),
          (16, [("m", 5, 4, "lit_defait", "south"), ("m", 9, 4, "ratelier_vide", "south"), ("c", 4, 9, "t3_sac_carabine", "east")]),
          (21, [("m", 7, 5, "table_tactique", "south"), ("c", 11, 6, "t4_poste_radio", "west"), ("m", 10, 11, "chaise_bois_renversee", "north")]),
          (27, [("m", 10, 9, "banquette_orientale", "west"), ("c", 11, 11, "t4_caisse_fumigenes", "north")])]
@@ -101,7 +101,7 @@ def desert_tour_guet(v, alea, o):
 
 
 # ======================================================================================================================= dispensaire
-@batiment("desert_dispensaire", "public", (29, 11, 26), niveau=3, zones=Z, cave=3, variantes=2, note="dispensaire : galerie d'attente, accueil, deux consultations, salle de six lits, pharmacie, garage de l'ambulance")
+@batiment("desert_dispensaire", "public", (29, 11, 26), niveau=3, mini=21, zones=Z, cave=3, variantes=2, note="dispensaire : galerie d'attente, accueil, deux consultations, salle de six lits, pharmacie, garage de l'ambulance")
 def desert_dispensaire(v, alea, o):
     m = BLANC
     v.boite(1, -3, 1, 27, -1, 20, PS)
@@ -109,12 +109,12 @@ def desert_dispensaire(v, alea, o):
            "L": LAMPE, "P": ("bloc_mur", "d:enduit_blanc", 1, 3), "J": JARRE}
     Etage(v, 1, 1, 0, 4, """
 ####M####M####M##K##M##K###
-#ab.%ab..ac...%5.6%7..%b.b#
-#..c%..c......%...%...%..o#
+#ab.%ab..ac...%=.6%7..%b.b#
+#..c%..c......%..9%...%..o#
 #.............d...%.8.%...#
 #...l......l..%...%...%...#
-#..c%..c......%9..%q..%.rs#
-#ab.%ab..ab..e%..f%..x%..u#
+#..c%..c......%.T.%q..%.rs#
+#ab.%ab..ab..e%..*%..x%..u#
 #%%%%%%%%%d%%%%%d%%%d%%%d%#
 #.........................#
 W....l........l......l....V
@@ -129,8 +129,8 @@ W....l........l......l....V
 ,,,,,,,,,,,,,,,,,,,~~~~~~~~
 PAAPAAPAAPAAPAAPAAP~~~~~~~~
 """, dict(com, **{
-        "a": ("m", "lit_hopital", "south") if False else ("m", "table_chevet", "south"), "b": ("m", "pied_perfusion", "south"), "c": ("m", "moniteur_medical", "south"), "e": ("c", "t3_sac_secours", "west"), "5": ("m", "armoire_pharmacie", "south"),
-        "6": ("m", "armoire_pharmacie", "south"), "9": ("c", "soins2_loot_medical_3", "east"), "f": ("c", "t2_trousse_secours", "west"), "7": ("m", "paillasse_labo", "south"), "8": ("m", "tabouret_bar", "south"), "q": ("c", "soins1_loot_medical_1", "east"),
+        "a": ("m", "lit_hopital", "south") if False else ("m", "table_chevet", "south"), "b": ("m", "pied_perfusion", "south"), "c": ("m", "moniteur_medical", "south"), "e": ("c", "t3_sac_secours", "west"), "=": ("c", "soins3_etagere_medicale", "south"), "T": ("c", "soins2_etagere_medicale_tombee", "south"), "*": ("c", "soins1_cartons_medicaux_eventres", "west"),
+        "6": ("m", "armoire_pharmacie", "south"), "9": ("c", "soins2_loot_medical_3", "west"), "7": ("m", "paillasse_labo", "south"), "8": ("m", "tabouret_bar", "south"), "q": ("c", "soins1_loot_medical_1", "east"),
         "x": ("m", "refrigerateur", "west"), "o": ("m", "toilettes", "west"), "r": ("m", "lavabo_colonne", "north"), "s": ("m", "douche", "north"), "u": ("c", "t1_chariot_menage", "north"),
         "1": ("m", "armoire_pharmacie", "south"), "2": ("m", "lit_hopital", "south") if False else ("m", "pied_perfusion", "south"), "3": ("c", "t3_trousse_soins", "south"), "4": ("m", "bureau_travail", "south"), "y": ("m", "classeur_metal", "north"),
         "z": ("c", "t1_classeur_metal", "north"), "t": ("m", "chaise_bureau", "north"), "C": ("m", "comptoir_accueil", "south"), "h": ("m", "chaise_bureau_renversee", "south"), "H": ("bloc_mur", "d:tole_blanche", 4, 4),
@@ -144,6 +144,8 @@ PAAPAAPAAPAAPAAPAAP~~~~~~~~
         v.meuble(x, 1, 9, "banc_eglise", "south") if v.libre(x, 1, 9) and v.libre(x + 1, 1, 9) else None
     v.meuble(12, 1, 11, "fauteuil_roulant", "north") if v.libre(12, 1, 11) else None
     v.pose(18, 1, 9, "d:jonchee[taille=grand]")
+    v.meuble(23, 1, 13, "etagere_medicale", "south"); v.meuble(20, 1, 15, "cartons_medicaux_eventres", "east"); v.meuble(21, 1, 17, "chariot_linge", "north")
+    v.meuble(14, 1, 17, "banc_eglise", "north") if v.libre(14, 1, 17) and v.libre(15, 1, 17) and v.libre(14, 1, 18) else None
     # toit, galerie d'entrée, croix blanche sur fond vert
     v.boite(1, 6, 1, 27, 6, 18, m.mur); v.boite(1, 5, 19, 19, 5, 20, m.mur)
     D.parapet(v, 1, 1, 27, 18, 7, m, "chaperon")
@@ -218,7 +220,7 @@ def desert_grenier(v, alea, o):
         q = 8 if xp == 7 else 21
         if v.nom_de(q, 1, 3).startswith("heraliz_decors") or v.nom_de(q, 1, 3).startswith("minecraft:hay") or v.nom_de(q, 1, 3).startswith("minecraft:barrel"):
             v.vide(q, 1, 3, q, 2, 3)
-        v.conteneur(x0 + 1, 1, 2, "t2_etagere_conserves" if x0 == 1 else "t3_sacs_appats", "south"); v.pose(x0 + 3, 1, 2, "d:jarre[taille=grand]"); v.pose(x0 + 1, 1, 5, "barrel[facing=up]"); v.pose(x0 + 3, 3, 3, "d:lanterne_orientale[pose=plafond]")
+        v.conteneur(x0 + 1, 1, 2, "nourriture3_etagere_conserves" if x0 == 1 else "nourriture2_etagere_conserves_penchee", "south"); v.conteneur(x0 + 4, 1, 2, "t3_sacs_appats" if x0 == 1 else "t2_sacs_grain", "south"); v.meuble(x0 + 2 if x0 == 1 else x0 + 3, 1, 5, "etagere_conserves_tombee" if x0 == 1 else "sacs_epices", "south"); v.pose(x0 + 3, 3, 3, "d:lanterne_orientale[pose=plafond]")
     # corniches de bois portées par des bouts de poutres
     for y in (4, 8):
         v.boite(7, y, 7, 23, y, 7, "d:bois_palmier_dalle[type=top]")
@@ -253,7 +255,7 @@ def desert_grenier(v, alea, o):
 
 
 # ======================================================================================================================= école
-@batiment("desert_ecole", "public", (33, 10, 28), niveau=2, zones=Z, cave=3, variantes=2, note="petite école : galerie d'arcades, deux classes, bureau du directeur, réfectoire, cour avec figuier et panier de basket")
+@batiment("desert_ecole", "public", (33, 10, 28), niveau=1, mini=17, zones=Z, cave=3, variantes=2, note="petite école : galerie d'arcades, deux classes, bureau du directeur, réfectoire, cour avec figuier et panier de basket")
 def desert_ecole(v, alea, o):
     m = SABLE
     v.boite(1, -3, 1, 31, -1, 15, PS)
@@ -261,11 +263,11 @@ def desert_ecole(v, alea, o):
            "e": ("m", "pupitre_ecole", "south"), "c": ("m", "chaise_ecole", "north")}
     Etage(v, 1, 1, 0, 4, """
 ###M###M###M#####M###M###M##K##
-#T..........#T..........%1.2..#
-#...b...h...#...b.......%....7#
-#.....l..l..#....l...l..%.3...#
-#.e.e.e.e.e.#.e.e.e.e.e.%..4..#
-#.c.c.c.c.c.#.c.c...c.c.%.....#
+#T..........#T..........%1.2.7#
+#...b...h...#...b.......%.....#
+#.....l..l..#....l...l..%3...4#
+#.e.e.e.e.e.#.e.e.e.e.e.%..E..#
+#.c.c.c.c.c.#.c.c...c.c.%....+#
 #...........#...........%5..6.#
 #.e.e.e.e.e.#.e.e.x.e.e.#%%d%%#
 #.c.c.c.c.c.#.c.c...c.c.#a....#
@@ -276,7 +278,7 @@ def desert_ecole(v, alea, o):
 PAAPAAPAAPAAPAAPAAPAAPAA#######
 """, dict(com, **{
         "T": ("b", "d:tableau_ecole[facing=south]"), "b": ("m", "bureau_travail", "south"), "h": ("m", "chaise_bois", "south"), "x": ("m", "table_renversee", "south"), "g": ("c", "t1_cartable", "north"), "i": ("c", "t1_bibliotheque", "north"),
-        "1": ("m", "bureau_metal", "south"), "2": ("c", "t1_classeur_metal", "south"), "3": ("m", "chaise_bureau_renversee", "south"), "4": ("m", "cartons_archives", "south"), "5": ("m", "bibliotheque", "north"), "6": ("c", "t1_coffre_jouets", "north"),
+        "1": ("m", "bureau_metal", "south"), "2": ("c", "t1_classeur_metal", "south"), "3": ("m", "chaise_bureau_renversee", "south"), "4": ("m", "cartons_archives", "west"), "E": ("c", "t2_etagere_archives_tombee", "south"), "+": ("m", "papiers_au_sol", "south"), "5": ("m", "bibliotheque", "north"), "6": ("c", "t1_coffre_jouets", "north"),
         "7": ("m", "classeur_ouvert", "west"), "a": ("m", "table_cuisine", "south"), "k": ("c", "t2_buffet", "west"),
     }), mur=m.mur, sols=("d:carreaux_terre_cuite", "d:dallage_sable"), plafond="d:bois_palmier")
     for x in (4, 7, 17, 20):
@@ -289,6 +291,11 @@ PAAPAAPAAPAAPAAPAAPAAPAA#######
             D.bout(v, x, 5, 15, "south")
     # cour de récréation : murs bas, figuier, bancs, panier de basket
     v.boite(1, 0, 15, 31, 0, 26, "d:sable_tasse"); v.vide(1, 1, 15, 31, 5, 26)
+    v.boite(1, 6, 14, 31, 6, 14, "d:pierre_sable_frise")
+    for x in range(2, 31, 2):
+        D.bout(v, x, 5, 15, "south")
+    for x in (6, 12, 18):
+        D.fenetre(v, x, 4, 14, "south", "claustra", 1) if v.nom_de(x, 4, 14).endswith("enduit_sable") and v.libre(x, 4, 13) else None
     v.boite(1, 0, 15, 31, 0, 15, "d:dallage_sable")
     for x in list(range(1, 14)) + list(range(18, 32)):
         v.boite(x, 1, 26, x, 2, 26, m.mur); v.pose(x, 3, 26, m.dalle + "[type=bottom]")

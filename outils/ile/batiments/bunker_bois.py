@@ -584,7 +584,7 @@ def m_garde(v, S):
         s.adosse("e", z, "casier_militaire")
     s.adosse("e", 4, "ratelier_vide")
     s.adosse("e", 5, "ratelier_vide")
-    s.adosse("e", 7, "t6_armoire_cles")
+    s.adosse("e", 7, "t5_casier_militaire_ouvert")
     s.adosse("n", 3, "t4_gilets_pare_balles")
     s.adosse("n", 1, "d:lit_camp_militaire", recul=1)
     s.adosse("n", 8, "tableau_liege", haut=2)
@@ -697,7 +697,7 @@ def m_soins(v, S):
     s.a(1, 3, "pied_perfusion", "south")
     s.a(3, 5, "d:tache_sang[forme=grande_flaque,pose=sol]", "south")
     s.adosse("o", 1, "armoire_pharmacie")
-    s.adosse("o", 7, "t6_chariot_urgence")
+    s.adosse("o", 7, "soins5_armoire_pharmacie")
     s.adosse("n", 1, "paillasse_labo")
     s.adosse("n", 3, "paillasse_labo_cassee")
     s.adosse("s", 2, "lit_hopital")
@@ -797,7 +797,7 @@ def m_filtres(v, S):
 def m_labo(v, S):
     """Laboratoire d'analyse : trois paillasses dos à dos sous les tubes, étagères de flacons dont une couchée, cuve à spécimen, verrerie brisée."""
     s = S["labo"]
-    for z, n, f in ((3, "paillasse_labo", "north"), (4, "paillasse_labo", "south"), (6, "t6_paillasse_labo_cassee", "north"), (7, "paillasse_labo", "south")):
+    for z, n, f in ((3, "paillasse_labo", "north"), (4, "paillasse_labo", "south"), (6, "t5_paillasse_labo_cassee", "north"), (7, "paillasse_labo", "south")):
         s.a(3, z, n, f)
         s.a(5, z, "paillasse_labo" if z != 7 else "paillasse_labo_cassee", f)
     for x in range(3, 7):                                                        # étagère haute au-dessus de la paillasse
@@ -808,7 +808,7 @@ def m_labo(v, S):
     s.adosse("n", 0, "etagere_labo")
     s.adosse("n", 2, "t6_etagere_labo_penchee")
     s.adosse("n", 5, "etagere_labo")
-    s.adosse("n", 8, "t6_frigo_labo")
+    s.adosse("n", 8, "soins5_armoire_pharmacie")
     s.adosse("n", 9, "t6_dewar_azote")
     s.adosse("n", 11, "d:cuve_specimen[cassee=true]")
     s.adosse("e", 2, "d:cuve_specimen")
@@ -864,7 +864,7 @@ def m_armurerie(v, S):
     s.a(9, 7, "casier_militaire_tombe", "west")
     # mur est : casiers, armoires à fusils
     s.rang("e", 0, ["casier_militaire", "casier_militaire", "t5_casier_militaire_ouvert", "casier_militaire", "armoire_fusils_ouverte", "t5_armoire_fusils_ouverte", "armoire_fusils_ouverte", None,
-                    "t6_ratelier_mural", None, "casier_militaire", "casier_militaire_ouvert"])
+                    "munitions5_etagere_militaire", None, "casier_militaire", "casier_militaire_ouvert"])
     s.adosse("n", 4, "ratelier_vide")
     s.adosse("n", 5, "ratelier_vide")
     s.adosse("n", 8, "t5_caisse_lance_roquettes")
@@ -971,10 +971,10 @@ def m_serveurs(v, S):
     s.a(8, 20, "d:gravats[taille=moyen]")
     s.a(10, 17, "d:gravats[taille=petit]")
     # contre les murs : le butin et le matériel de maintenance
-    s.adosse("e", 4, "t6_baie_serveurs_ouverte")
-    s.adosse("e", 7, "t6_baie_serveurs")
+    s.adosse("e", 4, "t5_baie_serveurs_ouverte")
+    s.adosse("e", 7, "t5_baie_serveurs_ouverte")
     s.adosse("o", 5, "t5_baie_serveurs_ouverte")
-    s.adosse("n", 6, "t6_terminal_biometrique")
+    s.adosse("n", 6, "t5_classeur_metal")
     s.adosse("e", 13, "armoire_electrique")
     s.adosse("e", 14, "armoire_electrique_ouverte")
     s.adosse("e", 15, "armoire_electrique")
@@ -1056,7 +1056,7 @@ def m_archives(v, S):
     for x, z, n, f in ((6, 3, "papiers_au_sol", "south"), (5, 6, "cartons_eventres", "east"), (7, 9, "papiers_au_sol", "east"), (6, 11, "papiers_au_sol", "west"), (10, 6, "papiers_au_sol", "south"),
                        (2, 5, "papiers_au_sol", "east"), (7, 5, "t4_cartons_archives", "south"), (1, 12, "cartons_archives", "south"), (11, 8, "cartons_eventres", "north")):
         s.a(x, z, n, f)
-    s.adosse("s", 0, "t6_coffre_code")
+    s.adosse("s", 0, "t5_cartons_archives")
     s.adosse("s", 6, "bureau_metal")
     s.adosse("s", 9, "cartons_archives")
     s.adosse("s", 10, "cartons_archives")
@@ -1182,7 +1182,7 @@ def m_bureaux(v, S):
     s.adosse("n", 10, "canape_use")
     s.adosse("n", 3, "d:carte_murale_tactique", haut=2)
     s.adosse("n", 4, "d:carte_murale_tactique", haut=2)
-    s.adosse("s", 6, "t6_valise_diplomatique")
+    s.adosse("s", 6, "t5_cartons_archives")
     s.a(5, 3, "papiers_au_sol", "south")
     grille(s, 3, 1, "EAE")
     # le bureau mis à sac
@@ -1230,7 +1230,7 @@ def m_conference(v, S):
     s.adosse("o", 1, "classeur_metal")
     s.adosse("o", 9, "meuble_tele")
     s.adosse("e", 2, "fontaine_eau")
-    s.adosse("e", 4, "t6_valise_drone")
+    s.adosse("e", 4, "t5_caisse_mortier")
     s.adosse("e", 7, "table_basse")
     s.adosse("e", 13, "cartons_archives")
     s.a(2, 2, "papiers_au_sol", "south")
@@ -1305,8 +1305,8 @@ def m_transmissions(v, S):
     s.adosse("n", 1, "classeur_metal")
     s.adosse("n", 3, "d:carte_murale_tactique", haut=2)
     s.adosse("n", 6, "t6_coffres_banque")
-    s.adosse("n", 7, "t6_armoire_forte")
-    s.adosse("o", 7, "t6_etagere_archives")
+    s.adosse("n", 7, "t5_armoire_armes")
+    s.adosse("o", 7, "t5_etagere_archives")
     s.a(2, 7, "t1_fut_brule", "south")                                           # dossiers brûlés dans un fût avant de partir
     s.a(3, 7, "papiers_au_sol", "south")
     s.a(2, 8, "papiers_au_sol", "east")

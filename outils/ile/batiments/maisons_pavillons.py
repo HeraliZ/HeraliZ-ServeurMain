@@ -235,7 +235,7 @@ def villa_tour(v, alea, o):
 
 @maison("maison_bois_galerie", "maison", (17, 16, 17), niveau=1, zones=("clairval", "marbois", "belcourt"), cave=3, note="maison en bardage à galerie couverte, étage sous le toit, 2 chambres")
 def maison_bois_galerie(v, alea, o):
-    mur, toit = choix(alea, o, "palette", [("d:bardage_gris", TUILE_BRUNE), ("d:bardage_rouge", ARGENT), ("d:bardage_blanc", TUILE_GRISE)])
+    mur, toit = choix(alea, o, "palette", [("d:bardage_gris", TUILE_BRUNE), ("d:bardage_blanc", ARDOISE), ("d:bardage_blanc", TUILE_GRISE)])
     p = Pal(mur, "d:pierre_seche", None, toit, None, "dark_oak_door", chainage=False, cloison="d:lambris_blanc", plancher="oak_planks")
     pp = papiers(alea, 3, 2)
     rdc = Etage(v, 2, 2, 0, [

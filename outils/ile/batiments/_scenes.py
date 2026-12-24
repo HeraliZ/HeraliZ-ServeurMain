@@ -38,6 +38,7 @@ for _p, _n in _F:
 RATES = []                                                               # poses refusées par le volume : il ne doit jamais y en avoir (vérifié par essai())
 PLATS = {"papiers_au_sol", "cables_au_sol", "tapis_salon", "tache_sang", "matelas_brule"}                    # on marche dessus
 
+# t4_caisse_medicale et t4_sac_infirmier portent une croix rouge sur fond blanc (emblème protégé) : jamais posés ici.
 # thème : près de ce qui est tombé, coins et bouts de rangées, poste de travail, ce qui traîne, {niveau: nos conteneurs d'avant}
 THEMES = {
     "archives": (("cartons_eventres",), ("cartons_archives", "cartons_eventres", "classeur_ouvert", "cartons_archives", "classeur_metal"), ("bureau_metal", "chaise_bureau"), "papiers_au_sol",
@@ -47,17 +48,17 @@ THEMES = {
                   {3: ("t3_caisse_cartouches", "t3_sac_tactique"), 4: ("t4_caisse_munitions_bois", "t4_cantine", "t4_cantine_ouverte", "t4_caisses_munitions", "t4_gilets_pare_balles", "t4_sac_marin", "t4_caisse_grenades"),
                    5: ("t5_caisse_optiques", "t5_caisse_munitions_lourdes", "t5_caisse_transmissions", "t5_cantine_onu"), 6: ("t6_conteneur_securise", "t6_caisse_prototype")}),
     "medicale": (("cartons_medicaux_eventres",), ("cartons_medicaux_eventres", "armoire_pharmacie", "pied_perfusion", "cartons_archives"), ("bureau_travail", "chaise_bureau"), "papiers_au_sol",
-                 {2: ("t2_trousse_secours",), 3: ("t3_trousse_soins", "t3_sac_secours"), 4: ("t4_caisse_medicale", "t4_sac_infirmier"), 5: ("t5_caisse_medicale_onu", "t5_glaciere_vaccins"),
+                 {2: ("t2_trousse_secours",), 3: ("t3_trousse_soins", "t3_sac_secours"), 5: ("t5_caisse_medicale_onu", "t5_glaciere_vaccins"),
                   6: ("t6_chariot_urgence", "t6_frigo_labo")}),
-    "garage": (("cartons_eventres",), ("touret_cable", "cartons_archives", "t:pneu"), ("etabli_outils", None), "tas_fer[taille=petit]",
+    "garage": (("cartons_eventres",), ("touret_cable", "cartons_archives", "t:pneu"), ("etabli_outils", None), "jonchee[taille=petit]",
                {1: ("t1_pneus", "t1_jerricans", "t1_pots_peinture"), 2: ("t2_caisse_outils", "t2_servante", "t2_bac_rangement"), 3: ("t3_jerricans_essence", "t3_motopompe"), 4: ("t4_jerricans",)}),
     "conserves": (("cartons_eventres",), ("cartons_archives", "cartons_eventres"), (None, None), "jonchee[taille=petit]",
                   {1: ("t1_caisses_biere", "t1_cagettes_marche"), 2: ("t2_sacs_grain", "t2_caisses_pommes", "t2_caisse_lait", "t2_caisse_bouteilles"), 3: ("t3_glaciere_gibier",), 4: ("t4_rations", "t4_caisse_conserves")}),
     "labo": (("cartons_medicaux_eventres",), ("armoire_pharmacie", "cartons_archives"), ("paillasse_labo", "tabouret_bar"), "papiers_au_sol",
-             {4: ("t4_caisse_medicale",), 5: ("t5_glaciere_vaccins", "t5_kit_decontamination"), 6: ("t6_caisse_labo", "t6_frigo_labo", "t6_fut_biologique", "t6_dewar_azote", "t6_capsule_echantillons")}),
+             {5: ("t5_glaciere_vaccins", "t5_kit_decontamination"), 6: ("t6_caisse_labo", "t6_frigo_labo", "t6_fut_biologique", "t6_dewar_azote", "t6_capsule_echantillons")}),
     "scelles": (("caisse_scelles_ouverte", "cartons_eventres"), ("cartons_archives", "caisse_scelles_ouverte", "armoire_fusils_ouverte"), ("bureau_travail", "chaise_bureau"), "papiers_au_sol",
                 {2: ("t2_bac_rangement",), 3: ("t3_caisse_preuves", "t3_cage_scelles", "t3_sac_saisie", "t3_casier_police"), 4: ("t4_gilets_pare_balles",), 6: ("t6_caisse_scellee", "t6_armoire_cles")}),
-    "atelier": (("cartons_eventres",), ("touret_cable", "cartons_archives", "pompe_industrielle"), ("etabli_outils", None), "tas_fer[taille=petit]",
+    "atelier": (("cartons_eventres",), ("touret_cable", "cartons_archives", "pompe_industrielle"), ("etabli_outils", None), "cables_au_sol",
                 {1: ("t1_jerricans",), 2: ("t2_servante", "t2_caisse_outils"), 3: ("t3_motopompe", "t3_jerricans_essence"), 4: ("t4_bobine_cable", "t4_caisse_genie"), 5: ("t5_bloc_batteries",)}),
     "polaire": (("cartons_eventres",), ("caisse_materiel_polaire", "cartons_archives"), ("table_tactique", None), "jonchee[taille=petit]",
                 {4: ("t4_jerricans", "t4_paquetage_tente", "t4_norvegiens_cuisine", "t4_caisse_lampes"), 5: ("t5_bloc_batteries", "t5_caisse_transmissions"), 6: ("t6_station_satellite", "t6_caisse_prototype")}),
@@ -134,7 +135,7 @@ class Salle:
         s.otes = _vider(v, s.x, s.y, s.z, s.l, s.p) if vider else 0
         s.vide, s.dur = [0] * 4, [0] * 4
         s.vitre = s.appui = s.dedans = s.reserve = s.acces = s.portes = 0
-        libre, marches, tour, large = 0, 0, [], 0
+        libre, marches, montee, tour = 0, 0, 0, []
         for k in range(-1, s.p + 1):
             for i in range(-1, s.l + 1):
                 b, X, Z = s.bit(i, k), s.x + i, s.z + k
@@ -154,6 +155,8 @@ class Salle:
                     s.dedans |= b
                     if _corps(bas) == 1 and B.base(bas).split(":")[0] != "heraliz_loot" and "case=" not in B.NOMS[bas] or bas == 0 and s.y <= 1:
                         s.appui |= b
+                    if dans and bas < 2 and not (bas == 0 and s.y <= 1) and _corps(v.lire(X, s.y - 2, Z)) in (1, 2):
+                        montee |= b                                      # trou dans le plancher par où l'on monte : l'escalier du dessous arrive à côté
                     if passe and (_corps(bas) in (1, 2, 3, 4) or c[0] in (2, 3) or bas == 0 and s.y <= 1):
                         libre |= b
                         if c[0] in (2, 3) or _corps(bas) in (2, 3):
@@ -177,6 +180,10 @@ class Salle:
             s.reserve |= marches
             for f in FACES:
                 s.reserve |= s.vers(marches, f)
+        for f in FACES if montee else ():
+            a = s.vers(montee, f) & libre
+            s.acces |= a
+            s.reserve |= a | s.vers(a, f) & libre
         s.zones, reste = [], libre                                       # morceaux où l'on marche : ceux qui ont une entrée, sinon le plus grand
         while reste:
             f = s.flot(reste, reste & -reste)
@@ -235,7 +242,7 @@ class Salle:
                     m[q[1]] |= s.bit(q[0] - x0, q[2] - z0)
             n = nom.split("[")[0]
             r = s.ref[(nom, face)] = (m, max(q[0] for q in c) - x0 + 1, max(q[2] for q in c) - z0 + 1, max(q[1] for q in c) + 1, s.vers(m[0], face) & ~m[0], s.vers(m[0], OPP[face]) & ~m[0], -x0, -z0,
-                                      n in PLATS or n in SANS_CORPS or n == "tas_fer" and False)
+                                      n in PLATS or n in SANS_CORPS)
         return r
 
 
@@ -562,7 +569,7 @@ def _abimer(P, alea, desordre, penche, tombe, eligible, plus=False):
     for o in sorted([o for o in P.o if eligible(o) and o not in garde and o.role != "penche"], key=lambda o: -_vu(S, o) - float(alea.random()) * 1.5):
         if len(tom) >= nt:
             break
-        if not tombe(o.nom):
+        if not tombe(o.nom) or any(_dist(S, o, _centre(q, S)) < 4 for q in tom):
             continue
         avant = P.copie()
         P.retire(o)
@@ -722,7 +729,9 @@ def _rayons(S, alea, themes, niveau, butin, desordre, poste, dense, ilots=True, 
     for q in tom + pen[:1]:
         P.traine(t0[3], 3 if q in tom else 1, _centre(q, S), 2)
     if desordre > 1 and S.surface > 30:
-        P.traine(t0[3], 2, S.entree, 4)
+        P.traine(t0[3], 1 if t0[3] == "cables_au_sol" else 2, S.entree, 4)
+        if themes[0] in ("garage", "atelier") and tom:
+            P.coin(["tas_fer[taille=petit]"], pres=_centre(tom[0], S), rayon=4, devant=None)
     _butin(P, alea, niveau, butin)
     return P
 
@@ -763,7 +772,7 @@ def bureau(v, x, y, z, l, p, niveau=2, style="civil", butin=None, desordre=2, la
     """Bureaux avec leur chaise, classeurs et étagères aux murs, un poste renversé. style : civil ou militaire. postes : nombre de bureaux (rien : selon la taille)."""
     S, alea, butin = _debut(v, x, y, z, l, p, butin, vider, alea)
     mil = style == "militaire"
-    B0 = ("bureau_militaire", "bureau_metal") if mil else ("bureau_travail", "bureau_travail", "bureau_metal")
+    B0 = ("bureau_militaire", "bureau_militaire", "bureau_metal") if mil else ("bureau_travail", "bureau_travail", "bureau_travail", "bureau_metal")
     postes = postes or max(1, min(10, round(S.surface / 13)))
     best = None
     for _ in range(14):
@@ -789,7 +798,7 @@ def bureau(v, x, y, z, l, p, niveau=2, style="civil", butin=None, desordre=2, la
                 break
             if sens_choisi and genre == "face" and axe != sens_choisi:
                 continue
-            b1, b2 = B0[int(alea.integers(len(B0)))], B0[int(alea.integers(len(B0)))]
+            b1 = b2 = B0[int(alea.integers(len(B0)))]
             if genre == "mur":
                 r = P.ensemble([(b1, 0, 0, False, {"dos": True}), ("chaise_bureau", c1, 1, True, {"devant": None, "role": "siege"})], axe, u, w, sens, "poste")
             elif genre == "dos":
@@ -838,10 +847,10 @@ def bureau(v, x, y, z, l, p, niveau=2, style="civil", butin=None, desordre=2, la
         if S.surface > 20:
             P.coin(["cartons_eventres"], pres=_centre(tomb[0], S) if tomb else None, rayon=4, role="pres", devant="un")
     for q in tomb:
-        P.traine("papiers_au_sol", 3, _centre(q, S), 2)
-    P.traine("papiers_au_sol", 1 + S.surface // 30, S.entree, 6)
+        P.traine("papiers_au_sol", 3 if S.surface > 45 else 2 if S.surface > 20 else 1, _centre(q, S), 2)
+    P.traine("papiers_au_sol", S.surface // 30, S.entree, 6)
     for m in (("ecran_mural", "tableau_liege", "horloge_murale") if mil else ("tableau_blanc", "tableau_liege", "horloge_murale", "cadre_mural"))[:1 + S.surface // 14]:
-        P.accroche(m)
+        P.accroche(m, j=2 if m == "horloge_murale" else 1)
     _butin(P, alea, niveau, butin)
     return _ecrire(S, P, lampes)
 
@@ -912,7 +921,7 @@ def dortoir(v, x, y, z, l, p, niveau=None, style="militaire", butin=None, desord
         if S.surface > 30:
             P.coin(["chaise_bois_renversee"], devant=None)
     P.traine("jonchee[taille=petit]", 1 + S.surface // 40, (S.l / 2, S.p / 2), 9)
-    P.accroche("horloge_murale")
+    P.accroche("horloge_murale", j=2)
     _butin(P, alea, niveau, butin)
     return _ecrire(S, P, lampes)
 
@@ -968,7 +977,7 @@ def infirmerie(v, x, y, z, l, p, niveau=3, butin=None, desordre=2, lampes=False,
         P.coin(["fauteuil_roulant_renverse" if desordre > 1 and alea.random() < 0.5 else "fauteuil_roulant"], devant=None)
     for q in tomb:
         P.traine("papiers_au_sol", 2, _centre(q, S), 2)
-    P.accroche("horloge_murale")
+    P.accroche("horloge_murale", j=2)
     _butin(P, alea, niveau, butin)
     return _ecrire(S, P, lampes)
 
@@ -982,6 +991,32 @@ def _sans_lateral(motif):
 
 
 # ------------------------------------------------------------------------------------------------ cuisine
+def _tablees(P, S, alea, maxi):
+    """Tables de quatre alignées (3 cases de profondeur, une allée entre deux) ; garde l'alignement qui en loge le plus. Renvoie leur nombre."""
+    c = lambda d, w, t: ("chaise_bois", d, w, t, {"devant": None, "role": "siege"})  # noqa: E731
+    best = None
+    for axe in ("x", "z"):
+        U, L_ = (S.l, S.p) if axe == "x" else (S.p, S.l)
+        for u0 in range(3):
+            for w0 in range(4):
+                q, n = P.copie(), 0
+                for w in range(w0, L_ - 2, 4):
+                    for u in range(u0, U - 1, 3):
+                        if n < maxi and q.ensemble([("table_cuisine", 0, 1, False, {"devant": None}), c(0, 0, False), c(1, 0, False), c(0, 2, True), c(1, 2, True)], axe, u, w, 1, "table"):
+                            n += 1
+                l = S.libre & ~q.pris
+                note = n + 0.02 * bin(l & l >> 1 & l >> S.W & l >> S.W + 1).count("1") + float(alea.random()) * 0.4
+                if n and (best is None or note > best[0]):
+                    best = note, q, n
+    if best is None:
+        return 0
+    P.reprendre(best[1])
+    s_ = [o for o in P.o if o.role == "siege"]                           # quelques places vides
+    for i in alea.permutation(len(s_))[:len(s_) // 6]:
+        P.retire(s_[int(i)])
+    return best[2]
+
+
 def cuisine(v, x, y, z, l, p, niveau=2, style="maison", butin=None, desordre=2, lampes=False, vider=False, alea=None):
     """Plan de travail le long d'un mur (évier sous la fenêtre, plaques et hotte, placards hauts, frigo au bout), table et chaises, un meuble cassé. style : maison ou collective."""
     S, alea, butin = _debut(v, x, y, z, l, p, butin, vider, alea)
@@ -1030,8 +1065,8 @@ def cuisine(v, x, y, z, l, p, niveau=2, style="maison", butin=None, desordre=2, 
             if best is None or P.note > best.note:
                 best = P
     P = best or Plan(S, alea)
-    # tables
-    n = max(1, S.surface // 22) if grand else 1
+    # tables : en lignes dans un réfectoire, une seule au milieu dans une maison
+    n = 0 if grand and _tablees(P, S, alea, max(2, S.surface // 14)) else 1
     for i in range(n):
         ch = [("table_cuisine", 0, 1, False, {"devant": None}), ("chaise_bois", 0, 0, False, {"devant": None, "role": "siege"}), ("chaise_bois", 1, 2, True, {"devant": None, "role": "siege"})]
         ch += [("chaise_bois", 1, 0, False, {"devant": None, "role": "siege"})] if alea.random() < 0.6 else []
@@ -1060,7 +1095,7 @@ def cuisine(v, x, y, z, l, p, niveau=2, style="maison", butin=None, desordre=2, 
     if S.surface > 12:
         P.coin(["cartons_eventres" if desordre > 1 else "cartons_archives"], devant="un")
     P.traine("jonchee[taille=petit]", 1 + S.surface // 40, (S.l / 2, S.p / 2), 9)
-    P.accroche("horloge_murale")
+    P.accroche("horloge_murale", j=2)
     _butin(P, alea, niveau, butin)
     return _ecrire(S, P, lampes, "lampe")
 
@@ -1097,9 +1132,9 @@ def salle_serveurs(v, x, y, z, l, p, niveau=5, butin=None, desordre=2, lampes=Fa
         if r < 0.38:
             P.change(o, "baie_serveurs_ouverte" if r < 0.16 else "baie_serveurs_eteinte")
     for q in tomb:
-        P.traine("cables_au_sol", 3, _centre(q, S), 2)
+        P.traine("cables_au_sol", 3 if S.surface > 40 else 2, _centre(q, S), 2)
         P.traine("papiers_au_sol", 1, _centre(q, S), 2)
-    P.traine("cables_au_sol", 1 + S.surface // 30, (S.l / 2, S.p / 2), 9)
+    P.traine("cables_au_sol", S.surface // 30, (S.l / 2, S.p / 2), 9)
     if desordre > 1 and S.surface > 30:
         P.coin(["cartons_eventres", "gaine_tombee"], devant="un")
     if S.surface > 45:
@@ -1154,7 +1189,30 @@ def _piece_au_hasard(alea, l, p, h=4):
     return v
 
 
-def essai(nombre=40, graine=1):
+def _difficile(v, alea, l, p):
+    """Poteaux, échelle vers une trappe, meubles déjà là, mur ouvert : ce que les vraies pièces ont de gênant."""
+    loin = lambda x, z: all(abs(x - q["p"][0]) + abs(z - q["p"][2]) > 2 for q in v.notes["entrees"])  # noqa: E731
+    for _ in range(int(alea.integers(4))):
+        x, z = 1 + int(alea.integers(l)), 1 + int(alea.integers(p))
+        if loin(x, z) and l > 4 and p > 4:
+            v.boite(x, 1, z, x, 3, z, "stone_bricks")
+    if alea.random() < 0.4 and l > 4:
+        x = 1 + int(alea.integers(l))
+        if loin(x, 1) and v.lire(x, 1, 1) == 1 and v.lire(x, 1, 0) > 1 and "door" not in v.nom_de(x, 1, 0) and "pane" not in v.nom_de(x, 2, 0):
+            v.boite(x, 1, 1, x, 4, 1, "ladder[facing=south]")
+            v.pose(x, 5, 1, "air")
+    if alea.random() < 0.3 and l > 5:
+        a = 2 + int(alea.integers(l - 4))
+        v.boite(a, 1, p + 1, a + 2, 2, p + 1, "air")                     # large passage sans porte
+        v.entree(a + 1, p + 1)
+    for _ in range(int(alea.integers(3))):
+        x, z = 1 + int(alea.integers(l)), 1 + int(alea.integers(p))
+        if loin(x, z) and v.lire(x, 1, z) == 1 and l > 5 and p > 5:
+            v.meuble(x, 1, z, "table_basse" if alea.random() < 0.5 else "plante_pot", FACES[int(alea.integers(4))])
+    v.avis.clear()
+
+
+def essai(nombre=40, graine=1, dur=False):
     """Chaque scène dans des pièces de toutes tailles, portes et fenêtres au hasard : aucun défaut au contrôle de circulation, et le compte de conteneurs."""
     import time
     alea, bilan, faux = np.random.default_rng(graine), {}, []
@@ -1165,6 +1223,10 @@ def essai(nombre=40, graine=1):
         for _ in range(nombre):
             l, p = int(alea.integers(3, 17)), int(alea.integers(3, 14))
             v = _piece_au_hasard(alea, l, p)
+            if dur:
+                _difficile(v, alea, l, p)
+            derriere = lambda q: all(_corps(v.lire(q["p"][0] - a, y, q["p"][2] - c)) != 1 for a, c in [VEC[q["face"]]] for y in (1, 2))  # noqa: E731,B023
+            avant = [q for q in v.notes["entrees"] if derriere(q)]        # portes dégagées avant la scène (un poteau du décor d'essai peut déjà gêner)
             t = time.time()
             r = SCENES[nom](v, 1, 1, 1, l, p, desordre=int(alea.integers(4)), lampes=bool(alea.integers(2)), **k)
             t0 += time.time() - t
@@ -1173,7 +1235,7 @@ def essai(nombre=40, graine=1):
             voulu = min(6, max(2, round(l * p / 14))) if nom == "salle_serveurs" else max(2, min(10, round(l * p / 9)))
             peu += len(v.loot) < min(voulu, 2)
             vides += not r
-            colle = [q for q in v.notes["entrees"] if not all(_corps(v.lire(q["p"][0] - a, y, q["p"][2] - c)) != 1 for a, c in [VEC[q["face"]]] for y in (1, 2))]     # case derrière chaque porte
+            colle = [q for q in avant if not derriere(q)]
             if d or v.avis or RATES or colle or len(v.loot) > voulu + 1:
                 d = d + ["pose refusée : %s" % (q,) for q in RATES] + ["porte bouchée : %s" % (q,) for q in colle]
                 RATES.clear()
@@ -1189,4 +1251,5 @@ def essai(nombre=40, graine=1):
 
 if __name__ == "__main__":
     import sys
-    essai(int(sys.argv[2]) if len(sys.argv) > 2 else 40)
+    f = essai(int(sys.argv[2]) if len(sys.argv) > 2 else 40, graine=int(sys.argv[3]) if len(sys.argv) > 3 else 1, dur="dur" in sys.argv)
+    sys.exit(1 if f else 0)

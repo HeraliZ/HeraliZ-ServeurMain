@@ -12,7 +12,7 @@ _colle = lambda *s: ["".join(l) for l in zip(*s)]  # noqa: E731
 @batiment("sentinelle_baraquement_pavillon", "militaire", (46, 15, 24), niveau=4, zones=("base_sentinelle", "aerodrome"), cave=3, variantes=2,
           note="baraquement de plain-pied à toit de tôle et porche : quatre chambrées, vestiaire, douches, buanderie, magasin d'habillement, bureau de semaine")
 def sentinelle_baraquement_pavillon(v, alea, o):
-    M, P, I = SABLE, BETON, CREPI
+    (M, MU, AP), P, I = teinte(o), BETON, CREPI
     # 42 x 14, murs x 2..43, z 3..16
     n1 = ["###==###==##", "#B..B.B..B..", "#,..,.,..,..", "#...........", "#C.T,.x..V.V", "#++++++v++++"]
     n2 = ["+##=###=##", "+V.V.V.VV.", "+.........", "+.PPPP..A.", "+C.......Q", "+++++v++++"]
@@ -37,7 +37,7 @@ def sentinelle_baraquement_pavillon(v, alea, o):
            "y": "t1_tas_vetements n"}
     etage(v, 0, 3, sud, leg, 2, 11, mur=M, cloison=I, sol="d:linoleum_vert", vitre=VITRE_G, porte="b:door_office", bas="d:beton_peint_vert", portes={"1": "birch_door s"}, sols=[(25, 12, 34, 15, "d:carrelage_vert"), (15, 12, 18, 15, LINO)],
           lum=0.6, plafond=P)
-    parement(v, 1, 2, 44, 17, 0, 4, M, appui="d:enduit_sable_dalle", base=P, hbase=1)
+    parement(v, 1, 2, 44, 17, 0, 4, M, appui=AP, base=P, hbase=1)
     v.murs(1, -3, 2, 44, -1, 17, P)
     v.murs(2, -3, 3, 43, -1, 16, P)
     v.vide(1, 1, 9, 1, 2, 9)
@@ -61,7 +61,7 @@ def sentinelle_baraquement_pavillon(v, alea, o):
         coin(v, x, 1, 18, n_, f)
     v.pose(0, 0, 9, LINO)
     v.pose(45, 0, 9, LINO)
-    v.usure(1, 1, 2, 44, 4, 17, "d:enduit_sable", "d:enduit_sable_use", 0.15)
+    v.usure(1, 1, 2, 44, 4, 17, M, MU, 0.15)
     v.entree(17, 21, "south")
     v.entree(0, 9, "west", principale=False)
     v.entree(45, 9, "east", principale=False)

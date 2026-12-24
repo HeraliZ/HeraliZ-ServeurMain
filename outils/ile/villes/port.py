@@ -14,8 +14,8 @@ def amenager(T, poses):
     return U.amenager(ID, T, poses)
 
 
-VUES = [["place_du_port", -1330, "+1.7", 556, 150, 0], ["quai_ouest", -1440, "+1.7", 512, 170, -2], ["anse", -1392, "+1.7", 556, 200, 0], ["capitainerie", -1312, "+1.7", 545, 180, -6], ["grande_rue", -1344, "+1.7", 640, 200, 4],
-        ["terrasse_haute", -1420, "+1.7", 726, 190, 4], ["vue_du_port", -1330, "+16", 690, 175, 14], ["rue_des_filets", -1440, "+1.7", 595, 95, 0], ["montee", -1420, "+1.7", 650, 180, 4], ["gare", -1170, "+1.7", 650, 270, 0],
+VUES = [["place_du_port", -1330, "+1.7", 555, 150, 0], ["quai_ouest", -1440, "+1.7", 512, 170, -2], ["anse", -1398, "+1.7", 557, 200, 0], ["capitainerie", -1312, "+1.7", 545, 180, -6], ["grande_rue", -1344, "+1.7", 640, 200, 4],
+        ["terrasse_haute", -1418, "+1.7", 735, 190, 4], ["vue_du_port", -1330, "+16", 690, 175, 14], ["rue_des_filets", -1440, "+1.7", 595, 95, 0], ["montee", -1420, "+1.7", 650, 180, 4], ["gare", -1170, "+1.7", 650, 270, 0],
         ["plage", -1545, "+1.7", 560, 200, 0], ["entrepots", -1480, "+1.7", 522, 300, 0]]
 
 PECHEURS = ["pecheur_pierre", "pecheur_haute", "mitoyenne_redents", "mitoyenne_boutique", "mitoyenne_brique", "mitoyenne_oriel", "bourg_galerie", "bourg_etroite"]
@@ -50,13 +50,16 @@ def dessiner():
     v.poser("atelier_naval", -1392, 516, 2, y=Y, route=1, **B)
     v.poser("remise_bateaux", -1418, 510, 3, y=Y, **B)
     v.sur("entrepot_brique", "quai_commerce", (-1484, 519), "d", retrait=1, style="industrie")
-    v.poser("entrepot_frigo", -1444, 540, 2, style="industrie")
+    v.poser("entrepot_frigo", -1452, 543, 2, style="industrie")
     v.sur("hangar_charpente", "rue_bastions", (-1514, 616), "d", retrait=2, style="industrie")
     v.sur("douane", "quai_commerce", (-1290, 543), "d", retrait=1, style="public")
     v.sur("bar_port", "quai_commerce", (-1374, 566), "d", retrait=1, style="mitoyen")
     v.sur("ville_petits_bureaux", "quai_commerce", (-1254, 568), "d", retrait=1, style="mitoyen")
     v.sur("ville_garage", "route_haute", (-1226, 752), "g", retrait=2, style="commerce")
     v.sur("ville_station_service", "grande_rue", (-1284, 800), "d", retrait=1, style="commerce")
+    v.sur("ville_poste_police", "grande_rue", (-1349, 650), "g", retrait=1, style="mitoyen")
+    J.angles(v, lieux=[(-1318, 540), (-1334, 607), (-1295, 742)], maxi=3)
+    v.sur("ville_cabinet_medical", "rue_bastions", (-1290, 672), "d", retrait=2, style="public")
     J.sur_route(v, "petit_accident", "quai_commerce", (-1230, 580))
     J.sur_route(v, "petit_bus_travers", "grande_rue", (-1292, 770))
     # terrasses serrées
@@ -88,9 +91,11 @@ def dessiner():
     for x, z, f in ((-1470, 508, "east"), (-1436, 507, "west"), (-1300, 536, "north")):
         J.objet(v, "voiture", x, z, "vehicules_camionnette_verte" if f != "north" else "vehicules_pick_up", f)
     J.tout_amenager(v)
+    W.details(v, J, 6)
     J.place_vivante(v, "place_port", arbres=4, fam="pin", ks=(0, 1), bancs=5, etals=4, jardinieres=4, lampes=4, voitures=1)
     J.plage(v, [(-1590, 540), (-1520, 505), (-1500, 520), (-1540, 560), (-1560, 640), (-1600, 700)], n=12)
     v.cloturer(lambda b: b.get("clot"))
+    W.allees(v)
     J.poteaux(v)
     J.breches(v, .7)
     for b in v.b:
@@ -102,6 +107,7 @@ def dessiner():
     J.trottoirs(v)
     J.garees(v)
     J.scenes_de_rue(v, 7)
+    W.arbres_modeles(v)
     v.sauver()
     return v
 

@@ -92,9 +92,9 @@ def arctique_infirmerie(v, alea, o):
     v.entree(c, z0 - 8, "north", principale=False)
     # ------------------------------------------------------------------ meubles
     meubler(v, 4, y + 1, z0 + 1, """
-        6 2 s lit_hopital ; 6 2 s lampe_operation 3 ; 4 1 s moniteur_medical ; 8 2 o pied_perfusion ; 0 1 e t6_chariot_urgence ; 0 3 e lavabo_colonne ; 12 1 o t5_table_operations ; 12 4 o soins5_armoire_pharmacie ; 2 4 n t3_brancard ; 10 0 s t5_caisse_medicale_onu ; 9 4 e d:tache_sang
+        6 2 s lit_hopital ; 6 2 s lampe_operation 3 ; 4 1 s moniteur_medical ; 8 2 o pied_perfusion ; 0 1 e soins5_armoire_pharmacie ; 0 3 e lavabo_colonne ; 12 1 o t5_table_operations ; 12 4 o soins5_armoire_pharmacie ; 2 4 n t3_brancard ; 10 0 s t5_caisse_medicale_onu ; 9 4 e d:tache_sang
         1 7 e lit_hopital ; 1 9 e soins3_loot_medical_8 ; 3 11 n t5_kit_decontamination ; 0 11 e d:combinaison_nrbc ; 3 6 s pied_perfusion ; 0 6 e moniteur_medical
-        12 6 o t6_paillasse_labo ; 12 8 o paillasse_labo_cassee ; 9 6 s d:microscope_labo ; 12 10 o t6_frigo_labo ; 9 11 n t5_glaciere_vaccins ; 12 11 o t6_caisse_labo ; 9 7 e tabouret_bar
+        12 6 o t6_paillasse_labo ; 12 8 o paillasse_labo_cassee ; 9 6 s d:microscope_labo ; 12 10 o t6_frigo_labo ; 9 11 n t5_glaciere_vaccins ; 12 11 o t5_glaciere_vaccins ; 9 7 e tabouret_bar
         1 14 e lit_hopital ; 1 16 e lit_hopital ; 1 19 e lit_hopital_renverse ; 1 21 e lit_hopital ; 0 13 e table_chevet ; 0 17 e pied_perfusion ; 3 13 o d:lavabo_sale ; 3 21 n soins4_cartons_medicaux_eventres ; 3 19 o fauteuil_roulant ; 0 20 e moniteur_medical ; 0 18 s paravent_hopital
         11 13 s soins5_etagere_medicale ; 9 13 s soins4_armoire_pharmacie ;  12 16 o soins5_cartons_medicaux_eventres ; 9 16 n t4_caisse_medicale
         12 18 o bureau_travail ; 11 18 e chaise_bureau ; 9 18 s t4_classeur_ouvert ; 9 21 n t3_trousse_soins ; 12 21 o t5_caisse_medicale_onu ; 10 21 n bibliotheque

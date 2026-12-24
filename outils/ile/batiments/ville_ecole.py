@@ -100,15 +100,10 @@ def ecole(v, alea, o):
         b.colonne(ox + x, zg + 5, 1, 4, P["cadre"])
     v.boite(ox + 1, 0, zg + 1, ox + gx - 3, 0, zg + 20, "gray_wool")
     v.boite(ox + 1, 0, zg + 1, ox + gx - 3, 0, zg + 6, "smooth_stone")
-    for x, z in ((6, 11), (20, 14)):
+    import _degats as DG
+    for x, z in ((6, 11), (20, 14)):                                 # deux petits chênes dans leur carré de terre
         v.pose(ox + x, 0, zg + z, "grass_block")
-        for y in range(1, 5):
-            v.pose(ox + x, y, zg + z, "oak_log")
-        for dx in range(-2, 3):
-            for dz in range(-2, 3):
-                for y in (4, 5, 6):
-                    if abs(dx) + abs(dz) + abs(y - 5) <= 3 and v.libre(ox + x + dx, y, zg + z + dz):
-                        v.pose(ox + x + dx, y, zg + z + dz, "oak_leaves[persistent=true]")
+        DG.petit_arbre(v, ox + x, 1, zg + z, alea, ("chene",), 9)
     v.pose(ox + 14, 1, zg + 9, "d:banc_parc[facing=south]")
     v.pose(ox + 10, 1, zg + 9, "d:banc_parc[facing=south]")
     for z in range(9, 17):                                           # marelle et lignes
@@ -118,5 +113,4 @@ def ecole(v, alea, o):
     b.user(2, 9, 0.04)
     v.entree(ox + 24, zg + 3, "south", 1)
     v.entree(X0 + 9, zg + 28, "south", 1, principale=False)
-    b.niv += v2.niv[:0]
     b.finir(total=36, niveau=2)

@@ -182,6 +182,7 @@ def radio_fetes(v, alea, o):
         lierre(v, "east", .25)
     machines(v, x0, 1, 3, x1, H3, 41)
     butin(v, (4, 6), 28)
+    moins_t6(v, 1)
 
 
 # chambres de 5 x 6 : la fenêtre en haut, la porte du couloir en bas à droite (4e case), la salle de bain à gauche de l'entrée
@@ -405,3 +406,4 @@ SS..SS
     if d > 2:
         incendie(v, X, ETA[4], Z, X + 20, ETA[4] + 4, Z + 17, .6)
     butin(v, (4, 6), 42)
+    moins_t6(v, 1)

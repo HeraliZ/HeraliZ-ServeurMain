@@ -30,19 +30,18 @@ def _onde(r, n=5):
 
 
 def iceberg(g, R, H, fond):
-    """Bloc de glace penché : dessus de neige, flancs de glace compacte, veines bleues au ras de l'eau ; un tiers au-dessus, le reste dessous (fond : profondeur permise)."""
-    r = np.random.default_rng(g); on, n2 = _onde(r), int(R * 1.35) + 2; z, x = np.mgrid[-n2:n2 + 1, -n2:n2 + 1].astype(float)
+    """Bloc de glace penché, taillé en facettes : neige sur les replats, glace compacte sur les flancs, bandes bleues ; un tiers au-dessus de l'eau, le reste dessous (fond : profondeur permise)."""
+    r = np.random.default_rng(g); on, n2 = _onde(r), int(R * 1.35) + 3; z, x = np.mgrid[-n2:n2 + 1, -n2:n2 + 1].astype(float)
     al, an = r.uniform(0.62, 0.95), r.uniform(0, math.pi); u, v = x * math.cos(an) + z * math.sin(an), (-x * math.sin(an) + z * math.cos(an)) / al
-    d = np.hypot(u, v) / (R * (1 + 0.24 * on(np.arctan2(v, u)))); pic = r.random() < 0.55; inc = r.uniform(-0.32, 0.32, 2)
-    b = BR.champ(2 * n2 + 1, 1.0, max(5.0, R * 0.7), int(g % 997) + 7, 3)
-    haut = H * (np.clip(1 - d ** (1.7 if pic else 5.0), 0, 1) ** (0.9 if pic else 0.5)) * (1 + 0.9 * b) + (inc[0] * u + inc[1] * v) * (0.35 if pic else 0.22)
-    bas = -np.minimum(fond, 1.6 * H) * np.clip(1 - d ** 2.4, 0, 1) ** 0.6; m = (d < 1) & (haut > 0.8); L = []
+    d = np.hypot(u, v) / (R * (1 + 0.20 * on(np.arctan2(v, u)))); inc = r.uniform(-0.30, 0.30, 2); haut = np.full(d.shape, H * 1.25)
+    for k in range(int(r.integers(5, 8))):                              # facettes : des plans qui coupent le bloc
+        t, p, c = r.uniform(0, 6.28), r.uniform(0.5, 1.9), r.uniform(0.35, 0.95) * R; haut = np.minimum(haut, H * r.uniform(0.75, 1.15) - p * np.maximum(0, u * math.cos(t) + v * math.sin(t) - c))
+    haut = haut * np.clip(1.15 - d ** 6, 0, 1) + inc[0] * u + inc[1] * v; haut = nd.gaussian_filter(haut, 0.8); pe = np.hypot(*np.gradient(haut))
+    bas = -np.minimum(fond, 1.7 * H) * np.clip(1 - d ** 2.4, 0, 1) ** 0.6; m = (d < 1) & (haut > 0.8); L = []; ph = r.uniform(0, 6.28)
     NE, GL, BL = B.ID("snow_block"), B.ID("packed_ice"), B.ID("blue_ice")
     for i, j in np.argwhere(m):
         t, f = int(round(haut[i, j])), int(round(bas[i, j]))
-        for y in range(f, t + 1):
-            veine = math.sin(0.9 * y + 0.55 * u[i, j] + 2.0 * b[i, j] * 6) > 0.86
-            L.append((x[i, j], y, z[i, j], NE if y > t - (2 if t > 3 else 1) else BL if (y <= 0 and y > -3) or veine else GL))
+        for y in range(f, t + 1): L.append((x[i, j], y, z[i, j], NE if y > t - (2 if pe[i, j] < 0.7 else 1) and pe[i, j] < 1.6 else BL if (-3 < y <= 0) or (y + int(0.35 * u[i, j] + ph)) % 8 == 0 else GL))
     return np.array(L, np.int32)
 
 
@@ -90,9 +89,9 @@ def places(T):
     libre = np.ones((1024, 1024), bool)
     for q in PL.ZONES + PL.HAMEAUX: libre &= np.hypot(xx - q["x"], zz - q["z"]) > q["r"] + 48
     for q in PL.LIEUX: libre &= np.hypot(xx - q["x"], zz - q["z"]) > q["r"] + 60
-    froid = np.isin(BI, (10, 11)); df = nd.distance_transform_edt(~froid) * k; rg = np.random.default_rng(2412); out, pris = [], []
-    def essayer(masque, n, ecart, tailles, fab):
-        i, j = np.nonzero(masque); c = 0
+    froid = np.isin(BI, (10, 11)); df = nd.distance_transform_edt(~froid) * k; out, pris, tour = [], [], [0]
+    def essayer(masque, n, ecart, tailles, fab):                        # un tirage à part pour chaque famille : une route de plus ne déplace pas tout le reste
+        tour[0] += 1; rg = np.random.default_rng(2412 + tour[0]); i, j = np.nonzero(masque); c = 0
         if not len(i): return
         for q in rg.permutation(len(i))[:4000]:
             x, z = int(xx[i[q], j[q]]), int(zz[i[q], j[q]]); R, Ht = tailles[int(rg.integers(len(tailles)))]

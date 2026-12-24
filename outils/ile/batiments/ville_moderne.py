@@ -3,6 +3,7 @@ import sys
 
 sys.path.insert(0, __file__.rsplit("/", 1)[0])
 from _ville import *  # noqa: E402,F401,F403
+import _degats as DG  # noqa: E402
 
 LOGE = {
     "N": "table_chevet", "L": "lit_double", "E": "lit_simple", "M": "l:t1_matelas", "b": "baignoire", "y": "douche", "t": "toilettes", "l": "lavabo_colonne + miroir_mural@1", "m": "machine_a_laver", "A": "armoire_chambre",
@@ -160,8 +161,8 @@ def _tables(b, y, alea, cases, objets):
             objets.pop()
 
 
-def bac_plante(b, N, y, alea, faces, dense=0.7, tombe=0.45, garde=True, bande=None):
-    """Bandeau de béton en saillie au niveau y tout autour de l'étage N : verdure irrégulière au-dessus (garde-corps là où elle manque), lianes qui retombent."""
+def bac_plante(b, N, y, alea, faces, dense=0.7, tombe=0.5, garde=True, bande=None):
+    """Bandeau de béton en saillie au niveau y tout autour de l'étage N : par endroits un bac maçonné planté d'herbes, de fougères et de fleurs, d'où retombent des lianes ; ailleurs un garde-corps."""
     v, P = b.v, b.P
     f1, f2, f3 = alea.random(3) * 6.28
     for X, Z, n in b.anneau(N):
@@ -174,11 +175,11 @@ def bac_plante(b, N, y, alea, faces, dense=0.7, tombe=0.45, garde=True, bande=No
         s = np.sin(u * 0.55 + f1) + 0.6 * np.sin(u * 1.3 + f2) + 0.4 * np.sin(y * 1.1 + f3)
         dx, dz = VEC[n]
         if s > 1.7 - 2.6 * dense:
-            v.pose(X, y + 1, Z, ("oak_leaves[persistent=true]", "azalea_leaves[persistent=true]", "azalea_leaves[persistent=true]")[int(alea.integers(3))])
-            if s > 1.25 and alea.random() < 0.5 and v.libre(X, y + 2, Z):
-                v.pose(X, y + 2, Z, "azalea_leaves[persistent=true]")
+            v.pose(X, y + 1, Z, bande or P["cadre"])
+            if alea.random() < 0.9:
+                DG.touffe_sol(v, X, y + 2, Z)
             if alea.random() < tombe and v.dedans(X + dx, y, Z + dz):
-                for k in range(0, 1 + int(alea.integers(1, 5))):
+                for k in range(-1, 1 + int(alea.integers(1, 5))):
                     if v.dedans(X + dx, y - k, Z + dz) and y - k > 0 and v.libre(X + dx, y - k, Z + dz):
                         v.pose(X + dx, y - k, Z + dz, "vine[%s=true]" % OPP[n])
         elif garde:
@@ -224,6 +225,11 @@ def gradins(v, alea, o):
         x1 = ox + q["W"] + 1
         obj = [("transat", "south"), ("table_bistrot", "south"), ("chaise_bistrot", "west"), ("parasol", "south"), ("barbecue", "south"), ("transat", "south"), ("jardiniere", "south"), ("banc_parc", "north")]
         obj = [obj[int(k)] for k in alea.permutation(len(obj))[:4]]
+        if i % 2:                                                    # un petit arbre en bac à l'angle d'une terrasse sur deux, ciel libre au-dessus
+            X, Z = ox + q["W"] + 1, oz + q["D"] + 1
+            if v.libre(X, y + 1, Z):
+                v.pose(X, y + 1, Z, "d:mousse_sol")
+                DG.petit_arbre(v, X, y + 2, Z, alea, ("chene", "bouleau"), 9)
         _tables(b, y + 1, alea, [(ox + int(k), z1) for k in alea.permutation(range(2, q["W"] - 2))[:14]] + [(x1, oz + int(k)) for k in alea.permutation(range(2, q["D"] - 2))[:8]], obj)
     # façades nord et ouest : bandeaux à chaque plancher, bacs clairsemés
     for i in range(1, 7):
@@ -237,11 +243,12 @@ def gradins(v, alea, o):
     yt = 29
     b.terrasse(N[-1], yt, "smooth_stone", 1, P["dalle"], P["mur"], corniche=False)
     bac_plante(b, N[-1], yt, alea, (), garde=False)
-    v.boite(ox + 7, yt + 1, oz + 2, ox + 13, yt + 1, oz + 7, "moss_block")
+    v.boite(ox + 7, yt + 1, oz + 2, ox + 13, yt + 1, oz + 7, "d:mousse_sol")
+    DG.petit_arbre(v, ox + 10, yt + 2, oz + 4, alea, ("chene", "bouleau"), 9)
     for _ in range(26):
         X, Z = ox + 7 + int(alea.integers(7)), oz + 2 + int(alea.integers(6))
         if v.libre(X, yt + 2, Z):
-            v.pose(X, yt + 2, Z, ("azalea_leaves[persistent=true]", "fern", "grass", "oak_leaves[persistent=true]")[int(alea.integers(4))])
+            DG.touffe_sol(v, X, yt + 2, Z)
     b.ventilation(2, 2, yt + 1)
     v.pose(ox + 2, yt + 1, oz + 7, "d:antenne_parabolique[facing=south]")
     # auvent du hall et parvis
@@ -379,7 +386,7 @@ def tour_mince(v, alea, o):
             f = {n: "true" for n, (dx, dz) in VEC.items() if (x + dx, z + dz) not in cel and N[i]["car"](x + dx, z + dz) == " " and (x + dx, z + dz) not in N[i]["coque"] and (x + dx, z + dz) not in N[i]["coins"]}
             if f:
                 if i % 3 == 0 and "south" in f and alea.random() < 0.7:
-                    v.pose(X, y + 1, Z, "azalea_leaves[persistent=true]")
+                    v.meuble(X, y + 1, Z, "jardiniere", "south")
                 else:
                     v.pose(X, y + 1, Z, avec("d:garde_corps", **f))
         if alea.random() < 0.8:
@@ -440,19 +447,6 @@ def _quart(l):
     """Module tourné d'un quart (nord vers l'est) ; les canapés suivent."""
     q = {"C": "c", "c": "X", "3": "C", "X": "3"}
     return ["".join(q.get(l[len(l) - 1 - x][i], l[len(l) - 1 - x][i]) for x in range(len(l))) for i in range(len(l[0]))]
-
-
-def arbre_cour(v, x, z, alea, haut=5, rayon=2.6):
-    """Petit arbre de cour (tronc fin, houppier léger)."""
-    for y in range(1, haut + 1):
-        v.pose(x, y, z, "oak_log[axis=y]")
-    for dx in range(-4, 5):
-        for dy in range(-2, 4):
-            for dz in range(-4, 5):
-                d = (dx * dx + dz * dz + (dy * 1.35) ** 2) ** 0.5
-                p = (x + dx, haut + 1 + dy, z + dz)
-                if d < rayon + alea.random() * 0.7 - 0.2 and v.dedans(*p) and v.libre(*p) and (dx or dz or dy > 0):
-                    v.pose(*p, "oak_leaves[persistent=true]")
 
 
 @batiment("ville_residence_l", "immeuble", (40, 32, 34), niveau=1, zones=("vertigny", "tcherno", "clairval", "valmont"), cave=3,
@@ -552,8 +546,8 @@ def residence_l(v, alea, o):
     v.conteneur(ox + 24, 22, oz + 24, "t2_sac_randonnee", "north")
     v.conteneur(ox + 3, 22, oz + 12, "t3_sac_carabine", "south")
     # cour
-    arbre_cour(v, ox + 31, oz + 1, alea, 5)
-    arbre_cour(v, ox + 22, oz + 10, alea, 4, 2.2)
+    DG.petit_arbre(v, ox + 30, 1, oz + 2, alea, ("chene", "bouleau"), 13)
+    DG.petit_arbre(v, ox + 22, 1, oz + 9, alea, ("chene", "bouleau"), 9)
     for x, z, n, f in ((20, 1, "balancoire", "south"), (17, 1, "toboggan", "south"), (24, 3, "banc_parc", "south"), (29, 9, "banc_parc", "west"), (15, 6, "velo_abandonne", "east"), (30, 12, "corde_linge", "south"), (34, 8, "jardiniere", "west")):
         v.meuble(ox + x, 1, oz + z, n, f)
     for x, z, n, f in ((12, 0, "t1_bac_roulant", "east"), (12, 1, "t1_sacs_poubelle", "east"), (33, 13, "t1_caddie_renverse", "north"), (24, 7, "t1_poussette", "south")):

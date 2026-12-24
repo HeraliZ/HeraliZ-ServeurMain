@@ -461,7 +461,7 @@ BB.B..
     # la verrière est tombée : gravats, puits de lumière et un jeune hêtre au milieu des tables
     tas(v, 23, 1, 21, 5.0, 2.0, "polished_deepslate", vegetal=0.9)
     v.boite(21, 0, 19, 25, 0, 23, "grass_block")
-    arbre_geant(v, 23, 21, 0, 22, 2, "platane", contreforts=True, etages=2, large=0.8, premier=0.5)
+    petit_arbre(v, 23, next(k for k in range(1, 6) if v.lire(23, k, 21) < 2 or genre(v.lire(23, k, 21)) == "plante"), 21, 14)
     raser(v, 37, 13, 14, 42, 15, 24)
     plancher_effondre(v, 38, 15, 42, 21, 12, "south", vegetal=0.5)
     trou_toit(v, 10, 12, 3.2, vegetal=0.6, dessus=toit)
@@ -546,7 +546,7 @@ SV.CCCC................p....
             v.vide(x, 1, 45, x + 1, 3, 45)
     v.entree(17, 46); v.entree(27, 46, principale=False)
     # salle : quatre paliers qui descendent vers l'écran, fauteuils de part et d'autre de deux allées, scène
-    SIEGE = lambda f: avec("d:siege_avion", facing=f)  # noqa: E731
+    SIEGE = lambda f: avec("d:fauteuil_spectacle" if alea.random() < 0.8 else "d:fauteuil_spectacle_casse", facing=f)  # noqa: E731
     for p, (za, zb) in enumerate(((28, 33), (22, 27), (16, 21), (10, 15))):
         v.boite(6, -4, za, 33, -p - 1, zb, "smooth_stone"); v.boite(6, -p, za, 33, -p, zb, "d:moquette_rouge"); v.vide(6, -p + 1, za, 33, toit - 1, zb)
         for z in (za + 1, za + 4):

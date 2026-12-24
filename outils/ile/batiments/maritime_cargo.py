@@ -50,10 +50,15 @@ def demi(w, y):
     return b
 
 
-def sable(x, z):
-    """Dernier bloc de sable (repère du bateau) : la plage descend vers la mer (nord) et vers la poupe (ouest)."""
+def sable_fin(x, z):
+    """Hauteur du sable contre la coque (repère du bateau), en continu : villes/maritime.py modèle la plage dessus, sans marche ni bord carré."""
     d = (x - 30) * 0.36 + z * 0.93
-    return int(round(1.55 + (0.11 if d > 0 else 0.17) * d))
+    return 1.55 + (0.11 if d > 0 else 0.30) * d
+
+
+def sable(x, z):
+    """Dernier bloc de sable : la plage descend vers la mer (nord) et vers la poupe (ouest)."""
+    return int(round(sable_fin(x, z)))
 
 
 # ------------------------------------------------------------------ gros œuvre
@@ -469,13 +474,11 @@ def cargo_echoue(v, alea, o):
     helice(D)
     D.ote(9, 7, 1)                                                         # descentes : machine (dans l'escalier), cale (devant le château)
     D.ote(26, 7, 4)
-    # sable au pied de la coque, côté terre, jusqu'au bord du volume
-    for x in range(-1, 60):
-        for z in range(1, 13):
-            if (x, 2, z) in D.b and D[x, 2, z] not in ("", AIR) and False:
-                continue
+    # le sable au pied de la coque n'est pas dans le volume : c'est le terrain, modelé autour de l'épave (villes/maritime.py) ; ici, seulement devant la déchirure
+    for x in range(25, 36):
+        for z in range(4, 8):
             for y in range(-1, sable(x, z) + 1):
-                if D[x, y, z] == "" and (x, y, z) not in creux and z > max(0, demi(min(max(x + .5, 0.1), 55), max(y, 0) + .5)):
+                if D[x, y, z] == "" and (x, y, z) not in creux and z > max(0, demi(x + .5, max(y, 0) + .5)):
                     D.s(x, y, z, "sand")
     D.verser(v, DX, DY, DZ)
     R = Repere(v, DX, DY, DZ)
@@ -522,5 +525,4 @@ def cargo_echoue(v, alea, o):
     v.notes["sol"] = "eau"                                                 # rien n'est aplani : la plage est celle du terrain, le sable au pied de la coque est posé ici
     mouiller(v, -1)
     v.notes["pose"] = {"y_monde": 63, "terre": "south", "mer": ["north", "west"],
-                       "texte": "y = 0 du volume est le sable devant la brèche. Côté sud et est, la plage arrive à y 0 ou 1 au bord du volume ; au nord et à l'ouest c'est la mer, "
-                                "fond à y -3 au bord du volume. Les blocs jamais posés au nord et derrière la poupe doivent rester de l'eau."}
+                       "texte": "y = 0 du volume est le sable devant la brèche. Autour de la coque, le terrain (plage, bancs de sable, eau) vient de villes/maritime.py, fonction plage_cargo."}

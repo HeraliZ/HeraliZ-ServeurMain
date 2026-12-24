@@ -72,7 +72,6 @@ def petit_puits_desert(v, alea, o):
 
 @batiment("petit_campement_nomade", "desert", (23, 8, 19), niveau=2, zones=D_, note="campement nomade : trois tentes rayées autour du feu, tapis, jarres, une tente abattue")
 def petit_campement_nomade(v, alea, o):
-    v.notes["sol"] = "pilotis"
     t1, t2 = choix(v, o, "toile", [("d:toile_rayee_rouge", "d:toile_safran"), ("d:toile_safran", "d:toile_rayee_bleue"), ("d:toile_rayee_bleue", "d:toile_rayee_rouge")])
     def tente(x, z, l, p, t):
         """Tente basse : pans tombants à l'est et à l'ouest, faîte à trois blocs, ouverte au sud."""
@@ -95,9 +94,10 @@ def petit_campement_nomade(v, alea, o):
             v.boite(x + a, 1, z + p - 1, x + a, 2, z + p - 1, "spruce_fence")
     tente(2, 2, 7, 5, t1); tente(13, 1, 8, 5, t2)
     # troisième tente à terre
-    for x, z in ((3, 11), (4, 11), (5, 12), (4, 12), (3, 12), (6, 12), (5, 13), (4, 13)):
-        v.pose(x, 1, z, sl("birch_slab") if False else {"d:toile_rayee_rouge": "red_carpet", "d:toile_safran": "yellow_carpet", "d:toile_rayee_bleue": "blue_carpet"}[t2])
-    v.pose(2, 1, 12, "spruce_log[axis=x]") if False else v.boite(7, 1, 12, 8, 1, 12, "stripped_spruce_log[axis=x]")
+    c2 = {"d:toile_rayee_rouge": "red_carpet", "d:toile_safran": "yellow_carpet", "d:toile_rayee_bleue": "blue_carpet"}[t2]
+    for x, z in ((3, 11), (4, 11), (5, 11), (2, 12), (3, 12), (4, 12), (5, 12), (6, 12), (3, 13), (4, 13), (5, 13), (6, 13), (4, 14)):
+        v.pose(x, 1, z, c2 if x % 2 else "white_carpet")
+    v.pose(7, 1, 12, "d:jonchee"); v.boite(1, 1, 11, 1, 2, 11, "spruce_fence")
     feu(v, 11, 10, sol="gravel"); tache(v, 11, 10, 3.4, 2.6, "d:sable_tasse")
     for x, z, k in ((9, 10, "coussin"), (11, 12, "coussin_rouge"), (13, 11, "coussin_bleu"), (5, 4, "coussin"), (16, 3, "coussin_rouge"), (17, 4, "coussin")):
         v.pose(x, 1, z, "d:" + k) if v.lire(x, 1, z) in (0, 1) else None
@@ -115,33 +115,31 @@ def petit_campement_nomade(v, alea, o):
 
 @batiment("petit_caravane_sable", "desert", (21, 7, 15), niveau=2, zones=D_, cave=2, note="voiture et caravane avalées par une dune, auvent en loques, jerricans vides")
 def petit_caravane_sable(v, alea, o):
-    v.notes["sol"] = "pilotis"
     c = choix(v, o, "caisse", ["d:bardage_blanc", "d:tole_blanche", "d:enduit_blanc"])
-    # caravane : 8 x 4 x 3, sur sa béquille
-    v.piece(3, 1, 4, 10, 4, 7, mur=c, sol="spruce_planks", plafond=c); v.boite(3, 1, 4, 10, 1, 7, "polished_deepslate"); v.boite(4, 1, 5, 9, 1, 6, "spruce_planks")
-    v.boite(3, 5, 4, 10, 5, 7, sl("smooth_stone_slab"))
-    for x in (4, 9):
+    # caravane : basse, bande de couleur, roues, bouts arrondis
+    bande = choix(v, o, "bande", ["red_concrete", "d:beton_peint_bleu", "d:bardage_rouge"])
+    v.boite(3, 1, 4, 10, 1, 7, "polished_deepslate"); v.boite(4, 1, 5, 9, 1, 6, "spruce_planks"); v.murs(3, 2, 4, 10, 2, 7, bande); v.murs(3, 3, 4, 10, 3, 7, c); v.vide(4, 2, 5, 9, 3, 6)
+    v.boite(4, 4, 4, 9, 4, 7, c); v.boite(4, 4, 5, 9, 4, 6, sl("smooth_stone_slab", "top")); v.boite(3, 4, 4, 3, 4, 7, st("smooth_quartz_stairs", "east")); v.boite(10, 4, 4, 10, 4, 7, st("smooth_quartz_stairs", "west")); v.boite(4, 5, 5, 9, 5, 6, sl("smooth_stone_slab"))
+    for x in (4, 8, 9):
         v.pose(x, 3, 7, "gray_stained_glass_pane")
-    v.pose(4, 3, 4, "gray_stained_glass_pane"); v.pose(3, 3, 5, "gray_stained_glass_pane")
-    v.vide(6, 2, 7, 6, 3, 7); v.pose(6, 1, 8, sl("spruce_slab")); v.entree(6, 9); v.vide(6, 2, 8, 6, 3, 8)
-    v.pose(6, 1, 7, "spruce_planks"); v.pose(11, 1, 6, sl("polished_deepslate_slab")); v.pose(12, 1, 6, sl("polished_deepslate_slab"))
-    v.conteneur(9, 2, 5, "t1_cuisine_meuble_casse", "west"); v.conteneur(8, 2, 5, "nourriture1_cuisine_meuble_haut" if False else "t1_mini_frigo", "south"); v.pose(4, 2, 5, "gray_carpet"); v.pose(4, 2, 6, "gray_carpet"); v.conteneur(5, 2, 5, "t1_tas_vetements", "south")
+    v.pose(4, 3, 4, "gray_stained_glass_pane"); v.pose(3, 3, 5, "gray_stained_glass_pane"); v.pose(3, 3, 6, "gray_stained_glass_pane")
+    v.vide(6, 2, 7, 6, 3, 7); v.pose(6, 1, 7, "spruce_planks"); v.pose(6, 1, 8, sl("spruce_slab")); v.vide(6, 2, 8, 6, 3, 8); v.entree(6, 9)
+    v.pose(9, 1, 8, "d:pneu"); v.pose(11, 1, 6, sl("polished_deepslate_slab")); v.pose(12, 1, 6, sl("polished_deepslate_slab"))
+    v.conteneur(9, 2, 5, "t1_cuisine_meuble_casse", "west"); v.conteneur(8, 2, 5, "t1_mini_frigo", "south"); v.pose(4, 2, 5, "gray_carpet"); v.pose(4, 2, 6, "gray_carpet"); v.conteneur(5, 2, 5, "t1_tas_vetements", "south")
     v.conteneur(16, 1, 6, choix(v, o, "auto", ["vehicules_voiture_civile_5_jaune", "vehicules_pick_up", "vehicules_voiture_civile_1_orange"]), "west")
     # auvent déchiré
-    for x in (4, 8):
-        v.boite(x, 1, 11, x, 3, 11, "spruce_fence")
-    for x in range(3, 10):
-        for z in (8, 9, 10, 11):
-            if x != 6 or z > 8:
-                v.pose(x, 4 if z < 10 else 3, z, sl("birch_slab", "bottom" if z % 2 else "top")) if False else (v.pose(x, 4, z, "yellow_carpet") if False else None)
-    for x in (4, 5, 7, 8):
-        v.pose(x, 4, 8, sl("d:bache_kaki_dalle", "bottom")); v.pose(x, 3, 9, sl("d:bache_kaki_dalle", "top")); v.pose(x, 3, 10, sl("d:bache_kaki_dalle", "top")) if x != 5 else None
-    v.meuble(7, 1, 10, "transat", "south") if v.libre(7, 1, 10) else None; v.conteneur(10, 1, 10, "t1_jerricans", "south"); v.conteneur(2, 1, 11, "t2_glaciere", "south")
+    for x in (3, 7):
+        v.boite(x, 1, 11, x, 2, 11, "spruce_fence")
+    for x in range(3, 8):
+        for z, y, h in ((8, 4, "bottom"), (9, 3, "top"), (10, 3, "bottom"), (11, 3, "bottom")):
+            if not (x in (5, 6) and z == 11) and not (x == 5 and z == 10):
+                v.pose(x, y, z, sl("d:bache_kaki_dalle", h))
+    v.meuble(7, 1, 10, "transat", "south") if v.libre(7, 1, 10) else None; v.conteneur(10, 1, 10, "t1_jerricans", "south"); v.conteneur(1, 1, 11, "t2_glaciere", "south")
     n = champ(v, ech=4); h = np.zeros((v.p, v.l))
     for z in range(v.p):
         for x in range(v.l):
             h[z, x] = max(0, 3.6 - abs(z - 2.6) * (.95 if z < 3 else 1.3) - max(0, x - 11) * .24 + n[z, x] * .5) if z < 9 else 0
-    dune(v, h, garde=lambda x, z: v.lire(x, 1, z) != 0 or 5 <= x <= 7 and z > 7)
+    dune(v, h, garde=lambda x, z: v.lire(x, 1, z) != 0 or 3 <= x <= 10 and z > 7)
     surprise(v, o, [(7, 2, 5, "t3_valise_arme", "south"), (7, 2, 5, "t4_sac_marin", "south"), (12, 1, 11, "t3_coffre_pickup", "south")], 1, .65)
 
 
@@ -179,7 +177,6 @@ def petit_avant_poste(v, alea, o):
 
 @batiment("petit_char_ensable", "desert", (19, 7, 17), niveau=4, zones=D_ + Z_, cave=2, note="char abattu, à demi avalé par une dune, cratère et caisses éventrées")
 def petit_char_ensable(v, alea, o):
-    v.notes["sol"] = "pilotis"
     s_ = "sand" if o.get("sol", "sable") == "sable" else "coarse_dirt"
     v.conteneur(9, 1, 8, "vehicules_char_t_34_detruit", "east" if alea.random() < .5 else "west")
     n = champ(v, ech=4); h = np.zeros((v.p, v.l))
@@ -201,7 +198,6 @@ def petit_char_ensable(v, alea, o):
 
 @batiment("petit_igloo", "arctique", (19, 8, 17), niveau=3, zones=N_, cave=4, note="igloo de pêcheur : tunnel d'entrée, traîneau, trou de pêche dans la glace")
 def petit_igloo(v, alea, o):
-    v.notes["sol"] = "pilotis" if False else ""
     cx, cz, R = 7, 6, 4.4
     for y in range(0, 6):
         for x in range(v.l):
@@ -236,6 +232,10 @@ def petit_igloo(v, alea, o):
     surprise(v, o, [(6, 1, 8, "t4_sac_a_dos", "north"), (8, 1, 8, "t5_caisse_fusees", "north"), (6, 1, 8, "t3_sac_carabine", "north")], 1)
     n = champ(v, ech=4)
     congere(v, np.clip(n, 0, 1) * .8, garde=lambda x, z: v.lire(x, 1, z) != 0 or 6 <= x <= 8 and z > 12 or math.hypot(x - 14, z - 10) < 3.6 or v.lire(x, 0, z) != 0)
+    for x in range(11, 18):                                                # poudrerie sur la glace
+        for z in range(7, 14):
+            if v.lire(x, 1, z) == 0 and v.nom_de(x, 0, z) == "minecraft:packed_ice" and alea.random() < .5:
+                v.pose(x, 1, z, "snow[layers=1]")
 
 
 @batiment("petit_trappeur_neige", "arctique", (17, 12, 15), niveau=3, zones=N_, cave=3, note="cabane de trappeur sous la neige : poêle, peaux, réserve, traîneau")
@@ -269,7 +269,6 @@ def petit_trappeur_neige(v, alea, o):
 
 @batiment("petit_station_meteo", "arctique", (17, 12, 13), niveau=4, zones=N_ + ("sommet",), cave=8, note="station météo automatique : module sur pilotis, mât d'instruments, groupe électrogène gelé")
 def petit_station_meteo(v, alea, o):
-    v.notes["sol"] = "pilotis"
     c = choix(v, o, "caisse", ["d:panneau_polaire_orange", "d:panneau_polaire_rouge", "d:panneau_polaire_orange"])
     for x in (3, 9):
         for z in (3, 7):

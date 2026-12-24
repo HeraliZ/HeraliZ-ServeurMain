@@ -15,7 +15,7 @@ def filets(v, pts):
 
 @maison("pecheur_ponton", "maison", (20, 13, 20), niveau=1, zones=ZP, cave=8, note="cabane de pêcheur sur pilotis : grande terrasse de planches, barque, séchoir à filets ; à poser au bord de l'eau")
 def pecheur_ponton(v, alea, o):
-    mur, toit = choix(alea, o, "palette", [("d:bardage_gris", TUILE_GRISE), ("d:bardage_rouge", TOLE), ("d:bardage_blanc", TOLE)])
+    mur, toit = choix(alea, o, "palette", [("d:bardage_gris", TUILE_GRISE), ("spruce_planks", TUILE_GRISE), ("d:bardage_blanc", TOLE)])
     p = Pal(mur, mur, None, toit, None, "d:porte_phare", bois="spruce", cloison="d:lambris_blanc", plancher="spruce_planks", chainage=False)
     v.notes["sol"] = "pilotis"
     # plateforme et pieux
@@ -119,7 +119,7 @@ def pecheur_pierre(v, alea, o):
 
 @maison("pecheur_haute", "maison", (14, 23, 17), niveau=1, zones=ZP, cave=3, note="maison haute de pêcheur : boutique d'accastillage, logement, belvédère vitré pour guetter le large")
 def pecheur_haute(v, alea, o):
-    mur, enc, toit = choix(alea, o, "palette", [("d:bardage_gris", "d:lambris_blanc", ARDOISE), ("d:bardage_rouge", "d:lambris_blanc", ARDOISE), ("d:bardage_blanc", "spruce_planks", TOLE)])
+    mur, enc, toit = choix(alea, o, "palette", [("d:bardage_gris", "d:lambris_blanc", ARDOISE), ("spruce_planks", "d:lambris_blanc", ARDOISE), ("d:bardage_blanc", "spruce_planks", TOLE)])
     p = Pal(mur, "d:pierre_seche", enc, toit, None, "d:porte_phare", chainage=True, cloison="d:lambris_blanc", plancher="spruce_planks", bois="spruce")
     pp = papiers(alea, 2)
     rdc = Etage(v, 2, 2, 0, [

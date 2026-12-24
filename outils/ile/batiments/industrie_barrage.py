@@ -118,7 +118,7 @@ def barrage_voute(v, alea, o):
         x, z = sur_arc(t0 + 2.7, R0 - 3.4)
         v.entree(x, z, "south", -3, False)                            # la passe donne sur le vide, en aval
         for (a, c), t in long_.items():
-            if t0 < t < t0 + 5.4 and ray(a, c) < R0 + 1 and ray(a, c) >= R0 - 4.2 and (a * 3 + c) % 9 == 0:
+            if t0 < t < t0 + 5.4 and R0 - 4.2 <= ray(a, c) < R0 - 3.2:
                 v.entree(a, c, "south", -3, False)
     # ---- tour de prise d'eau, en amont : escalier dedans, cabine des vannes en haut
     tx, tz = sur_arc(16, R0 + 7)
@@ -180,8 +180,8 @@ def barrage_voute(v, alea, o):
     bal = {(x, z) for (x, z), t in long_.items() if -5 <= t <= 6 and aval(-14) - 3.2 <= ray(x, z) < aval(-14)}
     for x, z in bal:
         v.pose(x, -15, z, BET)
-        for y in (-14, -13):
-            v.pose(x, y, z, "") if v.lire(x, y, z) == 1 else None
+        for y in (-14, -13, -12):
+            v.pose(x, y, z, "air") if v.lire(x, y, z) < 2 else None
     garde(v, bal, -15, sauf={(x, q) for x in (bx, bx + 1) for q in range(bz, zp + 1)})
     # ---- usine au pied : x 46..92, z 31..47 dans le volume
     ux0, ux1, uz0, uz1, P = 46, 92, 31, 47, PIED
@@ -309,6 +309,7 @@ def barrage_voute(v, alea, o):
         x, z = sur_arc(t, R0)
         v.entree(x, z, f, 1, False)
     machines(v, ux0, P + 2, uz0 - 6, ux1, P + 13, uz1, True)
+    machines(v, 0, -27, 0, v.l - 1, -1, 50, True)                       # marches de la face aval : personne n'y monte
     butin(v, (2, 4), 30)
 
 

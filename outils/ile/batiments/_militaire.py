@@ -26,6 +26,16 @@ LINO = "smooth_stone"                         # dalles gris clair
 AIR = "air"
 
 
+def teinte(o):
+    """(mur, mur usé, appui) d'un bâtiment de la base : sable, ou gris avec l'option {"teinte": "gris"} (montagne, côte)."""
+    return ("d:enduit_gris", BETON, "d:beton_banche_dalle") if o.get("teinte") == "gris" else (SABLE, SABLE_U, "d:enduit_sable_dalle")
+
+
+def colle(*blocs):
+    """Plans mis côte à côte : même nombre de lignes, collés de gauche à droite."""
+    return ["".join(l) for l in zip(*blocs)]
+
+
 def alea_choix(v, l):
     return l[int(v.alea.integers(len(l)))]
 
@@ -368,6 +378,36 @@ def cylindre(v, cx, cz, r, y0, y1, e, creux=True, fond=None, haut=None):
             v.pose(x, y1, z, haut)
 
 
+def cuve_couchee(v, a0, a1, y, c, axe="x", mat=GRIS, esc=GRIS + "_escalier", frettes=(), fmat=SOMBRE, creux=()):
+    """Cylindre couché de 5 de diamètre, arrondi par des escaliers : de a0 à a1 le long de `axe`, axe du cylindre à la hauteur y et à la position c en travers.
+    frettes : tranches cerclées de fmat ; creux : tranches vidées de l'intérieur (cuve ouverte)."""
+    for a in range(a0, a1 + 1):
+        for d in range(-2, 3):
+            for h in range(-2, 3):
+                x, z = (a, c + d) if axe == "x" else (c + d, a)
+                coin_ = abs(d) == 2 and abs(h) == 2
+                if a in creux and abs(d) < 2 and abs(h) < 2:
+                    v.pose(x, y + h, z, AIR)
+                elif coin_:
+                    f = ("south" if d < 0 else "north") if axe == "x" else ("east" if d < 0 else "west")
+                    v.pose(x, y + h, z, "%s[facing=%s,half=%s]" % (esc, f, "bottom" if h > 0 else "top"))
+                else:
+                    v.pose(x, y + h, z, fmat if a in frettes else mat)
+
+
+def cone(v, x, y, z, haut=5, mat=GRIS, base=SOMBRE):
+    """Coiffe ou ogive debout, 3 de large à la base, arrondie par des escaliers ; (x, y, z) : case du milieu en bas."""
+    v.boite(x - 1, y, z - 1, x + 1, y, z + 1, base)
+    v.boite(x - 1, y + 1, z - 1, x + 1, y + haut - 3, z + 1, mat)
+    k = y + haut - 2
+    for dx in (-1, 0, 1):
+        for dz in (-1, 0, 1):
+            f = {(-1, 0): "east", (1, 0): "west"}.get((dx, dz), "south" if dz < 0 else "north")
+            v.pose(x + dx, k, z + dz, mat if (dx, dz) == (0, 0) else "%s_escalier[facing=%s,half=bottom]" % (mat, f))
+    v.pose(x, k + 1, z, mat)
+    v.pose(x, k + 2, z, mat + "_dalle[type=bottom]")
+
+
 def hazard(v, x0, y, z0, x1, z1):
     """Bande de sol jaune et noire."""
     v.boite(x0, y, z0, x1, y, z1, "magenta_concrete")
@@ -568,9 +608,9 @@ def nervure(v, cx, y0, z, R, H, mat, n=2.0, axe="z"):
             v.pose(*((cx + d, y0 + y, z) if axe == "z" else (z, y0 + y, cx + d)), m)
 
 
-def butte(v, x0, z0, x1, z1, h, pente=0.8, mat="d:sable_tasse", couche="d:couche_sable_tasse", garder=lambda x, z: False, bosses=0.7):
+def butte(v, x0, z0, x1, z1, h, pente=0.8, mat="d:sable_tasse", couche="d:couche_sable_tasse", garder=lambda x, z: False, bosses=0.7, dessus=None):
     """Butte de terre autour et par-dessus un ouvrage : plateau x0..z1 à la hauteur h (en blocs, peut être fractionnaire), pente douce autour (couches fines).
-    Ne remplit que les cases jamais posées ; garder(x, z) : cases laissées telles quelles."""
+    Ne remplit que les cases jamais posées ; garder(x, z) : cases laissées telles quelles ; dessus : dernier bloc plein (herbe sur terre)."""
     g = v.alea.normal(size=(12, 12))
     for z in range(v.p):
         for x in range(v.l):
@@ -586,10 +626,30 @@ def butte(v, x0, z0, x1, z1, h, pente=0.8, mat="d:sable_tasse", couche="d:couche
             n = int(math.floor(t))
             for y in range(0, n):
                 if v.dedans(x, y, z) and v.lire(x, y, z) == 0:
-                    v.pose(x, y, z, mat)
+                    v.pose(x, y, z, dessus if dessus and y == n - 1 else mat)
             q = int(round((t - n) * 8))
-            if q and v.dedans(x, n, z) and v.lire(x, n, z) == 0 and v.lire(x, n - 1, z) == B.ID(mat):
+            if q and v.dedans(x, n, z) and v.lire(x, n, z) == 0 and v.lire(x, n - 1, z) == B.ID(dessus or mat):
                 v.pose(x, n, z, "%s[niveau=%d]" % (couche, min(q, 7)) if q < 8 else mat)
+
+
+def nervures(v, x0, z0, x1, z1, y, h, pas=6, axe="z", e=BETON, debut=None):
+    """Poutres sous plafond et pilastres engagés d'une grande salle (intérieur donné, coins compris ; y : plancher, h : hauteur libre), tous les `pas` blocs.
+    axe : sens des poutres. Ne prend que les cases vides ; une travée où pend une lampe est décalée d'un bloc."""
+    a0, a1 = (x0, x1) if axe == "z" else (z0, z1)
+    b0, b1 = (z0, z1) if axe == "z" else (x0, x1)
+    c = lambda a, b: (a, b) if axe == "z" else (b, a)  # noqa: E731
+    k = a0 + (pas - 1 if debut is None else debut)
+    while k < a1:
+        for a in (k, k + 1, k - 1):
+            if all(v.lire(c(a, b)[0], y + h, c(a, b)[1]) == 1 for b in range(b0, b1 + 1)):
+                for b in range(b0, b1 + 1):
+                    v.pose(c(a, b)[0], y + h, c(a, b)[1], e)
+                for b in (b0, b1):
+                    x, z = c(a, b)
+                    if all(v.lire(x, yy, z) == 1 for yy in range(y + 1, y + h)) and not any("hinge" in v.nom_de(x + dx, y + 1, z + dz) or v.lire(x + dx, y + 1, z + dz) == 1 and v.lire(x + dx, y + h, z + dz) > 1 for dx, dz in VEC.values()):
+                        v.boite(x, y + 1, z, x, y + h - 1, z, e)
+                break
+        k += pas
 
 
 def loger(v, w, dx, dy, dz):

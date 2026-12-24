@@ -118,7 +118,7 @@ def mur_t(v, x, z, joint=False, h=4, y=0, axe="x"):
 
 @batiment("sentinelle_mirador_beton", "militaire", (13, 22, 13), niveau=4, zones=("base_sentinelle", "aerodrome", "prison"), cave=3, variantes=2, note="mirador de béton : escalier intérieur, cabine vitrée à 13 de haut, projecteurs, toit débordant")
 def sentinelle_mirador_beton(v, alea, o):
-    P, M, S = BETON, SABLE, SOMBRE
+    P, (M, MU, _), S = BETON, teinte(o), SOMBRE
     # fût carré de 7, percé de fentes ; escalier tournant d'un bloc de large
     v.boite(3, -3, 3, 9, 0, 9, P)
     v.murs(3, 1, 3, 9, 12, 9, M)
@@ -181,7 +181,7 @@ def sentinelle_mirador_beton(v, alea, o):
     v.pose(7, 17, 7, "d:lampe_urgence")
     v.boite(4, 0, 10, 6, 0, 11, LINO)
     sacs(v, [(3, 11), (3, 12), (7, 11), (7, 12)], 1, 1)
-    v.usure(3, 1, 3, 9, 12, 9, SABLE, SABLE_U, 0.15)
+    v.usure(3, 1, 3, 9, 12, 9, M, MU, 0.15)
     v.entree(5, 10, "south")
 
 
@@ -360,7 +360,7 @@ def _depot(v):
 @batiment("sentinelle_generateurs", "militaire", (32, 14, 20), niveau=4, zones=("base_sentinelle", "aerodrome"), cave=3, variantes=2,
           note="groupe électrogène : salle de trois moteurs, tableau électrique, réserve de gazole, cheminées, cour du transformateur grillagée")
 def sentinelle_generateurs(v, alea, o):
-    M, P, S = SABLE, BETON, SOMBRE
+    (M, MU, _), P, S = teinte(o), BETON, SOMBRE
     L = ["####==###==###==########", "#...............#Aa.Ab.#", "#...............#......#", "#...............#..n...#", "#...............#t,....#", "#...............v......=", "#p.............e#......#"[:24], "#.C.............#E,.c..#",
          "#...............#+++v+##", "#...............#G,g...#", "#..T,......o.r..#.....j#", "###ooo####==#####==#^###"]
     L[5] = "#...............o......="
@@ -408,7 +408,7 @@ def sentinelle_generateurs(v, alea, o):
         v.pose(2, 1, z, "d:carlingue_grise_escalier[facing=west,half=top]")
         v.pose(2, 2, z, "d:carlingue_grise_escalier[facing=west,half=bottom]")
     v.boite(4, 0, 16, 10, 0, 18, BETON_P)
-    v.usure(2, 1, 3, 27, 7, 16, SABLE, SABLE_U, 0.15)
+    v.usure(2, 1, 3, 27, 7, 16, M, MU, 0.15)
     v.entree(7, 17, "south")
     v.entree(29, 15, "south", principale=False)
 

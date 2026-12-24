@@ -153,7 +153,7 @@ def arctique_parabole(v, alea, o):
     for x, z in ((c - 6, cz), (c + 6, cz)):
         v.boite(x, 3, z - 1, x, 4, z + 1, "glass_pane")
     meubler(v, c, 1, cz, """
-        -2 -4 s baie_serveurs ; -1 -4 s t6_baie_serveurs_ouverte ; 0 -4 s baie_serveurs_eteinte ; 1 -4 s pupitre_commande ; 4 -1 o t5_caisse_transmissions ; 4 1 o t5_table_tactique ; -4 -1 e t5_classeur_ouvert ; 2 3 n t6_station_satellite ; -2 3 n t4_bobine_cable
+        -2 -4 s baie_serveurs ; -1 -4 s t5_baie_serveurs_ouverte ; 0 -4 s baie_serveurs_eteinte ; 1 -4 s pupitre_commande ; 4 -1 o t5_caisse_transmissions ; 4 1 o t5_table_tactique ; -4 -1 e t5_classeur_ouvert ; 2 3 n t6_station_satellite ; -2 3 n t4_bobine_cable
         3 -2 o armoire_electrique ; 0 0 s cables_au_sol ; 1 2 s chaise_bureau_renversee ; -1 1 s papiers_au_sol""")
     v.pose(c, 6, cz, "") if False else v.meuble(c, 5, cz - 1, "neon_plafonnier", "south") if False else v.pose(c + 1, 6, cz, "d:lampe_suspendue[taille=moyen]")
     v.conteneur(c + 4, 8, cz + 2, "t5_poste_observation", "south"); v.conteneur(c - 3, 8, cz - 4, "t5_caisse_optiques", "north")

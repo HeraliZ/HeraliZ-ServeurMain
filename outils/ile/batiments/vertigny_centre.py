@@ -209,10 +209,10 @@ def vertigny_art_deco(v, alea, o):
             else:
                 v.pose(x, y, z, "grass_block" if alea.random() < 0.7 else "moss_block")
                 if alea.random() < 0.55:
-                    v.pose(x, y + 1, z, ("grass", "fern", FEUILLE["oak"], "azalea")[int(alea.integers(4))])
+                    v.pose(x, y + 1, z, ("grass", "fern", "azalea", "fern")[int(alea.integers(4))])
         for x, z in ((14, 32 if y == 41 else 30), (33 if y == 41 else 31, 15), (6 if y == 41 else 8, 20)):
             if (m & ~d)[z, x]:
-                petit_arbre(v, x, y + 1, z, 5, "oak", rayon=2.0)
+                petit_arbre(v, x, y + 1, z, 8)
     v.vide(20, 42, 31, 20, 43, 32); v.vide(8, 42, 20, 7, 43, 20); v.vide(20, 47, 28, 20, 48, 29)
     # lanternon : douze colonnes et une flèche
     ML = masque(v, (14, 14, 25, 25), {"se": 5, "so": 5, "ne": 5, "no": 5})

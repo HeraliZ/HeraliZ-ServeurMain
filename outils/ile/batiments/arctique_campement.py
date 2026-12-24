@@ -227,7 +227,7 @@ def arctique_mat(v, alea, o):
     v.boite(c + 3, -2, c - 1, c + 7, -1, c + 3, BP)
     arete(v, rect(c + 3, c - 1, c + 7, c + 3), 4, "d:panneau_polaire_gris_escalier", "bottom")
     v.porte(c + 5, 1, c + 3, "b:metal_door", "south"); v.pose(c + 5, 3, c + 3, PO); v.entree(c + 5, c + 5, "south")
-    meubler(v, c, 1, c, "4 0 s t5_caisse_transmissions ; 5 0 s armoire_electrique ; 6 0 s t6_brouilleur ; 4 2 e t4_caisse_radio ; 6 2 o t4_bobine_cable".replace("6 0 s t6_brouilleur ; ", "6 0 s t6_station_satellite ; "))
+    meubler(v, c, 1, c, "4 0 s t5_caisse_transmissions ; 5 0 s armoire_electrique ; 6 0 s t6_brouilleur ; 4 2 e t4_caisse_radio ; 6 2 o t4_bobine_cable".replace("6 0 s t6_brouilleur ; ", "6 0 s t5_caisse_transmissions ; "))
     v.pose(c + 5, 3, c + 1, "c:ampoule_fil")
     neige(v, c + 2, c - 2, c + 8, c + 4, 3, 0.7, 3)
 

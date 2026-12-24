@@ -60,6 +60,16 @@ for _n, _a in (("litiere", "minecraft:podzol"), ("mousse", "minecraft:moss_block
 # couche fine avec une plante dessus, dans la même case (demande de l'équipe terrain) : ne reçoit rien d'autre, même collision que la couche seule
 N["heraliz_decors:couche_touffe"] = {"p": {"niveau": [str(i) for i in range(1, 9)], "sol": ["herbe", "litiere"], "plante": ["herbe", "fougere", "fleur_jaune", "fleur_blanche"]},
                                      "plein": False, "opaque": False, "apercu": "d:couche_herbe", "note": "couche d'herbe ou de feuilles mortes, et une plante dessus"}
+# pièces en pente, lisses, qui se suivent de bloc en bloc (à la place des cubes en escalier) ; mode d'emploi et aides de pose : diagonales.py
+_CO, _EAU, _P = ["north", "east", "south", "west"], ["false", "true"], ["1x1", "1x2_bas", "1x2_haut", "2x1_bas", "2x1_haut", "plate", "droite"]
+for _m, _a in (("acier", "d:treillis_acier"), ("rouille", "minecraft:brown_terracotta"), ("jaune", "minecraft:yellow_terracotta"), ("beton", "d:beton_banche")):
+    N["heraliz_decors:poutre_pente_" + _m] = {"p": {"facing": _CO, "pente": _P, "bout": ["non", "bas", "haut", "deux"], "waterlogged": _EAU}, "plein": False, "opaque": False, "apercu": _a, "note": "barre lisse en pente, monte vers facing"}
+    if _m != "beton":
+        N["heraliz_decors:treillis_pente_" + _m] = {"p": {"facing": _CO, "pente": _P, "waterlogged": _EAU}, "plein": False, "opaque": False, "apercu": _a, "note": "treillis d'un bloc de côté, en pente, droit ou debout"}
+        for _t in (3, 4):
+            N["heraliz_decors:poutre_croix_%s_%d" % (_m, _t)] = {"p": {"facing": _CO, "partie": [str(i) for i in range(8)], "waterlogged": _EAU}, "plein": False, "opaque": False, "apercu": _a,
+                                                                "note": "grande croix de %d x %d blocs (à poser avec diagonales.croix)" % (_t, _t)}
+N["heraliz_decors:cable_pente"] = {"p": {"facing": _CO, "pente": _P + ["1x4_%d" % i for i in (1, 2, 3, 4)], "suspente": _EAU}, "plein": False, "opaque": False, "apercu": "minecraft:chain", "note": "câble de pont, suspente ; sans collision"}
 # industrie
 cube("""
 treillis_acier|d:barreaux|charpente métallique ajourée : croix de Saint-André dans un cadre, gris acier (cube_all, découpé, sans face cachée entre voisins)

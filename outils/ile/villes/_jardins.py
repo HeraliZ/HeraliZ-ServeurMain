@@ -340,7 +340,7 @@ def jardin(v, b):
 def poteaux(v):
     """Piliers de chaque côté des ouvertures des murets, et passages d'un jardin à l'autre."""
     clo, H, W = v.des.cloture, v.H, v.W
-    pil = {CLO["muret"]: "pilier", CLO["mur_grille"]: "pilier", CLO["muret_mousse"]: "pilier", CLO["mur_haut"]: "pilier", CLO["mur_brique"]: "pilier_brique", CLO["muret_beton"]: "pilier", CLO["mur_enduit"]: "pilier"}
+    pil = {CLO["muret"]: "pilier", CLO["mur_grille"]: "pilier_haut", CLO["muret_mousse"]: "pilier", CLO["mur_haut"]: "pilier_haut", CLO["mur_brique"]: "pilier_brique", CLO["muret_beton"]: "pilier", CLO["mur_enduit"]: "pilier_haut"}
     ouv = (v.D < 1.5) & (v.zv == 0) & ~v.des.libre & (clo == 0) & (v.lot > 0) & (v.pris == 0)
     src = clo.copy()
     for j, i in np.argwhere((clo > 0) & (v.D < 1.5)):
@@ -384,6 +384,7 @@ def breches(v, part=.6):
 def lampadaires(v, rues=None, pas=26, allumes=.35, bloc_mat=3):
     """Lampadaires au bord extérieur du trottoir, en quinconce."""
     al = random.Random(graine_de(v.id, "lampes"))
+    deja = [(e[1], e[2]) for e in v.des.obj if e[0] == "b" and "lampadaire_pied" in e[3]]
     for r in v.rues.values():
         if (rues and r.nom not in rues) or r.tr < 1 or r.classe in ("chemin", "sentier"):
             continue
@@ -395,7 +396,8 @@ def lampadaires(v, rues=None, pas=26, allumes=.35, bloc_mat=3):
             e = r.demi - .7
             x, z = math.floor(P[0] + N[0] * s * e), math.floor(P[1] + N[1] * s * e)
             i, j = x - v.x0, z - v.z0
-            if 0 <= i < v.W and 0 <= j < v.H and v.zv[j, i] in (2, 3) and v.D[j, i] == 0 and v.des.libre[j, i] and not v.vo.pont[j, i]:
+            if 0 <= i < v.W and 0 <= j < v.H and v.zv[j, i] in (2, 3) and v.D[j, i] == 0 and v.des.libre[j, i] and not v.vo.pont[j, i] and all((x - a) ** 2 + (z - b) ** 2 > 110 for a, b in deja):
+                deja.append((x, z))
                 n = -N * s
                 f = max(("south", "west", "north", "east"), key=lambda q: dict(south=n[1], north=-n[1], east=n[0], west=-n[0])[q])
                 t = al.random()
@@ -707,10 +709,56 @@ def cour(v, b):
     b["clot"] = dict(rue=None, cote=al.choice(("mur_haut", "mur_brique", "mur_enduit", "mur_haut", "grillage_haut")), fond=al.choice(("mur_haut", "mur_brique", "grillage", None)))
 
 
+def perron(v, b, lo, al, sol="dalles"):
+    """Bâtiment public nettement plus haut que sa rue : palier devant la porte, volée de marches entre deux murets, talus de pelouse et de massifs. Rend False si la rue est presque de plain-pied."""
+    y = b["opts"].get("y")
+    e = [q for q in entrees_locales(lo) if q[2] == "south" and q[3]] or [q for q in entrees_locales(lo) if q[2] == "south"]
+    if y is None or not e:
+        return False
+    i0, haut = int(e[0][0]), int(y) + 1
+
+    def voie(i, j):
+        x, z = lo.m(i, j)
+        return 0 <= x - v.x0 < v.W and 0 <= z - v.z0 < v.H and v.zv[z - v.z0, x - v.x0] in (1, 2, 3)
+    J = next((j for j in range(1, 34) if voie(i0, j)), None)
+    if J is None:
+        return False
+    x, z = lo.m(i0, J)
+    monte = haut - float(v.top[z - v.z0, x - v.x0])
+    n = int(round(monte))
+    if monte < 1.3 or J < n + 2:
+        return False
+    w, p, jp = lo.w, lo.p, J - n - 1
+    lo.sol(-20, -p - 20, w + 20, 30, "pelouse")
+    lo.sol(i0 - 5, 1, i0 + 5, jp, sol, prendre=True)
+    lo.sol(i0 - 3, jp + 1, i0 + 3, J - 1, sol, prendre=True)
+    (xa, za), (xb, zb) = lo.m(i0 - 5, 1), lo.m(i0 + 5, jp)
+    xa, xb, za, zb = min(xa, xb), max(xa, xb), min(za, zb), max(za, zb)
+    v.des.plats.append([xa, za, xb, zb, haut])
+    v.des.fixe[za - v.z0:zb - v.z0 + 1, xa - v.x0:xb - v.x0 + 1] = True
+    (xs, zs), (xt, zt) = lo.m(i0, jp), lo.m(i0, jp + 1)
+    v.des.objet("descente", xs, zs, float(xt - xs), float(zt - zs), 7, n + 4, 1, haut - 1)
+    for i in (i0 - 5, i0 + 5):                                        # deux jardinières encadrent le haut des marches
+        x, z = lo.m(i, jp)
+        v.des.objet("m", x, z, "jardiniere", lo.face("south"))
+    for s in (-1, 1):                                                 # talus : massifs en deux bandes, pelouse entre
+        for k, j in enumerate(range(max(1, jp - 1), J - 1, 3)):
+            semer_massif(lo, [(i0 + s * q, j + t) for q in range(6, 6 + al.randint(6, 10)) for t in (0, 1)], al, .8)
+    for i in (-4, w + 3):
+        c = lo.chercher(1, 1, i - 3, i + 3, 1, J - 3, 1, al=al)
+        if c:
+            lo.arbre(c[0], c[1], "hetre", al.choice((0, 1)), 4)
+    verger(lo, -9, w + 8, -p - 9, -2, al, 3, 7)
+    b["clot"] = dict(rue="muret", cote="haie", fond=al.choice(("haie", "grillage")))
+    return True
+
+
 def parvis(v, b, sol="dalles", arbres=2):
     """Devant et autour d'un grand bâtiment public : dallage devant, pelouse et arbustes sur les côtés, bancs et arbres."""
     lo, al = Lot(v, b), seme(v, b, "parvis")
     w, p = lo.w, lo.p
+    if perron(v, b, lo, al, sol):
+        return
     lo.sol(-20, -p - 20, w + 20, 30, "pelouse")
     lo.sol(-1, -4, w, 30, sol)
     v.des.nappe |= (v.lot == lo.n) & (v.des.sol == SOL[sol]) & (v.zv == 0)
@@ -1159,7 +1207,7 @@ def tout_amenager(v):
             abords(v, b)
 
 
-def pignons(v, genres=("immeuble",), noms=("mitoyenne",), part_echelle=.16):
+def pignons(v, genres=("immeuble",), noms=("mitoyenne", "bourg_", "maison_colombages", "pecheur_haute"), part_echelle=.16):
     """Repère les grands murs mitoyens restés nus et choisit de quoi les habiller : lierre, tags, échelle de secours, poubelles au pied."""
     v.des.pignons = []
     al = random.Random(graine_de(v.id, "pignons"))
@@ -1176,7 +1224,9 @@ def pignons(v, genres=("immeuble",), noms=("mitoyenne",), part_echelle=.16):
                 vu += 0 <= a < v.H and 0 <= c < v.W and v.pris[a, c] == 0
             if n and vu / n > .6:
                 t = al.random()
-                quoi = "echelle" if t < part_echelle else "lierre" if t < .66 else "lierre_tag" if t < .86 else "tag"
+                quoi = "echelle_volets" if t < part_echelle else "lierre" if t < .34 else "volets_lierre" if t < .66 else "volets_lierre_tag" if t < .82 else "volets_tag"
+                if b["genre"] == "immeuble":
+                    quoi += "_clim"
                 v.des.pignons.append([b["nom"], b["x"], b["z"], lo.face(f), quoi, al.randrange(1 << 30)])
                 for _ in range(2):
                     j = al.randrange(-lo.p + 3, -2)
@@ -1397,3 +1447,45 @@ def au_ras(v, styles=("mitoyen", "centre", "commerce", "public"), loin=7.5):
             if k <= loin:
                 b["opts"]["y"] = int(np.floor(r + .3)) - 1
                 b["_marche"] = float(np.floor(r + .3))
+
+
+def angles(v, noms=("ville_angle_cafe", "ville_angle_quincaillerie"), maxi=6, lieux=None, style="mitoyen", rues=None, **o):
+    """Immeubles d'angle aux grands carrefours : le coin arrondi regarde le croisement. lieux : [(x, z), …] pour choisir les carrefours, sinon les plus importants."""
+    R = U.registre()
+    noms = [n for n in noms if n in R.TOUS]
+    if not noms:
+        return []
+    ro, par = v.vo.routes, {r.nom: r for r in v.rues.values()}
+    C = []
+    for i, k, j, q, c in v.vo.carrefours:
+        a, b = par.get(ro[i].nom), par.get(ro[j].nom)
+        if a is None or b is None or a.tr < 2 or b.tr < 2 or (rues and (a.nom not in rues and b.nom not in rues)):
+            continue
+        C.append((-(a.classe == "avenue") - (b.classe == "avenue"), float(c[0]), float(c[1])))
+    C.sort()
+    if lieux:
+        C = [min(C, key=lambda c: math.hypot(c[1] - x, c[2] - z)) for x, z in lieux if C]
+    out, n = [], 0
+    for _, cx, cz in C:
+        if n >= maxi:
+            break
+        mieux = None
+        for nom in noms:
+            pen = v.penalite(nom, cx, cz, 110)
+            for q in range(4):
+                f = U.fiche(nom, 0, q)
+                for t1 in range(5, 24):
+                    for t2 in range(5, 24):
+                        if mieux and t1 + t2 + pen >= mieux[0]:
+                            break
+                        x = cx - f.l - t1 if q in (0, 3) else cx + t1      # 0 coin sud-est, 1 sud-ouest, 2 nord-ouest, 3 nord-est
+                        z = cz - f.p - t2 if q in (0, 1) else cz + t2
+                        x, z = int(round(x)), int(round(z))
+                        if v.rect_ok(x, z, f.l, f.p, 0, 1, 4.0) is None:
+                            mieux = (t1 + t2 + pen, nom, x, z, q)
+                            break
+        if mieux and mieux[0] < 40 + 30:
+            _, nom, x, z, q = mieux
+            out.append(v.poser(nom, x, z, q, style=style, verifier=False, **o))
+            n += 1
+    return out

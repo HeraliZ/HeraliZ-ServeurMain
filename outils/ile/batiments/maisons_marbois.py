@@ -459,3 +459,44 @@ def fontaine_village(v, alea, o):
     for f, (dx, dz) in VEC.items():
         v.pose(c + dx, 1, c + dz, "stone_brick_wall"); v.pose(c + dx, 2, c + dz, st("stone_brick_stairs", OPP[f], "top"))
     v.entree(5, 10, "south", 1)
+
+
+# ------------------------------------------------------------------------------------------------ grand sapin mort tombé en travers d'une rue
+REGLAGES["sapin_tombe"] = (0, [])
+
+
+@maison("sapin_tombe", "petit", (31, 10, 13), niveau=1, zones=ZM + ("belcourt",), cave=2, note="grand sapin mort, déraciné et tombé en travers de la chaussée : tronc qu'on enjambe, chicots de branches")
+def sapin_tombe(v, alea, o):
+    zc = 6
+    for y in range(-1, 7):                                               # souche arrachée, dressée
+        for z in range(1, 12):
+            r = ((y - 2) ** 2 + (z - zc) ** 2) ** .5
+            if r < 3.7 + .5 * alea.random():
+                v.pose(2, y, z, "rooted_dirt" if r < 2.4 else "mangrove_roots" if alea.random() < .55 else "coarse_dirt")
+                if r < 1.6:
+                    v.pose(3, y, z, "spruce_wood")
+                elif r > 2.6 and alea.random() < .3:
+                    v.pose(1, y, z, "mangrove_roots")
+    for x in range(3, 30):                                               # tronc qui s'affine et repose sur le sol
+        if x < 11:
+            v.boite(x, 1, zc, x, 2, zc + 1, "spruce_log[axis=x]")
+        elif x < 21:
+            v.boite(x, 1, zc, x, 1, zc + 1, "spruce_log[axis=x]")
+        else:
+            v.pose(x, 1, zc, "spruce_log[axis=x]")
+    for x in range(13, 30, 2):                                           # chicots de branches, plus courts vers la cime ; sans une feuille
+        n = max(1, int((31 - x) / 5))
+        c = int(alea.integers(4))
+        if c == 0:
+            v.boite(x, 2, zc, x, 1 + n, zc, "spruce_fence")
+        elif c == 1:
+            v.boite(x, 1, zc + 2 if x < 21 else zc + 1, x, 1, (zc + 1 if x < 21 else zc) + n, "spruce_log[axis=z]")
+        elif c == 2:
+            v.boite(x, 1, zc - n, x, 1, zc - 1, "spruce_log[axis=z]")
+        else:
+            v.pose(x, 2, zc, "spruce_log[axis=y]"); v.boite(x, 3, zc, x, 1 + n, zc, "spruce_fence") if n > 1 else None
+    for x in (0, 1):
+        for z in range(3, 10):
+            v.pose(x, 0, z, "coarse_dirt")
+    v.entree(15, 11, "south", 1)
+    v.notes["sol"] = "pilotis"

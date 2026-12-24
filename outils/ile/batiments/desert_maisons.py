@@ -5,7 +5,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _desert as D  # noqa: E402
 from _desert import BLANC, BRIQUE, CREME, GRIS, JARRE, JARRE_M, JARRE_P, LAMPE, LAMPE_SOL, LUSTRE, OCRE, PISE, SABLE, Etage  # noqa: E402
 from _degats import incendie, mur_ouvert, plancher_effondre, tas, trou_toit, verdure  # noqa: E402
-from registre import batiment  # noqa: E402
+from _desert import batiment  # noqa: E402
 
 Z = ("mirage",)
 

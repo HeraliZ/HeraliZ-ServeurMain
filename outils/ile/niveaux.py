@@ -1,0 +1,154 @@
+"""Montée de niveau des conteneurs (24/12) : l'île a quatre fois moins de conteneurs que l'ancienne carte et manquait de T3 et de T4. Des meubles déjà posés montent
+d'un niveau (même meuble, même forme, même aspect : t2_etabli_outils -> t3_etabli_outils). Réglé sur l'île du 24/12 (13 288 conteneurs) : T3 845 -> 1 700, T4 863 -> 1 050.
+  - les surprises : un T3, parfois un T4, dans une partie des petits lieux et des plages, jamais deux au même endroit ;
+  - les ateliers, garages, magasins, postes de police et de secours, et le centre des villes plutôt que leurs bords.
+La place décide (mélange de ses coordonnées) : un bâtiment qui n'a pas bougé garde ses conteneurs, quoi qu'on ajoute ailleurs.
+
+    montee = niveaux.monter(pj, T)             fin de preparer(), avant d'écrire poses.json : change les noms dans pj[...]["loot"], rend la liste des changements
+    niveaux.poser(A, x0, z0, montee)           fin de zone(), avant « return A, be » : change les blocs"""
+import json
+import math
+import re
+from collections import Counter, defaultdict
+from pathlib import Path
+
+import numpy as np
+from scipy import ndimage as nd
+
+import blocs as B
+import plan as PLAN
+
+ICI = Path(__file__).resolve().parent
+SEUILS = {(3, 4): 0.95, (2, 4): 0.08, (2, 3): 1.29}                 # (niveau, niveau voulu) : plus c'est grand, plus il en monte (tirage de 0 à 1 divisé par le poids de l'endroit)
+SURPRISES = {"plage": (0.65, 0.25), "petit": (0.45, 0.15)}           # part des petits lieux avec un gros lot (T3 ou T4), et part de ceux-là... en T4
+SERVICE = re.compile(r"commissariat|gendarm|pompiers|hopital|clinique|pharmacie|infirmerie|garage|atelier|station_service|entrepot|hangar|scierie|usine|supermarche|magasin|"
+                     r"armurerie|epicerie|boutique|vetements|librairie|fret|douane|capitainerie|halle|casse|naval|barrage|conteneurs")
+NOM = re.compile(r"^([a-z]+)(\d)(_.*)$")
+
+
+def tirage(*q):
+    """Nombre entre 0 et 1 tiré de coordonnées ou d'un nom, toujours le même."""
+    h = 0xCBF29CE484222325
+    for c in repr(q).encode():
+        h = ((h ^ c) * 0x100000001B3) & 0xFFFFFFFFFFFFFFFF
+    h ^= h >> 31
+    return ((h * 0x9E3779B97F4A7C15) & 0xFFFFFFFFFFFFFFFF) / 2.0 ** 64
+
+
+def connus():
+    n = set(json.loads((ICI / "donnees/conteneurs.json").read_text(encoding="utf-8")))
+    f = ICI / "donnees/meubles_fouillables.json"
+    return n | (set(json.loads(f.read_text(encoding="utf-8"))) if f.exists() else set())
+
+
+def niveau(n):
+    m = NOM.match(n)
+    return int(m[2]) if m else 0
+
+
+def jumeau(n, niv, tous):
+    """Le même meuble au niveau `niv`, ou None."""
+    m = NOM.match(n)
+    j = "%s%d%s" % (m[1], niv, m[3]) if m else None
+    return j if j in tous else None
+
+
+def lieu(x, z):
+    best = None
+    for q in PLAN.ZONES + PLAN.LIEUX + PLAN.HAMEAUX:
+        d = math.hypot(x - q["x"], z - q["z"]) / (q["r"] * 1.15 + 10)
+        if d < 1 and (best is None or d < best[0]):
+            best = (d, q)
+    return best or (9.0, None)
+
+
+def bord_de_mer(T, r=24):
+    """Cases de 4 blocs à moins de `r` blocs de la mer (l'eau reliée au bord du monde par plus large qu'une rivière)."""
+    eau = np.pad((T["eau"] > T["h"])[2::4, 2::4], 8, constant_values=True)
+    lab, _ = nd.label(nd.binary_erosion(eau, iterations=4))
+    b = np.unique(np.concatenate([lab[5], lab[-6], lab[:, 5], lab[:, -6]]))
+    mer = nd.binary_dilation(np.isin(lab, b[b > 0]), iterations=6) & eau
+    return (nd.distance_transform_edt(~mer) * 4 <= r)[8:-8, 8:-8]
+
+
+def monter(pj, T=None, dire=print):
+    """pj : ce qui part dans poses.json (« loot » de chaque pose changé sur place) ; T : terrain fini (pour reconnaître les plages). -> [(x, y, z, ancien nom, nouveau nom)]"""
+    cote = bord_de_mer(T) if T is not None else None
+    DEMI = 2048
+
+    def mer(x, z):
+        return cote is not None and 0 <= x + DEMI < 4 * cote.shape[1] and 0 <= z + DEMI < 4 * cote.shape[0] and bool(cote[(z + DEMI) // 4, (x + DEMI) // 4])
+    tous = connus()
+    n = Counter(niveau(c[3]) for p in pj for c in p["loot"])
+    avant = dict(n)
+    grands = {q["id"] for q in PLAN.ZONES}
+    lot, petits = [], defaultdict(list)                              # lot : (poids de l'endroit, tirage, conteneur)
+    faits = []
+
+    def changer(c, niv):
+        j = jumeau(c[3], niv, tous)
+        n[niveau(c[3])] -= 1
+        n[niv] += 1
+        faits.append((int(c[0]), int(c[1]), int(c[2]), c[3], j))
+        c[3] = j
+
+    for p in pj:
+        salles = p.get("notes", {}).get("salle") or []
+        boites = [[s["boite"][k] + (p["x"], p["y"], p["z"])[k % 3] for k in range(6)] for s in (salles if isinstance(salles, list) else [salles])]
+        for c in p["loot"]:
+            if any(b[0] <= c[0] <= b[3] and b[1] <= c[1] <= b[4] and b[2] <= c[2] <= b[5] for b in boites):
+                continue                                              # salle à carte : son mélange est voulu
+            d, q = lieu(c[0], c[2])
+            if q is None or q["id"] not in grands:
+                plage = c[1] < 70 and mer(c[0], c[2])
+                petits["plage" if plage else "petit", p["nom"], p["x"], p["z"]].append(c)
+                if q is None:
+                    continue
+            service = bool(SERVICE.search(p["nom"]))
+            if q["id"] not in grands:
+                poids = 0.6 if service else 0.12
+            elif q["genre"] != "ville":
+                poids = 0.8
+            else:
+                poids = 1.0 if service else 0.6 if d < 0.4 else 0.3 if d < 0.7 else 0.12
+            lot.append((poids, tirage(c[0], c[1], c[2]), c))
+    # surprises
+    s = Counter()
+    for (genre, nom, x, z), l in sorted(petits.items()):
+        part, haut = SURPRISES[genre]
+        t = tirage(nom, x, z, "surprise")
+        if t >= part or max(niveau(c[3]) for c in l) >= 3:             # tiré au sort, et seulement là où il n'y a rien de mieux
+            continue
+        for niv in (4, 3) if t < part * haut / part else (3, 4):
+            r = [c for c in l if niveau(c[3]) < niv and jumeau(c[3], niv, tous)]
+            if r:
+                changer(min(r, key=lambda c: tirage(c[0], c[1], c[2], niv)), niv)
+                s[genre, niv] += 1
+                break
+    # T3 -> T4 et T2 -> T4 (services, industrie et bases seulement), puis T2 -> T3
+    for (bas, niv), seuil in SEUILS.items():
+        for w, t, c in lot:
+            if niveau(c[3]) == bas and t / w < seuil and (niv == 3 or w >= 0.8) and jumeau(c[3], niv, tous):
+                changer(c, niv)
+    dire("[niveaux] %d conteneurs montés ; T2 %d -> %d, T3 %d -> %d, T4 %d -> %d ; surprises : %d T3 et %d T4 dans les petits lieux, %d T3 et %d T4 sur les plages"
+         % (len(faits), avant.get(2, 0), n[2], avant.get(3, 0), n[3], avant.get(4, 0), n[4], s["petit", 3], s["petit", 4], s["plage", 3], s["plage", 4]))
+    return faits
+
+
+_NEUFS = {}
+
+
+def poser(A, x0, z0, montee):
+    """Change les blocs du morceau A [384, D, L] (coin x0, z0) : seulement là où l'ancien conteneur est bien posé ; son orientation est gardée."""
+    D, L = A.shape[1:]
+    for x, y, z, vieux, neuf in montee:
+        if not (x0 <= x < x0 + L and z0 <= z < z0 + D):
+            continue
+        i = int(A[y + 64, z - z0, x - x0])
+        if i < 2:
+            continue
+        j = _NEUFS.get((i, neuf))
+        if j is None:
+            nom, _, etat = B.NOMS[i].partition("[")
+            j = _NEUFS[i, neuf] = B.ID("heraliz_loot:" + neuf + ("[" + etat if etat else "")) if nom == "heraliz_loot:" + vieux else i
+        A[y + 64, z - z0, x - x0] = j

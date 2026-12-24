@@ -816,6 +816,18 @@ class Ville:
                     if i > 1 and B.base(i) in d:
                         self.v.pose(self.ox + x, y, self.oz + z, bloc)
 
+    def carte_verte(self, nom, boite, porte, face, modele="qe_sliding_door", lecteur=None):
+        """Salle à carte verte (option {"salle": "verte"}) : porte (maître, volume), lecteur dehors. La boîte (intérieur de la salle, volume) est mise à part : la répartition du butin n'y touche pas.
+        La note de l'assembleur est écrite à la toute fin, par finir()."""
+        from _salles import porte_a_carte
+        porte_a_carte(self.v, *porte, modele, face, lecteur=lecteur)
+        self.a_part = (nom, boite)
+
+    def _a_part(self, p):
+        """La case est-elle dans la salle à carte ?"""
+        s = getattr(self, "a_part", None)
+        return bool(s) and all(s[1][i] <= p[i] <= s[1][i + 3] for i in range(3))
+
     def _cases(self, x, y, z, n, f):
         return [(x + d[0], y + d[1], z + d[2]) for d in (cellule(c, f) for c in CONT[n]["cellules"])]
 
@@ -823,7 +835,8 @@ class Ville:
         """Aucune porte ni marche autour : un meuble posé là ne gêne personne."""
         for i in (-1, 0, 1):
             for j in (-1, 0, 1):
-                k = B.base(self.v.nom_de(x + i, y, z + j) or "")
+                k = self.v.nom_de(x + i, y, z + j) if self.v.dedans(x + i, y, z + j) else ""
+                k = B.base(k) if k else ""
                 if "door" in k or "porte_" in k or k.endswith("_stairs") or k.endswith("_escalier"):
                     return False
         return self.v.lire(x, y - 1, z) > 1
@@ -859,6 +872,9 @@ class Ville:
         Les vieux conteneurs civils en trop deviennent du simple mobilier, puis les autres laissent la place au meuble neuf de même sens. niveau : 1 à 3 (danger du lieu)."""
         v, al = self.v, self.alea
         v.loot[:] = [l for l in v.loot if B.base(v.nom_de(*l[:3]) or "") == "heraliz_loot:" + l[3]]      # écrasés depuis (échelle, mur) : oubliés
+        salle_ = [l for l in v.loot if self._a_part(l)]
+        for l in salle_:                                             # salle à carte : son butin est compté à part, on n'y touche pas
+            v.loot.remove(l)
         deja = [l for l in v.loot if "prop" in CONT[l[3]]]
         vieux = [l for l in v.loot if l not in deja]
         moitie = max(1, total // 2)
@@ -903,7 +919,7 @@ class Ville:
         vieux = [l for l in v.loot if l not in deja]
         # 2. une partie des meubles neufs se fouille : d'abord ce qui raconte (étagères, tombés, ouverts), bien répartis entre les pièces
         reste = total - len(vieux) - len(deja)
-        cand = [p for p in self.props if p[3] in FOUILLE and v.lire(p[0], p[1], p[2]) > 1 and B.base(v.lire(p[0], p[1], p[2])) == "heraliz_decors:" + p[3]]
+        cand = [p for p in self.props if p[3] in FOUILLE and not self._a_part(p) and v.lire(p[0], p[1], p[2]) > 1 and B.base(v.lire(p[0], p[1], p[2])) == "heraliz_decors:" + p[3]]
         note = {p: al.random() + 0.9 * any(k in p[3] for k in ("penchee", "tombe", "ouvert", "renvers", "eventre", "casse")) + 0.5 * any(k in p[3] for k in SIGNATURE) - 0.8 * (p[3] in ("cuisine_meuble_haut", "cuisine_evier",
                 "lavabo_colonne", "table_chevet", "comptoir_accueil", "poubelle_bureau")) for p in cand}
         pris = [l[:3] for l in deja]
@@ -912,6 +928,8 @@ class Ville:
             cand.remove(p)
             d = FOUILLE[p[3]]
             k = [q for q in d if (int(q[-1]) if q[0] == "t" else int(q[-1]) - (0 if q[:-1] != "soins" else 1)) <= niveau] or sorted(d, key=lambda q: int(q[-1]))[:1]
+            if int(k[0][-1]) > 4:                                    # rien de labo ni de secret (t5, t6) en ville
+                continue
             w = np.array([{1: 1.0, 2: 1.0, 3: 0.55, 4: 0.3}.get(int(q[-1]), 0.15) for q in k])
             n = d[k[int(al.choice(len(k), p=w / w.sum()))]]
             t = (B.PREVUS.get("heraliz_decors:" + p[3]) or {}).get("taille") or [1, 1, 1]
@@ -926,6 +944,7 @@ class Ville:
                 reste -= 1
             else:
                 v.meuble(*p[:3], p[3], p[4], forcer=True)
+        v.loot.extend(salle_)
 
     # ------------------------------------------------------------------ dégâts (option {"degats": 1 à 3} ; "vegetal": 0 à 1)
     def _zones(self, N, larg, prof):
@@ -1025,8 +1044,9 @@ class Ville:
                 i, j = [slice(None)] * 3, [slice(None)] * 3
                 i[ax], j[ax] = slice(1, None), slice(None, -1)
                 i, j = tuple(i), tuple(j)
-                q[i] |= tenu[j]
-                q[j] |= tenu[i]
+                r = q.copy()                                         # par un angle aussi : les marches d'un escalier ne se touchent que par une arête
+                q[i] |= r[j]
+                q[j] |= r[i]
             q &= plein
             if (q == tenu).all():
                 break
@@ -1091,13 +1111,12 @@ class Ville:
         return (x, oz + u), (x + (1 if face == "east" else -1), oz + u)
 
     def coulee(self, face, u0, demi, longueur):
-        """Rideau de lierre qui tombe du haut du mur : long au milieu, court aux bords, cœur en feuillage."""
+        """Rideau de lianes qui tombe du haut du mur : long au milieu, court aux bords ; herbe et fougères sur le parapet."""
+        import _degats as D
         v, al = self.v, self.alea
         att = OPP[face]
         f1, f2 = al.random(2) * 6.28
-        U0 = int(u0 - demi) - 1
-        touffes = v.taches((int(2 * demi) + 5, int(longueur) + 12), 0.24, 2.3)      # feuillage par touffes, le reste en lianes
-        for u in range(U0, int(u0 + demi) + 2):
+        for u in range(int(u0 - demi) - 1, int(u0 + demi) + 2):
             t = (u - u0) / (demi + 0.01)
             if abs(t) > 1:
                 continue
@@ -1110,8 +1129,8 @@ class Ville:
                 continue
             y = int(p[-1]) - v.cave
             l = int(longueur * (1 - abs(t) ** 1.7) * (0.78 + 0.22 * np.sin(u * 1.1 + f1) + 0.16 * np.sin(u * 2.9 + f2)) + al.integers(0, 3))
-            if v.dedans(sx, y + 1, sz) and v.libre(sx, y + 1, sz) and al.random() < 0.7:
-                v.pose(sx, y + 1, sz, "oak_leaves[persistent=true]")
+            if v.dedans(sx, y + 1, sz) and v.libre(sx, y + 1, sz) and al.random() < 0.7 and B.DEFS[B.base(v.nom_de(sx, y, sz))]["plein"]:
+                D.touffe_sol(v, sx, y + 1, sz)
             vide = 0
             for k in range(l):
                 yy = y - k
@@ -1124,47 +1143,65 @@ class Ville:
                 if vide == 99 and not mur:
                     continue
                 vide = 0
-                coeur = mur and k < l - 2 and bool(touffes[min(u - U0, touffes.shape[0] - 1), min(k, touffes.shape[1] - 1)])
-                v.pose(dx, yy, dz, "oak_leaves[persistent=true]" if coeur else "vine[%s=true]" % att)
-                if coeur:
-                    vide = 99 if not mur else 0
+                v.pose(dx, yy, dz, "vine[%s=true]" % att)
 
     def arbre_facade(self, D, niv, face, gauche, veg):
-        """Un arbre a poussé dans un étage et sort par la façade : tronc penché, houppier léger."""
+        """Arbres modelés qui ont pris racine (aucun cube de feuilles) : un jeune bouleau penché qui sort d'un étage, dès que la forme existe ; de petits chênes là où le ciel est libre, au bord d'un toit
+        ou d'un plancher écroulé."""
+        import _arbres3d as T
         v, al = self.v, self.alea
-        N0 = niv[0]
-        L = N0["W"] if face in ("south", "north") else N0["D"]
         nx, nz = VEC[face]
-        etages = [N for N in niv[1:-1]] or niv[1:]
-        for _ in range(24):
-            N = etages[int(al.integers(len(etages)))]
-            u = int(al.uniform(0.12, 0.55) * L)
-            u = u if gauche else L - 1 - u
-            (sx, sz), (dx, dz) = self._bord(face, u, N["y"])
-            y = N["y"]
-            a, c = sx - nx * 2, sz - nz * 2                          # pied : deux cases derrière la façade
-            if not v.dedans(a, y, c) or v.lire(a, y, c) < 2 or not v.libre(a, y + 1, c) or any(g_ in "sx" for g_ in (N["car"](a - self.ox, c - self.oz),)):
+        q = {"north": 0, "east": 1, "south": 2, "west": 3}[face]
+        L = niv[0]["W"] if face in ("south", "north") else niv[0]["D"]
+        if "jeune_bouleau" in T.FICHES and len(niv) > 1:
+            F = T.FICHES["jeune_bouleau"]
+            for _ in range(40):
+                N = niv[1 + int(al.integers(len(niv) - 1))]
+                u = int(al.uniform(0.08, 0.6) * L)
+                (sx, sz), _d = self._bord(face, u if gauche else L - 1 - u, N["y"])
+                x, y, z = sx - 2 * nx, N["y"] + 1, sz - 2 * nz
+                if not v.dedans(x, y - 1, z) or not v.libre(x, y, z) or v.lire(x, y - 1, z) < 2 or not B.DEFS[B.base(v.nom_de(x, y - 1, z))]["plein"] or N["car"](x - self.ox, z - self.oz) in "sx":
+                    continue
+                forme = int(al.integers(len(F)))
+                tronc = T.blocs("jeune_bouleau", forme, q)[:F[forme]["troncs"]]
+                if not all(v.dedans(x + a, y + b, z + d) for a, b, d, _e in tronc):
+                    continue
+                for a, b, d, _e in tronc:
+                    D.casser(v, x + a, y + b, z + d)
+                if T.arbre(v, x, y, z, "jeune_bouleau", forme, q):
+                    break
+        # petits arbres : dessus des colonnes, bloc plein, au bord d'un vide d'au moins trois blocs
+        A = v.a > 1
+        haut = np.where(A.any(0), A.shape[0] - 1 - np.argmax(A[::-1], 0), -1)
+        cand = []
+        for z in range(3, v.p - 3):
+            for x in range(3, v.l - 3):
+                h = int(haut[z, x])
+                if h - v.cave < 5 or not B.DEFS[B.base(v.nom_de(x, h - v.cave, z))]["plein"]:
+                    continue
+                if haut[z - 2:z + 3, x - 2:x + 3].min() < h - 3:
+                    cand.append((x, h - v.cave + 1, z))
+        poses = []
+        gene = lambda: sum("atteinte" in k or "sans accès" in k for k in v.controler(False))  # noqa: E731
+        avant, essais = gene(), 0
+        for i in al.permutation(len(cand)):
+            x, y, z = cand[int(i)]
+            if len(poses) >= 1 + int(round(2 * veg)) or essais > 8:
+                break
+            if any(abs(x - a) + abs(z - c) < 9 for a, b, c in poses) or not self._calme(x, y, z):
                 continue
-            chemin = [(a, y + 1, c), (a, y + 2, c), (a + nx, y + 2, c + nz), (a + 2 * nx, y + 3, c + 2 * nz), (a + 3 * nx, y + 4, c + 3 * nz), (a + 3 * nx, y + 5, c + 3 * nz), (a + 3 * nx, y + 6, c + 3 * nz)]
-            if not all(v.dedans(*q) for q in chemin):
-                continue
-            axe = "x" if nx else "z"
-            for i, q in enumerate(chemin):
-                D.casser(v, *q)
-                v.pose(*q, "oak_log[axis=%s]" % (axe if i in (2, 3) else "y"))
-            D.casser(v, a + 2 * nx, y + 2, c + 2 * nz)
-            q = chemin[-1]
-            r = 2.1 + 1.2 * veg
-            for dx_ in range(-4, 5):
-                for dy in range(-2, 4):
-                    for dz_ in range(-4, 5):
-                        d = (dx_ * dx_ + dz_ * dz_) ** 0.5 + abs(dy) * 1.15
-                        p_ = (q[0] + dx_, q[1] + dy, q[2] + dz_)
-                        if d < r + al.random() * 0.8 and v.dedans(*p_) and v.libre(*p_) and (abs(dx_) + abs(dy) + abs(dz_)) % 5 != 3:
-                            v.pose(*p_, "oak_leaves[persistent=true]")
-            v.pose(a, y, c, "d:mousse_sol")
-            return True
-        return False
+            garde = v.a.copy()
+            if D.petit_arbre(v, x, y, z, al, ("chene", "bouleau", "arbuste"), 9):
+                v.pose(x, y - 1, z, "d:mousse_sol")
+                essais += 1
+                if gene() > avant:                                   # il barre un escalier ou une coursive : on l'ôte
+                    v.a[:] = garde
+                    continue
+                poses.append((x, y, z))
+                for a, c in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    if v.dedans(x + a, y, z + c) and v.libre(x + a, y, z + c) and v.lire(x + a, y - 1, z + c) > 1 and B.DEFS[B.base(v.nom_de(x + a, y - 1, z + c))]["plein"]:
+                        D.touffe_sol(v, x + a, y, z + c)
+        return bool(poses)
 
     def finir(self, detail=True, total=0, niveau=2):
         """À la fin (total : nombre de conteneurs voulu, voir repartir) : pièces des plans encore fermées signalées ; les creux où personne ne va (toits, dessus de meubles) redeviennent « rien »."""
@@ -1199,3 +1236,6 @@ class Ville:
             while k < A.shape[0] and A[k, z, x] == 1 and not vu[k, z, x]:
                 A[k, z, x] = 0
                 k += 1
+        if getattr(self, "a_part", None):                            # salle à carte : note pour l'assembleur, une fois tout posé
+            from _salles import salle
+            salle(v, *self.a_part)

@@ -66,7 +66,7 @@ def dessiner():
     v.rue("rue_fort", "rue", [(1322, 284), (1342, 296), (1360, 318), (1382, 338), (1410, 356), (1428, 382), (1434, 408), (1451, 430)], onde=(2.0, 60), **med)
     v.rue("rue_sud", "rue", [d1, (1158, 440), (1190, 426), (1226, 414), (1258, 398), (1284, 372), (1296, 340), (1298, 312), (1300, 290)], mat="use")
     v.rue("route_nord", "rue", [p1, (1178, 52), (1200, 84), (1230, 104), (1254, 126), (1264, 152), (1265, 176)], mat="sable")
-    v.rue("rue_palais", "rue", [(1330, 262), (1342, 246), (1342, 224), (1352, 212), (1376, 214), (1400, 219), (1424, 224), (1446, 236), (1462, 256)], **med)
+    v.rue("rue_palais", "rue", [(1338, 264), (1343, 247), (1341, 226), (1350, 211), (1376, 214), (1400, 219), (1424, 224), (1446, 236), (1462, 256)], **med)
     v.place("place_puits", [(1270, 251), (1330, 251), (1336, 262), (1331, 284), (1318, 292), (1284, 292), (1270, 284), (1267, 266)], "dalle_sable")
     v.tracer()
     # ------------------------------------------------------------------ souk en croix (centre 1300, 215)
@@ -85,7 +85,7 @@ def dessiner():
     v.poser("desert_medina_sud", 1226, 308, 0, 0, style="rien", y=71)
     v.poser("desert_medina_nord", 1340, 160, 0, 0, style="rien", y=69)
     # rangées de maisons étroites sur la Grande Rue (mitoyennes : pas de 9)
-    for k, z in enumerate((254, 254, 254, 253, 252, 250)):
+    for k, z in enumerate((254, 254, 254, 253, 251, 249)):
         v.poser("desert_maison_medina", 1200 + 9 * k, z, 0, k, style="rien", verifier=False, y=72 if k < 3 else 71, chevauche=True, **({"degats": 1} if k == 4 else {}))
     for k, z in enumerate((288, 288, 287, 286, 285, 284)):
         v.poser("desert_maison_medina", 1206 + 9 * k, z, 2, k + 6, style="rien", verifier=False, y=71 if k < 4 else 70, chevauche=True, **({"degats": 2} if k == 1 else {}))
@@ -108,8 +108,8 @@ def dessiner():
     v.poser("desert_hammam", 1297, 150, 0, 0, style="rien", y=71)
     v.poser("desert_dispensaire", 1307, 299, 1, 0, style="rien", y=70)
     v.poser("desert_grenier", 1307, 331, 1, 0, style="rien", y=70)
-    v.poser("desert_ecole", 1220, 371, 0, 0, style="rien", y=72, degats=1)
-    v.poser("desert_station", 1148, 398, 0, 0, style="rien", y=72)
+    v.poser("desert_ecole", 1216, 367, 0, 0, style="rien", y=72, degats=1)
+    v.poser("desert_station", 1146, 393, 0, 0, style="rien", y=72)
     # ------------------------------------------------------------------ hors les murs : caravansérail, tour, fermes de l'oasis, quartier du sud
     v.poser("desert_caravanserail", 1190, 114, 0, 0, style="rien", y=74)
     v.poser("desert_tour_guet", 1150, 108, 0, 0, style="rien", y=74)
@@ -119,12 +119,12 @@ def dessiner():
     v.poser("desert_maison_patio", 1190, 374, 0, 4, style="rien", y=72)
     v.poser("desert_maison_patio", 1206, 438, 2, 5, style="rien", y=71, degats=2)
     # ------------------------------------------------------------------ petits éléments : place, rues, désert autour
-    for nom, x, z, q, g, o in (("desert_puits", 1297, 264, 0, 0, {}), ("desert_fontaine", 1338, 249, 0, 1, {}), ("desert_citerne", 1404, 288, 1, 0, {}),
-                               ("desert_etal", 1282, 256, 0, 0, dict(o_genre=0)), ("desert_etal", 1274, 262, 3, 1, dict(o_genre=1)), ("desert_etal", 1317, 257, 0, 2, dict(o_genre=3)), ("desert_etal", 1283, 280, 2, 3, dict(o_genre=2)),
-                               ("desert_etal", 1312, 279, 2, 4, dict(o_genre=5)), ("desert_etal", 1291, 176, 0, 5, dict(o_genre=4)), ("desert_pergola", 1322, 268, 0, 0, {}),
+    for nom, x, z, q, g, o in (("desert_puits", 1297, 264, 0, 0, {}), ("desert_fontaine", 1317, 262, 0, 1, {}), ("desert_citerne", 1404, 288, 1, 0, {}),
+                               ("desert_etal", 1282, 253, 0, 0, dict(o_genre=0)), ("desert_etal", 1274, 253, 0, 1, dict(o_genre=1)), ("desert_etal", 1290, 254, 0, 2, dict(o_genre=3)), ("desert_etal", 1283, 280, 2, 3, dict(o_genre=2)),
+                               ("desert_etal", 1307, 281, 2, 4, dict(o_genre=5)), ("desert_etal", 1291, 176, 0, 5, dict(o_genre=4)), ("desert_pergola", 1281, 266, 0, 0, {}),
                                ("desert_campement", 1478, 292, 0, 0, {}), ("desert_tente", 1110, 180, 2, 1, {}), ("desert_tente", 1244, 90, 1, 2, {}), ("desert_pompe_petrole", 1478, 112, 0, 0, {}),
                                ("desert_voiture_ensablee", 1194, 56, 1, 1, {}), ("desert_voiture_ensablee", 1152, 454, 0, 0, {}), ("desert_voiture_ensablee", 1434, 330, 2, 3, {}),
-                               ("desert_ruine_pise", 1420, 300, 0, 0, {}), ("desert_ruine_pise", 1450, 336, 1, 1, {}), ("desert_ruine_pise", 1284, 108, 3, 2, {}), ("desert_ruine_pise", 1262, 372, 2, 3, {}), ("desert_ruine_pise", 1356, 118, 0, 4, {}),
+                               ("desert_ruine_pise", 1420, 300, 0, 0, {}), ("desert_ruine_pise", 1450, 336, 1, 1, {}), ("desert_ruine_pise", 1284, 108, 3, 2, {}), ("desert_ruine_pise", 1282, 424, 2, 3, {}), ("desert_ruine_pise", 1356, 118, 0, 4, {}),
                                ("desert_arche", 1352, 344, 3, 0, {}), ("desert_abri_berger", 1398, 402, 0, 0, {}), ("desert_abri_berger", 1440, 128, 2, 1, {}),
                                ("desert_muret", 1406, 330, 0, 0, {}), ("desert_muret", 1378, 372, 1, 1, {}), ("desert_muret", 1270, 128, 0, 2, {}), ("desert_muret", 1176, 356, 1, 3, {}), ("desert_muret", 1338, 134, 0, 4, {})):
         v.poser(nom, x, z, q, g, style="rien", verifier=False, **o)
@@ -182,7 +182,8 @@ def amenager(T, poses):
     # ---- sol pavé dans les murs (rues comprises) : marches d'un demi-bloc, jamais de goudron gris
     lac = _dans(PLACE, xx, zz)
     d = (_dans(MURS, xx, zz) | lac) & ~bati & ~mouille & (occ != 4) & (occ != 5)
-    e = np.round((h + 1 + n / 8.0) * 2).astype(int)
+    e = np.round(nd.median_filter(h + 1 + n / 8.0, 7) * 2).astype(int)
+    e[lac] = np.where(xx < 1322, 142, np.where(xx < 1333, 141, 140))[lac]      # la place : trois paliers droits, de la médina au palais
     h[d], n[d] = (e // 2 - 1)[d], 0
     demi = d & (e % 2 == 1)
     t = _taches(rg, h.shape, 2.6)

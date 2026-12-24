@@ -202,7 +202,8 @@ def banque(v, alea, o):
     b = Ville(v, o.get("palette", ("pierre_beige", "pierre_grise")[int(alea.integers(2))]), 3, 3)
     P, ox, oz = b.P, b.ox, b.oz
     P.update(porte="d:porte_cloutee_sombre", porte_int="dark_oak_door", sol="c:damier_marbre", poteau="quartz_pillar")
-    b.etage(COFFRES, -5, 3, BAN, sol="smooth_stone", plafond="smooth_stone", mur="smooth_stone", dedans="d:beton_banche", cloison="d:beton_banche", casse=0)
+    verte = o.get("salle") == "verte"                                # salle des coffres intacte, fermée par une porte à carte
+    b.etage(COFFRES, -5, 3, dict(BAN, **{"4": "l:t4_cartons_eventres", "Q": "l:t4_classeur_ouvert", "1": "l:t4_classeur_metal"}) if verte else BAN, sol="smooth_stone", plafond="smooth_stone", mur="smooth_stone", dedans="d:beton_banche", cloison="d:beton_banche", casse=0)
     for y in range(-4, -1):                                          # blindage de la salle des coffres, passage découpé au chalumeau
         for z in range(0, 9):
             v.pose(ox, y, oz + z, "d:tole_larmee")
@@ -211,7 +212,10 @@ def banque(v, alea, o):
         for x in range(1, 10):
             v.pose(ox + x, y, oz, "d:tole_larmee")
             v.pose(ox + x, y, oz + 8, "d:tole_larmee")
-    v.vide(ox + 10, -4, oz + 5, ox + 10, -2, oz + 6)
+    if verte:
+        b.carte_verte("Salle des coffres", (ox + 1, -4, oz + 1, ox + 9, -2, oz + 7), (ox + 10, -4, oz + 5), "east")
+    else:
+        v.vide(ox + 10, -4, oz + 5, ox + 10, -2, oz + 6)
     r = b.etage(BANQUE, 0, 6, BAN, bas=1, bande=P["bas"], fenetre=(2, 5), dedans="d:enduit_sable", cloison="d:enduit_sable", casse=0.08)
     b.sol(1, 1, 6, 4, 0, "d:parquet_sombre")
     b.sol(16, 1, 24, 4, 0, "d:parquet_sombre")
@@ -229,7 +233,7 @@ def banque(v, alea, o):
     b.fondations(r)
     b.user(2, 6, 0.05)
     v.entree(ox + 12, zf + 5, "south", 1)
-    b.finir(total=24, niveau=3)
+    b.finir(total=14 if verte else 24, niveau=3)
 
 
 BIB = {

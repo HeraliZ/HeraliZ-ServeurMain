@@ -7,7 +7,7 @@ import _desert as D  # noqa: E402
 from _desert import JARRE, JARRE_M, LAMPE, SABLE, Etage  # noqa: E402
 from _degats import mur_ouvert, tas, trou_toit  # noqa: E402
 from _salles import porte_a_carte, salle  # noqa: E402
-from registre import batiment  # noqa: E402
+from _desert import batiment  # noqa: E402
 
 M = SABLE
 PS, DAL = "d:pierre_sable", "d:pierre_sable_dalle[type=bottom]"
@@ -78,7 +78,7 @@ def _tour(v, cx, cz, cotes, meubler):
     meubler(cx, cz)
 
 
-@batiment("desert_fort", "militaire", (72, 34, 78), niveau=4, zones=Z, cave=9, variantes=1, unique=True,
+@batiment("desert_fort", "militaire", (72, 34, 78), niveau=4, maxi=56, zones=Z, cave=9, variantes=1, unique=True,
           note="fort du désert : tours d'angle, chemin de ronde, porterie, casernement, magasins, prison, donjon, poudrière (salle à carte bleue)")
 def desert_fort(v, alea, o):
     mur = M.mur
@@ -226,16 +226,16 @@ b.L..u.v.#
     # ------------------------------------------------------------------ magasins, atelier, armurerie, prison (est)
     Etage(v, 51, 14, 0, 3, aile(False, """
 ##########
-a.a.b..b.#
+=.a.+.b..#
 .........M
-........e#
-...a.a...#
-....L...eW
-...a.a...#
-c.......f#
+...&.....#
+=.<..a.a.#
+.}.>..}.}#
+....L....W
+....&....#
+..(..)..f#
 .........M
-g.h.h..i.#
-.........#
+g.hh...i.#
 %%%%%%%%%#
 k.l..m..n#
 .........M
@@ -270,9 +270,10 @@ y.....z.w#
 8.6..%...#
 ##########
 """, 0), dict(com, **{
-        "a": ("m", "etagere_archives", "south"), "b": ("m", "etagere_archives_vide", "south"), "c": ("c", "t4_caisse_bois_longue", "east"), "e": ("b", "barrel[facing=up]"), "f": ("c", "t4_rations", "west"),
+        "a": ("m", "etagere_militaire", "south"), "b": ("m", "etagere_archives_vide", "south"), "=": ("c", "t4_etagere_militaire", "south"), "+": ("c", "munitions4_etagere_militaire", "south"), "<": ("c", "t4_etagere_militaire_penchee", "south"), ">": ("c", "t4_etagere_militaire", "north"), "}": ("m", "etagere_militaire", "north"),
+        "(": ("c", "munitions4_etagere_militaire_tombee", "south"), ")": ("c", "t4_caisses_militaires_renversees", "south"), "&": ("m", "papiers_au_sol", "south"), "f": ("c", "t4_rations", "west"),
         "g": ("c", "t4_caisse_conserves", "north"), "h": ("b", "barrel[facing=up]"), "i": ("c", "t2_sacs_grain", "north"),
-        "k": ("c", "t2_etabli", "south"), "l": ("m", "etagere_archives_vide", "south"), "m": ("m", "etagere_archives", "south"), "n": ("c", "t2_servante", "west"), "o": ("m", "touret_cable", "east"),
+        "k": ("c", "t2_etabli", "south"), "l": ("m", "etagere_atelier", "south"), "m": ("m", "etagere_atelier_penchee", "south"), "n": ("c", "t2_servante", "west"), "o": ("m", "touret_cable", "east"),
         "p": ("c", "t3_jerricans_essence", "north"), "q": ("c", "t1_pneus", "north"), "r": ("m", "moteur_diesel", "north"),
         "s": ("c", "t4_table_armurier", "south"), "t": ("m", "ratelier_vide", "south"), "u": ("m", "casier_militaire", "south"), "v": ("c", "t4_ratelier_campagne", "west"), "w": ("m", "ratelier_vide", "south"),
         "x": ("m", "table_cuisine", "south"), "y": ("c", "t4_caisses_munitions", "north"), "z": ("c", "munitions3_loot_munitions_4", "north"),

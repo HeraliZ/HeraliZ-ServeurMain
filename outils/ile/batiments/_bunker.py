@@ -600,3 +600,24 @@ def rehausser(v, x0, z0, x1, z1, y0, y1, mat):
             for z in range(z0, z1 + 1):
                 if (x in (x0, x1) or z in (z0, z1)) and v.lire(x, y, z) == 1:
                     v.pose(x, y, z, mat)
+
+
+def alleger(v, total, ecart=5.0, garder=("t4", "t5", "t6")):
+    """Trop de coffres serrés : au-delà de `total`, un meuble à fouiller voisin d'un autre conteneur redevient un simple meuble (même modèle)."""
+    from _degats import enlever
+    import json
+    from pathlib import Path
+    F = json.loads((Path(B.__file__).resolve().parent / "donnees/meubles_fouillables.json").read_text())
+    ordre = [v.loot[int(k)] for k in v.alea.permutation(len(v.loot))]
+    for serre in (ecart, ecart * 1.8, 99):
+        for l in ordre:
+            if len(v.loot) <= total:
+                return
+            x, y, z, n = l
+            if l not in v.loot or n not in F or n[:2] in garder:
+                continue
+            if serre < 99 and not any(q is not l and q != l and math.dist(q[:3], l[:3]) < serre for q in v.loot):
+                continue
+            face = B.decouper(v.nom_de(x, y, z))[1].get("facing", "south")
+            enlever(v, x, y, z)
+            v.meuble(x, y, z, F[n][0], face)

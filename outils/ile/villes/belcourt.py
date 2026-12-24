@@ -11,9 +11,9 @@ import _urbain as U  # noqa: E402
 ID = "belcourt"
 VOIES, POSES = U.lire(ID)
 POSES = POSES + [["telepherique_haut", 0, -971, -704, 0, {"y": 118, "neige": 1}]]          # sur la crête, hors de la fenêtre de la ville
-VUES = [["grande_rue_est", -640, "+1.7", -977, 95, 0], ["centre", -812, "+1.7", -938, 80, 0], ["centre_ouest", -874, "+1.7", -944, 280, 0], ["grand_hotel", -724, "+1.7", -950, 200, -6], ["place_de_la_gare", -793, "+1.7", -882, 0, -2],
+VUES = [["grande_rue_est", -640, "+1.7", -977, 95, 0], ["centre", -812, "+1.7", -938, 80, 0], ["escalier_de_la_gare", -790, "+1.7", -939, 0, -12], ["centre_ouest", -874, "+1.7", -944, 280, 0], ["grand_hotel", -724, "+1.7", -950, 200, -6], ["place_de_la_gare", -794, "+1.7", -883, 0, -4],
         ["promenade", -905, "+1.7", -1016, 80, 0], ["pompiers", -930, "+1.7", -1014, 170, -4], ["rue_des_cretes", -700, "+1.7", -1040, 60, 2], ["chapelle", -690, "+1.7", -1060, 215, -2], ["rue_du_col", -683, "+1.7", -936, 0, -4],
-        ["plateau", -774, "+1.7", -764, 90, 0], ["telepherique", -948, "+1.7", -925, 20, -8], ["quai_du_telepherique", -961, 85.7, -898, 0, -2], ["ligne", -934, "+1.7", -800, 60, -16], ["pont_de_glace", -874, "+1.7", -1052, 330, 0], ["survol", -800, "+70", -1090, 0, 26], ["survol_ouest", -1010, "+60", -900, 290, 24]]
+        ["plateau", -774, "+1.7", -764, 90, 0], ["telepherique", -948, "+1.7", -925, 20, -8], ["quai_du_telepherique", -961, 85.7, -898, 0, -2], ["ligne", -934, "+1.7", -800, 60, -16], ["pont_de_glace", -874, "+1.7", -1052, 330, 0], ["sanatorium", -885, "+1.7", -748, 200, -10], ["sanatorium_hall", -877, "+1.7", -780, 230, 0], ["survol", -800, "+38", -1010, 0, 24]]
 O = 2048
 # limite sud de la neige : au pied des crêtes ; la neige va jusqu'à la mer des trois autres côtés
 LIMITE = [(-1130, -1165), (-520, -1165), (-520, -860), (-570, -812), (-625, -778), (-675, -758), (-720, -738), (-780, -720), (-845, -712), (-905, -722), (-960, -746), (-1005, -772), (-1050, -800), (-1100, -815), (-1130, -820)]
@@ -157,7 +157,7 @@ def jardin_neige(v, J, b):
         c = lo.chercher(2, 1, -6, w + 5, -p - 8, 6, 0, al=al)
         if c:
             lo.loot(c[0], c[1], al.choice(("t2_coffre_jardin", "t2_outils_jardin", "t2_materiel_camping")), "south")
-    b["clot"] = dict(rue=al.choice(("cloture_bois", "muret_mousse", "cloture_bois", None, "haie_sombre")), cote=al.choice((None, "cloture_bois", "haie_sombre", None)), fond=None)
+    b["clot"] = dict(rue=al.choice(("cloture_bois", "muret_mousse", "cloture_bois", None, "mur_grille")), cote=al.choice((None, "cloture_bois", "muret_mousse", None)), fond=None)
 
 
 def dessiner():
@@ -171,7 +171,10 @@ def dessiner():
     for z in (-806, -743):
         v.poser("telepherique_pylone", -968, z - 4, 0, style="rien", verifier=False, y=PYLONES[z][0] - 1, o_haut=PYLONES[z][1])
     v.poser("telepherique_cabine", -969, -752, 0, style="rien", verifier=False, y=107, chevauche=1)
-    # réservé : sanatorium ; vue dégagée de la gare sur la mer
+    v.poser("sanatorium", -906, -797, 0, style="public", o_neige=2)
+    # grand escalier de la grand-rue au parvis de la gare ; le parvis lui-même, à plat entre les deux rues
+    v.poser("escalier_gare", -797, -932, 0, style="rien", verifier=False, y=73, o_neige=1, route=1)
+    # réservé : abords du sanatorium ; vue dégagée de la gare sur la mer
     for p in ([(-982, -914), (-938, -914), (-938, -872), (-982, -872)], [(-916, -806), (-826, -806), (-826, -758), (-916, -758)], [(-806, -930), (-774, -930), (-774, -884), (-806, -884)]):
         J.reserver(v, J.cases(v, p))
     v.sur("neige_ville_hotel", "grande_rue", (-722, -955), "d", retrait=3, style="public")
@@ -197,14 +200,21 @@ def dessiner():
             b["nom"] = "neige_" + b["nom"]
     W.hauteurs(v)
     v.parcelles()
+    v.des.plats.append([-798, -892, -780, -884, 88.0])
+    J.etaler(v, J.cases(v, x0=-803, z0=-892, x1=-775, z1=-881), "paves", True)
+    for x in range(-797, -780):
+        if not -795 <= x <= -785:
+            J.objet(v, "b", x, -892, "d:balustrade_fer")
     J.tout_amenager(v)
     for b in v.b:
         if b["style"] == "neige":
             jardin_neige(v, J, b)
+    print(len(W.details(v, J, 36, True)), "maisons avec leur détail à elles")
     print(W.allees(v, mats=("gravier", "gravier", "planches"), styles=("neige", "public")), "allées ajoutées")
     W.adoucir(v)
     n = W.bosquets(v, J, [("sapin_neige", 1)], seuil=.25, taille=(3.4, 1.0), mer=10, zmin=-1150)
-    v.cloturer(lambda b: b.get("clot"))
+    hiver = {"haie": "mur_grille", "haie_claire": "cloture_bois", "haie_sombre": "cloture_bois", "haie_basse": "muret_mousse", "haie_folle": "cloture_bois"}        # pas de haie verte sous la neige
+    v.cloturer(lambda b: b.get("clot") and {k: hiver.get(q, q) for k, q in b["clot"].items()})
     J.poteaux(v)
     J.signalisation(v, feux=False, bus=2)
     J.pignons(v)
@@ -217,6 +227,7 @@ def dessiner():
             e[3], e[4] = "mort", int(e[4]) % 8
         elif e[0] == "arbre" and e[3].startswith("buisson"):
             e[3] = "buisson_sombre"
+    W.arbres_modeles(v)
     v.sauver()
     print(n, "sapins ajoutés")
     return v

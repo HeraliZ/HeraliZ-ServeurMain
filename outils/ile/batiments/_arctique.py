@@ -445,18 +445,49 @@ def pieds(v, S, y, pas=6, bas=-8, marge=1, poteau=PG, sauf=()):
     for x in rangs(min(X), max(X)):
         for z in range(min(Z), max(Z) + 1):
             if (x, z) in d:
-                v.pose(x, y - 1, z, poteau)
+                v.pose(x, y - 1, z, "d:carlingue_grise")
     for z in rangs(min(Z), max(Z)):
         for x in range(min(X), max(X) + 1):
             if (x, z) in d:
-                v.pose(x, y - 1, z, poteau)
+                v.pose(x, y - 1, z, "d:carlingue_grise")
         for x in rangs(min(X), max(X)):
             if (x, z) in d and (x, z) not in sauf:
                 v.boite(x, bas, z, x, y - 2, z, "d:panneau_polaire_gris_mur")
                 v.boite(x, bas, z, x, 0, z, BP)
-    for x, z in d - set(sauf):                                           # sous-face de tôle entre les poutres : on ne voit pas le carrelage par-dessous
+    RX, RZ = rangs(min(X), max(X)), rangs(min(Z), max(Z))
+    for x, z in d - set(sauf):                                           # sous-face entre les poutres : une travée de tôle rivetée, une travée de panneaux
         if v.lire(x, y - 1, z) == 0:
-            v.pose(x, y - 1, z, "d:panneau_polaire_gris_dalle[type=top]")
+            i, j = sum(x > a for a in RX), sum(z > a for a in RZ)
+            v.pose(x, y - 1, z, ("d:carlingue_grise_dalle" if (i + j) % 2 else "d:panneau_polaire_gris_dalle") + "[type=top]")
+    # dessous technique : treillis d'une travée sur deux le long des rives, conduite calorifugée au milieu avec sa descente, câbles qui pendent
+    R = {(x, z) for x in RX for z in RZ if (x, z) in d and (x, z) not in sauf}
+    for z in (RZ[0], RZ[-1]):
+        for k, (a, b) in enumerate(zip(RX, RX[1:])):
+            if k % 2 == 0 and (a, z) in R and (b, z) in R:
+                v.boite(a + 1, y - 2, z, b - 1, y - 2, z, "d:treillis_acier")
+    for x in (RX[0], RX[-1]):
+        for k, (a, b) in enumerate(zip(RZ, RZ[1:])):
+            if k % 2 == 1 and (x, a) in R and (x, b) in R:
+                v.boite(x, y - 2, a + 1, x, y - 2, b - 1, "d:treillis_acier")
+    if len(RZ) > 1 and len(RX) > 1:
+        m = len(RZ) // 2
+        c = (RZ[m - 1] + RZ[m]) // 2
+        l = [x for x in range(min(X), max(X) + 1) if (x, c) in d and (x, c) not in sauf]
+        if len(l) > 5 and l == list(range(l[0], l[-1] + 1)):
+            for x in l[1:-1]:
+                if v.lire(x, y - 2, c) == 0:
+                    v.pose(x, y - 2, c, "d:gros_tuyau_gris")
+            x = l[-2]
+            for yy in range(-1, y - 2):
+                if v.lire(x, yy, c) == 0:
+                    v.pose(x, yy, c, "d:gros_tuyau_gris")
+        if "heraliz_decors:glacons" in B.DEFS:                            # glaçons sous les rives (prop demandé ; rien tant qu'il n'existe pas)
+            for x, z in sorted(bord_de(S)):
+                if (x * 5 + z * 11) % 7 == 0 and v.lire(x, y, z) > 1 and v.lire(x, y - 1, z) == 0:
+                    v.pose(x, y - 1, z, "d:glacons")
+        for k, (x, z) in enumerate(sorted(d - set(sauf))):
+            if (x * 7 + z * 13) % 61 == 0 and v.lire(x, y - 2, z) == 0:
+                v.pose(x, y - 2, z, "d:cables_pendants")
 
 
 def sortie_test(v):

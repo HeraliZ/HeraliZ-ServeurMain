@@ -129,4 +129,5 @@ O...................#
     v.pose(ox + 16, 9, oz + 9, "d:cables_pendants")
     b.fondations(n0)
     v.usure(0, 1, 0, v.l - 1, 4, v.p - 1, "d:beton_banche", "light_gray_concrete", .10)
+    butin(v, (2, 4), 24)
     return n0

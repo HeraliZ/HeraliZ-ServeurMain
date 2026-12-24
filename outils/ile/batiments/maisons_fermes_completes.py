@@ -176,14 +176,15 @@ def ferme_en_ruine(v, alea, o):
     import _degats as D
     bat(v, "ferme_longere_seule", alea, 4, 0, 0, degats=3)
     bat(v, "ferme_grange", alea, 0, 17, 3, degats=2)
-    bat(v, "ferme_pigeonnier", alea, 35, 22, 1, degats=1)
+    bat(v, "ferme_pigeonnier", alea, 35, 22, 1)
     cour(v, 19, 12, 34, 35, .3)
     cour(v, 3, 12, 18, 16, .2)
     puits(v, 25, 21)
     muret(v, [(19, 36), (45, 36), (45, 14), (33, 14)], trous=[(x, 36) for x in range(25, 30)], ecroule=.45)
-    for x, z in ((37, 16), (41, 18), (30, 32), (22, 27), (39, 33), (43, 30)):
-        D.buisson(v, x, 1, z) if v.libre(x, 1, z) else None
-    D.arbre_couche(v, (40, 1, 33), (18, 4, 24), diametre=2)
+    from _arbres3d import arbre as modele
+    for x, z, k in ((38, 17, 2), (30, 33, 2), (22, 28, 2)):               # la cour redevient bois : arbres modelés seulement
+        modele(v, x, 1, z, "chene", k, None, alea) if v.libre(x, 1, z) else None
+    D.arbre_couche(v, (40, 1, 33), (18, 4, 24), diametre=2, feuillage=0, lianes=0)
     v.conteneur(31, 1, 15, "t2_brouette", "south"); v.conteneur(23, 1, 31, "t1_fut_brule", "south")
     v.entree(27, 37, "south", 1)
     fondations(v)

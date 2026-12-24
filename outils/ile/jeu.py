@@ -41,7 +41,8 @@ VERSION = "ile_24dec"                              # nom du lot de commandes
 # Part des conteneurs REMPLIS en même temps, par niveau T1 à T6 (chiffre vu en jeu, bêta comprise). Ancienne carte : 42, 25, 24, 25, 27, 16 % de 55 000 conteneurs. La nouvelle
 # en a bien moins par bâtiment (6 à 10 dans une maison au lieu de 14 à 19) : il faut en remplir une plus grande part pour trouver autant de choses par maison ; T5 et T6 au plus
 # juste (ce sont eux qui font l'économie). Le nombre total reste sous celui de l'ancienne carte (contrôle écrit dans controle.txt).
-REMPLIS = {1: 0.60, 2: 0.50, 3: 0.45, 4: 0.40, 5: 0.32, 6: 0.18}
+REMPLIS = {1: 0.60, 2: 0.50, 3: 0.60, 4: 0.55, 5: 0.45, 6: 0.18}
+VALEURS = {1: 9, 2: 14, 3: 27, 4: 54, 5: 113, 6: 232}                                                                # hérals par conteneur plein (audit du 23/12, revente à Mila)
 ANCIENS = {1: (17587, 7376), 2: (16567, 4078), 3: (11076, 2665), 4: (7402, 1852), 5: (2540, 680), 6: (103, 17)}     # ancienne carte : (conteneurs, remplis à la fois)
 QUARTIER = 220                                     # conteneurs par quartier de ville, à peu près
 PETITE = 10                                        # zone de loot plus petite : réunie à sa voisine de même niveau
@@ -71,6 +72,10 @@ AVIS = []
 
 def avis(t):
     AVIS.append(t)
+
+
+def liste(v):
+    return v if isinstance(v, list) else [v] if v else []
 
 
 def slug(s):
@@ -113,10 +118,12 @@ class Ile:
         t = np.bincount(lab.ravel())
         t[0] = 0
         self.grande = lab == int(np.argmax(t))                      # la grande île ; les ponts ne comptent pas (la prison et l'Arctique sont à part)
-        # mer : l'eau reliée au bord du monde
-        mer, _ = nd.label(self.eau)
-        bords = np.unique(np.concatenate([mer[0], mer[-1], mer[:, 0], mer[:, -1]]))
-        self.mer = np.isin(mer, bords[bords > 0])
+        # mer : l'eau reliée au bord du monde par plus large qu'une rivière (un lac relié à la mer par une rivière reste un lac)
+        e = np.pad(self.eau[2::4, 2::4], 8, constant_values=True)
+        mer, _ = nd.label(nd.binary_erosion(e, iterations=4))
+        bords = np.unique(np.concatenate([mer[5], mer[-6], mer[:, 5], mer[:, -6]]))
+        large = nd.binary_dilation(np.isin(mer, bords[bords > 0]), iterations=6)[8:-8, 8:-8]
+        self.mer = np.repeat(np.repeat(large, 4, 0), 4, 1) & self.eau
         self.lieux = [dict(z, sorte="zone") for z in PLAN.ZONES] + [dict(z, sorte="lieu") for z in PLAN.LIEUX] + [dict(z, sorte="hameau") for z in PLAN.HAMEAUX]
         # hameaux et petits lieux : leur vraie place, là où les bâtiments ont été posés (le plan ne donne qu'une idée)
         for q in self.lieux:
@@ -252,22 +259,33 @@ def zones_de_loot(I, reglages):
             for g, r in sorted(groupes.items()):
                 nom = titre + (", " + g if g else "") + " - T%d" % niv
                 zones.append((lieu, "_".join(x_ for x_ in (sect, slug(g), "t%d" % niv) if x_), nom, niv, sorted(r)))
-    # part d'actifs : la part voulue en jeu, divisée par les facteurs que le serveur applique ensuite
-    n = Counter()
+    # part d'actifs : la part voulue en jeu, divisée par les facteurs que le serveur applique ensuite ; les conteneurs des salles à carte sortent de la rotation (Bunker les remplit)
+    n, dans_salle = Counter(), Counter()
+    boites = [[s["boite"][k] + (p["x"], p["y"], p["z"])[k % 3] for k in range(6)] for p in I.poses for s in liste(p["notes"].get("salle")) if "boite" in s]
     for _, _, _, niv, r in zones:
         n[niv] += len(r)
+        dans_salle[niv] += sum(any(b[0] <= c[0] <= b[3] and b[1] <= c[1] <= b[4] and b[2] <= c[2] <= b[5] for b in boites) for c in r)
     parts = {}
     for niv in range(1, 7):
         vu = REMPLIS[niv]
-        if n[niv] * vu > ANCIENS[niv][1] and niv >= 5:              # gros niveaux : jamais plus de conteneurs pleins à la fois qu'avant
-            vu = ANCIENS[niv][1] / n[niv]
+        m = max(1, n[niv] - dans_salle[niv])
+        if m * vu > ANCIENS[niv][1] and niv >= 5:                   # gros niveaux : jamais plus de conteneurs pleins à la fois qu'avant
+            vu = ANCIENS[niv][1] / m
         parts[niv] = min(1.0, vu / (reglages["facteurs"][niv - 1] * reglages["beta"]))
     pack = {"%s/%s" % (d, f_): {"nom": nom, "actifs": round(parts[niv], 3), "conteneurs": [[x, y, z, c] for x, y, z, c, _ in r]} for d, f_, nom, niv, r in zones}
     bilan = ["Zones de loot : %d, conteneurs : %d" % (len(pack), sum(n.values()))]
+    stock = 0
     for niv in range(1, 7):
         e = min(1.0, parts[niv] * reglages["facteurs"][niv - 1] * reglages["beta"])
+        stock += VALEURS[niv] * (n[niv] - dans_salle[niv]) * e
         bilan.append("  T%d : %5d conteneurs, %4.0f %% remplis à la fois = %5d (ancienne carte : %5d conteneurs, %5d remplis) ; « actifs » du fichier %.3f"
-                     % (niv, n[niv], 100 * e, round(n[niv] * e), *ANCIENS[niv], parts[niv]))
+                     % (niv, n[niv] - dans_salle[niv], 100 * e, round((n[niv] - dans_salle[niv]) * e), *ANCIENS[niv], parts[niv]))
+    bilan.append("  dans les salles à carte (à part, remplies par leur carte) : %s ; loot disponible à un instant : environ %d 000 hérals (ancienne carte : 377 000)"
+                 % (", ".join("T%d %d" % (k, v) for k, v in sorted(dans_salle.items()) if v) or "aucun", round(stock / 1000)))
+    # T6 ailleurs que dans les salles à carte et les labos : décision du 24/12, environ 70 au plus (les autres seraient presque toujours vides)
+    ailleurs = Counter(p["nom"] for x, y, z, c, p in I.conteneurs() if c[:c.find("_")].endswith("6") and "labo" not in p["nom"]
+                       and not any(b[0] <= x <= b[3] and b[1] <= y <= b[4] and b[2] <= z <= b[5] for b in boites))
+    bilan.append("  T6 hors salles à carte et labos : %d (70 voulus) : %s" % (sum(ailleurs.values()), ", ".join("%s %d" % q for q in ailleurs.most_common(12))))
     return pack, bilan
 
 
@@ -367,7 +385,8 @@ def zones_a_effets(I):
         m &= np.hypot(X - gare["x"], Z - gare["z"]) > 60 + reg["radiation"]["bord"]
     radiation = adoucir(contour(m, pas), 26, 36)
     # froid : la terre enneigée du nord, un peu d'eau autour ; le bord (dégradé) ne touche pas la grande île
-    neige = np.isin(I.T["bio"][::pas, ::pas], NEIGE) & I.terre[::pas, ::pas] & (Z < -900)
+    # (Belcourt et la gare de montagne, enneigés mais sur la grande île, restent sans danger : ce sont des lieux de débutants)
+    neige = np.isin(I.T["bio"][::pas, ::pas], NEIGE) & I.terre[::pas, ::pas] & ~I.grande[::pas, ::pas]
     loin = nd.distance_transform_edt(~nd.binary_erosion(I.grande[::pas, ::pas], iterations=2)) * pas
     marge = 26
     m = nd.binary_closing(np.pad(nd.binary_dilation(neige, iterations=marge // pas), 24), iterations=20)[24:-24, 24:-24]
@@ -560,7 +579,7 @@ def extractions(I, B, radio):
 
 def nommer_extractions(I, pts):
     """[(identifiant, nom affiché, x, y, z)] : le terrain et le lieu le plus proche ; les bunkers et l'Arctique ne sont jamais cités."""
-    AUTRES = {"Plage": ("Crique", "Anse", "Grève", "Pointe"), "Dunes": ("Sables", "Erg", "Reg"), "Steppe": ("Garrigue", "Causse", "Terres sèches"), "Lande": ("Friche", "Terres mortes"),
+    AUTRES = {"Plage": ("Crique", "Anse", "Grève", "Pointe"), "Rive": ("Berge", "Ponton"), "Dunes": ("Sables", "Erg", "Reg"), "Steppe": ("Garrigue", "Causse", "Terres sèches"), "Lande": ("Friche", "Terres mortes"),
               "Alpage": ("Col", "Crête"), "Clairière": ("Futaie", "Bosquet", "Sous-bois"), "Prairie": ("Plaine", "Pâture", "Champs", "Haute prairie")}
     noms, out = Counter(), []
     for x, z in sorted(pts, key=lambda p: (p[1], p[0])):
@@ -569,7 +588,9 @@ def nommer_extractions(I, pts):
         b = I.biome(x, z)
         mer = I.mer[max(0, i - 40):i + 41, max(0, j - 40):j + 41].any()
         foret = I.T["foret"][max(0, i - 40):i + 41, max(0, j - 40):j + 41].mean() / 255
-        t = "Plage" if mer and I.s[i, j] < 69 else "Dunes" if b == 8 else "Steppe" if b == 9 else "Lande" if b == 14 else "Alpage" if b == 15 or I.s[i, j] > 118 else "Clairière" if foret > 0.28 else "Prairie"
+        eau = I.eau[max(0, i - 30):i + 31, max(0, j - 30):j + 31].mean() > 0.12
+        t = "Plage" if mer and I.s[i, j] < 69 else "Dunes" if b == 8 else "Steppe" if b == 9 else "Rive" if eau else "Lande" if b == 14 else "Alpage" if I.s[i, j] > (95 if b == 15 else 118) else \
+            "Clairière" if foret > 0.28 else "Prairie"
         nom = next("%s %s" % (m, DE[q["id"]]) for m in (t, *AUTRES[t], *("%s %s" % (t, c) for c in CARDINAUX)) if noms["%s %s" % (m, DE[q["id"]])] == 0)
         noms[nom] += 1
         id_ = slug(nom.replace(" des ", " ").replace(" de la ", " ").replace(" de l'", " ").replace(" du ", " ").replace(" de ", " "))

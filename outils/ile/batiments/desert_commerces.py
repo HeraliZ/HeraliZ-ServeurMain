@@ -5,14 +5,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _desert as D  # noqa: E402
 from _desert import BLANC, JARRE, JARRE_M, LAMPE, LUSTRE, SABLE, Etage, Mat  # noqa: E402
 from _degats import incendie, mur_ouvert, trou_toit  # noqa: E402
-from registre import batiment  # noqa: E402
+from _desert import batiment  # noqa: E402
 
 Z = ("mirage",)
 PS, DAL = "d:pierre_sable", "d:pierre_sable_dalle[type=bottom]"
 
 
 # ======================================================================================================================= café
-@batiment("desert_cafe", "commerce", (23, 15, 23), niveau=2, zones=Z, cave=3, variantes=2, note="café blanc et bleu : bar, salle ouverte sur la place par des arcades, salon à l'étage, deux terrasses ombragées")
+@batiment("desert_cafe", "commerce", (23, 15, 23), niveau=2, mini=13, zones=Z, cave=3, variantes=2, note="café blanc et bleu : bar, salle ouverte sur la place par des arcades, salon à l'étage, deux terrasses ombragées")
 def desert_cafe(v, alea, o):
     m = BLANC
     v.boite(1, -3, 1, 21, -1, 15, PS)
@@ -94,7 +94,7 @@ ggggggggggggggggggggg
 
 
 # ======================================================================================================================= hammam
-@batiment("desert_hammam", "public", (27, 15, 25), niveau=2, zones=Z, cave=3, variantes=2, note="hammam : vestiaire à fontaine, salles froide, tiède et chaude sous coupoles percées d'étoiles, chaufferie")
+@batiment("desert_hammam", "public", (27, 15, 25), niveau=1, mini=12, zones=Z, cave=3, variantes=2, note="hammam : vestiaire à fontaine, salles froide, tiède et chaude sous coupoles percées d'étoiles, chaufferie")
 def desert_hammam(v, alea, o):
     m = SABLE
     bl = "d:enduit_blanc"
@@ -119,7 +119,7 @@ def desert_hammam(v, alea, o):
 #%%%%AA%%%%%%%%%%%%d%%..#
 #o........%1.2.1.2......#
 #o........%.............#
-#o........%.............#
+#o........%......E......#
 #.........W.......L..CCC#
 #o........%.............#
 #o.i......%3...4......y.#
@@ -127,7 +127,7 @@ def desert_hammam(v, alea, o):
 """, dict(com, **{
         "M": ("fen", "moucharabieh", 2, 1), "b": ("m", "lavabo_colonne", "south"), "m": ("m", "banc_eglise", "south"), "e": ("m", "porte_serviettes", "south"), "p": ("b", DAL), "c": ("c", "t1_panier_linge", "north"),
         "h": ("b", "oak_log[axis=x]"), "r": ("c", "t2_caisse_outils", "north"), "a": ("m", "douche", "south"), "s": ("m", "tabouret_bar", "south"), "7": ("m", "toilettes", "west"), "8": ("m", "toilettes", "west"),
-        "o": ("m", "banquette_orientale", "east"), "i": ("c", "t1_tas_vetements", "north"), "1": ("m", "casiers_ecole", "south"), "2": ("c", "t1_vestiaire", "south"), "C": ("m", "comptoir_accueil", "south"),
+        "o": ("m", "banquette_orientale", "east"), "i": ("c", "t1_tas_vetements", "north"), "1": ("m", "casiers_ecole", "south"), "2": ("c", "t1_vestiaire", "south"), "C": ("m", "comptoir_accueil", "south"), "E": ("c", "t1_etagere_vetements_tombee", "south"),
         "3": ("m", "plante_pot", "north"), "4": ("m", "banquette_orientale", "north"), "y": ("c", "t2_sacoche", "north"),
     }), mur=m.mur, cloison=bl, sols=("white_wool", zel), plafond=bl)
     # chaufferie : foyer contre la salle chaude, cheminée, cuve
@@ -161,7 +161,7 @@ def desert_hammam(v, alea, o):
 
 
 # ======================================================================================================================= station-service et garage
-@batiment("desert_station", "commerce", (33, 13, 30), niveau=2, zones=Z, cave=4, variantes=2, note="station-service du désert : auvent de tôle, deux îlots de pompes, boutique, atelier à fosse, réservoir sur pieds")
+@batiment("desert_station", "commerce", (33, 13, 30), niveau=2, mini=15, zones=Z, cave=4, variantes=2, note="station-service du désert : auvent de tôle, deux îlots de pompes, boutique, atelier à fosse, réservoir sur pieds")
 def desert_station(v, alea, o):
     m = Mat("d:enduit_blanc", "d:enduit_blanc_use", "d:beton_banche", "blanc", "d:beton_banche_mur", "d:beton_banche_dalle", "d:beton_banche_escalier", "d:beton_banche")
     beton, dalle, bande = "d:beton_banche", "d:beton_banche_dalle[type=bottom]", "purple_concrete"
@@ -178,7 +178,7 @@ def desert_station(v, alea, o):
 #.c..%%%%.R.R...%7............#
 #....d..........%...........8.#
 #....%.....l....d.............#
-#%d%%%.R.R......%.............#
+#%d%%%.R.R......%.........T...#
 #....%..........%L...........L#
 #e...%.....R.R..%.............#
 #h..i%C$C.....p.%9....w.......#
@@ -187,8 +187,8 @@ def desert_station(v, alea, o):
 """, dict(com, **{
         "a": ("m", "bureau_metal", "south"), "b": ("c", "t1_classeur_metal", "south"), "c": ("m", "chaise_bureau_renversee", "south"), "6": ("m", "toilettes", "south"), "7": ("m", "lavabo_colonne", "north"),
         "r": ("m", "rayon_magasin", "south"), "f": ("c", "t1_frigo_boissons", "south"), "R": ("m", "rayon_magasin_vide", "south"), "C": ("m", "comptoir_accueil", "south"), "$": ("b", "d:comptoir_caisse[facing=south]"), "p": ("b", "d:presentoir_huile[facing=west]"),
-        "1": ("c", "t2_etabli", "south"), "2": ("c", "t1_etagere_garage", "south"), "3": ("m", "etagere_archives_vide", "south"), "4": ("c", "t1_pneus", "south"), "5": ("c", "t2_servante", "south"),
-        "8": ("m", "touret_cable", "west"), "9": ("c", "t3_jerricans_essence", "east"), "w": ("m", "table_renversee", "south"), "e": ("m", "table_chevet", "east"), "h": ("c", "t1_vestiaire", "east"), "i": ("c", "t1_mini_frigo", "north"),
+        "1": ("c", "t2_etabli_outils", "south"), "2": ("c", "t1_etagere_garage_double", "south"), "3": ("c", "t2_etagere_garage_penchee", "south"), "4": ("c", "t1_pneus", "south"), "5": ("c", "t2_servante", "south"),
+        "8": ("m", "touret_cable", "west"), "9": ("c", "t3_jerricans_essence", "east"), "T": ("m", "etagere_garage_tombee", "south"), "w": ("m", "table_renversee", "south"), "e": ("m", "table_chevet", "east"), "h": ("c", "t1_vestiaire", "east"), "i": ("c", "t1_mini_frigo", "north"),
     }), mur=m.mur, cloison=m.mur, sols=("d:beton_piste", "white_wool"), plafond=beton)
     v.boite(7, 0, 2, 16, 0, 12, "white_wool"); v.boite(2, 0, 2, 5, 0, 12, "d:bois_palmier")
     v.vide(22, -2, 7, 26, 0, 7); v.boite(22, -3, 7, 26, -3, 7, beton); v.volee(26, -2, 7, "east", 3, "d:beton_banche_escalier", sous=beton)      # fosse de l'atelier

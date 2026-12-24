@@ -17,7 +17,7 @@ from _bunker import Salle, objet, bruit, porte, garde, cellules  # noqa: E402,F4
 
 D = 16                                                                          # côté d'une dalle
 FOND = -13                                                                      # plancher des trottoirs (on marche à FOND + 1)
-MUR, MUR2, VOUTE = "stone_bricks", "mossy_stone_bricks", "c:briques_sales"
+MUR, MUR2, VOUTE = "stone_bricks", "mossy_stone_bricks", "gray_terracotta"
 SOL, BORD, LIT = "smooth_stone", "d:beton_banche", "gravel"
 GRILLE, LARME = "d:grille_toit", "d:tole_larmee"
 COTES = (("n", 0, -1), ("s", 0, 1), ("o", -1, 0), ("e", 1, 0))
@@ -35,6 +35,7 @@ class Reseau:
         s.g = [list(l) for l in plan]
         s.H, s.W = len(s.g), max(map(len, s.g))
         s.n = bruit(s.al, (v.p, v.l), 5)
+        s.bassins = 0
 
     def t(s, i, j):
         return s.g[j][i] if 0 <= j < s.H and 0 <= i < len(s.g[j]) else "."
@@ -98,6 +99,24 @@ class Reseau:
         b[s.eau] = B.ID(LIT)
         bord = nd.binary_dilation(s.eau, structure=np.ones((3, 3), bool)) & ~s.eau & s.air[0]
         t[bord] = B.ID(BORD)
+        s.arcs()
+
+    def arcs(s):
+        """Arcs doubleaux aux joints des dalles et au milieu : deux pilastres et leur cintre, pour rythmer la galerie et offrir un couvert."""
+        v = s.v
+        for j in range(s.H):
+            for i in range(s.W):
+                if s.t(i, j) == ".":
+                    continue
+                X, Z = s.centre(i, j)
+                for q, k in (("s", 15), ("e", 15), ("n", 3), ("o", 3)):
+                    if q not in s.ouvert(i, j) or s.t(i, j) in "BP" and k == 3 or (i * 3 + j * 5 + k) % 4 == 1:
+                        continue
+                    for w in range(5, 11):
+                        x, z = (X + w, Z + k) if q in "ns" else (X + k, Z + w)
+                        for h in range(1, 5):
+                            if (w in (5, 10) or h == 4) and v.lire(x, FOND + h, z) == 1:
+                                v.pose(x, FOND + h, z, MUR if h < 4 or w in (5, 10) else VOUTE)
 
     def centre(s, i, j):
         return s.ox + i * D, s.oz + j * D
@@ -127,11 +146,11 @@ class Reseau:
     def lampes(s, X, Z, o, k):
         """Une lampe grillagée au mur dans chaque branche, une sur trois éteinte."""
         v = s.v
-        for q, x, z, f in (("n", 5, 2, "east"), ("s", 10, 13, "west"), ("o", 2, 10, "north"), ("e", 13, 5, "south")):
+        for q, x, z, f in (("n", 5, 2, "east"), ("s", 10, 13, "west"), ("o", 2, 10, "north"), ("e", 13, 5, "south"), ("n", 10, 5, "west"), ("s", 5, 10, "east"), ("o", 5, 5, "south"), ("e", 10, 10, "north")):
             if q in o:
                 dx, dz = VEC[OPP[f]]
                 if v.lire(X + x + dx, FOND + 3, Z + z + dz) > 1 and v.libre(X + x, FOND + 3, Z + z):
-                    v.pose(X + x, FOND + 3, Z + z, "c:lampe_grillagee[facing=%s,lit=%s]" % (f, "false" if (k + x + z) % 3 == 0 else "true"))
+                    v.pose(X + x, FOND + 3, Z + z, "c:lampe_grillagee[facing=%s,lit=%s]" % (f, "false" if (k + x + z) % 5 == 0 else "true"))
 
     def ponts(s, X, Z, o, k):
         """Passerelle de caillebotis en travers de l'eau."""
@@ -164,7 +183,8 @@ class Reseau:
         T = {0: [(5, 5, "d:gravats[taille=petit]", "south"), (10, 9, "t1_sacs_poubelle", "west")], 1: [(5, 9, "d:tache_sang[forme=trainee,pose=sol]", "north"), (9, 4, "t2_caisse_outils", "west")],
              2: [(9, 11, "papiers_au_sol", "south"), (5, 6, "t1_pneus", "east")], 3: [(6, 10, "d:sac_mortuaire", "south"), (10, 5, "chaise_bois_renversee", "west")], 4: [(9, 9, "t2_valise", "north"), (5, 5, "poubelle_ville", "east")]}
         for x, z, n, f in T[k % 5]:
-            s.mettre(X + x, y, Z + z, n, f)
+            if k % 2 or not n.startswith("t"):
+                s.mettre(X + x, y, Z + z, n, f)
 
     def sortie(s, X, Z, o, k):
         """Niche à échelle contre un mur fermé, cheminée ronde jusqu'à la rue."""
@@ -191,6 +211,7 @@ class Reseau:
     def bassin(s, X, Z, o, k):
         """Bassin d'orage : quatre piliers dans l'eau, passerelles en croix, vannes et machinerie sur la galerie."""
         v = s.v
+        v.notes.setdefault("pieces", []).append({"p": [X + 1, FOND + 1, Z + 1], "q": [X + 14, FOND + 7, Z + 14], "nom": "Bassin d'orage"})
         y = FOND + 1
         for x, z in ((5, 5), (10, 5), (5, 10), (10, 10)):
             v.boite(X + x, FOND - 1, Z + z, X + x, FOND + 7, Z + z, MUR)
@@ -205,9 +226,28 @@ class Reseau:
                 for x, z in ((c, w), (w, c)):
                     if v.libre(X + x, y, Z + z):
                         v.pose(X + x, y, Z + z, "d:tole_larmee_dalle[type=bottom]")
-        for x, z, n, f in ((2, 2, "pompe_industrielle", "east"), (13, 2, "vanne_volant", "west"), (2, 12, "t3_etagere_atelier", "east"), (12, 13, "t2_caisse_outils", "north"), (13, 11, "armoire_electrique", "west"),
-                           (3, 1, "t2_casiers_ecole_ouverts", "south"), (11, 1, "touret_cable", "south"), (4, 14, "papiers_au_sol", "north"), (13, 4, "cables_au_sol", "west")):
+        MACHINES = ((2, 2, "pompe_industrielle", "east"), (13, 2, "vanne_volant", "west"), (2, 12, "t3_etagere_atelier", "east"), (12, 13, "t2_caisse_outils", "north"), (13, 11, "armoire_electrique", "west"),
+                    (3, 1, "t2_casiers_ecole_ouverts", "south"), (11, 1, "touret_cable", "south"), (4, 14, "papiers_au_sol", "north"), (13, 4, "cables_au_sol", "west"))
+        DECHETS = ((2, 2, "t1_sacs_poubelle", "south"), (13, 13, "t2_sac_randonnee", "north"), (2, 13, "d:gravats[taille=grand]", "south"), (13, 2, "chariot_courses", "west"), (12, 1, "t1_pneus", "south"), (1, 11, "matelas_brule", "south"),
+                   (14, 11, "poubelle_ville", "west"), (4, 13, "d:gravats[taille=petit]", "south"), (3, 3, "chaise_bois_renversee", "east"), (11, 14, "t2_cartons_eventres", "north"))
+        CAMP = ((1, 1, "tente_igloo", "south"), (12, 1, "d:lit_camp_militaire", "south"), (3, 13, "c:baril_feu[lit=false]", "south"), (1, 12, "t3_sac_chasse", "east"), (13, 12, "nourriture2_etagere_conserves", "west"), (12, 14, "t2_valise", "north"),
+                (4, 14, "chaise_bois", "north"), (13, 4, "papiers_au_sol", "west"), (4, 1, "t3_trousse_soins", "south"))
+        jeu = (MACHINES, DECHETS, CAMP)[s.bassins % 3]
+        miroir = s.bassins % 2
+        s.bassins += 1
+        for x, z, n, f in jeu:
+            if miroir:                                                           # deux bassins ne se ressemblent jamais
+                c = cellules(n, f) if "[" not in n and not n.startswith(("c:", "u:")) else [(0, 0, 0)]
+                x, f = 15 - x - (0 if f in ("east", "west") else 0), {"east": "west", "west": "east"}.get(f, f)
+                del c
             s.mettre(X + x, y, Z + z, n, f)
+        if jeu is DECHETS:                                                       # un pilier s'est effondré dans l'eau
+            v.boite(X + 10, FOND + 3, Z + 10, X + 10, FOND + 7, Z + 10, "air")
+            v.pose(X + 10, FOND + 7, Z + 10, "%s_stairs[facing=west,half=top]" % MUR.replace("bricks", "brick"))
+            for x, z in ((9, 10), (10, 11), (11, 9), (11, 11)):
+                if "water" in v.nom_de(X + x, FOND, Z + z):
+                    v.pose(X + x, FOND, Z + z, "cobblestone")
+            v.pose(X + 11, FOND + 1, Z + 11, "d:gravats[taille=moyen]") if v.libre(X + 11, FOND + 1, Z + 11) else None
         for x, z, a in ((4, 2, "true"), (11, 13, "true"), (2, 10, "false"), (13, 6, "true")):
             if v.libre(X + x, FOND + 7, Z + z):
                 v.pose(X + x, FOND + 7, Z + z, "d:neon_plafonnier[facing=south]" if a == "true" else "d:neon_plafonnier_eteint[facing=south]")
@@ -243,6 +283,7 @@ class Reseau:
 
     def pompes(s, X, Z, o, k):
         v = s.v
+        v.notes.setdefault("pieces", []).append({"p": [X + 2, FOND + 1, Z + 2], "q": [X + 13, FOND + 5, Z + 13], "nom": "Pompes de relevage"})
         y = FOND + 1
         for x, z, n, f in ((3, 3, "pompe_industrielle", "south"), (3, 12, "pompe_industrielle", "north"), (12, 3, "pompe_industrielle", "south"), (12, 11, "t3_armoire_electrique_ouverte", "west"), (12, 12, "armoire_electrique", "west"),
                            (2, 6, "t3_etagere_atelier", "east") if "o" not in o else (4, 13, "t3_etagere_atelier", "north"), (11, 13, "vanne_volant", "north")):
@@ -307,16 +348,18 @@ _dalle("egout_croix", "égouts : croisement", [".x.", "xxx", ".x."])
 _dalle("egout_bassin", "égouts : bassin d'orage", [".x.", "xBx", ".x."])
 _dalle("egout_sortie", "égouts : dalle nord-sud avec échelle vers la rue", [".x.", ".E.", ".x."])
 
-PLAN = ["..xEx..",
-        "..x.x..",
-        "ExBxxPx",
-        "x...x.x",
-        "xRxxBxE",
-        "E...x..",
-        "....xE."]
+PLAN = ["ExxBx..xxE..",                                                              # sous le boulevard, la rue du port et la promenade de Bellerive ; jamais deux longues lignes droites
+        "...x.xBx.x..",
+        "..xx.x...xxB",
+        "..x..xx..R.x",
+        "..xxBxP.xx.x",
+        "...x...xx.xE",
+        "..Ex...x..x.",
+        "...BxxEBxxx.",
+        "...E........"]
 
 
-@batiment("egouts_bellerive", "souterrain", (112, 2, 112), niveau=2, zones=("tcherno",), cave=17, unique=True, variantes=1,
-          note="réseau d'égouts de Bellerive : deux bassins d'orage, refuge, pompes, cinq sorties ; option plan = liste de lignes")
+@batiment("egouts_bellerive", "souterrain", (192, 2, 144), niveau=2, zones=("tcherno",), cave=17, unique=True, variantes=1,
+          note="réseau d'égouts de Bellerive : quatre bassins d'orage, refuge, pompes, sept sorties ; option plan = liste de lignes")
 def egouts_bellerive(v, al, o):
     monter(v, o.get("plan") or PLAN, al)

@@ -76,7 +76,7 @@ def batir(v):
     # grands bâtiments
     v.sur("ville_hopital", "rue_hopital", (-160, 1329), "g", retrait=9, style="public")
     v.sur("ville_pompiers", "route_nord", (-242, 1256), "g", retrait=4, style="public")
-    v.sur("ville_commissariat", "bd_gare", (-314, 1340), "g", retrait=3, style="public")
+    v.sur("ville_commissariat", "bd_gare", (-314, 1340), "g", retrait=3, style="public", o_salle="verte")
     v.sur("ville_ecole", "rue_depot", (-440, 1250), "d", retrait=3, style="public")
     v.sur("ville_bureaux", "bd_gare", (-330, 1278), "g", retrait=2, style="public")
     v.sur("ville_hotel", "bd_mer", (-362, 1658), "g", retrait=5, style="public")
@@ -96,6 +96,8 @@ def batir(v):
     v.sur("ville_tour", "allee_parc", (-172, 1450), "g", retrait=7, style="barre")
     v.sur("ville_tour", "allee_parc", (-124, 1447), "g", retrait=7, style="barre")
     v.sur("ville_barre", "rue_tilleuls", (-240, 1362), "g", retrait=5, style="barre") if False else None
+    J.angles(v, lieux=[(-303, 1552), (-307, 1402), (-420, 1560), (-108, 1510), (-291, 1640), (-292, 1470), (-404, 1554)], maxi=7)
+    v.sur("ville_cabinet_medical", "rue_hopital", (-196, 1324), "d", retrait=2, style="public")
     # scènes de route : barrage de police à l'entrée nord, bus en travers, accident
     J.sur_route(v, "petit_barrage", "route_nord", 34)
     J.sur_route(v, "petit_bus_travers", "av_est", (-90, 1420))
@@ -129,6 +131,10 @@ def batir(v):
     v.poser("feu_jetee", -450, 1754, 0, style="rien", verifier=False, y=65, o_couleur="rouge")
     v.poser("voilier", -474, 1716, 0, style="rien", verifier=False, y=62)
     v.poser("voilier", -436, 1732, 2, graine=1, style="rien", verifier=False, y=62)
+    # là où une rangée n'a pas tenu : une maison avec son jardin
+    for r, n in (("rempart", 6), ("rue_gare", 3), ("rue_plage", 3), ("grande_rue", 2)):
+        for c in ("g", "d"):
+            v.remplir(r, c, 8, -8, ["maison_colombages", "maison_village_lucarnes", "maison_de_maitre", "ferme_maison_seule", "villa_tour"], "village", limite=n, ecart=(3, 7), retrait=(1, 3))
     # bord de mer
     v.remplir("bd_mer", "g", 150, 330, IMM + ["villa_tour", "maison_de_maitre"], style="mitoyen", ecart=(0, 5), retrait=(2, 3))
     v.remplir("rue_plage", "g", 14, 92, BOURG, **M)
@@ -170,11 +176,13 @@ def dessiner():
     v.parcelles()
     decors(v)
     J.tout_amenager(v)
+    W.details(v, J, 28)
     import numpy as np
     zz, xx = np.mgrid[0:v.H, 0:v.W]
     J.place_vivante(v, "place_gare", masque=(v.zv == 7) & (zz + v.z0 > 1219) & (zz + v.z0 < 1262) & (xx + v.x0 > -396) & (xx + v.x0 < -290), rue=True, arbres=9, bancs=9, etals=0, jardinieres=8, lampes=6, voitures=3, bus=3, bagages=16)
     J.place_vivante(v, "place_eglise", arbres=8, bancs=8, etals=4, jardinieres=8, lampes=6, voitures=1)
     v.cloturer(lambda b: b.get("clot"))
+    W.allees(v)
     J.poteaux(v)
     J.breches(v)
     for b in v.b:
@@ -186,6 +194,7 @@ def dessiner():
     J.trottoirs(v)
     J.garees(v)
     J.scenes_de_rue(v, 16)
+    W.arbres_modeles(v)
     v.sauver()
     return v
 

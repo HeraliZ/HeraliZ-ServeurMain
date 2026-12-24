@@ -9,7 +9,7 @@
     lierre(v, "south", densite=0.4)                               lierre qui monte du sol et retombe du toit ; "tout" : les quatre façades
     verdure(v, 1, 0, 1, 8, 5, 8, densite=0.4)                     mousse, herbes et arbustes sur les sols qui voient le ciel ou une ouverture
     arbre_couche(v, (2, 1, 5), (30, 14, 9), diametre=3)           arbre tombé (souche -> cime), dessus plat où l'on marche ; perce ce qu'il traverse
-    arbre_geant(v, x, z, haut=32, diametre=4)                     grand arbre debout : contreforts, branches maîtresses, houppier léger
+    arbre_geant(v, x, z, haut=32, diametre=4)                     géant debout en blocs (cubes de feuilles : seulement s'il n'y a pas de modèle dans _arbres3d.py)
 
 Tout est rangé : ce qui est tombé est par terre dessous, le butin et les meubles d'à côté restent en place, et l'on circule toujours (vérifiez avec v.controler()).
 `matiere` : celle des morceaux tombés (par défaut celle qui a été cassée). `vegetal` de 0 à 1 : mousse et fougères sur les gravats (Vertigny, forêt), 0 ailleurs.
@@ -681,7 +681,7 @@ def _peau(v, face, y0, y1, profondeur=99):
 
 
 def lierre(v, face="south", densite=0.4, y0=1, y1=None, feuilles=None, monte=True, descend=True, profondeur=99, laisser_vitres=0.7, epais=0.45, pendants=True):
-    """Lierre par grandes langues : elles montent du sol en s'amincissant et retombent du bord du toit. Cœur en feuillage, bords en lianes (on peut y grimper). Portes et entrées dégagées.
+    """Lierre par grandes langues de lianes : elles montent du sol en s'amincissant et retombent du bord du toit (on peut y grimper). Portes et entrées dégagées.
     face : "south", "north", "east", "west", "tout" ou une liste. densite 0 à 1 : part de la façade prise. epais : part de feuillage dans le cœur. profondeur : ne va pas au-delà de ce retrait."""
     if face == "tout" or not isinstance(face, str):
         for f in (VEC if face == "tout" else face):
@@ -748,7 +748,7 @@ def lierre(v, face="south", densite=0.4, y0=1, y1=None, feuilles=None, monte=Tru
         elif "door" in B.NOMS[m] or "porte" in B.NOMS[m]:
             continue
         else:
-            c = "feuille" if s > 1 - epais and y >= 1 else "liane"
+            c = "liane"                                              # plus de cœur en cubes de feuilles : le lierre reste contre le mur
         poses[(x, y, z)] = c
     lat = lambda p: ((p[0], p[1] + 1, p[2]), (p[0], p[1] - 1, p[2]), (p[0] + dz, p[1], p[2] + dx), (p[0] - dz, p[1], p[2] - dx))  # noqa: E731
     for _ in range(2):                                               # pas de cube de feuilles isolé : une touffe a au moins deux voisines
@@ -817,6 +817,24 @@ def _eclaire(v, x, y, z, portee):
 
 
 # ------------------------------------------------------------------------------------------------ arbres
+def petit_arbre(v, x, y, z, alea=None, sortes=("chene",), haut=9, face=None, houppier=False):
+    """Un petit arbre modelé (`_arbres3d`), pied en (x, y, z) sur un bloc plein : formes de moins de `haut` blocs, de préférence dans les espèces données. face : côté vers lequel il penche.
+    houppier : une forme sans tronc si l'équipe des arbres en a livré une. Rend faux si la place manque ou si aucune forme ne va."""
+    import _arbres3d as T
+    a = alea if alea is not None else v.alea
+    if houppier and "houppier" in T.FICHES:
+        sortes = ("houppier",)
+    L = [(e, i) for e in sortes if e in T.FICHES for i, f in enumerate(T.FICHES[e]) if f["hauteur"] <= haut]
+    if not L or not v.dedans(x, y - 1, z) or genre(v.lire(x, y - 1, z)) != "plein":
+        return False
+    q = {"north": 0, "east": 1, "south": 2, "west": 3}.get(face)
+    for i in a.permutation(len(L)):
+        e, f = L[int(i)]
+        if T.arbre(v, x, y, z, e, f, int(a.integers(4)) if q is None else q):
+            return True
+    return False
+
+
 ESSENCES = {"chene": dict(bois="dark_oak_wood", mousse="mangrove_wood", feuilles=("oak_leaves", "oak_leaves", "dark_oak_leaves"), branche="andesite_wall"),
             "figuier": dict(bois="acacia_wood", mousse="mangrove_wood", feuilles=("jungle_leaves", "jungle_leaves", "dark_oak_leaves"), branche="mud_brick_wall"),
             "platane": dict(bois="acacia_wood", mousse="oak_wood", feuilles=("birch_leaves", "birch_leaves", "oak_leaves"), branche="andesite_wall"),
@@ -833,6 +851,7 @@ class Arbre:
 
     def __init__(self, v, essence="chene", percer=False):
         self.v, self.E, self.bois, self.feu, self.percer = v, ESSENCES[essence], {}, {}, percer
+        self.houppiers = []
         self.a = v.alea
 
     def segment(self, p, q, r0, r1, plat=False, mousse=0.0):
@@ -870,10 +889,11 @@ class Arbre:
             self.bois.setdefault(c, self.E["branche"] if abs(q[1] - p[1]) < 0.4 * np.abs(q - p).max() + 0.01 else avec(self.E["bois"], axis=_axe(q - p)))
 
     def touffe(self, c, rh=3.0, rv=1.6, plein=0.86, essence=0):
-        """Coussin de feuilles : dôme creux et découpé, une seule épaisseur ou deux (léger)."""
-        f = self.E["feuilles"]
-        if not f:
-            return
+        """Feuillage au bout d'une branche : un houppier modelé (petit arbre de _arbres3d) planté sur le bois ; jamais de cubes de feuilles (refusés par le propriétaire, 24/12)."""
+        if self.E["feuilles"]:
+            self.houppiers.append((int(math.floor(c[0])), int(math.floor(c[1])), int(math.floor(c[2]))))
+        return
+        f = ()
         e = avec(f[essence % len(f)], persistent=True)
         a = self.a
         bord = [a.uniform(0.82, 1.12) for _ in range(8)]
@@ -902,9 +922,17 @@ class Arbre:
         for (x, y, z), e in self.bois.items():
             if v.dedans(x, y, z) and (par_dessus or self.percer or v.lire(x, y, z) < 2 or genre(v.lire(x, y, z)) in ("feuille", "plante")):
                 v.pose(x, y, z, e)
-        for (x, y, z), e in self.feu.items():
-            if v.dedans(x, y, z) and v.lire(x, y, z) < 2 and (x, y, z) not in self.bois:
-                v.pose(x, y, z, e)
+        pris = []
+        for x, y, z in sorted(self.houppiers, key=lambda q: -q[1]):  # du haut vers le bas, sans les serrer
+            if any(abs(x - a) + abs(z - c) < 4 and abs(y - b) < 5 for a, b, c in pris):
+                continue
+            for dx, dy, dz in ((0, 0, 0), (0, 1, 0), (1, 0, 0), (-1, 0, 0), (0, 0, 1), (0, 0, -1), (0, 2, 0)):
+                p = (x + dx, y + dy, z + dz)
+                if v.dedans(*p) and v.lire(*p) < 2 and v.dedans(p[0], p[1] + 1, p[2]) and v.lire(p[0], p[1] + 1, p[2]) < 2:
+                    v.pose(*p, avec(self.E["bois"], axis="y"))
+                    if petit_arbre(v, p[0], p[1] + 1, p[2], self.a, houppier=True):
+                        pris.append(p)
+                        break
 
 
 def _base(d):
@@ -916,11 +944,14 @@ def _base(d):
     return u, c, np.cross(c, u)
 
 
-def arbre_couche(v, depart, arrivee, diametre=3, essence="chene", cime=0.62, racines=True, feuillage=1.0, percer=True, marches="spruce_slab", mousse=0.35, degager=3, lianes=0.05, bouts=True):
+def arbre_couche(v, depart, arrivee, diametre=3, essence="chene", cime=0.62, racines=True, feuillage=1.0, percer=True, marches="spruce_slab", mousse=0.35, degager=3, lianes=0.05, bouts=True, feuilles=False):
     """Arbre géant tombé : `depart` = souche arrachée (centre du tronc), `arrivee` = bout du tronc marchable ; le houppier s'ouvre après `cime` (part de la longueur). Dessus plat d'au moins 2 blocs,
     pente d'un bloc au plus à la fois ; `marches` : planches clouées en demi-bloc dans la montée (None : rien). percer : traverse murs et planchers et dégage `degager` blocs au-dessus du passage.
+    feuillage : nombre de branches de la cime (1 : normal). Tombé depuis vingt ans : branches nues, mousse et lianes ; feuilles=True remettrait des cubes de feuilles (refusés par le propriétaire le 24/12).
     Rend la ligne du dessus [(x, y où l'on marche, z)], pour raccorder les planchers."""
     A = Arbre(v, essence, percer)
+    if not feuilles:
+        A.E = dict(A.E, feuilles=())
     a = v.alea
     p, q = np.array(depart, float) + .5, np.array(arrivee, float) + .5
     d = q - p
@@ -1032,6 +1063,7 @@ def arbre_couche(v, depart, arrivee, diametre=3, essence="chene", cime=0.62, rac
 
 def arbre_geant(v, x, z, y=0, haut=32, diametre=4, essence="chene", contreforts=True, etages=3, large=1.0, percer=False, lianes=0.04, mousse=0.3, penche=(0.0, 0.0), premier=0.38):
     """Grand arbre debout : pied à contreforts, tronc qui s'affine, branches maîtresses par couronnes (`etages`), houppier en coussins légers. (x, z) = milieu du tronc, y = hauteur du sol (bloc plein).
+    ATTENTION : houppier en cubes de feuilles, refusé par le propriétaire (24/12) ; pour tout arbre normal, `_arbres3d.arbre`. À n'utiliser que pour un géant sans modèle.
     premier : hauteur relative des premières grosses branches ; penche : décalage (x, z) du sommet. Rend la liste des bouts de branches."""
     A = Arbre(v, essence, percer)
     a = v.alea
@@ -1085,11 +1117,19 @@ def arbre_geant(v, x, z, y=0, haut=32, diametre=4, essence="chene", contreforts=
     return bouts
 
 
-def buisson(v, x, y, z, rayon=1.6, feuilles="oak_leaves"):
-    """Buisson bas : dôme de feuilles posé au sol (y = hauteur où l'on marche)."""
-    e = avec(feuilles, persistent=True)
+def buisson(v, x, y, z, rayon=1.6, feuilles=None):
+    """Buisson bas posé au sol (y = hauteur où l'on marche) : arbuste modelé s'il existe, sinon une azalée ; touffes d'herbe et fougères autour. Aucun cube de feuilles."""
+    if not v.dedans(x, y, z) or v.lire(x, y, z) > 1 and genre(v.lire(x, y, z)) != "plante":
+        return
+    if not petit_arbre(v, x, y, z, v.alea, ("arbuste",), 4) and genre(v.lire(x, y - 1, z)) == "plein":
+        v.pose(x, y, z, "azalea")
     for (a, c), d in _disque(v, x, z, rayon + 0.4).items():
-        h = 1 + int(round((rayon * 0.9) * (1 - d ** 1.5)))
-        for k in range(h):
-            if v.dedans(a, y + k, c) and v.lire(a, y + k, c) < 2 and (k == h - 1 or d > 0.55):
-                v.pose(a, y + k, c, e)
+        if (a, c) != (x, z) and v.dedans(a, y, c) and v.lire(a, y, c) < 2 and genre(v.lire(a, y - 1, c)) == "plein" and v.alea.random() < 0.75 - 0.3 * d:
+            touffe_sol(v, a, y, c)
+
+
+def touffe_sol(v, x, y, z, niveau=None):
+    """Touffe d'herbe, de fougère ou de fleurs sur n'importe quel bloc plein (mince couche de terre et plante) ; y : hauteur où l'on marche."""
+    a = v.alea
+    v.pose(x, y, z, "d:couche_touffe[niveau=%d,sol=%s,plante=%s]" % (niveau or int(a.integers(1, 4)), "herbe" if a.random() < 0.7 else "litiere",
+                                                                  ("herbe", "fougere", "fougere", "herbe", "fleur_jaune", "fleur_blanche")[int(a.integers(6))]))

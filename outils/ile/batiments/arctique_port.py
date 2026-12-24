@@ -155,8 +155,8 @@ def arctique_port(v, alea, o):
         19 2 n t5_palette_largage -4 ; 21 2 n t5_etagere_militaire -4 ; 24 2 n t5_etagere_polaire_penchee -4 ; 26 2 n d:caisse_materiel_polaire -4 ; 28 2 n t6_caisse_missiles -4 ; 30 1 o t6_conteneur_securise -4 ; 30 -1 o t5_caisse_lance_roquettes -4 ; 22 -2 s t4_futs -4
         25 -2 s t5_etagere_polaire -4 ; 27 -2 s etagere_polaire -4 ; 17 -2 s t4_caisse_bois_longue -4 ; 22 0 s t4_caisses_militaires_renversees -4
         4 1 e table_cuisine 4 ; 5 0 o chaise_bois 4 ; 10 -2 s cuisine_evier 4 ; 11 -2 s cuisine_plaques 4 ; 12 -2 s nourriture4_refrigerateur 4 ; 13 -2 s nourriture4_loot_nourriture_3 4 ; 14 -2 s cuisine_meuble_bas 4 ; 14 -1 o t4_cantine 4 ; 11 2 n casier_militaire 4 ; 4 -2 s t4_sac_eau 4
-        5 -1 s lit_simple 8 ; 5 1 e t6_coffre_code 8 ; 6 2 n t5_bureau_militaire 8 ; 8 -2 s t4_cantine_officier 8 ; 13 -1 o t5_casier_militaire_ouvert 8 ; 7 -2 s casier_militaire 8 ; 13 2 n t4_sac_marin 8 ; 7 0 s papiers_au_sol 8
-        13 -1 o =d:console_navigation 12 ; 13 0 o =d:barre_navire 12 ; 13 1 o =d:console_sonar 12 ; 13 2 o =d:transmetteur_ordres 12 ; 13 -2 o =d:radar_bord 12 ; 9 3 n t5_table_tactique 12 ; 10 3 n t5_caisse_optiques 12 ; 8 -3 s t6_station_satellite 12 ; 10 -3 s d:radio_militaire 12 ; 12 0 e fauteuil_use 12""")
+        5 -1 s lit_simple 8 ; 5 1 e t5_cantine_onu 8 ; 6 2 n t5_bureau_militaire 8 ; 8 -2 s t4_cantine_officier 8 ; 13 -1 o t5_casier_militaire_ouvert 8 ; 7 -2 s casier_militaire 8 ; 13 2 n t4_sac_marin 8 ; 7 0 s papiers_au_sol 8
+        13 -1 o =d:console_navigation 12 ; 13 0 o =d:barre_navire 12 ; 13 1 o =d:console_sonar 12 ; 13 2 o =d:transmetteur_ordres 12 ; 13 -2 o =d:radar_bord 12 ; 9 3 n t5_table_tactique 12 ; 10 3 n t5_caisse_optiques 12 ; 8 -3 s t5_caisse_transmissions 12 ; 10 -3 s d:radio_militaire 12 ; 12 0 e fauteuil_use 12""")
     for x, y in ((N + 9, 6), (N + 9, 10), (N + 11, 14)):
         v.pose(x, y, 28, "c:ampoule_fil")
     for x, y in ((N + 8, 1), (N + 22, 1)):
@@ -178,7 +178,7 @@ def arctique_port(v, alea, o):
     v.boite(a + 14, 2, d, a + 16, 3, d, "glass_pane")
     meubler(v, a, 1, c, """
         2 1 s t5_etagere_polaire ; 4 1 s etagere_polaire ; 6 1 s t5_etagere_polaire_penchee ; 10 1 s etagere_polaire ; 13 1 s t5_palette_largage ; 16 1 s d:caisse_materiel_polaire ; 17 3 o t4_caisse_explosifs ; 1 4 e t4_futs ; 1 7 e t3_jerricans_essence
-        8 5 s chariot_elevateur ; 11 5 s t4_caisse_bois_longue ; 13 8 n t3_etabli_outils ; 9 8 n cartons_eventres ; 12 4 s t6_caisse_scellee""")
+        8 5 s chariot_elevateur ; 11 5 s t4_caisse_bois_longue ; 13 8 n t3_etabli_outils ; 9 8 n cartons_eventres ; 12 4 s t5_cantine_onu""")
     v.pose(a + 6, 6, c + 4, "d:lampe_suspendue[taille=grand]"); v.pose(a + 13, 6, c + 4, "d:lampe_suspendue[taille=grand]")
     # ------------------------------------------------------------------ bureau du port : cabine sur un conteneur
     e0, e1 = 74, 81

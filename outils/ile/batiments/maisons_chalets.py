@@ -132,7 +132,7 @@ def chalet_pointu(v, alea, o):
 
 @maison("maison_bucheron", "chalet", (21, 13, 16), niveau=1, zones=ZC, cave=3, note="maison de bûcheron : cuisine, chambre, atelier d'affûtage, bûcher ouvert contre le mur")
 def maison_bucheron(v, alea, o):
-    mur, toit = choix(alea, o, "palette", [("d:bardage_gris", BRUN), ("d:bardage_rouge", ARGENT), ("d:bardage_gris", TUILE_BRUNE)])
+    mur, toit = choix(alea, o, "palette", [("d:bardage_gris", BRUN), ("spruce_planks", ARGENT), ("d:bardage_gris", TUILE_BRUNE)])
     p = Pal(mur, "d:pierre_seche", None, toit, "spruce_trapdoor", "d:porte_chalet_isolee", bois="spruce", cloison="spruce_planks", plancher="oak_planks", chainage=False)
     rdc = Etage(v, 2, 2, 0, [
         "##ww##E#h####",

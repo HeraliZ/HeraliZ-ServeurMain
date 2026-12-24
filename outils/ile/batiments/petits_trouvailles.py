@@ -79,7 +79,7 @@ def trouvaille_plage(v, alea, o):
     def radeau():
         for x in range(2, 7):
             for z in (3, 4, 5):
-                v.pose(x, 1, z, "stripped_spruce_log[axis=x]")
+                v.pose(x, 1, z, "oak_log[axis=z]")
         v.boite(3, 2, 3, 3, 2, 5, sl("spruce_slab")); v.boite(6, 2, 3, 6, 2, 5, sl("spruce_slab")); _c(v, 5, 4, "t5_caisse_fusees", "south", 2); _c(v, 2, 6, "t1_jerricans"); _sable(v, 2, 2, 2.2, 4)
 
     def bagages():

@@ -138,8 +138,6 @@ def vertigny_residence(v, alea, o):
             v.vide(xp, y + 1, 19, xp, y + 2, 20); v.porte(xp, y + 1, 19, "birch_door", "south", ouverte=bool(alea.random() < 0.6))
             if alea.random() < 0.3:
                 poser(v, xp + 2, y + 1, 21, ("chaise_bistrot", "transat", "corde_linge")[int(alea.integers(3))], "north" if False else "south")
-            if i % 4 == 2:
-                petit_arbre(v, x0 + 1 if miroir else x1 - 1, y + 1, 21, 3, "dark_oak", "oak_fence" if False else "oak_log", 1.6)
     for x in (4, 5, 19, 24, 38, 39):                                 # refends verticaux qui tiennent les balcons
         v.boite(x, 0, 21, x, toit + 1, 22 if x not in (5, 38) else 21, BETON)
     # rez-de-chaussée : hall traversant, laverie, loge du gardien, local à vélos, petite épicerie

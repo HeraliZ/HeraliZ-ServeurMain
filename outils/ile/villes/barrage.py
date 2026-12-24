@@ -17,14 +17,14 @@ VUES = [["barrage_aval", 478, "+22", -28, 140, 4], ["barrage_pied", 412, "+1.7",
 
 def amenager(T, poses):
     from _industrie import Dehors
-    from industrie_barrage import gorge
+    from industrie_barrage import CX, CZ, R0, gorge
     import matieres as M
     d = Dehors(T, 5)
     O = 2048
     for Z in range(-112, -33):
         for X in range(376, 517):
-            g = gorge(X, Z)
-            if g is None or T["occupe"][Z + O, X + O] in (1, 2, 5):
+            g = gorge(X, Z, (X - CX) ** 2 + (Z - CZ) ** 2 < (R0 - 2) ** 2)
+            if g is None or T["occupe"][Z + O, X + O] in (1, 2):
                 continue
             j, i = Z + O, X + O
             riv = T["eau"][j, i] > T["h"][j, i] and Z > -60

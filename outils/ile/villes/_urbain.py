@@ -365,10 +365,11 @@ class Ville:
             return None
         return s.poser(nom, c[0], c[1], q, ecart=0, **o)
 
-    def remplir(s, rue, cote, d0, d1, noms, style="pavillon", ecart=(6, 9), retrait=(2, 4), dmax=4.5, loin=120, limite=99, bord=4, tol=7.5, degats=0.22, graine=0, **o):
+    def remplir(s, rue, cote, d0, d1, noms, style="pavillon", ecart=(6, 9), retrait=(2, 4), dmax=4.5, loin=120, limite=99, bord=4, tol=7.5, degats=0.22, graine=0, rangee=3, **o):
         """Remplit un côté de rue de d0 à d1 (négatif : depuis la fin). noms : liste de bâtiments ; `ecart` entre voisins, `retrait` du trottoir."""
         import random
         r = s.rues[rue]
+        debut = len(s.b)
         al = random.Random(graine_de(s.id, rue, cote, d0, graine))
         d1 = r.L + d1 if d1 <= 0 else min(d1, r.L)
         d = float(d0)
@@ -429,7 +430,45 @@ class Ville:
             av["rue"], av["cote"], av["d"] = rue, cote, (d + e) / 2
             poses.append(av)
             d = e + (al.randint(*ecart) if isinstance(ecart, tuple) else ecart)
+        if style in ("mitoyen", "centre") and (ecart if not isinstance(ecart, tuple) else ecart[0]) == 0:
+            poses = s.rangees(debut, rangee)
         return poses
+
+    def rangees(s, debut, mini=3):
+        """Une maison mitoyenne n'est jamais seule entre deux pignons nus : les bouts de rangée trop courts sont ôtés (un pavillon prendra la place)."""
+        l = s.b[debut:]
+
+        def colles(a, b):
+            dx = max(b["x"] - a["x"] - a["l"], a["x"] - b["x"] - b["l"])
+            dz = max(b["z"] - a["z"] - a["p"], a["z"] - b["z"] - b["p"])
+            return dx <= 1 and dz <= 1 and (dx < 0 or dz < 0)
+        anciens = [b for b in s.b[:debut] if b["style"] in ("mitoyen", "centre")]
+        vus, garde = set(), []
+        for k in range(len(l)):
+            if k in vus:
+                continue
+            pile, g = [k], []
+            vus.add(k)
+            while pile:
+                q = pile.pop()
+                g.append(q)
+                for w in range(len(l)):
+                    if w not in vus and colles(l[q], l[w]):
+                        vus.add(w)
+                        pile.append(w)
+            poids = sum(1.5 if min(l[q]["l"], l[q]["p"]) >= 18 and max(l[q]["l"], l[q]["p"]) >= 21 else 1 for q in g) + sum(any(colles(l[q], b) for q in g) for b in anciens)
+            if poids >= mini:
+                garde += g
+        garde = [l[k] for k in sorted(garde)]
+        for b in l:
+            c = s.pris[max(0, b["z"] - s.z0):b["z"] - s.z0 + b["p"], max(0, b["x"] - s.x0):b["x"] - s.x0 + b["l"]]
+            c[c == b["n"] + 1] = 0
+        del s.b[debut:]
+        for b in garde:
+            b["n"] = len(s.b)
+            s.b.append(b)
+            s.pris[max(0, b["z"] - s.z0):b["z"] - s.z0 + b["p"], max(0, b["x"] - s.x0):b["x"] - s.x0 + b["l"]] = b["n"] + 1
+        return garde
 
 
 # ================================================================================================ image du plan
@@ -545,7 +584,7 @@ SOL = {n[0]: i for i, n in enumerate(SOLS)}
 CLOTURES = [("haie", (52, 92, 40)), ("haie_sombre", (38, 66, 38)), ("haie_claire", (82, 124, 52)), ("haie_basse", (66, 110, 48)), ("muret", (120, 118, 112)), ("muret_mousse", (104, 116, 92)),
             ("mur_grille", (90, 90, 96)), ("palissade", (110, 84, 58)), ("cloture_bois", (134, 104, 70)), ("grillage", (128, 134, 138)), ("mur_haut", (100, 96, 90)), ("pilier", (70, 66, 62)),
             ("barbele", (90, 80, 70)), ("grille", (60, 62, 68)), ("mur_brique", (140, 74, 60)), ("haie_folle", (60, 104, 44)), ("garde_corps", (90, 70, 60)), ("muret_beton", (150, 148, 140)),
-            ("mur_enduit", (196, 186, 164)), ("parapet", (112, 108, 100)), ("balustrade", (140, 110, 74)), ("grillage_haut", (110, 118, 122)), ("pilier_brique", (120, 60, 50)), ("portillon", (150, 120, 80))]
+            ("mur_enduit", (196, 186, 164)), ("parapet", (112, 108, 100)), ("balustrade", (140, 110, 74)), ("grillage_haut", (110, 118, 122)), ("pilier_brique", (120, 60, 50)), ("portillon", (150, 120, 80)), ("pilier_haut", (60, 56, 52))]
 CLO = {c[0]: i + 1 for i, c in enumerate(CLOTURES)}
 F_ = "[distance=1,persistent=true]"
 
@@ -588,7 +627,9 @@ def pile_cloture(nom, h):
         return ["gray_terracotta", "gray_terracotta", "stone_brick_slab"]
     if nom == "mur_enduit":
         return ["stone_bricks", "white_concrete", "stone_brick_slab"]
-    if nom == "pilier":
+    if nom == "pilier":                                               # à côté d'un muret d'un bloc : à peine plus haut que lui
+        return ["stone_bricks", "stone_brick_slab"]
+    if nom == "pilier_haut":                                          # à côté d'une grille ou d'un mur de deux blocs
         return ["stone_bricks", "stone_bricks", "stone_brick_slab"]
     if nom == "pilier_brique":
         return ["gray_terracotta", "gray_terracotta", "stone_brick_slab"]
@@ -1003,14 +1044,36 @@ def habiller_pignon(P, p, face, quoi, graine):
     haut = {}
     for (u, y) in mur:
         haut[u] = max(haut.get(u, 0), y)
-    if quoi in ("lierre", "lierre_tag"):
+    q_, pris = set(quoi.replace("+", "_").split("_")), set()
+    H0 = max(haut.values())
+    if "volets" in q_ and H0 >= 6 and n >= 6:                              # fenêtres aux volets fermés, bien alignées d'un étage à l'autre
+        bois = ("spruce", "dark_oak", "dark_oak", "oak")[int(rg.integers(4))]
+        cols = [n // 2 - 1] if n < 10 else [round(n * .27) - 1, round(n * .73) - 1]
+        for f in range((H0 - 1) // 4):
+            y0 = 2 + 4 * f
+            for u0 in cols:
+                c = [(u0 + i, y0 + j) for i in (0, 1) for j in (0, 1)]
+                if rg.random() < (.45 if f == 0 else .12) or not all((u, y + j) in mur and mur[u, y] == mur[c[0]] for u, y in c for j in (0, 1)):
+                    continue
+                for u, y in c:
+                    P.pts.append((*monde(u, y, mur[u, y]), B.ID("%s_trapdoor[facing=%s,half=bottom,open=true]" % (bois, face))))
+                pris.update(c)
+                if "clim" in q_ and f and rg.random() < .3 and (u0 + 3, y0) in mur:
+                    P.pts.append((*monde(u0 + 3, y0, mur[u0 + 3, y0]), B.ID("d:climatiseur[facing=%s]" % face)))
+                    pris.add((u0 + 3, y0))
+    if "echelle" in q_:
+        us = [u for u in range(1, n - 1) if haut.get(u, 0) >= 5 and all((u, y) in mur and (u, y) not in pris for y in range(1, haut[u] + 1))]
+        if us:
+            u = us[int(rg.integers(len(us)))]
+            for y in range(1, haut[u] + 1):
+                P.pts.append((*monde(u, y, mur[u, y]), B.ID("ladder[facing=%s]" % face)))
+                pris.add((u, y))
+    if "lierre" in q_:
         liane = B.ID("vine[%s=true]" % accroche)
-        feuille = B.ID("oak_leaves[distance=1,persistent=true]")
         force = {}
         for _ in range(3 + n // 5):
             u0, large = rg.uniform(1, n - 1), rg.uniform(1.5, 4.2)
             bas = rg.random() < .7
-            H0 = max(haut.values())
             lon = H0 * (rg.uniform(.35, .95) if bas else rg.uniform(.2, .5))
             ph, am, der = rg.uniform(0, 6), rg.uniform(.5, 1.6), rg.uniform(-.16, .16)
             for k in range(int(lon)):
@@ -1022,19 +1085,14 @@ def habiller_pignon(P, p, face, quoi, graine):
                     if abs(q - c) < w * rg.uniform(.75, 1.05):
                         force[q, y] = max(force.get((q, y), 0), 1 - abs(q - c) / w)
         for (u, y), f in force.items():
-            if (u, y) in mur:
-                P.pts.append((*monde(u, y, mur[u, y]), feuille if f > .72 and y < 5 and rg.random() < .35 else liane))
-    if quoi in ("tag", "lierre_tag"):
-        for _ in range(2 + n // 9):
+            if (u, y) in mur and (u, y) not in pris:
+                P.pts.append((*monde(u, y, mur[u, y]), liane))
+    if "tag" in q_:
+        for _ in range(1 + n // 11):
             u, y = int(rg.integers(1, n - 1)), int(rg.integers(1, 4))
-            if (u, y) in mur:
+            if (u, y) in mur and (u, y) not in pris:
+                pris.add((u, y))
                 P.pts.append((*monde(u, y, mur[u, y]), B.ID("d:tag_mur[facing=%s,motif=%s]" % (face, B.DEFS["heraliz_decors:tag_mur"]["p"]["motif"][int(rg.integers(len(B.DEFS["heraliz_decors:tag_mur"]["p"]["motif"])))]))))
-    if quoi == "echelle":
-        us = [u for u in range(2, n - 2) if all((u, y) in mur for y in range(1, haut.get(u, 0) + 1))]
-        if us:
-            u = us[int(rg.integers(len(us)))]
-            for y in range(1, haut[u] + 1):
-                P.pts.append((*monde(u, y, mur[u, y]), B.ID("ladder[facing=%s]" % face)))
 
 
 _A3 = None
@@ -1293,8 +1351,27 @@ def amenager(ident, T, poses=()):
             P.ligne(i + x0, j + z0, y, "tall_grass[half=lower]", "tall_grass[half=upper]")
         else:
             P.pts.append((i + x0, y, j + z0, B.ID(fleurs[int(hachage((i + x0) // 7, (j + z0) // 7, 5) * 5) % 5])))
-    # objets
-    rate, feuilles = 0, []
+    # objets : jamais deux dans la même case
+    rate, feuilles, tenu = 0, [], set()
+    from volume import CONT, PROPS, cellule
+
+    def place_prise(t, x, z_, e):
+        if t == "c" or t == "voiture" and e[3] in CONT:
+            l = {(x + q[0], z_ + q[2]) for q in (cellule(k, e[4]) for k in CONT[e[3]]["cellules"])}
+        elif t == "m":
+            n_ = B.decouper(e[3] if ":" in e[3] else "heraliz_decors:" + e[3])[0]
+            ta = (B.PREVUS.get(n_) or PROPS.get(n_) or {}).get("taille") or [1, 1, 1]
+            l = {(x + q[0], z_ + q[2]) for q in (cellule((i_, 0, -k_), e[4]) for i_ in range(ta[0]) for k_ in range(ta[2]))}
+        elif t in ("b", "arbre", "plaque"):
+            l = {(x, z_)}
+        elif t == "voiture":
+            l = {(x + a_, z_ + b_) for a_ in (-1, 0, 1) for b_ in (-1, 0, 1)}
+        else:
+            return False
+        if l & tenu:
+            return True
+        tenu.update(l)
+        return False
     for e in d["objets"]:
         t, x, z_ = e[0], int(e[1]), int(e[2])
         a, b = z_ - z0, x - x0
@@ -1303,6 +1380,9 @@ def amenager(ident, T, poses=()):
             rate += 1
             continue
         try:
+            if t != "voiture" and place_prise(t, x, z_, e):
+                rate += 1
+                continue
             if t == "arbre" and modele(e[3]):
                 y = P.base(x, z_)
                 l, nt = arbre3d(e[3], int(e[4]), x, z_)
@@ -1354,9 +1434,12 @@ def amenager(ident, T, poses=()):
                 dx, dz, larg, loin = float(e[3]), float(e[4]), int(e[5]), int(e[6])
                 f = max(("south", "west", "north", "east"), key=lambda q: dict(south=dz, north=-dz, east=dx, west=-dx)[q])
                 ux, uz = dict(south=(0, 1), north=(0, -1), east=(1, 0), west=(-1, 0))[f]
-                haut = None
-                for q in range(-3, 1):                                   # hauteur du quai juste derrière
-                    haut = max(haut or -99, int(T["h"][z_ + uz * q + O, x + ux * q + O]))
+                reste = [q for q in e[7:] if not isinstance(q, dict)]    # murets de chaque côté, hauteur imposée du palier
+                muret, haut = bool(reste and reste[0]), int(reste[1]) if len(reste) > 1 else None
+                if haut is None:
+                    haut = -99
+                    for q in range(-3, 1):                               # hauteur du quai juste derrière
+                        haut = max(haut, int(T["h"][z_ + uz * q + O, x + ux * q + O]))
                 y, q = haut, 0
                 while q < loin:
                     a, b_ = x + ux * q, z_ + uz * q
@@ -1371,6 +1454,14 @@ def amenager(ident, T, poses=()):
                             P.pts.append((X, y + r, Z, 1))
                         for r in range(int(T["h"][Z + O, X + O]), y):
                             P.pts.append((X, r, Z, B.ID("stone_bricks")))
+                    if muret and q:
+                        for w in (-1, larg):
+                            X, Z = a + uz * (w - larg // 2), b_ + ux * (w - larg // 2)
+                            if T["occupe"][Z + O, X + O] in (1, 2):
+                                continue
+                            for r in range(int(T["h"][Z + O, X + O]) - 1, y + 1):
+                                P.pts.append((X, r, Z, B.ID("stone_bricks")))
+                            P.pts.append((X, y + 1, Z, B.ID("stone_brick_slab[type=bottom]")))
                     y -= 1
                     q += 1
             elif t == "sol":                                            # bloc du sol lui-même
@@ -1396,9 +1487,15 @@ def amenager(ident, T, poses=()):
                         rate += 1
                         continue
                     _, x, z_, y = mieux
+                    if place_prise(t, x, z_, e):
+                        rate += 1
+                        continue
                     c2 = (slice(z_ + min(zs) + O, z_ + max(zs) + O + 1), slice(x + min(xs) + O, x + max(xs) + O + 1))
                     T["h"][c2], T["n"][c2] = y - 1, 0                  # la chaussée affleure sous la voiture
                 else:
+                    if place_prise(t, x, z_, e):
+                        rate += 1
+                        continue
                     P.aplanir(x + min(xs), z_ + min(zs), x + max(xs), z_ + max(zs))
                     y = P.base(x, z_)
                 if e[3] in CONT:

@@ -111,7 +111,7 @@ def arctique_generateurs(v, alea, o):
         1 8 e d:fut_gele ; 1 11 e t4_futs ; 1 18 e t4_jerricans ; 1 20 e t3_extincteur_chariot ; 29 14 o t5_groupe_electrogene ; 29 20 n t4_caisse_explosifs ; 28 20 n d:fut_gele ; 27 20 n d:fut_gele
         12 12 e extincteur_mural ; 10 20 n t3_jerricans_essence""".replace("12 12 e extincteur_mural ;", ""))
     meubler(v, 2, 6, 4, """
-        2 1 s t5_palette_largage ; 6 1 s d:caisse_materiel_polaire ; 9 1 s t4_caisse_lampes ; 12 2 s t2_bac_rangement ; 15 1 s touret_cable ; 18 1 s t5_caisse_nrbc ; 21 1 s etagere_atelier_penchee ; 25 1 s t6_caisse_scellee ; 28 2 o t4_sac_marin""")
+        2 1 s t5_palette_largage ; 6 1 s d:caisse_materiel_polaire ; 9 1 s t4_caisse_lampes ; 12 2 s t2_bac_rangement ; 15 1 s touret_cable ; 18 1 s t5_caisse_nrbc ; 21 1 s etagere_atelier_penchee ; 25 1 s t5_cantine_onu ; 28 2 o t4_sac_marin""")
     for x, z in ((9, 11), (17, 11), (6, 22), (24, 22)):
         v.pose(x, 7, z, "d:lampe_suspendue[taille=grand]") if v.lire(x, 7, z) == 1 else None
         v.pose(x, 8, z, "chain[axis=y]") if v.lire(x, 8, z) == 1 else None

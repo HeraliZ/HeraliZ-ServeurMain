@@ -117,9 +117,9 @@ def arctique_commandement(v, alea, o):
             garde(v, x, y3 + 1, z, co)
     # ------------------------------------------------------------------ meubles, rez
     meubler(v, c - 8, y + 1, c - 8, """
-        5 0 s pupitre_commande ; 4 1 s t4_poste_radio ; 2 3 s radio_militaire ; 1 4 e t5_caisse_transmissions ; 0 5 e t5_sac_radio ; 5 1 n chaise_bureau ; 7 4 o t6_station_satellite ; 7 2 o tableau_liege 1
+        5 0 s pupitre_commande ; 4 1 s t4_poste_radio ; 2 3 s radio_militaire ; 1 4 e t5_caisse_transmissions ; 0 5 e t5_sac_radio ; 5 1 n chaise_bureau ; 7 4 o t5_caisse_transmissions ; 7 2 o tableau_liege 1
         4 4 s t5_table_tactique ; 4 5 n chaise_bureau_renversee ; 2 5 s cables_au_sol ; 7 5 o casier_militaire
-        9 0 s baie_serveurs ; 10 0 s baie_serveurs ; 11 0 s baie_serveurs_eteinte ; 10 3 s t6_baie_serveurs_ouverte ; 11 3 s baie_serveurs ; 12 3 s t6_baie_serveurs ; 14 4 n t5_baie_serveurs_tombee ; 9 4 e t5_bloc_batteries ; 10 5 s cables_au_sol ; 13 2 s cables_au_sol ; 16 5 o armoire_electrique
+        9 0 s baie_serveurs ; 10 0 s baie_serveurs ; 11 0 s baie_serveurs_eteinte ; 10 3 s t5_baie_serveurs_ouverte ; 11 3 s baie_serveurs ; 12 3 s t5_baie_serveurs_ouverte ; 14 4 n t5_baie_serveurs_tombee ; 9 4 e t5_bloc_batteries ; 10 5 s cables_au_sol ; 13 2 s cables_au_sol ; 16 5 o armoire_electrique
         0 11 s t5_etagere_archives ; 4 12 o t4_etagere_archives_penchee ; 4 14 o t5_classeur_ouvert ; 4 15 n t4_cartons_archives ; 3 14 n cartons_eventres ; 2 12 s papiers_au_sol ; 2 13 n cartons_archives
         12 12 e t5_armoire_fusils_ouverte ; 12 13 e t5_armoire_armes ; 12 14 e munitions5_loot_munitions_7 ; 14 13 n t4_gilets_pare_balles ; 16 11 o t5_caisse_munitions_lourdes ; 14 11 s t4_ratelier_campagne ; 13 14 n t5_caisse_optiques
         6 11 e extincteur_mural ; 6 14 e t4_casier_militaire_ouvert ; 6 15 e t4_sac_a_dos ; 1 7 s fontaine_eau ; 15 9 n radiateur_mural ; 2 9 n radiateur_mural""")
@@ -129,7 +129,7 @@ def arctique_commandement(v, alea, o):
     meubler(v, c - 9, y2 + 1, c - 9, """
         8 5 s t6_table_tactique ; 8 6 n table_tactique ; 10 6 n table_tactique ; 10 5 s table_tactique
         5 1 s t5_poste_commandement ; 8 0 s pupitre_commande ; 11 0 s pupitre_commande ; 9 1 n chaise_bureau ; 12 1 n chaise_bureau ; 13 1 s t6_station_satellite
-        0 6 e pupitre_commande ; 1 6 o chaise_bureau ; 0 9 e t5_caisse_transmissions ; 2 3 e t4_caisse_radio ; 18 8 o pupitre_commande_eteint ; 17 8 e chaise_bureau_renversee ; 18 10 o t6_mallette_ouverte ; 16 3 o radio_militaire
+        0 6 e pupitre_commande ; 1 6 o chaise_bureau ; 0 9 e t5_caisse_transmissions ; 2 3 e t4_caisse_radio ; 18 8 o pupitre_commande_eteint ; 17 8 e chaise_bureau_renversee ; 18 10 o t5_cartons_archives ; 16 3 o radio_militaire
         1 10 n console_radar ; 17 10 n t6_poste_securite ; 5 10 n d:carte_murale_tactique 1 ; 13 10 n ecran_mural 1 ; 8 10 s papiers_au_sol
         3 15 n t5_bureau_militaire ; 3 14 s fauteuil_use ; 0 12 s canape_use ; 0 13 e t6_coffre_code ; 5 12 o t5_classeur_metal ; 5 13 o t4_cantine_officier ; 5 14 o t5_caisse_optiques ; 4 17 e plante_renversee
         15 14 s table_cuisine ; 15-16 13 s d:chaise_metal ; 15-16 15 n d:chaise_metal ; 17 12 s tableau_blanc 1 ; 18 12 o t4_porte_cartes ; 13 17 e fontaine_eau ; 18 13 o t3_photocopieur

@@ -15,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import blocs as B  # noqa: E402
 from registre import batiment  # noqa: E402
 from volume import VEC, OPP, DROITE, GAUCHE  # noqa: E402,F401
-from _bunker import (Salle, passage, porte, garde, objet, bruit, bruit3, roche, grotte, butte_fine, planter, etancher, oublier, combler, cellules, rehausser)  # noqa: E402,F401
+from _bunker import (Salle, passage, porte, garde, objet, bruit, bruit3, roche, grotte, butte_fine, planter, etancher, oublier, combler, cellules, rehausser, alleger)  # noqa: E402,F401
 import _industrie as I  # noqa: E402
 
 N1, N2 = -11, -22                                                               # planchers des deux étages
@@ -41,7 +41,9 @@ def mine_combe(v, al, o):
     if not o.get("fond"):
         for m in SURFACE:
             m(v, al, o)
-    combler(v, 3, 40, ("d:filon_fer", "d:filon_charbon", "coarse_dirt"))
+    if not o.get("vide"):
+        alleger(v, 54)
+    combler(v, 10, 40, ("d:filon_fer", "d:filon_charbon", "coarse_dirt"))
 
 
 # ================================================================================================ le fond : outils
@@ -62,7 +64,7 @@ class Fond:
     def b(s, x, y, z):
         return float(s.n[y + s.v.cave, z, x])
 
-    def galerie(s, pts, f, h=4, voie=True, cad=5, lampe=2, large=0.25, planches=0.0):
+    def galerie(s, pts, f, h=4, voie=True, cad=5, lampe=1, large=0.25, planches=0.0):
         """Galerie de 3 de large (parois irrégulières) le long de points (x, z) alignés deux à deux. cad : pas des cadres ; lampe : une lampe tous les n cadres."""
         v = s.v
         for a, b in zip(pts, pts[1:]):
@@ -525,7 +527,7 @@ def f_piliers(v, al, g):
                 if v.lire(x, N2 + k + 1, z) > 1:
                     for q in range(1, k + 1):
                         v.pose(x, N2 + q, z, "spruce_fence" if q < k else BOIS + "[axis=%s]" % ("x" if (x + z) % 2 else "z"))
-    lampes(v, [(56, 58), (67, 58), (78, 58), (90, 60), (56, 69), (68, 72), (80, 68), (91, 70), (57, 81), (68, 80), (79, 82), (90, 82)], N2 + 5)
+    lampes(v, [(56, 58), (62, 61), (67, 58), (73, 61), (78, 58), (84, 61), (90, 60), (56, 69), (62, 70), (68, 72), (74, 70), (80, 68), (86, 70), (91, 70), (57, 81), (62, 79), (68, 80), (74, 79), (79, 82), (85, 79), (90, 82)], N2 + 5)
 
 
 def f_pompes(v, al, g):
@@ -602,7 +604,7 @@ def f_lac(v, al, g):
         for dx, dz in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1), (-1, 1), (1, -1), (2, 0), (0, 2), (-2, 0), (0, -2)):
             if place(v, x + dx, N2 + 1, z + dz, nom, f):
                 break
-    for x, z in ((22, 60), (30, 71), (10, 60), (16, 54)):
+    for x, z in ((22, 60), (30, 71), (10, 60), (16, 54), (26, 56), (31, 66), (26, 77), (8, 72), (6, 66), (18, 57), (21, 78), (12, 77)):
         if libre(x, N2 + 1, z) and v.lire(x, N2, z) > 1 and "water" not in v.nom_de(x, N2, z):
             v.pose(x, N2 + 1, z, "d:lampe_mineur[pose=sol,facing=south]")
     del a
@@ -754,14 +756,13 @@ def c_recette(v, al, o):
     objet(v, 46, 6, 34, "t2_casier_mineur_suspendu" if False else "casiers_ecole", "east")
     # voies au sol
     f = v._fond
-    f.voie([(44, 38), (51, 38)], 1)
+    f.voie([(51, 38), (41, 38), (41, 66)], 1)
     f.voie([(49, 41), (49, 45)], 1) if False else None
     for x, n in ((47, "berline_charbon"), (48, "berline_charbon"), (49, "berline_vide")):
         f.sur_rail(x, 1, 38, n, "east")
     objet(v, 62, 1, 40, "d:tas_charbon[taille=grand]")
     objet(v, 63, 1, 41, "d:tas_charbon[taille=petit]")
-    objet(v, 64, 1, 35, "t2_wagonnet_renverse", "west")
-    objet(v, 65, 1, 41, "t3_etagere_mine", "north")
+    objet(v, 64, 1, 35, "wagonnet_renverse", "west")
     for x, z in ((48, 38), (56, 28), (56, 41), (64, 34)):
         I.objet(v, x, 9, z, "neon_plafonnier" if (x, z) != (56, 28) else "neon_plafonnier_eteint", "east") if v.libre(x, 9, z) else None
     puits(v)
@@ -769,6 +770,7 @@ def c_recette(v, al, o):
         if v.libre(x, 1, z):
             garde(v, x, 1, z, c)
     rehausser(v, 45, 25, 67, 43, 9, 21, BRIQUE)
+    oublier(v, 62, 10, 25, 67, 12, 31)
     return haut
 
 
@@ -914,6 +916,7 @@ def c_mineurs(v, al, o):
     b.corniche(N, 9, "d:beton_banche_escalier")
     I.sheds(v, 81, 48, 98, 67, 10, 3, 3, TOIT, TOITD, mur=BRIQUE)
     rehausser(v, 82, 49, 97, 66, 10, 14, BRIQUE)
+    oublier(v, 82, 10, 54, 97, 13, 56)
     # ---- aile ouest : deux niveaux
     T = I.Toile(13, 18).cadre()
     T.met("O", *[(0, z) for z in (2, 3, 7, 8, 12, 13)], *[(x, 0) for x in (3, 4, 9, 10)]).met("D", (4, 17), (5, 17)).met("O", (8, 17), (9, 17))
@@ -930,7 +933,8 @@ def c_mineurs(v, al, o):
         T.met("s", (10, z), (11, z))
     T.colle(1, 11, "kkE...\n......\n.bb...\n.c....\n......\nRR...p" if False else "kK....\n......\n.bb...\n.c....\n......\n.....p")
     a.etage(T.texte(), 5, 4, dict(I.LEGENDE), sol="d:parquet_sombre", plafond="light_gray_concrete", bande="smooth_stone")
-    a.terrasse(Na, 10, "gravel", 1, "smooth_stone_slab", mur=BRIQUE)
+    a.terrasse(Na, 11, "gravel", 1, "smooth_stone_slab", mur=BRIQUE)
+    v.boite(68, 10, 48, 82, 10, 48, BRIQUE)
     a.pilastres(Na, 0, 9, 5, "smooth_stone", faces=("south", "west", "north"), dec=0)
     # mur mitoyen : passages du hall vers la salle des pendus
     for z0, z1 in ((61, 62),):
@@ -1213,4 +1217,17 @@ def c_cour(v, al, o):
                     v.pose(x, 1, z, "grass" if al.random() < 0.7 else "fern")
 
 
-SURFACE = [c_recette, c_chevalement, c_machine, c_mineurs, c_triage, c_atelier, c_aerage, c_portail, c_terril, c_sol, c_cour]
+def c_bois(v, al, o):
+    """Pins et bouleaux tout autour du carreau, là où rien n'est bâti."""
+    if o.get("nue"):
+        return
+    a = v.a[v.cave:v.cave + 6]
+    pris = (a != 0).any(0)
+    loin = nd.distance_transform_edt(~pris)
+    z, x = np.mgrid[0:v.p, 0:v.l]
+    permis = (loin > 3.5) & (z < 94) & ~((np.abs(x - 88) < 12) & (z < 22) & (loin < 6))
+    dessus = np.where(permis, 0, -99)
+    v.notes["arbres"] = v.notes.get("arbres", 0) + planter(v, al, dessus, permis, {"pin": 4, "bouleau": 3, "buisson_vert": 2, "buisson_sombre": 1}, espace=5.5, sousbois=0.05, rochers=0.002)
+
+
+SURFACE = [c_recette, c_chevalement, c_machine, c_mineurs, c_triage, c_atelier, c_aerage, c_portail, c_terril, c_sol, c_cour, c_bois]

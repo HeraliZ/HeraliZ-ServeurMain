@@ -10,6 +10,18 @@ VOIES = [
 POSES = [
     ["bunker_bois", 0, -427, 130, 3, {"y": 100}],
     ["bunker_pic", 0, 242, -633, 3, {"y": 131}],
+    ["mine_combe", 0, -1099, 81, 2, {"y": 95}],
+    ["abri_collectif", 0, 279, 204, 0, {"y": 79}],
+    ["abri_jardin", 2, -39, 150, 0, {"y": 79}],
+    ["abri_jardin", 1, -1398, 61, 3, {"y": 62}],
+    ["abri_jardin", 1, -189, 583, 1, {"y": 78}],
+    ["abri_jardin", 1, 185, 664, 3, {"y": 73}],
+    ["abri_jardin", 0, -533, 708, 1, {"y": 80}],
+    ["abri_jardin", 2, -685, 1567, 3, {"y": 64}],
+    ["cave_contrebandiers", 0, -702, -72, 3, {"y": 85}],
+    ["cave_contrebandiers", 0, 1067, 1555, 2, {"y": 76}],
+    ["cave_contrebandiers", 0, 919, 175, 0, {"y": 75}],
+    ["cave_contrebandiers", 0, -1590, -275, 2, {"y": 83}],
 ]
 
 VUES = [
@@ -38,6 +50,28 @@ VUES = [
     ["pic_salle_blanche", 296.4, 133.62, -624.4, 50, 10],
     ["pic_controle", 291.6, 141.62, -623.4, 30, 6],
     ["pic_observatoire", 281.5, 149.62, -561.5, 5, 4],
+    ["abri_collectif_kiosque", 304, 81.62, 247, 160, 2],
+    ["abri_collectif_salle", 292.4, 74.62, 213.4, 315, 11],
+    ["abri_collectif_reserve", 285.4, 74.62, 211.4, 330, 10],
+    ["abri_jardin_dehors", -29.5, 82.2, 174.5, 200, 8],
+    ["abri_jardin_dedans", -34.6, 76.62, 162.6, 217, 10],
+    ["contrebandiers_grange", -678, 88.2, -57, 95, 4],
+    ["contrebandiers_cave", -688.6, 81.62, -49.4, 217, 10],
+    ["contrebandiers_reserve", -688.6, 81.62, -67.6, 322, 10],
+    ["mine_portail", -1051, 97.62, 86, 0, -8],
+    ["mine_survol", -1099, 141, 49, 325, 24],
+    ["mine_descenderie", -1019, 97.62, 111, 0, 0],
+    ["mine_recette", -1050.5, 97.62, 138.5, 0, 0],
+    ["mine_pendus", -1079, 97.62, 116, 40, -8],
+    ["mine_archives", -1074.5, 102.62, 123, 320, 10],
+    ["mine_lampisterie", -1070.6, 97.62, 124.5, 262, 11],
+    ["mine_fond_recette", -1042.3, 86.62, 154.5, 127, 11],
+    ["mine_pause", -1007.6, 86.62, 157.6, 210, 11],
+    ["mine_galerie", -1036, 85.62, 146.5, 275, 4],
+    ["mine_fontis", -1083.5, 96.2, 177.5, 180, 30],
+    ["mine_piliers", -1052.5, 75.62, 110.5, 120, 6],
+    ["mine_pompes", -1069.5, 75.62, 149.5, 142, 11],
+    ["mine_cristaux", -1014.4, 75.62, 128.6, 165, 9],
     ["pic_falaise", 285, 150, -474, 180, 2],
     ["bois_colline", -250, "+34", 250, 140, 24],
 ]
@@ -65,10 +99,17 @@ def amenager(T, poses):
     from scipy import ndimage as nd
     D, N = 2048, 4096
     for p in poses:
-        if p["sol"] != "enterre":
+        if p["nom"] == "abri_collectif":                                         # seul le kiosque dépasse : la pelouse au-dessus de l'abri garde ses arbres
+            v = _volume(p)
+            pose = (v.a[v.cave + 1:] > 1).any(0)
+            w = np.s_[p["z"] + D:p["z"] + D + p["p"], p["x"] + D:p["x"] + D + p["l"]]
+            occ = T["occupe"][w]
+            occ[(occ == 9) & (nd.distance_transform_edt(~pose) > 4)] = 0
+            T["occupe"][w] = occ
+        if p["sol"] != "enterre" and p["nom"] != "mine_combe":
             continue
         v = _volume(p)
-        pied = (v.a[max(0, v.cave - 9):v.cave + 1] != 0).any(0)
+        pied = (v.a[max(0, v.cave - 9):v.cave + 1] != 0).any(0) if p["sol"] else np.ones((p["p"], p["l"]), bool)      # la mine : tout le carreau est au même niveau
         if not pied.any():
             continue
         R = 74

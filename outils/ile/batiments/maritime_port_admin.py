@@ -187,9 +187,7 @@ def douane(v, alea, o):
                     v.pose(x, y, z, "%s[facing=%s]" % (ARD, f))
         for z in range(c + 1, d):
             v.pose(a, y, z, "%s[facing=east]" % ARD); v.pose(b, y, z, "%s[facing=west]" % ARD)
-    for x in range(5, 16):
-        for z in range(6, 11):
-            v.pose(x, 16, z, "deepslate_tile_slab")
+    v.boite(6, 15, 7, 14, 15, 9, "deepslate_tiles"); v.boite(7, 16, 8, 13, 16, 8, "deepslate_tile_slab")   # terrasson et faîtage
     for z in range(Z1 - 3, Z1 + 1):                                         # petit toit du fronton vers l'arrière
         v.pose(10, 13, z, "deepslate_tile_slab"); v.pose(9, 12, z, ARD + "[facing=east]"); v.pose(11, 12, z, ARD + "[facing=west]")
     cheminee(v, 4, 5, 10, 16, G, 1, 2); cheminee(v, 16, 5, 10, 16, G, 1, 2)

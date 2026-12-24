@@ -249,23 +249,25 @@ def buisson(g, essence):
 
 
 def rocher(g, R, H, matiere):
-    """Rocher cabossé, à demi enterré ; dessus adouci en couches de roche."""
-    r = np.random.default_rng(g); M = {"gris": (["stone"], "d:couche_roche"), "moussu": (["stone"] * 3 + ["mossy_cobblestone"], "d:couche_mousse"),
-                                       "sable": (["sandstone"], "d:couche_sable"), "neige": (["stone"], "snow")}[matiere]
-    ph = r.uniform(0, 6.28, 6); C = {}; n = int(R * 1.5) + 2; al = r.uniform(0.7, 1.0); inc = r.uniform(-0.25, 0.25, 2)
-    bl = [B.ID(b) for b in M[0]]
+    """Rocher d'un seul tenant, à demi enterré, taillé en facettes ; dessus adouci d'une couche fine."""
+    r = np.random.default_rng(g); blocs_, co = {"gris": (["stone"], "d:couche_roche"), "moussu": (["stone", "stone", "mossy_cobblestone"], "d:couche_mousse"), "sable": (["sandstone"], "d:couche_sable"), "neige": (["stone"], "snow")}[matiere]
+    bl = [B.ID(b) for b in blocs_]; n = int(R * 1.5) + 2; al = r.uniform(0.70, 1.0); C = set(); ph = r.uniform(0, 6.28, 3)
+    P = [(r.uniform(0, 6.28), r.uniform(-0.15, 0.95), r.uniform(0.66, 0.92)) for _ in range(6)]
     for x in range(-n, n + 1):
         for z in range(-n, n + 1):
-            for y in range(-2, int(H * 1.4) + 2):
-                yy = y - inc[0] * x - inc[1] * z; a = math.atan2(z, x)
-                q = math.sqrt((x / R) ** 2 + (z / (R * al)) ** 2 + (yy / H) ** 2) - 0.18 * math.sin(2 * a + ph[0] + y * 0.6) - 0.12 * math.sin(4 * a + ph[1]) - 0.10 * math.sin(3 * yy + ph[2] + x)
-                if q < 1: C[x, y, z] = bl[int((math.sin(x * 0.9 + ph[3]) + math.sin(y * 1.1 + ph[4]) + math.sin(z * 0.8 + ph[5]) + 3) / 6 * len(bl) * 0.999)]
-    L = [(x, y, z, i, TR) for (x, y, z), i in C.items() if y > -2]
-    co = M[1]
-    for (x, y, z) in list(C):
-        if (x, y + 1, z) not in C and y >= 0:
-            v = sum((x + a, y + 1, z + b) in C for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)))
-            if v or r.random() < 0.35: L.append((x, y + 1, z, B.ID("%s[%s=%d]" % (co, "layers" if co == "snow" else "niveau", min(7, 2 * v + int(r.integers(1, 4))))), F))
+            for y in range(-2, int(H) + 2):
+                u, v, w = x / R, z / (R * al), y / H
+                if u * u + v * v + w * w < 1.12 and all((u * math.cos(t) + v * math.sin(t)) * math.sqrt(1 - s * s) + w * s < d for t, s, d in P): C.add((x, y, z))
+    C |= {(0, y, 0) for y in range(-2, 1)}; reste = {(0, 0, 0)}; pile = [(0, 0, 0)]
+    while pile:                                                       # d'un seul tenant
+        a, b, c = pile.pop()
+        for q in ((a + 1, b, c), (a - 1, b, c), (a, b + 1, c), (a, b - 1, c), (a, b, c + 1), (a, b, c - 1)):
+            if q in C and q not in reste: reste.add(q); pile.append(q)
+    L = [(x, y, z, bl[int((math.sin(0.5 * x + ph[0]) + math.sin(0.6 * y + ph[1]) + math.sin(0.5 * z + ph[2]) + 3) / 6 * len(bl) * 0.999)], TR) for x, y, z in reste if y > -2]
+    for (x, y, z) in reste:
+        if (x, y + 1, z) not in reste and y >= 0:
+            v = sum((x + a, y + 1, z + b) in reste for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+            if v: L.append((x, y + 1, z, B.ID("%s[%s=%d]" % (co, "layers" if co == "snow" else "niveau", min(7, 1 + 2 * v))), F))
     return np.array(L, np.int32)
 
 

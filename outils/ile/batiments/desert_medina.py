@@ -6,7 +6,7 @@ import _desert as D  # noqa: E402
 from _desert import BLANC, BRIQUE, SABLE  # noqa: E402,F401
 from _desert_medina import Ilot  # noqa: E402
 from _degats import mur_ouvert, trou_toit  # noqa: E402
-from registre import batiment  # noqa: E402
+from _desert import batiment  # noqa: E402
 
 Z = ("mirage",)
 

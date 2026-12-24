@@ -94,6 +94,14 @@ def arctique_hangar(v, alea, o):
         for d, h in H.items():
             if 4 < h > H.get(d + (1 if d >= 0 else -1), 0) and abs(d) < 15:
                 v.pose(c + d, h, z, st("d:panneau_polaire_gris_escalier", "e" if d < 0 else "o"))
+    gris = ID(PG)
+    for z in range(Z0 + 1, Z1):                                          # peau du hangar : cintres gris tous les six blocs, tôle givrée sur les flancs, tôle rivetée au-dessus
+        if (z - Z0 - 1) % 6 == 0:
+            continue
+        for d, h in H.items():
+            for k in range(1, h + 1):
+                if v.lire(c + d, k, z) == gris:
+                    v.pose(c + d, k, z, TG if abs(d) > 14 else "d:carlingue_grise")
     for z in range(Z0 + 1, Z1, 6):                                       # cintres intérieurs
         for d, h in H.items():
             if abs(d) < D:
@@ -162,7 +170,7 @@ def arctique_hangar(v, alea, o):
     v.meuble(a + 2, 3, z + 4, "neon_plafonnier", "south"); v.pose(a + 2, 7, z + 4, "c:ampoule_fil")
     # ------------------------------------------------------------------ magasin de survie et parachutes au fond à l'est, atelier le long du mur
     meubler(v, c, 1, Z0, """
-        8 1 s t5_etagere_polaire ; 10 1 s t5_etagere_militaire_penchee ; 12 1 s t5_palette_largage ; 14 2 o t5_sac_parachute ; 14 4 o t5_caisse_tentes_onu ; 14 6 o t4_paquetage_tente ; 6 1 s t4_caisse_fusils ; 3 1 s t4_portant_brelages ; 14 8 o t6_caisse_scellee
+        8 1 s t5_etagere_polaire ; 10 1 s t5_etagere_militaire_penchee ; 12 1 s t5_palette_largage ; 14 2 o t5_sac_parachute ; 14 4 o t5_caisse_tentes_onu ; 14 6 o t4_paquetage_tente ; 6 1 s t4_caisse_fusils ; 3 1 s t4_portant_brelages ; 14 8 o t5_cantine_onu
         0 1 s t5_etagere_polaire ; -2 3 n t4_caisses_militaires_renversees ; -4 1 s d:caisse_materiel_polaire ; -5 1 s d:caisse_materiel_polaire ; 15 14 o t4_etabli_outils ; 15 17 o t2_servante ; 15 19 o t4_table_armurier ; 15 22 o t5_caisse_pieces_blinde ; 15 26 o t4_futs ; 15 29 o t4_jerricans ; 15 32 o t5_groupe_electrogene
         8 26 e moteur_diesel ; 8 30 s touret_cable ; 13 36 o t3_extincteur_chariot ; -15 30 e d:fut_gele ; -15 31 e d:fut_gele ; -15 33 e d:fut_gele ; -14 36 e t5_projecteur_campagne ; 7 35 o t5_projecteur_campagne ; -13 32 s d:traineau ; -10 28 e d:motoneige ; -15 34 e t3_jerricans_essence
         12 12 s helice_avion ; 9 10 s d:chariot_elevateur ; -8 14 n t5_coffre_vehicule""".replace("9 10 s d:chariot_elevateur", "9 10 s chariot_elevateur"))

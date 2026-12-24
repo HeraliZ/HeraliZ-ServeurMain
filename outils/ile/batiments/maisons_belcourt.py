@@ -205,10 +205,10 @@ def telepherique_cabine(v, alea, o):
     v.notes["sol"] = "pilotis"
 
 
-@maison("telepherique_haut", "public", (22, 17, 20), niveau=4, zones=ZL, cave=18, unique=True, note="gare d'arrivée du téléphérique, en ruine : roue rouillée, salle panoramique crevée, abri des pisteurs, terrasse au-dessus du vide")
+@maison("telepherique_haut", "public", (22, 17, 20), niveau=4, zones=ZL, cave=27, unique=True, note="gare d'arrivée du téléphérique, en ruine : roue rouillée, salle panoramique crevée, abri des pisteurs, terrasse au-dessus du vide")
 def telepherique_haut(v, alea, o):
     beton = "d:beton_banche"
-    v.boite(1, -18, 2, 20, -1, 18, beton); v.boite(1, 0, 0, 20, 0, 19, beton)
+    v.boite(1, -27, 2, 20, -1, 18, beton); v.boite(1, 0, 0, 20, 0, 19, beton)
     for z in range(20):                                                  # de l'air sous le toit seulement
         v.vide(1, 1, z, 20, 6 + (19 - z) // 6, z)
     v.boite(2, 0, 9, 19, 0, 17, "d:carreaux_terre_cuite")
@@ -330,7 +330,7 @@ def sanatorium(v, alea, o):
     for y in NIV:
         v.boite(28, y + 1, Zc, 41, y + 4, Zc, "air") if y < 10 else None
         mur(27, Zc, 27, Z1 - 1, y); mur(42, Zc, 42, Z1 - 1, y)
-        v.boite(28, y, Zc, 41, y, Z1 - 1, "d:carreaux_terre_cuite" if y == 0 else "d:parquet_sombre")
+        v.boite(28, y, Zc, 41, y, Z1 - 1, "d:carrelage_damier" if y == 0 else "d:parquet_sombre")
         for x in (30, 39):
             v.boite(x, y + 2, 3, x, y + 3, 3, "glass_pane")
         v.boite(34, y + 2, 3, 35, y + 4, 3, "glass_pane")
@@ -355,8 +355,10 @@ def sanatorium(v, alea, o):
     for x in (27, 42):
         v.boite(x, 15, Z0, x, 20, Z1, BLANC); v.boite(x, 17, 13, x, 18, 15, "glass_pane")
     # ---- toits : croupes d'ardoise sur les ailes, fronton au centre
-    for a, b in ((X0, 26), (43, X1)):
+    for a, b in ((X0, 25), (44, X1)):
         toit4_doux(v, a, Z0, b, Z1 + 3, 15, ARDOISE, 1, bas=False)
+    for x in (27, 42):                                                   # les murs du centre passent au-dessus des ailes
+        v.boite(x, 15, 3, x, 20, Z1, BLANC); v.boite(x, 17, 13, x, 18, 15, "glass_pane")
     toit_doux(v, 27, 3, 42, Z1 + 1, 20, ARDOISE, "z", deb=1, debp=1, pignon=BLANC, bas=False)
     for x, y in ((34, 21), (35, 21), (34, 22), (35, 22)):
         v.pose(x, y, Z1 + 1, "glass_pane")
@@ -457,3 +459,51 @@ def sanatorium(v, alea, o):
     fondations(v)
     D.lierre(v, ("south", "west"), densite=.12)
     vieillir(v, vitres=8, chutes=.1)
+
+
+# ------------------------------------------------------------------------------------------------ grand escalier de la gare
+REGLAGES["escalier_gare"] = (0, [])
+
+
+@maison("escalier_gare", "public", (15, 26, 40), niveau=1, zones=ZL, cave=7, unique=True,
+        note="grand escalier de pierre entre la grand-rue et la gare : quatre volées, trois paliers à bancs et lampadaires, un sapin au milieu, bagages abandonnés dans la montée")
+def escalier_gare(v, alea, o):
+    from _arbres3d import arbre as modele
+    sols, y = {}, 0                                                      # z -> (hauteur du sol, marche ?) ; le nord (z = 0) est au ras de la rue
+    volees = {4: 3, 14: 3, 24: 4, 35: 4}
+    z = 0
+    while z < 40:
+        if z in volees:
+            for k in range(volees[z]):
+                y += 1
+                sols[z + k] = (y, True)
+            z += volees[z]
+        else:
+            sols[z] = (y, False)
+            z += 1
+    for z, (y, marche) in sols.items():
+        v.boite(1, -7, z, 13, y - 1, z, "stone_bricks")
+        for x in range(2, 13):
+            if marche:
+                v.pose(x, y, z, "stone_brick_stairs[facing=south,half=bottom]")
+            else:
+                v.pose(x, y, z, "stone_bricks" if x in (2, 12) or (x + z) % 9 else "cracked_stone_bricks")
+        v.vide(2, y + 1, z, 12, y + 4, z)
+        for x in (1, 13):                                                # murs d'échiffre et couronnement
+            v.boite(x, y, z, x, y + 1, z, "d:pierre_seche"); v.pose(x, y + 2, z, "stone_brick_slab")
+        if marche:
+            v.pose(7, y + 1, z, "d:garde_corps")
+    for z in (8, 13, 18, 23, 29, 34):                                    # lampadaires sur les murs, un sur deux allumé
+        y = sols[z][0]
+        for x, f in ((1, "east"), (13, "west")):
+            v.pose(x, y + 2, z, "stone_bricks"); v.pose(x, y + 3, z, "u:lampadaire_pied[facing=%s]" % f); v.pose(x, y + 4, z, "u:lampadaire_mat[facing=%s]" % f)
+            v.pose(x, y + 5, z, "u:lampadaire_tete%s[facing=%s]" % ("_allumee" if (z + x) % 3 == 0 else "", f))
+    for x, z, f in ((2, 10, "east"), (12, 11, "west"), (2, 31, "east"), (12, 31, "west"), (2, 20, "east")):
+        v.meuble(x, sols[z][0] + 1, z, "banc_parc", f)
+    y = sols[20][0]                                                      # sapin du palier du milieu, dans son carré de pierre
+    v.boite(6, y + 1, 19, 8, y + 1, 21, "stone_brick_slab"); v.pose(7, y, 20, "coarse_dirt"); v.pose(7, y + 1, 20, "air")
+    modele(v, 7, y + 1, 20, "epicea", 3, 0)
+    for x, z, n, f in ((4, 12, "t2_valises_anciennes", "south"), (10, 22, "t1_valise_ouverte", "west"), (9, 32, "t1_poussette", "north"), (4, 29, "t2_sac_randonnee", "east"), (11, 38 - 4, "t3_sac_police", "west"), (3, 22, "t1_tas_vetements", "south")):
+        v.conteneur(x, sols[z][0] + 1, z, n, f)
+    v.entree(7, 0, "north", 1); v.entree(7, 39, "south", 15, False)
+    v.notes["sol"] = "enterre"

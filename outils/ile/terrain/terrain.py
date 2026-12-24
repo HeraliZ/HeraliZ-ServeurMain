@@ -1,6 +1,6 @@
 """Terrain de la nouvelle île : terrain.npz (4096 x 4096, indice [z + 2048, x + 2048]).
 
-    python terrain.py [refaire | etape2 | matieres] : recalcule tout, depuis l'étape 2, depuis l'étape 3 (sans rien), ou seulement les matières, forêts et biomes
+    python terrain.py [refaire | etape2 | matieres] : recalcule tout, depuis l'étape 2, depuis l'étape 3 (sans rien), ou seulement les falaises, matières, forêts et biomes
 h : y du dernier bloc PLEIN ; n : 0 à 7 huitièmes au-dessus (couche fine) ; eau : y du dernier bloc d'eau au-dessus du sol (-99 : aucune) ;
 mat, bio, foret, essence : voir matieres.py. Routes, rails et plateformes : retoucher.py. Après chaque nouvelle version : python coffre.py ranger."""
 import pickle
@@ -293,50 +293,54 @@ def clairieres(h):
     return o
 
 
-def matieres(o):
+def matieres(o, y):
+    """Matière, biome, forêt, essence de chaque colonne. y : dernier bloc plein (0 = mer). Un seul bloc par nappe ; roche nue seulement sur de vraies parois."""
     h, d, eau = o["h"], o["d"], o["eau"]
     b = lambda l, oc, g, **k: B.champ(N, 1.0, l, GRAINE + g, oc, **k)  # noqa: E731
-    g = nd.uniform_filter(np.hypot(*np.gradient(h)), 3).astype(f32)
+    g = nd.uniform_filter(np.hypot(*np.gradient(h)), 3).astype(f32); gm = np.hypot(*np.gradient(nd.gaussian_filter(h, 6))).astype(f32)        # pente ici ; pente du versant
     br, mo = b(26.0, 4, 80), b(170.0, 4, 81)
     froid = o["froid"] + 0.3 * br > 0.5; des = o["des"] + 0.30 * br + 0.2 * mo
     mo2 = o["mor"] + 0.55 * br + 0.35 * mo; mort = mo2 > 0.62; friche = (mo2 > 0.16) & ~mort & (o["mor"] > 0.04)
     H = nd.gaussian_filter(h, 22); gz_, _ = np.gradient(H); creux = nd.gaussian_filter(h, 70) - H
-    sec = 0.55 * b(520.0, 3, 86) - 3.2 * np.clip(gz_, -0.08, 0.08) - 0.018 * np.clip(creux, -9, 9) + 0.0016 * np.clip(o["e"], 0, 130) - 0.12
+    sec = 0.55 * b(520.0, 3, 86) - 3.2 * np.clip(gz_, -0.08, 0.08) - 0.018 * np.clip(creux, -9, 9) + 0.0016 * np.clip(o["e"], 0, 130) - 0.12; del H, gz_, creux
     terre = d > 0
-    # forêt : taches larges, clairières, jamais dans les zones, moins haut en montagne
+    # forêt : taches larges, clairières, jamais dans les zones, moins haut en montagne ; les corniches portent des arbres
     fo = lisse(-0.10, 0.16, b(330.0, 4, 82) + 0.10 * lisse(20, 60, h) + 0.05) * (0.65 + 0.6 * np.clip(b(60.0, 3, 83) + 0.45, 0, 1))
-    ma = PL.ZONE["marbois"]; zz, xx = np.mgrid[0:N, 0:N].astype(f32) - f32(2048)
-    fo = np.maximum(fo, 0.95 * lisse(520, 300, np.hypot(xx - ma["x"], zz - ma["z"])) * lisse(0.9, 0.5, g))
-    fo *= lisse(1.05, 0.70, g) * lisse(112, 84, h) * (1 - o["zw"]) * lisse(3, 12, d) * lisse(0.8, 6, o["e"])
+    ma = PL.ZONE["marbois"]; zz, xx = np.mgrid[0:N, 0:N].astype(f32) - f32(2048); dma = np.hypot(xx - ma["x"], zz - ma["z"])
+    fo = np.maximum(fo, 0.95 * lisse(520, 300, dma) * lisse(1.3, 0.8, gm))
+    fo *= lisse(1.5, 0.95, gm) * lisse(112, 84, h) * (1 - o["zw"]) * lisse(3, 12, d) * lisse(0.8, 6, o["e"])
     fo *= clairieres(h); fo = np.where(des > 0.5, 0.0, fo); fo = np.where(mort, np.maximum(fo * 0.6, 0.22), fo)
     m = np.full((N, N), MA.HERBE, np.uint8)
-    m[(fo + 0.35 * br + 0.2 * mo > 0.66) & (g < 0.62 + 0.25 * br)] = MA.LITIERE; m[(fo > 0.45) & (g >= 0.70) & (mo + br > -0.02)] = MA.MOUSSE        # sur les pentes : herbe et mousse
-    m[(m == MA.LITIERE) & (sec < -0.16) & (br > 0.10)] = MA.MOUSSE
+    m[(fo > 0.40) & (b(44.0, 3, 101) + 0.15 * br > 0.15)] = MA.MOUSSE                      # la litière est posée par vegetation.py, au pied des arbres
     m[(sec + 0.16 * br > 0.13) & (fo < 0.35)] = MA.HERBE_SECHE
-    pied = nd.maximum_filter(g, 9) > 1.45                                     # terre et cailloux : au pied et au bord des parois seulement
-    m[(g + 0.30 * br > 1.02)] = MA.TERRE
-    m[pied & (g > 0.45) & (br > -0.05)] = MA.GRAVIER; m[pied & (g > 0.45) & (br <= -0.05) & (br > -0.18)] = MA.TERRE
-    m[(g + 0.30 * br > 1.18) | ((h > 98 + 22 * br) & (g > 0.62))] = MA.ROCHE
-    m[((h > 112 + 26 * br) & (g < 1.0)) | ((h > 98 + 34 * br + 22 * mo) & (g < 0.72))] = MA.NEIGE
-    q = des > 0.5; m[q] = MA.SABLE; m[q & (mo + 0.6 * br > 0.12)] = MA.SABLE_TASSE; m[q & (g > 0.95)] = MA.GRES
-    m[q & (o["e"] > 0) & (o["e"] < 4 + 11 * np.clip(br + 0.7 * mo + 0.32, 0, 1)) & (g < 0.8)] = MA.HERBE_SECHE       # ruban d'herbe le long des rivières du désert
-    pr_ = np.isin(m, (MA.HERBE, MA.HERBE_SECHE, MA.LITIERE, MA.MOUSSE)); m[mort & pr_] = MA.HERBE_MORTE
+    nu = h + 34 * br + 22 * mo > 96; m[nu] = MA.ROCHE                                      # haute montagne : roche, puis neige
+    m[(h + 30 * br + 16 * mo > 112) | ((h + 34 * br + 22 * mo > 101) & (gm < 0.75))] = MA.NEIGE
+    q = des > 0.5; m[q] = MA.SABLE; m[q & (mo + 0.6 * br > 0.12)] = MA.SABLE_TASSE
+    m[q & (o["e"] > 0) & (o["e"] < 4 + 11 * np.clip(br + 0.7 * mo + 0.32, 0, 1)) & (gm < 0.8)] = MA.HERBE_SECHE       # ruban d'herbe le long des rivières du désert
+    pr_ = np.isin(m, (MA.HERBE, MA.HERBE_SECHE, MA.MOUSSE)); m[mort & pr_] = MA.HERBE_MORTE
     ta, tb = b(165.0, 4, 88), b(105.0, 4, 89)                              # brûlis et cendre par grandes taches douces
     m[mort & pr_ & (ta + 0.15 * br > 0.17)] = MA.TERRE; m[mort & pr_ & (tb - 0.4 * ta + 0.12 * br > 0.235)] = MA.GRAVIER
     m[mort & pr_ & (o["crat"] + 0.5 * br > 0.45)] = MA.TERRE; m[mort & pr_ & (o["crat"] + 0.5 * br > 0.92)] = MA.GRAVIER
-    fr = friche & np.isin(m, (MA.HERBE, MA.HERBE_SECHE, MA.LITIERE)); t = br + 0.6 * mo; m[fr] = MA.HERBE_SECHE; t = ta + 0.15 * br; m[fr & (t + 0.10 * mo2 > 0.22)] = MA.TERRE; m[fr & (tb - 0.4 * ta > 0.29)] = MA.GRAVIER; m[fr & (mo2 + 0.5 * ta > 0.50) & (m == MA.HERBE_SECHE)] = MA.HERBE_MORTE
-    m[froid & (g < 1.35 + 0.3 * br)] = MA.NEIGE; m[froid & (g >= 1.35 + 0.3 * br)] = MA.ROCHE
-    m[terre & (g > 1.6)] = np.where(des[terre & (g > 1.6)] > 0.5, MA.GRES, MA.FALAISE)
-    m[np.isin(m, (MA.ROCHE, MA.FALAISE)) & (b(62.0, 3, 99) + 0.10 * br + 0.012 * (h % 17 - 8) > 0.15)] = MA.ROCHE_BRUNE        # nappes et bancs de roche brune
-    pl = terre & (d < o["larg"] * (0.75 + 0.8 * br)) & (h < 3.6) & (o["fal"] < 0.62) & ~froid; m[pl] = MA.SABLE
+    fr = friche & pr_ & ~mort; m[fr] = MA.HERBE_SECHE; t = ta + 0.15 * br; m[fr & (t + 0.10 * mo2 > 0.22)] = MA.TERRE; m[fr & (tb - 0.4 * ta > 0.29)] = MA.GRAVIER; m[fr & (mo2 + 0.5 * ta > 0.50) & (m == MA.HERBE_SECHE)] = MA.HERBE_MORTE
+    m[froid & terre] = MA.NEIGE
+    # parois : roche nue ; une seule roche par banc, en grandes veines horizontales
+    brune = np.where(o["falaise"] > 0.3, o["banc"] % 3 == 0, np.floor((h + 9 * mo) / 9.0) % 3 == 0)
+    paroi = terre & (g > 1.6) & (o["falaise"] < 0.35); m[paroi] = np.where(des[paroi] > 0.5, MA.GRES, MA.FALAISE)
+    pied = terre & (o["pied"] > 0.42) & (m != MA.NEIGE) & (des < 0.5); m[pied & (br > -0.06)] = MA.GRAVIER; m[pied & (br <= -0.06) & (br > -0.20)] = MA.ROCHE       # éboulis
+    ys = np.where(eau > -90, eau, y); chute = y - nd.minimum_filter(ys, footprint=np.array([[0, 1, 0], [1, 1, 1], [0, 1, 0]])); bord = terre & (eau < -90) & (chute >= 3); del ys
+    herbes = np.isin(m, (MA.HERBE, MA.HERBE_SECHE, MA.MOUSSE, MA.HERBE_MORTE, MA.TERRE, MA.LITIERE))
+    m[bord & herbes] = np.where(brune[bord & herbes], MA.CORNICHE_HERBE_BRUNE, MA.CORNICHE_HERBE); n_ = bord & (m == MA.NEIGE); m[n_] = np.where(brune[n_], MA.CORNICHE_NEIGE_BRUNE, MA.CORNICHE_NEIGE)
+    m[bord & np.isin(m, (MA.SABLE, MA.SABLE_TASSE))] = MA.CORNICHE_SABLE; m[bord & (m == MA.GRAVIER)] = MA.ROCHE
+    m[brune & np.isin(m, (MA.ROCHE, MA.FALAISE))] = MA.ROCHE_BRUNE
+    pl = terre & (d < o["larg"] * (0.75 + 0.8 * br)) & (h < 3.6) & (o["fal"] < 0.62) & ~froid & ~bord; m[pl] = MA.SABLE
     m[~terre] = MA.SABLE; m[~terre & (h < -9 + 6 * br)] = MA.GRAVIER; m[~terre & (o["fal"] > 0.6) & (d > -40)] = MA.GALETS
     lit = terre & (eau > -90); m[lit] = MA.GRAVIER; m[lit & (br > 0.05)] = MA.SABLE; m[lit & (h > eau - 1.6)] = MA.GALETS
-    e = o["e"]; bd = terre & ~lit & (e > 0) & np.isin(m, (MA.HERBE, MA.LITIERE, MA.HERBE_SECHE, MA.MOUSSE, MA.TERRE)); k = b(75.0, 3, 87)
+    e = o["e"]; bd = terre & ~lit & (e > 0) & np.isin(m, (MA.HERBE, MA.HERBE_SECHE, MA.MOUSSE)); k = b(75.0, 3, 87)
     m[bd & (e < 1.4 + 3.2 * np.clip(2.4 * k + 0.45, 0, 1) + 0.6 * br) & (k > -0.10) & (g < 0.7)] = MA.SABLE; m[bd & (e < 1.4 + 2.8 * np.clip(-2.4 * k, 0, 1) + 0.6 * br) & (k <= -0.10) & (g < 0.9)] = MA.GALETS        # longues plages de sable ou de galets, jamais en damier
     # essences : pins et sapins en altitude et au nord-ouest, bouleaux par taches, feuillus en plaine, saules au bord de l'eau
     alt = h + 26 * mo; es = np.full((N, N), 1, np.uint8)
     es[b(210.0, 3, 84) > 0.13] = 2; es[b(260.0, 3, 85) > 0.10] = 5
-    es[alt > 34] = 3; es[alt > 52] = 4; es[(np.hypot(xx - ma["x"], zz - ma["z"]) < 470 + 200 * mo)] = 4
+    es[alt > 34] = 3; es[alt > 52] = 4; es[dma < 470 + 200 * mo] = 4
     es[(e < 14 + 10 * br) & (e > 0) & (h < 45)] = 9
     es[des > 0.5] = 7; es[mort] = 6; es[froid] = 8; es[~terre | lit | (fo < 0.02)] = 0
     bi = np.full((N, N), 4, np.uint8)
@@ -344,30 +348,29 @@ def matieres(o):
     bi[des > 0.5] = 8; bi[(des > 0.28) & (des <= 0.5)] = 9; bi[(m == MA.HERBE_SECHE) & (des <= 0.28)] = 15; bi[mort | (m == MA.HERBE_MORTE)] = 14
     bi[lit] = 3; bi[pl] = 2; bi[~terre] = 0; bi[~terre & (h < -22)] = 1
     fro = o["froid"] > 0.5; bi[fro & terre] = 10; bi[fro & terre & (d < 14)] = 11; bi[q & (m == MA.HERBE_SECHE)] = 9
-    return m, bi, (np.clip(fo, 0, 1) * 255).astype(np.uint8), es, g
+    return m, bi, (np.clip(fo, 0, 1) * 255).astype(np.uint8), es
 
 
-def finir(o, m, g):
-    """Hauteurs entières et couches fines (huitièmes)."""
-    h = o["h"]; terre = o["d"] > 0; eau = o["eau"]
-    doux = nd.gaussian_filter(h, 1.3); k = lisse(1.1, 0.5, g); lisse_ = h + (doux - h) * k
+def finir(o):
+    """Hauteurs entières et couches fines (huitièmes) : (y, n, eau) au-dessus de la mer."""
+    h = o["h"]; terre = o["d"] > 0; eau = o["eau"]; ga = o["falaise"]; g = nd.uniform_filter(np.hypot(*np.gradient(h)), 3).astype(f32)
+    doux = nd.gaussian_filter(h, 1.3); k = lisse(1.1, 0.5, g) * (1 - lisse(0.05, 0.3, ga)); lisse_ = h + (doux - h) * k
     lisse_ = np.where((eau > -90), h, lisse_)
     # hors des zones gelées, un léger bruit (deux huitièmes) sur les pentes : les marches ne s'alignent plus en hachures
-    S = lisse_ + np.where((eau > -90) | (o["e"] < 2.5), 0, B.champ(N, 1.0, 5.5, GRAINE + 100, 2) * 0.62 * lisse(0.16, 0.42, g) * lisse(1.3, 0.95, g) * o["libre"])
+    S = lisse_ + np.where((eau > -90) | (o["e"] < 2.5), 0, B.champ(N, 1.0, 5.5, GRAINE + 100, 2) * 0.62 * lisse(0.16, 0.42, g) * lisse(1.3, 0.95, g) * o["libre"] * (1 - lisse(0.05, 0.3, ga)))
     y = np.floor(S).astype(np.int16); fr = S - y
     n = np.floor(fr * 8 + 0.5).astype(np.int16); y[n == 8] += 1; n[n == 8] = 0
-    raide = g > 1.0
+    raide = (g > 1.0) & (ga < 0.35)
     y = np.where(raide, np.floor(S + 0.5), y).astype(np.int16); n[raide] = 0
     sous = eau > -90; y = np.where(sous, np.minimum(np.floor(S + 0.5), eau - 1), y).astype(np.int16); n[sous] = 0
     y = np.where(terre & ~sous, np.maximum(y, 0), y).astype(np.int16)
-    n[(m == MA.GLACE) | (m == MA.FALAISE)] = 0
     # berge : jamais plus basse que l'eau voisine
     haute = nd.maximum_filter(np.where(sous, eau, -99), footprint=np.array([[0, 1, 0], [1, 1, 1], [0, 1, 0]])); q = ~sous & (haute > y); y[q] = haute[q]; n[q] = 0
-    return (y + MER).astype(np.int16), n.astype(np.uint8), np.where(sous, eau + MER, -99).astype(np.int16)
+    return y, n.astype(np.uint8), np.where(sous, eau + MER, -99).astype(np.int16)
 
 
 COUL = np.array([(0.36, 0.49, 0.23), (0.50, 0.52, 0.28), (0.44, 0.34, 0.24), (0.52, 0.49, 0.45), (0.50, 0.49, 0.47), (0.82, 0.74, 0.55), (0.93, 0.95, 0.99), (0.76, 0.62, 0.42), (0.30, 0.40, 0.19), (0.38, 0.36, 0.25),
-                 (0.74, 0.65, 0.46), (0.47, 0.42, 0.25), (0.56, 0.56, 0.54), (0.75, 0.86, 0.95), (0.47, 0.46, 0.45), (0.30, 0.42, 0.16), (0.45, 0.41, 0.38)], f32)
+                 (0.74, 0.65, 0.46), (0.47, 0.42, 0.25), (0.56, 0.56, 0.54), (0.75, 0.86, 0.95), (0.47, 0.46, 0.45), (0.30, 0.42, 0.16), (0.45, 0.41, 0.38), (0.42, 0.47, 0.32), (0.40, 0.43, 0.30), (0.80, 0.82, 0.85), (0.76, 0.77, 0.79), (0.74, 0.62, 0.43)], f32)
 
 
 def empreinte(T, libre=None):
@@ -410,12 +413,13 @@ if __name__ == "__main__":
         q = np.load(CACHE / "relief.npz"); o = {k: q[k] for k in q.files}; riv = pickle.load(open(CACHE / "rivieres.pkl", "rb")); ouvrages = None
     else:
         o, riv, ouvrages = etape3(); np.savez(CACHE / "relief.npz", **o)
-    m, bi, fo, es, g = matieres(o); dire("matières")
-    y, n, eau = finir(o, m, g)
+    import gradins as GR, voies as VO
+    GR.gradins(o, VO.lire()); dire("falaises : %.1f %% des terres" % (100 * (o["falaise"][o["d"] > 0] > 0.3).mean()))
+    y, n, eau = finir(o); m, bi, fo, es = matieres(o, y); dire("matières"); n[(m == MA.GLACE) | (m == MA.FALAISE)] = 0; y = (y + MER).astype(np.int16)
     T = dict(h=y, n=n, eau=eau, mat=m, bio=bi, foret=fo, essence=es)
     np.savez_compressed(ICI / "terrain.npz", **T); pickle.dump(riv, open(CACHE / "rivieres.pkl", "wb"))
     import json
     if ouvrages is not None: json.dump(ouvrages, open(ICI / "ouvrages.json", "w"), indent=1)
     empreinte(T, o["libre"])
     dire("terrain.npz : sommet y %d, terre %.1f %%" % (y.max(), 100 * (o["d"] > 0).mean()))
-    del o, g; rendu(T); rendu(T, "rendu_zones", 1800, True); dire("images")
+    del o; rendu(T); rendu(T, "rendu_zones", 1800, True); dire("images")

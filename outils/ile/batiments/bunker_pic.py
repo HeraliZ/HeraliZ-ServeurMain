@@ -498,7 +498,7 @@ def p_labo(v, S):
             for z in (4, 5, 9, 10):
                 n = "paillasse_labo"
                 if (x, z) in ((3, 4), (11, 10)):
-                    n = "t6_paillasse_labo_cassee"
+                    n = "t6_paillasse_labo_cassee" if x == 11 else "t5_paillasse_labo_cassee"
                 elif (x, z) in ((5, 9), (9, 5)):
                     n = "paillasse_labo_cassee"
                 elif (x, z) == (9, 9):
@@ -507,7 +507,7 @@ def p_labo(v, S):
     for x, z in ((4, 3), (10, 3), (5, 6), (12, 6), (3, 8), (9, 11), (12, 11)):
         s.a(x, z, "tabouret_bar", "south")
     s.a(6, 12, "chaise_bureau_renversee", "south")
-    s.rang("n", 0, ["etagere_labo", "etagere_labo", "t6_etagere_labo", "etagere_labo_penchee", "etagere_labo_penchee", None, "t6_frigo_labo", "t6_dewar_azote", None, "etagere_labo"])
+    s.rang("n", 0, ["etagere_labo", "etagere_labo", "t5_etagere_labo", "etagere_labo_penchee", "etagere_labo_penchee", None, "soins5_armoire_pharmacie", "t6_dewar_azote", None, "etagere_labo"])
     s.a(14, 2, "t5_etagere_labo_tombee", "south")
     for z in (5, 7, 9):
         s.adosse("e", z, "d:cuve_specimen" if z != 7 else "d:cuve_specimen[cassee=true]")
@@ -559,12 +559,12 @@ def p_blanche(v, S):
     s.a(7, 5, "moniteur_medical", "west")
     s.a(5, 6, "d:tache_sang[forme=grande_flaque,pose=sol]", "south")
     s.adosse("e", 1, "paillasse_labo")
-    s.adosse("e", 4, "t6_paillasse_labo")
-    s.adosse("e", 7, "t6_frigo_labo")
-    s.adosse("e", 8, "t6_frigo_labo")
+    s.adosse("e", 4, "t5_paillasse_labo")
+    s.adosse("e", 7, "soins5_armoire_pharmacie")
+    s.adosse("e", 8, "armoire_pharmacie")
     s.adosse("s", 2, "etagere_labo")
     s.adosse("s", 5, "etagere_medicale")
-    s.adosse("s", 8, "soins6_etagere_medicale_penchee")
+    s.adosse("s", 8, "soins5_etagere_medicale_penchee")
     s.adosse("s", 11, "t6_capsule_echantillons")
     s.adosse("o", 1, "paillasse_labo")
     s.adosse("o", 4, "armoire_pharmacie")
@@ -583,12 +583,12 @@ def p_serveurs(v, S):
                 s.a(4 + i, z, {"H": H, "M": M, "O": O}[c], face)
     s.a(16, 5, "t6_baie_serveurs_tombee", "north")
     s.a(17, 6, "baie_serveurs_tombee", "south") if False else None
-    s.adosse("o", 1, "t6_baie_serveurs_ouverte")
+    s.adosse("o", 1, "t5_baie_serveurs_ouverte")
     s.adosse("o", 4, "armoire_electrique")
     s.adosse("o", 5, "armoire_electrique_ouverte")
     s.adosse("e", 2, "t5_baie_serveurs_ouverte")
     s.adosse("e", 5, "armoire_electrique")
-    s.adosse("e", 9, "t6_terminal_biometrique")
+    s.adosse("e", 9, "t5_classeur_metal")
     s.adosse("e", 12, "bureau_metal")
     s.a(21, 12, "chaise_bureau", "east")
     s.adosse("s", 2, "touret_cable")
@@ -618,7 +618,7 @@ def p_archives(v, S):
     s.a(16, 9, "chaise_bureau_renversee", "south")
     s.a(13, 8, "cartons_archives", "south")
     s.a(18, 8, "t4_cartons_archives", "south")
-    s.adosse("s", 9, "t6_classeur_ouvert")
+    s.adosse("s", 9, "t5_classeur_ouvert")
     s.adosse("s", 10, "classeur_metal")
     s.adosse("s", 11, "classeur_metal")
     s.adosse("s", 20, "t4_classeur_tombe")
@@ -634,7 +634,7 @@ def p_armurerie(v, S):
     s = S["armurerie"]                                                           # 18 x 9 ; nord : porte x 3, brèche x 13..14
     X, Z = s.x0, s.z0
     M, P, T = "etagere_militaire", "etagere_militaire_penchee", "etagere_militaire_tombee"
-    for x, a, b in ((4, M, "t5_" + M), (6, "munitions6_" + M, P), (8, P, M), (10, "t5_" + P, None)):
+    for x, a, b in ((4, M, "t5_" + M), (6, "munitions5_" + M, P), (8, P, M), (10, "t5_" + P, None)):
         s.a(x, 3, a, "north")
         if b:
             s.a(x, 4, b, "south")
@@ -648,9 +648,9 @@ def p_armurerie(v, S):
     s.adosse("e", 1, "munitions6_" + M)
     s.adosse("e", 4, "t6_cage_munitions")
     s.adosse("e", 7, "t5_caisse_lance_roquettes")
-    s.adosse("s", 16, "t6_caisse_scellee")
+    s.adosse("s", 16, "t5_cantine_onu")
     # mur sud : casiers et armoires à fusils
-    s.rang("s", 1, ["casier_militaire", "casier_militaire", "t5_casier_militaire_ouvert", "casier_militaire", None, "armoire_fusils_ouverte", "t5_armoire_fusils_ouverte", "armoire_fusils_ouverte", None, "ratelier_vide", "t6_ratelier_mural",
+    s.rang("s", 1, ["casier_militaire", "casier_militaire", "t5_casier_militaire_ouvert", "casier_militaire", None, "armoire_fusils_ouverte", "t5_armoire_fusils_ouverte", "armoire_fusils_ouverte", None, "ratelier_vide", "munitions5_etagere_militaire",
                     "ratelier_vide", None])
     s.a(5, 6, "casier_militaire_tombe", "east")
     s.adosse("o", 1, "etabli_outils")
@@ -686,7 +686,7 @@ def p_controle(v, S):
     s.adosse("s", 1, "console_radar")
     s.adosse("s", 14, "armoire_electrique")
     s.adosse("s", 15, "armoire_electrique_ouverte")
-    s.adosse("s", 16, "t6_baie_serveurs")
+    s.adosse("s", 16, "t5_baie_serveurs_ouverte")
     s.a(11, 5, "table_tactique", "south")
     s.a(12, 7, "chaise_bureau_renversee", "south")
     s.adosse("e", 11, "t6_station_satellite")
@@ -705,7 +705,7 @@ def p_controle(v, S):
     s.a(2, 2, "table_basse", "south")
     s.adosse("n", 8, "t6_coffre_fort_grand")
     s.adosse("n", 10, "classeur_metal")
-    s.adosse("n", 11, "t6_classeur_ouvert")
+    s.adosse("n", 11, "t5_classeur_ouvert")
     s.adosse("n", 14, "cadre_mural", haut=2)
     s.adosse("s", 2, "etagere_archives")
     s.adosse("s", 5, "bibliotheque_renversee") if False else None
@@ -804,13 +804,13 @@ def p_observatoire(v, S):
     s.a(14, 15, "sacs_sable", "east")
     s.a(14, 8, "sacs_sable", "east")
     s.a(12, 13, "d:tache_sang[forme=trainee,pose=sol]", "east")
-    s.adosse("e", 1, "t6_caisse_scellee")
+    s.adosse("e", 1, "t5_cantine_onu")
     s.adosse("e", 4, "t6_armoire_forte")
     s.adosse("e", 6, "classeur_metal")
     s.adosse("e", 18, "etagere_labo")
-    s.adosse("e", 20, "t6_etagere_labo_penchee")
+    s.adosse("e", 20, "t5_etagere_labo_penchee")
     s.adosse("s", 8, "etagere_archives")
-    s.adosse("s", 10, "t6_etagere_archives")
+    s.adosse("s", 10, "t5_etagere_archives")
     s.adosse("s", 13, "t6_mallette_ouverte")
     s.a(8, 14, "table_tactique", "west")
     s.a(9, 20, "u:mat_antenne") if False else None
@@ -843,7 +843,7 @@ def p_specimens(v, S):
                 v.pose(s.x0 + x, q, s.z0 + z, "d:gros_tuyau_gris")
     for x, z in ((5, 6), (6, 6), (7, 6), (30, 19), (29, 18)):
         s.a(x, z, "d:sac_mortuaire", "south")
-    for x, z, n, f in ((3, 9, "t6_fut_biologique", "south"), (32, 8, "t6_caisson_plomb", "west"), (10, 8, "t6_capsule_echantillons", "south"), (26, 7, "t6_dewar_azote", "south"), (27, 7, "d:fut_radioactif", "south"),
+    for x, z, n, f in ((3, 9, "t6_fut_biologique", "south"), (32, 8, "t6_caisson_plomb", "west"), (10, 8, "t5_glaciere_vaccins", "south"), (26, 7, "soins5_armoire_pharmacie", "south"), (27, 7, "d:fut_radioactif", "south"),
                        (28, 7, "d:fut_renverse", "south"), (9, 19, "paillasse_labo", "south"), (11, 19, "t5_paillasse_labo_cassee", "south"), (4, 19, "etagere_labo", "south"), (24, 19, "etagere_labo_tombee", "south"),
                        (22, 5, "pupitre_commande", "south"), (24, 5, "pupitre_commande_eteint", "south"), (22, 6, "chaise_bureau_renversee", "south"), (6, 22, "d:masque_gaz_au_sol", "south"),
                        (31, 13, "d:combinaison_nrbc", "west"), (33, 20, "t6_caisse_labo", "west")):
@@ -903,7 +903,7 @@ def p_machines(v, S):
     tubes_roche(v, [(72, 34), (79, 33), (84, 35), (73, 43), (80, 42), (75, 48), (83, 47)], BAS, 4, "AEAEAUA")
     # la chambre froide
     s = S["froid"]                                                               # 24 x 13 ; entrée au sud x 10..13
-    for x, l in ((2, "etagere_medicale"), (4, "etagere_labo"), (6, "soins5_etagere_medicale_penchee"), (15, "etagere_labo"), (17, "t6_etagere_labo"), (19, "etagere_medicale")):
+    for x, l in ((2, "etagere_medicale"), (4, "etagere_labo"), (6, "soins5_etagere_medicale_penchee"), (15, "etagere_labo"), (17, "t5_etagere_labo"), (19, "etagere_medicale")):
         s.a(x, 5, l, "south")
         s.a(x, 6, "etagere_labo" if x % 4 else "etagere_medicale", "north") if x not in (6, 17) else None
     s.a(6, 6, "etagere_medicale_tombee", "south") if False else None

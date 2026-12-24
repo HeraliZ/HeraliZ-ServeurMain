@@ -24,11 +24,15 @@ def dune(v, h, garde=None):
     return butte(v, h, 1, "sand", "sand", "d:couche_sable", garde)
 
 
-def galets(v, n, boite=None, e=("gravel", "d:sable_tasse")):
-    """Quelques plaques de galets et de sable tassé."""
+def galets(v, n, boite=None, e=("d:sable_tasse",)):
+    """Sable tassé par les pas et quelques pierres ; jamais de plaque de gravier."""
     x0, z0, x1, z1 = boite or (0, 0, v.l - 1, v.p - 1)
     for i in range(n):
-        tache(v, int(v.alea.integers(x0, x1 + 1)), int(v.alea.integers(z0, z1 + 1)), 1.2 + v.alea.random(), 1 + v.alea.random(), e[i % len(e)])
+        x, z = int(v.alea.integers(x0, x1 + 1)), int(v.alea.integers(z0, z1 + 1))
+        tache(v, x, z, 1.6 + v.alea.random(), 1.2 + v.alea.random(), e[i % len(e)])
+        x, z = int(v.alea.integers(x0, x1 + 1)), int(v.alea.integers(z0, z1 + 1))
+        if i % 2 == 0 and v.lire(x, 1, z) == 0 and v.lire(x, 0, z) == 0:
+            v.pose(x, 1, z, "d:rocher[taille=%s]" % ("petit" if v.alea.random() < .7 else "moyen"))
 
 
 @batiment("petit_barque_echouee", "petit", (15, 6, 11), niveau=1, zones=P_, cave=1, note="barque de pêcheur tirée au sec, filets, casiers, bouée")
@@ -77,7 +81,7 @@ def petit_cabines_bain(v, alea, o):
 
 @batiment("petit_poste_secours", "petit", (18, 13, 15), niveau=2, zones=P_, cave=4, note="poste de secours de plage sur pilotis, rampe, matériel de sauvetage")
 def petit_poste_secours(v, alea, o):
-    v.notes["rivage"], v.notes["sol"] = 3, "pilotis"
+    v.notes["rivage"] = 3
     bande, mur = choix(v, o, "bande", ["red_concrete", "red_concrete", "polished_deepslate"]), "d:bardage_blanc"
     H = 4
     for x in (4, 8, 12):
@@ -114,7 +118,7 @@ def petit_poste_secours(v, alea, o):
 
 @batiment("petit_conteneur_mer", "petit", (20, 9, 13), niveau=3, zones=P_, cave=3, note="conteneur rejeté par la mer, à demi enseveli, portes forcées")
 def petit_conteneur_mer(v, alea, o):
-    v.notes["rivage"], v.notes["sol"] = 1, "pilotis"
+    v.notes["rivage"] = 1
     c = choix(v, o, "coul", ["bleu", "rouge", "gris", "vert"])
     p, d = "d:conteneur_paroi_" + c, "d:conteneur_porte_" + c
     n = champ(v, ech=4)
@@ -141,7 +145,7 @@ def petit_conteneur_mer(v, alea, o):
 
 @batiment("petit_naufrage", "petit", (21, 7, 20), niveau=2, zones=P_, cave=2, note="campement d'un naufragé : abri de palmes, feu, radeau, SOS de pierres sur le sable")
 def petit_naufrage(v, alea, o):
-    v.notes["rivage"], v.notes["sol"] = 2, "pilotis"
+    v.notes["rivage"] = 2
     toit = choix(v, o, "toit", ["d:chaume", "d:chaume"])
     for x in (3, 9):                                                       # abri : pente de chaume sur deux fourches
         v.boite(x, 1, 6, x, 3, 6, ECORCE["oak"])
@@ -169,12 +173,12 @@ def petit_naufrage(v, alea, o):
                 if q == "#" and alea.random() < .96:
                     v.pose(5 + i * 4 + c, 0, 13 + r, "cobbled_deepslate")
     surprise(v, o, [(15, 2, 5, "t5_caisse_fusees", "south"), (17, 2, 6, "t4_sac_marin", "south"), (7, 1, 4, "t4_caisse_fumigenes", "south")], 1, .7)
-    v.conteneur(12, 1, 11, "t2_caisse_peche", "south"); v.entree(10, 19); v.pose(1, 1, 9, "d:rocher[taille=grand]"); galets(v, 3, (1, 8, 19, 12))
+    v.conteneur(12, 1, 11, "t2_caisse_peche", "south"); v.entree(10, 19); v.pose(1, 1, 9, "d:rocher[taille=grand]"); galets(v, 2, (1, 8, 19, 9))
 
 
 @batiment("petit_epave_voilier", "petit", (25, 12, 15), niveau=2, zones=P_, cave=4, note="voilier de bois jeté à la côte : étrave en l'air, flanc crevé, mât brisé et voile sur le sable")
 def petit_epave_voilier(v, alea, o):
-    v.notes["rivage"], v.notes["sol"] = 1, "pilotis"
+    v.notes["rivage"] = 1
     c = choix(v, o, "coque", ["mangrove", "dark_oak", "spruce"])
     pl, cz = c + "_planks", 6
     W = [1.6, 2.0, 2.3, 2.5, 2.6, 2.6, 2.6, 2.6, 2.5, 2.4, 2.2, 2.0, 1.7, 1.4, 1.0, .7, .3]
@@ -372,7 +376,7 @@ def petit_blockhaus_casemate(v, alea, o):
 
 @batiment("petit_blockhaus_eventre", "militaire", (19, 10, 17), niveau=3, zones=P_ + ("cote",), cave=4, note="blockhaus basculé sur la plage par l'érosion, fendu en deux, tagué ; un abri de fortune dedans")
 def petit_blockhaus_eventre(v, alea, o):
-    v.notes["rivage"], v.notes["sol"] = 3, "pilotis"
+    v.notes["rivage"] = 3
     a = math.radians(9); ca, sa = math.cos(a), math.sin(a); n = champ(v, ech=3)
     def bloc(cx, cz, lx, lz, ly, dy, s, vide=True):
         """Caisson de béton creux, basculé de quelques degrés vers la mer."""
@@ -395,6 +399,21 @@ def petit_blockhaus_eventre(v, alea, o):
     for y, z in ((2, 6), (3, 8), (4, 10), (2, 11), (5, 7)):
         if v.lire(10, y, z) > 1:
             v.pose(11, y, z, "end_rod[facing=east]") if False else v.pose(11, y, z, "chain[axis=x]")
+    # arêtes éclatées, coin arraché au sud-est, coulures sombres
+    m3 = champ(v, ech=2.2)
+    for x in range(v.l):
+        for z in range(v.p):
+            for y in range(1, 9):
+                if v.lire(x, y, z) < 2:
+                    continue
+                vides = sum(v.lire(x + a_, y + b_, z + c_) in (0, 1) for a_, b_, c_ in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, 0, 1), (0, 0, -1)) if v.dedans(x + a_, y + b_, z + c_))
+                coin = (max(0, x - 6) + max(0, z - 9) + max(0, y - 3)) / 2.2 if x < 12 else 0
+                if vides >= 3 and m3[z, x] + .12 * alea.random() > .10 or vides and coin > 3.1 + m3[z, x] or vides >= 2 and coin > 2.4 + m3[z, x]:
+                    v.pose(x, y, z, 0 if y > 1 or True else 0)
+                    if v.lire(x, y - 1, z) > 1 and alea.random() < .5:
+                        v.pose(x, y, z, sl("d:beton_banche_dalle"))
+    for x, z, t_ in ((11, 14, "grand"), (12, 12, "moyen"), (10, 14, "moyen"), (13, 14, "petit"), (12, 9, "petit")):
+        v.pose(x, 1, z, "d:gravats[taille=%s]" % t_) if v.lire(x, 1, z) in (0, 1) else None
     # entrée par le mur arraché, embrasure
     for y in (1, 2, 3):
         for x in (9, 10):
@@ -430,10 +449,10 @@ def petit_blockhaus_eventre(v, alea, o):
         q = choix(v, o, "tresor", ["t4_caisse_munitions_bois", "t5_caisse_munitions_lourdes", "t4_cantine"]); p = met(q, "east", lambda p: p[0] * 3 + abs(p[1] - 8))
         if p:
             v.notes["surprise"] = [{"p": [p[0], 1, p[1]], "nom": q}]
-    for x, y, z, m_ in ((12, 2, 5, "vous_etes_morts"), (8, 2, 14, "sos"), (4, 2, 14, "fleche")):
-        for dz in range(0, 5):
-            if v.dedans(x, y, z + dz) and v.lire(x, y, z + dz) == 0 and v.lire(x, y, z + dz - 1) > 1 and B.famille(v.lire(x, y, z + dz - 1))[1]:
-                v.pose(x, y, z + dz, "d:tag_mur[motif=%s,facing=south]" % m_); break
+    for x, y, m_ in ((3, 2, "vous_etes_morts"), (8, 2, "sos"), (15, 2, "fleche")):          # inscriptions face à la mer
+        for z in range(v.p - 1, 6, -1):
+            if v.lire(x, y, z) == 0 and v.nom_de(x, y, z - 1) == "heraliz_decors:beton_banche":
+                v.pose(x, y, z, "d:tag_mur[motif=%s,facing=south]" % m_); break
     v.pose(16, 1, 14, "d:rocher[taille=grand]"); v.pose(2, 1, 14, "d:gravats[taille=grand]"); v.conteneur(13, 1, 15, "t1_sacs_poubelle", "south") if v.lire(13, 1, 15) == 0 else None; galets(v, 3, (1, 13, 17, 16))
 
 
@@ -513,7 +532,7 @@ def petit_grotte_marine(v, alea, o):
 
 @batiment("petit_baleine", "petit", (23, 8, 13), niveau=2, zones=P_, cave=2, note="squelette de baleine sur le sable, tente et matériel des biologistes")
 def petit_baleine(v, alea, o):
-    v.notes["rivage"], v.notes["sol"] = 2, "pilotis"
+    v.notes["rivage"] = 2
     e = "bone_block"
     cote = {5: 3, 8: 4, 11: 5, 14: 4}                                      # hauteur de chaque arceau
     haut_ = lambda x: 5 if 10 <= x <= 12 else 4 if 7 <= x <= 14 else 3 if 5 <= x <= 16 else 2 if 3 <= x <= 17 else 1  # noqa: E731

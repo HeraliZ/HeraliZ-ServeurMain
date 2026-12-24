@@ -99,7 +99,7 @@ def vertigny_grand_magasin(v, alea, o):
     plancher_effondre(v, 34, 29, 42, 33, ys[2], "west", vegetal=0.6)
     tas(v, 25, 1, 22, 5.5, 2.0, METAL, vegetal=0.8)
     v.boite(22, 0, 19, 28, 0, 25, "grass_block")
-    arbre_geant(v, 25, 22, 0, 30, 3, "chene", etages=3, large=0.62, premier=0.45, lianes=0.06)
+    petit_arbre(v, 25, next(k for k in range(1, 6) if v.lire(25, k, 22) < 2 or genre(v.lire(25, k, 22)) == "plante"), 22, 14)
     vitres_cassees(v, X0, 1, Z0, X1, toit, Z1, 0.18, 2.6)
     lierre(v, "south", 0.22, y0=1, y1=toit, epais=0.5, profondeur=12); lierre(v, ["north", "east", "west"], 0.4, y0=1, y1=toit, epais=0.5)
     for y in ys[1:]:                                                 # lianes au bord des galeries

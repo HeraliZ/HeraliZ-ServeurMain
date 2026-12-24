@@ -14,9 +14,9 @@ def amenager(T, poses):
     return U.amenager(ID, T, poses)
 
 
-VUES = [["place_du_marche", 141, "+1.7", 420, 320, 2], ["mairie", 146, "+1.7", 436, 190, -8], ["grand_rue", 200, "+1.7", 412, 75, -2], ["eglise", 236, "+1.7", 470, 178, -6], ["quai", 168, "+1.7", 476, 150, 0],
+VUES = [["place_du_marche", 141, "+1.7", 420, 320, 2], ["mairie", 146, "+1.7", 436, 190, -8], ["grand_rue", 200, "+1.7", 412, 75, -2], ["eglise", 234, "+1.7", 446, 180, -10], ["quai", 168, "+1.7", 476, 150, 0],
         ["moulin", 131, "+1.7", 497, 200, -4], ["moulin_du_quai", 146, "+1.7", 462, 60, 2], ["vieux_pont", 78, "+1.7", 474, 235, 0], ["rue_des_jardins", 40, "+1.7", 440, 60, 3], ["ecole", 160, "+1.7", 253, 340, 2],
-        ["stade", 84, "+3", 645, 215, 8], ["supermarche", 226, "+1.7", 612, 270, 2], ["pont_neuf", 233, "+1.7", 545, 175, 0], ["ferme", 52, "+1.7", 306, 80, 2]]
+        ["stade", 84, "+3", 645, 215, 8], ["supermarche", 226, "+1.7", 612, 270, 2], ["pont_neuf", 233, "+1.7", 545, 175, 0], ["ferme", 55, "+1.7", 309, 84, 0]]
 
 MAISONS = ["pavillon_sous_sol", "villa_tour", "maison_bois_galerie", "maison_village_lucarnes", "maison_brique_equerre", "maison_plain_pied", "maison_de_maitre"]
 BOURG = ["mitoyenne_boutique", "mitoyenne_brique", "mitoyenne_oriel", "mitoyenne_porche", "mitoyenne_redents"]
@@ -41,7 +41,7 @@ def dessiner():
     v.rue("rue_jardins", "rue", [("grand_rue", 4, 530), (2, 508), (-14, 484), (-16, 456), (2, 436), (28, 436), (46, 452), ("grand_rue", 60, 490)], R=24)
     v.rue("chemin_moulin", "chemin", [("rue_stade", 142, 567), (138, 548), (126, 530), (124, 512)])
     # place du marché, entre la Grand-Rue, le quai et une rangée d'immeubles
-    v.place("place_marche", [(138, 412), (204, 415), (206, 500), (190, 500), (168, 482), (150, 462), (136, 438)], "paves")
+    v.place("place_marche", [(138, 412), (194, 413), (195, 502), (190, 500), (168, 482), (150, 462), (136, 438)], "paves")
     v.tracer()
     ilot = J.cases(v, [(104, 462), (128, 462), (166, 500), (170, 520), (140, 520), (104, 484)])
     J.reserver(v, ilot)
@@ -50,9 +50,9 @@ def dessiner():
     parc = J.cases(v, x0=234, z0=590, x1=259, z1=640)
     J.reserver(v, parc)
     # grands bâtiments
-    v.sur("ville_mairie", "grand_rue", (142, 411), "g", retrait=2, style="public")
+    v.sur("ville_mairie", "grand_rue", (142, 411), "g", retrait=2, style="public", o_salle="verte")
     v.poser("ville_marche_couvert", 153, 431, 0, style="rien", verifier=False, route=1)
-    v.poser("urbain_fontaine", 180, 464, 0, style="rien", verifier=False, route=1)
+    v.poser("urbain_fontaine", 176, 463, 0, style="rien", verifier=False, route=1)
     v.poser("urbain_refugies", 100, 604, 0, style="rien", verifier=False)
     v.sur("ville_ecole", "rue_ecoles", (173, 306), "g", retrait=2, style="public")
     v.sur("ville_eglise", "grand_rue", (233, 421), "g", retrait=2, style="public")
@@ -66,10 +66,13 @@ def dessiner():
     v.poser("urbain_roue", 109, 480, 0, style="rien", y=71, verifier=False)
     v.sur("ville_bibliotheque", "route_lac", (58, 526), "d", retrait=1, style="public")
     v.sur("ville_cinema", "pont_neuf", (236, 468), "d", retrait=2, style="public")
+    v.sur("ville_poste_police", "pont_neuf", (234, 446), "d", retrait=1, style="public")
+    v.sur("ville_cabinet_medical", "grand_rue", (198, 418), "g", retrait=1, style="public")
+    J.angles(v, lieux=[(230, 420), (64, 487), (228, 580)], maxi=3)
     J.sur_route(v, "petit_barrage", "grand_rue", 18)
     J.sur_route(v, "petit_accident", "pont_neuf", 20)
     # centre : rangées mitoyennes
-    v.remplir("pont_neuf", "g", 178, 236, IMM, "mitoyen", ecart=0, retrait=1)
+    v.remplir("pont_neuf", "g", 146, 236, IMM, "mitoyen", ecart=0, retrait=1)
     v.remplir("grand_rue", "g", 118, 170, IMM + BOURG, "mitoyen", ecart=0, retrait=1)
     v.remplir("grand_rue", "d", 116, 172, IMM + BOURG, "mitoyen", ecart=0, retrait=1)
     v.remplir("grand_rue", "g", 285, 330, BOURG + IMM, "mitoyen", ecart=0, retrait=1)
@@ -93,9 +96,11 @@ def dessiner():
         J.arbre(v, x, z, f, k, 5)
     J.parking(v, 234, 590, 259, 640, "z", entrees=(20,))
     J.tout_amenager(v)
+    W.details(v, J, 12)
     J.place_vivante(v, "place_marche", arbres=9, bancs=7, etals=6, jardinieres=8, lampes=5, voitures=2)
     J.abribus(v, "grand_rue", 262, "d")
     v.cloturer(lambda b: b.get("clot"))
+    W.allees(v)
     J.poteaux(v)
     J.breches(v)
     for b in v.b:
@@ -107,6 +112,7 @@ def dessiner():
     J.trottoirs(v)
     J.garees(v)
     J.scenes_de_rue(v, 7)
+    W.arbres_modeles(v)
     v.sauver()
     return v
 

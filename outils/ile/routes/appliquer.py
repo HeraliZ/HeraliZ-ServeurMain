@@ -149,14 +149,16 @@ def appliquer(T,reseaux,fen=None):
     t0=time.time()
     if 'occupe' not in T: T['occupe']=np.zeros_like(T['mat'],np.uint8)
     v=chantier(T,reseaux,fen); t1=time.time(); V=poser(T,v,reseaux.get('general')); appliquer.v=v; appliquer.V=V
-    if fen is None:                                                       # les deux fichiers que le mod lit : à recopier à chaque nouvelle île
-        try:
-            import lignes as LI
-            d=ICI/'pour_le_mod'; d.mkdir(exist_ok=True)
-            if v.rail is not None: ecrire_train(v.rail,d/'reseau_v4.json')
-            LI.ecrire(LI.bandes(v),d/'ile.json')
-        except Exception as e: print('[routes] fichiers du mod non écrits : %s: %s'%(type(e).__name__,e))
+    if fen is None: pour_le_mod(v,sorted({str(q.get('ville') or '') for q in reseaux.get('villes',())}-{''}))
     print('[routes] %d voies, %d ponts, %d passages à niveau, %d blocs hors sol, %.0f s (calcul %.0f s)'%(len(v.routes),sum(len(r.ponts) for r in v.routes),sum(q[3]=='niveau' for q in v.niveaux),len(V.b),time.time()-t0,t1-t0),flush=True); return T,V.tableau()
+def pour_le_mod(v,villes):
+    """Les deux fichiers que le mod lit (voie et lignes) : écrits seulement pour l'île COMPLÈTE. Un essai avec une fenêtre, ou sans toutes les villes, n'écrit rien."""
+    d=ICI/'pour_le_mod'; d.mkdir(exist_ok=True); f=d/'villes.json'; avant=[n for n in (json.loads(f.read_text()) if f.exists() else []) if (ICI.parent/'villes'/(n+'.py')).exists()]; manque=sorted(set(avant)-set(villes))
+    if v.rail is None or len(villes)<12 or manque: print('[routes] île incomplète (%d villes%s) : fichiers du mod laissés tels quels'%(len(villes),', manque '+', '.join(manque) if manque else '')); return
+    try:
+        import lignes as LI
+        B=LI.bandes(v); LI.ecrire(B,d/'ile.json.neuf'); ecrire_train(v.rail,d/'reseau_v4.json.neuf'); (d/'ile.json.neuf').replace(d/'ile.json'); (d/'reseau_v4.json.neuf').replace(d/'reseau_v4.json'); f.write_text(json.dumps(villes)); print('[routes] fichiers du mod écrits : %d bandes, %d villes'%(len(B),len(villes)))
+    except Exception as e: print('[routes] fichiers du mod non écrits : %s: %s'%(type(e).__name__,e))
 NOMS_TABLEAU={'Clairval-le-Lac':'Le Lac'}                                  # assez court pour les panneaux de quai
 def ecrire_train(R,f):
     p=[]

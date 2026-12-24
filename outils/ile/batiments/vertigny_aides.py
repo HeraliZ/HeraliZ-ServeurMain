@@ -15,10 +15,20 @@ import blocs as B  # noqa: E402
 from blocs import avec  # noqa: E402,F401
 from registre import batiment  # noqa: E402,F401
 from volume import CONT, DROITE, GAUCHE, OPP, VEC, Volume, cellule  # noqa: E402,F401
-from _degats import (Arbre, arbre_couche, arbre_geant, buisson, casser, debris, enlever, g_de, genre, incendie, lierre, mur_ouvert, plancher_effondre, tas, toit_effondre,  # noqa: E402,F401
+import _arbres3d as A3  # noqa: E402
+from _degats import (Arbre, arbre_couche, arbre_geant, casser, debris, enlever, g_de, genre, incendie, lierre as _lierre, mur_ouvert, plancher_effondre, tas, toit_effondre,  # noqa: E402,F401
                      trou_toit, variantes, verdure, _disque)
 
 ZONE = ("vertigny",)
+B.DEFS["heraliz_decors:couche_touffe"]["dur"] = False                 # contrôle de circulation : une couche d'herbe se marche sans sauter
+
+
+def lierre(v, face="south", densite=0.4, **k):
+    """Lierre de _degats, presque tout en lianes : très peu de feuillage plein (le propriétaire n'aime pas les cubes de feuilles)."""
+    k["epais"] = min(0.16, k.get("epais", 0.45) * 0.3)
+    _lierre(v, face, densite, **k)
+
+
 FEUILLE = {k: "%s_leaves[persistent=true]" % k for k in ("oak", "dark_oak", "jungle", "azalea", "birch", "spruce", "mangrove", "flowering_azalea", "acacia")}
 
 
@@ -349,44 +359,40 @@ def toit_technique(v, R, y, sol="gravel", parapet=None, haut=1, cap=None, objets
 
 
 def prairie(v, x0, z0, x1, z1, y, part=0.5, herbe=0.42, arbustes=0.02, mousse="moss_block"):
-    """Friche sur un sol plein y : mousse et terre par grandes taches, herbes, fougères, quelques arbustes."""
+    """Friche sur un sol plein y : terre et herbes en couches fines, plus épaisses au cœur des taches (d:couche_touffe), un peu de mousse et de fougères. Aucun cube de feuilles."""
     a = v.alea
     F = (z1 - z0 + 1, x1 - x0 + 1)
     if F[0] < 1 or F[1] < 1:
         return
-    m = v.taches(F, min(1, part), 3.4)
-    t = v.taches(F, min(1, part * 0.45), 3.0)
+    t = v.taches(F, min(1, part), 3.4)
+    c1, c2 = t & v.taches(F, 0.62, 3.0), t & v.taches(F, 0.34, 3.0)
     for k in range(F[0]):
         for i in range(F[1]):
             x, z = x0 + i, z0 + k
-            if not m[k, i] or not v.dedans(x, y + 1, z) or g_de(v, x, y, z) != "plein" or v.lire(x, y + 1, z) > 1:
+            if not t[k, i] or not v.dedans(x, y + 1, z) or g_de(v, x, y, z) != "plein" or v.lire(x, y + 1, z) > 1:
                 continue
-            v.pose(x, y, z, "grass_block" if t[k, i] else mousse)
+            bord = any(not (0 <= k + q < F[0] and 0 <= i + w < F[1] and t[k + q, i + w]) for q, w in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+            n = 1 if bord else 1 + int(c1[k, i]) + int(c2[k, i])
             r = a.random()
+            p = "herbe" if r < 0.74 else "fougere" if r < 0.93 else ("fleur_jaune", "fleur_blanche")[int(a.integers(2))]
             if r < arbustes:
-                buisson(v, x, y + 1, z, a.uniform(0.8, 1.5), ("azalea_leaves", "oak_leaves")[int(a.integers(2))])
-            elif r < herbe:
-                p = ("grass", "grass", "fern", "grass", "fern", "tall_grass", "large_fern")[int(a.integers(7))]
-                if p in ("tall_grass", "large_fern"):
-                    if v.dedans(x, y + 2, z) and v.lire(x, y + 2, z) < 2:
-                        v.plante(x, y + 1, z, p)
-                else:
-                    v.pose(x, y + 1, z, p)
+                v.pose(x, y, z, "grass_block"); v.pose(x, y + 1, z, ("azalea", "oak_sapling")[int(a.integers(2))])
+            elif bord and r > 0.9:
+                v.pose(x, y, z, mousse)
+            else:
+                v.pose(x, y + 1, z, "d:couche_touffe[niveau=%d,sol=%s,plante=%s]" % (n, "herbe" if a.random() < 0.8 else "litiere", p))
 
 
-def petit_arbre(v, x, y, z, haut=6, feuilles="oak", bois="oak_log", rayon=2.3):
-    """Jeune arbre qui a poussé là (y : hauteur où l'on marche) : tronc fin, houppier léger."""
-    a = v.alea
-    for k in range(haut - 1):
-        if v.dedans(x, y + k, z):
-            v.pose(x, y + k, z, bois)
-    e = FEUILLE[feuilles]
-    for dy, r in ((-3, rayon * 0.75), (-2, rayon), (-1, rayon * 0.95), (0, rayon * 0.6)):
-        for i in range(-3, 4):
-            for j in range(-3, 4):
-                d = math.hypot(i, j) + a.uniform(-0.35, 0.35)
-                if d <= r and (dy == 0 or d > r - 1.35 or dy == -3) and v.dedans(x + i, y + haut + dy - 1, z + j) and v.lire(x + i, y + haut + dy - 1, z + j) < 2:
-                    v.pose(x + i, y + haut + dy - 1, z + j, e)
+def petit_arbre(v, x, y, z, haut=8, *_, **__):
+    """Arbre modelé (batiments/_arbres3d.py) qui a poussé là : chêne de 8, 12, 13 ou 14 blocs selon `haut` ; y : première case libre, le pied sur un bloc plein. Rend vrai s'il a la place."""
+    forme = 2 if haut <= 9 else (3, 1)[int(v.alea.integers(2))] if haut <= 12 else 0
+    n = A3.FICHES["chene"][forme]["troncs"]
+    for k in range(n):                                               # un brin d'herbe ne gêne pas un tronc
+        if v.dedans(x, y + k, z) and genre(v.lire(x, y + k, z)) in ("plante",) or "couche_" in v.nom_de(x, y + k, z):
+            v.pose(x, y + k, z, "air")
+    if genre(v.lire(x, y - 1, z)) != "plein":
+        v.pose(x, y - 1, z, "rooted_dirt")
+    return A3.arbre(v, x, y, z, "chene", forme, int(v.alea.integers(4)))
 
 
 def jardiniere(v, cases, y, feuilles="oak", pend=2, terre="rooted_dirt", part=0.8):
@@ -395,7 +401,7 @@ def jardiniere(v, cases, y, feuilles="oak", pend=2, terre="rooted_dirt", part=0.
     for x, z, f in cases:
         v.pose(x, y, z, terre)
         if a.random() < part and v.dedans(x, y + 1, z) and v.lire(x, y + 1, z) < 2:
-            v.pose(x, y + 1, z, (FEUILLE[feuilles], "fern", "azalea", "grass")[int(a.integers(4))])
+            v.pose(x, y + 1, z, ("azalea", "fern", "azalea", "grass", "flowering_azalea")[int(a.integers(5))])
         if f:
             dx, dz = VEC[f]
             for k in range(int(a.integers(0, pend + 1))):
@@ -583,12 +589,99 @@ def colonnes(v, pts, y0, y1, e="smooth_stone"):
                 v.pose(x, y, z, e)
 
 
+# niveau de butin et nombre de conteneurs voulu par immeuble ; pièce « signature » façon salle d'archives : (x0, z0, x1, z1 : intérieur, plancher, thème, niveau, conteneurs, cloisons « nseo », portes [(x, z)])
+BUTIN = {"vertigny_tour_miroir": (3, 40), "vertigny_administration": (3, 38), "vertigny_hotel": (2, 44), "vertigny_residence": (2, 42), "vertigny_briques": (2, 40), "vertigny_art_deco": (3, 42), "vertigny_banque": (3, 42), "vertigny_grand_magasin": (3, 44),
+         "vertigny_parking": (3, 30), "vertigny_hopital": (3, 44), "vertigny_bibliotheque": (3, 34), "vertigny_cinema": (2, 28), "vertigny_chantier": (3, 36), "vertigny_tour_coupee": (3, 32), "vertigny_arbre": (3, 32), "vertigny_penche": (3, 16), "vertigny_metro": (3, 30)}
+SIGNATURES = {"vertigny_tour_miroir": [(6, 21, 16, 27, 14, "archives", 3, 7, "ne", [(11, 20)])], "vertigny_banque": [(7, 19, 18, 29, 19, "archives", 4, 7, "ne", [(13, 18)])], "vertigny_art_deco": [(7, 18, 18, 31, 17, "archives", 3, 7, "ne", [(12, 17), (19, 24)])],
+              "vertigny_hotel": [(5, 6, 15, 12, 16, "vetements", 2, 7, "", [])], "vertigny_residence": [(6, 7, 10, 12, 0, "garage", 2, 4, "", [])], "vertigny_briques": [(6, 14, 27, 22, 15, "atelier", 3, 8, "", [])],
+              "vertigny_grand_magasin": [(5, 30, 26, 37, 21, "vetements", 3, 8, "", [])], "vertigny_parking": [(30, 7, 36, 12, 0, "garage", 3, 5, "osen", [(33, 13), (29, 9)])], "vertigny_hopital": [(6, 7, 16, 11, 10, "medicale", 4, 8, "", [])],
+              "vertigny_bibliotheque": [(11, 7, 31, 23, -6, "archives", 3, 9, "", [])], "vertigny_cinema": [(21, 38, 29, 43, 6, "archives", 3, 5, "", [])], "vertigny_administration": [(12, 24, 39, 30, 12, "archives", 4, 9, "", [])],
+              "vertigny_chantier": [(24, 12, 30, 19, 0, "atelier", 3, 5, "", [])], "vertigny_tour_coupee": [(7, 23, 19, 30, 11, "archives", 4, 7, "ne", [(12, 22), (20, 26)])], "vertigny_arbre": [(28, 19, 40, 23, 9, "archives", 3, 6, "", [])]}
+
+
+def signature(v, x0, z0, x1, z1, y, theme, niveau, butin_, murs, portes):
+    """Pièce pleine d'étagères du thème, une penchée, une au sol, une allée où l'on passe (batiments/_scenes.py) ; murs : cloisons à ajouter autour, portes : passages à y laisser."""
+    from _scenes import archives
+    for l in list(v.loot):
+        if x0 <= l[0] <= x1 and z0 <= l[2] <= z1 and y < l[1] <= y + 3:
+            enlever(v, *l[:3])
+    for c, box in (("n", (x0 - 1, z0 - 1, x1 + 1, z0 - 1)), ("s", (x0 - 1, z1 + 1, x1 + 1, z1 + 1)), ("o", (x0 - 1, z0 - 1, x0 - 1, z1 + 1)), ("e", (x1 + 1, z0 - 1, x1 + 1, z1 + 1))):
+        if c in murs:
+            for z in range(box[1], box[3] + 1):
+                for x in range(box[0], box[2] + 1):
+                    for k in (1, 2, 3):
+                        if genre(v.lire(x, y + k, z)) not in ("plein", "vitre"):
+                            casser(v, x, y + k, z)
+                            v.pose(x, y + k, z, "d:enduit_blanc")
+    for x, z in portes:
+        for k in (1, 2):
+            casser(v, x, y + k, z)
+            v.pose(x, y + k, z, "air")
+    archives(v, x0, y + 1, z0, x1 - x0 + 1, z1 - z0 + 1, theme, niveau=niveau, butin=butin_, vider=True)
+
+
+def fouiller(v, niveau, total):
+    """La moitié du butin dans les meubles eux-mêmes (bureaux, classeurs, armoires, cuisines…) : des meubles à portée de main deviennent fouillables, le surplus de vieux conteneurs s'en va."""
+    from _scenes import PERMIS, a_fouiller
+    a = v.alea
+    neufs = {n for n, c in CONT.items() if c.get("prop")}
+    boite_ = v.notes.get("salle", {}).get("boite")
+    prot = lambda l: bool(boite_) and all(boite_[i] <= l[i] <= boite_[i + 3] for i in range(3))  # noqa: E731
+    vieux = [l for l in v.loot if l[3] not in neufs]
+    trop = len(vieux) - max(total // 2, sum(map(prot, vieux)))
+    if trop > 0:
+        rang = {"t1": 0, "t2": 1}
+        for l in sorted((l for l in vieux if not prot(l)), key=lambda l: (rang.get(l[3][:2], 5), a.random()))[:trop]:
+            enlever(v, *l[:3])
+    v.controler(False)
+    vu = v.vu
+    H, P, L = vu.shape
+
+    def accessible(x, y, z):
+        q = y + v.cave
+        return any(0 <= z + j < P and 0 <= x + i < L and 0 <= q + k < H and vu[q + k, z + j, x + i] for k in (0, -1) for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+    F = {}
+    for i in np.unique(v.a):
+        i = int(i)
+        if i > 1:
+            n, pr = B.decouper(B.NOMS[i])
+            if n.startswith("heraliz_decors:") and n[15:] in PERMIS and pr.get("case", "0") == "0":
+                F[i] = (n[15:], pr.get("facing", "south"))
+    C = []
+    for y, z, x in np.argwhere(np.isin(v.a, list(F))):
+        x, y, z = int(x), int(y) - v.cave, int(z)
+        if not prot((x, y, z)) and accessible(x, y, z):
+            C.append((x, y, z) + F[v.lire(x, y, z)])
+    besoin = total - len(v.loot)
+    pris = [l[:3] for l in v.loot]
+    doux = {"toilettes", "poubelle_bureau", "machine_a_laver", "canape_use", "comptoir_accueil", "lavabo_colonne"}          # moins souvent
+    for ecart in (5, 3, 2):
+        for k in a.permutation(len(C)):
+            if besoin <= 0:
+                return
+            x, y, z, n, f = C[k]
+            if n in doux and a.random() < 0.8 or any(p[1] == y and abs(p[0] - x) + abs(p[2] - z) < ecart for p in pris):
+                continue
+            m = a_fouiller(n, max(1, min(4, niveau + (-1, 0, 0, 1)[int(a.integers(4))])), a)
+            if not m or v.lire(x, y, z) < 2 or not v.nom_de(x, y, z).startswith("heraliz_decors:" + n):
+                continue
+            enlever(v, x, y, z)
+            if v.conteneur(x, y, z, m.split(":")[-1], f):
+                pris.append((x, y, z))
+                besoin -= 1
+
+
 def breches(v, o):
-    """Dernier geste de chaque immeuble : ouvertures demandées par le plan de la ville ([[x, y où l'on marche, z, face, largeur, hauteur], …], repère du bâtiment), puis rien ne flotte."""
+    """Dernier geste de chaque immeuble : pièce signature, ouvertures demandées par le plan de la ville ([[x, y où l'on marche, z, face, largeur, hauteur], …], repère du bâtiment), rien ne flotte, puis le butin
+    se partage entre les vieux conteneurs et les meubles à fouiller."""
+    for s in SIGNATURES.get(v.nom, ()):
+        signature(v, *s)
     for x, y, z, f, l, h in o.get("breches", ()):
         mur_ouvert(v, x, y, z, f, l, h, gravats=False)
         debris(v, x + VEC[OPP[f]][0] * 2, y, z + VEC[OPP[f]][1] * 2, 0.8)
     flottants(v)
+    if v.nom in BUTIN:
+        fouiller(v, *BUTIN[v.nom])
 
 
 def flottants(v):

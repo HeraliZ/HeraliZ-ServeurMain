@@ -4,6 +4,8 @@ Un étage se dessine comme un plan vu d'en haut (une ligne = un z, une lettre = 
   #  mur extérieur      %  cloison      .  ,  :  ;  sols 1 à 4      ~  dehors (sol sans plafond)      ^  vide (patio vu de l'étage)      espace : rien
   toute autre lettre est expliquée par la légende : porte, fenêtre, arcade, meuble, conteneur, bloc… Le sol sous un meuble est celui de la pièce.
 """
+import functools
+import json
 import sys
 import textwrap
 from pathlib import Path
@@ -11,9 +13,11 @@ from pathlib import Path
 for _p in (str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parent.parent)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
+import numpy as np
+
 import blocs as B
 from blocs import avec
-from volume import DROITE, GAUCHE, OPP, VEC
+from volume import CONT, DROITE, GAUCHE, OPP, VEC, cellule
 import _palmiers  # noqa: E402,F401  (déclare les états des palmiers dès le chargement du registre)
 import _degats  # noqa: E402
 
@@ -542,3 +546,167 @@ def arbuste(v, x, y, z, tronc="oak_log", feuilles="oak_leaves[persistent=true]",
             if abs(dx) + abs(dz) < 2:
                 v.pose(x + dx, t + 1, z + dz, feuilles)
     v.pose(x, t + 2, z, feuilles)
+
+
+# ======================================================================================================================= meubles à fouiller
+# Le propriétaire veut fouiller de vrais meubles (24/12) : dans chaque bâtiment, la moitié du butin passe des anciens conteneurs aux meubles neufs, au même niveau et au même endroit ;
+# un bâtiment trop pauvre en butin en reçoit dans ses meubles de décor.
+_FOUILLE = json.loads((B.ICI / "donnees/meubles_fouillables.json").read_text())       # nom du conteneur -> [décor, préfixe]
+_PAR_DECOR = {}
+for _n, (_d, _p) in _FOUILLE.items():
+    _PAR_DECOR.setdefault(_d, {})[_p] = _n
+ECHANGES = {
+    "t1_classeur_metal": ("t1_classeur_ouvert", "t1_classeur_metal_haut", "t1_classeur_tombe"), "t1_bibliotheque": ("t1_bibliotheque_haute", "t1_bibliotheque_renversee"),
+    "t1_table_chevet": ("t1_table_chevet_lampe", "t2_table_chevet"), "t2_commode": ("t2_armoire_chambre", "t2_bureau_chambre", "t2_table_chevet"), "t2_armoire": ("t2_armoire_chambre", "t2_portant_vetements", "t2_armoire_renversee"),
+    "t2_frigo": ("nourriture2_refrigerateur_ouvert", "nourriture2_refrigerateur"), "t1_frigo_boissons": ("nourriture1_refrigerateur_ouvert", "nourriture1_rayon_magasin"), "t1_mini_frigo": ("nourriture1_cuisine_meuble_bas",),
+    "t2_etagere_conserves": ("nourriture2_etagere_conserves", "nourriture2_etagere_conserves_penchee", "nourriture2_rayon_magasin", "t2_etagere_poteries"), "t1_etagere_garage": ("t1_etagere_garage_double", "t1_etagere_garage_penchee"),
+    "t2_etabli": ("t2_etabli_outils",), "t1_vestiaire": ("t1_casiers_ecole_ouverts", "t1_casiers_ecole"), "t2_vestiaire": ("t2_casiers_ecole_ouverts",), "t3_casier_police": ("t3_casier_militaire_ouvert", "t3_casier_militaire"),
+    "t3_armoire_fusils": ("t3_armoire_fusils_ouverte",), "t5_armoire_armes": ("t5_armoire_fusils_ouverte",), "t3_ratelier_chasse": ("t3_armoire_fusils_ouverte",), "t3_bureau_police": ("t3_bureau_metal", "t3_bureau_renverse"),
+    "t3_caisse_preuves": ("t3_caisse_scelles_ouverte",), "t4_cantine": ("t4_casier_militaire_ouvert",), "t4_cantine_officier": ("t4_bureau_militaire", "t4_casier_militaire_ouvert"), "t4_cantine_ouverte": ("t4_casier_militaire",),
+    "t4_caisses_munitions": ("munitions4_casier_militaire_ouvert",), "t4_caisse_radio": ("t4_etagere_militaire", "t4_casier_militaire_ouvert"), "t4_poste_radio": ("t4_bureau_militaire",), "t4_table_armurier": ("t4_etabli_outils",),
+    "t3_caisse_cartouches": ("munitions3_casier_militaire_ouvert", "munitions3_casier_militaire"), "t3_brancard": ("soins3_brancard_renverse",), "soins2_loot_medical_3": ("soins2_armoire_pharmacie", "soins2_cartons_medicaux_eventres"),
+    "soins1_loot_medical_1": ("soins1_cartons_medicaux_eventres",), "t2_trousse_secours": ("soins2_armoire_pharmacie", "soins2_cartons_medicaux_eventres"), "t3_trousse_soins": ("soins3_armoire_pharmacie", "soins3_cartons_medicaux_eventres"),
+    "t3_sac_secours": ("soins3_cartons_medicaux_eventres",), "t1_lave_linge": ("t1_machine_a_laver",), "t1_panier_linge": ("t1_chariot_linge",), "t1_meuble_tv": ("t1_meuble_tele",), "t1_cartons_demenagement": ("t1_cartons_eventres", "t1_cartons_archives"),
+    "t1_cartons_ecrases": ("t1_cartons_eventres",), "t1_bureau_ecolier": ("t1_bureau_chambre", "t1_pupitre_ecole"), "t1_etal_marche": ("nourriture1_etal_bois",), "t1_cagettes_marche": ("nourriture1_sacs_epices",), "t2_sacs_grain": ("nourriture2_sacs_epices",),
+    "t2_caisses_pommes": ("nourriture2_sacs_epices",), "t1_tas_vetements": ("t1_etagere_vetements", "t1_portant_vetements"), "t2_boites_chaussures": ("t2_etagere_vetements", "t2_portant_vetements"), "t2_valises_anciennes": ("t2_portant_vetements",),
+    "t2_malle": ("t2_armoire_chambre", "t2_portant_vetements"), "t2_vaisselier": ("t2_etagere_poteries", "t2_bibliotheque"), "t2_buffet": ("t2_bureau_chambre", "t2_meuble_tele"), "t2_servante": ("t2_etagere_atelier", "t2_etagere_garage_penchee"),
+    "t2_caisse_outils": ("t2_etabli_outils", "t2_etagere_atelier"), "t3_jerricans_essence": ("t3_etagere_garage",), "t1_poubelle_metal": ("t1_poubelle_bureau",), "t1_meuble_vasque": ("soins1_lavabo_colonne",), "t2_tonneau": ("t2_etagere_poteries",),
+}
+_BLOQUE = ("porte", "door", "arcade", "escalier", "stairs", "ladder", "echelle")
+_FENETRES = ("glass", "claustra", "moucharabieh", "vitre", "volet", "fenetre")
+
+
+def _cases(nom, x, y, z, face):
+    return [(x + a, y + b, z + c) for a, b, c in (cellule(k, face) for k in CONT[nom]["cellules"])]
+
+
+def _adosse(v, x, y, z, face, haut):
+    """La case peut recevoir un bout de meuble de plus : libre, contre un mur sans fenêtre, sans porte à côté, passage libre devant."""
+    dx, dz = VEC[face]
+    if not v.libre(x, y, z) or v.lire(x, y - 1, z) < 2 or v.libre(x - dx, y, z - dz) or not v.libre(x + dx, y, z + dz) or not v.libre(x + dx, y + 1, z + dz):
+        return False
+    if haut and (not v.libre(x, y + 1, z) or v.libre(x - dx, y + 1, z - dz) or any(k in v.nom_de(x - dx, y + 1, z - dz) for k in _FENETRES)):
+        return False
+    return not any(k in v.nom_de(x + a, y + b, z + c) for a, c in VEC.values() for b in (0, 1) for k in _BLOQUE)
+
+
+def _echanger(v, i, nouveaux, elargir):
+    """Remplace le conteneur v.loot[i] par le premier meuble neuf qui tient. Rend vrai si c'est fait."""
+    x, y, z, nom = v.loot[i]
+    etat_ = v.nom_de(x, y, z)
+    if not etat_.startswith("heraliz_loot:"):
+        return False
+    face = B.decouper(etat_)[1].get("facing", "south")
+    vieux = _cases(nom, x, y, z, face)
+    dx, dz = VEC[DROITE[face]]                                         # vers la gauche ou la droite de celui qui regarde : on essaie les deux
+    for n in nouveaux:
+        if n not in CONT:
+            continue
+        for k in ((0, 1, -1) if elargir else (0,)):
+            c = _cases(n, x + k * dx, y, z + k * dz, face)
+            plus = [q for q in c if q not in vieux]
+            if not all(v.dedans(*q) and v.libre(*q) for q in plus):
+                continue
+            if any(q[1] > y and any(w in v.nom_de(q[0] - VEC[face][0], q[1], q[2] - VEC[face][1]) for w in _FENETRES) for q in plus):
+                continue                                               # pas de meuble haut devant une fenêtre
+            sol = [q for q in plus if q[1] == y]
+            if sol and (not elargir or not all(_adosse(v, *q, face, True) for q in sol)):
+                continue
+            for q in vieux:
+                v.pose(*q, "air")
+            v.loot.pop(i)
+            if v.conteneur(x + k * dx, y, z + k * dz, n, face):
+                v.loot.insert(i, v.loot.pop())
+                return True
+            v.avis.pop()
+            v.conteneur(x, y, z, nom, face)
+            v.loot.insert(i, v.loot.pop())
+    return False
+
+
+def _niveau_decor(decor, niveau):
+    """Le conteneur jumeau d'un décor, au niveau le plus proche de celui du bâtiment."""
+    l = _PAR_DECOR.get(decor)
+    if not l:
+        return None
+    for prefixe in ("nourriture", "soins", "t", "munitions"):
+        q = sorted((abs(int(p[-1]) - niveau) + .1 * (int(p[-1]) > niveau), p) for p in l if p[:-1] == prefixe)
+        if q:
+            return l[q[0][1]]
+    return None
+
+
+def _alleger(v, alea, maxi):
+    """Trop de butin : on retire les plus petits conteneurs (jamais ceux d'une salle à carte ni les meilleurs)."""
+    salle = (v.notes.get("salle") or {}).get("boite")
+    dedans = lambda x, y, z: salle and salle[0] <= x <= salle[3] and salle[1] <= y <= salle[4] and salle[2] <= z <= salle[5]  # noqa: E731
+    l = [(int(n.split("_")[0][-1]) + .9 * alea.random(), n, x, y, z) for x, y, z, n in v.loot if n[0] == "t" and int(n[1]) < 5 and n not in _FOUILLE and not n.startswith("vehicules") and not dedans(x, y, z)]
+    for _, n, x, y, z in sorted(l)[:max(0, len(v.loot) - maxi)]:
+        for q in _cases(n, x, y, z, B.decouper(v.nom_de(x, y, z))[1].get("facing", "south")):
+            v.pose(*q, "air")
+        v.loot.remove((x, y, z, n))
+
+
+def renouveler(v, alea, niveau=2, mini=0, part=.5, maxi=None):
+    """La moitié du butin dans les meubles neufs ; au moins `mini` conteneurs, au plus `maxi`. À appeler quand tout le bâtiment est posé."""
+    if maxi and len(v.loot) > maxi:
+        _alleger(v, alea, maxi)
+    garde, loot = v.a.copy(), list(v.loot)
+    for elargir in (True, False):
+        ordre = [i for i, (_, _, _, n) in enumerate(v.loot) if n in ECHANGES]
+        alea.shuffle(ordre)
+        neufs = sum(n in _FOUILLE for *_, n in v.loot)
+        large = 0
+        for i in ordre:
+            if neufs >= part * len(v.loot):
+                break
+            l = list(ECHANGES[v.loot[i][3]])
+            if len(l) > 1 and alea.random() < .4:
+                l = l[1:] + l[:1]
+            n0 = len(_cases(v.loot[i][3], 0, 0, 0, "south"))
+            if _echanger(v, i, l, elargir):
+                neufs += 1
+                large += len(_cases(v.loot[i][3], 0, 0, 0, "south")) > n0
+        if not elargir or not large or not v.controler(False):
+            break
+        v.a[:] = garde                                                 # un passage bouché : on recommence sans rien élargir
+        v.loot[:] = loot
+    if len(v.loot) < mini:                                             # bâtiment pauvre : on fouille aussi les meubles de décor
+        l = []
+        for u in np.unique(v.a):
+            n = B.NOMS[int(u)]
+            if n.startswith("heraliz_decors:"):
+                d, p = B.decouper(n)
+                d = d.split(":")[1]
+                c = _niveau_decor(d, niveau) if p.get("case", "0") == "0" else None
+                if c and c in CONT:
+                    l += [(int(x), int(y) - v.cave, int(z), c, p.get("facing", "south")) for y, z, x in np.argwhere(v.a == u)]
+        l.sort()
+        alea.shuffle(l)
+        pris = {}
+        for x, y, z, c, f in l:
+            x, y, z = int(x), int(y), int(z)
+            if len(v.loot) >= mini:
+                break
+            if pris.get(c, 0) >= max(2, mini // 5):
+                continue
+            q = _cases(c, x, y, z, f)
+            if len(q) != len({v.nom_de(*k) for k in q}) or any(B.decouper(v.nom_de(*k))[0] != B.decouper(v.nom_de(x, y, z))[0] for k in q):
+                continue
+            for k in q:
+                v.pose(*k, "air")
+            v.conteneur(x, y, z, c, f)
+            pris[c] = pris.get(c, 0) + 1
+
+
+def batiment(nom, genre, taille, niveau=1, mini=0, part=.5, maxi=None, **k):
+    """Comme registre.batiment, puis les meubles à fouiller."""
+    import registre
+
+    def poser_(f):
+        @functools.wraps(f)
+        def g(v, alea, o):
+            f(v, alea, o)
+            renouveler(v, alea, niveau, mini, part, maxi)
+        return registre.batiment(nom, genre, taille, niveau=niveau, **k)(g)
+    return poser_

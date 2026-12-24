@@ -85,6 +85,9 @@ def commissariat(v, alea, o):
     P.update(porte="birch_door", porte_int="spruce_door", sol="d:linoleum_gris", poteau="d:beton_peint_bleu", lampe="c:neon_plafond")
     leg = dict(LEG, a="l:t3_etagere_scelles", A="l:t3_etagere_scelles_penchee", M="l:t3_etagere_scelles_tombee")
     leg["4"] = "l:t3_armoire_fusils_ouverte"
+    verte = o.get("salle") == "verte"                                # armurerie derrière une porte à carte
+    if verte:
+        leg.update({"8": "l:t4_caisses_munitions", "R": "ratelier_vide", "5": "l:t4_armoire_fusils_ouverte"})
     s = b.etage(SOUS, -5, 4, leg, sol="smooth_stone", mur="smooth_stone", dedans="d:beton_peint_bleu", cloison="d:beton_peint_bleu", casse=0)
     for c in range(7):                                               # cellules : grille, porte, lit de tôle
         x = 1 + 3 * c
@@ -96,6 +99,8 @@ def commissariat(v, alea, o):
         if c != 4:
             v.pose(ox + x, -4, oz + 11, "d:lit_prison[cote=gauche,facing=east]")
             v.pose(ox + x, -4, oz + 10, "d:lit_prison[cote=droite,facing=east]")
+    if verte:
+        b.carte_verte("Armurerie", (ox + 19, -4, oz + 1, ox + 28, -1, oz + 5), (ox + 22, -4, oz + 6), "south")
     v.conteneur(ox + 15, 1, oz + 12, "t1_cadavre_zombie_9", "south")
     r = b.etage(RDC, 0, 4, LEG, bas=2, bande=P["bas"], planches=0.2)
     e = b.etage(ETAGE, 5, 4, LEG, bande=P["cadre"], allege=P["cadre"], sol="d:moquette_grise")
@@ -133,4 +138,4 @@ def commissariat(v, alea, o):
     b.user(3, 9, 0.05)
     v.entree(ox + 12, oz + 23, "south", 1)
     v.entree(ox + 22, oz - 3, "north", 1, principale=False)
-    b.finir(total=40, niveau=3)
+    b.finir(total=32 if verte else 40, niveau=3)

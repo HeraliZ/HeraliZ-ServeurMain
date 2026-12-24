@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import blocs as B  # noqa: E402
 from registre import batiment  # noqa: E402
 from volume import VEC, OPP, DROITE  # noqa: E402,F401
-from _bunker import Salle, passage, porte, garde, objet, bruit, lit_superpose, grille, ossature, nervures, escalier_droit, butte_fine, panneau  # noqa: E402,F401
+from _bunker import oublier, Salle, passage, porte, garde, objet, bruit, lit_superpose, grille, ossature, nervures, escalier_droit, butte_fine, panneau  # noqa: E402,F401
 
 BETON, BRUT = "d:beton_banche", "c:beton_bunker"
 MARCHE, LARME = "polished_deepslate_stairs", "d:tole_larmee"
@@ -51,10 +51,13 @@ def abri_jardin(v, al, o):
     for k in range(5):
         v.vide(6, f + 2 + k, 14 + k, 6, 3 if k > 1 else f + 4 + k, 14 + k)
     porte(v, 6, 13, f, "n", "b:door_bunker", prof=1, cote=0)
-    v.boite(4, 1, 15, 4, 2, 18, BRUT)
-    v.boite(8, 1, 15, 8, 2, 18, BRUT)
+    v.boite(4, 1, 15, 4, 1, 18, BRUT)
+    v.boite(8, 1, 15, 8, 1, 18, BRUT)
     v.boite(4, 1, 14, 8, 2, 14, BRUT)
-    v.boite(4, 3, 14, 8, 3, 15, "d:beton_banche_dalle[type=bottom]")
+    v.boite(4, 2, 15, 8, 2, 15, "air")
+    v.boite(4, 3, 14, 8, 3, 14, "d:beton_banche_dalle[type=bottom]")
+    for x in (4, 8):
+        v.pose(x, 2, 18, "d:beton_banche_dalle[type=bottom]")
     v.vide(5, 1, 15, 7, 2, 18)
     v.boite(5, 0, 16, 5, 0, 18, BRUT)
     v.boite(7, 0, 16, 7, 0, 18, BRUT)
@@ -73,17 +76,17 @@ def abri_jardin(v, al, o):
     for x, z in ((4, 6), (8, 10)):
         v.boite(x, 1, z, x, 2, z, "d:conduit")
     # dedans : couchettes à gauche, vivres à droite, radio, tinette derrière un rideau
-    lit_superpose(v, 4, f + 1, 5, "south")
-    lit_superpose(v, 4, f + 1, 9, "south") if o.get("graine", 0) % 2 == 0 else None
+    lit_superpose(v, 4, f + 1, 6, "south")
+    lit_superpose(v, 4, f + 1, 9, "south")
     s.adosse("e", 1, "nourriture3_etagere_conserves")
-    s.adosse("e", 4, al.choice(["t3_etagere_atelier", "t4_poste_radio", "t4_caisse_lampes"]))
+    s.adosse("e", 4, str(al.choice(["t3_etagere_atelier", "t4_caisse_radio", "t4_caisse_lampes"])))
     s.adosse("e", 6, "bureau_metal")
     s.a(3, 6, "chaise_bois", "east")
-    s.adosse("s", 0, al.choice(["t4_sac_a_dos", "t5_caisse_nrbc", "t4_caisse_fusils"]))
+    s.adosse("s", 0, str(al.choice(["t4_sac_a_dos", "t5_caisse_nrbc", "t4_rations"])))
     s.adosse("n", 0, "toilettes")
     s.adosse("n", 4, "d:fut_renverse" if al.random() < 0.3 else "poubelle_bureau")
     s.a(2, 5, "papiers_au_sol", "south")
-    s.adosse("s", 4, "soins3_trousse" if False else "soins3_loot_medical_2")
+    s.adosse("s", 4, "soins2_armoire_pharmacie")
     s.plafond(2, 2, "d:lampe_suspendue[taille=petit]")
     s.plafond(2, 6, "d:lampe_suspendue[taille=petit]")
     # butte d'herbe au-dessus
@@ -184,7 +187,6 @@ def abri_collectif(v, al, o):
     s.adosse("e", 7, "tableau_liege", haut=2)
     s.a(12, 7, "papiers_au_sol", "south")
     s.a(1, 7, "papiers_au_sol", "east")
-    s.a(11, 1, "tapis_salon", "south")
     ossature(s, "z", (4, 10), BETON, False)
     s.tubes([(2, 2), (7, 2), (12, 2), (2, 7), (7, 7), (12, 7), (7, 5)], "AEAEAAU")
     # ---- dortoir : quatre rangs de couchettes, une armoire renversée contre la porte
@@ -259,21 +261,18 @@ def cave_contrebandiers(v, al, o):
     for x in range(x0, x1 + 1):
         for z in range(z0, z1 + 1):
             if x in (x0, x1) or z in (z0, z1):
-                h = 4 if x < 11 or z == z0 else 4 - int(al.integers(0, 3)) - (1 if x > 14 else 0)
+                h = 4 if x < 12 else max(1, min(4, int(round(4.6 - max(0, x - 12) * 0.45 - (max(0, z - z0) * 0.32 if x == x1 else 2.0 if z == z1 else 0) + al.normal() * 0.3))))
                 for y in range(1, 5):
                     if y <= h:
                         v.pose(x, y, z, "mossy_cobblestone" if al.random() < 0.18 else PIERRE)
-    for q in (x0, x1):                                                           # pignons
-        for k in range(5):
-            for z in range(z0 + k, z1 - k + 1):
-                if q == x0 or al.random() < 0.55:
-                    v.pose(q, 5 + k, z, PIERRE)
+    for k in range(5):                                                           # pignon ouest entier ; à l'est, il n'en reste qu'un bout près du mur nord
+        v.boite(x0, 5 + k, z0 + k, x0, 5 + k, z1 - k, PIERRE)
     for k in range(6):                                                           # toit de bardeaux sur la moitié ouest
         for x in range(x0 - 1, 11 - (k % 2) + int(al.integers(0, 2))):
             for z, g in ((z0 - 1 + k, "south"), (z1 + 1 - k, "north")):
                 if z0 - 1 + k <= z1 + 1 - k:
                     v.pose(x, 4 + k, z, "d:bardeau_escalier[facing=%s,half=bottom]" % g)
-    for x in (7, 10, 13):                                                        # charpente
+    for x in (7, 10):                                                            # charpente
         for z in range(z0 + 1, z1):
             if x != 13 or z > 8:
                 v.pose(x, 4, z, "spruce_log[axis=z]")
@@ -285,17 +284,22 @@ def cave_contrebandiers(v, al, o):
         objet(v, x, 1, z, n, g) if v.libre(x, 1, z) else None
     for x, z, h in ((5, 6, 2), (6, 6, 2), (5, 7, 1), (7, 6, 1), (6, 7, 1)):       # foin
         v.boite(x, 1, z, x, h, z, "hay_block[axis=%s]" % ("x" if (x + z) % 2 else "y"))
-    # trappe : escalier raide caché derrière le foin
-    v.vide(8, f + 1, 6, 9, 0, 11)
-    v.volee(8, f + 1, 11, "north", 6, "cobblestone_stairs", 2) if False else None
+    # trappe : escalier raide au fond de la grange, sous le foin ; on descend vers le sud
     for k in range(6):
-        z, y = 12 - k, f + 1 + k
-        v.vide(7, y + 1, z, 8, max(y + 3, 0), z) if y + 3 >= 0 else v.vide(7, y + 1, z, 8, y + 3, z)
-        v.boite(7, y, z, 8, y, z, "cobblestone_stairs[facing=north,half=bottom]")
-        v.boite(7, y - 1, z, 8, y - 1, z, PIERRE)
+        z, y = 7 + k, -k
+        v.vide(11, y + 1, z, 12, 3 if k < 3 else y + 3, z)
+        v.boite(11, y, z, 12, y, z, "cobblestone_stairs[facing=north,half=bottom]")
+        v.boite(11, y - 1, z, 12, y - 1, z, PIERRE)
+        for x in (10, 13):
+            v.boite(x, y, z, x, min(0, y + 3), z, PIERRE)
+    for z in range(7, 11):
+        garde(v, 10, 1, z, "e") if v.libre(10, 1, z) else None
+        garde(v, 13, 1, z, "o") if v.libre(13, 1, z) else None
+    v.pose(11, 1, 6, "hay_block[axis=x]")
     # ---- la cave : voûtes basses
     s = Salle(v, 4, 13, 14, 20, f, 3, mur=VOUTE, bas=None, sol="cobblestone", plafond=VOUTE, nom="Cave voûtée")
-    v.vide(7, f + 1, 13, 8, f + 3, 13)
+    v.vide(11, f + 1, 12, 12, f + 3, 12)
+    v.boite(11, f, 12, 12, f, 12, PIERRE)
     for x in (4, 9, 14):                                                         # arcs
         for z in range(13, 21):
             if x == 9:
@@ -309,7 +313,7 @@ def cave_contrebandiers(v, al, o):
     s.a(6, 3, "table_cuisine", "south")
     s.a(6, 2, "chaise_bois", "south")
     s.a(7, 4, "chaise_bois_renversee", "north")
-    s.a(9, 1, "t4_caisse_bois_longue", "south")
+    s.a(1, 1, "t4_caisse_bois_longue", "south")
     s.a(3, 5, "papiers_au_sol", "south")
     s.plafond(6, 4, "d:lampe_suspendue[taille=petit]")
     # faux mur : une bibliothèque-étagère entrouverte vers la réserve d'armes
@@ -351,4 +355,5 @@ def cave_contrebandiers(v, al, o):
         v.boite(21, 2, z, 21, 3, z, "spruce_fence")
         v.boite(24, 2, z, 24, 3, z, "spruce_fence")
     v.boite(20, 4, 3, 25, 4, 8, "d:bardeau_dalle[type=bottom]")
+    oublier(v, 5, 4, 6, 16, 8, 13)
     tapis_herbe(v, al, 1, 1, 25, 23)

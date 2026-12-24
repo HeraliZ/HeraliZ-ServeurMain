@@ -188,6 +188,7 @@ def radio_barre(v, alea, o):
     if d > 2:
         trou_toit(v, X + 36, Z + 8, 4)
     butin(v, (4, 6), 46)
+    moins_t6(v, 2)
 
 
 # ------------------------------------------------------------------------------------------------ la tour
@@ -333,6 +334,7 @@ def radio_tour_logements(v, alea, o):
     if d > 2:
         incendie(v, X, 20, Z + 12, X + 10, 24, Z + 22, .6)
     butin(v, (4, 6), 44)
+    moins_t6(v, 2)
 
 
 # ------------------------------------------------------------------------------------------------ le foyer
@@ -456,3 +458,4 @@ def radio_foyer(v, alea, o):
     if d > 2:
         trou_toit(v, X + 6, Z + 24, 4)
     butin(v, (4, 6), 45)
+    moins_t6(v, 0)

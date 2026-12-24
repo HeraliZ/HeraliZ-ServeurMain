@@ -1,9 +1,9 @@
 """Où se pose chaque gare : bâtiment, coin nord-ouest, quarts de tour ; et les cours à aplanir autour (quai, jardin, place devant)."""
 import math, numpy as np
 # nom de la gare -> bâtiment ; bâtiment -> (longueur, profondeur, ligne du bord du quai, demi-largeur du bâtiment, matière de la place)
-CHOIX={'Bellerive':'gare_grande','Valmont':'gare_bourg_court','Aérodrome':'gare_bourg','Clairval-le-Lac':'gare_lac','Belcourt':'gare_montagne','Marbois':'gare_halte_bois','Radio':'gare_halte_beton','Mirage':'gare_desert','Port-Margot':'gare_fret','Gaz':'gare_fret'}
+CHOIX={'Bellerive':'gare_grande','Valmont':'gare_bourg_court','Aérodrome':'gare_bourg','Clairval-le-Lac':'gare_lac','Belcourt':'neige_gare_montagne','Marbois':'gare_halte_bois','Radio':'gare_halte_beton','Mirage':'gare_desert','Port-Margot':'gare_fret','Gaz':'gare_fret'}
 GRAINE={'Aérodrome':1,'Gaz':1}
-TAILLE={'gare_grande':(176,44,10,42,'pave'),'gare_bourg':(176,26,0,26,'pave'),'gare_bourg_court':(112,26,0,26,'pave'),'gare_lac':(176,26,0,36,'pave'),'gare_montagne':(176,28,0,24,'pave'),'gare_halte_bois':(176,20,0,18,'terre'),'gare_halte_beton':(176,24,0,24,'beton'),'gare_desert':(176,30,0,30,'pave'),'gare_fret':(176,34,10,38,'beton')}
+TAILLE={'gare_grande':(176,44,10,42,'pave'),'gare_bourg':(176,26,0,26,'pave'),'gare_bourg_court':(112,26,0,26,'pave'),'gare_lac':(176,26,0,36,'pave'),'gare_montagne':(176,28,0,24,'pave'),'neige_gare_montagne':(176,28,0,24,'pave'),'gare_halte_bois':(176,20,0,18,'terre'),'gare_halte_beton':(176,24,0,24,'beton'),'gare_desert':(176,30,0,30,'pave'),'gare_fret':(176,34,10,38,'beton')}
 DEVANT=13                                                                # place au-delà du volume, vers la ville
 COURT={'gare_lac':3}                                                     # au bord du lac : une simple terrasse
 def devant(b): return COURT.get(b,DEVANT)

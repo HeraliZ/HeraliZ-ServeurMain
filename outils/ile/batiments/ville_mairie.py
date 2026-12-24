@@ -80,6 +80,23 @@ COMBLE = """
 """
 
 
+ARC = {"a": "l:t4_etagere_archives", "A": "l:t3_etagere_archives_penchee", "b": "l:t3_etagere_archives", "u": "l:t3_etagere_archives_tombee", "K": "l:t4_classeur_ouvert", "k": "l:t3_classeur_ouvert",
+       "w": "l:t3_cartons_eventres", "c": "l:t4_cartons_archives", "v": "papiers_au_sol", "z": "cartons_archives", "y": "cartons_eventres"}
+CAVE = """
+#############
+#z..........#
+#.y.*....*..#
+#+++++++++..#
+#K......k+..#
+#..*...v.+..#
+#w..uu..k++++
+#...uu...++++
+#c.....*.++++
+#aa.AA.bb++++
+#############
+"""
+
+
 @batiment("ville_mairie", "public", (42, 42, 36), niveau=2, zones=("tcherno", "valmont", "clairval"), cave=3,
           note="mairie : hall, état civil, archives, salle du conseil, bureau du maire, combles, campanile à horloge")
 def mairie(v, alea, o):
@@ -87,7 +104,20 @@ def mairie(v, alea, o):
     P, ox, oz = b.P, b.ox, b.oz
     P.update(sol="spruce_planks", porte_int="d:porte_motel")
     y0, y1, y2 = 2, 7, 12
-    r = b.etage(RDC, y0, 4, BUR, dessous=5, bande=P["bas"], cloison="d:enduit_blanc")
+    verte = o.get("salle") == "verte"                                # cave aux archives derrière une porte à carte ; on y descend par la salle des archives
+    rdc = RDC
+    if verte:
+        b.etage("\n".join(" " * 21 + q for q in CAVE.strip("\n").split("\n")), -2, 3, ARC, sol="smooth_stone", mur=P["bas"], dedans="stone_bricks", cloison="stone_bricks", casse=0)
+        for p, q in (("Kkaaaa#", "Kkaa..#"), ("+++d++.uu.v.#", "+++d++.uu...#"), ("+...+..uu.y.#", "+...+..uu...#"), ("+aa..aa.#", "+aa.....#")):
+            rdc = rdc.replace(p, q)
+    r = b.etage(rdc, y0, 4, BUR, dessous=5, bande=P["bas"], cloison="d:enduit_blanc")
+    if verte:
+        v.volee(ox + 31, -1, oz + 2, "south", 4, "stone_brick_stairs", 2, sous="stone_bricks")
+        for z in (2, 3, 4):
+            v.pose(ox + 30, y0 + 1, oz + z, "d:garde_corps[east=true]")
+        for x in (31, 32):
+            v.pose(ox + x, y0 + 1, oz + 1, "d:garde_corps[south=true]")
+        b.carte_verte("Archives de la mairie", (ox + 22, -1, oz + 4, ox + 29, 1, oz + 9), (ox + 25, -1, oz + 3), "north")
     e = b.etage(ETAGE, y1, 4, BUR, bande=P["cadre"], cloison="d:enduit_sable", dedans="d:enduit_sable")
     # sols : damier de marbre dans le hall, carreaux dans les sanitaires
     v.boite(ox + 13, y0, oz + 1, ox + 20, y0, oz + 18, "c:damier_marbre")
