@@ -86,6 +86,7 @@ final class LootSalles {
     * mods-2 §18) : la couleur est donnée à part, Loot ne la devine plus dans le libellé.
     */
    static int declarer(ServerLevel l, SallesMonde.Salle s) {
+      if (!present()) return -1;                                   // 24/12 : lit l'API d'abord ; sinon la première salle créée après un démarrage reste sans loot géré
       Object r = declarerCouleur != null ? appeler(declarerCouleur, l, s.nom, libelle(s), couleur(s), s.min, s.max)
             : appeler(declarer, l, s.nom, libelle(s), s.min, s.max);
       return r instanceof Integer n ? n : -1;
