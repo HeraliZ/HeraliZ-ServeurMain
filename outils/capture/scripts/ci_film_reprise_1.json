@@ -1,0 +1,75 @@
+{
+ "_lisez_moi": [
+  "Film de la nouvelle île (1 sur 1) : labo, avion.",
+  "Écrit par outils/film_ile.py ecrire : changer les plans là-bas, jamais ici."
+ ],
+ "options": {
+  "vue": 8,
+  "largeur": 960,
+  "carte": "carte-ile",
+  "taille": "3200x1800"
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "profil": "qualite"
+  },
+  {
+   "lumiere_douce": true
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "travelling": "labo",
+   "secondes": 6.5,
+   "heure": "12:00",
+   "luminosite": 1,
+   "points": [ [ 1886, 46, 1773 ], [ 1870, 43, 1762 ], [ 1857, 40.4, 1747 ] ],
+   "vers": [ [ 1838, 33, 1724 ] ],
+   "taille": [ 1600, 900 ],
+   "vue": 8,
+   "pose": 240
+  },
+  {
+   "console": "cycle heure 18:00"
+  },
+  {
+   "travelling": "avion",
+   "secondes": 7.5,
+   "heure": "18:00",
+   "points": [ [ -1620.2, 79, 92.6 ], [ -1629.5, 81.3, 81 ], [ -1638, 86, 76 ], [ -1647, 93, 73.6 ], [ -1655, 99, 73.5 ] ],
+   "vers": [ [ -1640, 81, 72 ], [ -1650, 82, 62 ], [ -1660, 81, 50 ], [ -1670, 80, 36 ], [ -1676, 80, 27 ] ],
+   "taille": [ 1600, 900 ],
+   "vue": 8,
+   "pose": 240
+  },
+  {
+   "fin": true
+  }
+ ]
+}

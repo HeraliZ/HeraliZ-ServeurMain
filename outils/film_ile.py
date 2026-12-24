@@ -1,8 +1,9 @@
 """Film de visite de la nouvelle île (24/12, demande du propriétaire) : tourné dans le VRAI jeu par un client automatique, sur les machines de GitHub
 (jeu_essai.py, étape « travelling » de HeraliZ Capture), image par image, puis monté ici avec ffmpeg.
 
-    python outils/film_ile.py ecrire [--parties 5] [--reperage] [plans...]      écrit outils/capture/scripts/ci_film_<n>.json : les plans de PLANS, répartis
-        entre plusieurs machines ; --reperage : six photos par plan au lieu du film (ci_film_reperage_<n>.json, 2 minutes de machine au lieu de 10)
+    python outils/film_ile.py ecrire [--parties 5] [--reperage | --reprise] [plans...]      écrit outils/capture/scripts/ci_film_<n>.json : les plans de PLANS,
+        répartis entre plusieurs machines ; --reperage : six photos par plan au lieu du film (ci_film_reperage_<n>.json, 2 minutes de machine au lieu de 10) ;
+        --reprise : quelques plans à retourner (ci_film_reprise_<n>.json) ; au montage, donner aussi les anciennes parties : le plan le plus récent est pris
     python outils/film_ile.py verifier <carte_ile.zip> [plans...]                la caméra passe-t-elle dans un bloc, ou trop près ? Chaque image de chaque plan,
         dans les vrais blocs de l'île (Release « carte-ile ») ; à refaire à chaque nouvelle île, avant de tourner
     python outils/film_ile.py trajet                                            le chemin calculé ici est-il celui du jeu (Trajet.java) ?
@@ -207,12 +208,12 @@ def comparer_trajet():
 
 
 # ------------------------------------------------------------------------------------------------ scripts du tournage
-def ecrire(parties, reperage, voulus):
+def ecrire(parties, reperage, reprise, voulus):
     plans = [p for p in PLANS if not voulus or p["nom"] in voulus]
     lots = [[] for _ in range(min(parties, len(plans)))]
     for p in sorted(plans, key=lambda p: -p.get("secondes", 8)):      # la partie la moins chargée prend le plan suivant, le plus long d'abord
         min(lots, key=lambda l: sum(q.get("secondes", 8) + 3 for q in l)).append(p)
-    base = "ci_film_reperage_%d.json" if reperage else "ci_film_%d.json"
+    base = "ci_film_reperage_%d.json" if reperage else "ci_film_reprise_%d.json" if reprise else "ci_film_%d.json"
     for f in SCRIPTS.glob(base.replace("%d", "*")):
         if re.fullmatch(base.replace("%d", r"\d+"), f.name):
             f.unlink()
@@ -471,6 +472,7 @@ def main():
     e.add_argument("plans", nargs="*")
     e.add_argument("--parties", type=int, default=5)
     e.add_argument("--reperage", action="store_true")
+    e.add_argument("--reprise", action="store_true")
     v = sp.add_parser("verifier")
     v.add_argument("archive")
     v.add_argument("plans", nargs="*")
@@ -485,7 +487,7 @@ def main():
     m.add_argument("--brouillon", action="store_true", help="petite vidéo vite faite, pour juger l'ordre et les titres")
     a = ap.parse_args()
     if a.quoi == "ecrire":
-        return ecrire(a.parties, a.reperage, a.plans)
+        return ecrire(a.parties, a.reperage, a.reprise, a.plans)
     if a.quoi == "verifier":
         return verifier(a.archive, a.plans)
     if a.quoi == "monter":
