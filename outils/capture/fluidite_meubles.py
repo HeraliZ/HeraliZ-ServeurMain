@@ -48,16 +48,16 @@ class Decor:
         d, a = DROITE[vers], AVANT[vers]
         return [(x + d[0] * i - a[0] * k, y + j, z + d[1] * i - a[1] * k) for j in range(h) for k in range(p) for i in range(l)]
 
-    def meuble(self, x, y, z, nom, vers, niveau=None, piece=None):
-        """Un meuble, ou son conteneur (niveau) ; rien si la place est prise ou s'il sort de la pièce."""
+    def meuble(self, x, y, z, nom, vers, conteneur=None, piece=None):
+        """Un meuble, ou le conteneur au même modèle ; rien si la place est prise ou s'il sort de la pièce."""
         c = self.cases(x, y, z, nom, vers)
         if not (DECORS / (nom + ".json")).exists() or any(q in self.pris for q in c):
             return False
         if piece and any(not (piece[0] <= q[0] <= piece[1] and piece[2] <= q[2] <= piece[3]) for q in c):
             return False
         self.pris.update(c)
-        if niveau:
-            self.bloc(x, y, z, "heraliz_loot:%s_%s[facing=%s]" % (niveau, nom, vers))          # ses autres cases se posent toutes seules
+        if conteneur:
+            self.bloc(x, y, z, "heraliz_loot:%s[facing=%s]" % (conteneur, vers))                # ses autres cases se posent toutes seules
             self.compte["conteneurs"] += 1
         else:
             for n, q in enumerate(c):
@@ -74,65 +74,55 @@ def pieces(d, fouille):
         for cote in (-1, 1):
             x0, x1 = X0 + n * (L + 1) + 1, X0 + n * (L + 1) + L
             z0, z1 = (Z0 - 5 - P, Z0 - 6) if cote < 0 else (Z0 + 6, Z0 + 5 + P)               # intérieur
-            for a in range(0, 1):
-                d.remplir((x0 - 1, SOL, z0 - 1), (x1 + 1, y + H, z1 + 1), "minecraft:white_concrete")
-                d.remplir((x0, SOL, z0), (x1, SOL, z1), "minecraft:%s_planks" % ("spruce", "oak", "dark_oak")[n % 3])
-                d.remplir((x0, y, z0), (x1, y + H - 1, z1), "minecraft:air")
-                f = z1 + 1 if cote < 0 else z0 - 1                                             # façade : porte au milieu, deux fenêtres
-                d.remplir((x0 + 4, y, f), (x0 + 4, y + 1, f), "minecraft:air")
-                for w in (x0 + 1, x0 + 7):
-                    d.remplir((w, y + 1, f), (w + 1, y + 2, f), "minecraft:glass_pane[east=true,west=true]")
+            d.remplir((x0 - 1, SOL, z0 - 1), (x1 + 1, y + H, z1 + 1), "minecraft:white_concrete")
+            d.remplir((x0, SOL, z0), (x1, SOL, z1), "minecraft:%s_planks" % ("spruce", "oak", "dark_oak")[n % 3])
+            d.remplir((x0, y, z0), (x1, y + H - 1, z1), "minecraft:air")
+            f = z1 + 1 if cote < 0 else z0 - 1                                                # façade : porte au milieu, deux fenêtres
+            d.remplir((x0 + 4, y, f), (x0 + 4, y + 1, f), "minecraft:air")
+            for w in (x0 + 1, x0 + 7):
+                d.remplir((w, y + 1, f), (w + 1, y + 2, f), "minecraft:glass_pane[east=true,west=true]")
             boite, vers, dos = (x0, x1, z0, z1), ("south", "north")[cote > 0], ("north", "south")[cote > 0]
             fond, devant = (z0, z1) if cote < 0 else (z1, z0)
             s = 1 if cote < 0 else -1                                                         # du fond vers la rue
             loot = [0]
 
             def mettre(x, dz, nom, face, chance=0.0):
-                niveaux = fouille.get(nom)
-                niv = alea.choice(niveaux) if niveaux and loot[0] < 17 and alea.random() < chance else None
-                if d.meuble(x, y, fond + s * dz, nom, face, niv, boite) and niv:
+                c = alea.choice(fouille[nom]) if nom in fouille and loot[0] < 24 and alea.random() < chance else None
+                if d.meuble(x, y, fond + s * dz, nom, face, c, boite) and c:
                     loot[0] += 1
+
+            def jeter(noms, essais):
+                for nom in noms:
+                    for _ in range(essais):
+                        c = alea.choice(fouille[nom]) if nom in fouille and loot[0] < 24 else None
+                        if d.meuble(alea.randint(x0, x1), y, alea.randint(z0, z1), nom, alea.choice(list(AVANT)), c, boite):
+                            loot[0] += bool(c)
+                            break
             genre = (n * 2 + (cote > 0)) % 4
             if genre == 0:                                                                    # bureaux
                 for x in (x0, x0 + 1, x0 + 3, x0 + 4, x0 + 6, x0 + 8, x0 + 9):
-                    mettre(x, 0, alea.choice(["classeur_metal", "classeur_ouvert"]), vers, 0.8)
+                    mettre(x, 0, alea.choice(["classeur_metal", "classeur_ouvert"]), vers, 1.0)
                 for x in (x0 + 1, x0 + 5):
                     for dz in (3, 5):
-                        mettre(x if cote < 0 else x + 1, dz, alea.choice(["bureau_travail", "bureau_travail", "bureau_metal"]), vers, 0.6)
+                        mettre(x if cote < 0 else x + 1, dz, alea.choice(["bureau_travail", "bureau_travail", "bureau_metal"]), vers, 1.0)
                         mettre(x + 3, dz, alea.choice(["chaise_bureau", "chaise_bureau_renversee"]), dos)
-                for nom in ("cartons_archives", "cartons_eventres", "papiers_au_sol", "papiers_au_sol", "bureau_renverse", "classeur_tombe", "cartons_archives", "cartons_eventres"):
-                    for _ in range(8):
-                        if d.meuble(alea.randint(x0, x1), y, alea.randint(z0, z1), nom, alea.choice(list(AVANT)), "t2" if nom in fouille and loot[0] < 17 else None, boite):
-                            loot[0] += nom in fouille
-                            break
+                jeter(("cartons_archives", "cartons_eventres", "papiers_au_sol", "papiers_au_sol", "bureau_renverse", "classeur_tombe", "cartons_archives", "cartons_eventres"), 8)
             elif genre == 1:                                                                  # archives
                 for dz in (0, 2, 4):
                     for x in (x0, x0 + 2, x0 + 6, x0 + 8):
-                        mettre(x if cote < 0 else x + 1, dz, alea.choice(["etagere_archives", "etagere_archives", "etagere_archives", "etagere_archives_vide", "etagere_archives_penchee"]), vers, 0.9)
-                for nom in ("etagere_archives_tombee", "cartons_archives", "cartons_eventres", "cartons_archives", "papiers_au_sol", "papiers_au_sol", "cartons_eventres"):
-                    for _ in range(12):
-                        if d.meuble(alea.randint(x0, x1), y, alea.randint(z0, z1), nom, alea.choice(list(AVANT)), "t3" if nom in fouille and loot[0] < 17 else None, boite):
-                            loot[0] += nom in fouille
-                            break
+                        mettre(x if cote < 0 else x + 1, dz, alea.choice(["etagere_archives", "etagere_archives", "etagere_archives", "etagere_archives_vide", "etagere_archives_penchee"]), vers, 1.0)
+                jeter(("etagere_archives_tombee", "cartons_archives", "cartons_eventres", "cartons_archives", "papiers_au_sol", "papiers_au_sol", "cartons_eventres"), 12)
             elif genre == 2:                                                                  # serveurs
                 for dz, face in ((0, vers), (3, dos), (4, vers)):
                     for x in range(x0, x1 + 1):
                         if x - x0 in (4, 5):
                             continue
-                        mettre(x, dz, alea.choice(["baie_serveurs", "baie_serveurs", "baie_serveurs_eteinte", "baie_serveurs_ouverte"]), face, 0.9)
-                for nom in ("baie_serveurs_tombee", "cables_au_sol", "cables_au_sol", "bureau_travail", "chaise_bureau", "cartons_eventres", "dalle_plafond_tombee"):
-                    for _ in range(12):
-                        if d.meuble(alea.randint(x0, x1), y, alea.randint(z0, z1), nom, alea.choice(list(AVANT)), "t4" if nom in fouille and loot[0] < 17 else None, boite):
-                            loot[0] += nom in fouille
-                            break
+                        mettre(x, dz, alea.choice(["baie_serveurs", "baie_serveurs", "baie_serveurs_eteinte", "baie_serveurs_ouverte"]), face, 1.0)
+                jeter(("baie_serveurs_tombee", "cables_au_sol", "cables_au_sol", "bureau_travail", "chaise_bureau", "cartons_eventres", "dalle_plafond_tombee"), 12)
             else:                                                                             # réserve en désordre
                 noms = ["cartons_archives", "cartons_eventres", "etagere_archives", "etagere_archives_tombee", "etagere_archives_penchee", "classeur_tombe", "classeur_metal",
                         "bureau_metal", "bureau_renverse", "chaise_bureau_renversee", "papiers_au_sol", "baie_serveurs_tombee"]
-                for _ in range(60):
-                    nom = alea.choice(noms)
-                    niv = alea.choice(fouille[nom]) if nom in fouille and loot[0] < 17 else None
-                    if d.meuble(alea.randint(x0, x1), y, alea.randint(z0, z1), nom, alea.choice(list(AVANT)), niv, boite):
-                        loot[0] += bool(niv)
+                jeter([alea.choice(noms) for _ in range(60)], 1)
             for x in range(x0, x1 + 1):                                                       # plafond
                 for z in range(z0, z1 + 1):
                     if (x + z) % 2 == 0:
@@ -224,7 +214,10 @@ def main():
     a = ap.parse_args()
     donnees = ICI / "donnees/fluidite_meubles.json.gz"
     avant = json.loads(gzip.decompress(donnees.read_bytes())) if donnees.exists() else {}
-    fouille = {k: v["niveaux"] for k, v in json.loads(FOUILLE.read_text(encoding="utf-8")).items()} if FOUILLE.exists() else {}
+    fouille = {}                                                                              # meuble -> ses conteneurs
+    if FOUILLE.exists():
+        for nom, (meuble, _) in json.loads(FOUILLE.read_text(encoding="utf-8"))["conteneurs"].items():
+            fouille.setdefault(meuble, []).append(nom)
     rue = Decor()
     pieces(rue, fouille)
     F = {"rue": rue}
