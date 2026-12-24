@@ -105,6 +105,17 @@ jobs:
           cd "$RACINE/ile"
           . "$RACINE/ville/env.sh"
           export NUMBA_NUM_THREADS=4 FILS=4 NUMBA_CPU_NAME=x86-64-v3 NUMBA_CPU_FEATURES=+avx2,+fma,+bmi,+bmi2,+popcnt,+sse4.2
+          # dossiers des images demandées : ils n'existent pas encore ici
+          python - <<'E'
+          import os, pathlib, re
+          r = os.environ["RACINE"]
+          for w in re.findall(r"[^\s\"';|&<>()]+", os.environ["COMMANDE"]):
+              w = w.replace("${S}", r).replace("$S", r)
+              if "/" in w:
+                  q = pathlib.Path(w if w.startswith("/") else r + "/ile/" + w)
+                  if str(q).startswith(r + "/"):
+                      q.parent.mkdir(parents=True, exist_ok=True)
+          E
           set -o pipefail
           bash -c "$COMMANDE" 2>&1 | tee "$RUNNER_TEMP/journal.txt"
 

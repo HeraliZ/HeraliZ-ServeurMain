@@ -53,6 +53,14 @@ jobs:
       - name: Loot comparé aux blocs écrits
         run: python outils/ile/jeu.py --apres-regions
 
+      # fond de la carte M de cette île (à recopier dans modules/monde/src/client/resources/assets/heraliz_carte/carte/) ; n'arrête jamais la fabrication
+      - name: Fond de la carte M
+        continue-on-error: true
+        timeout-minutes: 15
+        run: |
+          python outils/carte_monde.py outils/ile/sorties/monde --sortie outils/ile/sorties/fond_carte --bordure -2250 -2250 2250 2250 --echelle 4 --niveau-mer 63
+          tar -czf outils/ile/sorties/fond_carte.tar.gz -C outils/ile/sorties/fond_carte . && ls -la outils/ile/sorties/fond_carte.tar.gz
+
       - name: Archive et Release « carte-ile »
         env:
           GH_TOKEN: ${{ github.token }}
@@ -68,6 +76,7 @@ jobs:
           gh release view carte-ile --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1 || gh release create carte-ile --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
             --title "Nouvelle carte (en construction)" --notes "Fabriquée par outils/ile/ (workflow « Nouvelle carte »)."
           gh release upload carte-ile carte_ile.zip pour_le_mod.tar.gz --repo "$GITHUB_REPOSITORY" --clobber
+          test -f fond_carte.tar.gz && gh release upload carte-ile fond_carte.tar.gz --repo "$GITHUB_REPOSITORY" --clobber || true
           echo "Carte de $GITHUB_SHA rangée" >> "$GITHUB_STEP_SUMMARY"; cat avis.txt | head -60 >> "$GITHUB_STEP_SUMMARY"
 
   # Lumière calculée d'avance par un vrai serveur (outils/ile/eclairer.py) : seulement si le message d'envoi contient [lumière]
