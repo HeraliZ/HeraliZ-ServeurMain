@@ -18,8 +18,8 @@
     {"name": "Sampler0"},
     {"name": "Sampler2"},
     {"name": "Sampler3"},
-    {"name": "Sampler4"},
-    {"name": "Sampler6"}
+    {"name": "Sampler6"},
+    {"name": "Sampler7"}
   ],
   "uniforms": [
     {"name": "ModelViewMat", "type": "matrix4x4", "count": 16, "values": [1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0]},
@@ -32,7 +32,6 @@
     {"name": "FogEnd", "type": "float", "count": 1, "values": [1.0]},
     {"name": "FogColor", "type": "float", "count": 4, "values": [0.0, 0.0, 0.0, 0.0]},
     {"name": "FogShape", "type": "int", "count": 1, "values": [0]},
-    {"name": "CamoTime", "type": "float", "count": 1, "values": [0.0]},
     {"name": "CamoUvRect", "type": "float", "count": 4, "values": [0.0, 0.0, 1.0, 1.0]},
     {"name": "CamoRepos", "type": "int", "count": 1, "values": [0]}
   ]

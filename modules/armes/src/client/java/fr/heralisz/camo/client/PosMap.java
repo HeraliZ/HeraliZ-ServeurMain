@@ -11,7 +11,6 @@ import com.tacz.guns.client.model.bedrock.BedrockCube;
 import com.tacz.guns.client.model.bedrock.BedrockCubeBox;
 import com.tacz.guns.client.model.bedrock.BedrockCubePerFace;
 import com.tacz.guns.client.model.bedrock.BedrockPart;
-import fr.heralisz.camo.fx.GunShape;
 import fr.heralisz.camo.knife.KnifeType;
 import net.minecraft.resources.ResourceLocation;
 import org.joml.Vector3f;
@@ -95,6 +94,15 @@ public final class PosMap {
    private static final Pattern FRONT_NAME = Pattern.compile(
       "handguard|hand_guard|^hg$|foregrip|fore_grip|forend|gas|barrel|muzzle|suppress|silenc", Pattern.CASE_INSENSITIVE);
    private static final Pattern OTHER_NAME = Pattern.compile("grip|sight|scope|carry|handle|rail|mount", Pattern.CASE_INSENSITIVE);
+   /** Tube de crosse : une petite pièce sobre quelle que soit sa taille ({@link #frontiere}). */
+   private static final Pattern BUFFER_NAME = Pattern.compile("buffer", Pattern.CASE_INSENSITIVE);
+   /** « left », « right » : une main (un seul cube), sauf une vraie pièce de l'arme (garde-main, bipied). */
+   private static final Pattern COTE_NAME = Pattern.compile("^(left|right)$", Pattern.CASE_INSENSITIVE);
+   /**
+    * Hauteur de l'axe du canon dans le repère d'une arme à feu (celle du M4A1), la même sur toutes les armes (24/12) : un dessin
+    * posé sur la carcasse tombe au même endroit partout. Même valeur dans l'aperçu (prep.py) et camo_gabarit.fsh (rond()).
+    */
+   static final float AXE_CANON = 0.1134F;
    /**
     * Taille de la carte (bornée 256..1024, voir mapSize). Dans une face, la position varie linéairement avec les coordonnées de
     * texture et le filtrage la restitue exactement ; mais au bord d'une face, il mélange les texels de la face voisine sur la
@@ -117,22 +125,13 @@ public final class PosMap {
    public final int glId;
    /** Côté de la carte (texels). */
    public final int size;
-   /** Copie côté processeur de la partie de chaque texel (partie x 255), pour les effets 3D (CamoFx). */
-   private final byte[] parts;
-   /** Coins au repos de chaque quad, retrouvés par leurs coordonnées de texture (effets 3D : calage du repère de l'arme). */
-   private final java.util.Map<Long, float[]> restByUv;
-   /** Silhouette de l'arme au repos (les effets s'y adaptent). */
-   public final GunShape shape;
    /** Position au repos et partie de chaque coin (voir {@link #coder}) ; null pour un sac. */
    @Nullable
    private final int[] repos;
 
-   private PosMap(int glId, int size, byte[] parts, java.util.Map<Long, float[]> restByUv, GunShape shape, @Nullable int[] repos) {
+   private PosMap(int glId, int size, @Nullable int[] repos) {
       this.glId = glId;
       this.size = size;
-      this.parts = parts;
-      this.restByUv = restByUv;
-      this.shape = shape;
       this.repos = repos;
       BY_GL.put(glId, this);
       VRAM.addAndGet(bytes(size));
@@ -160,32 +159,9 @@ public final class PosMap {
       return VRAM.get();
    }
 
-   /**
-    * Quad au repos correspondant au rectangle de texture donné : 4 coins (x, y, z, u, v) puis la partie (21 flottants),
-    * ou null si inconnu.
-    */
-   @Nullable
-   public float[] restFor(float u0, float v0, float u1, float v1) {
-      return this.restByUv.get(uvKey(u0, v0, u1, v1));
-   }
-
-   static long uvKey(float u0, float v0, float u1, float v1) {
-      long k = Math.round(u0 * 65536);
-      k = k * 1_000_003L + Math.round(v0 * 65536);
-      k = k * 1_000_003L + Math.round(u1 * 65536);
-      return k * 1_000_003L + Math.round(v1 * 65536);
-   }
-
    @Nullable
    public static PosMap byGlId(int glId) {
       return BY_GL.get(glId);
-   }
-
-   /** Partie de l'arme sous la coordonnée de texture (u, v) : 1 corps, 0.75 chargeur, 0.5 canon, 0 jamais camouflé. */
-   public float partAt(float u, float v) {
-      int n = this.size;
-      int x = Math.min(n - 1, Math.max(0, (int) (u * n))), y = Math.min(n - 1, Math.max(0, (int) (v * n)));
-      return (this.parts[y * n + x] & 0xFF) / 255F;
    }
 
    /** Libère la carte (une seule fois, même si plusieurs modèles la partagent). */
@@ -199,16 +175,25 @@ public final class PosMap {
 
    /**
     * Un quadrilatère du modèle : 4 sommets (x, y, z, u, v), sa partie (0 = jamais camouflé), la partie qu'il aurait s'il
-    * prenait le camo (pièces lumineuses ternes), son genre (K_NORMAL, K_EXCLU, K_LUMIERE) et le rôle de sa pièce (R_*).
+    * prenait le camo (pièces lumineuses ternes), son genre (K_NORMAL, K_EXCLU, K_LUMIERE), le rôle de sa pièce (R_*) et cette
+    * pièce.
     */
-   record Quad(float[][] v, float part, float alt, byte kind, byte role) {
-      Quad(float[][] v, float part, float alt, byte kind) {
-         this(v, part, alt, kind, R_NONE);
+   record Quad(float[][] v, float part, float alt, byte kind, byte role, Piece piece) {
+      Quad(float[][] v, float part) {
+         this(v, part, part, K_NORMAL, R_NONE, Piece.AUCUNE);
       }
 
-      Quad(float[][] v, float part) {
-         this(v, part, part, K_NORMAL, R_NONE);
+      Quad avec(float part, float alt) {
+         return new Quad(this.v, part, alt, this.kind, this.role, this.piece);
       }
+   }
+
+   /**
+    * Une pièce nommée du modèle (ses cubes tournés, que TaCZ range à part sans nom, en font partie), son groupe (la pièce dont
+    * elle tient sa partie : « barrel » et tout ce qu'elle porte), et s'il est un tube de crosse.
+    */
+   record Piece(int numero, int groupe, boolean tube) {
+      static final Piece AUCUNE = new Piece(-1, -1, false);
    }
 
    /**
@@ -224,6 +209,9 @@ public final class PosMap {
    static final class Releve {
       final List<Quad> quads;
       final List<Vector3f> muzzles;
+      /** Bout du canon (pièce « muzzle_flash », que TaCZ pose sur son axe), ou null. */
+      @Nullable
+      final Vector3f canon;
       @Nullable
       final KnifeType knife;
       /** Côté plancher de la carte (texture déclarée du modèle). */
@@ -231,9 +219,10 @@ public final class PosMap {
       /** Empreinte de la forme : même empreinte, même carte (SHARED). */
       final long cle;
 
-      private Releve(List<Quad> quads, List<Vector3f> muzzles, @Nullable KnifeType knife, int plancher, long cle) {
+      private Releve(List<Quad> quads, List<Vector3f> muzzles, @Nullable Vector3f canon, @Nullable KnifeType knife, int plancher, long cle) {
          this.quads = quads;
          this.muzzles = muzzles;
+         this.canon = canon;
          this.knife = knife;
          this.plancher = plancher;
          this.cle = cle;
@@ -243,21 +232,15 @@ public final class PosMap {
    /** Carte calculée hors du fil de rendu, en attente d'envoi à la carte graphique. */
    static final class Preparee {
       final int n;
-      final byte[] parts;
-      final java.util.Map<Long, float[]> rest;
-      final GunShape shape;
       @Nullable
       final int[] repos;
       /** Texels RGBA en demi-précision, hors du tas Java : libérés à l'envoi, ou si la carte est abandonnée. */
       @Nullable
       private ShortBuffer texels;
 
-      private Preparee(int n, ShortBuffer texels, byte[] parts, java.util.Map<Long, float[]> rest, GunShape shape, @Nullable int[] repos) {
+      private Preparee(int n, ShortBuffer texels, @Nullable int[] repos) {
          this.n = n;
          this.texels = texels;
-         this.parts = parts;
-         this.rest = rest;
-         this.shape = shape;
          this.repos = repos;
       }
 
@@ -277,9 +260,10 @@ public final class PosMap {
    static Releve relever(BedrockModel model, @Nullable KnifeType knife, @Nullable ResourceLocation texture) {
       List<Quad> quads = new ArrayList<>();
       List<Vector3f> muzzles = new ArrayList<>();
+      Parcours parcours = new Parcours(knife, quads, muzzles);
       PoseStack ps = new PoseStack();
       for (BedrockPart root : model.getShouldRender()) {
-         walk(root, ps, BODY, BODY, K_NORMAL, R_NONE, knife, null, quads, muzzles);
+         walk(root, ps, BODY, BODY, K_NORMAL, R_NONE, Piece.AUCUNE, null, parcours);
       }
       if (knife != null && knife.cut > 0) {
          quads = cut(quads, knife);
@@ -294,7 +278,7 @@ public final class PosMap {
       // couteaux : toujours la carte pleine. Les modèles ArkaniaZ déclarent une texture 64² / 128² mais leurs faces ont des UV
       // de fractions de pixel (textures réelles 2048-4096 px) : à 256², la moitié de la surface du Butterfly tombe sur des faces
       // de moins d'un texel -> positions et rôles mélangés entre faces voisines, finitions en taches (régression de la 0.9.9).
-      return new Releve(quads, muzzles, knife, knife != null ? MAX_SIZE : mapSize(model), shapeKey(quads, muzzles, knife));
+      return new Releve(quads, muzzles, knife == null ? parcours.canon : null, knife, knife != null ? MAX_SIZE : mapSize(model), shapeKey(quads, muzzles, knife));
    }
 
    /** Carte déjà envoyée pour cette forme (même géométrie, mêmes UV, même rôle), ou null. */
@@ -305,7 +289,7 @@ public final class PosMap {
 
    /** Calcul de la carte, sur le fil des cartes : rien de Minecraft ni de TaCZ n'y est lu, rien n'est envoyé à la carte graphique. */
    static Preparee preparer(Releve r) {
-      return calculer(r.quads, r.muzzles, r.knife, r.knife != null ? MAX_SIZE : mapSize(r.plancher, r.quads), null, 0, 0, r.knife == null);
+      return calculer(r.quads, r.muzzles, r.canon, r.knife, r.knife != null ? MAX_SIZE : mapSize(r.plancher, r.quads), null, 0, 0, r.knife == null ? Genre.ARME : Genre.COUTEAU);
    }
 
    /** Envoi d'une carte calculée (fil de rendu) ; elle sert ensuite à tous les modèles de même forme. Texels libérés dans tous les cas. */
@@ -319,7 +303,7 @@ public final class PosMap {
       try {
          ShortBuffer t = p.texels;
          if (t == null) throw new IllegalStateException("carte de positions déjà libérée");
-         return new PosMap(upload(t, p.n), p.n, p.parts, p.rest, p.shape, p.repos);
+         return new PosMap(upload(t, p.n), p.n, p.repos);
       } finally {
          p.liberer();
       }
@@ -363,17 +347,88 @@ public final class PosMap {
     * mask (mw x mh, 0 = pas de camo) : le tissu seul reçoit le camo ; boucles, têtes et visages d'animaux gardent leur texture.
     */
    static PosMap bakeQuads(List<Quad> quads, int n, @Nullable byte[] mask, int mw, int mh) {
-      return envoyer(calculer(quads, List.of(), null, n, mask, mw, mh, false));
+      return envoyer(calculer(poserSac(quads, mask, mw, mh), List.of(), null, null, n, mask, mw, mh, Genre.SAC));
    }
+
+   /** Milieu de la carcasse d'un fusil (M4A1) dans le repère de l'arme : posé au milieu du dos d'un sac. */
+   private static final float SAC_X = -0.080F, SAC_Y = 0.075F;
+   /** Largeur du dos d'un sac, en longueurs d'arme : la partie forte d'un dessin (soleil, trou noir, oeil) y tient en entier. */
+   private static final float SAC_LARGEUR = 0.36F;
+   /** Demi-épaisseur d'une carcasse : le dos du sac est le côté gauche de l'arme, l'avant son côté droit. */
+   private static final float SAC_COTE = 0.03F;
+
+   /**
+    * Faces d'un sac dans le repère de l'arme (24/12). Les dessins sont composés pour une arme vue de côté : le dos du sac (z vers
+    * l'extérieur, vu par ceux qui suivent le joueur) prend la place de ce côté, bouche à gauche, le milieu de la carcasse au milieu
+    * du tissu ; textes et chiffres à l'endroit. Un étui de fusil, étroit, porte l'arme debout, bouche en haut. Aperçu : même
+    * calcul, scripts de la refonte des skins (sac.py).
+    */
+   static List<Quad> poserSac(List<Quad> quads, @Nullable byte[] mask, int mw, int mh) {
+      float x0 = Float.MAX_VALUE, x1 = -Float.MAX_VALUE, y0 = Float.MAX_VALUE, y1 = -Float.MAX_VALUE, z1 = -Float.MAX_VALUE;
+      for (int passe = 0; passe < 2 && x0 > x1; passe++) {
+         for (Quad q : quads) {
+            // dos en tissu ; un sac qui n'en a pas : tout le modèle
+            if (passe == 0 && (versLeDos(q.v) <= 0.5F || tissu(q.v, mask, mw, mh) < 0.5F)) continue;
+            for (float[] p : q.v) {
+               x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]);
+               y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]);
+               z1 = Math.max(z1, p[2]);
+            }
+         }
+      }
+      float l = Math.max(x1 - x0, 1e-4F), h = Math.max(y1 - y0, 1e-4F), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+      boolean etui = h > 2.2F * l;
+      float e = etui ? 0.95F / h : SAC_LARGEUR / l;
+      List<Quad> out = new ArrayList<>(quads.size());
+      for (Quad q : quads) {
+         float dos = versLeDos(q.v);
+         float[][] v = new float[4][];
+         for (int k = 0; k < 4; k++) {
+            float[] p = q.v[k];
+            float x = (p[0] - cx) * e, y = (p[1] - cy) * e, z = dos > 0.5F ? SAC_COTE : dos < -0.5F ? -SAC_COTE : SAC_COTE - (z1 - p[2]) * e;
+            v[k] = etui ? new float[] {y, SAC_Y + x, z, p[3], p[4]} : new float[] {SAC_X - x, SAC_Y + y, z, p[3], p[4]};
+         }
+         out.add(new Quad(v, q.part, q.alt, q.kind, q.role, q.piece));
+      }
+      return out;
+   }
+
+   /** 1 : face tournée vers l'extérieur du dos, -1 : vers le joueur, 0 : de côté (z de la normale). */
+   private static float versLeDos(float[][] v) {
+      float ax = v[2][0] - v[0][0], ay = v[2][1] - v[0][1], az = v[2][2] - v[0][2];
+      float bx = v[3][0] - v[1][0], by = v[3][1] - v[1][1], bz = v[3][2] - v[1][2];
+      float nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx;
+      float l = (float) Math.sqrt(nx * nx + ny * ny + nz * nz);
+      return l > 1e-9F ? nz / l : 0;
+   }
+
+   /** Part de la face en tissu (masque), sur 5 x 5 points de sa texture. */
+   private static float tissu(float[][] v, @Nullable byte[] mask, int mw, int mh) {
+      if (mask == null) return 1;
+      float u0 = Float.MAX_VALUE, u1 = -Float.MAX_VALUE, v0 = Float.MAX_VALUE, v1 = -Float.MAX_VALUE;
+      for (float[] p : v) {
+         u0 = Math.min(u0, p[3]); u1 = Math.max(u1, p[3]);
+         v0 = Math.min(v0, p[4]); v1 = Math.max(v1, p[4]);
+      }
+      int n = 0;
+      for (int k = 0; k < 25; k++) {
+         int x = (int) ((u0 + (u1 - u0) * (k % 5 + 0.5F) / 5) * mw), y = (int) ((v0 + (v1 - v0) * (k / 5 + 0.5F) / 5) * mh);
+         if (mask[Math.min(mh - 1, Math.max(0, y)) * mw + Math.min(mw - 1, Math.max(0, x))] != 0) n++;
+      }
+      return n / 25F;
+   }
+
+   /** Ce que la carte représente : une arme à feu (carcasse et canon à repérer), un couteau, ou un sac déjà posé dans le repère. */
+   private enum Genre { ARME, COUTEAU, SAC }
 
    /**
     * Calcul de la carte (aucune lecture de Minecraft ni de TaCZ, aucun appel à la carte graphique : peut tourner sur un autre
     * fil que celui du rendu).
-    * @param gun arme à feu (carcasse à repérer pour le Diamond) ; ni couteau ni sac
+    * @param genre arme à feu, couteau, ou sac (ses faces sont déjà dans le repère : {@link #poserSac})
     */
-   private static Preparee calculer(List<Quad> quads, List<Vector3f> muzzles, @Nullable KnifeType knife, int n, @Nullable byte[] mask, int mw,
-                                    int mh, boolean gun) {
-      // repère de l'arme : axe le plus long = longueur, orienté vers le canon
+   private static Preparee calculer(List<Quad> quads, List<Vector3f> muzzles, @Nullable Vector3f canon, @Nullable KnifeType knife, int n,
+                                    @Nullable byte[] mask, int mw, int mh, Genre genre) {
+      // repère : axe le plus long = longueur, orienté vers le canon (ou la pointe)
       float[] min = {Float.MAX_VALUE, Float.MAX_VALUE, Float.MAX_VALUE};
       float[] max = {-Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE};
       // couteau : repère calé sur la lame seule (le dégradé d'un Fade va de la garde à la pointe)
@@ -396,6 +451,15 @@ public final class PosMap {
       for (int k = 1; k < 3; k++) if (ext[k] > ext[a]) a = k;
       int b = a == 1 ? 0 : 1;
       for (int k = 0; k < 3; k++) if (k != a && ext[k] > ext[b]) b = k;
+      if (genre == Genre.SAC) {
+         a = 0;
+         b = 1;
+      } else if (genre == Genre.ARME) {
+         // toutes les armes de TaCZ pointent vers -z, le haut vers -y : l'axe le plus long se trompait (un Glock et ses longs
+         // chargeurs en réserve, une mitrailleuse et sa boîte de munitions) et le motif sortait couché
+         a = 2;
+         b = 1;
+      }
       int d = 3 - a - b;
       float len = ext[a];
       float sa = 1;
@@ -413,8 +477,17 @@ public final class PosMap {
          sa = m / muzzles.size() >= c[a] ? 1 : -1;
       }
       float sb = b == 1 ? -1 : 1; // dans TaCZ, y descend
-      if (gun) {
+      if (genre == Genre.SAC) {
+         c = new float[3];
+         len = sb = 1;
+      } else if (genre == Genre.ARME) {
+         if (canon != null) {
+            // hauteur et milieu calés sur l'axe du canon : le même repère pour toutes les armes
+            c[b] = canon.get(b) + AXE_CANON * len;
+            c[d] = canon.get(d);
+         }
          quads = carcasseParDefaut(quads, a, b, c, ext, len, sa, sb);
+         quads = frontiere(quads, a, b, c, len, sa, sb);
       }
 
       float[] px = new float[n * n * 4];
@@ -475,62 +548,33 @@ public final class PosMap {
             }
          }
       }
-      byte[] parts = new byte[n * n];
-      for (int i = 0; i < n * n; i++) parts[i] = (byte) Math.round(clamp01(px[i * 4 + 3]) * 255);
       // id de face (1..ID_MAX) : deux faces qui se touchent sur la carte n'ont jamais le même (coloriage glouton)
       int[] id = colorier(owner, n, quads.size());
       for (int i = 0; i < n * n; i++) {
          int o = owner[i];
          px[i * 4 + 3] = clamp01(px[i * 4 + 3]) + 2F * (o < 0 ? 1 : id[o]);
       }
-      // positions au repos de chaque quad (même repère que la carte) : calage des effets 3D, silhouette de l'arme
-      java.util.Map<Long, float[]> rest = new java.util.HashMap<>();
-      float[] restArr = new float[quads.size() * 12];
-      float[] partArr = new float[quads.size()];
-      int qi = 0;
-      for (Quad q : quads) {
-         float[] rec = new float[21];
-         float u0 = Float.MAX_VALUE, v0 = Float.MAX_VALUE, u1 = -Float.MAX_VALUE, v1 = -Float.MAX_VALUE;
-         for (int k = 0; k < 4; k++) {
-            float[] vx = q.v[k];
-            float rx = sa * (vx[a] - c[a]) / len, ry = sb * (vx[b] - c[b]) / len, rz = (vx[d] - c[d]) / len;
-            rec[k * 5] = rx;
-            rec[k * 5 + 1] = ry;
-            rec[k * 5 + 2] = rz;
-            rec[k * 5 + 3] = vx[3];
-            rec[k * 5 + 4] = vx[4];
-            restArr[qi * 12 + k * 3] = rx;
-            restArr[qi * 12 + k * 3 + 1] = ry;
-            restArr[qi * 12 + k * 3 + 2] = rz;
-            u0 = Math.min(u0, vx[3]); u1 = Math.max(u1, vx[3]);
-            v0 = Math.min(v0, vx[4]); v1 = Math.max(v1, vx[4]);
-         }
-         rec[20] = q.part;
-         partArr[qi++] = q.part;
-         rest.putIfAbsent(uvKey(u0, v0, u1, v1), rec);
-      }
-      GunShape shape = GunShape.build(restArr, partArr, qi);
       // texels en demi-précision (format de la texture, RGBA16F) : moitié moins à envoyer qu'en GL_FLOAT, conversion faite ici
       ShortBuffer texels = MemoryUtil.memAllocShort(px.length);
       for (int i = 0; i < px.length; i++) texels.put(i, demi(px[i]));
-      return new Preparee(n, texels, parts, rest, shape, gun || knife != null ? coder(restArr, partArr) : null);
+      return new Preparee(n, texels, genre != Genre.SAC ? coder(quads, a, b, d, c, len, sa, sb) : null);
    }
 
    /**
-    * Par coin : x et y au repos (16 bits chacun, de -1 à 1), puis z (16 bits) et la partie (8 bits). Lu par camo_gabarit.vsh
-    * (outils/generer_camos.py) : couleur r, g = x ; b, a = y ; surcouche x = z, y = partie.
+    * Par coin de chaque face, dans l'ordre du modèle : x et y au repos (16 bits chacun, de -1 à 1), puis z (16 bits) et la partie
+    * (8 bits). Lu par camo_gabarit.vsh (outils/generer_camos.py) : couleur r, g = x ; b, a = y ; surcouche x = z, y = partie.
     */
-   private static int[] coder(float[] rest, float[] part) {
-      int[] c = new int[part.length * 8];
-      for (int q = 0; q < part.length; q++) {
-         int p = Math.round(clamp01(part[q]) * 255.0F) << 16;
-         for (int k = 0; k < 4; k++) {
-            int o = q * 12 + k * 3;
-            c[q * 8 + k * 2] = seize(rest[o]) | seize(rest[o + 1]) << 16;
-            c[q * 8 + k * 2 + 1] = seize(rest[o + 2]) | p;
+   private static int[] coder(List<Quad> quads, int a, int b, int d, float[] c, float len, float sa, float sb) {
+      int[] r = new int[quads.size() * 8];
+      int o = 0;
+      for (Quad q : quads) {
+         int p = Math.round(clamp01(q.part) * 255.0F) << 16;
+         for (float[] vx : q.v) {
+            r[o++] = seize(sa * (vx[a] - c[a]) / len) | seize(sb * (vx[b] - c[b]) / len) << 16;
+            r[o++] = seize((vx[d] - c[d]) / len) | p;
          }
       }
-      return c;
+      return r;
    }
 
    private static int seize(float v) {
@@ -667,7 +711,7 @@ public final class PosMap {
             float t = (c / q.v.length - lo[a]) / Math.max(hi[a] - lo[a], 1e-6F);
             if (tip < 0) t = 1 - t;
             if (t < knife.cut) {
-               out.add(new Quad(q.v, KnifeType.Part.GRIP.code));
+               out.add(q.avec(KnifeType.Part.GRIP.code, KnifeType.Part.GRIP.code));
                continue;
             }
          }
@@ -676,9 +720,34 @@ public final class PosMap {
       return out;
    }
 
+   /** Ce qu'un parcours du modèle relève ({@link #walk}). */
+   private static final class Parcours {
+      @Nullable
+      final KnifeType knife;
+      final List<Quad> quads;
+      final List<Vector3f> muzzles;
+      @Nullable
+      Vector3f canon;
+      int pieces;
+
+      Parcours(@Nullable KnifeType knife, List<Quad> quads, List<Vector3f> muzzles) {
+         this.knife = knife;
+         this.quads = quads;
+         this.muzzles = muzzles;
+      }
+   }
+
+   private static int cubes(BedrockPart part) {
+      int n = part.cubes.size();
+      for (BedrockPart enfant : part.children) n += cubes(enfant);
+      return n;
+   }
+
    /** Parcourt les pièces dans leur pose de repos (rotations initiales), sans dépendre de l'animation en cours. */
    private static void walk(BedrockPart part, PoseStack ps, float parentPart, float parentAlt, byte parentKind, byte parentRole,
-                            @Nullable KnifeType knife, @Nullable Vector3f anchor, List<Quad> out, List<Vector3f> muzzles) {
+                            Piece parent, @Nullable Vector3f anchor, Parcours p) {
+      KnifeType knife = p.knife;
+      List<Quad> out = p.quads;
       ps.pushPose();
       ps.translate(part.x / 16.0F, part.y / 16.0F, part.z / 16.0F);
       if (part.getInitRotZ() != 0) ps.mulPose(Axis.ZP.rotation(part.getInitRotZ()));
@@ -690,7 +759,7 @@ public final class PosMap {
       byte role = knife == null ? roleOf(parentRole, name) : R_NONE;
       KnifeType.Part kp = knife == null ? null : knife.partOf(name);
       boolean lum = ILLUM.matcher(name).find() || (knife == null && part.illuminated);
-      if (cls != NONE && EXCLUDE.matcher(name).find()) {
+      if (cls != NONE && EXCLUDE.matcher(name).find() && !(COTE_NAME.matcher(name).matches() && cubes(part) > 4)) {
          cls = alt = NONE;
          kind = K_EXCLU;
       } else if (cls != NONE && lum) {
@@ -714,9 +783,16 @@ public final class PosMap {
       } else {
          cls = classe(cls, name);
       }
+      Piece piece = parent;
+      if (!name.isEmpty()) {
+         int numero = p.pieces++;
+         piece = cls != parentPart ? new Piece(numero, numero, BUFFER_NAME.matcher(name).find()) : new Piece(numero, parent.groupe, parent.tube);
+      }
       if (name.toLowerCase().contains("muzzle")) {
          Vector4f o = new Vector4f(0, 0, 0, 1).mul(ps.last().pose());
-         muzzles.add(new Vector3f(o.x, o.y, o.z));
+         Vector3f bout = new Vector3f(o.x, o.y, o.z);
+         p.muzzles.add(bout);
+         if (p.canon == null && name.equals("muzzle_flash")) p.canon = bout;
       }
       if (knife != null && knife.inlayWidth > 0 && cls == KnifeType.Part.HANDLE.code) {
          // Butterfly : les plaques fines des manches restent en métal sombre, les formes en relief au milieu forment l'insert lisse
@@ -730,13 +806,13 @@ public final class PosMap {
                   if (new Vector3f(w.x, w.y, w.z).distance(anchor) < knife.pivotRadius / 16F) code = KnifeType.Part.PIN.code;
                }
             }
-            cube.compile(ps.last(), new Recorder(out, code, code, K_NORMAL, R_NONE), 0, 0, 1, 1, 1, 1);
+            cube.compile(ps.last(), new Recorder(out, code, code, K_NORMAL, R_NONE, piece), 0, 0, 1, 1, 1, 1);
          }
       } else {
-         part.compile(ps.last(), new Recorder(out, cls, alt, kind, role), 0, 0, 1, 1, 1, 1);
+         part.compile(ps.last(), new Recorder(out, cls, alt, kind, role, piece), 0, 0, 1, 1, 1, 1);
       }
       for (BedrockPart child : part.children) {
-         walk(child, ps, cls, alt, kind, role, knife, anchor, out, muzzles);
+         walk(child, ps, cls, alt, kind, role, piece, anchor, p);
       }
       ps.popPose();
    }
@@ -795,7 +871,7 @@ public final class PosMap {
          List<Quad> corps = new ArrayList<>(quads.size());
          for (Quad q : quads) {
             corps.add(q.part == RECEIVER || q.alt == RECEIVER
-               ? new Quad(q.v, q.part == RECEIVER ? BODY : q.part, q.alt == RECEIVER ? BODY : q.alt, q.kind, q.role) : q);
+               ? q.avec(q.part == RECEIVER ? BODY : q.part, q.alt == RECEIVER ? BODY : q.alt) : q);
          }
          quads = corps;
       }
@@ -849,11 +925,115 @@ public final class PosMap {
             }
             float dedans = (Math.min(qx1, front) - Math.max(qx0, rear)) / Math.max(qx1 - qx0, 1e-6F);
             if (dedans >= 0.6F && cy >= y0 && cy <= y1) {
-               out.add(new Quad(q.v, RECEIVER, q.alt == BODY ? RECEIVER : q.alt, q.kind, q.role));
+               out.add(q.avec(RECEIVER, q.alt == BODY ? RECEIVER : q.alt));
                continue;
             }
          }
          out.add(q);
+      }
+      return out;
+   }
+
+   /** Surface et place d'une pièce ou d'un groupe de pièces dans le repère de l'arme. */
+   private static final class Etendue {
+      double aire;
+      float x0 = Float.MAX_VALUE, x1 = -Float.MAX_VALUE, y0 = Float.MAX_VALUE, y1 = -Float.MAX_VALUE;
+
+      void ajouter(Quad q, double s, int a, int b, float[] c, float len, float sa, float sb) {
+         this.aire += s;
+         for (float[] vx : q.v) {
+            float x = sa * (vx[a] - c[a]) / len, y = sb * (vx[b] - c[b]) / len;
+            this.x0 = Math.min(this.x0, x);
+            this.x1 = Math.max(this.x1, x);
+            this.y0 = Math.min(this.y0, y);
+            this.y1 = Math.max(this.y1, y);
+         }
+      }
+   }
+
+   private static long cle(int numero, float part) {
+      return (long) numero << 32 | Float.floatToIntBits(part);
+   }
+
+   /**
+    * Seconde matière d'un skin (canon, poignée, petites pièces : camo_gabarit.fsh, seconde()), 24/12 : corrige ce que les noms
+    * seuls classent mal, d'après la place et la taille des pièces, pour qu'aucune arme ne devienne presque toute noire :
+    * <ul>
+    *    <li>une « petite pièce » de la taille d'une glissière ou d'un garde-main (nommée bolt, ring...) est du corps, sauf le
+    *    tube de crosse ;</li>
+    *    <li>une « poignée » plus longue que haute est la carcasse d'un pistolet (Glock, Desert Eagle) ou une garniture ;</li>
+    *    <li>un « canon » à l'arrière et sous l'axe est la poignée (revolver), plus épais qu'un canon il est un garde-main ;</li>
+    *    <li>un modèle sans canon nommé (« boneNN ») : à l'avant, tout ce qui ne dépasse pas l'épaisseur d'un canon en est un.</li>
+    * </ul>
+    * Surfaces : part de l'arme sans ses chargeurs. Même règle dans l'aperçu (outils/apercu_camos/prep.py, frontiere).
+    */
+   static List<Quad> frontiere(List<Quad> quads, int a, int b, float[] c, float len, float sa, float sb) {
+      java.util.Map<Long, Etendue> groupes = new java.util.HashMap<>(), pieces = new java.util.HashMap<>();
+      double tout = 0;
+      for (Quad q : quads) {
+         if (q.part == NONE || q.part == MAGAZINE) continue;
+         double s = aire(q.v);
+         tout += s;
+         groupes.computeIfAbsent(cle(q.piece.groupe, q.part), k -> new Etendue()).ajouter(q, s, a, b, c, len, sa, sb);
+         pieces.computeIfAbsent(cle(q.piece.numero, q.part), k -> new Etendue()).ajouter(q, s, a, b, c, len, sa, sb);
+      }
+      // canons dont l'essentiel est plus épais qu'un canon : il n'y reste de sobre que ce qui est sur l'axe
+      java.util.Map<Integer, Double> epais = new java.util.HashMap<>();
+      for (Quad q : quads) {
+         if (q.part != BARREL_PART) continue;
+         Etendue m = pieces.get(cle(q.piece.numero, BARREL_PART));
+         if (m.y1 - m.y0 > 0.085F) epais.merge(q.piece.groupe, aire(q.v), Double::sum);
+      }
+      epais.entrySet().removeIf(e -> e.getValue() <= 0.4 * groupes.get(cle(e.getKey(), BARREL_PART)).aire);
+      List<Quad> out = new ArrayList<>(quads.size());
+      double canon = 0;
+      for (Quad q : quads) {
+         float part = q.part;
+         if (part == ACCENT) {
+            if (groupes.get(cle(q.piece.groupe, part)).aire > 0.09 * tout && !q.piece.tube) part = BODY;
+         } else if (part == GRIP) {
+            Etendue m = groupes.get(cle(q.piece.groupe, part));
+            if (m.aire > 0.12 * tout && m.x1 - m.x0 > m.y1 - m.y0) part = BODY;
+         } else if (part == BARREL_PART) {
+            Etendue m = pieces.get(cle(q.piece.numero, part));
+            float h = m.y1 - m.y0;
+            if (m.x1 < 0 && m.y0 + m.y1 < 2 * (AXE_CANON - 0.05F)) part = GRIP;
+            else if (m.aire > 0.03 * tout && h > 0.085F) part = BODY;
+            else if (epais.containsKey(q.piece.groupe) && (h > 0.05F || Math.abs(m.y0 + m.y1 - 2 * AXE_CANON) > 0.05F)) part = BODY;
+            else canon += aire(q.v);
+         }
+         out.add(part == q.part ? q : q.avec(part, q.alt == q.part ? part : q.alt));
+      }
+      return canon < 0.02 * tout ? canonSansNom(out, a, b, c, len, sa, sb) : out;
+   }
+
+   /** Voir {@link #frontiere} : silhouette par tranches de 1/64 de longueur, de la bouche vers l'arrière, tant qu'elle reste mince. */
+   private static List<Quad> canonSansNom(List<Quad> quads, int a, int b, float[] c, float len, float sa, float sb) {
+      float[] bas = new float[64], haut = new float[64];
+      java.util.Arrays.fill(bas, Float.MAX_VALUE);
+      java.util.Arrays.fill(haut, -Float.MAX_VALUE);
+      Etendue[] places = new Etendue[quads.size()];
+      for (int i = 0; i < places.length; i++) {
+         Etendue m = places[i] = new Etendue();
+         m.ajouter(quads.get(i), 0, a, b, c, len, sa, sb);
+         if (quads.get(i).part == NONE) continue;
+         for (int k = Math.max(0, (int) ((m.x0 + 0.5F) * 64 + 0.01F)); k <= Math.min(63, (int) ((m.x1 + 0.5F) * 64 - 0.01F)); k++) {
+            bas[k] = Math.min(bas[k], m.y0);
+            haut[k] = Math.max(haut[k], m.y1);
+         }
+      }
+      int k = 64;
+      while (k > 32 && (haut[k - 1] < bas[k - 1] || haut[k - 1] - bas[k - 1] < 0.062F)) k--;
+      float debut = k / 64F - 0.5F;
+      if (debut >= 0.46F) return quads;
+      List<Quad> out = new ArrayList<>(quads.size());
+      for (int i = 0; i < places.length; i++) {
+         Quad q = quads.get(i);
+         Etendue m = places[i];
+         // face surtout dans cette zone, ou tube mince qui y entre
+         boolean canon = (q.part == BODY || q.part == RECEIVER || q.part == MAGAZINE) && m.x1 > debut + 0.004F
+            && (m.x1 - Math.max(m.x0, debut) >= 0.5F * (m.x1 - m.x0) || m.y1 - m.y0 < 0.045F);
+         out.add(canon ? q.avec(BARREL_PART, q.alt == q.part ? BARREL_PART : q.alt) : q);
       }
       return out;
    }
@@ -876,7 +1056,7 @@ public final class PosMap {
             umin = Math.min(umin, vx[3]); umax = Math.max(umax, vx[3]);
             vmin = Math.min(vmin, vx[4]); vmax = Math.max(vmax, vx[4]);
          }
-         out.add(tex.vive(umin, vmin, umax, vmax) ? q : new Quad(q.v, q.alt, q.alt, K_NORMAL, q.role));
+         out.add(tex.vive(umin, vmin, umax, vmax) ? q : new Quad(q.v, q.alt, q.alt, K_NORMAL, q.role, q.piece));
       }
       return out;
    }
@@ -1002,22 +1182,28 @@ public final class PosMap {
       private final List<Quad> out;
       private final float part, alt;
       private final byte kind, role;
+      private final Piece piece;
       private final float[][] cur = new float[4][];
       private int k;
 
-      Recorder(List<Quad> out, float part, float alt, byte kind, byte role) {
+      Recorder(List<Quad> out, float part, float alt, byte kind, byte role, Piece piece) {
          this.out = out;
          this.part = part;
          this.alt = alt;
          this.kind = kind;
          this.role = role;
+         this.piece = piece;
       }
 
       @Override
       public void vertex(float x, float y, float z, float r, float g, float b, float a, float u, float v, int overlay, int light, float nx, float ny, float nz) {
          this.cur[this.k++] = new float[]{x, y, z, u, v};
          if (this.k == 4) {
-            this.out.add(new Quad(this.cur.clone(), this.part, this.alt, this.kind, this.role));
+            // face absente du modèle (TaCZ lui donne la coordonnée de texture 0, 0) : jamais dessinée, elle ne compte dans aucune mesure
+            boolean absente = true;
+            for (float[] c : this.cur) absente &= c[3] == 0 && c[4] == 0;
+            this.out.add(absente ? new Quad(this.cur.clone(), NONE, NONE, this.kind, this.role, this.piece)
+               : new Quad(this.cur.clone(), this.part, this.alt, this.kind, this.role, this.piece));
             this.k = 0;
          }
       }

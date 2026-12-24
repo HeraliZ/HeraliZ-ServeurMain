@@ -1,9 +1,15 @@
 package fr.heralisz.camo.client;
 
 import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.platform.TextureUtil;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.logging.LogUtils;
+import fr.heralisz.camo.HeraliszCamo;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
+import net.minecraft.util.profiling.ProfilerFiller;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL12;
 import org.lwjgl.opengl.GL30;
@@ -11,6 +17,8 @@ import org.lwjgl.system.MemoryUtil;
 import org.slf4j.Logger;
 
 import javax.annotation.Nullable;
+import java.io.IOException;
+import java.io.InputStream;
 import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
 
@@ -23,6 +31,10 @@ import java.nio.IntBuffer;
  * Tant qu'elles ne sont pas prêtes (une seconde environ, pendant la connexion), les skins s'affichent sans effet, comme quand
  * leur programme n'est pas encore fabriqué ({@link CamoShaders#get}). Gardées jusqu'à la fermeture du jeu : rien à refaire à
  * une reconnexion ni à un rechargement des ressources.
+ * <p>
+ * Une quatrième, la planche de dessins ({@link #PLANCHE} : plumes, maillons, fleurs, pochoirs... rangés en distance à leur
+ * bord), est une image du mod (5 Mo sur la carte graphique) : lue au chargement des ressources ({@link Planche}), relue à
+ * chaque rechargement. Seuls les programmes qui la lisent (« Sampler7 ») l'attendent ; sans elle, leurs skins restent sans effet.
  */
 final class TexturesPartagees {
    private static final Logger LOG = LogUtils.getLogger();
@@ -32,6 +44,11 @@ final class TexturesPartagees {
    @Nullable
    private static volatile Calcul calcul;
    private static volatile boolean demande, echec;
+   /** Planche de dessins : 1024 x 1024, 16 cases de 256 par canal (faite par modules/armes/outils/dessins_skins/planche.py). */
+   private static final ResourceLocation PLANCHE = new ResourceLocation(HeraliszCamo.MODID, "textures/decor/dessins.png");
+   /** Ses réductions s'arrêtent là : à 8 texels par case, au-delà les cases voisines se mélangeraient. */
+   private static final int PLANCHE_NIVEAUX = 5;
+   private static int planche;
 
    /** Résultat du calcul : deux textures de couleurs sur 10 bits et les niveaux du décor (du net au flou). */
    private record Calcul(float[] nuages, float[] cellules, float[][] decor, long ms) {
@@ -87,11 +104,51 @@ final class TexturesPartagees {
       return true;
    }
 
-   /** Pose les trois textures pour le programme d'un skin : Sampler4 nuages, Sampler5 cellules, Sampler6 décor. */
+   /** Pose les textures pour le programme d'un skin : Sampler4 nuages, Sampler5 cellules, Sampler6 décor, Sampler7 dessins. */
    static void poser() {
       RenderSystem.setShaderTexture(4, nuages);
       RenderSystem.setShaderTexture(5, cellules);
       RenderSystem.setShaderTexture(6, decor);
+      RenderSystem.setShaderTexture(7, planche);
+   }
+
+   /** Vrai si la planche de dessins est sur la carte graphique (fil du rendu). */
+   static boolean planchePrete() {
+      return planche != 0;
+   }
+
+   /**
+    * Lecture de la planche de dessins au chargement des ressources (démarrage du jeu, F3+T, packs) : l'image se lit à part, le
+    * fil du rendu ne fait que l'envoyer. Absente ou illisible : une erreur au journal, et la planche d'avant reste s'il y en a une.
+    */
+   static final class Planche extends SimplePreparableReloadListener<NativeImage> {
+      @Override
+      @Nullable
+      protected NativeImage prepare(ResourceManager rm, ProfilerFiller profil) {
+         try (InputStream in = rm.open(PLANCHE)) {
+            return NativeImage.read(in);
+         } catch (IOException | RuntimeException ex) {
+            LOG.error("[Camos] planche de dessins des skins illisible ({}) : les skins qui s'en servent restent sans effet", PLANCHE, ex);
+            return null;
+         }
+      }
+
+      @Override
+      protected void apply(@Nullable NativeImage image, ResourceManager rm, ProfilerFiller profil) {
+         if (image == null) {
+            return;
+         }
+         int avant = GlStateManager._getInteger(GL11.GL_TEXTURE_BINDING_2D);
+         try (image) {
+            if (planche == 0) planche = TextureUtil.generateTextureId();
+            TextureUtil.prepareImage(NativeImage.InternalGlFormat.RGBA, planche, PLANCHE_NIVEAUX, image.getWidth(), image.getHeight());
+            // lissée, avec ses réductions, bords tenus
+            image.upload(0, 0, 0, 0, 0, image.getWidth(), image.getHeight(), true, true, true, false);
+            GL30.glGenerateMipmap(GL11.GL_TEXTURE_2D);
+         } finally {
+            GlStateManager._bindTexture(avant);
+         }
+      }
    }
 
    private static int nouvelle(int bord, int niveauMax) {

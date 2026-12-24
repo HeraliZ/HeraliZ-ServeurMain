@@ -33,8 +33,7 @@ import java.util.List;
  *    <li>Un cube tourné est chez TaCZ une pièce sans nom, à un seul cube et immobile (265 par arme) : sa rotation est
  *    faite ici, dans les sommets de la pièce qui le porte.</li>
  *    <li>Les faces sans surface (faces vides des gunpacks, tranches des cubes plats) ne sont pas gardées : elles ne se
- *    dessinent pas. Sauf pour les skins à effet 3D et les armes à autocollants (complet) : la silhouette de l'arme et les
- *    faces qu'un cube cache se mesurent aussi sur elles.</li>
+ *    dessinent pas. Sauf pour les armes à autocollants (complet) : les faces qu'un cube cache se mesurent aussi sur elles.</li>
  *    <li>Les pièces sans aucun sommet ni rendu à appeler dans leur descendance sont laissées de côté (sauf complet : un
  *    autocollant se repère au premier os de son nom, même vide).</li>
  * </ul>
@@ -168,7 +167,7 @@ final class Maillage {
       return f;
    }
 
-   /** @param complet garde aussi les faces sans surface, à leur place (relevé des effets 3D : CamoFx ; autocollants : DecorRender) */
+   /** @param complet garde aussi les faces sans surface, à leur place (autocollants : DecorRender) */
    static Maillage construire(BedrockModel modele, boolean complet) {
       Constructeur c = new Constructeur(modele, complet);
       for (BedrockPart racine : modele.getShouldRender()) c.piece(racine, -1);

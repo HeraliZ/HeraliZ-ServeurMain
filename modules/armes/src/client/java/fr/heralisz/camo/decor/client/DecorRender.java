@@ -34,7 +34,7 @@ import java.util.WeakHashMap;
 /**
  * Rendu de la personnalisation des armes (stickers, StatTrack), pour toute arme TaCZ, skinnée ou non.
  * <p>Pendant que TaCZ dessine l'arme (BedrockGunModelMixin : début, BedrockPartMixin : chaque pièce), on relève la matrice de
- * chaque pièce et ses cubes ; quand le modèle est fini (BedrockModelFxMixin, fin du rendu, le lot de l'arme est déjà envoyé)
+ * chaque pièce et ses cubes ; quand le modèle est fini (BedrockModelRenduMixin, fin du rendu, le lot de l'arme est déjà envoyé)
  * on dessine par-dessus :
  * <ul>
  * <li>stickers : de vrais décalques, projetés sur les faces des cubes de la pièce (ils épousent les arêtes) ;</li>

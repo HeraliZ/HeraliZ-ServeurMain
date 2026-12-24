@@ -26,6 +26,11 @@ Exemples pris dans les gunpacks du dépôt (`serveur/tacz/`) :
 
 Le dossier des armes préparées ne va pas dans Git (gros fichiers refaits à la demande).
 
+Repère d'une arme (`cam` dans le fichier préparé, `P` dans les dessins) : x vers la bouche (la longueur vaut 1), y vers le haut,
+l'axe du canon toujours à y = 0.1134 (`AXE_CANON`, comme `PosMap`). `prep.py` corrige aussi, comme `PosMap.frontiere`, le partage
+entre le dessin et la seconde matière (canon, poignée, petites pièces) d'après la place et la taille des pièces : si l'une des
+règles change, changer l'autre (comparées face par face sur les 120 armes le 24/12 : aucune différence).
+
 `prep.py` reproduit aussi le repérage de la **carcasse** du mod (`PosMap.RECEIVER`, partie 0.94 : pavé de diamants du
 Diamond) : pièces nommées upper / lower / receiver / body / frame / slide…, sinon la zone entre la crosse et le
 garde-main autour du haut du chargeur. Si l'une des deux règles change, changer l'autre (elles sont comparées pièce par
@@ -58,6 +63,7 @@ python3 rendre.py travaux.json
 - `"defines": ["APERCU_GIVRE"]` sur une passe du Givre Vivant (camo 99) : cycle gel / dégel de 12 s piloté par `temps`
   (dans le jeu, l'état vient de l'arme : uniforme `CamoEtat`) ; sans lui, `"etat": [1, 1]` sur le rendu montre l'arme givrée ;
 - couteaux par paliers : `"programme": 122` en plus du numéro du skin (`camo`), comme `KnifeFinish.programme()` ;
+- `"uv_rect"` : rectangle de la texture dans l'atlas (sac ; `CamoUvRect`) ;
 - `"sommets": [[texte, remplacement], ...]` sur une passe : morceaux de `camo.vsh` remplacés, pour une autre lumière
   (`outils/video_vitrine/video.py`).
 
@@ -70,5 +76,5 @@ pip install moderngl
 python3 verif_glsl.py
 ```
 
-Compile tous les programmes (camos `camo_<id>` et effets 3D des skins `fx_<id>`) avec un vrai compilateur OpenGL de
-bureau (Mesa) en `#version 150`, comme le jeu. À lancer après chaque `python3 ../generer_camos.py`.
+Compile tous les programmes (`camo_<id>`) avec un vrai compilateur OpenGL de bureau (Mesa) en `#version 150`, comme le jeu.
+À lancer après chaque `python3 ../generer_camos.py`.

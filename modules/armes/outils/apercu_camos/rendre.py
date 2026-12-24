@@ -23,6 +23,8 @@ ICI = Path(__file__).resolve().parent
 ARMES = ICI.parents[1]
 CORE = ARMES / "dessins" / "heralisz_camo" / "shaders" / "core"
 CALCUL = ARMES / "src" / "client" / "java" / "fr" / "heralisz" / "camo" / "client" / "CalculTextures.java"
+# planche de dessins des skins (Sampler7) : l'image livrée avec le mod
+PLANCHE = ARMES / "src" / "client" / "resources" / "assets" / "heralisz_camo" / "textures" / "decor" / "dessins.png"
 sys.path.insert(0, str(ICI))
 from verif_glsl import pretraiter, sommets_de  # noqa: E402
 
@@ -118,6 +120,17 @@ class Apercu:
             x.write(np.fromfile(d / ("decor_%d.f32" % l), np.float32).tobytes(), level=l)
         x.repeat_x = x.repeat_y = False
         out[6] = x
+        # planche de dessins : comme TexturesPartagees.Planche (réductions jusqu'à 8 texels par case, bords tenus) ; absente : rien de dessiné
+        if PLANCHE.exists():
+            im = Image.open(PLANCHE).convert("RGBA")
+            # sur 16 bits : llvmpipe lisse une image de 8 bits au 1/256 près, une vraie carte graphique bien plus finement
+            x = c.texture(im.size, 4, (np.asarray(im).astype(np.uint16) * 257).tobytes(), dtype="nu2")
+            x.build_mipmaps(0, 5)
+        else:
+            print("[apercu] pas de planche de dessins (%s) : les skins qui la lisent sont rendus sans leurs dessins" % PLANCHE.name)
+            x = c.texture((4, 4), 4, bytes(64))
+        x.repeat_x = x.repeat_y = False
+        out[7] = x
         for x in out.values():
             x.filter = (moderngl.LINEAR_MIPMAP_LINEAR, moderngl.LINEAR)
         return out
@@ -184,7 +197,7 @@ class Apercu:
         l0, l1 = iv.T @ np.array([0.2, 1.0, -0.7]), iv.T @ np.array([-0.2, 1.0, 0.7])
         val = {"ModelViewMat": np.eye(4), "ProjMat": proj, "IViewRotMat": iv, "ColorModulator": (1, 1, 1, 1), "FogStart": 1e6, "FogEnd": 2e6,
                "FogColor": (0, 0, 0, 0), "FogShape": 0, "Light0_Direction": tuple(l0), "Light1_Direction": tuple(l1), "CamoId": camo,
-               "CamoTime": float(o.get("temps", 0)), "CamoUvRect": (0, 0, 1, 1), "CamoEtat": tuple(o.get("etat", (0, 1))), "CamoRepos": 1}
+               "CamoTime": float(o.get("temps", 0)), "CamoUvRect": tuple(o.get("uv_rect", (0, 0, 1, 1))), "CamoEtat": tuple(o.get("etat", (0, 1))), "CamoRepos": 1}
         for k, z in val.items():
             if k in p:
                 if isinstance(z, np.ndarray):

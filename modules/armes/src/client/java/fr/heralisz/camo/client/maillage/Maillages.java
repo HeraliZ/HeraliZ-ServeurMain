@@ -12,7 +12,6 @@ import com.tacz.guns.client.model.IFunctionalRenderer;
 import com.tacz.guns.client.model.bedrock.BedrockModel;
 import com.tacz.guns.client.model.bedrock.BedrockPart;
 import fr.heralisz.camo.HeraliszCamo;
-import fr.heralisz.camo.client.CamoFx;
 import fr.heralisz.camo.client.CamoRenderType;
 import fr.heralisz.camo.client.CamoShaders;
 import fr.heralisz.camo.client.PosMap;
@@ -55,11 +54,10 @@ import java.util.function.Function;
  * pose des pièces nommées, puis le placement des sommets : par le processeur, en une boucle ({@link EnvoiProcesseur}, mêmes
  * appels à la carte graphique qu'avant), ou par la carte graphique ({@link EnvoiCarte}), selon le réglage ({@link Duel}).
  * <p>
- * Branché dans BedrockModel.render (BedrockModelFxMixin) et BedrockAttachmentModel.renderTempPart, à la place exacte du dessin
- * de TaCZ : même ordre, même programme, même état. L'effet 3D d'un skin (CamoFx) relève ici ce qu'il lui faut, juste après le
- * dessin ({@link #copier}, {@link #centres}), et les autocollants la pose de ses pièces ({@link #relever}). Ce qui lit les
- * sommets au passage garde le chemin d'origine : icônes photographiées (IconesArmes), cartes de positions des skins (PosMap),
- * arme ouverte à l'écran de personnalisation (DecorPick).
+ * Branché dans BedrockModel.render (BedrockModelRenduMixin) et BedrockAttachmentModel.renderTempPart, à la place exacte du
+ * dessin de TaCZ : même ordre, même programme, même état. Les autocollants relèvent ici la pose de ses pièces ({@link #relever}).
+ * Ce qui lit les sommets au passage garde le chemin d'origine : icônes photographiées (IconesArmes), cartes de positions des
+ * skins (PosMap), arme ouverte à l'écran de personnalisation (DecorPick).
  * <p>
  * Un modèle est mis à plat en fond à son premier dessin (l'image n'attend jamais, TaCZ dessine en attendant) et oublié quand
  * il n'a pas servi depuis 5 minutes ou que TaCZ l'a rechargé. Interrupteurs, pour revenir au dessin de TaCZ sans nouvelle
@@ -95,7 +93,7 @@ public final class Maillages {
    public static final class Suivi {
       @Nullable
       private volatile Maillage maillage;
-      /** Le même avec toutes ses faces, si l'arme porte un skin à effet 3D ou des autocollants (voir {@link Maillage#construire}). */
+      /** Le même avec toutes ses faces, si l'arme porte des autocollants (voir {@link Maillage#construire}). */
       @Nullable
       private volatile Maillage complet;
       private boolean completDemande;
@@ -137,7 +135,7 @@ public final class Maillages {
 
    @Nullable
    private static Suivi enCours;
-   /** Maillage dessiné : celui du modèle, ou le complet pour un skin à effet 3D ou des autocollants. */
+   /** Maillage dessiné : celui du modèle, ou le complet pour des autocollants. */
    private static Maillage choisi;
    /** Un modèle est en train d'être dessiné : un autre qui serait dessiné au milieu passe par TaCZ. */
    private static boolean occupe;
@@ -213,7 +211,6 @@ public final class Maillages {
             source.endBatch(type);
             return;
          }
-         CamoFx.relever();
       }
       occupe = false;
    }
@@ -323,56 +320,6 @@ public final class Maillages {
       }
    }
 
-   // ------------------------------------------------------------------ relevé du modèle qui vient d'être dessiné (CamoFx.relever)
-
-   static Maillage choisi() {
-      return choisi;
-   }
-
-   /** Faces des pièces visibles, sans surface comprises (maillage complet). */
-   public static int faces() {
-      return nbSommets / 4;
-   }
-
-   /** Même signature : même modèle, mêmes pièces visibles, donc mêmes faces dans le même ordre. */
-   public static long signature() {
-      long h = 0xcbf29ce484222325L ^ System.identityHashCode(choisi) ^ ((long) nbVisibles << 40);
-      for (int k = 0; k < nbVisibles; k++) h = (h ^ visibles[k]) * 0x100000001B3L;
-      return h;
-   }
-
-   /** Premier coin dessiné. */
-   public static void premier(float[] p) {
-      long a = EnvoiCarte.pose(visibles[0]);
-      int v = choisi.debuts[visibles[0]] / 4 * Maillage.PAR_FACE + 7;
-      float[] f = choisi.plat;
-      for (int l = 0; l < 3; l++, a += 16) {
-         p[l] = MemoryUtil.memGetFloat(a) * f[v] + MemoryUtil.memGetFloat(a + 4) * f[v + 1] + MemoryUtil.memGetFloat(a + 8) * f[v + 2] + MemoryUtil.memGetFloat(a + 12);
-      }
-   }
-
-   /** Voir {@link EnvoiProcesseur#copier}. */
-   public static void copier(float[] vues, float[] uv, float[] normales) {
-      EnvoiProcesseur.copier(choisi, visibles, nbVisibles, vues, uv, normales);
-   }
-
-   /** Où retrouver ces faces (numéros croissants, dans l'ordre du dessin) aux images suivantes : pour {@link #centres}. */
-   public static int[] reperer(int[] numeros) {
-      int[] r = new int[numeros.length * 2];
-      int k = 0, avant = 0;
-      for (int i = 0; i < numeros.length; i++) {
-         while (numeros[i] >= avant + choisi.nombres[visibles[k]] / 4) avant += choisi.nombres[visibles[k++]] / 4;
-         r[i * 2] = visibles[k];
-         r[i * 2 + 1] = (choisi.debuts[visibles[k]] / 4 + numeros[i] - avant) * Maillage.PAR_FACE;
-      }
-      return r;
-   }
-
-   /** Centre de ces faces à cette image. */
-   public static void centres(int[] reperes, float[] vues) {
-      EnvoiProcesseur.centres(choisi, reperes, vues);
-   }
-
    /** Modèle prêt pour ce rendu, ou null : TaCZ le dessine (réglage, pas encore mis à plat, trop petit, abandonné...). */
    @Nullable
    private static Suivi pret(BedrockModel modele, RenderType type, ItemDisplayContext ctx) {
@@ -385,7 +332,7 @@ public final class Maillages {
       if (s.abandonne) {
          return null;
       }
-      Maillage m = orne || CamoFx.effet(type) ? complet(s, modele) : s.maillage;
+      Maillage m = orne ? complet(s, modele) : s.maillage;
       if (m == null || m.nbSommets < SOMMETS_MIN || orne && !m.ornable) {
          return null;
       }

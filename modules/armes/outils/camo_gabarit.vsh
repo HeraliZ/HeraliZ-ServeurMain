@@ -39,7 +39,8 @@ flat out vec3 lumiere;
 // part de brouillard
 flat out float brouillard;
 flat out vec3 viewNormal;
-// 1 : texture de l'arme (ou du sac dans l'atlas), 0 : autre texture du même modèle, jamais camouflée
+// 1 : texture de l'arme, 0.6 : celle du sac (dans l'atlas ; le grain de sa toile est atténué sous un skin), 0 : autre texture du même modèle,
+// jamais camouflée
 flat out float dedans;
 // écart des lectures du relief, en coordonnées de texture
 flat out vec2 pasRelief;
@@ -798,7 +799,7 @@ void main() {
     texCoord0 = UV0;
     vec2 r = (UV0 - CamoUvRect.xy) / CamoUvRect.zw;
     texelCarte = r * vec2(textureSize(Sampler3, 0));
-    dedans = r.x > -0.001 && r.y > -0.001 && r.x < 1.001 && r.y < 1.001 ? 1.0 : 0.0;
+    dedans = r.x > -0.001 && r.y > -0.001 && r.x < 1.001 && r.y < 1.001 ? (CamoUvRect.z < 0.999 ? 0.6 : 1.0) : 0.0;
     pasRelief = 1.6 / vec2(textureSize(Sampler0, 0));
     // rendu en quads (CamoRenderType : VertexFormat.Mode.QUADS) : 4 sommets à la suite par face, dans l'ordre du tour
     int coin = gl_VertexID & 3;

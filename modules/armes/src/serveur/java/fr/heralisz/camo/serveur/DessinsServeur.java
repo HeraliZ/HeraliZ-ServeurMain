@@ -31,7 +31,7 @@ import java.util.stream.Stream;
 
 /**
  * Dessins des skins protégés, étape 1 (21/11, docs/SKINS_PROTEGES.md) : le serveur a sa copie des sources des programmes
- * des skins (camos, effets 3D, finitions des couteaux), mise dans son jar par la fabrication ({@link DessinsCopie#DOSSIER}).
+ * des skins (camos, finitions des couteaux), mise dans son jar par la fabrication ({@link DessinsCopie#DOSSIER}).
  * Lue et compressée une seule fois, au premier démarrage ; envoyée à chaque joueur à sa connexion (les mêmes octets pour
  * tous, en un ou quelques paquets). Par défaut le jeu n'en fait rien : il dessine avec les dessins de son jar.
  * {@code /camos dessins} (staff) demande au jeu de ce joueur de refaire ses programmes depuis la copie reçue (essai de

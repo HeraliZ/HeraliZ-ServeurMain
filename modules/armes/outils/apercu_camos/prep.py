@@ -37,6 +37,10 @@ STOCK_NAME = re.compile(r'stock|butt', re.I)
 FRONT_NAME = re.compile(r'handguard|hand_guard|^hg$|foregrip|fore_grip|forend|gas|barrel|muzzle|suppress|silenc', re.I)
 OTHER_NAME = re.compile(r'grip|sight|scope|carry|handle|rail|mount', re.I)
 R_NONE, R_STOCK, R_FRONT, R_OTHER = 0, 1, 2, 3
+# hauteur de l'axe du canon dans le repère de l'arme (celle du M4A1) : la même sur toutes les armes, comme PosMap.AXE_CANON
+AXE_CANON = 0.1134
+BUFFER_NAME = re.compile(r'buffer', re.I)
+COTE_NAME = re.compile(r'^(left|right)$', re.I)
 
 
 def role_de(parent, name):
@@ -129,6 +133,8 @@ def face_quads(x, y, z, w, h, d, delta, tw, th, faces):
             continue
         u1, vv1 = f['uv']
         size = f.get('uv_size', [0, 0])
+        if not (u1 or vv1 or size[0] or size[1]):
+            continue            # comme une face absente : jamais dessinée (PosMap.Recorder)
         u2, vv2 = u1 + size[0], vv1 + size[1]
         uv = [(u2 / tw, vv1 / th), (u1 / tw, vv1 / th), (u1 / tw, vv2 / th), (u2 / tw, vv2 / th)]
         out.append([list(verts[i]) + list(uv[i]) for i in range(4)])
@@ -149,6 +155,75 @@ def classe(cls, name):
     if cls == RECEIVER and not RECEIVER_NAME.match(name) and NOT_RECEIVER.search(name):
         return BODY      # petite pièce rapportée sur la carcasse (détente, sûreté, vis, rail...) : pas de diamants
     return cls
+
+
+def frontiere(quads, noms, norm, aire):
+    """Seconde matière (canon, poignée, petites pièces : camo_gabarit.fsh, seconde()) : corrige ce que les noms seuls classent mal, d'après la place
+    et la taille des pièces, comme PosMap.frontiere. Une pièce = un os du modèle ; un groupe = la pièce qui a donné sa partie et tout ce qu'elle
+    porte. Surfaces : part de l'arme sans ses chargeurs."""
+    def mesure(cle):
+        r = {}
+        for q in quads:
+            if q[1] in (NONE, MAGAZINE):
+                continue
+            k = cle(q)
+            m = r.setdefault(k, [0.0, 9.0, -9.0, 9.0, -9.0])
+            m[0] += aire(q[0])
+            for p in q[0]:
+                x, y = norm(p)
+                m[1], m[2], m[3], m[4] = min(m[1], x), max(m[2], x), min(m[3], y), max(m[4], y)
+        return r
+    tout = sum(aire(q[0]) for q in quads if q[1] not in (NONE, MAGAZINE))
+    groupes, pieces = mesure(lambda q: (q[5], q[1])), mesure(lambda q: (q[4], q[1]))
+    # canons dont l'essentiel est plus épais qu'un canon (garde-main, bouclier) : il n'y reste de sobre que ce qui est sur l'axe
+    epais = {}
+    for q in quads:
+        if q[1] == BARREL_PART and pieces[(q[4], BARREL_PART)][4] - pieces[(q[4], BARREL_PART)][3] > 0.085:
+            epais[q[5]] = epais.get(q[5], 0.0) + aire(q[0])
+    epais = {g for g, s in epais.items() if s > 0.4 * groupes[(g, BARREL_PART)][0]}
+    out = []
+    for q in quads:
+        cls = q[1]
+        if cls == ACCENT:
+            # « petite pièce » de la taille d'une glissière ou d'un garde-main (nommée bolt, ring...) : du corps ; le tube de crosse reste sobre
+            m = groupes[(q[5], cls)]
+            if m[0] > 0.09 * tout and not BUFFER_NAME.search(noms[q[5]]):
+                cls = BODY
+        elif cls == GRIP:
+            # « poignée » plus longue que haute : c'est la carcasse d'un pistolet (Glock, Desert Eagle) ou une garniture
+            m = groupes[(q[5], cls)]
+            if m[0] > 0.12 * tout and m[2] - m[1] > m[4] - m[3]:
+                cls = BODY
+        elif cls == BARREL_PART:
+            m = pieces[(q[4], cls)]
+            if m[2] < 0 and m[3] + m[4] < 2 * (AXE_CANON - 0.05):
+                cls = GRIP                              # à l'arrière et sous l'axe : la poignée
+            elif m[0] > 0.03 * tout and m[4] - m[3] > 0.085:
+                cls = BODY                              # plus épais qu'un canon : garde-main, bouclier
+            elif q[5] in epais and (m[4] - m[3] > 0.05 or abs(m[3] + m[4] - 2 * AXE_CANON) > 0.05):
+                cls = BODY
+        out.append((q[0], cls) + tuple(q[2:]))
+    # canon sans nom (modèles en « boneNN ») : à l'avant, tout ce qui ne dépasse pas l'épaisseur d'un canon autour de son axe
+    if sum(aire(q[0]) for q in out if q[1] == BARREL_PART) < 0.02 * tout:
+        bas, haut = [9.0] * 64, [-9.0] * 64             # silhouette par tranches de 1/64 de longueur
+        for q in out:
+            if q[1] == NONE:
+                continue
+            xs, ys = [norm(p)[0] for p in q[0]], [norm(p)[1] for p in q[0]]
+            for k in range(max(0, int((min(xs) + 0.5) * 64 + 0.01)), min(63, int((max(xs) + 0.5) * 64 - 0.01)) + 1):
+                bas[k], haut[k] = min(bas[k], min(ys)), max(haut[k], max(ys))
+        k = 64
+        while k > 32 and (haut[k - 1] < bas[k - 1] or haut[k - 1] - bas[k - 1] < 0.062):
+            k -= 1
+        debut = k / 64 - 0.5
+        if debut < 0.46:
+            for i, q in enumerate(out):
+                if q[1] in (BODY, RECEIVER, MAGAZINE):
+                    xs, ys = [norm(p)[0] for p in q[0]], [norm(p)[1] for p in q[0]]
+                    # face surtout dans cette zone, ou tube mince qui y entre
+                    if max(xs) > debut + 0.004 and (max(xs) - max(min(xs), debut) >= 0.5 * (max(xs) - min(xs)) or max(ys) - min(ys) < 0.045):
+                        out[i] = (q[0], BARREL_PART) + tuple(q[2:])
+    return out
 
 
 def main():
@@ -172,11 +247,22 @@ def main():
             children.setdefault(b['parent'], []).append(b)
         else:
             roots.append(b)
-    quads = []      # (4 sommets x,y,z,u,v), partie, visible, rôle
+    quads = []      # (4 sommets x,y,z,u,v), partie, visible, rôle, pièce, groupe
     muzzles = []
+    canon = []      # bout du canon (« muzzle_flash », que TaCZ pose sur son axe)
+    noms = []       # nom de chaque pièce (son numéro : son rang dans le parcours)
 
-    def walk(b, parent_m, cls, hidden, role):
+    def cubes(b):
+        return len(b.get('cubes') or []) + sum(cubes(c) for c in children.get(b['name'], []))
+
+    def exclue(b):
+        # « left » et « right » : une main (un cube), sauf une vraie pièce de l'arme (garde-main, bipied)
+        return EXCLUDE.search(b['name']) and not (COTE_NAME.match(b['name']) and cubes(b) > 4)
+
+    def walk(b, parent_m, cls, hidden, role, groupe):
         name = b['name']
+        piece = len(noms)
+        noms.append(name)
         piv = b.get('pivot', [0, 0, 0])
         if b.get('parent'):
             pp = by_name[b['parent']].get('pivot', [0, 0, 0])
@@ -185,14 +271,19 @@ def main():
             pos = (piv[0], 24 - piv[1], piv[2])
         r = [math.radians(a) for a in b.get('rotation', [0, 0, 0])]
         m = part_matrix(parent_m, pos, r)
-        if cls != NONE and (EXCLUDE.search(name) or ILLUM.search(name)):
+        avant = cls
+        if cls != NONE and (exclue(b) or ILLUM.search(name)):
             cls = NONE
         else:
             cls = classe(cls, name)
+        if cls != avant:
+            groupe = piece          # groupe : la pièce qui a donné sa partie, et tout ce qu'elle porte
         hidden = hidden or bool(HIDDEN.search(name)) or (sans_adaptateurs and name.lower() == 'attachment_adapter')
         role = role_de(role, name)
         if 'muzzle' in name.lower():
             muzzles.append(apply(m, [0, 0, 0]))
+        if name == 'muzzle_flash':
+            canon.append(apply(m, [0, 0, 0]))
         for c in b.get('cubes', []) or []:
             mirror = c.get('mirror', b.get('mirror', False))
             size = c['size']
@@ -213,17 +304,17 @@ def main():
                 qs = box_quads(uv[0], uv[1], o[0], o[1], o[2], size[0], size[1], size[2], inflate, mirror, tw, th)
             for q in qs:
                 pts = [apply(cm, v[:3]) + v[3:] for v in q]
-                quads.append((pts, cls, not hidden, role))
+                quads.append((pts, cls, not hidden, role, piece, groupe))
         for ch in children.get(name, []):
-            walk(ch, m, cls, hidden, role)
+            walk(ch, m, cls, hidden, role, groupe)
 
     ident = [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]]
     for r in roots:
-        walk(r, ident, BODY, False, R_NONE)
+        walk(r, ident, BODY, False, R_NONE, -1)
     # repère de l'arme (PosMap.build) : axe le plus long = longueur, orienté vers le canon
     mn = [1e9] * 3
     mx = [-1e9] * 3
-    for pts, cls, vis, role in quads:
+    for pts, cls, vis, role, piece, groupe in quads:
         if cls == NONE:
             continue
         for p in pts:
@@ -232,18 +323,18 @@ def main():
                 mx[k] = max(mx[k], p[k])
     c = [(mn[k] + mx[k]) / 2 for k in range(3)]
     ext = [max(mx[k] - mn[k], 1e-4) for k in range(3)]
-    a = max(range(3), key=lambda k: ext[k])
-    b = 0 if a == 1 else 1
-    for k in range(3):
-        if k != a and ext[k] > ext[b]:
-            b = k
-    d = 3 - a - b
+    # toutes les armes de TaCZ pointent vers -z, le haut vers -y (l'axe le plus long se trompait : un Glock et ses longs chargeurs en réserve)
+    a, b, d = 2, 1, 0
     ln = ext[a]
     sa = 1
     if muzzles:
         mm = sum(m[a] for m in muzzles) / len(muzzles)
         sa = 1 if mm >= c[a] else -1
-    sb = -1 if b == 1 else 1
+    sb = -1
+    # hauteur et milieu calés sur l'axe du canon : un dessin tombe au même endroit de la carcasse sur toutes les armes
+    if canon:
+        c[b] = canon[0][b] + AXE_CANON * ln
+        c[d] = canon[0][d]
 
     def norm(p):
         return (sa * (p[a] - c[a]) / ln, sb * (p[b] - c[b]) / ln)
@@ -254,27 +345,27 @@ def main():
         e2 = [pts[3][k] - pts[0][k] for k in range(3)]
         cr = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]]
         return math.sqrt(sum(x * x for x in cr))
-    a_rec = sum(aire(pts) for pts, cls, vis, role in quads if cls == RECEIVER)
-    a_tout = sum(aire(pts) for pts, cls, vis, role in quads if cls != NONE)
+    a_rec = sum(aire(pts) for pts, cls, vis, role, piece, groupe in quads if cls == RECEIVER)
+    a_tout = sum(aire(pts) for pts, cls, vis, role, piece, groupe in quads if cls != NONE)
     if a_rec > 0.45 * a_tout and ext[b] / ext[a] < 0.5:
-        quads = [(pts, BODY if cls == RECEIVER else cls, vis, role) for pts, cls, vis, role in quads]
+        quads = [(pts, BODY if cls == RECEIVER else cls, vis, role, piece, groupe) for pts, cls, vis, role, piece, groupe in quads]
     # carcasse sans nom : zone entre l'avant de la crosse et l'arrière du garde-main, autour du haut du chargeur
     if not any(q[1] == RECEIVER for q in quads):
-        mag = [norm(p) for pts, cls, vis, role in quads if cls == MAGAZINE for p in pts]
+        mag = [norm(p) for pts, cls, vis, role, piece, groupe in quads if cls == MAGAZINE for p in pts]
         if mag:
             mx0, mx1 = min(x for x, y in mag), max(x for x, y in mag)
             my1 = max(y for x, y in mag)
             w, mxc = mx1 - mx0, (mx0 + mx1) / 2
-            arr = [max(norm(p)[0] for p in pts) for pts, cls, vis, role in quads if role == R_STOCK and cls != NONE]
+            arr = [max(norm(p)[0] for p in pts) for pts, cls, vis, role, piece, groupe in quads if role == R_STOCK and cls != NONE]
             arr = [x for x in arr if x < mxc]
             rear = max(arr) if arr else mx0 - 1.3 * w - 0.03
-            av = [min(norm(p)[0] for p in pts) for pts, cls, vis, role in quads if role == R_FRONT and cls != NONE]
+            av = [min(norm(p)[0] for p in pts) for pts, cls, vis, role, piece, groupe in quads if role == R_FRONT and cls != NONE]
             av = [x for x in av if x > mxc]
             front = min(min(av), mx1 + 0.03 + 0.5 * w) if av else mx1 + 0.03 + 0.25 * w
             y0, y1 = my1 - 0.075, my1 + 0.075
         else:
             rear, front, y0, y1 = -0.12, 0.08, -0.05, 0.08
-        for i, (pts, cls, vis, role) in enumerate(quads):
+        for i, (pts, cls, vis, role, piece, groupe) in enumerate(quads):
             if cls != BODY or role != R_NONE:
                 continue
             xs = [norm(p)[0] for p in pts]
@@ -282,9 +373,10 @@ def main():
             qx0, qx1 = min(xs), max(xs)
             dedans = (min(qx1, front) - max(qx0, rear)) / max(qx1 - qx0, 1e-6)
             if dedans >= 0.6 and y0 <= cy <= y1:
-                quads[i] = (pts, RECEIVER, vis, role)
+                quads[i] = (pts, RECEIVER, vis, role, piece, groupe)
+    quads = frontiere(quads, noms, norm, aire)
     pos, nrm, uvs, cam, parts = [], [], [], [], []
-    for pts, cls, vis, role in quads:
+    for pts, cls, vis, role, piece, groupe in quads:
         if not vis:
             continue
         # deux triangles ; rendu : (-x, -y, z) comme le rendu des entités (y vers le haut)

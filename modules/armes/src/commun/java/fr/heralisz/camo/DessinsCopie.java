@@ -22,7 +22,7 @@ import java.util.zip.InflaterInputStream;
 
 /**
  * Copie des dessins des skins que le serveur envoie aux joueurs (21/11, docs/SKINS_PROTEGES.md, étape 1) : les sources des
- * programmes des camos, des effets 3D et des finitions des couteaux, mises dans les jars -serveur et -complet sous
+ * programmes des camos et des finitions des couteaux, mises dans les jars -serveur et -complet sous
  * {@value #DOSSIER} par la fabrication (modules/armes/build.gradle). Format commun aux deux côtés : les fichiers
  * (« espace:chemin » → octets) dans l'ordre du tri, compressés (Deflate), découpés en morceaux de {@value #TAILLE_PARTIE}
  * octets au plus (un paquet du serveur vers un joueur ne doit pas dépasser 1 Mo). L'empreinte (SHA-256 des noms et des

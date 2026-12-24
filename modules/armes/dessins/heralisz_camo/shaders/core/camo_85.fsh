@@ -3,6 +3,7 @@
 uniform sampler2D Sampler0;
 uniform sampler2D Sampler3;
 uniform sampler2D Sampler4;
+uniform sampler2D Sampler5;
 uniform sampler2D Sampler6;
 uniform vec4 FogColor;
 uniform int CamoRepos;
@@ -108,27 +109,27 @@ void axesArme(out vec3 u, out vec3 v) {
 vec2 cotesPixels() {
     return inversesqrt(QX * QX + QY * QY + 1e-20);
 }
-vec3 h3(vec2 p) {
-    vec3 q = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
-    q += dot(q, q.yxz + 33.33);
-    return fract((q.xxy + q.yzz) * q.zyx);
-}
-vec3 h3(vec3 p) {
-    p = fract(p * vec3(0.1031, 0.1030, 0.0973));
-    p += dot(p, p.yxz + 33.33);
-    return fract((p.xxy + p.yxx) * p.zyx);
+vec3 chanfrein(float w, float force, out float ar) {
+    vec2 g = cotesPixels() * (PX * (0.707 / w));
+    vec2 t = clamp(1.0 - (0.5 - abs(quadUV)) * g, 0.0, 1.0) * clamp(g * 0.7 - 1.0, 0.0, 1.0);
+    t *= clamp(1.6 - PX * (1.5 / w), 0.0, 1.0);
+    ar = max(t.x, t.y);
+    vec2 s = t * t * quadUV * (2.0 * force);
+    vec3 a = dFdx(viewPos) * QY.y - dFdy(viewPos) * QX.y;
+    a *= inversesqrt(dot(a, a) + 1e-37);
+    return (VN + a * s.x + cross(VN, a) * s.y) * inversesqrt(1.0 + dot(s, s));
 }
 vec2 biais(vec3 q) {
     return q.xy + q.z * vec2(0.62, 0.83);
 }
-vec3 nua(vec2 q) {
-    return texture(Sampler4, q * 0.125).rgb;
-}
-vec3 nua(vec3 q) {
-    return nua(biais(q));
-}
 vec3 nuad(vec3 q) {
     return textureLod(Sampler4, biais(q) * 0.125, 3.0).rgb;
+}
+vec3 cel(vec2 q) {
+    return texture(Sampler5, q * 0.125).rgb;
+}
+vec3 cel(vec3 q) {
+    return cel(biais(q));
 }
 vec3 hexc(int h) {
     return vec3(float((h >> 16) & 255), float((h >> 8) & 255), float(h & 255)) / 255.0;
@@ -139,13 +140,20 @@ float lum3(vec3 c) {
 float sat(float x) {
     return clamp(x, 0.0, 1.0);
 }
-vec3 ramp6(float t, vec3 a, vec3 b, vec3 c, vec3 d, vec3 e, vec3 f) {
-    t *= 5.0;
-    return a + (b - a) * sat(t) + (c - b) * sat(t - 1.0) + (d - c) * sat(t - 2.0) + (e - d) * sat(t - 3.0) + (f - e) * sat(t - 4.0);
+vec3 ramp4(float t, vec3 a, vec3 b, vec3 c, vec3 d) {
+    t *= 3.0;
+    return a + (b - a) * sat(t) + (c - b) * sat(t - 1.0) + (d - c) * sat(t - 2.0);
+}
+vec3 ramp5(float t, vec3 a, vec3 b, vec3 c, vec3 d, vec3 e) {
+    t *= 4.0;
+    return a + (b - a) * sat(t) + (c - b) * sat(t - 1.0) + (d - c) * sat(t - 2.0) + (e - d) * sat(t - 3.0);
 }
 vec3 ton(vec3 c) {
     float m = max(max(c.r, c.g), c.b);
     return c * (1.0 + 0.10 * m) / (1.0 + 0.36 * m) * 1.12;
+}
+float pres(float w) {
+    return sat(w / PX * 0.5 - 1.0);
 }
 vec3 refl(vec3 n) {
     return IViewRotMat * reflect(OEIL, n);
@@ -163,6 +171,9 @@ float regard(vec3 n) {
 float reliefMetal(float k) {
     float d = RELIEF - 1.0;
     return 1.0 + k * d * smoothstep(0.2, 0.42, abs(d)) * (d < 0.0 ? 1.0 : 0.35);
+}
+vec3 feu(float x) {
+    return ramp5(x, hexc(0x2a0300), hexc(0xb01c00), hexc(0xff5a08), hexc(0xffb52a), hexc(0xfff3c8));
 }
 float reliefTexture(vec3 base) {
     vec2 a = texCoord0 + pasRelief, b = texCoord0 - pasRelief;
@@ -189,49 +200,67 @@ void reliefPoignee() {
     VN = normalize(VN + u * s.x + cross(VN, u) * s.y);
     OMBRE = 1.0 - 0.38 * k * sat(1.0 - bosse * 2.5);
 }
-vec2 repereMotif() {
-    axesFace();
-    vec3 u, v;
-    axesArme(u, v);
-    float s = dot(v, vec3(0.13, 1.0, 0.41)) < 0.0 ? -1.0 : 1.0;
-    TV *= s;
-    return vec2(dot(P, u), dot(P, v) * s);
+vec3 bombe(vec3 p, float k) {
+    vec3 v = vec3(p.x * 0.16, abs(p.y + 0.03) - 0.100, p.z * 3.0) * k;
+    return v / (1.0 + 0.75 * abs(v.y));
 }
-vec2 cuvette(vec2 q, out float h) {
-    vec2 b = floor(q - 0.5);
-    vec3 m = vec3(9.0);
-    float dm = 9.0;
-    for (int k = 0; k < 4; k++) {
-        vec2 c = b + vec2(float(k & 1), float(k >> 1));
-        vec2 e = h3(c + 31.0).xy;
-        vec2 d = q - c - 0.5 - 0.80 * (e - 0.5);
-        float dd = dot(d, d);
-        m = dd < dm ? vec3(d, e.x) : m;
-        dm = min(dm, dd);
-    }
-    h = m.z;
-    return m.xy;
+vec3 incline(vec3 v) {
+    vec3 a = dFdx(viewPos), b = dFdy(viewPos);
+    vec2 f = vec2(dot(DPX, v), dot(DPY, v));
+    float aa = dot(a, a), bb = dot(b, b), g = dot(a, b);
+    vec3 t = a * (bb * f.x - g * f.y) + b * (aa * f.y - g * f.x);
+    return normalize(VN + t * (sqrt(aa / max(dot(DPX, DPX), 1e-20)) / max(aa * bb - g * g, aa * bb * 1e-4 + 1e-30)));
+}
+vec2 plan(vec3 p, float droit, out vec3 X, out vec3 Y) {
+    vec3 a = abs(cross(DPX, DPY)) * 1e4;
+    bool bout = a.x > a.y && a.x > a.z, dessus = a.y > a.z * 1.05;
+    float k = bout || droit < 0.5 ? 1.0 : sqrt(dot(a.yz, a.yz)) / max(max(a.y, a.z), 1e-12);
+    X = bout ? vec3(0.0, 0.0, 1.0) : vec3(1.0, 0.0, 0.0);
+    Y = (dessus && !bout ? vec3(0.0, 0.0, 1.0) : vec3(0.0, 1.0, 0.0)) * k;
+    return vec2(dot(p, X), dot(p, Y));
 }
 vec3 camo(vec3 p) {
-    NO_SHADE = 0.35;
-    vec2 u = repereMotif();
-    float h, fin = sat(1.7 - PX * 330.0);
-    vec2 d = cuvette(vec2(u.x + 0.3 * u.y, u.y) * 58.0, h);
-    vec2 s = d * (0.36 + 0.30 * h) * fin;
-    vec3 n = normalize(VN + TU * s.x + TV * s.y);
-    vec3 a = nua(p * vec3(7.0, 12.0, 12.0) + 3.0), b = nuad(p * vec3(3.4, 5.0, 5.0) + 8.0);
-    float ch = sat((b.x - 0.52) * 4.4 + 0.18 * (a.z - 0.5));
-    vec3 revenu = ramp6(ch, vec3(1.0), hexc(0xf6dca0), hexc(0xd8924a), hexc(0xa84a80), hexc(0x4250d0), hexc(0x8ab8ea));
-    float creux = sat((1.0 - RELIEF) * 3.0 - 0.5);
-    float cal = sat((a.x + 0.16 * creux - 0.60) * 9.0) * (1.0 - sat(ch * 4.0));
-    float use = sat((RELIEF - 1.12) * 3.0);
-    revenu = mix(revenu, vec3(1.0), use * 0.7);
-    vec3 r = refl(n);
-    vec3 e = decor(r, 0.14) * 0.62 + decor(r, 0.45) * 0.38;
-    vec3 acier = ton(e * (0.62 + 0.3 * LARGE * fresnel(regard(n))) + 0.05) * revenu;
-    vec3 calamine = mix(hexc(0x0f1217), hexc(0x2b323c), a.y) * (0.55 + 0.75 * lum3(e));
-    vec3 col = mix(acier, calamine, cal * (1.0 - 0.5 * use));
-    return col * (1.0 - 0.25 * sat(dot(d, d) * 3.0 - 0.6) * fin) * reliefMetal(0.6);
+    NO_SHADE = 0.45;
+    vec3 X, Y;
+    vec2 u = plan(p, 1.0, X, Y) * vec2(24.0, 28.0) + 2.3;
+    vec3 c = cel(u);
+    vec2 d = (vec2(cel(u + vec2(0.06, 0.0)).y, cel(u + vec2(0.0, 0.06)).y) - c.y) * (16.0 * c.y);
+    float creux = sat(c.x * 5.0), fin = sat(1.7 - PX * 290.0);
+    vec2 s = d * (0.90 * fin * creux);
+    const float W = 0.0085;
+    float k = p.x * 6.2 + p.y * 1.6 - 0.02, ds = (k - floor(k + 0.5)) / 6.40, x = ds / W, cor = sat((1.0 - abs(x)) * W / PX + 0.5);
+    float vague = fract((p.y + 0.5 * p.z) / 0.0075 + x * x * 0.8);
+    vec3 v = bombe(p, 3.0) + (cor > 0.5 ? vec3(x * 1.1, (0.5 - vague) * 0.9 * pres(0.006), 0.0) : X * s.x + Y * s.y);
+    vec3 r = refl(incline(v)), e = decor(r, 0.20) * 0.65 + decor(r, 0.5) * 0.35;
+    vec3 acier = hexc(0x14161a) + e * min(e, vec3(0.9)) * vec3(0.30, 0.315, 0.34) * (0.70 + 0.38 * creux);
+    float z = abs(ds) / 0.034, chaud = smoothstep(0.44, 0.62, nuad(p * vec3(5.0, 7.0, 7.0) + 3.0).x);
+    vec3 rev = ramp4(sat(z), hexc(0x4a74e0), hexc(0x8a4fb0), hexc(0xd8a45c), vec3(0.45));
+    acier = mix(acier, acier * rev * 2.6 + rev * 0.025, sat(1.7 - z * 1.4) * 0.9);
+    EM = feu(0.24 + 0.46 * chaud - 0.20 * vague) * (cor * chaud * 0.95) + hexc(0xff4a08) * (chaud * sat(1.0 - z * 1.6) * 0.14);
+    return mix(acier, hexc(0x2a2624) + e * 0.26, cor) * reliefMetal(0.7);
+}
+bool petitePiece() {
+    return PART < 0.55 || PART > 0.955 && PART < 0.9925;
+}
+vec3 rond(vec3 n, float k) {
+    vec3 u, v;
+    axesArme(u, v);
+    float q = dot(P - vec3(0.0, 0.1134, 0.0), v) * 26.0;
+    vec2 a = PART < 0.55 ? vec2(q / (1.0 + 0.5 * q * q), 0.0) : vec2(dot(P - vec3(0.0, 0.070, 0.0), v), dot(P, u) * 0.16) * k;
+    return normalize(n + TV * a.x + TU * a.y);
+}
+vec3 seconde() {
+    axesFace();
+    float ar;
+    vec3 n = chanfrein(0.0036, 0.45, ar);
+    if (PART > 0.978) {
+        float g = LARGE * fresnel(regard(n));
+        return (vec3(0.056, 0.058, 0.064) + ton(decor(refl(n), 0.55)) * (0.085 + 0.28 * g) + vec3(0.060, 0.063, 0.070) * ar) * reliefMetal(0.6);
+    }
+    vec3 r = refl(rond(n, 3.0)), e = decor(r, 0.20);
+    vec3 c = vec3(0.034, 0.036, 0.042) + ton(e * (0.35 + 0.65 * min(e, vec3(1.0)))) * vec3(0.20, 0.215, 0.245);
+    c += e * (0.35 * LARGE * fresnel(regard(n))) + vec3(0.11, 0.118, 0.135) * ar;
+    return c * reliefMetal(0.85);
 }
 void main() {
     vec4 base = texture(Sampler0, texCoord0);
@@ -244,9 +273,10 @@ void main() {
     if (dedans > 0.5 && PART > SEUIL) {
         preparerPoint();
         RELIEF = reliefTexture(base.rgb);
+        RELIEF = mix(1.0, RELIEF, dedans);
         if (abs(PART - 0.985) < 0.006) reliefPoignee();
         BASE_COL = base.rgb;
-        color = camo(P) * OMBRE;
+        color = (petitePiece() ? seconde() : camo(P)) * OMBRE;
     }
     color = color * lumiere * mix(ombrage, 1.0, NO_SHADE) + EM;
     fragColor = vec4(mix(color, FogColor.rgb, brouillard), 1.0);

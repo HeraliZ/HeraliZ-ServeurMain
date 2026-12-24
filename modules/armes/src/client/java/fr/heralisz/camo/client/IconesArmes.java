@@ -158,7 +158,7 @@ public final class IconesArmes {
       return true;
    }
 
-   /** Relevé des sommets en cours (cadrage d'une photo, voir BedrockModelFxMixin), sinon null. */
+   /** Relevé des sommets en cours (cadrage d'une photo, voir BedrockModelRenduMixin), sinon null. */
    @Nullable
    public static VertexConsumer cadre() {
       return cadre;
@@ -380,7 +380,7 @@ public final class IconesArmes {
          try {
             modele.render(pose, stack, ItemDisplayContext.GUI, type, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
          } finally {
-            // effets 3D des skins et tout reste éventuel : dessinés dans la photo, pas à l'écran
+            // tout reste éventuel : dessiné dans la photo, pas à l'écran
             mc.renderBuffers().bufferSource().endBatch();
          }
          RenderSystem.bindTexture(cible.getColorTextureId());

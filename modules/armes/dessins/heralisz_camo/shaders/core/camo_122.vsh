@@ -166,7 +166,7 @@ void main() {
     texCoord0 = UV0;
     vec2 r = (UV0 - CamoUvRect.xy) / CamoUvRect.zw;
     texelCarte = r * vec2(textureSize(Sampler3, 0));
-    dedans = r.x > -0.001 && r.y > -0.001 && r.x < 1.001 && r.y < 1.001 ? 1.0 : 0.0;
+    dedans = r.x > -0.001 && r.y > -0.001 && r.x < 1.001 && r.y < 1.001 ? (CamoUvRect.z < 0.999 ? 0.6 : 1.0) : 0.0;
     pasRelief = 1.6 / vec2(textureSize(Sampler0, 0));
     int coin = gl_VertexID & 3;
     quadUV = vec2(coin == 1 || coin == 2 ? 0.5 : -0.5, coin >= 2 ? 0.5 : -0.5);

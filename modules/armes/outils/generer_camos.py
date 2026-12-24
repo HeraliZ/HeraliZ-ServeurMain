@@ -18,10 +18,6 @@ Pour un nouveau camo : son dessin dans le gabarit (« #if CAMO_ID == <id> » pui
 Camo.java, puis ce script. Les fichiers produits vont dans Git avec le reste des sources.
 
 On modifie donc toujours les gabarits, jamais les fichiers de dessins/ (ils seraient écrasés au prochain passage).
-
-Les effets 3D des skins (CamoFx : fx_<id>.fsh, un par fx_<id>.json) sortent de même de outils/fx_gabarit.fsh, réduits eux aussi à
-ce qu'ils utilisent. Pour un nouvel effet : sa recette dans le gabarit, un fx_<id>.json copié d'un autre en changeant son
-« fragment », puis ce script.
 """
 import json
 import re
@@ -32,7 +28,6 @@ MOD = Path(__file__).resolve().parent.parent
 OUTILS = MOD / "outils"
 GABARIT = OUTILS / "camo_gabarit.fsh"
 GABARIT_SOMMETS = OUTILS / "camo_gabarit.vsh"
-GABARIT_FX = OUTILS / "fx_gabarit.fsh"
 # dessins des skins (étape 2, 21/11) : hors des assets du jeu, envoyés par le serveur (docs/SKINS_PROTEGES.md)
 DESSINS = MOD / "dessins"
 CORE = DESSINS / "heralisz_camo" / "shaders" / "core"
@@ -70,7 +65,7 @@ def sans_commentaires(t):
 
 
 def condition(expr, macros):
-    """Valeur d'une condition de préprocesseur (CAMO_ID, FX_ID, defined, comparaisons, && || !)."""
+    """Valeur d'une condition de préprocesseur (CAMO_ID, PALIERS, defined, comparaisons, && || !)."""
     e = re.sub(r"defined\s*\(?\s*(\w+)\s*\)?", lambda m: "1" if m.group(1) in macros else "0", expr)
     e = re.sub(r"\b[A-Za-z_]\w*\b", lambda m: str(macros.get(m.group(0), 0) or 0), e)
     e = e.replace("&&", " and ").replace("||", " or ")
@@ -208,7 +203,7 @@ def programme(gabarit, macros, avis):
         sys.exit("[camos] un gabarit doit commencer par « #version 150 »")
     imports = re.findall(r"#moj_import <[a-z_]+\.glsl>", t)
     t = re.sub(r"#moj_import <[a-z_]+\.glsl>", "", t[len("#version 150\n"):])
-    t = re.sub(r"#define (CAMO_ID|FX_ID) @\w+@\n", "", t)
+    t = re.sub(r"#define CAMO_ID @\w+@\n", "", t)
     tete = "".join("#define %s %d\n" % (k, v) for k, v in macros.items() if re.search(r"_ID$", k))
     corps = reduire(choisir_branches(t, macros))
     tete = "".join(l + "\n" for l in tete.splitlines() if re.search(r"\b%s\b" % l.split()[1], corps))
@@ -278,11 +273,6 @@ def main():
         changes += ecrire(CORE / (nom + ".fsh"), t)
         changes += ecrire(CORE / (nom + ".json"), fiche(nom, vs, *reglages(sommets[vs], t)))
         voulus |= {nom + ".fsh", nom + ".json"}
-    # effets 3D des skins : un programme par fx_<id>.json
-    fx = GABARIT_FX.read_text(encoding="utf-8")
-    ids_fx = sorted(int(m.group(1)) for f in CORE.iterdir() if (m := re.fullmatch(r"fx_(\d+)\.json", f.name)))
-    for i in ids_fx:
-        changes += ecrire(CORE / ("fx_%d.fsh" % i), programme(fx, {"FX_ID": i}, AVIS % GABARIT_FX.name))
     # programmes qui n'existent plus, ancien fichier commun
     for f in list(CORE.iterdir()):
         if re.fullmatch(r"camo\w*\.(vsh|fsh|json)", f.name) and f.name not in voulus:
@@ -294,7 +284,7 @@ def main():
         ANCIEN_INCLUS.rmdir()
         changes += 1
     poids = sum(f.stat().st_size for f in CORE.iterdir())
-    print("[camos] %d programmes de camo, %d d'effets 3D, %d Ko, %d fichier(s) mis à jour" % (len(ids), len(ids_fx), poids // 1024, changes))
+    print("[camos] %d programmes, %d Ko, %d fichier(s) mis à jour" % (len(ids), poids // 1024, changes))
 
 
 if __name__ == "__main__":

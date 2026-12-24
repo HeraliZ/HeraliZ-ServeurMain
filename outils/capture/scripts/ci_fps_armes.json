@@ -1,6 +1,6 @@
 {
  "_lisez_moi": [
-  "Images par seconde et armes (24/12) : le fil de rendu est relevé pendant 20 s dans chaque cas (profil-<nom>.txt) et les images par seconde notées : mains vides, arme nue, avec accessoires, en visée, avec skin, skin à effet 3D, arme la plus lourde, puis 12 armes posées devant et 10 faux joueurs armés. Cas d0 à d8 : dessin d'origine et maillage gardé à la suite (/dessinarmes), même machine et même minute : c'est la comparaison la plus sûre ; d8 (carte graphique) sera plus lent ici, sans carte graphique. Fenêtre petite exprès : sans carte graphique, une grande fenêtre ne mesurerait que le remplissage de l'écran. Comparer les cas entre eux, et le même script avant / après un correctif."
+  "Images par seconde et armes (24/12) : le fil de rendu est relevé pendant 20 s dans chaque cas (profil-<nom>.txt) et les images par seconde notées : mains vides, arme nue, avec accessoires, en visée, avec skin, skin vivant (Phénix), arme la plus lourde, puis 12 armes posées devant et 10 faux joueurs armés. Cas d0 à d8 : dessin d'origine et maillage gardé à la suite (/dessinarmes), même machine et même minute : c'est la comparaison la plus sûre ; d8 (carte graphique) sera plus lent ici, sans carte graphique. Fenêtre petite exprès : sans carte graphique, une grande fenêtre ne mesurerait que le remplissage de l'écran. Comparer les cas entre eux, et le même script avant / après un correctif."
  ],
  "options": {
   "monde": "plat",
@@ -231,7 +231,7 @@
    "attendre": 100
   },
   {
-   "capture": "a5_arme_skin_phenix_effet3d"
+   "capture": "a5_arme_skin_phenix_vivant"
   },
   {
    "attendre": 30
@@ -240,20 +240,20 @@
    "attendre": 30
   },
   {
-   "profil_cpu": "a5_arme_skin_phenix_effet3d",
+   "profil_cpu": "a5_arme_skin_phenix_vivant",
    "secondes": 20
   },
   {
    "attendre": 200
   },
   {
-   "ips": "a5_arme_skin_phenix_effet3d milieu"
+   "ips": "a5_arme_skin_phenix_vivant milieu"
   },
   {
    "attendre": 220
   },
   {
-   "ips": "a5_arme_skin_phenix_effet3d fin"
+   "ips": "a5_arme_skin_phenix_vivant fin"
   },
   {
    "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:rpk\",GunCurrentAmmoCount:30,GunFireMode:\"AUTO\",HasBulletInBarrel:1b,AttachmentEXTENDED_MAG:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"wmags:wmag_rpk\"}},AttachmentSCOPE:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:sight_okp7\"}}}"

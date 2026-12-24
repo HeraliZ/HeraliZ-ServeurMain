@@ -83,13 +83,12 @@ public enum Camo {
    // (72 Dark Matter Origine, le Dark Matter à piquots visqueux, retiré en 0.9.12 : son id est lu comme DARK_MATTER, voir byId)
    // (73 à 75 Pack-a-Punch I à III, camos du mode Zombies retiré, supprimés le 02/11 : plus rien ne les donnait ; une arme
    // qui porte encore « pap_1 » à « pap_3 » s'affiche sans camo, voir byId)
-   // skins X : camo vivant + effet 3D, onglet « HeralisZ - skinX » (un skin peut être réservé à une arme : Camo.gun)
+   // skins X : les plus rares, onglet « HeralisZ - skinX » (un skin peut être réservé à une arme : Camo.gun). Tout est dessiné dans
+   // la surface de l'arme : leurs morceaux en 3D (ailes, chaînes, flammes, filaments, éclats) sont retirés le 24/12, choix du propriétaire
    SERAPHIN("seraphin", 208, Tier.MYTHIC, Camo.ALL),
    CHAINES_ENFER("chaines_enfer", 209, Tier.MYTHIC, Camo.ALL),
-   // 19/11 : Phénix (ailes de flammes) et Abysses (filaments bioluminescents), rendus validés par le propriétaire
    PHENIX("phenix", 210, Tier.MYTHIC, Camo.ALL),
    ABYSSES("abysses", 211, Tier.MYTHIC, Camo.ALL),
-   // 19/11, 2e lot : Prisme (éclats de cristal en orbite autour de l'arme)
    PRISME("prisme", 212, Tier.MYTHIC, Camo.ALL);
    // (230 à 233 Texture manquante, Money Gun, Surchauffe et Trophée, skins « buzz », supprimés le 04/11 : choix du
    // propriétaire, seuls Séraphin et Chaînes de l'Enfer restent mythiques ; une arme qui porte encore un de ces ids
@@ -122,7 +121,7 @@ public enum Camo {
       return this.gun == null || gunId != null && this.gun.equals(gunId.toString());
    }
 
-   /** Skin X : camo vivant avec effet 3D (onglet dédié). */
+   /** Skin X : les plus rares, dans leur propre onglet. */
    public boolean isSkinX() {
       return this.tier == Tier.MYTHIC;
    }
