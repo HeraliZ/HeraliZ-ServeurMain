@@ -222,7 +222,8 @@ def ecrire(parties, reperage, voulus):
         for p in sorted(lot, key=plans.index):
             h = p.get("heure", "12:00")
             etapes.append({"console": "cycle heure " + (h if isinstance(h, str) else h[0])})
-            e = {"travelling": p["nom"], **{k: v for k, v in p.items() if k not in MONTAGE}, "taille": list(TAILLE), "vue": VUE}
+            # pose longue : la brume d'une zone quittée (radiation, froid, désert) met six secondes à s'effacer
+            e = {"travelling": p["nom"], **{k: v for k, v in p.items() if k not in MONTAGE}, "taille": list(TAILLE), "vue": VUE, "pose": p.get("pose", 240)}
             etapes.append({**e, "images": 6, "pose": p.get("pose", 60)} if reperage else e)
         s = {"_lisez_moi": ["Film de la nouvelle île (%d sur %d) : %s." % (n, len(lots), ", ".join(p["nom"] for p in sorted(lot, key=plans.index))),
                             "Écrit par outils/film_ile.py ecrire : changer les plans là-bas, jamais ici."],
@@ -312,11 +313,11 @@ def ffmpeg(*a, entree=None):
 
 
 def texte(fichier, lignes, ou):
-    """Image transparente avec ce texte (police du serveur), ombre douce ; lignes : [(texte, taille, gras)] ; ou : « coin » (en bas à gauche), « gauche », « milieu »."""
+    """Image transparente avec ce texte (police du serveur), ombre douce ; lignes : [(texte, taille, gras)] ; ou : « coin » (en bas à gauche), « gauche », « bas » (centré)."""
     from PIL import Image, ImageDraw, ImageFilter, ImageFont
     polices = [ImageFont.truetype(str(POLICES / ("dmsans_bold.ttf" if gras else "dmsans_medium.ttf")), taille) for _, taille, gras in lignes]
     hauts = [round(taille * 1.22) for _, taille, _ in lignes]
-    y = TAILLE[1] - 64 - sum(hauts) if ou == "coin" else (TAILLE[1] - sum(hauts)) // 2
+    y = TAILLE[1] - 64 - sum(hauts) if ou == "coin" else round(TAILLE[1] * (0.76 if ou == "bas" else 0.5) - sum(hauts) / 2)
     masque = Image.new("L", TAILLE, 0)
     d = ImageDraw.Draw(masque)
     for (mots, taille, _), police, haut in zip(lignes, polices, hauts):
@@ -414,7 +415,7 @@ def monter(dossier, sortie, mo, carte, son, brouillon, voulus):
         if carte:
             fin = plans[0]["points"][-1]
             suite.insert(0, (ouverture(carte, d / "ouverture.mp4", (fin[0], fin[2])), [("HeraliZ", 118, True), ("La nouvelle île", 46, False)], "gauche"))
-        suite[-1] = (suite[-1][0], [("play.heraliz.fr", 76, True)], "milieu")
+        suite[-1] = (suite[-1][0], [("play.heraliz.fr", 76, True)], "bas")
         durees, entrees, g = [duree(f) for f, _, _ in suite], [], []
         for i, (f, _, _) in enumerate(suite):
             entrees += ["-i", f]
@@ -423,15 +424,17 @@ def monter(dossier, sortie, mo, carte, son, brouillon, voulus):
             if not mots:
                 continue
             entrees += ["-loop", "1", "-framerate", IPS, "-t", durees[i], "-i", texte(d / ("titre_%d.png" % i), mots, ou)]
-            entre, sort = {"gauche": (0.6, 3.4), "milieu": (durees[i] - 5.2, None), "coin": (0.9, durees[i] - 1.5)}[ou]
-            g.append("[%d:v]format=rgba,fade=t=in:st=%.2f:d=0.8:alpha=1%s[t%d]" % (sum(1 for x in entrees if x == "-i") - 1, entre, "" if sort is None else ",fade=t=out:st=%.2f:d=0.6:alpha=1" % sort, i))
+            # titre d'ouverture dès la première image : c'est elle que montrent les aperçus (Discord...)
+            entre, sort = {"gauche": (None, 3.4), "bas": (durees[i] - 5.2, None), "coin": (0.9, durees[i] - 1.5)}[ou]
+            g.append("[%d:v]format=rgba%s%s[t%d]" % (sum(1 for x in entrees if x == "-i") - 1, "" if entre is None else ",fade=t=in:st=%.2f:d=0.8:alpha=1" % entre,
+                                                    "" if sort is None else ",fade=t=out:st=%.2f:d=0.6:alpha=1" % sort, i))
             g.append("[v%d][t%d]overlay=format=yuv444:shortest=1,format=yuv444p[w%d]" % (i, i, i))
         nom, passe = lambda i: "[w%d]" % i if suite[i][1] else "[v%d]" % i, durees[0]  # noqa: E731
         avant = nom(0)
         for i in range(1, len(suite)):
             g.append("%s%sxfade=transition=fade:duration=%.2f:offset=%.2f[x%d]" % (avant, nom(i), FONDU, passe - FONDU, i))
             avant, passe = "[x%d]" % i, passe + durees[i] - FONDU
-        g.append("%sfade=t=in:st=0:d=0.8,fade=t=out:st=%.2f:d=1.2,%sformat=yuv420p[film]" % (avant, passe - 1.2, "scale=800:-2," if brouillon else ""))
+        g.append("%sfade=t=out:st=%.2f:d=1.2,%sformat=yuv420p[film]" % (avant, passe - 1.2, "scale=800:-2," if brouillon else ""))
         if brouillon:
             ffmpeg(*entrees, "-filter_complex", ";".join(g), "-map", "[film]", *DROITS, "-c:v", "libx264", "-preset", "veryfast", "-crf", 27, sortie)
             print("%s : brouillon de %.0f s" % (sortie.name, passe))
