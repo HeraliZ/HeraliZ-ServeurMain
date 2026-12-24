@@ -432,3 +432,30 @@ def poste_forestier(v, alea, o):
     lampes(v, [(5, 3, 5), (9, 3, 6), (5, 3, 10), (18, 3, 7), (6, 3, 15)])
     fondations(v)
     vieillir(v)
+
+
+# ------------------------------------------------------------------------------------------------ fontaine de la place
+REGLAGES["fontaine_village"] = (0, [])
+
+
+@maison("fontaine_village", "petit", (11, 7, 11), niveau=1, zones=ZM + ("valmont", "clairval", "belcourt"), cave=2, note="fontaine de village : bassin de pierre à huit pans, colonne, margelle où s'asseoir")
+def fontaine_village(v, alea, o):
+    c = 5
+    for x in range(11):
+        for z in range(11):
+            a, b = abs(x - c), abs(z - c)
+            r = max(a, b, (a + b) * .72)
+            if r > 5.05:
+                continue
+            v.boite(x, -1, z, x, 0, z, "stone_bricks" if r > 3.9 else "cobblestone")
+            v.boite(x, 1, z, x, 6, z, "air")
+            if 2.9 < r <= 3.9:
+                v.pose(x, 1, z, "stone_bricks" if (x + z) % 5 else "mossy_stone_bricks")
+            elif r <= 2.9:
+                v.pose(x, 1, z, "water" if r > .9 else "stone_bricks")
+            elif alea.random() < .3:
+                v.pose(x, 0, z, "mossy_stone_bricks")
+    v.boite(c, 1, c, c, 3, c, "chiseled_stone_bricks"); v.pose(c, 4, c, "stone_brick_wall"); v.pose(c, 5, c, "stone_brick_slab")
+    for f, (dx, dz) in VEC.items():
+        v.pose(c + dx, 1, c + dz, "stone_brick_wall"); v.pose(c + dx, 2, c + dz, st("stone_brick_stairs", OPP[f], "top"))
+    v.entree(5, 10, "south", 1)

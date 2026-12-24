@@ -26,6 +26,7 @@ from volume import CONT, OPP, cellule  # noqa: E402
 
 DEMI = 2048
 CACHE = ICI / "cache"
+COMMUN = ICI / "cache"                                               # terrain décompressé : une seule copie pour tous les essais
 SORTIES = ICI / "sorties"
 ENTITES = json.loads((ICI / "donnees/entites_de_bloc.json").read_text())
 VANILLE_BE = {"chest": "chest", "trapped_chest": "trapped_chest", "barrel": "barrel", "furnace": "furnace", "smoker": "smoker", "blast_furnace": "blast_furnace", "campfire": "campfire",
@@ -59,18 +60,25 @@ def poser_surface(T, s, z, x):
 
 
 # ------------------------------------------------------------------------------------------------ préparation
+LEGER = False                                                         # essais d'une ville (villes/_essai.py) : plan.pkl sans le terrain entier
+
+
+def version_terrain():
+    return int((ICI / "terrain/terrain.npz").stat().st_mtime * 1000)
+
+
 def lire_terrain():
     """Terrain décompressé une seule fois (cache/terrain_<date>) et partagé entre les programmes : chacun ne garde en mémoire que les cases qu'il change."""
     src = ICI / "terrain/terrain.npz"
-    d = CACHE / ("terrain_%d" % int(src.stat().st_mtime * 1000))
+    d = COMMUN / ("terrain_%d" % version_terrain())
     if not d.exists():
-        tmp = CACHE / ("tmp_%d" % os.getpid())
+        tmp = COMMUN / ("tmp_%d" % os.getpid())
         shutil.rmtree(tmp, ignore_errors=True)
         tmp.mkdir(parents=True)
         z = np.load(src)
         for k in z.files:
             np.save(tmp / (k + ".npy"), z[k])
-        for v in CACHE.glob("terrain_*"):
+        for v in COMMUN.glob("terrain_*"):
             shutil.rmtree(v, ignore_errors=True)                      # anciennes versions (un programme qui les lit encore garde ses données)
         try:
             tmp.rename(d)
@@ -228,7 +236,17 @@ def preparer():
         pj.append({"nom": p["nom"], "x": p["x"], "y": p["y"], "z": p["z"], "quarts": p["quarts"], "zone": zone_de(p["x"] + p["l"] // 2, p["z"] + p["p"] // 2), "ville": p["ville"], "genre": p["genre"],
                    "taille": [p["l"], p["h"], p["p"], p["cave"]], "loot": [[x + p["x"], y + p["y"], z + p["z"], n] for x, y, z, n in v.loot], "notes": v.notes})
     (SORTIES / "poses.json").write_text(json.dumps(pj, ensure_ascii=False))
-    pickle.dump({"T": T, "poses": poses, "extra": extra, "noms": list(B.NOMS)}, open(CACHE / "plan.pkl", "wb"), 4)
+    d = {"poses": poses, "extra": extra, "noms": list(B.NOMS)}
+    if LEGER:                                                         # essai d'une ville : seulement les cases changées du terrain (3 Mo au lieu de 170)
+        base = lire_terrain()
+        d["cases"] = {k: (lambda q: (q.astype(np.uint32), np.ravel(T[k])[q]))(np.flatnonzero(T[k] != base[k])) for k in base}
+        d["terrain"] = version_terrain()
+    else:
+        d["T"] = T
+    tmp = CACHE / ("plan_%d.tmp" % os.getpid())
+    with open(tmp, "wb") as f:
+        pickle.dump(d, f, 4)
+    tmp.replace(CACHE / "plan.pkl")
     (SORTIES / "avis.txt").write_text("\n".join(avis))
     print("%d voies, %d bâtiments, %d conteneurs, %d avis (sorties/avis.txt), %.0f s" % (len(voies), len(poses), sum(len(p["loot"]) for p in pj), len(avis), time.time() - t0))
     for a in avis[:15]:
@@ -427,6 +445,13 @@ def charger_plan():
     global _PLAN
     R.charger()
     _PLAN = pickle.load(open(CACHE / "plan.pkl", "rb"))
+    if "cases" in _PLAN:
+        if _PLAN.pop("terrain") != version_terrain():
+            raise SystemExit("le terrain a changé depuis cet essai : relancez « plan »")
+        T = lire_terrain()
+        for k, (q, v) in _PLAN.pop("cases").items():
+            T[k].reshape(-1)[q] = v
+        _PLAN["T"] = T
     definitions()
     noms = _PLAN.pop("noms", None)                                    # numéros de blocs du programme qui a fait le plan -> les nôtres
     if noms and len(_PLAN["extra"]):

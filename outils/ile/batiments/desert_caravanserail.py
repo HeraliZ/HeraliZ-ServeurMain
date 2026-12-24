@@ -33,7 +33,7 @@ def chambre(v, x, z, y, genre, cote, alea):
     elif genre == "vide":
         b(1, 1, 1, "d:gravats[taille=moyen]"); m(3, 1, 1, "lit_simple", "south"); c(4, 1, 0, "t1_valise_ouverte", "south")
     elif genre == "registre":
-        m(1, 1, 1, "bureau_travail", "north") if False else m(2, 1, 1, "bureau_travail", "north"); m(1, 1, 0, "chaise_bureau", "south"); m(4, 1, 0, "bibliotheque", "south"); c(3, 1, 0, "t1_classeur_metal", "south")
+        m(2, 1, 1, "bureau_travail", "north"); m(1, 1, 0, "chaise_bureau", "south"); m(4, 1, 0, "bibliotheque", "south"); c(3, 1, 0, "t1_classeur_metal", "south")
     b(2, 3, 1, "d:lanterne_orientale[pose=plafond]")
     v.coller(w, x, y, z, q)
     v.avis += ["chambre %s : %s" % (genre, a) for a in w.avis]
@@ -50,15 +50,15 @@ def desert_caravanserail(v, alea, o):
            "B": ("b", "hay_block"), "F": ("b", "oak_fence"), "g": ("b", "oak_fence_gate[facing=west]")}
     # ------------------------------------------------------------------ rez-de-chaussée
     nord = ["##K######K###K####K#K####K###K####K##",
-            "#a..b#c.c....c%e.e.e.e%f..f..x.#h..i#",
+            "#a..b#c.c.....%e.e.e..%f..f..x.#h..i#",
             "#....#........%.......%........#....#",
-            "#....#........%.......%........#....#",
+            "#....d........%.......%........d....#",
             "#j...#....c...%L..J..L%.....f..#b...#",
             "#%%d%##%%%VV%%#%%VVV%%#%%VV%%%##%d%%#"]
     sud = ["#%d%%##%%d%%%%#VVVVV#%%%%d%%##%%d%%%#",
            "#1.1.#2..3..45#.....#6..7..8.#l..m..#",
            "#....#........#.....#........#......#",
-           "#....#.t..t...d.....d..y.y...#...n..#",
+           "#....d.t..t...d.....d..y.y...d..n...#",
            "#z...#9..L...0#.....#L.......#p....q#",
            "##K####K####K##VVVVV##K####K####K#K##"]
     corps = []
@@ -96,6 +96,7 @@ def desert_caravanserail(v, alea, o):
         "m": ("m", "cuisine_evier", "south"), "n": ("m", "table_cuisine", "south"), "p": ("c", "t2_etagere_conserves", "north"), "q": ("c", "t2_frigo", "north"),
     })
     Etage(v, X, Zz, 0, 4, "\n".join(nord + ["".join(l) for l in corps] + sud), leg, mur=mur, cloison=mur, sols=("d:carreaux_terre_cuite", "d:dallage_sable"), dehors="d:paves_medina", plafond="d:bois_palmier")
+    v.boite(X + 32, 0, Zz + 12, X + 35, 0, Zz + 24, "d:sable_tasse")                   # écuries : terre battue
     # loge du portier (6-10), forge (12-17), sellerie (19-24), latrines (26-30) à l'ouest ; réserves à l'est
     for r, c, q, n, f in ((7, 2, "m", "lit_simple", "south"), (6, 4, "c", "t3_armoire_fusils", "west"), (10, 2, "m", "table_cuisine", "north"), (12, 4, "c", "t2_etabli", "west"), (17, 1, "c", "t2_caisse_outils", "north"),
                           (17, 4, "m", "touret_cable", "north"), (19, 1, "m", "portant_vetements", "south"), (19, 4, "c", "t2_machine_coudre", "west"), (24, 1, "m", "rouleaux_tapis", "north"), (24, 4, "c", "t2_sac_sport", "west"),
@@ -157,20 +158,19 @@ def desert_caravanserail(v, alea, o):
     v.conteneur(X + 1, 6, Zz + 32, "t2_armoire", "south"); v.conteneur(X + 35, 6, Zz + 33, "t2_commode", "west"); v.conteneur(X + 11, 6, Zz + 33, "t1_tas_vetements", "north"); v.conteneur(X + 14, 6, Zz + 34, "t3_coffre_chasse", "east")
     D.tapis(v, X + 16, Zz + 33, X + 20, Zz + 34, 6, "berbere")
     # ------------------------------------------------------------------ escaliers des galeries (deux, en face l'un de l'autre), puis toit
-    v.volee(X + 6, 1, Zz + 16, "north", 5, M.esc, sous=PS)
-    v.volee(X + 30, 1, Zz + 20, "south", 5, M.esc, sous=PS)
-    for z in range(12, 17):
+    v.volee(X + 6, 1, Zz + 20, "north", 5, M.esc, sous=PS)
+    v.volee(X + 30, 1, Zz + 16, "south", 5, M.esc, sous=PS)
+    for z in range(17, 21):
         v.pose(X + 7, 6, Zz + z, M.muret)
-    for z in range(20, 25):
+    for z in range(16, 20):
         v.pose(X + 29, 6, Zz + z, M.muret)
-    v.pose(X + 6, 6, Zz + 17, M.muret); v.pose(X + 30, 6, Zz + 19, M.muret)
+    v.pose(X + 6, 6, Zz + 20, M.muret); v.pose(X + 30, 6, Zz + 16, M.muret)
     for a, b, c, d in ((0, 0, 36, 8), (0, 28, 36, 36), (0, 0, 8, 36), (28, 0, 36, 36)):
         v.boite(X + a, 10, Zz + b, X + c, 10, Zz + d, "d:enduit_sable")
     v.murs(X + 9, 9, Zz + 9, X + 27, 9, Zz + 27, "stripped_spruce_log[axis=x]"); v.murs(X + 9, 10, Zz + 9, X + 27, 10, Zz + 27, DAL)
     v.murs(X, 10, Zz, X + 36, 10, Zz + 36, mur)
     D.parapet(v, X, Zz, X + 36, Zz + 36, 11, M, "merlons")
-    v.volee(X + 6, 6, Zz + 24, "south", 5, "d:bois_palmier_escalier", sous="d:bois_palmier")
-    v.vide(X + 6, 11, Zz + 29, X + 6, 12, Zz + 29)
+    v.volee(X + 6, 6, Zz + 22, "south", 5, "d:bois_palmier_escalier", sous="d:bois_palmier")
     # ------------------------------------------------------------------ iwans sur la cour : 3 de large, 5 de haut
     for r, axe in ((9, "x"), (27, "x"), (9, "z"), (27, "z")):
         for a in (16, 20):

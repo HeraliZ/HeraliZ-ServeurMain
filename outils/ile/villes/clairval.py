@@ -15,7 +15,7 @@ def amenager(T, poses):
 
 
 VUES = [["place_du_marche", 141, "+1.7", 420, 320, 2], ["mairie", 146, "+1.7", 436, 190, -8], ["grand_rue", 200, "+1.7", 412, 75, -2], ["eglise", 236, "+1.7", 470, 178, -6], ["quai", 168, "+1.7", 476, 150, 0],
-        ["moulin", 131, "+1.7", 497, 200, -4], ["moulin_du_quai", 146, "+1.7", 462, 60, 2], ["vieux_pont", 78, "+1.7", 474, 235, 0], ["rue_des_jardins", 40, "+1.7", 440, 60, 3], ["ecole", 160, "+1.7", 262, 340, 4],
+        ["moulin", 131, "+1.7", 497, 200, -4], ["moulin_du_quai", 146, "+1.7", 462, 60, 2], ["vieux_pont", 78, "+1.7", 474, 235, 0], ["rue_des_jardins", 40, "+1.7", 440, 60, 3], ["ecole", 160, "+1.7", 253, 340, 2],
         ["stade", 84, "+3", 645, 215, 8], ["supermarche", 226, "+1.7", 612, 270, 2], ["pont_neuf", 233, "+1.7", 545, 175, 0], ["ferme", 52, "+1.7", 306, 80, 2]]
 
 MAISONS = ["pavillon_sous_sol", "villa_tour", "maison_bois_galerie", "maison_village_lucarnes", "maison_brique_equerre", "maison_plain_pied", "maison_de_maitre"]
@@ -25,6 +25,7 @@ IMM = ["ville_immeuble_boulangerie", "ville_immeuble_pharmacie", "ville_immeuble
 
 def dessiner():
     import _jardins as J
+    import _ouest as W
     v = U.Ville(ID, marge=60, graine=11)
     n2, n1, n6, d14, d15, n7 = ((v.porte(q) or [None])[0] for q in ("N2", "N1", "N6", "D14", "D15", "N7"))
     est, nord = n7 or (304, 393), d15 or (190, 264)
@@ -78,12 +79,15 @@ def dessiner():
         for c in ("g", "d"):
             v.remplir(r, c, 6, -4, MAISONS, "pavillon", ecart=(6, 9))
     J.annexes(v)
+    W.hauteurs(v)
+    J.au_ras(v)
     v.parcelles()
     J.quai(v, "quai_droit", "d", 2, 128)
     J.alignement(v, "quai_droit", "d", 30, 126, 1.6, 13, "hetre", (0, 1, 2))
     J.terrain_foot(v, 80, 594, 70, 44)
     v.des.canaux.append(dict(pts=[(119, 463), (112, 470), (111.5, 478), (111.5, 492), (115, 499), (124, 503), (138, 507), (152, 508), (167, 509)], demi=2.4, y=71, prof=2))
     J.objet(v, "passerelle", 121, 499, 4, 9, "z")
+    v.des.nappe |= J.etaler(v, ilot & (v.lot == 0), "pelouse")
     J.etaler(v, J.cases(v, [(121, 493), (125, 493), (126, 513), (121, 513)]), "gravier", True)
     for x, z, f, k in ((130, 474, "saule", 3), (146, 497, "saule", 4), (104, 474, "saule", 2), (136, 498, "bouleau", 3), (102, 492, "chene", 4), (118, 512, "saule", 1), (150, 516, "chene", 5)):
         J.arbre(v, x, z, f, k, 5)

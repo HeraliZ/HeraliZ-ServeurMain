@@ -203,3 +203,202 @@ def direction(v, y):
     facade(v, (5, 5, 28, 28), "s", y + 1, y + 1, lambda u, n, q: "cyan_terracotta" if 1 < u < n - 2 else None)
     v.vide(15, y + 1, 21, 17, y + 2, 21)
     v.conteneur(12, y + 1, 26, "t3_glaciere_gibier", "north"); v.meuble(20, y + 1, 26, "transat", "south")
+
+
+# ------------------------------------------------------------------------------------------------ centre administratif
+BR = "d:beton_banche"
+HALL_ADM = """
+.........................
+.SS.SS............SS.SS..
+.........................
+.SS.SS............SS.SS..
+.........................
+.......p........p........
+.........................
+.........................
+"""
+
+
+@batiment("vertigny_administration", "public", (52, 58, 44), niveau=4, zones=ZONE, cave=3, unique=True,
+          note="centre administratif en béton brut, dix niveaux qui s'élargissent vers le haut, jardinières débordantes : guichets, salle du conseil, cadastre, salle de crise")
+def vertigny_administration(v, alea, o):
+    BX0, BZ0, BX1, BZ1 = (11, 10, 40, 33)                            # au sol : 30 x 24, puis un bloc de plus de chaque côté tous les deux étages
+    ys, toit = [0, 7, 12, 17] + [21 + 4 * i for i in range(6)], 45
+    N = rangs(ys, toit)
+    ext = lambda i: min(4, max(0, i // 2))  # noqa: E731
+    RI = lambda i: (BX0 - ext(i), BZ0 - ext(i), BX1 + ext(i), BZ1 + ext(i))  # noqa: E731
+    boite(v, RI(0), -3, 0, "smooth_stone")
+    for i, y in enumerate(ys):
+        R, H = RI(i), (ys + [toit])[i + 1] - y
+        if i:
+            boite(v, R, y, y, BR)
+            boite(v, dedans(R, 2), y, y, "light_gray_concrete" if i > 3 else ("d:moquette_grise", "d:linoleum_gris", "d:moquette_grise")[i - 1])
+        boite(v, dedans(R, 1), y + 1, y + H - 1, "air")
+
+        def regle(u, n, yy, c, i=i, y=y, H=H):
+            k = yy - y
+            if i == 0:
+                return None
+            if k == 0:
+                return {0: BR, 1: BR}
+            if u % 4 == 1 or u in (0, n - 1):
+                return {0: BR, -1: BR if 1 < u < n - 2 else None}
+            if k == 1:
+                return {0: BR if i % 2 else "rooted_dirt", 1: BR if not i % 2 else None}
+            return {-1: "brown_stained_glass"} if k < H - 1 or H < 5 else BR
+        facades(v, R, y, y + H - 1, regle)
+    RT = RI(len(ys) - 1)
+    boite(v, RT, toit, toit, BR)
+    # rez-de-chaussée : piles massives, hall vitré en retrait
+    for x in (BX0, BX0 + 9, BX1 - 10, BX1 - 1):
+        for z in (BZ0, BZ1 - 1):
+            v.boite(x, 1, z, x + 1, 6, z + 1, BR)
+    for z in (BZ0 + 11,):
+        for x in (BX0, BX1 - 1):
+            v.boite(x, 1, z, x + 1, 6, z + 1, BR)
+    I0 = (BX0 + 3, BZ0 + 3, BX1 - 3, BZ1 - 3)
+    v.murs(I0[0], 1, I0[1], I0[2], 6, I0[3], "brown_stained_glass")
+    for x in range(I0[0], I0[2] + 1, 6):
+        for z in (I0[1], I0[3]):
+            v.boite(x, 1, z, x, 6, z, BR)
+    v.boite(I0[0], 0, I0[1], I0[2], 0, I0[3], "polished_diorite")
+    noy = (20, 15, 31, 22)
+    boite(v, noy, 1, toit + 3, "light_gray_concrete")
+    cage(v, 21, 16, ys + [toit], "north", 1, "light_gray_concrete", porte="acacia_door")
+    gaine(v, 26, 20, ys, "south", "light_gray_concrete", cabine=17, ouvertes=0.6)
+    gaine(v, 29, 20, ys, "south", "light_gray_concrete", ouvertes=0.4)
+    v.boite(25, 1, 16, 30, toit + 3, 18, "light_gray_concrete")
+    plafonds(v, dedans(RI(1), 2), ys, toit, (0, 1, 2), "d:plafond_dalles", noy)
+    # hall : guichets au nord, attente au sud
+    leg = {"S": "siege_gare", "p": "plante_morte", "C": "comptoir_accueil", "c": "chaise_bureau", "k": "l:t1_classeur_metal", "D": "l:t1_distributeur_snacks", "b": "bureau_travail", "B": "bureau_metal", "a": "classeur_metal", "A": "classeur_ouvert", "x": "papiers_au_sol", "E": "etagere_archives",
+           "e": "etagere_archives_vide", "g": "etagere_archives_penchee", "T": "etagere_archives_tombee", "t": "table_cuisine", "m": "tableau_blanc@1", "v": "l:t3_valise_scientifique", "s": "l:t2_sacoche", "V": "l:t2_cartons", "r": "bureau_renverse", "f": "fontaine_eau", "F": "photocopieur",
+           "P": "l:t4_porte_cartes", "R": "l:t4_poste_radio", "Q": "table_tactique", "w": "carte_murale_tactique@1", "K": "l:t4_cantine_officier", "G": "l:t3_armoire_fusils", "o": "siege_gare", "l": "ecran_mural@1", "z": "l:t5_poste_commandement"}
+    plan(v, 15, 14, 0, """
+.CCC.
+..c..
+.....
+.k...
+D....
+""", leg, h=5)
+    plan(v, 15, 23, 0, """
+......................
+.SS.SS..........SS.SS.
+......................
+.SS.SS....x.....SS.SS.
+......................
+.p.................p..
+""", leg, h=5)
+    plan(v, 32, 14, 0, """
+.CC..
+.c...
+...c.
+.CCC.
+..s..
+""", leg, h=5)
+    v.vide(24, 1, I0[3], 27, 3, I0[3]); v.entree(25, BZ1 + 1); v.vide(I0[0], 1, 19, I0[0], 3, 20); v.entree(BX0 - 1, 19, "west", principale=False); v.vide(I0[2], 1, 24, I0[2], 3, 24); v.entree(BX1 + 1, 24, "east", principale=False)
+    # premier : la salle du conseil en hémicycle ; bureaux au nord
+    y = ys[1]
+    for n, r in enumerate((4.5, 6.5, 8.5)):
+        for k in range(40):
+            t = math.pi * k / 39
+            x, z = int(round(25.5 + r * 1.25 * math.cos(t))), int(round(30 - r * 0.75 * math.sin(t)))
+            if v.libre(x, y + 1, z) and z > 22 and x not in (25, 26):
+                v.meuble(x, y + 1, z, "comptoir_accueil", "south") if n % 2 == 0 and alea.random() < 0.85 and False else None
+                if alea.random() < 0.7:
+                    v.pose(x, y + 1, z, avec("d:siege_gare", facing="south")) if "facing" in B.DEFS["heraliz_decors:siege_gare"]["p"] else None
+    v.boite(21, y + 1, 31, 30, y + 1, 31, "d:parquet_sombre"); v.meuble(24, y + 2, 31, "table_cuisine", "north"); v.meuble(26, y + 2, 31, "table_cuisine", "north")
+    plan(v, 13, 12, y, """
+.aa.A.
+......
+.bb.b.
+.c..c.
+......
+..x.k.
+""", leg)
+    plan(v, 33, 12, y, """
+.a.Aa.
+......
+.bb...
+.c..F.
+......
+.s....
+""", leg)
+    # deuxième : cadastre ; troisième : service des permis
+    y = ys[2]
+    plan(v, 12, 23, y, """
+............................
+.EE.EE.EE.......EE.gg.EE....
+............................
+.EE.ee.EE...bb..EE.EE.ee.V..
+............c...............
+.gg.EE.EE.......EE.EE.EE....
+.........................k..
+""", leg)
+    plan(v, 12, 11, y, """
+.EE.EE..
+........
+.EE.gg..
+........
+.v......
+........
+""", leg)
+    y = ys[3]
+    plan(v, 12, 23, y, """
+............................
+.bb.bb.bb..#...#..bb..bb.a..
+.c..c...c..#.t.#..c...c..A..
+...........d.t.d............
+.bb.bb.rr..#.m.#..bb..bb....
+.c...c.....#...#...c..c..k..
+...........#####............
+""", leg)
+    # tout en haut : la salle de crise du préfet
+    y = ys[-1]
+    plan(v, 12, 24, y, """
+......#...............#.....
+.G.G..#..w......l.....#.bb..
+......#...............#..c..
+.K....d..QQ...tttt....d.....
+......#..QQ...tttt..R.#...P.
+.zz...#..cc...cccc....#.....
+......#...............#..x..
+""".replace("QQ", "Q."), leg)
+    for i in range(4, len(ys) - 1):
+        y, R = ys[i], RI(i)
+        colonnes(v, [(16, 14), (35, 14), (16, 29), (35, 29)], y + 1, y + 3, BR)
+        cloisons(v, (R[0] + 3, 24, R[2] - 3, R[3] - 3), y, 3, 2)
+        semer(v, (R[0] + 3, R[1] + 3, R[2] - 3, R[3] - 3), y, ["bureau_renverse", "classeur_tombe", "chaise_bureau_renversee", "papiers_au_sol"], au_mur=False)
+        semer(v, (R[0] + 3, R[1] + 3, R[2] - 3, R[3] - 3), y, [("l:t2_cartons", "l:t3_caisse_securite_civile", "l:t1_classeur_metal", "l:t2_bac_rangement", "l:t3_sac_secours")[(i - 4) % 5], "l:t1_cartons_ecrases"])
+    # jardinières : un étage sur deux, la terre déborde
+    for i in range(2, len(ys), 2):
+        R = RI(i)
+        for c in "nsoe":
+            f, n, pos = cote(R, c)
+            for u in range(1, n - 1):
+                x, z = pos(u)
+                if v.nom_de(x, ys[i] + 1, z).endswith("rooted_dirt"):
+                    if alea.random() < 0.55:
+                        v.pose(x, ys[i] + 2, z, (FEUILLE["oak"], "fern", FEUILLE["azalea"], "azalea", "grass")[int(alea.integers(5))])
+                    a, b = x + VEC[f][0] * 2, z + VEC[f][1] * 2
+                    if alea.random() < 0.6:
+                        for k in range(int(alea.integers(1, 5))):
+                            q = (x + VEC[f][0], ys[i] - k, z + VEC[f][1])
+                            q = (a, ys[i] + 1 - k, b)
+                            if v.dedans(*q) and v.lire(*q) < 2 and genre(v.lire(q[0] - VEC[f][0], q[1], q[2] - VEC[f][1])) == "plein":
+                                v.pose(*q, "vine[%s=true]" % OPP[f])
+    # toit : terrasse, édicule, mâts
+    v.murs(RT[0], toit + 1, RT[1], RT[2], toit + 1, RT[3], BR)
+    v.boite(20, toit + 4, 15, 31, toit + 4, 22, BR)
+    prairie(v, RT[0] + 1, 24, RT[2] - 1, RT[3] - 1, toit, 0.6); prairie(v, RT[0] + 1, RT[1] + 1, 18, 23, toit, 0.5)
+    for x, z, h in ((11, 28, 7), (40, 31, 6)):
+        petit_arbre(v, x, toit + 1, z, h, "dark_oak")
+    v.conteneur(38, toit + 1, 13, "t4_caisse_radio", "south"); v.conteneur(35, toit + 1, 13, "t3_mirador_coffre", "south")
+    for x in (34, 37):
+        v.boite(x, toit + 1, 18, x, toit + 9, 18, "chain")
+    # dégâts : plafond de la salle du conseil et angle nord-ouest
+    plancher_effondre(v, 13, 24, 20, 28, ys[5], "west", vegetal=0.6)
+    trou_toit(v, 13, 13, 3.4, vegetal=0.8, dessus=toit)
+    vitres_cassees(v, 0, 1, 0, 51, toit - 1, 43, 0.2, 2.6)
+    lierre(v, "tout", 0.22, y0=1, y1=toit, epais=0.5, profondeur=12)
+    verdure(v, 6, 0, 5, 45, toit - 1, 38, 0.2, portee=3)
+    breches(v, o)

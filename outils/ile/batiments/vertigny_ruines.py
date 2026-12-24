@@ -100,12 +100,12 @@ def vertigny_chantier(v, alea, o):
     boite(v, R, -5, -1, "smooth_stone"); boite(v, R, 0, 0, DALLE)
     pot = [(x, z) for x in (6, 15, 23, 31) for z in (10, 20, 28, 35)]
     for i, y in enumerate(ys[1:], 1):
-        n = 0 if i < 10 else (i - 9) * 0.17                          # les dernières dalles ne sont coulées qu'en partie
-        m = v.taches((26, 26), min(0.9, n), 6.0) if n else np.zeros((26, 26), bool)
-        for z in range(26):
-            for x in range(26):
-                if not m[z, x] or 4 < x < 13 and z < 9:
-                    v.pose(X0 + x, y, Z0 + z, DALLE)
+        fin = {len(ys) - 2: 28, len(ys) - 1: 21}.get(i, Z1)          # les deux dernières dalles s'arrêtent au joint de coulage, ferrailles en attente
+        v.boite(X0, y, Z0, X1, y, fin, DALLE)
+        if fin < Z1:
+            for x in range(X0, X1 + 1):
+                if alea.random() < 0.45:
+                    v.pose(x, y, fin + 1, "chain[axis=z]")
         boite(v, dedans(R, 0), y + 1, y + 3, "air")
         for k, (x, z) in enumerate(pot):
             v.boite(x, ys[i - 1] + 1, z, x, y, z, BRUT)
@@ -172,7 +172,7 @@ def vertigny_chantier(v, alea, o):
             v.pose(x, y + 1, z, "c:palettes")
     y = ys[7]
     butin(v, [(9, y + 1, 20, "t4_paquetage", "east"), (9, y + 1, 22, "t3_sac_chasse", "east"), (12, y + 1, 20, "t2_materiel_camping", "south")]); v.meuble(10, y + 1, 26, "tente_igloo", "north"); v.pose(13, y + 1, 24, "campfire[lit=false]")
-    butin(v, [(24, ys[11] + 1, 30, "t4_caisse_genie", "south")]) if genre(v.lire(24, ys[11], 30)) == "plein" else None
+    v.conteneur(26, ys[12] + 1, 14, "t4_caisse_genie", "south")
     # dégâts : une dalle est tombée sur l'autre
     plancher_effondre(v, 21, 20, 28, 24, ys[6], "east", vegetal=0.4)
     # grue debout, ancrée contre la façade est
@@ -337,3 +337,279 @@ def prairie_ciel(v, R, ys, part):
                         buisson(v, x, y + 1, z, a.uniform(0.8, 1.6), "oak_leaves")
                     elif r < 0.5:
                         v.pose(x, y + 1, z, ("grass", "fern", "grass")[int(a.integers(3))])
+
+
+# ------------------------------------------------------------------------------------------------ immeuble éventré par un arbre
+AX, AZ = 30, 28                                                      # pied de l'arbre
+
+
+@batiment("vertigny_arbre", "ruine", (60, 74, 58), niveau=3, zones=ZONE, cave=4, unique=True,
+          note="siège d'un journal, neuf niveaux, éventré par un figuier géant qui a poussé dans la cour : imprimerie, rédaction, archives ; on grimpe par l'escalier, les lianes et les branches")
+def vertigny_arbre(v, alea, o):
+    R = X0, Z0, X1, Z1 = (17, 17, 42, 40)                            # pièces de x 19 à 40, z 19 à 38
+    ys, toit = [0, 5] + [9 + 4 * i for i in range(7)], 37
+    N = rangs(ys, toit)
+    MUR, CADRE = "d:brique_claire", "stone_bricks"
+
+    def regle(u, n, y, c):
+        if y == toit:
+            return {0: CADRE, 1: "stone_brick_stairs/t", -1: "smooth_stone"}
+        i, k, H = N[y]
+        w = (u - 1) % 6
+        if i == 0:
+            if k == 4:
+                return {0: CADRE, 1: "stone_brick_slab/h", -1: "d:enduit_blanc"}
+            return {-1: "glass"} if w in (1, 2, 4, 5) and k and 1 < u < n - 2 else {0: CADRE, -1: "d:enduit_blanc" if k else None}
+        if w == 0 or u in (0, n - 1):
+            return {0: CADRE if u in (0, n - 1) else MUR, 1: MUR if w == 0 and 0 < u < n - 1 else None, -1: "d:enduit_blanc" if k else None}
+        if w in (2, 3, 4) and k in (1, 2, 3):
+            return {-1: "glass"} if k > 1 else {0: "stone_brick_slab/s", -1: "d:enduit_blanc"}
+        return {0: MUR, -1: "d:enduit_blanc" if k else None}
+    carcasse(v, R, ys, toit, regle, sol="smooth_stone")
+    v.boite(19, 0, 19, 40, 0, 38, DALLE); v.boite(19, 5, 19, 40, 5, 38, "d:parquet_sombre")
+    boite(v, (18, 18, 27, 24), 1, toit, "d:enduit_blanc")
+    cage(v, 20, 19, ys + [toit], "north", 1, "d:enduit_blanc", porte="dark_oak_door")
+    gaine(v, 25, 22, ys, "south", "d:enduit_blanc", cabine=9, ouvertes=0.6)
+    v.boite(24, 1, 19, 27, toit, 20, "d:enduit_blanc")
+    # imprimerie au rez-de-chaussée
+    leg = {"M": "moteur_diesel", "c": "convoyeur>s", "J": "l:t1_paquets_journaux", "R": "rouleaux_tapis", "b": "bureau_travail", "h": "chaise_bureau", "k": "l:t1_classeur_metal", "E": "etagere_archives", "e": "etagere_archives_penchee", "C": "l:t2_cartons", "P": "l:t1_presentoir_journaux",
+           "a": "classeur_ouvert", "x": "papiers_au_sol", "s": "l:t2_sacoche", "r": "bureau_renverse", "t": "chaise_bureau_renversee", "f": "fontaine_eau", "F": "photocopieur", "v": "l:t3_valise_scientifique", "o": "tableau_liege@1", "T": "etagere_archives_tombee", "S": "l:t1_distributeur_snacks",
+           "p": "l:t2_servante", "l": "l:t2_caisse_outils"}
+    plan(v, 28, 19, 0, """
+.M..M...M...p
+.............
+.ccccccccccl.
+.............
+.R.R.......J.
+""", leg, h=3)
+    plan(v, 19, 26, 0, """
+JJ....
+......
+P.....
+......
+C.....
+......
+bb....
+.h....
+......
+""", leg, h=3)
+    plan(v, 28, 19, 5, """
+.o..bb..bb.k.
+....h...h....
+.bb..........
+..h...bb..bb.
+......h...h.S
+""", leg, h=3)
+    plan(v, 19, 26, 5, """
+bb....
+.h....
+......
+bb....
+.t....
+F.....
+bb....
+h.....
+.a.s..
+""", leg, h=3)
+    plan(v, 28, 19, 9, """
+.EE.EE.EE.EE.
+.............
+.EE.ee.EE.C..
+.............
+.............
+""", leg, h=3)
+    for i, y in enumerate(ys[3:], 3):
+        cloisons(v, (28, 19, 40, 24), y, 3, 1)
+        semer(v, (19, 19, 40, 38), y, ["bureau_renverse", "chaise_bureau_renversee", "cartons_eventres", "papiers_au_sol"], au_mur=False)
+        semer(v, (19, 19, 40, 38), y, [("l:t1_classeur_metal", "l:t2_cartons", "l:t2_sacoche", "l:t2_malle", "l:t3_sac_secours", "l:t2_valise")[(i - 3) % 6]])
+    # portes : hall au sud-ouest, quai de livraison à l'est
+    v.vide(20, 1, 39, 21, 3, 40); v.entree(20, 41); v.vide(41, 1, 21, 42, 3, 23); v.entree(43, 22, "east", principale=False)
+    # le toit
+    v.murs(X0, toit + 1, Z0, X1, toit + 1, Z1, CADRE)
+    v.murs(18, toit + 1, 18, 24, toit + 3, 24, MUR); v.boite(18, toit + 4, 18, 24, toit + 4, 24, CADRE); v.vide(21, toit + 1, 24, 21, toit + 2, 24)
+    v.conteneur(39, toit + 1, 19, "t4_paquetage", "south"); v.conteneur(38, toit + 1, 19, "t3_sac_carabine", "south")
+    prairie(v, 19, 26, 40, 38, toit, 0.55)
+    # l'arbre : chaque plancher a crevé autour du tronc, le mur sud s'est ouvert sous la poussée
+    for i, y in enumerate(ys[1:] + [toit]):
+        d = _disque(v, AX, AZ + (1 if i < 3 else 0), 5.4 - 0.22 * i)
+        for (x, z), q in d.items():
+            if X0 < x < X1 and Z0 < z < Z1 and not (18 <= x <= 27 and z <= 24):
+                for k in (y, y + 1, y + 2):
+                    if v.lire(x, k, z) > 1:
+                        casser(v, x, k, z)
+                if q > 0.86 and alea.random() < 0.3:
+                    v.pose(x, y, z, "smooth_stone_slab[type=bottom]")
+    mur_ouvert(v, 31, 1, 40, "south", 11, 9, vegetal=0.8, gravats=False)
+    mur_ouvert(v, 30, 13, 40, "south", 7, 9, vegetal=0.5, gravats=False)
+    mur_ouvert(v, 42, 21, 30, "east", 7, 7, vegetal=0.5, gravats=False)
+    tas(v, 34, 1, 44, 4.5, 2.0, MUR, vegetal=0.8); tas(v, 27, 1, 43, 3.0, 1.5, MUR, vegetal=0.8)
+    v.boite(26, 0, 25, 34, 0, 36, "rooted_dirt")
+    arbre_geant(v, AX, AZ, 0, 60, 5, "figuier", etages=4, large=0.88, premier=0.50, percer=True, lianes=0.10, mousse=0.5)
+    racines(v, AX, AZ, 1, 11)
+    lianes_tronc(v, AX, AZ, 1, 44)
+    # branche maîtresse qui sort par la brèche est : on y marche
+    if o.get("branche", 1):
+        branche(v, (AX + 2, 20, AZ + 1), (56, 23, 33), 1.6)
+    plancher_effondre(v, 34, 32, 40, 36, 9, "east", vegetal=0.8)
+    vitres_cassees(v, X0, 1, Z0, X1, toit - 1, Z1, 0.3, 2.4)
+    lierre(v, "tout", 0.5, y0=1, y1=toit, epais=0.55, feuilles=FEUILLE["jungle"], profondeur=24)
+    verdure(v, X0, 0, Z0, X1, toit - 1, Z1, 0.32, portee=6)
+    oublier_air(v, AX - 5, 6, AZ - 3, AX + 5, 72, AZ + 6)
+    breches(v, o)
+
+
+def racines(v, x, z, y, long_):
+    """Grosses racines qui courent au sol et montent sur les décombres : on marche dessus."""
+    a = v.alea
+    for k in range(9):
+        t = 2 * math.pi * (k + a.uniform(-0.3, 0.3)) / 9
+        l = a.uniform(0.6, 1.0) * long_
+        cx, cz, d = x + 0.5 + 3 * math.cos(t), z + 0.5 + 3 * math.sin(t), t
+        n = int(l)
+        for i in range(n):
+            d += a.normal() * 0.16
+            cx += math.cos(d)
+            cz += math.sin(d)
+            q = (int(math.floor(cx)), int(math.floor(cz)))
+            h = 2 if i < n * 0.3 else 1
+            for j in range(h):
+                p = (q[0], y + j, q[1])
+                if v.dedans(*p) and genre(v.lire(*p)) in ("vide", "plante", "feuille"):
+                    v.pose(*p, avec("mangrove_wood" if a.random() < 0.4 else "acacia_wood", axis="x" if abs(math.cos(d)) > abs(math.sin(d)) else "z"))
+
+
+def lianes_tronc(v, x, z, y0, y1):
+    """Lianes accrochées au tronc sur toute la hauteur, côté sud et côté est : un chemin d'étage en étage."""
+    for f, (dx, dz) in (("south", (0, 1)), ("east", (1, 0))):
+        for w in (-1, 0, 1):
+            for y in range(y0, y1):
+                a, b = (x + w, z) if dz else (x, z + w)
+                for k in range(1, 9):
+                    p = (a + dx * k, y, b + dz * k)
+                    if not v.dedans(*p):
+                        break
+                    if v.lire(*p) < 2 and "_wood" in v.nom_de(p[0] - dx, y, p[2] - dz):
+                        v.pose(*p, "vine[%s=true]" % OPP[f])
+                        break
+
+
+def branche(v, p, q, r=1.6, essence="figuier", bout=True, large=2):
+    """Branche maîtresse presque horizontale : dessus plat de `large` blocs, on y marche d'un immeuble à l'autre. Rend la ligne du dessus."""
+    return arbre_couche(v, p, q, large, essence, cime=0.72, racines=False, feuillage=0.55, percer=True, marches=None, mousse=0.45, lianes=0.12, bouts=bout)
+
+
+# ------------------------------------------------------------------------------------------------ immeuble couché contre son voisin
+PENTE = math.radians(20)
+
+
+@batiment("vertigny_penche", "ruine", (44, 56, 28), niveau=3, zones=ZONE, cave=6, unique=True,
+          note="immeuble de onze niveaux couché à vingt degrés contre son voisin : planchers en pente (calculés), meubles glissés contre le mur bas, échelles de survivants d'un étage à l'autre")
+def vertigny_penche(v, alea, o):
+    W, D, H = 18, 18, 46                                             # l'immeuble droit, avant de basculer vers l'est
+    s = Volume(W, H + 1, D, cave=1, graine=3)
+    BET = "light_gray_concrete"
+    fl = [4 * i for i in range(12)]
+    for y in range(H):
+        e = y in fl
+        for z in range(D):
+            for x in range(W):
+                b = x in (0, W - 1) or z in (0, D - 1)
+                if e:
+                    s.pose(x, y, z, "smooth_stone")
+                elif not b:
+                    if z == 8 and x not in (4, 5, 12) or x == 9 and z not in (3, 4, 13, 14):
+                        s.pose(x, y, z, "d:enduit_blanc")
+                else:
+                    u = x if z in (0, D - 1) else z
+                    s.pose(x, y, z, BET if u in (0, 1, 6, 11, 16, 17) or y % 4 == 1 else "glass")
+    s.boite(0, H, 0, W - 1, H, D - 1, "smooth_stone")
+    vitres_cassees(s, 0, 0, 0, W - 1, H - 1, D - 1, 0.42, 3.2)
+    s.a[s.a == 1] = 0
+    co, si = math.cos(PENTE), math.sin(PENTE)
+    PX, Z0 = 20, 5                                                   # arête de pivot (angle bas, côté est)
+    libre = {}
+    for X in range(v.l):
+        for Y in range(-4, v.h):
+            def src(yy):
+                dx, dy = X + 0.5 - PX, yy
+                return dx * co - dy * si + W, dx * si + dy * co
+            sx, sy = src(Y + 0.5)
+            a, b = math.floor(sx), math.floor(sy)
+            if not (0 <= a < W and -1 <= b <= H):
+                h1, h2 = src(Y + 0.25), src(Y + 0.75)
+                if not any(0 <= math.floor(h[0]) < W and 0 <= math.floor(h[1]) <= H for h in (h1, h2)):
+                    continue
+            bas_, haut_ = (math.floor(t[1]) if 0 <= math.floor(t[0]) < W else -9 for t in (src(Y + 0.25), src(Y + 0.75)))
+            for z in range(D):
+                i = s.lire(a, b, z) if 0 <= a < W and 0 <= b <= H else 0
+                p1 = 0 <= bas_ <= H and (bas_ in fl or bas_ == H)
+                p2 = 0 <= haut_ <= H and (haut_ in fl or haut_ == H)
+                if p1 and p2:
+                    v.pose(X, Y, Z0 + z, "smooth_stone")
+                elif (p1 or p2) and (i < 2 or genre(i) == "vitre"):
+                    v.pose(X, Y, Z0 + z, "smooth_stone_slab[type=%s]" % ("bottom" if p1 else "top"))
+                elif i > 1:
+                    v.pose(X, Y, Z0 + z, i)
+                elif 0 <= a < W and 0 <= b <= H:
+                    v.pose(X, Y, Z0 + z, "air")
+                    libre[(X, Y, Z0 + z)] = b // 4
+    # le socle : dalle de fondation arrachée, terre soulevée, gravats dans le vide sous l'immeuble
+    for x in range(2, PX + 1):
+        yb = (PX - x) * math.tan(PENTE)
+        for z in range(Z0, Z0 + D):
+            for y in range(-3, int(yb) + 1):
+                if v.lire(x, y, z) == 0 and y <= 0:
+                    v.pose(x, y, z, "rooted_dirt" if y > -2 else "smooth_stone")
+    for x, z, r in ((14, 9, 3.5), (12, 18, 3.5), (5, 12, 3.0), (17, 14, 3.0)):
+        tas(v, x, 1, z, r, 1.5, "smooth_stone", vegetal=0.7, garder=1)
+    # chemins : une échelle par étage, dressée à la verticale contre un poteau, alternée nord et sud
+    def sol_(x, z, etage):
+        """Plus haute case où l'on marche sur le plancher incliné `etage`, dans la colonne (x, z)."""
+        c = [Y for Y in range(-3, v.h) if libre.get((x, Y, z)) == etage and genre(v.lire(x, Y - 1, z)) in ("plein", "demi")]
+        return min(c) if c else None
+    marche = lambda x, z, y, e: y is not None and all(libre.get((x, y + k, z)) == e and v.lire(x, y + k, z) < 2 for k in (0, 1))  # noqa: E731
+    for i in range(0, 10):
+        fait = False
+        for z in ([Z0 + 4, Z0 + 3, Z0 + 5] if i % 2 else [Z0 + 13, Z0 + 14, Z0 + 12]):
+            xs = [x for x in range(3, v.l - 3) if all(marche(q, z, sol_(q, z, i), i) for q in (x, x - 1)) and all(marche(q, z, sol_(q, z, i + 1), i + 1) for q in (x, x - 1, x + 1))]
+            if not xs:
+                continue
+            x = xs[len(xs) * (1 if i % 4 < 2 else 2) // 3]
+            y0, y1 = sol_(x, z, i), sol_(x, z, i + 1)
+            for y in range(y0, y1 + 1):
+                v.pose(x, y, z, "air")
+            for y in range(y0, y1):
+                if genre(v.lire(x + 1, y, z)) != "plein":
+                    v.pose(x + 1, y, z, "spruce_log")
+            for y in range(y0, y1 + (1 if v.lire(x + 1, y1, z) > 1 else 0)):
+                v.pose(x, y, z, avec("d:echelle_bois_brut", facing="west"))
+            fait = True
+            break
+        if not fait:
+            v.avis.append("penché : pas d'échelle de l'étage %d au suivant" % i)
+    # meubles glissés au bas de chaque pente
+    for i in range(0, 11):
+        for k in range(5):
+            z = Z0 + 2 + int(alea.integers(0, D - 4))
+            for x in range(v.l - 2, 2, -1):
+                y = sol_(x, z, i)
+                if y is not None and libre.get((x, y + 1, z)) == i and genre(v.lire(x, y - 1, z)) == "plein":
+                    n = ("bureau_renverse", "chaise_bureau_renversee", "classeur_tombe", "table_renversee", "cartons_eventres")[int(alea.integers(5))] if k else ("l:t2_cartons", "l:t1_classeur_metal", "l:t2_commode", "l:t2_sacoche", "l:t3_caisse_preuves", "l:t2_malle",
+                                                                                                                                              "l:t1_tiroir_tombe", "l:t2_valise", "l:t4_cantine", "l:t3_sac_police", "l:t2_bac_rangement")[i]
+                    if poser(v, x, y, z, n, ("west", "north", "south")[int(alea.integers(3))]):
+                        break
+    # entrées : par les fenêtres du bas, côté soulevé et côté rue
+    v.entree(3, Z0 + 12, "west"); v.entree(24, Z0 + D + 1, "south", principale=False)
+    for x in range(1, 9):
+        for z in range(Z0 + 10, Z0 + 15):
+            for y in range(1, 4):
+                if v.lire(x, y, z) > 1 and genre(v.lire(x, y, z)) != "objet":
+                    v.pose(x, y, z, "air")
+    v.vide(PX - 6, 1, Z0 + D - 1, PX - 2, 3, Z0 + D + 1)
+    for z in range(Z0 + 2, Z0 + D - 2):                              # le mur bas a éclaté contre le voisin : on passe chez lui aux trois derniers étages
+        for x in range(28, v.l):
+            for y in range(30, 47):
+                if genre(v.lire(x, y, z)) in ("vitre", "plein") and v.lire(x + 1, y, z) == 0 and sol_(x, z, 8) != y + 1 and all(libre.get((x - 1, y, z)) is not None for _ in (0,)) and v.nom_de(x, y, z) != "minecraft:smooth_stone":
+                    v.pose(x, y, z, "air")
+    lierre(v, ["south", "north"], 0.3, y0=1, y1=44, epais=0.5); lierre(v, "west", 0.35, y0=6, y1=50, epais=0.5)
+    breches(v, o)

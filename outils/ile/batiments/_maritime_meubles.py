@@ -241,10 +241,13 @@ def lumiere(v, mer=None):
     return _etendre(l, O, l > 0), O
 
 
-def eclairer(v, boite, bloc="d:lampe_urgence", seuil=4, maxi=10, mer=None, reste=5):
-    """Pose des lampes au plafond jusqu'à ce qu'on voie clair partout où l'on marche dans la boîte (x0, y0, z0, x1, y1, z1)."""
+def eclairer(v, boite, bloc="d:lampe_urgence", seuil=4, maxi=10, mer=None, reste=5, _etat=None):
+    """Pose des lampes au plafond jusqu'à ce qu'on voie clair partout où l'on marche dans la boîte (x0, y0, z0, x1, y1, z1).
+    Plusieurs pièces d'un coup (bien plus rapide) : eclairer(v, [(boite, bloc, maxi), ...], seuil=4, mer=...)."""
+    T, O = _etat or lumiere(v, mer)
+    if isinstance(boite, list):
+        return sum(eclairer(v, q[0], q[1], seuil, q[2], mer, q[3] if len(q) > 3 else reste, (T, O)) for q in boite)
     x0, y0, z0, x1, y1, z1 = boite
-    T, O = lumiere(v, mer)
     c = v.cave
     lum = _LUM.get(bloc.split(":")[-1].split("[")[0], 13)
     A = v.a

@@ -22,6 +22,7 @@ import plan as PL  # noqa: E402
 
 N, O = 4096, 2048
 f32 = np.float32
+PAYSAGE = bool(__import__("os").environ.get("PAYSAGE"))              # à l'essai : pas encore dans l'île
 # part de l'espace laissée aux arbres isolés dans chaque lieu (le reste : 0,02) ; Vertigny est envahie par la végétation
 LIEUX = {"vertigny": 0.30, "marbois": 0.10, "belcourt": 0.05, "aerodrome": 0.0, "arctique": 0.0, "silo": 0.03, "prison": 0.004, "base_sentinelle": 0.0, "gaz": 0.008, "radio": 0.05, "mirage": 0.004}
 MELANGE = {1: [("chene", .60), ("hetre", .32), ("bouleau", .08)], 2: [("bouleau", .84), ("chene", .16)], 3: [("pin", .80), ("sapin", .12), ("bouleau", .08)], 4: [("sapin", .86), ("pin", .10), ("mort", .04)],
@@ -401,6 +402,9 @@ def planter(T, x0, z0, L, D, herbes=True):
         w = (a, b, L, D, *k, T["mat"], T["bio"], T["foret"], T["_pris"], T["_touffe"], T["_fleur"], _ids())
         q = _herbes(*w, vide, False); H = np.zeros((q, 5), np.int64); _herbes(*w, H, True); A = np.concatenate([H, A])
     A[:, 0] -= O; A[:, 2] -= O
+    if PAYSAGE:                                                           # icebergs, banquise, aiguilles de roche, arches (paysage.py)
+        import paysage as PA
+        return np.concatenate([PA.paysage(T, x0, z0, L, D), A[:, :4]])
     return A[:, :4]
 
 

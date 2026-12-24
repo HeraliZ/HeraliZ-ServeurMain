@@ -526,7 +526,7 @@ def petit_abri_contrebandier(v, alea, o):
     v.conteneur(9, 1, 6, "t2_brouette", "south"); v.pose(12, 1, 7, "oak_log")
     v.conteneur(13, 1, 5, "t2_tonneau", "south")
     # la marchandise
-    v.boite(10, bas + 1, 4, 10, bas + 2, 4, "orange_wool"); v.pose(9, bas + 1, 4, "orange_wool"); v.pose(10, bas + 1, 5, "barrel[facing=up]")
+    v.boite(10, bas + 1, 4, 10, bas + 2, 4, "orange_wool"); v.conteneur(9, bas + 1, 4, "t2_cartons_eventres", "south"); v.conteneur(10, bas + 1, 5, "t1_cartons_ecrases", "west")
     v.conteneur(5, bas + 1, 7, "t2_casier_vin", "north"); v.conteneur(6, bas + 1, 7, "t1_caisses_biere", "north"); v.conteneur(6, bas + 1, 4, "t3_etagere_scelles_penchee", "south")
     v.pose(9, bas + 1, 7, "d:table_rustique"); v.pose(9, bas + 2, 7, "d:lanterne_fer[pose=sol,facing=north]"); v.pose(8, bas + 1, 7, "d:chaise_paillee[facing=east]")
     v.pose(7, -2, 6, "lantern[hanging=true]")

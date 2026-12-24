@@ -134,6 +134,8 @@ def rendre(W, H, cam, avant, droite, haut, tanx, tany, vox, org, sky, blo, lm,
                                 t = (q_n[q, 0] * qx + q_n[q, 1] * qy + q_n[q, 2] * qz) / den
                                 if t < 1e-3 or t > meil + 1e-5:
                                     continue
+                                if max(abs(ox + t * d0 - bx - 0.5), abs(oy + t * d1 - by - 0.5), abs(oz + t * d2 - bz - 0.5)) > 0.525:
+                                    continue
                                 ex, ey, ez = t * d0 - qx, t * d1 - qy, t * d2 - qz
                                 s = ex * q_r1[q, 0] + ey * q_r1[q, 1] + ez * q_r1[q, 2]
                                 w = ex * q_r2[q, 0] + ey * q_r2[q, 1] + ez * q_r2[q, 2]

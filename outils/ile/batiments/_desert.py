@@ -15,6 +15,18 @@ import blocs as B
 from blocs import avec
 from volume import DROITE, GAUCHE, OPP, VEC
 import _palmiers  # noqa: E402,F401  (déclare les états des palmiers dès le chargement du registre)
+import _degats  # noqa: E402
+
+# gravats du désert : terre, pierre de sable et sable, jamais de pavés gris (le reste de l'île garde les siens)
+if not hasattr(_degats, "_gravats_desert"):
+    _degats._gravats_desert = _degats.matieres_gravats
+
+    def _gravats(mat):
+        c = B.base(mat).split(":")[1]
+        if any(t in c for t in ("enduit_sable", "enduit_ocre", "enduit_blanc", "brique_crue", "pierre_sable", "pise")):
+            return "d:brique_crue", "d:pierre_sable_dalle", "d:pierre_sable_escalier", _degats.variantes(mat)[0], "sand"
+        return _degats._gravats_desert(mat)
+    _degats.matieres_gravats = _gravats
 
 SOLS = ".,:;~"
 H4 = ("north", "east", "south", "west")
@@ -196,7 +208,11 @@ def plafonner(v, x0, z0, x1, z1, y, bloc="d:bois_palmier"):
     """Pose un plafond en y là où il y a de l'air et un plancher juste au-dessus."""
     for x in range(x0, x1 + 1):
         for z in range(z0, z1 + 1):
-            if v.lire(x, y, z) == 1 and v.lire(x, y + 1, z) > 1:
+            n = v.nom_de(x, y, z)
+            if any(k in n for k in ("lanterne", "lustre", "ampoule", "neon")) and v.libre(x, y - 1, z):      # la lampe descend sous le plafond
+                v.pose(x, y - 1, z, n)
+                v.pose(x, y, z, bloc)
+            elif v.lire(x, y, z) == 1 and v.lire(x, y + 1, z) > 1:
                 v.pose(x, y, z, bloc)
 
 
@@ -456,14 +472,10 @@ def auvent_z(v, x, z0, z1, y, face="east", couleur="rouge"):
             v.meuble(x, y, z, "auvent_toile_" + couleur, face)
 
 
-def pergola(v, x0, z0, x1, z1, y, h=3, poteau="stripped_spruce_log", lames="d:bois_palmier_dalle[type=bottom]", pas=2, axe="x", toile_=None):
-    """Pergola : quatre poteaux (ou plus), deux poutres, lames espacées ; toile_ : voile fin sous les lames une rangée sur deux."""
+def pergola(v, x0, z0, x1, z1, y, h=3, poteau="stripped_spruce_log", lames="d:bois_palmier_dalle[type=top]", pas=2, axe="x", toile_=None):
+    """Pergola : poteaux, lames espacées à y + h ; toile_ : voile fin entre les lames."""
     px = sorted({x0, x1} | ({(x0 + x1) // 2} if x1 - x0 > 6 else set()))
     pz = sorted({z0, z1} | ({(z0 + z1) // 2} if z1 - z0 > 6 else set()))
-    for x in px:
-        for z in pz:
-            if (x in (x0, x1)) or (z in (z0, z1)):
-                v.boite(x, y, z, x, y + h - 1, z, poteau)
     for x in range(x0, x1 + 1):
         for z in range(z0, z1 + 1):
             k = (z - z0) if axe == "x" else (x - x0)
@@ -471,6 +483,10 @@ def pergola(v, x0, z0, x1, z1, y, h=3, poteau="stripped_spruce_log", lames="d:bo
                 v.pose(x, y + h, z, lames)
             elif toile_:
                 v.pose(x, y + h, z, "d:toile_tendue[facing=south]")
+    for x in px:
+        for z in pz:
+            if (x in (x0, x1)) or (z in (z0, z1)):
+                v.boite(x, y, z, x, y + h, z, poteau)
 
 
 def massif(v, x0, z0, x1, z1, y, alea, bord=None, plantes=("azalea", "fern", "flowering_azalea", "dead_bush")):

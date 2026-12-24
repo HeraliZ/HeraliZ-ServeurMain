@@ -402,6 +402,7 @@ def atelier_naval(v, alea, o):
         if z > Z1:
             for x in (7, 18):
                 v.boite(x, -4, z, x, 0, z, P)
+    v.boite(8, -3, 37, 17, -3, 37, "water")                                # la mer remonte sur le bas de la cale
     # coque en construction : quille, étambot, membrures tous les deux blocs, trois virures de bordé posées en bas
     L, BB, H = 24, 8.6, 6
     demi, bord = gabarit(L, BB, H, av=2.0, ar=0.5, elan=0.14, tableau=0.6, fin_av=0.48, fin_ar=0.32)

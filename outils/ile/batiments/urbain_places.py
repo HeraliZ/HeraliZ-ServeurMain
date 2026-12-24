@@ -148,3 +148,44 @@ def refugies(v, al, o):
         v.conteneur(17, 1, 12, "t3_sac_secours", "west")
     v.meuble(15, 1, 13, "corde_linge", "south")
     v.entree(9, 14)
+
+
+@batiment("urbain_presse", "petit", (7, 7, 7), niveau=1, zones=TOUTES, cave=1, variantes=2, note="kiosque à journaux : guichet ouvert, présentoirs, piles de journaux jaunis")
+def presse(v, al, o):
+    m = "d:bardage_gris" if al.random() < .5 else "d:lambris_blanc"
+    v.boite(1, 0, 1, 5, 0, 5, "stone_bricks")
+    v.piece(1, 0, 1, 5, 4, 5, mur=m, sol="spruce_planks")
+    for x, z in ((1, 1), (5, 1), (1, 5), (5, 5)):
+        v.boite(x, 1, z, x, 3, z, "stripped_dark_oak_log[axis=y]")
+    v.vide(2, 1, 5, 4, 3, 5)                                           # guichet au sud
+    for x in (2, 3, 4):
+        v.pose(x, 1, 5, "dark_oak_slab[type=top]")
+    v.porte(3, 1, 1, "dark_oak_door", face="north", ouverte=True)
+    v.boite(0, 4, 0, 6, 4, 6, "d:tuile_grise_dalle[type=bottom]")
+    v.boite(1, 4, 1, 5, 4, 5, "d:tuile_grise")
+    v.boite(2, 5, 2, 4, 5, 4, "d:tuile_grise_dalle[type=bottom]")
+    v.pose(3, 5, 3, "d:tuile_grise")
+    v.pose(3, 6, 3, "lightning_rod[facing=up]")
+    v.vide(2, 1, 2, 4, 3, 4)
+    v.conteneur(2, 1, 3, "t1_paquets_journaux", "east")
+    v.conteneur(4, 1, 3, "t1_cartons_ecrases", "west")
+    v.conteneur(1, 1, 6, "t1_presentoir_journaux", "south")
+    v.conteneur(5, 1, 6, "t1_presentoir_journaux", "south")
+    v.pose(3, 3, 3, "d:lampe_suspendue")
+    v.entree(3, 0, "north")
+    v.entree(3, 6, "south", principale=False)
+
+
+@batiment("urbain_sanisette", "petit", (6, 6, 7), niveau=1, zones=TOUTES, cave=1, variantes=2, note="toilettes publiques en béton, tags, porte battante")
+def sanisette(v, al, o):
+    v.boite(1, -1, 1, 4, -1, 5, "stone_bricks")
+    v.piece(1, 0, 1, 4, 4, 5, mur="d:beton_banche", sol="d:carrelage_blanc", plafond="d:beton_banche")
+    v.boite(0, 4, 0, 5, 4, 6, "d:beton_banche_dalle[type=bottom]")
+    v.vide(2, 1, 2, 3, 3, 4)
+    v.porte(2, 1, 5, "d:porte_sanitaires", face="south", ouverte=al.random() < .6)
+    v.meuble(3, 1, 2, "toilettes", "south")
+    v.meuble(2, 1, 2, "lavabo_colonne", "south")
+    v.pose(3, 3, 1, "iron_bars")
+    v.pose(4, 2, 6, "d:tag_mur[facing=south]") if v.libre(4, 2, 6) else None
+    v.conteneur(4, 1, 6, "t1_poubelle_metal", "south")
+    v.entree(2, 6)

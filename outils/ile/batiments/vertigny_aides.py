@@ -584,10 +584,27 @@ def colonnes(v, pts, y0, y1, e="smooth_stone"):
 
 
 def breches(v, o):
-    """Ouvertures demandées par le plan de la ville : [[x, y où l'on marche, z, face, largeur, hauteur], …] dans le repère du bâtiment."""
+    """Dernier geste de chaque immeuble : ouvertures demandées par le plan de la ville ([[x, y où l'on marche, z, face, largeur, hauteur], …], repère du bâtiment), puis rien ne flotte."""
     for x, y, z, f, l, h in o.get("breches", ()):
         mur_ouvert(v, x, y, z, f, l, h, gravats=False)
         debris(v, x + VEC[OPP[f]][0] * 2, y, z + VEC[OPP[f]][1] * 2, 0.8)
+    flottants(v)
+
+
+def flottants(v):
+    """Enlève ce qui ne tient plus à rien : amas de blocs qui ne touchent ni le sol ni le reste du bâtiment, même en diagonale (le butin ne bouge pas)."""
+    from scipy import ndimage as nd
+    m = v.a > 1
+    lab, n = nd.label(m, np.ones((3, 3, 3), int))
+    tient = np.zeros(n + 1, bool)
+    tient[np.unique(lab[:v.cave + 2])] = True
+    if m[:v.cave + 2].any():
+        for x, y, z, _ in v.loot:
+            tient[lab[y + v.cave, z, x]] = True
+        s = m & ~tient[lab]
+        v.a[s] = 0
+        return int(s.sum())
+    return 0
 
 
 # ------------------------------------------------------------------------------------------------ gros œuvre

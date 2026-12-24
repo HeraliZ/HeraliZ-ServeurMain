@@ -865,8 +865,54 @@ def reglages_du_depot(I, froid):
     return out
 
 
+REVETUS = (40, 41, 42, 43, 44, 45, 56)             # matières des voies en dur (routes/matieres_routes.py) : chemins, pistes et sentiers restent libres
+
+
+def zones_de_construction(I, S, effets, ext):
+    """Masque de CRac (outils/zones_construction.py) : loin du butin et de tout bâtiment, des rails, des routes en dur et des zones d'extraction. -> masque, bilan."""
+    f = DEPOT / "outils/zones_construction.py"
+    if not f.exists():
+        avis("outils/zones_construction.py introuvable : masque des bases pas refait")
+        return None, []
+    sys.path.insert(0, str(DEPOT / "outils"))
+    import zones_construction as zc
+    if not hasattr(zc, "produire"):
+        avis("outils/zones_construction.py n'est pas encore la version de la nouvelle île : masque des bases pas refait")
+        return None, []
+    emprises = defaultdict(list)
+    for p in I.poses:
+        l, _, d, _ = p["taille"]
+        if l:
+            q = I.lieu(p["x"] + l / 2, p["z"] + d / 2)
+            emprises[q["id"] if q else "campagne"].append((p["x"], p["z"], p["x"] + l - 1, p["z"] + d - 1))
+    rails = [(q[0], q[2]) for q in I.reseau.get("rail", {}).get("points", [])[::4]]
+    dur = np.isin(I.occ, (1, 2)) & np.isin(I.T["mat"], REVETUS)
+    dur = nd.distance_transform_edt(~dur) <= zc.ROUTE if dur.any() else dur
+
+    def routes(x0, z0, w, h, pas):
+        g = np.zeros((h * pas, w * pas), bool)
+        a, b = max(0, -DEMI - z0), max(0, -DEMI - x0)
+        c = dur[max(0, z0 + DEMI):z0 + DEMI + h * pas, max(0, x0 + DEMI):x0 + DEMI + w * pas]
+        g[a:a + c.shape[0], b:b + c.shape[1]] = c
+        return g.reshape(h, pas, w, pas).any((1, 3))
+    m, x0, z0, pas, cercles = zc.produire(S / "depot/serveur/config/crac", S / "datapacks/heraliz_carte/data/heraliz_loot/zones", {"zones": effets}, rails, emprises, [(e[2], e[4]) for e in ext], routes,
+                                          (-BORDURE // 2, -BORDURE // 2, BORDURE // 2, BORDURE // 2))
+    # part de la grande île où l'on peut bâtir, et ce qui est assez plat pour une vraie base
+    zz, xx = np.mgrid[0:m.shape[0], 0:m.shape[1]] * pas + pas // 2
+    a, b = zz + z0 + DEMI, xx + x0 + DEMI
+    d = (a >= 0) & (a < COTE) & (b >= 0) & (b < COTE)
+    t = np.zeros(m.shape, bool)
+    t[d] = I.grande[a[d], b[d]]
+    raide = nd.maximum_filter(I.s, 13) - nd.minimum_filter(I.s, 13)
+    plat = np.zeros(m.shape, bool)
+    plat[d] = raide[a[d], b[d]] < 6
+    k = pas * pas / 1e6
+    return m, ["Bases : on peut bâtir sur %.0f %% de la grande île (%.2f km² sur %.2f), dont %.2f km² en pente douce (moins de 6 blocs d'écart sur 13) ; ancienne carte : 5,57 km² sur 11,18, 50 %%"
+               % (100 * (t & ~m).sum() / max(1, t.sum()), (t & ~m).sum() * k, t.sum() * k, (t & ~m & plat).sum() * k)]
+
+
 # ------------------------------------------------------------------------------------------------ 11. image de contrôle
-def apercu(I, f, terr, drapeaux, effets, ext, arr, chambres, bunkers, t7, lieux):
+def apercu(I, f, terr, drapeaux, effets, ext, arr, chambres, bunkers, t7, lieux, interdit=None):
     from PIL import Image, ImageDraw, ImageFont
     N = 2048
     s = I.s[::2, ::2]
@@ -882,6 +928,10 @@ def apercu(I, f, terr, drapeaux, effets, ext, arr, chambres, bunkers, t7, lieux)
     C[np.isin(occ, (1, 2, 4))] = (70, 70, 72)
     C[occ == 9] = (150, 60, 50)
     im = Image.fromarray(np.clip(C, 0, 255).astype(np.uint8))
+    if interdit is not None:                                        # voile rouge : on n'y bâtit pas
+        v = Image.fromarray((interdit * 120).astype(np.uint8)).resize((BORDURE // 2, BORDURE // 2), Image.NEAREST)
+        e = (BORDURE - COTE) // 4
+        im.paste((205, 40, 40), (0, 0), v.crop((e, e, e + N, e + N)))
     d = ImageDraw.Draw(im, "RGBA")
     p = lambda x, z: ((x + DEMI) / 2, (z + DEMI) / 2)  # noqa: E731
     f_ = next((q for q in Path("/usr/share/fonts").rglob("*.ttf") if "Bold" in q.name and "Sans" in q.name and "Oblique" not in q.name), None)
@@ -969,6 +1019,8 @@ def main():
     zomb = zones_de_zombies(I)
     lot = commandes(I, terr, drapeaux, ext, arr, chambres, bunkers, t7, lieux, zomb)
     ecrire(S / "depot/serveur/commandes" / (VERSION + ".txt"), lot)
+    interdit, b = zones_de_construction(I, S, effets, ext)
+    dit += b
     c = controler_lot(lot)
 
     # contrôles
@@ -985,6 +1037,8 @@ def main():
     ecrire(S / "controle.txt", "\n".join(dit + ["", "%d point(s) à revoir :" % len(AVIS)] + ["- " + t for t in AVIS]) + "\n")
     ecrire(S / "points.json", json.dumps({"extractions": ext, "arrivees": arr, "drapeaux": drapeaux, "salles": chambres, "bunkers": bunkers, "t7": t7, "lieux": lieux, "zombies": zomb}, ensure_ascii=False, indent=1) + "\n")
     apercu(I, S / "apercu.jpg", terr, drapeaux, effets, ext, arr, chambres, bunkers, t7, lieux)
+    if interdit is not None:
+        apercu(I, S / "apercu_bases.jpg", terr, [], effets, ext, [], [], [], [], [], interdit)
     print("\n".join(dit))
     print("%d point(s) à revoir (%s)" % (len(AVIS), S / "controle.txt"))
     for t in AVIS[:40]:

@@ -300,7 +300,7 @@ OCC.8....p...........k..O
 def ville_bureaux(v, alea, o):
     b = Ville(v, "beton", 3, 3)
     P, ox, oz = b.P, b.ox, b.oz
-    P.update(mur="polished_deepslate", use="polished_deepslate", cadre="d:tole_blanche"[:0] or "smooth_stone", angle="smooth_stone", bas="polished_deepslate", porte="birch_door", porte_int="bamboo_door",
+    P.update(mur="polished_deepslate", use="polished_deepslate", cadre="smooth_stone", angle="smooth_stone", bas="polished_deepslate", porte="birch_door", porte_int="bamboo_door",
              vitre="gray_stained_glass_pane", dedans="d:enduit_blanc", cloison="d:enduit_blanc", lampe="c:neon_plafond", dalle="smooth_stone_slab", corniche="d:beton_banche_escalier")
     N = [b.etage(HALL, 0, 4, BUR, sol="c:damier_marbre", bande=P["bas"], retrait=False)]
     ne = 6

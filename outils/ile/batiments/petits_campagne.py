@@ -53,7 +53,7 @@ def petit_refuge(v, alea, o):
         v.pose(x, 1, 8, "d:chaise_paillee[facing=north]")
     for x in (7, 9):
         v.pose(x, 1, 6, "d:chaise_paillee[facing=south]")
-    v.conteneur(3, 1, 4, "t2_cuisiniere_bois", "south"); v.meuble(4, 1, 4, "cuisine_evier", "south"); v.conteneur(5, 1, 4, "t2_vaisselier", "south"); v.meuble(6, 1, 4, "cuisine_meuble_bas", "south")
+    v.conteneur(3, 1, 4, "t2_cuisiniere_bois", "south"); v.meuble(4, 1, 4, "cuisine_evier", "south"); v.conteneur(5, 1, 4, "t2_vaisselier", "south"); v.conteneur(6, 1, 4, "nourriture2_etagere_conserves_penchee", "south")
     v.conteneur(12, 1, 6, "t2_etagere_vetements_penchee", "west")
     v.conteneur(12, 1, 9, "t3_brancard" if False else "t2_materiel_camping", "west"); v.conteneur(3, 1, 9, "t2_caisse_bouteilles", "east")
     v.pose(7, 3, 7, "lantern[hanging=true]"); v.pose(10, 3, 6, "lantern[hanging=true]"); v.pose(11, 2, 9, "d:skis_croises[facing=north]") if "heraliz_decors:skis_croises" in B.DEFS else None
@@ -101,7 +101,7 @@ def petit_bergerie(v, alea, o):
     v.pose(4, 3, 4, "lantern[hanging=true]"); v.conteneur(4, 1, 3, "nourriture1_etagere_conserves", "south") if chance(v, None, "", .5) else v.conteneur(4, 1, 3, "t2_etagere_garage", "south")
     # l'étable : litière, râtelier, barrière
     v.boite(7, 1, 3, 8, 1, 3, "hay_block"); v.pose(7, 2, 3, "hay_block[axis=x]"); v.pose(7, 1, 4, "hay_block[axis=z]")
-    v.conteneur(8, 1, 6, "t2_bidons_lait", "north"); v.conteneur(13, 1, 6, "t2_sacs_grain", "north"); v.pose(12, 1, 6, "oak_fence"); v.pose(12, 1, 5, "oak_fence")
+    v.conteneur(10, 1, 3, "t2_etagere_atelier_penchee", "south"); v.conteneur(8, 1, 6, "t2_bidons_lait", "north"); v.conteneur(13, 1, 6, "t2_sacs_grain", "north"); v.pose(12, 1, 6, "oak_fence"); v.pose(12, 1, 5, "oak_fence")
     # enclos de pierre sèche, abreuvoir, portillon ouvert
     muret(v, [(2, 8), (2, 16), (6, 17), (15, 17), (21, 15), (22, 9), (20, 6), (17, 6)], "granite", "granite_slab", 1, .14, trous=((10, 17), (11, 17)))
     v.pose(9, 1, 17, "oak_fence"); v.pose(12, 1, 17, "oak_fence"); v.pose(9, 1, 16, "oak_fence_gate[facing=east,open=true]") if False else None
@@ -114,7 +114,7 @@ def petit_bergerie(v, alea, o):
     v.conteneur(4, 1, 12, "t2_bottes_paille", "east")
     v.entree(10, 18, principale=False)
     chemin(v, [(4, 8), (6, 11), (10.5, 14), (10.5, 19)], "coarse_dirt", 1.4)
-    surprise(v, o, [(15, 1, 6, "t3_sac_carabine", "north"), (5, 1, 6, "t3_sac_chasse", "west"), (11, 1, 3, "t4_sac_marin", "south")], 1)
+    surprise(v, o, [(15, 1, 6, "t3_sac_carabine", "north"), (5, 1, 6, "t3_sac_chasse", "west"), (13, 1, 3, "t4_sac_marin", "south")], 1)
     fondations(v, "granite"); herbes(v, 16, ("grass", "grass", "fern"))
 
 

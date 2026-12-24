@@ -118,7 +118,7 @@ def petit_camion_renverse(v, alea, o):
     poser_grand(v, 3, 1, 6, "semi_remorque_couche", "west")
     _tache_sang(v, 1, 8); _tache_sang(v, 1, 9, "trainee", "south"); _tache_sang(v, 1, 10, "gouttes")
     # cargaison : elle s'est ouverte comme une boîte, tout a glissé vers l'est
-    for x, z, e in ((18, 5, "orange_wool"), (22, 9, "orange_wool"), (19, 11, "barrel[facing=up]"), (23, 4, "barrel[facing=south]")):
+    for x, z, e in ((18, 5, "orange_wool"), (22, 9, "orange_wool"), (19, 11, "orange_wool"), (23, 4, "orange_wool")):
         v.pose(x, 1, z, e)
     v.conteneur(20, 1, 7, "t1_palette_cartons", "south"); v.conteneur(21, 1, 12, "t1_cartons_demenagement", "south"); v.conteneur(18, 1, 8, "t2_cartons_eventres", "east"); v.conteneur(16, 1, 12, "t1_cartons_eventres", "south")
     v.conteneur(19, 1, 3, choix(v, o, "vivres", ["nourriture2_rayon_magasin_tombe", "nourriture3_loot_nourriture_1", "t2_etagere_garage_tombee", "nourriture2_etagere_conserves_tombee"]), "south")
@@ -395,6 +395,7 @@ def petit_passage_niveau(v, alea, o):
         v.pose(x, 5, 4, "spruce_fence")
     v.conteneur(3, 1, 5, "t2_cuisiniere_bois", "east"); v.meuble(3, 1, 6, "cuisine_evier", "east"); v.conteneur(3, 1, 7, "nourriture1_refrigerateur_ouvert", "east"); v.meuble(8, 1, 6, "table_cuisine", "south"); v.meuble(8, 1, 7, "chaise_bois", "north"); v.meuble(9, 1, 8, "bureau_chambre", "north") if False else None
     v.meuble(8, 5, 8 - 1, "lit_double", "north") if False else v.meuble(3, 5, 7, "lit_simple", "south"); v.conteneur(8, 5, 7, "t2_armoire_renversee", "north") if False else v.conteneur(9, 5, 7, "t2_armoire_chambre", "west"); v.conteneur(4, 5, 8, "t1_table_chevet", "north"); v.conteneur(9, 5, 4, "t2_malle", "west")
+    v.conteneur(8, 1, 3, "t2_etagere_archives_penchee", "south"); v.meuble(7, 1, 5, "papiers_au_sol", "south"); v.conteneur(6, 1, 8, "t2_classeur_ouvert", "north")
     v.pose(7, 3, 6, "lantern[hanging=true]"); v.pose(6, 7, 6, "lantern[hanging=true]") if False else None
     v.boite(x1 + 1, 0, 7, x1 + 1, 9, 7, "stone_bricks"); v.pose(x1 + 1, 10, 7, "stone_brick_wall")
     muret(v, [(1, 11), (3, 11)], "granite", "granite_slab", 1, 0); muret(v, [(7, 11), (11, 11)], "granite", "granite_slab", 1, .1); v.meuble(8, 1, 10, "corde_linge", "south") if False else None
@@ -421,7 +422,7 @@ def petit_passage_niveau(v, alea, o):
     v.pose(20, 1, 22, "d:barrage_routier[facing=south]"); v.pose(12, 1, 22, "d:barrage_routier[facing=east]")
     v.boite(12, 1, 15, 12, 4, 15, "polished_deepslate_wall"); v.pose(12, 5, 15, "u:echaf_croix[facing=south]")
     v.conteneur(12, 1, 12, "t1_bac_roulant", "south"); v.conteneur(4, 1, 14, "t2_brouette", "south"); v.pose(6, 1, 13, "d:pneu") if False else None
-    surprise(v, o, [(3, 1, 8, "t3_caisse_cartouches", "north"), (8, 5, 3, "t3_sac_carabine", "south"), (9, 1, 3, "t4_cantine", "south")], 1)
+    surprise(v, o, [(3, 1, 8, "t3_caisse_cartouches", "north"), (8, 5, 3, "t3_sac_carabine", "south"), (9, 5, 3, "t4_cantine", "south")], 1)
     chemin(v, [(5, 10), (6, 13), (12, 14), (16, 12)], "gravel", 1.5)
     fondations(v, "stone_bricks"); herbes(v, 18, ("grass", "grass", "fern"), (0, 0, 13, 24))
 
@@ -560,7 +561,7 @@ def petit_marche(v, alea, o):
             v.pose(x + 2, 1, z + 2, t[1]) if False else None; v.pose(x + 3, 3, z, 0); v.pose(x + 2, 2, z + 1, sl("spruce_slab")); v.pose(x + 3, 1, z + 1, sl("spruce_slab"))
     etal(1, 4, toiles[k[0]]); etal(7, 3, toiles[k[1]]); etal(13, 3, toiles[k[2]], True); etal(19, 5, toiles[k[3]]) if False else None
     v.conteneur(2, 1, 5, "t1_etal_marche", "south"); v.conteneur(4, 1, 5, "t1_cagettes_marche", "south")
-    v.conteneur(8, 1, 4, "nourriture1_etal_bois", "south"); v.pose(10, 1, 4, "d:table_rustique"); v.conteneur(13, 1, 4, "t2_caisses_pommes", "south"); v.pose(14, 1, 4, "barrel[facing=up]")
+    v.conteneur(8, 1, 4, "nourriture1_etal_bois", "south"); v.pose(10, 1, 4, "d:table_rustique"); v.conteneur(13, 1, 4, "t2_caisses_pommes", "south"); v.pose(14, 1, 4, "orange_wool")
     v.conteneur(6, 1, 7, "t2_panier", "west"); v.pose(11, 1, 7, "d:jonchee"); v.pose(12, 1, 8, "d:jonchee"); v.conteneur(12, 1, 6, "t1_caddie_renverse", "south"); v.pose(6, 1, 9, "d:rayonnage_renverse[facing=south]") if False else v.pose(16, 1, 7, "d:pneu")
     v.conteneur(19, 1, 7, choix(v, o, "vehicule", ["vehicules_camionnette_verte", "vehicules_camionnette_jaune", "vehicules_tracteur_3_rouge"]), "north")
     _tache_sang(v, 9, 7); _tache_sang(v, 9, 8, "trainee", "south"); _tache_sang(v, 9, 9, "gouttes")

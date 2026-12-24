@@ -24,7 +24,7 @@ def main(f,l,plan='plan_routes.pkl',r=112,L=900,H=506,cols=2,veg=False,vue=8,rub
     for q in l.split(';'):
         a=q.split(','); x,z,la,ta=float(a[0]),float(a[1]),float(a[3]),float(a[4]); ch=float(a[5]) if len(a)>5 else 70
         d=np.radians(la); cx,cz=x-np.sin(d)*r*.55,z+np.cos(d)*r*.55
-        if ou is None or max(abs(cx-ou[0]),abs(cz-ou[1]))>r*.35: sc=VU.scene(P,int(cx),int(cz),r,veg); ou=(cx,cz)
+        if ou is None or max(abs(cx-ou[0]),abs(cz-ou[1]))>r*.35: sc=VU.scene(P,int(cx),int(cz),r,veg); ou=(cx,cz); sc.s_ao[[i for i,n in enumerate(sc.noms) if 'couche_' in n]]=1.0
         if a[2][0]=='y': y=float(a[2][1:])
         else:
             y=float(s[int(z)+2048,int(x)+2048]); m=(ex[:,0]==int(np.floor(x)))&(ex[:,2]==int(np.floor(z)))&(ex[:,3]>1); y=(max(y,float(ex[m,1].max())+1) if m.any() else y)+float(a[2])

@@ -4,8 +4,7 @@ Repère du quai : le bord (l'eau) est au SUD ; la grue de quai se pose sur les d
 import math
 
 from registre import batiment
-from _maritime import AIR, VEC, OPP, Repere, anneau, garde_ronde, mouiller, rond
-from _maritime_meubles import echanger
+from _maritime import AIR, VEC, OPP, Repere, anneau, canot, garde_ronde, mouiller, rond
 
 JAUNE, OXYDE, OXE = "yellow_terracotta", "d:roche_rouge", "d:roche_rouge_escalier"
 FER, TOLE, DALLE = "d:tole_larmee_mur", "d:tole_larmee", "d:tole_larmee_dalle"
@@ -125,8 +124,7 @@ def conteneurs_pile(v, alea, o):
         if v.libre(X + 14, y, Z + 11):
             v.pose(X + 14, y, Z + 11, "d:echelle_jaune[facing=west]")
     C = lambda x, y, z, n, f: v.conteneur(X + x, y, Z + z, n, f)  # noqa: E731
-    C(16, 2, 10, "t3_caisse_douane", "east"); C(16, 2, 11, "t2_cartons", "east"); C(19, 2, 11, "t1_cartons_ecrases", "north"); C(21, 2, 10, "t3_caisse_pieges", "south")
-    echanger(v, {"t2_cartons": "t3_cartons_eventres", "t3_caisse_pieges": "t4_caisses_militaires_renversees"})
+    C(16, 2, 11, "t4_caisses_militaires_renversees", "south"); C(18, 2, 10, "t3_caisse_douane", "south"); C(20, 2, 11, "t3_cartons_eventres", "north"); C(22, 2, 10, "t1_cartons_ecrases", "south")
     C(11, 2, 19, "t2_bac_rangement", "west"); C(11, 2, 20, "t3_caisse_cartouches", "west"); C(8, 2, 20, "t2_sac_randonnee", "north"); C(26, 1, 20, "t1_fut_brule", "west")
     v.meuble(X + 6, 2, Z + 19, "lit_camp_militaire", "west"); v.pose(X + 24, 1, Z + 21, "d:gravats[taille=petit]"); v.meuble(X + 26, 1, Z + 4, "touret_cable", "west")
     v.notes["sol"] = ""
@@ -135,12 +133,11 @@ def conteneurs_pile(v, alea, o):
 
 # ------------------------------------------------------------------ grues
 def _fleche(v, x, y, z, n, dz=1):
-    """Poutre à 45 degrés qui monte vers le sud : marches dessus, marches renversées dessous."""
-    f, g = ("south", "north") if dz > 0 else ("north", "south")
+    """Poutre en treillis à 45 degrés qui monte vers le sud."""
     for k in range(n):
-        v.pose(x, y + k, z + dz * k, "%s[facing=%s]" % (OXE, f))
+        v.pose(x, y + k, z + dz * k, "d:treillis_rouge")
         if v.dedans(x, y + k, z + dz * (k + 1)):
-            v.pose(x, y + k, z + dz * (k + 1), "%s[facing=%s,half=top]" % (OXE, g))
+            v.pose(x, y + k, z + dz * (k + 1), "d:treillis_rouge")
 
 
 @batiment("grue_quai", "maritime", (13, 38, 36), niveau=2, zones=("port",), cave=0, variantes=1, unique=False,
@@ -193,8 +190,10 @@ def grue_quai(v, alea, o):
         for k in range(0, 5):
             v.pose(x, 18 + k, 8 - k, "%s[facing=north]" % OXE)
     v.boite(5, 26, 3, 7, 26, 3, OXYDE)
-    for k in range(2, 20, 3):
-        v.pose(6, 13 + k, 11 + k, FER)
+    for k in range(1, 20, 3):                                               # entretoises entre les deux poutres
+        v.pose(6, 13 + k, 11 + k, "d:treillis_rouge")
+    for x in (5, 7):                                                        # tirants : du haut du chevalet à la flèche, à la même hauteur
+        v.boite(x, 26, 4, x, 26, 23, "chain[axis=z]")
     v.boite(5, 33, 31, 7, 33, 31, OXYDE); v.pose(6, 32, 31, "d:tole_larmee_dalle[type=top]")
     # câbles : du chevalet à la flèche (haubans verticaux), palan et charge
     for y in range(17, 32):
@@ -339,3 +338,73 @@ def terre_plein(v, alea, o):
     lampadaire(v, 14, 1, "west", 1, 5, alea.random() < 0.5) if k % 2 else None
     v.notes["sol"] = ""
     v.entree(8, 15)
+
+
+@batiment("darse_pecheurs", "maritime", (32, 8, 76), niveau=1, zones=("port",), cave=12, unique=True, variantes=1,
+          note="darse des pêcheurs, eau au nord : chenal dragué, quais de pierre à l'ouest et à l'est, pontons de bois flottants avec leurs barques, au sud la cale de l'atelier naval (x 9 à 18), à l'ouest celle de la remise à bateaux (z 56 à 62)")
+def darse_pecheurs(v, alea, o):
+    M, K = v.meuble, v.conteneur
+    eau = -3
+    for z in range(0, 76):                                                  # bassin et chenal : fond de sable en cuvette, l'eau est posée (le terrain ici est presque à fleur)
+        x0, x1 = (3, 28) if z >= 35 else (3, 31) if z >= 21 else (7, 24)
+        for x in range(x0, x1 + 1):
+            b = min(x - x0, x1 - x)
+            f = -9 if b > 3 else -8 if b > 1 else -7
+            if z > 68:
+                f = max(f, -9 + (z - 68) // 2)
+            v.boite(x, -10, z, x, f, z, "sand")
+            v.boite(x, f + 1, z, x, eau, z, "water")
+            v.vide(x, eau + 1, z, x, 3, z)
+    # quais de pierre
+    def quai(x0, x1, z0, z1, bord):
+        v.boite(x0, -12, z0, x1, -1, z1, "stone_bricks"); v.boite(x0, -12, z0, x1, -4, z1, "mossy_stone_bricks"); v.boite(x0, 0, z0, x1, 0, z1, "cobblestone")
+        v.usure(x0, -3, z0, x1, -1, z1, "stone_bricks", "mossy_stone_bricks", 0.35)
+        v.boite(bord, 0, z0, bord, 0, z1, "smooth_stone"); v.vide(x0, 1, z0, x1, 4, z1)
+    quai(0, 2, 21, 75, 2); quai(29, 31, 35, 75, 29)
+    v.boite(3, -12, 73, 8, 0, 75, "stone_bricks"); v.boite(19, -12, 73, 28, 0, 75, "stone_bricks"); v.boite(3, 0, 73, 8, 0, 75, "cobblestone"); v.boite(19, 0, 73, 28, 0, 75, "cobblestone"); v.vide(3, 1, 73, 28, 4, 75)
+    for x in list(range(3, 9)) + list(range(19, 29)):
+        v.pose(x, 0, 73, "smooth_stone")
+    for z in range(73, 76):                                                 # la cale descend sous l'eau, rails dans l'axe
+        y = -4 - (75 - z) // 2
+        for x in range(9, 19):
+            v.boite(x, -10, z, x, y, z, "d:beton_banche" if x not in (11, 16) else "polished_deepslate"); v.boite(x, y + 1, z, x, eau, z, "water")
+    for x, y in ((0, -3), (1, -3), (2, -4)):                                # la cale de la remise traverse le quai ouest
+        for z in range(56, 63):
+            v.vide(x, y + 1, z, x, 4, z); v.pose(x, y, z, "cobblestone")
+            if y < eau:
+                v.pose(x, eau, z, "water")
+            elif z in (58, 60):
+                v.pose(x, y + 1, z, "polished_deepslate_slab")
+    # pontons flottants : une allée depuis le quai ouest, trois doigts vers le nord, un vers le sud
+    P = "spruce_slab[type=bottom]"
+    def bois(x0, z0, x1, z1):
+        v.boite(x0, eau + 1, z0, x1, eau + 1, z1, P)
+    bois(3, 46, 25, 47)
+    for x in (9, 16, 23):
+        bois(x, 35 if x != 23 else 39, x + 1, 45)
+    bois(12, 48, 13, 57)
+    for x, z in ((3, 45), (8, 48), (11, 45), (18, 45), (25, 45), (25, 48), (9, 34), (16, 34), (23, 38), (12, 58), (18, 48)):   # pieux
+        v.boite(x, -10, z, x, 0, z, "stripped_dark_oak_log[axis=y]") if v.nom_de(x, eau + 1, z) in ("", "minecraft:air") else None
+    for k, x in enumerate((3, 4)):                                          # marches du quai au ponton
+        v.pose(x, -k, 46, "spruce_stairs[facing=west]"); v.pose(x, -k, 47, "spruce_stairs[facing=west]")
+        for y in range(eau + 1, -k):
+            v.pose(x, y, 46, "spruce_planks"); v.pose(x, y, 47, "spruce_planks")
+    # barques
+    for x, z, n, c in ((12, 36, 6, "spruce"), (19, 37, 6, "acacia"), (7, 38, 5, "dark_oak"), (10, 50, 6, "spruce")):
+        canot(v, x, eau + 1, z, n, "z", c, None if n == 6 else "d:bache_kaki_dalle")
+    # sur les quais
+    for x, z, f in ((1, 26, "east"), (1, 38, "east"), (1, 54, "east"), (1, 66, "east"), (30, 40, "west"), (30, 52, "west"), (30, 64, "west")):
+        M(x, 1, z, "bitte_amarrage", f)
+    M(0, 1, 42, "casier_peche", "east"); M(0, 1, 43, "casier_peche", "east"); M(0, 2, 42, "casier_peche", "east"); M(0, 1, 69, "filet_peche", "east"); M(31, 1, 46, "filet_peche", "west"); M(31, 1, 58, "casier_peche", "west"); M(31, 1, 59, "casier_peche", "west"); M(30, 1, 74, "touret_cable", "west")
+    M(22, 1, 75, "banc_parc", "north");
+    K(0, 1, 49, "t2_caisse_peche", "east"); K(31, 1, 70, "t2_casier_peche", "west"); K(17, -1, 36, "t2_glaciere", "south") if v.libre(17, -1, 36) else None
+    lampadaire(v, 0, 32, "east", 1, 5, True); lampadaire(v, 0, 52, "east", 1, 5, False); lampadaire(v, 31, 50, "west", 1, 5, True); lampadaire(v, 25, 75, "north", 1, 5, True)
+    for y in range(-7, 1):
+        v.pose(3, y, 65, "d:echelle_jaune[facing=east]"); v.pose(28, y, 56, "d:echelle_jaune[facing=west]")
+    v.boite(3, 1, 65, 3, 2, 65, AIR)
+    # balises du chenal
+    for x, z in ((6, 4), (25, 12)):
+        M(x, eau + 1, z, "bouee_cardinale", "north")
+    v.notes["sol"] = "eau"
+    v.entree(1, 75, "south"); v.entree(30, 75, "south", principale=False); v.entree(0, 40, "west", principale=False)
+    mouiller(v, eau)

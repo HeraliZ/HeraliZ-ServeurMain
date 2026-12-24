@@ -10,11 +10,11 @@ from scipy.spatial import cKDTree
 from courbes import *
 # ch : demi-chaussée ; tr : trottoir (bordure comprise) ; ht : hauteur du trottoir ; acc : accotement ; R rayon mini ; pente maxi ; bombe : le milieu un huitième plus haut ; axe : 0 rien, 1 tirets, 2 double ligne
 GENRES={
- 'avenue':        dict(ch=4.5,tr=3.5,ht=.125,acc=0.,R=26,pente=.06,axe=2,rive=0,mat='neuf',bombe=.125),
+ 'avenue':        dict(ch=4.5,tr=3.5,ht=.125,acc=0.,R=26,pente=.06,axe=2,rive=0,mat='neuf',bombe=0.),
  'rue':           dict(ch=3.5,tr=2.5,ht=.125,acc=0.,R=12,pente=.10,axe=1,rive=0,mat='use',bombe=0.),
  'ruelle':        dict(ch=2.0,tr=1.0,ht=.125,acc=0.,R=5,pente=.16,axe=0,rive=0,mat='pave',bombe=0.),
- 'nationale':     dict(ch=4.5,tr=0.,ht=0.,acc=2.0,R=70,pente=.075,axe=1,rive=1,mat='neuf',bombe=.125),
- 'departementale':dict(ch=3.5,tr=0.,ht=0.,acc=1.5,R=45,pente=.09,axe=1,rive=1,mat='use',bombe=.125),
+ 'nationale':     dict(ch=4.5,tr=0.,ht=0.,acc=2.0,R=70,pente=.075,axe=1,rive=1,mat='neuf',bombe=0.),
+ 'departementale':dict(ch=3.5,tr=0.,ht=0.,acc=1.5,R=45,pente=.09,axe=1,rive=1,mat='use',bombe=0.),
  'piste':         dict(ch=3.0,tr=0.,ht=0.,acc=1.5,R=30,pente=.09,axe=0,rive=0,mat='sable',bombe=0.),
  'neige':         dict(ch=3.0,tr=0.,ht=0.,acc=1.5,R=30,pente=.10,axe=0,rive=0,mat='neige',bombe=0.),
  'chemin':        dict(ch=2.0,tr=0.,ht=0.,acc=1.0,R=9,pente=.125,axe=0,rive=0,mat='terre',bombe=0.),

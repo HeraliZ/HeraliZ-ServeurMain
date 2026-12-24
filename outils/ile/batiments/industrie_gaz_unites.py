@@ -316,60 +316,55 @@ def gaz_cuve_eventree(v, alea, o):
     for x, z in s:
         v.pose(x, 0, z, "d:carlingue_grise")
     virole(v, cx, cz, r, 1, h, "d:panneau_carlingue", dedans=None)
-    v.usure(1, 2, 1, 37, h, 34, "d:panneau_carlingue", "d:panneau_carlingue_use", .10)
-    # la déchirure : au sud-ouest, bords en dents, tôles brûlées
-    bruit = [alea.random() for _ in range(64)]
+    # la déchirure : une seule, franche, du sol jusqu'au bord ; dedans tout est noir de suie, les tôles s'ouvrent vers l'extérieur comme une boîte de conserve
+    NOIR, SUIE, AXE = "blackstone", "basalt", 322
     ouv = lambda x, z: (math.degrees(math.atan2(x - cx, z - cz)) + 360) % 360  # noqa: E731   0 = sud, 90 = est
-    reste = {}
+    zig = [[float(alea.uniform(-1, 1)) for _ in range(8)] for _ in range(2)]
+    demi = lambda y, c: 9 + 17 * ((y - 1) / (h - 1)) ** .75 + 4.5 * zig[c][(y - 1) // 2 % 8] * (1 if 1 < y < h else .3)  # noqa: E731
     for x, z in bord:
-        a = ouv(x, z)
-        d = min(abs(a - 322), 360 - abs(a - 322))                     # milieu de la brèche : sud, un peu à l'ouest
-        if d < 34:
-            k = h if d > 30 else int(1 + (d / 30) ** 1.6 * h + 3.2 * (bruit[int(a / 6) % 64] - .5))
-            reste[x, z] = max(0, min(h, k))
-        elif d < 60:
-            reste[x, z] = h - int(max(0, (60 - d) / 26 * 4 * bruit[int(a / 9) % 64]))
-    for (x, z), k in reste.items():
-        for y in range(max(1, k + 1), h + 1):
-            v.pose(x, y, z, "")
-        for y in range(max(1, k - 1), k + 1):
-            if v.lire(x, y, z) > 1:
-                v.pose(x, y, z, "d:panneau_carlingue_brule")
-    # tôles repliées vers l'extérieur et tombées
-    for x, z in bord:
-        a = ouv(x, z)
-        d = min(abs(a - 322), 360 - abs(a - 322))
-        if 14 < d < 33 and reste.get((x, z), 0) > 2:
-            ux, uz = (x - cx) / r, (z - cz) / r
-            av = (x, z)
-            for k in (1, 2):                                          # la tôle s'enroule vers l'extérieur, d'un seul tenant
-                X, Z = int(round(x + ux * k)), int(round(z + uz * k))
-                y = reste[x, z] - k + 1
-                for q in ((X, y, av[1]), (X, y, Z), (X, y - 1, Z)):
-                    if v.dedans(*q) and v.libre(*q) and q[1] > 1 and (q[0], q[2]) not in s:
-                        v.pose(*q, "d:panneau_carlingue_brule")
-                av = (X, Z)
-    for x, z, e in ((14, 32, "d:panneau_carlingue_brule"), (12, 31, "d:panneau_carlingue_use"), (13, 31, "d:panneau_carlingue_brule"), (13, 32, "d:panneau_carlingue_use"), (7, 28, "d:panneau_carlingue_use"),
-                    (8, 28, "d:panneau_carlingue_brule"), (8, 29, "d:carlingue_grise"), (9, 30, "d:carlingue_grise_dalle[type=bottom]"), (15, 33, "d:carlingue_grise_dalle[type=bottom]")):
+        da = (ouv(x, z) - AXE + 180) % 360 - 180
+        for y in range(1, h + 1):
+            d = demi(y, int(da > 0))
+            if abs(da) < d:
+                v.pose(x, y, z, "")
+            elif abs(da) < d + 5:
+                v.pose(x, y, z, SUIE)
+    for x, z in couronne(rond(cx, cz, r - 1)):                        # doublure de suie : on voit du noir par la brèche
+        da = abs((ouv(x, z) - AXE + 180) % 360 - 180)
+        for y in range(1, h):
+            if da > demi(y, 0) + 7:
+                v.pose(x, y, z, NOIR)
+    for c, sg in ((0, -1), (1, 1)):                                   # les deux volets de tôle, ouverts vers l'extérieur
+        for y in range(2, h + 1):
+            a = math.radians(AXE + sg * (demi(y, c) + 2))
+            rx, rz, tx, tz = math.sin(a), math.cos(a), math.cos(a) * sg, -math.sin(a) * sg
+            L = 1.4 + 3.4 * math.sin(math.pi * (y - 1) / h) ** .8 + .8 * zig[c][(y // 3) % 8]
+            for k in range(1, int(L * 2) + 1):
+                q = (int(round(cx + rx * (r + k * .40) + tx * k * .34)), y, int(round(cz + rz * (r + k * .40) + tz * k * .34)))
+                if v.dedans(*q) and v.libre(*q) and (q[0], q[2]) not in s:
+                    v.pose(*q, SUIE if k > L * 2 - 1 else "d:panneau_carlingue")
+    for x, z, e in ((14, 32, "d:panneau_carlingue"), (12, 31, "d:panneau_carlingue"), (13, 31, "d:panneau_carlingue"), (13, 32, "d:panneau_carlingue"), (12, 32, SUIE), (6, 28, "d:panneau_carlingue"),
+                    (7, 28, "d:panneau_carlingue"), (7, 29, "d:panneau_carlingue"), (8, 30, "d:carlingue_grise_dalle[type=bottom]"), (15, 32, "d:carlingue_grise_dalle[type=bottom]")):
         if v.libre(x, 1, z):
             v.pose(x, 1, z, e)
     # toit flottant effondré en biais : posé au fond côté brèche, resté accroché en haut au nord-est
     ang = math.radians(142)
-    for x, z in rond(cx, cz, r - 1):
+    for x, z in rond(cx, cz, r - 2):
         t = ((x - cx) * math.sin(ang) + (z - cz) * math.cos(ang)) / r            # -1 (côté brèche) à 1 (fond)
         if t > -.12:
             y = 1 + (t + .12) * 7.2
             yy, demi = int(y), y - int(y) >= .5
             if alea.random() < .93:
                 v.pose(x, yy, z, "d:tole_larmee" if demi else "d:tole_larmee_dalle[type=bottom]")
-    # noir de fumée et nappe de brut au sol
-    for x, z in rond(13, 26, 10):
-        if v.lire(x, 0, z) > 1 and math.hypot(x - 13, z - 26) + 3 * alea.random() < 10 and "beton_banche" not in v.nom_de(x, 1, z):
-            v.pose(x, 0, z, "black_terracotta" if math.hypot(x - 13, z - 26) < 6.5 else "light_blue_wool" if v.nom_de(x, 0, z).endswith("carlingue_grise") else "purple_wool")
+    # sol noirci devant et dans la brèche, nappe de brut autour : deux grandes plaques aux bords doux
+    for x, z in rond(13, 26, 12) | rond(cx, cz, r - 2):
+        d = math.hypot(x - 14, z - 25) + 1.3 * math.sin(x * .9 + z * .4) + 1.1 * math.cos(z * 1.1 - x * .3)
+        if v.lire(x, 0, z) > 1 and (d < 11 or (x, z) in s) and "banche" not in v.nom_de(x, 1, z) and v.nom_de(x, 0, z) != "heraliz_decors:beton_banche":
+            v.pose(x, 0, z, NOIR if d < 7.5 or (x, z) in s and d < 14 else "black_terracotta" if d < 11 else "d:carlingue_grise")
     # chemin de ronde de la ceinture, côté resté debout, et son escalier
     ch = tour_de(s)
     dep = min(range(len(ch)), key=lambda i: (abs(ch[i][0] - (cx + r + 1)) + abs(ch[i][1] - (cz + 5))))
-    a, b = escalier_cuve(v, s, 1, h, dep, -1)
+    a, b = escalier_cuve(v, s, 1, h, len(ch) - 1 - dep, -1)
     i = ch.index(b)
     ronde = [ch[(i - k) % len(ch)] for k in range(0, 24)]
     for x, z in ronde:

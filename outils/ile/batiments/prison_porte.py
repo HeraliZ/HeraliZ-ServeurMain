@@ -147,6 +147,9 @@ def prison_porte(v, alea, o):
     for x, z, y in ((8, 14, 5), (5, 7, 5), (13, 7, 5), (29, 13, 5), (35, 13, 5), (20, 11, 5), (31, 7, 5), (8, 11, E + 4), (20, 12, E + 4), (33, 12, E + 4)):
         if v.lire(x, y + 1, z) > 1 and v.lire(x, y, z) == 1:
             v.meuble(x, y, z, "neon_plafonnier" if (x + z) % 3 else "neon_decroche", "south")
+    for x in (0, 41):                                                    # grillage de part et d'autre, jusqu'au bâtiment
+        for z in range(0, 3):
+            v.pose(x, 0, z, LISSE); v.boite(x, 1, z, x, 2, z, "d:grillage"); v.pose(x, 3, z, "d:grillage_haut")
     hors_circulation(v, 16, 5, Z0, 24, 5, Z1)
     # drapeaux absents, projecteurs sur le parapet
     for x in (3, 38):

@@ -1,7 +1,7 @@
 """Port-Margot, le bord de l'eau (l'urbaniste dessine la ville dans villes/port.py).
 
 PLACE PRISE ICI (le reste est à la ville) : x -1505 à -1281, z 400 à 507, puis la rangée des entrepôts jusqu'à z 540 environ entre x -1505 et -1395.
-Tout le terre-plein est plat à y 65. Quai ouest (commerce) : x -1489 à -1393, bord à z 461. Anse des pêcheurs : x -1393 à -1361 (cale, atelier naval).
+Tout le terre-plein est plat à y 65. Quai ouest (commerce) : x -1489 à -1393, bord à z 461. Darse des pêcheurs : x -1393 à -1362, z 440 à 515 (la cale de l'atelier naval y descend).
 Quai est (pêche et passagers) : x -1361 à -1297, bord à z 475. Jetée est vers le nord, feu rouge ; jetée ouest, feu vert. Les rues de la ville arrivent au sud, vers z 505."""
 
 Y = 65
@@ -35,6 +35,9 @@ for i in range(3):
     _p("jetee_module", 4 + i, -1502, 459 - 16 * i, 3)
 _p("terre_plein", 8, -1505, 475, vide=True)
 _p("feu_jetee", 1, -1500, 418, 0, couleur="vert")
-# bateaux : posés sur l'eau (62), flanc contre les défenses
-for nom, x, z, q in (("remorqueur", -1484, 449, 0), ("chalutier", -1358, 463, 0), ("vedette", -1322, 466, 0)):
+# darse des pêcheurs, entre les deux quais, jusqu'à la cale de l'atelier naval (posé par la ville en -1392, 516)
+_p("darse_pecheurs", 0, -1393, 440, 0)
+_p("remise_bateaux", 0, -1413, 493, 3, chevauche=True)                     # sur le quai ouest, sa cale descend dans la darse
+# bateaux : posés sur l'eau (62), flanc contre les défenses ; le voilier dans la darse, contre le quai est
+for nom, x, z, q in (("remorqueur", -1484, 449, 0), ("chalutier", -1358, 463, 0), ("vedette", -1322, 466, 0), ("voilier", -1373, 484, 1)):
     POSES.append([nom, 0, x, z, q, {"y": 62, "chevauche": True}])

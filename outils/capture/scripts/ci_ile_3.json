@@ -34,42 +34,6 @@
    "console": "weather clear 100000"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j 138.5 76.00 -897.0 0 0"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "regard": [
-    0,
-    0
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "aerodrome_hangar_arche_dedans"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j 195.0 76.98 -893.0 0 0"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "regard": [
-    0,
-    0
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "aerodrome_hangar_charpente_dedans"
-  },
-  {
    "console": "execute in minecraft:overworld run tp @j 185.5 76.00 -878.5 15 2"
   },
   {
@@ -350,6 +314,54 @@
   },
   {
    "capture": "base_sentinelle_survol"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 900.0 151.13 -690.0 305 25"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 900.0 0 -690.0 positioned over motion_blocking_no_leaves run tp @j ~ ~58.38 ~ 305 25"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    305,
+    25
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "base_sentinelle_survol_nord"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1062.0 89.20 -560.0 270 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1062.0 0 -560.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 270 0"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    270,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "base_sentinelle_rue_casernes"
   },
   {
    "console": "diag etat"

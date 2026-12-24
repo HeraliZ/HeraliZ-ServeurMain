@@ -34,24 +34,6 @@
    "console": "weather clear 100000"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j 269.5 124.00 -570.0 230 6"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "regard": [
-    230,
-    6
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "bunkers_pic_specimens"
-  },
-  {
    "console": "execute in minecraft:overworld run tp @j 296.4 132.00 -624.4 50 10"
   },
   {
@@ -338,6 +320,54 @@
   },
   {
    "capture": "clairval_vieux_pont"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 40.0 74.33 440.0 60 3"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 40.0 0 440.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 60 3"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    60,
+    3
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "clairval_rue_des_jardins"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 160.0 73.08 253.0 340 2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 160.0 0 253.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 340 2"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    340,
+    2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "clairval_ecole"
   },
   {
    "console": "diag etat"

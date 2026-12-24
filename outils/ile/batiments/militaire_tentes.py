@@ -2,10 +2,11 @@
 from _militaire import *  # noqa: F401,F403
 from _militaire import batiment, avec, coin, arche, pignon, profil, lampes, sacs, abimer, disque, alea_choix  # noqa: F401
 import _militaire_avions as AV
+from _grands import poser_grand
 import math
 
 VUES = {"militaire_tente_tunnel": [("Dedans", 7.5, 2.62, 17.4, 180, 4), ("Le fond", 4.4, 2.62, 4.4, 320, 6)], "militaire_tente_carree": [("Dedans", 6.4, 2.62, 8.4, 160, 8)],
-        "poste_crash_helico": [("L'épave", 5.0, 2.8, 25.0, 215, 6), ("La cabine", 13.0, 2.62, 21.5, 190, 6), ("La queue arrachée", 22.0, 2.62, 8.0, 100, 6)]}
+        "poste_crash_helico": [("L'épave", 6.0, 2.8, 30.0, 220, 10), ("Le flanc", 20.5, 2.8, 23.0, 90, 12), ("La traînée", 26.0, 3.2, 3.0, 35, 8)]}
 KAKI_T, BLANC_T = "d:bache_kaki", "d:enduit_blanc"
 
 
@@ -137,19 +138,13 @@ def militaire_helicoptere(v, alea, o):
 @batiment("poste_crash_helico", "militaire", (34, 10, 34), niveau=5, zones=(), cave=3, variantes=2, note="crash d'hélicoptère : épave couchée au bout de sa traînée, queue arrachée, pale plantée, caisses éparpillées, deux corps ; à semer dans la campagne")
 def poste_crash_helico(v, alea, o):
     v.notes["sol"] = "enterre"
-    w = AV.helicoptere("ecrase")
-    # épave tournée d'un quart, enfoncée d'un bloc ; brûlée à l'avant
-    for y in range(w.h):
-        for z in range(w.p):
-            for x in range(w.l):
-                i = w.lire(x, y, z)
-                if i and z >= 6:
-                    X, Z = 4 + x, 6 + z
-                    v.pose(X, y - 1 if y else 0, Z, i) if y >= 1 else None
-    a = v.a
-    for x, y, z in ((13, 3, 22), (12, 3, 21), (14, 3, 23), (11, 2, 24), (12, 2, 25), (13, 4, 20), (15, 2, 22)):
-        if v.lire(x, y, z) > 1:
-            v.pose(x, y, z, "d:panneau_carlingue_brule")
+    # épave couchée au fond de son trou, nez vers le sud-ouest de la traînée
+    for x in range(8, 19):
+        for z in range(15, 30):
+            if math.hypot((x - 13) / 1.05, (z - 22) / 1.35) < 5.2:
+                v.pose(x, 0, z, AIR)
+                v.pose(x, -1, z, "coarse_dirt")
+    poser_grand(v, 10, 0, 17, "helicoptere_ecrase", "south")
     # traînée : sillon de terre retournée derrière l'épave, cratère, herbe brûlée
     al = v.alea
     for z in range(1, 33):
@@ -164,24 +159,17 @@ def poste_crash_helico(v, alea, o):
                     v.pose(x, 0, z, AIR)
                     v.pose(x, -1, z, "coarse_dirt")
                 else:
-                    v.pose(x, 0, z, "coarse_dirt" if q < 0.8 else "rooted_dirt" if al.random() < 0.5 else "coarse_dirt")
-    # queue arrachée plus loin, pale plantée dans le sol, morceaux de tôle
+                    v.pose(x, 0, z, "coarse_dirt" if q < 0.8 else "dirt")
+    # morceaux de tôle semés le long de la traînée
     K_ = "d:carlingue_kaki"
-    for k in range(5):
-        v.pose(25 + k // 2, 1, 6 + k, K_)
-    for k in range(1, 4):
-        v.pose(25, 1 + k, 6, K_ if k < 3 else K_ + "_dalle[type=bottom]")
-    v.pose(24, 2, 6, K_ + "_dalle[type=bottom]")
-    v.pose(26, 2, 6, K_ + "_dalle[type=bottom]")
-    v.pose(25, 2, 7, K_ + "_escalier[facing=north]")
-    for k in range(6):
-        v.pose(20 + k // 2, 1 + k // 2, 27, "polished_deepslate_slab[type=%s]" % ("top" if k % 2 else "bottom")) if k < 5 else None
+    for x, z in ((24, 6), (25, 6), (25, 7), (23, 10)):
+        v.pose(x, 1, z, K_ + "_dalle[type=bottom]")
     for x, z, e in ((6, 12, K_ + "_dalle[type=bottom]"), (7, 12, K_ + "_dalle[type=bottom]"), (18, 13, "d:gravats[taille=petit]"), (19, 9, K_ + "_dalle[type=bottom]"), (5, 24, "d:gravats[taille=petit]"), (22, 18, "d:gravats[taille=moyen]"),
                     (7, 28, K_ + "_dalle[type=bottom]"), (17, 29, "d:gravats[taille=petit]"), (28, 12, "d:gravats[taille=petit]")):
         if v.libre(x, 1, z):
             v.pose(x, 1, z, e)
     # butin : caisses éjectées, deux corps, une caisse rare dans la cabine
-    for x, y, z, n, f in ((13, 1, 18, "t5_caisse_optiques", "south"), (18, 1, 20, "t4_caisse_bois_longue", "west"), (8, 1, 18, "t5_caisse_munitions_lourdes", "east"), (20, 1, 23, "t4_caisses_militaires_renversees", "south"), (17, 1, 11, "t4_sac_infirmier", "south"),
+    for x, y, z, n, f in ((18, 1, 16, "t5_caisse_optiques", "west"), (18, 1, 20, "t4_caisse_bois_longue", "west"), (8, 1, 18, "t5_caisse_munitions_lourdes", "east"), (20, 1, 23, "t4_caisses_militaires_renversees", "south"), (17, 1, 11, "t4_sac_infirmier", "south"),
                           (21, 1, 15, "t5_sac_parachute", "south"), (9, 1, 28, "t4_loot_militaire_13", "south"), (27, 1, 14, "t4_loot_militaire_14", "west"), (6, 1, 21, "t3_valise_arme", "south"), (24, 1, 20, "t4_caisse_medicale", "west")):
         coin(v, x, y, z, n, f)
     v.entree(19, 26, "south")

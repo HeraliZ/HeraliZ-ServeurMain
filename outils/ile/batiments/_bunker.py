@@ -519,7 +519,7 @@ def suspendu(v, x, y, z, etat="A", face="south", plafond=40):
 
 def combler(v, tours=4, maxi=70, matiere=None):
     """Comble les corniches de roche où l'on tiendrait sans pouvoir y monter (caprices des parois de grotte) : le contrôle ne trouve plus d'endroit sans accès."""
-    ok = [B.ID(k) for k in ("stone", "andesite", "tuff", "gravel", "cobblestone", "deepslate")] + ([B.ID(matiere)] if matiere else [])
+    ok = [B.ID(k) for k in ("stone", "andesite", "tuff", "gravel", "cobblestone", "deepslate")] + [B.ID(k) for k in ((matiere,) if isinstance(matiere, str) else matiere or ())]
     for _ in range(tours):
         v.avis_garde = list(v.avis)
         v.controler(False)
@@ -591,3 +591,12 @@ def rallumer(v, boite, ecart=5.5):
         if all(math.dist((x, y, z), q[:3]) > ecart for q in allumes):
             v.pose(x, y, z, n.replace("neon_plafonnier_eteint", "neon_plafonnier"))
             allumes.append((x, y, z, n))
+
+
+def rehausser(v, x0, z0, x1, z1, y0, y1, mat):
+    """Prolonge vers le haut le mur intérieur d'une halle (pourtour x0..x1, z0..z1) là où il n'y a que de l'air sous le toit : pas de rebord où tenir debout."""
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            for z in range(z0, z1 + 1):
+                if (x in (x0, x1) or z in (z0, z1)) and v.lire(x, y, z) == 1:
+                    v.pose(x, y, z, mat)

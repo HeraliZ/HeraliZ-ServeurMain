@@ -104,6 +104,8 @@ def _tente(v, x0, z0, l, p, face="south", toile="brown_wool"):
             for x in (x0, x1):
                 v.boite(x, 1, z, x, 2, z, toile)
     v.boite(x0, 1, z0, x1, 1, z0, toile)
+    v.boite(x0, 3, z0, x1, 5, z0, ""); v.boite(x0, 4, z0 + 1, x1, 5, m - 1, ""); v.boite(x0, 4, m + 1, x1, 5, z1, ""); v.boite(x0, 5, m, x1, 5, m, "")      # rien au-dessus de la toile
+    v.pose(x0, 4, m, ""); v.pose(x1, 4, m, "")
     for x in (x0, x0 + l // 3, x1 - l // 3, x1):
         v.boite(x, 1, z1, x, 2, z1, "dark_oak_fence")
     for x in (x0 + 2, x1 - 2):

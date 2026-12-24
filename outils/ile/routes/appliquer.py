@@ -115,8 +115,8 @@ def poser(T,v,general=None):
     for r in v.routes:
         for p0,p1 in r.ponts:
             c=r.axe.P[(p0+p1)//2]; a,b=int(c[1]-v.z0),int(c[0]-v.x0)
-            if not(-150<a<H+150 and -150<b<W+150): continue
-            bm=int(T['bio'][min(4095,max(0,int(c[1])+DEMI)),min(4095,max(0,int(c[0])+DEMI))]); st=PO.choisir(v,r,p0,p1,names.get(bm,''))
+            if not(-150<a<H+150 and -150<b<W+150): r.styles=getattr(r,'styles',[])+['bois']; continue
+            bm=int(T['bio'][min(4095,max(0,int(c[1])+DEMI)),min(4095,max(0,int(c[0])+DEMI))]); st=PO.choisir(v,r,p0,p1,names.get(bm,'')); r.styles=getattr(r,'styles',[])+[st]
             t=PO.pont_treillis(V,v,r,p0,p1,st) if st in('prison','glace') else PO.pont(V,v,r,p0,p1,st)
             if len(t.k):
                 o=h[t.k,t.i]>=t.yb-2; a,b=t.k[o],t.i[o]; h[a,b]=t.yb[o]-3; n[a,b]=0; w=eau[a,b]; w[w<=h[a,b]]=-99; eau[a,b]=w; occ[t.k,t.i]=5

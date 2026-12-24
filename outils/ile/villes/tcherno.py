@@ -15,7 +15,7 @@ def amenager(T, poses):
 
 
 VUES = [["place_eglise", -392, "+1.7", 1462, 160, -6], ["mairie", -440, "+1.7", 1440, 90, -4], ["grande_rue", -402, "+1.7", 1548, 180, -2], ["rempart", -334, "+1.7", 1450, 160, 0], ["boulevard_gare", -315, "+1.7", 1360, 178, 0],
-        ["gare", -341, "+1.7", 1262, 180, 0], ["hopital", -160, "+1.7", 1328, 180, -6], ["barres", -200, "+1.7", 1457, 300, -4], ["supermarche", -118, "+1.7", 1420, 135, 2], ["promenade", -480, "+1.7", 1660, 290, 2],
+        ["gare", -341, "+1.7", 1262, 180, 0], ["hopital", -160, "+1.7", 1328, 180, -6], ["barres", -200, "+1.7", 1457, 300, -4], ["supermarche", -112, "+1.7", 1404, 118, 0], ["promenade", -480, "+1.7", 1660, 290, 2],
         ["plage", -520, "+1.7", 1690, 300, -2], ["jetee", -444, "+2", 1745, 180, 2], ["faubourg_ouest", -575, "+1.7", 1500, 150, 0], ["falaises", -200, "+1.7", 1604, 250, 0], ["arbre_tombe", -352, "+1.7", 1546, 270, -12], ["theatre", -470, "+1.7", 1549, 0, -6]]
 
 MAISONS = ["pavillon_sous_sol", "villa_tour", "maison_village_lucarnes", "maison_brique_equerre", "maison_plain_pied", "maison_de_maitre", "maison_colombages"]
@@ -27,11 +27,11 @@ IMM = ["ville_immeuble_boulangerie", "ville_immeuble_pharmacie", "ville_immeuble
 def rues(v):
     n1, d5, d8 = (v.porte(q)[0] for q in ("N1", "D5", "D8"))
     v.rue("bd_gare", "avenue", [(-341, 1240), (-337, 1264), (-323, 1298), (-313, 1334), (-316, 1370), (-306, 1406), (-293, 1442), (-292, 1480), (-303, 1516), (-303, 1552), (-291, 1590), (-286, 1618), (-292, 1642)])
-    v.rue("av_ouest", "avenue", [d5, (-598, 1563), (-560, 1548), (-518, 1541), (-476, 1552), (-432, 1561), (-388, 1549), (-346, 1545), ("bd_gare", -303, 1552)])
-    v.rue("av_est", "avenue", [("bd_gare", -303, 1552), (-262, 1543), (-222, 1523), (-182, 1514), (-144, 1521), (-108, 1508), (-86, 1476), (-84, 1438), (-96, 1398), (-98, 1352), (-107, 1306), d8])
-    v.rue("route_nord", "avenue", [n1, (-251, 1212), (-243, 1250), (-233, 1290), (-238, 1328), (-260, 1362), (-286, 1386), ("bd_gare", -307, 1402)])
+    v.rue("av_ouest", "avenue", [d5, (-598, 1563), (-560, 1548), (-518, 1541), (-476, 1552), (-432, 1561), (-388, 1549), (-346, 1545), ("bd_gare", -303, 1552)], onde=(1.9, 92))
+    v.rue("av_est", "avenue", [("bd_gare", -303, 1552), (-262, 1543), (-222, 1523), (-182, 1514), (-144, 1521), (-108, 1508), (-86, 1476), (-84, 1438), (-96, 1398), (-98, 1352), (-107, 1306), d8], onde=(1.8, 88))
+    v.rue("route_nord", "avenue", [n1, (-251, 1212), (-243, 1250), (-233, 1290), (-238, 1328), (-260, 1362), (-286, 1386), ("bd_gare", -307, 1402)], onde=(1.9, 84))
     v.rue("bd_mer", "avenue", [("av_ouest", -603, 1565), (-592, 1602), (-562, 1626), (-526, 1637), (-488, 1650), (-450, 1652), (-412, 1662), (-374, 1660), (-344, 1644), (-318, 1637), ("bd_gare", -291, 1640),
-                                 (-256, 1650), (-218, 1652), (-178, 1660), (-138, 1648), (-106, 1628), (-82, 1602), (-76, 1570), (-88, 1540), ("av_est", -108, 1510)])
+                                 (-256, 1650), (-218, 1652), (-178, 1660), (-138, 1648), (-106, 1628), (-82, 1602), (-76, 1570), (-88, 1540), ("av_est", -108, 1510)], onde=(1.9, 90))
     # vieille ville : rempart en ovale, grande rue du nord au sud, rue des halles, ruelles
     v.rue("rempart", "rue", [(-404, 1354), (-362, 1362), (-336, 1394), (-329, 1436), (-343, 1478), (-380, 1503), (-430, 1509), (-478, 1498), (-508, 1462), (-507, 1416), (-478, 1378), (-440, 1358), (-404, 1354)], R=22)
     v.rue("grande_rue", "rue", [("av_ouest", -404, 1554), (-399, 1530), ("rempart", -402, 1507), (-396, 1486), (-398, 1464)], R=14)
@@ -63,12 +63,16 @@ def batir(v):
     R(-131, 1343, -106, 1400)
     # vieille ville
     v.poser("ville_eglise", -414, 1370, 0, style="public")
-    v.poser("ville_mairie", -491, 1417, 3, style="public")
+    v.poser("ville_mairie", -491, 1421, 3, style="public")
     v.poser("urbain_monument", -426, 1434, 0, style="rien", verifier=False, route=1)
     v.poser("urbain_kiosque", -474, 1384, 0, style="rien", verifier=False)
     v.poser("urbain_refugies", -446, 1378, 0, style="rien", verifier=False)
+    v.poser("urbain_presse", -372, 1229, 0, style="rien", verifier=False, route=1)
+    v.poser("urbain_sanisette", -308, 1228, 0, style="rien", verifier=False, route=1)
+    v.poser("urbain_presse", -384, 1450, 0, graine=1, style="rien", verifier=False, route=1)
     # deux immeubles reliés par un platane tombé en travers de l'avenue
-    v.poser("urbain_arbre_pont", -341, 1502, 0, graine=1, style="rien", verifier=False, route=1)
+    r = v.rues["av_ouest"]
+    v.poser("urbain_arbre_pont", -341, round(float(r.P[int(r.pres(-329, 1546) * 2)][1]) - 43.5), 0, graine=1, style="rien", verifier=False, route=1)
     # grands bâtiments
     v.sur("ville_hopital", "rue_hopital", (-160, 1329), "g", retrait=9, style="public")
     v.sur("ville_pompiers", "route_nord", (-242, 1256), "g", retrait=4, style="public")
@@ -109,7 +113,7 @@ def batir(v):
     v.remplir("av_ouest", "d", 214, 325, IMM, **M)
     v.remplir("av_est", "d", 10, 48, IMM, **M)
     # vieille ville : rangées de maisons étroites le long du rempart, des deux côtés, avec des trous
-    vieux = BOURG + ["maison_colombages"]
+    vieux = BOURG + ["maison_colombages", "bourg_etroite", "bourg_echoppe", "bourg_passage"]
     v.remplir("rempart", "d", 6, 100, vieux, **M)
     v.remplir("rempart", "d", 116, 236, vieux + IMM[2:3], **M)
     v.remplir("rempart", "d", 262, 330, vieux, **M)
@@ -153,6 +157,7 @@ def decors(v):
 def dessiner():
     global J
     import _jardins as J
+    import _ouest as W
     v = U.Ville(ID, marge=60, graine=21)
     rues(v)
     v.place("place_eglise", [(-456, 1412), (-416, 1419), (-378, 1420), (-370, 1450), (-388, 1468), (-436, 1468), (-456, 1462)], "paves")
@@ -160,9 +165,14 @@ def dessiner():
     v.tracer()
     batir(v)
     J.annexes(v)
+    W.hauteurs(v)
+    J.au_ras(v)
     v.parcelles()
     decors(v)
     J.tout_amenager(v)
+    import numpy as np
+    zz, xx = np.mgrid[0:v.H, 0:v.W]
+    J.place_vivante(v, "place_gare", masque=(v.zv == 7) & (zz + v.z0 > 1219) & (zz + v.z0 < 1262) & (xx + v.x0 > -396) & (xx + v.x0 < -290), rue=True, arbres=9, bancs=9, etals=0, jardinieres=8, lampes=6, voitures=3, bus=3, bagages=16)
     J.place_vivante(v, "place_eglise", arbres=8, bancs=8, etals=4, jardinieres=8, lampes=6, voitures=1)
     v.cloturer(lambda b: b.get("clot"))
     J.poteaux(v)

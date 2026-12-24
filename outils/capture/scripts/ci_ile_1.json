@@ -370,6 +370,30 @@
    "capture": "14_aerodrome"
   },
   {
+   "console": "execute in minecraft:overworld run tp @j -981.0 69.13 -209.0 338 4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -981.0 0 -209.0 positioned over motion_blocking_no_leaves run tp @j ~ ~4.38 ~ 338 4"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    338,
+    4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "15_rail_viaduc"
+  },
+  {
    "console": "diag etat"
   },
   {

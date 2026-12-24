@@ -782,9 +782,8 @@ def plateforme(v, alea, o):
     explosion(v, alea)
     meubler(v); meubler_module(v, boite)
     # lampes de secours là où le jour n'arrive pas (le pont bas garde des coins sombres)
-    for b, bloc, n in (((18, 1, 19, 33, 3, 54), "d:neon_plafonnier", 6), ((18, 6, 19, 33, 8, 54), "d:lampe_urgence", 14), ((18, 11, 19, 33, 13, 54), "d:neon_plafonnier", 6), ((18, 16, 19, 33, 18, 54), "d:lampe_urgence", 6), ((28, 21, 32, 33, 23, 41), "d:lampe_urgence", 1),
-                       ((22, B + 1, 19, 39, -3, 54), "d:lampe_urgence", 8), ((56, B + 1, 41, 67, -4, 53), "d:lampe_urgence", 3), ((41, B + 1, 18, 69, -1, 55), "d:lampe_urgence", 7), ((38, 1, 15, 60, 13, 58), "d:lampe_urgence", 6)):
-        eclairer(v, b, bloc, 4, n)
+    eclairer(v, [((18, 1, 19, 33, 3, 54), "d:neon_plafonnier", 6), ((18, 6, 19, 33, 8, 54), "d:lampe_urgence", 14), ((18, 11, 19, 33, 13, 54), "d:neon_plafonnier", 6), ((18, 16, 19, 33, 18, 54), "d:lampe_urgence", 6), ((28, 21, 32, 33, 23, 41), "d:lampe_urgence", 1),
+                 ((22, B + 1, 19, 39, -3, 54), "d:lampe_urgence", 8), ((56, B + 1, 41, 67, -4, 53), "d:lampe_urgence", 3), ((41, B + 1, 18, 69, -1, 55), "d:lampe_urgence", 7), ((38, 1, 15, 60, 13, 58), "d:lampe_urgence", 6)])
     v.entree(40, 61, "south", y=-16)
     v.notes["sol"] = "eau"
     mouiller(v, EAU)

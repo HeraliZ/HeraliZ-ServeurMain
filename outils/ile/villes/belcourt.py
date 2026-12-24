@@ -10,9 +10,10 @@ import _urbain as U  # noqa: E402
 
 ID = "belcourt"
 VOIES, POSES = U.lire(ID)
-VUES = [["grande_rue_est", -640, "+1.7", -977, 95, 0], ["centre", -812, "+1.7", -938, 80, 0], ["centre_ouest", -874, "+1.7", -944, 280, 0], ["grand_hotel", -724, "+1.7", -950, 200, -6], ["place_de_la_gare", -790, "+1.7", -888, 0, -2],
+POSES = POSES + [["telepherique_haut", 0, -971, -704, 0, {"y": 118, "neige": 1}]]          # sur la crête, hors de la fenêtre de la ville
+VUES = [["grande_rue_est", -640, "+1.7", -977, 95, 0], ["centre", -812, "+1.7", -938, 80, 0], ["centre_ouest", -874, "+1.7", -944, 280, 0], ["grand_hotel", -724, "+1.7", -950, 200, -6], ["place_de_la_gare", -793, "+1.7", -882, 0, -2],
         ["promenade", -905, "+1.7", -1016, 80, 0], ["pompiers", -930, "+1.7", -1014, 170, -4], ["rue_des_cretes", -700, "+1.7", -1040, 60, 2], ["chapelle", -690, "+1.7", -1060, 215, -2], ["rue_du_col", -683, "+1.7", -936, 0, -4],
-        ["plateau", -776, "+1.7", -768, 90, 0], ["pont_de_glace", -874, "+1.7", -1052, 330, 0], ["survol", -800, "+70", -1090, 0, 26], ["survol_ouest", -1010, "+60", -900, 290, 24]]
+        ["plateau", -774, "+1.7", -764, 90, 0], ["telepherique", -948, "+1.7", -925, 20, -8], ["quai_du_telepherique", -961, 85.7, -898, 0, -2], ["ligne", -934, "+1.7", -800, 60, -16], ["pont_de_glace", -874, "+1.7", -1052, 330, 0], ["survol", -800, "+70", -1090, 0, 26], ["survol_ouest", -1010, "+60", -900, 290, 24]]
 O = 2048
 # limite sud de la neige : au pied des crêtes ; la neige va jusqu'à la mer des trois autres côtés
 LIMITE = [(-1130, -1165), (-520, -1165), (-520, -860), (-570, -812), (-625, -778), (-675, -758), (-720, -738), (-780, -720), (-845, -712), (-905, -722), (-960, -746), (-1005, -772), (-1050, -800), (-1100, -815), (-1130, -820)]
@@ -63,6 +64,7 @@ def amenager(T, poses):
     n[conge] += 1
     noms = np.array([B.NOMS[i].split("[")[0].split(":")[-1] in ETE if B.NOMS[i] else False for i in range(len(B.NOMS))])
     terre = np.array([B.NOMS[i].split("[")[0].split(":")[-1] == "farmland" if B.NOMS[i] else False for i in range(len(B.NOMS))])
+    pts = np.concatenate([np.asarray(pts, np.int64).reshape(-1, 4), cables(B)])
     p = np.asarray(pts, np.int64)
     i, j = p[:, 2] - Z0, p[:, 0] - X0
     dans = (i >= 0) & (i < H) & (j >= 0) & (j < L)
@@ -70,6 +72,18 @@ def amenager(T, poses):
     ne[dans] = m[i[dans], j[dans]]
     p[ne & terre[p[:, 3]], 3] = B.ID("snow_block")
     return p[~(ne & noms[p[:, 3]])], loot
+
+
+def cables(B):
+    """Les deux câbles du téléphérique, tendus d'appui en appui : chaînes couchées, d'un bloc plus haut à chaque palier."""
+    out, i = [], B.ID("chain[axis=z]")
+    for (_, ya, za), (_, yb, zb) in zip(CABLES, CABLES[1:]):
+        for z in range(za, zb + 1):
+            t = (z - za) / (zb - za)
+            y = ya + (yb - ya) * t - 5 * t * (1 - t) * (zb - za) / 72
+            for x in (-954, -966):
+                out.append((x, int(round(y)), z, i))
+    return np.array(out, np.int64)
 
 
 def VILLE0():
@@ -80,6 +94,10 @@ def VILLE0():
 
 CHALETS = ["chalet_montagne", "chalet_rondins", "chalet_pointu", "maison_bois_galerie", "villa_tour", "maison_bucheron", "neige_petit_refuge", "neige_petit_cabane_chevron"]
 CENTRE = ["mitoyenne_brique", "neige_ville_immeuble_cafe", "mitoyenne_redents", "neige_ville_immeuble_boulangerie", "mitoyenne_oriel", "neige_ville_immeuble_vetements", "neige_ville_immeuble_librairie", "neige_ville_immeuble_pharmacie"]
+
+
+PYLONES = {-806: (92, 15), -743: (97, 22)}                                # z du pylône : (hauteur du sol, hauteur du câble au-dessus)
+CABLES = [(-954, 92, -878), (-954, 108, -806), (-954, 120, -743), (-954, 128, -704)]
 
 
 def rues(v):
@@ -148,7 +166,12 @@ def dessiner():
     v = U.Ville(ID, marge=50, graine=9)
     rues(v)
     v.tracer()
-    # à construire plus tard : téléphérique, sanatorium ; vue dégagée de la gare sur la mer
+    # téléphérique : départ au bout de la grand-rue, deux pylônes, cabine bloquée, gare d'en haut sur la crête (le câble monte de 0,2 bloc par bloc)
+    v.poser("telepherique", -974, -914, 2, style="rien", y=78, o_neige=2, route=1)
+    for z in (-806, -743):
+        v.poser("telepherique_pylone", -968, z - 4, 0, style="rien", verifier=False, y=PYLONES[z][0] - 1, o_haut=PYLONES[z][1])
+    v.poser("telepherique_cabine", -969, -752, 0, style="rien", verifier=False, y=107, chevauche=1)
+    # réservé : sanatorium ; vue dégagée de la gare sur la mer
     for p in ([(-982, -914), (-938, -914), (-938, -872), (-982, -872)], [(-916, -806), (-826, -806), (-826, -758), (-916, -758)], [(-806, -930), (-774, -930), (-774, -884), (-806, -884)]):
         J.reserver(v, J.cases(v, p))
     v.sur("neige_ville_hotel", "grande_rue", (-722, -955), "d", retrait=3, style="public")
@@ -178,6 +201,7 @@ def dessiner():
     for b in v.b:
         if b["style"] == "neige":
             jardin_neige(v, J, b)
+    print(W.allees(v, mats=("gravier", "gravier", "planches"), styles=("neige", "public")), "allées ajoutées")
     W.adoucir(v)
     n = W.bosquets(v, J, [("sapin_neige", 1)], seuil=.25, taille=(3.4, 1.0), mer=10, zmin=-1150)
     v.cloturer(lambda b: b.get("clot"))

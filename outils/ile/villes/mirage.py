@@ -13,6 +13,13 @@ VOIES, POSES = U.lire(ID)
 O = 2048
 
 
+# photos du vrai jeu : nom, x, hauteur de l'œil ("+" : au-dessus du sol), z, lacet, tangage
+VUES = [["porte_ouest", 1152, "+1.7", 285, 270, -5], ["grande_rue", 1206, "+1.7", 281, 270, -2], ["place_du_puits", 1300, "+1.7", 288, 180, -4], ["souk_allee", 1300.5, 72.62, 237, 180, -3], ["souk_coupole", 1300.5, 72.62, 222, 180, -15],
+        ["medina_placette", 1232.5, 74.62, 215.5, 150, -2], ["medina_ruelle", 1231.5, 74.62, 244, 180, -4], ["medina_toits", 1249, 86.7, 222, 110, 14], ["riad", 1449.5, 68.62, 208.5, 115, -4], ["palais_jardin", 1369.4, 70.62, 253.5, 270, -6],
+        ["palais_audience", 1388.4, 70.62, 253.5, 270, -12], ["fort_porterie", 1438, "+1.7", 425, 280, -10], ["fort_cour", 1482, 81.62, 429.5, 270, -6], ["fort_poudriere", 1524.5, 76.6, 412, 305, 2],
+        ["oasis_canal", 1158, "+1.7", 244, 60, 0], ["caravanserail", 1211.5, 76.62, 142, 180, -6]]
+
+
 def _rempart(v, segments, x, z, sens, y):
     """Suite de morceaux de rempart bout à bout. sens : « n » (monte vers le nord, façade à l'ouest), « s » (vers le sud, façade à l'ouest), « e » (vers l'est, façade au nord)."""
     for t in segments:
@@ -36,7 +43,7 @@ def _rempart(v, segments, x, z, sens, y):
 
 
 # ------------------------------------------------------------------------------------------------ contours (monde)
-MURS = [(1190, 178), (1262, 172), (1300, 176), (1398, 156), (1400, 214), (1402, 290), (1340, 300), (1332, 330), (1290, 362), (1222, 362), (1190, 352)]      # sol pavé entre les maisons
+MURS = [(1190, 178), (1262, 172), (1292, 146), (1328, 146), (1336, 158), (1398, 156), (1400, 214), (1402, 290), (1342, 298), (1336, 366), (1290, 366), (1222, 362), (1190, 352)]      # sol pavé entre les maisons
 PLACE = [(1268, 249), (1332, 249), (1338, 262), (1333, 286), (1318, 294), (1284, 294), (1268, 286), (1265, 266)]
 OASIS = [(1112, 196), (1176, 186), (1184, 262), (1182, 300), (1180, 372), (1150, 392), (1104, 380), (1112, 338), (1122, 300), (1124, 262)]
 SOURCE = (1172, 232)
@@ -83,7 +90,7 @@ def dessiner():
     for k, z in enumerate((288, 288, 287, 286, 285, 284)):
         v.poser("desert_maison_medina", 1206 + 9 * k, z, 2, k + 6, style="rien", verifier=False, y=71 if k < 4 else 70, chevauche=True, **({"degats": 2} if k == 1 else {}))
     v.poser("desert_maison_potier", 1267, 184, 1, 0, style="rien", verifier=False, y=70)
-    v.poser("desert_cafe" if "desert_cafe" in U.registre().TOUS else "desert_maison_potier", 1311, 225, 0, 1, style="rien", verifier=False, y=70)
+    v.poser("desert_cafe", 1311, 225, 0, 0, style="rien", verifier=False, y=70)
     v.poser("desert_maison_medina", 1311, 184, 0, 3, style="rien", verifier=False, y=70, chevauche=True)
     v.poser("desert_maison_medina", 1320, 184, 0, 14, style="rien", verifier=False, y=70, chevauche=True)
     # ------------------------------------------------------------------ palais, belles demeures
@@ -97,13 +104,30 @@ def dessiner():
     _rempart(v, ["m", "r", "m", "t", "r"], 1188, 293, "s", 70)
     _rempart(v, ["m", "r", ".", "m", "r"], 1199, 174, "e", 72)
     v.poser("desert_fort", 1460, 394, 1, 0, style="rien", verifier=False, y=79)
-    # ------------------------------------------------------------------ hors les murs : caravansérail, fermes de l'oasis, quartier du sud
+    # ------------------------------------------------------------------ services : hammam derrière le souk, dispensaire et grenier au sud de la place, école
+    v.poser("desert_hammam", 1297, 150, 0, 0, style="rien", y=71)
+    v.poser("desert_dispensaire", 1307, 299, 1, 0, style="rien", y=70)
+    v.poser("desert_grenier", 1307, 331, 1, 0, style="rien", y=70)
+    v.poser("desert_ecole", 1220, 371, 0, 0, style="rien", y=72, degats=1)
+    v.poser("desert_station", 1148, 398, 0, 0, style="rien", y=72)
+    # ------------------------------------------------------------------ hors les murs : caravansérail, tour, fermes de l'oasis, quartier du sud
     v.poser("desert_caravanserail", 1190, 114, 0, 0, style="rien", y=74)
+    v.poser("desert_tour_guet", 1150, 108, 0, 0, style="rien", y=74)
     v.poser("desert_ferme_oasis", 1134, 318, 0, 0, style="rien", y=68)
     v.poser("desert_ferme_oasis", 1140, 152, 0, 1, style="rien", y=72, degats=1)
     v.poser("desert_maison_potier", 1246, 420, 2, 1, style="rien", y=71)
-    v.poser("desert_maison_patio", 1194, 380, 0, 4, style="rien", y=72)
+    v.poser("desert_maison_patio", 1190, 374, 0, 4, style="rien", y=72)
     v.poser("desert_maison_patio", 1206, 438, 2, 5, style="rien", y=71, degats=2)
+    # ------------------------------------------------------------------ petits éléments : place, rues, désert autour
+    for nom, x, z, q, g, o in (("desert_puits", 1297, 264, 0, 0, {}), ("desert_fontaine", 1338, 249, 0, 1, {}), ("desert_citerne", 1404, 288, 1, 0, {}),
+                               ("desert_etal", 1282, 256, 0, 0, dict(o_genre=0)), ("desert_etal", 1274, 262, 3, 1, dict(o_genre=1)), ("desert_etal", 1317, 257, 0, 2, dict(o_genre=3)), ("desert_etal", 1283, 280, 2, 3, dict(o_genre=2)),
+                               ("desert_etal", 1312, 279, 2, 4, dict(o_genre=5)), ("desert_etal", 1291, 176, 0, 5, dict(o_genre=4)), ("desert_pergola", 1322, 268, 0, 0, {}),
+                               ("desert_campement", 1478, 292, 0, 0, {}), ("desert_tente", 1110, 180, 2, 1, {}), ("desert_tente", 1244, 90, 1, 2, {}), ("desert_pompe_petrole", 1478, 112, 0, 0, {}),
+                               ("desert_voiture_ensablee", 1194, 56, 1, 1, {}), ("desert_voiture_ensablee", 1152, 454, 0, 0, {}), ("desert_voiture_ensablee", 1434, 330, 2, 3, {}),
+                               ("desert_ruine_pise", 1420, 300, 0, 0, {}), ("desert_ruine_pise", 1450, 336, 1, 1, {}), ("desert_ruine_pise", 1284, 108, 3, 2, {}), ("desert_ruine_pise", 1262, 372, 2, 3, {}), ("desert_ruine_pise", 1356, 118, 0, 4, {}),
+                               ("desert_arche", 1352, 344, 3, 0, {}), ("desert_abri_berger", 1398, 402, 0, 0, {}), ("desert_abri_berger", 1440, 128, 2, 1, {}),
+                               ("desert_muret", 1406, 330, 0, 0, {}), ("desert_muret", 1378, 372, 1, 1, {}), ("desert_muret", 1270, 128, 0, 2, {}), ("desert_muret", 1176, 356, 1, 3, {}), ("desert_muret", 1338, 134, 0, 4, {})):
+        v.poser(nom, x, z, q, g, style="rien", verifier=False, **o)
     v.parcelles()
     v.des.sol[:] = 0                                                  # les sols sont faits par `amenager`, plus bas
     return v

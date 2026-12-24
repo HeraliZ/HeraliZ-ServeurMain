@@ -286,6 +286,24 @@
    "capture": "bunkers_pic_archives"
   },
   {
+   "console": "execute in minecraft:overworld run tp @j 269.5 124.00 -570.0 230 6"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    230,
+    6
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_pic_specimens"
+  },
+  {
    "console": "diag etat"
   },
   {

@@ -135,7 +135,7 @@ def petit_conteneur_mer(v, alea, o):
     v.entree(19, 6, "east")
     v.conteneur(8, 1, 5, "t2_etagere_atelier_tombee" if False else "t1_cartons_ecrases", "south"); v.conteneur(11, 1, 6, "t2_cartons_eventres", "north"); v.pose(10, 1, 5, "orange_wool"); v.pose(5, 2, 5, "orange_wool"); v.pose(4, 2, 6, "orange_wool")
     surprise(v, o, [(4, 2, 5, "t4_caisse_munitions_bois", "east"), (4, 2, 5, "t5_caisse_munitions_lourdes", "east"), (4, 2, 5, "t4_cantine_ouverte", "east")], 1, .85)
-    v.conteneur(13, 1, 10, "t1_cagettes_marche", "south"); v.pose(3, 1, 11, "barrel[facing=east]"); v.pose(8, 1, 11, sl("spruce_slab")); v.pose(9, 1, 10, sl("spruce_slab")); v.meuble(16, 1, 1, "bouee_cardinale", "south")
+    v.conteneur(13, 1, 10, "t1_cagettes_marche", "south"); v.conteneur(3, 1, 11, "t2_tonneau", "south"); v.pose(8, 1, 11, sl("spruce_slab")); v.pose(9, 1, 10, sl("spruce_slab")); v.meuble(16, 1, 1, "bouee_cardinale", "south")
     galets(v, 2, (0, 9, 14, 12))
 
 
@@ -489,7 +489,7 @@ def petit_grotte_marine(v, alea, o):
         if y <= top[5, 9] + 0 and v.dedans(9, y, 5):
             v.pose(9, y, 5, "ladder[facing=south]"); v.pose(9, y, 6, "air") if y < 4 else None
     v.pose(9, 0, 5, "stone")
-    k = top[5, 9]
+    k = int(top[5, 9])
     v.entree(9, 6, y=k + 1) if v.lire(9, k + 1, 6) in (0, 1) else None
     if not v.notes.get("entrees"):
         v.entree(9, 4, y=k + 1)

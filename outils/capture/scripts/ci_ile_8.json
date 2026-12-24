@@ -34,54 +34,6 @@
    "console": "weather clear 100000"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j 40.0 74.33 440.0 60 3"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "console": "execute in minecraft:overworld positioned 40.0 0 440.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 60 3"
-  },
-  {
-   "attendre": 20
-  },
-  {
-   "regard": [
-    60,
-    3
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "clairval_rue_des_jardins"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j 160.0 73.20 262.0 340 4"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "console": "execute in minecraft:overworld positioned 160.0 0 262.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 340 4"
-  },
-  {
-   "attendre": 20
-  },
-  {
-   "regard": [
-    340,
-    4
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "clairval_ecole"
-  },
-  {
    "console": "execute in minecraft:overworld run tp @j 84.0 75.75 645.0 215 8"
   },
   {
@@ -386,6 +338,48 @@
   },
   {
    "capture": "gaz_torchere"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 534.0 73.98 1262.0 100 8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    100,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "gaz_salle_controle"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 545.0 67.20 1303.0 270 -6"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 545.0 0 1303.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 270 -6"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    270,
+    -6
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "gaz_atelier"
   },
   {
    "console": "diag etat"

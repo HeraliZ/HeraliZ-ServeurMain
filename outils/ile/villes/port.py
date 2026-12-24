@@ -18,13 +18,14 @@ VUES = [["place_du_port", -1330, "+1.7", 556, 150, 0], ["quai_ouest", -1440, "+1
         ["terrasse_haute", -1420, "+1.7", 726, 190, 4], ["vue_du_port", -1330, "+16", 690, 175, 14], ["rue_des_filets", -1440, "+1.7", 595, 95, 0], ["montee", -1420, "+1.7", 650, 180, 4], ["gare", -1170, "+1.7", 650, 270, 0],
         ["plage", -1545, "+1.7", 560, 200, 0], ["entrepots", -1480, "+1.7", 522, 300, 0]]
 
-PECHEURS = ["pecheur_pierre", "pecheur_haute", "mitoyenne_redents", "mitoyenne_boutique", "mitoyenne_brique", "mitoyenne_oriel"]
+PECHEURS = ["pecheur_pierre", "pecheur_haute", "mitoyenne_redents", "mitoyenne_boutique", "mitoyenne_brique", "mitoyenne_oriel", "bourg_galerie", "bourg_etroite"]
 MAISONS = ["pecheur_pierre", "pecheur_haute", "maison_village_lucarnes", "maison_bois_galerie", "maison_plain_pied", "ferme_maison_seule"]
 Y = 65
 
 
 def dessiner():
     import _jardins as J
+    import _ouest as W
     v = U.Ville(ID, marge=50, graine=41)
     n3, n4, d6 = (v.porte(q)[0] for q in ("N3", "N4", "D6"))
     v.rue("quai_commerce", "avenue", [(-1540, 566), (-1522, 540), (-1490, 520), (-1455, 517), (-1424, 526), (-1406, 546), (-1384, 566), (-1356, 565), (-1334, 546), (-1306, 538), (-1280, 548), (-1252, 570), (-1218, 584), n4], R=20)
@@ -71,7 +72,21 @@ def dessiner():
             v.remplir(r, c, 8, -8, MAISONS, limite=n, **P)
     v.poser("pecheur_ponton", -1556, 576, 1, style="rien", verifier=False) if False else None
     J.annexes(v)
+    W.hauteurs(v)
+    J.au_ras(v)
     v.parcelles()
+    # cour du port : du dur partout entre la rue du quai et les quais, jamais une bande d'herbe
+    cour = J.cases(v, [(-1506, 498), (-1506, 522), (-1490, 514), (-1455, 511), (-1424, 520), (-1406, 540), (-1386, 560), (-1356, 559), (-1334, 540), (-1306, 532), (-1284, 540), (-1284, 498)])
+    m = J.etaler(v, cour, "beton")
+    v.des.nappe |= m
+    for x, z, n, f in ((-1476, 509, "t1_palette_cartons", "south"), (-1430, 510, "t1_palette_cartons", "north"), (-1345, 533, "t2_caisse_peche", "south"), (-1361, 506, "t2_caisse_peche", "east"), (-1322, 533, "t1_benne", "south"),
+                       (-1398, 536, "t1_pneus", "east"), (-1414, 507, "t1_jerricans", "south"), (-1294, 512, "t3_bouee_sauvetage", "west"), (-1450, 506, "t1_fut_brule", "south"), (-1410, 529, "t2_caisse_outils", "west")):
+        J.objet(v, "c", x, z, n, f)
+    for x, z, n, f in ((-1340, 505, "filet_peche", "south"), (-1352, 506, "casier_peche", "south"), (-1351, 506, "casier_peche", "south"), (-1332, 505, "casier_peche", "west"), (-1396, 528, "touret_cable", "south"), (-1489, 510, "touret_cable", "east"),
+                       (-1420, 542, "filet_peche", "east")):
+        J.objet(v, "m", x, z, n, f)
+    for x, z, f in ((-1470, 508, "east"), (-1436, 507, "west"), (-1300, 536, "north")):
+        J.objet(v, "voiture", x, z, "vehicules_camionnette_verte" if f != "north" else "vehicules_pick_up", f)
     J.tout_amenager(v)
     J.place_vivante(v, "place_port", arbres=4, fam="pin", ks=(0, 1), bancs=5, etals=4, jardinieres=4, lampes=4, voitures=1)
     J.plage(v, [(-1590, 540), (-1520, 505), (-1500, 520), (-1540, 560), (-1560, 640), (-1600, 700)], n=12)

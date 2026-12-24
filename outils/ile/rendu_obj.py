@@ -27,6 +27,11 @@ def _moteur2():
         if v not in t:
             raise RuntimeError("moteur changé : rendu_obj.py à revoir")
         t = t.replace(v, v + " * (q_c0[q, %d] + ms * q_ca[q, %d] + mt * q_cb[q, %d])" % (i, i, i))
+    # un point touché hors de la case en cours est laissé à sa vraie case (sinon le fond d'un meuble large passe devant sa façade : bande noire)
+    a = "                                ex, ey, ez = t * d0 - qx, t * d1 - qy, t * d2 - qz\n"
+    if a not in t:
+        raise RuntimeError("moteur changé : rendu_obj.py à revoir")
+    t = t.replace(a, "                                if max(abs(ox + t * d0 - bx - 0.5), abs(oy + t * d1 - by - 0.5), abs(oz + t * d2 - bz - 0.5)) > 0.525:\n                                    continue\n" + a, 1)
     t = ('"""Écrit par rendu_obj.py : ne pas modifier."""\nimport math\n\nimport numpy as np\nfrom numba import njit, prange\n'
          "from rendu.moteur import INF, DX, DY, DZ, carte, eclairage, graine, id_en, lire_tex, lisse, tirage\n\n\n" + t)
     f = ICI / "rendu_obj_moteur.py"

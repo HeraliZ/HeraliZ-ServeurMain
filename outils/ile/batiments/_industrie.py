@@ -1083,6 +1083,163 @@ class Dehors:
                 if occupe:
                     s.T["occupe"][z + 2048, x + 2048] = occupe
 
+    # ---- sols
+    def fenetre(s, x0, z0, x1, z1, k="mat"):
+        """Vue sur un tableau du terrain (mat, h, n, eau, occupe) entre deux points du monde."""
+        return s.T[k][z0 + 2048:z1 + 2049, x0 + 2048:x1 + 2049]
+
+    def nappes(s, x0, z0, x1, z1, taille=9.0, graine=3):
+        """Bruit doux (moyenne 0, écart 1) sur une fenêtre : pour dessiner des nappes, jamais des taches bloc par bloc."""
+        from scipy import ndimage as nd
+        b = nd.gaussian_filter(np.random.default_rng(graine).normal(size=(z1 - z0 + 1, x1 - x0 + 1)), taille)
+        return b / b.std()
+
+    def socles(s, poses, largeur=2, herbe=11, loin=13, sauf=(), sol=45, nus=(2, 3, 12)):
+        """Au pied de chaque bâtiment : un tour de dalle de béton, puis de l'herbe à la place de la terre et du gravier nus (codes `nus`)."""
+        from scipy import ndimage as nd
+        AS = sys.modules.get("assembler") or sys.modules["__main__"]
+        for p in poses:
+            if p["nom"] in sauf or p["sol"]:
+                continue
+            v = AS.volume(p["nom"], p["graine"], p["quarts"], p["opts"])
+            m = (v.a[v.cave:v.cave + 3] > 1).any(0)
+            e = loin + 6
+            g = np.pad(m, e)
+            d = nd.distance_transform_edt(~g)
+            x0, z0 = p["x"] - e, p["z"] - e
+            x1, z1 = x0 + g.shape[1] - 1, z0 + g.shape[0] - 1
+            mat, occ, eau, h = (s.fenetre(x0, z0, x1, z1, k) for k in ("mat", "occupe", "eau", "h"))
+            sec = eau <= h
+            tour = sec & (d > 0) & (d <= largeur + .45) & np.isin(occ, (0, 3, 8, 9)) & (mat < 40)
+            mat[tour] = sol
+            b = s.nappes(x0, z0, x1, z1, 3.0, p["x"] & 1023)
+            pre = sec & (d > largeur + .45) & (d < loin + 3 * b) & np.isin(mat, nus) & np.isin(occ, (0, 3, 8, 9))
+            mat[pre] = herbe
+
+    # ---- éboulement d'un mur : tas en éventail, blocs, pans de mur, poutrelles
+    def tas(s, x, z, rayon=3.0, haut=2.0, matiere="d:beton_banche", Y=None):
+        """Tas de gravats de _degats posé sur le terrain : il suit la pente colonne par colonne. Y : {(x, z): dessus} tenu à jour."""
+        from _degats import tas as _tas
+        R = int(rayon + 3)
+        v = Volume(2 * R + 1, int(haut + 5), 2 * R + 1, 1, "", int(s.r.integers(1 << 30)))
+        v.boite(0, 0, 0, 2 * R, 0, 2 * R, "stone")
+        _tas(v, R, 1, R, rayon, haut, matiere, garder=0)
+        for k, l in {(int(a), int(b)): v.a[2:, b, a] for b, a in np.argwhere((v.a[2:] > 1).any(0))}.items():
+            q = (x + k[0] - R, z + k[1] - R)
+            if not s.libre(*q, (0, 3, 8)):
+                continue
+            y0 = Y.get(q) if Y and q in Y else int(s.T["h"][q[1] + 2048, q[0] + 2048])
+            for n, e in enumerate(l):
+                if e > 1:
+                    s.bloc(q[0], y0 + 1 + n, q[1], int(e))
+            s.T["n"][q[1] + 2048, q[0] + 2048] = 0
+            if Y is not None:
+                pl = [n for n, e in enumerate(l) if e > 1 and B.DEFS[B.base(int(e))]["plein"]]
+                Y[q] = y0 + (max(pl) + 1 if pl else 0)
+
+    def eboulement(s, cx, cz, dx, dz, portee=40, ouverture=62, haut=4.0, tas=18, pans=7, debout=5, blocs=14, poutres=8, clair="d:enduit_blanc_use", mur="d:beton_banche", loot=()):
+        """Le mur est tombé en (cx, cz) vers (dx, dz) : gravier, tas de béton cassé de plus en plus petits, gros morceaux, pans de mur penchés ou restés debout, ferrailles."""
+        r, L = s.r, math.hypot(dx, dz)
+        ux, uz = dx / L, dz / L
+        f0 = r.random() * 6.28
+        g, Y = {}, {}
+        for x in range(cx - portee, cx + portee + 1):
+            for z in range(cz - portee, cz + portee + 1):
+                a, b = x - cx, z - cz
+                d = math.hypot(a, b)
+                if d > portee or d < .5 or not s.libre(x, z, (0, 3, 8)):
+                    continue
+                ang = math.degrees(math.acos(max(-1, min(1, (a * ux + b * uz) / d))))
+                t = (1 - d / portee * (1 + .14 * math.sin(ang * .11 + f0))) * (1 - (ang / ouverture) ** 3)
+                if t > 0:
+                    g[x, z] = t
+                    s.T["mat"][z + 2048, x + 2048] = 12
+                    Y[x, z] = int(s.T["h"][z + 2048, x + 2048])
+        l = sorted(g, key=lambda c: -g[c] * r.random() ** .6)
+
+        def loin(c, pris, e):
+            return all((c[0] - a) ** 2 + (c[1] - b) ** 2 >= e * e for a, b in pris)
+        P = []
+        for c in l:                                                  # tas : gros en haut, petits en bas
+            if len(P) >= tas:
+                break
+            if loin(c, P, 5.5):
+                P.append(c)
+                t = g[c]
+                s.tas(c[0], c[1], 2.0 + 3.6 * t + r.random(), 1.2 + haut * t * (.6 + .5 * r.random()), (mur, mur, "light_gray_concrete", mur, "gray_wool", clair)[len(P) % 6], Y)
+
+        def pose(x, y, z, e):
+            if (x, z) in g and y > Y[x, z]:
+                s.bloc(x, y, z, e)
+                if y == int(s.T["h"][z + 2048, x + 2048]) + 1:
+                    s.T["n"][z + 2048, x + 2048] = 0
+        Q = []
+
+        def places(n, e):
+            out = []
+            for c in l:
+                if len(out) >= n:
+                    break
+                if loin(c, Q, e) and g[c] < .8:
+                    Q.append(c)
+                    out.append(c)
+            return out
+        for x, z in places(pans, 7):                                  # plaque penchée : un bout enterré, l'autre en l'air, un tas dessous
+            v = int(r.integers(4))
+            (ax, az), (bx, bz) = ((1, 0), (0, 1)) if v % 2 else ((0, 1), (1, 0))
+            sg, lg, la = 1 if v < 2 else -1, int(r.integers(4, 7)), int(r.integers(4, 7))
+            y0 = Y[x, z]
+            for i in range(lg):
+                for j in range(la):
+                    X, Z = x + ax * sg * i + bx * j, z + az * sg * i + bz * j
+                    if i == lg - 1 and j % 3 == int(r.integers(3)) or i == lg - 2 and j == 0 and r.random() < .5:
+                        continue
+                    pose(X, y0 + i + 1, Z, clair if 0 < j < la - 1 else mur), pose(X, y0 + i, Z, mur)
+        for x, z in places(debout, 8):                                # pan resté debout, haut déchiqueté : béton en bas, enduit clair en haut
+            v, la = int(r.integers(2)), int(r.integers(4, 8))
+            hs = [int(r.integers(2, 4))]
+            for i in range(la - 1):
+                hs.append(max(1, min(6, hs[-1] + int(r.integers(-1, 3)) - (2 if i > la - 4 else 0))))
+            y0 = min(Y.get((x + (i if v else 0), z + (0 if v else i)), Y[x, z]) for i in range(la))
+            for i, k in enumerate(hs):
+                X, Z = x + (i if v else 0), z + (0 if v else i)
+                for y in range(y0 + 1, y0 + 1 + k + 1):
+                    pose(X, y, Z, mur if y <= y0 + 2 else clair)
+                if r.random() < .3:
+                    pose(X, y0 + k + 2, Z, "iron_bars")
+        for x, z in places(blocs, 5):                                 # gros morceaux
+            a, b, c = int(r.integers(2, 4)), int(r.integers(1, 4)), int(r.integers(2, 4))
+            e = clair if r.random() < .3 else mur
+            for i in range(a):
+                for j in range(c):
+                    for k in range(1, b + 1):
+                        if k == b and b > 1 and i in (0, a - 1) and j in (0, c - 1):
+                            continue
+                        pose(x + i, Y[x, z] + k, z + j, e)
+        for x, z in places(poutres, 5):                               # poutrelles de la charpente, en pente douce
+            ax, az = ((1, 0), (0, 1), (-1, 0), (0, -1))[int(r.integers(4))]
+            for i in range(int(r.integers(6, 11))):
+                X, Z = x + ax * i, z + az * i
+                if (X, Z) not in g or Y[x, z] + i // 3 - Y[X, Z] > 3:
+                    break
+                for q in {Y[x, z] + 1 + i // 3, Y[x, z] + 1 + (i + 1) // 3}:
+                    pose(X, q, Z, TREILLIS)
+        occ = {(x, z) for x, y, z in s.pts}
+        for c in l:                                                  # débris semés, plus serrés près du mur
+            if c not in occ and r.random() < .035 + .16 * g[c]:
+                q = r.random()
+                y = int(s.T["h"][c[1] + 2048, c[0] + 2048]) + 1
+                if s.T["n"][c[1] + 2048, c[0] + 2048] == 0 and q < .5:
+                    s.bloc(c[0], y, c[1], "d:gravats[taille=%s]" % ("grand" if q < .15 else "moyen" if q < .3 else "petit"))
+                else:
+                    s.bloc(c[0], y, c[1], mur if q < .75 else "cobblestone" if q < .85 else clair if q < .93 else "basalt")
+        occ = {(x, z) for x, y, z in s.pts}
+        for n, c in zip(loot, [c for c in l if c not in occ and .3 < g[c] < .75][::37]):
+            s.pris.discard(c)
+            s.objet(c[0], c[1], "l:" + n, "south", pente=1)
+        s.pris |= {c for c in g if c in occ or g[c] > .5}
+        return g
+
     def rendre(s):
         p = np.array([(x, y, z, i) for (x, y, z), i in s.pts.items()], np.int64).reshape(-1, 4)
         return p, s.loot

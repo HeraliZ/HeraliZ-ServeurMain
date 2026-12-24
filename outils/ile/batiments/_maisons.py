@@ -766,7 +766,7 @@ def abimer(v, alea, n, essais=6):
     ent = [tuple(e["p"]) for e in v.notes.get("entrees", [])]
     xs, zs = [k[0] for k in toits] or [2, v.l - 3], [k[1] for k in toits] or [2, v.p - 3]
     x0, x1, z0, z1 = min(xs) + 1, max(xs) - 1, min(zs) + 1, max(zs) - 1
-    colle = str(v.nom).startswith("mitoyenne")                           # murs collés aux voisines : on n'y touche pas
+    colle = str(v.nom).startswith(("mitoyenne", "bourg_"))                           # murs collés aux voisines : on n'y touche pas
     for k in range(essais):
         _remettre(v, av)
         cote = -1 if alea.random() < .5 else 1                           # l'angle de façade qui souffre : ouest ou est, toujours côté rue
@@ -774,7 +774,7 @@ def abimer(v, alea, n, essais=6):
         if n == 1:
             D.trou_toit(v, cx + cote * int(alea.integers(2, max(3, (x1 - x0) // 3 + 1))), min(z1 - 2, cz + int(alea.integers(2, max(3, (z1 - z0) // 3 + 1)))), rayon=2.4 + alea.random(), poutres=False)
         else:
-            r = 3.6 if n == 2 else 5.0
+            r = min(3.6 if n == 2 else 5.0, max(2.0, (x1 - x0) / 2 - (1.2 if n == 2 else 0)))
             x, z = (x0 + (3 if n == 3 else 4)) if cote < 0 else (x1 - (3 if n == 3 else 4)), z1 - (2 if n == 3 else 4)
             if colle:
                 x = cx + cote
@@ -804,7 +804,7 @@ def abimer(v, alea, n, essais=6):
         if d == 0:
             break
     _remettre(v, meilleur[1])
-    D.lierre(v, ("south", "north") if str(v.nom).startswith("mitoyenne") else [("south", "west"), ("east", "north"), ("west", "north"), ("south", "east")][int(alea.integers(4))], densite=(.18, .3, .45)[n - 1])
+    D.lierre(v, ("south", "north") if colle else [("south", "west"), ("east", "north"), ("west", "north"), ("south", "east")][int(alea.integers(4))], densite=(.18, .3, .45)[n - 1])
     if n > 1:
         D.verdure(v, x0, 0, z0, x1, min(v.h - 1, 9), z1, densite=.2 * n)
 

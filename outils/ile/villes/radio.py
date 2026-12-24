@@ -11,7 +11,7 @@ for _p in (str(ILE), str(ILE / "batiments"), str(ILE / "routes")):
 AVENUE = [[975.5, 1415], [1000, 1403], [1030, 1396], [1064, 1394], [1100, 1399], [1136, 1404], [1172, 1402], [1204, 1391], [1229, 1370], [1246, 1342], [1258, 1311], [1272, 1283], [1289, 1262], [1312, 1249]]
 NORD_OUEST = [[1003.5, 1187.7], [1022, 1205], [1036, 1232], [1043, 1264], [1049, 1296], [1060, 1328], [1076, 1358], [1090, 1382], [1100, 1399]]
 EST = [[1491.9, 1276], [1476, 1291], [1467, 1313], [1451, 1331], [1420, 1339], [1388, 1336], [1360, 1324], [1338, 1311], [1312, 1303], [1286, 1299], [1264, 1297]]
-BOUCLE_SUD = [[1064, 1394], [1066, 1420], [1078, 1446], [1100, 1466], [1130, 1479], [1162, 1479], [1190, 1467], [1206, 1444], [1210, 1418], [1204, 1391]]
+BOUCLE_SUD = [[1064, 1394], [1067, 1420], [1067, 1446], [1074, 1470], [1094, 1488], [1126, 1496], [1164, 1496], [1196, 1486], [1214, 1464], [1220, 1436], [1217, 1411], [1204, 1391]]
 BOUCLE_NORD = [[1136, 1404], [1140, 1378], [1150, 1352], [1168, 1332], [1194, 1322], [1222, 1322], [1246, 1342]]
 PLACE_CENTRALE = [[1286, 1234], [1300, 1231], [1330, 1231], [1362, 1231], [1376, 1235], [1381, 1246], [1373, 1256], [1346, 1259], [1318, 1260], [1296, 1260], [1284, 1252]]
 VOIES = [
@@ -38,6 +38,11 @@ POSES = [
     ["radio_barre", 2, 1104, 1326, 3, {"degats": 0}],
     ["radio_tour_logements", 0, 1182, 1343, 0, {"degats": 2}],
     ["radio_foyer", 0, 1166, 1266, 0, {"degats": 1}],
+    ["radio_fetes", 0, 1111, 1432, 2, {"degats": 2}],
+    ["radio_hotel", 0, 1077, 1409, 3, {"degats": 1}],
+    ["radio_supermarche", 0, 1168, 1410, 1, {"degats": 2}],
+    ["radio_maternelle", 0, 1096, 1506, 2, {"degats": 2}],
+    ["radio_piscine", 0, 1152, 1506, 2, {"degats": 2}],
 ]
 # nom, x, hauteur de l'œil, z, lacet, tangage
 VUES = [["centrale_place", 1330, "+1.7", 1256, 172, -14], ["centrale_gravats", 1352, "+1.7", 1112, 25, -14], ["centrale_haut", 1398, "+62", 1112, 48, 27], ["reacteur_hall", 1338.5, 94.6, 1179.5, 160, 0],
@@ -49,6 +54,13 @@ VUES = [["centrale_place", 1330, "+1.7", 1256, 172, -14], ["centrale_gravats", 1
 def amenager(T, poses):
     from _industrie import Dehors
     d = Dehors(T, 41)
+    # sols : la terre nue ne reste que par nappes, le gravier n'a plus de terre dessous, une dalle au pied des bâtiments
+    fen = (930, 1050, 1530, 1560)
+    mat, nap = d.fenetre(*fen), d.nappes(*fen, 11.0)
+    mat[(mat == 2) & (nap < .55)] = 11
+    mat[mat == 3] = 12
+    d.socles(poses, sauf=("radio_centrale", "radio_tour_effondree"))
+    d.eboulement(1332, 1138, .12, -1, 46, 66, 4.0, loot=("t6_boite_noire", "t5_caisse_nrbc", "t5_coffre_vehicule"))
     av, no, es = d.courbe(AVENUE), d.courbe(NORD_OUEST), d.courbe(EST)
     # enceinte de la centrale : grillage haut, brèches, portails aux deux voies
     enc = [(1268, 1276), (1240, 1262), (1230, 1236), (1229, 1186), (1246, 1150), (1272, 1124), (1300, 1113)], [(1352, 1112), (1396, 1124), (1452, 1128), (1462, 1160), (1463, 1210), (1468, 1262), (1474, 1278)], \

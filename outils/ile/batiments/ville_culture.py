@@ -218,7 +218,6 @@ def banque(v, alea, o):
     b.sol(8, 1, 9, 5, 0, "d:carrelage_blanc")
     # escalier droit de deux de large, du couloir derrière les guichets vers les coffres
     v.volee(ox + 11, -4, oz + 5, "north", 5, "stone_brick_stairs", 2)
-    v.volee(ox + 11, -4, oz + 5, "north", 5, "stone_brick_stairs", 2)
     b.chainage(r, 2, 6)
     b.terrasse(r, 7, "smooth_stone", 2, P["dalle"], P["cadre"])
     zf = oz + 17

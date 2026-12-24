@@ -18,7 +18,7 @@ REGLAGES.update({
 
 def palette(alea, o):
     """(mur, soubassement, toit, volets, porte) : pierre sèche partout, ce qui change est la pierre du bas, le toit et les menuiseries."""
-    return choix(alea, o, "palette", [("d:pierre_seche", "stone_bricks", TUILE_BRUNE, "spruce_trapdoor", "d:porte_cloutee_sombre"), ("d:pierre_seche", "cobblestone", ARDOISE, "dark_oak_trapdoor", "cherry_door"),
+    return choix(alea, o, "palette", [("d:pierre_seche", "stone_bricks", TUILE_BRUNE, "spruce_trapdoor", "d:porte_cloutee_sombre"), ("d:pierre_seche", "cobblestone", TUILE_GRISE, "dark_oak_trapdoor", "cherry_door"),
                                       ("d:pierre_seche", "stone_bricks", ARDOISE, "spruce_trapdoor", "dark_oak_door")])
 
 
@@ -90,7 +90,7 @@ def bourg_etroite(v, alea, o):
         "#######"], p, base=-1, volets=False, m=meubles(_8="cartons_archives", _3="cartons_eventres", l=("lit_simple", "south"), n=("table_chevet", "east"), i=("l:t1_bureau_ecolier", "west"), s=None, H=("l:t2_armoire", "west")),
         pieces=[("grenier", 1, 1, 5, 7, "spruce_planks"), ("mansarde", 1, 9, 5, 12, "oak_planks", pp[1])])
     toit2(v, 0, 1, 8, 16, 11, toit, "x", debp=0, pignon=mur, bas=False)
-    lucarne(v, 4, 15, 10, "south", p, 3, 3, 4)
+    lucarne(v, 4, 15, 10, "south", p, 3, 3, 4, mur=TAILLE_)
     corniche(v, 0, 8, 17, 10)
     v.boite(0, 11, 8, 0, 20, 9, "stone_bricks")
     arc(v, 3, 3, 16, 3); v.pose(3, 3, 16, TAILLE_)
@@ -165,7 +165,7 @@ def bourg_echoppe(v, alea, o):
         pieces=[("grenier", 1, 1, 7, 6, "spruce_planks"), ("chambre d'enfants", 1, 8, 7, 13, "oak_planks", pp[1])])
     toit2(v, 0, 1, 10, 17, 11, toit, "x", debp=0, pignon=mur, bas=False)
     for x in (3, 8):
-        lucarne(v, x, 16, 10, "south", p, 3, 3, 4)
+        lucarne(v, x, 16, 10, "south", p, 3, 3, 4, mur=TAILLE_)
     corniche(v, 0, 10, 18, 10)
     v.boite(10, 11, 8, 10, 21, 9, "stone_bricks")
     # devanture : arc de pierre, étal et auvent de bois
@@ -243,7 +243,7 @@ def bourg_passage(v, alea, o):
         pieces=[("grenier", 1, 1, 8, 2, "spruce_planks"), ("chambre d'enfant", 1, 4, 8, 6, "oak_planks", pp[2]), ("mansarde", 1, 8, 8, 12, "oak_planks")])
     toit2(v, 0, 1, 11, 16, 12, toit, "x", debp=0, pignon=mur, bas=False)
     for x in (3, 8):
-        lucarne(v, x, 15, 11, "south", p, 3, 3, 4)
+        lucarne(v, x, 15, 11, "south", p, 3, 3, 4, mur=TAILLE_)
     corniche(v, 0, 11, 17, 11)
     v.boite(0, 12, 8, 0, 21, 9, "stone_bricks")
     v.boite(7, 0, 17, 11, 0, 18, "cobblestone"); v.boite(2, 0, 17, 6, 0, 17, "stone_bricks"); v.meuble(3, 1, 17, "jardiniere", "south"); v.meuble(4, 1, 17, "jardiniere", "south")

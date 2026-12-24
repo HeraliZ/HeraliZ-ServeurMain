@@ -520,11 +520,10 @@ def labo_sous_marin(v, alea, o):
     puits(v); ponton(v)
     v.conteneur(HX - 5, PONTON + 1, HZ - 3, "t3_malle_balisage", "south"); v.conteneur(HX + 5, PONTON + 1, HZ + 3, "t2_caisse_outils", "west"); v.meuble(HX + 3, PONTON + 1, HZ - 5, "table_metal", "south"); v.meuble(HX - 10, PONTON + 1, HZ + 6, "touret_cable", "east")
     # lumière : aucun jour à cette profondeur, chaque module garde ses lampes de secours ; le module noyé reste dans le noir
-    for boite, bloc, n in (((42, 1, 40, 62, 9, 60), "d:lampe_urgence", 8), ((41, 1, 13, 63, 7, 31), "d:neon_plafonnier", 6), ((73, 1, 37, 103, 11, 63), "d:lampe_suspendue[taille=grand]", 8), ((39, 1, 71, 65, 3, 89), "d:neon_plafonnier", 6), ((39, 6, 71, 65, 10, 89), "d:lampe_urgence", 6),
-                           ((7, 1, 41, 29, 7, 59), "d:lampe_urgence", 6), ((9, 1, 15, 27, 4, 29), "d:lampe_urgence", 4), ((79, 1, 75, 89, 6, 85), "d:lampe_urgence", 2), ((48, 1, 46, 56, 38, 54), "d:lampe_urgence", 8), ((84, -1, 49, 92, 2, 51), "d:lampe_urgence", 2)):
-        eclairer(v, boite, bloc, 4, n, mer=EAU)
-    for axe, a0, a1, c in TUBES:
-        eclairer(v, (a0, 1, c - 1, a1, 3, c + 1) if axe == "x" else (c - 1, 1, a0, c + 1, 3, a1), "d:lampe_urgence", 4, 2, mer=EAU, reste=3)
+    pieces = [((42, 1, 40, 62, 9, 60), "d:lampe_urgence", 8), ((41, 1, 13, 63, 7, 31), "d:neon_plafonnier", 6), ((73, 1, 37, 103, 11, 63), "d:lampe_suspendue[taille=grand]", 8), ((39, 1, 71, 65, 3, 89), "d:neon_plafonnier", 6), ((39, 6, 71, 65, 10, 89), "d:lampe_urgence", 6),
+              ((7, 1, 41, 29, 7, 59), "d:lampe_urgence", 6), ((9, 1, 15, 27, 4, 29), "d:lampe_urgence", 4), ((79, 1, 75, 89, 6, 85), "d:lampe_urgence", 2), ((48, 1, 46, 56, 38, 54), "d:lampe_urgence", 8), ((84, -1, 49, 92, 2, 51), "d:lampe_urgence", 2)]
+    pieces += [((a0, 1, c - 1, a1, 3, c + 1) if axe == "x" else (c - 1, 1, a0, c + 1, 3, a1), "d:lampe_urgence", 2, 3) for axe, a0, a1, c in TUBES]
+    eclairer(v, pieces, mer=EAU)
     pieds(v, [(x, z) for x in (43, 52, 61) for z in (15, 29)] + [(x, z) for x in (75, 88, 101) for z in (39, 61)] + [(x, z) for x in (41, 52, 63) for z in (73, 87)] + [(x, z) for x in (9, 27) for z in (43, 57)]
           + [(x, z) for x in (11, 25) for z in (17, 27)] + [(HX + a, HZ + b) for a in (-6, 6) for b in (-6, 6)] + [(84 + a, 80 + b) for a in (-4, 4) for b in (-3, 3)] + [(90 + a, 18 + b) for a in (-6, 6) for b in (-5, 5)] + [(68, 22), (77, 22), (36, 50), (67, 50), (34, 80), (72, 80), (52, 65), (18, 35), (18, 65), (93, 80), (84, 70)])
     for x, y, z in ((40, 4, 12), (64, 4, 12), (72, 5, 36), (104, 5, 36), (72, 5, 64), (104, 5, 64), (38, 7, 70), (66, 7, 70), (38, 7, 90), (66, 7, 90), (6, 4, 40), (6, 4, 60), (6, 4, 90), (30, 4, 90), (6, 4, 70), (8, 4, 14), (28, 4, 14), (8, 4, 30),

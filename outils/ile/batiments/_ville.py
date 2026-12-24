@@ -168,6 +168,27 @@ def butin(leg, alea, garder=0.4):
     return r
 
 
+def plan_forme(texte, dedans):
+    """Donne une forme quelconque à un plan : dedans(x, z) dit si la case en fait partie. Le bord devient du mur (les fenêtres dessinées au bord restent)."""
+    g = [list(l) for l in texte.strip("\n").split("\n")]
+    W = max(map(len, g))
+    g = [l + [" "] * (W - len(l)) for l in g]
+    f = lambda x, z: 0 <= x < W and 0 <= z < len(g) and g[z][x] != " " and dedans(x, z)  # noqa: E731
+    r = []
+    for z in range(len(g)):
+        l = ""
+        for x in range(W):
+            c = g[z][x]
+            if not f(x, z):
+                l += " "
+            elif all(f(x + a, z + b) for a, b in VEC.values()):
+                l += "." if c in "#oOPhDBG" else c
+            else:
+                l += c if c in "#oOPhDBG" else "#"
+        r.append(l)
+    return "\n".join(r)
+
+
 def barre(nord, sud, gauche, droite, larg=6, couloir=3, prof=5, fn="##", fs="##"):
     """Plan d'une barre à couloir central, à partir de modules : {"l": [prof lignes de `larg`], "p": cloison côté couloir, "f": fenêtres}.
     Une ligne 0 de module est contre la fenêtre. gauche, droite : (façade nord, lignes nord (prof + 1), couloir, lignes sud, façade sud) des bouts, chacune d'une largeur fixe."""
@@ -531,19 +552,19 @@ class Ville:
         return m
 
     @staticmethod
-    def eroder(m):
-        q = np.pad(m, 1)
+    def eroder(m, mitoyen=False):
+        q = np.pad(m, 1, mode="edge") if mitoyen else np.pad(m, 1)
         return q[1:-1, 1:-1] & q[:-2, 1:-1] & q[2:, 1:-1] & q[1:-1, :-2] & q[1:-1, 2:] & q[:-2, :-2] & q[:-2, 2:] & q[2:, :-2] & q[2:, 2:]
 
-    def croupes(self, m, y, rangs=99, escalier=None, plein=None, raide=False, dessus=None, vider=True):
+    def croupes(self, m, y, rangs=99, escalier=None, plein=None, raide=False, dessus=None, vider=True, mitoyen=False):
         """Toit à pans (toute forme de plan) : anneaux d'escaliers qui rentrent. raide : deux de haut pour un de profondeur. rangs : nombre d'anneaux, puis plat « dessus »."""
         e, p = escalier or self.P["toit"], plein or self.P["toit_plein"]
         v = self.v
         k = 0
         while m.any() and k < rangs:
-            s = self.eroder(m)
+            s = self.eroder(m, mitoyen)
             bord = m & ~s
-            q = np.pad(m, 1)
+            q = np.pad(m, 1, mode="edge") if mitoyen else np.pad(m, 1)
             for z, x in np.argwhere(bord):
                 n = None
                 for d, (dx, dz) in VEC.items():
@@ -590,6 +611,16 @@ class Ville:
     def fauteuil(self, X, y, Z, face="north", casse=0.08):
         """Fauteuil de spectacle en velours (coordonnées du volume), un sur douze cassé."""
         return self.v.meuble(X, y, Z, "fauteuil_spectacle_casse" if self.alea.random() < casse else "fauteuil_spectacle", face)
+
+    def fermer_pignons(self, xs, z0, z1, y, bloc=None):
+        """Murs pignons montés jusque sous le toit (volume) : aucune fente entre le mur et la couverture."""
+        v = self.v
+        for X in xs:
+            for Z in range(z0, z1 + 1):
+                h = [k for k in range(y, min(v.h, y + 16)) if v.lire(X, k, Z) > 1]
+                for k in range(y, max(h) if h else y):
+                    if v.lire(X, k, Z) < 2:
+                        v.pose(X, k, Z, bloc or self.P["mur"])
 
     def pilastres(self, N, y0, y1, pas=5, faces=("west", "east", "north"), bloc=None):
         """Relief sur les longs murs aveugles : pilastres d'un bloc de saillie, là où il n'y a ni porte ni fenêtre."""
@@ -1147,9 +1178,9 @@ class Ville:
             import re
             import _degats as D
             for q in v.controler(False):
-                w = re.match(r"loot hors d'atteinte : \S+ en \((-?\d+), (-?\d+), (-?\d+)\)", q)
+                w = re.match(r"(loot hors d'atteinte|flotte) : \S+ en \((-?\d+), (-?\d+), (-?\d+)\)", q)
                 if w:
-                    D.enlever(v, *map(int, w.groups()))
+                    D.enlever(v, *map(int, w.groups()[1:]))
         v.controler(False)
         vu = v.vu
         for N in self.niv:

@@ -78,6 +78,153 @@ def gares(V,v,S,liste):
                 for k in range(P-2,P+CG.devant(b)-6):
                     x,z=m(s*(demi+1)-(1 if s>0 else 0),k); x,z=int(math.floor(x)),int(math.floor(z)); y=S.y(x,z)
                     if S.occ_(x,z) in(0,2,3): V.pose(x,y,z,'minecraft:oak_leaves[distance=7,persistent=true,waterlogged=false]')
+DR={'south':(1,0),'north':(-1,0),'east':(0,-1),'west':(0,1)}               # la droite de celui qui regarde l'objet de face
+VF={'south':(0,1),'north':(0,-1),'east':(1,0),'west':(-1,0)}
+OPP={'south':'north','north':'south','east':'west','west':'east'}
+class Bord:
+    """Une route générale hors des villes : positions, sens, hauteurs, et ce qui interdit d'y poser quelque chose."""
+    def __init__(b,v,j,r,places):
+        b.v,b.r,b.j=v,r,j; a=r.axe; b.P,b.T,b.n=a.P,a.T,a.n; b.N=np.stack([-a.T[:,1],a.T[:,0]],1); b.h=a.h; b.R=rayons(a.P,.5,8.,r.ferme); b.larg=r.CH+r.AC; b.lib=(r.TR<=.4); b.pont=np.zeros(a.n,bool); b.carr=[]
+        for p0,p1 in r.ponts: b.pont[p0:p1+1]=True
+        i=np.arange(a.n)
+        for x,k,y,q,_ in v.carrefours:
+            for moi,ici,autre,la in((x,k,y,q),(y,q,x,k)):
+                if moi!=j: continue
+                o=v.routes[autre]; b.lib&=np.abs(i-ici)*.5>float(o.CH[min(la,o.axe.n-1)]+o.AC[min(la,o.axe.n-1)])+4; b.carr.append((ici,autre,la))
+        b.fer=[q for rr,q,_,m,_ in v.niveaux if rr is r and m=='niveau']
+        for q in b.fer: b.lib&=np.abs(i-q)*.5>9
+        b.dans=(a.P[:,0]>v.x0+4)&(a.P[:,0]<v.x0+v.W-4)&(a.P[:,1]>v.z0+4)&(a.P[:,1]<v.z0+v.H-4)
+    def pt(b,k,d): return b.P[k]+b.N[k]*d
+def libre(V,S,x,z,occ=(0,3),r=0):
+    x,z=int(math.floor(x)),int(math.floor(z))
+    for a in range(-r,r+1):
+        for c in range(-r,r+1):
+            if not S.dans(x+a,z+c) or S.occ_(x+a,z+c) not in occ or S.eau[z+c+2048,x+a+2048]>S.h[z+c+2048,x+a+2048]: return False
+            y=S.y(x+a,z+c)
+            if any(V.b.get((x+a,y+q,z+c),0) not in(0,1) for q in(0,1)): return False
+    return True
+def poteaux(V,S,b):
+    """Ligne électrique d'un seul côté : poteau tous les 26 blocs, transformateur de temps en temps, quelques-uns couchés."""
+    v,r=b.v,b.r; cote=1 if haz(b.j,3)<.5 else -1; k=int(20+40*haz(b.j,4)); num=0
+    while k<b.n-10:
+        ok=False
+        for dk in(0,6,-6,12,-12,18):
+            q=k+dk
+            if not(4<q<b.n-5) or not b.dans[q] or not b.lib[q] or b.pont[max(0,q-8):q+9].any(): continue
+            for e in(3.0,4.2,5.4):
+                x,z=b.pt(q,cote*(float(b.larg[q])+e))
+                if S.dans(x,z) and libre(V,S,x,z,r=1) and abs(S.y(x,z)-b.h[q])<=5: ok=True; break
+            if ok: break
+        if ok:
+            x,z=int(math.floor(x)),int(math.floor(z)); y=S.y(x,z); f=face_de(b.T[q]); t=haz(b.j,q,8); num+=1
+            if t<.07:                                                     # couché dans l'herbe
+                dx,dz=VF[face_de(b.N[q]*cote)]; ax='x' if dx else 'z'
+                for c in range(6):
+                    a,e=x+dx*c,z+dz*c
+                    if libre(V,S,a,e) and abs(S.y(a,e)-y)<=1: V.pose(a,S.y(a,e),e,'minecraft:stripped_spruce_log[axis=%s]'%ax)
+            else:
+                V.pose(x,y,z,D_+'poteau_electrique_pied[facing=%s]'%f)
+                for c in range(1,7): V.pose(x,y+c,z,D_+'poteau_electrique_mat[facing=%s]'%f)
+                dx,dz=DR[f]
+                for c in range(3): V.pose(x+dx*(c-1),y+7,z+dz*(c-1),D_+'poteau_electrique_tete[case=%d,facing=%s]'%(c,f))
+                if num%7==3: ax,az=VF[f]; V.pose(x+ax,y+6,z+az,D_+'transformateur_poteau[facing=%s]'%f)
+        k+=52
+def glissieres(V,S,b):
+    """Glissière du côté du vide : remblais, virages en hauteur, abords des ponts. En biais, de simples bornes de béton."""
+    v,r=b.v,b.r; H,W=v.H,v.W
+    for cote in(1,-1):
+        d=b.larg+4.5; Q=b.P+b.N*(cote*d)[:,None]; i=np.floor(Q-[v.x0,v.z0]).astype(int); ok=(i[:,0]>=0)&(i[:,0]<W)&(i[:,1]>=0)&(i[:,1]<H); sol=np.full(b.n,1e3); sol[ok]=v.sol[i[ok,1],i[ok,0]]; vide=b.h-sol
+        dehors=np.zeros(b.n); T2=np.roll(b.T,-8,0); c=b.T[:,0]*T2[:,1]-b.T[:,1]*T2[:,0]; ext=(c*cote<0)&(b.R<75)                    # extérieur du virage
+        g=(vide>2.9)|(ext&(vide>1.7)); pr=nd.binary_dilation(b.pont,iterations=16)&~b.pont; g=(g|pr)&b.lib&~b.pont&b.dans; g=nd.binary_closing(np.pad(g,20),iterations=12)[20:-20]&b.lib&~b.pont&b.dans; g=nd.binary_opening(g,iterations=8)
+        L,n=nd.label(g)
+        for q in nd.find_objects(L):
+            k=np.arange(q[0].start,q[0].stop); X=b.P[k]+b.N[k]*(cote*(b.larg[k]-.35))[:,None]; T=b.T[k]; axx=np.abs(T[:,0])>=np.abs(T[:,1]); pente=np.minimum(np.abs(T[:,0]),np.abs(T[:,1]))/np.maximum(np.abs(T[:,0]),np.abs(T[:,1]))
+            droit=nd.uniform_filter1d((pente<.36).astype(float),25)>.6; L2,m=nd.label(droit)
+            for w in range(1,m+1):
+                u=np.flatnonzero(L2==w)
+                if len(u)<14: droit[u]=False; continue
+                xa=bool(np.median(axx[u])); f=face_de(-b.N[k[u[len(u)//2]]]*cote)
+                if (f in('north','south'))!=xa: droit[u]=False; continue
+                cel={}
+                for e in u:
+                    x,z=int(math.floor(X[e,0])),int(math.floor(X[e,1])); cel.setdefault(x if xa else z,(x,z))
+                l=[cel[c] for c in sorted(cel)]; dx,dz=DR[f]
+                if (l[-1][0]-l[0][0])*dx+(l[-1][1]-l[0][1])*dz<0: l=l[::-1]   # de gauche à droite pour qui la voit depuis la route
+                for c,(x,z) in enumerate(l):
+                    if not libre(V,S,x,z,(0,2,3)): continue
+                    bout=c in(0,len(l)-1); nom='glissiere_bout' if bout else 'glissiere_pliee' if haz(x,z,6)<.045 else 'glissiere'; V.pose(x,S.y(x,z),z,D_+nom+'[facing=%s]'%(OPP[f] if c==0 else f))
+            for e in range(4,len(k)-3,7):
+                if not droit[e]:
+                    x,z=X[e]
+                    if libre(V,S,x,z,(0,2,3)): x,z=int(math.floor(x)),int(math.floor(z)); V.pose(x,S.y(x,z),z,D_+'beton_banche_mur[east=none,north=none,south=none,up=true,waterlogged=false,west=none]')
+def panneaux(V,S,b):
+    """Virages dangereux, arrêts aux carrefours et aux passages à niveau, directions en face de la route qui arrive."""
+    v,r=b.v,b.r; dernier={1:-999,-1:-999}
+    def planter(k,sens,nom,ecart=1.6):
+        for dk in(0,4,-4,8,-8):
+            q=k+dk
+            if not(2<q<b.n-3) or b.pont[q] or not b.dans[q]: continue
+            for e in(ecart,ecart+1.2,ecart+2.4):
+                x,z=b.pt(q,sens*(float(b.larg[q])+e))
+                if libre(V,S,x,z) and abs(S.y(x,z)-b.h[q])<=2.5 and meuble(V,S,x,z,nom,face_de(-b.T[q]*sens)): return True
+        return False
+    serre=nd.binary_opening(b.R<(46 if r.genre=='nationale' else 34),iterations=10); L,n=nd.label(serre)
+    for q in nd.find_objects(L):
+        for sens,k in((1,q[0].start-52),(-1,q[0].stop+52)):
+            if 10<k<b.n-10 and abs(k-dernier[sens])>360 and b.R[k]>90 and planter(k,sens,'panneau_virage'): dernier[sens]=k
+    for ici,autre,la in b.carr:
+        o=v.routes[autre]
+        if o.genre not in('nationale','departementale') or r.genre not in('nationale','departementale'): continue
+        if ici<=6 or ici>=b.n-7:                                          # cette route s'arrête sur l'autre
+            sens=-1 if ici<=6 else 1; k=ici-sens*int((float(o.CH[la]+o.AC[la])+6)/.5); planter(k,sens,'panneau_stop',1.0)
+            c=o.axe.P[la]; u=b.P[min(b.n-1,ici+24)]-c if ici<=6 else b.P[max(0,ici-24)]-c; u/=max(1e-9,np.hypot(*u))
+            for e in(2.2,3.4,4.6):
+                x,z=c-u*(float(o.CH[la]+o.AC[la])+e)
+                if libre(V,S,x,z) and meuble(V,S,x,z,'panneau_direction',face_de(u)): break
+    for q in b.fer:
+        for sens in(1,-1): planter(q-sens*15,sens,'panneau_stop',.8)
+def abandonnees(V,S,b):
+    """Voitures laissées sur la route ou au fossé, avec parfois un bagage oublié à côté."""
+    v,r=b.v,b.r; k=int(80+500*haz(b.j,21))
+    while k<b.n-40:
+        for dk in range(0,180,6):
+            q=k+dk
+            if q>=b.n-20 or not b.dans[q] or not b.lib[q] or b.pont[max(0,q-12):q+13].any() or min(abs(b.T[q]))>.33: continue
+            t=haz(b.j,q,22); d=(1 if haz(b.j,q,23)<.5 else -1)*(float(r.CH[q])-2.2 if t<.6 else float(b.larg[q])+2.6); x,z=b.pt(q,d); f=face_de(b.T[q]*(1 if d>0 else -1))
+            if vehicule(V,S,x,z,VOITURES[int(haz(b.j,q,24)*len(VOITURES))],f):
+                if haz(b.j,q,25)<.5:
+                    a,c=b.pt(min(b.n-1,q+10),d+(1.8 if d>0 else -1.8)); a,c=int(math.floor(a)),int(math.floor(c)); nom=('t1_valise_ouverte','t2_sac_randonnee','t2_valises_anciennes','t2_sacoche','t3_sac_saisie','t3_sac_tactique')[int(6*haz(b.j,q,26)**1.6)]
+                    if nom in CONT and len(CONT[nom]['cellules'])==1 and libre(V,S,a,c,(0,1,2,3)): V.pose(a,S.y(a,c),c,'heraliz_loot:%s[facing=%s]'%(nom,OPP[f]))
+                break
+        k+=int(620+500*haz(b.j,k,27))
+def culees(V,v,r,S,larg):
+    """Bouts d'un pont : massif de maçonnerie de chaque côté de la chaussée, avec un muret et une borne, pour que le pont sorte du sol."""
+    import ponts as PO
+    for (p0,p1),st in zip(r.ponts,getattr(r,'styles',[])):
+        if st=='bois': continue
+        corps,mur=(PO.D_+'beton_banche',PO.D_+'beton_banche_mur') if st in('beton','metal','prison','glace') else (PO.D_+'pierre_sable',PO.D_+'pierre_sable_mur') if st=='gres' else (PO.P_+'stone_bricks',PO.P_+'stone_brick_wall')
+        for e,s in((p0,-1),(p1,1)):
+            for k in range(1,10):
+                q=e+s*k
+                if not(1<q<r.axe.n-2): continue
+                P,N=r.axe.P[q],np.array([-r.axe.T[q][1],r.axe.T[q][0]]); L=float(r.CH[q]+max(r.TR[q],1.0))+.5
+                for cote in(1,-1):
+                    for d in np.arange(L-.2,L+1.6,.45):
+                        x,z=P+N*cote*d; x,z=int(math.floor(x)),int(math.floor(z))
+                        if not(v.x0<=x<v.x0+v.W and v.z0<=z<v.z0+v.H) or S.occ_(x,z) in(1,5): continue
+                        y=int(math.floor(float(r.axe.h[q])+.35)); g=S.y(x,z)
+                        for c in range(min(g,y)-3,y): V.pose(x,c,z,corps)
+                        if d>L+.9: V.pose(x,y,z,mur if k<8 else corps)
+                        if d>L+.9 and k>=8: V.pose(x,y+1,z,corps.replace('stone_bricks','stone_brick_slab[type=bottom,waterlogged=false]') if 'stone_bricks' in corps else corps+'_dalle[type=bottom,waterlogged=false]')
 def poser(V,v,T,general=None):
     S=Sol(T,V)
     if general and general.get('gares'): gares(V,v,S,general['gares'])
+    n=len((general or {}).get('routes',()))
+    for r in v.routes: culees(V,v,r,S,0)
+    for j,r in enumerate(v.routes[:n]):
+        if r.genre not in('nationale','departementale','piste'): continue
+        b=Bord(v,j,r,None)
+        if not b.dans.any(): continue
+        if r.genre!='piste': glissieres(V,S,b); panneaux(V,S,b)
+        if r.genre=='nationale': poteaux(V,S,b)
+        abandonnees(V,S,b)

@@ -205,7 +205,7 @@ def voiture(lo, i, j, al, face="south", epave=.25):
 
 
 # ------------------------------------------------------------------------------------------------ jardins par style
-CLOT_RUE = ["muret", "haie", "mur_grille", "haie_claire", "muret_mousse", "cloture_bois", "haie_basse", "muret_beton", "palissade", "haie_folle"]
+CLOT_RUE = ["muret", "muret", "mur_grille", "mur_grille", "grille", "haie", "haie_claire", "muret_mousse", "cloture_bois", "muret_beton", "palissade", "mur_haut", "haie_folle", "haie_basse"]
 CLOT_COTE = ["haie", "grillage", "palissade", "haie_folle", "cloture_bois", "haie_sombre", "grillage"]
 
 
@@ -515,7 +515,11 @@ def parking(v, x0, z0, x1, z1, sens="x", al=None, plein=.28, sol="asphalte", lam
     """Parking : rangées de places de 4 × 7 séparées par des bandes, allées de 7 entre deux rangées. sens : direction des rangées."""
     al = al or random.Random(graine_de(v.id, x0, z0, "parking"))
     m = cases(v, x0=x0, z0=z0, x1=x1, z1=z1)
-    v.des.nappe |= etaler(v, m, sol, True)
+    t_ = etaler(v, m, sol, True)
+    dedans = cases(v, x0=x0 + 2, z0=z0 + 2, x1=x1 - 2, z1=z1 - 2)
+    v.des.plats.append([x0 + 2, z0 + 2, x1 - 2, z1 - 2, None, "entier"])
+    v.des.fixe |= dedans
+    v.des.nappe |= t_ & ~dedans
     L, P = (x1 - x0 + 1, z1 - z0 + 1) if sens == "x" else (z1 - z0 + 1, x1 - x0 + 1)
     j, k = 0, 0
     rangees = []
@@ -555,7 +559,9 @@ def terrain_foot(v, x0, z0, L=70, P=44, sens="x", al=None):
     l, p = (L, P) if sens == "x" else (P, L)
     m = cases(v, x0=x0, z0=z0, x1=x0 + l - 1, z1=z0 + p - 1)
     etaler(v, m, "terrain_sport", True)
-    v.des.plats.append([x0, z0, x0 + l - 1, z0 + p - 1, None])
+    v.des.plats.append([x0, z0, x0 + l - 1, z0 + p - 1, None, "entier"])
+    v.des.fixe |= m
+    v.des.nappe |= nd_dilate(m, 5) & ~m & (v.zv == 0) & (v.pris == 0) & ~v.eau
 
     def trait(a, b):
         x, z = (x0 + a, z0 + b) if sens == "x" else (x0 + b, z0 + a)
@@ -612,6 +618,11 @@ def champ(v, poly, culture="wheat[age=7]", sens="x", al=None, vide=.12, cloture=
         bord = m & ~nd_erode(m, 1)
         v.des.cloture[bord & (v.des.libre)] = CLO[cloture]
     return t
+
+
+def nd_dilate(m, n):
+    from scipy import ndimage as nd
+    return nd.binary_dilation(m, iterations=n)
 
 
 def nd_erode(m, n):
@@ -769,10 +780,11 @@ def tout_amenager(v):
             corps_de_ferme(v, b)
 
 
-def place_vivante(v, nom, al=None, arbres=8, fam="hetre", ks=(1, 2, 3), bancs=6, etals=0, jardinieres=6, lampes=4, voitures=0, marge=4):
+def place_vivante(v, nom, al=None, masque=None, rue=False, bagages=0, bus=0, arbres=8, fam="hetre", ks=(1, 2, 3), bancs=6, etals=0, jardinieres=6, lampes=4, voitures=0, marge=4):
     """Garnit une place : arbres au bord, bancs tournés vers le milieu, jardinières, lampadaires, étals ou voitures."""
     al = al or random.Random(graine_de(v.id, nom, "place"))
-    m = next(p["m"] for p in v.places if p["nom"] == nom)
+    m = masque if masque is not None else next(p["m"] for p in v.places if p["nom"] == nom)
+    Q = [{"rue": 1}] if rue else []                                   # sur une place peinte par l'équipe des routes
     from scipy import ndimage as nd
     bord = nd.distance_transform_edt(m & (v.pris == 0))
     jj, ii = np.nonzero(m)
@@ -801,7 +813,7 @@ def place_vivante(v, nom, al=None, arbres=8, fam="hetre", ks=(1, 2, 3), bancs=6,
             for b in (-1, 0, 1):
                 if m[j + a, i + b]:
                     v.des.sol[j + a, i + b] = SOL["terre"]
-        v.des.objet("arbre", x, z, fam, al.choice(ks), 5)
+        v.des.objet("arbre", x, z, fam, al.choice(ks), 5, *Q)
         v.des.libre[j - 1:j + 2, i - 1:i + 2] = False
         pris.append((j, i, 9))
 
@@ -810,32 +822,44 @@ def place_vivante(v, nom, al=None, arbres=8, fam="hetre", ks=(1, 2, 3), bancs=6,
         return ("east" if a > 0 else "west") if abs(a) > abs(b) else ("south" if b > 0 else "north")
 
     def f_banc(j, i):
-        v.des.objet("m", i + v.x0, j + v.z0, "banc_parc" if al.random() < .75 else "banc_parc_casse", vers_centre(j, i))
+        v.des.objet("m", i + v.x0, j + v.z0, "banc_parc" if al.random() < .75 else "banc_parc_casse", vers_centre(j, i), *Q)
         v.des.libre[j, i] = False
 
     def f_jard(j, i):
-        v.des.objet("m", i + v.x0, j + v.z0, "jardiniere", vers_centre(j, i))
+        v.des.objet("m", i + v.x0, j + v.z0, "jardiniere", vers_centre(j, i), *Q)
         v.des.libre[j, i] = False
 
     def f_lampe(j, i):
-        v.des.objet("b", i + v.x0, j + v.z0, "|".join(["u:lampadaire_pied[facing=%s]"] + ["u:lampadaire_mat[facing=%s]"] * 3 + ["u:lampadaire_tete_allumee[facing=%s]"]), vers_centre(j, i))
+        v.des.objet("b", i + v.x0, j + v.z0, "|".join(["u:lampadaire_pied[facing=%s]"] + ["u:lampadaire_mat[facing=%s]"] * 3 + ["u:lampadaire_tete_allumee[facing=%s]"]), vers_centre(j, i), *Q)
         v.des.libre[j, i] = False
 
     def f_etal(j, i):
         f = al.choice(("south", "north", "east", "west"))
-        v.des.objet("c", i + v.x0, j + v.z0, al.choice(("t1_etal_marche", "t1_etal_marche", "t1_cagettes_marche", "t2_caisses_pommes", "t1_caddie_renverse")), f)
+        v.des.objet("c", i + v.x0, j + v.z0, al.choice(("t1_etal_marche", "t1_etal_marche", "t1_cagettes_marche", "t2_caisses_pommes", "t1_caddie_renverse")), f, *Q)
         v.des.libre[j - 1:j + 2, i - 1:i + 2] = False
 
     def f_voiture(j, i):
         f = al.choice(("south", "north", "east", "west"))
-        v.des.objet("voiture", i + v.x0, j + v.z0, al.choice(VOITURES + EPAVES * 2), f)
+        v.des.objet("voiture", i + v.x0, j + v.z0, al.choice(VOITURES + EPAVES * 2), f, *Q)
         v.des.libre[j - 3:j + 4, i - 3:i + 4] = False
+    def f_bagage(j, i):
+        v.des.objet("c", i + v.x0, j + v.z0, al.choice(("t2_valise", "t1_valise_ouverte", "t2_valises_anciennes", "t1_sac_a_main", "t2_sac_randonnee", "t1_poussette", "t2_sac_sport")), al.choice(("south", "north", "east", "west")), *Q)
+        v.des.libre[j, i] = False
+
+    def f_bus(j, i):
+        f = al.choice(("east", "west"))
+        if not m[j - 3:j + 4, i - 4:i + 5].all() or not v.des.libre[j - 3:j + 4, i - 4:i + 5].all():
+            return False
+        v.des.objet("voiture", i + v.x0, j + v.z0, al.choice(("vehicules_bus_bleu", "vehicules_bus_vert", "vehicules_bus_jaune", "vehicules_voiture_civile_1_jaune", "vehicules_voiture_civile_5_jaune")), f, *Q)
+        v.des.libre[j - 3:j + 4, i - 4:i + 5] = False
+    tirer(5, 40, 12, bus, f_bus)
     tirer(marge, marge + 3, 9, arbres, f_arbre)
     tirer(3, 9, 5, bancs, f_banc)
     tirer(2, 4, 5, jardinieres, f_jard)
     tirer(3, 12, 8, lampes, f_lampe)
     tirer(6, 30, 5, etals, f_etal)
     tirer(5, 30, 10, voitures, f_voiture)
+    tirer(3, 30, 3, bagages, f_bagage)
 
 
 def abribus(v, rue, d, cote):
@@ -1347,3 +1371,29 @@ def sur_route(v, nom, rue, d, **o):
         v.avis.append("%s sur %s : place prise" % (nom, rue))
         return None
     return v.poser(nom, int(round(x)), int(round(z)), q, style="rien", verifier=False, route=1, **o)
+
+
+def au_ras(v, styles=("mitoyen", "centre", "commerce", "public"), loin=7.5):
+    """Après W.hauteurs : les façades sur rue s'ouvrent exactement au niveau du trottoir devant leur porte (pas de marche de deux blocs au bord d'une ruelle en pente)."""
+    from scipy import ndimage as nd
+    voie = np.isin(v.zv, (1, 2, 3))
+    d, (jj, ii) = nd.distance_transform_edt(~voie, return_indices=True)
+    for b in v.b:
+        if b["style"] not in styles or b.get("parent") is not None or "_marche" not in b:
+            continue
+        f = U.fiche(b["nom"], b["graine"], b["q"], {k: o for k, o in b["opts"].items() if k not in ("chevauche", "route", "y")})
+        i, j = b["x"] - v.x0, b["z"] - v.z0
+        e = [q for q in f.entrees if q[3]] or f.entrees
+        l = []
+        for x, z, face, _ in e:
+            dx, dz = {"south": (0, 1), "north": (0, -1), "east": (1, 0), "west": (-1, 0)}[face]
+            for k in range(1, 10):
+                a, c = j + int(z) + dz * k, i + int(x) + dx * k
+                if 0 <= a < v.H and 0 <= c < v.W and voie[a, c]:
+                    l.append((k, float(v.top[a, c])))
+                    break
+        if l:
+            k, r = min(l)
+            if k <= loin:
+                b["opts"]["y"] = int(np.floor(r + .3)) - 1
+                b["_marche"] = float(np.floor(r + .3))

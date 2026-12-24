@@ -3,18 +3,43 @@ scierie et parc à grumes à l'ouest, halte du chemin de fer à l'est, tour de g
 import sys
 from pathlib import Path
 
+import numpy as np
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _urbain as U  # noqa: E402
 
 ID = "marbois"
 VOIES, POSES = U.lire(ID)
-VUES = [["place_du_chene", -1352, "+1.7", -146, 215, 0], ["grand_rue_sud", -1399, "+1.7", -40, 180, 2], ["grand_rue_nord", -1374, "+1.7", -326, 0, 2], ["scierie", -1436, "+1.7", -112, 20, 2],
-        ["parc_a_grumes", -1412, "+1.7", -34, 60, 3], ["halte", -1240, "+1.7", -214, 330, 0], ["tour_de_guet", -1424, "+1.7", -222, 60, -8], ["rue_des_sapins", -1290, "+1.7", -253, 90, 2],
-        ["chemin_de_la_cote", -1440, "+1.7", -311, 100, 2], ["entre_les_chalets", -1330, "+1.7", -222, 120, 2], ["survol", -1380, "+70", -40, 180, 32]]
+VUES = [["place_du_chene", -1360, "+1.7", -146, 262, 0], ["eglise", -1331, "+1.7", -160, 180, -8], ["auberge", -1318, "+1.7", -158, 275, -2], ["grand_rue_sud", -1399, "+1.7", -40, 180, 2], ["grand_rue_nord", -1371, "+1.7", -326, 0, 2],
+        ["scierie", -1428, "+1.7", -45, 175, -4], ["scierie_dedans", -1440, "+1.7", -68, 250, 0], ["parc_a_grumes", -1404, "+1.7", -50, 88, 3], ["poste_forestier", -1424, "+1.7", -214, 150, -6], ["halte", -1242, "+1.7", -214, 330, 0],
+        ["tour_de_guet", -1424, "+1.7", -222, 60, -8], ["rue_des_sapins", -1312, "+1.7", -251, 92, 2], ["chemin_de_la_cote", -1440, "+1.7", -311, 100, 2], ["survol", -1372, "+34", -112, 165, 28]]
 
 
 def amenager(T, poses):
-    return U.amenager(ID, T, poses)
+    """Le dessin de la ville, puis la cour de la scierie : boue des ornières, sciure et litière, herbe qui reprend sur les bords."""
+    from PIL import Image, ImageDraw
+    from scipy import ndimage as nd
+    pts, loot = U.amenager(ID, T, poses)
+    x0, z0, L, H = -1490, -110, 100, 110
+    im = Image.new("L", (L, H))
+    d = ImageDraw.Draw(im)
+    d.polygon([(x - x0, z - z0) for x, z in SCIERIE], fill=1)
+    m = np.asarray(im).astype(bool)
+    im2 = Image.new("L", (L, H))
+    d = ImageDraw.Draw(im2)
+    for l in ([(-1402, -47), (-1424, -41), (-1450, -42), (-1470, -56)], [(-1426, -44), (-1428, -54), (-1424, -60)], [(-1404, -22), (-1420, -14), (-1446, -16)]):
+        for e in (-1.6, 1.6):
+            d.line([(x - x0 + e * .4, z - z0 + e) for x, z in l], fill=1, width=2)
+    c = (slice(z0 + 2048, z0 + 2048 + H), slice(x0 + 2048, x0 + 2048 + L))
+    mat, n = T["mat"][c], T["n"][c]
+    b = nd.gaussian_filter(np.random.default_rng(8).normal(size=(H, L)), 2.2)
+    b /= b.std()
+    t = m & (mat == 2)
+    mat[t & (b > .95)] = 0                                               # herbe
+    mat[t & (b < -1.0)] = 8                                              # écorces et litière
+    o = t & (np.asarray(im2) > 0) & (b < .9)
+    mat[o] = 9                                                           # ornières de boue
+    return pts, loot
 
 
 CHALETS = ["chalet_rondins", "chalet_pointu", "maison_bucheron", "maison_bois_galerie", "petit_cabane_chevron", "ferme_maison_seule", "petit_refuge", "chalet_montagne"]
@@ -42,16 +67,17 @@ def dessiner():
     import _ouest as W
     v = U.Ville(ID, marge=60, graine=7)
     rues(v)
-    v.place("place_du_chene", PLACE, "gravier")
+    v.place("place_du_chene", PLACE, "paves")
     v.tracer()
     # lieux qui font le village
-    v.poser("scierie", -1451, -88, 0, style="rien")
+    v.poser("scierie", -1455, -86, 0, style="rien")
     v.poser("hangar_charpente", -1446, -41, 0, style="rien")
     v.poser("petit_camp_bucherons", -1477, -46, 0, style="rien")
     v.poser("eglise_bois", -1342, -216, 0, style="rien")
     v.poser("auberge_bois", -1296, -162, 1, style="rien")
     v.sur("poste_forestier", "chemin_du_guet", (-1436, -216), "d", retrait=2, style="rien")
     v.poser("petit_tour_guet", -1466, -258, 0, style="rien")
+    v.poser("fontaine_village", -1322, -147, 0, style="rien", verifier=False, route=1)
     v.sur("petit_station_service", "grand_rue", (-1398, -34), "d", retrait=1, style="commerce")
     v.sur("ferme_longere", "rue_des_sapins", (-1300, -254), "d", retrait=3, style="ferme")
     v.sur("petit_belvedere", "chemin_de_la_cote", (-1476, -328), "g", retrait=2, style="rien")
@@ -70,8 +96,23 @@ def dessiner():
     J.annexes(v, part_garage=.25, part_abri=.5, part_serre=.06, part_bucher=.4)
     W.hauteurs(v)
     v.parcelles()
-    J.arbre(v, -1334, -152, "chene", 10, 9)
-    J.place_vivante(v, "place_du_chene", arbres=3, fam="bouleau", ks=(4, 5, 6), bancs=5, etals=4, jardinieres=0, lampes=4, voitures=1, marge=6)
+    # place : grand chêne dans son rond d'herbe bordé d'un muret, fontaine, étals, bancs ; l'herbe reprend entre les pavés
+    cx, cz = -1341, -156
+    zz, xx = np.mgrid[0:v.H, 0:v.W]
+    r = np.hypot(xx + v.x0 - cx, zz + v.z0 - cz)
+    pl = next(p["m"] for p in v.places)
+    v.des.sol[pl & (r < 7.4)] = U.SOL["pelouse"]
+    v.des.cloture[pl & (r >= 6.6) & (r < 7.5) & (abs(xx + v.x0 - cx) > 1) & (abs(zz + v.z0 - cz) > 1)] = U.CLO["muret_mousse"]
+    v.des.libre[pl & (r < 7.6)] = False
+    from scipy import ndimage as nd
+    b = nd.gaussian_filter(np.random.default_rng(12).normal(size=pl.shape), 1.5)
+    b /= b.std()
+    bord = nd.distance_transform_edt(pl)
+    v.des.sol[pl & (r > 8) & (b > 1.55 + .05 * np.minimum(bord, 14))] = U.SOL["pelouse"]
+    v.des.objet("arbre", cx, cz, "chene", 10, 9)
+    for x, z, f in ((cx - 9, cz, "west"), (cx + 9, cz, "east"), (cx, cz + 9, "south"), (cx, cz - 9, "north")):
+        J.objet(v, "m", x, z, "banc_parc", f)
+    J.place_vivante(v, "place_du_chene", arbres=2, fam="chene", ks=(3, 4), bancs=5, etals=6, jardinieres=3, lampes=5, voitures=1, marge=5)
     J.etaler(v, J.cases(v, SCIERIE), "terre")
     # église : allée, cimetière à l'est
     import random
@@ -87,16 +128,24 @@ def dessiner():
                 J.etaler(v, J.cases(v, x0=x, z0=z + 1, x1=x, z1=z + 2), "terre", True)
     J.arbre(v, x1 - 2, z0 + 2, "sapin", 7, 5)
     # parc à grumes : piles de troncs calées, billots, engins
-    for x, z, n, s in ((-1426, -28, 9, "x"), (-1470, -72, 6, "z"), (-1412, -70, 7, "z"), (-1460, -20, 8, "x")):
+    for x, z, n, s in ((-1424, -53, 10, "x"), (-1470, -74, 7, "z"), (-1466, -21, 9, "x"), (-1442, -52, 8, "x"), (-1480, -66, 6, "z"), (-1405, -36, 7, "z")):
         for a in range(n):
             for b, h in ((0, 1), (1, 2), (2, 2), (3, 1)):
                 u, w = (x + a, z + b) if s == "x" else (x + b, z + a)
                 J.objet(v, "b", u, w, "|".join(["spruce_log[axis=%s]" % s] * h))
+    for x, z, h in ((-1410, -52, 3), (-1410, -49, 2), (-1456, -52, 3), (-1484, -46, 2)):          # piles de planches
+        for a in range(4):
+            for q in range(2):
+                J.objet(v, "b", x + a, z + q, "|".join(["spruce_slab[type=bottom]"] * (h - (a == 3))))
+    for x, z in ((-1434, -48), (-1462, -48), (-1418, -46), (-1448, -53), (-1472, -52)):             # billots et souches
+        J.objet(v, "b", x, z, "spruce_log[axis=y]")
+    J.objet(v, "voiture", -1433, -12, "vehicules_camionnette_verte", "east"); J.objet(v, "voiture", -1400, -57, "vehicules_tracteur_3_rouge", "west")
     for x, z, n in ((-1430, -44, "t2_outils_jardin"), (-1458, -54, "t2_materiel_camping"), (-1406, -64, "t1_palette_cartons"), (-1448, -18, "t2_caisse_outils")):
         J.objet(v, "c", x, z, n, "south")
     J.tout_amenager(v)
     W.adoucir(v)
-    n = W.bosquets(v, J, [("sapin", 7), ("pin", 2), ("bouleau", 1)])
+    print(W.allees(v), "allées ajoutées")
+    n = W.bosquets(v, J, [("sapin", 9), ("chene", 1)])
     v.cloturer(lambda b: dict(b["clot"], rue=b["clot"]["rue"] and {"haie": "cloture_bois", "haie_claire": "cloture_bois", "mur_grille": "muret_mousse", "muret_beton": "muret_mousse", "palissade": "cloture_bois"}.get(b["clot"]["rue"], b["clot"]["rue"]),
                               cote=None if b["n"] % 3 else "haie_sombre", fond=None) if b.get("clot") and b["style"] == "chalet" else b.get("clot"))
     J.poteaux(v)

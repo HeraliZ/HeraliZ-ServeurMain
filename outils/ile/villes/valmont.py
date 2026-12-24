@@ -14,19 +14,20 @@ def amenager(T, poses):
     return U.amenager(ID, T, poses)
 
 
-VUES = [["vieux_pont", -724, "+1.7", 856, 268, 0], ["halle", -654, "+1.7", 862, 60, 0], ["rue_basse", -738, "+1.7", 850, 176, 0], ["rue_haute", -786, "+1.7", 822, 170, 2], ["montee_nord", -738, "+1.7", 812, 92, -4],
+VUES = [["vieux_pont", -724, "+1.7", 856, 268, 0], ["halle", -654, "+1.7", 860, 62, 0], ["rue_basse", -740, "+1.7", 850, 178, 0], ["rue_haute", -786, "+1.7", 822, 170, 2], ["montee_nord", -738, "+1.7", 812, 92, -4],
         ["moulin", -716, "+1.7", 832, 300, 0], ["eglise", -652, "+1.7", 912, 0, -8], ["vue_du_bourg", -650, "+14", 930, 140, 8], ["mairie", -826, "+1.7", 872, 180, -6], ["rue_tanneurs", -746, "+1.7", 905, 180, 0],
         ["ferme", -600, "+1.7", 812, 230, 2], ["champs", -560, "+3", 850, 45, 4], ["gare", -640, "+1.7", 990, 40, 0]]
 
-VIEUX = ["mitoyenne_porche", "mitoyenne_brique", "mitoyenne_oriel", "mitoyenne_redents", "mitoyenne_boutique", "maison_colombages", "pecheur_pierre"]
+VIEUX = ["bourg_etroite", "bourg_galerie", "bourg_echoppe", "bourg_passage", "bourg_etroite", "bourg_galerie", "maison_colombages", "mitoyenne_porche", "bourg_echoppe", "pecheur_pierre"]
 MAISONS = ["maison_village_lucarnes", "maison_de_maitre", "maison_colombages", "pecheur_pierre", "ferme_maison_seule", "ferme_longere_seule", "maison_bois_galerie"]
 
 
 def dessiner():
     import _jardins as J
+    import _ouest as W
     v = U.Ville(ID, marge=50, graine=31)
     n2, n3, n9 = (v.porte(q)[0] for q in ("N2", "N3", "N9"))
-    v.rue("grande_rue", "rue", [n3, (-872, 833), (-838, 846), (-806, 856), (-776, 864), (-748, 862), (-726, 858), (-704, 857), (-684, 855), (-660, 846), (-636, 838), (-612, 830), (-580, 814), (-546, 810), n9], R=26)
+    v.rue("grande_rue", "rue", [n3, (-872, 833), (-838, 846), (-806, 856), (-776, 864), (-748, 862), (-726, 858), (-704, 857), (-684, 855), (-660, 846), (-636, 838), (-612, 830), (-580, 814), (-546, 810), n9], R=26, onde=(1.8, 86))
     v.rue("route_plaine", "rue", [("grande_rue", -606, 826), (-592, 800), (-574, 770), n2], R=30)
     # rive ouest : deux ruelles en terrasses, et leurs montées
     v.rue("rue_haute", "ruelle", [("grande_rue", -790, 860), (-788, 832), (-778, 802), (-764, 774), (-748, 754), (-730, 742)])
@@ -36,14 +37,15 @@ def dessiner():
     v.rue("rue_tanneurs", "ruelle", [("grande_rue", -740, 861), (-745, 884), (-742, 906), ("rue_remparts", -752, 928)])
     v.rue("montee_sud", "ruelle", [("rue_remparts", -788, 888), (-766, 892), ("rue_tanneurs", -745, 893)])
     # rive est : la rue qui monte à l'église et la rue du moulin
-    v.rue("rue_eglise", "rue", [("grande_rue", -642, 840), (-640, 864), (-648, 888), (-668, 906), (-684, 924), (-676, 938), (-654, 932), (-626, 930), (-604, 914), (-598, 888), (-606, 860), ("grande_rue", -610, 829)], R=14)
+    v.rue("rue_eglise", "rue", [("grande_rue", -642, 840), (-640, 864), (-648, 888), (-668, 906), (-684, 924), (-676, 938), (-654, 932), (-626, 930), (-604, 914), (-598, 888), (-606, 860), ("grande_rue", -610, 829)], R=14, onde=(1.2, 70))
     v.rue("rue_gare", "rue", [("rue_eglise", -604, 898), (-597, 928), (-602, 954), (-616, 974), (-636, 984), (-654, 988)], R=16)
     v.rue("rue_moulin", "ruelle", [("grande_rue", -664, 848), (-656, 824), (-654, 800), (-644, 776), (-626, 762), (-600, 766), ("route_plaine", -580, 780)])
     v.place("place_halle", [(-692, 864), (-656, 856), (-648, 868), (-655, 888), (-672, 899), (-692, 896)], "paves")
     v.place("place_mairie", [(-842, 854), (-800, 866), (-800, 880), (-846, 872)], "paves")
     v.tracer()
     R = lambda x0, z0, x1, z1: J.reserver(v, J.cases(v, x0=x0, z0=z0, x1=x1, z1=z1))  # noqa: E731
-    J.reserver(v, J.cases(v, [(-694, 784), (-676, 790), (-664, 815), (-672, 834), (-700, 846), (-716, 838), (-713, 798)]))
+    ilot = J.cases(v, [(-694, 784), (-676, 790), (-664, 815), (-672, 834), (-700, 846), (-716, 838), (-713, 798)])
+    J.reserver(v, ilot)
     R(-722, 979, -598, 1034)
     # grands bâtiments
     v.sur("ville_mairie", "grande_rue", (-828, 850), "g", retrait=2, style="public")
@@ -56,6 +58,9 @@ def dessiner():
     v.sur("ferme_pigeonnier_murs", "grande_rue", (-548, 811), "d", retrait=6, style="ferme")
     v.sur("ferme_longere", "grande_rue", (-880, 834), "g", retrait=5, style="ferme")
     v.sur("ville_garage", "grande_rue", (-506, 819), "d", retrait=2, style="commerce")
+    v.poser("petit_lavoir", -752, 936, 0, style="rien")
+    v.poser("petit_verger", -640, 700, 0, style="rien")
+    v.poser("petit_rucher", -868, 912, 0, style="rien")
     # bourg serré, des deux côtés des ruelles
     S = dict(style="mitoyen", ecart=(0, 1), retrait=(0, 1), dmax=5.5, degats=.27, loin=70)
     v.remplir("grande_rue", "g", 116, 196, VIEUX, **S)
@@ -77,9 +82,12 @@ def dessiner():
         for c in ("g", "d"):
             v.remplir(r, c, 8, -8, MAISONS, limite=n, **P)
     J.annexes(v)
+    W.hauteurs(v)
+    J.au_ras(v)
     v.parcelles()
     v.des.canaux.append(dict(pts=[(-689, 789), (-699, 797), (-704.5, 804), (-704.5, 822), (-704, 833), (-698, 843)], demi=2.4, y=71, prof=2))
     J.objet(v, "passerelle", -709, 824, 10, 4, "x")
+    v.des.nappe |= J.etaler(v, ilot & (v.lot == 0), "pelouse")
     J.sentier(v, [(-734, 814), (-722, 822), (-709, 826)], "gravier", 2.4)
     J.sentier(v, [(-699, 826), (-694, 823)], "gravier", 2.4)
     for x, z, f, k in ((-688, 800, "saule", 3), (-680, 826, "saule", 4), (-712, 806, "bouleau", 2), (-716, 836, "saule", 2), (-690, 832, "chene", 3)):

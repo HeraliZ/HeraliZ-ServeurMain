@@ -25,33 +25,54 @@ def cyl_x(v, x0, x1, y, z, r, e, bout=None):
 
 
 def groupe_turbo(v, x0, z, y=7, ouvert=False):
-    """Groupe turbo-alternateur sur son massif : haute pression, deux basse pression, alternateur, excitatrice ; plancher de service autour. 28 blocs de long."""
+    """Groupe turbo-alternateur sur son massif : haute pression, deux basse pression, alternateur, excitatrice ; plancher de service autour, passerelle par-dessus. 28 blocs de long.
+    Corps en tôle rivetée claire, brides grises, joint boulonné à mi-hauteur : on lit la machine de loin."""
+    RIV, BRIDE, JOINT, PEINT = "d:panneau_polaire_blanc", "d:carlingue_grise", SOMBRE, "d:beton_peint_bleu"
     for x in range(x0 - 1, x0 + 29):
         for c in range(z - 3, z + 4):
             plein = (x - x0) % 7 in (0, 1) or c in (z - 3, z + 3) and (x - x0) % 7 != 4
             for q in range(1, 4):
                 v.pose(x, q, c, BET if plein or q == 3 else "air")
+
+    def corps(a, b, r, e, brides):
+        cyl_x(v, a, b, y, z, r, e)
+        q = int(math.ceil(r))
+        for x in range(a, b + 1):
+            for p in range(-q, q + 1):
+                for c in range(-q, q + 1):
+                    d = p * p + c * c
+                    if d > (r + .35) ** 2:
+                        continue
+                    if x in brides:
+                        v.pose(x, y + p, z + c, BRIDE)
+                    elif p == 0 and (c + 1) ** 2 > (r + .35) ** 2 or p == 0 and (c - 1) ** 2 > (r + .35) ** 2:
+                        v.pose(x, y, z + c, JOINT)
     cyl_x(v, x0, x0 + 27, y, z, .5, SOMBRE)
-    cyl_x(v, x0 + 1, x0 + 5, y, z, 2, "d:panneau_polaire_gris", SOMBRE)
+    corps(x0 + 1, x0 + 5, 2, RIV, (x0 + 1, x0 + 5))
     for a in (x0 + 7, x0 + 13):
         if ouvert and a == x0 + 13:                                   # capot déposé : rotor et aubes à nu
             for x in range(a, a + 5):
                 for b in range(-3, 4):
                     for q in range(y - 3, y):
                         if (q - y) ** 2 + b * b <= 11:
-                            v.pose(x, q, z + b, "d:panneau_polaire_gris" if x in (a, a + 4) or (q - y) ** 2 + b * b > 5 else "air")
+                            v.pose(x, q, z + b, RIV if x in (a, a + 4) or (q - y) ** 2 + b * b > 5 else "air")
             for x in range(a + 1, a + 4):
                 for q in range(-2, 3):
                     for b in range(-2, 3):
                         if 0 < q * q + b * b <= 5 and x % 2 == 0:
                             v.pose(x, y + q, z + b, "d:panneau_carlingue")
         else:
-            cyl_x(v, a, a + 4, y, z, 3, "d:panneau_polaire_gris", SOMBRE)
-    cyl_x(v, x0 + 19, x0 + 24, y, z, 2.4, "lapis_block", SOMBRE)
-    cyl_x(v, x0 + 26, x0 + 27, y, z, 1, "d:carlingue_grise")
+            corps(a, a + 4, 3, RIV, (a, a + 4))
+    corps(x0 + 19, x0 + 24, 2.4, PEINT, (x0 + 19, x0 + 24))
+    corps(x0 + 26, x0 + 27, 1, BRIDE, ())
     tuyau(v, [(x0 + 3, y + 3, z), (x0 + 3, y + 5, z), (x0 + 9, y + 5, z), (x0 + 9, y + 4, z)], GROS_GRIS)
     if not ouvert:
         tuyau(v, [(x0 + 9, y + 5, z), (x0 + 15, y + 5, z), (x0 + 15, y + 4, z)], GROS_GRIS)
+    # arrivées de vapeur : deux gros tuyaux jaunes montent du sol jusqu'à la haute pression, vannes, conduites d'huile au ras du massif
+    for c, s in ((z + 3, 1), (z - 3, -1)):
+        tuyau(v, [(x0 + 3, 4, c), (x0 + 3, y, c)], GROS_JAUNE)
+        v.pose(x0 + 2, 5, c, "u:vanne[facing=%s]" % ("south" if s > 0 else "north")) if v.libre(x0 + 2, 5, c) else None
+        tuyau(v, [(x0 + 19, 4, c), (x0 + 24, 4, c)], "d:conduit")
     # plancher de service à mi-hauteur
     p = {(x, c) for x in range(x0 - 2, x0 + 30) for c in (z - 5, z - 4, z + 4, z + 5)} | {(x, c) for x in (x0 - 3, x0 - 2, x0 + 29, x0 + 30) for c in range(z - 5, z + 6)}
     for x, c in p:
@@ -60,6 +81,21 @@ def groupe_turbo(v, x0, z, y=7, ouvert=False):
         for c in (z - 5, z + 5):
             for q in (1, 2, 3):
                 v.pose(x, q, c, "polished_deepslate_wall")
+    # passerelle qui enjambe la machine entre la turbine et l'alternateur
+    pont = {(x0 + 18, c) for c in range(z - 4, z + 5)}
+    for x, c in pont:
+        v.pose(x, 11, c, "d:tole_larmee")
+        if v.lire(x, 10, c) < 2 and c in (z - 4, z + 4):
+            for q in range(5, 11):
+                v.pose(x, q, c, TREILLIS)
+    vol = set()
+    for c in (z - 4, z + 4):
+        for i in range(7):
+            v.pose(x0 + 25 - i, 5 + i, c, "d:tole_larmee_escalier[facing=west]")
+            vol.add((x0 + 25 - i, c))
+            d = c - (1 if c < z else -1) * -1
+            v.pose(x0 + 25 - i, 6 + i, c + (1 if c > z else -1), "d:garde_corps[%s=true]" % ("north" if c > z else "south")) if v.libre(x0 + 25 - i, 6 + i, c + (1 if c > z else -1)) else None
+    garde(v, pont, 11, sauf={(x0 + 19, z - 4), (x0 + 19, z + 4)})
     mach = {(x, c) for x in range(x0 - 1, x0 + 29) for c in range(z - 3, z + 4)}
     return p, mach
 
@@ -135,7 +171,7 @@ def salle_turbines(v, alea):
         for b in range(-3, 4):
             for q in range(0, 4):
                 if 5 < q * q + b * b <= 11 or q * q + b * b <= 11 and x in (34, 38):
-                    v.pose(x, 1 + q, 75 + b, "d:panneau_polaire_gris" if x not in (34, 38) else SOMBRE) if v.libre(x, 1 + q, 75 + b) else None
+                    v.pose(x, 1 + q, 75 + b, "d:panneau_polaire_blanc" if x not in (34, 38) else "d:carlingue_grise") if v.libre(x, 1 + q, 75 + b) else None
     tas(v, 55, 1, 74, 3.2, 2.4, "d:beton_banche"), tas(v, 48, 1, 72, 2.2, 1.6, "d:enduit_blanc_use")
     for x, y, z, e in ((50, 5, 76, "d:tole_grise"), (51, 5, 76, "d:tole_grise"), (51, 5, 75, "d:tole_grise_dalle[type=bottom]"), (56, 5, 75, "d:tole_grise"), (57, 1, 87, "d:tole_grise_dalle[type=bottom]"),
                        (58, 1, 87, "d:tole_grise"), (60, 5, 85, "d:tole_grise_dalle[type=bottom]")):
@@ -167,6 +203,13 @@ def salle_turbines(v, alea):
         v.conteneur(x, y, z, n, f)
     for x, z in ((14, 75), (30, 75), (62, 86), (72, 80)):
         v.pose(x, 16, z, "d:lampe_suspendue[taille=grand]") if v.lire(x, 17, z) > 1 else None
+    for x, z in ((17, 77), (27, 83), (51, 83), (62, 77), (71, 83)):
+        if v.lire(x, TH, z) > 1 or v.lire(x, TH + 1, z) > 1 or v.lire(x, TH + 2, z) > 1:
+            y = next(q for q in range(12, TH + 6) if v.lire(x, q, z) > 1)
+            v.boite(x, 13, z, x, y - 1, z, "chain") if y > 13 else None
+            v.pose(x, 12, z, "d:lampe_suspendue[taille=grand]")
+    for x, n in ((16, "pupitre_commande_eteint"), (46, "pupitre_commande"), (30, "armoire_electrique"), (31, "armoire_electrique_ouverte")):
+        v.meuble(x, 5, 75, n, "south")
     for x, z in ((26, 88), (27, 88), (64, 73)):
         v.pose(x, 1, z, "d:fut_radioactif[facing=south]")
     v.pose(29, 1, 73, "u:panneau_radiation[facing=south]")

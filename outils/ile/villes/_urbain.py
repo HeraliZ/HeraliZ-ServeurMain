@@ -300,16 +300,17 @@ class Ville:
         s.b.append(d)
         return d
 
-    def choisir_graine(s, nom, x, z, n=6):
+    def choisir_graine(s, nom, x, z, n=8):
         """Variante dont le toit et le mur diffèrent des voisines."""
         import random
         a = random.Random(graine_de(s.id, nom, x, z))
         l = list(range(n))
         a.shuffle(l)
         v = [b for b in s.b if abs(b["x"] - x) + abs(b["z"] - z) < 75]
+        jumeaux = [b["graine"] for b in s.b if b["nom"] == nom and abs(b["x"] - x) + abs(b["z"] - z) < 220]
         def note(g):  # noqa: E306
             t, m = signature(nom, g)
-            return sum((t == b["sig"][0]) * 1.0 + (m == b["sig"][1]) * 1.4 + (nom == b["nom"] and g == b["graine"]) * 5 for b in v)
+            return sum((t == b["sig"][0]) * 1.0 + (m == b["sig"][1]) * 1.4 + (nom == b["nom"] and g == b["graine"]) * 5 for b in v) + 2.2 * jumeaux.count(g)
         return min(l, key=note)
 
     def glisser(s, l, p, q, lat, x, z, retrait, port=46):
@@ -618,6 +619,7 @@ class Dessin:
         s.cloture = np.zeros((v.H, v.W), np.uint8)
         s.libre = np.ones((v.H, v.W), bool)                         # rien de posé dans la case
         s.nappe = np.zeros((v.H, v.W), bool)                         # sol tendu entre ses bords (places, parkings, cours)
+        s.fixe = np.zeros((v.H, v.W), bool)                          # déjà mis à niveau : la nappe s'y accroche
         s.obj, s.plats, s.canaux = [], [], []
 
     def objet(s, *e):
@@ -864,7 +866,7 @@ def sauver(s):
     q = getattr(s.des, "quai", np.zeros((1, 1), np.uint8))
     import os                                                         # les deux fichiers d'un coup : l'assembleur ne lit jamais une ville à moitié écrite
     f, g = ICI / ("_%s.json" % s.id), ICI / ("_%s.npz" % s.id)
-    np.savez_compressed(str(g) + ".tmp.npz", sol=s.des.sol, cloture=s.des.cloture, lot=s.lot, nappe=s.des.nappe, quai=q, quai_y=getattr(s.des, "quai_y", np.zeros((1, 1), np.int16)))
+    np.savez_compressed(str(g) + ".tmp.npz", sol=s.des.sol, cloture=s.des.cloture, lot=s.lot, nappe=s.des.nappe, fixe=s.des.fixe, quai=q, quai_y=getattr(s.des, "quai_y", np.zeros((1, 1), np.int16)))
     Path(str(f) + ".tmp").write_text(json.dumps(d, ensure_ascii=False))
     os.replace(str(g) + ".tmp.npz", g)
     os.replace(str(f) + ".tmp", f)
@@ -1035,6 +1037,38 @@ def habiller_pignon(P, p, face, quoi, graine):
                 P.pts.append((*monde(u, y, mur[u, y]), B.ID("ladder[facing=%s]" % face)))
 
 
+_A3 = None
+REMPLACE = {"chene": ("chene",), "hetre": ("hetre", "platane", "tilleul", "chene"), "bouleau": ("bouleau", "peuplier", "chene"), "pin": ("pin", "pin_maritime", "epicea"), "sapin": ("epicea", "sapin"),
+            "saule": ("saule", "aulne", "chene"), "mort": ("mort", "arbre_mort")}
+
+
+def modele(fam):
+    """Espèce modelée (batiments/_arbres3d.py) qui remplace une famille d'arbres en blocs, ou None (buissons, souches, troncs couchés)."""
+    global _A3
+    if _A3 is None:
+        try:
+            if str(ILE / "batiments") not in sys.path:
+                sys.path.insert(1, str(ILE / "batiments"))
+            import _arbres3d
+            _A3 = _arbres3d
+        except Exception:  # noqa: BLE001
+            _A3 = False
+    if not _A3:
+        return None
+    return next((e for e in REMPLACE.get(fam, ()) if e in _A3.ESPECES), None)
+
+
+def arbre3d(fam, k, x, z):
+    """Blocs d'un arbre modelé : [(dx, dy, dz, état)], nombre de cases du tronc. k petit : arbre plus petit ; forme et sens tirés de la place."""
+    e = modele(fam)
+    F = _A3.FICHES[e]
+    ordre = {"petit": 0, "moyen": 1, "grand": 2, "geant": 3}
+    veut = 0 if k <= 0 else 1 if k <= 2 else 2
+    note = sorted(range(len(F)), key=lambda i: (abs(ordre.get(F[i]["taille"], 1) - veut), hachage(x, z, i)))
+    i = note[int(hachage(x, z, 77) * min(2, len(note)))]
+    return _A3.blocs(e, i, int(hachage(x, z, 78) * 4)), F[i]["troncs"]
+
+
 def tendre_nappe(h, n, m, eau=None):
     """Remplace les hauteurs des cases du masque par une membrane accrochée à tout ce qui l'entoure (équation de Laplace)."""
     from scipy.sparse import coo_matrix
@@ -1120,7 +1154,11 @@ def amenager(ident, T, poses=()):
         r |= fi.bati[max(0, -a):max(0, -a) + r.shape[0], max(0, -b):max(0, -b) + r.shape[1]]
     # surfaces à aplanir
     for e in d["plats"]:
-        if len(e) > 5 and e[5] == "pente":
+        if len(e) > 5 and e[5] == "entier":                          # au bloc près : lignes peintes, objets bien assis
+            a = [int(q) for q in e[:4]]
+            s_ = T["h"][a[1] + O:a[3] + O + 1, a[0] + O:a[2] + O + 1] + 1 + T["n"][a[1] + O:a[3] + O + 1, a[0] + O:a[2] + O + 1] / 8.0
+            P.aplanir(*a, int(round(float(np.median(s_)))))
+        elif len(e) > 5 and e[5] == "pente":
             P.planer(*[int(q) for q in e[:4]])
         else:
             P.aplanir(*[int(q) for q in e[:4]], *(e[4:5] or [None]))
@@ -1176,6 +1214,8 @@ def amenager(ident, T, poses=()):
         deja = np.zeros((H, W), bool) if z["quai"].shape != (H, W) else z["quai"] > 0
         pres = nd.distance_transform_edt(~voie) < 9                       # talus des rues : lissés avec les jardins
         m = (z["nappe"] | (lot > 0) | (pres & (occ != 9))) & ~voie & ~plat & ~mouille & ~deja & (occ != 5)
+        if "fixe" in z.files:
+            m &= ~z["fixe"]
         for k in d.get("canaux", ()):
             m &= ~(T["occupe"][c] == 7)
         tendre_nappe(h, n, m, np.where(mouille, T["eau"][c] + .6, -999))
@@ -1199,6 +1239,24 @@ def amenager(ident, T, poses=()):
                 ids = np.array([0] + [B.ID("%s[niveau=%d]" % (couche, q)) for q in range(1, 9)])
                 w = n[jj, ii] > 0
                 P.pts.append(np.stack([ii[w] + x0, h[jj[w], ii[w]] + 1, jj[w] + z0, ids[n[jj[w], ii[w]]]], 1))
+    DURS = [SOL[q] for q in ("dalles", "paves", "beton", "asphalte", "pave_rond", "pierre", "planches", "dalle_sable", "neuf")]
+    dur = np.isin(sol, DURS)
+    A = voie | dur | bati
+    f = nd.binary_closing(np.pad(A, 4), np.ones((5, 5), bool))[4:-4, 4:-4] & ~A & (clo == 0) & (nd.distance_transform_edt(~voie) <= 2.9) & ~(T["eau"][c] > h) & (occ != 5)
+    f &= (nd.distance_transform_edt(~dur) <= 3.2) | (nd.distance_transform_edt(~bati) <= 2.3)
+    if f.any():
+        _, (jj, ii) = nd.distance_transform_edt(~dur, return_indices=True)
+        code = sol[jj, ii][f]
+        sol[f] = np.where(np.isin(code, DURS) & (nd.distance_transform_edt(~dur)[f] <= 6), code, SOL["dalles"])
+        i8 = {k: (B.ID(SOLS[k][2][0]), np.array([0] + [B.ID("%s[niveau=%d]" % (SOLS[k][2][1], q)) for q in range(1, 9)]) if SOLS[k][2][1] else None) for k in np.unique(sol[f])}
+        for j, i in np.argwhere(f):
+            pl, co = i8[sol[j, i]]
+            if co is None and n[j, i]:
+                h[j, i] += n[j, i] >= 4
+                n[j, i] = 0
+            P.pts.append((i + x0, int(h[j, i]), j + z0, pl))
+            if co is not None and n[j, i]:
+                P.pts.append((i + x0, int(h[j, i]) + 1, j + z0, int(co[n[j, i]])))
     T["foret"][c][(lot > 0) | (sol > 0) | (clo > 0)] = 0
     # clôtures
     t = (clo > 0) & ~voie & ~bati
@@ -1236,7 +1294,7 @@ def amenager(ident, T, poses=()):
         else:
             P.pts.append((i + x0, y, j + z0, B.ID(fleurs[int(hachage((i + x0) // 7, (j + z0) // 7, 5) * 5) % 5])))
     # objets
-    rate = 0
+    rate, feuilles = 0, []
     for e in d["objets"]:
         t, x, z_ = e[0], int(e[1]), int(e[2])
         a, b = z_ - z0, x - x0
@@ -1245,7 +1303,13 @@ def amenager(ident, T, poses=()):
             rate += 1
             continue
         try:
-            if t == "arbre":
+            if t == "arbre" and modele(e[3]):
+                y = P.base(x, z_)
+                l, nt = arbre3d(e[3], int(e[4]), x, z_)
+                feuilles += [(x + a_, y + b_, z_ + c_, B.ID(s_)) for a_, b_, c_, s_ in l[nt:]]
+                P.pts += [(x + a_, y + b_, z_ + c_, B.ID(s_)) for a_, b_, c_, s_ in l[:nt]]
+                occ[a, b] = 7
+            elif t == "arbre":
                 F = formes()[e[3]][int(e[4])]
                 y = P.base(x, z_)
                 q = F[:, :4].astype(np.int64).copy()
@@ -1351,5 +1415,7 @@ def amenager(ident, T, poses=()):
             habiller_pignon(P, p, e[3], e[4], e[5])
     occ[((lot > 0) | (sol > 0)) & ((occ == 0) | (occ == 3))] = 7
     P.pts += soutenements(T, c, x0, z0, (lot > 0) | (z["nappe"] if "nappe" in z.files else False) | voie, bati)
+    if feuilles:                                                      # le feuillage d'abord : tout le reste passe devant
+        P.pts.insert(0, np.array(feuilles, np.int64))
     out = [np.asarray(q, np.int64).reshape(-1, 4) if isinstance(q, np.ndarray) else np.array([q], np.int64) for q in P.pts]
     return (np.concatenate(out) if out else np.zeros((0, 4), np.int64)), P.loot
