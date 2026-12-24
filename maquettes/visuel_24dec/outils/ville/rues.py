@@ -59,7 +59,7 @@ def bitume(g, couleur, force=1.0, traits=0, herbe=0):
     r = np.random.default_rng(g)
     v = 0.55 * grain("Asphalt031", G, 0.36, (r.random(), r.random()), rayon=12) + 0.95 * champ(r, G, 2.6)
     v = v + 0.34 * champ(r, G, 20) * fenetre(G, 70)
-    img = rampe(v * force, degrade(couleur, 0.115, 0.006))
+    img = rampe(v * force, degrade(couleur, 0.090, 0.005))
     p = champ(r, G, 3.0)                                                 # quelques gravillons clairs, chauds
     img = melange(img, np.array([146, 138, 124.0]) * np.ones_like(img), 0.55 * lisse(2.15, 2.6, p))
     if traits:
@@ -74,9 +74,9 @@ def bitume(g, couleur, force=1.0, traits=0, herbe=0):
 
 
 def bitumes(lot):
-    b = (87, 91, 95)                                                     # bleu-gris
+    b = (90, 93, 95)                                                     # bleu-gris
     lot.bloc("black_wool", [(6, bitume(1, b)), (5, bitume(2, b)), (1, bitume(3, b, traits=1, herbe=20)), (1, bitume(4, b, traits=2))], tours=True)
-    c = (101, 103, 103)                                                  # usé, un peu plus clair
+    c = (104, 104, 102)                                                  # usé, un peu plus clair
     lot.bloc("green_wool", [(5, bitume(5, c, 1.1)), (4, bitume(6, c, 1.1)), (1, bitume(7, c, 1.1, traits=2)), (1, bitume(8, c, 1.1, traits=2, herbe=30))], tours=True)
 
 
@@ -139,7 +139,30 @@ def trottoirs(lot):
     lot.image("minecraft/textures/block/smooth_stone_slab_side", dalle(36, (166, 156, 136), moities=True))
 
 
+def peinture(g, couleur, usure=1.0):
+    """Peinture routière (bande de passage piéton, ligne) : épaisse, craquelée, le bitume revient par endroits."""
+    r = np.random.default_rng(g)
+    fond = rampe(0.55 * grain("Asphalt031", G, 0.36, (r.random(), r.random()), rayon=12) + 0.9 * champ(r, G, 2.6), degrade((104, 104, 102), 0.09, 0.005))
+    p = rampe(0.7 * champ(r, G, 3) + 0.6 * champ(r, G, 14) * fenetre(G, 50), degrade(couleur, 0.045, 0.006))
+    f = champ(r, G, 7) + 0.75 * champ(r, G, 2.4) + 0.5 * champ(r, G, 20) * fenetre(G, 40)
+    k = lisse(-0.12, 0.12, f / f.std() + 1.32 / usure)
+    t = np.zeros((G, G))
+    for _ in range(2):
+        t = np.maximum(t, fissure(r, G, (r.uniform(40, 210), r.uniform(10, 60)), r.uniform(-0.8, 0.8), r.uniform(170, 240), 2.2, branches=2))
+    img = melange(fond, eclat(p, 1 - 0.30 * t), k)
+    img = eclat(img, 1 - 0.16 * np.clip(np.roll(k, (4, 4), (0, 1)) - k, 0, 1))
+    return tons(net(reduire(img, N), 0.3), 26)
+
+
+def marquages(lot):
+    H = "heraliz_decors"
+    b, j = (226, 222, 210), (214, 168, 62)
+    lot.bloc("marquage_blanc", [(3, peinture(51, b)), (3, peinture(52, b)), (1, peinture(53, b, 1.6))], tours=True, espace=H)
+    lot.bloc("marquage_jaune", [(1, peinture(55, j)), (1, peinture(56, j, 1.4))], tours=True, espace=H)
+
+
 def dessiner(lot):
+    marquages(lot)
     bitumes(lot)
     chapes(lot)
     trottoirs(lot)

@@ -60,9 +60,10 @@ def maconnerie(g, rangs, par_rang, palette, mortier, moyenne=None, joint=8, arro
 
 
 # ------------------------------------------------------------------------------------------------ enduits peints
-def enduit(g, couleur, ecart=0.040, stries=0.5, froid=0.008, delave=0.0, matiere=("PaintedPlaster012", 0.55), trou=None, mur="brique", traits=0, coule=0.0, sale=(0.86, 0.80, 0.70),
+def enduit(g, couleur, ecart=0.040, stries=0.5, froid=0.008, delave=0.0, matiere=("PaintedPlaster012", 0.55), trou=None, couche=None, traits=0, coule=0.0, sale=(0.86, 0.80, 0.70),
            nb=22):
-    """Mur enduit et peint : très calme (il se répète cent fois) ; les accidents sont dans les variantes. trou : (haut, gauche, rayon)."""
+    """Mur enduit et peint : très calme (il se répète cent fois) ; les accidents sont dans les variantes.
+    trou : (part de la surface écaillée, part où la brique est à nu) ; couche : ton de l'enduit d'accroche sous la peinture."""
     r = np.random.default_rng(g)
     w = fenetre(G, 70)
     v = 0.60 * grain(*matiere[:1], G, matiere[1], (r.random(), r.random()), rayon=9) + 0.45 * champ(r, G, 4.2)
@@ -82,11 +83,14 @@ def enduit(g, couleur, ecart=0.040, stries=0.5, froid=0.008, delave=0.0, matiere
         t = fissure(r, G, (r.uniform(20, 60), r.uniform(60, 190)), np.pi / 2 + r.uniform(-0.5, 0.5), r.uniform(150, 210), 2.4, 0.5, 1)
         img = eclat(eclat(img, 1 - 0.34 * t), 1 + 0.10 * np.clip(np.roll(t, (4, 4), (0, 1)) - t, 0, 1))
     if trou is not None:
-        k, _ = plaques(r, G, 13, 0.62, trou, 1.35)
-        k2, _ = plaques(np.random.default_rng(g + 7), G, 13, 0.62, (trou[0], trou[1], trou[2] * 1.35), 1.35)
-        gris = rampe(0.8 * champ(r, G, 4) + 0.5 * champ(r, G, 11), degrade((172, 158, 134), 0.06, 0.008))
-        img = entaille(img, None, np.maximum(k, k2 * 0.9), gris, 4)        # couche d'accroche, puis la brique
-        img = entaille(img, None, k, briques_nues(g + 3, grand=True), 4)
+        accroche = rampe(0.8 * champ(r, G, 4) + 0.5 * champ(r, G, 11), degrade(couche or (184, 170, 146), 0.055, 0.008))
+        f = champ(r, G, 21, 26) + 0.55 * champ(r, G, 9) + 0.22 * champ(r, G, 3.2)                      # écailles : formes libres, plusieurs lobes
+        f = f / f.std() - 5.0 * (1 - fenetre(G, 30))
+        k = lisse(-0.04, 0.04, f - np.quantile(f, 1 - trou[0]))
+        img = entaille(img, None, k, accroche, 4)
+        if trou[1]:                                                      # au cœur de l'écaille, la brique
+            b = lisse(-0.04, 0.04, f + 0.5 * champ(r, G, 7) - np.quantile(f, 1 - trou[1]))
+            img = entaille(img, None, b * k, briques_nues(g + 3), 4)
     return tons(net(reduire(img, N), 0.30), nb)
 
 
@@ -118,7 +122,7 @@ def pierres(lot):
               joint=8, arrondi=8, photo=("Concrete036", 0.5), gr=0.013, ecart=0.010, haut=7)
     lot.bloc("stone_bricks", [(5, maconnerie(101, **gr)), (5, maconnerie(102, **gr)), (1, maconnerie(103, mousse=0.45, **gr))])
     lot.bloc("mossy_stone_bricks", [(1, maconnerie(111, mousse=1.0, **gr)), (1, maconnerie(112, mousse=1.0, **gr))])
-    bl = dict(palette=[(121, 128, 131), (114, 122, 127), (130, 135, 135), (138, 140, 134), (136, 131, 119)], poids=[5, 4, 3, 1, 1], sobres=1, mortier=(98, 99, 94), rangs=3,
+    bl = dict(palette=[(127, 131, 129), (118, 126, 128), (137, 137, 127), (112, 121, 126), (146, 141, 126)], poids=[4, 4, 3, 2, 2], sobres=1, mortier=(101, 100, 93), rangs=3,
               par_rang=[2, 2, 2], decal=[0.0, 0.42, 0.74], gigue=0.10, hauteurs=[1.0, 1.12, 0.92], joint=8, arrondi=12, photo=("Bricks076A", 0.35), gr=0.020, ecart=0.016,
               haut=10, plan=3)
     lot.bloc("clay", [(3, maconnerie(121, **bl)), (3, maconnerie(122, **bl)), (1, maconnerie(123, mousse=0.5, **bl))])
@@ -170,17 +174,18 @@ def mortier(g, creuse=False):
 
 def enduits(lot):
     ro = (168, 91, 74)                                                   # rouge brique passé
-    lot.bloc("purple_concrete", [(7, enduit(401, ro, delave=0.8)), (7, enduit(402, ro, delave=0.8)), (2, enduit(403, ro, delave=1.0, traits=1)), (1, enduit(404, ro, delave=0.8, trou=(120, 130, 62)))])
+    lot.bloc("purple_concrete", [(7, enduit(401, ro, delave=0.8)), (7, enduit(402, ro, delave=0.8)), (2, enduit(403, ro, delave=1.0, traits=1)), (1, enduit(404, ro, delave=0.8, trou=(0.26, 0.10)))])
     cr = (226, 208, 186)                                                 # crème rosé
-    lot.bloc("white_concrete", [(7, enduit(411, cr, 0.030)), (7, enduit(412, cr, 0.030)), (2, enduit(413, cr, 0.030, traits=1)), (1, enduit(414, cr, 0.030, trou=(140, 110, 58)))])
+    lot.bloc("white_concrete", [(7, enduit(411, cr, 0.030)), (7, enduit(412, cr, 0.030)), (2, enduit(413, cr, 0.030, traits=1)), (1, enduit(414, cr, 0.030, trou=(0.24, 0.08)))])
     sa = (199, 180, 145)                                                 # sable doré
     lot.bloc("orange_concrete", [(5, enduit(421, sa, 0.032)), (5, enduit(422, sa, 0.032)), (1, enduit(423, sa, 0.032, traits=1))])
     H = "heraliz_decors"
     for nom, c, e in (("enduit_blanc", (236, 228, 210), 0.024), ("enduit_ocre", (202, 132, 85), 0.036), ("enduit_sable", (217, 191, 148), 0.030), ("enduit_bleu", (116, 151, 183), 0.036)):
         g = {"enduit_blanc": 440, "enduit_ocre": 450, "enduit_sable": 460, "enduit_bleu": 470}[nom]
         lot.bloc(nom, [(6, enduit(g, c, e, delave=0.5)), (6, enduit(g + 1, c, e, delave=0.5)), (1, enduit(g + 2, c, e, delave=0.5, traits=1))], espace=H)
-        lot.bloc(nom + "_use", [(1, enduit(g + 3, c, e, delave=0.7, trou=(96, 128, 74))), (1, enduit(g + 4, c, e, delave=0.7, trou=(166, 104, 50), traits=1)),
-                                (1, enduit(g + 5, c, e, delave=0.8, trou=(136, 150, 86)))], espace=H, miroir=True)
+        q = {"enduit_blanc": (208, 195, 170), "enduit_ocre": (196, 158, 118), "enduit_sable": (192, 168, 130), "enduit_bleu": (190, 180, 160)}[nom]
+        lot.bloc(nom + "_use", [(3, enduit(g + 3, c, e, delave=0.7, trou=(0.24, 0), couche=q)), (3, enduit(g + 4, c, e, delave=0.7, trou=(0.16, 0), couche=q, traits=1)),
+                                (2, enduit(g + 5, c, e, delave=0.8, trou=(0.40, 0.17), couche=q))], espace=H, miroir=True)
 
 
 def dessiner(lot):

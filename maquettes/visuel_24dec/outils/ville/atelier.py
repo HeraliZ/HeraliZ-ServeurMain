@@ -4,6 +4,7 @@ mousse, puis réduction à la taille du jeu. Tout se raccorde d'un bord à l'aut
 Les dessins sont faits K fois plus grands que l'image finale, en couleurs linéaires quand on moyenne (comme les mipmaps du jeu)."""
 import io
 import json
+import warnings
 from functools import lru_cache
 from pathlib import Path
 
@@ -242,7 +243,9 @@ def tons(a, nb=40, g=0, poids=(1.0, 1.4, 1.4)):
     q = oklab(a[..., :3]).reshape(-1, 3) * poids
     o = np.argsort(q[:, 0])
     d = q[o[np.linspace(0, len(o) - 1, nb).astype(int)]]
-    c, i = kmeans2(q, d, iter=25, minit="matrix")
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")                                  # un ton sans aucun point : sans importance
+        c, i = kmeans2(q, d, iter=25, minit="matrix")
     r = rvb((c / poids)[i]).reshape(a.shape[:2] + (3,))
     return np.dstack([r, a[..., 3]]) if a.shape[-1] == 4 else r
 
