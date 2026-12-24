@@ -46,6 +46,9 @@ public final class VoieRendu {
     /** Ballast : demi-largeur du dessus ; pied du talus hors pont (demi-largeur, profondeur sous le dessus) ; pied sur
      *  un pont (demi-largeur ; la profondeur va jusqu'au tablier). */
     private static final double HAUT = 2.05, BAS_SOL = 3.9, PROF_SOL = 1.45, BAS_PONT = 2.25;
+    /** Tablier d'un pont, lisse comme la voie (les blocs ne font que les piles) : dessous du caisson et des longrines sous
+     *  le dessus du ballast, demi-largeur, écart et hauteur du garde-corps. Mêmes valeurs dans l'outil de la carte. */
+    private static final double SOUS = 2.35, LONGRINE = 1.35, BORD = 2.60, GARDE = 2.45, GARDE_H = 1.05;
     /** Demi-largeur et hauteur (au-dessus du ballast) du platelage des passages à niveau. */
     private static final double PLATELAGE = 2.5, H_PLATELAGE = Reseau.RAIL - 0.01;
     private static final Map<Integer, Troncon> TRONCONS = new HashMap<>();
@@ -307,6 +310,7 @@ public final class VoieRendu {
         double ox = t.origine.getX(), oy = t.origine.getY(), oz = t.origine.getZ();
         TextureAtlasSprite ballast = sprite("voie_ballast"), traverse = sprite("voie_traverse"), rail = sprite("voie_rail"),
                 platelage = sprite("voie_passage");
+        TextureAtlasSprite beton = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(new ResourceLocation("heraliz_decors", "block/beton_banche"));
         t.refaire = false;
         Repere a = new Repere(), b = new Repere();
         repere(r, tab, r.s[i0], a, lvl);
@@ -327,6 +331,7 @@ public final class VoieRendu {
                         platelage(bb, a, b, ox, oy, oz, platelage, v0, v1);
                     } else {
                         prisme(bb, a, b, ox, oy, oz, ballast, v0, v1);
+                        if (g == Reseau.PONT) tablier(bb, a, b, ox, oy, oz, beton, rail, v0, v1, m == 1 && i % 2 == 0);
                     }
                     for (int c = -1; c <= 1; c += 2) railProfile(bb, a, b, c * Reseau.FILE, ox, oy, oz, rail, v0, v1);
                 }
@@ -415,6 +420,33 @@ public final class VoieRendu {
                 new float[]{0, v0, 16, v0, 16, v1, 0, v1}, a, b, 0xFFE0E0E0);
         quadAB(bb, q4(pt(b, -HAUT, 0), pt(b, -b.bas, -b.prof), pt(a, -a.bas, -a.prof), pt(a, -HAUT, 0)), ox, oy, oz, sp,
                 new float[]{0, v1, 16, v1, 16, v0, 0, v0}, b, a, 0xFFE0E0E0);
+    }
+
+    /** Tablier d'un pont entre deux repères : deux longrines, un caisson plus étroit dessous, un garde-corps fin de chaque
+     *  côté (deux lisses, un poteau tous les deux mètres). Rien que des faces lisses qui suivent la courbe. */
+    private static void tablier(BufferBuilder bb, Repere a, Repere b, double ox, double oy, double oz, TextureAtlasSprite beton,
+                                TextureAtlasSprite fer, float v0, float v1, boolean poteau) {
+        for (int c = -1; c <= 1; c += 2) {
+            // a et b échangés d'un côté : la face regarde toujours dehors
+            Repere p = c > 0 ? a : b, q = c > 0 ? b : a;
+            float w0 = c > 0 ? v0 : v1, w1 = c > 0 ? v1 : v0;
+            bande(bb, p, q, c * BORD, 0.06, c * BORD, -LONGRINE, ox, oy, oz, beton, 0, 16, w0, w1, 0xFFFFFFFF);
+            bande(bb, p, q, c * 2.22, 0.06, c * BORD, 0.06, ox, oy, oz, beton, 0, 6, w0, w1, 0xFFFFFFFF);
+            bande(bb, p, q, c * BORD, -LONGRINE, c * 1.5, -LONGRINE, ox, oy, oz, beton, 0, 16, w0, w1, 0xFFFFFFFF);
+            bande(bb, p, q, c * 1.5, -LONGRINE, c * 1.2, -SOUS, ox, oy, oz, beton, 0, 16, w0, w1, 0xFFFFFFFF);
+            for (double h = 0.55; h <= GARDE_H + 0.01; h += 0.5) {               // lisses, vues des deux côtés
+                bande(bb, p, q, c * GARDE, h, c * GARDE, h - 0.07, ox, oy, oz, fer, 8, 10, w0, w1, 0xFFFFFFFF);
+                bande(bb, q, p, c * GARDE, h, c * GARDE, h - 0.07, ox, oy, oz, fer, 8, 10, w1, w0, 0xFFFFFFFF);
+            }
+            if (poteau) boite(bb, a, c * GARDE, 0.035f, 0.035f, 0.05f, (float) GARDE_H, ox, oy, oz, fer, 0xFFB0B0B0);
+        }
+        bande(bb, a, b, 1.2, -SOUS, -1.2, -SOUS, ox, oy, oz, beton, 0, 16, v0, v1, 0xFFFFFFFF);
+    }
+
+    /** Bande entre deux repères, d'un bord (écart, hauteur) à l'autre ; u0..u1 en travers, v0..v1 le long. */
+    private static void bande(BufferBuilder bb, Repere a, Repere b, double d0, double h0, double d1, double h1, double ox, double oy, double oz,
+                              TextureAtlasSprite sp, float u0, float u1, float v0, float v1, int argb) {
+        quadAB(bb, q4(pt(a, d0, h0), pt(a, d1, h1), pt(b, d1, h1), pt(b, d0, h0)), ox, oy, oz, sp, new float[]{u0, v0, u1, v0, u1, v1, u0, v1}, a, b, argb);
     }
 
     /** Passage à niveau : platelage entre et de part et d'autre des rails, au ras du champignon. */

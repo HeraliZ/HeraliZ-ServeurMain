@@ -19,7 +19,7 @@ import net.minecraft.Util;
  * annonce le même réseau ferré : sur l'ancienne carte, rien n'est dessiné.
  */
 final class RoutesFichier {
-    static final byte BLANC = 0, JAUNE = 1, RIVE = 2, TROTTOIR = 3;
+    static final byte BLANC = 0, JAUNE = 1, RIVE = 2, TROTTOIR = 3, CHAUSSEE = 4;
 
     /** Une bande : points du tracé (x, y de la chaussée, z), abscisse de chacun, réglages. */
     static final class Bande {
@@ -31,11 +31,15 @@ final class RoutesFichier {
         final boolean blanche, fermee;
         final int matiere, n;
         final double longueur;
+        /** Rive : surface de goudron à combler dans l'arrondi d'un carrefour. Chaussée : chant visible sur les côtés (campagne). */
+        final boolean surface, jupe;
         private final float[] x, y, z;
+        /** Chaussée seulement : hauteur du bord gauche et du bord droit par rapport à l'axe, et reste d'arrondi en travers (0 à 1). */
+        private final float[] gauche, droite, rond;
         private final double[] s;
 
         Bande(JsonObject o) {
-            type = (byte) "ljat".indexOf(o.get("t").getAsString().charAt(0));
+            type = (byte) "ljatc".indexOf(o.get("t").getAsString().charAt(0));
             largeur = o.get("l").getAsInt() / 100f;
             JsonArray d = o.has("d") ? o.getAsJsonArray("d") : null;
             plein = d == null ? 0 : d.get(0).getAsInt() / 100f;
@@ -46,6 +50,8 @@ final class RoutesFichier {
             JsonArray v = o.has("v") ? o.getAsJsonArray("v") : null;
             temoins = v == null ? null : new float[v.size()];
             for (int i = 0; v != null && i < temoins.length; i++) temoins[i] = v.get(i).getAsInt() / 100f;
+            surface = o.has("s");
+            jupe = o.has("j");
             JsonArray p = o.getAsJsonArray("p");
             n = p.size() / 3;
             x = new float[n];
@@ -63,10 +69,20 @@ final class RoutesFichier {
                 if (i > 0) s[i] = s[i - 1] + Math.hypot(x[i] - x[i - 1], z[i] - z[i - 1]);
             }
             longueur = n == 0 ? 0 : s[n - 1];
+            JsonArray q = o.has("q") ? o.getAsJsonArray("q") : null;
+            gauche = q == null ? null : new float[n];
+            droite = q == null ? null : new float[n];
+            rond = q == null ? null : new float[n];
+            for (int i = 0; q != null && i < n; i++) {
+                gauche[i] = q.get(3 * i).getAsInt() / 100f;
+                droite[i] = q.get(3 * i + 1).getAsInt() / 100f;
+                rond[i] = q.get(3 * i + 2).getAsInt() / 100f;
+            }
             fermee = n > 3 && Math.hypot(x[0] - x[n - 1], z[0] - z[n - 1]) < 0.05;
         }
 
-        /** Point à l'abscisse v (mètres), prolongé tout droit au-delà des bouts (la normale y reste juste). */
+        /** Point à l'abscisse v (mètres), prolongé tout droit au-delà des bouts (la normale y reste juste) : o = x, y, z, et pour une
+         *  chaussée écart du bord gauche, écart du bord droit, reste d'arrondi. */
         void point(double v, double[] o) {
             if (fermee) v = v < 0 ? v + longueur : v > longueur ? v - longueur : v;
             int a = 0, b = n - 1;
@@ -79,6 +95,11 @@ final class RoutesFichier {
             o[0] = x[a] + (x[b] - x[a]) * f;
             o[1] = y[a] + (y[b] - y[a]) * f;
             o[2] = z[a] + (z[b] - z[a]) * f;
+            if (gauche == null) return;
+            f = Math.max(0, Math.min(1, f));
+            o[3] = gauche[a] + (gauche[b] - gauche[a]) * f;
+            o[4] = droite[a] + (droite[b] - droite[a]) * f;
+            o[5] = rond[a] + (rond[b] - rond[a]) * f;
         }
     }
 
@@ -118,7 +139,7 @@ final class RoutesFichier {
         reseau = o.get("reseau").getAsString();
         JsonArray l = o.getAsJsonArray("bandes");
         bandes = new Bande[l.size()];
-        double[] p = new double[3];
+        double[] p = new double[6];
         for (int i = 0; i < bandes.length; i++) {
             Bande b = bandes[i] = new Bande(l.get(i).getAsJsonObject());
             if (b.n < 2) continue;

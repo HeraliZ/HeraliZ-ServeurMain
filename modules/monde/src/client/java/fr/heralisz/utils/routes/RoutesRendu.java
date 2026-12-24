@@ -35,8 +35,8 @@ import net.minecraftforge.fml.common.Mod;
 import org.joml.Matrix4f;
 
 /**
- * Ce que des blocs ne savent pas faire sur une route qui tourne : lignes blanches fines, bordure et trottoir continus,
- * rive de goudron lisse, sans dents d'un bloc. Même principe que la voie ferrée (VoieRendu) : le tracé vient d'un fichier
+ * Ce que des blocs ne savent pas faire sur une route qui tourne ou qui monte : chaussée lisse (sans marches d'un huitième
+ * de bloc), lignes blanches fines, bordure et trottoir continus, sans dents d'un bloc. Même principe que la voie ferrée (VoieRendu) : le tracé vient d'un fichier
  * du jar (RoutesFichier), découpé en carrés de 48 blocs ; chaque carré est un tampon de sommets construit UNE fois quand
  * on s'en approche, au plus un par image, libéré au loin. Rien n'est recalculé à chaque image : on regarde seulement, à
  * tour de rôle, si la lumière ou les blocs d'un carré ont changé, et on ne le refait que dans ce cas.
@@ -49,8 +49,8 @@ public final class RoutesRendu {
     /** Au-delà de cette distance (blocs) rien n'est dessiné : une ligne de 16 cm ne se voit plus. */
     private static final double PORTEE = 208;
     static final int CARRE = 48;
-    /** Bordure (largeur), dessus du trottoir au-dessus de la chaussée, bas des faces cachées. */
-    private static final double BORDURE = 0.32, TROTTOIR = 0.20, JUPE = 0.12;
+    /** Bordure (largeur), dessus du trottoir au-dessus de la chaussée, bas des faces cachées, arrondi de la chaussée au milieu. */
+    private static final double BORDURE = 0.32, TROTTOIR = 0.14, JUPE = 0.15, ROND = 0.05;
     /** Contrôle du bord : distance en dedans et en dehors où l'on regarde le bloc (une case en biais en couvre 1,41). */
     private static final double MARGE = 1.5;
     private static final Long2ObjectOpenHashMap<Carre> CARRES = new Long2ObjectOpenHashMap<>();
@@ -139,16 +139,18 @@ public final class RoutesRendu {
                 double d = c.boite.distanceToSqr(cam);
                 if (d > portee * portee) continue;
                 boolean vu = frustum.isVisible(c.boite);
-                if (libre && (!c.construit ? vu : n == tour && maintenant >= c.prochain) && charge(lvl, c.boite)) {
+                boolean pres = d < 24 * 24;
+                if (libre && (!c.construit ? vu : maintenant >= c.prochain && (pres || n == tour)) && charge(lvl, c.boite)) {
+                    libre = false;
                     int s = signature(f, c.m, lvl);
                     if (!c.construit || s != c.signature) {
                         construire(f, c, lvl);
                         c.signature = s;
                         c.construit = true;
-                        libre = false;
                     }
-                    // la lumière d'un morceau de carte arrive après lui : on revérifie vite les premières fois, puis rarement
-                    c.prochain = maintenant + (c.controles++ < 3 ? 20 : 200);
+                    // tout près : un trou creusé dans la route se voit en une demi-seconde ; au loin : la lumière d'un morceau de
+                    // carte arrive après lui, on revérifie vite les premières fois, puis rarement
+                    c.prochain = maintenant + (pres ? 10 : c.controles++ < 3 ? 20 : 200);
                 }
                 if (!vu || c.vbo == null || c.vide) continue;
                 if (sh == null) {
@@ -267,6 +269,17 @@ public final class RoutesRendu {
         int h = 17;
         for (int i = 0; i < m.n; i += 3) {
             RoutesFichier.Bande b = f.bandes[m.t[i]];
+            if (b.type == RoutesFichier.CHAUSSEE) {                          // chaque case de la chaussée : un bloc creusé doit se voir
+                int k = rangs(b);
+                double w = b.largeur / k;
+                for (int p = m.t[i + 1]; p < m.t[i + 2]; p++) {
+                    C.lire(b, p + 0.5, null);
+                    for (int j = 0; j < k; j++) {
+                        double e = -b.largeur / 2 + (j + 0.5) * w;
+                        h = h * 31 + (chaussee(lvl, C.x + C.nx * e, C.y, C.z + C.nz * e) ? 1 : 7);
+                    }
+                }
+            }
             for (int p = m.t[i + 1]; p < m.t[i + 2]; p += 4) {
                 b.point(p + 0.5, R);
                 BlockState s = lvl.getBlockState(POS.set(R[0], R[1] - 0.3, R[2]));
@@ -279,28 +292,62 @@ public final class RoutesRendu {
 
     // ------------------------------------------------------------------------------------------------ géométrie
 
-    private static final double[] R = new double[3];
+    private static final double[] R = new double[6];
+    private static final Repere C = new Repere();
 
     /** Un point du tracé : position, normale vers la droite (le dehors), lumière au bord et au bout du trottoir. */
     private static final class Repere {
-        double x, y, z, nx, nz;
+        double x, y, z, nx, nz, gauche, droite, rond;
+        /** Au-dessus du tracé : juste de quoi passer sur les blocs (arrondis au huitième), un peu plus quand la route monte. */
+        double marge;
         int l0, l1;
 
         void lire(RoutesFichier.Bande b, double s, ClientLevel lvl) {
             b.point(s + 0.75, R);
-            double ax = R[0], az = R[2];
+            double ax = R[0], ay = R[1], az = R[2];
             b.point(s - 0.75, R);
             double tx = ax - R[0], tz = az - R[2], l = Math.max(1e-9, Math.sqrt(tx * tx + tz * tz));
             nx = -tz / l;
             nz = tx / l;
+            marge = 0.07 + 0.55 * Math.min(0.2, Math.abs(ay - R[1]) / l);
             b.point(s, R);
             x = R[0];
             y = R[1];
             z = R[2];
+            if (b.type == RoutesFichier.CHAUSSEE) {
+                gauche = R[3];
+                droite = R[4];
+                rond = R[5];
+            }
+            if (lvl == null) return;
+            if (b.type == RoutesFichier.CHAUSSEE) {
+                double d = b.largeur / 2 - 0.6;
+                l0 = lumiere(lvl, x - nx * d, y, z - nz * d);
+                l1 = lumiere(lvl, x + nx * d, y, z + nz * d);
+                return;
+            }
             l0 = lumiere(lvl, x - nx * 0.3, y, z - nz * 0.3);
             l1 = b.type == RoutesFichier.TROTTOIR ? lumiere(lvl, x + nx * (b.largeur - 0.5), y, z + nz * (b.largeur - 0.5)) : l0;
             if (l1 == 0) l1 = l0;
         }
+    }
+
+    /** Hauteur de la chaussée dessinée à l'écart d de l'axe : les deux bords suivent le carrefour voisin, le milieu est bombé de 5 cm. */
+    private static double travers(Repere r, double d, double demi) {
+        double u = d / demi;
+        return (u < 0 ? -u * r.gauche : u * r.droite) + ROND * (1 - u * u) * r.rond + r.marge;
+    }
+
+    /** Nombre de bandes d'un mètre dans la largeur de la chaussée. */
+    private static int rangs(RoutesFichier.Bande b) {
+        return Math.max(1, Math.round(b.largeur));
+    }
+
+    private static int hasard(int a, int b, int c) {
+        int h = a * 73856093 ^ b * 19349663 ^ c * 83492791;
+        h ^= h >>> 13;
+        h *= 1274126177;
+        return (h ^ h >>> 16) & 0x7fffffff;
     }
 
     private static double ox, oy, oz;
@@ -325,7 +372,7 @@ public final class RoutesRendu {
         oy = c.origine.getY();
         oz = c.origine.getZ();
         TextureAtlasSprite ligne = sprite(HeraliszUtils.MODID + ":block/ligne_route"), bordure = sprite("minecraft:block/light_gray_concrete");
-        TextureAtlasSprite[] paves = variantes("smooth_stone", 5), neuf = variantes("black_wool", 3), use = variantes("green_wool", 3);
+        TextureAtlasSprite[] paves = variantes("smooth_stone", 5), neuf = variantes("black_wool", 5), use = variantes("green_wool", 5);
         Repere a = new Repere(), b = new Repere();
         int faces = 0;
         for (int i = 0; i < c.m.n; i += 3) {
@@ -345,13 +392,13 @@ public final class RoutesRendu {
                     }
                     double sm = Math.min(p + 0.5, q.longueur);
                     b.lire(q, sm, lvl);
-                    faces += peindre(bb, q, a, b, p, sm, ligne, lvl);
+                    faces += peindre(bb, q, a, b, p, sm, ligne);
                     Repere t = a;
                     a = b;
                     b = t;
                     if (s1 > sm) {
                         b.lire(q, s1, lvl);
-                        faces += peindre(bb, q, a, b, sm, s1, ligne, lvl);
+                        faces += peindre(bb, q, a, b, sm, s1, ligne);
                         t = a;
                         a = b;
                         b = t;
@@ -359,11 +406,17 @@ public final class RoutesRendu {
                     continue;
                 }
                 b.lire(q, s1, lvl);
-                if (bord(lvl, (a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2, a.nx, a.nz)) {
+                if (q.type == RoutesFichier.CHAUSSEE) {
+                    faces += rouler(bb, q, a, b, c.m.t[i], p, s1, neuf, use, lvl);
+                } else if (q.type == RoutesFichier.RIVE && q.surface) {
+                    if (chaussee(lvl, (a.x + b.x) / 2 - a.nx * MARGE, (a.y + b.y) / 2, (a.z + b.z) / 2 - a.nz * MARGE)) {
+                        faces += combler(bb, q, a, b, (float) ((s1 - p) * 16), q.matiere == 1 ? use : neuf, p);
+                    }
+                } else if (bord(lvl, (a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2, a.nx, a.nz)) {
                     float v1 = (float) ((s1 - p) * 16);
                     int h = (p * 7919 ^ c.m.t[i] * 104729) & 0x7fffffff;
                     if (q.type == RoutesFichier.RIVE) {
-                        faces += rive(bb, q, a, b, v1, (q.matiere == 1 ? use : neuf)[h % 3], ligne);
+                        faces += rive(bb, a, b, v1, ligne);
                     } else {
                         faces += trottoir(bb, q, a, b, p, s1, v1, bordure, paves, h);
                     }
@@ -385,64 +438,98 @@ public final class RoutesRendu {
         VertexBuffer.unbind();
     }
 
-    /** Ligne de peinture : posée sur le dessus exact du bloc (marches d'un huitième comprises) ; tirets si demandé. */
-    private static int peindre(BufferBuilder bb, RoutesFichier.Bande q, Repere a, Repere b, double s0, double s1, TextureAtlasSprite sp, ClientLevel lvl) {
+    /** Ligne de peinture, posée sur la chaussée dessinée ; tirets si demandé. */
+    private static int peindre(BufferBuilder bb, RoutesFichier.Bande q, Repere a, Repere b, double s0, double s1, TextureAtlasSprite sp) {
         if (q.plein > 0 && (s0 + s1) / 2 % (q.plein + q.creux) > q.plein) return 0;
-        double h = dessus(lvl, (a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2);
-        if (Double.isNaN(h)) return 0;
-        h += 0.012;
-        double w = q.largeur / 2;
+        double w = q.largeur / 2, ha = a.marge + 0.014, hb = b.marge + 0.014;
         float v0 = (float) ((s0 - Math.floor(s0)) * 16), v1 = v0 + (float) ((s1 - s0) * 16);
         int c = q.type == RoutesFichier.JAUNE ? 0xFFE8B23C : 0xFFFFFFFF;
-        plat(bb, a, -w, h, a, w, h, b, w, h, b, -w, h, sp, 0, v0, 16, v1, a.l0, a.l0, b.l0, b.l0, c, true);
+        plat(bb, a, -w, ha, a, w, ha, b, w, hb, b, -w, hb, sp, 0, v0, 16, v1, a.l0, a.l0, b.l0, b.l0, c);
         return 1;
     }
 
-    /** Rive de goudron d'une route de campagne : le bord est une vraie courbe, avec sa petite épaisseur et sa ligne blanche. */
-    private static int rive(BufferBuilder bb, RoutesFichier.Bande q, Repere a, Repere b, float v1, TextureAtlasSprite sp, TextureAtlasSprite ligne) {
-        plat(bb, a, -1.5, 0.03, a, -0.75, 0.055, b, -0.75, 0.055, b, -1.5, 0.03, sp, 0, 0, 12, v1, a.l0, a.l0, b.l0, b.l0, -1, false);
-        plat(bb, a, -0.75, 0.055, a, 0, 0.075, b, 0, 0.075, b, -0.75, 0.055, sp, 4, 0, 16, v1, a.l0, a.l0, b.l0, b.l0, -1, false);
-        plat(bb, a, 0, 0.075, a, 0, -JUPE, b, 0, -JUPE, b, 0, 0.075, sp, 0, 0, 3, v1, a.l0, a.l0, b.l0, b.l0, -1, false);
-        if (!q.blanche) return 3;
-        plat(bb, a, -0.62, 0.072, a, -0.46, 0.078, b, -0.46, 0.078, b, -0.62, 0.072, ligne, 0, 0, 16, v1, a.l0, a.l0, b.l0, b.l0, -1, false);
+    /** Un mètre de chaussée : des carrés d'un mètre qui suivent la courbe et la pente, goudron neuf et vieux par grandes reprises
+     *  dans le sens de la route. Un carré dont le bloc a été creusé ou recouvert n'est pas dessiné. */
+    private static int rouler(BufferBuilder bb, RoutesFichier.Bande q, Repere a, Repere b, int bande, int metre, double s1, TextureAtlasSprite[] neuf,
+                              TextureAtlasSprite[] use, ClientLevel lvl) {
+        int n = rangs(q), faces = 0;
+        double demi = q.largeur / 2, w = q.largeur / n, y = (a.y + b.y) / 2;
+        float v = (float) ((s1 - metre) * 16), u = (float) (Math.min(1, w) * 16);
+        boolean troncon = hasard(bande, metre / 46, 3) % 100 < (q.matiere == 1 ? 38 : 75);
+        for (int i = 0; i < n; i++) {
+            double d0 = -demi + i * w, d1 = d0 + w, dm = (d0 + d1) / 2;
+            if (!chaussee(lvl, (a.x + a.nx * dm + b.x + b.nx * dm) / 2, y, (a.z + a.nz * dm + b.z + b.nz * dm) / 2)) continue;
+            boolean nf = troncon ^ hasard(bande, metre / 9, 11 + i / 3) % 100 < 10;
+            int h = hasard(bande, metre, i), t = h % 15;
+            TextureAtlasSprite sp = (nf ? neuf : use)[t < 6 ? 0 : t < 11 ? 1 : t < 13 ? 2 : t - 10];
+            boolean fu = (h >> 5 & 1) == 0, fv = (h >> 6 & 1) == 0;
+            int la0 = i < n / 2 ? a.l0 : a.l1, lb0 = i < n / 2 ? b.l0 : b.l1, la1 = i + 1 <= n / 2 ? a.l0 : a.l1, lb1 = i + 1 <= n / 2 ? b.l0 : b.l1;
+            plat(bb, a, d0, travers(a, d0, demi), a, d1, travers(a, d1, demi), b, d1, travers(b, d1, demi), b, d0, travers(b, d0, demi), sp,
+                    fu ? 0 : u, fv ? 0 : v, fu ? u : 0, fv ? v : 0, la0, la1, lb1, lb0, -1);
+            faces++;
+        }
+        if (q.jupe && faces > 0) {                                            // l'épaisseur du goudron au-dessus de l'accotement
+            TextureAtlasSprite sp = (troncon ? neuf : use)[0];
+            plat(bb, a, demi, travers(a, demi, demi), a, demi, -JUPE, b, demi, -JUPE, b, demi, travers(b, demi, demi), sp, 0, 0, 3, v, a.l1, a.l1, b.l1, b.l1, -1);
+            plat(bb, b, -demi, travers(b, -demi, demi), b, -demi, -JUPE, a, -demi, -JUPE, a, -demi, travers(a, -demi, demi), sp, 0, v, 3, 0, b.l0, b.l0, a.l0, a.l0, -1);
+            faces += 2;
+        }
+        return faces;
+    }
+
+    /** Goudron de l'arrondi d'un carrefour, entre les deux chaussées et sa bordure courbe. */
+    private static int combler(BufferBuilder bb, RoutesFichier.Bande q, Repere a, Repere b, float v, TextureAtlasSprite[] sp, int metre) {
+        double w = q.largeur, ha = a.marge - 0.012, hb = b.marge - 0.012;
+        for (int i = 0; i < 3; i++) {
+            double d0 = -w + i * w / 3, d1 = d0 + w / 3;
+            plat(bb, a, d0, ha, a, d1, ha, b, d1, hb, b, d0, hb, sp[(metre + i) % 2], 0, 0, 16, v, a.l0, a.l0, b.l0, b.l0, -1);
+        }
+        plat(bb, a, 0, ha, a, 0, -JUPE, b, 0, -JUPE, b, 0, hb, sp[0], 0, 0, 3, v, a.l0, a.l0, b.l0, b.l0, -1);
         return 4;
+    }
+
+    /** Ligne blanche de rive, à 46 cm du bord. */
+    private static int rive(BufferBuilder bb, Repere a, Repere b, float v1, TextureAtlasSprite ligne) {
+        plat(bb, a, -0.62, a.marge + 0.03, a, -0.46, a.marge + 0.026, b, -0.46, b.marge + 0.026, b, -0.62, b.marge + 0.03, ligne, 0, 0, 16, v1, a.l0, a.l0,
+                b.l0, b.l0, -1);
+        return 1;
     }
 
     /** Trottoir : bordure de pierre côté route, dalles qui suivent la courbe, chant côté terrain, bouts fermés. */
     private static int trottoir(BufferBuilder bb, RoutesFichier.Bande q, Repere a, Repere b, double s0, double s1, float v1, TextureAtlasSprite bo,
                                 TextureAtlasSprite[] paves, int hasard) {
-        double w = q.largeur, t = TROTTOIR;
-        plat(bb, b, 0, t, b, 0, -JUPE, a, 0, -JUPE, a, 0, t, bo, 0, v1, 5, 0, b.l0, b.l0, a.l0, a.l0, -1, false);
-        plat(bb, a, 0, t, a, BORDURE, t, b, BORDURE, t, b, 0, t, bo, 0, 0, 5, v1, a.l0, a.l0, b.l0, b.l0, -1, false);
+        double w = q.largeur, ta = a.marge + TROTTOIR, tb = b.marge + TROTTOIR;
+        plat(bb, b, 0, tb, b, 0, -JUPE, a, 0, -JUPE, a, 0, ta, bo, 0, v1, 5, 0, b.l0, b.l0, a.l0, a.l0, -1);
+        plat(bb, a, 0, ta, a, BORDURE, ta, b, BORDURE, tb, b, 0, tb, bo, 0, 0, 5, v1, a.l0, a.l0, b.l0, b.l0, -1);
         int n = Math.max(1, (int) Math.ceil(w - BORDURE - 0.05));
         double l = (w - BORDURE) / n;
         for (int i = 0; i < n; i++) {
             double d0 = BORDURE + i * l, d1 = d0 + l;
             int la0 = i == 0 ? a.l0 : a.l1, lb0 = i == 0 ? b.l0 : b.l1;
-            plat(bb, a, d0, t, a, d1, t, b, d1, t, b, d0, t, paves[(hasard + i * 3) % paves.length], 0, 0, (float) (Math.min(1, l) * 16), v1, la0, a.l1, b.l1, lb0, -1, false);
+            plat(bb, a, d0, ta, a, d1, ta, b, d1, tb, b, d0, tb, paves[(hasard + i * 3) % paves.length], 0, 0, (float) (Math.min(1, l) * 16), v1, la0, a.l1, b.l1, lb0, -1);
         }
-        plat(bb, a, w, t, a, w, -2 * JUPE, b, w, -2 * JUPE, b, w, t, bo, 0, 0, 7, v1, a.l1, a.l1, b.l1, b.l1, -1, false);
+        plat(bb, a, w, ta, a, w, -2 * JUPE, b, w, -2 * JUPE, b, w, tb, bo, 0, 0, 7, v1, a.l1, a.l1, b.l1, b.l1, -1);
         int f = 3 + n;
         if (s0 <= 1e-6 && !q.fermee) {
-            plat(bb, a, 0, t, a, 0, -2 * JUPE, a, w, -2 * JUPE, a, w, t, bo, 0, 0, 7, 16, a.l0, a.l0, a.l1, a.l1, -1, false);
+            plat(bb, a, 0, ta, a, 0, -2 * JUPE, a, w, -2 * JUPE, a, w, ta, bo, 0, 0, 7, 16, a.l0, a.l0, a.l1, a.l1, -1);
             f++;
         }
         if (s1 >= q.longueur - 1e-6 && !q.fermee) {
-            plat(bb, b, w, t, b, w, -2 * JUPE, b, 0, -2 * JUPE, b, 0, t, bo, 0, 0, 7, 16, b.l1, b.l1, b.l0, b.l0, -1, false);
+            plat(bb, b, w, tb, b, w, -2 * JUPE, b, 0, -2 * JUPE, b, 0, tb, bo, 0, 0, 7, 16, b.l1, b.l1, b.l0, b.l0, -1);
             f++;
         }
         return f;
     }
 
-    /** Quadrilatère : quatre coins donnés par un repère, un écart vers la droite et une hauteur (au-dessus du tracé, ou absolue).
+    /** Quadrilatère : quatre coins donnés par un repère, un écart vers la droite et une hauteur au-dessus du tracé.
      *  Texture : u0..u1 en travers (coins 0-1), v0..v1 le long (coins 0-3). */
     private static void plat(BufferBuilder bb, Repere r0, double d0, double h0, Repere r1, double d1, double h1, Repere r2, double d2, double h2,
                              Repere r3, double d3, double h3, TextureAtlasSprite sp, float u0, float v0, float u1, float v1, int l0, int l1, int l2, int l3,
-                             int argb, boolean absolu) {
-        double x0 = r0.x + r0.nx * d0, y0 = absolu ? h0 : r0.y + h0, z0 = r0.z + r0.nz * d0;
-        double x1 = r1.x + r1.nx * d1, y1 = absolu ? h1 : r1.y + h1, z1 = r1.z + r1.nz * d1;
-        double x2 = r2.x + r2.nx * d2, y2 = absolu ? h2 : r2.y + h2, z2 = r2.z + r2.nz * d2;
-        double x3 = r3.x + r3.nx * d3, y3 = absolu ? h3 : r3.y + h3, z3 = r3.z + r3.nz * d3;
+                             int argb) {
+        double x0 = r0.x + r0.nx * d0, y0 = r0.y + h0, z0 = r0.z + r0.nz * d0;
+        double x1 = r1.x + r1.nx * d1, y1 = r1.y + h1, z1 = r1.z + r1.nz * d1;
+        double x2 = r2.x + r2.nx * d2, y2 = r2.y + h2, z2 = r2.z + r2.nz * d2;
+        double x3 = r3.x + r3.nx * d3, y3 = r3.y + h3, z3 = r3.z + r3.nz * d3;
         double ux = x1 - x0, uy = y1 - y0, uz = z1 - z0, vx = x3 - x0, vy = y3 - y0, vz = z3 - z0;
         double nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, l = Math.sqrt(nx * nx + ny * ny + nz * nz);
         if (l < 1e-9) return;
