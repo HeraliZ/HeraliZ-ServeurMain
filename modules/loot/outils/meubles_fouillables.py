@@ -257,7 +257,8 @@ def langue(t, noms):
             ou = len(L) if ou is None else ou
         else:
             L.append(l)
-    neuves = [" %s: %s," % (json.dumps(k), json.dumps(v, ensure_ascii=False)) for k, v in noms.items()]
+    marge = re.search(r'^([ \t]*)"', t, re.M)[1]                    # même retrait que le reste du fichier
+    neuves = ["%s%s: %s," % (marge, json.dumps(k), json.dumps(v, ensure_ascii=False)) for k, v in noms.items()]
     fin = max(i for i, l in enumerate(L) if l.strip() == "}")
     if ou is None:
         ou = fin

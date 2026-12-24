@@ -53,6 +53,8 @@ public final class Morceaux {
         /** Tick du deuxième temps d'un changement (0 : aucun en cours), et son sens : on s'approche, ou on s'éloigne. */
         int suite;
         boolean approche;
+        /** Meubles de ce morceau que le joueur peut voir (null : aucun meuble vu en construisant). */
+        volatile Regard regard;
 
         Morceau(ClientLevel monde, long cle) {
             this.monde = monde;
@@ -108,7 +110,7 @@ public final class Morceaux {
 
     /**
      * Niveau de l'objet en pos, dont le pied est en {@code pied} (fils de construction du terrain). {@code attend} : sa version légère n'est pas encore
-     * prête.
+     * prête. De près, un meuble que le joueur ne peut pas voir reste à LOIN ({@link Regard}).
      */
     static int niveau(BlockPos pos, BlockPos pied, Famille f, boolean attend) {
         int i = impose(f);
@@ -126,8 +128,26 @@ public final class Morceaux {
             m.voisin(ici);
             n = m.bouts[r];
         }
+        if (f == Famille.DECOR) {
+            Regard g = m.regard;
+            if (g == null) {
+                synchronized (m) {
+                    if ((g = m.regard) == null) m.regard = g = new Regard(ticks);
+                }
+            }
+            Vec3 o = mc.gameRenderer.getMainCamera().getPosition();
+            double x = pos.getX() + 0.5 - o.x, y = pos.getY() + 0.5 - o.y, z = pos.getZ() + 0.5 - o.z;
+            boolean entier = g.entier(pos, x * x + y * y + z * z < 64);
+            if (n == ENTIER && !entier) n = LOIN;
+        }
         if (attend && n > 0) m.attend = true;
         return n;
+    }
+
+    /** Le morceau de pos est-il assez proche pour que cette famille y soit en entier ? */
+    static boolean pres(BlockPos pos, Famille f) {
+        Morceau m = MORCEAUX.get(SectionPos.asLong(pos));
+        return m != null && impose(f) < 0 && m.niveaux[f.rang] == ENTIER;
     }
 
     /** Niveau imposé, ou -1 : selon la distance. */
@@ -165,7 +185,9 @@ public final class Morceaux {
         Morceau m = MORCEAUX.get(la);
         int n = m == null ? -1 : (la == ici ? m.niveaux : m.bouts)[f.rang];
         int i = impose(f);
-        return i >= 0 ? i : Math.max(ENTIER, n);
+        if (i >= 0) return i;
+        if (n == ENTIER && f == Famille.DECOR && m.regard != null && !m.regard.dessineEntier(pos)) return LOIN;
+        return Math.max(ENTIER, n);
     }
 
     /** Niveau voulu, d'après celui d'avant (-1 : premier choix) et la distance. */
@@ -196,7 +218,7 @@ public final class Morceaux {
             SEUILS[f.rang][1] = f.seuil(2);
         }
         boolean arrivees = Legers.toutArrive();
-        Vec3 o = mc.gameRenderer.getMainCamera().getPosition();
+        Vec3 o = mc.gameRenderer.getMainCamera().getPosition(), bientot = bientot(mc, l, o);
         int pres = 0, loin = 0;
         for (Iterator<Morceau> it = MORCEAUX.values().iterator(); it.hasNext(); ) {
             Morceau m = it.next();
@@ -206,6 +228,7 @@ public final class Morceaux {
                 continue;
             }
             decider(m, carre, l);
+            regarder(m, carre, l, o, bientot);
             if (m.attend && arrivees) m.demander(ticks, false);
             if (m.refaire == 0 || m.refaire > ticks) continue;
             // les plus proches d'abord ; rangés à part : ceux qui gagnent du détail, ceux qui en perdent
@@ -226,9 +249,31 @@ public final class Morceaux {
             int n = choisir(avant, carre, SEUILS[r][0], SEUILS[r][1]);
             if (n == avant) continue;
             m.niveaux[r] = m.bouts[r] = (byte) n;
+            Regard g = r == Famille.DECOR.rang ? m.regard : null;
+            if (g != null && (n == ENTIER || avant == ENTIER)) {
+                // meubles : rien à refaire si aucun n'est (ou n'était) dessiné en entier
+                if (n == ENTIER) g.arriver();
+                if (!g.utile()) continue;
+            }
             m.demander(ticks, n < avant);
         }
         if (deborde && m.niveaux[a] >= 0) arbres(m, a, carre, l);
+    }
+
+    /** Meubles d'un morceau proche, ou qui va l'être : lesquels le joueur peut-il voir ? Plus de rayons tout près. */
+    private static void regarder(Morceau m, double carre, ClientLevel l, Vec3 o, Vec3 bientot) {
+        Regard g = m.regard;
+        double d = SEUILS[Famille.DECOR.rang][0] + 2 * MARGE;
+        if (g == null || carre > d * d || m.niveaux[Famille.DECOR.rang] < 0) return;
+        int r = g.examiner(l, m.x << 4, m.y << 4, m.z << 4, o, bientot, carre < 144 ? 16 : 3, ticks);
+        if (r != 0 && m.niveaux[Famille.DECOR.rang] == ENTIER) m.demander(ticks, r > 0);
+    }
+
+    /** Où sera l'œil dans une demi-seconde, à sa vitesse ; l'œil lui-même s'il est arrêté ou si un mur l'en empêche. */
+    private static Vec3 bientot(Minecraft mc, ClientLevel l, Vec3 o) {
+        if (mc.player == null) return o;
+        double x = (mc.player.getX() - mc.player.xo) * 10, z = (mc.player.getZ() - mc.player.zo) * 10;
+        return x * x + z * z > 1 && x * x + z * z < 400 && Regard.libre(l, o, o.x + x, o.y, o.z + z) ? new Vec3(o.x + x, o.y, o.z + z) : o;
     }
 
     private static void arbres(Morceau m, int a, double carre, ClientLevel l) {
@@ -284,9 +329,13 @@ public final class Morceaux {
             m.refaire = 0;
             m.plus = false;
             m.attend = false;
+            refaits++;
             mc.levelRenderer.setSectionDirty(m.x, m.y, m.z);
         }
     }
+
+    /** Morceaux refaits depuis le début de la partie (mesures en mouvement). */
+    static int refaits;
 
     /** Morceaux suivis, par niveau (le plus détaillé de leurs familles), pour {@code /legers}. */
     static int[] compte() {

@@ -2,6 +2,7 @@ package fr.heraliz.capture.client;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
+import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -27,7 +28,8 @@ import net.minecraftforge.eventbus.api.IEventBus;
 /**
  * Étape « cacher » (24/12) : {@code {"cacher": ["feuilles", "meubles"]}} ne dessine plus ces choses ; liste vide : tout revient. Avec « mesurer », dit ce que
  * chacune coûte au même endroit, dans la même partie. « meubles » (conteneurs compris), « arbres » et « plantes » : familles des versions légères du
- * noyau ; « feuilles » : feuilles en blocs ; « couches » : sols en pente douce ; « blocs » : tout le reste (hors eau).
+ * noyau ; « feuilles » : feuilles en blocs ; « couches » : sols en pente douce ; « blocs » : tout le reste (hors eau) ; « zones » : effets des zones
+ * froides, irradiées ou gazées chez le joueur (brouillard, voile, particules), jusqu'au prochain envoi du serveur.
  */
 final class Cacher {
     private Cacher() {}
@@ -44,12 +46,32 @@ final class Cacher {
         List<String> ici = new ArrayList<>(), noyau = new ArrayList<>();
         for (JsonElement e : l) (FAMILLES.contains(e.getAsString()) ? noyau : ici).add(e.getAsString());
         cachees = Set.copyOf(ici);
+        zones(ici.contains("zones"));
         try {
             Class.forName("fr.heraliz.noyau.client.leger.Legers").getMethod("cacher", List.class).invoke(null, noyau);
         } catch (ReflectiveOperationException | LinkageError ex) {
             if (!noyau.isEmpty()) throw new IllegalStateException("noyau sans versions légères", ex);
         }
         mc.levelRenderer.allChanged();
+    }
+
+    private static Object zonesDuServeur;
+
+    /** Zones à effets connues du joueur (module monde) : vidées, puis rendues. */
+    private static void zones(boolean cacher) {
+        try {
+            Field f = Class.forName("fr.heraliz.decors.client.AmbianceClient").getDeclaredField("zones");
+            f.setAccessible(true);
+            if (cacher && zonesDuServeur == null) {
+                zonesDuServeur = f.get(null);
+                f.set(null, new ArrayList<>());
+            } else if (!cacher && zonesDuServeur != null) {
+                f.set(null, zonesDuServeur);
+                zonesDuServeur = null;
+            }
+        } catch (ReflectiveOperationException | LinkageError ex) {
+            if (cacher) throw new IllegalStateException("zones introuvables", ex);
+        }
     }
 
     private static String genre(Block b, ResourceLocation id) {

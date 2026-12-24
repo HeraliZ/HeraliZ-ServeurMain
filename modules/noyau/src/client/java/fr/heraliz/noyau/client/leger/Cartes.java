@@ -94,9 +94,9 @@ public final class Cartes {
 
     /**
      * Ce qui remplace le modèle de loin : ses photos et ses faces lumineuses, gardées telles quelles. Sans photo : il a déjà trop peu de faces pour y
-     * gagner, le modèle entier reste.
+     * gagner, le modèle entier reste. {@code taille} : sa plus grande longueur (blocs).
      */
-    public record Version(List<Carte> cartes, List<Face> lumieres, Gabarit gabarit) {
+    public record Version(List<Carte> cartes, List<Face> lumieres, Gabarit gabarit, float taille) {
         public int faces() {
             return cartes.size() + lumieres.size();
         }
@@ -117,7 +117,8 @@ public final class Cartes {
         }
         float bas = min[1], l = max[0] - min[0], h = max[1] - min[1], p = max[2] - min[2];
         Gabarit gabarit = h <= 0.2f && bas < 0.1f ? Gabarit.PLAT : Math.max(Math.max(l, p) * h, l * p * 0.5f) >= 1f ? Gabarit.GRAND : Gabarit.PETIT;
-        Version entier = new Version(List.of(), List.of(), gabarit);
+        float taille = Math.max(h, Math.max(l, p));
+        Version entier = new Version(List.of(), List.of(), gabarit, taille);
         if (faces.size() <= 8) return entier;
         boolean ombre = ombrees * 2 >= faces.size();
         int pieces = pieces(faces);
@@ -158,7 +159,7 @@ public final class Cartes {
         for (Face f : faces) if (f.lumineuse && f.aire() > 0.02f) lumieres.add(f);
         lumieres.sort((a, b) -> Float.compare(b.aire(), a.aire()));
         while (lumieres.size() > 2) lumieres.remove(lumieres.size() - 1);
-        Version v = new Version(cartes, lumieres, gabarit);
+        Version v = new Version(cartes, lumieres, gabarit, taille);
         return v.faces() * 2 <= faces.size() ? v : entier;
     }
 

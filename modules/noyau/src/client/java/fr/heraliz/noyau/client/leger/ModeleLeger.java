@@ -34,6 +34,8 @@ public final class ModeleLeger extends BakedModelWrapper<BakedModel> {
     private volatile Cartes.Gabarit gabarit = Cartes.Gabarit.GRAND;
     /** Sa version légère est encore en calcul. */
     private volatile boolean attend;
+    /** Objet long (barque, comptoir) : son bloc peut être caché et le reste se voir ; de près, toujours en entier. */
+    private volatile boolean allonge;
     private final ModeleFige rien;
     /** Nombre de faces de chaque version (0 : pas encore compté), pour {@code /legers}. */
     private final int[] faces = new int[4];
@@ -52,9 +54,10 @@ public final class ModeleLeger extends BakedModelWrapper<BakedModel> {
      * Sa version légère est prête (null : il n'en aura pas). Petit objet : plus rien à l'horizon s'il est sous un toit ; à plat par terre : plus rien
      * même dehors.
      */
-    void prete(BakedModel version, Cartes.Gabarit gabarit) {
+    void prete(BakedModel version, Cartes.Gabarit gabarit, float taille) {
         loin = version;
         this.gabarit = gabarit;
+        allonge = taille > 2.4f;
         attend = false;
         faces[Morceaux.LOIN] = faces[Morceaux.HORIZON] = 0;
     }
@@ -86,6 +89,7 @@ public final class ModeleLeger extends BakedModelWrapper<BakedModel> {
     @Override
     public ModelData getModelData(BlockAndTintGetter monde, BlockPos pos, BlockState s, ModelData d) {
         int n = Morceaux.niveau(pos, pied(s, pos), famille, attend);
+        if (n == Morceaux.LOIN && allonge && Morceaux.pres(pos, famille)) n = Morceaux.ENTIER;
         if (n == 0) return originalModel.getModelData(monde, pos, s, d);
         if (n == Morceaux.HORIZON && gabarit != Cartes.Gabarit.GRAND) n = gabarit == Cartes.Gabarit.PLAT || Morceaux.sousUnToit(pos) ? Morceaux.CACHE : Morceaux.LOIN;
         return d == ModelData.EMPTY ? DONNEES[n] : d.derive().with(NIVEAU, n).build();

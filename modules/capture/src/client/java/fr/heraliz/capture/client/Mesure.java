@@ -24,6 +24,7 @@ final class Mesure {
     private static final float[] DUREES = new float[20_000];
     private static int nombre;
     private static long avant, fin;
+    private static int duree;
     private static String nom;
     private static Consumer<String> journal;
     private static boolean branche;
@@ -31,6 +32,8 @@ final class Mesure {
     private static final int[] COMPTEURS = new int[2], SORTES = {ARBPipelineStatisticsQuery.GL_PRIMITIVES_SUBMITTED_ARB, ARBPipelineStatisticsQuery.GL_FRAGMENT_SHADER_INVOCATIONS_ARB};
     private static boolean compte;
     private static String ligne;
+    /** Morceaux de carte refaits par les versions légères : avant la mesure. */
+    private static int refaits;
 
     private Mesure() {}
 
@@ -40,6 +43,8 @@ final class Mesure {
         nombre = 0;
         avant = 0;
         fin = System.nanoTime() + secondes * 1_000_000_000L;
+        refaits = refaits();
+        duree = secondes;
         if (!branche) {
             branche = true;
             MinecraftForge.EVENT_BUS.addListener(Mesure::image);
@@ -90,7 +95,16 @@ final class Mesure {
         for (int i = 0; i < nombre; i++) somme += DUREES[i];
         ligne = String.format(Locale.ROOT, "mesure %s : %.2f images/s, moyenne %.2f ms, mediane %.2f ms, 1 sur 20 au-dessus de %.2f ms, 1 sur 100 au-dessus de %.2f ms (%d images) ; %s ; %s",
             nom, 1000 * nombre / somme, somme / nombre, DUREES[nombre / 2], DUREES[Math.min(nombre - 1, nombre * 95 / 100)], DUREES[Math.min(nombre - 1, nombre * 99 / 100)], nombre,
-            Minecraft.getInstance().levelRenderer.getEntityStatistics(), Minecraft.getInstance().levelRenderer.getChunkStatistics() + legers());
+            Minecraft.getInstance().levelRenderer.getEntityStatistics(), Minecraft.getInstance().levelRenderer.getChunkStatistics() + legers()
+                + String.format(Locale.ROOT, " ; %.1f morceaux refaits par seconde", (refaits() - refaits) / (double) duree));
+    }
+
+    private static int refaits() {
+        try {
+            return (Integer) Class.forName("fr.heraliz.noyau.client.leger.Legers").getMethod("refaits").invoke(null);
+        } catch (ReflectiveOperationException | LinkageError ex) {
+            return 0;
+        }
     }
 
     /** Objets et arbres autour du joueur, avec leurs versions légères (noyau, par réflexion : absent d'un ancien noyau). */

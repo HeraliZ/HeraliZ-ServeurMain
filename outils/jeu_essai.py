@@ -453,9 +453,13 @@ def alterner(lignes):
     """Mesures « endroit__réglage_n » : plusieurs réglages alternés au même endroit, dans la même partie. Un tableau : durée d'une image (médiane des
     passages) par réglage, et son écart avec « sans », ou avec « tout » ; puis, si la carte graphique les compte, les pixels calculés et les triangles."""
     motif = re.compile(r"mesure (\w+?)__(\w+?)_\d+ : [\d.]+ images/s, moyenne ([\d.]+) ms, .*1 sur 100 au-dessus de ([\d.]+) ms(?:.*; (\d+) triangles, ([\d.]+) ecrans)?")
-    t, pixels = {}, {}
-    for m in map(motif.search, lignes):
+    t, pixels, refaits = {}, {}, {}
+    for ligne in lignes:
+        m = motif.search(ligne)
         if m:
+            q = re.search(r"([\d.]+) morceaux refaits par seconde", ligne)
+            if q:
+                refaits.setdefault(m[1], {}).setdefault(m[2], []).append(float(q[1]))
             t.setdefault(m[1], {}).setdefault(m[2], []).append((float(m[3]), float(m[4])))
             if m[6]:
                 pixels.setdefault(m[1], {})[m[2]] = (float(m[6]), int(m[5]))
@@ -475,6 +479,9 @@ def alterner(lignes):
     if pixels:
         sortie += ["", "| endroit (pixels calculés, en écrans ; triangles) | " + " | ".join(modes) + " |", "|---" * (len(modes) + 1) + "|"]
         sortie += ["| %s | %s |" % (nom, " | ".join("%.2f ; %d" % e[m] if m in e else "" for m in modes)) for nom, e in pixels.items()]
+    if any(v > 0 for e in refaits.values() for l in e.values() for v in l):
+        sortie += ["", "| endroit (morceaux de carte refaits par seconde) | " + " | ".join(modes) + " |", "|---" * (len(modes) + 1) + "|"]
+        sortie += ["| %s | %s |" % (nom, " | ".join(" ".join("%.1f" % v for v in e[m]) if m in e else "" for m in modes)) for nom, e in refaits.items()]
     print("\n".join(["===== même endroit, même partie (écart avec « %s »)" % ref] + sortie), flush=True)
     s = os.environ.get("GITHUB_STEP_SUMMARY")
     if s:

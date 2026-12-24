@@ -369,6 +369,11 @@ public final class Legers {
         return String.format(java.util.Locale.ROOT, "morceaux entiers %d, legers %d, horizon %d ; %d objets, %d faces au lieu de %d", n[0], n[1], n[2], f[0], f[1], f[2]);
     }
 
+    /** Morceaux de carte refaits par ce système depuis le début de la partie (mesures en mouvement, lu par HeraliZ Capture). */
+    public static int refaits() {
+        return Morceaux.refaits;
+    }
+
     /** Mesures automatiques (HeraliZ Capture, jamais livré) : ces familles ne sont plus dessinées du tout ; liste vide : tout revient. */
     public static void cacher(List<String> familles) {
         if (!ModList.get().isLoaded("heraliz_capture")) return;
@@ -459,7 +464,8 @@ public final class Legers {
         boolean photos = v != null && !v.cartes().isEmpty();
         if (photos) for (Cartes.Carte c : v.cartes()) photos &= c.x >= 0;           // plus de place : modèle entier
         for (int i = 0; i < d.modeles.size(); i++) {
-            d.modeles.get(i).prete(photos ? assembler(l, d, v, d.tours.get(i), d.entiers.get(i)) : null, v == null ? Cartes.Gabarit.GRAND : v.gabarit());
+            d.modeles.get(i).prete(photos ? assembler(l, d, v, d.tours.get(i), d.entiers.get(i)) : null, v == null ? Cartes.Gabarit.GRAND : v.gabarit(),
+                    v == null ? 0 : v.taille());
         }
         if (photos) {
             l.faits++;
