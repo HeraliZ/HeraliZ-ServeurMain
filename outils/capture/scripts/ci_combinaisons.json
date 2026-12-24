@@ -1,0 +1,465 @@
+{
+ "_lisez_moi": [
+  "Les cinq combinaisons (hazmat, arctique, plongée) : de face, de dos, puis juste avant et juste après le passage à leur version lointaine (24 blocs)."
+ ],
+ "depart": 120,
+ "options": {
+  "monde": "plat",
+  "vue": 6,
+  "largeur": 1920
+ },
+ "etapes": [
+  {
+   "console": "difficulty peaceful"
+  },
+  {
+   "console": "gamerule doDaylightCycle false"
+  },
+  {
+   "console": "gamerule doMobSpawning false"
+  },
+  {
+   "console": "time set 5000"
+  },
+  {
+   "console": "weather clear"
+  },
+  {
+   "console": "gamemode creative @j"
+  },
+  {
+   "console": "op @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "fov": 45
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 500 -60 500 0 3"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "fov": 45
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=tan eye_shape=hooded eye_color=brown eye_size=1 eye_spacing=1 eye_height=3 iris_size=2 brow_style=angled nose_style=pointed mouth_style=frown mouth_width=2 hair_style=slicked_back hair_color=soft_black facial_hair=full_beard shirt_style=flannel shirt_color=red shirt_color2=black pants_style=jeans pants_color=navy shoes_style=hiking_boots shoes_color=brown",
+    "skin_tone=light eye_shape=narrow eye_color=dark_brown eye_size=1 eye_spacing=2 eye_height=2 iris_size=1 brow_style=straight nose_style=small mouth_style=thin mouth_width=1 hair_style=crew hair_color=black facial_hair=none shirt_style=camo shirt_color=olive shirt_color2=brown pants_style=camo pants_color=olive shoes_style=combat_boots shoes_color=black"
+   ],
+   "objets": {
+    "chest": "heraliz_armory:hazmat_suit"
+   },
+   "ecart": 1.35,
+   "distance": 5.2,
+   "lacet": 22
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "capture": "c_hazmat_1_face"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=tan eye_shape=hooded eye_color=brown eye_size=1 eye_spacing=1 eye_height=3 iris_size=2 brow_style=angled nose_style=pointed mouth_style=frown mouth_width=2 hair_style=slicked_back hair_color=soft_black facial_hair=full_beard shirt_style=flannel shirt_color=red shirt_color2=black pants_style=jeans pants_color=navy shoes_style=hiking_boots shoes_color=brown",
+    "skin_tone=light eye_shape=narrow eye_color=dark_brown eye_size=1 eye_spacing=2 eye_height=2 iris_size=1 brow_style=straight nose_style=small mouth_style=thin mouth_width=1 hair_style=crew hair_color=black facial_hair=none shirt_style=camo shirt_color=olive shirt_color2=brown pants_style=camo pants_color=olive shoes_style=combat_boots shoes_color=black"
+   ],
+   "objets": {
+    "chest": "heraliz_armory:hazmat_suit"
+   },
+   "ecart": 1.35,
+   "distance": 5.2,
+   "lacet": 200
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "capture": "c_hazmat_2_dos"
+  },
+  {
+   "fov": 30
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=tan eye_shape=hooded eye_color=brown eye_size=1 eye_spacing=1 eye_height=3 iris_size=2 brow_style=angled nose_style=pointed mouth_style=frown mouth_width=2 hair_style=slicked_back hair_color=soft_black facial_hair=full_beard shirt_style=flannel shirt_color=red shirt_color2=black pants_style=jeans pants_color=navy shoes_style=hiking_boots shoes_color=brown",
+    "skin_tone=light eye_shape=narrow eye_color=dark_brown eye_size=1 eye_spacing=2 eye_height=2 iris_size=1 brow_style=straight nose_style=small mouth_style=thin mouth_width=1 hair_style=crew hair_color=black facial_hair=none shirt_style=camo shirt_color=olive shirt_color2=brown pants_style=camo pants_color=olive shoes_style=combat_boots shoes_color=black"
+   ],
+   "objets": {
+    "chest": "heraliz_armory:hazmat_suit"
+   },
+   "ecart": 1.35,
+   "distance": 22,
+   "lacet": 22
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "capture": "c_hazmat_3_22_blocs"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=tan eye_shape=hooded eye_color=brown eye_size=1 eye_spacing=1 eye_height=3 iris_size=2 brow_style=angled nose_style=pointed mouth_style=frown mouth_width=2 hair_style=slicked_back hair_color=soft_black facial_hair=full_beard shirt_style=flannel shirt_color=red shirt_color2=black pants_style=jeans pants_color=navy shoes_style=hiking_boots shoes_color=brown",
+    "skin_tone=light eye_shape=narrow eye_color=dark_brown eye_size=1 eye_spacing=2 eye_height=2 iris_size=1 brow_style=straight nose_style=small mouth_style=thin mouth_width=1 hair_style=crew hair_color=black facial_hair=none shirt_style=camo shirt_color=olive shirt_color2=brown pants_style=camo pants_color=olive shoes_style=combat_boots shoes_color=black"
+   ],
+   "objets": {
+    "chest": "heraliz_armory:hazmat_suit"
+   },
+   "ecart": 1.35,
+   "distance": 28,
+   "lacet": 22
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "capture": "c_hazmat_4_28_blocs"
+  },
+  {
+   "fov": 45
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=tan eye_shape=hooded eye_color=brown eye_size=1 eye_spacing=1 eye_height=3 iris_size=2 brow_style=angled nose_style=pointed mouth_style=frown mouth_width=2 hair_style=slicked_back hair_color=soft_black facial_hair=full_beard shirt_style=flannel shirt_color=red shirt_color2=black pants_style=jeans pants_color=navy shoes_style=hiking_boots shoes_color=brown",
+    "skin_tone=light eye_shape=narrow eye_color=dark_brown eye_size=1 eye_spacing=2 eye_height=2 iris_size=1 brow_style=straight nose_style=small mouth_style=thin mouth_width=1 hair_style=crew hair_color=black facial_hair=none shirt_style=camo shirt_color=olive shirt_color2=brown pants_style=camo pants_color=olive shoes_style=combat_boots shoes_color=black"
+   ],
+   "objets": {
+    "chest": "heraliz_armory:hazmat_renforce_suit"
+   },
+   "ecart": 1.35,
+   "distance": 5.2,
+   "lacet": 22
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "capture": "c_hazmat_renforce_1_face"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=tan eye_shape=hooded eye_color=brown eye_size=1 eye_spacing=1 eye_height=3 iris_size=2 brow_style=angled nose_style=pointed mouth_style=frown mouth_width=2 hair_style=slicked_back hair_color=soft_black facial_hair=full_beard shirt_style=flannel shirt_color=red shirt_color2=black pants_style=jeans pants_color=navy shoes_style=hiking_boots shoes_color=brown",
+    "skin_tone=light eye_shape=narrow eye_color=dark_brown eye_size=1 eye_spacing=2 eye_height=2 iris_size=1 brow_style=straight nose_style=small mouth_style=thin mouth_width=1 hair_style=crew hair_color=black facial_hair=none shirt_style=camo shirt_color=olive shirt_color2=brown pants_style=camo pants_color=olive shoes_style=combat_boots shoes_color=black"
+   ],
+   "objets": {
+    "chest": "heraliz_armory:hazmat_renforce_suit"
+   },
+   "ecart": 1.35,
+   "distance": 5.2,
+   "lacet": 200
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "capture": "c_hazmat_renforce_2_dos"
+  },
+  {
+   "fov": 30
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=tan eye_shape=hooded eye_color=brown eye_size=1 eye_spacing=1 eye_height=3 iris_size=2 brow_style=angled nose_style=pointed mouth_style=frown mouth_width=2 hair_style=slicked_back hair_color=soft_black facial_hair=full_beard shirt_style=flannel shirt_color=red shirt_color2=black pants_style=jeans pants_color=navy shoes_style=hiking_boots shoes_color=brown",
+    "skin_tone=light eye_shape=narrow eye_color=dark_brown eye_size=1 eye_spacing=2 eye_height=2 iris_size=1 brow_style=straight nose_style=small mouth_style=thin mouth_width=1 hair_style=crew hair_color=black facial_hair=none shirt_style=camo shirt_color=olive shirt_color2=brown pants_style=camo pants_color=olive shoes_style=combat_boots shoes_color=black"
+   ],
+   "objets": {
+    "chest": "heraliz_armory:hazmat_renforce_suit"
+   },
+   "ecart": 1.35,
+   "distance": 22,
+   "lacet": 22
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "capture": "c_hazmat_renforce_3_22_blocs"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=tan eye_shape=hooded eye_color=brown eye_size=1 eye_spacing=1 eye_height=3 iris_size=2 brow_style=angled nose_style=pointed mouth_style=frown mouth_width=2 hair_style=slicked_back hair_color=soft_black facial_hair=full_beard shirt_style=flannel shirt_color=red shirt_color2=black pants_style=jeans pants_color=navy shoes_style=hiking_boots shoes_color=brown",
+    "skin_tone=light eye_shape=narrow eye_color=dark_brown eye_size=1 eye_spacing=2 eye_height=2 iris_size=1 brow_style=straight nose_style=small mouth_style=thin mouth_width=1 hair_style=crew hair_color=black facial_hair=none shirt_style=camo shirt_color=olive shirt_color2=brown pants_style=camo pants_color=olive shoes_style=combat_boots shoes_color=black"
+   ],
+   "objets": {
+    "chest": "heraliz_armory:hazmat_renforce_suit"
+   },
+   "ecart": 1.35,
+   "distance": 28,
+   "lacet": 22
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "capture": "c_hazmat_renforce_4_28_blocs"
+  },
+  {
+   "fov": 45
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=tan eye_shape=hooded eye_color=brown eye_size=1 eye_spacing=1 eye_height=3 iris_size=2 brow_style=angled nose_style=pointed mouth_style=frown mouth_width=2 hair_style=slicked_back hair_color=soft_black facial_hair=full_beard shirt_style=flannel shirt_color=red shirt_color2=black pants_style=jeans pants_color=navy shoes_style=hiking_boots shoes_color=brown",
+    "skin_tone=light eye_shape=narrow eye_color=dark_brown eye_size=1 eye_spacing=2 eye_height=2 iris_size=1 brow_style=straight nose_style=small mouth_style=thin mouth_width=1 hair_style=crew hair_color=black facial_hair=none shirt_style=camo shirt_color=olive shirt_color2=brown pants_style=camo pants_color=olive shoes_style=combat_boots shoes_color=black"
+   ],
+   "objets": {
+    "chest": "heraliz_armory:arctique_suit"
+   },
+   "ecart": 1.35,
+   "distance": 5.2,
+   "lacet": 22
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "capture": "c_arctique_1_face"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=tan eye_shape=hooded eye_color=brown eye_size=1 eye_spacing=1 eye_height=3 iris_size=2 brow_style=angled nose_style=pointed mouth_style=frown mouth_width=2 hair_style=slicked_back hair_color=soft_black facial_hair=full_beard shirt_style=flannel shirt_color=red shirt_color2=black pants_style=jeans pants_color=navy shoes_style=hiking_boots shoes_color=brown",
+    "skin_tone=light eye_shape=narrow eye_color=dark_brown eye_size=1 eye_spacing=2 eye_height=2 iris_size=1 brow_style=straight nose_style=small mouth_style=thin mouth_width=1 hair_style=crew hair_color=black facial_hair=none shirt_style=camo shirt_color=olive shirt_color2=brown pants_style=camo pants_color=olive shoes_style=combat_boots shoes_color=black"
+   ],
+   "objets": {
+    "chest": "heraliz_armory:arctique_suit"
+   },
+   "ecart": 1.35,
+   "distance": 5.2,
+   "lacet": 200
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "capture": "c_arctique_2_dos"
+  },
+  {
+   "fov": 30
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=tan eye_shape=hooded eye_color=brown eye_size=1 eye_spacing=1 eye_height=3 iris_size=2 brow_style=angled nose_style=pointed mouth_style=frown mouth_width=2 hair_style=slicked_back hair_color=soft_black facial_hair=full_beard shirt_style=flannel shirt_color=red shirt_color2=black pants_style=jeans pants_color=navy shoes_style=hiking_boots shoes_color=brown",
+    "skin_tone=light eye_shape=narrow eye_color=dark_brown eye_size=1 eye_spacing=2 eye_height=2 iris_size=1 brow_style=straight nose_style=small mouth_style=thin mouth_width=1 hair_style=crew hair_color=black facial_hair=none shirt_style=camo shirt_color=olive shirt_color2=brown pants_style=camo pants_color=olive shoes_style=combat_boots shoes_color=black"
+   ],
+   "objets": {
+    "chest": "heraliz_armory:arctique_suit"
+   },
+   "ecart": 1.35,
+   "distance": 22,
+   "lacet": 22
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "capture": "c_arctique_3_22_blocs"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=tan eye_shape=hooded eye_color=brown eye_size=1 eye_spacing=1 eye_height=3 iris_size=2 brow_style=angled nose_style=pointed mouth_style=frown mouth_width=2 hair_style=slicked_back hair_color=soft_black facial_hair=full_beard shirt_style=flannel shirt_color=red shirt_color2=black pants_style=jeans pants_color=navy shoes_style=hiking_boots shoes_color=brown",
+    "skin_tone=light eye_shape=narrow eye_color=dark_brown eye_size=1 eye_spacing=2 eye_height=2 iris_size=1 brow_style=straight nose_style=small mouth_style=thin mouth_width=1 hair_style=crew hair_color=black facial_hair=none shirt_style=camo shirt_color=olive shirt_color2=brown pants_style=camo pants_color=olive shoes_style=combat_boots shoes_color=black"
+   ],
+   "objets": {
+    "chest": "heraliz_armory:arctique_suit"
+   },
+   "ecart": 1.35,
+   "distance": 28,
+   "lacet": 22
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "capture": "c_arctique_4_28_blocs"
+  },
+  {
+   "fov": 45
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=tan eye_shape=hooded eye_color=brown eye_size=1 eye_spacing=1 eye_height=3 iris_size=2 brow_style=angled nose_style=pointed mouth_style=frown mouth_width=2 hair_style=slicked_back hair_color=soft_black facial_hair=full_beard shirt_style=flannel shirt_color=red shirt_color2=black pants_style=jeans pants_color=navy shoes_style=hiking_boots shoes_color=brown",
+    "skin_tone=light eye_shape=narrow eye_color=dark_brown eye_size=1 eye_spacing=2 eye_height=2 iris_size=1 brow_style=straight nose_style=small mouth_style=thin mouth_width=1 hair_style=crew hair_color=black facial_hair=none shirt_style=camo shirt_color=olive shirt_color2=brown pants_style=camo pants_color=olive shoes_style=combat_boots shoes_color=black"
+   ],
+   "objets": {
+    "chest": "heraliz_armory:arctique_renforcee_suit"
+   },
+   "ecart": 1.35,
+   "distance": 5.2,
+   "lacet": 22
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "capture": "c_arctique_renforcee_1_face"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=tan eye_shape=hooded eye_color=brown eye_size=1 eye_spacing=1 eye_height=3 iris_size=2 brow_style=angled nose_style=pointed mouth_style=frown mouth_width=2 hair_style=slicked_back hair_color=soft_black facial_hair=full_beard shirt_style=flannel shirt_color=red shirt_color2=black pants_style=jeans pants_color=navy shoes_style=hiking_boots shoes_color=brown",
+    "skin_tone=light eye_shape=narrow eye_color=dark_brown eye_size=1 eye_spacing=2 eye_height=2 iris_size=1 brow_style=straight nose_style=small mouth_style=thin mouth_width=1 hair_style=crew hair_color=black facial_hair=none shirt_style=camo shirt_color=olive shirt_color2=brown pants_style=camo pants_color=olive shoes_style=combat_boots shoes_color=black"
+   ],
+   "objets": {
+    "chest": "heraliz_armory:arctique_renforcee_suit"
+   },
+   "ecart": 1.35,
+   "distance": 5.2,
+   "lacet": 200
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "capture": "c_arctique_renforcee_2_dos"
+  },
+  {
+   "fov": 30
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=tan eye_shape=hooded eye_color=brown eye_size=1 eye_spacing=1 eye_height=3 iris_size=2 brow_style=angled nose_style=pointed mouth_style=frown mouth_width=2 hair_style=slicked_back hair_color=soft_black facial_hair=full_beard shirt_style=flannel shirt_color=red shirt_color2=black pants_style=jeans pants_color=navy shoes_style=hiking_boots shoes_color=brown",
+    "skin_tone=light eye_shape=narrow eye_color=dark_brown eye_size=1 eye_spacing=2 eye_height=2 iris_size=1 brow_style=straight nose_style=small mouth_style=thin mouth_width=1 hair_style=crew hair_color=black facial_hair=none shirt_style=camo shirt_color=olive shirt_color2=brown pants_style=camo pants_color=olive shoes_style=combat_boots shoes_color=black"
+   ],
+   "objets": {
+    "chest": "heraliz_armory:arctique_renforcee_suit"
+   },
+   "ecart": 1.35,
+   "distance": 22,
+   "lacet": 22
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "capture": "c_arctique_renforcee_3_22_blocs"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=tan eye_shape=hooded eye_color=brown eye_size=1 eye_spacing=1 eye_height=3 iris_size=2 brow_style=angled nose_style=pointed mouth_style=frown mouth_width=2 hair_style=slicked_back hair_color=soft_black facial_hair=full_beard shirt_style=flannel shirt_color=red shirt_color2=black pants_style=jeans pants_color=navy shoes_style=hiking_boots shoes_color=brown",
+    "skin_tone=light eye_shape=narrow eye_color=dark_brown eye_size=1 eye_spacing=2 eye_height=2 iris_size=1 brow_style=straight nose_style=small mouth_style=thin mouth_width=1 hair_style=crew hair_color=black facial_hair=none shirt_style=camo shirt_color=olive shirt_color2=brown pants_style=camo pants_color=olive shoes_style=combat_boots shoes_color=black"
+   ],
+   "objets": {
+    "chest": "heraliz_armory:arctique_renforcee_suit"
+   },
+   "ecart": 1.35,
+   "distance": 28,
+   "lacet": 22
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "capture": "c_arctique_renforcee_4_28_blocs"
+  },
+  {
+   "fov": 45
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=tan eye_shape=hooded eye_color=brown eye_size=1 eye_spacing=1 eye_height=3 iris_size=2 brow_style=angled nose_style=pointed mouth_style=frown mouth_width=2 hair_style=slicked_back hair_color=soft_black facial_hair=full_beard shirt_style=flannel shirt_color=red shirt_color2=black pants_style=jeans pants_color=navy shoes_style=hiking_boots shoes_color=brown",
+    "skin_tone=light eye_shape=narrow eye_color=dark_brown eye_size=1 eye_spacing=2 eye_height=2 iris_size=1 brow_style=straight nose_style=small mouth_style=thin mouth_width=1 hair_style=crew hair_color=black facial_hair=none shirt_style=camo shirt_color=olive shirt_color2=brown pants_style=camo pants_color=olive shoes_style=combat_boots shoes_color=black"
+   ],
+   "objets": {
+    "chest": "heraliz_armory:plongee_suit"
+   },
+   "ecart": 1.35,
+   "distance": 5.2,
+   "lacet": 22
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "capture": "c_plongee_1_face"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=tan eye_shape=hooded eye_color=brown eye_size=1 eye_spacing=1 eye_height=3 iris_size=2 brow_style=angled nose_style=pointed mouth_style=frown mouth_width=2 hair_style=slicked_back hair_color=soft_black facial_hair=full_beard shirt_style=flannel shirt_color=red shirt_color2=black pants_style=jeans pants_color=navy shoes_style=hiking_boots shoes_color=brown",
+    "skin_tone=light eye_shape=narrow eye_color=dark_brown eye_size=1 eye_spacing=2 eye_height=2 iris_size=1 brow_style=straight nose_style=small mouth_style=thin mouth_width=1 hair_style=crew hair_color=black facial_hair=none shirt_style=camo shirt_color=olive shirt_color2=brown pants_style=camo pants_color=olive shoes_style=combat_boots shoes_color=black"
+   ],
+   "objets": {
+    "chest": "heraliz_armory:plongee_suit"
+   },
+   "ecart": 1.35,
+   "distance": 5.2,
+   "lacet": 200
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "capture": "c_plongee_2_dos"
+  },
+  {
+   "fov": 30
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=tan eye_shape=hooded eye_color=brown eye_size=1 eye_spacing=1 eye_height=3 iris_size=2 brow_style=angled nose_style=pointed mouth_style=frown mouth_width=2 hair_style=slicked_back hair_color=soft_black facial_hair=full_beard shirt_style=flannel shirt_color=red shirt_color2=black pants_style=jeans pants_color=navy shoes_style=hiking_boots shoes_color=brown",
+    "skin_tone=light eye_shape=narrow eye_color=dark_brown eye_size=1 eye_spacing=2 eye_height=2 iris_size=1 brow_style=straight nose_style=small mouth_style=thin mouth_width=1 hair_style=crew hair_color=black facial_hair=none shirt_style=camo shirt_color=olive shirt_color2=brown pants_style=camo pants_color=olive shoes_style=combat_boots shoes_color=black"
+   ],
+   "objets": {
+    "chest": "heraliz_armory:plongee_suit"
+   },
+   "ecart": 1.35,
+   "distance": 22,
+   "lacet": 22
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "capture": "c_plongee_3_22_blocs"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=tan eye_shape=hooded eye_color=brown eye_size=1 eye_spacing=1 eye_height=3 iris_size=2 brow_style=angled nose_style=pointed mouth_style=frown mouth_width=2 hair_style=slicked_back hair_color=soft_black facial_hair=full_beard shirt_style=flannel shirt_color=red shirt_color2=black pants_style=jeans pants_color=navy shoes_style=hiking_boots shoes_color=brown",
+    "skin_tone=light eye_shape=narrow eye_color=dark_brown eye_size=1 eye_spacing=2 eye_height=2 iris_size=1 brow_style=straight nose_style=small mouth_style=thin mouth_width=1 hair_style=crew hair_color=black facial_hair=none shirt_style=camo shirt_color=olive shirt_color2=brown pants_style=camo pants_color=olive shoes_style=combat_boots shoes_color=black"
+   ],
+   "objets": {
+    "chest": "heraliz_armory:plongee_suit"
+   },
+   "ecart": 1.35,
+   "distance": 28,
+   "lacet": 22
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "capture": "c_plongee_4_28_blocs"
+  },
+  {
+   "fin": true
+  }
+ ]
+}
