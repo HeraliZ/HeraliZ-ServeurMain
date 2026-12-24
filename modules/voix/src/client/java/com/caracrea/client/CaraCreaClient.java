@@ -30,6 +30,7 @@ public final class CaraCreaClient {
         modBus.addListener(com.caracrea.client.voice.VoiceHud::registerOverlay);
         modBus.addListener(CaraCreaClient::soundReloaded);
         MinecraftForge.EVENT_BUS.addListener(com.caracrea.client.voice.VoiceHud::renderIcons);
+        com.caracrea.client.voice.NameRules.connect();
         MinecraftForge.EVENT_BUS.addListener(CaraCreaClient::clientTick);
         MinecraftForge.EVENT_BUS.addListener(CaraCreaClient::loggingOut);
         MinecraftForge.EVENT_BUS.addListener(CaraCreaClient::hideCubicBody);

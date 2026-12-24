@@ -73,6 +73,8 @@ import java.util.concurrent.CompletableFuture;
  *     fenêtre ; {@code {"legers": "nom"}} : quels objets font les faces autour du joueur, par version (noyau) ;
  *     {@code {"embarquer": true}} : trois passants de la foule dans le véhicule le plus proche ; {@code "balles": 30} avec « comparer » : balles traçantes des
  *     passants armés, en vol au moment de l'image ;
+ *     {@code {"joueurs": "nom"}} : les autres joueurs : envoyés ou non par le serveur, nom dessiné ou non ({@link NomsVus}) ; {@code {"regle_noms":
+ *     "CLAN"}} : le réglage {@code noms_carte}, comme si le serveur l'avait envoyé ;
  *     {@code {"noms": true}} : noms de la foule toujours affichés, et dans le journal ce que le jeu en décidait ;
  *     {@code {"foule": 60, "rayon": 14}} : des joueurs fictifs qui marchent devant celui qui regarde, 0 : ils partent ({@link Foule}) ;
  *     {@code {"basculer": ["ordre"]}} : interrupteurs de {@link Cacher} qui changent tout de suite, sans refaire la carte (liste vide : le jeu normal) ;
@@ -323,6 +325,10 @@ final class Script {
                 for (JsonElement e : o.getAsJsonArray("distances")) d.add(e.getAsDouble());
                 Foule.aligner(mc, d);
             } else Foule.poser(mc, o.get("foule").getAsInt(), o.has("rayon") ? o.get("rayon").getAsDouble() : 14, o.has("sans") ? textes(o.getAsJsonArray("sans")) : List.of(), o.has("complet"), o.has("situations"));
+        } else if (o.has("joueurs")) {
+            NomsVus.dire(mc, o, s -> journal(mc, s));
+        } else if (o.has("regle_noms")) {
+            regleNoms(o.get("regle_noms").getAsString());
         } else if (o.has("embarquer")) {
             journal(mc, "embarquer : " + Foule.embarquer(mc));
         } else if (o.has("noms")) {
@@ -668,6 +674,17 @@ final class Script {
             LOG.info("[capture] script : {} etapes", etapes.size());
         } catch (IOException | RuntimeException ex) {
             LOG.error("[capture] script illisible", ex);
+        }
+    }
+
+    /** Réglage {@code noms_carte} changé chez ce joueur seulement, comme si le serveur l'avait envoyé. */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static void regleNoms(String regle) {
+        try {
+            java.lang.reflect.Field f = Class.forName("fr.heraliz.noyau.AffichageConfig").getField("nomsCarte");
+            f.set(null, Enum.valueOf((Class) f.getType(), regle));
+        } catch (ReflectiveOperationException | LinkageError e) {
+            throw new IllegalStateException("reglage noms_carte", e);
         }
     }
 

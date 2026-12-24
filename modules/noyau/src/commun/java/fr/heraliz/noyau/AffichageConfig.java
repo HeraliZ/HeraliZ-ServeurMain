@@ -19,6 +19,7 @@ public final class AffichageConfig {
    private static final ForgeConfigSpec.BooleanValue ARBRES_NOUVEAUX;
    private static final ForgeConfigSpec.BooleanValue FOULE_GROUPEE;
    private static final ForgeConfigSpec.BooleanValue TABLEAU_VEHICULES;
+   private static final ForgeConfigSpec.EnumValue<Noms> NOMS_CARTE;
    private static final ForgeConfigSpec.BooleanValue JAUGES_A_BORD;
 
    static {
@@ -38,11 +39,20 @@ public final class AffichageConfig {
             .define("foule_groupee", true);
       TABLEAU_VEHICULES = b.comment("À bord d'un véhicule : true = notre tableau de bord (24/12) ; false = l'affichage vert d'origine du mod des véhicules.")
             .define("tableau_vehicules", true);
+      NOMS_CARTE = b.comment("Noms au-dessus des têtes sur la carte de loot (24/12). Au spawn, au casino, dans les arènes et le tutoriel, rien ne change jamais.",
+            "\"TOUS\" = tout le monde, comme Minecraft : jusqu'à 64 blocs debout, à travers feuilles, vitres et objets modelés (arbres, épaves) ;",
+            "\"CLAN\" = seulement les membres de son clan et de son groupe vocal, et seulement quand on les voit ;",
+            "\"AUCUN\" = personne. Avec \"CLAN\" et \"AUCUN\", le losange du clan et l'icône de voix d'un joueur caché derrière un mur ne se voient",
+            "plus non plus, ni l'icône « voix coupée » d'un inconnu. Le staff en spectateur ou en créatif voit toujours tous les noms.")
+            .defineEnum("noms_carte", Noms.TOUS);
       JAUGES_A_BORD = b.comment("Vie, faim, armure et air à bord d'un véhicule : true = visibles comme à pied (24/12) ; false = cachés, comme le mod des véhicules le fait.")
             .define("jauges_a_bord", true);
       b.pop();
       SPEC = b.build();
    }
+
+   /** Qui voit le nom des autres sur la carte de loot. */
+   public enum Noms { TOUS, CLAN, AUCUN }
 
    /** Choix en cours chez le joueur : lu pour chaque meuble quand un morceau de carte se construit, jamais à chaque image. */
    public static volatile boolean meublesLegers = true;
@@ -50,6 +60,8 @@ public final class AffichageConfig {
    public static volatile boolean fouleGroupee = true;
    /** Notre tableau de bord des véhicules, choisi par le serveur : lu à chaque image à bord. */
    public static volatile boolean tableauVehicules = true;
+   /** Lu pour chaque nom dessiné ({@code NomsCarte}). */
+   public static volatile Noms nomsCarte = Noms.TOUS;
    /** Vie, faim, armure et air laissés à l'écran à bord ({@code JaugesABord}). */
    public static volatile boolean jaugesABord = true;
 
@@ -66,6 +78,7 @@ public final class AffichageConfig {
       meublesLegers = MEUBLES_LEGERS.get();
       fouleGroupee = FOULE_GROUPEE.get();
       tableauVehicules = TABLEAU_VEHICULES.get();
+      nomsCarte = NOMS_CARTE.get();
       jaugesABord = JAUGES_A_BORD.get();
    }
 

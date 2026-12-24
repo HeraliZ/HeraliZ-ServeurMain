@@ -17,6 +17,7 @@
     "InfobulleTexteMixin",
     "MesureBlocRenduMixin",
     "MesureEntiteRenduMixin",
+    "NomsCarteMixin",
     "NomsGroupesMixin",
     "OmbresGroupeesMixin",
     "SurvolCaseMixin",
