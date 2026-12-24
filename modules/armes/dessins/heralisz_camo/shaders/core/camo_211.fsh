@@ -96,10 +96,21 @@ vec3 normaleFace() {
     return l > 1e-24 ? n * inversesqrt(l) : vec3(0.0, 0.0, 1.0);
 }
 vec3 TU = vec3(1.0, 0.0, 0.0), TV = vec3(0.0, 1.0, 0.0);
+vec2 AXE = vec2(1.0, 0.0), AXR = vec2(1.0, 0.0);
 void axesFace() {
-    vec3 a = dFdx(viewPos) * QY.y - dFdy(viewPos) * QX.y;
-    TU = a * inversesqrt(dot(a, a) + 1e-30);
+    vec3 a = dFdx(viewPos), b = dFdy(viewPos);
+    AXR = vec2(DPX.x + 0.02 * DPX.z, DPY.x + 0.02 * DPY.z);
+    float g = dot(a, b);
+    AXE = vec2(dot(b, b) * AXR.x - g * AXR.y, dot(a, a) * AXR.y - g * AXR.x);
+    a = a * AXE.x + b * AXE.y;
+    TU = a * inversesqrt(dot(a, a) + 1e-37);
     TV = cross(VN, TU);
+}
+void axesArme(out vec3 u, out vec3 v) {
+    u = DPX * AXE.x + DPY * AXE.y;
+    v = DPY * AXR.x - DPX * AXR.y;
+    u *= inversesqrt(dot(u, u) + 1e-37);
+    v *= inversesqrt(dot(v, v) + 1e-37);
 }
 vec2 cotesPixels() {
     return inversesqrt(QX * QX + QY * QY + 1e-20);
@@ -170,13 +181,16 @@ float reliefTexture(vec3 base) {
     vec4 s = textureLod(Sampler0, a, 0.0) + textureLod(Sampler0, b, 0.0) + textureLod(Sampler0, vec2(a.x, b.y), 0.0)
            + textureLod(Sampler0, vec2(b.x, a.y), 0.0);
     float m = lum3(s.rgb) / max(s.a, 0.5);
-    return clamp((lum3(base) + 0.03) / (m + 0.03), 0.3, 1.8) * clamp(0.86 + 0.9 * m, 0.86, 1.14);
+    vec2 f = fwidth(texCoord0) / pasRelief;
+    float r = clamp((lum3(base) + 0.03) / (m + 0.03), 0.3, 1.8) * clamp(0.86 + 0.9 * m, 0.86, 1.14);
+    return mix(r, 1.0, clamp(max(f.x, f.y) * 1.6 - 1.0, 0.0, 1.0));
 }
 float OMBRE = 1.0;
 void reliefPoignee() {
     float k = 1.0 - smoothstep(0.0004, 0.0008, PX);
     if (k <= 0.0) return;
-    axesFace();
+    vec3 u = dFdx(viewPos) * QY.y - dFdy(viewPos) * QX.y;
+    u *= inversesqrt(dot(u, u) + 1e-37);
     vec2 q = quadUV * cotesPixels() * (PX * 233.0);
     vec2 S = vec2(1.0, 1.7320508);
     vec2 a = mod(q, S) - 0.5 * S, b = mod(q - 0.5 * S, S) - 0.5 * S;
@@ -184,7 +198,7 @@ void reliefPoignee() {
     float r2 = dot(g, g);
     float bosse = sat(1.0 - r2);
     vec2 s = r2 < 1.0 ? g * 0.85 * k : vec2(0.0);
-    VN = normalize(VN + TU * s.x + TV * s.y);
+    VN = normalize(VN + u * s.x + cross(VN, u) * s.y);
     OMBRE = 1.0 - 0.38 * k * sat(1.0 - bosse * 2.5);
 }
 float crete(float n, float l) {
@@ -197,9 +211,8 @@ vec2 etoiles(vec3 p, float ech, float r, float seuil) {
     return vec2(c.z > seuil ? s * s * 2.0 : 0.0, c.z);
 }
 vec3 profondeur() {
-    vec3 u = DPX * QY.y - DPY * QX.y, v = DPY * QX.x - DPX * QY.x;
-    u *= inversesqrt(dot(u, u) + 1e-30);
-    v *= inversesqrt(dot(v, v) + 1e-30);
+    vec3 u, v;
+    axesArme(u, v);
     return (u * dot(OEIL, TU) + v * dot(OEIL, TV)) / max(NDV, 0.35);
 }
 vec4 meduse(vec2 u, vec2 c, float R, float t, float ph, float px) {
@@ -211,13 +224,13 @@ vec4 meduse(vec2 u, vec2 c, float R, float t, float ph, float px) {
     float r = length(b), y0 = -0.12 - 0.05 * bat + 0.05 * cos(q.x * 13.0 + ph);
     float dome = sat((1.0 - r) / pR + 0.5) * sat((q.y - y0) / pR + 0.5);
     float bo = sat(r * 2.2 - 1.2) * dome * 0.8 + trait(q.y - y0, 0.016, pR) * step(abs(q.x), 0.94) * 0.45;
-    float gon = sat(1.0 - q.x * q.x * 5.0) * sat(1.0 - (q.y - 0.08) * (q.y - 0.08) * 34.0) * (0.75 + 0.25 * cos(q.x * 15.0)) * dome;
+    float gon = sat(1.0 - q.x * q.x * 5.0) * sat(1.0 - (q.y - 0.08) * (q.y - 0.08) * 34.0) * dome * 0.85;
     float s = y0 - q.y;
     float x = q.x / (1.0 - 0.12 * s) - 0.16 * s * sin(s * 2.3 - t * 1.25 + ph);
     float k = floor(x * 4.4 + 0.5), h = h1(vec2(k, ph));
     float dt = abs(x * 4.4 - k + 0.18 * s * sin(s * 3.1 - t * 1.1 + k * 1.7)) / 4.4, L = 1.3 + 1.7 * h;
     float ten = step(0.0, s) * sat(1.0 - s / L) * step(abs(k), 4.0) * (trait(dt, 0.018, pR) + 0.22 * sat(1.0 - dt * 11.0));
-    float bras = step(0.0, s) * sat(1.0 - s * 0.8) * sat(1.0 - abs(q.x - 0.12 * sin(s * 3.0 - t * 1.1 + ph)) * 4.5) * (0.6 + 0.4 * sin(s * 18.0 + q.x * 20.0));
+    float bras = step(0.0, s) * sat(1.0 - s * 0.8) * sat(1.0 - abs(q.x - 0.12 * sin(s * 3.0 - t * 1.1 + ph)) * 4.5) * 0.65;
     float aura = sat(1.6 - r) * (1.0 - dome) * sat(q.y + 0.75);
     const vec3 c1 = vec3(0.50, 0.97, 1.0), c2 = vec3(0.66, 0.55, 1.0), c3 = vec3(1.0, 0.48, 0.84), c4 = vec3(0.24, 1.0, 0.85);
     vec3 col = c1 * bo * 1.3 + mix(c1, c2, 0.55) * dome * 0.26 + c3 * gon * 0.60 + mix(c2, c3, 0.3) * bras * 0.36 + c4 * ten * 0.85 + c1 * aura * aura * 0.06;
@@ -234,7 +247,7 @@ vec3 camo(vec3 p) {
     vec3 col = mix(hexc(0x010409), hexc(0x0c3d57), haut * (0.55 + 0.45 * w.x));
     vec3 ca = nuad(pD * vec3(9.0, 13.0, 13.0) + vec3(t * 0.09, t * 0.05, 0.0));
     float cau = crete(ca.x, 0.20) * crete(ca.y, 0.28) * haut;
-    float ray = sat(nuad(vec3(pD.x * 12.0 + pD.y * 4.0, t * 0.12, 0.0)).z * 2.2 - 0.9) * haut;
+    float ray = sat(ca.z * 2.2 - 0.9) * haut;
     col += hexc(0x127a8c) * cau * 0.30 + hexc(0x0b4a60) * ray * 0.40;
     EM = hexc(0x06303c) * (cau + ray) * 0.16;
     vec2 s1 = etoiles(p + pf * 0.018 + vec3(t * 0.004, t * 0.003, 0.0), 78.0, 0.085, 0.35), s2 = etoiles(p + pf * 0.005 + vec3(t * 0.002, t * 0.005, 0.4), 48.0, 0.080, 0.45);

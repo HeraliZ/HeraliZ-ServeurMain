@@ -1,0 +1,9 @@
+{
+ "parent": "heralisz_utils:block/leaves/feuillage",
+ "textures": {
+  "a": "minecraft:block/dark_oak_leaves",
+  "b": "heralisz_utils:block/leaves/chene_noir_2",
+  "haut": "heralisz_utils:block/leaves/chene_noir_2",
+  "bas": "heralisz_utils:block/leaves/chene_noir_3"
+ }
+}

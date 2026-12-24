@@ -1,0 +1,199 @@
+﻿numéro;nom;sorte;coût avant (ms);coût après (ms);note avant;note après
+20;Carmin;camo;2,51;0,70;6;7
+21;Bleu nuit;camo;2,51;0,70;6;7
+22;Arctique;camo;2,51;0,70;6;7
+23;Olive;camo;2,51;0,70;6;7
+24;Sable;camo;2,51;0,70;6;7
+25;Sakura;camo;2,51;0,70;6;7
+13;Carbone;camo;1,75;0,98;4;7
+14;Woodland;camo;4,63;0,87;5,5;7,5
+15;Digital;camo;2,47;0,89;5;7
+16;Tigre;camo;4,44;0,96;4;7
+48;Rouille;camo;6,38;0,90;5;7,5
+11;Ice;camo;6,82;1,19;6;8
+10;Toxique 115;camo;8,39;0,89;5,5;7,5
+9;Plasma;camo;3,62;0,93;6;8
+47;Circuit néon;camo;2,54;1,21;4;7,5
+1;Or;camo;3,74;1,00;5;8,5
+12;Nid d'abeille;camo;1,63;1,10;6;7,5
+7;Lave;camo;11,00;0,95;7;8
+8;Galaxie;camo;7,38;1,28;7;8
+30;Solaire;camo;8,62;0,53;6;7,5
+31;Borealis;camo;3,02;0,82;4,5;8
+33;Afterlife;camo;5,50;0,90;6;7,5
+34;Bioluminescence;camo;6,01;0,79;5;7
+35;Genesis;camo;9,89;1,35;4,5;8
+38;Dark Aether;camo;7,98;0,76;5;8,5
+40;Infestation;camo;8,71;1,00;6;7
+41;Damascus;camo;3,63;1,15;3;8,5
+42;Atomique;camo;3,74;1,09;6;8,5
+43;Obsidienne;camo;6,24;1,07;5;8
+45;Glitch;camo;1,51;1,01;5;6,5
+49;Améthyste;camo;9,89;1,35;5;8
+32;Orion;camo;4,38;1,06;5,5;7,5
+36;Singularité;camo;3,02;0,99;6;8
+37;Nexus Horizon;camo;4,40;0,90;5;7,5
+39;Dark Matter Nucléaire;camo;8,69;0,86;6;7,5
+5;Diamant;camo;17,13;1,49;8;8,5
+71;Black Ice;camo;8,15;1,18;6;7
+44;Chrome liquide;camo;5,23;0,87;5;7,5
+46;Souffle du dragon;camo;6,23;1,07;5;7,5
+70;Tempête;camo;6,44;0,81;5;6,5
+6;Dark Matter;camo;9,06;0,82;6,5;7,5
+80;Opale;camo;12,34;1,12;6,5;7,5
+81;Marbre noir;camo;13,66;1,57;5;8
+82;Patine;camo;9,21;1,35;6,5;7,5
+83;Néon;camo;5,67;1,31;6,5;7,5
+84;Rubis;camo;8,87;1,38;7;8,5
+85;Forge;camo;8,80;1,42;6;7,5
+86;Or craquelé;camo;5,01;1,04;6,5;8
+87;Dichroïque;camo;7,31;1,56;7;8
+88;Vipère;camo;6,22;1,38;7;8
+89;Rouages;camo;9,15;1,94;7;8
+91;Guirlande;camo;5,61;1,19;6,5;8
+92;Flocon Royal;camo;7,22;1,65;6;8
+93;Nuit d'Hiver;camo;7,40;1,38;7;7,5
+95;Pain d'Épices;camo;7,18;1,30;7;7,5
+96;Boule de Noël;camo;6,05;1,44;6;7,5
+97;Joyau Impérial;camo;5,62;1,83;7,5;8,5
+98;Pull de Noël;camo;2,72;1,13;7,5;7,5
+99;Givre Vivant;camo;16,56;1,86;7;7,5
+208;Séraphin;camo;7,33;1,57;5,5;8
+209;Chaînes de l'Enfer;camo;4,95;0,99;6,5;8
+210;Phénix;camo;10,38;1,22;6;7,5
+211;Abysses;camo;10,72;1,98;5,5;8,5
+212;Prisme;camo;4,99;1,35;7;8
+58;Gamma Emerald;couteau (plusieurs);9,89;1,04;7;8,5
+55;Doppler Ruby;couteau (plusieurs);9,89;1,03;7;8,5
+56;Doppler Sapphire;couteau (plusieurs);9,88;1,03;7;8,5
+57;Doppler Black Pearl;couteau (plusieurs);9,89;1,04;7;8,5
+59;Fade;couteau (plusieurs);2,61;0,93;6,5;8,5
+60;Marble Fade;couteau (plusieurs);5,22;1,06;6;7,5
+61;Tiger Tooth;couteau (plusieurs);3,11;0,90;6;7,5
+62;Crimson Web;couteau (plusieurs);2,73;1,06;6;7,5
+63;Slaughter;couteau (plusieurs);3,09;0,89;5,5;7,5
+64;Case Hardened;couteau (plusieurs);6,21;0,92;6;8
+65;Lore;couteau (plusieurs);3,15;0,88;6;7,5
+66;Autotronic;couteau (plusieurs);1,90;1,02;6;7
+120;Night Ops;couteau (m9);4,15;0,89;5;6,5
+121;Forest DDPAT;couteau (m9);4,43;1,04;5,5;7
+122;Satin;couteau (m9);2,26;0,78;6;7,5
+123;Damascus Steel;couteau (m9);3,62;0,93;5;8
+124;Blue Steel;couteau (m9);2,88;0,95;6;7,5
+125;Ocean Fade;couteau (m9);2,58;0,92;6;8
+126;Urban Masked;couteau (karambit);4,42;1,04;5,5;7
+127;Stonewash;couteau (karambit);5,25;0,84;5;7
+128;Coyote;couteau (karambit);2,78;0,82;6;7
+130;Copper Patina;couteau (karambit);4,42;0,94;6;7,5
+133;Scorched;couteau (butterfly);3,62;0,97;5;6,5
+136;Blue Carbon;couteau (butterfly);1,76;1,00;5;7
+139;Tiger Stripe;couteau (tac_dagger);3,12;0,97;6;7
+140;Satin Bronze;couteau (tac_dagger);2,26;0,78;6;7,5
+142;Sunset;couteau (tac_dagger);2,55;0,88;6;7,5
+143;Emerald Web;couteau (tac_dagger);2,77;1,10;5,5;7,5
+146;Blackout;couteau (creed);4,15;0,89;5;6,5
+147;Freehand;couteau (creed);4,42;0,99;6;7
+148;Twin Tone;couteau (creed);1,83;0,91;6;7
+149;Prism;couteau (creed);2,61;0,96;5,5;7,5
+105;Frostbite;couteau (creed);3,21;1,11;5;7,5
+152;Ash;couteau (desmoulins_edge);3,62;0,97;5;6,5
+153;Rose Gold;couteau (desmoulins_edge);2,55;0,88;6;7,5
+155;Silver Arabesque;couteau (desmoulins_edge);3,16;0,91;6;7,5
+178;Garnet;couteau (desmoulins_edge);9,89;1,16;6;8
+158;Charcoal;couteau (dragons_fang);2,78;0,82;6;7
+159;Forged Damascus;couteau (dragons_fang);3,62;0,93;5;8
+107;Dragon Gold;couteau (dragons_fang);1,83;0,97;6;7,5
+109;Phoenix;couteau (dragons_fang);3,01;0,91;7;7,5
+163;Urban Digital;couteau (executor);4,43;1,04;5,5;7
+165;Hazard;couteau (executor);1,82;0,91;6;7
+166;Toxic Fade;couteau (executor);2,58;0,92;6;8
+179;Amethyst;couteau (executor);9,89;1,16;6;8
+169;Snow Camo;couteau (mercy);4,42;1,04;5,5;7
+170;Azure Temper;couteau (mercy);2,88;0,95;6;7,5
+173;Navy;couteau (sea_gleam);2,78;0,82;6;7
+176;Tide Stripe;couteau (sea_gleam);2,05;0,85;6;7
+177;Gold Hardened;couteau (sea_gleam);6,19;0,95;6;7,5
+300;Battle Worn;couteau (m9);4,46;0,93;5;7
+303;Leopard;couteau (m9);5,98;1,04;5;7,5
+304;Shard;couteau (m9);1,91;1,06;6;7,5
+305;Sakura;couteau (m9);5,86;1,20;5,5;8
+306;Arid Digital;couteau (karambit);4,43;1,04;5,5;7
+307;Black Satin;couteau (karambit);2,26;0,78;6;7,5
+308;Ember Worn;couteau (karambit);4,46;0,93;5;7
+309;Splatter;couteau (karambit);4,90;1,15;5;7
+311;Titanium;couteau (karambit);2,91;0,91;6;7,5
+312;Forest Camo;couteau (butterfly);4,41;1,04;5,5;7
+314;Polar Spray;couteau (butterfly);2,86;0,86;5;7
+316;Neon Stripe;couteau (butterfly);2,05;0,85;6;7
+318;Urban Worn;couteau (tac_dagger);4,46;0,93;5;7
+321;Ember Shard;couteau (tac_dagger);1,91;1,06;6;7,5
+322;Snow Leopard;couteau (tac_dagger);5,98;1,04;5;7,5
+325;Hammered Steel;couteau (creed);4,45;1,24;4;7,5
+326;Midnight Camo;couteau (creed);4,42;1,04;5,5;7
+328;Ink Splatter;couteau (creed);4,90;1,15;5;7
+330;Imperial Marble;couteau (creed);5,25;1,08;5,5;7,5
+331;Tanzanite;couteau (creed);9,89;1,16;6;8
+332;Night Digital;couteau (desmoulins_edge);4,40;1,04;5,5;7
+334;Gilded;couteau (desmoulins_edge);2,26;0,78;6;7,5
+336;Crimson Shard;couteau (desmoulins_edge);1,91;1,06;6;7,5
+337;Obsidian Sakura;couteau (desmoulins_edge);5,85;1,20;5,5;8
+338;Molten Gold;couteau (desmoulins_edge);4,32;0,97;6,5;7,5
+340;Volcanic;couteau (dragons_fang);5,25;0,84;5;7
+345;Citrine;couteau (dragons_fang);9,89;1,16;6;8
+346;Charcoal Worn;couteau (executor);4,46;0,93;5;7
+349;Toxic Splatter;couteau (executor);4,91;1,15;5;7
+350;Violet Shard;couteau (executor);1,91;1,06;6;7,5
+351;Neon Circuit;couteau (executor);2,24;1,10;4,5;8
+352;Onyx;couteau (executor);9,89;1,16;6;8
+355;Steel Worn;couteau (mercy);4,46;0,93;5;7
+356;Celestial Shard;couteau (mercy);1,91;1,06;6;7,5
+359;Rose Quartz;couteau (mercy);9,89;1,16;6;8
+360;Coral Worn;couteau (sea_gleam);4,46;0,93;5;7
+362;Deep Hammered;couteau (sea_gleam);4,45;1,24;4;7,5
+363;Reef Splatter;couteau (sea_gleam);4,91;1,15;5;7
+365;Tidal Marble;couteau (sea_gleam);5,25;1,08;5,5;7,5
+366;Aquamarine;couteau (sea_gleam);9,89;1,16;6;8
+368;Walnut;couteau (baseball_bat);3,11;0,86;4,5;7,5
+371;Graphite;couteau (baseball_bat);2,78;0,82;6;7
+373;Slugger Stripes;couteau (baseball_bat);2,05;0,85;6;7
+374;Graffiti;couteau (baseball_bat);4,90;1,15;5;7
+376;Tempered Alloy;couteau (baseball_bat);2,88;0,95;6;7,5
+377;Midnight Fade;couteau (baseball_bat);2,58;0,92;6;8
+378;Red Crackle;couteau (baseball_bat);5,60;1,05;6;7
+379;Molten Steel;couteau (baseball_bat);4,32;0,97;6,5;7,5
+394;Ranger Digital;couteau (ct_knife);4,43;1,04;5,5;7
+395;Blue Satin;couteau (ct_knife);2,26;0,78;6;7,5
+397;Navy Worn;couteau (ct_knife);4,46;0,93;5;7
+399;Steel Blue;couteau (ct_knife);2,78;0,82;6;7
+400;Cobalt Damascus;couteau (ct_knife);3,62;0,93;5;8
+401;Ice Shard;couteau (ct_knife);1,91;1,06;6;7,5
+101;Ultraviolet;couteau (ct_knife);3,61;0,81;5;7
+402;Blue Stripe;couteau (ct_knife);2,05;0,85;6;7
+403;Blue Circuit;couteau (ct_knife);2,24;1,10;4,5;8
+404;Glacier Marble;couteau (ct_knife);5,25;1,08;5,5;7,5
+406;Molten Silver;couteau (ct_knife);4,32;0,97;6,5;7,5
+407;Desert Digital;couteau (t_knife);4,43;1,04;5,5;7
+409;Red Worn;couteau (t_knife);4,46;0,93;5;7
+413;Sunburst;couteau (t_knife);1,91;1,06;6;7,5
+415;Red Splatter;couteau (t_knife);4,90;1,15;5;7
+417;Inferno Circuit;couteau (t_knife);2,24;1,10;4,5;8
+418;Desert Sakura;couteau (t_knife);5,86;1,20;5,5;8
+421;Stained;couteau (cs2_skeleton);2,88;0,95;6;7,5
+422;Boreal Forest;couteau (cs2_skeleton);4,42;1,04;5,5;7
+423;Black Laminate;couteau (cs2_skeleton);3,11;0,86;4,5;7,5
+424;Ossuary;couteau (cs2_skeleton);3,16;0,91;6;7,5
+425;Volt;couteau (cs2_skeleton);3,65;0,99;5;7,5
+427;Blued Steel;couteau (cs2_push);2,88;0,95;6;7,5
+428;Arctic Camo;couteau (cs2_push);4,43;1,04;5,5;7
+429;Damascus Steel;couteau (cs2_push);3,62;0,93;5;8
+430;Rust Veil;couteau (cs2_push);4,47;0,92;5,5;7
+431;Nero Marble;couteau (cs2_stiletto);5,25;1,08;5,5;7,5
+432;Vendetta;couteau (cs2_stiletto);5,58;1,05;6;7
+433;Rosso;couteau (cs2_stiletto);1,83;0,91;6;7
+434;Mirage;couteau (cs2_stiletto);2,55;0,88;6;7,5
+436;Case Hardened;couteau (cs2_skeleton);6,19;1,00;6,5;8
+112;Sucre d'Orge;couteau (karambit);2,19;0,78;7;7,5
+113;Saphir Givré;couteau (butterfly);11,73;1,45;6;8,5
+114;Guirlande;couteau (m9);5,13;1,48;6,5;7,5
+115;Or Givré;couteau (karambit);6,22;0,95;6,5;7
+116;Glace Sculptée;couteau (karambit);6,21;1,08;6;8

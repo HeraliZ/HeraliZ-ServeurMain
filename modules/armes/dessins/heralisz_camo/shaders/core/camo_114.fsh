@@ -96,10 +96,21 @@ vec3 normaleFace() {
     return l > 1e-24 ? n * inversesqrt(l) : vec3(0.0, 0.0, 1.0);
 }
 vec3 TU = vec3(1.0, 0.0, 0.0), TV = vec3(0.0, 1.0, 0.0);
+vec2 AXE = vec2(1.0, 0.0), AXR = vec2(1.0, 0.0);
 void axesFace() {
-    vec3 a = dFdx(viewPos) * QY.y - dFdy(viewPos) * QX.y;
-    TU = a * inversesqrt(dot(a, a) + 1e-30);
+    vec3 a = dFdx(viewPos), b = dFdy(viewPos);
+    AXR = vec2(DPX.x + 0.02 * DPX.z, DPY.x + 0.02 * DPY.z);
+    float g = dot(a, b);
+    AXE = vec2(dot(b, b) * AXR.x - g * AXR.y, dot(a, a) * AXR.y - g * AXR.x);
+    a = a * AXE.x + b * AXE.y;
+    TU = a * inversesqrt(dot(a, a) + 1e-37);
     TV = cross(VN, TU);
+}
+void axesArme(out vec3 u, out vec3 v) {
+    u = DPX * AXE.x + DPY * AXE.y;
+    v = DPY * AXR.x - DPX * AXR.y;
+    u *= inversesqrt(dot(u, u) + 1e-37);
+    v *= inversesqrt(dot(v, v) + 1e-37);
 }
 float h1(vec2 p) {
     vec3 q = fract(vec3(p.xyx) * 0.1031);
@@ -153,14 +164,15 @@ float reliefTexture(vec3 base) {
     vec4 s = textureLod(Sampler0, a, 0.0) + textureLod(Sampler0, b, 0.0) + textureLod(Sampler0, vec2(a.x, b.y), 0.0)
            + textureLod(Sampler0, vec2(b.x, a.y), 0.0);
     float m = lum3(s.rgb) / max(s.a, 0.5);
-    return clamp((lum3(base) + 0.03) / (m + 0.03), 0.3, 1.8) * clamp(0.86 + 0.9 * m, 0.86, 1.14);
+    vec2 f = fwidth(texCoord0) / pasRelief;
+    float r = clamp((lum3(base) + 0.03) / (m + 0.03), 0.3, 1.8) * clamp(0.86 + 0.9 * m, 0.86, 1.14);
+    return mix(r, 1.0, clamp(max(f.x, f.y) * 1.6 - 1.0, 0.0, 1.0));
 }
 float OMBRE = 1.0;
 vec2 repereAxes() {
-    vec3 u = DPX * QY.y - DPY * QX.y, v = DPY * QX.x - DPX * QY.x;
-    u *= inversesqrt(dot(u, u) + 1e-30);
-    v *= inversesqrt(dot(v, v) + 1e-30);
     axesFace();
+    vec3 u, v;
+    axesArme(u, v);
     vec3 a = abs(cross(u, v)) * vec3(1.0, 1.05, 1.1);
     vec3 X = TU * u.x + TV * v.x, Y = TU * u.y + TV * v.y, Z = TU * u.z + TV * v.z;
     if (a.x > a.y && a.x > a.z) {

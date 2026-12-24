@@ -6,12 +6,12 @@
 // Règle d'or : la couleur ne dépend que de la position 3D sur l'arme au repos, jamais de la pièce -> motif continu, pas de
 // mosaïque. CamoTime anime les camos.
 //
-// Refonte du 24/12 (performance) : un skin coûtait de 1,7 à 21 ms par image sur une carte intégrée (UHD 620, l'arme sur un
+// Refonte du 24/12 (performance) : un skin coûtait de 1,5 à 17 ms par image sur une carte intégrée (UHD 620, l'arme sur un
 // quart d'écran 1080p). Le bruit, les cellules et le décor des reflets, calculés à chaque pixel, sont maintenant trois petites
 // textures partagées par tous les programmes (TexturesPartagees : 3 Mo en tout, faites par le code, aucun fichier) : une
 // lecture au lieu de plusieurs centaines d'instructions, et leurs réductions (mipmaps) effacent le fourmillement de loin.
 // Budget d'un programme : environ 350 instructions et 12 lectures (1 ms) ; 2 ms au plus pour les plus riches. Mesuré sur le code
-// natif du compilateur Intel (Mesa) ; avant : 7,4 ms en moyenne, jusqu'à 21.
+// natif du compilateur Intel (Mesa) ; avant : 4,95 ms en moyenne, jusqu'à 17 ; maintenant 1,04, au plus 1,98.
 //
 // La position vient de la carte de positions (Sampler3) ou, si CamoRepos vaut 1, du sommet (camo.vsh). Dans les deux cas elle
 // est exacte jusqu'au bord de chaque face et ses dérivées écran aussi : plus de pointillés le long des arêtes.
@@ -158,12 +158,28 @@ vec2 planFace(vec3 p) {
     return a.x > a.y && a.x > a.z ? p.zy : a.y > a.z ? p.xz : p.xy;
 }
 
-// axes de la face dans la vue (unitaires, droits) : TU le long de quadUV.x, TV le long de quadUV.y
+// axes de la face dans la vue (unitaires, droits) : TU le long de l'arme (projection de sa longueur sur la face), TV en travers.
+// Ils ne dépendent que du plan de la face, jamais de son découpage : reflets continus d'une face à sa voisine, et deux faces
+// posées l'une sur l'autre (fréquent dans les modèles) ont la même couleur (rien ne clignote quand elles se disputent un pixel)
 vec3 TU = vec3(1.0, 0.0, 0.0), TV = vec3(0.0, 1.0, 0.0);
+// combinaisons de DPX et DPY qui donnent les mêmes axes dans le repère de l'arme (axesArme())
+vec2 AXE = vec2(1.0, 0.0), AXR = vec2(1.0, 0.0);
 void axesFace() {
-    vec3 a = dFdx(viewPos) * QY.y - dFdy(viewPos) * QX.y;
-    TU = a * inversesqrt(dot(a, a) + 1e-30);
+    vec3 a = dFdx(viewPos), b = dFdy(viewPos);
+    AXR = vec2(DPX.x + 0.02 * DPX.z, DPY.x + 0.02 * DPY.z);     // un soupçon de z : faces des bouts, perpendiculaires à l'arme
+    float g = dot(a, b);
+    AXE = vec2(dot(b, b) * AXR.x - g * AXR.y, dot(a, a) * AXR.y - g * AXR.x);
+    a = a * AXE.x + b * AXE.y;
+    TU = a * inversesqrt(dot(a, a) + 1e-37);
     TV = cross(VN, TU);
+}
+
+// les mêmes axes dans le repère de l'arme (unitaires). Après axesFace()
+void axesArme(out vec3 u, out vec3 v) {
+    u = DPX * AXE.x + DPY * AXE.y;
+    v = DPY * AXR.x - DPX * AXR.y;
+    u *= inversesqrt(dot(u, u) + 1e-37);
+    v *= inversesqrt(dot(v, v) + 1e-37);
 }
 
 // côtés de la face en pixels d'écran
@@ -172,14 +188,16 @@ vec2 cotesPixels() {
 }
 
 // arêtes de la face adoucies : la normale s'arrondit sur la largeur w (unités de l'arme) au bord, comme un chanfrein poli ;
-// ar : 1 au bord, 0 au-delà de w. S'efface quand w passe sous un pixel et sur les faces trop étroites. Après axesFace()
+// ar : 1 au bord, 0 au-delà de w. S'efface quand w passe sous deux pixels et sur les faces trop étroites
 vec3 chanfrein(float w, float force, out float ar) {
     vec2 g = cotesPixels() * (PX * (0.707 / w));                       // côtés de la face, en largeurs de chanfrein
     vec2 t = clamp(1.0 - (0.5 - abs(quadUV)) * g, 0.0, 1.0) * clamp(g * 0.7 - 1.0, 0.0, 1.0);
-    t *= clamp(1.5 - PX * (0.707 / w), 0.0, 1.0);
+    t *= clamp(1.6 - PX * (1.5 / w), 0.0, 1.0);
     ar = max(t.x, t.y);
     vec2 s = t * t * quadUV * (2.0 * force);
-    return (VN + TU * s.x + TV * s.y) * inversesqrt(1.0 + dot(s, s));
+    vec3 a = dFdx(viewPos) * QY.y - dFdy(viewPos) * QX.y;              // le long de quadUV.x
+    a *= inversesqrt(dot(a, a) + 1e-37);
+    return (VN + a * s.x + cross(VN, a) * s.y) * inversesqrt(1.0 + dot(s, s));
 }
 
 // ================================================================== hasard, bruit, cellules (textures partagées)
@@ -380,8 +398,11 @@ float reliefTexture(vec3 base) {
     vec4 s = textureLod(Sampler0, a, 0.0) + textureLod(Sampler0, b, 0.0) + textureLod(Sampler0, vec2(a.x, b.y), 0.0)
            + textureLod(Sampler0, vec2(b.x, a.y), 0.0);
     float m = lum3(s.rgb) / max(s.a, 0.5);
-    // détail fin : écart au voisinage ; pièces claires ou sombres : très atténuées
-    return clamp((lum3(base) + 0.03) / (m + 0.03), 0.3, 1.8) * clamp(0.86 + 0.9 * m, 0.86, 1.14);
+    // détail fin : écart au voisinage ; pièces claires ou sombres : très atténuées. De loin, dès que plusieurs texels se partagent
+    // un pixel, il s'efface (sinon il fourmille)
+    vec2 f = fwidth(texCoord0) / pasRelief;
+    float r = clamp((lum3(base) + 0.03) / (m + 0.03), 0.3, 1.8) * clamp(0.86 + 0.9 * m, 0.86, 1.14);
+    return mix(r, 1.0, clamp(max(f.x, f.y) * 1.6 - 1.0, 0.0, 1.0));
 }
 
 // Poignée des armes à feu : grain antidérapant (petites bosses rondes en réseau hexagonal) ; penche la normale et assombrit
@@ -390,7 +411,8 @@ float OMBRE = 1.0;
 void reliefPoignee() {
     float k = 1.0 - smoothstep(0.0004, 0.0008, PX);
     if (k <= 0.0) return;
-    axesFace();
+    vec3 u = dFdx(viewPos) * QY.y - dFdy(viewPos) * QX.y;
+    u *= inversesqrt(dot(u, u) + 1e-37);
     vec2 q = quadUV * cotesPixels() * (PX * 233.0);        // 330 bosses par longueur d'arme
     vec2 S = vec2(1.0, 1.7320508);
     vec2 a = mod(q, S) - 0.5 * S, b = mod(q - 0.5 * S, S) - 0.5 * S;
@@ -398,7 +420,7 @@ void reliefPoignee() {
     float r2 = dot(g, g);
     float bosse = sat(1.0 - r2);
     vec2 s = r2 < 1.0 ? g * 0.85 * k : vec2(0.0);
-    VN = normalize(VN + TU * s.x + TV * s.y);
+    VN = normalize(VN + u * s.x + cross(VN, u) * s.y);
     OMBRE = 1.0 - 0.38 * k * sat(1.0 - bosse * 2.5);
 }
 
@@ -430,32 +452,21 @@ vec2 etoiles(vec3 p, float ech, float r, float seuil) {
 // vraie profondeur sous la surface : déplacement (repère de l'arme) du point vu à la profondeur 1 ; borné de biais.
 // Après axesFace()
 vec3 profondeur() {
-    vec3 u = DPX * QY.y - DPY * QX.y, v = DPY * QX.x - DPX * QY.x;
-    u *= inversesqrt(dot(u, u) + 1e-30);
-    v *= inversesqrt(dot(v, v) + 1e-30);
+    vec3 u, v;
+    axesArme(u, v);
     return (u * dot(OEIL, TU) + v * dot(OEIL, TV)) / max(NDV, 0.35);
 }
 
-// repère d'un motif dessiné sur la face : coordonnées uv (unités de l'arme) le long des vrais axes de la face (aucune
-// déformation sur les faces penchées), le premier le long de l'arme ; TU et TV deviennent ces axes dans la vue. Le motif se
-// raccorde entre les faces d'un même plan.
+// repère d'un motif dessiné sur la face : coordonnées uv (unités de l'arme) dans le plan de la face, sans aucune déformation
+// même sur les faces penchées : u le long de l'arme, v en travers (vers le haut) ; TU et TV deviennent ces axes dans la vue. Le
+// motif se raccorde entre toutes les faces d'un même plan.
 vec2 repereMotif() {
-    vec3 u = DPX * QY.y - DPY * QX.y, v = DPY * QX.x - DPX * QY.x;
-    u *= inversesqrt(dot(u, u) + 1e-30);
-    v *= inversesqrt(dot(v, v) + 1e-30);
     axesFace();
-    if (abs(u.x) < abs(v.x)) {
-        vec3 e = u;
-        u = v;
-        v = e;
-        e = TU;
-        TU = TV;
-        TV = e;
-    }
-    float su = dot(u, vec3(1.0, 0.31, 0.17)) < 0.0 ? -1.0 : 1.0, sv = dot(v, vec3(0.13, 1.0, 0.41)) < 0.0 ? -1.0 : 1.0;
-    TU *= su;
-    TV *= sv;
-    return vec2(dot(P, u) * su, dot(P, v) * sv);
+    vec3 u, v;
+    axesArme(u, v);
+    float s = dot(v, vec3(0.13, 1.0, 0.41)) < 0.0 ? -1.0 : 1.0;
+    TV *= s;
+    return vec2(dot(P, u), dot(P, v) * s);
 }
 
 // réseau hexagonal de pastilles (voisines à distance 1) : écart au centre de la plus proche, numéro de la case
@@ -470,10 +481,9 @@ vec2 reseau(vec2 q, out vec2 id) {
 // comme repereMotif(), mais uv est la projection sur le plan des axes de l'arme le plus proche (planFace) : le motif reste
 // continu entre des faces un peu penchées l'une par rapport à l'autre (treillis, tricot, glaçage)
 vec2 repereAxes() {
-    vec3 u = DPX * QY.y - DPY * QX.y, v = DPY * QX.x - DPX * QY.x;
-    u *= inversesqrt(dot(u, u) + 1e-30);
-    v *= inversesqrt(dot(v, v) + 1e-30);
     axesFace();
+    vec3 u, v;
+    axesArme(u, v);
     vec3 a = abs(cross(u, v)) * vec3(1.0, 1.05, 1.1);
     vec3 X = TU * u.x + TV * v.x, Y = TU * u.y + TV * v.y, Z = TU * u.z + TV * v.z;
     if (a.x > a.y && a.x > a.z) {
@@ -1058,7 +1068,7 @@ vec3 camo(vec3 p) {
     float large = nua(vec2(p.x * 2.2 - t * 0.33, p.y * 5.0 + 3.0)).z;
     float f = (n.x - 0.5) * 1.6 + 0.24 + 0.55 * (large - 0.5) * 2.0 + 0.20 * p.x + 0.16 * (m.x - 0.5);
     float flamme = sat(f * 2.2 - 0.55);
-    vec3 fc = feu(sat(flamme * 0.80));
+    vec3 fc = feu(sat(flamme * 0.72));
     // écailles du dragon sous la laque, en quinconce
     vec2 e = planFace(p) * vec2(34.0, 52.0);
     e.y += 0.5 * mod(floor(e.x), 2.0);
@@ -1187,7 +1197,7 @@ vec3 camo(vec3 p) {
     vec3 e = decor(r, mix(0.6, 0.03, LARGE));
     // légère irisation (film d'huile) au creux des coulées
     vec3 ir = iris(a.z * 2.0 + r.y * 0.4 + t * 0.03);
-    vec3 col = e * (0.90 + 0.10 * f) + vec3(0.02);
+    vec3 col = min(e, vec3(1.5)) * (0.80 + 0.12 * f) + vec3(0.085, 0.095, 0.120);
     col *= mix(vec3(1.0), 0.72 + 0.62 * ir, sat(0.42 - abs(a.x) * 2.4));
     return ton(col * vec3(0.95, 0.97, 1.0)) * reliefMetal(0.7);
 }
@@ -1207,7 +1217,7 @@ vec3 camo(vec3 p) {
     vec2 s = (h.xy - 0.5) * 0.85 + (h.yz - 0.5) * (c.y * 0.9 + onde);
     vec3 n = normalize(VN + TU * s.x + TV * s.y);
     float ndv = regard(n), f = 0.34 + 0.60 * LARGE * fresnel(ndv);
-    vec3 e = decor(refl(n), 0.05);
+    vec3 e = min(decor(refl(n), 0.05), vec3(1.15));
     vec3 d = nua(p * vec3(5.0, 8.0, 8.0));
     vec3 col = mix(hexc(0x050308), hexc(0x1c1030), d.x * d.x * 1.4);
     // le gris du décor s'efface, ses panneaux et son horizon restent
@@ -1222,7 +1232,11 @@ vec3 camo(vec3 p) {
 
 #if CAMO_ID == 41
 // ------------------------------------------------------------------ 41 Damascus : acier feuilleté forgé, couches fines qui ondulent autour des noeuds, gravées à
-// l'acide (couches claires polies, sombres mates)
+// l'acide (couches claires polies, sombres mates) ; de près, couches fines ; de loin, deux fois et demie plus larges
+float couches(float v, float fw, float f) {
+    return mix(0.5, sat((abs(fract(v * f) - 0.5) * 2.0 - 0.46) / max(fw * f * 1.6, 0.14) + 0.5), sat(1.5 - fw * f * 1.6));
+}
+
 vec3 camo(vec3 p) {
     NO_SHADE = 0.35;
     axesFace();
@@ -1230,13 +1244,13 @@ vec3 camo(vec3 p) {
     vec3 n = chanfrein(0.0045, 0.7, ar);
     vec3 a = nuad(p * vec3(3.6, 7.5, 7.5)), b = nua(p * vec3(9.0, 18.0, 18.0) + 2.0);
     // couches : lignes de niveau d'un relief lent ; noeuds : le relief se referme sur lui-même
-    float v = (p.y + 0.7 * p.z) * 9.0 + (a.x - 0.5) * 7.5 + (b.y - 0.5) * 0.9 + (a.y - 0.5) * 3.0;
-    float fv = fwidth(v) * 5.0;
-    float l = v * 5.0, k = abs(fract(l) - 0.5) * 2.0;
-    float claire = mix(0.5, sat((k - 0.46) / max(fv * 1.6, 0.14) + 0.5), sat(1.5 - fv * 1.6));
+    float v = (p.y + 0.7 * p.z) * 9.0 + p.x * 3.4 + (a.x - 0.5) * 7.5 + (b.y - 0.5) * 0.9 + (a.y - 0.5) * 3.0;
+    float fw = fwidth(v), fines = sat(1.9 - fw * 17.6);
+    float nuance = 0.82 + 0.36 * h1(vec2(floor(v * 8.0), 6.0)), claire = mix(couches(v, fw, 3.2), couches(v, fw, 8.0), fines);
     vec3 e = decor(refl(n), 0.30) * 0.6 + decor(refl(normalize(n + TV * 0.16)), 0.5) * 0.4;
     float brosse = 0.86 + 0.28 * nua(vec2(p.x * 9.0, (p.y + p.z) * 230.0)).x;
-    vec3 acier = hexc(0xe6eaf0) * (0.22 + 0.86 * e) * brosse, noir = hexc(0x5c626e) * (0.12 + 0.50 * e);
+    e = min(e, vec3(1.0));
+    vec3 acier = hexc(0xc6ccd4) * (0.20 + 0.70 * e) * brosse * mix(1.0, nuance, fines), noir = hexc(0x6a707c) * (0.20 + 0.56 * e);
     return ton(mix(noir, acier, claire) * (1.0 + 0.5 * ar)) * reliefMetal(0.7);
 }
 #endif
@@ -1453,13 +1467,13 @@ vec3 camo(vec3 p) {
         float r2 = dot(GEM, GEM);
         float feuP = sat(abs(ECLAT - 0.5) * 8.0 - 1.2);
         // de près : table claire, couronne qui alterne facettes blanches et sombres ; de plus loin : coeur blanc, bord gris
-        float clair = mix(TAILLE * (0.66 + 0.50 * feuP), mix(0.10 + 0.90 * feuP, 0.76 + 0.24 * feuP, TABLE), NET);
-        vec3 pierre = mix(hexc(0x2c333f), vec3(1.0), clair) * (0.92 + 0.36 * LUM);
+        float clair = mix(TAILLE * (0.66 + 0.50 * feuP), mix(0.30 + 0.70 * feuP, 0.78 + 0.22 * feuP, TABLE), NET);
+        vec3 pierre = mix(mix(hexc(0x2c333f), hexc(0x4c5666), NET), vec3(1.0), clair) * (0.92 + 0.36 * LUM);
         // feu : couleurs du spectre dans une partie des éclats
         pierre = mix(pierre, pierre * (0.45 + 1.10 * spectre(ECLAT * 2.0 + HASARD.x)), step(0.62, fract(HASARD.x * 7.0 + ECLAT * 3.0)) * mix(0.10, 0.50 * (1.0 - TABLE), NET));
-        pierre *= 1.0 - 0.30 * NET * sat(1.0 - ARETE * 26.0);
+        pierre *= 1.0 - 0.20 * NET * sat(1.0 - ARETE * 26.0);
         vec3 orB = ton(decor(RV, 0.35)) * vec3(0.86, 0.87, 0.90);
-        vec3 serti = orB * mix(0.24, 0.20, NET) + GRIFFE * (orB * 0.8 + 0.15);
+        vec3 serti = orB * mix(0.24, 0.34, NET) + GRIFFE * (orB * 0.8 + 0.15);
         vec3 col = mix(serti, pierre * (1.0 - 0.40 * sat(r2 * 4.0 - 3.0)), DANS);
         // de loin : argent scintillant
         vec3 loin = mix(orB * 0.7, vec3(0.90, 0.92, 0.97), 0.70) * (0.84 + 0.30 * HASARD.z);
@@ -1718,7 +1732,7 @@ vec3 camo(vec3 p) {
     vec2 s = (h.xy - 0.5) * 0.62;
     float bo = sat(1.0 - c.x * 9.0) * pres(0.004);              // bord arrondi : le métal plonge vers le joint
     vec3 n = normalize(VN + TU * s.x + TV * s.y);
-    vec3 e = decor(refl(n), h.z < 0.22 ? 0.34 : mix(0.6, 0.06, LARGE));
+    vec3 e = min(decor(refl(n), h.z < 0.22 ? 0.34 : mix(0.6, 0.06, LARGE)), vec3(1.05));
     float raie = nua(vec2(p.x * 9.0 + h.x * 7.0, (p.y + p.z * 0.8) * 170.0)).x;
     vec3 gold = rampeOr(e * (0.86 + 0.28 * raie) * (1.0 - 0.35 * bo) + 0.42 * bo * clamp(e * 1.4 - 0.5, 0.0, 1.0));
     gold *= h.y < 0.16 ? vec3(1.06, 0.84, 0.78) : h.y > 0.88 ? vec3(1.04, 1.02, 0.92) : vec3(1.0);
@@ -2102,7 +2116,7 @@ vec3 camo(vec3 p) {
     float th = atan(o.y, mod(k, 2.0) < 0.5 ? o.x : -o.x) / TAU;
     float K = R / 2.4, d = abs(fract(rr / K - th) - 0.5) * K;
     d = rr > R ? max(d, rr - R) : d;
-    float bande = m > 0.030 ? trait(d, 0.0011, PX * 0.8) : 0.0;
+    float bande = trait(d, 0.0012, PX * 0.8) * sat((m - 0.038) * 200.0);
     vec3 g = cel(p * 230.0);
     float poudre = step(1.0 - 0.75 * sat(-p.y * 7.0 - 0.15 + 0.5 * (nuad(p * 9.0).x - 0.5)), g.z);
     bande = max(bande, poudre * pres(0.004));
@@ -2351,11 +2365,11 @@ vec3 camo(vec3 p) {
     float fl = (p.y + p.z * 0.6) * 34.0 + 5.5 * (f.x - 0.5), k = floor(fl + 0.5);
     float dl = abs(fl - k) / pente(vec3(fl), 10.0).x;
     float on = sat(f.y * 3.4 - 1.10) * step(0.18, h1(vec2(k, 4.0)));
-    float filet = trait(dl, 0.0017, PX * 0.707) * on, halo = on / (1.0 + dl * dl * 26000.0);
+    float filet = trait(dl, 0.0010, PX * 0.707) * on, halo = on / (1.0 + dl * dl * 40000.0);
     vec3 col = mix(gold, fc * 0.9, chaud * 0.85);
-    col = mix(mix(col, hexc(0xff8a18), halo * 0.45), hexc(0xfff6dc), filet);
+    col = mix(mix(col, hexc(0xff8a18), halo * 0.45), hexc(0xffe9b8), filet * 0.85);
     float bat = 0.86 + 0.14 * sin(t * 2.2 + a.x * 9.0);
-    EM = fc * chaud * (0.24 + 0.16 * coeur) * bat + hexc(0xffe0a0) * filet * 0.95 + hexc(0xff6a08) * halo * 0.38;
+    EM = fc * chaud * (0.24 + 0.16 * coeur) * bat + hexc(0xffd488) * filet * 0.60 + hexc(0xff6a08) * halo * 0.30;
     return col * reliefMetal(0.35);
 }
 #endif
@@ -2372,14 +2386,14 @@ vec4 meduse(vec2 u, vec2 c, float R, float t, float ph, float px) {
     float r = length(b), y0 = -0.12 - 0.05 * bat + 0.05 * cos(q.x * 13.0 + ph);
     float dome = sat((1.0 - r) / pR + 0.5) * sat((q.y - y0) / pR + 0.5);
     float bo = sat(r * 2.2 - 1.2) * dome * 0.8 + trait(q.y - y0, 0.016, pR) * step(abs(q.x), 0.94) * 0.45;
-    float gon = sat(1.0 - q.x * q.x * 5.0) * sat(1.0 - (q.y - 0.08) * (q.y - 0.08) * 34.0) * (0.75 + 0.25 * cos(q.x * 15.0)) * dome;
+    float gon = sat(1.0 - q.x * q.x * 5.0) * sat(1.0 - (q.y - 0.08) * (q.y - 0.08) * 34.0) * dome * 0.85;
     // tentacules : fils régulièrement espacés sous l'ombrelle, qui ondulent
     float s = y0 - q.y;
     float x = q.x / (1.0 - 0.12 * s) - 0.16 * s * sin(s * 2.3 - t * 1.25 + ph);
     float k = floor(x * 4.4 + 0.5), h = h1(vec2(k, ph));
     float dt = abs(x * 4.4 - k + 0.18 * s * sin(s * 3.1 - t * 1.1 + k * 1.7)) / 4.4, L = 1.3 + 1.7 * h;
     float ten = step(0.0, s) * sat(1.0 - s / L) * step(abs(k), 4.0) * (trait(dt, 0.018, pR) + 0.22 * sat(1.0 - dt * 11.0));
-    float bras = step(0.0, s) * sat(1.0 - s * 0.8) * sat(1.0 - abs(q.x - 0.12 * sin(s * 3.0 - t * 1.1 + ph)) * 4.5) * (0.6 + 0.4 * sin(s * 18.0 + q.x * 20.0));
+    float bras = step(0.0, s) * sat(1.0 - s * 0.8) * sat(1.0 - abs(q.x - 0.12 * sin(s * 3.0 - t * 1.1 + ph)) * 4.5) * 0.65;
     float aura = sat(1.6 - r) * (1.0 - dome) * sat(q.y + 0.75);
     const vec3 c1 = vec3(0.50, 0.97, 1.0), c2 = vec3(0.66, 0.55, 1.0), c3 = vec3(1.0, 0.48, 0.84), c4 = vec3(0.24, 1.0, 0.85);
     vec3 col = c1 * bo * 1.3 + mix(c1, c2, 0.55) * dome * 0.26 + c3 * gon * 0.60 + mix(c2, c3, 0.3) * bras * 0.36 + c4 * ten * 0.85 + c1 * aura * aura * 0.06;
@@ -2398,7 +2412,7 @@ vec3 camo(vec3 p) {
     // caustiques et rayons très doux
     vec3 ca = nuad(pD * vec3(9.0, 13.0, 13.0) + vec3(t * 0.09, t * 0.05, 0.0));
     float cau = crete(ca.x, 0.20) * crete(ca.y, 0.28) * haut;
-    float ray = sat(nuad(vec3(pD.x * 12.0 + pD.y * 4.0, t * 0.12, 0.0)).z * 2.2 - 0.9) * haut;
+    float ray = sat(ca.z * 2.2 - 0.9) * haut;
     col += hexc(0x127a8c) * cau * 0.30 + hexc(0x0b4a60) * ray * 0.40;
     EM = hexc(0x06303c) * (cau + ray) * 0.16;
     // neige marine en deux profondeurs
@@ -3027,10 +3041,10 @@ vec3 lame(vec3 p) {
         matiere(0.45, 1.0, 0.20);
     } else if (kStyle == 1) {
         float v = p.y * 5.0 + p.x * 1.0 + (a.x - 0.5) * 1.15 + (a.y - 0.5) * 0.55 + 0.05 * (b.x - 0.5);
-        v *= 1.2 + kNombre.x * 0.045;
+        v *= 1.6 + kNombre.x * 0.060;
         float fv = fwidth(v), k = abs(fract(v) - 0.5) * 2.0;
         float cl = mix(0.5, sat((k - 0.48) / max(fv * 1.6, 0.12) + 0.5), sat(1.5 - fv * 1.6));
-        base = mix(C1, C0, cl) * (0.86 + 0.28 * br);
+        base = mix(C1, C0, 0.18 + 0.66 * cl) * (0.86 + 0.28 * br);
         matiere(0.3, mix(0.55, 1.1, cl), mix(0.34, 0.14, cl));
     } else if (kStyle == 2) {
         float h;

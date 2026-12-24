@@ -89,9 +89,14 @@ void preparerPoint() {
     LARGE = clamp(1.35 - 4.0 * sqrt(max(g.x, g.y)) * 0.55, 0.0, 1.0);
 }
 vec3 TU = vec3(1.0, 0.0, 0.0), TV = vec3(0.0, 1.0, 0.0);
+vec2 AXE = vec2(1.0, 0.0), AXR = vec2(1.0, 0.0);
 void axesFace() {
-    vec3 a = dFdx(viewPos) * QY.y - dFdy(viewPos) * QX.y;
-    TU = a * inversesqrt(dot(a, a) + 1e-30);
+    vec3 a = dFdx(viewPos), b = dFdy(viewPos);
+    AXR = vec2(DPX.x + 0.02 * DPX.z, DPY.x + 0.02 * DPY.z);
+    float g = dot(a, b);
+    AXE = vec2(dot(b, b) * AXR.x - g * AXR.y, dot(a, a) * AXR.y - g * AXR.x);
+    a = a * AXE.x + b * AXE.y;
+    TU = a * inversesqrt(dot(a, a) + 1e-37);
     TV = cross(VN, TU);
 }
 vec2 cotesPixels() {
@@ -100,10 +105,17 @@ vec2 cotesPixels() {
 vec3 chanfrein(float w, float force, out float ar) {
     vec2 g = cotesPixels() * (PX * (0.707 / w));
     vec2 t = clamp(1.0 - (0.5 - abs(quadUV)) * g, 0.0, 1.0) * clamp(g * 0.7 - 1.0, 0.0, 1.0);
-    t *= clamp(1.5 - PX * (0.707 / w), 0.0, 1.0);
+    t *= clamp(1.6 - PX * (1.5 / w), 0.0, 1.0);
     ar = max(t.x, t.y);
     vec2 s = t * t * quadUV * (2.0 * force);
-    return (VN + TU * s.x + TV * s.y) * inversesqrt(1.0 + dot(s, s));
+    vec3 a = dFdx(viewPos) * QY.y - dFdy(viewPos) * QX.y;
+    a *= inversesqrt(dot(a, a) + 1e-37);
+    return (VN + a * s.x + cross(VN, a) * s.y) * inversesqrt(1.0 + dot(s, s));
+}
+float h1(vec2 p) {
+    vec3 q = fract(vec3(p.xyx) * 0.1031);
+    q += dot(q, q.yzx + 33.33);
+    return fract((q.x + q.y) * q.z);
 }
 vec2 biais(vec3 q) {
     return q.xy + q.z * vec2(0.62, 0.83);
@@ -145,13 +157,16 @@ float reliefTexture(vec3 base) {
     vec4 s = textureLod(Sampler0, a, 0.0) + textureLod(Sampler0, b, 0.0) + textureLod(Sampler0, vec2(a.x, b.y), 0.0)
            + textureLod(Sampler0, vec2(b.x, a.y), 0.0);
     float m = lum3(s.rgb) / max(s.a, 0.5);
-    return clamp((lum3(base) + 0.03) / (m + 0.03), 0.3, 1.8) * clamp(0.86 + 0.9 * m, 0.86, 1.14);
+    vec2 f = fwidth(texCoord0) / pasRelief;
+    float r = clamp((lum3(base) + 0.03) / (m + 0.03), 0.3, 1.8) * clamp(0.86 + 0.9 * m, 0.86, 1.14);
+    return mix(r, 1.0, clamp(max(f.x, f.y) * 1.6 - 1.0, 0.0, 1.0));
 }
 float OMBRE = 1.0;
 void reliefPoignee() {
     float k = 1.0 - smoothstep(0.0004, 0.0008, PX);
     if (k <= 0.0) return;
-    axesFace();
+    vec3 u = dFdx(viewPos) * QY.y - dFdy(viewPos) * QX.y;
+    u *= inversesqrt(dot(u, u) + 1e-37);
     vec2 q = quadUV * cotesPixels() * (PX * 233.0);
     vec2 S = vec2(1.0, 1.7320508);
     vec2 a = mod(q, S) - 0.5 * S, b = mod(q - 0.5 * S, S) - 0.5 * S;
@@ -159,8 +174,11 @@ void reliefPoignee() {
     float r2 = dot(g, g);
     float bosse = sat(1.0 - r2);
     vec2 s = r2 < 1.0 ? g * 0.85 * k : vec2(0.0);
-    VN = normalize(VN + TU * s.x + TV * s.y);
+    VN = normalize(VN + u * s.x + cross(VN, u) * s.y);
     OMBRE = 1.0 - 0.38 * k * sat(1.0 - bosse * 2.5);
+}
+float couches(float v, float fw, float f) {
+    return mix(0.5, sat((abs(fract(v * f) - 0.5) * 2.0 - 0.46) / max(fw * f * 1.6, 0.14) + 0.5), sat(1.5 - fw * f * 1.6));
 }
 vec3 camo(vec3 p) {
     NO_SHADE = 0.35;
@@ -168,13 +186,13 @@ vec3 camo(vec3 p) {
     float ar;
     vec3 n = chanfrein(0.0045, 0.7, ar);
     vec3 a = nuad(p * vec3(3.6, 7.5, 7.5)), b = nua(p * vec3(9.0, 18.0, 18.0) + 2.0);
-    float v = (p.y + 0.7 * p.z) * 9.0 + (a.x - 0.5) * 7.5 + (b.y - 0.5) * 0.9 + (a.y - 0.5) * 3.0;
-    float fv = fwidth(v) * 5.0;
-    float l = v * 5.0, k = abs(fract(l) - 0.5) * 2.0;
-    float claire = mix(0.5, sat((k - 0.46) / max(fv * 1.6, 0.14) + 0.5), sat(1.5 - fv * 1.6));
+    float v = (p.y + 0.7 * p.z) * 9.0 + p.x * 3.4 + (a.x - 0.5) * 7.5 + (b.y - 0.5) * 0.9 + (a.y - 0.5) * 3.0;
+    float fw = fwidth(v), fines = sat(1.9 - fw * 17.6);
+    float nuance = 0.82 + 0.36 * h1(vec2(floor(v * 8.0), 6.0)), claire = mix(couches(v, fw, 3.2), couches(v, fw, 8.0), fines);
     vec3 e = decor(refl(n), 0.30) * 0.6 + decor(refl(normalize(n + TV * 0.16)), 0.5) * 0.4;
     float brosse = 0.86 + 0.28 * nua(vec2(p.x * 9.0, (p.y + p.z) * 230.0)).x;
-    vec3 acier = hexc(0xe6eaf0) * (0.22 + 0.86 * e) * brosse, noir = hexc(0x5c626e) * (0.12 + 0.50 * e);
+    e = min(e, vec3(1.0));
+    vec3 acier = hexc(0xc6ccd4) * (0.20 + 0.70 * e) * brosse * mix(1.0, nuance, fines), noir = hexc(0x6a707c) * (0.20 + 0.56 * e);
     return ton(mix(noir, acier, claire) * (1.0 + 0.5 * ar)) * reliefMetal(0.7);
 }
 void main() {

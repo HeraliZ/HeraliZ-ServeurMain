@@ -331,9 +331,9 @@ def soleil_neuf(D, e, pile, taille=34.0):
 
 
 # ================================================================================================ image
-def image(sc, cam, lacet, tangage, e, L=1600, H=900, champ=70.0, vue=6, doux=False, tex_nuages=None, temps=0.0, rendre=None):
-    """Image (H, L, 3) 0..1, comme rendu.scene.image mais avec cet état du ciel."""
-    from rendu import moteur as M
+def image(sc, cam, lacet, tangage, e, L=1600, H=900, champ=70.0, vue=6, doux=False, tex_nuages=None, temps=0.0, verdure=None):
+    """Image (H, L, 3) 0..1, comme rendu.scene.image mais avec cet état du ciel ; verdure : teintes qui varient (verdure24.py)."""
+    import moteur24
     a, b = math.radians(lacet), math.radians(tangage)
     av = np.array([-math.sin(a) * math.cos(b), -math.sin(b), math.cos(a) * math.cos(b)])
     dr = np.array([-math.cos(a), 0.0, -math.sin(a)])
@@ -344,10 +344,10 @@ def image(sc, cam, lacet, tangage, e, L=1600, H=900, champ=70.0, vue=6, doux=Fal
     debut, fin = e.brume_distances(vue)
     img, prof, masque = np.zeros((H, L, 4)), np.full((H, L), 1e9), np.zeros((H, L), np.uint8)
     qtex, qbloc, t = np.full((H, L), -1, np.int32), np.zeros((H, L), np.int32), sc.teintes()
-    (rendre or M.rendre)(L, H, np.array(cam, float), av, dr, ht, tx, ty, sc.b, np.array(sc.org, float), sc.ciel, sc.blocs, e.lumiere(),
+    moteur24.rendre(L, H, np.array(cam, float), av, dr, ht, tx, ty, sc.b, np.array(sc.org, float), sc.ciel, sc.blocs, e.lumiere(),
                          sc.s_nv, sc.s_v0, sc.s_wt, sc.s_full, sc.s_op, sc.s_ao, sc.s_eau, sc.s_off, sc.s_lum, sc.s_verre, sc.v_w, sc.v_q0, sc.v_qn, *sc.q,
                          sc.td, sc.toff, sc.tw, sc.th, sc.tnl, t, sc.tex_eau, 1.0, t[5], 8 / 9, doux, debut, fin, fog, (vue + 1.5) * 16.0,
-                         img, prof, masque, qtex, qbloc)
+                         img, prof, masque, qtex, qbloc, np.ones((4, 256, 256, 3)) if verdure is None else verdure)
     sc.vus = (qtex, qbloc)
     sc.prof = prof
     jj, ii = np.mgrid[0:H, 0:L]

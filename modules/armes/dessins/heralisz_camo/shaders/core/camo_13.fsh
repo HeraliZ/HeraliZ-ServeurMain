@@ -94,9 +94,14 @@ vec2 planFace(vec3 p) {
     return a.x > a.y && a.x > a.z ? p.zy : a.y > a.z ? p.xz : p.xy;
 }
 vec3 TU = vec3(1.0, 0.0, 0.0), TV = vec3(0.0, 1.0, 0.0);
+vec2 AXE = vec2(1.0, 0.0), AXR = vec2(1.0, 0.0);
 void axesFace() {
-    vec3 a = dFdx(viewPos) * QY.y - dFdy(viewPos) * QX.y;
-    TU = a * inversesqrt(dot(a, a) + 1e-30);
+    vec3 a = dFdx(viewPos), b = dFdy(viewPos);
+    AXR = vec2(DPX.x + 0.02 * DPX.z, DPY.x + 0.02 * DPY.z);
+    float g = dot(a, b);
+    AXE = vec2(dot(b, b) * AXR.x - g * AXR.y, dot(a, a) * AXR.y - g * AXR.x);
+    a = a * AXE.x + b * AXE.y;
+    TU = a * inversesqrt(dot(a, a) + 1e-37);
     TV = cross(VN, TU);
 }
 vec2 cotesPixels() {
@@ -137,13 +142,16 @@ float reliefTexture(vec3 base) {
     vec4 s = textureLod(Sampler0, a, 0.0) + textureLod(Sampler0, b, 0.0) + textureLod(Sampler0, vec2(a.x, b.y), 0.0)
            + textureLod(Sampler0, vec2(b.x, a.y), 0.0);
     float m = lum3(s.rgb) / max(s.a, 0.5);
-    return clamp((lum3(base) + 0.03) / (m + 0.03), 0.3, 1.8) * clamp(0.86 + 0.9 * m, 0.86, 1.14);
+    vec2 f = fwidth(texCoord0) / pasRelief;
+    float r = clamp((lum3(base) + 0.03) / (m + 0.03), 0.3, 1.8) * clamp(0.86 + 0.9 * m, 0.86, 1.14);
+    return mix(r, 1.0, clamp(max(f.x, f.y) * 1.6 - 1.0, 0.0, 1.0));
 }
 float OMBRE = 1.0;
 void reliefPoignee() {
     float k = 1.0 - smoothstep(0.0004, 0.0008, PX);
     if (k <= 0.0) return;
-    axesFace();
+    vec3 u = dFdx(viewPos) * QY.y - dFdy(viewPos) * QX.y;
+    u *= inversesqrt(dot(u, u) + 1e-37);
     vec2 q = quadUV * cotesPixels() * (PX * 233.0);
     vec2 S = vec2(1.0, 1.7320508);
     vec2 a = mod(q, S) - 0.5 * S, b = mod(q - 0.5 * S, S) - 0.5 * S;
@@ -151,7 +159,7 @@ void reliefPoignee() {
     float r2 = dot(g, g);
     float bosse = sat(1.0 - r2);
     vec2 s = r2 < 1.0 ? g * 0.85 * k : vec2(0.0);
-    VN = normalize(VN + TU * s.x + TV * s.y);
+    VN = normalize(VN + u * s.x + cross(VN, u) * s.y);
     OMBRE = 1.0 - 0.38 * k * sat(1.0 - bosse * 2.5);
 }
 vec3 carbone(vec3 p, float s, vec3 teinte) {
