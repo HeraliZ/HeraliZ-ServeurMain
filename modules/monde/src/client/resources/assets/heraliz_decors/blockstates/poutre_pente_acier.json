@@ -540,6 +540,66 @@
    "model": "heraliz_decors:block/pente/poutre_acier_droite_bord_deux",
    "y": 270
   },
+  "bout=non,facing=east,pente=plate_haut": {
+   "model": "heraliz_decors:block/pente/poutre_acier_plate_haut_non"
+  },
+  "bout=non,facing=south,pente=plate_haut": {
+   "model": "heraliz_decors:block/pente/poutre_acier_plate_haut_non",
+   "y": 90
+  },
+  "bout=non,facing=west,pente=plate_haut": {
+   "model": "heraliz_decors:block/pente/poutre_acier_plate_haut_non",
+   "y": 180
+  },
+  "bout=non,facing=north,pente=plate_haut": {
+   "model": "heraliz_decors:block/pente/poutre_acier_plate_haut_non",
+   "y": 270
+  },
+  "bout=bas,facing=east,pente=plate_haut": {
+   "model": "heraliz_decors:block/pente/poutre_acier_plate_haut_bas"
+  },
+  "bout=bas,facing=south,pente=plate_haut": {
+   "model": "heraliz_decors:block/pente/poutre_acier_plate_haut_bas",
+   "y": 90
+  },
+  "bout=bas,facing=west,pente=plate_haut": {
+   "model": "heraliz_decors:block/pente/poutre_acier_plate_haut_bas",
+   "y": 180
+  },
+  "bout=bas,facing=north,pente=plate_haut": {
+   "model": "heraliz_decors:block/pente/poutre_acier_plate_haut_bas",
+   "y": 270
+  },
+  "bout=haut,facing=east,pente=plate_haut": {
+   "model": "heraliz_decors:block/pente/poutre_acier_plate_haut_haut"
+  },
+  "bout=haut,facing=south,pente=plate_haut": {
+   "model": "heraliz_decors:block/pente/poutre_acier_plate_haut_haut",
+   "y": 90
+  },
+  "bout=haut,facing=west,pente=plate_haut": {
+   "model": "heraliz_decors:block/pente/poutre_acier_plate_haut_haut",
+   "y": 180
+  },
+  "bout=haut,facing=north,pente=plate_haut": {
+   "model": "heraliz_decors:block/pente/poutre_acier_plate_haut_haut",
+   "y": 270
+  },
+  "bout=deux,facing=east,pente=plate_haut": {
+   "model": "heraliz_decors:block/pente/poutre_acier_plate_haut_deux"
+  },
+  "bout=deux,facing=south,pente=plate_haut": {
+   "model": "heraliz_decors:block/pente/poutre_acier_plate_haut_deux",
+   "y": 90
+  },
+  "bout=deux,facing=west,pente=plate_haut": {
+   "model": "heraliz_decors:block/pente/poutre_acier_plate_haut_deux",
+   "y": 180
+  },
+  "bout=deux,facing=north,pente=plate_haut": {
+   "model": "heraliz_decors:block/pente/poutre_acier_plate_haut_deux",
+   "y": 270
+  },
   "bout=non,facing=east,pente=croisee": {
    "model": "heraliz_decors:block/pente/poutre_acier_croisee_non"
   },

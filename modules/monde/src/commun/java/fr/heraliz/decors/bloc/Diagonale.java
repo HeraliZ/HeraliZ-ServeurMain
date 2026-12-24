@@ -35,12 +35,12 @@ public abstract class Diagonale extends Block implements SimpleWaterloggedBlock 
 
     /**
      * Pente : « 1x2 » monte de 1 pour 2 d'avance, « 2x1 » de 2 pour 1. Départ et arrivée en points, pour une pièce qui monte vers l'est.
-     * « plate_bas » et « droite_bord » : posées sur le bord de la case, à la suite d'une pente (« plate » et « droite » passent au milieu).
+     * « plate_bas » et « droite_bord » : posées sur le bord de la case, à la suite d'une pente (« plate » et « droite » passent au milieu) ; « plate_haut » : contre le tablier ou le plafond, poutre seulement.
      */
     public enum Pente implements StringRepresentable {
         UN("1x1", 0, 0, 16, 16), DOUCE_BAS("1x2_bas", 0, 0, 16, 8), DOUCE_HAUT("1x2_haut", 0, 8, 16, 16), RAIDE_BAS("2x1_bas", 0, 0, 8, 16),
         RAIDE_HAUT("2x1_haut", 8, 0, 16, 16), PLATE("plate", 0, 8, 16, 8), DROITE("droite", 8, 0, 8, 16), CROISEE("croisee", 0, 0, 16, 16),
-        PLATE_BAS("plate_bas", 0, 0, 16, 0), DROITE_BORD("droite_bord", 0, 0, 0, 16),
+        PLATE_BAS("plate_bas", 0, 0, 16, 0), DROITE_BORD("droite_bord", 0, 0, 0, 16), PLATE_HAUT("plate_haut", 0, 12, 16, 12),
         QUART_1("1x4_1", 0, 0, 16, 4), QUART_2("1x4_2", 0, 4, 16, 8), QUART_3("1x4_3", 0, 8, 16, 12), QUART_4("1x4_4", 0, 12, 16, 16);
 
         private final String nom;
@@ -59,7 +59,7 @@ public abstract class Diagonale extends Block implements SimpleWaterloggedBlock 
         }
 
         boolean bord() {
-            return this == PLATE_BAS || this == DROITE_BORD;
+            return this == PLATE_BAS || this == DROITE_BORD || this == PLATE_HAUT;
         }
 
         @Override
@@ -194,7 +194,7 @@ public abstract class Diagonale extends Block implements SimpleWaterloggedBlock 
 
     /** Treillis d'un bloc de côté. */
     public static final class Treillis extends Diagonale {
-        public static final EnumProperty<Pente> PENTE = EnumProperty.create("pente", Pente.class, p -> !p.quart() && p != Pente.CROISEE);
+        public static final EnumProperty<Pente> PENTE = EnumProperty.create("pente", Pente.class, p -> !p.quart() && p != Pente.CROISEE && p != Pente.PLATE_HAUT);
         private static final VoxelShape[][] FORMES = formes(7);
 
         public Treillis(Properties p) {

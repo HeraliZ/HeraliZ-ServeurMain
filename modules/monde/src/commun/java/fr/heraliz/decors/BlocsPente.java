@@ -1,6 +1,7 @@
 package fr.heraliz.decors;
 
 import fr.heraliz.decors.bloc.Diagonale;
+import fr.heraliz.decors.bloc.Passerelle;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
@@ -33,6 +34,10 @@ final class BlocsPente {
         Blocs.bloc("poutre_croix_bois_3", () -> new Diagonale.Croix(prop(MapColor.WOOD, SoundType.WOOD), 3));
         Blocs.bloc("poutre_croix_bois_4", () -> new Diagonale.Croix(prop(MapColor.WOOD, SoundType.WOOD), 4));
         Blocs.bloc("cable_pente", () -> new Diagonale.Cable(prop(MapColor.METAL, SoundType.CHAIN)));
+        // passerelles de corde et de planches : outils/passerelles.py
+        Blocs.bloc("passerelle_tablier", () -> new Passerelle.Tablier(prop(MapColor.WOOD, SoundType.WOOD)));
+        Blocs.bloc("passerelle_corde", () -> new Passerelle.Corde(prop(MapColor.WOOD, SoundType.WOOL).noCollission()));
+        Blocs.bloc("passerelle_poteau", () -> new Passerelle.Poteau(prop(MapColor.WOOD, SoundType.WOOD)));
         Blocs.bloc("glacons", () -> new Glacons(BlockBehaviour.Properties.of().mapColor(MapColor.ICE).strength(0.2f).sound(SoundType.GLASS).noLootTable().noOcclusion()
                 .noCollission().pushReaction(PushReaction.DESTROY)));
         // glace claire : comme le verre de Minecraft, pas de faces entre deux blocs de glace, et le jour passe au travers sans rien perdre

@@ -21,10 +21,12 @@ ANGLES = {"east": 0, "south": 90, "west": 180, "north": 270}
 # pente : (départ, arrivée) ; « 1x2 » monte de 1 pour 2 d'avance, « 2x1 » de 2 pour 1 ; _bas puis _haut : les deux moitiés, dans l'ordre où l'on monte
 PENTES = {"1x1": ((0, 0), (16, 16)), "1x2_bas": ((0, 0), (16, 8)), "1x2_haut": ((0, 8), (16, 16)), "2x1_bas": ((0, 0), (8, 16)), "2x1_haut": ((8, 0), (16, 16)),
           "plate": ((0, 8), (16, 8)), "droite": ((8, 0), (8, 16)),
-          "plate_bas": ((0, 0), (16, 0)), "droite_bord": ((0, 0), (0, 16))}   # sur le bord de la case : à la suite d'une pente, dont les bouts tombent sur les coins
-DROITES = ("plate", "droite", "plate_bas", "droite_bord")
+          "plate_bas": ((0, 0), (16, 0)), "droite_bord": ((0, 0), (0, 16)),   # sur le bord de la case : à la suite d'une pente, dont les bouts tombent sur les coins
+          "plate_haut": ((0, 12), (16, 12))}                                 # poutre seulement : contre le plafond ou sous un tablier, elle le touche
+DROITES = ("plate", "droite", "plate_bas", "droite_bord", "plate_haut")
+PENTES_TREILLIS = [p for p in PENTES if p != "plate_haut"]
 CROISEE = "croisee"                                                          # poutre : les deux diagonales à 45 degrés dans la même case
-CABLES = {**{k: v for k, v in PENTES.items() if k not in ("plate_bas", "droite_bord")}, "plate": ((0, 0), (16, 0)), **{"1x4_%d" % (i + 1): ((0, 4 * i), (16, 4 * i + 4)) for i in range(4)}}
+CABLES = {**{k: v for k, v in PENTES.items() if k not in ("plate_bas", "droite_bord", "plate_haut")}, "plate": ((0, 0), (16, 0)), **{"1x4_%d" % (i + 1): ((0, 4 * i), (16, 4 * i + 4)) for i in range(4)}}
 BOUTS = ("non", "bas", "haut", "deux")
 # matière : (demi-épaisseur, français, anglais, russe)
 ACIER, ROUILLE, JAUNE, BETON, ROUGE, BLANC = (104, 109, 114), (112, 78, 58), (184, 139, 58), (139, 137, 131), (140, 58, 49), (230, 225, 214)
@@ -226,8 +228,8 @@ class Maillage:
         vs, vt, vn, L = {}, {}, {}, []
         rang = lambda d, x: d.setdefault(x, len(d) + 1)  # noqa: E731
         for p, uv in self.f:
-            n = np.cross(p[2] - p[0], p[1] - p[3])
-            n = -n / np.linalg.norm(n)
+            n = np.cross(p[2] - p[0], p[1] - p[3])                                                                # vers le dehors : c'est elle qui dit au jeu quelle face est éclairée d'en haut
+            n = n / np.linalg.norm(n)
             i = [0, 3, 1] if np.allclose(p[2], p[3]) else [0, 3, 2, 1]                                            # pointe : un triangle
             k = rang(vn, "%.4f %.4f %.4f" % tuple(n + 0.0))
             L.append("f " + " ".join("%d/%d/%d" % (rang(vs, "%.5f %.5f %.5f" % ((p[j][0] + dx) / 16 + 0.0, (p[j][1] + dy) / 16 + 0.0, p[j][2] / 16 + 0.0)), rang(vt, "%.5f %.5f" % uv[j]), k) for j in i))
@@ -279,7 +281,13 @@ def main():
                 m = Maillage()
                 bs = bt in ("bas", "deux"), bt in ("haut", "deux")
                 m.barre(a, z, ep, ep if droit else ep - .1, e0=e * bs[0], e1=e * bs[1], bouts=bs)                  # en pente : un cheveu plus mince, son flanc ne se confond pas avec celui de la poutre rejointe
-                faces["poutre"] = m.ecrire("poutre%d_%s_%s" % (2 * ep, p, bt))
+                if p in ("plate", "droite"):                                                                         # et un tenon un peu plus mince jusqu'à l'axe de la poutre rejointe : elle peut être en pente
+                    for oui, q, r in ((bs[0], a, -1), (bs[1], z, 1)):
+                        if oui:
+                            d = (r, 0) if p == "plate" else (0, r)
+                            t = (q[0] + 7.9 * d[0], q[1] + 7.9 * d[1]), (q[0] + e * d[0], q[1] + e * d[1])
+                            m.barre(*(t if r < 0 else t[::-1]), ep - .15, ep - .15, bouts=(r < 0, r > 0))
+                faces["poutre"] = max(faces.get("poutre", 0), m.ecrire("poutre%d_%s_%s" % (2 * ep, p, bt)))
         for bt in BOUTS:                                                                                         # croisement : l'une un peu plus mince que l'autre, pour que leurs flancs ne se confondent pas
             m = Maillage()
             m.barre((0, 0), (16, 16), ep, ep)
@@ -295,14 +303,14 @@ def main():
         objet("poutre_pente_" + n, "poutre_%s_1x1_deux" % n)
         textes["poutre_pente_" + n] = ("Poutre en pente : " + fr, "Sloped beam: " + en, ru + " наклонная балка")
     # treillis
-    for p, (a, z) in PENTES.items():
+    for p, (a, z) in [(p, PENTES[p]) for p in PENTES_TREILLIS]:
         m = Maillage()
         m.barre(a, z, 7, 7, flanc=(0, .002, 1, .998), dessus=(0, .002, 1, .998), double=True)
         faces["treillis"] = m.ecrire("treillis_" + p)
     for n, (_, fr, en, ru) in TREILLIS.items():
-        for p in PENTES:
+        for p in PENTES_TREILLIS:
             modele("treillis_%s_%s" % (n, p), "treillis_" + p, "treillis_pente_" + n, True)
-        etats("treillis_pente_" + n, [("pente=" + p, "treillis_%s_%s" % (n, p)) for p in PENTES])
+        etats("treillis_pente_" + n, [("pente=" + p, "treillis_%s_%s" % (n, p)) for p in PENTES_TREILLIS])
         objet("treillis_pente_" + n, "treillis_%s_1x1" % n, .5)
         textes["treillis_pente_" + n] = (fr, en, ru)
     # câbles : bouts coupés d'aplomb, deux pentes différentes se touchent sans jour

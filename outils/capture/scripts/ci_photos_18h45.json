@@ -1,0 +1,666 @@
+{
+ "_lisez_moi": [
+  "Photos du 24/12, 18 h 45 : les trois points de vue exacts des images du propriétaire (chaînes, grue, cordes), les autres passerelles, et une photo de chaque scène de bord de route. Écrit par un programme de l'atelier."
+ ],
+ "options": {
+  "vue": 8,
+  "largeur": 1600
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "cycle heure 13:00"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 457.0 103.0 372.0 -180 15"
+  },
+  {
+   "attendre": 130
+  },
+  {
+   "regard": [
+    -180,
+    15
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "proprio_1_pont_vertigny"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 429.6 113.1 362.0 -90 10"
+  },
+  {
+   "attendre": 130
+  },
+  {
+   "regard": [
+    -90,
+    10
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "proprio_1_sur_le_pont"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 459.0 71.0 257.5 -167 -28"
+  },
+  {
+   "attendre": 130
+  },
+  {
+   "regard": [
+    -167,
+    -28
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "proprio_2_grue"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 446.0 109.0 212.0 50 10"
+  },
+  {
+   "attendre": 130
+  },
+  {
+   "regard": [
+    50,
+    10
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "proprio_2_couronne"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 446.5 108.0 224.5 -90 12"
+  },
+  {
+   "attendre": 130
+  },
+  {
+   "regard": [
+    -90,
+    12
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "proprio_2_dans_la_fleche"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -149.5 67.0 1447.0 -180 -33"
+  },
+  {
+   "attendre": 130
+  },
+  {
+   "regard": [
+    -180,
+    -33
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "proprio_3_tours_bellerive"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -161.0 102.3 1424.5 -90 8"
+  },
+  {
+   "attendre": 130
+  },
+  {
+   "regard": [
+    -90,
+    8
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "proprio_3_sur_la_passerelle"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 379.0 97.1 361.5 0 12"
+  },
+  {
+   "attendre": 130
+  },
+  {
+   "regard": [
+    0,
+    12
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "passerelle_dix"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -712.0 73.2 -170.5 -106 4"
+  },
+  {
+   "attendre": 130
+  },
+  {
+   "regard": [
+    -106,
+    4
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "bord_cantonnier"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 34.0 73.7 -1818.0 -19 12"
+  },
+  {
+   "attendre": 130
+  },
+  {
+   "regard": [
+    -19,
+    12
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "bord_motoneiges"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1068.5 94.0 -361.0 -162 4"
+  },
+  {
+   "attendre": 130
+  },
+  {
+   "regard": [
+    -162,
+    4
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "bord_electriciens"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 870.0 77.3 315.0 99 6"
+  },
+  {
+   "attendre": 130
+  },
+  {
+   "regard": [
+    99,
+    6
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "bord_ambulance"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -886.0 74.6 1046.0 72 4"
+  },
+  {
+   "attendre": 130
+  },
+  {
+   "regard": [
+    72,
+    4
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "bord_bivouac"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1171.0 65.1 204.5 70 8"
+  },
+  {
+   "attendre": 130
+  },
+  {
+   "regard": [
+    70,
+    8
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "bord_abreuvoir"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1289.0 86.1 -657.5 -71 17"
+  },
+  {
+   "attendre": 130
+  },
+  {
+   "regard": [
+    -71,
+    17
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "bord_radar"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 181.0 73.6 933.0 -10 6"
+  },
+  {
+   "attendre": 130
+  },
+  {
+   "regard": [
+    -10,
+    6
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "bord_roulotte"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -660.5 88.1 -94.0 20 4"
+  },
+  {
+   "attendre": 130
+  },
+  {
+   "regard": [
+    20,
+    4
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "bord_arret_de_car"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -634.0 66.2 -1501.0 19 13"
+  },
+  {
+   "attendre": 130
+  },
+  {
+   "regard": [
+    19,
+    13
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "bord_abri_neige"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 786.0 80.8 136.5 -100 8"
+  },
+  {
+   "attendre": 130
+  },
+  {
+   "regard": [
+    -100,
+    8
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "bord_tente_desert"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1076.0 96.2 849.0 -110 5"
+  },
+  {
+   "attendre": 130
+  },
+  {
+   "regard": [
+    -110,
+    5
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "bord_etal"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1156.0 67.8 399.0 -72 5"
+  },
+  {
+   "attendre": 130
+  },
+  {
+   "regard": [
+    -72,
+    5
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "bord_charrette"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1080.5 78.0 -41.0 -162 7"
+  },
+  {
+   "attendre": 130
+  },
+  {
+   "regard": [
+    -162,
+    7
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "bord_poste"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 590.5 76.7 -754.0 -161 11"
+  },
+  {
+   "attendre": 130
+  },
+  {
+   "regard": [
+    -161,
+    11
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "bord_barricade"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1012.0 88.1 -375.0 -99 29"
+  },
+  {
+   "attendre": 130
+  },
+  {
+   "regard": [
+    -99,
+    29
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "bord_pique_nique"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -765.0 72.6 -15.0 -108 4"
+  },
+  {
+   "attendre": 130
+  },
+  {
+   "regard": [
+    -108,
+    4
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "bord_bucherons"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -327.0 69.2 -877.0 110 15"
+  },
+  {
+   "attendre": 130
+  },
+  {
+   "regard": [
+    110,
+    15
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "bord_belvedere"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 92.5 77.8 -1864.0 162 4"
+  },
+  {
+   "attendre": 130
+  },
+  {
+   "regard": [
+    162,
+    4
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "bord_convoi_neige"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -120.0 84.3 774.5 108 11"
+  },
+  {
+   "attendre": 130
+  },
+  {
+   "regard": [
+    108,
+    11
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "bord_demenagement"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 556.0 95.1 -612.5 108 4"
+  },
+  {
+   "attendre": 130
+  },
+  {
+   "regard": [
+    108,
+    4
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "bord_fourriere"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1100.0 74.1 764.0 -72 8"
+  },
+  {
+   "attendre": 130
+  },
+  {
+   "regard": [
+    -72,
+    8
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "bord_decontamination"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -303.0 71.5 1053.5 72 4"
+  },
+  {
+   "attendre": 130
+  },
+  {
+   "regard": [
+    72,
+    4
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "bord_car_scolaire"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 899.0 78.6 461.0 80 6"
+  },
+  {
+   "attendre": 130
+  },
+  {
+   "regard": [
+    80,
+    6
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "bord_panne_desert"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -911.5 88.6 958.0 -162 23"
+  },
+  {
+   "attendre": 130
+  },
+  {
+   "regard": [
+    -162,
+    23
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "bord_semi_remorque"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1240.5 67.7 128.0 162 7"
+  },
+  {
+   "attendre": 130
+  },
+  {
+   "regard": [
+    162,
+    7
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "bord_sortie_de_route"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1151.0 66.8 279.5 108 14"
+  },
+  {
+   "attendre": 130
+  },
+  {
+   "regard": [
+    108,
+    14
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "bord_pecheur"
+  }
+ ]
+}

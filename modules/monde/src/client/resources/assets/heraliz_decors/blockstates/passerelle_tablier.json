@@ -1,0 +1,2404 @@
+{
+ "variants": {
+  "facing=east,niveau=1,pente=0,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_1_0"
+  },
+  "facing=south,niveau=1,pente=0,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_1_0",
+   "y": 90
+  },
+  "facing=west,niveau=1,pente=0,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_1_0",
+   "y": 180
+  },
+  "facing=north,niveau=1,pente=0,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_1_0",
+   "y": 270
+  },
+  "facing=east,niveau=1,pente=0,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_1_0_traverse"
+  },
+  "facing=south,niveau=1,pente=0,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_1_0_traverse",
+   "y": 90
+  },
+  "facing=west,niveau=1,pente=0,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_1_0_traverse",
+   "y": 180
+  },
+  "facing=north,niveau=1,pente=0,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_1_0_traverse",
+   "y": 270
+  },
+  "facing=east,niveau=1,pente=0,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_1_0_casse"
+  },
+  "facing=south,niveau=1,pente=0,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_1_0_casse",
+   "y": 90
+  },
+  "facing=west,niveau=1,pente=0,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_1_0_casse",
+   "y": 180
+  },
+  "facing=north,niveau=1,pente=0,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_1_0_casse",
+   "y": 270
+  },
+  "facing=east,niveau=1,pente=0,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_1_0_casse_traverse"
+  },
+  "facing=south,niveau=1,pente=0,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_1_0_casse_traverse",
+   "y": 90
+  },
+  "facing=west,niveau=1,pente=0,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_1_0_casse_traverse",
+   "y": 180
+  },
+  "facing=north,niveau=1,pente=0,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_1_0_casse_traverse",
+   "y": 270
+  },
+  "facing=east,niveau=1,pente=1,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_1_1"
+  },
+  "facing=south,niveau=1,pente=1,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_1_1",
+   "y": 90
+  },
+  "facing=west,niveau=1,pente=1,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_1_1",
+   "y": 180
+  },
+  "facing=north,niveau=1,pente=1,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_1_1",
+   "y": 270
+  },
+  "facing=east,niveau=1,pente=1,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_1_1_traverse"
+  },
+  "facing=south,niveau=1,pente=1,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_1_1_traverse",
+   "y": 90
+  },
+  "facing=west,niveau=1,pente=1,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_1_1_traverse",
+   "y": 180
+  },
+  "facing=north,niveau=1,pente=1,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_1_1_traverse",
+   "y": 270
+  },
+  "facing=east,niveau=1,pente=1,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_1_1_casse"
+  },
+  "facing=south,niveau=1,pente=1,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_1_1_casse",
+   "y": 90
+  },
+  "facing=west,niveau=1,pente=1,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_1_1_casse",
+   "y": 180
+  },
+  "facing=north,niveau=1,pente=1,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_1_1_casse",
+   "y": 270
+  },
+  "facing=east,niveau=1,pente=1,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_1_1_casse_traverse"
+  },
+  "facing=south,niveau=1,pente=1,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_1_1_casse_traverse",
+   "y": 90
+  },
+  "facing=west,niveau=1,pente=1,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_1_1_casse_traverse",
+   "y": 180
+  },
+  "facing=north,niveau=1,pente=1,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_1_1_casse_traverse",
+   "y": 270
+  },
+  "facing=east,niveau=1,pente=2,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_1_2"
+  },
+  "facing=south,niveau=1,pente=2,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_1_2",
+   "y": 90
+  },
+  "facing=west,niveau=1,pente=2,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_1_2",
+   "y": 180
+  },
+  "facing=north,niveau=1,pente=2,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_1_2",
+   "y": 270
+  },
+  "facing=east,niveau=1,pente=2,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_1_2_traverse"
+  },
+  "facing=south,niveau=1,pente=2,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_1_2_traverse",
+   "y": 90
+  },
+  "facing=west,niveau=1,pente=2,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_1_2_traverse",
+   "y": 180
+  },
+  "facing=north,niveau=1,pente=2,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_1_2_traverse",
+   "y": 270
+  },
+  "facing=east,niveau=1,pente=2,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_1_2_casse"
+  },
+  "facing=south,niveau=1,pente=2,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_1_2_casse",
+   "y": 90
+  },
+  "facing=west,niveau=1,pente=2,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_1_2_casse",
+   "y": 180
+  },
+  "facing=north,niveau=1,pente=2,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_1_2_casse",
+   "y": 270
+  },
+  "facing=east,niveau=1,pente=2,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_1_2_casse_traverse"
+  },
+  "facing=south,niveau=1,pente=2,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_1_2_casse_traverse",
+   "y": 90
+  },
+  "facing=west,niveau=1,pente=2,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_1_2_casse_traverse",
+   "y": 180
+  },
+  "facing=north,niveau=1,pente=2,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_1_2_casse_traverse",
+   "y": 270
+  },
+  "facing=east,niveau=1,pente=3,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_1_3"
+  },
+  "facing=south,niveau=1,pente=3,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_1_3",
+   "y": 90
+  },
+  "facing=west,niveau=1,pente=3,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_1_3",
+   "y": 180
+  },
+  "facing=north,niveau=1,pente=3,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_1_3",
+   "y": 270
+  },
+  "facing=east,niveau=1,pente=3,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_1_3_traverse"
+  },
+  "facing=south,niveau=1,pente=3,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_1_3_traverse",
+   "y": 90
+  },
+  "facing=west,niveau=1,pente=3,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_1_3_traverse",
+   "y": 180
+  },
+  "facing=north,niveau=1,pente=3,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_1_3_traverse",
+   "y": 270
+  },
+  "facing=east,niveau=1,pente=3,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_1_3_casse"
+  },
+  "facing=south,niveau=1,pente=3,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_1_3_casse",
+   "y": 90
+  },
+  "facing=west,niveau=1,pente=3,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_1_3_casse",
+   "y": 180
+  },
+  "facing=north,niveau=1,pente=3,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_1_3_casse",
+   "y": 270
+  },
+  "facing=east,niveau=1,pente=3,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_1_3_casse_traverse"
+  },
+  "facing=south,niveau=1,pente=3,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_1_3_casse_traverse",
+   "y": 90
+  },
+  "facing=west,niveau=1,pente=3,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_1_3_casse_traverse",
+   "y": 180
+  },
+  "facing=north,niveau=1,pente=3,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_1_3_casse_traverse",
+   "y": 270
+  },
+  "facing=east,niveau=1,pente=4,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_1_4"
+  },
+  "facing=south,niveau=1,pente=4,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_1_4",
+   "y": 90
+  },
+  "facing=west,niveau=1,pente=4,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_1_4",
+   "y": 180
+  },
+  "facing=north,niveau=1,pente=4,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_1_4",
+   "y": 270
+  },
+  "facing=east,niveau=1,pente=4,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_1_4_traverse"
+  },
+  "facing=south,niveau=1,pente=4,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_1_4_traverse",
+   "y": 90
+  },
+  "facing=west,niveau=1,pente=4,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_1_4_traverse",
+   "y": 180
+  },
+  "facing=north,niveau=1,pente=4,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_1_4_traverse",
+   "y": 270
+  },
+  "facing=east,niveau=1,pente=4,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_1_4_casse"
+  },
+  "facing=south,niveau=1,pente=4,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_1_4_casse",
+   "y": 90
+  },
+  "facing=west,niveau=1,pente=4,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_1_4_casse",
+   "y": 180
+  },
+  "facing=north,niveau=1,pente=4,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_1_4_casse",
+   "y": 270
+  },
+  "facing=east,niveau=1,pente=4,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_1_4_casse_traverse"
+  },
+  "facing=south,niveau=1,pente=4,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_1_4_casse_traverse",
+   "y": 90
+  },
+  "facing=west,niveau=1,pente=4,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_1_4_casse_traverse",
+   "y": 180
+  },
+  "facing=north,niveau=1,pente=4,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_1_4_casse_traverse",
+   "y": 270
+  },
+  "facing=east,niveau=2,pente=0,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_2_0"
+  },
+  "facing=south,niveau=2,pente=0,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_2_0",
+   "y": 90
+  },
+  "facing=west,niveau=2,pente=0,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_2_0",
+   "y": 180
+  },
+  "facing=north,niveau=2,pente=0,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_2_0",
+   "y": 270
+  },
+  "facing=east,niveau=2,pente=0,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_2_0_traverse"
+  },
+  "facing=south,niveau=2,pente=0,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_2_0_traverse",
+   "y": 90
+  },
+  "facing=west,niveau=2,pente=0,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_2_0_traverse",
+   "y": 180
+  },
+  "facing=north,niveau=2,pente=0,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_2_0_traverse",
+   "y": 270
+  },
+  "facing=east,niveau=2,pente=0,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_2_0_casse"
+  },
+  "facing=south,niveau=2,pente=0,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_2_0_casse",
+   "y": 90
+  },
+  "facing=west,niveau=2,pente=0,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_2_0_casse",
+   "y": 180
+  },
+  "facing=north,niveau=2,pente=0,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_2_0_casse",
+   "y": 270
+  },
+  "facing=east,niveau=2,pente=0,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_2_0_casse_traverse"
+  },
+  "facing=south,niveau=2,pente=0,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_2_0_casse_traverse",
+   "y": 90
+  },
+  "facing=west,niveau=2,pente=0,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_2_0_casse_traverse",
+   "y": 180
+  },
+  "facing=north,niveau=2,pente=0,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_2_0_casse_traverse",
+   "y": 270
+  },
+  "facing=east,niveau=2,pente=1,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_2_1"
+  },
+  "facing=south,niveau=2,pente=1,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_2_1",
+   "y": 90
+  },
+  "facing=west,niveau=2,pente=1,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_2_1",
+   "y": 180
+  },
+  "facing=north,niveau=2,pente=1,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_2_1",
+   "y": 270
+  },
+  "facing=east,niveau=2,pente=1,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_2_1_traverse"
+  },
+  "facing=south,niveau=2,pente=1,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_2_1_traverse",
+   "y": 90
+  },
+  "facing=west,niveau=2,pente=1,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_2_1_traverse",
+   "y": 180
+  },
+  "facing=north,niveau=2,pente=1,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_2_1_traverse",
+   "y": 270
+  },
+  "facing=east,niveau=2,pente=1,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_2_1_casse"
+  },
+  "facing=south,niveau=2,pente=1,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_2_1_casse",
+   "y": 90
+  },
+  "facing=west,niveau=2,pente=1,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_2_1_casse",
+   "y": 180
+  },
+  "facing=north,niveau=2,pente=1,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_2_1_casse",
+   "y": 270
+  },
+  "facing=east,niveau=2,pente=1,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_2_1_casse_traverse"
+  },
+  "facing=south,niveau=2,pente=1,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_2_1_casse_traverse",
+   "y": 90
+  },
+  "facing=west,niveau=2,pente=1,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_2_1_casse_traverse",
+   "y": 180
+  },
+  "facing=north,niveau=2,pente=1,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_2_1_casse_traverse",
+   "y": 270
+  },
+  "facing=east,niveau=2,pente=2,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_2_2"
+  },
+  "facing=south,niveau=2,pente=2,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_2_2",
+   "y": 90
+  },
+  "facing=west,niveau=2,pente=2,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_2_2",
+   "y": 180
+  },
+  "facing=north,niveau=2,pente=2,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_2_2",
+   "y": 270
+  },
+  "facing=east,niveau=2,pente=2,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_2_2_traverse"
+  },
+  "facing=south,niveau=2,pente=2,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_2_2_traverse",
+   "y": 90
+  },
+  "facing=west,niveau=2,pente=2,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_2_2_traverse",
+   "y": 180
+  },
+  "facing=north,niveau=2,pente=2,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_2_2_traverse",
+   "y": 270
+  },
+  "facing=east,niveau=2,pente=2,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_2_2_casse"
+  },
+  "facing=south,niveau=2,pente=2,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_2_2_casse",
+   "y": 90
+  },
+  "facing=west,niveau=2,pente=2,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_2_2_casse",
+   "y": 180
+  },
+  "facing=north,niveau=2,pente=2,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_2_2_casse",
+   "y": 270
+  },
+  "facing=east,niveau=2,pente=2,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_2_2_casse_traverse"
+  },
+  "facing=south,niveau=2,pente=2,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_2_2_casse_traverse",
+   "y": 90
+  },
+  "facing=west,niveau=2,pente=2,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_2_2_casse_traverse",
+   "y": 180
+  },
+  "facing=north,niveau=2,pente=2,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_2_2_casse_traverse",
+   "y": 270
+  },
+  "facing=east,niveau=2,pente=3,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_2_3"
+  },
+  "facing=south,niveau=2,pente=3,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_2_3",
+   "y": 90
+  },
+  "facing=west,niveau=2,pente=3,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_2_3",
+   "y": 180
+  },
+  "facing=north,niveau=2,pente=3,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_2_3",
+   "y": 270
+  },
+  "facing=east,niveau=2,pente=3,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_2_3_traverse"
+  },
+  "facing=south,niveau=2,pente=3,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_2_3_traverse",
+   "y": 90
+  },
+  "facing=west,niveau=2,pente=3,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_2_3_traverse",
+   "y": 180
+  },
+  "facing=north,niveau=2,pente=3,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_2_3_traverse",
+   "y": 270
+  },
+  "facing=east,niveau=2,pente=3,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_2_3_casse"
+  },
+  "facing=south,niveau=2,pente=3,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_2_3_casse",
+   "y": 90
+  },
+  "facing=west,niveau=2,pente=3,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_2_3_casse",
+   "y": 180
+  },
+  "facing=north,niveau=2,pente=3,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_2_3_casse",
+   "y": 270
+  },
+  "facing=east,niveau=2,pente=3,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_2_3_casse_traverse"
+  },
+  "facing=south,niveau=2,pente=3,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_2_3_casse_traverse",
+   "y": 90
+  },
+  "facing=west,niveau=2,pente=3,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_2_3_casse_traverse",
+   "y": 180
+  },
+  "facing=north,niveau=2,pente=3,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_2_3_casse_traverse",
+   "y": 270
+  },
+  "facing=east,niveau=2,pente=4,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_2_4"
+  },
+  "facing=south,niveau=2,pente=4,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_2_4",
+   "y": 90
+  },
+  "facing=west,niveau=2,pente=4,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_2_4",
+   "y": 180
+  },
+  "facing=north,niveau=2,pente=4,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_2_4",
+   "y": 270
+  },
+  "facing=east,niveau=2,pente=4,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_2_4_traverse"
+  },
+  "facing=south,niveau=2,pente=4,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_2_4_traverse",
+   "y": 90
+  },
+  "facing=west,niveau=2,pente=4,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_2_4_traverse",
+   "y": 180
+  },
+  "facing=north,niveau=2,pente=4,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_2_4_traverse",
+   "y": 270
+  },
+  "facing=east,niveau=2,pente=4,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_2_4_casse"
+  },
+  "facing=south,niveau=2,pente=4,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_2_4_casse",
+   "y": 90
+  },
+  "facing=west,niveau=2,pente=4,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_2_4_casse",
+   "y": 180
+  },
+  "facing=north,niveau=2,pente=4,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_2_4_casse",
+   "y": 270
+  },
+  "facing=east,niveau=2,pente=4,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_2_4_casse_traverse"
+  },
+  "facing=south,niveau=2,pente=4,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_2_4_casse_traverse",
+   "y": 90
+  },
+  "facing=west,niveau=2,pente=4,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_2_4_casse_traverse",
+   "y": 180
+  },
+  "facing=north,niveau=2,pente=4,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_2_4_casse_traverse",
+   "y": 270
+  },
+  "facing=east,niveau=3,pente=0,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_3_0"
+  },
+  "facing=south,niveau=3,pente=0,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_3_0",
+   "y": 90
+  },
+  "facing=west,niveau=3,pente=0,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_3_0",
+   "y": 180
+  },
+  "facing=north,niveau=3,pente=0,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_3_0",
+   "y": 270
+  },
+  "facing=east,niveau=3,pente=0,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_3_0_traverse"
+  },
+  "facing=south,niveau=3,pente=0,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_3_0_traverse",
+   "y": 90
+  },
+  "facing=west,niveau=3,pente=0,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_3_0_traverse",
+   "y": 180
+  },
+  "facing=north,niveau=3,pente=0,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_3_0_traverse",
+   "y": 270
+  },
+  "facing=east,niveau=3,pente=0,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_3_0_casse"
+  },
+  "facing=south,niveau=3,pente=0,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_3_0_casse",
+   "y": 90
+  },
+  "facing=west,niveau=3,pente=0,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_3_0_casse",
+   "y": 180
+  },
+  "facing=north,niveau=3,pente=0,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_3_0_casse",
+   "y": 270
+  },
+  "facing=east,niveau=3,pente=0,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_3_0_casse_traverse"
+  },
+  "facing=south,niveau=3,pente=0,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_3_0_casse_traverse",
+   "y": 90
+  },
+  "facing=west,niveau=3,pente=0,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_3_0_casse_traverse",
+   "y": 180
+  },
+  "facing=north,niveau=3,pente=0,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_3_0_casse_traverse",
+   "y": 270
+  },
+  "facing=east,niveau=3,pente=1,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_3_1"
+  },
+  "facing=south,niveau=3,pente=1,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_3_1",
+   "y": 90
+  },
+  "facing=west,niveau=3,pente=1,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_3_1",
+   "y": 180
+  },
+  "facing=north,niveau=3,pente=1,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_3_1",
+   "y": 270
+  },
+  "facing=east,niveau=3,pente=1,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_3_1_traverse"
+  },
+  "facing=south,niveau=3,pente=1,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_3_1_traverse",
+   "y": 90
+  },
+  "facing=west,niveau=3,pente=1,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_3_1_traverse",
+   "y": 180
+  },
+  "facing=north,niveau=3,pente=1,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_3_1_traverse",
+   "y": 270
+  },
+  "facing=east,niveau=3,pente=1,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_3_1_casse"
+  },
+  "facing=south,niveau=3,pente=1,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_3_1_casse",
+   "y": 90
+  },
+  "facing=west,niveau=3,pente=1,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_3_1_casse",
+   "y": 180
+  },
+  "facing=north,niveau=3,pente=1,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_3_1_casse",
+   "y": 270
+  },
+  "facing=east,niveau=3,pente=1,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_3_1_casse_traverse"
+  },
+  "facing=south,niveau=3,pente=1,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_3_1_casse_traverse",
+   "y": 90
+  },
+  "facing=west,niveau=3,pente=1,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_3_1_casse_traverse",
+   "y": 180
+  },
+  "facing=north,niveau=3,pente=1,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_3_1_casse_traverse",
+   "y": 270
+  },
+  "facing=east,niveau=3,pente=2,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_3_2"
+  },
+  "facing=south,niveau=3,pente=2,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_3_2",
+   "y": 90
+  },
+  "facing=west,niveau=3,pente=2,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_3_2",
+   "y": 180
+  },
+  "facing=north,niveau=3,pente=2,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_3_2",
+   "y": 270
+  },
+  "facing=east,niveau=3,pente=2,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_3_2_traverse"
+  },
+  "facing=south,niveau=3,pente=2,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_3_2_traverse",
+   "y": 90
+  },
+  "facing=west,niveau=3,pente=2,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_3_2_traverse",
+   "y": 180
+  },
+  "facing=north,niveau=3,pente=2,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_3_2_traverse",
+   "y": 270
+  },
+  "facing=east,niveau=3,pente=2,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_3_2_casse"
+  },
+  "facing=south,niveau=3,pente=2,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_3_2_casse",
+   "y": 90
+  },
+  "facing=west,niveau=3,pente=2,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_3_2_casse",
+   "y": 180
+  },
+  "facing=north,niveau=3,pente=2,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_3_2_casse",
+   "y": 270
+  },
+  "facing=east,niveau=3,pente=2,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_3_2_casse_traverse"
+  },
+  "facing=south,niveau=3,pente=2,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_3_2_casse_traverse",
+   "y": 90
+  },
+  "facing=west,niveau=3,pente=2,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_3_2_casse_traverse",
+   "y": 180
+  },
+  "facing=north,niveau=3,pente=2,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_3_2_casse_traverse",
+   "y": 270
+  },
+  "facing=east,niveau=3,pente=3,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_3_3"
+  },
+  "facing=south,niveau=3,pente=3,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_3_3",
+   "y": 90
+  },
+  "facing=west,niveau=3,pente=3,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_3_3",
+   "y": 180
+  },
+  "facing=north,niveau=3,pente=3,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_3_3",
+   "y": 270
+  },
+  "facing=east,niveau=3,pente=3,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_3_3_traverse"
+  },
+  "facing=south,niveau=3,pente=3,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_3_3_traverse",
+   "y": 90
+  },
+  "facing=west,niveau=3,pente=3,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_3_3_traverse",
+   "y": 180
+  },
+  "facing=north,niveau=3,pente=3,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_3_3_traverse",
+   "y": 270
+  },
+  "facing=east,niveau=3,pente=3,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_3_3_casse"
+  },
+  "facing=south,niveau=3,pente=3,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_3_3_casse",
+   "y": 90
+  },
+  "facing=west,niveau=3,pente=3,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_3_3_casse",
+   "y": 180
+  },
+  "facing=north,niveau=3,pente=3,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_3_3_casse",
+   "y": 270
+  },
+  "facing=east,niveau=3,pente=3,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_3_3_casse_traverse"
+  },
+  "facing=south,niveau=3,pente=3,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_3_3_casse_traverse",
+   "y": 90
+  },
+  "facing=west,niveau=3,pente=3,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_3_3_casse_traverse",
+   "y": 180
+  },
+  "facing=north,niveau=3,pente=3,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_3_3_casse_traverse",
+   "y": 270
+  },
+  "facing=east,niveau=3,pente=4,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_3_4"
+  },
+  "facing=south,niveau=3,pente=4,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_3_4",
+   "y": 90
+  },
+  "facing=west,niveau=3,pente=4,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_3_4",
+   "y": 180
+  },
+  "facing=north,niveau=3,pente=4,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_3_4",
+   "y": 270
+  },
+  "facing=east,niveau=3,pente=4,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_3_4_traverse"
+  },
+  "facing=south,niveau=3,pente=4,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_3_4_traverse",
+   "y": 90
+  },
+  "facing=west,niveau=3,pente=4,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_3_4_traverse",
+   "y": 180
+  },
+  "facing=north,niveau=3,pente=4,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_3_4_traverse",
+   "y": 270
+  },
+  "facing=east,niveau=3,pente=4,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_3_4_casse"
+  },
+  "facing=south,niveau=3,pente=4,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_3_4_casse",
+   "y": 90
+  },
+  "facing=west,niveau=3,pente=4,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_3_4_casse",
+   "y": 180
+  },
+  "facing=north,niveau=3,pente=4,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_3_4_casse",
+   "y": 270
+  },
+  "facing=east,niveau=3,pente=4,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_3_4_casse_traverse"
+  },
+  "facing=south,niveau=3,pente=4,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_3_4_casse_traverse",
+   "y": 90
+  },
+  "facing=west,niveau=3,pente=4,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_3_4_casse_traverse",
+   "y": 180
+  },
+  "facing=north,niveau=3,pente=4,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_3_4_casse_traverse",
+   "y": 270
+  },
+  "facing=east,niveau=4,pente=0,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_4_0"
+  },
+  "facing=south,niveau=4,pente=0,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_4_0",
+   "y": 90
+  },
+  "facing=west,niveau=4,pente=0,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_4_0",
+   "y": 180
+  },
+  "facing=north,niveau=4,pente=0,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_4_0",
+   "y": 270
+  },
+  "facing=east,niveau=4,pente=0,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_4_0_traverse"
+  },
+  "facing=south,niveau=4,pente=0,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_4_0_traverse",
+   "y": 90
+  },
+  "facing=west,niveau=4,pente=0,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_4_0_traverse",
+   "y": 180
+  },
+  "facing=north,niveau=4,pente=0,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_4_0_traverse",
+   "y": 270
+  },
+  "facing=east,niveau=4,pente=0,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_4_0_casse"
+  },
+  "facing=south,niveau=4,pente=0,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_4_0_casse",
+   "y": 90
+  },
+  "facing=west,niveau=4,pente=0,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_4_0_casse",
+   "y": 180
+  },
+  "facing=north,niveau=4,pente=0,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_4_0_casse",
+   "y": 270
+  },
+  "facing=east,niveau=4,pente=0,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_4_0_casse_traverse"
+  },
+  "facing=south,niveau=4,pente=0,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_4_0_casse_traverse",
+   "y": 90
+  },
+  "facing=west,niveau=4,pente=0,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_4_0_casse_traverse",
+   "y": 180
+  },
+  "facing=north,niveau=4,pente=0,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_4_0_casse_traverse",
+   "y": 270
+  },
+  "facing=east,niveau=4,pente=1,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_4_1"
+  },
+  "facing=south,niveau=4,pente=1,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_4_1",
+   "y": 90
+  },
+  "facing=west,niveau=4,pente=1,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_4_1",
+   "y": 180
+  },
+  "facing=north,niveau=4,pente=1,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_4_1",
+   "y": 270
+  },
+  "facing=east,niveau=4,pente=1,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_4_1_traverse"
+  },
+  "facing=south,niveau=4,pente=1,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_4_1_traverse",
+   "y": 90
+  },
+  "facing=west,niveau=4,pente=1,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_4_1_traverse",
+   "y": 180
+  },
+  "facing=north,niveau=4,pente=1,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_4_1_traverse",
+   "y": 270
+  },
+  "facing=east,niveau=4,pente=1,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_4_1_casse"
+  },
+  "facing=south,niveau=4,pente=1,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_4_1_casse",
+   "y": 90
+  },
+  "facing=west,niveau=4,pente=1,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_4_1_casse",
+   "y": 180
+  },
+  "facing=north,niveau=4,pente=1,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_4_1_casse",
+   "y": 270
+  },
+  "facing=east,niveau=4,pente=1,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_4_1_casse_traverse"
+  },
+  "facing=south,niveau=4,pente=1,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_4_1_casse_traverse",
+   "y": 90
+  },
+  "facing=west,niveau=4,pente=1,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_4_1_casse_traverse",
+   "y": 180
+  },
+  "facing=north,niveau=4,pente=1,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_4_1_casse_traverse",
+   "y": 270
+  },
+  "facing=east,niveau=4,pente=2,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_4_2"
+  },
+  "facing=south,niveau=4,pente=2,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_4_2",
+   "y": 90
+  },
+  "facing=west,niveau=4,pente=2,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_4_2",
+   "y": 180
+  },
+  "facing=north,niveau=4,pente=2,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_4_2",
+   "y": 270
+  },
+  "facing=east,niveau=4,pente=2,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_4_2_traverse"
+  },
+  "facing=south,niveau=4,pente=2,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_4_2_traverse",
+   "y": 90
+  },
+  "facing=west,niveau=4,pente=2,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_4_2_traverse",
+   "y": 180
+  },
+  "facing=north,niveau=4,pente=2,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_4_2_traverse",
+   "y": 270
+  },
+  "facing=east,niveau=4,pente=2,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_4_2_casse"
+  },
+  "facing=south,niveau=4,pente=2,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_4_2_casse",
+   "y": 90
+  },
+  "facing=west,niveau=4,pente=2,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_4_2_casse",
+   "y": 180
+  },
+  "facing=north,niveau=4,pente=2,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_4_2_casse",
+   "y": 270
+  },
+  "facing=east,niveau=4,pente=2,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_4_2_casse_traverse"
+  },
+  "facing=south,niveau=4,pente=2,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_4_2_casse_traverse",
+   "y": 90
+  },
+  "facing=west,niveau=4,pente=2,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_4_2_casse_traverse",
+   "y": 180
+  },
+  "facing=north,niveau=4,pente=2,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_4_2_casse_traverse",
+   "y": 270
+  },
+  "facing=east,niveau=4,pente=3,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_4_3"
+  },
+  "facing=south,niveau=4,pente=3,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_4_3",
+   "y": 90
+  },
+  "facing=west,niveau=4,pente=3,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_4_3",
+   "y": 180
+  },
+  "facing=north,niveau=4,pente=3,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_4_3",
+   "y": 270
+  },
+  "facing=east,niveau=4,pente=3,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_4_3_traverse"
+  },
+  "facing=south,niveau=4,pente=3,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_4_3_traverse",
+   "y": 90
+  },
+  "facing=west,niveau=4,pente=3,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_4_3_traverse",
+   "y": 180
+  },
+  "facing=north,niveau=4,pente=3,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_4_3_traverse",
+   "y": 270
+  },
+  "facing=east,niveau=4,pente=3,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_4_3_casse"
+  },
+  "facing=south,niveau=4,pente=3,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_4_3_casse",
+   "y": 90
+  },
+  "facing=west,niveau=4,pente=3,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_4_3_casse",
+   "y": 180
+  },
+  "facing=north,niveau=4,pente=3,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_4_3_casse",
+   "y": 270
+  },
+  "facing=east,niveau=4,pente=3,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_4_3_casse_traverse"
+  },
+  "facing=south,niveau=4,pente=3,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_4_3_casse_traverse",
+   "y": 90
+  },
+  "facing=west,niveau=4,pente=3,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_4_3_casse_traverse",
+   "y": 180
+  },
+  "facing=north,niveau=4,pente=3,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_4_3_casse_traverse",
+   "y": 270
+  },
+  "facing=east,niveau=4,pente=4,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_4_4"
+  },
+  "facing=south,niveau=4,pente=4,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_4_4",
+   "y": 90
+  },
+  "facing=west,niveau=4,pente=4,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_4_4",
+   "y": 180
+  },
+  "facing=north,niveau=4,pente=4,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_4_4",
+   "y": 270
+  },
+  "facing=east,niveau=4,pente=4,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_4_4_traverse"
+  },
+  "facing=south,niveau=4,pente=4,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_4_4_traverse",
+   "y": 90
+  },
+  "facing=west,niveau=4,pente=4,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_4_4_traverse",
+   "y": 180
+  },
+  "facing=north,niveau=4,pente=4,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_4_4_traverse",
+   "y": 270
+  },
+  "facing=east,niveau=4,pente=4,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_4_4_casse"
+  },
+  "facing=south,niveau=4,pente=4,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_4_4_casse",
+   "y": 90
+  },
+  "facing=west,niveau=4,pente=4,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_4_4_casse",
+   "y": 180
+  },
+  "facing=north,niveau=4,pente=4,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_4_4_casse",
+   "y": 270
+  },
+  "facing=east,niveau=4,pente=4,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_4_4_casse_traverse"
+  },
+  "facing=south,niveau=4,pente=4,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_4_4_casse_traverse",
+   "y": 90
+  },
+  "facing=west,niveau=4,pente=4,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_4_4_casse_traverse",
+   "y": 180
+  },
+  "facing=north,niveau=4,pente=4,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_4_4_casse_traverse",
+   "y": 270
+  },
+  "facing=east,niveau=5,pente=0,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_5_0"
+  },
+  "facing=south,niveau=5,pente=0,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_5_0",
+   "y": 90
+  },
+  "facing=west,niveau=5,pente=0,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_5_0",
+   "y": 180
+  },
+  "facing=north,niveau=5,pente=0,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_5_0",
+   "y": 270
+  },
+  "facing=east,niveau=5,pente=0,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_5_0_traverse"
+  },
+  "facing=south,niveau=5,pente=0,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_5_0_traverse",
+   "y": 90
+  },
+  "facing=west,niveau=5,pente=0,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_5_0_traverse",
+   "y": 180
+  },
+  "facing=north,niveau=5,pente=0,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_5_0_traverse",
+   "y": 270
+  },
+  "facing=east,niveau=5,pente=0,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_5_0_casse"
+  },
+  "facing=south,niveau=5,pente=0,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_5_0_casse",
+   "y": 90
+  },
+  "facing=west,niveau=5,pente=0,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_5_0_casse",
+   "y": 180
+  },
+  "facing=north,niveau=5,pente=0,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_5_0_casse",
+   "y": 270
+  },
+  "facing=east,niveau=5,pente=0,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_5_0_casse_traverse"
+  },
+  "facing=south,niveau=5,pente=0,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_5_0_casse_traverse",
+   "y": 90
+  },
+  "facing=west,niveau=5,pente=0,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_5_0_casse_traverse",
+   "y": 180
+  },
+  "facing=north,niveau=5,pente=0,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_5_0_casse_traverse",
+   "y": 270
+  },
+  "facing=east,niveau=5,pente=1,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_5_1"
+  },
+  "facing=south,niveau=5,pente=1,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_5_1",
+   "y": 90
+  },
+  "facing=west,niveau=5,pente=1,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_5_1",
+   "y": 180
+  },
+  "facing=north,niveau=5,pente=1,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_5_1",
+   "y": 270
+  },
+  "facing=east,niveau=5,pente=1,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_5_1_traverse"
+  },
+  "facing=south,niveau=5,pente=1,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_5_1_traverse",
+   "y": 90
+  },
+  "facing=west,niveau=5,pente=1,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_5_1_traverse",
+   "y": 180
+  },
+  "facing=north,niveau=5,pente=1,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_5_1_traverse",
+   "y": 270
+  },
+  "facing=east,niveau=5,pente=1,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_5_1_casse"
+  },
+  "facing=south,niveau=5,pente=1,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_5_1_casse",
+   "y": 90
+  },
+  "facing=west,niveau=5,pente=1,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_5_1_casse",
+   "y": 180
+  },
+  "facing=north,niveau=5,pente=1,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_5_1_casse",
+   "y": 270
+  },
+  "facing=east,niveau=5,pente=1,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_5_1_casse_traverse"
+  },
+  "facing=south,niveau=5,pente=1,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_5_1_casse_traverse",
+   "y": 90
+  },
+  "facing=west,niveau=5,pente=1,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_5_1_casse_traverse",
+   "y": 180
+  },
+  "facing=north,niveau=5,pente=1,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_5_1_casse_traverse",
+   "y": 270
+  },
+  "facing=east,niveau=5,pente=2,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_5_2"
+  },
+  "facing=south,niveau=5,pente=2,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_5_2",
+   "y": 90
+  },
+  "facing=west,niveau=5,pente=2,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_5_2",
+   "y": 180
+  },
+  "facing=north,niveau=5,pente=2,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_5_2",
+   "y": 270
+  },
+  "facing=east,niveau=5,pente=2,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_5_2_traverse"
+  },
+  "facing=south,niveau=5,pente=2,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_5_2_traverse",
+   "y": 90
+  },
+  "facing=west,niveau=5,pente=2,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_5_2_traverse",
+   "y": 180
+  },
+  "facing=north,niveau=5,pente=2,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_5_2_traverse",
+   "y": 270
+  },
+  "facing=east,niveau=5,pente=2,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_5_2_casse"
+  },
+  "facing=south,niveau=5,pente=2,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_5_2_casse",
+   "y": 90
+  },
+  "facing=west,niveau=5,pente=2,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_5_2_casse",
+   "y": 180
+  },
+  "facing=north,niveau=5,pente=2,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_5_2_casse",
+   "y": 270
+  },
+  "facing=east,niveau=5,pente=2,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_5_2_casse_traverse"
+  },
+  "facing=south,niveau=5,pente=2,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_5_2_casse_traverse",
+   "y": 90
+  },
+  "facing=west,niveau=5,pente=2,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_5_2_casse_traverse",
+   "y": 180
+  },
+  "facing=north,niveau=5,pente=2,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_5_2_casse_traverse",
+   "y": 270
+  },
+  "facing=east,niveau=5,pente=3,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_5_3"
+  },
+  "facing=south,niveau=5,pente=3,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_5_3",
+   "y": 90
+  },
+  "facing=west,niveau=5,pente=3,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_5_3",
+   "y": 180
+  },
+  "facing=north,niveau=5,pente=3,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_5_3",
+   "y": 270
+  },
+  "facing=east,niveau=5,pente=3,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_5_3_traverse"
+  },
+  "facing=south,niveau=5,pente=3,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_5_3_traverse",
+   "y": 90
+  },
+  "facing=west,niveau=5,pente=3,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_5_3_traverse",
+   "y": 180
+  },
+  "facing=north,niveau=5,pente=3,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_5_3_traverse",
+   "y": 270
+  },
+  "facing=east,niveau=5,pente=3,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_5_3_casse"
+  },
+  "facing=south,niveau=5,pente=3,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_5_3_casse",
+   "y": 90
+  },
+  "facing=west,niveau=5,pente=3,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_5_3_casse",
+   "y": 180
+  },
+  "facing=north,niveau=5,pente=3,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_5_3_casse",
+   "y": 270
+  },
+  "facing=east,niveau=5,pente=3,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_5_3_casse_traverse"
+  },
+  "facing=south,niveau=5,pente=3,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_5_3_casse_traverse",
+   "y": 90
+  },
+  "facing=west,niveau=5,pente=3,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_5_3_casse_traverse",
+   "y": 180
+  },
+  "facing=north,niveau=5,pente=3,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_5_3_casse_traverse",
+   "y": 270
+  },
+  "facing=east,niveau=5,pente=4,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_5_4"
+  },
+  "facing=south,niveau=5,pente=4,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_5_4",
+   "y": 90
+  },
+  "facing=west,niveau=5,pente=4,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_5_4",
+   "y": 180
+  },
+  "facing=north,niveau=5,pente=4,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_5_4",
+   "y": 270
+  },
+  "facing=east,niveau=5,pente=4,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_5_4_traverse"
+  },
+  "facing=south,niveau=5,pente=4,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_5_4_traverse",
+   "y": 90
+  },
+  "facing=west,niveau=5,pente=4,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_5_4_traverse",
+   "y": 180
+  },
+  "facing=north,niveau=5,pente=4,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_5_4_traverse",
+   "y": 270
+  },
+  "facing=east,niveau=5,pente=4,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_5_4_casse"
+  },
+  "facing=south,niveau=5,pente=4,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_5_4_casse",
+   "y": 90
+  },
+  "facing=west,niveau=5,pente=4,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_5_4_casse",
+   "y": 180
+  },
+  "facing=north,niveau=5,pente=4,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_5_4_casse",
+   "y": 270
+  },
+  "facing=east,niveau=5,pente=4,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_5_4_casse_traverse"
+  },
+  "facing=south,niveau=5,pente=4,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_5_4_casse_traverse",
+   "y": 90
+  },
+  "facing=west,niveau=5,pente=4,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_5_4_casse_traverse",
+   "y": 180
+  },
+  "facing=north,niveau=5,pente=4,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_5_4_casse_traverse",
+   "y": 270
+  },
+  "facing=east,niveau=6,pente=0,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_6_0"
+  },
+  "facing=south,niveau=6,pente=0,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_6_0",
+   "y": 90
+  },
+  "facing=west,niveau=6,pente=0,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_6_0",
+   "y": 180
+  },
+  "facing=north,niveau=6,pente=0,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_6_0",
+   "y": 270
+  },
+  "facing=east,niveau=6,pente=0,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_6_0_traverse"
+  },
+  "facing=south,niveau=6,pente=0,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_6_0_traverse",
+   "y": 90
+  },
+  "facing=west,niveau=6,pente=0,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_6_0_traverse",
+   "y": 180
+  },
+  "facing=north,niveau=6,pente=0,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_6_0_traverse",
+   "y": 270
+  },
+  "facing=east,niveau=6,pente=0,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_6_0_casse"
+  },
+  "facing=south,niveau=6,pente=0,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_6_0_casse",
+   "y": 90
+  },
+  "facing=west,niveau=6,pente=0,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_6_0_casse",
+   "y": 180
+  },
+  "facing=north,niveau=6,pente=0,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_6_0_casse",
+   "y": 270
+  },
+  "facing=east,niveau=6,pente=0,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_6_0_casse_traverse"
+  },
+  "facing=south,niveau=6,pente=0,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_6_0_casse_traverse",
+   "y": 90
+  },
+  "facing=west,niveau=6,pente=0,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_6_0_casse_traverse",
+   "y": 180
+  },
+  "facing=north,niveau=6,pente=0,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_6_0_casse_traverse",
+   "y": 270
+  },
+  "facing=east,niveau=6,pente=1,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_6_1"
+  },
+  "facing=south,niveau=6,pente=1,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_6_1",
+   "y": 90
+  },
+  "facing=west,niveau=6,pente=1,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_6_1",
+   "y": 180
+  },
+  "facing=north,niveau=6,pente=1,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_6_1",
+   "y": 270
+  },
+  "facing=east,niveau=6,pente=1,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_6_1_traverse"
+  },
+  "facing=south,niveau=6,pente=1,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_6_1_traverse",
+   "y": 90
+  },
+  "facing=west,niveau=6,pente=1,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_6_1_traverse",
+   "y": 180
+  },
+  "facing=north,niveau=6,pente=1,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_6_1_traverse",
+   "y": 270
+  },
+  "facing=east,niveau=6,pente=1,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_6_1_casse"
+  },
+  "facing=south,niveau=6,pente=1,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_6_1_casse",
+   "y": 90
+  },
+  "facing=west,niveau=6,pente=1,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_6_1_casse",
+   "y": 180
+  },
+  "facing=north,niveau=6,pente=1,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_6_1_casse",
+   "y": 270
+  },
+  "facing=east,niveau=6,pente=1,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_6_1_casse_traverse"
+  },
+  "facing=south,niveau=6,pente=1,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_6_1_casse_traverse",
+   "y": 90
+  },
+  "facing=west,niveau=6,pente=1,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_6_1_casse_traverse",
+   "y": 180
+  },
+  "facing=north,niveau=6,pente=1,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_6_1_casse_traverse",
+   "y": 270
+  },
+  "facing=east,niveau=6,pente=2,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_6_2"
+  },
+  "facing=south,niveau=6,pente=2,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_6_2",
+   "y": 90
+  },
+  "facing=west,niveau=6,pente=2,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_6_2",
+   "y": 180
+  },
+  "facing=north,niveau=6,pente=2,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_6_2",
+   "y": 270
+  },
+  "facing=east,niveau=6,pente=2,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_6_2_traverse"
+  },
+  "facing=south,niveau=6,pente=2,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_6_2_traverse",
+   "y": 90
+  },
+  "facing=west,niveau=6,pente=2,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_6_2_traverse",
+   "y": 180
+  },
+  "facing=north,niveau=6,pente=2,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_6_2_traverse",
+   "y": 270
+  },
+  "facing=east,niveau=6,pente=2,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_6_2_casse"
+  },
+  "facing=south,niveau=6,pente=2,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_6_2_casse",
+   "y": 90
+  },
+  "facing=west,niveau=6,pente=2,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_6_2_casse",
+   "y": 180
+  },
+  "facing=north,niveau=6,pente=2,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_6_2_casse",
+   "y": 270
+  },
+  "facing=east,niveau=6,pente=2,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_6_2_casse_traverse"
+  },
+  "facing=south,niveau=6,pente=2,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_6_2_casse_traverse",
+   "y": 90
+  },
+  "facing=west,niveau=6,pente=2,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_6_2_casse_traverse",
+   "y": 180
+  },
+  "facing=north,niveau=6,pente=2,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_6_2_casse_traverse",
+   "y": 270
+  },
+  "facing=east,niveau=6,pente=3,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_6_3"
+  },
+  "facing=south,niveau=6,pente=3,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_6_3",
+   "y": 90
+  },
+  "facing=west,niveau=6,pente=3,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_6_3",
+   "y": 180
+  },
+  "facing=north,niveau=6,pente=3,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_6_3",
+   "y": 270
+  },
+  "facing=east,niveau=6,pente=3,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_6_3_traverse"
+  },
+  "facing=south,niveau=6,pente=3,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_6_3_traverse",
+   "y": 90
+  },
+  "facing=west,niveau=6,pente=3,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_6_3_traverse",
+   "y": 180
+  },
+  "facing=north,niveau=6,pente=3,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_6_3_traverse",
+   "y": 270
+  },
+  "facing=east,niveau=6,pente=3,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_6_3_casse"
+  },
+  "facing=south,niveau=6,pente=3,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_6_3_casse",
+   "y": 90
+  },
+  "facing=west,niveau=6,pente=3,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_6_3_casse",
+   "y": 180
+  },
+  "facing=north,niveau=6,pente=3,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_6_3_casse",
+   "y": 270
+  },
+  "facing=east,niveau=6,pente=3,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_6_3_casse_traverse"
+  },
+  "facing=south,niveau=6,pente=3,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_6_3_casse_traverse",
+   "y": 90
+  },
+  "facing=west,niveau=6,pente=3,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_6_3_casse_traverse",
+   "y": 180
+  },
+  "facing=north,niveau=6,pente=3,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_6_3_casse_traverse",
+   "y": 270
+  },
+  "facing=east,niveau=6,pente=4,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_6_4"
+  },
+  "facing=south,niveau=6,pente=4,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_6_4",
+   "y": 90
+  },
+  "facing=west,niveau=6,pente=4,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_6_4",
+   "y": 180
+  },
+  "facing=north,niveau=6,pente=4,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_6_4",
+   "y": 270
+  },
+  "facing=east,niveau=6,pente=4,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_6_4_traverse"
+  },
+  "facing=south,niveau=6,pente=4,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_6_4_traverse",
+   "y": 90
+  },
+  "facing=west,niveau=6,pente=4,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_6_4_traverse",
+   "y": 180
+  },
+  "facing=north,niveau=6,pente=4,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_6_4_traverse",
+   "y": 270
+  },
+  "facing=east,niveau=6,pente=4,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_6_4_casse"
+  },
+  "facing=south,niveau=6,pente=4,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_6_4_casse",
+   "y": 90
+  },
+  "facing=west,niveau=6,pente=4,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_6_4_casse",
+   "y": 180
+  },
+  "facing=north,niveau=6,pente=4,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_6_4_casse",
+   "y": 270
+  },
+  "facing=east,niveau=6,pente=4,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_6_4_casse_traverse"
+  },
+  "facing=south,niveau=6,pente=4,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_6_4_casse_traverse",
+   "y": 90
+  },
+  "facing=west,niveau=6,pente=4,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_6_4_casse_traverse",
+   "y": 180
+  },
+  "facing=north,niveau=6,pente=4,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_6_4_casse_traverse",
+   "y": 270
+  },
+  "facing=east,niveau=7,pente=0,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_7_0"
+  },
+  "facing=south,niveau=7,pente=0,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_7_0",
+   "y": 90
+  },
+  "facing=west,niveau=7,pente=0,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_7_0",
+   "y": 180
+  },
+  "facing=north,niveau=7,pente=0,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_7_0",
+   "y": 270
+  },
+  "facing=east,niveau=7,pente=0,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_7_0_traverse"
+  },
+  "facing=south,niveau=7,pente=0,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_7_0_traverse",
+   "y": 90
+  },
+  "facing=west,niveau=7,pente=0,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_7_0_traverse",
+   "y": 180
+  },
+  "facing=north,niveau=7,pente=0,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_7_0_traverse",
+   "y": 270
+  },
+  "facing=east,niveau=7,pente=0,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_7_0_casse"
+  },
+  "facing=south,niveau=7,pente=0,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_7_0_casse",
+   "y": 90
+  },
+  "facing=west,niveau=7,pente=0,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_7_0_casse",
+   "y": 180
+  },
+  "facing=north,niveau=7,pente=0,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_7_0_casse",
+   "y": 270
+  },
+  "facing=east,niveau=7,pente=0,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_7_0_casse_traverse"
+  },
+  "facing=south,niveau=7,pente=0,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_7_0_casse_traverse",
+   "y": 90
+  },
+  "facing=west,niveau=7,pente=0,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_7_0_casse_traverse",
+   "y": 180
+  },
+  "facing=north,niveau=7,pente=0,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_7_0_casse_traverse",
+   "y": 270
+  },
+  "facing=east,niveau=7,pente=1,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_7_1"
+  },
+  "facing=south,niveau=7,pente=1,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_7_1",
+   "y": 90
+  },
+  "facing=west,niveau=7,pente=1,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_7_1",
+   "y": 180
+  },
+  "facing=north,niveau=7,pente=1,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_7_1",
+   "y": 270
+  },
+  "facing=east,niveau=7,pente=1,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_7_1_traverse"
+  },
+  "facing=south,niveau=7,pente=1,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_7_1_traverse",
+   "y": 90
+  },
+  "facing=west,niveau=7,pente=1,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_7_1_traverse",
+   "y": 180
+  },
+  "facing=north,niveau=7,pente=1,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_7_1_traverse",
+   "y": 270
+  },
+  "facing=east,niveau=7,pente=1,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_7_1_casse"
+  },
+  "facing=south,niveau=7,pente=1,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_7_1_casse",
+   "y": 90
+  },
+  "facing=west,niveau=7,pente=1,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_7_1_casse",
+   "y": 180
+  },
+  "facing=north,niveau=7,pente=1,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_7_1_casse",
+   "y": 270
+  },
+  "facing=east,niveau=7,pente=1,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_7_1_casse_traverse"
+  },
+  "facing=south,niveau=7,pente=1,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_7_1_casse_traverse",
+   "y": 90
+  },
+  "facing=west,niveau=7,pente=1,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_7_1_casse_traverse",
+   "y": 180
+  },
+  "facing=north,niveau=7,pente=1,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_7_1_casse_traverse",
+   "y": 270
+  },
+  "facing=east,niveau=7,pente=2,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_7_2"
+  },
+  "facing=south,niveau=7,pente=2,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_7_2",
+   "y": 90
+  },
+  "facing=west,niveau=7,pente=2,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_7_2",
+   "y": 180
+  },
+  "facing=north,niveau=7,pente=2,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_7_2",
+   "y": 270
+  },
+  "facing=east,niveau=7,pente=2,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_7_2_traverse"
+  },
+  "facing=south,niveau=7,pente=2,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_7_2_traverse",
+   "y": 90
+  },
+  "facing=west,niveau=7,pente=2,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_7_2_traverse",
+   "y": 180
+  },
+  "facing=north,niveau=7,pente=2,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_7_2_traverse",
+   "y": 270
+  },
+  "facing=east,niveau=7,pente=2,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_7_2_casse"
+  },
+  "facing=south,niveau=7,pente=2,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_7_2_casse",
+   "y": 90
+  },
+  "facing=west,niveau=7,pente=2,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_7_2_casse",
+   "y": 180
+  },
+  "facing=north,niveau=7,pente=2,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_7_2_casse",
+   "y": 270
+  },
+  "facing=east,niveau=7,pente=2,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_7_2_casse_traverse"
+  },
+  "facing=south,niveau=7,pente=2,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_7_2_casse_traverse",
+   "y": 90
+  },
+  "facing=west,niveau=7,pente=2,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_7_2_casse_traverse",
+   "y": 180
+  },
+  "facing=north,niveau=7,pente=2,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_7_2_casse_traverse",
+   "y": 270
+  },
+  "facing=east,niveau=7,pente=3,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_7_3"
+  },
+  "facing=south,niveau=7,pente=3,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_7_3",
+   "y": 90
+  },
+  "facing=west,niveau=7,pente=3,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_7_3",
+   "y": 180
+  },
+  "facing=north,niveau=7,pente=3,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_7_3",
+   "y": 270
+  },
+  "facing=east,niveau=7,pente=3,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_7_3_traverse"
+  },
+  "facing=south,niveau=7,pente=3,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_7_3_traverse",
+   "y": 90
+  },
+  "facing=west,niveau=7,pente=3,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_7_3_traverse",
+   "y": 180
+  },
+  "facing=north,niveau=7,pente=3,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_7_3_traverse",
+   "y": 270
+  },
+  "facing=east,niveau=7,pente=3,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_7_3_casse"
+  },
+  "facing=south,niveau=7,pente=3,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_7_3_casse",
+   "y": 90
+  },
+  "facing=west,niveau=7,pente=3,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_7_3_casse",
+   "y": 180
+  },
+  "facing=north,niveau=7,pente=3,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_7_3_casse",
+   "y": 270
+  },
+  "facing=east,niveau=7,pente=3,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_7_3_casse_traverse"
+  },
+  "facing=south,niveau=7,pente=3,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_7_3_casse_traverse",
+   "y": 90
+  },
+  "facing=west,niveau=7,pente=3,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_7_3_casse_traverse",
+   "y": 180
+  },
+  "facing=north,niveau=7,pente=3,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_7_3_casse_traverse",
+   "y": 270
+  },
+  "facing=east,niveau=7,pente=4,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_7_4"
+  },
+  "facing=south,niveau=7,pente=4,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_7_4",
+   "y": 90
+  },
+  "facing=west,niveau=7,pente=4,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_7_4",
+   "y": 180
+  },
+  "facing=north,niveau=7,pente=4,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_7_4",
+   "y": 270
+  },
+  "facing=east,niveau=7,pente=4,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_7_4_traverse"
+  },
+  "facing=south,niveau=7,pente=4,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_7_4_traverse",
+   "y": 90
+  },
+  "facing=west,niveau=7,pente=4,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_7_4_traverse",
+   "y": 180
+  },
+  "facing=north,niveau=7,pente=4,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_7_4_traverse",
+   "y": 270
+  },
+  "facing=east,niveau=7,pente=4,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_7_4_casse"
+  },
+  "facing=south,niveau=7,pente=4,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_7_4_casse",
+   "y": 90
+  },
+  "facing=west,niveau=7,pente=4,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_7_4_casse",
+   "y": 180
+  },
+  "facing=north,niveau=7,pente=4,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_7_4_casse",
+   "y": 270
+  },
+  "facing=east,niveau=7,pente=4,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_7_4_casse_traverse"
+  },
+  "facing=south,niveau=7,pente=4,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_7_4_casse_traverse",
+   "y": 90
+  },
+  "facing=west,niveau=7,pente=4,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_7_4_casse_traverse",
+   "y": 180
+  },
+  "facing=north,niveau=7,pente=4,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_7_4_casse_traverse",
+   "y": 270
+  },
+  "facing=east,niveau=8,pente=0,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_8_0"
+  },
+  "facing=south,niveau=8,pente=0,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_8_0",
+   "y": 90
+  },
+  "facing=west,niveau=8,pente=0,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_8_0",
+   "y": 180
+  },
+  "facing=north,niveau=8,pente=0,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_8_0",
+   "y": 270
+  },
+  "facing=east,niveau=8,pente=0,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_8_0_traverse"
+  },
+  "facing=south,niveau=8,pente=0,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_8_0_traverse",
+   "y": 90
+  },
+  "facing=west,niveau=8,pente=0,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_8_0_traverse",
+   "y": 180
+  },
+  "facing=north,niveau=8,pente=0,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_8_0_traverse",
+   "y": 270
+  },
+  "facing=east,niveau=8,pente=0,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_8_0_casse"
+  },
+  "facing=south,niveau=8,pente=0,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_8_0_casse",
+   "y": 90
+  },
+  "facing=west,niveau=8,pente=0,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_8_0_casse",
+   "y": 180
+  },
+  "facing=north,niveau=8,pente=0,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_8_0_casse",
+   "y": 270
+  },
+  "facing=east,niveau=8,pente=0,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_8_0_casse_traverse"
+  },
+  "facing=south,niveau=8,pente=0,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_8_0_casse_traverse",
+   "y": 90
+  },
+  "facing=west,niveau=8,pente=0,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_8_0_casse_traverse",
+   "y": 180
+  },
+  "facing=north,niveau=8,pente=0,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_8_0_casse_traverse",
+   "y": 270
+  },
+  "facing=east,niveau=8,pente=1,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_8_1"
+  },
+  "facing=south,niveau=8,pente=1,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_8_1",
+   "y": 90
+  },
+  "facing=west,niveau=8,pente=1,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_8_1",
+   "y": 180
+  },
+  "facing=north,niveau=8,pente=1,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_8_1",
+   "y": 270
+  },
+  "facing=east,niveau=8,pente=1,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_8_1_traverse"
+  },
+  "facing=south,niveau=8,pente=1,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_8_1_traverse",
+   "y": 90
+  },
+  "facing=west,niveau=8,pente=1,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_8_1_traverse",
+   "y": 180
+  },
+  "facing=north,niveau=8,pente=1,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_8_1_traverse",
+   "y": 270
+  },
+  "facing=east,niveau=8,pente=1,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_8_1_casse"
+  },
+  "facing=south,niveau=8,pente=1,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_8_1_casse",
+   "y": 90
+  },
+  "facing=west,niveau=8,pente=1,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_8_1_casse",
+   "y": 180
+  },
+  "facing=north,niveau=8,pente=1,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_8_1_casse",
+   "y": 270
+  },
+  "facing=east,niveau=8,pente=1,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_8_1_casse_traverse"
+  },
+  "facing=south,niveau=8,pente=1,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_8_1_casse_traverse",
+   "y": 90
+  },
+  "facing=west,niveau=8,pente=1,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_8_1_casse_traverse",
+   "y": 180
+  },
+  "facing=north,niveau=8,pente=1,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_8_1_casse_traverse",
+   "y": 270
+  },
+  "facing=east,niveau=8,pente=2,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_8_2"
+  },
+  "facing=south,niveau=8,pente=2,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_8_2",
+   "y": 90
+  },
+  "facing=west,niveau=8,pente=2,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_8_2",
+   "y": 180
+  },
+  "facing=north,niveau=8,pente=2,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_8_2",
+   "y": 270
+  },
+  "facing=east,niveau=8,pente=2,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_8_2_traverse"
+  },
+  "facing=south,niveau=8,pente=2,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_8_2_traverse",
+   "y": 90
+  },
+  "facing=west,niveau=8,pente=2,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_8_2_traverse",
+   "y": 180
+  },
+  "facing=north,niveau=8,pente=2,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_8_2_traverse",
+   "y": 270
+  },
+  "facing=east,niveau=8,pente=2,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_8_2_casse"
+  },
+  "facing=south,niveau=8,pente=2,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_8_2_casse",
+   "y": 90
+  },
+  "facing=west,niveau=8,pente=2,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_8_2_casse",
+   "y": 180
+  },
+  "facing=north,niveau=8,pente=2,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_8_2_casse",
+   "y": 270
+  },
+  "facing=east,niveau=8,pente=2,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_8_2_casse_traverse"
+  },
+  "facing=south,niveau=8,pente=2,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_8_2_casse_traverse",
+   "y": 90
+  },
+  "facing=west,niveau=8,pente=2,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_8_2_casse_traverse",
+   "y": 180
+  },
+  "facing=north,niveau=8,pente=2,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_8_2_casse_traverse",
+   "y": 270
+  },
+  "facing=east,niveau=8,pente=3,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_8_3"
+  },
+  "facing=south,niveau=8,pente=3,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_8_3",
+   "y": 90
+  },
+  "facing=west,niveau=8,pente=3,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_8_3",
+   "y": 180
+  },
+  "facing=north,niveau=8,pente=3,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_8_3",
+   "y": 270
+  },
+  "facing=east,niveau=8,pente=3,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_8_3_traverse"
+  },
+  "facing=south,niveau=8,pente=3,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_8_3_traverse",
+   "y": 90
+  },
+  "facing=west,niveau=8,pente=3,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_8_3_traverse",
+   "y": 180
+  },
+  "facing=north,niveau=8,pente=3,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_8_3_traverse",
+   "y": 270
+  },
+  "facing=east,niveau=8,pente=3,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_8_3_casse"
+  },
+  "facing=south,niveau=8,pente=3,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_8_3_casse",
+   "y": 90
+  },
+  "facing=west,niveau=8,pente=3,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_8_3_casse",
+   "y": 180
+  },
+  "facing=north,niveau=8,pente=3,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_8_3_casse",
+   "y": 270
+  },
+  "facing=east,niveau=8,pente=3,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_8_3_casse_traverse"
+  },
+  "facing=south,niveau=8,pente=3,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_8_3_casse_traverse",
+   "y": 90
+  },
+  "facing=west,niveau=8,pente=3,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_8_3_casse_traverse",
+   "y": 180
+  },
+  "facing=north,niveau=8,pente=3,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_8_3_casse_traverse",
+   "y": 270
+  },
+  "facing=east,niveau=8,pente=4,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_8_4"
+  },
+  "facing=south,niveau=8,pente=4,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_8_4",
+   "y": 90
+  },
+  "facing=west,niveau=8,pente=4,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_8_4",
+   "y": 180
+  },
+  "facing=north,niveau=8,pente=4,traverse=false,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_8_4",
+   "y": 270
+  },
+  "facing=east,niveau=8,pente=4,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_8_4_traverse"
+  },
+  "facing=south,niveau=8,pente=4,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_8_4_traverse",
+   "y": 90
+  },
+  "facing=west,niveau=8,pente=4,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_8_4_traverse",
+   "y": 180
+  },
+  "facing=north,niveau=8,pente=4,traverse=true,trouee=false": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_8_4_traverse",
+   "y": 270
+  },
+  "facing=east,niveau=8,pente=4,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_8_4_casse"
+  },
+  "facing=south,niveau=8,pente=4,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_8_4_casse",
+   "y": 90
+  },
+  "facing=west,niveau=8,pente=4,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_8_4_casse",
+   "y": 180
+  },
+  "facing=north,niveau=8,pente=4,traverse=false,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_8_4_casse",
+   "y": 270
+  },
+  "facing=east,niveau=8,pente=4,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_8_4_casse_traverse"
+  },
+  "facing=south,niveau=8,pente=4,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_8_4_casse_traverse",
+   "y": 90
+  },
+  "facing=west,niveau=8,pente=4,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_8_4_casse_traverse",
+   "y": 180
+  },
+  "facing=north,niveau=8,pente=4,traverse=true,trouee=true": {
+   "model": "heraliz_decors:block/pente/passerelle_tablier_8_4_casse_traverse",
+   "y": 270
+  }
+ }
+}

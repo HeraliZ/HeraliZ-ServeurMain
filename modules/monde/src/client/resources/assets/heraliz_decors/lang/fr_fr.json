@@ -893,5 +893,8 @@
  "block.heraliz_decors.arbre_arbuste_neige_1": "Arbuste sous la neige 1",
  "block.heraliz_decors.arbre_arbuste_neige_2": "Arbuste sous la neige 2",
  "block.heraliz_decors.barque_a_flot": "Barque à flot",
- "block.heraliz_decors.barque_a_flot_fouille": "Barque à flot (dessin du conteneur)"
+ "block.heraliz_decors.barque_a_flot_fouille": "Barque à flot (dessin du conteneur)",
+ "block.heraliz_decors.passerelle_tablier": "Planches de passerelle",
+ "block.heraliz_decors.passerelle_corde": "Cordes de passerelle",
+ "block.heraliz_decors.passerelle_poteau": "Poteau d'amarrage de passerelle"
 }

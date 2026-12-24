@@ -701,6 +701,16 @@ def modeles_cristaux():
                        affichage=AFF if pose == "sol" else None)
 
 
+def haut_de_mousse(e):
+    """La mousse remonte de 5 points dans la case du dessus : elle touche aussi une poutre ou des planches qui ne vont pas jusqu'au bas de leur case."""
+    h = json.loads(json.dumps(e))
+    for q in h:
+        q["from"][1], q["to"][1] = 16, 21
+        for c in q["faces"].values():
+            c["uv"] = [0, 11, 16, 16]
+    return e + h
+
+
 def modeles_eau():
     """Surface d'eau : une nappe juste au-dessus du niveau de l'eau (14,5 px), vue de dessus et de dessous ; modèle vide
     des blocs invisibles ; mousse pendante."""
@@ -710,7 +720,7 @@ def modeles_eau():
     modele("vide", {"particle": "minecraft:block/glass"}, [])
     for k in range(2):
         modele(f"mousse_pendante_{k}", {"m": f"mousse_{k}", "particle": f"mousse_{k}"},
-               plan_croise(8, 8, 16, 0, 16, "m"), rendu="minecraft:cutout",
+               haut_de_mousse(plan_croise(8, 8, 16, 0, 16, "m")), rendu="minecraft:cutout",
                ao=False)
 
 

@@ -893,5 +893,10 @@
  "block.heraliz_decors.arbre_arbuste_neige_1": "Кустик под снегом 1",
  "block.heraliz_decors.arbre_arbuste_neige_2": "Кустик под снегом 2",
  "block.heraliz_decors.barque_a_flot": "Лодка на воде",
- "block.heraliz_decors.barque_a_flot_fouille": "Лодка на воде (модель контейнера)"
+ "block.heraliz_decors.barque_a_flot_fouille": "Лодка на воде (модель контейнера)",
+ "block.heraliz_decors.passerelle_tablier": "Доски подвесного моста",
+ "block.heraliz_decors.passerelle_corde": "Канаты подвесного моста",
+ "block.heraliz_decors.passerelle_poteau": "Опорный столб подвесного моста",
+ "axis": "y",
+ "texture": "#m"
 }

@@ -893,5 +893,8 @@
  "block.heraliz_decors.arbre_arbuste_neige_1": "Snow-covered shrub 1",
  "block.heraliz_decors.arbre_arbuste_neige_2": "Snow-covered shrub 2",
  "block.heraliz_decors.barque_a_flot": "Moored Boat",
- "block.heraliz_decors.barque_a_flot_fouille": "Moored Boat (container model)"
+ "block.heraliz_decors.barque_a_flot_fouille": "Moored Boat (container model)",
+ "block.heraliz_decors.passerelle_tablier": "Rope bridge planks",
+ "block.heraliz_decors.passerelle_corde": "Rope bridge ropes",
+ "block.heraliz_decors.passerelle_poteau": "Rope bridge anchor post"
 }
