@@ -53,7 +53,7 @@ final class Plantes {
     }
 
     /** La couche de sol seule, ou null si ses propriétés ont changé de nom : la touffe se voit alors à toute distance. */
-    private static BlockState sol(BlockState s) {
+    static BlockState sol(BlockState s) {
         try {
             Property<?> sorte = s.getBlock().getStateDefinition().getProperty("sol"), niveau = s.getBlock().getStateDefinition().getProperty("niveau");
             Block b = BuiltInRegistries.BLOCK.getOptional(new ResourceLocation(TOUFFE.getNamespace(), "couche_" + nom(s, sorte))).orElseThrow();

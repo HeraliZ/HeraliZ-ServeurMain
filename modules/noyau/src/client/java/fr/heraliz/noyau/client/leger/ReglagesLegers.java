@@ -8,7 +8,7 @@ public final class ReglagesLegers {
 
     public static final ForgeConfigSpec SPEC;
     private static final ForgeConfigSpec.BooleanValue ACTIF;
-    private static final ForgeConfigSpec.IntValue DECOR_LOIN, DECOR_PETITS, ARBRES_LOIN, ARBRES_HORIZON, PLANTES_LOIN, PLANTES_FIN;
+    private static final ForgeConfigSpec.IntValue DECOR_LOIN, DECOR_PETITS, ARBRES_LOIN, ARBRES_HORIZON, PLANTES_LOIN, PLANTES_FIN, SOL_LOIN;
 
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
@@ -20,6 +20,7 @@ public final class ReglagesLegers {
         ARBRES_HORIZON = b.comment("Arbres : version d'horizon au-delà de cette distance. 0 : jamais.").defineInRange("arbres_horizon", 72, 0, 256);
         PLANTES_LOIN = b.comment("Herbes, fleurs et plantes d'eau : une sur deux au-delà de cette distance.").defineInRange("plantes_loin", 32, 16, 256);
         PLANTES_FIN = b.comment("Herbes, fleurs et plantes d'eau : plus dessinées au-delà. 0 : jamais retirées.").defineInRange("plantes_fin", 56, 0, 256);
+        SOL_LOIN = b.comment("Terrain naturel (herbe, sable, neige) : pentes lisses au lieu de petites marches au-delà de cette distance. 0 : jamais.").defineInRange("sol_loin", 56, 0, 256);
         b.pop();
         SPEC = b.build();
     }
@@ -62,5 +63,9 @@ public final class ReglagesLegers {
 
     static int plantesFin() {
         return lire(PLANTES_FIN);
+    }
+
+    static int solLoin() {
+        return lire(SOL_LOIN);
     }
 }

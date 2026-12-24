@@ -7,7 +7,7 @@ import java.util.function.IntSupplier;
  * blocs, jusqu'au bord le plus proche du morceau de carte ; 0 : jamais.
  */
 public final class Famille {
-    static final int MAX = 4;
+    static final int MAX = 5;
     static final Famille[] TOUTES = new Famille[MAX];
     private static int nombre;
 
@@ -17,6 +17,8 @@ public final class Famille {
     public static final Famille ARBRES = new Famille(32, ReglagesLegers::arbresLoin, ReglagesLegers::arbresHorizon);
     /** Herbes, fleurs et plantes d'eau : une sur deux, puis plus aucune ({@link Plantes}). */
     static final Famille PLANTES = new Famille(32, ReglagesLegers::plantesLoin, ReglagesLegers::plantesFin);
+    /** Terrain naturel en couches : des pentes au lieu de petites marches ({@link SolLointain}), à la distance où les plantes s'arrêtent. */
+    static final Famille SOL = new Famille(32, ReglagesLegers::solLoin, () -> 0);
 
     final int rang;
     /** Points par bloc de ses photos ({@link Cartes}). */

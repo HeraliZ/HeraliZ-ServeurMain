@@ -102,6 +102,13 @@ public final class Morceaux {
     static volatile boolean entiers;
     /** Familles pas dessinées du tout (mesures automatiques seulement). */
     static final boolean[] CACHEES = new boolean[Famille.MAX];
+    /** Terrain en vraies marches à toute distance (mesures automatiques seulement). */
+    private static volatile boolean marches;
+
+    /** Compteur de ticks du joueur (fils de construction : à un tick près). */
+    static int tickActuel() {
+        return ticks;
+    }
 
     private static Morceau morceau(long cle, ClientLevel l) {
         Morceau m = MORCEAUX.get(cle);
@@ -152,7 +159,7 @@ public final class Morceaux {
 
     /** Niveau imposé, ou -1 : selon la distance. */
     private static int impose(Famille f) {
-        return CACHEES[f.rang] ? CACHE : entiers ? ENTIER : -1;
+        return CACHEES[f.rang] ? CACHE : entiers || marches && f == Famille.SOL ? ENTIER : -1;
     }
 
     /** Quelque chose au-dessus de pos (toit, étage, tunnel) : objet d'intérieur, caché par ses murs vu de loin. */
@@ -161,13 +168,17 @@ public final class Morceaux {
         return l != null && l.getHeight(Heightmap.Types.MOTION_BLOCKING, pos.getX(), pos.getZ()) > pos.getY() + 2;
     }
 
-    /** Tout en entier, ou selon la distance ; familles cachées. La carte autour du joueur est refaite si quelque chose change. */
-    static void imposer(boolean tousEntiers, Famille... cachees) {
-        boolean change = entiers != tousEntiers;
+    /**
+     * Tout en entier, ou selon la distance ; familles cachées ; terrain sans pentes ({@link SolLointain}). La carte autour du joueur est refaite si
+     * quelque chose change.
+     */
+    static void imposer(boolean tousEntiers, boolean enMarches, List<Famille> cachees) {
+        boolean change = entiers != tousEntiers || marches != enMarches;
         entiers = tousEntiers;
+        marches = enMarches;
         for (Famille f : Famille.TOUTES) {
             if (f == null) continue;
-            boolean c = List.of(cachees).contains(f);
+            boolean c = cachees.contains(f);
             change |= CACHEES[f.rang] != c;
             CACHEES[f.rang] = c;
         }

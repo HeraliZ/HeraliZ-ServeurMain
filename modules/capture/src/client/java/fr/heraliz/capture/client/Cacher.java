@@ -28,13 +28,14 @@ import net.minecraftforge.eventbus.api.IEventBus;
 /**
  * Étape « cacher » (24/12) : {@code {"cacher": ["feuilles", "meubles"]}} ne dessine plus ces choses ; liste vide : tout revient. Avec « mesurer », dit ce que
  * chacune coûte au même endroit, dans la même partie. « meubles » (conteneurs compris), « arbres » et « plantes » : familles des versions légères du
- * noyau ; « feuilles » : feuilles en blocs ; « couches » : sols en pente douce ; « blocs » : tout le reste (hors eau) ; « zones » : effets des zones
- * froides, irradiées ou gazées chez le joueur (brouillard, voile, particules), jusqu'au prochain envoi du serveur.
+ * noyau ; « pentes » : le terrain lointain retrouve ses vraies marches ; « feuilles » : feuilles en blocs ; « couches » : sols en pente douce ;
+ * « blocs » : tout le reste (hors eau) ; « zones » : effets des zones froides, irradiées ou gazées chez le joueur (brouillard, voile, particules),
+ * jusqu'au prochain envoi du serveur.
  */
 final class Cacher {
     private Cacher() {}
 
-    private static final Set<String> FAMILLES = Set.of("meubles", "arbres", "plantes");
+    private static final Set<String> FAMILLES = Set.of("meubles", "arbres", "plantes", "pentes");
     private static volatile Set<String> cachees = Set.of();
 
     static void brancher(IEventBus bus) {

@@ -127,7 +127,7 @@ public final class Legers {
         bus.addListener(Legers::texture);
         // « actif = false » du fichier de réglages : tout en entier, dès l'entrée en jeu ou à chaud
         bus.addListener((ModConfigEvent e) -> {
-            if (e.getConfig().getSpec() == ReglagesLegers.SPEC && Morceaux.entiers == ReglagesLegers.actif()) Morceaux.imposer(!ReglagesLegers.actif());
+            if (e.getConfig().getSpec() == ReglagesLegers.SPEC && Morceaux.entiers == ReglagesLegers.actif()) Morceaux.imposer(!ReglagesLegers.actif(), false, List.of());
         });
         MinecraftForge.EVENT_BUS.addListener((TickEvent.ClientTickEvent e) -> {
             if (e.phase != TickEvent.Phase.END) return;
@@ -191,6 +191,7 @@ public final class Legers {
             }
         }
         Plantes.remplacer(m);
+        SolLointain.remplacer(m);
         HeralizNoyau.LOG.info("Versions légères : {} modèles livrés avec la leur, {} à calculer", livres, calcules);
     }
 
@@ -383,11 +384,14 @@ public final class Legers {
         return Morceaux.refaits;
     }
 
-    /** Mesures automatiques (HeraliZ Capture, jamais livré) : ces familles ne sont plus dessinées du tout ; liste vide : tout revient. */
+    /**
+     * Mesures automatiques (HeraliZ Capture, jamais livré) : ces familles ne sont plus dessinées du tout ; « pentes » : le terrain lointain retrouve ses
+     * vraies marches ; liste vide : tout revient.
+     */
     public static void cacher(List<String> familles) {
         if (!ModList.get().isLoaded("heraliz_capture")) return;
         Map<String, Famille> f = Map.of("meubles", Famille.DECOR, "arbres", Famille.ARBRES, "plantes", Famille.PLANTES);
-        Morceaux.imposer(!ReglagesLegers.actif(), familles.stream().map(f::get).toArray(Famille[]::new));
+        Morceaux.imposer(!ReglagesLegers.actif(), familles.contains("pentes"), familles.stream().filter(f::containsKey).map(f::get).toList());
     }
 
     /** Tout ce qui était demandé est-il arrivé ? */

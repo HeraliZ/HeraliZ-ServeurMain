@@ -1,6 +1,7 @@
 package fr.heraliz.noyau.client.leger;
 
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.block.BlockModelShaper;
@@ -30,7 +31,7 @@ final class CommandeLegers {
 
     private static int regler(CommandSourceStack s, boolean actif, Famille... cachees) {
         ReglagesLegers.actif(actif);
-        Morceaux.imposer(!actif, cachees);
+        Morceaux.imposer(!actif, false, List.of(cachees));
         return dire(s);
     }
 
