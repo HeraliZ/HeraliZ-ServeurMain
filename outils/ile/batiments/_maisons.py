@@ -804,6 +804,13 @@ def abimer(v, alea, n, essais=6):
         if d == 0:
             break
     _remettre(v, meilleur[1])
+    for i in [int(i) for i in np.unique(v.a) if i > 1]:                  # un meuble dont un pied donne dans le trou est tombé avec le plancher
+        c = B.NOMS[i].split(":")[1].split("[")[0]
+        if B.NOMS[i].startswith("heraliz_decors:") and (c in FOUILLE or c.startswith("lit_")):
+            for y, z, x in np.argwhere(v.a == i):
+                p = (int(x), int(y) - v.cave, int(z))
+                if v.lire(*p) == i and v.dedans(p[0], p[1] - 1, p[2]) and v.lire(p[0], p[1] - 1, p[2]) == 1:
+                    D.enlever(v, *p)
     D.lierre(v, ("south", "north") if colle else [("south", "west"), ("east", "north"), ("west", "north"), ("south", "east")][int(alea.integers(4))], densite=(.18, .3, .45)[n - 1])
     if n > 1:
         D.verdure(v, x0, 0, z0, x1, min(v.h - 1, 9), z1, densite=.2 * n)

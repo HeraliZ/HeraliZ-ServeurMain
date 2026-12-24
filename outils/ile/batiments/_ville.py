@@ -1246,6 +1246,11 @@ class Ville:
         self.abimer(getattr(v, "o", {}))
         if int(getattr(v, "o", {}).get("degats", 0) or 0):
             self.degager_portes()
+            import _degats as D
+            for y, z, x in np.argwhere(np.isin(v.a, [i for i, n in enumerate(B.NOMS) if n.startswith("heraliz_decors:cheminee_brique")])):
+                p = (int(x), int(y) - v.cave - 1, int(z))            # une souche encore debout garde un appui plein : la dalle dessous redevient un bloc
+                if "type=bottom" in v.nom_de(*p):
+                    v.pose(*p, D.variantes(v.nom_de(*p))[0])
         if int(getattr(v, "o", {}).get("degats", 0) or 0):            # butin devenu hors d'atteinte sous les décombres : retiré
             import re
             import _degats as D
