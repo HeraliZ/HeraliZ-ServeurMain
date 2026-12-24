@@ -22,4 +22,9 @@ Modifications HeraliZ (2026-11-21) :
   refusée, mais notée au journal au plus une fois toutes les 30 s par joueur, avec le nombre de demandes semblables
   ignorées depuis (avant : une ligne par demande).
 
+Modifications HeraliZ (2026-12-24) :
+- Fichiers que plus rien ne montre ni ne joue, retirés du jar des joueurs : modèles, textures, icônes et affichages des armes de
+  mêlée sans skin (gardés dans les sources, `outils/melee_base/`, pour refaire les skins), marteau, table de forge (son bloc n'existe
+  plus), sons de grenades en double de ceux de `heralisz_grenade`, sons de couteau jamais joués.
+
 Sources obtenues en décompilant le jar désobfusqué (Vineflower 1.12), voir `tools/fork_tactical.py`.

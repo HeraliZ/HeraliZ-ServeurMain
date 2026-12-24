@@ -105,12 +105,11 @@ CIBLE = 40.0
 PART_POIGNET = 0.35
 
 SON_LR = "heralisz_tactical:melee/knife/"
-# bruits du joueur (ceux des couteaux de LR) : lame qu'on arme, coup, lame dégagée (poignard) ou tour (karambit)
+# bruits du joueur (ceux des couteaux de LR) : lame qu'on arme, coup (24/12 : le troisième, lame dégagée ou tour, n'est plus dans le
+# jeu : plus aucun couteau ne joue ces gestes écrits, tous reprennent le coup d'une arme de LR, REPRISES)
 SONS = {
-    "poignard": {"0.0": SON_LR + "melee_knife_charge_01", "0.12": SON_LR + "melee_attack_knife_plr_02",
-                 "0.5": SON_LR + "wfoly_me_knife_inspect_01"},
-    "karambit": {"0.0": SON_LR + "melee_knife_charge_01", "0.12": SON_LR + "melee_attack_knife_plr_02",
-                 "0.5": SON_LR + "iw9_weap_knife_inspect_01b"},
+    "poignard": {"0.0": SON_LR + "melee_knife_charge_01", "0.12": SON_LR + "melee_attack_knife_plr_02"},
+    "karambit": {"0.0": SON_LR + "melee_knife_charge_01", "0.12": SON_LR + "melee_attack_knife_plr_02"},
 }
 
 # temps des images de l'aperçu
@@ -530,7 +529,7 @@ def meta_geste():
 #   droite moins celui de la Dague tactique, réglage de base des couteaux).
 
 LR_ASSETS = os.path.join(PROJET, "src", "client", "resources", "assets", "heralisz_melee")
-LR_INDEX = os.path.join(PROJET, "src", "serveur", "resources", "data", "heralisz_melee", "index", "melee")
+LR_INDEX = os.path.join(ICI, "melee_base")   # fiches des armes sans skin : hors du jeu depuis le 19/10
 LR_CLIP = "melee_3"
 # arme de LR (identifiant heralisz_melee) -> (fichiers du modèle et de l'animation, os de l'arme, nom en jeu)
 ARMES_LR = {
@@ -638,7 +637,7 @@ class ArmeLR:
     def __init__(self, ident):
         self.ident = ident
         fichier, self.lame, self.nom = ARMES_LR[ident]
-        self.geo = lire_json(os.path.join(LR_ASSETS, "geo_models", "melee", fichier + "_geo.json"))["minecraft:geometry"][0]
+        self.geo = lire_json(os.path.join(ICI, "melee_base", "geo", fichier + "_geo.json"))["minecraft:geometry"][0]
         self.modele = Modele(self.geo)
         self.anims = lire_json(os.path.join(LR_ASSETS, "animations", "melee", fichier + ".animation.json"))["animations"]
         self.clip = self.anims[LR_CLIP]

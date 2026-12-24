@@ -29,5 +29,8 @@ Modifications (ArkaniaZ puis HeralisZ) :
   aux joueurs des cases Curios « ear_protection » et « face » que rien ne définit : Curios les ignorait et écrivait deux
   erreurs à chaque démarrage (« … is not a registered slot type! »). Aucun changement en jeu (ces cases n'ont jamais
   existé) ; les listes d'objets `data/curios/tags/items/ear_protection.json` et `face.json` restent.
+- 2026-12-24 : retirées les apparences qu'aucun sac du serveur ne porte (modèles d'origine de Backpacked et d'ArkaniaZ : panier en
+  bambou, boîte en carton, fusée, sacs de montagne, « talon »…), avec leurs modèles, images, réglages et textes : la
+  personnalisation est coupée, elles étaient seulement chargées. Restent « standard » (secours) et l'apparence de chaque sac.
 
 Sources obtenues en décompilant le jar du serveur (Vineflower 1.12), voir `tools/fork_backpacked.py`.

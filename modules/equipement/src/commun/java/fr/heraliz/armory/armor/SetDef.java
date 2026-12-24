@@ -33,6 +33,17 @@ public record SetDef(String set, int level, String family, boolean kit) {
         return RETIREES.contains(set);
     }
 
+    /**
+     * Tenue de secours (24/12) : les modeles, les images et les icones des tenues retirees ne sont plus dans le jar (8,8 Mo). Une de leurs
+     * pieces encore portee, au sol ou dans un coffre prend l'allure de la piece du Citadin au meme emplacement (il a les huit).
+     */
+    public static final String SECOURS = "citadin";
+
+    /** Ensemble dont viennent le modele et l'image des pieces de cet ensemble : lui-meme, ou celui de secours s'il est retire. */
+    public static String fichiers(String set) {
+        return retiree(set) ? SECOURS : set;
+    }
+
     /** Identifiant de l'item "tenue complete". */
     public String kitId() {
         return "kit_" + set;

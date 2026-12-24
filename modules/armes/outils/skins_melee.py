@@ -31,6 +31,9 @@ MOD = Path(__file__).resolve().parent.parent
 MELEE = MOD / "src" / "client" / "resources" / "assets" / "heralisz_melee"
 GEO = MELEE / "geo_models" / "melee"
 TEX = MELEE / "textures" / "melee"
+# lames d'origine de LR et du pack CS2, sans skin : hors du jeu depuis le 24/12 (aucun objet ne les montrait), lues seulement ici
+BASE_GEO = MOD / "outils" / "melee_base" / "geo"
+BASE_TEX = MOD / "outils" / "melee_base" / "uv"
 FACES = ("north", "south", "east", "west", "up", "down")
 # repères des mains (jamais dessinés) : leur morceau de texture chevauchait celui de l'arme
 REPERES = ("lefthand_pos", "righthand_pos")
@@ -73,7 +76,7 @@ def ranger_reperes(g, rang):
 
 
 def desmoulins():
-    src = json.loads((GEO / "polaris_geo.json").read_text(encoding="utf-8"))
+    src = json.loads((BASE_GEO / "polaris_geo.json").read_text(encoding="utf-8"))
     g = src["minecraft:geometry"][0]
     tw, th = g["description"]["texture_width"], g["description"]["texture_height"]
     g["description"]["identifier"] = "geometry.polaris_lore"
@@ -96,7 +99,7 @@ def desmoulins():
             c["uv"] = uv
     ranger_reperes(g, rang)
     (GEO / "polaris_lore_geo.json").write_text(json.dumps(src, separators=(",", ":")), encoding="utf-8")
-    img = Image.open(TEX / "polaris_uv.png").convert("RGBA")
+    img = Image.open(BASE_TEX / "polaris_uv.png").convert("RGBA")
     px = img.width // tw
     out = Image.new("RGBA", (img.width * 2, img.height), (150, 154, 160, 255))   # acier : moitié des faces de la lame
     out.paste(img, (0, 0))
@@ -132,7 +135,7 @@ def troncons():
 
 
 def batte():
-    src = json.loads((GEO / "baseball_bat_geo.json").read_text(encoding="utf-8"))
+    src = json.loads((BASE_GEO / "baseball_bat_geo.json").read_text(encoding="utf-8"))
     g = src["minecraft:geometry"][0]
     g["description"]["identifier"] = "geometry.baseball_bat_skin"
     tw = th = 128
@@ -377,7 +380,7 @@ def agrandir(g, os_echelles):
 
 
 def propre(nom, garder, renommer):
-    src = json.loads((GEO / (nom + "_geo.json")).read_text(encoding="utf-8"))
+    src = json.loads((BASE_GEO / (nom + "_geo.json")).read_text(encoding="utf-8"))
     g = src["minecraft:geometry"][0]
     tw, th = g["description"]["texture_width"], g["description"]["texture_height"]
     g["description"]["identifier"] = "geometry.%s_skin" % nom
@@ -399,7 +402,7 @@ def propre(nom, garder, renommer):
         if repere(b["name"]) and b.get("cubes"):
             b["cubes"] = []
     if nom in DECOUPES:
-        img0 = Image.open(TEX / (nom + "_uv.png")).convert("RGBA")
+        img0 = Image.open(BASE_TEX / (nom + "_uv.png")).convert("RGBA")
         decouper(g, DECOUPES[nom], img0, img0.width / tw)
     if nom in AGRANDIR:
         agrandir(g, AGRANDIR[nom])
@@ -419,7 +422,7 @@ def propre(nom, garder, renommer):
     places = ranger(faces, U, reserve, lo, m)
     if places is None:
         sys.exit("[skins_melee] %s : les faces ne tiennent pas dans la texture" % nom)
-    img = Image.open(TEX / (nom + "_uv.png")).convert("RGBA")
+    img = Image.open(BASE_TEX / (nom + "_uv.png")).convert("RGBA")
     k = img.width / tw
     out = Image.new("RGBA", (int(U * k), int(U * k)), (150, 154, 160, 255))   # acier : toutes les faces rangées
     if garder:

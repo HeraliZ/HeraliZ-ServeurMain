@@ -49,44 +49,10 @@ public class BackpackLayer<T extends Player, M extends PlayerModel<T>> extends R
          ResourceLocation var14 = ForgeRegistries.ITEMS.getKey(var11.getItem());
          Backpack var15 = var14 != null ? BackpackManager.instance().getClientBackpack(var14) : null;
          if (var15 == null) {
-            // HeraliZ (optimisation) : le modele de secours n'est cherche que si le sac n'a pas de modele a son nom ;
-            // le nom de l'objet n'est plus traduit 8 fois par image et par joueur, mais une seule fois et seulement ici.
-            // Memes regles, meme ordre (la derniere couleur trouvee l'emporte).
-            String var13 = var11.getOrCreateTag().getString("BackpackModel");
-            String nom = var11.getItem().getName(var11).getString();
-            if (nom.contains("black")) {
-               var13 = "backpacked:mountain_black";
-            }
-
-            if (nom.contains("red")) {
-               var13 = "backpacked:mountain_red";
-            }
-
-            if (nom.contains("green")) {
-               var13 = "backpacked:mountain_green";
-            }
-
-            if (nom.contains("yellow")) {
-               var13 = "backpacked:mountain_yellow";
-            }
-
-            if (nom.contains("white")) {
-               var13 = "backpacked:mountain_white";
-            }
-
-            if (nom.contains("orange")) {
-               var13 = "backpacked:mountain_orange";
-            }
-
-            if (nom.contains("pink")) {
-               var13 = "backpacked:mountain_pink";
-            }
-
-            if (nom.contains("blue")) {
-               var13 = "backpacked:mountain_blue";
-            }
-
-            var15 = BackpackManager.instance().getClientBackpackOrDefault(var13);
+            // HeraliZ : le modele de secours n'est cherche que si le sac n'a pas de modele a son nom (le sac a dos simple et le
+            // cartable : « standard »). 24/12 : plus de sac de montagne choisi d'apres une couleur dans le nom de l'objet, aucun de
+            // ces deux sacs n'en a (apparences retirees).
+            var15 = BackpackManager.instance().getClientBackpackOrDefault(var11.getOrCreateTag().getString("BackpackModel"));
          }
 
          Backpack var16 = var15;

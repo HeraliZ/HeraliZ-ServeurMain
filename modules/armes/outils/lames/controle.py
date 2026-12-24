@@ -44,7 +44,10 @@ def main():
         clips = M.lire_animations(M.MELEE / ("animations/melee/%s.animation.json" % arme))
         clips = {n: c for n, c in clips.items() if not noms or n in noms or n == "static_idle"}
         ORIG[arme] = (0.0, 0.0)
-        R = RG.Rig(M.MELEE / ("geo_models/melee/%s_geo.json" % arme), OS_ARME.get(arme, arme), fabrique.Fabrique("x"), (0, 0, 0))
+        geo = M.MELEE / ("geo_models/melee/%s_geo.json" % arme)
+        if not geo.exists():    # lame sans skin : hors du jeu depuis le 24/12, gardée pour les outils
+            geo = M.DEPOT / ("modules/armes/outils/melee_base/geo/%s_geo.json" % arme)
+        R = RG.Rig(geo, OS_ARME.get(arme, arme), fabrique.Fabrique("x"), (0, 0, 0))
     m = R.m
     os_arme = R.arme
     P, N = points_arme(m, os_arme)

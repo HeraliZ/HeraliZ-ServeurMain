@@ -66,12 +66,22 @@ final class Weapons {
       String id = defaultId(type);
       ItemStack cached = FALLBACK.get(type);
       if (cached == null || !id.equals(FALLBACK_ID.get(type)) || cached.is(Items.IRON_SWORD) && ModList.get().isLoaded("tacz")) {
-         cached = make(id);
+         cached = make(type.defaultWeapon == null || connue(id) ? id : type.defaultWeapon);
          FALLBACK.put(type, cached);
          FALLBACK_ID.put(type, id);
       }
 
       return cached;
+   }
+
+   /**
+    * Lame HeraliZ (melee:espace:nom) dont l'affichage est dans le jeu ? Un reglage de joueur d'avant le 19/10 nomme encore l'Eclat marin
+    * ou la batte sans skin, retires du jeu (24/12) : l'arme par defaut de l'execution les remplace.
+    */
+   private static boolean connue(String arme) {
+      ResourceLocation id = arme.startsWith("melee:") ? ResourceLocation.tryParse(arme.substring(6)) : null;
+      return id == null || Minecraft.getInstance().getResourceManager()
+         .getResource(new ResourceLocation(id.getNamespace(), "display/melee/" + id.getPath() + ".json")).isPresent();
    }
 
    private static String defaultId(ExecutionType type) {

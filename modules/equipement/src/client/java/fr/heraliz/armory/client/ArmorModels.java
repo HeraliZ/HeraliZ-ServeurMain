@@ -7,6 +7,7 @@ import com.google.gson.JsonParser;
 import fr.heraliz.armory.HeralizArmory;
 import fr.heraliz.armory.armor.ArmorCatalog;
 import fr.heraliz.armory.armor.PieceDef;
+import fr.heraliz.armory.armor.SetDef;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
@@ -200,6 +201,7 @@ public final class ArmorModels implements ResourceManagerReloadListener {
         GROUPS.clear();
         FITS.clear();
         for (PieceDef def : ALL) {
+            if (SetDef.retiree(def.set())) continue;   // plus de fichiers a elle : voir la fin
             ResourceLocation loc = HeralizArmory.id(def.modelPath());
             var res = manager.getResource(loc);
             if (res.isEmpty()) {
@@ -220,6 +222,15 @@ public final class ArmorModels implements ResourceManagerReloadListener {
             }
         }
         HeralizArmory.LOGGER.info("{} modeles d'armure charges", models.size());
+        // tenues retirees (24/12) : le modele de la piece de secours, partage (rien n'est relu ni garde en double)
+        for (PieceDef def : ArmorCatalog.PIECES) {
+            if (!SetDef.retiree(def.set())) continue;
+            String secours = SetDef.SECOURS + "_" + def.piece();
+            Variants v = models.get(secours);
+            if (v == null) continue;
+            models.put(def.itemId(), v);
+            FITS.put(def.itemId(), FITS.get(secours));
+        }
     }
 
     /**

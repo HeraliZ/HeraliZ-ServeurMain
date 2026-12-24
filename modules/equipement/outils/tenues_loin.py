@@ -34,7 +34,7 @@ except ImportError:                                                            #
 ICI = Path(__file__).resolve().parent
 RES = ICI.parent / "src/client/resources/assets/heraliz_armory"
 EMPREINTES = ICI / "tenues_loin.txt"                                            # empreinte des images écrites par cet outil
-TENUES = ("citadin", "ranger", "gardien", "cobra", "siberie", "vipere", "belier", "blizzard", "ours", "mastodonte", "meute")
+TENUES = ("citadin", "ranger", "gardien", "cobra", "siberie", "vipere", "belier", "blizzard", "ours", "mastodonte")
 COMBINAISONS = ("hazmat", "hazmat_renforce", "arctique", "arctique_renforcee", "plongee")       # une seule pièce, « suit »
 PIECES = ("head", "face", "chest", "vest", "hands", "legs", "knees", "feet", "suit")
 VUES = {"head": ("head",), "chest": ("body", "right_arm", "left_arm"), "legs": ("body", "right_leg", "left_leg"), "feet": ("right_leg", "left_leg")}   # parties dessinées par emplacement (SetArmorLayer)

@@ -9,7 +9,6 @@ textures/models/armor/gardien.png 2b8183e15e7046af
 textures/models/armor/hazmat.png 0bd5b0b1c321f5b8
 textures/models/armor/hazmat_renforce.png 15df54e61f7f4282
 textures/models/armor/mastodonte.png 4f1d2617d9c0682d
-textures/models/armor/meute.png 7ca0602fa145d0a8
 textures/models/armor/ours.png b5011eae8cd06e64
 textures/models/armor/plongee.png dbe6ff0ab8b8156e
 textures/models/armor/ranger.png 6994843f0ac032e2

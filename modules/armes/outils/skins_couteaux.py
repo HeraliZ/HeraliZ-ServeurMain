@@ -462,6 +462,15 @@ MELEE_DATA = MOD / "src" / "serveur" / "resources" / "data" / "heralisz_melee" /
 # fiches des armes de LR sans skin : modèles des fiches des skins, plus dans le jeu depuis le 19/10 (seuls les skins restent)
 MELEE_BASE = OUTILS / "melee_base"
 MELEE_ASSETS = MOD / "src" / "client" / "resources" / "assets" / "heralisz_melee"
+
+
+def affichage_de(couteau):
+    """Affichage de l'arme sans skin, modèle de celui de ses skins : dans les assets si elle est dans le jeu (Kukri, Katana), sinon
+    dans melee_base/affichage (24/12 : les autres lames sans skin ne sont plus livrées aux joueurs)."""
+    p = MELEE_ASSETS / "display" / "melee" / (couteau + ".json")
+    return p if p.exists() else MELEE_BASE / "affichage" / (couteau + ".json")
+
+
 JAVA_FINITIONS = MOD / "src" / "commun" / "java" / "fr" / "heralisz" / "camo" / "knife" / "KnifeFinish.java"
 ARKANIAZ = ROOT / "serveur" / "tacz" / "heraliz_5_couteaux_cs2" / "assets" / "arkaniaz" / "display" / "guns"
 
@@ -539,7 +548,7 @@ PORTEE_A_PART = set()
 # armes gardent le délai de leur fiche.
 def impacts_animation(couteau):
     """{melee_1|melee_2|melee_3: ticks de l'impact} lus dans les bruits d'attaque de l'animation de l'arme."""
-    aff = lire_json(MELEE_ASSETS / "display" / "melee" / (couteau + ".json"))
+    aff = lire_json(affichage_de(couteau))
     chemin = aff.get("animation", "").partition(":")[2]
     clips = lire_json(MELEE_ASSETS / "animations" / (chemin + ".animation.json")).get("animations", {}) if chemin else {}
     out = {}
@@ -770,7 +779,7 @@ def ecrire_objets():
             ecrire_json(MELEE_DATA / (cle + ".json"), reglages_en_main(couteau, fiche))
             m = MELEE[couteau]
             geo, tex = m if isinstance(m, tuple) else (m + "_geo", m + "_uv")
-            affichage = lire_json(MELEE_ASSETS / "display" / "melee" / (couteau + ".json"))
+            affichage = lire_json(affichage_de(couteau))
             affichage["model"] = "heralisz_melee:melee/%s" % geo
             affichage["texture"] = "heralisz_melee:melee/%s" % TEXTURES_A_PART.get((couteau, f), tex)
             affichage["slot_texture"] = "heralisz_melee:melee/slot/%s" % cle

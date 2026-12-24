@@ -1,6 +1,3 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "heraliz_armory:item/nomade_vest"
-  }
+  "parent": "heraliz_armory:item/citadin_vest"
 }
