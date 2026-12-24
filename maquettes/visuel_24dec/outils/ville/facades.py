@@ -151,23 +151,24 @@ def briques_nues(g):
 # ------------------------------------------------------------------------------------------------ blocs de la carte
 # pierre taillée des soubassements, garages et murets : gris-beige, bords usés, joints creusés et irréguliers
 PIERRE = dict(palette=[(145, 138, 124), (140, 134, 122), (151, 143, 127), (136, 133, 126), (128, 129, 127)], poids=[5, 4, 3, 2, 1], sobres=1, mortier=(116, 109, 95), rangs=4, par_rang=2,
-              gigue=0.06, joint=5, arrondi=9, photo=("Concrete036", 0.5), gr=0.018, ecart=0.013, haut=8, ondule=2.6, creuse=1.9, bosses=0.8, ton_joint=1.0, plan=1)
+              gigue=0.05, joint=6, arrondi=8, photo=("Concrete036", 0.5), gr=0.010, ecart=0.013, haut=9, ondule=1.9, creuse=1.3, bosses=0.45, ton_joint=1.2, creux_=0.13, nettete=0.5,
+              plan=1)
 # vieux mur de pierre : gris-beige, quelques pierres plus froides ou plus chaudes
 VIEUX = dict(palette=[(139, 133, 120), (131, 127, 117), (147, 140, 124), (126, 127, 124), (118, 122, 123), (154, 142, 120)], poids=[5, 4, 3, 2, 1, 1], sobres=2, mortier=(112, 106, 93),
-             rangs=3, par_rang=[2, 2, 2], decal=[0.0, 0.42, 0.74], gigue=0.12, hauteurs=[1.0, 1.12, 0.92], joint=6, arrondi=13, photo=("Bricks076A", 0.35), gr=0.026, ecart=0.018,
-             haut=11, ondule=4.0, creuse=2.6, bosses=1.2, ton_joint=1.0, plan=3)
+             rangs=3, par_rang=[2, 2, 2], decal=[0.0, 0.42, 0.74], gigue=0.12, hauteurs=[1.0, 1.12, 0.92], joint=7, arrondi=11, photo=("Bricks076A", 0.35), gr=0.013, ecart=0.018,
+             haut=12, ondule=2.8, creuse=1.6, bosses=0.6, ton_joint=1.2, creux_=0.15, nettete=0.5, plan=3)
 
 
 def pierres(lot):
     lot.bloc("stone_bricks", [(5, maconnerie(101, **PIERRE)), (5, maconnerie(102, **PIERRE)), (1, maconnerie(103, mousse=0.45, **PIERRE)), (1, maconnerie(104, fentes=1, usure=0.0, **PIERRE))])
     lot.bloc("mossy_stone_bricks", [(1, maconnerie(111, mousse=1.0, **PIERRE)), (1, maconnerie(112, mousse=1.0, **PIERRE))])
     lot.bloc("clay", [(4, maconnerie(121, **VIEUX)), (4, maconnerie(122, **VIEUX)), (1, maconnerie(123, mousse=0.5, **VIEUX))])
-    do = dict(palette=[(160, 141, 111), (152, 134, 106), (170, 152, 122), (143, 128, 105), (178, 162, 134)], poids=[4, 3, 3, 2, 1], sobres=2, mortier=(128, 116, 95), rangs=4,
-              par_rang=[3, 2, 3, 2], decal=[0.0, 0.3, 0.55, 0.1], gigue=0.18, hauteurs=[1.0, 1.2, 0.9, 1.1], joint=6, arrondi=12, photo=("Bricks102", 0.35), gr=0.024,
-              ecart=0.018, haut=10, plan=4, ondule=3.4, creuse=2.2, bosses=1.0)
+    do = dict(palette=[(160, 141, 111), (152, 134, 106), (170, 152, 122), (143, 128, 105), (170, 154, 126)], poids=[4, 3, 3, 2, 1], sobres=2, mortier=(128, 116, 95), rangs=4,
+              par_rang=[3, 2, 3, 2], decal=[0.0, 0.3, 0.55, 0.1], gigue=0.18, hauteurs=[1.0, 1.2, 0.9, 1.1], joint=6, arrondi=12, photo=("Bricks102", 0.35), gr=0.013,
+              ecart=0.018, haut=11, plan=4, ondule=2.4, creuse=1.4, bosses=0.5, creux_=0.14, nettete=0.5)
     lot.bloc("brown_concrete", [(1, maconnerie(131, **do)), (1, maconnerie(132, **do))])
-    so = dict(palette=[(96, 97, 97), (104, 104, 101), (89, 91, 92), (112, 109, 101)], poids=[4, 3, 3, 1], sobres=1, mortier=(76, 75, 71), rangs=3, par_rang=[2, 2, 2],
-              decal=[0.2, 0.6, 0.05], gigue=0.14, joint=6, arrondi=13, photo=("Bricks076A", 0.35), gr=0.026, ecart=0.016, haut=12, plan=5, ondule=4.0, creuse=2.4, bosses=1.2)
+    so = dict(palette=[(103, 101, 95), (111, 108, 100), (96, 95, 91), (119, 113, 101)], poids=[4, 3, 3, 1], sobres=1, mortier=(80, 77, 69), rangs=3, par_rang=[2, 2, 2],
+              decal=[0.2, 0.6, 0.05], gigue=0.14, joint=6, arrondi=13, photo=("Bricks076A", 0.35), gr=0.013, ecart=0.016, haut=12, plan=5, ondule=2.8, creuse=1.6, bosses=0.6, creux_=0.15, nettete=0.5)
     lot.image("minecraft/textures/block/acacia_planks", maconnerie(141, **so))
 
 
@@ -217,8 +218,11 @@ def mortier(g, creuse=False):
 
 def nus(lot):
     """Les carrés « abîmés » des façades : la brique et le mortier sous l'enduit."""
-    lot.bloc("gray_concrete", [(2, trous(301)), (2, trous(302, {"h": 0.42, "g": 0.30})), (2, trous(303, {"b": 0.38, "d": 0.34})), (1, trous(304, {"g": 0.5, "b": 0.3}, usure=0.2))])
-    lot.bloc("light_blue_terracotta", [(1, trous(311, {"d": 0.40, "h": 0.25}, 0.95, usure=0.18)), (1, trous(312, None, 0.95, usure=0.22)), (1, trous(313, {"b": 0.45}, 0.95))])
+    from rues import chape
+    sol = [(1, chape(371, (124, 117, 105), "Concrete032", 0.5, 0.07)), (1, chape(372, (124, 117, 105), "Concrete032", 0.5, 0.07, traits=1))]
+    plafond = "heralisz_utils:block/ville/gray_concrete_plafond"
+    lot.bloc("gray_concrete", sol, tours=True, dessous=chape(373, (134, 126, 113), "Concrete048", 0.5, 0.055), cotes=[(4, trous(301)), (2, trous(302, {"h": 0.42, "g": 0.30})), (2, trous(303, {"b": 0.38, "d": 0.34})), (1, trous(304, {"g": 0.5, "b": 0.3}, usure=0.2))])
+    lot.bloc("light_blue_terracotta", [(1, chape(374, (120, 112, 99), "Concrete032", 0.5, 0.07))], tours=True, dessous=plafond, cotes=[(1, trous(311, {"d": 0.40, "h": 0.25}, 0.95, usure=0.18)), (1, trous(312, None, 0.95, usure=0.22)), (1, trous(313, {"b": 0.45}, 0.95))])
     lot.bloc("black_concrete", [(5, mortier(321)), (5, mortier(322)), (1, mortier(323, True))])
 
 

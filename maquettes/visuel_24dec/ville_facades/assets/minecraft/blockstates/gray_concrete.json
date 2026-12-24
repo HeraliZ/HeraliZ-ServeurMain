@@ -2,12 +2,34 @@
  "variants": {
   "": [
    {
-    "model": "minecraft:block/gray_concrete",
-    "weight": 3
+    "model": "heralisz_utils:block/ville/gray_concrete_1n"
    },
    {
-    "model": "heralisz_utils:block/ville/gray_concrete_2",
-    "weight": 3
+    "model": "heralisz_utils:block/ville/gray_concrete_1e",
+    "y": 90
+   },
+   {
+    "model": "heralisz_utils:block/ville/gray_concrete_1s",
+    "y": 180
+   },
+   {
+    "model": "heralisz_utils:block/ville/gray_concrete_1w",
+    "y": 270
+   },
+   {
+    "model": "heralisz_utils:block/ville/gray_concrete_2n"
+   },
+   {
+    "model": "heralisz_utils:block/ville/gray_concrete_2e",
+    "y": 90
+   },
+   {
+    "model": "heralisz_utils:block/ville/gray_concrete_2s",
+    "y": 180
+   },
+   {
+    "model": "heralisz_utils:block/ville/gray_concrete_2w",
+    "y": 270
    }
   ]
  }

@@ -6,6 +6,8 @@ import com.mojang.logging.LogUtils;
 import com.tacz.guns.api.client.gameplay.IClientPlayerGunOperator;
 import com.tacz.guns.client.animation.screen.RefitTransform;
 import com.tacz.guns.client.gui.GunRefitScreen;
+import fr.heralisz.camo.client.maillage.FacesSuivies;
+import fr.heralisz.camo.client.maillage.Maillages;
 import fr.heralisz.camo.fx.FxContext;
 import fr.heralisz.camo.fx.FxEffect;
 import fr.heralisz.camo.fx.FxEffects;
@@ -32,12 +34,15 @@ import java.util.Deque;
 
 /**
  * Effets 3D des camos et des skins X (moteur : paquet fr.heralisz.camo.fx, sans Minecraft, aussi exécuté par l'aperçu).
- * Pendant le rendu d'une arme (BedrockModelFxMixin), les sommets envoyés par TaCZ sont copiés au passage : ils sont déjà
- * dans leur pose animée. On retrouve pour chaque face sa position au repos (carte de positions), on en déduit le repère
- * de l'arme, et l'effet construit sa géométrie, dessinée juste après l'arme avec le shader fx_&lt;id&gt;.
+ * Au rendu d'une arme (BedrockModelFxMixin), on relève ses faces dans leur pose animée : dans le maillage gardé
+ * ({@link Maillages}, {@link #relever}) ou, si TaCZ la dessine, en copiant ses sommets au passage ({@link #begin}). On retrouve
+ * pour chaque face sa position au repos (carte de positions), on en déduit le repère de l'arme, et l'effet construit sa
+ * géométrie, dessinée juste après l'arme avec le shader fx_&lt;id&gt;.
  * <p>Performances : rien côté serveur (le skin n'est qu'une étiquette NBT). Côté client, l'arme en main a toujours son effet ;
  * les autres (joueurs, armes au sol) seulement à moins de 24 blocs, 8 au plus et 1,5 ms au plus par image, en qualité réduite
- * avec la distance. Ce qui ne dépend que du modèle (position au repos de chaque face, silhouette) est gardé en cache, les
+ * avec la distance. Avec le maillage gardé (24/12), l'arme entière n'est relevée que quand ses pièces visibles changent et 4 fois
+ * par seconde ; entre deux, 160 faces au plus suffisent à retrouver son repère ({@link FacesSuivies} pour les effets posés sur
+ * ses faces). Ce qui ne dépend que du modèle (position au repos de chaque face, silhouette) est gardé en cache, les
  * tableaux de travail sont réutilisés, et un effet invisible (arme en visée, juste après un tir) n'est pas calculé du tout.
  */
 @Mod.EventBusSubscriber(modid = fr.heralisz.camo.HeraliszCamo.MODID, value = Dist.CLIENT)
@@ -55,6 +60,10 @@ public final class CamoFx {
    /** Qualité des effets vus par le porteur (1re personne, arme en main) : ce n'est qu'un soupçon à 18 % d'opacité. */
    private static final float HELD_QUALITY = 0.6F;
    private static final Surfaces SURF = new Surfaces();
+   /** La silhouette d'une arme est refaite au plus toutes les 250 ms. */
+   private static final long SILHOUETTE_MS = 250L;
+   private static final float[] COIN = new float[3];
+   private static final FxFrame.Echantillon[] GARDE = new FxFrame.Echantillon[1];
    private static float[] view = new float[0], uvs = new float[0], recNs = new float[0];
    private static final Logger LOG = LogUtils.getLogger();
    private static final Capture SKIP = new Capture(null, null, 0, new float[0]);
@@ -120,7 +129,10 @@ public final class CamoFx {
       if (STACK.size() > 16) {
          STACK.clear();
       }
-      Capture c = new Capture(buffer, map, info.shaderId(), tableau());
+      return empiler(new Capture(buffer, map, info.shaderId(), tableau()));
+   }
+
+   private static Capture empiler(Capture c) {
       c.ctx = pendingCtx;
       c.light = pendingLight;
       c.reveal = pendingReveal;
@@ -129,19 +141,33 @@ public final class CamoFx {
       return c;
    }
 
+   /** Modèle dessiné par le maillage gardé (à la place de {@link #begin}) : son effet 3D, s'il en a un, se cale dans {@link #relever}. */
+   public static void garde(RenderType type) {
+      CamoRenderType.Info info = CamoRenderType.info(type);
+      PosMap map = carte(info);
+      if (map == null || horsBudget()) {
+         sansCopie();
+         return;
+      }
+      if (STACK.size() > 16) {
+         STACK.clear();
+      }
+      empiler(new Capture(null, map, info.shaderId(), null));
+   }
+
    /** Carte de positions du skin à effet 3D de ce rendu, ou null : pas d'effet, rien à copier. */
    @Nullable
    private static PosMap carte(@Nullable CamoRenderType.Info info) {
       return info == null || !FxEffects.has(info.shaderId()) || CamoShaders.fx(info.shaderId()) == null ? null : PosMap.byGlId(info.posMap());
    }
 
-   /** Vrai si l'effet 3D de ce rendu a besoin des sommets : l'arme est alors dessinée par TaCZ, pas par la carte graphique. */
-   public static boolean aCopier(RenderType type) {
+   /** Vrai si ce rendu portera un effet 3D : ses faces sont à relever ({@link #relever}). */
+   public static boolean effet(RenderType type) {
       return carte(CamoRenderType.info(type)) != null && !horsBudget();
    }
 
-   /** Modèle dessiné sans copie de ses sommets (à la place de {@link #begin}). */
-   public static void sansCopie() {
+   /** Modèle sans effet 3D : rien à relever ni à dessiner après lui. */
+   private static void sansCopie() {
       if (STACK.size() > 16) {
          STACK.clear();
       }
@@ -189,16 +215,20 @@ public final class CamoFx {
          return;
       }
       try {
-         if (c.count >= 32) {
+         if (c.garde() ? c.cale : c.count >= 32) {
             draw(c);
          }
       } catch (RuntimeException e) {
-         if (!warned) {
-            warned = true;
-            LOG.warn("Effet 3D du camo {} impossible", c.shaderId, e);
-         }
+         avertir(c.shaderId, e);
       } finally {
          rendre(c);
+      }
+   }
+
+   private static void avertir(int shaderId, Throwable e) {
+      if (!warned) {
+         warned = true;
+         LOG.warn("Effet 3D du camo {} impossible", shaderId, e);
       }
    }
 
@@ -215,19 +245,18 @@ public final class CamoFx {
       return r;
    }
 
-   private static void draw(Capture c) {
-      long p0 = System.nanoTime();
-      FxEffect effect = FxEffects.get(c.shaderId);
-      if (effect == null) return;
-      boolean fp = c.ctx == ItemDisplayContext.FIRST_PERSON_RIGHT_HAND || c.ctx == ItemDisplayContext.FIRST_PERSON_LEFT_HAND;
-      boolean gui = c.ctx == ItemDisplayContext.GUI;
-      float[] d = c.data;
-      float dist = 0;
-      boolean world = !fp && !gui;
-      if (world) {
+   /**
+    * L'effet de cette arme se voit-il ? Contexte, distance (premier coin dessiné), budget de l'image, opacité. Rien n'est relevé
+    * ni calculé s'il ne se voit pas (visée, juste après un tir, trop loin).
+    */
+   private static boolean visible(Capture c, float x, float y, float z) {
+      FxEffect effect = c.effect = FxEffects.get(c.shaderId);
+      if (effect == null) return false;
+      boolean fp = c.fp();
+      if (!fp && c.ctx != ItemDisplayContext.GUI) {
          // armes des autres / au sol : distance à la caméra (repère de rendu = caméra à l'origine), budget par image
-         dist = (float) Math.sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]);
-         if (dist > MAX_DIST || worldFxThisFrame >= MAX_WORLD_FX || worldFxNanos >= WORLD_FX_NANOS) return;
+         c.dist = (float) Math.sqrt(x * x + y * y + z * z);
+         if (c.dist > MAX_DIST || worldFxThisFrame >= MAX_WORLD_FX || worldFxNanos >= WORLD_FX_NANOS) return false;
          worldFxThisFrame++;
       }
       Minecraft mc = Minecraft.getInstance();
@@ -236,23 +265,52 @@ public final class CamoFx {
       // autres joueurs, inventaire, écran des accessoires, inspection) : pleine intensité.
       // skins fondus dans l'arme : leurs pièces font partie de l'arme, dessinées hors de la ligne de visée → pleinement visibles
       // écran des accessoires (on y regarde son skin) et inspection d'un skin : rendu complet, comme vu de l'extérieur
-      boolean revealing = fp && c.reveal >= 0;
-      boolean showcase = fp && (refitOpen(mc) || SkinInspect.showcase() || revealing);
-      boolean held = fp && !showcase;
-      boolean fusedFx = effect.fused();
-      float fade = 1;
-      if (held && !fusedFx && !effect.fullInHand()) {
-         fade = FP_FADE * effect.heldFade() * heldVisibility(mc);
+      c.revealing = fp && c.reveal >= 0;
+      c.showcase = fp && (refitOpen(mc) || SkinInspect.showcase() || c.revealing);
+      c.held = fp && !c.showcase;
+      if (c.held && !effect.fused() && !effect.fullInHand()) {
+         c.fade = FP_FADE * effect.heldFade() * heldVisibility(mc);
       }
-      // invisible (visée, juste après un tir) : rien à calculer
-      if (fade <= 0.004F) return;
-      int quads = c.count / 32;
+      return c.fade > 0.004F;
+   }
+
+   private static void agrandir(int quads) {
       if (view.length < quads * 12) {
          int cap = quads + quads / 2;
          view = new float[cap * 12];
          uvs = new float[cap * 8];
          recNs = new float[cap * 3];
       }
+   }
+
+   /** Faces, repère et silhouette de l'arme dont les faces viennent d'être relevées (view, uvs, recNs) ; faux si rien à habiller. */
+   private static boolean caler(Capture c, Faces faces, int quads, Surfaces reuse, @Nullable FxFrame.Echantillon[] garde) {
+      long p1 = System.nanoTime();
+      Surfaces s = Surfaces.build(view, uvs, faces.part, faces.rest, recNs, quads, reuse);
+      long p2 = System.nanoTime();
+      if (s.n == 0 || s.total <= 0) return false;
+      c.surf = s;
+      c.repere = FxFrame.fit(s, garde);
+      long p3 = System.nanoTime();
+      // silhouette : ne change qu'avec les pièces montées ou animées (chargeur retiré…) -> recalculée 4 fois par seconde
+      long now = Util.getMillis();
+      if (faces.shape == null || now - faces.shapeAt > SILHOUETTE_MS) {
+         faces.shape = drawnShape(c.repere, view, faces.rest, faces.part, quads, c.map.shape);
+         faces.shapeAt = now;
+      }
+      c.silhouette = faces.shape;
+      PROF[1] += p2 - p1;
+      PROF[2] += p3 - p2;
+      PROF[3] += System.nanoTime() - p3;
+      return true;
+   }
+
+   /** Sommets copiés pendant le dessin de TaCZ : rangés par face, puis l'arme est calée. */
+   private static boolean caler(Capture c) {
+      long p0 = System.nanoTime();
+      float[] d = c.data;
+      int quads = c.count / 32;
+      agrandir(quads);
       float[] uv = uvs, recN = recNs;
       // empreinte des coordonnées de texture dessinées : même empreinte = mêmes faces, dans le même ordre
       long h = 0xcbf29ce484222325L ^ quads ^ ((long) c.map.glId << 32);
@@ -276,34 +334,83 @@ public final class CamoFx {
          faces = Faces.of(c.map, uv, quads);
          FACES.put(h, faces);
       }
-      float[] part = faces.part, rest = faces.rest;
-      long p1 = System.nanoTime();
-      Surfaces s = Surfaces.build(view, uv, part, rest, recN, quads, SURF);
-      long p2 = System.nanoTime();
-      if (s.n == 0 || s.total <= 0) return;
+      PROF[0] += System.nanoTime() - p0;
+      return caler(c, faces, quads, SURF, null);
+   }
 
+   /**
+    * Arme à effet 3D dessinée par le maillage gardé : ce que l'effet demande de cette image est pris ici, juste après son
+    * dessin (ses poses ne servent plus ensuite). Si l'arme a les mêmes pièces visibles qu'avant, 160 faces au plus suffisent
+    * à retrouver son repère ; sinon, et 4 fois par seconde, relevé de l'arme entière.
+    */
+   public static void relever() {
+      Capture c = STACK.peek();
+      if (c == null || c == SKIP || !c.garde() || Maillages.faces() == 0) return;
+      long p0 = System.nanoTime();
+      try {
+         Maillages.premier(COIN);
+         if (!visible(c, COIN[0], COIN[1], COIN[2])) return;
+         int quads = Maillages.faces();
+         long h = Maillages.signature() ^ ((long) c.map.glId * 0x9E3779B97F4A7C15L);
+         Suivie g = SUIVIES.get(h);
+         if (g != null && g.calage != null && (g.surfaces != null || !c.effect.surfaces()) && Util.getMillis() - g.faces.shapeAt <= SILHOUETTE_MS) {
+            Maillages.centres(g.reperes, g.calage.vues);
+            c.repere = g.calage.caler();
+            c.silhouette = g.faces.shape;
+            c.cale = c.repere != null;
+            if (c.cale && c.effect.surfaces()) {
+               g.suivies.tourner(g.surfaces.nrm);
+               g.surfaces.suivre(g.suivies);
+               c.surf = g.surfaces;
+            }
+         }
+         if (!c.cale) {
+            agrandir(quads);
+            Maillages.copier(view, uvs, recNs);
+            if (g == null || g.faces.part.length != quads) {
+               g = new Suivie(Faces.of(c.map, uvs, quads));
+               SUIVIES.put(h, g);
+            }
+            PROF[0] += System.nanoTime() - p0;
+            boolean posees = c.effect.surfaces();
+            if (posees && g.surfaces == null) g.surfaces = new Surfaces();
+            c.cale = caler(c, g.faces, quads, posees ? g.surfaces : SURF, GARDE);
+            g.calage = c.cale ? GARDE[0] : null;
+            if (g.calage != null) {
+               int[] numeros = new int[g.calage.faces.length];
+               for (int i = 0; i < numeros.length; i++) numeros[i] = c.surf.face[g.calage.faces[i]];
+               g.reperes = Maillages.reperer(numeros);
+               if (posees) g.suivies = FacesSuivies.suivre(g.surfaces);
+            }
+         }
+      } catch (RuntimeException | LinkageError e) {
+         c.cale = false;
+         avertir(c.shaderId, e);
+      }
+      c.releve = System.nanoTime() - p0;
+   }
+
+   private static void draw(Capture c) {
+      long p0 = System.nanoTime();
+      float[] d = c.data;
+      if (!c.garde() && (!visible(c, d[0], d[1], d[2]) || !caler(c))) return;
+      FxEffect effect = c.effect;
+      Minecraft mc = Minecraft.getInstance();
+      boolean fp = c.fp(), gui = c.ctx == ItemDisplayContext.GUI, world = !fp && !gui, held = c.held, fusedFx = effect.fused();
+      float fade = c.fade;
       float t = (Util.getMillis() % 3_600_000L) / 1000.0F;
       FxContext fc = new FxContext();
       fc.t = t;
       MESH.clear();
       fc.mesh = MESH;
-      fc.surf = s;
-      long p3 = System.nanoTime();
-      fc.f = FxFrame.fit(s);
-      long p4 = System.nanoTime();
-      // silhouette : ne change qu'avec les pièces montées ou animées (chargeur retiré…) -> recalculée 4 fois par seconde
-      long now = Util.getMillis();
-      if (faces.shape == null || now - faces.shapeAt > 250) {
-         faces.shape = drawnShape(fc.f, view, rest, part, quads, c.map.shape);
-         faces.shapeAt = now;
-      }
-      fc.shape = faces.shape;
-      long p5 = System.nanoTime();
+      fc.surf = c.surf;
+      fc.f = c.repere;
+      fc.shape = c.silhouette;
       fc.gui = gui;
       fc.firstPerson = held;
       fc.inspect = SkinInspect.showcase() && fp ? SkinInspect.progress() : -1;
-      fc.inspectTime = showcase ? SkinInspect.time() : 0;
-      fc.reveal = revealing ? c.reveal : -1;
+      fc.inspectTime = c.showcase ? SkinInspect.time() : 0;
+      fc.reveal = c.revealing ? c.reveal : -1;
       fc.fireAge = c.local ? fireAge(mc) : 99;
       fc.handPos = fp && SkinInspect.showcase() ? SkinInspect.handPos : null;
       fc.wristPos = fc.handPos != null ? SkinInspect.wristPos : null;
@@ -318,7 +425,7 @@ public final class CamoFx {
          fc.up = new V(0, (float) Math.cos(xr), (float) Math.sin(xr));
       }
       // effet presque effacé pour le porteur (chaînes : 4,5 % d'opacité) : qualité encore réduite
-      fc.quality = fp ? (fade < 1 ? HELD_QUALITY * Math.max(0.5F, effect.heldFade()) : 1) : gui ? 0.5F : 0.65F * (1 - 0.6F * dist / MAX_DIST);
+      fc.quality = fp ? (fade < 1 ? HELD_QUALITY * Math.max(0.5F, effect.heldFade()) : 1) : gui ? 0.5F : 0.65F * (1 - 0.6F * c.dist / MAX_DIST);
       long p6 = System.nanoTime();
       effect.build(fc);
       long p7 = System.nanoTime();
@@ -326,19 +433,15 @@ public final class CamoFx {
       fxTime = t;
       fxFade = fade;
       fxGui = fc.gui ? 1 : 0;
-      fxFp = held && !fusedFx ? 1 : revealing ? 2 : 0;
+      fxFp = held && !fusedFx ? 1 : c.revealing ? 2 : 0;
       fxScale = fc.f.s;
       int block = (c.light >> 4) & 0xF, sky = (c.light >> 20) & 0xF;
       fxLight = Math.max(block, sky) / 15F;
       emit(c.shaderId, held && !fusedFx);
       long p8 = System.nanoTime();
       if (world) {
-         worldFxNanos += p8 - p0;
+         worldFxNanos += p8 - p0 + c.releve;
       }
-      PROF[0] += p1 - p0;
-      PROF[1] += p2 - p1;
-      PROF[2] += p4 - p3;
-      PROF[3] += p5 - p4;
       PROF[4] += p7 - p6;
       PROF[5] += p8 - p7;
       PROF[7]++;
@@ -396,6 +499,29 @@ public final class CamoFx {
       }
    }
 
+   /** Arme du maillage gardé, pour les mêmes pièces visibles : ses faces, et celles sur lesquelles son repère se cale. */
+   private static final class Suivie {
+      final Faces faces;
+      @Nullable
+      FxFrame.Echantillon calage;
+      int[] reperes;
+      /** Effets posés sur les faces : leur relevé, suivi d'une image à l'autre. */
+      @Nullable
+      Surfaces surfaces;
+      FacesSuivies suivies;
+
+      Suivie(Faces faces) {
+         this.faces = faces;
+      }
+   }
+
+   private static final java.util.Map<Long, Suivie> SUIVIES = new java.util.LinkedHashMap<>(32, 0.75F, true) {
+      @Override
+      protected boolean removeEldestEntry(java.util.Map.Entry<Long, Suivie> eldest) {
+         return this.size() > 24;
+      }
+   };
+
    /** Empreintes récentes (quelques modèles d'armes à la fois à l'écran ; les plus anciennes sont oubliées). */
    private static final java.util.Map<Long, Faces> FACES = new java.util.LinkedHashMap<>(32, 0.75F, true) {
       @Override
@@ -407,6 +533,7 @@ public final class CamoFx {
    /** Rechargement des ressources : les cartes de positions changent. */
    public static void clearCache() {
       FACES.clear();
+      SUIVIES.clear();
    }
 
    /**
@@ -557,8 +684,12 @@ public final class CamoFx {
 
    // ------------------------------------------------------------------ copie des sommets de l'arme
 
-   /** Transmet tout au tampon de TaCZ et garde une copie des sommets (x, y, z, u, v, nx, ny, nz). */
+   /**
+    * Une arme à effet 3D en cours de rendu. Dessinée par TaCZ : transmet tout à son tampon et garde une copie des sommets (x, y, z,
+    * u, v, nx, ny, nz). Dessinée par le maillage gardé : rien ne passe ici ({@link #relever}).
+    */
    static final class Capture implements ReleveSommets {
+      @Nullable
       private final VertexConsumer inner;
       final PosMap map;
       final int shaderId;
@@ -569,12 +700,35 @@ public final class CamoFx {
       float[] data;
       int count;
       boolean frozen;
+      // ce que visible et caler ont trouvé
+      @Nullable
+      FxEffect effect;
+      float dist, fade = 1;
+      boolean revealing, showcase, held;
+      @Nullable
+      Surfaces surf;
+      @Nullable
+      FxFrame repere;
+      @Nullable
+      fr.heralisz.camo.fx.GunShape silhouette;
+      /** Maillage gardé : l'effet se voit et l'arme est calée. */
+      boolean cale;
+      /** Temps passé dans {@link #relever} (budget des armes dans le monde). */
+      long releve;
 
-      Capture(@Nullable VertexConsumer inner, @Nullable PosMap map, int shaderId, float[] data) {
+      Capture(@Nullable VertexConsumer inner, @Nullable PosMap map, int shaderId, @Nullable float[] data) {
          this.inner = inner;
          this.map = map;
          this.shaderId = shaderId;
          this.data = data;
+      }
+
+      boolean garde() {
+         return this.inner == null;
+      }
+
+      boolean fp() {
+         return this.ctx == ItemDisplayContext.FIRST_PERSON_RIGHT_HAND || this.ctx == ItemDisplayContext.FIRST_PERSON_LEFT_HAND;
       }
 
       @Override

@@ -2,7 +2,7 @@
  "variants": {
   "": [
    {
-    "model": "minecraft:block/smooth_stone",
+    "model": "heralisz_utils:block/ville/smooth_stone_1",
     "weight": 5
    },
    {

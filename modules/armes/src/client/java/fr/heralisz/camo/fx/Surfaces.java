@@ -12,10 +12,38 @@ public final class Surfaces {
    public float[] pos, nrm, area, part, rest;
    public boolean[] hasRest;
    public int[] seed;
+   /** Numéro de la face parmi celles données à build. */
+   public int[] face;
    /** Plus grande dimension de la boîte englobante (repère de rendu). */
    public float size;
    private float[] cum;
    public float total;
+   /** Relevé gardé d'une image à l'autre : les coins d'une face ne sont placés que quand on les demande. */
+   private Placeur placeur;
+   private int image;
+   private int[] placee;
+
+   /** Place les 4 coins d'une face à l'image en cours. */
+   public interface Placeur {
+      void coins(int face, float[] pos);
+   }
+
+   /**
+    * Nouvelle image pour un relevé gardé (24/12, images par seconde) : les normales (nrm) sont déjà refaites, les coins des faces
+    * viennent de p à la demande. Les aires, donc les tirages, restent celles du relevé : l'arme tourne mais ne change pas de taille.
+    */
+   public void suivre(Placeur p) {
+      this.placeur = p;
+      if (this.placee == null || this.placee.length < this.n) this.placee = new int[this.n];
+      this.image++;
+   }
+
+   private void placer(int i) {
+      if (this.placeur != null && this.placee[i] != this.image) {
+         this.placee[i] = this.image;
+         this.placeur.coins(i, this.pos);
+      }
+   }
 
    /**
     * @param view  12 flottants par quad (4 coins, repère de rendu)
@@ -32,6 +60,7 @@ public final class Surfaces {
    public static Surfaces build(float[] view, float[] uv, float[] part, float[] rest, float[] recN, int quads, Surfaces reuse) {
       Surfaces s = reuse != null ? reuse : new Surfaces();
       s.n = 0;
+      s.placeur = null;
       if (s.area == null || s.area.length < quads) {
          s.pos = new float[quads * 12];
          s.nrm = new float[quads * 3];
@@ -40,6 +69,7 @@ public final class Surfaces {
          s.rest = new float[quads * 12];
          s.hasRest = new boolean[quads];
          s.seed = new int[quads];
+         s.face = new int[quads];
          s.cum = new float[quads];
       }
       float lx = Float.MAX_VALUE, ly = Float.MAX_VALUE, lz = Float.MAX_VALUE, hx = -Float.MAX_VALUE, hy = -Float.MAX_VALUE, hz = -Float.MAX_VALUE;
@@ -56,6 +86,7 @@ public final class Surfaces {
             cx = -cx; cy = -cy; cz = -cz;
          }
          int k = s.n++;
+         s.face[k] = q;
          System.arraycopy(view, o, s.pos, k * 12, 12);
          System.arraycopy(rest, o, s.rest, k * 12, 12);
          s.hasRest[k] = !Float.isNaN(rest[o]);
@@ -100,6 +131,7 @@ public final class Surfaces {
 
    /** Point de la face i (a, b dans [0,1] : interpolation des coins). */
    public V point(int i, float a, float b) {
+      this.placer(i);
       return bilinear(this.pos, i, a, b);
    }
 
@@ -120,6 +152,7 @@ public final class Surfaces {
    public V normal(int i) { return new V(this.nrm[i * 3], this.nrm[i * 3 + 1], this.nrm[i * 3 + 2]); }
 
    public V tangent(int i) {
+      this.placer(i);
       int o = i * 12;
       V t = new V(this.pos[o + 3] - this.pos[o], this.pos[o + 4] - this.pos[o + 1], this.pos[o + 5] - this.pos[o + 2]);
       return t.len() < 1e-9F ? this.normal(i).anyPerp() : t.perp(this.normal(i));

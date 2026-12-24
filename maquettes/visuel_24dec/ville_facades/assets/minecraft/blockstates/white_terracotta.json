@@ -7,10 +7,11 @@
    },
    {
     "model": "heralisz_utils:block/ville/white_terracotta_2",
-    "weight": 5
+    "weight": 4
    },
    {
-    "model": "heralisz_utils:block/ville/white_terracotta_3"
+    "model": "heralisz_utils:block/ville/white_terracotta_3",
+    "weight": 2
    }
   ]
  }

@@ -11,6 +11,9 @@
    },
    {
     "model": "heralisz_utils:block/ville/stone_bricks_3"
+   },
+   {
+    "model": "heralisz_utils:block/ville/stone_bricks_4"
    }
   ]
  }

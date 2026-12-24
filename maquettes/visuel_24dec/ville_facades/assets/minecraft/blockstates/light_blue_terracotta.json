@@ -2,10 +2,19 @@
  "variants": {
   "": [
    {
-    "model": "minecraft:block/light_blue_terracotta"
+    "model": "heralisz_utils:block/ville/light_blue_terracotta_1n"
    },
    {
-    "model": "heralisz_utils:block/ville/light_blue_terracotta_2"
+    "model": "heralisz_utils:block/ville/light_blue_terracotta_1e",
+    "y": 90
+   },
+   {
+    "model": "heralisz_utils:block/ville/light_blue_terracotta_1s",
+    "y": 180
+   },
+   {
+    "model": "heralisz_utils:block/ville/light_blue_terracotta_1w",
+    "y": 270
    }
   ]
  }

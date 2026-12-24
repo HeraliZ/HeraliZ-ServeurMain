@@ -23,6 +23,11 @@ from etiquettes import coller, etiquette, titre  # noqa: E402
 LOTS = ICI.parents[1]
 # nom : (x, pieds, z, lacet, tangage, titre)
 VUES = {
+    "grande_ville_0": (-268.7, 71.7, 1656.3, 0.4, 0, "Grande ville, vers le sud"),
+    "grande_ville_180": (-268.7, 71.7, 1656.3, 180.4, 0, "Grande ville, le trottoir"),
+    "grande_ville_270": (-268.7, 71.7, 1656.3, 270.4, 0, "Grande ville, les immeubles"),
+    "ville_voisine_90": (-609.7, 71.7, 1624.3, 90.4, 0, "Ville voisine, la cour"),
+    "desert_0": (1235.3, 73.7, 152.3, 0.4, 0, "Ville du désert"),
     "tcherno": (-470.5, 71, 1703.5, 185, 2, "Tcherno, grande place"),
     "tcherno2": (-422.5, 71, 1658.5, 229, -1, "Tcherno, parking au pied des tours"),
     "belcourt": (-1049.5, 110, -722.5, 230, 0, "Belcourt, rue haute"),

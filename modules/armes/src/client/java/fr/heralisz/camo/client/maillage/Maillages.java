@@ -52,18 +52,19 @@ import java.util.function.Function;
  * appels à la carte graphique qu'avant), ou par la carte graphique ({@link EnvoiCarte}), selon le réglage ({@link Duel}).
  * <p>
  * Branché dans BedrockModel.render (BedrockModelFxMixin) et BedrockAttachmentModel.renderTempPart, à la place exacte du dessin
- * de TaCZ : même ordre, même programme, même état. Tout ce qui lit les sommets au passage garde le chemin d'origine : skins à
- * effet 3D (CamoFx), autocollants et StatTrack (DecorRender), icônes photographiées (IconesArmes), cartes de positions des
- * skins (PosMap).
+ * de TaCZ : même ordre, même programme, même état. L'effet 3D d'un skin (CamoFx) relève ici ce qu'il lui faut, juste après le
+ * dessin ({@link #copier}, {@link #centres}). Ce qui lit les sommets au passage garde le chemin d'origine : autocollants et
+ * StatTrack (DecorRender), icônes photographiées (IconesArmes), cartes de positions des skins (PosMap).
  * <p>
  * Un modèle est mis à plat en fond à son premier dessin (l'image n'attend jamais, TaCZ dessine en attendant) et oublié quand
  * il n'a pas servi depuis 5 minutes ou que TaCZ l'a rechargé. Interrupteurs, pour revenir au dessin de TaCZ sans nouvelle
- * version : {@code [affichage] dessin_armes} (serveur) et {@code /dessinarmes} (joueur), voir {@link ReglageDessin}.
+ * version : {@code [affichage] dessin_armes} (serveur) et {@code /dessinarmes} (joueur), voir {@link ReglageDessin}. Si une
+ * erreur sort d'ici, une ligne au journal, TaCZ dessine l'arme dans la même image et ce modèle lui est laissé ({@link #abandonner}).
  */
 @Mod.EventBusSubscriber(modid = HeraliszCamo.MODID, value = Dist.CLIENT)
 public final class Maillages {
    private static final Logger LOG = LogUtils.getLogger();
-   /** En dessous, rien à gagner : TaCZ dessine. */
+   /** En dessous, rien à gagner : TaCZ choisi. */
    private static final int SOMMETS_MIN = 100;
    /** En dessous, l'envoi des poses à la carte graphique coûte autant que les sommets eux-mêmes : le processeur les place. */
    private static final int SOMMETS_CARTE = 600;
@@ -78,17 +79,28 @@ public final class Maillages {
       Suivi heralisz$suivi();
 
       void heralisz$suivre(@Nullable Suivi suivi);
+
+      /** Rendus que TaCZ a remis à la fin de ce dessin (mains, accessoires, flamme, douilles) : combien, et n'en garder que les premiers. */
+      int heralisz$delegues();
+
+      void heralisz$oublierDelegues(int gardes);
    }
 
    /** Où en est un modèle : mis à plat en fond, puis rangé dans la carte graphique si elle place les sommets. */
    public static final class Suivi {
       @Nullable
       private volatile Maillage maillage;
+      /** Le même avec toutes ses faces, si l'arme porte un skin à effet 3D (voir {@link Maillage#construire}). */
+      @Nullable
+      private volatile Maillage complet;
+      private boolean completDemande;
       @Nullable
       private EnvoiCarte.Modele carte;
       private long vuA;
       /** Plus servi depuis longtemps : à refaire au prochain dessin. */
       private boolean rendu;
+      /** Une erreur est sortie de son dessin gardé : TaCZ le dessine, pour de bon (voir {@link #abandonner}). */
+      private volatile boolean abandonne;
    }
 
    private record Garde(WeakReference<Suivi> suivi, EnvoiCarte.Modele carte) {
@@ -115,6 +127,8 @@ public final class Maillages {
 
    @Nullable
    private static Suivi enCours;
+   /** Maillage dessiné : celui du modèle, ou le complet pour un skin à effet 3D. */
+   private static Maillage choisi;
    /** Un modèle est en train d'être dessiné : un autre qui serait dessiné au milieu passe par TaCZ. */
    private static boolean occupe;
    /** La carte graphique place les sommets du modèle en cours (sinon le processeur). */
@@ -122,6 +136,8 @@ public final class Maillages {
    private static int couleur, surcouche;
    private static int[] visibles = new int[128];
    private static int nbVisibles, nbSommets;
+   /** Rendus que TaCZ avait déjà remis à la fin avant ce dessin. */
+   private static int delegues;
    private static Matrix4f[] poses = new Matrix4f[0];
    private static Matrix3f[] normales = new Matrix3f[0];
    /** Pose du nœud : la sienne, ou celle de son parent quand il n'en a pas (SUITE, CONTENU_CHARGEUR). */
@@ -146,33 +162,68 @@ public final class Maillages {
          return null;
       }
       occupe = true;
-      parLaCarte = s.carte != null && Duel.carte(s.maillage);
-      // comme getBuffer : ce qui attendait d'être dessiné part d'abord (peau du joueur, objet d'avant)
-      source.endLastBatch();
-      TARDIF.preparer(source, type);
-      couleur = octet(r) | octet(g) << 8 | octet(b) << 16 | octet(a) << 24;
-      surcouche = superposition;
-      Maillage m = s.maillage;
-      parcourir(m, 0, m.pieces.length, pile.last().pose(), pile.last().normal(), ctx, lumiere);
+      delegues = ((Porteur) modele).heralisz$delegues();
+      try {
+         parLaCarte = choisi == s.maillage && s.carte != null && Duel.carte(choisi);
+         // comme getBuffer : ce qui attendait d'être dessiné part d'abord (peau du joueur, objet d'avant)
+         source.endLastBatch();
+         TARDIF.preparer(source, type);
+         couleur = octet(r) | octet(g) << 8 | octet(b) << 16 | octet(a) << 24;
+         surcouche = superposition;
+         parcourir(choisi, 0, choisi.pieces.length, pile.last().pose(), pile.last().normal(), ctx, lumiere);
+      } catch (RuntimeException | LinkageError e) {
+         // le dessin de TaCZ prend la suite ; si l'erreur vient d'une de ses fonctions, elle s'y reproduira comme avant
+         abandonner(s, modele, source, type, e);
+         return null;
+      }
       enCours = s;
       return TARDIF;
    }
 
-   /** À la place de « endBatch » : dessine ce qui a été commencé. */
-   public static void envoyer(MultiBufferSource.BufferSource source, RenderType type) {
+   /**
+    * À la place de « endBatch » : dessine ce qui a été commencé. Les paramètres sont ceux de {@link #commencer} : si l'envoi
+    * échoue, le modèle est redessiné sur-le-champ par le code de TaCZ.
+    */
+   public static void envoyer(BedrockModel modele, MultiBufferSource.BufferSource source, RenderType type, PoseStack pile, ItemDisplayContext ctx, int lumiere,
+                              int superposition, float r, float g, float b, float a) {
       Suivi s = enCours;
       enCours = null;
       if (s != null) {
-         dessiner(s, source, type);
-         Duel.fin();
+         try {
+            dessiner(s, source, type);
+            Duel.fin();
+         } catch (RuntimeException | LinkageError e) {
+            abandonner(s, modele, source, type, e);
+            VertexConsumer tampon = source.getBuffer(type);
+            for (BedrockPart p : modele.getShouldRender()) p.render(pile, ctx, tampon, lumiere, superposition, r, g, b, a);
+            source.endBatch(type);
+            return;
+         }
+         CamoFx.relever();
       }
+      occupe = false;
+   }
+
+   /**
+    * Filet contre l'imprévu : le modèle est laissé à TaCZ pour de bon (jusqu'à ce qu'il le recharge), une ligne au journal, et tout
+    * est remis comme si rien n'avait commencé. Les rendus que ses fonctions avaient remis à la fin sont oubliés : TaCZ, qui
+    * redessine dans la même image, les remettra lui-même.
+    */
+   private static void abandonner(Suivi s, BedrockModel modele, MultiBufferSource.BufferSource source, RenderType type, Throwable e) {
+      s.abandonne = true;
+      s.maillage = s.complet = null;
+      StackTraceElement[] pile = e.getStackTrace();
+      LOG.warn("[Armes] un modèle est laissé au dessin de TaCZ : {} ({})", e, pile.length > 0 ? pile[0] : "origine inconnue");
+      enCours = null;
+      if (TARDIF.finir()) source.endBatch(type);
+      ((Porteur) modele).heralisz$oublierDelegues(delegues);
       occupe = false;
    }
 
    private static void dessiner(Suivi s, MultiBufferSource.BufferSource source, RenderType type) {
       if (nbSommets > 0) {
-         if (parLaCarte) EnvoiCarte.dessiner(type, s.carte, s.maillage, visibles, nbVisibles, nbSommets, couleur, surcouche, false);
-         else EnvoiProcesseur.dessiner(type, s.maillage, visibles, nbVisibles, nbSommets, couleur, surcouche);
+         if (parLaCarte) EnvoiCarte.dessiner(type, s.carte, choisi, visibles, nbVisibles, nbSommets, couleur, surcouche, false);
+         else EnvoiProcesseur.dessiner(type, choisi, visibles, nbVisibles, nbSommets, couleur, surcouche);
       }
       if (TARDIF.finir()) {
          source.endBatch(type);
@@ -189,44 +240,111 @@ public final class Maillages {
       if (s == null) {
          return false;
       }
-      Maillage m = s.maillage;
+      Maillage m = choisi;
       BedrockPart piece = chemin.get(chemin.size() - 1);
       int noeud = m.noeud(piece);
       if (noeud < 0 || m.sous[noeud] < SOMMETS_MIN) {
          return false;
       }
       occupe = true;
-      parLaCarte = s.carte != null && Duel.parLaCarte() && m.sous[noeud] >= SOMMETS_CARTE;
+      delegues = ((Porteur) modele).heralisz$delegues();
       MultiBufferSource.BufferSource source = Minecraft.getInstance().renderBuffers().bufferSource();
-      source.endLastBatch();
-      TARDIF.preparer(source, type);
-      couleur = -1;
-      surcouche = superposition;
-      DEPART.set(pile.last().pose());
-      DEPART_NORMALE.set(pile.last().normal());
-      for (int i = 0; i < chemin.size() - 1; i++) placer(chemin.get(i), DEPART, DEPART_NORMALE);
-      piece.visible = true;
-      parcourir(m, noeud, m.fins[noeud], DEPART, DEPART_NORMALE, ctx, lumiere);
-      dessiner(s, source, type);
+      try {
+         parLaCarte = s.carte != null && Duel.parLaCarte() && m.sous[noeud] >= SOMMETS_CARTE;
+         source.endLastBatch();
+         TARDIF.preparer(source, type);
+         couleur = -1;
+         surcouche = superposition;
+         DEPART.set(pile.last().pose());
+         DEPART_NORMALE.set(pile.last().normal());
+         for (int i = 0; i < chemin.size() - 1; i++) placer(chemin.get(i), DEPART, DEPART_NORMALE);
+         piece.visible = true;
+         parcourir(m, noeud, m.fins[noeud], DEPART, DEPART_NORMALE, ctx, lumiere);
+         dessiner(s, source, type);
+      } catch (RuntimeException | LinkageError e) {
+         abandonner(s, modele, source, type, e);
+         return false;
+      }
       piece.visible = false;
       occupe = false;
       return true;
    }
 
-   /** Modèle prêt pour ce rendu, ou null : TaCZ le dessine (réglage, pas encore mis à plat, trop petit, sommets à copier...). */
+   // ------------------------------------------------------------------ relevé du modèle qui vient d'être dessiné (CamoFx.relever)
+
+   static Maillage choisi() {
+      return choisi;
+   }
+
+   /** Faces des pièces visibles, sans surface comprises (maillage complet). */
+   public static int faces() {
+      return nbSommets / 4;
+   }
+
+   /** Même signature : même modèle, mêmes pièces visibles, donc mêmes faces dans le même ordre. */
+   public static long signature() {
+      long h = 0xcbf29ce484222325L ^ System.identityHashCode(choisi) ^ ((long) nbVisibles << 40);
+      for (int k = 0; k < nbVisibles; k++) h = (h ^ visibles[k]) * 0x100000001B3L;
+      return h;
+   }
+
+   /** Premier coin dessiné. */
+   public static void premier(float[] p) {
+      long a = EnvoiCarte.pose(visibles[0]);
+      int v = choisi.debuts[visibles[0]] / 4 * Maillage.PAR_FACE + 7;
+      float[] f = choisi.plat;
+      for (int l = 0; l < 3; l++, a += 16) {
+         p[l] = MemoryUtil.memGetFloat(a) * f[v] + MemoryUtil.memGetFloat(a + 4) * f[v + 1] + MemoryUtil.memGetFloat(a + 8) * f[v + 2] + MemoryUtil.memGetFloat(a + 12);
+      }
+   }
+
+   /** Voir {@link EnvoiProcesseur#copier}. */
+   public static void copier(float[] vues, float[] uv, float[] normales) {
+      EnvoiProcesseur.copier(choisi, visibles, nbVisibles, vues, uv, normales);
+   }
+
+   /** Où retrouver ces faces (numéros croissants, dans l'ordre du dessin) aux images suivantes : pour {@link #centres}. */
+   public static int[] reperer(int[] numeros) {
+      int[] r = new int[numeros.length * 2];
+      int k = 0, avant = 0;
+      for (int i = 0; i < numeros.length; i++) {
+         while (numeros[i] >= avant + choisi.nombres[visibles[k]] / 4) avant += choisi.nombres[visibles[k++]] / 4;
+         r[i * 2] = visibles[k];
+         r[i * 2 + 1] = (choisi.debuts[visibles[k]] / 4 + numeros[i] - avant) * Maillage.PAR_FACE;
+      }
+      return r;
+   }
+
+   /** Centre de ces faces à cette image. */
+   public static void centres(int[] reperes, float[] vues) {
+      EnvoiProcesseur.centres(choisi, reperes, vues);
+   }
+
+   /** Modèle prêt pour ce rendu, ou null : TaCZ le dessine (réglage, pas encore mis à plat, trop petit, autocollants, abandonné...). */
    @Nullable
    private static Suivi pret(BedrockModel modele, RenderType type, ItemDisplayContext ctx) {
       if (Duel.choix() == DessinArmes.ORIGINE || occupe || ctx == ItemDisplayContext.GUI || !RenderSystem.isOnRenderThread() || DecorRender.actif()
-         || CamoFx.aCopier(type) || !convient(type)) {
+         || !convient(type)) {
          return null;
       }
       Suivi s = suivi(modele);
-      Maillage m = s.maillage;
+      if (s.abandonne) {
+         return null;
+      }
+      Maillage m = CamoFx.effet(type) ? complet(s, modele) : s.maillage;
       if (m == null || m.nbSommets < SOMMETS_MIN) {
          return null;
       }
-      if (s.carte == null && m.nbSommets >= SOMMETS_CARTE && Duel.carteUtile() && EnvoiCarte.preparer()) {
-         envoyerModele(s, m);
+      choisi = m;
+      if (s.carte == null && s.maillage == m && m.nbSommets >= SOMMETS_CARTE && Duel.carteUtile() && EnvoiCarte.preparer()) {
+         try {
+            envoyerModele(s, m);
+         } catch (RuntimeException | LinkageError e) {
+            // pas de place dans la carte graphique, par exemple : ce modèle reste à TaCZ
+            s.abandonne = true;
+            LOG.warn("[Armes] un modèle est laissé au dessin de TaCZ : {}", e.toString());
+            return null;
+         }
       }
       return s;
    }
@@ -255,17 +373,30 @@ public final class Maillages {
          p.heralisz$suivre(neuf);
          SUIVIS.add(new WeakReference<>(neuf));
          s = neuf;
-         FOND.execute(() -> {
-            try {
-               neuf.maillage = Maillage.construire(modele);
-            } catch (RuntimeException | LinkageError e) {
-               // modèle inhabituel : TaCZ le dessine toujours lui-même
-               LOG.warn("[Armes] modèle laissé au dessin de TaCZ", e);
-            }
-         });
+         enFond(() -> neuf.maillage = Maillage.construire(modele, false));
       }
       s.vuA = Util.getMillis();
       return s;
+   }
+
+   @Nullable
+   private static Maillage complet(Suivi s, BedrockModel modele) {
+      if (!s.completDemande) {
+         s.completDemande = true;
+         enFond(() -> s.complet = Maillage.construire(modele, true));
+      }
+      return s.complet;
+   }
+
+   private static void enFond(Runnable travail) {
+      FOND.execute(() -> {
+         try {
+            travail.run();
+         } catch (RuntimeException | LinkageError e) {
+            // modèle inhabituel : TaCZ le dessine toujours lui-même
+            LOG.warn("[Armes] modèle laissé au dessin de TaCZ", e);
+         }
+      });
    }
 
    /** Range les sommets du modèle dans la carte graphique (deux modèles au plus par image ; le processeur les place en attendant). */
@@ -438,9 +569,9 @@ public final class Maillages {
       long limite = Util.getMillis() - OUBLI_MS;
       SUIVIS.removeIf(w -> {
          Suivi s = w.get();
-         if (s != null && s.vuA < limite) {
+         if (s != null && s.vuA < limite && !s.abandonne) {
             // refait en fond s'il ressert
-            s.maillage = null;
+            s.maillage = s.complet = null;
             s.rendu = true;
          }
          return s == null || s.rendu;

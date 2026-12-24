@@ -43,9 +43,43 @@ public final class FxFrame {
    private static final int FIT_MAX = 160;
    private static final float[] RC = new float[FIT_MAX * 3], VC = new float[FIT_MAX * 3], W = new float[FIT_MAX], RES = new float[FIT_MAX],
       SORTED = new float[FIT_MAX];
+   private static final int[] CHOISIES = new int[FIT_MAX];
+
+   /**
+    * Faces retenues par {@link #fit(Surfaces)} : tant que l'arme garde les mêmes pièces, les suivre suffit à retrouver son repère
+    * (24/12, images par seconde : 160 faces au plus à placer, au lieu de toute l'arme).
+    */
+   public static final class Echantillon {
+      /** Rang de chaque face dans les Surfaces du calage. */
+      public final int[] faces;
+      /** Centre de chaque face à l'image en cours (3 flottants), à remplir avant {@link #caler}. */
+      public final float[] vues;
+      private final float[] repos, poids;
+
+      private Echantillon(int k) {
+         this.faces = java.util.Arrays.copyOf(CHOISIES, k);
+         this.vues = new float[k * 3];
+         this.repos = java.util.Arrays.copyOf(RC, k * 3);
+         this.poids = java.util.Arrays.copyOf(W, k);
+      }
+
+      /** Repère de l'arme à cette image, ou null : à recaler sur l'arme entière. */
+      public FxFrame caler() {
+         int k = this.faces.length;
+         System.arraycopy(this.repos, 0, RC, 0, k * 3);
+         System.arraycopy(this.vues, 0, VC, 0, k * 3);
+         System.arraycopy(this.poids, 0, W, 0, k);
+         return FxFrame.caler(k);
+      }
+   }
 
    public static FxFrame fit(Surfaces s) {
-      FxFrame f = new FxFrame();
+      return fit(s, null);
+   }
+
+   /** Même calage ; garde[0] reçoit les faces retenues, ou null si l'arme n'a pas pu être calée dessus. */
+   public static FxFrame fit(Surfaces s, Echantillon[] garde) {
+      if (garde != null) garde[0] = null;
       int m = 0;
       for (int i = 0; i < s.n; i++) if (s.hasRest[i] && s.area[i] > 0) m++;
       boolean ok = m >= 8;
@@ -66,38 +100,56 @@ public final class FxFrame {
             VC[k * 3] = (vp[o] + vp[o + 3] + vp[o + 6] + vp[o + 9]) * 0.25F;
             VC[k * 3 + 1] = (vp[o + 1] + vp[o + 4] + vp[o + 7] + vp[o + 10]) * 0.25F;
             VC[k * 3 + 2] = (vp[o + 2] + vp[o + 5] + vp[o + 8] + vp[o + 11]) * 0.25F;
+            CHOISIES[k] = i;
             W[k++] = (float) Math.sqrt(s.area[i]);
          }
-         float[] w = W;
-         float[][] a = k >= 8 ? solve(k, w) : null;
-         if (a != null) {
-            // 2e passe : on écarte le quart des faces les plus éloignées du calage (pièces animées, faces en miroir)
-            for (int i = 0; i < k; i++) {
-               float rx = RC[i * 3], ry = RC[i * 3 + 1], rz = RC[i * 3 + 2];
-               float ex = a[0][0] * rx + a[0][1] * ry + a[0][2] * rz + a[0][3] - VC[i * 3];
-               float ey = a[1][0] * rx + a[1][1] * ry + a[1][2] * rz + a[1][3] - VC[i * 3 + 1];
-               float ez = a[2][0] * rx + a[2][1] * ry + a[2][2] * rz + a[2][3] - VC[i * 3 + 2];
-               RES[i] = SORTED[i] = ex * ex + ey * ey + ez * ez;
-            }
-            java.util.Arrays.sort(SORTED, 0, k);
-            float cut = SORTED[Math.min(k - 1, (int) (k * 0.75F))];
-            for (int i = 0; i < k; i++) if (RES[i] > cut) w[i] = 0;
-            float[][] a2 = solve(k, w);
-            if (a2 != null) a = a2;
-            V ax = new V(a[0][0], a[1][0], a[2][0]), ay = new V(a[0][1], a[1][1], a[2][1]), az = new V(a[0][2], a[1][2], a[2][2]);
-            float sc = ax.len();
-            if (sc > 1e-6F && ay.len() > 1e-6F) {
-               f.x = ax.norm();
-               f.y = ay.perp(f.x);
-               V zc = f.x.cross(f.y);
-               f.z = zc.dot(az) < 0 ? zc.neg() : zc;
-               f.s = sc;
-               f.o = new V(a[0][3], a[1][3], a[2][3]);
-               return f;
-            }
+         Echantillon e = garde != null && k >= 8 ? new Echantillon(k) : null;
+         FxFrame f = k >= 8 ? caler(k) : null;
+         if (f != null) {
+            if (garde != null) garde[0] = e;
+            return f;
          }
       }
-      // repli sans carte : axe principal de la boîte (moins précis mais toujours quelque chose)
+      return repli(s);
+   }
+
+   /** Calage des k premières faces de RC (repos), VC (à l'image) et W (poids, modifiés) ; null si elles ne suffisent pas. */
+   private static FxFrame caler(int k) {
+      float[] w = W;
+      float[][] a = solve(k, w);
+      if (a != null) {
+         // 2e passe : on écarte le quart des faces les plus éloignées du calage (pièces animées, faces en miroir)
+         for (int i = 0; i < k; i++) {
+            float rx = RC[i * 3], ry = RC[i * 3 + 1], rz = RC[i * 3 + 2];
+            float ex = a[0][0] * rx + a[0][1] * ry + a[0][2] * rz + a[0][3] - VC[i * 3];
+            float ey = a[1][0] * rx + a[1][1] * ry + a[1][2] * rz + a[1][3] - VC[i * 3 + 1];
+            float ez = a[2][0] * rx + a[2][1] * ry + a[2][2] * rz + a[2][3] - VC[i * 3 + 2];
+            RES[i] = SORTED[i] = ex * ex + ey * ey + ez * ez;
+         }
+         java.util.Arrays.sort(SORTED, 0, k);
+         float cut = SORTED[Math.min(k - 1, (int) (k * 0.75F))];
+         for (int i = 0; i < k; i++) if (RES[i] > cut) w[i] = 0;
+         float[][] a2 = solve(k, w);
+         if (a2 != null) a = a2;
+         V ax = new V(a[0][0], a[1][0], a[2][0]), ay = new V(a[0][1], a[1][1], a[2][1]), az = new V(a[0][2], a[1][2], a[2][2]);
+         float sc = ax.len();
+         if (sc > 1e-6F && ay.len() > 1e-6F) {
+            FxFrame f = new FxFrame();
+            f.x = ax.norm();
+            f.y = ay.perp(f.x);
+            V zc = f.x.cross(f.y);
+            f.z = zc.dot(az) < 0 ? zc.neg() : zc;
+            f.s = sc;
+            f.o = new V(a[0][3], a[1][3], a[2][3]);
+            return f;
+         }
+      }
+      return null;
+   }
+
+   /** Repli sans carte : axe principal de la boîte (moins précis mais toujours quelque chose). */
+   private static FxFrame repli(Surfaces s) {
+      FxFrame f = new FxFrame();
       float lx = Float.MAX_VALUE, ly = Float.MAX_VALUE, lz = Float.MAX_VALUE, hx = -Float.MAX_VALUE, hy = -Float.MAX_VALUE, hz = -Float.MAX_VALUE;
       for (int i = 0; i < s.n * 4; i++) {
          float px = s.pos[i * 3], py = s.pos[i * 3 + 1], pz = s.pos[i * 3 + 2];

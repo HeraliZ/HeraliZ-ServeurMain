@@ -1,6 +1,0 @@
-{
- "parent": "minecraft:block/cube_all",
- "textures": {
-  "all": "heralisz_utils:block/ville/cracked_stone_bricks_2"
- }
-}

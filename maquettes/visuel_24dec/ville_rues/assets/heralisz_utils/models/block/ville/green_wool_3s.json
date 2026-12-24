@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/cube_bottom_top",
+ "textures": {
+  "top": "heralisz_utils:block/ville/green_wool_3",
+  "bottom": "heralisz_utils:block/ville/black_wool_plafond",
+  "side": "heralisz_utils:block/ville/black_wool_mur_2"
+ }
+}

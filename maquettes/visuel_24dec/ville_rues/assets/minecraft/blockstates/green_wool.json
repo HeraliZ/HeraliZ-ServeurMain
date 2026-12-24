@@ -2,71 +2,90 @@
  "variants": {
   "": [
    {
-    "model": "minecraft:block/green_wool",
+    "model": "heralisz_utils:block/ville/green_wool_1n",
     "weight": 5
    },
    {
-    "model": "minecraft:block/green_wool",
+    "model": "heralisz_utils:block/ville/green_wool_1e",
     "y": 90,
     "weight": 5
    },
    {
-    "model": "minecraft:block/green_wool",
+    "model": "heralisz_utils:block/ville/green_wool_1s",
     "y": 180,
     "weight": 5
    },
    {
-    "model": "minecraft:block/green_wool",
+    "model": "heralisz_utils:block/ville/green_wool_1w",
     "y": 270,
     "weight": 5
    },
    {
-    "model": "heralisz_utils:block/ville/green_wool_2",
+    "model": "heralisz_utils:block/ville/green_wool_2n",
     "weight": 4
    },
    {
-    "model": "heralisz_utils:block/ville/green_wool_2",
+    "model": "heralisz_utils:block/ville/green_wool_2e",
     "y": 90,
     "weight": 4
    },
    {
-    "model": "heralisz_utils:block/ville/green_wool_2",
+    "model": "heralisz_utils:block/ville/green_wool_2s",
     "y": 180,
     "weight": 4
    },
    {
-    "model": "heralisz_utils:block/ville/green_wool_2",
+    "model": "heralisz_utils:block/ville/green_wool_2w",
     "y": 270,
     "weight": 4
    },
    {
-    "model": "heralisz_utils:block/ville/green_wool_3"
+    "model": "heralisz_utils:block/ville/green_wool_3n",
+    "weight": 2
    },
    {
-    "model": "heralisz_utils:block/ville/green_wool_3",
+    "model": "heralisz_utils:block/ville/green_wool_3e",
+    "y": 90,
+    "weight": 2
+   },
+   {
+    "model": "heralisz_utils:block/ville/green_wool_3s",
+    "y": 180,
+    "weight": 2
+   },
+   {
+    "model": "heralisz_utils:block/ville/green_wool_3w",
+    "y": 270,
+    "weight": 2
+   },
+   {
+    "model": "heralisz_utils:block/ville/green_wool_4n"
+   },
+   {
+    "model": "heralisz_utils:block/ville/green_wool_4e",
     "y": 90
    },
    {
-    "model": "heralisz_utils:block/ville/green_wool_3",
+    "model": "heralisz_utils:block/ville/green_wool_4s",
     "y": 180
    },
    {
-    "model": "heralisz_utils:block/ville/green_wool_3",
+    "model": "heralisz_utils:block/ville/green_wool_4w",
     "y": 270
    },
    {
-    "model": "heralisz_utils:block/ville/green_wool_4"
+    "model": "heralisz_utils:block/ville/green_wool_5n"
    },
    {
-    "model": "heralisz_utils:block/ville/green_wool_4",
+    "model": "heralisz_utils:block/ville/green_wool_5e",
     "y": 90
    },
    {
-    "model": "heralisz_utils:block/ville/green_wool_4",
+    "model": "heralisz_utils:block/ville/green_wool_5s",
     "y": 180
    },
    {
-    "model": "heralisz_utils:block/ville/green_wool_4",
+    "model": "heralisz_utils:block/ville/green_wool_5w",
     "y": 270
    }
   ]

@@ -1,6 +1,8 @@
 {
- "parent": "minecraft:block/cube_all",
+ "parent": "minecraft:block/cube_bottom_top",
  "textures": {
-  "all": "heralisz_utils:block/ville/smooth_stone_3"
+  "top": "heralisz_utils:block/ville/smooth_stone_3",
+  "bottom": "heralisz_utils:block/ville/smooth_stone_mur",
+  "side": "heralisz_utils:block/ville/smooth_stone_mur"
  }
 }

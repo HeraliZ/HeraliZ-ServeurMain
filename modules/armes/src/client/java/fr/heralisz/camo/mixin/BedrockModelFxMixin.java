@@ -22,7 +22,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * Dessin d'un modèle TaCZ : par le maillage gardé quand c'est possible ({@link Maillages}, 24/12), sinon par TaCZ ; effets 3D des
- * camos (CamoFx) : copie des sommets de l'arme pendant son rendu, puis dessin des effets juste après.
+ * camos (CamoFx) : relevé de l'arme au moment de son dessin, puis dessin des effets juste après.
  */
 @Mixin(value = BedrockModel.class, remap = false)
 public abstract class BedrockModelFxMixin {
@@ -50,7 +50,7 @@ public abstract class BedrockModelFxMixin {
       VertexConsumer garde = Maillages.commencer((BedrockModel) (Object) this, source, type, pose, ctx, light, overlay, r, g, b, a);
       if (garde != null) {
          this.heralisz$garde = true;
-         CamoFx.sansCopie();
+         CamoFx.garde(type);
          return garde;
       }
       return CamoFx.begin(source.getBuffer(type), type);
@@ -64,10 +64,11 @@ public abstract class BedrockModelFxMixin {
 
    @Redirect(method = RENDER, at = @At(value = "INVOKE", remap = true,
       target = "Lnet/minecraft/client/renderer/MultiBufferSource$BufferSource;endBatch(Lnet/minecraft/client/renderer/RenderType;)V"))
-   private void heralisz$envoi(MultiBufferSource.BufferSource source, RenderType type) {
+   private void heralisz$envoi(MultiBufferSource.BufferSource source, RenderType type, PoseStack pose, ItemDisplayContext ctx, RenderType rendu,
+                               int light, int overlay, float r, float g, float b, float a) {
       if (this.heralisz$garde) {
          this.heralisz$garde = false;
-         Maillages.envoyer(source, type);
+         Maillages.envoyer((BedrockModel) (Object) this, source, type, pose, ctx, light, overlay, r, g, b, a);
       } else {
          source.endBatch(type);
       }

@@ -78,16 +78,19 @@ final class EnvoiProcesseur {
       if (sortie == null) sortie = new Direct();
       int sommets = placer(m, visibles, nbVisibles, couleur, surcouche);
       if (sommets == 0) return;
-      type.setupRenderState();
-      if (uneFace == null) {
-         if (UNE_FACE.size() > 1000) UNE_FACE.clear();   // rendus refaits à chaque rechargement des ressources
-         UNE_FACE.put(type, GL11.glIsEnabled(GL11.GL_CULL_FACE));
+      try {
+         type.setupRenderState();
+         if (uneFace == null) {
+            if (UNE_FACE.size() > 1000) UNE_FACE.clear();   // rendus refaits à chaque rechargement des ressources
+            UNE_FACE.put(type, GL11.glIsEnabled(GL11.GL_CULL_FACE));
+         }
+         sortie.bind();
+         sortie.remplir(sommets);
+         sortie.drawWithShader(RenderSystem.getModelViewMatrix(), RenderSystem.getProjectionMatrix(), RenderSystem.getShader());
+      } finally {
+         VertexBuffer.unbind();
+         type.clearRenderState();
       }
-      sortie.bind();
-      sortie.remplir(sommets);
-      sortie.drawWithShader(RenderSystem.getModelViewMatrix(), RenderSystem.getProjectionMatrix(), RenderSystem.getShader());
-      VertexBuffer.unbind();
-      type.clearRenderState();
    }
 
    /**
@@ -173,5 +176,56 @@ final class EnvoiProcesseur {
    /** Comme Minecraft et Embeddium : (int) (borné à ± 1, x 127), un octet. */
    private static int octet(float c) {
       return (int) (Math.max(-1.0F, Math.min(1.0F, c)) * 127.0F) & 255;
+   }
+
+   // ------------------------------------------------------------------ relevé pour les effets 3D des skins
+
+   /**
+    * Toutes les faces des pièces visibles, tournées ou non vers la caméra : 12 flottants par face (4 coins placés), 8 (texture)
+    * et 3 (normale transmise, pas normée), les mêmes que TaCZ enverrait.
+    */
+   static void copier(Maillage m, int[] visibles, int nbVisibles, float[] vues, float[] uv, float[] normales) {
+      final float[] f = m.plat;
+      int i = 0;
+      for (int k = 0; k < nbVisibles; k++) {
+         int r = visibles[k];
+         long a = EnvoiCarte.pose(r);
+         final float m00 = MemoryUtil.memGetFloat(a), m10 = MemoryUtil.memGetFloat(a + 4), m20 = MemoryUtil.memGetFloat(a + 8), m30 = MemoryUtil.memGetFloat(a + 12);
+         final float m01 = MemoryUtil.memGetFloat(a + 16), m11 = MemoryUtil.memGetFloat(a + 20), m21 = MemoryUtil.memGetFloat(a + 24), m31 = MemoryUtil.memGetFloat(a + 28);
+         final float m02 = MemoryUtil.memGetFloat(a + 32), m12 = MemoryUtil.memGetFloat(a + 36), m22 = MemoryUtil.memGetFloat(a + 40), m32 = MemoryUtil.memGetFloat(a + 44);
+         final float n00 = MemoryUtil.memGetFloat(a + 48), n10 = MemoryUtil.memGetFloat(a + 52), n20 = MemoryUtil.memGetFloat(a + 56);
+         final float n01 = MemoryUtil.memGetFloat(a + 64), n11 = MemoryUtil.memGetFloat(a + 68), n21 = MemoryUtil.memGetFloat(a + 72);
+         final float n02 = MemoryUtil.memGetFloat(a + 80), n12 = MemoryUtil.memGetFloat(a + 84), n22 = MemoryUtil.memGetFloat(a + 88);
+         int q = m.debuts[r] / 4 * Maillage.PAR_FACE, fin = q + m.nombres[r] / 4 * Maillage.PAR_FACE;
+         for (; q < fin; q += Maillage.PAR_FACE, i++) {
+            float px = f[q + 4], py = f[q + 5], pz = f[q + 6];
+            normales[i * 3] = n00 * px + n10 * py + n20 * pz;
+            normales[i * 3 + 1] = n01 * px + n11 * py + n21 * pz;
+            normales[i * 3 + 2] = n02 * px + n12 * py + n22 * pz;
+            for (int c = 0, v = q + 7, o = i * 12, t = i * 8; c < 4; c++, v += 5, o += 3, t += 2) {
+               float x = f[v], y = f[v + 1], z = f[v + 2];
+               vues[o] = m00 * x + m10 * y + m20 * z + m30;
+               vues[o + 1] = m01 * x + m11 * y + m21 * z + m31;
+               vues[o + 2] = m02 * x + m12 * y + m22 * z + m32;
+               uv[t] = f[v + 3];
+               uv[t + 1] = f[v + 4];
+            }
+         }
+      }
+   }
+
+   /** Centre placé de quelques faces : (rang de la pièce, début de la face dans {@link Maillage#plat}) par face ; 3 flottants par face. */
+   static void centres(Maillage m, int[] reperes, float[] vues) {
+      final float[] f = m.plat;
+      for (int i = 0, o = 0; i < reperes.length; i += 2, o += 3) {
+         long a = EnvoiCarte.pose(reperes[i]);
+         int q = reperes[i + 1] + 7;
+         for (int l = 0; l < 3; l++, a += 16) {
+            float mx = MemoryUtil.memGetFloat(a), my = MemoryUtil.memGetFloat(a + 4), mz = MemoryUtil.memGetFloat(a + 8), mw = MemoryUtil.memGetFloat(a + 12);
+            float s = 0;
+            for (int v = q; v < q + 20; v += 5) s += mx * f[v] + my * f[v + 1] + mz * f[v + 2] + mw;
+            vues[o + l] = s * 0.25F;
+         }
+      }
    }
 }

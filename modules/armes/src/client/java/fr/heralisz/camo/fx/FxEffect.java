@@ -29,4 +29,12 @@ public interface FxEffect {
    default boolean fullInHand() {
       return false;
    }
+
+   /**
+    * Effet posé sur les faces de l'arme ({@link FxContext#surf}) : leur relevé est refait à chaque image. Les autres n'ont besoin
+    * que du repère et de la silhouette de l'arme.
+    */
+   default boolean surfaces() {
+      return false;
+   }
 }

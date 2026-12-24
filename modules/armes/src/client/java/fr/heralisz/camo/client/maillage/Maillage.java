@@ -32,7 +32,7 @@ import java.util.List;
  *    <li>Un cube tourné est chez TaCZ une pièce sans nom, à un seul cube et immobile (265 par arme) : sa rotation est
  *    faite ici, dans les sommets de la pièce qui le porte.</li>
  *    <li>Les faces sans surface (faces vides des gunpacks, tranches des cubes plats) ne sont pas gardées : elles ne se
- *    dessinent pas.</li>
+ *    dessinent pas. Sauf pour les skins à effet 3D (complet) : la silhouette de l'arme se mesure aussi sur elles.</li>
  *    <li>Les pièces sans aucun sommet ni rendu à appeler dans leur descendance sont laissées de côté.</li>
  * </ul>
  * Fabriqué hors du fil de rendu ({@link Maillages}) : rien n'y est lu de l'animation en cours, et rien n'y change ensuite.
@@ -117,6 +117,8 @@ final class Maillage {
             f[o + 1] = (float) ny;
             f[o + 2] = (float) nz;
             f[o + 3] = (float) -(nx * s[i] + ny * s[i + 1] + nz * s[i + 2]);
+         } else {
+            f[o + 3] = -1.0E30F;   // sans surface : « derrière » la caméra, jamais envoyée
          }
          System.arraycopy(s, i + 5, f, o + 4, 3);
          for (int v = 0; v < 4; v++) System.arraycopy(s, i + v * 8, f, o + 7 + v * 5, 5);
@@ -124,8 +126,9 @@ final class Maillage {
       return f;
    }
 
-   static Maillage construire(BedrockModel modele) {
-      Constructeur c = new Constructeur(modele);
+   /** @param complet garde aussi les faces sans surface, à leur place (relevé des effets 3D : CamoFx) */
+   static Maillage construire(BedrockModel modele, boolean complet) {
+      Constructeur c = new Constructeur(modele, complet);
       for (BedrockPart racine : modele.getShouldRender()) c.piece(racine, -1);
       return new Maillage(c);
    }
@@ -156,6 +159,7 @@ final class Maillage {
    /** Mise à plat : parcours de TaCZ (cubes de la pièce, puis ses enfants dans l'ordre), un nœud par pièce nommée. */
    private static final class Constructeur {
       final BedrockModel modele;
+      final boolean complet;
       BedrockPart[] pieces = new BedrockPart[64];
       byte[] genres = new byte[64];
       int[] parents = new int[64], fins = new int[64], debuts = new int[64], nombres = new int[64];
@@ -171,8 +175,9 @@ final class Maillage {
       private final Quaternionf rotation = new Quaternionf();
       private final Vector3f n = new Vector3f();
 
-      Constructeur(BedrockModel modele) {
+      Constructeur(BedrockModel modele, boolean complet) {
          this.modele = modele;
+         this.complet = complet;
       }
 
       private int noeud(byte genre, @Nullable BedrockPart piece, int parent) {
@@ -283,7 +288,7 @@ final class Maillage {
          for (BedrockPolygon f : q) {
             int rang = this.vus++;
             if (f == null || f.vertices.length != 4) throw new IllegalArgumentException("face à " + (f == null ? 0 : f.vertices.length) + " sommets");
-            if (sansSurface(f.vertices)) continue;
+            if (!this.complet && sansSurface(f.vertices)) continue;
             if (this.nbQuads == this.faces.length) {
                this.faces = Arrays.copyOf(this.faces, this.nbQuads * 2);
                this.sommets = Arrays.copyOf(this.sommets, this.sommets.length * 2);

@@ -19,6 +19,11 @@ final class FxInferno implements FxEffect {
    }
 
    @Override
+   public boolean surfaces() {
+      return true;
+   }
+
+   @Override
    public void build(FxContext c) {
       float t = c.t;
       float L = c.L();

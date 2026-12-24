@@ -333,6 +333,20 @@ final class EnvoiCarte {
       GL11.glEnable(GL30.GL_RASTERIZER_DISCARD);
       GL30.glBindBufferRange(GL31.GL_UNIFORM_BUFFER, LIAISON, blocPieces, 0L, OCTETS_LOT);
       GL30.glBeginTransformFeedback(GL11.GL_POINTS);
+      try {
+         envoyerSuites(debuts, tailles, visibles, nbVisibles);
+      } finally {
+         GL30.glEndTransformFeedback();
+         GL11.glDisable(GL30.GL_RASTERIZER_DISCARD);
+         GL30.glBindBufferBase(GL30.GL_TRANSFORM_FEEDBACK_BUFFER, 0, 0);
+         GlStateManager._glUseProgram(0);
+      }
+      sortie.indices = nbSommets / 4 * 6;
+      sortie.base = ici / OCTETS_SOMMET;
+   }
+
+   /** Suites de sommets visibles, regroupées, lot de pièces par lot de pièces. */
+   private static void envoyerSuites(int[] debuts, int[] tailles, int[] visibles, int nbVisibles) {
       int lot = 0, suite = 0, debut = -1, fin = -1;
       for (int k = 0; k <= nbVisibles; k++) {
          int r = k < nbVisibles ? visibles[k] : -1;
@@ -361,11 +375,6 @@ final class EnvoiCarte {
             fin = debut + tailles[r];
          }
       }
-      GL30.glEndTransformFeedback();
-      GL11.glDisable(GL30.GL_RASTERIZER_DISCARD);
-      GL30.glBindBufferBase(GL30.GL_TRANSFORM_FEEDBACK_BUFFER, 0, 0);
-      sortie.indices = nbSommets / 4 * 6;
-      sortie.base = ici / OCTETS_SOMMET;
    }
 
    private static void dessinerSuites(int n) {
@@ -383,13 +392,15 @@ final class EnvoiCarte {
    /** Place puis dessine, avec l'état et le programme de ce rendu ; à la place exacte de « endBatch(type) » de TaCZ. */
    static void dessiner(RenderType type, Modele modele, Maillage maillage, int[] visibles, int nbVisibles, int nbSommets, int couleur, int surcouche,
                         boolean peau) {
-      placer(modele, maillage.debuts, maillage.nombres, visibles, nbVisibles, nbSommets, couleur, surcouche, peau);
-      GlStateManager._glUseProgram(0);
-      type.setupRenderState();
-      sortie.bind();
-      sortie.drawWithShader(RenderSystem.getModelViewMatrix(), RenderSystem.getProjectionMatrix(), RenderSystem.getShader());
-      VertexBuffer.unbind();
-      type.clearRenderState();
+      try {
+         placer(modele, maillage.debuts, maillage.nombres, visibles, nbVisibles, nbSommets, couleur, surcouche, peau);
+         type.setupRenderState();
+         sortie.bind();
+         sortie.drawWithShader(RenderSystem.getModelViewMatrix(), RenderSystem.getProjectionMatrix(), RenderSystem.getShader());
+      } finally {
+         VertexBuffer.unbind();
+         type.clearRenderState();
+      }
       Filet.dessin();
    }
 
@@ -399,7 +410,6 @@ final class EnvoiCarte {
    static ByteBuffer relire(Modele modele, int[] debuts, int[] tailles, int[] visibles, int nbVisibles, int nbSommets, int couleur, int surcouche,
                             boolean peau) {
       placer(modele, debuts, tailles, visibles, nbVisibles, nbSommets, couleur, surcouche, peau);
-      GlStateManager._glUseProgram(0);
       ByteBuffer b = BufferUtils.createByteBuffer(nbSommets * OCTETS_SOMMET);
       GlStateManager._glBindBuffer(GL15.GL_ARRAY_BUFFER, sortie.anneau);
       GL15.glGetBufferSubData(GL15.GL_ARRAY_BUFFER, (long) sortie.base * OCTETS_SOMMET, b);
