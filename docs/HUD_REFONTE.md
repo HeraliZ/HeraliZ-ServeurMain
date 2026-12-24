@@ -69,6 +69,7 @@ d'interface) : **6,5 / 8 / 11 / 16**.
 | Carte de la cible | réticule +16, +10 | 152 de large, marge 8 |
 | Soins / grenades | réticule | barre penchée 46 × 2,5 à +11 sous le centre, temps à droite (+4), nom à +19,5, aide à +28,5, « lancer doux » à +38 |
 | Usure | bas à droite, 8 du bord, milieu des cases de la barre DayZ (12 du bas) | une ligne de 11 de haut : 10 segments de 3,2 × 5 (écart 1), pourcentage, état ; marge 6, écarts 5 ; jamais à moins de 6 du bord droit réel de la barre DayZ |
+| Véhicules (24/12, `TableauDeBord`) | bas-centre, à 4 du bas (26 si la barre d'objets est là) | conducteur 160 × 27, marge 8 : essence et état (texte 6,5, jauges 47 × 2) de chaque côté de la vitesse (DM Sans 17) ; passager 130 × 19, marge 6, 86 % d'opacité, sans jauge ; gardé dans une image (`ImageGardee`), redessiné seulement quand une valeur change |
 
 Touches : cadre de 9 de haut, 3 de marge.
 

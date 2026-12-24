@@ -20,7 +20,7 @@ public final class Pictogrammes {
             CADENAS = 9, COCHE = 10, SUITE = 11, PLUS = 12, LISTE = 13, ECLAIR = 14, LOUPE = 15, COFFRE = 16, BOUCLIER = 17, REPERE = 18,
             RECYCLER = 19, SAC = 20, CADEAU = 21, HAUT = 22, BAS = 23, RETIRER = 24, ALERTE = 25, COURONNE = 26, CLE = 27, PORTE = 28, MARTEAU = 29,
             BOUCLIER_FENDU = 30, CORPS = 31, VISAGE = 32, OEIL = 33, CHEVEUX = 34, TSHIRT = 35, PANTALON = 36, CHAUSSURE = 37, CICATRICE = 38,
-            DE = 39, NOMBRE = 40;
+            DE = 39, ESSENCE = 40, CLE_PLATE = 41, NOMBRE = 42;
 
     private static final int TROU = Palette.argb(Palette.VERRE, 255);
     /** Pentagone étoilé (rayon 6,6 et 2,9, centre 8 ; 8,6), calculé une fois. */
@@ -333,6 +333,25 @@ public final class Pictogrammes {
                 disque(8f, 8f, 1.15f);
                 disque(5.4f, 10.6f, 1.15f);
                 disque(10.6f, 10.6f, 1.15f);
+            }
+            // tableau de bord des véhicules (24/12)
+            case ESSENCE -> {
+                // pompe : corps autour de sa fenêtre, socle, tuyau et bec
+                rect(2.6f, 1.8f, 9.8f, 3.6f);
+                rect(2.6f, 3.6f, 4.2f, 7f);
+                rect(8.2f, 3.6f, 9.8f, 7f);
+                rect(2.6f, 7f, 9.8f, 12.8f);
+                rect(1.6f, 12.8f, 10.8f, 14.4f);
+                trait(9.8f, 8.6f, 11.5f, 8.6f, 1.25f);
+                trait(11.5f, 8.6f, 11.5f, 12f, 1.25f);
+                trait(11.5f, 12f, 13.9f, 12f, 1.25f);
+                trait(13.9f, 12f, 13.9f, 5.6f, 1.25f);
+                trait(13.9f, 5.6f, 11.6f, 3.2f, 1.25f);
+            }
+            case CLE_PLATE -> {
+                anneau(10.9f, 5.1f, 2.92f, 2.75f, 0.235f, 1f);
+                trait(8.6f, 7.4f, 3.6f, 12.4f, 3f);
+                disque(3.6f, 12.4f, 1.5f);
             }
             default -> {
             }

@@ -18,5 +18,8 @@
   "heraliz_vehicules.coffre.refus.a_terre": "Нельзя открыть багажник в нокауте.",
   "heraliz_vehicules.coffre.refus.match": "Нельзя открыть багажник транспорта во время матча.",
   "heraliz_vehicules.coffre.refus.roule": "Транспорт должен стоять, чтобы открыть багажник.",
-  "heraliz_vehicules.coffre.refus.loin": "Слишком далеко от транспорта."
+  "heraliz_vehicules.coffre.refus.loin": "Слишком далеко от транспорта.",
+  "heraliz_vehicules.bord.kmh": "км/ч",
+  "heraliz_vehicules.bord.moteur_coupe": "Мотор выключен",
+  "heraliz_vehicules.bord.reservoir_vide": "Бак пуст"
 }

@@ -13,3 +13,5 @@
 	#plus proches d'abord (même image) ; false = joueur par joueur, comme Minecraft : à mettre si une tenue disparaît, clignote ou se
 	#voit à travers ce qui devrait la cacher.
 	foule_groupee = true
+	#À bord d'un véhicule : true = notre tableau de bord (24/12) ; false = l'affichage vert d'origine du mod des véhicules.
+	tableau_vehicules = true

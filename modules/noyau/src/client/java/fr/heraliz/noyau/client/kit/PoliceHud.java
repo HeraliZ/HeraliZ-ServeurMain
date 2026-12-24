@@ -38,6 +38,8 @@ public final class PoliceHud {
     public static final PoliceHud BANDEAU_TEXTE = new PoliceHud("hud_bandeau_texte", 5.5f, DMSANS_ASC, DMSANS_CAP);
     /** DM Sans 5 : petites aides sous un bandeau (chrono d'extraction). */
     public static final PoliceHud PETIT = new PoliceHud("hud_petit", 5f, DMSANS_ASC, DMSANS_CAP);
+    /** DM Sans gras 17 : le grand chiffre d'un tableau de bord (vitesse d'un véhicule, 24/12). */
+    public static final PoliceHud VITESSE = new PoliceHud("hud_vitesse", 17f, DMSANS_ASC, DMSANS_CAP);
 
     /** Police du jeu ({@code heraliz_noyau:hud_*}). */
     public final ResourceLocation id;

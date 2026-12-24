@@ -18,6 +18,7 @@ public final class AffichageConfig {
    private static final ForgeConfigSpec.BooleanValue MEUBLES_LEGERS;
    private static final ForgeConfigSpec.BooleanValue ARBRES_NOUVEAUX;
    private static final ForgeConfigSpec.BooleanValue FOULE_GROUPEE;
+   private static final ForgeConfigSpec.BooleanValue TABLEAU_VEHICULES;
 
    static {
       ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
@@ -34,6 +35,8 @@ public final class AffichageConfig {
             "plus proches d'abord (même image) ; false = joueur par joueur, comme Minecraft : à mettre si une tenue disparaît, clignote ou se",
             "voit à travers ce qui devrait la cacher.")
             .define("foule_groupee", true);
+      TABLEAU_VEHICULES = b.comment("À bord d'un véhicule : true = notre tableau de bord (24/12) ; false = l'affichage vert d'origine du mod des véhicules.")
+            .define("tableau_vehicules", true);
       b.pop();
       SPEC = b.build();
    }
@@ -42,6 +45,8 @@ public final class AffichageConfig {
    public static volatile boolean meublesLegers = true;
    /** Lu une fois par image chez le joueur ({@code EnvoisGroupes}). */
    public static volatile boolean fouleGroupee = true;
+   /** Notre tableau de bord des véhicules, choisi par le serveur : lu à chaque image à bord. */
+   public static volatile boolean tableauVehicules = true;
 
    private AffichageConfig() {}
 
@@ -55,6 +60,7 @@ public final class AffichageConfig {
       if (c.getSpec() != SPEC) return;
       meublesLegers = MEUBLES_LEGERS.get();
       fouleGroupee = FOULE_GROUPEE.get();
+      tableauVehicules = TABLEAU_VEHICULES.get();
    }
 
    /** Meubles légers permis par le serveur (true tant que rien n'est reçu). */
