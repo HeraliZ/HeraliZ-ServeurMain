@@ -37,6 +37,7 @@ def _rempart(v, segments, x, z, sens, y):
 
 # ------------------------------------------------------------------------------------------------ contours (monde)
 MURS = [(1190, 178), (1262, 172), (1300, 176), (1398, 156), (1400, 214), (1402, 290), (1340, 300), (1332, 330), (1290, 362), (1222, 362), (1190, 352)]      # sol pavé entre les maisons
+PLACE = [(1268, 249), (1332, 249), (1338, 262), (1333, 286), (1318, 294), (1284, 294), (1268, 286), (1265, 266)]
 OASIS = [(1112, 196), (1176, 186), (1184, 262), (1182, 300), (1180, 372), (1150, 392), (1104, 380), (1112, 338), (1122, 300), (1124, 262)]
 SOURCE = (1172, 232)
 CANAUX = [[(1172, 232), (1160, 240), (1146, 243), (1132, 252), (1122, 262)],                                    # de la source à la rivière, par le nord de l'avenue
@@ -104,9 +105,7 @@ def dessiner():
     v.poser("desert_maison_patio", 1194, 380, 0, 4, style="rien", y=72)
     v.poser("desert_maison_patio", 1206, 438, 2, 5, style="rien", y=71, degats=2)
     v.parcelles()
-    v.des.sol[:] = 0
-    for p in v.places:
-        v.des.sol[p["m"]] = U.SOL[p["mat"]]
+    v.des.sol[:] = 0                                                  # les sols sont faits par `amenager`, plus bas
     return v
 
 
@@ -156,15 +155,19 @@ def amenager(T, poses):
     def bloc(m, e, dy=0):
         j, i = np.nonzero(m)
         P.pts.append(np.stack([i + x0, h[j, i] + dy, j + z0, np.full(len(i), B.ID(e))], 1))
-    # ---- sol des ruelles entre les maisons : pavés, sable tassé par plaques
-    dedans = _dans(MURS, xx, zz) & libre
-    place = T["occupe"][c] == 7
-    d = dedans & ~place
-    n[d] = 0
+    # ---- sol pavé dans les murs (rues comprises) : marches d'un demi-bloc, jamais de goudron gris
+    lac = _dans(PLACE, xx, zz)
+    d = (_dans(MURS, xx, zz) | lac) & ~bati & ~mouille & (occ != 4) & (occ != 5)
+    e = np.round((h + 1 + n / 8.0) * 2).astype(int)
+    h[d], n[d] = (e // 2 - 1)[d], 0
+    demi = d & (e % 2 == 1)
     t = _taches(rg, h.shape, 2.6)
-    bloc(d & (t < .75), "d:paves_medina")
-    bloc(d & (t >= .75), "d:sable_tasse")
-    occ[d] = 7
+    bloc(d & (t < .85), "d:paves_medina")
+    bloc(d & (t >= .85), "d:sable_tasse")
+    bloc(d & lac & ((xx + zz) % 9 == 0) | d & lac & ((xx - zz) % 9 == 0), "d:dallage_sable")
+    bloc(demi, "d:paves_medina_dalle[type=bottom]", 1)
+    n0 = demi                                                         # cases où l'on ne pose rien de plus
+    occ[d & ~voie] = 7
     # ---- canaux d'irrigation : de la source vers la rivière, bords de pierre, à fleur de terre
     Q = []
     for l in CANAUX:
@@ -203,7 +206,7 @@ def amenager(T, poses):
     bloc(herbe & (u >= .20) & (u < .235), "fern", 1)
     occ[jardin | herbe] = 7
     # ---- palmeraie : serrée dans l'oasis, clairsemée le long de l'avenue et sur la place
-    bon = libre & ~lit & ~bord & ~jardin & (dv > 2.3)
+    bon = libre & ~lit & ~bord & ~jardin & (dv > 2.3) & ~n0
     H4 = ("north", "east", "south", "west")
     pris = []
     def planter(m, ecart, combien, hmin=7, hmax=13):

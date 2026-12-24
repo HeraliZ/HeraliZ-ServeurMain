@@ -27,12 +27,14 @@ def rues(v):
     v.rue("rue_de_la_halte", "rue", [d3, (-1252, -90), (-1282, -100), (-1310, -119), (-1338, -130), ("grand_rue", -1361, -140)], R=26, onde=(1.4, 56))
     v.rue("rue_des_sapins", "rue", [("rue_de_la_halte", -1262, -94), (-1256, -122), (-1246, -148), (-1240, -174), (-1240, -196), (-1246, -220), (-1262, -242), (-1290, -254), (-1322, -252), (-1354, -244), ("grand_rue", -1392, -250)], R=22)
     v.rue("rue_de_la_scierie", "rue", [("grand_rue", -1378, -106), (-1402, -112), (-1428, -108), (-1452, -96), (-1472, -76), c6], R=22)
+    v.rue("cour_de_la_scierie", "chemin", [("grand_rue", -1402, -52), (-1424, -46), (-1450, -47), (-1467, -58), ("rue_de_la_scierie", -1474, -74)], R=14)
     v.rue("chemin_de_la_cote", "chemin", [("grand_rue", -1370, -312), (-1398, -318), (-1428, -310), (-1458, -314), (-1480, -330)], R=18)
     v.rue("chemin_du_guet", "chemin", [("grand_rue", -1396, -226), (-1420, -222), (-1444, -212), (-1470, -208), (-1492, -186), (-1496, -158), (-1482, -130), (-1462, -112), ("rue_de_la_scierie", -1446, -100)], R=18)
 
 
 PLACE = [(-1364, -146), (-1338, -130), (-1312, -119), (-1300, -128), (-1302, -154), (-1312, -174), (-1340, -182), (-1370, -180)]
-SCIERIE = [(-1466, -88), (-1440, -100), (-1412, -106), (-1406, -92), (-1408, -40), (-1398, -18), (-1452, -14), (-1478, -30), (-1482, -58)]
+SCIERIE = [(-1470, -92), (-1454, -92), (-1404, -92), (-1404, -58), (-1408, -40), (-1398, -18), (-1452, -14), (-1480, -30), (-1484, -58)]
+CIMETIERE = (-1316, -212, -1302, -188)                                   # à l'est de l'église
 
 
 def dessiner():
@@ -42,15 +44,19 @@ def dessiner():
     rues(v)
     v.place("place_du_chene", PLACE, "gravier")
     v.tracer()
-    for p in (SCIERIE, [(-1346, -218), (-1316, -218), (-1316, -183), (-1346, -183)], [(-1300, -164), (-1274, -164), (-1274, -132), (-1300, -132)], [(-1446, -256), (-1416, -256), (-1416, -228), (-1446, -228)]):
-        J.reserver(v, J.cases(v, p))
-    # lieux de travail et de passage
+    # lieux qui font le village
+    v.poser("scierie", -1451, -88, 0, style="rien")
+    v.poser("hangar_charpente", -1446, -41, 0, style="rien")
+    v.poser("petit_camp_bucherons", -1477, -46, 0, style="rien")
+    v.poser("eglise_bois", -1342, -216, 0, style="rien")
+    v.poser("auberge_bois", -1296, -162, 1, style="rien")
+    v.sur("poste_forestier", "chemin_du_guet", (-1436, -216), "d", retrait=2, style="rien")
     v.poser("petit_tour_guet", -1466, -258, 0, style="rien")
-    v.poser("hangar_charpente", -1454, -84, 0, style="rien")
-    v.poser("petit_camp_bucherons", -1462, -46, 0, style="rien")
     v.sur("petit_station_service", "grand_rue", (-1398, -34), "d", retrait=1, style="commerce")
     v.sur("ferme_longere", "rue_des_sapins", (-1300, -254), "d", retrait=3, style="ferme")
     v.sur("petit_belvedere", "chemin_de_la_cote", (-1476, -328), "g", retrait=2, style="rien")
+    for p in (SCIERIE, [(-1350, -220), (-1298, -220), (-1298, -180), (-1350, -180)], [(-1300, -168), (-1270, -168), (-1270, -132), (-1300, -132)]):
+        J.reserver(v, J.cases(v, p))
     # maisons
     kw = dict(style="chalet", etendue=(9, 9, 6), dmax=5)
     v.remplir("grand_rue", "g", 14, -10, CHALETS, ecart=(9, 15), **kw)
@@ -67,6 +73,27 @@ def dessiner():
     J.arbre(v, -1334, -152, "chene", 10, 9)
     J.place_vivante(v, "place_du_chene", arbres=3, fam="bouleau", ks=(4, 5, 6), bancs=5, etals=4, jardinieres=0, lampes=4, voitures=1, marge=6)
     J.etaler(v, J.cases(v, SCIERIE), "terre")
+    # église : allée, cimetière à l'est
+    import random
+    al = random.Random(3)
+    J.etaler(v, J.cases(v, x0=-1333, z0=-184, x1=-1329, z1=-176), "gravier", True)
+    x0, z0, x1, z1 = CIMETIERE
+    J.ligne_cloture(v, [(x0, z0), (x1, z0), (x1, z1), (x0, z1), (x0, z0)], "muret_mousse", trous=[(x0 + 6, z1, 2)])
+    J.etaler(v, J.cases(v, x0=x0 + 6, z0=z0 + 1, x1=x0 + 7, z1=z1 + 6), "gravier", True)
+    for z in range(z0 + 3, z1 - 1, 4):
+        for x in (x0 + 2, x0 + 4, x0 + 10, x0 + 12):
+            if al.random() < .86:
+                J.objet(v, "b", x, z, al.choice(("mossy_cobblestone_wall", "stone_brick_wall", "stone_brick_wall", "mossy_stone_brick_wall", "cobblestone_stairs[facing=south]")))
+                J.etaler(v, J.cases(v, x0=x, z0=z + 1, x1=x, z1=z + 2), "terre", True)
+    J.arbre(v, x1 - 2, z0 + 2, "sapin", 7, 5)
+    # parc à grumes : piles de troncs calées, billots, engins
+    for x, z, n, s in ((-1426, -28, 9, "x"), (-1470, -72, 6, "z"), (-1412, -70, 7, "z"), (-1460, -20, 8, "x")):
+        for a in range(n):
+            for b, h in ((0, 1), (1, 2), (2, 2), (3, 1)):
+                u, w = (x + a, z + b) if s == "x" else (x + b, z + a)
+                J.objet(v, "b", u, w, "|".join(["spruce_log[axis=%s]" % s] * h))
+    for x, z, n in ((-1430, -44, "t2_outils_jardin"), (-1458, -54, "t2_materiel_camping"), (-1406, -64, "t1_palette_cartons"), (-1448, -18, "t2_caisse_outils")):
+        J.objet(v, "c", x, z, n, "south")
     J.tout_amenager(v)
     W.adoucir(v)
     n = W.bosquets(v, J, [("sapin", 7), ("pin", 2), ("bouleau", 1)])

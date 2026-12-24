@@ -83,7 +83,7 @@ def batir(v):
     v.poser("entrepot_brique", -472, 1214, 0, style="industrie")
     v.sur("urbain_garage", "rue_depot", (-480, 1262), "g", retrait=3, style="industrie") if False else None
     v.sur("ville_theatre", "av_ouest", (-470, 1553), "d", retrait=4, style="public")
-    v.sur("ville_banque", "bd_gare", (-296, 1572), "g", retrait=2, style="public")
+    v.sur("ville_banque", "bd_gare", (-291, 1594), "g", retrait=1, style="public")
     v.poser("ville_stade", -590, 1283, 0, style="commerce")
     # barres et tours
     R(-141, 1461, -97, 1498)

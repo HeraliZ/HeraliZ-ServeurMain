@@ -277,3 +277,158 @@ def eglise_bois(v, alea, o):
     v.boite(17, 0, 3, 18, 0, 5, "stone_bricks")
     fondations(v)
     vieillir(v, vitres=2)
+
+
+# ------------------------------------------------------------------------------------------------ auberge des bûcherons
+REGLAGES["auberge_bois"] = (20, [((3, 4, 10, 13, -3), "conserves", dict(debout=2, penche=1, tombe=1, cartons=1, ilot=1))])
+
+
+@maison("auberge_bois", "commerce", (25, 21, 22), niveau=2, zones=ZM + ("belcourt",), cave=6, unique=True,
+        note="auberge de bûcherons : salle commune à grand foyer, comptoir, cuisine, cellier, cave ; quatre chambres et salle d'eau à l'étage, balcon sur la place")
+def auberge_bois(v, alea, o):
+    haut, toit = choix(alea, o, "palette", [("dark_oak_planks", ARGENT), ("d:bardage_gris", BRUN), ("stripped_spruce_log[axis=x]", TUILE_BRUNE)])
+    p = Pal("d:pierre_seche", "d:pierre_seche", "spruce_planks", toit, None, "d:porte_cloutee_sombre", bois="spruce", cloison="white_concrete", plancher="stone_bricks", chainage=False)
+    e_ = Pal(haut, haut, None, toit, "spruce_trapdoor", "d:porte_chalet_isolee", bois="spruce", cloison="spruce_planks", plancher="oak_planks", chainage=False)
+    rdc = Etage(v, 3, 3, 0, [
+        "###ww##E###h##ww###",
+        "#keqkf|....|xx.7.8#",
+        "#.....|V...|......#",
+        "w.tt..DV...D....8.#",
+        "#.cc..|V...|......#",
+        "#||||O|V..|||||||||",
+        "#.................#",
+        "w.00000...tt..tt..w",
+        "w..o.o.o..cc..cc..w",
+        "#.................#",
+        "#.tt...........tt.#",
+        "#.cc....p......cc.#",
+        "###WWWW##E##WWWW###"], p, porte_int="dark_oak_door", m=meubles(_0="b:dark_oak_planks", o=("tabouret_bar", "north"), x=("l:nourriture2_etagere_conserves", "south"), _7=("l:t2_casier_vin", "south"), _8=("l:t2_tonneau", "west"), f=("refrigerateur", "west")),
+        pieces=[("cuisine", 1, 1, 5, 4, "d:carrelage_damier", "d:carrelage_blanc"), ("couloir", 7, 1, 10, 5, "stone_bricks"), ("cellier", 12, 1, 17, 4, "cobblestone"), ("salle", 1, 6, 17, 11, "spruce_planks")])
+    et = Etage(v, 3, 3, 4, [
+        "##ww##h###ww###ww##",
+        "#LL..|....|.LL.H..#",
+        "#LL..|.vr.|.LL....#",
+        "#n...|.vr.|.n.....w",
+        "w.H..|.vr.|.......w",
+        "#||D||.vr.|||D|||||",
+        "#.................#",
+        "#||D||||D||D|||D|||",
+        "#...H|XX.|H..|...H#",
+        "w....|...|...|....w",
+        "#.LL.|Z.z|.l.|.LL.#",
+        "#.LL.|...|.l.|.LL.#",
+        "##ww###h##ww##ww###"], e_, base=-1, porte_int="dark_oak_door", m=meubles(L=("lit_double", "south"), l=("lit_simple", "north"), H=("l:t2_armoire", "south"), X=("baignoire", "south"), n=("table_chevet", "north"), Z=("toilettes", "east"), z=("lavabo_colonne", "west")),
+        pieces=[("chambre", 1, 1, 4, 4, "oak_planks"), ("palier", 6, 1, 9, 6, "oak_planks"), ("chambre", 11, 1, 17, 4, "oak_planks"), ("chambre", 1, 8, 4, 11, "oak_planks"), ("salle d'eau", 6, 8, 8, 11, "d:carrelage_damier", "d:carrelage_blanc"),
+                ("chambre", 10, 8, 12, 11, "oak_planks"), ("chambre", 14, 8, 17, 11, "oak_planks"), ("couloir", 1, 6, 17, 6, "oak_planks")])
+    v.boite(2, 8, 2, 22, 8, 16, "spruce_planks")
+    toit2(v, 2, 2, 22, 16, 9, toit, "x", deb=2, debp=2, pignon=haut, bas=False)
+    lucarne(v, 7, 15, 10, "south", e_, 3, 3, 4); lucarne(v, 17, 15, 10, "south", e_, 3, 3, 4)
+    # balcon sur toute la façade, porté par des poteaux ; terrasse dessous
+    v.boite(2, 4, 17, 22, 4, 19, "spruce_planks")
+    for x in range(2, 23):
+        v.pose(x, 5, 19, "d:balustrade_bois")
+    for x in (2, 22):
+        v.pose(x, 5, 17, "d:balustrade_bois"); v.pose(x, 5, 18, "d:balustrade_bois")
+    for x in (2, 7, 12, 17, 22):
+        v.boite(x, 1, 19, x, 3, 19, "spruce_log[axis=y]")
+    v.boite(2, 0, 17, 22, 0, 20, "spruce_planks"); v.boite(11, 0, 21, 13, 0, 21, "spruce_slab[type=top]")
+    v.vide(13, 5, 15, 13, 6, 16); v.porte(13, 5, 15, "d:porte_chalet_isolee", "south")
+    for x in (4, 15):
+        v.meuble(x, 1, 18, "table_rustique", "south")
+    v.meuble(3, 1, 18, "chaise_bois", "east"); v.meuble(14, 1, 18, "chaise_bois_renversee", "south"); v.conteneur(20, 1, 17, "t1_caisses_biere", "south"); v.conteneur(9, 1, 17, "t2_sac_randonnee", "south")
+    # grand foyer sur le mur est, cheminée
+    v.boite(20, 1, 12, 21, 3, 12, "stone_bricks"); v.boite(20, 1, 14, 21, 3, 14, "stone_bricks"); v.pose(20, 3, 13, "stone_bricks"); v.pose(21, 1, 13, "campfire[lit=false,facing=west]"); v.boite(21, 2, 13, 21, 3, 13, "air"); v.pose(20, 1, 13, "stone_brick_slab"); v.pose(20, 2, 13, "air")
+    cheminee(v, 22, 12, 0, 17, "d:pierre_seche", "cobblestone_slab", 1, 3)
+    # cave sous la cuisine et la salle, descente sous l'escalier
+    v.piece(2, -5, 3, 13, -1, 14, mur="stone_bricks", sol="cobblestone", plafond="stone_bricks")
+    descente(v, 10, 5, 0, "south", 4)
+    for a, b, n, f in ((12, 5, "t2_tonneau", "west"), (12, 7, "t2_tonneau", "west"), (12, 11, "t3_coffre_chasse", "west"), (4, 13, "t2_casier_vin", "north")):
+        v.conteneur(a, -4, b, n, f)
+    v.pose(7, -2, 9, "d:lampe_suspendue")
+    rdc.volees(); rdc.meubler(); et.meubler()
+    chaises(v, 3, 1, 3, 21, 15)
+    lampes(v, [(6, 3, 5), (8, 3, 11), (15, 3, 11), (12, 3, 9), (15, 3, 5), (5, 7, 6), (15, 7, 6), (12, 7, 9), (5, 7, 13), (18, 7, 13)])
+    v.entree(12, 20, "south", 1); v.entree(10, 1, "north", 1, False)
+    v.boite(9, 0, 0, 11, 0, 1, "stone_bricks")
+    fondations(v)
+    vieillir(v)
+
+
+# ------------------------------------------------------------------------------------------------ poste forestier
+REGLAGES["poste_forestier"] = (18, [((3, 9, 7, 13, 1), "armurerie", dict(debout=2, penche=0, tombe=1, cartons=1))])
+
+
+@maison("poste_forestier", "public", (28, 22, 21), niveau=3, zones=ZM, cave=4, unique=True,
+        note="poste forestier : accueil et grande carte, armurerie des gardes, garage du tout-terrain, cuisine et dortoir, vigie de bois au-dessus du toit, mât radio")
+def poste_forestier(v, alea, o):
+    mur, toit = choix(alea, o, "palette", [("d:bardage_gris", TUILE_BRUNE), ("spruce_planks", ARDOISE), ("dark_oak_planks", ARGENT)])
+    p = Pal(mur, "d:pierre_seche", None, toit, "spruce_trapdoor", "d:porte_chalet_isolee", bois="spruce", cloison="spruce_planks", plancher="oak_planks", chainage=False)
+    rdc = Etage(v, 2, 3, 0, [
+        "##ww###E##w##ww#######",
+        "#l.lH|....|4.....5...#",
+        "#l.l.|....|..........#",
+        "wN...D....D..........#",
+        "#||||||.^^|..........w",
+        "#.....|.^^|..........w",
+        "#.....|.^^|..........#",
+        "#.....|.^^|..........#",
+        "#.....|...|..........#",
+        "#.....D...|.6......9.#",
+        "#||||||...|##GGGG#####",
+        "wkeqf.....w,,,,,,,,,,,",
+        "w...tt.ii.w,,,,,,,,,,,",
+        "#...cc.s..#,,,,,,,,,,,",
+        "###ww##E###,,,,,,,,,,,"], p, porte_int="dark_oak_door", m=meubles(l=("lit_superpose_bois", "south"), H=("l:t2_armoire", "south"), N=("l:t1_table_chevet_lampe", "east"), f=("refrigerateur", "south"), k=("cuisine_meuble_bas", "south"),
+        e=("cuisine_evier", "south"), q=("cuisine_plaques", "south"), _4=("l:t2_etagere_garage", "south"), _5=("l:t2_etabli_outils", "south"), _6=("l:t2_caisse_outils", "north"), _9=("l:t3_jerricans_essence", "north"),
+        i=("l:t2_bureau_travail", "north"), s=("chaise_bureau", "north")),
+        pieces=[("dortoir", 1, 1, 4, 3, "oak_planks"), ("couloir", 6, 1, 9, 9, "stone_bricks"), ("armurerie", 1, 5, 5, 9, "smooth_stone"), ("garage", 11, 1, 20, 9, "smooth_stone"), ("accueil", 1, 11, 9, 13, "oak_planks")])
+    # corps principal nord-sud (x 1..13) et garage en équerre à l'est (x 13..24)
+    v.boite(1, 4, 2, 13, 4, 18, "spruce_planks"); v.boite(13, 4, 2, 24, 4, 14, "spruce_planks")
+    toit2(v, 13, 2, 24, 14, 5, toit, "x", deb=1, debp=1, pignon=mur, bas=False)
+    toit2(v, 1, 2, 13, 18, 5, toit, "z", deb=1, debp=1, pignon=mur, bas=5)
+    for z in (2, 18):
+        v.boite(6, 6, z, 8, 7, z, p.vitre)
+    # vigie : cage de bois qui sort du toit, plate-forme couverte
+    x0, z0, x1, z1 = 4, 7, 10, 13
+    for x, z in ((x0, z0), (x1, z0), (x0, z1), (x1, z1)):
+        v.boite(x, 5, z, x, 17, z, "stripped_spruce_log[axis=y]")
+    v.boite(x0, 13, z0, x1, 13, z1, "spruce_planks")
+    for x in range(x0, x1 + 1):
+        for z in range(z0, z1 + 1):
+            if x in (x0, x1) or z in (z0, z1):
+                if v.lire(x, 14, z) <= 1:
+                    v.pose(x, 14, z, "d:balustrade_bois")
+                    v.pose(x, 15, z, "air"); v.pose(x, 16, z, "air")
+            else:
+                v.boite(x, 14, z, x, 16, z, "air")
+    toit4_doux(v, x0, z0, x1, z1, 17, toit, 1, bas=False)
+    # escalier du rez-de-chaussée au grenier, puis échelle de la vigie
+    v.vide(10, 4, 7, 11, 4, 10)
+    v.boite(5, 5, 8, 9, 12, 12, "air")
+    for x in range(x0, x1 + 1):                                          # tour fermée de planches entre le toit et la plate-forme, une fenêtre par face
+        for z in range(z0, z1 + 1):
+            if x in (x0, x1) or z in (z0, z1):
+                for y in range(7, 13):
+                    if v.libre(x, y, z):
+                        v.pose(x, y, z, p.vitre if y in (10, 11) and (x in (6, 7, 8) or z in (9, 10, 11)) else mur)
+    for y in range(5, 14):
+        v.pose(7, y, 9, "spruce_planks"); v.pose(7, y, 10, "ladder[facing=south]")
+    v.vide(7, 14, 9, 7, 16, 10); v.pose(7, 13, 10, "ladder[facing=south]")
+    v.conteneur(5, 14, 8, "t4_poste_observation" if "t4_poste_observation" in CONT else "t3_mirador_coffre", "south"); v.conteneur(9, 14, 12, "t3_sac_tactique", "north"); v.meuble(9, 14, 8, "chaise_bois", "south")
+    v.conteneur(4, 5, 5, "t2_cartons_archives", "south"); v.conteneur(9, 5, 15, "t2_malle", "west"); v.meuble(6, 5, 16, "etagere_archives", "north")
+    # grande carte et radio de l'accueil, au mur
+    v.conteneur(11, 1, 15, "t4_poste_radio", "west"); v.pose(9, 2, 13, "air")
+    for x in (4, 5, 6):
+        v.pose(x, 2, 14, "d:carte_murale_tactique[facing=south]") if "facing" in B.DEFS["heraliz_decors:carte_murale_tactique"]["p"] and x == 5 else None
+    # mât radio haubané contre le pignon
+    v.boite(25, 0, 3, 25, 0, 3, "stone_bricks"); v.boite(25, 1, 3, 25, 12, 3, "spruce_fence"); v.pose(25, 13, 3, "lightning_rod")
+    # dalle devant le garage, tout-terrain, cour
+    v.boite(15, 0, 14, 22, 0, 20, "gravel"); v.conteneur(18, 1, 9, "vehicules_pick_up", "south")
+    v.boite(8, 0, 18, 11, 0, 20, "stone_bricks"); v.meuble(4, 1, 19, "banc_parc", "south"); v.conteneur(14, 1, 17, "t2_materiel_camping", "south")
+    v.entree(9, 18, "south", 1); v.entree(9, 2, "north", 1, False); v.entree(17, 14, "south", 1, False)
+    v.boite(8, 0, 0, 10, 0, 1, "stone_bricks")
+    rdc.volees("oak_planks"); rdc.meubler()
+    chaises(v, 2, 1, 13, 12, 17)
+    lampes(v, [(5, 3, 5), (9, 3, 6), (5, 3, 10), (18, 3, 7), (6, 3, 15)])
+    fondations(v)
+    vieillir(v)

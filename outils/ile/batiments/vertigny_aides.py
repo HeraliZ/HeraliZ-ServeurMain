@@ -182,6 +182,7 @@ def _meubler(v, ox, oz, y, g, car, mur, leg):
             if c in leg:
                 par.setdefault(c, []).append((x, z))
     tables = {q for c, l in par.items() if any(t in leg[c] for t in TABLES) for q in l}
+    pris = set()                                                     # cases libres du plan qu'un grand meuble a prises
     for c in sorted(par, key=lambda k: any(t in leg[k] for t in ASSIS)):
         specs = [_case(e) for e in leg[c].split(" + ")]
         reste = set(par[c])
@@ -197,9 +198,9 @@ def _meubler(v, ox, oz, y, g, car, mur, leg):
                     d = cellule((o[0], 0, o[1]), f)
                     a = (p[0] - d[0], p[1] - d[2])
                     cel = [(a[0] + cellule((q[0], 0, q[1]), f)[0], a[1] + cellule((q[0], 0, q[1]), f)[2]) for q in emp]
-                    if not all(q in reste for q in cel):
+                    if not all(q in reste or car(*q) in ".*" and q not in pris and v.lire(ox + q[0], y + 1, oz + q[1]) == 1 for q in cel):
                         continue
-                    n = 0.0
+                    n = -1.6 * sum(q not in reste for q in cel)      # une seule lettre suffit : le reste du meuble prend les cases libres voisines
                     av, ar = VEC[f], VEC[OPP[f]]
                     for q in cel:
                         r = (q[0] + ar[0], q[1] + ar[1])
@@ -222,6 +223,7 @@ def _meubler(v, ox, oz, y, g, car, mur, leg):
                 reste.discard(p)
                 continue
             _, f, a, cel = mieux
+            pris |= set(cel) - reste
             reste -= set(cel)
             for gen, nom, hh, face in specs:
                 X, Y, Z = ox + a[0], y + 1 + hh, oz + a[1]

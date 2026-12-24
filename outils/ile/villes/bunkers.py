@@ -71,7 +71,7 @@ def amenager(T, poses):
         pied = (v.a[max(0, v.cave - 9):v.cave + 1] != 0).any(0)
         if not pied.any():
             continue
-        R = 52
+        R = 74
         x0, z0 = p["x"] + D - R, p["z"] + D - R
         L, P = p["l"] + 2 * R, p["p"] + 2 * R
         a, b, c, d = max(0, z0), min(N, z0 + P), max(0, x0), min(N, x0 + L)
@@ -86,6 +86,7 @@ def amenager(T, poses):
         libre = np.isin(occ, (0, 3, 8, 9)) & (T["eau"][w] < -90)
         voie = np.isin(occ, (1, 2)) & (T["eau"][w] < -90)
         zz, xx = np.mgrid[a:b, c:d]
+        fait = np.zeros(F.shape, bool)
         # remonter : talus de 1,9 bloc de long par bloc de haut
         t = np.clip((dist - 1.0) / np.clip((cible - s) * 1.9, 3, 34), 0, 1)
         t = t * t * (3 - 2 * t)
@@ -97,10 +98,12 @@ def amenager(T, poses):
             k = np.clip((q - 7) / r, 0, 1)
             k = k * k * (3 - 2 * k)
             neuf = np.where((s > cible) & ~F, np.minimum(neuf, cible * (1 - k) + s * k), neuf)
-            rampe = cible - np.maximum(0, q - 5) * 0.19                          # le chemin remonte en rampe jusqu'à la cour
-            neuf = np.where((q < 34) & (libre | voie) & ~F, np.maximum(neuf, rampe), neuf)
-            libre = libre | (voie & (q < 34))
-        m = libre & ~F & (np.abs(neuf - s) > 0.06)
+            if voie.any():                                                       # le chemin remonte en rampe jusqu'à la cour, sur un remblai qui se fond dans la pente
+                rampe = np.maximum(s, cible - np.maximum(0, q - 5) * 0.21)
+                dr, (iz, ix) = nd.distance_transform_edt(~voie, return_indices=True)
+                neuf = np.where(voie, np.maximum(neuf, rampe), np.where(libre & ~F & (dr < 22), np.maximum(neuf, rampe[iz, ix] - np.maximum(0, dr - 1.5) * 0.5), neuf))
+                fait = voie
+        m = (libre | fait) & ~F & (np.abs(neuf - s) > 0.06)
         e8 = np.round(neuf * 8).astype(np.int32)
         T["h"][w] = np.where(m, e8 // 8 - 1, T["h"][w])
         T["n"][w] = np.where(m, e8 % 8, T["n"][w])

@@ -11,7 +11,7 @@ BET, SOMBRE, CLAIR = "d:beton_banche", "polished_deepslate", "d:beton_piste"
 
 @batiment("radio_maternelle", "public", (46, 11, 34), niveau=4, zones=("radio",), cave=3, unique=True, note="école maternelle en U autour de sa cour : deux classes, dortoir aux petits lits, réfectoire, infirmerie de tri des secours ; jeux dans la cour")
 def radio_maternelle(v, alea, o):
-    b = Bat(v, "panneaux", 3, 3, mur="d:enduit_blanc", cadre="d:enduit_ocre_use", bas=BET, dedans="d:lambris_blanc/d:papier_peint_enfant", cloison="d:lambris_blanc/d:enduit_blanc", sol="d:linoleum_vert", carrele="d:carrelage_blanc",
+    b = Bat(v, "panneaux", 3, 3, mur="d:enduit_blanc", cadre="d:enduit_bleu_use", bas=BET, dedans="d:lambris_blanc/d:papier_peint_enfant", cloison="d:lambris_blanc/d:enduit_blanc", sol="d:linoleum_vert", carrele="d:carrelage_blanc",
             porte="birch_door", porte_int="d:porte_motel", dalle="smooth_stone_slab")
     leg = dict(LEGENDE, **{
         "T": "pupitre_ecole", "j": "chaise_ecole|chaise_ecole|-", "g": "l:t1_coffre_jouets", "G_": "", "L": "lit_enfant", "V": "casiers_ecole|casiers_ecole_ouverts", "v": "l:t1_cartable", "w": "tableau_blanc@1", "u": "cuisine_meuble_bas",
@@ -30,7 +30,7 @@ def radio_maternelle(v, alea, o):
     t.colle(1, 1, "t.t.t.tl\n........\n........\nl.l.l.l.\n........").colle(10, 1, "A..k1\n....2\nJ.J..\nJ.J..\nX..N.").colle(16, 1, "V.VVV.V\n.......\n.......\n..RRR..\n.......")
     t.colle(24, 1, "bb.k\nc...\n...K\n.p.8\n....").colle(29, 1, "uuqquIuu.F\n..........\n..uuuu....\n..........\nx........7".replace("I", "I"))
     t.met("d", (6, 6), (12, 6), (25, 6), (34, 6)).met("_", (18, 6), (19, 6), (20, 6))
-    t.colle(1, 7, "nn..nn........nn..............nn...nn.").colle(1, 8, "......................................")
+    t.colle(1, 7, "nn.....nn.....nn.............nn....nn.").colle(1, 8, "......................................")
     t.met("o", (2, 0), (4, 0), (12, 0), (13, 0), (17, 0), (18, 0), (20, 0), (21, 0), (25, 0), (26, 0), (30, 0), (31, 0), (34, 0), (35, 0))
     for x in range(13, 27):
         if x not in (19, 20):
@@ -49,7 +49,7 @@ def radio_maternelle(v, alea, o):
     bord = couronne(tout)
     for x, z in tout:
         v.pose(x, 5, z, "d:plafond_dalles" if (x, z) not in bord else "d:enduit_blanc")
-        v.pose(x, 6, z, "gravel" if (x, z) not in bord else "d:enduit_ocre_use")
+        v.pose(x, 6, z, "gravel" if (x, z) not in bord else "d:enduit_bleu_use")
         if (x, z) in bord:
             v.pose(x, 7, z, "smooth_stone_slab[type=bottom]")
     for x, z in {(x + a, z + c) for x, z in bord for a in (-1, 0, 1) for c in (-1, 0, 1)} - tout:
@@ -91,7 +91,7 @@ def radio_maternelle(v, alea, o):
 @batiment("radio_piscine", "public", (50, 20, 38), niveau=5, zones=("radio",), cave=7, unique=True, note="piscine couverte à sec : bassin de 24 x 10, plongeoirs, gradins, horloge, vestiaires et douches ; verrière du sud en partie tombée")
 def radio_piscine(v, alea, o):
     x0, x1, z0, z1, H = 13, 46, 4, 31, 12
-    BL, CV, CB, BLEU = "d:enduit_blanc", "d:carrelage_vert", "d:carrelage_blanc", "d:enduit_bleu"
+    BL, CV, CB, BLEU = "d:enduit_blanc", "d:carrelage_vert", "d:carrelage_blanc", "d:enduit_bleu_use"
     # ---- grande salle
     for x in range(x0, x1 + 1):
         for z in range(z0, z1 + 1):
@@ -183,7 +183,7 @@ def radio_piscine(v, alea, o):
     for x, z in ((20, 26), (24, 26), (28, 26), (36, 26)):
         v.meuble(x, 1, z, "transat", "north")
     # ---- aile des vestiaires à l'ouest (plan en lettres)
-    b = Bat(v, "panneaux", 3, 4, mur=BL, cadre=BLEU, bas=BET, dedans="d:carrelage_vert/d:enduit_blanc", cloison="d:carrelage_vert/d:enduit_blanc", carrele=CB, sol=CB, porte="birch_door", porte_int="d:porte_sanitaires", hbas=2, double=True)
+    b = Bat(v, "panneaux", 3, 4, mur=BL, cadre="blue_concrete", bas=BET, dedans="d:carrelage_vert/d:enduit_blanc", cloison="d:carrelage_vert/d:enduit_blanc", carrele=CB, sol=CB, porte="birch_door", porte_int="d:porte_sanitaires", hbas=2, double=True)
     leg = dict(LEGENDE, **{"v": "casiers_ecole|casiers_ecole_ouverts", "V": "l:t1_vestiaire", "n": "siege_gare", "R": "comptoir_accueil>s", "1": "l:t2_sac_sport", "2": "l:t5_kit_decontamination", "3": "l:t4_sac_infirmier", "4": "l:t5_caisse_nrbc", "5": "l:t6_fut_biologique"})
     t = Toile(11, 28).cadre()
     t.mur(1, 9, 9, 9).mur(1, 18, 9, 18)
@@ -200,7 +200,7 @@ def radio_piscine(v, alea, o):
         for z in range(Z - 1, Z + 29):
             if v.dedans(x, 6, z):
                 bord = x == X - 1 or z in (Z - 1, Z + 28)
-                v.pose(x, 6, z, "gravel" if not bord else BLEU), v.pose(x, 5, z, "smooth_stone" if not bord else BL)
+                v.pose(x, 6, z, "gravel" if not bord else "blue_concrete"), v.pose(x, 5, z, "smooth_stone" if not bord else BL)
                 if bord:
                     v.pose(x, 7, z, "smooth_stone_slab[type=bottom]")
     for x in range(X + 2, X + 9):

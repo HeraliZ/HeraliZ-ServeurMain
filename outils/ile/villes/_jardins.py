@@ -348,8 +348,18 @@ def poteaux(v):
             clo[j, i] = CLO[pil[src[j, i]]]
 
 
+def nettoyer(v, mini=6):
+    """Ôte les bouts de clôture isolés (deux ou trois blocs perdus au bord d'une rue)."""
+    from scipy import ndimage as nd
+    clo = v.des.cloture
+    lab, k = nd.label(clo > 0, np.ones((3, 3)))
+    n = np.bincount(lab.ravel(), minlength=k + 1)
+    clo[(n[lab] < mini) & (clo > 0)] = 0
+
+
 def breches(v, part=.6):
     """Un trou de deux cases dans les clôtures entre jardins : on passe de l'un à l'autre."""
+    nettoyer(v)
     clo, lot = v.des.cloture, v.lot
     paires = {}
     for j, i in np.argwhere((clo > 0) & (v.D > 3)):
@@ -656,6 +666,12 @@ def cour(v, b):
             for k in range(1, 9):
                 lo.sol(i, j - k, i + 1, j - k, "dalles", prendre=True)
     v.des.nappe |= (v.lot == lo.n) & (v.zv == 0)
+    # devant et sur les côtés, jusqu'au trottoir : du dur, jamais une bande d'herbe entre la façade et la rue
+    x0, z0 = lo.m(0, -p // 2)
+    jj, ii = np.nonzero((v.lot == lo.n) & (v.zv == 0) & (v.D < 7.5))
+    dv = np.array(U.DEHORS[lo.q])
+    k = ((ii + v.x0 - x0) * dv[0] + (jj + v.z0 - z0) * dv[1]) >= 0
+    v.des.sol[jj[k], ii[k]] = SOL["dalles"]
     f0 = -p
     for nom, n, ch in (("t1_bac_roulant", 1, .7), ("t1_sacs_poubelle", 1, .5), ("t1_bac_recyclage", 1, .35), ("t1_cartons_ecrases", 1, .25)):
         if al.random() < ch:

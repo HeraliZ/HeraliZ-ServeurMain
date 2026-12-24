@@ -157,7 +157,8 @@ def appliquer(T,reseaux,fen=None):
             LI.ecrire(LI.bandes(v),d/'ile.json')
         except Exception as e: print('[routes] fichiers du mod non écrits : %s: %s'%(type(e).__name__,e))
     print('[routes] %d voies, %d ponts, %d passages à niveau, %d blocs hors sol, %.0f s (calcul %.0f s)'%(len(v.routes),sum(len(r.ponts) for r in v.routes),sum(q[3]=='niveau' for q in v.niveaux),len(V.b),time.time()-t0,t1-t0),flush=True); return T,V.tableau()
+NOMS_TABLEAU={'Clairval-le-Lac':'Le Lac'}                                  # assez court pour les panneaux de quai
 def ecrire_train(R,f):
     p=[]
     for (x,z),y in zip(R.P,R.h): p+=[round(float(x),2),round(float(y),3),round(float(z),2)]
-    json.dump({'points':p,'genre':''.join(R.G),'gares':[{'nom':g.nom.upper(),'cyr':g.cyr.upper(),'i':g.i,'cap':float(g.cap),'cote':g.cote,'yquai':int(g.yquai)} for g in R.gares]},open(f,'w',encoding='utf8'),ensure_ascii=False,separators=(',',':'))
+    json.dump({'points':p,'genre':''.join(R.G),'gares':[{'nom':NOMS_TABLEAU.get(g.nom,g.nom).upper(),'cyr':NOMS_TABLEAU.get(g.nom,g.nom).upper(),'i':g.i,'cap':float(g.cap),'cote':g.cote,'yquai':int(g.yquai)} for g in R.gares]},open(f,'w',encoding='utf8'),ensure_ascii=False,separators=(',',':'))

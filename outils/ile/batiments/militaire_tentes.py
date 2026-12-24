@@ -9,15 +9,10 @@ VUES = {"militaire_tente_tunnel": [("Dedans", 7.5, 2.62, 17.4, 180, 4), ("Le fon
 KAKI_T, BLANC_T = "d:bache_kaki", "d:enduit_blanc"
 
 
-def _toile(o, alea):
-    return o.get("toile") or "kaki"
-
-
 @batiment("militaire_tente_tunnel", "militaire", (15, 9, 22), niveau=4, zones=("base_sentinelle", "aerodrome"), cave=1, variantes=4,
           note="tente tunnel de 9 x 16 : dortoir, poste de commandement, infirmerie ou magasin selon la variante ; option toile=blanche pour le camp de l'ONU")
 def militaire_tente_tunnel(v, alea, o):
     blanc = o.get("toile") == "blanche"
-    T = "d:panneau_polaire_blanc" if False else ("quartz_block" if False else None)
     T = KAKI_T if not blanc else "quartz_bricks"
     esc = "d:bache_kaki_escalier" if not blanc else "quartz_stairs"
     R, H, cx, z0, z1 = 5, 5, 7, 2, 18
@@ -55,7 +50,7 @@ def militaire_tente_tunnel(v, alea, o):
     for z in range(z0 + 1, z1):
         for x in (cx - R - 1, cx + R + 1):
             if (z * 7 + x) % 5 != 0:
-                v.pose(x, 1, z, "c:sacs_sable" if blanc is False or z % 3 else "c:sacs_sable")
+                v.pose(x, 1, z, "c:sacs_sable")
     genre = o.get("genre") or alea_choix(v, ["dortoir", "pc", "soins", "magasin"])
     g, d_ = cx - R + 1, cx + R - 1
     if genre == "dortoir":

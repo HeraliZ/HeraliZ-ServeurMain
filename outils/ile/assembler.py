@@ -8,6 +8,7 @@ import importlib.util
 import json
 import os
 import pickle
+import shutil
 import sys
 import time
 from pathlib import Path
@@ -59,10 +60,34 @@ def poser_surface(T, s, z, x):
 
 # ------------------------------------------------------------------------------------------------ préparation
 def lire_terrain():
-    z = np.load(ICI / "terrain/terrain.npz")
-    T = {k: z[k].copy() for k in z.files}
-    T["occupe"] = np.zeros_like(T["mat"], np.uint8)
+    """Terrain décompressé une seule fois (cache/terrain_<date>) et partagé entre les programmes : chacun ne garde en mémoire que les cases qu'il change."""
+    src = ICI / "terrain/terrain.npz"
+    d = CACHE / ("terrain_%d" % int(src.stat().st_mtime * 1000))
+    if not d.exists():
+        tmp = CACHE / ("tmp_%d" % os.getpid())
+        shutil.rmtree(tmp, ignore_errors=True)
+        tmp.mkdir(parents=True)
+        z = np.load(src)
+        for k in z.files:
+            np.save(tmp / (k + ".npy"), z[k])
+        for v in CACHE.glob("terrain_*"):
+            shutil.rmtree(v, ignore_errors=True)                      # anciennes versions (un programme qui les lit encore garde ses données)
+        try:
+            tmp.rename(d)
+        except OSError:
+            shutil.rmtree(tmp, ignore_errors=True)                     # un autre programme l'a fait en même temps
+    T = {f.stem: np.asarray(np.load(f, mmap_mode="c")) for f in d.glob("*.npy")}
+    T["occupe"] = np.zeros(T["mat"].shape, np.uint8)
     return T
+
+
+def definitions():
+    """Blocs déclarés par les aides des équipes (arbres modelés, palmiers) : connus de blocs.py avant toute traduction."""
+    for n in ("_palmiers", "_arbres3d"):
+        try:
+            importlib.import_module(n)
+        except ImportError as e:
+            print("[blocs] %s : %s" % (n, e))
 
 
 def lire_villes():
@@ -402,6 +427,7 @@ def charger_plan():
     global _PLAN
     R.charger()
     _PLAN = pickle.load(open(CACHE / "plan.pkl", "rb"))
+    definitions()
     noms = _PLAN.pop("noms", None)                                    # numéros de blocs du programme qui a fait le plan -> les nôtres
     if noms and len(_PLAN["extra"]):
         e = np.asarray(_PLAN["extra"], np.int64).reshape(-1, 4)

@@ -124,7 +124,8 @@ class Etage:
                 elif k == "v":
                     v.boite(x, y, z, x, y + h - 1, z, "air")
                 else:
-                    v.pose(x, y, z, (q[5] if q and q[5] else p.plancher))
+                    fond = q[5] if q and q[5] else p.plancher
+                    v.pose(x, y, z, "d:carrelage_blanc" if y > 1 and fond in ("d:carrelage_damier", "d:carrelage_vert") else fond)       # vu d'en dessous, un carrelage de couleur fait un drôle de plafond
                     v.boite(x, y + 1, z, x, y + h - 1, z, "air")
         for (i, j), angle in s.ext.items():
             x, z = s.x0 + i, s.z0 + j

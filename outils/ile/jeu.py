@@ -1,6 +1,6 @@
 """Données du JEU pour la nouvelle île : tout ce que le serveur lit sur la carte, écrit d'un coup à partir du plan, du terrain fini et des bâtiments posés.
 
-  HERALIZ_DEPOT=<copie du dépôt> python jeu.py [--poses sorties/poses.json] [--terrain cache/plan.pkl] [--sortie sorties/jeu] [--sans-blocs]
+  python jeu.py [--poses sorties/poses.json] [--terrain cache/plan.pkl] [--sortie sorties/jeu] [--sans-blocs]
 
 Entrées : plan.py (zones, lieux, hameaux), cache/plan.pkl (terrain retouché et poses, écrit par « assembler.py plan » ; à défaut terrain/terrain.npz),
 sorties/poses.json (conteneurs et notes des bâtiments), routes/reseau.json (gares, voie du train), donnees/ (noms des conteneurs) et, dans le dépôt, les réglages actuels à reprendre.
@@ -9,6 +9,7 @@ Sorties, dans sorties/jeu/ :
   depot/…                                                 fichiers du dépôt, au même chemin (à copier tels quels le jour de la bascule)
   propositions/…                                          prêt, mais à décider d'abord
   controle.txt, apercu.jpg                                chiffres, défauts trouvés et carte de contrôle
+Le dépôt est trouvé tout seul (dossier parent) ; sinon : HERALIZ_DEPOT=<copie du dépôt>.
 Relancer après chaque « assembler.py plan » : tout est recalculé, même résultat pour les mêmes entrées. Les points posés sont contrôlés dans les vrais blocs
 (assembler.zone) sauf avec --sans-blocs.
 """
@@ -31,7 +32,7 @@ sys.path[:0] = [str(ICI), str(ICI / "terrain"), str(ICI / "routes")]
 import plan as PLAN  # noqa: E402
 
 DEMI, COTE = 2048, 4096
-DEPOT = Path(os.environ.get("HERALIZ_DEPOT", ICI.parent))
+DEPOT = Path(os.environ.get("HERALIZ_DEPOT") or next((q for q in ICI.parents if (q / "serveur/config/heralisz_clans/zones.json").exists()), ICI.parent.parent))
 f32 = np.float32
 NEIGE = (10, 11)                                   # biomes du froid (snowy_plains, snowy_beach), terrain/matieres.py
 VERSION = "ile_24dec"                              # nom du lot de commandes
@@ -49,6 +50,8 @@ ARRIVEES = 24
 VALEUR_NEUVES = {"vertigny": 3}                    # territoires qui n'existaient pas : leur valeur (villes 2, prison 4, militaire 5)
 BORDURE = 4500
 MARGE_RADIATION = 26
+# zones à effets de l'ancienne carte (data/heraliz_zones.json) : noms, intensités et largeurs de bord gardés
+EFFETS = {"radiation": {"nom": "Zone irradiée de Radio", "intensite": 1.0, "bord": 30}, "froid": {"nom": "Île arctique", "intensite": 1.0, "bord": 40}}
 # « de », « du », « de la »… de chaque lieu, pour les noms ; None : jamais cité (les deux bunkers ne doivent pas être montrés sur la carte, demande du propriétaire du 17/11)
 DE = {"tcherno": "de Bellerive", "port": "de Port-Margot", "valmont": "de Valmont", "marbois": "de Marbois", "belcourt": "de Belcourt", "clairval": "de Clairval",
       "vertigny": "de Vertigny", "gaz": "de Gaz", "mirage": "de Mirage", "aerodrome": "de l'Aérodrome", "base_sentinelle": "de la Base Sentinelle", "silo": "du Silo",
@@ -339,10 +342,9 @@ def dans(poly, x, z):
     return ded, np.sqrt(best)
 
 
-def zones_a_effets(I, anciennes):
-    """Radiation autour de Radio et froid sur l'île arctique : même genre, même intensité, même largeur de bord que le fichier actuel, contours neufs."""
-    pas = 4
-    reg = {z["genre"]: z for z in anciennes["zones"]}
+def zones_a_effets(I):
+    """Radiation autour de Radio et froid sur l'île arctique : même genre, même intensité, même largeur de bord que l'ancienne carte (EFFETS), contours neufs."""
+    pas, reg = 4, EFFETS
     # radiation : tout ce qui est bâti dans la zone, agrandi, arrondi ; jamais plus loin que le rayon du lieu (la gare et la route restent propres)
     q = PLAN.ZONE["radio"]
     zz, xx = np.mgrid[0:COTE // pas, 0:COTE // pas]
@@ -946,8 +948,7 @@ def main():
     for k, v in pack.items():
         l = ",\n".join("  " + json.dumps(c, ensure_ascii=False) for c in v["conteneurs"])
         ecrire(d / "data/heraliz_loot/zones" / (k + ".json"), '{\n "nom": %s,\n "actifs": %s,\n "conteneurs": [\n%s\n ]\n}\n' % (json.dumps(v["nom"], ensure_ascii=False), v["actifs"], l))
-    anciennes = json.loads((ICI / "donnees/zones_a_effets_anciennes.json").read_text(encoding="utf-8"))
-    effets = zones_a_effets(I, anciennes)
+    effets = zones_a_effets(I)
     ecrire(S / "data/heraliz_zones.json", json.dumps({"zones": effets}, ensure_ascii=False, indent=1) + "\n")
     ecrire(S / "propositions/nappe_de_gaz.json", json.dumps(nappe_de_gaz(I), ensure_ascii=False, indent=1) + "\n")
     radio, froid = effets[0]["points"], effets[1]["points"]

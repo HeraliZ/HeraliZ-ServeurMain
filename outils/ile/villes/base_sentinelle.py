@@ -121,8 +121,10 @@ def amenager(T, poses):
     T["h"][c][place], T["n"][c][place] = y, 0
     h[place] = y
     bord = place & ~nd.binary_erosion(place, iterations=1)
+    use = nd.gaussian_filter(al.normal(size=h.shape), 2.2)           # dalles usées par taches
+    use = place & (use < np.quantile(use[place], 0.06))
     for b, a in np.argwhere(place):
-        v.pose(int(a), y - base, int(b), "d:beton_banche" if bord[b, a] else "d:beton_piste" if (a + b) % 23 else "gravel")
+        v.pose(int(a), y - base, int(b), "d:beton_banche" if bord[b, a] else "gravel" if use[b, a] else "d:beton_piste")
     pris |= place
     g = y + 1 - base
     for x in (1030, 1036, 1042, 1048):                              # lignes d'alignement

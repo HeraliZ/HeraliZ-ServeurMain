@@ -388,6 +388,25 @@ def combles(v, y):
     a[a == 1] = 0
 
 
+def boucher(v, e="sand"):
+    """Remplit les recoins où l'on tiendrait debout mais où l'on ne peut pas aller."""
+    for _ in range(3):
+        v.controler(False)
+        A = v.a
+        dur = np.zeros(len(B.NOMS), bool)
+        for i in np.unique(A):
+            if i > 1:
+                dur[i] = B.DEFS[B.base(int(i))]["dur"]
+        sol = np.zeros(A.shape, bool)
+        sol[1:] = dur[A[:-1]]
+        t = (A == 1) & sol & ~v.vu
+        t[:-1] &= (A[1:] == 1)
+        if not t.any():
+            return
+        for y, z, x in np.argwhere(t):
+            v.pose(int(x), int(y) - v.cave, int(z), e)
+
+
 def fondations(v, e="cobblestone", bas=None):
     """Prolonge vers le bas les murs et la dalle posés à y = 0."""
     bas = -v.cave if bas is None else bas

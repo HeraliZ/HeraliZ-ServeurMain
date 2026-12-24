@@ -83,8 +83,10 @@ def voute(C, x0, z0, x1, z1, mur, haut, mat, axe="x", y0=0):
 
 def pieds(v, cases, y=-1):
     """Pieds d'acier jusqu'au sable, semelles jaunes."""
-    for x, z in cases:
+    for k, (x, z) in enumerate(cases):
         v.boite(x, FOND - 2, z, x, y, z, SOMBRE)
+        if k % 2 == 0:
+            v.pose(x, -3, z, "sea_lantern")                                # feu de pied : éclaire le sable et le dessous des modules
         for a, b in VEC.values():
             if v.dedans(x + a, FOND + 1, z + b) and v.lire(x + a, FOND + 1, z + b) == 0:
                 v.pose(x + a, FOND + 1, z + b, JAUNE)
@@ -304,6 +306,7 @@ def hub(v):
         M(x, 1, z, "comptoir_accueil", f) if (x, z) != (58, 44) else K(x, 1, z, "t3_comptoir_accueil", f)
     M(58, 1, 43, "chaise_bureau", "south"); M(46, 1, 43, "siege_gare", "south"); M(46, 1, 57, "siege_gare", "north"); M(59, 1, 56, "plante_morte", "west"); M(44, 1, 45, "plante_renversee", "east")
     M(48, 1, 58, "papiers_au_sol", "south"); K(58, 1, 56, "t4_caisse_radio", "west"); M(57, 1, 57, "caisse_materiel_polaire", "north"); M(46, 1, 55, "fauteuil_renverse", "south")
+    M(44, 1, 54, "table_metal", "east"); M(44, 2, 54, "radio_militaire", "east"); M(46, 1, 45, "poubelle_bureau", "south"); M(57, 1, 46, "papiers_au_sol", "south")
     lampes(v, [(46, 6, 44), (58, 6, 56), (46, 6, 56), (58, 6, 44)])
 
 
@@ -326,7 +329,8 @@ def labo(v):
     for x, z in ((45, 16), (48, 19)):
         v.pose(x, 2, z, "d:microscope_labo[facing=south]") if v.libre(x, 2, z) else None
     ranger(v, (41, 1, 13, 46, 31), ["t5_etagere_labo", "t6_etagere_labo_penchee", "etagere_labo", "soins5_armoire_pharmacie", "t5_classeur_ouvert", "t6_frigo_labo"]); ranger(v, (42, 1, 24, 48, 30), ["t5_etagere_labo_tombee"], milieu=True)
-    M(50, 1, 24, "papiers_au_sol", "south"); M(51, 1, 18, "chariot_repas", "south")
+    M(50, 1, 24, "papiers_au_sol", "south"); M(51, 1, 18, "chariot_repas", "south"); M(53, 2, 17, "tableau_blanc", "west"); M(51, 1, 14, "bureau_travail", "south"); M(51, 1, 13, "chaise_bureau", "south") if v.libre(51, 1, 13) else None
+    ranger(v, (41, 1, 13, 53, 26), ["etagere_labo", "refrigerateur", "poubelle_bureau", "photocopieur"]); ranger(v, (55, 1, 13, 63, 26), ["moniteur_medical", "armoire_electrique", "etagere_labo"])
     for x, z, c in ((57, 14, "false"), (59, 14, "false"), (61, 14, "true"), (57, 25, "false"), (59, 25, "true"), (61, 25, "false")):   # cuves
         v.pose(x, 1, z, "d:cuve_specimen[cassee=%s,facing=%s]" % (c, "south" if z == 14 else "north"))
     v.pose(61, 1, 16, "d:flaque_toxique"); v.pose(59, 1, 23, "d:flaque_toxique")
@@ -368,7 +372,8 @@ def bassin(v):
     ranger(v, (74, 1, 57, 86, 63), ["t4_casier_militaire_ouvert", "casier_militaire", "t3_tenue_feu"]); M(82, 1, 60, "banc_eglise", "south"); M(79, 1, 60, "banc_eglise", "south")
     ranger(v, (74, 1, 37, 100, 43), ["t4_etabli_outils", "t3_etagere_atelier", "t4_etagere_atelier_penchee", "etabli_outils", "moteur_diesel", "pompe_industrielle", "pompe_industrielle"]); ranger(v, (76, 1, 38, 98, 43), ["t3_etagere_atelier_tombee"], milieu=True)
     ranger(v, (94, 1, 56, 103, 63), ["t5_caisse_pieces_blinde", "caisse_materiel_polaire", "t4_caisse_genie"]); M(101, 1, 50, "treuil_cable", "west"); M(101, 1, 47, "touret_cable", "west")
-    M(76, 1, 47, "pupitre_commande", "west"); M(75, 1, 47, "chaise_bureau", "east")
+    M(76, 1, 47, "pupitre_commande", "west"); M(75, 1, 47, "chaise_bureau", "east"); M(99, 1, 60, "caisse_materiel_polaire", "north"); M(98, 1, 60, "caisse_materiel_polaire", "north"); M(98, 2, 60, "caisse_materiel_polaire", "north")
+    M(86, 1, 60, "table_metal", "north"); M(87, 1, 60, "table_metal", "north"); M(87, 2, 60, "projecteur", "north", pose="sol"); M(90, 1, 61, "touret_cable", "north"); M(94, 1, 41, "tas_fer", taille="moyen"); M(76, 1, 54, "treuil_cable", "west")
     for x, y, z, e in ((100, 1, 40, "orange_wool"), (101, 1, 40, "iron_block"), (101, 2, 40, "orange_wool"), (100, 1, 41, "terracotta"), (102, 1, 59, "orange_wool")):
         v.pose(x, y, z, e) if v.libre(x, y, z) else None
     # vers le dôme crevé, au nord : condamné
@@ -429,6 +434,7 @@ def controle(v):
     for x, z, k in ((9, 43, ""), (11, 48, ""), (11, 52, "_renversee"), (9, 57, "")):
         M(x, 1, z, "chaise_bureau" + k, "west")
     M(14, 1, 50, "table_tactique", "south"); M(14, 1, 49, "chaise_bureau", "south"); M(19, 2, 44, "ecran_mural", "west"); M(19, 2, 56, "ecran_mural_casse", "west"); K(19, 1, 47, "t4_bureau_metal", "west") if v.libre(19, 1, 47) and v.libre(19, 1, 46) else None
+    M(16, 1, 44, "bureau_metal", "south"); M(16, 1, 43, "chaise_bureau", "south"); M(16, 1, 56, "bureau_metal", "north"); M(15, 1, 57, "chaise_bureau_renversee", "north"); ranger(v, (7, 1, 41, 19, 59), ["fontaine_eau", "plante_morte", "poubelle_bureau", "baie_serveurs"])
     M(12, 1, 41, "console_radar", "south"); M(13, 1, 46, "papiers_au_sol", "south"); M(12, 1, 55, "cables_au_sol", "south")
     # serveurs : deux rangées, une baie au sol
     for x, n in ((21, "baie_serveurs"), (22, "t5_baie_serveurs_ouverte"), (23, "baie_serveurs"), (24, "baie_serveurs_eteinte"), (26, "baie_serveurs"), (27, "baie_serveurs"), (28, "t6_baie_serveurs_ouverte")):
@@ -452,6 +458,9 @@ def chambre_forte(v):
     porte_a_carte(v, 18, 1, 25, "water_door", "south")
     M(12, 1, 28, "table_metal", "north"); M(13, 1, 28, "chaise_metal", "west"); K(10, 1, 26, "t4_casier_militaire", "south"); M(9, 1, 28, "ratelier_vide", "east"); M(23, 1, 27, "sacs_sable", "south"); M(24, 1, 27, "sacs_sable", "south"); M(22, 1, 27, "sacs_sable", "south"); K(26, 1, 28, "t4_gilets_pare_balles", "west")
     ranger(v, (9, 1, 15, 27, 24), ["t5_etagere_labo", "t6_etagere_labo_penchee", "t5_etagere_militaire", "t5_etagere_militaire_penchee", "t5_armoire_armes", "t6_terminal_biometrique", "munitions5_casier_militaire_ouvert"])
+    for x, n in ((12, "etagere_labo"), (14, "etagere_labo_penchee"), (22, "etagere_militaire"), (24, "etagere_militaire")):      # rayonnages en travées, des caisses au milieu
+        M(x, 1, 20, n, "south")
+    M(20, 1, 16, "caisse_materiel_polaire", "south"); M(21, 1, 16, "caisse_materiel_polaire", "south"); M(20, 2, 16, "caisse_materiel_polaire", "south")
     ranger(v, (10, 1, 16, 26, 23), ["t5_etagere_militaire_tombee", "t6_table_tactique", "t6_caisse_prototype"], milieu=True); M(20, 1, 21, "papiers_au_sol", "south") if v.libre(20, 1, 21) else None
     lampes(v, [(13, 4, 19), (23, 4, 19), (18, 4, 27)])
     salle(v, "Chambre forte du labo", (9, 1, 15, 27, 4, 24))
@@ -518,6 +527,10 @@ def labo_sous_marin(v, alea, o):
         eclairer(v, (a0, 1, c - 1, a1, 3, c + 1) if axe == "x" else (c - 1, 1, a0, c + 1, 3, a1), "d:lampe_urgence", 4, 2, mer=EAU, reste=3)
     pieds(v, [(x, z) for x in (43, 52, 61) for z in (15, 29)] + [(x, z) for x in (75, 88, 101) for z in (39, 61)] + [(x, z) for x in (41, 52, 63) for z in (73, 87)] + [(x, z) for x in (9, 27) for z in (43, 57)]
           + [(x, z) for x in (11, 25) for z in (17, 27)] + [(HX + a, HZ + b) for a in (-6, 6) for b in (-6, 6)] + [(84 + a, 80 + b) for a in (-4, 4) for b in (-3, 3)] + [(90 + a, 18 + b) for a in (-6, 6) for b in (-5, 5)] + [(68, 22), (77, 22), (36, 50), (67, 50), (34, 80), (72, 80), (52, 65), (18, 35), (18, 65), (93, 80), (84, 70)])
+    for x, y, z in ((40, 4, 12), (64, 4, 12), (72, 5, 36), (104, 5, 36), (72, 5, 64), (104, 5, 64), (38, 7, 70), (66, 7, 70), (38, 7, 90), (66, 7, 90), (6, 4, 40), (6, 4, 60), (6, 4, 90), (30, 4, 90), (6, 4, 70), (8, 4, 14), (28, 4, 14), (8, 4, 30),
+                    (HX - 4, 14, HZ), (HX + 4, 20, HZ), (HX, 26, HZ - 4), (HX, 32, HZ + 4)):
+        if v.lire(x, y, z) > 1:
+            v.pose(x, y, z, "sea_lantern")                                 # feux de coque : on trouve le labo dans le noir
     v.entree(HX + 9, HZ + 10, "south", y=PONTON + 1)
     v.notes["sol"] = "eau"
     mouiller(v, EAU)

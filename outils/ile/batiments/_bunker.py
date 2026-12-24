@@ -281,6 +281,7 @@ def vitre(v, x0, z0, x1, z1, y0, y1, bloc="glass_pane"):
 
 # ------------------------------------------------------------------------------------------------ colline en couches fines, boisée
 _FORMES = {}
+_RAYONS = {}                                                                     # rayon de couronne de chaque forme (même règle d'écart que toute l'île)
 
 
 def formes():
@@ -307,6 +308,7 @@ def formes():
                     if d3:
                         a[a[:, 4] == 1, 4] = 0
                     _FORMES.setdefault(k, []).append(a)
+                    _RAYONS[id(a)] = float(F["ray"][i])
     except Exception as e:  # noqa: BLE001
         print("[bunker] vegetation.py indisponible (%s) : arbres en blocs" % e)
         _FORMES.clear()
@@ -386,12 +388,15 @@ def planter(v, alea, dessus, permis, essences, espace=4.6, sousbois=0.05, rocher
     serre = bruit(alea, dessus.shape, 13)
     for z, x in pts:
         e = espace * (1.0 + 0.35 * serre[z, x])
-        if any((z - a) ** 2 + (x - b) ** 2 < e * e for a, b in pris[-400:]):
+        if any((z - a) ** 2 + (x - b) ** 2 < e * e for a, b, _ in pris):
             continue
         f = F[noms[int(alea.choice(len(noms), p=poids))]]
         k = int(np.clip(alea.normal(len(f) * 0.52, len(f) * 0.26), 0, len(f) - 1))
+        c = min(_RAYONS.get(id(f[k]), espace * 0.6), 5.5)
+        if any((z - a) ** 2 + (x - b) ** 2 < (0.72 * (c + q)) ** 2 for a, b, q in pris):
+            continue
         if _poser_forme(v, f[k], int(x), int(z), dessus):
-            pris.append((z, x))
+            pris.append((z, x, c))
             n += 1
     for z, x in pts:
         r = alea.random()

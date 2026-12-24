@@ -381,7 +381,8 @@ def vertigny_parking(v, alea, o):
     for x in (10, 16, 32, 38):
         for z in (12, 27):
             v.boite(x, 1, z, x, toit - 1, z, BET)
-    for y in ys[1:] + [toit]:                                        # marquage des places
+    v.boite(5, 0, 6, 42, 0, 33, SOL)
+    for y in ys + [toit]:                                            # marquage des places
         for x in range(8, 41, 4):
             for z in (6, 7, 8, 31, 32, 33):
                 v.pose(x, y, z, "d:marquage_blanc")
@@ -404,8 +405,8 @@ def vertigny_parking(v, alea, o):
         for z in range(z0, z0 + 5):
             v.pose(19 if est else 28, y1 + 1, z, BET)
     cage(v, 39, 7, ys + [toit], "north", 1, BET, porte="acacia_door")
-    for x, y, z, n, f in ((10, 0, 9, "voiture_civile_5_bleue", "south"), (30, 0, 30, "voiture_civile_1_rouge", "north"), (38, 0, 30, "camionnette_verte", "north"), (14, 4, 30, "voiture_civile_1_jaune", "north"), (26, 4, 9, "voiture_civile_5_rouge", "south"),
-                          (34, 12, 9, "voiture_civile_1_verte", "south"), (18, 12, 30, "voiture_civile_5_jaune", "north"), (30, 16, 30, "voiture_civile_1_orange", "north"), (14, 20, 9, "bus_bleu", "south"), (38, 24, 30, "voiture_civile_5_bleue", "north"),
+    for x, y, z, n, f in ((13, 0, 9, "voiture_civile_5_bleue", "south"), (30, 0, 30, "voiture_civile_1_rouge", "north"), (35, 0, 30, "camionnette_verte", "north"), (14, 4, 30, "voiture_civile_1_jaune", "north"), (26, 4, 9, "voiture_civile_5_rouge", "south"),
+                          (34, 12, 9, "voiture_civile_1_verte", "south"), (21, 12, 30, "voiture_civile_5_jaune", "north"), (30, 16, 30, "voiture_civile_1_orange", "north"), (14, 20, 9, "bus_bleu", "south"), (38, 24, 30, "voiture_civile_5_bleue", "north"),
                           (14, 24, 30, "pick_up", "north")):
         voiture(v, x, y + 1, z, n, f, 0.5 if y > 12 else 0.2)
     # caisse et barrières à l'entrée
