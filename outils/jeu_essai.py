@@ -16,7 +16,8 @@ Réglages d'un script, dans son champ « options » (tous facultatifs) : {"monde
 et le serveur (étape « reseau » du script, Relais) ; {"difficulte": "easy"} monstres permits (sinon le serveur démarre en paisible
 et refuse tout zombie, même posé par /summon) ; {"taille": "640x360"} fenêtre du jeu ; {"vue": 6} distance de vue ;
 {"reglages": {"heralisz_tactical-server.toml": {"places_vues": "false"}}} valeurs changées dans defaultconfigs/ ou config/ de
-CE serveur d'essai (comparer avant / après) ; {"carte": "carte-ile"} nouvelle carte (Release choisie par jeu_essai.yml) ; {"comme": "ci_tirs.json"} étapes et réglages repris d'un autre script ;
+CE serveur d'essai (comparer avant / après) ; {"carte": "carte-ile"} nouvelle carte (Release choisie par jeu_essai.yml) ; {"monde": "plat", "carte_locale":
+"outils/capture/parcelles/foret.zip"} petit monde d'essai du dépôt, monde plat autour ; {"comme": "ci_tirs.json"} étapes et réglages repris d'un autre script ;
 {"textures": ["A_feuillages"]} et {"textures_bases": "maquettes/.../assets"} textures proposées, mises dans la copie d'essai du
 mod (vues avant / après) ; {"modeles": "maquettes/.../assets"} (ou une liste) pareil pour plusieurs mods, un sous-dossier par mod ;
 {"configs": {"heraliz_loot-client.toml": "[rendu]\\n..."}} réglages du joueur, écrits dans config/ de son jeu ;
@@ -283,7 +284,9 @@ def preparer_serveur(d, carte, options):
             raise SystemExit("[jeu] module banc pas fabriqué : python outils/construire.py banc")
         shutil.copy2(jars[-1], d / "mods" / jars[-1].name)
         comptes += ["hzbot%03d" % i for i in range(1, 31)]
-    if carte and not plat:
+    if options.get("carte_locale"):      # petit monde d'essai du dépôt (monde plat autour) : outils/capture/parcelles/<nom>.zip
+        carte = RACINE / options["carte_locale"]
+    if carte and (not plat or options.get("carte_locale")):
         n = 0
         with zipfile.ZipFile(carte) as z:
             for i in z.infolist():

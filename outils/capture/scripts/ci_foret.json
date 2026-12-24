@@ -1,0 +1,511 @@
+{
+ "_lisez_moi": [
+  "Même forêt (640 arbres) en blocs puis en arbres modelés, et un champ vide : durée des images dans la même partie. Monde d'essai : outils/capture/parcelles/foret.zip."
+ ],
+ "options": {
+  "monde": "plat",
+  "carte_locale": "outils/capture/parcelles/foret.zip",
+  "vue": 8,
+  "largeur": 1600
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 96.5 -58.4 96.5 40 -4"
+  },
+  {
+   "attendre": 300
+  },
+  {
+   "regard": [
+    40,
+    -4
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "blocs_dedans_1",
+   "secondes": 8
+  },
+  {
+   "capture": "blocs_dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 96.5 -58.4 96.5 200 -4"
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "regard": [
+    200,
+    -4
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "blocs_dedans2_1",
+   "secondes": 8
+  },
+  {
+   "capture": "blocs_dedans2"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 96.5 -58.4 206.5 180 -3"
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "regard": [
+    180,
+    -3
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "blocs_lisiere_1",
+   "secondes": 8
+  },
+  {
+   "capture": "blocs_lisiere"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 96.5 -30 156.5 150 24"
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "regard": [
+    150,
+    24
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "blocs_dessus_1",
+   "secondes": 8
+  },
+  {
+   "capture": "blocs_dessus"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 416.5 -58.4 96.5 40 -4"
+  },
+  {
+   "attendre": 300
+  },
+  {
+   "regard": [
+    40,
+    -4
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "modeles_dedans_1",
+   "secondes": 8
+  },
+  {
+   "capture": "modeles_dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 416.5 -58.4 96.5 200 -4"
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "regard": [
+    200,
+    -4
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "modeles_dedans2_1",
+   "secondes": 8
+  },
+  {
+   "capture": "modeles_dedans2"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 416.5 -58.4 206.5 180 -3"
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "regard": [
+    180,
+    -3
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "modeles_lisiere_1",
+   "secondes": 8
+  },
+  {
+   "capture": "modeles_lisiere"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 416.5 -30 156.5 150 24"
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "regard": [
+    150,
+    24
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "modeles_dessus_1",
+   "secondes": 8
+  },
+  {
+   "capture": "modeles_dessus"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 96.5 -58.4 420.5 40 -4"
+  },
+  {
+   "attendre": 300
+  },
+  {
+   "regard": [
+    40,
+    -4
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "vide_dedans_1",
+   "secondes": 8
+  },
+  {
+   "capture": "vide_dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 96.5 -30 480.5 150 24"
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "regard": [
+    150,
+    24
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "vide_dessus_1",
+   "secondes": 8
+  },
+  {
+   "capture": "vide_dessus"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 96.5 -58.4 96.5 40 -4"
+  },
+  {
+   "attendre": 300
+  },
+  {
+   "regard": [
+    40,
+    -4
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "blocs_dedans_2",
+   "secondes": 8
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 96.5 -58.4 96.5 200 -4"
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "regard": [
+    200,
+    -4
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "blocs_dedans2_2",
+   "secondes": 8
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 96.5 -58.4 206.5 180 -3"
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "regard": [
+    180,
+    -3
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "blocs_lisiere_2",
+   "secondes": 8
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 96.5 -30 156.5 150 24"
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "regard": [
+    150,
+    24
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "blocs_dessus_2",
+   "secondes": 8
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 416.5 -58.4 96.5 40 -4"
+  },
+  {
+   "attendre": 300
+  },
+  {
+   "regard": [
+    40,
+    -4
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "modeles_dedans_2",
+   "secondes": 8
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 416.5 -58.4 96.5 200 -4"
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "regard": [
+    200,
+    -4
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "modeles_dedans2_2",
+   "secondes": 8
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 416.5 -58.4 206.5 180 -3"
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "regard": [
+    180,
+    -3
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "modeles_lisiere_2",
+   "secondes": 8
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 416.5 -30 156.5 150 24"
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "regard": [
+    150,
+    24
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "modeles_dessus_2",
+   "secondes": 8
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 96.5 -58.4 420.5 40 -4"
+  },
+  {
+   "attendre": 300
+  },
+  {
+   "regard": [
+    40,
+    -4
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "vide_dedans_2",
+   "secondes": 8
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 96.5 -30 480.5 150 24"
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "regard": [
+    150,
+    24
+   ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "vide_dessus_2",
+   "secondes": 8
+  },
+  {
+   "fin": true
+  }
+ ]
+}
