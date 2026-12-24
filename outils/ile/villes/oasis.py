@@ -150,7 +150,7 @@ def amenager(T, poses):
     pieds = []
     for x, z, ht, c, s in ((1089, 625, 9, None, "east"), (1094, 624, 14, "leger", "west"), (1097, 628, 13, "fort", "south"), (1099, 630, 10, "leger", "east"),
                            (1070, 653, 13, "leger", "north"), (1074, 656, 9, None, "north"), (1081, 653, 11, "fort", "north"), (1041, 640, 12, "fort", "east"), (1036, 643, 9, None, "east"),
-                           (1033, 628, 10, "leger", "east"), (1033, 614, 13, None, "north"), (1052, 669, 10, "leger", "west"), (1105, 603, 11, "leger", "west"), (1003, 657, 8, "leger", "north")):
+                           (1033, 628, 10, "leger", "east"), (1037, 603, 13, None, "north"), (1052, 669, 10, "leger", "west"), (1105, 603, 11, "leger", "west"), (1003, 657, 8, "leger", "north")):
         for a, b in ((0, 0), (1, 0), (0, 1), (-1, 0), (0, -1), (2, 0), (0, 2), (-2, 0), (0, -2)):
             if planter(x + a, z + b, palmier(hauteur=ht, courbe=c, sens=s, couronne=(x + z) % 3, tour=x % 4)):
                 pieds.append((x + a, z + b)); break

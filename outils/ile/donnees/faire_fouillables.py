@@ -45,7 +45,7 @@ for n, niv in (("caisse_scelles_ouverte", T(3, 4)), ("ratelier_pompier", T(2, 4)
     F[n] = niv
 # très grands objets : bloc principal AU MILIEU de l'emprise, au sol (les parties invisibles vont à 3 cases au plus), dessin entier rangé sous « <nom>_fouille ».
 # {nom: (niveaux, (rang de la case du milieu en largeur, en profondeur))}
-GRANDS = {"camion_militaire_abime": (["t4"], (1, 3)), "semi_remorque_couche_arriere": (["t2"], (1, 2)), "barque_peche": (["t2", "t3"], (1, 3)), "caravane_abandonnee": (["t1", "t2"], (1, 3))}
+GRANDS = {"camion_militaire_abime": (["t4"], (1, 3)), "semi_remorque_couche_arriere": (["t2"], (1, 2)), "barque_peche": (["t2", "t3"], (1, 3)), "barque_a_flot": (["t2", "t3"], (1, 3)), "caravane_abandonnee": (["t1", "t2"], (1, 3))}
 # noms déjà pris par d'anciens conteneurs (identifiants figés, autre taille) : nom du meuble neuf
 AUTRE_NOM = {"t1_etagere_garage": "t1_etagere_garage_double", "t1_bibliotheque": "t1_bibliotheque_haute", "t1_classeur_metal": "t1_classeur_metal_haut", "t1_table_chevet": "t1_table_chevet_lampe"}
 

@@ -441,7 +441,8 @@ class Blocs:
         for i in range(max(2, debut), len(b.NOMS)):
             n = b.base(i)
             c = n.split(":")[1]
-            d[i] = b.DEFS[n]["dur"] and not re.search(r"palme|palmier_coeur|palmier_jeune|_carpet|_sign|_button|torch|jonchee|papiers|tache_|toile_|guirlande|rail$", c)
+            # une couche de sol arrête les pieds : des programmes de bâtiments la disent « pas dure » pour leur propre contrôle de passage (warps du 24/12 posés dans l'herbe)
+            d[i] = c.startswith("couche_") or b.DEFS[n]["dur"] and not re.search(r"palme|palmier_coeur|palmier_jeune|_carpet|_sign|_button|torch|jonchee|papiers|tache_|toile_|guirlande|rail$", c)
         self.dur = d
 
     def carre(self, x, z, r):
@@ -454,6 +455,13 @@ class Blocs:
             self.vus[c] = (A, self.dur[A])
         return self.vus[c]
 
+    def porte(self, i):
+        """Ce bloc porte-t-il un joueur ? Sol en couches, bloc plein, dalle, marche ; jamais une échelle, un pneu ni un garde-corps."""
+        if i <= 1:
+            return False
+        n = self.b.base(int(i))
+        return bool(re.search(r":couche_|_slab$|_dalle$|_stairs$|_escalier$", n)) or self.b.DEFS[n]["plein"] and not n.endswith(":pneu")
+
     def vide(self, x, y, z):
         """La case est-elle vraiment vide (0 : jamais écrite, 1 : air, ou une herbe qui s'efface) ? Une touffe dans sa couche ne se remplace pas (drapeau de Vertigny refusé le 24/12)."""
         if self.a is None:
@@ -463,7 +471,7 @@ class Blocs:
 
     def appui(self, x, y, z):
         """Le bloc du dessous porte-t-il ? (une cour d'entrée de métro est creusée sous le niveau du terrain : drapeau de Vertigny refusé le 24/12)"""
-        return self.a is None or bool(self.carre(x, z, 3)[1][y + 63, 3, 3])
+        return self.a is None or self.porte(self.carre(x, z, 3)[0][y + 63, 3, 3])
 
     def degage(self, x, z, r, ecart=1.3, haut=40, part_ciel=0.94):
         """Un cercle dégagé autour de (x, z) : sol presque plat, sec, rien de solide au-dessus. Renvoie "" ou ce qui gêne."""
@@ -874,7 +882,7 @@ def warps_du_staff(I, B, drapeaux):
             for u, w in sorted(((u, w) for u in range(1, 18) for w in range(1, 18)), key=lambda c: (abs(math.hypot(c[0] - 9, c[1] - 9) - (3 if d else 0)), c)):
                 for k in sorted(range(y + 58, y + 71), key=lambda k: abs(k - y - 64)):
                     # un sol plein sous les pieds, au sec, et 3 x 3 cases libres sur 2 de haut ; faute de mieux (pente, plage) le sol peut monter d'un bloc tout autour
-                    if D[k - 1, w, u] and not D[k:k + 2, w, u].any() and not D[k + pente:k + 2 + pente, w - 1:w + 2, u - 1:u + 2].any() and A[k, w, u] != eau:
+                    if not D[k:k + 2, w, u].any() and not D[k + pente:k + 2 + pente, w - 1:w + 2, u - 1:u + 2].any() and A[k, w, u] != eau and B.porte(A[k - 1, w, u]):
                         place = (x - 9 + u, k - 64, z - 9 + w)
                         break
                 if place:

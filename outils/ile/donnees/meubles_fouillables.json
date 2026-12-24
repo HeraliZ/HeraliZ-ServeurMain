@@ -1527,6 +1527,14 @@
 "barque_peche_fouille",
 "t3"
 ],
+"t2_barque_a_flot": [
+"barque_a_flot_fouille",
+"t2"
+],
+"t3_barque_a_flot": [
+"barque_a_flot_fouille",
+"t3"
+],
 "t1_caravane_abandonnee": [
 "caravane_abandonnee_fouille",
 "t1"

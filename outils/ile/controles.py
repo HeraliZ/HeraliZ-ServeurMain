@@ -310,12 +310,12 @@ def points_du_lot(cm, monde, pts):
         ici, sous = bloc(x, k, z), bloc(x, k - 1, z)
         if quoi == "recycleur":
             mal = "" if "recycleur" in ici else "pas de recycleur (%s)" % ici
-        elif not plein(sous) and not bas(sous):
-            mal = "rien dessous (%s)" % sous
+        elif not plein(sous) and not bas(sous) or re.search("echelle|ladder|:pneu$|garde_corps|balustrade", sous):
+            mal = "rien de solide dessous (%s)" % sous
         elif quoi == "drapeau":
             haut = [bloc(x, k + h, z) for h in range(1, 6)]
             mal = "place prise (%s)" % ici if not re.search(r":(?:air|cave_air|grass|fern|dead_bush|tall_grass)$", ici) else "mât dans %s" % next(n for n in haut if plein(n)) if any(map(plein, haut)) else ""
-        elif plein(ici) or quoi == "coffre T7" and bas(ici):
+        elif plein(ici) or quoi in ("coffre T7", "warp") and bas(ici):    # posés au bas de la case : les pieds seraient dans le sol
             mal = "dans %s" % ici
         elif quoi != "coffre T7" and (plein(bloc(x, k + 1, z)) or ici == "minecraft:water"):
             mal = "tête dans %s" % bloc(x, k + 1, z) if ici != "minecraft:water" else "dans l'eau"

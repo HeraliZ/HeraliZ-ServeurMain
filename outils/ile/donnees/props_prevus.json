@@ -9309,5 +9309,24 @@
 "41"
 ]
 }
+},
+"heraliz_decors:barque_a_flot_fouille": {
+"taille": [
+1,
+1,
+1
+],
+"note": "(interne : dessin de la barque à flot à fouiller, ne pas poser ; posez le conteneur t2_barque_a_flot ou t3_barque_a_flot)",
+"qui": "exterieur",
+"vague": 11,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
 }
 }

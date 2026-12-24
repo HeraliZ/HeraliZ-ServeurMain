@@ -21,6 +21,8 @@ prend la place d'un bloc d'eau de surface posé sur le fond (un bloc de profonde
                                         (haut de 8 x troncons + 32 blocs environ). Collision : le milieu du tronc, 3 x 3 blocs ; l'écorce dessinée fait 5 blocs de diamètre.
     blocs("geant", 5, q)             -> cime couchée, 9 blocs vers facing, à coller au bout d'un tronc couché de 3 blocs de diamètre posé au sol (pied = bloc du bas, au milieu)
     blocs("geant", 6, q)             -> motte de racines, 5 x 5 x 2, racines vers facing, tronc couché derrière elle"""
+from pathlib import Path
+
 import numpy as np
 
 import blocs as B
@@ -162,6 +164,27 @@ _ORDRE = ("north", "east", "south", "west")
 ESPECES, FICHES = [], {}
 
 
+COUPURE = 50                                                             # Arbre.COUPURE : au-delà de tant de cases, leur numéro s'écrit en « dizaine » et « case »
+
+
+def _coupe():
+    """Le mod du dépôt coupe-t-il ainsi les grandes formes ? La carte s'écrit toujours comme le mod la lit (il a commencé le 24/12 après-midi)."""
+    for r in (Path(__file__).resolve().parents[-1 if len(Path(__file__).resolve().parents) < 4 else 3], Path("/home/user/HeraliZ-ServeurMain")):
+        f = r / "modules/monde/src/commun/java/fr/heraliz/decors/bloc/Arbre.java"
+        if f.exists():
+            return '"dizaine"' in f.read_text(encoding="utf8")
+    return True
+
+
+_COUPE = _coupe()
+
+
+def _etat(d, quart, k):
+    """État de la case k d'une fiche, tournée de quart quarts de tour."""
+    c = "case=%d,dizaine=%d" % (k % 10, k // 10) if _COUPE and len(d["cases"]) > COUPURE else "case=%d" % k
+    return "d:arbre_%s[facing=%s,%s]" % (d["nom"], _ORDRE[quart], c)
+
+
 def _tour(x, z, q):
     for _ in range(q % 4):
         x, z = -z, x
@@ -169,7 +192,11 @@ def _tour(x, z, q):
 
 
 for _d in _F:
-    B.DEFS["heraliz_decors:arbre_" + _d["nom"]] = {"p": {"facing": list(_ORDRE), "case": [str(i) for i in range(len(_d["cases"]))]}, "lum": 0, "plein": False, "opaque": False, "dur": True, "be": False}
+    _n = len(_d["cases"])
+    _p = {"facing": list(_ORDRE), "case": [str(i) for i in range(_n)]}
+    if _COUPE and _n > COUPURE:
+        _p.update(case=[str(i) for i in range(10)], dizaine=[str(i) for i in range((_n - 1) // 10 + 1)])
+    B.DEFS["heraliz_decors:arbre_" + _d["nom"]] = {"p": _p, "lum": 0, "plein": False, "opaque": False, "dur": True, "be": False}
     _d["tronc_blocs"] = [tuple(_d["cases"][i]) for i in _d["dur"]]
     if _d["espece"] not in FICHES:
         ESPECES.append(_d["espece"])
@@ -182,7 +209,7 @@ def blocs(espece, forme=0, quarts=0):
     o = []
     for k, (x, y, z) in enumerate(d["cases"]):
         x, z = _tour(x, z, q)
-        o.append((x, y, z, "d:arbre_%s[facing=%s,case=%d]" % (d["nom"], _ORDRE[q], k)))
+        o.append((x, y, z, _etat(d, q, k)))
     return o
 
 

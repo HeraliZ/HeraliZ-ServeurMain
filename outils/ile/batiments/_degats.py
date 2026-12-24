@@ -618,13 +618,15 @@ def mur_ouvert(v, x, y, z, face="south", largeur=4, hauteur=4, epaisseur=3, mati
                     break
     mat = matiere or _principale(pris)
     cube, marche, dalle = variantes(mat)
+    intacts = set()
     for p in sorted(ouverts):                                        # bords ébréchés
         for du, dk in ((1, 0), (-1, 0), (0, 1)):
             q = (p[0] + rx * du, p[1] + dk, p[2] + rz * du)
-            if q in ouverts or not v.dedans(*q) or g_de(v, *q) != "plein" or v.alea.random() > 0.3:
+            if q in ouverts or q in intacts or not v.dedans(*q) or g_de(v, *q) != "plein" or v.alea.random() > 0.3:
                 continue
             e = variantes(v.nom_de(*q))
             if not _pareil(v.nom_de(*q), e[2]):
+                intacts.add(q)
                 v.alea.random() if not dk else None                  # le tirage est gardé : la suite du bâtiment ne change pas
                 continue
             if dk:
