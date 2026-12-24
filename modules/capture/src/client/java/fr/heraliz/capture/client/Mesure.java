@@ -56,6 +56,15 @@ final class Mesure {
         for (int i = 0; i < nombre; i++) somme += DUREES[i];
         journal.accept(String.format(Locale.ROOT, "mesure %s : %.2f images/s, moyenne %.2f ms, mediane %.2f ms, 1 sur 20 au-dessus de %.2f ms, 1 sur 100 au-dessus de %.2f ms (%d images) ; %s ; %s",
             nom, 1000 * nombre / somme, somme / nombre, DUREES[nombre / 2], DUREES[Math.min(nombre - 1, nombre * 95 / 100)], DUREES[Math.min(nombre - 1, nombre * 99 / 100)], nombre,
-            Minecraft.getInstance().levelRenderer.getEntityStatistics(), Minecraft.getInstance().levelRenderer.getChunkStatistics()));
+            Minecraft.getInstance().levelRenderer.getEntityStatistics(), Minecraft.getInstance().levelRenderer.getChunkStatistics() + legers()));
+    }
+
+    /** Objets et arbres autour du joueur, avec leurs versions légères (noyau, par réflexion : absent d'un ancien noyau). */
+    private static String legers() {
+        try {
+            return " ; " + Class.forName("fr.heraliz.noyau.client.leger.Legers").getMethod("etat").invoke(null);
+        } catch (ReflectiveOperationException | LinkageError ex) {
+            return "";
+        }
     }
 }

@@ -49,7 +49,8 @@
       "minecraft:sand",
       "minecraft:red_sand",
       "minecraft:snow_block",
-      "minecraft:snow"
+      "minecraft:snow",
+      "#heraliz_decors:sols_naturels"
     ],
     "naturels": [
       "#minecraft:dirt",
@@ -81,7 +82,10 @@
       "minecraft:big_dripleaf",
       "minecraft:small_dripleaf",
       "minecraft:pointed_dripstone",
-      "minecraft:dripstone_block"
+      "minecraft:dripstone_block",
+      "minecraft:cobblestone",
+      "minecraft:mossy_cobblestone",
+      "#heraliz_decors:sols_naturels"
     ]
   }
 }

@@ -78,7 +78,7 @@
 	loin_du_spawn = 150
 	#Blocs sur lesquels un vehicule peut apparaitre (« #... » : une etiquette de blocs). Sous un toit ou
 	#sur un toit : jamais (le dessus de la colonne doit etre un de ces sols, a l'air libre).
-	sols = ["minecraft:grass_block", "minecraft:dirt", "minecraft:coarse_dirt", "minecraft:podzol", "minecraft:dirt_path", "minecraft:gravel", "minecraft:sand", "minecraft:red_sand", "minecraft:stone", "minecraft:andesite", "minecraft:snow_block", "minecraft:snow", "minecraft:mud", "minecraft:packed_mud", "minecraft:rooted_dirt"]
+	sols = ["minecraft:grass_block", "minecraft:dirt", "minecraft:coarse_dirt", "minecraft:podzol", "minecraft:dirt_path", "minecraft:gravel", "minecraft:sand", "minecraft:red_sand", "minecraft:stone", "minecraft:andesite", "minecraft:snow_block", "minecraft:snow", "minecraft:mud", "minecraft:packed_mud", "minecraft:rooted_dirt", "#heraliz_decors:sols_naturels"]
 	#Un vehicule apparu qui n'a plus ete vu charge depuis ce nombre de jours ne compte plus dans le
 	#maximum (il est peut-etre parti dans un coin ou personne ne va).
 	#Range: 1 ~ 60

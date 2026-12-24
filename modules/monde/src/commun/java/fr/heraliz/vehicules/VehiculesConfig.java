@@ -152,7 +152,7 @@ public final class VehiculesConfig {
                 .defineListAllowEmpty("sols", List.of("minecraft:grass_block", "minecraft:dirt", "minecraft:coarse_dirt",
                         "minecraft:podzol", "minecraft:dirt_path", "minecraft:gravel", "minecraft:sand", "minecraft:red_sand",
                         "minecraft:stone", "minecraft:andesite", "minecraft:snow_block", "minecraft:snow", "minecraft:mud",
-                        "minecraft:packed_mud", "minecraft:rooted_dirt"), o -> o instanceof String);
+                        "minecraft:packed_mud", "minecraft:rooted_dirt", "#heraliz_decors:sols_naturels"), o -> o instanceof String);
         APPARITION_OUBLI_JOURS = b.comment("Un vehicule apparu qui n'a plus ete vu charge depuis ce nombre de jours ne compte plus dans le",
                         "maximum (il est peut-etre parti dans un coin ou personne ne va).")
                 .defineInRange("oubli_jours", 3, 1, 60);

@@ -70,7 +70,7 @@ public final class Reglages {
     private static final List<String> SOLS = List.of("minecraft:grass_block", "minecraft:dirt", "minecraft:coarse_dirt",
             "minecraft:podzol", "minecraft:rooted_dirt", "minecraft:moss_block", "minecraft:stone", "minecraft:granite",
             "minecraft:diorite", "minecraft:andesite", "minecraft:tuff", "minecraft:calcite", "minecraft:sand",
-            "minecraft:red_sand", "minecraft:snow_block", "minecraft:snow");
+            "minecraft:red_sand", "minecraft:snow_block", "minecraft:snow", "#heraliz_decors:sols_naturels");
     /** Blocs naturels admis autour (en plus des sols) : terrain, végétation, arbres de la carte. */
     private static final List<String> NATURELS = List.of("#minecraft:dirt", "#minecraft:sand", "#minecraft:base_stone_overworld",
             "#minecraft:snow", "#minecraft:ice", "#minecraft:leaves", "#minecraft:logs", "#minecraft:flowers", "#minecraft:saplings",
@@ -78,7 +78,8 @@ public final class Reglages {
             "minecraft:moss_carpet", "minecraft:sweet_berry_bush", "minecraft:sugar_cane", "minecraft:cactus", "minecraft:bamboo",
             "minecraft:brown_mushroom", "minecraft:red_mushroom", "minecraft:lily_pad", "minecraft:pumpkin", "minecraft:melon",
             "minecraft:azalea", "minecraft:flowering_azalea", "minecraft:big_dripleaf", "minecraft:small_dripleaf",
-            "minecraft:pointed_dripstone", "minecraft:dripstone_block");
+            "minecraft:pointed_dripstone", "minecraft:dripstone_block", "minecraft:cobblestone", "minecraft:mossy_cobblestone",
+            "#heraliz_decors:sols_naturels");
 
     /**
      * Barème d'une sorte de ressource. Matière : entre {@code matiereMin} et {@code matiereMax}, tirée au premier coup

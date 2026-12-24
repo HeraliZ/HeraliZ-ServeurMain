@@ -245,6 +245,9 @@ public final class PlanController {
         PieceKey tuto = fr.heraliz.crac.bases.TutoClient.vise(kind, aim.eye(), aim.look());
         if (tuto != null) {
             key = tuto;
+        } else if (key != null && aim.piece() == null) {
+            // 24/12 (nouvelle île) : visée sur une pente, la fondation monte juste assez pour ne pas être gênée par le terrain
+            key = PlacementRules.surLaPente(ClientMirror.view(), new LevelEnv(mc.level), key, 2);
         }
         if (key == null) {
             status = new Status(Severity.HINT, Component.translatable(hint(kind)), false);

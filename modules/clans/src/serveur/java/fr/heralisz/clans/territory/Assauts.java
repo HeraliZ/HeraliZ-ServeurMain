@@ -395,6 +395,8 @@ public final class Assauts {
             if (Math.abs(y - cible.getY()) > 8) continue;
             BlockPos pos = new BlockPos(x, y, z);
             if (!level.getFluidState(pos.below()).isEmpty() || !level.getFluidState(pos).isEmpty()) continue;
+            // 24/12 (nouvelle île) : pas perché sur un tronc de palmier ou un poteau (la carte des hauteurs les prend pour du sol)
+            if (!fr.heraliz.noyau.api.Sols.assezLarge(level.getBlockState(pos.below()).getCollisionShape(level, pos.below()))) continue;
             Entity en = type.create(level);
             if (!(en instanceof Mob m)) return false;
             m.moveTo(x + 0.5, y, z + 0.5, alea.nextFloat() * 360f, 0);

@@ -63,7 +63,8 @@ public final class DepartConfig {
                 .defineListAllowEmpty(List.of("sols"), () -> List.of("#minecraft:dirt", "#minecraft:sand", "#minecraft:base_stone_overworld",
                         "minecraft:gravel", "minecraft:dirt_path", "minecraft:snow_block", "minecraft:snow", "minecraft:packed_mud",
                         "#minecraft:terracotta", "heraliz_decors:sable_tasse", "heralisz_utils:sable_desert",
-                        "heralisz_utils:sable_desert_ombre", "heraliz_decors:dallage_sable"), o -> o instanceof String);
+                        "heralisz_utils:sable_desert_ombre", "heraliz_decors:dallage_sable", "#heraliz_decors:sols_naturels"),
+                        o -> o instanceof String);
         b.pop();
         b.comment("Monde du spawn (heralisz:spawn).").push("spawn");
         MONSTRES = b.comment("Monstres permis dans le monde du spawn (false : tout monstre qui y entre est retiré).")

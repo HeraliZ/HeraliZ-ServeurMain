@@ -11,9 +11,11 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Pose;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import org.slf4j.Logger;
 
@@ -159,8 +161,16 @@ final class SortieSalles {
          int y = y0 + dy;
          if (y <= l.getMinBuildHeight() || y >= l.getMaxBuildHeight() - 2) continue;
          BlockPos pieds = BlockPos.containing(x, y, z), dessous = pieds.below();
-         if (!l.getBlockState(dessous).isFaceSturdy(l, dessous, Direction.UP)) continue;
          Vec3 v = new Vec3(x, y, z);
+         BlockState sol = l.getBlockState(dessous);
+         VoxelShape forme = sol.getCollisionShape(l, dessous);
+         if (!sol.isFaceSturdy(l, dessous, Direction.UP) || !forme.isEmpty() && forme.max(Direction.Axis.Y) < 1.0) {
+            // 24/12 (nouvelle île) : une couche de sol (pente devant la salle) ou une dalle porte aussi, à sa vraie hauteur
+            if (forme.isEmpty()) continue;
+            AABB b = forme.bounds();
+            if (b.minX > 0.01 || b.minZ > 0.01 || b.maxX < 0.99 || b.maxZ < 0.99 || b.minY > 0.01 || b.maxY > 1.0) continue;
+            v = new Vec3(x, y - 1 + b.maxY, z);
+         }
          AABB bb = p.getDimensions(Pose.STANDING).makeBoundingBox(v);
          if (!l.noCollision(p, bb) || l.containsAnyLiquid(bb.inflate(0.1)) || !l.getWorldBorder().isWithinBounds(bb)) continue;
          if (m.salleA(x, y, z) != null || m.salleA(x, y + 1.0, z) != null) continue;

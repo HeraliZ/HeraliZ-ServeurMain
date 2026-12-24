@@ -29,6 +29,14 @@
     "minecraft:dirt_path",
     "minecraft:infested_stone",
     "minecraft:infested_deepslate",
-    "minecraft:bedrock"
+    "minecraft:bedrock",
+    {
+      "id": "#heraliz_decors:sols_naturels",
+      "required": false
+    },
+    {
+      "id": "#heraliz_decors:couches",
+      "required": false
+    }
   ]
 }

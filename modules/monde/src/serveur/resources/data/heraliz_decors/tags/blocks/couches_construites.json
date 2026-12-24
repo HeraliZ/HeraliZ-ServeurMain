@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "heraliz_decors:couche_asphalte", "required": false},
+    {"id": "heraliz_decors:couche_asphalte_use", "required": false},
+    {"id": "heraliz_decors:couche_trottoir", "required": false},
+    {"id": "heraliz_decors:couche_bordure", "required": false},
+    {"id": "heraliz_decors:couche_pave", "required": false},
+    {"id": "heraliz_decors:couche_beton", "required": false}
+  ]
+}

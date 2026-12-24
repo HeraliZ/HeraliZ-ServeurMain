@@ -176,7 +176,7 @@ public final class StructureIntegrity {
                 unknown++;
             }
             if (want.isEmpty()) {
-                StructureService.setBlockInternal(level, pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+                StructureService.setBlockInternal(level, pos, be.reste(), Block.UPDATE_ALL);   // air, ou sa couche de sol (24/12)
             } else {
                 if (!sameOccupants(want, be.occupants())) {
                     be.setOccupants(want);
@@ -267,7 +267,8 @@ public final class StructureIntegrity {
             }
         }
         for (BlockPos pos : orphans) {
-            StructureService.setBlockInternal(level, pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+            StructureService.setBlockInternal(level, pos, level.getBlockEntity(pos) instanceof StructureBlockEntity be ? be.reste()
+                : Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
         }
         return orphans.size();
     }

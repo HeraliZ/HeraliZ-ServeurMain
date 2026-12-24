@@ -645,7 +645,9 @@ public final class DepartServeur {
         if (!dessous.getFluidState().isEmpty() || !solPermis(dessous)) {
             return null;
         }
-        double py = y + Math.max(0.0, dessous.getCollisionShape(carte, pieds.below()).max(Direction.Axis.Y) - 1.0);
+        // 24/12 (nouvelle île) : pieds sur le vrai sol, au huitième de bloc près sur une pente (avant : jusqu'à 7/8 de bloc trop
+        // haut, et les couches les plus basses étaient refusées, « rien dessous »)
+        double py = fr.heraliz.noyau.api.Sols.dessus(carte, x, y, z);
         if (!pointLibre(carte, pour, x + 0.5, py, z + 0.5)) {
             return null;
         }
@@ -1032,7 +1034,8 @@ public final class DepartServeur {
         if (p != null) {
             sp.teleportTo(c, p.x(), p.y(), p.z(), p.lacet(), 0f);
         } else if (z != null) {
-            sp.teleportTo(c, z.x() + 0.5, c.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, z.x(), z.z()), z.z() + 0.5, sp.getYRot(), 0f);
+            int y = c.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, z.x(), z.z());
+            sp.teleportTo(c, z.x() + 0.5, fr.heraliz.noyau.api.Sols.dessus(c, z.x(), y, z.z()), z.z() + 0.5, sp.getYRot(), 0f);
         } else {
             src.sendFailure(t("inconnu", "Rien de ce nom : « %s » (/depart liste).", nom));
             return 0;

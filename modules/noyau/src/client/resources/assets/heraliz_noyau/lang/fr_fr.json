@@ -59,5 +59,9 @@
   "noyau.verre.sur_toi": "Sur toi",
   "noyau.verre.acces_rapide": "Accès rapide",
   "noyau.arrivee.tp_titre": "Téléportation",
-  "noyau.arrivee.tp_texte": "L'arrivée se charge : départ dans un instant (3 s au plus)."
+  "noyau.arrivee.tp_texte": "L'arrivée se charge : départ dans un instant (3 s au plus).",
+  "heraliz_noyau.legers.etat": "Versions légères : %1$s. Autour de toi : %2$s morceaux de carte en entier, %3$s légers, %4$s à l'horizon ; %5$s objets, %6$s faces au lieu de %7$s.",
+  "heraliz_noyau.legers.oui": "oui",
+  "heraliz_noyau.legers.non": "non",
+  "heraliz_noyau.legers.sans": "rien n'est dessiné"
 }

@@ -98,7 +98,7 @@ final class Guidage {
             if (!level.getBlockState(m).isAir() && level.getBlockState(m).isCollisionShapeFullBlock(level, m)) {
                 m.move(0, 1, 0);
                 if (level.getBlockState(m).isCollisionShapeFullBlock(level, m)) return Double.NaN;   // dans un mur
-                return by + dy + 1;
+                return fr.heraliz.noyau.api.Sols.dessus(level, bx, by + dy + 1, bz);   // et la couche de sol dessus (24/12)
             }
         }
         return Double.NaN;

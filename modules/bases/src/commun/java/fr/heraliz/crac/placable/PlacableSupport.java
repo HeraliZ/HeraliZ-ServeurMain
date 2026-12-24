@@ -62,8 +62,9 @@ public final class PlacableSupport {
             // HeraliZ (03/11) : sous toute la forme de l'objet
             return StructureBlock.solSousForme(level, pos, forme(level, pos, state)) == StructureBlock.SOL_OK;
         }
-        // a bed or sleeping bag is a mat on the floor: nothing stands on it
-        return under.isFaceSturdy(level, below, Direction.UP) || PlacableSet.contains(level, under.getBlock()) && !(under.getBlock() instanceof BedBlock);
+        // a bed or sleeping bag is a mat on the floor: nothing stands on it. HeraliZ (24/12, nouvelle île) : une couche de sol dit
+        // « solide dessus » quelle que soit sa hauteur (Couche.getBlockSupportShape) : elle ne porte rien, l'objet flotterait
+        return under.isFaceSturdy(level, below, Direction.UP) && !fr.heraliz.noyau.api.Sols.couche(under) || PlacableSet.contains(level, under.getBlock()) && !(under.getBlock() instanceof BedBlock);
     }
 
     /** Whether every cell of a placement that does not stand on another of its own cells is supported. */
@@ -205,7 +206,15 @@ public final class PlacableSupport {
         if (s.getBlock() instanceof StructureBlock) {
             return StructureBlock.holdsBlockOnTop(level, pos);
         }
-        return !s.isAir();
+        return porte(s);
+    }
+
+    /**
+     * HeraliZ (24/12, nouvelle île) : un bloc de la carte garde ce qui est posé dessus, sauf l'air et une couche de sol (1/8 à
+     * 7/8 de bloc) : une fondation détruite la laisse revenir à sa place, et ce qui était posé dessus flottait.
+     */
+    private static boolean porte(BlockState s) {
+        return !s.isAir() && !fr.heraliz.noyau.api.Sols.couche(s);
     }
 
     /**
@@ -217,7 +226,7 @@ public final class PlacableSupport {
         if (s.getBlock() instanceof StructureBlock) {
             return StructureBlock.solSousForme(level, posDessus, forme(level, posDessus, dessus)) == StructureBlock.SOL_OK;
         }
-        return !s.isAir();
+        return porte(s);
     }
 
 

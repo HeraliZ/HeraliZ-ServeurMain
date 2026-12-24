@@ -521,11 +521,11 @@ public final class Executions {
 
    private static void place(LivingEntity actor, Vec3 spot, float yaw, float pitch) {
       Vec3 target = new Vec3(spot.x, actor.getY(), spot.z);
-      AABB box = actor.getBoundingBox().move(target.subtract(actor.position()));
-      boolean room = Math.abs(spot.y - actor.getY()) < 0.6
-         && actor.level().noCollision(actor, box)
-         && !actor.level().noCollision(actor, box.move(0.0, -0.2, 0.0))
-         && fr.heraliz.reanimation.core.VueDegagee.chemin(actor, target);
+      // 24/12 (nouvelle île) : pieds sur le vrai sol de la place, un peu plus haut ou plus bas sur une pente
+      double dy = Math.abs(spot.y - actor.getY()) < 0.6
+         ? fr.heraliz.noyau.api.Sols.poser(actor.level(), actor, actor.getBoundingBox().move(target.subtract(actor.position())), 0.5, 0.5) : Double.NaN;
+      target = target.add(0.0, Double.isNaN(dy) ? 0.0 : dy, 0.0);
+      boolean room = !Double.isNaN(dy) && fr.heraliz.reanimation.core.VueDegagee.chemin(actor, target);
       if (!room) {
          target = actor.position();
       }

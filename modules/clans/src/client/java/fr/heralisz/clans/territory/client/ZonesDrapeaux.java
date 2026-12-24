@@ -6,6 +6,7 @@ import fr.heralisz.clans.client.gui.kit.Ui;
 import fr.heralisz.clans.model.ClanSnapshot;
 import fr.heralisz.clans.model.EtatZone;
 import fr.heralisz.clans.territory.DrapeauBlockEntity;
+import fr.heraliz.noyau.api.Sols;
 import fr.heraliz.noyau.client.zones.ZoneDessin;
 import java.util.IdentityHashMap;
 import java.util.Iterator;
@@ -145,14 +146,18 @@ public final class ZonesDrapeaux {
     /**
      * Dessus du vrai sol de la colonne (x, z), borné à +/- h du drapeau (fy) : carte MOTION_BLOCKING du joueur (la variante
      * NO_LEAVES est vide chez lui), puis on descend jusqu'au vrai terrain avec de l'air (ou un objet posé) au-dessus ; sous
-     * un toit plus haut que la borne, premier sol en descendant ; rien trouvé : hauteur du drapeau.
+     * un toit plus haut que la borne, premier sol en descendant ; rien trouvé : hauteur du drapeau. Au huitième de bloc près
+     * sur une couche de sol (24/12, nouvelle île : le cercle flottait au-dessus des pentes).
      */
-    private static int sol(Level level, BlockPos.MutableBlockPos mp, int x, int z, int fy, int h) {
+    private static double sol(Level level, BlockPos.MutableBlockPos mp, int x, int z, int fy, int h) {
         int bas = fy - h, haut = fy + h;
         int y = Math.min(level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z), haut + 1);
         if (y <= bas) return bas;
         for (int yy = y; yy > bas; yy--) {
-            if (terrain(level, mp.set(x, yy - 1, z)) && !terrain(level, mp.set(x, yy, z))) return yy;
+            if (terrain(level, mp.set(x, yy - 1, z)) && !terrain(level, mp.set(x, yy, z))) {
+                mp.set(x, yy - 1, z);
+                return yy - 1 + Sols.hautVisible(level, mp, level.getBlockState(mp));
+            }
         }
         return fy;
     }
@@ -165,7 +170,7 @@ public final class ZonesDrapeaux {
         BlockState s = level.getBlockState(p);
         if (!s.getFluidState().isEmpty()) return true;
         if (s.isAir() || s.is(BlockTags.LEAVES) || s.is(BlockTags.LOGS)) return false;
-        if (s.is(BlockTags.ICE) || s.isSolidRender(level, p)) return true;
+        if (s.is(BlockTags.ICE) || s.is(Sols.COUCHES) || s.isSolidRender(level, p)) return true;
         VoxelShape forme = s.getCollisionShape(level, p);
         if (forme.isEmpty()) return false;
         AABB b = forme.bounds();

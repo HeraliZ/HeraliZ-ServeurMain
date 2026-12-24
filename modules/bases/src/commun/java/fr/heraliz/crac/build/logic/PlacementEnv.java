@@ -5,7 +5,10 @@ import net.minecraft.world.phys.AABB;
 
 /** World queries the placement rules need, beyond the pieces themselves. */
 public interface PlacementEnv {
-    /** Air or a replaceable block that is not a structure block (grass, flowers, snow layer...). */
+    /**
+     * Air or a replaceable block that is not a structure block (grass, flowers, snow layer...). HeraliZ (24/12) : a layer of
+     * ground too (1/8 to 7/8 of a block, {@code Sols.couche}): the piece takes its place, the layer comes back with it gone.
+     */
     boolean isFree(BlockPos pos);
 
     /** One of the mod's structure blocks. */

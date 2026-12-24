@@ -1,5 +1,6 @@
 package com.heraliz.extraction;
 
+import fr.heraliz.noyau.api.Sols;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
@@ -30,6 +31,10 @@ import java.util.Arrays;
  * lui-même (avant, il suivait les marches des cases et ondulait). Et la hauteur du contour est celle du vrai sol sous
  * cette case (une case où l'on tient debout sur une caisse remontait le mur d'un bloc) : {@link #solSous}. Même dessin ;
  * la zone elle-même (qui peut s'extraire, où) ne change pas.
+ * <p>
+ * 24/12 (nouvelle île) : une couche de sol (1/8 à 7/8 de bloc, {@link Sols#couche}) se marche dans sa case, et le sol de
+ * chaque case est gardé à sa vraie hauteur. Avant, une case en pente comptait un bloc trop haut : un joueur debout sur une
+ * couche de 1 à 3 huitièmes n'était pas dans la zone ({@link #contains}), et le cercle flottait.
  */
 public final class ZoneShape {
     /** Nombre de points du contour affiché. */
@@ -54,7 +59,9 @@ public final class ZoneShape {
     private final int size;
     private final int[] groundY;
     private final float[] outlineDistance = new float[OUTLINE_SEGMENTS];
-    private final int[] outlineGround = new int[OUTLINE_SEGMENTS];
+    /** Case de chaque joueur debout ({@link #groundY}) et, à côté, hauteur exacte de ses pieds (couche de sol, 24/12). */
+    private final float[] pieds;
+    private final double[] outlineGround = new double[OUTLINE_SEGMENTS];
 
     private ZoneShape(Vec3 center, float radius, int originX, int originZ, int size) {
         this.centerX = center.x;
@@ -65,6 +72,7 @@ public final class ZoneShape {
         this.size = size;
         this.groundY = new int[size * size];
         Arrays.fill(this.groundY, NONE);
+        this.pieds = new float[size * size];
     }
 
     /**
@@ -73,14 +81,17 @@ public final class ZoneShape {
      */
     public static ZoneShape compute(Level level, Vec3 center, float radius, boolean requireSky) {
         BlockPos start = BlockPos.containing(center);
+        if (Sols.couche(level.getBlockState(start.below()))) {
+            start = start.below();   // posée juste au-dessus d'une couche de sol : on se tient dans la case de la couche
+        }
         int r = (int) Math.ceil(radius) + 1;
         ZoneShape shape = new ZoneShape(center, radius, start.getX() - r, start.getZ() - r, r * 2 + 1);
 
         ArrayDeque<int[]> queue = new ArrayDeque<>();
-        shape.set(start.getX(), start.getZ(), start.getY());
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        shape.set(level, pos, start.getX(), start.getZ(), start.getY());
         queue.add(new int[]{start.getX(), start.getY(), start.getZ()});
 
-        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         while (!queue.isEmpty()) {
             int[] cell = queue.poll();
             for (int[] dir : DIRS) {
@@ -97,7 +108,7 @@ public final class ZoneShape {
                 if (requireSky && !isUnderOpenSky(level, pos)) {
                     continue; // intérieur d'un bâtiment / sous un toit
                 }
-                shape.set(nx, nz, y);
+                shape.set(level, pos, nx, nz, y);
                 queue.add(new int[]{nx, y, nz});
             }
         }
@@ -143,12 +154,17 @@ public final class ZoneShape {
      * n'est pas du terrain (caisse, conteneur, meuble, tronc, feuilles...). Un bloc plein et opaque, la glace, l'eau, ou un
      * bloc bas qui couvre toute la case (chemin, dalle du bas) est du terrain.
      */
-    private static int solSous(Level level, BlockPos.MutableBlockPos pos, int x, int feetY, int z) {
+    private static double solSous(Level level, BlockPos.MutableBlockPos pos, int x, int feetY, int z) {
+        pos.set(x, feetY, z);
+        BlockState pieds = level.getBlockState(pos);
+        if (Sols.couche(pieds)) {
+            return feetY + Sols.hautVisible(level, pos, pieds);   // debout sur une couche de sol : elle est dans cette case
+        }
         for (int y = feetY; y > feetY - MAX_HEIGHT_DIFF; y--) {
             pos.set(x, y - 1, z);
             BlockState state = level.getBlockState(pos);
             if (terrain(level, pos, state)) {
-                return y;
+                return y - 1 + Sols.hautVisible(level, pos, state);
             }
         }
         return feetY;
@@ -161,7 +177,7 @@ public final class ZoneShape {
         if (state.isAir() || state.is(BlockTags.LEAVES) || state.is(BlockTags.LOGS)) {
             return false;
         }
-        if (state.is(BlockTags.ICE) || state.isSolidRender(level, pos)) {
+        if (state.is(BlockTags.ICE) || state.is(Sols.COUCHES) || state.isSolidRender(level, pos)) {
             return true;
         }
         VoxelShape shape = state.getCollisionShape(level, pos);
@@ -186,9 +202,11 @@ public final class ZoneShape {
         return NONE;
     }
 
+    /** Case où l'on passe : sans collision, ou une couche de sol (on marche dans sa case, sur le bloc plein du dessous). */
     private static boolean isFree(Level level, BlockPos.MutableBlockPos pos, int x, int y, int z) {
         pos.set(x, y, z);
-        return level.getBlockState(pos).getCollisionShape(level, pos).isEmpty();
+        BlockState s = level.getBlockState(pos);
+        return s.getCollisionShape(level, pos).isEmpty() || Sols.couche(s);
     }
 
     /**
@@ -227,10 +245,12 @@ public final class ZoneShape {
         return iz * this.size + ix;
     }
 
-    private void set(int x, int z, int y) {
+    private void set(Level level, BlockPos.MutableBlockPos pos, int x, int z, int y) {
         int i = index(x, z);
         if (i >= 0) {
             this.groundY[i] = y;
+            BlockState s = level.getBlockState(pos.set(x, y, z));
+            this.pieds[i] = Sols.couche(s) ? (float) Sols.hauteur(s) : 0.0F;
         }
     }
 
@@ -267,27 +287,35 @@ public final class ZoneShape {
         return this.size;
     }
 
-    /** Hauteur des pieds d'un joueur debout sur la case (x, z) de la zone, {@link Integer#MIN_VALUE} hors de la zone. */
+    /**
+     * Case des pieds d'un joueur debout sur la case (x, z) de la zone, {@link Integer#MIN_VALUE} hors de la zone (sur une
+     * couche de sol, ses pieds sont un peu plus haut dans cette case : {@link #solReel}).
+     */
     public int groundAt(int x, int z) {
         return get(x, z);
     }
 
     /** Vrai sol sous les pieds d'un joueur debout en (x, feetY, z) (sans caisse, tronc, feuilles), pour le dessin. */
-    public static int solReel(Level level, BlockPos.MutableBlockPos pos, int x, int feetY, int z) {
+    public static double solReel(Level level, BlockPos.MutableBlockPos pos, int x, int feetY, int z) {
         return solSous(level, pos, x, feetY, z);
     }
 
     /** Empreinte de la forme : change dès qu'une case, le contour ou sa hauteur change (dessin refait seulement alors). */
     public int signature() {
         int h = Arrays.hashCode(this.groundY);
+        h = 31 * h + Arrays.hashCode(this.pieds);
         h = 31 * h + Arrays.hashCode(this.outlineDistance);
         return 31 * h + Arrays.hashCode(this.outlineGround);
     }
 
     /** Le joueur (position des pieds) est-il dans la zone ? Tolère un saut et le bord du cercle. */
     public boolean contains(double x, double y, double z) {
-        int ground = get(Mth.floor(x), Mth.floor(z));
-        return ground != NONE && withinRadius(x, z, 0.3D) && y >= ground - 0.6D && y <= ground + 1.8D;
+        int i = index(Mth.floor(x), Mth.floor(z));
+        if (i < 0 || this.groundY[i] == NONE) {
+            return false;
+        }
+        double ground = this.groundY[i] + this.pieds[i];
+        return withinRadius(x, z, 0.3D) && y >= ground - 0.6D && y <= ground + 1.8D;
     }
 
     /** Distance du contour (depuis le centre) dans la direction {@code i}. */
@@ -296,7 +324,7 @@ public final class ZoneShape {
     }
 
     /** Hauteur du sol sous le contour dans la direction {@code i}. */
-    public int outlineGround(int i) {
+    public double outlineGround(int i) {
         return this.outlineGround[Math.floorMod(i, OUTLINE_SEGMENTS)];
     }
 }

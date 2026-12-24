@@ -460,7 +460,9 @@ final class Helico implements Evenement {
         verrouJusqua = feu > 0 ? fin : 0;
         // 19/11 (audit des bugs n° 3) : fin du feu gardée hors du monde, rétablie après un redémarrage ou un plantage
         if (feu > 0) Etat.verrou(objet, System.currentTimeMillis() + feu * 50L);
-        BlockPos epave = BlockPos.containing(ou);
+        // 24/12 (nouvelle île) : l'épave est posée sur le vrai sol d'une pente (couche de 1/8 de bloc) ; son butin se cherche à
+        // partir de la case au-dessus de ce sol, comme les cartes des hauteurs
+        BlockPos epave = BlockPos.containing(ou.x, Math.ceil(ou.y - 1.0E-3), ou.z);
         epavePos = epave;
         BlockPos coffre = poserCoffre(level, epave, objet, id, feu);
         if (coffre == null) {
@@ -657,13 +659,13 @@ final class Helico implements Evenement {
         }
         if (apparaitre == null) return null;
         int presence = Math.max(1, coffreT7Min) * 60 * 20 + Math.max(0, feuTicks);
-        for (int i = 0; i < 16; i++) {
-            int rayon = i < 8 ? 5 : 8;
+        for (int n = 0; n < 32; n++) {
+            int i = n % 16, rayon = i < 8 ? 5 : 8;
             double a = i * (Math.PI / 4) + (i < 8 ? 0 : Math.PI / 8);
             int x = epave.getX() + (int) Math.round(Math.cos(a) * rayon), z = epave.getZ() + (int) Math.round(Math.sin(a) * rayon);
             if (level.getChunkSource().getChunkNow(x >> 4, z >> 4) == null) continue;
             int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
-            if (Math.abs(y - epave.getY()) > 2) continue;
+            if (Math.abs(y - epave.getY()) > 2 || n < 16 && creux(level, x, y, z)) continue;
             BlockPos p = new BlockPos(x, y, z);
             if (!level.getBlockState(p.below()).getFluidState().isEmpty() || !level.getBlockState(p.below()).is(PointCrash.SOL)) continue;
             // jamais dans la carcasse ni contre elle (coffre de 2 blocs de large, tourné vers l'extérieur)
@@ -722,13 +724,13 @@ final class Helico implements Evenement {
         if (coffre != null) pris.add(coffre);
         Predicate<AABB> libre = b -> HelicoApi.libre(helico, b.inflate(1.0, 0.0, 1.0));
         int poses = 0, suivant = 0, depart = ALEA.nextInt(8);
-        for (int i = 0; i < 24 && poses < nombre; i++) {
-            int rayon = i < 8 ? 5 : i < 16 ? 8 : 11;
+        for (int n = 0; n < 48 && poses < nombre; n++) {
+            int i = n % 24, rayon = i < 8 ? 5 : i < 16 ? 8 : 11;
             double a = (i + depart) * (Math.PI / 4) + (i >= 8 && i < 16 ? Math.PI / 8 : 0);
             int x = epave.getX() + (int) Math.round(Math.cos(a) * rayon), z = epave.getZ() + (int) Math.round(Math.sin(a) * rayon);
             if (level.getChunkSource().getChunkNow(x >> 4, z >> 4) == null) continue;
             int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
-            if (Math.abs(y - epave.getY()) > 2) continue;
+            if (Math.abs(y - epave.getY()) > 2 || n < 24 && creux(level, x, y, z)) continue;
             BlockPos p = new BlockPos(x, y, z);
             BlockState sol = level.getBlockState(p.below());
             if (!sol.getFluidState().isEmpty() || !sol.is(PointCrash.SOL) || tropPres(p, pris)) continue;
@@ -745,6 +747,14 @@ final class Helico implements Evenement {
             }
         }
         return poses;
+    }
+
+    /**
+     * 24/12 (nouvelle île) : le vrai sol est à plus de 3/8 de bloc sous la case (couche de sol basse, sur une pente) : HeraliZ
+     * Loot remplirait la couche sous le coffre, ce qui fait une petite butte. Au premier tour, une place plus plate d'abord.
+     */
+    private static boolean creux(ServerLevel level, int x, int y, int z) {
+        return y - fr.heraliz.noyau.api.Sols.dessus(level, x, y, z) > 0.4;
     }
 
     private static boolean tropPres(BlockPos p, List<BlockPos> pris) {

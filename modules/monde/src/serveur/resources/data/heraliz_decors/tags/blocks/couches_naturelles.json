@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "heraliz_decors:couche_herbe", "required": false},
+    {"id": "heraliz_decors:couche_terre", "required": false},
+    {"id": "heraliz_decors:couche_sable", "required": false},
+    {"id": "heraliz_decors:couche_sable_tasse", "required": false},
+    {"id": "heraliz_decors:couche_gravier", "required": false},
+    {"id": "heraliz_decors:couche_roche", "required": false},
+    {"id": "heraliz_decors:couche_litiere", "required": false},
+    {"id": "heraliz_decors:couche_mousse", "required": false},
+    "minecraft:snow"
+  ]
+}

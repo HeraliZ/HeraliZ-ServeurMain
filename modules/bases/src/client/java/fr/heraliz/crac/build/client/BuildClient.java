@@ -13,8 +13,10 @@ import fr.heraliz.crac.build.world.BuildCost;
 import fr.heraliz.crac.build.world.ClientMirror;
 import fr.heraliz.crac.build.world.Costs;
 import fr.heraliz.crac.build.world.StructureBlock;
+import fr.heraliz.crac.build.world.StructureBlockEntity;
 import fr.heraliz.crac.item.BuildingHammerItem;
 import fr.heraliz.crac.item.BuildingPlanItem;
+import fr.heraliz.noyau.api.Sols;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
@@ -26,6 +28,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
@@ -88,6 +91,10 @@ public final class BuildClient {
      * is not a structure block, vanilla collider shapes) and the structure blocks whose collision shape it enters
      * before it; {@link Sockets#aim} then intersects the ray exactly with the solids of the mirrored pieces up to the
      * terrain, the rasters only standing for what the solids do not know.
+     * <p>HeraliZ (24/12, nouvelle île : collines en couches de 1/8 de bloc) : une couche de sol compte comme le bloc plein qui
+     * est dessous, au point visé : la fondation prend sa place, sa dalle se pose sur ce bloc plein. La couche gardée dans une
+     * case de base (pied d'un mur, bord d'un triangle : {@link StructureBlockEntity#formeSol}) est du terrain elle aussi, pas
+     * la pièce d'à côté.
      */
     public static Sockets.Aim aim(Minecraft mc, float partialTick) {
         Player player = mc.player;
@@ -100,20 +107,23 @@ public final class BuildClient {
         List<Sockets.BlockHit> structures = new ArrayList<>();
         Sockets.BlockHit terrain = BlockGetter.traverseBlocks(eye, end, ctx, (c, pos) -> {
             BlockState state = level.getBlockState(pos);
-            BlockHitResult r = level.clipWithInteractionOverride(eye, end, pos, c.getBlockShape(state, level, pos), state);
-            if (r == null) {
-                return null;
+            VoxelShape forme = c.getBlockShape(state, level, pos);
+            BlockHitResult sol = null;
+            if (state.getBlock() instanceof StructureBlock && level.getBlockEntity(pos) instanceof StructureBlockEntity be && be.solVisible() != null) {
+                sol = be.formeSol().clip(eye, end, pos);
+                forme = be.sansSol(level);
             }
-            Sockets.BlockHit hit = new Sockets.BlockHit(pos.immutable(), r.getLocation(), r.getDirection());
+            BlockHitResult r = level.clipWithInteractionOverride(eye, end, pos, forme, state);
             if (state.getBlock() instanceof StructureBlock) {
                 // an eye inside a block raster (noclip) would aim at that block whatever the look: skip it; the exact
                 // solids decide what is hit in a structure block: keep walking to the terrain
-                if (!r.isInside()) {
-                    structures.add(hit);
+                if (r != null && !r.isInside()) {
+                    structures.add(new Sockets.BlockHit(pos.immutable(), r.getLocation(), r.getDirection()));
                 }
-                return null;
+                return sol == null ? null : new Sockets.BlockHit(pos.below(), sol.getLocation(), sol.getDirection());
             }
-            return hit;
+            return r == null ? null
+                : new Sockets.BlockHit(Sols.couche(state) ? pos.below() : pos.immutable(), r.getLocation(), r.getDirection());
         }, c -> null);
         return Sockets.aim(ClientMirror.view(), eye, look, reach, terrain, structures);
     }

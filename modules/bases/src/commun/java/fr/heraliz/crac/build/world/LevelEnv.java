@@ -2,6 +2,7 @@ package fr.heraliz.crac.build.world;
 
 import fr.heraliz.crac.build.logic.PlacementEnv;
 import fr.heraliz.crac.placable.PlacableSet;
+import fr.heraliz.noyau.api.Sols;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.LivingEntity;
@@ -22,8 +23,10 @@ public record LevelEnv(Level level) implements PlacementEnv {
         if (s.getBlock() instanceof StructureBlock) {
             return false;
         }
-        // HeraliZ : fleurs, pousses, champignons et herbes hautes ne gênent pas une pièce : elle les remplace
-        return s.isAir() || s.canBeReplaced() || s.getBlock() instanceof BushBlock;
+        // HeraliZ : fleurs, pousses, champignons et herbes hautes ne gênent pas une pièce : elle les remplace. 24/12 (nouvelle
+        // île) : une couche de sol (1/8 à 7/8 de bloc, collines et chemins en pente) aussi ; le bloc plein qui est dessous porte
+        // la fondation, et la couche revient quand la pièce s'en va (StructureBlockEntity#sol)
+        return s.isAir() || s.canBeReplaced() || s.getBlock() instanceof BushBlock || Sols.couche(s);
     }
 
     @Override

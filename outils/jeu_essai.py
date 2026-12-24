@@ -21,6 +21,7 @@ CE serveur d'essai (comparer avant / après) ; {"carte": "carte-ile"} nouvelle c
 {"textures": ["A_feuillages"]} et {"textures_bases": "maquettes/.../assets"} textures proposées, mises dans la copie d'essai du
 mod (vues avant / après) ; {"modeles": "maquettes/.../assets"} (ou une liste) pareil pour plusieurs mods, un sous-dossier par mod ;
 {"configs": {"heraliz_loot-client.toml": "[rendu]\\n..."}} réglages du joueur, écrits dans config/ de son jeu ;
+{"decor": "donnees/fluidite_meubles.json.gz"} blocs d'essai (outils/capture/donnees), posés d'un coup par « function essai:<nom> » ;
 {"largeur": 1920} largeur des images montrées dans le journal de la tâche (960 sinon) ; {"avant_apres": true} le même script deux
 fois de suite sur la même machine, sans les images proposées (textures, textures_bases, modeles) puis avec : photos « avant_… » et
 « apres_… », et tableau des durées d'image (étapes « mesurer ») ; seule façon sûre de comparer la fluidité (les machines de GitHub ont jusqu'à 25 % d'écart) ;
@@ -324,6 +325,20 @@ def preparer_serveur(d, carte, options):
     return monde, demarrage_essai.PORT
 
 
+def poser_decor(d, monde, fichier):
+    """Décor d'essai (option « decor ») : un pack de données du monde, une fonction par lot de blocs ; des milliers de blocs en une commande."""
+    import gzip
+    lots = json.loads(gzip.decompress(fichier.read_bytes()))["fonctions"]
+    pack = d / monde / "datapacks" / "essai"
+    (pack / "data" / "essai" / "functions").mkdir(parents=True, exist_ok=True)
+    (pack / "pack.mcmeta").write_text(json.dumps({"pack": {"pack_format": 15, "description": "essai"}}), encoding="utf-8")
+    for nom, o in lots.items():
+        b, pal = o["blocs"], o["palette"]
+        lignes = o["avant"] + ["setblock %d %d %d %s" % (b[i], b[i + 1], b[i + 2], pal[b[i + 3]]) for i in range(0, len(b), 4)]
+        (pack / "data" / "essai" / "functions" / (nom + ".mcfunction")).write_text("\n".join(lignes) + "\n", encoding="utf-8")
+        dire("décor d'essai : function essai:%s, %d blocs" % (nom, len(b) // 4))
+
+
 class Relais(threading.Thread):
     """Ping simulé : relais local entre le client et le serveur ; chaque sens est retardé de la moitié du ping, plus un
     retard irrégulier (« gigue »), sans jamais changer l'ordre. Réglé en marche par l'étape « reseau » du script."""
@@ -445,6 +460,33 @@ def comparer(avant, apres):
             f.write("### Fluidité avant / après, même machine\n\n" + "\n".join(sortie) + "\n")
 
 
+def alterner(lignes):
+    """Mesures « endroit__réglage_n » : plusieurs réglages alternés au même endroit, dans la même partie. Un tableau : durée d'une image (médiane des
+    passages) par réglage, et son écart avec le dernier de la liste."""
+    motif = re.compile(r"mesure (\w+?)__(\w+?)_\d+ : [\d.]+ images/s, moyenne ([\d.]+) ms, .*1 sur 100 au-dessus de ([\d.]+) ms")
+    t = {}
+    for m in map(motif.search, lignes):
+        if m:
+            t.setdefault(m[1], {}).setdefault(m[2], []).append((float(m[3]), float(m[4])))
+    if not t:
+        return
+    milieu = lambda v: sorted(v)[len(v) // 2] if len(v) % 2 else sum(sorted(v)[len(v) // 2 - 1:len(v) // 2 + 1]) / 2  # noqa: E731
+    modes = [m for m in ("legers", "entiers", "blocs", "sans") if any(m in e for e in t.values())]
+    modes += sorted({m for e in t.values() for m in e} - set(modes))
+    ref = modes[-1]
+    sortie = ["| endroit (ms par image, médiane des passages) | " + " | ".join(modes) + " | images lentes : " + " / ".join(modes) + " |", "|---" * (len(modes) + 2) + "|"]
+    for nom, e in t.items():
+        base = milieu([x for x, _ in e[ref]]) if ref in e else None
+        cases = ["%.1f%s (%s)" % (milieu([x for x, _ in e[m]]), " %+.1f %%" % (100 * (milieu([x for x, _ in e[m]]) / base - 1)) if base and m != ref else "",
+                                  " ".join("%.1f" % x for x, _ in e[m])) if m in e else "" for m in modes]
+        sortie.append("| %s | %s | %s |" % (nom, " | ".join(cases), " / ".join("%.0f" % milieu([y for _, y in e[m]]) if m in e else "-" for m in modes)))
+    print("\n".join(["===== même endroit, même partie (écart avec « %s »)" % ref] + sortie), flush=True)
+    s = os.environ.get("GITHUB_STEP_SUMMARY")
+    if s:
+        with open(s, "a", encoding="utf-8") as f:
+            f.write("### Même endroit, même partie (écart avec « %s »)\n\n" % ref + "\n".join(sortie) + "\n")
+
+
 def jouer(a):
     import banc_charge
     import client_essai
@@ -463,6 +505,8 @@ def jouer(a):
     if options.get("largeur"):
         (rapport / "largeur.txt").write_text(str(int(options["largeur"])), encoding="utf-8")   # images de l'étape « montrer »
     monde, port = preparer_serveur(d, Path(a.carte) if a.carte else None, options)
+    if options.get("decor"):
+        poser_decor(d, monde, Path(a.script).parent.parent / options["decor"])
     relais = None
     if options.get("reseau"):
         relais = Relais(port + 1, port)
@@ -560,6 +604,7 @@ def jouer(a):
         ranger(jeu, rapport, passe)
         if suivi:
             resumer(suivi.lignes)
+            alterner(suivi.lignes)
             comparer(*((suivi.lignes, lignes) if passe == "avant" else (lignes, suivi.lignes)))
         if code:
             for nom, n in (("client.log", 120), ("serveur.log", 60)):

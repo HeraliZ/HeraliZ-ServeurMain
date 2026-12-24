@@ -1,0 +1,14 @@
+{
+ "replace": false,
+ "values": [
+  {"id": "heraliz_decors:palmier_coeur", "required": false},
+  {"id": "heraliz_decors:palmier_jeune", "required": false},
+  {"id": "heraliz_decors:palme", "required": false},
+  {"id": "heraliz_decors:palme_diagonale", "required": false},
+  {"id": "heraliz_decors:palme_retombante", "required": false},
+  {"id": "heraliz_decors:palme_seche", "required": false},
+  {"id": "heraliz_decors:fronde_palmier", "required": false},
+  {"id": "heraliz_decors:fronde_palmier_diagonale", "required": false},
+  {"id": "heraliz_decors:bouquet_palmier", "required": false}
+ ]
+}

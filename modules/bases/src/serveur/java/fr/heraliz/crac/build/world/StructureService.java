@@ -46,6 +46,7 @@ import fr.heraliz.crac.registry.ModBlocks;
 import fr.heraliz.crac.registry.ModItems;
 import fr.heraliz.crac.registry.ModParticles;
 import fr.heraliz.crac.registry.ModSounds;
+import fr.heraliz.noyau.api.Sols;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -507,6 +508,7 @@ public final class StructureService {
         StructureBlock block = ModBlocks.STRUCTURE.get();
         for (BlockPos pos : PieceIndex.blocksOf(p)) {
             BlockState cur = level.getBlockState(pos);
+            boolean couche = Sols.couche(cur);
             if (!(cur.getBlock() instanceof StructureBlock)) {
                 internalEdits++;
                 try {
@@ -516,6 +518,9 @@ public final class StructureService {
                 }
             }
             if (level.getBlockEntity(pos) instanceof StructureBlockEntity be) {
+                if (couche) {
+                    be.garderSol(cur);   // HeraliZ (24/12) : la couche de sol revient quand la case se vide
+                }
                 be.setOccupants(withOccupant(be.occupants(), Occupant.of(p)));
                 syncFaces(level, pos, be);
             }
@@ -551,9 +556,10 @@ public final class StructureService {
                 List<Occupant> list = new ArrayList<>(be.occupants());
                 list.removeIf(o -> o.pieceId() == p.id);
                 if (list.isEmpty()) {
+                    BlockState reste = be.reste();   // air, ou la couche de sol d'avant la base (24/12)
                     internalEdits++;
                     try {
-                        level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+                        level.setBlock(pos, reste, Block.UPDATE_ALL);
                     } finally {
                         internalEdits--;
                     }
@@ -607,8 +613,9 @@ public final class StructureService {
      * ({@link StructureIntegrity#queueRefill}). Faux si rien n'a changé.
      */
     public static boolean ceder(ServerLevel level, BlockPos pos) {
-        if (!fr.heraliz.noyau.api.Troncons.charge(level, pos) || !(level.getBlockState(pos).getBlock() instanceof StructureBlock)) {
-            return false;
+        if (!fr.heraliz.noyau.api.Troncons.charge(level, pos) || !(level.getBlockState(pos).getBlock() instanceof StructureBlock)
+            || level.getBlockEntity(pos) instanceof StructureBlockEntity avecSol && avecSol.sol() != null) {
+            return false;   // 24/12 : au pied d'un mur contre une pente, la case garde aussi la couche de sol : jamais cédée
         }
         StructureStore store = store(level);
         List<Piece> occ = new ArrayList<>(store.index.occupants(pos));

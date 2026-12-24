@@ -17,6 +17,7 @@
     {"id": "heralisz_utils:sable_desert_ombre", "required": false},
     {"id": "heralisz_utils:terre_craquelee", "required": false},
     {"id": "heraliz_decors:neige_tassee", "required": false},
-    {"id": "heraliz_decors:sable_tasse", "required": false}
+    {"id": "heraliz_decors:sable_tasse", "required": false},
+    "#heraliz_decors:sols_naturels"
   ]
 }

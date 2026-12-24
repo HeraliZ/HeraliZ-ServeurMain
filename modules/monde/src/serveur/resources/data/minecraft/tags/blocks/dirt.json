@@ -1,6 +1,12 @@
 {
  "replace": false,
  "values": [
+  {"id": "heraliz_decors:couche_herbe", "required": false},
+  {"id": "heraliz_decors:couche_terre", "required": false},
+  {"id": "heraliz_decors:couche_litiere", "required": false},
+  {"id": "heraliz_decors:couche_mousse", "required": false},
+  {"id": "heraliz_decors:litiere", "required": false},
+  {"id": "heraliz_decors:mousse_sol", "required": false},
   "heralisz_utils:terre_craquelee"
  ]
 }

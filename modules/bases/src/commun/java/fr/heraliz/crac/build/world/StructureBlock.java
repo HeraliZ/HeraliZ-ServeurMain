@@ -129,6 +129,11 @@ public class StructureBlock extends BaseEntityBlock {
     @Override
     public SoundType getSoundType(BlockState state, LevelReader level, BlockPos pos, @Nullable Entity entity) {
         if (level.getBlockEntity(pos) instanceof StructureBlockEntity be) {
+            // 24/12 (nouvelle île) : debout sur la couche de sol restée dans la case (bord d'une base sur une pente) : son bruit
+            BlockState sol = be.solVisible();
+            if (sol != null && entity != null && entity.getY() <= pos.getY() + fr.heraliz.noyau.api.Sols.hauteur(sol) + 0.02) {
+                return sol.getSoundType();
+            }
             Tier tier = PieceSounds.tierOf(be.occupants(), pos, entity != null ? entity.position() : null);
             if (tier != null) {
                 return PieceSounds.of(tier);

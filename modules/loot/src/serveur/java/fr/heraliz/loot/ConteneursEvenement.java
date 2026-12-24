@@ -145,6 +145,7 @@ public final class ConteneursEvenement extends SavedData {
             d.conteneurs.remove(k);
             return false;
         }
+        PointsT7.socle(l, pos, face, cb.encombrement());
         HeralizLoot.LOG.info("Conteneur d'evenement {} pose en {} pour {} ({} s)", nom, pos.toShortString(), c.evenement, presence / 20);
         return true;
     }
@@ -471,7 +472,9 @@ public final class ConteneursEvenement extends SavedData {
             if (c[1] != 0) continue;
             int[] w = Encombrement.rotateCell(c[0], c[1], c[2], face);
             m.set(pos.getX() + w[0], pos.getY() - 1, pos.getZ() + w[2]);
-            if (!l.getBlockState(m).isFaceSturdy(l, m, Direction.UP)) return false;
+            BlockState sol = l.getBlockState(m);
+            // 24/12 (nouvelle île) : une couche de sol porte aussi (rendue pleine à la pose, PointsT7.socle)
+            if (!sol.isFaceSturdy(l, m, Direction.UP) && !fr.heraliz.noyau.api.Sols.couche(sol)) return false;
         }
         return true;
     }

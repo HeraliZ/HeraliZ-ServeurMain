@@ -59,5 +59,9 @@
   "noyau.verre.sur_toi": "On you",
   "noyau.verre.acces_rapide": "Quick access",
   "noyau.arrivee.tp_titre": "Teleport",
-  "noyau.arrivee.tp_texte": "The destination is loading: leaving in a moment (3 s at most)."
+  "noyau.arrivee.tp_texte": "The destination is loading: leaving in a moment (3 s at most).",
+  "heraliz_noyau.legers.etat": "Light versions: %1$s. Around you: %2$s map sections in full, %3$s light, %4$s at the horizon; %5$s objects, %6$s faces instead of %7$s.",
+  "heraliz_noyau.legers.oui": "on",
+  "heraliz_noyau.legers.non": "off",
+  "heraliz_noyau.legers.sans": "nothing is drawn"
 }

@@ -361,7 +361,9 @@ public class EchelleBlock extends Block implements EntityBlock {
             BlockPos c = bas.above(i);
             BlockState s = level.getBlockState(c);
             if (s.getBlock() instanceof StructureBlock) {
-                if (murContre(level, c, facing.getOpposite()) == null) {
+                // 24/12 : au pied d'un mur contre une pente, la case garde la couche de sol : jamais cédée (une case plus haut)
+                if (murContre(level, c, facing.getOpposite()) == null
+                    || level.getBlockEntity(c) instanceof StructureBlockEntity avecSol && avecSol.sol() != null) {
                     return false;
                 }
             } else if (!s.canBeReplaced() || !s.getFluidState().isEmpty()) {

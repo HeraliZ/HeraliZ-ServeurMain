@@ -47,7 +47,7 @@ public final class ZonesInterdites {
 
     /** Position de travail de {@link SolZones} (fil du rendu seulement). */
     private static final BlockPos.MutableBlockPos CURSEUR = new BlockPos.MutableBlockPos();
-    private static final it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap COLONNES = new it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap();
+    private static final it.unimi.dsi.fastutil.longs.Long2DoubleOpenHashMap COLONNES = new it.unimi.dsi.fastutil.longs.Long2DoubleOpenHashMap();
 
     /** Le carré construit : pour quelles données, quel monde, quel coin, quand. */
     private static ZoneDessin dessin;
@@ -164,7 +164,7 @@ public final class ZonesInterdites {
                 ZoneDessin.Construction c = ZoneDessin.construction(x0, p.getY(), z0);
                 for (int x = x0; x < x0 + d.pas(); x++) {
                     for (int z = z0; z < z0 + d.pas(); z++) {
-                        int y = colonne(lvl, x, z);
+                        double y = colonne(lvl, x, z);
                         if (y != SolZones.INCONNU) {
                             c.sol(x, z, y, TEINTE_VISEE);
                         }
@@ -200,7 +200,7 @@ public final class ZonesInterdites {
                 if (!interdit(d, x, z)) {
                     continue;
                 }
-                int y = colonne(lvl, x, z);
+                double y = colonne(lvl, x, z);
                 if (y != SolZones.INCONNU) {
                     c.sol(x, z, y, TEINTE);
                 }
@@ -216,7 +216,7 @@ public final class ZonesInterdites {
 
     /** Arête de A à B (points de la grille), intérieur de la zone vers (nx, nz). */
     private static void bord(ZoneDessin.Construction c, Level lvl, int xa, int za, int xb, int zb, int nx, int nz) {
-        int ya = point(lvl, xa, za), yb = point(lvl, xb, zb);
+        double ya = point(lvl, xa, za), yb = point(lvl, xb, zb);
         if (ya != SolZones.INCONNU && yb != SolZones.INCONNU) {
             c.bord(xa, ya, za, xb, yb, zb, nx, nz);
         }
@@ -233,19 +233,19 @@ public final class ZonesInterdites {
     }
 
     /** Haut du vrai sol de la colonne (x, z) ; {@link SolZones#INCONNU} hors du terrain chargé. */
-    private static int colonne(Level lvl, int x, int z) {
+    private static double colonne(Level lvl, int x, int z) {
         long cle = (long) x << 32 | (z & 0xFFFFFFFFL);
         if (COLONNES.containsKey(cle)) {
             return COLONNES.get(cle);
         }
-        int y = SolZones.dessus(lvl, x, z, CURSEUR);
+        double y = SolZones.dessus(lvl, x, z, CURSEUR);
         COLONNES.put(cle, y);
         return y;
     }
 
     /** Point (x, z) de la grille : vrai sol le plus haut des 4 colonnes qui le touchent. */
-    private static int point(Level lvl, int xb, int zb) {
-        int best = SolZones.INCONNU;
+    private static double point(Level lvl, int xb, int zb) {
+        double best = SolZones.INCONNU;
         for (int x = xb - 1; x <= xb; x++) {
             for (int z = zb - 1; z <= zb; z++) {
                 best = Math.max(best, colonne(lvl, x, z));

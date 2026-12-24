@@ -24,6 +24,13 @@ public final class BarricadePlacement {
    public record Result(Vec3 pos, float yaw, boolean valid) {
    }
 
+   /**
+    * Relief accepté sous la barricade (blocs, 24/12, nouvelle île) : les collines sont en couches de 1/8 de bloc, un sol
+    * n'est presque jamais à plat sur 2,4 blocs. Elle se pose sur le plus bas de ce qu'elle couvre, l'autre bout s'enfonce un
+    * peu dans la pente. Moins d'une demi-dalle : sur un sol de blocs pleins ou de dalles, rien ne change.
+    */
+   private static final double RELIEF = 0.45;
+
    /** Le monde du spawn de HeraliZ Utils : protégé (ni dégâts, ni créatures), mais sans région WorldGuard. */
    private static final ResourceLocation SPAWN = new ResourceLocation("heralisz", "spawn");
 
@@ -59,8 +66,27 @@ public final class BarricadePlacement {
       } else {
          return new Result(hit.getLocation(), yaw, false);
       }
-      Vec3 at = new Vec3(hit.getLocation().x, y, hit.getLocation().z);
+      Vec3 along = along(yaw);
+      double bas = y;
+      for (int i = 0; i < BarricadeEntity.LOGS; i++) {
+         double sol = sol(level, hit.getLocation().x + along.x * BarricadeEntity.logOffset(i), y,
+            hit.getLocation().z + along.z * BarricadeEntity.logOffset(i));
+         bas = Double.isNaN(sol) ? bas : Math.min(bas, sol);
+      }
+      Vec3 at = new Vec3(hit.getLocation().x, bas, hit.getLocation().z);
       return new Result(at, yaw, fits(level, at, yaw));
+   }
+
+   /** Dessus du sol de la colonne, à {@link #RELIEF} près de {@code y} ; NaN s'il n'y en a pas à cette hauteur. */
+   private static double sol(Level level, double x, double y, double z) {
+      BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
+      for (int b = Mth.floor(y + RELIEF); b >= Mth.floor(y - RELIEF) - 1; b--) {
+         double h = dessus(level, m.set(Mth.floor(x), b, Mth.floor(z)));
+         if (h > 0.0 && b + h <= y + RELIEF) {
+            return b + h >= y - RELIEF ? b + h : Double.NaN;
+         }
+      }
+      return Double.NaN;
    }
 
    /** Hauteur (0..1,5) du dessus de la forme de collision du bloc, -1 s'il n'en a pas (air, herbe...). */
@@ -84,10 +110,19 @@ public final class BarricadePlacement {
    static boolean fits(Level level, Vec3 at, float yaw) {
       Vec3 along = along(yaw), back = back(yaw);
       double r = BarricadeEntity.LOG_D / 2.0 / 16.0 - 0.02;
+      // sur une pente, le pied des rondins entre dans le sol du côté haut : il ne gêne pas, ce qui dépasse du sol si
+      double[] sols = new double[BarricadeEntity.LOGS];
+      boolean pente = false;
+      for (int i = 0; i < sols.length; i++) {
+         double sol = sol(level, at.x + along.x * BarricadeEntity.logOffset(i), at.y + RELIEF, at.z + along.z * BarricadeEntity.logOffset(i));
+         sols[i] = Double.isNaN(sol) ? 0.0 : Math.max(0.0, sol - at.y);
+         pente |= sols[i] > 0.01;
+      }
+      double marge = pente ? 0.35 : 0.05;
       int unsupported = 0;
       for (int i = 0; i < BarricadeEntity.LOGS; i++) {
          Vec3 c = at.add(along.scale(BarricadeEntity.logOffset(i)));
-         AABB box = new AABB(c.x - r, at.y + 0.05, c.z - r, c.x + r, at.y + BarricadeEntity.hauteur(i) / 16.0, c.z + r);
+         AABB box = new AABB(c.x - r, at.y + sols[i] + marge, c.z - r, c.x + r, at.y + BarricadeEntity.hauteur(i) / 16.0, c.z + r);
          if (blocked(level, box)) {
             return false;
          }
@@ -99,7 +134,8 @@ public final class BarricadePlacement {
       // pieds de force à l'arrière, près des deux bouts
       for (int k = -1; k <= 1; k += 2) {
          Vec3 c = at.add(along.scale(k * BarricadeEntity.LEG_X / 16.0)).add(back.scale(0.45));
-         if (blocked(level, new AABB(c.x - 0.12, at.y + 0.08, c.z - 0.12, c.x + 0.12, at.y + 1.1, c.z + 0.12))) {
+         double pied = Math.max(sols[k < 0 ? 0 : sols.length - 1] + marge, 0.08);
+         if (blocked(level, new AABB(c.x - 0.12, at.y + pied, c.z - 0.12, c.x + 0.12, at.y + 1.1, c.z + 0.12))) {
             return false;
          }
       }

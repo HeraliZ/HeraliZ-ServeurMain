@@ -1,0 +1,25 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:dirt",
+    "#minecraft:sand",
+    "#minecraft:base_stone_overworld",
+    "#minecraft:terracotta",
+    "minecraft:gravel",
+    "minecraft:clay",
+    "minecraft:mud",
+    "minecraft:packed_mud",
+    "minecraft:dirt_path",
+    "minecraft:moss_block",
+    "minecraft:calcite",
+    "minecraft:sandstone",
+    "minecraft:smooth_sandstone",
+    "minecraft:red_sandstone",
+    "minecraft:snow_block",
+    {"id": "heraliz_decors:litiere", "required": false},
+    {"id": "heraliz_decors:mousse_sol", "required": false},
+    {"id": "heraliz_decors:sable_tasse", "required": false},
+    {"id": "heraliz_decors:neige_tassee", "required": false},
+    "#heraliz_decors:couches_naturelles"
+  ]
+}

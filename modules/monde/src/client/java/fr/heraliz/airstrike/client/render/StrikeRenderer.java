@@ -225,7 +225,8 @@ public final class StrikeRenderer {
                 int idx = j * (n + 1) + i;
                 wx[idx] = x;
                 wz[idx] = z;
-                hy[idx] = level.getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(x), Mth.floor(z)) + 0.02f;
+                int bx = Mth.floor(x), bz = Mth.floor(z);
+                hy[idx] = (float) fr.heraliz.noyau.api.Sols.dessus(level, bx, level.getHeight(Heightmap.Types.MOTION_BLOCKING, bx, bz), bz) + 0.02f;
             }
         }
         int light = LightTexture.FULL_BRIGHT, ov = OverlayTexture.NO_OVERLAY;

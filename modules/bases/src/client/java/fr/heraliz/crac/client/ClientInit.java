@@ -65,6 +65,15 @@ public class ClientInit {
                 : 16777215,
             ModBlocks.CLAIM_BLOCK.get()
         );
+        // 24/12 (nouvelle île) : la couche de sol restée dans une case de base (StructureBlockEntity#sol) garde sa teinte
+        // (l'herbe prend la couleur du lieu) ; les pièces elles-mêmes ne sont jamais teintées
+        event.register(
+            (state, level, pos, tintIndex) -> level != null && pos != null
+                && level.getBlockEntity(pos) instanceof fr.heraliz.crac.build.world.StructureBlockEntity be && be.sol() != null
+                ? net.minecraft.client.Minecraft.getInstance().getBlockColors().getColor(be.sol(), level, pos, tintIndex)
+                : -1,
+            ModBlocks.STRUCTURE.get()
+        );
     }
 
     @SubscribeEvent

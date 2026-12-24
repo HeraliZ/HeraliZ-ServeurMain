@@ -260,6 +260,51 @@ public final class PlacementRules {
         return new Plan(Result.OK, buildingId, stability, skirt, List.copyOf(blocks));
     }
 
+    /**
+     * HeraliZ (24/12, nouvelle île : collines) : la fondation {@code key}, visée sur du terrain en pente, montée juste assez
+     * pour que le terrain ne traverse pas sa dalle. Le point visé est en son milieu : du côté haut, une colonne dépasse
+     * souvent d'un bloc, et le fantôme restait rouge (« gêné ») tant qu'on ne visait pas la plus haute. Nouveau bâtiment :
+     * un bloc à la fois ; contre une fondation : un cran (demi-mur) à la fois, tant qu'elles se touchent encore
+     * ({@link PieceKind#MARCHE_FONDATION}). {@code plus} fois au plus, sinon la place visée est rendue telle quelle. Le vide
+     * dessous est comblé par la jupe. Le jeu du joueur choisit la place ; toutes les règles ({@link #check}) s'appliquent
+     * ensuite, chez lui et au serveur.
+     */
+    public static PieceKey surLaPente(StructureView view, PlacementEnv env, PieceKey key, int plus) {
+        if (!key.kind().isFoundation() || !key.isWellFormed() || !terrainDansLaDalle(env, key)) {
+            return key;
+        }
+        boolean seule = Topology.foundationsSharingEdge(view, key).isEmpty();
+        PieceKey k = key;
+        for (int i = 0; i < plus; i++) {
+            if (seule) {
+                k = new PieceKey(k.kind(), k.origin().above(), k.anchor(), k.h(), k.orient(), k.rot());
+            } else {
+                k = k.withH(k.h() + 1);
+                if (!k.isWellFormed() || k.h() > k.kind().maxH() || Topology.foundationsSharingEdge(view, k).isEmpty()) {
+                    break;
+                }
+            }
+            if (!terrainDansLaDalle(env, k)) {
+                return k;
+            }
+        }
+        return key;
+    }
+
+    /** Un bloc plein du terrain dans une case que prendrait la dalle de cette fondation (h impair : deux rangs de cases). */
+    private static boolean terrainDansLaDalle(PlacementEnv env, PieceKey key) {
+        int bas = PieceSolids.slabRow(key);
+        for (int[] c : Footprints.columns(key)) {
+            for (int y = bas; y <= bas + (key.h() & 1); y++) {
+                BlockPos p = new BlockPos(c[0], y, c[1]);
+                if (!env.isFree(p) && !env.isStructure(p) && env.isTerrain(p)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     /** Wall burial rule for one terrain block, see {@link #check}. */
     static boolean mayBury(PieceKey key, BlockPos pos, LongSet placed) {
         return mayBury(key, pos, b -> placed.contains(b.asLong()));

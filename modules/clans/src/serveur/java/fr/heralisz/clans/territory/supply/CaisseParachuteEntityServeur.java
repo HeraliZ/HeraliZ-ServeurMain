@@ -89,6 +89,7 @@ public class CaisseParachuteEntityServeur extends CaisseParachuteEntity {
         BlockPos pos = blockPosition();
         for (int i = 0; i < 4 && !level.getBlockState(pos).canBeReplaced(); i++) pos = pos.above();
         level.setBlock(pos, ClansRegistry.CAISSE.get().defaultBlockState(), Block.UPDATE_ALL);
+        fr.heraliz.noyau.api.Sols.combler(level, pos.below());   // jamais flottante sur une pente (24/12, nouvelle île)
         if (level.getBlockEntity(pos) instanceof CaisseRavitaillementBlockEntity be) {
             be.initialiser(zoneId, clanTag, System.currentTimeMillis());
             try {
