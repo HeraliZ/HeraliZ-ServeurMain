@@ -9,7 +9,7 @@ import math
 import numpy as np
 from numba import njit
 
-from arbres_textures import CREUX
+from arbres_textures import BORD, CREUX
 from geo import Face, repartir
 
 AXE = np.array([8.0, 0.0, 8.0])
@@ -62,6 +62,8 @@ def _directions(n=72, sol=0.34):
 
 class Morceau:
     """Faces d'un arbre avec leur nature : « feuille » (lumière du volume, sans orientation) ou « bois » (rond, lissé)."""
+
+    cibles = None                                                        # cases où la version de près doit tenir (forme déjà livrée)
 
     def __init__(self):
         self.f, self.genre, self.nat, self.op = [], [], [], []
@@ -177,10 +179,14 @@ def _plans(m, P, cles, c, R, r, n, teinte, aplati=0.88, opaque=0.42, decale=0.22
         m.feuille(p, uv, teinte, envers=0.96, opaque=opaque)
 
 
-def touffe(m, P, cles, c, R, r, dehors, dessus=True, teinte=1.0, aplati=0.90, opaque=0.42, reste=23.6, fond=0.30, haut=0.94):
+PLI, VRILLE, CARTE = 0.80, 0.30, 0.90                                    # touffe : pli de sa carte à plat, torsion de ses cartes dressées, demi-grandeur de la carte à plat (parts de R)
+
+
+def touffe(m, P, cles, c, R, r, dehors, dessus=True, teinte=1.0, aplati=0.90, opaque=0.42, reste=23.6, fond=0.22, haut=0.94):
     """Une touffe posée sur le cœur de la couronne : deux demi-images de feuillage dressées et croisées (où que soit l'œil, l'une des deux fait le contour), et, si « dessus »,
     une carte à plat par-dessus, d'une seule face (le relief vu de devant). Rien ne descend dans le cœur : ce serait peint pour rien.
     c : centre de la case (px) ; fond : part de R enfoncée dans le cœur ; haut : part de R dressée au-dessus ; reste : distance (px) dont une carte peut s'écarter du centre de sa case."""
+    demi = cles[0].rstrip("0") + "_demi"                                  # image des cartes dressées : son bas aussi est découpé par les feuilles
     e, d = np.array([1, aplati, 1]), np.array(dehors, float) + r.normal(0, 0.10, 3)
     d /= np.linalg.norm(d)
     A = np.cross((0, 1.0, 0) if abs(d[1]) < 0.85 else (1.0, 0, 0), d)
@@ -190,9 +196,9 @@ def touffe(m, P, cles, c, R, r, dehors, dessus=True, teinte=1.0, aplati=0.90, op
     for i in range(2):
         w = dep + math.pi / 2 * i + r.uniform(-0.2, 0.2)
         T, n = A * math.cos(w) + B * math.sin(w), -A * math.sin(w) + B * math.cos(w)
-        n = n * r.uniform(-0.22, 0.22)
-        q = [d * haut + n - T * k, -d * fond - T, -d * fond + T, d * haut + n + T * k]
-        lot.append((q, ((0.5 - k / 2, 0), (0, 0.60), (1, 0.60), (0.5 + k / 2, 0)), True, (1.04, 0.70)))
+        v, n = n * (VRILLE if i else -VRILLE), n * r.uniform(-0.22, 0.22)              # vrillée : vue par la tranche, elle s'ouvre en éventail
+        q = [d * haut + n - T * k - v, -d * fond - T, -d * fond + T, d * haut + n + T * k + v]
+        lot.append((q, ((0.5 - k / 2, 0), (0, 1), (1, 1), (0.5 + k / 2, 0)), True, (1.04, 0.70)))
     if dessus:
         w, p = r.uniform(0, 2 * math.pi), math.radians(r.uniform(6, 26))
         N = d * math.cos(p) + (A * math.cos(w) + B * math.sin(w)) * math.sin(p)
@@ -200,13 +206,14 @@ def touffe(m, P, cles, c, R, r, dehors, dessus=True, teinte=1.0, aplati=0.90, op
         U /= np.linalg.norm(U)
         V, w = np.cross(N, U), r.uniform(-0.4, 0.4)
         U, V = U * math.cos(w) + V * math.sin(w), -U * math.sin(w) + V * math.cos(w)
-        o = d * 0.30
-        lot.append(([o + (-U + V) * 0.96, o + (-U - V) * 0.96, o + (U - V) * 0.96, o + (U + V) * 0.96], ((0, 0), (0, 1), (1, 1), (1, 0)), False, (1.05, 0.80)))
+        o, pli = d * 0.30, d * PLI                                      # pliée sur sa diagonale, comme un toit : vue de côté, elle garde du volume au lieu d'une pointe
+        lot.append(([o + (-U + V) * CARTE, o + (-U - V) * CARTE - pli, o + (U - V) * CARTE, o + (U + V) * CARTE - pli], ((0, 0), (0, 1), (1, 1), (1, 0)), False, (1.05, 0.80)))
     for q, uv, deux, (clair, bas) in lot:
         q = np.array(q) * e
         s = min(R, reste / np.abs(q).max())                                                          # reste à portée de la case
         p = q * s + np.clip(reste - np.abs(q * s).max(0), 0, 3.0) * r.uniform(-1, 1, 3) + c          # petit écart : casse les alignements
-        x, y, L, H = P.lieux[cles[int(r.integers(len(cles)))]]
+        image = cles[int(r.integers(len(cles)))]                         # tirée même pour rien : les branches des formes déjà posées suivent ce hasard
+        x, y, L, H = P.lieux[demi if deux else image]
         m1 = r.random() < 0.5
         m.feuille(p, [(x + L * (1 - u if m1 else u), y + H * v) for u, v in uv], np.ones((4, 3)) * teinte * np.array([clair, bas, bas, clair])[:, None], envers=0.96, opaque=opaque, deux=deux)
 
@@ -289,10 +296,44 @@ class Couronne:
         return [(tuple(int(z) for z in q[i]), (D[i] * d[i] - 0.42 * self.u[lobe[i]]) / self.a * 16) for i in pris]
 
 
-def coeur(m, P, cle, C, r, k=0.80, cote=34.0, teinte=1.0, plancher=None):
+DENTELLE = 0.080                                                         # chaque pan du cœur dépasse de tant de sa grandeur : son tour déchiqueté couvre l'arête
+
+
+def _agrandir(q, e):
+    """Le même pan, prolongé de e de sa grandeur de chaque côté."""
+    q = np.array(q, float)
+    k = [(-e, -e), (-e, 1 + e), (1 + e, 1 + e), (1 + e, -e)]
+    return [(1 - s) * (1 - t) * q[0] + (1 - s) * t * q[1] + s * t * q[2] + s * (1 - t) * q[3] for s, t in k]
+
+
+def _tient(p, cases, portee):
+    """Cette face tient-elle à portée d'une des cases ?"""
+    p, C = np.asarray(p, float), np.asarray(cases, float) * 16
+    return bool(((C - portee <= p.min(0) + 1e-6) & (C + 16 + portee >= p.max(0) - 1e-6)).all(1).any())
+
+
+def _fendre(q, uv, cases, reste=2):
+    """Le pan, coupé en deux dans sa longueur tant qu'il ne tient à portée d'aucune case (le réduire ferait une fente dans le cœur)."""
+    if not reste or _tient(q, cases, 17.6):
+        return [(q, uv)]
+    q, w = [np.array(p, float) for p in q], [np.array(p, float) for p in uv]
+    if np.linalg.norm(q[0] + q[3] - q[1] - q[2]) > np.linalg.norm(q[0] + q[1] - q[2] - q[3]):       # plus long de 0-3 vers 1-2
+        a, b, ua, ub = (q[0] + q[1]) / 2, (q[3] + q[2]) / 2, (w[0] + w[1]) / 2, (w[3] + w[2]) / 2
+        l = [([q[0], a, b, q[3]], [w[0], ua, ub, w[3]]), ([a, q[1], q[2], b], [ua, w[1], w[2], ub])]
+    else:
+        a, b, ua, ub = (q[0] + q[3]) / 2, (q[1] + q[2]) / 2, (w[0] + w[3]) / 2, (w[1] + w[2]) / 2
+        l = [([q[0], q[1], b, a], [w[0], w[1], ub, ua]), ([a, b, q[2], q[3]], [ua, ub, w[2], w[3]])]
+    return [z for p, u in l for z in _fendre(p, u, cases, reste - 1)]
+
+
+def coeur(m, P, cle, C, r, k=0.80, cote=34.0, teinte=1.0, plancher=None, dentelle=DENTELLE):
     """Cœur de la couronne : une enveloppe opaque de feuillage sombre, une seule face, peinte une seule fois. Elle bouche les trous entre les touffes et cache ce qui est
     derrière ; l'intérieur est vide. k : grandeur par rapport à la couronne ; cote : grandeur d'un pan, au plus (px) ; plancher : hauteur sous laquelle elle ne descend pas (px)."""
     n, ne, dep, x, y, L, H = 6, 3, r.uniform(0, 6), *P.lieux[cle]
+    k = k / (1 + dentelle)
+    if not dentelle:                                                    # pans à bords droits (couronne géante, toute couverte de touffes) : seulement le plein de l'image
+        x, y, L, H = x + BORD, y + BORD, L - 2 * BORD, H - 2 * BORD
+    essai, mieux = 0, None
     while True:                                                         # assez de pans pour que chacun tienne à portée d'une case
         q = np.random.default_rng(7)
         an = []
@@ -305,9 +346,20 @@ def coeur(m, P, cle, C, r, k=0.80, cote=34.0, teinte=1.0, plancher=None):
                 l[..., 1] = np.maximum(l[..., 1], plancher + q.uniform(-2.5, 2.5, np.shape(l[..., 1])))
         pans = [[an[i][j], an[i + 1][j], an[i + 1][(j + 1) % n], an[i][(j + 1) % n]] for i in range(ne - 2) for j in range(n)]
         pans += [[ap, l[j], l[(j + 1) % n], l[(j + 2) % n]] for ap, l in ((haut, an[0]), (bas, an[-1])) for j in range(0, n, 2)]
+        pans = [_agrandir(p, dentelle) for p in pans]
         tour = max((np.ptp([p[1], p[2]], axis=0)[[0, 2]].max() for p in pans[:(ne - 2) * n]), default=0)
         haute = max([np.ptp(p, axis=0).max() for p in pans])
         if haute <= cote:
+            if not m.cibles:
+                break
+            hors = sum(not _tient(p, m.cibles, 17.6) for p in pans)      # forme déjà livrée : on tourne le cœur jusqu'à ce que ses pans tombent bien dans ses cases
+            if mieux is None or hors < mieux[0]:
+                mieux = hors, pans
+            essai += 1
+            if hors and essai < 48:
+                dep += 2 * math.pi / n / 48
+                continue
+            pans = mieux[1]
             break
         if tour > cote or n < ne * 1.2:
             n += 2
@@ -318,7 +370,10 @@ def coeur(m, P, cle, C, r, k=0.80, cote=34.0, teinte=1.0, plancher=None):
         uv = [(u[0], y), (u[0], y + H), (u[1], y + H), (u[1], y)]
         if np.cross(q[2] - q[0], q[3] - q[1]) @ (sum(q) / 4 - C.c) < 0:
             q, uv = q[::-1], uv[::-1]
-        m.feuille(q, uv, teinte, opaque=0.97, deux=False)
+        N = np.cross(q[2] - q[0], q[3] - q[1])
+        clair = teinte * (1.07 + 0.09 * N[1] / max(np.linalg.norm(N), 1e-6))      # le dessus, qui se voit contre le ciel, presque aussi clair que les touffes
+        for q, uv in _fendre(q, uv, m.cibles) if m.cibles else [(q, uv)]:
+            m.feuille(q, uv, clair, opaque=0.97, deux=False)
     return m
 
 

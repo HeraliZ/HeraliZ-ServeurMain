@@ -183,8 +183,9 @@ def _contour(N, r, creux=0.15):
     return bord
 
 
-def bouquet(N, g, clair, moyen, sombre, bois=(0.33, 0.25, 0.18), feuille=(7.0, 9.0), large=0.62, nb=150, bout=None, rond=0.45, creux=0.15, chaud=None, part_chaude=0.0, fruits=0, neige=None):
-    """Masse de feuilles : contour irrégulier, feuilles du bord tournées vers dehors ; plus claires en haut du paquet."""
+def bouquet(N, g, clair, moyen, sombre, bois=(0.33, 0.25, 0.18), feuille=(7.0, 9.0), large=0.62, nb=150, bout=None, rond=0.45, creux=0.15, chaud=None, part_chaude=0.0, fruits=0, neige=None, demi=None):
+    """Masse de feuilles : contour irrégulier, feuilles du bord tournées vers dehors ; plus claires en haut du paquet. demi : ne garde que le haut, sur tant de points,
+    et des feuilles entières : le bas est découpé comme le reste (cartes dressées des touffes)."""
     r = np.random.default_rng(g)
     D = Dessin(N, N)
     clair, moyen, sombre = (np.array(k, float) for k in (clair, moyen, sombre))
@@ -193,6 +194,8 @@ def bouquet(N, g, clair, moyen, sombre, bois=(0.33, 0.25, 0.18), feuille=(7.0, 9
     for i in range(7):                                                      # brindilles qui partent du centre
         a = 2 * math.pi * i / 7 + r.normal(0, 0.2)
         l = float(bord(a)) * 0.78
+        if demi and c + math.sin(a) * l > demi - 3:
+            continue
         D.tige([(c, c), (c + math.cos(a + 0.12) * l * 0.5, c + math.sin(a + 0.12) * l * 0.5), (c + math.cos(a) * l, c + math.sin(a) * l)], 1.1, 0.4, bois, 0.0)
     lot = []
     for i in range(int(nb)):                                               # paquets de 3 à 5 feuilles, bien répartis (spirale)
@@ -211,6 +214,8 @@ def bouquet(N, g, clair, moyen, sombre, bois=(0.33, 0.25, 0.18), feuille=(7.0, 9
             lot.append((h * 0.8 + 0.4 * r.random(), x - math.cos(b) * lo * 0.35, y - math.sin(b) * lo * 0.35, b, lo, lo * large, col))
     lot.sort(key=lambda q: q[0])
     for z, x, y, b, lo, la, col in lot:
+        if demi and max(y, y + math.sin(b) * lo) + 0.3 * la > demi - 0.6:
+            continue
         D.forme(x, y, b, lo, la, col * (0.80 + 0.26 * z), 1 + z, pli=0.42, bout=bout, base=0.78, pointe=0.75, rond=rond)
 
     for i in range(fruits):                                                 # pommes : petites boules rouges et jaunes, un reflet
@@ -223,7 +228,7 @@ def bouquet(N, g, clair, moyen, sombre, bois=(0.33, 0.25, 0.18), feuille=(7.0, 9
 
     def trou(X, Y):
         return np.where(np.hypot(X - c, Y - c) < 0.97 * bord(np.arctan2(Y - c, X - c)), 0.47, 0)
-    return D.finir(seuil=0.40, trou=trou, fond=sombre * 0.60)
+    return D.finir(seuil=0.40, trou=trou, fond=sombre * 0.60)[:demi]
 
 
 # ------------------------------------------------------------------------------------------------ écorces
@@ -280,7 +285,7 @@ def ecorce_bouleau(L, H, g):
     return np.dstack([np.clip(col, 0, 1), np.ones((H, L))])
 
 
-def aiguilles(N, g, clair, moyen, sombre, nb=58, long=(9.5, 13.0)):
+def aiguilles(N, g, clair, moyen, sombre, nb=58, long=(9.5, 13.0), demi=None):
     """Masse de pin : houppes d'aiguilles bien séparées, en étoile au bout de leur rameau, sombres au cœur et claires au bout ; contour irrégulier."""
     r = np.random.default_rng(g)
     D = Dessin(N, N)
@@ -297,11 +302,13 @@ def aiguilles(N, g, clair, moyen, sombre, nb=58, long=(9.5, 13.0)):
         for couche, (n, f, plus) in enumerate(((22, 1.0, -0.10), (15, 0.66, 0.14))):      # longues aiguilles dessous, courtes et claires dessus
             for j in range(n):
                 b = 2 * math.pi * (j + 0.5 * couche) / n + r.normal(0, 0.10)
+                if demi and max(y, y + math.sin(b) * long[1] * f) > demi - 1.0:
+                    continue
                 t = float(np.clip(ton + plus + r.normal(0, 0.08), 0, 1))
                 col = sombre + (moyen - sombre) * min(1, t * 2) if t < 0.5 else moyen + (clair - moyen) * (t - 0.5) * 2
                 D.forme(x, y, b, r.uniform(*long) * f * (0.84 + 0.24 * math.cos(b - a) * k), 1.45, col * tei, 1 + z + 0.02 * couche + r.uniform(0, 0.015), pli=0.10, base=0.52, bout=np.minimum(clair * 1.06, 1), rond=0.35,
                         pointe=0.6)
-    return D.finir(seuil=0.40, trou=lambda X, Y: np.where(np.hypot(X - c, Y - c) < 0.90 * bord(np.arctan2(Y - c, X - c)), 0.47, 0), fond=sombre * 0.55)
+    return D.finir(seuil=0.40, trou=lambda X, Y: np.where(np.hypot(X - c, Y - c) < 0.90 * bord(np.arctan2(Y - c, X - c)), 0.47, 0), fond=sombre * 0.55)[:demi]
 
 
 def rideau(L, H, g, clair, moyen, sombre, brins=11):
@@ -368,8 +375,12 @@ def fondu(bas, haut, H):
     return haut[:H] * (1 - k) + bas[:H] * k
 
 
-def feuillage_plein(N, g, clair, moyen, sombre, feuille=(6.0, 8.0), large=0.62, nb=420, aiguille=False):
-    """Feuillage serré, sans trou ni bord : le cœur des couronnes. Sombre au fond, quelques feuilles claires devant."""
+BORD = 6                                                                 # tour déchiqueté des images de cœur, en points
+
+
+def feuillage_plein(N, g, clair, moyen, sombre, feuille=(6.0, 8.0), large=0.62, nb=420, aiguille=False, bord=BORD):
+    """Feuillage serré, sans trou : le cœur des couronnes. Sombre au fond, quelques feuilles claires devant. Le tour (« bord » points) est découpé par les feuilles
+    elles-mêmes : contre le ciel, un pan du cœur ne finit jamais par une ligne droite."""
     r = np.random.default_rng(g)
     D = Dessin(N, N)
     clair, moyen, sombre = (np.array(k, float) for k in (clair, moyen, sombre))
@@ -381,12 +392,16 @@ def feuillage_plein(N, g, clair, moyen, sombre, feuille=(6.0, 8.0), large=0.62, 
             b, lo = b0 + 2 * math.pi * j / m + r.normal(0, 0.3), r.uniform(*feuille)
             t = float(np.clip(0.22 + 0.42 * h + r.normal(0, 0.09), 0, 1))
             col = sombre + (moyen - sombre) * min(1, t * 2) if t < 0.5 else moyen + (clair - moyen) * (t - 0.5) * 2
-            lot.append((h * 0.8 + 0.4 * r.random(), x, y, b, lo, 1.6 if aiguille else lo * large, col))
+            f = (h * 0.8 + 0.4 * r.random(), x, y, b, lo, 1.6 if aiguille else lo * large, col)
+            px, py, d = x + math.cos(b) * lo, y + math.sin(b) * lo, bord * 0.7
+            if d < x < N - d and d < y < N - d and 0.6 < px < N - 0.6 and 0.6 < py < N - 0.6:      # feuille entière, attachée au plein
+                lot.append(f)
     lot.sort(key=lambda q: q[0])
     for z, x, y, b, lo, la, col in lot:
         D.forme(x, y, b, lo, la, col * (0.66 + 0.34 * z), 1 + z, pli=0.10 if aiguille else 0.42, base=0.78, pointe=0.75)
     im = D.finir(seuil=0.40, fond=sombre * 0.60)
-    im[..., 3] = 1.0
+    X = np.minimum(np.arange(N) + 0.5, N - 0.5 - np.arange(N))
+    im[..., 3] = np.maximum(im[..., 3], np.minimum(X[:, None], X[None]) >= bord)
     return im
 
 

@@ -255,11 +255,12 @@ def arbres(s, especes=None, apercu=None):
         s.faces["arbre_%s (près, loin, horizon)" % nom] = "%d / %d / %d" % d["faces"]
         feuilles = [q.p for q, g in zip(m.f, m.genre) if g > 0] or [q.p for q in m.f if _loin_axe(q.p) > 1.8 * m.rayon + 6]    # arbre mort : ses branches
         haut = max(float(q.p[:, 1].max()) for q in m.f) / 16
-        D.append(dict(nom=nom, espece=e, taille=AR.taille(e, haut), hauteur=int(round(haut)), troncs=len(m.tronc), souche="arbre_souche_" + nom if d["souche"] else "",
+        taille, hauteur = AR.taille_figee(nom, haut)
+        D.append(dict(nom=nom, espece=e, taille=taille or AR.taille(e, haut), hauteur=hauteur, troncs=len(m.tronc), souche="arbre_souche_" + nom if d["souche"] else "",
                       brule=bool(AR.ESPECES[e][1][f].get("brule")), tons=AR.TONS[e], cases=[list(c) for c in cases], eau=[0] if AR.ESPECES[e][1][f].get("eau") else [], dur={str(cases.index(c)): b for c, b in m.dur.items()}, vides=vides,
                       faces=list(d["faces"]), tronc=round(m.rayon / 16, 2), couronne=round(max([_loin_axe(p) for p in feuilles] or [16.0]) / 16, 1),
                       nu=round(max(0, min([float(p[:, 1].min()) for p in feuilles] or [0])) / 16, 1)))
-    AR.figer([(q["nom"], q["cases"], q["troncs"]) for q in D])
+    AR.figer([(q["nom"], q["cases"], q["troncs"], q["taille"], q["hauteur"]) for q in D])
     planches = [P] + [f() for f in AR.PLANCHES.values()]                 # la planche des arbres, et celles que des espèces partagent (palmiers)
     for q in (s, apercu):
         for pl in planches if q else ():

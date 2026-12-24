@@ -111,7 +111,7 @@ def _branches(P, forme, g, niveau, r, m):
 def _couronne(P, forme, g, niveau, r, m):
     """Son pied se pose 7 blocs au-dessus de celui de la pièce « branches » (juste au-dessus de sa collision) : la couronne coiffe les branches."""
     C = Couronne(forme["centre"], forme["axes"], 24, np.random.default_rng(g + 1), 0.17)      # lobes peu profonds : les pans du cœur restent grands
-    coeur(m, P, forme["plein"], C, np.random.default_rng(g + 2), 0.78, 35.0 if niveau == 0 else 96.0, 0.74)
+    coeur(m, P, forme["plein"], C, np.random.default_rng(g + 2), 0.78, 35.0 if niveau == 0 else 96.0, 0.74, dentelle=0)
     a, b, c = (k ** 1.6 for k in forme["axes"])
     n = int(4 * math.pi * ((a * b + a * c + b * c) / 3) ** (1 / 1.6) * (0.085 if niveau == 0 else 0.040))
     for i, (q, d) in enumerate(C.cases(n, np.random.default_rng(g + 3), (), 0.70, 0.84)):
