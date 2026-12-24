@@ -3,6 +3,7 @@ package com.caracrea.paint;
 import com.caracrea.character.Appearance;
 import com.caracrea.character.BodyType;
 import com.caracrea.character.FaceState;
+import com.caracrea.model.Slot;
 
 /**
  * Paints a character. Painting is deterministic, so every client produces
@@ -74,6 +75,34 @@ public final class SkinPainter {
     public static Canvas paintDetail(Appearance appearance, FaceState state) {
         Canvas canvas = new Canvas(Canvas.DETAIL_SIZE);
         DetailPainter.paint(canvas, appearance);
+        tete(canvas, appearance, state);
+        return canvas;
+    }
+
+    /** Ce qu'une vignette du créateur montre : la tête, le haut ou le bas du corps. */
+    public enum Zone { TETE, HAUT, BAS }
+
+    /** Repeint, dans un atlas déjà peint, seulement la zone que change un choix ({@code appearance} : avec ce choix). */
+    public static void repaint(Canvas atlas, Appearance appearance, Zone zone) {
+        switch (zone) {
+            case TETE -> {
+                // chaque coiffure range ses boîtes à sa façon : la place des cheveux d'avant est rendue vide
+                int[] pixels = atlas.pixels();
+                int y0 = Slot.HAIR.v * Canvas.SCALE;
+                for (int y = y0; y < y0 + Slot.HAIR.height * Canvas.SCALE; y++) {
+                    int o = y * Canvas.DETAIL_SIZE + Slot.HAIR.u * Canvas.SCALE;
+                    java.util.Arrays.fill(pixels, o, o + Slot.HAIR.width * Canvas.SCALE, 0);
+                }
+                DetailPainter.paint(atlas, appearance, DetailPainter.CHEVEUX);
+                tete(atlas, appearance, FaceState.NEUTRAL);
+            }
+            case HAUT -> DetailPainter.paint(atlas, appearance, DetailPainter.TORSE | DetailPainter.BRAS);
+            case BAS -> DetailPainter.paint(atlas, appearance, DetailPainter.TORSE | DetailPainter.JAMBES);
+        }
+    }
+
+    /** La tête en haute définition, dans son coin de l'atlas. */
+    private static void tete(Canvas canvas, Appearance appearance, FaceState state) {
         Canvas head = new Canvas(64 * Canvas.HD_SCALE, Canvas.HD_SCALE, HD_HEAD);
         paintHead(head, appearance, state);
         // The atlas and the 8x layout share the same pixel coordinates for the head.
@@ -82,7 +111,6 @@ public final class SkinPainter {
         for (int y = 0; y < HD_HEAD.h(); y++) {
             System.arraycopy(from, y * HD_HEAD.w(), to, y * Canvas.DETAIL_SIZE, HD_HEAD.w());
         }
-        return canvas;
     }
 
     private static void paintHead(Canvas canvas, Appearance appearance, FaceState state) {

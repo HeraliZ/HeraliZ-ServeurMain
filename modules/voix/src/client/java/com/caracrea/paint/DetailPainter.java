@@ -18,16 +18,35 @@ final class DetailPainter {
     private DetailPainter() {
     }
 
+    /** Familles de morceaux : les vignettes du créateur ne repeignent que ce qu'un choix change. */
+    static final int CHEVEUX = 1;
+    static final int TORSE = 2;
+    static final int BRAS = 4;
+    static final int JAMBES = 8;
+
     static void paint(Canvas canvas, Appearance a) {
+        paint(canvas, a, CHEVEUX | TORSE | BRAS | JAMBES);
+    }
+
+    static void paint(Canvas canvas, Appearance a, int quoi) {
         Look l = new Look(a);
-        depliee(canvas, l, Part.BODY, Slot.TORSO, 8);
-        depliee(canvas, l, Part.RIGHT_LEG, Slot.LEG_RIGHT, 4);
-        depliee(canvas, l, Part.LEFT_LEG, Slot.LEG_LEFT, 4);
-        bras(canvas, l, Part.RIGHT_ARM, Slot.ARM_RIGHT);
-        bras(canvas, l, Part.LEFT_ARM, Slot.ARM_LEFT);
+        if ((quoi & TORSE) != 0) {
+            depliee(canvas, l, Part.BODY, Slot.TORSO, 8);
+        }
+        if ((quoi & JAMBES) != 0) {
+            depliee(canvas, l, Part.RIGHT_LEG, Slot.LEG_RIGHT, 4);
+            depliee(canvas, l, Part.LEFT_LEG, Slot.LEG_LEFT, 4);
+        }
+        if ((quoi & BRAS) != 0) {
+            bras(canvas, l, Part.RIGHT_ARM, Slot.ARM_RIGHT);
+            bras(canvas, l, Part.LEFT_ARM, Slot.ARM_LEFT);
+        }
         HairPainter.Coupe coupe = null;
         for (BoxSpec box : CharacterModelSpec.visible(a)) {
             if (box.material() == Material.HEAD || box.material() == Material.LIMB) {
+                continue;
+            }
+            if ((quoi & (box.material() == Material.HAIR ? CHEVEUX : box.bone().isLeg() ? JAMBES : TORSE)) == 0) {
                 continue;
             }
             for (Face face : Face.VALUES) {

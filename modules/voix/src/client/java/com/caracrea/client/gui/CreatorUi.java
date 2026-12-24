@@ -1,13 +1,21 @@
 package com.caracrea.client.gui;
 
 import com.caracrea.client.gui.kit.Ui;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.BufferUploader;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FormattedCharSequence;
 import org.joml.Matrix4f;
 
 import java.util.Locale;
@@ -64,6 +72,86 @@ final class CreatorUi {
         return g.bufferSource().getBuffer(RenderType.gui());
     }
 
+    /** Vrai pendant {@link #grouper}. */
+    private static boolean groupe;
+
+    /**
+     * Dessine tout un écran en regroupant ses formes et ses textes : ceux qui se suivent partent ensemble à la carte graphique
+     * (une centaine d'envois au lieu de plusieurs centaines pour le créateur).
+     */
+    static void grouper(GuiGraphics g, Runnable dessin) {
+        groupe = true;
+        try {
+            g.drawManaged(dessin);
+        } finally {
+            groupe = false;
+        }
+    }
+
+    private static void fin(GuiGraphics g) {
+        if (!groupe) {
+            g.flush();
+        }
+    }
+
+    /** Commence une suite d'images d'une même texture : {@link #image} autant de fois que voulu, puis {@link #finImages}. */
+    static BufferBuilder images(GuiGraphics g, ResourceLocation texture) {
+        g.flush();
+        RenderSystem.setShaderTexture(0, texture);
+        RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        BufferBuilder b = Tesselator.getInstance().getBuilder();
+        b.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+        return b;
+    }
+
+    static void image(BufferBuilder b, Matrix4f m, float x0, float y0, float x1, float y1, float u0, float v0, float u1, float v1, int argb) {
+        int r = argb >> 16 & 255, v = argb >> 8 & 255, bl = argb & 255, a = argb >>> 24;
+        b.vertex(m, x0, y0, 0).uv(u0, v0).color(r, v, bl, a).endVertex();
+        b.vertex(m, x0, y1, 0).uv(u0, v1).color(r, v, bl, a).endVertex();
+        b.vertex(m, x1, y1, 0).uv(u1, v1).color(r, v, bl, a).endVertex();
+        b.vertex(m, x1, y0, 0).uv(u1, v0).color(r, v, bl, a).endVertex();
+    }
+
+    static void finImages() {
+        BufferUploader.drawWithShader(Tesselator.getInstance().getBuilder().end());
+        RenderSystem.disableBlend();
+    }
+
+    /** Une bande inclinée, transparente à ses bords et en bas (rayon de soleil) : du haut (x0, y0) au bas (x1, y1). */
+    static void rayon(GuiGraphics g, float x0, float y0, float x1, float y1, float w0, float w1, int argb) {
+        int bord = argb & 0xFFFFFF;
+        VertexConsumer vc = buffer(g);
+        Matrix4f m = g.pose().last().pose();
+        vertex(vc, m, x0 - w0, y0, bord);
+        vertex(vc, m, x1 - w1, y1, bord);
+        vertex(vc, m, x1, y1, bord);
+        vertex(vc, m, x0, y0, argb);
+        vertex(vc, m, x0, y0, argb);
+        vertex(vc, m, x1, y1, bord);
+        vertex(vc, m, x1 + w1, y1, bord);
+        vertex(vc, m, x0 + w0, y0, bord);
+        fin(g);
+    }
+
+    private static final float[] SINUS = {0, 0.8660254F, 0.8660254F, 0, -0.8660254F, -0.8660254F, 0};
+    private static final float[] COSINUS = {1, 0.5F, -0.5F, -1, -0.5F, 0.5F, 1};
+
+    /** Un grain de lumière : six côtés suffisent à cette taille. */
+    static void grain(GuiGraphics g, float x, float y, float r, int argb) {
+        int bord = argb & 0xFFFFFF;
+        VertexConsumer vc = buffer(g);
+        Matrix4f m = g.pose().last().pose();
+        for (int i = 0; i < 6; i++) {
+            vertex(vc, m, x + r * SINUS[i], y - r * COSINUS[i], bord);
+            vertex(vc, m, x, y, argb);
+            vertex(vc, m, x, y, argb);
+            vertex(vc, m, x + r * SINUS[i + 1], y - r * COSINUS[i + 1], bord);
+        }
+        fin(g);
+    }
+
     /** Plain rectangle, its edges on whole screen pixels (a line one pixel thick never disappears, whatever the interface scale). */
     static void rect(GuiGraphics g, float x0, float y0, float x1, float y1, int argb) {
         if (x1 <= x0 || y1 <= y0 || argb >>> 24 == 0) {
@@ -71,7 +159,7 @@ final class CreatorUi {
         }
         Matrix4f m = g.pose().last().pose();
         quad(buffer(g), m, snap(x0, m.m00(), m.m30()), snap(y0, m.m11(), m.m31()), snap(x1, m.m00(), m.m30()), snap(y1, m.m11(), m.m31()), argb, argb, argb, argb);
-        g.flush();
+        fin(g);
     }
 
     /** Horizontal gradient, left to right. */
@@ -80,7 +168,7 @@ final class CreatorUi {
             return;
         }
         quad(buffer(g), g.pose().last().pose(), x0, y0, x1, y1, left, left, right, right);
-        g.flush();
+        fin(g);
     }
 
     /** Vertical gradient, top to bottom. */
@@ -89,7 +177,14 @@ final class CreatorUi {
             return;
         }
         quad(buffer(g), g.pose().last().pose(), x0, y0, x1, y1, top, bottom, bottom, top);
-        g.flush();
+        fin(g);
+    }
+
+    /** Un voile fort dans le coin haut gauche, qui s'efface vers la droite et vers le bas. */
+    static void coin(GuiGraphics g, float x0, float y0, float x1, float y1, int fort) {
+        int rien = fort & 0xFFFFFF;
+        quad(buffer(g), g.pose().last().pose(), x0, y0, x1, y1, fort, rien, rien, rien);
+        fin(g);
     }
 
     /** Inner border of thickness {@code t} (one screen pixel), its edges on whole screen pixels. */
@@ -104,7 +199,7 @@ final class CreatorUi {
         quad(vc, m, x0, y1 - t, x1, y1, argb, argb, argb, argb);
         quad(vc, m, x0, y0 + t, x0 + t, y1 - t, argb, argb, argb, argb);
         quad(vc, m, x1 - t, y0 + t, x1, y1 - t, argb, argb, argb, argb);
-        g.flush();
+        fin(g);
     }
 
     /** Arc of a ring from fraction {@code from} to fraction {@code to} of a turn (0 = noon, clockwise). */
@@ -145,7 +240,7 @@ final class CreatorUi {
             s0 = s1;
             c0 = c1;
         }
-        g.flush();
+        fin(g);
     }
 
     static void ring(GuiGraphics g, float cx, float cy, float rIn, float rOut, int argb) {
@@ -180,7 +275,7 @@ final class CreatorUi {
             vertex(vc, m, cx, cy, argb);
             vertex(vc, m, cx + rx * (float) Math.sin(t1), cy - ry * (float) Math.cos(t1), edge);
         }
-        g.flush();
+        fin(g);
     }
 
     /** Straight stroke of thickness {@code t}. */
@@ -197,21 +292,20 @@ final class CreatorUi {
         vertex(vc, m, x0 + nx, y0 + ny, argb);
         vertex(vc, m, x1 + nx, y1 + ny, argb);
         vertex(vc, m, x1 - nx, y1 - ny, argb);
-        g.flush();
+        fin(g);
     }
 
     // ------------------------------------------------------------------ buttons
 
-    /** Background of a button (outlined, or gold when {@code primary}); {@code hover} from 0 to 1. */
-    static void button(GuiGraphics g, float x, float y, float w, float h, boolean primary, float hover, float px) {
-        if (primary) {
-            gradientV(g, x, y, x + w, y + h, a(GOLD, 84 + 36 * hover), a(GOLD, 52 + 32 * hover));
-            border(g, x, y, w, h, px, a(GOLD, 255));
-        } else {
-            rect(g, x, y, x + w, y + h, a(WHITE, 16 + 16 * hover));
-            border(g, x, y, w, h, px, a(WHITE, 60 + 80 * hover));
-        }
+    /** Le bouton qui valide tout l'écran : plein, or, avec une lueur ; {@code hover} de 0 à 1. */
+    static void golden(GuiGraphics g, float x, float y, float w, float h, float hover, float px) {
+        glow(g, x + w / 2, y + h / 2, w * 0.62F, h * (1.15F + 0.2F * hover), a(GOLD, 42 + 34 * hover));
+        gradientV(g, x, y, x + w, y + h, a(mix(0xF0CE7C, WHITE, 0.16F * hover), 250), a(mix(0xCFA449, WHITE, 0.10F * hover), 250));
+        border(g, x, y, w, h, px, a(0xFFE9B4, 255));
     }
+
+    /** Lettres posées sur l'or. */
+    static final int ON_GOLD = 0x1D1505;
 
     /** Background of an option: discreet grey, blue when chosen. */
     static void optionBack(GuiGraphics g, float x, float y, float w, float h, float px, boolean on, float hover, float alpha) {
@@ -221,6 +315,26 @@ final class CreatorUi {
         } else {
             rect(g, x, y, x + w, y + h, a(WHITE, (15 + 15 * hover) * alpha));
             border(g, x, y, w, h, px, a(WHITE, (34 + 70 * hover) * alpha));
+        }
+    }
+
+    /** Fond d'une vignette : plus clair en haut, pour que des cheveux noirs s'y détachent ; bleu quand elle est choisie. */
+    static void imageBack(GuiGraphics g, float x, float y, float w, float h, boolean on, float hover, float alpha) {
+        if (on) {
+            gradientV(g, x, y, x + w, y + h, a(SELECT, 255 * alpha), a(0x27518F, 255 * alpha));
+        } else {
+            gradientV(g, x, y, x + w, y + h, a(mix(0x4A5361, WHITE, 0.12F * hover), 255 * alpha), a(mix(0x20252D, WHITE, 0.08F * hover), 255 * alpha));
+        }
+    }
+
+    /** Cadre d'une vignette : un trait fin, qui s'éclaire au survol ; large et bleu, doublé de clair, quand elle est choisie. */
+    static void imageFrame(GuiGraphics g, float x, float y, float w, float h, float px, boolean on, float hover, float alpha) {
+        if (on) {
+            float t = Math.round(1.4F / px) * px;
+            border(g, x - t, y - t, w + 2 * t, h + 2 * t, t, a(SELECT, 255 * alpha));
+            border(g, x, y, w, h, px, a(SELECT_EDGE, 255 * alpha));
+        } else {
+            border(g, x, y, w, h, px, a(WHITE, (46 + 170 * hover) * alpha));
         }
     }
 
@@ -268,6 +382,16 @@ final class CreatorUi {
 
     static final float SWITCH_W = 24;
 
+    /** Flèche « revenir en arrière » : un arc qui part vers la gauche. */
+    static void retour(GuiGraphics g, float cx, float cy, float r, float t, int argb) {
+        ring(g, cx, cy, r - t / 2, r + t / 2, 0, 0.60F, argb);
+        ring(g, cx, cy, r - t / 2, r + t / 2, 0.84F, 1, argb);
+        float x = cx - 0.82F * r, y = cy - 0.56F * r, k = r * 0.62F;
+        stroke(g, x, y, x - 0.10F * k, y - 1.25F * k, t, argb);
+        stroke(g, x, y, x + 1.20F * k, y - 0.05F * k, t, argb);
+        disc(g, x, y, t / 2, argb);
+    }
+
     /** Chevron ‹ or › drawn with two strokes, centred on (cx, cy). */
     static void chevron(GuiGraphics g, float cx, float cy, float k, boolean left, float t, int argb) {
         float s = left ? 1 : -1;
@@ -288,6 +412,17 @@ final class CreatorUi {
         };
     }
 
+    /** {@code x} (ou {@code y}) ramené sur un pixel entier de l'écran : une image dessinée à sa vraie taille reste nette. */
+    static float snapX(GuiGraphics g, float x) {
+        Matrix4f m = g.pose().last().pose();
+        return snap(x, m.m00(), m.m30());
+    }
+
+    static float snapY(GuiGraphics g, float y) {
+        Matrix4f m = g.pose().last().pose();
+        return snap(y, m.m11(), m.m31());
+    }
+
     private static float snap(float v, float scale, float shift) {
         double s = Math.max(1, Minecraft.getInstance().getWindow().getGuiScale());
         return scale == 0 ? v : v + ((float) (Math.round((scale * v + shift) * s) / s) - (scale * v + shift)) / scale;
@@ -304,6 +439,15 @@ final class CreatorUi {
         g.pose().pushPose();
         g.pose().translate(snap(align == LEFT ? x : align == CENTRE ? x - w / 2 : x - w, m.m00(), m.m30()), snap(cy - middle(f), m.m11(), m.m31()), 0);
         g.drawString(font, c, 0, 0, argb, false);
+        g.pose().popPose();
+    }
+
+    /** Une ligne d'un texte déjà coupé ({@code Font.split}), dans la police {@code f}. */
+    static void line(GuiGraphics g, Font font, FormattedCharSequence s, ResourceLocation f, float x, float cy, int argb) {
+        Matrix4f m = g.pose().last().pose();
+        g.pose().pushPose();
+        g.pose().translate(snap(x, m.m00(), m.m30()), snap(cy - middle(f), m.m11(), m.m31()), 0);
+        g.drawString(font, s, 0, 0, argb, false);
         g.pose().popPose();
     }
 
