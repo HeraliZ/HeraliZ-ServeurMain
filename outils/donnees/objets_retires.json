@@ -9,7 +9,12 @@
   },
   "accessoires": {
     "arkaniaz:sr25s": "23/12, audit avant l'ouverture : ne se monte sur aucune arme du jeu (silencieux du SR-25, arme retirée ; outils/accessoires.py, PROPRES)",
-    "gucci_attachments:laser_hs507c": "23/12, audit avant l'ouverture : ne se monte sur aucune arme du jeu (modèle qui flotte ; outils/accessoires.py, EXCLUS)"
+    "gucci_attachments:laser_hs507c": "23/12, audit avant l'ouverture : ne se monte sur aucune arme du jeu (modèle qui flotte ; outils/accessoires.py, EXCLUS)",
+    "tacz:muzzle_silence_knight_qd": "24/12, grand tri : ancien nom que TaCZ change tout seul en muzzle_silencer_knight_qd ; donné sous les deux noms, il sortait deux fois trop souvent",
+    "tacz:muzzle_silence_mirage": "24/12, grand tri : ancien nom que TaCZ change tout seul en muzzle_silencer_mirage ; donné sous les deux noms, il sortait deux fois trop souvent",
+    "tacz:muzzle_silence_phantom_s1": "24/12, grand tri : ancien nom que TaCZ change tout seul en muzzle_silencer_phantom_s1 ; donné sous les deux noms, il sortait deux fois trop souvent",
+    "tacz:muzzle_silence_ptilopsis": "24/12, grand tri : ancien nom que TaCZ change tout seul en muzzle_silencer_ptilopsis ; donné sous les deux noms, il sortait deux fois trop souvent",
+    "tacz:muzzle_silence_ursus": "24/12, grand tri : ancien nom que TaCZ change tout seul en muzzle_silencer_ursus ; donné sous les deux noms, il sortait deux fois trop souvent"
   },
   "tenues": {
     "rescape": "24/12, choix du propriétaire : dix tenues complètes au lieu de vingt-trois",

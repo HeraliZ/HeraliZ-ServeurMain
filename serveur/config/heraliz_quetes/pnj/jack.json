@@ -648,11 +648,6 @@
       },
       {
         "objet": "tacz:attachment",
-        "nbt": "{AttachmentId:\"tacz:muzzle_silence_phantom_s1\"}",
-        "prix": 1400
-      },
-      {
-        "objet": "tacz:attachment",
         "nbt": "{AttachmentId:\"tacz:muzzle_silencer_phantom_s1\"}",
         "prix": 1400
       },

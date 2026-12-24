@@ -1977,3 +1977,7 @@ heraliz_7_vector_custom/data/arkaniaz_custom/tacz_tags/attachments/sniper_extend
 heraliz_7_vector_custom/data/arkaniaz_custom/tacz_tags/attachments/stock.json
 heraliz_accessoires/data/maxstuff/tacz_tags/attachments/allow_attachments/deagle_12g.json
 heraliz_accessoires/data/maxstuff/tacz_tags/attachments/allow_attachments/thunderbird_short.json
+# 24/12 : silencieux sous leur ancien nom (TaCZ change muzzle_silence_* en muzzle_silencer_*)
+heraliz_crafts/data/heraliz_crafts/recipes/accessoires/tacz_muzzle_silence_mirage.json
+heraliz_crafts/data/heraliz_crafts/recipes/accessoires/tacz_muzzle_silence_phantom_s1.json
+heraliz_crafts/data/heraliz_crafts/recipes/accessoires/tacz_muzzle_silence_ptilopsis.json
