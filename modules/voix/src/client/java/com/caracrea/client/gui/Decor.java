@@ -2,7 +2,6 @@ package com.caracrea.client.gui;
 
 import com.caracrea.CaraCrea;
 import com.mojang.blaze3d.vertex.BufferBuilder;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.texture.TextureManager;
@@ -11,6 +10,7 @@ import net.minecraft.util.Mth;
 import org.joml.Matrix4f;
 
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
 
 import static com.caracrea.client.gui.CreatorUi.a;
 
@@ -34,15 +34,27 @@ final class Decor {
             {0.24F, 0.40F, 11, 30, 20, 0.31F}, {0.31F, 0.50F, 16, 42, 26, 0.23F}, {0.39F, 0.585F, 9, 26, 18, 0.41F}, {0.45F, 0.68F, 18, 48, 16, 0.19F}};
     private static final int POUSSIERES = 44;
 
-    private volatile boolean pret;
+    /** Fil d'affichage seulement : les images y arrivent, et l'écran s'y ferme. */
+    private boolean pret;
+    private boolean ferme;
     private float apparition;
     private float temps;
 
     Decor() {
         TextureManager textures = Minecraft.getInstance().getTextureManager();
-        // lues en arrière-plan : l'écran s'ouvre sans à-coup, sur un voile sombre si elles tardent
-        CompletableFuture.allOf(textures.preload(CLAIRIERE, Util.backgroundExecutor()), textures.preload(FLOUE, Util.backgroundExecutor()))
-                .thenRun(() -> pret = true);
+        // Lues sur un fil à elles : l'écran s'ouvre sans à-coup, sur un voile sombre où le décor apparaît en fondu. Les fils
+        // d'arrière-plan du jeu, eux, peuvent être occupés plusieurs secondes par le monde qui charge (première arrivée).
+        Executor fil = tache -> {
+            Thread t = new Thread(tache, "CaraCrea backdrop");
+            t.setDaemon(true);
+            t.start();
+        };
+        CompletableFuture.allOf(textures.preload(CLAIRIERE, fil), textures.preload(FLOUE, fil)).thenRun(() -> {
+            pret = true;
+            if (ferme) {
+                liberer();                             // l'écran s'est fermé avant : rien ne doit rester en mémoire
+            }
+        });
     }
 
     /** {@code pas} : durée de l'image, en soixantièmes de seconde. */
@@ -116,11 +128,16 @@ final class Decor {
 
     /** Rend la mémoire de la carte graphique : le créateur ne sert qu'une fois ou presque. */
     void fermer() {
+        ferme = true;
         if (pret) {
-            TextureManager textures = Minecraft.getInstance().getTextureManager();
-            textures.release(CLAIRIERE);
-            textures.release(FLOUE);
+            liberer();
         }
+    }
+
+    private static void liberer() {
+        TextureManager textures = Minecraft.getInstance().getTextureManager();
+        textures.release(CLAIRIERE);
+        textures.release(FLOUE);
     }
 
     private static float part(float x) {

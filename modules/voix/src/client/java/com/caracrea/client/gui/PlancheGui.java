@@ -2,46 +2,55 @@ package com.caracrea.client.gui;
 
 import com.caracrea.CaraCrea;
 import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.blaze3d.platform.TextureUtil;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.ResourceManager;
 import org.joml.Matrix4f;
 
-/** Une seule texture pour toutes les petites images d'un écran : elle se remplit morceau par morceau et se dessine d'un coup. */
-final class PlancheGui {
+/**
+ * Une seule texture pour toutes les petites images d'un écran : elle se remplit morceau par morceau et se dessine d'un coup.
+ * Elle n'existe que sur la carte graphique (4 octets par pixel, aucune copie en mémoire vive), et {@link #fermer} la rend.
+ */
+final class PlancheGui extends AbstractTexture {
+    /** Bord transparent posé autour de chaque morceau : au plus un pixel de lissage ne prend rien à son voisin. */
+    static final int BORD = 1;
+
     private final int largeur;
     private final int hauteur;
     private final ResourceLocation lieu;
-    private final DynamicTexture texture;
     private BufferBuilder tampon;
     private Matrix4f matrice;
 
     PlancheGui(String nom, int largeur, int hauteur) {
         this.largeur = largeur;
         this.hauteur = hauteur;
-        texture = new DynamicTexture(largeur, hauteur, true);
         lieu = new ResourceLocation(CaraCrea.MOD_ID, nom);
-        Minecraft.getInstance().getTextureManager().register(lieu, texture);
-        texture.upload();                              // vide et transparente avant ses premières images
+        TextureUtil.prepareImage(getId(), largeur, hauteur);
+        Minecraft.getInstance().getTextureManager().register(lieu, this);
     }
 
-    /** Pose une image ARGB en ({@code x}, {@code y}) et envoie ce seul morceau à la carte graphique. */
+    /** Rien à lire dans les ressources du jeu. */
+    @Override
+    public void load(ResourceManager ressources) {
+    }
+
+    /** Pose une image ARGB en ({@code x}, {@code y}), à {@link #BORD} pixel au moins du bord de la planche, et envoie ce seul morceau. */
     void poser(int x, int y, int w, int h, int[] argb) {
-        NativeImage image = texture.getPixels();
-        if (image == null) {
-            return;
-        }
-        for (int j = 0, i = 0; j < h; j++) {
-            for (int k = 0; k < w; k++, i++) {
-                int c = argb[i];
-                // Minecraft range ses pixels en alpha, bleu, vert, rouge
-                image.setPixelRGBA(x + k, y + j, c & 0xFF00FF00 | (c & 0xFF) << 16 | c >> 16 & 0xFF);
+        try (NativeImage image = new NativeImage(w + 2 * BORD, h + 2 * BORD, true)) {
+            for (int j = 0, i = 0; j < h; j++) {
+                for (int k = 0; k < w; k++, i++) {
+                    int c = argb[i];
+                    // Minecraft range ses pixels en alpha, bleu, vert, rouge
+                    image.setPixelRGBA(BORD + k, BORD + j, c & 0xFF00FF00 | (c & 0xFF) << 16 | c >> 16 & 0xFF);
+                }
             }
+            bind();
+            image.upload(0, x - BORD, y - BORD, 0, 0, w + 2 * BORD, h + 2 * BORD, true, true, false, false);
         }
-        texture.bind();
-        image.upload(0, x, y, x, y, w, h, true, true, false, false);
     }
 
     /** À appeler avant une suite de {@link #dessiner}, puis {@link #finir}. */

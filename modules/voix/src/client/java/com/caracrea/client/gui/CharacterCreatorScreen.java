@@ -14,6 +14,7 @@ import com.caracrea.client.gui.kit.Ui;
 import com.caracrea.network.CaraCreaNetwork;
 import com.caracrea.network.CaraCreaNetwork.SaveAppearance;
 import com.caracrea.paint.Colors;
+import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -66,14 +67,14 @@ public class CharacterCreatorScreen extends Screen {
 
     /** Groups of traits shown together, with where the camera looks. */
     enum Category {
-        BODY("body", "CORPS", 0.95F, 2.0F, Trait.SKIN_TONE),
-        FACE("face", "VISAGE", 1.645F, 0.95F, Trait.NOSE_STYLE, Trait.MOUTH_STYLE, Trait.MOUTH_WIDTH, Trait.BROW_STYLE, Trait.FACIAL_HAIR, Trait.LIP_COLOR),
-        EYES("eyes", "OEIL", 1.655F, 0.84F, Trait.EYE_SHAPE, Trait.EYE_COLOR, Trait.EYE_SIZE, Trait.EYE_SPACING, Trait.EYE_HEIGHT, Trait.IRIS_SIZE),
-        HAIR("hair", "CHEVEUX", 1.66F, 1.04F, Trait.HAIR_STYLE, Trait.HAIR_COLOR),
-        TOP("top", "TSHIRT", 1.12F, 1.60F, Trait.SHIRT_STYLE, Trait.SHIRT_COLOR, Trait.SHIRT_COLOR2),
-        BOTTOM("bottom", "PANTALON", 0.52F, 1.2F, Trait.PANTS_STYLE, Trait.PANTS_COLOR),
-        SHOES("shoes", "CHAUSSURE", 0.22F, 0.70F, Trait.SHOES_STYLE, Trait.SHOES_COLOR),
-        DETAILS("details", "CICATRICE", 0.95F, 2.0F, Trait.MARKS, Trait.WEAR);
+        BODY("body", "CORPS", 0.95F, 2.0F, -18, 0, Trait.SKIN_TONE),
+        FACE("face", "VISAGE", 1.645F, 0.95F, -18, 0, Trait.NOSE_STYLE, Trait.MOUTH_STYLE, Trait.MOUTH_WIDTH, Trait.BROW_STYLE, Trait.FACIAL_HAIR, Trait.LIP_COLOR),
+        EYES("eyes", "OEIL", 1.655F, 0.84F, -14, 0, Trait.EYE_SHAPE, Trait.EYE_COLOR, Trait.EYE_SIZE, Trait.EYE_SPACING, Trait.EYE_HEIGHT, Trait.IRIS_SIZE),
+        HAIR("hair", "CHEVEUX", 1.66F, 1.06F, -28, 7, Trait.HAIR_STYLE, Trait.HAIR_COLOR),
+        TOP("top", "TSHIRT", 1.12F, 1.60F, -18, 0, Trait.SHIRT_STYLE, Trait.SHIRT_COLOR, Trait.SHIRT_COLOR2),
+        BOTTOM("bottom", "PANTALON", 0.55F, 1.26F, -22, 3, Trait.PANTS_STYLE, Trait.PANTS_COLOR),
+        SHOES("shoes", "CHAUSSURE", 0.27F, 1.0F, -34, 14, Trait.SHOES_STYLE, Trait.SHOES_COLOR),
+        DETAILS("details", "CICATRICE", 0.95F, 2.0F, -18, 0, Trait.MARKS, Trait.WEAR);
 
         final String id;
         /** Pictogram of the HeraliZ core ({@link Pictos}). */
@@ -82,13 +83,17 @@ public class CharacterCreatorScreen extends Screen {
         final float focus;
         /** How much of the character fits in the stage, in blocks. */
         final float frame;
+        /** Side the character shows, and how far above the camera stands, in degrees (the player can still turn it). */
+        final float yaw, pitch;
         final Trait[] traits;
 
-        Category(String id, String picto, float focus, float frame, Trait... traits) {
+        Category(String id, String picto, float focus, float frame, float yaw, float pitch, Trait... traits) {
             this.id = id;
             this.picto = picto;
             this.focus = focus;
             this.frame = frame;
+            this.yaw = yaw;
+            this.pitch = pitch;
             this.traits = traits;
         }
 
@@ -136,8 +141,12 @@ public class CharacterCreatorScreen extends Screen {
     private PreviewPlayer preview;
     private Decor decor;
     private Vignettes thumbnails;
-    /** Échelle et hauteur pour lesquelles les vignettes sont faites. */
+    /** Échelle et hauteur pour lesquelles les vignettes sont faites ; celles à refaire après un changement de taille, ou null. */
     private String thumbnailsFor;
+    private String thumbnailsDue;
+    private long resizedAt;
+    /** La fenêtre a fini de changer de taille au bout de ce temps, en millisecondes. */
+    private static final long SETTLED = 200;
     private Category category = Category.BODY;
     private List<Row> rows = new ArrayList<>();
     /** La page « Haut » montre la seconde couleur. */
@@ -170,7 +179,7 @@ public class CharacterCreatorScreen extends Screen {
     private final Eased yaw = new Eased(-18);
     private final Eased frame = new Eased(2.0F);
     private final Eased focus = new Eased(0.95F);
-    private float pitch;
+    private final Eased pitch = new Eased(0);
     private float headTurn;
     private float headTilt;
     /** Petit mouvement du personnage après un choix (il regarde ce qui change), de 1 à 0. */
@@ -255,22 +264,32 @@ public class CharacterCreatorScreen extends Screen {
             }
         }
         String wanted = px + " " + height;
-        if (!wanted.equals(thumbnailsFor)) {
-            closeThumbnails();
-            thumbnails = new Vignettes(1 / px, new Vignettes.Taille() {
-                @Override
-                public float largeur(Vue vue) {
-                    return imageW(vue);
-                }
-
-                @Override
-                public float hauteur(Vue vue) {
-                    return imageH(vue);
-                }
-            });
-            thumbnailsFor = wanted;
+        if (thumbnails == null) {
+            makeThumbnails(wanted);
+        } else {
+            // fenêtre agrandie en tirant son bord : une nouvelle taille à chaque image. Celles d'avant s'étirent, et les bonnes
+            // ne sont refaites qu'une fois, quand la taille ne bouge plus (voir render)
+            thumbnailsDue = wanted.equals(thumbnailsFor) ? null : wanted;
+            resizedAt = Util.getMillis();
         }
         setCategory(category, true);
+    }
+
+    private void makeThumbnails(String wanted) {
+        closeThumbnails();
+        thumbnails = new Vignettes(1 / px, new Vignettes.Taille() {
+            @Override
+            public float largeur(Vue vue) {
+                return imageW(vue);
+            }
+
+            @Override
+            public float hauteur(Vue vue) {
+                return imageH(vue);
+            }
+        });
+        thumbnailsFor = wanted;
+        thumbnailsDue = null;
     }
 
     private float imageW(Vue vue) {
@@ -299,8 +318,9 @@ public class CharacterCreatorScreen extends Screen {
         }
         if (changed) {
             contentFade = 0;
-            // le personnage tourné de dos revient de face : on choisit un visage en le voyant
-            yaw.target = Math.round((yaw.target + 18) / 360F) * 360F - 18;
+            // chaque page a son angle ; et un personnage tourné de dos revient de face : on choisit un visage en le voyant
+            yaw.target = Math.round((yaw.target - category.yaw) / 360F) * 360F + category.yaw;
+            pitch.target = category.pitch;
         }
         if (changed || instant) {
             scroll = 0;
@@ -556,7 +576,8 @@ public class CharacterCreatorScreen extends Screen {
         lastFrame = now;
         float dt = step / 60;
         time += dt;
-        yaw.update(0.16F, dt);
+        yaw.update(0.24F, dt);
+        pitch.update(0.30F, dt);
         frame.update(0.34F, dt);
         focus.update(0.34F, dt);
         gesture = Math.max(0, gesture - dt / 1.1F);
@@ -566,6 +587,10 @@ public class CharacterCreatorScreen extends Screen {
         sizePanel();
         if (decor == null || thumbnails == null) {
             return;                                    // l'écran vient d'être fermé
+        }
+        if (thumbnailsDue != null && Util.getMillis() - resizedAt >= SETTLED) {
+            makeThumbnails(thumbnailsDue);
+            thumbnails.montrer(current, category.traits);
         }
         decor.avancer(step);
         thumbnails.recevoir(step);
@@ -590,7 +615,7 @@ public class CharacterCreatorScreen extends Screen {
         float full = Math.min((stageH - 8) / 2.0F, (stageW - 16) / 1.05F);
         float middle = stageY + stageH / 2F;
         float feetY = middle + focus.value * scale;
-        decor.fond(g, width, height, stageCX, middle, scale / full, focus.value, pitch);
+        decor.fond(g, width, height, stageCX, middle, scale / full, focus.value, pitch.value);
         if (feetY < height + scale / 4) {
             decor.ombre(g, stageCX, feetY, scale);
         }
@@ -626,7 +651,7 @@ public class CharacterCreatorScreen extends Screen {
             float breath = 1 + 0.0032F * Mth.sin(time * 1.55F);
             float bodyYaw = 180 + yaw.value + 0.8F * Mth.sin(time * 0.43F);
             preview.face(bodyYaw, bodyYaw + headTurn + 1.3F * Mth.sin(time * 0.61F + 1), headTilt + 0.7F * Mth.sin(time * 0.52F));
-            StudioRender.dessiner(g, preview, stageCX, feetY, scale, breath, pitch, partialTick);
+            StudioRender.dessiner(g, preview, stageCX, feetY, scale, breath, pitch.value, partialTick);
         }
         decor.poussieres(g, width, height, stageCX, true);
         // Vu de près, le corps se perd dans l'ombre du bas au lieu d'être coupé net.
@@ -971,7 +996,8 @@ public class CharacterCreatorScreen extends Screen {
             lastDragX = mx;
             yaw.target -= delta;
             yaw.value -= delta;                        // il tourne avec la souris, sans retard
-            pitch = Mth.clamp(pitch + (float) dy * 0.5F, -20, 20);
+            pitch.target = Mth.clamp(pitch.target + (float) dy * 0.5F, -20, 20);
+            pitch.value = pitch.target;
             return true;
         }
         if (activeRow != null) {

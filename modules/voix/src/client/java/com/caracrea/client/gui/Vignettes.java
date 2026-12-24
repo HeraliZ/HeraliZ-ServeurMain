@@ -27,8 +27,8 @@ final class Vignettes {
     /** Au plus fin : 4 pixels par point du canevas (écran 2560 x 1440) ; au-delà, l'image est agrandie. */
     private static final float FINESSE_MAX = 4;
     private static final int LARGEUR = 2048;
-    /** Un pixel vide entre deux vignettes : l'agrandissement ne prend rien à la voisine. */
-    private static final int MARGE = 2;
+    /** Entre deux vignettes : le bord transparent de chacune. */
+    private static final int MARGE = 2 * PlancheGui.BORD;
     /** Vignettes envoyées à la carte graphique par image affichée, au plus. */
     private static final int ENVOIS = 4;
 
@@ -88,8 +88,8 @@ final class Vignettes {
     /** {@code echelle} : pixels de l'écran par point du canevas. */
     Vignettes(float echelle, Taille taille) {
         float k = Math.min(FINESSE_MAX, echelle);
-        int x = 0;
-        int y = 0;
+        int x = PlancheGui.BORD;
+        int y = PlancheGui.BORD;
         int ligne = 0;
         for (Vue vue : Vue.TOUTES) {
             List<Case> liste = new ArrayList<>();
@@ -100,8 +100,8 @@ final class Vignettes {
                     continue;
                 }
                 Case c = new Case(vue, v);
-                if (x + w > LARGEUR) {
-                    x = 0;
+                if (x + w + PlancheGui.BORD > LARGEUR) {
+                    x = PlancheGui.BORD;
                     y += ligne + MARGE;
                     ligne = 0;
                 }
@@ -117,7 +117,7 @@ final class Vignettes {
             ordre.addAll(liste);
         }
         y += ligne + MARGE;
-        x = 0;
+        x = PlancheGui.BORD;
         ligne = 0;
         for (Rond rond : Rond.values()) {
             for (int i = 0; i < RONDS; i++) {
@@ -128,7 +128,7 @@ final class Vignettes {
             }
         }
         finesse = k;
-        planche = new PlancheGui("createur/vignettes", LARGEUR, y + ligne);
+        planche = new PlancheGui("createur/vignettes", LARGEUR, y + ligne + PlancheGui.BORD);
         for (Rond rond : Rond.values()) {
             for (int i = 0; i < RONDS; i++) {
                 int[] r = ronds[rond.ordinal()][i];
@@ -220,6 +220,18 @@ final class Vignettes {
     }
 
     private void peindre() {
+        try {
+            boucle();
+        } catch (Throwable t) {
+            // mémoire pleine, par exemple : les vignettes s'arrêtent là, l'écran continue, et le prochain choix réessaie
+            CaraCrea.LOGGER.warn("Vignettes du créateur arrêtées : {}", t.toString());
+            synchronized (this) {
+                auTravail = false;
+            }
+        }
+    }
+
+    private void boucle() {
         while (!fermee) {
             Appearance a = voulue;
             Case c = prochaine(a);
