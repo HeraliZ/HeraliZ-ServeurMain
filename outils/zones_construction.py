@@ -74,6 +74,8 @@ SECRETS = {"bunker_bois": "Bunker des Bois", "bunker_pic": "Bunker du Pic"}
 # image de la carte M (zones_construction_carte.png) : libre, trait fin (maisons isolées, routes, rails, extractions : de près seulement), grand lieu,
 # case interdite à cause d'un lieu secret seulement
 LIBRE, FIN, GRAND, SECRET = 0, 85, 170, 255
+# un conteneur ou un mur à moins de tant de blocs d'un lieu secret est à lui, même rangé dans un autre lieu (loot de l'aérodrome, « campagne »)
+CHEZ_SECRET = 6
 
 COULEUR = {"grande": (230, 60, 60), "petit": (240, 140, 40), "village": (240, 200, 60), "maison": (200, 120, 230),
            "effet": (90, 200, 230), "neige": (210, 230, 255), "rail": (235, 235, 235)}
@@ -234,11 +236,27 @@ def masque(x0, z0, w, h, pas, cercles, polys, nord, rails=(), extractions=(), ro
     return m
 
 
+def sans_secrets(cercles):
+    """Les lieux que la carte M peut montrer : sans les secrets, ni les points des autres lieux qui tombent chez eux."""
+    chez = [p for c in cercles if c["nom"] in SECRETS for p in c["points"]]
+    if not chez:
+        return cercles
+    chez, out = np.array(chez), []
+    for c in cercles:
+        if c["nom"] in SECRETS:
+            continue
+        p = np.array(c["points"])
+        loin = np.abs(p[:, None] - chez[None]).max(2).min(1) > CHEZ_SECRET
+        if loin.any():
+            out.append(dict(c, points=p[loin].tolist()))
+    return out
+
+
 def niveaux(x0, z0, pas, m, cercles, polys, nord, rails=(), extractions=(), routes=None):
-    """Ce que la carte M montre du masque m, case par case. Calculé sans les lieux secrets (et non en effaçant leur cercle) : une route qui passe chez eux
+    """Ce que la carte M montre du masque m, case par case. Calculé sans les lieux secrets (et non en effaçant leur contour) : une route qui passe chez eux
     reste entière, rien ne trahit l'endroit."""
     h, w = m.shape
-    ouverts = [c for c in cercles if c["nom"] not in SECRETS]
+    ouverts = sans_secrets(cercles)
     sans = masque(x0, z0, w, h, pas, ouverts, polys, nord, rails, extractions, routes)
     grand = masque(x0, z0, w, h, pas, [c for c in ouverts if c["genre"] != "maison"], polys, nord)
     n = np.zeros(m.shape, np.uint8)
