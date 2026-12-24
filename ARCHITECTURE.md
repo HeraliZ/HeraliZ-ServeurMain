@@ -645,7 +645,7 @@ monde ; on change un programme et l'île est refabriquée par GitHub.
   coupé : `poses_meubles.py`), à lire à chaque fabrication.
 - **Photos et mesures dans le vrai jeu** : option `"carte": "carte-ile"` des scripts de `outils/capture/scripts/` ; `"carte_avant"` compare deux cartes sur la même
   machine (`ci_deux_cartes.json` ; « en ligne aujourd'hui » contre « demain », interface affichée : `ci_deux_cartes_final.json`). Mesuré le 24/12 sur l'île de 14 h 41 : plus
-  fluide que l'ancienne carte aux onze endroits, 57 → 40 ms par image en moyenne (−9 % à la rivière, −45 % en grande ville). Banc de 150 joueurs simulés sur l'île : champ
+  fluide que l'ancienne carte aux onze endroits, 57 → 40 ms par image en moyenne (−9 % à la rivière, −45 % en grande ville) ; refait à brume égale : −31 % aussi. Banc de 150 joueurs simulés sur l'île : champ
   « carte » de « Banc de charge » : 20 TPS, 27,3 ms par tick en moyenne (médiane 26,3 ; 99 % sous 48,4) avec la carte éclairée d'avance, contre 34,4 sans (limite d'un tick : 50).
 - **Film de visite** : `outils/film_ile.py` (les plans, leur contrôle dans les vrais blocs, les scripts, le montage) et l'étape « travelling » de HeraliZ Capture
   (image par image : fluide même sur une machine sans carte graphique). Le refaire sur une nouvelle île : `verifier` puis `ecrire`, envoyer, lancer « Vrai jeu
@@ -670,6 +670,11 @@ Ce que l'île a apporté aux mods :
   (HeraliZ Récolte : `modules/recolte/A_FAIRE.md` section 9, `arbres_carte` de `recolte.json`) ; les arbres-entités n'existent plus que sur l'ancienne carte.
 - **Rochers, roseaux, troncs moussus, arbustes de neige** (`arbre_<nom>` aussi, même bloc) : semés par `terrain/vegetation.py` et `paysage.py` ; un rocher arrête les
   balles, un roseau non ; aucun ne se coupe. Barque sur l'eau : `barque_a_flot`, jamais `barque_peche` (posée au ras de la surface).
+- **Véhicules** (`fr.heraliz.vehicules`) : roues posées sur le vrai sol (`RouesAuSol`, `RouesSurRoute` : hauteur calculée là où la voiture arrive), tableau de bord à la place
+  de la barre d'objets (`TableauDeBord`). Avec une arme en main, la touche « Interagir » de TaCZ (O) fait monter à bord : liste `data/tacz/tags/entity_types` du module monde, à
+  compléter pour un nouveau véhicule. Essais : `ci_conduite.json`, `ci_conduite_manoeuvres.json`, `ci_monter_arme.json`, `ci_tableau_bord_vues.json`.
+- **Réglages d'affichage de tous les joueurs** : `serveur/defaultconfigs/heraliz_affichage-server.toml` (`AffichageConfig`), le seul fichier d'affichage envoyé aux joueurs ; chaque
+  nouveauté visuelle y a son interrupteur de retour. Le nom d'un joueur est déjà caché au-delà de 2 blocs par `geckolib222` : ne pas chercher à le cacher ailleurs.
 - **Conteneurs de loot** : les 246 anciens, dessinés en Java, sont devenus des modèles (184 599 faces → 15 559) ; programmes : `modules/monde/outils/rue2/conteneurs_*.py`.
 - **Meubles à fouiller** `heraliz_loot:<niveau>_<meuble>` : même modèle que le meuble, écrits par `python modules/loot/outils/meubles_fouillables.py` (à relancer après
   chaque nouveau meuble).
