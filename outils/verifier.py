@@ -404,6 +404,12 @@ def main():
         if code != 0:
             print("\n".join(l for l in out.splitlines() if l.startswith("[meubles]")) or "[meubles] " + out[-500:])
             erreurs += 1
+    # grands objets où l'on entre (24/12 : autocar, remorque, caravane…) : un joueur simulé refait chaque passage annoncé
+    if any(p.name == "monde" for p in choisis):
+        code, out = lancer([str(chemins.MODS / "monde" / "outils" / "meubles2" / "entrees.py")])
+        if code != 0:
+            print("\n".join("[passages] " + l for l in out.splitlines() if not l.startswith("ok")) or "[passages] " + out[-500:])
+            erreurs += 1
     # corrections de la carte (24/12) : listes de blocs posées en jeu par /carte corrections
     if any(p.name == "monde" for p in choisis):
         code, out = lancer([str(chemins.DEPOT / "outils" / "corrections_carte.py")])

@@ -56,7 +56,7 @@ jobs:
       - name: Loot comparé aux blocs écrits
         run: python outils/ile/jeu.py --apres-regions
 
-      # fond de la carte M de cette île (à recopier dans modules/monde/src/client/resources/assets/heraliz_carte/carte/) ; n'arrête jamais la fabrication
+      # fond de la carte M de cette île (mis dans le mod par outils/reglages_carte.py) ; n'arrête jamais la fabrication
       - name: Fond de la carte M
         continue-on-error: true
         timeout-minutes: 15
@@ -71,7 +71,7 @@ jobs:
           cd outils/ile/sorties
           mkdir -p carte_nouvelle && mv monde/region carte_nouvelle/region
           test -d jeu && cp -r jeu/. carte_nouvelle/ || true
-          # voie ferrée, trains et lignes de route de cette île (nom du réseau dans les données du monde ; tracés à recopier dans le mod)
+          # voie ferrée, trains et lignes de route de cette île (nom du réseau dans les données du monde ; tracés mis dans le mod par outils/reglages_carte.py)
           python ../routes/donnees_train.py carte_nouvelle
           tar -czf pour_le_mod.tar.gz -C ../routes/pour_le_mod . && ls -la pour_le_mod.tar.gz
           cp poses.json avis.txt carte_nouvelle/ 2>/dev/null || true
@@ -80,7 +80,10 @@ jobs:
             --title "Nouvelle carte (en construction)" --notes "Fabriquée par outils/ile/ (workflow « Nouvelle carte »)."
           gh release upload carte-ile carte_ile.zip pour_le_mod.tar.gz --repo "$GITHUB_REPOSITORY" --clobber
           test -f fond_carte.tar.gz && gh release upload carte-ile fond_carte.tar.gz --repo "$GITHUB_REPOSITORY" --clobber || true
-          echo "Carte de $GITHUB_SHA rangée" >> "$GITHUB_STEP_SUMMARY"; cat avis.txt | head -60 >> "$GITHUB_STEP_SUMMARY"
+          echo "Carte de $GITHUB_SHA rangée" >> "$GITHUB_STEP_SUMMARY"
+          # les défauts d'abord : lieux vides, points à revoir, puis les chiffres de l'île
+          { echo '```'; cut -c1-300 carte_nouvelle/controle.txt | head -150; echo '```'; } >> "$GITHUB_STEP_SUMMARY" || true
+          cat avis.txt | head -60 >> "$GITHUB_STEP_SUMMARY"
 
   # Lumière calculée d'avance par un vrai serveur (outils/ile/eclairer.py) : seulement si le message d'envoi contient [lumière]
   lumiere:

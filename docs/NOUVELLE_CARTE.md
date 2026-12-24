@@ -32,8 +32,8 @@ sans la carte. Les huit recycleurs de terrain sont dans leurs bâtiments (`outil
    reste : protection de toute la carte, et un warp du staff par ville et par grand lieu (`/warp <nom>`, invisible des joueurs). Les
    événements n'ont pas besoin de lieu : le largage tire son point au hasard sur l'île, l'hélicoptère arrive par le bord.
 
-**Choix, pas des oublis** (24/12) : aucune extraction en Arctique, on rentre par le pont avec son butin (la plus proche est à environ
-760 blocs à vol d'oiseau, de l'autre côté de la mer) ; toute autre ville en a une à moins de 560 blocs (`VILLE_MAX` de `jeu.py`). Un
+**Choix, pas des oublis** (24/12) : aucune extraction en Arctique, on rentre par le pont avec son butin (la première est après
+Belcourt, de l'autre côté de la mer) ; toute autre ville en a une à moins de 560 blocs (`VILLE_MAX` de `jeu.py`). Un
 lieu nommé sur la carte M mais vide est signalé en tête de `controle.txt` (« DÉFAUT »).
 
 ## 1. En bref
@@ -131,7 +131,7 @@ de travail).
 
 | Fichier | Pourquoi | Comment |
 |---|---|---|
-| `heraliz_quetes_points.dat` | points de quête : chacun a son monde | garder le fichier ; `/quete points vider_carte confirmer` (17/11, op 4 ou console) efface ceux de la carte et garde les autres ; le workflow l'envoie après la bascule ; puis les reposer en jeu |
+| `heraliz_quetes_points.dat` | points de quête : chacun a son monde | garder le fichier ; `/quete points vider_carte confirmer` (17/11, op 4 ou console) efface ceux de la carte et garde les autres ; le workflow l'envoie après la bascule ; rien à reposer : aucune quête en service n'a besoin d'un point (relu le 24/12) |
 | `crac_bases.dat` | par joueur : étape du tutoriel, recharge de TP, homes, dernier `/home` et `/rtp` | `/wipe tout` le remet à zéro ; sans wipe, les homes posés sur l'ancienne carte pointent dans le vide de la nouvelle |
 
 Rien n'est supprimé : le workflow (§8) déplace les fichiers « à repartir de zéro » dans
@@ -164,6 +164,8 @@ AuthMe, bans, `/spawn definir` (`crac/spawn.json`, il désigne le monde du spawn
 
 ## 6. À refaire en jeu (staff)
 
+**Pour la nouvelle île : rien de cette liste.** Le lot `ile_24dec`, envoyé par la bascule, fait tout ; elle reste pour une autre carte.
+
 1. Bordure : `/worldborder`.
 2. Zones à effets (gaz, radiation, froid) : `/zones …` (HeraliZ Décors).
 3. Points d'arrivée de la borne : `/depart point …`, `/depart zone …` ; `/depart info` doit dire « prêt ».
@@ -181,7 +183,7 @@ AuthMe, bans, `/spawn definir` (`crac/spawn.json`, il désigne le monde du spawn
    Elle ne s'ouvre plus qu'au lecteur, reste ouverte 20 min (`[bunkers]` de `config/heralisz_bunker-common.toml`), est
    annoncée à tout le serveur ; `/salle bunker` dit son état, `/salle bunker retirer` la rend ordinaire. Les cartes
    des bunkers (2 passages, `usesBunker`) sortent des coffres T7 et des salles rouges (`outils/loot_armes.py`).
-7. Points des coffres T7, points de quête de la carte (`/quete point …`).
+7. Points des coffres T7 ; points de quête (`/quete point …`) seulement si une quête en demande (clé `groupe` : aucune le 24/12).
 8. Territoires des clans : `zones.json` (centres, rayons), drapeaux en jeu (`/territoire drapeau <id>`) ou depuis la
    console (`/territoire drapeau <id> en <x y z> [nord|sud|est|ouest]`, 17/11), puis vérifier `/territoire info`.
 9. Conteneurs de loot : posés avec la carte, ils entrent tout seuls dans la rotation ; vérifier `/heralizloot zones`
