@@ -52,7 +52,7 @@ Les modules (dossier → mods qu'il contient) :
 | `loot` | heraliz_loot : conteneurs, rotation, raretés |
 | `bunker` | heralisz_bunker (+ HBM Modernized, GPL) : portes, cartes d'accès, salles à carte |
 | `monde` | heralisz_utils (+ carte, corps, ping, usure, véhicules), heraliz_decors, heraliz_extraction, airstrike |
-| `recolte` | heraliz_recolte : arbres à abattre, gisements de pierre et de métal, hache-pioche de survie (barème : `serveur/config/heraliz_recolte/recolte.json`) |
+| `recolte` | heraliz_recolte : tous les arbres modelés de l'île se coupent et repoussent à l'identique (`serveur/arbres`, données `heraliz_arbres.dat`, aucun parcours de tous les arbres), gisements de pierre et de métal, hache-pioche de survie (barème : `serveur/config/heraliz_recolte/recolte.json`) |
 | `survie` | reanimation : joueurs à terre, réanimation, exécutions |
 | `clans` | heraliz_clansetbases (clans, hérals, saison, territoires) |
 | `bases` | crac : bases des clans façon Rust |
@@ -107,7 +107,7 @@ clan » (`fr.heraliz.noyau.client.kit`). Ces classes sont lues par réflexion pa
 
 La carte de loot est écrite par des programmes et refabriquée par GitHub (`ile.yml`, Release `carte-ile`) : jamais de retouche à la main dans le monde.
 Vue d'ensemble : `ARCHITECTURE.md` section 7 ; règles et goûts : `outils/ile/LISEZMOI.md`. À chaque version livrée, recopier dans le mod les tracés de
-`pour_le_mod.tar.gz` (lignes de route, rails). Après un nouveau meuble : `python modules/loot/outils/meubles_fouillables.py`. Plus aucun arbre en blocs de
+`pour_le_mod.tar.gz` (lignes de route, rails), toujours AVANT de lancer des photos : sinon trottoirs et lignes manquent par endroits. Après un nouveau meuble : `python modules/loot/outils/meubles_fouillables.py`. Plus aucun arbre en blocs de
 feuilles, ni damier, ni toit orange, bleu ou vert (refusés par le propriétaire).
 
 ## Événements et points de saison
@@ -163,6 +163,11 @@ dans `saison/SaisonVue.bareme()` pour l'onglet Saison, annonces, loot, objet d'�
   de rotation des joueurs armés n'est plus relancée à chaque image (`FonduRotation`). Retour au dessin de TaCZ sans nouvelle version :
   `[affichage] dessin_armes = "ORIGINE"` puis `/recharger armes` (tout le monde), `/dessinarmes origine` (un joueur). Icône de HUD
   immobile : `FormesGardees` du noyau, jamais retracée à chaque image.
+- **Images trouées** (feuilles, grillages, rideaux : `cutout`) : chaque point plein ou vide, jamais entre 0,1 et 0,5 d'opacité. Embeddium dessine
+  un point dès 0,1 : les points à moitié vides sortent pleins et noirs en jeu alors que nos aperçus les montraient vides (24/12, forêt).
+- **Lumière lissée** (occlusion ambiante) allumée dans les trois profils depuis le 24/12 : 0 image perdue en 15 endroits (`ci_lumiere_douce.json`) ;
+  sans elle, des carrés de lumière partout dans les pièces.
+- **Beaucoup de petits modèles** : les regrouper en un fichier (arbres : 7 400 modèles dans `arbres.bin`, lus en 10 ms au lieu de 2 à 6 s au lancement).
 - Arbres de la carte (24/12) : branches (`fr.heralisz.utils.ambiance.Branches`) et feuilles ajourées (`Feuillage`) sont choisies par bloc
   quand un morceau de carte se construit, jamais à chaque image. Sans nouvelle version : `/arbres anciens` (un joueur), `[arbres]
   nouveaux = false` de `heralisz_utils-server.toml` (tout le monde). `RegleBranche.java` et `Touffes.java` ont leur jumeau dans
