@@ -501,8 +501,11 @@ def finitions(A):
     liane ou la branche d'une mousse, et une lampe invisible tomber dans l'eau.
     - liane sans rien sur aucune de ses faces, mousse ou racine sans rien au-dessus : retirée, avec ce qui pendait dessous ;
     - lumière invisible dans l'eau : remplie d'eau, sinon elle fait une bulle d'air bien visible. Renvoie (retirées, remplies)."""
-    ids = [int(i) for i in np.unique(A) if i > 1]
     nb = len(B.NOMS)
+    vus = np.zeros(nb, bool)
+    for y in range(0, A.shape[0], 16):                               # par tranches : dix fois plus vite que np.unique sur cent millions de blocs
+        vus |= np.bincount(A[y:y + 16].ravel(), minlength=nb) > 0
+    ids = [int(i) for i in np.flatnonzero(vus) if i > 1]
     dur, eau, liane, pendu = (np.zeros(nb, bool) for _ in range(4))
     faces = np.zeros((nb, 5), bool)                                  # nord, est, sud, ouest, dessus
     lumiere = {}
@@ -520,7 +523,7 @@ def finitions(A):
     H, D, L = A.shape
     otes = plein = 0
     if liane.any() or pendu.any():
-        lieux = np.argwhere(liane[A] | pendu[A])
+        lieux = np.argwhere((liane | pendu)[A])
         lieux = lieux[np.argsort(-lieux[:, 0], kind="stable")]       # de haut en bas : ce qui pendait à une liane retirée part avec elle
         for y, z, x in lieux:
             if not (0 < z < D - 1 and 0 < x < L - 1 and y < H - 1):

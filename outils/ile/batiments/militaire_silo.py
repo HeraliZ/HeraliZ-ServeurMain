@@ -384,17 +384,12 @@ def _machines(v):
         v.boite(x, SEC, 77, x + 3, SEC, 85, P)
         v.boite(x, SEC + 1, 78, x + 3, SEC + 1, 84, S)
         v.boite(x, SEC + 2, 78, x + 3, SEC + 2, 84, "d:carlingue_grise")
-        for z in range(78, 85):
-            e = S if z in (78, 81, 84) else "d:carlingue_grise"
-            v.boite(x + 1, SEC + 3, z, x + 2, SEC + 3, z, e)
+        for z in range(78, 85):                                      # capot d'une seule matière sur son socle sombre, chanfreiné ; un seul cadran par flanc
+            v.boite(x + 1, SEC + 3, z, x + 2, SEC + 3, z, "d:carlingue_grise")
             v.pose(x, SEC + 3, z, "d:carlingue_grise_escalier[facing=east]")
             v.pose(x + 3, SEC + 3, z, "d:carlingue_grise_escalier[facing=west]")
-            if e == S:                                               # frettes
-                for q in (x, x + 3):
-                    v.pose(q, SEC + 2, z, S)
-        for q in (x, x + 3):                                         # ouïes et cadrans sur les flancs
-            for z in (80, 82):
-                v.pose(q, SEC + 2, z, "d:panneau_cadrans" if z == 82 else S)
+        for q in (x, x + 3):
+            v.pose(q, SEC + 2, 82, "d:panneau_cadrans")
         v.boite(x + 1, SEC + 4, 80, x + 1, A2 - 3, 80, "d:gros_tuyau_gris")
         coin(v, x + 1, SEC + 1, 85, "moteur_diesel", "south")
         coin(v, x + 1, SEC + 1, 77, "pompe_industrielle", "north")

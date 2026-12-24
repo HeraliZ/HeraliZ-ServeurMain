@@ -149,7 +149,9 @@ def radio_autos_tamponneuses(v, alea, o):
     fond(v, rect(x0, z0, x1, z1), 3, BET, CLAIR)
     piste = rect(x0 + 3, z0 + 3, x1 - 3, z1 - 3)
     for x, z in rect(x0, z0, x1, z1):
-        v.pose(x, 1, z, "spruce_planks" if (x, z) not in piste else "d:panneau_carlingue_use" if (x + z // 2) % 9 == 0 and alea.random() < .4 else "d:carlingue_grise")
+        v.pose(x, 1, z, "spruce_planks" if (x, z) not in piste else "d:carlingue_grise")
+        if (x, z) in piste and (x + z // 2) % 9 == 0:
+            alea.random()                                             # tirage gardé : piste d'une seule tôle (24/12), le reste du manège ne bouge pas
     for x, z in couronne(rect(x0 - 1, z0 - 1, x1 + 1, z1 + 1)):       # une marche tout autour
         v.pose(x, 1, z, "polished_deepslate_slab[type=bottom]"), v.pose(x, 0, z, CLAIR)
     # butoir autour de la piste, ouvert aux quatre côtés

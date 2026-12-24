@@ -271,7 +271,7 @@ def vertigny_tour_coupee(v, alea, o):
     plan(v, 7, 7, 6, """
 .......#.......#........
 .cc.cc.#.tttt..#.bb..a..
-.tt.tt.l.tttt..#.c...a..
+.tt.tt.#ltttt..#.c...a..
 .cc.c..#.cc.c..#........
 .......#.......#.K...x..
 ##d######d######d#######

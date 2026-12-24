@@ -681,7 +681,7 @@ class Ville:
         haut = [max([k for k in range(0, v.h) if v.lire(a, k, b) > 1], default=-1) for a, b in L]
         base = max(haut) + 1
         for (a, b), h in zip(L, haut):
-            plein = h >= 0 and B.DEFS[B.base(v.nom_de(a, h, b))]["plein"]
+            plein = h >= 0 and B.DEFS[B.base(v.nom_de(a, h, b))]["plein"] and "type=bottom" not in v.nom_de(a, h, b)
             for k in range(h if h >= 0 and not plein else h + 1, base):      # une dalle ou une marche sous la souche : remplacée par de la maçonnerie
                 v.pose(a, k, b, mur or self.P["mur"])
         nom = "cheminee_brique_petite" if petite else "cheminee_brique"

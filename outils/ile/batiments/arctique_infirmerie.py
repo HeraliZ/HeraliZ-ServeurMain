@@ -102,6 +102,9 @@ def arctique_infirmerie(v, alea, o):
         0 23 e toilettes ; 0 26 e douche ; 3 23 s lavabo_colonne ; 3 23 s miroir_mural 1 ; 9 23 s soins3_etagere_medicale_penchee ; 12 26 n machine_a_laver ; 11 26 n t1_panier_linge
         0 28 e d:siege_gare ; 2 28 s d:siege_gare ; 4 28 s fontaine_eau ; 3 30 s chariot_soins_renverse ; 9 29 s comptoir_accueil ; 10 29 s comptoir_accueil ; 11 29 s comptoir_accueil ; 12 28 o classeur_metal ; 10 28 s chaise_bureau_renversee ; 12 31 o fauteuil_roulant ; 8 32 n plante_morte ; 1 32 n t3_sac_secours ; 6 30 s papiers_au_sol
         5 12 s d:tache_sang ; 7 22 o d:extincteur_mural ; 6 17 s jonchee""".replace("; 6 17 s jonchee", "; 6 17 . =d:jonchee[taille=grand]").replace("0 18 s paravent_hopital", "0 18 s paravent_hopital"))
+    for k in (4, 5, 6, 7):                                                 # la tige de la lampe d'opération, jusqu'au plafond
+        if v.libre(10, y + 1 + k, z0 + 3) and v.lire(10, y + 1 + k, z0 + 3) < 2:
+            v.pose(10, y + 1 + k, z0 + 3, "chain[axis=y]")
     for i, j in ((6, 2), (2, 9), (10, 9), (2, 17), (10, 15), (6, 9), (6, 17), (6, 24), (6, 30), (10, 20), (2, 25), (10, 25)):
         for k in range(8, 3, -1):
             if v.lire(4 + i, y + k, z0 + 1 + j) == 1:

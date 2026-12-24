@@ -704,10 +704,11 @@ def petit_rucher(v, alea, o):
 def petit_parachute(v, alea, o):
     v.notes["sol"] = "pilotis"
     vraie = dessine("voile_parachute_ag")
-    if vraie:                                                              # la voile modelée, prise dans les branches du sud
+    if vraie:                                                              # la voile modelée : accrochée à son arbre mort, elle retombe jusqu'au sol
         from _grands import poser_grand
-        poser_grand(v, 4, 8, 7, "voile_parachute", "south")
-    sapin(v, 6, 6, 16, 1, .6 if vraie else .85); sapin(v, 11, 4, 12, 1, .6 if vraie else .85)
+        poser_grand(v, 4, 1, 1, "voile_parachute", "south")
+    else:
+        sapin(v, 6, 6, 16, 1, .85); sapin(v, 11, 4, 12, 1, .85)
     a, b = choix(v, o, "voile", [("d:toile_safran", "yellow_wool"), ("yellow_wool", "d:bache_kaki")])
     # voile à demi affaissée : une coupole penchée, à côtes de deux couleurs
     cx, cz, y0 = 8, 7, 8
@@ -725,7 +726,7 @@ def petit_parachute(v, alea, o):
                 if r > 4.2 and v.dedans(x, y - 1, z) and v.lire(x, y - 1, z) == 0 and alea.random() < .55:
                     v.pose(x, y - 1, z, e)
     # suspentes jusqu'à la caisse
-    for x, z in ((8, 10), (10, 9), (11, 10)):
+    for x, z in () if vraie else ((8, 10), (10, 9), (11, 10)):
         haut = next((y for y in range(3, v.h) if v.lire(x, y, z) > 1), 0)     # seulement sous la voile
         for y in range(2, haut):
             v.pose(x, y, z, "u:corde[facing=south]")
