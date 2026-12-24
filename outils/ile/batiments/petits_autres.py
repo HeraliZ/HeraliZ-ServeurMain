@@ -4,7 +4,6 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from registre import batiment  # noqa: E402
 from _petits import *  # noqa: E402,F401,F403
-from _petits import _boule  # noqa: E402,F401
 from _palmiers import palmier, jeune  # noqa: E402
 
 SOLS |= {"minecraft:sand", "heraliz_decors:sable_tasse", "minecraft:snow_block", "minecraft:sandstone"}

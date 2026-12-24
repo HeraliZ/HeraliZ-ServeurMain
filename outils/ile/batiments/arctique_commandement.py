@@ -12,6 +12,7 @@ def octo(cx, cz, r, c):
 
 @batiment("arctique_commandement", "arctique", (33, 38, 39), niveau=5, zones=("arctique",), cave=8, unique=True, variantes=1,
           note="poste de commandement : transmissions, serveurs, archives, armurerie ; salle de commandement, bureau, vigie, mât radio")
+@eclaire("d:neon_plafonnier", 6)
 def arctique_commandement(v, alea, o):
     v.notes["sol"] = "pilotis"
     c = 16

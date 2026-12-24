@@ -115,6 +115,7 @@ def _ilot(v, alea, o, carte, fiches, planches, fontaine=None):
     if fontaine:
         x, z = fontaine
         D.fontaine(v, x, 0, z, 1)
+    il.liaisons()
     il.rue()
     _entrees(v, il)
     return il

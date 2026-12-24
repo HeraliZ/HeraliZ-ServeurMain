@@ -3,6 +3,18 @@
 un bloc vert sur toutes ses faces (mousse), sinon le flanc brun de la terre dessine des hachures à chaque marche."""
 HERBE, HERBE_SECHE, TERRE, GRAVIER, ROCHE, SABLE, NEIGE, GRES, LITIERE, BOUE, SABLE_TASSE, HERBE_MORTE, GALETS, GLACE, FALAISE, MOUSSE, ROCHE_BRUNE, \
     CORNICHE_HERBE, CORNICHE_HERBE_BRUNE, CORNICHE_NEIGE, CORNICHE_NEIGE_BRUNE, CORNICHE_SABLE = range(22)
+
+
+
+def _neige():
+    """Couche fine de neige : celle de nos décors si elle est déclarée (ses côtés n'ont pas d'ombre), sinon celle de Minecraft."""
+    try:
+        import blocs
+        return "d:couche_neige" if "heraliz_decors:couche_neige" in blocs.DEFS else "minecraft:snow"
+    except ImportError: return "minecraft:snow"
+
+
+NEIGE_FINE = _neige()
 MATIERES = {
     HERBE: ("herbe", [("minecraft:grass_block", 1.0)], ["minecraft:moss_block", "minecraft:dirt"], 3, "d:couche_herbe"),
     HERBE_SECHE: ("herbe sèche", [("minecraft:grass_block", 1.0)], ["minecraft:moss_block", "minecraft:dirt"], 3, "d:couche_herbe"),
@@ -10,7 +22,7 @@ MATIERES = {
     GRAVIER: ("gravier", [("minecraft:gravel", 1.0)], ["minecraft:dirt", "minecraft:stone"], 2, "d:couche_gravier"),
     ROCHE: ("roche", [("minecraft:stone", 1.0)], ["minecraft:stone"], 4, "d:couche_roche"),
     SABLE: ("sable", [("minecraft:sand", 1.0)], ["minecraft:sand", "minecraft:sandstone"], 4, "d:couche_sable"),
-    NEIGE: ("neige", [("minecraft:snow_block", 1.0)], ["minecraft:snow_block", "minecraft:dirt"], 3, "minecraft:snow"),
+    NEIGE: ("neige", [("minecraft:snow_block", 1.0)], ["minecraft:snow_block", "minecraft:dirt"], 3, NEIGE_FINE),
     GRES: ("grès", [("minecraft:sandstone", 1.0)], ["minecraft:sandstone"], 6, "d:couche_sable_tasse"),
     LITIERE: ("litière de forêt", [("d:litiere", 1.0)], ["d:litiere", "minecraft:dirt"], 3, "d:couche_litiere"),
     BOUE: ("boue de berge", [("minecraft:mud", 1.0)], ["minecraft:dirt"], 3, "d:couche_terre"),
@@ -24,8 +36,8 @@ MATIERES = {
     # bord d'une paroi : le dessus du lieu, la roche nue juste dessous sur toute la hauteur
     CORNICHE_HERBE: ("bord de falaise en herbe", [("minecraft:grass_block", 1.0)], ["minecraft:stone"], 9, "d:couche_herbe"),
     CORNICHE_HERBE_BRUNE: ("bord de falaise en herbe, roche brune", [("minecraft:grass_block", 1.0)], ["minecraft:andesite"], 9, "d:couche_herbe"),
-    CORNICHE_NEIGE: ("bord de falaise enneigé", [("minecraft:snow_block", 1.0)], ["minecraft:stone"], 9, "minecraft:snow"),
-    CORNICHE_NEIGE_BRUNE: ("bord de falaise enneigé, roche brune", [("minecraft:snow_block", 1.0)], ["minecraft:andesite"], 9, "minecraft:snow"),
+    CORNICHE_NEIGE: ("bord de falaise enneigé", [("minecraft:snow_block", 1.0)], ["minecraft:stone"], 9, NEIGE_FINE),
+    CORNICHE_NEIGE_BRUNE: ("bord de falaise enneigé, roche brune", [("minecraft:snow_block", 1.0)], ["minecraft:andesite"], 9, NEIGE_FINE),
     CORNICHE_SABLE: ("bord de falaise en sable", [("minecraft:sandstone", 1.0)], ["minecraft:sandstone"], 9, "d:couche_sable"),
 }
 BIOMES = ["minecraft:ocean", "minecraft:deep_ocean", "minecraft:beach", "minecraft:river", "minecraft:plains", "minecraft:forest", "minecraft:birch_forest", "minecraft:taiga",

@@ -8,6 +8,7 @@ from registre import batiment  # noqa: E402
 
 @batiment("arctique_garage", "arctique", (43, 20, 35), niveau=4, zones=("arctique",), cave=5, unique=True, variantes=2,
           note="garage : trois travées, chenillettes et motoneiges, fosse, pont roulant, atelier, vestiaire, mezzanine de stockage")
+@eclaire("d:neon_plafonnier", 5, hauteur=12)
 def arctique_garage(v, alea, o):
     X0, X1, Z0, Z1 = 2, 40, 4, 27
     v.boite(X0, -3, Z0, X1, 0, Z1, BP)

@@ -499,6 +499,9 @@ M........M
     for x, z in ((13, 8), (13, 9), (13, 14), (19, 15)):
         if v.libre(x, -4, z):
             v.pose(x, -4, z, "barrel[facing=up]")
+    for x, z, n, f in ((15, 10, "etagere_militaire", "north"), (18, 10, "etagere_militaire", "north"), (14, 11, "etagere_militaire", "south"), (17, 11, "etagere_militaire_penchee", "south"),
+                       (21, 12, "etagere_militaire_tombee", "south"), (18, 14, "caisses_militaires_renversees", "south"), (16, 13, "papiers_au_sol", "south"), (21, 9, "caisses_militaires_renversees", "south"), (23, 15, "sacs_sable", "north")):
+        v.meuble(x, -4, z, n, f)
     v.pose(18, -2, 11, "d:lampe_urgence"); v.pose(22, -2, 11, "d:lampe_urgence"); v.pose(28, -2, 10, "d:lampe_urgence")
     v.meuble(29, -4, 8, "table_renversee", "south"); v.pose(26, -4, 8, "d:gravats[taille=petit]")
     salle(v, "Poudrière du fort", (13, -4, 7, 24, -2, 15))

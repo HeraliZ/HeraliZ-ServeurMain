@@ -36,8 +36,14 @@ def pas(pente, i):
 
 
 def _pose(v, x, y, z, e, forcer):
-    if v.dedans(x, y, z) and (forcer or v.libre(x, y, z)):
+    if not v.dedans(x, y, z):
+        return False
+    if forcer or v.libre(x, y, z):
         v.pose(x, y, z, e)
+        return True
+    d, n = v.nom_de(x, y, z), "heraliz_decors:" + e.split(":", 1)[1]
+    if "poutre_pente" in n and d.split("[")[0] == n.split("[")[0] and "pente=1x1" in d and "pente=1x1" in n and ("facing=" + OPPOSE[n.split("facing=")[1].split(",")[0]]) in d:
+        v.pose(x, y, z, e.split("[")[0] + "[bout=non,facing=%s,pente=croisee]" % n.split("facing=")[1].split(",")[0])               # deux poutres qui se croisent dans la même case
         return True
     return False
 
@@ -52,7 +58,7 @@ def _suite(v, x, y, z, face, pente, n, etat, forcer):
 
 
 def poutre(v, x, y, z, face, pente="1x1", n=4, mat="acier", bouts=(True, True), forcer=False):
-    """Poutre pleine, demi-bloc de côté (béton : un peu plus), n cases. mat : acier, rouille, jaune, beton. bouts : fermer le départ et l'arrivée (faux là où une autre pièce la continue)."""
+    """Poutre pleine, demi-bloc de côté (béton : un peu plus), n cases. mat : acier, rouille, jaune, rouge, blanc, beton. bouts : fermer le départ et l'arrivée (faux là où une autre pièce la continue)."""
     def etat(i, p):
         b, h = bouts[0] and i == 0, bouts[1] and i == n - 1
         return "d:poutre_pente_%s[bout=%s,facing=%s,pente=%s]" % (mat, "deux" if b and h else "bas" if b else "haut" if h else "non", face, p)
@@ -60,7 +66,7 @@ def poutre(v, x, y, z, face, pente="1x1", n=4, mat="acier", bouts=(True, True), 
 
 
 def treillis(v, x, y, z, face, pente="1x1", n=4, mat="acier", forcer=False):
-    """Treillis d'un bloc de côté (flèche de grue, bras, membrure de pont). mat : acier, rouille, jaune."""
+    """Treillis d'un bloc de côté (flèche de grue, bras, membrure de pont). mat : acier, rouille, jaune, rouge."""
     return _suite(v, x, y, z, face, pente, n, lambda i, p: "d:treillis_pente_%s[facing=%s,pente=%s]" % (mat, face, p), forcer)
 
 

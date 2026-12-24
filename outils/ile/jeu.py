@@ -1,6 +1,7 @@
 """Données du JEU pour la nouvelle île : tout ce que le serveur lit sur la carte, écrit d'un coup à partir du plan, du terrain fini et des bâtiments posés.
 
   python jeu.py [--poses sorties/poses.json] [--terrain cache/plan.pkl] [--sortie sorties/jeu] [--sans-blocs]
+  python jeu.py --apres-regions        après « assembler.py regions » : retire des zones de loot les conteneurs recouverts par autre chose (10 secondes)
 
 Entrées : plan.py (zones, lieux, hameaux), cache/plan.pkl (terrain retouché et poses, écrit par « assembler.py plan » ; à défaut terrain/terrain.npz),
 sorties/poses.json (conteneurs et notes des bâtiments), routes/reseau.json (gares, voie du train), donnees/ (noms des conteneurs) et, dans le dépôt, les réglages actuels à reprendre.
@@ -538,12 +539,16 @@ def extractions(I, B, radio):
     plat = (nd.maximum_filter(I.s, 2 * R + 1) - nd.minimum_filter(I.s, 2 * R + 1))[zz, xx]
     sec = nd.distance_transform_edt(~I.eau)[zz, xx]
     libre = nd.distance_transform_edt(I.occ == 0)[zz, xx]
-    ok = I.grande[zz, xx] & (plat <= 3.2) & (sec > R + 2) & (libre > R + 6) & ~np.isin(I.T["bio"][zz, xx], NEIGE) & (np.abs(X) < 1880) & (np.abs(Z) < 1880)
-    ok &= loin_des_lieux(I, X, Z, 110, 45, radio)
     foret = nd.uniform_filter(I.T["foret"].astype(f32), 21)[zz, xx] / 255
-    ok &= foret < 0.45
+    base = I.grande[zz, xx] & (sec > R + 2) & (libre > R + 6) & (np.abs(X) < 1880) & (np.abs(Z) < 1880)
+    ok = base & (plat <= 3.2) & ~np.isin(I.T["bio"][zz, xx], NEIGE) & (foret < 0.45) & loin_des_lieux(I, X, Z, 110, 45, radio)
+    # montagnes du nord-ouest : rien d'aussi plat ; là où la meilleure place serait à plus de 380 blocs, une pente un peu plus forte ou enneigée est admise
+    vide = nd.distance_transform_edt(~ok) * pas > 380 if ok.any() else ~ok
+    pire = base & vide & (plat <= 5.4) & (foret < 0.6) & loin_des_lieux(I, X, Z, 80, 40, radio)
+    cout = np.where(pire, 150, 0) + np.minimum(plat, 6) * 45 + foret * 80
+    ok |= pire
     c = np.stack([X[ok], Z[ok]], 1).astype(float)
-    cout = plat[ok] * 45 + foret[ok] * 80
+    cout = cout[ok]
     if len(c) < EXTRACTIONS:
         avis("extractions : seulement %d places possibles" % len(c))
     # étalement : on part d'un bon endroit, puis toujours le plus loin des zones déjà prises (à qualité égale) ; ensuite chacune se recentre dans son secteur
@@ -569,7 +574,7 @@ def extractions(I, B, radio):
             x, z = int(c[j][0]), int(c[j][1])
             if min((math.hypot(x - a, z - b) for a, b in out), default=1e9) < 240:
                 continue
-            if not B.degage(x, z, RAYON_EXTRACTION, 3.4, 45, 0.93):
+            if not B.degage(x, z, RAYON_EXTRACTION, 5.6 if cout[j] > 150 and pire[(z + DEMI) // pas, (x + DEMI) // pas] else 3.4, 45, 0.93):
                 out.append((x, z))
                 break
         else:
@@ -994,13 +999,61 @@ def apercu(I, f, terr, drapeaux, effets, ext, arr, chambres, bunkers, t7, lieux,
 
 
 # ------------------------------------------------------------------------------------------------ programme
+def apres_regions(S, monde, poses):
+    """Compare chaque conteneur des zones de loot aux blocs vraiment écrits dans les régions ; retire les absents (lierre, feuillage ou autre bâtiment posé dessus) et les dit."""
+    sys.path.insert(0, str(DEPOT / "outils"))
+    import carte_monde as cm
+    fichiers = {f: json.loads(f.read_text(encoding="utf-8")) for f in sorted((S / "datapacks/heraliz_carte/data/heraliz_loot/zones").rglob("*.json"))}
+    attendus = {(x, y, z): n for d in fichiers.values() for x, y, z, n in d["conteneurs"]}
+    vrais, regions = {}, sorted((monde / "region").glob("r.*.mca"))
+    for f in regions:
+        for _, data in cm.chunks_region(f):
+            if b"heraliz_loot:" not in data:
+                continue
+            c = cm.lire_chunk(data)
+            x0, z0 = c["xPos"] * 16, c["zPos"] * 16
+            for s in c["sections"]:
+                q = [i for i, n in enumerate(s["pal"]) if n.startswith("heraliz_loot:") and n != "heraliz_loot:partie"]
+                if q:
+                    v = cm.indices(s["data"], len(s["pal"]), 4096, 4)
+                    for i in np.flatnonzero(np.isin(v, q)).tolist():
+                        vrais[x0 + (i & 15), s["Y"] * 16 + (i >> 8), z0 + (i >> 4 & 15)] = s["pal"][v[i]][13:]
+    if not vrais:
+        raise SystemExit("aucun conteneur dans %s : régions pas encore écrites ?" % (monde / "region"))
+    absents = {p for p, n in attendus.items() if vrais.get(p) != n}
+    de = {(c[0], c[1], c[2], c[3]): p["nom"] for p in json.loads(poses.read_text(encoding="utf-8")) for c in p["loot"]}
+    for f, d in fichiers.items():
+        g = [c for c in d["conteneurs"] if tuple(c[:3]) not in absents]
+        if len(g) == len(d["conteneurs"]):
+            continue
+        if not g:
+            f.unlink()
+            continue
+        l = ",\n".join("  " + json.dumps(c, ensure_ascii=False) for c in g)
+        ecrire(f, '{\n "nom": %s,\n "actifs": %s,\n "conteneurs": [\n%s\n ]\n}\n' % (json.dumps(d["nom"], ensure_ascii=False), d["actifs"], l))
+    dehors = sorted(p for p, n in vrais.items() if p not in attendus and not n.startswith("vehicules_"))
+    par = Counter(de.get((*p, attendus[p]), "?") for p in absents)
+    t = ["", "Conteneurs comparés aux %d régions écrites : %d bien posés, %d recouverts (retirés des zones de loot), %d dans le monde sans être dans une zone"
+         % (len(regions), len(attendus) - len(absents), len(absents), len(dehors))]
+    t += ["- recouverts : " + ", ".join("%s %d" % q for q in par.most_common(20))] if absents else []
+    t += ["- " + " ".join(map(str, p)) + " : %s, recouvert (il y a %s)" % (attendus[p], vrais.get(p, "autre chose")) for p in sorted(absents)[:60]]
+    t += ["- %d %d %d : %s, dans aucune zone" % (*p, vrais[p]) for p in dehors[:20]]
+    f = S / "controle.txt"
+    ecrire(f, (f.read_text(encoding="utf-8") if f.exists() else "").rstrip("\n") + "\n" + "\n".join(t) + "\n")
+    print("\n".join(t[1:3]))
+
+
 def main():
     a = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    a.add_argument("--apres-regions", action="store_true", help="retire des zones de loot les conteneurs recouverts dans les régions écrites")
+    a.add_argument("--monde", type=Path, default=ICI / "sorties/monde", help="dossier qui contient region/ (avec --apres-regions)")
     a.add_argument("--poses", type=Path, default=ICI / "sorties/poses.json")
     a.add_argument("--terrain", type=Path, default=ICI / "cache/plan.pkl")
     a.add_argument("--sortie", type=Path, default=ICI / "sorties/jeu")
     a.add_argument("--sans-blocs", action="store_true", help="ne contrôle pas les points dans les vrais blocs (rapide)")
     o = a.parse_args()
+    if o.apres_regions:
+        return apres_regions(o.sortie, o.monde, o.poses)
     I = Ile(o.terrain, o.poses)
     r = ICI / "routes/reseau.json"
     I.reseau = json.loads(r.read_text(encoding="utf-8")) if r.exists() else {}

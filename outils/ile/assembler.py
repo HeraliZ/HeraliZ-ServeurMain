@@ -279,6 +279,9 @@ def _hachage(x, z, g):
     return ((v ^ (v >> np.uint32(16))) & np.uint32(0xFFFF)) / 65536.0
 
 
+COUCHES_PLEINES = False      # True dès que les couches de niveau 8 sont vérifiées sur le serveur d'essai (plus de côté sombre sur les pentes douces)
+
+
 @njit(cache=True)
 def _colonnes(A, h, n, eau, mat, x0, z0, surf, part, nsurf, sous, ep, couche, pierre, ardoise, roc, eau_id):
     H, D, L = A.shape
@@ -313,7 +316,7 @@ def _colonnes(A, h, n, eau, mat, x0, z0, surf, part, nsurf, sous, ep, couche, pi
                 A[a + 1, j, i] = couche[m, n[j, i]]
             # pente douce : un bloc plein dont un côté est à l'air devient la couche pleine de la même matière (ses côtés n'ont pas d'ombre, plus de damier) ;
             # paroi de 3 blocs et plus : la roche reste, ombrée ; voies (codes 40 et plus) : rien ne change
-            if m < 40 and couche[m, 8] > 0 and eau[j, i] <= h[j, i]:
+            if COUCHES_PLEINES and m < 40 and couche[m, 8] > 0 and eau[j, i] <= h[j, i]:
                 bas = h[j, i]
                 for q in range(4):
                     jj, ii = j + (q == 0) - (q == 1), i + (q == 2) - (q == 3)
@@ -351,6 +354,15 @@ def tables_matieres():
 
 
 _VEG = False
+_LOOT = np.zeros(0, bool)
+
+
+def loot_():
+    """Par identifiant de bloc : est-ce un conteneur à fouiller ?"""
+    global _LOOT
+    if len(_LOOT) != len(B.NOMS):
+        _LOOT = np.array([bool(n) and n.startswith("heraliz_loot:") for n in B.NOMS], bool)
+    return _LOOT
 
 
 def zone(P, x0, z0, L, D, vegetation=True):
@@ -394,7 +406,8 @@ def zone(P, x0, z0, L, D, vegetation=True):
         y0, y1 = max(-63, p["y"] - v.cave), min(319, p["y"] + v.h - 1)
         s = v.a[y0 - p["y"] + v.cave:y1 - p["y"] + v.cave + 1, w0 - p["z"]:w1 - p["z"], u0 - p["x"]:u1 - p["x"]]
         r = A[y0 + 64:y1 + 65, w0 - z0:w1 - z0, u0 - x0:u1 - x0]
-        r[...] = np.where(s != 0, s, r)
+        q = loot_()                                                  # un conteneur déjà posé n'est jamais recouvert par du lierre ou un décor posé ensuite
+        r[...] = np.where((s != 0) & ~(q[r] & ~q[s]), s, r)
         for (x, y, z), d in v.donnees.items():
             X, Y, Z = x + p["x"], y + p["y"], z + p["z"]
             if x0 <= X < x0 + L and z0 <= Z < z0 + D:

@@ -84,6 +84,7 @@ def dessiner():
     J.annexes(v)
     W.hauteurs(v)
     J.au_ras(v)
+    J.annexes_au_sec(v)
     v.parcelles()
     J.quai(v, "quai_droit", "d", 2, 128)
     J.alignement(v, "quai_droit", "d", 30, 126, 1.6, 13, "hetre", (0, 1, 2))
@@ -112,6 +113,7 @@ def dessiner():
     J.trottoirs(v)
     J.garees(v)
     J.scenes_de_rue(v, 7)
+    J.vie_de_rue(v)
     W.arbres_modeles(v)
     v.sauver()
     return v

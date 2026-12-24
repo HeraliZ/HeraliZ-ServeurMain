@@ -9,6 +9,7 @@ from registre import batiment  # noqa: E402
 
 @batiment("arctique_passerelles", "arctique", (90, 14, 86), niveau=4, zones=("arctique",), cave=8, unique=True, variantes=1,
           note="réseau de passerelles fermées de la base et son carrefour ; un tronçon éventré par la tempête")
+@eclaire("d:neon_plafonnier", 6)
 def arctique_passerelles(v, alea, o):
     v.notes["sol"] = "pilotis"
     ox, oz = PASSERELLES
@@ -113,6 +114,7 @@ def arctique_passerelles(v, alea, o):
 
 @batiment("arctique_parabole", "arctique", (25, 32, 29), niveau=5, zones=("arctique",), cave=5, unique=True, variantes=1,
           note="grande parabole de 17 m sur son socle de béton : salle des émetteurs, échelle et galerie sous la coupole")
+@eclaire("d:neon_plafonnier", 6)
 def arctique_parabole(v, alea, o):
     c, cz = 12, 11
     S = octo(c, cz, 6, 3)
@@ -126,22 +128,12 @@ def arctique_parabole(v, alea, o):
     for x, z in bord_de(G):
         co = "".join(k for k, f in FA.items() if (x + VEC[f][0], z + VEC[f][1]) not in G)
         garde(v, x, 8, z, co) if co else None
-    # pilier et parabole tournée vers le sud-est, inclinée vers le ciel
-    v.boite(c - 1, 8, cz - 1, c + 1, 13, cz + 1, BP)
-    az, el, r0 = math.radians(60), math.radians(48), 8.6
-    ax = np.array([math.cos(el) * math.cos(az), math.sin(el), math.cos(el) * math.sin(az)])
-    s0 = np.array([c, 15.0, cz])
-    for x in range(0, v.l):
-        for y in range(9, 31):
-            for z in range(0, v.p):
-                p = np.array([x, y, z]) - s0
-                t = float(p @ ax); r2 = float(p @ p) - t * t
-                if r2 <= r0 * r0 and abs(t - r2 / 22.0) < 0.62:
-                    v.pose(x, y, z, "quartz_pillar" if r2 < (r0 - 0.9) ** 2 else PG)
-    for k in np.arange(1.0, 6.6, 0.5):                                   # source au foyer
-        q = [int(round(a)) for a in s0 + ax * k]
-        if v.lire(*q) in (0, 1):
-            v.pose(*q, "d:treillis_acier" if k < 5.8 else PR)
+    # pilier, fourche et parabole lisse tournée vers le sud-est, inclinée vers le ciel
+    v.boite(c - 1, 8, cz - 1, c + 1, 11, cz + 1, BP); v.boite(c, 12, cz, c, 13, cz, PG); arete(v, rect(c - 1, cz - 1, c + 1, cz + 1), 12, "d:panneau_polaire_gris_escalier", "bottom", PG)
+    parabole(v, (c + 0.5, 14.2, cz + 0.5), 60, 31, 8.8, 2.7)
+    from diagonales import poutre
+    for f, dx, dz in (("east", 2, 0), ("west", -2, 0), ("south", 0, 2), ("north", 0, -2)):      # quatre jambes de force du pilier vers la coupole
+        poutre(v, c + dx, 11, cz + dz, f, "1x1", 4, "acier")
     # accès : porte au sud, échelle extérieure vers la galerie
     v.vide(c, 1, cz + 6, c, 2, cz + 6); v.porte(c, 1, cz + 6, "b:metal_door", "south"); v.pose(c, 3, cz + 6, PO)
     v.entree(c, cz + 8, "south")

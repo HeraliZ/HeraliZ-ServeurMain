@@ -14,14 +14,14 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import blocs as B  # noqa: E402
 from registre import batiment  # noqa: E402
-from _bunker import (Salle, passage, porte, garde, lit_superpose, bruit, bruit3, roche, grotte, objet, ossature, grille, vitre, planter, nervures, panneau, suspension, suspendu, combler, oublier, etancher, paroi, sans_flottants, rallumer)  # noqa: E402
+from _bunker import (Salle, passage, porte, garde, lit_superpose, bruit, bruit3, roche, grotte, objet, ossature, grille, vitre, planter, nervures, panneau, suspension, suspendu, combler, oublier, etancher, paroi, sans_flottants, rallumer, eclairer_noirs)  # noqa: E402
 from _salles import porte_bunker  # noqa: E402
 
 BAS, SOL, HAUT, CIME = -8, 0, 8, 16          # planchers des quatre niveaux
 BP, GRIS, BLANC = "d:beton_polaire", "d:panneau_polaire_gris", "d:panneau_polaire_blanc"
 LARME, ACIER, RAYURES = "d:tole_larmee", "d:treillis_acier", "magenta_concrete"
 MARCHE = "d:tole_larmee_escalier"
-LABO = dict(mur=BLANC, bas=GRIS, sol="d:linoleum_gris", plafond="d:plafond_dalles")
+LABO = dict(mur=BLANC, bas=GRIS, sol="d:carrelage_blanc", plafond="d:plafond_dalles")
 BETON = dict(mur=BP, bas=GRIS, sol=BP, plafond=BP)
 ARCT, ME, BU = "d:porte_arctique", "b:metal_door", "b:door_bunker"
 
@@ -54,6 +54,14 @@ def bunker_pic(v, alea, o):
                 rallumer(v, (*p["p"], p["q"][0], max(p["q"][1], p["p"][1] + 5), p["q"][2]), 5.0)
     aire(v, alea)
     combler(v)
+    if not o.get("vide"):
+        def tube(x, y, z, h):                                                    # tube au plafond, ou pendu sous une voûte haute
+            if h <= 6:
+                v.pose(x, y, z, "d:neon_plafonnier[facing=%s]" % ("east" if (x + z) % 2 else "south"))
+            else:
+                suspendu(v, x, y - h + 6, z, "A", "south")
+            return True
+        v.notes["lampes_ajoutees"] = eclairer_noirs(v, 5, tube)
     verdure(v, alea, not o.get("nue"))
     v.notes["sol"] = "enterre"
 
@@ -351,6 +359,7 @@ def p_sas(v, S):
     s.a(10, 5, "d:masque_gaz_au_sol", "east")
     s.a(6, 4, "d:tache_sang[forme=trainee,pose=sol]", "south")
     grille(s, 4, 2, "AAEA UEAU")
+    s.tubes([(4, 9), (9, 9)], "AA")
 
 
 def p_caverne(v, S):
@@ -529,6 +538,8 @@ def p_labo(v, S):
     for x, z, f in ((7, 7, "south"), (13, 8, "east"), (2, 12, "south"), (15, 9, "west")):
         s.a(x, z, "papiers_au_sol", f)
     s.a(14, 10, "d:masque_gaz_au_sol", "south")
+    s.dallage(0, 12, 18, 12, "d:linoleum_gris")
+    s.dallage(1, 2, 1, 12, "d:linoleum_gris")
     grille(s, 5, 3, "AAAAA AAUAA AADAA")
 
 
@@ -687,13 +698,29 @@ def p_controle(v, S):
     s.adosse("s", 14, "armoire_electrique")
     s.adosse("s", 15, "armoire_electrique_ouverte")
     s.adosse("s", 16, "t5_baie_serveurs_ouverte")
-    s.a(11, 5, "table_tactique", "south")
-    s.a(12, 7, "chaise_bureau_renversee", "south")
+    # le deuxième rang : radars et pupitres face au mur d'écrans, la table de crise au milieu
+    for z, n in ((0, "console_radar"), (3, "pupitre_commande"), (8, "pupitre_commande"), (10, "console_radar")):
+        s.a(12, z, n, "west")
+        s.a(11, z, "chaise_bureau" if z != 3 else "chaise_bureau_renversee", "east")
+    s.a(14, 1, "d:console_sonar", "west")
+    s.a(14, 9, "d:console_navigation", "west")
+    for z in (5, 6):
+        s.a(9, z, "table_tactique", "south") if z == 5 else None
+    s.a(9, 6, "d:chaise_metal", "north")
+    s.a(10, 4, "d:chaise_metal", "south")
+    s.a(9, 11, "etagere_archives", "north")
+    s.a(3, 5, "gaine_tombee", "east")
+    s.a(4, 7, "dalle_plafond_tombee", "south")
+    s.a(8, 2, "dalle_plafond_tombee", "south")
+    s.a(14, 6, "cables_au_sol", "south")
+    s.a(15, 3, "papiers_au_sol", "south")
+    for x in (4, 9, 14):
+        s.dallage(x, 0, x, 12, "d:sol_technique")
     s.adosse("e", 11, "t6_station_satellite")
     s.adosse("n", 14, "t5_bureau_militaire_renverse")
     s.a(9, 8, "papiers_au_sol", "south")
     s.a(13, 3, "papiers_au_sol", "east")
-    grille(s, 4, 3, "AEAE AAEA EAUA")
+    grille(s, 4, 3, "AAAE AAAA EAUA")
     s = S["directeur"]                                                           # 18 x 10 ; portes ouest z 4, sud x 11
     s.bureau(13, 4, "east", "t5_bureau_travail")
     s.a(11, 4, "chaise_bois", "east")
@@ -813,12 +840,29 @@ def p_observatoire(v, S):
     s.adosse("s", 10, "t5_etagere_archives")
     s.adosse("s", 13, "t6_mallette_ouverte")
     s.a(8, 14, "table_tactique", "west")
+    # le coin vie derrière un rang d'étagères, un salon de fortune face à la vallée, du matériel de campagne au milieu
+    for x in (6, 8, 10):
+        s.a(x, 9, "etagere_polaire" if x != 8 else "etagere_polaire_penchee", "north")
+    s.a(6, 5, "tapis_salon", "south")
+    s.a(13, 4, "table_basse", "south")
+    s.a(5, 18, "fauteuil_use", "west")
+    s.a(5, 20, "fauteuil_use", "west")
+    s.a(4, 19, "table_basse", "east") if False else s.a(4, 19, "cartons_archives", "west")
+    s.a(11, 20, "caisses_militaires_renversees", "south")
+    s.a(12, 23, "tente_igloo", "south")
+    s.a(9, 23, "touret_cable", "south")
+    s.a(6, 23, "caisses_militaires_renversees", "east")
+    s.a(12, 17, "bureau_militaire", "west")
+    s.a(11, 17, "d:chaise_metal", "east")
+    s.a(6, 12, "bureau_metal", "south")
+    s.a(6, 13, "chaise_bureau_renversee", "east")
+    s.dallage(14, 11, 16, 15, LARME)
     s.a(9, 20, "u:mat_antenne") if False else None
     s.a(8, 19, "antenne_mobile", "west")
     s.a(7, 11, "papiers_au_sol", "south")
     s.a(10, 17, "papiers_au_sol", "east")
     s.a(1, 8, "d:gravats[taille=petit]") if False else None
-    grille(s, 3, 5, "EAE AEA EAE UEA AEE", "east")
+    grille(s, 3, 5, "EAE AEA EAE UEA AEA", "east")
 
 
 def p_specimens(v, S):
@@ -983,6 +1027,8 @@ def aire(v, alea):
             k -= 1
         v.pose(q, k, w, "d:neon_plafonnier[facing=south]")
     v.boite(41, 8, 68, 54, 8, 68, ACIER)
+    for a in (45, 50):                                                           # réglettes blanches sous le linteau, au-dessus du lecteur
+        v.pose(a, 7, 68, "d:neon_plafonnier[facing=south]")
     for a in (42, 53):
         v.pose(a, 5, 68, "d:lampe_rouge_fixe[allume=true,facing=south]")
         v.pose(a, 3, 68, "d:panneau_danger[facing=south]")

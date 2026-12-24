@@ -37,33 +37,43 @@ def galerie(C, cave, pts, r, h, ybas, bosse=None):
     return D
 
 
-def mammouth(v, x0, y, z, sens=1):
-    """Squelette de mammouth, 14 de long, tête à l'ouest ; à demi pris dans la glace. x0 : crâne ; y : sol ; z : axe."""
-    B = "d:enduit_blanc"                                                 # os
-    for i, h in enumerate((8, 9, 9, 9, 8, 8, 7, 7, 6)):                  # colonne vertébrale
-        v.pose(x0 + 3 + i, y + h, z, B)
-    v.pose(x0 + 12, y + 5, z, B); v.pose(x0 + 13, y + 4, z, B)
-    for i in (4, 6, 8, 10):                                              # côtes
-        h = {4: 9, 6: 9, 8: 8, 10: 7}[i]
-        for s in (-1, 1):
-            v.pose(x0 + i, y + h, z + s, B); v.pose(x0 + i, y + h - 1, z + s * 2, B)
-            v.boite(x0 + i, y + h - 4, z + s * 3, x0 + i, y + h - 2, z + s * 3, B)
-            v.pose(x0 + i, y + h - 5, z + s * 2, B)
-    for s in (-1, 1):                                                    # pattes, omoplates, bassin
-        v.boite(x0 + 4, y, z + s * 3, x0 + 4, y + 3, z + s * 3, B); v.pose(x0 + 3, y, z + s * 3, B); v.pose(x0 + 4, y + 4, z + s * 3, B)
-        v.boite(x0 + 11, y, z + s * 3, x0 + 11, y + 3, z + s * 3, B); v.pose(x0 + 10, y, z + s * 3, B); v.pose(x0 + 11, y + 4, z + s * 2, B); v.pose(x0 + 11, y + 5, z + s, B)
-    v.boite(x0, y + 5, z - 1, x0 + 2, y + 8, z + 1, B)             # crâne
-    for s in (-1, 1):
-        v.pose(x0, y + 7, z + s, "air"); v.pose(x0 + 1, y + 7, z + s, "coal_block")
-        v.pose(x0 + 2, y + 8, z + s, "air")
-        for a, b, e in ((-1, 4, "x"), (-1, 3, "y"), (-2, 2, "x"), (-3, 2, "x"), (-4, 2, "x"), (-5, 3, "x"), (-6, 4, "y"), (-6, 5, "y")):   # défenses
-            v.pose(x0 + a, y + b, z + s * (1 if a > -3 else 2), "d:enduit_blanc_use")
-        v.pose(x0, y + 4, z + s, "d:enduit_blanc_use")
-    v.pose(x0 + 1, y + 4, z, B); v.pose(x0, y + 5, z, "air")
+GLACE = "d:glace_claire" if "heraliz_decors:glace_claire" in B.DEFS else "light_blue_stained_glass"        # glace bleue lisse et translucide
+
+
+def mammouth(cx, y, cz):
+    """Mammouth entier, tête à l'ouest, 15 de long et 9 de haut : {(x, y, z): bloc}. (cx, cz) : milieu du corps ; y : première case au-dessus du sol."""
+    POIL, SOMBRE, IVOIRE = "brown_terracotta", "brown_wool", "quartz_pillar"
+    o = {}
+
+    def boule_(a, b, c, ra, rb, rc, e, expo=2.2):
+        for i in range(int(a - ra) - 1, int(a + ra) + 2):
+            for j in range(max(0, int(b - rb) - 1), int(b + rb) + 2):
+                for k in range(int(c - rc) - 1, int(c + rc) + 2):
+                    if abs((i - a) / ra) ** expo + abs((j - b) / rb) ** expo + abs((k - c) / rc) ** expo <= 1:
+                        o[i, j, k] = e
+    boule_(0.6, 4.6, 0, 4.4, 2.7, 2.5, POIL); boule_(-2.2, 5.6, 0, 2.6, 2.6, 2.4, POIL)                            # corps, bosse des épaules, dos qui descend
+    boule_(-2.2, 3.4, 0, 2.4, 1.7, 2.6, SOMBRE); boule_(1.6, 2.9, 0, 2.6, 1.2, 2.4, SOMBRE)                          # longs poils du poitrail et du ventre
+    for a in (-2.6, 3.0):                                                # quatre pattes
+        for k in (-1.6, 1.6):
+            boule_(a, 1.4, k, 1.25, 2.2, 1.1, SOMBRE, 4)
+    boule_(-5.6, 6.2, 0, 1.9, 2.2, 1.7, POIL); boule_(-5.5, 8.0, 0, 1.2, 1.0, 1.1, SOMBRE)                            # tête haute, toupet
+    for k in (-2, 2):                                                    # oreilles
+        for i, j in ((-5, 6), (-5, 5), (-4, 6)):
+            o[i, j, k] = SOMBRE
+    for i, j in ((-7, 6), (-7, 5), (-8, 5), (-8, 4), (-8, 3), (-8, 2), (-9, 1), (-9, 2), (-10, 1), (-11, 1), (-11, 2)):    # trompe recourbée
+        o[i, j, 0] = POIL
+    for k in (-1, 1):                                                    # défenses : elles descendent, s'écartent et remontent
+        for i, j, q in ((-7, 4, 1), (-8, 3, 1), (-9, 3, 2), (-10, 3, 2), (-11, 4, 2), (-12, 5, 2), (-12, 6, 1)):
+            o[i, j, k * q] = IVOIRE
+        o[-7, 6, k * 1] = "coal_block"
+    for j in (5, 4, 3):
+        o[5, j, 0] = SOMBRE                                              # queue
+    return {(cx + i, y + j, cz + k): e for (i, j, k), e in o.items()}
 
 
 @batiment("arctique_labo_souterrain", "arctique", (88, 14, 70), niveau=6, zones=("arctique",), cave=26, unique=True, variantes=1,
           note="labo creusé dans la glace : descente, sas, cabanes, salle du mammouth, chambre du puits ; salle à carte rouge")
+@eclaire("c:lampe_grillagee", 6, hauteur=7, maxi=80)
 def arctique_labo_souterrain(v, alea, o):
     v.notes["sol"] = "enterre"
     L, P, cave = v.l, v.p, v.cave
@@ -219,15 +229,26 @@ def arctique_labo_souterrain(v, alea, o):
     # entre les cabanes et le long de la tranchée : fûts, caisses, chenillette d'intérieur
     meubler(v, 0, F + 1, 0, """
         43 9 s d:fut_gele ; 43 10 s d:fut_gele ; 43 12 s t4_futs ; 29 18 n t5_etagere_polaire ; 33 19 n d:caisse_materiel_polaire ; 38 19 n t5_caisse_nrbc ; 46 19 n touret_cable ; 50 19 n t5_groupe_electrogene ; 53 19 n d:traineau""")
-    # ------------------------------------------------------------------ salle du mammouth
-    mammouth(v, 40, F + 1, 35)
-    for x in range(48, 60):                                              # l'arrière-train est encore pris dans la glace claire
-        for z in range(28, 41):
-            for y in range(F + 1, F + 13):
-                if v.lire(x, y, z) == 1 and abs((z - 38) * 0.707 + (x - 54) * 0.707) > 2.6 and (x - 54) + (z - 38) < 0 and ((x - 56) / 6.5) ** 2 + ((z - 33) / 6.0) ** 2 + ((y - F - 3) / 8.5) ** 2 + 0.10 * n3[y + cave, z, x] < 1:
-                    v.pose(x, y, z, "ice" if ((x - 57.5) / 6.5) ** 2 + ((z - 32) / 6.0) ** 2 + ((y - F - 3) / 8.5) ** 2 > 0.55 else "packed_ice")
-    for z in range(33, 39):                                              # passage gardé libre vers le sas
-        pass
+    # ------------------------------------------------------------------ salle du mammouth : la bête entière dans un grand bloc de glace taillé, éclairé par-dessous
+    M = mammouth(46, F + 1, 34)
+    X0, X1, Z0, Z1, YH = 32, 53, 30, 38, F + 11
+    for x in range(X0, X1 + 1):
+        for z in range(Z0, Z1 + 1):
+            for y in range(F + 1, YH + 1):
+                coupe = (x in (X0, X1)) + (z in (Z0, Z1)) + (y == YH)    # arêtes abattues
+                if v.lire(x, y, z) == 1 or y == F + 1:
+                    if coupe >= 2:
+                        v.pose(x, y, z, "air")
+                        continue
+                    v.pose(x, y, z, GLACE)
+    for (x, y, z), e in M.items():
+        if X0 < x < X1 and Z0 < z < Z1 and y < YH:
+            v.pose(x, y, z, e)
+    for x in range(X0 + 1, X1):                                          # socle : cadre de tôle, rampe de lumière sous la glace
+        for z in range(Z0, Z1 + 1):
+            v.pose(x, F, z, "sea_lantern" if z in (Z0 + 2, Z1 - 1) and (x - X0) % 3 else TL)
+    for x in (X0 + 5, X0 + 16):                                          # sangles de levage autour du bloc
+        v.boite(x, F + 1, Z1 + 1, x, F + 9, Z1 + 1, "chain[axis=y]") if False else None
     # échafaudage de fouille : deux niveaux le long du flanc sud
     for x in (41, 45, 49):
         for z in (40, 42):

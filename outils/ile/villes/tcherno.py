@@ -173,6 +173,7 @@ def dessiner():
     J.annexes(v)
     W.hauteurs(v)
     J.au_ras(v)
+    J.annexes_au_sec(v)
     v.parcelles()
     decors(v)
     J.tout_amenager(v)
@@ -194,6 +195,7 @@ def dessiner():
     J.trottoirs(v)
     J.garees(v)
     J.scenes_de_rue(v, 16)
+    J.vie_de_rue(v)
     W.arbres_modeles(v)
     v.sauver()
     return v

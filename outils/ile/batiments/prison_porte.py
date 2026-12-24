@@ -151,6 +151,7 @@ def prison_porte(v, alea, o):
         for z in range(0, 3):
             v.pose(x, 0, z, LISSE); v.boite(x, 1, z, x, 2, z, "d:grillage"); v.pose(x, 3, z, "d:grillage_haut")
     hors_circulation(v, 16, 5, Z0, 24, 5, Z1)
-    # drapeaux absents, projecteurs sur le parapet
+    eclairer(v, "d:neon_plafonnier", 6)
+    # projecteurs sur le parapet
     for x in (3, 38):
         v.pose(x, 12, Z1, "d:projecteur[facing=south,pose=sol]")

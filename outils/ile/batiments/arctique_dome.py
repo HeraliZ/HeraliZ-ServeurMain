@@ -12,6 +12,7 @@ COUPOLE = "quartz_pillar"
 
 @batiment("arctique_dome", "arctique", (29, 34, 38), niveau=5, zones=("arctique",), cave=8, unique=True, variantes=2,
           note="dôme radar : local électronique, escalier, coupole avec sa grande antenne, trou de tempête")
+@eclaire("c:lampe_grillagee", 6, hauteur=8)
 def arctique_dome(v, alea, o):
     v.notes["sol"] = "pilotis"
     c, y = 14, PONT
@@ -40,22 +41,10 @@ def arctique_dome(v, alea, o):
                 for yy in (f - 1, f - 2):
                     if v.lire(x, yy, z) == 1:
                         v.pose(x, yy, z, PG)
-    # ------------------------------------------------------------------ antenne : socle, mât, parabole de 11 de large tournée vers l'est, source sur trépied
-    v.boite(c - 1, f + 1, c - 1, c + 1, f + 1, c + 1, PG)
-    yc = f + 6
-    v.boite(c - 1, f + 2, c, c - 1, yc, c, PG)
-    for yy in range(yc - 5, yc + 6):
-        for z in range(c - 5, c + 6):
-            r = math.hypot(yy - yc, z - c)
-            if r < 5.4:
-                k = 0 if r < 2.6 else 1 if r < 4.2 else 2
-                if v.lire(c + k, yy, z) in (0, 1):
-                    v.pose(c + k, yy, z, "quartz_pillar" if r < 4.6 else PR)
-                if k and abs(z - c) + abs(yy - yc) in (3, 4) and (z == c or yy == yc) and v.lire(c + k - 1, yy, z) == 1:
-                    v.pose(c + k - 1, yy, z, PG)
-    for k in (1, 2, 3):
-        v.pose(c + k, yc, c, "chain[axis=x]")
-    v.pose(c + 4, yc, c, PR)
+    # ------------------------------------------------------------------ antenne : socle, tourelle, parabole lisse de 11 de large inclinée vers l'est
+    v.boite(c - 1, f + 1, c - 1, c + 1, f + 1, c + 1, PG); v.boite(c, f + 2, c, c, f + 3, c, "d:carlingue_grise")
+    arete(v, rect(c - 1, c - 1, c + 1, c + 1), f + 2, "d:panneau_polaire_gris_escalier", "bottom", PG)
+    parabole(v, (c + 0.5, f + 4.2, c + 0.5), 0, 34, 5.4, 1.8)
     # ------------------------------------------------------------------ local technique : baies, console, escalier vers la coupole
     etage(v, c - 7, y, c - 7, [
         "    .......    ",

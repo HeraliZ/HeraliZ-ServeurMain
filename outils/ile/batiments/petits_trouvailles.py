@@ -94,13 +94,13 @@ def trouvaille_plage(v, alea, o):
 
 @batiment("trouvaille_sentier", "petit", (9, 7, 9), niveau=1, zones=("foret", "sentier"), cave=2, note="petite scène de sentier : sac au pied d'une souche, cache enterrée, table de pique-nique, piège, abri de branches")
 def trouvaille_sentier(v, alea, o):
-    e, f = [("spruce_log", "spruce_leaves"), ("oak_log", "oak_leaves")][int(alea.integers(2))]
+    e = ["spruce_log", "oak_log"][int(alea.integers(2))]
 
     def souche_sac():
         souche(v, 4, 4, e); _c(v, 5, 4, "t2_sac_randonnee"); _c(v, 3, 5, "t1_sacs_courses"); buches(v, 6, 1, 2, 2, 1, "south", e); plante(v, 2, 3, "fern"); plante(v, 7, 6, "fern")
 
     def tronc():
-        tronc_couche(v, 1, 4, "x", 7, e); _c(v, 4, 3, "t3_housse_fusil", "north"); v.pose(7, 2, 4, f + FEUILLE); v.pose(8, 1, 4, f + FEUILLE); v.pose(8, 1, 3, f + FEUILLE); plante(v, 2, 5, "fern"); plante(v, 6, 5, "fern")
+        tronc_couche(v, 1, 4, "x", 7, e); _c(v, 4, 3, "t3_housse_fusil", "north"); v.pose(6, 2, 4, "moss_carpet"); v.pose(3, 2, 4, "moss_carpet"); plante(v, 7, 3, "fern"); plante(v, 2, 5, "fern"); plante(v, 6, 5, "fern")
 
     def sang_rocher():
         v.pose(5, 1, 2, "d:rocher[taille=grand]"); v.pose(6, 1, 3, "d:rocher[taille=moyen]"); _c(v, 4, 2, "t4_sac_a_dos"); _sang(v, 4, 4, "trainee", "north"); _sang(v, 4, 5, "trainee", "north"); _sang(v, 4, 6, "gouttes"); _sang(v, 4, 3, "grande_flaque"); plante(v, 2, 2, "fern")
@@ -127,12 +127,12 @@ def trouvaille_sentier(v, alea, o):
     def abri():
         v.boite(2, 3, 2, 6, 3, 2, avec(e, axis="x")); v.boite(2, 1, 2, 2, 2, 2, ECORCE["oak"]); v.boite(6, 1, 2, 6, 2, 2, ECORCE["oak"])
         for x in range(2, 7):
-            v.pose(x, 3, 3, st("spruce_stairs", "north")) if alea.random() < .9 else None; v.pose(x, 2, 4, st("spruce_stairs", "north")) if alea.random() < .85 and x != 4 else None
-            v.pose(x, 1, 5, f + FEUILLE) if x in (2, 6) else None
+            v.pose(x, 3, 3, st("d:chaume_escalier", "north")) if alea.random() < .9 else None; v.pose(x, 2, 4, st("d:chaume_escalier", "north")) if alea.random() < .85 and x != 4 else None
+            plante(v, x, 5, "fern") if x in (2, 6) else None
         _c(v, 5, 3, "t4_paquetage_tente", "north"); v.pose(3, 1, 3, "brown_carpet"); _c(v, 7, 6, "t1_jerricans", "west"); v.pose(4, 1, 2, "air") if False else None
 
     def cueilleur():
-        _c(v, 4, 4, "t2_panier"); chene(v, 6, 2, h=6, r=2.4) if False else None; plante(v, 3, 3, "brown_mushroom"); plante(v, 5, 5, "red_mushroom"); plante(v, 2, 5, "brown_mushroom"); souche(v, 6, 3, e); _c(v, 6, 5, "t1_tas_vetements"); plante(v, 7, 6, "fern")
+        _c(v, 4, 4, "t2_panier"); plante(v, 3, 3, "brown_mushroom"); plante(v, 5, 5, "red_mushroom"); plante(v, 2, 5, "brown_mushroom"); souche(v, 6, 3, e); _c(v, 6, 5, "t1_tas_vetements"); plante(v, 7, 6, "fern")
 
     def foudroye():
         arbre_mort(v, 5, 3, h=5); _c(v, 4, 4, "t3_coffre_chasse"); tronc_couche(v, 2, 6, "x", 4, e); v.pose(6, 1, 5, "d:jonchee"); plante(v, 2, 2, "fern")
@@ -187,7 +187,7 @@ def trouvaille_neige(v, alea, o):
         v.pose(4, 1, 4, "d:traineau[facing=east]"); _c(v, 6, 4, "t2_malle"); v.pose(2, 1, 5, "d:skis_croises[facing=south]"); _sable(v, 5, 2, 2.2, 4, n)
 
     def fusees():
-        _c(v, 4, 4, "t5_caisse_fusees"); _sable(v, 4, 4, 2.8, 6, n); v.pose(7, 1, 3, "d:fut_gele[facing=south]")
+        _c(v, 4, 4, "t5_caisse_fusees"); _sable(v, 4, 4, 2.6, 3, n); v.pose(7, 1, 3, "d:fut_gele[facing=south]")
 
     def radio():
         v.meuble(6, 1, 3, "balise_polaire", "south"); _c(v, 4, 4, "t4_caisse_radio"); v.pose(3, 1, 3, "d:caisse_materiel_polaire[facing=south]"); _c(v, 2, 5, "t2_loot_campagne_12") if False else _c(v, 2, 5, "t2_bac_rangement"); _sable(v, 3, 2, 2.0, 5, n)

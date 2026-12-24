@@ -2,7 +2,7 @@
 import math
 
 from registre import batiment
-from _maritime import AIR, VEC, OPP, Repere, anneau, cheminee, colimacon, combles, fenetre, garde_ronde, gros_oeuvre, lucarne, rond, vers_centre
+from _maritime import AIR, VEC, OPP, Repere, abimer, anneau, cheminee, colimacon, combles, fenetre, garde_ronde, gros_oeuvre, lucarne, rond, vers_centre
 from _maritime_meubles import echanger, eclairer, fouiller, ranger
 from _salles import porte_a_carte, salle
 
@@ -241,6 +241,7 @@ def douane(v, alea, o):
     ranger(v, (14, 1, 3, 18, 6), ["t3_etagere_scelles_tombee"], milieu=True)
     fouiller(v, {"etagere_archives": "t3", "etagere_archives_tombee": "t3", "cartons_eventres": "t2", "bibliotheque": "t2", "bureau_travail": "t2|t3", "photocopieur": "t1", "comptoir_accueil": ("t2", 1), "lavabo_colonne": "soins2"})
     v.entree(10, Z1 + 3, "south"); v.entree(0, 8, "west", principale=False)
+    abimer(v, o, (16, 5, 3), (19, 1, 11, "east", 3, 3), "north")
 
 
 @batiment("bar_port", "maritime", (15, 17, 18), niveau=1, zones=("port", "tcherno", "gaz"), cave=5, variantes=3, note="bar du port : devanture en bois, comptoir, billard renversé, arrière-salle, cave à bières, logement du patron à l'étage, terrasse")
@@ -316,3 +317,4 @@ def bar_port(v, alea, o):
     fouiller(v, {"cuisine_meuble_bas": "nourriture2", "cuisine_evier": "t1", "cuisine_meuble_casse": "nourriture1", "table_chevet": "t2"})
     eclairer(v, (2, -4, 2, 12, 7, 11), "d:lampe_urgence", 4, 3)
     v.entree(7, Z1 + 4, "south"); v.entree(9, 0, "north", principale=False)
+    abimer(v, o, (4, 5, 2.5), (1, 1, 9, "west", 3, 3), "west")

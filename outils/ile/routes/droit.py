@@ -60,7 +60,7 @@ def redresser(P,ch,R,G,GE,x0,z0,h=None,bornes=(),portee=60,decal=12,creux=8.5,ti
     if not T: return P,[]
     lim=[0]+sorted(int(b) for b in bornes)+[len(P)-1]; morceaux=[]; debut=0
     for n,(i0,i1,surf) in enumerate(T):
-        ax=est_droit(P,i0,i1)
+        ax=est_droit(P,i0,i1,3)
         lo=max([debut]+[b for b in lim if b<=i0]); suiv=T[n+1][0] if n+1<len(T) else len(P)-1; hi=min([(i1+suiv)//2 if n+1<len(T) else len(P)-1]+[b for b in lim if b>=i1]); ia,ib=max(lo,i0-int(portee/.5)),min(hi,i1+int(portee/.5)); m=(i0+i1)//2; d=P[i1]-P[i0]
         if i1-i0<6: d=P[min(len(P)-1,i1+8)]-P[max(0,i0-8)]
         d=d/max(1e-9,np.hypot(*d)); M=P[m]; mieux=None; L0=(i1-i0)*.5

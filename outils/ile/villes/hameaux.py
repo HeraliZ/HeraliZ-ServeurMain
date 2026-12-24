@@ -270,7 +270,7 @@ def bois_noir(v):
     v.place("place_cendres", [(-898, -226), (-878, -228), (-876, -212), (-894, -208)], "pave_rond")
     v.tracer()
     v.poser("hameau_puits", -890, -222, 0, style="rien", verifier=False)
-    B_ = ["hameau_maison_brulee"]
+    B_ = ["hameau_maison_brulee", "hameau_brulee_charpente", "hameau_brulee_cheminee", "hameau_brulee_grange"]
     v.remplir("rue_cendres", "g", 4, -4, B_, "village", ecart=(5, 9), limite=4, loin=1, dmax=7.5)
     v.remplir("rue_cendres", "d", 4, -4, B_, "village", ecart=(5, 9), limite=2, loin=1, dmax=7.5)
     v.remplir(nom(v, -880, -262), "d", 4, 60, ["maison_bucheron", "chalet_rondins"], "village", ecart=(8, 14), limite=1, dmax=7)

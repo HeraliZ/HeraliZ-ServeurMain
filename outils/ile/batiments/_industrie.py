@@ -762,6 +762,25 @@ def objet(v, x, y, z, txt, face="south"):
         mettre(v, x, y + h, z, g, n, f or face)
 
 
+def tente(v, x, y, z, txt, face="south", rayon=2):
+    """Comme objet, mais cherche la première place libre autour (et tourne l'objet) ; ne signale rien si ça ne tient nulle part."""
+    faces = [face] + [f for f in HOR if f != face]
+    for d in range(rayon + 1):
+        for a in range(-d, d + 1):
+            for b in range(-d, d + 1):
+                if max(abs(a), abs(b)) != d:
+                    continue
+                for f in faces:
+                    n, k = len(v.avis), len(v.loot)
+                    if v.dedans(x + a, y, z + b) and v.lire(x + a, y, z + b) < 2 and v.lire(x + a, y - 1, z + b) > 1:
+                        av = v.a.copy() if False else None
+                        objet(v, x + a, y, z + b, txt, f)
+                        if len(v.avis) == n:
+                            return True
+                        del v.avis[n:]
+    return False
+
+
 # ------------------------------------------------------------------------------------------------ toits de halls
 def toit_doux(v, x0, z0, x1, z1, y, dalle, plein, axe="x", debord=1, pignon=None, bord=None, trous=None, comble="air"):
     """Deux pans de pente un demi-bloc par bloc. x0..z1 : contour hors tout des murs ; y : rangée posée juste au-dessus du mur ; axe : sens du faîtage. Renvoie la hauteur du faîte.
@@ -919,6 +938,8 @@ def butin(v, niveaux=(2, 4), total=30, part=0.5, garder=(), ecart=2.5):
             num = lambda t: int("".join(q for q in t if q.isdigit()) or 0)  # noqa: E731
             spec = [t for t in pre if not t.startswith("t")] or pre
             bons = [t for t in (spec if r.random() < .7 else pre) if niveaux[0] <= num(t) <= niveaux[1]] or [t for t in pre if niveaux[0] <= num(t) <= niveaux[1]]
+            if not bons and tour:                                    # ce meuble n'existe pas au niveau du lieu : seulement en dernier recours
+                continue
             t = bons[int(r.integers(len(bons)))] if bons else min(pre, key=lambda q: min(abs(num(q) - niveaux[0]), abs(num(q) - niveaux[1])))
             enlever(v, x, y, z)
             if v.conteneur(x, y, z, "%s_%s" % (t, m), f):
@@ -1062,6 +1083,34 @@ class Dehors:
                 if haut:
                     s.bloc(a, y + 1, b, haut)
                 s.pris.add((a, b))
+        return vu
+
+    def palissade(s, pts, e="d:tole_grise", poteau="stripped_spruce_log[axis=y]", h=3, trous=(), casse=.05, pas=5):
+        """Mur de tôle sur poteaux qui suit le terrain ; quelques tôles manquent ou sont plus basses."""
+        vu, k = [], 0
+        for x, z, _, _ in s.ligne(pts, .5):
+            q = (int(round(x)), int(round(z)))
+            if vu and q == vu[-1]:
+                continue
+            if vu and q[0] != vu[-1][0] and q[1] != vu[-1][1]:
+                vu.append((q[0], vu[-1][1]))
+            vu.append(q)
+        bas = 0
+        for i, (a, b) in enumerate(vu):
+            if i % pas == 0:
+                bas = 1 if s.r.random() < .12 else 0
+                manque = s.r.random() < casse
+            if not s.libre(a, b) or any(math.hypot(a - u, b - w) < r for u, w, r in trous):
+                continue
+            y = s.haut(a, b)
+            p = i % pas == 0
+            if manque and not p:
+                continue
+            for q in range(-1, h - (0 if p else bas)):
+                s.bloc(a, y + q, b, poteau if p else e)
+            if p:
+                s.bloc(a, y + h, b, "spruce_slab[type=bottom]")
+            s.pris.add((a, b))
         return vu
 
     def lampadaires(s, pts, pas=26, ecart=7.5, h=5, morts=.35, deux=False):

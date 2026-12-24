@@ -123,7 +123,7 @@ def carriere_concasseur(v, alea, o):
     for x in range(x0 + 1, x0 + 6):
         for z in range(z0 + 5, z1):
             v.pose(x, 16, z, "smooth_stone") if v.lire(x, 16, z) < 2 or True else None
-    v.meuble(x0 + 1, 13, z1 - 1, "pupitre_commande", "north"), v.meuble(x0 + 2, 13, z1 - 2, "chaise_bureau", "south"), v.conteneur(x0 + 1, 13, z0 + 6, "t4_poste_radio", "east"), v.conteneur(x0 + 4, 13, z1 - 1, "t3_valise_scientifique", "north")
+    v.meuble(x0 + 2, 13, z1 - 1, "pupitre_commande", "north"), v.meuble(x0 + 1, 13, z1 - 2, "chaise_bureau", "south"), v.conteneur(x0 + 1, 13, z0 + 6, "t4_poste_radio", "east"), v.conteneur(x0 + 4, 13, z1 - 1, "t3_valise_scientifique", "north")
     v.conteneur(x0 + 8, 13, z1 - 1, "t4_sac_a_dos", "north"), v.pose(x0 + 7, 17, z0 + 5, "d:lampe_suspendue[taille=moyen]"), v.pose(x0 + 5, 11, z0 + 6, "d:lampe_suspendue[taille=moyen]")
     # ---- tapis : du concasseur à la tour, puis de la tour vers trois tas
     convoyeur(v, 14, 2, 10, 14, 2, 10) if False else None
@@ -150,12 +150,12 @@ def carriere_concasseur(v, alea, o):
 @batiment("carriere_bureau", "industrie", (28, 12, 18), niveau=2, zones=("carriere",), cave=3, unique=True, note="bureaux de la carrière : pesée, vestiaire des mineurs, bureau du géomètre, carothèque (échantillons en rayons)")
 def carriere_bureau(v, alea, o):
     b = Bat(v, "brique", 3, 3, mur="d:enduit_gris", cadre="stone_bricks", bas=BET, dedans="d:beton_peint_vert/d:enduit_blanc", cloison="d:beton_peint_vert/d:enduit_blanc", sol="d:linoleum_vert", porte="spruce_door", porte_int="d:porte_atelier", dalle="deepslate_tile_slab")
-    leg = dict(LEGENDE, **{"r": "rack_carottes", "E": "etagere_mine", "A": "etagere_archives", "Y": "etagere_archives_penchee", "1": "l:t3_valise_scientifique", "2": "l:t2_caisse_outils", "3": "l:t4_caisse_explosifs", "4": "l:t3_sac_detection", "5": "l:t2_malle", "6": "l:t3_extincteurs",
+    leg = dict(LEGENDE, **{"r": "rack_carottes", "E": "etagere_mine", "A": "etagere_archives", "Y": "etagere_archives_penchee", "1": "l:t3_valise_scientifique", "2": "l:t2_caisse_outils", "3": "l:t4_caisse_explosifs", "4": "l:t3_sac_secours", "5": "l:t2_malle", "6": "l:t3_extincteurs",
                             "u": "casier_mineur_suspendu", "N": "table_navigation", "T": "table_metal", "M": "l:t2_materiel_camping"})
     t = Toile(22, 12).cadre().mur(8, 1, 8, 10).mur(15, 1, 15, 10).mur(1, 6, 7, 6).mur(9, 6, 14, 6)
     t.colle(1, 1, "bb.kK..\nc......\n.......\n....NN.\n.p...1.").colle(1, 7, "AA.YY..\n.......\n.......\nx.bb.k.".replace("x.bb.k.", "x......"))
-    t.colle(9, 1, "uuuuu.\n......\n......\n.nn..V\nV.....").colle(9, 7, "R.....\nc...n.\n......\n.p..6.".replace("R.....\nc...n.", "bb..n.\nc...n."))
-    t.colle(16, 1, "rr.rr\n.....\n.....\nrr.rr\n.....\n.....\nEE.EE\n.....\n.z...\nx..34").met("d", (8, 4), (8, 8), (15, 4), (15, 8), (11, 6)).met("D", (12, 11)).met("O", (3, 0), (4, 0), (10, 11), (0, 9), (0, 3), (0, 4)).met("o", (2, 11), (5, 11), (21, 5), (21, 9), (18, 0))
+    t.colle(9, 1, "uuuuu.\n......\n......\n.nn...\nV...V.").colle(9, 7, "R.....\nc...n.\n......\n.p..6.".replace("R.....\nc...n.", "bb..n.\n.c..n."))
+    t.colle(16, 1, "rr.rr\n.....\n.....\n.....\nrr.rr\n.....\nEE.EE\n.....\n.z...\nx..34").met("d", (8, 4), (8, 8), (15, 4), (15, 8), (11, 6)).met("D", (12, 11)).met("O", (3, 0), (4, 0), (10, 11), (0, 9), (0, 3), (0, 4)).met("o", (2, 11), (5, 11), (21, 5), (21, 9), (18, 0))
     n = b.etage(t.texte(), 0, 4, leg, soub=1)
     X, Z = b.ox, b.oz
     tout = b.emprise(n)
@@ -202,7 +202,7 @@ def carriere_poudriere(v, alea, o):
     v.entree(c, 13)
     for x, z, n, f in ((c - 3, 4, "t4_caisse_explosifs", "south"), (c - 1, 4, "t4_caisse_explosifs", "south"), (c + 1, 4, "t5_caisse_mines", "south"), (c + 3, 4, "t4_caisse_claymore", "south"), (c - 3, 8, "t4_caisse_genie", "east"), (c + 3, 9, "t3_caisse_securite_civile", "west")):
         v.conteneur(x, 1, z, n, f)
-    v.meuble(c + 3, 1, 7, "caisses_militaires_renversees", "west") if v.libre(c + 2, 1, 7) else None
+    tente(v, c + 2, 1, 7, "caisses_militaires_renversees", "west")
     v.meuble(c - 3, 1, 10, "etagere_mine", "east"), v.pose(c, 4, 7, "d:lampe_urgence"), v.pose(c + 1, 1, 10, "d:papiers_au_sol[facing=south]")
     v.notes["sol"] = ""
     machines(v, 0, 2, 0, 16, 8, 16)
@@ -216,7 +216,20 @@ def casse_bureau(v, alea, o):
                             "8": "l:t2_malle", "9": "l:t3_armoire_fusils", "L": "lit_simple", "u": "cuisine_meuble_bas", "J": "chaise_bois_renversee", "M": "moteur_diesel", "r": "=d:pneu"})
     t = Toile(28, 15).cadre().mur(13, 1, 13, 13).mur(20, 1, 20, 13).mur(21, 7, 26, 7).mur(14, 7, 19, 7)
     # magasin de pièces à l'ouest : rangées, une allée centrale
-    t.colle(1, 1, "AAAA.AA.AAAA\n............\n............\nAAAA.AA.YYYY\n............\n............\nAAAA....AAAA\n......ZZ....\n......ZZ....\nAA.A....AAAA\n............\n.x..........\n2..........7".replace("AA.A", "AAAA").replace("AAAA....AAAA\n............\n.x", "AAAA....AA..\n............\n.x"))
+    t.colle(1, 1, """
+AAAA.AA.AAAA
+............
+............
+AAAA.AA.YYYY
+............
+............
+AAAA....AAAA
+......ZZ....
+......ZZ....
+AAAA....AA..
+............
+.x..........
+2..........7""")
     t.colle(14, 1, "bb.kK.\nc.....\n......\n......\n.p...8\n......").colle(14, 8, "......\nRRRR..\n......\n......\nn....g\nn.....")
     t.colle(21, 1, "uIqF..\n......\n.TT...\n.jJ...\n......\n.....9").colle(21, 8, "L..kV.\nL.....\n......\n....4.\nEE....\n......".replace("....4.", "4....."))
     t.met("d", (13, 4), (13, 10), (20, 4), (20, 10), (16, 7), (23, 7)).met("D", (17, 14), (26, 14) if False else (17, 14)).met("G", (5, 14), (6, 14), (7, 14), (8, 14)).met("o", (15, 14), (23, 14), (24, 14), (27, 3), (27, 10), (23, 0), (16, 0), (0, 4), (0, 9)).met("h", (4, 0), (9, 0))
@@ -333,10 +346,18 @@ def casse_ratelier(v, alea, o):
                 e = B.decouper(ep[k % 4])[0]
                 v.pose(x + (k % 2 if y > 1 else 0), y, 4 if y > 1 else 4, avec(ep[k % 4], facing=("north", "south")[k % 2])) if e in B.DEFS else None
             k += 1
-    for x, y in ((21, 1),):
-        for q in range(1, 9):
-            v.pose(20, q, 4, "d:echelle_jaune[facing=east]"), v.pose(19, q, 4, SOMBRE)
+    for q in range(1, 9):                                             # échelle au milieu de la façade, un palier par étage
+        v.pose(10, q, 8, "d:echelle_jaune[facing=south]"), v.pose(10, q, 7, SOMBRE)
+    for y in (4, 8):
+        for z in (7, 8):
+            v.pose(11, y, z, "d:tole_larmee")
+        for z in (3, 5):
+            v.pose(11, y, z, "d:tole_larmee_dalle[type=top]")
+        for q in (y + 1, y + 2):
+            for z in (6, 7, 8):
+                v.pose(11, q, z, "air") if v.lire(11, q, z) > 1 else None
+        v.pose(11, y, 6, SOMBRE)
     v.conteneur(2, 5, 4, "t3_sac_a_dos_chasse" if "t3_sac_a_dos_chasse" in CONT else "t3_sac_carabine", "east"), v.conteneur(11, 1, 4, "t1_pneus", "south"), v.conteneur(2, 9, 4, "t2_caisse_outils", "east")
     v.notes["sol"] = ""
-    v.entree(21, 4, "east"), v.entree(10, 8, principale=False)
+    v.entree(12, 8), v.entree(21, 4, "east", principale=False)
     machines(v, 0, 1, 0, v.l - 1, v.h - 1, v.p - 1)

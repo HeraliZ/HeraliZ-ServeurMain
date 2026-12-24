@@ -192,10 +192,28 @@ def fontaine(v, x, y, z, r=1, zel="d:zellige_bleu", pierre="d:pierre_sable", dal
                 continue
             bord = abs(dx) == R or abs(dz) == R or (abs(dx) + abs(dz) == 2 * R - 1 and R > 2)
             v.pose(x + dx, y, z + dz, zel)
-            v.pose(x + dx, y + 1, z + dz, zel if bord else "water")
+            v.pose(x + dx, y + 1, z + dz, pierre if bord else "water")
+            if bord:
+                v.pose(x + dx, y + 2, z + dz, dalle)
     v.pose(x, y + 1, z, pierre)
     v.pose(x, y + 2, z, "d:pierre_sable_mur")
     v.pose(x, y + 3, z, dalle)
+
+
+def eboulis(v, x, z, r=3, y=1, passage="z", large=1):
+    """Gravats bas sous un trou de voûte : rien dans l'axe du passage (2 x large + 1 cases), des morceaux sur les côtés."""
+    for a in range(x - r, x + r + 1):
+        for b in range(z - r, z + r + 1):
+            d = ((a - x) ** 2 + (b - z) ** 2) ** .5
+            t = abs(a - x) if passage == "z" else abs(b - z)
+            if d > r + .3 or not v.libre(a, y, b) or v.lire(a, y - 1, b) < 2:
+                continue
+            u = v.alea.random()
+            if t <= large:
+                if u < .16:
+                    v.pose(a, y, b, "d:gravats[taille=petit]")
+            elif u < .8:
+                v.pose(a, y, b, "d:gravats[taille=%s]" % ("grand" if d < r * .8 and u < .45 else "moyen" if u < .65 else "petit"))
 
 
 def palmier(v, x, y, z, h=9, alea=None, courbe="?"):

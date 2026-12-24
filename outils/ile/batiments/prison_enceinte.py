@@ -187,3 +187,4 @@ def prison_mirador(v, alea, o):
     for x, z, f in ((X0 - 2, Z0 - 2, "west"), (X1 + 2, Z1 + 2, "south"), (X1 + 2, Z0 - 2, "east")):
         v.pose(x, 17, z, "d:projecteur[facing=%s,pose=sol]" % f)
     v.entree(18, 10, "east", RONDE + 1, False); v.entree(7, 0, "north", RONDE + 1, False)
+    eclairer(v, "c:lampe_grillagee", 6)

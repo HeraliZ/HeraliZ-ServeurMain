@@ -7,6 +7,7 @@ installé un module blindé au pont bas, puis plus personne n'a répondu.
 On arrive par l'accostage au sud (échelle et escalier) ou par l'échelle de la pile nord-est."""
 import math
 
+from diagonales import cable, poutre, treillis
 from registre import batiment
 from _maritime import AIR, VEC, Repere, combles, mouiller, rond
 from _maritime_meubles import eclairer, ranger
@@ -29,18 +30,6 @@ QX0, QX1, QZ0, QZ1 = 17, 34, 18, 55                                     # quarti
 
 def rect(a, b, c, d):
     return {(x, z) for x in range(a, c + 1) for z in range(b, d + 1)}
-
-
-def ligne(a, b):
-    """Cases d'un segment en trois dimensions, sans trou."""
-    n = max(abs(a[i] - b[i]) for i in range(3)) or 1
-    return [tuple(int(round(a[i] + (b[i] - a[i]) * k / n)) for i in range(3)) for k in range(n + 1)]
-
-
-def trait(v, a, b, e, libre=True):
-    for q in ligne(a, b):
-        if v.dedans(*q) and (not libre or v.libre(*q)):
-            v.pose(*q, e)
 
 
 def bord_pont(v, cases, y, sauf=()):
@@ -85,12 +74,16 @@ def piles(v):
     def face(axe, c, a0, a1):
         def p(a, y, e):
             v.pose(*((a, y, c) if axe == "x" else (c, y, a)), e)
-        n = max(3, round((a1 - a0) / 7))
         for a in range(a0, a1 + 1):
-            k = (a - a0) / (a1 - a0)
-            p(a, -16, JAUNE); p(a, B - 1, SOMBRE)
-            p(a, -16 + int(round((1 - abs(1 - (k * n) % 2)) * 7)), JAUNE)      # poutre en W au-dessus de l'eau
-            p(a, -20 - int(round((1 - k) * 22)), "deepslate"); p(a, -20 - int(round(k * 22)), "deepslate"); p(a, -20, "deepslate")
+            p(a, -16, JAUNE); p(a, B - 1, SOMBRE); p(a, -21, "deepslate")
+        plus, moins = ("east", "west") if axe == "x" else ("south", "north")
+        q = lambda a, y: (a, y, c) if axe == "x" else (c, y, a)  # noqa: E731
+        for k in range((a1 - a0 + 1) // 6):                                 # contreventements en W au-dessus de l'eau : six cases d'avance, six de haut
+            poutre(v, *q(a0 + 6 * k + (0 if k % 2 == 0 else 5), -15), plus if k % 2 == 0 else moins, "1x1", 6, "jaune")
+        m = (a0 + a1 + 1) // 2                                              # sous l'eau : deux grands jambages par étage
+        for haut in range(-22, -44, -(m - a0)):
+            if haut - (m - a0) + 1 >= -46:
+                poutre(v, *q(m, haut - (m - a0) + 1), plus, "1x1", m - a0, "rouille"); poutre(v, *q(m - 1, haut - (m - a0) + 1), moins, "1x1", m - a0, "rouille")
     for c in JZ:
         face("x", c, JX[0] + 3, JX[1] - 3)
     for c in JX:
@@ -142,6 +135,10 @@ def accostage(v):
     # volée A : ponton -> pont bas (vers l'est) ; palier ; volée B : pont bas -> pont principal (vers l'ouest)
     v.volee(48, -16, 60, "east", 9, MARCHE, 2)
     v.boite(57, B, 57, 60, B, 63, CAILL)
+    for z in (60, 61):                                                      # limons sous les deux volées
+        poutre(v, 48, -17, z, "east", "1x1", 9, "acier")
+    for z in (62, 63):
+        poutre(v, 56, B, z, "west", "1x1", 8, "acier")
     v.volee(56, B + 1, 63, "west", 8, MARCHE, 2)
     v.boite(45, 0, 60, 48, 0, 63, CAILL)
     for x, z in ((57, 63), (60, 63)):
@@ -174,8 +171,9 @@ def derrick(v):
     for x in (CX - 8, CX + 7):                                              # substructure : quatre pieds et contreventements
         for z in (CZ - 8, CZ + 7):
             v.boite(x, 1, z, x + 1, P - 2, z + 1, JAUNE)
-    for z in (CZ - 8, CZ + 8):
-        trait(v, (CX - 6, 2, z), (CX, P - 3, z), JAUNE); trait(v, (CX + 6, 2, z), (CX, P - 3, z), JAUNE)
+    for c in (-8, 8):                                                       # croix de Saint-André entre les pieds, sur les quatre faces
+        poutre(v, CX - 6, 2, CZ + c, "east", "1x1", 12, "jaune"); poutre(v, CX + 6, 2, CZ + c, "west", "1x1", 12, "jaune")
+        poutre(v, CX + c, 2, CZ - 6, "south", "1x1", 12, "jaune"); poutre(v, CX + c, 2, CZ + 6, "north", "1x1", 12, "jaune")
     for y in range(P + 1, SOMMET + 1):
         h = demi_tour(y)
         ceint = demi_tour(y + 1) != h or y == SOMMET or y == P + 6
@@ -223,18 +221,15 @@ def fut(v, x, z, y0, y1, porte):
 
 
 def grue_nord(v):
-    """Grue debout : fût, cabine, flèche levée vers le large, câble et crochet."""
+    """Grue debout : fût, cabine, flèche en treillis vers l'est, au-dessus du séparateur éventré ; câble et crochet."""
     x, z = 40, 17
     fut(v, x, z, 1, 19, "east")
     for a, b in rond(x, z, 2.5):
         v.pose(a, 19, b, SOMBRE)
     cabine(v, x, z, 20)
-    for k in (0, 1):
-        for i, q in enumerate(ligne((x + 3, 21 + k, z - 3), (x + 25, 37 + k, 3))):
-            if v.dedans(*q):
-                v.pose(*q, TA)
-    v.boite(x + 25, 24, 3, x + 25, 36, 3, "chain"); v.pose(x + 25, 23, 3, "d:crochet_grue")
-    trait(v, (x, 27, z), (x + 25, 39, 3), "chain")
+    for k in (-1, 0):
+        treillis(v, x + 3, 21, z + k, "east", "1x2", 30, "acier"); cable(v, x, 28, z + k, "east", "1x4", 32)
+    v.boite(x + 32, 24, z, x + 32, 34, z, "chain"); v.pose(x + 32, 23, z, "d:crochet_grue")
 
 
 def cabine(v, x, z, y, casse=False):
@@ -253,24 +248,19 @@ def grue_sud(v):
     for a, b in rond(x, z, 2.5):
         v.pose(a, 17, b, SOMBRE)
     cabine(v, x, z, 18)
-    for k in (0, 1):
-        trait(v, (x + 3, 18 + k, z), (x + 14, 8 + k, z), TA, False)
-        trait(v, (x + 15, 7 + k, z), (x + 22, -10 + k, z + 1), TA, False)
-    trait(v, (x + 22, -11, z + 1), (x + 22, -16, z + 1), "chain")
+    for k in (-1, 0):                                                       # premier tronçon jusqu'à l'arête du toit, second qui pend dans le vide
+        treillis(v, x + 13, 9, z + k, "west", "1x1", 11, "acier", True); treillis(v, x + 22, -9, z + k, "west", "2x1", 18, "acier", True)
+    v.boite(x + 22, -16, z, x + 22, -10, z, "chain")
 
 
 def torchere(v):
     """Bras de torchère vers l'est, éteint et noirci."""
-    for i in range(0, 27):
-        x, y = X1 + 1 + i, 6 + int(round(i * 0.62))
-        for z in (28, 29):
-            for k in (0, 1):
-                v.pose(x, y + k, z, TA if i < 18 else TR)
-        if i < 25:
-            v.pose(x, y + 2, 28, DALLE)
-    trait(v, (X1, -6, 28), (X1 + 12, 12, 28), SOMBRE); trait(v, (X1, -6, 29), (X1 + 12, 12, 29), SOMBRE)
-    v.boite(X1, -6, 28, X1, 5, 29, SOMBRE)
-    x, y = X1 + 27, 23
+    for z in (28, 29):
+        for k in (0, 1):                                                    # deux membrures l'une sur l'autre, rouillées vers le brûleur
+            a, b, c = treillis(v, X1 + 1, 6 + k, z, "east", "1x2", 18, "acier"); treillis(v, a, b, c, "east", "1x2", 8, "rouille")
+        poutre(v, X1 + 1, 1, z, "east", "1x1", 11, "acier")
+    v.boite(X1, 1, 28, X1, 7, 29, SOMBRE); v.boite(X1 - 1, 0, 28, X1, 0, 29, SOMBRE)
+    x, y = X1 + 27, 19
     v.boite(x, y - 1, 28, x + 1, y + 1, 29, SUIE); v.boite(x, y + 2, 28, x + 1, y + 2, 29, "blackstone_slab"); v.boite(x, y + 2, 28, x, y + 4, 28, SUIE)
 
 
@@ -416,8 +406,8 @@ def helisurface(v, cx, cz, y, r=13):
             elif dans(x, z, r + 1):
                 v.pose(x, y, z, "iron_bars")
     for z in (cz - 8, cz, cz + 8):
-        for q in ligne((QX0 - 1, y - 9, z), (cx - r + 2, y - 1, z)):
-            v.pose(*q, TA)
+        for k in (-1, 0):
+            poutre(v, QX0 - 1, y - 7, z + k, "west", "1x1", 6, "acier")
         v.boite(cx - r + 2, y - 1, z, QX0, y - 1, z, SOMBRE)
     for x in (18, 25, 33):
         for z in (cz - 9, cz + 9) if x != 25 else (cz - 12, cz + 12):

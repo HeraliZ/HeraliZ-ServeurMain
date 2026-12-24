@@ -3,6 +3,7 @@ meubles adossés aux murs. Côtés : "n", "s", "o" (ouest), "e". f = plancher ; 
 import math
 
 import numpy as np
+from numba import njit
 
 import blocs as B
 from blocs import avec
@@ -621,3 +622,96 @@ def alleger(v, total, ecart=5.0, garder=("t4", "t5", "t6")):
             face = B.decouper(v.nom_de(x, y, z))[1].get("facing", "south")
             enlever(v, x, y, z)
             v.meuble(x, y, z, F[n][0], face)
+
+
+# ------------------------------------------------------------------------------------------------ lumière : jamais un endroit où l'on ne voit pas où aller
+EMIS = {"neon_plafonnier": 13, "lampe_suspendue": 12, "lampe_mineur": 12, "lampe_urgence": 11, "lampe_rouge_fixe": 7, "projecteur": 13, "lampe_operation": 12, "glowstone": 15, "sea_lantern": 15, "lampe_grillagee": 11,
+        "neon_plafond": 13, "neon_mural": 11, "ampoule_fil": 11, "lampadaire_tete_allumee": 13, "cuve_specimen": 8, "baie_serveurs": 3, "lampadaire_salon": 12}
+
+
+@njit(cache=True)
+def _propager(L, op):
+    """Descend la lumière de 1 par bloc, sans traverser ce qui est opaque."""
+    H, P, W = L.shape
+    for n in range(15, 1, -1):
+        for y in range(H):
+            for z in range(P):
+                for x in range(W):
+                    if L[y, z, x] == n:
+                        for d in range(6):
+                            a, b, c = y + (d == 0) - (d == 1), z + (d == 2) - (d == 3), x + (d == 4) - (d == 5)
+                            if 0 <= a < H and 0 <= b < P and 0 <= c < W and op[a, b, c] == 0 and L[a, b, c] < n - 1:
+                                L[a, b, c] = n - 1
+    return L
+
+
+def lumiere(v):
+    """Lumière des lampes seules, case par case [y, z, x], comme dans le jeu (le jour n'est pas compté)."""
+    n = len(B.NOMS)
+    em, op = np.zeros(n, np.uint8), np.zeros(n, np.uint8)
+    for i in np.unique(v.a):
+        i = int(i)
+        if i < 2:
+            op[i] = 1 if i == 0 else 0                                           # rien : c'est le terrain
+            continue
+        nom, pr = B.decouper(B.NOMS[i])
+        k = nom.split(":")[1]
+        op[i] = 1 if B.DEFS[nom]["opaque"] else 0
+        if "lit=false" in B.NOMS[i] or "allume=false" in B.NOMS[i] or "cassee=true" in B.NOMS[i]:
+            continue
+        em[i] = EMIS.get(k, B.DEFS[nom].get("lum", 0) or 0)
+    o = op[v.a]
+    o[v.cave + 1:][v.a[v.cave + 1:] == 0] = 0                                    # au-dessus du sol, « rien » est de l'air
+    return _propager(em[v.a].copy(), o)
+
+
+def eclairer_noirs(v, seuil=4, poser=None, boite=None, maxi=120, sauf=()):
+    """Ajoute une lampe là où l'on marcherait dans le noir (lumière < seuil, hors du jour), en commençant par le plus grand trou noir. poser(x, y, z, plafond) -> bool : pose la lampe
+    (y : case la plus haute sous le plafond, plafond : hauteur libre). sauf : boîtes (x0, y0, z0, x1, y1, z1) laissées sombres exprès. Renvoie le nombre de lampes ajoutées."""
+    from scipy import ndimage as nd
+    v.avis_garde = list(v.avis)
+    v.controler(False)
+    a = v.a
+    couvert = np.zeros(a.shape, bool)                                            # quelque chose au-dessus : pas de jour
+    couvert[:-1] = np.maximum.accumulate((a > 1)[::-1], 0)[::-1][1:]
+    couvert[:v.cave] = True
+    vu = v.vu & couvert
+    if boite:
+        m = np.zeros(a.shape, bool)
+        x0, y0, z0, x1, y1, z1 = boite
+        m[max(0, y0 + v.cave):y1 + v.cave + 1, z0:z1 + 1, x0:x1 + 1] = True
+        vu &= m
+    for x0, y0, z0, x1, y1, z1 in sauf:
+        vu[max(0, y0 + v.cave):y1 + v.cave + 1, z0:z1 + 1, x0:x1 + 1] = False
+    rate = np.zeros(a.shape, bool)
+    n = 0
+    while n < maxi:
+        noir = vu & (lumiere(v) < seuil) & ~rate
+        if noir.sum() < 4:
+            break
+        g = nd.uniform_filter(noir.astype(np.float32), (3, 9, 9))
+        g[~noir] = 0
+        y, z, x = np.unravel_index(int(g.argmax()), g.shape)
+        fait = False
+        for r in range(0, 4):                                                    # sous le plafond le plus proche
+            for dz in range(-r, r + 1):
+                for dx in range(-r, r + 1):
+                    if max(abs(dx), abs(dz)) != r or fait:
+                        continue
+                    X, Z = int(x) + dx, int(z) + dz
+                    if not v.dedans(X, int(y) - v.cave, Z) or not v.libre(X, int(y) - v.cave, Z):
+                        continue
+                    k = int(y)
+                    while k + 1 < a.shape[0] and a[k + 1, Z, X] == 1:
+                        k += 1
+                    h = k - int(y) + 1
+                    if k + 1 >= a.shape[0] or a[k + 1, Z, X] < 2 or h < 3 or not B.famille(int(a[k + 1, Z, X]))[1]:
+                        continue
+                    fait = bool(poser(X, k - v.cave, Z, h))
+            if fait:
+                break
+        if fait:
+            n += 1
+        else:
+            rate[max(0, y - 1):y + 2, max(0, z - 2):z + 3, max(0, x - 2):x + 3] = True
+    return n

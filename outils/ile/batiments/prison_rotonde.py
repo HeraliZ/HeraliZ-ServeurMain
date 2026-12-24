@@ -178,7 +178,11 @@ def isolement(v, alea, c, F):
     meubler(v, 0, 1, 0, """
         6 8 e banc_eglise ; 22 19 o casiers_ecole ; 22 20 o casiers_ecole_ouverts ; 9 5 s t3_boucliers ; 19 5 s table_renversee ; 17 7 s chaise_bois_renversee ; 8 18 e matelas_brule ; 10 20 s papiers_au_sol ; 18 9 s cartons_eventres ; 20 8 o t3_loot_prison_1
         24 10 o telephone_mural 1 ; 24 11 o telephone_mural 1 ; 5 12 s t1_distributeur_snacks""".replace("; 5 12 s t1_distributeur_snacks", ""))
-    v.pose(c, 11, c, "d:lampe_suspendue[taille=grand]") if False else None
     for f, x, z in (("north", c, 3), ("west", 3, c), ("east", 25, c), ("south", c, 25)):
         v.meuble(x, 3, z, "neon_plafonnier", "east") if v.lire(x, 4, z) > 1 and v.lire(x, 3, z) == 1 else None
     hors_circulation(v, 1, 12, 1, 27, 25, 27)
+    for x, zz in ((8, 8), (20, 8), (8, 20), (20, 20), (c, 21)):          # lampes au bout de longues chaînes, au-dessus de la galerie
+        y = next((k for k in range(9, 26) if v.lire(x, k, zz) > 1), 0)
+        if y > 9 and v.lire(x, 8, zz) == 1:
+            v.boite(x, 9, zz, x, y - 1, zz, "chain[axis=y]"); v.pose(x, 8, zz, "d:lampe_suspendue[taille=grand]")
+    eclairer(v, "c:lampe_grillagee", 6, maxi=60)

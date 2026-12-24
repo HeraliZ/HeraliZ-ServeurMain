@@ -365,7 +365,7 @@ class Ville:
             return None
         return s.poser(nom, c[0], c[1], q, ecart=0, **o)
 
-    def remplir(s, rue, cote, d0, d1, noms, style="pavillon", ecart=(6, 9), retrait=(2, 4), dmax=4.5, loin=120, limite=99, bord=4, tol=7.5, degats=0.22, graine=0, rangee=3, **o):
+    def remplir(s, rue, cote, d0, d1, noms, style="pavillon", ecart=(6, 9), retrait=(2, 4), dmax=4.5, loin=120, limite=99, bord=4, tol=7.5, degats=0.22, graine=0, rangee=3, arriere=0, **o):
         """Remplit un côté de rue de d0 à d1 (négatif : depuis la fin). noms : liste de bâtiments ; `ecart` entre voisins, `retrait` du trottoir."""
         import random
         r = s.rues[rue]
@@ -409,6 +409,10 @@ class Ville:
                     if s.rect_ok(c[0], c[1], l, p, ec, min(re, 2), dmax):
                         continue
                     i, j = c[0] - s.x0, c[1] - s.z0
+                    if arriere:                                        # venelle derrière : jamais deux maisons dos contre dos
+                        dos = {0: (slice(max(0, j - arriere), j), slice(i, i + l)), 2: (slice(j + p, j + p + arriere), slice(i, i + l)), 1: (slice(j, j + p), slice(i + l, i + l + arriere)), 3: (slice(j, j + p), slice(max(0, i - arriere), i))}[q]
+                        if s.pris[dos].any():
+                            continue
                     fa = {0: s.D[j + p - 1, i:i + l], 2: s.D[j, i:i + l], 1: s.D[j:j + p, i], 3: s.D[j:j + p, i + l - 1]}[q]
                     moy = float(fa.mean())
                     if moy > tol + re:
@@ -1061,6 +1065,44 @@ def habiller_pignon(P, p, face, quoi, graine):
                 if "clim" in q_ and f and rg.random() < .3 and (u0 + 3, y0) in mur:
                     P.pts.append((*monde(u0 + 3, y0, mur[u0 + 3, y0]), B.ID("d:climatiseur[facing=%s]" % face)))
                     pris.add((u0 + 3, y0))
+    if "echafaud" in q_ and n >= 10:                                       # échafaudage de bois : deux planches de large, une échelle, on monte jusqu'au toit
+        w = min(9, n - 3)
+        u0 = int(rg.integers(1, n - w))
+        col = list(range(u0, u0 + w))
+        ech = u0 + w - 2
+        H1 = min(haut.get(u, 0) for u in col)
+        T = P.T
+        case = {(u, e): (lambda q: (q[0] + dx * (e - 1), q[2] + dz * (e - 1)))(monde(u, 0, 0)) for u in col for e in (1, 2)}
+        libre = all(T["occupe"][z + O, x + O] not in (1, 4, 5, 9) and T["eau"][z + O, x + O] <= T["h"][z + O, x + O] for x, z in case.values())
+        etages = [y for y in (4, 8, 12, 16) if y <= H1 + 1]
+        if libre and etages:
+            haut_ = etages[-1]
+            for u in col:
+                (x1, z1), (x2, z2) = case[u, 1], case[u, 2]
+                g1, g2 = int(T["h"][z1 + O, x1 + O]) + 1, int(T["h"][z2 + O, x2 + O]) + 1
+                poteau = (u - u0) % 4 == 0 or u == col[-1]
+                if poteau:
+                    for y in range(g2, p["y"] + haut_ + 3):
+                        P.pts.append((x2, y, z2, B.ID("spruce_fence")))
+                for y in etages:
+                    Y = p["y"] + y
+                    if u != ech:
+                        if rg.random() < .93:
+                            P.pts.append((x1, Y, z1, B.ID("spruce_slab[type=top]")))
+                    if not poteau:
+                        P.pts.append((x2, Y, z2, B.ID("spruce_slab[type=top]")))
+                        r_ = rg.random()
+                        if r_ < .9:                                        # garde-corps : croisillons et barres
+                            P.pts.append((x2, Y + 1, z2, B.ID("u:echaf_croix[facing=%s]" % face if r_ < .55 else "spruce_fence")))
+                if u == ech:
+                    for y in range(g1, p["y"] + haut_ + 1):
+                        P.pts.append((x1, y, z1, B.ID("ladder[facing=%s]" % face)))
+                if not poteau and rg.random() < .5 and p["y"] + etages[0] - g2 >= 2:
+                    P.pts.append((x2, p["y"] + etages[0] - 1, z2, B.ID("u:echaf_croix[facing=%s]" % face)))
+            u = u0 + int(rg.integers(1, max(2, w - 3)))
+            x1, z1 = case[u, 1]
+            P.conteneur(x1, p["y"] + etages[-1] + 1, z1, ("t2_caisse_outils", "t1_pots_peinture", "t3_sac_police", "t2_sac_randonnee")[int(rg.integers(4))], face)
+            pris.update((u, y) for u in col for y in range(0, haut_ + 2))
     if "echelle" in q_:
         us = [u for u in range(1, n - 1) if haut.get(u, 0) >= 5 and all((u, y) in mur and (u, y) not in pris for y in range(1, haut[u] + 1))]
         if us:

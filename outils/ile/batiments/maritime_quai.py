@@ -3,6 +3,7 @@
 Repère du quai : le bord (l'eau) est au SUD ; la grue de quai se pose sur les deux rails du quai (8 blocs d'écart)."""
 import math
 
+from diagonales import cable, poutre, treillis
 from registre import batiment
 from _maritime import AIR, VEC, OPP, Repere, anneau, canot, garde_ronde, mouiller, rond
 
@@ -132,14 +133,6 @@ def conteneurs_pile(v, alea, o):
 
 
 # ------------------------------------------------------------------ grues
-def _fleche(v, x, y, z, n, dz=1):
-    """Poutre en treillis à 45 degrés qui monte vers le sud."""
-    for k in range(n):
-        v.pose(x, y + k, z + dz * k, "d:treillis_rouge")
-        if v.dedans(x, y + k, z + dz * (k + 1)):
-            v.pose(x, y + k, z + dz * (k + 1), "d:treillis_rouge")
-
-
 @batiment("grue_quai", "maritime", (13, 38, 36), niveau=2, zones=("port",), cave=0, variantes=1, unique=False,
           note="grue de quai à flèche, sur portique (pieds sur les rails du quai, à z 2 et z 10) ; la flèche passe au-dessus de l'eau, au sud")
 def grue_quai(v, alea, o):
@@ -184,16 +177,15 @@ def grue_quai(v, alea, o):
     v.pose(3, 11, 10, OXYDE)
     R.rambarde({(3, 13, 7): "w", (3, 13, 8): "w", (3, 13, 9): "w", (4, 13, 10): "s", (5, 13, 10): "s", (7, 13, 10): "s", (7, 13, 9): "e"})
     # chevalet et flèche
+    for x in (5, 6, 7):
+        treillis(v, x, 13, 11, "south", "1x1", 20, "rouille", True)
     for x in (5, 7):
-        _fleche(v, x, 13, 11, 20)
         v.boite(x, 18, 3, x, 26, 3, OXYDE)
         for k in range(0, 5):
             v.pose(x, 18 + k, 8 - k, "%s[facing=north]" % OXE)
     v.boite(5, 26, 3, 7, 26, 3, OXYDE)
-    for k in range(1, 20, 3):                                               # entretoises entre les deux poutres
-        v.pose(6, 13 + k, 11 + k, "d:treillis_rouge")
     for x in (5, 7):                                                        # tirants : du haut du chevalet à la flèche, à la même hauteur
-        v.boite(x, 26, 4, x, 26, 23, "chain[axis=z]")
+        cable(v, x, 26, 4, "south", "plate", 20)
     v.boite(5, 33, 31, 7, 33, 31, OXYDE); v.pose(6, 32, 31, "d:tole_larmee_dalle[type=top]")
     # câbles : du chevalet à la flèche (haubans verticaux), palan et charge
     for y in range(17, 32):
@@ -221,7 +213,7 @@ def portique_conteneurs(v, alea, o):
             v.boite(x, 2, z, x + 1, 2, z, "magenta_concrete")
             v.boite(x, 3, z, x + 1, 16, z, G)
         v.boite(XA, 17, z, XB + 1, 18, z, G)
-        v.boite(XA + 2, 15, z, XB - 1, 15, z, FER)
+        poutre(v, XA + 2, 13, z, "east", "1x1", 4, "jaune"); poutre(v, XB - 1, 13, z, "west", "1x1", 4, "jaune")   # jambes de force
     for x in (11, 19):                                                     # poutres principales, nord-sud, passerelles dehors
         v.boite(x, 19, 0, x, 20, 31, G)
     for x in (10, 20):

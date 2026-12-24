@@ -152,14 +152,15 @@ def prison_aile_a(v, alea, o):
     meubler(v, 0, 1, D, """
         1 13 e t3_bureau_police ; 7 1 s casier_militaire ; 6 1 s t3_casier_police ; 7 17 n t1_chariot_menage ; 1 1 s fontaine_eau ; 53 16 o t3_extincteur_chariot ; 50 1 s banc_eglise ; 55 3 o telephone_mural 1 ; 55 5 o telephone_mural 1 ; 51 17 n t2_sacs_poubelle""".replace("51 17 n t2_sacs_poubelle", "51 17 n t1_sacs_poubelle"))
     meubler(v, 0, 1, D, "20 9 s table_renversee ; 23 8 s cartons_eventres ; 30 10 s d:jonchee ; 36 8 s matelas_brule ; 40 9 e chaise_bois_renversee ; 26 9 s papiers_au_sol".replace("30 10 s d:jonchee ; ", ""))
-    for x in (14, 26, 38):
-        v.pose(x, 12, z(9), "chain[axis=y]") if v.lire(x, 13, z(9)) > 1 else None
-        if v.lire(x, 13, z(9)) > 1:
-            v.pose(x, 11, z(9), "d:lampe_suspendue[taille=grand]")
+    for x in (10, 20, 30, 40, 50):                                       # grosses lampes au milieu du vide, au bout de longues chaînes
+        y = next((k for k in range(9, 22) if v.lire(x, k, z(9)) > 1), 0)
+        if y > 9 and x != 30:
+            v.boite(x, 8, z(9), x, y - 1, z(9), "chain[axis=y]"); v.pose(x, 7, z(9), "d:lampe_suspendue[taille=grand]")
     for y in Y:
         for x in (4, L - 5):
             v.meuble(x, y + 3, z(9), "neon_plafonnier" if y != 4 else "neon_decroche", "east") if v.lire(x, y + 4, z(9)) > 1 and v.lire(x, y + 3, z(9)) == 1 else None
     hors_circulation(v, 1, 12, z(1), L - 2, 20, z(17))
+    eclairer(v, "d:neon_plafonnier", 5, maxi=70)
 
 
 @batiment("prison_aile_b", "militaire", (53, 20, 25), niveau=4, zones=("prison",), cave=4, unique=True, variantes=1,
@@ -236,6 +237,8 @@ def prison_aile_b(v, alea, o):
         x = L - 5
         if v.lire(x, y + 4, z(9)) > 1 and v.lire(x, y + 3, z(9)) == 1:
             v.meuble(x, y + 3, z(9), "neon_plafonnier" if y != 8 else "neon_decroche", "east")
-    for x in (20, 31):
-        if v.lire(x, 12, z(9)) > 1 and v.lire(x, 11, z(9)) == 1:
-            v.pose(x, 11, z(9), "d:lampe_urgence")
+    for x in (22, 32, 42):
+        y = next((k for k in range(9, 18) if v.lire(x, k, z(9)) > 1), 0)
+        if y > 9 and v.lire(x, 7, z(9)) == 1:
+            v.boite(x, 8, z(9), x, y - 1, z(9), "chain[axis=y]"); v.pose(x, 7, z(9), "d:lampe_suspendue[taille=grand]")
+    eclairer(v, "d:neon_plafonnier", 5, maxi=70)

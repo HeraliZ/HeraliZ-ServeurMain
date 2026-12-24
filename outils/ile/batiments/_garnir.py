@@ -1,0 +1,364 @@
+"""Passe « partout » : une seule fois, quand un bâtiment est fini, ses pièces pauvres reçoivent la scène qui leur va (_scenes.py). Une pièce déjà bien meublée ne change jamais.
+
+    from _garnir import garnir
+    garnir(v, "ville_hotel", "public", niveau=2)            # appelé par registre.construire ; renvoie ce qui a été fait
+
+Ce qu'elle fait, dans l'ordre :
+  1. trouve les pièces couvertes (_pieces.py) et ce qu'elles contiennent ; pauvre = plus de 16 cases libres et moins de 8 à 13 % du sol meublé, selon la taille ;
+  2. choisit la scène d'après ce qui est déjà dans la pièce, sinon d'après le bâtiment (LIEUX), l'étage (cave, grenier) et la forme (couloir) ; jamais la même que sa voisine s'il y a le choix ;
+     une très grande salle reçoit quelques îlots le long des murs, pas un remplissage ;
+  3. au moins une « pépite » (étagères, une tombée ou penchée, cartons ouverts, papiers) dans tout bâtiment de plus de 60 cases au sol, s'il reste une pièce qui peut la recevoir ;
+  4. les vieilles caisses de ces pièces deviennent des meubles neufs du même niveau, à la même place ; le nombre de conteneurs monte de 9 % au plus par bâtiment ;
+  5. contrôle : tout ce que l'on atteignait à pied s'atteint encore, sinon la scène fautive est retirée.
+Jamais touché : l'intérieur des salles à carte (v.notes["salle"]), les portes, les lecteurs, les escaliers. Pour refuser : @batiment(..., garnir=False), ou v.notes["garnir"] = False,
+ou seulement quelques pièces : v.notes["pas_garnir"] = [[x0, y0, z0, x1, y1, z1], …]."""
+import re
+import zlib
+
+import numpy as np
+
+import _pieces as Q
+import _scenes as SC
+import blocs as B
+from volume import CONT, cellule
+
+try:                                                                     # ancien conteneur -> meubles neufs du même niveau : table de l'équipe désert, complétée ci-dessous
+    from _desert import ECHANGES as _ECH
+except Exception:  # noqa: BLE001
+    _ECH = {}
+ECHANGES = dict(_ECH)
+ECHANGES.update({                                                        # simples caisses, et les deux caisses à croix rouge sur fond blanc
+    "t4_caisse_medicale": ("soins4_armoire_pharmacie", "soins4_cartons_medicaux_eventres"), "t4_sac_infirmier": ("soins4_cartons_medicaux_eventres",),
+    "t4_caisse_munitions_bois": ("munitions4_casier_militaire_ouvert", "t4_cartons_archives"), "t4_caisse_fusils": ("t4_etagere_militaire", "t4_casier_militaire"),
+    "t4_caisse_obus": ("munitions4_casier_militaire", "t4_cartons_eventres"), "t4_caisse_claymore": ("munitions4_casier_militaire_ouvert", "t4_cartons_eventres"),
+    "t4_caisse_lampes": ("t4_etagere_atelier", "t4_cartons_archives"), "t4_caisse_conserves": ("nourriture4_etagere_conserves", "nourriture4_refrigerateur"),
+    "t5_caisse_transmissions": ("t5_etagere_militaire", "t5_casier_militaire_ouvert", "t5_cartons_eventres"), "t5_cantine_onu": ("t5_casier_militaire_ouvert", "t5_cartons_archives"),
+    "t5_caisse_armes_onu": ("t5_etagere_militaire", "t5_armoire_fusils_ouverte"), "t5_coffre_vehicule": ("t5_cartons_archives", "t5_casier_militaire"), "t5_caisse_nrbc": ("t5_etagere_militaire", "t5_cartons_eventres"),
+    "t5_casier_gris_9": ("t5_casier_militaire",), "t5_casier_gris_18": ("t5_casier_militaire_ouvert",), "t5_casier_gris_27": ("t5_casier_militaire",),
+    "t6_casier_rouge_9": ("t6_classeur_ouvert",), "t6_casier_rouge_18": ("t6_classeur_metal",), "t6_casier_rouge_27": ("t6_classeur_ouvert",), "t3_caisse_police": ("t3_caisse_scelles_ouverte", "t3_cartons_archives"),
+    "t2_cartons": ("t2_cartons_archives", "t2_cartons_eventres"), "t2_bac_rangement": ("t2_cartons_archives", "t2_cartons_eventres"), "t1_mini_frigo": ("nourriture1_cuisine_meuble_bas", "nourriture1_cuisine_meuble_casse"),
+    "t1_element_cuisine": ("t1_cuisine_meuble_casse", "t1_cuisine_meuble_bas"), "nourriture1_loot_nourriture_10": ("nourriture1_cuisine_meuble_casse", "nourriture1_sacs_epices"),
+    "nourriture2_loot_nourriture_4": ("nourriture2_cuisine_meuble_casse", "nourriture2_sacs_epices"), "nourriture3_loot_nourriture_1": ("nourriture3_refrigerateur_ouvert", "nourriture3_cuisine_meuble_bas"),
+    "nourriture3_loot_nourriture_2": ("nourriture3_cuisine_meuble_bas", "nourriture3_refrigerateur"), "nourriture4_loot_nourriture_3": ("nourriture4_refrigerateur", "nourriture4_etagere_conserves"),
+    "munitions3_loot_munitions_4": ("munitions3_casier_militaire_ouvert",), "munitions4_loot_munitions_6": ("munitions4_casier_militaire_ouvert",), "munitions5_loot_munitions_7": ("munitions5_casier_militaire_ouvert",)})
+ECHANGES = {a: tuple(n for n in ([b] if isinstance(b, str) else b) if n in CONT) for a, b in ECHANGES.items() if a in CONT}
+
+# ------------------------------------------------------------------------------------------------ à quoi sert une pièce, d'après ce qui y est déjà
+INDICES = [(k, re.compile(m)) for k, m in (
+    ("cuisine", "cuisine_|cuisiniere|evier|refrigerateur|frigo|vaisselier|micro_ondes"), ("soins", "lit_hopital|perfusion|pharmacie|medic|brancard|paravent|trousse_s|table_operations|fauteuil_roulant|autopsie|mortuaire|chariot_soins"),
+    ("serveurs", "baie_serveurs|brouilleur"), ("labo", "paillasse|cuve_specimen|carottes|microscope|etagere_labo|frigo_labo|caisse_labo|dewar|fut_biologique|fut_radioactif|caisson_plomb"),
+    ("ecole", "pupitre_ecole|casiers_ecole|tableau_ecole|chaise_ecole|cartable"), ("magasin", "rayon_|caisse_supermarche|presentoir|vitrine_ref|mannequin|portant|comptoir_caisse|rayonnage_boutique|etal_"),
+    ("militaire", "casier_militaire|etagere_militaire|militaires_renv|table_tactique|lit_camp|ratelier|munitions|armoire_fusils|sacs_sable|paquetage|poste_radio|lit_picot|bureau_militaire|poste_observation|explosifs|missile|armes"),
+    ("dortoir", "lit_superpose|lit_prison"), ("chambre", "lit_simple|lit_double|lit_defait|lit_enfant|matelas|commode|armoire_chambre|table_chevet|t2_armoire"),
+    ("atelier", "etabli|servante|caisse_outils|touret|moteur|pompe|etagere_atelier|etagere_garage|jerrican|pneu|chariot_elev|armoire_elec|transformateur|convoyeur|caisse_genie|bobine|futs|motoneige|chenillette|peinture"),
+    ("bureau", "bureau_|classeur|chaise_bureau|photocopieur|tableau_blanc|etagere_archives|cartons_archives|pupitre_commande|console_"),
+    ("ferme", "outils_jardin|sacs_grain|paille|brouette|clapier|ruche|tonneau|caisses_pomme|casier_vin|bidons_lait"), ("port", "casier_peche|filet_peche|glaciere|bouee|caisse_peche"),
+    ("culte", "banc_eglise|bougeoir"), ("spectacle", "fauteuil_spectacle|poteau_basket|console_nav"), ("hall", "siege_gare|comptoir_accueil|distributeur_snacks|banc_parc|fontaine_eau"),
+    ("orient", "banquette|berbere|kilim|table_plateau|jarre|poteries|metier_a|tapis_roul|rouleaux_tapis"), ("salon", "canape|fauteuil_use|meuble_tele|table_basse|bibliotheque"),
+    ("entree", "boite_lettres"), ("eau", "lavabo|douche|toilettes|baignoire|machine_a_laver|lave_linge"), ("rail", "^rail"))]
+A = lambda t: ("archives", {"theme": t})  # noqa: E731
+R = lambda *t: ("reserve", {"themes": t})  # noqa: E731
+C = lambda s: ("couloir", {"style": s})  # noqa: E731
+SALON = ("bibliotheque", "plante_morte", "cartons_eventres", "fauteuil_use", "bibliotheque_renversee", "lampadaire_salon", "cartons_archives", "plante_renversee")
+ORIENT = ("etagere_poteries", "rouleaux_tapis", "cartons_eventres", "sacs_epices", "armoire_chambre", "table_renversee", "etagere_poteries", "cartons_archives")
+NEF = ("banc_eglise", "cartons_eventres", "chaise_bois_renversee", "plante_morte", "bougeoir")
+SUITE = {                                                                # pièce déjà commencée : ce qui la complète, du plus au moins naturel
+    "cuisine": [A("conserves"), R("conserves", "vetements")], "soins": [A("medicale"), C("hopital")], "serveurs": [("salle_serveurs", {}), A("archives")], "labo": [A("labo"), A("medicale")],
+    "ecole": [A("archives"), C("ecole")], "magasin": [R("conserves", "vetements"), ("magasin", {}), A("vetements")], "militaire": [A("militaire"), C("militaire")], "dortoir": [A("vetements"), C("militaire")],
+    "chambre": [R("vetements", "archives"), A("vetements")], "atelier": [A("atelier"), ("atelier", {}), A("garage")], "bureau": [A("archives"), ("bureau", {}), C("bureau")], "ferme": [A("garage"), A("conserves")],
+    "port": [A("atelier"), R("conserves", "garage")], "culte": [C(NEF)], "spectacle": [], "hall": [("hall", {}), C("bureau")], "orient": [C(ORIENT), A("conserves"), A("vetements")], "salon": [C(SALON), ("salon", {}), A("archives")],
+    "entree": [C("immeuble")], "eau": [A("vetements"), C("hopital")], "rail": []}
+# pièce vide : d'après le bâtiment (premier motif trouvé dans son nom, sinon son genre)
+LIEUX = [(re.compile(m), s, c) for m, s, c in (
+    ("ecole|maternelle", [("classe", {}), A("archives"), ("bureau", {}), R("archives", "vetements")], "ecole"),
+    ("hopital|infirmerie|dispensaire|medical|sanatorium|secours|onu", [("infirmerie", {}), A("medicale"), ("bureau", {}), A("archives"), A("medicale")], "hopital"),
+    ("commissariat|police|douane|quarantaine", [("bureau", {}), A("scelles"), A("archives"), A("scelles")], "bureau"), ("pompiers", [A("garage"), ("dortoir", {}), ("atelier", {}), A("vetements")], "industrie"),
+    ("prison", [A("scelles"), ("dortoir", {}), A("archives"), A("vetements"), ("bureau", {})], "prison"), ("arctique|igloo|meteo|trappeur", [A("polaire"), ("atelier", {}), A("polaire"), ("dortoir", {}), A("labo")], "militaire"),
+    ("sous_marin|radio_labo|radio_centrale", [A("labo"), ("salle_serveurs", {}), A("archives"), A("polaire"), A("atelier")], "industrie"),
+    ("bunker|silo_|sentinelle|aero_|militaire|blockhaus|_fort|poste_|abri_|relais", [A("militaire"), ("bureau", {"style": "militaire"}), A("atelier"), ("salle_serveurs", {}), A("militaire"), ("dortoir", {})], "militaire"),
+    ("banque|mairie|administration|bureaux|miroir|penche|tour_coupee|chantier|capitainerie|commandement", [("bureau", {}), A("archives"), ("bureau", {}), A("archives"), ("salle_serveurs", {})], "bureau"),
+    ("bibliotheque|librairie", [A("archives"), ("bureau", {}), R("archives", "vetements")], "bureau"), ("hotel|motel|auberge|foyer|refuge|barre|residence|immeuble|tour_logements|tour_mince|gradins|angle_|briques|art_deco|ville_tour",
+                                                                                                    [("chambre", {}), ("salon", {}), R("vetements", "archives"), A("conserves"), ("bureau", {})], "hotel"),
+    ("cinema|theatre|fetes|stade|parc|piscine|tamponneuse", [R("vetements", "archives"), ("atelier", {}), A("vetements")], "immeuble"),
+    ("supermarche|magasin|marche|boutique|echoppe|epicerie|station|cafe|souk|bar_|routier|laverie", [R("conserves", "vetements"), A("conserves"), ("magasin", {}), A("garage")], "immeuble"),
+    ("garage|atelier|scierie|gaz_|mine|barrage|carriere|concasseur|generateurs|eolienne|poste_electrique|chateau_eau|hangar|entrepot|port|plateforme|naval|chalutier|remorqueur|cargo|phare|quai|halle|gare",
+     [A("atelier"), ("atelier", {}), A("garage"), R("conserves", "vetements"), ("bureau", {})], "industrie"),
+    ("ferme|grange|etable|silo|pigeonnier|moulin|chai|poulailler", [A("garage"), A("conserves"), ("atelier", {"theme": "garage"})], "industrie"), ("eglise|chapelle|cimetiere", [A("archives"), R("vetements", "archives")], "immeuble"))]
+GENRES = {"maison": ([("salon", {}), ("chambre", {}), R("vetements", "archives"), A("conserves"), ("bureau", {})], "immeuble"), "chalet": ([("salon", {}), ("chambre", {}), A("conserves"), A("vetements")], "immeuble"),
+          "desert": ([C(ORIENT), A("conserves"), A("vetements"), A("garage")], "immeuble"), "commerce": ([R("conserves", "vetements"), A("conserves")], "immeuble"), "militaire": ([A("militaire"), A("atelier")], "militaire"),
+          "arctique": ([A("polaire"), ("atelier", {})], "militaire"), "industrie": ([A("atelier"), ("atelier", {}), A("garage")], "industrie"), "maritime": ([A("atelier"), R("conserves", "garage"), A("polaire")], "industrie"),
+          "public": ([("bureau", {}), A("archives"), R("vetements", "archives")], "bureau"), "immeuble": ([("chambre", {}), ("salon", {}), A("vetements")], "immeuble")}
+_DEFAUT = ([A("garage"), A("conserves"), R("vetements", "archives")], "immeuble")
+ETAGERE, CHUTE, VRAC = re.compile("^(t\\d_|soins\\d_|munitions\\d_|nourriture\\d_)?(etagere_|classeur_|bibliotheque|rayon_|baie_)"), re.compile("_tombee?$|_renverse|_penchee$"), re.compile("cartons_|papiers_au_sol|militaires_renv")
+
+
+# ------------------------------------------------------------------------------------------------ lire la pièce
+def _indice(q):
+    """Usage deviné d'après le contenu, ou None."""
+    s = {}
+    for n, c in q.noms.items():
+        for k, m in INDICES:
+            if m.search(n):
+                s[k] = s.get(k, 0) + min(c, 3)
+                break
+    if not s:
+        return None
+    k = max(s, key=lambda a: (s[a], a))
+    return k if s[k] >= 2 or sum(s.values()) == s[k] else None
+
+
+def pepite(q):
+    """Étagères, quelque chose de tombé, des cartons ou des papiers : façon salle d'archives."""
+    return sum(c for n, c in q.noms.items() if ETAGERE.search(n)) >= 2 and any(CHUTE.search(n) for n in q.noms) and any(VRAC.search(n) for n in q.noms)
+
+
+def pauvre(q):
+    return q.libre > 16 and q.meubles / q.n < (0.13 if q.n < 120 else 0.10 if q.n < 300 else 0.08)
+
+
+def _permise(q, interdits):
+    if q.atteint < 0.5 or q.ferme < 0.62 or q.haut < 2 or sum(c for n, c in q.noms.items() if n in ("water", "lava", "bubble_column")) > 0.08 * q.n:
+        return False
+    x0, z0, x1, z1 = q.boite
+    return not any(b[0] <= x1 and b[3] >= x0 and b[2] <= z1 and b[5] >= z0 and b[1] - 1 <= q.y + 1 and b[4] + 1 >= q.y for b in interdits)
+
+
+def _couloir(q):
+    a, b = sorted(q.cotes)
+    return a <= 4 and b >= 2.4 * a
+
+
+def _choix(q, nom, genre, dernier_etage, nb_etages):
+    """Scènes possibles pour cette pièce, les plus naturelles d'abord."""
+    k = _indice(q)
+    lieu = next(((s, c) for m, s, c in LIEUX if m.search(nom)), None) or GENRES.get(genre) or _DEFAUT
+    neige, habitation = "arctique" in nom or genre == "arctique", genre in ("maison", "chalet", "ferme", "immeuble") or "auberge" in nom
+    if k in ("culte", "spectacle", "rail"):
+        l = SUITE[k]
+    elif _couloir(q) and k in (None, "hall", "entree", "bureau", "soins", "salon"):
+        l = [C({"soins": "hopital", "entree": "immeuble"}.get(k, lieu[1]))]
+    elif k == "orient" and genre not in ("desert", "maison") and "desert" not in nom:
+        l = SUITE["salon"]
+    elif k:
+        l = SUITE[k]
+    elif habitation and q.y < 0:
+        l = [A("conserves"), A("garage"), R("vetements", "archives")]
+    elif genre in ("maison", "chalet", "ferme") and nb_etages > 1 and q.y == dernier_etage:
+        l = [R("vetements", "archives"), A("vetements"), A("archives")]
+    else:
+        l = lieu[0]
+    if neige:
+        l = [A("polaire") if s[0] == "archives" and s[1].get("theme") in ("atelier", "garage", "vetements", "conserves") and i == 0 else s for i, s in enumerate(l)]
+    return list(l)
+
+
+# ------------------------------------------------------------------------------------------------ îlots dans une grande salle
+def _ilots(v, q, combien, alea):
+    """Rectangles libres le long des murs, écartés les uns des autres : [(x, z, l, p), …]."""
+    corps, bati, meuble = Q.tables()
+    x0, z0, x1, z1 = q.boite
+    y = q.y + v.cave
+    P, L = q.masque.shape
+    prise = ~q.masque | (v.a[y, z0:z1 + 1, x0:x1 + 1] > 1) & (corps[v.a[y, z0:z1 + 1, x0:x1 + 1]] != 0)
+    somme = lambda m: np.pad(m.astype(np.int32), ((1, 0), (1, 0))).cumsum(0).cumsum(1)  # noqa: E731
+    aire = lambda s, a, b, l, p: s[b + p, a + l] - s[b, a + l] - s[b + p, a] + s[b, a]  # noqa: E731
+    dehors, pris = somme(~q.masque), somme(prise)
+    bord = np.pad(q.masque, 1)
+    mur = somme(q.masque & ~(bord[:-2, 1:-1] & bord[2:, 1:-1] & bord[1:-1, :-2] & bord[1:-1, 2:]))
+    r = []
+    for _ in range(combien):
+        best = None
+        for l, p in ((10, 7), (7, 10), (9, 6), (6, 9), (8, 8)):
+            for b in range(0, P - p + 1):
+                for a in range(0, L - l + 1):
+                    if aire(dehors, a, b, l, p) > 4 or aire(pris, a, b, l, p) > 0.12 * l * p:
+                        continue
+                    if any(a < c[0] + c[2] + 3 and c[0] < a + l + 3 and b < c[1] + c[3] + 3 and c[1] < b + p + 3 for c in r):
+                        continue
+                    n = 0.14 * aire(mur, a, b, l, p) - 0.12 * aire(pris, a, b, l, p) + float(alea.random()) * 2.4
+                    if best is None or n > best[0]:
+                        best = n, (a, b, l, p)
+        if best is None:
+            break
+        r.append(best[1])
+    return [(x0 + a, z0 + b, l, p) for a, b, l, p in r]
+
+
+# ------------------------------------------------------------------------------------------------ vieilles caisses -> meubles neufs
+def _echanger(v, q, alea):
+    """Les vieux conteneurs de la pièce deviennent des meubles neufs du même niveau, à la même place ou en s'étendant le long du même mur."""
+    faits = 0
+    for x, y, z, nom in list(q.loot):
+        l = list(ECHANGES.get(nom, ()))
+        if not l or (x, y, z, nom) not in [tuple(e) for e in v.loot]:
+            continue
+        if len(l) > 1 and alea.random() < 0.4:
+            l = l[1:] + l[:1]
+        f = B.decouper(v.nom_de(x, y, z))[1].get("facing", "south")
+        vieux = {(x + a, y + b, z + c) for a, b, c in (cellule(k, f) for k in CONT[nom]["cellules"])}
+        dx, dz = SC.VEC[f]
+        cote = SC.VEC[SC.GAUCHE[f]]
+        for n in l:
+            ok = False
+            for d in (0, -1):                                            # tel quel, sinon une case de l'autre côté
+                o = (x + cote[0] * d, y, z + cote[1] * d)
+                cel = {(o[0] + a, o[1] + b, o[2] + c) for a, b, c in (cellule(k, f) for k in CONT[n]["cellules"])}
+                if any(not v.dedans(*c) or c not in vieux and not v.libre(*c) for c in cel):
+                    continue
+                neuf = {c for c in cel if c[1] == y and c not in vieux}
+                haut = [c for c in cel if c[1] == y + 1 and c not in vieux]
+                if any(SC._corps(v.lire(c[0], y - 1, c[2])) != 1 for c in neuf) or any(SC._corps(v.lire(c[0] + a, y, c[2] + b)) in (2, 3, 4) for c in neuf for a, b in SC.VEC.values()):
+                    continue                                             # rien dessous, ou contre une porte ou un escalier
+                if any(SC._vitre(v.lire(c[0] - dx, c[1], c[2] - dz)) for c in haut):
+                    continue                                             # pas devant une fenêtre
+                if any((c[0] + dx, y, c[2] + dz) not in cel and SC._corps(v.lire(c[0] + dx, y, c[2] + dz)) == 1 for c in neuf):
+                    continue                                             # rien devant ce qui s'ajoute
+                import _degats as D
+                D.enlever(v, x, y, z)
+                ok = v.conteneur(*o, n, f)
+                if not ok:
+                    v.conteneur(x, y, z, nom, f, forcer=True)
+                break
+            if ok:
+                faits += 1
+                break
+    return faits
+
+
+# ------------------------------------------------------------------------------------------------ la passe
+def _etat(v):
+    return v.a.copy(), list(v.loot), dict(v.donnees), len(v.avis)
+
+
+def _remettre(v, e):
+    v.a[:] = e[0]
+    v.loot[:] = e[1]
+    v.donnees.clear()
+    v.donnees.update(e[2])
+    del v.avis[e[3]:]
+
+
+def _perdu(v, avant):
+    """Cases que l'on atteignait, où l'on pourrait encore se tenir, et que l'on n'atteint plus."""
+    corps, _, _ = Q.tables()
+    d = corps[v.a]
+    tete = np.zeros_like(d)
+    tete[:-1] = d[1:]
+    return avant & (d != 1) & (tete != 1) & (tete != 2) & ~Q.vu(v)
+
+
+def _interdits(v):
+    s = v.notes.get("salle")
+    l = [q["boite"] for q in (s if isinstance(s, list) else [s] if isinstance(s, dict) else []) if isinstance(q, dict) and isinstance(q.get("boite"), (list, tuple)) and len(q["boite"]) == 6]
+    return l + [list(b) for b in v.notes.get("pas_garnir", [])]
+
+
+def garnir(v, nom="", genre="", niveau=2, trace=None):
+    """Voir l'en-tête. trace : liste où noter chaque scène posée (contrôles et planches)."""
+    if v.notes.get("garnir") is False:
+        return 0
+    avant = Q.vu(v)
+    if not avant.any():
+        return 0
+    ps, interdits = Q.pieces(v, 9, avant), _interdits(v)
+    l_ = [q for q in ps if _permise(q, interdits)]
+    if not l_:
+        return 0
+    e = v.alea.bit_generator.state["state"]["state"]
+    alea = np.random.default_rng([zlib.crc32(nom.encode()), int(e) & 0xFFFFFFFF])
+    n0 = len(v.loot)
+    droit = int(0.09 * n0 + float(alea.random()))                        # conteneurs de plus, au total
+    par_etage = {}
+    for q in ps:
+        par_etage[q.y] = par_etage.get(q.y, 0) + q.n
+    dernier, nb = max(par_etage), len(par_etage)
+    travail = []                                                         # (pièce, zone, scènes possibles, pépite voulue ?)
+    for q in l_:
+        if not pauvre(q):
+            continue
+        c = _choix(q, nom, genre, dernier, nb)
+        if not c:
+            continue
+        x0, z0, _, _ = q.boite
+        if q.libre > 130 and c[0][0] != "couloir":
+            for i, zone in enumerate(_ilots(v, q, max(1, min(5, round(q.libre / 130))), alea)):
+                travail.append((q, zone, c[i % len(c):] + c[:i % len(c)], False))
+        else:
+            travail.append((q, (x0, z0, *q.cotes), c, False))
+    besoin = max(par_etage.values()) > 60 and not any(pepite(q) for q in ps)
+    if besoin and not any(s[0] in ("archives", "reserve") for _, _, c, _ in travail for s in c[:1]):
+        cand = sorted([q for q in l_ if q.libre >= 12 and q.meubles / q.n < 0.30 and _indice(q) not in ("culte", "spectacle", "rail", "eau") and not _couloir(q)], key=lambda q: q.meubles / q.n - 0.004 * min(q.libre, 60))
+        k = next((i for i, t in enumerate(travail) if not _couloir(t[0])), None)
+        if k is not None:                                                # une des pièces pauvres devient la pépite
+            q, zone, c, _ = travail[k]
+            a = [s for s in c if s[0] in ("archives", "reserve")] or [s for s in _choix_pepite(q, nom, genre)]
+            travail[k] = (q, zone, a, True)
+        elif cand:
+            travail.append((cand[0], (*cand[0].boite[:2], *cand[0].cotes), _choix_pepite(cand[0], nom, genre), True))
+    if not travail:
+        return 0
+    # la part de butin : la pépite d'abord, puis une par pièce
+    ordre = sorted(range(len(travail)), key=lambda i: (not travail[i][3], travail[i][2][0][0] not in ("archives", "reserve"), float(alea.random())))
+    parts = [0] * len(travail)
+    for tour in range(3):
+        for i in ordre:
+            if droit > 0 and (tour == 0 or travail[i][2][0][0] in ("archives", "reserve")):
+                parts[i] += 1
+                droit -= 1
+    depart = _etat(v)
+    for prudent in (False, True):
+        faites, n = [], 0
+        for i, (q, zone, c, p) in enumerate(travail):
+            etat_ = _etat(v) if prudent else None
+            n += _une(v, q, zone, c, parts[i], niveau, nom, faites, trace if trace is not None else [], p, alea)
+            if prudent and _perdu(v, avant).any():                       # cette scène coupe un passage : on l'enlève
+                _remettre(v, etat_)
+                n -= 1
+                if trace:
+                    trace.pop()
+        if prudent or not _perdu(v, avant).any():
+            break
+        _remettre(v, depart)
+        if trace is not None:
+            trace.clear()
+    return n
+
+
+def _choix_pepite(q, nom, genre):
+    """Rangées d'étagères du thème le plus proche."""
+    k = _indice(q)
+    l = [s for s in SUITE.get(k, []) if s[0] in ("archives", "reserve")]
+    if not l:
+        lieu = next((s for m, s, _ in LIEUX if m.search(nom)), None) or (GENRES.get(genre) or _DEFAUT)[0]
+        l = [s for s in lieu if s[0] in ("archives", "reserve")]
+    return l or [A("archives")]
+
+
+def _une(v, q, zone, choix, part, niveau, nom, faites, trace, pep, alea):
+    """Une scène dans une zone d'une pièce. Renvoie 1 si quelque chose a été posé."""
+    x, z, l, p = zone
+    centre = (x + l / 2, z + p / 2)
+    cle = lambda s: s[0] + ":" + str(sorted(s[1].items()))  # noqa: E731
+    voisines = {k for (a, b, y), k in faites if abs(a - centre[0]) + abs(b - centre[1]) < 16 and abs(y - q.y) < 7}
+    scene = min(range(len(choix)), key=lambda i: (cle(choix[i]) in voisines, i + (1.4 * float(alea.random()) if len(choix) > 1 else 0)))
+    f, o = choix[scene]
+    o = dict(o)
+    niv = sorted(int(CONT and re.search(r"\d", e[3]).group()) for e in q.loot if re.match(r"(t|soins|munitions|nourriture)\d", e[3]))
+    niv = niv[len(niv) // 2] if niv else niveau
+    x0, z0, _, _ = q.boite
+    masque = q.masque[z - z0:z - z0 + p, x - x0:x - x0 + l]
+    regl = {"masque": masque, "anciens": False, "essais": 30, "maxi": max(3, min(12, q.libre // 7)) if q.libre <= 130 else 8}
+    if f == "hall":
+        regl["comptoir"] = not any("comptoir" in n for n in q.noms)
+    if pep and f == "archives":
+        o["poste"] = False
+    _echanger(v, q, alea)
+    k = dict(o, butin=part, desordre=2, regl=regl)
+    if f not in ("classe",):
+        k["niveau"] = max(1, niv)
+    r = SC.SCENES[f](v, x, q.y, z, l, p, **k)
+    if not r:
+        return 0
+    faites.append(((*centre, q.y), cle(choix[scene])))
+    trace.append({"nom": nom, "piece": (x0, q.y, z0, *q.cotes), "zone": (x, z, l, p), "scene": f, "options": o, "libre": q.libre, "meubles": q.meubles, "usage": _indice(q), "objets": len(r), "pepite": pep})
+    return 1

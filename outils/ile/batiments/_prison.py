@@ -6,7 +6,7 @@ ICI = Path(__file__).resolve().parent
 for _p in (str(ICI), str(ICI.parent)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
-from _arctique import (B, CONT, DROITE, FA, GAUCHE, ID, NOMS, OPP, VEC, Volume, arete, avec, bord_de, bruit, cellule, colonne, engin, etage, fermer_pignon,  # noqa: E402,F401
+from _arctique import (B, CONT, DROITE, FA, GAUCHE, ID, NOMS, OPP, VEC, Volume, arete, avec, bord_de, bruit, cellule, colonne, eclairer, engin, etage, fermer_pignon,  # noqa: E402,F401
                        garde, habiller, hors_circulation, math, meubler, np, octogone, plein, poser, rect, retrecir, sl, st)
 
 BET, BETE, BETD = "d:beton_banche", "d:beton_banche_escalier", "d:beton_banche_dalle"

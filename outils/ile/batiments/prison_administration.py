@@ -164,3 +164,5 @@ def prison_administration(v, alea, o):
         if v.lire(x, y + 1, z) > 1 and v.lire(x, y, z) == 1:
             v.meuble(x, y, z, ("neon_plafonnier", "neon_plafonnier", "neon_decroche", "neon_plafonnier_eteint")[(x + z * 3) % 4], "south")
     hors_circulation(v, X0, 10, Z0, X1, 18, Z1)
+    eclairer(v, "d:neon_plafonnier", 7, (4, E + 1, 6, 18, E + 4, 10))      # réserve des scellés : bien lisible
+    eclairer(v, "d:neon_plafonnier", 6)

@@ -1,4 +1,4 @@
-"""Végétation de l'île : arbres faits de blocs, palmiers, buissons, rochers, souches, troncs couchés, herbes.
+"""Végétation de l'île : arbres et palmiers modelés, buissons, rochers, herbes, feuilles mortes au pied des arbres.
 
     planter(T, x0, z0, L, D) -> tableau [x, y, z, identifiant de blocs.py] pour ce rectangle (coordonnées du monde)
 T : les tableaux de terrain.npz et T["occupe"] (0 libre, 1 à 5 voies, 8 autour d'un bâtiment, 9 bâtiment).
@@ -240,9 +240,6 @@ def disposer(T):
     pr = np.where(paroi, 0.085, 0.004) + 0.045 * lisse(0.70, 1.0, g[z, x]) * lisse(0.2, 0.5, d) + 0.02 * lisse(35, 60, alt); pr = np.where(zone, pr * 0.25, pr); c = (q >= 0) & (q < pr) & (g[z, x] < 1.6)
     sab = np.isin(m, (MA.SABLE, MA.SABLE_TASSE, MA.GRES)) & np.isin(bio, (8, 9)); nei = m == MA.NEIGE
     poser(c & sab, "rocher_sable", t, 2); poser(c & nei, "rocher_neige", t, 2); poser(c & ((d > 0.25) | (m == MA.MOUSSE)), "rocher_moussu", t, 2); poser(c & (m != MA.SABLE), "rocher_gris", t, 2)
-    # souches et troncs couchés
-    c = (u > 0.60) & (u < 0.60 + 0.022 * lisse(0.15, 0.6, d)) & plat & ~zone
-    for nom, k in (("birch", esp == 2), ("spruce", con), ("oak", esp > 0)): poser(c & k & (w4 < 0.55), "souche_" + nom, v, 3); poser(c & k & (g[z, x] < 0.3), "couche_" + nom, v, 4)
     k = fm >= 0; P.append(_tourner(np.stack([x[k], z[k], fm[k], so[k] * 0, so[k]], 1).astype(np.int32), tirages(5, 16, M2)[k], F))
     q = np.zeros((N, N), np.uint8); q[P[1][:, 1], P[1][:, 0]] = 1; pris |= nd.maximum_filter(q, 3)
     T["_plantes"], T["_pris"] = np.concatenate(P), pris
@@ -387,8 +384,8 @@ def _herbes(x0, z0, L, D, h, n8, eau, oc, mat, bio, foret, pris, touffe, fleur, 
                     if q > 0.12 and v > 0.72: i = PI if q < 0.20 else BO if q < 0.27 else PA if (X // 3 + Z // 3) % 2 else CO
             else: continue
             if h[Z, X + 1] > y + 1 or h[Z, X - 1] > y + 1 or h[Z + 1, X] > y + 1 or h[Z - 1, X] > y + 1: continue
-            sol = LI if m == 8 else MO if m == 15 else GR
-            if m == 2: sol = ids[23]
+            dessous = LI if m == 8 else MO if m == 15 else GR
+            if m == 2: dessous = ids[23]
             yy = y
             if ids[24] > 0 and j == 0 and m != 15 and i != MB and i != MR and i != BM:        # couche et touffe dans le même bloc (d:couche_touffe) ; sol plein : niveau 8 à la place du bloc du dessus
                 if ecrire: met(out, c, X, y + 1 if k else y, Z, ids[24 + (k - 1 if k else 7) + 8 * ((4 if m == 8 else 0) + (1 if i == FO else 2 if i == PI else 3 if i == BO or i == PA or i == CO else 0))])
@@ -397,7 +394,7 @@ def _herbes(x0, z0, L, D, h, n8, eau, oc, mat, bio, foret, pris, touffe, fleur, 
             if k > 2: continue                                            # une marche se verrait : pas d'herbe là
             if j and b >= 8: continue                                     # grande herbe au bord d'une marche : le bloc plein qu'il lui faut ferait une tache sombre
             if True:                                                      # creux d'un ou deux huitièmes au plus ; sous une plante de Minecraft, il faut un vrai bloc d'herbe
-                if ecrire: met(out, c, X, yy, Z, sol)
+                if ecrire: met(out, c, X, yy, Z, dessous)
                 c += 1
             if ecrire: met(out, c, X, yy + 1, Z, i)
             c += 1
@@ -438,7 +435,7 @@ def planter(T, x0, z0, L, D, herbes=True):
     if herbes:
         if "_touffe" not in T: T["_touffe"], T["_fleur"] = BR.champ(1024, 4.0, 46.0, 321, 4), BR.champ(1024, 4.0, 75.0, 322, 3)
         w = (a, b, L, D, *k, T["mat"], T["bio"], T["foret"], T["_pris"], T["_touffe"], T["_fleur"], _ids())
-        Q = P[(P[:, 4] == 0) & ~np.isin(P[:, 2], F["idx"]["palmier"])]; sol = np.zeros((D, L), np.uint8); v = (Q, F["ray"], a, b, L, D, *k, T["mat"]); q = _litiere(*v, sol, _LIT(), vide, False); K = np.zeros((q, 5), np.int64); sol[:] = 0; _litiere(*v, sol, _LIT(), K, True)
+        Q = P[(P[:, 4] == 0) & ~np.isin(P[:, 2], F["idx"].get("palmier", []))]; sol = np.zeros((D, L), np.uint8); v = (Q, F["ray"], a, b, L, D, *k, T["mat"]); q = _litiere(*v, sol, _LIT(), vide, False); K = np.zeros((q, 5), np.int64); sol[:] = 0; _litiere(*v, sol, _LIT(), K, True)
         q = _herbes(*w, vide, False, sol); H = np.zeros((q, 5), np.int64); _herbes(*w, H, True, sol); A = np.concatenate([K, H, A])
     A[:, 0] -= O; A[:, 2] -= O
     if PAYSAGE:                                                           # icebergs, banquise, aiguilles de roche, arches (paysage.py)

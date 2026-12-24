@@ -285,57 +285,39 @@ def feu(v, x, z, y=1, pierres=True, allume=False, sol="coal_block"):
                 v.pose(x + a, y, z + b, "d:rocher[taille=petit]")
 
 
-# ------------------------------------------------------------------------------------------------ arbres (feuilles qui ne tombent pas)
-def _boule(v, cx, cy, cz, r, e, ecrase=0.75, part=0.9, sur=(0,)):
-    R = int(math.ceil(r)) + 1
-    for y in range(int(cy) - R, int(cy) + R + 1):
-        for z in range(int(cz) - R, int(cz) + R + 1):
-            for x in range(int(cx) - R, int(cx) + R + 1):
-                d = math.sqrt((x - cx) ** 2 + ((y - cy) / ecrase) ** 2 + (z - cz) ** 2) / r
-                if d < 0.72 or d < 1.08 and v.alea.random() < part * (1.08 - d) / 0.36:
-                    if v.dedans(x, y, z) and v.lire(x, y, z) in sur:
-                        v.pose(x, y, z, e)
+# ------------------------------------------------------------------------------------------------ arbres modelés (batiments/_arbres3d.py) : plus jamais de cubes de feuilles
+def modele(v, x, z, espece, h, y=1, part=.93, quarts=None):
+    """Arbre modelé : la forme la plus proche de h blocs de haut qui tient ici (tronc libre, au moins `part` du feuillage dans le volume et dans l'air). Faux si rien ne va."""
+    import _arbres3d as A
+    m = None
+    for i, f in enumerate(A.FICHES.get(espece, ())):
+        for q in ([quarts] if quarts is not None else v.alea.permutation(4)):
+            l = A.blocs(espece, i, int(q))
+            d = [v.dedans(x + a, y + b, z + c) and v.libre(x + a, y + b, z + c) for a, b, c, _ in l]
+            if not all(d[:f["troncs"]]):
+                continue
+            k = sum(d) / len(d)
+            n = 4 * k - abs(f["hauteur"] - h) / 5
+            if k >= part and (m is None or n > m[0]):
+                m = (n, i, int(q))
+    return bool(m) and A.arbre(v, x, y, z, espece, m[1], m[2])
 
 
-def chene(v, x, z, h=7, r=3.2, y=1, tronc="oak_wood", feuille="oak_leaves", sur=(0,)):
-    """Chêne : tronc, deux ou trois branches, houppier en plusieurs boules."""
-    f = feuille + FEUILLE
-    a0 = v.alea.random() * 6.28
-    for q in range(h):
-        v.pose(x, y + q, z, tronc)
-    n = 3 if r > 2.6 else 2
-    for k in range(n):
-        a = a0 + k * 6.28 / n + v.alea.normal() * 0.3
-        d = r * 0.62
-        px, pz, py = x + math.cos(a) * d, z + math.sin(a) * d, y + h - 2 + v.alea.integers(0, 2)
-        for t in np.linspace(0, 1, 5):
-            q = (int(round(x + (px - x) * t)), int(round(y + h - 3 + (py - y - h + 3) * t)), int(round(z + (pz - z) * t)))
-            if v.dedans(*q) and v.lire(*q) == 0:
-                v.pose(*q, avec(tronc, axis="x" if abs(math.cos(a)) > 0.7 else "z"))
-        _boule(v, px, py + 0.6, pz, r * 0.62, f, sur=sur)
-    _boule(v, x, y + h + 0.3, z, r * 0.78, f, sur=sur)
+def chene(v, x, z, h=13, y=1, part=.93):
+    return modele(v, x, z, "chene", h, y, part) or part > .8 and modele(v, x, z, "chene", 8, y, .78)
 
 
-def sapin(v, x, z, h=9, r=2.6, y=1, tronc="spruce_log", feuille="spruce_leaves", sur=(0,)):
-    """Sapin : étages de branches qui s'élargissent vers le bas."""
-    f = feuille + FEUILLE
-    for q in range(h - 1):
-        v.pose(x, y + q, z, tronc)
-    v.pose(x, y + h - 1, z, f)
-    v.pose(x, y + h, z, f)
-    for q in range(2 + int(v.alea.integers(0, 2)), h - 1):
-        t = (h - q) / (h - 2)
-        R = r * t * (1.0 if (h - q) % 2 else 0.62) + 0.35
-        for a in range(-4, 5):
-            for b in range(-4, 5):
-                if (a or b) and math.hypot(a, b) <= R + v.alea.normal() * 0.18 and v.dedans(x + a, y + q, z + b) and v.lire(x + a, y + q, z + b) in sur:
-                    v.pose(x + a, y + q, z + b, f)
+def sapin(v, x, z, h=12, y=1, part=.93):
+    return modele(v, x, z, "epicea", h, y, part) or part > .8 and modele(v, x, z, "epicea", 8, y, .78)
 
 
-def bouleau(v, x, z, h=8, r=2.2, y=1, sur=(0,)):
-    for q in range(h):
-        v.pose(x, y + q, z, "birch_log")
-    _boule(v, x, y + h - 0.6, z, r, "birch_leaves" + FEUILLE, 1.35, sur=sur)
+def bouleau(v, x, z, h=10, y=1, part=.93):
+    return modele(v, x, z, "bouleau", h, y, part) or chene(v, x, z, 8, y, part)
+
+
+def houppier(v, x, y, z, h=8):
+    """Bouquet de feuillage au bout d'une grosse branche : un petit arbre modelé planté sur le bois."""
+    return modele(v, x, z, "houppier", h, y, .5) or modele(v, x, z, "chene", h, y, .5)
 
 
 def arbre_mort(v, x, z, h=6, y=1, tronc="spruce_log", branche="spruce_fence"):
@@ -351,12 +333,14 @@ def arbre_mort(v, x, z, h=6, y=1, tronc="spruce_log", branche="spruce_fence"):
                     v.pose(x + dx * k, y + q, z + dz * k, avec(tronc, axis="x" if dx else "z") if k == 1 and q < h - 2 else branche)
 
 
-def buisson(v, x, z, r=1.3, y=1, feuille="oak_leaves"):
-    _boule(v, x, y + 0.1, z, r, feuille + FEUILLE, 0.8, 0.9)
-    for a in range(-2, 3):
-        for b in range(-2, 3):
-            if v.dedans(x + a, y - 1, z + b) and v.lire(x + a, y - 1, z + b) >= 2 and "leaves" in v.nom_de(x + a, y - 1, z + b):
-                v.pose(x + a, y - 1, z + b, 0)
+def buisson(v, x, z, r=1.3, y=1):
+    """Buisson modelé quand il existe, sinon une touffe de fougères."""
+    if modele(v, x, z, "arbuste", 2 * r, y, .7):
+        return True
+    for a, b in ((0, 0), (1, 0), (0, 1), (-1, 0), (0, -1)):
+        if (a == b == 0 or v.alea.random() < .55) and v.dedans(x + a, y, z + b) and v.lire(x + a, y, z + b) == 0 and v.lire(x + a, y - 1, z + b) > 1 or y == 1 and v.dedans(x + a, y, z + b) and v.lire(x + a, y, z + b) == 0 and v.lire(x + a, 0, z + b) == 0 and v.alea.random() < .7:
+            plante(v, x + a, z + b, "fern" if (a + b) % 2 else "large_fern", y)
+    return True
 
 
 # ------------------------------------------------------------------------------------------------ toits et murs simples

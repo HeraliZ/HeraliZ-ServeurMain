@@ -12,7 +12,7 @@ for _p in (str(ILE), str(ILE / "batiments")):
 import numpy as np  # noqa: E402
 
 VOIES = [
-    {"classe": "chemin", "points": [[-1364, 1524], [-1376, 1527], [-1389, 1525], [-1402, 1526], [-1413, 1521], [-1423, 1516]]},
+    {"classe": "chemin", "points": [[-1364, 1524], [-1376, 1527], [-1389, 1525], [-1402, 1526], [-1412, 1520], [-1421, 1516]]},
     {"classe": "sentier", "points": [[-907, 1588], [-902, 1598], [-906, 1610], [-903, 1620], [-911, 1629]]},
 ]
 
@@ -42,7 +42,8 @@ class _Terrain:
         self.T, self.pts, self.loot, self.pris = T, [], [], set()
 
     def h(self, x, z):
-        return int(self.T["h"][z + 2048, x + 2048])
+        """Dernier bloc plein une fois le sol arrondi (les couches fines comptent pour moitié) : un objet n'est jamais enfoncé ni perché."""
+        return int(round(float(self.T["h"][z + 2048, x + 2048]) + float(self.T["n"][z + 2048, x + 2048]) / 8))
 
     def libre(self, x, z, eau=False):
         a = self.T["eau"][z + 2048, x + 2048] > self.T["h"][z + 2048, x + 2048]
@@ -104,8 +105,9 @@ class _Terrain:
         for b, a in np.argwhere(bord):
             x, z = int(a) + x0, int(b) + z0
             if self.libre(x, z) and (x * 5 + z * 3) % 23 > 3 and H[b, a] >= 74:
-                self.T["n"][z + 2048, x + 2048] = 0
-                self.pts.append((x, int(H[b, a]) + 1, z, k)); self.pris.add((x, z))
+                g = self.h(x, z)
+                self.T["h"][z + 2048, x + 2048], self.T["n"][z + 2048, x + 2048] = g, 0
+                self.pts.append((x, g + 1, z, k)); self.pris.add((x, z))
 
 
 def plage_cargo(T, X=-940, Z=1600):
@@ -136,12 +138,12 @@ def plage_cargo(T, X=-940, Z=1600):
     s = np.where((s > 62) & (s < 63), 62.0, s)                              # au bord : dans l'eau ou au sec, pas entre les deux
     for _ in range(2):                                                       # ni bosse ni trou d'un seul bloc
         s = np.where(w > 0, np.median(np.stack([np.roll(s, q, (0, 1)) for q in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1))]), 0), s)
-    ok = (w > 0) & np.isin(occ, (0, 3, 8, 9))
+    ok = (w > 0) & np.isin(occ, (0, 1, 2, 3, 8, 9))                         # le sentier suit la plage, il garde seulement sa matière
     e = np.round(s * 8).astype(int)
     h[ok], n[ok] = (e // 8 - 1)[ok], (e % 8)[ok]
     eau[ok] = np.where(h[ok] < 62, 62, -99)
     n[(h < 62) & ok] = 0
-    mat[ok & ((w + 0.05 * onde > 0.42) | (s < 64.2))] = 5                    # sable
+    mat[ok & ~np.isin(occ, (1, 2)) & ((w + 0.05 * onde > 0.42) | (s < 64.2))] = 5    # sable
 
 
 def amenager(T, poses):

@@ -444,7 +444,7 @@ h.....
     mur_ouvert(v, 42, 21, 30, "east", 7, 7, vegetal=0.5, gravats=False)
     tas(v, 34, 1, 44, 4.5, 2.0, MUR, vegetal=0.8); tas(v, 27, 1, 43, 3.0, 1.5, MUR, vegetal=0.8)
     v.boite(26, 0, 25, 34, 0, 36, "rooted_dirt")
-    arbre_geant(v, AX, AZ, 0, 60, 5, "figuier", etages=4, large=0.88, premier=0.50, percer=True, lianes=0.10, mousse=0.5)
+    geant(v, AX, AZ, 0, 64, 5, percer=True, etages=((0.82, 6, 13.5, 4), (0.96, 3, 6.5, 6)), basses=((95, 26, 17, 3, 3), (158, 30, 17, 3, 1), (290, 28, 15, 4, 2)), tour=20)
     racines(v, AX, AZ, 1, 11)
     lianes_tronc(v, AX, AZ, 1, 44)
     # branche maîtresse qui sort par la brèche est : on y marche
@@ -546,7 +546,7 @@ def vertigny_penche(v, alea, o):
                     v.pose(X, Y, Z0 + z, "smooth_stone_slab[type=%s]" % ("bottom" if p1 else "top"))
                 elif i > 1:
                     v.pose(X, Y, Z0 + z, i)
-                elif dedans_:
+                elif dedans_ and 0 < a < W - 1 and 0 < z < D - 1:
                     v.pose(X, Y, Z0 + z, "air")
                     libre[(X, Y, Z0 + z)] = b // 4
             # façades nord et sud : chaque dalle dépasse d'un bloc, d'une seule ligne penchée, avec les deux poteaux d'angle

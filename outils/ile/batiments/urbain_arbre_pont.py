@@ -21,17 +21,22 @@ def arbre_pont(v, al, o):
     # fondations jusqu'au terrain
     for z0 in (za, zb):
         v.boite(1, -5, z0 + 1, 22, -4, z0 + 18, "stone_bricks")
-    # l'arbre : souche dans la cour au nord, tronc qui monte vers le sud
-    D.arbre_couche(v, (12, 1, 6), (12, 17, 62), diametre=4, essence="chene", cime=.66, racines=True, feuillage=.9, percer=True, mousse=.35, degager=3, lianes=.05)
-    # l'immeuble traversé : toit crevé et mur ouvert, lierre des deux côtés
+    # l'immeuble traversé : toit crevé, murs ouverts des deux côtés de la rue (avant l'arbre : il dégage lui-même son passage dans les gravats)
     try:
         D.trou_toit(v, 15, za + 9, rayon=4)
         D.mur_ouvert(v, 12, 4, za + 19, "south", largeur=7, hauteur=6)
         D.mur_ouvert(v, 12, 13, zb, "north", largeur=7, hauteur=5)
+    except Exception as e:  # noqa: BLE001
+        v.avis.append("dégâts : %s" % e)
+    # l'arbre : souche dans la cour au nord, tronc qui monte vers le sud
+    v.notes["passage"] = D.arbre_couche(v, (12, 1, 6), (12, 17, 62), diametre=4, essence="chene", cime=.66, racines=True, feuillage=.9, percer=True, mousse=.35, degager=3, lianes=.05)
+    try:
         D.lierre(v, ["south", "north"], densite=.3)
         D.verdure(v, 2, 1, za + 1, 21, 20, za + 18, densite=.25)
     except Exception as e:  # noqa: BLE001
         v.avis.append("dégâts : %s" % e)
+    v.vide(18, 6, 24, 19, 7, 24)                                       # cloison crevée : la chambre du fond, coupée de sa porte par le tronc, reste accessible
+    v.pose(18, 6, 24, "d:gravats[taille=petit]")
     for x, z, f in ((4, 10, "north"), (19, 11, "north")):
         if v.libre(x, 1, z):
             v.conteneur(x, 1, z, ["t1_sacs_poubelle", "t2_caisse_outils"][x > 9], f)

@@ -1207,31 +1207,42 @@ def tout_amenager(v):
             abords(v, b)
 
 
-def pignons(v, genres=("immeuble",), noms=("mitoyenne", "bourg_", "maison_colombages", "pecheur_haute"), part_echelle=.16):
-    """Repère les grands murs mitoyens restés nus et choisit de quoi les habiller : lierre, tags, échelle de secours, poubelles au pied."""
+def pignons(v, genres=("immeuble",), noms=("mitoyenne", "bourg_", "maison_colombages", "pecheur_haute", "ville_angle"), part_echelle=.16):
+    """Repère les grands murs mitoyens restés nus et choisit de quoi les habiller : volets fermés, lierre, tags, échelle, échafaudage, bazar au pied."""
     v.des.pignons = []
     al = random.Random(graine_de(v.id, "pignons"))
     for b in v.b:
         if not (b["genre"] in genres or b["nom"].startswith(noms)) or b["nom"] in ("ville_barre", "ville_tour", "ville_bureaux"):
             continue
         lo = Lot(v, b)
-        for i, f in ((-1, "west"), (lo.w, "east")):                    # local : à gauche et à droite de la façade
-            n = vu = 0
-            for j in range(-lo.p + 3, -1):
+        cotes = [("west", [(-1, j) for j in range(-lo.p + 3, -1)], (-1, 0)), ("east", [(lo.w, j) for j in range(-lo.p + 3, -1)], (1, 0))]
+        if b["nom"].startswith("ville_angle"):                         # immeuble d'angle : façades au sud et à l'est, murs nus à l'ouest et au nord
+            cotes = [cotes[0], ("north", [(i, -lo.p) for i in range(2, lo.w - 2)], (0, -1))]
+        for f, l, (di, dj) in cotes:
+
+            def libre(i, j):
                 x, z = lo.m(i, j)
                 a, c = z - v.z0, x - v.x0
-                n += 1
-                vu += 0 <= a < v.H and 0 <= c < v.W and v.pris[a, c] == 0
-            if n and vu / n > .6:
-                t = al.random()
-                quoi = "echelle_volets" if t < part_echelle else "lierre" if t < .34 else "volets_lierre" if t < .66 else "volets_lierre_tag" if t < .82 else "volets_tag"
-                if b["genre"] == "immeuble":
-                    quoi += "_clim"
-                v.des.pignons.append([b["nom"], b["x"], b["z"], lo.face(f), quoi, al.randrange(1 << 30)])
-                for _ in range(2):
-                    j = al.randrange(-lo.p + 3, -2)
-                    if lo.ok(i, j) and al.random() < .6:
-                        lo.loot(i, j, al.choice(("t1_sacs_poubelle", "t1_bac_roulant", "t1_cartons_ecrases", "t1_poubelle_metal")), f)
+                return 0 <= a < v.H and 0 <= c < v.W and v.pris[a, c] == 0
+            vu = sum(libre(i, j) for i, j in l)
+            if not l or vu / len(l) <= .6:
+                continue
+            t = al.random()
+            quoi = "echelle_volets" if t < part_echelle else "lierre" if t < .30 else "volets_lierre" if t < .66 else "volets_lierre_tag" if t < .82 else "volets_tag"
+            if b["genre"] == "immeuble":
+                quoi += "_clim"
+
+            def large(i, j):
+                x, z = lo.m(i, j)
+                a, c = z - v.z0, x - v.x0
+                return 0 <= a < v.H and 0 <= c < v.W and v.pris[a, c] == 0 and v.zv[a, c] not in (1, 4, 5) and not v.eau[a, c]
+            if len(l) >= 9 and al.random() < .15 and all(large(i + di * g, j + dj * g) for i, j in l for g in (0, 1, 2)):
+                quoi = "echafaud_volets"
+            v.des.pignons.append([b["nom"], b["x"], b["z"], lo.face(f), quoi, al.randrange(1 << 30)])
+            for _ in range(2):
+                i, j = al.choice(l)
+                if lo.ok(i, j) and al.random() < .6:
+                    lo.loot(i, j, al.choice(("t1_sacs_poubelle", "t1_bac_roulant", "t1_cartons_ecrases", "t1_poubelle_metal")), f)
 
 
 def terrasse(v, b, al=None, n=4):
@@ -1489,3 +1500,132 @@ def angles(v, noms=("ville_angle_cafe", "ville_angle_quincaillerie"), maxi=6, li
             out.append(v.poser(nom, x, z, q, style=style, verifier=False, **o))
             n += 1
     return out
+
+
+# (nom, poids, largeur utile, [(type, le long, en travers, nom, face)]) ; face : 0 dans le sens de la rue, 1 vers la droite, 2 à contresens, 3 vers la gauche ; en travers : 0 = au pied du trottoir, + vers le milieu
+PETITES_SCENES = [
+    ("épave en travers", 5, 5, [("voiture", 0, 1.6, "EPAVE", 1), ("b", 2, .6, "d:gravats[taille=petit]", 0)]),
+    ("épave rangée", 5, 4, [("voiture", 0, 1.2, "EPAVE", 0)]),
+    ("voiture portes ouvertes, bagages dehors", 4, 5, [("voiture", 0, 1.4, "VOITURE", 0), ("c", -4, 1, "t1_valise_ouverte", 1), ("c", -3, 2.4, "t1_tas_vetements", 0)]),
+    ("moto couchée", 2, 3, [("voiture", 0, 1.6, "vehicules_moto", 1), ("b", 2, 1, "d:pneu[axis=y]", 0)]),
+    ("façade écroulée sur la rue", 6, 4, [("b", 0, .3, "d:gravats[taille=grand]", 0), ("b", 1, .5, "d:gravats[taille=grand]", 0), ("b", -1, 1, "d:gravats[taille=moyen]", 0), ("b", 1, 1.6, "d:gravats[taille=moyen]", 0), ("b", 0, 2.5, "d:gravats[taille=petit]", 0), ("b", 3, .6, "d:jonchee[taille=grand]", 0)]),
+    ("demi-barricade de sacs de sable", 4, 4, [("m", 0, .4, "sacs_sable", 0), ("m", 0, 1.4, "sacs_sable", 0), ("m", 0, 2.4, "sacs_sable", 0), ("m", -1, .4, "sacs_sable", 1), ("b", 1, 3, "d:jonchee[taille=petit]", 0)]),
+    ("barricade de planches", 3, 4, [("m", 0, .3, "barricade", 0), ("m", 0, 1.3, "barricade", 0), ("m", .6, 2.3, "barricade", 0), ("b", 2, 1, "d:pneu[axis=y]", 0), ("b", 2, 2, "d:pneu[axis=y]|d:pneu[axis=y]", 0)]),
+    ("meubles jetés par la fenêtre", 4, 4, [("m", 0, .5, "fauteuil_renverse", 1), ("m", 1.6, 1.6, "table_renversee", 0), ("m", -2, 1, "papiers_au_sol", 0), ("c", -1, 2.2, "t1_tiroir_tombe", 2), ("m", 3, .4, "matelas_brule", 0)]),
+    ("valises abandonnées", 5, 3, [("c", 0, 1, "t2_valise", 0), ("c", 1.4, 2, "t1_valise_ouverte", 1), ("c", -1.6, 1.6, "t1_poussette", 3), ("m", 2.6, .8, "papiers_au_sol", 1)]),
+    ("caddies de pillards", 3, 3, [("c", 0, 1, "t1_caddie_renverse", 1), ("c", 2, 2.2, "t1_chariot_courses", 0), ("c", -1.6, .6, "t1_cartons_ecrases", 0)]),
+    ("ordures éventrées", 4, 3, [("c", 0, .4, "t1_sacs_poubelle", 0), ("c", 1.2, .5, "t1_bac_roulant", 1), ("b", 1, 1.6, "d:jonchee[taille=grand]", 0), ("m", -1.2, 1, "papiers_au_sol", 0)]),
+    ("barrage routier abandonné", 3, 4, [("m", 0, .5, "barrage_routier", 0), ("m", .4, 2, "barrage_routier", 0), ("m", -1.5, 3, "panneau_danger", 0)]),
+    ("vélo tombé", 3, 2, [("m", 0, 1.2, "velo_abandonne", 1)]),
+    ("brasero et pneus", 3, 3, [("c", 0, 1, "t1_fut_brule", 0), ("b", 1.4, 1.6, "d:pneu[axis=y]|d:pneu[axis=y]", 0), ("m", -1.5, 1.4, "chaise_bois_renversee", 1), ("c", 1, .2, "t1_caisses_biere", 0)]),
+    ("flaque de sang et trousse", 2, 2, [("b", 0, 1.4, "d:tache_sang[forme=grande_flaque,pose=sol]", 0), ("b", 1, 1.6, "d:tache_sang[forme=trainee,pose=sol]", 0), ("c", -1.4, 1, "t2_trousse_secours", 0)]),
+    ("hérisson et barbelés", 2, 4, [("m", 0, .6, "u:herisson", 0), ("m", 0, 2.2, "u:herisson", 1), ("m", 1.2, 1.4, "u:barbeles", 0)]),
+]
+RUELLES = [
+    ("tonneaux et cageots", 3, 2, [("c", 0, .1, "t2_tonneau", 0), ("c", 1, .2, "t1_cagettes_marche", 0)]),
+    ("gravats au pied du mur", 4, 2, [("b", 0, .1, "d:gravats[taille=grand]", 0), ("b", 1, .2, "d:gravats[taille=moyen]", 0), ("b", .4, 1.1, "d:gravats[taille=petit]", 0)]),
+    ("vélo contre le mur", 2, 2, [("m", 0, .1, "velo_abandonne", 0)]),
+    ("bois empilé", 3, 2, [("b", 0, .1, "spruce_log[axis=z]|spruce_log[axis=z]", 0), ("b", 1, .1, "spruce_log[axis=z]", 0)]),
+    ("chaise et panier", 2, 2, [("m", 0, .1, "chaise_paillee", 1), ("c", 1, .1, "t2_panier", 0)]),
+    ("brouette renversée", 2, 2, [("c", 0, .3, "t2_brouette", 0)]),
+    ("ordures", 3, 2, [("c", 0, .1, "t1_sacs_poubelle", 0), ("b", 1, .6, "d:jonchee[taille=moyen]", 0)]),
+    ("valise et vêtements", 2, 2, [("c", 0, .5, "t2_valises_anciennes", 1), ("c", 1.4, .9, "t1_tas_vetements", 0)]),
+]
+
+
+def vie_de_rue(v, pas=(15, 25), rues=None, graine=0):
+    """Un petit désordre tous les 15 à 25 blocs de chaussée, d'un côté puis de l'autre, jamais aligné ; il reste toujours au moins trois blocs pour passer. Rend le nombre de scènes."""
+    import blocs as B
+    from volume import CONT
+    al = random.Random(graine_de(v.id, "vie", graine))
+    deja = [(e[1], e[2]) for e in v.des.obj if isinstance(e[-1], dict) and e[-1].get("rue") and e[0] in ("voiture", "m") and (e[0] == "voiture" or e[3] in ("sacs_sable", "d:barricade", "d:barrage_routier"))]
+    recents, n = [], 0
+    for r in v.rues.values():
+        if rues and r.nom not in rues:
+            continue
+        petite = r.classe == "ruelle"
+        l = RUELLES if petite else PETITES_SCENES
+        d, s = al.uniform(8, 18), al.choice((-1, 1))
+        while d < r.L - 8:
+            P, T, N = r.a(d)
+            i, j = int(P[0]) - v.x0, int(P[1]) - v.z0
+            if v.vo.pont[j, i] or any((P[0] - a) ** 2 + (P[1] - b) ** 2 < 100 for a, b in deja):
+                d += al.uniform(4, 8)
+                continue
+            c = [q for q in l for _ in range(q[1]) if q[0] not in recents[-5:] and (petite or q[2] <= 2 * r.ch - 2.6)]
+            if not c:
+                d += 5
+                continue
+            q = al.choice(c)
+            s = -s if al.random() < .75 else s
+
+            def ecart_sol(dd):                                          # là où la chaussée tombe juste sur un bloc entier : pas de creux sous les objets
+                P_, _, N_ = r.a(dd)
+                x_, z_ = P_ + N_ * s * (r.ch - 1.6)
+                a_, b_ = int(z_) - v.z0, int(x_) - v.x0
+                if not (0 <= a_ < v.H and 0 <= b_ < v.W) or not (6 < dd < r.L - 6):
+                    return 9
+                h_ = float(v.top[a_, b_])
+                return abs(h_ - round(h_))
+            d2 = min((d + k for k in range(-5, 6)), key=lambda dd: ecart_sol(dd) + abs(dd - d) * .012)
+            P, T, N = r.a(d2)
+            if v.vo.pont[int(P[1]) - v.z0, int(P[0]) - v.x0]:
+                d += 6
+                continue
+            F = max(("south", "west", "north", "east"), key=lambda k: dict(south=T[1], north=-T[1], east=T[0], west=-T[0])[k])
+            mis = 0
+            for t, a, b, nom, f in q[3]:
+                e = r.ch - .6 - b + al.uniform(-.25, .25)
+                x, z = P + T * (a + al.uniform(-.4, .4)) + N * s * e
+                x, z = int(math.floor(x)), int(math.floor(z))
+                if not (0 <= z - v.z0 < v.H and 0 <= x - v.x0 < v.W) or v.zv[z - v.z0, x - v.x0] != 1 or not v.des.libre[z - v.z0, x - v.x0]:
+                    continue
+                k = (U.FACES.index(F) + (f if s > 0 else -f)) % 4
+                if nom == "EPAVE":
+                    nom = al.choice(EPAVES)
+                elif nom == "VOITURE":
+                    nom = al.choice(VOITURES[:9])
+                if t == "c" and nom not in CONT:
+                    continue
+                if t == "m" and (nom if ":" in nom else "heraliz_decors:" + nom).replace("u:", "heralisz_utils:") not in B.DEFS:
+                    continue
+                v.des.objet(t, x, z, nom, U.FACES[k], {"rue": 1})
+                mis += 1
+            if mis:
+                n += 1
+                recents.append(q[0])
+                deja.append((P[0], P[1]))
+            d += al.uniform(*pas) * (1.25 if petite else 1)
+    return n
+
+
+def retirer(v, refuse):
+    """Ôte des bâtiments (refuse(b) -> bool) avant le dessin des parcelles, et renumérote le reste."""
+    garde = [b for b in v.b if not refuse(b)]
+    suppr = {b["n"] for b in v.b} - {b["n"] for b in garde}
+    garde = [b for b in garde if b.get("parent") is None or b["parent"] not in suppr]
+    n0 = len(v.b) - len(garde)
+    if not n0:
+        return 0
+    neuf = {b["n"]: k for k, b in enumerate(garde)}
+    pris = np.zeros_like(v.pris)
+    for b in garde:
+        pris[v.pris == b["n"] + 1] = neuf[b["n"]] + 1
+    for b in garde:
+        b["n"] = neuf[b["n"]]
+        if b.get("parent") is not None:
+            b["parent"] = neuf[b["parent"]]
+    v.pris[:], v.b = pris, garde
+    return n0
+
+
+def annexes_au_sec(v, ecart=1.7):
+    """Après W.hauteurs : une cabane ou un garage qui se retrouverait enterré, ou perché, disparaît."""
+    def refuse(b):
+        if b.get("parent") is None or b["opts"].get("y") is None:
+            return False
+        i, j = b["x"] - v.x0, b["z"] - v.z0
+        s = v.sol[max(0, j - 1):j + b["p"] + 1, max(0, i - 1):i + b["l"] + 1]
+        y = b["opts"]["y"] + 1
+        return abs(float(np.median(s)) - y) > ecart or float(np.percentile(s, 92)) - y > ecart + .9 or y - float(np.percentile(s, 8)) > ecart + .9
+    return retirer(v, refuse)

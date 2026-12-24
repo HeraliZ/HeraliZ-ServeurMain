@@ -55,21 +55,22 @@ mousse_sol|minecraft:moss_block|tapis de mousse irrégulier (ville envahie, sous
 bitume_fissure|minecraft:gray_concrete|asphalte fendu, herbes dans les fentes (ville envahie)
 trottoir_envahi|minecraft:stone_bricks|dalles de trottoir disjointes, mousse et herbes entre les joints
 """)
-for _n, _a in (("litiere", "minecraft:podzol"), ("mousse", "minecraft:moss_block"), ("neige", "minecraft:snow_block")):
+for _n, _a in (("litiere", "minecraft:podzol"), ("mousse", "minecraft:moss_block")):
     N["heraliz_decors:couche_" + _n] = {"p": {"niveau": [str(i) for i in range(1, 9)]}, "plein": False, "opaque": False, "apercu": "d:couche_terre", "note": "couche fine de " + _a}
 # couche fine avec une plante dessus, dans la même case (demande de l'équipe terrain) : ne reçoit rien d'autre, même collision que la couche seule
 N["heraliz_decors:couche_touffe"] = {"p": {"niveau": [str(i) for i in range(1, 9)], "sol": ["herbe", "litiere"], "plante": ["herbe", "fougere", "fleur_jaune", "fleur_blanche"]},
                                      "plein": False, "opaque": False, "apercu": "d:couche_herbe", "note": "couche d'herbe ou de feuilles mortes, et une plante dessus"}
 # pièces en pente, lisses, qui se suivent de bloc en bloc (à la place des cubes en escalier) ; mode d'emploi et aides de pose : diagonales.py
 _CO, _EAU, _P = ["north", "east", "south", "west"], ["false", "true"], ["1x1", "1x2_bas", "1x2_haut", "2x1_bas", "2x1_haut", "plate", "droite"]
-for _m, _a in (("acier", "d:treillis_acier"), ("rouille", "minecraft:brown_terracotta"), ("jaune", "minecraft:yellow_terracotta"), ("beton", "d:beton_banche")):
-    N["heraliz_decors:poutre_pente_" + _m] = {"p": {"facing": _CO, "pente": _P, "bout": ["non", "bas", "haut", "deux"], "waterlogged": _EAU}, "plein": False, "opaque": False, "apercu": _a, "note": "barre lisse en pente, monte vers facing"}
-    if _m != "beton":
+for _m, _a in (("acier", "d:treillis_acier"), ("rouille", "minecraft:brown_terracotta"), ("jaune", "minecraft:yellow_terracotta"), ("beton", "d:beton_banche"), ("rouge", "d:treillis_rouge"), ("blanc", "d:enduit_blanc")):
+    N["heraliz_decors:poutre_pente_" + _m] = {"p": {"facing": _CO, "pente": _P + ["croisee"], "bout": ["non", "bas", "haut", "deux"], "waterlogged": _EAU}, "plein": False, "opaque": False, "apercu": _a, "note": "barre lisse en pente, monte vers facing"}
+    if _m not in ("beton", "blanc"):
         N["heraliz_decors:treillis_pente_" + _m] = {"p": {"facing": _CO, "pente": _P, "waterlogged": _EAU}, "plein": False, "opaque": False, "apercu": _a, "note": "treillis d'un bloc de côté, en pente, droit ou debout"}
-        for _t in (3, 4):
+        for _t in (3, 4) if _m != "rouge" else ():
             N["heraliz_decors:poutre_croix_%s_%d" % (_m, _t)] = {"p": {"facing": _CO, "partie": [str(i) for i in range(8)], "waterlogged": _EAU}, "plein": False, "opaque": False, "apercu": _a,
                                                                 "note": "grande croix de %d x %d blocs (à poser avec diagonales.croix)" % (_t, _t)}
 N["heraliz_decors:cable_pente"] = {"p": {"facing": _CO, "pente": _P + ["1x4_%d" % i for i in (1, 2, 3, 4)], "suspente": _EAU}, "plein": False, "opaque": False, "apercu": "minecraft:chain", "note": "câble de pont, suspente ; sans collision"}
+N["heraliz_decors:glacons"] = {"p": {}, "plein": False, "opaque": False, "apercu": "minecraft:pointed_dripstone[vertical_direction=down]", "note": "trois ou quatre glaçons fins pendus au plafond (à poser sous un bloc) ; sans collision"}
 # industrie
 cube("""
 treillis_acier|d:barreaux|charpente métallique ajourée : croix de Saint-André dans un cadre, gris acier (cube_all, découpé, sans face cachée entre voisins)
@@ -85,6 +86,8 @@ for _n in ("treillis_acier", "treillis_rouge"):
 for _n in ("jaune", "gris"):
     N["heraliz_decors:gros_tuyau_" + _n] = {"p": {k: ["false", "true"] for k in ("north", "east", "south", "west", "up", "down")}, "plein": False, "opaque": False, "apercu": "d:conduit",
                                            "note": "gros tuyau " + _n + " : même forme et mêmes raccords que d:conduit, section 12 x 12 pixels, bride de 14 au bout"}
+N["heraliz_decors:garde_corps_gris"] = {"p": {k: ["false", "true"] for k in ("north", "east", "south", "west")}, "plein": False, "opaque": False, "apercu": "d:garde_corps",
+                                       "note": "garde-corps en métal gris propre, sans rouille (bunkers, tour, base arctique) : même forme et mêmes côtés que d:garde_corps"}
 # toits sous la neige (Belcourt, arctique) : escalier et dalle de la texture du bloc de neige de Minecraft (le bloc plein est minecraft:snow_block)
 trio("neige|minecraft:snow_block|minecraft:quartz_stairs|minecraft:smooth_quartz_slab|neige épaisse posée sur un toit en pente")
 del N["heraliz_decors:neige"]

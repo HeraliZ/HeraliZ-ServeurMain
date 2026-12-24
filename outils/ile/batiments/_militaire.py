@@ -629,7 +629,7 @@ def butte(v, x0, z0, x1, z1, h, pente=0.8, mat="d:sable_tasse", couche="d:couche
                     v.pose(x, y, z, dessus if dessus and y == n - 1 else mat)
             q = int(round((t - n) * 8))
             if q and v.dedans(x, n, z) and v.lire(x, n, z) == 0 and v.lire(x, n - 1, z) == B.ID(dessus or mat):
-                v.pose(x, n, z, "%s[niveau=%d]" % (couche, min(q, 7)) if q < 8 else mat)
+                v.pose(x, n, z, "%s[niveau=%d]" % (couche, min(q, 7)) if q < 8 else dessus or mat)
 
 
 def nervures(v, x0, z0, x1, z1, y, h, pas=6, axe="z", e=BETON, debut=None):

@@ -667,6 +667,78 @@ class Ilot:
                 v.vide(e[0], y + 1, e[1], e[0], y + 2, e[1])
         return True
 
+    def liaisons(self, combien=6, echelles=2):
+        """Planches de toit en toit au-dessus des ruelles ; si l'autre toit est plus haut, une échelle au bout. Puis quelques échelles de la ruelle au toit."""
+        v = self.v
+        cand = []
+        for j in range(self.H):
+            for i in range(self.W):
+                x, z = self.x0 + i, self.z0 + j
+                if not self.ruelle(x, z):
+                    continue
+                for dx, dz in ((1, 0), (0, 1)):
+                    p = self.maison_en(x - dx, z - dz)
+                    if p is None:
+                        continue
+                    l = [(x, z)]
+                    while len(l) <= 6 and self.ruelle(l[-1][0] + dx, l[-1][1] + dz):
+                        l.append((l[-1][0] + dx, l[-1][1] + dz))
+                    b = (l[-1][0] + dx, l[-1][1] + dz)
+                    q = self.maison_en(*b)
+                    if q is not None and q is not p and len(l) <= 5:
+                        cand.append((l, p, (x - dx, z - dz), q, b, (dx, dz)))
+        self.alea.shuffle(cand)
+        self.ponts = []
+        plein = lambda x, y, z: B.famille(v.lire(x, y, z))[1]  # noqa: E731
+        for l, p, ca, q, cb, (dx, dz) in cand:
+            if len(self.ponts) >= combien:
+                break
+            l = [(int(c[0]), int(c[1])) for c in l]
+            m = l[len(l) // 2]
+            y, haut = min(p.toit, q.toit), max(p.toit, q.toit)
+            if haut - y > 5 or haut - y == 1 or any(abs(m[0] - f[0]) + abs(m[1] - f[1]) < 12 for f in self.ponts):
+                continue
+            ia, ib = (ca[0] - dx, ca[1] - dz), (cb[0] + dx, cb[1] + dz)
+            if not self.libre_toit(p, *ia) or not self.libre_toit(q, *ib) or not all(v.libre(c[0], y + k, c[1]) for c in l for k in range(-1, haut - y + 3)):
+                continue
+            if haut > y:                                              # échelle sur le mur du plus haut
+                mur, pied, f = (cb, l[-1], (-dx, -dz)) if q.toit == haut else (ca, l[0], (dx, dz))
+                if not all(plein(mur[0], k, mur[1]) for k in range(y + 1, haut + 1)):
+                    continue
+                cote = [s for s, d in VEC.items() if d == f][0]
+                for k in range(y + 1, haut + 1):
+                    v.pose(pied[0], k, pied[1], "ladder[facing=%s]" % cote)
+            for c in l:
+                v.pose(c[0], y, c[1], "d:bois_palmier_dalle[type=top]")
+            for c, h in ((ca, p), (cb, q)):
+                v.vide(c[0], h.toit + 1, c[1], c[0], h.toit + 3, c[1])
+            self.ponts.append(m)
+        # de la ruelle au toit : une échelle droite sur un mur plein
+        faits = []
+        murs = []
+        for j in range(self.H):
+            for i in range(self.W):
+                x, z = self.x0 + i, self.z0 + j
+                if self.ruelle(x, z) and self.car(x, z) != "=":
+                    for s, (dx, dz) in VEC.items():
+                        h = self.maison_en(x - dx, z - dz)
+                        if h is not None and h.toit <= 8 and self.libre_toit(h, x - 2 * dx, z - 2 * dz):
+                            murs.append((x, z, s))
+        self.alea.shuffle(murs)
+        for x, z, s in murs:
+            x, z, s = int(x), int(z), str(s)
+            dx, dz = VEC[s]
+            h = self.maison_en(x - dx, z - dz)
+            if len(faits) >= echelles or any(abs(x - a) + abs(z - b) < 20 for a, b in faits):
+                continue
+            if all(plein(x - dx, k, z - dz) for k in range(1, h.toit + 1)) and all(v.libre(x, k, z) for k in range(1, h.toit + 3)) and self.ruelle(x + dx, z + dz):
+                for k in range(1, h.toit + 1):
+                    v.pose(x, k, z, "ladder[facing=%s]" % s)
+                v.vide(x - dx, h.toit + 1, z - dz, x - dx, h.toit + 3, z - dz)
+                faits.append((x, z))
+        self.echelles = faits
+        return len(self.ponts)
+
     # ---- vie de la rue
     def rue(self, densite=1.0):
         v, a = self.v, self.alea
@@ -713,6 +785,27 @@ class Ilot:
                 v.conteneur(x, 1, z, ("t1_sacs_poubelle", "t1_cagettes_marche", "t1_cartons_ecrases", "t1_poubelle_metal", "t2_caisses_pommes", "t1_grand_cabas")[int(a.integers(6))], f)
                 n["loot"] += 1
                 pris.append((x, z, "c"))
+        # auvents de toile au-dessus de quelques portes, un étal dessous quand la rue est assez large
+        couleurs = ["rouge", "safran", "bleue"]
+        for k, h in enumerate(sorted(self.maisons.values(), key=lambda h: (getattr(h, "genre", "") not in ("boutique", "atelier"), h.x0, h.z0))):
+            for x, z, s in getattr(h, "rues", ())[:1]:
+                dx, dz = VEC[s]
+                rx, rz = VEC[DROITE[s]]
+                l = [(x + dx + rx * q, z + dz + rz * q) for q in (-1, 0, 1, 2)]
+                l = [p for p in l if v.dedans(p[0], 3, p[1]) and self.ruelle(*p) and v.libre(p[0], 3, p[1]) and v.libre(p[0], 2, p[1]) and B.famille(v.lire(p[0] - dx, 3, p[1] - dz))[1]]
+                if n["auvent"] >= maxi["auvent"] or len(l) < 3 or not self.ruelle(x + 2 * dx, z + 2 * dz):
+                    continue
+                for p in l:
+                    v.meuble(p[0], 3, p[1], "auvent_toile_" + couleurs[k % 3], s)
+                n["auvent"] += 1
+        # quelques climatiseurs aux étages
+        faits = 0
+        for x, z, f in murs[1::7]:
+            x, z, f = int(x), int(z), str(f)
+            bx, bz = VEC[OPP[f]]
+            if faits < 3 and all(v.libre(x, y, z) for y in (5, 6, 7)) and B.famille(v.lire(x + bx, 6, z + bz))[1] and self.car(x, z) != "=":
+                v.meuble(x, 6, z, "climatiseur", f)
+                faits += 1
         # voiles tendus au-dessus des ruelles, entre deux murs
         faits = 0
         for x, z, f in murs[::3]:

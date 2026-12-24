@@ -111,15 +111,38 @@ def prison_refectoire(v, alea, o):
         garde(v, 25, 2 + n, 10 - n, "o")
     for x in (22, 23, 24):
         garde(v, x, 6, 5, "s")
-    # ------------------------------------------------------------------ tables scellées, deux renversées, file du passe-plat
-    for i, x in enumerate((4, 9, 15, 20)):
-        for j, z in enumerate((9, 14, 19, 23)):
-            if (i, j) in ((1, 1), (3, 2)) or z == 23 and i in (1, 2):
+    # ------------------------------------------------------------------ sept longues tables fixes et leurs bancs ; une huitième éventrée ; la barricade contre la porte de la cour
+    ce, cd = "d:carlingue_grise_escalier", "d:carlingue_grise_dalle"
+
+    def table(x0, z, n, casse=()):
+        for i in range(n):
+            x = x0 + i
+            if i in casse:
                 continue
-            v.meuble(x, 1, z, "table_scellee", "south")
+            v.pose(x, 1, z, st(ce, "o", "top") if i == 0 else st(ce, "e", "top") if i == n - 1 else cd + "[type=top]")
+            for dz in (-1, 1):
+                v.pose(x, 1, z + dz, "spruce_slab[type=bottom]")
+    for x0 in (3, 14):
+        for z in (8, 12, 16, 20):
+            if (x0, z) == (14, 16):
+                table(x0, z, 8, casse=(3, 4, 5))
+            else:
+                table(x0, z, 8)
+    v.pose(17, 1, 16, "d:gravats[taille=petit]"); v.pose(19, 1, 16, "d:gravats[taille=petit]")
+    for x, z in ((17, 15), (18, 15), (18, 16), (17, 17), (18, 14), (19, 17)):                                             # un feu a pris ici
+        v.pose(x, 0, z, "smooth_red_sandstone")
     meubler(v, 0, 1, 0, """
-        9 13 e table_renversee ; 11 15 s chaise_bois_renversee ; 20 19 s table_renversee ; 25 13 o d:barriere_file_attente ; 25 15 o d:barriere_file_attente ; 25 17 o d:barriere_file_attente ; 2 4 s t3_casier_police ; 3 23 e t1_poubelle_metal ; 2 23 e d:chariot_repas
-        13 17 s papiers_au_sol ; 17 12 s t3_boucliers ; 6 12 s t1_sacs_poubelle ; 2 20 e telephone_mural 1 ; 23 23 n t3_sac_secours ; 2 9 e fontaine_eau ; 18 22 s matelas_brule ; 11 20 e d:tache_sang""")
+        10 23 s table_renversee ; 14 23 s table_renversee ; 11 22 s d:barricade ; 14 22 s chaise_bois_renversee ; 9 24 s d:barricade ; 15 24 s t1_fut_brule ; 8 24 s matelas_brule
+        25 13 o d:barriere_file_attente ; 25 15 o d:barriere_file_attente ; 25 17 o d:barriere_file_attente ; 2 6 e t3_casier_police ; 2 23 e t1_poubelle_metal ; 3 24 n d:chariot_repas ; 4 24 n d:chariot_repas
+        12 14 s papiers_au_sol ; 23 9 s t3_boucliers ; 11 10 s t1_sacs_poubelle ; 2 20 e telephone_mural 1 ; 24 23 n t3_sac_secours ; 2 9 e fontaine_eau ; 21 23 s t3_loot_prison_2 ; 12 18 e d:tache_sang ; 23 22 e t3_loot_police_3
+        5 8 s nourriture1_loot_nourriture_10 1 ; 8 16 s nourriture2_loot_nourriture_4 1 ; 16 12 s nourriture1_loot_nourriture_10 1""")
+    for x in (5, 12, 19, 24):                                            # grosses lampes d'atelier au bout de leur chaîne
+        for z in (10, 18):
+            if (x, z) in ((19, 18),):
+                continue
+            v.boite(x, 6, z, x, 7, z, "chain[axis=y]") if v.lire(x, 8, z) <= 1 else v.boite(x, 6, z, x, 7, z, "chain[axis=y]")
+            v.pose(x, 8, z, "chain[axis=y]") if v.lire(x, 8, z) <= 1 else None
+            v.pose(x, 5, z, "d:lampe_suspendue[taille=grand]")
     meubler(v, 27, 1, 5, """
         1 1 s cuisine_plaques ; 2 1 s cuisine_plaques ; 3 1 s cuisine_plaques ; 4 1 s cuisine_plaques ; 1-4 1 s cuisine_hotte 1 ; 5 1 s cuisine_meuble_bas ; 6 1 s cuisine_evier ; 7 1 s cuisine_evier ; 8 1 s nourriture2_cuisine_meuble_casse
         4 5 . =d:table_metal ; 5 5 . =d:table_metal ; 6 5 . =d:table_metal ; 4 8 e cuve_inox ; 7 8 e cuve_inox ; 1 14 e nourriture3_refrigerateur_ouvert ; 1 16 e nourriture4_loot_nourriture_3 ; 9 9 o t1_poubelle_cuisine ; 8 17 n machine_a_laver ; 6 17 n t2_congelateur_coffre ; 3 17 n cuisine_meuble_bas ; 9 6 o d:extincteur_mural ; 5 11 s d:rayonnage_renverse
@@ -128,8 +151,7 @@ def prison_refectoire(v, alea, o):
     v.boite(29, 5, 6, 31, 12, 7, 0); v.boite(30, 5, 6, 30, 12, 6, "d:gaine_calorifugee"); v.pose(30, 5, 6, "d:gaine_calorifugee")
     engin(v, 34, 7, 9, "grand_groupe_ventilation", "s"); v.pose(38, 7, 12, "d:groupe_ventilation"); engin(v, 12, 11, 12, "grand_groupe_ventilation", "s")
     neons(v, [(4, 11), (11, 11), (17, 17), (24, 17), (5, 21), (31, 11), (36, 8), (35, 17), (31, 19), (39, 19), (39, 7)])
-    # sous la coursive : cage du gardien
-    v.boite(9, 1, 6, 13, 3, 6, BAR) if False else None
+    eclairer(v, "d:neon_plafonnier", 6, hauteur=9)
 
 
 @batiment("prison_ateliers", "militaire", (45, 18, 29), niveau=3, zones=("prison",), cave=4, unique=True, variantes=1,
@@ -186,9 +208,15 @@ def prison_ateliers(v, alea, o):
         33 13 s t4_etabli_outils ; 36 13 s etabli_outils ; 40 13 s t3_etabli_outils ; 39 17 s =anvil ; 33 17 s pompe_industrielle ; 36 17 s moteur_diesel ; 40 21 o t3_extincteur_chariot ; 34 23 n t4_futs ; 37 23 n t3_jerricans_essence ; 40 24 n t2_servante ; 32 21 s touret_cable
         21 13 s convoyeur ; 21 14 s convoyeur ; 21 15 s convoyeur ; 21 16 s convoyeur ; 21 17 s convoyeur ; 19 15 s t2_cartons ; 23 16 s t1_palette_cartons ; 21 21 s chariot_elevateur ; 25 14 s papiers_au_sol""")
     neons(v, [(6, 6)])
+    for x in (5, 12, 19, 26, 33, 40):                                    # lampes d'atelier pendues aux poutres
+        for z in (14, 22) if x < 30 else (7, 14):
+            y = next((k for k in range(5, 13) if v.lire(x, k, z) > 1), 0)
+            if y > 6 and v.lire(x, 5, z) == 1:
+                v.boite(x, 6, z, x, y - 1, z, "chain[axis=y]"); v.pose(x, 5, z, "d:lampe_suspendue[taille=grand]")
     import _degats as G
     G.toit_effondre(v, 32, 19, 42, 24, vers="south", matiere="d:tole_grise")
     hors_circulation(v, X0, 5, Z0, X1, 16, Z1)
+    eclairer(v, "d:neon_plafonnier", 5, hauteur=12)
 
 
 @batiment("prison_infirmerie", "militaire", (37, 17, 29), niveau=4, zones=("prison",), cave=4, unique=True, variantes=1,
@@ -255,6 +283,7 @@ def infirmerie_suite(v, alea, B0):
         1 19 e casier_militaire ; 1 20 e t3_casier_police ; 11 21 n telephone_mural 1 ; 11 18 o t1_distributeur_snacks ; 9 21 n banc_eglise ; 6 19 s papiers_au_sol""".replace("7 1 s d:lampe_suspendue 3 ;", "").replace("7 1 s lit_hopital ; ", "7 2 s lit_hopital ; ").replace("12 9 s lit_hopital", "12 10 s lit_hopital").replace("12 10 s d:tableau_compteur_jours 1", "15 9 s d:tableau_compteur_jours 1").replace("27 10 n soins5_etagere_medicale_tombee", "26 10 s soins5_etagere_medicale_tombee").replace("25 10 s papiers_au_sol", "22 10 s papiers_au_sol"))
     neons(v, [(5, 6), (12, 6), (22, 7), (30, 7), (8, 10), (15, 13), (26, 13), (8, 17), (8, 23)])
     hors_circulation(v, 1, 5, 2, 35, 12, 26)
+    eclairer(v, "d:neon_plafonnier", 6)
 
 
 @batiment("prison_chapelle", "militaire", (17, 28, 31), niveau=3, zones=("prison",), cave=4, unique=True, variantes=1,
@@ -273,8 +302,13 @@ def prison_chapelle(v, alea, o):
     # façade sud : portail en ogive, rosace, clocheton
     v.vide(7, 1, Z1, 9, 3, Z1); v.pose(8, 4, Z1, "glass_pane"); v.pose(7, 3, Z1, st("stone_brick_stairs", "o", "top")); v.pose(9, 3, Z1, st("stone_brick_stairs", "e", "top"))
     v.porte(8, 1, Z1, "dark_oak_door", "south", ouverte=True); v.pose(7, 1, Z1, PIERRE); v.pose(7, 2, Z1, PIERRE); v.pose(9, 1, Z1, PIERRE); v.pose(9, 2, Z1, PIERRE); v.pose(8, 3, Z1, "glass_pane")
-    for a, b in ((8, 8), (7, 9), (8, 9), (9, 9), (8, 10)):
-        v.pose(a, b, Z1, "red_stained_glass_pane" if (a, b) != (8, 9) else "yellow_stained_glass_pane")
+    for a in (7, 8, 9):                                                  # rosace : bleu aux coins, jaune en rayons
+        for b in (8, 9, 10):
+            v.pose(a, b, Z1, "light_blue_stained_glass_pane" if a != 8 and b != 9 else "yellow_stained_glass_pane")
+    for a in (6, 10):                                                    # portail en avancée : piédroits, arc, larmier
+        v.boite(a, 0, Z1 + 1, a, 3, Z1 + 1, PIERRE)
+    v.pose(6, 4, Z1 + 1, st("stone_brick_stairs", "e")); v.pose(10, 4, Z1 + 1, st("stone_brick_stairs", "o")); v.boite(7, 4, Z1 + 1, 9, 4, Z1 + 1, PIERRE); v.pose(7, 3, Z1 + 1, st("stone_brick_stairs", "o", "top")); v.pose(9, 3, Z1 + 1, st("stone_brick_stairs", "e", "top"))
+    v.boite(7, 5, Z1 + 1, 9, 5, Z1 + 1, "stone_brick_slab[type=bottom]")
     v.boite(6, 0, Z1 + 1, 10, 0, Z1 + 3, LISSE); v.entree(8, Z1 + 5, "south")
     for y in range(14, 20):
         v.murs(7, y, Z1 - 4, 9, y, Z1 - 2, PIERRE) if y < 15 or y == 19 else None
@@ -296,7 +330,10 @@ def prison_chapelle(v, alea, o):
         12 4 s t3_etagere_vetements ; 3 4 e t4_cantine ; 3 6 e t4_sac_a_dos ; 7 4 s t3_valise_arme ; 9 4 s bibliotheque ; 10 7 n t4_caisse_munitions_bois ; 6 7 n chaise_bois_renversee""".replace("10 18 s d:gravats ;", "").replace("3 23 e d:siege_gare ;", ""))
     import _degats as G
     G.trou_toit(v, 9, 14, rayon=3, matiere="cobbled_deepslate")
-    v.pose(8, 6, 6, "d:lampe_urgence") if False else v.pose(8, 4, 5, "c:ampoule_fil") if v.lire(8, 5, 5) > 1 else None
+    for z in (6, 12, 17, 22):                                            # quatre lampes au bout de leur chaîne, une a disparu avec le toit
+        y = next((k for k in range(6, 20) if v.lire(8, k, z) > 1), 0)
+        if y > 7:
+            v.boite(8, 7, z, 8, y - 1, z, "chain[axis=y]"); v.pose(8, 6, z, "d:lampe_suspendue[taille=moyen]")
     hors_circulation(v, X0, 6, Z0, X1, 22, Z1)
 
 
@@ -339,8 +376,14 @@ def prison_blanchisserie(v, alea, o):
         13 1 s machine_a_laver ; 14 1 s t1_machine_a_laver ; 15 1 s machine_a_laver ; 16 1 s machine_a_laver ; 17 1 s t1_machine_a_laver ; 18 1 s machine_a_laver ; 20 1 s t2_etagere_vetements ; 22 1 s etagere_vetements ; 24 1 s t3_etagere_vetements_penchee
         16 6 s table_cuisine ; 18 6 s table_cuisine ; 16 9 s t1_panier_linge ; 21 6 s t1_panier_linge ; 23 6 s t2_etagere_vetements_tombee ; 15 12 s portant_vetements ; 18 12 s portant_vetements ; 22 12 s t2_etagere_vetements ; 14 15 n t1_chariot_menage ; 20 16 n t3_etagere_vetements ; 24 15 n t2_bac_rangement ; 17 15 s cartons_eventres""")
     # chaufferie : deux chaudières, charbon, cheminée
-    for z in (9, 14):
-        v.boite(32, 1, z, 34, 3, z + 2, "d:carlingue_grise"); v.pose(31, 1, z + 1, "smoker[facing=west]") if False else v.pose(31, 2, z + 1, "d:vanne_volant[facing=west]"); v.pose(33, 4, z + 1, "d:gros_tuyau_gris"); v.pose(33, 5, z + 1, "d:gros_tuyau_gris")
+    ce = "d:carlingue_grise_escalier"
+    for z in (9, 14):                                                    # deux chaudières couchées : corps riveté aux angles arrondis, porte de foyer, cadrans, volant, départ de vapeur
+        v.boite(32, 1, z, 34, 3, z + 2, "d:carlingue_grise")
+        for x in (32, 33, 34):
+            v.pose(x, 3, z, st(ce, "s")); v.pose(x, 3, z + 2, st(ce, "n")); v.pose(x, 1, z, st(ce, "s", "top")); v.pose(x, 1, z + 2, st(ce, "n", "top"))
+        v.pose(32, 2, z, "d:panneau_carlingue_brule"); v.pose(32, 2, z + 2, "d:panneau_carlingue_brule"); v.pose(32, 1, z + 1, "d:panneau_carlingue_brule"); v.pose(32, 2, z + 1, "d:panneau_cadrans" if "heraliz_decors:panneau_cadrans" in B.DEFS and B.DEFS["heraliz_decors:panneau_cadrans"]["plein"] else "d:carlingue_grise")
+        v.pose(31, 2, z + 1, "d:vanne_volant[facing=west]") if "panneau_cadrans" not in v.nom_de(32, 2, z + 1) else None
+        v.pose(33, 4, z + 1, "d:gros_tuyau_gris"); v.pose(33, 5, z + 1, "d:gros_tuyau_gris")
     for z in range(10, 16):
         v.pose(33, 6, z, "d:gros_tuyau_gris")
     for x, z in ((34, 18), (35, 18), (35, 17), (34, 19), (35, 19)):
@@ -368,3 +411,4 @@ def prison_blanchisserie(v, alea, o):
     v.pose(18, 8, 8, "d:groupe_ventilation"); engin(v, 22, 8, 10, "grand_groupe_ventilation", "s")
     neons(v, [(8, 6), (8, 15), (18, 7), (25, 7), (18, 16), (32, 17)])
     hors_circulation(v, 30, 4, 7, 35, 7, 19)
+    eclairer(v, "d:neon_plafonnier", 6, hauteur=8)

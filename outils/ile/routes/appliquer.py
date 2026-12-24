@@ -69,6 +69,15 @@ def peindre(v,bio):
     o[o==HERBE_ICI]=0
     return k,i,o
 def surface(T): return T['h'].astype(np.float32)+1+T['n'].astype(np.float32)/8
+def pont_droit(v,X,c,o,nom):
+    """Rue ou sentier d'une équipe de ville qui passe l'eau : le pont est remis droit, dans l'axe, et la rue tourne avant et après. Rend la ligne corrigée."""
+    e=v.eau_sous(X)>-90
+    if not e.any(): return X
+    import droit as DR
+    g=GENRES[c]; ch=float(o.get('ch',g['ch'])); grand=c in('avenue','rue','nationale','departementale'); l=[]
+    Y,p=DR.redresser(X,ch,min(float(o.get('R',g['R'])),24.),v.G,v.GE,v.gx,v.gz,portee=42 if grand else 16,decal=10 if grand else 6,rive=5. if grand else 2.5,raide=9. if grand else 5.,dit=l.append)
+    if l: print('[routes] %s : pont resté en biais (%s)'%(nom,'; '.join(l)))
+    return Y
 def chantier(T,reseaux,fen=None):
     """Toutes les voies, calculées (emprise, hauteurs, talus) mais pas encore posées."""
     sol=surface(T); eau=np.where(T['eau']>T['h'],T['eau']+.9,-99.).astype(np.float32); g=reseaux.get('general') or {}; rail=Voie.lire(g['rail'],g.get('gares',())) if g.get('rail') else None
@@ -86,8 +95,10 @@ def chantier(T,reseaux,fen=None):
             else:
                 o={k:q[k] for k in('ch','tr','mat','pente','pont') if k in q}; c=c if c in GENRES else 'rue'; P=np.asarray(P,float)
                 if len(P)<2: continue
-                fin=np.median(np.hypot(*np.diff(P,axis=0).T))<=2.6
-                v.route(nom,c,None if fin else P,q.get('ferme',False),reechantillonner(P,.5) if fin else None,**o)
+                fin=np.median(np.hypot(*np.diff(P,axis=0).T))<=2.6; ferme=q.get('ferme',False); X=reechantillonner(P,.5) if fin else ligne_ville(P,o.get('R',GENRES[c]['R']),.5,ferme)
+                if X is None or len(X)<4: continue
+                if not ferme: X=pont_droit(v,X,c,o,nom)
+                v.route(nom,c,None,ferme,X,**o)
         except Exception as e: print('[routes] rue %s (%s) sautée : %s: %s'%(nom,q.get('ville'),type(e).__name__,e))
     with warnings.catch_warnings(): warnings.simplefilter('ignore'); v.calculer()
     if rail is not None:                                                  # passages à niveau dans le tracé du train

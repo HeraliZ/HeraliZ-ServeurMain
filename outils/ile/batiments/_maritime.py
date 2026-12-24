@@ -499,3 +499,18 @@ def mouiller(v, eau):
     for q in vu:
         A[q] = ok[int(A[q])]
     return len(vu)
+
+
+def abimer(v, o, trou=None, mur=None, face="north"):
+    """Option commune des bâtiments du port, o["degats"] : 1 lierre, 2 toit crevé en plus, 3 mur ouvert en plus. trou = (x, z, rayon) ; mur = (x, y, z, côté, largeur, hauteur)."""
+    k = int(o.get("degats", 0) or 0)
+    if k <= 0:
+        return
+    from _degats import lierre, mur_ouvert, trou_toit, verdure
+    if k >= 2 and trou:
+        trou_toit(v, trou[0], trou[1], rayon=trou[2], vegetal=0.3)
+    if k >= 3 and mur:
+        mur_ouvert(v, *mur[:4], largeur=mur[4], hauteur=mur[5], vegetal=0.3)
+    lierre(v, face, densite=0.25 + 0.1 * k)
+    if k >= 2:
+        verdure(v, 1, 0, 1, v.l - 2, 6, v.p - 2, densite=0.2)

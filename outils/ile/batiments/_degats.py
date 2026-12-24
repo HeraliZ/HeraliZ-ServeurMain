@@ -1058,6 +1058,18 @@ def arbre_couche(v, depart, arrivee, diametre=3, essence="chene", cime=0.62, rac
                 v.pose(x, y, z, "moss_carpet")
     if lianes:
         A.lianes(lianes)
+    if feuillage > 0 and larg_ >= 3:                                 # rejets : de jeunes arbres ont poussé sur le tronc, au bord, sans jamais prendre le passage
+        cote_ = 1
+        i = 4 + int(a.integers(3))
+        while i < len(ligne) - 3:
+            x, y, z = ligne[i]
+            m = larg_ - larg_ // 2 - 1 if cote_ > 0 else -(larg_ // 2)
+            c = (x, y, z + m) if lo else (x + m, y, z)
+            if all(v.dedans(c[0], c[1] + k, c[2]) and v.lire(c[0], c[1] + k, c[2]) < 2 for k in range(7)) and petit_arbre(v, *c, a, ("chene", "bouleau", "arbuste"), 9):
+                cote_ = -cote_
+                i += 7 + int(a.integers(4))
+            else:
+                i += 1
     return ligne
 
 

@@ -307,7 +307,7 @@ def petit_routier(v, alea, o):
     fondations(v, "stone_bricks")
 
 
-@batiment("petit_aire_repos", "petit", (25, 12, 19), niveau=1, zones=R_, cave=2, note="aire de repos : bloc sanitaire, tables sous les arbres, plan de l'île arraché")
+@batiment("petit_aire_repos", "petit", (25, 14, 19), niveau=1, zones=R_, cave=2, note="aire de repos : bloc sanitaire, tables sous les arbres, plan de l'île arraché")
 def petit_aire_repos(v, alea, o):
     # sanitaires : petit pavillon de brique, toit sombre
     mur = choix(v, o, "mur", ["red_terracotta", "white_terracotta", "granite"])
@@ -324,7 +324,7 @@ def petit_aire_repos(v, alea, o):
         v.boite(x, 1, z, x + 1, 1, z, "d:table_rustique")
         for i in (0, 1):
             v.pose(x + i, 1, z - 1, st("spruce_stairs", "north")) ; v.pose(x + i, 1, z + 1, st("spruce_stairs", "south"))
-    chene(v, 18, 3, 6, 3.0); bouleau(v, 22, 6, 8, 2.1); chene(v, 12, 13, 5, 2.6)
+    chene(v, 18, 4, 13, 1, .85); bouleau(v, 22, 8, 10, 1, .85); chene(v, 12, 13, 8, 1, .85)
     v.conteneur(17, 1, 8, "t1_corbeille_rue", "south"); v.conteneur(14, 1, 7, "t1_sacs_courses", "south"); v.conteneur(21, 1, 11, "t2_glaciere", "south")
     v.boite(8, 1, 12, 8, 2, 12, "spruce_fence"); v.boite(10, 1, 12, 10, 2, 12, "spruce_fence"); v.pose(9, 2, 12, "spruce_planks"); v.pose(9, 2, 13, "d:carte_murale_tactique[facing=south]") if False else v.meuble(9, 2, 13, "tableau_liege", "south")
     # places de stationnement
@@ -444,6 +444,7 @@ def petit_garde_barriere(v, alea, o):
 
 @batiment("petit_tunnel", "petit", (25, 15, 25), niveau=2, zones=R_, cave=3, note="tunnel routier effondré : voitures prises au piège, campement près de l'entrée")
 def petit_tunnel(v, alea, o):
+    v.notes["sol"] = "enterre"                                             # la galerie entre dans le vrai versant ; le rocher du modèle ne sert qu'à combler
     n, m2, mo = champ(v, ech=5, octaves=3), champ(v, ech=3), champ(v, ech=3)
     cx = 12
     for z in range(v.p):                                                   # le massif : plein nord, falaise au sud
@@ -493,6 +494,13 @@ def petit_tunnel(v, alea, o):
     v.conteneur(12, 1, 11, "t1_valise_ouverte", "south") if v.libre(12, 1, 11) else None; v.conteneur(16, 1, 17, "t2_materiel_camping", "west"); v.conteneur(12, 1, 16, "t1_sacs_courses", "south"); v.pose(15, 1, 19, "d:barrage_routier[facing=south]"); v.pose(10, 1, 20, "d:barrage_routier[facing=south]")
     _tache_sang(v, 12, 13); _tache_sang(v, 12, 14, "trainee", "north")
     surprise(v, o, [(8, 1, 10, "t3_malle_pompier", "south"), (16, 1, 10, "t4_caisse_genie", "south"), (12, 1, 10, "t3_sac_secours", "south"), (16, 1, 9, "t3_malle_pompier", "south")], 1, .8)
+    v.boite(cx - 5, -3, 19, cx + 5, -1, 24, "dirt")
+    for z in range(19, 25):                                                # la tranchée d'accès, talus en gradins sur les côtés
+        for x in range(cx - 7, cx + 8):
+            a = abs(x - cx)
+            for y in range(1 if a < 6 else 2 if a < 7 else 3, 9):
+                if v.lire(x, y, z) == 0:
+                    v.pose(x, y, z, "air")
     for x in range(cx - 4, cx + 5):
         for z in range(19, 25):
             v.pose(x, 0, z, "black_wool" if abs(x - cx) < 4 else "gravel")
@@ -519,17 +527,18 @@ def _sillon(v, x0, x1, cz, pente=.0, large=2.4, graine=None):
                     v.pose(x, 1, z, "d:couche_terre[niveau=%d]" % (2 + int(4 * v.alea.random())))
 
 
-def _tronc_brise(v, x, z, h, l, f, e="spruce_wood", feuille="spruce_leaves"):
-    """Arbre cassé net à h blocs, le haut couché vers f sur l blocs, encore feuillu au bout."""
+def _tronc_brise(v, x, z, h, l, f, e="spruce_wood"):
+    """Arbre cassé net à h blocs, le haut couché vers f sur l blocs."""
     dx, dz = VEC[f]
     v.boite(x, 1, z, x, h, z, e)
     for i in range(1, l + 1):
         X, Z = x + dx * (i + 1), z + dz * (i + 1)
         if v.dedans(X, 1, Z) and v.lire(X, 1, Z) in (0, 1):
             v.pose(X, 1, Z, avec(e, axis="x" if dx else "z"))
-    X, Z = x + dx * l, z + dz * l
-    from _petits import _boule
-    _boule(v, X, 1.6, Z, 1.9, feuille + FEUILLE, .8, .8)
+    X, Z = x + dx * (l + 1), z + dz * (l + 1)                              # au bout : branches cassées
+    for a, b in ((dz, dx), (-dz, -dx)):
+        if v.dedans(X + a, 1, Z + b) and v.lire(X + a, 1, Z + b) in (0, 1):
+            v.pose(X + a, 1, Z + b, ECORCE["oak"] if "oak" in e else ECORCE["spruce"])
 
 
 @batiment("petit_helicoptere", "petit", (25, 9, 19), niveau=4, zones=("pre", "montagne", "foret"), cave=3, note="hélicoptère militaire écrasé au bout de son sillon, arbres fauchés, caisses éparpillées")
@@ -540,7 +549,7 @@ def petit_helicoptere(v, alea, o):
     v.conteneur(6, 1, 15, "t4_caisses_militaires_renversees", "south"); v.conteneur(12, 1, 3, "t4_caisse_radio", "south"); v.conteneur(3, 1, 4, "t4_sac_infirmier", "south"); v.conteneur(14, 1, 15, "t4_paquetage", "north")
     v.pose(9, 1, 15, "d:sac_mortuaire[facing=east]"); _tache_sang(v, 8, 14); _tache_sang(v, 10, 14, "trainee", "east")
     surprise(v, o, [(15, 1, 4, "t5_sac_parachute", "south"), (17, 1, 16, "t5_caisse_optiques", "north"), (2, 1, 15, "t6_boite_noire", "north"), (11, 1, 16, "t5_casier_militaire_tombe", "north")], 1, .8)
-    _tronc_brise(v, 19, 3, 3, 4, "west"); _tronc_brise(v, 21, 15, 2, 4, "west", "oak_wood", "oak_leaves")
+    _tronc_brise(v, 19, 3, 3, 4, "west"); _tronc_brise(v, 21, 15, 2, 4, "west", "oak_wood")
     v.entree(12, 18); herbes(v, 12, ("grass", "fern", "dead_bush"))
 
 
@@ -548,12 +557,12 @@ def petit_helicoptere(v, alea, o):
 def petit_avion_leger(v, alea, o):
     poser_grand(v, 4, 1, 5, "avion_leger_epave", "west")
     _sillon(v, 13, 25, 9, -.04, 1.9)
-    e, f = choix(v, o, "arbres", [("spruce_wood", "spruce_leaves"), ("oak_wood", "oak_leaves")])
+    e = choix(v, o, "arbres", ["spruce_wood", "oak_wood"])
     v.conteneur(3, 1, 13, "t2_valise", "north"); v.conteneur(14, 1, 5, "t1_valise_ouverte", "south"); v.conteneur(6, 1, 15, "t2_sac_randonnee", "north"); v.conteneur(12, 1, 14, "t1_sac_a_main", "north")
     _tache_sang(v, 2, 9); _tache_sang(v, 1, 10, "trainee", "south"); _tache_sang(v, 1, 12, "gouttes"); v.meuble(15, 1, 13, "papiers_au_sol", "south")
     feu(v, 9, 15) if chance(v, None, "", .5) else None
     surprise(v, o, [(2, 1, 6, "t3_sac_secours", "south"), (17, 1, 14, "t5_sac_parachute", "north"), (15, 1, 4, "t3_mallette_radar", "south"), (2, 1, 5, "t4_valise_arme" if False else "t3_valise_arme", "south")], 1, .75)
-    _tronc_brise(v, 20, 4, 4, 5, "west", e, f); _tronc_brise(v, 22, 14, 3, 3, "west", e, f)
+    _tronc_brise(v, 20, 4, 4, 5, "west", e); _tronc_brise(v, 22, 14, 3, 3, "west", e)
     v.entree(11, 18); herbes(v, 12, ("grass", "fern", "grass"))
 
 

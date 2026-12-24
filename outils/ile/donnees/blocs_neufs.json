@@ -510,24 +510,6 @@
 "apercu": "d:couche_terre",
 "note": "couche fine de minecraft:moss_block"
 },
-"heraliz_decors:couche_neige": {
-"p": {
-"niveau": [
-"1",
-"2",
-"3",
-"4",
-"5",
-"6",
-"7",
-"8"
-]
-},
-"plein": false,
-"opaque": false,
-"apercu": "d:couche_terre",
-"note": "couche fine de minecraft:snow_block"
-},
 "heraliz_decors:couche_touffe": {
 "p": {
 "niveau": [
@@ -571,7 +553,8 @@
 "2x1_bas",
 "2x1_haut",
 "plate",
-"droite"
+"droite",
+"croisee"
 ],
 "bout": [
 "non",
@@ -687,7 +670,8 @@
 "2x1_bas",
 "2x1_haut",
 "plate",
-"droite"
+"droite",
+"croisee"
 ],
 "bout": [
 "non",
@@ -803,7 +787,8 @@
 "2x1_bas",
 "2x1_haut",
 "plate",
-"droite"
+"droite",
+"croisee"
 ],
 "bout": [
 "non",
@@ -919,7 +904,8 @@
 "2x1_bas",
 "2x1_haut",
 "plate",
-"droite"
+"droite",
+"croisee"
 ],
 "bout": [
 "non",
@@ -935,6 +921,101 @@
 "plein": false,
 "opaque": false,
 "apercu": "d:beton_banche",
+"note": "barre lisse en pente, monte vers facing"
+},
+"heraliz_decors:poutre_pente_rouge": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"pente": [
+"1x1",
+"1x2_bas",
+"1x2_haut",
+"2x1_bas",
+"2x1_haut",
+"plate",
+"droite",
+"croisee"
+],
+"bout": [
+"non",
+"bas",
+"haut",
+"deux"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "d:treillis_rouge",
+"note": "barre lisse en pente, monte vers facing"
+},
+"heraliz_decors:treillis_pente_rouge": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"pente": [
+"1x1",
+"1x2_bas",
+"1x2_haut",
+"2x1_bas",
+"2x1_haut",
+"plate",
+"droite"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "d:treillis_rouge",
+"note": "treillis d'un bloc de côté, en pente, droit ou debout"
+},
+"heraliz_decors:poutre_pente_blanc": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"pente": [
+"1x1",
+"1x2_bas",
+"1x2_haut",
+"2x1_bas",
+"2x1_haut",
+"plate",
+"droite",
+"croisee"
+],
+"bout": [
+"non",
+"bas",
+"haut",
+"deux"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "d:enduit_blanc",
 "note": "barre lisse en pente, monte vers facing"
 },
 "heraliz_decors:cable_pente": {
@@ -967,6 +1048,13 @@
 "opaque": false,
 "apercu": "minecraft:chain",
 "note": "câble de pont, suspente ; sans collision"
+},
+"heraliz_decors:glacons": {
+"p": {},
+"plein": false,
+"opaque": false,
+"apercu": "minecraft:pointed_dripstone[vertical_direction=down]",
+"note": "trois ou quatre glaçons fins pendus au plafond (à poser sous un bloc) ; sans collision"
 },
 "heraliz_decors:treillis_acier": {
 "p": {},
@@ -1066,6 +1154,30 @@
 "opaque": false,
 "apercu": "d:conduit",
 "note": "gros tuyau gris : même forme et mêmes raccords que d:conduit, section 12 x 12 pixels, bride de 14 au bout"
+},
+"heraliz_decors:garde_corps_gris": {
+"p": {
+"north": [
+"false",
+"true"
+],
+"east": [
+"false",
+"true"
+],
+"south": [
+"false",
+"true"
+],
+"west": [
+"false",
+"true"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "d:garde_corps",
+"note": "garde-corps en métal gris propre, sans rouille (bunkers, tour, base arctique) : même forme et mêmes côtés que d:garde_corps"
 },
 "heraliz_decors:neige_escalier": {
 "p": {

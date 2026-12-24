@@ -28,6 +28,7 @@ def mat_rayon(y, h):
 @batiment("eolienne", "industrie", (51, 66, 21), niveau=3, zones=("ferme_vent",), cave=4, note="éolienne : mât creux (échelle, paliers), nacelle où l'on marche, trois pales ; options angle et casse (pale rompue)")
 def eolienne(v, alea, o):
     cx, cz, H = 25, 10, 40
+    v.notes["sol"] = "pilotis"                                       # le terrain reste tel quel, le massif descend
     socle = rond(cx, cz, 5)
     fond(v, socle, 4, BET, CLAIR)
     for y in range(1, H + 1):

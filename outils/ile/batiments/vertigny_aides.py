@@ -395,6 +395,65 @@ def petit_arbre(v, x, y, z, haut=8, *_, **__):
     return A3.arbre(v, x, y, z, "chene", forme, int(v.alea.integers(4)))
 
 
+def geant(v, x, z, y=0, haut=34, d=4, essence="figuier", percer=False, etages=((0.60, 5, 10, 5), (0.92, 3, 6, 5)), basses=(), contreforts=True, mousse=0.45, lianes=0.10, tour=None, formes=(0, 3, 1)):
+    """Arbre géant debout : pied à contreforts et tronc noueux en blocs d'écorce, branches maîtresses qui montent, et au bout de chacune un grand chêne modelé (_arbres3d) qui la prolonge : un houppier large, ajouré, léger.
+    (x, z) : milieu du tronc, y : dernier bloc plein du sol. etages : (hauteur de départ le long du tronc 0 à 1, nombre, portée, montée) ; basses : branches à part [(angle en degrés 0 est 90 sud, hauteur, portée, montée, forme)].
+    Rend [(x, y, z)] des pieds de houppier."""
+    A = Arbre(v, essence, percer)
+    A.E = dict(A.E, feuilles=())
+    a = v.alea
+    R, H = d / 2.0, haut - 13.0
+    base = np.array((x + .5, y - 1.0, z + .5))
+    mil = np.array((x + .5 + a.uniform(-0.9, 0.9), y + H * 0.45, z + .5 + a.uniform(-0.9, 0.9)))
+    som = np.array((x + .5, y + H, z + .5))
+    A.segment(base, mil, R, R * 0.86, mousse=mousse)
+    A.segment(mil, som, R * 0.86, max(0.8, R * 0.46), mousse=mousse * 0.5)
+    if contreforts:
+        n = 5 + d // 2
+        for k in range(n):
+            t = 2 * math.pi * (k + a.uniform(-0.25, 0.25)) / n
+            l, h = R + a.uniform(2.2, 3.6), a.uniform(3.0, 5.0) + d * 0.6
+            for i in range(int(math.ceil((l - R) * 2)) + 1):
+                rr = R - 0.4 + i * 0.5
+                hh = h * max(0.0, 1 - (rr - R + 0.4) / (l - R + 0.5)) ** 1.7 + 0.6
+                for j in range(-1, int(round(hh)) + 1):
+                    c = (int(math.floor(x + .5 + rr * math.cos(t))), y + j, int(math.floor(z + .5 + rr * math.sin(t))))
+                    A.bois.setdefault(c, avec(A.E["mousse"] if A._bruit(*c) < mousse else A.E["bois"], axis="y"))
+    axe = lambda t: base + (mil - base) * t / 0.45 if t < 0.45 else mil + (som - mil) * (t - 0.45) / 0.55  # noqa: E731
+    pieds = [(som, 0)]
+    q0 = a.uniform(0, 6.28) if tour is None else math.radians(tour)
+
+    def maitresse(c, an, port, mont, r, forme):
+        c1 = c + np.array((math.cos(an) * port * 0.5, mont * 0.22, math.sin(an) * port * 0.5))
+        c2 = c + np.array((math.cos(an + 0.12) * port * 0.88, mont * 0.55, math.sin(an + 0.12) * port * 0.88))
+        c3 = c + np.array((math.cos(an + 0.16) * port, mont, math.sin(an + 0.16) * port))
+        A.segment(c, c1, r, r * 0.8, mousse=mousse * 0.6)
+        A.segment(c1, c2, r * 0.8, r * 0.6)
+        A.segment(c2, c3, r * 0.6, 0.72)
+        g = c1 + np.array((math.cos(an - 0.8) * port * 0.35, mont * 0.4, math.sin(an - 0.8) * port * 0.35))      # une fourche nue, moussue
+        A.brin(c1, g)
+        pieds.append((c3, forme))
+    for e, (t0, nb, port, mont) in enumerate(etages):
+        for k in range(nb):
+            an = q0 + 0.6 * e + 2 * math.pi * (k + a.uniform(-0.14, 0.14)) / nb
+            maitresse(axe(min(0.98, t0 + a.uniform(-0.05, 0.05))), an, port * a.uniform(0.88, 1.12), mont * a.uniform(0.85, 1.2), max(0.9, R * (0.62 - 0.14 * e)), formes[(k + e) % len(formes)])
+    for an, h, port, mont, forme in basses:
+        maitresse(axe(min(0.95, h / H)), math.radians(an), port, mont, max(0.95, R * 0.55), forme)
+    A.poser(par_dessus=percer)
+    out = []
+    for c, forme in sorted(pieds, key=lambda q: -math.hypot(q[0][0] - x, q[0][2] - z)):      # ceux du tour d'abord : leur feuillage reste entier
+        p = tuple(int(math.floor(t)) for t in c)
+        for k in range(3):                                           # le premier cube libre au-dessus du bois
+            if v.dedans(p[0], p[1] + 1 + k, p[2]) and v.lire(p[0], p[1] + 1 + k, p[2]) < 2:
+                if genre(v.lire(p[0], p[1] + k, p[2])) != "plein":
+                    v.pose(p[0], p[1] + k, p[2], avec(A.E["bois"], axis="y"))
+                if A3.arbre(v, p[0], p[1] + 1 + k, p[2], "chene", forme, int(a.integers(4))) or A3.arbre(v, p[0], p[1] + 1 + k, p[2], "chene", 2, int(a.integers(4))):
+                    out.append((p[0], p[1] + 1 + k, p[2]))
+                break
+    A.lianes(lianes)
+    return out
+
+
 def jardiniere(v, cases, y, feuilles="oak", pend=2, terre="rooted_dirt", part=0.8):
     """Bac planté devenu sauvage : terre et feuillage bas ; retombe devant. cases : [(x, z, face vers le vide ou None)]."""
     a = v.alea
@@ -694,7 +753,8 @@ def flottants(v):
     if m[:v.cave + 2].any():
         for x, y, z, _ in v.loot:
             tient[lab[y + v.cave, z, x]] = True
-        s = m & ~tient[lab]
+        arbres = [int(i) for i in np.unique(v.a) if i > 1 and ":arbre_" in B.NOMS[int(i)]]     # un arbre modelé a des cases de feuillage qui ne se touchent pas : on n'y touche pas
+        s = m & ~tient[lab] & ~np.isin(v.a, arbres)
         v.a[s] = 0
         return int(s.sum())
     return 0

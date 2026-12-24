@@ -100,11 +100,11 @@ def silo_hall_assemblage(v, alea, o):
     engin(v, 42, 1, 17, "chariot_elevateur", "south")
     # annexe au sud : magasin de pièces, bureau d'études, vestiaire, entrée du personnel
     plan = colle(["#+++++++++++oo", "#A,.a,.A,.a,..", "#.............", "#.............", "#a,.L,.a,..B..", "#.............", "#..c....T,....", "#.......,,...p", "####==##==####"],
-                 ["+++v++++++++", "+D,.d,..b,.C", "+.n.........", "+...........", "+...........", "+.....q.....", "+.t,.....R,.", "+.n........P", "+##==##==###"],
+                 ["+++v++++++++", "+D,.d,..b,.C", "+.n..n......", "+...........", "+..G,..G,.H.", "+..n..q.n...", "+...........", "+.t,.....R,.", "+.n........P", "+##==##==###"],
                  ["+++o+++++", "+V.V.W.V.", "+........", "+..Q.Q...", "+++o+++o+", "+l..+...+", "+l..+...+", "+..w+w..+", "+##==####"],
                  ["++oo+++#", ".......#", ".......#", ".......#", ".......#", ".......#", "G......#", "......x#", "###11###"])
     etage(v, 0, 4, plan, {"A": "t4_etagere_atelier s", "a": "etagere_atelier s", "L": "t4_etagere_atelier_penchee s", "B": "t5_caisse_optiques s", "c": "cartons_eventres s", "T": "etagere_atelier_tombee s", "p": "t4_bobine_cable w",
-                           "D": "t5_bureau_travail s", "d": "bureau_travail s", "b": "tableau_blanc s 2", "C": "classeur_ouvert s", "n": "chaise_bureau n", "q": "papiers_au_sol s", "t": "bureau_metal s", "R": "bureau_renverse s", "P": "t5_classeur_metal w",
+                           "D": "t5_bureau_travail s", "d": "bureau_travail s", "b": "tableau_blanc s 2", "C": "classeur_ouvert s", "G": "table_navigation s", "H": "bibliotheque s", "n": "chaise_bureau n", "q": "papiers_au_sol s", "t": "bureau_metal s", "R": "bureau_renverse s", "P": "t5_classeur_metal w",
                            "V": "casier_militaire s", "W": "t4_casier_militaire_ouvert s", "Q": "d:banc_parc s", "l": "lavabo_colonne e", "w": "toilettes n", "G": "t4_bureau_militaire e", "x": "t4_sac_a_dos w"},
           X0, Z1, mur=P, cloison=CREPI, sol=LINO, vitre=VITRE_G, porte="b:door_office", portes={"1": "d:porte_douane s"}, bas="d:beton_peint_bleu", hbas=2, lum=0.6, plafond=P,
           sols=[(31, 26, 33, 28, "d:carrelage_blanc"), (35, 26, 37, 28, "d:carrelage_blanc")])
@@ -175,7 +175,7 @@ def silo_ergols(v, alea, o):
     v.boite(27, 0, 13, 28, 0, 23, LINO)
     v.boite(27, 0, 20, 38, 0, 24, LINO)
     v.boite(26, 0, 21, 26, 0, 22, RAYE_S)
-    for x, z, n, f in ((37, 21, "t4_futs", "west"), (35, 23, "t5_reservoir_souple", "north"), (29, 23, "douche_murale", "north"), (12, 22, "d:combinaison_nrbc", "south"), (20, 21, "t5_caisse_nrbc", "west"), (12, 7, "t4_jerricans", "south"), (30, 21, "d:fut_radioactif", "south")):
+    for x, z, n, f in ((37, 21, "t4_futs", "west"), (35, 23, "t5_reservoir_souple", "north"), (12, 22, "d:combinaison_nrbc", "south"), (20, 21, "t5_caisse_nrbc", "west"), (12, 7, "t4_jerricans", "south"), (30, 21, "d:fut_radioactif", "south")):
         if v.libre(x, 1, z):
             coin(v, x, 1, z, n, f)
     v.boite(33, 5, 13, 33, 8, 13, "d:conduit")

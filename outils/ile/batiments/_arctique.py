@@ -586,3 +586,202 @@ COEUR = dict(origine=(-378, -1432), y=65, modules={
     "arctique_vie": (60, 52), "arctique_serre": (16, 57), "arctique_commandement": (35, 18), "arctique_labo": (98, 13), "arctique_dome": (48, -12),
     "arctique_infirmerie": (96, -38), "arctique_generateurs": (127, 53), "arctique_labo_souterrain": (126, 12)})
 PASSERELLES = (45, -8)                                                   # coin du volume des passerelles dans le même repère
+
+
+def parabole(v, s0, azimut, inclinaison, R, creux, plein="d:tole_grise", dalle="d:tole_grise_dalle", dos="d:carlingue_grise", dos_dalle="d:carlingue_grise_dalle", epais=1.5, source=PR, pieds=True):
+    """Parabole lisse : calculée au demi-bloc, donc faite de blocs pleins et de dalles, sans marches d'escalier. s0 : fond de la coupole (x, y, z réels) ; azimut : 0 = est, 90 = sud ;
+    inclinaison : écart à la verticale (moins de 40) ; R : rayon ; creux : profondeur au bord. Deux blocs d'épaisseur au milieu, un demi-bloc au bord. Renvoie le foyer."""
+    from diagonales import poutre
+    a, t = math.radians(azimut), math.radians(inclinaison)
+    ax = np.array([math.sin(t) * math.cos(a), math.cos(t), math.sin(t) * math.sin(a)])
+    e1 = np.array([math.cos(t) * math.cos(a), -math.sin(t), math.cos(t) * math.sin(a)])
+    e2 = np.cross(ax, e1)
+    haut, bas = {}, {}
+    n = int(R * 9)
+    for i in range(-n, n + 1):
+        for j in range(-n, n + 1):
+            u, w = i / 9.0, j / 9.0
+            r = math.hypot(u, w)
+            if r > R:
+                continue
+            q = np.array(s0) + e1 * u + e2 * w + ax * (creux * (r / R) ** 2)
+            d = q - ax * (0.5 + (epais - 0.5) * (1 - (r / R) ** 3))
+            k = (int(math.floor(q[0])), int(math.floor(q[2])))
+            haut[k] = max(haut.get(k, -99.0), q[1])
+            k = (int(math.floor(d[0])), int(math.floor(d[2])))
+            bas[k] = min(bas.get(k, 999.0), d[1])
+    for (x, z), h in haut.items():
+        y1 = int(math.floor(h * 2))                                      # dernière demi-case pleine
+        y0 = min(y1, int(math.ceil(bas.get((x, z), h - 0.5) * 2)))
+        for y in range(y0 // 2, y1 // 2 + 1):
+            lo, hi = y0 <= 2 * y <= y1, y0 <= 2 * y + 1 <= y1
+            dessus = 2 * y + 1 >= y1 - 1
+            if lo and hi:
+                v.pose(x, y, z, plein if dessus else dos)
+            elif lo or hi:
+                v.pose(x, y, z, (dalle if dessus else dos_dalle) + "[type=%s]" % ("bottom" if lo else "top"))
+    f = np.array(s0) + ax * (R * R / (4 * creux)) * 0.9
+    fx, fy, fz = (int(math.floor(q)) for q in f)
+    if source:
+        v.pose(fx, fy, fz, source); v.pose(fx, fy + 1, fz, "d:panneau_polaire_gris_dalle[type=bottom]")
+        for face, (dx, dz) in (("east", (1, 0)), ("west", (-1, 0)), ("south", (0, 1)), ("north", (0, -1))):       # trépied : poutres en pente du fond vers la source
+            g = {"east": "west", "west": "east", "south": "north", "north": "south"}[face]
+            for k in range(1, 9):                                        # de la source vers le bord, en descendant d'un bloc par case
+                x, y, z = fx + dx * k, fy - k + 1, fz + dz * k
+                if not v.dedans(x, y, z) or v.lire(x, y, z) > 1:
+                    if k > 2 and pieds:
+                        poutre(v, x - dx, y + 1, z - dz, g, "1x1", k - 1, "acier", bouts=(True, False))
+                    break
+    return fx, fy, fz
+
+
+def eclaire(lampe="d:neon_plafonnier", mini=6, **k):
+    """À mettre sous @batiment(…) : ajoute les lampes manquantes quand le bâtiment est fini."""
+    from functools import wraps
+
+    def deco(f):
+        @wraps(f)
+        def g(v, alea, o):
+            r = f(v, alea, o)
+            eclairer(v, lampe, mini, **k)
+            return r
+        return g
+    return deco
+
+
+# ------------------------------------------------------------------------------------------------ lumière du vrai jeu (24/12 : les photos étaient bien plus sombres que l'aperçu)
+LUM = {"heraliz_decors:" + a: b for a, b in dict(neon_plafonnier=13, lampadaire_salon=13, pupitre_commande=5, console_radar=7, lanterne_fer=14, projecteur=15, lanterne_orientale=14, lampe_urgence=11,
+                                                 lampe_mineur=15, lampe_suspendue=15, guirlande=11, poele_a_bois_arctique=7, lampe_orientale_sol=14, lustre_oriental=14).items()}
+LUM.update({"heralizcasino:" + a: b for a, b in dict(ampoule_fil=12, neon_plafond=13, lampe_grillagee=13, lustre=15, lampe_banquier=10, applique_laiton=11, neon_mural=11).items()})
+_TRANSPARENT = ("glass", "verriere", "hublot", "treillis", "barreaux", "grillage", "iron_bars")
+
+
+def _tables_lumiere(v):
+    """Pour chaque identifiant du volume : (niveau émis, arrête la lumière, laisse passer le jour sans perte)."""
+    n = int(v.a.max()) + 1
+    em, op, jour = np.zeros(n, np.int16), np.zeros(n, bool), np.ones(n, bool)
+    for i in np.unique(v.a):
+        i = int(i)
+        if i < 2:
+            continue
+        e = NOMS[i]
+        b = e.split("[")[0]
+        c = b.split(":")[1]
+        d = B.DEFS[b]
+        em[i] = 0 if "lit=false" in e else LUM.get(b, d["lum"] if b.startswith("minecraft:") else 0)
+        if any(t in c for t in _TRANSPARENT):
+            jour[i] = c not in ("verriere", "hublot")                    # ces deux-là affaiblissent le jour d'un cran, puis il se perd en descendant
+            continue
+        op[i] = d["plein"] or c.endswith(("_slab", "_dalle", "_stairs", "_escalier", "farmland", "dirt_path"))
+        jour[i] = not op[i]
+    return em, op, jour
+
+
+def _etendre(L, op):
+    """Propage une lumière déjà posée (un cran de perte par bloc), à travers tout ce qui n'arrête pas la lumière."""
+    for _ in range(15):
+        M = L.copy()
+        for ax in range(3):
+            for s in (1, -1):
+                a, b = [slice(None)] * 3, [slice(None)] * 3
+                a[ax], b[ax] = (slice(1, None), slice(None, -1)) if s == 1 else (slice(None, -1), slice(1, None))
+                np.maximum(M[tuple(a)], L[tuple(b)] - 1, out=M[tuple(a)])
+        M[op & (L == 0)] = 0
+        if (M == L).all():
+            break
+        L = M
+    return L
+
+
+def lumiere(v):
+    """(lumière des lampes, lumière du jour à midi) case par case, comme dans le jeu. Sous le sol, une case vide = le terrain."""
+    em, op, jour = _tables_lumiere(v)
+    A = v.a
+    O = op[A]
+    O[:v.cave + 1] |= A[:v.cave + 1] == 0
+    lampes = _etendre(em[A].astype(np.int16), O)
+    J = jour[A] & ~O
+    ciel = np.zeros(A.shape, np.int16)
+    libre = np.ones(A.shape[1:], bool)
+    for y in range(A.shape[0] - 1, -1, -1):
+        libre &= J[y]
+        ciel[y][libre] = 15
+        if y + 1 < A.shape[0]:                                           # verrière : le jour entre avec un cran de moins
+            t = ~libre & ~O[y] & ~jour[A[y]] & (ciel[y + 1] == 15)
+            ciel[y][t] = 14
+    return lampes, _etendre(ciel, O)
+
+
+def eclairer(v, lampe="d:neon_plafonnier", mini=6, boite=None, maxi=40, hauteur=6, verbeux=False):
+    """Ajoute des lampes au plafond tant qu'un endroit où l'on marche, à l'abri, reçoit moins de `mini` des lampes. Une lampe existante compte. `lampe` : bloc de plafond (réglette, cage, ampoule)."""
+    v.controler(False)
+    vu = v.vu
+    H, P, L = v.a.shape
+    niveau = LUM.get(NOMS[ID(lampe)].split("[")[0], 13)
+    ln, ciel = lumiere(v)
+    _, op, _ = _tables_lumiere(v)
+    O = op[v.a]
+    O[:v.cave + 1] |= v.a[:v.cave + 1] == 0
+    air = v.a == 1
+    plafonds = np.zeros_like(air)
+    cube = np.array([i > 1 and B.DEFS[NOMS[i].split("[")[0]]["plein"] for i in range(int(v.a.max()) + 1)])
+    plafonds[:-1] = air[:-1] & cube[v.a[1:]]
+    # yeux : la case au-dessus des pieds
+    yeux = np.zeros_like(vu)
+    yeux[1:] = vu[:-1]
+    abri = np.zeros_like(vu)
+    couvert = np.zeros((P, L), bool)
+    for y in range(H - 1, -1, -1):
+        abri[y] = couvert
+        couvert |= O[y]
+    M = np.zeros_like(vu)
+    if boite:
+        x0, y0, z0, x1, y1, z1 = boite
+        M[y0 + v.cave:y1 + v.cave + 1, z0:z1 + 1, x0:x1 + 1] = True
+    else:
+        M[:] = True
+    noir = yeux & abri & M & (v.a <= 1) & (ln < mini) & (ciel < 11)
+    pose = 0
+    portee = niveau - mini
+    while noir.any() and pose < maxi:
+        q = np.argwhere(noir)
+        y, z, x = q[np.lexsort((q[:, 2], q[:, 1], q[:, 0], ln[tuple(q.T)]))[0]]
+        w = np.s_[max(0, y - 9):y + 10, max(0, z - 12):z + 13, max(0, x - 12):x + 13]
+        o = np.array([w[0].start, w[1].start, w[2].start])
+        s = np.zeros(noir[w].shape, np.int16)
+        s[tuple(np.array([y, z, x]) - o)] = portee + 1
+        D = _etendre(s, O[w])
+        c = np.argwhere(plafonds[w] & (D > 0))
+        c = [k for k in c if any(vu[tuple(k + o + (-h, 0, 0))] for h in range(2, hauteur + 1) if k[0] + o[0] - h >= 0)]
+        if not c:
+            noir[y, z, x] = False
+            continue
+        c.sort(key=lambda k: (abs(int(D[tuple(k)]) - (portee + 1) // 2), int(k[1] * 31 + k[2] * 17) % 7))
+        best, bk = -99, None
+        for k in c[:: max(1, len(c) // 14)][:16]:
+            t = np.zeros_like(s)
+            t[tuple(k)] = niveau
+            g = int((noir[w] & (_etendre(t, O[w]) >= mini)).sum())
+            bord = min(1, sum(bool(O[w][k[0], k[1] + a, k[2] + b2]) for a, b2 in ((1, 0), (-1, 0), (0, 1), (0, -1)) if 0 <= k[1] + a < s.shape[1] and 0 <= k[2] + b2 < s.shape[2]))
+            if g - 2 * bord > best:
+                best, bk = g - 2 * bord, k
+        if best < 0:                                                     # rien à gagner ici (recoin d'une case)
+            noir[y, z, x] = False
+            continue
+        Y, Z, X = (int(a) for a in bk + o)
+        libreX = sum(1 for a in range(-6, 7) if 0 <= X + a < L and not O[Y, Z, X + a])
+        libreZ = sum(1 for a in range(-6, 7) if 0 <= Z + a < P and not O[Y, Z + a, X])
+        if "facing" in B.DEFS[NOMS[ID(lampe)].split("[")[0]]["p"] and "[" not in lampe:
+            v.pose(X, Y - v.cave, Z, "%s[facing=%s]" % (lampe, "south" if libreX >= libreZ else "east"))
+        else:
+            v.pose(X, Y - v.cave, Z, lampe)
+        plafonds[Y, Z, X] = False
+        pose += 1
+        f = np.s_[max(0, Y - 13):Y + 14, max(0, Z - 13):Z + 14, max(0, X - 13):X + 14]
+        t = np.zeros(ln[f].shape, np.int16)
+        t[Y - f[0].start, Z - f[1].start, X - f[2].start] = niveau
+        ln[f] = np.maximum(ln[f], _etendre(t, O[f]))
+        noir &= ln < mini
+    if verbeux:
+        print("  %s : %d lampes ajoutées, %d cases encore sombres" % (v.nom, pose, int((yeux & abri & M & (v.a <= 1) & (ln < mini) & (ciel < 11)).sum())))
+    return pose

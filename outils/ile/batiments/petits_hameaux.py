@@ -185,8 +185,8 @@ def hameau_porte(v, alea, o):
     v.pose(1, 2, 5, 0) if False else None; v.entree(9, 6); v.entree(2, 0, "north", principale=False)
 
 
-@batiment("hameau_maison_brulee", "ruine", (15, 13, 15), niveau=1, zones=H_, cave=3, note="maison incendiée : pignons noircis, charpente calcinée, cheminée debout, cuisine reconnaissable")
-def hameau_maison_brulee(v, alea, o):
+def _brulee(v, alea, o, forme=0):
+    """Maison incendiée. forme 0 : pignons mangés ; 1 : murs entiers, charpente calcinée encore debout ; 2 : rasée, cheminée seule et escalier vers rien ; 3 : grange à poteaux, tôles tombées."""
     m = choix(v, o, "mur", ["d:enduit_gris", "d:pierre_seche", "white_concrete"])
     x0, x1, z0, z1 = 2, 12, 2, 12
     n, t = champ(v, ech=3), champ(v, ech=4)
@@ -197,6 +197,12 @@ def hameau_maison_brulee(v, alea, o):
     def h(x, z):
         c = min(abs(x - x0), abs(x - x1)) + min(abs(z - z0), abs(z - z1))
         p = 3 - abs(z - 7) * .5 if x in (x0, x1) else 0
+        if forme == 1:
+            return int(max(1, min(9, 4 + (5 - abs(z - 7) if x in (x0, x1) else 0) - (2 if t[z, x] < -.45 else 1 if n[z, x] < -.4 else 0))))
+        if forme == 2:
+            return int(max(1, min(3, round(1.2 + .9 * t[z, x] + max(0, 1.2 - c)))))
+        if forme == 3:
+            return 1 if n[z, x] > -.45 else 0
         return int(max(1, min(9, round(3.6 + 1.6 * t[z, x] + max(0, 1.6 - c) + max(0, p) * (1.4 if t[7, x] > -.3 else .3)))))
     for x in range(x0, x1 + 1):
         for z in range(z0, z1 + 1):
@@ -204,27 +210,80 @@ def hameau_maison_brulee(v, alea, o):
                 k = h(x, z)
                 for y in range(1, k + 1):
                     v.pose(x, y, z, "cobbled_deepslate" if k > 1 and (y == k and n[z, x] > -.35 or y == k - 1 and n[z, x] > .25 or y == k - 2 and n[z, x] > .6) else m)
-    v.boite(7, 1, 3, 7, 2, 6, m); v.pose(7, 3, 4, m); v.boite(7, 1, 9, 7, 3, 11, m)
+    if forme < 3:
+        k = 1 if forme == 2 else 2
+        v.boite(7, 1, 3, 7, k, 6, m); v.pose(7, k + 1, 4, m); v.boite(7, 1, 9, 7, k + (forme != 2), 11, m)
     for x, z, dx in ((4, z1, 2), (9, z1, 2), (4, z0, 2), (9, z0, 2)):       # baies noircies
-        for i in range(dx):
+        for i in range(dx if forme < 2 else 0):
             v.vide(x + i, 2, z, x + i, 3, z)
     v.vide(6, 1, z1, 6, 2, z1); v.pose(6, 0, z1, "stone_bricks"); v.vide(x1, 1, 7, x1, 2, 7); v.entree(6, z1 + 1); v.entree(x1 + 1, 7, "east", principale=False)
-    # charpente tombée en travers
-    for i in range(6):
-        v.pose(3 + i, 1 + i // 2, 8, "stripped_dark_oak_log[axis=x]") if v.lire(3 + i, 1 + i // 2, 8) in (0, 1) else None
-    for i in range(5):
-        v.pose(9, 1 + i // 2 + (i > 3), 4 + i, "stripped_dark_oak_log[axis=z]") if v.lire(9, 1 + i // 2 + (i > 3), 4 + i) in (0, 1) else None
-    v.boite(3, 5, 5, 6, 5, 5, "stripped_dark_oak_log[axis=x]") if v.lire(x0, 5, 5) > 1 else None
+    bois = "stripped_dark_oak_log"
+    if forme == 1:                                                         # fermes calcinées, une sur trois tombée
+        for x in (4, 6, 8, 10):
+            tombe = x == (4 if n[7, 4] > n[7, 8] else 8)
+            for i in range(5):
+                if not tombe or i < 2:
+                    v.pose(x, 5 + i, z0 + i, bois + "[axis=z]"); v.pose(x, 5 + i, z1 - i, bois + "[axis=z]") if not (tombe and i) else None
+            v.boite(x, 5, z0 + 1, x, 5, z1 - 1, bois + "[axis=z]") if not tombe else None
+        v.boite(6 if n[7, 4] > n[7, 8] else 3, 10, 7, 11 if n[7, 4] > n[7, 8] else 7, 10, 7, bois + "[axis=x]")
+        for i in range(5):
+            v.pose(3 + i, 1 + i // 2, 9, bois + "[axis=x]") if v.lire(3 + i, 1 + i // 2, 9) in (0, 1) else None
+    elif forme == 2:                                                       # escalier qui ne mène plus nulle part
+        for i in range(4):
+            v.boite(3 + i, 1, 11, 3 + i, max(1, i), 11, "stone_bricks") if i else None
+            v.pose(3 + i, 1 + i, 11, st("stone_brick_stairs", "east"))
+        v.boite(4, 1, 6, 6, 1, 6, bois + "[axis=x]"); v.boite(9, 1, 8, 9, 1, 11, bois + "[axis=z]")
+    elif forme == 3:                                                       # poteaux et sablières, tôles au sol
+        for x in (2, 7, 12):
+            for z in (2, 7, 12):
+                v.boite(x, 1, z, x, 5 if (x + z) % 4 else 3, z, "dark_oak_log")
+            v.boite(x, 6, 2, x, 6, 12, bois + "[axis=z]") if x != 7 else v.boite(x, 6, 7, x, 6, 12, bois + "[axis=z]")
+        v.boite(2, 6, 7, 7, 6, 7, bois + "[axis=x]"); v.boite(2, 6, 12, 12, 6, 12, bois + "[axis=x]")
+        for i in range(5):
+            v.pose(8 + i // 2, 1 + i, 3 + i, bois + "[axis=z]") if v.lire(8 + i // 2, 1 + i, 3 + i) in (0, 1) else None
+        for x, z in ((4, 9), (5, 9), (4, 10), (5, 10), (10, 9), (10, 10), (11, 10), (6, 11)):
+            v.pose(x, 1, z, sl("d:tole_grise_dalle")) if v.lire(x, 1, z) == 1 else None
+    else:
+        for i in range(6):                                                 # charpente tombée en travers
+            v.pose(3 + i, 1 + i // 2, 8, bois + "[axis=x]") if v.lire(3 + i, 1 + i // 2, 8) in (0, 1) else None
+        for i in range(5):
+            v.pose(9, 1 + i // 2 + (i > 3), 4 + i, bois + "[axis=z]") if v.lire(9, 1 + i // 2 + (i > 3), 4 + i) in (0, 1) else None
+        v.boite(3, 5, 5, 6, 5, 5, bois + "[axis=x]") if v.lire(x0, 5, 5) > 1 else None
     combles(v, 5)
     # cheminée et cuisine
-    v.boite(x1, 1, 4, x1, 9, 4, "bricks"); v.pose(x1, 10, 4, "brick_wall")
-    v.conteneur(8, 1, 3, "t1_cuisine_meuble_casse", "south"); v.meuble(9, 1, 3, "cuisine_plaques", "south"); v.conteneur(11, 1, 3, "nourriture1_refrigerateur_tombe", "west") if v.libre(11, 1, 3) and v.libre(12, 1, 3) else None
-    v.conteneur(3, 1, 4, "t1_armoire_renversee", "east") if False else v.conteneur(3, 1, 4, "t1_armoire_renversee", "south"); v.conteneur(11, 1, 10, "t1_cartons_eventres", "west")
+    if forme < 3:
+        v.boite(x1, 1, 4, x1, 9, 4, "bricks"); v.pose(x1, 10, 4, "brick_wall")
+        if forme == 2:
+            v.boite(x1, 1, 3, x1, 4, 5, "bricks"); v.pose(x1, 5, 3, st("brick_stairs", "south")); v.pose(x1, 5, 5, st("brick_stairs", "north"))
+        v.conteneur(8, 1, 3, "t1_cuisine_meuble_casse", "south"); v.meuble(9, 1, 3, "cuisine_plaques", "south"); v.conteneur(11, 1, 3, "nourriture1_refrigerateur_tombe", "west") if v.libre(11, 1, 3) and v.libre(12, 1, 3) else None
+        v.conteneur(3, 1, 4, "t1_armoire_renversee", "south"); v.conteneur(11, 1, 10, "t1_cartons_eventres", "west")
+    else:
+        v.conteneur(4, 1, 4, "t1_etagere_garage_tombee", "south"); v.conteneur(9, 1, 11, "t2_etagere_atelier_penchee", "north"); v.conteneur(3, 1, 11, "t1_jerricans", "north")
     for x, z in ((5, 10), (10, 6), (4, 6), (10, 11), (6, 4)):
         v.pose(x, 1, z, "d:tas_charbon" if (x + z) % 3 == 0 else "d:gravats[taille=%s]" % ("moyen" if x % 2 else "petit")) if v.lire(x, 1, z) == 1 else None
-    surprise(v, o, [(11, 1, 11, "t3_caisse_securite_civile", "west"), (3, 1, 11, "t4_coffre_fort_ouvert", "east"), (3, 1, 11, "t3_malle_pompier", "east")], 1, .5)
+    surprise(v, o, [(11, 1, 11, "t3_caisse_securite_civile", "west"), (3, 1, 10, "t4_coffre_fort_ouvert", "east") if forme == 0 else (3, 1, 10, "t3_malle_pompier", "east"), (11, 1, 8, "t3_malle_pompier", "west")], 1, .5)
     tache(v, 7, 13.4, 5.5, 1.4, [("coal_block" if False else "coarse_dirt", .7), ("dirt", 1)]); fondations(v, "cobblestone")
     herbes(v, 10, ("dead_bush", "grass", "fern"), contre=True)
+
+
+@batiment("hameau_maison_brulee", "ruine", (15, 13, 15), niveau=1, zones=H_, cave=3, note="maison incendiée : pignons noircis, charpente tombée, cheminée debout, cuisine reconnaissable")
+def hameau_maison_brulee(v, alea, o):
+    _brulee(v, alea, o, 0)
+
+
+@batiment("hameau_brulee_charpente", "ruine", (15, 13, 15), niveau=1, zones=H_, cave=3, note="maison incendiée : murs entiers, fermes calcinées encore debout contre le ciel")
+def hameau_brulee_charpente(v, alea, o):
+    _brulee(v, alea, o, 1)
+
+
+@batiment("hameau_brulee_cheminee", "ruine", (15, 13, 15), niveau=1, zones=H_, cave=3, note="maison rasée par le feu : grande cheminée seule, escalier de pierre qui ne mène plus nulle part")
+def hameau_brulee_cheminee(v, alea, o):
+    _brulee(v, alea, o, 2)
+
+
+@batiment("hameau_brulee_grange", "ruine", (15, 13, 15), niveau=1, zones=H_, cave=3, note="grange brûlée : poteaux noirs, sablières, tôles tombées, établi")
+def hameau_brulee_grange(v, alea, o):
+    _brulee(v, alea, o, 3)
 
 
 @batiment("hameau_coron", "maison", (27, 12, 14), niveau=1, zones=H_ + ("mine",), cave=3, note="corons : trois petites maisons de mineurs accolées, jardinets, une vidée, une barricadée")

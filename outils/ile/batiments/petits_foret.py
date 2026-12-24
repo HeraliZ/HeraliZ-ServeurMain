@@ -316,7 +316,7 @@ def petit_tente_velo(v, alea, o):
     tache(v, 5, 5, 3.6, 2.8, [("dirt", .55), ("d:litiere", 1)])
     tronc_couche(v, 0, 2, "x", 9, "oak_log"); v.pose(0, 1, 1, "oak_log"); v.pose(0, 2, 2, "oak_log[axis=y]"); v.pose(0, 1, 3, "oak_log[axis=z]")
     for x, y, z in ((8, 2, 2), (9, 1, 2), (9, 2, 2), (9, 2, 1), (9, 1, 1), (8, 2, 1), (9, 1, 3), (9, 3, 2), (8, 1, 1), (9, 2, 3)):
-        v.pose(x, y, z, "oak_leaves" + FEUILLE)
+        v.pose(x, y, z, ECORCE["oak"]) if y > 1 and (x + z) % 2 else plante(v, x, z, "fern")
     v.pose(3, 2, 2, "moss_carpet"); v.pose(4, 2, 2, "moss_carpet"); v.pose(6, 2, 2, "moss_carpet")
     v.conteneur(2, 1, 4, "t2_tente_igloo", "south"); v.meuble(6, 1, 3, "velo_abandonne", "south")
     feu(v, 5, 6, pierres=True)
@@ -383,8 +383,8 @@ def petit_planque_deserteur(v, alea, o):
     herbes(v, 12, ("fern", "grass", "fern"))
 
 
-def _gros_chene(v, cx, cz, r, y1, branches, haut, f="oak_leaves", gros=3.4, tronc="oak_wood"):
-    """Très gros arbre : tronc carré de côté 2r+1 (r=0 : un bloc), racines, charpentières, houppier en boules."""
+def _gros_chene(v, cx, cz, r, y1, branches, haut, tronc="oak_wood"):
+    """Très gros arbre : tronc carré de côté 2r+1 (r=0 : un bloc), racines, charpentières ; un houppier modelé au bout de chaque branche et un grand au sommet."""
     e = tronc
     v.boite(cx - r, 0, cz - r, cx + r, y1, cz + r, tronc)
     for a, b, h in ((r + 1, 0, 3), (-r - 1, 0, 2), (0, r + 1, 2), (0, -r - 1, 3), (r + 2, 0, 1), (0, -r - 2, 1), (-r - 1, -r, 1), (r, r + 1, 1)):
@@ -398,16 +398,11 @@ def _gros_chene(v, cx, cz, r, y1, branches, haut, f="oak_leaves", gros=3.4, tron
             q = (int(round(cx + math.cos(a) * (r + d * t))), int(round(y0 + (y2 - y0) * t ** .8)), int(round(cz + math.sin(a) * (r + d * t))))
             if v.dedans(*q) and v.lire(*q) in (0, 1):
                 v.pose(*q, e)
-        _boule_(v, cx + math.cos(a) * (r + d), y2 + 1, cz + math.sin(a) * (r + d), rr, f + FEUILLE)
-    _boule_(v, cx, haut, cz, gros, f + FEUILLE)
+        houppier(v, int(round(cx + math.cos(a) * (r + d))), y2 + 1, int(round(cz + math.sin(a) * (r + d))))
+    modele(v, cx, cz, "chene", haut, y1 + 1, .6)
 
 
-def _boule_(v, x, y, z, r, e):
-    from _petits import _boule
-    _boule(v, x, y, z, r, e, 0.72, 0.9, sur=(0,))
-
-
-@batiment("petit_cabane_arbre", "petit", (25, 24, 20), niveau=2, zones=F, note="cabane dans un grand chêne, échelle au tronc, passerelle vers un second arbre")
+@batiment("petit_cabane_arbre", "petit", (25, 28, 20), niveau=2, zones=F, note="cabane dans un grand chêne, échelle au tronc, passerelle vers un second arbre")
 def petit_cabane_arbre(v, alea, o):
     v.notes["sol"] = "pilotis"
     mur = choix(v, o, "mur", ["spruce_planks", "gold_block"])
@@ -451,8 +446,8 @@ def petit_cabane_arbre(v, alea, o):
     for z in (10, 12):
         v.boite(14, P0 + 1, z, 17, P0 + 1, z, "oak_fence"); v.pose(13, P0 + 1, z, "spruce_fence"); v.pose(18, P0 + 1, z, "spruce_fence")
     # les arbres
-    _gros_chene(v, 8, 9, 1, 13, [(200, 5, 10, 13, 3.2), (320, 5, 10, 14, 3.3), (80, 5.5, 10, 13, 3.3), (140, 4.5, 11, 14, 3.0), (20, 4.5, 11, 13, 2.8)], 17.5, gros=4.4)
-    _gros_chene(v, 21, 11, 0, 11, [(300, 3, 9, 11, 2.4), (60, 2.4, 9, 12, 2.5), (180, 2.2, 10, 12, 2.3)], 14, gros=3.0)
+    _gros_chene(v, 8, 9, 1, 13, [(200, 5, 10, 13, 3.2), (320, 5, 10, 14, 3.3), (80, 5.5, 10, 13, 3.3), (140, 4.5, 11, 14, 3.0), (20, 4.5, 11, 13, 2.8)], 14)
+    _gros_chene(v, 21, 11, 0, 11, [(300, 3, 9, 11, 2.4), (60, 2.4, 9, 12, 2.5), (180, 2.2, 10, 12, 2.3)], 8)
     # échelle contre le tronc
     v.pose(8, 1, 11, 0); v.pose(8, 2, 11, 0)
     for y in range(1, P0 + 1):
@@ -538,7 +533,7 @@ def petit_abri_contrebandier(v, alea, o):
 
 @batiment("petit_tombe", "petit", (14, 13, 12), niveau=1, zones=F + ("pre", "sommet"), cave=2, note="tombe isolée sous un vieux chêne ; une seconde fosse est creusée, vide")
 def petit_tombe(v, alea, o):
-    chene(v, 9, 5, 7, 3.7, 0)
+    chene(v, 9, 5, 13, 1, .85)
     for a, b in ((1, 0), (-1, 0), (0, 1)):
         v.pose(9 + a, 1, 5 + b, "oak_wood")
     tache(v, 5, 7, 3.6, 2.8, [("dirt", .5), ("d:litiere", 1)])
@@ -717,7 +712,7 @@ def petit_rucher(v, alea, o):
 @batiment("petit_parachute", "petit", (17, 18, 15), niveau=4, zones=F + ("pre", "montagne"), note="largage raté : la voile est restée dans les branches, la caisse au pied")
 def petit_parachute(v, alea, o):
     v.notes["sol"] = "pilotis"
-    sapin(v, 6, 6, 13, 3.6); sapin(v, 11, 4, 9, 2.6)
+    sapin(v, 6, 6, 16, 1, .85); sapin(v, 11, 4, 12, 1, .85)
     a, b = choix(v, o, "voile", [("d:toile_safran", "yellow_wool"), ("yellow_wool", "d:bache_kaki")])
     # voile à demi affaissée : une coupole penchée, à côtes de deux couleurs
     cx, cz, y0 = 8, 7, 8

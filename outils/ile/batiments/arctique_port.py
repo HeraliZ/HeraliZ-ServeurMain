@@ -123,6 +123,7 @@ def navire(v, x0, cz):
 
 @batiment("arctique_port", "arctique", (100, 34, 70), niveau=5, zones=("arctique",), cave=14, unique=True, variantes=1,
           note="port pris par la glace : quai, entrepôt, bureau, grue, ponton, ravitailleur polaire coincé (cale, machine, cabines, passerelle), banquise")
+@eclaire("c:lampe_grillagee", 6, hauteur=9)
 def arctique_port(v, alea, o):
     v.notes["sol"] = "eau"
     X0, X1, Z0, Z1 = 14, 87, 6, 22                                       # quai

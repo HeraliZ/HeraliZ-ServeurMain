@@ -3,7 +3,7 @@ import math
 import re
 
 from registre import batiment
-from _maritime import AIR, VEC, Brouillon, Coque, Repere, canot, combles, fenetre, gabarit, gros_oeuvre
+from _maritime import AIR, VEC, abimer, Brouillon, Coque, Repere, canot, combles, fenetre, gabarit, gros_oeuvre
 from _maritime_meubles import echanger, eclairer, fouiller, ranger
 
 G = "stone_bricks"
@@ -113,6 +113,7 @@ def entrepot_brique(v, alea, o):
     echanger(v, {"t1_vestiaire": ("t2_casiers_ecole_ouverts", "t1_casiers_ecole"), "t1_palette_cartons": ("t1_palette_cartons", None), "t2_cartons": None, "t1_etagere_garage": "t2_etagere_atelier_penchee"})
     ranger(v, (23, 2, 3, 30, 18), ["t2_etagere_atelier", "t2_etagere_atelier"]); ranger(v, (23, 2, 3, 30, 18), ["t3_etagere_atelier_tombee"], milieu=True)
     fouiller(v, {"etagere_archives": "t3", "etagere_archives_penchee": "t3", "etagere_archives_tombee": "t2", "cartons_archives": "t2", "bureau_travail": "t2", "classeur_ouvert": "t2"})
+    abimer(v, o, (18, 12, 4), (31, 2, 11, "east", 4, 4), "north")
     v.entree(X0 + 1, Z1 + 5, "south"); v.entree(17, Z0 - 2, "north", principale=False)
 
 
@@ -384,6 +385,7 @@ def halle_poissons(v, alea, o):
     ranger(v, (3, 1, 3, 7, 6), ["nourriture2_vitrine_refrigeree"]); ranger(v, (22, 1, 3, 26, 6), ["t2_etagere_archives_penchee"]); ranger(v, (3, 1, 8, 26, 16), ["nourriture3_vitrine_refrigeree", "nourriture1_etal_bois"]) ; ranger(v, (3, 1, 11, 26, 13), ["nourriture2_etal_bois"], milieu=True)
     fouiller(v, {"bureau_travail": "t2", "casier_peche": "t1"})
     v.entree(14, Z1 + 3, "south"); v.entree(15, Z0 - 1, "north", principale=False)
+    abimer(v, o, (20, 6, 3), (27, 1, 9, "east", 4, 4), "north")
 
 
 @batiment("atelier_naval", "maritime", (26, 19, 38), niveau=2, zones=("port",), cave=4, variantes=1, unique=True,

@@ -311,9 +311,9 @@ def matieres(o, y):
     fo *= lisse(1.5, 0.95, gm) * lisse(112, 84, h) * (1 - o["zw"]) * lisse(3, 12, d) * lisse(0.8, 6, o["e"])
     fo *= clairieres(h); fo = np.where(des > 0.5, 0.0, fo); fo = np.where(mort, np.maximum(fo * 0.6, 0.22), fo)
     m = np.full((N, N), MA.HERBE, np.uint8)
-    m[(fo > 0.40) & (b(44.0, 3, 101) + 0.15 * br > 0.15)] = MA.MOUSSE                      # la litière est posée par vegetation.py, au pied des arbres
+    m[(fo > 0.45) & (b(38.0, 3, 101) + 0.10 * br > 0.235)] = MA.MOUSSE                      # la litière est posée par vegetation.py, au pied des arbres
     m[(sec + 0.16 * br > 0.13) & (fo < 0.35)] = MA.HERBE_SECHE
-    nu = h + 34 * br + 22 * mo > 96; m[nu] = MA.ROCHE                                      # haute montagne : roche, puis neige
+    nu = h + 34 * br + 22 * mo > 85; m[nu] = MA.ROCHE                                      # haute montagne : roche, puis neige
     m[(h + 30 * br + 16 * mo > 112) | ((h + 34 * br + 22 * mo > 101) & (gm < 0.75))] = MA.NEIGE
     q = des > 0.5; m[q] = MA.SABLE; m[q & (mo + 0.6 * br > 0.12)] = MA.SABLE_TASSE
     m[q & (o["e"] > 0) & (o["e"] < 4 + 11 * np.clip(br + 0.7 * mo + 0.32, 0, 1)) & (gm < 0.8)] = MA.HERBE_SECHE       # ruban d'herbe le long des rivières du désert
@@ -356,8 +356,7 @@ def finir(o):
     h = o["h"]; terre = o["d"] > 0; eau = o["eau"]; ga = o["falaise"]; g = nd.uniform_filter(np.hypot(*np.gradient(h)), 3).astype(f32)
     doux = nd.gaussian_filter(h, 1.3); k = lisse(1.1, 0.5, g) * (1 - lisse(0.05, 0.3, ga)); lisse_ = h + (doux - h) * k
     lisse_ = np.where((eau > -90), h, lisse_)
-    # hors des zones gelées, un léger bruit (deux huitièmes) sur les pentes : les marches ne s'alignent plus en hachures
-    S = lisse_ + np.where((eau > -90) | (o["e"] < 2.5), 0, B.champ(N, 1.0, 5.5, GRAINE + 100, 2) * 0.62 * lisse(0.16, 0.42, g) * lisse(1.3, 0.95, g) * o["libre"] * (1 - lisse(0.05, 0.3, ga)))
+    S = lisse_
     y = np.floor(S).astype(np.int16); fr = S - y
     n = np.floor(fr * 8 + 0.5).astype(np.int16); y[n == 8] += 1; n[n == 8] = 0
     raide = (g > 1.0) & (ga < 0.35)

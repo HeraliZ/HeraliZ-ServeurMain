@@ -4,7 +4,6 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from registre import batiment  # noqa: E402
 from _petits import *  # noqa: E402,F401,F403
-from _petits import _boule  # noqa: E402
 
 C = ("pre", "campagne")
 M = ("montagne", "sommet")
@@ -118,7 +117,7 @@ def petit_bergerie(v, alea, o):
     fondations(v, "granite"); herbes(v, 16, ("grass", "grass", "fern"))
 
 
-@batiment("petit_ruine_ferme", "ruine", (21, 12, 18), niveau=1, zones=C + M, cave=5, note="ferme en ruine : murs éventrés, cheminée debout, un frêne a poussé dans la salle, cave voûtée")
+@batiment("petit_ruine_ferme", "ruine", (21, 14, 18), niveau=1, zones=C + M, cave=5, note="ferme en ruine : murs éventrés, cheminée debout, un frêne a poussé dans la salle, cave voûtée")
 def petit_ruine_ferme(v, alea, o):
     m = choix(v, o, "mur", ["brown_concrete", "granite", "cobblestone"])
     x0, x1, z0, z1 = 2, 17, 3, 12
@@ -159,7 +158,7 @@ def petit_ruine_ferme(v, alea, o):
     v.boite(x0, 5, 6, 2, 5, 6, m)
     v.boite(2, 1, 5, 2, 5, 5, m); v.boite(2, 3, 6, 2, 5, 6, m)
     # le frêne dans la salle, gravats, herbes
-    chene(v, 5, 9, 7, 3.0, 1, "oak_wood", "birch_leaves" if chance(v, None, "", .3) else "oak_leaves")
+    chene(v, 5, 9, 13, 1, .8)
     for x, z, g in ((3, 11, "grand"), (12, 11, "moyen"), (16, 4, "grand"), (9, 11, "petit"), (18, 10, "grand"), (1, 9, "moyen"), (15, 13, "moyen")):
         if v.dedans(x, 1, z) and v.lire(x, 1, z) in (0, 1):
             v.pose(x, 1, z, "d:gravats[taille=%s]" % g)
@@ -306,11 +305,7 @@ def petit_source(v, alea, o):
         v.pose(x, 1, z, sl("stone_brick_slab"))
     v.pose(7, 0, 7, "water"); v.pose(7, 0, 8, "water"); v.pose(7, -1, 8, "gravel"); v.pose(6, 0, 8, "mossy_cobblestone"); v.pose(8, 0, 8, "mossy_cobblestone"); v.pose(7, 0, 9, "gravel"); v.pose(7, 0, 10, "gravel")
     # saule, banc, offrandes
-    chene(v, 12, 8, 5, 3.0, 1, "oak_wood", "birch_leaves" if False else "oak_leaves")
-    for x in range(8, 15):
-        for z in range(4, 13):
-            if v.dedans(x, 4, z) and "leaves" in v.nom_de(x, 5, z) and v.lire(x, 4, z) == 0 and alea.random() < .35:
-                v.pose(x, 4, z, "d:mousse_pendante")
+    chene(v, 12, 8, 8, 1, .8)
     v.pose(3, 1, 7, "d:banc_parc[facing=east]"); v.pose(3, 1, 9, "d:rocher[taille=grand]"); v.pose(10, 1, 6, "lantern")
     tache(v, 7, 9, 4, 2.4, [("moss_block", .55), ("dirt", .8)])
     v.conteneur(4, 1, 10, "t2_panier", "east"); v.conteneur(10, 1, 9, "t1_sac_a_main", "west") if chance(v, None, "", .5) else None
@@ -508,7 +503,7 @@ def petit_grotte(v, alea, o):
     if chance(v, None, "", .85):
         for x, z in ((8, 6), (14, 9), (11, 5), (6, 9), (12, 7), (9, 8)):
             if top[z, x] >= 6 and v.nom_de(x, top[z, x], z).startswith("minecraft:grass_block"):
-                sapin(v, x, z, 5, 1.8, top[z, x] + 1) if top[z, x] + 6 < v.h else None
+                sapin(v, x, z, 8, int(top[z, x]) + 1)
                 break
     cailloux(v, ((3, 17), (19, 16), (7, 19), (20, 10)), "grand"); herbes(v, 8, ("fern", "grass"))
 
@@ -551,10 +546,7 @@ def petit_verger(v, alea, o):
             if (i, j) == (1, 1):
                 tronc_couche(v, a - 1, b, "x", 3, "oak_log"); buisson(v, a + 3, b, 1.6)
                 continue
-            for y in (1, 2):
-                v.pose(a, y, b, "mud_brick_wall")
-            v.pose(a, 3, b, "oak_wood")
-            _boule(v, a, 4.4, b, 2.3, "oak_leaves" + FEUILLE, .8)
+            chene(v, a, b, 8, 1, .85)
             for _ in range(5):                                             # fruits tombés
                 p, q = a + int(alea.integers(-2, 3)), b + int(alea.integers(-2, 3))
                 plante(v, p, q, "poppy" if False else "grass") if alea.random() < .5 else None

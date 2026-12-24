@@ -34,116 +34,122 @@
    "console": "weather clear 100000"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j 146.0 73.20 462.0 60 2"
+   "console": "execute in minecraft:overworld run tp @j -349.7 91.00 148.6 60 6"
   },
   {
    "attendre": 150
-  },
-  {
-   "console": "execute in minecraft:overworld positioned 146.0 0 462.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 60 2"
-  },
-  {
-   "attendre": 20
   },
   {
    "regard": [
     60,
-    2
+    6
    ]
   },
   {
    "attendre": 14
   },
   {
-   "capture": "clairval_moulin_du_quai"
+   "capture": "bunkers_bois_serveurs_travee"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j 78.0 72.45 474.0 235 0"
+   "console": "execute in minecraft:overworld run tp @j -340.5 91.00 205.5 90 4"
   },
   {
    "attendre": 150
-  },
-  {
-   "console": "execute in minecraft:overworld positioned 78.0 0 474.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 235 0"
-  },
-  {
-   "attendre": 20
   },
   {
    "regard": [
-    235,
-    0
+    90,
+    4
    ]
   },
   {
    "attendre": 14
   },
   {
-   "capture": "clairval_vieux_pont"
+   "capture": "bunkers_bois_archives"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j 40.0 74.33 440.0 60 3"
+   "console": "execute in minecraft:overworld run tp @j -356.6 91.00 205.5 86 10"
   },
   {
    "attendre": 150
   },
   {
-   "console": "execute in minecraft:overworld positioned 40.0 0 440.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 60 3"
+   "regard": [
+    86,
+    10
+   ]
   },
   {
-   "attendre": 20
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_bois_archives_domino"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -350.4 91.00 180.5 90 14"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    90,
+    14
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_bois_commandement_galerie"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -353.5 85.00 171.5 40 -2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    40,
+    -2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_bois_commandement"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -323.6 91.00 189.6 60 14"
+  },
+  {
+   "attendre": 150
   },
   {
    "regard": [
     60,
-    3
+    14
    ]
   },
   {
    "attendre": 14
   },
   {
-   "capture": "clairval_rue_des_jardins"
+   "capture": "bunkers_bois_bureau"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j 160.0 73.08 253.0 340 2"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "console": "execute in minecraft:overworld positioned 160.0 0 253.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 340 2"
-  },
-  {
-   "attendre": 20
-  },
-  {
-   "regard": [
-    340,
-    2
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "clairval_ecole"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j 84.0 75.75 645.0 215 8"
+   "console": "execute in minecraft:overworld run tp @j -323.7 85.00 211.4 140 8"
   },
   {
    "attendre": 150
   },
   {
-   "console": "execute in minecraft:overworld positioned 84.0 0 645.0 positioned over motion_blocking_no_leaves run tp @j ~ ~1.38 ~ 215 8"
-  },
-  {
-   "attendre": 20
-  },
-  {
    "regard": [
-    215,
+    140,
     8
    ]
   },
@@ -151,23 +157,107 @@
    "attendre": 14
   },
   {
-   "capture": "clairval_stade"
+   "capture": "bunkers_bois_refectoire"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j 226.0 75.83 612.0 270 2"
+   "console": "execute in minecraft:overworld run tp @j 341.0 132.00 -584.5 90 -6"
   },
   {
    "attendre": 150
   },
   {
-   "console": "execute in minecraft:overworld positioned 226.0 0 612.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 270 2"
+   "regard": [
+    90,
+    -6
+   ]
   },
   {
-   "attendre": 20
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_pic_aire"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 316.5 132.00 -584.5 90 -4"
+  },
+  {
+   "attendre": 150
   },
   {
    "regard": [
-    270,
+    90,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_pic_ecluse"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 295.5 132.00 -584.5 90 -6"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    90,
+    -6
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_pic_caverne"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 293.0 140.00 -570.0 145 14"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    145,
+    14
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_pic_passerelle"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 276.6 132.00 -615.0 80 8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    80,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_pic_labo"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 263.5 132.00 -584.5 90 2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    90,
     2
    ]
   },
@@ -175,199 +265,25 @@
    "attendre": 14
   },
   {
-   "capture": "clairval_supermarche"
+   "capture": "bunkers_pic_serveurs"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j 233.0 74.20 545.0 175 0"
+   "console": "execute in minecraft:overworld run tp @j 263.0 140.00 -593.5 95 5"
   },
   {
    "attendre": 150
   },
   {
-   "console": "execute in minecraft:overworld positioned 233.0 0 545.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 175 0"
-  },
-  {
-   "attendre": 20
-  },
-  {
    "regard": [
-    175,
-    0
+    95,
+    5
    ]
   },
   {
    "attendre": 14
   },
   {
-   "capture": "clairval_pont_neuf"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j 55.0 77.45 309.0 84 0"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "console": "execute in minecraft:overworld positioned 55.0 0 309.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 84 0"
-  },
-  {
-   "attendre": 20
-  },
-  {
-   "regard": [
-    84,
-    0
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "clairval_ferme"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j -155.2 83.95 521.1 80 0"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "console": "execute in minecraft:overworld positioned -155.2 0 521.1 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 80 0"
-  },
-  {
-   "attendre": 20
-  },
-  {
-   "regard": [
-    80,
-    0
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "hameaux_valdoree"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j 141.0 84.58 22.8 220 0"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "console": "execute in minecraft:overworld positioned 141.0 0 22.8 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 220 0"
-  },
-  {
-   "attendre": 20
-  },
-  {
-   "regard": [
-    220,
-    0
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "hameaux_saint_aubert"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j 127.0 116.75 28.0 270 26"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "console": "execute in minecraft:overworld positioned 127.0 0 28.0 positioned over motion_blocking_no_leaves run tp @j ~ ~32.38 ~ 270 26"
-  },
-  {
-   "attendre": 20
-  },
-  {
-   "regard": [
-    270,
-    26
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "hameaux_saint_aubert_haut"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j -113.5 82.45 289.5 130 0"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "console": "execute in minecraft:overworld positioned -113.5 0 289.5 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 130 0"
-  },
-  {
-   "attendre": 20
-  },
-  {
-   "regard": [
-    130,
-    0
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "hameaux_les_etangs"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j -96.0 116.75 204.0 0 26"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "console": "execute in minecraft:overworld positioned -96.0 0 204.0 positioned over motion_blocking_no_leaves run tp @j ~ ~32.38 ~ 0 26"
-  },
-  {
-   "attendre": 20
-  },
-  {
-   "regard": [
-    0,
-    26
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "hameaux_les_etangs_haut"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j -628.5 85.33 181.5 300 0"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "console": "execute in minecraft:overworld positioned -628.5 0 181.5 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 300 0"
-  },
-  {
-   "attendre": 20
-  },
-  {
-   "regard": [
-    300,
-    0
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "hameaux_rochebrune"
+   "capture": "bunkers_pic_archives"
   },
   {
    "console": "diag etat"

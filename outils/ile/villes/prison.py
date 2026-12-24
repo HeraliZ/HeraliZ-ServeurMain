@@ -25,8 +25,9 @@ C3 = [(1588, -1084), (1574, -1091), (1555, -1093), (1534, -1092), (1518, -1095),
 C4 = [(1547, -1149), (1531, -1150), (1514, -1151)]
 C5 = [(1547, -1149), (1553, -1149), (1560, -1149)]
 C6 = [(1583, -1066), (1596, -1071), (1603, -1084), (1612, -1096), (1630, -1097), (1645, -1096), (1654, -1103), (1657, -1118), (1656, -1134), (1655, -1147)]
+C7 = [(1570, -1032), (1561, -1033), (1553, -1035), (1545, -1036)]
 R4 = [(1699, -1140), (1708, -1118), (1712, -1085), (1709, -1045), (1702, -1005), (1695, -972), (1689, -935)]
-VOIES = [{"classe": "rue", "points": R1}, {"classe": "chemin", "points": R2}, {"classe": "sentier", "points": R3}, {"classe": "sentier", "points": R4}, {"classe": "ruelle", "points": C1}, {"classe": "ruelle", "points": C2}, {"classe": "ruelle", "points": C6}] + \
+VOIES = [{"classe": "rue", "points": R1}, {"classe": "chemin", "points": R2}, {"classe": "sentier", "points": R3}, {"classe": "sentier", "points": R4}, {"classe": "ruelle", "points": C1}, {"classe": "ruelle", "points": C2}, {"classe": "ruelle", "points": C6}, {"classe": "ruelle", "points": C7}] + \
         [{"classe": "sentier", "points": p} for p in (C3, C4, C5)]
 _M = {"y": Y, "chevauche": 1, "route": 1}
 _I = {"y": Y}
@@ -95,7 +96,7 @@ def amenager(T, poses):
         w = occ[Z - 6:Z + 7, X - 6:X + 7]
         g = w.copy()
         if route:
-            w[(w == 1) | (w == 2)] = 0
+            w[(w == 1) | (w == 2) | ((w == 9) & (route == 2))] = 0
         ok = s.objet(x, z, nom, face)
         if not ok:                                                       # sol inégal d'un bloc : on aplanit sous l'objet
             k = 4 if "vehicules" in nom else 1
@@ -136,11 +137,11 @@ def amenager(T, poses):
             bloc(x + a, y + b, z + c, e)
         s.pris |= {(x + a, z + b) for a in (-1, 0, 1) for b in (-1, 0, 1)}
     # ------------------------------------------------------------------ dehors : barrage de police devant la porte, parking des visiteurs
-    for x, z, n, f, rt in ((1561, -1001, "vehicules_voiture_de_police", "e", 1), (1579, -1003, "vehicules_voiture_de_police", "s", 1), (1570, -996, "t3_herse_cloutee", "s", 1), (1568, -996, "d:barricade", "s", 1),
-                           (1567, -1003, "t3_caisse_police", "s", 1), (1573, -1000, "t3_loot_police_3", "e", 1), (1575, -996, "d:barricade", "s", 1), (1576, -996, "d:barricade", "s", 1), (1583, -998, "sacs_sable", "s", 1),
-                           (1584, -998, "sacs_sable", "s", 1), (1585, -998, "sacs_sable", "s", 1), (1584, -1000, "t4_caisse_radio", "s", 1), (1548, -1003, "u:epave_brulee", "e", 1), (1556, -996, "t3_malle_balisage", "s", 1)):
-        objet(x, z, n, f, bool(rt))
-    P = {(x, z) for x in range(1512, 1541) for z in range(-1003, -991) if ((x - 1526) / 14.5) ** 4 + ((z + 997) / 6.0) ** 4 < 1}
+    for x, z, n, f, rt in ((1560, -994, "vehicules_voiture_de_police", "e", 1), (1578, -995, "vehicules_voiture_de_police", "s", 1), (1568, -991, "t3_herse_cloutee", "s", 1), (1566, -991, "d:barricade", "s", 1),
+                           (1567, -1003, "t3_caisse_police", "s", 1), (1573, -1000, "t3_loot_police_3", "e", 1), (1572, -990, "d:barricade", "s", 1), (1573, -990, "d:barricade", "s", 1), (1583, -994, "sacs_sable", "s", 1),
+                           (1584, -994, "sacs_sable", "s", 1), (1585, -994, "sacs_sable", "s", 1), (1584, -997, "t4_caisse_radio", "s", 1), (1546, -998, "u:epave_brulee", "e", 1), (1555, -997, "t3_malle_balisage", "s", 1)):
+        objet(x, z, n, f, rt)
+    P = {(x, z) for x in range(1512, 1541) for z in range(-1003, -991) if ((x - 1526) / 14.5) ** 4 + ((z + 997) / 6.0) ** 4 < 1} | {(x, z) for x in range(1521, 1531) for z in range(-993, -985)}
     dalle(P, "ASPHALTE_USE")
     for x in range(1514, 1540, 4):
         for z in range(-1002, -997):
@@ -161,10 +162,10 @@ def amenager(T, poses):
                        (1580, -1039, "t3_loot_police_1", "s"), (1577, -1036, "t3_sac_tactique", "s")):
         objet(x, z, n, f, True)
     for x, z, n, f in ((1553, -1070, "d:banc_parc", "e"), (1553, -1058, "d:banc_parc", "e"), (1579, -1082, "d:banc_parc", "s"), (1604, -1062, "d:banc_parc", "o"), (1562, -1088, "d:banc_parc", "s"),
-                       (1546, -1072, "t1_poubelle_metal", "s"), (1600, -1090, "t1_bac_roulant", "s")):
+                       (1546, -1072, "t1_poubelle_metal", "s"), (1608, -1088, "t1_bac_roulant", "s")):
         objet(x, z, n, f)
     # ------------------------------------------------------------------ cour de service : camionnette de livraison, château d'eau, palettes, charbon de la chaufferie
-    objet(1652, -1113, "vehicules_camionnette_jaune", "s"); objet(1649, -1121, "t1_palette_cartons", "s"); objet(1650, -1124, "t2_caisses_pommes", "s"); objet(1613, -1168, "u:chateau_eau", "s")
+    objet(1653, -1109, "vehicules_camionnette_jaune", "s", True); objet(1649, -1121, "t1_palette_cartons", "s"); objet(1650, -1124, "t2_caisses_pommes", "s"); objet(1613, -1168, "u:chateau_eau", "s")
     for x, z, n in ((1647, -1140, "d:tas_charbon[taille=grand]"), (1648, -1139, "d:tas_charbon[taille=moyen]"), (1647, -1138, "d:tas_charbon[taille=grand]"), (1648, -1141, "d:tas_charbon[taille=petit]")):
         if s.libre(x, z):
             bloc(x, s.haut(x, z), z, n)
@@ -197,8 +198,8 @@ def amenager(T, poses):
                           (1573, -1167, "epicea", 3, 2), (1510, -1090, "epicea", 0, 2), (1509, -1070, "epicea", 2, 0), (1509, -1058, "epicea", 3, 1), (1604, -1036, "chene", 1, 2), (1618, -1033, "chene", 2, 3)):
         arbre(x, z, e, f, t)
     # ------------------------------------------------------------------ sentier de la falaise : un banc, une corde d'évadé, une surprise
-    for x, z, n, f in ((1453, -1106, "d:banc_parc", "o"), (1456, -1118, "t2_sac_randonnee", "s"), (1479, -1022, "t1_corbeille_rue", "s"), (1700, -1128, "t4_sac_a_dos", "s"), (1706, -1060, "t3_loot_prison_4", "e")):
-        objet(x, z, n, f)
+    for x, z, n, f, rt in ((1454, -1107, "d:banc_parc", "o", 2), (1457, -1119, "t2_sac_randonnee", "s", 2), (1479, -1022, "t1_corbeille_rue", "s", 0), (1700, -1128, "t4_sac_a_dos", "s", 0), (1706, -1060, "t3_loot_prison_4", "e", 0)):
+        objet(x, z, n, f, rt)
     if refus:
         print("[prison] pas la place : " + ", ".join("%s (%d, %d)" % t for t in refus))
     return np.array(s.pts, np.int64).reshape(-1, 4), [list(q) for q in s.loot]

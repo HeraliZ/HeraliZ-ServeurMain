@@ -84,7 +84,7 @@ Taille = largeur x hauteur x profondeur, en blocs, pour celui qui regarde l’ob
 Yeux d’un joueur : plancher + 2,62 ; lacet 0 = regarde au sud, 90 ouest, 180 nord, 270 est ; tangage positif : vers le bas.
 
 ## Bâtiments de ville (`batiments/ville_*.py`)
-Façade au sud. Options de tous : `{"degats": 0 à 3, "vegetal": 0 à 1}` (1 toit percé, 2 angle écroulé, 3 presque jusqu'en bas), `"palette"` pour la matière des murs. Poids : faces dessinées hors cubes pleins, sans l'allègement des conteneurs au loin.
+Façade au sud. Options de tous : `{"degats": 0 à 3, "vegetal": 0 à 1}` (1 toit percé, 2 angle écroulé, 3 presque jusqu'en bas), `"palette"` pour la matière des murs. Salle à carte verte : `{"salle": "verte"}` sur `ville_commissariat`, `ville_mairie` et `ville_banque`. Végétation : arbres modelés, lianes et `couche_touffe`, jamais de cubes de feuilles (`_degats.petit_arbre`, `_degats.touffe_sol`). Poids : faces dessinées hors cubes pleins, sans l'allègement des conteneurs au loin.
 
 | Nom | Largeur x profondeur | Hauteur | Cave | Butin | Poids | Ce que c'est |
 |---|---|---|---|---|---|---|

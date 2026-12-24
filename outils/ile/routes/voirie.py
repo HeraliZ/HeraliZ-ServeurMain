@@ -25,7 +25,7 @@ RIEN,CHAUSSEE,BORDURE,TROTTOIR,ACCOT,LISIERE,ILOT,PLACE=range(8)        # LISIER
 class Route:
     """Une route : son axe (points tous les demi-blocs) et son profil en travers, qui peut changer le long de l'axe (traversée d'un hameau)."""
     def __init__(s,nom,genre,P,ferme=False,troncons=(),**o):
-        s.nom,s.genre,s.ferme=nom,genre,ferme; s.o=dict(GENRES[genre]); s.o.update(o); s.axe=Axe(P,.5,ferme); s.ancres=[]; s.ponts=[]; n=s.axe.n; q=s.o
+        s.nom,s.genre,s.ferme=nom,genre,ferme; s.o=dict(GENRES[genre]); s.o.update(o); s.axe=Axe(P,.5,ferme); s.ancres=[]; s.ponts=[]; s.ouvrages=[]; n=s.axe.n; q=s.o
         s.CH,s.TR,s.HT,s.AC,s.BO=(np.full(n,float(q[k]),np.float32) for k in('ch','tr','ht','acc','bombe')); s.LI=np.full(n,int(q['axe'] or 0),np.int8); s.RI=np.full(n,int(q['rive']),np.int8); s.MA=np.full(n,MATIERES_ROUTE.index(q['mat']),np.int8)
         for a,b,c in troncons:                                            # (abscisse de début, de fin, réglages)
             i,j=max(0,int(a/.5)),min(n,int(b/.5)+1); t=np.arange(j-i)*.5; e=np.minimum(t,t[::-1])
@@ -34,6 +34,7 @@ class Route:
             for k,A in(('acc',s.AC),('bombe',s.BO),('rive',s.RI),('axe',s.LI)):
                 if k in c: A[i:j]=c[k]
             if 'mat' in c: s.MA[i:j]=MATIERES_ROUTE.index(c['mat'])
+CREUX=8.5                                                                 # un ravin sec moins profond est remblayé, il n'a pas de pont
 TRAVERSEE=dict(tr=2.5,ht=.125,acc=0.,bombe=0.,rive=0)                     # dans un hameau, la route devient une rue
 def disque(m,r): return nd.distance_transform_edt(~m)<=r
 def ligne_ville(pts,R,pas=.5,ferme=False):
@@ -110,16 +111,37 @@ class Voirie:
                 elif mode=='dessous': r.ancres.append((q,min(y-6.5,float(s.sous(r.axe.P[q:q+1])[0])),5.0/sn))
                 s.niveaux.append((r,q,i,mode,sn))
     def profils(s):
-        s._croiser()
+        """Hauteurs de toutes les routes. Un pont est plat, à hauteur entière, d'une rive à l'autre ; la route monte vers lui et en redescend."""
+        import droit as DR
+        s._croiser(); t=DR.Terrain(s.G,s.GE,s.gx,s.gz)
         if s.rail is not None: s._rails()
         for j,r in enumerate(s.routes):
-            A=r.axe; sol=s.sous(A.P); e=s.eau_sous(A.P); eau=nd.binary_dilation(e>-90,iterations=3); pl=None
-            if (e>-90).any():
-                em=nd.maximum_filter1d(e,int(26/A.pas)); pl=np.where(nd.binary_dilation(eau,iterations=int(5/A.pas)),em+r.o.get('tirant',3.0 if r.genre in('chemin','piste','sentier') else 4.8),-99.)
-                i=np.arange(len(sol)); ok=~eau; sol=np.interp(i,i[ok],sol[ok]) if ok.any() else np.full(len(sol),float(em.max())+3)
-            anc=[(q,float(s.routes[i].axe.h[k]),float(s.routes[i].CH[k]+s.routes[i].TR[k])+1) for i,k,b,q,_ in s.carrefours if b==j]+list(r.ancres)+s._ancres_places(r)
-            A.h=profil(sol,A.pas,r.o['pente'],r.o.get('lissage',13.),anc,r.ferme,pl); r.sol=s.sous(A.P); v=(A.h-r.sol>r.o.get('vide',4.6))|(e>-90)
-            v=nd.binary_closing(np.pad(v,30),iterations=20)[30:-30]; L,n=nd.label(v); r.ponts=[(max(0,x[0].start-5),min(A.n-1,x[0].stop+5)) for x in nd.find_objects(L) if (x[0].stop-x[0].start)*A.pas>=(4 if r.genre!='sentier' else 3)]
+            A=r.axe; sol=s.sous(A.P); e=s.eau_sous(A.P); mouille=e>-90; i=np.arange(len(sol)); T=DR.passages(t,A.P) if mouille.any() else []; lisse=sol; anc=[(q,float(s.routes[k0].axe.h[k]),float(s.routes[k0].CH[k]+s.routes[k0].TR[k])+1) for k0,k,b,q,_ in s.carrefours if b==j]+list(r.ancres)+s._ancres_places(r); r.ouvrages=[]
+            if mouille.any(): ok=~nd.binary_dilation(mouille,iterations=3); lisse=np.interp(i,i[ok],sol[ok]) if ok.any() else np.full(len(sol),float(e.max())+3)
+            def calc(o): 
+                h=profil(lisse,A.pas,r.o['pente'],r.o.get('lissage',13.),anc+[(u['m'],u['h'],u['demi']) for u in o],r.ferme,None); return h
+            for i0,i1,surf in T: r.ouvrages.append(s._ouvrage(r,i0,i1,surf,surf+s._tirant(r,(i1-i0)*A.pas)))
+            A.h=calc(r.ouvrages)
+            if r.genre!='sentier' or len(T)==0:                           # ravins secs assez profonds pour mériter un pont ; les autres sont remblayés
+                pris=np.zeros(len(sol),bool)
+                for u in r.ouvrages: pris[max(0,u['p0']-24):u['p1']+25]=True
+                sec=[q for q in DR.passages(t,A.P,np.where(pris,-99,A.h),r.o.get('creux',CREUX)) if q[2] is None and not pris[q[0]:q[1]+1].any()]
+                if sec: r.ouvrages+=[s._ouvrage(r,a,b,None,float(A.h[max(0,a-4)]+A.h[min(A.n-1,b+4)])/2) for a,b,_ in sec]; A.h=calc(r.ouvrages)
+            r.sol=s.sous(A.P); r.ponts=[(u['p0'],u['p1']) for u in r.ouvrages]
+            for u in r.ouvrages:                                          # sur le pont : trottoirs d'un nombre entier de cases, jamais de lignes de rive décalées
+                if r.TR[u['m']]>.4: r.TR[u['p0']:u['p1']+1]=max(1.,math.floor(float(r.TR[u['m']])))
+    def _tirant(s,r,large):
+        """Hauteur du dessus du pont au-dessus de l'eau."""
+        if r.o.get('tirant'): return float(r.o['tirant'])
+        if r.genre=='sentier': return 2.2
+        if r.genre in('chemin','neige','piste','ruelle'): return 3.0 if large<16 else 4.0
+        return 3.7 if large<=10 else 4.3 if large<=17 else 4.9
+    def _ouvrage(s,r,i0,i1,surf,h):
+        """Un pont : indices de rive à rive (culées comprises), hauteur entière, axe et ligne s'il est droit."""
+        import droit as DR
+        A=r.axe; ax=DR.est_droit(A.P,i0,i1,2); m=(i0+i1)//2; H=float(math.ceil(h-.3)) if surf is not None else float(round(h)); k=0 if ax!='z' else 1; p0,p1=max(0,i0-5),min(A.n-1,i1+5); u=dict(i0=i0,i1=i1,p0=p0,p1=p1,m=m,h=H,surf=surf,axe=ax,demi=(p1-p0)*.25+3.0)
+        if ax: a,b=float(A.P[i0][k]),float(A.P[i1][k]); u.update(c=float(A.P[m][1-k]),sens=1 if b>a else -1,a=math.floor(min(a,b)+1e-6),b=math.ceil(max(a,b)-1e-6))
+        return u
     # ------------------------------------------------------------------------------------------------ emprise
     def bande(s,r,R):
         """Colonnes de la fenêtre à moins de R de l'axe : (Z, X, écart signé, abscisse, indice)."""

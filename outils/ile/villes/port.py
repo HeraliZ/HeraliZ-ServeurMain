@@ -48,9 +48,8 @@ def dessiner():
     v.poser("halle_poissons", -1359, 508, 0, y=Y, **B)
     v.poser("capitainerie", -1326, 508, 0, y=Y, **B)
     v.poser("atelier_naval", -1392, 516, 2, y=Y, route=1, **B)
-    v.poser("remise_bateaux", -1418, 510, 3, y=Y, **B)
     v.sur("entrepot_brique", "quai_commerce", (-1484, 519), "d", retrait=1, style="industrie")
-    v.poser("entrepot_frigo", -1452, 543, 2, style="industrie")
+    v.poser("entrepot_frigo", -1452, 547, 2, style="industrie")
     v.sur("hangar_charpente", "rue_bastions", (-1514, 616), "d", retrait=2, style="industrie")
     v.sur("douane", "quai_commerce", (-1290, 543), "d", retrait=1, style="public")
     v.sur("bar_port", "quai_commerce", (-1374, 566), "d", retrait=1, style="mitoyen")
@@ -77,6 +76,7 @@ def dessiner():
     J.annexes(v)
     W.hauteurs(v)
     J.au_ras(v)
+    J.annexes_au_sec(v)
     v.parcelles()
     # cour du port : du dur partout entre la rue du quai et les quais, jamais une bande d'herbe
     cour = J.cases(v, [(-1506, 498), (-1506, 522), (-1490, 514), (-1455, 511), (-1424, 520), (-1406, 540), (-1386, 560), (-1356, 559), (-1334, 540), (-1306, 532), (-1284, 540), (-1284, 498)])
@@ -107,6 +107,7 @@ def dessiner():
     J.trottoirs(v)
     J.garees(v)
     J.scenes_de_rue(v, 7)
+    J.vie_de_rue(v)
     W.arbres_modeles(v)
     v.sauver()
     return v

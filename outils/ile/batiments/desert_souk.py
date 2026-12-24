@@ -328,7 +328,7 @@ def desert_souk_allee(v, alea, o):
     D.user(v, 0, 1, 0, 18, 12, 13, M, 0.08)
     v.entree(9, 13, "south")
     v.entree(9, 0, "north")
-    D.abimer(v, o.get("degats"), lambda: trou_toit(v, 9, 6, 2.6, dessus=13), lambda: trou_toit(v, 3, 10, 2.4), lambda: mur_ouvert(v, 18, 1, 4, "east", 3, 3))
+    D.abimer(v, o.get("degats"), lambda: (trou_toit(v, 9, 6, 2.6, dessus=13, haut=0, poutres=False), D.eboulis(v, 9, 6, 3)), lambda: trou_toit(v, 3, 10, 2.4), lambda: mur_ouvert(v, 18, 1, 4, "east", 3, 3))
 
 
 # ------------------------------------------------------------------------------------------------ échoppes d'angle : intérieur 5 x 5, ouvertes au sud (z = 5) et à l'est (x = 5)
@@ -456,7 +456,7 @@ def desert_souk_croisee(v, alea, o):
     v.pose(15, 7, 3, "d:antenne_parabolique[facing=south]")
     D.user(v, 0, 1, 0, 18, 13, 18, M, 0.07)
     v.entree(9, 18, "south"); v.entree(9, 0, "north"); v.entree(0, 9, "west"); v.entree(18, 9, "east")
-    D.abimer(v, o.get("degats"), lambda: trou_toit(v, 15, 9, 2.6, dessus=13), lambda: trou_toit(v, 3, 15, 2.4))
+    D.abimer(v, o.get("degats"), lambda: (trou_toit(v, 15, 9, 2.6, dessus=13, haut=0, poutres=False), D.eboulis(v, 15, 9, 3, passage="x")), lambda: trou_toit(v, 3, 15, 2.4))
 
 
 @batiment("desert_souk_porte", "desert", (19, 17, 9), niveau=2, zones=Z, cave=3, variantes=2, note="porte monumentale du souk (façade au sud) : grand arc, loge du gardien, escalier du toit")

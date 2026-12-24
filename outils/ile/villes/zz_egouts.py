@@ -32,6 +32,51 @@ def _volume(p):
     return v.tourne(p["quarts"]) if p["quarts"] % 4 else v
 
 
+def _pied_du_pic(T, w, p, v, neuf, cible, dist, F, voie):
+    """Le piton ne sort plus d'une pelouse : éboulis et ressauts de roche sur trois côtés, et au sud la falaise commence à son pied, en gradins."""
+    import numpy as np
+    from scipy import ndimage as nd
+    import blocs as B
+    import matieres as MA
+    D = 2048
+    zz, xx = np.mgrid[w[0], w[1]]
+    g = np.random.default_rng(31)
+
+    def bruit(t):
+        b = nd.gaussian_filter(g.random(F.shape), t)
+        return (b - b.min()) / (np.ptp(b) + 1e-6)
+    n1, n2, n3 = bruit(7), bruit(3.2), bruit(11)
+    aire = np.zeros(F.shape, bool)
+    q = v.a[v.cave] == B.ID("d:beton_piste")
+    x0, z0 = p["x"] + D - xx[0, 0], p["z"] + D - zz[0, 0]
+    aire[z0:z0 + p["p"], x0:x0 + p["l"]] = q
+    e = v.notes.get("sortie_secours", {}).get("p", [79, 4, 70])                  # bouche de secours : repère d'avant rotation (quarts = 3)
+    sx, sz = p["x"] + D + e[2], p["z"] + D + p["p"] - 1 - e[0]
+    poids = np.clip((nd.distance_transform_edt(~aire) - 4) / 9, 0, 1) * np.clip((np.hypot(xx - sx, zz - sz) - 4) / 6, 0, 1)
+    if voie.any():
+        poids = poids * np.clip((nd.distance_transform_edt(~voie) - 3) / 6, 0, 1)
+    # éboulis : talus de 3 à 8 de haut au pied des parois, des langues de 8 à 22 de long
+    haut, large = 2.0 + 6.5 * n1 ** 1.4, 7 + 15 * n3
+    talus = haut * np.clip(1 - dist / large, 0, 1) ** 1.5 * poids
+    gradin = np.where(n2 > 0.56, np.ceil(talus / 2.0) * 2.0, talus)              # ressauts : bancs de roche de deux blocs
+    neuf = np.where(~F & (dist < 24) & (neuf > cible - 6), np.maximum(neuf, cible + gradin), neuf)
+    # au sud, la pente part du pied même du piton
+    bas = p["z"] + D + p["p"]
+    sud = np.clip((zz - (bas - 9)) / 9, 0, 1) * np.clip((xx - (p["x"] + D - 26)) / 16, 0, 1) * np.clip((p["x"] + D + p["l"] + 10 - xx) / 16, 0, 1) * np.clip((nd.distance_transform_edt(~aire) - 5) / 8, 0, 1)
+    chute = sud * (1.0 + 0.62 * np.maximum(0, dist - 1)) * (0.55 + 0.9 * n1)
+    chute = np.where(n2 > 0.45, np.floor(chute / 3.0) * 3.0, chute)
+    neuf = np.where(~F & (dist < 34) & (sud > 0), np.minimum(neuf, cible - chute + gradin * (1 - sud)), neuf)
+    # matières, par nappes : pierrier au pied, roche nue sur les bancs et au sud, herbe ailleurs
+    m = T["mat"][w].copy()
+    libre = ~F & ~voie & ~aire & (T["eau"][w] < -90)
+    roc = libre & ((gradin > 0.5) & (n2 > 0.56) | (sud > 0.35) & (dist < 34) & (n3 > 0.30))
+    pierrier = libre & (gradin > 0.35) & ~roc & (n1 > 0.32)
+    m[pierrier] = MA.GALETS
+    m[roc] = np.where(n3 > 0.62, MA.ROCHE_BRUNE, MA.FALAISE)[roc] if hasattr(MA, "ROCHE_BRUNE") else MA.FALAISE
+    T["mat"][w] = m
+    return neuf
+
+
 def regards(T, poses):
     """Prolonge les cheminées des égouts jusqu'à la rue : échelle, conduit de brique, plaque poussée à côté du trou."""
     import numpy as np

@@ -14,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import blocs as B  # noqa: E402
 from registre import batiment  # noqa: E402
 from volume import VEC  # noqa: E402
-from _bunker import (Salle, passage, porte, garde, lit_superpose, bruit, butte_fine, couloirs, escalier_droit, objet, ossature, grille, vitre, planter, nervures, panneau, suspension, rallumer)  # noqa: E402
+from _bunker import (Salle, passage, porte, garde, lit_superpose, bruit, butte_fine, couloirs, escalier_droit, objet, ossature, grille, vitre, planter, nervures, panneau, suspension, rallumer, eclairer_noirs)  # noqa: E402
 from _salles import porte_bunker  # noqa: E402
 from _degats import plancher_effondre, tas  # noqa: E402
 
@@ -46,7 +46,12 @@ def bunker_bois(v, alea, o):
             m(v, S)
         for p in v.notes["pieces"]:                       # pannes de courant : jamais au point de ne plus rien lire là où l'on passe
             if p["nom"] and p["nom"] not in SOMBRES:
-                rallumer(v, (*p["p"], p["q"][0], max(p["q"][1], p["p"][1] + 5), p["q"][2]), 4.5 if p["nom"] in CLAIRES else 5.5)
+                rallumer(v, (*p["p"], p["q"][0], max(p["q"][1], p["p"][1] + 5), p["q"][2]), 4.0 if p["nom"] in CLAIRES else 5.0)
+
+        def tube(x, y, z, h):
+            v.pose(x, y, z, "d:neon_plafonnier[facing=%s]" % ("east" if (x + z) % 2 else "south"))
+            return True
+        v.notes["lampes_ajoutees"] = eclairer_noirs(v, 5, tube, boite=(17, -17, 41, 82, 2, 118))
     dehors(v, alea)
     colline(v, alea, arbres=not o.get("nue"))
     v.notes["sol"] = "enterre"
@@ -529,7 +534,7 @@ def m_sas(v, S):
     s.a(4, 5, "d:tache_sang[forme=trainee,pose=sol]", "south")
     for x in (2, 11):
         s.plafond(x, 4, "d:projecteur[pose=plafond]", "south")
-    s.tubes([(4, 7), (9, 7), (4, 2), (9, 2), (2, 1), (11, 1)], "UUAEEA")
+    s.tubes([(4, 7), (9, 7), (4, 2), (9, 2), (2, 1), (11, 1), (4, 5)], "AUAAEAA")
     # l'écluse vue du dedans : montants rayés
     for x in (3, 10):
         v.boite(s.x0 + x, A + 1, s.z1, s.x0 + x, A + 5, s.z1, BRUT) if False else None
@@ -555,7 +560,7 @@ def m_vestibule(v, S):
     s.adosse("e", 5, "sacs_sable")
     for x in (2, 11):
         s.plafond(x, 1, "d:lampe_rouge_fixe[allume=true,facing=down]")
-    s.tubes([(2, 4), (11, 4), (6, 4)], "AEU")
+    s.tubes([(2, 4), (11, 4), (6, 4), (4, 0), (9, 0)], "AAUAA")                    # deux réglettes blanches contre la porte : le lecteur se lit toujours
     # le tunnel : un tube sur deux, un conduit le long de la voûte
     for z, e in ((119, "A"), (122, "E"), (127, "U"), (132, "A"), (137, "E")):
         n, d = niveau_tunnel(z)
@@ -1390,10 +1395,12 @@ def m_commandement(v, S):
         panneau(s, c, 10, 15, 3, 5, "d:panneau_synoptique")
         panneau(s, c, 1, 3, 3, 5, "d:panneau_cadrans")
     # lumière : luminaires suspendus au-dessus des rangs, tubes sous la galerie et dans la cabine
-    for z, l in ((5, "AA"), (9, "EA"), (13, "AD")):
+    for z, l in ((5, "AA"), (9, "AA"), (13, "AD")):
         for x, e in zip((2, 19), l):
             suspension(s, x, z, 7, 3, "x", e)
-    s.tubes([(x, z) for z in (5, 9, 13) for x in (7, 10, 13, 16)], "AEAA" "AAEA" "EAAE")
+    s.tubes([(x, z) for z in (5, 9, 13) for x in (7, 10, 13, 16)], "AAAA" "AADA" "AAAE")
+    for x in (6, 16):                                                            # deux projecteurs au pied des écrans
+        s.a(x, 1, "d:projecteur[pose=sol]", "north", haut=2)
     s.tubes([(3, 17), (9, 20), (14, 20), (20, 17), (11, 16)], "UAEAA")
     for x, e in ((1, "A"), (6, "A"), (11, "E"), (16, "A"), (21, "E")):
         objet(v, X + x, C + 4, Z + 18, {"A": "d:neon_plafonnier", "E": "d:neon_plafonnier_eteint"}[e], "south")

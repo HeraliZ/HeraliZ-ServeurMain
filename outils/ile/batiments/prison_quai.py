@@ -140,3 +140,4 @@ def prison_quai(v, alea, o):
     v.conteneur(26, -4 + 14 // 4 + 1, 46, "t4_sac_marin", "west")
     hors_circulation(v, 26, 5, 4, 45, 10, 14)
     v.entree(9, 1, "north", -1, True); v.entree(2, 10, "west", 1, False)
+    eclairer(v, "d:neon_plafonnier", 6, (27, 1, 5, 44, 4, 13))

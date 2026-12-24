@@ -295,21 +295,10 @@ def tronc_couche(g, bois, l):
 
 
 def tout():
-    """{famille: [formes]} : 8 à 12 formes par essence, des petites aux grandes."""
-    r = np.random.default_rng(1); f = {}
-    f["chene"] = [chene(100 + i, h, R) for i, (h, R) in enumerate([(7, 3.2), (8, 3.6), (9, 4.0), (10, 4.4), (11, 4.8), (12, 5.0), (13, 5.4), (14, 5.8), (15, 6.0), (16, 6.6), (18, 7.0)])]
-    f["hetre"] = [hetre(200 + i, h, R) for i, (h, R) in enumerate([(9, 3.0), (11, 3.4), (13, 3.8), (14, 4.2), (15, 4.4), (16, 4.6), (17, 4.8), (18, 5.0), (19, 5.4), (21, 5.6)])]
-    f["bouleau"] = [bouleau(300 + i, h, R) for i, (h, R) in enumerate([(7, 1.8), (9, 2.2), (10, 2.4), (11, 2.5), (12, 2.7), (13, 2.9), (14, 3.0), (15, 3.1), (16, 3.3), (18, 3.6)])]
-    f["pin"] = [pin(400 + i, h, R) for i, (h, R) in enumerate([(9, 2.8), (11, 3.2), (13, 3.6), (14, 3.8), (15, 4.0), (16, 4.2), (17, 4.4), (18, 4.6), (20, 5.0), (22, 5.2)])]
-    f["sapin"] = [sapin(500 + i, h, R) for i, (h, R) in enumerate([(5, 1.9), (7, 2.3), (9, 2.8), (11, 3.2), (12, 3.4), (14, 3.8), (15, 4.0), (17, 4.3), (19, 4.6), (21, 5.0), (23, 5.4)])]
-    f["sapin_neige"] = [sapin(600 + i, h, R, True) for i, (h, R) in enumerate([(5, 1.9), (7, 2.3), (9, 2.8), (11, 3.1), (13, 3.5), (15, 3.9), (17, 4.2), (19, 4.5)])]
-    f["mort"] = [mort(700 + i, h) for i, h in enumerate([5, 7, 8, 9, 10, 11, 12, 14, 15, 17])]
-    f["brule"] = [mort(750 + i, h, True) for i, h in enumerate([5, 7, 9, 10, 12, 13, 15, 16])]
-    f["saule"] = [saule(800 + i, h, R) for i, (h, R) in enumerate([(6, 2.6), (7, 3.0), (8, 3.4), (9, 3.8), (10, 4.2), (11, 4.5)])]
-    f["palmier"] = [palmier(900 + i, h) for i, h in enumerate([5, 6, 7, 8, 8, 9, 10, 10, 11, 12, 13, 14])]
+    """{famille: [formes]} encore faites de blocs : buissons (en attendant leur modèle) et rochers. Les arbres viennent de batiments/_arbres3d.py, les palmiers de _palmiers.py."""
+    f = {}
     for e in ("vert", "clair", "fleuri", "sombre", "bouleau"): f["buisson_" + e] = [buisson(8 * (100 + 7 * k + sum(map(ord, e))) + k, e) for k in range(8)]
     for m in ("gris", "moussu", "sable", "neige"): f["rocher_" + m] = [rocher(1200 + 7 * k + len(m), R, H, m) for k, (R, H) in enumerate([(1.3, 1.2), (1.7, 1.5), (2.1, 1.8), (2.5, 2.4), (3.0, 2.2), (3.4, 3.4), (4.2, 3.6), (5.0, 5.2)])]
-    for b in ("oak", "birch", "spruce"): f["souche_" + b] = [souche(1300 + k, b) for k in range(4)]; f["couche_" + b] = [tronc_couche(1350 + k, b, l) for k, l in enumerate((4, 5, 7, 9))]
     return f
 
 

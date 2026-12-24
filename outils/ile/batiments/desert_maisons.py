@@ -241,6 +241,8 @@ k.......k
     v.boite(1, 17, 6, 9, 17, 10, m.dalle + "[type=bottom]")
     D.parapet(v, 1, 1, 9, 5, 14, m, "chaperon", "nwe")
     D.parapet(v, 1, 11, 9, 15, 14, m, "chaperon", "swe")
+    for c in str(o.get("ouvert", "")):                                                # rangée : on passe d'une terrasse à l'autre
+        v.vide(1 if c == "w" else 9, 14, 12, 1 if c == "w" else 9, 16, 14)
     v.volee(3, 1, 7, "east", 4, "d:bois_palmier_escalier", sous=m.mur)
     v.volee(7, 5, 9, "west", 4, "d:bois_palmier_escalier", sous="d:bois_palmier")
     v.volee(3, 9, 7, "east", 5, "d:bois_palmier_escalier", sous="d:bois_palmier")
@@ -268,6 +270,12 @@ k.......k
     D.arcade(v, 3, 1, 16, "x", t)
     v.pose(5, 2, 16, "d:lanterne_orientale_murale[facing=south]")
     v.pose(9, 1, 16, "d:jarre[taille=grand]")
+    g = int(o.get("echoppe", alea.integers(4)))                                       # deux maisons sur quatre tiennent boutique sous une toile
+    if g < 2:
+        D.auvent(v, 6, 9, 17, 4, "south", ("rouge", "bleue", "safran")[(g + int(alea.integers(3))) % 3])
+        v.pose(9, 1, 16, "air")
+        v.conteneur(6, 1, 16, "nourriture1_etal_bois", "south") if g else v.meuble(6, 1, 16, "etal_bois", "south")
+        v.meuble(8, 1, 16, "sacs_epices" if g else "etagere_poteries", "south"); v.meuble(9, 1, 16, "rouleaux_tapis" if g else "sacs_epices", "south")
     D.user(v, 1, 0, 1, 9, 12, 16, m, 0.08)
     v.entree(3, 17)
     v.entree(8, 0, "north", principale=False)
