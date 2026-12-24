@@ -19,6 +19,7 @@ import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.inventory.InventoryMenu;
@@ -203,11 +204,12 @@ public final class RoutesRendu {
         }
     }
 
+    /** Les morceaux de carte sont là, et leur lumière aussi : elle arrive un peu après eux, et une route construite trop tôt était noire. */
     private static boolean charge(ClientLevel lvl, AABB b) {
         int x0 = Mth.floor(b.minX) >> 4, x1 = Mth.floor(b.maxX) >> 4, z0 = Mth.floor(b.minZ) >> 4, z1 = Mth.floor(b.maxZ) >> 4;
         for (int x = x0; x <= x1; x++)
             for (int z = z0; z <= z1; z++)
-                if (!lvl.getChunkSource().hasChunk(x, z)) return false;
+                if (!lvl.getChunkSource().hasChunk(x, z) || !lvl.getLightEngine().lightOnInSection(SectionPos.of(x, 4, z))) return false;
         return true;
     }
 
@@ -280,6 +282,9 @@ public final class RoutesRendu {
                     }
                 }
             }
+            // la dernière rangée est sur le carré voisin : sans elle, un bord resté noir ne se corrigeait jamais
+            C.lire(b, Math.min(m.t[i + 2], b.longueur), lvl);
+            h = (h * 31 + C.l0) * 31 + C.l1;
             for (int p = m.t[i + 1]; p < m.t[i + 2]; p += 4) {
                 b.point(p + 0.5, R);
                 BlockState s = lvl.getBlockState(POS.set(R[0], R[1] - 0.3, R[2]));

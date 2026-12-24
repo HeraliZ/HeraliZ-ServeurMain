@@ -208,7 +208,7 @@ public final class VoieRendu {
         int z0 = ((int) Math.floor(b.minZ)) >> 4, z1 = ((int) Math.floor(b.maxZ)) >> 4;
         for (int cx = x0; cx <= x1; cx++)
             for (int cz = z0; cz <= z1; cz++)
-                if (!lvl.getChunkSource().hasChunk(cx, cz)) return false;
+                if (!lvl.getChunkSource().hasChunk(cx, cz) || !lvl.getLightEngine().lightOnInSection(net.minecraft.core.SectionPos.of(cx, 4, cz))) return false;    // lumière arrivée aussi
         return true;
     }
 
