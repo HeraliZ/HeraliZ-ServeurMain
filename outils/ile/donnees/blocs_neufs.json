@@ -1110,6 +1110,13 @@
 "apercu": "minecraft:pointed_dripstone[vertical_direction=down]",
 "note": "trois ou quatre glaçons fins pendus au plafond (à poser sous un bloc) ; sans collision"
 },
+"heraliz_decors:glace_claire": {
+"p": {},
+"plein": true,
+"opaque": false,
+"apercu": "minecraft:light_blue_stained_glass",
+"note": "glace lisse, bleu clair, translucide, sans cadre : bloc à bloc, d'un seul tenant ; le jour passe au travers"
+},
 "heraliz_decors:treillis_acier": {
 "p": {},
 "plein": true,

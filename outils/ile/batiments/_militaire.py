@@ -417,7 +417,7 @@ def ogive(v, x, y, z, mat=KAKI, base=SOMBRE):
         v.pose(x + a, y + 1, z + b, "%s_escalier[facing=%s,half=bottom]" % (mat, f))
     v.pose(x, y, z, base)
     v.boite(x, y + 1, z, x, y + 2, z, mat)
-    v.pose(x, y + 3, z, "lightning_rod[facing=up]")
+    v.pose(x, y + 3, z, mat + "_dalle[type=bottom]")
 
 
 def hazard(v, x0, y, z0, x1, z1):

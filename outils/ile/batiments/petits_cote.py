@@ -137,7 +137,7 @@ def petit_conteneur_mer(v, alea, o):
         v.pose(x, 0, 5, "d:couche_sable[niveau=%d]" % k); v.pose(x, 0, 6, "d:couche_sable[niveau=%d]" % k)
     v.pose(17, 1, 9, sl("polished_deepslate_slab")); v.pose(18, 1, 9, sl("polished_deepslate_slab"))
     v.entree(19, 6, "east")
-    v.conteneur(8, 1, 5, "t2_etagere_atelier_tombee" if False else "t1_cartons_ecrases", "south"); v.conteneur(11, 1, 6, "t2_cartons_eventres", "north"); v.pose(10, 1, 5, "orange_wool"); v.pose(5, 2, 5, "orange_wool"); v.pose(4, 2, 6, "orange_wool")
+    v.conteneur(8, 1, 5, "t1_cartons_ecrases", "south"); v.conteneur(11, 1, 6, "t2_cartons_eventres", "north"); v.pose(10, 1, 5, "orange_wool"); v.pose(5, 2, 5, "orange_wool"); v.pose(4, 2, 6, "orange_wool")
     surprise(v, o, [(4, 2, 5, "t4_caisse_munitions_bois", "east"), (4, 2, 5, "t5_caisse_munitions_lourdes", "east"), (4, 2, 5, "t4_cantine_ouverte", "east")], 1, .85)
     v.conteneur(13, 1, 10, "t1_cagettes_marche", "south"); v.conteneur(3, 1, 11, "t2_tonneau", "south"); v.pose(8, 1, 11, sl("spruce_slab")); v.pose(9, 1, 10, sl("spruce_slab")); v.meuble(16, 1, 1, "bouee_cardinale", "south")
     galets(v, 2, (0, 9, 14, 12))
@@ -165,7 +165,7 @@ def petit_naufrage(v, alea, o):
     for x in range(14, 19):                                                # radeau tiré au bord
         for z in range(3, 9):
             v.pose(x, 1, z, "oak_log[axis=z]")
-    v.boite(14, 2, 4, 18, 2, 4, sl("spruce_slab")); v.boite(14, 2, 7, 18, 2, 7, sl("spruce_slab")); v.boite(16, 2, 5, 16, 5, 5, "spruce_fence"); v.boite(17, 4, 5, 18, 5, 5, "white_stained_glass_pane") if False else None
+    v.boite(14, 2, 4, 18, 2, 4, sl("spruce_slab")); v.boite(14, 2, 7, 18, 2, 7, sl("spruce_slab")); v.boite(16, 2, 5, 16, 5, 5, "spruce_fence")
     L = {"S": ("###", "#..", "###", "..#", "###"), "O": ("###", "#.#", "#.#", "#.#", "###")}
     for i, k in enumerate("SOS"):
         for r, t in enumerate(L[k]):
@@ -268,7 +268,7 @@ def petit_ponton_peche(v, alea, o):
         for x in (4, 8):
             v.boite(x, -9, z, x, 1 if z not in (3, 23) else 2, z, ECORCE["oak"])
         v.boite(4, -1, z, 8, -1, z, "stripped_spruce_log[axis=x]")
-    v.boite(4, 0, 15, 12, 0, 23, "spruce_planks") if False else v.boite(8, 0, 15, 12, 0, 22, "spruce_planks")
+    v.boite(8, 0, 15, 12, 0, 22, "spruce_planks")
     for x, z in ((12, 15), (12, 19), (12, 22), (9, 22)):
         v.boite(x, -9, z, x, -1, z, ECORCE["oak"])
     # cabane sur la plateforme
@@ -294,7 +294,6 @@ def petit_carrelet(v, alea, o):
                 v.boite(x, -10, z, x, 1, z, ECORCE["oak"])
             else:
                 v.pose(x, 1, z, "spruce_fence")
-                v.pose(x, 0, z, "spruce_planks") if False else None
     # plateforme et cabane
     for x in (4, 8, 12):
         for z in (12, 16, 20):
@@ -311,19 +310,13 @@ def petit_carrelet(v, alea, o):
     for i in range(6):
         v.pose(8, 1 + i, 18 + (i + 1) // 2, "stripped_spruce_log")
     v.boite(8, 7, 21, 8, 7, 23, "stripped_spruce_log[axis=z]"); v.pose(8, 6, 23, "chain"); v.pose(8, 5, 23, "chain"); v.pose(7, 1, 19, "d:treuil_cable[facing=south]")
-    for x in range(4, 13):
-        for z in range(22, 25):
-            if v.dedans(x, 3, z):
-                v.pose(x, 4 if abs(x - 8) < 3 else 5, z, "u:filet_camouflage[facing=south]") if False else None
-    for x in range(5, 12):
-        v.pose(x, 4, 24, "cobweb") if False else None
     v.boite(5, 4, 22, 11, 4, 22, ECORCE["spruce"]); v.boite(5, 4, 24, 11, 4, 24, ECORCE["spruce"])
     for x in (5, 11):
         v.pose(x, 4, 23, ECORCE["spruce"])
     for x in range(6, 11):
         v.pose(x, 3, 23, "u:filet_camouflage[facing=south]")
     # dedans
-    v.conteneur(5, 1, 13, "t2_couchette_marin" if False else "t2_caisse_peche", "south"); v.meuble(5, 1, 15, "lit_simple", "south") if False else v.conteneur(10, 1, 13, "nourriture2_etagere_conserves_penchee", "south"); v.pose(6, 1, 13, "d:table_rustique"); v.pose(7, 1, 13, "d:chaise_paillee[facing=west]") if False else None
+    v.conteneur(5, 1, 13, "t2_caisse_peche", "south"); v.conteneur(10, 1, 13, "nourriture2_etagere_conserves_penchee", "south"); v.pose(6, 1, 13, "d:table_rustique")
     v.conteneur(11, 1, 16, "t2_casier_peche", "west"); v.pose(7, 3, 15, "lantern[hanging=true]"); v.conteneur(12, 1, 19, "t1_casier_peche", "west"); v.meuble(4, 1, 20, "casier_peche", "east")
     surprise(v, o, [(5, 1, 16, "t3_housse_fusil", "east"), (5, 1, 16, "t4_sac_marin", "east"), (5, 1, 16, "t3_coffre_chasse", "east")], 1, .6)
     v.entree(8, 0, "north")
@@ -344,10 +337,10 @@ def petit_blockhaus_casemate(v, alea, o):
     # masse de béton : murs de deux blocs
     _beton(v, 4, -2, 3, 16, 5, 13)
     _beton(v, 5, 6, 6, 15, 6, 12)
-    v.vide(6, 1, 9, 14, 3, 11); v.boite(6, 0, 9, 14, 0, 11, "d:beton_peint_vert" if False else "stone")      # chambre de tir
+    v.vide(6, 1, 9, 14, 3, 11); v.boite(6, 0, 9, 14, 0, 11, "stone")      # chambre de tir
     v.vide(6, 1, 5, 9, 3, 7); v.vide(11, 1, 5, 14, 3, 7)                                                     # soute, chambrée
     v.vide(10, 1, 3, 10, 3, 8); v.vide(9, 1, 6, 11, 2, 6); v.pose(10, 1, 4, 1)
-    v.porte(10, 1, 3, "d:porte_douane" if False else "b:door_bunker", "north", ouverte=True) if False else v.porte(10, 1, 4, "iron_door", "north", ouverte=True)
+    v.porte(10, 1, 4, "iron_door", "north", ouverte=True)
     v.vide(10, 1, 0, 10, 3, 3)
     for z in (0, 1, 2):                                                     # tranchée d'accès au nord
         _beton(v, 9, 0, z, 9, 2, z); _beton(v, 11, 0, z, 11, 2, z)
@@ -361,17 +354,15 @@ def petit_blockhaus_casemate(v, alea, o):
     for y in range(1, 7):
         v.pose(14, y, 5, "ladder[facing=west]")
     v.boite(13, 7, 4, 15, 7, 6, "polished_deepslate"); v.pose(14, 7, 5, tr("iron_trapdoor", "west", True)); v.pose(14, 6, 5, "ladder[facing=west]")
-    v.entree(13, 5, y=8, principale=False) if False else None
     dune(v, h, garde=lambda x, z: z >= 14 or 9 <= x <= 11 and z <= 3)
     # affût rouillé, caisses, lits, inscriptions
     v.pose(10, 1, 11, "polished_deepslate"); v.pose(10, 2, 11, "polished_deepslate_wall"); v.boite(10, 2, 12, 10, 2, 13, sl("polished_deepslate_slab", "top"))
-    v.conteneur(7, 1, 9, "t4_caisses_militaires_renversees", "south") if False else v.conteneur(6, 1, 9, "t4_etagere_militaire_penchee", "south"); v.conteneur(14, 1, 10, "t4_caisse_obus", "west"); v.conteneur(13, 1, 11, "t4_caisses_munitions", "north")
-    v.conteneur(6, 1, 5, "munitions4_etagere_militaire", "south"); v.conteneur(8, 1, 5, "t4_etagere_militaire_tombee" if False else "t4_casier_militaire_ouvert", "south")
-    v.pose(12, 1, 5, "d:lit_camp_militaire[facing=south]"); v.pose(11, 1, 7, "d:lit_superpose[facing=east]") if False else None; v.conteneur(12, 1, 7, "t4_casier_militaire_tombe", "east") if False else v.conteneur(13, 1, 7, "t4_cantine", "north")
+    v.conteneur(6, 1, 9, "t4_etagere_militaire_penchee", "south"); v.conteneur(14, 1, 10, "t4_caisse_obus", "west"); v.conteneur(13, 1, 11, "t4_caisses_munitions", "north")
+    v.conteneur(6, 1, 5, "munitions4_etagere_militaire", "south"); v.conteneur(8, 1, 5, "t4_casier_militaire_ouvert", "south")
+    v.pose(12, 1, 5, "d:lit_camp_militaire[facing=south]"); v.conteneur(13, 1, 7, "t4_cantine", "north")
     v.pose(8, 3, 10, "d:lampe_urgence"); v.pose(8, 3, 6, "lantern[hanging=true]"); v.pose(12, 3, 6, "d:lampe_urgence")
-    v.pose(7, 2, 11, "d:tag_mur[motif=nous_sommes_la,facing=north]") if False else None
     surprise(v, o, [(9, 1, 7, "t5_caisse_munitions_lourdes", "north"), (6, 1, 7, "t5_caisse_optiques", "north"), (6, 1, 7, "t5_caisse_transmissions", "north")], 1, .8)
-    v.usure(4, 1, 3, 16, 6, 14, "d:beton_banche", "mossy_cobblestone" if False else "light_gray_concrete", .08)
+    v.usure(4, 1, 3, 16, 6, 14, "d:beton_banche", "light_gray_concrete", .08)
 
 
 @batiment("petit_blockhaus_eventre", "militaire", (19, 10, 17), niveau=3, zones=P_ + ("cote",), cave=4, note="blockhaus basculé sur la plage par l'érosion, fendu en deux, tagué ; un abri de fortune dedans")
@@ -398,7 +389,7 @@ def petit_blockhaus_eventre(v, alea, o):
                     v.pose(x, y, z, 0 if y > 0 else "sand")
     for y, z in ((2, 6), (3, 8), (4, 10), (2, 11), (5, 7)):
         if v.lire(10, y, z) > 1:
-            v.pose(11, y, z, "end_rod[facing=east]") if False else v.pose(11, y, z, "chain[axis=x]")
+            v.pose(11, y, z, "chain[axis=x]")
     # arêtes éclatées, coin arraché au sud-est, coulures sombres
     m3 = champ(v, ech=2.2)
     for x in range(v.l):
@@ -430,7 +421,7 @@ def petit_blockhaus_eventre(v, alea, o):
             for y in range(-3, 1):
                 if v.lire(x, y, z) == 1:
                     v.pose(x, y, z, "sand")
-    v.entree(11, 14); v.vide(11, 1, 7, 11, 3, 13) if False else None
+    v.entree(11, 14)
     h = np.zeros((v.p, v.l))
     for z in range(v.p):
         for x in range(v.l):
@@ -512,7 +503,6 @@ def petit_grotte_marine(v, alea, o):
     v.entree(9, 6, y=k + 1) if v.lire(9, k + 1, 6) in (0, 1) else None
     if not v.notes.get("entrees"):
         v.entree(9, 4, y=k + 1)
-    v.boite(8, k + 1, 4, 10, k + 1, 4, sl("spruce_slab")) if False else None
     v.pose(7, k + 1, 5, "d:rocher[taille=grand]") if v.lire(7, k + 1, 5) == 0 and top[5, 7] == k else None
     r = [(x, z) for x in range(7, 19) for z in range(5, 9) if v.lire(x, 1, z) == 1 and v.lire(x, 0, z) > 1 and v.lire(x, 2, z) == 1 and not (abs(x - 9) < 2 and z < 8) and x not in (14, 15) and (z in (5, 8) or x in (17, 18))]
     def met(nom_, f, cle):
@@ -548,7 +538,7 @@ def petit_baleine(v, alea, o):
     for q in ((19, 1, 4), (19, 1, 8), (18, 2, 4), (18, 2, 8), (20, 2, 6), (20, 2, 5), (20, 2, 7), (20, 1, 6)):
         v.pose(*q, 0)
     v.pose(0, 1, 5, avec(e, axis="z")); v.pose(0, 1, 7, avec(e, axis="z")); v.pose(8, 1, 11, avec(e, axis="x")); v.pose(13, 1, 11, avec(e, axis="z"))
-    v.conteneur(3, 1, 1, "t2_tente_igloo", "south") if False else v.conteneur(3, 1, 2, "t2_tente_igloo", "south"); v.conteneur(8, 1, 1, "t3_valise_scientifique", "south"); v.pose(10, 1, 1, "d:table_metal"); v.pose(10, 2, 1, "d:microscope_labo[facing=south]"); v.pose(11, 1, 1, "d:chaise_metal[facing=west]")
+    v.conteneur(3, 1, 2, "t2_tente_igloo", "south"); v.conteneur(8, 1, 1, "t3_valise_scientifique", "south"); v.pose(10, 1, 1, "d:table_metal"); v.pose(10, 2, 1, "d:microscope_labo[facing=south]"); v.pose(11, 1, 1, "d:chaise_metal[facing=west]")
     v.conteneur(13, 1, 1, "t2_glaciere", "south"); v.pose(5, 1, 9, "d:jonchee")
     surprise(v, o, [(15, 1, 1, "t5_glaciere_vaccins", "south"), (12, 1, 6, "t4_sac_a_dos", "south"), (15, 1, 1, "t3_sac_secours", "south")], 1, .6)
     v.entree(11, 12); galets(v, 3)

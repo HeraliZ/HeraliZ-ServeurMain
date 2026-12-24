@@ -54,7 +54,18 @@ def essai(t,P,ia,ib,sa,sb,axe,c,sens,R,raide):
     a=reechantillonner(a,1.0) if len(a)>2 else np.zeros((0,2)); b=reechantillonner(b,1.0) if len(b)>2 else np.zeros((0,2)); Q=np.concatenate([a[:-1],D,b[1:]]); na=max(0,len(a)-1); fixe=np.zeros(len(Q),bool); fixe[na:na+len(D)]=True
     fixe[:3 if ia>0 else 1]=True; fixe[-3 if ib<len(P)-1 else -1:]=True
     X=tendre(Q,fixe,R,longueur=raide,ferme=False,pas=1.0,tours=26); r=rayons(X,1.0,5.0); r[na:na+len(D)]=1e5; return X,float(r.min()),na,na+len(D)-1
-def redresser(P,ch,R,G,GE,x0,z0,h=None,bornes=(),portee=60,decal=12,creux=8.5,tirant=4.8,rive=6.0,raide=13.0,choix=None,dit=None):
+def eviter(t,P,i0,i1,ia,ib,ch,R,raide,decal=9):
+    """Le tracé mord sur l'eau sans avoir à la passer : on le décale au sec, du plus petit écart possible. None si l'eau est vraiment en travers."""
+    Q=P[ia:ib+1]; n=len(Q); m0,m1=max(0,i0-ia-6),min(n-1,i1-ia+6); T=tangentes(Q,4); N=np.stack([-T[:,1],T[:,0]],1); w=N[(m0+m1)//2]; k=np.arange(n); g=np.where(k<m0,_doux(k/max(1,m0)),np.where(k>m1,_doux((n-1-k)/max(1,n-1-m1)),1.))
+    if (ia==0 and m0<4) or (ib==len(P)-1 and n-1-m1<4): pass
+    for o in sorted(range(-decal,decal+1),key=abs):
+        if not o: continue
+        X=reechantillonner(Q+w*(o*g)[:,None],1.0); f=np.zeros(len(X),bool); f[:3]=f[-3:]=True
+        if len(X)<9: return None
+        X=tendre(X,f,R,longueur=raide,ferme=False,pas=1.0,tours=8); U=tangentes(X,2); M=np.stack([-U[:,1],U[:,0]],1)
+        if not any(t.mouille(X+M*d).any() for d in(-ch-1.2,-ch/2,0.,ch/2,ch+1.2)): return X
+    return None
+def redresser(P,ch,R,G,GE,x0,z0,h=None,bornes=(),portee=60,decal=12,creux=8.5,tirant=4.8,rive=6.0,raide=13.0,choix=None,dit=None,contourner=False):
     """bornes : indices de P à ne pas bouger (portes, carrefours) ; portee : longueur d'approche permise de chaque côté (blocs) ; decal : écart permis avec le tracé d'avant ; choix : {n° de traversée: (axe, c)}."""
     t=Terrain(G,GE,x0,z0); P=np.asarray(P,float); T=passages(t,P,h,creux); faits=[]; demi=ch+2.0; nouv=[]; q0=0
     if not T: return P,[]
@@ -65,6 +76,9 @@ def redresser(P,ch,R,G,GE,x0,z0,h=None,bornes=(),portee=60,decal=12,creux=8.5,ti
         if i1-i0<6: d=P[min(len(P)-1,i1+8)]-P[max(0,i0-8)]
         d=d/max(1e-9,np.hypot(*d)); M=P[m]; mieux=None; L0=(i1-i0)*.5
         if ax and not(choix and n in choix): nouv.append(dict(axe=ax,c=float(P[m][1 if ax=='x' else 0]),deja=True)); continue
+        if contourner and surf is not None:
+            X=eviter(t,P,i0,i1,ia,ib,ch,R,raide)
+            if X is not None: nouv.append(dict(axe=None,deja=False,contourne=True)); morceaux.append((ia,ib,X)); debut=ib; continue
         axes=[choix[n][0]] if choix and n in choix else [q for q,v in(('x',abs(d[0])),('z',abs(d[1]))) if v>.42]
         for axe in axes:
             k=0 if axe=='x' else 1; sens=1 if d[k]>0 else -1; base=math.floor(M[1-k])+parite(ch)

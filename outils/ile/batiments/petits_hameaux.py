@@ -44,7 +44,7 @@ def hameau_fontaine(v, alea, o):
     for f, (dx, dz) in VEC.items():
         v.pose(c + dx, 4, c + dz, st("stone_brick_stairs", OPP[f], "top"))
     v.entree(5, 10); v.vide(0, 1, 0, 0, 1, 0)
-    v.conteneur(9, 1, 2, "t1_corbeille_rue", "south"); v.pose(1, 1, 5, "d:banc_parc[facing=west]") if False else None
+    v.conteneur(9, 1, 2, "t1_corbeille_rue", "south")
 
 
 @batiment("hameau_chai", "commerce", (21, 14, 15), niveau=2, zones=H_, cave=6, note="chai de vigneron : cuves, pressoir, étiquetage, cave voûtée aux tonneaux")
@@ -109,7 +109,7 @@ def hameau_potier(v, alea, o):
     v.boite(6, 1, z1, 9, 1, z1, "stone_bricks"); v.boite(6, 2, z1, 9, 3, z1, "glass_pane"); fenetre(v, 5, 2, z0, "north", 2, 2); fenetre(v, x0, 2, 6, "west", 2, 2)
     v.pose(7, 1, 9, "d:table_rustique"); v.pose(6, 1, 9, "d:chaise_paillee[facing=east]"); v.pose(8, 1, 9, "grindstone[face=floor,facing=south]")
     v.conteneur(3, 1, 5, "t2_etagere_poteries", "east"); v.conteneur(3, 1, 6, "t1_etagere_poteries", "east"); v.conteneur(8, 1, 4, "t2_etagere_atelier_penchee", "south"); v.conteneur(4, 1, 4, "t1_etagere_poteries", "south")
-    v.pose(7, 1, 4, "d:jarre"); v.pose(10, 1, 9, "d:petite_jarre"); v.pose(10, 1, 10, "d:jarre"); v.conteneur(3, 1, 9, "t2_sacs_engrais", "east") if False else v.conteneur(3, 1, 10, "t1_pots_peinture", "east")
+    v.pose(7, 1, 4, "d:jarre"); v.pose(10, 1, 9, "d:petite_jarre"); v.pose(10, 1, 10, "d:jarre"); v.conteneur(3, 1, 10, "t1_pots_peinture", "east")
     v.pose(5, 4, 7, "lantern[hanging=true]")
     # four bouteille : ventre rond, gueule à l'ouest vers l'atelier
     cx, cz = 16, 7
@@ -151,8 +151,8 @@ def hameau_tour_garde(v, alea, o):
             v.boite(x, 8, z, x, 10, z, e)
     v.boite(1, 11, 1, 7, 11, 7, sl("d:tole_grise_dalle")); v.pose(4, 10, 5, "lantern[hanging=true]")
     v.boite(2, 9, 7, 2, 9, 7, "c:sacs_sable"); v.pose(5, 9, 7, "c:sacs_sable"); v.pose(6, 9, 7, "c:sacs_sable")
-    v.pose(4, 8, 5, "d:chaise_metal[facing=south]"); v.conteneur(5, 8, 3, "t3_caisses_militaires_renversees" if False else "t3_sac_tactique", "west"); v.conteneur(3, 8, 5, "munitions3_casier_militaire", "east")
-    surprise(v, o, [(5, 8, 5, "t5_mitrailleuse_trepied" if False else "t4_caisses_munitions", "west"), (5, 8, 5, "t5_projecteur_campagne", "north")], 1, .6)
+    v.pose(4, 8, 5, "d:chaise_metal[facing=south]"); v.conteneur(5, 8, 3, "t3_sac_tactique", "west"); v.conteneur(3, 8, 5, "munitions3_casier_militaire", "east")
+    surprise(v, o, [(5, 8, 5, "t4_caisses_munitions", "west"), (5, 8, 5, "t5_projecteur_campagne", "north")], 1, .6)
     v.entree(3, 0, "north")
 
 
@@ -182,7 +182,7 @@ def hameau_porte(v, alea, o):
             v.boite(x, 1, z, x, 4, z, "orange_wool" if z != 6 else "spruce_planks") if x == 13 or z < 6 else None
     v.conteneur(13, 7, 2, "t3_caisse_cartouches", "west"); v.pose(9, 7, 2, "d:chaise_metal[facing=south]")
     v.conteneur(1, 1, 5, "t1_fut_brule", "south"); v.conteneur(16, 1, 5, "t1_sacs_poubelle", "south")
-    v.pose(1, 2, 5, 0) if False else None; v.entree(9, 6); v.entree(2, 0, "north", principale=False)
+    v.entree(9, 6); v.entree(2, 0, "north", principale=False)
 
 
 def _brulee(v, alea, o, forme=0):
@@ -262,7 +262,7 @@ def _brulee(v, alea, o, forme=0):
     for x, z in ((5, 10), (10, 6), (4, 6), (10, 11), (6, 4)):
         v.pose(x, 1, z, "d:tas_charbon" if (x + z) % 3 == 0 else "d:gravats[taille=%s]" % ("moyen" if x % 2 else "petit")) if v.lire(x, 1, z) == 1 else None
     surprise(v, o, [(11, 1, 11, "t3_caisse_securite_civile", "west"), (3, 1, 10, "t4_coffre_fort_ouvert", "east") if forme == 0 else (3, 1, 10, "t3_malle_pompier", "east"), (11, 1, 8, "t3_malle_pompier", "west")], 1, .5)
-    tache(v, 7, 13.4, 5.5, 1.4, [("coal_block" if False else "coarse_dirt", .7), ("dirt", 1)]); fondations(v, "cobblestone")
+    tache(v, 7, 13.4, 5.5, 1.4, [("coarse_dirt", .7), ("dirt", 1)]); fondations(v, "cobblestone")
     herbes(v, 10, ("dead_bush", "grass", "fern"), contre=True)
 
 
@@ -308,13 +308,13 @@ def hameau_coron(v, alea, o):
             v.pose(a + 5, 2, z1 + 1, "d:barricade[facing=south]"); v.pose(a + 6, 3, z1 + 1, "d:barricade[facing=south]")
         fenetre(v, a + 3, 2, z0, "north", 2, 2); v.porte(a + 6, 1, z0, "acacia_door", "north"); v.entree(a + 6, z0 - 1, "north", principale=False)
         for x in (a + 3, a + 4):                                              # châssis de toit
-            v.pose(x, 7, z1 - 1, "gray_stained_glass_pane") if False else None
+            None
         # cuisine au fond à gauche, table, poêle ; escalier raide vers la chambre sous le toit
         v.conteneur(a + 1, 1, 4, ["nourriture1_cuisine_meuble_bas", "t1_cuisine_meuble_casse", "t1_cuisine_evier"][c], "east"); v.meuble(a + 1, 1, 5, "cuisine_plaques", "east"); v.meuble(a + 5, 1, 7, "table_cuisine", "north") if c != 0 else v.meuble(a + 5, 1, 7, "table_renversee", "south")
         v.meuble(a + 4, 1, 6, "chaise_bois", "south")
         v.volee(a + 1, 1, 3, "east", 4, "spruce_stairs")
         v.conteneur(a + 7 - (i < 2 and 0), 1, 5, "t1_range_chaussures", "west") if v.libre(a + 7, 1, 5) else None
-        v.meuble(a + 2, 5, 7 + 0, "lit_double" if i % 2 else "lit_simple", "north") if False else v.meuble(a + 2, 5, 7, "lit_simple", "south"); v.conteneur(a + 6, 5, 7, ["t1_armoire_renversee", "t2_valise", "t2_table_chevet"][c], "south") if c else v.conteneur(a + 5, 5, 7, "t1_armoire_renversee", "south")
+        v.meuble(a + 2, 5, 7, "lit_simple", "south"); v.conteneur(a + 6, 5, 7, ["t1_armoire_renversee", "t2_valise", "t2_table_chevet"][c], "south") if c else v.conteneur(a + 5, 5, 7, "t1_armoire_renversee", "south")
         v.conteneur(a + 7, 5, 4, "t2_casier_mineur_suspendu" if c == 1 else "t1_tas_vetements", "west") if v.libre(a + 7, 5, 4) else None
         v.pose(a + 4, 3, 5, "lantern[hanging=true]") if c else None
         v.boite(a + 7, 6, z0, a + 7, 11, z0, "bricks") if i < 3 and False else None
@@ -324,7 +324,7 @@ def hameau_coron(v, alea, o):
         if c == 1:
             v.boite(a + 4, 0, 11, a + 6, 0, 11, "farmland[moisture=7]"); [v.pose(a + 4 + k, 1, 11, "potatoes[age=7]") for k in range(3)]
         elif c == 0:
-            v.conteneur(a + 5, 1, 11, "t1_velo" if False else "t2_brouette", "south")
+            v.conteneur(a + 5, 1, 11, "t2_brouette", "south")
     for x in (9, 17):
         v.boite(x, 8, 5, x, 12 - 1, 5, "bricks")
     surprise(v, o, [(1 + 8 * etat_.index(2) + 4, 5, 4, "t3_coffre_chasse", "south"), (1 + 8 * etat_.index(2) + 4, 5, 4, "t4_sac_a_dos", "south")], 1, .7)
@@ -336,13 +336,13 @@ def hameau_quarantaine(v, alea, o):
     t = "d:bache_kaki"
     # grande tente en demi-lune, ouverte aux deux bouts
     for x in range(3, 14):
-        v.boite(x, 0, 3, x, 0, 9, "smooth_stone" if False else "coarse_dirt")
+        v.boite(x, 0, 3, x, 0, 9, "coarse_dirt")
         for z, y, f in ((2, 1, "south"), (3, 2, "south"), (4, 3, "south"), (10, 1, "north"), (9, 2, "north"), (8, 3, "north")):
             v.pose(x, y, z, st(t + "_escalier", f))
         v.boite(x, 4, 5, x, 4, 7, sl(t + "_dalle")); v.vide(x, 1, 3, x, 1, 9); v.vide(x, 2, 4, x, 2, 8); v.vide(x, 3, 5, x, 3, 7)
-    v.boite(3, 1, 3, 3, 2, 4, t); v.boite(3, 1, 8, 3, 2, 9, t); v.pose(3, 1, 3, t); v.pose(3, 3, 5, t); v.pose(3, 3, 7, t); v.boite(3, 2, 4, 3, 3, 4, t) if False else None
+    v.boite(3, 1, 3, 3, 2, 4, t); v.boite(3, 1, 8, 3, 2, 9, t); v.pose(3, 1, 3, t); v.pose(3, 3, 5, t); v.pose(3, 3, 7, t)
     v.entree(2, 6, "west"); v.entree(14, 6, "east", principale=False)
-    v.conteneur(5, 1, 4, "soins3_etagere_medicale_penchee" if False else "soins3_chariot_soins_renverse", "east"); v.meuble(8, 1, 4, "lit_hopital", "east"); v.meuble(11, 1, 4, "lit_hopital_renverse", "east"); v.meuble(10, 1, 8, "pied_perfusion", "north") if v.libre(10, 2, 8) else None
+    v.conteneur(5, 1, 4, "soins3_chariot_soins_renverse", "east"); v.meuble(8, 1, 4, "lit_hopital", "east"); v.meuble(11, 1, 4, "lit_hopital_renverse", "east"); v.meuble(10, 1, 8, "pied_perfusion", "north") if v.libre(10, 2, 8) else None
     v.conteneur(8, 1, 8, "soins3_brancard_renverse", "east"); v.conteneur(5, 1, 8, "soins2_cartons_medicaux_eventres", "north"); v.conteneur(12, 1, 8, "t3_sac_secours", "north"); v.pose(7, 3, 6, "d:lampe_urgence")
     _t = [("grande_flaque", 9, 6), ("gouttes", 10, 6)]
     for f, x, z in _t:
@@ -352,6 +352,6 @@ def hameau_quarantaine(v, alea, o):
         v.pose(x, 1, 3, "d:barrage_routier[facing=south]"); v.pose(x, 1, 9, "d:barrage_routier[facing=south]")
     for x, z in ((15, 11), (16, 11), (17, 11), (15, 12)):
         v.pose(x, 1, z, "d:sac_mortuaire[facing=south]")
-    v.pose(1, 1, 2, "u:panneau_radiation") if False else None; v.pose(1, 1, 10, "u:barbeles[facing=west]"); v.pose(1, 1, 11, "u:barbeles[facing=west]"); v.pose(1, 1, 1, "u:barbeles[facing=west]")
+    v.pose(1, 1, 10, "u:barbeles[facing=west]"); v.pose(1, 1, 11, "u:barbeles[facing=west]"); v.pose(1, 1, 1, "u:barbeles[facing=west]")
     surprise(v, o, [(12, 1, 5, "t5_caisse_medicale_onu", "west"), (12, 1, 7, "t4_caisse_medicale", "west"), (12, 1, 5, "t5_kit_decontamination", "west")], 1, .75)
     herbes(v, 8, ("grass", "dead_bush"))

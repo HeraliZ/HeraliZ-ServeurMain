@@ -269,6 +269,10 @@ helicoptere_ecrase_cabine|3x4x6|hélicoptère écrasé : cabine éventrée, port
 helicoptere_ecrase_queue|3x3x5|poutre de queue cassée, dérive, petit rotor
 helicoptere_ecrase_pale_gauche|2x3x3|pale pliée qui retombe
 helicoptere_ecrase_pale_droite|2x3x3|pale cassée
+helicoptere_pose_cabine|3x4x6|hélicoptère entier, abandonné sur son aire (à poser avec _grands.poser_grand, nom helicoptere_pose)
+helicoptere_pose_queue|3x4x5|sa queue
+helicoptere_pose_pale_gauche|2x1x3|bout de pale, en l'air
+helicoptere_pose_pale_droite|2x1x3|bout de pale, en l'air
 avion_leger_epave_avant|3x3x4|petit avion à hélice : moteur, hélice tordue, cabine (à poser avec _grands.poser_grand)
 avion_leger_epave_arriere|3x3x4|fuselage arrière et dérive
 avion_leger_epave_aile_gauche|3x3x3|aile haute encore en place

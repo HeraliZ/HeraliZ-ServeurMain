@@ -2,12 +2,12 @@
 import math
 
 from _militaire import *  # noqa: F401,F403
-from _militaire import batiment, etage, colle, coin, lampes, rail, socle, hazard, terrasse, ventilation, disque, semer  # noqa: F401
+from _militaire import batiment, loger, Volume, etage, colle, coin, lampes, rail, socle, hazard, terrasse, ventilation, disque, semer  # noqa: F401
 from _degats import incendie, toit_effondre, plancher_effondre
 
 VUES = {"aero_pompiers": [("Devant les portes", 14.0, 2.62, 31.0, 200, -4), ("Dans la remise", 20.4, 2.62, 8.0, 50, 0), ("Réserve de matériel", 26.5, 2.62, 10.4, 95, 8), ("Salle de veille", 29.4, 2.62, 17.6, 60, 6), ("Chambrée", 27.4, 7.62, 11.4, 120, 8), ("Salle commune", 28.6, 7.62, 12.4, 232, 8)],
         "aero_baraquement": [("Couloir", 4.6, 2.62, 11.0, 270, 2), ("Chambrée", 13.4, 2.62, 9.4, 120, 8), ("Le bout brûlé", 33.0, 2.62, 11.0, 270, 0), ("À l'étage, au bord du trou", 31.0, 7.62, 11.0, 270, 14), ("De dehors, à l'est", 54.0, 4.0, 24.0, 125, -4)],
-        "aero_mess": [("Sous la rotonde", 14.0, 2.62, 26.5, 200, -4), ("Bar", 20.6, 2.62, 13.0, 60, 4), ("Cuisine", 40.4, 2.62, 19.6, 125, 8), ("Réserve", 34.4, 2.62, 12.4, 125, 8), ("Terrasse", 24.0, 3.0, 33.0, 150, 0)]}
+        "aero_mess": [("Sous la rotonde", 14.0, 2.62, 24.5, 200, -4), ("Bar", 20.6, 2.62, 11.0, 60, 4), ("Cuisine", 40.4, 2.62, 17.6, 125, 8), ("Réserve", 34.4, 2.62, 10.4, 125, 8), ("Terrasse", 24.0, 3.0, 31.0, 150, 0)]}
 
 
 @batiment("aero_pompiers", "militaire", (40, 20, 30), niveau=4, zones=("aerodrome",), cave=3, unique=True,
@@ -189,9 +189,15 @@ def aero_baraquement(v, alea, o):
     v.entree(1, z0 + 6, "west", principale=False)
 
 
-@batiment("aero_mess", "militaire", (46, 13, 36), niveau=4, zones=("aerodrome",), cave=3, unique=True,
+@batiment("aero_mess", "militaire", (46, 13, 34), niveau=4, zones=("aerodrome",), cave=3, unique=True,
           note="mess des équipages : grande salle ronde vitrée sous une dalle mince, bar au centre, cuisine, réserve de vivres, terrasse au sud")
 def aero_mess(v, alea, o):
+    w = Volume(46, 13, 36, cave=3, nom=v.nom, graine=int(alea.integers(1 << 30)))
+    _mess(w)
+    loger(v, w, 0, 0, -2)                                            # les deux rangées du nord restaient vides
+
+
+def _mess(v):
     M, P, S, SOL = BRIQUE_B, BETON, SOMBRE, "d:parquet_sombre"
     cx, cz, R = 14, 18, 10
     # rotonde : parquet, vitrage entre meneaux, dalle ronde débordante, lanterneau

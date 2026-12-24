@@ -374,7 +374,7 @@ def prairie(v, x0, z0, x1, z1, y, part=0.5, herbe=0.42, arbustes=0.02, mousse="m
             bord = any(not (0 <= k + q < F[0] and 0 <= i + w < F[1] and t[k + q, i + w]) for q, w in ((1, 0), (-1, 0), (0, 1), (0, -1)))
             n = 1 if bord else 1 + int(c1[k, i]) + int(c2[k, i])
             r = a.random()
-            p = "herbe" if r < 0.74 else "fougere" if r < 0.93 else ("fleur_jaune", "fleur_blanche")[int(a.integers(2))]
+            p = "herbe" if r < 0.72 else "fougere" if r < 0.97 else ("fleur_jaune", "fleur_blanche")[int(a.integers(2))]
             if r < arbustes:
                 v.pose(x, y, z, "grass_block"); v.pose(x, y + 1, z, ("azalea", "oak_sapling")[int(a.integers(2))])
             elif bord and r > 0.9:

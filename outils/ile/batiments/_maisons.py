@@ -35,7 +35,7 @@ TUILE_GRISE = Mat("d:tuile_grise", "d:tuile_grise_escalier", "d:tuile_grise_dall
 ARGENT = Mat("d:bardeau", "d:bardeau_escalier", "d:bardeau_dalle")                   # bardeaux de bois gris argenté
 TOLE = Mat("d:tole_grise", "d:tole_grise_escalier", "d:tole_grise_dalle")
 CHAUME = Mat("d:chaume", "d:chaume_escalier", "d:chaume_dalle")
-CARREAUX = ("d:carrelage_blanc", "d:carrelage_vert", "smooth_quartz")                # murs de salle de bain et de cuisine : jamais sur une cloison de couloir
+CARREAUX = ("d:carrelage_blanc", "d:carrelage_vert", "d:lambris_blanc")                # murs de salle de bain et de cuisine : jamais sur une cloison de couloir
 CHENE = Mat("oak_planks", "oak_stairs", "oak_slab")
 SAPIN = Mat("spruce_planks", "spruce_stairs", "spruce_slab")
 
@@ -58,7 +58,7 @@ class Etage:
       < > ^ V marches (sens de la montée)   , dehors   autres signes : meubles (table m)
       pieces : [(nom, x0, z0, x1, z1, sol, mur)] en cases du plan."""
 
-    def __init__(s, v, x0, z0, y, g, p, h=4, m=None, pieces=(), portes=None, double=True, porte_int="bamboo_door", marches="oak_stairs", mur=None, cloison2="smooth_quartz",
+    def __init__(s, v, x0, z0, y, g, p, h=4, m=None, pieces=(), portes=None, double=True, porte_int="bamboo_door", marches="oak_stairs", mur=None, cloison2="d:carrelage_blanc",
                  base=None, volets=True, bande=None, hf=2):
         s.v, s.x0, s.z0, s.y, s.p, s.h, s.m, s.pieces, s.portes, s.double = v, x0, z0, y, p, h, m or {}, pieces, portes or {}, double
         s.porte_int, s.marches, s.mur, s.cloison2, s.base, s.volets, s.bande, s.hf = porte_int, marches, mur or p.mur, cloison2, base, volets, bande, hf

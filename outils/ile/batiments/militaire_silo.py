@@ -203,6 +203,8 @@ def _secours(v):
     for y in (A2, A1):
         v.boite(89, y, 82, 91, y, 86, PALIER)
         rail(v, 91, 84, 91, 84, y + 1, "east")
+    for y in (SEC, A2, A1):                                          # un projecteur au mur de chaque palier
+        v.pose(89, y + 5, 82, "d:projecteur[pose=mur,facing=east]")
     v.porte(88, SEC + 1, 84, "b:door_bunker", "west")
     v.pose(88, SEC, 84, RAYE)
     v.vide(87, SEC + 1, 84, 87, SEC + 2, 84)

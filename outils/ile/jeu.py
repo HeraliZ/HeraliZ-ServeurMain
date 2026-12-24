@@ -1013,6 +1013,86 @@ def apercu(I, f, terr, drapeaux, effets, ext, arr, chambres, bunkers, t7, lieux,
 
 
 # ------------------------------------------------------------------------------------------------ programme
+# ce qui n'arrête pas un train : l'air, l'eau, les plantes sans corps, et la voie elle-même (collision invisible sous les rails dessinés)
+TRAIN_PASSE = re.compile(r":(air|cave_air|void_air|water|snow|light|vine|rail|(?:wall_)?torch|glow_lichen|hanging_roots|cobweb|dead_bush|grass|fern|tall_grass|large_fern|sugar_cane|voie_pleine|"
+                         r".*(?:_carpet|_leaves|sapling|lierre.*|herbe.*|toile.*|fleur.*)|dandelion|poppy|cornflower|azure_bluet|oxeye_daisy|allium|lily_of_the_valley)$")
+
+
+SILHOUETTE = [(1.0, 2.1), (1.6, 2.1), (2.3, 2.1), (3.0, 2.1), (3.7, 2.1), (4.4, 2.1), (4.7, 1.8), (4.95, 1.5)]       # (hauteur au-dessus du rail, demi-largeur) du modèle, moins 10 cm
+
+
+def voie_libre(cm, monde, poses):
+    """Le train passe-t-il partout ? Vrais blocs dans la silhouette du train le long de la voie, et hauteur des dix quais."""
+    f = ICI / "routes/reseau.json"
+    if not f.exists():
+        return []
+    reseau = json.loads(f.read_text(encoding="utf-8"))
+    P = np.array(reseau["rail"]["points"], float).reshape(-1, 3)
+    n = len(P)
+    t = (np.roll(P, -1, 0) - np.roll(P, 1, 0))[:, [0, 2]]
+    t /= np.maximum(1e-6, np.hypot(t[:, 0], t[:, 1]))[:, None]
+    travers = np.stack([-t[:, 1], t[:, 0]], 1)
+    C, noms, ind, par = {}, ["minecraft:air"], {"minecraft:air": 0}, defaultdict(set)
+    for q in (-5, -2.5, 0, 2.5, 5):
+        for x, z in set(map(tuple, (np.floor(P[:, [0, 2]] + travers * q) // 16).astype(int).tolist())):
+            par[x >> 5, z >> 5].add((z & 31) * 32 + (x & 31))
+    for (rx, rz), ks in sorted(par.items()):
+        g = monde / "region" / ("r.%d.%d.mca" % (rx, rz))
+        for k, data in cm.chunks_region(g) if g.exists() else ():
+            if k in ks:
+                c = cm.lire_chunk(data)
+                a = np.zeros((384, 16, 16), np.int32)
+                for s in c["sections"]:
+                    if 0 <= s["Y"] * 16 + 64 < 384:
+                        for b in s["pal"]:
+                            if b not in ind:
+                                ind[b] = len(noms)
+                                noms.append(b)
+                        a[s["Y"] * 16 + 64:][:16] = np.array([ind[b] for b in s["pal"]])[cm.indices(s["data"], len(s["pal"]), 4096, 4)].reshape(16, 16, 16)
+                C[c["xPos"], c["zPos"]] = a
+    if not C:
+        return ["- voie du train : pas dans ces régions"]
+
+    def bloc(x, y, z):
+        a = C.get((x >> 4, z >> 4))
+        return "minecraft:air" if a is None or not -64 <= y < 320 else noms[a[y + 64, z & 15, x & 15]]
+    gene = []
+    for i, ((x, y, z), (a, b)) in enumerate(zip(P.tolist(), travers.tolist())):
+        vus = {}
+        for c in {(math.floor(x + a * q), math.floor(y + 0.32 + h), math.floor(z + b * q)) for h, w in SILHOUETTE for q in (-w, -w / 2, 0, w / 2, w)}:
+            n_ = bloc(*c)
+            if not TRAIN_PASSE.search(n_):
+                vus[c] = n_
+        if vus:
+            gene.append((i, vus))
+    groupes = []
+    for i, vus in gene:
+        if groupes and i - groupes[-1][-1][0] < 8:
+            groupes[-1].append((i, vus))
+        else:
+            groupes.append([(i, vus)])
+    gros = [g for g in groupes if len(g) > 2]
+    out = ["", "Voie du train : %d blocs de voie relus dans les régions, %d vrai(s) obstacle(s), %d frôlement(s)" % (n, len(gros), len(groupes) - len(gros))]
+    if len(groupes) > len(gros):
+        out.append("- frôlés par le train sur un ou deux blocs (coin de voûte, de portique) : " + " ; ".join("%d %d %d" % tuple(P[g[0][0]]) for g in groupes if len(g) < 3))
+    for g in gros:
+        i, vus = g[len(g) // 2]
+        k = Counter(b for _, v in g for b in v.values()).most_common(3)
+        x, y, z = next(iter(vus))
+        chez = [p["nom"] for p in poses if p["taille"][0] and p["x"] <= x < p["x"] + p["taille"][0] and p["z"] <= z < p["z"] + p["taille"][2]]
+        out.append("- le train traverse %d blocs vers %d %d %d : %s%s" % (len(g), *P[i], ", ".join(b.split(":")[1] for b, _ in k), " ; bâtiment " + ", ".join(chez) if chez else ""))
+    for g in reseau["gares"]:
+        faux, i = Counter(), int(np.argmin(np.hypot(P[:, 0] - g["x"], P[:, 2] - g["z"])))
+        for k in range(-20, 21, 4):
+            j = (i + k) % n
+            c = [math.floor(P[j, 0] + travers[j, 0] * 3.4 * g["cote"]), math.floor(P[j, 2] + travers[j, 1] * 3.4 * g["cote"])]
+            h = next((y for y in range(g["yquai"] + 1, g["yquai"] - 5, -1) if not TRAIN_PASSE.search(bloc(c[0], y, c[1]))), None)
+            faux[None if h is None else h + 1 - g["yquai"]] += 1
+        if faux.most_common(1)[0][0] != 0:
+            out.append("- quai de %s : à %s bloc(s) du plancher du train" % (g["nom"], faux.most_common(1)[0][0]))
+    return out
+
+
 def apres_regions(S, monde, poses):
     """Compare chaque conteneur des zones de loot aux blocs vraiment écrits dans les régions ; retire les absents (lierre, feuillage ou autre bâtiment posé dessus) et les dit."""
     sys.path.insert(0, str(DEPOT / "outils"))
@@ -1060,9 +1140,10 @@ def apres_regions(S, monde, poses):
     t += ["- recouverts : " + ", ".join("%s %d" % q for q in par.most_common(20))] if absents else []
     t += ["- " + " ".join(map(str, p)) + " : %s, recouvert (il y a %s)" % (attendus[p], vrais.get(p, "autre chose")) for p in sorted(absents)[:60]]
     t += ["- %d %d %d : %s, pas déclaré par son programme" % (*p, vrais[p]) for p in dehors[:20]]
+    train = voie_libre(cm, monde, json.loads(poses.read_text(encoding="utf-8")))
     f = S / "controle.txt"
-    ecrire(f, (f.read_text(encoding="utf-8") if f.exists() else "").rstrip("\n") + "\n" + "\n".join(t) + "\n")
-    print("\n".join(t[1:3]))
+    ecrire(f, (f.read_text(encoding="utf-8") if f.exists() else "").rstrip("\n") + "\n" + "\n".join(t + train) + "\n")
+    print("\n".join(t[1:3] + train))
 
 
 def main():

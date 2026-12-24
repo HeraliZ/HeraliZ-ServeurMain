@@ -113,7 +113,7 @@ def telepherique(v, alea, o):
         "#V.tt..cc...........q..p.#",
         "##WWWW##WWW#EE#WWW##WWWW##"], p, h=5, double=False, m=meubles(_0=("comptoir_accueil", "south"), K=("l:t2_classeur_metal", "south"), a=("l:t3_caisse_securite_civile", "south"), i=("l:t2_bureau_travail", "south"), s=("chaise_bureau", "north"),
         q="b:d:siege_gare[facing=south]", X=("l:t1_distributeur_snacks", "east"), V=("l:t1_vestiaire", "east"), t=("table_cuisine", "south"), c="chaise_bois"),
-        pieces=[("guichets", 1, 1, 7, 4, "d:linoleum_gris"), ("hall", 9, 1, 24, 11, "d:carreaux_terre_cuite"), ("hall", 1, 6, 8, 11, "d:carreaux_terre_cuite")])
+        pieces=[("guichets", 1, 1, 7, 4, "d:linoleum_gris"), ("hall", 9, 1, 24, 11, "d:parquet_sombre"), ("hall", 1, 6, 8, 11, "d:parquet_sombre")])
     # ---- quai à l'étage : plancher de béton, ouvert au nord, parois de bois
     v.boite(1, 5, 3, 26, 5, 17, "d:beton_banche"); v.vide(2, 6, 0, 25, 14, 23)
     for z in range(3, 31):
@@ -170,7 +170,7 @@ def telepherique(v, alea, o):
                 v.pose(x, 4, z, "d:tole_larmee_dalle[type=bottom]")
     v.boite(cx, 1, cz, cx, 4, cz, "polished_deepslate"); v.boite(cx - 1, 1, cz - 1, cx + 1, 1, cz + 1, "polished_andesite")
     for x in (7, 19):                                                    # câbles porteurs, du sabot de béton vers la montagne
-        v.boite(x, 14, 0, x, 14, 20, CABLE); v.boite(x, 6, 20, x, 14, 20, "polished_andesite"); v.pose(x, 14, 20, "d:tole_larmee")
+        v.boite(x, 14, 0, x, 14, 13, CABLE); v.boite(x, 6, 14, x, 13, 14, "polished_andesite"); v.pose(x, 14, 14, "d:tole_larmee")
     # ---- cabine à quai, butoirs, garde-corps
     cabine(v, 5, 5, 2, alea, True, [(1, 1, "t3_sac_secours", "east"), (4, 6, "t2_sac_randonnee", "west")])
     v.vide(5, 6, 0, 10, 13, 1)
@@ -273,7 +273,7 @@ def telepherique_cabine(v, alea, o):
     v.notes["sol"] = "pilotis"
 
 
-@maison("telepherique_haut", "public", (22, 17, 20), niveau=4, zones=ZL, cave=27, unique=True, note="gare d'arrivée du téléphérique, en ruine : roue rouillée, salle panoramique crevée, abri des pisteurs, terrasse au-dessus du vide")
+@maison("telepherique_haut", "public", (26, 17, 20), niveau=4, zones=ZL, cave=27, unique=True, note="gare d'arrivée du téléphérique, en ruine : roue rouillée, salle panoramique crevée, abri des pisteurs, terrasse au-dessus du vide")
 def telepherique_haut(v, alea, o):
     beton = "d:beton_banche"
     v.boite(1, -27, 2, 20, -1, 18, beton); v.boite(1, 0, 0, 20, 0, 19, beton)
@@ -320,6 +320,11 @@ def telepherique_haut(v, alea, o):
     for x in range(9, 19, 3):
         v.meuble(x, 1, 17, "tabouret_bar", "north") if v.libre(x, 1, 17) else None
     v.vide(19, 1, 13, 19, 2, 13); v.porte(19, 1, 13, "d:porte_atelier", "east"); v.entree(20, 13, "east", 1)
+    for i in range(4):                                                   # perron vers la crête, trois blocs plus bas
+        v.boite(21 + i, -9, 13, 21 + i, -i - 1, 14, "stone_bricks"); v.vide(21 + i, 1 - i, 13, 21 + i, 4, 14)
+        v.boite(21 + i, -i, 13, 21 + i, -i, 14, "stone_brick_stairs[facing=west,half=bottom]")
+        for z in (12, 15):
+            v.boite(21 + i, -9, z, 21 + i, 1 - i, z, "stone_bricks" if i < 3 else "stone_brick_wall")
     lampes(v, [(5, 5, 13), (13, 5, 13)])
     v.notes["sol"] = "enterre"
     vieillir(v, vitres=6)

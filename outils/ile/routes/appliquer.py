@@ -81,7 +81,7 @@ def pont_droit(v,X,c,o,nom):
     if not e.any(): return X
     import droit as DR
     g=GENRES[c]; ch=float(o.get('ch',g['ch'])); grand=c in('avenue','rue','nationale','departementale'); l=[]
-    Y,p=DR.redresser(X,ch,min(float(o.get('R',g['R'])),24.),v.G,v.GE,v.gx,v.gz,portee=42 if grand else 16,decal=10 if grand else 6,rive=5. if grand else 2.5,raide=9. if grand else 5.,dit=l.append)
+    Y,p=DR.redresser(X,ch,min(float(o.get('R',g['R'])),24.),v.G,v.GE,v.gx,v.gz,portee=42 if grand else 16,decal=10 if grand else 6,rive=5. if grand else 2.5,raide=9. if grand else 5.,dit=l.append,contourner=not grand)
     if l: print('[routes] %s : pont resté en biais (%s)'%(nom,'; '.join(l)))
     return Y
 def chantier(T,reseaux,fen=None):

@@ -124,8 +124,9 @@ def modeler_neige(T, poses, rg):
     X0, Z0, X1, Z1 = -570, -1740, -120, -1230
     f = np.s_[Z0 + 2048:Z1 + 2048, X0 + 2048:X1 + 2048]
     m, n, h, eau, occ = T["mat"][f], T["n"][f], T["h"][f], T["eau"][f], T["occupe"][f]
-    R, O = (m == q["NEIGE_R"]) | (m == q["NEIGE_ORNIERE"]), m == q["NEIGE_ORNIERE"]
-    m[O] = q["NEIGE_R"]
+    O = m == q["NEIGE_ORNIERE"]
+    R = O | np.isin(m, [q[k] for k in ("NEIGE_R", "ASPHALTE", "ASPHALTE_USE", "GRAVIER_R", "TERRE_R")])            # ni bitume, ni terre à nu sur nos pistes et nos sentiers
+    m[R] = q["NEIGE_R"]
     blanc = (R | (m == 6)) & (eau < 0)                                   # 6 : neige du terrain
     S = h + 1 + n / 8.0
     # bande des pistes : profil adouci, puis creux d'une couche et demie aux bords rongés

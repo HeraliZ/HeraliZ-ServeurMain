@@ -94,10 +94,12 @@ def dessiner():
     # passage habité entre les deux rangées, toiles en travers, marchandises devant les façades, voitures laissées là
     R = dict(style="rien", verifier=False, route=1)
     v.poser("desert_sabat", 1226, 268, 1, 0, y=71, chevauche=True, **R)
+    R["y"] = 71
     for x, z, q, g, a in ((1214, 272, 0, 3, "safran"), (1240, 269, 0, 1, None), (1254, 267, 0, 4, "bleue"), (1206, 285, 2, 0, None), (1215, 285, 2, 4, "rouge"), (1242, 282, 2, 2, None), (1200, 290, 2, 1, None)):
         v.poser("desert_marchandises", x, z, q, g, o_genre=g, **dict(R, **({"o_auvent": a} if a else {})))
     v.poser("desert_epave_rue", 1244, 271, 1, 0, o_genre=0, **R)
-    v.poser("desert_epave_rue", 1201, 274, 0, 1, o_genre=1, **R)
+    v.poser("desert_epave_rue", 1203, 274, 0, 1, o_genre=1, **R)
+    R.pop("y")
     for x, z, y, d in ((1207, 271, 71, 1), (1216, 271, 71, 0), (1242, 268, 71, 1)):
         v.poser("desert_toile_rue", x, z, 1, d, y=y, o_dechire=d, chevauche=True, **R)
     v.poser("desert_maison_potier", 1267, 184, 1, 0, style="rien", verifier=False, y=70)
@@ -181,12 +183,15 @@ def amenager(T, poses):
     zz, xx = np.mgrid[z0:z1, x0:x1]
     rg = np.random.default_rng(24)
     voie = np.isin(occ, (1, 2, 4, 5))
-    bati = np.zeros(h.shape, bool)
+    bati, dur = np.zeros(h.shape, bool), np.zeros(h.shape, bool)      # tout ce qui est posé ; murs et planchers des vrais bâtiments
     for p in poses:
         f = U.fiche(p["nom"], p["graine"], p["quarts"], {k: v for k, v in p["opts"].items() if k not in ("chevauche", "route", "y")})
         a, b = p["z"] - z0, p["x"] - x0
         r = bati[max(0, a):a + p["p"], max(0, b):b + p["l"]]
-        r |= f.bati[max(0, -a):max(0, -a) + r.shape[0], max(0, -b):max(0, -b) + r.shape[1]]
+        e = f.bati[max(0, -a):max(0, -a) + r.shape[0], max(0, -b):max(0, -b) + r.shape[1]]
+        r |= e
+        if p["genre"] != "petit":
+            dur[max(0, a):a + p["p"], max(0, b):b + p["l"]] |= e
     mouille = eau > h
     libre = ~voie & ~bati & ~mouille
 
@@ -195,11 +200,15 @@ def amenager(T, poses):
         P.pts.append(np.stack([i + x0, h[j, i] + dy, j + z0, np.full(len(i), B.ID(e))], 1))
     # ---- sol pavé dans les murs (rues comprises) : pentes douces en couches fines, aucune marche, jamais de goudron gris
     lac = _dans(PLACE, xx, zz)
-    d = (_dans(MURS, xx, zz) | lac) & ~bati & ~mouille & (occ != 4) & (occ != 5)
+    d = (_dans(MURS, xx, zz) | lac) & ~dur & ~mouille & (occ != 4) & (occ != 5)
     H = h + 1 + n / 8.0
-    coeur = nd.binary_erosion(lac, iterations=1) & ~bati
+    coeur = nd.binary_erosion(lac, iterations=1) & ~dur
     fixe = ~d | coeur
     H0 = np.where(coeur, 71.0, H)
+    for p in poses:                                                   # sous chaque chose posée, le sol est plat, à sa hauteur : la pente s'étale entre elles
+        if p["sol"] == "":
+            q = (slice(max(0, p["z"] - z0), max(0, p["z"] - z0 + p["p"])), slice(max(0, p["x"] - x0), max(0, p["x"] - x0 + p["l"])))
+            H0[q], fixe[q] = p["y"] + 1.0, True
     H = H0.copy()
     for _ in range(60):                                               # la pente s'étale entre les seuils des maisons
         H = nd.gaussian_filter(H, 1.6)

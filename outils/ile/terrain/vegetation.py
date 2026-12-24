@@ -167,7 +167,8 @@ def _tourner(P, u, F):
 
 
 def _candidats(T, F, C, passe):
-    """Un arbre possible par case de 4 blocs. Passage 0 : tous les arbres ; 1 et 2, en forêt seulement : des moyens puis des jeunes pousses dans les trous (forêt serrée)."""
+    """Un arbre possible par case de 4 blocs. Passage 0 : tous les arbres ; 1 à 5, au cœur des forêts seulement : des moyens puis des jeunes dans les trous (forêt serrée) ;
+    les lisières et les clairières restent dégagées pour les bases."""
     M = 1024; h, n8, eau, oc, mat, es, fo = (T[k] for k in ("h", "n", "eau", "occupe", "mat", "essence", "foret")); s = 1000 * passe
     z0, x0 = np.mgrid[0:M, 0:M].astype(np.int32) * 4
     x, z = x0 + (tirages(4, s + 1, M) * 4).astype(np.int32), z0 + (tirages(4, s + 2, M) * 4).astype(np.int32)
@@ -189,17 +190,18 @@ def _candidats(T, F, C, passe):
     for q in PL.ZONES:
         w = lisse(q["r"] + 26, q["r"] - 16, np.hypot(x - O - q["x"], z - O - q["z"])); p = p * (1 - w) + (LIEUX.get(q["id"], 0.022) if passe == 0 else 0) * w * (vert | mo | des | ne)
     for q in PL.HAMEAUX: w = lisse(q["r"] + 10, q["r"] * 0.55, np.hypot(x - O - q["x"], z - O - q["z"])); p = p * (1 - w) + (0.05 if passe == 0 else 0) * w * vert
-    if passe: p = p * ((d > 0.30) | (ne & (p > 0.3)))
+    if passe: p = p * ((d > (0.30 if passe < 3 else 0.55)) | (ne & (p > (0.3 if passe < 3 else 0.5))))
     # taille : grands arbres au cœur des bois, petits en lisière ; quelques vieux chênes isolés
-    ta = 0.12 + 0.50 * lisse(0.15, 0.95, d) + 0.66 * (u2 - 0.35); ta = np.where(d < 0.10, 0.10 + 0.85 * u2 ** 0.8, ta); ta = np.clip(ta - 0.35 * lisse(26, 52, alt), 0, 0.999) * (1.0, 0.62, 0.26)[passe]
+    ta = 0.12 + 0.50 * lisse(0.15, 0.95, d) + 0.66 * (u2 - 0.35); ta = np.where(d < 0.10, 0.10 + 0.85 * u2 ** 0.8, ta); ta = np.clip(ta - 0.35 * lisse(26, 52, alt), 0, 0.999) * TAILLES[passe]
     fm = _choisir(e.ravel(), u3.ravel(), ta.ravel(), F).reshape(M, M); ray, bas = F["ray"][fm], F["bas"][fm]
     ok = (fm >= 0) & (u1 < p) & (eau[z, x] < -90) & (oc[z, x] == 0) & (C["g"][z, x] < 0.95) & (h[z, x] >= 62) & (de > 2.5) & (C["dbat"][z, x] > ray * 0.92 + 0.5) & (C["dvoie"][z, x] > np.maximum(2.6, bas + 1.2)) & ~np.isin(m, NU)
     ok &= (x > 24) & (z > 24) & (x < N - 24) & (z < N - 24)
     r = 1.5 * F["ray"][fm[ok]]                                          # écart entre deux troncs : 0,75 fois la somme des rayons de couronne (les cimes se lisent)
     if passe == 0: r = r * (1 + 0.45 * (1 - lisse(0.05, 0.45, d[ok])))
-    return x[ok], z[ok], fm[ok], r.astype(np.float64), 2 - passe + 0.55 * ta[ok] + 0.45 * u4[ok], tirages(4, s + 7, M)[ok]
+    return x[ok], z[ok], fm[ok], r.astype(np.float64), len(TAILLES) - passe + 0.55 * ta[ok] + 0.45 * u4[ok], tirages(4, s + 7, M)[ok]
 
 
+TAILLES = (1.0, 0.62, 0.26, 0.16, 0.12, 0.10)                         # taille des arbres de chaque passage
 VERT = (MA.HERBE, MA.HERBE_SECHE, MA.LITIERE, MA.MOUSSE)
 NU = (MA.FALAISE, MA.GLACE, MA.GRES, MA.CORNICHE_HERBE, MA.CORNICHE_HERBE_BRUNE, MA.CORNICHE_NEIGE, MA.CORNICHE_NEIGE_BRUNE, MA.CORNICHE_SABLE)
 
@@ -215,7 +217,7 @@ def disposer(T):
     ch = lambda l, gr, o=3: BR.champ(1024, 4.0, l, gr, o)  # noqa: E731
     C = dict(g=g, dbat=dbat, dvoie=dvoie, deau=deau, bos=ch(95.0, 301), saules=ch(60.0, 302), palmes=ch(70.0, 303), morts=ch(110.0, 304), bois_neige=ch(150.0, 305, 4), bouleaux=ch(240.0, 306), plage=ch(80.0, 307),
              chaud=nd.gaussian_filter((T["bio"][2::4, 2::4] == 8).astype(f32), 26), neige=nd.gaussian_filter((mat[2::4, 2::4] == MA.NEIGE).astype(f32), 3.5))
-    X, Z, FM, r, pri, tir = (np.concatenate(q) for q in zip(*(_candidats(T, F, C, k) for k in range(3))))
+    X, Z, FM, r, pri, tir = (np.concatenate(q) for q in zip(*(_candidats(T, F, C, k) for k in range(len(TAILLES)))))
     gar = _glouton(np.argsort(-pri, kind="stable"), X, Z, r, np.full((256, 256), -1, np.int64), np.full(len(X), -1, np.int64), 256).astype(bool); k = int(gar.sum())
     P = [_tourner(np.stack([X[gar], Z[gar], FM[gar], np.zeros(k, np.int32), np.zeros(k, np.int32)], 1).astype(np.int32), tir[gar], F)]
     pris = np.zeros((N, N), np.uint8); pris[P[0][:, 1], P[0][:, 0]] = 1; pris = nd.maximum_filter(pris, 3)

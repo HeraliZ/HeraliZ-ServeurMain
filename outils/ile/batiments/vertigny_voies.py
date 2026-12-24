@@ -324,7 +324,7 @@ def vertigny_metro(v, alea, o):
     for z in (7, 13, 20):
         tas(v, 57, -12, z, 5.5, 4.0, "stone", vegetal=0.2, garder=0); tas(v, 1, -12, z, 3.0, 4.0, "stone", vegetal=0.2, garder=0)
     # salle des billets
-    v.vide(13, -5, 5, 46, -3, 21); v.boite(13, -6, 5, 46, -6, 21, "d:carrelage_damier"); v.boite(12, -5, 4, 47, -3, 22, CAR) if False else None
+    v.vide(13, -5, 5, 46, -3, 21); v.boite(13, -6, 5, 46, -6, 21, "polished_andesite"); v.boite(13, -6, 18, 46, -6, 18, VERT); v.boite(12, -5, 4, 47, -3, 22, CAR) if False else None
     for z in (4, 22):
         v.boite(12, -5, z, 47, -3, z, CAR); v.boite(12, -4, z, 47, -4, z, VERT)
     for x in (12, 47):
@@ -371,8 +371,28 @@ CC.CC#............#.............
             for y in range(-1, -4, -1):
                 if v.lire(x0 - s, y, z) in (0, 1) and alea.random() < 0.6:
                     v.pose(x0 - s, y, z, "d:mousse_pendante")
-    for x in (24, 36):                                               # tourniquets devant chaque escalier du quai
-        v.meuble(x, -5, 19, "poubelle_bureau", "south")
+    # la grande salle : piliers, portillons, kiosque à journaux, bancs, et un trou de lumière sous la place
+    for x in (20, 28, 36, 44):
+        v.boite(x, -5, 18, x, -3, 18, CAR); v.pose(x, -4, 18, VERT)
+    for z in (12, 14, 18, 20):
+        v.pose(17, -5, z, "light_gray_concrete"); v.pose(17, -4, z, "smooth_stone_slab[type=bottom]")
+    v.boite(30, -5, 17, 34, -5, 17, "d:beton_peint_vert"); v.boite(30, -5, 18, 30, -5, 20, "d:beton_peint_vert"); v.boite(34, -5, 18, 34, -5, 19, "d:beton_peint_vert"); v.boite(30, -3, 17, 34, -3, 20, "d:tole_grise")
+    v.boite(30, -4, 20, 30, -4, 20, "d:beton_peint_vert"); v.meuble(31, -5, 21, "rayonnage_boutique", "north") if False else None
+    butin(v, [(31, -5, 18, "t1_paquets_journaux", "north"), (33, -5, 18, "t2_carton_renverse" if "t2_carton_renverse" in CONT else "t2_cartons_eventres", "west")])
+    for x in (21, 22, 23, 24, 37, 38, 39):
+        v.meuble(x, -5, 21, "siege_gare", "north")
+    v.meuble(26, -5, 21, "poubelle_bureau", "north"); v.meuble(27, -5, 12, "plante_renversee", "south"); v.meuble(15, -5, 21, "distributeur_billets", "north"); v.meuble(16, -5, 21, "distributeur_billets", "north")
+    for x in range(42, 45):
+        for z in range(19, 22):
+            for y in range(-2, 1):
+                v.pose(x, y, z, "air")
+    v.pose(42, -2, 19, "stone_bricks"); v.pose(44, 0, 21, "stone_bricks")
+    tas(v, 43, -5, 20, 2.6, 1.5, "stone", vegetal=0.9, garder=1)
+    for y in range(-5, 1):                                           # racines et lianes : on descend et l'on remonte par là
+        if v.lire(43, y, 21) in (0, 1):
+            v.pose(43, y, 21, "vine[south=true]")
+    v.pose(45, -3, 20, "hanging_roots") if v.lire(45, -3, 20) in (0, 1) else None; v.pose(41, -3, 20, "hanging_roots") if v.lire(41, -3, 20) in (0, 1) else None
+    v.entree(43, 22, "south", 1, principale=False)
     v.pose(30, -3, 14, "d:neon_plafonnier[facing=east]"); v.pose(20, -3, 19, "d:neon_plafonnier_eteint[facing=east]"); v.pose(41, -3, 19, "d:lampe_urgence") if "heraliz_decors:lampe_urgence" in B.DEFS else None
     # butin du quai et de la rame
     butin(v, [(8, -11, 19, "t2_valise", "north"), (27, -11, 19, "t2_malle", "east"), (31, -11, 19, "t3_sac_secours", "east"), (46, -11, 19, "t3_sac_police", "west"), (49, -11, 20, "t4_paquetage", "north"), (30, -11, 13, "t2_caisse_outils", "south"), (46, -11, 11, "t3_malle_balisage", "south")])

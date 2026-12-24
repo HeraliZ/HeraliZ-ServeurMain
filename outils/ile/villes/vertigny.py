@@ -318,7 +318,7 @@ def amenager(T, poses):
                 v.pose(i, y + 1 - Y0, k, "moss_carpet")
             continue
         N = min(7, nn + 1 + int(dedans[k, i] and u < 0.55))
-        plante = "herbe" if u < 0.72 else "fougere" if u < 0.93 else ("fleur_jaune", "fleur_blanche")[int(al.integers(2))]
+        plante = "herbe" if u < 0.70 else "fougere" if u < 0.97 else ("fleur_jaune", "fleur_blanche")[int(al.integers(2))]
         if 0 <= y + 1 - Y0 + 14 < 54:
             v.pose(i, y + 1 - Y0, k, "d:couche_touffe[niveau=%d,sol=%s,plante=%s]" % (N, "herbe" if al.random() < 0.7 else "litiere", plante))
     for k, i in np.argwhere((place | quai) & (np.isin(mat, (0, 15))) & ~bord):

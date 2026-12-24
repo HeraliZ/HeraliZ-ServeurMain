@@ -5,7 +5,7 @@ from _degats import trou_toit
 from _grands import poser_grand
 import _militaire_avions as AV
 
-VUES = {"aero_hangar_arche": [("Entrée", 20.5, 2.62, 41.0, 180, 0), ("Le chasseur", 9.5, 2.62, 33.0, 215, 6), ("Atelier ouest", 7.5, 2.62, 8.5, 335, 8), ("Fond du hangar", 31.0, 2.62, 30.0, 140, 4),
+VUES = {"aero_hangar_arche": [("Entrée", 20.5, 2.62, 41.0, 180, 0), ("Le chasseur", 29.5, 2.62, 34.0, 136, 6), ("Atelier ouest", 7.5, 2.62, 8.5, 335, 8), ("Fond du hangar", 31.0, 2.62, 30.0, 140, 4),
                               ("Bureau des mécaniciens", 34.5, 2.62, 14.3, 145, 8), ("Vu du bureau haut", 29.0, 6.62, 13.5, 50, 14)]}
 
 
@@ -227,12 +227,13 @@ def aero_hangar_charpente(v, alea, o):
     v.piece(33, 0, z0 + 1, 46, 8, 13, mur=N, sol="d:sol_prison", plafond=N)
     v.boite(33, 8, z0 + 1, 46, 8, 13, N)
     v.murs(33, 7, z0 + 1, 46, 7, 13, S)
-    hazard(v, 36, 0, 14, 44, 15)
+    hazard(v, 37, 0, 14, 43, 15)
     for x, z, n, f in ((34, 5, "t6_coffre_munitions_blinde", "south"), (37, 5, "t6_cage_munitions", "south"), (38, 5, "t6_cage_munitions", "south"), (40, 5, "t6_caisse_missiles", "south"), (44, 5, "t6_armoire_forte", "south"),
                        (45, 7, "t6_ratelier_mural", "west"), (45, 10, "t5_armoire_armes", "west"), (34, 8, "t5_caisse_lance_roquettes", "east"), (34, 11, "t6_caisse_scellee", "east"), (39, 8, "t6_caisse_prototype", "south"),
                        (42, 8, "t6_valise_drone", "south")):
         coin(v, x, 1, z, n, f)
-    porte_salle(v, 40, 1, 13, "large_vehicle_door", "south", "Soute de l'aérodrome", (34, 1, 5, 45, 7, 12), lecteur=(5, 1, 1))
+    # vault_door et non large_vehicle_door : dans le vrai jeu (photo du 24/12), celle-ci se dessine tournée d'un quart de tour, l'ouverture paraît béante
+    porte_salle(v, 40, 0, 13, "vault_door", "south", "Soute de l'aérodrome", (34, 1, 5, 45, 7, 12))
     for x in (37, 42):
         v.pose(x, 7, 9, "d:neon_plafonnier[facing=south]")
     v.pose(40, 7, 14, "d:lampe_rouge_fixe[facing=south]")

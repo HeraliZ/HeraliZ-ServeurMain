@@ -156,14 +156,14 @@ def amenager(T, poses):
         for z in range(-1043, -1037):
             if (x, z) in P and s.libre(x, z):
                 bloc(x, s.haut(x, z) - 1, z, "d:marquage_blanc")
-    objet(1522, -1040, "vehicules_bus_bleu", "s"); objet(1532, -1040, "vehicules_voiture_de_police", "n"); objet(1541, -1039, "vehicules_voiture_civile_1_rouge", "s"); objet(1527, -1032, "t3_jerricans_essence", "s")
+    objet(1522, -1040, "vehicules_bus_bleu", "s"); objet(1532, -1040, "vehicules_voiture_de_police", "n"); objet(1527, -1040, "vehicules_voiture_civile_1_rouge", "s"); objet(1527, -1032, "t3_jerricans_essence", "s")
     # ------------------------------------------------------------------ avant-cour : barricade des mutins en travers de l'allée, un passage à droite ; le fourgon qu'ils ont renversé contre
     for x, z, n, f in ((1562, -1041, "casier_militaire_tombe", "s"), (1564, -1040, "table_renversee", "s"), (1566, -1040, "d:barricade", "s"), (1567, -1040, "d:barricade", "s"), (1568, -1041, "matelas_brule", "s"),
                        (1569, -1040, "t1_fut_brule", "s"), (1570, -1041, "table_renversee", "s"), (1572, -1041, "bureau_renverse", "s"), (1566, -1044, "t3_loot_prison_1", "e"), (1578, -1040, "t3_boucliers", "s"),
                        (1580, -1039, "t3_loot_police_1", "s"), (1577, -1036, "t3_sac_tactique", "s"), (1559, -1046, "vehicules_camionnette_verte", "e"), (1563, -1049, "t3_caisse_douane", "s"), (1555, -1050, "t3_loot_prison_4", "s")):
         objet(x, z, n, f, True)
     for x, z, n, f in ((1553, -1070, "d:banc_parc", "e"), (1553, -1058, "d:banc_parc_casse", "e"), (1579, -1082, "d:banc_parc", "s"), (1604, -1062, "d:banc_parc", "o"), (1562, -1088, "d:banc_parc_casse", "s"),
-                       (1546, -1072, "t1_poubelle_metal", "s"), (1608, -1090, "t1_bac_roulant", "s"), (1600, -1080, "chaise_bois_renversee", "s"), (1577, -1072, "cartons_eventres", "s"), (1569, -1066, "papiers_au_sol", "s"),
+                       (1546, -1072, "t1_poubelle_metal", "s"), (1607, -1073, "t1_bac_roulant", "s"), (1608, -1077, "chaise_bois_renversee", "s"), (1577, -1072, "cartons_eventres", "s"), (1569, -1066, "papiers_au_sol", "s"),
                        (1594, -1054, "t1_fut_brule", "s"), (1597, -1056, "table_renversee", "s"), (1592, -1057, "d:barricade", "e"), (1582, -1058, "papiers_au_sol", "s"), (1605, -1046, "t2_sac_sport", "s"),
                        (1550, -1074, "t3_sac_police", "s"), (1566, -1078, "papiers_au_sol", "s"), (1590, -1064, "d:pneu", "s"), (1591, -1064, "d:pneu", "s")):
         objet(x, z, n, f)

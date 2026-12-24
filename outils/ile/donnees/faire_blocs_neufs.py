@@ -71,6 +71,7 @@ for _m, _a in (("acier", "d:treillis_acier"), ("rouille", "minecraft:brown_terra
                                                                 "note": "grande croix de %d x %d blocs (à poser avec diagonales.croix)" % (_t, _t)}
 N["heraliz_decors:cable_pente"] = {"p": {"facing": _CO, "pente": _P + ["1x4_%d" % i for i in (1, 2, 3, 4)], "suspente": _EAU}, "plein": False, "opaque": False, "apercu": "minecraft:chain", "note": "câble de pont, suspente ; sans collision"}
 N["heraliz_decors:glacons"] = {"p": {}, "plein": False, "opaque": False, "apercu": "minecraft:pointed_dripstone[vertical_direction=down]", "note": "trois ou quatre glaçons fins pendus au plafond (à poser sous un bloc) ; sans collision"}
+N["heraliz_decors:glace_claire"] = {"p": {}, "plein": True, "opaque": False, "apercu": "minecraft:light_blue_stained_glass", "note": "glace lisse, bleu clair, translucide, sans cadre : bloc à bloc, d'un seul tenant ; le jour passe au travers"}
 # industrie
 cube("""
 treillis_acier|d:barreaux|charpente métallique ajourée : croix de Saint-André dans un cadre, gris acier (cube_all, découpé, sans face cachée entre voisins)

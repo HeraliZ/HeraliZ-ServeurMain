@@ -191,12 +191,12 @@ def tunnels(V,v):
             X,Z=int(I)+v.x0,int(K)+v.z0; dd=abs(d); y0=int(math.floor(h-.30)); portail=s_<1 or s_>=L-1
             if dd>(8.5 if portail else 4.75): continue
             sol=v.sol0[K,I]
-            for t in range(-1,11 if portail else 9):
-                y=y0+t; w=3.65 if t<=3 else 3.65*math.sqrt(max(0,1-((t-3)/3.9)**2)); 
+            for t in range(-1,12 if portail else 10):                     # voûte un bloc plus haute que le toit du train aux coins
+                y=y0+t; w=3.65 if t<=4 else 3.65*math.sqrt(max(0,1-((t-4)/3.9)**2)); 
                 if t==-1:
                     if dd<=4.75: V.pose(X,y,Z,D_+'couche_gravier[niveau=8]' if dd<=3.7 else P_+'stone_bricks')
-                elif dd<=w and t<7: V.pose(X,y,Z,'air')
+                elif dd<=w and t<8: V.pose(X,y,Z,'air')
                 elif portail:
-                    if t<=9-max(0,int((dd-5.2)*1.2)) or y<sol: V.pose(X,y,Z,P_+('smooth_stone' if abs(dd-w)<=1.05 and t<8 else 'stone_bricks'))
-                elif dd<=w+1.1 and t<=7: V.pose(X,y,Z,P_+'stone_bricks' if haz(X//2,y//2,Z//2)>.2 else P_+'cracked_stone_bricks')
+                    if t<=10-max(0,int((dd-5.2)*1.2)) or y<sol: V.pose(X,y,Z,P_+('smooth_stone' if abs(dd-w)<=1.05 and t<9 else 'stone_bricks'))
+                elif dd<=w+1.1 and t<=8: V.pose(X,y,Z,P_+'stone_bricks' if haz(X//2,y//2,Z//2)>.2 else P_+'cracked_stone_bricks')
             if not portail and 3.65<dd<=4.75 and int(s_)%18==9: V.pose(X,y0+3,Z,P_+'redstone_lamp[lit=false]' if haz(int(s_),3)>.45 else P_+'sea_lantern')

@@ -15,7 +15,7 @@ def amenager(T, poses):
 
 
 VUES = [["place_du_marche", 141, "+1.7", 420, 320, 2], ["mairie", 146, "+1.7", 436, 190, -8], ["grand_rue", 200, "+1.7", 412, 75, -2], ["eglise", 234, "+1.7", 446, 180, -10], ["quai", 168, "+1.7", 476, 150, 0],
-        ["moulin", 131, "+1.7", 497, 200, -4], ["moulin_du_quai", 146, "+1.7", 462, 60, 2], ["vieux_pont", 78, "+1.7", 474, 235, 0], ["rue_des_jardins", 40, "+1.7", 440, 60, 3], ["ecole", 160, "+1.7", 253, 340, 2],
+        ["moulin", 131, "+1.7", 497, 200, -4], ["moulin_du_quai", 146, "+1.7", 462, 60, 2], ["vieux_pont", 88, "+1.7", 467, 195, 0], ["rue_des_jardins", 40, "+1.7", 440, 60, 3], ["ecole", 160, "+1.7", 253, 340, 2],
         ["stade", 84, "+3", 645, 215, 8], ["supermarche", 226, "+1.7", 612, 270, 2], ["pont_neuf", 233, "+1.7", 545, 175, 0], ["ferme", 55, "+1.7", 309, 84, 0]]
 
 MAISONS = ["pavillon_sous_sol", "villa_tour", "maison_bois_galerie", "maison_village_lucarnes", "maison_brique_equerre", "maison_plain_pied", "maison_de_maitre"]
@@ -30,13 +30,13 @@ def dessiner():
     n2, n1, n6, d14, d15, n7 = ((v.porte(q) or [None])[0] for q in ("N2", "N1", "N6", "D14", "D15", "N7"))
     est, nord = n7 or (304, 393), d15 or (190, 264)
     # rive gauche : la Grand-Rue arrive de Valmont, franchit la rivière d'équerre par le vieux pont, longe la place et file vers Vertigny
-    v.rue("grand_rue", "avenue", [n2, (-14, 535), (14, 527), (42, 508), (62, 488), (86, 467), (104, 445), (120, 424), (142, 411), (170, 409), (198, 418), (228, 422), (256, 411), (280, 398), est], onde=(1.6, 90))
+    v.rue("grand_rue", "avenue", [n2, (-14, 535), (14, 527), (42, 508), (64, 488), (84, 472), (94, 456), (95, 436), (95, 419), (101, 407), (114, 402), (132, 404), (152, 408), (172, 409), (198, 418), (228, 422), (256, 411), (280, 398), est], onde=(1.6, 90))
     v.rue("route_lac", "rue", [n1, (20, 595), (44, 577), (58, 552), (58, 522), ("grand_rue", 64, 487)], R=26)
-    v.rue("route_nord", "rue", [d14, (62, 312), (82, 334), (98, 356), (104, 384), ("grand_rue", 124, 420)], R=26)
+    v.rue("route_nord", "rue", [d14, (62, 312), (82, 334), (98, 356), (107, 380), ("grand_rue", 118, 402)], R=26)
     v.rue("pont_neuf", "avenue", [n6, (208, 632), (214, 604), (229, 578), (234, 552), (231, 526), (234, 502), (238, 474), (233, 448), ("grand_rue", 230, 420)])
     v.rue("rue_ecoles", "rue", [("grand_rue", 172, 409), (178, 388), (191, 362), (187, 332), (172, 306), (178, 282), nord], onde=(1.5, 70))
     v.rue("rue_chateau_eau", "rue", [("rue_ecoles", 191, 350), (214, 341), (240, 332), (268, 342), (284, 364), ("grand_rue", 284, 397)])
-    v.rue("quai_droit", "rue", [("grand_rue", 134, 415), (139, 436), (152, 461), (172, 484), (200, 499), ("pont_neuf", 234, 502)], onde=(1.0, 60))
+    v.rue("quai_droit", "rue", [("grand_rue", 134, 405), (138, 434), (152, 461), (172, 484), (200, 499), ("pont_neuf", 234, 502)], onde=(1.0, 60))
     v.rue("rue_stade", "rue", [("route_lac", 54, 563), (84, 572), (112, 562), (142, 566), (170, 580), (196, 580), ("pont_neuf", 228, 580)], onde=(1.5, 80))
     v.rue("rue_jardins", "rue", [("grand_rue", 4, 530), (2, 508), (-14, 484), (-16, 456), (2, 436), (28, 436), (46, 452), ("grand_rue", 60, 490)], R=24)
     v.rue("chemin_moulin", "chemin", [("rue_stade", 142, 567), (138, 548), (126, 530), (124, 512)])

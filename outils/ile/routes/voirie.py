@@ -103,7 +103,9 @@ class Voirie:
             D,k=v.axe.arbre.query(r.axe.P,distance_upper_bound=4); m=np.flatnonzero(D<1.0)
             for gr in (np.split(m,np.flatnonzero(np.diff(m)>16)+1) if len(m) else []):
                 q=int(gr[np.argmin(D[gr])]); i=int(k[q]); t=v.axe.T[i]; u=r.axe.T[q]; sn=max(.4,abs(t[0]*u[1]-t[1]*u[0])); y=float(v.h[i]); e=float(s.sous(r.axe.P[q:q+1])[0])-y; mode=r.o.get('rail')
-                if v.G[i]=='P': mode='libre'
+                if v.G[i]=='P':                                           # au-dessus d'un tunnel : toujours plus haut que sa voûte
+                    mode='libre'
+                    if e<9.6: r.ancres.append((q,y+9.6,6.0/sn))
                 elif mode is None: mode='dessous' if v.G[i]=='T' or e<-6 else 'dessus' if e>5.5 else 'niveau'
                 if mode=='niveau': r.ancres.append((q,y+.31,4.0/sn))
                 elif mode=='dessus': r.ancres.append((q,y+8.5,5.0/sn))

@@ -217,7 +217,7 @@ def sentinelle_garage_blindes(v, alea, o):
           note="stand de tir : pas de tir couvert à cinq lignes, cibles à 25 et 45, merlons de terre, butte d'arrêt, local du moniteur")
 def sentinelle_stand_tir(v, alea, o):
     P, S, B1 = BETON, SOMBRE, "spruce_planks"
-    terre, sable = "coarse_dirt", "d:sable_tasse"
+    sable = "d:sable_tasse"
     # sol des lignes : sable tassé, allées de gravier
     v.boite(3, 0, 6, 24, 0, 46, sable)
     for z in range(6, 47):
@@ -232,7 +232,7 @@ def sentinelle_stand_tir(v, alea, o):
             h = max(fond - (2 - d if d < 2 else 0), {0: 1, 1: 3, 2: 4, 3: 2, 4: 1}.get(d, 0) - (z > 44) * 1)
             if h > 0:
                 v.boite(x, 0, z, x, h, z, sable)
-    v.usure(0, 0, 0, 27, 6, 47, sable, terre, 0.16)
+    v.usure(0, 0, 0, 27, 6, 47, sable, "d:sable_dune", 0.14)
     # cibles : panneaux de bois peints
     for i in range(5):
         x = 6 + 4 * i
