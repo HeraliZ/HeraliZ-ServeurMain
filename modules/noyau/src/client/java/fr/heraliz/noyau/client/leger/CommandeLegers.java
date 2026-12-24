@@ -1,7 +1,7 @@
 package fr.heraliz.noyau.client.leger;
 
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import fr.heraliz.noyau.NoyauConfig;
+import fr.heraliz.noyau.AffichageConfig;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -22,7 +22,7 @@ import net.minecraftforge.fml.ModList;
  * {@code /legers} : où en sont les versions légères (morceaux de carte, faces dessinées). {@code /legers oui|non} : les couper chez soi, gardé d'une
  * partie à l'autre ; aucun avantage à les couper, le dessin est le même de près. {@code /legers sans} (ni meuble ni conteneur) n'existe que dans le jeu
  * des mesures automatiques, avec HeraliZ Capture, jamais livré : un joueur verrait à travers les meubles. {@code /legers avant}, là aussi : comme si le
- * serveur avait mis « meubles_legers = false » ({@link NoyauConfig#MEUBLES_LEGERS}).
+ * serveur avait mis « meubles_legers = false » ({@link AffichageConfig}).
  */
 final class CommandeLegers {
     private CommandeLegers() {}
@@ -40,13 +40,13 @@ final class CommandeLegers {
 
     /** Choix du serveur pour les meubles OBJ. */
     private static boolean permis() {
-        return NoyauConfig.vrai(NoyauConfig.MEUBLES_LEGERS, true);
+        return AffichageConfig.meublesLegersPermis();
     }
 
     private static int regler(CommandSourceStack s, boolean actif, boolean meubles, Famille... cachees) {
         ReglagesLegers.actif(actif);
-        if (NoyauConfig.meublesLegers != meubles) {
-            NoyauConfig.meublesLegers = meubles;
+        if (AffichageConfig.meublesLegers != meubles) {
+            AffichageConfig.meublesLegers = meubles;
             Morceaux.refaireTout();
         }
         Morceaux.imposer(!actif, false, List.of(cachees));

@@ -1,6 +1,6 @@
 package fr.heraliz.noyau.client.leger;
 
-import fr.heraliz.noyau.NoyauConfig;
+import fr.heraliz.noyau.AffichageConfig;
 import java.util.List;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.model.BakedQuad;
@@ -37,7 +37,7 @@ public final class ModeleLeger extends BakedModelWrapper<BakedModel> {
     private volatile boolean attend;
     /** Objet long (barque, comptoir) : son bloc peut être caché et le reste se voir ; de près, toujours en entier. */
     private volatile boolean allonge;
-    /** Modèle OBJ (meuble, conteneur, véhicule) : le serveur peut les redemander tous en entier à toute distance ({@link NoyauConfig#meublesLegers}). */
+    /** Modèle OBJ (meuble, conteneur, véhicule) : le serveur peut les redemander tous en entier à toute distance ({@link AffichageConfig#meublesLegers}). */
     private volatile boolean obj;
     private final ModeleFige rien;
     /** Nombre de faces de chaque version (0 : pas encore compté), pour {@code /legers}. */
@@ -71,7 +71,7 @@ public final class ModeleLeger extends BakedModelWrapper<BakedModel> {
     }
 
     private boolean entierPartout() {
-        return obj && !NoyauConfig.meublesLegers;
+        return obj && !AffichageConfig.meublesLegers;
     }
 
     /** Version dessinée en ce moment en pos ({@code /legers}). */

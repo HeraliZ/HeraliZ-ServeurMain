@@ -1,6 +1,6 @@
 {
  "_lisez_moi": [
-  "Retour en arrière sans nouvelle version (24/12) : « legers avant » dessine les meubles, conteneurs et véhicules en entier à toute distance, comme « meubles_legers = false » de heraliz_noyau-server.toml.",
+  "Retour en arrière sans nouvelle version (24/12) : « legers avant » dessine les meubles, conteneurs et véhicules en entier à toute distance, comme « meubles_legers = false » de heraliz_affichage-server.toml.",
   "« faces au lieu de » : avec « avant », presque toutes les faces reviennent ; avec « oui », elles s'effondrent."
  ],
  "options": {

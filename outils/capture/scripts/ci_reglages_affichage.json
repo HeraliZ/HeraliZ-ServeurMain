@@ -1,0 +1,84 @@
+{
+ "_lisez_moi": [
+  "Les deux réglages de secours de heraliz_affichage-server.toml arrivent-ils chez le joueur ? Le serveur dit non aux deux ; attendu, sans rien taper d'autre : « Arbres : anciens, le serveur les garde pour tout le monde. » et presque toutes les faces des meubles (à comparer avec « avant » de ci_meubles_avant)."
+ ],
+ "options": {
+  "monde": "plat",
+  "carte_locale": "outils/capture/parcelles/rue_fluidite.zip",
+  "vue": 10,
+  "largeur": 1600,
+  "reglages": {
+   "heraliz_affichage-server.toml": {
+    "meubles_legers": "false",
+    "arbres_nouveaux": "false"
+   }
+  }
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 393.00 -60.00 211.00 135 -18"
+  },
+  {
+   "attendre": 260
+  },
+  {
+   "regard": [
+    135.0,
+    -18.0
+   ]
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "attendre": 300
+  },
+  {
+   "commande": "legers"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "commande": "arbres"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "mesurer": "carrefour__serveur_dit_non",
+   "secondes": 5
+  },
+  {
+   "legers": "carrefour_serveur_dit_non"
+  },
+  {
+   "capture": "carrefour_serveur_dit_non"
+  }
+ ]
+}

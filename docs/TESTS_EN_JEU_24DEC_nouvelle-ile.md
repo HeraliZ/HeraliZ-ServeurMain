@@ -55,5 +55,5 @@ complète est dans `serveur/commandes/ile_24dec.txt` (lignes « warp nom »).
 | Vue des joueurs (6 aujourd'hui, 8 possible : environ 16 % de travail en plus par image) | `vue_joueurs` de `heraliz_distances-server.toml` |
 | Voitures : revenir à l'ancienne façon de rouler | section `physique` de `heraliz_vehicules-server.toml` |
 | Meubles et arbres allégés de loin, pour un joueur | `/legers oui` ou `/legers non` |
-| Un meuble disparaît, clignote ou se voit changer de loin : tous en entier, pour tout le monde | `meubles_legers = false`, section `affichage` de `heraliz_noyau-server.toml`, puis redémarrage |
+| Un meuble disparaît, clignote ou se voit changer de loin : tous en entier, pour tout le monde | `meubles_legers = false`, dans `heraliz_affichage-server.toml`, puis redémarrage |
 | Revenir à l'ancienne carte | `docs/NOUVELLE_CARTE.md`, section 8 (elle est mise de côté, jamais effacée) |

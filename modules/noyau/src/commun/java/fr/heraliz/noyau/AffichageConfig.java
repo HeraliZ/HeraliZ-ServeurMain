@@ -1,0 +1,60 @@
+package fr.heraliz.noyau;
+
+import net.minecraftforge.common.ForgeConfigSpec;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.ModLoadingContext;
+import net.minecraftforge.fml.config.ModConfig;
+import net.minecraftforge.fml.event.config.ModConfigEvent;
+
+/**
+ * Réglages d'affichage que le serveur impose à tous les joueurs (24/12), pour revenir en arrière sans nouvelle version. Petit fichier à part,
+ * {@code heraliz_affichage-server.toml}, ENVOYÉ à chaque joueur à sa connexion : {@code heraliz_noyau-server.toml} et
+ * {@code heralisz_utils-server.toml} ne partent jamais chez eux ({@code serveur/ReglagesGardes}), un réglage d'affichage écrit là-bas n'aurait aucun
+ * effet. Ne jamais ajouter ce fichier à la liste de {@code ReglagesGardes}, et n'y mettre que ce que le jeu du joueur doit savoir.
+ */
+public final class AffichageConfig {
+   public static final String FICHIER = "heraliz_affichage-server.toml";
+   private static final ForgeConfigSpec SPEC;
+   private static final ForgeConfigSpec.BooleanValue MEUBLES_LEGERS;
+   private static final ForgeConfigSpec.BooleanValue ARBRES_NOUVEAUX;
+
+   static {
+      ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
+      b.comment("Affichage chez tous les joueurs. Compte au redémarrage du serveur ; chaque joueur le reçoit à sa connexion.").push("affichage");
+      MEUBLES_LEGERS = b.comment("Meubles, conteneurs et véhicules vus de loin (24/12) : true = version légère (même allure, dix fois moins de dessin)",
+            "au-delà de 24 blocs ou derrière un mur ; false = en entier à toute distance, comme avant le 24/12 : à mettre si un meuble",
+            "disparaît, clignote ou se voit changer. Arbres, herbes et petits décors ne changent pas. Chez un seul joueur : /legers non",
+            "(tout en entier).")
+            .define("meubles_legers", true);
+      ARBRES_NOUVEAUX = b.comment("Arbres en blocs (spawn exclu) : true = vraies branches et feuilles ajourées (24/12) ; false = portillons et cubes de",
+            "feuilles d'avant. Seul le dessin change, jamais les blocs. Chez un seul joueur : /arbres anciens.")
+            .define("arbres_nouveaux", true);
+      b.pop();
+      SPEC = b.build();
+   }
+
+   /** Choix en cours chez le joueur : lu pour chaque meuble quand un morceau de carte se construit, jamais à chaque image. */
+   public static volatile boolean meublesLegers = true;
+
+   private AffichageConfig() {}
+
+   static void enregistrer(IEventBus modBus) {
+      ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER, SPEC, FICHIER);
+      modBus.addListener((ModConfigEvent.Loading e) -> appliquer(e.getConfig()));
+      modBus.addListener((ModConfigEvent.Reloading e) -> appliquer(e.getConfig()));
+   }
+
+   private static void appliquer(ModConfig c) {
+      if (c.getSpec() == SPEC) meublesLegers = MEUBLES_LEGERS.get();
+   }
+
+   /** Meubles légers permis par le serveur (true tant que rien n'est reçu). */
+   public static boolean meublesLegersPermis() {
+      return !SPEC.isLoaded() || MEUBLES_LEGERS.get();
+   }
+
+   /** Nouveaux arbres permis par le serveur (true tant que rien n'est reçu). */
+   public static boolean arbresNouveaux() {
+      return !SPEC.isLoaded() || ARBRES_NOUVEAUX.get();
+   }
+}

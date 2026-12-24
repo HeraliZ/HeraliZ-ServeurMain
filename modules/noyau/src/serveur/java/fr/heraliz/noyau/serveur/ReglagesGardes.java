@@ -21,6 +21,8 @@ import org.slf4j.Logger;
  * pas reçu n'est jamais chargé, et le lire fait planter son jeu. Restent envoyés exprès : crac-*, heralisz_tactical,
  * airstrike, heraliz_corps, heraliz_ping, heraliz_vehicules, caracrea (lus par le jeu des joueurs) et les réglages des
  * mods des autres auteurs (forge, curios, tacz, ywzj_vehicle, mutantszombies).
+ * <p>Un réglage d'affichage que le jeu du joueur doit connaître va dans {@code heraliz_affichage-server.toml} ({@code AffichageConfig}), envoyé exprès
+ * (24/12 : deux réglages de secours écrits dans les fichiers ci-dessous n'arrivaient chez personne).
  */
 public final class ReglagesGardes {
    private ReglagesGardes() {}

@@ -1,8 +1,8 @@
 package fr.heralisz.utils.ambiance;
 
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import fr.heralisz.utils.BonusLootConfig;
 import fr.heralisz.utils.HeraliszUtils;
+import fr.heraliz.noyau.AffichageConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.commands.CommandSourceStack;
@@ -19,7 +19,7 @@ import net.minecraftforge.fml.common.Mod;
  * Interrupteur des nouveaux arbres (vraies branches {@link Branches} et vraies feuilles {@link Feuillage}, 24/12), pour comparer en jeu ou
  * tout couper sans nouvelle version :
  * <ul>
- * <li>le serveur, pour tout le monde : {@code [arbres] nouveaux} de heralisz_utils-server.toml, reçu à la connexion ; false s'impose à
+ * <li>le serveur, pour tout le monde : {@code arbres_nouveaux} de heraliz_affichage-server.toml, reçu à la connexion ; false s'impose à
  * tous ;</li>
  * <li>le joueur, chez lui : {@code /arbres nouveaux|anciens}, gardé d'une partie à l'autre ; la carte autour de lui est refaite
  * aussitôt. {@code /arbres} seul : où il en est.</li>
@@ -43,7 +43,7 @@ public final class Arbres {
     /** Relit les deux réglages ; renvoie vrai si le dessin change. */
     private static boolean appliquer() {
         boolean avant = nouveaux;
-        nouveaux = BonusLootConfig.arbresNouveaux() && AmbianceConfig.arbresNouveaux();
+        nouveaux = AffichageConfig.arbresNouveaux() && AmbianceConfig.arbresNouveaux();
         return nouveaux != avant;
     }
 
@@ -66,7 +66,7 @@ public final class Arbres {
     }
 
     private static int dire(CommandSourceStack s) {
-        s.sendSuccess(() -> !BonusLootConfig.arbresNouveaux() ? texte("serveur", "Arbres : anciens, le serveur les garde pour tout le monde.")
+        s.sendSuccess(() -> !AffichageConfig.arbresNouveaux() ? texte("serveur", "Arbres : anciens, le serveur les garde pour tout le monde.")
                 : nouveaux ? texte("nouveaux", "Arbres : nouveaux (vraies branches et feuilles ajourées).")
                 : texte("anciens", "Arbres : anciens (cubes de feuilles)."), false);
         return 1;

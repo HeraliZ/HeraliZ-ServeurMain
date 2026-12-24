@@ -141,7 +141,7 @@ Rien de cette liste n'a encore été testé en jeu. Le numéro (§) renvoie à l
 64. Changer de profil graphique en jeu : l'écran de rechargement est noir, plus rouge.
 65. En forêt, avec le compteur d'images à l'écran : `/arbres anciens`, regarder 30 secondes, puis `/arbres nouveaux` au même endroit.
     Les nouveaux ne doivent rien faire perdre. Si un PC perd des images : garder « anciens » chez ce joueur, ou pour tous
-    `[arbres] nouveaux = false` dans `world/serverconfig/heralisz_utils-server.toml` (compte au redémarrage).
+    `arbres_nouveaux = false` dans `world/serverconfig/heraliz_affichage-server.toml` (compte au redémarrage).
 66. Barres de vie et de nourriture (style craie) : se blesser, saigner, avoir faim ; les nombres restent lisibles de jour comme de nuit.
 67. Armures : porter deux ou trois tenues complètes (8 pièces), se regarder, viser, s'accroupir, regarder un autre joueur de près et de
     loin. Les treize tenues retirées ne sortent plus d'aucun conteneur ni de l'onglet créatif. Compte neuf : la tenue de départ a ses 8 pièces.

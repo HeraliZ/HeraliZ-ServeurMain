@@ -180,8 +180,8 @@ dans `saison/SaisonVue.bareme()` pour l'onglet Saison, annonces, loot, objet d'�
   sans elle, des carrés de lumière partout dans les pièces.
 - **Beaucoup de petits modèles** : les regrouper en un fichier (arbres : 7 400 modèles dans `arbres.bin`, lus en 10 ms au lieu de 2 à 6 s au lancement).
 - Arbres de la carte (24/12) : branches (`fr.heralisz.utils.ambiance.Branches`) et feuilles ajourées (`Feuillage`) sont choisies par bloc
-  quand un morceau de carte se construit, jamais à chaque image. Sans nouvelle version : `/arbres anciens` (un joueur), `[arbres]
-  nouveaux = false` de `heralisz_utils-server.toml` (tout le monde). `RegleBranche.java` et `Touffes.java` ont leur jumeau dans
+  quand un morceau de carte se construit, jamais à chaque image. Sans nouvelle version : `/arbres anciens` (un joueur), `arbres_nouveaux
+  = false` de `heraliz_affichage-server.toml` (tout le monde ; seul ce fichier-là, avec `meubles_legers`, est envoyé aux joueurs : `ReglagesGardes`). `RegleBranche.java` et `Touffes.java` ont leur jumeau dans
   `maquettes/visuel_24dec/outils/paysage/` (`regle_branches.py`, `touffes24.py`) : les changer ensemble.
 - Conteneurs de loot (24/12) : les 246 sont des modèles de 10 à 134 faces (184 599 → 15 559 en tout), écrits par `modules/monde/outils/rue2/`
   (`fabriquer_rue2.py`, un fichier `conteneurs_N.py` par lot), jamais à la main. Après un changement : `python modules/loot/outils/meubles_fouillables.py`.
