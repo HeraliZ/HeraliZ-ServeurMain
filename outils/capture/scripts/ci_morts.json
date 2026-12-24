@@ -1358,6 +1358,12 @@
    "attendre": 200
   },
   {
+   "console": "diag etat"
+  },
+  {
+   "attendre": 60
+  },
+  {
    "capture": "z_fin"
   },
   {
