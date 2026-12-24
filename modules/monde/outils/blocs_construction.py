@@ -463,6 +463,421 @@ def trottoir_envahi(var):
     return c
 
 
+# ------------------------------------------------------------------------------------------------ intérieurs
+def carreaux(base, joint, g, var, pas=4, relie=.45):
+    """Petits carreaux émaillés : joint d'un point, un carreau un peu différent ici ou là ; un carreau fêlé dans la variante rare."""
+    n = N // pas
+    i, j = np.floor(Y / pas).astype(int), np.floor(X / pas).astype(int)
+    fy, fx = Y - i * pas, X - j * pas
+    v = np.random.default_rng(g + var).normal(0, 1, (n, n))
+    c = uni(*base) * (1 + np.clip(v, -2, 2)[i, j] * .013)[..., None] * (1 + (b(6, 6, g + 3) - .5) * .05)[..., None]
+    c = c * (1 + .05 * doux(2.2, 1.0, fy) * (fy > 1) - .05 * doux(pas - 1.2, pas, fy))[..., None]                  # émail : haut clair, bas sombre
+    m = np.maximum(doux(1.12, .88, fx), doux(1.12, .88, fy))
+    c = mel(c, rvb(*joint), m * relie * 1.6)
+    if var == 2:
+        rg = np.random.default_rng(g + 9)
+        a, o = rg.integers(1, n - 1, 2)
+        q = (i == a) & (j == o)
+        fis = doux(.35, .10, np.abs((fx - pas / 2 - .5) * .8 + (fy - pas / 2 - .5) * .6))
+        c = mel(c, rvb(*joint) * .72, q * (fis * .9))
+    return c
+
+
+def damier(var):
+    i, j = np.floor(Y / 8).astype(int), np.floor(X / 8).astype(int)
+    fy, fx = Y - i * 8, X - j * 8
+    n, f = b(5, 5, 311), b(30, 30, 312, 3)
+    us = b(6, 6, 313 + var) * milieu(6) + b(6, 6, 313) * (1 - milieu(6))
+    noir, blanc = uni(56, 55, 56) * (1 + (f - .5) * .20)[..., None], uni(206, 200, 186) * (1 + (n - .5) * .08 + (f - .5) * .06)[..., None]
+    v = np.random.default_rng(314).normal(0, .025, (4, 4))[i, j]
+    c = mel(blanc, noir, ((i + j) % 2).astype(float)) * (1 + v)[..., None]
+    c = mel(c, rvb(128, 122, 112), doux(.52, .72, us) * .26)                                       # passage : le noir pâlit, le blanc se ternit
+    e = np.minimum(np.minimum(fx, 8 - fx), np.minimum(fy, 8 - fy))
+    return c * (1 - .28 * doux(.55, .15, e))[..., None]
+
+
+def linoleum(base, g, var):
+    f, q, n = b(60, 60, g + var, 2), b(34, 34, g + 10 + var, 2), b(4, 4, g + 20)
+    c = uni(*base) * (1 + (n - .5) * .05)[..., None]
+    c = mel(c, rvb(*base) * 1.12, doux(.62, .72, q) * .70)
+    c = mel(c, rvb(*base) * .86, doux(.38, .28, q) * .70)
+    c = mel(c, rvb(*base) * 1.22, doux(.72, .80, f) * .55)
+    if var == 2:                                                                                    # marques de talons
+        rg = np.random.default_rng(g + 5)
+        for _ in range(4):
+            x, y, a, l = rg.uniform(9, 23), rg.uniform(9, 23), rg.uniform(0, np.pi), rg.uniform(2, 5)
+            u, v = (X - x) * np.cos(a) + (Y - y) * np.sin(a), -(X - x) * np.sin(a) + (Y - y) * np.cos(a)
+            c = c * (1 - .16 * doux(.5, .2, np.abs(v - u * u * .05)) * doux(l, l * .4, np.abs(u)))[..., None]
+    return aplanir(c, 40, .8)
+
+
+def moquette_grise(var):
+    i, j = np.floor(Y / 16).astype(int), np.floor(X / 16).astype(int)
+    h, v, f = b(64, 8, 341 + var, 2), b(8, 64, 351 + var, 2), b(64, 64, 361 + var, 1)
+    s = (i + j) % 2                                                                                  # dalles de moquette posées un sens sur deux
+    c = uni(92, 97, 106) * (1 + (np.where(s, h, v) - .5) * .30 + (f - .5) * .22 + np.where(s, .025, -.025))[..., None]
+    e = np.minimum(np.minimum(X % 16, 16 - X % 16), np.minimum(Y % 16, 16 - Y % 16))
+    return aplanir(c * (1 - .12 * doux(.7, .2, e))[..., None], 90, .4)
+
+
+def moquette_rouge(var):
+    f, n = b(64, 64, 371 + var, 1), b(20, 20, 381 + var, 2)
+    u, v = (X + Y) / 16, (X - Y) / 16
+    d = np.minimum(np.abs(u - np.round(u)), np.abs(v - np.round(v))) * 11.3                         # distance aux lignes du losange
+    c = uni(112, 38, 41)
+    c = mel(c, rvb(94, 30, 34), doux(1.7, 1.2, d) * .75)
+    c = mel(c, rvb(134, 60, 52), doux(.75, .35, d) * .55)
+    k = np.minimum(np.hypot((X + 8) % 16 - 8, Y % 16 - 8), np.hypot(X % 16 - 8, (Y + 8) % 16 - 8))   # petit fleuron au milieu
+    c = mel(c, rvb(150, 112, 72), (doux(1.25, .75, k) + doux(.5, .2, np.abs(k - 2.7)) * .5) * .50)
+    return c * (1 + (f - .5) * .20 + (n - .5) * .08)[..., None]
+
+
+def parquet(tons, g, var):
+    """Bâtons rompus : lames de 4 x 16 points, alternées à angle droit ; le motif fait juste un bloc."""
+    n, w = 4, 4
+    cx, cy = np.floor(X / w).astype(int), np.floor(Y / w).astype(int)
+    d = (cx - cy) % (2 * n)
+    hor = d < n
+    e = np.where(hor, d, 2 * n - 1 - d)                                                              # rang de la case dans sa lame
+    bx, by = np.where(hor, cx - e, cx) % 8, np.where(hor, cy, cy - e) % 8
+    le = np.where(hor, X - np.floor(X / w) * w + e * w, Y - np.floor(Y / w) * w + e * w)             # le long de la lame (0 à 16)
+    tr = np.where(hor, Y - cy * w, X - cx * w)                                                       # en travers (0 à 4)
+    bord = np.zeros((2, 8, 8), bool)
+    for q in (0, C - 1):
+        bord[hor[q].astype(int), by[q], bx[q]] = bord[hor[:, q].astype(int), by[:, q], bx[:, q]] = True
+    a, v = np.random.default_rng(g).integers(0, len(tons), (2, 8, 8)), np.random.default_rng(g + 1 + var).integers(0, len(tons), (2, 8, 8))
+    t = np.where(bord, a, v)[hor.astype(int), by, bx]
+    c = np.stack([rvb(*q) for q in tons])[t]
+    fh, fv, f = b(48, 5, g + 5, 4), b(5, 48, g + 6, 4), b(50, 50, g + 7, 2)
+    c = c * (1 + (np.where(hor, fh, fv) - .5) * .30 + (f - .5) * .08)[..., None]
+    j = np.minimum(np.minimum(tr, w - tr), np.minimum(le, 16 - le))
+    return aplanir(c * (1 - .42 * doux(.42, .10, j) + .05 * doux(.9, .5, j) * doux(.3, .5, j))[..., None], 50, .5)
+
+
+def papier(base, g, var):
+    """Papier peint un peu jauni ; la variante rare a une déchirure qui laisse voir l'enduit."""
+    n, f = b(4, 4, g), b(50, 50, g + 1, 2)
+    return uni(*base) * (1 + (n - .5) * .05 + (f - .5) * .05)[..., None]
+
+
+def dechirure(c, g, var):
+    if var != 2:
+        return c
+    n = b(9, 9, g + 40)
+    e = np.hypot((X - 15) / 5.5, (Y - 19) / 8) + (n - .5) * 1.1
+    m, bord = doux(.98, .84, e), doux(1.24, 1.02, e) * doux(.84, 1.0, e)
+    c = mel(c, rvb(232, 226, 212), bord * .8)
+    return mel(c, rvb(176, 168, 152) * (.88 + .3 * b(20, 20, g + 41))[..., None], m) * (1 - .22 * doux(.98, .86, e) * doux(.70, .86, e))[..., None]
+
+
+def fleur(c, x, y, r_, petale, coeur, vert, o=0.0):
+    """Fleur à cinq pétales ronds, tige courte et deux feuilles."""
+    dx, dy = (X - x + N / 2) % N - N / 2, (Y - y + N / 2) % N - N / 2
+
+    def rond(cx, cy, q):
+        return doux(.28, -.22, np.hypot(dx - cx, dy - cy) - q)
+    tige = doux(.42, .12, np.abs(dx - .10 * (dy - r_) ** 1.0)) * (dy > r_ * .6) * (dy < r_ * 3.0)
+    c = mel(c, rvb(*vert), tige * .8)
+    for s, h in ((-1, 1.9), (1, 2.4)):
+        u, v = (dx * s - .9 * r_ * .7), dy - r_ * h
+        c = mel(c, rvb(*vert), doux(.30, -.20, np.hypot(u * .70 + v * .35, v * 1.5 - u * .45) - r_ * .52) * .9)
+    for i in range(5):
+        a = o + i * 2 * np.pi / 5
+        cx, cy = np.sin(a) * r_ * .66, -np.cos(a) * r_ * .66
+        c = mel(c, rvb(*petale) * (1.12 - .16 * np.hypot(dx - cx * 1.5, dy - cy * 1.5) / r_)[..., None], rond(cx, cy, r_ * .47))
+    return mel(c, rvb(*coeur), rond(0, 0, r_ * .33))
+
+
+def papier_peint_fleurs(var):
+    c = papier((222, 211, 188), 401, var)
+    for x, y, o in ((8, 6, 0), (24, 22, .6)):
+        c = fleur(c, x, y, 3.0, (176, 122, 114), (216, 194, 142), (142, 150, 120), o)
+    for x, y, o in ((24, 5, .3), (8, 21, .9)):
+        c = fleur(c, x, y, 2.2, (134, 146, 166), (216, 204, 170), (152, 158, 132), o)
+    return dechirure(c, 401, var)
+
+
+def papier_peint_rayures(var):
+    c = papier((204, 205, 198), 421, var)
+    p = X % 8
+    c = mel(c, rvb(146, 158, 173), doux(.10, -.10, np.abs(p - 2.5) - 1.5) * .90)
+    c = mel(c, rvb(112, 124, 142), doux(.10, -.10, np.abs(p - 6.5) - .5) * .55)
+    return dechirure(c, 421, var)
+
+
+def papier_peint_vert(var):
+    c = papier((146, 157, 128), 441, var)
+    for x0, y0 in ((8, 8), (24, 24), (24, -8), (-8, 24), (40, 8), (8, 40)):                            # palmettes en quinconce
+        dx, dy = X - x0, Y - y0
+        k = np.zeros((C, C), np.float32)
+        for i in range(7):
+            a = (i - 3) * .42
+            u, v = dx * np.sin(a) - (dy - 4.5) * np.cos(a), dx * np.cos(a) + (dy - 4.5) * np.sin(a)
+            k = np.maximum(k, doux(.30, -.15, np.abs(v) - .62 * np.clip(1 - ((u - 5.2) / 3.9) ** 2, 0, 1)) * (np.abs(u - 5.2) < 3.9))
+        k = np.maximum(k, doux(.4, -.1, np.hypot(dx, dy - 5.2) - 1.2))
+        c = mel(c, rvb(172, 181, 150), k * .85)
+    s = np.abs(((X + 16) % 32 - 16) / 16) + np.abs((Y % 32 - 16) / 16)
+    return dechirure(mel(c, rvb(128, 140, 112), doux(.055, .020, np.abs(s - 1)) * .55), 441, var)
+
+
+def papier_peint_enfant(var):
+    c = papier((164, 187, 206), 461, var)
+
+    def etoile(c, x, y, r_, ton, o=0.0):
+        dx, dy = (X - x + N / 2) % N - N / 2, (Y - y + N / 2) % N - N / 2
+        a = (np.arctan2(dx, -dy) + o) % (2 * np.pi / 5)
+        a = np.minimum(a, 2 * np.pi / 5 - a) / (np.pi / 5)                                               # 0 : pointe, 1 : creux
+        return mel(c, rvb(*ton), doux(.25, -.25, np.hypot(dx, dy) - r_ * (1 - .56 * a)))
+    for x, y, r_, ton, o in ((8, 8, 4.2, (232, 222, 178), 0), (24, 24, 4.2, (232, 222, 178), .3), (24, 7, 2.5, (214, 226, 234), .2), (7, 25, 2.5, (214, 226, 234), .5)):
+        c = etoile(c, x, y, r_, ton, o)
+    for x, y in ((16, 16), (0, 0), (16, 1), (1, 16)):
+        c = mel(c, rvb(214, 226, 234), doux(.8, .4, np.hypot((X - x + 16) % N - 16, (Y - y + 16) % N - 16)) * .8)
+    return dechirure(c, 461, var)
+
+
+def lambris_blanc(var):
+    """Soubassement d'un bloc de haut : cimaise en haut, lames verticales, plinthe en bas."""
+    fil, n = b(4, 40, 481, 3), b(5, 5, 482)
+    c = uni(208, 205, 196) * (1 + (fil - .5) * .07 + (n - .5) * .05)[..., None]
+    p = X % 8
+    c = c * (1 - .26 * doux(.55, .15, np.minimum(p, 8 - p)) + .05 * doux(1.6, .9, p) * (p > .55))[..., None]
+    if var:
+        u = b(12, 9, 483 + var, 4, .6) + .10 * doux(18, 30, Y)
+        e = doux(.72, .76, u) * milieu(4)
+        c = mel(c, rvb(150, 138, 120) * (.86 + .4 * fil)[..., None], e * .85)
+    cim, pli = doux(3.6, 3.4, Y), doux(25.6, 25.8, Y)
+    prof = np.interp(Y, [0, .8, 1.8, 2.8, 3.5, 3.6, 5.2], [1.06, 1.10, 1.0, .96, .80, .72, 1.0])
+    prof2 = np.interp(Y, [24.2, 25.6, 26.4, 27.4, 31, 32], [1.0, .82, 1.10, 1.02, .97, .84])
+    lisse = uni(214, 211, 202) * (1 + (n - .5) * .04)[..., None]
+    return mel(c, lisse, np.maximum(cim, pli)) * (np.where(Y < 12, prof, prof2))[..., None]
+
+
+def plafond_dalles(var):
+    f, q = b(60, 60, 501, 1), b(40, 40, 502 + var, 2)
+    c = uni(224, 223, 216) * (1 + (f - .5) * .05)[..., None]
+    c = mel(c, rvb(188, 186, 178), doux(.70, .78, q) * .60)                                             # petits trous de la fibre
+    x, y = X % 16, Y % 16
+    e = np.minimum(np.minimum(x, 16 - x), np.minimum(y, 16 - y))
+    if var == 2:                                                                                        # auréole d'humidité dans une dalle
+        k = np.hypot(X - 22, (Y - 21) * 1.15) + (b(7, 7, 505) - .5) * 5
+        c = mel(c, rvb(178, 156, 118), (doux(6.0, 4.6, k) * .34 + doux(.9, .2, np.abs(k - 5.0)) * .40) * (e > .9))
+    c = c * (1 - .16 * doux(2.0, 1.0, e))[..., None]
+    return mel(c, rvb(188, 191, 192), doux(.66, .50, e))
+
+
+def beton_peint(base, g, var):
+    """Béton banché peint : la peinture suit les planches du coffrage ; quelques éclats dans les variantes rares."""
+    r_ = np.floor(Y / 8).astype(int)
+    fy, n, f = Y / 8 - r_, b(5, 5, g), b(40, 40, g + 1, 3)
+    c = uni(*base) * (np.array([1.0, .985, 1.012, .99])[r_] * (1 + (n - .5) * .07 + (f - .5) * .05))[..., None]
+    c = relief(c, flou((f * .16 + doux(0, .08, np.minimum(fy, 1 - fy)) * .07) * F, 1.2), .7)
+    if var:
+        u = b(9, 9, g + 5 + var, 4, .6)
+        e = doux((0, .74, .67)[var], (1, .775, .705)[var], u) * milieu(4)
+        c = mel(c * (1 - .22 * np.clip(flou(e, 4) * 2, 0, 1) * (1 - e))[..., None], rvb(156, 151, 141) * (.8 + .4 * f)[..., None], e * .92)
+    return aplanir(c, 60, .6)
+
+
+def mur_serveurs(var):
+    """Paroi technique : tôle grise en lés verticaux, chemin de câbles au milieu (les câbles se suivent d'un bloc à l'autre)."""
+    n, f = b(4, 4, 541), b(8, 50, 542, 2)
+    c = uni(142, 147, 152) * (1 + (n - .5) * .06 + (f - .5) * .06)[..., None]
+    c = c * (1 - .40 * doux(.55, .15, np.minimum(X, N - X)))[..., None]                                  # joint des lés
+    if var != 1:                                                                                          # ouïes
+        for x0 in (5.0, 27.0):
+            for y0 in range(6, 27, 4 if var == 0 else 3):
+                c = mel(c, rvb(70, 74, 80), doux(.15, -.15, np.abs(X - x0) - 2.4) * doux(.15, -.15, np.abs(Y - y0) - .55))
+                c = c * (1 + .22 * doux(.15, -.15, np.abs(X - x0) - 2.4) * doux(.35, .1, np.abs(Y - y0 - .95)))[..., None]
+    fond = doux(.12, -.12, np.abs(X - 16) - 6.4)
+    c = mel(c, rvb(58, 61, 67), fond)
+    ton = [(44, 46, 52), (62, 86, 122), (44, 46, 52), (88, 92, 98), (134, 74, 58), (44, 46, 52), (74, 98, 84)]
+    for i, k in enumerate(ton):                                                                          # sept câbles, ronds
+        d = np.abs(X - (10.9 + i * 1.7)) / .85
+        c = mel(c, rvb(*k) * (1.24 - .60 * d ** 2)[..., None], doux(1.05, .90, d))
+    for x0 in (9.8, 22.2):
+        d = np.abs(X - x0) / .75
+        c = mel(c, rvb(176, 181, 186) * (1.05 - .25 * d ** 2)[..., None], doux(1.05, .90, d))
+    for y0 in (4.0, 20.0):                                                                               # barreaux du chemin
+        d = np.abs(Y - y0) / .8
+        c = mel(c, rvb(166, 171, 176) * (1.08 - .30 * d ** 2)[..., None], doux(1.05, .9, d) * fond)
+        c = c * (1 - .30 * fond * doux(1.2, .1, Y - y0 - .8) * (Y > y0 + .8))[..., None]
+    for x0, y0 in ((2, 2), (30, 2), (2, 30), (30, 30)):
+        c = mel(c, rvb(98, 102, 108), doux(.8, .4, np.hypot(X - x0, Y - y0)))
+    return c
+
+
+def sol_technique(var):
+    f, q, n = b(50, 50, 561, 2), b(30, 30, 562 + var, 2), b(4, 4, 563)
+    i, j = np.floor(Y / 16).astype(int), np.floor(X / 16).astype(int)
+    x, y = X % 16, Y % 16
+    c = uni(166, 169, 170) * (np.array([[1.0, .975], [.985, 1.015]])[i, j] * (1 + (n - .5) * .04 + (f - .5) * .05))[..., None]
+    c = mel(c, rvb(142, 145, 147), doux(.66, .74, q) * .5)
+    if var == 2:                                                                                          # une dalle ajourée (soufflage)
+        t = (i == 0) & (j == 1)
+        tr = doux(.20, -.20, np.abs(x % 2 - 1) - .42) * doux(.2, -.2, np.abs((y - 1) % 5 - 2.5) - 1.7) * (np.abs(x - 8) < 6) * (np.abs(y - 8) < 6.4)
+        c = mel(c, rvb(52, 55, 60), (tr * t) * .95)
+    e = np.minimum(np.minimum(x, 16 - x), np.minimum(y, 16 - y))
+    c = c * (1 + .06 * doux(1.5, .8, e))[..., None]
+    c = mel(c, rvb(84, 87, 91), doux(.60, .30, e) * .85)
+    k = np.hypot(np.minimum(x, 16 - x) - 1.9, np.minimum(y, 16 - y) - 1.9)
+    return mel(c, rvb(112, 116, 120), doux(.75, .4, k) * .85)
+
+
+def panneau_dore(var):
+    """Aluminium anodisé jaune sourd, mat : deux panneaux par bloc, joints fins."""
+    r_ = np.floor(Y / 16).astype(int)
+    fy = Y - r_ * 16
+    f, n = b(4, 80, 581, 2), b(3, 3, 582)
+    c = uni(176, 150, 88) * (np.where(r_ == 0, 1.0, .975) * (1 + (f - .5) * .07 + (n - .5) * .05) * (1.03 - .05 * fy / 16))[..., None]
+    if var:
+        c = c * (1 - .035 * doux(.50, .80, b(3, 6, 584 + var)) * milieu())[..., None]
+    e = np.minimum(np.minimum(X, N - X), np.minimum(fy, 16 - fy))
+    c = c * (1 + .09 * doux(1.6, .8, np.minimum(X, fy)) * (e > .5))[..., None]
+    return mel(c, rvb(92, 78, 48), doux(.58, .28, e) * .9)
+
+
+def tole_pupitre(base, g):
+    """Tôle laquée des salles de commande : une plaque par bloc, joint fin, vis aux angles."""
+    f, n = b(50, 50, g, 2), b(3, 3, g + 1)
+    e = np.minimum(np.minimum(X, N - X), np.minimum(Y, N - Y))
+    c = uni(*base) * ((1 + (n - .5) * .05 + (f - .5) * .035) * (1.03 - .05 * Y / N))[..., None]
+    c = c * (1 + .08 * doux(1.6, .8, np.minimum(X, Y)) * (e > .5))[..., None]
+    c = mel(c, rvb(*base) * .52, doux(.58, .28, e) * .9)
+    for x0 in (2.0, 30.0):
+        for y0 in (2.0, 30.0):
+            c = mel(c, rvb(*base) * .74, doux(.75, .40, np.hypot(X - x0, Y - y0)))
+    return c
+
+
+def panneau_cadrans(var):
+    """Tôle gris clair des années 70 : une rangée de cadrans à aiguille, une d'interrupteurs et de voyants éteints, une de petits cadrans."""
+    c = tole_pupitre((178, 180, 174), 701)
+    rg = np.random.default_rng(705 + var)
+
+    def cadran(c, x, y, q):
+        k = np.hypot(X - x, Y - y)
+        c = c * (1 - .30 * doux(q + 1.3, q + .3, np.hypot(X - x - .35, Y - y - .5)))[..., None]
+        c = mel(c, rvb(64, 66, 68) * (1.25 - .10 * (Y - y + q))[..., None], doux(q + .20, q - .20, k))
+        c = mel(c, rvb(232, 226, 204), doux(q - .55, q - .90, k))
+        a = np.arctan2(X - x, y - Y)
+        grad = doux(.16, .05, np.abs(((a + 2.2) % .55) - .275)) * doux(.35, .15, np.abs(k - q + 1.45)) * (np.abs(a) < 2.0)
+        c = mel(c, rvb(84, 82, 78), grad * .75)
+        o = rg.uniform(-1.6, 1.6)
+        u, v = (X - x) * np.sin(o) - (Y - y) * np.cos(o), (X - x) * np.cos(o) + (Y - y) * np.sin(o)
+        c = mel(c, rvb(150, 44, 36), doux(.42, .16, np.abs(v)) * (u > -.6) * (u < q - 1.2))
+        return mel(c, rvb(50, 50, 52), doux(.75, .40, k))
+    for x in (8.0, 24.0):
+        c = cadran(c, x, 8.2, 4.9)
+    for i, x in enumerate((4.0, 8.0, 12.0, 20.0, 24.0, 28.0)):
+        if (i + var) % 3 == 1:                                                                            # voyant éteint
+            ton = [(118, 58, 50), (124, 108, 58), (76, 104, 80)][(i + var) % 3 if i % 2 else (i // 2) % 3]
+            k = np.hypot(X - x, Y - 17.6)
+            c = mel(c, rvb(70, 72, 74), doux(1.75, 1.45, k))
+            c = mel(c, rvb(*ton) * (1.25 - .16 * (Y - 16.4))[..., None], doux(1.25, .95, k))
+        else:                                                                                             # interrupteur à levier
+            haut = rg.random() < .5
+            c = mel(c, rvb(92, 94, 96), doux(.15, -.15, np.abs(X - x) - 1.15) * doux(.15, -.15, np.abs(Y - 17.6) - 1.9))
+            c = mel(c, rvb(214, 214, 208), doux(.15, -.15, np.abs(X - x) - .55) * doux(.15, -.15, np.abs(Y - (16.7 if haut else 18.5)) - .95))
+    for x in (6.5, 16.0, 25.5):
+        c = cadran(c, x, 25.0, 3.3)
+    return c
+
+
+def panneau_synoptique(var):
+    """Tôle vert d'eau passé : schéma d'usine en lignes blanches (cuves, vannes, pompes). Les lignes sortent au même endroit de chaque bloc."""
+    c = tole_pupitre((132, 160, 150), 721)
+    blanc = np.zeros((C, C), np.float32)
+
+    def trait(x0, y0, x1, y1, l=.62):
+        nonlocal blanc
+        d = np.maximum(np.abs(X - np.clip(X, min(x0, x1), max(x0, x1))), np.abs(Y - np.clip(Y, min(y0, y1), max(y0, y1))))
+        blanc = np.maximum(blanc, doux(l + .12, l - .12, d))
+
+    def anneau(d):
+        nonlocal blanc
+        blanc = np.maximum(blanc, doux(.62, .36, np.abs(d)))
+    voyants = []
+    trait(0, 10, 32, 10)                                                                                  # conduite principale : traverse tous les blocs
+    trait(16, 0, 16, 32)
+    if var == 0:                                                                                          # cuve, vanne, retour
+        plein = doux(.2, -.2, np.maximum(np.abs(X - 7) - 3.4, np.abs(Y - 21) - 5.0))
+        blanc = blanc * (1 - plein)
+        anneau(np.maximum(np.abs(X - 7) - 3.4, np.abs(Y - 21) - 5.0))
+        trait(4.4, 21.5, 9.6, 21.5)
+        trait(7, 10, 7, 15.6)
+        trait(10.8, 24, 16, 24)
+        for s in (-1, 1):
+            blanc = np.maximum(blanc, doux(.25, -.10, np.abs(Y - 10) - 2.4 * np.abs(X - 24) / 2.6) * (np.abs(X - 24) < 2.6))
+        voyants = [(24.0, 24.0, (126, 62, 54)), (28.0, 24.0, (82, 118, 86))]
+    elif var == 1:                                                                                        # pompe et deux dérivations
+        k = np.hypot(X - 24, Y - 22)
+        blanc = blanc * (1 - doux(4.2, 3.9, k))
+        anneau(k - 3.9)
+        trait(24, 10, 24, 18)
+        trait(16, 22, 20, 22)
+        blanc = np.maximum(blanc, doux(.25, -.10, np.abs(X - 24.4) + .62 * np.abs(Y - 22) - 1.9))
+        trait(4, 10, 4, 4)
+        trait(4, 4, 11, 4)
+        voyants = [(11.4, 4.0, (134, 116, 60)), (6.0, 22.0, (82, 118, 86)), (10.0, 22.0, (126, 62, 54))]
+    else:                                                                                                 # échangeur en zigzag
+        for i in range(5):
+            trait(4, 17 + i * 2.6, 11, 17 + i * 2.6, .5)
+        for i in range(4):
+            x = 11 if i % 2 == 0 else 4
+            trait(x, 17 + i * 2.6, x, 19.6 + i * 2.6, .5)
+        trait(4, 10, 4, 17)
+        trait(11, 27.4, 16, 27.4)
+        plein = doux(.2, -.2, np.maximum(np.abs(X - 24.5) - 4.0, np.abs(Y - 20) - 2.6))
+        anneau(np.maximum(np.abs(X - 24.5) - 4.0, np.abs(Y - 20) - 2.6))
+        trait(24.5, 10, 24.5, 17)
+        voyants = [(22.6, 20.0, (134, 116, 60)), (26.4, 20.0, (82, 118, 86))]
+    c = mel(c, rvb(226, 230, 220), blanc * .88)
+    for x, y, ton in voyants:
+        k = np.hypot(X - x, Y - y)
+        c = mel(c, rvb(66, 78, 74), doux(1.55, 1.25, k))
+        c = mel(c, rvb(*ton) * (1.25 - .16 * (Y - y + 1.2))[..., None], doux(1.05, .75, k))
+    return c
+
+
+# ------------------------------------------------------------------------------------------------ industrie : treillis et gros tuyaux
+def treillis(ton, passe):
+    """Croix de Saint-André dans un cadre, goussets aux angles et au centre. RVBA, découpé net."""
+    d1, d2 = np.abs(X - Y) / 1.414, np.abs(X + Y - N) / 1.414
+    e = np.minimum(np.minimum(X, N - X), np.minimum(Y, N - Y))
+    k = np.hypot(X - 16, Y - 16)
+    coin = np.minimum(X, N - X) + np.minimum(Y, N - Y)
+    f, n = b(40, 40, 601, 3), b(6, 6, 602)
+    a = np.zeros((C, C), bool)
+    H = np.zeros((C, C), np.float32)
+    for q, h in ((d1 < 1.55, 1.0), (d2 < 1.55, 1.4), (coin < 7.5, 1.9), (k < 4.2, 2.1), (e < 3.0, 2.5)):
+        a |= q
+        H = np.where(q, h, H)
+    c = uni(*ton) * (1 + (f - .5) * .12 + (n - .5) * .10)[..., None]
+    c = mel(c, rvb(*passe), doux(.58, .74, b(9, 9, 603, 4, .6)) * .7)
+    c = relief(c, flou(H * F, 2.0), .9)
+    cornier = np.where(e < 3.0, 1 - .22 * doux(.9, 1.5, e) * doux(2.0, 1.6, e), 1.0)                       # cornière : une arête au milieu
+    c = c * cornier[..., None]
+    for x0, y0 in [(16 + s * 2.2, 16 + u * 2.2) for s in (-1, 1) for u in (-1, 1)] + [(x, y) for x in (4.6, 27.4) for y in (4.6, 27.4)]:
+        c = mel(c, rvb(*ton) * 1.30, doux(.75, .35, np.hypot(X - x0, Y - y0)))
+    op = a.astype(np.float32).reshape(N, F, N, F).mean((1, 3)) > .5
+    rgb = (np.clip(np.where(a[..., None], c, 0), 0, 1).reshape(N, F, N, F, 3).sum((1, 3)) / np.maximum(1, a.reshape(N, F, N, F).sum((1, 3)))[..., None])
+    rgb = np.where(op[..., None], rgb, rvb(*ton) * .7)                                                     # couleur du métal sous les trous : pas de liseré noir de loin
+    return np.dstack([(np.clip(rgb, 0, 1) * 255 + .5).astype(np.uint8), (op * 255).astype(np.uint8)])
+
+
+def gros_tuyau(ton, g):
+    """Planche d'images du gros tuyau (32 points) : corps 24 x 24 en haut à gauche, bride (28 x 3) en bas."""
+    f, n = b(40, 40, g, 3), b(5, 5, g + 1)
+    c = uni(*ton) * (1 + (f - .5) * .08 + (n - .5) * .10)[..., None]
+    e = np.minimum(np.minimum(X, 24 - X), np.minimum(Y, 24 - Y))
+    c = c * np.interp(e, [0, 1.2, 4, 12], [.66, .84, .98, 1.10])[..., None]                               # arêtes arrondies
+    c = mel(c, rvb(124, 92, 70) * (.8 + .4 * f)[..., None], doux(.68, .80, b(9, 9, g + 2, 4, .6)) * .55)
+    fy = Y - 26
+    br = uni(*[v * .92 for v in ton]) * np.interp(fy, [0, .7, 2.3, 3], [1.12, 1.18, .98, .62])[..., None]
+    br = mel(br, rvb(74, 76, 80), doux(.75, .40, np.hypot((X - 2) % 6 - 3, fy - 1.5)) * .9)                  # boulons
+    return np.where((Y > 25)[..., None], br, np.where(((X < 24) & (Y < 24))[..., None], c, uni(*ton)))
+
+
 # ------------------------------------------------------------------------------------------------ liste (même ordre que BlocsConstruction.java)
 MURS = {
     # nom : (peinture(variante), poids de chaque variante)
@@ -474,6 +889,33 @@ MURS = {
     "pierre_seche": (pierre_seche, (1, 1, 1, 1)),
     "brique_claire": (brique_claire, (1, 1, 1)),
 }
+INTERIEURS = {
+    # nom : (peinture, poids, quatre sens)
+    "carrelage_blanc": (lambda v: carreaux((216, 218, 213), (168, 170, 166), 301, v), (6, 5, 1), False),
+    "carrelage_damier": (damier, (1, 1, 1), False),
+    "carrelage_vert": (lambda v: carreaux((146, 180, 166), (196, 200, 192), 321, v), (6, 5, 1), False),
+    "linoleum_gris": (lambda v: linoleum((148, 150, 150), 331, v), (4, 4, 1), True),
+    "linoleum_vert": (lambda v: linoleum((112, 134, 112), 336, v), (4, 4, 1), True),
+    "moquette_grise": (moquette_grise, (1, 1), False),
+    "moquette_rouge": (moquette_rouge, (1, 1), False),
+    "parquet_clair": (lambda v: parquet([(182, 148, 106), (172, 138, 97), (192, 159, 117), (178, 142, 98), (187, 155, 114)], 391, v), (1, 1, 1), False),
+    "parquet_sombre": (lambda v: parquet([(98, 69, 49), (90, 62, 44), (107, 77, 55), (94, 65, 45), (102, 74, 54)], 396, v), (1, 1, 1), False),
+    "papier_peint_fleurs": (papier_peint_fleurs, (8, 8, 1), False),
+    "papier_peint_rayures": (papier_peint_rayures, (8, 8, 1), False),
+    "papier_peint_vert": (papier_peint_vert, (8, 8, 1), False),
+    "papier_peint_enfant": (papier_peint_enfant, (8, 8, 1), False),
+    "lambris_blanc": (lambris_blanc, (5, 2, 2), False),
+    "plafond_dalles": (plafond_dalles, (6, 6, 1), False),
+    "beton_peint_vert": (lambda v: beton_peint((106, 131, 104), 511, v), (6, 3, 1), False),
+    "beton_peint_bleu": (lambda v: beton_peint((106, 124, 140), 521, v), (6, 3, 1), False),
+    "mur_serveurs": (mur_serveurs, (2, 2, 1), False),
+    "sol_technique": (sol_technique, (4, 4, 1), True),
+    "panneau_dore": (panneau_dore, (2, 1, 1), False),
+    "panneau_cadrans": (panneau_cadrans, (1, 1, 1), False),
+    "panneau_synoptique": (panneau_synoptique, (1, 1, 1), False),
+}
+TREILLIS = {"treillis_acier": ((132, 138, 144), (118, 104, 92)), "treillis_rouge": ((142, 58, 50), (124, 92, 80))}
+TUYAUX = {"gros_tuyau_jaune": ((196, 154, 50), 621), "gros_tuyau_gris": ((138, 143, 148), 631)}
 SOLS = {
     # nom : (peinture, poids, image du côté, image du dessous, quatre sens)
     "litiere": (litiere, (1, 1, 1), "terre", "minecraft:block/dirt", True),
@@ -483,8 +925,11 @@ SOLS = {
 }
 # outil qui casse vite chaque bloc (étiquettes « mineable » de Minecraft)
 OUTILS = {
-    "pickaxe": ["tuile_brune", "tuile_grise", "tole_grise", "enduit_gris", "enduit_terre", "pierre_seche", "brique_claire", "bitume_fissure", "trottoir_envahi"],
-    "axe": ["bardeau", "bardage_blanc", "bardage_gris", "bardage_rouge"],
+    "pickaxe": ["tuile_brune", "tuile_grise", "tole_grise", "enduit_gris", "enduit_terre", "pierre_seche", "brique_claire", "bitume_fissure", "trottoir_envahi",
+                "carrelage_blanc", "carrelage_damier", "carrelage_vert", "papier_peint_fleurs", "papier_peint_rayures", "papier_peint_vert", "papier_peint_enfant",
+                "plafond_dalles", "beton_peint_vert", "beton_peint_bleu", "mur_serveurs", "sol_technique", "panneau_dore", "panneau_cadrans", "panneau_synoptique", "treillis_acier", "treillis_rouge",
+                "gros_tuyau_jaune", "gros_tuyau_gris"],
+    "axe": ["bardeau", "bardage_blanc", "bardage_gris", "bardage_rouge", "parquet_clair", "parquet_sombre", "lambris_blanc", "linoleum_gris", "linoleum_vert"],
     "shovel": ["litiere", "couche_litiere", "mousse_sol", "couche_mousse"],
     "hoe": ["chaume"],
 }
@@ -505,6 +950,32 @@ TEXTES = {
     "mousse_sol": ("Tapis de mousse", "Moss ground", "Моховой покров"),
     "bitume_fissure": ("Bitume fissuré", "Cracked asphalt", "Потрескавшийся асфальт"),
     "trottoir_envahi": ("Trottoir envahi", "Overgrown pavement", "Заросший тротуар"),
+    "carrelage_blanc": ("Carrelage blanc", "White wall tiles", "Белая плитка"),
+    "carrelage_damier": ("Carrelage en damier", "Checkered floor tiles", "Плитка в шахматную клетку"),
+    "carrelage_vert": ("Carrelage vert d'eau", "Pale green tiles", "Бледно-зелёная плитка"),
+    "linoleum_gris": ("Linoléum gris", "Grey linoleum", "Серый линолеум"),
+    "linoleum_vert": ("Linoléum vert", "Green linoleum", "Зелёный линолеум"),
+    "moquette_grise": ("Moquette grise", "Grey carpet floor", "Серое ковровое покрытие"),
+    "moquette_rouge": ("Moquette rouge", "Red carpet floor", "Красное ковровое покрытие"),
+    "parquet_clair": ("Parquet clair", "Light parquet", "Светлый паркет"),
+    "parquet_sombre": ("Parquet sombre", "Dark parquet", "Тёмный паркет"),
+    "papier_peint_fleurs": ("Papier peint à fleurs", "Floral wallpaper", "Обои в цветочек"),
+    "papier_peint_rayures": ("Papier peint à rayures", "Striped wallpaper", "Обои в полоску"),
+    "papier_peint_vert": ("Papier peint vert", "Green wallpaper", "Зелёные обои"),
+    "papier_peint_enfant": ("Papier peint étoilé", "Starry wallpaper", "Обои со звёздами"),
+    "lambris_blanc": ("Lambris blanc", "White wainscot", "Белая стеновая панель"),
+    "plafond_dalles": ("Faux plafond", "Ceiling tiles", "Подвесной потолок"),
+    "beton_peint_vert": ("Béton peint vert", "Green painted concrete", "Зелёный крашеный бетон"),
+    "beton_peint_bleu": ("Béton peint bleu gris", "Blue-grey painted concrete", "Серо-синий крашеный бетон"),
+    "mur_serveurs": ("Paroi technique", "Technical wall", "Техническая стена"),
+    "sol_technique": ("Plancher technique", "Raised floor", "Фальшпол"),
+    "panneau_dore": ("Panneau doré", "Golden panel", "Золотистая панель"),
+    "panneau_cadrans": ("Panneau à cadrans", "Gauge panel", "Панель с приборами"),
+    "panneau_synoptique": ("Panneau synoptique", "Process diagram panel", "Мнемосхема"),
+    "treillis_acier": ("Treillis d'acier", "Steel truss", "Стальная ферма"),
+    "treillis_rouge": ("Treillis rouge", "Red truss", "Красная ферма"),
+    "gros_tuyau_jaune": ("Gros tuyau jaune", "Large yellow pipe", "Большая жёлтая труба"),
+    "gros_tuyau_gris": ("Gros tuyau gris", "Large grey pipe", "Большая серая труба"),
 }
 
 
@@ -522,7 +993,7 @@ def ecrire(rel, o):
 def image(nom, a):
     f = A / ("textures/block/construction/%s.png" % nom)
     f.parent.mkdir(parents=True, exist_ok=True)
-    Image.fromarray(a, "RGB").save(f, "PNG", optimize=True)
+    Image.fromarray(a, "RGBA" if a.shape[-1] == 4 else "RGB").save(f, "PNG", optimize=True)
 
 
 def nv(nom, v):
@@ -612,12 +1083,52 @@ def toit(nom):
         ecrire("models/item/%s%s.json" % (nom, s), {"parent": T + nom + s})
 
 
-def cube(nom, peindre, poids):
-    for k, a in palette({nv(nom, v): reduire(peindre(v)) for v in range(len(poids))}).items():
+def cube(nom, peindre, poids, tours=False):
+    for k, a in palette({nv(nom, v): reduire(peindre(v)) for v in range(len(poids))}, {"papi": 48, "pann": 90}.get(nom[:4], 30)).items():
         image(k, a)
         ecrire(M + k + ".json", {"parent": "minecraft:block/cube_all", "textures": {"all": T + k}})
-    ecrire("blockstates/%s.json" % nom, {"variants": {"": choix([(T + nv(nom, v), p) for v, p in enumerate(poids)])}})
+    l = [dict(model=T + nv(nom, v), **({"y": y} if y else {}), **({"weight": p} if p != 1 else {})) for v, p in enumerate(poids) for y in ((0, 90, 180, 270) if tours else (0,))]
+    ecrire("blockstates/%s.json" % nom, {"variants": {"": l}})
     ecrire("models/item/%s.json" % nom, {"parent": T + nom})
+
+
+def treillis_bloc(nom, ton, passe):
+    """Cube découpé, avec la face de derrière dessinée aussi : on voit la charpente au travers d'elle-même."""
+    image(nom, treillis(ton, passe))
+    faces = {c: dict(uv=[0, 0, 16, 16], texture="#t", cullface=c) for c in ("down", "up", "north", "south", "west", "east")}
+    el = [{"from": [0, 0, 0], "to": [16, 16, 16], "faces": faces}]
+    for c, vers, a, z in (("north", "south", [0, 0, .02], [16, 16, .02]), ("south", "north", [0, 0, 15.98], [16, 16, 15.98]), ("west", "east", [.02, 0, 0], [.02, 16, 16]),
+                          ("east", "west", [15.98, 0, 0], [15.98, 16, 16]), ("down", "up", [0, .02, 0], [16, .02, 16]), ("up", "down", [0, 15.98, 0], [16, 15.98, 16])):
+        el.append({"from": a, "to": z, "faces": {vers: dict(uv=[0, 0, 16, 16], texture="#t", cullface=c)}})
+    ecrire(M + "gabarit_treillis.json", {"parent": "minecraft:block/block", "render_type": "minecraft:cutout_mipped", "textures": {"particle": "#t"}, "elements": el})
+    ecrire(M + nom + ".json", {"parent": T + "gabarit_treillis", "textures": {"t": T + nom}})
+    ecrire("blockstates/%s.json" % nom, {"variants": {"": {"model": T + nom}}})
+    ecrire("models/item/%s.json" % nom, {"parent": T + nom})
+
+
+def tuyau_bloc(nom, ton, g):
+    """Mêmes états que « conduit » : un corps de 12 et, vers chaque voisin raccordé, un bras avec sa bride de 14."""
+    image(nom, palette({"t": reduire(gros_tuyau(ton, g))}, 24)["t"])
+
+    def f(uv, **k):
+        return dict(uv=uv, texture="#t", **k)
+    long, haut, bout, plat, debout = [5, 0, 7, 12], [0, 5, 12, 7], [0, 0, 12, 12], f([0, 13, 14, 14.5]), f([0, 13, 14, 14.5], rotation=90)
+    corps = {c: f(bout) for c in ("north", "south", "west", "east", "up", "down")}
+    cote = {"west": f(long), "east": f(long), "up": f(haut), "down": f(haut)}
+    bride = {"west": debout, "east": debout, "up": plat, "down": plat}
+    tete = {"parent": "minecraft:block/block", "textures": {"particle": "#t"}}
+    ecrire(M + "gabarit_tuyau_corps.json", {**tete, "elements": [{"from": [2, 2, 2], "to": [14, 14, 14], "faces": corps}]})
+    ecrire(M + "gabarit_tuyau_bras.json", {**tete, "elements": [{"from": [2, 2, 0], "to": [14, 14, 2], "faces": cote}, {"from": [1, 1, 0], "to": [15, 15, 1.5], "faces": {"south": f(bout), **bride}}]})
+    ecrire(M + "gabarit_tuyau_objet.json", {**tete, "elements": [
+        {"from": [2, 2, 1.5], "to": [14, 14, 14.5], "faces": {c: f(bout) for c in ("west", "east", "up", "down")}},
+        {"from": [1, 1, 0], "to": [15, 15, 1.5], "faces": {"north": f(bout), "south": f(bout), **bride}}, {"from": [1, 1, 14.5], "to": [15, 15, 16], "faces": {"north": f(bout), "south": f(bout), **bride}}]})
+    for s in ("corps", "bras", "objet"):
+        ecrire(M + "%s_%s.json" % (nom, s), {"parent": T + "gabarit_tuyau_" + s, "textures": {"t": T + nom}})
+    parts = [{"apply": {"model": T + nom + "_corps"}}]
+    for c, k in (("north", {}), ("east", {"y": 90}), ("south", {"y": 180}), ("west", {"y": 270}), ("up", {"x": 270}), ("down", {"x": 90})):
+        parts.append({"when": {c: "true"}, "apply": {"model": T + nom + "_bras", **k}})
+    ecrire("blockstates/%s.json" % nom, {"multipart": parts})
+    ecrire("models/item/%s.json" % nom, {"parent": T + nom + "_objet"})
 
 
 def sol(nom, peindre, poids, cote, bas, tours):
@@ -683,6 +1194,12 @@ def main():
         cube(n, *MURS[n])
     for n in filter(veut, SOLS):
         sol(n, *SOLS[n])
+    for n in filter(veut, INTERIEURS):
+        cube(n, *INTERIEURS[n])
+    for n in filter(veut, TREILLIS):
+        treillis_bloc(n, *TREILLIS[n])
+    for n in filter(veut, TUYAUX):
+        tuyau_bloc(n, *TUYAUX[n])
     textes()
     etiquettes()
     l = list((A / "textures/block/construction").glob("*.png"))

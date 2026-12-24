@@ -1,0 +1,17 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "heraliz_decors:block/construction/mur_serveurs",
+    "weight": 2
+   },
+   {
+    "model": "heraliz_decors:block/construction/mur_serveurs_2",
+    "weight": 2
+   },
+   {
+    "model": "heraliz_decors:block/construction/mur_serveurs_3"
+   }
+  ]
+ }
+}

@@ -1,0 +1,15 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "heraliz_decors:block/construction/panneau_cadrans"
+   },
+   {
+    "model": "heraliz_decors:block/construction/panneau_cadrans_2"
+   },
+   {
+    "model": "heraliz_decors:block/construction/panneau_cadrans_3"
+   }
+  ]
+ }
+}

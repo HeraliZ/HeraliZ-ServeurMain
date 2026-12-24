@@ -1,0 +1,15 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "heraliz_decors:block/construction/panneau_synoptique"
+   },
+   {
+    "model": "heraliz_decors:block/construction/panneau_synoptique_2"
+   },
+   {
+    "model": "heraliz_decors:block/construction/panneau_synoptique_3"
+   }
+  ]
+ }
+}

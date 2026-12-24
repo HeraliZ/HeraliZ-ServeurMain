@@ -1,0 +1,17 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "heraliz_decors:block/construction/beton_peint_vert",
+    "weight": 6
+   },
+   {
+    "model": "heraliz_decors:block/construction/beton_peint_vert_2",
+    "weight": 3
+   },
+   {
+    "model": "heraliz_decors:block/construction/beton_peint_vert_3"
+   }
+  ]
+ }
+}

@@ -1,0 +1,148 @@
+{
+ "variants": {
+  "facing=north,morceau=0": {
+   "model": "heraliz_decors:block/palmier/penche_0_north"
+  },
+  "facing=east,morceau=0": {
+   "model": "heraliz_decors:block/palmier/penche_0_east"
+  },
+  "facing=south,morceau=0": {
+   "model": "heraliz_decors:block/palmier/penche_0_south"
+  },
+  "facing=west,morceau=0": {
+   "model": "heraliz_decors:block/palmier/penche_0_west"
+  },
+  "facing=north,morceau=1": {
+   "model": "heraliz_decors:block/palmier/penche_1_north"
+  },
+  "facing=east,morceau=1": {
+   "model": "heraliz_decors:block/palmier/penche_1_east"
+  },
+  "facing=south,morceau=1": {
+   "model": "heraliz_decors:block/palmier/penche_1_south"
+  },
+  "facing=west,morceau=1": {
+   "model": "heraliz_decors:block/palmier/penche_1_west"
+  },
+  "facing=north,morceau=2": {
+   "model": "heraliz_decors:block/palmier/penche_2_north"
+  },
+  "facing=east,morceau=2": {
+   "model": "heraliz_decors:block/palmier/penche_2_east"
+  },
+  "facing=south,morceau=2": {
+   "model": "heraliz_decors:block/palmier/penche_2_south"
+  },
+  "facing=west,morceau=2": {
+   "model": "heraliz_decors:block/palmier/penche_2_west"
+  },
+  "facing=north,morceau=3": {
+   "model": "heraliz_decors:block/palmier/penche_3_north"
+  },
+  "facing=east,morceau=3": {
+   "model": "heraliz_decors:block/palmier/penche_3_east"
+  },
+  "facing=south,morceau=3": {
+   "model": "heraliz_decors:block/palmier/penche_3_south"
+  },
+  "facing=west,morceau=3": {
+   "model": "heraliz_decors:block/palmier/penche_3_west"
+  },
+  "facing=north,morceau=4": {
+   "model": "heraliz_decors:block/palmier/penche_4_north"
+  },
+  "facing=east,morceau=4": {
+   "model": "heraliz_decors:block/palmier/penche_4_east"
+  },
+  "facing=south,morceau=4": {
+   "model": "heraliz_decors:block/palmier/penche_4_south"
+  },
+  "facing=west,morceau=4": {
+   "model": "heraliz_decors:block/palmier/penche_4_west"
+  },
+  "facing=north,morceau=5": {
+   "model": "heraliz_decors:block/palmier/penche_5_north"
+  },
+  "facing=east,morceau=5": {
+   "model": "heraliz_decors:block/palmier/penche_5_east"
+  },
+  "facing=south,morceau=5": {
+   "model": "heraliz_decors:block/palmier/penche_5_south"
+  },
+  "facing=west,morceau=5": {
+   "model": "heraliz_decors:block/palmier/penche_5_west"
+  },
+  "facing=north,morceau=6": {
+   "model": "heraliz_decors:block/palmier/penche_6_north"
+  },
+  "facing=east,morceau=6": {
+   "model": "heraliz_decors:block/palmier/penche_6_east"
+  },
+  "facing=south,morceau=6": {
+   "model": "heraliz_decors:block/palmier/penche_6_south"
+  },
+  "facing=west,morceau=6": {
+   "model": "heraliz_decors:block/palmier/penche_6_west"
+  },
+  "facing=north,morceau=7": {
+   "model": "heraliz_decors:block/palmier/penche_7_north"
+  },
+  "facing=east,morceau=7": {
+   "model": "heraliz_decors:block/palmier/penche_7_east"
+  },
+  "facing=south,morceau=7": {
+   "model": "heraliz_decors:block/palmier/penche_7_south"
+  },
+  "facing=west,morceau=7": {
+   "model": "heraliz_decors:block/palmier/penche_7_west"
+  },
+  "facing=north,morceau=8": {
+   "model": "heraliz_decors:block/palmier/penche_8_north"
+  },
+  "facing=east,morceau=8": {
+   "model": "heraliz_decors:block/palmier/penche_8_east"
+  },
+  "facing=south,morceau=8": {
+   "model": "heraliz_decors:block/palmier/penche_8_south"
+  },
+  "facing=west,morceau=8": {
+   "model": "heraliz_decors:block/palmier/penche_8_west"
+  },
+  "facing=north,morceau=9": {
+   "model": "heraliz_decors:block/palmier/penche_9_north"
+  },
+  "facing=east,morceau=9": {
+   "model": "heraliz_decors:block/palmier/penche_9_east"
+  },
+  "facing=south,morceau=9": {
+   "model": "heraliz_decors:block/palmier/penche_9_south"
+  },
+  "facing=west,morceau=9": {
+   "model": "heraliz_decors:block/palmier/penche_9_west"
+  },
+  "facing=north,morceau=10": {
+   "model": "heraliz_decors:block/palmier/penche_10_north"
+  },
+  "facing=east,morceau=10": {
+   "model": "heraliz_decors:block/palmier/penche_10_east"
+  },
+  "facing=south,morceau=10": {
+   "model": "heraliz_decors:block/palmier/penche_10_south"
+  },
+  "facing=west,morceau=10": {
+   "model": "heraliz_decors:block/palmier/penche_10_west"
+  },
+  "facing=north,morceau=11": {
+   "model": "heraliz_decors:block/palmier/penche_11_north"
+  },
+  "facing=east,morceau=11": {
+   "model": "heraliz_decors:block/palmier/penche_11_east"
+  },
+  "facing=south,morceau=11": {
+   "model": "heraliz_decors:block/palmier/penche_11_south"
+  },
+  "facing=west,morceau=11": {
+   "model": "heraliz_decors:block/palmier/penche_11_west"
+  }
+ }
+}

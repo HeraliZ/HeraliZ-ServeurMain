@@ -1,0 +1,15 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "heraliz_decors:block/construction/parquet_clair"
+   },
+   {
+    "model": "heraliz_decors:block/construction/parquet_clair_2"
+   },
+   {
+    "model": "heraliz_decors:block/construction/parquet_clair_3"
+   }
+  ]
+ }
+}

@@ -1,0 +1,16 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "heraliz_decors:block/construction/panneau_dore",
+    "weight": 2
+   },
+   {
+    "model": "heraliz_decors:block/construction/panneau_dore_2"
+   },
+   {
+    "model": "heraliz_decors:block/construction/panneau_dore_3"
+   }
+  ]
+ }
+}

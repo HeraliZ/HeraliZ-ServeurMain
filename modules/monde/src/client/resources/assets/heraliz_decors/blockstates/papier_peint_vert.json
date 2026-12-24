@@ -1,0 +1,17 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "heraliz_decors:block/construction/papier_peint_vert",
+    "weight": 8
+   },
+   {
+    "model": "heraliz_decors:block/construction/papier_peint_vert_2",
+    "weight": 8
+   },
+   {
+    "model": "heraliz_decors:block/construction/papier_peint_vert_3"
+   }
+  ]
+ }
+}

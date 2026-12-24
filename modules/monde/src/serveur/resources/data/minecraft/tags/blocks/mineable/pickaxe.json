@@ -15,6 +15,25 @@
   "heraliz_decors:pierre_seche",
   "heraliz_decors:brique_claire",
   "heraliz_decors:bitume_fissure",
-  "heraliz_decors:trottoir_envahi"
+  "heraliz_decors:trottoir_envahi",
+  "heraliz_decors:carrelage_blanc",
+  "heraliz_decors:carrelage_damier",
+  "heraliz_decors:carrelage_vert",
+  "heraliz_decors:papier_peint_fleurs",
+  "heraliz_decors:papier_peint_rayures",
+  "heraliz_decors:papier_peint_vert",
+  "heraliz_decors:papier_peint_enfant",
+  "heraliz_decors:plafond_dalles",
+  "heraliz_decors:beton_peint_vert",
+  "heraliz_decors:beton_peint_bleu",
+  "heraliz_decors:mur_serveurs",
+  "heraliz_decors:sol_technique",
+  "heraliz_decors:panneau_dore",
+  "heraliz_decors:treillis_acier",
+  "heraliz_decors:treillis_rouge",
+  "heraliz_decors:gros_tuyau_jaune",
+  "heraliz_decors:gros_tuyau_gris",
+  "heraliz_decors:panneau_cadrans",
+  "heraliz_decors:panneau_synoptique"
  ]
 }

@@ -1,0 +1,17 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "heraliz_decors:block/construction/papier_peint_fleurs",
+    "weight": 8
+   },
+   {
+    "model": "heraliz_decors:block/construction/papier_peint_fleurs_2",
+    "weight": 8
+   },
+   {
+    "model": "heraliz_decors:block/construction/papier_peint_fleurs_3"
+   }
+  ]
+ }
+}

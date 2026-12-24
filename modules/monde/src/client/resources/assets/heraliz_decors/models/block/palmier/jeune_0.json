@@ -1,0 +1,91 @@
+{
+ "credit": "HeraliZ, props d'extérieur (modules/monde/outils/rue)",
+ "loader": "forge:obj",
+ "model": "heraliz_decors:models/block/palmier/jeune_0.obj",
+ "flip_v": false,
+ "automatic_culling": false,
+ "shade_quads": false,
+ "emissive_ambient": true,
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout_mipped",
+ "textures": {
+  "particle": "heraliz_decors:block/palmier"
+ },
+ "display": {
+  "gui": {
+   "rotation": [
+    20,
+    225,
+    0
+   ],
+   "translation": [
+    0.24,
+    -0.22,
+    0
+   ],
+   "scale": [
+    0.2786,
+    0.2786,
+    0.2786
+   ]
+  },
+  "ground": {
+   "translation": [
+    0,
+    3,
+    0
+   ],
+   "scale": [
+    0.0691,
+    0.0691,
+    0.0691
+   ]
+  },
+  "fixed": {
+   "translation": [
+    0.04,
+    -0.19,
+    -0.14
+   ],
+   "scale": [
+    0.1383,
+    0.1383,
+    0.1383
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0,
+    2.5,
+    0
+   ],
+   "scale": [
+    0.1037,
+    0.1037,
+    0.1037
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0,
+    1,
+    0
+   ],
+   "scale": [
+    0.1106,
+    0.1106,
+    0.1106
+   ]
+  }
+ }
+}

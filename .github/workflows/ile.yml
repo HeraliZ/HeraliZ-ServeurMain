@@ -36,18 +36,9 @@ jobs:
 
       - run: pip install -q numpy numba scipy pillow
 
-      - name: Terrain déjà calculé (cache)
-        id: terrain
-        uses: actions/cache@v4
-        with:
-          path: |
-            outils/ile/terrain/terrain.npz
-            outils/ile/terrain/ouvrages.json
-          key: ile-terrain-${{ hashFiles('outils/ile/terrain/*.py', 'outils/ile/plan.py') }}
-
+      # calculé une seule fois (un autre processeur arrondit autrement, l'érosion amplifie le moindre écart) et rangé dans le dépôt
       - name: Terrain
-        if: steps.terrain.outputs.cache-hit != 'true'
-        run: mkdir -p outils/ile/terrain/cache && cd outils/ile/terrain && python terrain.py
+        run: python outils/ile/terrain/coffre.py sortir
 
       - name: Routes, villes et bâtiments
         run: |

@@ -1,0 +1,17 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "heraliz_decors:block/construction/plafond_dalles",
+    "weight": 6
+   },
+   {
+    "model": "heraliz_decors:block/construction/plafond_dalles_2",
+    "weight": 6
+   },
+   {
+    "model": "heraliz_decors:block/construction/plafond_dalles_3"
+   }
+  ]
+ }
+}

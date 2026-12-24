@@ -1,0 +1,59 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "heraliz_decors:block/construction/linoleum_gris",
+    "weight": 4
+   },
+   {
+    "model": "heraliz_decors:block/construction/linoleum_gris",
+    "y": 90,
+    "weight": 4
+   },
+   {
+    "model": "heraliz_decors:block/construction/linoleum_gris",
+    "y": 180,
+    "weight": 4
+   },
+   {
+    "model": "heraliz_decors:block/construction/linoleum_gris",
+    "y": 270,
+    "weight": 4
+   },
+   {
+    "model": "heraliz_decors:block/construction/linoleum_gris_2",
+    "weight": 4
+   },
+   {
+    "model": "heraliz_decors:block/construction/linoleum_gris_2",
+    "y": 90,
+    "weight": 4
+   },
+   {
+    "model": "heraliz_decors:block/construction/linoleum_gris_2",
+    "y": 180,
+    "weight": 4
+   },
+   {
+    "model": "heraliz_decors:block/construction/linoleum_gris_2",
+    "y": 270,
+    "weight": 4
+   },
+   {
+    "model": "heraliz_decors:block/construction/linoleum_gris_3"
+   },
+   {
+    "model": "heraliz_decors:block/construction/linoleum_gris_3",
+    "y": 90
+   },
+   {
+    "model": "heraliz_decors:block/construction/linoleum_gris_3",
+    "y": 180
+   },
+   {
+    "model": "heraliz_decors:block/construction/linoleum_gris_3",
+    "y": 270
+   }
+  ]
+ }
+}

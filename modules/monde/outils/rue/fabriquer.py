@@ -1,0 +1,237 @@
+#!/usr/bin/env python3
+"""Fabrique les props d'extérieur : palmiers, désert, rue (modèles, images, états de bloc, objets, textes, formes Java).
+
+    python modules/monde/outils/rue/fabriquer.py [--sortie DOSSIER] [--seulement palmiers,desert,rue]
+Sans --sortie : écrit dans modules/monde (à lancer depuis le dépôt). Demande numpy et Pillow."""
+import argparse
+import json
+import sys
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+ICI = Path(__file__).resolve().parent
+sys.path.insert(0, str(ICI))
+import geo as G  # noqa: E402
+
+NS = "heraliz_decors"
+TOURS = (("north", 0), ("east", 90), ("south", 180), ("west", 270))
+CREDIT = "HeraliZ, props d'extérieur (modules/monde/outils/rue)"
+
+
+class Sortie:
+    """Écrit les ressources sous un dossier « assets/heraliz_decors »."""
+
+    def __init__(self, racine):
+        self.a = Path(racine)
+        self.fichiers, self.faces, self.etats, self.textes, self.boites = [], {}, {}, {}, {}
+
+    def ecrire(self, rel, texte):
+        f = self.a / rel
+        f.parent.mkdir(parents=True, exist_ok=True)
+        if isinstance(texte, (dict, list)):
+            texte = json.dumps(texte, ensure_ascii=False, indent=1) + "\n"
+        if not f.exists() or f.read_text(encoding="utf8") != texte:
+            f.write_text(texte, encoding="utf8")
+        self.fichiers.append(rel)
+
+    def image(self, planche):
+        f = self.a / ("textures/block/%s.png" % planche.nom)
+        f.parent.mkdir(parents=True, exist_ok=True)
+        planche.image().save(f, optimize=True)
+        self.fichiers.append("textures/block/%s.png" % planche.nom)
+
+    def modele(self, chemin, faces, planche, rendu="minecraft:cutout_mipped", ombre=False, occlusion=False, affichage=None, particule=None):
+        """models/block/<chemin>.obj et .json ; renvoie le nom du modèle."""
+        d = chemin.rsplit("/", 1)[0] + "/" if "/" in chemin else ""
+        mtl = "%s%s.mtl" % (d, planche.nom)
+        self.ecrire("models/block/" + mtl, G.texte_mtl("%s:block/%s" % (NS, planche.nom)))
+        self.ecrire("models/block/%s.obj" % chemin, G.texte_obj(faces, planche, planche.nom + ".mtl"))
+        j = {"credit": CREDIT, "loader": "forge:obj", "model": "%s:models/block/%s.obj" % (NS, chemin), "flip_v": False, "automatic_culling": False, "shade_quads": ombre,
+             "emissive_ambient": True, "ambientocclusion": occlusion, "render_type": rendu, "textures": {"particle": particule or "%s:block/%s" % (NS, planche.nom)}}
+        if affichage:
+            j["display"] = affichage
+        self.ecrire("models/block/%s.json" % chemin, j)
+        self.faces[chemin] = len(faces)
+        return "%s:block/%s" % (NS, chemin)
+
+    def nettoyer(self, dossiers):
+        """Efface de nos dossiers de modèles ce qui n'est plus fabriqué (une couronne coupée en moins de cases…)."""
+        for d in dossiers:
+            for f in (self.a / "models/block" / d).glob("*"):
+                if str(f.relative_to(self.a)) not in self.fichiers:
+                    f.unlink()
+
+    def objet(self, nom, parent):
+        self.ecrire("models/item/%s.json" % nom, {"parent": parent})
+
+    def etat(self, nom, variantes, props):
+        """Fichier d'état de bloc ; props : {propriété: [valeurs, celle d'origine d'abord]}."""
+        self.ecrire("blockstates/%s.json" % nom, {"variants": variantes})
+        self.etats[nom] = props
+
+
+def affichage(faces, tour=(30, 225, 0), marge=0.92):
+    """Réglages de l'objet dans l'inventaire, en main et au sol, à la bonne taille quelle que soit la grandeur du modèle."""
+    import numpy as np
+    p = np.concatenate([f.p for f in faces]) - 8
+    a, b = np.radians(tour[0]), np.radians(tour[1])
+    x = p[:, 0] * np.cos(b) + p[:, 2] * np.sin(b)
+    z = -p[:, 0] * np.sin(b) + p[:, 2] * np.cos(b)
+    y = p[:, 1] * np.cos(a) - z * np.sin(a)
+    k = 16 * marge / max(np.ptp(x), np.ptp(y), 1e-3)
+    k = min(k, 1.4)
+    t = [round(float(-(x.max() + x.min()) / 2 * k), 2), round(float(-(y.max() + y.min()) / 2 * k), 2), 0]
+    g = lambda q: [round(q, 4)] * 3  # noqa: E731
+    c = -p.mean(0)
+    m = float(min(1.0, 16 / max(np.ptp(p, 0).max(), 1)))
+    return {"gui": {"rotation": list(tour), "translation": t, "scale": g(k)},
+            "ground": {"translation": [0, 3, 0], "scale": g(0.25 * m)},
+            "fixed": {"translation": [round(float(v) * 0.5 * m, 2) for v in c], "scale": g(0.5 * m)},
+            "thirdperson_righthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": g(0.375 * m)},
+            "firstperson_righthand": {"rotation": [0, 45, 0], "translation": [0, 1, 0], "scale": g(0.4 * m)}}
+
+
+# ------------------------------------------------------------------------------------------------ palmiers
+def palmiers(s):
+    import palmiers as PA
+    P = PA.planche()
+    s.image(P)
+    D = {"couronnes": [], "courbes": []}
+    # tronc
+    v = {"partie=pied": {"model": s.modele("palmier/pied", PA.pied(P), P)}, "partie=haut": {"model": s.modele("palmier/haut", PA.haut(P), P)}}
+    f = [PA.stipe(P, PA.droit, k) for k in range(4)]
+    v["partie=milieu"] = [{"model": s.modele("palmier/stipe_%d" % k, f[k], P, affichage=affichage(f[0]) if k == 0 else None)} for k in range(4)]
+    s.etat("palmier_stipe", v, {"partie": ["milieu", "pied", "haut"]})
+    s.objet("palmier_stipe", NS + ":block/palmier/stipe_0")
+    # tronc penché : un modèle par sens (l'ombre du jeu dépend du sens, elle est cuite)
+    v, m = {}, 0
+    for c in range(len(PA.COURBES)):
+        D["courbes"].append(PA.morceaux(c))
+        for j in range(PA.COURBES[c][1]):
+            for (sens, _), d in zip(TOURS, ((0, -1), (1, 0), (0, 1), (-1, 0))):
+                v["facing=%s,morceau=%d" % (sens, m)] = {"model": s.modele("palmier/penche_%d_%s" % (m, sens), PA.penche(P, c, j, d), P)}
+            m += 1
+    s.etat("palmier_stipe_penche", v, {"facing": [t for t, _ in TOURS], "morceau": [str(i) for i in range(m)]})
+    t = []
+    for a, j in PA.morceaux(0):
+        t += G.deplacer(PA.penche(P, 0, j, (1, 0)), (16 * a, 16 * j, 0))
+    s.objet("palmier_stipe_penche", s.modele("palmier/objet_penche", t, P, affichage=affichage(t)))
+    # collision d'un morceau penché : deux boîtes qui suivent l'axe, sans sortir de la case
+    D["tronc_penche"] = []
+    for c in range(len(PA.COURBES)):
+        for a, j in PA.morceaux(c):
+            b = []
+            for y0, y1 in ((0, 8), (8, 16)):
+                q = PA._avance(16 * j + (y0 + y1) / 2, c) - 16 * a
+                z0, z1 = max(0, 8 - q - 3.5), min(16, 8 - q + 3.5)
+                if z1 - z0 > 1:
+                    b.append([4.5, y0, round(z0, 1), 11.5, y1, round(z1, 1)])
+            D["tronc_penche"].append(b)
+    # couronnes
+    v, plus = {}, 0
+    lots = []
+    for c in range(3):
+        f, b = PA.couronne(P, c)
+        lots.append(PA.cases(f + b))
+        D["couronnes"].append([list(q) for q, _ in lots[-1]])
+        s.faces["couronne %d entière" % c] = len(f + b)
+        if c == 0:
+            s.objet("palmier_coeur", s.modele("palmier/objet_couronne", f + b, P, affichage=affichage(f + b, (18, 225, 0))))
+    plus = max(len(l) for l in lots)
+    vide = None
+    for c, l in enumerate(lots):
+        for k in range(plus):
+            if k < len(l):
+                m = s.modele("palmier/couronne_%d_%d" % (c, k), l[k][1], P)
+            else:
+                if vide is None:
+                    s.ecrire("models/block/palmier/vide.json", {"credit": CREDIT, "textures": {"particle": NS + ":block/palmier"}, "elements": []})
+                    vide = NS + ":block/palmier/vide"
+                m = vide
+            for sens, y in TOURS:
+                v["case=%d,couronne=%d,facing=%s" % (k, c, sens)] = {"model": m, "y": y} if y else {"model": m}
+    s.etat("palmier_coeur", v, {"facing": [t for t, _ in TOURS], "couronne": ["0", "1", "2"], "case": [str(i) for i in range(plus)]})
+    # palmes seules
+    for n in ("palme", "palme_diagonale", "palme_retombante"):
+        f = PA.palme_seule(P, n)
+        m = s.modele("palmier/" + n, f, P, affichage=affichage(f, (25, 135, 0)))
+        s.etat(n, {"facing=" + t: {"model": m, "y": y} if y else {"model": m} for t, y in TOURS}, {"facing": [t for t, _ in TOURS]})
+        s.objet(n, m)
+    f, g = PA.palme_seule(P, "palme_seche"), PA.palme_seule(P, "palme_au_sol")
+    m, k = s.modele("palmier/palme_seche", f, P, affichage=affichage(f, (25, 135, 0))), s.modele("palmier/palme_au_sol", g, P)
+    v = {}
+    for t, y in TOURS:
+        for a, q in (("false", m), ("true", k)):
+            v["au_sol=%s,facing=%s" % (a, t)] = {"model": q, "y": y} if y else {"model": q}
+    s.etat("palme_seche", v, {"facing": [t for t, _ in TOURS], "au_sol": ["false", "true"]})
+    s.objet("palme_seche", m)
+    # jeune palmier : deux dessins, quatre sens, au hasard
+    v = []
+    for k in range(2):
+        f = PA.jeune(P, k)
+        m = s.modele("palmier/jeune_%d" % k, f, P, affichage=affichage(f, (20, 225, 0)) if k == 0 else None)
+        v += [{"model": m, "y": y} if y else {"model": m} for _, y in TOURS]
+    s.etat("palmier_jeune", {"": v}, {})
+    s.objet("palmier_jeune", NS + ":block/palmier/jeune_0")
+    s.textes.update({
+        "palmier_stipe": ("Tronc de palmier", "Palm trunk", "Ствол пальмы"),
+        "palmier_stipe_penche": ("Tronc de palmier penché", "Leaning palm trunk", "Наклонный ствол пальмы"),
+        "palmier_coeur": ("Couronne de palmier", "Palm crown", "Крона пальмы"),
+        "palme": ("Palme", "Palm frond", "Пальмовый лист"),
+        "palme_diagonale": ("Palme en diagonale", "Diagonal palm frond", "Диагональный пальмовый лист"),
+        "palme_retombante": ("Palme retombante", "Drooping palm frond", "Свисающий пальмовый лист"),
+        "palme_seche": ("Palme sèche", "Dry palm frond", "Сухой пальмовый лист"),
+        "palmier_jeune": ("Jeune palmier", "Young palm", "Молодая пальма")})
+    return D
+
+
+ANCRE = "block.heraliz_decors.bouquet_palmier"                        # nos textes sont rangés juste après celui-ci
+
+
+def ecrire_textes(dossier, textes):
+    """Noms des blocs en français, anglais et russe, dans les fichiers de langue du mod (le reste du fichier ne change pas)."""
+    for i, l in enumerate(("fr_fr", "en_us", "ru_ru")):
+        f = Path(dossier) / (l + ".json")
+        d = json.loads(f.read_text(encoding="utf8"))
+        neuf = {"block.%s.%s" % (NS, k): v[i] for k, v in textes.items()}
+        o = {}
+        for k, v in d.items():
+            if k in neuf:
+                continue
+            o[k] = v
+            if k == ANCRE:
+                o.update(neuf)
+        t = json.dumps(o, ensure_ascii=False, indent=1)
+        f.write_text(t + ("\n" if f.read_text(encoding="utf8").endswith("\n") else ""), encoding="utf8")
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--sortie", help="dossier « assets/heraliz_decors » (défaut : celui de modules/monde)")
+    ap.add_argument("--seulement", default="palmiers")
+    ap.add_argument("--langues", help="dossier « lang » du mod à compléter")
+    ap.add_argument("--java", help="fichier FormesRue.java à écrire")
+    ap.add_argument("--donnees", help="écrit aussi les données (cases, états, faces) dans ce fichier JSON")
+    o = ap.parse_args()
+    s = Sortie(o.sortie or ICI.parents[1] / "src/client/resources/assets/heraliz_decors")
+    D = {}
+    if "palmiers" in o.seulement:
+        D["palmiers"] = palmiers(s)
+        s.nettoyer(["palmier"])
+    D["etats"], D["faces"], D["textes"], D["fichiers"] = s.etats, s.faces, s.textes, sorted(set(s.fichiers))
+    D["boites"] = s.boites
+    langues = Path(o.langues) if o.langues else (None if o.sortie else s.a / "lang")
+    if langues:
+        ecrire_textes(langues, s.textes)
+    java = Path(o.java) if o.java else (None if o.sortie else ICI.parents[1] / "src/commun/java/fr/heraliz/decors/bloc/FormesRue.java")
+    if java:
+        import formes_java
+        java.write_text(formes_java.texte(D), encoding="utf8")
+    if o.donnees:
+        Path(o.donnees).write_text(json.dumps(D, ensure_ascii=False, indent=0), encoding="utf8")
+    for k, n in s.faces.items():
+        print("%4d faces  %s" % (n, k))
+
+
+if __name__ == "__main__":
+    main()

@@ -58,7 +58,7 @@ SONS = {"cfm": {"assets/cfm/sounds.json": ["music.lobby"]},
         "geckolib": {"assets/geckolib/sounds.json": ["bike_sound", "bike_stop", "bandage_use", "bandage_use2", "combat_stim_use",
                                                      "first_aid_kit_use", "combattagfinish", "combattagstart"]}}
 # fichiers qui listent tout (ni preuve d'usage, ni don)
-LISTES = re.compile(r"raretes\.json$|recyclage\.json$|interact_key|objets_retires\.json$|jars_inutiles|curios/tags|raretes_objets\.py$")
+LISTES = re.compile(r"ile/donnees/|raretes\.json$|recyclage\.json$|interact_key|objets_retires\.json$|jars_inutiles|curios/tags|raretes_objets\.py$")
 SAUTES = {".git", ".claude", ".github", "build", "__pycache__", "node_modules", "livraison", "dist", "maquettes", "docs", "libs",
           "mods-tiers", "_serveur_local", "_banc", ".gradle"}
 MODULES_JAMAIS = ("_gabarit", "banc", "capture")

@@ -6,6 +6,11 @@
   "heraliz_decors:bardeau_dalle",
   "heraliz_decors:bardage_blanc",
   "heraliz_decors:bardage_gris",
-  "heraliz_decors:bardage_rouge"
+  "heraliz_decors:bardage_rouge",
+  "heraliz_decors:parquet_clair",
+  "heraliz_decors:parquet_sombre",
+  "heraliz_decors:lambris_blanc",
+  "heraliz_decors:linoleum_gris",
+  "heraliz_decors:linoleum_vert"
  ]
 }

@@ -31,6 +31,7 @@ public final class HeralizDecors {
 
     public HeralizDecors() {
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
+        BlocsRue.enregistrer();                                       // props d'extérieur (24/12) : palmiers, désert, rue
         Blocs.BLOCS.register(bus);
         Blocs.OBJETS_REG.register(bus);
         Particules.TYPES.register(bus);

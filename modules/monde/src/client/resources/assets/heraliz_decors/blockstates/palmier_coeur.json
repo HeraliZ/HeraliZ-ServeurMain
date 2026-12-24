@@ -1,0 +1,634 @@
+{
+ "variants": {
+  "case=0,couronne=0,facing=north": {
+   "model": "heraliz_decors:block/palmier/couronne_0_0"
+  },
+  "case=0,couronne=0,facing=east": {
+   "model": "heraliz_decors:block/palmier/couronne_0_0",
+   "y": 90
+  },
+  "case=0,couronne=0,facing=south": {
+   "model": "heraliz_decors:block/palmier/couronne_0_0",
+   "y": 180
+  },
+  "case=0,couronne=0,facing=west": {
+   "model": "heraliz_decors:block/palmier/couronne_0_0",
+   "y": 270
+  },
+  "case=1,couronne=0,facing=north": {
+   "model": "heraliz_decors:block/palmier/couronne_0_1"
+  },
+  "case=1,couronne=0,facing=east": {
+   "model": "heraliz_decors:block/palmier/couronne_0_1",
+   "y": 90
+  },
+  "case=1,couronne=0,facing=south": {
+   "model": "heraliz_decors:block/palmier/couronne_0_1",
+   "y": 180
+  },
+  "case=1,couronne=0,facing=west": {
+   "model": "heraliz_decors:block/palmier/couronne_0_1",
+   "y": 270
+  },
+  "case=2,couronne=0,facing=north": {
+   "model": "heraliz_decors:block/palmier/couronne_0_2"
+  },
+  "case=2,couronne=0,facing=east": {
+   "model": "heraliz_decors:block/palmier/couronne_0_2",
+   "y": 90
+  },
+  "case=2,couronne=0,facing=south": {
+   "model": "heraliz_decors:block/palmier/couronne_0_2",
+   "y": 180
+  },
+  "case=2,couronne=0,facing=west": {
+   "model": "heraliz_decors:block/palmier/couronne_0_2",
+   "y": 270
+  },
+  "case=3,couronne=0,facing=north": {
+   "model": "heraliz_decors:block/palmier/couronne_0_3"
+  },
+  "case=3,couronne=0,facing=east": {
+   "model": "heraliz_decors:block/palmier/couronne_0_3",
+   "y": 90
+  },
+  "case=3,couronne=0,facing=south": {
+   "model": "heraliz_decors:block/palmier/couronne_0_3",
+   "y": 180
+  },
+  "case=3,couronne=0,facing=west": {
+   "model": "heraliz_decors:block/palmier/couronne_0_3",
+   "y": 270
+  },
+  "case=4,couronne=0,facing=north": {
+   "model": "heraliz_decors:block/palmier/couronne_0_4"
+  },
+  "case=4,couronne=0,facing=east": {
+   "model": "heraliz_decors:block/palmier/couronne_0_4",
+   "y": 90
+  },
+  "case=4,couronne=0,facing=south": {
+   "model": "heraliz_decors:block/palmier/couronne_0_4",
+   "y": 180
+  },
+  "case=4,couronne=0,facing=west": {
+   "model": "heraliz_decors:block/palmier/couronne_0_4",
+   "y": 270
+  },
+  "case=5,couronne=0,facing=north": {
+   "model": "heraliz_decors:block/palmier/couronne_0_5"
+  },
+  "case=5,couronne=0,facing=east": {
+   "model": "heraliz_decors:block/palmier/couronne_0_5",
+   "y": 90
+  },
+  "case=5,couronne=0,facing=south": {
+   "model": "heraliz_decors:block/palmier/couronne_0_5",
+   "y": 180
+  },
+  "case=5,couronne=0,facing=west": {
+   "model": "heraliz_decors:block/palmier/couronne_0_5",
+   "y": 270
+  },
+  "case=6,couronne=0,facing=north": {
+   "model": "heraliz_decors:block/palmier/couronne_0_6"
+  },
+  "case=6,couronne=0,facing=east": {
+   "model": "heraliz_decors:block/palmier/couronne_0_6",
+   "y": 90
+  },
+  "case=6,couronne=0,facing=south": {
+   "model": "heraliz_decors:block/palmier/couronne_0_6",
+   "y": 180
+  },
+  "case=6,couronne=0,facing=west": {
+   "model": "heraliz_decors:block/palmier/couronne_0_6",
+   "y": 270
+  },
+  "case=7,couronne=0,facing=north": {
+   "model": "heraliz_decors:block/palmier/couronne_0_7"
+  },
+  "case=7,couronne=0,facing=east": {
+   "model": "heraliz_decors:block/palmier/couronne_0_7",
+   "y": 90
+  },
+  "case=7,couronne=0,facing=south": {
+   "model": "heraliz_decors:block/palmier/couronne_0_7",
+   "y": 180
+  },
+  "case=7,couronne=0,facing=west": {
+   "model": "heraliz_decors:block/palmier/couronne_0_7",
+   "y": 270
+  },
+  "case=8,couronne=0,facing=north": {
+   "model": "heraliz_decors:block/palmier/couronne_0_8"
+  },
+  "case=8,couronne=0,facing=east": {
+   "model": "heraliz_decors:block/palmier/couronne_0_8",
+   "y": 90
+  },
+  "case=8,couronne=0,facing=south": {
+   "model": "heraliz_decors:block/palmier/couronne_0_8",
+   "y": 180
+  },
+  "case=8,couronne=0,facing=west": {
+   "model": "heraliz_decors:block/palmier/couronne_0_8",
+   "y": 270
+  },
+  "case=9,couronne=0,facing=north": {
+   "model": "heraliz_decors:block/palmier/couronne_0_9"
+  },
+  "case=9,couronne=0,facing=east": {
+   "model": "heraliz_decors:block/palmier/couronne_0_9",
+   "y": 90
+  },
+  "case=9,couronne=0,facing=south": {
+   "model": "heraliz_decors:block/palmier/couronne_0_9",
+   "y": 180
+  },
+  "case=9,couronne=0,facing=west": {
+   "model": "heraliz_decors:block/palmier/couronne_0_9",
+   "y": 270
+  },
+  "case=10,couronne=0,facing=north": {
+   "model": "heraliz_decors:block/palmier/couronne_0_10"
+  },
+  "case=10,couronne=0,facing=east": {
+   "model": "heraliz_decors:block/palmier/couronne_0_10",
+   "y": 90
+  },
+  "case=10,couronne=0,facing=south": {
+   "model": "heraliz_decors:block/palmier/couronne_0_10",
+   "y": 180
+  },
+  "case=10,couronne=0,facing=west": {
+   "model": "heraliz_decors:block/palmier/couronne_0_10",
+   "y": 270
+  },
+  "case=11,couronne=0,facing=north": {
+   "model": "heraliz_decors:block/palmier/couronne_0_11"
+  },
+  "case=11,couronne=0,facing=east": {
+   "model": "heraliz_decors:block/palmier/couronne_0_11",
+   "y": 90
+  },
+  "case=11,couronne=0,facing=south": {
+   "model": "heraliz_decors:block/palmier/couronne_0_11",
+   "y": 180
+  },
+  "case=11,couronne=0,facing=west": {
+   "model": "heraliz_decors:block/palmier/couronne_0_11",
+   "y": 270
+  },
+  "case=12,couronne=0,facing=north": {
+   "model": "heraliz_decors:block/palmier/couronne_0_12"
+  },
+  "case=12,couronne=0,facing=east": {
+   "model": "heraliz_decors:block/palmier/couronne_0_12",
+   "y": 90
+  },
+  "case=12,couronne=0,facing=south": {
+   "model": "heraliz_decors:block/palmier/couronne_0_12",
+   "y": 180
+  },
+  "case=12,couronne=0,facing=west": {
+   "model": "heraliz_decors:block/palmier/couronne_0_12",
+   "y": 270
+  },
+  "case=13,couronne=0,facing=north": {
+   "model": "heraliz_decors:block/palmier/couronne_0_13"
+  },
+  "case=13,couronne=0,facing=east": {
+   "model": "heraliz_decors:block/palmier/couronne_0_13",
+   "y": 90
+  },
+  "case=13,couronne=0,facing=south": {
+   "model": "heraliz_decors:block/palmier/couronne_0_13",
+   "y": 180
+  },
+  "case=13,couronne=0,facing=west": {
+   "model": "heraliz_decors:block/palmier/couronne_0_13",
+   "y": 270
+  },
+  "case=0,couronne=1,facing=north": {
+   "model": "heraliz_decors:block/palmier/couronne_1_0"
+  },
+  "case=0,couronne=1,facing=east": {
+   "model": "heraliz_decors:block/palmier/couronne_1_0",
+   "y": 90
+  },
+  "case=0,couronne=1,facing=south": {
+   "model": "heraliz_decors:block/palmier/couronne_1_0",
+   "y": 180
+  },
+  "case=0,couronne=1,facing=west": {
+   "model": "heraliz_decors:block/palmier/couronne_1_0",
+   "y": 270
+  },
+  "case=1,couronne=1,facing=north": {
+   "model": "heraliz_decors:block/palmier/couronne_1_1"
+  },
+  "case=1,couronne=1,facing=east": {
+   "model": "heraliz_decors:block/palmier/couronne_1_1",
+   "y": 90
+  },
+  "case=1,couronne=1,facing=south": {
+   "model": "heraliz_decors:block/palmier/couronne_1_1",
+   "y": 180
+  },
+  "case=1,couronne=1,facing=west": {
+   "model": "heraliz_decors:block/palmier/couronne_1_1",
+   "y": 270
+  },
+  "case=2,couronne=1,facing=north": {
+   "model": "heraliz_decors:block/palmier/couronne_1_2"
+  },
+  "case=2,couronne=1,facing=east": {
+   "model": "heraliz_decors:block/palmier/couronne_1_2",
+   "y": 90
+  },
+  "case=2,couronne=1,facing=south": {
+   "model": "heraliz_decors:block/palmier/couronne_1_2",
+   "y": 180
+  },
+  "case=2,couronne=1,facing=west": {
+   "model": "heraliz_decors:block/palmier/couronne_1_2",
+   "y": 270
+  },
+  "case=3,couronne=1,facing=north": {
+   "model": "heraliz_decors:block/palmier/couronne_1_3"
+  },
+  "case=3,couronne=1,facing=east": {
+   "model": "heraliz_decors:block/palmier/couronne_1_3",
+   "y": 90
+  },
+  "case=3,couronne=1,facing=south": {
+   "model": "heraliz_decors:block/palmier/couronne_1_3",
+   "y": 180
+  },
+  "case=3,couronne=1,facing=west": {
+   "model": "heraliz_decors:block/palmier/couronne_1_3",
+   "y": 270
+  },
+  "case=4,couronne=1,facing=north": {
+   "model": "heraliz_decors:block/palmier/couronne_1_4"
+  },
+  "case=4,couronne=1,facing=east": {
+   "model": "heraliz_decors:block/palmier/couronne_1_4",
+   "y": 90
+  },
+  "case=4,couronne=1,facing=south": {
+   "model": "heraliz_decors:block/palmier/couronne_1_4",
+   "y": 180
+  },
+  "case=4,couronne=1,facing=west": {
+   "model": "heraliz_decors:block/palmier/couronne_1_4",
+   "y": 270
+  },
+  "case=5,couronne=1,facing=north": {
+   "model": "heraliz_decors:block/palmier/couronne_1_5"
+  },
+  "case=5,couronne=1,facing=east": {
+   "model": "heraliz_decors:block/palmier/couronne_1_5",
+   "y": 90
+  },
+  "case=5,couronne=1,facing=south": {
+   "model": "heraliz_decors:block/palmier/couronne_1_5",
+   "y": 180
+  },
+  "case=5,couronne=1,facing=west": {
+   "model": "heraliz_decors:block/palmier/couronne_1_5",
+   "y": 270
+  },
+  "case=6,couronne=1,facing=north": {
+   "model": "heraliz_decors:block/palmier/couronne_1_6"
+  },
+  "case=6,couronne=1,facing=east": {
+   "model": "heraliz_decors:block/palmier/couronne_1_6",
+   "y": 90
+  },
+  "case=6,couronne=1,facing=south": {
+   "model": "heraliz_decors:block/palmier/couronne_1_6",
+   "y": 180
+  },
+  "case=6,couronne=1,facing=west": {
+   "model": "heraliz_decors:block/palmier/couronne_1_6",
+   "y": 270
+  },
+  "case=7,couronne=1,facing=north": {
+   "model": "heraliz_decors:block/palmier/couronne_1_7"
+  },
+  "case=7,couronne=1,facing=east": {
+   "model": "heraliz_decors:block/palmier/couronne_1_7",
+   "y": 90
+  },
+  "case=7,couronne=1,facing=south": {
+   "model": "heraliz_decors:block/palmier/couronne_1_7",
+   "y": 180
+  },
+  "case=7,couronne=1,facing=west": {
+   "model": "heraliz_decors:block/palmier/couronne_1_7",
+   "y": 270
+  },
+  "case=8,couronne=1,facing=north": {
+   "model": "heraliz_decors:block/palmier/couronne_1_8"
+  },
+  "case=8,couronne=1,facing=east": {
+   "model": "heraliz_decors:block/palmier/couronne_1_8",
+   "y": 90
+  },
+  "case=8,couronne=1,facing=south": {
+   "model": "heraliz_decors:block/palmier/couronne_1_8",
+   "y": 180
+  },
+  "case=8,couronne=1,facing=west": {
+   "model": "heraliz_decors:block/palmier/couronne_1_8",
+   "y": 270
+  },
+  "case=9,couronne=1,facing=north": {
+   "model": "heraliz_decors:block/palmier/couronne_1_9"
+  },
+  "case=9,couronne=1,facing=east": {
+   "model": "heraliz_decors:block/palmier/couronne_1_9",
+   "y": 90
+  },
+  "case=9,couronne=1,facing=south": {
+   "model": "heraliz_decors:block/palmier/couronne_1_9",
+   "y": 180
+  },
+  "case=9,couronne=1,facing=west": {
+   "model": "heraliz_decors:block/palmier/couronne_1_9",
+   "y": 270
+  },
+  "case=10,couronne=1,facing=north": {
+   "model": "heraliz_decors:block/palmier/vide"
+  },
+  "case=10,couronne=1,facing=east": {
+   "model": "heraliz_decors:block/palmier/vide",
+   "y": 90
+  },
+  "case=10,couronne=1,facing=south": {
+   "model": "heraliz_decors:block/palmier/vide",
+   "y": 180
+  },
+  "case=10,couronne=1,facing=west": {
+   "model": "heraliz_decors:block/palmier/vide",
+   "y": 270
+  },
+  "case=11,couronne=1,facing=north": {
+   "model": "heraliz_decors:block/palmier/vide"
+  },
+  "case=11,couronne=1,facing=east": {
+   "model": "heraliz_decors:block/palmier/vide",
+   "y": 90
+  },
+  "case=11,couronne=1,facing=south": {
+   "model": "heraliz_decors:block/palmier/vide",
+   "y": 180
+  },
+  "case=11,couronne=1,facing=west": {
+   "model": "heraliz_decors:block/palmier/vide",
+   "y": 270
+  },
+  "case=12,couronne=1,facing=north": {
+   "model": "heraliz_decors:block/palmier/vide"
+  },
+  "case=12,couronne=1,facing=east": {
+   "model": "heraliz_decors:block/palmier/vide",
+   "y": 90
+  },
+  "case=12,couronne=1,facing=south": {
+   "model": "heraliz_decors:block/palmier/vide",
+   "y": 180
+  },
+  "case=12,couronne=1,facing=west": {
+   "model": "heraliz_decors:block/palmier/vide",
+   "y": 270
+  },
+  "case=13,couronne=1,facing=north": {
+   "model": "heraliz_decors:block/palmier/vide"
+  },
+  "case=13,couronne=1,facing=east": {
+   "model": "heraliz_decors:block/palmier/vide",
+   "y": 90
+  },
+  "case=13,couronne=1,facing=south": {
+   "model": "heraliz_decors:block/palmier/vide",
+   "y": 180
+  },
+  "case=13,couronne=1,facing=west": {
+   "model": "heraliz_decors:block/palmier/vide",
+   "y": 270
+  },
+  "case=0,couronne=2,facing=north": {
+   "model": "heraliz_decors:block/palmier/couronne_2_0"
+  },
+  "case=0,couronne=2,facing=east": {
+   "model": "heraliz_decors:block/palmier/couronne_2_0",
+   "y": 90
+  },
+  "case=0,couronne=2,facing=south": {
+   "model": "heraliz_decors:block/palmier/couronne_2_0",
+   "y": 180
+  },
+  "case=0,couronne=2,facing=west": {
+   "model": "heraliz_decors:block/palmier/couronne_2_0",
+   "y": 270
+  },
+  "case=1,couronne=2,facing=north": {
+   "model": "heraliz_decors:block/palmier/couronne_2_1"
+  },
+  "case=1,couronne=2,facing=east": {
+   "model": "heraliz_decors:block/palmier/couronne_2_1",
+   "y": 90
+  },
+  "case=1,couronne=2,facing=south": {
+   "model": "heraliz_decors:block/palmier/couronne_2_1",
+   "y": 180
+  },
+  "case=1,couronne=2,facing=west": {
+   "model": "heraliz_decors:block/palmier/couronne_2_1",
+   "y": 270
+  },
+  "case=2,couronne=2,facing=north": {
+   "model": "heraliz_decors:block/palmier/couronne_2_2"
+  },
+  "case=2,couronne=2,facing=east": {
+   "model": "heraliz_decors:block/palmier/couronne_2_2",
+   "y": 90
+  },
+  "case=2,couronne=2,facing=south": {
+   "model": "heraliz_decors:block/palmier/couronne_2_2",
+   "y": 180
+  },
+  "case=2,couronne=2,facing=west": {
+   "model": "heraliz_decors:block/palmier/couronne_2_2",
+   "y": 270
+  },
+  "case=3,couronne=2,facing=north": {
+   "model": "heraliz_decors:block/palmier/couronne_2_3"
+  },
+  "case=3,couronne=2,facing=east": {
+   "model": "heraliz_decors:block/palmier/couronne_2_3",
+   "y": 90
+  },
+  "case=3,couronne=2,facing=south": {
+   "model": "heraliz_decors:block/palmier/couronne_2_3",
+   "y": 180
+  },
+  "case=3,couronne=2,facing=west": {
+   "model": "heraliz_decors:block/palmier/couronne_2_3",
+   "y": 270
+  },
+  "case=4,couronne=2,facing=north": {
+   "model": "heraliz_decors:block/palmier/couronne_2_4"
+  },
+  "case=4,couronne=2,facing=east": {
+   "model": "heraliz_decors:block/palmier/couronne_2_4",
+   "y": 90
+  },
+  "case=4,couronne=2,facing=south": {
+   "model": "heraliz_decors:block/palmier/couronne_2_4",
+   "y": 180
+  },
+  "case=4,couronne=2,facing=west": {
+   "model": "heraliz_decors:block/palmier/couronne_2_4",
+   "y": 270
+  },
+  "case=5,couronne=2,facing=north": {
+   "model": "heraliz_decors:block/palmier/couronne_2_5"
+  },
+  "case=5,couronne=2,facing=east": {
+   "model": "heraliz_decors:block/palmier/couronne_2_5",
+   "y": 90
+  },
+  "case=5,couronne=2,facing=south": {
+   "model": "heraliz_decors:block/palmier/couronne_2_5",
+   "y": 180
+  },
+  "case=5,couronne=2,facing=west": {
+   "model": "heraliz_decors:block/palmier/couronne_2_5",
+   "y": 270
+  },
+  "case=6,couronne=2,facing=north": {
+   "model": "heraliz_decors:block/palmier/couronne_2_6"
+  },
+  "case=6,couronne=2,facing=east": {
+   "model": "heraliz_decors:block/palmier/couronne_2_6",
+   "y": 90
+  },
+  "case=6,couronne=2,facing=south": {
+   "model": "heraliz_decors:block/palmier/couronne_2_6",
+   "y": 180
+  },
+  "case=6,couronne=2,facing=west": {
+   "model": "heraliz_decors:block/palmier/couronne_2_6",
+   "y": 270
+  },
+  "case=7,couronne=2,facing=north": {
+   "model": "heraliz_decors:block/palmier/couronne_2_7"
+  },
+  "case=7,couronne=2,facing=east": {
+   "model": "heraliz_decors:block/palmier/couronne_2_7",
+   "y": 90
+  },
+  "case=7,couronne=2,facing=south": {
+   "model": "heraliz_decors:block/palmier/couronne_2_7",
+   "y": 180
+  },
+  "case=7,couronne=2,facing=west": {
+   "model": "heraliz_decors:block/palmier/couronne_2_7",
+   "y": 270
+  },
+  "case=8,couronne=2,facing=north": {
+   "model": "heraliz_decors:block/palmier/couronne_2_8"
+  },
+  "case=8,couronne=2,facing=east": {
+   "model": "heraliz_decors:block/palmier/couronne_2_8",
+   "y": 90
+  },
+  "case=8,couronne=2,facing=south": {
+   "model": "heraliz_decors:block/palmier/couronne_2_8",
+   "y": 180
+  },
+  "case=8,couronne=2,facing=west": {
+   "model": "heraliz_decors:block/palmier/couronne_2_8",
+   "y": 270
+  },
+  "case=9,couronne=2,facing=north": {
+   "model": "heraliz_decors:block/palmier/couronne_2_9"
+  },
+  "case=9,couronne=2,facing=east": {
+   "model": "heraliz_decors:block/palmier/couronne_2_9",
+   "y": 90
+  },
+  "case=9,couronne=2,facing=south": {
+   "model": "heraliz_decors:block/palmier/couronne_2_9",
+   "y": 180
+  },
+  "case=9,couronne=2,facing=west": {
+   "model": "heraliz_decors:block/palmier/couronne_2_9",
+   "y": 270
+  },
+  "case=10,couronne=2,facing=north": {
+   "model": "heraliz_decors:block/palmier/couronne_2_10"
+  },
+  "case=10,couronne=2,facing=east": {
+   "model": "heraliz_decors:block/palmier/couronne_2_10",
+   "y": 90
+  },
+  "case=10,couronne=2,facing=south": {
+   "model": "heraliz_decors:block/palmier/couronne_2_10",
+   "y": 180
+  },
+  "case=10,couronne=2,facing=west": {
+   "model": "heraliz_decors:block/palmier/couronne_2_10",
+   "y": 270
+  },
+  "case=11,couronne=2,facing=north": {
+   "model": "heraliz_decors:block/palmier/couronne_2_11"
+  },
+  "case=11,couronne=2,facing=east": {
+   "model": "heraliz_decors:block/palmier/couronne_2_11",
+   "y": 90
+  },
+  "case=11,couronne=2,facing=south": {
+   "model": "heraliz_decors:block/palmier/couronne_2_11",
+   "y": 180
+  },
+  "case=11,couronne=2,facing=west": {
+   "model": "heraliz_decors:block/palmier/couronne_2_11",
+   "y": 270
+  },
+  "case=12,couronne=2,facing=north": {
+   "model": "heraliz_decors:block/palmier/vide"
+  },
+  "case=12,couronne=2,facing=east": {
+   "model": "heraliz_decors:block/palmier/vide",
+   "y": 90
+  },
+  "case=12,couronne=2,facing=south": {
+   "model": "heraliz_decors:block/palmier/vide",
+   "y": 180
+  },
+  "case=12,couronne=2,facing=west": {
+   "model": "heraliz_decors:block/palmier/vide",
+   "y": 270
+  },
+  "case=13,couronne=2,facing=north": {
+   "model": "heraliz_decors:block/palmier/vide"
+  },
+  "case=13,couronne=2,facing=east": {
+   "model": "heraliz_decors:block/palmier/vide",
+   "y": 90
+  },
+  "case=13,couronne=2,facing=south": {
+   "model": "heraliz_decors:block/palmier/vide",
+   "y": 180
+  },
+  "case=13,couronne=2,facing=west": {
+   "model": "heraliz_decors:block/palmier/vide",
+   "y": 270
+  }
+ }
+}

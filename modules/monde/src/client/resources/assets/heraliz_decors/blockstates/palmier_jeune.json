@@ -1,0 +1,36 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "heraliz_decors:block/palmier/jeune_0"
+   },
+   {
+    "model": "heraliz_decors:block/palmier/jeune_0",
+    "y": 90
+   },
+   {
+    "model": "heraliz_decors:block/palmier/jeune_0",
+    "y": 180
+   },
+   {
+    "model": "heraliz_decors:block/palmier/jeune_0",
+    "y": 270
+   },
+   {
+    "model": "heraliz_decors:block/palmier/jeune_1"
+   },
+   {
+    "model": "heraliz_decors:block/palmier/jeune_1",
+    "y": 90
+   },
+   {
+    "model": "heraliz_decors:block/palmier/jeune_1",
+    "y": 180
+   },
+   {
+    "model": "heraliz_decors:block/palmier/jeune_1",
+    "y": 270
+   }
+  ]
+ }
+}
