@@ -943,7 +943,7 @@
    "console": "execute in minecraft:overworld run fill 3000 -60 3001 3027 -59 3001 minecraft:smooth_stone"
   },
   {
-   "console": "execute in minecraft:overworld run fill 3000 -60 3007 3027 -59 3007 minecraft:smooth_stone"
+   "console": "execute in minecraft:overworld run fill 3000 -60 3005 3027 -59 3005 minecraft:smooth_stone"
   },
   {
    "console": "execute in minecraft:overworld run setblock 3000 -60 3000 cfm:arkaniaz_bed"
@@ -1015,7 +1015,22 @@
    "attendre": 45
   },
   {
-   "capture": "b00_cfm"
+   "capture": "b00a_cfm"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 3013.5 -56 3015 180 20"
+  },
+  {
+   "regard": [
+    180,
+    20
+   ]
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "capture": "b00b"
   },
   {
    "console": "execute in minecraft:overworld run tp @j 3109.5 -56 2991 0 20"
@@ -1027,7 +1042,7 @@
    "console": "execute in minecraft:overworld run fill 3096 -60 3001 3123 -59 3001 minecraft:smooth_stone"
   },
   {
-   "console": "execute in minecraft:overworld run fill 3096 -60 3007 3123 -59 3007 minecraft:smooth_stone"
+   "console": "execute in minecraft:overworld run fill 3096 -60 3005 3123 -59 3005 minecraft:smooth_stone"
   },
   {
    "console": "execute in minecraft:overworld run setblock 3096 -60 3000 cfm:arkaniaz_trash_can2"
@@ -1099,7 +1114,22 @@
    "attendre": 45
   },
   {
-   "capture": "b01_cfm"
+   "capture": "b01a_cfm"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 3109.5 -56 3015 180 20"
+  },
+  {
+   "regard": [
+    180,
+    20
+   ]
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "capture": "b01b"
   },
   {
    "console": "execute in minecraft:overworld run tp @j 3205.5 -56 2991 0 20"
@@ -1111,7 +1141,7 @@
    "console": "execute in minecraft:overworld run fill 3192 -60 3001 3219 -59 3001 minecraft:smooth_stone"
   },
   {
-   "console": "execute in minecraft:overworld run fill 3192 -60 3007 3219 -59 3007 minecraft:smooth_stone"
+   "console": "execute in minecraft:overworld run fill 3192 -60 3005 3219 -59 3005 minecraft:smooth_stone"
   },
   {
    "console": "execute in minecraft:overworld run setblock 3192 -60 3000 cfm:dungeon_weaponstand"
@@ -1183,7 +1213,22 @@
    "attendre": 45
   },
   {
-   "capture": "b02_cfm"
+   "capture": "b02a_cfm"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 3205.5 -56 3015 180 20"
+  },
+  {
+   "regard": [
+    180,
+    20
+   ]
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "capture": "b02b"
   },
   {
    "console": "execute in minecraft:overworld run tp @j 3301.5 -56 2991 0 20"
@@ -1195,7 +1240,7 @@
    "console": "execute in minecraft:overworld run fill 3288 -60 3001 3315 -59 3001 minecraft:smooth_stone"
   },
   {
-   "console": "execute in minecraft:overworld run fill 3288 -60 3007 3315 -59 3007 minecraft:smooth_stone"
+   "console": "execute in minecraft:overworld run fill 3288 -60 3005 3315 -59 3005 minecraft:smooth_stone"
   },
   {
    "console": "execute in minecraft:overworld run setblock 3288 -60 3000 cfm:model_239"
@@ -1267,7 +1312,22 @@
    "attendre": 45
   },
   {
-   "capture": "b03_cfm"
+   "capture": "b03a_cfm"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 3301.5 -56 3015 180 20"
+  },
+  {
+   "regard": [
+    180,
+    20
+   ]
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "capture": "b03b"
   },
   {
    "console": "execute in minecraft:overworld run tp @j 3397.5 -56 2991 0 20"
@@ -1279,7 +1339,7 @@
    "console": "execute in minecraft:overworld run fill 3384 -60 3001 3411 -59 3001 minecraft:smooth_stone"
   },
   {
-   "console": "execute in minecraft:overworld run fill 3384 -60 3007 3411 -59 3007 minecraft:smooth_stone"
+   "console": "execute in minecraft:overworld run fill 3384 -60 3005 3411 -59 3005 minecraft:smooth_stone"
   },
   {
    "console": "execute in minecraft:overworld run setblock 3384 -60 3000 cfm:zombie_woodboards_1"
@@ -1351,7 +1411,22 @@
    "attendre": 45
   },
   {
-   "capture": "b04_cfm"
+   "capture": "b04a_cfm"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 3397.5 -56 3015 180 20"
+  },
+  {
+   "regard": [
+    180,
+    20
+   ]
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "capture": "b04b"
   },
   {
    "console": "execute in minecraft:overworld run tp @j 3493.5 -56 2991 0 20"
@@ -1363,7 +1438,7 @@
    "console": "execute in minecraft:overworld run fill 3480 -60 3001 3507 -59 3001 minecraft:smooth_stone"
   },
   {
-   "console": "execute in minecraft:overworld run fill 3480 -60 3007 3507 -59 3007 minecraft:smooth_stone"
+   "console": "execute in minecraft:overworld run fill 3480 -60 3005 3507 -59 3005 minecraft:smooth_stone"
   },
   {
    "console": "execute in minecraft:overworld run setblock 3480 -60 3000 heralisz_bunker:water_door"
@@ -1435,7 +1510,22 @@
    "attendre": 45
   },
   {
-   "capture": "b05_heralisz_bunker"
+   "capture": "b05a_heralisz_bunker"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 3493.5 -56 3015 180 20"
+  },
+  {
+   "regard": [
+    180,
+    20
+   ]
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "capture": "b05b"
   },
   {
    "console": "execute in minecraft:overworld run tp @j 3589.5 -56 2991 0 20"
@@ -1447,7 +1537,7 @@
    "console": "execute in minecraft:overworld run fill 3576 -60 3001 3603 -59 3001 minecraft:smooth_stone"
   },
   {
-   "console": "execute in minecraft:overworld run fill 3576 -60 3007 3603 -59 3007 minecraft:smooth_stone"
+   "console": "execute in minecraft:overworld run fill 3576 -60 3005 3603 -59 3005 minecraft:smooth_stone"
   },
   {
    "console": "execute in minecraft:overworld run setblock 3576 -60 3000 heralisz_utils:lampadaire_mat"
@@ -1519,7 +1609,22 @@
    "attendre": 45
   },
   {
-   "capture": "b06_heralisz_utils"
+   "capture": "b06a_heralisz_utils"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 3589.5 -56 3015 180 20"
+  },
+  {
+   "regard": [
+    180,
+    20
+   ]
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "capture": "b06b"
   },
   {
    "console": "execute in minecraft:overworld run tp @j 3685.5 -56 2991 0 20"
@@ -1531,7 +1636,7 @@
    "console": "execute in minecraft:overworld run fill 3672 -60 3001 3699 -59 3001 minecraft:smooth_stone"
   },
   {
-   "console": "execute in minecraft:overworld run fill 3672 -60 3007 3699 -59 3007 minecraft:smooth_stone"
+   "console": "execute in minecraft:overworld run fill 3672 -60 3005 3699 -59 3005 minecraft:smooth_stone"
   },
   {
    "console": "execute in minecraft:overworld run setblock 3672 -60 3000 heraliz_decors:ambiance"
@@ -1603,7 +1708,22 @@
    "attendre": 45
   },
   {
-   "capture": "b07_heraliz_decors"
+   "capture": "b07a_heraliz_decors"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 3685.5 -56 3015 180 20"
+  },
+  {
+   "regard": [
+    180,
+    20
+   ]
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "capture": "b07b"
   },
   {
    "console": "execute in minecraft:overworld run tp @j 3781.5 -56 2991 0 20"
@@ -1615,7 +1735,7 @@
    "console": "execute in minecraft:overworld run fill 3768 -60 3001 3795 -59 3001 minecraft:smooth_stone"
   },
   {
-   "console": "execute in minecraft:overworld run fill 3768 -60 3007 3795 -59 3007 minecraft:smooth_stone"
+   "console": "execute in minecraft:overworld run fill 3768 -60 3005 3795 -59 3005 minecraft:smooth_stone"
   },
   {
    "console": "execute in minecraft:overworld run setblock 3768 -60 3000 heraliz_decors:beton_banche_escalier"
@@ -1687,7 +1807,22 @@
    "attendre": 45
   },
   {
-   "capture": "b08_heraliz_decors"
+   "capture": "b08a_heraliz_decors"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 3781.5 -56 3015 180 20"
+  },
+  {
+   "regard": [
+    180,
+    20
+   ]
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "capture": "b08b"
   },
   {
    "console": "execute in minecraft:overworld run tp @j 3877.5 -56 2991 0 20"
@@ -1699,7 +1834,7 @@
    "console": "execute in minecraft:overworld run fill 3864 -60 3001 3891 -59 3001 minecraft:smooth_stone"
   },
   {
-   "console": "execute in minecraft:overworld run fill 3864 -60 3007 3891 -59 3007 minecraft:smooth_stone"
+   "console": "execute in minecraft:overworld run fill 3864 -60 3005 3891 -59 3005 minecraft:smooth_stone"
   },
   {
    "console": "execute in minecraft:overworld run setblock 3864 -60 3000 heraliz_decors:carlingue_kaki"
@@ -1771,7 +1906,22 @@
    "attendre": 45
   },
   {
-   "capture": "b09_heraliz_decors"
+   "capture": "b09a_heraliz_decors"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 3877.5 -56 3015 180 20"
+  },
+  {
+   "regard": [
+    180,
+    20
+   ]
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "capture": "b09b"
   },
   {
    "console": "execute in minecraft:overworld run tp @j 3973.5 -56 2991 0 20"
@@ -1783,7 +1933,7 @@
    "console": "execute in minecraft:overworld run fill 3960 -60 3001 3987 -59 3001 minecraft:smooth_stone"
   },
   {
-   "console": "execute in minecraft:overworld run fill 3960 -60 3007 3987 -59 3007 minecraft:smooth_stone"
+   "console": "execute in minecraft:overworld run fill 3960 -60 3005 3987 -59 3005 minecraft:smooth_stone"
   },
   {
    "console": "execute in minecraft:overworld run setblock 3960 -60 3000 heraliz_decors:conteneur_paroi_blanc"
@@ -1855,7 +2005,22 @@
    "attendre": 45
   },
   {
-   "capture": "b10_heraliz_decors"
+   "capture": "b10a_heraliz_decors"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 3973.5 -56 3015 180 20"
+  },
+  {
+   "regard": [
+    180,
+    20
+   ]
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "capture": "b10b"
   },
   {
    "console": "execute in minecraft:overworld run tp @j 4069.5 -56 2991 0 20"
@@ -1867,7 +2032,7 @@
    "console": "execute in minecraft:overworld run fill 4056 -60 3001 4083 -59 3001 minecraft:smooth_stone"
   },
   {
-   "console": "execute in minecraft:overworld run fill 4056 -60 3007 4083 -59 3007 minecraft:smooth_stone"
+   "console": "execute in minecraft:overworld run fill 4056 -60 3005 4083 -59 3005 minecraft:smooth_stone"
   },
   {
    "console": "execute in minecraft:overworld run setblock 4056 -60 3000 heraliz_decors:echelle_corde_desert"
@@ -1939,7 +2104,22 @@
    "attendre": 45
   },
   {
-   "capture": "b11_heraliz_decors"
+   "capture": "b11a_heraliz_decors"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 4069.5 -56 3015 180 20"
+  },
+  {
+   "regard": [
+    180,
+    20
+   ]
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "capture": "b11b"
   },
   {
    "console": "execute in minecraft:overworld run tp @j 4165.5 -56 2991 0 20"
@@ -1951,7 +2131,7 @@
    "console": "execute in minecraft:overworld run fill 4152 -60 3001 4179 -59 3001 minecraft:smooth_stone"
   },
   {
-   "console": "execute in minecraft:overworld run fill 4152 -60 3007 4179 -59 3007 minecraft:smooth_stone"
+   "console": "execute in minecraft:overworld run fill 4152 -60 3005 4179 -59 3005 minecraft:smooth_stone"
   },
   {
    "console": "execute in minecraft:overworld run setblock 4152 -60 3000 heraliz_decors:fut_gele"
@@ -2023,7 +2203,22 @@
    "attendre": 45
   },
   {
-   "capture": "b12_heraliz_decors"
+   "capture": "b12a_heraliz_decors"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 4165.5 -56 3015 180 20"
+  },
+  {
+   "regard": [
+    180,
+    20
+   ]
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "capture": "b12b"
   },
   {
    "console": "execute in minecraft:overworld run tp @j 4261.5 -56 2991 0 20"
@@ -2035,7 +2230,7 @@
    "console": "execute in minecraft:overworld run fill 4248 -60 3001 4275 -59 3001 minecraft:smooth_stone"
   },
   {
-   "console": "execute in minecraft:overworld run fill 4248 -60 3007 4275 -59 3007 minecraft:smooth_stone"
+   "console": "execute in minecraft:overworld run fill 4248 -60 3005 4275 -59 3005 minecraft:smooth_stone"
   },
   {
    "console": "execute in minecraft:overworld run setblock 4248 -60 3000 heraliz_decors:hublot_grand"
@@ -2107,7 +2302,22 @@
    "attendre": 45
   },
   {
-   "capture": "b13_heraliz_decors"
+   "capture": "b13a_heraliz_decors"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 4261.5 -56 3015 180 20"
+  },
+  {
+   "regard": [
+    180,
+    20
+   ]
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "capture": "b13b"
   },
   {
    "console": "execute in minecraft:overworld run tp @j 4357.5 -56 2991 0 20"
@@ -2119,7 +2329,7 @@
    "console": "execute in minecraft:overworld run fill 4344 -60 3001 4371 -59 3001 minecraft:smooth_stone"
   },
   {
-   "console": "execute in minecraft:overworld run fill 4344 -60 3007 4371 -59 3007 minecraft:smooth_stone"
+   "console": "execute in minecraft:overworld run fill 4344 -60 3005 4371 -59 3005 minecraft:smooth_stone"
   },
   {
    "console": "execute in minecraft:overworld run setblock 4344 -60 3000 heraliz_decors:marquage_blanc"
@@ -2191,7 +2401,22 @@
    "attendre": 45
   },
   {
-   "capture": "b14_heraliz_decors"
+   "capture": "b14a_heraliz_decors"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 4357.5 -56 3015 180 20"
+  },
+  {
+   "regard": [
+    180,
+    20
+   ]
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "capture": "b14b"
   },
   {
    "console": "execute in minecraft:overworld run tp @j 4453.5 -56 2991 0 20"
@@ -2203,7 +2428,7 @@
    "console": "execute in minecraft:overworld run fill 4440 -60 3001 4467 -59 3001 minecraft:smooth_stone"
   },
   {
-   "console": "execute in minecraft:overworld run fill 4440 -60 3007 4467 -59 3007 minecraft:smooth_stone"
+   "console": "execute in minecraft:overworld run fill 4440 -60 3005 4467 -59 3005 minecraft:smooth_stone"
   },
   {
    "console": "execute in minecraft:overworld run setblock 4440 -60 3000 heraliz_decors:paves_medina"
@@ -2275,7 +2500,22 @@
    "attendre": 45
   },
   {
-   "capture": "b15_heraliz_decors"
+   "capture": "b15a_heraliz_decors"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 4453.5 -56 3015 180 20"
+  },
+  {
+   "regard": [
+    180,
+    20
+   ]
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "capture": "b15b"
   },
   {
    "console": "execute in minecraft:overworld run tp @j 4549.5 -56 2991 0 20"
@@ -2287,7 +2527,7 @@
    "console": "execute in minecraft:overworld run fill 4536 -60 3001 4563 -59 3001 minecraft:smooth_stone"
   },
   {
-   "console": "execute in minecraft:overworld run fill 4536 -60 3007 4563 -59 3007 minecraft:smooth_stone"
+   "console": "execute in minecraft:overworld run fill 4536 -60 3005 4563 -59 3005 minecraft:smooth_stone"
   },
   {
    "console": "execute in minecraft:overworld run setblock 4536 -60 3000 heraliz_decors:porte_chambre_froide"
@@ -2359,7 +2599,22 @@
    "attendre": 45
   },
   {
-   "capture": "b16_heraliz_decors"
+   "capture": "b16a_heraliz_decors"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 4549.5 -56 3015 180 20"
+  },
+  {
+   "regard": [
+    180,
+    20
+   ]
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "capture": "b16b"
   },
   {
    "console": "execute in minecraft:overworld run tp @j 4645.5 -56 2991 0 20"
@@ -2371,7 +2626,7 @@
    "console": "execute in minecraft:overworld run fill 4632 -60 3001 4659 -59 3001 minecraft:smooth_stone"
   },
   {
-   "console": "execute in minecraft:overworld run fill 4632 -60 3007 4659 -59 3007 minecraft:smooth_stone"
+   "console": "execute in minecraft:overworld run fill 4632 -60 3005 4659 -59 3005 minecraft:smooth_stone"
   },
   {
    "console": "execute in minecraft:overworld run setblock 4632 -60 3000 heraliz_decors:rail_montagnes_russes_virage"
@@ -2443,7 +2698,22 @@
    "attendre": 45
   },
   {
-   "capture": "b17_heraliz_decors"
+   "capture": "b17a_heraliz_decors"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 4645.5 -56 3015 180 20"
+  },
+  {
+   "regard": [
+    180,
+    20
+   ]
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "capture": "b17b"
   },
   {
    "console": "execute in minecraft:overworld run tp @j 4741.5 -56 2991 0 20"
@@ -2455,7 +2725,7 @@
    "console": "execute in minecraft:overworld run fill 4728 -60 3001 4755 -59 3001 minecraft:smooth_stone"
   },
   {
-   "console": "execute in minecraft:overworld run fill 4728 -60 3007 4755 -59 3007 minecraft:smooth_stone"
+   "console": "execute in minecraft:overworld run fill 4728 -60 3005 4755 -59 3005 minecraft:smooth_stone"
   },
   {
    "console": "execute in minecraft:overworld run setblock 4728 -60 3000 heraliz_decors:tableau_ecole"
@@ -2527,7 +2797,22 @@
    "attendre": 45
   },
   {
-   "capture": "b18_heraliz_decors"
+   "capture": "b18a_heraliz_decors"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 4741.5 -56 3015 180 20"
+  },
+  {
+   "regard": [
+    180,
+    20
+   ]
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "capture": "b18b"
   },
   {
    "console": "execute in minecraft:overworld run tp @j 4837.5 -56 2991 0 20"
@@ -2539,7 +2824,7 @@
    "console": "execute in minecraft:overworld run fill 4824 -60 3001 4851 -59 3001 minecraft:smooth_stone"
   },
   {
-   "console": "execute in minecraft:overworld run fill 4824 -60 3007 4851 -59 3007 minecraft:smooth_stone"
+   "console": "execute in minecraft:overworld run fill 4824 -60 3005 4851 -59 3005 minecraft:smooth_stone"
   },
   {
    "console": "execute in minecraft:overworld run setblock 4824 -60 3000 heraliz_decors:tole_toit_rouille"
@@ -2611,7 +2896,22 @@
    "attendre": 45
   },
   {
-   "capture": "b19_heraliz_decors"
+   "capture": "b19a_heraliz_decors"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 4837.5 -56 3015 180 20"
+  },
+  {
+   "regard": [
+    180,
+    20
+   ]
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "capture": "b19b"
   },
   {
    "console": "execute in minecraft:overworld run tp @j 4933.5 -56 2991 0 20"
@@ -2623,7 +2923,7 @@
    "console": "execute in minecraft:overworld run fill 4920 -60 3001 4947 -59 3001 minecraft:smooth_stone"
   },
   {
-   "console": "execute in minecraft:overworld run fill 4920 -60 3007 4947 -59 3007 minecraft:smooth_stone"
+   "console": "execute in minecraft:overworld run fill 4920 -60 3005 4947 -59 3005 minecraft:smooth_stone"
   },
   {
    "console": "execute in minecraft:overworld run setblock 4920 -60 3000 heralizcasino:applique_laiton"
@@ -2695,7 +2995,22 @@
    "attendre": 45
   },
   {
-   "capture": "b20_heralizcasino"
+   "capture": "b20a_heralizcasino"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 4933.5 -56 3015 180 20"
+  },
+  {
+   "regard": [
+    180,
+    20
+   ]
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "capture": "b20b"
   },
   {
    "console": "execute in minecraft:overworld run tp @j 5029.5 -56 2991 0 20"
@@ -2707,7 +3022,7 @@
    "console": "execute in minecraft:overworld run fill 5016 -60 3001 5043 -59 3001 minecraft:smooth_stone"
   },
   {
-   "console": "execute in minecraft:overworld run fill 5016 -60 3007 5043 -59 3007 minecraft:smooth_stone"
+   "console": "execute in minecraft:overworld run fill 5016 -60 3005 5043 -59 3005 minecraft:smooth_stone"
   },
   {
    "console": "execute in minecraft:overworld run setblock 5016 -60 3000 heralizcasino:crash"
@@ -2779,7 +3094,22 @@
    "attendre": 45
   },
   {
-   "capture": "b21_heralizcasino"
+   "capture": "b21a_heralizcasino"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 5029.5 -56 3015 180 20"
+  },
+  {
+   "regard": [
+    180,
+    20
+   ]
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "capture": "b21b"
   },
   {
    "console": "execute in minecraft:overworld run tp @j 5125.5 -56 2991 0 20"
@@ -2791,7 +3121,7 @@
    "console": "execute in minecraft:overworld run fill 5112 -60 3001 5139 -59 3001 minecraft:smooth_stone"
   },
   {
-   "console": "execute in minecraft:overworld run fill 5112 -60 3007 5139 -59 3007 minecraft:smooth_stone"
+   "console": "execute in minecraft:overworld run fill 5112 -60 3005 5139 -59 3005 minecraft:smooth_stone"
   },
   {
    "console": "execute in minecraft:overworld run setblock 5112 -60 3000 heralizcasino:moquette_casino"
@@ -2863,7 +3193,22 @@
    "attendre": 45
   },
   {
-   "capture": "b22_heralizcasino"
+   "capture": "b22a_heralizcasino"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 5125.5 -56 3015 180 20"
+  },
+  {
+   "regard": [
+    180,
+    20
+   ]
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "capture": "b22b"
   },
   {
    "console": "execute in minecraft:overworld run tp @j 5221.5 -56 2991 0 20"
@@ -2875,7 +3220,7 @@
    "console": "execute in minecraft:overworld run fill 5208 -60 3001 5235 -59 3001 minecraft:smooth_stone"
   },
   {
-   "console": "execute in minecraft:overworld run fill 5208 -60 3007 5235 -59 3007 minecraft:smooth_stone"
+   "console": "execute in minecraft:overworld run fill 5208 -60 3005 5235 -59 3005 minecraft:smooth_stone"
   },
   {
    "console": "execute in minecraft:overworld run setblock 5208 -60 3000 heralizcasino:sacs_poubelle"
@@ -2947,7 +3292,22 @@
    "attendre": 45
   },
   {
-   "capture": "b23_heralizcasino"
+   "capture": "b23a_heralizcasino"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 5221.5 -56 3015 180 20"
+  },
+  {
+   "regard": [
+    180,
+    20
+   ]
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "capture": "b23b"
   },
   {
    "console": "execute in minecraft:overworld run tp @j 5317.5 -56 2991 0 20"
@@ -2959,7 +3319,7 @@
    "console": "execute in minecraft:overworld run fill 5304 -60 3001 5331 -59 3001 minecraft:smooth_stone"
   },
   {
-   "console": "execute in minecraft:overworld run fill 5304 -60 3007 5331 -59 3007 minecraft:smooth_stone"
+   "console": "execute in minecraft:overworld run fill 5304 -60 3005 5331 -59 3005 minecraft:smooth_stone"
   },
   {
    "console": "execute in minecraft:overworld run setblock 5304 -60 3000 tacz:gun_smith_table"
@@ -3031,7 +3391,22 @@
    "attendre": 45
   },
   {
-   "capture": "b24_tacz"
+   "capture": "b24a_tacz"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 5317.5 -56 3015 180 20"
+  },
+  {
+   "regard": [
+    180,
+    20
+   ]
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "capture": "b24b"
   },
   {
    "console": "execute in minecraft:overworld run tp @j 5413.5 -56 2991 0 20"
@@ -3043,7 +3418,7 @@
    "console": "execute in minecraft:overworld run fill 5400 -60 3001 5427 -59 3001 minecraft:smooth_stone"
   },
   {
-   "console": "execute in minecraft:overworld run fill 5400 -60 3007 5427 -59 3007 minecraft:smooth_stone"
+   "console": "execute in minecraft:overworld run fill 5400 -60 3005 5427 -59 3005 minecraft:smooth_stone"
   },
   {
    "console": "execute in minecraft:overworld run setblock 5400 -60 3000 heraliz_loot:soins2_loot_medical_5"
@@ -3115,7 +3490,22 @@
    "attendre": 45
   },
   {
-   "capture": "b25_heraliz_loot"
+   "capture": "b25a_heraliz_loot"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 5413.5 -56 3015 180 20"
+  },
+  {
+   "regard": [
+    180,
+    20
+   ]
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "capture": "b25b"
   },
   {
    "console": "execute in minecraft:overworld run tp @j 5509.5 -56 2991 0 20"
@@ -3127,7 +3517,7 @@
    "console": "execute in minecraft:overworld run fill 5496 -60 3001 5523 -59 3001 minecraft:smooth_stone"
   },
   {
-   "console": "execute in minecraft:overworld run fill 5496 -60 3007 5523 -59 3007 minecraft:smooth_stone"
+   "console": "execute in minecraft:overworld run fill 5496 -60 3005 5523 -59 3005 minecraft:smooth_stone"
   },
   {
    "console": "execute in minecraft:overworld run setblock 5496 -60 3000 heraliz_loot:t1_cadavre_zombie_16"
@@ -3199,7 +3589,22 @@
    "attendre": 45
   },
   {
-   "capture": "b26_heraliz_loot"
+   "capture": "b26a_heraliz_loot"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 5509.5 -56 3015 180 20"
+  },
+  {
+   "regard": [
+    180,
+    20
+   ]
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "capture": "b26b"
   },
   {
    "console": "execute in minecraft:overworld run tp @j 5605.5 -56 2991 0 20"
@@ -3211,7 +3616,7 @@
    "console": "execute in minecraft:overworld run fill 5592 -60 3001 5619 -59 3001 minecraft:smooth_stone"
   },
   {
-   "console": "execute in minecraft:overworld run fill 5592 -60 3007 5619 -59 3007 minecraft:smooth_stone"
+   "console": "execute in minecraft:overworld run fill 5592 -60 3005 5619 -59 3005 minecraft:smooth_stone"
   },
   {
    "console": "execute in minecraft:overworld run setblock 5592 -60 3000 heraliz_loot:t1_chariot_menage"
@@ -3283,7 +3688,22 @@
    "attendre": 45
   },
   {
-   "capture": "b27_heraliz_loot"
+   "capture": "b27a_heraliz_loot"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 5605.5 -56 3015 180 20"
+  },
+  {
+   "regard": [
+    180,
+    20
+   ]
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "capture": "b27b"
   },
   {
    "console": "execute in minecraft:overworld run tp @j 5701.5 -56 2991 0 20"
@@ -3295,7 +3715,7 @@
    "console": "execute in minecraft:overworld run fill 5688 -60 3001 5715 -59 3001 minecraft:smooth_stone"
   },
   {
-   "console": "execute in minecraft:overworld run fill 5688 -60 3007 5715 -59 3007 minecraft:smooth_stone"
+   "console": "execute in minecraft:overworld run fill 5688 -60 3005 5715 -59 3005 minecraft:smooth_stone"
   },
   {
    "console": "execute in minecraft:overworld run setblock 5688 -60 3000 heraliz_loot:t1_loot_civil_10"
@@ -3367,7 +3787,22 @@
    "attendre": 45
   },
   {
-   "capture": "b28_heraliz_loot"
+   "capture": "b28a_heraliz_loot"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 5701.5 -56 3015 180 20"
+  },
+  {
+   "regard": [
+    180,
+    20
+   ]
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "capture": "b28b"
   },
   {
    "console": "execute in minecraft:overworld run tp @j 5797.5 -56 2991 0 20"
@@ -3379,7 +3814,7 @@
    "console": "execute in minecraft:overworld run fill 5784 -60 3001 5811 -59 3001 minecraft:smooth_stone"
   },
   {
-   "console": "execute in minecraft:overworld run fill 5784 -60 3007 5811 -59 3007 minecraft:smooth_stone"
+   "console": "execute in minecraft:overworld run fill 5784 -60 3005 5811 -59 3005 minecraft:smooth_stone"
   },
   {
    "console": "execute in minecraft:overworld run setblock 5784 -60 3000 heraliz_loot:t1_micro_ondes"
@@ -3451,7 +3886,22 @@
    "attendre": 45
   },
   {
-   "capture": "b29_heraliz_loot"
+   "capture": "b29a_heraliz_loot"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 5797.5 -56 3015 180 20"
+  },
+  {
+   "regard": [
+    180,
+    20
+   ]
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "capture": "b29b"
   },
   {
    "console": "execute in minecraft:overworld run tp @j 5893.5 -56 2991 0 20"
@@ -3463,7 +3913,7 @@
    "console": "execute in minecraft:overworld run fill 5880 -60 3001 5907 -59 3001 minecraft:smooth_stone"
   },
   {
-   "console": "execute in minecraft:overworld run fill 5880 -60 3007 5907 -59 3007 minecraft:smooth_stone"
+   "console": "execute in minecraft:overworld run fill 5880 -60 3005 5907 -59 3005 minecraft:smooth_stone"
   },
   {
    "console": "execute in minecraft:overworld run setblock 5880 -60 3000 heraliz_loot:t1_vehicule_civil_2"
@@ -3535,7 +3985,22 @@
    "attendre": 45
   },
   {
-   "capture": "b30_heraliz_loot"
+   "capture": "b30a_heraliz_loot"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 5893.5 -56 3015 180 20"
+  },
+  {
+   "regard": [
+    180,
+    20
+   ]
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "capture": "b30b"
   },
   {
    "console": "execute in minecraft:overworld run tp @j 5989.5 -56 2991 0 20"
@@ -3547,7 +4012,7 @@
    "console": "execute in minecraft:overworld run fill 5976 -60 3001 6003 -59 3001 minecraft:smooth_stone"
   },
   {
-   "console": "execute in minecraft:overworld run fill 5976 -60 3007 6003 -59 3007 minecraft:smooth_stone"
+   "console": "execute in minecraft:overworld run fill 5976 -60 3005 6003 -59 3005 minecraft:smooth_stone"
   },
   {
    "console": "execute in minecraft:overworld run setblock 5976 -60 3000 heraliz_loot:t2_caisse_outils"
@@ -3619,7 +4084,22 @@
    "attendre": 45
   },
   {
-   "capture": "b31_heraliz_loot"
+   "capture": "b31a_heraliz_loot"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 5989.5 -56 3015 180 20"
+  },
+  {
+   "regard": [
+    180,
+    20
+   ]
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "capture": "b31b"
   },
   {
    "console": "execute in minecraft:overworld run tp @j 6085.5 -56 2991 0 20"
@@ -3631,7 +4111,7 @@
    "console": "execute in minecraft:overworld run fill 6072 -60 3001 6099 -59 3001 minecraft:smooth_stone"
   },
   {
-   "console": "execute in minecraft:overworld run fill 6072 -60 3007 6099 -59 3007 minecraft:smooth_stone"
+   "console": "execute in minecraft:overworld run fill 6072 -60 3005 6099 -59 3005 minecraft:smooth_stone"
   },
   {
    "console": "execute in minecraft:overworld run setblock 6072 -60 3000 heraliz_loot:t2_loot_campagne_5"
@@ -3703,7 +4183,22 @@
    "attendre": 45
   },
   {
-   "capture": "b32_heraliz_loot"
+   "capture": "b32a_heraliz_loot"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 6085.5 -56 3015 180 20"
+  },
+  {
+   "regard": [
+    180,
+    20
+   ]
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "capture": "b32b"
   },
   {
    "console": "execute in minecraft:overworld run tp @j 6181.5 -56 2991 0 20"
@@ -3715,7 +4210,7 @@
    "console": "execute in minecraft:overworld run fill 6168 -60 3001 6195 -59 3001 minecraft:smooth_stone"
   },
   {
-   "console": "execute in minecraft:overworld run fill 6168 -60 3007 6195 -59 3007 minecraft:smooth_stone"
+   "console": "execute in minecraft:overworld run fill 6168 -60 3005 6195 -59 3005 minecraft:smooth_stone"
   },
   {
    "console": "execute in minecraft:overworld run setblock 6168 -60 3000 heraliz_loot:t2_trousse_secours"
@@ -3787,7 +4282,22 @@
    "attendre": 45
   },
   {
-   "capture": "b33_heraliz_loot"
+   "capture": "b33a_heraliz_loot"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 6181.5 -56 3015 180 20"
+  },
+  {
+   "regard": [
+    180,
+    20
+   ]
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "capture": "b33b"
   },
   {
    "console": "execute in minecraft:overworld run tp @j 6277.5 -56 2991 0 20"
@@ -3799,7 +4309,7 @@
    "console": "execute in minecraft:overworld run fill 6264 -60 3001 6291 -59 3001 minecraft:smooth_stone"
   },
   {
-   "console": "execute in minecraft:overworld run fill 6264 -60 3007 6291 -59 3007 minecraft:smooth_stone"
+   "console": "execute in minecraft:overworld run fill 6264 -60 3005 6291 -59 3005 minecraft:smooth_stone"
   },
   {
    "console": "execute in minecraft:overworld run setblock 6264 -60 3000 heraliz_loot:t3_extincteur_chariot"
@@ -3871,7 +4381,22 @@
    "attendre": 45
   },
   {
-   "capture": "b34_heraliz_loot"
+   "capture": "b34a_heraliz_loot"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 6277.5 -56 3015 180 20"
+  },
+  {
+   "regard": [
+    180,
+    20
+   ]
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "capture": "b34b"
   },
   {
    "console": "execute in minecraft:overworld run tp @j 6373.5 -56 2991 0 20"
@@ -3883,7 +4408,7 @@
    "console": "execute in minecraft:overworld run fill 6360 -60 3001 6387 -59 3001 minecraft:smooth_stone"
   },
   {
-   "console": "execute in minecraft:overworld run fill 6360 -60 3007 6387 -59 3007 minecraft:smooth_stone"
+   "console": "execute in minecraft:overworld run fill 6360 -60 3005 6387 -59 3005 minecraft:smooth_stone"
   },
   {
    "console": "execute in minecraft:overworld run setblock 6360 -60 3000 heraliz_loot:t3_sac_carabine"
@@ -3955,7 +4480,22 @@
    "attendre": 45
   },
   {
-   "capture": "b35_heraliz_loot"
+   "capture": "b35a_heraliz_loot"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 6373.5 -56 3015 180 20"
+  },
+  {
+   "regard": [
+    180,
+    20
+   ]
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "capture": "b35b"
   },
   {
    "console": "execute in minecraft:overworld run tp @j 6469.5 -56 2991 0 20"
@@ -3967,7 +4507,7 @@
    "console": "execute in minecraft:overworld run fill 6456 -60 3001 6483 -59 3001 minecraft:smooth_stone"
   },
   {
-   "console": "execute in minecraft:overworld run fill 6456 -60 3007 6483 -59 3007 minecraft:smooth_stone"
+   "console": "execute in minecraft:overworld run fill 6456 -60 3005 6483 -59 3005 minecraft:smooth_stone"
   },
   {
    "console": "execute in minecraft:overworld run setblock 6456 -60 3000 heraliz_loot:t4_caisse_genie"
@@ -4039,7 +4579,22 @@
    "attendre": 45
   },
   {
-   "capture": "b36_heraliz_loot"
+   "capture": "b36a_heraliz_loot"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 6469.5 -56 3015 180 20"
+  },
+  {
+   "regard": [
+    180,
+    20
+   ]
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "capture": "b36b"
   },
   {
    "console": "execute in minecraft:overworld run tp @j 6565.5 -56 2991 0 20"
@@ -4051,7 +4606,7 @@
    "console": "execute in minecraft:overworld run fill 6552 -60 3001 6579 -59 3001 minecraft:smooth_stone"
   },
   {
-   "console": "execute in minecraft:overworld run fill 6552 -60 3007 6579 -59 3007 minecraft:smooth_stone"
+   "console": "execute in minecraft:overworld run fill 6552 -60 3005 6579 -59 3005 minecraft:smooth_stone"
   },
   {
    "console": "execute in minecraft:overworld run setblock 6552 -60 3000 heraliz_loot:t4_loot_militaire_15"
@@ -4123,7 +4678,22 @@
    "attendre": 45
   },
   {
-   "capture": "b37_heraliz_loot"
+   "capture": "b37a_heraliz_loot"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 6565.5 -56 3015 180 20"
+  },
+  {
+   "regard": [
+    180,
+    20
+   ]
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "capture": "b37b"
   },
   {
    "console": "execute in minecraft:overworld run tp @j 6661.5 -56 2991 0 20"
@@ -4135,7 +4705,7 @@
    "console": "execute in minecraft:overworld run fill 6648 -60 3001 6675 -59 3001 minecraft:smooth_stone"
   },
   {
-   "console": "execute in minecraft:overworld run fill 6648 -60 3007 6675 -59 3007 minecraft:smooth_stone"
+   "console": "execute in minecraft:overworld run fill 6648 -60 3005 6675 -59 3005 minecraft:smooth_stone"
   },
   {
    "console": "execute in minecraft:overworld run setblock 6648 -60 3000 heraliz_loot:t4_table_armurier"
@@ -4207,7 +4777,22 @@
    "attendre": 45
   },
   {
-   "capture": "b38_heraliz_loot"
+   "capture": "b38a_heraliz_loot"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 6661.5 -56 3015 180 20"
+  },
+  {
+   "regard": [
+    180,
+    20
+   ]
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "capture": "b38b"
   },
   {
    "console": "execute in minecraft:overworld run tp @j 6757.5 -56 2991 0 20"
@@ -4219,7 +4804,7 @@
    "console": "execute in minecraft:overworld run fill 6744 -60 3001 6771 -59 3001 minecraft:smooth_stone"
   },
   {
-   "console": "execute in minecraft:overworld run fill 6744 -60 3007 6771 -59 3007 minecraft:smooth_stone"
+   "console": "execute in minecraft:overworld run fill 6744 -60 3005 6771 -59 3005 minecraft:smooth_stone"
   },
   {
    "console": "execute in minecraft:overworld run setblock 6744 -60 3000 heraliz_loot:t5_casier_gris_27"
@@ -4291,7 +4876,22 @@
    "attendre": 45
   },
   {
-   "capture": "b39_heraliz_loot"
+   "capture": "b39a_heraliz_loot"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 6757.5 -56 3015 180 20"
+  },
+  {
+   "regard": [
+    180,
+    20
+   ]
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "capture": "b39b"
   },
   {
    "console": "execute in minecraft:overworld run tp @j 6853.5 -56 2991 0 20"
@@ -4303,7 +4903,7 @@
    "console": "execute in minecraft:overworld run fill 6840 -60 3001 6867 -59 3001 minecraft:smooth_stone"
   },
   {
-   "console": "execute in minecraft:overworld run fill 6840 -60 3007 6867 -59 3007 minecraft:smooth_stone"
+   "console": "execute in minecraft:overworld run fill 6840 -60 3005 6867 -59 3005 minecraft:smooth_stone"
   },
   {
    "console": "execute in minecraft:overworld run setblock 6840 -60 3000 heraliz_loot:t5_projecteur_campagne"
@@ -4375,7 +4975,22 @@
    "attendre": 45
   },
   {
-   "capture": "b40_heraliz_loot"
+   "capture": "b40a_heraliz_loot"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 6853.5 -56 3015 180 20"
+  },
+  {
+   "regard": [
+    180,
+    20
+   ]
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "capture": "b40b"
   },
   {
    "console": "execute in minecraft:overworld run tp @j 6949.5 -56 2991 0 20"
@@ -4387,7 +5002,7 @@
    "console": "execute in minecraft:overworld run fill 6936 -60 3001 6963 -59 3001 minecraft:smooth_stone"
   },
   {
-   "console": "execute in minecraft:overworld run fill 6936 -60 3007 6963 -59 3007 minecraft:smooth_stone"
+   "console": "execute in minecraft:overworld run fill 6936 -60 3005 6963 -59 3005 minecraft:smooth_stone"
   },
   {
    "console": "execute in minecraft:overworld run setblock 6936 -60 3000 heraliz_loot:t6_coffre_code"
@@ -4459,7 +5074,22 @@
    "attendre": 45
   },
   {
-   "capture": "b41_heraliz_loot"
+   "capture": "b41a_heraliz_loot"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 6949.5 -56 3015 180 20"
+  },
+  {
+   "regard": [
+    180,
+    20
+   ]
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "capture": "b41b"
   },
   {
    "console": "execute in minecraft:overworld run tp @j 7045.5 -56 2991 0 20"
@@ -4471,7 +5101,7 @@
    "console": "execute in minecraft:overworld run fill 7032 -60 3001 7059 -59 3001 minecraft:smooth_stone"
   },
   {
-   "console": "execute in minecraft:overworld run fill 7032 -60 3007 7059 -59 3007 minecraft:smooth_stone"
+   "console": "execute in minecraft:overworld run fill 7032 -60 3005 7059 -59 3005 minecraft:smooth_stone"
   },
   {
    "console": "execute in minecraft:overworld run setblock 7032 -60 3000 heraliz_loot:t6_terminal_biometrique"
@@ -4543,7 +5173,22 @@
    "attendre": 45
   },
   {
-   "capture": "b42_heraliz_loot"
+   "capture": "b42a_heraliz_loot"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 7045.5 -56 3015 180 20"
+  },
+  {
+   "regard": [
+    180,
+    20
+   ]
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "capture": "b42b"
   },
   {
    "console": "execute in minecraft:overworld run tp @j 7141.5 -56 2991 0 20"
@@ -4555,7 +5200,7 @@
    "console": "execute in minecraft:overworld run fill 7128 -60 3001 7155 -59 3001 minecraft:smooth_stone"
   },
   {
-   "console": "execute in minecraft:overworld run fill 7128 -60 3007 7155 -59 3007 minecraft:smooth_stone"
+   "console": "execute in minecraft:overworld run fill 7128 -60 3005 7155 -59 3005 minecraft:smooth_stone"
   },
   {
    "console": "execute in minecraft:overworld run setblock 7128 -60 3000 heraliz_loot:vehicules_pick_up"
@@ -4627,7 +5272,22 @@
    "attendre": 45
   },
   {
-   "capture": "b43_heraliz_loot"
+   "capture": "b43a_heraliz_loot"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 7141.5 -56 3015 180 20"
+  },
+  {
+   "regard": [
+    180,
+    20
+   ]
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "capture": "b43b"
   },
   {
    "fin": true
