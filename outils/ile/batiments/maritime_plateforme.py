@@ -8,8 +8,8 @@ On arrive par l'accostage au sud (échelle et escalier) ou par l'échelle de la 
 import math
 
 from registre import batiment
-from _maritime import AIR, VEC, Repere, combles, rond
-from _maritime_meubles import echanger, fouiller, ranger
+from _maritime import AIR, VEC, Repere, combles, mouiller, rond
+from _maritime_meubles import eclairer, ranger
 from _salles import porte_a_carte, salle
 
 JAUNE, SOMBRE, PONT, CAILL, TOLE, FER = "yellow_terracotta", "smooth_red_sandstone", "light_blue_wool", "obsidian", "d:tole_larmee", "d:tole_larmee_mur"
@@ -18,6 +18,7 @@ TA, TR = "d:treillis_acier", "d:treillis_rouge"
 MARCHE, DALLE = "d:tole_larmee_escalier", "d:tole_larmee_dalle"
 BRULE, SUIE = "d:panneau_carlingue_brule", "smooth_basalt"
 TG, TJ = "d:gros_tuyau_gris", "d:gros_tuyau_jaune"
+EAU, FOND = -18, -44
 X0, X1, Z0, Z1 = 13, 73, 14, 59                                         # pont principal
 U0, U1, W0, W1 = 19, 70, 17, 56                                         # pont bas
 B, H, P, SOMMET = -8, 10, 15, 53                                        # planchers : pont bas, pont supérieur, plancher de forage ; haut du derrick
@@ -780,6 +781,11 @@ def plateforme(v, alea, o):
     bossoirs(v, 23, 28, False); chaloupe(v, 9, 22, 2); bossoirs(v, 44, 49, True)
     explosion(v, alea)
     meubler(v); meubler_module(v, boite)
+    # lampes de secours là où le jour n'arrive pas (le pont bas garde des coins sombres)
+    for b, bloc, n in (((18, 1, 19, 33, 3, 54), "d:neon_plafonnier", 6), ((18, 6, 19, 33, 8, 54), "d:lampe_urgence", 14), ((18, 11, 19, 33, 13, 54), "d:neon_plafonnier", 6), ((18, 16, 19, 33, 18, 54), "d:lampe_urgence", 6), ((28, 21, 32, 33, 23, 41), "d:lampe_urgence", 1),
+                       ((22, B + 1, 19, 39, -3, 54), "d:lampe_urgence", 8), ((56, B + 1, 41, 67, -4, 53), "d:lampe_urgence", 3), ((41, B + 1, 18, 69, -1, 55), "d:lampe_urgence", 7), ((38, 1, 15, 60, 13, 58), "d:lampe_urgence", 6)):
+        eclairer(v, b, bloc, 4, n)
     v.entree(40, 61, "south", y=-16)
     v.notes["sol"] = "eau"
+    mouiller(v, EAU)
     v.notes["pose"] = {"y_monde": 80, "texte": "Posée sur ses piles : fond de la mer vers y -44 du volume, dernier bloc d'eau à y -18. Rien n'est aplani, l'eau passe entre les piles."}

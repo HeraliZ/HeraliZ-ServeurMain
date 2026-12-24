@@ -124,7 +124,7 @@ def theatre(v, alea, o):
         if z >= 16 and z % 2 == 0 and z < 25:
             for x in range(3, 27):
                 if x not in (14, 15) and alea.random() > 0.08:
-                    v.pose(X(x), 1, Z(z), "red_nether_brick_stairs[facing=south,half=bottom]")
+                    b.fauteuil(X(x), 1, Z(z))
     # balcon en U sur colonnes
     v.boite(X(1), 6, Z(20), X(28), 6, Z(25), "dark_oak_planks")
     for x0, x1 in ((1, 4), (25, 28)):
@@ -137,7 +137,7 @@ def theatre(v, alea, o):
     for z in (22, 24):
         for x in range(3, 27):
             if x not in (14, 15) and alea.random() > 0.1:
-                v.pose(X(x), 7, Z(z), "red_nether_brick_stairs[facing=south,half=bottom]")
+                b.fauteuil(X(x), 7, Z(z))
     for x, z in ((4, 14), (4, 17), (4, 20), (9, 20), (20, 20), (25, 20), (25, 17), (25, 14)):
         b.colonne(X(x), Z(z), 1, 5, P["colonne"])
     # montée au balcon : volée droite dans le foyer, au-dessus des toilettes ; étage du foyer

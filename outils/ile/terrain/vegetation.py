@@ -55,6 +55,10 @@ MODELES = {"chene": "chene", "hetre": "hetre", "bouleau": "bouleau", "pin": "pin
            "buisson_vert": "buisson", "buisson_clair": "buisson", "buisson_fleuri": "buisson", "buisson_sombre": "buisson", "buisson_bouleau": "buisson"}
 
 
+# en attendant leur modèle : une espèce voisine déjà modelée (des arbres en blocs jureraient à côté) ; les arbres morts et brûlés gardent leurs troncs en blocs
+PROVISOIRE = {"hetre": "chene", "bouleau": "chene", "pin": "epicea", "saule": "chene", "sapin_neige": "epicea"}
+
+
 def _module(nom):
     """batiments/<nom>.py s'il existe et se charge, sinon None."""
     import importlib.util
@@ -81,6 +85,7 @@ def modeles():
         o["palmier"].sort(key=lambda t: t[2][0][:, 1].max())
     if q is not None:
         for nom, esp in MODELES.items():
+            if esp not in q.ESPECES or not q.FICHES.get(esp): esp = PROVISOIRE.get(nom)
             if esp not in q.ESPECES or not q.FICHES.get(esp): continue
             l = list(enumerate(q.FICHES[esp]))
             if esp == "arbre_mort" and len(l) > 1:
@@ -177,7 +182,7 @@ def disposer(T):
     des = (np.isin(m, (MA.SABLE, MA.SABLE_TASSE)) & np.isin(T["bio"][z, x], (8, 9))) | ((T["bio"][z, x] == 9) & (deau[z, x] < 20)); p = np.where(des, np.maximum(0.30 * lisse(16, 5, deau[z, x]) * lisse(-0.10, 0.10, ch(70.0, 303)), 0.0006), p)
     chaud = nd.gaussian_filter((T["bio"][2::4, 2::4] == 8).astype(f32), 26); pla = (T["bio"][z, x] == 2) & (m == MA.SABLE) & (chaud > 0.03)          # plages chaudes, près du désert
     p = np.where(pla, 0.075 * lisse(-0.05, 0.15, ch(80.0, 307)), p); des = des | pla
-    mo = (m == MA.HERBE_MORTE) | ((T["bio"][z, x] == 14) & np.isin(m, (MA.TERRE, MA.HERBE_MORTE))); p = np.where(mo, np.maximum(0.55 * lisse(0.04, 0.30, ch(110.0, 304)), 0.015), p)
+    mo = (m == MA.HERBE_MORTE) | ((T["bio"][z, x] == 14) & np.isin(m, (MA.TERRE, MA.HERBE_MORTE))); p = np.where(mo, np.maximum((0.55 if "mort" in F["modeles"] else 0.16) * lisse(0.04, 0.30, ch(110.0, 304)), 0.010), p)
     # neige : sapins enneigés partout où le sol est enneigé (Arctique, Belcourt, sommets) ; bord fondu : quelques-uns du côté vert, quelques arbres sans neige du côté blanc
     ne = m == MA.NEIGE; nf = nd.gaussian_filter((mat[2::4, 2::4] == MA.NEIGE).astype(f32), 3.5); p = np.where(ne, 0.50 * lisse(0.02, 0.22, ch(150.0, 305, 4)) * lisse(48, 30, alt), p)
     e = np.where(des, 7, np.where(mo, 6, np.where(ne, np.where(nf + 0.7 * u4 > 0.55, 8, 4), e)))
@@ -194,7 +199,7 @@ def disposer(T):
     ok = (fm >= 0) & (u1 < p) & sec[z, x] & (oc[z, x] == 0) & (g[z, x] < 0.95) & (h[z, x] >= 62) & (deau[z, x] > 2.5) & (dbat[z, x] > ray * 0.92 + 0.5) & (dvoie[z, x] > np.maximum(2.6, bas + 1.2)) & ~np.isin(m, (MA.FALAISE, MA.GLACE, MA.GRES))
     ok &= (x > 24) & (z > 24) & (x < N - 24) & (z < N - 24)
     X, Z, FM = x[ok], z[ok], fm[ok]; r = 1.5 * F["ray"][FM]                              # écart entre deux troncs : 0,75 fois la somme des rayons de couronne (les cimes se lisent)
-    r = r * (1 + 0.45 * (1 - lisse(0.05, 0.5, d[ok]))) * np.where(np.isin(FM, F["idx"]["palmier"]), 0.80, 1.0)
+    r = r * (1 + 0.45 * (1 - lisse(0.05, 0.5, d[ok])))
     pri = 0.55 * ta[ok] + 0.45 * u4[ok]; ordre = np.argsort(-pri, kind="stable")
     gar = _glouton(ordre, X, Z, r.astype(np.float64), np.full((256, 256), -1, np.int64), np.full(len(X), -1, np.int64), 256).astype(bool)
     P = [_tourner(np.stack([X[gar], Z[gar], FM[gar], np.zeros(gar.sum(), np.int32), np.zeros(gar.sum(), np.int32)], 1).astype(np.int32), tirages(4, 7, M)[ok][gar], F)]
@@ -335,7 +340,7 @@ def _herbes(x0, z0, L, D, h, n8, eau, oc, mat, bio, foret, pris, touffe, fleur, 
                 else: continue
             elif m == 0 or m == 1 or m == 8 or m == 15:
                 t, f = touffe[Z // 4, X // 4], foret[Z, X] / 255.0
-                d = (0.032 + 0.21 * min(1.0, max(0.0, (t + 0.04) * 3.4))) * (1 - 0.35 * f)
+                d = (0.026 + 0.17 * min(1.0, max(0.0, (t + 0.02) * 3.4))) * (1 - 0.35 * f)
                 b = (h[Z, X] * 8 + n8[Z, X]) - min(h[Z, X + 1] * 8 + n8[Z, X + 1], h[Z, X - 1] * 8 + n8[Z, X - 1], h[Z + 1, X] * 8 + n8[Z + 1, X], h[Z - 1, X] * 8 + n8[Z - 1, X])
                 if b >= 5: d += 0.09                                      # au bord d'une marche : des touffes cassent la ligne
                 if u >= d: continue
@@ -350,7 +355,7 @@ def _herbes(x0, z0, L, D, h, n8, eau, oc, mat, bio, foret, pris, touffe, fleur, 
             sol = LI if m == 8 else MO if m == 15 else GR
             if m == 2: sol = ids[23]
             yy = y
-            if k > 0 and ids[24] > 0 and j == 0 and (m == 0 or m == 1 or m == 8):        # couche fine avec sa touffe (d:couche_touffe), dès que ce bloc existe
+            if k > 0 and ids[24] > 0 and j == 0 and (m == 0 or m == 1 or m == 8 or m == 11) and i != MB and i != MR and i != BM:        # couche fine avec sa touffe (d:couche_touffe), dès que ce bloc existe
                 if ecrire: met(out, c, X, y + 1, Z, ids[24 + (k - 1) + 7 * ((4 if m == 8 else 0) + (1 if i == FO else 2 if i == PI else 3 if i == BO or i == PA or i == CO else 0))])
                 c += 1
                 continue
@@ -399,6 +404,19 @@ def planter(T, x0, z0, L, D, herbes=True):
     return A[:, :4]
 
 
+def liste_arbres(T):
+    """Tous les arbres modelés de l'île, pour la récolte : [[x, y, z, nom du modèle, quarts], ...] ; y = premier bloc au-dessus du sol. Même ordre à chaque passage."""
+    P, F = disposer(T), formes(); q = _module("_arbres3d"); out = []
+    if q is None: return out
+    nom = {}
+    for i in np.unique(P[:, 2]):
+        b = F["b"][F["deb"][i]]; e = B.NOMS[b[3]]
+        if e.startswith("heraliz_decors:arbre_"): n, p = B.decouper(e); nom[int(i)] = (n.split(":arbre_")[1], ("north", "east", "south", "west").index(p["facing"]))
+    for x, z, f, _, _ in P.tolist():
+        if f in nom: out.append([x - O, int(T["h"][z, x]) + 1, z - O, *nom[f]])
+    return out
+
+
 def chiffres(T):
     """Plantes par famille, feuilles et herbes par tronçon sur toute l'île (ancienne carte : 90 % des tronçons boisés à moins de 599 feuilles, 99 % à moins de 1061)."""
     P, F = disposer(T), formes(); inv = {i + q: k for k, l in F["idx"].items() for i in l for q in range(F["quarts"][i])}; c = {}
@@ -407,7 +425,7 @@ def chiffres(T):
     fe, he, ar, fa = (np.zeros((256, 256), np.int64) for _ in range(4)); t = P[(P[:, 4] == 0)]; np.add.at(ar, (t[:, 1] >> 4, t[:, 0] >> 4), 1); np.add.at(fa, (P[:, 1] >> 4, P[:, 0] >> 4), F["faces"][P[:, 2]])
     for z in range(-O, O, 512):
         for x in range(-O, O, 512):
-            A = planter(T, x, z, 512, 512); f = np.array(["_leaves" in B.NOMS[i] for i in range(len(B.NOMS))]); g = np.array([B.NOMS[i].split("[")[0].split(":")[-1] in ("grass", "fern", "tall_grass", "large_fern", "dandelion", "azure_bluet", "oxeye_daisy", "cornflower", "dead_bush", "seagrass", "tall_seagrass") for i in range(len(B.NOMS))])
+            A = planter(T, x, z, 512, 512); f = np.array(["_leaves" in B.NOMS[i] for i in range(len(B.NOMS))]); g = np.array([B.NOMS[i].split("[")[0].split(":")[-1] in ("grass", "fern", "tall_grass", "large_fern", "dandelion", "azure_bluet", "oxeye_daisy", "cornflower", "dead_bush", "seagrass", "tall_seagrass", "couche_touffe") for i in range(len(B.NOMS))])
             i, j = (A[:, 2] + O) >> 4, (A[:, 0] + O) >> 4; np.add.at(fe, (i, j), f[A[:, 3]]); np.add.at(he, (i, j), g[A[:, 3]])
     for n, v in (("arbres", ar), ("feuilles", fe), ("herbes", he), ("faces des modèles 3D", fa)):
         if not v.any(): continue

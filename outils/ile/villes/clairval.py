@@ -63,8 +63,10 @@ def dessiner():
     # moulin entre son bief et la rivière
     v.poser("urbain_moulin", 114, 478, 0, style="rien", y=72)
     v.poser("urbain_roue", 109, 480, 0, style="rien", y=71, verifier=False)
-    v.sur("ville_bibliotheque", "grand_rue", (198, 418), "g", retrait=2, style="public")
+    v.sur("ville_bibliotheque", "rue_ecoles", (179, 384), "d", retrait=1, style="public")
     v.sur("ville_cinema", "pont_neuf", (236, 468), "d", retrait=2, style="public")
+    J.sur_route(v, "petit_barrage", "grand_rue", 18)
+    J.sur_route(v, "petit_accident", "pont_neuf", 20)
     # centre : rangées mitoyennes
     v.remplir("pont_neuf", "g", 178, 236, IMM, "mitoyen", ecart=0, retrait=1)
     v.remplir("grand_rue", "g", 118, 170, IMM + BOURG, "mitoyen", ecart=0, retrait=1)

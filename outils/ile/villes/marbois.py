@@ -35,51 +35,9 @@ PLACE = [(-1364, -146), (-1338, -130), (-1312, -119), (-1300, -128), (-1302, -15
 SCIERIE = [(-1466, -88), (-1440, -100), (-1412, -106), (-1406, -92), (-1408, -40), (-1398, -18), (-1452, -14), (-1478, -30), (-1482, -58)]
 
 
-def adoucir(v, codes=("terre",), portee=5, graine=3):
-    """Bords irréguliers aux cours de terre (jamais un rectangle net) : l'herbe y rentre par langues."""
-    import numpy as np
-    from scipy import ndimage as nd
-    b = nd.gaussian_filter(np.random.default_rng(graine).normal(size=(v.H, v.W)), 1.6)
-    b /= b.std()
-    s = v.des.sol
-    m = np.isin(s, [U.SOL[k] for k in codes])
-    d = nd.distance_transform_edt(m | (v.zv > 0) | (v.pris > 0))
-    s[m & (d + b * portee * .45 < portee * .62)] = U.SOL["pelouse"]
-
-
-def bosquets(v, J, pas=9, seuil=0.1, famille=(("sapin", 7), ("pin", 2), ("bouleau", 1)), graine=5, marge=6):
-    """Petits bois de sapins entre les maisons : là où il n'y a ni parcelle, ni rue, ni place, par taches (jamais plus d'un arbre tous les `pas` blocs)."""
-    import random
-    import numpy as np
-    from scipy import ndimage as nd
-    rg = np.random.default_rng(graine)
-    b = nd.gaussian_filter(rg.normal(size=(v.H, v.W)), 13)
-    b /= b.std()
-    zz, xx = np.mgrid[0:v.H, 0:v.W]
-    z = v.zone
-    dedans = np.hypot(xx + v.x0 - z["x"], zz + v.z0 - z["z"]) < z["r"] + 22
-    libre = (v.lot == 0) & (v.zv == 0) & (v.D > 4) & (v.noneau > 6) & (v.reserve == 0) & v.des.libre & dedans & (b > seuil)
-    dl = nd.distance_transform_edt(v.pris == 0)
-    a = random.Random(graine)
-    fam = [f for f, n in famille for _ in range(n)]
-    pts = [(int(j), int(i)) for j, i in np.argwhere(libre & (dl > marge))]
-    a.shuffle(pts)
-    pris, g = {}, pas
-    n = 0
-    for j, i in pts:
-        c = (j // g, i // g)
-        if any((j - p) ** 2 + (i - q) ** 2 < pas * pas for dj in (-1, 0, 1) for di in (-1, 0, 1) for p, q in pris.get((c[0] + dj, c[1] + di), ())):
-            continue
-        f = a.choice(fam)
-        k = min(9, max(1, int(a.gauss(4.2 + 1.6 * min(2, b[j, i]), 1.6))))
-        if J.arbre(v, i + v.x0, j + v.z0, f, k, 5):
-            pris.setdefault(c, []).append((j, i))
-            n += 1
-    return n
-
-
 def dessiner():
     import _jardins as J
+    import _ouest as W
     v = U.Ville(ID, marge=60, graine=7)
     rues(v)
     v.place("place_du_chene", PLACE, "gravier")
@@ -104,20 +62,24 @@ def dessiner():
         for c in ("g", "d"):
             v.remplir(r, c, 16, -6, ECART, ecart=(16, 28), **kw)
     J.annexes(v, part_garage=.25, part_abri=.5, part_serre=.06, part_bucher=.4)
+    W.hauteurs(v)
     v.parcelles()
     J.arbre(v, -1334, -152, "chene", 10, 9)
     J.place_vivante(v, "place_du_chene", arbres=3, fam="bouleau", ks=(4, 5, 6), bancs=5, etals=4, jardinieres=0, lampes=4, voitures=1, marge=6)
     J.etaler(v, J.cases(v, SCIERIE), "terre")
     J.tout_amenager(v)
-    adoucir(v)
-    n = bosquets(v, J)
+    W.adoucir(v)
+    n = W.bosquets(v, J, [("sapin", 7), ("pin", 2), ("bouleau", 1)])
     v.cloturer(lambda b: dict(b["clot"], rue=b["clot"]["rue"] and {"haie": "cloture_bois", "haie_claire": "cloture_bois", "mur_grille": "muret_mousse", "muret_beton": "muret_mousse", "palissade": "cloture_bois"}.get(b["clot"]["rue"], b["clot"]["rue"]),
                               cote=None if b["n"] % 3 else "haie_sombre", fond=None) if b.get("clot") and b["style"] == "chalet" else b.get("clot"))
     J.poteaux(v)
     J.breches(v)
+    J.signalisation(v, feux=False, bus=1)
+    J.pignons(v)
     J.lampadaires(v, pas=34)
     J.trottoirs(v)
     J.garees(v, part=.2)
+    J.scenes_de_rue(v, 2)
     v.sauver()
     print(n, "arbres ajoutés")
     return v

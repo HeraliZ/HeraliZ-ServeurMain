@@ -35,21 +35,30 @@ def _rempart(v, segments, x, z, sens, y):
     return x, z, y
 
 
+# ------------------------------------------------------------------------------------------------ contours (monde)
+MURS = [(1190, 178), (1262, 172), (1300, 176), (1398, 156), (1400, 214), (1402, 290), (1340, 300), (1332, 330), (1290, 362), (1222, 362), (1190, 352)]      # sol pavé entre les maisons
+OASIS = [(1112, 196), (1176, 186), (1184, 262), (1182, 300), (1180, 372), (1150, 392), (1104, 380), (1112, 338), (1122, 300), (1124, 262)]
+SOURCE = (1172, 232)
+CANAUX = [[(1172, 232), (1160, 240), (1146, 243), (1132, 252), (1122, 262)],                                    # de la source à la rivière, par le nord de l'avenue
+          [(1160, 240), (1158, 256), (1162, 268)],
+          [(1146, 243), (1143, 228), (1148, 212), (1160, 202)],
+          [(1168, 310), (1156, 306), (1140, 308), (1126, 306)],                                                 # au sud, prise d'eau sous le rempart
+          [(1168, 310), (1170, 330), (1166, 352), (1150, 368), (1130, 374), (1112, 372)]]
+
+
 def dessiner():
     v = U.Ville(ID, marge=60, graine=5)
     n7, d1, p1 = ((v.porte(q) or [None])[0] for q in ("N7", "D1", "P1"))
     n7, d1, p1 = n7 or (1052, 316), d1 or (1135, 460), p1 or (1163, 19)
     # ------------------------------------------------------------------ voies
     med = dict(mat="medina")
-    v.rue("avenue_oasis", "avenue", [n7, (1074, 307), (1098, 298), (1128, 291), (1156, 284), (1178, 279)])
-    v.rue("grande_rue", "rue", [(1176, 279), (1200, 279), (1224, 276), (1248, 272), (1272, 269)], **med)
+    v.rue("avenue_oasis", "avenue", [n7, (1072, 309), (1096, 299), (1122, 296), (1146, 289), (1164, 280), (1178, 279)], onde=(1.6, 70))
+    v.rue("grande_rue", "rue", [(1176, 279), (1200, 281), (1224, 280), (1248, 276), (1274, 270)], **med)
     v.rue("rue_gare", "rue", [(1000, 262), (1022, 280), (1040, 300), n7], mat="use")
-    v.rue("rue_fort", "rue", [(1322, 284), (1340, 298), (1362, 318), (1386, 344), (1410, 372), (1430, 400), (1444, 420), (1460, 430)], **med)
+    v.rue("rue_fort", "rue", [(1322, 284), (1342, 296), (1360, 318), (1382, 338), (1410, 356), (1428, 382), (1434, 408), (1451, 430)], onde=(2.0, 60), **med)
     v.rue("rue_sud", "rue", [d1, (1158, 440), (1190, 426), (1226, 414), (1258, 398), (1284, 372), (1296, 340), (1298, 312), (1300, 290)], mat="use")
-    v.rue("route_nord", "rue", [p1, (1178, 52), (1200, 84), (1230, 104), (1254, 126), (1264, 156), (1266, 182)], mat="sable")
-    v.rue("rue_souk", "ruelle", [(1266, 178), (1265, 204), (1266, 230), (1264, 252), (1266, 268)], **med)
-    v.rue("rue_palais", "rue", [(1330, 262), (1342, 246), (1342, 224), (1352, 212), (1376, 214), (1400, 218), (1424, 224), (1446, 236), (1462, 256)], **med)
-    v.rue("rue_jardins", "ruelle", [("rue_palais", 1424, 224), (1420, 250), (1412, 276), (1404, 300), (1392, 322), ("rue_fort", 1386, 344)], **med)
+    v.rue("route_nord", "rue", [p1, (1178, 52), (1200, 84), (1230, 104), (1254, 126), (1264, 152), (1265, 176)], mat="sable")
+    v.rue("rue_palais", "rue", [(1330, 262), (1342, 246), (1342, 224), (1352, 212), (1376, 214), (1400, 219), (1424, 224), (1446, 236), (1462, 256)], **med)
     v.place("place_puits", [(1270, 251), (1330, 251), (1336, 262), (1331, 284), (1318, 292), (1284, 292), (1270, 284), (1267, 266)], "dalle_sable")
     v.tracer()
     # ------------------------------------------------------------------ souk en croix (centre 1300, 215)
@@ -67,39 +76,167 @@ def dessiner():
     v.poser("desert_medina_ouest", 1203, 190, 0, 0, style="rien", y=72)
     v.poser("desert_medina_sud", 1226, 308, 0, 0, style="rien", y=71)
     v.poser("desert_medina_nord", 1340, 160, 0, 0, style="rien", y=69)
-    # rangées de maisons étroites sur la Grande Rue
-    for k in range(6):
-        v.poser("desert_maison_medina", 1200 + 9 * k, 250 - (k > 3), 0, k, style="rien", verifier=False, y=72 if k < 3 else 71, chevauche=True, **({"degats": 1} if k == 4 else {}))
-    for k in range(6):
-        v.poser("desert_maison_medina", 1206 + 9 * k, 285 - (k > 2) - (k > 4), 2, k + 6, style="rien", verifier=False, y=71 if k < 4 else 70, chevauche=True, **({"degats": 2} if k == 1 else {}))
-    v.poser("desert_maison_potier", 1269, 183, 1, 0, style="rien", verifier=False, y=70)
-    v.poser("desert_maison_patio", 1308, 226, 3, 1, style="rien", verifier=False, y=70)
+    # rangées de maisons étroites sur la Grande Rue (mitoyennes : pas de 9)
+    for k, z in enumerate((254, 254, 254, 253, 252, 250)):
+        v.poser("desert_maison_medina", 1200 + 9 * k, z, 0, k, style="rien", verifier=False, y=72 if k < 3 else 71, chevauche=True, **({"degats": 1} if k == 4 else {}))
+    for k, z in enumerate((288, 288, 287, 286, 285, 284)):
+        v.poser("desert_maison_medina", 1206 + 9 * k, z, 2, k + 6, style="rien", verifier=False, y=71 if k < 4 else 70, chevauche=True, **({"degats": 2} if k == 1 else {}))
+    v.poser("desert_maison_potier", 1267, 184, 1, 0, style="rien", verifier=False, y=70)
+    v.poser("desert_cafe" if "desert_cafe" in U.registre().TOUS else "desert_maison_potier", 1311, 225, 0, 1, style="rien", verifier=False, y=70)
     v.poser("desert_maison_medina", 1311, 184, 0, 3, style="rien", verifier=False, y=70, chevauche=True)
     v.poser("desert_maison_medina", 1320, 184, 0, 14, style="rien", verifier=False, y=70, chevauche=True)
     # ------------------------------------------------------------------ palais, belles demeures
     v.poser("desert_palais", 1352, 230, 1, 0, style="rien", y=68)
-    v.poser("desert_maison_riche", 1396, 176, 0, 0, style="rien", y=67)
-    v.poser("desert_maison_riche", 1430, 246, 1, 1, style="rien", y=66)
-    v.poser("desert_maison_patio", 1432, 186, 0, 2, style="rien", y=66)
+    v.poser("desert_maison_riche", 1398, 174, 0, 0, style="rien", y=67)
+    v.poser("desert_maison_riche", 1404, 240, 2, 1, style="rien", y=66)
+    v.poser("desert_maison_patio", 1434, 194, 0, 2, style="rien", y=66)
     # ------------------------------------------------------------------ porte de l'ouest, remparts, fort
     v.poser("desert_porte_ville", 1184, 265, 1, 0, style="rien", verifier=False, y=70, route=1)
     _rempart(v, ["m", "m", "r", "t", "m", "m", "r", "t"], 1188, 265, "n", 70)
     _rempart(v, ["m", "r", "m", "t", "r"], 1188, 293, "s", 70)
-    _rempart(v, ["m", "r", ".", "m", "r"], 1199, 176, "e", 72)
+    _rempart(v, ["m", "r", ".", "m", "r"], 1199, 174, "e", 72)
     v.poser("desert_fort", 1460, 394, 1, 0, style="rien", verifier=False, y=79)
     # ------------------------------------------------------------------ hors les murs : caravansérail, fermes de l'oasis, quartier du sud
-    v.poser("desert_caravanserail", 1204, 114, 0, 0, style="rien", y=74)
-    v.poser("desert_ferme_oasis", 1128, 318, 0, 0, style="rien", y=68)
-    v.poser("desert_ferme_oasis", 1138, 214, 2, 1, style="rien", y=70, degats=1)
+    v.poser("desert_caravanserail", 1190, 114, 0, 0, style="rien", y=74)
+    v.poser("desert_ferme_oasis", 1134, 318, 0, 0, style="rien", y=68)
+    v.poser("desert_ferme_oasis", 1140, 152, 0, 1, style="rien", y=72, degats=1)
     v.poser("desert_maison_potier", 1246, 420, 2, 1, style="rien", y=71)
-    v.poser("desert_maison_patio", 1196, 386, 0, 4, style="rien", y=72)
+    v.poser("desert_maison_patio", 1194, 380, 0, 4, style="rien", y=72)
     v.poser("desert_maison_patio", 1206, 438, 2, 5, style="rien", y=71, degats=2)
     v.parcelles()
+    v.des.sol[:] = 0
+    for p in v.places:
+        v.des.sol[p["m"]] = U.SOL[p["mat"]]
     return v
 
 
+# ------------------------------------------------------------------------------------------------ sols, eau, palmiers (sur le sol fini)
+def _dans(poly, xx, zz):
+    """Masque des cases dans un polygone."""
+    import numpy as np
+    m = np.zeros(xx.shape, bool)
+    n = len(poly)
+    for i in range(n):
+        (x0, z0), (x1, z1) = poly[i], poly[(i + 1) % n]
+        c = ((z0 > zz) != (z1 > zz)) & (xx < (x1 - x0) * (zz - z0) / (z1 - z0 + 1e-9) + x0)
+        m ^= c
+    return m
+
+
+def _taches(rg, forme, taille):
+    import numpy as np
+    from scipy import ndimage as nd
+    g = nd.gaussian_filter(rg.normal(size=forme), taille)
+    return g / g.std()
+
+
 def amenager(T, poses):
-    return U.amenager(ID, T, poses)
+    import numpy as np
+    from scipy import ndimage as nd
+    from scipy.spatial import cKDTree
+    import blocs as B
+    from _palmiers import blocs as palmier
+    pts, loot = U.amenager(ID, T, poses)
+    P = U.Pinceau(T)
+    x0, z0, x1, z1 = 1040, 0, 1560, 500
+    c = (slice(z0 + O, z1 + O), slice(x0 + O, x1 + O))
+    h, n, eau, mat, occ = T["h"][c], T["n"][c], T["eau"][c], T["mat"][c], T["occupe"][c]
+    zz, xx = np.mgrid[z0:z1, x0:x1]
+    rg = np.random.default_rng(24)
+    voie = np.isin(occ, (1, 2, 4, 5))
+    bati = np.zeros(h.shape, bool)
+    for p in poses:
+        f = U.fiche(p["nom"], p["graine"], p["quarts"], {k: v for k, v in p["opts"].items() if k not in ("chevauche", "route", "y")})
+        a, b = p["z"] - z0, p["x"] - x0
+        r = bati[max(0, a):a + p["p"], max(0, b):b + p["l"]]
+        r |= f.bati[max(0, -a):max(0, -a) + r.shape[0], max(0, -b):max(0, -b) + r.shape[1]]
+    mouille = eau > h
+    libre = ~voie & ~bati & ~mouille
+
+    def bloc(m, e, dy=0):
+        j, i = np.nonzero(m)
+        P.pts.append(np.stack([i + x0, h[j, i] + dy, j + z0, np.full(len(i), B.ID(e))], 1))
+    # ---- sol des ruelles entre les maisons : pavés, sable tassé par plaques
+    dedans = _dans(MURS, xx, zz) & libre
+    place = T["occupe"][c] == 7
+    d = dedans & ~place
+    n[d] = 0
+    t = _taches(rg, h.shape, 2.6)
+    bloc(d & (t < .75), "d:paves_medina")
+    bloc(d & (t >= .75), "d:sable_tasse")
+    occ[d] = 7
+    # ---- canaux d'irrigation : de la source vers la rivière, bords de pierre, à fleur de terre
+    Q = []
+    for l in CANAUX:
+        for (a, b), (e, f) in zip(l, l[1:]):
+            m = max(1, int(np.hypot(e - a, f - b) * 2))
+            Q += [(a + (e - a) * k / m, b + (f - b) * k / m) for k in range(m + 1)]
+    dq = cKDTree(np.asarray(Q)).query(np.stack([xx.ravel() + .5, zz.ravel() + .5], 1), distance_upper_bound=8)[0].reshape(h.shape)
+    ds = np.hypot(xx + .5 - SOURCE[0], zz + .5 - SOURCE[1])
+    lit = ((dq <= 1.05) | (ds <= 4.2)) & libre
+    bord = ((dq <= 2.1) | (ds <= 5.3)) & libre & ~lit
+    b2 = nd.minimum_filter(h, 3)
+    y = np.where(lit, np.minimum(h, b2 + 0), h)
+    n[lit | bord] = 0
+    h[bord] = np.maximum(h[bord], nd.maximum_filter(np.where(lit, y, -99), 3)[bord])
+    h[lit] = y[lit]
+    bloc(lit, "water"); bloc(lit, "d:pierre_sable", -1); bloc(lit, "sandstone", -2)
+    bloc(bord, "d:pierre_sable"); bloc(bord, "sandstone", -1)
+    occ[lit | bord] = 7
+    # ---- jardins de l'oasis : carrés cultivés le long des canaux, herbe rase près de l'eau
+    oasis = _dans(OASIS, xx, zz) & libre & ~lit & ~bord
+    pres = dq < 7.9
+    dv = nd.distance_transform_edt(~(voie | bati))
+    motif = ((xx // 7) + (zz // 6)) % 3
+    allee = (xx % 7 == 0) | (zz % 6 == 0)
+    jardin = oasis & pres & (dv > 3) & ~allee & (motif != 1) & (nd.maximum_filter(h, 3) - nd.minimum_filter(h, 3) <= 1)
+    n[jardin] = 0
+    bloc(jardin, "farmland[moisture=7]")
+    u = rg.random(h.shape)
+    genre = ((xx // 7) * 7 + (zz // 6) * 13) % 4
+    for k, e in enumerate(("wheat[age=7]", "carrots[age=7]", "potatoes[age=7]", "beetroots[age=3]")):
+        bloc(jardin & (genre == k) & (u < .8), e, 1)
+    herbe = oasis & ~jardin & (_taches(rg, h.shape, 4) + np.clip(1.6 - dq / 6, -1, 1.6) > .7)
+    n[herbe] = 0
+    bloc(herbe, "grass_block")
+    bloc(herbe & (u < .20), "grass", 1)
+    bloc(herbe & (u >= .20) & (u < .235), "fern", 1)
+    occ[jardin | herbe] = 7
+    # ---- palmeraie : serrée dans l'oasis, clairsemée le long de l'avenue et sur la place
+    bon = libre & ~lit & ~bord & ~jardin & (dv > 2.3)
+    H4 = ("north", "east", "south", "west")
+    pris = []
+    def planter(m, ecart, combien, hmin=7, hmax=13):
+        j, i = np.nonzero(m & bon)
+        o = rg.permutation(len(i))
+        k = 0
+        for q in o:
+            x, z = int(i[q]) + x0, int(j[q]) + z0
+            if any((x - a) ** 2 + (z - b) ** 2 < ecart ** 2 for a, b in pris):
+                continue
+            ht = int(rg.integers(hmin, hmax + 1))
+            cb = [None, None, "leger", "fort"][int(rg.integers(4))]
+            cb = "leger" if cb == "fort" and ht < 9 else cb
+            n[j[q], i[q]] = 0
+            for dx, dy, dz, e in palmier(hauteur=ht, courbe=cb, sens=H4[int(rg.integers(4))], couronne=int(rg.integers(3)), tour=int(rg.integers(4))):
+                a, b = z + dz - z0, x + dx - x0
+                if 0 <= a < h.shape[0] and 0 <= b < h.shape[1] and not (bati[a, b] and dy < 24):
+                    P.pts.append((x + dx, int(h[j[q], i[q]]) + 1 + dy, z + dz, B.ID(e)))
+            pris.append((x, z))
+            k += 1
+            if k >= combien:
+                break
+        return k
+    planter(oasis & (dq < 5), 4.5, 46)
+    planter(oasis, 5.5, 70)
+    planter(_dans([(1080, 280), (1184, 262), (1184, 298), (1080, 320)], xx, zz) & (dv > 2.3) & (dv < 6), 9, 16, 9, 13)
+    planter(_dans([(1272, 253), (1328, 253), (1330, 288), (1274, 288)], xx, zz) & (nd.distance_transform_edt(~(voie | bati)) > 4), 13, 5, 9, 12)
+    j, i = np.nonzero(oasis & bon & (u > .985))                       # jeunes palmiers au pied des grands
+    for a, b in zip(j, i):
+        n[a, b] = 0
+        P.pts.append((b + x0, int(h[a, b]) + 1, a + z0, B.ID("d:palmier_jeune")))
+    out = [np.asarray(q, np.int64).reshape(-1, 4) if isinstance(q, np.ndarray) else np.array([q], np.int64) for q in P.pts]
+    return np.concatenate([np.asarray(pts, np.int64).reshape(-1, 4)] + out), list(loot) + P.loot
 
 
 if __name__ == "__main__":

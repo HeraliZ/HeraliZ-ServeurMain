@@ -4,7 +4,7 @@ Repère du quai : le bord (l'eau) est au SUD ; la grue de quai se pose sur les d
 import math
 
 from registre import batiment
-from _maritime import AIR, VEC, OPP, Repere, anneau, garde_ronde, rond
+from _maritime import AIR, VEC, OPP, Repere, anneau, garde_ronde, mouiller, rond
 from _maritime_meubles import echanger
 
 JAUNE, OXYDE, OXE = "yellow_terracotta", "d:roche_rouge", "d:roche_rouge_escalier"
@@ -60,6 +60,7 @@ def quai_module(v, alea, o):
             v.meuble(10, 1, 6, "barrage_routier", "south"); v.meuble(12, 1, 6, "barrage_routier", "south"); v.pose(5, 1, 7, "d:gravats[taille=petit]")
     v.notes["sol"] = ""
     v.entree(8, 0, "north")
+    mouiller(v, -3)
 
 
 # ------------------------------------------------------------------ conteneurs maritimes
@@ -272,6 +273,7 @@ def feu_jetee(v, alea, o):
     v.pose(4, 3, 6, c)
     v.conteneur(5, 1, 4, "t2_caisse_outils", "west")
     v.entree(4, 8, "south"); v.notes["sol"] = "eau"
+    mouiller(v, -3)
 
 
 @batiment("jetee_module", "maritime", (16, 6, 13), niveau=1, zones=("port", "tcherno"), cave=14, variantes=4, note="jetée de 16 de long, eau des deux côtés ; parapet au nord, enrochements au pied, bittes au sud ; se répète bout à bout (se termine par feu_jetee)")
@@ -306,6 +308,7 @@ def jetee_module(v, alea, o):
         v.pose(14, y, 10, "d:echelle_jaune[facing=south]")
     v.notes["sol"] = "eau"
     v.entree(0, 6, "west")
+    mouiller(v, -3)
 
 
 def _dalle(v, l, p, cave=10):

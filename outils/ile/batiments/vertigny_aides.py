@@ -757,3 +757,9 @@ def masque(v, R, coins=None):
                 if (x > cx if "e" in c[1:] else x < cx) and (z > cz if c[0] == "s" else z < cz) and math.hypot(x - cx, z - cz) > r + 0.35:
                     m[z, x] = False
     return m
+
+
+def oublier_air(v, x0, y0, z0, x1, y1, z1):
+    """Dans un grand vide à ciel ouvert (atrium, cour), l'air posé redevient « rien » : rien à creuser là-haut, et une branche n'y est pas un plancher."""
+    s = v.boite_vue(x0, y0, z0, x1, y1, z1)
+    s[s == 1] = 0

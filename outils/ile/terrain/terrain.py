@@ -384,23 +384,22 @@ def empreinte(T, libre=None):
 
 
 def rendu(T, nom="rendu_dessus", taille=1800, cercles=False):
-    h, eau = T["h"].astype(f32) + T["n"] / 8.0, T["eau"]
-    ea = eau > -90
-    s = ombre(np.where(ea, eau, h).astype(f32), 1.0, haut=1.5)
-    f = T["foret"].astype(f32)[..., None] / 255
-    c = COUL[T["mat"]]; es = T["essence"]
-    ton = np.array([(0.36, 0.49, 0.23), (0.25, 0.38, 0.14), (0.38, 0.50, 0.22), (0.20, 0.32, 0.17), (0.15, 0.27, 0.16), (0.23, 0.36, 0.15), (0.36, 0.30, 0.24), (0.40, 0.48, 0.24), (0.60, 0.68, 0.68), (0.33, 0.45, 0.22)], f32)[es]
-    c = c * (1 - 0.75 * f) + ton * 0.75 * f
-    im = c * (0.30 + 0.98 * s[..., None])
-    p = np.clip((eau - h) / 26, 0, 1)[..., None]
-    w = np.array([0.36, 0.60, 0.66]) * (1 - p) + np.array([0.09, 0.23, 0.42]) * p
-    im = np.where(ea[..., None], w * 0.78 + im * 0.22 * (1 - p), im)
-    a = Image.fromarray((np.clip(im, 0, 1) * 255).astype(np.uint8))
-    a.save(CACHE / (nom + "_1.png"))
+    """Image vue de haut, calculée par bandes (peu de mémoire)."""
+    ton = np.array([(0.36, 0.49, 0.23), (0.25, 0.38, 0.14), (0.38, 0.50, 0.22), (0.20, 0.32, 0.17), (0.15, 0.27, 0.16), (0.23, 0.36, 0.15), (0.36, 0.30, 0.24), (0.40, 0.48, 0.24), (0.60, 0.68, 0.68), (0.33, 0.45, 0.22)], f32)
+    o = np.zeros((N, N, 3), np.uint8)
+    for u in range(0, N, 512):
+        s0, s1 = max(0, u - 2), min(N, u + 514); k = slice(u - s0, u - s0 + 512)
+        h = T["h"][s0:s1].astype(f32) + T["n"][s0:s1] / f32(8); eau = T["eau"][s0:s1]; ea = eau > -90
+        s = ombre(np.where(ea, eau, h).astype(f32), 1.0, haut=1.5).astype(f32)[k]; h, eau, ea = h[k], eau[k], ea[k]
+        f = T["foret"][u:u + 512].astype(f32)[..., None] / f32(255) * f32(0.75); c = COUL[T["mat"][u:u + 512]]; c = c * (1 - f) + ton[T["essence"][u:u + 512]] * f
+        im = c * (f32(0.30) + f32(0.98) * s[..., None]); p = np.clip((eau - h) / 26, 0, 1)[..., None].astype(f32)
+        w = np.array([0.36, 0.60, 0.66], f32) * (1 - p) + np.array([0.09, 0.23, 0.42], f32) * p
+        o[u:u + 512] = (np.clip(np.where(ea[..., None], w * f32(0.78) + im * f32(0.22) * (1 - p), im), 0, 1) * 255).astype(np.uint8)
+    a = Image.fromarray(o)
+    if not cercles: a.save(CACHE / (nom + "_1.png"))
     r = a.resize((taille, taille), Image.LANCZOS)
     if cercles: r = noms(r, taille / 4096)
     r.save(ICI / (nom + ".jpg"), quality=92)
-    return a
 
 
 if __name__ == "__main__":
@@ -419,4 +418,4 @@ if __name__ == "__main__":
     if ouvrages is not None: json.dump(ouvrages, open(ICI / "ouvrages.json", "w"), indent=1)
     empreinte(T, o["libre"])
     dire("terrain.npz : sommet y %d, terre %.1f %%" % (y.max(), 100 * (o["d"] > 0).mean()))
-    rendu(T); rendu(T, "rendu_zones", 1800, True); dire("images")
+    del o, g; rendu(T); rendu(T, "rendu_zones", 1800, True); dire("images")

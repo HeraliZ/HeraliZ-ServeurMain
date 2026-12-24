@@ -587,6 +587,10 @@ class Ville:
         if corniche:
             self.corniche(N, y)
 
+    def fauteuil(self, X, y, Z, face="north", casse=0.08):
+        """Fauteuil de spectacle en velours (coordonnées du volume), un sur douze cassé."""
+        return self.v.meuble(X, y, Z, "fauteuil_spectacle_casse" if self.alea.random() < casse else "fauteuil_spectacle", face)
+
     def pilastres(self, N, y0, y1, pas=5, faces=("west", "east", "north"), bloc=None):
         """Relief sur les longs murs aveugles : pilastres d'un bloc de saillie, là où il n'y a ni porte ni fenêtre."""
         v, P = self.v, self.P

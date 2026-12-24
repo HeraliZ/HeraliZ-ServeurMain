@@ -84,6 +84,7 @@ def amenager(T, poses):
         dist = nd.distance_transform_edt(~F)
         cible = p["y"] + 1.0
         libre = np.isin(occ, (0, 3, 8, 9)) & (T["eau"][w] < -90)
+        voie = np.isin(occ, (1, 2)) & (T["eau"][w] < -90)
         zz, xx = np.mgrid[a:b, c:d]
         # remonter : talus de 1,9 bloc de long par bloc de haut
         t = np.clip((dist - 1.0) / np.clip((cible - s) * 1.9, 3, 34), 0, 1)
@@ -96,14 +97,22 @@ def amenager(T, poses):
             k = np.clip((q - 7) / r, 0, 1)
             k = k * k * (3 - 2 * k)
             neuf = np.where((s > cible) & ~F, np.minimum(neuf, cible * (1 - k) + s * k), neuf)
+            rampe = cible - np.maximum(0, q - 5) * 0.19                          # le chemin remonte en rampe jusqu'à la cour
+            neuf = np.where((q < 34) & (libre | voie) & ~F, np.maximum(neuf, rampe), neuf)
+            libre = libre | (voie & (q < 34))
         m = libre & ~F & (np.abs(neuf - s) > 0.06)
         e8 = np.round(neuf * 8).astype(np.int32)
         T["h"][w] = np.where(m, e8 // 8 - 1, T["h"][w])
         T["n"][w] = np.where(m, e8 % 8, T["n"][w])
+        if p["nom"] == "bunker_pic":                                             # rien ne pousse devant la baie de l'observatoire (au sud, une fois posé)
+            occ[(xx >= p["x"] + D + 15) & (xx < p["x"] + D + 62) & (zz >= p["z"] + D + p["p"] - 6) & (occ == 0)] = 8
+            loin = (xx >= p["x"] + D + 15) & (xx < p["x"] + D + 62) & (zz >= p["z"] + D + p["p"] - 6)
+        else:
+            loin = np.zeros(F.shape, bool)
         # hors de la butte, la forêt reprend ses droits
         boite = (xx >= p["x"] + D) & (xx < p["x"] + D + p["l"]) & (zz >= p["z"] + D) & (zz < p["z"] + D + p["p"])
         occ[(occ == 9) & boite & (dist > 5)] = 0
-        occ[(occ == 8) & (dist > 5)] = 0
+        occ[(occ == 8) & (dist > 5) & ~loin] = 0
         T["occupe"][w] = occ
         if p["nom"] in FORETS and "foret" in T:
             dens, ess, larg = FORETS[p["nom"]]

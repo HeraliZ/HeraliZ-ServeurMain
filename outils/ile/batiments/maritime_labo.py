@@ -10,7 +10,7 @@ import numpy as np
 
 import blocs as B
 from registre import batiment
-from _maritime import AIR, OPP, VEC, Repere, combles, colimacon, garde_ronde, rond
+from _maritime import AIR, OPP, VEC, Repere, combles, colimacon, mouiller, rond
 from _maritime_meubles import eclairer, ranger
 from _salles import porte_a_carte, salle
 
@@ -520,4 +520,5 @@ def labo_sous_marin(v, alea, o):
           + [(x, z) for x in (11, 25) for z in (17, 27)] + [(HX + a, HZ + b) for a in (-6, 6) for b in (-6, 6)] + [(84 + a, 80 + b) for a in (-4, 4) for b in (-3, 3)] + [(90 + a, 18 + b) for a in (-6, 6) for b in (-5, 5)] + [(68, 22), (77, 22), (36, 50), (67, 50), (34, 80), (72, 80), (52, 65), (18, 35), (18, 65), (93, 80), (84, 70)])
     v.entree(HX + 9, HZ + 10, "south", y=PONTON + 1)
     v.notes["sol"] = "eau"
+    mouiller(v, EAU)
     v.notes["pose"] = {"y_monde": 28, "texte": "Sable vers y -5 du volume, dernier bloc d'eau à y 34. Les cases jamais posées restent de l'eau, y compris sous le bassin et dans le dôme crevé."}

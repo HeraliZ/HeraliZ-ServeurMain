@@ -63,7 +63,7 @@ def batir(v):
     R(-131, 1343, -106, 1400)
     # vieille ville
     v.poser("ville_eglise", -414, 1370, 0, style="public")
-    v.poser("ville_mairie", -493, 1417, 3, style="public")
+    v.poser("ville_mairie", -491, 1417, 3, style="public")
     v.poser("urbain_monument", -426, 1434, 0, style="rien", verifier=False, route=1)
     v.poser("urbain_kiosque", -474, 1384, 0, style="rien", verifier=False)
     v.poser("urbain_refugies", -446, 1378, 0, style="rien", verifier=False)
@@ -92,6 +92,11 @@ def batir(v):
     v.sur("ville_tour", "allee_parc", (-172, 1450), "g", retrait=7, style="barre")
     v.sur("ville_tour", "allee_parc", (-124, 1447), "g", retrait=7, style="barre")
     v.sur("ville_barre", "rue_tilleuls", (-240, 1362), "g", retrait=5, style="barre") if False else None
+    # scènes de route : barrage de police à l'entrée nord, bus en travers, accident
+    J.sur_route(v, "petit_barrage", "route_nord", 34)
+    J.sur_route(v, "petit_bus_travers", "av_est", (-90, 1420))
+    J.sur_route(v, "petit_accident", "bd_mer", (-228, 1652))
+    J.sur_route(v, "petit_barrage", "av_ouest", 22)
     # boulevard de la gare et avenue : immeubles mitoyens, avec quelques maisons de ville
     M = dict(style="mitoyen", ecart=0, retrait=1, degats=.2)
     v.remplir("bd_gare", "d", 34, 150, IMM, **M)

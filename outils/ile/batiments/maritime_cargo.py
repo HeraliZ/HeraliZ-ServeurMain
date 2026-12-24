@@ -6,7 +6,7 @@ import math
 import random
 
 from registre import batiment
-from _maritime import AIR, Brouillon, Coque, Repere, cloison, liss, pont
+from _maritime import AIR, Brouillon, Coque, Repere, cloison, liss, mouiller, pont
 from _maritime_meubles import echanger, fouiller, ranger
 from _salles import porte_a_carte, salle
 
@@ -520,6 +520,7 @@ def cargo_echoue(v, alea, o):
     v.entree(30 + DX, 6 + DZ, "south", y=1)
     v.entree(22 + DX, zp + DZ, "north", y=1, principale=False)
     v.notes["sol"] = "eau"                                                 # rien n'est aplani : la plage est celle du terrain, le sable au pied de la coque est posé ici
+    mouiller(v, -1)
     v.notes["pose"] = {"y_monde": 63, "terre": "south", "mer": ["north", "west"],
                        "texte": "y = 0 du volume est le sable devant la brèche. Côté sud et est, la plage arrive à y 0 ou 1 au bord du volume ; au nord et à l'ouest c'est la mer, "
                                 "fond à y -3 au bord du volume. Les blocs jamais posés au nord et derrière la poupe doivent rester de l'eau."}

@@ -35,6 +35,8 @@ def bunker_pic(v, alea, o):
     for b in ((32, -1, 3, 63, 7, 24), (28, 7, 3, 67, 15, 24), (26, -10, 22, 69, -1, 57), (66, -10, 25, 91, -1, 53), (26, 0, 22, 69, 16, 56)):
         etancher(v, *b)
         sans_flottants(v, *b)
+    etancher(v, 2, -12, 2, 94, 14, 67)                                           # aucune pièce ne perce la falaise : l'écluse reste la seule entrée
+    etancher(v, 12, 15, 24, 60, 24, 56)
     PAROI = o.get("paroi") or {"stone": "tuff", "andesite": "stone", "tuff": "deepslate"}
     for b in ((6, -13, 3, 91, 7, 56), (28, 8, 3, 67, 15, 56), (25, 16, 28, 58, 23, 50)):
         paroi(v, *b, PAROI)
@@ -66,7 +68,7 @@ def massif(v, alea):
     Y = np.maximum(y, 0)
     z, x = np.mgrid[0:v.p, 0:v.l].astype(np.float32)
     lim = lambda a, b: np.interp(Y, a, b)[:, None, None].astype(np.float32)  # noqa: E731
-    xo, xe = lim([0, 8, 22, 30, 36, 44], [4, 4, 4.5, 7, 13, 24]), lim([0, 8, 15, 19, 25, 31, 38, 44], [92, 92, 90.5, 82, 68, 56, 44, 34])
+    xo, xe = lim([0, 6, 14, 22, 30, 36, 44], [1.0, 1.5, 3.4, 4.5, 7, 13, 24]), lim([0, 6, 15, 19, 25, 31, 38, 44], [94.5, 94.5, 92, 83, 68, 56, 44, 34])
     zn, zs = lim([0, 10, 16, 22, 30, 38, 44], [3, 3, 4.5, 11, 18, 25, 31]), lim([0, 8, 16, 22, 28, 36, 44], [74, 73, 70, 64, 58, 51, 43])
     p = 3.2
     r = (np.abs((x - (xo + xe) / 2) / ((xe - xo) / 2)) ** p + np.abs((z - (zn + zs) / 2) / ((zs - zn) / 2)) ** p) ** (1 / p)

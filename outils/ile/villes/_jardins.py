@@ -215,7 +215,8 @@ def jardin(v, b):
     w, p = lo.w, lo.p
     ent = entrees_locales(lo)
     mat = al.choice(("dalles", "gravier", "paves", "beton", "dalles", "gravier"))
-    lo.sol(-30, -p - 30, w + 30, 40, "pelouse")
+    folle = b["opts"].get("degats", 0) >= 2 or al.random() < .22          # maison abandonnée depuis longtemps : le jardin a repris ses droits
+    lo.sol(-30, -p - 30, w + 30, 40, "herbe_haute" if folle else "pelouse")
     # allée de la porte à la rue
     devant = [e for e in ent if e[2] == "south"]
     for k, (i, j, f, pr) in enumerate(devant):
@@ -328,7 +329,12 @@ def jardin(v, b):
         c = lo.chercher(1, 1, -6, w + 5, 2, 9, 1, al=al)
         if c:
             lo.arbre(c[0], c[1], al.choice(("buisson_vert", "buisson_clair", "buisson_fleuri")), al.randrange(8), 1)
-    b["clot"] = dict(rue=al.choice(CLOT_RUE), cote=al.choice(CLOT_COTE), fond=al.choice(CLOT_COTE))
+    if folle:                                                         # ronces et rejets
+        for _ in range(al.randint(3, 6)):
+            c = lo.chercher(1, 1, -7, w + 6, fond - 13, 10, 1, al=al)
+            if c:
+                lo.arbre(c[0], c[1], al.choice(("buisson_vert", "buisson_clair", "buisson_vert")), al.randrange(8), 1)
+    b["clot"] = dict(rue="haie_folle" if folle and al.random() < .5 else al.choice(CLOT_RUE), cote=al.choice(CLOT_COTE), fond=al.choice(CLOT_COTE))
 
 
 def poteaux(v):
@@ -1302,3 +1308,25 @@ def signalisation(v, feux=True, bus=3):
         P, T, N = r.a(d)
         if max(abs(T[0]), abs(T[1])) > .93:
             abribus(v, r.nom, d, al.choice(("g", "d")))
+
+
+def sur_route(v, nom, rue, d, **o):
+    """Pose une scène de route (petit_barrage, petit_accident, petit_bus_travers…) dans l'axe d'une rue, à l'abscisse d."""
+    if nom not in U.registre().TOUS:
+        return None
+    r = v.rues[rue]
+    d = r.pres(*d) if isinstance(d, tuple) else d if d >= 0 else r.L + d
+    P, T, N = r.a(d)
+    q = 0 if abs(T[0]) >= abs(T[1]) else 1
+    f0 = U.fiche(nom, 0, 0)
+    axe = f0.notes.get("axe_route", f0.p // 2)
+    f = U.fiche(nom, 0, q)
+    if q == 0:
+        x, z = P[0] - f0.l / 2, P[1] - axe
+    else:
+        x, z = P[0] - (f0.p - 1 - axe), P[1] - f0.l / 2
+    i, j = int(round(x)) - v.x0, int(round(z)) - v.z0
+    if (v.pris[j:j + f.p, i:i + f.l] > 0).any():
+        v.avis.append("%s sur %s : place prise" % (nom, rue))
+        return None
+    return v.poser(nom, int(round(x)), int(round(z)), q, style="rien", verifier=False, route=1, **o)

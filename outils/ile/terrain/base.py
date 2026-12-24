@@ -226,7 +226,7 @@ def ombre(h, pas, haut=1.6, az=315, el=42):
 def noms(im, k):
     """Cercles et noms des zones sur une image (k : points par bloc)."""
     from PIL import ImageFont
-    d = ImageDraw.Draw(im); f = ImageFont.load_default(max(11, int(26 * k * 1.3)))
+    d = ImageDraw.Draw(im); p = Path("launcher/app/assets/fonts"); q = sorted(p.glob("DMSans*Bold*.ttf")) or sorted(p.glob("*.ttf")); t = max(12, int(34 * k)); f = ImageFont.truetype(str(q[0]), t) if q else ImageFont.load_default(t)
     for q in PL.ZONES + PL.LIEUX:
         x, z, r = (q["x"] + 2048) * k, (q["z"] + 2048) * k, q["r"] * k
         a, c = (v * k for v in RECT.get(q["id"], (q["r"], q["r"])))

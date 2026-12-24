@@ -894,7 +894,7 @@ class Arbre:
         """Lianes et mousse qui pendent sous le feuillage et les branches."""
         v, a = self.v, self.a
         for (x, y, z) in list(self.feu) + list(self.bois):
-            if a.random() < part and (x, y - 1, z) not in self.feu and (x, y - 1, z) not in self.bois and v.dedans(x, y - 1, z) and v.lire(x, y - 1, z) == 0:
+            if a.random() < part and (x, y - 1, z) not in self.feu and (x, y - 1, z) not in self.bois and v.dedans(x, y - 1, z) and v.lire(x, y - 1, z) < 2:
                 v.pose(x, y - 1, z, "d:mousse_pendante")
 
     def poser(self, par_dessus=False):
@@ -903,7 +903,7 @@ class Arbre:
             if v.dedans(x, y, z) and (par_dessus or self.percer or v.lire(x, y, z) < 2 or genre(v.lire(x, y, z)) in ("feuille", "plante")):
                 v.pose(x, y, z, e)
         for (x, y, z), e in self.feu.items():
-            if v.dedans(x, y, z) and v.lire(x, y, z) == 0 and (x, y, z) not in self.bois:
+            if v.dedans(x, y, z) and v.lire(x, y, z) < 2 and (x, y, z) not in self.bois:
                 v.pose(x, y, z, e)
 
 

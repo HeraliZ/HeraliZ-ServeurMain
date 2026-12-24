@@ -92,6 +92,7 @@ def vertigny_grand_magasin(v, alea, o):
     prairie(v, X0 + 1, 13, 15, Z1 - 1, toit, 0.55); prairie(v, 34, Z0 + 1, X1 - 1, Z1 - 1, toit, 0.55); prairie(v, 16, 30, 33, Z1 - 1, toit, 0.5); prairie(v, 10, 6, 33, 13, toit, 0.4)
     for cx in (X0 + 2, X1 - 2):
         tourelle(v, cx, Z1 - 2, toit)
+        v.conteneur(cx, toit + 1, Z1 - 1, ("t4_caisse_munitions_bois", "t3_sac_carabine")[cx > 20], "north")
     coupole(v, AX0 - 1, AZ0 - 1, AX1 + 1, AZ1 + 1, toit)
     # dégâts et nature : la galerie sud-est s'est affaissée, un arbre a trouvé la lumière au milieu
     plancher_effondre(v, 34, 29, 42, 33, ys[3], "east", vegetal=0.6)
@@ -111,11 +112,12 @@ def vertigny_grand_magasin(v, alea, o):
                             break
                         v.pose(x, y - k, zz, "vine[%s=true]" % f)
     verdure(v, X0, 0, Z0, X1, toit - 1, Z1, 0.24, portee=4)
+    oublier_air(v, AX0, 7, AZ0 + 2, AX1, toit + 12, AZ1 - 2)
     breches(v, o)
 
 
 def tourelle(v, cx, cz, y):
-    """Petite tourelle d'angle ronde : tambour de pierre à fenêtres, toit d'ardoise."""
+    """Petite tourelle d'angle ronde : tambour de pierre à fenêtres, toit d'ardoise, porte basse vers le toit."""
     for k in range(1, 6):
         for i in range(-3, 4):
             for j in range(-3, 4):
@@ -127,26 +129,34 @@ def tourelle(v, cx, cz, y):
             for j in range(-4, 5):
                 if math.hypot(i, j) < r and v.dedans(cx + i, y + 6 + k, cz + j):
                     v.pose(cx + i, y + 6 + k, cz + j, "deepslate_tiles")
+    v.vide(cx, y + 1, cz - 4, cx, y + 2, cz - 3)
 
 
 def coupole(v, x0, z0, x1, z1, y):
-    """Coupole de verre et de fer sur le vide : nervures régulières, la moitié des vitres au sol."""
+    """Coupole de verre et de fer sur le vide : nervures continues du bord au sommet, deux tiers des vitres au sol, un pan entier arraché."""
     cx, cz, rx, rz = (x0 + x1) / 2, (z0 + z1) / 2, (x1 - x0) / 2 + 0.4, (z1 - z0) / 2 + 0.4
+
+    def haut(x, z):
+        e = max(abs(x - cx) / rx, abs(z - cz) / rz)
+        return y + 1 + int(round(7.5 * math.sqrt(max(0.0, 1 - (0.55 * math.hypot((x - cx) / rx, (z - cz) / rz) + 0.45 * e) ** 2))))
+    trou = _disque(v, cx + 3, cz + 2, 5.5)
     for x in range(x0, x1 + 1):
         for z in range(z0, z1 + 1):
             if x in (x0, x1) or z in (z0, z1):
                 v.boite(x, y, z, x, y + 1, z, METAL)
                 continue
-            e = max(abs(x - cx) / rx, abs(z - cz) / rz)
-            h = 7.5 * math.sqrt(max(0.0, 1 - (0.55 * math.hypot((x - cx) / rx, (z - cz) / rz) + 0.45 * e) ** 2))
-            k = y + 1 + int(round(h))
-            v.pose(x, k, z, METAL if (x - x0) % 6 == 0 or (z - z0) % 5 == 0 else "glass")
+            k = haut(x, z)
+            bas = min([k] + [haut(a, b) + 1 for a, b in ((x + 1, z), (x - 1, z), (x, z + 1), (x, z - 1)) if x0 < a < x1 and z0 < b < z1] + ([y + 2] if x in (x0 + 1, x1 - 1) or z in (z0 + 1, z1 - 1) else []))
+            nerv = (x - x0) % 5 == 0 or z in (int(cz), int(cz) + 1)
             for q in range(y + 1, k):
                 if v.lire(x, q, z) == 0:
                     v.pose(x, q, z, "air")
-    vitres_cassees(v, x0, y + 1, z0, x1, y + 9, z1, 0.55, 3.4)
-    for x, z in _disque(v, cx + 2, cz + 1, 5.0):
-        v.vide(x, y + 2, z, x, y + 10, z)
+            for q in range(min(bas, k), k + 1):
+                if nerv and not ((x, z) in trou and (x - x0) % 5 and v.alea.random() < 0.9):
+                    v.pose(x, q, z, METAL)
+                elif (x, z) not in trou:
+                    v.pose(x, q, z, "glass")
+    vitres_cassees(v, x0, y + 1, z0, x1, y + 9, z1, 0.5, 3.4)
 
 
 def parfumerie(v, y):
@@ -331,7 +341,7 @@ def reserve(v, y):
 .bb.k..#.bb.k..#SS.ww.#......
 .h.....#.h.....#...bb.#.vv...
 .......#.......#...h..#......
-...x...#.......#s.....#.ll...
+...x...#.......#....s.#.ll...
 ##d######d######d######d#####
 .............................
 .............................

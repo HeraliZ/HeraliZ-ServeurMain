@@ -10,9 +10,9 @@ for _p in (str(ILE), str(ILE / "batiments"), str(ILE / "routes"), str(ILE / "ter
 VOIES = [{"classe": "departementale", "points": [[371.2, -72.6], [374, -76], [378, -79.5], [382, -82]]}, {"classe": "departementale", "points": [[506, -90.5], [511, -89.5], [516, -89]]},
          {"classe": "sentier", "points": [[470, 96], [463, 74], [456, 52], [452, 30], [449, 8], [448, -14], [453, -34], [463, -50], [471, -62]]}]
 POSES = [["barrage_voute", 0, 372, -112, 0, {"y": 94, "route": 1, "chevauche": 1}],
-         ["barrage_gardien", 0, 505, -132, 3, {"route": 1}]]
+         ["barrage_gardien", 0, 463, -306, 3, {}]]
 VUES = [["barrage_aval", 478, "+22", -28, 140, 4], ["barrage_pied", 412, "+1.7", -46, 205, -14], ["barrage_crete", 402, 95.8, -92, 250, 2], ["barrage_lac", 470, "+14", -150, 35, 12], ["usine_dedans", 430, 70.7, -70, 262, 2],
-        ["gardien", 520, "+1.7", -112, 110, -4], ["vannes", 392, 97, -76, 262, 8]]
+        ["gardien", 496, "+1.7", -296, 90, -4], ["vannes", 392, 97, -76, 262, 8]]
 
 
 def amenager(T, poses):

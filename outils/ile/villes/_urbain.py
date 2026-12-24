@@ -352,7 +352,13 @@ class Ville:
             q = o.pop("q")
         f = fiche(nom, 0, q, {k[2:]: v for k, v in o.items() if k.startswith("o_")})
         lat = int(round((P[0] - f.l / 2) if q % 2 == 0 else (P[1] - f.p / 2)))
-        c = s.glisser(f.l, f.p, q, lat, P[0], P[1], retrait, 40 + int(retrait) + (f.p if q % 2 == 0 else f.l) // 3)
+        c = None
+        for k in sorted(range(-16, 17), key=abs):                     # si ça coince, on glisse un peu le long de la rue
+            P2 = r.a(np.clip(d + k, 0, r.L))[0]
+            lat2 = int(round((P2[0] - f.l / 2) if q % 2 == 0 else (P2[1] - f.p / 2)))
+            c = s.glisser(f.l, f.p, q, lat2, P2[0], P2[1], retrait, 40 + int(retrait) + (f.p if q % 2 == 0 else f.l) // 3)
+            if c is not None and (abs(k) == 16 or not s.rect_ok(c[0], c[1], f.l, f.p, 0, retrait, 99)):
+                break
         if c is None:
             s.avis.append("%s : pas de place sur %s à %.0f" % (nom, rue, d))
             return None
@@ -855,9 +861,13 @@ def sauver(s):
         o = dict(b["opts"])
         poses.append([b["nom"], int(b["graine"]), int(b["x"]), int(b["z"]), int(b["q"]), o])
     d = {"voies": voies, "poses": poses, "x0": s.x0, "z0": s.z0, "objets": s.des.obj, "plats": s.des.plats, "canaux": s.des.canaux, "pignons": getattr(s.des, "pignons", []), "fini": time_()}
-    (ICI / ("_%s.json" % s.id)).write_text(json.dumps(d, ensure_ascii=False))
     q = getattr(s.des, "quai", np.zeros((1, 1), np.uint8))
-    np.savez_compressed(ICI / ("_%s.npz" % s.id), sol=s.des.sol, cloture=s.des.cloture, lot=s.lot, nappe=s.des.nappe, quai=q, quai_y=getattr(s.des, "quai_y", np.zeros((1, 1), np.int16)))
+    import os                                                         # les deux fichiers d'un coup : l'assembleur ne lit jamais une ville à moitié écrite
+    f, g = ICI / ("_%s.json" % s.id), ICI / ("_%s.npz" % s.id)
+    np.savez_compressed(str(g) + ".tmp.npz", sol=s.des.sol, cloture=s.des.cloture, lot=s.lot, nappe=s.des.nappe, quai=q, quai_y=getattr(s.des, "quai_y", np.zeros((1, 1), np.int16)))
+    Path(str(f) + ".tmp").write_text(json.dumps(d, ensure_ascii=False))
+    os.replace(str(g) + ".tmp.npz", g)
+    os.replace(str(f) + ".tmp", f)
 
 
 def time_():

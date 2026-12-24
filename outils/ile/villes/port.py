@@ -56,6 +56,8 @@ def dessiner():
     v.sur("ville_petits_bureaux", "quai_commerce", (-1254, 568), "d", retrait=1, style="mitoyen")
     v.sur("ville_garage", "route_haute", (-1226, 752), "g", retrait=2, style="commerce")
     v.sur("ville_station_service", "grande_rue", (-1284, 800), "d", retrait=1, style="commerce")
+    J.sur_route(v, "petit_accident", "quai_commerce", (-1230, 580))
+    J.sur_route(v, "petit_bus_travers", "grande_rue", (-1292, 770))
     # terrasses serrées
     S = dict(style="mitoyen", ecart=(0, 1), retrait=(0, 1), dmax=5.0, degats=.25, loin=80)
     v.remplir("quai_commerce", "d", 118, 250, PECHEURS, limite=5, **S)

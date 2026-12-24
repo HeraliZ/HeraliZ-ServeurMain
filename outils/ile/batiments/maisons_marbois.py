@@ -27,7 +27,7 @@ def pile_planches(v, x0, z0, x1, z1, y, n, bois="spruce"):
         note="grande scierie : halle de charpente ouverte, chariot à grume devant la scie à ruban, convoyeur, fosse à sciure, atelier d'affûtage, bureau vitré à l'étage, séchoir à planches")
 def scierie(v, alea, o):
     mur, base, bois = "d:bardage_gris", "d:pierre_seche", "stripped_spruce_log"
-    toit = choix(alea, o, "toit", [BRUN, ARGENT, TOLE])
+    toit = choix(alea, o, "toit", [TOLE, ARGENT, BRUN])
     p = Pal(mur, base, None, toit, "spruce_trapdoor", "d:porte_atelier", bois="spruce", cloison="spruce_planks", plancher="spruce_planks", chainage=False)
     # ---- halle
     v.boite(9, 0, 5, 36, 0, 24, "smooth_stone"); v.vide(10, 1, 6, 35, 6, 23)
@@ -80,7 +80,7 @@ def scierie(v, alea, o):
         v.pose(x, 1, 12, "spruce_slab[type=top]"); v.boite(x, 2, 12, x, 3, 12, "spruce_log[axis=x]")
     for x in (13, 19):
         v.pose(x, 1, 12, "polished_andesite"); v.boite(x, 2, 11, x, 3, 11, "iron_trapdoor[facing=north,half=bottom,open=true]"); v.boite(x, 2, 13, x, 3, 13, "iron_trapdoor[facing=south,half=bottom,open=true]")
-    v.boite(22, 1, 14, 24, 5, 15, "gray_concrete"); v.boite(22, 1, 14, 24, 1, 15, "polished_deepslate"); v.boite(22, 5, 12, 24, 6, 13, "gray_concrete"); v.boite(23, 1, 12, 23, 4, 12, "iron_bars"); v.pose(22, 5, 11, "yellow_concrete"); v.pose(24, 5, 11, "yellow_concrete")
+    v.boite(22, 1, 14, 24, 5, 15, "d:carlingue_kaki"); v.boite(22, 1, 14, 24, 1, 15, "d:tole_larmee"); v.boite(22, 5, 12, 24, 6, 13, "d:carlingue_kaki"); v.boite(23, 1, 12, 23, 4, 12, "iron_bars"); v.boite(22, 5, 11, 24, 5, 11, "d:tole_larmee")
     v.vide(21, 1, 12, 21, 4, 13)
     v.pose(10, 1, 12, "spruce_log[axis=y]"); v.boite(11, 1, 12, 11, 2, 12, "spruce_log[axis=y]")
     for a, b in ((22, 14), (23, 15), (24, 14), (22, 12), (23, 13), (24, 12)):
@@ -128,7 +128,6 @@ def scierie(v, alea, o):
         "###ww#####"], p, double=False, base=-1, porte_int="d:porte_atelier", m=meubles(i=("bureau_travail", "south"), s=("chaise_bureau", "north"), K=("l:t2_classeur_metal", "north"), a=("etagere_archives", "north"), b=("l:t2_classeur_ouvert", "north"), j=("l:t3_caisse_securite_civile", "north")),
         pieces=[("archives", 1, 1, 5, 5, "spruce_planks"), ("palier", 7, 1, 8, 6, "spruce_planks"), ("bureau", 1, 7, 8, 12, "d:parquet_sombre")])
     toit_doux(v, 0, 8, 9, 21, 8, toit, "x", deb=1, debp=1, pignon=mur, bas=False)
-    v.boite(0, 8, 8, 8, 8, 21, "spruce_planks") if False else None
     # ---- séchoir à planches à l'est
     v.boite(37, 0, 6, 45, 0, 22, "gravel"); v.boite(37, 0, 10, 45, 0, 17, "coarse_dirt")
     appentis(v, 37, 5, 45, 23, 4, toit, "east", bas=1)
@@ -142,7 +141,7 @@ def scierie(v, alea, o):
     # ---- cyclone à sciure au nord-est
     for x, z in ((38, 1), (40, 1), (38, 3), (40, 3)):
         v.boite(x, 0, z, x, 3, z, "spruce_log[axis=y]")
-    v.boite(38, 4, 1, 40, 9, 3, "d:tole_grise"); v.pose(39, 3, 2, "hopper[facing=down]") if False else v.pose(39, 3, 2, "d:tole_grise"); v.boite(38, 10, 1, 40, 10, 3, sl("d:tole_grise_dalle"))
+    v.boite(38, 4, 1, 40, 9, 3, "d:tole_grise"); v.pose(39, 3, 2, "d:tole_grise"); v.boite(38, 10, 1, 40, 10, 3, sl("d:tole_grise_dalle"))
     v.boite(39, 8, 4, 39, 8, 6, "d:gros_tuyau_gris[axis=z]") if "heraliz_decors:gros_tuyau_gris" in B.DEFS and "axis" in B.DEFS["heraliz_decors:gros_tuyau_gris"]["p"] else v.boite(39, 8, 4, 39, 8, 6, "d:tole_grise")
     v.boite(37, 0, 0, 41, 0, 4, "gravel")
     for x, z in ((39, 2), (39, 1), (40, 2)):
@@ -163,8 +162,7 @@ def scierie(v, alea, o):
                 h = r - ((a - x) ** 2 + (b - z) ** 2) ** .5 * .8
                 if h > .4 and v.libre(a, -4, b):
                     v.boite(a, -4, b, a, -4 + int(h - .4), b, "u:sable_desert")
-    v.conteneur(19, -4, 9, "t3_coffre_chasse", "south"); v.conteneur(28, -4, 9, "t4_caisse_fusils" if False else "t3_sac_chasse", "west")
-    v.pose(27, -1, 13, "d:lampe_urgence") if False else None
+    v.conteneur(19, -4, 9, "t3_coffre_chasse", "south"); v.conteneur(28, -4, 9, "t3_sac_chasse", "west")
     rdc.volees("spruce_planks"); rdc.meubler(); et.meubler()
     chaises(v, 1, 1, 9, 5, 12)
     lampes(v, [(4, 3, 10), (4, 3, 17), (7, 3, 11), (4, 7, 18), (3, 7, 11)])
@@ -184,8 +182,8 @@ REGLAGES["eglise_bois"] = (12, [])
 @maison("eglise_bois", "public", (23, 34, 34), niveau=2, zones=ZM, cave=5, unique=True,
         note="petite église de bois debout : porche, clocher à flèche, nef à deux rangs de bancs, bas-côtés, chœur, sacristie, crypte basse ; refuge de fortune")
 def eglise_bois(v, alea, o):
-    mur, base, bois, tuile = "d:bardage_gris", "d:pierre_seche", "stripped_dark_oak_log", ARGENT if o.get("claire") else ARDOISE
-    tuile = choix(alea, o, "toit", [ARDOISE, BRUN, ARGENT])
+    mur, base, bois = "d:bardage_blanc", "d:pierre_seche", "stripped_dark_oak_log"
+    tuile = choix(alea, o, "toit", [ARGENT, BRUN, ARDOISE])
     p = Pal(mur, base, None, tuile, None, "d:porte_cloutee_sombre", bois="dark_oak", cloison="spruce_planks", plancher="spruce_planks", chainage=False)
     # nef x 5..17, z 8..23 ; chœur x 7..15, z 3..8 ; clocher x 8..14, z 23..29 ; porche au sud
     v.boite(4, 0, 9, 18, 0, 24, "stone_bricks"); v.boite(6, 0, 2, 16, 0, 9, "stone_bricks")
@@ -233,33 +231,27 @@ def eglise_bois(v, alea, o):
     for x, z in [(x, z) for z in (24, 30) for x in (10, 11, 12)] + [(x, z) for x in (8, 14) for z in (26, 27, 28)]:
         v.pose(x, 14, z, "dark_oak_fence"); v.pose(x, 15, z, "air")
     v.boite(11, 9, 30, 11, 10, 30, "glass_pane")
-    for k in range(9):                                                   # flèche en pavillon, de plus en plus raide
-        a = [4, 3, 3, 2, 2, 1, 1, 1, 0][k]
-        y = 18 + k * 1 + (1 if k > 2 else 0) + (1 if k > 4 else 0) + (1 if k > 6 else 0)
+    for y, a, plein in ((18, 4, 0), (19, 3, 0), (20, 2, 1), (21, 2, 0), (22, 1, 1), (23, 1, 0), (24, 0, 1), (25, 0, 1)):                 # flèche : deux blocs de haut pour un de retrait
         for x in range(11 - a, 12 + a):
             for z in range(27 - a, 28 + a):
-                if max(abs(x - 11), abs(z - 27)) == a or k == 0 and max(abs(x - 11), abs(z - 27)) >= 3:
-                    f = "south" if z == 27 - a and abs(x - 11) <= a else "north" if z == 27 + a else "east" if x == 11 - a else "west"
-                    v.pose(x, y, z, tuile.p if a < 3 or k in (2,) else st(tuile.e, f))
-                    if k in (2, 4, 6) or a == 0:
-                        v.pose(x, y + 1, z, tuile.p if a else "dark_oak_fence")
-    v.pose(11, 31, 27, "dark_oak_fence"); v.pose(11, 32, 27, "dark_oak_fence"); v.pose(10, 31, 27, "dark_oak_fence"); v.pose(12, 31, 27, "dark_oak_fence")
+                if max(abs(x - 11), abs(z - 27)) == a or plein:
+                    f = "south" if z == 27 - a else "north" if z == 27 + a else "east" if x == 11 - a else "west"
+                    v.pose(x, y, z, tuile.p if plein else st(tuile.e, f))
+    v.boite(11, 26, 27, 11, 29, 27, "dark_oak_fence"); v.pose(10, 28, 27, "dark_oak_fence"); v.pose(12, 28, 27, "dark_oak_fence")
     v.vide(9, 14, 25, 13, 17, 29)
     v.pose(11, 17, 27, "dark_oak_planks"); v.boite(9, 17, 27, 13, 17, 27, bois + "[axis=x]"); v.pose(11, 16, 27, "bell[attachment=ceiling,facing=north]")
     # escalier du clocher : échelle de meunier en trois volées
     v.volee(13, 1, 28, "north", 4, "spruce_stairs", 1); v.vide(13, 5, 25, 13, 5, 28)
-    v.pose(13, 5, 25, "spruce_planks") if False else None
     for y in range(6, 14):
         v.pose(9, y, 26, "ladder[facing=east]")
     v.pose(9, 13, 26, "ladder[facing=east]")
     v.boite(12, 6, 26, 12, 6, 28, "spruce_fence")
     # porche : perron, deux poteaux, auvent
     v.boite(8, 0, 31, 14, 0, 32, "stone_bricks"); v.boite(9, 0, 33, 13, 0, 33, "stone_brick_slab[type=bottom]")
-    v.vide(10, 1, 30, 11, 2, 30); v.porte_double(10, 1, 30, "d:porte_cloutee_sombre", "south") if False else v.porte(11, 1, 30, "d:porte_cloutee_sombre", "south")
+    v.vide(10, 1, 30, 11, 2, 30); v.porte(11, 1, 30, "d:porte_cloutee_sombre", "south")
     v.pose(10, 1, 30, base); v.pose(10, 2, 30, mur)
     for x in (9, 13):
         v.boite(x, 1, 32, x, 3, 32, bois + "[axis=y]")
-    toit2(v, 9, 31, 13, 32, 5, tuile, "z", deb=1, debp=1, pignon=mur, bas=False) if False else None
     for x in range(8, 15):
         k = 3 - abs(x - 11)
         for z in (31, 32, 33):
@@ -269,21 +261,16 @@ def eglise_bois(v, alea, o):
         for x in (8, 13):
             if (x, z) in ((13, 17),):
                 continue
-            v.meuble(x + 1 if False else x, 1, z, "banc_eglise", "north")
-    v.meuble(9, 1, 4, "table_rustique", "south") if False else None
-    v.boite(10, 1, 4, 12, 1, 4, "chiseled_stone_bricks"); v.boite(10, 2, 4, 12, 2, 4, "white_carpet") if False else None
+            v.meuble(x, 1, z, "banc_eglise", "north")
     for x in (9, 13):
         v.meuble(x, 1, 4, "bougeoir", "south")
-    v.pose(11, 2, 4, "lantern") if False else None
-    v.boite(9, 1, 3, 13, 1, 3, "spruce_planks") if False else None
     # campement de réfugiés dans la nef : lits de camp, poêle, provisions, barricade d'une fenêtre
-    v.conteneur(5, 1, 11, "t2_valises_anciennes", "east"); v.conteneur(5, 1, 20, "nourriture2_etagere_conserves_penchee", "east") if False else None
     v.meuble(16, 1, 11, "matelas", "west") if "heraliz_decors:matelas" in B.DEFS else v.pose(16, 1, 11, "c:matelas[facing=west]" if "facing" in B.DEFS["heralizcasino:matelas"]["p"] else "c:matelas")
     v.conteneur(17, 1, 13, "t1_tas_vetements", "west"); v.conteneur(17, 1, 21, "t2_sac_randonnee", "west"); v.conteneur(5, 1, 17, "t1_cartons_eventres", "east"); v.conteneur(5, 1, 14, "nourriture2_loot_nourriture_4", "east")
-    v.conteneur(17, 1, 18, "soins2_cartons_medicaux_eventres", "west"); v.conteneur(8, 1, 6, "t1_armoire_chambre", "east") if False else v.conteneur(7, 1, 7, "t1_bibliotheque_haute", "east")
+    v.conteneur(17, 1, 18, "soins2_cartons_medicaux_eventres", "west"); v.conteneur(7, 1, 7, "t1_bibliotheque_haute", "east")
     v.conteneur(15, 1, 7, "t2_malle", "west"); v.conteneur(15, 1, 4, "t2_trousse_secours", "west"); v.conteneur(7, 1, 4, "t2_classeur_ouvert", "east")
     v.conteneur(10, 6, 28, "t3_sac_carabine", "north"); v.conteneur(12, 14, 25, "t3_coffre_chasse", "south")
-    v.pose(11, 7, 16, "air"); lampes(v, [(11, 7, 12), (11, 7, 20), (11, 7, 16)], "d:lustre_oriental" if False else "lantern[hanging=true]")
+    v.pose(11, 7, 16, "air"); lampes(v, [(11, 7, 12), (11, 7, 20), (11, 7, 16)], "lantern[hanging=true]")
     v.pose(11, 4, 27, "lantern[hanging=true]")
     v.entree(11, 31, "south", 1)
     v.porte(16, 1, 4, "dark_oak_door", "east"); v.entree(17, 4, "east", 1, False)

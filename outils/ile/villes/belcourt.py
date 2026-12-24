@@ -48,7 +48,7 @@ def amenager(T, poses):
     mer = nd.distance_transform_edt(eau <= h)
     sable = np.isin(mat, (5, 12))                                        # sable et galets : la neige s'arrête à deux ou trois pas de l'eau
     m &= ~sable | (mer > 3.2 + .12 * b)
-    sol = m & np.isin(mat, (0, 1, 2, 3, 5, 8, 9, 11, 12, 15)) & ~np.isin(occ, (1, 2, 4, 5))
+    sol = m & np.isin(mat, (0, 1, 2, 3, 5, 8, 9, 11, 12, 15))            # les matières des voies ont leurs propres codes (40 et plus) : elles restent
     z = np.load(Path(__file__).with_name("_belcourt.npz"))               # allées, cours et parkings déneigés : on n'y touche pas
     x0, z0 = VILLE0()
     s = np.zeros(m.shape, np.uint8)
@@ -142,42 +142,9 @@ def jardin_neige(v, J, b):
     b["clot"] = dict(rue=al.choice(("cloture_bois", "muret_mousse", "cloture_bois", None, "haie_sombre")), cote=al.choice((None, "cloture_bois", "haie_sombre", None)), fond=None)
 
 
-def adoucir(v, codes=("terre",), portee=5, graine=3):
-    """Bords irréguliers aux cours de terre (jamais un rectangle net) : l'herbe et le gravier y rentrent par langues."""
-    from scipy import ndimage as nd
-    b = nd.gaussian_filter(np.random.default_rng(graine).normal(size=(v.H, v.W)), 1.6)
-    b /= b.std()
-    s = v.des.sol
-    m = np.isin(s, [U.SOL[k] for k in codes])
-    d = nd.distance_transform_edt(m | (v.zv > 0) | (v.pris > 0))
-    s[m & (d + b * portee * .45 < portee * .62)] = U.SOL["pelouse"]
-
-
-def bosquets(v, J, pas=9, seuil=.25, graine=5):
-    """Sapins enneigés entre les parcelles, par taches."""
-    import random
-    from scipy import ndimage as nd
-    b = nd.gaussian_filter(np.random.default_rng(graine).normal(size=(v.H, v.W)), 13)
-    b /= b.std()
-    zz, xx = np.mgrid[0:v.H, 0:v.W]
-    dedans = (np.hypot(xx + v.x0 - v.zone["x"], zz + v.z0 - v.zone["z"]) < v.zone["r"] + 30) & (zz + v.z0 > -1150)
-    libre = (v.lot == 0) & (v.zv == 0) & (v.D > 4) & (v.noneau > 10) & (v.reserve == 0) & v.des.libre & dedans & (b > seuil) & (nd.distance_transform_edt(v.pris == 0) > 6)
-    a = random.Random(graine)
-    l = [(int(j), int(i)) for j, i in np.argwhere(libre)]
-    a.shuffle(l)
-    pris, n = {}, 0
-    for j, i in l:
-        c = (j // pas, i // pas)
-        if any((j - p) ** 2 + (i - q) ** 2 < pas * pas for dj in (-1, 0, 1) for di in (-1, 0, 1) for p, q in pris.get((c[0] + dj, c[1] + di), ())):
-            continue
-        if J.arbre(v, i + v.x0, j + v.z0, "sapin_neige", min(7, max(0, int(a.gauss(3.6, 1.7)))), 5):
-            pris.setdefault(c, []).append((j, i))
-            n += 1
-    return n
-
-
 def dessiner():
     import _jardins as J
+    import _ouest as W
     v = U.Ville(ID, marge=50, graine=9)
     rues(v)
     v.tracer()
@@ -205,18 +172,27 @@ def dessiner():
     for b in v.b:                                                        # les annexes aussi sont sous la neige
         if b.get("parent") is not None and "neige_" + b["nom"] in R.TOUS:
             b["nom"] = "neige_" + b["nom"]
+    W.hauteurs(v)
     v.parcelles()
     J.tout_amenager(v)
     for b in v.b:
         if b["style"] == "neige":
             jardin_neige(v, J, b)
-    adoucir(v)
-    n = bosquets(v, J)
+    W.adoucir(v)
+    n = W.bosquets(v, J, [("sapin_neige", 1)], seuil=.25, taille=(3.4, 1.0), mer=10, zmin=-1150)
     v.cloturer(lambda b: b.get("clot"))
     J.poteaux(v)
+    J.signalisation(v, feux=False, bus=2)
+    J.pignons(v)
     J.lampadaires(v, pas=30)
     J.trottoirs(v, rues=("grande_rue", "rue_du_pont", "rue_de_la_gare", "rue_du_telepherique"))
     J.garees(v, part=.22)
+    J.scenes_de_rue(v, 3)
+    for e in v.des.obj:                                                  # plus de feuilles en hiver : arbres nus, buissons sombres
+        if e[0] == "arbre" and e[3] in ("chene", "hetre", "bouleau", "saule"):
+            e[3], e[4] = "mort", int(e[4]) % 8
+        elif e[0] == "arbre" and e[3].startswith("buisson"):
+            e[3] = "buisson_sombre"
     v.sauver()
     print(n, "sapins ajoutés")
     return v

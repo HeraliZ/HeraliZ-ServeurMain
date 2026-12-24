@@ -454,3 +454,48 @@ def combles(v, x0, y0, z0, x1, y1, z1):
     """Vide perdu sous un toit : l'air redevient « rien » (on n'y va pas, le contrôle ne le compte pas)."""
     s = v.boite_vue(x0, y0, z0, x1, y1, z1)
     s[s == 1] = 0
+
+
+def mouiller(v, eau):
+    """Sous la surface (dernier bloc d'eau à y = eau), les escaliers, dalles, murets, échelles et grilles baignés par la mer deviennent « waterlogged » : plus de poches d'air
+    autour d'eux. Jamais contre une case d'air à côté ou dessous (l'eau y coulerait)."""
+    A = v.a
+    haut = min(A.shape[0] - 1, eau + v.cave)
+    if haut < 0:
+        return 0
+    ok = {}
+    for i in np.unique(A[:haut + 1]):
+        if i > 1 and "waterlogged" in B.DEFS[B.base(int(i))]["p"] and "waterlogged=true" not in B.NOMS[i]:
+            ok[int(i)] = B.ID(B.avec(B.NOMS[i], waterlogged=True))
+    if not ok:
+        return 0
+    dur = np.array([False, False] + [B.DEFS[B.base(i)]["plein"] for i in range(2, len(B.NOMS))])
+    eaux = np.array([i == 0 or B.base(i) == "minecraft:water" if i != 1 else False for i in range(len(B.NOMS))])
+    lieux = [tuple(q) for q in np.argwhere(np.isin(A[:haut + 1], list(ok)))]
+    H, P, L = A.shape
+    voisins = ((0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1), (-1, 0, 0))
+    lire = lambda y, z, x: int(A[y, z, x]) if 0 <= y < H and 0 <= z < P and 0 <= x < L else 0  # noqa: E731
+    cand = set(lieux)
+    change = True
+    while change:                                                          # un bloc qui toucherait de l'air, ou un voisin resté sec et ouvert, reste sec
+        change = False
+        for q in list(cand):
+            for d in voisins:
+                n = (q[0] + d[0], q[1] + d[1], q[2] + d[2])
+                i = lire(*n)
+                if i == 1 or i > 1 and not dur[i] and not eaux[i] and n not in cand and n[0] <= haut:
+                    cand.discard(q)
+                    change = True
+                    break
+    # seulement ceux que l'eau atteint
+    file = [q for q in cand if any(eaux[lire(q[0] + a, q[1] + b, q[2] + c)] and q[0] + a <= haut for a, b, c in voisins + ((1, 0, 0),))]
+    vu = set(file)
+    while file:
+        y, z, x = file.pop()
+        for a, b, c in voisins + ((1, 0, 0),):
+            n = (y + a, z + b, x + c)
+            if n in cand and n not in vu:
+                vu.add(n); file.append(n)
+    for q in vu:
+        A[q] = ok[int(A[q])]
+    return len(vu)

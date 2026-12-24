@@ -55,7 +55,7 @@ def cinema(v, alea, o):
                 for y in range(h + 1, 10):
                     v.pose(X(x), y, Z(z), "air")
                 if z >= 6 and (z - 5) % 3 == 1 and x not in (x0, x1, cx) and alea.random() > 0.07:
-                    v.pose(X(x), h + 1, Z(z), "red_nether_brick_stairs[facing=south,half=bottom]")
+                    b.fauteuil(X(x), h + 1, Z(z))
             if (z - 5) % 3 == 0 and z >= 8:                           # marches des allées
                 for x in (x0, cx, x1):
                     v.pose(X(x), h, Z(z), "d:tole_larmee_escalier[facing=south,half=bottom]")

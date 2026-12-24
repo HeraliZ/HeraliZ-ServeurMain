@@ -4,11 +4,17 @@ Un étage se dessine comme un plan vu d'en haut (une ligne = un z, une lettre = 
   #  mur extérieur      %  cloison      .  ,  :  ;  sols 1 à 4      ~  dehors (sol sans plafond)      ^  vide (patio vu de l'étage)      espace : rien
   toute autre lettre est expliquée par la légende : porte, fenêtre, arcade, meuble, conteneur, bloc… Le sol sous un meuble est celui de la pièce.
 """
+import sys
 import textwrap
+from pathlib import Path
 
+for _p in (str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parent.parent)):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 import blocs as B
 from blocs import avec
 from volume import DROITE, GAUCHE, OPP, VEC
+import _palmiers  # noqa: E402,F401  (déclare les états des palmiers dès le chargement du registre)
 
 SOLS = ".,:;~"
 H4 = ("north", "east", "south", "west")

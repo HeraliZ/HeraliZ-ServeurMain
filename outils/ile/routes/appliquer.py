@@ -149,8 +149,13 @@ def appliquer(T,reseaux,fen=None):
     t0=time.time()
     if 'occupe' not in T: T['occupe']=np.zeros_like(T['mat'],np.uint8)
     v=chantier(T,reseaux,fen); t1=time.time(); V=poser(T,v,reseaux.get('general')); appliquer.v=v; appliquer.V=V
-    try: ecrire_train(v.rail,ICI/'reseau_v4.json') if v.rail is not None and fen is None else None
-    except Exception as e: print('[routes] réseau du train non écrit :',e)
+    if fen is None:                                                       # les deux fichiers que le mod lit : à recopier à chaque nouvelle île
+        try:
+            import lignes as LI
+            d=ICI/'pour_le_mod'; d.mkdir(exist_ok=True)
+            if v.rail is not None: ecrire_train(v.rail,d/'reseau_v4.json')
+            LI.ecrire(LI.bandes(v),d/'ile.json')
+        except Exception as e: print('[routes] fichiers du mod non écrits : %s: %s'%(type(e).__name__,e))
     print('[routes] %d voies, %d ponts, %d passages à niveau, %d blocs hors sol, %.0f s (calcul %.0f s)'%(len(v.routes),sum(len(r.ponts) for r in v.routes),sum(q[3]=='niveau' for q in v.niveaux),len(V.b),time.time()-t0,t1-t0),flush=True); return T,V.tableau()
 def ecrire_train(R,f):
     p=[]
