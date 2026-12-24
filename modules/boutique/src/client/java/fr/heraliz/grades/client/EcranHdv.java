@@ -82,6 +82,11 @@ public final class EcranHdv extends Screen {
     // vendre
     /** deviseVente : hérals seuls ({@link RegleHdv#HERALS}) ou hérals + PB ({@link RegleHdv#PB}). */
     private int slot = -1, deviseVente = RegleHdv.HERALS, duree = -1;
+    /**
+     * Entrée enfoncée : Minecraft répète la touche tant qu'on la tient. Tenue depuis « /hdv » dans le chat, elle armait puis
+     * confirmait l'achat toute seule : une pression compte une fois, et jamais celle qui a ouvert l'écran.
+     */
+    private boolean entreeTenue;
     private String prix = "", prixPb = "";
     private int focus;   // 0 rien, 1 recherche, 2 prix en hérals, 3 prix en PB
     /** Mise en vente armée par un premier clic (taxe montrée sur le bouton) : case, prix, durée ; second clic dans les 5 s. */
@@ -227,6 +232,8 @@ public final class EcranHdv extends Screen {
     // ------------------------------------------------------------------ écran
     @Override
     protected void init() {
+        long fen = Minecraft.getInstance().getWindow().getWindow();
+        entreeTenue = com.mojang.blaze3d.platform.InputConstants.isKeyDown(fen, GLFW.GLFW_KEY_ENTER) || com.mojang.blaze3d.platform.InputConstants.isKeyDown(fen, GLFW.GLFW_KEY_KP_ENTER);
         // 18/11 : la vraie taille du panneau (560 x 310) : il peut grandir d'un quart ou deux dans une grande fenêtre
         Echelle.forcer(this, 560, 310);
         ox = (width - GW) / 2;
@@ -326,6 +333,12 @@ public final class EcranHdv extends Screen {
     }
 
     @Override
+    public boolean keyReleased(int key, int scan, int mods) {
+        if (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER) entreeTenue = false;
+        return super.keyReleased(key, scan, mods);
+    }
+
+    @Override
     public boolean keyPressed(int key, int scan, int mods) {
         if (key == GLFW.GLFW_KEY_BACKSPACE && focus == 1) {
             if (!recherche.isEmpty()) {
@@ -347,6 +360,13 @@ public final class EcranHdv extends Screen {
             return true;
         }
         if (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER) {
+            if (entreeTenue) return true;
+            entreeTenue = true;
+            // Entrée dans la recherche (elle part toute seule) : on quitte le champ, sans armer l'achat de la première offre
+            if (focus == 1) {
+                focus = 0;
+                return true;
+            }
             if (onglet == 1) mettreEnVente();
             else if (onglet == 0) acheter();
             return true;

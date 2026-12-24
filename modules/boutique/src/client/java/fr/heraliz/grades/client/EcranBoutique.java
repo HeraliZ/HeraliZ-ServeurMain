@@ -108,6 +108,11 @@ public final class EcranBoutique extends Screen {
     private String arme;
     private long armeA;
     private boolean attente;
+    /**
+     * Entrée enfoncée : Minecraft répète la touche tant qu'on la tient. Tenue depuis « /boutique » dans le chat, elle armait puis
+     * confirmait l'achat toute seule : une pression compte une fois, et jamais celle qui a ouvert l'écran.
+     */
+    private boolean entreeTenue;
     private String message = "";
     private boolean messageOk;
     private long messageA;
@@ -195,6 +200,8 @@ public final class EcranBoutique extends Screen {
     // ------------------------------------------------------------------ mise en page
     @Override
     protected void init() {
+        long fen = Minecraft.getInstance().getWindow().getWindow();
+        entreeTenue = com.mojang.blaze3d.platform.InputConstants.isKeyDown(fen, 257) || com.mojang.blaze3d.platform.InputConstants.isKeyDown(fen, 335);
         // 23/12 : place prise par l'écran (608 x 338) et un bord de 4 à 5 unités ; avant, la croix et les bords des cartes
         // sortaient d'une fenêtre basse (1366 x 768, 1800 x 1020)
         Echelle.forcerPlein(this, 616, 348);
@@ -277,6 +284,12 @@ public final class EcranBoutique extends Screen {
     }
 
     @Override
+    public boolean keyReleased(int key, int scan, int mods) {
+        if (key == 257 || key == 335) entreeTenue = false;
+        return super.keyReleased(key, scan, mods);
+    }
+
+    @Override
     public boolean keyPressed(int key, int scan, int mods) {
         if (key == 256 && succesBeta) {
             succesBeta = false;
@@ -290,6 +303,10 @@ public final class EcranBoutique extends Screen {
                 SonsUi.clic(0.6F);
             }
             return true;
+        }
+        if (key == 257 || key == 335) {
+            if (entreeTenue) return true;
+            entreeTenue = true;
         }
         if ((key == 257 || key == 335) && !succesBeta) {
             ReseauBoutique.Offre o = selection();
