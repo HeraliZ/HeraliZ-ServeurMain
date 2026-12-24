@@ -1,9 +1,11 @@
 package fr.heraliz.noyau.client;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import fr.heraliz.noyau.HeralizNoyau;
 import fr.heraliz.noyau.client.mixin.EtatNomAcces;
+import fr.heraliz.noyau.client.mixin.TamponAcces;
 import fr.heraliz.noyau.client.mixin.TamponsAcces;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -18,7 +20,10 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraftforge.client.event.RenderLevelStageEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.IEventBus;
+import org.jetbrains.annotations.Nullable;
+import org.joml.Matrix4f;
 import org.lwjgl.opengl.GL11;
+import org.lwjgl.system.MemoryUtil;
 
 /**
  * Envois à la carte graphique regroupés (24/12, foule). Pendant le dessin des entités, Minecraft envoie un paquet à chaque changement d'image : la peau,
@@ -31,8 +36,8 @@ import org.lwjgl.opengl.GL11;
  * <p>
  * Rien ne s'y confie tout seul : seuls passent ici ceux qui appellent {@link #tampon} (et les corps, les noms et les ombres). Un rendu plein peut attendre
  * sans changer l'image, la profondeur range les points ; un calque posé exactement sur un autre (métier d'un villageois, robe d'un cheval) ne le peut pas, il
- * doit suivre sa base. Ce qui flotte sans profondeur (flamme d'un tir, trait d'une balle, yeux qui luisent) fait partir d'abord ce qui attendait : l'armure
- * de derrière ne vient jamais le recouvrir. Fil de rendu seulement.
+ * doit suivre sa base. Ce qui se mélange à l'image déjà peinte (flamme d'un tir, trait d'une balle, yeux qui luisent) fait partir d'abord ce qui attendait :
+ * l'armure de derrière ne vient jamais le recouvrir. Fil de rendu seulement.
  */
 public final class EnvoisGroupes {
     /** Ordre d'envoi : rendus pleins, corps des joueurs, ombres au sol, verre, lueurs, puis les noms (à travers les murs, puis nets). */
@@ -46,7 +51,7 @@ public final class EnvoisGroupes {
     /** Un rendu regroupé ; il garde son tampon tant qu'on le voit ({@link #ranger}). */
     private static final class Lot {
         private final RenderType type;
-        private final boolean corps;
+        private boolean corps;
         private BufferBuilder tampon;
         private int rang, passage = -1;
 
@@ -65,8 +70,8 @@ public final class EnvoisGroupes {
     /** Lots ouverts pendant ce passage, par rang et dans l'ordre de leur premier usage. */
     @SuppressWarnings("unchecked")
     private static final List<Lot>[] OUVERTS = new List[RANGS];
-    /** Par nom de type de rendu : peint sans écrire la profondeur. */
-    private static final Map<String, Boolean> FLOTTANTS = new HashMap<>();
+    /** Par nom de type de rendu : se mélange à ce qui est déjà peint, ou n'écrit pas la profondeur. */
+    private static final Map<String, Boolean> MELANGES = new HashMap<>();
     private static MultiBufferSource.BufferSource source;
     private static int passage;
     /** Dans le dessin des entités du monde (ni inventaire, ni écran, ni main). */
@@ -97,8 +102,43 @@ public final class EnvoisGroupes {
         if (ouvert) fermer();   // image précédente coupée en route
         if (!actifs) return;
         source = Minecraft.getInstance().renderBuffers().bufferSource();
+        viser();
         if (++passage % OUBLI == 0) ranger(OUBLI);
         ouvert = true;
+    }
+
+    /** Numéro de l'image en cours (dessin des entités). */
+    public static int passage() {
+        return passage;
+    }
+
+    /** Centre de la perspective dans le repère des poses des entités ; pas un nombre : projection à plat, ou inconnu. */
+    private static double oeilX, oeilY, oeilZ;
+
+    /** Le point que la projection du moment (balancement de la marche compris) envoie en x = y = w = 0 ; même calcul que pour les armes (module armes). */
+    private static void viser() {
+        oeilX = oeilY = oeilZ = Double.NaN;
+        Matrix4f m = new Matrix4f(RenderSystem.getProjectionMatrix()).mul(RenderSystem.getModelViewMatrix());
+        double a = m.m11() * (double) m.m23() - m.m21() * (double) m.m13(), b = m.m21() * (double) m.m03() - m.m01() * (double) m.m23();
+        double c = m.m01() * (double) m.m13() - m.m11() * (double) m.m03(), det = m.m00() * a + m.m10() * b + m.m20() * c;
+        if (!(Math.abs(det) > 1.0E-6)) return;
+        double dx = -m.m30() / det, dy = -m.m31() / det, dw = -m.m33() / det;
+        oeilX = dx * a + dy * (m.m20() * (double) m.m13() - m.m10() * (double) m.m23()) + dw * (m.m10() * (double) m.m21() - m.m20() * (double) m.m11());
+        oeilY = dx * b + dy * (m.m00() * (double) m.m23() - m.m20() * (double) m.m03()) + dw * (m.m20() * (double) m.m01() - m.m00() * (double) m.m21());
+        oeilZ = dx * c + dy * (m.m10() * (double) m.m03() - m.m00() * (double) m.m13()) + dw * (m.m00() * (double) m.m11() - m.m10() * (double) m.m01());
+    }
+
+    /** La caméra dans le repère d'une pose, écrite en o, o + 1, o + 2 ; pas un nombre si elle est inconnue ou la pose écrasée. */
+    public static void oeil(Matrix4f p, float[] ou, int o) {
+        double c0 = (double) p.m11() * p.m22() - (double) p.m12() * p.m21(), c1 = (double) p.m12() * p.m20() - (double) p.m10() * p.m22();
+        double c2 = (double) p.m10() * p.m21() - (double) p.m11() * p.m20(), det = p.m00() * c0 + p.m01() * c1 + p.m02() * c2;
+        double x = oeilX - p.m30(), y = oeilY - p.m31(), z = oeilZ - p.m32();
+        if (!(Math.abs(det) > 1.0E-12)) x = Double.NaN;
+        ou[o] = (float) ((c0 * x + c1 * y + c2 * z) / det);
+        ou[o + 1] = (float) ((((double) p.m02() * p.m21() - (double) p.m01() * p.m22()) * x + ((double) p.m00() * p.m22() - (double) p.m02() * p.m20()) * y
+                + ((double) p.m01() * p.m20() - (double) p.m00() * p.m21()) * z) / det);
+        ou[o + 2] = (float) ((((double) p.m01() * p.m12() - (double) p.m02() * p.m11()) * x + ((double) p.m02() * p.m10() - (double) p.m00() * p.m12()) * y
+                + ((double) p.m00() * p.m11() - (double) p.m01() * p.m10()) * z) / det);
     }
 
     /** Oublie les rendus qui n'ont pas servi pendant ces dernières images (joueurs partis, images d'un autre pack de ressources). */
@@ -116,13 +156,18 @@ public final class EnvoisGroupes {
         enAttente = false;
         source.endLastBatch();
         Map<RenderType, BufferBuilder> gardes = ((TamponsAcces) source).heraliz$gardes();
-        for (List<Lot> rang : OUVERTS) {
-            for (Lot l : rang) {
-                source.endBatch(l.type);
-                gardes.remove(l.type);
-            }
-            rang.clear();
+        for (int r = 0; r < RANGS; r++) {
+            envoyer(r);
+            for (Lot l : OUVERTS[r]) gardes.remove(l.type);
+            OUVERTS[r].clear();
         }
+    }
+
+    /** Le verre et les lueurs partent du plus lointain au plus proche : on voit une visière à travers une autre. */
+    private static void envoyer(int rang) {
+        List<Lot> l = OUVERTS[rang];
+        boolean envers = rang == VERRE || rang == LUEUR;
+        for (int i = 0; i < l.size(); i++) source.endBatch(l.get(envers ? l.size() - 1 - i : i).type);
     }
 
     private static ArrayDeque<BufferBuilder> libres(int rang) {
@@ -136,6 +181,37 @@ public final class EnvoisGroupes {
     public static VertexConsumer tampon(MultiBufferSource s, RenderType type, int rang) {
         if (ouvert && s == source) garder(type, rang);
         return s.getBuffer(type);
+    }
+
+    /**
+     * Le même tampon, à remplir soi-même d'un coup ({@link #place}, puis {@link #ecrits}) ; null hors du dessin des entités : passer par {@link #tampon}.
+     * Seulement pour un rendu au format des entités ({@code NEW_ENTITY}).
+     */
+    @Nullable
+    public static BufferBuilder brut(MultiBufferSource s, RenderType type, int rang) {
+        if (!ouvert || s != source) return null;
+        Lot l = lot(type);
+        garder(l, rang);
+        if (l.passage != passage) return null;
+        s.getBuffer(type);   // commencé, comme pour tout le monde
+        return l.tampon;
+    }
+
+    /** Octets d'un sommet d'entité : position, couleur, image, surcouche, lumière, normale. */
+    public static final int OCTETS = 36;
+
+    /** Adresse où écrire ces sommets à la suite des autres. */
+    public static long place(BufferBuilder t, int sommets) {
+        TamponAcces a = (TamponAcces) t;
+        a.heraliz$agrandir(sommets * OCTETS);
+        return MemoryUtil.memAddress(a.heraliz$octets(), a.heraliz$suite());
+    }
+
+    /** Ces sommets sont écrits. */
+    public static void ecrits(BufferBuilder t, int sommets) {
+        TamponAcces a = (TamponAcces) t;
+        a.heraliz$suite(a.heraliz$suite() + sommets * OCTETS);
+        a.heraliz$sommets(a.heraliz$sommets() + sommets);
     }
 
     private static void garder(RenderType type, int rang) {
@@ -177,23 +253,29 @@ public final class EnvoisGroupes {
             garder(l, CORPS);
             return;
         }
-        if (!enAttente || !flottant(type)) return;
+        // un rendu que Minecraft garde partira de toute façon à la fin
+        if (!enAttente || !melange(type) || ((TamponsAcces) source).heraliz$gardes().containsKey(type)) return;
         enAttente = false;
-        for (int r = PLEIN; r < NOM_A_TRAVERS; r++) for (Lot x : OUVERTS[r]) source.endBatch(x.type);
+        for (int r = PLEIN; r < NOM_A_TRAVERS; r++) envoyer(r);
     }
 
-    /** Vrai si ce rendu n'écrit pas la profondeur ; demandé une fois par nom de type à OpenGL. */
-    private static boolean flottant(RenderType type) {
+    /** Demandé une fois par nom de type à OpenGL. */
+    private static boolean melange(RenderType type) {
         String nom = ((EtatNomAcces) type).heraliz$nom();
-        Boolean f = FLOTTANTS.get(nom);
-        if (f == null) {
+        Boolean m = MELANGES.get(nom);
+        if (m == null) {
             type.setupRenderState();
-            f = !GL11.glGetBoolean(GL11.GL_DEPTH_WRITEMASK);
+            m = GL11.glIsEnabled(GL11.GL_BLEND) || !GL11.glGetBoolean(GL11.GL_DEPTH_WRITEMASK);
             type.clearRenderState();
-            FLOTTANTS.put(nom, f);
-            HeralizNoyau.LOG.debug("Rendu {} : {}", nom, f ? "sans profondeur" : "avec profondeur");
+            MELANGES.put(nom, m);
+            HeralizNoyau.LOG.debug("Rendu {} : {}", nom, m ? "se mélange" : "plein");
         }
-        return f;
+        return m;
+    }
+
+    /** Le corps d'un être à forme humaine qui garde celui de Minecraft (personnage du serveur, mannequin) attend comme ceux des joueurs. */
+    public static void corps(@Nullable RenderType type) {
+        if (ouvert && type != null && ((EtatNomAcces) type).heraliz$nom().equals("entity_translucent")) lot(type).corps = true;
     }
 
     /** Corps de Minecraft entièrement caché (le nôtre le remplace) : inutile de préparer la carte graphique pour ne rien dessiner. */

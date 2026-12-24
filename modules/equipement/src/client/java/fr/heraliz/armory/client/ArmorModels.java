@@ -65,6 +65,8 @@ public final class ArmorModels implements ResourceManagerReloadListener {
             fr.heraliz.armory.armor.SuitCatalog.SUITS.stream()).toList();
 
     private final Map<String, Variants> models = new HashMap<>();
+    /** Les memes par definition (24/12) : le nom de la piece etait refabrique a chaque demande, plusieurs fois par piece et par image. */
+    private final Map<PieceDef, Variants> parDef = new IdentityHashMap<>();
     /** Mesures pour la superposition avec les ghillies (GearLayering), par piece. */
     private static final Map<String, Fit> FITS = new HashMap<>();
 
@@ -179,12 +181,14 @@ public final class ArmorModels implements ResourceManagerReloadListener {
     private ArmorModels() {}
 
     public Variants get(PieceDef def) {
-        return models.get(def.itemId());
+        Variants v = parDef.get(def);
+        if (v == null && (v = models.get(def.itemId())) != null) parDef.put(def, v);
+        return v;
     }
 
     /** Modele a utiliser pour cette piece sur cette entite (bras fins des skins Alex, niveau de detail selon la distance). */
     public HumanoidModel<LivingEntity> modelFor(PieceDef def, LivingEntity entity) {
-        Variants v = models.get(def.itemId());
+        Variants v = get(def);
         if (v == null) return EMPTY;
         boolean slim = entity instanceof AbstractClientPlayer p && "slim".equals(p.getModelName());
         boolean lod = false;
@@ -198,6 +202,8 @@ public final class ArmorModels implements ResourceManagerReloadListener {
     @Override
     public void onResourceManagerReload(ResourceManager manager) {
         models.clear();
+        parDef.clear();
+        FacesCachees.oublier();
         GROUPS.clear();
         FITS.clear();
         for (PieceDef def : ALL) {

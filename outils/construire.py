@@ -228,6 +228,11 @@ def fabriquer(liste):
                            env=env(), stdout=f, stderr=subprocess.STDOUT)
     lignes = log.read_text(encoding="utf-8", errors="replace").splitlines()
     rates = {m.group(1) for l in lignes for m in [re.match(r"> Task :([\w-]+):\S+ FAILED", l)] if m}
+    if r.returncode != 0:
+        # Gradle ne nomme pas les modules qu'il n'a pas pu commencer (réglage illisible, module dont ils dépendent en échec) : sans ceci ils étaient dits
+        # « OK », leur empreinte notée, et la fabrication suivante gardait l'ancien jar. Fait = son étape « build » est passée.
+        faits = {m.group(1) for l in lignes for m in [re.match(r"> Task :([\w-]+):build(\s|$)", l)] if m}
+        rates |= {p.name for p in liste if p.name not in faits}
     for p in liste:
         if p.name in rates:
             print("[construire] ÉCHEC %s" % p.name)
@@ -235,7 +240,11 @@ def fabriquer(liste):
             (p / "build" / "libs" / ".empreinte").write_text(avant[p])
             print("[construire] %s : OK" % p.name)
     if r.returncode != 0:
-        print("\n".join(l for l in lignes if "error:" in l or "FAILED" in l or "What went wrong" in l)[:4000])
+        print("\n".join(l for l in lignes if "error:" in l or "FAILED" in l)[:4000])
+        # échec avant toute compilation (build.gradle illisible, jar introuvable...) : Gradle ne le dit qu'ici
+        for i, l in enumerate(lignes):
+            if "What went wrong" in l:
+                print("\n".join(lignes[i:i + 14])[:2000])
         print("[construire] journal : %s" % log)
         return False
     return True

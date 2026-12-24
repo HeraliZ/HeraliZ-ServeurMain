@@ -1,5 +1,6 @@
 package fr.heraliz.armory.client;
 
+import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import fr.heraliz.armory.armor.PieceDef;
@@ -90,6 +91,7 @@ public class SetArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>> e
         ArmorModels.Variants v = ArmorModels.INSTANCE.get(def);
         if (v == null || !TexturesDouces.prete(v.texture())) return;
         HumanoidModel<LivingEntity> model = ArmorModels.INSTANCE.modelFor(def, entity);
+        if (!def.nvg() && !stack.hasFoil() && ecrire(v, model, entity, pose, getParentModel(), def.isSuit() ? TOUT : parties(slot), buffers, light)) return;
         getParentModel().copyPropertiesTo((HumanoidModel) model);
         setPartVisibility(model, def.isSuit() ? null : slot);
         // 0.9.0 : superposition avec une ghillie (haut resserre ou cache, casque agrandi...)
@@ -99,6 +101,33 @@ public class SetArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>> e
         } finally {
             if (model instanceof MeshArmorModel mesh) mesh.clearFit();
         }
+    }
+
+    /** Toutes les parties du corps (combinaison, piece Curios) : un bit chacune, dans l'ordre de {@link MeshArmorModel#PARTS}. */
+    static final int TOUT = 63;
+
+    /** Memes parties que {@link #setPartVisibility}. */
+    private static int parties(EquipmentSlot slot) {
+        return switch (slot) {
+            case HEAD -> 1;
+            case CHEST -> 1 << 1 | 1 << 2 | 1 << 3;
+            case LEGS -> 1 << 1 | 1 << 4 | 1 << 5;
+            case FEET -> 1 << 4 | 1 << 5;
+            default -> 0;
+        };
+    }
+
+    /**
+     * Dans une foule (24/12) : la piece est ecrite d'un coup a la suite des memes tenues, avec la pose du joueur. Faux : elle passe par l'ancien chemin
+     * (inventaire, contour lumineux, ghillie, lunettes mobiles, bebe).
+     */
+    static boolean ecrire(ArmorModels.Variants v, HumanoidModel<LivingEntity> model, LivingEntity entity, PoseStack pose, HumanoidModel<?> parent, int parties,
+                          MultiBufferSource buffers, int light) {
+        if (!MeshArmorModel.directe || parent.young || !(model instanceof MeshArmorModel mesh) || !mesh.aPlat() || GearLayering.of(entity).ghillie() != null) return false;
+        BufferBuilder tampon = EnvoisGroupes.brut(buffers, v.renderType(), v.translucent() ? EnvoisGroupes.VERRE : EnvoisGroupes.PLEIN);
+        if (tampon == null) return false;
+        mesh.ecrire(tampon, Os.de(pose, parent), parties, light, v.texture(), !entity.isInvisible());
+        return true;
     }
 
     private void renderFitted(PieceDef def, ItemStack stack, T entity, PoseStack pose, MultiBufferSource buffers, int light,

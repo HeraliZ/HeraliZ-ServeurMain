@@ -1,19 +1,25 @@
 package fr.heraliz.armory.client;
 
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.DefaultedVertexConsumer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import fr.heraliz.noyau.client.EnvoisGroupes;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
+import org.lwjgl.system.MemoryUtil;
 
+import java.util.Arrays;
 import java.util.Map;
 
 /**
@@ -79,6 +85,196 @@ public class MeshArmorModel extends HumanoidModel<LivingEntity> {
             l.add(new Mesh(e.getValue(), index, group, lueur));
         }
         this.list = l.toArray(new Mesh[0]);
+    }
+
+    // ------------------------------------------------------------------ ecriture directe (24/12, foule)
+
+    /** Faux : cube par cube et sommet par sommet, comme avant (HeraliZ Capture mesure la difference). */
+    public static boolean directe = true;
+    /** Faux : les faces cachees sont envoyees quand meme ({@link FacesCachees} ; HeraliZ Capture mesure la difference). */
+    public static boolean triees = true;
+    private Plat plat;
+
+    /** Un modele mis a plat une fois. */
+    static final class Plat {
+        /**
+         * Cubes et surfaces de chaque partie : {@link #STRIDE} nombres par sommet, positions en blocs dans le repere de la partie, cubes inclines deja tournes.
+         * Vide pour un modele a groupes mobiles (lunettes de vision nocturne) : il garde l'ancien chemin.
+         */
+        final float[][] faces;
+        /** Plan de chaque face ({@link FacesCachees#plans}) ; null tant qu'ils ne sont pas calcules. */
+        @Nullable
+        volatile float[][] plans;
+
+        Plat(float[][] faces) {
+            this.faces = faces;
+        }
+    }
+
+    /** Releve les sommets d'un cube au lieu de les dessiner. */
+    private static final class Releve extends DefaultedVertexConsumer {
+        private float[] f = new float[1024];
+        private int n;
+
+        @Override
+        public void vertex(float x, float y, float z, float r, float g, float b, float a, float u, float v, int overlay, int light, float nx, float ny, float nz) {
+            ajouter(x, y, z, u, v, nx, ny, nz);
+        }
+
+        void ajouter(float x, float y, float z, float u, float v, float nx, float ny, float nz) {
+            if (n + STRIDE > f.length) f = Arrays.copyOf(f, f.length * 2);
+            f[n++] = x;
+            f[n++] = y;
+            f[n++] = z;
+            f[n++] = u;
+            f[n++] = v;
+            f[n++] = nx;
+            f[n++] = ny;
+            f[n++] = nz;
+        }
+
+        @Override
+        public VertexConsumer vertex(double x, double y, double z) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public VertexConsumer color(int r, int g, int b, int a) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public VertexConsumer uv(float u, float v) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public VertexConsumer overlayCoords(int u, int v) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public VertexConsumer uv2(int u, int v) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public VertexConsumer normal(float x, float y, float z) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public void endVertex() {
+            throw new UnsupportedOperationException();
+        }
+    }
+
+    /** Faux : ce modele a des groupes mobiles, il garde l'ancien chemin. */
+    boolean aPlat() {
+        return plat().faces.length > 0;
+    }
+
+    private Plat plat() {
+        if (plat == null) plat = new Plat(mettreAPlat());
+        return plat;
+    }
+
+    private float[][] mettreAPlat() {
+        for (Mesh m : list) if (m.group() != null || m.glow()) return new float[0][];
+        float[][] p = new float[PARTS.length][];
+        for (int i = 0; i < p.length; i++) {
+            ModelPart part = partAt(i);
+            Releve r = new Releve();
+            PartPose pose = part.storePose();
+            part.loadPose(PartPose.ZERO);
+            boolean[] mobile = {false};
+            part.visit(new PoseStack(), (repere, chemin, rang, cube) -> {
+                mobile[0] |= chemin.contains("/g_");
+                cube.compile(repere, r, 0, 0, 1.0F, 1.0F, 1.0F, 1.0F);
+            });
+            part.loadPose(pose);
+            if (mobile[0]) return new float[0][];
+            for (Mesh m : list) {
+                if (m.part() != i) continue;
+                float[] d = m.data();
+                for (int k = 0; k < d.length; k += STRIDE) r.ajouter(d[k] / 16.0F, d[k + 1] / 16.0F, d[k + 2] / 16.0F, d[k + 3], d[k + 4], d[k + 5], d[k + 6], d[k + 7]);
+            }
+            p[i] = Arrays.copyOf(r.f, r.n);
+        }
+        return p;
+    }
+
+    /**
+     * Ecrit d'un coup les parties demandees (un bit chacune, dans l'ordre de {@link #PARTS}) dans un tampon regroupe, avec la pose du joueur. Memes points
+     * que renderToBuffer, sans ajustement ; avec corps, les faces dont le dos ne se voit jamais sont laissees quand elles tournent le dos. Seulement si
+     * {@link #aPlat}.
+     *
+     * @param image image de la piece
+     * @param corps le corps du joueur est dessine dessous (faux : invisible, l'interieur des pieces se voit)
+     */
+    void ecrire(BufferBuilder tampon, Os os, int parties, int light, ResourceLocation image, boolean corps) {
+        float[][] p = plat().faces, plans = corps && triees ? plat.plans : null;
+        if (!etudie) {
+            etudie = true;
+            FacesCachees.etudier(plat, image);
+        }
+        int n = 0;
+        for (int i = 0; i < p.length; i++) if ((parties >> i & 1) != 0) n += p[i].length / STRIDE;
+        if (n == 0) return;
+        final long debut = EnvoisGroupes.place(tampon, n);
+        long o = debut;
+        for (int i = 0; i < p.length; i++) {
+            if ((parties >> i & 1) != 0) o = ecrirePartie(o, p[i], plans == null ? null : plans[i], os.poses[i], os.normales[i], os.oeil, i * 3, light);
+        }
+        EnvoisGroupes.ecrits(tampon, (int) ((o - debut) / EnvoisGroupes.OCTETS));
+    }
+
+    private boolean etudie;
+    /** Une face est laissee si la camera est a plus d'un millimetre derriere son plan ; de profil, la carte graphique decide. */
+    private static final float DERRIERE = -1.0E-3F;
+
+    private static long ecrirePartie(long o, float[] f, @Nullable float[] plans, Matrix4f m, Matrix3f nm, float[] oeil, int e, int light) {
+        final float ex = oeil[e], ey = oeil[e + 1], ez = oeil[e + 2];
+        final float m00 = m.m00(), m01 = m.m01(), m02 = m.m02(), m10 = m.m10(), m11 = m.m11(), m12 = m.m12();
+        final float m20 = m.m20(), m21 = m.m21(), m22 = m.m22(), m30 = m.m30(), m31 = m.m31(), m32 = m.m32();
+        final float n00 = nm.m00(), n01 = nm.m01(), n02 = nm.m02(), n10 = nm.m10(), n11 = nm.m11(), n12 = nm.m12(), n20 = nm.m20(), n21 = nm.m21(), n22 = nm.m22();
+        float nx = Float.NaN, ny = 0.0F, nz = 0.0F;
+        int normale = 0;
+        for (int k = 0; k < f.length; k += STRIDE) {
+            if (plans != null && (k & 4 * STRIDE - 1) == 0) {
+                int q = k / STRIDE;   // quatre nombres par face, quatre sommets par face
+                if (plans[q] * ex + plans[q + 1] * ey + plans[q + 2] * ez + plans[q + 3] < DERRIERE) {
+                    k += 3 * STRIDE;
+                    continue;
+                }
+            }
+            float x = f[k + 5], y = f[k + 6], z = f[k + 7];
+            if (x != nx || y != ny || z != nz) {
+                nx = x;
+                ny = y;
+                nz = z;
+                normale = octet(n00 * x + (n10 * y + n20 * z)) | octet(n01 * x + (n11 * y + n21 * z)) << 8 | octet(n02 * x + (n12 * y + n22 * z)) << 16;
+            }
+            x = f[k];
+            y = f[k + 1];
+            z = f[k + 2];
+            MemoryUtil.memPutFloat(o, m00 * x + (m10 * y + (m20 * z + m30)));
+            MemoryUtil.memPutFloat(o + 4, m01 * x + (m11 * y + (m21 * z + m31)));
+            MemoryUtil.memPutFloat(o + 8, m02 * x + (m12 * y + (m22 * z + m32)));
+            MemoryUtil.memPutInt(o + 12, -1);
+            MemoryUtil.memPutFloat(o + 16, f[k + 3]);
+            MemoryUtil.memPutFloat(o + 20, f[k + 4]);
+            MemoryUtil.memPutInt(o + 24, OverlayTexture.NO_OVERLAY);
+            MemoryUtil.memPutInt(o + 28, light);
+            MemoryUtil.memPutInt(o + 32, normale);
+            o += EnvoisGroupes.OCTETS;
+        }
+        return o;
+    }
+
+    /** Comme Minecraft et Embeddium : (int) (borne a +- 1, x 127), un octet. */
+    private static int octet(float c) {
+        return (int) (Math.max(-1.0F, Math.min(1.0F, c)) * 127.0F) & 255;
     }
 
     /** Le modele a des surfaces lumineuses (objectifs de jumelles). */

@@ -33,7 +33,8 @@ import net.minecraftforge.eventbus.api.IEventBus;
  * jusqu'au prochain envoi du serveur ; « ordre » : ciel dessiné avant le terrain et routes lisses après, comme avant le 24/12 (même image, plus de points
  * peints pour rien) ; « interface » : la vignette toujours dessinée et la page vide d'ApricityUI ouverte, comme avant le 24/12 (même image là aussi) ;
  * « contours » : l'image des contours d'entités recopiée à chaque image, même vide (même image) ; « foule » : tenues, corps, noms et ombres envoyés joueur
- * par joueur à la carte graphique, comme avant le 24/12 (même image) ; « tri » : entités dessinées dans le désordre, comme avant (même image).
+ * par joueur à la carte graphique, comme avant le 24/12 (même image) ; « tri » : entités dessinées dans le désordre, comme avant (même image) ; « ecriture » :
+ * armures placées cube par cube, comme avant (même image) ; « dos » : leurs faces cachées envoyées quand même (même image).
  */
 final class Cacher {
     private Cacher() {}
@@ -69,6 +70,8 @@ final class Cacher {
         ordre("fr.heraliz.noyau.client.EnvoisGroupes", "actifs", !noms.contains("foule"));
         ordre("fr.heraliz.armory.client.SetArmorLayer", "seule", !noms.contains("foule"));
         ordre("fr.heraliz.noyau.client.EntitesTriees", "actives", !noms.contains("tri"));
+        ordre("fr.heraliz.armory.client.MeshArmorModel", "directe", !noms.contains("ecriture"));
+        ordre("fr.heraliz.armory.client.MeshArmorModel", "triees", !noms.contains("dos"));
         pageVide(noms.contains("interface"));
     }
 

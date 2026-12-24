@@ -18,11 +18,13 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.client.event.RenderNameTagEvent;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.Event;
+import net.minecraftforge.fml.util.ObfuscationReflectionHelper;
 import top.theillusivec4.curios.api.CuriosApi;
 import top.theillusivec4.curios.api.type.capability.ICurio;
 import top.theillusivec4.curios.api.type.capability.ICuriosItemHandler;
@@ -32,7 +34,8 @@ import top.theillusivec4.curios.common.inventory.CurioStacksHandler;
 /**
  * Étape « foule » (24/12) : {@code {"foule": 60, "rayon": 14}} : autant de joueurs fictifs, habillés et armés au hasard (toujours les mêmes), marchent devant
  * celui qui regarde ; {@code "sans": ["armures", "armes", "noms"]} : sans ces choses ; {@code "complet": true} : tenues entières
- * (huit pièces, une fois sur dix une combinaison) et un sac pour deux joueurs sur trois, au lieu de quatre pièces au hasard ; {@code {"foule": 0}} : ils partent. Seulement dans ce jeu, le serveur n'en sait rien. Pour
+ * (huit pièces, une fois sur dix une combinaison) et un sac pour deux joueurs sur trois, au lieu de quatre pièces au hasard ; {@code "situations": true} : parmi
+ * eux, des ghillies, des lunettes de nuit baissées, un joueur qui luit, un invisible, une pièce enchantée ; {@code {"foule": 0}} : ils partent. Seulement dans ce jeu, le serveur n'en sait rien. Pour
  * savoir ce que coûte une place pleine (soir d'ouverture), avec « mesurer » et « profil_cpu ».
  */
 final class Foule {
@@ -50,7 +53,7 @@ final class Foule {
 
     private Foule() {}
 
-    static void poser(Minecraft mc, int nombre, double rayon, List<String> sans, boolean complet) {
+    static void poser(Minecraft mc, int nombre, double rayon, List<String> sans, boolean complet, boolean situations) {
         sansNoms = sans.contains("noms");
         for (Passant p : PASSANTS) mc.level.removeEntity(p.joueur.getId(), Entity.RemovalReason.DISCARDED);
         PASSANTS.clear();
@@ -79,7 +82,7 @@ final class Foule {
             p.distance = 1 + (rayon * 0.5 - 1) * Math.sqrt(h.nextDouble());
             p.pas = (h.nextBoolean() ? 0.11 : -0.11) / p.distance;
             if (complet) {
-                if (!sans.contains("armures")) habiller(p.joueur, i, h);
+                if (!sans.contains("armures")) habiller(p.joueur, i, h, situations);
             } else for (Map.Entry<EquipmentSlot, List<Item>> e : armures.entrySet()) {
                 ItemStack s = new ItemStack(e.getValue().get(h.nextInt(e.getValue().size())));
                 // le tirage se fait toujours : les mêmes tenues, que les armures soient montrées ou non
@@ -106,7 +109,7 @@ final class Foule {
     private static final String[][] CURIOS = {{"face", "mask"}, {"vest", "belt"}, {"hands", "hands"}, {"knees", "knees"}};
 
     /** Une tenue entière six fois sur dix, des pièces de tenues différentes trois fois, une combinaison une fois. */
-    private static void habiller(RemotePlayer j, int i, Random h) {
+    private static void habiller(RemotePlayer j, int i, Random h, boolean situations) {
         ICuriosItemHandler curios = CuriosApi.getCuriosInventory(j).resolve().orElse(null);
         Map<String, ICurioStacksHandler> cases = new LinkedHashMap<>();
         int sorte = i % 10;
@@ -120,8 +123,31 @@ final class Foule {
             j.setItemSlot(EquipmentSlot.FEET, piece((sorte < 6 ? tenue : TENUES[h.nextInt(TENUES.length)]) + "_feet"));
             for (String[] c : CURIOS) ranger(cases, curios, c[1], piece((sorte < 6 ? tenue : TENUES[h.nextInt(TENUES.length)]) + "_" + c[0]));
         }
+        if (situations) switch (i % 15) {
+            case 1 -> j.getItemBySlot(EquipmentSlot.CHEST).enchant(Enchantments.UNBREAKING, 1);
+            case 3 -> ranger(cases, curios, "body", piece("ghillie_full_forest"));
+            case 6 -> ranger(cases, curios, "body", piece("ghillie_leafy_snow"));
+            case 8, 9 -> {
+                ItemStack casque = piece("nocturne_effraie_head");
+                casque.getOrCreateTag().putBoolean("NvgDown", true);
+                j.setItemSlot(EquipmentSlot.HEAD, casque);
+            }
+            case 12 -> luire(j);
+            case 14 -> j.setInvisible(true);
+            default -> {
+            }
+        }
         if (i % 3 != 1) ranger(cases, curios, "back", new ItemStack(BuiltInRegistries.ITEM.get(new ResourceLocation("backpacked", "backpack"))));
         if (curios != null) curios.setCurios(cases);
+    }
+
+    /** L'effet de lueur, sans serveur : le drapeau que Minecraft lit pour dessiner le contour. */
+    private static void luire(RemotePlayer j) {
+        try {
+            ObfuscationReflectionHelper.findMethod(Entity.class, "m_20115_", int.class, boolean.class).invoke(j, 6, true);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("lueur", e);
+        }
     }
 
     private static ItemStack piece(String nom) {
