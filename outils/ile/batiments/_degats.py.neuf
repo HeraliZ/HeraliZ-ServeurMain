@@ -639,7 +639,7 @@ _BOIS = ("plank", "wood", "_log", "parquet", "lambris", "moquette", "wool", "bar
 SUIE, SUIE_CLAIRE, VOILE = "smooth_red_sandstone", "polished_deepslate", "light_gray_concrete"      # noir de fumée, gris de fumée, voile gris (sur les murs clairs seulement)
 CHARBON, ROUSSI = "acacia_planks", "dark_oak_planks"                                                   # bois brûlé, bois roussi
 _FIXE = ("ladder", "echelle", "trapdoor", "portillon", "gate", "garde_corps", "escalier", "rampe", "ascenseur")
-PALIERS = (0.46, 0.76, 1.0)                                                                            # noir, gris, voile : part du rayon
+PALIERS = (0.50, 0.80, 1.05)                                                                           # noir, gris, voile : part du rayon
 
 
 def _foyers(v, A, y0, y1):
@@ -728,7 +728,7 @@ def incendie(v, x0, y0, z0, x1, y1, z1, force=0.6, suie=True, meubles=True):
     U, N = np.full(I.shape, np.inf), _lisse(v, I.shape, 3.4)
     air = {}
     for sol, haut, fz, fx, d, surface in foyers:
-        R = max(3.2, math.sqrt(min(1.0, force + 0.22) * surface / math.pi))
+        R = max(3.6, 1.22 * math.sqrt(min(1.0, force + 0.3) * surface / math.pi))
         air[sol] = (haut, d, R)
         for z, x in np.argwhere(np.isfinite(d)):
             top = sol + 1
@@ -743,13 +743,14 @@ def incendie(v, x0, y0, z0, x1, y1, z1, force=0.6, suie=True, meubles=True):
             if top < H and dur[top, z, x]:
                 U[top, z, x] = min(U[top, z, x], d[z, x] / (R * 1.04))
             if dur[sol, z, x]:
-                U[sol, z, x] = min(U[sol, z, x], (d[z, x] + 0.3) / max(2.6, 0.46 * R))
+                U[sol, z, x] = min(U[sol, z, x], (d[z, x] + 0.3) / max(3.0, 0.52 * R))
     U = U + 0.10 * N
     dehors = np.zeros(I.shape, bool)
     for y, z, x in np.argwhere(dur & np.isfinite(U)):
         X, Y, Z = x + ox, y + oy, z + oz
-        dehors[y, z, x] = any(_dehors(v, X + dx, Y, Z + dz) for dx, dz in VEC.values())
-    U[dehors | ~dedans] = np.inf                                       # un mur de façade d'une seule épaisseur : il ne noircit qu'autour de ses fenêtres
+        dehors[y, z, x] = _dehors(v, X, Y + 1, Z) or any(_dehors(v, X + dx, Y, Z + dz) for dx, dz in VEC.values())
+    U[dehors] += 0.32                                                  # un mur ou un toit d'une seule épaisseur se voit aussi de dehors : gris seulement, le noir est au-dessus des fenêtres
+    U[~dedans] = np.inf
     # ---- fenêtres : entières ou éclatées, et leurs traînées dehors
     fen, vues = [], np.zeros(I.shape, bool)
     for y, z, x in np.argwhere(vitre & dedans):

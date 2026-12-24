@@ -20,21 +20,16 @@ def _l(x, z):
     return round(-1053.0 - z, 1), round(1184.0 + x, 1)
 
 
-def _v(nom, x, y, z, lacet, tangage):
-    a, c = _l(x, z)
-    return [nom, a, y, c, (lacet + 90) % 360, tangage]
-
-
 VUES = [
-    _v("chateau_arrivee", 31.5, "+1.7", 87.5, 180, -7),                   # le front d'entrée, depuis l'esplanade
-    _v("chateau_cour", 32.5, 132.7, 52.0, 184, -9),                       # la cour, le chêne et le donjon
-    _v("chateau_donjon", 43.5, 132.7, 31.5, 156, -24),                    # l'angle éventré
-    _v("chateau_chartrier", 37.4, 144.7, 7.6, 50, 8),                     # archives au deuxième étage du donjon
-    _v("chateau_logis", 53.5, 132.7, 44.6, 172, -4),                      # le camp de survivants sous la charpente
-    _v("chateau_chapelle", 12.5, 132.7, 41.4, 180, -6),
-    _v("chateau_rempart", 17.5, 139.7, 57.6, 205, 6),                     # depuis le chemin de ronde sud
-    _v("chateau_guet", 10.0, 144.7, 53.4, 40, 2),
-    _v("chateau_cachots", 41.2, 121.7, 11.6, 225, 2),
+    ["chateau_arrivee", -1140.5, "+1.7", 1215.5, 270, -7],                   # le front d'entrée, depuis l'esplanade
+    ["chateau_cour", -1105.0, 132.7, 1216.5, 274, -9],                       # la cour, le chêne et le donjon
+    ["chateau_donjon", -1084.5, 132.7, 1227.5, 246, -24],                    # l'angle éventré
+    ["chateau_chartrier", -1060.6, 144.7, 1221.4, 140, 8],                     # archives au deuxième étage du donjon
+    ["chateau_logis", -1097.6, 132.7, 1237.5, 262, -4],                      # le camp de survivants sous la charpente
+    ["chateau_chapelle", -1094.4, 132.7, 1196.5, 270, -6],
+    ["chateau_rempart", -1110.6, 139.7, 1201.5, 295, 6],                     # depuis le chemin de ronde sud
+    ["chateau_guet", -1106.4, 144.7, 1194.0, 130, 2],
+    ["chateau_cachots", -1064.6, 121.7, 1225.2, 315, 2],
     ["chateau_passage", -1011.0, "+1.7", 1218.0, 92, 4],                  # la bouche du passage secret, au pied de la falaise
 ]
 
