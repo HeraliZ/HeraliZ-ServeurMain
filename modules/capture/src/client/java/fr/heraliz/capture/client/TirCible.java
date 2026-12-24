@@ -49,6 +49,8 @@ final class TirCible {
     private final double de, a, hauteur;
     private final int voulus;
     private final double[] decalages;
+    /** {@code "clics": true} : un clic par balle (pistolet, fusil à verrou) au lieu du bouton tenu. */
+    private final boolean clics;
     private final KeyMapping tir, visee;
     private int phase = -1, tirs, touches, tetes, attente = 30, ticks, ticksPhase;
     private int totalTirs, totalTouches;
@@ -71,6 +73,7 @@ final class TirCible {
         if (o.has("decalages")) for (JsonElement el : o.getAsJsonArray("decalages")) l.add(el.getAsDouble());
         if (l.isEmpty()) l.add(0.0);
         decalages = l.stream().mapToDouble(Double::doubleValue).toArray();
+        clics = o.has("clics");
         tir = reglage(mc, TIR);
         visee = reglage(mc, VISEE);
     }
@@ -163,7 +166,9 @@ final class TirCible {
         }
         ticksPhase++;
         if (tirs < voulus && ticksPhase < 400) {
-            tir.setDown(droit);
+            if (!clics) tir.setDown(droit);
+            else if (ticksPhase % 7 == 0 && droit) Script.entree(mc, tir.getKey(), 1);
+            else if (ticksPhase % 7 == 2) Script.entree(mc, tir.getKey(), 0);
             if (image != null && !captureFaite && tirs >= 3) {
                 captureFaite = true;
                 Screenshot.grab(mc.gameDirectory, image + ".png", mc.getMainRenderTarget(), m -> { });

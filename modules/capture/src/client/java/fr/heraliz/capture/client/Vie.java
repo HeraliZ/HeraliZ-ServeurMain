@@ -17,6 +17,7 @@ import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -52,13 +53,27 @@ final class Vie {
             b.append(b.length() > 0 ? ", " : "").append(e.getEffect().getDisplayName().getString()).append(' ').append(e.getAmplifier() + 1);
         }
         BlockPos p = mc.player.blockPosition();
-        journal.accept(String.format(Locale.ROOT, "etat %s : vie %.1f/%.1f, faim %d, armure %d, combat %d s, monde %s en %d %d %d, effets [%s]", nom,
+        journal.accept(String.format(Locale.ROOT, "etat %s : vie %.1f/%.1f, faim %d, armure %d, combat %d s, monde %s en %d %d %d, %s, effets [%s]", nom,
             mc.player.getHealth(), mc.player.getMaxHealth(), mc.player.getFoodData().getFoodLevel(), mc.player.getArmorValue(), combat(),
-            mc.level.dimension().location(), p.getX(), p.getY(), p.getZ(), b));
+            mc.level.dimension().location(), p.getX(), p.getY(), p.getZ(), lumiere(mc), b));
         Inventory inv = mc.player.getInventory();
         List<ItemStack> l = new ArrayList<>();
         for (int i = 0; i < inv.getContainerSize(); i++) l.add(inv.getItem(i));
         journal.accept("etat " + nom + " sur lui : " + objets(l));
+    }
+
+    /** Lumière à la tête du joueur, et les lampes à 7 blocs dont la lumière n'est pas arrivée jusqu'au jeu (pièce noire, lampe pourtant allumée). */
+    private static String lumiere(Minecraft mc) {
+        BlockPos t = BlockPos.containing(mc.player.getEyePosition());
+        int lampes = 0, eteintes = 0;
+        for (BlockPos p : BlockPos.betweenClosed(t.offset(-7, -4, -7), t.offset(7, 5, 7))) {
+            int e = mc.level.getBlockState(p).getLightEmission(mc.level, p);
+            if (e < 8) continue;
+            lampes++;
+            if (mc.level.getBrightness(LightLayer.BLOCK, p) < e) eteintes++;
+        }
+        return "lumière " + mc.level.getBrightness(LightLayer.BLOCK, t) + " (ciel " + mc.level.getBrightness(LightLayer.SKY, t) + "), " + lampes + " lampes dont " + eteintes
+            + " sans lumière";
     }
 
     private static long combat() {
@@ -227,6 +242,17 @@ final class Vie {
         }
         MARQUES.put(nom, new double[]{x / l.size(), haut + 1, z / l.size()});
         journal.accept(String.format(Locale.ROOT, "marquer %s : %d blocs, milieu %.2f %d %.2f", nom, l.size(), x / l.size(), haut + 1, z / l.size()));
+    }
+
+    /** {@code {"viser_marque": "f1", "ecart": [1.3, 0, 0.5]}} : regarde ce point, compté depuis la marque. */
+    static void viserMarque(Minecraft mc, JsonObject o, Consumer<String> journal) {
+        double[] m = MARQUES.get(o.get("viser_marque").getAsString());
+        if (m == null) {
+            journal.accept("viser_marque " + o.get("viser_marque").getAsString() + " : pas de marque");
+            return;
+        }
+        JsonArray e = o.getAsJsonArray("ecart");
+        regarder(mc, new Vec3(m[0] + e.get(0).getAsDouble(), m[1] + e.get(1).getAsDouble(), m[2] + e.get(2).getAsDouble()));
     }
 
     static void allerMarque(Minecraft mc, JsonObject o, Consumer<String> journal) {

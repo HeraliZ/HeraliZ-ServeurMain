@@ -18,8 +18,7 @@ et refuse tout zombie, même posé par /summon) ; {"taille": "640x360"} fenêtre
 {"reglages": {"heralisz_tactical-server.toml": {"places_vues": "false"}}} valeurs changées dans defaultconfigs/ ou config/ de
 CE serveur d'essai (comparer avant / après) ; {"carte": "carte-ile"} nouvelle carte (Release choisie par jeu_essai.yml) ;
 {"lot": "ile_24dec"} serveur/commandes/<lot>.txt joué dans la console avant l'arrivée du joueur, comme le jour de la bascule (protection de la carte,
-salles à carte, extractions, arrivées, territoires, zones de zombies) ; {"spawn": true} dalle avec les vrais PNJ, la borne et les caisses au point de réveil
-du monde du spawn (outils/capture/spawn_essai.txt) : le joueur arrive avec la cinématique et revient là à sa mort, comme en ligne ; {"monde": "plat", "carte_locale":
+salles à carte, extractions, arrivées, territoires, zones de zombies) ; {"monde": "plat", "carte_locale":
 "outils/capture/parcelles/foret.zip"} petit monde d'essai du dépôt, monde plat autour ; {"comme": "ci_tirs.json"} étapes et réglages repris d'un autre script ;
 {"textures": ["A_feuillages"]} et {"textures_bases": "maquettes/.../assets"} textures proposées, mises dans la copie d'essai du
 mod (vues avant / après) ; {"modeles": "maquettes/.../assets"} (ou une liste) pareil pour plusieurs mods, un sous-dossier par mod ;
@@ -565,8 +564,6 @@ def jouer(a):
         for c in a.avant.split(";"):
             if c.strip():
                 s.commande(c.strip())
-        if options.get("spawn"):
-            jouer_lot(s, RACINE / "outils" / "capture" / "spawn_essai.txt")
         if options.get("lot"):
             jouer_lot(s, RACINE / "serveur" / "commandes" / (Path(options["lot"]).stem + ".txt"))
         return True

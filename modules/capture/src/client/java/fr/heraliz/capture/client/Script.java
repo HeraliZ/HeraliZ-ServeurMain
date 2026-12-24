@@ -419,6 +419,8 @@ public final class Script {
             Vie.releve(mc, o, l -> journal(mc, l));
         } else if (o.has("marquer")) {
             Vie.marquer(mc, o, l -> journal(mc, l));
+        } else if (o.has("viser_marque")) {
+            Vie.viserMarque(mc, o, l -> journal(mc, l));
         } else if (o.has("aller_marque")) {
             Vie.allerMarque(mc, o, l -> journal(mc, l));
         } else if (o.has("repondre")) {
@@ -477,7 +479,7 @@ public final class Script {
     }
 
     /** {@code action} de GLFW : 1 enfoncé, 0 relâché. */
-    private static void entree(Minecraft mc, InputConstants.Key k, int action) {
+    static void entree(Minecraft mc, InputConstants.Key k, int action) {
         long fenetre = mc.getWindow().getWindow();
         if (k.getType() != InputConstants.Type.MOUSE) {
             mc.keyboardHandler.keyPress(fenetre, k.getValue(), 0, action, 0);

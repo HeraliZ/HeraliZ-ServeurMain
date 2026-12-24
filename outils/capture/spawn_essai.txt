@@ -1,7 +1,7 @@
-# Spawn d'essai (24/12), option « spawn » d'un script du vrai jeu (outils/jeu_essai.py) : la vraie place du spawn n'est que sur le Ptero (jamais dans le
-# dépôt). Ici, une dalle au vrai point de réveil du monde du spawn (heralisz:spawn, -61 265 2), les vrais PNJ, la vraie borne, les vraies caisses et machines :
-# un joueur neuf y arrive avec la cinématique, y revient à sa mort et après une extraction, comme en ligne. Une commande de console par ligne.
-execute in heralisz:spawn run forceload add -96 -32 -20 40
+# Spawn d'essai (24/12), posé par les scripts de outils/capture/parcours.py : la vraie place du spawn n'est que sur le Ptero (jamais dans le dépôt).
+# Ici, une dalle au vrai point de réveil du monde du spawn (heralisz:spawn, -61 265 2), les vrais PNJ, la vraie borne, les vraies caisses et machines :
+# un joueur neuf y arrive avec la cinématique, y revient à sa mort et après une extraction, comme en ligne. Une commande de console par ligne ; le
+# joueur est déjà là-haut, en spectateur (sinon rien n'est chargé).
 execute in heralisz:spawn run fill -90 264 -16 -32 264 28 minecraft:smooth_stone
 execute in heralisz:spawn run fill -90 264 -17 -32 268 -17 minecraft:stone_bricks
 execute in heralisz:spawn run fill -90 264 29 -32 268 29 minecraft:stone_bricks
@@ -31,5 +31,6 @@ execute in heralisz:spawn run summon heraliz_quetes:pnj -54.5 265 20.5 {PnjId:"c
 execute in heralisz:spawn run summon heraliz_quetes:pnj -48.5 265 20.5 {PnjId:"contremaitre",PersistenceRequired:1b,Rotation:[180f,0f]}
 execute in heralisz:spawn run summon heraliz_quetes:pnj -42.5 265 20.5 {PnjId:"passeur",PersistenceRequired:1b,Rotation:[180f,0f]}
 execute in heralisz:spawn run summon heraliz_quetes:pnj -36.5 265 20.5 {PnjId:"recycleur",PersistenceRequired:1b,Rotation:[180f,0f]}
+# le jeu ne croit au spawn que si son fichier de région existe
 save-all flush
 cinematique info
