@@ -166,8 +166,11 @@ public class VoiceSettingsScreen extends Screen {
             default -> "caracrea.voice.output.off";
         }), () -> Ui.TEXT));
         sound.add(new Toggle("occlusion", c.occlusion::get, v -> set(c.occlusion, v)));
-        sound.add(new Segments("buffer", () -> new String[]{text("caracrea.voice.buffer.auto"), "40 ms", "60 ms", "80 ms", "120 ms", "200 ms"},
-                () -> indexOf(BUFFERS, c.jitterBufferMs.get()), i -> set(c.jitterBufferMs, BUFFERS[i])));
+        String[] buffers = new String[BUFFERS.length];
+        for (int i = 0; i < buffers.length; i++) {
+            buffers[i] = BUFFERS[i] == 0 ? text("caracrea.voice.buffer.auto") : text("caracrea.voice.unite.ms", BUFFERS[i]);
+        }
+        sound.add(new Segments("buffer", () -> buffers, () -> indexOf(BUFFERS, c.jitterBufferMs.get()), i -> set(c.jitterBufferMs, BUFFERS[i])));
         sound.add(new Action("test_sound", "caracrea.voice.test_sound.play", VoiceClient::testSound, VoiceClient::active));
         tabs.add(sound);
 

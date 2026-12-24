@@ -13,7 +13,6 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import org.lwjgl.glfw.GLFW;
@@ -218,6 +217,10 @@ public class VoiceGroupsScreen extends Screen {
             form(g, mouseX, mouseY);
         }
         super.render(g, mouseX, mouseY, partialTick);
+        if (create.visible && !create.active && VoiceUi.inside(mouseX, mouseY, create.getX(), create.getY(), create.getWidth(), create.getHeight())) {
+            // le bouton gris dit ce qui manque
+            Ui.tooltip(g, font, List.of(Ui.tr(Ui.SMALL, "caracrea.voice.groups.create.need_name")), mouseX, mouseY, SELECT);
+        }
     }
 
     private static final float SPACING = 0.8F;
@@ -234,7 +237,7 @@ public class VoiceGroupsScreen extends Screen {
         if (group.locked()) {
             Pictos.dessiner(g, "CADENAS", x + 9 + width(font, title, BOLD_9) + 4, y + 4, 9, a(Ui.AMBRE, 255));
         }
-        info(g, typeName(group.type()), members(group.id()).size(), TEXT, x + 9, y + 20);
+        info(g, typeName(group.type()), members(group.id()).size(), x + 9, y + 20);
         if (asking) {
             code.setX(x + 8);
             code.setY(y + 28);
@@ -245,11 +248,11 @@ public class VoiceGroupsScreen extends Screen {
     }
 
     /** Kind of a group, and how many players it has. */
-    private void info(GuiGraphics g, String kind, int players, ResourceLocation f, float x, float cy) {
-        text(g, font, kind, f, x, cy, a(OPTION, 255), LEFT);
-        float px = x + width(font, kind, f) + 8;
+    private void info(GuiGraphics g, String kind, int players, float x, float cy) {
+        text(g, font, kind, TEXT_9, x, cy, a(OPTION, 255), LEFT);
+        float px = x + width(font, kind, TEXT_9) + 8;
         Pictos.dessiner(g, "MEMBRES", px, cy - 5, 10, a(MUTED, 255));
-        text(g, font, String.valueOf(players), f, px + 13, cy, a(OPTION, 255), LEFT);
+        text(g, font, String.valueOf(players), TEXT_9, px + 13, cy, a(OPTION, 255), LEFT);
     }
 
     /** Form of a new group; the fields and the button are widgets. */
@@ -283,9 +286,9 @@ public class VoiceGroupsScreen extends Screen {
 
     /** What a kind of group does, on two lines at most. */
     private void hint(GuiGraphics g, int kind, float y) {
-        List<FormattedCharSequence> lines = font.split(Ui.tr(TEXT, "caracrea.voice.group.type." + TYPES[kind] + ".hint"), RIGHT_W);
+        List<FormattedCharSequence> lines = font.split(Ui.tr(TEXT_9, "caracrea.voice.group.type." + TYPES[kind] + ".hint"), RIGHT_W);
         for (int i = 0; i < Math.min(2, lines.size()); i++) {
-            g.drawString(font, lines.get(i), rightX, Math.round(y + i * 9), a(MUTED, 255), false);
+            g.drawString(font, lines.get(i), rightX, Math.round(y + i * 10), a(MUTED, 255), false);
         }
     }
 
@@ -301,7 +304,7 @@ public class VoiceGroupsScreen extends Screen {
         if (group.locked()) {
             Pictos.dessiner(g, "CADENAS", rightX + width(font, title, NAME) + 5, y + 14, 11, a(Ui.AMBRE, 255));
         }
-        info(g, typeName(group.type()), players, TEXT_9, rightX, y + 34);
+        info(g, typeName(group.type()), players, rightX, y + 34);
         hint(g, Mth.clamp(group.type(), 0, 2), y + 43);
     }
 
