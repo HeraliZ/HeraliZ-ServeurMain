@@ -473,7 +473,7 @@ def sous_sol_coffres(v, alea):
     v.vide(15, -6, 19, 16, -4, 21)
     porte_a_carte(v, 15, -6, 20, "qe_containment_door", "west")
     # murs de petits coffres, par travées entre des piliers ; deux îlots de coffres dos à dos font trois allées
-    COFFRES = "chiseled_stone_bricks"
+    COFFRES = "d:carlingue_grise"                                    # quatre petites portes d'acier par bloc
     for i in range(15):
         if i % 5 != 4:
             v.boite(17 + i, -6, 12, 17 + i, -4, 12, COFFRES); v.boite(17 + i, -6, 28, 17 + i, -4, 28, COFFRES); v.boite(32, -6, 13 + i, 32, -4, 13 + i, COFFRES)

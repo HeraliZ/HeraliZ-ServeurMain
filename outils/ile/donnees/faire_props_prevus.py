@@ -337,6 +337,12 @@ toboggan_evacuation|2x3x5|toboggan gonflable jaune ; face = le bas ; le haut est
 p("interieur", 9, """
 masques_oxygene|1x1x1|masques à oxygène jaunes pendus au plafond, tuyaux emmêlés ; le haut de la case touche le plafond
 """)
+# vague 10 (24/12, 12 h 15) : voilier échoué des plages (à poser avec _grands.poser_grand, nom voilier_echoue : 5 x 4 x 10)
+p("exterieur", 10, """
+voilier_echoue_avant|5x4x3|voilier couché sur le flanc : proue ; le pont regarde à droite de qui le voit de face
+voilier_echoue_milieu|5x4x4|rouf, quille, moignon de mât, mât tombé
+voilier_echoue_arriere|5x4x3|cockpit, safran
+""")
 json.dump(L, open(Path(__file__).with_name("props_prevus.json"), "w"), ensure_ascii=False, indent=0)
 from collections import Counter
 print(len(L), Counter((v["qui"], v["vague"]) for v in L.values()))

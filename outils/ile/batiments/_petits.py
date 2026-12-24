@@ -27,6 +27,12 @@ FEUILLE = "[persistent=true]"
 ECORCE = {"oak": "mud_brick_wall", "spruce": "andesite_wall", "birch": "diorite_wall", "dark_oak": "andesite_wall", "moussu": "mossy_cobblestone_wall"}
 
 
+def dessine_grand(nom):
+    """Le grand objet (plusieurs morceaux, _grands.py) est-il entièrement dessiné ?"""
+    from _grands import GRANDS
+    return nom in GRANDS and all(dessine(o[0].split(":")[-1]) for o in GRANDS[nom]["objets"])
+
+
 def st(m, f, h="bottom"):
     return "%s[facing=%s,half=%s]" % (m, f, h)
 

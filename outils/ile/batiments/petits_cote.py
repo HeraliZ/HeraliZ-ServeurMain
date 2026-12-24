@@ -124,31 +124,32 @@ def petit_poste_secours(v, alea, o):
     galets(v, 3)
 
 
-@batiment("petit_conteneur_mer", "petit", (20, 9, 13), niveau=3, zones=P_, cave=3, note="conteneur rejeté par la mer, à demi enseveli, portes forcées")
+@batiment("petit_conteneur_mer", "petit", (20, 9, 13), niveau=3, zones=P_, cave=3, note="conteneur rejeté par la mer, à demi enseveli sous la dune, portes forcées")
 def petit_conteneur_mer(v, alea, o):
     v.notes["rivage"] = 1
     c = choix(v, o, "coul", ["bleu", "rouge", "gris", "vert"])
     p, d = "d:conteneur_paroi_" + c, "d:conteneur_porte_" + c
-    n = champ(v, ech=4)
-    h = np.zeros((v.p, v.l))                                               # sable poussé contre la tôle
+    v.boite(4, 0, 4, 16, 4, 7, p); v.vide(5, 1, 5, 16, 3, 6); v.boite(4, 0, 5, 16, 0, 6, "spruce_planks")                      # treize blocs de long, posé à plat, un peu enfoncé
+    v.boite(17, 0, 4, 18, 4, 4, d); v.boite(15, 0, 8, 16, 4, 8, d)         # un battant ouvert dans le prolongement, l'autre rabattu contre le flanc
+    v.boite(17, 0, 5, 17, 0, 6, "d:sable_tasse")
+    n = champ(v, ech=4); h = np.zeros((v.p, v.l))                          # la dune couvre le fond et le flanc nord, puis retombe vers les portes
     for z in range(v.p):
         for x in range(v.l):
-            e = math.hypot(max(3 - x, 0, x - 14) * .9, max(4 - z, 0, z - 7))
-            h[z, x] = max(0, (2.9 if z < 5 else 1.7) * max(0, 1 - e / 3.4) - max(0, x - 9) * .16 + n[z, x] * .35 * (e < 3.4))
-    dune(v, h, garde=lambda x, z: 4 <= z <= 7 and 3 <= x <= 15 or x > 15)
-    for a, b, y in ((3, 6, 1), (7, 11, 0), (12, 15, -1)):                  # treize de long, trois tronçons qui piquent vers la mer
-        v.boite(a, y, 4, b, y + 4, 7, p); v.vide(a, y + 1, 5, b, y + 3, 6)
-        v.boite(a, y, 5, b, y, 6, "spruce_planks" if y >= 0 else "sand")
-    v.boite(3, 1, 4, 3, 5, 7, p)
-    v.boite(16, -1, 4, 16, 2, 4, d); v.boite(16, -1, 5, 18, -1, 6, "sand"); v.vide(16, 0, 5, 18, 2, 6)
-    for x, k in ((17, 3), (18, 6)):
-        v.pose(x, 0, 5, "d:couche_sable[niveau=%d]" % k); v.pose(x, 0, 6, "d:couche_sable[niveau=%d]" % k)
-    v.pose(17, 1, 9, sl("polished_deepslate_slab")); v.pose(18, 1, 9, sl("polished_deepslate_slab"))
+            e = math.hypot(max(4 - x, 0), max(4 - z, 0, (z - 7) * 1.5))
+            h[z, x] = max(0, min(4.4, 4.9 - max(0, x - 5) * (.36 if z < 6 else .5)) - e * 1.12 + n[z, x] * .4)
+    h[:, 17:] = np.minimum(h[:, 17:], .6); h[0], h[-1], h[:, 0] = np.minimum(h[0], .9), 0, np.minimum(h[:, 0], .7)
+    dune(v, h, garde=lambda x, z: 4 <= z <= 7 and 4 <= x <= 18 or z == 8 and x > 13)
+    for x in range(4, 9):                                                  # un peu de sable sur le toit, soufflé par le vent
+        for z in range(4, 8):
+            k = 7 - x - (z - 4) * .8 + n[z, x] * 2
+            if k > .4:
+                v.pose(x, 5, z, "d:couche_sable[niveau=%d]" % int(np.clip(k * 1.6, 1, 7)))
+    v.pose(17, 1, 10, sl("polished_deepslate_slab")); v.pose(18, 1, 10, sl("polished_deepslate_slab"))
     v.entree(19, 6, "east")
-    v.conteneur(8, 1, 5, "t1_cartons_ecrases", "south"); v.conteneur(11, 1, 6, "t2_cartons_eventres", "north"); v.pose(10, 1, 5, "orange_wool"); v.pose(5, 2, 5, "orange_wool"); v.pose(4, 2, 6, "orange_wool")
-    surprise(v, o, [(4, 2, 5, "t4_caisse_munitions_bois", "east"), (4, 2, 5, "t5_caisse_munitions_lourdes", "east"), (4, 2, 5, "t4_cantine_ouverte", "east")], 1, .85)
-    v.conteneur(13, 1, 10, "t1_cagettes_marche", "south"); v.conteneur(3, 1, 11, "t2_tonneau", "south"); v.pose(8, 1, 11, sl("spruce_slab")); v.pose(9, 1, 10, sl("spruce_slab")); v.meuble(16, 1, 1, "bouee_cardinale", "south")
-    galets(v, 2, (0, 9, 14, 12))
+    v.conteneur(9, 1, 5, "t1_cartons_ecrases", "south"); v.conteneur(12, 1, 6, "t2_cartons_eventres", "north"); v.pose(11, 1, 5, "orange_wool"); v.pose(7, 1, 5, "orange_wool"); v.pose(6, 1, 6, "orange_wool"); v.pose(7, 1, 6, "d:jonchee")
+    surprise(v, o, [(5, 1, 5, "t4_caisse_munitions_bois", "east"), (5, 1, 5, "t5_caisse_munitions_lourdes", "east"), (5, 1, 5, "t4_cantine_ouverte", "east")], 1, .85)
+    v.conteneur(13, 1, 10, "t1_cagettes_marche", "south"); v.conteneur(7, 1, 11, "t2_tonneau", "south"); v.pose(10, 1, 11, sl("spruce_slab")); v.pose(11, 1, 10, sl("spruce_slab")); v.meuble(18, 1, 1, "bouee_cardinale", "south")
+    galets(v, 2, (8, 9, 19, 12))
 
 
 @batiment("petit_naufrage", "petit", (21, 7, 20), niveau=2, zones=P_, cave=2, note="campement d'un naufragé : abri de palmes, feu, radeau, SOS de pierres sur le sable")
@@ -184,10 +185,33 @@ def petit_naufrage(v, alea, o):
     v.conteneur(12, 1, 11, "t2_caisse_peche", "south"); v.entree(10, 19); v.pose(1, 1, 9, "d:rocher[taille=grand]"); galets(v, 2, (1, 8, 19, 9))
 
 
+def _voilier_echoue(v, alea, o):
+    """Voilier de plaisance couché sur le flanc, pont vers la mer ; l'équipage a campé contre la coque, puis il est parti."""
+    from _grands import poser_grand
+    poser_grand(v, 7, 1, 3, "voilier_echoue", "west")
+    n = champ(v, ech=4); h = np.zeros((v.p, v.l))                          # le sable s'est amassé au pied de la coque
+    for z in range(v.p):
+        for x in range(v.l):
+            q = math.hypot(max(7 - x, 0, x - 16) * .8, max(3 - z, 0, z - 7) * (1.0 if z < 5 else 1.7))
+            h[z, x] = max(0, .85 - q * .42 + n[z, x] * .35) if q > 0 else 0
+    dune(v, h, garde=lambda x, z: v.lire(x, 1, z) != 0 or z >= 9)
+    if chance(v, o, part=.75):
+        q = choix(v, o, "tresor", ["t4_sac_marin", "t3_caisse_douane", "t5_caisse_fusees"])
+        if v.conteneur(14, 1, 9, q, "south"):
+            v.notes["surprise"] = [{"p": [14, 1, 9], "nom": q}]
+    v.conteneur(8, 1, 10, "t2_malle", "south"); v.conteneur(11, 1, 10, "nourriture1_loot_nourriture_10", "south")
+    feu(v, 10, 13, sol="sand"); v.pose(8, 1, 13, "d:chaise_bois_renversee[facing=east]"); v.pose(12, 1, 13, "brown_carpet"); v.pose(12, 1, 12, "brown_carpet")
+    v.conteneur(21, 1, 10, "t1_jerricans", "south"); v.conteneur(4, 1, 12, "t2_caisse_peche", "south"); v.pose(3, 1, 10, "d:rocher[taille=moyen]"); v.pose(19, 1, 12, "d:rocher[taille=petit]")
+    v.meuble(21, 1, 4, "bouee_cardinale", "south") if chance(v, None, "", .4) else None
+    v.entree(11, 14); galets(v, 2, (1, 10, 23, 14))
+
+
 @batiment("petit_epave_voilier", "petit", (25, 12, 15), niveau=2, zones=P_, cave=4, note="voilier de bois jeté à la côte : étrave en l'air, flanc crevé, mât brisé et voile sur le sable")
 def petit_epave_voilier(v, alea, o):
     v.notes["rivage"] = 1
-    c = choix(v, o, "coque", ["mangrove", "dark_oak", "spruce"])
+    if dessine_grand("voilier_echoue"):
+        return _voilier_echoue(v, alea, o)
+    c = choix(v, o, "coque", ["dark_oak", "dark_oak", "spruce"])
     pl, cz = c + "_planks", 6
     W = [1.6, 2.0, 2.3, 2.5, 2.6, 2.6, 2.6, 2.6, 2.5, 2.4, 2.2, 2.0, 1.7, 1.4, 1.0, .7, .3]
     F_ = [.35, .72, .95, 1.0]
@@ -227,8 +251,8 @@ def petit_epave_voilier(v, alea, o):
         v.pose(3 + u, 3, cz, "air") if u == 4 else None
     v.pose(7, 2, cz, st("birch_stairs", "west")); v.pose(8, 1, cz, st("birch_stairs", "west")); v.vide(8, 2, cz, 8, 3, cz); v.pose(9, 3, cz, "air")
     # mât brisé : un moignon debout, le reste sur le sable avec sa voile
-    v.boite(12, 6, cz, 12, 9, cz, "stripped_spruce_log"); v.pose(13, 10, cz, "stripped_spruce_log[axis=x]") if v.dedans(13, 10, cz) else None
-    v.boite(9, 1, 12, 20, 1, 12, "stripped_spruce_log[axis=x]"); v.boite(12, 1, 11, 12, 1, 14, "stripped_spruce_log[axis=z]")
+    v.boite(12, 6, cz, 12, 8, cz, "stripped_spruce_log"); v.boite(12, 9, cz, 12, 10, cz, "spruce_fence")
+    v.boite(9, 1, 12, 20, 1, 12, "stripped_spruce_log[axis=x]"); v.boite(8, 1, 12, 8, 1, 12, "spruce_fence")
     for x in range(12, 21):
         for z in (13, 14):
             if x - 12 < 9 - (z - 13) * 3 and alea.random() < .9 and v.lire(x, 1, z) == 0:

@@ -51,6 +51,7 @@ ANCIENS = {1: (17587, 7376), 2: (16567, 4078), 3: (11076, 2665), 4: (7402, 1852)
 QUARTIER = 220                                     # conteneurs par quartier de ville, à peu près
 PETITE = 10                                        # zone de loot plus petite : réunie à sa voisine de même niveau
 EXTRACTIONS, RAYON_EXTRACTION = 28, 8
+VILLE_MAX = 560                                    # une extraction à moins de tant de blocs du centre de chaque ville
 ARRIVEES = 24
 VALEUR_NEUVES = {"vertigny": 3}                    # territoires qui n'existaient pas : leur valeur (villes 2, prison 4, militaire 5)
 BORDURE = 4500
@@ -608,6 +609,39 @@ def extractions(I, B, radio):
                 break
         else:
             avis("extraction près de %d %d : aucun endroit dégagé, laissée de côté" % tuple(c[k]))
+
+    def ouvrir(x, z, ecart):
+        """Fait la clairière et contrôle l'endroit dans les vrais blocs ; raté : la forêt revient."""
+        i, j = I.i(x, z)
+        a, b = slice(max(0, i - 16), i + 17), slice(max(0, j - 16), j + 17)
+        avant = I.T["foret"][a, b].copy()
+        clairiere(I, x, z)
+        if not B.degage(x, z, RAYON_EXTRACTION, ecart, 45, 0.93):
+            return True
+        I.T["foret"][a, b] = avant
+        return False
+
+    # aucune ville à plus de VILLE_MAX blocs d'une extraction (Silo et Arctique : montagnes et côte raide) : règles de moins en moins strictes, la clairière est faite exprès
+    for q in sorted((q for q in I.lieux if q["sorte"] == "zone" and q["genre"] != "mer"), key=lambda q: -min((math.hypot(q["x"] - a, q["z"] - b) for a, b in out), default=1e9)):
+        if min((math.hypot(q["x"] - a, q["z"] - b) for a, b in out), default=1e9) <= VILLE_MAX:
+            continue
+        D = np.hypot(X - q["x"], Z - q["z"])
+        loin = np.min([np.hypot(X - a, Z - b) for a, b in out], 0) if out else np.full(X.shape, 1e9)
+        mieux = None
+        for pente, marge, bati in ((3.2, 110, 6), (5.4, 80, 6), (7.5, 60, 2), (9.5, 40, 1)):
+            t = I.grande[zz, xx] & (sec > R + 2) & (libre > R + bati) & (np.abs(X) < 1880) & (np.abs(Z) < 1880) & (plat <= pente) & (D <= VILLE_MAX) & (loin >= 240) & loin_des_lieux(I, X, Z, marge, 30, radio)
+            l = np.flatnonzero(t)
+            for k in l[np.argsort((plat * 45 + foret * 60 + D * 0.15).flat[l])][:90]:
+                x, z = int(X.flat[k]), int(Z.flat[k])
+                if ouvrir(x, z, pente + 0.4):
+                    mieux = x, z
+                    break
+            if mieux:
+                break
+        if mieux:
+            out.append(mieux)
+        else:
+            avis("extraction à moins de %d blocs de %s : aucune place" % (VILLE_MAX, q["nom"]))
     return nommer_extractions(I, out)
 
 

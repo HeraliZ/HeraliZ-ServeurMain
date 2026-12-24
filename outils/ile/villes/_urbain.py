@@ -1290,12 +1290,12 @@ def desservir(P, poses, bati, voie, eau):
     def marche(x, z, dessus, vers):
         """Une marche dont le haut arrive à `dessus` (entier), qui monte vers `vers`."""
         sol = int(T["h"][z + O, x + O])
-        for y in range(min(sol, dessus - 2) - 0, dessus - 1):
+        for y in range(min(sol, dessus - 2), dessus - 1):
             pts.append((x, y, z, B.ID("stone_bricks")))
         pts.append((x, dessus - 1, z, B.ID("stone_brick_stairs[facing=%s,half=bottom]" % vers)))
         for y in range(dessus, dessus + 3):
             pts.append((x, y, z, 1))
-        T["h"][z + O, x + O], T["n"][z + O, x + O] = dessus - 2, 0
+        T["h"][z + O, x + O], T["n"][z + O, x + O] = dessus - 1, 0      # la marche est le bloc du dessus
         pris.add((x, z))
     for p in poses:
         if p.get("sol", "") != "" or p["nom"].startswith(("petit_", "urbain_pont", "urbain_arbre", "jetee", "voilier", "feu_")):
@@ -1307,7 +1307,7 @@ def desservir(P, poses, bati, voie, eau):
             X, Z = p["x"] + int(ex), p["z"] + int(ez)
             if any(f == face and abs(X - a) + abs(Z - b) < 7 for a, b, f in faites):
                 continue
-            k = 1
+            k = 0
             while k < 8 and dedans(X + dx * k, Z + dz * k) and bati[Z + dz * k - z0, X + dx * k - x0]:      # porche, auvent
                 k += 1
             if k >= 8:
@@ -1353,7 +1353,7 @@ def desservir(P, poses, bati, voie, eau):
                 bas = int(round(avant))
                 n = max(1, int(math.ceil(monte - .35)))
                 fait = False
-                if m >= n + 1:                                         # droit devant
+                if m >= n + 1 or m == n and k > 0:                     # droit devant
                     c = [(X + dx * (saut - n + q), Z + dz * (saut - n + q)) for q in range(n)]
                     if all(libre(*q) or q in pris for q in c):
                         for q, (x, z) in enumerate(c):
@@ -1362,7 +1362,7 @@ def desservir(P, poses, bati, voie, eau):
                 if not fait:                                          # le long du mur, d'un côté ou de l'autre ; on débouche en haut par une case dégagée
                     q0 = saut - 1
                     for sens in (1, -1):
-                        debut = 1 if m >= 2 else 1
+                        debut = 1
                         c = [(X + dx * q0 + lx * sens * (debut + q), Z + dz * q0 + lz * sens * (debut + q)) for q in range(n)]
                         if not all((libre(*q) or q in pris) and abs(haut(*q) - avant) < 1.3 for q in c if dedans(*q)) or not all(dedans(*q) for q in c):
                             continue
@@ -1558,16 +1558,25 @@ def amenager(ident, T, poses=()):
     h[up] += 1
     n[t] = 0
     murs = t & np.isin(clo, [CLO[q] for q in ("muret", "muret_mousse", "muret_beton", "parapet")])
-    lab, k = nd.label(murs, np.ones((3, 3)))
-    pente = np.zeros(k + 1, bool)                                      # muret dans une pente : blocs pleins, sinon chaque marche fait un créneau
+    lab, k = nd.label(nd.binary_dilation(murs, np.ones((3, 3)), 2), np.ones((3, 3)))      # les deux bouts d'un muret coupé par une entrée vont ensemble
+    pente = np.zeros(k + 1, bool)                                      # muret en pente ou en biais : blocs pleins et dessus lissé, sinon chaque marche et chaque décalage fait un créneau
+    faite = None
     if k:
         l = np.arange(1, k + 1)
-        pente[1:] = nd.maximum(h, lab, l) > nd.minimum(h, lab, l)
+        g = np.where(murs, h, 0).astype(float)
+        bas, haut_ = np.where(murs, h, 9999), np.where(murs, h, -9999)
+        a_, b_ = np.pad(murs, 1), slice(1, -1)
+        ew, ns = a_[1:-1, :-2] | a_[1:-1, 2:], a_[:-2, 1:-1] | a_[2:, 1:-1]
+        nb, coins = nd.sum(murs, lab, l), nd.sum(murs & ew & ns, lab, l)
+        pente[1:] = (nd.maximum(haut_, lab, l) > nd.minimum(bas, lab, l)) | (coins > np.maximum(5, .16 * nb))
+        pds = nd.gaussian_filter(murs.astype(float), 3.0)
+        faite = np.where(murs, np.floor(nd.gaussian_filter(g, 3.0) / np.maximum(pds, 1e-6) + .5), 0).astype(int) + 1      # dessus du muret
     for j, i in np.argwhere(t):
         nom = CLOTURES[clo[j, i] - 1][0]
         y = int(h[j, i]) + 1
         if murs[j, i] and pente[lab[j, i]]:
-            P.pts.append((i + x0, y, j + z0, B.ID("stone_bricks" if nom != "muret_mousse" or hachage(i + x0, j + z0, 3) > .4 else "mossy_stone_bricks")))
+            for y_ in range(y, max(y, min(y + 1, int(faite[j, i]))) + 1):
+                P.pts.append((i + x0, y_, j + z0, B.ID("stone_bricks" if nom != "muret_mousse" or hachage(i + x0, j + z0, 3) > .4 else "mossy_stone_bricks")))
             occ[j, i] = 7
             continue
         for q, e in enumerate(pile_cloture(nom, hachage(i + x0, j + z0, 3))):

@@ -27,6 +27,7 @@ def _moteur2():
         if v not in t:
             raise RuntimeError("moteur changé : rendu_obj.py à revoir")
         t = t.replace(v, v + " * (q_c0[q, %d] + ms * q_ca[q, %d] + mt * q_cb[q, %d])" % (i, i, i))
+    t = t.replace("if lay == 2 and tex[3] < 0.5:", "if lay == 2 and tex[3] < 0.1:")      # le jeu des joueurs (Embeddium 0.3.31) coupe à 0,1 dans les deux couches trouées
     # un point touché hors de la case en cours est laissé à sa vraie case (sinon le fond d'un meuble large passe devant sa façade : bande noire)
     a = "                                ex, ey, ez = t * d0 - qx, t * d1 - qy, t * d2 - qz\n"
     if a not in t:

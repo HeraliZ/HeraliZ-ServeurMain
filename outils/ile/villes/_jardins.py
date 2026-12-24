@@ -556,8 +556,8 @@ def parking(v, x0, z0, x1, z1, sens="x", al=None, plein=.28, sol="asphalte", lam
                 v.des.objet("b", a, b, "|".join(["u:lampadaire_pied[facing=%s]"] + ["u:lampadaire_mat[facing=%s]"] * 4 + ["u:lampadaire_tete[facing=%s]"]), f)
 
 
-def terrain_foot(v, x0, z0, L=70, P=44, sens="x", al=None):
-    """Terrain de football : pelouse, lignes, deux buts, main courante, quelques trous. Rend le rectangle."""
+def terrain_foot(v, x0, z0, L=70, P=44, sens="x", al=None, mats=True):
+    """Terrain de football : pelouse, lignes continues (l'herbe n'en a repris que deux ou trois bouts), deux buts, quatre mâts d'éclairage éteints. Rend le rectangle."""
     al = al or random.Random(graine_de(v.id, x0, z0, "foot"))
     l, p = (L, P) if sens == "x" else (P, L)
     m = cases(v, x0=x0, z0=z0, x1=x0 + l - 1, z1=z0 + p - 1)
@@ -565,11 +565,17 @@ def terrain_foot(v, x0, z0, L=70, P=44, sens="x", al=None):
     v.des.plats.append([x0, z0, x0 + l - 1, z0 + p - 1, None, "entier"])
     v.des.fixe |= m
     v.des.nappe |= nd_dilate(m, 5) & ~m & (v.zv == 0) & (v.pris == 0) & ~v.eau
+    c, faits = P // 2, set()
+    uses = [(al.uniform(8, L - 8), al.choice((2, P - 3)), al.uniform(1.6, 2.6)), (L // 2 + al.uniform(-5, 5), c + al.choice((-7, 7)), 1.8)]      # l'herbe a repris le dessus
+
+    def vers(a, b):
+        return (x0 + a, z0 + b) if sens == "x" else (x0 + b, z0 + a)
 
     def trait(a, b):
-        x, z = (x0 + a, z0 + b) if sens == "x" else (x0 + b, z0 + a)
-        if al.random() < .90:
-            v.des.objet("sol", x, z, "d:marquage_blanc")
+        if (a, b) in faits or any(math.hypot(a - q, b - w) < e for q, w, e in uses):
+            return
+        faits.add((a, b))
+        v.des.objet("sol", *vers(a, b), "d:marquage_blanc")
     for a in range(2, L - 2):
         trait(a, 2)
         trait(a, P - 3)
@@ -577,24 +583,32 @@ def terrain_foot(v, x0, z0, L=70, P=44, sens="x", al=None):
         trait(2, b)
         trait(L - 3, b)
         trait(L // 2, b)
-    c = P // 2
-    for t in range(0, 360, 6):                                         # rond central
+    for t in range(0, 360, 4):                                         # rond central
         a, b = round(L // 2 + 7 * math.cos(math.radians(t))), round(c + 7 * math.sin(math.radians(t)))
-        if a != L // 2:
-            trait(a, b)
+        trait(a, b)
     for s in (1, -1):                                                 # surfaces de réparation
         o = 2 if s == 1 else L - 3
-        for a in range(1, 11):
+        for a in range(1, 12):
             trait(o + s * a, c - 11)
             trait(o + s * a, c + 11)
         for b in range(c - 11, c + 12):
             trait(o + s * 11, b)
-        for b in (c - 3, c + 3):                                      # but : deux poteaux, une barre
-            x, z = (x0 + o, z0 + b) if sens == "x" else (x0 + b, z0 + o)
-            v.des.objet("b", x, z, "birch_fence|birch_fence|birch_fence")
-        for b in range(c - 2, c + 3):
-            x, z = (x0 + o, z0 + b) if sens == "x" else (x0 + b, z0 + o)
-            v.des.objet("b", x, z, "air|air|birch_fence")
+        # but : juste derrière la ligne, tourné vers le terrain
+        if sens == "x":
+            x, z, f = (x0 + 1, z0 + c + 3, "east") if s == 1 else (x0 + L - 2, z0 + c - 3, "west")
+        else:
+            x, z, f = (x0 + c - 3, z0 + 1, "south") if s == 1 else (x0 + c + 3, z0 + L - 2, "north")
+        v.des.objet("m", x, z, "but_football", f)
+    if mats:
+        for a in (L // 5, L - 1 - L // 5):
+            for b, s in ((-2, 1), (P + 1, -1)):
+                x, z = vers(a, b)
+                f = ("south" if s == 1 else "north") if sens == "x" else ("east" if s == 1 else "west")
+                i, j = x - v.x0, z - v.z0
+                if 2 <= i < v.W - 2 and 2 <= j < v.H - 2 and not v.pris[j - 1:j + 2, i - 1:i + 2].any() and (v.zv[j - 1:j + 2, i - 1:i + 2] == 0).all():
+                    q = {"south": (-1, 0), "north": (1, 0), "east": (0, 1), "west": (0, -1)}[f]
+                    v.des.objet("m", x + q[0], z + q[1], "mat_stade", f)
+                    v.des.libre[j - 1:j + 2, i - 1:i + 2] = False
     return x0, z0, x0 + l - 1, z0 + p - 1
 
 
