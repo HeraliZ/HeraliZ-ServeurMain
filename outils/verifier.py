@@ -15,6 +15,8 @@ Contrôles :
   - livraison        : chaque jar de livraison/ est bien la copie du jar contrôlé (rien de copié en cours de fabrication) ;
   - lod              : conteneurs allégés à jour avec leurs modèles (module loot, JDK présent ;
                        modules/loot/outils/lod_props.py --controle) ;
+  - meubles          : conteneurs au modèle des meubles neufs, à jour avec leur liste et les collisions des meubles (module loot ;
+                       modules/loot/outils/meubles_fouillables.py --verifier) ;
   - tenues_loin      : versions lointaines des tenues à jour avec leurs modèles et leurs images (module equipement ;
                        modules/equipement/outils/tenues_loin.py --verifier, sans dépendance) ;
   - structures       : structures du ClashWar sans bloc de meuble absent du jar cfm (module clashwar ;
@@ -383,6 +385,12 @@ def main():
             for l in out.splitlines():
                 if l.startswith("[lod]"):
                     print(l.strip())
+            erreurs += 1
+    # meubles à fouiller (24/12) : leur fichier suit la liste de la carte (outils/ile/donnees) et les meubles du module monde
+    if any(p.name in ("loot", "monde") for p in choisis):
+        code, out = lancer([str(chemins.MODS / "loot" / "outils" / "meubles_fouillables.py"), "--verifier"])
+        if code != 0:
+            print("\n".join(l for l in out.splitlines() if l.startswith("[meubles]")) or "[meubles] " + out[-500:])
             erreurs += 1
     # corrections de la carte (24/12) : listes de blocs posées en jeu par /carte corrections
     if any(p.name == "monde" for p in choisis):

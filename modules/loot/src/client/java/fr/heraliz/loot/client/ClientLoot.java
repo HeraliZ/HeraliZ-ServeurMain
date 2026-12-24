@@ -63,6 +63,7 @@ public final class ClientLoot {
                 if (ancien != null) e.getModels().put(objet, new ModeleConteneur(ancien, nom, -Direction.NORTH.toYRot(), true));
             }
             HeralizLoot.LOG.info("{} vues de conteneurs remplacées par les modèles HD", n);
+            ModelesMeubles.poser(e.getModels());
             // maillages faits en fond tout de suite (une fois par lancement), plus à la première vue (audit du 19/11)
             PreparationConteneurs.lancer();
         }
@@ -118,7 +119,9 @@ public final class ClientLoot {
                 return;
             }
             String nom = s.getTitle().getString().replaceFirst("^\\[[^\\]]*\\]\\s*", "");
-            int palier = ConteneurBlock.palier(tc.getKey().substring(PREFIXE_BLOC.length()));
+            // meuble à fouiller : son niveau est la valeur jointe au titre (un seul nom pour tous ses niveaux)
+            String nomBloc = tc.getArgs().length == 1 ? String.valueOf(tc.getArgs()[0]) : tc.getKey().substring(PREFIXE_BLOC.length());
+            int palier = ConteneurBlock.palier(nomBloc);
             e.setNewScreen(new EcranConteneur(s.getMenu(), mc.player.getInventory(), Component.literal(nom), palier));
         }
 

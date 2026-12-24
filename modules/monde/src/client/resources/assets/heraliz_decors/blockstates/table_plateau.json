@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=south": {
+   "model": "heraliz_decors:block/rue2/table_plateau"
+  },
+  "facing=west": {
+   "model": "heraliz_decors:block/rue2/table_plateau",
+   "y": 90
+  },
+  "facing=north": {
+   "model": "heraliz_decors:block/rue2/table_plateau",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "heraliz_decors:block/rue2/table_plateau",
+   "y": 270
+  }
+ }
+}

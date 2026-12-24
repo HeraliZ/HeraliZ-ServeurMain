@@ -181,13 +181,13 @@ public final class ConteneursEvenement extends SavedData {
         return siens.size();
     }
 
-    /** Noms des conteneurs de loot d'un palier (« t6 » : t6_caisse_missiles…), dans l'ordre de l'onglet. */
+    /** Noms des conteneurs de loot d'un palier (« t6 » : t6_caisse_missiles…), dans l'ordre de l'onglet ; pas les meubles : aucun bureau autour d'une épave. */
     public static List<String> noms(String palier) {
         List<String> l = new ArrayList<>();
         String prefixe = palier + "_";
         for (var o : HeralizLoot.ORDRE) {
             if (o.get() instanceof BlockItem bi && bi.getBlock() instanceof ConteneurBlock cb && !cb.vehicule
-                    && cb.nom.startsWith(prefixe) && RotationLoot.avecLoot(cb)) {
+                    && !(cb instanceof MeubleFouillable) && cb.nom.startsWith(prefixe) && RotationLoot.avecLoot(cb)) {
                 l.add(cb.nom);
             }
         }

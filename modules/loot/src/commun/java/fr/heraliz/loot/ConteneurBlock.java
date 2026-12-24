@@ -53,16 +53,25 @@ public class ConteneurBlock extends HorizontalDirectionalBlock implements Encomb
     public final boolean vehicule;
 
     public ConteneurBlock(Properties p, List<double[]> boites, String nom) {
+        this(p, encombrement(boites), nom);
+    }
+
+    /** Encombrement déjà fait (meubles à fouiller : partagé par tous les niveaux du même meuble, {@link MeubleFouillable}). */
+    protected ConteneurBlock(Properties p, Encombrement encombrement, String nom) {
         super(p);
         this.nom = nom;
         this.vehicule = nom.startsWith("vehicules_");
+        this.encombrement = encombrement;
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
+    }
+
+    private static Encombrement encombrement(List<double[]> boites) {
         float[][] b = new float[boites.size()][];
         for (int i = 0; i < b.length; i++) {
             double[] x = boites.get(i);
             b[i] = new float[]{(float) x[0], (float) x[1], (float) x[2], (float) x[3], (float) x[4], (float) x[5]};
         }
-        encombrement = new Encombrement(b.length == 0 ? new float[][]{{0, 0, 0, 16, 16, 16}} : b);
+        return new Encombrement(b.length == 0 ? new float[][]{{0, 0, 0, 16, 16, 16}} : b);
     }
 
     @Override

@@ -96,6 +96,21 @@ final class BlocsRue2 {
         o("poteau_electrique_pied", 1, 1, 1, BOIS, 0, false, "5.7 0 5.7 10.3 16 10.3");
         o("poteau_electrique_tete", 3, 1, 1, BOIS, 0, false, "2.4 7.4 9.8 16 9.8 12.2;5.7 0 5.7 10.3 14.6 10.3,0 7.4 9.8 16 9.8 12.2;0 7.4 9.8 13.6 9.8 12.2");
         o("transformateur_poteau", 1, 1, 1, METAL, 0, false, "2.6 1.4 3 13.4 13 13.8,5 3 0 11 11 3");
+        o("auvent_toile_rouge", 1, 1, 1, TISSU, 0, true, "0 8 0 16 16 15.8");
+        o("auvent_toile_bleue", 1, 1, 1, TISSU, 0, true, "0 8 0 16 16 15.8");
+        o("auvent_toile_safran", 1, 1, 1, TISSU, 0, true, "0 8 0 16 16 15.8");
+        o("toile_tendue", 1, 1, 1, TISSU, 0, true, "0 14 0 16 15.6 16");
+        o("banquette_orientale", 1, 1, 1, TISSU, 0, false, "0 0 0 16 5 13.4,1.8 5 0 14.2 13.4 4.4");
+        o("banquette_orientale_angle", 1, 1, 1, TISSU, 0, false, "0 0 0 16 5 13.4,0 0 13.4 13.4 5 16,0 5 0 16 13.4 4.4,0 5 4.4 4.4 13.4 16");
+        o("table_plateau", 1, 1, 1, METAL, 0, false, "1.6 0 1.6 14.4 7.4 14.4");
+        o("sacs_epices", 1, 1, 1, TISSU, 0, false, "0.8 0 1.4 8.4 8.6 9.4,8 0 1 15.4 9.4 8.6,4.6 0 7.8 12.2 7.6 15.4");
+        o("etagere_poteries", 1, 2, 1, BOIS, 0, false, "0.4 0 1 15.6 16 13.2;0.4 0 1 15.6 15 13.2");
+        o("tour_potier", 1, 1, 1, BOIS, 0, false, "1.2 0 2 14 2.4 14.8,0.2 2.4 0.6 15.8 8.6 3.4,4 2.4 4.8 11.2 10.2 12,5.2 10.2 6 10 15.4 10.8");
+        o("metier_a_tisser", 2, 2, 1, BOIS, 0, false, "0.6 0 0.6 3.4 16 12.4,3.2 2 3.2 16 16 8;12.6 0 0.6 15.4 16 12.4,0 2 3.2 12.8 16 8;0.6 0 0.6 3.4 15.4 12.4,3.2 0 3.2 16 14 8;12.6 0 0.6 15.4 15.4 12.4,0 0 3.2 12.8 14 8");
+        o("rouleaux_tapis", 1, 1, 1, TISSU, 0, false, "1 0 0.6 15 15 5.4,0.6 0 6.8 15.4 4 15.2");
+        o("bout_poutre", 1, 1, 1, BOIS, 0, true, "4.5 8.5 0 11.5 15.5 12");
+        o("climatiseur", 1, 1, 1, METAL, 0, false, "1 3.6 0 15.6 14.2 6.8");
+        o("etal_bois", 2, 1, 1, BOIS, 0, false, "0.6 9 1.2 16 14 14.8,2 0 2.4 4.8 9 13.8,5.6 0 8.2 12.4 4.2 15;0 9 1.2 15.4 14 14.8,11.2 0 2.4 14 9 13.8");
         // </objets>
     }
 

@@ -1,0 +1,124 @@
+{
+ "parent": "heraliz_decors:block/rue2/metier_a_tisser",
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
+   ],
+   "translation": [
+    -2.36,
+    -3.415,
+    0.373
+   ],
+   "scale": [
+    0.394,
+    0.394,
+    0.394
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -1.823,
+    -0.754,
+    0.061
+   ],
+   "scale": [
+    0.228,
+    0.228,
+    0.228
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    3.646,
+    -3.509,
+    -0.121
+   ],
+   "scale": [
+    0.456,
+    0.456,
+    0.456
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    -1.133,
+    -0.102,
+    1.089
+   ],
+   "scale": [
+    0.246,
+    0.246,
+    0.246
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    -1.133,
+    -0.102,
+    1.089
+   ],
+   "scale": [
+    0.246,
+    0.246,
+    0.246
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -1.452,
+    -0.433,
+    1.846
+   ],
+   "scale": [
+    0.316,
+    0.316,
+    0.316
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -1.452,
+    -0.433,
+    1.846
+   ],
+   "scale": [
+    0.316,
+    0.316,
+    0.316
+   ]
+  }
+ }
+}

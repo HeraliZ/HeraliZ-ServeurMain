@@ -634,5 +634,20 @@
  "block.heraliz_decors.arbre_chene_1": "Chêne 1",
  "block.heraliz_decors.arbre_chene_2": "Chêne 2",
  "block.heraliz_decors.arbre_chene_3": "Chêne 3",
- "block.heraliz_decors.arbre_chene_4": "Chêne 4"
+ "block.heraliz_decors.arbre_chene_4": "Chêne 4",
+ "block.heraliz_decors.auvent_toile_rouge": "Auvent de toile rouge",
+ "block.heraliz_decors.auvent_toile_bleue": "Auvent de toile bleue",
+ "block.heraliz_decors.auvent_toile_safran": "Auvent de toile safran",
+ "block.heraliz_decors.toile_tendue": "Toile tendue",
+ "block.heraliz_decors.banquette_orientale": "Banquette orientale",
+ "block.heraliz_decors.banquette_orientale_angle": "Banquette orientale d'angle",
+ "block.heraliz_decors.table_plateau": "Table à plateau de cuivre",
+ "block.heraliz_decors.sacs_epices": "Sacs d'épices",
+ "block.heraliz_decors.etagere_poteries": "Étagère à poteries",
+ "block.heraliz_decors.tour_potier": "Tour de potier",
+ "block.heraliz_decors.metier_a_tisser": "Métier à tisser",
+ "block.heraliz_decors.rouleaux_tapis": "Rouleaux de tapis",
+ "block.heraliz_decors.bout_poutre": "Bout de poutre",
+ "block.heraliz_decors.climatiseur": "Climatiseur",
+ "block.heraliz_decors.etal_bois": "Étal en bois"
 }

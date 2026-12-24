@@ -399,6 +399,7 @@
     "heraliz_loot:t7_largage",
     "heraliz_loot:t7_mallette",
     "heraliz_loot:t7_reliquaire",
+    "#heraliz_loot:meubles_fouillables",
     {
       "id": "heralisz_clans:caisse_ravitaillement",
       "required": false

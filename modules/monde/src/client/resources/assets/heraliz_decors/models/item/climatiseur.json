@@ -1,0 +1,124 @@
+{
+ "parent": "heraliz_decors:block/rue2/climatiseur",
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
+   ],
+   "translation": [
+    2.53,
+    -2.091,
+    4.29
+   ],
+   "scale": [
+    1.012,
+    1.012,
+    1.012
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -0.234,
+    1.358,
+    2.298
+   ],
+   "scale": [
+    0.481,
+    0.481,
+    0.481
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0.468,
+    0.716,
+    -4.597
+   ],
+   "scale": [
+    0.962,
+    0.962,
+    0.962
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    1.928,
+    1.791,
+    2.25
+   ],
+   "scale": [
+    0.593,
+    0.593,
+    0.593
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    1.928,
+    1.791,
+    2.25
+   ],
+   "scale": [
+    0.593,
+    0.593,
+    0.593
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    2.323,
+    2.532,
+    2.659
+   ],
+   "scale": [
+    0.714,
+    0.714,
+    0.714
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    2.323,
+    2.532,
+    2.659
+   ],
+   "scale": [
+    0.714,
+    0.714,
+    0.714
+   ]
+  }
+ }
+}

@@ -634,5 +634,20 @@
  "block.heraliz_decors.arbre_chene_1": "Oak tree 1",
  "block.heraliz_decors.arbre_chene_2": "Oak tree 2",
  "block.heraliz_decors.arbre_chene_3": "Oak tree 3",
- "block.heraliz_decors.arbre_chene_4": "Oak tree 4"
+ "block.heraliz_decors.arbre_chene_4": "Oak tree 4",
+ "block.heraliz_decors.auvent_toile_rouge": "Red Canvas Awning",
+ "block.heraliz_decors.auvent_toile_bleue": "Blue Canvas Awning",
+ "block.heraliz_decors.auvent_toile_safran": "Saffron Canvas Awning",
+ "block.heraliz_decors.toile_tendue": "Stretched Canvas",
+ "block.heraliz_decors.banquette_orientale": "Oriental Bench Seat",
+ "block.heraliz_decors.banquette_orientale_angle": "Oriental Corner Seat",
+ "block.heraliz_decors.table_plateau": "Copper Tray Table",
+ "block.heraliz_decors.sacs_epices": "Spice Sacks",
+ "block.heraliz_decors.etagere_poteries": "Pottery Shelf",
+ "block.heraliz_decors.tour_potier": "Potter's Wheel",
+ "block.heraliz_decors.metier_a_tisser": "Weaving Loom",
+ "block.heraliz_decors.rouleaux_tapis": "Rolled Rugs",
+ "block.heraliz_decors.bout_poutre": "Beam End",
+ "block.heraliz_decors.climatiseur": "Air Conditioner",
+ "block.heraliz_decors.etal_bois": "Wooden Market Stall"
 }

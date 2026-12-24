@@ -1,0 +1,124 @@
+{
+ "parent": "heraliz_decors:block/rue2/tour_potier",
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
+   ],
+   "translation": [
+    0.503,
+    1.519,
+    0.156
+   ],
+   "scale": [
+    0.761,
+    0.761,
+    0.761
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0.0,
+    1.138,
+    0.049
+   ],
+   "scale": [
+    0.462,
+    0.462,
+    0.462
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0.0,
+    0.277,
+    -0.098
+   ],
+   "scale": [
+    0.923,
+    0.923,
+    0.923
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    0.354,
+    2.46,
+    0.056
+   ],
+   "scale": [
+    0.442,
+    0.442,
+    0.442
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    0.354,
+    2.46,
+    0.056
+   ],
+   "scale": [
+    0.442,
+    0.442,
+    0.442
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.399,
+    2.15,
+    0.037
+   ],
+   "scale": [
+    0.499,
+    0.499,
+    0.499
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.399,
+    2.15,
+    0.037
+   ],
+   "scale": [
+    0.499,
+    0.499,
+    0.499
+   ]
+  }
+ }
+}

@@ -634,5 +634,20 @@
  "block.heraliz_decors.arbre_chene_1": "Дуб 1",
  "block.heraliz_decors.arbre_chene_2": "Дуб 2",
  "block.heraliz_decors.arbre_chene_3": "Дуб 3",
- "block.heraliz_decors.arbre_chene_4": "Дуб 4"
+ "block.heraliz_decors.arbre_chene_4": "Дуб 4",
+ "block.heraliz_decors.auvent_toile_rouge": "Красный тканевый навес",
+ "block.heraliz_decors.auvent_toile_bleue": "Синий тканевый навес",
+ "block.heraliz_decors.auvent_toile_safran": "Шафрановый тканевый навес",
+ "block.heraliz_decors.toile_tendue": "Натянутое полотно",
+ "block.heraliz_decors.banquette_orientale": "Восточный диван",
+ "block.heraliz_decors.banquette_orientale_angle": "Угловой восточный диван",
+ "block.heraliz_decors.table_plateau": "Столик с медным подносом",
+ "block.heraliz_decors.sacs_epices": "Мешки со специями",
+ "block.heraliz_decors.etagere_poteries": "Полка с глиняной посудой",
+ "block.heraliz_decors.tour_potier": "Гончарный круг",
+ "block.heraliz_decors.metier_a_tisser": "Ткацкий станок",
+ "block.heraliz_decors.rouleaux_tapis": "Рулоны ковров",
+ "block.heraliz_decors.bout_poutre": "Торец балки",
+ "block.heraliz_decors.climatiseur": "Кондиционер",
+ "block.heraliz_decors.etal_bois": "Деревянный прилавок"
 }

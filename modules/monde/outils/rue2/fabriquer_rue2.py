@@ -22,7 +22,7 @@ import fabriquer_meubles as F  # noqa: E402
 
 ICI = Path(__file__).resolve().parent
 FAMILLES = [("usine", ("energie", "commande"), 512), ("quai", ("usine", "port", "camp"), 512), ("jardin", ("jardin",), 512),
-            ("rue", ("signalisation", "rue", "poteaux"), 512)]        # image, programmes, taille
+            ("rue", ("signalisation", "rue", "poteaux"), 512), ("desert", ("desert",), 512)]        # image, programmes, taille
 JAVA = ICI.parents[1] / "src/commun/java/fr/heraliz/decors/BlocsRue2.java"
 
 

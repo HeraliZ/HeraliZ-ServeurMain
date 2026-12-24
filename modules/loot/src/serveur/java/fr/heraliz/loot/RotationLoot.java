@@ -1340,7 +1340,8 @@ public final class RotationLoot extends SavedData {
     static void son(ServerLevel l, BlockPos pos, BlockState st, boolean ouverture) {
         SoundType t = st.getSoundType(l, pos, null);
         SoundEvent s;
-        if (t == SoundType.METAL) s = ouverture ? SoundEvents.IRON_TRAPDOOR_OPEN : SoundEvents.IRON_TRAPDOOR_CLOSE;
+        if (st.getBlock() instanceof MeubleFouillable m && m.carton) s = ouverture ? SoundEvents.BOOK_PAGE_TURN : SoundEvents.BUNDLE_INSERT;
+        else if (t == SoundType.METAL) s = ouverture ? SoundEvents.IRON_TRAPDOOR_OPEN : SoundEvents.IRON_TRAPDOOR_CLOSE;
         else if (t == SoundType.WOOL) s = SoundEvents.ARMOR_EQUIP_LEATHER;
         else if (t == SoundType.STONE) s = ouverture ? SoundEvents.BUNDLE_REMOVE_ONE : SoundEvents.BUNDLE_INSERT;
         else s = ouverture ? SoundEvents.BARREL_OPEN : SoundEvents.BARREL_CLOSE;
@@ -1352,12 +1353,14 @@ public final class RotationLoot extends SavedData {
 
     /**
      * Titre de l'inventaire : le nom du bloc dans la langue du joueur, dont son jeu retire l'étiquette de tiers (« [T2] »,
-     * ClientLoot) ; sans le jar client, le nom français sans l'étiquette.
+     * ClientLoot) ; sans le jar client, le nom français sans l'étiquette. Meuble à fouiller (24/12) : un nom pour tous ses niveaux ; son niveau (« t3 »)
+     * part avec, en valeur que le texte n'affiche pas, pour le badge de l'écran de fouille.
      */
     static Component titre(ConteneurBlock cb) {
         if (noms == null) noms = lireNoms();
-        String n = noms.get(cb.nom);
-        return n != null ? Component.translatableWithFallback(cb.getDescriptionId(), n) : Component.translatable(cb.getDescriptionId());
+        String cle = cb.getDescriptionId(), n = noms.get(cle.substring(("block." + HeralizLoot.MODID + ".").length()));
+        Object[] niveau = cb instanceof MeubleFouillable m ? new Object[]{m.niveau} : new Object[0];
+        return n != null ? Component.translatableWithFallback(cle, n, niveau) : Component.translatable(cle, niveau);
     }
 
     private static Map<String, String> lireNoms() {

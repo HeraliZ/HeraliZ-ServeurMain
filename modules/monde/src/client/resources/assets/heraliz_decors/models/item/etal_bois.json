@@ -1,0 +1,124 @@
+{
+ "parent": "heraliz_decors:block/rue2/etal_bois",
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
+   ],
+   "translation": [
+    -3.083,
+    -0.348,
+    1.732
+   ],
+   "scale": [
+    0.449,
+    0.449,
+    0.449
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -1.87,
+    1.057,
+    -0.035
+   ],
+   "scale": [
+    0.234,
+    0.234,
+    0.234
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    3.74,
+    0.114,
+    0.07
+   ],
+   "scale": [
+    0.468,
+    0.468,
+    0.468
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    -1.604,
+    1.955,
+    1.534
+   ],
+   "scale": [
+    0.278,
+    0.278,
+    0.278
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    -1.604,
+    1.955,
+    1.534
+   ],
+   "scale": [
+    0.278,
+    0.278,
+    0.278
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -1.809,
+    2.076,
+    1.742
+   ],
+   "scale": [
+    0.314,
+    0.314,
+    0.314
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -1.809,
+    2.076,
+    1.742
+   ],
+   "scale": [
+    0.314,
+    0.314,
+    0.314
+   ]
+  }
+ }
+}
