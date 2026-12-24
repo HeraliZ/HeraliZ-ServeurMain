@@ -22,6 +22,8 @@ Options :
                         SECRETS de outils/zones_construction.py) ; poses.json : bâtiments posés par outils/ile. Un fichier
                         caches.json à côté ([[x, z, rayon], …]) recouvre aussi ces ronds entiers (replats cachés en forêt)
   --ignorer <ns,...>    namespaces de blocs vus « à travers » (défaut : crac, les constructions des joueurs)
+  --reseau <json>       trace les routes et la voie ferrée sur l'aperçu seulement (outils/ile/routes/reseau.json) : de loin, elles
+                        se perdent dans l'image réduite
   --textures <src>...   dossiers ou jars où lire les textures des blocs (défaut : pack imposé, nos mods, mods-tiers)
   --niveau-mer <y>      niveau de la mer (défaut 63)
   --processus <n>       processus de lecture (défaut : nombre de cœurs)
@@ -54,7 +56,7 @@ from multiprocessing import Pool
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 
 DEPOT = Path(__file__).resolve().parent.parent
 DOSSIER_MOD = DEPOT / "modules/monde/src/client/resources/assets/heraliz_carte/carte"
@@ -807,6 +809,22 @@ def legere(image):
     return image.quantize(colors=256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.FLOYDSTEINBERG)
 
 
+def tracer_reseau(sat, chemin, x0, z0):
+    """Copie de la vue avec les routes (claires, bord sombre) et la voie ferrée, assez larges pour rester nettes une fois réduites de APERCU."""
+    r = json.loads(Path(chemin).read_text(encoding="utf-8"))
+    im = Image.fromarray(sat)
+    d = ImageDraw.Draw(im)
+    routes = [([(p[0] - x0, p[1] - z0) for p in q["points"][::2] + [q["points"][-1]]], 9 if q["classe"] == "nationale" else 6)
+              for q in r["routes"] if q["classe"] not in ("chemin", "piste")]
+    for bord, couleur in ((6, (52, 50, 46)), (0, (206, 198, 180))):
+        for pts, large in routes:
+            d.line(pts, fill=couleur, width=large + bord, joint="curve")
+    rail = [(p[0] - x0, p[2] - z0) for p in r.get("rail", {}).get("points", [])[::3]]
+    if rail:
+        d.line(rail + rail[:1], fill=(52, 44, 40), width=9, joint="curve")
+    return np.asarray(im)
+
+
 def ecrire_tuiles(img, prefixe, sortie):
     """Coupe l'image en tuiles PNG de TUILE px au plus (palette de 256 couleurs tramée : fichiers légers)."""
     h, w = img.shape[:2]
@@ -896,7 +914,7 @@ def sources_defaut():
 
 
 def options(argv):
-    o = {"sortie": None, "installer": False, "dimension": "minecraft:overworld", "echelle": 1, "cacher": None,
+    o = {"sortie": None, "installer": False, "dimension": "minecraft:overworld", "echelle": 1, "cacher": None, "reseau": None,
          "ignorer": "crac", "textures": None, "mer": 63, "processus": os.cpu_count() or 2, "stats": False,
          "bordure": None}
     libres = []
@@ -909,6 +927,8 @@ def options(argv):
             o["installer"] = True; i += 1
         elif a == "--dimension":
             o["dimension"] = argv[i + 1]; i += 2
+        elif a == "--reseau":
+            o["reseau"] = argv[i + 1]; i += 2
         elif a == "--cacher":
             o["cacher"] = argv[i + 1]; i += 2
         elif a == "--echelle":
@@ -1069,7 +1089,8 @@ def main():
         f.unlink()
     tuiles_sat, poids_sat = ecrire_tuiles(sat, "satellite", sortie)
     a = max(1, APERCU // k)
-    petit = reduire(np.pad(sat, ((0, -sat.shape[0] % a), (0, -sat.shape[1] % a), (0, 0)), mode="edge").astype(np.float32), a)
+    vue = tracer_reseau(sat, o["reseau"], x0, z0) if o["reseau"] and k == 1 else sat
+    petit = reduire(np.pad(vue, ((0, -sat.shape[0] % a), (0, -sat.shape[1] % a), (0, 0)), mode="edge").astype(np.float32), a)
     legere(Image.fromarray(np.clip(petit, 0, 255).astype(np.uint8))).save(sortie / "apercu.png", optimize=True)
     h, w = sat.shape[:2]
     info = {
