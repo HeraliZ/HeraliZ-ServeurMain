@@ -14,12 +14,15 @@ on:
 permissions:
   contents: write
 
+# [lumière seule] dans le message d'envoi : pas de fabrication, seulement la passe de lumière et l'essai des commandes, sur l'île de la Release
+# « carte-ile », rangés dans la Release d'essai « carte-ile-essai » (à côté, sans arrêter une fabrication en cours)
 concurrency:
-  group: ile-${{ github.ref }}
+  group: ile-${{ github.ref }}${{ contains(github.event.head_commit.message, '[lumière seule]') && '-lumiere' || '' }}
   cancel-in-progress: true
 
 jobs:
   ile:
+    if: ${{ !contains(github.event.head_commit.message, '[lumière seule]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
@@ -82,12 +85,13 @@ jobs:
   # Lumière calculée d'avance par un vrai serveur (outils/ile/eclairer.py) : seulement si le message d'envoi contient [lumière]
   lumiere:
     needs: ile
-    if: contains(github.event.head_commit.message, '[lumière]')
+    if: ${{ !cancelled() && needs.ile.result != 'failure' && contains(github.event.head_commit.message, '[lumière') }}
     runs-on: ubuntu-latest
     timeout-minutes: 150
     env:
       PYTHONIOENCODING: utf-8
       ESSAI: ${{ github.workspace }}/_banc
+      RANGER: ${{ contains(github.event.head_commit.message, '[lumière seule]') && 'carte-ile-essai' || 'carte-ile' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -143,7 +147,10 @@ jobs:
       - name: Ranger la carte éclairée
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload carte-ile carte_ile.zip --clobber
+        run: |
+          gh release view "$RANGER" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1 || gh release create "$RANGER" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
+            --title "Nouvelle carte (essai de la lumière)" --notes "Copie d'essai de la Release carte-ile, lumière calculée d'avance."
+          gh release upload "$RANGER" carte_ile.zip --clobber
 
       # le lot de commandes joué sur la vraie île, comme le fera la bascule ; échoue si une commande est refusée (l'archive n'est pas modifiée)
       - name: Essai des commandes de la carte
