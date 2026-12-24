@@ -129,6 +129,10 @@ dans `saison/SaisonVue.bareme()` pour l'onglet Saison, annonces, loot, objet d'�
 
 ## Performances (priorité)
 
+- **Zéro lag** (condition du propriétaire, 24/12) : une nouveauté visuelle ne va en ligne que si elle ne fait perdre aucune image par
+  seconde. Le prouver dans le vrai jeu, sur la même machine : option `avant_apres` de `outils/jeu_essai.py` (`ci_fluidite.json`, étapes
+  `mesurer`), avec son témoin (`ci_fluidite_temoin.json` : les machines de GitHub varient de 25 %, et le ciel ou la météo changent d'un
+  passage à l'autre) ; pour un interrupteur, alterner dans la même partie (`ci_arbres.json`).
 - Rien ne tourne pour rien : un système sans travail sort tout de suite de son tick (exemple : ClashWar hors tournoi).
 - Pas d'allocation par tick dans les boucles chaudes ; pas de parcours de tous les joueurs ou entités à chaque tick.
 - Ce qui peut être une donnée (loot, prix, zones, réglages) va dans un fichier rechargeable plutôt que dans le code.
@@ -136,6 +140,10 @@ dans `saison/SaisonVue.bareme()` pour l'onglet Saison, annonces, loot, objet d'�
   de rotation des joueurs armés n'est plus relancée à chaque image (`FonduRotation`). Retour au dessin de TaCZ sans nouvelle version :
   `[affichage] dessin_armes = "ORIGINE"` puis `/recharger armes` (tout le monde), `/dessinarmes origine` (un joueur). Icône de HUD
   immobile : `FormesGardees` du noyau, jamais retracée à chaque image.
+- Arbres de la carte (24/12) : branches (`fr.heralisz.utils.ambiance.Branches`) et feuilles ajourées (`Feuillage`) sont choisies par bloc
+  quand un morceau de carte se construit, jamais à chaque image. Sans nouvelle version : `/arbres anciens` (un joueur), `[arbres]
+  nouveaux = false` de `heralisz_utils-server.toml` (tout le monde). `RegleBranche.java` et `Touffes.java` ont leur jumeau dans
+  `maquettes/visuel_24dec/outils/paysage/` (`regle_branches.py`, `touffes24.py`) : les changer ensemble.
 - Conteneurs de loot allégés : `modules/loot/src/client/resources/assets/heraliz_loot/lod/conteneurs_lod.txt` (de près) et
   `conteneurs_loin.txt` (au-delà de 40 blocs, trois fois moins de faces : `client/DistanceConteneurs`) sont écrits par
   `python modules/loot/outils/lod_props.py --installer`, jamais à la main ; à relancer après tout changement d'un modèle

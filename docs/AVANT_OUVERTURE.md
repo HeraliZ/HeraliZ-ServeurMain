@@ -131,6 +131,10 @@ Rien de cette liste n'a encore été testé en jeu. Le numéro (§) renvoie à l
 63. Une arme avec des autocollants et un StatTrack : tirer et recharger, tout reste en place et l'image ne saccade plus. Ouvrir l'écran de
     personnalisation : poser un autocollant, puis un StatTrack.
 64. Changer de profil graphique en jeu : l'écran de rechargement est noir, plus rouge.
+65. En forêt, avec le compteur d'images à l'écran : `/arbres anciens`, regarder 30 secondes, puis `/arbres nouveaux` au même endroit.
+    Les nouveaux ne doivent rien faire perdre. Si un PC perd des images : garder « anciens » chez ce joueur, ou pour tous
+    `[arbres] nouveaux = false` dans `world/serverconfig/heralisz_utils-server.toml` (compte au redémarrage).
+66. Barres de vie et de nourriture (style craie) : se blesser, saigner, avoir faim ; les nombres restent lisibles de jour comme de nuit.
 
 ## À prévoir à part
 
