@@ -613,3 +613,39 @@ Rien de tout cela n'a été testé en jeu.
   carte. » au lieu de « seul /tpa marche ici ».
 
 Rien de tout cela n'a été testé en jeu.
+
+## 7. La nouvelle île (décision du propriétaire du 24/12)
+
+Toute la carte de loot (4096 × 4096, mer à y 62) est **écrite par des programmes** : `outils/ile/`. Rien ne se retouche à la main dans le
+monde ; on change un programme et l'île est refabriquée par GitHub.
+
+| Étape | Où | Résultat |
+|---|---|---|
+| Terrain (relief, biomes, rivières, matières) | `terrain/terrain.py`, calculé une fois et rangé : `coffre.py ranger` ou `sortir` (`terrain.xz`) | hauteur au huitième de bloc |
+| Routes, rails, ponts, gares | `routes/appliquer.py`, `routes/reseau.json` | terrain retouché + tracés pour le mod |
+| Villes et lieux | `villes/<lieu>.py` : `VOIES`, `POSES`, `amenager()`, `VUES` (photos) | où va chaque bâtiment |
+| Bâtiments | `batiments/<thème>_*.py`, un programme par bâtiment (`registre.py`, `volume.py`) ; aides `_scenes.py` (pièces meublées), `_salles.py` (salles à carte), `_degats.py`, `_arbres3d.py` | 650 bâtiments différents environ |
+| Végétation | `terrain/vegetation.py`, `arbres.py` | arbres modelés, herbes |
+| Assemblage | `assembler.py plan`, puis `regions` ; montée de niveau de quelques meubles : `niveaux.py` | `region/*.mca` |
+| Données de jeu | `jeu.py` (zones de loot, territoires, extractions, arrivées, masque des bases, commandes) | `sorties/jeu/`, dont `depot/` (à recopier dans le dépôt) |
+
+- Règles communes, goûts du propriétaire et mode d'emploi : `outils/ile/LISEZMOI.md` ; catalogue : `CATALOGUE.md`. Aperçu hors du jeu : `apercu.py`, `villes/_essai.py`.
+- **Fabrication** : un envoi qui touche `outils/ile/` (branche de travail) lance « Nouvelle carte » (`.github/workflows/ile.yml`) : Release `carte-ile`
+  (`carte_ile.zip`, `pour_le_mod.tar.gz`). `[lumière]` dans le message d'envoi : lumière calculée d'avance par un vrai serveur (`eclairer.py`), à faire
+  pour la version livrée.
+- **À recopier dans le mod à chaque version livrée** (Release, `pour_le_mod.tar.gz`) : `ile.json` (lignes et bordures de route :
+  `modules/monde/src/client/resources/assets/heralisz_utils/routes/`) et `reseau_v4.json` (voie ferrée : `…/commun/…/train/`). Les lignes de route ne sont
+  dessinées que là où les blocs du monde correspondent encore ; les rails suivent toujours leur fichier.
+- **Photos et mesures dans le vrai jeu** : option `"carte": "carte-ile"` des scripts de `outils/capture/scripts/` ; `"carte_avant"` compare deux cartes sur la même
+  machine (`ci_deux_cartes.json`). Banc de 150 joueurs simulés sur l'île : champ « carte » de « Banc de charge ».
+- **Bascule sur le serveur** : `docs/NOUVELLE_CARTE.md` et `outils/carte_loot.py` (renommages seulement, essai à blanc par défaut, accord du propriétaire exigé).
+
+Ce que l'île a apporté aux mods :
+- **Sols en couches** `heraliz_decors:couche_*` (niveau 1 à 8, écrits par `modules/monde/outils/couches.py`) : pentes au huitième de bloc, sans côté sombre ; niveau 8 =
+  bloc plein. Les bases s'y posent (`fr.heraliz.noyau.api.Sols`, étiquettes `couches_naturelles` et `couches_construites`, `heraliz_socles.dat`).
+- **Versions légères** (`fr.heraliz.noyau.client.leger`) : au loin, un meuble devient quelques images et un arbre passe à ses modèles `_loin` puis `_horizon` ;
+  `/legers oui|non`, `heraliz_noyau-client.toml`. Un nouvel objet modelé d'un de nos mods y passe tout seul (liste `MODS` de `Legers`).
+- **Arbres modelés** `heraliz_decors:arbre_<espèce>_<n>[facing, case]` : une forme par bloc, tronc solide, couronne libre ; mesurés 27 à 34 % plus fluides que les
+  mêmes arbres en blocs (24/12).
+- **Meubles à fouiller** `heraliz_loot:<niveau>_<meuble>` : même modèle que le meuble, écrits par `python modules/loot/outils/meubles_fouillables.py` (à relancer après
+  chaque nouveau meuble).

@@ -103,6 +103,13 @@ Le noyau porte aussi les règles du combat : déconnexion en combat = mort, comm
 la carte (`serveur/defaultconfigs/heraliz_noyau-server.toml`), pas de tir à terre, et le kit d'interface « style
 clan » (`fr.heraliz.noyau.client.kit`). Ces classes sont lues par réflexion par d'autres mods : **ne jamais les renommer**.
 
+## La nouvelle île (`outils/ile`, 24/12)
+
+La carte de loot est écrite par des programmes et refabriquée par GitHub (`ile.yml`, Release `carte-ile`) : jamais de retouche à la main dans le monde.
+Vue d'ensemble : `ARCHITECTURE.md` section 7 ; règles et goûts : `outils/ile/LISEZMOI.md`. À chaque version livrée, recopier dans le mod les tracés de
+`pour_le_mod.tar.gz` (lignes de route, rails). Après un nouveau meuble : `python modules/loot/outils/meubles_fouillables.py`. Plus aucun arbre en blocs de
+feuilles, ni damier, ni toit orange, bleu ou vert (refusés par le propriétaire).
+
 ## Événements et points de saison
 
 Le but du serveur est le **classement des clans** : tout événement, toute nouvelle activité rapporte des points de saison.
