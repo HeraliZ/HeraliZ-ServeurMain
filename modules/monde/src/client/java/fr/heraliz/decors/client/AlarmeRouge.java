@@ -52,6 +52,8 @@ public final class AlarmeRouge {
     private static final boolean ACTIF = true;
     private static final int VUE = 20;
     private static final int PRES = 6;
+    /** Part de la lumière retirée pendant la seconde noire (1 : noir complet). */
+    private static final float RESTE_NOIR = 0.6F;
     private static final int RAYON = 48;
     private static final int HAUT = 32;
     private static final int PLEIN = 40;
@@ -94,9 +96,10 @@ public final class AlarmeRouge {
         if (x > 0) {
             float t = Math.min(1.0F, a * (0.75F + 0.25F * x / 15.0F) * (1.0F - 0.7F * jour) * 1.3F);
             if (t > 0.005F) {
-                r = Math.min(255, (int)(r * (1.0F + 0.6F * t) + 40.0F * t * (x / 15.0F)));
-                g = (int)(g * (1.0F - 0.97F * t));
-                b = (int)(b * (1.0F - 0.98F * t));
+                // 24/12, nouvelle carte : rouge moins plein, les murs et la porte restent lisibles (avant : tout devenait rouge pur)
+                r = Math.min(255, (int)(r * (1.0F + 0.35F * t) + 24.0F * t * (x / 15.0F)));
+                g = (int)(g * (1.0F - 0.62F * t));
+                b = (int)(b * (1.0F - 0.68F * t));
             }
         }
 
@@ -167,7 +170,8 @@ public final class AlarmeRouge {
                         // comme l'assombrissement : rien sous le ciel (ni les faces qui brillent d'elles-mêmes, 15 / 15)
                         int y = ix >> 4;
                         float sous = 1.0F - y / 15.0F;
-                        c = melange(c, teinte(BASE[y << 4], 0, y, a, n), k * sous * sous);
+                        // une coupure demandée éteint tout ; la seconde noire d'une lampe garde un peu de lumière (24/12)
+                        c = melange(c, teinte(BASE[y << 4], 0, y, a, n), Math.max(coupure, n * RESTE_NOIR) * sous * sous);
                     }
                     SORTIE[ix] = c;
                     if (pixels.getPixelRGBA(ix & 15, ix >> 4) != c) {
