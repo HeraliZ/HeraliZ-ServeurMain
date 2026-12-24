@@ -46,8 +46,8 @@ Les modules (dossier → mods qu'il contient) :
 | Module | Contenu |
 |---|---|
 | `noyau` | heraliz_noyau : état du joueur, règles du combat, kit d'interface |
-| `armes` | heraliz_tactique (+ LR Tactical, GPL) : TaCZ, mêlée, soins, grenades, camos |
-| `equipement` | heraliz_armory, heraliz_composants : armures, combinaisons, composants |
+| `armes` | heraliz_tactique (+ LR Tactical, GPL) : TaCZ, mêlée (Kukri et Katana à nous, `outils/lames/`, dans aucune caisse tant que le propriétaire n'a pas choisi : `LAMES_A_PART` de `outils/caisses.py`), soins, grenades, camos |
+| `equipement` | heraliz_armory, heraliz_composants : armures (24/12, choix du propriétaire : dix tenues complètes de 8 pièces, toutes différentes ; les treize autres retirées, identifiants gardés : `outils/donnees/objets_retires.json` « tenues » et `SetDef.RETIREES`, à tenir à jour ensemble), combinaisons, composants |
 | `sacs` | backpacked (Backpacked de MrCrayfish, LGPL) |
 | `loot` | heraliz_loot : conteneurs, rotation, raretés |
 | `bunker` | heralisz_bunker (+ HBM Modernized, GPL) : portes, cartes d'accès, salles à carte |
@@ -126,6 +126,15 @@ dans `saison/SaisonVue.bareme()` pour l'onglet Saison, annonces, loot, objet d'�
 - Contrôle en jeu : captures automatiques dans un vrai client (`docs/AUDIT_UI.md` : `outils/client_essai.py`, mod
   `modules/capture` jamais livré, scripts `outils/capture/scripts/`). Serveur d'essai local seulement : sans AuthMe, lancer
   avec `-Dheraliz.essai.sansAuthme=true` ET `server-ip=127.0.0.1` (jamais sur le Ptero).
+
+## Goûts du propriétaire (visuel)
+
+- Armures (24/12) : réalistes, façon DayZ, jamais futuristes ni chevaliers ; près du corps, couleurs franches, le regard du joueur visible, une
+  histoire par tenue (police, ranger, neige…). Montrer chaque pièce séparée, puis la tenue portée, à côté de celle d'aujourd'hui. Le Titan ne
+  revient pas.
+- Barres de vie et de nourriture : façon craie (`dayzhotbar.client.JaugeArt`, validée le 24/12). Arbres : feuilles ajourées, vraies branches.
+- Outils en main : grands à l'écran, tenus à deux mains, sous le panneau de quête (`GestesOutils`, généré par
+  `modules/recolte/outils/outils_v2/gestes.py`).
 
 ## Performances (priorité)
 

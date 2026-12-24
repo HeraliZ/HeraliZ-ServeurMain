@@ -135,6 +135,11 @@ Rien de cette liste n'a encore été testé en jeu. Le numéro (§) renvoie à l
     Les nouveaux ne doivent rien faire perdre. Si un PC perd des images : garder « anciens » chez ce joueur, ou pour tous
     `[arbres] nouveaux = false` dans `world/serverconfig/heralisz_utils-server.toml` (compte au redémarrage).
 66. Barres de vie et de nourriture (style craie) : se blesser, saigner, avoir faim ; les nombres restent lisibles de jour comme de nuit.
+67. Armures : porter deux ou trois tenues complètes (8 pièces), se regarder, viser, s'accroupir, regarder un autre joueur de près et de
+    loin. Les treize tenues retirées ne sortent plus d'aucun conteneur ni de l'onglet créatif. Compte neuf : la tenue de départ a ses 8 pièces.
+68. Miner chaque sorte de rocher jusqu'au bout, abattre un épicéa et un bouleau : l'entaille s'ouvre, l'arbre tombe, la récolte est la même.
+69. Kukri et Katana (staff, dans aucune caisse) : `/give <joueur> heralisz_tactical:melee{MeleeWeaponId:"heralisz_melee:kukri"}` puis
+    `katana` : tirer la lame, frapper un zombie des deux clics, inspecter ; un autre joueur regarde.
 
 ## À prévoir à part
 
