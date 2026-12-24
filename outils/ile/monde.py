@@ -135,7 +135,7 @@ def asseoir_region(dossier, rx, rz, A):
     import blocs as B
     try:
         import asseoir
-        a = np.array(A, dtype=np.int64)
+        a = np.array(A, dtype=np.int32)
         n = asseoir.asseoir(a, B.NOMS, B.ID)
         f = Path(dossier).parent / "asseoir" / ("r.%d.%d.json" % (rx, rz))
         f.parent.mkdir(parents=True, exist_ok=True)

@@ -18,7 +18,8 @@ RETIRER = re.compile(r":(chain|cable_pente|cables_pendants|chemin_cables|echaf_c
                      r"neon_\w+|lampe_\w+|lanterne_\w+|gyrophare|treillis_\w+|poutre_\w+|bout_poutre|mousse_pendante|gravats|jonchee|papiers_au_sol|garde_corps\w*|grillage\w*|gaine_\w+|gros_tuyau_\w+|"
                      r"\w+_(?:slab|dalle|fence|fence_gate|wall|mur|trapdoor|planks|button|carpet|wool|stairs|escalier))$")
 MONTER = re.compile(r":(neon_plafonnier|neon_plafonnier_eteint|neon_plafond|lampe_urgence|chemin_cables|faux_plafond|glacons)$")
-GARDER = re.compile(r"^heraliz_loot:|^crac:|^cfm:|heralisz_bunker|_door|porte|:partie$|coffre|chest|keypad|clavier|drapeau|recycleur|bourse|distributeur|vehicule|voie_|rail")      # jamais retirés : le contrôle les signale
+# jamais touchés, vérifié case par case à la fin : contenants, portes, lecteurs de carte, bornes, recycleurs, drapeaux, blocs des autres mods (« :partie » : le reste d'un grand objet)
+GARDER = re.compile(r"^(?!minecraft:|heraliz_decors:|heralisz_utils:|heralizcasino:)|_door|porte(?!_serviettes)|:partie$|coffre|chest|barrel|keypad|clavier|lecteur|borne(?!_incendie)|terminal|drapeau|recycleur|bourse|distributeur|vehicule|voie_|rail|command|spawner")
 BASSE = re.compile(r"_(?:slab|dalle)\[(?:.*,)?type=bottom")
 HAUTE = re.compile(r"_(?:slab|dalle)\[(?:.*,)?type=top")
 _F = None
@@ -35,8 +36,10 @@ def asseoir(a, noms, ident):
     def tables():
         return _F.tables([noms[i] if i in pr else "" for i in range(len(noms))])
     P, R, S, L, C, T = tables()
-    air = np.ones(len(noms), bool)
-    air[list(pr)] = False
+    garde = np.zeros(len(noms), bool)
+    garde[[i for i, e in pr.items() if GARDER.search(e.split("[")[0])]] = True
+    gardes = np.flatnonzero(garde[a.ravel()])
+    valeurs = a.ravel()[gardes]
     # 1. posé sur une couche basse
     bas = np.zeros(len(noms), np.int64)
     for i, e in pr.items():
@@ -51,15 +54,15 @@ def asseoir(a, noms, ident):
         y, z, x = np.nonzero((bas[a[:-1]] > 0) & pose[a[1:]])
         a[y, z, x] = bas[a[y, z, x]]
         n["couche montée sous un objet"] += len(y)
+        n["cases"] += len(y)
 
     def nouveau(e):
-        nonlocal P, R, S, L, C, T, air
+        nonlocal P, R, S, L, C, T
         i = ident(e)
+        n["cases"] += 1
         if i not in pr:
             pr[i] = e
             P, R, S, L, C, T = tables()
-            air = np.ones(len(noms), bool)
-            air[list(pr)] = False
         return i
     # 2. vanne sur une conduite couchée : la conduite monte jusqu'à elle
     v = [i for i, e in pr.items() if e.startswith("heralisz_utils:vanne")]
@@ -88,6 +91,7 @@ def asseoir(a, noms, ident):
                 k = int(a[b, z, x]) if b >= 0 else 0
                 if k in pr and P[k, 0] & R[i, 1] and not AC.PEND.search(pr[k].split("[")[0]) and pr[k].split("[")[0] != "heraliz_decors:pneu":
                     a[b + 1:y + 1, z, x] = nouveau("heraliz_decors:cable_pente[facing=east,pente=droite,suspente=false]")
+                    n["cases"] += y - b - 1
                     n["fer droit"] += y - b
                     continue
             tient = False
@@ -116,12 +120,14 @@ def asseoir(a, noms, ident):
                     n["remonté au plafond"] += 1
                 elif not MONTER.search(nom):
                     a[y + 1:y + d, z, x] = nouveau("minecraft:chain[axis=y,waterlogged=false]")
+                    n["cases"] += d - 2
                     n["chaîne jusqu'au plafond"] += 1
                 else:
                     tient = False
                 break
             if not tient and not GARDER.search(nom) and not (y + 1 < a.shape[0] and int(a[y + 1, z, x]) in pr):
                 a[y, z, x] = 0
+                n["cases"] += 1
                 n["pendait à rien, retiré"] += 1
     # 4. montants et traverses : le bout va jusqu'à la poutre voisine ; chaîne couchée au bout libre : une tige de fer
     F6 = {"east": 4, "west": 5, "south": 2, "north": 3}
@@ -178,7 +184,13 @@ def asseoir(a, noms, ident):
         elif len(g) <= 60 and all(RETIRER.search(q.split("[")[0]) for q in e) or len(g) <= 24 and not any(GARDER.search(q) for q in e):
             for k in g:
                 a[k] = 0
+            n["cases"] += len(g)
             n["morceau en l'air retiré"] += 1
         elif not all(AC.PLANTE.search(q.split("[")[0]) for q in e):
             n["objet en l'air laissé"] += 1
+    q = a.reshape(-1)[gardes] if a.flags["C_CONTIGUOUS"] else a.ravel()[gardes]
+    m = q != valeurs
+    if m.any():                                                        # n'arrive jamais ; si une règle nouvelle s'y trompait, tout est remis
+        a.reshape(-1)[gardes[m]] = valeurs[m]
+        n["contenant ou porte remis en place"] += int(m.sum())
     return n

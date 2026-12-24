@@ -35,6 +35,18 @@ SANS_ESSENCE = {"t4_jerricans": (("t3_jerricans_essence", 1.0),), "t1_jerricans"
 VERS_ARMES = {"casier_militaire": "armoire_fusils_ouverte", "casier_militaire_ouvert": "armoire_fusils_ouverte", "caisse_scellee": "caisse_prototype", "valise_diplomatique": "caisse_prototype",
               "bidons_eau_onu": "caisse_armes_onu", "cantine_onu": "caisse_armes_onu", "sacs_sable": "caisse_fusils"}
 ARMURERIES = {"radio": 26, "plateforme": 7, "bunker_bois": 4, "silo": 7}
+# lot C (24/12, EN ATTENTE du choix du propriétaire : False = aucun effet) : valeur voulue d'une salle à carte pleine, par bâtiment (hérals, plus haut palier) ; vertes 600 à 800, les deux
+# bleues les plus pauvres vers 1 600. Mêmes places, mêmes tailles : seuls le palier ou l'objet changent, les tables t1 à t6 ne bougent pas
+SALLES_RELEVEES = False
+SALLES_BUT = {"sanatorium": (650, 5), "ville_mairie": (640, 5), "gaz_controle": (680, 5), "capitainerie": (600, 5), "ville_commissariat": (650, 5), "prison_administration": (740, 5),
+              "desert_fort": (1600, 6), "cargo_echoue": (1600, 6)}
+SALLES_AUTRES = {"caisse_cartouches": "t5_caisse_optiques", "gilet_caisse": "t4_gilets_pare_balles", "sac_secours": "t5_caisse_medicale_onu", "trousse_soins": "t5_glaciere_vaccins",
+                 "malle_pompier": "t5_caisse_medicale_onu", "caisse_securite_civile": "t5_caisse_transmissions", "caisse_radio": "t5_caisse_transmissions", "sac_tactique": "t5_caisse_optiques",
+                 "caisses_munitions": "t5_caisse_munitions_lourdes", "caisse_grenades": "t5_caisse_fusees", "caisse_preuves": "t5_caisse_optiques", "cage_scelles": "t5_caisse_munitions_lourdes",
+                 "caisse_medicale": "t5_caisse_medicale_onu", "caisse_explosifs": "t5_caisse_fusees", "caisse_munitions_bois": "t5_caisse_munitions_lourdes", "caisse_obus": "t5_caisse_munitions_lourdes",
+                 "caisse_fusees": "t6_caisse_scellee", "caisse_optiques": "t6_caisse_prototype", "caisse_transmissions": "t6_boite_noire", "caisse_munitions_lourdes": "t6_caisse_scellee", "etagere_scelles": "t5_etagere_militaire", "etagere_scelles_tombee": "t5_etagere_militaire_tombee",
+                 "caisse_medicale_onu": "t6_capsule_echantillons", "armoire_armes": "t6_armoire_forte", "armoire_fusils_ouverte": "t6_armoire_forte", "casier_militaire": "t6_armoire_forte",
+                 "casier_militaire_ouvert": "t6_armoire_forte"}
 NOM = re.compile(r"^([a-z]+)(\d)(_.*)$")
 
 
@@ -77,6 +89,33 @@ def lieu(x, z):
 def _cases(n):
     from volume import CONT
     return sorted(map(tuple, CONT[n]["cellules"])) if n in CONT else None
+
+
+def relever_salles(pj, tous, echanger):
+    """Lot C : monte un à un les conteneurs les plus bas d'une salle à carte trop pauvre, jusqu'à la valeur voulue."""
+    out = []
+    for p in pj:
+        but, haut = SALLES_BUT.get(p["nom"], (0, 0))
+        l = p.get("notes", {}).get("salle") or []
+        for s in (l if isinstance(l, list) else [l]) if but else ():
+            b = [s["boite"][k] + (p["x"], p["y"], p["z"])[k % 3] for k in range(6)]
+            cs = [c for c in p["loot"] if b[0] <= c[0] <= b[3] and b[1] <= c[1] <= b[4] and b[2] <= c[2] <= b[5]]
+            v0 = v = sum(VALEURS[niveau(c[3])] for c in cs)
+            while v < but:
+                mieux = []
+                for c in cs:
+                    k = niveau(c[3])
+                    q = NOM.match(c[3])
+                    j = jumeau(c[3], k + 1, tous) or SALLES_AUTRES.get(q[3][1:])
+                    if j in tous and k < niveau(j) <= haut and _cases(j) == _cases(c[3]):
+                        mieux.append((niveau(j), abs(v + VALEURS[niveau(j)] - VALEURS[k] - but), tirage(c[0], c[1], c[2]), c, j))
+                if not mieux:
+                    break
+                _, _, _, c, j = min(mieux, key=lambda q: q[:3])
+                v += VALEURS[niveau(j)] - VALEURS[niveau(c[3])]
+                echanger(c, j)
+            out.append("%s %d -> %d" % (p["nom"], v0, v))
+    return out
 
 
 def bord_de_mer(T, r=24):
@@ -199,6 +238,8 @@ def monter(pj, T=None, dire=print):
             if j in tous and _cases(j) == _cases(c[3]) and arm[id_] < combien:
                 echanger(c, j)
                 arm[id_] += 1
+    if SALLES_RELEVEES:
+        dire("[niveaux] salles à carte relevées : " + ", ".join(relever_salles(pj, tous, echanger)))
     dire("[niveaux] jerricans sans essence remplacés : %s ; meubles à armes ajoutés : %s" % (dict(Counter({"%s -> %s" % k: v for k, v in ess.items()})), dict(arm)))
     dire("[niveaux] petits postes : %d T5 rendus en T4" % baisse)
     dire("[niveaux] valeur moyenne d'un conteneur relevée : " + ", ".join(releves))
