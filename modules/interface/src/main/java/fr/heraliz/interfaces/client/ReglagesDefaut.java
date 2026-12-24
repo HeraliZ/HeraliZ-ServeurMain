@@ -28,15 +28,15 @@ import net.minecraftforge.fml.loading.FMLPaths;
  *     verticale coupée et images par seconde illimitées ; version 5, 19/11, choix du propriétaire : images par seconde
  *     plafonnées à {@link #PLAFOND_IPS} au lieu d'illimitées, carte graphique moins chargée, moins de chauffe sur les
  *     portables, temps entre deux images plus régulier ; version 6, 24/12 : écran de rechargement des images noir au lieu
- *     du rouge vif de Minecraft, vu en pleine partie en changeant de profil). Le joueur peut les remettre : on n'y
- *     revient pas.</li>
+ *     du rouge vif de Minecraft, vu en pleine partie en changeant de profil ; version 7, 24/12 : lumière douce allumée, voir
+ *     {@link Qualite.Profil}). Le joueur peut les remettre : on n'y revient pas.</li>
  *     <li>à chaque lancement : le cran {@link #CRAN_PLAFOND} du réglage vaut {@link #PLAFOND_IPS} images par seconde
  *     ({@link #plafond}).</li>
  * </ul>
  */
 final class ReglagesDefaut {
     /** À monter pour reposer de nouveaux réglages une fois chez tout le monde. */
-    static final int VERSION = 6;
+    static final int VERSION = 7;
     /** Plafond d'images par seconde posé par HeraliZ (version 5). */
     static final int PLAFOND_IPS = 144;
     /**
@@ -87,6 +87,9 @@ final class ReglagesDefaut {
         }
         if (avant < 6) {
             o.darkMojangStudiosBackground().set(true);       // changer de profil recharge les images : fond noir, pas rouge
+        }
+        if (avant < 7) {
+            o.ambientOcclusion().set(true);                  // plus de carrés de lumière dans les pièces
         }
         o.save();
         plafond(mc);

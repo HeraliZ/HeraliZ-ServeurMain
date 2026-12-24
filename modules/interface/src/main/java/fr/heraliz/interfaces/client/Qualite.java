@@ -31,7 +31,9 @@ public final class Qualite {
     }
 
     public enum Profil {
-        PERFORMANCE("performance", GraphicsStatus.FAST, 6, ParticleStatus.MINIMAL, 2, CloudStatus.OFF, 0, 0, false, false, 0.75),
+        // 24/12 : lumière douce aussi en Performance. Sans elle, chaque bloc a une seule clarté : des carrés de lumière partout dans les pièces. Mesuré dans le vrai jeu
+        // (ci_lumiere_douce.json, coupée puis allumée au même endroit) : aucune image perdue, seul le calcul d'un morceau de carte est un peu plus long
+        PERFORMANCE("performance", GraphicsStatus.FAST, 6, ParticleStatus.MINIMAL, 2, CloudStatus.OFF, 0, 0, false, true, 0.75),
         // 18/11 : plus de filtrage anisotrope (avant x4 et x8) : il lit au-delà du bord de chaque texture dans la grande
         // texture des blocs, d'où un trait foncé entre chaque bloc vu en biais (capture du propriétaire, neige de l'Arctique,
         // carte AMD ; même avec les mipmaps à 0)

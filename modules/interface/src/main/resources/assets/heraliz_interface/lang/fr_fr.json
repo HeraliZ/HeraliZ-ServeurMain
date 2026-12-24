@@ -67,7 +67,7 @@
   "gui.heraliz_interface.pause.graphismes.performance": "Performance",
   "gui.heraliz_interface.pause.graphismes.equilibre": "Équilibré",
   "gui.heraliz_interface.pause.graphismes.qualite": "Qualité",
-  "gui.heraliz_interface.pause.graphismes.aide1": "Performance : graphismes rapides, vue à 6, sans nuages, ombres ni lumière douce.",
+  "gui.heraliz_interface.pause.graphismes.aide1": "Performance : graphismes rapides, vue à 6, sans nuages ni ombres sous les personnages.",
   "gui.heraliz_interface.pause.graphismes.aide2": "Équilibré : graphismes détaillés, vue à 8, nuages, lumière douce.",
   "gui.heraliz_interface.pause.graphismes.aide3": "Qualité : toutes les particules, ombres, textures encore plus nettes.",
   "gui.heraliz_interface.pause.graphismes.aide4": "Le brouillard ne change pas.",
