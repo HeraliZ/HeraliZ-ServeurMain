@@ -1,0 +1,57 @@
+"""Vues de la vraie carte pour juger la lumière, le ciel et les textures du 24/12 : huit points de vue de référence, à midi, le
+matin, le soir et sous la pluie. Rendu logiciel, hors du jeu (ni zombies, ni armes, ni gouttes de pluie)."""
+import os
+import pickle
+import sys
+from pathlib import Path
+
+import numpy as np
+
+ICI = Path(__file__).resolve().parent
+sys.path.insert(0, str(ICI))
+import ambiance24 as A  # noqa: E402
+from rendu import scene as S  # noqa: E402
+from rendu.ressources import Pile  # noqa: E402
+
+LOTS = ICI.parents[1]                                                   # maquettes/visuel_24dec
+VUES = {"foret": (560.5, 440.5, 200, -4), "plage": (-1690.5, -160.5, 150, 3), "pente": (-1699.5, -476.5, -75, 2), "riviere": (-1060.5, 80.5, 40, 4),
+        "neige": (-160.5, -1660.5, 20, 0), "zone_morte": (1345.5, 1345.5, 200, 4), "desert": (1340.5, -459.5, 300, 2), "ville": (-1000.5, 770.5, 90, -4)}
+NOMS = {"foret": "Forêt", "plage": "Plage et mer", "pente": "Pente herbeuse", "riviere": "Rivière", "neige": "Île arctique", "zone_morte": "Zone morte",
+        "desert": "Désert", "ville": "Ville"}
+MATIN, SOIR = 24000 - 60, 12000                                          # soleil à 11° : 6 h 00 environ, 18 h 00
+
+
+class SceneRapide(S.Scene):
+    """Scène dont la carte et la lumière sont gardées sur le disque (dossier cache) : seules les textures sont refaites."""
+
+    def __init__(self, pile, regions, x, z, r=128, detaille=False, mip=2, cache=None):
+        f = Path(cache or regions) / ("sc_%d_%d_%d.pkl" % (x, z, r))
+        if cache and f.exists():
+            self.pile, self.detaille, self.mip = pile, detaille, mip
+            self.b, self.noms, self.org, self.biome, self.ciel, self.blocs = pickle.loads(f.read_bytes())
+            self._cuire()
+        else:
+            super().__init__(pile, regions, x, z, r, detaille, mip)
+            if cache:
+                f.write_bytes(pickle.dumps((self.b, self.noms, self.org, self.biome, self.ciel, self.blocs), 4))
+
+
+def pile(minecraft, lots=()):
+    """Pack en ligne, avec ces lots posés par-dessus (noms de dossiers de maquettes/visuel_24dec)."""
+    return Pile(minecraft, [LOTS / n / "assets" for n in lots])
+
+
+def etat(sc, x, z, zones, moment="midi", neuf=True, **o):
+    r = {"midi": dict(tick=6000), "matin": dict(tick=MATIN), "soir": dict(tick=SOIR), "pluie": dict(tick=6000, pluie=1.0), "couvert": dict(tick=6000, nuages=0.8),
+         "couchant": dict(tick=12400), "nuit": dict(tick=18000, lune=0.5)}[moment]
+    return A.Etat(neuf=neuf, zone=zones.niveau(x, z), **{**r, **o})
+
+
+def chemins():
+    s = os.environ.get("HZ_ESSAI", "/tmp/claude-0/s/673933148454/scratchpad")
+    return s + "/b15_visuel/monde/carte_nouvelle/region", s + "/p2_fluidite_combat/mc/client.jar", s + "/paysage/tmp"
+
+
+def nuages_defaut():
+    f = Path(chemins()[2]) / "nuages.npy"
+    return np.load(f) if f.exists() else None

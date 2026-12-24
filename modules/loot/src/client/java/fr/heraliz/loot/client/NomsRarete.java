@@ -10,6 +10,7 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSink;
 import net.minecraft.util.StringDecomposer;
 import net.minecraft.world.item.ItemStack;
@@ -43,6 +44,15 @@ public final class NomsRarete {
         if (RaretesObjets.choisie(st) != null) return colorer(nom, TextColor.fromRgb(couleur), true, null);
         // rareté de Minecraft : seul le texte de sa couleur (ou sans couleur) change, les couleurs propres du nom restent
         return colorer(nom, TextColor.fromRgb(couleur), false, st.getRarity().getStyleModifier().apply(Style.EMPTY).getColor());
+    }
+
+    /** Police des écrans, à la place de la police pixel de Minecraft (24/12 : c'était le dernier texte du jeu à la garder). */
+    private static final ResourceLocation POLICE = new ResourceLocation("heraliz_noyau", "ui_bold");
+
+    /** Nom affiché au-dessus de la barre d'objets : couleur de sa rareté, police des écrans. */
+    public static Component enMain(@Nullable ItemStack st, Component nom) {
+        Component n = nom(st, nom);
+        return n == null ? null : n.copy().withStyle(s -> s.withFont(POLICE));
     }
 
     /** Noms des packs d'armes déjà sans couleurs, par clé de traduction ; vidé quand la langue change (rechargement). */
