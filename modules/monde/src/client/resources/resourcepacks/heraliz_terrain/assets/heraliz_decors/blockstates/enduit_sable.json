@@ -1,0 +1,17 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "heraliz_decors:block/enduit_sable",
+    "weight": 6
+   },
+   {
+    "model": "heralisz_utils:block/ville/enduit_sable_2",
+    "weight": 6
+   },
+   {
+    "model": "heralisz_utils:block/ville/enduit_sable_3"
+   }
+  ]
+ }
+}

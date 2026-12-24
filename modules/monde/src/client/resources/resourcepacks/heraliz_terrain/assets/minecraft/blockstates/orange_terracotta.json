@@ -1,0 +1,20 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "minecraft:block/orange_terracotta",
+    "weight": 5
+   },
+   {
+    "model": "heralisz_utils:block/ville/orange_terracotta_2",
+    "weight": 5
+   },
+   {
+    "model": "heralisz_utils:block/ville/orange_terracotta_3"
+   },
+   {
+    "model": "heralisz_utils:block/ville/orange_terracotta_4"
+   }
+  ]
+ }
+}

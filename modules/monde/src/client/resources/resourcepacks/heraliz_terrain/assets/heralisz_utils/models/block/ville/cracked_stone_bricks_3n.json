@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/cube_bottom_top",
+ "textures": {
+  "top": "heralisz_utils:block/ville/cracked_stone_bricks_3",
+  "bottom": "heralisz_utils:block/ville/cracked_stone_bricks_mur",
+  "side": "heralisz_utils:block/ville/cracked_stone_bricks_mur_3"
+ }
+}

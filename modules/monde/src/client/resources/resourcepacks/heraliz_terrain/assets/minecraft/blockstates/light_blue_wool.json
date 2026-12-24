@@ -1,0 +1,13 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "minecraft:block/light_blue_wool",
+    "weight": 5
+   },
+   {
+    "model": "heralisz_utils:block/ville/light_blue_wool_2"
+   }
+  ]
+ }
+}

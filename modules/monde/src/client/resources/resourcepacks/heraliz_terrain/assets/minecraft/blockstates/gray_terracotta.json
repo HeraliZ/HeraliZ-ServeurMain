@@ -1,0 +1,20 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "minecraft:block/gray_terracotta",
+    "weight": 7
+   },
+   {
+    "model": "heralisz_utils:block/ville/gray_terracotta_2",
+    "weight": 7
+   },
+   {
+    "model": "heralisz_utils:block/ville/gray_terracotta_3"
+   },
+   {
+    "model": "heralisz_utils:block/ville/gray_terracotta_4"
+   }
+  ]
+ }
+}

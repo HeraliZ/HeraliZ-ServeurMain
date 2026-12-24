@@ -1,0 +1,36 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "heraliz_decors:block/enduit_blanc_use",
+    "weight": 8
+   },
+   {
+    "model": "heralisz_utils:block/ville/enduit_blanc_use_1m",
+    "weight": 8
+   },
+   {
+    "model": "heralisz_utils:block/ville/enduit_blanc_use_2",
+    "weight": 8
+   },
+   {
+    "model": "heralisz_utils:block/ville/enduit_blanc_use_2m",
+    "weight": 8
+   },
+   {
+    "model": "heralisz_utils:block/ville/enduit_blanc_use_3",
+    "weight": 8
+   },
+   {
+    "model": "heralisz_utils:block/ville/enduit_blanc_use_3m",
+    "weight": 8
+   },
+   {
+    "model": "heralisz_utils:block/ville/enduit_blanc_use_4"
+   },
+   {
+    "model": "heralisz_utils:block/ville/enduit_blanc_use_4m"
+   }
+  ]
+ }
+}

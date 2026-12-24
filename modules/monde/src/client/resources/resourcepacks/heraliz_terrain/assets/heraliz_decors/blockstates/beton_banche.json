@@ -1,0 +1,24 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "heraliz_decors:block/beton_banche",
+    "weight": 7
+   },
+   {
+    "model": "heralisz_utils:block/ville/beton_banche_2",
+    "weight": 7
+   },
+   {
+    "model": "heralisz_utils:block/ville/beton_banche_3",
+    "weight": 3
+   },
+   {
+    "model": "heralisz_utils:block/ville/beton_banche_4"
+   },
+   {
+    "model": "heralisz_utils:block/ville/beton_banche_5"
+   }
+  ]
+ }
+}
