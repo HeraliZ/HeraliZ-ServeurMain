@@ -31,8 +31,8 @@ complète est dans `serveur/commandes/ile_24dec.txt` (lignes « warp nom »).
 
 ## 4. Se battre
 
-- [ ] Tirer sur quelqu'un caché derrière un gros rocher, un tronc d'arbre, une voiture : la balle s'arrête.
-- [ ] Tirer à travers un buisson ou des roseaux : la balle passe.
+- [ ] Tirer sur quelqu'un caché derrière une voiture ou un mur de base : la balle s'arrête (rochers et troncs : déjà prouvé, 0 touche sur 10).
+- [ ] Se cacher dans un buisson ou des roseaux : on y est moins visible, mais les balles passent (prouvé, 10 sur 10).
 - [ ] Un combat à plusieurs dans une rue de Vertigny : pas de saccade.
 
 ## 5. Bois et base
