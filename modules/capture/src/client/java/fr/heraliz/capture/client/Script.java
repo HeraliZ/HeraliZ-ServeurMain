@@ -73,6 +73,7 @@ import java.util.concurrent.CompletableFuture;
  *     fenêtre ; {@code {"legers": "nom"}} : quels objets font les faces autour du joueur, par version (noyau) ;
  *     {@code {"embarquer": true}} : trois passants de la foule dans le véhicule le plus proche ; {@code "balles": 30} avec « comparer » : balles traçantes des
  *     passants armés, en vol au moment de l'image ;
+ *     {@code {"boites": true}} : boîtes de collision des entités dessinées (F3 + B) ;
  *     {@code {"joueurs": "nom"}} : les autres joueurs : envoyés ou non par le serveur, nom dessiné ou non ({@link NomsVus}) ; {@code {"regle_noms":
  *     "CLAN"}} : le réglage {@code noms_carte}, comme si le serveur l'avait envoyé ;
  *     {@code {"noms": true}} : noms de la foule toujours affichés, et dans le journal ce que le jeu en décidait ;
@@ -325,6 +326,8 @@ final class Script {
                 for (JsonElement e : o.getAsJsonArray("distances")) d.add(e.getAsDouble());
                 Foule.aligner(mc, d);
             } else Foule.poser(mc, o.get("foule").getAsInt(), o.has("rayon") ? o.get("rayon").getAsDouble() : 14, o.has("sans") ? textes(o.getAsJsonArray("sans")) : List.of(), o.has("complet"), o.has("situations"));
+        } else if (o.has("boites")) {
+            mc.getEntityRenderDispatcher().setRenderHitBoxes(o.get("boites").getAsBoolean());
         } else if (o.has("joueurs")) {
             NomsVus.dire(mc, o, s -> journal(mc, s));
         } else if (o.has("regle_noms")) {
