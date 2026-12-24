@@ -85,7 +85,13 @@ public class TransitionSealBlockEntity extends BlockEntity {
          return false;
       }
 
-      Direction facing = (Direction)this.level.getBlockState(this.worldPosition).getValue(TransitionSealBlock.FACING);
+      // état gardé par le bloc : lu dans le monde, un morceau de carte déjà déchargé rend de l'air et le jeu plante
+      BlockState state = this.getBlockState();
+      if (!state.hasProperty(TransitionSealBlock.FACING)) {
+         return false;
+      }
+
+      Direction facing = (Direction)state.getValue(TransitionSealBlock.FACING);
       return facing == Direction.EAST || facing == Direction.WEST;
    }
 
