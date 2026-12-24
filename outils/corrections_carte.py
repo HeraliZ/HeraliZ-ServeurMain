@@ -26,11 +26,11 @@ DOSSIER = Path(__file__).resolve().parent.parent / "serveur" / "config" / "heral
 ETAT = re.compile(r"^[a-z0-9_.-]+:[a-z0-9_./-]+(\[[a-z0-9_]+=[a-z0-9_]+(,[a-z0-9_]+=[a-z0-9_]+)*\])?$")
 MAX = 400_000
 # blocs qui servent au jeu : jamais posés ni retirés par une correction
-INTERDITS = re.compile(r"^(heralisz_bunker|crac|heraliz_quetes|heraliz_extraction|heraliz_recolte|heralizcrates|heralizcasino|"
+INTERDITS = re.compile(r"^(heralisz_bunker|crac|heraliz_quetes|heraliz_extraction|heraliz_recolte|heralizcrates|"
                        r"heralisz_clans|heraliz_clashwar|heralisz_armory|heraliz_armory):|"
                        r"^minecraft:(spawner|command_block|chain_command_block|repeating_command_block|structure_block|jigsaw|beacon|bedrock)(\[|$)")
-# blocs à contenu : seulement avec "contenus": true
-CONTENU = re.compile(r"^heraliz_loot:|^minecraft:(chest|trapped_chest|barrel|.*shulker_box|furnace|blast_furnace|smoker|hopper|dispenser|dropper|"
+# blocs à contenu : seulement avec "contenus": true (sur la carte, le mobilier du casino ne sert que de décor : lampes, néons, tabourets)
+CONTENU = re.compile(r"^(heraliz_loot|heralizcasino):|^minecraft:(chest|trapped_chest|barrel|.*shulker_box|furnace|blast_furnace|smoker|hopper|dispenser|dropper|"
                      r"brewing_stand|ender_chest)(\[|$)")
 
 
