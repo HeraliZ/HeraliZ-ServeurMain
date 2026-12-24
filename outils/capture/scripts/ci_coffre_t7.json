@@ -1,0 +1,192 @@
+{
+ "_lisez_moi": [
+  "Écran du coffre T7 et de la caisse de largage : ouverture, carré tracé, révélation, tout identifié. Écrit par un programme de l'atelier du 24/12."
+ ],
+ "options": {
+  "largeur": 1920
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "op @j"
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -411.5 71 1619.5 90 5"
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "commande": "gamemode survival"
+  },
+  {
+   "commande": "effect give @s minecraft:resistance 900 10 true"
+  },
+  {
+   "console": "give @j minecraft:bread 3"
+  },
+  {
+   "console": "loot give @j loot minecraft:empty"
+  },
+  {
+   "regard": [
+    0,
+    5
+   ]
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "commande": "heralizloot apparaitre mallette ~2 ~ ~ 600"
+  },
+  {
+   "attendre": 120
+  },
+  {
+   "bloc": [
+    "~2",
+    "~",
+    "~"
+   ]
+  },
+  {
+   "attendre": 90
+  },
+  {
+   "capture": "t7_a_ouverture"
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "capture": "t7_b_trace"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "capture": "t7_c_revele"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "capture": "t7_d_suite"
+  },
+  {
+   "attendre": 300
+  },
+  {
+   "capture": "t7_e_suite"
+  },
+  {
+   "attendre": 900
+  },
+  {
+   "capture": "t7_f_fin"
+  },
+  {
+   "attendre": 900
+  },
+  {
+   "capture": "t7_g_tout"
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "execute as @j at @s run summon airstrike:supply_crate ~ ~ ~3 {Items:[{Slot:2b,id:\"heraliz_composants:canon_4\",Count:1b},{Slot:4b,id:\"minecraft:bread\",Count:5b},{Slot:12b,id:\"heraliz_composants:canon_2\",Count:2b},{Slot:22b,id:\"heraliz_recolte:hache_pioche\",Count:1b}]}"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "regard": [
+    0,
+    20
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "l0_caisse"
+  },
+  {
+   "entite": "airstrike:supply_crate"
+  },
+  {
+   "attendre": 90
+  },
+  {
+   "capture": "l7_a_ouverture"
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "capture": "l7_b_trace"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "capture": "l7_c_revele"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "capture": "l7_d_suite"
+  },
+  {
+   "attendre": 300
+  },
+  {
+   "capture": "l7_e_suite"
+  },
+  {
+   "attendre": 900
+  },
+  {
+   "capture": "l7_f_fin"
+  },
+  {
+   "attendre": 900
+  },
+  {
+   "capture": "l7_g_tout"
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "journal": "fin"
+  }
+ ]
+}

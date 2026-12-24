@@ -17,7 +17,7 @@ import net.minecraftforge.fml.common.Mod;
  * Couleur de rareté derrière les objets (choix du propriétaire) : un très léger dégradé de la couleur de la rareté, du
  * haut de la case (transparent) vers le bas (22 %), et un trait fin en bas de la case. Dans tous les écrans à cases
  * (inventaire, coffres, sacs, créatif...), dessiné après le fond de l'écran et avant les objets ; la barre d'objets façon
- * DayZ l'appelle aussi ({@link #couleur}, par réflexion). Les coffres T7 gardent leur propre révélation des raretés.
+ * DayZ l'appelle aussi ({@link #couleur}, par réflexion). Un « ? » de coffre T7 n'a pas de rareté : rien derrière lui.
  */
 @Mod.EventBusSubscriber(modid = HeralizLoot.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
 public final class RaretesClient {
@@ -30,7 +30,6 @@ public final class RaretesClient {
     @SubscribeEvent
     public static void fonds(ContainerScreenEvent.Render.Background e) {
         AbstractContainerScreen<?> ecran = e.getContainerScreen();
-        if (ecran instanceof CoffreEcran) return;
         GuiGraphics g = e.getGuiGraphics();
         int gx = ecran.getGuiLeft(), gy = ecran.getGuiTop();
         for (Slot s : ecran.getMenu().slots) {
