@@ -9,7 +9,7 @@ LOT=[int(q) for q in sys.argv[sys.argv.index('--lot')+1].split('/')] if '--lot' 
 def lac(d): return round(math.degrees(math.atan2(-d[0],d[1])))%360
 AS.R.charger(); V=AS.lire_villes(); f=N/'reseau.json'; f=f if f.exists() else ILE/'routes/reseau.json'; G=json.loads(f.read_text()); g={'general':G,'villes':[dict(q,ville=n) for n,l,*_ in V for q in l]}; R=G['routes']; NOM={r['nom']:r for r in R}
 # (nom, route, point près duquel on se place, recul)
-S=[('mur_C2a','C2',(-460,-460)),('mur_C2b','C2',(-455,-600)),('mur_C2c','C2',(-430,-660)),('mur_C3','C3',(450,-610)),('mur_C3b','C3',(500,-560)),('mur_D9','D9',(-1420,-510)),('mur_D2','D2',(-1040,-830)),('mur_157','petits_lieux',(215,-650))]
+S=[('bord_desert','',(948,388)),('bord_n1','N1',(-290,837)),('bord_d4','D4',(-1035,-365)),('neige_cretes','rue_des_cretes',(-737,-1033)),('jalons','G2',(-1003,-1330)),('sentier_desert','petits_lieux',(571,618)),('pont_glace','G2',(-923,-1090)),('bord_n6','N6',(500,300))]
 for k,(nom,r,p) in enumerate(S):
     if k%LOT[1]!=LOT[0]: continue
     T=AS.lire_terrain(); x,z=p; fen=(int(max(-2048,x-105)),int(max(-2048,z-105)),int(min(2048,x+105)),int(min(2048,z+105))); T,e=AP.appliquer(T,g,fen); v=AP.appliquer.v; P={'T':T,'poses':[],'extra':e,'bandes':LI.bandes(v),'noms_blocs':list(B.NOMS),'rail':(v.rail.P,v.rail.h,''.join(v.rail.G))}

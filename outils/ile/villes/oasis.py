@@ -56,10 +56,12 @@ def _creuser(T, rg):
     dn = nd.distance_transform_edt(~neuf)
     S = h + 1 + n / 8.0
     cible = 64 + np.clip(dist - 1.6, 0, None) * .20
-    berge = ~mouille & (occ == 0) & (dn < 16) & (dist < 13)
-    t = np.where(berge, np.minimum(S, cible), S)
+    berge = ~mouille & (occ == 0) & (dn < 16) & (dist < 14)
+    docc = nd.distance_transform_edt((occ == 0) | mouille)               # la plage se raccorde sans marche aux abords des tentes, du pont et du terrain d'origine
+    w = np.clip((14 - dist) / 7, 0, 1) * np.clip((docc - 1) / 4, 0, 1)
+    t = np.where(berge, S - w * np.clip(S - cible, 0, None), S)
     l = nd.gaussian_filter(np.where(mouille, 64, t), 1.4)
-    t = np.where(berge, np.clip(l, 64, S), S)
+    t = np.where(berge, S + w * (np.clip(l, 64, S) - S), S)
     e = np.round(t * 8).astype(int)
     h[berge], n[berge] = (e // 8 - 1)[berge], (e % 8)[berge]
     vert = ~mouille & (occ == 0) & (dist < 4.6 + 1.7 * b) & np.isin(mat, (3, 5, 10, 12)) & ((dn < 24) | (b > .4))

@@ -30,12 +30,28 @@ def _mur_enclos(v, pts, alea, trous=()):
                 v.pose(x, q // 2 + 1, z, "d:enduit_sable_dalle[type=bottom]")
 
 
+def _terre(v, cx, cz, rx, rz, haut, morceaux=()):
+    """Tas de terre d'un toit ou d'un mur fondu par la pluie : une butte douce, au huitième de bloc, et quelques morceaux de brique qui dépassent."""
+    n = champ(v, ech=2.2)
+    h = [[max(0, haut * (1 - ((x - cx) / rx) ** 2 - ((z - cz) / rz) ** 2) + .16 * n[z, x]) if abs(x - cx) < rx + 1 and abs(z - cz) < rz + 1 else 0 for x in range(v.l)] for z in range(v.p)]
+    for x, z, f in morceaux:
+        if v.libre(x, 1, z):
+            v.pose(x, 1, z, "d:brique_crue_escalier[facing=%s,half=bottom]" % f)
+    for z in range(max(0, int(cz - rz) - 1), min(v.p, int(cz + rz) + 2)):
+        for x in range(max(0, int(cx - rx) - 1), min(v.l, int(cx + rx) + 2)):
+            t = round(h[z][x] * 8)
+            y = 1
+            while t > 0 and v.libre(x, y, z) and v.lire(x, y - 1, z) > 1:
+                v.pose(x, y, z, "d:sable_tasse" if t >= 8 else "d:couche_sable_tasse[niveau=%d]" % t)
+                t -= 8; y += 1
+
+
 @batiment("oasis_bergerie", "ferme", (31, 10, 26), niveau=1, zones=(), cave=4, unique=True, part=.4,
           note="bergerie en terre crue : chambre du berger, étable ouverte au toit crevé, réserve à grain et sa fosse, enclos, four à pain, auvent de palmes")
 def oasis_bergerie(v, alea, o):
     m = TERRE
     v.boite(2, -2, 2, 27, -1, 8, "sandstone")
-    com = {"p": ("porte", "spruce_door", "south"), "D": ("porte", "spruce_door", "west", None, True), "d": ("porte", "spruce_door", "west"), "k": ("fen", "claustra", 1, 2),
+    com = {"p": ("porte", "d:porte_cloutee_sombre", "south"), "D": ("porte", "dark_oak_door", "west", None, True), "d": ("porte", "dark_oak_door", "west"), "k": ("fen", "claustra", 1, 2),
            "O": ("vide", 3), "I": ("bloc_mur", RONDIN + "[axis=y]", 1, 3), "L": LAMPE, "j": JARRE, "i": JARRE_M, "q": JARRE_P, "Q": ("b", "d:tapis_berbere"), "K": ("b", "d:tapis_kilim"),
            "l": ("m", "lit_simple", "south"), "c": ("c", "t2_coffre_bois", "south"), "e": ("c", "t1_etagere_poteries", "south"), "f": ("b", "d:coussin_rouge"), "g": ("b", "d:coussin"),
            "a": ("c", "nourriture1_sacs_epices", "north"), "t": ("m", "table_plateau", "south"), "m": ("b", PAILLE), "n": ("c", "t2_bottes_paille", "south"), "w": ("c", "t2_outils_jardin", "north"),
@@ -70,16 +86,14 @@ def oasis_bergerie(v, alea, o):
     for x, z in ((10, 5), (16, 4), (12, 7), (15, 7), (17, 5), (11, 4), (17, 6), (11, 6)):                          # bord rongé : la couche de terre est partie, il reste le bois
         v.pose(x, 5, z, "air")
     DG.poutre(v, 11, 1, 5, "east", "1x1", 3, "bois"); DG.poutre(v, 16, 1, 6, "north", "1x1", 3, "bois")
-    for x, z, t in ((12, 4, "moyen"), (13, 5, "grand"), (14, 5, "grand"), (13, 6, "moyen"), (15, 5, "petit"), (14, 4, "petit"), (12, 6, "petit"), (15, 6, "moyen")):
-        if v.libre(x, 1, z):
-            v.pose(x, 1, z, "d:gravats[taille=%s]" % t)
+    _terre(v, 14, 5, 3.0, 2.1, 1.35, ((12, 6, "north"), (15, 4, "west"), (16, 6, "south")))
     for x, z, f in ((10, 6, "east"), (14, 7, "south")):
         if v.libre(x, 1, z):
             v.pose(x, 1, z, "d:palme_seche[facing=%s,au_sol=true]" % f)
     # réserve : fosse à grain sous la trappe, derrière les bottes de paille
     v.boite(21, -4, 3, 26, -1, 7, "d:brique_crue"); v.vide(22, -3, 4, 25, -1, 6)
     v.boite(22, -4, 4, 25, -4, 6, "d:sable_tasse")
-    v.pose(25, 0, 6, "spruce_trapdoor[facing=west,half=top,open=false]")
+    v.pose(25, 0, 6, "dark_oak_trapdoor[facing=west,half=top,open=false]")
     for y in (-3, -2, -1):
         v.pose(25, y, 6, "ladder[facing=west]")
     v.pose(26, 0, 6, "d:sable_tasse"); v.pose(26, 1, 6, PAILLE); v.pose(24, 1, 7, PAILLE); v.pose(24, 2, 7, "d:jarre[taille=petit]")
@@ -96,8 +110,8 @@ def oasis_bergerie(v, alea, o):
     v.boite(13, 0, 23, 16, 0, 23, "d:sable_tasse")
     DG.poutre(v, 13, 3, 23, "east", "plate", 4, "bois")
     v.pose(13, 1, 23, "oak_fence_gate[facing=south,open=true]"); v.pose(16, 1, 23, "oak_fence")
-    for x, z, t in ((27, 12, "grand"), (28, 13, "moyen"), (26, 13, "moyen"), (28, 14, "petit"), (27, 14, "moyen"), (29, 12, "petit")):                                                # brèche à l'est
-        v.pose(x, 1, z, "d:gravats[taille=%s]" % t); v.pose(x, 0, z, "d:sable_tasse")
+    v.boite(26, 0, 12, 28, 0, 14, "d:sable_tasse")
+    _terre(v, 27, 13, 2.6, 1.7, .9, ((28, 12, "west"), (26, 14, "east")))                                                                                # brèche à l'est : le mur a coulé dehors
     # auvent de palmes dans l'angle, mangeoire dessous
     for x, z in ((20, 15), (26, 15), (20, 20), (26, 20), (23, 15), (23, 20)):
         v.boite(x, 1, z, x, 3, z, "oak_fence")

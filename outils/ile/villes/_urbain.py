@@ -1520,6 +1520,14 @@ def amenager(ident, T, poses=()):
         if t.any():
             b_ = nd.gaussian_filter(np.random.default_rng(graine_de(ident, "talus")).normal(size=(H, W)), 2.2)
             sol[t] = np.where(b_[t] > 1.05 * b_.std(), SOL["terre"], np.where(b_[t] < -.7 * b_.std(), SOL["herbe_haute"], SOL["pelouse"]))
+        # allée de voiture en gravier qui grimpe : deux ornières de terre dans l'herbe, comme un vrai chemin de campagne
+        gr = (sol == SOL["gravier"]) & ~voie & ~bati
+        dedans_ = gr | voie | bati
+        lab, k = nd.label(gr & nd.binary_opening(np.pad(dedans_, 4, constant_values=False), np.ones((4, 4)))[4:-4, 4:-4])
+        if k:
+            t = np.concatenate([[False], nd.mean(pend.astype(np.float32), lab, np.arange(1, k + 1)) >= .3])[lab]      # l'allée entière, ou rien
+            d_ = nd.distance_transform_cdt(np.pad(dedans_, 1, constant_values=False), "chessboard")[1:-1, 1:-1]
+            sol[t] = np.where(d_[t] == 2, SOL["terre"], SOL["pelouse"])
     # le long d'une ruelle pavée, les devants de porte sont en pavés comme elle, jamais en dalles pâles
     d_rue, (jr, ir) = nd.distance_transform_edt(~voie, return_indices=True)
     ruelle = np.isin(mat[jr, ir], (42, 56)) & np.isin(occ[jr, ir], (1, 2))

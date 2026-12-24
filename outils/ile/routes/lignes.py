@@ -169,7 +169,7 @@ def ecrire(B,f,reseau='reseau_v4'):
 # ------------------------------------------------------------------------------------------------ maillage de contrôle : le même que celui du mod
 KERB,HAUT_T,JUPE=.32,.14,.15
 def marge(p): return .07+.55*min(.2,abs(p))
-def triangles(B,cx,cz,rayon,dessus=None):
+def triangles(B,cx,cz,rayon,dessus=None,cote=None):
     """Textures : 4 blanc, 5 jaune, 6 bordure, 7 trottoir, 8 goudron, 9 goudron usé."""
     from mobilier import haz
     P_,U,T,K=[],[],[],[]
@@ -186,7 +186,7 @@ def triangles(B,cx,cz,rayon,dessus=None):
         E=p if b.get('q') is None else np.column_stack([p,b['q']])
         def pt(s): s=min(max(s,0),L); return np.array([np.interp(s,S,E[:,c]) for c in range(E.shape[1])])
         def rep(s): a,c=pt(s+.75),pt(s-.75); t=a-c; l=max(1e-9,math.hypot(t[0],t[2])); return pt(s),np.array([-t[2]/l,0,t[0]/l]),marge(t[1]/l)
-        s=0.; prec=None
+        s=0.; prec=None; run=-1; tc_=None
         while s<L-1e-3:
             e=min(L,math.floor(s+1e-6)+1.0); (A,na,oa),(C,nc,oc)=rep(s) if prec is None else prec,rep(e); prec=(C,nc,oc); s0,s=s,e
             if math.hypot(A[0]-cx,A[2]-cz)>rayon: continue
@@ -211,6 +211,12 @@ def triangles(B,cx,cz,rayon,dessus=None):
                     for i in range(3): d0,d1=-w+i*w/3,-w+(i+1)*w/3; quad([Y(A,na,d0,oa-.012),Y(A,na,d1,oa-.012),Y(C,nc,d1,oc-.012),Y(C,nc,d0,oc-.012)],[(0,v0),(1,v0),(1,v1),(0,v1)],8+b.get('m',0))
                     quad([Y(A,na,0,oa-.012),Y(A,na,0,-JUPE),Y(C,nc,0,-JUPE),Y(C,nc,0,oc-.012)],[(0,v0),(.2,v0),(.2,v1),(0,v1)],8+b.get('m',0))
                 if b.get('r'): quad([Y(A,na,-.62,oa+.03),Y(A,na,-.46,oa+.026),Y(C,nc,-.46,oc+.026),Y(C,nc,-.62,oc+.03)],[(0,v0),(1,v0),(1,v1),(0,v1)],4)
+                if b.get('r') and cote is not None:                       # accotement lisse, comme RoutesRendu.accotement : la matière du bord, la même sur huit mètres
+                    if int(s0+1e-6)//8!=run:
+                        run=int(s0+1e-6)//8; tc_=None
+                        for o_ in(1,4,7):
+                            q_,n_,_=rep(min(run*8+o_,L)); tc_=tc_ or cote(q_[0]+n_[0]*1.15,q_[2]+n_[2]*1.15)
+                    if tc_: quad([Y(A,na,0,oa-.004),Y(A,na,.72,oa-.004),Y(C,nc,.72,oc-.004),Y(C,nc,0,oc-.004)],[(0,v0),(.72,v0),(.72,v1),(0,v1)],tc_); quad([Y(A,na,.72,oa-.004),Y(A,na,1.02,-.09),Y(C,nc,1.02,-.09),Y(C,nc,.72,oc-.004)],[(.72,v0),(1,v0),(1,v1),(.72,v1)],tc_)
             else:
                 w=b['l']/100; ta,tc=oa+HAUT_T,oc+HAUT_T; quad([Y(C,nc,0,tc),Y(C,nc,0,-JUPE),Y(A,na,0,-JUPE),Y(A,na,0,ta)],[(0,v1),(.32,v1),(.32,v0),(0,v0)],6); quad([Y(A,na,0,ta),Y(A,na,KERB,ta),Y(C,nc,KERB,tc),Y(C,nc,0,tc)],[(0,v0),(KERB,v0),(KERB,v1),(0,v1)],6)
                 n=max(1,int(math.ceil((w-KERB)/1.0-.05))); l=(w-KERB)/n

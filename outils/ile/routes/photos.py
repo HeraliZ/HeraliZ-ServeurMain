@@ -36,7 +36,8 @@ def main(f,l,plan='plan_routes.pkl',r=112,L=900,H=506,cols=2,veg=False,vue=8,rub
             y=float(s[int(z)+2048,int(x)+2048]); m=(ex[:,0]==int(np.floor(x)))&(ex[:,2]==int(np.floor(z)))&(ex[:,3]>1); y=(max(y,float(ex[m,1].max())+1) if m.any() else y)+float(a[2])
         tri=[]
         if R is not None: tri.append(VT.triangles(R,x,z,vue*16+10))
-        if P.get('bandes'): tri.append(LI.triangles(P['bandes'],x,z,96,dessus))
+        def cote(x,z): m=int(P['T']['mat'][min(4095,max(0,int(np.floor(z))+2048)),min(4095,max(0,int(np.floor(x))+2048))]); return {46:11,54:11,48:12,49:12,53:12,50:13,51:13}.get(m)
+        if P.get('bandes'): tri.append(LI.triangles(P['bandes'],x,z,96,dessus,cote))
         ims.append(DE.Sc.en_image(DE.image(sc,(x,y,z),la,ta,int(L*1.5),int(H*1.5),ch,None,vue,tri)).resize((L,H),Image.LANCZOS))
     n=len(ims); c=min(cols,n); o=Image.new('RGB',(L*c+6*(c-1),(H+6)*((n+c-1)//c)-6),(20,20,20))
     for i,m in enumerate(ims): o.paste(m,((i%c)*(L+6),(i//c)*(H+6)))

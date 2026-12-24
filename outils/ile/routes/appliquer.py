@@ -63,6 +63,7 @@ def peindre(v,bio):
         if R.MA[qj]>=3 and R.MA[qj]!=NE and A.MA[ka]<=1 and R.genre!='sentier':
             m=np.flatnonzero((np.abs(X-p[0])<24)&(np.abs(Z-p[1])<24)&c&(q==j)&(ma>=3)); s=np.abs(ix[m]*.5-qj*.5)-A.CH[ka]; o[m[s<6.5+5.5*(n1[m]-.25)]]=MR.ASPHALTE_USE
     o[z==BORDURE]=MR.BORDURE; o[z==TROTTOIR]=MR.TROTTOIR; o[z==LISIERE]=0; m=(ma==MATIERES_ROUTE.index('pave'))&(tr<=1.05)&((z==BORDURE)|(z==TROTTOIR)|(z==LISIERE)); o[m]=MR.PAVE          # ruelle pavée : des pavés d'un mur à l'autre
+    m=(ma==NE)&((z==BORDURE)|(z==TROTTOIR)|(z==LISIERE)); o[m]=MR.NEIGE_R                                                                                                     # rue enneigée : la neige couvre aussi les trottoirs, plus de dalles en dents de scie
     a=z==ACCOT; froid=(b==10)|(b==11); sec=(b==8)
     def doux(m,sig):
         """Contour d'une matière sans crans d'une case : le masque est lissé puis coupé à la moitié."""
