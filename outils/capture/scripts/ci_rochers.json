@@ -5,11 +5,13 @@
  ],
  "options": {
   "monde": "plat",
+  "banc": true,
+  "reseau": true,
   "carte_locale": "outils/capture/parcelles/rochers.zip",
   "vue": 10,
   "largeur": 1280
  },
- "depart": 120,
+ "depart": 200,
  "etapes": [
   {
    "attendre": 60
@@ -1165,984 +1167,479 @@
    "cacher_hud": false
   },
   {
-   "console": "scoreboard objectives add vie dummy"
+   "console": "scoreboard objectives add balles dummy"
   },
   {
-   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:glock_17\",GunCurrentAmmoCount:17,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+   "console": "execute in minecraft:overworld run tp @j 200.50 -60.00 260.50 180 0"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "console": "execute as @e[type=!minecraft:player] at @s run kill @s"
   },
   {
    "case": 0
   },
   {
-   "attendre": 40
-  },
-  {
-   "tir_cible": "personne",
-   "nom": "fenetre active, aucune cible"
-  },
-  {
-   "console": "execute in minecraft:overworld run summon minecraft:villager 24.50 -60 58.25 {NoAI:1b,Silent:1b,Tags:[\"temoin\"],Rotation:[0f,0f],Attributes:[{Name:\"minecraft:generic.max_health\",Base:1000.0}],Health:1000f}"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j 24.50 -60.00 66.75 180 0"
-  },
-  {
-   "attendre": 50
-  },
-  {
-   "viser": [
-    24.5,
-    -59.1,
-    58.25
+   "reseau": [
+    0,
+    0
    ]
   },
   {
-   "attendre": 8
+   "attendre": 30
   },
   {
-   "capture": "tir_temoin_sans_rocher"
-  },
-  {
-   "appui": "key.tacz.shoot.desc",
-   "ticks": 2
-  },
-  {
-   "attendre": 9
-  },
-  {
-   "viser": [
-    24.5,
-    -59.1,
-    58.25
-   ]
-  },
-  {
-   "attendre": 2
-  },
-  {
-   "appui": "key.tacz.shoot.desc",
-   "ticks": 2
-  },
-  {
-   "attendre": 9
-  },
-  {
-   "viser": [
-    24.5,
-    -59.1,
-    58.25
-   ]
-  },
-  {
-   "attendre": 2
-  },
-  {
-   "appui": "key.tacz.shoot.desc",
-   "ticks": 2
-  },
-  {
-   "attendre": 9
-  },
-  {
-   "viser": [
-    24.5,
-    -59.1,
-    58.25
-   ]
-  },
-  {
-   "attendre": 2
+   "console": "bots cible ping @j 0"
   },
   {
    "attendre": 10
   },
   {
-   "console": "scoreboard players set @j vie -1"
+   "console": "execute in minecraft:overworld positioned 190.00 -60 239.00 run bots cible 1 immobile true 0"
   },
   {
-   "console": "execute store result score @j vie run data get entity @e[tag=temoin,limit=1] Health"
+   "console": "execute in minecraft:overworld run tp @j 190.50 -60.00 246.00 180 0"
   },
   {
-   "console": "tellraw @j [{\"text\": \"RESULTAT tir temoin_sans_rocher : \"}, {\"score\": {\"name\": \"@j\", \"objective\": \"vie\"}}, {\"text\": \" de vie ; attendu : moins de 1000\"}]"
+   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:ak47\",GunCurrentAmmoCount:900,GunFireMode:\"AUTO\",HasBulletInBarrel:1b}"
   },
   {
-   "attendre": 6
+   "attendre": 140
   },
   {
-   "console": "kill @e[tag=temoin,limit=1]"
+   "tir_cible": "HzBot001",
+   "nom": "temoin",
+   "tirs": 10,
+   "hauteur": 1.1,
+   "decalages": [
+    0.0
+   ],
+   "image": "tir_temoin"
   },
   {
-   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:glock_17\",GunCurrentAmmoCount:17,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+   "console": "scoreboard players set @j balles -1"
   },
   {
-   "attendre": 25
+   "console": "execute store result score @j balles run data get entity @j SelectedItem.tag.GunCurrentAmmoCount"
   },
   {
-   "console": "execute in minecraft:overworld run summon minecraft:villager 68.50 -60 58.25 {NoAI:1b,Silent:1b,Tags:[\"cible0\"],Rotation:[0f,0f],Attributes:[{Name:\"minecraft:generic.max_health\",Base:1000.0}],Health:1000f}"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j 68.50 -60.00 66.75 180 0"
-  },
-  {
-   "attendre": 50
-  },
-  {
-   "viser": [
-    68.5,
-    -59.45,
-    58.25
-   ]
+   "console": "tellraw @j [{\"text\": \"RESULTAT chargeur temoin : \"}, {\"score\": {\"name\": \"@j\", \"objective\": \"balles\"}}, {\"text\": \" balles\"}]"
   },
   {
    "attendre": 8
   },
   {
-   "capture": "tir_rocher_2"
+   "console": "execute in minecraft:overworld positioned 208.00 -60 238.25 run bots cible 1 immobile true 0"
   },
   {
-   "appui": "key.tacz.shoot.desc",
-   "ticks": 2
+   "console": "execute in minecraft:overworld run tp @j 208.50 -60.00 246.75 180 0"
   },
   {
-   "attendre": 9
+   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:ak47\",GunCurrentAmmoCount:900,GunFireMode:\"AUTO\",HasBulletInBarrel:1b}"
   },
   {
-   "viser": [
-    68.5,
-    -59.45,
-    58.25
-   ]
+   "attendre": 60
   },
   {
-   "attendre": 2
+   "tir_cible": "HzBot001",
+   "nom": "rocher_2",
+   "tirs": 10,
+   "hauteur": 0.55,
+   "decalages": [
+    0.0
+   ],
+   "image": "tir_rocher_2"
   },
   {
-   "appui": "key.tacz.shoot.desc",
-   "ticks": 2
+   "console": "scoreboard players set @j balles -1"
   },
   {
-   "attendre": 9
+   "console": "execute store result score @j balles run data get entity @j SelectedItem.tag.GunCurrentAmmoCount"
   },
   {
-   "viser": [
-    68.5,
-    -59.45,
-    58.25
-   ]
-  },
-  {
-   "attendre": 2
-  },
-  {
-   "appui": "key.tacz.shoot.desc",
-   "ticks": 2
-  },
-  {
-   "attendre": 9
-  },
-  {
-   "viser": [
-    68.5,
-    -59.45,
-    58.25
-   ]
-  },
-  {
-   "attendre": 2
-  },
-  {
-   "attendre": 10
-  },
-  {
-   "console": "scoreboard players set @j vie -1"
-  },
-  {
-   "console": "execute store result score @j vie run data get entity @e[tag=cible0,limit=1] Health"
-  },
-  {
-   "console": "tellraw @j [{\"text\": \"RESULTAT tir rocher_2 : \"}, {\"score\": {\"name\": \"@j\", \"objective\": \"vie\"}}, {\"text\": \" de vie ; attendu : 1000\"}]"
-  },
-  {
-   "attendre": 6
-  },
-  {
-   "console": "kill @e[tag=cible0,limit=1]"
-  },
-  {
-   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:glock_17\",GunCurrentAmmoCount:17,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
-  },
-  {
-   "attendre": 25
-  },
-  {
-   "console": "execute in minecraft:overworld run summon minecraft:villager 122.50 -60 57.62 {NoAI:1b,Silent:1b,Tags:[\"cible1\"],Rotation:[0f,0f],Attributes:[{Name:\"minecraft:generic.max_health\",Base:1000.0}],Health:1000f}"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j 122.50 -60.00 67.00 180 0"
-  },
-  {
-   "attendre": 50
-  },
-  {
-   "viser": [
-    122.5,
-    -59.04,
-    57.625
-   ]
+   "console": "tellraw @j [{\"text\": \"RESULTAT chargeur rocher_2 : \"}, {\"score\": {\"name\": \"@j\", \"objective\": \"balles\"}}, {\"text\": \" balles\"}]"
   },
   {
    "attendre": 8
   },
   {
-   "capture": "tir_rocher_5"
+   "console": "execute in minecraft:overworld positioned 226.00 -60 238.00 run bots cible 1 immobile true 0"
   },
   {
-   "appui": "key.tacz.shoot.desc",
-   "ticks": 2
+   "console": "execute in minecraft:overworld run tp @j 226.50 -60.00 247.38 180 0"
   },
   {
-   "attendre": 9
+   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:ak47\",GunCurrentAmmoCount:900,GunFireMode:\"AUTO\",HasBulletInBarrel:1b}"
   },
   {
-   "viser": [
-    122.5,
-    -59.04,
-    57.625
-   ]
+   "attendre": 60
   },
   {
-   "attendre": 2
+   "tir_cible": "HzBot001",
+   "nom": "rocher_5",
+   "tirs": 10,
+   "hauteur": 0.96,
+   "decalages": [
+    0.0
+   ],
+   "image": "tir_rocher_5"
   },
   {
-   "appui": "key.tacz.shoot.desc",
-   "ticks": 2
+   "console": "scoreboard players set @j balles -1"
   },
   {
-   "attendre": 9
+   "console": "execute store result score @j balles run data get entity @j SelectedItem.tag.GunCurrentAmmoCount"
   },
   {
-   "viser": [
-    122.5,
-    -59.04,
-    57.625
-   ]
-  },
-  {
-   "attendre": 2
-  },
-  {
-   "appui": "key.tacz.shoot.desc",
-   "ticks": 2
-  },
-  {
-   "attendre": 9
-  },
-  {
-   "viser": [
-    122.5,
-    -59.04,
-    57.625
-   ]
-  },
-  {
-   "attendre": 2
-  },
-  {
-   "attendre": 10
-  },
-  {
-   "console": "scoreboard players set @j vie -1"
-  },
-  {
-   "console": "execute store result score @j vie run data get entity @e[tag=cible1,limit=1] Health"
-  },
-  {
-   "console": "tellraw @j [{\"text\": \"RESULTAT tir rocher_5 : \"}, {\"score\": {\"name\": \"@j\", \"objective\": \"vie\"}}, {\"text\": \" de vie ; attendu : 1000\"}]"
-  },
-  {
-   "attendre": 6
-  },
-  {
-   "console": "kill @e[tag=cible1,limit=1]"
-  },
-  {
-   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:glock_17\",GunCurrentAmmoCount:17,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
-  },
-  {
-   "attendre": 25
-  },
-  {
-   "console": "execute in minecraft:overworld run summon minecraft:villager 176.50 -60 57.25 {NoAI:1b,Silent:1b,Tags:[\"cible2\"],Rotation:[0f,0f],Attributes:[{Name:\"minecraft:generic.max_health\",Base:1000.0}],Health:1000f}"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j 176.50 -60.00 67.88 180 0"
-  },
-  {
-   "attendre": 50
-  },
-  {
-   "viser": [
-    176.5,
-    -59.04,
-    57.25
-   ]
+   "console": "tellraw @j [{\"text\": \"RESULTAT chargeur rocher_5 : \"}, {\"score\": {\"name\": \"@j\", \"objective\": \"balles\"}}, {\"text\": \" balles\"}]"
   },
   {
    "attendre": 8
   },
   {
-   "capture": "tir_rocher_8"
+   "console": "execute in minecraft:overworld positioned 244.00 -60 237.25 run bots cible 1 immobile true 0"
   },
   {
-   "appui": "key.tacz.shoot.desc",
-   "ticks": 2
+   "console": "execute in minecraft:overworld run tp @j 244.50 -60.00 247.88 180 0"
   },
   {
-   "attendre": 9
+   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:ak47\",GunCurrentAmmoCount:900,GunFireMode:\"AUTO\",HasBulletInBarrel:1b}"
   },
   {
-   "viser": [
-    176.5,
-    -59.04,
-    57.25
-   ]
+   "attendre": 60
   },
   {
-   "attendre": 2
+   "tir_cible": "HzBot001",
+   "nom": "rocher_8",
+   "tirs": 10,
+   "hauteur": 0.96,
+   "decalages": [
+    0.0
+   ],
+   "image": "tir_rocher_8"
   },
   {
-   "appui": "key.tacz.shoot.desc",
-   "ticks": 2
+   "console": "scoreboard players set @j balles -1"
   },
   {
-   "attendre": 9
+   "console": "execute store result score @j balles run data get entity @j SelectedItem.tag.GunCurrentAmmoCount"
   },
   {
-   "viser": [
-    176.5,
-    -59.04,
-    57.25
-   ]
-  },
-  {
-   "attendre": 2
-  },
-  {
-   "appui": "key.tacz.shoot.desc",
-   "ticks": 2
-  },
-  {
-   "attendre": 9
-  },
-  {
-   "viser": [
-    176.5,
-    -59.04,
-    57.25
-   ]
-  },
-  {
-   "attendre": 2
-  },
-  {
-   "attendre": 10
-  },
-  {
-   "console": "scoreboard players set @j vie -1"
-  },
-  {
-   "console": "execute store result score @j vie run data get entity @e[tag=cible2,limit=1] Health"
-  },
-  {
-   "console": "tellraw @j [{\"text\": \"RESULTAT tir rocher_8 : \"}, {\"score\": {\"name\": \"@j\", \"objective\": \"vie\"}}, {\"text\": \" de vie ; attendu : 1000\"}]"
-  },
-  {
-   "attendre": 6
-  },
-  {
-   "console": "kill @e[tag=cible2,limit=1]"
-  },
-  {
-   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:glock_17\",GunCurrentAmmoCount:17,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
-  },
-  {
-   "attendre": 25
-  },
-  {
-   "console": "execute in minecraft:overworld run summon minecraft:villager 68.50 -60 98.50 {NoAI:1b,Silent:1b,Tags:[\"cible3\"],Rotation:[0f,0f],Attributes:[{Name:\"minecraft:generic.max_health\",Base:1000.0}],Health:1000f}"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j 68.50 -60.00 106.88 180 0"
-  },
-  {
-   "attendre": 50
-  },
-  {
-   "viser": [
-    68.5,
-    -59.45,
-    98.5
-   ]
+   "console": "tellraw @j [{\"text\": \"RESULTAT chargeur rocher_8 : \"}, {\"score\": {\"name\": \"@j\", \"objective\": \"balles\"}}, {\"text\": \" balles\"}]"
   },
   {
    "attendre": 8
   },
   {
-   "capture": "tir_rocher_sable_2"
+   "console": "execute in minecraft:overworld positioned 262.00 -60 238.50 run bots cible 1 immobile true 0"
   },
   {
-   "appui": "key.tacz.shoot.desc",
-   "ticks": 2
+   "console": "execute in minecraft:overworld run tp @j 262.50 -60.00 246.50 180 0"
   },
   {
-   "attendre": 9
+   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:ak47\",GunCurrentAmmoCount:900,GunFireMode:\"AUTO\",HasBulletInBarrel:1b}"
   },
   {
-   "viser": [
-    68.5,
-    -59.45,
-    98.5
-   ]
+   "attendre": 60
   },
   {
-   "attendre": 2
+   "tir_cible": "HzBot001",
+   "nom": "rocher_sable_2",
+   "tirs": 10,
+   "hauteur": 0.55,
+   "decalages": [
+    0.0
+   ],
+   "image": "tir_rocher_sable_2"
   },
   {
-   "appui": "key.tacz.shoot.desc",
-   "ticks": 2
+   "console": "scoreboard players set @j balles -1"
   },
   {
-   "attendre": 9
+   "console": "execute store result score @j balles run data get entity @j SelectedItem.tag.GunCurrentAmmoCount"
   },
   {
-   "viser": [
-    68.5,
-    -59.45,
-    98.5
-   ]
-  },
-  {
-   "attendre": 2
-  },
-  {
-   "appui": "key.tacz.shoot.desc",
-   "ticks": 2
-  },
-  {
-   "attendre": 9
-  },
-  {
-   "viser": [
-    68.5,
-    -59.45,
-    98.5
-   ]
-  },
-  {
-   "attendre": 2
-  },
-  {
-   "attendre": 10
-  },
-  {
-   "console": "scoreboard players set @j vie -1"
-  },
-  {
-   "console": "execute store result score @j vie run data get entity @e[tag=cible3,limit=1] Health"
-  },
-  {
-   "console": "tellraw @j [{\"text\": \"RESULTAT tir rocher_sable_2 : \"}, {\"score\": {\"name\": \"@j\", \"objective\": \"vie\"}}, {\"text\": \" de vie ; attendu : 1000\"}]"
-  },
-  {
-   "attendre": 6
-  },
-  {
-   "console": "kill @e[tag=cible3,limit=1]"
-  },
-  {
-   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:glock_17\",GunCurrentAmmoCount:17,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
-  },
-  {
-   "attendre": 25
-  },
-  {
-   "console": "execute in minecraft:overworld run summon minecraft:villager 122.50 -60 98.00 {NoAI:1b,Silent:1b,Tags:[\"cible4\"],Rotation:[0f,0f],Attributes:[{Name:\"minecraft:generic.max_health\",Base:1000.0}],Health:1000f}"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j 122.50 -60.00 107.38 180 0"
-  },
-  {
-   "attendre": 50
-  },
-  {
-   "viser": [
-    122.5,
-    -59.04,
-    98.0
-   ]
+   "console": "tellraw @j [{\"text\": \"RESULTAT chargeur rocher_sable_2 : \"}, {\"score\": {\"name\": \"@j\", \"objective\": \"balles\"}}, {\"text\": \" balles\"}]"
   },
   {
    "attendre": 8
   },
   {
-   "capture": "tir_rocher_sable_5"
+   "console": "execute in minecraft:overworld positioned 280.00 -60 238.00 run bots cible 1 immobile true 0"
   },
   {
-   "appui": "key.tacz.shoot.desc",
-   "ticks": 2
+   "console": "execute in minecraft:overworld run tp @j 280.50 -60.00 247.00 180 0"
   },
   {
-   "attendre": 9
+   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:ak47\",GunCurrentAmmoCount:900,GunFireMode:\"AUTO\",HasBulletInBarrel:1b}"
   },
   {
-   "viser": [
-    122.5,
-    -59.04,
-    98.0
-   ]
+   "attendre": 60
   },
   {
-   "attendre": 2
+   "tir_cible": "HzBot001",
+   "nom": "rocher_sable_5",
+   "tirs": 10,
+   "hauteur": 0.96,
+   "decalages": [
+    0.0
+   ],
+   "image": "tir_rocher_sable_5"
   },
   {
-   "appui": "key.tacz.shoot.desc",
-   "ticks": 2
+   "console": "scoreboard players set @j balles -1"
   },
   {
-   "attendre": 9
+   "console": "execute store result score @j balles run data get entity @j SelectedItem.tag.GunCurrentAmmoCount"
   },
   {
-   "viser": [
-    122.5,
-    -59.04,
-    98.0
-   ]
-  },
-  {
-   "attendre": 2
-  },
-  {
-   "appui": "key.tacz.shoot.desc",
-   "ticks": 2
-  },
-  {
-   "attendre": 9
-  },
-  {
-   "viser": [
-    122.5,
-    -59.04,
-    98.0
-   ]
-  },
-  {
-   "attendre": 2
-  },
-  {
-   "attendre": 10
-  },
-  {
-   "console": "scoreboard players set @j vie -1"
-  },
-  {
-   "console": "execute store result score @j vie run data get entity @e[tag=cible4,limit=1] Health"
-  },
-  {
-   "console": "tellraw @j [{\"text\": \"RESULTAT tir rocher_sable_5 : \"}, {\"score\": {\"name\": \"@j\", \"objective\": \"vie\"}}, {\"text\": \" de vie ; attendu : 1000\"}]"
-  },
-  {
-   "attendre": 6
-  },
-  {
-   "console": "kill @e[tag=cible4,limit=1]"
-  },
-  {
-   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:glock_17\",GunCurrentAmmoCount:17,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
-  },
-  {
-   "attendre": 25
-  },
-  {
-   "console": "execute in minecraft:overworld run summon minecraft:villager 176.50 -60 97.00 {NoAI:1b,Silent:1b,Tags:[\"cible5\"],Rotation:[0f,0f],Attributes:[{Name:\"minecraft:generic.max_health\",Base:1000.0}],Health:1000f}"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j 176.50 -60.00 108.00 180 0"
-  },
-  {
-   "attendre": 50
-  },
-  {
-   "viser": [
-    176.5,
-    -59.04,
-    97.0
-   ]
+   "console": "tellraw @j [{\"text\": \"RESULTAT chargeur rocher_sable_5 : \"}, {\"score\": {\"name\": \"@j\", \"objective\": \"balles\"}}, {\"text\": \" balles\"}]"
   },
   {
    "attendre": 8
   },
   {
-   "capture": "tir_rocher_sable_8"
+   "console": "execute in minecraft:overworld positioned 298.00 -60 237.00 run bots cible 1 immobile true 0"
   },
   {
-   "appui": "key.tacz.shoot.desc",
-   "ticks": 2
+   "console": "execute in minecraft:overworld run tp @j 298.50 -60.00 248.00 180 0"
   },
   {
-   "attendre": 9
+   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:ak47\",GunCurrentAmmoCount:900,GunFireMode:\"AUTO\",HasBulletInBarrel:1b}"
   },
   {
-   "viser": [
-    176.5,
-    -59.04,
-    97.0
-   ]
+   "attendre": 60
   },
   {
-   "attendre": 2
+   "tir_cible": "HzBot001",
+   "nom": "rocher_sable_8",
+   "tirs": 10,
+   "hauteur": 0.96,
+   "decalages": [
+    0.0
+   ],
+   "image": "tir_rocher_sable_8"
   },
   {
-   "appui": "key.tacz.shoot.desc",
-   "ticks": 2
+   "console": "scoreboard players set @j balles -1"
   },
   {
-   "attendre": 9
+   "console": "execute store result score @j balles run data get entity @j SelectedItem.tag.GunCurrentAmmoCount"
   },
   {
-   "viser": [
-    176.5,
-    -59.04,
-    97.0
-   ]
-  },
-  {
-   "attendre": 2
-  },
-  {
-   "appui": "key.tacz.shoot.desc",
-   "ticks": 2
-  },
-  {
-   "attendre": 9
-  },
-  {
-   "viser": [
-    176.5,
-    -59.04,
-    97.0
-   ]
-  },
-  {
-   "attendre": 2
-  },
-  {
-   "attendre": 10
-  },
-  {
-   "console": "scoreboard players set @j vie -1"
-  },
-  {
-   "console": "execute store result score @j vie run data get entity @e[tag=cible5,limit=1] Health"
-  },
-  {
-   "console": "tellraw @j [{\"text\": \"RESULTAT tir rocher_sable_8 : \"}, {\"score\": {\"name\": \"@j\", \"objective\": \"vie\"}}, {\"text\": \" de vie ; attendu : 1000\"}]"
-  },
-  {
-   "attendre": 6
-  },
-  {
-   "console": "kill @e[tag=cible5,limit=1]"
-  },
-  {
-   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:glock_17\",GunCurrentAmmoCount:17,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
-  },
-  {
-   "attendre": 25
-  },
-  {
-   "console": "execute in minecraft:overworld run summon minecraft:villager 68.50 -60 138.38 {NoAI:1b,Silent:1b,Tags:[\"cible6\"],Rotation:[0f,0f],Attributes:[{Name:\"minecraft:generic.max_health\",Base:1000.0}],Health:1000f}"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j 68.50 -60.00 146.62 180 0"
-  },
-  {
-   "attendre": 50
-  },
-  {
-   "viser": [
-    68.5,
-    -59.45,
-    138.375
-   ]
+   "console": "tellraw @j [{\"text\": \"RESULTAT chargeur rocher_sable_8 : \"}, {\"score\": {\"name\": \"@j\", \"objective\": \"balles\"}}, {\"text\": \" balles\"}]"
   },
   {
    "attendre": 8
   },
   {
-   "capture": "tir_rocher_neige_2"
+   "console": "execute in minecraft:overworld positioned 316.00 -60 238.38 run bots cible 1 immobile true 0"
   },
   {
-   "appui": "key.tacz.shoot.desc",
-   "ticks": 2
+   "console": "execute in minecraft:overworld run tp @j 316.50 -60.00 246.62 180 0"
   },
   {
-   "attendre": 9
+   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:ak47\",GunCurrentAmmoCount:900,GunFireMode:\"AUTO\",HasBulletInBarrel:1b}"
   },
   {
-   "viser": [
-    68.5,
-    -59.45,
-    138.375
-   ]
+   "attendre": 60
   },
   {
-   "attendre": 2
+   "tir_cible": "HzBot001",
+   "nom": "rocher_neige_2",
+   "tirs": 10,
+   "hauteur": 0.55,
+   "decalages": [
+    0.0
+   ],
+   "image": "tir_rocher_neige_2"
   },
   {
-   "appui": "key.tacz.shoot.desc",
-   "ticks": 2
+   "console": "scoreboard players set @j balles -1"
   },
   {
-   "attendre": 9
+   "console": "execute store result score @j balles run data get entity @j SelectedItem.tag.GunCurrentAmmoCount"
   },
   {
-   "viser": [
-    68.5,
-    -59.45,
-    138.375
-   ]
-  },
-  {
-   "attendre": 2
-  },
-  {
-   "appui": "key.tacz.shoot.desc",
-   "ticks": 2
-  },
-  {
-   "attendre": 9
-  },
-  {
-   "viser": [
-    68.5,
-    -59.45,
-    138.375
-   ]
-  },
-  {
-   "attendre": 2
-  },
-  {
-   "attendre": 10
-  },
-  {
-   "console": "scoreboard players set @j vie -1"
-  },
-  {
-   "console": "execute store result score @j vie run data get entity @e[tag=cible6,limit=1] Health"
-  },
-  {
-   "console": "tellraw @j [{\"text\": \"RESULTAT tir rocher_neige_2 : \"}, {\"score\": {\"name\": \"@j\", \"objective\": \"vie\"}}, {\"text\": \" de vie ; attendu : 1000\"}]"
-  },
-  {
-   "attendre": 6
-  },
-  {
-   "console": "kill @e[tag=cible6,limit=1]"
-  },
-  {
-   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:glock_17\",GunCurrentAmmoCount:17,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
-  },
-  {
-   "attendre": 25
-  },
-  {
-   "console": "execute in minecraft:overworld run summon minecraft:villager 122.50 -60 137.62 {NoAI:1b,Silent:1b,Tags:[\"cible7\"],Rotation:[0f,0f],Attributes:[{Name:\"minecraft:generic.max_health\",Base:1000.0}],Health:1000f}"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j 122.50 -60.00 147.38 180 0"
-  },
-  {
-   "attendre": 50
-  },
-  {
-   "viser": [
-    122.5,
-    -59.04,
-    137.625
-   ]
+   "console": "tellraw @j [{\"text\": \"RESULTAT chargeur rocher_neige_2 : \"}, {\"score\": {\"name\": \"@j\", \"objective\": \"balles\"}}, {\"text\": \" balles\"}]"
   },
   {
    "attendre": 8
   },
   {
-   "capture": "tir_rocher_neige_5"
+   "console": "execute in minecraft:overworld positioned 334.00 -60 237.62 run bots cible 1 immobile true 0"
   },
   {
-   "appui": "key.tacz.shoot.desc",
-   "ticks": 2
+   "console": "execute in minecraft:overworld run tp @j 334.50 -60.00 247.38 180 0"
   },
   {
-   "attendre": 9
+   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:ak47\",GunCurrentAmmoCount:900,GunFireMode:\"AUTO\",HasBulletInBarrel:1b}"
   },
   {
-   "viser": [
-    122.5,
-    -59.04,
-    137.625
-   ]
+   "attendre": 60
   },
   {
-   "attendre": 2
+   "tir_cible": "HzBot001",
+   "nom": "rocher_neige_5",
+   "tirs": 10,
+   "hauteur": 0.96,
+   "decalages": [
+    0.0
+   ],
+   "image": "tir_rocher_neige_5"
   },
   {
-   "appui": "key.tacz.shoot.desc",
-   "ticks": 2
+   "console": "scoreboard players set @j balles -1"
   },
   {
-   "attendre": 9
+   "console": "execute store result score @j balles run data get entity @j SelectedItem.tag.GunCurrentAmmoCount"
   },
   {
-   "viser": [
-    122.5,
-    -59.04,
-    137.625
-   ]
-  },
-  {
-   "attendre": 2
-  },
-  {
-   "appui": "key.tacz.shoot.desc",
-   "ticks": 2
-  },
-  {
-   "attendre": 9
-  },
-  {
-   "viser": [
-    122.5,
-    -59.04,
-    137.625
-   ]
-  },
-  {
-   "attendre": 2
-  },
-  {
-   "attendre": 10
-  },
-  {
-   "console": "scoreboard players set @j vie -1"
-  },
-  {
-   "console": "execute store result score @j vie run data get entity @e[tag=cible7,limit=1] Health"
-  },
-  {
-   "console": "tellraw @j [{\"text\": \"RESULTAT tir rocher_neige_5 : \"}, {\"score\": {\"name\": \"@j\", \"objective\": \"vie\"}}, {\"text\": \" de vie ; attendu : 1000\"}]"
-  },
-  {
-   "attendre": 6
-  },
-  {
-   "console": "kill @e[tag=cible7,limit=1]"
-  },
-  {
-   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:glock_17\",GunCurrentAmmoCount:17,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
-  },
-  {
-   "attendre": 25
-  },
-  {
-   "console": "execute in minecraft:overworld run summon minecraft:villager 176.50 -60 137.12 {NoAI:1b,Silent:1b,Tags:[\"cible8\"],Rotation:[0f,0f],Attributes:[{Name:\"minecraft:generic.max_health\",Base:1000.0}],Health:1000f}"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j 176.50 -60.00 147.88 180 0"
-  },
-  {
-   "attendre": 50
-  },
-  {
-   "viser": [
-    176.5,
-    -59.04,
-    137.125
-   ]
+   "console": "tellraw @j [{\"text\": \"RESULTAT chargeur rocher_neige_5 : \"}, {\"score\": {\"name\": \"@j\", \"objective\": \"balles\"}}, {\"text\": \" balles\"}]"
   },
   {
    "attendre": 8
   },
   {
-   "capture": "tir_rocher_neige_8"
+   "console": "execute in minecraft:overworld positioned 352.00 -60 237.12 run bots cible 1 immobile true 0"
   },
   {
-   "appui": "key.tacz.shoot.desc",
-   "ticks": 2
+   "console": "execute in minecraft:overworld run tp @j 352.50 -60.00 247.88 180 0"
   },
   {
-   "attendre": 9
+   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:ak47\",GunCurrentAmmoCount:900,GunFireMode:\"AUTO\",HasBulletInBarrel:1b}"
   },
   {
-   "viser": [
-    176.5,
-    -59.04,
-    137.125
-   ]
+   "attendre": 60
   },
   {
-   "attendre": 2
+   "tir_cible": "HzBot001",
+   "nom": "rocher_neige_8",
+   "tirs": 10,
+   "hauteur": 0.96,
+   "decalages": [
+    0.0
+   ],
+   "image": "tir_rocher_neige_8"
   },
   {
-   "appui": "key.tacz.shoot.desc",
-   "ticks": 2
+   "console": "scoreboard players set @j balles -1"
   },
   {
-   "attendre": 9
+   "console": "execute store result score @j balles run data get entity @j SelectedItem.tag.GunCurrentAmmoCount"
   },
   {
-   "viser": [
-    176.5,
-    -59.04,
-    137.125
-   ]
+   "console": "tellraw @j [{\"text\": \"RESULTAT chargeur rocher_neige_8 : \"}, {\"score\": {\"name\": \"@j\", \"objective\": \"balles\"}}, {\"text\": \" balles\"}]"
   },
   {
-   "attendre": 2
+   "attendre": 8
   },
   {
-   "appui": "key.tacz.shoot.desc",
-   "ticks": 2
+   "console": "execute in minecraft:overworld positioned 370.00 -60 239.07 run bots cible 1 immobile true 0"
   },
   {
-   "attendre": 9
+   "console": "execute in minecraft:overworld run tp @j 370.50 -60.00 245.93 180 0"
   },
   {
-   "viser": [
-    176.5,
-    -59.04,
-    137.125
-   ]
+   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:ak47\",GunCurrentAmmoCount:900,GunFireMode:\"AUTO\",HasBulletInBarrel:1b}"
   },
   {
-   "attendre": 2
+   "attendre": 60
   },
   {
-   "attendre": 10
+   "tir_cible": "HzBot001",
+   "nom": "chene_2",
+   "tirs": 10,
+   "hauteur": 0.96,
+   "decalages": [
+    0.0
+   ],
+   "image": "tir_chene_2"
   },
   {
-   "console": "scoreboard players set @j vie -1"
+   "console": "scoreboard players set @j balles -1"
   },
   {
-   "console": "execute store result score @j vie run data get entity @e[tag=cible8,limit=1] Health"
+   "console": "execute store result score @j balles run data get entity @j SelectedItem.tag.GunCurrentAmmoCount"
   },
   {
-   "console": "tellraw @j [{\"text\": \"RESULTAT tir rocher_neige_8 : \"}, {\"score\": {\"name\": \"@j\", \"objective\": \"vie\"}}, {\"text\": \" de vie ; attendu : 1000\"}]"
+   "console": "tellraw @j [{\"text\": \"RESULTAT chargeur chene_2 : \"}, {\"score\": {\"name\": \"@j\", \"objective\": \"balles\"}}, {\"text\": \" balles\"}]"
   },
   {
-   "attendre": 6
+   "attendre": 8
   },
   {
-   "console": "kill @e[tag=cible8,limit=1]"
+   "console": "execute in minecraft:overworld positioned 388.00 -60 239.01 run bots cible 1 immobile true 0"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 388.50 -60.00 245.98 180 0"
+  },
+  {
+   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:ak47\",GunCurrentAmmoCount:900,GunFireMode:\"AUTO\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "tir_cible": "HzBot001",
+   "nom": "epicea_1",
+   "tirs": 10,
+   "hauteur": 0.96,
+   "decalages": [
+    0.0
+   ],
+   "image": "tir_epicea_1"
+  },
+  {
+   "console": "scoreboard players set @j balles -1"
+  },
+  {
+   "console": "execute store result score @j balles run data get entity @j SelectedItem.tag.GunCurrentAmmoCount"
+  },
+  {
+   "console": "tellraw @j [{\"text\": \"RESULTAT chargeur epicea_1 : \"}, {\"score\": {\"name\": \"@j\", \"objective\": \"balles\"}}, {\"text\": \" balles\"}]"
+  },
+  {
+   "attendre": 8
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 406.00 -60 239.00 run bots cible 1 immobile true 0"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 406.50 -60.00 246.00 180 0"
+  },
+  {
+   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:ak47\",GunCurrentAmmoCount:900,GunFireMode:\"AUTO\",HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "tir_cible": "HzBot001",
+   "nom": "buisson_4",
+   "tirs": 10,
+   "hauteur": 1.1,
+   "decalages": [
+    0.0
+   ],
+   "image": "tir_buisson_4"
+  },
+  {
+   "console": "scoreboard players set @j balles -1"
+  },
+  {
+   "console": "execute store result score @j balles run data get entity @j SelectedItem.tag.GunCurrentAmmoCount"
+  },
+  {
+   "console": "tellraw @j [{\"text\": \"RESULTAT chargeur buisson_4 : \"}, {\"score\": {\"name\": \"@j\", \"objective\": \"balles\"}}, {\"text\": \" balles\"}]"
+  },
+  {
+   "attendre": 8
+  },
+  {
+   "console": "bots cible stop"
   },
   {
    "fin": true

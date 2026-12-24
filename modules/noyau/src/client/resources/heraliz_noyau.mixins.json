@@ -9,6 +9,7 @@
     "CaseAcces",
     "CaseVideMixin",
     "CompteObjetMixin",
+    "ContoursUtilesMixin",
     "InfobulleTexteMixin",
     "MesureBlocRenduMixin",
     "MesureEntiteRenduMixin",

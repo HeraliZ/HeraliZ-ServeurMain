@@ -6,8 +6,9 @@
     python outils/capture/rochers.py --lire journal.txt  compare ce qu'a fait le vrai joueur (journal de la capture, ou du jeu) à ce qui est attendu
 
 Quatre choses à voir : un vrai joueur marche contre chaque rocher et chaque tronc, tourné des quatre côtés, et s'arrête où il faut ; il traverse les roseaux et
-les arbustes ; ses balles s'arrêtent dans la roche (un villageois derrière ne perd pas de vie, un autre sans rocher en perd) ; les roseaux dans l'eau ne font
-pas de trou à la surface. Les cases et les collisions sont lues dans FormesArbres.java : rien à changer ici quand une forme change."""
+les arbustes ; ses balles (cible du banc et étape « tir_cible », comme ci_tirs.json) s'arrêtent dans la roche et dans les troncs d'arbre, traversent un buisson, et
+touchent la même cible sans rien devant : sans ce témoin, ou si le chargeur n'a pas baissé, tous les tirs sont comptés ratés ; les roseaux dans l'eau ne font pas de
+trou à la surface. Les cases et les collisions sont lues dans FormesArbres.java : rien à changer ici quand une forme change."""
 import argparse
 import json
 import re
@@ -23,7 +24,10 @@ SOL, SENS = -60, ("north", "east", "south", "west")                      # premi
 ROCHERS = [e + "_%d" % n for e in ("rocher", "rocher_sable", "rocher_neige") for n in range(1, 10)]
 TRONCS, PASSE = ["tronc_couche_%d" % n for n in (1, 2, 3)], ["roseau_1", "arbuste_neige_1"]
 TIRS = [e + "_%d" % n for e in ("rocher", "rocher_sable", "rocher_neige") for n in (2, 5, 8)]      # un petit, un moyen, un grand de chaque
-VIE, OEIL, PAS = 1000, 1.62, 60                                         # vie du villageois ; yeux du joueur ; durée d'une marche, en ticks
+STAND = [None] + TIRS + ["chene_2", "epicea_1", "buisson_4"]            # au stand de tir : rien devant (témoin), les rochers, deux arbres, un buisson
+BALLES, COUPS, OEIL, PAS = 900, 10, 1.62, 60                            # chargeur donné ; balles tirées par essai ; yeux du joueur ; durée d'une marche, en ticks
+COUPE = '"dizaine"' in JAVA.with_name("Arbre.java").read_text(encoding="utf-8")       # le mod écrit-il le numéro de case des grandes formes en « dizaine » et « case » ?
+COUPURE = 50                                                            # Arbre.COUPURE : au-delà de tant de cases
 JUSTE = 0.12                                                            # écart permis entre le vrai joueur et le joueur simulé, en blocs
 
 
@@ -101,25 +105,27 @@ def places(F):
     for r, noms in enumerate((ROCHERS[:9], ROCHERS[9:18], ROCHERS[18:], TRONCS + PASSE + ["chene_1", "epicea_1"])):
         for i, n in enumerate(noms):
             o[n] = (50 + 18 * i, 60 + 40 * r, 1 if n in TRONCS else 0 if n in PASSE else i % 4)      # les troncs : on arrive par le côté
+    for i, n in enumerate(STAND):                                        # stand de tir, là où ci_tirs.json a déjà fait ses preuves
+        o["tir_" + (n or "temoin")] = (190 + 18 * i, 240, i % 4)
     return o
 
 
 def essais(F, P):
-    """[(nom, départ (x, z), arrivée prévue (z, y))] pour les marches ; [(nom, œil, cible, hauteur cachée)] pour les tirs."""
+    """[(nom, départ (x, z), arrivée prévue (z, y), fin de l'obstacle (z))] pour les marches ; [(nom, œil, cible, arrête la balle)] pour les tirs."""
     m, t = [], []
     for n in ROCHERS + TRONCS + PASSE:
         x, z, q = P[n]
         l = boites(F[n], q, x, z)
         z0 = max([b[5] for b in l] or [z + 1]) + 3.0
-        m.append((n, (x + 0.5, z0), marche(l, x + 0.5, z0, 0.2158 * (PAS - 4))))
-    for n in TIRS:
-        x, z, q = P[n]
-        l = boites(F[n], q, x, z)
-        oeil, zc = (x + 0.5, OEIL, max(b[5] for b in l) + 5.0), min(b[2] for b in l) - 1.0
-        # jusqu'où la roche cache le villageois ; on vise au milieu de ce qu'elle cache : un pistolet tenu à la hanche disperse un peu
+        m.append((n, (x + 0.5, z0), marche(l, x + 0.5, z0, 0.2158 * PAS), min([b[2] for b in l] or [z])))
+    for n in STAND:
+        x, z, q = P["tir_" + (n or "temoin")]
+        l = boites(F[n], q, x, z) if n else []
+        oeil, zc = (x + 0.5, OEIL, max([b[5] for b in l] or [z + 1]) + 5.0), min([b[2] for b in l] or [z]) - 1.0
+        # jusqu'où l'obstacle cache la cible ; on vise au milieu de ce qu'il cache
         h = max((k / 20 for k in range(4, 36) if all(arrete(l, oeil, (x + 0.5 + dx, k / 20 + 0.12, zc)) for dx in (-0.12, 0, 0.12))), default=None)
-        assert h is not None, "%s ne cache rien" % n
-        t.append((n, oeil, (x + 0.5, round(0.55 * h, 2), zc), h))
+        assert (h is None) == (n in (None, "buisson_4")), "%s : cache %s" % (n, h)
+        t.append((n or "temoin", oeil, (x + 0.5, round(0.55 * h, 2) if h else 1.1, zc), h is not None))
     return m, t
 
 
@@ -127,17 +133,15 @@ def tp(x, y, z, lacet=180, tangage=0):
     return {"console": "execute in minecraft:overworld run tp @j %.2f %.2f %.2f %g %g" % (x, y, z, lacet, tangage)}
 
 
-def tir(nom, etiquette, oeil, cible, attendu):
-    """Trois balles vers un point du villageois, puis sa vie dans le journal."""
-    qui = "@e[tag=%s,limit=1]" % etiquette
-    e = [{"console": "execute in minecraft:overworld run summon minecraft:villager %.2f %d %.2f {NoAI:1b,Silent:1b,Tags:[\"%s\"],Rotation:[0f,0f],"
-                     "Attributes:[{Name:\"minecraft:generic.max_health\",Base:%d.0}],Health:%df}" % (cible[0], SOL, cible[2], etiquette, VIE, VIE)},
-         tp(oeil[0], SOL, oeil[2]), {"attendre": 50}, {"viser": [cible[0], round(SOL + cible[1], 3), cible[2]]}, {"attendre": 8}, {"capture": "tir_%s" % nom}]
-    for _ in range(3):
-        e += [{"appui": "key.tacz.shoot.desc", "ticks": 2}, {"attendre": 9}, {"viser": [cible[0], round(SOL + cible[1], 3), cible[2]]}, {"attendre": 2}]
-    return e + [{"attendre": 10}, {"console": "scoreboard players set @j vie -1"}, {"console": "execute store result score @j vie run data get entity %s Health" % qui},
-                {"console": "tellraw @j [{\"text\": \"RESULTAT tir %s : \"}, {\"score\": {\"name\": \"@j\", \"objective\": \"vie\"}}, {\"text\": \" de vie ; attendu : %s\"}]" % (nom, attendu)},
-                {"attendre": 6}, {"console": "kill %s" % qui}]
+ARME = {"console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:ak47\",GunCurrentAmmoCount:%d,GunFireMode:\"AUTO\",HasBulletInBarrel:1b}" % BALLES}
+
+
+def tir(nom, oeil, cible):
+    """La cible du banc prend place, un vrai tir de COUPS balles sur elle, puis ce qui reste dans le chargeur."""
+    return [{"console": "execute in minecraft:overworld positioned %.2f %d %.2f run bots cible 1 immobile true 0" % (cible[0] - 0.5, SOL, cible[2])}, tp(oeil[0], SOL, oeil[2]), ARME,
+            {"attendre": 60}, {"tir_cible": "HzBot001", "nom": nom, "tirs": COUPS, "hauteur": cible[1], "decalages": [0.0], "image": "tir_" + nom},
+            {"console": "scoreboard players set @j balles -1"}, {"console": "execute store result score @j balles run data get entity @j SelectedItem.tag.GunCurrentAmmoCount"},
+            {"console": "tellraw @j [{\"text\": \"RESULTAT chargeur %s : \"}, {\"score\": {\"name\": \"@j\", \"objective\": \"balles\"}}, {\"text\": \" balles\"}]" % nom}, {"attendre": 8}]
 
 
 def scenario(F, P):
@@ -156,7 +160,7 @@ def scenario(F, P):
           tp(x + 6.5, SOL - 2.3, z + 8.5, 180, -6), {"attendre": 40}, {"capture": "roseaux_sous_l_eau"}]
     e += [{"console": "gamemode survival @j"}, {"console": "clear @j"}, {"console": "effect give @j minecraft:resistance infinite 4 true"},
           {"console": "effect give @j minecraft:saturation infinite 4 true"}]
-    for n, (x, z0), _ in m:                                             # marcher droit dedans
+    for n, (x, z0), _, _ in m:                                          # marcher droit dedans
         e += [tp(x, SOL, z0), {"attendre": 30}, {"regard": [180, 6]}, {"attendre": 2}, {"maintenir": ["key.forward"], "ticks": PAS}, {"attendre": PAS + 12}, {"position": "marche " + n}]
         if n.endswith(("_1", "_5", "_8")):
             e.append({"capture": "marche_" + n})
@@ -164,15 +168,14 @@ def scenario(F, P):
         x, z, q = P[n]
         e += [tp(x + 0.5, SOL, max(b[5] for b in boites(F[n], q, x, z)) + 0.7), {"attendre": 20}, {"maintenir": ["key.sneak"], "ticks": 40}, {"attendre": 15}, {"position": "accroupi " + n},
               {"capture": "accroupi_derriere_" + n}, {"attendre": 40}]
-    e += [{"cacher_hud": False}, {"console": "scoreboard objectives add vie dummy"},
-          {"console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:glock_17\",GunCurrentAmmoCount:17,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"},
-          {"case": 0}, {"attendre": 40}, {"tir_cible": "personne", "nom": "fenetre active, aucune cible"}]
-    n, oeil, cible, _ = t[0]
-    charger = {"console": e[-4]["console"]}
-    e += tir("temoin_sans_rocher", "temoin", (24.5, OEIL, oeil[2]), (24.5, 0.9, cible[2]), "moins de %d" % VIE)
-    for k, (n, oeil, cible, _) in enumerate(t):
-        e += [charger, {"attendre": 25}] + tir(n, "cible%d" % k, oeil, cible, "%d" % VIE)
-    return e + [{"fin": True}]
+    # stand de tir : mêmes étapes que ci_tirs.json, qui touche 30 balles sur 30
+    e += [{"cacher_hud": False}, {"console": "scoreboard objectives add balles dummy"}, tp(200.5, SOL, 260.5), {"attendre": 60}, {"console": "execute as @e[type=!minecraft:player] at @s run kill @s"},
+          {"case": 0}, {"reseau": [0, 0]}, {"attendre": 30}, {"console": "bots cible ping @j 0"}, {"attendre": 10}]
+    premier = tir(t[0][0], t[0][1], t[0][2])
+    e += premier[:3] + [{"attendre": 140}] + premier[4:]                 # la cible se connecte
+    for n, oeil, cible, _ in t[1:]:
+        e += tir(n, oeil, cible)
+    return e + [{"console": "bots cible stop"}, {"fin": True}]
 
 
 MARE = (300, 90)
@@ -181,22 +184,31 @@ MARE = (300, 90)
 def lire(journal, F, P):
     t = Path(journal).read_text(encoding="utf-8", errors="replace")
     rates = 0
-    for n, (x, z0), (z, y) in essais(F, P)[0]:
+    m, s = essais(F, P)
+    for n, (x, z0), (z, y), fin in m:
         q = re.search(r"position marche %s : (\S+) (\S+) (\S+)" % n, t)
         if not q:
             print("ABSENT marche", n)
             rates += 1
             continue
-        a = (float(q[1]) - x, float(q[2]) - SOL, float(q[3]))
-        ok = abs(a[2] - z) <= JUSTE and abs(a[1] - y) <= JUSTE and abs(a[0]) <= JUSTE
+        a, passe = (float(q[1]) - x, float(q[2]) - SOL, float(q[3])), z < fin
+        ok = abs(a[1] - y) <= JUSTE and abs(a[0]) <= JUSTE and (a[2] < fin - 0.5 if passe else abs(a[2] - z) <= JUSTE)
         rates += not ok
-        print("%s marche %-16s arrêté en z %.2f, hauteur %.2f ; prévu %.2f, %.2f" % ("ok  " if ok else "RATÉ", n, a[2], a[1], z, y))
-    for n in ["temoin_sans_rocher"] + TIRS:
-        q = re.search(r"RESULTAT tir %s : (-?\d+) de vie" % n, t)
-        v = int(q[1]) if q else -1
-        ok = 0 <= v < VIE if n.startswith("temoin") else v == VIE
+        print("%s marche %-16s arrêté en z %.2f, hauteur %.2f ; prévu %s" % ("ok  " if ok else "RATÉ", n, a[2], a[1], "de l'autre côté, avant %.2f" % (fin - 0.5) if passe else "%.2f, %.2f" % (z, y)))
+    vus, temoin = {}, False
+    for n, _, _, arret in s:
+        q, c = re.search(r"tirs %s : TOTAL (\d+)/(\d+)" % n, t), re.search(r"RESULTAT chargeur %s : (-?\d+) balles" % n, t)
+        vus[n] = (int(q[1]), int(q[2]), BALLES - int(c[1]) if c and int(c[1]) >= 0 else 0) if q else None
+    if vus["temoin"]:
+        a, b, c = vus["temoin"]
+        temoin = b >= 0.8 * COUPS and c >= 0.8 * COUPS and a >= 0.8 * b
+    if not temoin:
+        print("LES TIRS NE VALENT RIEN : sans rien devant elle, la cible n'a pas été touchée, ou le chargeur n'a pas baissé")
+    for n, _, _, arret in s:
+        a, b, c = vus[n] or (0, 0, 0)
+        ok = temoin and b >= 0.8 * COUPS and c >= 0.8 * COUPS and (a == 0 if arret else a >= 0.8 * b)
         rates += not ok
-        print("%s tir    %-16s vie %s" % ("ok  " if ok else "RATÉ", n, v if q else "absente"))
+        print("%s tir    %-16s %s ; prévu : %s" % ("ok  " if ok else "RATÉ", n, "%d touche(s) sur %d balles, chargeur -%d" % (a, b, c) if vus[n] else "absent", "aucune touche" if arret else "touchée"))
     print("%d essai(s) raté(s)" % rates)
     return rates
 
@@ -212,14 +224,18 @@ def main():
     d = Decor()
 
     def poser(nom, x, y, z, q):
-        B.DEFS.setdefault("heraliz_decors:arbre_" + nom, {"p": {"facing": list(SENS), "case": [str(i) for i in range(len(F[nom]))]}, "lum": 0, "plein": False, "opaque": False, "dur": True, "be": False})
+        n = len(F[nom])
+        coupe = COUPE and n > COUPURE
+        p = {"facing": list(SENS), "case": [str(i) for i in range(10 if coupe else n)], **({"dizaine": [str(i) for i in range((n - 1) // 10 + 1)]} if coupe else {})}
+        B.DEFS["heraliz_decors:arbre_" + nom] = {"p": p, "lum": 0, "plein": False, "opaque": False, "dur": True, "be": False}
         for k, (c, _) in enumerate(F[nom]):
             c, _ = tourner(c, None, q)
-            d.bloc(x + c[0], y + c[1], z + c[2], "heraliz_decors:arbre_%s[facing=%s,case=%d]" % (nom, SENS[q], k))
+            d.bloc(x + c[0], y + c[1], z + c[2], "heraliz_decors:arbre_%s[facing=%s,%s]" % (nom, SENS[q], "case=%d,dizaine=%d" % (k % 10, k // 10) if coupe else "case=%d" % k))
     for z, sol in ((100, "sand"), (140, "snow_block")):                  # chaque matière sur son sol
         d.remplir((36, SOL - 1, z - 16), (210, SOL - 1, z + 16), sol)
     for nom, (x, z, q) in P.items():
-        poser(nom, x, SOL, z, q)
+        if nom != "tir_temoin":
+            poser(nom.replace("tir_", ""), x, SOL, z, q)
     x, z = MARE
     d.remplir((x, SOL - 2, z), (x + 13, SOL - 2, z + 9), "gravel")       # un bloc d'eau sur du gravier
     d.remplir((x, SOL - 1, z), (x + 13, SOL - 1, z + 9), "water[level=0]")
@@ -231,14 +247,15 @@ def main():
     d.ecrire(zip_)
     s = {"_lisez_moi": ["Rochers, troncs moussus, roseaux et arbustes sous la neige (24/12) : on marche contre chacun, on tire dessus, on regarde les roseaux dans l'eau. "
                         "Écrit par outils/capture/rochers.py, jamais à la main.", "Après la partie : python outils/capture/rochers.py --lire <journal du jeu ou de la capture>"],
-         "options": {"monde": "plat", "carte_locale": "outils/capture/parcelles/rochers.zip", "vue": 10, "largeur": 1280}, "depart": 120, "etapes": scenario(F, P)}
+         "options": {"monde": "plat", "banc": True, "reseau": True, "carte_locale": "outils/capture/parcelles/rochers.zip", "vue": 10, "largeur": 1280}, "depart": 200,
+         "etapes": scenario(F, P)}
     f = ICI / "scripts/ci_rochers.json"
     f.write_text(json.dumps(s, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     ticks = sum(q.get("attendre", 0) + (q.get("ticks", 0) if "appui" in q else 0) for q in s["etapes"])
     print("%d formes, %d étapes, %d photos, %d s environ ; %s (%d Ko)" % (len(P), len(s["etapes"]), sum("capture" in q for q in s["etapes"]), ticks / 20, zip_.name, zip_.stat().st_size // 1024))
     m, t = essais(F, P)
-    print("arrêts prévus :", ", ".join("%s à %.2f bloc(s) du départ%s" % (n, z0 - z, " (hauteur %.2f)" % y if y else "") for n, (_, z0), (z, y) in m))
-    print("cache, à un bloc derrière, un corps jusqu'à :", ", ".join("%s %.2f" % (n, h) for n, _, _, h in t))
+    print("arrêts prévus :", ", ".join("%s %s" % (n, "traversé" if z < fin else "à %.2f bloc(s) du départ" % (z0 - z)) for n, (_, z0), (z, _), fin in m))
+    print("tirs :", ", ".join("%s visé à %.2f, %s" % (n, c[1], "arrêté" if a else "touché") for n, _, c, a in t))
 
 
 if __name__ == "__main__":
