@@ -1,6 +1,6 @@
 {
  "_lisez_moi": [
-  "Film de la nouvelle île (4 sur 4) : phare, viaduc, bellerive_arbre, bellerive_tours, belcourt_ligne, belcourt_nuit.",
+  "Film de la nouvelle île (4 sur 4) : vertigny_riviere, barrage, bellerive_arbre, mirage_porte, mirage_caravanserail, radio_roue.",
   "Écrit par outils/film_ile.py ecrire : changer les plans là-bas, jamais ici."
  ],
  "options": {
@@ -42,27 +42,26 @@
    "attendre": 40
   },
   {
-   "console": "cycle heure 05:45"
+   "console": "cycle heure 11:00"
   },
   {
-   "travelling": "phare",
-   "secondes": 7.5,
-   "heure": "05:45",
-   "points": [ [ -1520, 67.8, 1560.5 ], [ -1496, 72.3, 1550.5 ], [ -1475, 83.5, 1540.5 ] ],
-   "vers": [ [ -1440, 88, 1520 ], [ -1438, 97, 1516 ], [ -1437, 106, 1515 ] ],
+   "travelling": "vertigny_riviere",
+   "secondes": 7,
+   "heure": "11:00",
+   "points": [ [ 457, 68.6, 367 ], [ 460.5, 68.6, 357 ], [ 467, 68.8, 344 ], [ 472, 69, 331 ], [ 470.8, 69.6, 317 ] ],
+   "vers": [ [ 472, 76, 316 ], [ 472, 76.5, 314 ], [ 471, 78, 305 ], [ 470, 81, 280 ], [ 467, 86, 255 ] ],
    "taille": [ 1600, 900 ],
    "vue": 8
   },
   {
-   "console": "cycle heure 06:20"
+   "console": "cycle heure 14:00"
   },
   {
-   "travelling": "viaduc",
-   "secondes": 7.5,
-   "heure": "06:20",
-   "train": [ -1161, 114, 0.32 ],
-   "points": [ [ -1245, 66.5, 28 ], [ -1229, 67, 31.5 ], [ -1215, 68, 42.5 ], [ -1206, 69, 45.5 ] ],
-   "vers": [ [ -1183, 74, 28 ] ],
+   "travelling": "barrage",
+   "secondes": 5.5,
+   "heure": "14:00",
+   "points": [ [ 431.5, 70, -4 ], [ 430, 73.5, -18 ], [ 424, 80, -30 ] ],
+   "vers": [ [ 435, 83, -89 ], [ 432, 86, -92 ], [ 428, 90, -94 ] ],
    "taille": [ 1600, 900 ],
    "vue": 8
   },
@@ -78,38 +77,36 @@
    "vue": 8
   },
   {
-   "console": "cycle heure 15:30"
+   "console": "cycle heure 17:20"
   },
   {
-   "travelling": "bellerive_tours",
-   "secondes": 5.5,
-   "heure": "15:30",
-   "points": [ [ -149.5, 74, 1451 ], [ -149.5, 85, 1447.3 ], [ -149.5, 98.5, 1443.2 ] ],
-   "vers": [ [ -149, 91, 1424 ], [ -149, 97, 1424 ], [ -149, 99, 1420 ] ],
+   "travelling": "mirage_porte",
+   "secondes": 7.5,
+   "heure": "17:20",
+   "points": [ [ 1151, 75.2, 289 ], [ 1168, 76, 281.9 ], [ 1182, 76, 279 ], [ 1192.5, 76, 278.6 ] ],
+   "vers": [ [ 1196, 77, 279 ], [ 1203, 77, 279 ], [ 1215, 77, 279 ], [ 1229, 77, 279 ] ],
    "taille": [ 1600, 900 ],
    "vue": 8
   },
   {
-   "console": "cycle heure 09:00"
+   "console": "cycle heure 17:20"
   },
   {
-   "travelling": "belcourt_ligne",
+   "travelling": "mirage_caravanserail",
    "secondes": 5.5,
-   "heure": "09:00",
-   "points": [ [ -932.5, 101.8, -802.5 ], [ -938.5, 105.3, -790 ], [ -945.5, 110, -776.5 ] ],
-   "vers": [ [ -964, 113, -752 ] ],
+   "heure": "17:20",
+   "points": [ [ 1211.5, 78, 140, 180, -4 ], [ 1211.5, 82.5, 141, 180, 7 ], [ 1211.5, 89, 141.4, 180, 20 ] ],
    "taille": [ 1600, 900 ],
    "vue": 8
   },
   {
-   "console": "cycle heure 19:05"
+   "console": "cycle heure 17:30"
   },
   {
-   "travelling": "belcourt_nuit",
+   "travelling": "radio_roue",
    "secondes": 6,
-   "heure": [ "19:05", "19:15" ],
-   "points": [ [ -757, 86.4, -949.5 ], [ -775, 83, -946.5 ], [ -793, 80.8, -941 ] ],
-   "vers": [ [ -850, 80, -950 ] ],
+   "heure": "17:30",
+   "points": [ [ 1286, 78.7, 1356.5, 270, -8.4 ], [ 1298, 80, 1356.5, 270, -10 ], [ 1310, 81.8, 1356.5, 270, -11.8 ] ],
    "taille": [ 1600, 900 ],
    "vue": 8
   },

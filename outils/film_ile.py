@@ -33,53 +33,62 @@ IPS, TAILLE = 25, (1600, 900)
 VUE = 8                                  # morceaux de carte vus autour de la caméra, comme les joueurs
 FENETRE = "3200x1800"                    # le jeu dessine deux fois plus grand, chaque image est réduite : bords lisses, feuillages qui ne scintillent pas
 
+# une journée sur l'île : l'aube sur le phare, midi dans les villes et les souterrains, le soir dans le désert et sur la neige, le couchant pour finir
 PLANS = [
     {"nom": "phare", "titre": "Pointe du phare", "son": ["mer", "vent"], "secondes": 7.5, "heure": "05:45",
      "points": [[-1520, 67.8, 1560.5], [-1496, 72.3, 1550.5], [-1475, 83.5, 1540.5]], "vers": [[-1440, 88, 1520], [-1438, 97, 1516], [-1437, 106, 1515]]},
-    {"nom": "plateforme", "titre": "Plateforme pétrolière", "son": ["mer", "vent"], "secondes": 6, "heure": "08:30",
-     "points": [[-1834, 79, 401], [-1850, 85, 411], [-1869, 91, 415]], "vers": [[-1886, 92, 336]]},
+    {"nom": "chateau", "titre": "Ruines du château", "son": ["vent", "oiseaux"], "secondes": 7, "heure": "05:35",
+     "points": [[-1149, 132.3, 1203], [-1140, 136.5, 1211], [-1132, 147, 1215.5], [-1126, 156, 1216.5]],
+     "vers": [[-1112, 140, 1209], [-1109, 140, 1213], [-1095, 140, 1216], [-1078, 141, 1217]]},
     {"nom": "viaduc", "titre": "Viaduc", "son": ["ruisseau", "train"], "secondes": 7.5, "heure": "06:20", "train": [-1161, 114, 0.32],
      "points": [[-1245, 66.5, 28], [-1229, 67, 31.5], [-1215, 68, 42.5], [-1206, 69, 45.5]], "vers": [[-1183, 74, 28]]},
-    {"nom": "foret", "titre": "Forêt", "son": ["ruisseau", "feuilles", "oiseaux"], "secondes": 6, "heure": "06:50", "jour": 4,
-     "points": [[-2, 92.8, -404, 34, 6], [-8, 91.4, -391, 30, 5], [-13, 90.3, -379, 20, 4], [-16.4, 89.2, -367, 10, 3]]},
+    {"nom": "plateforme", "titre": "Plateforme pétrolière", "son": ["mer", "vent"], "secondes": 6, "heure": "08:30",
+     "points": [[-1834, 79, 401], [-1850, 85, 411], [-1869, 91, 415]], "vers": [[-1886, 92, 336]]},
     {"nom": "clairval", "titre": "Clairval", "son": ["vent", "oiseaux"], "secondes": 6, "heure": "10:30",
      "points": [[235, 78, 474, 180, -3], [235.5, 78.6, 457, 180, -6], [234.3, 79.8, 440, 180, -9.7]]},
-    {"nom": "marbois", "titre": "Marbois", "son": ["feuilles", "oiseaux"], "secondes": 5.5, "heure": "17:00",
-     "points": [[-1373, 97.5, -123], [-1363, 93.6, -138], [-1351.5, 88.8, -151]], "vers": [[-1337, 91, -186]]},
+    {"nom": "camping", "titre": "Camping du lac", "son": ["ruisseau", "oiseaux"], "secondes": 5.5, "heure": "11:00",
+     "points": [[-18, 72.8, 817], [-25.5, 75.2, 829], [-33, 79.5, 839]], "vers": [[-44, 74, 855], [-49, 73, 862], [-58, 72, 872]]},
+    {"nom": "vertigny_riviere", "titre": "Vertigny", "son": ["ruisseau", "oiseaux"], "secondes": 7, "heure": "11:00",
+     "points": [[457, 68.6, 367], [460.5, 68.6, 357], [467, 68.8, 344], [472, 69, 331], [470.8, 69.6, 317]],
+     "vers": [[472, 76, 316], [472, 76.5, 314], [471, 78, 305], [470, 81, 280], [467, 86, 255]]},
+    {"nom": "vertigny_figuier", "titre": "", "son": ["feuilles", "oiseaux"], "secondes": 5.5, "heure": "11:00",
+     "points": [[368, 77, 283.6], [379, 77.6, 284.5], [390, 78.8, 285.8]], "vers": [[425, 90, 290], [425, 93, 290], [425, 97, 290]]},
     {"nom": "barrage", "titre": "Barrage", "son": ["chute"], "secondes": 5.5, "heure": "14:00",
      "points": [[431.5, 70, -4], [430, 73.5, -18], [424, 80, -30]], "vers": [[435, 83, -89], [432, 86, -92], [428, 90, -94]]},
     {"nom": "bellerive_arbre", "titre": "Bellerive", "son": ["vent"], "secondes": 6, "heure": "15:30",
      "points": [[-371, 74.2, 1546, 270, -4.5], [-358, 73.8, 1546, 270, -9], [-345, 74.5, 1546, 270, -12.7]]},
     {"nom": "bellerive_tours", "titre": "", "son": ["vent"], "secondes": 5.5, "heure": "15:30",
      "points": [[-149.5, 74, 1451], [-149.5, 85, 1447.3], [-149.5, 98.5, 1443.2]], "vers": [[-149, 91, 1424], [-149, 97, 1424], [-149, 99, 1420]]},
-    {"nom": "vertigny_riviere", "titre": "Vertigny", "son": ["ruisseau", "oiseaux"], "secondes": 8, "heure": "11:00",
-     "points": [[457, 68.6, 367], [460.5, 68.6, 357], [467, 68.8, 344], [472, 69, 331], [470.8, 69.6, 317]],
-     "vers": [[472, 76, 316], [472, 76.5, 314], [471, 78, 305], [470, 81, 280], [467, 86, 255]]},
-    {"nom": "vertigny_figuier", "titre": "", "son": ["feuilles", "oiseaux"], "secondes": 5.5, "heure": "11:00",
-     "points": [[368, 77, 283.6], [379, 77.6, 284.5], [390, 78.8, 285.8]], "vers": [[425, 90, 290], [425, 93, 290], [425, 97, 290]]},
     {"nom": "aerodrome", "titre": "Aérodrome", "son": ["vent"], "secondes": 5.5, "heure": "09:30",
      "points": [[157.5, 80.6, -943], [167, 83, -955.5], [181, 85.6, -961.5]], "vers": [[188, 79, -926]]},
     {"nom": "prison", "titre": "Prison", "son": ["interieur"], "secondes": 6, "heure": "12:00",
      "points": [[1566, 81.8, -1111.5, 90, 5.5], [1550, 81.8, -1111.5, 90, 3], [1536, 81.8, -1111.5, 90, 1]]},
-    {"nom": "pic", "titre": "Bunker du Pic", "son": ["vent", "interieur"], "secondes": 8, "heure": "13:00", "pose": 200,
+    {"nom": "pic", "titre": "Bunker du Pic", "son": ["vent", "interieur"], "secondes": 5, "heure": "13:00", "pose": 200,
      "commandes": ["data merge block 309 132 -586 {state:3b,bunkerJusqua:9999999999999L}"],
-     "points": [[345, 138.6, -584.2, 90, 7], [331, 135.4, -585, 90, 2], [316, 134.1, -585, 90, 0], [302, 133.9, -585, 90, -2], [292, 134.4, -585, 90, -5]]},
+     "points": [[343, 138.1, -584.4, 90, 6.5], [331, 135.4, -585, 90, 2], [316, 134.1, -585, 90, 0]]},
+    {"nom": "pic_dedans", "titre": "", "son": ["interieur"], "secondes": 4, "heure": "13:00",
+     "points": [[303, 133.9, -585, 90, -1], [297, 133.9, -585, 90, -3], [290, 134.7, -585, 90, -6]]},
     {"nom": "archives", "titre": "Bunker des Bois", "son": ["interieur"], "secondes": 6, "heure": "12:00",
      "points": [[-343, 92.5, 205.5, 90, 7], [-348.5, 92.4, 205.5, 82, 9], [-354.2, 92.2, 205.5, 91, 9]]},
     {"nom": "labo", "titre": "Labo sous-marin", "son": ["sous_eau"], "secondes": 6.5, "heure": "12:00", "luminosite": 1,
      "points": [[1886, 46, 1773], [1870, 43, 1762], [1857, 40.4, 1747]], "vers": [[1838, 33, 1724]]},
+    {"nom": "arctique", "titre": "Arctique", "son": ["neige", "mer"], "secondes": 6, "heure": "10:00",
+     "points": [[-243, 67.9, -1236.5], [-260, 69.7, -1239], [-279.5, 74.4, -1237.3]], "vers": [[-292.5, 72.3, -1262.5], [-295, 75, -1266], [-299.5, 77.7, -1271]]},
+    {"nom": "marbois", "titre": "Marbois", "son": ["feuilles", "oiseaux"], "secondes": 5.5, "heure": "17:00",
+     "points": [[-1373, 97.5, -123], [-1363, 93.6, -138], [-1351.5, 88.8, -151]], "vers": [[-1337, 91, -186]]},
     {"nom": "mirage_porte", "titre": "Mirage", "son": ["sable"], "secondes": 7.5, "heure": "17:20",
      "points": [[1151, 75.2, 289], [1168, 76, 281.9], [1182, 76, 279], [1192.5, 76, 278.6]], "vers": [[1196, 77, 279], [1203, 77, 279], [1215, 77, 279], [1229, 77, 279]]},
     {"nom": "mirage_caravanserail", "titre": "", "son": ["sable"], "secondes": 5.5, "heure": "17:20",
      "points": [[1211.5, 78, 140, 180, -4], [1211.5, 82.5, 141, 180, 7], [1211.5, 89, 141.4, 180, 20]]},
     {"nom": "radio_roue", "titre": "Radio", "son": ["radiation"], "secondes": 6, "heure": "17:30",
      "points": [[1286, 78.7, 1356.5, 270, -8.4], [1298, 80, 1356.5, 270, -10], [1310, 81.8, 1356.5, 270, -11.8]]},
-    {"nom": "belcourt_ligne", "titre": "Belcourt", "son": ["neige"], "secondes": 5.5, "heure": "09:00",
+    {"nom": "avion", "titre": "Avion écrasé", "son": ["feuilles", "vent"], "secondes": 7.5, "heure": "18:00",
+     "points": [[-1620.2, 79, 92.6], [-1629.5, 81.3, 81], [-1638, 86, 76], [-1647, 93, 73.6], [-1655, 99, 73.5]],
+     "vers": [[-1640, 81, 72], [-1650, 82, 62], [-1660, 81, 50], [-1670, 80, 36], [-1676, 80, 27]]},
+    {"nom": "belcourt_ligne", "titre": "Belcourt", "son": ["neige"], "secondes": 5.5, "heure": "18:00",
      "points": [[-932.5, 101.8, -802.5], [-938.5, 105.3, -790], [-945.5, 110, -776.5]], "vers": [[-964, 113, -752]]},
     {"nom": "belcourt_nuit", "titre": "", "son": ["neige"], "secondes": 6, "heure": ["19:05", "19:15"],
      "points": [[-757, 86.4, -949.5], [-775, 83, -946.5], [-793, 80.8, -941]], "vers": [[-850, 80, -950]]},
-    {"nom": "arctique", "titre": "Arctique", "son": ["neige", "mer"], "secondes": 6, "heure": "10:00",
-     "points": [[-243, 67.9, -1236.5], [-260, 69.7, -1239], [-279.5, 74.4, -1237.3]], "vers": [[-292.5, 72.3, -1262.5], [-295, 75, -1266], [-299.5, 77.7, -1271]]},
     {"nom": "couchant", "titre": "", "son": ["mer", "vent"], "secondes": 8, "heure": ["18:08", "18:45"],
      "points": [[1444, 83.7, -949, 90, -1.7], [1420, 88.5, -949, 90, 0], [1395, 97, -949, 90, 3.7]]},
 ]
@@ -294,7 +303,7 @@ def verifier(archive, voulus, marge=0.45):
 
 # ------------------------------------------------------------------------------------------------ montage
 POLICES = RACINE / "modules/noyau/src/client/resources/assets/heraliz_noyau/font"
-FONDU, OUVERTURE = 0.6, 7.0              # secondes : fondu entre deux plans, carte vue du ciel au début
+FONDU, OUVERTURE = 0.6, 6.0              # secondes : fondu entre deux plans, carte vue du ciel au début
 DROITS = ["-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709"]
 
 
@@ -441,7 +450,7 @@ def monter(dossier, sortie, mo, carte, son, brouillon, voulus):
         ffmpeg("-i", maitre, *DROITS, "-c:v", "libx264", "-preset", "medium", "-crf", 20, "-movflags", "+faststart", belle)
         debit = int((mo * 8e6 - (128e3 * passe if son else 0)) / passe * 0.985)
         for n in (1, 2):                                             # deux passages : la meilleure image possible pour ce poids
-            ffmpeg("-i", maitre, *DROITS, "-c:v", "libx264", "-preset", "slower", "-b:v", debit, "-pass", n, "-passlogfile", d / "passe", "-an",
+            ffmpeg("-i", maitre, *DROITS, "-c:v", "libx264", "-preset", "slow", "-b:v", debit, "-pass", n, "-passlogfile", d / "passe", "-an",
                    *(["-f", "null", "/dev/null"] if n == 1 else ["-movflags", "+faststart", sortie]))
         planche(sortie, [min(passe - 1.6, (a + b) / 2) if i < len(instants) - 1 else passe - 2 for i, (a, b, _, _) in enumerate(instants)],
                 sortie.with_name(sortie.stem + "_planche.jpg"))

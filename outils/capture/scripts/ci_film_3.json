@@ -1,6 +1,6 @@
 {
  "_lisez_moi": [
-  "Film de la nouvelle île (3 sur 4) : plateforme, foret, marbois, aerodrome, archives, couchant.",
+  "Film de la nouvelle île (3 sur 4) : chateau, viaduc, clairval, vertigny_figuier, pic_dedans, arctique, marbois.",
   "Écrit par outils/film_ile.py ecrire : changer les plans là-bas, jamais ici."
  ],
  "options": {
@@ -42,26 +42,73 @@
    "attendre": 40
   },
   {
-   "console": "cycle heure 08:30"
+   "console": "cycle heure 05:35"
   },
   {
-   "travelling": "plateforme",
-   "secondes": 6,
-   "heure": "08:30",
-   "points": [ [ -1834, 79, 401 ], [ -1850, 85, 411 ], [ -1869, 91, 415 ] ],
-   "vers": [ [ -1886, 92, 336 ] ],
+   "travelling": "chateau",
+   "secondes": 7,
+   "heure": "05:35",
+   "points": [ [ -1149, 132.3, 1203 ], [ -1140, 136.5, 1211 ], [ -1132, 147, 1215.5 ], [ -1126, 156, 1216.5 ] ],
+   "vers": [ [ -1112, 140, 1209 ], [ -1109, 140, 1213 ], [ -1095, 140, 1216 ], [ -1078, 141, 1217 ] ],
    "taille": [ 1600, 900 ],
    "vue": 8
   },
   {
-   "console": "cycle heure 06:50"
+   "console": "cycle heure 06:20"
   },
   {
-   "travelling": "foret",
+   "travelling": "viaduc",
+   "secondes": 7.5,
+   "heure": "06:20",
+   "train": [ -1161, 114, 0.32 ],
+   "points": [ [ -1245, 66.5, 28 ], [ -1229, 67, 31.5 ], [ -1215, 68, 42.5 ], [ -1206, 69, 45.5 ] ],
+   "vers": [ [ -1183, 74, 28 ] ],
+   "taille": [ 1600, 900 ],
+   "vue": 8
+  },
+  {
+   "console": "cycle heure 10:30"
+  },
+  {
+   "travelling": "clairval",
    "secondes": 6,
-   "heure": "06:50",
-   "jour": 4,
-   "points": [ [ -2, 92.8, -404, 34, 6 ], [ -8, 91.4, -391, 30, 5 ], [ -13, 90.3, -379, 20, 4 ], [ -16.4, 89.2, -367, 10, 3 ] ],
+   "heure": "10:30",
+   "points": [ [ 235, 78, 474, 180, -3 ], [ 235.5, 78.6, 457, 180, -6 ], [ 234.3, 79.8, 440, 180, -9.7 ] ],
+   "taille": [ 1600, 900 ],
+   "vue": 8
+  },
+  {
+   "console": "cycle heure 11:00"
+  },
+  {
+   "travelling": "vertigny_figuier",
+   "secondes": 5.5,
+   "heure": "11:00",
+   "points": [ [ 368, 77, 283.6 ], [ 379, 77.6, 284.5 ], [ 390, 78.8, 285.8 ] ],
+   "vers": [ [ 425, 90, 290 ], [ 425, 93, 290 ], [ 425, 97, 290 ] ],
+   "taille": [ 1600, 900 ],
+   "vue": 8
+  },
+  {
+   "console": "cycle heure 13:00"
+  },
+  {
+   "travelling": "pic_dedans",
+   "secondes": 4,
+   "heure": "13:00",
+   "points": [ [ 303, 133.9, -585, 90, -1 ], [ 297, 133.9, -585, 90, -3 ], [ 290, 134.7, -585, 90, -6 ] ],
+   "taille": [ 1600, 900 ],
+   "vue": 8
+  },
+  {
+   "console": "cycle heure 10:00"
+  },
+  {
+   "travelling": "arctique",
+   "secondes": 6,
+   "heure": "10:00",
+   "points": [ [ -243, 67.9, -1236.5 ], [ -260, 69.7, -1239 ], [ -279.5, 74.4, -1237.3 ] ],
+   "vers": [ [ -292.5, 72.3, -1262.5 ], [ -295, 75, -1266 ], [ -299.5, 77.7, -1271 ] ],
    "taille": [ 1600, 900 ],
    "vue": 8
   },
@@ -74,40 +121,6 @@
    "heure": "17:00",
    "points": [ [ -1373, 97.5, -123 ], [ -1363, 93.6, -138 ], [ -1351.5, 88.8, -151 ] ],
    "vers": [ [ -1337, 91, -186 ] ],
-   "taille": [ 1600, 900 ],
-   "vue": 8
-  },
-  {
-   "console": "cycle heure 09:30"
-  },
-  {
-   "travelling": "aerodrome",
-   "secondes": 5.5,
-   "heure": "09:30",
-   "points": [ [ 157.5, 80.6, -943 ], [ 167, 83, -955.5 ], [ 181, 85.6, -961.5 ] ],
-   "vers": [ [ 188, 79, -926 ] ],
-   "taille": [ 1600, 900 ],
-   "vue": 8
-  },
-  {
-   "console": "cycle heure 12:00"
-  },
-  {
-   "travelling": "archives",
-   "secondes": 6,
-   "heure": "12:00",
-   "points": [ [ -343, 92.5, 205.5, 90, 7 ], [ -348.5, 92.4, 205.5, 82, 9 ], [ -354.2, 92.2, 205.5, 91, 9 ] ],
-   "taille": [ 1600, 900 ],
-   "vue": 8
-  },
-  {
-   "console": "cycle heure 18:08"
-  },
-  {
-   "travelling": "couchant",
-   "secondes": 8,
-   "heure": [ "18:08", "18:45" ],
-   "points": [ [ 1444, 83.7, -949, 90, -1.7 ], [ 1420, 88.5, -949, 90, 0 ], [ 1395, 97, -949, 90, 3.7 ] ],
    "taille": [ 1600, 900 ],
    "vue": 8
   },

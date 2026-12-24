@@ -1,6 +1,6 @@
 {
  "_lisez_moi": [
-  "Film de la nouvelle île (1 sur 4) : vertigny_riviere, vertigny_figuier, prison, mirage_porte, arctique.",
+  "Film de la nouvelle île (1 sur 4) : plateforme, camping, aerodrome, pic, archives, labo, couchant.",
   "Écrit par outils/film_ile.py ecrire : changer les plans là-bas, jamais ici."
  ],
  "options": {
@@ -42,14 +42,14 @@
    "attendre": 40
   },
   {
-   "console": "cycle heure 11:00"
+   "console": "cycle heure 08:30"
   },
   {
-   "travelling": "vertigny_riviere",
-   "secondes": 8,
-   "heure": "11:00",
-   "points": [ [ 457, 68.6, 367 ], [ 460.5, 68.6, 357 ], [ 467, 68.8, 344 ], [ 472, 69, 331 ], [ 470.8, 69.6, 317 ] ],
-   "vers": [ [ 472, 76, 316 ], [ 472, 76.5, 314 ], [ 471, 78, 305 ], [ 470, 81, 280 ], [ 467, 86, 255 ] ],
+   "travelling": "plateforme",
+   "secondes": 6,
+   "heure": "08:30",
+   "points": [ [ -1834, 79, 401 ], [ -1850, 85, 411 ], [ -1869, 91, 415 ] ],
+   "vers": [ [ -1886, 92, 336 ] ],
    "taille": [ 1600, 900 ],
    "vue": 8
   },
@@ -57,11 +57,36 @@
    "console": "cycle heure 11:00"
   },
   {
-   "travelling": "vertigny_figuier",
+   "travelling": "camping",
    "secondes": 5.5,
    "heure": "11:00",
-   "points": [ [ 368, 77, 283.6 ], [ 379, 77.6, 284.5 ], [ 390, 78.8, 285.8 ] ],
-   "vers": [ [ 425, 90, 290 ], [ 425, 93, 290 ], [ 425, 97, 290 ] ],
+   "points": [ [ -18, 72.8, 817 ], [ -25.5, 75.2, 829 ], [ -33, 79.5, 839 ] ],
+   "vers": [ [ -44, 74, 855 ], [ -49, 73, 862 ], [ -58, 72, 872 ] ],
+   "taille": [ 1600, 900 ],
+   "vue": 8
+  },
+  {
+   "console": "cycle heure 09:30"
+  },
+  {
+   "travelling": "aerodrome",
+   "secondes": 5.5,
+   "heure": "09:30",
+   "points": [ [ 157.5, 80.6, -943 ], [ 167, 83, -955.5 ], [ 181, 85.6, -961.5 ] ],
+   "vers": [ [ 188, 79, -926 ] ],
+   "taille": [ 1600, 900 ],
+   "vue": 8
+  },
+  {
+   "console": "cycle heure 13:00"
+  },
+  {
+   "travelling": "pic",
+   "secondes": 5,
+   "heure": "13:00",
+   "pose": 200,
+   "commandes": [ "data merge block 309 132 -586 {state:3b,bunkerJusqua:9999999999999L}" ],
+   "points": [ [ 343, 138.1, -584.4, 90, 6.5 ], [ 331, 135.4, -585, 90, 2 ], [ 316, 134.1, -585, 90, 0 ] ],
    "taille": [ 1600, 900 ],
    "vue": 8
   },
@@ -69,34 +94,34 @@
    "console": "cycle heure 12:00"
   },
   {
-   "travelling": "prison",
+   "travelling": "archives",
    "secondes": 6,
    "heure": "12:00",
-   "points": [ [ 1566, 81.8, -1111.5, 90, 5.5 ], [ 1550, 81.8, -1111.5, 90, 3 ], [ 1536, 81.8, -1111.5, 90, 1 ] ],
+   "points": [ [ -343, 92.5, 205.5, 90, 7 ], [ -348.5, 92.4, 205.5, 82, 9 ], [ -354.2, 92.2, 205.5, 91, 9 ] ],
    "taille": [ 1600, 900 ],
    "vue": 8
   },
   {
-   "console": "cycle heure 17:20"
+   "console": "cycle heure 12:00"
   },
   {
-   "travelling": "mirage_porte",
-   "secondes": 7.5,
-   "heure": "17:20",
-   "points": [ [ 1151, 75.2, 289 ], [ 1168, 76, 281.9 ], [ 1182, 76, 279 ], [ 1192.5, 76, 278.6 ] ],
-   "vers": [ [ 1196, 77, 279 ], [ 1203, 77, 279 ], [ 1215, 77, 279 ], [ 1229, 77, 279 ] ],
+   "travelling": "labo",
+   "secondes": 6.5,
+   "heure": "12:00",
+   "luminosite": 1,
+   "points": [ [ 1886, 46, 1773 ], [ 1870, 43, 1762 ], [ 1857, 40.4, 1747 ] ],
+   "vers": [ [ 1838, 33, 1724 ] ],
    "taille": [ 1600, 900 ],
    "vue": 8
   },
   {
-   "console": "cycle heure 10:00"
+   "console": "cycle heure 18:08"
   },
   {
-   "travelling": "arctique",
-   "secondes": 6,
-   "heure": "10:00",
-   "points": [ [ -243, 67.9, -1236.5 ], [ -260, 69.7, -1239 ], [ -279.5, 74.4, -1237.3 ] ],
-   "vers": [ [ -292.5, 72.3, -1262.5 ], [ -295, 75, -1266 ], [ -299.5, 77.7, -1271 ] ],
+   "travelling": "couchant",
+   "secondes": 8,
+   "heure": [ "18:08", "18:45" ],
+   "points": [ [ 1444, 83.7, -949, 90, -1.7 ], [ 1420, 88.5, -949, 90, 0 ], [ 1395, 97, -949, 90, 3.7 ] ],
    "taille": [ 1600, 900 ],
    "vue": 8
   },
