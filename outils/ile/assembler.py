@@ -491,9 +491,65 @@ def absents():
     return _ABSENTS
 
 
+PENDUS = ("heraliz_decors:mousse_pendante", "minecraft:hanging_roots", "minecraft:spore_blossom", "minecraft:cave_vines", "minecraft:cave_vines_plant",
+          "minecraft:weeping_vines", "minecraft:weeping_vines_plant")
+_FACES = (("north", 0, -1), ("east", 1, 0), ("south", 0, 1), ("west", -1, 0))
+
+
+def finitions(A):
+    """Dernière passe sur une région (24/12), une fois tout posé : A : [y, z, x], modifié sur place. Un bâtiment posé après un autre peut enlever le mur d'une
+    liane ou la branche d'une mousse, et une lampe invisible tomber dans l'eau.
+    - liane sans rien sur aucune de ses faces, mousse ou racine sans rien au-dessus : retirée, avec ce qui pendait dessous ;
+    - lumière invisible dans l'eau : remplie d'eau, sinon elle fait une bulle d'air bien visible. Renvoie (retirées, remplies)."""
+    ids = [int(i) for i in np.unique(A) if i > 1]
+    nb = len(B.NOMS)
+    dur, eau, liane, pendu = (np.zeros(nb, bool) for _ in range(4))
+    faces = np.zeros((nb, 5), bool)                                  # nord, est, sud, ouest, dessus
+    lumiere = {}
+    for i in ids:
+        n, pr = B.decouper(B.NOMS[i])
+        dur[i] = B.DEFS[n].get("dur", True)
+        eau[i] = n in ("minecraft:water", "minecraft:kelp", "minecraft:kelp_plant", "minecraft:seagrass", "minecraft:tall_seagrass") or pr.get("waterlogged") == "true"
+        if n == "minecraft:vine":
+            liane[i], faces[i] = True, [pr.get(k) == "true" for k in ("north", "east", "south", "west", "up")]
+        elif n in PENDUS:
+            pendu[i] = True
+        elif n == "minecraft:light" and pr.get("waterlogged") == "false":
+            lumiere[i] = B.ID(B.ecrire(n, dict(pr, waterlogged="true")))
+    dur[liane | pendu] = False
+    H, D, L = A.shape
+    otes = plein = 0
+    if liane.any() or pendu.any():
+        lieux = np.argwhere(liane[A] | pendu[A])
+        lieux = lieux[np.argsort(-lieux[:, 0], kind="stable")]       # de haut en bas : ce qui pendait à une liane retirée part avec elle
+        for y, z, x in lieux:
+            if not (0 < z < D - 1 and 0 < x < L - 1 and y < H - 1):
+                continue                                             # le bord appartient à la région voisine, qui le regarde en entier
+            i, dessus = int(A[y, z, x]), int(A[y + 1, z, x])
+            if pendu[i]:
+                tient = dur[dessus] or pendu[dessus]
+            else:
+                f = faces[i]
+                tient = f[4] and dur[dessus] or any(f[k] and (dur[A[y, z + dz, x + dx]] or liane[dessus] and faces[dessus][k]) for k, (_, dx, dz) in enumerate(_FACES))
+            if not tient:
+                A[y, z, x] = 1
+                otes += 1
+    for i, mouillee in lumiere.items():
+        for y, z, x in np.argwhere(A == i):
+            if not (0 < z < D - 1 and 0 < x < L - 1 and y < H - 1):
+                continue
+            if eau[A[y + 1, z, x]] or sum(bool(eau[A[y, z + dz, x + dx]]) for _, dx, dz in _FACES) >= 2:
+                A[y, z, x] = mouillee
+                plein += 1
+    return otes, plein
+
+
 def ecrire(P, rx, rz):
     A, be = zone(P, rx * 512 - 1, rz * 512 - 1, 514, 514)
     B.raccorder(A, rx * 512 - 1, rz * 512 - 1)
+    q = finitions(A)
+    if any(q):
+        print("FINITIONS r.%d.%d : %d lianes ou mousses sans support retirées, %d lumières dans l'eau remplies" % (rx, rz, *q), flush=True)
     q = absents()
     if q.any():
         m = q[A]

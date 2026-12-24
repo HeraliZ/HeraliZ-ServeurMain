@@ -1000,7 +1000,7 @@ def lierre(v, face="south", densite=0.4, y0=1, y1=None, feuilles=None, monte=Tru
 
 
 def verdure(v, x0, y0, z0, x1, y1, z1, densite=0.35, mousse="moss_block", arbustes=0.06, portee=4):
-    """La nature entre près des ouvertures et sous les trous : un coussin de mousse, puis une couche qui s'amincit jusqu'au sol d'origine ; fougères, herbes et petits arbustes dans le coussin.
+    """La nature entre près des ouvertures et sous les trous : un coussin de mousse bordé d'un tapis mince, puis le sol d'origine ; fougères, herbes et petits arbustes dans le coussin.
     Pas de tache seule : chaque case de mousse en touche au moins deux autres. Ne touche ni aux meubles ni au butin."""
     x0, x1, z0, z1 = max(0, min(x0, x1)), min(v.l - 1, max(x0, x1)), max(0, min(z0, z1)), min(v.p - 1, max(z0, z1))
     y0, y1 = max(-v.cave + 1, y0), min(v.h - 2, y1)
