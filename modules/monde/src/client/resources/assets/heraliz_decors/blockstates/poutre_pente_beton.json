@@ -420,6 +420,126 @@
    "model": "heraliz_decors:block/pente/poutre_beton_droite_deux",
    "y": 270
   },
+  "bout=non,facing=east,pente=plate_bas": {
+   "model": "heraliz_decors:block/pente/poutre_beton_plate_bas_non"
+  },
+  "bout=non,facing=south,pente=plate_bas": {
+   "model": "heraliz_decors:block/pente/poutre_beton_plate_bas_non",
+   "y": 90
+  },
+  "bout=non,facing=west,pente=plate_bas": {
+   "model": "heraliz_decors:block/pente/poutre_beton_plate_bas_non",
+   "y": 180
+  },
+  "bout=non,facing=north,pente=plate_bas": {
+   "model": "heraliz_decors:block/pente/poutre_beton_plate_bas_non",
+   "y": 270
+  },
+  "bout=bas,facing=east,pente=plate_bas": {
+   "model": "heraliz_decors:block/pente/poutre_beton_plate_bas_bas"
+  },
+  "bout=bas,facing=south,pente=plate_bas": {
+   "model": "heraliz_decors:block/pente/poutre_beton_plate_bas_bas",
+   "y": 90
+  },
+  "bout=bas,facing=west,pente=plate_bas": {
+   "model": "heraliz_decors:block/pente/poutre_beton_plate_bas_bas",
+   "y": 180
+  },
+  "bout=bas,facing=north,pente=plate_bas": {
+   "model": "heraliz_decors:block/pente/poutre_beton_plate_bas_bas",
+   "y": 270
+  },
+  "bout=haut,facing=east,pente=plate_bas": {
+   "model": "heraliz_decors:block/pente/poutre_beton_plate_bas_haut"
+  },
+  "bout=haut,facing=south,pente=plate_bas": {
+   "model": "heraliz_decors:block/pente/poutre_beton_plate_bas_haut",
+   "y": 90
+  },
+  "bout=haut,facing=west,pente=plate_bas": {
+   "model": "heraliz_decors:block/pente/poutre_beton_plate_bas_haut",
+   "y": 180
+  },
+  "bout=haut,facing=north,pente=plate_bas": {
+   "model": "heraliz_decors:block/pente/poutre_beton_plate_bas_haut",
+   "y": 270
+  },
+  "bout=deux,facing=east,pente=plate_bas": {
+   "model": "heraliz_decors:block/pente/poutre_beton_plate_bas_deux"
+  },
+  "bout=deux,facing=south,pente=plate_bas": {
+   "model": "heraliz_decors:block/pente/poutre_beton_plate_bas_deux",
+   "y": 90
+  },
+  "bout=deux,facing=west,pente=plate_bas": {
+   "model": "heraliz_decors:block/pente/poutre_beton_plate_bas_deux",
+   "y": 180
+  },
+  "bout=deux,facing=north,pente=plate_bas": {
+   "model": "heraliz_decors:block/pente/poutre_beton_plate_bas_deux",
+   "y": 270
+  },
+  "bout=non,facing=east,pente=droite_bord": {
+   "model": "heraliz_decors:block/pente/poutre_beton_droite_bord_non"
+  },
+  "bout=non,facing=south,pente=droite_bord": {
+   "model": "heraliz_decors:block/pente/poutre_beton_droite_bord_non",
+   "y": 90
+  },
+  "bout=non,facing=west,pente=droite_bord": {
+   "model": "heraliz_decors:block/pente/poutre_beton_droite_bord_non",
+   "y": 180
+  },
+  "bout=non,facing=north,pente=droite_bord": {
+   "model": "heraliz_decors:block/pente/poutre_beton_droite_bord_non",
+   "y": 270
+  },
+  "bout=bas,facing=east,pente=droite_bord": {
+   "model": "heraliz_decors:block/pente/poutre_beton_droite_bord_bas"
+  },
+  "bout=bas,facing=south,pente=droite_bord": {
+   "model": "heraliz_decors:block/pente/poutre_beton_droite_bord_bas",
+   "y": 90
+  },
+  "bout=bas,facing=west,pente=droite_bord": {
+   "model": "heraliz_decors:block/pente/poutre_beton_droite_bord_bas",
+   "y": 180
+  },
+  "bout=bas,facing=north,pente=droite_bord": {
+   "model": "heraliz_decors:block/pente/poutre_beton_droite_bord_bas",
+   "y": 270
+  },
+  "bout=haut,facing=east,pente=droite_bord": {
+   "model": "heraliz_decors:block/pente/poutre_beton_droite_bord_haut"
+  },
+  "bout=haut,facing=south,pente=droite_bord": {
+   "model": "heraliz_decors:block/pente/poutre_beton_droite_bord_haut",
+   "y": 90
+  },
+  "bout=haut,facing=west,pente=droite_bord": {
+   "model": "heraliz_decors:block/pente/poutre_beton_droite_bord_haut",
+   "y": 180
+  },
+  "bout=haut,facing=north,pente=droite_bord": {
+   "model": "heraliz_decors:block/pente/poutre_beton_droite_bord_haut",
+   "y": 270
+  },
+  "bout=deux,facing=east,pente=droite_bord": {
+   "model": "heraliz_decors:block/pente/poutre_beton_droite_bord_deux"
+  },
+  "bout=deux,facing=south,pente=droite_bord": {
+   "model": "heraliz_decors:block/pente/poutre_beton_droite_bord_deux",
+   "y": 90
+  },
+  "bout=deux,facing=west,pente=droite_bord": {
+   "model": "heraliz_decors:block/pente/poutre_beton_droite_bord_deux",
+   "y": 180
+  },
+  "bout=deux,facing=north,pente=droite_bord": {
+   "model": "heraliz_decors:block/pente/poutre_beton_droite_bord_deux",
+   "y": 270
+  },
   "bout=non,facing=east,pente=croisee": {
    "model": "heraliz_decors:block/pente/poutre_beton_croisee_non"
   },

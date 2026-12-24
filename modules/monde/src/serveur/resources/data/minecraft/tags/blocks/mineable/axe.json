@@ -11,6 +11,9 @@
   "heraliz_decors:parquet_sombre",
   "heraliz_decors:lambris_blanc",
   "heraliz_decors:linoleum_gris",
-  "heraliz_decors:linoleum_vert"
+  "heraliz_decors:linoleum_vert",
+  "heraliz_decors:poutre_pente_bois",
+  "heraliz_decors:poutre_croix_bois_3",
+  "heraliz_decors:poutre_croix_bois_4"
  ]
 }

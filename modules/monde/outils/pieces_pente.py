@@ -20,17 +20,19 @@ from peinture import doux, flou, mel, relief, rvb
 ANGLES = {"east": 0, "south": 90, "west": 180, "north": 270}
 # pente : (départ, arrivée) ; « 1x2 » monte de 1 pour 2 d'avance, « 2x1 » de 2 pour 1 ; _bas puis _haut : les deux moitiés, dans l'ordre où l'on monte
 PENTES = {"1x1": ((0, 0), (16, 16)), "1x2_bas": ((0, 0), (16, 8)), "1x2_haut": ((0, 8), (16, 16)), "2x1_bas": ((0, 0), (8, 16)), "2x1_haut": ((8, 0), (16, 16)),
-          "plate": ((0, 8), (16, 8)), "droite": ((8, 0), (8, 16))}
+          "plate": ((0, 8), (16, 8)), "droite": ((8, 0), (8, 16)),
+          "plate_bas": ((0, 0), (16, 0)), "droite_bord": ((0, 0), (0, 16))}   # sur le bord de la case : à la suite d'une pente, dont les bouts tombent sur les coins
+DROITES = ("plate", "droite", "plate_bas", "droite_bord")
 CROISEE = "croisee"                                                          # poutre : les deux diagonales à 45 degrés dans la même case
-CABLES = {**PENTES, "plate": ((0, 0), (16, 0)), **{"1x4_%d" % (i + 1): ((0, 4 * i), (16, 4 * i + 4)) for i in range(4)}}
+CABLES = {**{k: v for k, v in PENTES.items() if k not in ("plate_bas", "droite_bord")}, "plate": ((0, 0), (16, 0)), **{"1x4_%d" % (i + 1): ((0, 4 * i), (16, 4 * i + 4)) for i in range(4)}}
 BOUTS = ("non", "bas", "haut", "deux")
 # matière : (demi-épaisseur, français, anglais, russe)
 ACIER, ROUILLE, JAUNE, BETON, ROUGE, BLANC = (104, 109, 114), (112, 78, 58), (184, 139, 58), (139, 137, 131), (140, 58, 49), (230, 225, 214)
 POUTRES = {"acier": (4, "acier", "steel", "Стальная"), "rouille": (4, "acier rouillé", "rusty steel", "Ржавая стальная"), "jaune": (4, "acier jaune", "yellow steel", "Жёлтая стальная"), "beton": (5, "béton", "concrete", "Бетонная"),
-           "rouge": (4, "acier rouge", "red steel", "Красная стальная"), "blanc": (4, "blanche", "white", "Белая")}
+           "rouge": (4, "acier rouge", "red steel", "Красная стальная"), "blanc": (4, "blanche", "white", "Белая"), "bois": (4, "bois", "wood", "Деревянная")}
 TREILLIS = {"acier": (ACIER, "Treillis en pente", "Sloped lattice beam", "Наклонная решётчатая балка"), "rouille": (ROUILLE, "Treillis en pente rouillé", "Rusty sloped lattice beam", "Ржавая наклонная решётчатая балка"),
             "jaune": (JAUNE, "Treillis en pente jaune", "Yellow sloped lattice beam", "Жёлтая наклонная решётчатая балка"), "rouge": (ROUGE, "Treillis en pente rouge", "Red sloped lattice beam", "Красная наклонная решётчатая балка")}
-CROIX = ("acier", "rouille", "jaune")
+CROIX = ("acier", "rouille", "jaune", "bois")
 P = "heraliz_decors:block/pente/"
 
 
@@ -79,6 +81,27 @@ def barre(nom):
                 H += doux(.95, .35, q) * .9
         c = relief(c, flou(H * F, 1.6), .85)
         c = c * np.interp(np.where(flanc, 9, e), [0, .8, 1.8, 3.0, 9], [.80, 1.22, 1.08, .98, 1.0])[..., None]      # dessus : arêtes éclairées
+    return reduire(c)
+
+
+def madrier():
+    """Pièce de charpente en bois brun : fil du bois en long, quelques fentes de séchage, un nœud, arêtes usées. Haut de l'image : flanc ; bas : dessus."""
+    y = Y % 16
+    e = np.minimum(y, 16 - y)
+    v, g, f, l = b(40, 3, 741, 3, .6), b(14, 2, 742, 3), b(40, 40, 743, 2), b(5, 3, 744, 2)                    # veines serrées, veines larges, grain, passage
+    nd = np.hypot((X - 21.5 + 16) % 32 - 16, (Y - 5.2) * 1.55)                                                # nœud : les veines le contournent
+    v = v + doux(4.5, 1.2, nd) * .5 * np.sin(nd * 3.4)
+    c = uni(114, 83, 58) * (1 + (v - .5) * .46 + (g - .5) * .30 + (f - .5) * .10 + (l - .5) * .10)[..., None]
+    c = mel(c, rvb(72, 50, 35), doux(.58, .70, v) * .60)
+    c = mel(c, rvb(66, 45, 32), doux(1.7, .9, nd) * .85)
+    H = np.zeros((C, C), np.float32)
+    for x0, y0, long, ph in ((9, 10.6, 7.0, .3), (25, 12.3, 4.5, 1.7), (14, 23.4, 9.0, .9), (28, 27.6, 5.0, 2.4), (3, 20.2, 4.0, 4.0)):      # fentes
+        u = (X - x0 + 16) % 32 - 16
+        t = doux(.36, .10, np.abs(Y - y0 - .35 * np.sin(u * .55 + ph)) + .30 * np.clip(np.abs(u) / long, 0, 1) ** 2) * doux(long, long - 2.5, np.abs(u))
+        H -= t * 1.2
+        c = c * (1 - .42 * t)[..., None]
+    c = relief(c, flou(H * F, 1.0), .5)
+    c = c * np.interp(e, [0, .8, 1.9, 3.2, 8], [.74, 1.16, 1.05, 1.0, .985])[..., None]                       # arêtes usées, plus claires
     return reduire(c)
 
 
@@ -239,7 +262,8 @@ def main():
     textes, faces = {}, {}
     (A / "models/block/pente").mkdir(parents=True, exist_ok=True)
     (A / "models/block/pente/pente.mtl").write_text("newmtl t\nmap_Kd #t\nKa 0 0 0\n", encoding="utf-8", newline="\n")
-    im = palette({"poutre_" + n: barre(n) for n in POUTRES}, 48)
+    im = palette({"poutre_" + n: barre(n) for n in POUTRES if n != "bois"}, 48)
+    im["poutre_bois"] = palette({"b": madrier()}, 28)["b"]
     for k, a in im.items():
         image(k, a)
     image("cable_acier_pont", palette({"c": cable()}, 16)["c"])
@@ -249,7 +273,7 @@ def main():
     for ep in sorted({v[0] for v in POUTRES.values()}):
         for p, (a, z) in PENTES.items():
             # bout fermé : prolongé dans la case voisine jusqu'à la poutre qui s'y trouve (son flanc est à un demi-bloc moins ep), ou caché dans le mur
-            droit = p in ("plate", "droite")
+            droit = p in DROITES
             e = 8 - ep if droit else min(8 - ep + (8 - ep) * .415 + .4, 11.3 - ep) if p == "1x1" else 2 * ep
             for bt in BOUTS:
                 m = Maillage()
@@ -318,7 +342,7 @@ def main():
             etats(nom, [("partie=%d" % i, "croix_%s_%d" % (n, t) if i == 0 else "croix_%s_vide" % n) for i in range(8)])
             objet(nom, "croix_%s_%d" % (n, t), .26, -2.0 if t == 4 else 0.0)
             _, fr, en, ru = POUTRES[n]
-            textes[nom] = ("Croix de contreventement %d x %d : %s" % (t, t, fr), "%d x %d cross brace: %s" % (t, t, en), "Крестовая связь %d x %d: %s" % (t, t, {"acier": "сталь", "rouille": "ржавая сталь", "jaune": "жёлтая сталь"}[n]))
+            textes[nom] = ("Croix de contreventement %d x %d : %s" % (t, t, fr), "%d x %d cross brace: %s" % (t, t, en), "Крестовая связь %d x %d: %s" % (t, t, {"acier": "сталь", "rouille": "ржавая сталь", "jaune": "жёлтая сталь", "bois": "дерево"}[n]))
     ecrire("models/block/pente/vide.json", {"textures": {"particle": T + "poutre_acier"}, "elements": []})
     for n in CROIX:
         ecrire("models/block/pente/croix_%s_vide.json" % n, {"textures": {"particle": T + "poutre_" + n}, "elements": []})
@@ -348,7 +372,8 @@ def main():
     K.TEXTES.clear()
     K.TEXTES.update(textes)
     K.OUTILS.clear()
-    K.OUTILS["pickaxe"] = list(textes)
+    K.OUTILS["pickaxe"] = [n for n in textes if "bois" not in n]
+    K.OUTILS["axe"] = [n for n in textes if "bois" in n]
     K.textes()
     K.etiquettes()
     print("[pente] %d blocs, faces par pièce : %s" % (len(textes), faces))

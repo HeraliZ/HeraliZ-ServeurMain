@@ -3,11 +3,11 @@
   "": [
    {
     "model": "heraliz_decors:block/construction/papier_peint_fleurs",
-    "weight": 8
+    "weight": 20
    },
    {
     "model": "heraliz_decors:block/construction/papier_peint_fleurs_2",
-    "weight": 8
+    "weight": 20
    },
    {
     "model": "heraliz_decors:block/construction/papier_peint_fleurs_3"

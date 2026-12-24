@@ -104,6 +104,36 @@
   "facing=north,pente=droite": {
    "model": "heraliz_decors:block/pente/treillis_rouge_droite",
    "y": 270
+  },
+  "facing=east,pente=plate_bas": {
+   "model": "heraliz_decors:block/pente/treillis_rouge_plate_bas"
+  },
+  "facing=south,pente=plate_bas": {
+   "model": "heraliz_decors:block/pente/treillis_rouge_plate_bas",
+   "y": 90
+  },
+  "facing=west,pente=plate_bas": {
+   "model": "heraliz_decors:block/pente/treillis_rouge_plate_bas",
+   "y": 180
+  },
+  "facing=north,pente=plate_bas": {
+   "model": "heraliz_decors:block/pente/treillis_rouge_plate_bas",
+   "y": 270
+  },
+  "facing=east,pente=droite_bord": {
+   "model": "heraliz_decors:block/pente/treillis_rouge_droite_bord"
+  },
+  "facing=south,pente=droite_bord": {
+   "model": "heraliz_decors:block/pente/treillis_rouge_droite_bord",
+   "y": 90
+  },
+  "facing=west,pente=droite_bord": {
+   "model": "heraliz_decors:block/pente/treillis_rouge_droite_bord",
+   "y": 180
+  },
+  "facing=north,pente=droite_bord": {
+   "model": "heraliz_decors:block/pente/treillis_rouge_droite_bord",
+   "y": 270
   }
  }
 }

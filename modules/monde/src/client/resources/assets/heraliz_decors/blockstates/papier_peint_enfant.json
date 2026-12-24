@@ -3,11 +3,11 @@
   "": [
    {
     "model": "heraliz_decors:block/construction/papier_peint_enfant",
-    "weight": 8
+    "weight": 20
    },
    {
     "model": "heraliz_decors:block/construction/papier_peint_enfant_2",
-    "weight": 8
+    "weight": 20
    },
    {
     "model": "heraliz_decors:block/construction/papier_peint_enfant_3"

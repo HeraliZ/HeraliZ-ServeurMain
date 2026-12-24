@@ -566,13 +566,14 @@ def papier(base, g, var):
 
 
 def dechirure(c, g, var):
+    """Petite déchirure, rare et claire : sur une grande pièce, elle ne doit pas faire de tache."""
     if var != 2:
         return c
     n = b(9, 9, g + 40)
-    e = np.hypot((X - 15) / 5.5, (Y - 19) / 8) + (n - .5) * 1.1
-    m, bord = doux(.98, .84, e), doux(1.24, 1.02, e) * doux(.84, 1.0, e)
-    c = mel(c, rvb(232, 226, 212), bord * .8)
-    return mel(c, rvb(176, 168, 152) * (.88 + .3 * b(20, 20, g + 41))[..., None], m) * (1 - .22 * doux(.98, .86, e) * doux(.70, .86, e))[..., None]
+    e = np.hypot((X - 12 - g % 7) / 3.0, (Y - 13 - g % 5) / 4.6) + (n - .5) * 1.1
+    m, bord = doux(.98, .84, e), doux(1.30, 1.04, e) * doux(.84, 1.0, e)
+    c = mel(c, rvb(238, 233, 221), bord * .8)
+    return mel(c, rvb(203, 194, 176) * (.92 + .18 * b(20, 20, g + 41))[..., None], m) * (1 - .16 * doux(.98, .86, e) * doux(.70, .86, e))[..., None]
 
 
 def fleur(c, x, y, r_, petale, coeur, vert, o=0.0):
@@ -905,10 +906,10 @@ INTERIEURS = {
     "moquette_rouge": (moquette_rouge, (1, 1), False),
     "parquet_clair": (lambda v: parquet([(182, 148, 106), (172, 138, 97), (192, 159, 117), (178, 142, 98), (187, 155, 114)], 391, v), (1, 1, 1), False),
     "parquet_sombre": (lambda v: parquet([(98, 69, 49), (90, 62, 44), (107, 77, 55), (94, 65, 45), (102, 74, 54)], 396, v), (1, 1, 1), False),
-    "papier_peint_fleurs": (papier_peint_fleurs, (8, 8, 1), False),
-    "papier_peint_rayures": (papier_peint_rayures, (8, 8, 1), False),
-    "papier_peint_vert": (papier_peint_vert, (8, 8, 1), False),
-    "papier_peint_enfant": (papier_peint_enfant, (8, 8, 1), False),
+    "papier_peint_fleurs": (papier_peint_fleurs, (20, 20, 1), False),
+    "papier_peint_rayures": (papier_peint_rayures, (20, 20, 1), False),
+    "papier_peint_vert": (papier_peint_vert, (20, 20, 1), False),
+    "papier_peint_enfant": (papier_peint_enfant, (20, 20, 1), False),
     "lambris_blanc": (lambris_blanc, (5, 2, 2), False),
     "plafond_dalles": (plafond_dalles, (6, 6, 1), False),
     "beton_peint_vert": (lambda v: beton_peint((106, 131, 104), 511, v), (6, 3, 1), False),

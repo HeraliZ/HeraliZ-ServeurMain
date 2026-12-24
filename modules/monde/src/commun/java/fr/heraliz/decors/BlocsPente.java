@@ -29,6 +29,9 @@ final class BlocsPente {
         Blocs.bloc("poutre_pente_rouge", () -> new Diagonale.Poutre(prop(MapColor.TERRACOTTA_RED, SoundType.METAL), 4));
         Blocs.bloc("treillis_pente_rouge", () -> new Diagonale.Treillis(prop(MapColor.TERRACOTTA_RED, SoundType.METAL)));
         Blocs.bloc("poutre_pente_blanc", () -> new Diagonale.Poutre(prop(MapColor.QUARTZ, SoundType.METAL), 4));
+        Blocs.bloc("poutre_pente_bois", () -> new Diagonale.Poutre(prop(MapColor.WOOD, SoundType.WOOD), 4));
+        Blocs.bloc("poutre_croix_bois_3", () -> new Diagonale.Croix(prop(MapColor.WOOD, SoundType.WOOD), 3));
+        Blocs.bloc("poutre_croix_bois_4", () -> new Diagonale.Croix(prop(MapColor.WOOD, SoundType.WOOD), 4));
         Blocs.bloc("cable_pente", () -> new Diagonale.Cable(prop(MapColor.METAL, SoundType.CHAIN)));
         Blocs.bloc("glacons", () -> new Glacons(BlockBehaviour.Properties.of().mapColor(MapColor.ICE).strength(0.2f).sound(SoundType.GLASS).noLootTable().noOcclusion()
                 .noCollission().pushReaction(PushReaction.DESTROY)));

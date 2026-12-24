@@ -812,5 +812,8 @@
  "block.heraliz_decors.arbre_geant_4": "Figuier géant : branches",
  "block.heraliz_decors.arbre_geant_5": "Figuier géant : couronne",
  "block.heraliz_decors.arbre_geant_6": "Cime d'arbre tombée",
- "block.heraliz_decors.arbre_geant_7": "Motte de racines arrachée"
+ "block.heraliz_decors.arbre_geant_7": "Motte de racines arrachée",
+ "block.heraliz_decors.poutre_pente_bois": "Poutre en pente : bois",
+ "block.heraliz_decors.poutre_croix_bois_3": "Croix de contreventement 3 x 3 : bois",
+ "block.heraliz_decors.poutre_croix_bois_4": "Croix de contreventement 4 x 4 : bois"
 }

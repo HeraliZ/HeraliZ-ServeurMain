@@ -812,5 +812,8 @@
  "block.heraliz_decors.arbre_geant_4": "Giant fig: branches",
  "block.heraliz_decors.arbre_geant_5": "Giant fig: crown",
  "block.heraliz_decors.arbre_geant_6": "Fallen treetop",
- "block.heraliz_decors.arbre_geant_7": "Uprooted root ball"
+ "block.heraliz_decors.arbre_geant_7": "Uprooted root ball",
+ "block.heraliz_decors.poutre_pente_bois": "Sloped beam: wood",
+ "block.heraliz_decors.poutre_croix_bois_3": "3 x 3 cross brace: wood",
+ "block.heraliz_decors.poutre_croix_bois_4": "4 x 4 cross brace: wood"
 }
