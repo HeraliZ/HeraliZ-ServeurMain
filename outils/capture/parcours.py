@@ -439,6 +439,19 @@ def fondations_9(tiers, suffixe, tirages=3):
     ecrire("ci_vie_9_fondations" + suffixe, "Quatre fondations de suite là où l'on tombe : un tiers des 24 zones d'arrivée de la borne, trois tirages chacune, un joueur en survie, sans chercher un endroit plat.", {}, l)
 
 
+# ------------------------------------------------------------------------------------------------ 10. cliquer n'importe où sur un gros meuble
+def clics_10():
+    """Chaque gros meuble, visé là où le point tombe le plus loin du centre du bloc annoncé : le serveur de Minecraft refusait ce clic en silence."""
+    l = debut(spawn=True) + [c("clear @j"), c("eco donner @j 5000"), a(20)]
+    for nom, x, z, rx in (("caisse", -65.5, -5.2, "heralizcrates:"), ("machine", -36.5, -5.0, "heralizcasino:"), ("recycleur", -54.5, -5.6, "heraliz_quetes:recycleur"), ("distributeur", -42.5, -5.4, "heralizcasino:")):
+        for k, (dx, dz) in enumerate(((0, 0), (1.6, 0.4), (-1.6, 0.4))):
+            l += aller(x + dx, 265, z + dz, 180, 20, 30, SPAWN) + [{"viser_loin": rx}, a(6), CLIC, a(50), photo("g_%s_%d" % (nom, k))] + FERMER
+    # l'armurerie de Bellerive : armoire à fusils et caisses de deux blocs et plus
+    for k, (x, z) in enumerate(((-282.5, 1346.5), (-282.5, 1348.5), (-283.5, 1350.5))):
+        l += aller(x, 66, z, 0, 20, 260 if not k else 40) + [{"viser_loin": "heraliz_loot:"}, a(6), CLIC, a(70), photo("g_loot_%d" % k), {"contenu": "loot %d" % k}] + FERMER
+    ecrire("ci_vie_10_clics", "Clic droit au plus loin du centre sur les gros meubles (caisse, machine du casino, recycleur, conteneurs de loot) : aucun ne doit être refusé.", {}, l)
+
+
 # ------------------------------------------------------------------------------------------------ 8. y voit-on clair, et que trouve-t-on dans les salles ?
 DEDANS = [  # les 16 salles à carte et les deux bunkers, debout à l'intérieur
     ("aerodrome_rouge", 183.5, 76, -866.5, -50), ("arctique_rouge", -172.5, 48, -1404.5, 121), ("base_sentinelle_bleue", 1042.5, 89, -635.5, -144), ("belcourt_verte", -843.5, 99, -781.5, 127),
@@ -467,5 +480,6 @@ if __name__ == "__main__":
     vitres_7()
     salles_8()
     pvp_8(RUE, 0)
+    clics_10()
     for k, suffixe in enumerate(("", "_b", "_c")):
         fondations_9(k, suffixe)

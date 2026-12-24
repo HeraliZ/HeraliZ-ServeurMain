@@ -1,5 +1,7 @@
 package com.heraliz.extraction.client.particle;
 
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
@@ -8,6 +10,7 @@ import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.client.particle.TextureSheetParticle;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
 
 /** Grosse fumée de fumigène, rouge sur toute la hauteur de la colonne. */
 public class ExtractionSmokeParticle extends TextureSheetParticle {
@@ -60,6 +63,24 @@ public class ExtractionSmokeParticle extends TextureSheetParticle {
         float fadeIn = Mth.clamp(this.age / 6.0F, 0.0F, 1.0F);
         float fadeOut = Mth.clamp((1.0F - t) * 3.0F, 0.0F, 1.0F);
         this.alpha = 0.85F * fadeIn * fadeOut;
+    }
+
+    /**
+     * De tout près, un panache couvrait tout l'écran d'un aplat rouge à bords droits (24/12 : vu à une seconde de la fin d'une extraction, le joueur au pied
+     * du terminal). Il s'efface donc quand il est plus près que trois fois sa taille ; de plus loin, la colonne ne change pas.
+     */
+    @Override
+    public void render(VertexConsumer tampon, Camera camera, float partiel) {
+        Vec3 c = camera.getPosition();
+        double dx = Mth.lerp(partiel, this.xo, this.x) - c.x, dy = Mth.lerp(partiel, this.yo, this.y) - c.y, dz = Mth.lerp(partiel, this.zo, this.z) - c.z;
+        float pres = (float) Math.sqrt(dx * dx + dy * dy + dz * dz) / (2.0F * this.quadSize) - 0.5F;
+        if (pres <= 0.0F) {
+            return;
+        }
+        float entiere = this.alpha;
+        this.alpha = entiere * Math.min(1.0F, pres);
+        super.render(tampon, camera, partiel);
+        this.alpha = entiere;
     }
 
     @Override

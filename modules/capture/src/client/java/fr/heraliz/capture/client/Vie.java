@@ -175,6 +175,44 @@ final class Vie {
     }
 
     /** {@code {"viser_entite": "heraliz_quetes:pnj", "nom": "Mila", "rayon": 8}} : regarde l'être le plus proche de cette sorte. */
+    /**
+     * Gros meuble (24/12) : balaie tout ce que le joueur peut viser d'ici, compte les regards dont le point tombe à plus d'un bloc du centre du bloc annoncé
+     * (ceux que le serveur de Minecraft refuse en silence) et s'arrête sur le pire.
+     */
+    static void viserLoin(Minecraft mc, JsonObject o, Consumer<String> journal) {
+        Pattern p = Pattern.compile(o.get("viser_loin").getAsString());
+        Vec3 oeil = mc.player.getEyePosition();
+        double portee = mc.gameMode.getPickRange(), pire = 0;
+        int touches = 0, refuses = 0;
+        float lacet = 0, hauteur = 0;
+        String quoi = null;
+        for (float h = -60; h <= 85; h += 1.5F) {
+            for (float l = -180; l < 180; l += 1.5F) {
+                BlockHitResult r = mc.level.clip(new ClipContext(oeil, oeil.add(Vec3.directionFromRotation(h, l).scale(portee)), ClipContext.Block.OUTLINE,
+                    ClipContext.Fluid.NONE, mc.player));
+                if (r.getType() != HitResult.Type.BLOCK) continue;
+                BlockState s = mc.level.getBlockState(r.getBlockPos());
+                if (!p.matcher(nom(s)).find()) continue;
+                touches++;
+                Vec3 d = r.getLocation().subtract(Vec3.atCenterOf(r.getBlockPos()));
+                double ecart = Math.max(Math.abs(d.x), Math.max(Math.abs(d.y), Math.abs(d.z)));
+                if (ecart > 1.0) refuses++;
+                if (ecart > pire) {
+                    pire = ecart;
+                    lacet = l;
+                    hauteur = h;
+                    quoi = nom(s) + " en " + r.getBlockPos().toShortString();
+                }
+            }
+        }
+        if (quoi != null) {
+            mc.player.setYRot(lacet);
+            mc.player.setXRot(hauteur);
+        }
+        journal.accept(String.format(Locale.ROOT, "viser_loin : %s, point à %.2f bloc du centre ; %d regards sur %d à plus d'un bloc (%d %%)", quoi, pire, refuses,
+            touches, touches == 0 ? 0 : Math.round(100F * refuses / touches)));
+    }
+
     static void viserEntite(Minecraft mc, JsonObject o, Consumer<String> journal) {
         Pattern p = Pattern.compile(o.get("viser_entite").getAsString());
         String nom = o.has("nom") ? o.get("nom").getAsString().toLowerCase(Locale.ROOT) : "";

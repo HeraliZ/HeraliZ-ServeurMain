@@ -102,7 +102,8 @@ import java.util.concurrent.CompletableFuture;
  *     image est enregistrée ({@link Travelling}) ;</li>
  *     <li>(24/12, première heure d'un joueur, {@link Vie}) {@code {"etat": "nom"}} : vie, faim, combat et inventaire en toutes lettres ;
  *     {@code {"contenu": "nom"}} et {@code {"prendre": 3, "objet": "tacz:"}} : ce que contient le coffre ouvert, et le prendre ({@code "poser": true} :
- *     l'inverse) ; {@code {"viser_bloc": "heraliz_loot:t2_.*", "rayon": 5}}, {@code {"viser_entite": "heraliz_quetes:pnj", "nom": "Mila"}} : regarde le
+ *     l'inverse) ; {@code {"viser_bloc": "heraliz_loot:t2_.*", "rayon": 5}}, {@code {"viser_loin": "heralizcrates:"}} (le regard d'ici le plus loin du
+ *     centre du bloc annoncé, et combien le sont trop), {@code {"viser_entite": "heraliz_quetes:pnj", "nom": "Mila"}} : regarde le
  *     plus proche ; {@code {"entites": "nom", "rayon": 32}} ; {@code {"releve": "nom", "zone": [x0, y0, z0, x1, y1, z1]}} : deux fois, dit ce qui a changé
  *     entre les deux ; {@code {"repondre": "visiter"}} : réponse à un PNJ ; {@code {"reconnecter": 60}} : quitte et revient
  *     ({@code "tuer": true} : le serveur est tué net pendant ce temps, puis redémarre) ; {@code {"arbres": "nom", "rayon": 32}} : arbres et souches autour ; bandeaux, radio et suivi des quêtes sont écrits dans le journal
@@ -427,6 +428,8 @@ public final class Script {
             Vie.releve(mc, o, l -> journal(mc, l));
         } else if (o.has("marquer")) {
             Vie.marquer(mc, o, l -> journal(mc, l));
+        } else if (o.has("viser_loin")) {
+            Vie.viserLoin(mc, o, l -> journal(mc, l));
         } else if (o.has("viser_marque")) {
             Vie.viserMarque(mc, o, l -> journal(mc, l));
         } else if (o.has("aller_marque")) {
