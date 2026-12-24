@@ -401,16 +401,17 @@ public final class CoupClient {
         return ressource;
     }
 
-    /** Quelques étincelles brèves de l'acier sur la pierre, tout de suite (les éclats de matière viennent du serveur). */
+    /** Quelques étincelles brèves de l'acier sur la pierre, minuscules, tout de suite (les éclats de matière viennent du serveur). */
     private static void etincelles(Minecraft mc, Vec3 p, LocalPlayer joueur) {
         RandomSource r = joueur.getRandom();
         Vec3 v = joueur.getLookAngle();
-        for (int i = 0; i < 6; i++) {
+        for (int i = 0; i < 8; i++) {
             Particle q = mc.particleEngine.createParticle(ParticleTypes.ELECTRIC_SPARK, p.x - v.x * 0.05, p.y - v.y * 0.05, p.z - v.z * 0.05,
                     (r.nextGaussian() * 0.5 - v.x) * 0.55, 0.35 + r.nextDouble() * 0.7, (r.nextGaussian() * 0.5 - v.z) * 0.55);
             if (q != null) {
                 q.setColor(1.0F, 0.72F + r.nextFloat() * 0.2F, 0.35F + r.nextFloat() * 0.25F);
                 q.setLifetime(3 + r.nextInt(4));
+                q.scale(0.09F + r.nextFloat() * 0.05F); // à la taille de Minecraft : des croix de 30 cm
             }
         }
     }
