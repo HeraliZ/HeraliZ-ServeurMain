@@ -83,6 +83,16 @@ def pont_droit(v,X,c,o,nom):
     Y,p=DR.redresser(X,ch,min(float(o.get('R',g['R'])),24.),v.G,v.GE,v.gx,v.gz,portee=42 if grand else 16,decal=10 if grand else 6,rive=5. if grand else 2.5,raide=9. if grand else 5.,dit=l.append,contourner=not grand)
     if l: print('[routes] %s : pont resté en biais (%s)'%(nom,'; '.join(l)))
     return Y
+def accoster(v,X,ch,n):
+    """Un petit chemin qui rejoint une grande route s'y arrête au plus court : il ne la longe jamais en mordant sur son bord."""
+    for sens in(0,1):
+        X=X[::-1]
+        for r in v.routes[:n]:
+            if (X[-1]<r.axe.P.min(0)-12).any() or (X[-1]>r.axe.P.max(0)+12).any(): continue
+            d,i=r.axe.arbre.query(X,distance_upper_bound=14); ok=np.isfinite(d); w=np.zeros(len(X),bool); w[ok]=d[ok]<r.CH[i[ok]]+r.AC[i[ok]]+ch+1; k=len(X)-(np.flatnonzero(~w)[-1]+1) if (~w).any() else len(X)
+            if k*.5<=float(r.CH.min()+r.AC.min())+ch+6 or k==len(X): continue
+            a=X[len(X)-k-1]; q=r.axe.P[int(r.axe.arbre.query(a)[1])]; m=max(2,int(np.hypot(*(q-a))/.5)); X=np.concatenate([X[:len(X)-k-1],a+(q-a)*np.linspace(0,1,m)[:,None]]); break
+    return X
 def chantier(T,reseaux,fen=None):
     """Toutes les voies, calculées (emprise, hauteurs, talus) mais pas encore posées."""
     sol=surface(T); eau=np.where(T['eau']>T['h'],T['eau']+.9,-99.).astype(np.float32); g=reseaux.get('general') or {}; rail=Voie.lire(g['rail'],g.get('gares',())) if g.get('rail') else None
@@ -90,6 +100,7 @@ def chantier(T,reseaux,fen=None):
     for q in g.get('routes',()):
         t=[(a,b,{**TRAVERSEE,'axe':1}) for _,a,b in q.get('traversees',())] if GENRES[q['classe']]['rive'] else []; o={k:q[k] for k in('pont','rail','tirant','ouvrages') if q.get(k)}
         v.route(q['nom'],q['classe'],axe=reechantillonner(q['points'],.5),troncons=t,**o)
+    ng=len(v.routes)
     if g.get('gares'):                                                   # cours des gares : terrain plat sous les quais, place devant
         for P,mat,y in CG.cours(g['gares']): v.place(P,mat,y)
     for n,q in enumerate(reseaux.get('villes',())):
@@ -102,6 +113,7 @@ def chantier(T,reseaux,fen=None):
                 if len(P)<2: continue
                 fin=np.median(np.hypot(*np.diff(P,axis=0).T))<=2.6; ferme=q.get('ferme',False); X=reechantillonner(P,.5) if fin else ligne_ville(P,o.get('R',GENRES[c]['R']),.5,ferme)
                 if X is None or len(X)<4: continue
+                if not ferme and c in('chemin','sentier'): X=accoster(v,X,float(o.get('ch',GENRES[c]['ch'])),ng)
                 if not ferme: X=pont_droit(v,X,c,o,nom)
                 v.route(nom,c,None,ferme,X,**o)
         except Exception as e: print('[routes] rue %s (%s) sautée : %s: %s'%(nom,q.get('ville'),type(e).__name__,e))

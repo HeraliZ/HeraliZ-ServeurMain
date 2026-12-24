@@ -468,6 +468,12 @@ def p_refectoire(v, S):
     s.a(9, 8, "table_renversee", "south")
     s.a(10, 10, "chaise_bois_renversee", "south")
     s.a(12, 7, "chaise_bois_renversee", "east")
+    for x in (8, 9, 12, 13):
+        s.a(x, 11, "d:table_metal", "south")
+        s.a(x, 10, "d:chaise_metal", "south")
+        if x != 12:
+            s.a(x, 12, "d:chaise_metal", "north")
+    s.a(11, 12, "chaise_bois_renversee", "east")
     s.adosse("s", 8, "tableau_liege", haut=2)
     s.adosse("s", 10, "meuble_tele")
     s.adosse("e", 6, "fontaine_eau")
@@ -696,14 +702,14 @@ def p_armurerie(v, S):
         s.a(x, z, "papiers_au_sol", f)
     s.a(14, 7, "d:gravats[taille=petit]")
     # au pied des travées : obus, caisses et munitions en attente ; à l'ouest, le coin de l'armurier ; devant la brèche, un muret de sacs
-    for x, n in ((4, "t4_caisse_obus"), (5, "d:palettes"), (6, "t4_caisses_munitions")):
+    for x, n in ((4, "t4_caisse_obus"), (5, "t4_caisse_munitions_bois"), (6, "t4_caisses_munitions")):
         s.a(x, 5, n, "south")
     s.a(8, 5, "t5_rack_obus", "south")
     s.adosse("n", 0, "casier_militaire")
     s.adosse("n", 1, "casier_militaire")
     s.adosse("o", 6, "t4_ratelier_campagne")
     s.adosse("o", 8, "t4_table_armurier")
-    s.a(1, 8, "d:chaise_metal", "west")
+    s.a(1, 7, "d:chaise_metal", "south")
     s.a(12, 1, "sacs_sable", "south")
     s.a(2, 3, "d:tache_sang[forme=gouttes,pose=sol]", "south")
     s.dallage(0, 1, 14, 1, "d:tole_larmee")
@@ -795,7 +801,7 @@ def p_controle(v, S):
         s.adosse("s", x, "c:applique_laiton", haut=3)
     s.a(15, 6, "poubelle_bureau", "west")
     s.a(16, 2, "cartons_archives", "west")
-    s.a(8, 5, "papiers_au_sol", "south")
+    s.a(10, 7, "papiers_au_sol", "south")
     s.a(6, 4, "papiers_au_sol", "west")
     grille(s, 4, 2, "AEAA EADE")
 

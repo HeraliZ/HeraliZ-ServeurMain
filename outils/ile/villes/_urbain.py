@@ -908,10 +908,11 @@ def sauver(s):
         o = dict(b["opts"])
         poses.append([b["nom"], int(b["graine"]), int(b["x"]), int(b["z"]), int(b["q"]), o])
     d = {"voies": voies, "poses": poses, "x0": s.x0, "z0": s.z0, "objets": s.des.obj, "plats": s.des.plats, "canaux": s.des.canaux, "pignons": getattr(s.des, "pignons", []), "fini": time_()}
+    d["cle"] = "%08x" % (zlib.crc32(json.dumps([voies, poses, s.des.obj], ensure_ascii=False, default=float).encode()) & 0xffffffff)      # la même dans les deux fichiers : une ville dépareillée est refusée
     q = getattr(s.des, "quai", np.zeros((1, 1), np.uint8))
     import os                                                         # les deux fichiers d'un coup : l'assembleur ne lit jamais une ville à moitié écrite
     f, g = ICI / ("_%s.json" % s.id), ICI / ("_%s.npz" % s.id)
-    np.savez_compressed(str(g) + ".tmp.npz", sol=s.des.sol, cloture=s.des.cloture, lot=s.lot, nappe=s.des.nappe, fixe=s.des.fixe, quai=q, quai_y=getattr(s.des, "quai_y", np.zeros((1, 1), np.int16)))
+    np.savez_compressed(str(g) + ".tmp.npz", sol=s.des.sol, cloture=s.des.cloture, lot=s.lot, nappe=s.des.nappe, fixe=s.des.fixe, quai=q, quai_y=getattr(s.des, "quai_y", np.zeros((1, 1), np.int16)), cle=np.array(d["cle"]))
     Path(str(f) + ".tmp").write_text(json.dumps(d, ensure_ascii=False))
     os.replace(str(g) + ".tmp.npz", g)
     os.replace(str(f) + ".tmp", f)
@@ -923,6 +924,24 @@ def time_():
 
 
 Ville.sauver = sauver
+
+
+def depareille(ident):
+    """None si les deux fichiers d'un lieu viennent du même calcul, sinon la phrase qui le dit. Une ville = _<lieu>.json (maisons, rues, objets) + _<lieu>.npz (sols, clôtures, parcelles)."""
+    f, g = ICI / ("_%s.json" % ident), ICI / ("_%s.npz" % ident)
+    if not f.exists():
+        return None
+    if not g.exists():
+        return "_%s.npz manque : relancer « villes/%s.py noms »" % (ident, ident)
+    a = json.loads(f.read_text()).get("cle")
+    with np.load(g) as z:
+        b = str(z["cle"]) if "cle" in z.files else None
+    if a is None and b is None:                                       # calculés avant la clé : au moins écrits ensemble
+        if abs(f.stat().st_mtime - g.stat().st_mtime) < 180:
+            return None
+    elif a == b:
+        return None
+    return "_%s.json et _%s.npz ne viennent pas du même calcul (maisons d'un plan, jardins et clôtures d'un autre) : relancer « villes/%s.py noms »" % (ident, ident, ident)
 
 
 def lire(ident):
@@ -1254,6 +1273,9 @@ def amenager(ident, T, poses=()):
     if not f.exists():
         return np.zeros((0, 4), np.int64), []
     d = json.loads(f.read_text())
+    e = depareille(ident)
+    if e:
+        raise RuntimeError(e)
     z = np.load(ICI / ("_%s.npz" % ident))
     sol, clo, lot = z["sol"], z["cloture"], z["lot"]
     x0, z0 = d["x0"], d["z0"]

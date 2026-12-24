@@ -60,11 +60,11 @@ POSES = [
     ["radio_stand", 3, 1309, 1360, 2, {"genre": "loterie", "route": 1}],
 ]
 # nom, x, hauteur de l'œil, z, lacet, tangage
-VUES = [["centrale_place", 1330, "+1.7", 1256, 172, -14], ["centrale_gravats", 1362, "+5", 1099, 30, -2], ["centrale_haut", 1398, "+62", 1112, 48, 27], ["reacteur_hall", 1338.5, 94.6, 1179.5, 160, 0],
-        ["couloir_dore", 1310, 88.6, 1185.5, 270, 3], ["salle_commande", 1330.5, 88.6, 1188, 0, 8], ["turbines", 1362, 84, 1221, 120, 10], ["tour_pied", 1421, "+1.7", 1196, 180, -28],
+VUES = [["centrale_place", 1330, "+1.7", 1256, 172, -14], ["centrale_gravats", 1362, "+5", 1099, 30, -2], ["centrale_haut", 1398, "+62", 1112, 48, 27], ["reacteur_hall", 1345.5, 93.6, 1171.5, 96, 4],
+        ["couloir_dore", 1310, 88.6, 1185.5, 270, 3], ["salle_commande", 1325.5, 88.6, 1197.5, 264, 12], ["turbines", 1362, 84, 1221, 120, 10], ["tour_pied", 1421, "+1.7", 1196, 180, -28],
         ["tour_effondree", 1452, "+14", 1268, 120, 6], ["avenue_entree", 1012, "+1.7", 1401, 262, -4], ["ville_place", 1136, "+1.7", 1409, 130, -8], ["immeubles_haut", 1230, "+45", 1410, 110, 22],
-        ["parc_entree", 1246, "+1.7", 1360, 262, -6], ["grande_roue", 1300, "+1.7", 1360, 272, -18], ["parc_haut", 1262, "+34", 1330, 300, 20], ["montagnes_russes", 1334, "+1.7", 1377, 320, -10], ["autos", 1284.5, 77.7, 1336.5, 235, 6],
-        ["piscine_dedans", 1186.5, 80.6, 1515.5, 55, 6], ["fetes_salle", 1135.5, 83.6, 1451.5, 0, 0], ["fetes_foyer", 1149.5, 86.6, 1439.5, 35, 4], ["hotel_hall", 1096.5, 81.6, 1439.5, 165, 4], ["supermarche_dedans", 1176.5, 80.6, 1418.5, 305, 4], ["maternelle_cour", 1119, "+1.7", 1503, 0, 2], ["ville_place_est", 1144, "+1.7", 1427, 100, -6],
+        ["parc_entree", 1246, "+1.7", 1360, 262, -6], ["grande_roue", 1300, "+1.7", 1360, 272, -18], ["parc_haut", 1262, "+34", 1330, 300, 20], ["montagnes_russes", 1334, "+1.7", 1377, 320, -10], ["autos", 1281.5, 76.6, 1344.5, 288, 12],
+        ["piscine_dedans", 1186.5, 80.6, 1515.5, 55, 6], ["fetes_salle", 1135.5, 83.6, 1451.5, 0, 0], ["fetes_foyer", 1153.5, 87.6, 1439.5, 36, 12], ["hotel_hall", 1091.5, 82.6, 1441.5, 198, 12], ["supermarche_dedans", 1182.5, 81.6, 1427.5, 18, 12], ["maternelle_cour", 1119, "+1.7", 1503, 0, 2], ["ville_place_est", 1144, "+1.7", 1427, 100, -6],
         ["labo", 1360, "+1.7", 1259, 330, -5], ["cimetiere_vehicules", 1238, "+6", 1262, 250, 14]]
 
 
@@ -78,6 +78,7 @@ def amenager(T, poses):
     mat[mat == 3] = 12
     d.socles(poses, sauf=("radio_centrale", "radio_tour_effondree"))
     d.eboulement(1332, 1138, .12, -1, 46, 66, 4.0, loot=("t6_boite_noire", "t5_caisse_nrbc", "t5_coffre_vehicule"))
+    d.eboulement(1418, 1229, .57, .82, 45, 62, 3.0, tas=14, pans=2, debout=0, blocs=12, poutres=0, clair="d:beton_banche")      # morceaux de la tour effondrée, au-delà de son terrain
     av, no, es = d.courbe(AVENUE), d.courbe(NORD_OUEST), d.courbe(EST)
     # enceinte de la centrale : grillage haut, brèches, portails aux deux voies
     enc = [(1268, 1276), (1240, 1262), (1230, 1236), (1229, 1186), (1246, 1150), (1272, 1124), (1300, 1113)], [(1352, 1112), (1396, 1124), (1452, 1128), (1462, 1160), (1463, 1210), (1468, 1262), (1474, 1278)], \

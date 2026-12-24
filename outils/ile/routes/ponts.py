@@ -190,10 +190,10 @@ def tunnels(V,v):
         for K,I,d,s_,h in zip(k[m],i[m],lat[m],s[m],hy[m]):
             X,Z=int(I)+v.x0,int(K)+v.z0; dd=abs(d); y0=int(math.floor(h-.30)); portail=s_<1 or s_>=L-1
             if dd>(8.5 if portail else 4.75): continue
-            sol=v.sol0[K,I]; fini=int(math.floor(v.sol[K,I]+1e-3))            # dessus du terrain fini : une route qui passe au-dessus garde sa hauteur
+            sol=v.sol0[K,I]; route=v.zone[K,I]>0; fini=int(math.floor((v.top if route else v.sol)[K,I]+1e-3))            # dessus du terrain fini : une route qui passe au-dessus garde sa hauteur
             for t in range(-1,12 if portail else 10):                     # voûte un bloc plus haute que le toit du train aux coins
                 y=y0+t
-                if t>=8 and y>=fini and not portail: break
+                if t>=8 and y>=fini and (route or not portail): break
                 w=3.65 if t<=4 else 3.65*math.sqrt(max(0,1-((t-4)/3.9)**2)); 
                 if t==-1:
                     if dd<=4.75: V.pose(X,y,Z,D_+'couche_gravier[niveau=8]' if dd<=3.7 else P_+'stone_bricks')

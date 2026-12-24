@@ -116,6 +116,14 @@ def lire_villes():
     return out
 
 
+def depareilles():
+    """Lieux dont les deux fichiers de calcul ne viennent pas du même passage : villes/_x.json (maisons, rues, objets) et villes/_x.npz (sols, clôtures, parcelles). Règle : villes/_urbain.py, depareille()."""
+    u = sys.modules.get("_urbain")
+    if u is None:
+        return []
+    return [e for e in (u.depareille(f.stem[1:]) for f in sorted((ICI / "villes").glob("_*.json"))) if e]
+
+
 def zone_de(x, z):
     for q in PLAN.ZONES + PLAN.LIEUX + PLAN.HAMEAUX:
         if (x - q["x"]) ** 2 + (z - q["z"]) ** 2 < (q["r"] * 1.15) ** 2:
@@ -177,6 +185,15 @@ def preparer():
     R.charger()
     T = lire_terrain()
     villes = lire_villes()
+    if not LEGER:                                                     # maisons d'un plan avec les jardins d'un autre (24/12) : on s'arrête avant tout calcul
+        pb = depareilles()
+        if pb:
+            time.sleep(3)                                             # une ville était peut-être en train d'être réécrite
+            pb = depareilles()
+        if pb:
+            print("LIEUX DÉPAREILLÉS (%d) :\n  - " % len(pb) + "\n  - ".join(pb))
+            if not os.environ.get("HZ_INCOMPLET"):
+                raise SystemExit("île incohérente : relancer le calcul de ces lieux, ou HZ_INCOMPLET=1 pour un essai")
     voies = [dict(v, ville=n) for n, l, _ in villes for v in l]
     extra = []
     ap = module(ICI / "routes/appliquer.py", "ile_appliquer")

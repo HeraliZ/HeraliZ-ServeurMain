@@ -188,13 +188,13 @@ def panneaux(V,S,b):
     for q in b.fer:
         for sens in(1,-1): planter(q-sens*15,sens,'panneau_stop',.8)
 def abandonnees(V,S,b):
-    """Voitures laissées sur la route ou au fossé, avec parfois un bagage oublié à côté."""
+    """Voitures laissées à cheval sur le bord de la route ou au fossé, avec parfois un bagage oublié à côté. Il reste toujours trois blocs libres pour passer en voiture."""
     v,r=b.v,b.r; k=int(80+500*haz(b.j,21))
     while k<b.n-40:
         for dk in range(0,180,6):
             q=k+dk
             if q>=b.n-20 or not b.dans[q] or not b.lib[q] or b.pont[max(0,q-12):q+13].any() or min(abs(b.T[q]))>.33: continue
-            t=haz(b.j,q,22); d=(1 if haz(b.j,q,23)<.5 else -1)*(float(r.CH[q])-2.2 if t<.6 else float(b.larg[q])+2.6); x,z=b.pt(q,d); f=face_de(b.T[q]*(1 if d>0 else -1))
+            t=haz(b.j,q,22); d=(1 if haz(b.j,q,23)<.5 else -1)*(float(r.CH[q])-1.4 if t<.6 else float(b.larg[q])+2.6); x,z=b.pt(q,d); f=face_de(b.T[q]*(1 if d>0 else -1))
             if vehicule(V,S,x,z,VOITURES[int(haz(b.j,q,24)*len(VOITURES))],f):
                 if haz(b.j,q,25)<.5:
                     a,c=b.pt(min(b.n-1,q+10),d+(1.8 if d>0 else -1.8)); a,c=int(math.floor(a)),int(math.floor(c)); nom=('t1_valise_ouverte','t2_sac_randonnee','t2_valises_anciennes','t2_sacoche','t3_sac_saisie','t3_sac_tactique')[int(6*haz(b.j,q,26)**1.6)]

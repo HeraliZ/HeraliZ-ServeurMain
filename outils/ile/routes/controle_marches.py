@@ -83,7 +83,7 @@ def passage(e,v,noms,mini=3.,genres=('nationale','departementale','avenue','rue'
         A=r.axe; b0=A.P.min(0)-8; b1=A.P.max(0)+8; q=X[(X[:,0]>b0[0])&(X[:,0]<b1[0])&(X[:,2]>b0[1])&(X[:,2]<b1[1])]
         if not len(q): continue
         d,i=A.arbre.query(q[:,[0,2]]+.5); ch=r.CH[np.minimum(i,A.n-1)]; m=(d<ch+.5)&(i<A.n)&(i>0)&(i<A.n-1); q,i=q[m],i[m]
-        m=(q[:,1]>=np.floor(A.h[i]-.3))&(q[:,1]<A.h[i]+1.9); q,i=q[m],i[m]
+        m=(q[:,1]>=np.floor(A.h[i]+.13))&(q[:,1]<A.h[i]+1.9); q,i=q[m],i[m]
         if not len(q): continue
         N=np.stack([-A.T[i,1],A.T[i,0]],1); la=((q[:,[0,2]]+.5-A.P[i])*N).sum(1); C=float(r.CH.max()); nb=int(math.ceil(2*C/.5)); O=np.zeros((A.n,nb),bool)
         for j,l in zip(i,la): O[j,max(0,int((l-.45+C)/.5)):min(nb,int(math.ceil((l+.45+C)/.5)))]=True

@@ -223,7 +223,7 @@ def radio_piscine(v, alea, o):
         trou_toit(v, 30, 26, 2.4 + d * .7)
     v.usure(x0, 1, z0, x1, H, z1, BL, "d:enduit_blanc_use", .06)
     machines(v, x0, 1, z0, x1, H + 1, z1)
-    eclairer(v, haute=None)
+    eclairer(v, haute=None, assez=4)
     butin(v, (4, 6), 24)
     moins_t6(v, 1)
 
