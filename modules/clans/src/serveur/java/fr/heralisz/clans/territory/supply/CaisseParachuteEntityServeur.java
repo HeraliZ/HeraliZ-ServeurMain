@@ -77,7 +77,8 @@ public class CaisseParachuteEntityServeur extends CaisseParachuteEntity {
                 BlockPos p = new BlockPos(x, y, z);
                 BlockState s = level().getBlockState(p);
                 if (s.getCollisionShape(level(), p).isEmpty()) continue;
-                if (!s.is(BlockTags.LEAVES)) return false;
+                // 24/12 (nouvelle île) : un arbre modelé est un seul bloc, tronc compris ; elle le traverse aussi, jusqu'au sol
+                if (!s.is(BlockTags.LEAVES) && !s.is(fr.heraliz.noyau.api.Sols.ARBRES)) return false;
                 feuilles = true;
             }
         }
@@ -87,7 +88,11 @@ public class CaisseParachuteEntityServeur extends CaisseParachuteEntity {
     private void atterrir() {
         ServerLevel level = (ServerLevel) level();
         BlockPos pos = blockPosition();
-        for (int i = 0; i < 4 && !level.getBlockState(pos).canBeReplaced(); i++) pos = pos.above();
+        for (int i = 0; i < 4; i++) {
+            BlockState ici = level.getBlockState(pos);
+            if (fr.heraliz.noyau.api.Sols.libre(ici) || ici.is(fr.heraliz.noyau.api.Sols.ARBRES)) break;   // tombée sur un tronc : l'arbre s'en va
+            pos = pos.above();
+        }
         level.setBlock(pos, ClansRegistry.CAISSE.get().defaultBlockState(), Block.UPDATE_ALL);
         fr.heraliz.noyau.api.Sols.combler(level, pos.below());   // jamais flottante sur une pente (24/12, nouvelle île)
         if (level.getBlockEntity(pos) instanceof CaisseRavitaillementBlockEntity be) {

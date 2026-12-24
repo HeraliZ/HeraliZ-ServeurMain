@@ -659,7 +659,7 @@ public final class Adosse {
                 BlockPos c = cible.offset(dx, 0, dz);
                 boolean libre = true;
                 for (int h = 0; h < hauteur && libre; h++) {
-                    libre = level.getBlockState(c.above(h)).canBeReplaced();
+                    libre = fr.heraliz.noyau.api.Sols.libre(level.getBlockState(c.above(h)));
                 }
                 // HeraliZ (28/10) : seulement une case qui le porte (fondation, plancher plein) ; avant, un objet visé
                 // sur un plancher de demi-mur sous un autre plancher partait dans une case voisine, parfois en l'air

@@ -25,8 +25,9 @@ public record LevelEnv(Level level) implements PlacementEnv {
         }
         // HeraliZ : fleurs, pousses, champignons et herbes hautes ne gênent pas une pièce : elle les remplace. 24/12 (nouvelle
         // île) : une couche de sol (1/8 à 7/8 de bloc, collines et chemins en pente) aussi ; le bloc plein qui est dessous porte
-        // la fondation, et la couche revient quand la pièce s'en va (StructureBlockEntity#sol)
-        return s.isAir() || s.canBeReplaced() || s.getBlock() instanceof BushBlock || Sols.couche(s);
+        // la fondation, et la couche revient quand la pièce s'en va (StructureBlockEntity#sol) ; le feuillage d'un arbre modelé
+        // (sans corps) ne gêne pas non plus, seul son tronc est un obstacle
+        return Sols.libre(s) || s.getBlock() instanceof BushBlock || Sols.couche(s);
     }
 
     @Override
@@ -47,7 +48,7 @@ public record LevelEnv(Level level) implements PlacementEnv {
     public boolean isGround(BlockPos pos) {
         BlockState s = this.level.getBlockState(pos);
         if (s.getBlock() instanceof StructureBlock || s.isAir() || s.canBeReplaced() || s.hasBlockEntity()
-            || PlacableSet.canPlace(this.level, s.getBlock())) {
+            || PlacableSet.canPlace(this.level, s.getBlock()) || s.is(Sols.ARBRES)) {   // un gros tronc remplit sa case : jamais du terrain
             return false;
         }
         return s.isFaceSturdy(this.level, pos, Direction.UP);
@@ -57,7 +58,7 @@ public record LevelEnv(Level level) implements PlacementEnv {
     public boolean isTerrain(BlockPos pos) {
         BlockState s = this.level.getBlockState(pos);
         if (s.getBlock() instanceof StructureBlock || s.isAir() || s.canBeReplaced() || s.hasBlockEntity()
-            || PlacableSet.canPlace(this.level, s.getBlock())) {
+            || PlacableSet.canPlace(this.level, s.getBlock()) || s.is(Sols.ARBRES)) {
             return false;
         }
         return s.isCollisionShapeFullBlock(this.level, pos);

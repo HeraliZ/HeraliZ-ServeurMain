@@ -1,10 +1,14 @@
 package fr.heraliz.noyau.api;
 
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiConsumer;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
@@ -35,6 +39,8 @@ public final class Sols {
    public static final TagKey<Block> COUCHES = BlockTags.create(new ResourceLocation("heraliz_decors", "couches"));
    /** Sols naturels de la carte, blocs pleins et couches ({@code sols_naturels.json}) : herbe, terre, sable, roche, neige. */
    public static final TagKey<Block> NATURELS = BlockTags.create(new ResourceLocation("heraliz_decors", "sols_naturels"));
+   /** Arbres modelés de la nouvelle île ({@code heraliz_decors:arbre_*}) : un seul bloc par arbre, tronc et couronne ensemble. */
+   public static final TagKey<Block> ARBRES = BlockTags.create(new ResourceLocation("heraliz_decors", "arbres"));
 
    private Sols() {
    }
@@ -45,6 +51,20 @@ public final class Sols {
     */
    public static boolean couche(BlockState s) {
       return s.is(COUCHES) && hauteur(s) < 1.0;
+   }
+
+   /**
+    * Feuillage que l'on traverse (24/12) : couronne d'un arbre modelé, palmes. Dessiné, mais sans corps : il ne gêne ni une
+    * construction, ni une arrivée, ni une caisse, qui prennent sa place. Faux pour un tronc et pour les feuilles de Minecraft
+    * (pleines).
+    */
+   public static boolean feuillage(BlockState s) {
+      return (s.is(ARBRES) || s.is(BlockTags.LEAVES)) && s.getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty();
+   }
+
+   /** Case où l'on peut poser quelque chose : air, herbes et fleurs, feuillage que l'on traverse ({@link #feuillage}). */
+   public static boolean libre(BlockState s) {
+      return s.isAir() || s.canBeReplaced() || feuillage(s);
    }
 
    /** Hauteur (0 à 1) du dessus d'une couche, lue dans sa forme ; 0 pour un bloc sans collision. */
@@ -127,6 +147,28 @@ public final class Sols {
       if (t != null) {
          t.accept(l, sous);
       }
+   }
+
+   /**
+    * La même couche sans la plante qui pousse dessus ({@code heraliz_decors:couche_touffe[niveau, sol, plante]} -> couche de
+    * {@code sol}, même niveau) : ce qu'on voit d'une couche gardée sous une base (sinon l'herbe traverse le plancher).
+    * {@code s} lui-même pour toute autre.
+    */
+   public static BlockState nue(BlockState s) {
+      return s.getBlock().getStateDefinition().getProperty("plante") == null || !s.is(COUCHES) ? s : NUES.computeIfAbsent(s, Sols::sansPlante);
+   }
+
+   /** Couches sans leur plante, déjà cherchées (64 états au plus) : lu à chaque pas au bord d'une base. */
+   private static final Map<BlockState, BlockState> NUES = new ConcurrentHashMap<>();
+
+   private static BlockState sansPlante(BlockState s) {
+      Property<?> sol = s.getBlock().getStateDefinition().getProperty("sol");
+      if (sol == null) {
+         return s;
+      }
+      Block b = BuiltInRegistries.BLOCK.get(new ResourceLocation("heraliz_decors", "couche_" + s.getValue(sol).toString().toLowerCase(Locale.ROOT)));
+      Property<?> n = b.getStateDefinition().getProperty("niveau"), ici = s.getBlock().getStateDefinition().getProperty("niveau");
+      return n instanceof IntegerProperty a && ici instanceof IntegerProperty c ? b.defaultBlockState().setValue(a, s.getValue(c)) : s;
    }
 
    /** La même couche, pleine (niveau 8, neige : 8 couches) ; {@code s} lui-même si ce n'est pas une couche. */

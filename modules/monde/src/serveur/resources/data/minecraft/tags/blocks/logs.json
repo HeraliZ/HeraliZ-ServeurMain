@@ -1,6 +1,8 @@
 {
  "replace": false,
  "values": [
+  {"id": "#heraliz_decors:arbres", "required": false},
+  {"id": "#heraliz_decors:arbres_souches", "required": false},
   {"id": "heraliz_decors:palmier_stipe", "required": false},
   {"id": "heraliz_decors:palmier_stipe_penche", "required": false}
  ]

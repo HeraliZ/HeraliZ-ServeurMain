@@ -44,10 +44,14 @@ jobs:
         run: |
           mkdir -p outils/ile/cache outils/ile/sorties
           python outils/ile/assembler.py plan
-          test -f outils/ile/jeu.py && python outils/ile/jeu.py || echo "données de jeu : pas encore"
+          python outils/ile/jeu.py
 
       - name: Blocs du monde
         run: FILS=4 python outils/ile/assembler.py regions
+
+      # conteneurs recouverts par un autre bloc : retirés des zones de loot, et listés
+      - name: Loot comparé aux blocs écrits
+        run: python outils/ile/jeu.py --apres-regions
 
       - name: Archive et Release « carte-ile »
         env:

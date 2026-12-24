@@ -366,7 +366,7 @@ public class EchelleBlock extends Block implements EntityBlock {
                     || level.getBlockEntity(c) instanceof StructureBlockEntity avecSol && avecSol.sol() != null) {
                     return false;
                 }
-            } else if (!s.canBeReplaced() || !s.getFluidState().isEmpty()) {
+            } else if (!fr.heraliz.noyau.api.Sols.libre(s) || !s.getFluidState().isEmpty()) {
                 return false;
             }
         }

@@ -45,7 +45,7 @@ public final class ZonesConstruction {
             return null;
         }
         return Component.translatableWithFallback("crac.zone.interdite",
-            "On ne construit pas ici : trop près d'une ville, d'un lieu à loot, des rails, ou dans une zone dangereuse ou enneigée.")
+            "On ne construit pas ici : trop près d'une ville, d'un lieu à loot, d'une route, d'une zone d'extraction ou des rails, ou dans une zone dangereuse ou enneigée.")
             .withStyle(ChatFormatting.RED);
     }
 

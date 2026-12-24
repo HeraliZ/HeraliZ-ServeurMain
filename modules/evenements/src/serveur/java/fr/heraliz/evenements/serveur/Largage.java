@@ -480,7 +480,7 @@ final class Largage implements Evenement {
         BlockPos haut = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, new BlockPos(x, 0, z));
         if (haut.getY() <= level.getMinBuildHeight() + 2) return null;
         BlockState sol = level.getBlockState(haut.below());
-        if (!sol.getFluidState().isEmpty() || sol.is(BlockTags.LEAVES) || sol.isAir()) return null;
+        if (!sol.getFluidState().isEmpty() || sol.is(BlockTags.LEAVES) || sol.is(BlockTags.LOGS) || sol.isAir()) return null;   // ni cime, ni tronc
         if (!plat(level, haut)) return null;
         if (procheDUneBase(level, haut)) return null;
         return haut;

@@ -128,7 +128,7 @@ public class ClaimBlock extends Block implements EntityBlock, Adosse.Adossable {
             if (h != voulu) {
                 level.setBlock(haut, voulu, Block.UPDATE_ALL);
             }
-        } else if (h.isAir() || h.canBeReplaced()) {
+        } else if (fr.heraliz.noyau.api.Sols.libre(h)) {
             level.setBlock(haut, voulu, Block.UPDATE_ALL);
         }
     }

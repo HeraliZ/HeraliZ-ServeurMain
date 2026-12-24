@@ -310,7 +310,19 @@ CULTURES = re.compile(r"(^|_)(wheat|carrots|potatoes|beetroots|melon_stem|pumpki
                       r"ble|mais)($|_)")
 ARBRES = re.compile(r"(leaves|_log$|_wood$|_stem$|_hyphae$|^log|mangrove_roots|bamboo$|feuillage|feuilles|tronc|"
                     r"branche|branches|arbre)")
-ROUTES = re.compile(r"(^dirt_path$|^gravel$|route|asphalt|asphalte|goudron|bitume|chaussee|trottoir|^road|_road)")
+ROUTES = re.compile(r"(^dirt_path$|^gravel$|route|asphalt|asphalte|goudron|bitume|chaussee|trottoir|^road|_road|"
+                    r"^couche_(bordure|pave|beton)$)")
+# nouvelle île (24/12) : couches de sol de 1/8 de bloc, vues comme le bloc plein de même matière (outils/couches.py du module monde)
+COUCHES = {"couche_herbe": "minecraft:grass_block", "couche_touffe": "minecraft:grass_block", "couche_terre": "minecraft:coarse_dirt",
+           "couche_sable": "minecraft:sand", "couche_sable_tasse": "heraliz_decors:sable_tasse", "couche_gravier": "minecraft:gravel",
+           "couche_roche": "minecraft:stone", "couche_litiere": "heraliz_decors:litiere", "couche_mousse": "heraliz_decors:mousse_sol",
+           "couche_neige": "minecraft:snow_block",
+           "couche_asphalte": "minecraft:black_wool", "couche_asphalte_use": "minecraft:green_wool", "couche_trottoir": "minecraft:smooth_stone",
+           "couche_bordure": "minecraft:light_gray_concrete", "couche_pave": "minecraft:cobblestone", "couche_beton": "heraliz_decors:beton_banche"}
+SOLS_ILE = {c for c in COUCHES if not re.search("asphalte|trottoir|bordure|pave|beton", c)} | {"litiere", "mousse_sol"}
+# arbres modelés et palmiers de l'île : une seule image pour tous, donc une couleur par essence ; leur couronne déborde des cases du bloc
+ARBRES_MODELES = [(r"epicea|sapin|pin", (62, 92, 58)), (r"bouleau", (112, 140, 72)), (r"mort|brule|sec", (108, 98, 86)), (r"^palm", (112, 132, 66)),
+                  (r"^arbre_", (84, 114, 54))]
 SOLS = re.compile(r"^(grass_block|dirt|coarse_dirt|rooted_dirt|podzol|mycelium|mud|clay|sand|red_sand|suspicious_sand|"
                   r"suspicious_gravel|gravel|stone|andesite|diorite|granite|deepslate|tuff|calcite|dripstone_block|"
                   r"snow|snow_block|powder_snow|ice|packed_ice|blue_ice|moss_block|sandstone|red_sandstone|"
@@ -331,7 +343,17 @@ def sol_naturel(ns, chemin):
     """Bloc de terrain (pas construit) : liste de Minecraft, ou nom de décor de terrain de nos mods."""
     if ns == "minecraft":
         return bool(SOLS.match(chemin))
+    if ns == "heraliz_decors" and chemin in SOLS_ILE:
+        return True
     return bool(SOLS_MODS.search(chemin)) and not BATIS.search(chemin)
+
+
+def arbre_modele(nom):
+    """Couleur d'un arbre modelé ou d'un palmier de la nouvelle île (heraliz_decors), None pour tout autre bloc."""
+    ns, _, c = nom.partition(":")
+    if ns != "heraliz_decors" or not (c.startswith("arbre_") and "souche" not in c or c.startswith("palm") and "seche" not in c):
+        return None
+    return next(rgb for motif, rgb in ARBRES_MODELES if re.search(motif, c))
 
 
 def categorie(nom, ignores):
@@ -345,7 +367,7 @@ def categorie(nom, ignores):
         return EAU
     if sol_naturel(ns, chemin):
         return SOL
-    if ARBRES.search(chemin) or PLANTES.search(chemin) or CULTURES.search(chemin):
+    if arbre_modele(nom) or ARBRES.search(chemin) or PLANTES.search(chemin) or CULTURES.search(chemin):
         return VEGETAL
     if ROUTES.search(chemin):
         return SOL
@@ -365,7 +387,7 @@ def classe(nom):
         return C_NEIGE
     if sol_naturel(ns, chemin):
         return C_SOL
-    if ARBRES.search(chemin):
+    if arbre_modele(nom) or ARBRES.search(chemin):
         return C_ARBRE
     if PLANTES.search(chemin):
         return C_PLANTE
@@ -471,6 +493,7 @@ class Textures:
 
     def __init__(self, sources):
         self.index = {}  # (ns, chemin sans .png) -> (source, membre)
+        self.sous = {}   # (ns, nom seul) -> chemin d'une image rangée dans un sous-dossier (block/construction/litiere)
         self.cache = {}
         for src in sources:
             p = Path(src)
@@ -491,6 +514,12 @@ class Textures:
                     pass
 
     def couleur(self, ns, chemin):
+        if not self.sous:
+            for n, c in sorted(self.index):
+                if "/" in c:
+                    self.sous.setdefault((n, c.rsplit("/", 1)[1]), c)
+        if (ns, chemin) not in self.index and ns != "minecraft":
+            chemin = self.sous.get((ns, chemin), chemin)
         cle = (ns, chemin)
         if cle in self.cache:
             return self.cache[cle]
@@ -577,6 +606,7 @@ T_AUCUNE, T_HERBE, T_FEUILLAGE, T_EAU = 0, 1, 2, 3
 
 # couleurs de secours (sans texture) : premier motif qui correspond au nom du bloc
 SECOURS = [
+    (r"^voie(_|$)", (112, 104, 94)),                              # voie ferrée : ballast et traverses
     (r"water|bubble_column", (63, 118, 228)), (r"lava", (207, 92, 20)), (r"grass_block|^grass$|herbe", (100, 140, 60)),
     (r"leaves|feuill", (60, 105, 40)), (r"_log|_wood|tronc|stem|hyphae", (102, 81, 51)), (r"planks|plancher|bois", (157, 128, 79)),
     (r"snow|neige|powder", (240, 244, 246)), (r"ice|glace", (160, 190, 240)), (r"red_sand", (190, 102, 33)),
@@ -597,7 +627,7 @@ COULEURS_MOTS = {"white": (233, 236, 236), "orange": (240, 118, 19), "magenta": 
 
 
 def teinte_bloc(nom):
-    ns, _, c = nom.partition(":")
+    ns, _, c = COUCHES.get(nom.partition(":")[2], nom).partition(":")
     if c in ("grass_block", "grass", "tall_grass", "fern", "large_fern", "sugar_cane"):
         return T_HERBE
     if c in ("oak_leaves", "jungle_leaves", "acacia_leaves", "dark_oak_leaves", "mangrove_leaves", "vine"):
@@ -609,6 +639,10 @@ def teinte_bloc(nom):
 
 def couleur_bloc(nom, textures):
     """(couleur RGB de base, d'où elle vient) ; pour un bloc teinté, la texture grise sera multipliée par la teinte."""
+    if nom.partition(":")[2] in COUCHES:
+        nom = COUCHES[nom.partition(":")[2]]
+    if arbre_modele(nom):
+        return arbre_modele(nom), "essence"
     ns, _, chemin = nom.partition(":")
     fixes = {"minecraft:spruce_leaves": (97, 153, 97), "minecraft:birch_leaves": (128, 167, 85),
              "minecraft:lily_pad": (32, 128, 48), "minecraft:water": (255, 255, 255), "minecraft:bubble_column": (255, 255, 255)}
@@ -670,6 +704,23 @@ def flou(a, r=1):
 def melange(a, b, t):
     t = np.clip(t, 0, 1)[..., None]
     return a * (1 - t) + b * t
+
+
+def couronnes(surf_y, surf_id, sol_y, modele, rayon=2):
+    """Arbres modelés (sur place) : un bloc sur quatre environ porte un morceau de leur couronne ; vus d'avion, ils la couvrent toute. Chaque colonne à
+    `rayon` blocs d'un morceau plus haut que son sol prend sa couleur."""
+    m = modele[surf_id]
+    if not m.any():
+        return
+    haut, qui = np.where(m, surf_y, -32768), surf_id.copy()
+    for dz in range(-rayon, rayon + 1):
+        for dx in range(-rayon, rayon + 1):
+            if (dx or dz) and dx * dx + dz * dz <= rayon * rayon + 1:
+                h = np.roll(np.where(m, surf_y, -32768), (dz, dx), (0, 1))
+                q = h > haut
+                haut[q], qui[q] = h[q], np.roll(surf_id, (dz, dx), (0, 1))[q]
+    q = ~m & (haut > sol_y + 2) & (haut >= surf_y)
+    surf_y[q], surf_id[q] = haut[q] - 1, qui[q]
 
 
 def rendu_satellite(surf_y, surf_id, fond_y, biome, present, couleurs, teintes, biomes_noms, k, mer):
@@ -959,6 +1010,7 @@ def main():
         raise SystemExit("[carte] aucun chunk lisible : rien à dessiner")
     noms = sorted(index_noms, key=index_noms.get)
     biomes = sorted(index_biomes, key=index_biomes.get)
+    couronnes(surf_y, surf_id, sol_y, np.array([arbre_modele(n) is not None for n in noms] or [False]))
     # emprise : les chunks présents (bords de la région vide retirés), recadrée sur la bordure, alignée sur l'échelle.
     # Tout est en blocs, relatif au coin des tableaux (rx0 * 512, rz0 * 512) : un pixel = k x k blocs, le même pas en X
     # et en Z (jamais d'image étirée).

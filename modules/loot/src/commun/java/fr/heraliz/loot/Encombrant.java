@@ -24,7 +24,8 @@ public interface Encombrant {
             int[] w = Encombrement.rotateCell(c[0], c[1], c[2], face);
             BlockPos p = pos.offset(w[0], w[1], w[2]);
             BlockState s = l.getBlockState(p);
-            boolean ok = ctx != null ? s.canBeReplaced(ctx) : s.canBeReplaced();
+            // 24/12 (nouvelle île) : le feuillage d'un arbre modelé, que l'on traverse, ne gêne pas
+            boolean ok = (ctx != null ? s.canBeReplaced(ctx) : s.canBeReplaced()) || fr.heraliz.noyau.api.Sols.feuillage(s);
             if (!ok || (l instanceof Level lv && !lv.isInWorldBounds(p))) return false;
         }
         return true;
@@ -38,7 +39,7 @@ public interface Encombrant {
             int[] w = Encombrement.rotateCell(c[0], c[1], c[2], face);
             BlockState part = PartieBlock.pourDecalage(w[0], w[1], w[2]);
             BlockPos p = pos.offset(w[0], w[1], w[2]);
-            if (part != null && l.getBlockState(p).canBeReplaced()) l.setBlock(p, part, 3);
+            if (part != null && fr.heraliz.noyau.api.Sols.libre(l.getBlockState(p))) l.setBlock(p, part, 3);
         }
     }
 

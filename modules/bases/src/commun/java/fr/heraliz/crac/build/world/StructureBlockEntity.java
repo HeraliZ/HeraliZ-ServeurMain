@@ -111,7 +111,7 @@ public class StructureBlockEntity extends BlockEntity {
     /** La couche de sol qu'on voit et sur laquelle on marche : aucune quand les pièces remplissent la case (dalle, jupe). */
     @Nullable
     public BlockState solVisible() {
-        return this.sol != null && this.facesPleines() != 63 ? this.sol : null;
+        return this.sol != null && this.facesPleines() != 63 ? fr.heraliz.noyau.api.Sols.nue(this.sol) : null;   // sans son herbe
     }
 
     /** Forme de {@link #solVisible}, vide sans couche. */

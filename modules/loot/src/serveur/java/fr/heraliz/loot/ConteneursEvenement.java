@@ -128,7 +128,7 @@ public final class ConteneursEvenement extends SavedData {
         if (cb == null || cb.vehicule || !RotationLoot.avecLoot(cb) || face.getAxis().isVertical()) return false;
         long k = pos.asLong();
         ConteneursEvenement d = get(l);
-        if (d.conteneurs.containsKey(k) || !fr.heraliz.noyau.api.Troncons.charge(l, pos) || !l.getBlockState(pos).canBeReplaced()) return false;
+        if (d.conteneurs.containsKey(k) || !fr.heraliz.noyau.api.Troncons.charge(l, pos) || !fr.heraliz.noyau.api.Sols.libre(l.getBlockState(pos))) return false;
         if (ZonesLoot.zoneDe(l.dimension(), k) != null) return false;
         // 21/11 (validation) : toutes ses cases (et le sol dessous) dans des tronçons complets, sinon une autre place
         if (!casesPretes(l, pos, face, cb)) return false;

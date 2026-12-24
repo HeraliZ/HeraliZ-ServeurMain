@@ -374,7 +374,7 @@ public final class Peuplement {
         m.set(x, y - 1, z);
         BlockState s = sl.getBlockState(m);
         if (s.isAir() || !s.getFluidState().isEmpty() || s.getRenderShape() == RenderShape.INVISIBLE   // barrière, voie du train
-                || s.is(BlockTags.LEAVES) || s.is(BlockTags.FIRE) || s.is(BlockTags.CAMPFIRES) || s.is(Blocks.MAGMA_BLOCK)
+                || s.is(BlockTags.LEAVES) || s.is(fr.heraliz.noyau.api.Sols.ARBRES) || s.is(BlockTags.FIRE) || s.is(BlockTags.CAMPFIRES) || s.is(Blocks.MAGMA_BLOCK)
                 || s.is(Blocks.CACTUS) || s.is(Blocks.SWEET_BERRY_BUSH)) return null;
         VoxelShape forme = s.getCollisionShape(sl, m);
         if (forme.isEmpty()) return null;

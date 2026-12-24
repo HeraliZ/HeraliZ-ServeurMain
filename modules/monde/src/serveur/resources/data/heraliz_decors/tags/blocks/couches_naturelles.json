@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
+    {"id": "heraliz_decors:couche_touffe", "required": false},
     {"id": "heraliz_decors:couche_herbe", "required": false},
     {"id": "heraliz_decors:couche_terre", "required": false},
     {"id": "heraliz_decors:couche_sable", "required": false},

@@ -124,7 +124,7 @@ public final class PointsT7 extends SavedData {
                 .findFirst().orElse(null);
         if (b == null) return false;
         BlockState ici = l.getBlockState(pos);
-        if (!ici.canBeReplaced() && !(ici.getBlock() instanceof CoffreBlock)) return false;
+        if (!fr.heraliz.noyau.api.Sols.libre(ici) && !(ici.getBlock() instanceof CoffreBlock)) return false;
         if (!((CoffreBlock) b).placeLibre(l, pos, face, null)) return false;
         l.setBlock(pos, b.defaultBlockState().setValue(CoffreBlock.FACING, face), 3);
         if (l.getBlockEntity(pos) instanceof CoffreBlockEntityServeur be) {
