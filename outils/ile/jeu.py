@@ -1224,6 +1224,11 @@ def apres_regions(S, monde, poses):
     t += ["- %d %d %d : %s, pas déclaré par son programme" % (*p, vrais[p]) for p in dehors[:20]]
     l = json.loads(poses.read_text(encoding="utf-8"))
     vus = controles.voie_libre(cm, monde, l) + controles.routes_ouvertes(cm, monde, l) + controles.salles_fermees(cm, monde, l) + controles.batiments_accessibles(cm, monde, l)
+    try:                                                    # meubles entiers, posés, contre leur mur ou sous leur plafond (24/12) : jamais une raison d'arrêter
+        import poses_meubles
+        vus += poses_meubles.meubles_bien_poses(cm, monde, l)
+    except Exception as ex:                                 # noqa: BLE001
+        vus += ["", "Meubles posés : contrôle impossible (%s)" % ex]
     if (S / "points.json").exists():
         vus += controles.points_du_lot(cm, monde, json.loads((S / "points.json").read_text(encoding="utf-8")))
     f = S / "controle.txt"

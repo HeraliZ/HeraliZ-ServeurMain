@@ -752,13 +752,16 @@ def incendie(v, x0, y0, z0, x1, y1, z1, force=0.6, suie=True, meubles=True):
                 U[top, z, x] = min(U[top, z, x], d[z, x] / (R * 1.04))
             if dur[sol, z, x]:
                 U[sol, z, x] = min(U[sol, z, x], (d[z, x] + 0.2) / max(4.0, 0.58 * R))
+    for y in range(H):                                                 # sous un poteau ou un mur, le sol et le plafond suivent leurs voisins : la suie d'un poteau tient à quelque chose
+        c = np.pad(U[y], 1, constant_values=np.inf)
+        c = np.stack([c[2:, 1:-1], c[:-2, 1:-1], c[1:-1, 2:], c[1:-1, :-2]])
+        cache = dur[y] & np.isinf(U[y]) & (np.isfinite(c).sum(0) >= 2)
+        U[y][cache] = c.min(0)[cache]
     U = U + 0.10 * N
-    dehors = np.zeros(I.shape, bool)
+    facade = np.zeros(I.shape, bool)
     for y, z, x in np.argwhere(dur & np.isfinite(U)):
-        X, Y, Z = x + ox, y + oy, z + oz
-        dehors[y, z, x] = _dehors(v, X, Y + 1, Z) or any(_dehors(v, X + dx, Y, Z + dz) for dx, dz in VEC.values())
-    U[dehors] += 0.32                                                  # un mur ou un toit d'une seule épaisseur se voit aussi de dehors : gris seulement, le noir est au-dessus des fenêtres
-    U[~dedans] = np.inf
+        facade[y, z, x] = any(_dehors(v, x + ox + dx, y + oy, z + oz + dz) for dx, dz in VEC.values())
+    U[facade | ~dedans] = np.inf                                       # un mur de façade d'une seule épaisseur se voit de dehors : il ne noircit qu'autour de ses fenêtres
     # ---- fenêtres : entières ou éclatées, et leurs traînées dehors
     fen, vues = [], np.zeros(I.shape, bool)
     for y, z, x in np.argwhere(vitre & dedans):
@@ -811,6 +814,17 @@ def incendie(v, x0, y0, z0, x1, y1, z1, force=0.6, suie=True, meubles=True):
     T[(T == 3) & ~np.where(bois, (cl > 112) & ~tissu, (cl > 150) & cube)] = 0
     T[(T == 2) & ~bois & (cl < 118)] = 0
     T[~dur] = 0
+    cote = np.zeros(I.shape, bool)
+    for ax in (1, 2):
+        for k in (1, -1):
+            cote |= np.roll(np.pad(dur, 1), k, ax)[1:-1, 1:-1, 1:-1]
+    for sol, *_ in foyers:                                             # un poteau entre un sol et un plafond noircis l'est de haut en bas, les autres restent nets
+        for z, x in np.argwhere(dur[sol + 1] & ~cote[sol + 1]):
+            y = sol + 1
+            while y < H and dur[y, z, x] and not cote[y, z, x]:
+                y += 1
+            if y < H and T[sol, z, x] and T[y, z, x]:
+                T[sol + 1:y, z, x] = np.where(T[sol + 1:y, z, x] == 1, 1, 2)
     vu = dur & np.isfinite(U)
     for _ in range(3):
         for k in (1, 2, 3):                                            # une case d'un palier au milieu d'un autre rejoint ses voisines

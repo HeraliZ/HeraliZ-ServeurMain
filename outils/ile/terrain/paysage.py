@@ -79,6 +79,10 @@ def _tourner(a, q):
     return a
 
 
+# arches : x, z, taille, hauteur ; choisies le 24/12 sur de petites hauteurs, à 45 blocs au moins de tout ce qui est posé, en vue d'une route : cinq dans le désert, une dans un pré
+ARCHES = [(1438, -430, 15, 13), (742, 414, 13, 14), (782, 6, 11, 11), (1074, -174, 15, 13), (986, 798, 13, 14), (858, -958, 12, 12)]
+
+
 def places(T):
     """[(x, z, y de base, blocs)] pour toute l'île, gardé dans T["_paysage"]."""
     if "_paysage" in T: return T["_paysage"]
@@ -110,14 +114,14 @@ def places(T):
         Ht = int(min(Ht, haut[w].max() + 3)); g = x * 7919 + z * 104729 & 0x7FFFFFF
         return (x, z, MER, aiguille(g, R, max(6, Ht), int(prof[w].max()) + 2, bool(np.isin(BI[max(0, w[0].start - 12):w[0].stop + 12, max(0, w[1].start - 12):w[1].stop + 12], 8).mean() > 0.12)))
     essayer(mer & doux & (dc > 6) & (dc < 40) & (haut > 9) & libre, 26, 34, [(3, 12), (4, 17), (5, 15), (4, 10), (6, 21), (3, 8)], pilier)
-    pente = nd.maximum_filter(H, 9) - nd.minimum_filter(H, 9)
     def voute(x, z, R, Ht, w):
         s = (slice(w[0].start - 2, w[0].stop + 2), slice(w[1].start - 2, w[1].stop + 2))
         if not terre[s].all() or OC[s].any() or dl[s].min() < 10: return None            # une cabane à dix blocs ne la chasse pas
         g = x * 7919 + z * 104729 & 0x7FFFFFF; sab = BI[w[0].start, w[1].start] == 8; a = _tourner(arche(g, R * 2 - 8, Ht, 4 + g % 2, bool(sab)), g % 4)
         return (x, z, int(np.median(H[w])), a)
-    essayer(terre & (BI == 8) & libre & (pente < 5) & (dc < 1) & (H > 68), 4, 260, [(11, 11), (13, 14), (15, 13)], voute)
-    essayer(terre & np.isin(BI, (4, 15)) & libre & (pente < 5) & (H > 90) & (H < 125), 1, 300, [(12, 12)], voute)
+    for x, z, R, Ht in ARCHES:                                         # places fixes : rien de ce qu'une équipe ajoute ailleurs ne les fait bouger
+        i, j = (z + O) // k, (x + O) // k; o = voute(x, z, R, Ht, (slice(i - R // k - 1, i + R // k + 2), slice(j - R // k - 1, j + R // k + 2)))
+        if o is not None: out.append(o)
     T["_paysage"] = out
     return out
 
