@@ -49,8 +49,8 @@ def fleche(v, x, z, y, sens, long_, haut=3, deck=True):
             v.pose(a, y + haut, b, PLAT % DROITE[sens])
 
 
-def grue(v, x, z, y0, haut, sens="west", portee=30, contre=11):
-    """Grue à tour : mât, cabine, flèche et contre-flèche lestée, haubans. (x, z) coin nord-ouest du mât."""
+def grue(v, x, z, y0, haut, sens="west", portee=30, contre=11, arrachee=False):
+    """Grue à tour : mât, cabine, flèche et contre-flèche lestée, haubans. (x, z) coin nord-ouest du mât. arrachee : il ne reste que le départ de la flèche, membrures tordues (elle est tombée ailleurs)."""
     y1 = y0 + haut
     v.boite(x - 1, y0 - 1, z - 1, x + 3, y0, z + 3, "smooth_stone")
     mat(v, x, z, y0 + 1, y1 + 1)
@@ -58,7 +58,12 @@ def grue(v, x, z, y0, haut, sens="west", portee=30, contre=11):
     dx, dz = VEC[sens]
     op = OPP[sens]
     v.boite(x, y1 + 2, z, x + 2, y1 + 2, z + 2, "d:tole_larmee"); v.pose(cx, y1 + 2, cz, avec("d:echelle_jaune", facing="south")); v.pose(cx, y1 + 2, z, JAUNE)
-    fleche(v, cx + 2 * dx, cz + 2 * dz, y1 + 2, sens, portee)
+    fleche(v, cx + 2 * dx, cz + 2 * dz, y1 + 2, sens, 5 if arrachee else portee)
+    if arrachee:                                                     # deux membrures pliées vers le bas, une vers le ciel
+        rx, rz = VEC[DROITE[sens]]
+        for w, n in ((-1, 2), (1, 3)):
+            poutre(v, cx + (6 + n) * dx + rx * w, y1 + 2 - n, cz + (6 + n) * dz + rz * w, op, "1x1", n, "jaune")
+        poutre(v, cx + 7 * dx + rx, y1 + 6, cz + 7 * dz + rz, sens, "1x1", 2, "jaune")
     fleche(v, cx - 2 * dx, cz - 2 * dz, y1 + 2, op, contre, haut=1)
     bx, bz = cx - (contre) * dx, cz - (contre) * dz
     v.boite(bx - abs(dz), y1, bz - abs(dx), bx + abs(dz), y1 + 1, bz + abs(dx), "light_gray_concrete")
@@ -68,7 +73,8 @@ def grue(v, x, z, y0, haut, sens="west", portee=30, contre=11):
         for y in range(y1 + 3, y1 + 6):
             v.pose(x + i, y, z + j, DROIT)
     v.boite(x, y1 + 6, z, x + 2, y1 + 6, z + 2, "d:tole_larmee"); v.boite(cx, y1 + 7, cz, cx, y1 + 13, cz, DROIT)
-    cable(v, cx + 15 * dx, y1 + 6, cz + 15 * dz, op, "1x2", 14)
+    if not arrachee:
+        cable(v, cx + 15 * dx, y1 + 6, cz + 15 * dz, op, "1x2", 14)
     cable(v, cx - contre * dx, y1 + 4, cz - contre * dz, sens, "1x1", contre - 1)
     # cabine à côté du mât, sous la flèche
     rx, rz = VEC[DROITE[sens]]
@@ -86,9 +92,10 @@ def grue(v, x, z, y0, haut, sens="west", portee=30, contre=11):
     v.pose(q[0], y1 + 2, q[1], "d:tole_larmee")
     # crochet au bout d'un câble
     k = portee * 2 // 3
-    for y in range(y1 - 12, y1 + 2):
-        v.pose(cx + dx * k, y, cz + dz * k, "chain")
-    v.pose(cx + dx * k, y1 - 13, cz + dz * k, avec("d:crochet_grue", facing="south") if "facing" in B.DEFS["heraliz_decors:crochet_grue"]["p"] else "d:crochet_grue")
+    if not arrachee:
+        for y in range(y1 - 12, y1 + 2):
+            v.pose(cx + dx * k, y, cz + dz * k, "chain")
+        v.pose(cx + dx * k, y1 - 13, cz + dz * k, avec("d:crochet_grue", facing="south") if "facing" in B.DEFS["heraliz_decors:crochet_grue"]["p"] else "d:crochet_grue")
     return (a, y1 + 3, b)
 
 
@@ -105,14 +112,14 @@ def vertigny_chantier(v, alea, o):
         if fin < Z1:
             for x in range(X0, X1 + 1):
                 if alea.random() < 0.45:
-                    v.pose(x, y, fin + 1, "chain[axis=z]")
+                    fer(v, x, y, fin + 1, "z")
         boite(v, dedans(R, 0), y + 1, y + 3, "air")
         for k, (x, z) in enumerate(pot):
             v.boite(x, ys[i - 1] + 1, z, x, y, z, BRUT)
     for x, z in pot:                                                 # attentes de ferraille au-dessus de la dernière dalle
         for y in range(ys[-1] + 1, ys[-1] + 2 + int(alea.integers(0, 3))):
             v.pose(x, y, z, BRUT)
-        v.pose(x, y + 1, z, "chain"); v.pose(x, y + 2, z, "chain")
+        fer(v, x, y + 1, z); fer(v, x, y + 2, z)
     v.vide(X0, 1, Z0, X1, 4, Z1)
     for x, z in pot:
         v.boite(x, 1, z, x, 4, z, BRUT)
@@ -176,7 +183,7 @@ def vertigny_chantier(v, alea, o):
     # dégâts : une dalle est tombée sur l'autre
     plancher_effondre(v, 21, 20, 28, 24, ys[6], "east", vegetal=0.4)
     # grue debout, ancrée contre la façade est
-    cab = grue(v, 34, 21, 0, 66, "north", 19, 10)
+    cab = grue(v, 34, 21, 0, 66, "north", 19, 10, arrachee=True)      # sa flèche est tombée en travers de la rivière (vertigny_grue_couchee)
     for y in (17, 33, 49):                                           # ancrages au bâtiment : passerelles vers l'échelle du mât
         v.boite(32, y, 21, 33, y, 23, "d:tole_larmee"); v.vide(32, y + 1, 21, 33, y + 2, 23); v.vide(34, y + 1, 22, 34, y + 2, 22)
         v.vide(31, y + 1, 21, 31, y + 2, 23)
@@ -297,7 +304,7 @@ def vertigny_tour_coupee(v, alea, o):
             # dalles et poteaux ébréchés, ferrailles
             y = int(math.floor(yc)) - 1
             if v.dedans(x, y, z) and genre(v.lire(x, y, z)) == "plein" and genre(v.lire(x, y - 1, z)) == "plein" and alea.random() < 0.25:
-                v.pose(x, y + 1, z, "chain")
+                fer(v, x, y + 1, z)
     for x in range(X0, X1 + 1):                                      # ce qui ne tient plus à rien tombe
         for z in range(Z0, Z1 + 1):
             for y in range(28, 62):
@@ -581,7 +588,7 @@ def vertigny_penche(v, alea, o):
                 for d in range(3, 3 + (2 if k < 9 else 3)):
                     v.pose(x, y - d, z, DAL)
             elif alea.random() < 0.05 and k > 5:
-                v.pose(x, y - 3, z, "chain")
+                fer(v, x, y - 3, z)
     for x in range(px - K - 5, px + 2):
         for z in range(Z0 - 1, Z1 + 2):
             for y in range(-5, 1):

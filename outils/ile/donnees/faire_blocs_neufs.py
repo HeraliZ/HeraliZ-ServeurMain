@@ -64,7 +64,7 @@ N["heraliz_decors:couche_touffe"] = {"p": {"niveau": [str(i) for i in range(1, 9
 _CO, _EAU, _P = ["north", "east", "south", "west"], ["false", "true"], ["1x1", "1x2_bas", "1x2_haut", "2x1_bas", "2x1_haut", "plate", "droite"]
 _B = ["plate_bas", "droite_bord"]                                           # poutres et treillis seulement : sur le bord de la case, à la suite d'une pente
 for _m, _a in (("acier", "d:treillis_acier"), ("rouille", "minecraft:brown_terracotta"), ("jaune", "minecraft:yellow_terracotta"), ("beton", "d:beton_banche"), ("rouge", "d:treillis_rouge"), ("blanc", "d:enduit_blanc"), ("bois", "minecraft:spruce_planks")):
-    N["heraliz_decors:poutre_pente_" + _m] = {"p": {"facing": _CO, "pente": _P + _B + ["croisee"], "bout": ["non", "bas", "haut", "deux"], "waterlogged": _EAU}, "plein": False, "opaque": False, "apercu": _a, "note": "barre lisse en pente, monte vers facing"}
+    N["heraliz_decors:poutre_pente_" + _m] = {"p": {"facing": _CO, "pente": _P + _B + ["plate_haut", "croisee"], "bout": ["non", "bas", "haut", "deux"], "waterlogged": _EAU}, "plein": False, "opaque": False, "apercu": _a, "note": "barre lisse en pente, monte vers facing"}
     if _m not in ("beton", "blanc"):
         if _m != "bois":
             N["heraliz_decors:treillis_pente_" + _m] = {"p": {"facing": _CO, "pente": _P + _B, "waterlogged": _EAU}, "plein": False, "opaque": False, "apercu": _a, "note": "treillis d'un bloc de côté, en pente, droit ou debout"}
@@ -72,6 +72,10 @@ for _m, _a in (("acier", "d:treillis_acier"), ("rouille", "minecraft:brown_terra
             N["heraliz_decors:poutre_croix_%s_%d" % (_m, _t)] = {"p": {"facing": _CO, "partie": [str(i) for i in range(8)], "waterlogged": _EAU}, "plein": False, "opaque": False, "apercu": _a,
                                                                 "note": "grande croix de %d x %d blocs (à poser avec diagonales.croix)" % (_t, _t)}
 N["heraliz_decors:cable_pente"] = {"p": {"facing": _CO, "pente": _P + ["1x4_%d" % i for i in (1, 2, 3, 4)], "suspente": _EAU}, "plein": False, "opaque": False, "apercu": "minecraft:chain", "note": "câble de pont, suspente ; sans collision"}
+_N8, _P4 = [str(i) for i in range(1, 9)], [str(i) for i in range(5)]          # passerelles de corde : à poser avec passerelle.py
+N["heraliz_decors:passerelle_tablier"] = {"p": {"facing": _CO, "niveau": _N8, "pente": _P4, "traverse": _EAU, "trouee": _EAU}, "plein": False, "opaque": False, "apercu": "minecraft:spruce_slab", "note": "planches de passerelle, en pente douce (à poser avec passerelle.py)"}
+N["heraliz_decors:passerelle_corde"] = {"p": {"facing": _CO, "niveau": _N8, "pente": _P4, "cote": ["gauche", "droite"], "montant": _EAU}, "plein": False, "opaque": False, "apercu": "minecraft:chain", "note": "cordes d'un bord de passerelle, dans la case au-dessus des planches ; sans collision"}
+N["heraliz_decors:passerelle_poteau"] = {"p": {"facing": _CO, "cote": ["gauche", "droite"]}, "plein": False, "opaque": False, "apercu": "minecraft:spruce_fence", "note": "poteau d'amarrage d'une passerelle, posé sur le sol à chaque tête"}
 N["heraliz_decors:glacons"] = {"p": {}, "plein": False, "opaque": False, "apercu": "minecraft:pointed_dripstone[vertical_direction=down]", "note": "trois ou quatre glaçons fins pendus au plafond (à poser sous un bloc) ; sans collision"}
 N["heraliz_decors:glace_claire"] = {"p": {}, "plein": True, "opaque": False, "apercu": "minecraft:light_blue_stained_glass", "note": "glace lisse, bleu clair, translucide, sans cadre : bloc à bloc, d'un seul tenant ; le jour passe au travers"}
 # industrie

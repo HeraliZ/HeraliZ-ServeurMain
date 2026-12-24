@@ -610,6 +610,7 @@
 "droite",
 "plate_bas",
 "droite_bord",
+"plate_haut",
 "croisee"
 ],
 "bout": [
@@ -731,6 +732,7 @@
 "droite",
 "plate_bas",
 "droite_bord",
+"plate_haut",
 "croisee"
 ],
 "bout": [
@@ -852,6 +854,7 @@
 "droite",
 "plate_bas",
 "droite_bord",
+"plate_haut",
 "croisee"
 ],
 "bout": [
@@ -973,6 +976,7 @@
 "droite",
 "plate_bas",
 "droite_bord",
+"plate_haut",
 "croisee"
 ],
 "bout": [
@@ -1009,6 +1013,7 @@
 "droite",
 "plate_bas",
 "droite_bord",
+"plate_haut",
 "croisee"
 ],
 "bout": [
@@ -1074,6 +1079,7 @@
 "droite",
 "plate_bas",
 "droite_bord",
+"plate_haut",
 "croisee"
 ],
 "bout": [
@@ -1110,6 +1116,7 @@
 "droite",
 "plate_bas",
 "droite_bord",
+"plate_haut",
 "croisee"
 ],
 "bout": [
@@ -1214,6 +1221,102 @@
 "opaque": false,
 "apercu": "minecraft:chain",
 "note": "câble de pont, suspente ; sans collision"
+},
+"heraliz_decors:passerelle_tablier": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"niveau": [
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8"
+],
+"pente": [
+"0",
+"1",
+"2",
+"3",
+"4"
+],
+"traverse": [
+"false",
+"true"
+],
+"trouee": [
+"false",
+"true"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "minecraft:spruce_slab",
+"note": "planches de passerelle, en pente douce (à poser avec passerelle.py)"
+},
+"heraliz_decors:passerelle_corde": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"niveau": [
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8"
+],
+"pente": [
+"0",
+"1",
+"2",
+"3",
+"4"
+],
+"cote": [
+"gauche",
+"droite"
+],
+"montant": [
+"false",
+"true"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "minecraft:chain",
+"note": "cordes d'un bord de passerelle, dans la case au-dessus des planches ; sans collision"
+},
+"heraliz_decors:passerelle_poteau": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"cote": [
+"gauche",
+"droite"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "minecraft:spruce_fence",
+"note": "poteau d'amarrage d'une passerelle, posé sur le sol à chaque tête"
 },
 "heraliz_decors:glacons": {
 "p": {},

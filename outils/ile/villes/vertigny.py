@@ -109,6 +109,8 @@ LIENS = [
     # en travers de la rue des Tilleuls : il a cassé le coin de l'immeuble de brique
     lien("vertigny_tronc_tilleuls", (358, 78, 299), (407, 85, 309), bas=12, d=4, pied=1, cote=-1, abri=6),
 ]
+_f = next(q for q in LIENS if q[0] == "vertigny_grue_couchee")
+_f[5]["mat"] = [434 - _f[2], 217 - _f[3]]                              # le mât de la grue du chantier (posé en 400, 196 ; mât en 34, 21) : la flèche y est accrochée
 X, Z = 398, 256                                                        # figuier de rue : une branche dans l'art déco, l'autre à la banque
 LIENS.append(["vertigny_figuier", 0, X, Z, 0, {"y": 67, "chevauche": 1, "pied": [420 - X, 282 - Z], "sol": 3, "nord": [423 - X, 100 - 67, 274 - Z], "sud": [424 - X, 98 - 67, 306 - Z]}])
 

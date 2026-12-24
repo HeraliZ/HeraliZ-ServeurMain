@@ -46,6 +46,14 @@ VERSION = "ile_24dec"                              # nom du lot de commandes
 # en a bien moins par bâtiment (6 à 10 dans une maison au lieu de 14 à 19) : il faut en remplir une plus grande part pour trouver autant de choses par maison ; T5 et T6 au plus
 # juste (ce sont eux qui font l'économie). Le nombre total reste sous celui de l'ancienne carte (contrôle écrit dans controle.txt).
 REMPLIS = {1: 0.60, 2: 0.50, 3: 0.60, 4: 0.55, 5: 0.45, 6: 0.18}
+# en pleine nature (petits lieux, plages, bords de route, découvertes) : presque toujours quelque chose dans un contenant T1 à T3, il y en a deux ou trois par endroit
+# (24/12, demande du propriétaire : « que tu te balades pas pendant 5 minutes sans jamais rien trouver »)
+REMPLIS_NATURE = {1: 0.85, 2: 0.85, 3: 0.80}
+NATURE = ("campagne", "plages", "decouvertes")
+MARGE_DECOUVERTE = 8
+# petites scènes : villes/zz_decouvertes.py (nature), plages.py (échouages), zx_bord_route.py (bord de route). Rangées dans les zones « decouvertes/… » : ce ne sont pas des lieux de butin,
+# la borne de départ peut poser un joueur à LOIN_PETITE blocs (ZonesLoot.conteneurPres) et une base se pose à MARGE_DECOUVERTE blocs
+PETITES, LOIN_PETITE = ("zz_decouvertes", "plages", "zx_bord_route"), 12
 VALEURS = {1: 9, 2: 14, 3: 27, 4: 54, 5: 113, 6: 232}                                                                # hérals par conteneur plein (audit du 23/12, revente à Mila)
 ANCIENS = {1: (17587, 7376), 2: (16567, 4078), 3: (11076, 2665), 4: (7402, 1852), 5: (2540, 680), 6: (103, 17)}     # ancienne carte : (conteneurs, remplis à la fois)
 QUARTIER = 220                                     # conteneurs par quartier de ville, à peu près
@@ -231,7 +239,7 @@ def zones_de_loot(I, reglages):
             i, j = I.i(x, z)
             plage = I.mer[max(0, i - 22):i + 23, max(0, j - 22):j + 23].any() and I.s[i, j] < 68
             s = "%s_%s" % (("ouest", "centre", "est")[min(2, (x + DEMI) * 3 // COTE)], ("nord", "milieu", "sud")[min(2, (z + DEMI) * 3 // COTE)])
-            cle = ("plages" if plage else "campagne", s)
+            cle = ("decouvertes" if p["ville"] in PETITES else "plages" if plage else "campagne", s)
         else:
             cle = (q["id"], "")
         par[cle].append((x, y, z, n, int(m[1])))
@@ -240,7 +248,7 @@ def zones_de_loot(I, reglages):
     zones = []                                                      # (dossier, nom de fichier, nom affiché, niveau, [conteneurs])
     for (lieu, sect), l in sorted(par.items()):
         q = I.par.get(lieu)
-        titre = q["nom"] if q else {"plages": "Plages", "campagne": "Campagne"}[lieu] + " " + sect.replace("_", ", ")
+        titre = q["nom"] if q else {"plages": "Plages", "campagne": "Campagne", "decouvertes": "Nature"}[lieu] + " " + sect.replace("_", ", ")
         niveaux = np.array([c[4] for c in l])
         bas = [c for c in l if c[4] <= 3]
         k = max(1, min(8, round(len(bas) / QUARTIER))) if q else 1
@@ -278,12 +286,15 @@ def zones_de_loot(I, reglages):
         if m * vu > ANCIENS[niv][1] and niv >= 5:                   # gros niveaux : jamais plus de conteneurs pleins à la fois qu'avant
             vu = ANCIENS[niv][1] / m
         parts[niv] = min(1.0, vu / (reglages["facteurs"][niv - 1] * reglages["beta"]))
-    pack = {"%s/%s" % (d, f_): {"nom": nom, "actifs": round(parts[niv], 3), "conteneurs": [[x, y, z, c] for x, y, z, c, _ in r]} for d, f_, nom, niv, r in zones}
+    def part(d, niv):
+        return min(1.0, REMPLIS_NATURE[niv] / (reglages["facteurs"][niv - 1] * reglages["beta"])) if d in NATURE and niv in REMPLIS_NATURE else parts[niv]
+    pack = {"%s/%s" % (d, f_): {"nom": nom, "actifs": round(part(d, niv), 3), "conteneurs": [[x, y, z, c] for x, y, z, c, _ in r]} for d, f_, nom, niv, r in zones}
     bilan = ["Zones de loot : %d, conteneurs : %d" % (len(pack), sum(n.values()))]
     stock = 0
     for niv in range(1, 7):
         e = min(1.0, parts[niv] * reglages["facteurs"][niv - 1] * reglages["beta"])
-        stock += VALEURS[niv] * (n[niv] - dans_salle[niv]) * e
+        nat = sum(len(r) for d, _, _, k, r in zones if k == niv and d in NATURE and niv in REMPLIS_NATURE)      # nature : plus souvent remplie
+        stock += VALEURS[niv] * ((n[niv] - dans_salle[niv] - nat) * e + nat * REMPLIS_NATURE.get(niv, e))
         bilan.append("  T%d : %5d conteneurs, %4.0f %% remplis à la fois = %5d (ancienne carte : %5d conteneurs, %5d remplis) ; « actifs » du fichier %.3f"
                      % (niv, n[niv] - dans_salle[niv], 100 * e, round((n[niv] - dans_salle[niv]) * e), *ANCIENS[niv], parts[niv]))
     bilan.append("  dans les salles à carte (à part, remplies par leur carte) : %s ; loot disponible à un instant : environ %d 000 hérals (ancienne carte : 377 000)"
@@ -697,6 +708,9 @@ def arrivees(I, terr, radio, froid, reg, ext):
     lo = np.zeros((COTE // 16, COTE // 16), bool)
     for x, y, z, n, p in I.conteneurs():
         i, j = I.i(x, z)
+        if p["ville"] in PETITES and I.lieu(x, z) is None:         # petite scène : pas une zone de loot pour la borne, mais on ne tombe pas dedans (ZonesLoot.conteneurPres, 24/12)
+            ok &= np.hypot(X - x, Z - z) > LOIN_PETITE + 1
+            continue
         lo[i // 16, j // 16] = True
     r = math.ceil(reg["loot"] / 16)
     lo = nd.binary_dilation(lo, np.ones((2 * r + 1, 2 * r + 1)))
@@ -1089,12 +1103,25 @@ def zones_de_construction(I, S, effets, ext):
     if not hasattr(zc, "produire"):
         avis("outils/zones_construction.py n'est pas encore la version de la nouvelle île : masque des bases pas refait")
         return None, []
+    # petites scènes en pleine nature (villes/zz_decouvertes.py) : une base s'installe à MARGE_DECOUVERTE blocs, pas à 25 (cinq cents scènes auraient pris un tiers de la place)
+    if "decouvertes" not in zc.MAISONS:
+        zc.MAISONS.add("decouvertes")
+        calcul = zc.calculer
+
+        def calculer(*a, **k):
+            cercles, polys, nord = calcul(*a, **k)
+            for c in cercles:
+                if c["nom"].startswith("decouvertes_"):
+                    c["rayon"] += MARGE_DECOUVERTE - c["marge"]
+                    c["marge"] = MARGE_DECOUVERTE
+            return cercles, polys, nord
+        zc.calculer = calculer
     emprises = defaultdict(list)
     for p in I.poses:
         l, _, d, _ = p["taille"]
         if l:
             q = I.lieu(p["x"] + l / 2, p["z"] + d / 2)
-            emprises[q["id"] if q else "campagne"].append((p["x"], p["z"], p["x"] + l - 1, p["z"] + d - 1))
+            emprises[q["id"] if q else "decouvertes" if p["ville"] in PETITES else "campagne"].append((p["x"], p["z"], p["x"] + l - 1, p["z"] + d - 1))
     rails = [(q[0], q[2]) for q in I.reseau.get("rail", {}).get("points", [])[::4]]
     dur = np.isin(I.occ, (1, 2)) & np.isin(I.T["mat"], REVETUS)
     dur = nd.distance_transform_edt(~dur) <= zc.ROUTE if dur.any() else dur
@@ -1237,6 +1264,16 @@ def apres_regions(S, monde, poses):
         vus += poses_meubles.meubles_bien_poses(cm, monde, l)
     except Exception as ex:                                 # noqa: BLE001
         vus += ["", "Meubles posés : contrôle impossible (%s)" % ex]
+    try:                                                    # chaînes, câbles, lampes et blocs qui ne tiennent à rien (équipe des routes, 24/12)
+        import accroches
+        vus += accroches.accroches(cm, monde, l, S / "accroches.json")
+    except Exception as ex:                                 # noqa: BLE001
+        vus += ["", "Accroches : contrôle impossible (%s)" % ex]
+    try:                                                    # colonnes d'air ouvertes dans la mer, les lacs et les rivières (24/12) : terrain/eau_sure.py doit les avoir remplies
+        import controle_eau
+        vus += controle_eau.murs_d_eau(cm, monde, l)
+    except Exception as ex:                                 # noqa: BLE001
+        vus += ["", "Murs d'eau : contrôle impossible (%s)" % ex]
     if (S / "points.json").exists():
         vus += controles.points_du_lot(cm, monde, json.loads((S / "points.json").read_text(encoding="utf-8")))
     f = S / "controle.txt"

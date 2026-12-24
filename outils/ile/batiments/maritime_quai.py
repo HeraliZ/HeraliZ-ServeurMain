@@ -33,7 +33,7 @@ def quai_module(v, alea, o):
     for x in (3, 11):
         v.meuble(x, 1, 11, "bitte_amarrage", "south")
     for x in (1, 6, 9):                                                    # pneus de défense
-        v.pose(x, -1, 13, "chain")
+        v.pose(x, -1, 13, "d:cable_pente[facing=north,pente=1x1,suspente=false]")      # noué à l'arête du quai
         v.pose(x, -2, 13, "d:pneu[axis=z]")
         v.pose(x, -3, 13, "d:pneu[axis=z]")
     if o.get("echelle", True):

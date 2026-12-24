@@ -16,7 +16,7 @@ import blocs as B  # noqa: E402
 import plan as PLAN  # noqa: E402
 
 VOIES, POSES = [], []
-ECART, LOIN_DES_LIEUX, LIBRE = 100, 70, 20                             # entre deux scènes ; autour des petits lieux ; autour de tout ce qui est déjà posé
+ECART, LOIN_DES_LIEUX, LIBRE = 62, 45, 18                              # entre deux scènes ; autour des petits lieux ; autour de tout ce qui est déjà posé
 SABLES = (5, 10, 12)                                                 # terrain/matieres.py : sable, sable tassé, galets
 O = 2048
 FLOTTE, FACES = "oak_wood", ("south", "west", "north", "east")       # bois blanchi par la mer ; un quart de tour envoie le sud vers l'ouest

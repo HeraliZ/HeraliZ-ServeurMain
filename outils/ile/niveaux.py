@@ -23,6 +23,12 @@ SEUILS = {(3, 4): 0.95, (2, 4): 0.08, (2, 3): 1.29}                 # (niveau, n
 SURPRISES = {"plage": (0.65, 0.25), "petit": (0.45, 0.15)}           # part des petits lieux avec un gros lot (T3 ou T4), et part de ceux-là... en T4
 SERVICE = re.compile(r"commissariat|gendarm|pompiers|hopital|clinique|pharmacie|infirmerie|garage|atelier|station_service|entrepot|hangar|scierie|usine|supermarche|magasin|"
                      r"armurerie|epicerie|boutique|vetements|librairie|fret|douane|capitainerie|halle|casse|naval|barrage|conteneurs")
+# valeur moyenne voulue d'un conteneur, par lieu (hérals, revente ; salles à carte à part) : « plus les zones sont hautes, plus le loot doit être bon » (propriétaire, 24/12, 18 h 45).
+# Hameaux 12 à 16, puis les villes, le port, Vertigny, le gaz, la prison, et enfin les lieux militaires et secrets. (valeur voulue, plus haut niveau permis dans ces montées)
+VALEURS = {1: 9, 2: 14, 3: 27, 4: 54, 5: 113, 6: 232}
+OBJECTIFS = {"clairval": (17.5, 3), "valmont": (17.5, 3), "marbois": (18.0, 3), "belcourt": (18.5, 4), "tcherno": (18.5, 4), "mirage": (20.0, 4), "port": (23.0, 4), "vertigny": (26.0, 5),
+             "gaz": (33.0, 4), "prison": (38.0, 5), "plateforme": (88.0, 6), "aerodrome": (56.0, 5), "labo": (92.0, 6)}
+PART_HAUTE = {5: 0.34, 6: 0.14}                                     # part de T5 et de T6 au plus dans un lieu relevé ainsi
 NOM = re.compile(r"^([a-z]+)(\d)(_.*)$")
 
 
@@ -112,6 +118,15 @@ def monter(pj, T=None, dire=print):
             else:
                 poids = 1.0 if service else 0.6 if d < 0.4 else 0.3 if d < 0.7 else 0.12
             lot.append((poids, tirage(c[0], c[1], c[2]), c))
+    # petits postes au bord des routes et dans les bois : pas plus d'un T5 sur quatre (ils valaient plus que la prison) ; le reste passe en T4
+    baisse = 0
+    for (genre, nom, x, z), l in petits.items():
+        cinq = sorted((c for c in l if niveau(c[3]) == 5), key=lambda c: tirage(c[0], c[1], c[2], "baisse"))
+        if genre == "petit" and lieu(x, z)[1] is None and not nom.startswith("bunker"):
+            for c in cinq[max(1, round(len(l) * 0.25)):]:
+                if jumeau(c[3], 4, tous):
+                    changer(c, 4)
+                    baisse += 1
     # surprises
     s = Counter()
     for (genre, nom, x, z), l in sorted(petits.items()):
@@ -130,6 +145,29 @@ def monter(pj, T=None, dire=print):
         for w, t, c in lot:
             if niveau(c[3]) == bas and t / w < seuil and (niv == 3 or w >= 0.8) and jumeau(c[3], niv, tous):
                 changer(c, niv)
+    # lieu par lieu : un cran de plus sur les conteneurs tirés au sort (services et centre d'abord) jusqu'à la valeur voulue
+    par = defaultdict(list)
+    for w, t, c in lot:
+        par[lieu(c[0], c[2])[1]["id"]].append((t / w, c))
+    releves = []
+    for id_, (but, haut) in OBJECTIFS.items():
+        l = sorted(par.get(id_, ()), key=lambda q: q[0])
+        if not l:
+            continue
+        v0 = v = sum(VALEURS[niveau(c[3])] for _, c in l) / len(l)
+        parts = Counter(niveau(c[3]) for _, c in l)
+        for tour in range(3):
+            for _, c in l:
+                k = niveau(c[3]) + 1
+                if v >= but or k > haut or (k in PART_HAUTE and parts[k] >= PART_HAUTE[k] * len(l)) or not jumeau(c[3], k, tous):
+                    continue
+                v += (VALEURS[k] - VALEURS[k - 1]) / len(l)
+                parts[k - 1] -= 1
+                parts[k] += 1
+                changer(c, k)
+        releves.append("%s %.0f -> %.0f" % (id_, v0, v))
+    dire("[niveaux] petits postes : %d T5 rendus en T4" % baisse)
+    dire("[niveaux] valeur moyenne d'un conteneur relevée : " + ", ".join(releves))
     dire("[niveaux] %d conteneurs montés ; T2 %d -> %d, T3 %d -> %d, T4 %d -> %d ; surprises : %d T3 et %d T4 dans les petits lieux, %d T3 et %d T4 sur les plages"
          % (len(faits), avant.get(2, 0), n[2], avant.get(3, 0), n[3], avant.get(4, 0), n[4], s["petit", 3], s["petit", 4], s["plage", 3], s["plage", 4]))
     return faits

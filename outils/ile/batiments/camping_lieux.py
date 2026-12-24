@@ -408,7 +408,7 @@ def camping_emplacement(v, alea, o):
             if v.lire(x, 3, 5) < 2 and v.lire(x, 3, 6) < 2:
                 v.pose(x, 3, 6, "d:auvent_toile_%s[facing=south]" % c)
         for x in (3, 8):
-            v.boite(x, 1, 7, x, 2, 7, "iron_bars") if "chaine" == "" else (v.pose(x, 1, 7, "chain[axis=y]"), v.pose(x, 2, 7, "chain[axis=y]"))
+            v.boite(x, 1, 7, x, 2, 7, "d:cable_pente[facing=south,pente=droite,suspente=false]")      # mâts fins de l'auvent
         p(5, 8, "table_pique_nique", "s"), p(9, 8, "barbecue", "o"), p(2, 8, "transat" if g == 4 else "=c:chaise_jardin", "e"), p(8, 10, "velo_abandonne", "s"), p(10, 6, "l:t1_poubelle_metal", "o") if g == 2 else p(10, 6, "l:t2_bidons_lait", "o")
     elif g == 3:                                                      # tente affaissée sur ce qu'elle contenait
         for x in range(2, 8):
@@ -445,6 +445,6 @@ def camping_emplacement(v, alea, o):
         for x in range(4, 8):
             v.pose(x, 3, 7, "d:auvent_toile_bleue[facing=south]") if v.lire(x, 3, 7) < 2 else None
         for x in (4, 7):
-            v.pose(x, 1, 8, "chain[axis=y]"), v.pose(x, 2, 8, "chain[axis=y]")
+            v.boite(x, 1, 8, x, 2, 8, "d:cable_pente[facing=south,pente=droite,suspente=false]")
         p(8, 9, "table_pique_nique", "s"), p(2, 9, "transat", "s"), p(10, 7, "l:t2_glaciere", "o"), p(3, 10, "=c:radio_cassette", "s")
     v.entree(5, 11)

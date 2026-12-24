@@ -336,7 +336,7 @@ def labo(v):
     M(58, 1, 19, "pupitre_commande", "south"); M(60, 1, 19, "ecran_controle", "south") if v.libre(60, 1, 19) else None; K(58, 1, 21, "t6_capsule_echantillons", "north"); M(63, 1, 27, "armoire_electrique_ouverte", "west")
     # vers le dôme crevé : porte étanche fermée, au bout l'eau
     cloison_etanche(v, 66, 22, "x"); v.porte(71, 1, 22, PORTE, "east"); v.pose(65, 3, 22, "d:lampe_urgence") if v.libre(65, 3, 22) else None; M(63, 2, 20, "panneau_danger", "west") if v.libre(63, 2, 20) else None
-    v.pose(68, 1, 23, "d:eau_decor"); v.pose(69, 1, 22, "d:eau_decor"); v.pose(69, 1, 21, "d:eau_decor")
+    v.pose(68, 1, 23, "d:jonchee[taille=petit]"); v.pose(69, 1, 21, "d:jonchee[taille=petit]")          # jamais « eau_decor » au sol : un cube d'eau, un joueur à terre s'y noie (24/12)
     lampes(v, [(44, 6, 18), (44, 6, 26), (59, 6, 17), (59, 6, 24)], "d:neon_plafonnier"); lampes(v, [(51, 6, 22), (68, 3, 22), (52, 3, 29)])
 
 
@@ -508,7 +508,7 @@ def remontee(v):
     M, K = v.meuble, v.conteneur
     cloison_etanche(v, 90, 80, "x", True); v.porte(94, 1, 80, "d:porte_phare", "east"); cloison_etanche(v, 84, 68, "z", True)
     M(82, 1, 84, "rack_bouteilles_plongee", "north"); M(83, 1, 84, "rack_bouteilles_plongee", "north"); M(86, 1, 84, "scaphandre", "north"); K(85, 1, 84, "t4_casier_militaire_ouvert", "north"); K(81, 1, 76, "t3_bouee_sauvetage", "south"); M(87, 1, 77, "banc_eglise", "south") if v.libre(87, 1, 77) and v.libre(86, 1, 77) else None
-    v.pose(92, 1, 79, "d:eau_decor"); v.pose(92, 1, 80, "d:eau_decor"); lampes(v, [(84, 5, 80), (92, 3, 80), (72, 3, 80)])
+    v.pose(92, 1, 79, "d:jonchee[taille=petit]"); lampes(v, [(84, 5, 80), (92, 3, 80), (72, 3, 80)])
 
 
 def dome_creve(v):

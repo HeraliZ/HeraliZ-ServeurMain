@@ -52,7 +52,7 @@ class VraisBlocs:
 # ce qui n'arrête personne : l'air, l'eau, les plantes et les décors sans corps, les rails de mine à plat (12 cm), et la voie du train (collision invisible sous les rails dessinés)
 PASSE = re.compile(r":(air|cave_air|void_air|water|snow|light|vine|rail|rail_mine|rail_mine_virage|ladder|lever|redstone_wire|(?:wall_)?torch|glow_lichen|hanging_roots|cobweb|dead_bush|grass|fern|tall_grass|large_fern|sugar_cane|voie_pleine|"
                    r"dandelion|poppy|cornflower|azure_bluet|oxeye_daisy|allium|lily_of_the_valley|.*(?:_carpet|_leaves|_button|_sign|_banner|pressure_plate|sapling|lierre.*|herbe.*|toile.*|fleur.*|tache.*|jonchee.*|"
-                   r"papiers.*|tapis.*|cables_au_sol.*|flaque.*))$")
+                   r"papiers.*|tapis.*|cables_au_sol.*|flaque.*|passerelle_corde.*|cable_pente.*))$")
 SILHOUETTE = [(1.0, 2.1), (1.6, 2.1), (2.3, 2.1), (3.0, 2.1), (3.7, 2.1), (4.4, 2.1), (4.7, 1.8), (4.95, 1.5)]       # train : (hauteur au-dessus du rail, demi-largeur) du modèle, moins 10 cm
 
 

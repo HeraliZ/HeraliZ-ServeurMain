@@ -25,7 +25,7 @@ GAUCHE = {b: a for a, b in DROITE.items()}
 
 
 # décors que l'on traverse ou sur lesquels on marche sans sauter
-SANS_CORPS = {"bout_poutre", "auvent_toile_rouge", "auvent_toile_bleue", "auvent_toile_safran", "toile_tendue", "guirlande", "lustre_oriental", "mousse_pendante", "cables_pendants", "bouquet_palmier", "fronde_palmier", "fronde_palmier_diagonale", "porte_au_sol", "eau_decor",
+SANS_CORPS = {"passerelle_corde", "passerelle_poteau", "cable_pente", "bout_poutre", "auvent_toile_rouge", "auvent_toile_bleue", "auvent_toile_safran", "toile_tendue", "guirlande", "lustre_oriental", "mousse_pendante", "cables_pendants", "bouquet_palmier", "fronde_palmier", "fronde_palmier_diagonale", "porte_au_sol", "eau_decor",
               "coussin", "coussin_bleu", "coussin_rouge", "palme", "palme_diagonale", "palme_retombante", "palme_seche", "palmier_coeur", "plaque_egout", "grille_egout",
               "faux_plafond", "faux_plafond_casse", "chemin_cables", "neon_plafonnier", "neon_plafonnier_eteint", "cadre_mural", "horloge_murale", "miroir_mural", "porte_serviettes",
               "cuisine_meuble_haut", "cuisine_hotte", "tableau_blanc", "tableau_liege", "ecran_mural", "ecran_mural_casse", "store_venitien", "rideau_gauche", "rideau_droit", "lampe_operation",

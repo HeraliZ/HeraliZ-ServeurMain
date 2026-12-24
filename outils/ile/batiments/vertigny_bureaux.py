@@ -125,8 +125,7 @@ def vertigny_tour_miroir(v, alea, o):
     toit_technique(v, (X0 + 2, Z0 + 1, X1 - 2, 10), toit, BETON, None, objets=("grand_groupe_ventilation", "groupe_ventilation", "antenne_parabolique"), friche=0.5)
     facades(v, (X0, Z0, X1, Z1 - 7), toit + 1, toit + 1, lambda u, n, y, c: "cyan_terracotta" if 1 < u < n - 2 else None)
     v.vide(12, toit + 1, 18, 21, toit + 3, 20)
-    for y in range(toit + 5, toit + 12):
-        v.pose(20, y, 13, "chain")
+    antenne(v, 20, toit + 5, 13, 7)
     lierre(v, "tout", 0.16, y0=1, y1=60, epais=0.35, laisser_vitres=0.25, descend=True)
     for z in range(16, 26):                                          # haut de la vitrine est : les carreaux tiennent
         for y in (4, 5):
@@ -397,7 +396,7 @@ D....
         petit_arbre(v, x, toit + 1, z, h, "dark_oak")
     v.conteneur(38, toit + 1, 13, "t4_caisse_radio", "south"); v.conteneur(35, toit + 1, 13, "t3_mirador_coffre", "south")
     for x in (34, 37):
-        v.boite(x, toit + 1, 18, x, toit + 9, 18, "chain")
+        antenne(v, x, toit + 1, 18, 9)
     # dégâts : plafond de la salle du conseil et angle nord-ouest
     plancher_effondre(v, 13, 24, 20, 28, ys[5], "west", vegetal=0.6)
     trou_toit(v, 13, 13, 3.4, vegetal=0.8, dessus=toit)

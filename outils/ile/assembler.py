@@ -22,6 +22,7 @@ sys.path[:0] = [str(ICI), str(ICI / "terrain"), str(ICI / "routes")]
 import blocs as B  # noqa: E402
 import monde as M  # noqa: E402
 import niveaux  # noqa: E402
+import butin_pieces  # noqa: E402
 import recycleurs  # noqa: E402
 import plan as PLAN  # noqa: E402
 import registre as R  # noqa: E402
@@ -141,6 +142,7 @@ def volume(nom, graine, quarts, opts=None):
         v = R.construire(nom, graine, **{a: b for a, b in (opts or {}).items() if a not in ("y", "recycleur")})
         if (opts or {}).get("recycleur"):
             recycleurs.poser(v)
+        butin_pieces.completer(v, k[:2] + k[3:])                         # une pièce meublée sans rien à fouiller : un de ses meubles s'ouvre
         _VOL[k] = v.tourne(quarts) if quarts % 4 else v
         if len(_VOL) > 60:
             _VOL.pop(next(iter(_VOL)))
@@ -200,6 +202,8 @@ def preparer():
     if ap:
         res = json.loads((ICI / "routes/reseau.json").read_text()) if (ICI / "routes/reseau.json").exists() else {}
         T, extra = ap.appliquer(T, {"general": res, "villes": voies})
+        import eau_sure                                                  # terrain/eau_sure.py : sous un départ de pont, la rive rabotée se remplit de l'eau d'à côté
+        eau_sure.combler(T, etape="après les routes")
     s = surface(T)
     poses, avis = [], []
     for ville, _, l in villes:
@@ -253,6 +257,8 @@ def preparer():
                            "loot": [[int(a), int(b), int(c), n] for a, b, c, n in loot], "notes": {}})
             except Exception as e:  # noqa: BLE001
                 avis.append("%s : amenager : %s: %s" % (ville, type(e).__name__, e))
+    if ap:                                                               # sûreté : plus aucune colonne d'air sous le niveau de l'eau, quel que soit le programme qui a creusé
+        eau_sure.combler(T, etape="tout posé", poses=poses, volume=volume)
     if len(extra):                                                       # le mobilier à fouiller passe après le lierre et les volets : jamais recouvert
         extra = np.asarray(extra, np.int64).reshape(-1, 4)
         q = loot_()[extra[:, 3]]

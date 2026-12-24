@@ -106,7 +106,7 @@ def vertigny_viaduc(v, alea, o):
     for (x, w) in sorted(trou):
         for dx, dw, ax in ((-1, 0, "x"), (1, 0, "x"), (0, -1, "z"), (0, 1, "z")):
             if (x + dx, w + dw) not in trou and abs(w + dw) <= 6 and 0 <= x + dx < L and alea.random() < 0.22 and v.lire(x, -1, zc[x] + w) == 0:
-                v.pose(x, -1, zc[x] + w, "chain[axis=%s]" % ax)
+                fer(v, x, -1, zc[x] + w, ax)
     # dalles tombées dans la rivière : deux pans de béton plantés de biais
     for x, w in ((468 - X_VIADUC, -4), (475 - X_VIADUC, -1)):
         poutre(v, x, -15, zc[x] + w, "east", "1x1", 6, "beton"); poutre(v, x, -15, zc[x] + w - 2, "east", "1x1", 5, "beton")

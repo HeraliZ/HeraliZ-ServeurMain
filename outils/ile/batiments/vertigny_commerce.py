@@ -4,6 +4,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from vertigny_aides import *  # noqa: E402,F401,F403
 from vertigny_aides import _disque  # noqa: E402,F401
+from diagonales import cable  # noqa: E402
 
 PIERRE, METAL = "brown_concrete", "polished_deepslate"
 AX0, AZ0, AX1, AZ1 = (17, 15, 32, 28)                                # le vide de l'atrium
@@ -76,7 +77,7 @@ def vertigny_grand_magasin(v, alea, o):
     v.vide(22, 1, Z1, 27, 4, Z1)
     for x in (21, 28):
         v.boite(x, 1, Z1 + 1, x, 8, Z1 + 1, PIERRE)
-        v.pose(x, 6, Z1 + 3, "chain")
+        cable(v, x, 6, Z1 + 3, "north", "1x1", 2, forcer=True)       # tirant de la marquise, scellé dans l'arche
     for x in range(20, 30):
         for z in range(Z1 + 1, Z1 + 5):
             v.pose(x, 5, z, METAL if x in (20, 29) or z == Z1 + 4 or x in (24, 25) else "glass")

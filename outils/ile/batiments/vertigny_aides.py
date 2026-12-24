@@ -599,36 +599,24 @@ def lampadaire(v, x, y, z, haut=5, face="south", allume=False, casse=False):
         v.pose(x, y + k, z, avec(n, facing=face) if "facing" in B.DEFS[n_]["p"] else n)
 
 
-def corde_raide(v, p, q, fleche=1.5, plancher="spruce_slab", garde=True, trous=0.12, cable="chain"):
-    """Passerelle de survivants : planches sur deux câbles, qui ploie au milieu ; p, q = (x, y où l'on marche, z) des deux bouts (même axe x ou z). Rend les cases du tablier."""
-    lo = abs(q[0] - p[0]) >= abs(q[2] - p[2])
-    n = abs(q[0] - p[0]) if lo else abs(q[2] - p[2])
-    s = 1 if (q[0] - p[0] if lo else q[2] - p[2]) > 0 else -1
-    out = []
-    for i in range(n + 1):
-        t = i / max(1, n)
-        y2 = (p[1] + (q[1] - p[1]) * t - fleche * 4 * t * (1 - t)) * 2
-        y2 = int(round(y2))                                          # hauteur de marche en demi-blocs
-        c = int(round((p[2] if lo else p[0]) + ((q[2] - p[2]) if lo else (q[0] - p[0])) * t))
-        a = (p[0] + s * i) if lo else (p[2] + s * i)
-        yb, typ = (y2 - 1) // 2, "bottom" if (y2 - 1) % 2 == 0 else "top"
-        for w in (0, 1):
-            P = (a, yb, c + w) if lo else (c + w, yb, a)
-            if not v.dedans(*P):
-                continue
-            if 2 < i < n - 2 and w == 1 and v.alea.random() < trous:
-                continue
-            v.pose(*P, avec(plancher, type=typ))
-            for k in (1, 2):
-                if v.dedans(P[0], yb + k, P[2]) and v.lire(P[0], yb + k, P[2]) != 0:
-                    v.pose(P[0], yb + k, P[2], "air")
-            out.append((P[0], yb, P[2], typ))
-        if garde:                                                    # deux câbles porteurs de chaque côté, à hauteur de main
-            for w in (-1, 2):
-                P = (a, yb + 1, c + w) if lo else (c + w, yb + 1, a)
-                if v.dedans(*P) and v.lire(*P) < 2:
-                    v.pose(*P, avec(cable, axis="x" if lo else "z"))
-    return out
+def fer(v, x, y, z, axe="y"):
+    """Fer à béton qui dépasse d'une cassure : une tige droite, tenue par le béton d'où elle sort (dessous, ou à côté : axe x ou z)."""
+    v.pose(x, y, z, "d:cable_pente[facing=%s,pente=%s,suspente=false]" % ("south" if axe == "z" else "east", "droite" if axe == "y" else "plate"))
+
+
+def antenne(v, x, y, z, haut):
+    """Mât d'antenne sur un toit : un tube d'acier, puis un fouet fin en haut."""
+    for k in range(haut):
+        if k < haut - 3:
+            v.pose(x, y + k, z, "d:poutre_pente_acier[bout=%s,facing=east,pente=droite]" % ("deux" if haut == 4 else "bas" if k == 0 else "haut" if k == haut - 4 else "non"))
+        else:
+            fer(v, x, y + k, z)
+
+
+def corde_raide(v, p, q, fleche=1.5, trous=0.12, larg=2):
+    """Passerelle de survivants : planches et cordes qui ploient ensemble, nouées à des poteaux plantés aux deux têtes (passerelle.py) ; p, q = (x, y où l'on marche, z) des deux bouts. Rend les cases du tablier."""
+    from passerelle import tendre
+    return tendre(v, p, q, fleche, larg, trous)
 
 
 def butin(v, l, y=None):

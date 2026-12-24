@@ -139,9 +139,8 @@ def _passerelle(nom, taille, note, defaut):
     def f(v, alea, o):
         o = {**defaut, **o}
         a, b = o["a"], o["b"]
-        c = corde_raide(v, tuple(a), tuple(b), o.get("fleche", 1.2), o.get("planches", "spruce_slab"), True, o.get("trous", 0.08))
         lo = abs(b[0] - a[0]) >= abs(b[2] - a[2])
-        for q, s in ((a, 1), (b, -1)):                               # têtes : deux poteaux, câbles noués ; le mur est ouvert derrière
+        for q, s in ((a, 1), (b, -1)):                               # têtes : le mur est ouvert, le sol de l'immeuble porte les poteaux
             dx, dz = ((1 if b[0] > a[0] else -1) * s, 0) if lo else (0, (1 if b[2] > a[2] else -1) * s)
             for i in range(1, o.get("dedans", 3) + 1):
                 for w in (0, 1):
@@ -149,13 +148,9 @@ def _passerelle(nom, taille, note, defaut):
                     for k in range(3):
                         if v.dedans(x, q[1] + k, z):
                             v.pose(x, q[1] + k, z, "air")
-            for w in (-1, 2):
-                x, z = (q[0], q[2] + w) if lo else (q[0] + w, q[2])
-                for k in range(-1, 2):
-                    if v.dedans(x, q[1] + k, z):
-                        v.pose(x, q[1] + k, z, "spruce_log")
-        for x, y, z, t in c:                                         # la mousse pend au ras des planches : jamais sous une demi-planche haute
-            if t == "bottom" and v.dedans(x, y - 1, z) and v.lire(x, y - 1, z) == 0 and alea.random() < 0.28:
+        c = corde_raide(v, tuple(a), tuple(b), o.get("fleche", 1.2), o.get("trous", 0.08))
+        for x, y, z, niv, _ in c:                                    # la mousse pend au ras des planches : seulement là où elles sont tout en bas de leur case
+            if niv <= 2 and v.dedans(x, y - 1, z) and v.lire(x, y - 1, z) == 0 and alea.random() < 0.45:
                 v.pose(x, y - 1, z, "d:mousse_pendante")
         planque(v, o)
         bouts(v, a, b)
@@ -216,9 +211,36 @@ def vertigny_pont_racines(v, alea, o):
 
 
 # ------------------------------------------------------------------------------------------------ grue couchée
+def couronne(v, x, z, y, zf):
+    """La pièce qui tient la flèche tombée au mât : une cage de 5 x 5 serrée autour de lui, deux bras jusqu'à la membrure de la flèche (z = zf), deux jambes de force dessous. On passe du mât à la flèche."""
+    plat, droit = "d:poutre_pente_jaune[bout=non,facing=%s,pente=plate]", "d:poutre_pente_jaune[bout=non,facing=east,pente=droite]"
+    for i in range(-1, 4):
+        for j in range(-1, 4):
+            if i in (-1, 3) or j in (-1, 3):
+                v.pose(x + i, y, z + j, "d:tole_larmee")
+                v.pose(x + i, y + 4, z + j, plat % ("south" if i in (-1, 3) and j not in (-1, 3) else "east"))
+    for i in (-1, 3):
+        for j in (-1, 3):
+            for k in (1, 2, 3):
+                v.pose(x + i, y + k, z + j, droit)
+        poutre(v, x + i, y, z + 4, "south", "plate", zf - z - 4, "jaune"); poutre(v, x + i, y + 4, z + 4, "south", "plate", zf - z - 4, "jaune")
+    for c in range(z + 4, zf):                                       # tablier entre les deux bras
+        for i in range(3):
+            v.pose(x + i, y, c, "d:tole_larmee_dalle[type=top]")
+            for k in (1, 2, 3):
+                v.pose(x + i, y + k, c, "air")
+    for i in (0, 2):
+        poutre(v, x + i, y - (zf - z - 3), z + 3, "south", "1x1", zf - z - 3, "jaune")
+    for k in (1, 2):                                                 # la face sud du mât est ouverte : on rejoint son échelle
+        v.pose(x + 1, y + k, z + 2, "air")
+        for i in (0, 1, 2):
+            v.pose(x + i, y + k, z + 3, "air")
+
+
 @batiment("vertigny_grue_couchee", "ruine", (96, 40, 22), niveau=4, zones=ZONE, unique=True,
-          note="grue à tour couchée au-dessus de la rivière : du dixième étage du chantier à la tour coupée ; pliée deux fois, on marche dans son treillis, coffre d'outillage au milieu")
+          note="flèche de la grue du chantier, arrachée : sa couronne a glissé le long du mât jusqu'au dixième étage et la tient encore ; pliée deux fois, elle traverse la rivière jusqu'à la tour coupée ; on marche dans son treillis")
 def vertigny_grue_couchee(v, alea, o):
+    mx, mz = o.get("mat", (None, None))                              # coin nord-ouest du mât (3 x 3) de la grue debout, au nord de la flèche
     a, b = o.get("a", [10, 26, 11]), o.get("b", [80, 16, 11])
     n, chute, z = b[0] - a[0], a[1] - b[1], a[2]
     p1 = (n - 2 * chute) // 2                                        # à plat, puis pliée (un bloc pour deux), puis à plat
@@ -228,41 +250,53 @@ def vertigny_grue_couchee(v, alea, o):
         """(case du plancher, dessus en demi-blocs) au rang i"""
         h2 = 2 * a[1] - max(0, min(2 * chute, i - p1))
         return h2
-    cadres = [i for i in range(-5, n + 7) if i % 4 == 0]
+    cadres = [i for i in range(-5, n + 7) if i % 4 == 0 and not p1 - 2 < i < p2 + 1] + [p1 - 1, p2] + [p2 - 1 - j for j in range(3, 2 * chute - 2, 4)]
+
+    def bas(i):
+        """case de la membrure du bas au rang i ; dans la partie pliée, les montants tombent sur une case où elle passe bas : ils la touchent"""
+        return b[1] - 1 + (p2 - i) // 2 if p1 <= i < p2 else (a[1] if i < p1 else b[1]) - 1
+    trouee = {p1 + 5: 1, p1 + 11: -1, p2 - 4: 0}
     for i in range(-5, n + 7):
         x, h2 = a[0] + i, sol(i)
         demi = h2 % 2
         y = h2 // 2 if demi else h2 // 2 - 1                         # case qui porte la tôle
         for w in (-1, 0, 1):
-            v.pose(x, y, z + w, "d:tole_larmee_dalle[type=%s]" % ("bottom" if demi else "top"))
+            if p1 <= i < p2:                                         # partie pliée : la tôle est partie, des planches suivent la pente d'une seule ligne
+                h = 8 * b[1] + 4 * (p2 - 1 - i)
+                y = (h - 1) // 8
+                v.pose(x, y, z + w, "d:passerelle_tablier[facing=west,niveau=%d,pente=4,traverse=%s,trouee=%s]" % ((h - 1) % 8 + 1, str(i % 2 == 0).lower(), str(w == trouee.get(i)).lower()))
+            else:
+                v.pose(x, y, z + w, "d:tole_larmee_dalle[type=%s]" % ("bottom" if demi else "top"))
             for k in range(1, 4):
                 v.pose(x, y + k, z + w, "air")
     plat1, plat2 = (-5, p1), (p2, n + 7)
     for w in (-2, 2):                                                # quatre membrures lisses, montants tous les quatre blocs, croix entre les deux
         for (i0, i1), y in ((plat1, a[1] - 1), (plat2, b[1] - 1)):
             poutre(v, a[0] + i0, y, z + w, "east", "plate", i1 - i0, "jaune"); poutre(v, a[0] + i0, y + 4, z + w, "east", "plate", i1 - i0, "jaune")
-        for dy in (0, 4):
-            poutre(v, a[0] + p2 - 1, b[1] - 1 + dy, z + w, "west", "1x2", 2 * chute, "jaune")
+        for dy in (0, 4):                                            # partie pliée : elle part du milieu de la case, là où finissent les membrures à plat (« plate »)
+            for j in range(2 * chute):
+                v.pose(a[0] + p2 - 1 - j, b[1] - 1 + dy + (j + 1) // 2, z + w, "d:poutre_pente_jaune[bout=non,facing=west,pente=%s]" % ("1x2_bas" if j % 2 else "1x2_haut"))
         for i in cadres:
-            y = (sol(i) + 1) // 2 - 1
+            y = bas(i)
             for k in range(1, 4):
-                v.pose(a[0] + i, y + k, z + w, "d:poutre_pente_jaune[bout=non,facing=east,pente=droite]")
-            if (i + 4 <= p1 or i >= p2) and i + 4 < n + 7 and alea.random() < 0.8:
+                v.pose(a[0] + i, y + k, z + w, "d:poutre_pente_jaune[bout=%s,facing=east,pente=droite]" % {1: "bas", 2: "non", 3: "haut"}[k])
+            passage = mx is not None and w == -2 and a[0] + i < mx + 3 and a[0] + i + 4 > mx
+            if (i + 4 <= p1 or i >= p2) and i % 4 == 0 and i + 4 < n + 7 and alea.random() < 0.8 and not passage:
                 croix(v, a[0] + i + 1, y + 1, z + w, "east", 3, "jaune")
     for i in cadres:                                                 # traverses en haut
-        y = (sol(i) + 1) // 2 + 3
         for w in (-1, 0, 1):
-            v.pose(a[0] + i, y, z + w, "d:poutre_pente_jaune[bout=non,facing=south,pente=plate]")
+            v.pose(a[0] + i, bas(i) + 4, z + w, "d:poutre_pente_jaune[bout=non,facing=south,pente=plate]")
+    if mx is not None:
+        couronne(v, mx, mz, a[1] - 1, z - 2)
     for i in range(-4, n + 6):                                       # mousse et lianes sous le treillis, herbe dans la tôle
-        x, h2 = a[0] + i, sol(i)
-        y = h2 // 2 if h2 % 2 else h2 // 2 - 1
-        for w in (-2, 2):                                            # elle s'accroche aux membrures
-            if alea.random() < 0.24:
+        x, h2, y = a[0] + i, sol(i), bas(i)
+        for w in (-2, 2):                                            # elle s'accroche aux membrures ; dans la pente, seulement où elles passent au ras de la case du dessous
+            if alea.random() < 0.24 and not (p1 <= i < p2 and (p2 - 1 - i) % 2 == 0):
                 for d in range(1, int(alea.integers(2, 5))):
                     if not v.dedans(x, y - d, z + w) or v.lire(x, y - d, z + w) != 0:
                         break
                     v.pose(x, y - d, z + w, "d:mousse_pendante")
-        if h2 % 2 == 0 and alea.random() < 0.10:
+        if not p1 <= i < p2 and alea.random() < 0.10:
             v.pose(x, y + 1, z + (1 if alea.random() < 0.5 else -1), "moss_carpet")
     for i, (nom, dx) in enumerate((("t4_caisse_genie", -6), ("t3_caisse_securite_civile", 5))):
         x, y = a[0] + (p1 if i == 0 else p2) + dx, (a if i == 0 else b)[1]

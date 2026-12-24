@@ -50,11 +50,14 @@ def etangs(T, poses):
         ok = ~np.isin(T["occupe"][s], (1, 2, 4, 5, 9))
         for p in poses:
             ok &= ~((xx >= p["x"] - 1) & (xx <= p["x"] + p["l"]) & (zz >= p["z"] - 1) & (zz <= p["z"] + p["p"]))
+        mouille = T["eau"][s] > T["h"][s]                                         # un lac déjà là : la mare le prolonge à son niveau, elle ne le creuse pas (24/12 : mur d'eau de 3 blocs)
+        voisin = mouille & (r < 1.7)
+        ok &= ~mouille
         bord = ok & (r >= 1) & (r < 1.45)
         dedans = ok & (r < 1)
         if not dedans.any():
             continue
-        y = int(np.percentile(T["h"][s][ok & (r < 1.4)], 12))                    # niveau de l'eau : au ras de la rive la plus basse
+        y = int(T["eau"][s][voisin].max()) if voisin.any() else int(np.percentile(T["h"][s][ok & (r < 1.4)], 12))                    # niveau de l'eau : au ras de la rive la plus basse
         h, n, e, m, o = T["h"][s], T["n"][s], T["eau"][s], T["mat"][s], T["occupe"][s]
         h[dedans] = np.minimum(h[dedans], np.where(r[dedans] < .6, y - 2, y - 1)); n[dedans] = 0; e[dedans] = y; m[dedans] = 9; o[dedans] = 8
         h[bord] = np.where(h[bord] > y + 1, h[bord] - 1, np.maximum(h[bord], y)); n[bord] = np.where(h[bord] == y, 2, n[bord]); m[bord] = 9; o[bord] = 8

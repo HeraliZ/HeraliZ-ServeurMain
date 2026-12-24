@@ -605,31 +605,8 @@ def petit_passerelle(v, alea, o):
         for x in (1, 5):
             v.boite(x, 1, zp, x, 5, zp, "spruce_log"); v.pose(x, 1, z0 if z0 == 0 else z1, "granite_wall")
         v.boite(1, 5, zp, 5, 5, zp, "stripped_spruce_log[axis=x]")
-    manque = set(int(q) for q in alea.choice(np.arange(6, 19), 3, replace=False))
-    cable = {}
-    for z in range(4, 21):
-        t = abs(z - 12) / 8.0
-        c = -2.0 * (1 - t * t)                                              # chaînette
-        y, haut = math.floor(c + .001), (c - math.floor(c + .001)) >= .5
-        y = int(y) + 0
-        for x in (2, 3, 4):
-            if z in manque and x == 3 + (z % 3 - 1):
-                continue
-            v.pose(x, y, z, sl("spruce_slab", "top" if haut else "bottom"))
-        for x in (1, 5):                                                    # câbles porteurs et montants
-            q = cable[z] = max(y + 1, min(5, int(round(y + 1 + (1.2 + 2.2 * t * t)))))
-            v.pose(x, q, z, "chain[axis=z]")
-            for w in range(y + 1, q):
-                if z % 2 == 0:
-                    v.pose(x, w, z, "u:corde[facing=south]")
-            v.pose(x, y, z, sl("spruce_slab", "top" if haut else "bottom")) if z % 4 == 0 else None
-    cable[3], cable[21] = 5, 5
-    for z in range(3, 21):                                                 # le câble ne se coupe jamais : un maillon vertical à chaque marche
-        a, b = cable[z], cable[z + 1]
-        c = z if a > b else z + 1
-        for w in range(min(a, b), max(a, b)):
-            for x in (1, 5):
-                v.pose(x, w, c, "chain[axis=y]") if 4 <= c <= 20 else None
+    from passerelle import tendre                                           # planches, cordes et poteaux d'une seule courbe, tout se tient
+    tendre(v, (2, 1, 4), (2, 1, 20), 2.0, 3, 0.18)
     v.entree(3, 24); v.entree(3, 0, "north", principale=False)
     if chance(v, None, "", .5):
         v.conteneur(4, 1, 1, "t2_sac_randonnee", "south")
