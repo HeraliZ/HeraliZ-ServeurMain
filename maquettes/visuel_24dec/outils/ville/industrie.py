@@ -45,20 +45,25 @@ def banche(g, couleur, planches=4, trous_=False, traits=0, coule=0.6, gr=0.016, 
             e = np.hypot(yy - a * G, xx - b * G)
             img = eclat(img, (1 - 0.55 * lisse(8.5, 6.5, e)) * (1 + 0.16 * np.exp(-((np.hypot(yy - a * G - 2, xx - b * G - 2) - 9) / 2) ** 2)))
     for _ in range(traits):
-        img = graver(img, fissure(r, G, (r.uniform(20, 60), r.uniform(60, 190)), np.pi / 2 + r.uniform(-0.6, 0.6), r.uniform(170, 230), 2.8, 0.7, 2), 0.44)
+        img = graver(img, fissure(r, G, (r.uniform(20, 60), r.uniform(60, 190)), np.pi / 2 + r.uniform(-0.5, 0.5), r.uniform(150, 200), 2.6, 0.28, 1), 0.42)
     return tons(net(reduire(img, N), 0.35), nb)
 
 
-def panneaux(g, couleur, rangs=2, par_rang=1, joint=6, vis=0, traits=0, coule=0.5, gr=0.014, matiere=("Concrete036", 0.5), nb=28, rouille=0.0, haut=7, ecart=0.008, arrondi=3, reflet=0.0):
-    """Grandes plaques (béton, tôle peinte) : joints nets, arêtes fines, vis ou rivets, coulures, un peu de rouille."""
+def panneaux(g, couleur, rangs=2, par_rang=1, joint=4, vis=0, traits=0, coule=0.5, gr=0.014, matiere=("Concrete036", 0.5), nb=28, rouille=0.0, haut=5, ecart=0.008, arrondi=3, reflet=0.0,
+             lisses=False, ombre_joint=0.40):
+    """Grandes plaques (béton, tôle peinte) : joints fins, arêtes usées, vis ou rivets, coulures, un peu de rouille. lisses : pas de joint vertical
+    (les plaques filent d'un bloc à l'autre, comme aujourd'hui)."""
     num, d, u, v, bord = (np.roll(q, (K // 2, K // 2), (0, 1)) for q in appareil(G, rangs, par_rang, 0.0, joint, arrondi, 0.0, 84))
+    if lisses:
+        d = np.minimum(v, 1 - v) * G / rangs - joint / 2
+    d = d - 0.7 * champ(86, G, 9)
     r, c = np.random.default_rng(g), np.random.default_rng(85)
     k = int(num.max()) + 1
     q = np.zeros((G, G, 3)) + oklab(np.array(couleur, float))
     q[..., 0] += ecart * c.normal(0, 1, k)[num]
     q[..., 0] += gr * (0.6 * grain(matiere[0], G, matiere[1], (r.random(), r.random()), rayon=18) + 0.5 * champ(r, G, 4) + 0.8 * champ(r, G, 24) * fenetre(G, 60)) - reflet * (v - 0.5)
     img = eclat(rvb(q), ombre(haut * lisse(0, 7, d), 0.5, 1.0))
-    img = eclat(img, 1 - 0.50 * lisse(1.0, -1.5, d))
+    img = eclat(img, 1 - ombre_joint * lisse(1.0, -1.5, d))
     if vis:
         pw, ph = G / par_rang, G / rangs
         yy, xx = np.mgrid[0:G, 0:G] + 0.5
@@ -68,7 +73,7 @@ def panneaux(g, couleur, rangs=2, par_rang=1, joint=6, vis=0, traits=0, coule=0.
                     for j in range(par_rang):
                         cy, cx = (i + a) * ph + K / 2, (j + bb) * pw + K / 2
                         e = np.hypot((yy - cy + G / 2) % G - G / 2, (xx - cx + G / 2) % G - G / 2)
-                        img = eclat(img, 1 - 0.34 * lisse(6.0, 4.4, e) + 0.42 * lisse(4.2, 2.6, np.hypot((yy - cy + 1.3 + G / 2) % G - G / 2, (xx - cx + 1.3 + G / 2) % G - G / 2)))
+                        img = eclat(img, 1 - 0.16 * lisse(8.5, 6.0, e) + 0.44 * lisse(6.0, 4.0, np.hypot((yy - cy + 1.3 + G / 2) % G - G / 2, (xx - cx + 1.3 + G / 2) % G - G / 2)))
     if coule:
         img = salir(img, coulures(r, G, 4, (60, 140), (5, 13)) * fenetre(G, 20), coule)
     if rouille:
@@ -76,7 +81,7 @@ def panneaux(g, couleur, rangs=2, par_rang=1, joint=6, vis=0, traits=0, coule=0.
         f = f / f.std()
         img = melange(img, rampe(0.8 * champ(r, G, 4), degrade((140, 88, 58), 0.10, 0.012)), lisse(-0.2, 0.3, f - np.quantile(f, 1 - rouille)) * 0.85)
     for _ in range(traits):
-        img = graver(img, fissure(r, G, (r.uniform(20, 60), r.uniform(60, 190)), np.pi / 2 + r.uniform(-0.6, 0.6), 190, 2.6, 0.7, 1), 0.40)
+        img = graver(img, fissure(r, G, (r.uniform(20, 60), r.uniform(60, 190)), np.pi / 2 + r.uniform(-0.5, 0.5), 170, 2.4, 0.28, 1), 0.38)
     return tons(net(reduire(img, N), 0.35), nb)
 
 
@@ -95,7 +100,7 @@ def larmee(g, couleur, force=1.0, usure=0.5, nb=26, rouille=0.0):
             h = np.maximum(h, np.sqrt(np.maximum(1 - (p / 21) ** 2 - (q / 6.5) ** 2, 0)))
     q = np.zeros((G, G, 3)) + oklab(np.array(couleur, float))
     q[..., 0] += 0.012 * (0.7 * champ(r, G, 3) + 0.7 * champ(r, G, 20) * fenetre(G, 50)) + 0.030 * usure * h
-    img = eclat(rvb(q), ombre(7.0 * h, 0.42 * force, 1.4) * (1 - 0.22 * force * lisse(0.0, 0.12, nd.gaussian_filter(h, 4, mode="wrap")) * (h < 0.05)) * (1 + 0.16 * force * lisse(0.3, 0.9, h)))
+    img = eclat(rvb(q), ombre(7.0 * h, 0.42 * force, 1.4) * (1 - 0.22 * force * lisse(0.0, 0.12, nd.gaussian_filter(h, 4, mode="wrap")) * (h < 0.05)) * (1 + 0.24 * force * lisse(0.3, 0.9, h)))
     if rouille:
         f = champ(r, G, 12) + 0.5 * champ(r, G, 4) - 0.8 * h
         f = f / f.std()
@@ -109,12 +114,12 @@ H = "heraliz_decors"
 
 def betons(lot):
     b = (156, 151, 139)
-    lot.bloc("beton_banche", [(5, banche(701, b)), (5, banche(702, b)), (2, banche(703, b, trous_=True)), (2, banche(704, b, traits=1)), (1, banche(705, b, coule=1.2))], espace=H)
+    lot.bloc("beton_banche", [(7, banche(701, b)), (7, banche(702, b)), (3, banche(703, b, trous_=True)), (1, banche(704, b, traits=1)), (1, banche(705, b, coule=1.2))], espace=H)
     k = (139, 131, 114)                                                  # grands panneaux de béton kaki des bâtiments militaires
-    lot.bloc("orange_terracotta", [(4, panneaux(711, k)), (4, panneaux(712, k)), (1, panneaux(713, k, traits=1)), (1, panneaux(714, k, coule=1.1))])
+    lot.bloc("orange_terracotta", [(5, panneaux(711, k, lisses=True)), (5, panneaux(712, k, lisses=True)), (1, panneaux(713, k, lisses=True, traits=1)), (1, panneaux(714, k, coule=1.1))])
     lot.image("minecraft/textures/block/light_gray_concrete", reduire16(enduit(721, (149, 145, 131), 0.026)))
     p = (160, 164, 166)
-    lot.bloc("beton_polaire", [(1, panneaux(731, p, coule=0.3)), (1, panneaux(732, p, coule=0.3))], espace=H)
+    lot.bloc("beton_polaire", [(1, panneaux(731, p, coule=0.3, lisses=True)), (1, panneaux(732, p, coule=0.3, lisses=True))], espace=H)
     lot.image("minecraft/textures/block/polished_deepslate", reduire16(panneaux(741, (104, 102, 97), 1, 1, joint=10, coule=0)))
 
 
@@ -125,18 +130,18 @@ def reduire16(a):
 def toles(lot):
     t, ro = (139, 141, 139), (134, 82, 54)
     o = dict(ondes=4, sens="h", vis=False, ecart=0.085)
-    lot.bloc("pink_wool", [(4, tole(751, t, ro, part=0.008, **o)), (4, tole(752, t, ro, part=0.018, **o)), (1, tole(753, t, ro, part=0.14, coule=1.4, **o))])
+    lot.bloc("pink_wool", [(7, tole(751, t, ro, part=0.004, **o)), (7, tole(752, t, ro, part=0.010, doux=0.6, **o)), (1, tole(753, t, ro, part=0.09, coule=2.2, doux=1.0, plein=0.72, **o))])
     r_ = (156, 94, 58)
     lot.bloc("lime_terracotta", [(1, tole(755, r_, (116, 66, 42), part=0.45, coule=1.2, doux=1.2, delave=0.2, **o)), (1, tole(756, r_, (116, 66, 42), part=0.5, coule=1.2, doux=1.2, delave=0.2, **o))])
     v = (150, 158, 151)                                                  # bardage de tôle peinte, gris-vert
-    lot.bloc("prismarine_bricks", [(3, panneaux(761, v, 4, 1, joint=5, gr=0.010, coule=0.3, reflet=0.05)), (3, panneaux(762, v, 4, 1, joint=5, gr=0.010, coule=0.3, reflet=0.05)),
-                                   (1, panneaux(763, v, 4, 1, joint=5, gr=0.010, coule=0.4, reflet=0.05, rouille=0.07))])
-    lot.bloc("carlingue_grise", [(3, panneaux(771, (132, 137, 138), 2, 2, vis=3, gr=0.009, coule=0.3)), (3, panneaux(772, (132, 137, 138), 2, 2, vis=3, gr=0.009, coule=0.4)),
-                                 (1, panneaux(773, (132, 137, 138), 2, 2, vis=3, gr=0.009, coule=0.6, rouille=0.06))], espace=H)
-    lot.bloc("panneau_polaire_gris", [(1, panneaux(781, (136, 141, 143), 1, 2, vis=4, gr=0.008, coule=0.25)), (1, panneaux(782, (136, 141, 143), 1, 2, vis=4, gr=0.008, coule=0.35))], espace=H)
+    lot.bloc("prismarine_bricks", [(6, panneaux(761, v, 4, 1, gr=0.010, coule=0.3, reflet=0.05, ombre_joint=0.30, haut=4, lisses=True)), (6, panneaux(762, v, 4, 1, gr=0.010, coule=0.3, reflet=0.05, ombre_joint=0.30, haut=4, lisses=True)),
+                                   (1, panneaux(763, v, 4, 1, gr=0.010, coule=0.4, reflet=0.05, rouille=0.04, ombre_joint=0.30, haut=4, lisses=True))])
+    lot.bloc("carlingue_grise", [(6, panneaux(771, (132, 137, 138), 2, 2, joint=3.2, haut=2.4, ombre_joint=0.36, vis=3, gr=0.009, coule=0.3)), (6, panneaux(772, (132, 137, 138), 2, 2, joint=3.2, haut=2.4, ombre_joint=0.36, vis=3, gr=0.009, coule=0.4)),
+                                 (1, panneaux(773, (132, 137, 138), 2, 2, joint=3.2, haut=2.4, ombre_joint=0.36, vis=3, gr=0.009, coule=0.6, rouille=0.04))], espace=H)
+    lot.bloc("panneau_polaire_gris", [(1, panneaux(781, (136, 141, 143), 1, 2, joint=3.2, haut=2.4, ombre_joint=0.36, vis=4, gr=0.008, coule=0.25)), (1, panneaux(782, (136, 141, 143), 1, 2, joint=3.2, haut=2.4, ombre_joint=0.36, vis=4, gr=0.008, coule=0.35))], espace=H)
     lot.image("minecraft/textures/block/sponge", panneaux(785, (110, 109, 104), 2, 1, vis=1, gr=0.009, coule=0.4))
-    lot.bloc("tole_larmee", [(1, larmee(791, (130, 133, 133))), (1, larmee(792, (130, 133, 133), rouille=0.05))], espace=H)
-    lot.bloc("light_blue_wool", [(1, larmee(795, (104, 102, 97), 0.9)), (1, larmee(796, (104, 102, 97), 0.9, rouille=0.06))])
+    lot.bloc("tole_larmee", [(7, larmee(791, (130, 133, 133))), (1, larmee(792, (130, 133, 133), rouille=0.05))], espace=H)
+    lot.bloc("light_blue_wool", [(5, larmee(795, (104, 102, 97), 0.9)), (1, larmee(796, (104, 102, 97), 0.9, rouille=0.06))])
 
 
 def bardages(lot):
@@ -151,7 +156,7 @@ def prison(lot):
     c, v, s = (201, 194, 173), (82, 111, 90), (122, 129, 131)
     lot.bloc("mur_prison", [(5, enduit(811, c, 0.026)), (5, enduit(812, c, 0.026)), (1, enduit(813, c, 0.026, trou=(0.08, 0), couche=(170, 164, 150))), (1, enduit(814, c, 0.026, traits=1))], espace=H)
     lot.bloc("mur_prison_bas", [(5, enduit(821, v, 0.032)), (5, enduit(822, v, 0.032)), (1, enduit(823, v, 0.032, trou=(0.09, 0), couche=(164, 160, 146)))], espace=H)
-    lot.bloc("sol_prison", [(3, panneaux(831, s, 1, 1, joint=5, gr=0.010, coule=0)), (3, panneaux(832, s, 1, 1, joint=5, gr=0.010, coule=0)), (1, panneaux(833, s, 1, 1, joint=5, gr=0.010, coule=0, traits=1))], espace=H)
+    lot.bloc("sol_prison", [(3, panneaux(831, s, 1, 1, joint=3.4, gr=0.010, ombre_joint=0.30, coule=0)), (3, panneaux(832, s, 1, 1, joint=3.4, gr=0.010, ombre_joint=0.30, coule=0)), (1, panneaux(833, s, 1, 1, joint=3.4, gr=0.010, ombre_joint=0.30, coule=0, traits=1))], espace=H)
 
 
 def bandes(lot):

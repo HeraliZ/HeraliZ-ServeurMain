@@ -3,11 +3,11 @@
   "": [
    {
     "model": "minecraft:block/prismarine_bricks",
-    "weight": 3
+    "weight": 6
    },
    {
     "model": "heralisz_utils:block/ville/prismarine_bricks_2",
-    "weight": 3
+    "weight": 6
    },
    {
     "model": "heralisz_utils:block/ville/prismarine_bricks_3"

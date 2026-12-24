@@ -3,7 +3,7 @@
  "textures": {
   "a": "minecraft:block/flowering_azalea_leaves",
   "b": "heralisz_utils:block/leaves/azalee_fleurs_2",
-  "c": "heralisz_utils:block/leaves/azalee_fleurs_3",
-  "haut": "heralisz_utils:block/leaves/azalee_fleurs_3"
+  "c": "minecraft:block/flowering_azalea_leaves",
+  "haut": "minecraft:block/flowering_azalea_leaves"
  }
 }

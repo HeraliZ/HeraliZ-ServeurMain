@@ -2,8 +2,8 @@
  "parent": "heralisz_utils:block/leaves/feuillage_nu",
  "textures": {
   "a": "heralisz_utils:block/leaves/azalee_fleurs_2",
-  "b": "heralisz_utils:block/leaves/azalee_fleurs_3",
-  "c": "minecraft:block/flowering_azalea_leaves",
-  "haut": "minecraft:block/flowering_azalea_leaves"
+  "b": "minecraft:block/flowering_azalea_leaves",
+  "c": "heralisz_utils:block/leaves/azalee_fleurs_2",
+  "haut": "heralisz_utils:block/leaves/azalee_fleurs_2"
  }
 }

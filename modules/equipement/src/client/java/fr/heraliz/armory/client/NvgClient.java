@@ -3,6 +3,7 @@ package fr.heraliz.armory.client;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.systems.RenderSystem;
 import fr.heraliz.armory.HeralizArmory;
+import fr.heraliz.armory.item.PieceItem;
 import fr.heraliz.armory.network.ArmoryNetwork;
 import fr.heraliz.armory.nvg.NightVision;
 import fr.heraliz.armory.registry.ModSounds;
@@ -83,6 +84,11 @@ public final class NvgClient {
         }
 
         @SubscribeEvent
+        public static void shaders(net.minecraftforge.client.event.RegisterShadersEvent event) {
+            VueNocturne.programmes(event);
+        }
+
+        @SubscribeEvent
         public static void overlays(RegisterGuiOverlaysEvent event) {
             event.registerBelowAll("nvg", OVERLAY_RENDER);
         }
@@ -100,6 +106,7 @@ public final class NvgClient {
                 if (mc.player != null && mc.screen == null) ArmoryNetwork.CHANNEL.sendToServer(new ArmoryNetwork.ToggleNvg());
             }
             hums(mc);
+            VueNocturne.tick(mc);
         }
     }
 
@@ -154,13 +161,14 @@ public final class NvgClient {
         }
     }
 
-    /** Filtre a deux tubes, vert phosphore, quand les lunettes sont baissees (vue a la premiere personne). */
+    /** Vue a travers les lunettes (premiere personne) : VueNocturne, une image par casque ; a defaut l'ancien filtre vert. */
     private static final IGuiOverlay OVERLAY_RENDER = (gui, graphics, partialTick, width, height) -> {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || !mc.options.getCameraType().isFirstPerson()) return;
         ItemStack head = mc.player.getItemBySlot(EquipmentSlot.HEAD);
         if (!NightVision.hasNvg(head)) return;
         float p = progress(mc.player, head);
+        if (head.getItem() instanceof PieceItem piece && VueNocturne.INSTANCE.dessiner(graphics, piece.def().set(), p, width, height)) return;
         if (p < 0.9F) return;
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();

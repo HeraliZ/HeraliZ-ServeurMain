@@ -3,11 +3,11 @@
   "": [
    {
     "model": "minecraft:block/pink_wool",
-    "weight": 4
+    "weight": 7
    },
    {
     "model": "heralisz_utils:block/ville/pink_wool_2",
-    "weight": 4
+    "weight": 7
    },
    {
     "model": "heralisz_utils:block/ville/pink_wool_3"

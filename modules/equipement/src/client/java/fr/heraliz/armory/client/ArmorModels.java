@@ -223,12 +223,14 @@ public final class ArmorModels implements ResourceManagerReloadListener {
 
     /**
      * Surfaces libres de la piece ("faces" : partie -> quadrilateres {v: 12 coordonnees, uv: [u, v, w, h] en unites de
-     * texture, n: 12 normales (surface lisse, facultatif), detail, group, glow}) en tableaux de sommets pour MeshArmorModel.
+     * texture, ou les 8 valeurs des quatre coins (24/12 : membres gauches, image du membre droit retournee), n: 12 normales
+     * (surface lisse, facultatif), detail, group, glow}) en tableaux de sommets pour MeshArmorModel. Bras fins (24/12) : la
+     * moitie exterieure du bras est rentree d'un pixel, comme la peau.
      * Cle : partie, ou "partie/groupe" pour une surface d'un groupe mobile (coordonnees relatives a la charniere), prefixee
      * de "!" pour une surface lumineuse (dessinee a part, lunettes baissees). Sans normales fournies : normale de la
      * facette (produit vectoriel des diagonales, vers l'exterieur).
      */
-    private static Map<String, float[]> readFaces(JsonObject json, boolean lod, int tw, int th) {
+    private static Map<String, float[]> readFaces(JsonObject json, boolean slim, boolean lod, int tw, int th) {
         Map<String, float[]> out = new HashMap<>();
         if (json == null || !json.has("faces")) return out;
         JsonObject faces = json.getAsJsonObject("faces");
@@ -250,14 +252,27 @@ public final class ArmorModels implements ResourceManagerReloadListener {
                 }
                 JsonArray v = f.getAsJsonArray("v"), uv = f.getAsJsonArray("uv");
                 float[] q = new float[4 * MeshArmorModel.STRIDE];
-                float u0 = uv.get(0).getAsFloat() / tw, v0 = uv.get(1).getAsFloat() / th;
-                float u1 = (uv.get(0).getAsFloat() + uv.get(2).getAsFloat()) / tw, v1 = (uv.get(1).getAsFloat() + uv.get(3).getAsFloat()) / th;
-                float[][] st = {{u0, v0}, {u1, v0}, {u1, v1}, {u0, v1}};
+                float[][] st;
+                if (uv.size() == 8) {
+                    st = new float[4][2];
+                    for (int k = 0; k < 4; k++) {
+                        st[k][0] = uv.get(2 * k).getAsFloat() / tw;
+                        st[k][1] = uv.get(2 * k + 1).getAsFloat() / th;
+                    }
+                } else {
+                    float u0 = uv.get(0).getAsFloat() / tw, v0 = uv.get(1).getAsFloat() / th;
+                    float u1 = (uv.get(0).getAsFloat() + uv.get(2).getAsFloat()) / tw, v1 = (uv.get(1).getAsFloat() + uv.get(3).getAsFloat()) / th;
+                    st = new float[][]{{u0, v0}, {u1, v0}, {u1, v1}, {u0, v1}};
+                }
+                // bras fins : x va de -3..1 a -2..1 (droit), de -1..3 a -1..2 (gauche)
+                float bras = !slim ? 0.0F : "right_arm".equals(part) ? 1.0F : "left_arm".equals(part) ? -1.0F : 0.0F;
                 float[] fn = faceNormal(v);
                 JsonArray nn = f.has("n") ? f.getAsJsonArray("n") : null;
                 for (int k = 0; k < 4; k++) {
                     int o = k * MeshArmorModel.STRIDE;
-                    q[o] = v.get(3 * k).getAsFloat() - px;
+                    float x = v.get(3 * k).getAsFloat();
+                    if (bras != 0.0F) x += bras * Math.max(0.0F, Math.min(1.0F, (1.0F - bras * x) / 4.0F));
+                    q[o] = x - px;
                     q[o + 1] = v.get(3 * k + 1).getAsFloat() - py;
                     q[o + 2] = v.get(3 * k + 2).getAsFloat() - pz;
                     q[o + 3] = st[k][0];
@@ -462,7 +477,7 @@ public final class ArmorModels implements ResourceManagerReloadListener {
             }
         }
         ModelPart baked = LayerDefinition.create(mesh, tw, th).bakeRoot();
-        HumanoidModel<LivingEntity> model = new MeshArmorModel(baked, readFaces(json, lod, tw, th), bounds, base);
+        HumanoidModel<LivingEntity> model = new MeshArmorModel(baked, readFaces(json, slim, lod, tw, th), bounds, base);
         if (!made.isEmpty()) {
             List<Group> gs = new ArrayList<>();
             for (String[] m : made) {

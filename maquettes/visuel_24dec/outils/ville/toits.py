@@ -38,7 +38,7 @@ def rangees(g, rangs, par_rang, palette, poids, photo, ecart, gr, gigue, saillie
     return tons(net(reduire(img, N), 0.40), nb)
 
 
-def tole(g, peinture, rouille=(150, 84, 48), part=0.10, ondes=4, sens="v", ecart=0.09, photo=("CorrugatedSteel003", 0.6), nb=30, vis=True, delave=0.5, coule=0.5, doux=0.26):
+def tole(g, peinture, rouille=(150, 84, 48), part=0.10, ondes=4, sens="v", ecart=0.09, photo=("CorrugatedSteel003", 0.6), nb=30, vis=True, delave=0.5, coule=0.5, doux=0.26, plein=0.92):
     """Tôle ondulée peinte : ondes nettes (une crête claire, un creux sombre), peinture passée, rouille fine en coulures."""
     r = np.random.default_rng(g)
     y, x = np.mgrid[0:G, 0:G] + 0.5
@@ -56,7 +56,7 @@ def tole(g, peinture, rouille=(150, 84, 48), part=0.10, ondes=4, sens="v", ecart
     f = f / f.std()
     s = np.quantile(f, 1 - part)
     ro = rampe(0.9 * champ(r, G, 4) + 0.5 * champ(r, G, 11), degrade(rouille, 0.13, 0.020))
-    img = melange(img, ro, lisse(-doux, doux, f - s) * 0.92)
+    img = melange(img, ro, lisse(-doux, doux, f - s) * plein)
     img = eclat(img, (1 + ecart * 2.0 * pente) * (0.80 + 0.26 * h))
     if vis:
         for vy in (0.12, 0.62):

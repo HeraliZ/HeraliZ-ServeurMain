@@ -129,7 +129,7 @@ ESPECES = {
     "spruce_leaves": ("epicea", epicea, True, [("cote", 1), ("cote", 2), ("cote", 7), ("dessus", 5)]),
     "oak_leaves": ("chene", chene, True, [("cote", 3), ("cote", 5), ("cote", 9), ("dessus", 7)]),
     "azalea_leaves": ("azalee", azalee, False, [("cote", 4), ("cote", 9), ("cote", 6), ("dessus", 2)]),
-    "flowering_azalea_leaves": ("azalee_fleurs", lambda g, f: azalee(g, f, 6), False, [("cote", 4), ("cote", 7), ("cote", 14)]),
+    "flowering_azalea_leaves": ("azalee_fleurs", lambda g, f: azalee(g, f, 6), False, [("cote", 4), ("cote", 7)]),
     "dark_oak_leaves": ("chene_noir", chene_noir, True, [("cote", 2), ("cote", 8), ("cote", 5)]),
     "jungle_leaves": ("jungle", jungle, True, [("cote", 3), ("cote", 6), ("cote", 9)]),
     "acacia_leaves": ("acacia", acacia, True, [("cote", 3)]),

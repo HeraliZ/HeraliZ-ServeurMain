@@ -29,6 +29,9 @@ public final class PartieClient implements Partie {
     @Override
     public void init(IEventBus busMod) {
         busMod.addListener(PartieClient::hideOldArmorTab);
+        // reglages du joueur (24/12) : interrupteur de la vue nocturne par casque, heraliz_armory-client.toml
+        net.minecraftforge.fml.ModLoadingContext.get().registerConfig(net.minecraftforge.fml.config.ModConfig.Type.CLIENT,
+                ConfigArmurerieClient.SPEC, "heraliz_armory-client.toml");
         // reserve de la bouteille de plongee recue du serveur (HUD)
         ArmoryNetwork.RECEPTION_CLIENT.brancher(m -> DivingClient.sync(m.tank(), m.max()));
         // cible d'essai (03/11) : ecran du choix de l'armure, coups mesures
@@ -47,6 +50,8 @@ public final class PartieClient implements Partie {
         });
         // niveau de detail des ghillies (animations coupees de loin)
         GearCurioItem.DISTANCE_CAMERA = Lod::distSqr;
+        // vision nocturne : les tirs eblouissent un peu les lunettes
+        if (net.minecraftforge.fml.ModList.get().isLoaded("tacz")) TirsNocturnes.brancher();
     }
 
     /** Masque l'ancien onglet ArkaniaZ (repris de HeralisZ Armor) : on le vide, le jeu cache les onglets vides. */

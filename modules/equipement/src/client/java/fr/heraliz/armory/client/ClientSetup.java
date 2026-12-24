@@ -65,5 +65,6 @@ public final class ClientSetup {
     @SubscribeEvent
     public static void onReloadListeners(RegisterClientReloadListenersEvent event) {
         event.registerReloadListener(ArmorModels.INSTANCE);
+        event.registerReloadListener(VueNocturne.INSTANCE);
     }
 }

@@ -2,7 +2,8 @@
  "variants": {
   "": [
    {
-    "model": "heraliz_decors:block/tole_larmee"
+    "model": "heraliz_decors:block/tole_larmee",
+    "weight": 7
    },
    {
     "model": "heralisz_utils:block/ville/tole_larmee_2"

@@ -3,11 +3,11 @@
   "": [
    {
     "model": "heraliz_decors:block/carlingue_grise",
-    "weight": 3
+    "weight": 6
    },
    {
     "model": "heralisz_utils:block/ville/carlingue_grise_2",
-    "weight": 3
+    "weight": 6
    },
    {
     "model": "heralisz_utils:block/ville/carlingue_grise_3"

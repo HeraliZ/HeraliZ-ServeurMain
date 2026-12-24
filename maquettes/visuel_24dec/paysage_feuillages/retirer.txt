@@ -19,4 +19,5 @@ heralisz_utils/models/block/leaves/jungle_2.json
 heralisz_utils/models/block/leaves/jungle_3.json
 heralisz_utils/models/block/leaves/paletuvier_2.json
 heralisz_utils/textures/block/leaves/acacia_2.png
+heralisz_utils/textures/block/leaves/azalee_fleurs_3.png
 heralisz_utils/textures/block/leaves/paletuvier_2.png
