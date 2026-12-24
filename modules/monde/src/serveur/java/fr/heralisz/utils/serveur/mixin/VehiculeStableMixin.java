@@ -74,7 +74,7 @@ public abstract class VehiculeStableMixin implements RouesAuSol.Moteur {
     @Inject(method = "rotAndFallByGravity(Ljava/util/List;[Lorg/joml/Vector3f;Lorg/joml/Vector3f;)V", at = @At("HEAD"), cancellable = true, require = 0)
     private void heralizVehicules$avantBascule(List<VehicleCubeOBB.CubePoint> points, Vector3f[] axes, Vector3f force, CallbackInfo ci) {
         PhysicsEngine moteur = (PhysicsEngine) (Object) this;
-        if (RouesAuSol.porter(moteur, heralizVehicules$roues)) ci.cancel();
+        if (RouesAuSol.porter(moteur, heralizVehicules$roues, points)) ci.cancel();
         else Stabilite.adoucirBascule(moteur);
     }
 }

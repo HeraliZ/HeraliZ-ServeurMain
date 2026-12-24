@@ -81,6 +81,8 @@ import java.util.concurrent.CompletableFuture;
  *     {@code {"tir_cible": "HzBot001", ...}} : tirs réels sur un joueur qui court, touches comptées ({@link TirCible}) ;
  *     {@code {"conduire": "N1", "points": [[x, y, z, gauche, droite], ...], "secondes": 50}} : au volant, suit une ligne avec les vraies touches du
  *     véhicule ; positions, vitesse, hauteur des roues et secousses dans le journal ({@link Conduire}) ;
+ *     {@code {"plein": 100}} puis {@code {"monter": "fourgon", "cote": "gauche"}}, {@code {"descendre": true}} : réservoir, vrai clic droit sur la
+ *     carrosserie, vraie touche pour sortir ; « RÉUSSI » ou « RATÉ » à chaque fois, la partie échoue si une rate ({@link ABord}) ;
  *     {@code {"reseau": [60, 5]}} : ping simulé entre le jeu et le serveur ;</li>
  *     <li>(23/12, bases) {@code {"viser": [x, y, z]}} : regarde ce point du monde ; {@code {"roue": "tenir"}} puis
  *     {@code {"roue": 0}} : la roue du plan ou du marteau (CRac) reste ouverte, puis son n-ième choix (0 = en haut, puis dans le
@@ -112,7 +114,7 @@ final class Script {
     private static String ecranAttendu;
     private static CompletableFuture<Void> rechargement;
     private static List<String> packsDepart;
-    private static boolean tirs, conduite;
+    private static boolean tirs, conduite, gestes;
 
     static void tick(TickEvent.ClientTickEvent e) {
         if (e.phase != TickEvent.Phase.END) return;
@@ -156,6 +158,11 @@ final class Script {
         tirs = false;
         if (conduite && Conduire.actif()) return;   // le joueur est au volant (étape « conduire »)
         conduite = false;
+        if (gestes && ABord.actif()) {   // plein, montée ou sortie du véhicule en cours
+            ABord.tick(mc);
+            return;
+        }
+        gestes = false;
         if (Mesure.active() || Decoupe.active() || Comparer.actif() || Envois.actif()) return;   // étapes « mesurer », « decouper » et « comparer »
         if (Travelling.actif()) return;         // film en cours (étape « travelling »)
         JsonObject o = etapes.get(index++);
@@ -341,6 +348,9 @@ final class Script {
         } else if (o.has("conduire")) {
             conduite = true;
             Conduire.lancer(mc, o, s -> journal(mc, s));
+        } else if (o.has("monter") || o.has("plein") || o.has("descendre")) {
+            gestes = true;
+            ABord.lancer(o, s -> journal(mc, s), (k, action) -> entree(mc, k.getKey(), action));
         } else if (o.has("reseau")) {
             // {"reseau": [60, 5]} : ping simulé et irrégularité (ms), réglés par outils/jeu_essai.py, qui lit cette ligne
             JsonArray a = o.getAsJsonArray("reseau");

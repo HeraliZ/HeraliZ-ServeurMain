@@ -9,6 +9,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Vector3f;
 import org.ywzj.vehicle.entity.vehicle.AbstractVehicle;
 import org.ywzj.vehicle.entity.vehicle.WheeledVehicle;
 import org.ywzj.vehicle.vehicle.PhysicsEngine;
@@ -33,6 +34,8 @@ import java.util.List;
  * par-dessus.
  * <p>À l'arrêt et sans conducteur, le véhicule dort ({@link #dort}) : ni ses 350 lectures de blocs par tick (contacts et eau) ni
  * son paquet aux joueurs qui le voient ; le sol est relu une fois par seconde, et il se réveille dès qu'on le pousse.
+ * <p>En roulant, seuls les points de contact utiles sont regardés (flancs, avant et arrière au-dessus de 1,7 bloc) : le dessous est
+ * l'affaire des roues.
  * <p>Branchements : {@code VehiculeStableMixin}, {@code VehiculeConduiteMixin}, {@code VehiculeContactsMixin}. Réglage
  * {@code roues_au_sol} ({@link VehiculesConfig#ROUES_AU_SOL}) : à false, le moteur d'origine.
  */
@@ -67,9 +70,11 @@ public final class RouesAuSol {
         Etat heralizVehicules$roues();
     }
 
-    /** Boîte d'un véhicule, avec ses points de contact (VehiculeContactsMixin) : aucun point à regarder pendant qu'il dort. */
+    /** Boîte d'un véhicule, avec ses points de contact (VehiculeContactsMixin) : lesquels regarder ce tick. */
     public interface Boite {
-        void heralizVehicules$dormir(boolean dort);
+        int TOUS = 0, PORTE = 1, AUCUN = 2;
+
+        void heralizVehicules$contacts(int lesquels);
     }
 
     /** Ce qu'on retient d'un véhicule d'un tick à l'autre. */
@@ -78,10 +83,16 @@ public final class RouesAuSol {
         public boolean porte;
         /** Ce tick, le véhicule dort : le moteur ne calcule rien. */
         public boolean dort;
+        /** Au dernier calcul, il n'y avait plus rien à bouger : ni hauteur, ni pente. Un véhicule tout juste posé finit de descendre avant de dormir. */
+        private boolean calme;
         private double x, y, z, chute;
         private float lacet;
         private int repos;
         private final double[] h = new double[4], choc = new double[2];
+        /** Colonnes déjà regardées devant le véhicule ce tick, et leur mur (null : rien). */
+        private final long[] colonnes = new long[24];
+        private final AABB[] murs = new AABB[24];
+        private int vues;
     }
 
     /** Place des roues (blocs, depuis le milieu du véhicule) : demi-voie, essieu avant, essieu arrière, demi-longueur lue sous chaque roue. */
@@ -90,7 +101,8 @@ public final class RouesAuSol {
 
     private static final Roues BUGGY = new Roues(0.86, 1.89, -1.85, 0.45);
     private static final Roues MOTO = new Roues(0.0, 0.86, -0.73, 0.35);
-    private static final Roues CAMION = new Roues(1.02, 2.56, -2.50, 0.63);
+    /** Un essieu à l'avant, deux à l'arrière (1,94 et 3,19) : lus au milieu, sur toute leur longueur. */
+    private static final Roues CAMION = new Roues(1.02, 2.50, -2.57, 0.63);
     private static final Roues FOURGON = new Roues(0.94, 1.44, -1.56, 0.45);
 
     private static Roues roues(AbstractVehicle v) {
@@ -121,18 +133,19 @@ public final class RouesAuSol {
     public static boolean dort(WheeledVehicle v) {
         Etat e = ((Moteur) v.physicsEngine).heralizVehicules$roues();
         Vec3 d = v.getDeltaMovement();
-        e.dort = e.porte && v.getDriver() == null && d.x == 0.0 && d.y == 0.0 && d.z == 0.0 && v.getTurnAngle() == 0.0F
+        e.dort = e.porte && e.calme && v.getDriver() == null && d.x == 0.0 && d.y == 0.0 && d.z == 0.0 && v.getTurnAngle() == 0.0F
                 && v.getX() == e.x && v.getY() == e.y && v.getZ() == e.z && v.getYRot() == e.lacet
                 && (v.tickCount + v.getId()) % VEILLE != 0 && actif();
-        if (v.getMainCubeOBB() instanceof Boite b) b.heralizVehicules$dormir(e.dort);
+        if (v.getMainCubeOBB() instanceof Boite b) b.heralizVehicules$contacts(e.dort ? Boite.AUCUN : e.porte && actif() ? Boite.PORTE : Boite.TOUS);
         return e.dort;
     }
 
     /**
      * Pose le véhicule sur ses roues. Vrai : c'est fait (hauteur, inclinaison, vitesse verticale), le moteur ne calcule ni chute ni
-     * bascule ce tick. Faux : ses roues ne le portent pas, le moteur fait son travail.
+     * bascule ce tick. Faux : ses roues ne le portent pas, le moteur fait son travail. {@code contacts} : ceux du moteur ce tick ; sans
+     * aucun, il n'a pas appliqué le frottement des roues, fait ici.
      */
-    public static boolean porter(PhysicsEngine moteur, Etat e) {
+    public static boolean porter(PhysicsEngine moteur, Etat e, List<VehicleCubeOBB.CubePoint> contacts) {
         AbstractVehicle v = moteur.vehicle;
         if (e.dort) return true;
         if (!(v instanceof WheeledVehicle) || !actif() || v.getMainCubeOBB() == null || noye(v)
@@ -141,7 +154,10 @@ public final class RouesAuSol {
         }
         double x = v.getX(), y = v.getY(), z = v.getZ();
         float lacet = v.getYRot();
-        if (e.porte && x == e.x && y == e.y && z == e.z && lacet == e.lacet && ++e.repos < VEILLE) return pose(moteur, v);
+        if (e.porte && e.calme && v.getDriver() != null && x == e.x && y == e.y && z == e.z && lacet == e.lacet && ++e.repos < VEILLE) {
+            if (contacts.isEmpty()) frotter(moteur);
+            return pose(moteur, v);
+        }
         e.repos = 0;
         Roues r = roues(v);
         float tangage = v.getXRot(), roulis = v.getZRot();
@@ -198,12 +214,24 @@ public final class RouesAuSol {
         float t = vers(tangage, Mth.clamp(pente, -PENTE_MAX, PENTE_MAX)), q = vers(roulis, Mth.clamp(devers, -PENTE_MAX, PENTE_MAX));
         if (t != tangage) v.setXRot(t);
         if (q != roulis) v.setZRot(q);
+        e.calme = Math.abs(haut - y) <= 1.0E-4 && t == tangage && q == roulis;
         e.porte = true;
         e.x = x;
         e.y = v.getY();
         e.z = z;
         e.lacet = lacet;
+        if (contacts.isEmpty()) frotter(moteur);
         return pose(moteur, v);
+    }
+
+    /** Frottement des roues, comme {@code decelerationByFriction} du moteur quand le véhicule touche le sol. */
+    private static void frotter(PhysicsEngine moteur) {
+        Vector3f d = moteur.velocity;
+        float vite = (float) Math.sqrt(d.x * d.x + d.z * d.z);
+        if (vite <= 0.0F) return;
+        float k = Math.max(0.0F, vite - moteur.physicsInfo.friction / Math.max(moteur.physicsInfo.mass, 0.001F)) / vite;
+        d.x *= k;
+        d.z *= k;
     }
 
     /** De l'eau à plus d'un bloc au-dessus des roues : le véhicule flotte ou coule, au moteur de jouer. Un gué se passe sur ses roues. */
@@ -220,6 +248,7 @@ public final class RouesAuSol {
 
     private static boolean laisser(Etat e) {
         e.porte = false;
+        e.calme = false;
         e.chute = 0.0;
         return false;
     }
@@ -274,7 +303,7 @@ public final class RouesAuSol {
         if (cube == null) return points;
         double dx = -Mth.sin(v.getYRot() * Mth.DEG_TO_RAD), dz = Mth.cos(v.getYRot() * Mth.DEG_TO_RAD);
         double va = moteur.velocity.x * dx + moteur.velocity.z * dz;
-        if (Math.abs(va) > 1.0E-3 && libre(v, cube, e.choc, va, dx, dz)) {
+        if (Math.abs(va) > 1.0E-3 && libre(v, cube, e, va, dx, dz)) {
             double peut = e.choc[0] - va, cote = e.choc[1];
             moteur.velocity.add((float) (peut * dx + cote * dz), 0.0F, (float) (peut * dz - cote * dx));
         }
@@ -310,13 +339,15 @@ public final class RouesAuSol {
      * les cases traversées seulement (dix à quinze à pleine vitesse). Vrai : {@code choc} = chemin permis, et pas de côté (blocs, vers la
      * gauche). Un seul coin touché (poteau, sac de sable au bord) : le véhicule ralentit et glisse à côté au lieu de s'arrêter net.
      */
-    private static boolean libre(AbstractVehicle v, VehicleCubeOBB c, double[] choc, double va, double dx, double dz) {
+    private static boolean libre(AbstractVehicle v, VehicleCubeOBB c, Etat e, double va, double dx, double dz) {
         double sens = Math.signum(va), bout = va > 0 ? c.z + c.depth : c.z, tout = Math.abs(va);
         double roue = v.getY() - bout * Mth.sin(v.getXRot() * Mth.DEG_TO_RAD);   // hauteur des roues au bout du véhicule
         double haut = Math.min(c.height, 2.0), milieu = tout, droite = tout, gauche = tout;
         bout *= Mth.cos(v.getXRot() * Mth.DEG_TO_RAD);
         Level l = v.level();
         BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
+        double[] choc = e.choc;
+        e.vues = 0;
         for (int i = 0; i < 5; i++) {
             double cote = c.x + c.width * (0.03 + 0.235 * i), reste = tout;
             double ax = v.getX() + dx * bout + dz * cote, az = v.getZ() + dz * bout - dx * cote, rx = dx * sens, rz = dz * sens;
@@ -327,7 +358,7 @@ public final class RouesAuSol {
                 if (bx != px || bz != pz) {
                     px = bx;
                     pz = bz;
-                    AABB o = obstacle(l, m, bx, bz, roue, haut);
+                    AABB o = colonne(e, l, m, bx, bz, roue, haut);
                     if (o != null) {
                         double d = entree(o, ax, az, rx, rz);
                         if (d < reste + MARGE) reste = Math.max(0.0, d - MARGE);
@@ -344,6 +375,19 @@ public final class RouesAuSol {
         choc[0] = sens * (coin ? Math.max(Math.min(droite, gauche), tout * 0.6) : Math.min(milieu, Math.min(droite, gauche)));
         choc[1] = !coin ? 0.0 : gauche < tout ? -GLISSE : GLISSE;
         return true;
+    }
+
+    /** {@link #obstacle}, une seule fois par colonne et par tick : les cinq lignes passent souvent dans les mêmes cases. */
+    @Nullable
+    private static AABB colonne(Etat e, Level l, BlockPos.MutableBlockPos m, int bx, int bz, double roue, double haut) {
+        long cle = (long) bx << 32 ^ bz & 0xffffffffL;
+        for (int i = 0; i < e.vues; i++) if (e.colonnes[i] == cle) return e.murs[i];
+        AABB o = obstacle(l, m, bx, bz, roue, haut);
+        if (e.vues < e.murs.length) {
+            e.colonnes[e.vues] = cle;
+            e.murs[e.vues++] = o;
+        }
+        return o;
     }
 
     /** Distance jusqu'à cette boîte, vue de dessus, depuis (x, z) dans la direction (rx, rz) ; infinie si la ligne la manque ou en sort. */

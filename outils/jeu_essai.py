@@ -613,6 +613,10 @@ def jouer(a):
                 dire("ÉCHEC : script pas fini (client ouvert : %s, serveur vivant : %s)" % (client.poll() is None, serveur.vivant()))
             if code:
                 break
+        rates = [] if code else ratees(lignes + suivi.lignes)
+        if rates:
+            dire("ÉCHEC : %d étape(s) ratée(s)\n  " % len(rates) + "\n  ".join(rates))
+            code = 2
         return code
     finally:
         fermer_client(client)
@@ -625,10 +629,11 @@ def jouer(a):
         memoire_video(jeu)
         if suivi:
             resumer(suivi.lignes)
+            gestes(suivi.lignes)
             conduite(suivi.lignes)
             alterner(suivi.lignes)
             comparer(*((suivi.lignes, lignes) if passe == "avant" else (lignes, suivi.lignes)))
-        if code:
+        if code == 1:
             for nom, n in (("client.log", 120), ("serveur.log", 60)):
                 f = rapport / nom
                 if f.exists():
@@ -656,6 +661,34 @@ def resumer(lignes):
     if s:
         with open(s, "a", encoding="utf-8") as f:
             f.write("### Tirs sur une cible\n\n" + "\n".join(sortie) + "\n")
+
+
+GESTE = re.compile(r"(plein|monter|descendre) (\S+) : (RÉUSSI|RATÉ) : (.*)$")
+
+
+def gestes(lignes):
+    """Étapes « plein », « monter » et « descendre » (ABord.java) : ce que le joueur a fait avec son véhicule."""
+    g = [m.groups() for m in (GESTE.match(l) for l in lignes) if m]
+    if not g:
+        return
+    sortie = ["| geste | véhicule | résultat | détail |", "|---|---|---|---|"] + ["| %s | %s | %s | %s |" % q for q in g]
+    print("\n".join(["===== à bord"] + sortie), flush=True)
+    s = os.environ.get("GITHUB_STEP_SUMMARY")
+    if s:
+        with open(s, "a", encoding="utf-8") as f:
+            f.write("### À bord\n\n" + "\n".join(sortie) + "\n")
+
+
+def ratees(lignes):
+    """Ce qui a raté avec un véhicule (« plein », « monter », « descendre », « conduire ») : la partie est alors comptée en échec."""
+    r = []
+    for l in lignes:
+        g, c = GESTE.match(l), re.match(r"conduite (\S+) BILAN (\{.*\})\s*$", l)
+        if g and g[3] == "RATÉ":
+            r.append(l[:300])
+        elif c and json.loads(c[2])["resultat"].startswith("RATÉ"):
+            r.append("conduite %s : %s" % (c[1], json.loads(c[2])["resultat"][:300]))
+    return r
 
 
 def conduite(lignes):

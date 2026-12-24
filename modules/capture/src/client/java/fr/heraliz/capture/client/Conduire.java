@@ -66,7 +66,7 @@ final class Conduire {
     private final boolean dedans;
     private final double[][] photosLigne;
     private int recule;
-    private double recul;
+    private double recul, essence, reste;
     // à chaque image : la voiture et la caméra tremblent-elles ?
     private double ix, iy, iz, camera, tremble, trembleMax, cameraMax;
     private int vues, reculs;
@@ -189,12 +189,21 @@ final class Conduire {
             finir();
             return;
         }
+        if (t == 0) {
+            essence = ABord.essence(voiture);
+            if (essence <= 0 || voiture.getDriver() != mc.player) {
+                rate = essence <= 0 ? "réservoir vide (étape « plein » à jouer avant de monter)" : "le joueur est à bord mais pas au volant";
+                finir();
+                return;
+            }
+        }
         double x = e.getX(), y = e.getY(), z = e.getZ();
         if (t++ == 0) {
             x0 = x;
             y0 = y;
             z0 = z;
         }
+        reste = ABord.essence(voiture);
         double pas = Math.hypot(x - x0, z - z0), monte = y - y0;
         v += (pas - v) * 0.5;
         chemin += pas;
@@ -358,16 +367,22 @@ final class Conduire {
         sSaut = 0;
     }
 
-    /** Ce qu'il y a devant la voiture, pour comprendre un arrêt. */
+    /**
+     * Pour comprendre un arrêt : les blocs de devant qui dépassent la pente de la voiture de plus d'une demi-roue. Ce n'est que ce que voit le
+     * jeu du joueur, pas ce qui a arrêté le moteur.
+     */
     private static String autour(ClientLevel l, Entity e) {
         Set<String> vus = new LinkedHashSet<>();
         double c = Math.cos(Math.toRadians(e.getYRot())), s = Math.sin(Math.toRadians(e.getYRot()));
+        double pente = -Math.tan(Math.toRadians(e.getXRot()));
         for (double a = 1; a < 6 && vus.size() < 8; a += 0.5) for (double g = -1.2; g <= 1.2; g += 0.6) for (int h = 0; h < 3; h++) {
-            BlockPos p = BlockPos.containing(e.getX() - s * a + c * g, e.getY() + h + 0.6, e.getZ() + c * a + s * g);
+            double roues = e.getY() + pente * a;
+            BlockPos p = BlockPos.containing(e.getX() - s * a + c * g, roues + h, e.getZ() + c * a + s * g);
             BlockState q = l.getBlockState(p);
-            if (!q.isAir() && !q.getCollisionShape(l, p).isEmpty()) vus.add(ForgeRegistries.BLOCKS.getKey(q.getBlock()) + " en " + p.toShortString());
+            VoxelShape f = q.isAir() ? null : q.getCollisionShape(l, p);
+            if (f != null && !f.isEmpty() && p.getY() + f.max(Direction.Axis.Y) > roues + 0.55 && p.getY() + f.min(Direction.Axis.Y) < roues + 2) vus.add(ForgeRegistries.BLOCKS.getKey(q.getBlock()) + " en " + p.toShortString());
         }
-        return vus.isEmpty() ? "" : " ; devant : " + String.join(", ", vus);
+        return vus.isEmpty() ? " ; aucun bloc plus haut que les roues devant elle" : " ; blocs plus hauts que les roues devant elle : " + String.join(", ", vus);
     }
 
     private void finir() {
@@ -399,6 +414,8 @@ final class Conduire {
         b.addProperty("images_en_arriere", reculs);
         nombre(b, "camera", cameraMax);
         nombre(b, "images", vues / Math.max(1.0, (t - DEPART) / 20.0));
+        nombre(b, "essence", essence);
+        nombre(b, "essence_fin", reste);
         if (arriere > 0) nombre(b, "recul", recul);
         journal.accept("conduite " + nom + " BILAN " + b);
         enCours = null;
