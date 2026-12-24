@@ -20,7 +20,7 @@ on:
       release_tag:
         description: "Source « release » : tag de la Release qui contient l'archive .zip de la carte"
         type: string
-        default: "carte-loot"
+        default: "carte-ile"
       executer:
         description: "VRAIE exécution (sinon essai à blanc : rien n'est changé). Il faut AUSSI taper la phrase ci-dessous."
         type: boolean
@@ -43,9 +43,13 @@ on:
         type: boolean
         default: true
       commandes_apres:
-        description: "Commandes de console envoyées après le redémarrage, séparées par ; (bordure de la nouvelle carte, train, points de quête de l'ancienne carte effacés...)"
+        description: "Commandes de console en plus du lot ci-dessous, envoyées avant lui après le redémarrage, séparées par ; (vide : aucune)"
         type: string
-        default: "worldborder center 0 0;worldborder set 4500;train reseau reseau_v3;train actif true;quete points vider_carte confirmer"
+        default: ""
+      lot_apres:
+        description: "Lot de commandes de la nouvelle carte, envoyé en dernier : serveur/commandes/<lot>.txt, écrit par outils/ile/jeu.py (bordure, train, drapeaux, extractions, arrivées, salles à carte...). Vide : aucun"
+        type: string
+        default: "ile_24dec"
       wipe_tout:
         description: "Après le redémarrage : /wipe tout (clans, hérals, inventaires, quêtes de TOUS les joueurs), codes lus au journal du serveur"
         type: boolean
@@ -114,6 +118,7 @@ jobs:
           SAUVEGARDE: ${{ inputs.sauvegarde_ptero }}
           VILLES: ${{ inputs.villes_du_depot }}
           APRES: ${{ inputs.commandes_apres }}
+          LOT: ${{ inputs.lot_apres }}
           WIPE: ${{ inputs.wipe_tout }}
           GH_TOKEN: ${{ github.token }}
         run: python outils/carte_loot.py

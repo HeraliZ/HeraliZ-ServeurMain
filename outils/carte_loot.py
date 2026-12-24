@@ -10,7 +10,11 @@ Vraie exécution seulement si la case « executer » est cochée ET que la phras
  3. bascule par renommages SFTP seulement (rien n'est supprimé) : region/, entities/, poi/ de l'ancienne carte, les packs
     de données remplacés et les fichiers de data/ liés à l'ancienne carte vont dans <monde>/ancienne_carte_<date>/ ; ceux
     de la nouvelle carte prennent leur place. Un échec remet tout comme avant ;
- 4. redémarrage dans tous les cas, résumé (ce qui a été fait, ce qu'il reste à refaire en jeu).
+ 4. redémarrage dans tous les cas, remise à zéro si elle est demandée, puis le lot de commandes de la nouvelle carte (24/12,
+    case « lot_apres » : serveur/commandes/<lot>.txt : drapeaux, extractions, arrivées, salles à carte…), et un résumé (ce qui
+    a été fait, ce qu'il reste à refaire en jeu).
+Avant tout (24/12) : les réglages du dépôt faits pour cette carte (dossier depot/ de l'archive, écrit par outils/ile/jeu.py)
+doivent être ceux du dépôt, sinon la vraie exécution s'arrête : un masque de bases, des territoires ou un lot d'une autre carte.
 Jamais touchés : level.dat, uid.dat, dimensions/ (spawn, tutoriel, arènes...), playerdata/, serverconfig/ et les autres
 fichiers de data/ (point de réveil du spawn, planques, casino, Purge...).
 
@@ -54,8 +58,20 @@ DATA_ANCIENNE_CARTE = [
     # 19/11 : repères des recycleurs de la carte M (retrouvés tout seuls sur la nouvelle carte : recherche automatique)
     "heraliz_carte_recycleurs.dat",
 ]
-# fichier de data/ que la nouvelle carte peut apporter (zones à effets dessinées pour elle)
-DATA_DE_LA_CARTE = ["heraliz_zones.json"]
+# 24/12 (nouvelle île), encore dans data/ : véhicules apparus tout seuls (leurs places comptent dans le maximum), conteneurs
+# posés par un événement en cours (retirés plus tard à leur ancienne place), couches de sol rendues pleines sous un objet posé
+DATA_ANCIENNE_CARTE += ["heraliz_vehicules_apparus.dat", "heraliz_loot_conteneurs_evenements.dat"] + \
+    ["heraliz_socles.dat"] * ("heraliz_socles.dat" not in DATA_ANCIENNE_CARTE)
+# 24/12 : à côté de data/ dans le monde : corrections posées sur l'ancienne carte (« /carte corrections annuler », ou la reprise
+# d'une correction coupée par un arrêt, écrirait ses blocs sur la nouvelle)
+MONDE_ANCIENNE_CARTE = ["heraliz_carte"]
+# 24/12 : hors du monde, avec des places de l'ancienne carte : zones de zombies et lieux d'événements posés par le staff,
+# contenu des recycleurs de la carte (rangé par coordonnées). Mis de côté dans ancienne_carte_<date>/racine/.
+RACINE_ANCIENNE_CARTE = ["/heraliz_zombies/zones.json", "/heraliz_evenements/lieux.json", "/heraliz_quetes/recycleurs"]
+# 24/12 : peuvent aussi parler du spawn ou de tout le monde (drapeaux __global__ de WorldGuard) : jamais touchés, signalés
+A_RELIRE = ["/plugins/WorldGuard/worlds/%s/regions.yml", "/heraliz_grades/zones_vip.json", "/heraliz_grades/warps.json"]
+# fichiers de data/ que la nouvelle carte peut apporter (zones à effets dessinées pour elle ; sa voie et ses trains)
+DATA_DE_LA_CARTE = ["heraliz_zones.json", "heralisz_train.dat"]
 # fichiers de data/ indispensables : leur absence est signalée (jamais touchés)
 DATA_INDISPENSABLES = ["heraliz_cinematique.dat"]
 SPAWN = "dimensions/heralisz/spawn"
@@ -161,6 +177,17 @@ def taille_mo(chemin):
         return int(out.split()[0]) if ok else None
     except (IndexError, ValueError):
         return None
+
+
+def tailles(dossier):
+    """{nom: octets} des fichiers de régions d'un dossier du Ptero ({} si la liste est illisible)."""
+    ok, out = lftp("cls -1 -s --block-size=1 " + q(dossier.rstrip("/") + "/") + ";", 300)
+    r = {}
+    for l in out.splitlines() if ok else []:
+        m = re.match(r"\s*(\d+)\s+(?:.*/)?(r\.-?\d+\.-?\d+\.mca)[*@]?$", l)
+        if m:
+            r[m[2]] = int(m[1])
+    return r
 
 
 def regions(dossier):
@@ -336,6 +363,25 @@ def decrire_source(src):
     return d
 
 
+def controler_depot(racine):
+    """Fichiers de depot/ de la nouvelle carte, et ceux qui ne sont pas (ou pas pareils) dans le dépôt : réglages d'une autre carte."""
+    d = Path(racine) / "depot"
+    if not d.is_dir():
+        return None
+
+    def texte(f):
+        return f.read_bytes().replace(b"\r\n", b"\n")
+    l = sorted(f.relative_to(d).as_posix() for f in d.rglob("*") if f.is_file())
+    return l, [f for f in l if not Path(f).is_file() or texte(Path(f)) != texte(d / f)]
+
+
+def lire_le_lot(nom):
+    """(commandes du lot, lecteur de leurs réponses) : mêmes contrôles que le workflow « Commandes du serveur » ; s'arrête si le lot est refusé."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import commandes_serveur
+    return commandes_serveur.lire_lot(nom)[1], commandes_serveur.reponses
+
+
 def fmt(r):
     if not r:
         return "absent"
@@ -410,6 +456,18 @@ def main():
         arreter("la nouvelle carte n'a pas de fichiers de régions (region/r.X.Z.mca).")
     for n in REMPLACES:
         dire("- `%s/` : %s" % (n, fmt(nouvelle[n])))
+    pas_a_jour = []
+    if local is not None:
+        coupees = [x.name for x in (local / "region").iterdir() if MCA.match(x.name) and (x.stat().st_size < 8192 or x.stat().st_size % 4096)]
+        if coupees:
+            arreter("fichiers de régions coupés dans l'archive : " + ", ".join(coupees[:10]))
+        cd = controler_depot(local)
+        if cd is None:
+            dire("- réglages du dépôt faits pour cette carte (depot/) : pas dans l'archive, **rien à comparer**")
+        else:
+            pas_a_jour = cd[1]
+            dire("- réglages du dépôt faits pour cette carte : %d fichiers, %s" % (len(cd[0]), "tous à jour dans le dépôt" if not pas_a_jour else
+                 "**pas à jour dans le dépôt** : " + ", ".join("`%s`" % f for f in pas_a_jour)))
     dire("- packs de données : " + (", ".join("`%s`" % p for p in nouvelle["datapacks"]) or "aucun"))
     dire("- fichiers de data/ repris : " + (", ".join("`%s`" % p for p in nouvelle["data"]) or "aucun"))
     if nouvelle["ignores"]:
@@ -433,6 +491,12 @@ def main():
     a_cote = [n for n in DATA_ANCIENNE_CARTE if n in data_monde and not data_monde[n]]
     for n in a_cote:
         deplacements.append((W + "/data/" + n, garde + "/data/" + n))
+    for n in MONDE_ANCIENNE_CARTE:
+        if n in racine_monde:
+            deplacements.append((W + "/" + n, garde + "/" + n))
+    racine = [p for p in RACINE_ANCIENNE_CARTE if existe(p)]
+    for p in racine:
+        deplacements.append((p, garde + "/racine" + p))
     villes = ENV.get("VILLES", "true").lower() == "true"
     nouvelles_villes = []
     if villes:
@@ -462,6 +526,8 @@ def main():
         if p in packs_monde:
             dire("- pack de données `datapacks/%s` (remplacé par celui de la nouvelle carte)" % p)
     dire("- data/ : " + (", ".join("`%s`" % n for n in a_cote) or "aucun fichier lié à l'ancienne carte"))
+    if racine or any(n in racine_monde for n in MONDE_ANCIENNE_CARTE):
+        dire("- hors de data/ : " + ", ".join("`%s`" % p for p in [W + "/" + n for n in MONDE_ANCIENNE_CARTE if n in racine_monde] + racine))
     if villes:
         dire("- villes des territoires du Ptero (`%s`) : %s" % (VILLES_PTERO, "mises de côté" if existe(VILLES_PTERO)
                                                              else "absentes (rien à garder)"))
@@ -479,8 +545,20 @@ def main():
     wipe = ENV.get("WIPE", "false").lower() == "true"
     if wipe:
         dire("- puis **`/wipe tout`** (clans, hérals, inventaires, quêtes de tous les joueurs ; codes lus au journal)")
+    else:
+        dire("- pas de `/wipe tout` : **les joueurs déconnectés sur l'ancienne carte se réveilleront aux mêmes coordonnées** de la nouvelle")
+    lot_nom, lot, reponses = ENV.get("LOT", "").strip(), [], None
+    if lot_nom:
+        lot, reponses = lire_le_lot(lot_nom)
+        dire("- puis le lot de commandes `serveur/commandes/%s.txt` : %d commandes" % (lot_nom, len(lot)))
+    else:
+        dire("- **aucun lot de commandes** (case « lot_apres ») : drapeaux, extractions, arrivées et salles à carte seraient à faire à la main")
     dire("### Ce qui est gardé tel quel")
-    garder_racine = sorted(n + ("/" if est else "") for n, est in racine_monde.items() if n not in REMPLACES)
+    a_relire = [p for p in (x % monde if "%s" in x else x for x in A_RELIRE) if existe(p)]
+    if a_relire:
+        dire("- **à relire à la main** (places de l'ancienne carte possibles, mais aussi réglages du spawn ou de tout le monde) : "
+             + ", ".join("`%s`" % p for p in a_relire))
+    garder_racine = sorted(n + ("/" if est else "") for n, est in racine_monde.items() if n not in REMPLACES + MONDE_ANCIENNE_CARTE)
     dire("- racine du monde : " + ", ".join("`%s`" % n for n in garder_racine))
     dims = lister(W + "/dimensions")
     mondes = []
@@ -511,6 +589,19 @@ def main():
         limite, nb = None, None
         dire("- sauvegardes du Ptero : illisibles (%s)" % type(e).__name__)
 
+    # 24/12 : place sur le disque du Ptero (la nouvelle carte s'ajoute à l'ancienne, qui est gardée)
+    trop_plein = False
+    try:
+        limite_mo = api("GET", "")["attributes"]["limits"]["disk"]
+        pris_mo = api("GET", "/resources")["attributes"]["resources"]["disk_bytes"] / 1e6
+        besoin = (nouvelle["region"][1] or 0) if local is not None else 0
+        if limite_mo:
+            trop_plein = pris_mo + besoin * 1.1 > limite_mo
+            dire("- disque du Ptero : %d Mo pris sur %d%s%s" % (pris_mo, limite_mo, " ; la nouvelle carte en demande %d" % besoin if besoin else "",
+                 " ; **pas assez de place : la vraie exécution s'arrêterait** (supprimer une ancienne carte)" if trop_plein else ""))
+    except Exception as e:
+        dire("- place sur le disque du Ptero : illisible (%s)" % type(e).__name__)
+
     if not executer:
         dire()
         dire("**Essai à blanc : rien n'a été changé.** Pour le faire vraiment : « Run workflow » depuis main, cocher "
@@ -520,6 +611,11 @@ def main():
     ecrire_resume()
 
     # ================================================================= VRAIE EXÉCUTION
+    if pas_a_jour:
+        arreter("le dépôt n'a pas les réglages de cette carte (%s) : copier le dossier depot/ de l'archive dans le dépôt, l'envoyer sur main, "
+                "attendre la mise en ligne, puis relancer." % ", ".join(pas_a_jour[:6]))
+    if trop_plein:
+        arreter("pas assez de place sur le disque du Ptero.")
     if sauvegarde and limite is not None and nb >= limite:
         arreter("plus de place pour une sauvegarde du Ptero (%d / %d)." % (nb, limite))
     if local is not None:
@@ -529,7 +625,14 @@ def main():
         if not ok or recu[0] != nouvelle["region"][0]:
             arreter("envoi incomplet (%d fichiers de régions reçus sur %d) : le dossier `%s` peut être supprimé "
                     "depuis le panel." % (recu[0], nouvelle["region"][0], src), rien=False)
-        dire("- carte envoyée dans `%s` (%s)" % (src, fmt(recu)))
+        # 24/12 : la taille de chaque région est comparée (un envoi coupé laisse le bon nombre de fichiers)
+        ici = {x.name: x.stat().st_size for x in (local / "region").iterdir() if MCA.match(x.name)}
+        labas = tailles(src + "/region")
+        faux = sorted(n for n, t in ici.items() if labas.get(n) != t) if labas else []
+        if faux:
+            arreter("envoi abîmé : %d fichier(s) n'ont pas la bonne taille sur le Ptero (%s). Le dossier `%s` peut être supprimé depuis le panel."
+                    % (len(faux), ", ".join(faux[:8]), src), rien=False)
+        dire("- carte envoyée dans `%s` (%s%s)" % (src, fmt(recu), ", chaque fichier a sa taille" if labas else ", tailles illisibles"))
         ecrire_resume()
 
     # 1. arrêt propre
@@ -638,9 +741,13 @@ def main():
     dire("- état du serveur après le démarrage : " + e)
     if villes:
         dire("- villes des territoires de la nouvelle carte en place (%d)" % len(nouvelles_villes))
+    if e == "running" and (apres or wipe or lot):
+        # 24/12 : la console n'écoute qu'après « Done » (avant : 20 s d'attente, trop court avec une carte neuve)
+        pret, _ = attendre_journal(r"Done \([^)]*\)! For help", 0, 900)
+        dire("- serveur prêt (« Done » vu au journal)" if pret else "- **« Done » pas vu au journal en 15 minutes** : commandes envoyées quand même")
+        time.sleep(5)
     if apres:
         if e == "running":
-            time.sleep(20)   # les mods finissent leur démarrage
             for c in apres:
                 console(c)
                 time.sleep(2)
@@ -651,22 +758,40 @@ def main():
                  + " ; ".join("`/%s`" % c for c in apres))
     if wipe:
         if e == "running":
-            if not apres:
-                time.sleep(20)   # les mods finissent leur démarrage
             wipe_tout()
         else:
             dire("- **wipe pas lancé** (serveur pas « running ») : taper `/wipe tout` en jeu ou dans la console")
+    if lot:                                    # 24/12 : après la remise à zéro, qui efface aussi des réglages de clans
+        if e == "running":
+            depuis = len(journal())
+            for c in lot:
+                console(c)
+                time.sleep(0.6)
+            time.sleep(8)
+            texte = journal()
+            l = reponses(texte[depuis:] if len(texte) >= depuis else texte, len(lot))
+            faux = [x for x in l if re.search(r"Unknown or incomplete command|Incorrect argument|<--\[HERE\]|Impossible|refus|Aucune porte|trop grande|not loaded", x)]
+            dire("- lot `%s` envoyé : %d commandes%s" % (lot_nom, len(lot), " ; **%d réponse(s) à regarder** :" % len(faux) if faux else ", aucune erreur vue au journal"))
+            for x in faux[:30]:
+                dire("    " + x)
+        else:
+            dire("- **lot `%s` pas envoyé** (serveur pas « running ») : l'envoyer avec le workflow « Commandes du serveur »" % lot_nom)
     dire("- ancienne carte gardée telle quelle dans `%s` (à supprimer depuis le panel quand tout va bien ; pour revenir "
          "en arrière : serveur arrêté, remettre ses dossiers et fichiers à leur place)" % garde)
     if source == "dossier_ptero":
         dire("- ce qui reste dans `%s` (ignoré) peut être supprimé depuis le panel" % src)
     dire("- gardés sans changement : spawn et autres mondes (dimensions/), level.dat, playerdata/, serverconfig/, "
          "point de réveil du spawn et autres données (data/)")
-    dire("- **à refaire en jeu** (docs/NOUVELLE_CARTE.md §5 à §7) : bordure (`/worldborder`), zones à effets, points "
-         "de la borne de départ (`/depart`), extractions (`/extraction create`, 12 au moins), lieux de la carte M, "
-         "salles à carte, points des coffres T7, points de quête de la carte, lieux des événements, territoires "
-         "(`config/heralisz_clans/zones.json`), masque de construction, fond de la carte M (nouveau jar joueur), "
-         "voie du train ; puis les vérifications du §7")
+    if lot:
+        dire("- **à vérifier en jeu** (docs/NOUVELLE_CARTE.md §7) ; faits par le lot : bordure, train, drapeaux, lieux de la carte M, extractions, "
+             "arrivées, salles à carte, portes des bunkers, points T7, zones de zombies. Restent : lieux des événements (`/event point`), fond de "
+             "la carte M (nouveau jar joueur), et les fichiers à relire ci-dessus")
+    else:
+        dire("- **à refaire en jeu** (docs/NOUVELLE_CARTE.md §5 à §7) : bordure (`/worldborder`), zones à effets, points "
+             "de la borne de départ (`/depart`), extractions (`/extraction create`, 12 au moins), lieux de la carte M, "
+             "salles à carte, points des coffres T7, points de quête de la carte, lieux des événements, territoires "
+             "(`config/heralisz_clans/zones.json`), masque de construction, fond de la carte M (nouveau jar joueur), "
+             "voie du train ; puis les vérifications du §7")
     ecrire_resume()
     if e != "running":
         print("::warning::Serveur pas encore « running » (état : %s) : voir la console du panel." % e, flush=True)
