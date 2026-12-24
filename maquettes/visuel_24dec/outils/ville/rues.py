@@ -191,7 +191,17 @@ def marquages(lot):
     lot.bloc("marquage_jaune", [(1, peinture(55, j)), (1, peinture(56, j, 1.2))], tours=True, espace=H)
 
 
+def rustines(lot):
+    """Petits carrés posés dans les rues : laine gris clair (rustine de béton) et mousse (16 points, comme aujourd'hui)."""
+    lot.bloc("light_gray_wool", [(1, chape(61, (147, 144, 136), "Concrete036", 0.5, 0.075)), (1, chape(62, (147, 144, 136), "Concrete036", 0.5, 0.075, traits=1))], tours=True)
+    r = np.random.default_rng(63)
+    v = 1.1 * champ(r, G, 8) + 0.35 * champ(r, G, 15)
+    img = eclat(rampe(v, degrade((99, 113, 60), 0.085, 0.012)), ombre(2.4 * champ(r, G, 8), 0.6, 1.0))
+    lot.image("minecraft/textures/block/moss_block", tons(net(reduire(img, 16), 0.3), 20))
+
+
 def dessiner(lot):
+    rustines(lot)
     marquages(lot)
     bitumes(lot)
     chapes(lot)

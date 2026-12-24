@@ -88,8 +88,8 @@ def bardeaux(lot):
 def toles(lot):
     H = "heraliz_decors/textures/block/"
     lot.image(H + "tole_toit_rouille", tole(541, (164, 94, 53), (122, 66, 38), part=0.46, coule=2.4, delave=0.25, ecart=0.10, doux=1.7))
-    lot.image(H + "tole_toit_bleue", tole(542, (88, 109, 129), (132, 88, 64), part=0.05, coule=1.2))
-    lot.image(H + "tole_toit_verte", tole(543, (90, 112, 87), (132, 88, 64), part=0.05, coule=1.2))
+    lot.image(H + "tole_toit_bleue", tole(542, (80, 106, 134), (128, 86, 64), part=0.03, coule=1.4))
+    lot.image(H + "tole_toit_verte", tole(543, (80, 110, 78), (128, 86, 64), part=0.03, coule=1.4))
 
 
 def dessiner(lot):

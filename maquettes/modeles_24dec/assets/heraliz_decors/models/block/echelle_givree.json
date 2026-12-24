@@ -1,0 +1,15 @@
+{
+  "credit": "HeraliZ, atelier des modèles du 24/12",
+  "render_type": "minecraft:cutout",
+  "textures": {"0": "heraliz_decors:block/echelles_fixes", "particle": "heraliz_decors:block/echelles_fixes"},
+  "elements": [
+    {"from": [0, 0, 14.1], "to": [16, 16, 14.14], "faces": {"north": {"uv": [5.4167, 0.125, 10.5833, 7.875], "texture": "#0"}}},
+    {"from": [1.5, 0, 14.2], "to": [3.3, 16, 15.9], "faces": {"east": {"uv": [0.75, 8.125, 1.25, 14.375], "texture": "#0"}, "west": {"uv": [1.25, 8.125, 0.75, 14.375], "texture": "#0"}, "up": {"uv": [0.75, 8.125, 1.25, 8.875], "texture": "#0"}}},
+    {"from": [12.7, 0, 14.2], "to": [14.5, 16, 15.9], "faces": {"east": {"uv": [0.75, 8.125, 1.25, 14.375], "texture": "#0"}, "west": {"uv": [1.25, 8.125, 0.75, 14.375], "texture": "#0"}, "up": {"uv": [0.75, 8.125, 1.25, 8.875], "texture": "#0"}}},
+    {"from": [3.3, 1.4, 14.25], "to": [12.7, 2.8, 15.4], "faces": {"up": {"uv": [2.0833, 9.125, 4.6667, 9.875], "texture": "#0"}, "down": {"uv": [2.0833, 9.125, 4.6667, 9.875], "texture": "#0"}}},
+    {"from": [3.3, 5.4, 14.25], "to": [12.7, 6.8, 15.4], "faces": {"up": {"uv": [2.0833, 9.125, 4.6667, 9.875], "texture": "#0"}, "down": {"uv": [2.0833, 9.125, 4.6667, 9.875], "texture": "#0"}}},
+    {"from": [3.3, 9.4, 14.25], "to": [12.7, 10.8, 15.4], "faces": {"up": {"uv": [2.0833, 9.125, 4.6667, 9.875], "texture": "#0"}, "down": {"uv": [2.0833, 9.125, 4.6667, 9.875], "texture": "#0"}}},
+    {"from": [3.3, 13.4, 14.25], "to": [12.7, 14.8, 15.4], "faces": {"up": {"uv": [2.0833, 9.125, 4.6667, 9.875], "texture": "#0"}, "down": {"uv": [2.0833, 9.125, 4.6667, 9.875], "texture": "#0"}}}
+  ],
+  "display": {"gui": {"rotation": [30, 225, 0], "translation": [0, 0, 0], "scale": [0.6, 0.6, 0.6]}, "ground": {"translation": [0, 3, 0], "scale": [0.25, 0.25, 0.25]}, "fixed": {"scale": [0.5, 0.5, 0.5]}, "thirdperson_righthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [0.375, 0.375, 0.375]}, "firstperson_righthand": {"rotation": [0, 45, 0], "scale": [0.4, 0.4, 0.4]}}
+}
