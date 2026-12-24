@@ -148,7 +148,7 @@ jobs:
       # le lot de commandes joué sur la vraie île, comme le fera la bascule ; échoue si une commande est refusée (l'archive n'est pas modifiée)
       - name: Essai des commandes de la carte
         timeout-minutes: 30
-        run: python outils/sans_secrets.py python outils/ile/essai_lot.py "$ESSAI" carte_ile.zip --rapport essai_lot.txt
+        run: python outils/sans_secrets.py python outils/ile/jouer_lot.py "$ESSAI" carte_ile.zip --rapport essai_lot.txt
 
       - name: Rapport des commandes
         if: always()
