@@ -660,5 +660,4 @@ def vertigny_penche(v, alea, o):
             if k % 2 == 0 and alea.random() < 0.30:
                 v.pose(x, y, z, "d:couche_touffe[niveau=1,sol=herbe,plante=%s]" % ("herbe" if alea.random() < 0.7 else "fougere"))
     poser(v, Xk(N, 2), Yk(N, 2), Z0 + 5, "groupe_ventilation", "west"); poser(v, Xk(N, 2), Yk(N, 2), Z0 + 14, "l:t3_caisse_securite_civile", "west")
-    lierre(v, "south", 0.25, y0=1, y1=24); lierre(v, "north", 0.25, y0=1, y1=24)
     breches(v, o)

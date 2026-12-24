@@ -944,7 +944,7 @@ def _base(d):
     return u, c, np.cross(c, u)
 
 
-def arbre_couche(v, depart, arrivee, diametre=3, essence="chene", cime=0.62, racines=True, feuillage=1.0, percer=True, marches="spruce_slab", mousse=0.35, degager=3, lianes=0.05, bouts=True, feuilles=False):
+def arbre_couche(v, depart, arrivee, diametre=3, essence="chene", cime=0.62, racines=True, feuillage=1.0, percer=True, marches="spruce_slab", mousse=0.35, degager=3, lianes=0.05, bouts=True, feuilles=False, houppier=True):
     """Arbre géant tombé : `depart` = souche arrachée (centre du tronc), `arrivee` = bout du tronc marchable ; le houppier s'ouvre après `cime` (part de la longueur). Dessus plat d'au moins 2 blocs,
     pente d'un bloc au plus à la fois ; `marches` : planches clouées en demi-bloc dans la montée (None : rien). percer : traverse murs et planchers et dégage `degager` blocs au-dessus du passage.
     feuillage : nombre de branches de la cime (1 : normal). Tombé depuis vingt ans : branches nues, mousse et lianes ; feuilles=True remettrait des cubes de feuilles (refusés par le propriétaire le 24/12).
@@ -1011,8 +1011,8 @@ def arbre_couche(v, depart, arrivee, diametre=3, essence="chene", cime=0.62, rac
             v1 = cote * math.cos(t) + haut * math.sin(t) - u * a.uniform(0.15, 0.7)
             l1 = a.uniform(1.8, 3.4)
             A.brin(c + v1 * rr * 0.7, c + v1 * (rr * 0.7 + l1))
-    # houppier : branches maîtresses qui s'ouvrent, coussins de feuilles au bout
-    if feuillage > 0:
+    # houppier : branches maîtresses qui s'ouvrent, coussins de feuilles au bout (houppier=False : aucune branche en cubes, la cime s'est brisée ; à garnir d'arbustes modelés)
+    if feuillage > 0 and houppier:
         nb = int(round((5 + diametre) * feuillage))
         for k in range(nb):
             t = cime + (1 - cime) * (k + a.uniform(0.1, 0.9)) / nb

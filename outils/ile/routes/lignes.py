@@ -90,7 +90,8 @@ def bandes(v):
                 if len(h)<3: continue
                 k=g[h]; ajouter('c',r.axe.P[k],S[j]['y'][k],2*float(r.CH[k[0]]),m=int(r.MA[k[0]]),q=np.stack([S[j]['l'][k],S[j]['r'][k],S[j]['f'][k]],1),j=int(r.TR[k[0]]<=.4))
     for q in v.bords:                                                    # bords : trottoir ou rive
-        n=len(q['P']); y=Q.hauteurs(q['P'],[v.routes[j].axe.h[min(k,v.routes[j].axe.n-1)] for j,k in zip(q['j'],q['k'])]); dehors=dans_place(q['P']+q['N']*.8); dur=q['MA']<3; tr=np.where(q['pont'],np.maximum(q['TR'],1.0),q['TR']); ville=(tr>.4)&dur&~dehors; camp=(tr<=.4)&(q['MA']<=1); loin=np.zeros(n)
+        n=len(q['P']); y=Q.hauteurs(q['P'],[v.routes[j].axe.h[min(k,v.routes[j].axe.n-1)] for j,k in zip(q['j'],q['k'])]); dehors=dans_place(q['P']+q['N']*.8); dur=q['MA']<3; tr=np.where(q['pont'],np.maximum(q['TR'],1.0),q['TR']); ville=(tr>.4)&dur&~dehors&~((q['MA']==2)&(q['TR']<=1.05)&~q['pont']);          # ruelle pavée : des pavés d'un mur à l'autre, sans trottoir
+        camp=(tr<=.4)&(q['MA']<=1); loin=np.zeros(n)
         for u,g in Q.pres(q['P']):
             loin[g]=9.
             for o in (v.routes[j] for j in Q.routes[u]):

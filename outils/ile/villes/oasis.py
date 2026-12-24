@@ -15,15 +15,15 @@ VOIES = [
     {"classe": "departementale", "points": [[1063, 611.5], [1060.4, 620], [1058.4, 630], [1057.4, 640], [1057.4, 650], [1058.6, 660], [1060.7, 670.1]]},     # la D1 traverse l'oasis sur un pont bas
     {"classe": "piste", "points": [[1020.8, 652], [1031, 654], [1041, 658], [1050, 661.5], [1058.6, 662.5]]},
     {"classe": "sentier", "mat": "sable", "points": [[1034, 655], [1037.5, 647], [1038, 638], [1036, 629], [1032, 621.5]]},                                     # la bergerie
-    {"classe": "sentier", "mat": "sable", "points": [[1063, 611], [1071, 610], [1079, 611.5], [1088, 614]]},                                                   # le camp
+    {"classe": "sentier", "mat": "sable", "points": [[1063, 611], [1069, 612.6], [1076, 614], [1084, 614.2], [1090, 615.2]]},                                                   # le camp
     {"classe": "sentier", "mat": "sable", "points": [[1060, 666.5], [1067, 667], [1074, 670], [1081, 670], [1088, 666]]},                                       # le cimetière de véhicules
 ]
 POSES = [
     ["oasis_bergerie", 1, 1004, 606, 3],
     ["oasis_puits", 1, 1034, 668, 0],
-    ["oasis_tente", 1, 1083, 598, 0, {"genre": "noire"}],
-    ["oasis_tente", 2, 1102, 606, 1, {"genre": "bache"}],
-    ["oasis_tente", 3, 1071, 614, 0, {"genre": "abattue"}],
+    ["oasis_tente", 1, 1082, 598, 0, {"genre": "noire"}],
+    ["oasis_tente", 2, 1103, 607, 1, {"genre": "bache"}],
+    ["oasis_tente", 3, 1070, 616, 0, {"genre": "abattue"}],
     ["oasis_camion", 1, 1006, 661, 0],
     ["oasis_tombe", 1, 991, 659, 0],
 ]
@@ -45,7 +45,7 @@ def _creuser(T, rg):
     h, n, eau, mat, occ, bio = (T[k][f] for k in ("h", "n", "eau", "mat", "occupe", "bio"))
     zz, xx = np.mgrid[z0:z1, x0:x1]
     b = nd.gaussian_filter(rg.standard_normal(h.shape), 3.2); b /= b.std()
-    d = np.minimum(np.hypot((xx - 1083) / 14.0, (zz - 634.5) / 8.0), np.hypot((xx - 1093) / 8.0, (zz - 652) / 5.5) + .1) + .10 * b
+    d = np.minimum(np.hypot((xx - 1083) / 14.0, (zz - 636) / 7.6), np.hypot((xx - 1093) / 8.0, (zz - 652) / 5.5) + .1) + .10 * b
     loin = nd.distance_transform_edt(~((occ > 0) & (occ != 7))) > 2.5
     mare = (d < 1) & loin & (occ == 0)
     neuf = mare & (eau < 0)
@@ -89,6 +89,8 @@ def amenager(T, poses):
             return S.grand(x, z, nom, cote.get(face, face))
         if nom.startswith("u:"):
             return S.objet(x, z, nom, face, poseur=lambda v: v.pose(6, 1, 6, nom + "[facing=%s]" % cote[face]))
+        if nom.startswith(("l:", "t1_vehicule")):
+            return S.objet(x, z, nom, face, poseur=lambda v: v.conteneur(6, 1, 6, nom.split(":")[-1], cote[face]))
         return S.objet(x, z, "=" + nom if "[" in nom and nom[0] != "=" else nom, cote.get(face, face))
 
     def eau_a(x, z):
@@ -141,7 +143,7 @@ def amenager(T, poses):
 
     # ---------------------------------------------------------------- palmeraie : d'abord les palmiers choisis, puis un semis serré près de l'eau
     pieds = []
-    for x, z, ht, c, s in ((1072, 624, 12, "fort", "south"), (1075, 621, 9, None, "east"), (1079, 625, 14, "leger", "west"), (1096, 627, 13, "fort", "south"), (1099, 630, 10, "leger", "east"),
+    for x, z, ht, c, s in ((1072, 624, 12, "fort", "south"), (1071, 632, 9, None, "east"), (1093, 624, 14, "leger", "west"), (1097, 628, 13, "fort", "south"), (1099, 630, 10, "leger", "east"),
                            (1070, 653, 13, "leger", "north"), (1074, 656, 9, None, "north"), (1081, 653, 11, "fort", "north"), (1041, 640, 12, "fort", "east"), (1036, 643, 9, None, "east"),
                            (1033, 628, 10, "leger", "east"), (1033, 614, 13, None, "north"), (1056, 667, 10, "leger", "west"), (1105, 603, 11, "leger", "west"), (1003, 657, 8, "leger", "north")):
         for a, b in ((0, 0), (1, 0), (0, 1), (-1, 0), (0, -1), (2, 0), (0, 2), (-2, 0), (0, -2)):

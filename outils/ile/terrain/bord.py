@@ -166,6 +166,33 @@ def filets(T):
     return l
 
 
+def relier(T, pris, loin=4.6):
+    """Un filet d'eau coupé (deux bouts à moins de 5 blocs, ou qui ne se touchent que par un coin) redevient continu : cases d'eau en escalier entre les deux bouts, au niveau du plus bas."""
+    h, eau, n = T["h"], T["eau"], 0
+    for _ in range(12):
+        e = (eau > -90) & (eau != PL.MER); lab, k = nd.label(e); t = np.bincount(lab.ravel()); fait = 0
+        for c, b in enumerate(nd.find_objects(lab), 1):
+            if t[c] > 4000 or b is None: continue
+            s = tuple(slice(max(0, w.start - 6), w.stop + 6) for w in b); L = lab[s]; moi = L == c; autre = (eau[s] > -90) & ~moi
+            if not autre.any(): continue
+            d, (I, J) = nd.distance_transform_edt(~autre, return_indices=True); d = np.where(moi, d, 99); i, j = np.unravel_index(d.argmin(), d.shape)
+            if d[i, j] > loin: continue
+            p, q = int(I[i, j]), int(J[i, j]); E, H = eau[s], h[s]
+            if abs(int(E[i, j]) - int(E[p, q])) > 2: continue
+            nv = min(int(E[i, j]), int(E[p, q])); x, y = int(i), int(j); chemin = []
+            while (x, y) != (p, q):
+                if abs(p - x) > abs(q - y): x += 1 if p > x else -1
+                else: y += 1 if q > y else -1
+                chemin.append((x, y))
+            chemin = [w for w in chemin if E[w] < -90]
+            if not chemin or any(pris[s][w] or H[w] > nv + 4 for w in chemin): continue
+            for w in chemin: E[w] = nv; H[w] = min(int(H[w]), nv - 1); T["n"][s][w] = 0; T["mat"][s][w] = T["mat"][s][i, j]; T["bio"][s][w] = T["bio"][s][i, j]
+            fait += len(chemin)
+        n += fait
+        if not fait: break
+    return n
+
+
 def onduler(T, pris, graine=2412):
     """Donne des courbes aux côtes et aux ruisseaux tout droits : le terrain y est relu un peu à côté (5 blocs au plus), en vagues douces ; rien ne bouge à moins de 8 blocs d'une place prise (pris : tableau de
     vrai et faux). Renvoie [(sens, ligne, début, longueur)] en coordonnées du monde."""
@@ -186,17 +213,9 @@ def onduler(T, pris, graine=2412):
             if not D.any(): continue
             for c in ("h", "n", "eau", "mat", "bio", "foret", "essence"): M = T[c] if sens == 0 else T[c].T; M[tr] = M[ii, jj].copy()
             faits.append(("nord-sud" if sens == 0 else "est-ouest", k - O, u - O, v - u))
-    # un filet d'eau d'un bloc ne se touche plus que par les coins : la case du coin le plus bas devient de l'eau
-    e = T["eau"] > -90; h, eau = T["h"], T["eau"]
-    for da in (1, -1):
-        W = e & np.roll(e, (-1, -da), (0, 1)) & ~np.roll(e, -1, 0) & ~np.roll(e, -da, 1); z, x = np.nonzero(W[1:-2, 1:-2]); z, x = z + 1, x + 1
-        for i, j in zip(z, x):
-            if eau[i, j] == PL.MER or eau[i + 1, j + da] == PL.MER or abs(int(eau[i, j]) - int(eau[i + 1, j + da])) > 1: continue
-            c = min(((i + 1, j), (i, j + da)), key=lambda p: h[p]); nv = min(eau[i, j], eau[i + 1, j + da])
-            if pris[c] or h[c] > nv + 2: continue
-            eau[c] = nv; h[c] = min(h[c], nv - 1); T["n"][c] = 0; T["mat"][c] = T["mat"][i, j]; T["bio"][c] = T["bio"][i, j]; e[c] = True
+    relier(T, pris)
     # une berge n'est jamais plus basse que l'eau qu'elle touche
-    haute = nd.maximum_filter(np.where(e, eau, -99), footprint=np.array([[0, 1, 0], [1, 1, 1], [0, 1, 0]])); q = ~e & (haute > h) & ~pris; h[q] = haute[q]; T["n"][q] = 0
+    e = T["eau"] > -90; h, eau = T["h"], T["eau"]; haute = nd.maximum_filter(np.where(e, eau, -99), footprint=np.array([[0, 1, 0], [1, 1, 1], [0, 1, 0]])); q = ~e & (haute > h) & ~pris; h[q] = haute[q]; T["n"][q] = 0
     return faits
 
 

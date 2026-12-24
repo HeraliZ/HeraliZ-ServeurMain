@@ -72,6 +72,14 @@ def files_libres(e,v,noms,mini=3):
             for q in ok: n=n+1 if q else 0; m=max(m,n)
             if m<mini: o.append((r.nom,int(c[0]),int(c[1]),u.get('style') or '',m))
     return o
+def plats(v):
+    """[(route, bâtiment, x, z, hauteur voulue, écart maxi)] : routes qui ne sont pas plates sous le barrage ou l'accident posé dessus."""
+    o=[]
+    for r in v.routes:
+        for a,b,c in r.paliers:
+            e=float(np.abs(r.axe.h[a:b+1]-c['y']).max())
+            if e>.13: o.append((r.nom,c['nom'],*[int(q) for q in r.axe.P[(a+b)//2]],c['y'],e))
+    return o
 def passage(e,v,noms,mini=3.,genres=('nationale','departementale','avenue','rue','piste','neige')):
     """[(route, x, z, largeur libre, ce qui gêne)] : endroits d'une route où il ne reste pas « mini » blocs libres en ligne droite sur dix mètres (épaves, barrages, tout ce qui est posé sur la chaussée)."""
     gene=np.zeros(len(noms),bool)
@@ -106,5 +114,5 @@ if __name__=='__main__':
     if plan:                                                              # l'île vraiment assemblée (bâtiments et aménagements compris) : cache/plan.pkl
         import pickle; P=pickle.load(open(AS.CACHE/'plan.pkl','rb')); v=AP.chantier(T,g,(0,0,40,40)); v.x0=v.z0=-2048; v.W=v.H=4096; T=P['T']; e=np.asarray(P['extra'],np.int64).reshape(-1,4); t_=np.array([B.ID(q) if i>1 and q else min(i,1) for i,q in enumerate(P['noms'])]); e=e.copy(); e[:,3]=t_[e[:,3]]
     else: T,e=AP.appliquer(T,g,fen); v=AP.appliquer.v
-    o=controle(T,e,v,B.NOMS); p=files_libres(e,v,B.NOMS); w=passage(e,v,B.NOMS)
-    t_=['%d défaut(s) sur %d voies, %.0f s'%(len(o),len(v.routes),time.time()-t)]+['%-16s %-14s x %d z %d : %s -> %s (route à %s, écart %+.1f)'%q for q in o[:200]]+['%d pont(s) sans file libre de 3 blocs en ligne'%len(p)]+['  %s x %d z %d %s : %d bloc(s)'%q for q in p]+['%d endroit(s) où la chaussée est bouchée (moins de 3 blocs libres)'%len(w)]+['  %s x %d z %d : %.1f bloc(s), %s'%q for q in w[:80]]; print('\n'.join(t_)); (ICI/'planches/marches.txt').write_text('\n'.join(t_)); sys.exit(1 if o or p or w else 0)
+    o=controle(T,e,v,B.NOMS); p=files_libres(e,v,B.NOMS); w=passage(e,v,B.NOMS); pl=plats(v)
+    t_=['%d défaut(s) sur %d voies, %.0f s'%(len(o),len(v.routes),time.time()-t)]+['%-16s %-14s x %d z %d : %s -> %s (route à %s, écart %+.1f)'%q for q in o[:200]]+['%d pont(s) sans file libre de 3 blocs en ligne'%len(p)]+['  %s x %d z %d %s : %d bloc(s)'%q for q in p]+['%d endroit(s) où la chaussée est bouchée (moins de 3 blocs libres)'%len(w)]+['  %s x %d z %d : %.1f bloc(s), %s'%q for q in w[:80]]+['%d blocs de mur de soutènement'%getattr(v,'murs',0)]+['%d route(s) pas plates sous ce qui est posé dessus, sur %d'%(len(pl),sum(len(r.paliers) for r in v.routes))]+['  %s sous %s (%d, %d) : voulu %.0f, écart %.2f'%q for q in pl]; print('\n'.join(t_)); (ICI/'planches/marches.txt').write_text('\n'.join(t_)); sys.exit(1 if o or p or w or pl else 0)

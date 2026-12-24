@@ -15,7 +15,7 @@ def amenager(T, poses):
 
 
 VUES = [["place_eglise", -392, "+1.7", 1462, 160, -6], ["mairie", -440, "+1.7", 1440, 90, -4], ["grande_rue", -402, "+1.7", 1548, 180, -2], ["rempart", -334, "+1.7", 1450, 160, 0], ["boulevard_gare", -315, "+1.7", 1360, 178, 0],
-        ["gare", -341, "+1.7", 1262, 180, 0], ["hopital", -160, "+1.7", 1328, 180, -6], ["barres", -200, "+1.7", 1457, 300, -4], ["supermarche", -112, "+1.7", 1404, 118, 0], ["promenade", -480, "+1.7", 1660, 290, 2],
+        ["gare", -341, "+1.7", 1262, 180, 0], ["hopital", -160, "+1.7", 1328, 180, -6], ["barres", -200, "+1.7", 1457, 300, -4], ["supermarche", -104, "+1.7", 1366, 92, 0], ["promenade", -480, "+1.7", 1660, 290, 2],
         ["plage", -520, "+1.7", 1690, 300, -2], ["jetee", -444, "+2", 1745, 180, 2], ["faubourg_ouest", -575, "+1.7", 1500, 150, 0], ["falaises", -200, "+1.7", 1604, 250, 0], ["arbre_tombe", -352, "+1.7", 1546, 270, -12], ["echafaudage", -380, "+1.7", 1359, 185, -14], ["pont_des_tours", -150, "+1.7", 1446, 178, -38], ["toit_de_la_tour", -166, 104, 1424, 270, 6], ["theatre", -470, "+1.7", 1549, 0, -6]]
 
 MAISONS = ["pavillon_sous_sol", "villa_tour", "maison_village_lucarnes", "maison_brique_equerre", "maison_plain_pied", "maison_de_maitre", "maison_colombages"]
@@ -211,7 +211,7 @@ def dessiner():
     J.affiches(v, [("av_ouest", 30, "d"), ("av_est", -34, "d"), ("route_nord", 30, "g"), ("bd_mer", -60, "g"), ("rue_depot", 90, "d")])
     for x, z, f in ((-446, 1390, "south"), (-428, 1396, "east"), (-122, 1476, "south"), (-240, 1672, "north"), (-128, 1664, "south")):
         J.grand_objet(v, "table_pique_nique", x, z, f, rayon=14, zones=(0, 7), devant=1)
-    J.grand_objet(v, "t2_caravane_abandonnee", -484, 1300, "east", rayon=24, genre="c")
+    J.grand_objet(v, "t2_caravane_abandonnee", -476, 1316, "east", rayon=34, genre="c", lot=True, devant=1)
     J.arbres_modeles(v)
     J.degager_vues(v, VUES)
     a, b = v.tours                                                      # passerelle de planches et de lianes, de toit à toit, à trente-six blocs du sol

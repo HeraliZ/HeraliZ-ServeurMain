@@ -143,7 +143,7 @@ def glissieres(V,S,b):
         L,n=nd.label(g)
         for q in nd.find_objects(L):
             k=np.arange(q[0].start,q[0].stop); X=b.P[k]+b.N[k]*(cote*(b.larg[k]-.35))[:,None]; T=b.T[k]; axx=np.abs(T[:,0])>=np.abs(T[:,1]); pente=np.minimum(np.abs(T[:,0]),np.abs(T[:,1]))/np.maximum(np.abs(T[:,0]),np.abs(T[:,1]))
-            droit=nd.uniform_filter1d((pente<.36).astype(float),25)>.6; L2,m=nd.label(droit)
+            droit=nd.uniform_filter1d((pente<.21).astype(float),25)>.6; L2,m=nd.label(droit)
             for w in range(1,m+1):
                 u=np.flatnonzero(L2==w)
                 if len(u)<14: droit[u]=False; continue
@@ -154,9 +154,13 @@ def glissieres(V,S,b):
                     x,z=int(math.floor(X[e,0])),int(math.floor(X[e,1])); cel.setdefault(x if xa else z,(x,z))
                 l=[cel[c] for c in sorted(cel)]; dx,dz=DR[f]
                 if (l[-1][0]-l[0][0])*dx+(l[-1][1]-l[0][1])*dz<0: l=l[::-1]   # de gauche à droite pour qui la voit depuis la route
-                for c,(x,z) in enumerate(l):
-                    if not libre(V,S,x,z,(0,2,3)): continue
-                    bout=c in(0,len(l)-1); nom='glissiere_bout' if bout else 'glissiere_pliee' if haz(x,z,6)<.045 else 'glissiere'; V.pose(x,S.y(x,z),z,D_+nom+'[facing=%s]'%(OPP[f] if c==0 else f))
+                t=[]; j_=1 if xa else 0
+                for q_ in l+[None]:                                       # tronçons bien droits, chacun fini par ses deux bouts courbés ; trop court : rien
+                    lib_=q_ is not None and libre(V,S,*q_,(0,2,3))
+                    if lib_ and (not t or q_[j_]==t[-1][j_] and abs(q_[1-j_]-t[-1][1-j_])==1): t.append(q_); continue
+                    for c,(x,z) in enumerate(t if len(t)>=4 else ()):
+                        bout=c in(0,len(t)-1); nom='glissiere_bout' if bout else 'glissiere_pliee' if haz(x,z,6)<.045 else 'glissiere'; V.pose(x,S.y(x,z),z,D_+nom+'[facing=%s]'%(OPP[f] if c==0 else f))
+                    t=[q_] if lib_ else []
             for e in range(4,len(k)-3,7):
                 if not droit[e]:
                     x,z=X[e]

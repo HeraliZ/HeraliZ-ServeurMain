@@ -259,7 +259,7 @@ def vertigny_banque(v, alea, o):
             if k == 8:
                 return {0: PIERRE, 1: "quartz_stairs/t", -1: "d:lambris_blanc"}
             if k and c != "s" and w in (2, 3) and 3 <= k <= 6 and 2 < u < n - 3:
-                return {-1: "glass"}
+                return {-1: "black_stained_glass" if c == "n" else "glass"}      # au nord, le noyau des escaliers est juste derrière
             if c == "s" and 2 < u < n - 3 and w and 1 <= k <= 7:
                 return {-1: "glass"} if k < 7 else {0: PIERRE, -1: "d:lambris_blanc"}
             return {0: PIERRE if k > 1 else "stone_bricks", -1: "d:lambris_blanc" if k else None}

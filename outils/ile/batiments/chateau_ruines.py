@@ -525,22 +525,48 @@ def nature(s):
             if v.lire(x, y, z) == 1 and v.lire(x, y - 1, z) > 1:
                 T.arbre(v, x, y, z, "buisson", k, k % 4)
                 break
-    for x in range(v.l):                                                  # herbes : hautes au pied des murs, rases au milieu
+    import numpy as np
+    from scipy import ndimage as nd
+    import blocs as B
+    plein = np.array([i > 1 and B.DEFS[B.base(i)]["plein"] for i in range(len(B.NOMS))])
+    du_mur = nd.distance_transform_edt(~plein[v.a[1 + v.cave]])           # distance au premier mur : la terre s'est amassée au pied, l'herbe y est haute
+    for x in range(v.l):
         for z in range(v.p):
             for y in range(-5, 2):
                 if v.libre(x, y, z) and v.lire(x, y - 1, z) > 1 and v.nom_de(x, y - 1, z) in mou:
                     break
             else:
                 continue
-            bord = min(x - 7, 58 - x, z - 7, 56 - z) if y == 1 else 1
-            k = .95 * n3[z, x] + .5 * n1[z, x] + (.75 if bord < 3 else 0) + (.35 if y < 1 else 0)
-            u = G.random()
-            if k > 1.35 and u < .8:
-                v.plante(x, y, z, "large_fern" if n4[z, x] > .7 else "tall_grass") if v.libre(x, y + 1, z) else None
-            elif k > .35 and u < .75:
+            u, a, c = G.random(), float(n3[z, x]), float(n1[z, x])
+            d = float(du_mur[z, x]) if y == 1 and 6 < x < 59 and 6 < z < 57 else 2.0
+            niv = int(round(4.8 - 1.5 * d + .9 * c))
+            k = .95 * a + .5 * c + (1.0 if d < 2.5 else .15) + (.35 if y < 1 else 0)
+            herbe = v.nom_de(x, y - 1, z) != "minecraft:coarse_dirt"
+            if niv >= 1 and y == 1 and 6 < x < 59 and 6 < z < 57:
+                niv = min(4, niv)
+                if u < .42:
+                    v.pose(x, y, z, "d:couche_touffe[niveau=%d,sol=herbe,plante=%s]" % (niv, "fougere" if n4[z, x] > .2 else "herbe"))
+                elif herbe:
+                    v.pose(x, y, z, "d:couche_herbe[niveau=%d]" % niv)
+                else:
+                    v.pose(x, y, z, "d:couche_terre[niveau=%d]" % niv)
+            elif k > 1.45 and u < .8 and v.libre(x, y + 1, z):
+                v.plante(x, y, z, "large_fern" if n4[z, x] > .7 else "tall_grass")
+            elif k > .45 and u < .72:
                 v.pose(x, y, z, "fern" if n4[z, x] > .5 else "grass")
-            elif k > -.1 and u < .2:
-                v.pose(x, y, z, "d:couche_touffe[niveau=1,sol=herbe,plante=%s]" % ("fougere" if n4[z, x] > .3 else "fleur_blanche" if n1[z, x] > 1.2 else "herbe"))
+            elif k > -.1 and u < .22:
+                v.pose(x, y, z, "d:couche_touffe[niveau=1,sol=herbe,plante=%s]" % ("fougere" if n4[z, x] > .3 else "fleur_blanche" if c > 1.2 else "herbe"))
+    for x in range(v.l):                                                  # les éboulis verdissent
+        for z in range(v.p):
+            for y in range(8, 1, -1):
+                if v.lire(x, y, z) > 1:
+                    break
+                n = v.nom_de(x, y - 1, z)
+                if v.lire(x, y, z) in (0, 1) and n in ("minecraft:cobblestone", "minecraft:mossy_cobblestone", "minecraft:gravel") and G.random() < (.2 if "mossy" in n else .09):
+                    v.pose(x, y, z, "d:couche_touffe[niveau=%d,sol=herbe,plante=%s]" % (1 + int(G.integers(3)), ("herbe", "fougere", "herbe", "fleur_jaune")[int(G.integers(4))]))
+                    break
+                if v.lire(x, y - 1, z) > 1:
+                    break
 
 
 @batiment("chateau_ruines", "ruine", (66, 30, 71), niveau=3, zones=("chateau",), cave=15, variantes=1, unique=True, garnir=False,
@@ -550,8 +576,6 @@ def chateau_ruines(v, alea, o):
     fosse(s); enceinte(s); tours(s); chatelet(s); donjon(s); logis(s); chapelle(s); ecuries(s); forge(s); cave(s); cachots(s); puits(s)
     cour(s); eboulis(s)
     s.patiner()
-    import _degats as D
-    D.arbre_couche(v, (25, 1, 22), (6, 7, 17), diametre=3, essence="chene", cime=.72, racines=True, feuillage=.5, percer=True, mousse=.4, lianes=.06)
     pont(s)
     if not o.get("nu"):
         import _chateau_meubles as M

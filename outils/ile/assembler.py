@@ -167,7 +167,7 @@ def plateforme(T, P):
             t = np.clip((dist - 1) / r, 0, 1)
             t = t * t * (3 - 2 * t)
             neuf = np.where(dist <= 1, cible, cible + (loc - cible) * t)
-            m = ((occ == 0) | (occ == 3) | (dist == 0)) & (dist <= 9)
+            m = ((occ == 0) | (occ == 3) | ((dist == 0) & (occ != 1) & (occ != 2))) & (dist <= 9)
             sec = T["eau"][a:b, c:e] < 0
             m &= sec | (dist <= 1)
             z, x = zz[m], xx[m]

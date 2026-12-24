@@ -31,7 +31,8 @@ def _tronc(nom, taille, note, defaut):
         a, b, d = o["a"], o["b"], int(o.get("d", 3))
         modele = len(A3.FICHES.get("geant", ())) > 6
         k = arbre_couche(v, (a[0], a[1] - 1 - d * 0.3, a[2]), (b[0], b[1] - 1 - d * 0.3, b[2]), d, o.get("essence", "chene"), cime=o.get("cime", 0.72), racines=not modele, feuillage=o.get("branches", 1.0),
-                         percer=True, mousse=0.45, degager=3, lianes=0.06)
+                         percer=True, mousse=0.45, degager=3, lianes=0.06, houppier=False)
+        reprises(v, k, abs(b[0] - a[0]) >= abs(b[2] - a[2]), o.get("abri", 2))
         if modele:
             motte(v, k, a, b, d)
             montee(v, k, d, abs(b[0] - a[0]) >= abs(b[2] - a[2]), o.get("cote", 1), o.get("sol"), o.get("pied", 6))
@@ -42,6 +43,23 @@ def _tronc(nom, taille, note, defaut):
         miettes(v)
         bouts(v, k[2], k[-3])
     return f
+
+
+def reprises(v, ligne, lo, abri=2):
+    """Là où la cime s'est brisée : arbustes et jeunes arbres modelés qui ont pris sur les deux flancs du tronc et débordent dans le vide. abri : derniers blocs, déjà dans l'immeuble."""
+    a, cote, i = v.alea, 1, int(len(ligne) * 0.52)
+    while i < len(ligne) - abri:
+        x, y, z = ligne[i]
+        f = ("south" if cote > 0 else "north") if lo else ("east" if cote > 0 else "west")
+        dx, dz = VEC[f]
+        e = ("arbuste_penche", "arbuste_penche", "jeune_tordu", "arbuste")[int(a.integers(4))]
+        p = (x + dx, y, z + dz)
+        if e in A3.FICHES and v.dedans(*p) and genre(v.lire(p[0], y - 1, p[2])) == "plein":
+            if v.lire(*p) > 1 and v.nom_de(*p).endswith("moss_carpet"):
+                v.pose(*p, "air")
+            A3.arbre(v, *p, e, int(a.integers(len(A3.FICHES[e]))), ("north", "east", "south", "west").index(f))
+        cote = -cote
+        i += 2 + int(a.integers(2))
 
 
 def motte(v, ligne, a, b, d):

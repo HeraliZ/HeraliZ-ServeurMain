@@ -12,7 +12,7 @@ from courbes import *
 GENRES={
  'avenue':        dict(ch=4.5,tr=3.5,ht=.125,acc=0.,R=26,pente=.06,axe=2,rive=0,mat='neuf',bombe=0.),
  'rue':           dict(ch=3.5,tr=2.5,ht=.125,acc=0.,R=12,pente=.10,axe=1,rive=0,mat='use',bombe=0.),
- 'ruelle':        dict(ch=2.0,tr=1.0,ht=.125,acc=0.,R=5,pente=.16,axe=0,rive=0,mat='pave',bombe=0.),
+ 'ruelle':        dict(ch=2.0,tr=1.0,ht=0.,acc=0.,R=5,pente=.16,axe=0,rive=0,mat='pave',bombe=0.),
  'nationale':     dict(ch=4.5,tr=0.,ht=0.,acc=2.0,R=70,pente=.075,axe=1,rive=1,mat='neuf',bombe=0.),
  'departementale':dict(ch=3.5,tr=0.,ht=0.,acc=1.5,R=45,pente=.09,axe=1,rive=1,mat='use',bombe=0.),
  'piste':         dict(ch=3.0,tr=0.,ht=0.,acc=1.5,R=30,pente=.09,axe=0,rive=0,mat='sable',bombe=0.),
@@ -25,7 +25,7 @@ RIEN,CHAUSSEE,BORDURE,TROTTOIR,ACCOT,LISIERE,ILOT,PLACE=range(8)        # LISIER
 class Route:
     """Une route : son axe (points tous les demi-blocs) et son profil en travers, qui peut changer le long de l'axe (traversée d'un hameau)."""
     def __init__(s,nom,genre,P,ferme=False,troncons=(),**o):
-        s.nom,s.genre,s.ferme=nom,genre,ferme; s.o=dict(GENRES[genre]); s.o.update(o); s.axe=Axe(P,.5,ferme); s.ancres=[]; s.ponts=[]; s.ouvrages=[]; n=s.axe.n; q=s.o
+        s.nom,s.genre,s.ferme=nom,genre,ferme; s.o=dict(GENRES[genre]); s.o.update(o); s.axe=Axe(P,.5,ferme); s.ancres=[]; s.paliers=[]; s.ponts=[]; s.ouvrages=[]; n=s.axe.n; q=s.o
         s.CH,s.TR,s.HT,s.AC,s.BO=(np.full(n,float(q[k]),np.float32) for k in('ch','tr','ht','acc','bombe')); s.LI=np.full(n,int(q['axe'] or 0),np.int8); s.RI=np.full(n,int(q['rive']),np.int8); s.MA=np.full(n,MATIERES_ROUTE.index(q['mat']),np.int8)
         for a,b,c in troncons:                                            # (abscisse de début, de fin, réglages)
             i,j=max(0,int(a/.5)),min(n,int(b/.5)+1); t=np.arange(j-i)*.5; e=np.minimum(t,t[::-1])
@@ -119,7 +119,7 @@ class Voirie:
         import droit as DR
         s._croiser(); s._terrain=DR.Terrain(s.G,s.GE,s.gx,s.gz); s._appuis={}
         if s.rail is not None: s._rails()
-        for r in s.routes: r.raide=1.0; r.lisse=None
+        for r in s.routes: r.raide=1.0; r.lisse=None; r.vus=False
         for j in range(len(s.routes)): s._hauteur(j)
         s._accorder()
     def _hauteur(s,j):
@@ -138,7 +138,19 @@ class Voirie:
             r.sol=sol; r.ponts=[(u['p0'],u['p1']) for u in r.ouvrages]
             for u in r.ouvrages:                                          # sur le pont : trottoirs d'un nombre entier de cases, jamais de lignes de rive décalées
                 if r.TR[u['m']]>.4: r.TR[u['p0']:u['p1']+1]=max(1.,math.floor(float(r.TR[u['m']])))
-        A.h=profil(r.lisse,A.pas,r.o['pente'],r.o.get('lissage',13.),anc+[(u['m'],u['h'],u['demi']) for u in r.ouvrages],r.ferme,None,r.o['pente']*r.raide)
+        calc=lambda plus: profil(r.lisse,A.pas,r.o['pente'],r.o.get('lissage',13.),anc+plus+[(u['m'],u['h'],u['demi']) for u in r.ouvrages],r.ferme,None,r.o['pente']*r.raide)
+        if r.paliers and not r.vus:                                       # ce qui est posé sur la route et la veut plate (voir appliquer.paliers)
+            r.vus=True; h=calc([]); g=[]
+            for a,b,c in r.paliers:
+                y=float(h[(a+b)//2])
+                if c['y'] is None: c['y']=float(round(y))
+                if abs(y-c['y'])>2.6: print('[routes] %s : %s est à %.0f, la route passe à %.1f (%d, %d)'%(r.nom,c['nom'],c['y'],y,*A.P[(a+b)//2])); continue
+                g.append((a,b,c))
+            r.paliers=g
+            for u in r.ouvrages:                                          # un pont juste à côté se met à la même hauteur : pas de bosse entre les deux
+                for a,b,c in g:
+                    if not u.get('fixe') and max(a-u['p1'],u['p0']-b)*A.pas<26 and 0<c['y']-u['h']<=1.6: u['h']=c['y']
+        A.h=calc([((a+b)//2,c['y'],(b-a)*A.pas/2+1.5) for a,b,c in r.paliers])
     def _accorder(s,tol=.08,tours=7):
         """Deux routes qui se rejoignent sont à la même hauteur, au doigt près. Celle qui arrive prend une pente un peu plus forte ; si cela ne suffit pas, l'autre s'abaisse ou monte vers elle."""
         R=s.routes; inv={}
@@ -148,7 +160,9 @@ class Voirie:
             if not E: break
             file=set()
             for i,k,j,q,d in E:
-                if R[j].raide<(1.4 if R[j].genre not in('chemin','sentier') else 1.9): R[j].raide={1.0:1.25,1.25:1.45,1.45:2.0}[R[j].raide]; file.add(j)
+                petit=R[j].genre in('chemin','sentier')
+                if R[j].raide<(3.9 if petit else 1.4): R[j].raide={1.0:1.25,1.25:1.45,1.45:2.0,2.0:3.0,3.0:4.0}[R[j].raide]; file.add(j)
+                elif petit and R[i].genre not in('chemin','sentier'): continue          # un sentier ne déplace jamais une route
                 else: s._appuis.setdefault(i,{})[k]=float(R[i].axe.h[k]+d*(.7 if tour<tours-2 else 1.)); file.add(i)
             vus=set()
             while file:                                                   # de la plus importante à la moindre ; ce qui en dépend suit
@@ -167,7 +181,7 @@ class Voirie:
     def _ouvrage(s,r,i0,i1,surf,h,q=None):
         """Un pont : indices de rive à rive (culées comprises), hauteur entière, axe et ligne s'il est droit."""
         import droit as DR
-        A=r.axe; ax=DR.est_droit(A.P,i0,i1,2); m=(i0+i1)//2; H=float(q['h']) if q else float(math.ceil(h-.3)); u=dict(i0=i0,i1=i1,p0=max(0,i0-5),p1=min(A.n-1,i1+5),m=m,h=H,surf=surf,axe=ax,style=q.get('style') if q else None)
+        A=r.axe; ax=DR.est_droit(A.P,i0,i1,2); m=(i0+i1)//2; H=float(q['h']) if q else float(math.ceil(h-.3)); u=dict(i0=i0,i1=i1,p0=max(0,i0-5),p1=min(A.n-1,i1+5),m=m,h=H,surf=surf,axe=ax,style=q.get('style') if q else None,fixe=q is not None)
         if ax:
             k=0 if ax=='x' else 1; c=float(A.P[m][1-k]); sens=1 if A.P[i1][k]>A.P[i0][k] else -1; a,b=(int(q['a']),int(q['b'])) if q else (math.floor(min(A.P[i0][k],A.P[i1][k])+1e-6),math.ceil(max(A.P[i0][k],A.P[i1][k])-1e-6))
             if not q:                                                     # l'eau sur toute la largeur du pont, pas seulement sous l'axe
@@ -240,8 +254,12 @@ class Voirie:
         mou=s.meuble[Z,X] if s.meuble is not None else np.zeros(len(Z),bool); r=np.where(mou,np.minimum(r,np.clip(.17+1.4*np.maximum(0,g[Z,X]-.10),.17,2.6)),r); e=np.where(mou,np.minimum(e,np.clip(.19+1.5*np.maximum(0,g[Z,X]-.10),.19,3.2)),e)      # neige et sable : la route se fond dans le sol en pente très douce, sans fossé ni marche
         fosse=np.where(rural&~mou,-.5*np.clip(1-np.abs(d-1.6)/1.3,0,1),0); haut=bord+fosse+e*np.maximum(0,d-np.where(mou,.5,np.where(rural,2.6,1.4))); bas=bord-r*np.maximum(0,d-np.where(mou,.5,1.0)); t=np.clip(base[Z,X],np.minimum(bas,haut),haut); p=s.plate[Z,X]; t=np.where(p,base[Z,X],t)
         q=z[a,b]==PLACE; u=base[Z,X]-bord; k=np.clip((d-1.0)/np.clip(5*np.abs(u)+7,9,34),0,1); t=np.where(q&~p,bord+u*k*k*(3-2*k),t)          # autour d'une place ou d'une cour : pente douce, jamais un bord carré
+        # au bord d'une falaise, un talus ne rattrape jamais le terrain : on ne remodèle pas la montagne. La route tient sur un mur, ou passe au pied de la roche
+        H,W=z.shape; w=(np.abs(t-base[Z,X])>.6)&~q; id_=a.astype(np.int64)*W+b; loin=np.zeros(H*W,np.float32); np.maximum.at(loin,id_[w],d[w]); f=np.pad(loin.reshape(H,W)>14,12); f=nd.binary_dilation(nd.binary_closing(f,np.ones((3,3),bool),iterations=9),np.ones((3,3),bool),iterations=2)[12:-12,12:-12]; perche=f[a,b]&~q&~p; w=perche&(d>3.05); t[w]=base[Z,X][w]; s.falaise=np.zeros((H,W),bool); s.falaise[Z[perche],X[perche]]=True
         s.sol[Z,X]=t; s.touche=np.abs(s.sol-s.sol0)>.05; s.sol[pris]=s.top[pris]; s.Db=D
-        f=nd.gaussian_filter(s.sol,1.2); m=hors&(D>(np.where(s.meuble,.9,2.6) if s.meuble is not None else 2.6))&(D<=16)&s.touche&~s.plate; s.sol[m]=f[m]
+        f=nd.gaussian_filter(s.sol,1.2); m=hors&(D>(np.where(s.meuble,.9,2.6) if s.meuble is not None else 2.6))&(D<=16)&s.touche&~s.plate&~s.falaise; s.sol[m]=f[m]
+        # la route coupe une crête : pas de lame de terre toute mince laissée debout entre elle et le vide
+        f=nd.grey_opening(s.sol,size=(11,11)); m=hors&(D>2.6)&(D<=20)&~s.plate&(s.sol-f>2.5)&(s.sol0-f>2.5); s.sol[m]=f[m]; s.touche|=m
         q=(s.eau>-90)&(s.sol0<s.eau)&~pris; s.sol[q]=np.minimum(s.sol[q],s.sol0[q])
         if q.any():
             u=nd.binary_dilation(q,iterations=11)&(s.sol>s.sol0+.05)&~pris&~s.plate&~q

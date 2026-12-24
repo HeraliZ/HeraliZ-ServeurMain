@@ -100,14 +100,14 @@ LIENS = [
     # rive ouest : la voie express dessert la résidence et le chantier ; de là, d'immeuble en immeuble jusqu'au parking
     lien("vertigny_passerelle_7", (427, 81, 183), (427, 81, 188), fleche=0.3), lien("vertigny_passerelle_8", (428, 81, 200), (428, 80, 206), fleche=0.3),
     lien("vertigny_passerelle_1", (428, 100, 233), (428, 100, 246), fleche=0.8), lien("vertigny_passerelle_2", (412, 111, 331), (412, 109, 346), fleche=1.0), lien("vertigny_passerelle_3", (384, 97, 356), (407, 97, 356), fleche=2.0),
-    lien("vertigny_pont_racines", (370, 92, 325), (370, 93, 333), bas=9), lien("vertigny_tronc_toit", (368, 86, 228), (411, 88, 221), bas=10, sol=8),
+    lien("vertigny_pont_racines", (370, 92, 325), (370, 93, 333), bas=9), lien("vertigny_tronc_toit", (368, 86, 228), (411, 88, 221), bas=10, sol=8, abri=9),
     # au-dessus de la rivière
     lien("vertigny_grue_couchee", (430, 108, 225), (493, 98, 222), bas=12), lien("vertigny_tronc_riviere", (504, 74, 322), (432, 85, 312), bas=14, d=4),
     # rive est
     lien("vertigny_passerelle_6", (500, 81, 200), (500, 82, 206), fleche=0.3),
     lien("vertigny_tronc_ile", (516, 73, 317), (511, 80, 268), bas=10, d=4),
     # en travers de la rue des Tilleuls : il a cassé le coin de l'immeuble de brique
-    lien("vertigny_tronc_tilleuls", (358, 78, 299), (407, 85, 309), bas=12, d=4, pied=1, cote=-1),
+    lien("vertigny_tronc_tilleuls", (358, 78, 299), (407, 85, 309), bas=12, d=4, pied=1, cote=-1, abri=6),
 ]
 X, Z = 398, 256                                                        # figuier de rue : une branche dans l'art déco, l'autre à la banque
 LIENS.append(["vertigny_figuier", 0, X, Z, 0, {"y": 67, "chevauche": 1, "pied": [420 - X, 282 - Z], "sol": 3, "nord": [423 - X, 100 - 67, 274 - Z], "sud": [424 - X, 98 - 67, 306 - Z]}])
@@ -176,7 +176,7 @@ def amenager(T, poses):
     import blocs as B
     AS = sys.modules.get("assembler") or sys.modules["__main__"]
     from volume import CONT, cellule
-    from vertigny_aides import lampadaire, petit_arbre, voiture
+    from vertigny_aides import VOITURES, lampadaire, petit_arbre, voiture
     x0, z0, x1, z1 = CADRE
     S = (slice(z0 + 2048, z1 + 2048), slice(x0 + 2048, x1 + 2048))
     h, n, eau, mat, occ, foret, ess, bio = (T[k][S] for k in ("h", "n", "eau", "mat", "occupe", "foret", "essence", "bio"))
@@ -413,6 +413,21 @@ def amenager(T, poses):
             planter(int(i) + x0, int(k) + z0, 12, 15, ("platane", "saule", "platane"))
 
     # ---- voitures arrêtées là où elles étaient, lampadaires, mobilier
+    def assise(c2, ecart=0.2):
+        """Hauteur (monde) où poser un objet sur ces cases sans qu'il s'enfonce dans la chaussée lisse : None si le sol n'y tombe pas juste sur un bloc entier."""
+        s2 = h[c2] + 1 + n[c2] / 8.0
+        m2 = int(round(float(np.median(s2))))
+        return m2 if np.abs(s2 - m2).max() <= ecart else None
+
+    def asseoir(c2, m2):
+        """Le sol affleure sous l'objet, et l'herbe s'écarte."""
+        h[c2], n[c2] = m2 - 1, 0
+        sous = np.zeros((H, L), bool)
+        sous[c2] = True
+        for a, b in np.argwhere(sous):
+            for y_ in (m2 - Y0 - 1, m2 - Y0):
+                if "couche_" in v.nom_de(b, y_, a) or "moss" in v.nom_de(b, y_, a):
+                    v.pose(b, y_, a, 0)
     AX = {"avenue": 4.5, "rue": 3.5, "ruelle": 2.0}
     autos = 0
     for V_ in VOIES:
@@ -431,17 +446,24 @@ def amenager(T, poses):
             f = ("east" if t_[0] * cote > 0 else "west") if abs(t_[0]) > abs(t_[1]) else ("south" if t_[1] * cote > 0 else "north")
             if al.random() < 0.18:
                 f = DROITE[f]
-            if autos < VOITURES_RUE and 8 < i < L - 8 and 8 < k < H - 8 and occ[k, i] == 1 and loin(i, k, 6) and not bati[k - 4:k + 5, i - 4:i + 5].any() and not couvert[k - 3:k + 4, i - 3:i + 4].any():
-                bloc_ = np.ptp(h[k - 2:k + 3, i - 2:i + 3]) == 0
-                y = int(h[k, i]) - Y0
-                if bloc_:
-                    for a in range(-4, 5):
-                        for b in range(-4, 5):
-                            if "couche_touffe" in v.nom_de(i + b, y + 1, k + a) or "moss" in v.nom_de(i + b, y + 1, k + a):
-                                v.pose(i + b, y + 1, k + a, 0)
-                    if voiture(v, i, y + 1, k, None if al.random() < 0.8 else ("camionnette_verte", "bus_bleu", "pick_up", "camionnette_jaune")[int(al.integers(4))], f, 0.55):
-                        autos += 1
-                        pris.append((i, k))
+            nom = VOITURES[int(al.integers(8))] if al.random() < 0.8 else ("camionnette_verte", "bus_bleu", "pick_up", "camionnette_jaune")[int(al.integers(4))]
+            cs = [cellule(q, f) for q in CONT["vehicules_" + nom]["cellules"]]
+            xs, zs = [q[0] for q in cs], [q[2] for q in cs]
+            for q in sorted(range(-10, 11), key=abs):                  # la place la plus proche où la chaussée tombe juste sur un bloc entier
+                a, b = (k, i + q) if f in ("east", "west") else (k + q, i)
+                if autos >= VOITURES_RUE or not (9 < b < L - 9 and 9 < a < H - 9) or occ[a, b] != 1 or not loin(b, a, 6):
+                    continue
+                c2 = (slice(a + min(zs), a + max(zs) + 1), slice(b + min(xs), b + max(xs) + 1))
+                m2 = assise(c2)
+                if m2 is None or not np.isin(occ[c2], (1, 2)).all() or bati[c2].any() or couvert[c2].any() or not 0 <= m2 - Y0 + 13 < 52:
+                    continue
+                garde = (h[c2].copy(), n[c2].copy())
+                asseoir(c2, m2)
+                if voiture(v, b, m2 - Y0, a, nom, f, 0.55):
+                    autos += 1
+                    pris.append((b, a))
+                    break
+                h[c2], n[c2] = garde
             i, k = int(c_[0] + t_[1] * (AX[V_["classe"]] + 0.7) * cote) - x0, int(c_[1] - t_[0] * (AX[V_["classe"]] + 0.7) * cote) - z0
             if V_["classe"] != "ruelle" and 4 < i < L - 4 and 4 < k < H - 4 and occ[k, i] == 2 and loin(i, k, 4) and not bati[k, i] and not couvert[k, i]:
                 y = int(h[k, i]) + 1 - Y0
@@ -457,14 +479,17 @@ def amenager(T, poses):
         else:
             t = (B.PREVUS.get("heraliz_decors:" + g_) or {}).get("taille") or [1, 1, 1]
             c = [cellule((a, b, -e_), face) for b in range(t[1]) for e_ in range(t[2]) for a in range(t[0])]
-        pied = {(k + q[2], i + q[0]) for q in c}
-        y = int(h[k, i]) + 1 - Y0
-        for a, b in pied:
-            if not (3 < a < H - 3 and 3 < b < L - 3) or h[a, b] != h[k, i] or bati[a, b] or lac[a, b] or occ[a, b] == 1 or v.lire(b, y, a) > 1 and "couche_touffe" not in v.nom_de(b, y, a) and "moss" not in v.nom_de(b, y, a):
-                return False
-        for a, b in pied:
-            n[a, b] = 0
-            v.pose(b, y, a, 0)
+        pied = sorted({(k + q[2], i + q[0]) for q in c})
+        if any(not (3 < a < H - 3 and 3 < b < L - 3) for a, b in pied):
+            return False
+        c2 = tuple(np.array(pied).T)
+        m2 = assise(c2)
+        if m2 is None or bati[c2].any() or lac[c2].any() or (occ[c2] == 1).any():
+            return False
+        y = m2 - Y0
+        if any(v.lire(b, y, a) > 1 and "couche_" not in v.nom_de(b, y, a) and "moss" not in v.nom_de(b, y, a) for a, b in pied):
+            return False
+        asseoir(c2, m2)
         return bool(v.conteneur(i, y, k, g_, face) if nom.startswith("l:") else v.meuble(i, y, k, g_, face))
     lieux = np.argwhere((occ == 2) & ville & (h >= 70) & ~couvert)
     for nom in ("banc_parc_casse", "cabine_telephone", "borne_incendie", "poubelle_ville", "abribus", "velo_abandonne", "banc_parc", "parcmetre", "borne_incendie", "l:t1_sacs_poubelle", "poubelle_ville", "l:t2_sacoche", "velo_abandonne", "banc_parc_casse",

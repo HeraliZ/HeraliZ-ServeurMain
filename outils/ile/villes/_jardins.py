@@ -1865,7 +1865,7 @@ def degager_vues(v, vues, pres=4.0, loin=11.0, angle=30):
     garde = []
     for e in v.des.obj:
         ote = False
-        if e[0] in ("arbre", "voiture") or e[0] == "m" and str(e[3]).startswith(("panneau_publicitaire", "kiosque", "mat_stade", "feu_tricolore")):
+        if e[0] in ("arbre", "voiture") or e[0] == "m" and str(e[3]).startswith(("panneau_publicitaire", "kiosque", "mat_stade", "feu_tricolore")) or e[0] == "b" and str(e[3]).startswith("u:lampadaire"):
             for q in vues:
                 if isinstance(q[2], (int, float)) and q[2] > 90:
                     continue
@@ -1878,6 +1878,13 @@ def degager_vues(v, vues, pres=4.0, loin=11.0, angle=30):
                     ote |= abs((a - q[4] + 180) % 360 - 180) < angle
         if ote:
             n += 1
+            if e[0] == "arbre":                                        # la fosse se referme : le sol d'autour revient
+                i, j = int(e[1]) - v.x0, int(e[2]) - v.z0
+                a0, a1, c0, c1 = max(0, j - 3), min(v.H, j + 4), max(0, i - 3), min(v.W, i + 4)
+                s = v.des.sol[a0:a1, c0:c1]
+                autour = s[s != SOL["terre"]]
+                if len(autour):
+                    s[s == SOL["terre"]] = np.bincount(autour).argmax()
         else:
             garde.append(e)
     v.des.obj[:] = garde
@@ -1885,23 +1892,32 @@ def degager_vues(v, vues, pres=4.0, loin=11.0, angle=30):
 
 
 def affiches(v, lieux):
-    """Grands panneaux publicitaires en lambeaux au bord des routes d'entrée : (rue, abscisse ou point, côté). Le panneau regarde ceux qui arrivent en ville."""
+    """Grands panneaux publicitaires en lambeaux au bord des routes d'entrée : (rue, abscisse ou point, côté). Le panneau regarde ceux qui arrivent en ville ; sans place d'un côté, on essaie l'autre, puis un peu plus loin."""
     n = 0
-    for rue, d, cote in lieux:
+    for rue, d0, cote in lieux:
         r = v.rues.get(rue)
         if r is None:
             continue
-        d = r.pres(*d) if isinstance(d, tuple) else d if d >= 0 else r.L + d
-        P, T, N = r.a(d)
-        s = 1 if cote == "d" else -1
-        vers = -T if d < r.L / 2 else T                               # l'entrée de ville la plus proche
-        f = max(("south", "west", "north", "east"), key=lambda q: dict(south=vers[1], north=-vers[1], east=vers[0], west=-vers[0])[q])
-        x, z = P + N * s * (r.demi + 5.5)
-        n += grand_objet(v, "panneau_publicitaire", x, z, f, rayon=10, devant=1, lot=True) is not None
+        d0 = r.pres(*d0) if isinstance(d0, tuple) else d0 if d0 >= 0 else r.L + d0
+        fait = False
+        for dd in (0, 16, -16, 32):
+            for s in ((1, -1) if cote == "d" else (-1, 1)):
+                d = min(max(d0 + dd, 8), r.L - 8)
+                P, T, N = r.a(d)
+                vers = -T if d < r.L / 2 else T                       # l'entrée de ville la plus proche
+                f = max(("south", "west", "north", "east"), key=lambda q: dict(south=vers[1], north=-vers[1], east=vers[0], west=-vers[0])[q])
+                x, z = P + N * s * (r.demi + 5.5)
+                k = len(v.avis)
+                if grand_objet(v, "panneau_publicitaire", x, z, f, rayon=8, devant=1, lot=True) is not None:
+                    fait = True
+                    break
+                del v.avis[k:]
+            if fait:
+                break
+        n += fait
+        if not fait:
+            v.avis.append("panneau publicitaire : pas de place sur %s" % rue)
     return n
-
-
-BORDURES = (("rose_bush", "oxeye_daisy", "azure_bluet"), ("lilac", "white_tulip", "azure_bluet"), ("peony", "pink_tulip", "oxeye_daisy"), ("rose_bush", "cornflower", "allium"), ("lilac", "allium", "cornflower"))
 
 
 def fleurir_facades(v, part=.55, styles=("mitoyen", "centre")):

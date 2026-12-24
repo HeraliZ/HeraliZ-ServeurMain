@@ -14,13 +14,13 @@ def meubler(s):
     v = s.v
     c, m, p = v.conteneur, v.meuble, v.pose
     # ------------------------------------------------ tour habitée (sud-ouest) : atelier, chambre de guet, plate-forme
-    c(5, 1, 54, "t2_tonneau", "east"); c(5, 1, 55, "t2_caisse_outils", "east"); m(10, 1, 53, "chaise_bois_renversee", "west")
+    c(5, 1, 54, "t2_etagere_poteries", "east"); c(5, 1, 55, "t2_caisse_outils", "east"); m(10, 1, 53, "chaise_bois_renversee", "west")
     m(6, 8, 57, "lit_simple", "north"); c(8, 8, 58, "t3_sac_chasse", "north"); p(5, 8, 55, "d:table_rustique"); p(5, 9, 55, "d:radio_militaire[facing=east]")
     p(6, 8, 55, "d:chaise_paillee[facing=west]"); c(11, 8, 55, "t3_ratelier_chasse", "west")
     c(6, 13, 57, "t3_mirador_coffre", "north"); m(7, 13, 58, "sacs_sable", "south"); m(8, 13, 58, "sacs_sable", "south"); m(9, 13, 58, "sacs_sable", "south")
     p(8, 13, 56, "d:chaise_paillee[facing=south]"); c(11, 13, 55, "t3_housse_fusil", "west"); m(5, 13, 54, "sacs_sable", "west"); m(5, 13, 55, "sacs_sable", "west")
     # ------------------------------------------------ tours du nord-ouest et du sud-est
-    c(5, 1, 7, "t2_malle", "east"); c(5, 1, 8, "t2_sacs_grain", "east"); c(6, 8, 6, "t3_sac_carabine", "south")
+    c(5, 1, 7, "t2_malle", "east"); p(5, 1, 8, "d:jarre[taille=moyen]"); c(6, 8, 6, "t3_sac_carabine", "south")
     c(60, 1, 54, "t2_outils_jardin", "west"); c(56, 8, 57, "t3_coffre_chasse", "north")
     # ------------------------------------------------ châtelet : corps de garde, billetterie, salle de la herse
     c(23, 1, 59, "t2_coffre_bois", "east"); p(27, 1, 58, "d:table_rustique"); m(27, 1, 60, "chaise_bois_renversee", "west")
@@ -30,7 +30,7 @@ def meubler(s):
     # ------------------------------------------------ donjon : salle basse, salle d'armes, chartrier, dernier étage, couronne
     for x in range(29, 33):
         p(x, 1, 7, "spruce_fence")
-    c(36, 1, 7, "t4_caisse_bois_longue", "south"); c(38, 1, 9, "t2_tonneau", "west"); c(38, 1, 10, "t3_sacs_appats", "west"); c(29, 1, 16, "t4_caisse_munitions_bois", "north")
+    c(36, 1, 7, "t4_caisse_bois_longue", "south"); c(38, 1, 9, "t3_etagere_poteries", "west"); c(29, 1, 16, "t4_caisse_munitions_bois", "north")
     m(37, 1, 11, "table_renversee", "west"); p(38, 1, 8, "d:jarre[taille=grand]"); p(37, 1, 8, "d:jarre[taille=moyen]"); m(34, 1, 7, "sacs_epices", "south"); m(33, 1, 7, "etagere_poteries", "south")
     for x, z in ((29, 14), (30, 13), (31, 14), (30, 15), (35, 9), (36, 10)):
         p(x, 1, z, "d:couche_litiere[niveau=1]")
@@ -55,7 +55,7 @@ def meubler(s):
         p(x, 1, z, "cobblestone_slab[type=bottom]")
     poutre(v, 52, 1, 41, "east", "plate_bas", 3, "bois"); poutre(v, 56, 1, 37, "south", "plate_bas", 3, "bois"); p(51, 1, 36, "d:chaise_paillee[facing=south]")
     c(50, 1, 44, "t3_tente_igloo", "north"); m(57, 1, 42, "tente_igloo", "west"); c(57, 1, 33, "t2_tente_igloo", "west")
-    c(48, 1, 41, "nourriture3_etagere_conserves", "east"); c(48, 1, 42, "t2_materiel_camping", "east"); c(52, 1, 45, "t3_sac_secours", "north"); c(54, 1, 45, "t2_glaciere", "north")
+    c(48, 1, 41, "nourriture3_etagere_conserves", "east"); c(48, 1, 42, "t2_materiel_camping", "east"); c(52, 1, 45, "t3_sac_secours", "north")
     p(58, 1, 38, "d:table_rustique"); p(58, 1, 39, "d:table_rustique"); p(58, 2, 38, "d:radio_militaire[facing=west]"); p(57, 1, 39, "d:chaise_paillee[facing=east]")
     c(58, 1, 40, "t3_jerricans_essence", "west"); m(49, 1, 34, "corde_linge", "south")
     for x in (48, 49, 50, 51):                                           # bâche tendue au-dessus des tentes
@@ -72,9 +72,9 @@ def meubler(s):
     for x in range(50, 54):
         p(x, 1, 24, "spruce_fence")
     c(58, 1, 25, "t2_vaisselier", "west"); p(55, 1, 26, "d:table_rustique"); p(54, 1, 26, "d:table_rustique"); m(53, 1, 26, "chaise_bois_renversee", "east")
-    c(56, 1, 28, "t2_cuisiniere_bois", "north"); c(58, 1, 26, "nourriture2_etagere_conserves_penchee", "west")
+    c(58, 1, 26, "nourriture2_etagere_conserves_penchee", "west")
     p(58, 1, 28, "d:jarre[taille=grand]") if v.libre(58, 1, 28) else None; p(48, 1, 28, "d:jarre[taille=moyen]"); m(57, 1, 24, "etagere_poteries", "west") if v.libre(57, 1, 24) else None
-    m(49, 6, 27, "lit_defait", "north"); c(51, 6, 26, "t2_armoire_renversee", "south"); c(58, 6, 27, "t3_bureau_chambre", "west"); p(57, 6, 27, "d:chaise_paillee[facing=east]")
+    m(49, 6, 27, "lit_defait", "north"); c(51, 6, 26, "t3_armoire_renversee", "south"); c(58, 6, 27, "t3_bureau_chambre", "west"); p(57, 6, 27, "d:chaise_paillee[facing=east]")
     # ------------------------------------------------ chapelle
     for x, z in ((9, 31), (11, 31), (14, 31), (9, 33), (16, 33), (14, 36), (16, 36), (9, 38), (11, 38), (16, 38)):
         m(x, 1, z, "banc_eglise", "north")
@@ -90,20 +90,20 @@ def meubler(s):
     # ------------------------------------------------ cave voûtée
     Y = -6
     for z in (27, 28, 29):
-        c(58, Y, z, "t2_casier_vin", "west") if z != 28 else p(58, Y, z, "stripped_dark_oak_log[axis=x]")
+        c(58, Y, z, "t2_casier_vin", "west") if z == 27 else p(58, Y, z, "stripped_dark_oak_log[axis=x]")
     for z in (33, 34, 37, 38):                                           # tonneaux couchés sur leur chantier
         v.boite(57, Y, z, 58, Y, z, "stripped_spruce_log[axis=x]")
     for z in (33, 37):
         v.boite(57, Y + 1, z, 58, Y + 1, z, "stripped_spruce_log[axis=x]")
-    c(48, Y, 31, "nourriture3_etagere_conserves", "east"); c(48, Y, 36, "t2_tonneau", "east"); c(48, Y, 37, "t2_tonneau", "east")
+    c(48, Y, 31, "nourriture3_etagere_conserves", "east"); c(48, Y, 36, "t3_etagere_poteries", "east"); c(48, Y, 37, "t2_tonneau", "east")
     c(48, Y, 41, "t3_glaciere_gibier", "east")
     for x, z, k in ((48, 27, "grand"), (48, 28, "moyen"), (49, 27, "petit"), (54, 43, "moyen"), (55, 44, "grand"), (56, 44, "moyen")):
         p(x, Y, z, "d:jarre[taille=%s]" % k)
-    m(48, Y, 34, "etagere_poteries", "east"); m(48, Y, 39, "sacs_epices", "east"); m(52, Y, 43, "table_renversee", "north"); m(58, Y, 31, "etagere_poteries", "west"); m(58, Y, 40, "etagere_archives_vide", "west")
+    m(48, Y, 34, "ratelier_vide", "east"); m(48, Y, 39, "sacs_epices", "east"); m(52, Y, 43, "table_renversee", "north"); m(58, Y, 31, "etagere_poteries", "west"); m(58, Y, 40, "etagere_archives_vide", "west")
     # ------------------------------------------------ cachots
     Y = -10
     p(41, Y, 9, "d:table_rustique"); p(42, Y, 9, "d:table_rustique"); p(41, Y, 8, "d:chaise_paillee[facing=south]"); m(42, Y, 11, "chaise_bois_renversee", "west")
-    c(47, Y, 6, "t4_table_armurier", "west"); c(47, Y, 9, "t4_cantine", "west")
+    c(47, Y, 6, "t4_table_armurier", "west"); c(46, Y, 8, "t4_caisses_militaires_renversees", "west")
     c(25, Y, 16, "t4_sac_marin", "north")
     c(35, Y, 15, "t4_paquetage", "west"); c(22, Y, 7, "t4_caisse_explosifs", "east"); c(27, Y, 15, "t3_sac_carabine", "east")
     m(47, Y, 11, "ratelier_vide", "west"); m(40, Y, 5, "ratelier_vide", "south"); m(41, Y, 5, "ratelier_vide", "south"); p(47, Y, 12, "d:jarre[taille=grand]"); p(42, Y, 6, "d:jonchee[taille=petit]")
@@ -115,4 +115,5 @@ def meubler(s):
     p(32, -9, 7, "d:mousse_pendante"); p(31, -8, 7, "d:mousse_pendante"); p(31, -8, 6, "d:mousse_pendante")
     # ------------------------------------------------ cour : pierres tombées au pied des murs, deux bancs de visiteurs, un tas de pierres de taille
     s.pierres({(x, z): 1 for x in range(7, 59) for z in range(7, 57) if min(x - 7, 58 - x, z - 7, 56 - z) < 3 or 20 < z < 30 and x > 30}, .075)
+    m(19, 1, 19, "tronc_couche", "south")
     p(37, 1, 44, "d:banc_parc[facing=west]"); p(29, 1, 30, "d:banc_parc_casse[facing=west]")

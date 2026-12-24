@@ -62,7 +62,7 @@ def peindre(v,bio):
         A,R=v.routes[a],v.routes[j]
         if R.MA[qj]>=3 and R.MA[qj]!=NE and A.MA[ka]<=1 and R.genre!='sentier':
             m=np.flatnonzero((np.abs(X-p[0])<24)&(np.abs(Z-p[1])<24)&c&(q==j)&(ma>=3)); s=np.abs(ix[m]*.5-qj*.5)-A.CH[ka]; o[m[s<6.5+5.5*(n1[m]-.25)]]=MR.ASPHALTE_USE
-    o[z==BORDURE]=MR.BORDURE; o[z==TROTTOIR]=MR.TROTTOIR; o[z==LISIERE]=0
+    o[z==BORDURE]=MR.BORDURE; o[z==TROTTOIR]=MR.TROTTOIR; o[z==LISIERE]=0; m=(ma==MATIERES_ROUTE.index('pave'))&(tr<=1.05)&((z==BORDURE)|(z==TROTTOIR)|(z==LISIERE)); o[m]=MR.PAVE          # ruelle pavée : des pavés d'un mur à l'autre
     a=z==ACCOT; froid=(b==10)|(b==11); sec=(b==8)
     def doux(m,sig):
         """Contour d'une matière sans crans d'une case : le masque est lissé puis coupé à la moitié."""
@@ -92,7 +92,34 @@ def accoster(v,X,ch,n):
             d,i=r.axe.arbre.query(X,distance_upper_bound=14); ok=np.isfinite(d); w=np.zeros(len(X),bool); w[ok]=d[ok]<r.CH[i[ok]]+r.AC[i[ok]]+ch+1; k=len(X)-(np.flatnonzero(~w)[-1]+1) if (~w).any() else len(X)
             if k*.5<=float(r.CH.min()+r.AC.min())+ch+6 or k==len(X): continue
             a=X[len(X)-k-1]; q=r.axe.P[int(r.axe.arbre.query(a)[1])]; m=max(2,int(np.hypot(*(q-a))/.5)); X=np.concatenate([X[:len(X)-k-1],a+(q-a)*np.linspace(0,1,m)[:,None]]); break
+        for r in v.routes[:n]:                                            # et jamais contre la culée d'un pont : il arrive quelques mètres plus loin
+            for u in r.o.get('ouvrages') or ():
+                c=0 if u['axe']=='x' else 1; L=float(r.CH.max())
+                for bout,sg in((u['a'],-1),(u['b'],1)):
+                    t=(X[:,c]-bout)*sg; la=np.abs(X[:,1-c]-u['c'])
+                    if not(la[-1]<L+3 and -3<t[-1]<15): continue
+                    dedans=(la<L+8)&(t>-8)&(t<16); k=len(X)-(np.flatnonzero(~dedans)[-1]+1) if (~dedans).any() else len(X)
+                    if k==len(X): continue
+                    p=[0,0]; p[c],p[1-c]=bout+sg*17,u['c']; q=r.axe.P[int(r.axe.arbre.query(p)[1])]; a=X[len(X)-k-1]; m=max(2,int(np.hypot(*(q-a))/.5)); X=np.concatenate([X[:len(X)-k-1],a+(q-a)*np.linspace(0,1,m)[:,None]])
     return X
+PLATS=('petit_','poste_barrage','arctique_garde','militaire_poste_garde','gaz_garde','hameau_porte')
+def paliers(v):
+    """Un barrage, un poste de garde ou un accident posé SUR une route est plat : la route l'est donc aussi sur toute sa longueur, à sa hauteur, et monte ou descend avant et après. Le chemin d'un bunker arrive à la hauteur de sa porte."""
+    R=sys.modules.get('registre'); TOUS=getattr(R,'TOUS',None) or {}
+    for nom,m in list(sys.modules.items()):
+        if not nom.startswith('ville_'): continue
+        for q in getattr(m,'POSES',None) or ():
+            o=q[5] if len(q)>5 and isinstance(q[5],dict) else {}; b=TOUS.get(q[0]); route=bool(o.get('route')) and q[0].startswith(PLATS); bunker=q[0].startswith('bunker_') and o.get('y') is not None
+            if b is None or not(route or bunker): continue
+            l,_,d=b['taille']; l,d=(d,l) if q[4]%2 else (l,d); a=np.array([q[2],q[3]],float); c=a+(l,d); com={'y':None if o.get('y') is None else float(o['y'])+1,'nom':q[0]}
+            for r in v.routes:
+                P=r.axe.P
+                if (P.max(0)<a).any() or (P.min(0)>c).any(): continue
+                g,n=nd.label(((P>=a)&(P<c)).all(1))
+                for w in nd.find_objects(g):
+                    i,j=w[0].start,w[0].stop-1
+                    if j-i<8 or bunker and not(r.genre in('chemin','sentier') and (i<6 or j>len(P)-7)): continue
+                    r.paliers.append((i,j,com))
 def chantier(T,reseaux,fen=None):
     """Toutes les voies, calculées (emprise, hauteurs, talus) mais pas encore posées."""
     sol=surface(T); eau=np.where(T['eau']>T['h'],T['eau']+.9,-99.).astype(np.float32); g=reseaux.get('general') or {}; rail=Voie.lire(g['rail'],g.get('gares',())) if g.get('rail') else None
@@ -117,6 +144,7 @@ def chantier(T,reseaux,fen=None):
                 if not ferme: X=pont_droit(v,X,c,o,nom)
                 v.route(nom,c,None,ferme,X,**o)
         except Exception as e: print('[routes] rue %s (%s) sautée : %s: %s'%(nom,q.get('ville'),type(e).__name__,e))
+    paliers(v)
     with warnings.catch_warnings(): warnings.simplefilter('ignore'); v.calculer()
     if rail is not None:                                                  # passages à niveau dans le tracé du train
         for r,q,i,mode,sn in v.niveaux:
@@ -147,10 +175,23 @@ def poser(T,v,general=None):
             else:                                                         # traversée restée en biais (petit chemin sans place) : passerelle qui suit le tracé
                 t=PO.pont(V,v,r,u['p0'],u['p1'],'bois' if r.genre in('chemin','sentier','neige') else 'beton')
                 if len(t.k): o=h[t.k,t.i]>=t.yb-2; a,b=t.k[o],t.i[o]; h[a,b]=t.yb[o]-3; n[a,b]=0; w=eau[a,b]; w[w<=h[a,b]]=-99; eau[a,b]=w; occ[t.k,t.i]=5
-    if v.rail is not None: RP.viaducs(V,v,T); voie_pleine(V,v,T)
+    if v.rail is not None: RP.viaducs(V,v,T)
+    soutenir(V,v,T)
+    if v.rail is not None: voie_pleine(V,v,T)
     MO.poser(V,v,T,general)
     MO.objets(V,T)
     return V
+def soutenir(V,v,T):
+    """Remblai coupé net (rivière, route ou maison trop proche pour un talus) : le côté devient un vrai mur de soutènement en pierre, jamais une paroi de terre ou de gravier."""
+    S=(slice(v.z0+DEMI,v.z0+DEMI+v.H),slice(v.x0+DEMI,v.x0+DEMI+v.W)); h,n,occ,bio=T['h'][S].astype(np.int32),T['n'][S],T['occupe'][S],T['bio'][S]; m=(v.touche|(v.zone>0)|(v.plate if v.rail is not None else False))&(v.sol>v.sol0+.6)&(occ!=5); fond=np.full(h.shape,9999,np.int32)
+    for dz,dx in((1,0),(-1,0),(0,1),(0,-1)):
+        a=np.full(h.shape,9999,np.int32); s=(slice(max(0,dz),v.H+min(0,dz)),slice(max(0,dx),v.W+min(0,dx))); t=(slice(max(0,-dz),v.H+min(0,-dz)),slice(max(0,-dx),v.W+min(0,-dx))); a[t]=(h+(n>=4))[s]; fond=np.minimum(fond,a)
+    saut=np.where(m,h-fond,0); net=saut>=3; net|=(saut>=2)&nd.binary_dilation(net,np.ones((3,3),bool),iterations=2); g,n_=nd.label(net,np.ones((3,3))); t=np.bincount(g.ravel(),minlength=n_+1); net&=t[g]>=4; k,i=np.nonzero(net); k_=0          # un talus raide reste en herbe ; seules les vraies parois deviennent des murs
+    for a,b in zip(k.tolist(),i.tolist()):
+        x,z=b+v.x0,a+v.z0; mur=OU.D_+'pierre_sable' if bio[a,b]==8 else OU.P_+'stone_bricks'; haut=int(h[a,b])-(1 if v.zone[a,b]==CHAUSSEE and n[a,b]==0 else 0)
+        for y in range(max(int(fond[a,b])+1,haut-14),haut+1):
+            if V.lire(x,y,z) in(None,0): V.pose(x,y,z,mur); k_+=1
+    v.murs=k_; v.murs_l=[(b+v.x0,a+v.z0,int(h[a,b]-fond[a,b]),int(v.qui[a,b]),bool(v.plate[a,b]) if v.rail is not None else False) for a,b in zip(k.tolist(),i.tolist())]
 def voie_pleine(V,v,T):
     """Blocs de collision invisibles sous la voie dessinée : même calcul que VoieServeur (« /train voie remplir tout »), seulement dans l'air."""
     R=v.rail; n=R.n; P,hh=R.P,R.h; i=np.arange(n); m=(P[:,0]>v.x0-6)&(P[:,0]<v.x0+v.W+6)&(P[:,1]>v.z0-6)&(P[:,1]<v.z0+v.H+6)&(R.G!='P'); i=i[m]

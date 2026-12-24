@@ -9,7 +9,7 @@ from _grands import poser_grand  # noqa: E402
 from diagonales import cable, poutre  # noqa: E402
 
 BETON, BRUT = "smooth_stone", "d:beton_banche"
-ROUTE, FENTE, BANDE = "d:couche_asphalte_use[niveau=8]", "d:bitume_fissure", "d:marquage_blanc"
+ROUTE, FENTE = "d:couche_asphalte_use[niveau=8]", "d:bitume_fissure"
 
 
 # ------------------------------------------------------------------------------------------------ voie express
@@ -53,8 +53,6 @@ def vertigny_viaduc(v, alea, o):
                     v.pose(x, 1, z, BRUT)
             else:
                 e = FENTE if use[x, w + 6] else ROUTE
-                if w == 0 and (x // 4) % 3 == 0 and not use[x, 6]:
-                    e = BANDE
                 v.pose(x, 0, z, e); v.pose(x, -1, z, BRUT)
                 if abs(w) in (4, 5):
                     v.pose(x, -2, z, BRUT)
@@ -430,10 +428,10 @@ def vertigny_inondee(v, alea, o):
                 v.pose(x, 0, z, "seagrass")
             if h2 < 1 and abs(w) > 1.5 and alea.random() < 0.06:
                 v.pose(x, 1, z, "lily_pad")
-        # mur de soutènement vers la place, au sud
-        zm = int(math.ceil(zc + 6.6))
+        # mur de soutènement vers la place, au sud, collé au trottoir
+        zm = next(z for z in range(v.p) if z + 0.5 - zc > 6.6)
         if bout > 7:
-            for z in range(zm, min(v.p, zm + 2)):
+            for z in range(zm, min(v.p, zm + 3)):
                 for q in range(-5, 5):
                     v.pose(x, q, z, "mossy_stone_bricks" if fen[(q * 3) % v.p, x] else "stone_bricks")
             if not (18 <= x <= 21 or 43 <= x <= 46):
@@ -455,7 +453,7 @@ def vertigny_inondee(v, alea, o):
                 v.pose(x, q, z1 + 1, "air")
     # ce que l'eau a laissé
     for x, w, n, f in ((15, -1, "voiture_civile_5_bleue", "east"), (28, 1, "voiture_civile_1_verte", "west"), (37, -1, "voiture_civile_1_rouge", "west"), (50, -1, "camionnette_jaune", "west")):
-        z = int(round(axe(x) + 4.3 * w))
+        z = int(round(axe(x) + (3.3 if w > 0 else -4.3)))
         for a in range(-4, 5):                                       # rien ne pousse sous une voiture
             for b in range(-3, 4):
                 if v.dedans(x + a, 1, z + b) and v.nom_de(x + a, 1, z + b).endswith("lily_pad"):

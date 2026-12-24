@@ -10,10 +10,19 @@ import numpy as np
 
 G, H, HU, HB = "d:carlingue_grise", "d:panneau_carlingue", "d:panneau_carlingue_use", "d:panneau_carlingue_brule"
 BA, BU, PG = "d:panneau_carlingue_bande", "d:panneau_carlingue_bande_use", "d:panneau_polaire_gris"
+W = "polished_diorite"                                               # le dos peint en blanc (blanc cassé, lisse) ; le ventre reste en tôle grise
 COQUE = [(d, y) for d in (-3, 3) for y in range(2, 7)] + [(d, y) for d in (-2, 2) for y in (1, 7)] + [(d, y) for d in (-1, 0, 1) for y in (0, 7, 8)]      # cases de la peau, (travers, hauteur)
 VUES = {"avion_ecrase_cabine": [("Allée vers l'avant", 15.5, 3.62, 7.5, 0, 2), ("La déchirure", 1.5, 2.62, 17.5, 270, 0), ("Soute arrière", 15.5, 0.62, 2.0, 0, 2), ("Vers l'arrière", 15.8, 3.62, 26.5, 180, 4)],
         "avion_ecrase_nez": [("Poste de pilotage", 12.5, 5.62, 12.4, 0, 6), ("Cabine avant", 12.6, 5.62, 4.6, 0, 4), ("De côté", 2.0, 2.62, 17.0, 285, -6)],
         "avion_ecrase_queue": [("Dedans", 10.5, 4.62, 22.0, 180, 2)]}
+
+
+def wst(face, haut=False):
+    return "%s_stairs[facing=%s,half=%s]" % (W, face, "top" if haut else "bottom")
+
+
+def wda(t="bottom"):
+    return "%s_slab[type=%s]" % (W, t)
 
 
 def _hublot(face, use=False):
@@ -34,10 +43,10 @@ def _tranche(v, cx, z, y0, hublot=True):
     s.p(3, y0 + 4, z, BA)
     v.pose(cx + 3, y0 + 5, z, _hublot("east") if hublot else H)
     v.pose(cx - 3, y0 + 5, z, _hublot("west") if hublot else H)
-    s.p(3, y0 + 6, z, st(G, "west"))
-    s.p(2, y0 + 7, z, st(G, "west"))
-    s.b(0, y0 + 7, z, 1, y0 + 7, z, G)
-    s.b(0, y0 + 8, z, 1, y0 + 8, z, da(G))
+    s.p(3, y0 + 6, z, wst("west"))
+    s.p(2, y0 + 7, z, wst("west"))
+    s.b(0, y0 + 7, z, 1, y0 + 7, z, W)
+    s.b(0, y0 + 8, z, 1, y0 + 8, z, wda())
 
 
 def _dechirer(v, cx, y0, z0, sens, prof=4.0):
@@ -80,8 +89,17 @@ def _nacelle(v, cx, y, z0, z1, creux=(), brule=0.18):
 
 
 def _user(v, cx, y0, z0, z1, part=0.16):
-    """Tôles rouillées et éraflées par nappes."""
+    """Tôles rouillées et éraflées par nappes ; sur le dos, la peinture est partie par plaques."""
     import scipy.ndimage as nd
+    dos = [(-3, 6), (-2, 7), (-1, 8), (0, 8), (1, 8), (2, 7), (3, 6)]
+    m = nd.gaussian_filter(v.alea.normal(size=(abs(z1 - z0) + 1, 7)), (1.7, 1.1))
+    seuil = np.quantile(m, 0.87)
+    for z in range(z0, z1 + 1):
+        for i, (d, y) in enumerate(dos):
+            e = v.nom_de(cx + d, y0 + y, z) or ""
+            if m[z - z0, i] > seuil and W in e:
+                q = dict(w.split("=") for w in e[e.index("[") + 1:-1].split(",")) if "[" in e else {}
+                v.pose(cx + d, y0 + y, z, st(G, q["facing"], q.get("half") == "top") if "stairs" in e else da(G, q.get("type", "bottom")) if "slab" in e else G)
     n = nd.gaussian_filter(v.alea.normal(size=(12, abs(z1 - z0) + 1, 2)), (1.2, 1.6, 0))
     s = np.quantile(n, 1 - part)
     for z in range(z0, z1 + 1):
@@ -100,7 +118,7 @@ def _user(v, cx, y0, z0, z1, part=0.16):
 def _rangees(v, cx, y0, zs, manque=0.14):
     """Rangées de sièges face au nez : trois à l'ouest, deux à l'est, allée de deux ; coffres à bagages et masques au-dessus. Rien là où le plancher ou le plafond manque."""
     al = v.alea
-    plein = lambda x, y, z: "carlingue_grise" in (v.nom_de(x, y, z) or "")  # noqa: E731
+    plein = lambda x, y, z: any(k in (v.nom_de(x, y, z) or "") for k in ("carlingue_grise", W))  # noqa: E731
     for z in zs:
         for d, n in ((-2, "siege_avion_double"), (-1, "siege_avion"), (2, "siege_avion_double")):
             if plein(cx + d, y0 + 3, z) and v.libre(cx + d, y0 + 4, z) and al.random() > manque:
@@ -227,18 +245,18 @@ def avion_ecrase_nez(v, alea, o):
     N = "black_stained_glass"
     _tranche(v, cx, 15, y0, False)
     s.b(0, y0 + 8, 15, 1, y0 + 8, 15, AIR)
-    s.b(0, y0 + 7, 15, 2, y0 + 7, 15, st(G, "north"))
+    s.b(0, y0 + 7, 15, 2, y0 + 7, 15, wst("north"))
     s.b(0, y0 + 6, 15, 2, y0 + 6, 15, N)
     s.p(3, y0 + 5, 15, N)
     s.b(0, y0 + 2, 16, 3, y0 + 4, 16, H)
     s.p(3, y0 + 4, 16, BA)
     s.b(0, y0 + 5, 16, 2, y0 + 5, 16, N)
-    s.p(3, y0 + 5, 16, st(G, "north"))
+    s.p(3, y0 + 5, 16, wst("north"))
     s.p(3, y0 + 2, 16, st(G, "west", True))
     s.b(0, y0 + 1, 16, 2, y0 + 1, 16, st(G, "north", True))
     s.b(0, y0 + 2, 17, 2, y0 + 3, 17, H)
-    s.b(0, y0 + 4, 17, 2, y0 + 4, 17, st(G, "north"))
-    s.p(3, y0 + 3, 17, st(G, "north"))
+    s.b(0, y0 + 4, 17, 2, y0 + 4, 17, wst("north"))
+    s.p(3, y0 + 3, 17, wst("north"))
     s.p(3, y0 + 2, 17, st(G, "north", True))
     s.b(0, y0 + 2, 18, 1, y0 + 2, 18, st(G, "north", True))
     s.b(0, y0 + 3, 18, 1, y0 + 3, 18, st(G, "north"))
@@ -292,12 +310,12 @@ def avion_ecrase_queue(v, alea, o):
         for y in range(bas + 1, 7 if w == 3 else 8 if w else 7):
             s.p(w, y0 + y, z, st(G, "west", True) if y == bas + 1 and w > 1 else BA if y == 4 and w == 3 else H)
         if w == 3:
-            s.p(3, y0 + 6, z, st(G, "west"))
-            s.p(2, y0 + 7, z, st(G, "west"))
+            s.p(3, y0 + 6, z, wst("west"))
+            s.p(2, y0 + 7, z, wst("west"))
         elif w:
-            s.p(w, y0 + 7, z, st(G, "west"))
-        s.b(0, y0 + 7, z, 1 if w > 1 else 0, y0 + 7, z, G)
-        s.b(0, y0 + 8, z, 1 if w > 1 else 0, y0 + 8, z, da(G))
+            s.p(w, y0 + 7, z, wst("west"))
+        s.b(0, y0 + 7, z, 1 if w > 1 else 0, y0 + 7, z, W)
+        s.b(0, y0 + 8, z, 1 if w > 1 else 0, y0 + 8, z, wda())
         if w > 1:
             s.b(0, y0 + bas + 1, z, w - 1, y0 + 6, z, AIR)
             if bas <= 2:
