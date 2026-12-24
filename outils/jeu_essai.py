@@ -57,6 +57,8 @@ FORGE = "47.4.0"   # version de Forge des joueurs (gradle.properties, outils/pac
 VERSION = "%s-forge-%s" % (MINECRAFT, FORGE)
 PSEUDO = "HzCapture"
 # début de chaque script : inscription et connexion à AuthMe (mot de passe au hasard, « @mdp »), puis personnage validé (Entrée)
+# fenêtre de chargement de Forge (« early display ») plantée au tout début du lancement
+PLANTAGE_FORGE = r"Crash during font initialization|Failed to initialize graphics window"
 PREAMBULE = [
     {"attendre": 40}, {"commande": "register @mdp @mdp"}, {"attendre_ecran": "CharacterCreatorScreen", "max": 600}, {"attendre": 40},
     {"capture": "a00_personnage"}, {"touche_ecran": 257}, {"attendre": 60}, {"fermer": True}, {"attendre": 20},
@@ -455,10 +457,24 @@ def jouer(a):
         suivi.start()
         debut = time.time()
         depuis = serveur.nb()
-        with open(rapport / "client.log", "wb") as log:
-            client = subprocess.Popen(cmd, cwd=jeu, stdout=log, stderr=subprocess.STDOUT, env=ce)
-        dire("client lancé (%s)" % taille)
-        if serveur.attendre(re.escape(PSEUDO) + r".*(logged in with entity|joined the game|a rejoint)", depuis, a.attente_client * 60):
+        entre = False
+        for lancement in range(3):
+            with open(rapport / "client.log", "wb") as log:
+                client = subprocess.Popen(cmd, cwd=jeu, stdout=log, stderr=subprocess.STDOUT, env=ce)
+            dire("client lancé (%s)" % taille)
+            limite, plante = time.time() + a.attente_client * 60, False
+            while time.time() < limite and not entre and not plante:
+                entre = serveur.attendre(re.escape(PSEUDO) + r".*(logged in with entity|joined the game|a rejoint)", depuis, 10)
+                plante = not entre and (client.poll() is not None or re.search(
+                    PLANTAGE_FORGE, (rapport / "client.log").read_text(encoding="utf-8", errors="replace")[:60000]) is not None)
+            if not plante:
+                break
+            # bug rare de Forge (24/12, 1 lancement sur une soixantaine) : sa fenêtre de chargement plante au départ, puis le jeu ; un
+            # joueur relance, l'essai aussi
+            dire("la fenêtre de chargement de Forge a planté (bug connu, rare) : on relance le jeu")
+            client.kill()
+            client.wait(20)
+        if entre:
             dire("%s est entré sur le serveur %d s après le lancement du client" % (PSEUDO, time.time() - debut))
         else:
             dire("ÉCHEC : le client n'est jamais entré (client encore ouvert : %s)" % (client.poll() is None))

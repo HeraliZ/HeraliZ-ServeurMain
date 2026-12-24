@@ -297,3 +297,56 @@ class Lot:
                 faits.append({"model": mm, **({"weight": p} if p != 1 else {})})
             tirages += faits
         self.json("%s/blockstates/%s.json" % (espace, nom), {"variants": {"": tirages if len(tirages) > 1 else tirages[0]}})
+
+
+# ------------------------------------------------------------------------------------------------ dégradés de tons et matières de base
+def rampe(v, etapes):
+    """Valeur (écart à la moyenne) -> couleur, sur un dégradé choisi : [(valeur, (r, v, b)), ...]. Pas de couleur parasite."""
+    x = np.array([e[0] for e in etapes], float)
+    q = np.array([oklab(np.array(e[1], float)) for e in etapes])
+    return rvb(np.stack([np.interp(v, x, q[:, c]) for c in range(3)], -1))
+
+
+def degrade(couleur, ecart=0.16, froid=0.012, nb=5):
+    """Dégradé autour d'une couleur : ombres un peu plus froides et plus denses, lumières un peu plus chaudes."""
+    q = oklab(np.asarray(couleur, float))
+    out = []
+    for t in np.linspace(-1, 1, nb):
+        k = 1 - 0.10 * t                                                  # les ombres gardent leur couleur
+        out.append((2.6 * t, rvb(q * (1, k, k) + (ecart * t, 0.15 * froid * t, froid * t))))
+    return out
+
+
+def plaques(r, n, taille, seuil, centre=None, etire=1.0):
+    """Tache aux bords déchiquetés (0..1) loin du bord de l'image : écaille d'enduit, éclat."""
+    f = champ(r, n, taille, taille * etire) + 0.42 * champ(r, n, taille / 3.2) + 0.16 * champ(r, n, taille / 8)
+    if centre is not None:
+        y, x = np.mgrid[0:n, 0:n] + 0.5
+        d = np.hypot((y - centre[0]), (x - centre[1]) / etire)
+        f = f * 0.55 + 2.2 - d / centre[2] * 2.2
+    f = f - 4.0 * (1 - fenetre(n, 26))
+    return lisse(seuil - 0.05, seuil + 0.05, f), f
+
+
+def entaille(img, trou, k, fond, epais=3):
+    """Pose « fond » dans le trou, avec l'ombre du bord haut-gauche et le filet clair du bord bas-droit de la couche écaillée."""
+    ombre_ = np.clip(k - np.roll(k, (epais, epais), (0, 1)), 0, 1)
+    clair = np.clip(np.roll(k, (-epais, -epais), (0, 1)) - k, 0, 1)
+    bord = np.clip(np.roll(k, (epais, epais), (0, 1)) - k, 0, 1)
+    out = melange(img, eclat(fond, 1 - 0.42 * nd.gaussian_filter(ombre_, 1.0, mode="wrap")), k)
+    out = eclat(out, 1 + 0.16 * clair)
+    return eclat(out, 1 - 0.10 * bord)
+
+
+def coulures(r, n, nb, long=(60, 150), larg=(4, 12)):
+    """Traînées de pluie verticales qui se raccordent (0..1), plus fortes en haut."""
+    t = np.zeros((n, n))
+    y = np.arange(n) + 0.5
+    for _ in range(nb):
+        x, y0, L, w = r.uniform(0, n), r.uniform(0, n), r.uniform(*long), r.uniform(*larg)
+        dy = (y - y0) % n
+        a = np.where(dy < L, np.minimum(dy / 10, 1) * (1 - dy / L) ** 0.8, 0)
+        cx = x + 3 * np.sin(y / 31 + r.uniform(0, 6))
+        dx = np.abs((np.arange(n)[None, :] + 0.5 - cx[:, None] + n / 2) % n - n / 2)
+        t = np.maximum(t, a[:, None] * np.exp(-(dx / w) ** 2))
+    return t

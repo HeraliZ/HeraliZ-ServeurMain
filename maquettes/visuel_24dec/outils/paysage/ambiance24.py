@@ -318,7 +318,7 @@ def _ciel_neuf(D, e, biome, vue, fog, ecart, tex_nuages, temps):
         n = tex_nuages.shape[0]
         p = _lire(np.pad(tex_nuages, ((1, 1), (1, 1), (0, 0)), mode="wrap"), ((D[..., 0] * q + t + 0.13) % 1.0) * n + 1, ((D[..., 2] * q + t * 0.25 + 0.41) % 1.0) * n + 1)
         s = mix(P["NUAGES_CLAIR"], P["NUAGES_COUVERT"], e.nuages)
-        a = lisse(s, s + 0.22, p[..., 0]) * mix(0.86, 0.94, e.nuages) * (1 - e.nuit) * (1 - ecart) * lisse(0.13 * ep, 0.9 * ep, h) * ras * (1 - e.brume)
+        a = lisse(s, s + mix(P["BORD_CLAIR"], P["BORD_COUVERT"], e.nuages), p[..., 0]) * mix(0.86, 0.94, e.nuages) * (1 - e.nuit) * (1 - ecart) * lisse(0.13 * ep, 0.9 * ep, h) * ras * (1 - e.brume)
         c = c + (e.ombre_nuage + (e.clair_nuage - e.ombre_nuage) * p[..., 1:2] - c) * a[..., None]
     return c
 
