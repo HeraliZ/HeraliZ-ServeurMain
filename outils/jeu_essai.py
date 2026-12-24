@@ -258,6 +258,8 @@ def dossier_de_jeu(jeu, script, serveur, vue=None, mdp=None, retour=False):
     (jeu / "options.txt").write_text("".join("%s:%s\n" % kv for kv in options.items()), encoding="utf-8")
     (jeu / "capture").mkdir(exist_ok=True)
     etapes = ((RETOUR if retour else PREAMBULE) if script.get("options", {}).get("connexion", True) else []) + script["etapes"]
+    if not (isinstance(etapes[-1], dict) and etapes[-1].get("fin")):
+        etapes = etapes + [{"fin": True}]      # sans elle le jeu reste ouvert et la partie attend son délai d'une heure (24/12)
     texte = json.dumps(dict(script, etapes=etapes), ensure_ascii=False).replace("@mdp", mdp or secrets.token_urlsafe(18))
     (jeu / "capture" / "script.json").write_text(texte, encoding="utf-8")
     (jeu / "capture" / "journal.txt").unlink(missing_ok=True)
