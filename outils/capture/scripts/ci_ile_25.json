@@ -34,15 +34,261 @@
    "console": "weather clear 100000"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j 1149.5 84.98 1439.5 35 4"
+   "console": "execute in minecraft:overworld run tp @j 1452.0 89.25 1268.0 120 6"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1452.0 0 1268.0 positioned over motion_blocking_no_leaves run tp @j ~ ~12.38 ~ 120 6"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    120,
+    6
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "radio_tour_effondree"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1012.0 80.20 1401.0 262 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1012.0 0 1401.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 262 -4"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    262,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "radio_avenue_entree"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1136.0 79.70 1409.0 130 -8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1136.0 0 1409.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 130 -8"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    130,
+    -8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "radio_ville_place"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1230.0 121.75 1410.0 110 22"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1230.0 0 1410.0 positioned over motion_blocking_no_leaves run tp @j ~ ~43.38 ~ 110 22"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    110,
+    22
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "radio_immeubles_haut"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1246.0 78.33 1360.0 262 -6"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1246.0 0 1360.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 262 -6"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    262,
+    -6
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "radio_parc_entree"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1300.0 75.58 1360.0 272 -18"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1300.0 0 1360.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 272 -18"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    272,
+    -18
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "radio_grande_roue"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1262.0 110.13 1330.0 300 20"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1262.0 0 1330.0 positioned over motion_blocking_no_leaves run tp @j ~ ~32.38 ~ 300 20"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    300,
+    20
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "radio_parc_haut"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1334.0 74.20 1377.0 320 -10"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1334.0 0 1377.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 320 -10"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    320,
+    -10
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "radio_montagnes_russes"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1284.5 76.08 1336.5 235 6"
   },
   {
    "attendre": 150
   },
   {
    "regard": [
-    35,
-    4
+    235,
+    6
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "radio_autos"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1186.5 78.98 1515.5 55 6"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    55,
+    6
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "radio_piscine_dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1135.5 81.98 1451.5 0 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    0,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "radio_fetes_salle"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1153.5 85.98 1439.5 36 12"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    36,
+    12
    ]
   },
   {
@@ -52,15 +298,15 @@
    "capture": "radio_fetes_foyer"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j 1096.5 79.98 1439.5 165 4"
+   "console": "execute in minecraft:overworld run tp @j 1091.5 80.98 1441.5 198 12"
   },
   {
    "attendre": 150
   },
   {
    "regard": [
-    165,
-    4
+    198,
+    12
    ]
   },
   {
@@ -70,15 +316,15 @@
    "capture": "radio_hotel_hall"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j 1176.5 78.98 1418.5 305 4"
+   "console": "execute in minecraft:overworld run tp @j 1182.5 79.98 1427.5 18 12"
   },
   {
    "attendre": 150
   },
   {
    "regard": [
-    305,
-    4
+    18,
+    12
    ]
   },
   {
@@ -110,240 +356,6 @@
   },
   {
    "capture": "radio_maternelle_cour"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j 1112.0 80.33 1422.0 250 -10"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "console": "execute in minecraft:overworld positioned 1112.0 0 1422.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 250 -10"
-  },
-  {
-   "attendre": 20
-  },
-  {
-   "regard": [
-    250,
-    -10
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "radio_ville_place_est"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j 1360.0 76.83 1259.0 330 -5"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "console": "execute in minecraft:overworld positioned 1360.0 0 1259.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 330 -5"
-  },
-  {
-   "attendre": 20
-  },
-  {
-   "regard": [
-    330,
-    -5
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "radio_labo"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j 1238.0 83.25 1262.0 250 14"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "console": "execute in minecraft:overworld positioned 1238.0 0 1262.0 positioned over motion_blocking_no_leaves run tp @j ~ ~4.38 ~ 250 14"
-  },
-  {
-   "attendre": 20
-  },
-  {
-   "regard": [
-    250,
-    14
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "radio_cimetiere_vehicules"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j 222.0 75.08 735.0 325 5"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "console": "execute in minecraft:overworld positioned 222.0 0 735.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 325 5"
-  },
-  {
-   "attendre": 20
-  },
-  {
-   "regard": [
-    325,
-    5
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "routes_vues_nationale_fontclaire"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j 318.0 77.25 838.0 300 26"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "console": "execute in minecraft:overworld positioned 318.0 0 838.0 positioned over motion_blocking_no_leaves run tp @j ~ ~7.38 ~ 300 26"
-  },
-  {
-   "attendre": 20
-  },
-  {
-   "regard": [
-    300,
-    26
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "routes_vues_carrefour_fontclaire"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j 60.0 70.70 560.0 205 6"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "console": "execute in minecraft:overworld positioned 60.0 0 560.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 205 6"
-  },
-  {
-   "attendre": 20
-  },
-  {
-   "regard": [
-    205,
-    6
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "routes_vues_rue_clairval"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j 274.9 70.18 835.0 211 6"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "regard": [
-    211,
-    6
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "routes_vues_pont_pierre"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j 1290.4 75.18 -854.6 248 4"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "regard": [
-    248,
-    4
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "routes_vues_prison_entree"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j 1415.2 74.48 -854.4 144 6"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "regard": [
-    144,
-    6
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "routes_vues_prison_cote"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j 1362.7 75.18 -905.7 248 4"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "regard": [
-    248,
-    4
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "routes_vues_prison_travee"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j 1278.4 73.48 -912.0 269 6"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "regard": [
-    269,
-    6
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "routes_vues_prison_rampe"
   },
   {
    "console": "diag etat"

@@ -34,13 +34,85 @@
    "console": "weather clear 100000"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j -1014.0 120.50 1461.0 45 26"
+   "console": "execute in minecraft:overworld run tp @j -880.8 81.20 -203.6 10 0"
   },
   {
    "attendre": 150
   },
   {
-   "console": "execute in minecraft:overworld positioned -1014.0 0 1461.0 positioned over motion_blocking_no_leaves run tp @j ~ ~32.38 ~ 45 26"
+   "console": "execute in minecraft:overworld positioned -880.8 0 -203.6 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 10 0"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    10,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "hameaux_bois_noir"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -837.0 111.00 -192.0 90 26"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -837.0 0 -192.0 positioned over motion_blocking_no_leaves run tp @j ~ ~32.38 ~ 90 26"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    90,
+    26
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "hameaux_bois_noir_haut"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1081.5 71.45 1521.5 210 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -1081.5 0 1521.5 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 210 0"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    210,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "hameaux_lavandou"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1024.0 122.00 1457.0 45 26"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -1024.0 0 1457.0 positioned over motion_blocking_no_leaves run tp @j ~ ~32.38 ~ 45 26"
   },
   {
    "attendre": 20
@@ -58,20 +130,20 @@
    "capture": "hameaux_lavandou_haut"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j 645.5 83.33 -349.5 270 0"
+   "console": "execute in minecraft:overworld run tp @j 646.5 83.45 -344.5 250 0"
   },
   {
    "attendre": 150
   },
   {
-   "console": "execute in minecraft:overworld positioned 645.5 0 -349.5 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 270 0"
+   "console": "execute in minecraft:overworld positioned 646.5 0 -344.5 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 250 0"
   },
   {
    "attendre": 20
   },
   {
    "regard": [
-    270,
+    250,
     0
    ]
   },
@@ -82,20 +154,20 @@
    "capture": "hameaux_hautecol"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j 986.5 77.33 934.5 140 0"
+   "console": "execute in minecraft:overworld run tp @j 856.5 71.08 961.5 20 0"
   },
   {
    "attendre": 150
   },
   {
-   "console": "execute in minecraft:overworld positioned 986.5 0 934.5 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 140 0"
+   "console": "execute in minecraft:overworld positioned 856.5 0 961.5 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 20 0"
   },
   {
    "attendre": 20
   },
   {
    "regard": [
-    140,
+    20,
     0
    ]
   },
@@ -130,15 +202,15 @@
    "capture": "industrie_lieux_conserverie"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j -424.0 80.98 859.0 110 2"
+   "console": "execute in minecraft:overworld run tp @j -427.5 81.98 861.5 132 4"
   },
   {
    "attendre": 150
   },
   {
    "regard": [
-    110,
-    2
+    132,
+    4
    ]
   },
   {
@@ -190,15 +262,15 @@
    "capture": "industrie_lieux_silo"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j 460.0 95.08 729.0 290 4"
+   "console": "execute in minecraft:overworld run tp @j 457.5 95.98 732.5 288 12"
   },
   {
    "attendre": 150
   },
   {
    "regard": [
-    290,
-    4
+    288,
+    12
    ]
   },
   {
@@ -290,78 +362,6 @@
   },
   {
    "capture": "industrie_lieux_chateau_eau_galerie"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j -552.0 78.95 366.0 240 -16"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "console": "execute in minecraft:overworld positioned -552.0 0 366.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 240 -16"
-  },
-  {
-   "attendre": 20
-  },
-  {
-   "regard": [
-    240,
-    -16
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "industrie_lieux_chateau_eau_perce"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j -436.0 77.45 708.0 20 -16"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "console": "execute in minecraft:overworld positioned -436.0 0 708.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 20 -16"
-  },
-  {
-   "attendre": 20
-  },
-  {
-   "regard": [
-    20,
-    -16
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "industrie_lieux_reservoir_valmont"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j 902.0 72.45 618.0 30 -14"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "console": "execute in minecraft:overworld positioned 902.0 0 618.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 30 -14"
-  },
-  {
-   "attendre": 20
-  },
-  {
-   "regard": [
-    30,
-    -14
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "industrie_lieux_reservoir_desert"
   },
   {
    "console": "diag etat"

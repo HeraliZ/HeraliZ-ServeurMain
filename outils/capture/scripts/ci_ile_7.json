@@ -34,6 +34,54 @@
    "console": "weather clear 100000"
   },
   {
+   "console": "execute in minecraft:overworld run tp @j -874.0 65.58 -1052.0 330 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -874.0 0 -1052.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 330 0"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    330,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "belcourt_pont_de_glace"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -885.0 101.58 -748.0 200 -10"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -885.0 0 -748.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 200 -10"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    200,
+    -10
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "belcourt_sanatorium"
+  },
+  {
    "console": "execute in minecraft:overworld run tp @j -877.0 100.08 -780.0 230 0"
   },
   {
@@ -184,6 +232,24 @@
    "capture": "bunkers_bois_labo"
   },
   {
+   "console": "execute in minecraft:overworld run tp @j -354.6 97.00 211.5 125 8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    125,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_bois_infirmerie"
+  },
+  {
    "console": "execute in minecraft:overworld run tp @j -371.6 91.00 154.5 272 5"
   },
   {
@@ -254,60 +320,6 @@
   },
   {
    "capture": "bunkers_bois_archives_domino"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j -350.4 91.00 180.5 90 14"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "regard": [
-    90,
-    14
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "bunkers_bois_commandement_galerie"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j -353.5 85.00 171.5 40 -2"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "regard": [
-    40,
-    -2
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "bunkers_bois_commandement"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j -323.6 91.00 189.6 60 14"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "regard": [
-    60,
-    14
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "bunkers_bois_bureau"
   },
   {
    "console": "diag etat"

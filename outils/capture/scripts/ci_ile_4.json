@@ -196,15 +196,15 @@
    "capture": "barrage_usine_dedans"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j 420.5 73.98 -75.5 250 6"
+   "console": "execute in minecraft:overworld run tp @j 422.5 73.98 -77.5 336 4"
   },
   {
    "attendre": 150
   },
   {
    "regard": [
-    250,
-    6
+    336,
+    4
    ]
   },
   {

@@ -34,13 +34,37 @@
    "console": "weather clear 100000"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j 652.0 80.08 -650.5 90 2.2"
+   "console": "execute in minecraft:overworld run tp @j 621.5 81.20 707.0 180 1.1"
   },
   {
    "attendre": 150
   },
   {
-   "console": "execute in minecraft:overworld positioned 652.0 0 -650.5 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 90 2.2"
+   "console": "execute in minecraft:overworld positioned 621.5 0 707.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 180 1.1"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    180.0,
+    1.1
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "petits_lieux_barrage_routier"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 111.0 82.70 966.0 90 -3.3"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 111.0 0 966.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 90 -3.3"
   },
   {
    "attendre": 20
@@ -48,7 +72,79 @@
   {
    "regard": [
     90.0,
-    2.2
+    -3.3
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "petits_lieux_observation_enterre"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1362.0 64.20 754.0 0 1.3"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1362.0 0 754.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 0 1.3"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    0.0,
+    1.3
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "petits_lieux_cabane_rondins"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 278.5 83.08 176.0 180 -3.7"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 278.5 0 176.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 180 -3.7"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    180.0,
+    -3.7
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "petits_lieux_ruine_ferme"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -301.0 70.70 1029.5 270 1.7"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -301.0 0 1029.5 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 270 1.7"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    270.0,
+    1.7
    ]
   },
   {
@@ -58,21 +154,21 @@
    "capture": "petits_lieux_station_service"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j -1089.5 80.08 796.0 0 -17.4"
+   "console": "execute in minecraft:overworld run tp @j 682.0 78.33 -166.5 270 4.1"
   },
   {
    "attendre": 150
   },
   {
-   "console": "execute in minecraft:overworld positioned -1089.5 0 796.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 0 -17.4"
+   "console": "execute in minecraft:overworld positioned 682.0 0 -166.5 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 270 4.1"
   },
   {
    "attendre": 20
   },
   {
    "regard": [
-    0.0,
-    -17.4
+    270.0,
+    4.1
    ]
   },
   {
@@ -82,21 +178,21 @@
    "capture": "petits_lieux_convoi"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j 1430.5 64.20 736.0 0 0.5"
+   "console": "execute in minecraft:overworld run tp @j -36.0 89.83 -249.5 270 12.7"
   },
   {
    "attendre": 150
   },
   {
-   "console": "execute in minecraft:overworld positioned 1430.5 0 736.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 0 0.5"
+   "console": "execute in minecraft:overworld positioned -36.0 0 -249.5 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 270 12.7"
   },
   {
    "attendre": 20
   },
   {
    "regard": [
-    0.0,
-    0.5
+    270.0,
+    12.7
    ]
   },
   {
@@ -106,21 +202,21 @@
    "capture": "petits_lieux_helicoptere"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j 229.0 64.45 1078.5 90 1.5"
+   "console": "execute in minecraft:overworld run tp @j -1651.5 83.20 -227.0 0 2.3"
   },
   {
    "attendre": 150
   },
   {
-   "console": "execute in minecraft:overworld positioned 229.0 0 1078.5 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 90 1.5"
+   "console": "execute in minecraft:overworld positioned -1651.5 0 -227.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 0 2.3"
   },
   {
    "attendre": 20
   },
   {
    "regard": [
-    90.0,
-    1.5
+    0.0,
+    2.3
    ]
   },
   {
@@ -130,21 +226,21 @@
    "capture": "petits_lieux_avion_leger"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j 360.3 63.08 1710.4 228 0.2"
+   "console": "execute in minecraft:overworld run tp @j 1696.4 63.83 -232.8 138 -0.6"
   },
   {
    "attendre": 150
   },
   {
-   "console": "execute in minecraft:overworld positioned 360.3 0 1710.4 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 228 0.2"
+   "console": "execute in minecraft:overworld positioned 1696.4 0 -232.8 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 138 -0.6"
   },
   {
    "attendre": 20
   },
   {
    "regard": [
-    228.0,
-    0.2
+    138.0,
+    -0.6
    ]
   },
   {
@@ -154,21 +250,21 @@
    "capture": "petits_lieux_naufrage"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j 1761.0 63.21 544.5 90 -0.1"
+   "console": "execute in minecraft:overworld run tp @j 99.8 63.96 1440.0 30 0.8"
   },
   {
    "attendre": 150
   },
   {
-   "console": "execute in minecraft:overworld positioned 1761.0 0 544.5 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 90 -0.1"
+   "console": "execute in minecraft:overworld positioned 99.8 0 1440.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 30 0.8"
   },
   {
    "attendre": 20
   },
   {
    "regard": [
-    90.0,
-    -0.1
+    30.0,
+    0.8
    ]
   },
   {
@@ -178,7 +274,7 @@
    "capture": "petits_lieux_epave_voilier"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j -1317.5 64.08 1290.0 0 17.4"
+   "console": "execute in minecraft:overworld run tp @j -271.5 64.08 -1118.0 0 2.1"
   },
   {
    "attendre": 150
@@ -186,7 +282,7 @@
   {
    "regard": [
     0.0,
-    17.4
+    2.1
    ]
   },
   {
@@ -196,21 +292,21 @@
    "capture": "petits_lieux_carrelet"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j -1869.3 63.71 1417.8 204 0.7"
+   "console": "execute in minecraft:overworld run tp @j 200.0 63.58 1658.0 270 -2.2"
   },
   {
    "attendre": 150
   },
   {
-   "console": "execute in minecraft:overworld positioned -1869.3 0 1417.8 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 204 0.7"
+   "console": "execute in minecraft:overworld positioned 200.0 0 1658.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 270 -2.2"
   },
   {
    "attendre": 20
   },
   {
    "regard": [
-    204.0,
-    0.7
+    270.0,
+    -2.2
    ]
   },
   {
@@ -220,13 +316,13 @@
    "capture": "petits_lieux_cabines_bain"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j 758.0 78.83 130.5 90 3.5"
+   "console": "execute in minecraft:overworld run tp @j 859.0 78.83 264.5 90 1.3"
   },
   {
    "attendre": 150
   },
   {
-   "console": "execute in minecraft:overworld positioned 758.0 0 130.5 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 90 3.5"
+   "console": "execute in minecraft:overworld positioned 859.0 0 264.5 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 90 1.3"
   },
   {
    "attendre": 20
@@ -234,7 +330,7 @@
   {
    "regard": [
     90.0,
-    3.5
+    1.3
    ]
   },
   {
@@ -244,21 +340,21 @@
    "capture": "petits_lieux_avant_poste"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j 1176.5 63.58 -1530.0 0 -0.5"
+   "console": "execute in minecraft:overworld run tp @j 1074.8 63.21 -1276.4 144 -0.1"
   },
   {
    "attendre": 150
   },
   {
-   "console": "execute in minecraft:overworld positioned 1176.5 0 -1530.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 0 -0.5"
+   "console": "execute in minecraft:overworld positioned 1074.8 0 -1276.4 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 144 -0.1"
   },
   {
    "attendre": 20
   },
   {
    "regard": [
-    0.0,
-    -0.5
+    144.0,
+    -0.1
    ]
   },
   {
@@ -266,84 +362,6 @@
   },
   {
    "capture": "petits_lieux_trappeur_neige"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j 397.5 67.33 522.4 255 10"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "regard": [
-    255,
-    10
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "petits_lieux_cabane_rondins_dedans"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j 221.6 133.08 -598.3 345 6"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "regard": [
-    345,
-    6
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "petits_lieux_refuge_dedans"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j 622.7 80.20 -646.4 350 8"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "regard": [
-    350,
-    8
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "petits_lieux_station_service_dedans"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j -1330.0 67.33 555.0 150 0"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "console": "execute in minecraft:overworld positioned -1330.0 0 555.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 150 0"
-  },
-  {
-   "attendre": 20
-  },
-  {
-   "regard": [
-    150,
-    0
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "port_place_du_port"
   },
   {
    "console": "diag etat"

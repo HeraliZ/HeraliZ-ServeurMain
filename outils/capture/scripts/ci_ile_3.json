@@ -34,13 +34,13 @@
    "console": "weather clear 100000"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j 180.0 77.38 -823.0 300 -4"
+   "console": "execute in minecraft:overworld run tp @j 200.0 77.38 -823.0 300 -4"
   },
   {
    "attendre": 150
   },
   {
-   "console": "execute in minecraft:overworld positioned 180.0 0 -823.0 positioned over motion_blocking_no_leaves run tp @j ~ ~1.38 ~ 300 -4"
+   "console": "execute in minecraft:overworld positioned 200.0 0 -823.0 positioned over motion_blocking_no_leaves run tp @j ~ ~1.38 ~ 300 -4"
   },
   {
    "attendre": 20
@@ -76,15 +76,15 @@
    "capture": "aerodrome_remise_pompiers"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j 153.4 76.00 -795.0 240 4"
+   "console": "execute in minecraft:overworld run tp @j 187.2 76.00 -794.2 148 3"
   },
   {
    "attendre": 150
   },
   {
    "regard": [
-    240,
-    4
+    148,
+    3
    ]
   },
   {
@@ -118,21 +118,21 @@
    "capture": "arctique_coeur"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j -318.0 66.50 -1400.0 215 -4"
+   "console": "execute in minecraft:overworld run tp @j -300.0 65.95 -1379.0 128 -8"
   },
   {
    "attendre": 150
   },
   {
-   "console": "execute in minecraft:overworld positioned -318.0 0 -1400.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.38 ~ 215 -4"
+   "console": "execute in minecraft:overworld positioned -300.0 0 -1379.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 128 -8"
   },
   {
    "attendre": 20
   },
   {
    "regard": [
-    215,
-    -4
+    128,
+    -8
    ]
   },
   {
@@ -268,15 +268,15 @@
    "capture": "arctique_serre"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j -322.5 78.98 -1434.5 300 -4"
+   "console": "execute in minecraft:overworld run tp @j -319.5 79.98 -1422.5 195 2"
   },
   {
    "attendre": 150
   },
   {
    "regard": [
-    300,
-    -4
+    195,
+    2
    ]
   },
   {

@@ -34,6 +34,96 @@
    "console": "weather clear 100000"
   },
   {
+   "console": "execute in minecraft:overworld run tp @j 1897.0 42.38 1780.0 138 12"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    138,
+    12
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "maritime_labo_dehors"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1836.5 30.08 1728.5 340 6"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    340,
+    6
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "maritime_labo_escalier"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1831.0 29.08 1733.0 222 -12"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    222,
+    -12
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "maritime_labo_dome"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1827.0 29.08 1706.4 215 4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    215,
+    4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "maritime_labo_paillasses"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1860.0 31.88 1714.0 320 18"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    320,
+    18
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "maritime_labo_bassin"
+  },
+  {
    "console": "execute in minecraft:overworld run tp @j 1803.5 29.08 1748.5 20 16"
   },
   {
@@ -224,120 +314,6 @@
   },
   {
    "capture": "mirage_place_du_puits"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j 1300.5 71.00 237.0 180 -3"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "regard": [
-    180,
-    -3
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "mirage_souk_allee"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j 1322.5 71.00 239.4 180 2"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "regard": [
-    180,
-    2
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "mirage_cafe"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j 1229.5 81.00 237.5 270 22"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "regard": [
-    270,
-    22
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "mirage_medina_toits"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j 1388.6 74.00 238.4 230 10"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "regard": [
-    230,
-    10
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "mirage_palais_bibliotheque"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j 1424.0 73.83 418.0 290 -8"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "console": "execute in minecraft:overworld positioned 1424.0 0 418.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 290 -8"
-  },
-  {
-   "attendre": 20
-  },
-  {
-   "regard": [
-    290,
-    -8
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "mirage_fort_porterie"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j 1514.0 80.00 455.4 240 10"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "regard": [
-    240,
-    10
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "mirage_fort_reserve"
   },
   {
    "console": "diag etat"

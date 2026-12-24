@@ -292,6 +292,48 @@
    "capture": "belcourt_quai_du_telepherique"
   },
   {
+   "console": "execute in minecraft:overworld run tp @j -951.0 79.08 -907.0 50 2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    50,
+    2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "belcourt_hall_du_telepherique"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -868.0 82.95 -893.0 270 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -868.0 0 -893.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 270 0"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    270,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "belcourt_rue_de_la_gare"
+  },
+  {
    "console": "execute in minecraft:overworld run tp @j -934.0 95.70 -800.0 60 -16"
   },
   {
@@ -314,54 +356,6 @@
   },
   {
    "capture": "belcourt_ligne"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j -874.0 65.58 -1052.0 330 0"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "console": "execute in minecraft:overworld positioned -874.0 0 -1052.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 330 0"
-  },
-  {
-   "attendre": 20
-  },
-  {
-   "regard": [
-    330,
-    0
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "belcourt_pont_de_glace"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j -885.0 101.58 -748.0 200 -10"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "console": "execute in minecraft:overworld positioned -885.0 0 -748.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 200 -10"
-  },
-  {
-   "attendre": 20
-  },
-  {
-   "regard": [
-    200,
-    -10
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "belcourt_sanatorium"
   },
   {
    "console": "diag etat"

@@ -34,6 +34,72 @@
    "console": "weather clear 100000"
   },
   {
+   "console": "execute in minecraft:overworld run tp @j 692.0 96.33 -962.0 180 -42"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 692.0 0 -962.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 180 -42"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    180,
+    -42
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ferme_vent_pied"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 730.0 136.75 -930.0 130 14"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 730.0 0 -930.0 positioned over motion_blocking_no_leaves run tp @j ~ ~40.38 ~ 130 14"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    130,
+    14
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ferme_vent_haut"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 699.2 130.08 -1052.5 350 6"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    350,
+    6
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "ferme_vent_nacelle"
+  },
+  {
    "console": "execute in minecraft:overworld run tp @j 720.0 96.20 -952.0 235 -2"
   },
   {
@@ -284,72 +350,6 @@
   },
   {
    "capture": "gaz_torchere"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j 534.0 73.98 1262.0 100 8"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "regard": [
-    100,
-    8
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "gaz_salle_controle"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j 545.0 67.20 1303.0 270 -6"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "console": "execute in minecraft:overworld positioned 545.0 0 1303.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 270 -6"
-  },
-  {
-   "attendre": 20
-  },
-  {
-   "regard": [
-    270,
-    -6
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "gaz_atelier"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j 640.0 70.38 1272.0 300 6"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "console": "execute in minecraft:overworld positioned 640.0 0 1272.0 positioned over motion_blocking_no_leaves run tp @j ~ ~4.38 ~ 300 6"
-  },
-  {
-   "attendre": 20
-  },
-  {
-   "regard": [
-    300,
-    6
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "gaz_pont_riviere"
   },
   {
    "console": "diag etat"
