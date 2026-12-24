@@ -1,0 +1,700 @@
+{
+ "_lisez_moi": [
+  "Outils de récolte refaits (24/12) : hache, pioche, hache-pioche, à la première personne et vus de l'extérieur. tNN : ticks après le clic (impact à 6).",
+  "À jouer avec le correctif animations.patch et les fichiers de maquettes/outils_24dec/assets posés."
+ ],
+ "options": {
+  "monde": "plat",
+  "vue": 6,
+  "largeur": 1280
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "console": "difficulty peaceful"
+  },
+  {
+   "console": "gamerule doDaylightCycle false"
+  },
+  {
+   "console": "time set 5000"
+  },
+  {
+   "console": "weather clear"
+  },
+  {
+   "console": "gamemode survival @j"
+  },
+  {
+   "console": "gamerule doMobSpawning false"
+  },
+  {
+   "console": "effect give @j minecraft:resistance 1800 4 true"
+  },
+  {
+   "console": "clear @j"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 800.5 -60 800.5 0 6"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with heraliz_recolte:hache"
+  },
+  {
+   "console": "item replace entity @j hotbar.1 with heraliz_recolte:pioche"
+  },
+  {
+   "console": "item replace entity @j hotbar.2 with heraliz_recolte:hache_pioche"
+  },
+  {
+   "console": "item replace entity @j hotbar.3 with minecraft:bread"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 800.5 -60 802.3 run recolte placer bouleau"
+  },
+  {
+   "case": 3
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "case": 0
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "o01_hache_sort"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    0,
+    6
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "o02_hache_repos"
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 1
+  },
+  {
+   "capture": "o03_hache_arbre_t03"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "o03_hache_arbre_t05"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 5
+  },
+  {
+   "capture": "o03_hache_arbre_t07"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 7
+  },
+  {
+   "capture": "o03_hache_arbre_t09"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 11
+  },
+  {
+   "capture": "o03_hache_arbre_t13"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 15
+  },
+  {
+   "capture": "o03_hache_arbre_t17"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    90,
+    6
+   ]
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "o04_hache_vide_t05"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 5
+  },
+  {
+   "capture": "o04_hache_vide_t07"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 7
+  },
+  {
+   "capture": "o04_hache_vide_t09"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "o04_hache_vide_t12"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "appui": "key.tacz.inspect.desc",
+   "ticks": 2
+  },
+  {
+   "attendre": 18
+  },
+  {
+   "capture": "o05_hache_inspection_1"
+  },
+  {
+   "attendre": 22
+  },
+  {
+   "capture": "o05_hache_inspection_2"
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "o05_hache_inspection_3"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "maintenir": [
+    "key.forward",
+    "key.sprint"
+   ],
+   "ticks": 30
+  },
+  {
+   "attendre": 18
+  },
+  {
+   "capture": "o06_hache_course"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "case": 3
+  },
+  {
+   "attendre": 1
+  },
+  {
+   "capture": "o07_hache_range"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 820.5 -60 800.5 0 24"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 820.5 -60 802.5 run recolte placer pierre"
+  },
+  {
+   "case": 1
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    0,
+    24
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "o10_pioche_repos"
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 2
+  },
+  {
+   "capture": "o11_pioche_pierre_t04"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "capture": "o11_pioche_pierre_t06"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 5
+  },
+  {
+   "capture": "o11_pioche_pierre_t07"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 7
+  },
+  {
+   "capture": "o11_pioche_pierre_t09"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 11
+  },
+  {
+   "capture": "o11_pioche_pierre_t13"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "case": 2
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "capture": "o20_legendaire_repos"
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 1
+  },
+  {
+   "capture": "o21_legendaire_pic_t03"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "capture": "o21_legendaire_pic_t06"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "o21_legendaire_pic_t08"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 11
+  },
+  {
+   "capture": "o21_legendaire_pic_t13"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 800.5 -60 800.5 0 6"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "o22_legendaire_arbre_t05"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 5
+  },
+  {
+   "capture": "o22_legendaire_arbre_t07"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 7
+  },
+  {
+   "capture": "o22_legendaire_arbre_t09"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "case": 0
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 2
+  },
+  {
+   "case": 3
+  },
+  {
+   "attendre": 2
+  },
+  {
+   "capture": "o25_coup_coupe_range"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "case": 0
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "touche": "key.togglePerspective"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "o30_dos_repos"
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 2
+  },
+  {
+   "capture": "o31_dos_t04"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 5
+  },
+  {
+   "capture": "o31_dos_t07"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 8
+  },
+  {
+   "capture": "o31_dos_t10"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "touche": "key.togglePerspective"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "o32_face_repos"
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 2
+  },
+  {
+   "capture": "o33_face_t04"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 5
+  },
+  {
+   "capture": "o33_face_t07"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 8
+  },
+  {
+   "capture": "o33_face_t10"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "case": 1
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 2
+  },
+  {
+   "capture": "o34_face_pioche_t04"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 5
+  },
+  {
+   "capture": "o34_face_pioche_t07"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 8
+  },
+  {
+   "capture": "o34_face_pioche_t10"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "touche": "key.togglePerspective"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "touche": "key.inventory"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "o40_icones"
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "case": 0
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 1
+  },
+  {
+   "console": "effect clear @j"
+  },
+  {
+   "console": "kill @j"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "o50_mort_en_plein_coup"
+  },
+  {
+   "fin": true
+  }
+ ]
+}
