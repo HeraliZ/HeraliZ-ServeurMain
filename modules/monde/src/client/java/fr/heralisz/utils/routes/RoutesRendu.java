@@ -25,6 +25,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -238,6 +239,25 @@ public final class RoutesRendu {
         return !Double.isNaN(dessus(lvl, x, y, z));
     }
 
+    /** Le sol fini (couche ou bloc plein) à cet endroit, y attendu à un bloc près ; null s'il a été creusé. POS reste dessus. */
+    private static BlockState sol(ClientLevel lvl, double x, double y, double z) {
+        int bx = Mth.floor(x), by = Mth.floor(y + 0.6), bz = Mth.floor(z);
+        for (int k = 0; k < 3; k++) {
+            BlockState s = lvl.getBlockState(POS.set(bx, by - k, bz));
+            if (s.getBlock() instanceof Couche) return by - k + s.getValue(Couche.NIVEAU) / 8.0 > y - 0.7 ? s : null;
+            if (!s.isAir() && s.canOcclude()) return by - k + 1 > y - 0.7 ? s : null;
+        }
+        return null;
+    }
+
+    /**
+     * Le mètre de chaussée centré ici se dessine-t-il ? Oui sur un bloc de route. Au bord d'une route en biais, il tombe souvent sur
+     * une case d'accotement : oui aussi si la case voisine, vers l'axe, est de la route, et s'il y a encore du sol ici.
+     */
+    private static boolean mene(ClientLevel lvl, double x, double y, double z, double versAxeX, double versAxeZ) {
+        return chaussee(lvl, x, y, z) || (versAxeX != 0 || versAxeZ != 0) && chaussee(lvl, x + versAxeX, y, z + versAxeZ) && sol(lvl, x, y, z) != null;
+    }
+
     /**
      * Le bord de la route est-il bien ici dans CE monde ? De la chaussée 1,5 bloc en dedans, plus de chaussée 1,5 bloc en
      * dehors. Sinon (rue déplacée depuis que le mod a été fabriqué, route creusée, autre carte) rien n'est dessiné : jamais
@@ -282,8 +302,8 @@ public final class RoutesRendu {
                 for (int p = m.t[i + 1]; p < m.t[i + 2]; p++) {
                     C.lire(b, p + 0.5, null);
                     for (int j = 0; j < k; j++) {
-                        double e = -b.largeur / 2 + (j + 0.5) * w;
-                        h = h * 31 + (chaussee(lvl, C.x + C.nx * e, C.y, C.z + C.nz * e) ? 1 : 7);
+                        double e = -b.largeur / 2 + (j + 0.5) * w, c = b.jupe && k > 2 ? j == 0 ? w : j == k - 1 ? -w : 0 : 0;
+                        h = h * 31 + (mene(lvl, C.x + C.nx * e, C.y, C.z + C.nz * e, C.nx * c, C.nz * c) ? 1 : 7);
                     }
                 }
             }
@@ -384,7 +404,8 @@ public final class RoutesRendu {
         TextureAtlasSprite ligne = sprite(HeraliszUtils.MODID + ":block/ligne_route"), bordure = sprite("minecraft:block/light_gray_concrete");
         TextureAtlasSprite[] paves = variantes("smooth_stone", 5), neuf = variantes("black_wool", 5), use = variantes("green_wool", 5);
         Repere a = new Repere(), b = new Repere();
-        int faces = 0;
+        int faces = 0, troncon = -1;
+        BlockState cote = null;                                               // matière de l'accotement, la même sur huit mètres
         for (int i = 0; i < c.m.n; i += 3) {
             RoutesFichier.Bande q = f.bandes[c.m.t[i]];
             int p0 = c.m.t[i + 1], p1 = c.m.t[i + 2];
@@ -427,6 +448,11 @@ public final class RoutesRendu {
                     int h = (p * 7919 ^ c.m.t[i] * 104729) & 0x7fffffff;
                     if (q.type == RoutesFichier.RIVE) {
                         faces += rive(bb, a, b, v1, ligne);
+                        if (troncon != p / 8 || p == p0) {
+                            troncon = p / 8;
+                            cote = matiereDuBord(q, troncon * 8, lvl);
+                        }
+                        if (cote != null) faces += accotement(bb, a, b, v1, cote, lvl, (h & 1) == 0);
                     } else {
                         faces += trottoir(bb, q, a, b, p, s1, v1, bordure, paves, h);
                     }
@@ -458,6 +484,37 @@ public final class RoutesRendu {
         return 1;
     }
 
+    /** Ce qui borde la route ici : gravier, sable, neige... s'il y en a dans ces huit mètres, sinon l'herbe ; null : rien à dessiner. */
+    private static BlockState matiereDuBord(RoutesFichier.Bande q, int metre, ClientLevel lvl) {
+        BlockState herbe = null;
+        for (int o = 1; o < 8; o += 3) {
+            C.lire(q, Math.min(metre + o, q.longueur), null);
+            BlockState s = sol(lvl, C.x + C.nx * 1.15, C.y, C.z + C.nz * 1.15);
+            if (s == null) continue;
+            if (s.is(Blocks.SNOW_BLOCK)) return BlocsCouches.NEIGE.get().defaultBlockState();
+            if (s.is(Blocks.GRASS_BLOCK)) herbe = BlocsCouches.HERBE.get().defaultBlockState();
+            if (s.is(BlocsCouches.GRAVIER.get()) || s.is(BlocsCouches.SABLE_TASSE.get()) || s.is(BlocsCouches.SABLE.get()) || s.is(BlocsCouches.NEIGE.get())
+                    || s.is(BlocsCouches.TERRE.get()) || s.is(BlocsCouches.ROCHE.get())) return s;
+            if (s.is(BlocsCouches.HERBE.get()) || s.is(BlocsCouches.LITIERE.get())) herbe = s;
+        }
+        return herbe;
+    }
+
+    /**
+     * Accotement : un mètre de la matière d'à côté, au ras du goudron puis sous le sol. Il couvre les cases de route qui dépassent
+     * en dents de scie du bord lisse quand la route est en biais. Construit une fois, comme le reste.
+     */
+    private static int accotement(BufferBuilder bb, Repere a, Repere b, float v1, BlockState s, ClientLevel lvl, boolean retourne) {
+        Minecraft mc = Minecraft.getInstance();
+        TextureAtlasSprite sp = mc.getBlockRenderer().getBlockModelShaper().getParticleIcon(s);
+        int t = mc.getBlockColors().getColor(s, lvl, POS.set(a.x, a.y, a.z), 0), c = t == -1 ? -1 : 0xFF000000 | t;
+        double ha = a.marge - 0.004, hb = b.marge - 0.004;
+        float v0 = retourne ? v1 : 0, w1 = retourne ? 0 : v1;                  // un mètre sur deux environ à l'envers : la matière ne se répète pas
+        plat(bb, a, 0, ha, a, 0.72, ha, b, 0.72, hb, b, 0, hb, sp, 0, v0, 11.5f, w1, a.l0, a.l0, b.l0, b.l0, c);
+        plat(bb, a, 0.72, ha, a, 1.02, -0.09, b, 1.02, -0.09, b, 0.72, hb, sp, 11.5f, v0, 16, w1, a.l0, a.l0, b.l0, b.l0, c);
+        return 2;
+    }
+
     /** Un mètre de chaussée : des carrés d'un mètre qui suivent la courbe et la pente, goudron neuf et vieux par grandes reprises
      *  dans le sens de la route. Un carré dont le bloc a été creusé ou recouvert n'est pas dessiné. */
     private static int rouler(BufferBuilder bb, RoutesFichier.Bande q, Repere a, Repere b, int bande, int metre, double s1, TextureAtlasSprite[] neuf,
@@ -468,7 +525,8 @@ public final class RoutesRendu {
         boolean troncon = hasard(bande, metre / 46, 3) % 100 < (q.matiere == 1 ? 38 : 75);
         for (int i = 0; i < n; i++) {
             double d0 = -demi + i * w, d1 = d0 + w, dm = (d0 + d1) / 2;
-            if (!chaussee(lvl, (a.x + a.nx * dm + b.x + b.nx * dm) / 2, y, (a.z + a.nz * dm + b.z + b.nz * dm) / 2)) continue;
+            double c = q.jupe && n > 2 ? i == 0 ? w : i == n - 1 ? -w : 0 : 0;    // en ville, le trottoir couvre déjà le bord
+            if (!mene(lvl, (a.x + a.nx * dm + b.x + b.nx * dm) / 2, y, (a.z + a.nz * dm + b.z + b.nz * dm) / 2, a.nx * c, a.nz * c)) continue;
             boolean nf = troncon ^ hasard(bande, metre / 9, 11 + i / 3) % 100 < 10;
             int h = hasard(bande, metre, i), t = h % 15;
             TextureAtlasSprite sp = (nf ? neuf : use)[t < 6 ? 0 : t < 11 ? 1 : t < 13 ? 2 : t - 10];
