@@ -183,7 +183,7 @@ def ton_arbre(k, x, y, z):
     d = _ARBRES.get(n)
     if not d or not d.get("tons"):
         return None
-    c = d["blocs"][("north", "east", "south", "west").index(pr["facing"])][int(pr["case"])]
+    c = d["blocs"][("north", "east", "south", "west").index(pr["facing"])][int(pr["case"]) + 10 * int(pr.get("dizaine", 0))]      # grandes formes : numéro en « dizaine » et « case »
     a, b = x - c[0], z - c[2]
     h = (int(np.int32(np.int64(a) * 3129871)) ^ (b * 116129781)) & 0xFFFFFFFFFFFFFFFF         # Mth.getSeed(x, 0, z)
     h = (h * h * 42317861 + h * 11) & 0xFFFFFFFFFFFFFFFF

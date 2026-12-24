@@ -970,7 +970,7 @@ def lierre(v, face="south", densite=0.4, y0=1, y1=None, feuilles=None, monte=Tru
         m = v.lire(x - dx, y, z - dz)
         if not plein:                                                # une vitre se couvre avec sa colonne, jamais au hasard
             a.random()                                                # tirage gardé : la suite du bâtiment ne change pas
-            if genre(m) != "vitre" or s < 0.18 + 0.55 * laisser_vitres:
+            if genre(m) != "vitre" or s < 0.10 + 0.40 * laisser_vitres:
                 continue
             c = "liane"
         elif "door" in B.NOMS[m] or "porte" in B.NOMS[m]:
@@ -982,11 +982,8 @@ def lierre(v, face="south", densite=0.4, y0=1, y1=None, feuilles=None, monte=Tru
     for _ in range(2):                                               # pas de cube de feuilles isolé : une touffe a au moins deux voisines
         for p in [p for p, c in poses.items() if c == "feuille" and sum(poses.get(q) == "feuille" for q in lat(p)) < 2]:
             poses[p] = "liane"
-    while True:                                                      # une liane seule ne tient à rien et fait une tache : chacune en touche au moins deux autres
-        seules = [p for p in poses if sum(q in poses for q in lat(p)) < 2]
-        if not seules:
-            break
-        for p in seules:
+    for _ in range(2):                                               # une liane seule ne tient à rien et fait une tache : elle prolonge celle du dessus ou du dessous (on peut donc y grimper)
+        for p in [p for p in poses if not any((p[0], p[1] + k, p[2]) in poses for k in (1, -1)) and sum(q in poses for q in lat(p)) < 2]:
             del poses[p]
     for p, c in poses.items():
         v.pose(*p, feuilles if c == "feuille" else "vine[%s=true]" % dos)
@@ -1007,7 +1004,7 @@ def verdure(v, x0, y0, z0, x1, y1, z1, densite=0.35, mousse="moss_block", arbust
     y0, y1 = max(-v.cave + 1, y0), min(v.h - 2, y1)
     a = v.alea
     F = (z1 - z0 + 1, x1 - x0 + 1)
-    fine = "heraliz_decors:couche_mousse" in B.DEFS and mousse == "moss_block"
+    fine = mousse == "moss_block"
     for y in range(y0, y1 + 1):
         n = _lisse(v, F, 3.6)
         m = n >= np.quantile(n, 1 - min(1, densite * 1.5))
@@ -1017,19 +1014,21 @@ def verdure(v, x0, y0, z0, x1, y1, z1, densite=0.35, mousse="moss_block", arbust
         pris = _groupee(m)
         if not pris.any():
             continue
-        coeur = pris & (_voisines(pris) == 4) if fine else pris       # le bord de la nappe est plus mince
-        coeur = _groupee(coeur)
+        coeur = _groupee(pris & (_voisines(pris) == 4)) if fine else pris       # le bord de la nappe n'est qu'un tapis
+        touffes = set()
         for z, x in np.argwhere(pris):
             X, Z = int(x) + x0, int(z) + z0
-            if not coeur[z, x]:
-                v.pose(X, y + 1, Z, "d:couche_mousse[niveau=%d]" % (2 if _voisines(pris)[z, x] > 2 else 1))
-                continue
             r = a.random()
+            if not coeur[z, x]:
+                v.pose(X, y + 1, Z, "moss_carpet")
+                continue
             if fine and v.dedans(X, y - 1, Z) and v.lire(X, y - 1, Z) == 1:       # plancher d'un seul bloc : la mousse reste dessus, le plafond de la pièce du dessous garde sa matière
-                if r < 0.34:
+                autour = [(X + i, Z + j) for i in (-1, 0, 1) for j in (-1, 0, 1) if i or j]
+                if r < 0.30 and not any(q in touffes for q in autour) and all(g_de(v, i, y + 1, j) in ("vide", "plante") for i, j in autour):
                     touffe_sol(v, X, y + 1, Z)
+                    touffes.add((X, Z))
                 else:
-                    v.pose(X, y + 1, Z, "d:couche_mousse[niveau=3]")
+                    v.pose(X, y + 1, Z, "moss_carpet")
                 continue
             v.pose(X, y, Z, mousse)
             if r < arbustes and g_de(v, X, y + 2, Z) == "vide":
@@ -1038,8 +1037,6 @@ def verdure(v, x0, y0, z0, x1, y1, z1, densite=0.35, mousse="moss_block", arbust
                 v.pose(X, y + 1, Z, "fern")
             elif r < 0.50:
                 v.pose(X, y + 1, Z, "grass")
-            elif fine:
-                v.pose(X, y + 1, Z, "d:couche_mousse[niveau=2]")
 
 
 def _eclaire(v, x, y, z, portee):
