@@ -68,7 +68,7 @@ def vertigny_art_deco(v, alea, o):
 
     def regle(u, n, y, f):
         if y == toit:
-            return {0: BLANC, 1: "quartz_stairs/t", -1: "smooth_stone"}
+            return {0: BLANC, 1: BLANC, -1: "smooth_stone"}              # une seule pierre au bord des toits
         i, k, H = N[y]
         w = (u + 2) % 4
         if i == 0:
@@ -80,7 +80,7 @@ def vertigny_art_deco(v, alea, o):
         if w == 0:
             return {0: SABLE, 1: BLANC}
         if k == 0 and i in (9, 10):
-            return {0: BLANC, 1: "quartz_slab/h"}
+            return {0: BLANC, 1: BLANC}
         if w == 2:
             return {0: SOMBRE}
         if k in (0, 1) or k == 4:
@@ -205,11 +205,11 @@ def vertigny_art_deco(v, alea, o):
         for z, x in np.argwhere(m & ~d):
             x, z = int(x), int(z)
             if bord[z, x]:
-                v.pose(x, y, z, BLANC); v.pose(x, y + 1, z, BLANC if (x + z) % 4 else "quartz_slab")
+                v.pose(x, y, z, BLANC); v.pose(x, y + 1, z, BLANC)
             else:
-                v.pose(x, y, z, "grass_block" if alea.random() < 0.7 else "moss_block")
-                if alea.random() < 0.55:
-                    v.pose(x, y + 1, z, ("grass", "fern", "azalea", "fern")[int(alea.integers(4))])
+                v.pose(x, y, z, "grass_block")
+                if alea.random() < 0.5:
+                    v.pose(x, y + 1, z, "azalea" if alea.random() < 0.1 else "d:couche_touffe[niveau=1,sol=herbe,plante=%s]" % ("herbe" if alea.random() < 0.5 else "fougere"))
         for x, z in ((14, 32 if y == 41 else 30), (33 if y == 41 else 31, 15), (6 if y == 41 else 8, 20)):
             if (m & ~d)[z, x]:
                 petit_arbre(v, x, y + 1, z, 8)

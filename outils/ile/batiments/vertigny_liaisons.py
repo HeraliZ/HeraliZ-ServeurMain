@@ -126,8 +126,8 @@ def _passerelle(nom, taille, note, defaut):
                 for k in range(-1, 2):
                     if v.dedans(x, q[1] + k, z):
                         v.pose(x, q[1] + k, z, "spruce_log")
-        for x, y, z, _ in c:
-            if v.dedans(x, y - 1, z) and v.lire(x, y - 1, z) == 0 and alea.random() < 0.16:
+        for x, y, z, t in c:                                         # la mousse pend au ras des planches : jamais sous une demi-planche haute
+            if t == "bottom" and v.dedans(x, y - 1, z) and v.lire(x, y - 1, z) == 0 and alea.random() < 0.28:
                 v.pose(x, y - 1, z, "d:mousse_pendante")
         planque(v, o)
         bouts(v, a, b)
@@ -228,8 +228,8 @@ def vertigny_grue_couchee(v, alea, o):
     for i in range(-4, n + 6):                                       # mousse et lianes sous le treillis, herbe dans la tôle
         x, h2 = a[0] + i, sol(i)
         y = h2 // 2 if h2 % 2 else h2 // 2 - 1
-        for w in (-2, -1, 1, 2):
-            if alea.random() < 0.16:
+        for w in (-2, 2):                                            # elle s'accroche aux membrures
+            if alea.random() < 0.24:
                 for d in range(1, int(alea.integers(2, 5))):
                     if not v.dedans(x, y - d, z + w) or v.lire(x, y - d, z + w) != 0:
                         break

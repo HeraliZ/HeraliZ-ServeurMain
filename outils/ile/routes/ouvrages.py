@@ -187,7 +187,7 @@ class Pont:
             if s.a<=u<s.b:
                 g=min(s.sol(u,w) for w in F); y=H-3-4
                 while y>=g+1 and len(la)==6:                               # croix de 4 entre les deux jambes, une traverse sous chacune
-                    x,z=s.P(u,min(F)+1); DI.croix(s.t,x,y,z,s.wp,4,'rouille'); [s.pose(u,y-1,w,log%s.trav) for w in la if w not in F]; y-=5
+                    x,z=s.P(u,min(F)+1); DI.croix(s.t,x,y,z,s.wp,4,'bois'); [s.pose(u,y-1,w,log%s.trav) for w in la if w not in F]; y-=5
         for bout in(-1,1):                                                  # seuils de rondins posés sur la terre
             for k in(1,2):
                 u=s.a-k if bout<0 else s.b-1+k
@@ -304,7 +304,7 @@ class Pont:
                 x,z=s.P(u,w); DI.treillis(s.t,x,y,z,s.up,pente,n,'acier'); x,z=s.P(2*m1+36-u-1,w); DI.treillis(s.t,x,y,z,s.um,pente,n,'acier')
                 for i in range(n): a,h,_=DI.pas(pente,i); ys[u+a]=y+h; ys[2*m1+35-u-a]=y+h
                 a,h,_=DI.pas(pente,n); u+=a; y+=h
-            x,z=s.P(u,w); DI.treillis(s.t,x,y,z,s.up,'plate',plat,'acier')
+            x,z=s.P(u,w); DI.treillis(s.t,x,y,z,s.up,'plate_bas',plat,'acier')
             for i in range(plat): ys[u+i]=y
             for u in range(m1,m1+36):                                       # suspentes, une toutes les quatre cases
                 if (u-m1)%4==2 and ys[u]>H:
@@ -313,7 +313,7 @@ class Pont:
                 s.garde(u,H,s.cote(ext,c),(u==s.a,u==s.b-1))
                 if m1<=u<m1+36 and (u-m1)%4==2: s.pose(u,H-2,w,FER)
         for k in(9,18,27):                                                  # entretoises au-dessus de la route, bien droites
-            u=m1+k-(1 if k>18 else 0); w0=s.cote(ext,-1); x,z=s.P(u,w0); DI.poutre(s.t,x,ys[u],z,s.wp,'plate',len(s.larg(ext+.6)),'acier')
+            u=m1+k-(1 if k>18 else 0); w0=s.cote(ext,-1); x,z=s.P(u,w0); DI.poutre(s.t,x,ys[u],z,s.wp,'plate_bas' if k==18 else 'plate',len(s.larg(ext+.6)),'acier')
         # travée tordue, côté départ : la moitié du tablier a cédé, on passe de l'autre côté
         c=-1; t0=s.a+6
         for u in range(t0,t0+8):

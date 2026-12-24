@@ -109,7 +109,10 @@ class Voirie:
                 elif mode is None: mode='dessous' if v.G[i]=='T' or e<-6 else 'dessus' if e>5.5 else 'niveau'
                 if mode=='niveau': r.ancres.append((q,y+.31,4.0/sn))
                 elif mode=='dessus': r.ancres.append((q,y+8.5,5.0/sn))
-                elif mode=='dessous': r.ancres.append((q,min(y-6.5,float(s.sous(r.axe.P[q:q+1])[0])),5.0/sn))
+                elif mode=='dessous':
+                    r.ancres.append((q,min(y-6.5,float(s.sous(r.axe.P[q:q+1])[0])),min(5.0,float(r.CH[q])+1.5)/sn))
+                    for c in range(-int((float(r.CH[q])+6.)/sn),int((float(r.CH[q])+6.)/sn)+1):          # la route passe entre les massifs, jamais dedans : le pont du train va assez loin de chaque côté
+                        if v.G[(i+c)%v.n] in('p','r'): v.G[(i+c)%v.n]='T'
                 s.niveaux.append((r,q,i,mode,sn))
     def profils(s):
         """Hauteurs de toutes les routes. Un pont est plat, à hauteur entière, d'une rive à l'autre ; la route monte vers lui et en redescend."""
@@ -145,7 +148,7 @@ class Voirie:
             if not E: break
             file=set()
             for i,k,j,q,d in E:
-                if R[j].raide<1.4: R[j].raide=1.25 if R[j].raide<1.2 else 1.45; file.add(j)
+                if R[j].raide<(1.4 if R[j].genre not in('chemin','sentier') else 1.9): R[j].raide={1.0:1.25,1.25:1.45,1.45:2.0}[R[j].raide]; file.add(j)
                 else: s._appuis.setdefault(i,{})[k]=float(R[i].axe.h[k]+d*(.7 if tour<tours-2 else 1.)); file.add(i)
             vus=set()
             while file:                                                   # de la plus importante à la moindre ; ce qui en dépend suit

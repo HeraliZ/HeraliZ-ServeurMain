@@ -50,11 +50,12 @@ def jante(v, cx, cy, z, a, b, c, quoi=None, mat="acier"):
     """Cercle à 16 pans lisse, dans le plan est-ouest, autour du coin (cx, cy) ; rayon a + 3b + c (a : demi-longueur des pans droits, b : pans doux et raides, c : pans à 45 degrés)."""
     q = quoi or treillis
     R = a + 3 * b + c
-    for i in range(-a, a):
-        for y in (cy + R - 1, cy - R):
-            q(v, cx + i, y, z, "east", "plate", 1, mat)
-        for x in (cx + R - 1, cx - R):
-            q(v, x, cy + i, z, "east", "droite", 1, mat)
+    droit = (lambda *a_: poutre(*a_, (False, False))) if q is poutre else q
+    for i in range(-a, a):                                            # pans droits au ras du bord de la case : ils continuent les pentes sans décrochage
+        for y in (cy + R, cy - R):
+            droit(v, cx + i, y, z, "east", "plate_bas", 1, mat)
+        for x in (cx + R, cx - R):
+            droit(v, x, cy + i, z, "east", "droite_bord", 1, mat)
     h, k = a + 2 * b, a + 2 * b + c
     q(v, cx + h - 1, cy + R - b, z, "west", "1x2", 2 * b, mat), q(v, cx - h, cy + R - b, z, "east", "1x2", 2 * b, mat)
     q(v, cx + k - 1, cy + R - b - c, z, "west", "1x1", c, mat), q(v, cx - k, cy + R - b - c, z, "east", "1x1", c, mat)

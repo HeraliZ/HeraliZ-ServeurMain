@@ -67,6 +67,7 @@ def amenager(T, poses):
     bio[(mer <= 6) & (eau <= h) & ~m & sable] = 11
     conge = sol & (n < 7) & (occ != 9) & (nd.gaussian_filter(np.random.default_rng(7).normal(size=m.shape), 3.0) > .06)       # congères : un huitième de plus par plaques
     n[conge] += 1
+    mat[rues_blanches(occ, mat)] = 6                                     # rues enneigées : neige tassée d'un bout à l'autre, bord net contre la rue déneigée
     b1 = nd.gaussian_filter(np.random.default_rng(11).normal(size=m.shape), 2.4)        # bas-côtés des rues déneigées : le gravier ne perce que par plaques (les rues enneigées : routes/appliquer.py)
     mat[m & (mat == 46) & (b1 < 1.1 * b1.std())] = 6
     a, e = slice(-886 - Z0, -878 - Z0), slice(-806 - X0, -772 - X0)      # entre le parvis et la place de la gare : des pavés, pas une bande de neige
@@ -83,6 +84,24 @@ def amenager(T, poses):
     for k in range(1, 9):                                                # nos couches de neige, sans côté sombre
         p[p[:, 3] == B.ID("snow[layers=%d]" % k), 3] = B.ID("d:couche_neige[niveau=%d]" % k)
     return p[~(ne & noms[p[:, 3]])], loot
+
+
+def rues_blanches(occ, mat):
+    """Cases de chaussée des rues de matière « neige » (sans l'emprise des rues goudronnées qu'elles rejoignent)."""
+    import json
+    from scipy.spatial import cKDTree
+    voies = json.loads(Path(__file__).with_name("_belcourt.json").read_text())["voies"]
+    ax = {}
+    for blanc in (True, False):
+        l = [np.asarray(q["points"], float) for q in voies if (q.get("mat") == "neige") == blanc]
+        ax[blanc] = cKDTree(np.concatenate([a + (b - a) * t for p in l for a, b in [(p[:-1], p[1:])] for t in (0, .25, .5, .75)] + [p[-1:] for p in l]))
+    j, i = np.nonzero((occ == 1) & np.isin(mat, (40, 41, 46, 50, 51)))
+    c = np.stack([i + X0 + .5, j + Z0 + .5], 1)
+    db, dg = ax[True].query(c)[0], ax[False].query(c)[0]
+    m = np.zeros(occ.shape, bool)
+    t = (db < 6.5) & (dg > 4.6)
+    m[j[t], i[t]] = True
+    return m
 
 
 def _parvis(T):
@@ -269,6 +288,19 @@ def dessiner():
         if b.get("parent") is not None and "neige_" + b["nom"] in R.TOUS:
             b["nom"] = "neige_" + b["nom"]
     print(W.sans_rouge(v), "maisons rouges changées")
+    # couleurs franches : ocre rouge, vert sapin, bois foncé, dans la grande rue (jamais deux pareilles côte à côte ni face à face) et sur deux villas
+    ROUGE, VERT, BOIS = "purple_concrete", "d:beton_peint_vert", "brown_terracotta"
+    TOURS = {("centre", 2): (ROUGE, VERT, None, None, BOIS), ("centre", 0): (ROUGE, None, VERT), ("villa", 0): (VERT, None, ROUGE), ("villa", 2): (ROUGE, None, VERT)}
+    rangs = {}
+    for b in sorted((b for b in v.b if b.get("parent") is None), key=lambda b: b["x"]):
+        t = "centre" if b["style"] in ("mitoyen", "centre") else "villa" if b["nom"] == "villa_tour" else None
+        if t is None:
+            continue
+        k = (t, 2 if b["q"] in (1, 2) else 0)
+        c = TOURS[k][rangs.get(k, 0) % len(TOURS[k])]
+        rangs[k] = rangs.get(k, 0) + 1
+        if c and b["nom"] != "mitoyenne_brique":
+            b["opts"]["facade"] = c
     W.hauteurs(v)
     J.annexes_au_sec(v)
     W.garages_accessibles(v, J)

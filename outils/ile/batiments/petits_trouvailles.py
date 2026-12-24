@@ -180,7 +180,12 @@ def trouvaille_route(v, alea, o):
     def pillards():
         _c(v, 5, 4, "vehicules_pick_up", "west"); _c(v, 8, 7, "t4_jerricans"); _c(v, 2, 7, "t3_sac_saisie"); v.pose(4, 1, 7, "d:pneu")
 
-    _scene(v, o, [fosse, valises, moto, tracteur, controle, caddie, brancard, pillards])
+    def caravane():
+        if not dessine("caravane_abandonnee"):
+            return valises()
+        _c(v, 5, 4, "t1_caravane_abandonnee", "east"); _c(v, 3, 7, "t1_sacs_poubelle"); _c(v, 7, 7, "t2_glaciere"); v.pose(5, 1, 7, "d:chaise_metal[facing=north]"); v.pose(9, 1, 7, "d:chaise_bois_renversee[facing=west]")
+
+    _scene(v, o, [fosse, valises, moto, tracteur, controle, caddie, brancard, pillards, caravane])
     v.entree(5, 8)
 
 

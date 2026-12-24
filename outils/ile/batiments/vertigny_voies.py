@@ -284,7 +284,7 @@ def vertigny_metro(v, alea, o):
             for z in (11, 16):
                 v.boite(x, -11, z, x, -8, z, CAR); v.pose(x, -9, z, VERT)
         if x % 9 == 0:
-            v.pose(x, -8, 13, "d:neon_plafonnier[facing=east]" if x % 27 == 0 else "d:neon_plafonnier_eteint[facing=east]")
+            v.pose(x, -8, 13, "d:neon_plafonnier[facing=east]" if x % 18 == 0 else "d:neon_plafonnier_eteint[facing=east]")
     # la rame : trois voitures sur la voie sud, portes côté quai ; la dernière est prise sous l'éboulement
     for c, (a, b) in enumerate(((3, 18), (20, 35), (37, 52))):
         for x in range(a, b + 1):
@@ -389,6 +389,9 @@ CC.CC#............#.............
             v.pose(43, y, 21, "vine[south=true]")
     v.pose(45, -3, 20, "hanging_roots") if v.lire(45, -3, 20) in (0, 1) else None; v.pose(41, -3, 20, "hanging_roots") if v.lire(41, -3, 20) in (0, 1) else None
     v.entree(43, 22, "south", 1, principale=False)
+    for x, y, z in ((9, -8, 12), (31, -8, 14), (52, -8, 12), (22, -3, 16), (40, -3, 11), (15, -3, 13)):      # lampes de secours, encore sur leurs batteries
+        if v.lire(x, y, z) in (0, 1):
+            v.pose(x, y, z, "d:lampe_urgence")
     v.pose(30, -3, 14, "d:neon_plafonnier[facing=east]"); v.pose(20, -3, 19, "d:neon_plafonnier_eteint[facing=east]"); v.pose(41, -3, 19, "d:lampe_urgence") if "heraliz_decors:lampe_urgence" in B.DEFS else None
     # butin du quai et de la rame
     butin(v, [(8, -11, 19, "t2_valise", "north"), (27, -11, 19, "t2_malle", "east"), (31, -11, 19, "t3_sac_secours", "east"), (46, -11, 19, "t3_sac_police", "west"), (49, -11, 20, "t4_paquetage", "north"), (30, -11, 13, "t2_caisse_outils", "south"), (46, -11, 11, "t3_malle_balisage", "south")])

@@ -9,7 +9,6 @@ porte et des conteneurs pleins dans chaque salle à carte ; 60 arrivées de joue
 monde éclairé ne sont jamais modifiés (le monde d'essai, si : drapeaux posés, salles déclarées)."""
 import argparse
 import re
-import shutil
 import sys
 import time
 import zipfile

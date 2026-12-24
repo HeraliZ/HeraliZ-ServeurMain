@@ -181,14 +181,14 @@ def arctique_garde(v, alea, o):
     meubler(v, 7, 2, 7, "-1 -3 s pupitre_commande ; 0 -2 n chaise_bureau ; 3 0 o t5_armoire_armes ; -3 0 e t4_poste_radio ; 3 1 o t4_caisses_munitions ; -3 1 e d:poele_a_bois_arctique ; 2 -2 o t5_poste_observation ; -2 2 n casier_militaire")
     v.pose(7, 5, 7, "c:ampoule_fil")
     v.pose(4, 7, 7, "d:projecteur[facing=west,pose=sol]"); v.pose(9, 7, 5, "d:antenne_parabolique[facing=north]")
-    # barrière levante, chicane de sacs de sable et hérissons
+    # barrière levante, restée levée (c'est la seule entrée des voitures), sacs de sable d'un côté et hérissons au bord : trois blocs libres en ligne droite
     v.pose(13, 1, 13, PG); v.pose(13, 2, 13, PG)
     for i in range(1, 8):
-        v.pose(13 + i, 2, 13, "lightning_rod[facing=east]")
+        v.pose(13, 2 + i, 13, "lightning_rod[facing=up]")
     v.pose(21, 1, 13, "d:panneau_polaire_gris_mur"); v.pose(21, 2, 13, "d:panneau_polaire_gris_mur")
     meubler(v, 0, 1, 0, """
         14 8 s sacs_sable ; 15 8 s sacs_sable ; 16 8 s sacs_sable ; 17 8 o sacs_sable_angle ; 17 9 o sacs_sable ; 13 8 e sacs_sable_angle ; 15 9 n t5_mitrailleuse_trepied ; 14 10 n t4_caisse_munitions_bois
-        20 7 s =u:herisson ; 22 9 s =u:herisson ; 22 16 s =u:herisson ; 12 16 s d:barrage_routier ; 3 14 s balise_polaire ; 23 14 s balise_polaire ; 12 5 s d:fut_gele ; 13 5 s d:fut_gele""")
+        22 6 s =u:herisson ; 23 9 s =u:herisson ; 23 16 s =u:herisson ; 12 16 s d:barrage_routier ; 3 14 s balise_polaire ; 23 14 s balise_polaire ; 12 5 s d:fut_gele ; 13 5 s d:fut_gele""")
     n = bruit(v, (v.p, v.l), 3.0)
     for x in range(v.l):
         for z in range(v.p):

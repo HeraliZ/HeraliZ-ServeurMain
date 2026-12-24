@@ -1160,6 +1160,40 @@ def enneiger(v, alea, dose=2):
             v.pose(x, y + 1, z, "d:couche_neige[niveau=%d]" % (3 if cotes else 2 if rive[z, x] else int(1 + min(4, max(0, (b[z, x] - s) * 2.2)))))
 
 
+def repeindre(v, bloc):
+    """Change la matière dominante des façades (faces vues du dehors seulement : les pièces gardent leurs murs). Encadrements, soubassement et toit ne changent pas."""
+    import numpy as np
+    from collections import Counter
+    from scipy import ndimage as nd
+    A = v.a[v.cave + 1:]
+    noms = [B.NOMS[i] or "" for i in range(len(B.NOMS))]
+    plein, ferme = np.zeros(len(noms), bool), np.zeros(len(noms), bool)
+    for i in np.unique(A):
+        if i > 1:
+            b_ = noms[int(i)].split("[")[0]
+            plein[i] = bool(B.DEFS[b_]["plein"]) and "loot" not in b_
+            ferme[i] = plein[i] or any(q in b_ for q in _VITRES)
+    P = np.pad(~ferme[A], ((0, 1), (1, 1), (1, 1)), constant_values=True)
+    lot, _ = nd.label(P)
+    dehors = lot == lot[-1, 0, 0]
+    vu = np.zeros(A.shape, bool)
+    for a, b in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+        vu |= np.roll(dehors, (-a, -b), (1, 2))[:-1, 1:-1, 1:-1]
+    vu &= plein[A]
+    base = lambda i: noms[i].split("[")[0].replace("_use", "")
+    c = Counter()
+    for i, n in zip(*np.unique(A[vu], return_counts=True)):
+        if not any(q in noms[int(i)] for q in ("tuile", "deepslate_tile", "tole", "bardeau", "_log", "snow", "neige")):
+            c[base(int(i))] += int(n)
+    if not c:
+        return 0
+    mur = c.most_common(1)[0][0]
+    ids = [int(i) for i in np.unique(A[vu]) if base(int(i)) == mur]
+    m = vu & np.isin(A, ids)
+    A[m] = B.ID(bloc)
+    return int(m.sum())
+
+
 def maison(nom, genre, taille, butin=None, scenes=None, **k):
     """Comme @batiment, avec : pièces signature (scenes : [(boite, thème, réglages)]), butin réparti dans les meubles neufs, et l'option degats (0 à 3)."""
     from registre import batiment
@@ -1176,6 +1210,8 @@ def maison(nom, genre, taille, butin=None, scenes=None, **k):
                 fouiller(v, alea, butin)
             if o.get("degats"):
                 abimer(v, alea, o["degats"])
+            if o.get("facade"):
+                repeindre(v, o["facade"])
             if o.get("neige"):
                 enneiger(v, alea, o["neige"])
         g.__module__, g.__name__ = f.__module__, f.__name__

@@ -55,13 +55,12 @@ def peindre(v,bio):
     t=hachage(ab//46,q,3); neuf=np.where(ma==0,t<.75,t<.38); rep=(hachage(ab//9,(d+ch)//3.6,11)<.10)&~carr; neuf=neuf^rep; o[asph]=np.where(neuf,MR.ASPHALTE,MR.ASPHALTE_USE)[asph]
     m=asph&(tr<=.4)&(ch-ad<2.3); o[m]=np.where(ma==0,MR.ASPHALTE,MR.ASPHALTE_USE)[m]      # le long des rives, un seul goudron : celui de la bande lisse que le mod dessine dessus
     m=c&~asph; o[m]=code[m]
-    TE,NE=MATIERES_ROUTE.index('terre'),MATIERES_ROUTE.index('neige')
+    TE,NE=MATIERES_ROUTE.index('terre'),MATIERES_ROUTE.index('neige')          # rue ou piste de neige : de la neige tassée partout, jamais de goudron ; les ornières se voient à leur creux
     pis=c&(ma==MATIERES_ROUTE.index('sable')); o[pis&(np.abs(ad-1.45)<.55)]=MR.PISTE_ORNIERE
-    nei=c&(ma==NE); u=v.orniere[k,i]&nei; w=(np.abs(ad-1.45)<.38)&(hachage(ab//2.5,ab//11+7*(d>0),19)<.8)&(hachage(ab//11,q*2+(d>0),23)<.24); o[u&w]=MR.ASPHALTE_USE      # de la neige partout ; au fond des ornières, un filet de goudron qui ressort, une case de large, dans le sens de la route
     # un chemin de terre qui débouche sur une route : les premiers mètres sont goudronnés, puis le goudron s'effrite
     for a,ka,j,qj,p in v.carrefours:
         A,R=v.routes[a],v.routes[j]
-        if R.MA[qj]>=3 and A.MA[ka]<=1 and R.genre!='sentier':
+        if R.MA[qj]>=3 and R.MA[qj]!=NE and A.MA[ka]<=1 and R.genre!='sentier':
             m=np.flatnonzero((np.abs(X-p[0])<24)&(np.abs(Z-p[1])<24)&c&(q==j)&(ma>=3)); s=np.abs(ix[m]*.5-qj*.5)-A.CH[ka]; o[m[s<6.5+5.5*(n1[m]-.25)]]=MR.ASPHALTE_USE
     o[z==BORDURE]=MR.BORDURE; o[z==TROTTOIR]=MR.TROTTOIR; o[z==LISIERE]=0
     a=z==ACCOT; froid=(b==10)|(b==11); sec=(b==8)

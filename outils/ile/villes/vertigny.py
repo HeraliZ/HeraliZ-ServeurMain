@@ -467,4 +467,4 @@ def amenager(T, poses):
 VUES = [["avenue_sous_la_tour", 496, "+1.7", 396, 274, -16], ["place_foret", 538, "+1.7", 349, 135, -4], ["rue_du_pont", 374, "+1.7", 283, 275, -10], ["voie_express", 392, 82.7, 196, 268, 2],
         ["grue_couchee", 440, 109.7, 225, 270, 5], ["grue_vue_du_quai", 462, "+1.7", 254, 190, -28], ["arbre_sur_la_riviere", 486, "+1.7", 346, 125, -10], ["rue_inondee", 505, 68.7, 300, 270, 2],
         ["ile_du_figuier", 520, 68.7, 301, 175, -16], ["rue_des_tilleuls", 394, "+1.7", 330, 190, -12], ["quai_du_metro", 495.5, 60.6, 327.5, 270, 2], ["dans_la_tour_couchee", 515.5, 90.6, 403.5, 0, -6],
-        ["archives_de_la_banque", 427, 91.6, 328, 125, 8], ["vue_d_ensemble", 300, 165, 440, 218, 22]]
+        ["archives_de_la_banque", 427, 91.6, 328, 125, 8], ["vue_sur_la_riviere", 470, 104, 372, 170, 14]]

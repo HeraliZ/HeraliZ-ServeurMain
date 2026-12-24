@@ -1,6 +1,10 @@
 """Contrôle de la nature sur l'île assemblée (après « assembler.py plan ») : arbres sur une voie ou dans un bâtiment, arbres amputés, paysage qui touche une construction, couronnes contre les façades."""
+import os
 import sys
+import tempfile
 from pathlib import Path
+
+os.environ["NUMBA_CACHE_DIR"] = tempfile.mkdtemp()                       # à part : l'assembleur garde les mêmes fonctions sous un autre nom de module
 
 ICI = Path(__file__).resolve().parent
 sys.path[:0] = [str(ICI.parent), str(ICI)]

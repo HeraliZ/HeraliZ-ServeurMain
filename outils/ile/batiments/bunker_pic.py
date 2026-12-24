@@ -19,9 +19,10 @@ from _salles import porte_bunker  # noqa: E402
 
 BAS, SOL, HAUT, CIME = -8, 0, 8, 16          # planchers des quatre niveaux
 BP, GRIS, BLANC = "d:beton_polaire", "d:panneau_polaire_gris", "d:panneau_polaire_blanc"
+CLAIR, ENDUIT, VERT, BLEU = "d:enduit_blanc_use", "d:enduit_blanc", "d:beton_peint_vert", "d:beton_peint_bleu"         # murs clairs et soubassement peint
 LARME, ACIER, RAYURES = "d:tole_larmee", "d:treillis_acier", "magenta_concrete"
 MARCHE = "d:tole_larmee_escalier"
-LABO = dict(mur=BLANC, bas=GRIS, sol="d:carrelage_blanc", plafond="d:plafond_dalles")
+LABO = dict(mur=BLANC, bas="d:carrelage_blanc", sol="d:carrelage_blanc", plafond="d:plafond_dalles")
 BETON = dict(mur=BP, bas=GRIS, sol=BP, plafond=BP)
 ARCT, ME, BU = "d:porte_arctique", "b:metal_door", "b:door_bunker"
 
@@ -123,9 +124,9 @@ def creuser(v, S, al):
     passage(v, 45, 53, 50, 56, SOL, 4, sol=LARME)
     couloir(v, 8, 38, 29, 40, SOL)
     couloir(v, 66, 38, 87, 40, SOL)
-    S["refectoire"] = Salle(v, 8, 22, 27, 35, SOL, 4, mur=BP, bas=GRIS, sol="d:linoleum_vert", plafond="d:plafond_dalles", nom="Réfectoire et cuisine")
-    S["chambree"] = Salle(v, 8, 43, 16, 53, SOL, 4, mur=BP, bas=GRIS, sol="d:linoleum_gris", plafond=BP, nom="Chambrée")
-    S["sanitaires"] = Salle(v, 19, 43, 27, 53, SOL, 3, mur="d:carrelage_blanc", bas="d:carrelage_blanc", sol="d:carrelage_vert", plafond=BP, nom="Sanitaires")
+    S["refectoire"] = Salle(v, 8, 22, 27, 35, SOL, 4, mur=ENDUIT, bas=BLEU, sol="d:linoleum_gris", plafond="d:plafond_dalles", nom="Réfectoire et cuisine")
+    S["chambree"] = Salle(v, 8, 43, 16, 53, SOL, 4, mur=CLAIR, bas=BLEU, sol="d:linoleum_gris", plafond=BP, nom="Chambrée")
+    S["sanitaires"] = Salle(v, 19, 43, 27, 53, SOL, 3, mur="d:carrelage_blanc", bas="d:carrelage_blanc", sol="d:carrelage_vert", plafond="d:plafond_dalles", nom="Sanitaires")
     S["labo"] = Salle(v, 69, 20, 87, 35, SOL, 5, **LABO, nom="Laboratoire principal")
     S["douches"] = Salle(v, 69, 43, 72, 54, SOL, 4, mur=BLANC, bas=BLANC, sol=LARME, plafond=BLANC, nom="Sas de la salle blanche")
     S["blanche"] = Salle(v, 75, 43, 87, 54, SOL, 4, mur=BLANC, bas=BLANC, sol="d:carrelage_blanc", plafond=BLANC, nom="Salle blanche")
@@ -134,14 +135,14 @@ def creuser(v, S, al):
     # ---- passerelle
     S["archives"] = grotte(v, al, 32, 6, 63, 21, HAUT, 5, 1.2, 1.0, "polished_deepslate", "polished_deepslate", nom="Archives")
     passage(v, 45, 22, 50, 25, HAUT, 3, sol=LARME)
-    S["controle"] = Salle(v, 69, 38, 86, 50, HAUT, 5, mur=BP, bas=GRIS, sol="d:sol_technique", plafond=BP, nom="Salle de contrôle")
-    S["directeur"] = Salle(v, 69, 26, 86, 35, HAUT, 4, mur="c:enduit_creme", bas="c:lambris", sol="d:parquet_sombre", plafond="d:plafond_dalles", nom="Bureau du directeur")
-    S["detente"] = Salle(v, 9, 30, 26, 48, HAUT, 4, mur=BP, bas="c:lambris", sol="d:parquet_clair", plafond="d:plafond_dalles", nom="Bibliothèque")
-    S["armurerie"] = Salle(v, 39, 57, 56, 65, HAUT, 4, mur=BP, bas="c:blindage", sol=LARME, plafond=BP, nom="Armurerie")
+    S["controle"] = Salle(v, 69, 38, 86, 50, HAUT, 5, mur=CLAIR, bas=BLEU, sol="d:sol_technique", plafond="d:plafond_dalles", nom="Salle de contrôle")
+    S["directeur"] = Salle(v, 69, 26, 86, 35, HAUT, 4, mur=ENDUIT, bas="c:lambris", sol="d:parquet_sombre", plafond="d:plafond_dalles", nom="Bureau du directeur")
+    S["detente"] = Salle(v, 9, 30, 26, 48, HAUT, 4, mur=ENDUIT, bas="c:lambris", sol="d:parquet_clair", plafond="d:plafond_dalles", nom="Bibliothèque")
+    S["armurerie"] = Salle(v, 39, 57, 56, 65, HAUT, 4, mur=CLAIR, bas=VERT, sol=LARME, plafond=BP, nom="Armurerie")
     # ---- cime
-    S["palier"] = Salle(v, 40, 30, 55, 47, CIME, 5, **BETON, nom="Palier de la cime")
+    S["palier"] = Salle(v, 40, 30, 55, 47, CIME, 5, mur=CLAIR, bas=BLEU, sol=BP, plafond=BP, nom="Palier de la cime")
     couloir(v, 26, 38, 39, 40, CIME)
-    S["observatoire"] = Salle(v, 9, 26, 25, 52, CIME, 6, mur=BP, bas=GRIS, sol="d:linoleum_gris", plafond=BP, nom="Observatoire")
+    S["observatoire"] = Salle(v, 9, 26, 25, 52, CIME, 6, mur=CLAIR, bas=BLEU, sol="d:linoleum_gris", plafond=BP, nom="Observatoire")
     passage(v, 26, 38, 26, 40, CIME, 4, sol=BP)
     # ---- fond
     S["specimens"] = grotte(v, al, 30, 26, 65, 53, BAS, 5, 2.0, 1.2, BP, "gravel", nom="Hall des spécimens")

@@ -1,9 +1,9 @@
-"""Bâtiments des autres équipes, tels quels, sous la neige : « neige_<nom> » (option neige : 1 à 3, 2 par défaut). Pour Belcourt, station de montagne sous la neige."""
+"""Bâtiments des autres équipes, tels quels, sous la neige : « neige_<nom> » (options neige : 1 à 3, 2 par défaut ; facade : bloc qui remplace le mur dominant). Pour Belcourt, station de montagne sous la neige."""
 import sys
 
 sys.path.insert(0, __file__.rsplit("/", 1)[0])
 import registre  # noqa: E402
-from _maisons import enneiger  # noqa: E402
+from _maisons import enneiger, repeindre  # noqa: E402
 
 FICHIERS = ("ville_hotel", "ville_pompiers", "ville_commissariat", "ville_loisirs", "ville_immeubles", "ville_culture", "ville_eglise", "petits_campagne", "petits_foret", "petits_route", "gares_petites", "urbain_annexes",
             "maisons_jardin")
@@ -18,7 +18,9 @@ def _sous_la_neige(nom):
     b = registre.TOUS[nom]
 
     def f(v, alea, o):
-        b["f"](v, alea, {k: q for k, q in o.items() if k != "neige"})
+        b["f"](v, alea, {k: q for k, q in o.items() if k not in ("neige", "facade")})
+        if o.get("facade"):
+            repeindre(v, o["facade"])
         enneiger(v, alea, o.get("neige", 2))
     f.__module__ = __name__
     return dict(b, f=f, nom="neige_" + nom, zones=("belcourt",), fichier=__name__, note="sous la neige : " + b["note"])

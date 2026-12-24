@@ -781,6 +781,19 @@ def signature(v, x0, z0, x1, z1, y, theme, niveau, butin_, murs, portes):
                     if v.dedans(a, y + 1, c) and genre(v.lire(a, y + 1, c)) == "objet":
                         enlever(v, a, y + 1, c)
     archives(v, x0, y + 1, z0, x1 - x0 + 1, z1 - z0 + 1, theme, niveau=niveau, butin=butin_, vider=True)
+    if theme in ("archives", "medicale"):                            # soubassement peint tout autour, puis des casiers contre les murs restés nus
+        for z in range(z0 - 1, z1 + 2):
+            for x in range(x0 - 1, x1 + 2):
+                if (x in (x0 - 1, x1 + 1) or z in (z0 - 1, z1 + 1)) and v.nom_de(x, y + 1, z).split(":")[-1].split("[")[0] in ("enduit_blanc", "enduit_blanc_use", "white_concrete", "lambris_blanc", "calcite"):
+                    v.pose(x, y + 1, z, "d:beton_peint_vert")
+    l = {"archives": ["classeur_metal"] * 5 + ["classeur_ouvert"], "medicale": ["armoire_pharmacie"] * 3 + ["classeur_metal"], "vetements": ["portant_vetements"] * 3, "atelier": ["armoire_electrique", "etabli_outils"]}.get(theme, [])
+    avant, garde = len(v.controler(False)), (v.a.copy(), list(v.loot))
+    while l:                                                         # s'ils gênent le passage, on en met moins
+        semer(v, (x0, z0, x1, z1), y, l)
+        if len(v.controler(False)) <= avant:
+            break
+        v.a[...], v.loot = garde[0], list(garde[1])
+        l = l[:len(l) // 2]
 
 
 def fouiller(v, niveau, total):

@@ -51,7 +51,7 @@ def radio_grande_roue(v, alea, o):
     for z in (za, zb):
         jante(v, cx, yc, z, 2, 2, 5, treillis), jante(v, cx, yc, z, 1, 1, 2, poutre)
         for k in range(1, R):
-            for x, y, p in ((cx + k, yc, "plate"), (cx - 1 - k, yc, "plate"), (cx, yc + k, "droite"), (cx, yc - 1 - k, "droite")):
+            for x, y, p in ((cx + k, yc, "plate_bas"), (cx - 1 - k, yc, "plate_bas"), (cx, yc + k, "droite_bord"), (cx, yc - 1 - k, "droite_bord")):
                 poutre(v, x, y, z, "east", p, 1, "acier", (False, False))
         for f, x in (("east", cx), ("west", cx - 1)):
             poutre(v, x, yc, z, f, "1x1", 8, "acier", (False, False)), cable(v, x, yc, z, f, "1x2", 11), cable(v, x, yc, z, f, "2x1", 11)

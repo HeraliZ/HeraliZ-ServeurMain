@@ -21,15 +21,17 @@ from _degats import plancher_effondre, tas  # noqa: E402
 A, BB, C = -4, -10, -16                      # planchers des trois niveaux
 BETON, BRUT = "d:beton_banche", "c:beton_bunker"
 RAYURES, LARME = "magenta_concrete", "d:tole_larmee"
+CLAIR, BLANC, VERT, BLEU = "d:enduit_blanc_use", "d:enduit_blanc", "d:beton_peint_vert", "d:beton_peint_bleu"          # murs clairs ; soubassement peint : vert aux niveaux 1 et 3, bleu au niveau 2
+DALLES = "d:plafond_dalles"
 MARCHE = "polished_deepslate_stairs"
-CARREAU = dict(mur="d:carrelage_blanc", bas="d:carrelage_blanc", sol="d:carrelage_vert", plafond="light_gray_wool")
-SOIN = dict(mur="quartz_bricks", bas="d:mur_prison_bas", sol="d:linoleum_gris", plafond="d:plafond_dalles")
+CARREAU = dict(mur="d:carrelage_blanc", bas="d:carrelage_blanc", sol="d:carrelage_vert", plafond=DALLES)
+SOIN = dict(mur=BLANC, bas="d:carrelage_blanc", sol="d:carrelage_vert", plafond=DALLES)
 TECHNIQUE = dict(mur=BRUT, bas=None, sol="smooth_stone", plafond=BRUT)
-BUREAU = dict(mur="c:enduit_creme", bas="c:lambris", sol="d:parquet_sombre", plafond="d:plafond_dalles")
-ARCHIVE = dict(mur="light_gray_concrete", bas="d:mur_prison_bas", sol="polished_deepslate", plafond="gray_wool")
+BUREAU = dict(mur=BLANC, bas="c:lambris", sol="d:parquet_sombre", plafond="d:plafond_dalles")
+ARCHIVE = dict(mur=CLAIR, bas=BLEU, sol="d:linoleum_gris", plafond=DALLES)
 SOMBRES = ("Armurerie", "Réserve effondrée", "Départ de la galerie de secours", "Galerie de secours", "Chambrée de la garde", "Microfilms")
 CLAIRES = ("Hall d'accueil", "Salle des serveurs", "Archives 1", "Archives 2", "Salle de commandement", "Palier B", "Foyer")
-SERVEUR = dict(mur="d:mur_serveurs", bas=None, sol="d:sol_technique", plafond="gray_wool")
+SERVEUR = dict(mur="d:mur_serveurs", bas=None, sol="d:sol_technique", plafond=DALLES)
 
 
 @batiment("bunker_bois", "bunker", (100, 40, 154), niveau=5, zones=("bunker_bois",), cave=18, unique=True, variantes=1,
@@ -86,63 +88,63 @@ def scenes(v, S):
 # ================================================================================================ gros œuvre
 def gros_oeuvre(v, S):
     # ---------------------------------------------------------------- couloirs
-    S["ca"] = couloirs(v, A, [(33, 42, 35, 96), (64, 42, 66, 96), (33, 55, 66, 57)], nom="Couloir A")
-    S["cb"] = couloirs(v, BB, [(33, 42, 35, 86), (64, 42, 66, 86), (33, 55, 66, 57), (33, 84, 66, 86)], nom="Couloir B")
-    S["cc"] = couloirs(v, C, [(33, 42, 35, 86), (64, 42, 66, 86), (33, 55, 66, 57), (33, 84, 66, 86)], nom="Couloir C")
+    S["ca"] = couloirs(v, A, [(33, 42, 35, 96), (64, 42, 66, 96), (33, 55, 66, 57)], mur=CLAIR, bas=VERT, sol="d:linoleum_gris", plafond=BETON, nom="Couloir A")
+    S["cb"] = couloirs(v, BB, [(33, 42, 35, 86), (64, 42, 66, 86), (33, 55, 66, 57), (33, 84, 66, 86)], mur=CLAIR, bas=BLEU, sol="d:linoleum_gris", plafond=DALLES, nom="Couloir B")
+    S["cc"] = couloirs(v, C, [(33, 42, 35, 86), (64, 42, 66, 86), (33, 55, 66, 57), (33, 84, 66, 86)], mur=CLAIR, bas=VERT, sol="d:linoleum_gris", plafond=BETON, nom="Couloir C")
 
     # ---------------------------------------------------------------- niveau A : accès et défense
-    S["hall"] = Salle(v, 40, 80, 59, 99, A, 5, mur=BETON, bas="d:mur_prison_bas", sol="smooth_stone", plafond=BETON, nom="Hall d'accueil")
+    S["hall"] = Salle(v, 40, 80, 59, 99, A, 5, mur=CLAIR, bas=VERT, sol="smooth_stone", plafond=BETON, nom="Hall d'accueil")
     S["sas"] = Salle(v, 43, 102, 56, 110, A, 5, mur=BETON, bas="c:blindage", sol="d:beton_piste", plafond=BETON, nom="Sas")
-    S["garde"] = Salle(v, 59, 101, 68, 110, A, 4, nom="Poste de garde")
+    S["garde"] = Salle(v, 59, 101, 68, 110, A, 4, mur=CLAIR, bas=VERT, sol="d:linoleum_gris", plafond=BETON, nom="Poste de garde")
     S["deshabillage"] = Salle(v, 31, 102, 40, 110, A, 4, **CARREAU, nom="Contrôle et déshabillage")
     S["douches"] = Salle(v, 20, 102, 28, 110, A, 3, **CARREAU, nom="Douches de décontamination")
-    S["habillage"] = Salle(v, 18, 90, 30, 99, A, 4, sol="d:linoleum_gris", nom="Vestiaire propre")
+    S["habillage"] = Salle(v, 18, 90, 30, 99, A, 4, sol="d:linoleum_gris", mur=BLANC, bas="d:carrelage_vert", plafond=DALLES, nom="Vestiaire propre")
     S["soins"] = Salle(v, 18, 75, 30, 84, A, 4, **SOIN, nom="Salle de soins")
     S["infirmerie"] = Salle(v, 18, 60, 30, 72, A, 4, **SOIN, nom="Infirmerie")
-    S["chambree"] = Salle(v, 18, 42, 23, 52, A, 4, sol="d:linoleum_vert", nom="Chambrée de la garde")
-    S["briefing"] = Salle(v, 38, 60, 61, 77, A, 4, mur=BETON, bas="c:lambris", sol="lime_wool", plafond="d:plafond_dalles", nom="Salle de briefing")
+    S["chambree"] = Salle(v, 18, 42, 23, 52, A, 4, sol="d:linoleum_vert", mur=CLAIR, bas=VERT, plafond=BETON, nom="Chambrée de la garde")
+    S["briefing"] = Salle(v, 38, 60, 61, 77, A, 4, mur=BLANC, bas="c:lambris", sol="d:moquette_grise", plafond="d:plafond_dalles", nom="Salle de briefing")
     S["filtres"] = Salle(v, 38, 42, 47, 52, A, 4, mur=BRUT, bas=None, sol=LARME, plafond=BRUT, nom="Filtration de l'air")
     S["labo"] = Salle(v, 50, 42, 61, 52, A, 4, mur="d:panneau_polaire_blanc", bas="d:carrelage_blanc", sol="d:carrelage_blanc", plafond="d:panneau_polaire_blanc", nom="Laboratoire d'analyse")
-    S["armurerie"] = Salle(v, 69, 80, 81, 96, A, 4, mur=BETON, bas="c:blindage", sol="light_blue_wool", plafond=BRUT, nom="Armurerie")
-    S["equipement"] = Salle(v, 69, 62, 81, 77, A, 4, mur=BETON, bas="d:mur_prison_bas", sol="smooth_stone", plafond=BETON, nom="Magasin d'équipement")
+    S["armurerie"] = Salle(v, 69, 80, 81, 96, A, 4, mur=CLAIR, bas=VERT, sol="light_blue_wool", plafond=BETON, nom="Armurerie")
+    S["equipement"] = Salle(v, 69, 62, 81, 77, A, 4, mur=CLAIR, bas=VERT, sol="smooth_stone", plafond=BETON, nom="Magasin d'équipement")
     S["quai_a"] = Salle(v, 69, 42, 81, 57, A, 4, **TECHNIQUE, nom="Quai du monte-charge A")
 
     # ---------------------------------------------------------------- niveau B : commandement
-    S["palier_b"] = Salle(v, 43, 89, 56, 97, BB, 4, mur=BETON, sol="smooth_stone", plafond=BETON, nom="Palier B")
-    S["officiers"] = Salle(v, 20, 95, 40, 96, BB, 3, bas="c:lambris", sol="d:parquet_sombre", nom="Couloir des officiers")
+    S["palier_b"] = Salle(v, 43, 89, 56, 97, BB, 4, mur=CLAIR, sol="smooth_stone", plafond=BETON, bas=BLEU, nom="Palier B")
+    S["officiers"] = Salle(v, 20, 95, 40, 96, BB, 3, bas="c:lambris", sol="d:parquet_sombre", mur=BLANC, plafond=DALLES, nom="Couloir des officiers")
     S["bur1"] = Salle(v, 18, 89, 27, 92, BB, 3, **BUREAU, nom="Bureau du chef d'état-major")
     S["bur2"] = Salle(v, 30, 89, 40, 92, BB, 3, **BUREAU, nom="Bureau des officiers")
-    S["bur3"] = Salle(v, 18, 99, 30, 103, BB, 4, mur="c:lambris", bas="c:lambris", sol="red_wool", plafond="d:plafond_dalles", nom="Bureau du commandant")
+    S["bur3"] = Salle(v, 18, 99, 30, 103, BB, 4, mur="d:papier_peint_rayures", bas="c:lambris", sol="red_wool", plafond="d:plafond_dalles", nom="Bureau du commandant")
     S["bur4"] = Salle(v, 33, 99, 40, 103, BB, 3, **BUREAU, nom="Bureau mis à sac")
-    S["conference"] = Salle(v, 59, 89, 70, 103, BB, 4, mur=BETON, bas="c:lambris", sol="d:moquette_grise", plafond="gray_wool", nom="Salle de conférence")
-    S["secretariat"] = Salle(v, 73, 89, 81, 103, BB, 4, mur="c:enduit_creme", bas="d:mur_prison_bas", sol="d:linoleum_vert", plafond="d:plafond_dalles", nom="Secrétariat")
+    S["conference"] = Salle(v, 59, 89, 70, 103, BB, 4, mur=BLANC, bas="c:lambris", sol="d:moquette_grise", plafond=DALLES, nom="Salle de conférence")
+    S["secretariat"] = Salle(v, 73, 89, 81, 103, BB, 4, mur=BLANC, bas=BLEU, sol="d:linoleum_vert", plafond="d:plafond_dalles", nom="Secrétariat")
     S["arch1"] = Salle(v, 18, 55, 30, 70, BB, 4, **ARCHIVE, nom="Archives 1")
     S["arch2"] = Salle(v, 18, 73, 30, 86, BB, 4, **ARCHIVE, nom="Archives 2")
     S["microfilms"] = Salle(v, 18, 42, 23, 52, BB, 4, **ARCHIVE, nom="Microfilms")
     S["serveurs"] = Salle(v, 69, 55, 81, 77, BB, 4, **SERVEUR, nom="Salle des serveurs")
     S["onduleurs"] = Salle(v, 69, 80, 81, 86, BB, 4, **SERVEUR, nom="Pupitre des techniciens")
-    S["transmissions"] = Salle(v, 38, 42, 51, 52, BB, 4, mur=BETON, bas="c:blindage", sol="lime_wool", plafond="gray_wool", nom="Transmissions")
-    S["chiffre"] = Salle(v, 54, 42, 61, 52, BB, 4, mur=BETON, bas="c:blindage", sol="lime_wool", plafond="gray_wool", nom="Bureau du chiffre")
+    S["transmissions"] = Salle(v, 38, 42, 51, 52, BB, 4, mur=CLAIR, bas=BLEU, sol="d:sol_technique", plafond=DALLES, nom="Transmissions")
+    S["chiffre"] = Salle(v, 54, 42, 61, 52, BB, 4, mur=CLAIR, bas=BLEU, sol="d:sol_technique", plafond=DALLES, nom="Bureau du chiffre")
     S["quai_b"] = Salle(v, 69, 42, 81, 52, BB, 4, **TECHNIQUE, nom="Quai du monte-charge B")
 
     # ---------------------------------------------------------------- niveau C : vie et technique
-    S["foyer"] = Salle(v, 43, 89, 56, 97, C, 4, mur=BETON, sol="smooth_stone", plafond=BETON, nom="Foyer")
-    S["refectoire"] = Salle(v, 18, 89, 40, 103, C, 4, sol="d:linoleum_gris", nom="Réfectoire")
-    S["cuisine"] = Salle(v, 18, 77, 30, 86, C, 4, mur="d:carrelage_blanc", bas="d:carrelage_blanc", sol="d:carrelage_damier", plafond="light_gray_wool", nom="Cuisine")
+    S["foyer"] = Salle(v, 43, 89, 56, 97, C, 4, mur=CLAIR, sol="smooth_stone", plafond=BETON, bas=VERT, nom="Foyer")
+    S["refectoire"] = Salle(v, 18, 89, 40, 103, C, 4, sol="d:linoleum_gris", mur=BLANC, bas=VERT, plafond=DALLES, nom="Réfectoire")
+    S["cuisine"] = Salle(v, 18, 77, 30, 86, C, 4, mur="d:carrelage_blanc", bas="d:carrelage_blanc", sol="d:carrelage_vert", plafond=DALLES, nom="Cuisine")
     S["vivres"] = Salle(v, 18, 66, 30, 74, C, 4, mur="d:panneau_polaire_blanc", bas="d:panneau_polaire_blanc", sol=LARME, plafond="d:panneau_polaire_blanc", nom="Réserve de vivres")
     S["effondre"] = Salle(v, 18, 55, 30, 63, C, 4, **TECHNIQUE, nom="Réserve effondrée")
     S["secours"] = Salle(v, 18, 42, 23, 52, C, 4, mur=BRUT, bas=None, sol="smooth_stone", plafond=BRUT, nom="Départ de la galerie de secours")
-    S["dortoir1"] = Salle(v, 59, 89, 69, 103, C, 4, sol="d:linoleum_vert", nom="Dortoir 1")
-    S["dortoir2"] = Salle(v, 72, 89, 81, 103, C, 4, sol="d:linoleum_vert", nom="Dortoir 2")
+    S["dortoir1"] = Salle(v, 59, 89, 69, 103, C, 4, sol="d:linoleum_vert", mur=CLAIR, bas=BLEU, plafond=BETON, nom="Dortoir 1")
+    S["dortoir2"] = Salle(v, 72, 89, 81, 103, C, 4, sol="d:linoleum_vert", mur=CLAIR, bas=BLEU, plafond=BETON, nom="Dortoir 2")
     S["sanitaires"] = Salle(v, 69, 76, 81, 86, C, 3, **CARREAU, nom="Sanitaires")
     S["chambre"] = Salle(v, 69, 66, 81, 73, C, 3, **BUREAU, nom="Chambre des officiers")
-    S["repos"] = Salle(v, 69, 55, 81, 63, C, 4, mur="c:enduit_creme", bas="c:lambris", sol="d:moquette_grise", plafond="gray_wool", nom="Salle de repos")
+    S["repos"] = Salle(v, 69, 55, 81, 63, C, 4, mur=BLANC, bas="c:lambris", sol="d:moquette_grise", plafond=DALLES, nom="Salle de repos")
     S["quai_c"] = Salle(v, 69, 42, 81, 52, C, 4, **TECHNIQUE, nom="Atelier et fond du monte-charge")
     S["eau"] = Salle(v, 38, 42, 47, 52, C, 4, mur=BRUT, bas=None, sol=LARME, plafond=BRUT, nom="Eau et pompes")
     S["groupe"] = Salle(v, 50, 42, 61, 52, C, 4, mur=BRUT, bas=None, sol="smooth_stone", plafond=BRUT, nom="Groupe électrogène")
 
     # ---------------------------------------------------------------- salle de commandement : B et C
-    S["commandement"] = Salle(v, 38, 60, 61, 81, C, 10, mur=BETON, bas="c:blindage", sol="d:sol_prison", plafond=BRUT, nom="Salle de commandement")
+    S["commandement"] = Salle(v, 38, 60, 61, 81, C, 10, mur=CLAIR, bas=BLEU, sol="d:linoleum_gris", plafond=BETON, nom="Salle de commandement")
     v.murs(37, C + 2, 59, 62, C + 2, 82, "c:blindage")
     v.boite(38, BB - 1, 75, 61, BB, 81, BETON)            # galerie de l'état-major : plancher à BB
     v.boite(38, BB, 76, 61, BB, 81, "lime_wool")

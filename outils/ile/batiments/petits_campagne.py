@@ -110,6 +110,8 @@ def petit_bergerie(v, alea, o):
     v.pose(5, 1, 13, "hay_block")
     v.conteneur(4, 1, 12, "t2_bottes_paille", "east")
     v.entree(10, 18, principale=False)
+    if dessine("charrette_foin"):
+        v.meuble(18, 1, 15, "charrette_foin", "east")
     chemin(v, [(4, 8), (6, 11), (10.5, 14), (10.5, 19)], "coarse_dirt", 1.4)
     surprise(v, o, [(15, 1, 6, "t3_sac_carabine", "north"), (5, 1, 6, "t3_sac_chasse", "west"), (13, 1, 3, "t4_sac_marin", "south")], 1)
     fondations(v, "granite"); herbes(v, 16, ("grass", "grass", "fern"))
@@ -175,6 +177,8 @@ def petit_ruine_ferme(v, alea, o):
         x, z = int(alea.integers(x0, x1 + 1)), int(alea.integers(z0, z1 + 1))
         if v.lire(x, 1, z) == 1 and B.base(v.lire(x, 0, z)) in ("minecraft:grass_block", "minecraft:coarse_dirt"):
             v.pose(x, 1, z, "grass" if q % 3 else "fern")
+    if dessine("tracteur_rouille"):
+        v.meuble(7, 1, 16, "tracteur_rouille", "east")                     # oublié dans la cour
     herbes(v, 14, ("grass", "fern", "grass"))
 
 

@@ -313,7 +313,9 @@ def _dalle(v, l, p, cave=10):
 def terre_plein(v, alea, o):
     _dalle(v, 16, 16)
     if o.get("vide"):
-        v.notes["sol"] = o.get("sol", ""); v.entree(8, 15); return      # sol="eau" : au bout du quai, son mur descend dans la mer
+        if o.get("sol") == "eau":                                          # au bout du quai : le mur descend dans la mer, couronné de pierre à l'ouest et au sud
+            v.boite(0, 0, 0, 0, 0, 15, "smooth_stone"); v.boite(0, 0, 15, 15, 0, 15, "smooth_stone")
+        v.notes["sol"] = o.get("sol", ""); v.entree(8, 15); return
     k = int(alea.integers(0, 8))
     if k == 0:
         for z in range(2, 14, 4):                                          # places de stationnement
