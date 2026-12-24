@@ -282,7 +282,10 @@ def ecrire_texte(f, texte):
 
 def tags_rachat():
     """Tags des armures et des sacs rachetés : tout ce que le loot T1 à T7 peut donner (entrées facultatives)."""
-    familles = {"rachat_armures": set(), "rachat_sacs": set()}
+    # tenues retirées du loot le 24/12 (objets_retires.json) : une pièce déjà possédée se revend toujours
+    retirees = set(json.loads((RACINE / "outils/donnees/objets_retires.json").read_text(encoding="utf-8"))["tenues"])
+    familles = {"rachat_armures": {i for i, r in RARETES["objets"].items() if r != "unique" and i.split(":")[1].rsplit("_", 1)[0] in retirees},
+                "rachat_sacs": set()}
     for f in sorted(COFFRES.glob("*.json")):
         for o in json.loads(f.read_text(encoding="utf-8")).get("objets", []):
             if o["item"].startswith("heraliz_armory:"):

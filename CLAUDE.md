@@ -47,7 +47,7 @@ Les modules (dossier → mods qu'il contient) :
 |---|---|
 | `noyau` | heraliz_noyau : état du joueur, règles du combat, kit d'interface |
 | `armes` | heraliz_tactique (+ LR Tactical, GPL) : TaCZ, mêlée (Kukri et Katana à nous, `outils/lames/`, dans aucune caisse tant que le propriétaire n'a pas choisi : `LAMES_A_PART` de `outils/caisses.py`), soins, grenades, camos |
-| `equipement` | heraliz_armory, heraliz_composants : armures (24/12, choix du propriétaire : dix tenues complètes de 8 pièces, toutes différentes, deux par rareté de Commun à Légendaire, aucune Unique ; les treize autres retirées, identifiants gardés : `outils/donnees/objets_retires.json` « tenues » et `SetDef.RETIREES`, à tenir à jour ensemble), combinaisons, composants |
+| `equipement` | heraliz_armory, heraliz_composants : armures (24/12, choix du propriétaire : dix tenues complètes de 8 pièces, toutes différentes, deux par rareté de Commun à Légendaire, aucune Unique ; les treize autres retirées, identifiants gardés : `outils/donnees/objets_retires.json` « tenues » et `SetDef.RETIREES`, à tenir à jour ensemble, puis relancer `outils/loot_armes.py` et `outils/marchands.py`), combinaisons, composants |
 | `sacs` | backpacked (Backpacked de MrCrayfish, LGPL) |
 | `loot` | heraliz_loot : conteneurs, rotation, raretés |
 | `bunker` | heralisz_bunker (+ HBM Modernized, GPL) : portes, cartes d'accès, salles à carte |

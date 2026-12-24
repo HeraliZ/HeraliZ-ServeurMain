@@ -462,7 +462,35 @@
       "required": false
     },
     {
+      "id": "heraliz_armory:mastodonte_chest",
+      "required": false
+    },
+    {
       "id": "heraliz_armory:mastodonte_face",
+      "required": false
+    },
+    {
+      "id": "heraliz_armory:mastodonte_feet",
+      "required": false
+    },
+    {
+      "id": "heraliz_armory:mastodonte_hands",
+      "required": false
+    },
+    {
+      "id": "heraliz_armory:mastodonte_head",
+      "required": false
+    },
+    {
+      "id": "heraliz_armory:mastodonte_knees",
+      "required": false
+    },
+    {
+      "id": "heraliz_armory:mastodonte_legs",
+      "required": false
+    },
+    {
+      "id": "heraliz_armory:mastodonte_vest",
       "required": false
     },
     {
