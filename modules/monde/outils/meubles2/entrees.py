@@ -3,7 +3,8 @@
 
     python modules/monde/outils/meubles2/entrees.py        (« RATÉ » et code 1 si un passage annoncé est bouché)
 
-Mêmes règles que le jeu : joueur de 0,6 x 1,8 bloc, marche de 0,6, saut, plafonds. Aucune dépendance. Repère : points de modèle (16 = un bloc),
+Mêmes règles que le jeu : joueur de 0,6 x 1,8 bloc, vraies vitesses, marche de 0,6, saut, plafonds ; outils/capture/grands_objets.py compare avec un vrai
+joueur. Aucune dépendance. Repère : points de modèle (16 = un bloc),
 x vers la droite de celui qui voit l'objet de face, y vers le haut, d vers le fond."""
 import json
 import re
@@ -13,6 +14,7 @@ from pathlib import Path
 RACINE = Path(__file__).resolve().parents[4]
 JAVA = RACINE / "modules/monde/src/commun/java/fr/heraliz/decors/BlocsMeubles2.java"
 GRANDS = RACINE / "outils/ile/donnees/grands_objets.json"
+ARRET = 8                                                                 # ticks sans touche après chaque trajet : le joueur s'arrête et retombe
 
 # objet, passage, départ (x, y, d), trajets (dx, dd, ticks), rangs des trajets où il saute, taille du joueur, arrivée voulue (x, y, d : du plus petit au plus grand)
 ESSAIS = [
@@ -23,7 +25,7 @@ ESSAIS = [
     ("caravane_abandonnee", "entrer par la porte, puis aller à la banquette", (56, 0, 46.8), [(-1, 0, 30), (0, -1, 40)], (), 1.8, (13, 7, 28, 27, 9, 36)),
     ("escabeau_piste", "monter jusqu'à la plate-forme", (16, 0, -8), [(0, 1, 70)], (), 1.8, (10, 29, 45, 22, 31, 60)),
     ("toboggan_evacuation", "remonter le toboggan", (16, 0, -8), [(0, 1, 20)], (), 1.8, (10, 22, 45, 22, 48, 82)),
-    ("camion_militaire_abime", "grimper dans la benne, accroupi", (24, 0, 124), [(0, -1, 12), (0, -1, 60)], (0,), 1.5, (15, 17, 50, 33, 19, 90)),
+    ("camion_militaire_abime", "grimper dans la benne, accroupi", (24, 0, 124), [(0, -1, 30), (0, -1, 20), (0, -1, 60)], (1,), 1.5, (15, 17, 50, 33, 19, 90)),
     ("barque_peche", "sauter par-dessus le bord", (56, 0, 60), [(-1, 0, 25)], (0,), 1.8, (-30, 0, 40, 40, 20, 80)),
 ]
 
@@ -92,35 +94,50 @@ def _collision(murs, a, v, sol, marche=0.6):
     return r
 
 
-def marcher(murs, depart, trajets, sauts=(), taille=1.8):
-    """Positions (x, y, d) en points à la fin de chaque trajet ; None : départ dans un mur."""
+def marcher(murs, depart, trajets, sauts=(), taille=1.8, arret=ARRET):
+    """Positions (x, y, d) en points à la fin de chaque trajet, touches lâchées depuis `arret` ticks ; None : départ dans un mur.
+    Vitesses du jeu : élan de 0,1 par tick au sol et 0,02 en l'air, trois fois moins accroupi ; freinage du sol, pesanteur."""
     murs = murs + [(-99, -9, -99, 99, 0, 99)]
     x, y, d = (q / 16 for q in depart)
     a = [x - 0.3, y, d - 0.3, x + 0.3, y + taille, d + 0.3]
     if any(all(a[i + 3] - 1e-6 > b[i] and a[i] + 1e-6 < b[i + 3] for i in range(3)) for b in murs):
         return None
-    vy, sol, out = 0.0, True, []
+    v, sol, pause, out = [0.0, -0.0784, 0.0], True, 0, []
     for n, (dx, dd, ticks) in enumerate(trajets):
-        for _ in range(ticks):
-            if n in sauts and sol:
-                vy = 0.42
-            r = _collision(murs, a, [dx * 0.2, vy, dd * 0.2], sol)
+        for t in range(ticks + arret):
+            pause -= pause > 0
+            v = [0.0 if abs(q) < 0.003 else q for q in v]
+            frein = 0.6 * 0.91 if sol else 0.91
+            if t < ticks:
+                elan = 0.98 * (0.3 if taille < 1.8 else 1) * (0.1 if sol else 0.02)
+                if n in sauts and sol and not pause:
+                    v[1], pause = 0.42, 10
+                v[0] += dx * elan
+                v[2] += dd * elan
+            r = _collision(murs, a, v, sol)
             a = _bouge(a, r)
-            sol = vy < 0 and r[1] != vy or (sol and vy <= 0 and _glisse(murs, a, 1, -0.01) == 0)
-            vy = ((0.0 if r[1] != vy else vy) - 0.08) * 0.98
-        out.append(tuple(round(v * 16, 1) for v in ((a[0] + a[3]) / 2, a[1], (a[2] + a[5]) / 2)))
+            sol = v[1] < 0 and r[1] != v[1]
+            v = [q if q == p else 0.0 for q, p in zip(v, r)]
+            v = [v[0] * frein, (v[1] - 0.08) * 0.98, v[2] * frein]
+        out.append(tuple(round(q * 16, 1) for q in ((a[0] + a[3]) / 2, a[1], (a[2] + a[5]) / 2)))
     return out
+
+
+def arrivee(essai, blocs, grands):
+    """Où arrive le joueur simulé (x, y, d en points), et si c'est dans l'arrivée voulue."""
+    nom, _, depart, trajets, sauts, taille, (x0, y0, d0, x1, y1, d1) = essai
+    r = marcher(boites(nom, blocs, grands), depart, trajets, sauts, taille)
+    x, y, d = r[-1] if r else (-999, -999, -999)
+    return (x, y, d), x0 <= x <= x1 and y0 <= y <= y1 and d0 <= d <= d1
 
 
 def main():
     blocs, grands = tables()
     rates = 0
-    for nom, quoi, depart, trajets, sauts, taille, (x0, y0, d0, x1, y1, d1) in ESSAIS:
-        r = marcher(boites(nom, blocs, grands), depart, trajets, sauts, taille)
-        x, y, d = r[-1] if r else (0, 0, 0)
-        ok = bool(r) and x0 <= x <= x1 and y0 <= y <= y1 and d0 <= d <= d1
+    for essai in ESSAIS:
+        (x, y, d), ok = arrivee(essai, blocs, grands)
         rates += not ok
-        print("%s  %-24s %-62s arrive en x %.1f, y %.1f, d %.1f" % ("ok  " if ok else "RATÉ", nom, quoi, x, y, d))
+        print("%s  %-24s %-62s arrive en x %.1f, y %.1f, d %.1f" % ("ok  " if ok else "RATÉ", essai[0], essai[1], x, y, d))
     sys.exit(1 if rates else 0)
 
 

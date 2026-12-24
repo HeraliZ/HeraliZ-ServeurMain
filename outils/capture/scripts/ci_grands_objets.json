@@ -6,7 +6,7 @@
  "options": {
   "monde": "plat",
   "carte_locale": "outils/capture/parcelles/grands_objets.zip",
-  "vue": 10,
+  "vue": 12,
   "largeur": 1280
  },
  "depart": 120,
@@ -48,10 +48,22 @@
    "fov": 60
   },
   {
+   "console": "execute in minecraft:overworld run tp @j -600.00 -58.00 -600.00 0 0"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "vue": 12
+  },
+  {
+   "attendre": 40
+  },
+  {
    "console": "execute in minecraft:overworld run tp @j 120.00 -58.00 230.00 0 0"
   },
   {
-   "attendre": 220
+   "attendre": 260
   },
   {
    "console": "execute in minecraft:overworld run tp @j 36.96 -59.76 63.21 0 0"
@@ -2888,16 +2900,16 @@
    ]
   },
   {
-   "attendre": 4
+   "attendre": 2
   },
   {
    "maintenir": [
     "key.forward"
    ],
-   "ticks": 36
+   "ticks": 30
   },
   {
-   "attendre": 6
+   "attendre": 38
   },
   {
    "regard": [
@@ -2906,16 +2918,16 @@
    ]
   },
   {
-   "attendre": 4
+   "attendre": 2
   },
   {
    "maintenir": [
     "key.forward"
    ],
-   "ticks": 84
+   "ticks": 70
   },
   {
-   "attendre": 6
+   "attendre": 78
   },
   {
    "position": "essai 0"
@@ -2936,16 +2948,16 @@
    ]
   },
   {
-   "attendre": 4
+   "attendre": 2
   },
   {
    "maintenir": [
     "key.forward"
    ],
-   "ticks": 108
+   "ticks": 90
   },
   {
-   "attendre": 6
+   "attendre": 98
   },
   {
    "position": "essai 1"
@@ -2966,16 +2978,16 @@
    ]
   },
   {
-   "attendre": 4
+   "attendre": 2
   },
   {
    "maintenir": [
     "key.forward"
    ],
-   "ticks": 108
+   "ticks": 90
   },
   {
-   "attendre": 6
+   "attendre": 98
   },
   {
    "position": "essai 2"
@@ -2996,16 +3008,16 @@
    ]
   },
   {
-   "attendre": 4
+   "attendre": 2
   },
   {
    "maintenir": [
     "key.forward"
    ],
-   "ticks": 36
+   "ticks": 30
   },
   {
-   "attendre": 6
+   "attendre": 38
   },
   {
    "regard": [
@@ -3014,16 +3026,16 @@
    ]
   },
   {
-   "attendre": 4
+   "attendre": 2
   },
   {
    "maintenir": [
     "key.forward"
    ],
-   "ticks": 48
+   "ticks": 40
   },
   {
-   "attendre": 6
+   "attendre": 48
   },
   {
    "position": "essai 3"
@@ -3044,16 +3056,16 @@
    ]
   },
   {
-   "attendre": 4
+   "attendre": 2
   },
   {
    "maintenir": [
     "key.forward"
    ],
-   "ticks": 36
+   "ticks": 30
   },
   {
-   "attendre": 6
+   "attendre": 38
   },
   {
    "regard": [
@@ -3062,16 +3074,16 @@
    ]
   },
   {
-   "attendre": 4
+   "attendre": 2
   },
   {
    "maintenir": [
     "key.forward"
    ],
-   "ticks": 48
+   "ticks": 40
   },
   {
-   "attendre": 6
+   "attendre": 48
   },
   {
    "position": "essai 4"
@@ -3092,16 +3104,16 @@
    ]
   },
   {
-   "attendre": 4
+   "attendre": 2
   },
   {
    "maintenir": [
     "key.forward"
    ],
-   "ticks": 84
+   "ticks": 70
   },
   {
-   "attendre": 6
+   "attendre": 78
   },
   {
    "position": "essai 5"
@@ -3122,16 +3134,16 @@
    ]
   },
   {
-   "attendre": 4
+   "attendre": 2
   },
   {
    "maintenir": [
     "key.forward"
    ],
-   "ticks": 24
+   "ticks": 20
   },
   {
-   "attendre": 6
+   "attendre": 28
   },
   {
    "position": "essai 6"
@@ -3152,18 +3164,17 @@
    ]
   },
   {
-   "attendre": 4
+   "attendre": 2
   },
   {
    "maintenir": [
     "key.forward",
-    "key.jump",
     "key.sneak"
    ],
-   "ticks": 14
+   "ticks": 30
   },
   {
-   "attendre": 6
+   "attendre": 38
   },
   {
    "regard": [
@@ -3172,17 +3183,37 @@
    ]
   },
   {
-   "attendre": 4
+   "attendre": 2
+  },
+  {
+   "maintenir": [
+    "key.forward",
+    "key.jump",
+    "key.sneak"
+   ],
+   "ticks": 20
+  },
+  {
+   "attendre": 28
+  },
+  {
+   "regard": [
+    0,
+    8
+   ]
+  },
+  {
+   "attendre": 2
   },
   {
    "maintenir": [
     "key.forward",
     "key.sneak"
    ],
-   "ticks": 72
+   "ticks": 60
   },
   {
-   "attendre": 6
+   "attendre": 68
   },
   {
    "position": "essai 7"
@@ -3203,17 +3234,17 @@
    ]
   },
   {
-   "attendre": 4
+   "attendre": 2
   },
   {
    "maintenir": [
     "key.forward",
     "key.jump"
    ],
-   "ticks": 30
+   "ticks": 25
   },
   {
-   "attendre": 6
+   "attendre": 33
   },
   {
    "position": "essai 8"

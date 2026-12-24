@@ -24,6 +24,8 @@ PREVUS = json.loads((DEPOT / "outils/ile/donnees/props_prevus.json").read_text(e
 GRANDS = json.loads((DEPOT / "outils/ile/donnees/grands_objets.json").read_text(encoding="utf-8"))
 PAROIS = json.loads((DEPOT / "outils/ile/donnees/conteneurs.json").read_text(encoding="utf-8"))
 SOL, ECART = -60, 8                              # première case libre au-dessus du monde plat ; blocs entre deux objets
+VUE = 12                                         # distance de vue des photos de loin, en tronçons
+JUSTE = 1.5                                      # écart permis entre le vrai joueur et le joueur simulé, en points (16 = un bloc)
 # trois rangées qui regardent le sud (z = place du devant) ; un nom en t1_ à t7_ : le conteneur à fouiller
 RANGEES = [(60, ["t4_camion_militaire_abime", "t1_caravane_abandonnee", "t2_barque_peche", "t2_semi_remorque_couche_arriere"]),
            (200, ["autocar_accidente", "semi_remorque_couche", "camion_militaire_abime", "caravane_abandonnee", "charrette_foin", "tracteur_rouille", "barque_peche", "barque_retournee",
@@ -82,7 +84,7 @@ def photo(nom, oeil, cible, attendre=50):
 def scenario(P):
     e = [{"attendre": 60}, {"fermer": True}, {"console": "difficulty peaceful"}, {"console": "gamerule doDaylightCycle false"}, {"console": "gamerule doMobSpawning false"},
          {"console": "gamerule randomTickSpeed 0"}, {"console": "cycle pause"}, {"console": "cycle heure 10:30"}, {"console": "weather clear 100000"}, {"console": "gamemode spectator @j"},
-         {"cacher_hud": True}, {"fov": 60}, tp(120, SOL + 2, 230), {"attendre": 220}]
+         {"cacher_hud": True}, {"fov": 60}, tp(-600, SOL + 2, -600), {"attendre": 60}, {"vue": VUE}, {"attendre": 40}, tp(120, SOL + 2, 230), {"attendre": 260}]
     for nom, (x, z) in P.items():                                     # de près : trois quarts avant gauche, trois quarts arrière droit
         l, h, p = taille(nom)
         c = (x + l / 2, SOL + h * 0.45, z + 1 - p / 2)
@@ -101,16 +103,20 @@ def scenario(P):
         e += [tp(x + depart[0] / 16, SOL, z + 1 - depart[2] / 16), {"attendre": 60}]
         for i, (dx, dd, ticks) in enumerate(trajets):
             touches = ["key.forward"] + (["key.jump"] if i in sauts else []) + (["key.sneak"] if haut < 1.8 else [])
-            e += [{"regard": [{(1, 0): -90, (-1, 0): 90, (0, 1): 180, (0, -1): 0}[(dx, dd)], 8]}, {"attendre": 4}, {"maintenir": touches, "ticks": int(ticks * 1.2)}, {"attendre": 6}]
+            # « maintenir » rend la main tout de suite : on attend la fin de la marche, puis l'arrêt du joueur
+            e += [{"regard": [{(1, 0): -90, (-1, 0): 90, (0, 1): 180, (0, -1): 0}[(dx, dd)], 8]}, {"attendre": 2}, {"maintenir": touches, "ticks": ticks}, {"attendre": ticks + entrees.ARRET}]
         e += [{"position": "essai %d" % n}, {"capture": "marche_%d_%s" % (n, nom)}]
     return e + [{"fin": True}]
 
 
 def lire(journal, P):
-    """Compare les positions du journal aux arrivées annoncées."""
+    """Compare les positions du journal à celles du joueur simulé (entrees.py) : le passage est bon si le vrai joueur arrive au même endroit, dans l'arrivée voulue."""
     t = Path(journal).read_text(encoding="utf-8", errors="replace")
+    blocs, grands = entrees.tables()
     rates = 0
-    for n, (nom, quoi, _, _, _, _, (x0, y0, d0, x1, y1, d1)) in enumerate(entrees.ESSAIS):
+    for n, essai in enumerate(entrees.ESSAIS):
+        nom, quoi, (x0, y0, d0, x1, y1, d1) = essai[0], essai[1], essai[6]
+        prevu, _ = entrees.arrivee(essai, blocs, grands)
         q = re.search(r"position essai %d : (\S+) (\S+) (\S+)" % n, t)
         if not q:
             print("ABSENT", nom, quoi)
@@ -118,9 +124,10 @@ def lire(journal, P):
             continue
         x, z = P[nom]
         a = ((float(q[1]) - x) * 16, (float(q[2]) - SOL) * 16, (z + 1 - float(q[3])) * 16)
-        ok = x0 - 1 <= a[0] <= x1 + 1 and y0 - 1 <= a[1] <= y1 + 1 and d0 - 1 <= a[2] <= d1 + 1
+        ecart = max(abs(i - j) for i, j in zip(a, prevu))
+        ok = x0 - 1 <= a[0] <= x1 + 1 and y0 - 1 <= a[1] <= y1 + 1 and d0 - 1 <= a[2] <= d1 + 1 and ecart <= JUSTE
         rates += not ok
-        print("%s  %-24s %-62s x %.1f, y %.1f, d %.1f" % ("ok  " if ok else "RATÉ", nom, quoi, *a))
+        print("%s  %-24s %-62s x %.1f, y %.1f, d %.1f ; simulé x %.1f, y %.1f, d %.1f (écart %.1f)" % ("ok  " if ok else "RATÉ", nom, quoi, *a, *prevu, ecart))
     return rates
 
 
@@ -140,7 +147,7 @@ def main():
     d.ecrire(zip_)
     s = {"_lisez_moi": ["Grands objets de la nouvelle carte (24/12) : de près, de loin, et un joueur qui entre dedans. Écrit par outils/capture/grands_objets.py, jamais à la main.",
                         "Après la partie : python outils/capture/grands_objets.py --lire <journal de la capture>"],
-         "options": {"monde": "plat", "carte_locale": "outils/capture/parcelles/grands_objets.zip", "vue": 10, "largeur": 1280}, "depart": 120, "etapes": scenario(P)}
+         "options": {"monde": "plat", "carte_locale": "outils/capture/parcelles/grands_objets.zip", "vue": VUE, "largeur": 1280}, "depart": 120, "etapes": scenario(P)}
     f = ICI / "scripts/ci_grands_objets.json"
     f.write_text(json.dumps(s, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print("%d objets, %d étapes, %d photos ; %s (%d Ko)" % (len(P), len(s["etapes"]), sum("capture" in q for q in s["etapes"]), zip_.name, zip_.stat().st_size // 1024))
