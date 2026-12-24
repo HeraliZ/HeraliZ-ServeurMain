@@ -1,4 +1,4 @@
-package com.dayzhotbar.client;
+package fr.heraliz.capture.client.craie;
 
 import java.util.ArrayList;
 import java.util.List;

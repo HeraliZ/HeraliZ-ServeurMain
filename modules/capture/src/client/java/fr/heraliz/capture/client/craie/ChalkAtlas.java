@@ -1,6 +1,5 @@
-package com.dayzhotbar.client;
+package fr.heraliz.capture.client.craie;
 
-import com.dayzhotbar.DayzHotbar;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
@@ -130,7 +129,7 @@ final class ChalkAtlas {
         if (painted.size() >= KEPT) {
             Minecraft.getInstance().getTextureManager().release(painted.remove(0).id);
         }
-        ResourceLocation id = new ResourceLocation(DayzHotbar.MOD_ID, "hotbar_chalk_" + count++);
+        ResourceLocation id = new ResourceLocation("heraliz_capture", "hotbar_chalk_" + count++);
         Painted p = new Painted(done, image.getWidth(), image.getHeight(), id);
         Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(image));
         painted.add(p);

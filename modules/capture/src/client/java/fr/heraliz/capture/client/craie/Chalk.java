@@ -1,4 +1,4 @@
-package com.dayzhotbar.client;
+package fr.heraliz.capture.client.craie;
 
 /**
  * Procedural chalk painted into an alpha mask, one value per screen pixel:

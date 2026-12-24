@@ -1,4 +1,4 @@
-package com.dayzhotbar.client;
+package fr.heraliz.capture.client.craie;
 
 /**
  * The chalk drawings of the hotbar, one cell each: the frame and the smudged

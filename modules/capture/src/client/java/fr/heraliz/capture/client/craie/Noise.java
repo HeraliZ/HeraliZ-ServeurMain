@@ -1,4 +1,4 @@
-package com.dayzhotbar.client;
+package fr.heraliz.capture.client.craie;
 
 /** Hash-based value noise, the same on every run, for the chalk and the blood. */
 final class Noise {

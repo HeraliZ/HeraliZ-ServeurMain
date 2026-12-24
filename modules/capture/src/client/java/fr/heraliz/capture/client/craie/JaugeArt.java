@@ -1,4 +1,4 @@
-package com.dayzhotbar.client;
+package fr.heraliz.capture.client.craie;
 
 /**
  * Les dessins de craie des jauges ({@link Jauges}), une cellule chacun, de la même main que les cases de la barre d'objets

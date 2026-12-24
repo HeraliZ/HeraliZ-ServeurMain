@@ -1,7 +1,5 @@
-package com.dayzhotbar.client;
+package fr.heraliz.capture.client.craie;
 
-import com.dayzhotbar.DayzHotbar;
-import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
@@ -41,9 +39,7 @@ final class JaugeAtlas {
         if (p == null || p.art.scale != echelle || p.art.k != k) choisir(echelle, k);
         g.flush();
         RenderSystem.enableBlend();
-        // mêmes couleurs que le mélange habituel ; l'opacité s'ajoute, pour être juste aussi dans une image gardée
-        RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
-                GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
+        RenderSystem.defaultBlendFunc();
         RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
         RenderSystem.setShaderTexture(0, p.id);
         tampon = Tesselator.getInstance().getBuilder();
@@ -91,12 +87,6 @@ final class JaugeAtlas {
 
     void finir() {
         BufferUploader.drawWithShader(tampon.end());
-        RenderSystem.defaultBlendFunc();
-    }
-
-    /** Les cellules qui servent : un autre objet quand l'échelle change, ou quand les siennes viennent d'être peintes. */
-    Object cellules() {
-        return p;
     }
 
     private void choisir(float echelle, float k) {
@@ -124,7 +114,7 @@ final class JaugeAtlas {
     private void installer(JaugeArt art, NativeImage image) {
         if (enCours == art) enCours = null;
         if (peintes.size() >= GARDEES) Minecraft.getInstance().getTextureManager().release(peintes.remove(0).id);
-        ResourceLocation id = new ResourceLocation(DayzHotbar.MOD_ID, "jauges_craie_" + nombre++);
+        ResourceLocation id = new ResourceLocation("heraliz_capture", "jauges_craie_" + nombre++);
         Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(image));
         p = new Peinte(art, id);
         peintes.add(p);

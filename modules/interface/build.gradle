@@ -33,8 +33,6 @@ mixin {
 dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
     annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
-    // jauges gardées dans une image (24/12) : kit d'interface et réglages d'affichage du noyau
-    compileOnly project(path: ':noyau', configuration: 'devComplet')
 }
 
 tasks.named('processResources', ProcessResources).configure {

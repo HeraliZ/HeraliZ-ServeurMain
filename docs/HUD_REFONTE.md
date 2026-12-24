@@ -68,6 +68,7 @@ d'interface) : **6,5 / 8 / 11 / 16**.
 | Réanimateur | réticule | anneau rayon 12 (24 de diamètre), épaisseur 1,5 ; lignes à +22 et +32 ; 23/12 : voile léger derrière les deux lignes (lisibles sur la pierre et le ciel), « Bouger annule » plus clair |
 | Carte de la cible | réticule +16, +10 | 152 de large, marge 8 |
 | Soins / grenades | réticule | barre penchée 46 × 2,5 à +11 sous le centre, temps à droite (+4), nom à +19,5, aide à +28,5, « lancer doux » à +38 |
+| Vie, nourriture, barre d'objets (24/12 au soir, `dayzhotbar`) | les places exactes de Minecraft : cases 182 × 22 en bas au centre, cœurs et boîtes à 39 du bas, armure et bulles 10 plus haut (`leftHeight`, `rightHeight`) | pixels de Minecraft, une image de 256 × 64 (`modules/interface/outils/hud_pixels.py`) ; nombre au contour noir au bout de chaque rangée, à 3 des signes ; cachés à terre |
 | Usure | bas à droite, 8 du bord, milieu des cases de la barre DayZ (12 du bas) | une ligne de 11 de haut : 10 segments de 3,2 × 5 (écart 1), pourcentage, état ; marge 6, écarts 5 ; jamais à moins de 6 du bord droit réel de la barre DayZ |
 | Véhicules (24/12, `TableauDeBord`) | la place de la barre d'objets (cachée à bord), à 2,5 du bas, sous les jauges de vie et de faim (`JaugesABord`, même place qu'à pied) | verre penché 12° ; conducteur 196 × 21, marge 8 : essence et état (texte 6,5, barres 55 × 2) de chaque côté de la vitesse (DM Sans 17) ; passager 130 × 19, marge 6, 86 % d'opacité, sans barre ; gardé dans une image (`ImageGardee`), redessiné seulement quand une valeur change |
 

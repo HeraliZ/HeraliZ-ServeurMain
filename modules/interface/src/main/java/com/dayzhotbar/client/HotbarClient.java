@@ -15,7 +15,7 @@ import net.minecraftforge.fml.config.ModConfig;
 
 public final class HotbarClient {
     private static final HotbarOverlay OVERLAY = new HotbarOverlay();
-    private static final Jauges JAUGES = new Jauges();
+    private static final Coeurs COEURS = new Coeurs();
 
     private HotbarClient() {
     }
@@ -32,14 +32,14 @@ public final class HotbarClient {
 
     private static void registerOverlays(RegisterGuiOverlaysEvent event) {
         event.registerAbove(VanillaGuiOverlay.HOTBAR.id(), "hotbar", OVERLAY);
-        event.registerAbove(VanillaGuiOverlay.EXPERIENCE_BAR.id(), "jauges", JAUGES);
+        event.registerAbove(VanillaGuiOverlay.EXPERIENCE_BAR.id(), "jauges", COEURS);
     }
 
     private static void replaceVanillaHotbar(RenderGuiOverlayEvent.Pre event) {
         if (event.getOverlay().id().equals(VanillaGuiOverlay.HOTBAR.id()) && shouldReplace()) {
             event.setCanceled(true);
             OVERLAY.requestFrame();
-        } else if (HotbarConfig.GAUGES.get() && Minecraft.getInstance().gui instanceof ForgeGui gui && shouldReplace() && JAUGES.remplace(event, gui)) {
+        } else if (HotbarConfig.GAUGES.get() && Minecraft.getInstance().gui instanceof ForgeGui gui && shouldReplace() && COEURS.remplace(event, gui)) {
             event.setCanceled(true);
         }
     }

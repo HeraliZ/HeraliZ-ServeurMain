@@ -117,7 +117,7 @@ onglet Actions). Un seul script : « Run workflow » avec son nom.
 | `ci_tableau_bord` | à bord des quatre véhicules : tous les états, vues, tailles et langues, durée d'une image avant / après |
 | `ci_tableau_bord_vues` | les mêmes, conducteur et passager, de jour, de nuit et dans la neige ; saignement, chat ouvert, bandeau, arme en main |
 | `ci_tableau_bord_retour` | retour à l'affichage d'origine par les réglages du serveur |
-| `ci_jauges_bord`, `ci_jauges_pied` | vie et faim gardées dans une image : coût à bord et à pied, comparaison point par point, coup reçu, soin, faim, mort |
+| `ci_coeurs` | cœurs, nourriture et barre d'objets : tous les états, tailles et lieux ; durée d'une image contre l'ancienne barre à la craie, dans la même partie |
 | `ci_clics` | plus de 10 000 gestes au hasard (clics, molette, saisie) dans une quarantaine d'écrans |
 
 Pour `ci_clics`, lire dans le journal une ligne « clics … » par écran et les lignes « ERREUR CLIC » (aucune attendue). Un écran
