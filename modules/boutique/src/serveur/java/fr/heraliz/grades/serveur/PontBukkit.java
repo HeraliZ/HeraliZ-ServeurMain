@@ -256,6 +256,8 @@ final class PontBukkit {
     /**
      * Messages « X a rejoint / quitté la partie » de Bukkit (Mohist) retirés pour un joueur caché par vanish du staff : écouteur
      * de PlayerJoinEvent et PlayerQuitEvent en priorité HIGHEST, rattaché à un plugin déjà chargé. Sans Bukkit, rien.
+     * 24/12 : pour les autres, le texte de Bukkit est toujours en anglais (« X joined the game ») : remplacé par celui de Minecraft,
+     * que chaque jeu écrit dans sa langue.
      */
     static void brancherConnexions(java.util.function.Predicate<UUID> cache) {
         if (connexionsBranchees || bukkit() == null) return;
@@ -272,6 +274,7 @@ final class PontBukkit {
             Class<?> depart = Class.forName("org.bukkit.event.player.PlayerQuitEvent", false, cl);
             Method joueurArrivee = arrivee.getMethod("getPlayer"), joueurDepart = depart.getMethod("getPlayer");
             Method msgArrivee = arrivee.getMethod("setJoinMessage", String.class), msgDepart = depart.getMethod("setQuitMessage", String.class);
+            Method ditArrivee = arrivee.getMethod("getJoinMessage"), ditDepart = depart.getMethod("getQuitMessage");
             Method getUniqueId = Class.forName("org.bukkit.entity.Entity", false, cl).getMethod("getUniqueId");
             Object pm = bukkit.getMethod("getPluginManager").invoke(null);
             Object e = Proxy.newProxyInstance(cl, new Class<?>[]{ecouteur}, (px, m, a) -> objet(px, m, a));
@@ -281,8 +284,12 @@ final class PontBukkit {
                     if (!entre && !depart.isInstance(a[1])) return null;
                     try {
                         Object bp = (entre ? joueurArrivee : joueurDepart).invoke(a[1]);
-                        if (bp != null && getUniqueId.invoke(bp) instanceof UUID id && cache.test(id)) {
-                            (entre ? msgArrivee : msgDepart).invoke(a[1], (Object) null);
+                        if (bp != null && getUniqueId.invoke(bp) instanceof UUID id) {
+                            if (cache.test(id)) {
+                                (entre ? msgArrivee : msgDepart).invoke(a[1], (Object) null);
+                            } else if ((entre ? ditArrivee : ditDepart).invoke(a[1]) instanceof String dit && !dit.isBlank() && traduit(id, entre)) {
+                                (entre ? msgArrivee : msgDepart).invoke(a[1], (Object) null);
+                            }
                         }
                     } catch (Throwable ex) {
                         // message laissé tel quel
@@ -300,6 +307,16 @@ final class PontBukkit {
         } catch (Throwable ex) {
             LOG.warn("[grades] messages d'arrivée et de départ des joueurs cachés impossibles à couper : {}", ex.toString());
         }
+    }
+
+    /** Le message d'arrivée ou de départ de Minecraft, écrit par chaque jeu dans sa langue ; faux si le joueur n'est pas connu du serveur. */
+    private static boolean traduit(UUID id, boolean entre) {
+        net.minecraft.server.MinecraftServer s = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
+        net.minecraft.server.level.ServerPlayer p = s == null ? null : s.getPlayerList().getPlayer(id);
+        if (p == null) return false;
+        s.getPlayerList().broadcastSystemMessage(net.minecraft.network.chat.Component.translatable(
+                entre ? "multiplayer.player.joined" : "multiplayer.player.left", p.getDisplayName()).withStyle(net.minecraft.ChatFormatting.YELLOW), false);
+        return true;
     }
 
     /** Méthodes d'Object des proxys (hashCode, equals, toString). */

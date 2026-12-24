@@ -384,7 +384,10 @@ public final class ExtractionCommand {
         return open.size();
     }
 
-    /** /extractions : les extractions ouvertes de la dimension du joueur, distance et direction. */
+    /**
+     * /extractions : les extractions ouvertes de la dimension du joueur, distance et direction. Au spawn (24/12), celles de la carte avec leurs
+     * coordonnées : avant, un joueur qui préparait son départ lisait « Aucune extraction ouverte » alors que six l'étaient.
+     */
     private static int forPlayers(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         CommandSourceStack source = ctx.getSource();
         ServerPlayer player = source.getPlayerOrException();
@@ -397,7 +400,16 @@ public final class ExtractionCommand {
                 open.add(zone);
             }
         }
-        open.sort((a, b) -> Double.compare(a.pos().distanceToSqr(player.position()), b.pos().distanceToSqr(player.position())));
+        boolean ailleurs = open.isEmpty();
+        if (ailleurs) {
+            for (ExtractionZones.Zone zone : zones.all()) {
+                if (zones.isOpen(zone, now)) {
+                    open.add(zone);
+                }
+            }
+        }
+        // la plus proche en dernier : le chat fermé ne montre que ses quatre dernières lignes (avant : les deux plus lointaines)
+        open.sort((a, b) -> Double.compare(b.pos().distanceToSqr(player.position()), a.pos().distanceToSqr(player.position())));
         if (open.isEmpty()) {
             player.sendSystemMessage(Component.translatableWithFallback("heraliz_extraction.joueurs.aucune",
                     "Aucune extraction ouverte pour l'instant.").withStyle(ChatFormatting.GRAY));
@@ -409,7 +421,9 @@ public final class ExtractionCommand {
             long left = zones.remainingTicks(zone, now);
             player.sendSystemMessage(Component.literal(" • ").withStyle(ChatFormatting.GRAY)
                     .append(zones.nomPublic(zone).withStyle(ChatFormatting.WHITE, ChatFormatting.BOLD))
-                    .append(Component.literal(" — ").append(Rotation.where(player, zone)).withStyle(ChatFormatting.YELLOW))
+                    .append(Component.literal(" — ").append(ailleurs
+                            ? Component.literal("X " + Math.round(zone.pos().x) + " · Z " + Math.round(zone.pos().z))
+                            : Rotation.where(player, zone)).withStyle(ChatFormatting.YELLOW))
                     .append(Component.literal(" · ")
                             .append(left < 0L
                                     ? Component.translatableWithFallback("heraliz_extraction.etat.toujours_ouverte", "toujours ouverte")
