@@ -129,10 +129,11 @@ final class MaillageTronc {
 
     /**
      * Le même, prêt à s'émietter ({@link #opacite}) : chaque face est coupée en petits morceaux, et l'opacité de chaque point dit quand il
-     * part. Rien n'est jamais à moitié transparent (un fondu donnait un feuillage gris) : un point est dessiné, ou ne l'est plus.
+     * part. Rien n'est jamais à moitié transparent (un fondu donnait un feuillage gris) : un point est dessiné, ou ne l'est plus. De loin
+     * ({@code pres} faux), les faces ne sont pas coupées : elles se vident d'un bord à l'autre, sans un triangle de plus que l'arbre entier.
      */
     @Nullable
-    VertexBuffer envoyerEnMiettes(int ton, int lumiere) {
+    VertexBuffer envoyerEnMiettes(int ton, int lumiere, boolean pres) {
         BufferBuilder bb = Tesselator.getInstance().getBuilder();
         if (bb.building()) {
             return null;
@@ -142,7 +143,7 @@ final class MaillageTronc {
         int[] cg = new int[16];
         for (int q = 0; q < teintees.length; q++) {
             boolean feuille = teintees[q];
-            int m = feuille ? 3 : 2, t = feuille ? ton : -1;
+            int m = !pres ? 1 : feuille ? 3 : 2, t = feuille ? ton : -1;
             for (int j = 0; j <= m; j++) {
                 for (int i = 0; i <= m; i++) {
                     point(q, (float) i / m, (float) j / m, feuille, t, g, cg, j * (m + 1) + i);

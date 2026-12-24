@@ -82,7 +82,7 @@ final class Abattage {
         Direction sens = s.getValue(Arbre.FACING);
         int taille = a.forme().taille().ordinal();
         Reglages reglages = Reglages.get();
-        if (forme.isEmpty() || reglages.coupsArbre(taille, false) <= 0 || ATerre.aTerre(j)) {
+        if (forme.isEmpty() || ATerre.aTerre(j)) {
             return;
         }
         BlockPos pied = Arbre.pied(s, p);
@@ -90,13 +90,18 @@ final class Abattage {
             return;   // un bout de tronc sans son arbre
         }
         AABB boite = forme.bounds().move(p);
+        // ailleurs que sur la carte (spawn), un morceau d'arbre géant, un tronc couché, une taille mise à zéro coup dans les réglages, ou planté
+        // sur du bois (houppier d'un géant, d'un arbre tombé entre deux immeubles) : il tient le décor
+        boolean decor = !ArbresServeur.monde(l) || !Troncs.abattable(a) || reglages.coupsArbre(taille, false) <= 0
+                || reglages.arbresCarte.intouchable(pied.getX(), pied.getZ()) || surDuBois(l, pied);
+        if (decor && !(j.getMainHandItem().getItem() instanceof OutilRecolte o && o.coupeLesArbres())) {
+            return;   // sans hache, rien : « il faut une hache » enverrait en chercher une pour rien
+        }
         OutilRecolte outil = Coups.juger(j, boite, true);
         if (outil == null) {
             return;
         }
-        // ailleurs que sur la carte (spawn), un morceau d'arbre géant, ou planté sur du bois (houppier d'un géant, d'un arbre tombé entre deux
-        // immeubles) : il tient le décor
-        if (!ArbresServeur.monde(l) || !Troncs.abattable(a) || reglages.arbresCarte.intouchable(pied.getX(), pied.getZ()) || surDuBois(l, pied)) {
+        if (decor) {
             j.displayClientMessage(Component.translatableWithFallback("heraliz_recolte.refus.arbre_decor", "Cet arbre-là ne se coupe pas."), true);
             return;
         }

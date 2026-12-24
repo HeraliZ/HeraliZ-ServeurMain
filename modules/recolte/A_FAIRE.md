@@ -215,9 +215,9 @@ entités, et l'ancienne carte ne change pas, même si le staff y plante quelques
 - **Bases** : une pièce ne traverse pas un tronc ; le feuillage s'écarte à deux blocs d'une pièce, et revient quand elle part.
 - **Arrêt brutal** : la fiche et la souche se rattrapent l'une l'autre (`Repousse.verifier`, `ArbresServeur.scruter`) : jamais un
   arbre perdu, en double, ni du bois en double.
-- **Intouchables** : une forme sans souche (pièces du figuier géant, rochers, roseaux, buissons), un arbre planté sur du bois (houppier
+- **Intouchables** : une forme sans souche (pièces du figuier géant, troncs couchés, rochers, roseaux, buissons), un arbre planté sur du bois (houppier
   d'un arbre géant ou d'un arbre tombé entre deux immeubles), les arbres du spawn et, à la main, `arbres_carte.intouchables`, cercles
-  `[x, z, rayon]`. Un court message le dit quand c'est bien un arbre.
+  `[x, z, rayon]`. Un court message le dit à celui qui frappe du bois avec une hache ; sans hache, rien.
 - Essais du staff : `/recolte arbres planter <forme>`, `avancer <minutes>`, `retablir` ; `/recolte info`. Dans le vrai jeu :
   `outils/capture/scripts/ci_arbres_couper.json` ; quarante bots bûcherons autour d'un joueur : `ci_arbres_quarante.json` (banc : `/bots foret`,
   `/bots bucherons`).

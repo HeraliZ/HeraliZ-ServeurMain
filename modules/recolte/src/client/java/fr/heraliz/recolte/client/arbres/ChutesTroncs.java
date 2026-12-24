@@ -48,6 +48,8 @@ public final class ChutesTroncs {
     private static final float ANGLE_MAX = (float) Math.toRadians(100.0), ANGLE_MIN = (float) Math.toRadians(52.0), COURONNE = (float) Math.toRadians(6.0);
     /** Ticks où l'arbre couché reste entier, après l'impact (le temps du rebond), avant de s'émietter. */
     private static final float ENTIER = 8.0F;
+    /** Blocs autour de l'arbre couché d'où l'on voit ses miettes de près : au-delà, il s'émiette plus grossièrement. */
+    private static final float PRES = 14.0F;
 
     private static final class Chute {
         MaillageTronc maillage;
@@ -178,7 +180,8 @@ public final class ChutesTroncs {
             float part = Mth.clamp((u - ChuteArbre.IMPACT - ENTIER) / (ChuteArbre.FIN - ChuteArbre.IMPACT - ENTIER), 0.0F, 1.0F);
             if (t.tampon == null || !t.miettes && part > 0.0F) {
                 int lumiere = LevelRenderer.getLightColor(l, t.pied.above(2));
-                VertexBuffer neuf = part > 0.0F ? m.envoyerEnMiettes(t.ton, lumiere) : m.envoyer(t.ton, lumiere);
+                boolean pres = oeil.distanceToSqr(Vec3.atBottomCenterOf(t.pied)) < Mth.square(m.haut + PRES);
+                VertexBuffer neuf = part > 0.0F ? m.envoyerEnMiettes(t.ton, lumiere, pres) : m.envoyer(t.ton, lumiere);
                 if (neuf != null) {
                     t.fermer();
                     t.tampon = neuf;

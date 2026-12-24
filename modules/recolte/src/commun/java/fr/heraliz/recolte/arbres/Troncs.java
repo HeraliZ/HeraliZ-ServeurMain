@@ -6,6 +6,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.state.BlockState;
 
+import java.util.Set;
+
 /**
  * Les vrais arbres de la carte (24/12, nouvelle île ; demande du propriétaire : « qu'on puisse vraiment tous les miner ») : les
  * blocs {@code heraliz_decors:arbre_*} de HeraliZ Décors ({@link Arbre}). Ici, ce que le joueur et le serveur doivent voir de la
@@ -21,15 +23,18 @@ public final class Troncs {
     private Troncs() {
     }
 
-    /** Espèce des pièces du figuier géant de Vertigny, empilées : couper le pied laisserait la couronne en l'air. */
-    private static final String GEANT = "geant";
+    /**
+     * Espèces en bois qui ne s'abattent jamais : les pièces du figuier géant de Vertigny, empilées (couper le pied laisserait la couronne en
+     * l'air), et les troncs couchés.
+     */
+    private static final Set<String> BOIS_DE_DECOR = Set.of("geant", "tronc_couche");
 
     /**
-     * Une case de tronc que la hache frappe : celle d'un arbre qui s'abat, ou du figuier géant (le serveur répond qu'il ne se coupe pas).
+     * Une case de tronc que la hache frappe : celle d'un arbre qui s'abat, ou du bois de décor (le serveur répond qu'il ne se coupe pas).
      * Le reste de ce qui est dessiné comme un arbre (buissons, roseaux, rochers...) n'est pas du bois : la hache n'y fait rien.
      */
     public static boolean coupable(BlockState s) {
-        return s.getBlock() instanceof Arbre a && a.numero(s) < a.forme().troncs() && (abattable(a) || GEANT.equals(a.forme().espece()));
+        return s.getBlock() instanceof Arbre a && a.numero(s) < a.forme().troncs() && (abattable(a) || BOIS_DE_DECOR.contains(a.forme().espece()));
     }
 
     /** Seule une forme qui laisse une souche s'abat ; tout le reste est du décor. */
