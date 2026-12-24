@@ -1,0 +1,124 @@
+{
+ "parent": "heraliz_decors:block/meubles/porte_serviettes",
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
+   ],
+   "translation": [
+    3.95,
+    -3.295,
+    5.739
+   ],
+   "scale": [
+    1.124,
+    1.124,
+    1.124
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0.0,
+    0.727,
+    3.632
+   ],
+   "scale": [
+    0.529,
+    0.529,
+    0.529
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0.0,
+    -0.545,
+    -7.264
+   ],
+   "scale": [
+    1.059,
+    1.059,
+    1.059
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    3.344,
+    1.022,
+    3.284
+   ],
+   "scale": [
+    0.701,
+    0.701,
+    0.701
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    3.344,
+    1.022,
+    3.284
+   ],
+   "scale": [
+    0.701,
+    0.701,
+    0.701
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    4.293,
+    1.537,
+    4.363
+   ],
+   "scale": [
+    0.899,
+    0.899,
+    0.899
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    4.293,
+    1.537,
+    4.363
+   ],
+   "scale": [
+    0.899,
+    0.899,
+    0.899
+   ]
+  }
+ }
+}

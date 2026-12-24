@@ -312,10 +312,12 @@ public final class BlackjackDesign extends MachineDesign<BlackjackView> {
                 if (landed == 0) continue;
                 int total = Cards.total(t.hands[h], landed);
                 float[] c = playerCard(t, h, 0);
-                String txt = total > 21 ? I18n.get("heralizcasino.bj.saute") : (landed == 2 && total == 21 && t.handCount == 1 ? "BLACKJACK" : String.valueOf(total));
+                // toujours le total en chiffres, en rouge au-dessus de 21 : le resultat s'annonce en haut de l'ecran
+                String txt = landed == 2 && total == 21 && t.handCount == 1 ? "BLACKJACK" : String.valueOf(total);
                 int col = total > 21 ? 0xFF5A5A : (t.active == h && t.phase == BlackjackTable.PLAYER && t.handCount > 1 ? GOLD_RGB : 0xFFFFFF);
                 cote(p, out, txt, c[0] - 1.75f, c[1] - 0.2f, 1.1f, col, 3.7f);
-                if (settled) {
+                // mains partagees : l'annonce ne dit que la somme, chaque main garde son resultat
+                if (settled && t.handCount > 1) {
                     String res = switch (t.results[h]) {
                         case BlackjackTable.R_WIN -> I18n.get("heralizcasino.bj.gagne");
                         case BlackjackTable.R_BLACKJACK -> "BLACKJACK !";
@@ -334,7 +336,7 @@ public final class BlackjackDesign extends MachineDesign<BlackjackView> {
                 int k = 0;
                 for (int i = 0; i < t.dealerSize && k < dl; i++) if (t.dealerTicks[i] <= now && (i != 1 || now >= t.revealTick + 3)) shown[k++] = t.dealer[i];
                 int total = Cards.total(shown, dl);
-                cote(p, out, total > 21 ? I18n.get("heralizcasino.bj.saute") : String.valueOf(total), 2.8f, -4.6f, 1.1f, total > 21 ? 0xFF5A5A : 0xCFE8FF, 7.5f);
+                cote(p, out, String.valueOf(total), 2.8f, -4.6f, 1.1f, total > 21 ? 0xFF5A5A : 0xCFE8FF, 7.5f);
             }
             if (settled && t.totalPayout() > t.totalBet()) {
                 out.billboard(p, Sprite.FLARE, 8, TOP + 2, 7, 6f * (1 - Ease.range(fnow, t.settleTick + 20, t.settleTick + 60)), s.time * 2, GOLD_RGB, 0.3f);

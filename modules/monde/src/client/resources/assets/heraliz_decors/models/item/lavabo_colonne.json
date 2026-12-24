@@ -1,0 +1,124 @@
+{
+ "parent": "heraliz_decors:block/meubles/lavabo_colonne",
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
+   ],
+   "translation": [
+    0.942,
+    -1.591,
+    1.349
+   ],
+   "scale": [
+    0.846,
+    0.846,
+    0.846
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0.0,
+    0.788,
+    0.982
+   ],
+   "scale": [
+    0.424,
+    0.424,
+    0.424
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0.0,
+    -0.424,
+    -1.965
+   ],
+   "scale": [
+    0.847,
+    0.847,
+    0.847
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    0.742,
+    1.506,
+    0.763
+   ],
+   "scale": [
+    0.5,
+    0.5,
+    0.5
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    0.742,
+    1.506,
+    0.763
+   ],
+   "scale": [
+    0.5,
+    0.5,
+    0.5
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.866,
+    1.708,
+    0.957
+   ],
+   "scale": [
+    0.584,
+    0.584,
+    0.584
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.866,
+    1.708,
+    0.957
+   ],
+   "scale": [
+    0.584,
+    0.584,
+    0.584
+   ]
+  }
+ }
+}

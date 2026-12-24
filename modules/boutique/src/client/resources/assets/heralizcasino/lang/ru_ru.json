@@ -30,7 +30,7 @@
   "machine.heralizcasino.crash.desc": "Множитель растёт: забери выигрыш, пока ракета не взорвалась!",
   "machine.heralizcasino.mines.desc": "Находи самоцветы, избегай мин, забирай выигрыш когда хочешь.",
   "machine.heralizcasino.course.desc": "5 лошадей, коэффициенты известны до старта. Ставь на фаворита!",
-  "info.heralizcasino.caisse": "Крышки находятся на карте (контейнеры с лутом). Обменивай их здесь на предметы (красные кнопки).\nЦены устанавливает сервер.",
+  "info.heralizcasino.caisse": "Крышки находятся на карте (контейнеры с лутом). Обменивай их здесь на предметы.\nЦены устанавливает сервер.",
   "info.heralizcasino.rotten": "Садись, выбери ставку и нажми КРУТИТЬ. 35 линий: 3 и более одинаковых символа с левого барабана.\nWILD заменяет другие символы.\nМУТАЦИЯ: повторные вращения, в которых некоторые символы превращаются в клоунов или WILD (верхняя полоса).\n3 БЕЗУМНЫХ УЧЁНЫХ = 10 бесплатных вращений с кучей мутаций. 3 ТОТАЛЬНЫХ ВТОРЖЕНИЯ = 10 бесплатных вращений, где мутации остаются до конца!\nБОНУС: купить бесплатные вращения сразу.",
   "info.heralizcasino.tableau_gagnants": "Рейтинг крупнейших выигрышей за одну игру (с автоматом) и рекорд казино.",
   "info.heralizcasino.tableau_perdants": "Рейтинг игроков, проигравших больше всего крышек (ставки минус выигрыши).",
@@ -150,8 +150,8 @@
   "screen.heralizcasino.spin": "КРУТИТЬ",
   "screen.heralizcasino.good_luck": "Удачи!",
   "screen.heralizcasino.playing": "%s играет…",
-  "screen.heralizcasino.won": "Выигрыш: %s крышек (%s)!",
-  "screen.heralizcasino.other_won": "%3$s выигрывает %1$s крышек (%2$s)!",
+  "screen.heralizcasino.won": "Выигрыш: %s (%s)!",
+  "screen.heralizcasino.other_won": "%3$s выигрывает %1$s (%2$s)!",
   "screen.heralizcasino.lost": "Проигрыш… Попытай удачу ещё раз!",
   "screen.heralizcasino.other_lost": "%s проиграл.",
   "screen.heralizcasino.occupied_by": "Занято: %s",
@@ -894,7 +894,7 @@
   "heralizcasino.fusee.mise_a_feu": "ЗАПУСК ЧЕРЕЗ",
   "heralizcasino.fusee.misez": "Сделай ставку, чтобы запустить отсчёт",
   "heralizcasino.fusee.crash": "КРАХ!",
-  "heralizcasino.fusee.en_vol": "%s в полёте — %s крышек",
+  "heralizcasino.fusee.en_vol": "В полёте: %s · ставки: %s",
   "heralizcasino.fusee.encaisse": "ЗАБРАНО НА %sx",
   "heralizcasino.course.premier": "1-й",
   "heralizcasino.course.depart": "СТАРТ ЧЕРЕЗ %s с",
@@ -1118,5 +1118,7 @@
   "screen.heralizcasino.atm.ok": "OK",
   "screen.heralizcasino.atm.retirer": "Снять",
   "screen.heralizcasino.atm.caisse_non": "Касса пока не берёт со счёта",
-  "screen.heralizcasino.atm.attente": "Выполняется…"
+  "screen.heralizcasino.atm.attente": "Выполняется…",
+  "screen.heralizcasino.regles.mines.gemme1": "Кристаллов: 1",
+  "screen.heralizcasino.cashier.regles": "Как это работает"
 }

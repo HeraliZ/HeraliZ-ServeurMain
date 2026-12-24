@@ -158,9 +158,9 @@ def bureau_metal(o):
 
 @meuble("bureau_renverse", (2, 1, 1), matiere="bois", noms=("Bureau renversé", "Overturned Desk", "Опрокинутый стол"))
 def bureau_renverse(o):
-    with o.place(0, 0, -1.0, ry=3.5, pivot=(16, 0, 7.0)):
+    with o.place(0, 0, 0.6, ry=3.5, pivot=(16, 0, 7.0)):
         with o.place(0, 0, -14.6, rx=84.5, pivot=(16, 0, 15.5), sol=0): corps_bureau(o)          # sur la tranche avant, plateau vers nous
-    with o.place(23.6, 0, 14.6, rx=-20, ry=8, rz=-4, sol=0.0):
+    with o.place(23.6, 0, 15.6, rx=-20, ry=8, rz=-4, sol=0.0):
         with o.place(0, -2.5, 0): ecran(o, casse=True, pied=False)
     with o.place(9.5, 0.02, 15.7, ry=-32): clavier(o)
     page(o, 14.6, 0.10, 14.6, 35, 0); page(o, 4.4, 0.12, 15.6, -22, 1, courbe=0.7); page(o, 17.4, 0.20, 15.4, -48, 4)

@@ -1,6 +1,7 @@
 package fr.heraliz.casino.client.screen;
 
 import fr.heraliz.casino.block.entity.HorseRaceBlockEntity;
+import fr.heraliz.casino.block.entity.RoundBlockEntity;
 import fr.heraliz.casino.client.render.scene.UiAtlas;
 import fr.heraliz.casino.client.screen.ui.UiButton;
 import fr.heraliz.casino.economy.Chips;
@@ -27,6 +28,12 @@ public class RaceScreen extends RoundMachineScreen<HorseRaceBlockEntity> {
                     .swatch(RaceRules.COLORS[h]).when(() -> be.acceptingBets()).tip(() -> tip(h)));
         }
         cancelButton(d);
+    }
+
+    /** Course lancee : la camera suit les chevaux et le tableau des cotes passe en haut a droite ; le solde lui laisse la place. */
+    @Override
+    protected boolean showBalance() {
+        return be.phase != RoundBlockEntity.RUNNING;
     }
 
     private Component tip(int h) {

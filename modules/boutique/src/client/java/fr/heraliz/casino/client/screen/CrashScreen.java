@@ -75,7 +75,7 @@ public class CrashScreen extends RoundMachineScreen<CrashBlockEntity> {
     private double liveMultiplier() {
         if (be.crashed) return be.crashShown / 100.0;
         if (be.phase != RoundBlockEntity.RUNNING) return 1.0;
-        return CrashGame.multiplier(be.growth, Math.max(0, partialNow() - be.phaseStart));
+        return CrashGame.multiplier(be.growth, Math.max(0, depuis(be.phaseStart)));
     }
 
     private Component cashLabel() {
@@ -142,8 +142,8 @@ public class CrashScreen extends RoundMachineScreen<CrashBlockEntity> {
 
     @Override
     protected void dessus(GuiGraphics g, int mx, int my, float partial) {
-        // ecran de la fusee en grand : il montre deja les siens
-        if (infoOuvert() || CasinoCamera.immersive() > 0.5f) return;
+        // en vol ou en grand, l'ecran de la fusee est tout pres : il montre deja les siens au meme endroit
+        if (infoOuvert() || CasinoCamera.immersive() > 0.5f || be.phase == RoundBlockEntity.RUNNING && !be.crashed) return;
         if (historique != be.history) {
             historique = be.history;
             points = new String[Math.min(10, historique.length)];

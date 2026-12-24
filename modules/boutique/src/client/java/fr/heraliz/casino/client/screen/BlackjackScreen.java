@@ -88,7 +88,7 @@ public class BlackjackScreen extends MachineScreen<BlackjackBlockEntity> {
             int n = 0;
             int[] cards = new int[BlackjackTable.MAX];
             for (int i = 0; i < t.handSize[t.active]; i++) if (t.handTicks[t.active][i] <= now) cards[n++] = t.hands[t.active][i];
-            long left = Math.max(0, t.deadline - now) / 20;
+            long left = Math.min(secondes(t.deadline, t.rules().decisionSeconds), Math.max(0, t.deadline - now) / 20);
             return Component.translatable("screen.heralizcasino.bj.your_turn", n > 0 ? Cards.total(cards, n) : 0, left);
         }
         if (t.phase == BlackjackTable.PLAYER || (t.phase == BlackjackTable.DEALER && !settled)) {
@@ -97,7 +97,7 @@ public class BlackjackScreen extends MachineScreen<BlackjackBlockEntity> {
         if (settled && t.phase != BlackjackTable.IDLE) {
             long pay = t.totalPayout(), stake = t.totalBet();
             boolean mine = isMe(be.player);
-            if (pay > stake) return Component.translatable(mine ? "screen.heralizcasino.won" : "screen.heralizcasino.other_won", Chips.format(pay), mult(pay / (double) Math.max(1, stake)), who);
+            if (pay > stake) return Component.translatable(mine ? "screen.heralizcasino.won" : "screen.heralizcasino.other_won", Chips.text(pay), mult(pay / (double) Math.max(1, stake)), who);
             if (pay == stake) return Component.translatable("screen.heralizcasino.bj.push_back");
             return Component.translatable(mine ? "screen.heralizcasino.lost" : "screen.heralizcasino.other_lost", who);
         }

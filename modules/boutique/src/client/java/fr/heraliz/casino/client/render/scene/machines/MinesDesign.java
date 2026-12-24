@@ -362,8 +362,8 @@ public final class MinesDesign extends MachineDesign<MinesView> {
     /** Deux lignes de texte sur un ecran incline. */
     private static void screenText(Pose p, DrawList out, float cx, String l1, String l2, int c1, int c2) {
         p.push().translate(cx, PUPITRE_Y, 4f).rotX(28).translate(0, 1.26f, 0).rotX(-90);
-        out.text(p, l1, 0, 1.4f, 0, fit(l1, 1.5f, 6.6f, true), c1, 1f, DrawList.T_CENTER | DrawList.T_BOLD);
-        out.text(p, l2, 0, -1.3f, 0, fit(l2, 1.8f, 6.6f, true), c2, 1f, DrawList.T_CENTER | DrawList.T_BOLD);
+        out.text(p, l1, 0, 1.35f, 0, fit(l1, 1.4f, 6.2f, true), c1, 1f, DrawList.T_CENTER | DrawList.T_BOLD);
+        out.text(p, l2, 0, -0.95f, 0, fit(l2, 1.55f, 6.2f, true), c2, 1f, DrawList.T_CENTER | DrawList.T_BOLD);
         p.pop();
     }
 

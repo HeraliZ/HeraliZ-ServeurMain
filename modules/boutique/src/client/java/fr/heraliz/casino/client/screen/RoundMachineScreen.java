@@ -78,8 +78,11 @@ public abstract class RoundMachineScreen<T extends RoundBlockEntity> extends Mac
 
     /** Secondes restantes pour miser. */
     protected int countdown() {
-        return (int) Math.ceil(Math.max(0f, (be.bettingEnd - partialNow()) / 20f));
+        return secondes(be.bettingEnd, MISES_MAX);
     }
+
+    /** Duree la plus longue qu'un reglage accepte pour miser (secondes ; CasinoConfig). */
+    private static final int MISES_MAX = 120;
 
     /** Etat standard : compte a rebours, puis texte du tour et du resultat. */
     @Override

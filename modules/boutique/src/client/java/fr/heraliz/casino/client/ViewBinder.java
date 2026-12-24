@@ -177,7 +177,7 @@ public final class ViewBinder {
             v.winner = r.winner;
             v.sinceReveal = r.step == RpsBlockEntity.REVEAL ? s.since(r.revealTick) : 1e6f;
             v.sincePhase = s.since(r.phaseStart);
-            v.countdown = Math.max(0f, (r.deadline - s.tick - s.partial) / 20f);
+            v.countdown = reste(r.deadline, s, CasinoConfig.get().pierreFeuilleCiseaux.turnSeconds);
             v.nameA = r.nameA;
             v.nameB = r.nameB;
             v.stake = r.stake;
@@ -200,7 +200,7 @@ public final class ViewBinder {
             v.lastShotSide = n.lastShotSide;
             v.sinceShot = n.lastShot >= 0 ? s.since(n.lastShotTick) : 1e6f;
             v.sincePhase = s.since(n.phaseStart);
-            v.countdown = Math.max(0f, (n.deadline - s.tick - s.partial) / 20f);
+            v.countdown = reste(n.deadline, s, 3 * CasinoConfig.get().batailleNavale.turnSeconds);
             v.mySide = n.sideOf(me());
             v.myBoard = v.mySide != 0 ? n.clientBoard : new int[0];
             v.held = n.clientHeld;
@@ -225,6 +225,11 @@ public final class ViewBinder {
             // l'ecran de la borne montre le compte du joueur qui la regarde (chacun voit le sien)
             v.solde = fr.heraliz.casino.net.ComptePacket.clientActif ? fr.heraliz.casino.net.ComptePacket.clientSolde : -1;
         }
+    }
+
+    /** Secondes avant un tick du monde, de 0 a {@code max} (la duree reglee) : une echeance perimee n'affiche jamais un delai absurde. */
+    private static float reste(long fin, Scene s, int max) {
+        return Math.max(0f, Math.min(max, (fin - s.tick - s.partial) / 20f));
     }
 
     /** Ticks depuis l'intro du joueur local a cette machine ; un lancement posterieur la coupe (1e6). */
@@ -252,7 +257,7 @@ public final class ViewBinder {
     private static void round(RoundBlockEntity r, RoundView v, Scene s) {
         v.phase = r.phase;
         v.sincePhase = s.since(r.phaseStart);
-        v.countdown = r.phase == RoundBlockEntity.BETTING ? Math.max(0f, (r.bettingEnd - s.tick - s.partial) / 20f) : 0f;
+        v.countdown = r.phase == RoundBlockEntity.BETTING ? reste(r.bettingEnd, s, 120) : 0f;
         java.util.Arrays.fill(v.totals, 0);
         java.util.Arrays.fill(v.mine, 0);
         UUID me = me();

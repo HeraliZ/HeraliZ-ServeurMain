@@ -1,0 +1,124 @@
+{
+ "parent": "heraliz_decors:block/meubles/baignoire",
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
+   ],
+   "translation": [
+    -2.866,
+    0.388,
+    1.706
+   ],
+   "scale": [
+    0.427,
+    0.427,
+    0.427
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -1.811,
+    1.052,
+    0.007
+   ],
+   "scale": [
+    0.226,
+    0.226,
+    0.226
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    3.623,
+    0.105,
+    -0.014
+   ],
+   "scale": [
+    0.453,
+    0.453,
+    0.453
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    -1.46,
+    2.432,
+    1.482
+   ],
+   "scale": [
+    0.263,
+    0.263,
+    0.263
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    -1.46,
+    2.432,
+    1.482
+   ],
+   "scale": [
+    0.263,
+    0.263,
+    0.263
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -1.646,
+    2.069,
+    1.684
+   ],
+   "scale": [
+    0.297,
+    0.297,
+    0.297
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -1.646,
+    2.069,
+    1.684
+   ],
+   "scale": [
+    0.297,
+    0.297,
+    0.297
+   ]
+  }
+ }
+}

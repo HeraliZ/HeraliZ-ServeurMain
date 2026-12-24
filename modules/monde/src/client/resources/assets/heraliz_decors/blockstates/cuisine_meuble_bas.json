@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=south": {
+   "model": "heraliz_decors:block/meubles/cuisine_meuble_bas"
+  },
+  "facing=west": {
+   "model": "heraliz_decors:block/meubles/cuisine_meuble_bas",
+   "y": 90
+  },
+  "facing=north": {
+   "model": "heraliz_decors:block/meubles/cuisine_meuble_bas",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "heraliz_decors:block/meubles/cuisine_meuble_bas",
+   "y": 270
+  }
+ }
+}

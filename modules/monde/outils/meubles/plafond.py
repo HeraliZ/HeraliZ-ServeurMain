@@ -82,7 +82,7 @@ def reglette(o, etat="allume"):
             else: plastique(T, "#b9bcb8", 14, 0.4); e = np.minimum(T.s, T.w - T.s); T.c = mel(T.c, hexa("#2c2a28"), 0.85 * lisse(2.4, 0.2, e)); T.c = mel(T.c, hexa("#e4e8e8"), 0.5 * np.exp(-((T.t / T.h_ - 0.4) / 0.2) ** 2))
         for i in range(4):                                                    # quatre pans du tube : devant, dessous, derrière
             a0, a1 = math.radians(-190 + 50 * i), math.radians(-190 + 50 * (i + 1)); p = lambda a: (-2.05 + 0.52 * math.sin(a), z + 0.52 * math.cos(a)); (y0, z0), (y1, z1) = p(a0), p(a1)
-            o.plan([(-6.6, y0, z0), (6.6, y0, z0), (6.6, y1, z1), (-6.6, y1, z1)][::-1] if False else [(6.6, y0, z0), (-6.6, y0, z0), (-6.6, y1, z1), (6.6, y1, z1)], tube, D=4, cle=("tube", etat), lum=etat == "allume", ao=0.0 if etat == "allume" else 0.6)
+            o.plan([(6.6, y0, z0), (-6.6, y0, z0), (-6.6, y1, z1), (6.6, y1, z1)], tube, D=4, cle=("tube", etat), lum=etat == "allume", ao=0.0 if etat == "allume" else 0.6)
 
 
 @meuble("neon_plafonnier", (1, 1, 1), matiere="metal", traversable=True, sol=False, lumiere=13, noms=("Réglette allumée", "Fluorescent Light", "Люминесцентный светильник"))

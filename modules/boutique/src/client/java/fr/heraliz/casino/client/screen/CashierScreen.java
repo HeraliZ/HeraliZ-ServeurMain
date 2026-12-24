@@ -15,14 +15,17 @@ import fr.heraliz.noyau.client.kit.CaseVerre;
 import fr.heraliz.noyau.client.kit.Formes;
 import fr.heraliz.noyau.client.kit.Noms;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Caisse : une ligne par echange avec ses boutons d'echange des capsules (jetons de casino, trouvees sur la carte)
@@ -44,9 +47,9 @@ public class CashierScreen extends MachineScreen<CashierBlockEntity> {
     }
 
     private final List<Line> lines = new ArrayList<>();
-    /** Nom et prix ecrits de chaque ligne, couleur de la rarete ; nombre deja sur soi (relu a chaque tick). */
+    /** Nom et prix ecrits de chaque ligne, couleur de la rarete (case) et du nom ; nombre deja sur soi (relu a chaque tick). */
     private final List<String> noms = new ArrayList<>(), prix = new ArrayList<>();
-    private final List<Integer> raretes = new ArrayList<>();
+    private final List<Integer> raretes = new ArrayList<>(), teintes = new ArrayList<>();
     private String[] surSoi = new String[0];
     private final List<UiButton> serverButtons = new ArrayList<>();
     private int lx, ly, lw, lh;
@@ -81,9 +84,25 @@ public class CashierScreen extends MachineScreen<CashierBlockEntity> {
             anyBuy |= l.buy;
             int rare = l.server || l.command ? -1 : CaseVerre.couleurRarete(l.icon);
             raretes.add(rare < 0 ? CREAM : rare);
+            teintes.add(l.server || l.command ? CREAM : teinte(l.icon));
             noms.add(l.server ? "" : l.command ? l.amount + " " + l.name.getString() : Noms.de(l.icon));
             prix.add(Chips.format(l.chips));
         }
+    }
+
+    /**
+     * Couleur du nom, la meme que dans l'infobulle (HeraliZ Loot, NomsRarete, sans dependance) : celle de sa rarete, sinon
+     * celle de l'objet (cles des caisses, camouflages), sinon le blanc des textes.
+     */
+    private static int teinte(ItemStack s) {
+        Component nom = s.getHoverName();
+        try {
+            nom = (Component) Class.forName("fr.heraliz.loot.client.NomsRarete").getMethod("nom", ItemStack.class, Component.class).invoke(null, s, nom);
+        } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
+            // HeraliZ Loot absent : couleur propre de l'objet
+        }
+        Optional<Integer> c = nom.visit((style, t) -> style.getColor() == null || t.isBlank() ? Optional.empty() : Optional.of(style.getColor().getValue()), s.getRarity().getStyleModifier().apply(Style.EMPTY));
+        return c.orElse(CREAM);
     }
 
     @Override
@@ -283,7 +302,7 @@ public class CashierScreen extends MachineScreen<CashierBlockEntity> {
             Police pn = Police.MOYEN;
             float place = xp - wp - 26 - (lx + 46);
             if (pn.largeur(noms.get(defile + r)) > place) pn = Police.GRAS;
-            Pinceau.texte(g, pn.tenir(noms.get(defile + r), place), lx + 46, cy, pn, Pinceau.a(raretes.get(defile + r), 255), Pinceau.GAUCHE);
+            Pinceau.texte(g, pn.tenir(noms.get(defile + r), place), lx + 46, cy, pn, Pinceau.a(teintes.get(defile + r), 255), Pinceau.GAUCHE);
             boolean rien = n.isEmpty() || n.equals("0");
             Pinceau.texte(g, n, xh, cy, rien ? Police.TEXTE : Police.GRAS, Pinceau.a(rien ? Pinceau.PALE : 0xFFFFFF, 255), Pinceau.CENTRE);
         }
@@ -321,9 +340,19 @@ public class CashierScreen extends MachineScreen<CashierBlockEntity> {
         Pinceau.texte(g, Police.PETIT.tenir(rate.getString(), xd - tx), tx, y + 19, Police.PETIT, Pinceau.a(GOLD, 255), Pinceau.GAUCHE);
     }
 
+    /** Pied du panneau : l'echange du bouton survole (« Echanger 45 000 capsules contre 10 x Cle Camos »), sinon ou trouver les capsules. */
     @Override
     protected Component status() {
+        for (GuiEventListener o : children()) {
+            if (o instanceof UiButton b && !b.round && b.tooltip != null && b.isHovered()) return b.tooltip.get();
+        }
         return Component.translatable("screen.heralizcasino.cashier.footer");
+    }
+
+    /** Une bulle cacherait les colonnes et les lignes voisines : l'aide des quantites s'ecrit dans le pied. */
+    @Override
+    protected boolean bulleDe(UiButton b) {
+        return b.round;
     }
 
     /** Le premier rang affiche fait partie de la composition : le changer refait les boutons des lignes. */

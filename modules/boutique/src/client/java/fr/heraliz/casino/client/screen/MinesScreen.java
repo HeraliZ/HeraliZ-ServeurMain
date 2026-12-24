@@ -4,6 +4,7 @@ import fr.heraliz.casino.block.entity.MinesBlockEntity;
 import fr.heraliz.casino.client.WinOverlay;
 import fr.heraliz.casino.client.render.scene.UiAtlas;
 import fr.heraliz.casino.client.screen.ui.UiButton;
+import fr.heraliz.casino.client.screen.ui.UiIcons;
 import fr.heraliz.casino.config.CasinoConfig;
 import fr.heraliz.casino.economy.Chips;
 import fr.heraliz.casino.game.mines.MinesRules;
@@ -49,7 +50,7 @@ public class MinesScreen extends MachineScreen<MinesBlockEntity> {
         d.add(new UiButton(19, 19, Component.literal("−"), UiAtlas.DARK, b -> {
             mineCount = Math.max(1, mineCount - 1);
             click();
-        }));
+        }).icone(UiIcons.MINUS));
         d.colle();
         d.add(new UiButton(52, 19, Component.empty(), UiAtlas.DARK, b -> {
             int k = 0;
@@ -62,7 +63,7 @@ public class MinesScreen extends MachineScreen<MinesBlockEntity> {
         d.add(new UiButton(19, 19, Component.literal("+"), UiAtlas.DARK, b -> {
             mineCount = Math.min(MinesRules.TILES - 1, mineCount + 1);
             click();
-        }));
+        }).icone(UiIcons.PLUS));
         d.ecart();
         d.button(Component.translatable("screen.heralizcasino.mines.start"), UiAtlas.GOLD, 104, this::primary).when(this::canStart);
     }
@@ -128,7 +129,7 @@ public class MinesScreen extends MachineScreen<MinesBlockEntity> {
             return Component.translatable(mine ? "screen.heralizcasino.mines.boom" : "screen.heralizcasino.other_lost", be.playerName);
         }
         if (be.phase == MinesBlockEntity.CASHED && !be.free(now())) {
-            return Component.translatable(mine ? "screen.heralizcasino.won" : "screen.heralizcasino.other_won", Chips.format(be.win), mult(be.mult100 / 100.0), be.playerName);
+            return Component.translatable(mine ? "screen.heralizcasino.won" : "screen.heralizcasino.other_won", Chips.text(be.win), mult(be.mult100 / 100.0), be.playerName);
         }
         return Component.translatable("screen.heralizcasino.mines.idle");
     }
@@ -148,7 +149,7 @@ public class MinesScreen extends MachineScreen<MinesBlockEntity> {
         PanneauRegles.Gains g = new PanneauRegles.Gains().tete(I18n.get("screen.heralizcasino.mines.count", m));
         for (int k : new int[]{1, 2, 3, 4, 5, 7, 10, 15, sures}) {
             if (k > sures || k == sures && g.dernier() == sures) continue;
-            g.ligne(I18n.get("screen.heralizcasino.regles.mines.gemme", k), mult(r.multiplier(m, k))).dernier(k);
+            g.ligne(k == 1 ? I18n.get("screen.heralizcasino.regles.mines.gemme1") : I18n.get("screen.heralizcasino.regles.mines.gemme", k), mult(r.multiplier(m, k))).dernier(k);
         }
         return g;
     }

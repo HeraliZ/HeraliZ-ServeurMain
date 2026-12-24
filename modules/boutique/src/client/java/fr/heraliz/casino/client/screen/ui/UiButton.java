@@ -34,7 +34,7 @@ public class UiButton extends AbstractButton {
     public int textColor = -1;
     /** Pastille de couleur a gauche du libelle (-1 = aucune). */
     public int swatch = -1;
-    /** Icone d'un bouton rond ({@link UiIcons}), -1 = aucune. */
+    /** Icone tracee au milieu du bouton, a la place du libelle ({@link UiIcons}), -1 = aucune. */
     public int icone = -1;
     /** Couleurs pleines des choix de jeu, dans l'ordre des styles de {@link UiAtlas} (or, vert, rouge, bleu, sombre, violet, gris). */
     private static final int[] PLEINS = {Pinceau.OR_BAS, 0x2F9E57, 0xC8403C, 0x3A78D6, 0x3A3444, 0x8450D8, 0x4A4652};
@@ -188,6 +188,10 @@ public class UiButton extends AbstractButton {
             Pinceau.rect(g, x, y, x + w, y + h, selected ? Pinceau.a(Pinceau.OR, 48 + 20 * k) : Pinceau.a(0xFFFFFF, actif ? 14 + 18 * k : 7));
             Pinceau.bord(g, x, y, w, h, selected ? 2 * px : px, Pinceau.a(selected ? Pinceau.OR : actif ? Pinceau.mix(Pinceau.BORD, Pinceau.OR, k) : Pinceau.LIGNE, 255));
             c = !actif ? Pinceau.PALE : textColor >= 0 ? textColor : Pinceau.mix(Pinceau.TEXTE, 0xFFFFFF, selected ? 1 : k);
+        }
+        if (icone >= 0) {
+            UiIcons.draw(g, icone, x + w / 2f, y + h / 2f, Math.min(12, h * 0.62f), Pinceau.a(c, 255));
+            return;
         }
         if (s.isEmpty() && icon.isEmpty()) return;
         float iw = icon.isEmpty() ? 0 : 15, sw = swatch >= 0 ? 9 : 0, max = w - 6 - iw - sw;

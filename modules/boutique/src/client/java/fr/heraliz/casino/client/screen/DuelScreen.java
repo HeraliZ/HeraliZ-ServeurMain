@@ -109,8 +109,9 @@ public abstract class DuelScreen<T extends DuelBlockEntity> extends MachineScree
         return be.phase == DuelBlockEntity.IDLE || (be.phase == DuelBlockEntity.DONE && now() >= be.phaseStart + DuelBlockEntity.SHOW_TICKS);
     }
 
+    /** Temps qui reste : attente d'un adversaire, sinon le coup a jouer (trois fois plus pour placer sa flotte). */
     protected int secondsLeft() {
-        return (int) Math.max(0, Math.ceil((be.deadline - partialNow()) / 20f));
+        return secondes(be.deadline, be.phase == DuelBlockEntity.OPEN ? rules().waitSeconds : 3 * rules().turnSeconds);
     }
 
     @Override
@@ -160,7 +161,7 @@ public abstract class DuelScreen<T extends DuelBlockEntity> extends MachineScree
     /** Panneau des deux joueurs (le mien en or) et de ce qui se joue ; rend son bas. {@code dessous} : place gardee sous les noms. */
     protected float joueurs(GuiGraphics g, float dessous) {
         String contre = "—", pot = showPot() ? Component.translatable("screen.heralizcasino.duel.pot", Chips.format(rules().prize(be.stake)),
-                fr.heraliz.casino.client.screen.kit.Ui.decimale(rules().commission * 100)).getString() : "";
+                court(rules().commission * 100)).getString() : "";
         float wa = Police.GRAS.largeur(be.nameA), wc = Police.TEXTE.largeur(contre) + 10, wb = Police.GRAS.largeur(be.nameB);
         float w = Math.max(wa + wc + wb, Police.PETIT.largeur(pot)) + 18, h = 17 + (pot.isEmpty() ? 0 : 10) + dessous, x = COIN, y = COIN;
         w = Math.max(w, largeurJeu());
@@ -187,7 +188,7 @@ public abstract class DuelScreen<T extends DuelBlockEntity> extends MachineScree
     protected List<Component> infoExtra() {
         DuelRules r = rules();
         return List.of(Component.translatable("screen.heralizcasino.duel.info_limits", Chips.format(r.minBet), Chips.format(r.maxBet)),
-                Component.translatable("screen.heralizcasino.duel.info_pot", fr.heraliz.casino.client.screen.kit.Ui.decimale(r.commission * 100)));
+                Component.translatable("screen.heralizcasino.duel.info_pot", court(r.commission * 100)));
     }
 
     protected static DuelRules cfg(boolean rps) {

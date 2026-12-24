@@ -77,7 +77,7 @@ public class RpsScreen extends DuelScreen<RpsBlockEntity> {
         int side = mySide();
         boolean coup = side != 0 && be.step == RpsBlockEntity.CHOOSE && be.clientChoice >= Rps.ROCK;
         float bas = joueurs(g, coup ? 40 : 24), y = bas - (coup ? 40 : 24) + 9;
-        float since = be.step == RpsBlockEntity.REVEAL ? partialNow() - be.revealTick : 0;
+        float since = be.step == RpsBlockEntity.REVEAL ? depuis(be.revealTick) : 0;
         String score = be.shownScore(1, since) + " – " + be.shownScore(2, since);
         float w = Pinceau.texte(g, score, COIN + 9, y, Police.TITRE, Pinceau.a(GOLD, 255), Pinceau.GAUCHE);
         Pinceau.texte(g, Component.translatable("screen.heralizcasino.rps.first_to", rules().winsNeeded).getString(), COIN + 17 + w, y + 1.5f, Police.PETIT,

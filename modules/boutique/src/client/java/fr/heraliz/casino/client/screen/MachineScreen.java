@@ -49,6 +49,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
+import java.util.regex.Pattern;
 
 /**
  * Ecran de jeu : la camera se place sur la machine (plan cinematique) et une barre de verre en bas de l'ecran contient le
@@ -86,7 +87,7 @@ public abstract class MachineScreen<T extends MachineBlockEntity> extends Screen
     private Component notice;
     private long noticeUntil;
     /** Bande d'etat preparee a chaque tick : texte, couleur, depuis quand elle dit ça. */
-    private String etat = "";
+    private String etat = "", etatBrut = "";
     private int etatCouleur = CREAM;
     private long etatDepuis;
     /** Echeance suivie par la barre de temps de la bande : tick de fin, duree totale. */
@@ -97,6 +98,8 @@ public abstract class MachineScreen<T extends MachineBlockEntity> extends Screen
     private double soldeVu = -1;
     private long soldeEcrit = Long.MIN_VALUE;
     private String soldeTexte = "";
+    /** Il s'efface en douceur quand il cacherait le jeu ({@link #showBalance}), de 0 a 1. */
+    private float soldeVisible = 1;
     private final Anim.Horloge horloge = new Anim.Horloge();
     private float dt;
     /** Panneau des regles, prepare a l'ouverture. */
@@ -174,6 +177,16 @@ public abstract class MachineScreen<T extends MachineBlockEntity> extends Screen
 
     protected int hotspotColor(int id) {
         return 0xFFD36A;
+    }
+
+    /** L'aide de ce bouton s'ecrit dans une bulle (sinon l'ecran la montre lui-meme). */
+    protected boolean bulleDe(UiButton b) {
+        return true;
+    }
+
+    /** Bulle des zones du jeu au-dessus de la barre plutot que sous la souris (cases serrees : elle cacherait les voisines). */
+    protected boolean bulleEnBas() {
+        return false;
     }
 
     /** Lignes supplementaires de l'explication (gains...). */
@@ -461,12 +474,15 @@ public abstract class MachineScreen<T extends MachineBlockEntity> extends Screen
             c = ligne != notice ? statusColor() : tc == null ? CREAM : couleur(tc.getValue());
         }
         if (s.isEmpty() != etat.isEmpty() || c != etatCouleur) etatDepuis = Util.getMillis();
-        etat = s;
+        if (!s.equals(etatBrut)) {
+            etatBrut = s;
+            etat = fois(s);
+        }
         etatCouleur = c;
         long fin = echeance();
         if (fin != echeanceVue) {
             echeanceVue = fin;
-            echeanceDuree = fin == 0 ? 0 : Math.max(1, fin - partialNow());
+            echeanceDuree = fin == 0 ? 0 : Math.max(1, -depuis(fin));
         }
     }
 
@@ -541,13 +557,21 @@ public abstract class MachineScreen<T extends MachineBlockEntity> extends Screen
         }
         if (!infoOpen) {
             bande(g);
-            if (showBalance()) solde(g);
+            soldeVisible = Anim.lisser(soldeVisible, showBalance() ? 1 : 0, dt, 9f);
+            if (soldeVisible > 0.02f) solde(g);
         }
         dessus(g, mx, my, partial);
+        WinOverlay.dessiner(g, width, height);
         // ---- explication, volume
         if (infoOpen) {
             if (regles == null) regles = new PanneauRegles(this);
+            // devant les objets du guichet, que le jeu dessine 150 plus pres
+            g.flush();
+            g.pose().pushPose();
+            g.pose().translate(0, 0, 190);
             Pinceau.rect(g, 0, 0, width, height, Pinceau.a(0x07080B, 110));
+            g.flush();
+            g.pose().popPose();
             regles.dessiner(g, font, mx, my);
         }
         if (volumeOpen) drawVolume(g, mx, my);
@@ -556,17 +580,23 @@ public abstract class MachineScreen<T extends MachineBlockEntity> extends Screen
         if (infoOpen && regles.dedans(mx, my)) return;
         Component tip = null;
         int accent = -1;
+        // bouton de la barre : sa bulle est au-dessus d'elle, au milieu du bouton (jamais sur les autres)
+        float milieu = -1;
         for (UiButton b : dockButtons) {
-            if (b.visible && b.isHovered() && b.tooltip != null) tip = b.tooltip.get();
+            if (!b.visible || !b.isHovered() || b.tooltip == null || !bulleDe(b)) continue;
+            tip = b.tooltip.get();
+            milieu = dockW > 0 ? b.getX() + b.getWidth() / 2f : -1;
         }
         if (tip == null && hover >= 0) {
             tip = hotspotTip(hover);
             accent = hotspotColor(hover);
+            milieu = bulleEnBas() ? width / 2f : -1;
         }
         if (tip == null && betX >= 0 && dockShown && mx >= betX + PAS_W && mx < betX + betW - PAS_W && my >= dockY + RANG_Y && my < dockY + RANG_Y + RANG_H) {
             tip = Component.translatable("screen.heralizcasino.bet_tip", Chips.format(minBet()), Chips.format(maxBet()));
+            milieu = betX + betW / 2f;
         }
-        if (tip != null) bulle(g, tip.getString(), mx, my, accent);
+        if (tip != null) bulle(g, fois(tip.getString()), mx, my, accent, milieu);
     }
 
     /** Dessin de l'ecran sous la barre et ses boutons (guichet). */
@@ -602,7 +632,7 @@ public abstract class MachineScreen<T extends MachineBlockEntity> extends Screen
         Pinceau.verre(g, x, y, w, ETAT_H, Math.round(Pinceau.VERRE * (0.5f + 0.5f * al)));
         Pinceau.rect(g, x, y + 1, x + 1.33f, y + ETAT_H - 1, Pinceau.a(etatCouleur, 255));
         if (echeanceVue > 0 && echeanceDuree > 0) {
-            float t = Anim.borner((echeanceVue - partialNow()) / echeanceDuree);
+            float t = Anim.borner(-depuis(echeanceVue) / echeanceDuree);
             Pinceau.rect(g, x + 1.33f, y + ETAT_H - 1.33f, x + 1.33f + (w - 1.33f) * t, y + ETAT_H, Pinceau.a(etatCouleur, 235));
         }
         Pinceau.texte(g, s, x + w / 2f + 0.6f, y + ETAT_H / 2f, p, Pinceau.a(Pinceau.mix(etatCouleur, 0xFFFFFF, 0.35f), 80 + 175 * al), Pinceau.CENTRE);
@@ -610,12 +640,21 @@ public abstract class MachineScreen<T extends MachineBlockEntity> extends Screen
 
     /** Solde en haut a droite : il glisse vers son nouveau montant, l'ecart s'affiche un instant dessous. */
     private void solde(GuiGraphics g) {
+        boolean fondu = soldeVisible < 0.99f;
+        if (fondu) {
+            g.flush();
+            RenderSystem.setShaderColor(1, 1, 1, soldeVisible);
+        }
         dessinerSolde(g, width - 9, 9, 21, Police.GRAND);
         long age = Util.getMillis() - ecartA;
         if (ecart != 0 && age < 1500) {
             float al = Math.min(1, Math.min(age / 120f, (1500 - age) / 400f));
             Pinceau.texte(g, (ecart > 0 ? "+" : "−") + Chips.format(Math.abs(ecart)), width - 18, 39 - 3 * Anim.sortie(age / 220f), Police.MISE,
                     Pinceau.a(ecart > 0 ? GREEN : Pinceau.DOUX, 255 * al), Pinceau.DROITE);
+        }
+        if (fondu) {
+            g.flush();
+            RenderSystem.setShaderColor(1, 1, 1, 1);
         }
     }
 
@@ -642,15 +681,19 @@ public abstract class MachineScreen<T extends MachineBlockEntity> extends Screen
         return net.minecraft.client.resources.language.I18n.get("screen.heralizcasino.atm.capsules");
     }
 
-    /** Bulle d'aide en verre : « nom — detail », le nom en clair ; toujours entiere a l'ecran, jamais sous la souris. */
-    private void bulle(GuiGraphics g, String s, int mx, int my, int accent) {
+    /**
+     * Bulle d'aide en verre : « nom — detail », le nom en clair ; toujours entiere a l'ecran, jamais sous la souris.
+     * {@code milieu} >= 0 : bouton de la barre, la bulle se pose au-dessus de la barre et de la bande d'etat.
+     */
+    private void bulle(GuiGraphics g, String s, int mx, int my, int accent, float milieu) {
         int coupe = s.indexOf(" — ");
         String nom = coupe < 0 ? s : s.substring(0, coupe), detail = coupe < 0 ? "" : s.substring(coupe + 3);
         Police p = coupe < 0 ? Police.TEXTE : Police.GRAS;
         float max = width - 40;
         nom = p.tenir(nom, max);
         float wn = p.largeur(nom), wd = detail.isEmpty() ? 0 : 8 + Police.TEXTE.largeur(detail), w = Math.min(width - 8, wn + wd + 18), h = 17;
-        float x = Math.max(4, Math.min(width - w - 4, mx - w / 2f)), y = my - h - 9;
+        float x = Math.max(4, Math.min(width - w - 4, (milieu >= 0 ? milieu : mx) - w / 2f)), y = my - h - 9;
+        if (milieu >= 0) y = (etat.isEmpty() ? etatY() + ETAT_H : etatY()) - ECART - h;
         if (y < 4) y = my + 14;
         g.flush();
         g.pose().pushPose();
@@ -1005,8 +1048,17 @@ public abstract class MachineScreen<T extends MachineBlockEntity> extends Screen
         return minecraft != null && minecraft.level != null ? minecraft.level.getGameTime() : 0;
     }
 
-    protected float partialNow() {
-        return now() + lastPartial;
+    /** Ticks ecoules depuis un tick du monde (negatif : a venir), morceau d'image compris. */
+    protected float depuis(long tick) {
+        return now() - tick + lastPartial;
+    }
+
+    /**
+     * Secondes restantes avant un tick du monde, de 0 a {@code max} (la duree reglee) : une echeance perimee (monde remis en
+     * arriere, donnees abimees) n'affiche jamais un delai absurde.
+     */
+    protected int secondes(long fin, int max) {
+        return (int) Math.max(0, Math.min(max, Math.ceil(-depuis(fin) / 20f)));
     }
 
     @Nullable
@@ -1079,6 +1131,20 @@ public abstract class MachineScreen<T extends MachineBlockEntity> extends Screen
     public static String decimale(double v, int chiffres) {
         String s = String.format(Locale.ROOT, "%." + chiffres + "f", v);
         return Ui.anglais() ? s : s.replace('.', ',');
+    }
+
+    /** Nombre a une decimale, sans elle quand elle est nulle : « 5 », « 7,5 ». */
+    protected static String court(double v) {
+        return Math.abs(v - Math.round(v)) < 0.05 ? Long.toString(Math.round(v)) : decimale(v, 1);
+    }
+
+    private static final Pattern FOIS = Pattern.compile("(?<![\\p{L}\\d])x(?=\\d)"), VIRGULE = Pattern.compile("(?<=×\\d{1,4})\\.(?=\\d)");
+
+    /** « x2.5 » d'un texte devient « ×2,5 », comme sur les machines (virgule en francais et en russe). */
+    static String fois(String s) {
+        if (s.indexOf('x') < 0) return s;
+        String r = FOIS.matcher(s).replaceAll("×");
+        return Ui.anglais() ? r : VIRGULE.matcher(r).replaceAll(",");
     }
 
     /** Gains de la machine, en tableau dans le panneau des regles ; par defaut les lignes de {@link #infoExtra}. */

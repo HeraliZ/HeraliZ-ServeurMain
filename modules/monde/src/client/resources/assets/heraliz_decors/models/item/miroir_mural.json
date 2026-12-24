@@ -1,0 +1,124 @@
+{
+ "parent": "heraliz_decors:block/meubles/miroir_mural",
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
+   ],
+   "translation": [
+    3.304,
+    -2.512,
+    4.411
+   ],
+   "scale": [
+    0.928,
+    0.928,
+    0.928
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0.0,
+    0.739,
+    3.339
+   ],
+   "scale": [
+    0.522,
+    0.522,
+    0.522
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0.0,
+    -0.522,
+    -6.678
+   ],
+   "scale": [
+    1.043,
+    1.043,
+    1.043
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    2.665,
+    1.256,
+    2.496
+   ],
+   "scale": [
+    0.571,
+    0.571,
+    0.571
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    2.665,
+    1.256,
+    2.496
+   ],
+   "scale": [
+    0.571,
+    0.571,
+    0.571
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    3.355,
+    1.641,
+    3.253
+   ],
+   "scale": [
+    0.719,
+    0.719,
+    0.719
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    3.355,
+    1.641,
+    3.253
+   ],
+   "scale": [
+    0.719,
+    0.719,
+    0.719
+   ]
+  }
+ }
+}

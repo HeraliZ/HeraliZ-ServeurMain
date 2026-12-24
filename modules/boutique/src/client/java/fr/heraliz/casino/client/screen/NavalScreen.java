@@ -268,7 +268,7 @@ public class NavalScreen extends DuelScreen<NavalBlockEntity> {
             int c = id - NavalDesign.SHOOT;
             long shots = side == 1 ? be.shotsOnB : be.shotsOnA;
             return be.step == NavalBlockEntity.BATTLE && be.turn == side && (shots & (1L << c)) == 0
-                    && partialNow() >= be.lastShotTick + NavalBlockEntity.SHOT_TICKS;
+                    && depuis(be.lastShotTick) >= NavalBlockEntity.SHOT_TICKS;
         }
         return false;
     }

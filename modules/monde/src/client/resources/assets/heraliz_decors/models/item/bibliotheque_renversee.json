@@ -1,0 +1,124 @@
+{
+ "parent": "heraliz_decors:block/meubles/bibliotheque_renversee",
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
+   ],
+   "translation": [
+    1.96,
+    0.431,
+    3.795
+   ],
+   "scale": [
+    0.537,
+    0.537,
+    0.537
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -0.309,
+    2.366,
+    2.923
+   ],
+   "scale": [
+    0.42,
+    0.42,
+    0.42
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0.617,
+    2.732,
+    -5.847
+   ],
+   "scale": [
+    0.841,
+    0.841,
+    0.841
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    1.374,
+    2.758,
+    1.642
+   ],
+   "scale": [
+    0.277,
+    0.277,
+    0.277
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    1.374,
+    2.758,
+    1.642
+   ],
+   "scale": [
+    0.277,
+    0.277,
+    0.277
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    1.548,
+    3.016,
+    1.7
+   ],
+   "scale": [
+    0.313,
+    0.313,
+    0.313
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    1.548,
+    3.016,
+    1.7
+   ],
+   "scale": [
+    0.313,
+    0.313,
+    0.313
+   ]
+  }
+ }
+}

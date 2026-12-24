@@ -383,11 +383,11 @@ public final class CrashDesign extends MachineDesign<CrashView> {
             int col = boom ? RED_RGB : Ease.mix(PALE, PHOSPHOR, (float) Math.min(1, Math.log(m) / 2));
             float pulse = flying ? 1 + 0.03f * (float) Math.sin(s.time * 0.9f) : 1;
             out.text(p, mt, cx, cy, SZ + 0.12f, fit(mt, 5.2f * pulse, 26f, true), col, 1f, DrawList.T_CENTER | DrawList.T_BOLD | DrawList.T_OUTLINE, 0x030A04);
-            if (boom) out.text(p, I18n.get("heralizcasino.fusee.crash"), cx, cy + 5f, SZ + 0.12f, 2.2f, RED_RGB, 1f, DrawList.T_CENTER | DrawList.T_BOLD);
-            else if (v.inPlay > 0) out.text(p, I18n.get("heralizcasino.fusee.en_vol", String.valueOf(v.inPlay), fmt(v.totalInPlay)), cx, cy - 4.4f, SZ + 0.1f, 1f, PALE, 0.9f, DrawList.T_CENTER);
+            if (boom) out.text(p, I18n.get("heralizcasino.fusee.crash"), cx, cy + 5.6f, SZ + 0.12f, 2.2f, RED_RGB, 1f, DrawList.T_CENTER | DrawList.T_BOLD);
+            else if (v.inPlay > 0) out.text(p, I18n.get("heralizcasino.fusee.en_vol", String.valueOf(v.inPlay), fmt(v.totalInPlay)), cx, cy - 5.5f, SZ + 0.1f, 1f, PALE, 0.9f, DrawList.T_CENTER);
             if (v.myCash > 0) {
                 String me = I18n.get("heralizcasino.fusee.encaisse", String.format(Locale.ROOT, "%.2f", v.myCash / 100.0));
-                out.text(p, me, cx, cy - 6.2f, SZ + 0.1f, 1.2f, GOLD_RGB, 1f, DrawList.T_CENTER | DrawList.T_BOLD);
+                out.text(p, me, cx, cy - 7.4f, SZ + 0.1f, 1.2f, GOLD_RGB, 1f, DrawList.T_CENTER | DrawList.T_BOLD);
             }
         }
         // historique

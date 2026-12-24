@@ -63,6 +63,15 @@ public final class Pinceau {
         Formes.voile(tampon(g), pose(g), x0, y0, x1, y1, fondu, fondu, rgb, alpha);
     }
 
+    /** Lueur ovale qui s'efface vers le bord (derriere un panneau) : demi-largeur rx, demi-hauteur ry. */
+    public static void lueur(GuiGraphics g, float cx, float cy, float rx, float ry, int rgb, int alpha) {
+        g.pose().pushPose();
+        g.pose().translate(cx, cy, 0);
+        g.pose().scale(rx, ry, 1);
+        Formes.halo(tampon(g), pose(g), 0, 0, 1, a(rgb, alpha));
+        g.pose().popPose();
+    }
+
     /** Panneau de verre aux coins adoucis : lisere clair en haut, bord fin. */
     public static void verre(GuiGraphics g, float x, float y, float w, float h, int alpha) {
         VertexConsumer vc = tampon(g);

@@ -64,7 +64,7 @@ public class SlotScreen extends MachineScreen<SlotBlockEntity> {
     }
 
     private boolean cinematic() {
-        return playing() && be.cinematic(partialNow() - be.spinStart);
+        return playing() && be.cinematic(depuis(be.spinStart));
     }
 
     @Override
@@ -207,7 +207,7 @@ public class SlotScreen extends MachineScreen<SlotBlockEntity> {
     protected boolean hideDock() {
         if (!playing() || CasinoCamera.summary() > 0) return false;
         if (CasinoCamera.immersive() > 0.5f || cinematic()) return true;
-        SlotEngine.Status s = be.status(partialNow() - be.spinStart);
+        SlotEngine.Status s = be.status(depuis(be.spinStart));
         return s.mode() > 0 || s.kind() == 1;
     }
 

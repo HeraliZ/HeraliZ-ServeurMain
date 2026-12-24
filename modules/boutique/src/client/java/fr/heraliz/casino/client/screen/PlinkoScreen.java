@@ -77,12 +77,11 @@ public class PlinkoScreen extends MachineScreen<PlinkoBlockEntity> {
 
     @Override
     protected Component status() {
-        float now = partialNow();
         StringBuilder last = new StringBuilder();
         int shown = 0;
         for (int i = be.balls.size() - 1; i >= 0 && shown < 5; i--) {
             PlinkoBlockEntity.Ball b = be.balls.get(i);
-            if (!isMe(b.player) || now < b.start + PlinkoGame.DURATION - PlinkoGame.LAND / 2f) continue;
+            if (!isMe(b.player) || depuis(b.start) < PlinkoGame.DURATION - PlinkoGame.LAND / 2f) continue;
             int k = PlinkoGame.bucket(b.path);
             if (k < 0 || k >= be.multipliers.length) continue;
             if (last.length() > 0) last.append("  ");

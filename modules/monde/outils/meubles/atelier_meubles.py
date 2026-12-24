@@ -30,6 +30,14 @@ def rot(rx=0, ry=0, rz=0):
     return M.rot_axe((0, 1, 0), ry) @ M.rot_axe((1, 0, 0), rx) @ M.rot_axe((0, 0, 1), rz)
 
 
+def ovale(cx, y, cz, rx, rz, n=8, dep=0.5, carre=0.0):
+    """Contour ovale à plat (n points, de gauche à droite vu de devant) ; carre : 0 ovale, 1 presque rectangle."""
+    L = []
+    for k in range(n):
+        a = -math.pi / 2 + 2 * math.pi * (k + dep) / n; c, s = math.sin(a), math.cos(a); m = max(abs(c), abs(s)); e = 1 + carre * (1 / m - 1); L.append((cx + rx * c * e, y, cz + rz * s * e))
+    return L
+
+
 class Meuble(Objet):
     def __init__(self, nom, cases=(1, 1, 1), D=4.0, matiere="bois", noms=("", "", ""), sol=True, lumiere=0, traversable=False, dur=True):
         self.nom, self.cases, self.D, self.matiere, self.noms, self.sol = nom, cases, D, matiere, noms, sol
@@ -46,6 +54,7 @@ class Meuble(Objet):
         if sol is not None: d[1] = sol - min(((self.coins(f)[0] - pv) @ R.T + pv)[:, 1].min() for f in self.faces[n:])
         for f in self.faces[n:]:
             f.tl = R @ (f.tl - pv) + pv + d; f.eu, f.ev, f.n = R @ f.eu, R @ f.ev, R @ f.n
+            if f.exact is not None: f.exact = (f.exact - pv) @ R.T + pv + d
 
     @contextlib.contextmanager
     def piece(self, nom):
@@ -59,7 +68,7 @@ class Meuble(Objet):
         self._n += 1; return (self._piece or self.nom, self._n)
 
     def _ajoute(self, f, cle, miroir=False, double=False, lum=False):
-        f.cle, f.miroir, f.double, f.lumiere, f.piece, f.os, f.pts = cle, miroir, double, lum, None, "m", getattr(f, "pts", None)
+        f.cle, f.miroir, f.double, f.lumiere, f.piece, f.os, f.pts, f.exact = cle, miroir, double, lum, None, "m", getattr(f, "pts", None), getattr(f, "exact", None)
         self.faces.append(f); return f
 
     # ---------------------------------------------------------------- formes
@@ -91,10 +100,10 @@ class Meuble(Objet):
         f.pts = None if np.allclose(q, [(0, 0), (w, 0), (w, h), (0, h)], atol=1e-4) else q
         return self._ajoute(f, cle if cle is not None else self._cle(), False, double, lum)
 
-    def coussin(self, lo_, hi_, p, rayon=1.0, faces="agdh", cle=None, D=None, bas=0.0, **k):
+    def coussin(self, lo_, hi_, p, rayon=1.0, faces="agdh", cle=None, D=None, bas=0.0, ao=1.0, **k):
         """Caisson aux arêtes du dessus cassées à 45 degrés sur « rayon » points : assises, matelas, dossiers."""
         (x0, y0, z0), (x1, y1, z1) = np.minimum(lo_, hi_).astype(float), np.maximum(lo_, hi_).astype(float); base = cle if cle is not None else self._cle(); c = lambda q: (base, q); g = lambda q: k.get(q, p)
-        o = dict(D=D, rond=0.0); r = rayon; ra, rr, rg, rd = (r if q in faces else 0.0 for q in "argd"); yh = y1 - r
+        o = dict(D=D, rond=0.0, ao=ao); r = rayon; ra, rr, rg, rd = (r if q in faces else 0.0 for q in "argd"); yh = y1 - r
         self.plan([(x0 + rg, y1, z0 + rr), (x1 - rd, y1, z0 + rr), (x1 - rd, y1, z1 - ra), (x0 + rg, y1, z1 - ra)], g("h"), c("h"), **o)
         for q, L in (("a", ((x0, x1), z1, 1)), ("r", ((x1, x0), z0, -1))):
             if q not in faces: continue
@@ -115,6 +124,28 @@ class Meuble(Objet):
         self.boite((-L / 2, -h / 2, -w / 2), (L / 2, h / 2, w / 2), p, faces, cle, D, **o)
         R = np.stack([ex, ey, ez], 1)
         for f in self.faces[n:]: f.tl = R @ f.tl + C; f.eu, f.ev, f.n = R @ f.eu, R @ f.ev, R @ f.n
+
+    def gaine(self, anneaux, p, cle=None, D=None, ferme=True, sauf=(), **o):
+        """Peau tendue entre des contours successifs (listes de points de même longueur, du haut vers le bas, tournant de gauche à droite vus de dehors) :
+        cuvettes, coussins, tissus. Les coins restent exacts : pas de jour entre deux facettes. p : un peintre, ou une fonction (rang, côté) -> peintre."""
+        base = cle if cle is not None else self._cle(); A_ = [np.asarray(a, float) for a in anneaux]; n = len(A_[0])
+        for i, (h, b) in enumerate(zip(A_[:-1], A_[1:])):
+            for k in range(n if ferme else n - 1):
+                if (i, k) in sauf or k in sauf: continue
+                j = (k + 1) % n; q = np.array([h[k], h[j], b[j], b[k]])
+                if np.linalg.norm(q[0] - q[1]) < 1e-6 and np.linalg.norm(q[2] - q[3]) < 1e-6: continue
+                r = q.copy()
+                if np.linalg.norm(q[0] - q[1]) < 1e-6: r[1] = r[0] + (q[2] - q[3]) * 1e-4
+                f = self.plan(r, p(i, k) if getattr(p, "par_face", False) else p, (base, i, k), D, **dict(o)); f.exact = q
+
+    def bouchon(self, contour, p, cle=None, D=None, **o):
+        """Ferme un contour plat (points donnés dans le sens des aiguilles d'une montre vus de dehors) par des quadrilatères, sur une seule image."""
+        V = [np.asarray(q, float) for q in contour]; n = len(V); base = cle if cle is not None else self._cle(); P = np.array(V); N = np.cross(P[1] - P[0], P[2] - P[1]) * -1.0
+        for k in range(2, n): N = N if np.linalg.norm(N) > 1e-6 else -np.cross(P[k] - P[0], P[(k + 1) % n] - P[k])
+        N /= np.linalg.norm(N); g = np.array([1.0, 0, 0]) if abs(N[0]) < 0.9 else np.array([0, 0, 1.0]); eu = g - N * (g @ N); eu /= np.linalg.norm(eu); ev = -np.cross(N, eu); s, t = P @ eu, P @ ev
+        tl = P[0] + eu * (s.min() - s[0]) + ev * (t.min() - t[0]); w, h = np.ptp(s), np.ptp(t)
+        for i in range((n - 2) // 2 + n % 2):
+            I = [i, i + 1, n - 2 - i, n - 1 - i] if n - 2 - i > i + 1 else [i, i + 1, n - 1 - i, n - 1 - i]; f = Face(tl, eu, ev, w, h, p, D=D, rond=0.0, **dict(o)); f.pts = np.array([(s[k] - s.min(), t[k] - t.min()) for k in I]); f.exact = P[I]; self._ajoute(f, base)
 
     def cylindre(self, C, axe, profil, N, p, cle=None, D=None, avant=None, dep=0.0, haut=None, bas=None, garder=None, lum=False, **o):
         """Objet tourné : profil [(rayon, hauteur)] de haut en bas ; N côtés, tous la même image (peinte une fois). haut, bas : peintres des bouts."""
@@ -150,7 +181,7 @@ class Meuble(Objet):
     def coins(self, f):
         """Quatre points (haut gauche, haut droit, bas droit, bas gauche vus de dehors) et leur place dans l'image de la face (0 à 1)."""
         q = f.pts if f.pts is not None else np.array([(0, 0), (f.w, 0), (f.w, f.h), (0, f.h)], float)
-        P = f.tl + q[:, :1] * f.eu + q[:, 1:] * f.ev; uv = q / (f.w, f.h)
+        P = f.exact if f.exact is not None else f.tl + q[:, :1] * f.eu + q[:, 1:] * f.ev; uv = q / (f.w, f.h)
         if f.miroir: uv = np.stack([1 - uv[:, 0], uv[:, 1]], 1)
         return P, uv
 

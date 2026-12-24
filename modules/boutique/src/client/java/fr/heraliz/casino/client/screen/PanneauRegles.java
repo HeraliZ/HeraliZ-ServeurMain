@@ -73,7 +73,8 @@ final class PanneauRegles {
     private record Fond(float x0, float y0, float x1, float y1, int argb) {
     }
 
-    private static final int TETE = 44, MARGE = 16, PAS = 10, RANG = 13;
+    /** En-tete, marge des bords, interlignes ; marges du contenu qui defile (dessus et dessous). */
+    private static final int TETE = 44, MARGE = 16, PAS = 10, RANG = 13, BORDS = 17;
 
     private final String titre, sous;
     private final int x, y, w, h;
@@ -87,9 +88,9 @@ final class PanneauRegles {
 
     PanneauRegles(MachineScreen<?> e) {
         titre = e.getTitle().getString();
-        sous = I18n.get("screen.heralizcasino.info_tip").replace(" ?", "").replace("?", "");
+        sous = I18n.get(e.machine().type.game() ? "screen.heralizcasino.info_tip" : "screen.heralizcasino.cashier.regles").replace(" ?", "").replace("?", "");
         Gains gains = e.gains();
-        String[] paras = I18n.get("info.heralizcasino." + e.machine().type.id).split("\\n");
+        String[] paras = MachineScreen.fois(I18n.get("info.heralizcasino." + e.machine().type.id)).split("\\n");
         int dispo = e.dockY - MachineScreen.ETAT_H - 2 * MachineScreen.ECART - 14;
         boolean table = !gains.vide();
         w = Math.min(e.width - 16, table ? 572 : 360);
@@ -201,7 +202,7 @@ final class PanneauRegles {
         }
         for (String s : g.notes) {
             StringBuilder b = new StringBuilder();
-            for (String mot : s.split(" ")) {
+            for (String mot : MachineScreen.fois(s).split(" ")) {
                 if (b.length() > 0 && Police.PETIT.largeur(b + " " + mot) > tw - 18) {
                     note(b, tx + 9, ly);
                     ly += 9;
@@ -230,7 +231,7 @@ final class PanneauRegles {
     }
 
     void defiler(double delta) {
-        defile = Math.max(0, Math.min(Math.max(0, contenu + 20 - (cy1 - cy0)), defile - (float) delta * 26));
+        defile = Math.max(0, Math.min(Math.max(0, contenu + BORDS - (cy1 - cy0)), defile - (float) delta * 26));
     }
 
     void dessiner(GuiGraphics g, Font f, int mx, int my) {
@@ -256,7 +257,7 @@ final class PanneauRegles {
         }
         g.flush();
         g.disableScissor();
-        float vue = cy1 - cy0, tout = contenu + 20;
+        float vue = cy1 - cy0, tout = contenu + BORDS;
         if (tout > vue + 1) {
             float pouce = vue * vue / tout, py = cy0 + (vue - pouce) * vu / (tout - vue);
             Pinceau.rect(g, x + w - 5, cy0, x + w - 3.33f, cy1, Pinceau.a(0xFFFFFF, 16));

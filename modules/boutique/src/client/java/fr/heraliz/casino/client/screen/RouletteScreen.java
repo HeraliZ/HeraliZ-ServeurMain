@@ -27,7 +27,7 @@ public class RouletteScreen extends RoundMachineScreen<RouletteBlockEntity> {
     protected int cameraMode() {
         if (be.phase == RoundBlockEntity.RUNNING) return MachineDesign.CAM_PLAY;
         // resultat : on voit d'abord la bille dans sa case, puis le tapis (dolly, gains)
-        if (be.phase == RoundBlockEntity.RESULT && partialNow() - be.phaseStart < 50) return MachineDesign.CAM_RESULT;
+        if (be.phase == RoundBlockEntity.RESULT && depuis(be.phaseStart) < 50) return MachineDesign.CAM_RESULT;
         return MachineDesign.CAM_MENU;
     }
 
@@ -39,6 +39,12 @@ public class RouletteScreen extends RoundMachineScreen<RouletteBlockEntity> {
     @Override
     protected void onHotspot(int id) {
         placeBet(id);
+    }
+
+    /** Les numeros sont serres : la bulle ne se pose pas sur eux. */
+    @Override
+    protected boolean bulleEnBas() {
+        return true;
     }
 
     @Override

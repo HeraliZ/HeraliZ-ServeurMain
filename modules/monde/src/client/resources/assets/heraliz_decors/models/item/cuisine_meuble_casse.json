@@ -1,0 +1,124 @@
+{
+ "parent": "heraliz_decors:block/meubles/cuisine_meuble_casse",
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
+   ],
+   "translation": [
+    -0.001,
+    0.551,
+    -0.509
+   ],
+   "scale": [
+    0.669,
+    0.669,
+    0.669
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -0.08,
+    1.295,
+    -0.591
+   ],
+   "scale": [
+    0.393,
+    0.393,
+    0.393
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0.16,
+    0.589,
+    1.182
+   ],
+   "scale": [
+    0.786,
+    0.786,
+    0.786
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    0.115,
+    2.296,
+    -0.309
+   ],
+   "scale": [
+    0.399,
+    0.399,
+    0.399
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    0.115,
+    2.296,
+    -0.309
+   ],
+   "scale": [
+    0.399,
+    0.399,
+    0.399
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.13,
+    2.337,
+    -0.414
+   ],
+   "scale": [
+    0.45,
+    0.45,
+    0.45
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.13,
+    2.337,
+    -0.414
+   ],
+   "scale": [
+    0.45,
+    0.45,
+    0.45
+   ]
+  }
+ }
+}

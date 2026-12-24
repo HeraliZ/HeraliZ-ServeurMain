@@ -1,0 +1,262 @@
+{
+ "_lisez_moi": [
+  "Nouvelle carte (outils/ile, Release « carte-ile ») : une photo par endroit. Écrit par un programme de l'atelier du 24/12."
+ ],
+ "options": {
+  "vue": 8,
+  "largeur": 1600,
+  "carte": "carte-ile"
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -918.0 59.38 -1126.0 353 4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -918.0 0 -1126.0 positioned over motion_blocking_no_leaves run tp @j ~ ~1.38 ~ 353 4"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    353,
+    4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "10_pont_glace"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -156.0 92.83 207.0 38 2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -156.0 0 207.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 38 2"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    38,
+    2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "11_chemin_foret"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1380.0 82.50 1540.0 65 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -1380.0 0 1540.0 positioned over motion_blocking_no_leaves run tp @j ~ ~1.38 ~ 65 0"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    65,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "12_phare"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1330.0 67.38 440.0 60 14"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -1330.0 0 440.0 positioned over motion_blocking_no_leaves run tp @j ~ ~10.38 ~ 60 14"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    60,
+    14
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "13_port_quais"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -150.0 88.50 -860.0 250 10"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -150.0 0 -860.0 positioned over motion_blocking_no_leaves run tp @j ~ ~12.38 ~ 250 10"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    250,
+    10
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "14_aerodrome"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -981.0 72.00 -209.0 338 4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -981.0 0 -209.0 positioned over motion_blocking_no_leaves run tp @j ~ ~4.38 ~ 338 4"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    338,
+    4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "15_rail_viaduc"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1230.0 81.95 -60.0 70 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -1230.0 0 -60.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 70 0"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    70,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "16_foret_marbois"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -300.0 76.38 640.0 200 18"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -300.0 0 640.0 positioned over motion_blocking_no_leaves run tp @j ~ ~8.38 ~ 200 18"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    200,
+    18
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "17_lac"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1000.0 69.75 600.0 240 12"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1000.0 0 600.0 positioned over motion_blocking_no_leaves run tp @j ~ ~4.38 ~ 240 12"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    240,
+    12
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "18_oasis"
+  },
+  {
+   "console": "diag etat"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "fin": true
+  }
+ ]
+}

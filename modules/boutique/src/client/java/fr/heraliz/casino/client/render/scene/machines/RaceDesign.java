@@ -339,7 +339,7 @@ public final class RaceDesign extends MachineDesign<RaceView> {
             return;
         }
         if (v.phase == RoundView.RESULT) {
-            out.set(FINISH_X - 7, TOP + 13, 22, FINISH_X - 1, TOP, 0, 50);
+            out.set(FINISH_X - 7, TOP + 13, 22, FINISH_X - 1, TOP + 2.4f, 0, 50);
             return;
         }
         // travelling : la camera suit le cheval de tete
@@ -349,7 +349,8 @@ public final class RaceDesign extends MachineDesign<RaceView> {
             lead = Math.max(lead, START_X + 0.2f + Math.min(prog, 1.12f) * (FINISH_X - START_X));
         }
         lead = Math.min(lead, FINISH_X);
-        out.set(lead - 5, TOP + 14, 24, lead + 2, TOP, 0, 50);
+        // un peu plus haut que la piste : le titre du tableau reste entier en haut de la vue
+        out.set(lead - 5, TOP + 14, 24, lead + 2, TOP + 2.4f, 0, 50);
     }
 
     @Override

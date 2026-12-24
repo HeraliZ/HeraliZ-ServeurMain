@@ -1,0 +1,262 @@
+{
+ "_lisez_moi": [
+  "Nouvelle carte (outils/ile, Release « carte-ile ») : une photo par endroit. Écrit par un programme de l'atelier du 24/12."
+ ],
+ "options": {
+  "vue": 8,
+  "largeur": 1600,
+  "carte": "carte-ile"
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 128.0 74.45 432.0 250 2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 128.0 0 432.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 250 2"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    250,
+    2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "01_clairval_place"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 40.0 115.38 540.0 215 28"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 40.0 0 540.0 positioned over motion_blocking_no_leaves run tp @j ~ ~43.38 ~ 215 28"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    215,
+    28
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "02_clairval_dessus"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 60.0 73.45 500.0 20 2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 60.0 0 500.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 20 2"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    20,
+    2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "03_clairval_rue"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 190.0 78.08 400.0 230 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 190.0 0 400.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 230 -4"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    230,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "04_clairval_eglise"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -290.0 81.45 837.0 267 2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -290.0 0 837.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 267 2"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    267,
+    2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "05_nationale"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -550.0 78.83 362.0 334 2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -550.0 0 362.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 334 2"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    334,
+    2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "06_departementale"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 936.0 72.95 403.0 218 2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 936.0 0 403.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 218 2"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    218,
+    2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "07_desert_route"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1302.0 66.13 -873.0 246 4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1302.0 0 -873.0 positioned over motion_blocking_no_leaves run tp @j ~ ~1.38 ~ 246 4"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    246,
+    4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "08_pont_prison"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1342.0 84.88 -816.0 161 18"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1342.0 0 -816.0 positioned over motion_blocking_no_leaves run tp @j ~ ~20.38 ~ 161 18"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    161,
+    18
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "09_pont_prison_cote"
+  },
+  {
+   "console": "diag etat"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "fin": true
+  }
+ ]
+}

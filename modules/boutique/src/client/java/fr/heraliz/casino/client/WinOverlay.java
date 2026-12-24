@@ -90,8 +90,18 @@ public final class WinOverlay implements IGuiOverlay {
         return genre == GAGNE ? mult >= 10 ? 3600 : 2700 : 1800;
     }
 
+    /**
+     * HUD : seulement quand aucun ecran de machine n'est ouvert. L'ecran ouvert dessine l'annonce lui-meme ({@link #dessiner}) :
+     * HeraliZ Interface cache tout le HUD derriere nos ecrans, elle ne se voyait donc jamais en jouant (vu en vrai jeu, 24/12).
+     */
     @Override
     public void render(ForgeGui gui, GuiGraphics g, float partialTick, int w, int h) {
+        Minecraft mc = Minecraft.getInstance();
+        if (!mc.options.hideGui && !(mc.screen instanceof MachineScreen<?>)) dessiner(g, w, h);
+    }
+
+    /** Annonce du moment, s'il y en a une, sur un ecran de w x h points. */
+    public static void dessiner(GuiGraphics g, int w, int h) {
         if (depuis < 0) return;
         long ms = Util.getMillis() - depuis;
         int duree = duree();
@@ -99,7 +109,6 @@ public final class WinOverlay implements IGuiOverlay {
             depuis = -1;
             return;
         }
-        if (Minecraft.getInstance().options.hideGui) return;
         boolean gagne = genre == GAGNE, gros = gagne && mult >= 10;
         if (gros) pluie(g, ms, duree, w, h);
         // ---- nombre : il monte vers sa valeur, puis ne bouge plus
@@ -111,9 +120,9 @@ public final class WinOverlay implements IGuiOverlay {
         int c = gagne ? Pinceau.OR : genre == PERDU ? 0xF0524F : Pinceau.BLEU;
         Police grand = gagne ? Police.GAIN : Police.PERTE;
         float ic = gagne ? 18 : 14, wn = grand.largeur(texte);
-        // au plinko, a gauche de la planche (elle commence a 30 % de la largeur)
+        // au plinko, a gauche de la planche (centree, large de 0,75 fois la hauteur de la vue)
         boolean cote = machine == MachineType.PLINKO.ordinal();
-        float place = cote ? w * 0.29f - 8 : w - 250;
+        float place = cote ? w / 2f - h * 0.374f - 8 : w - 250;
         float lw = Math.max(cote ? 120 : 160, Math.max(wn + ic + 46, Police.TEXTE.largeur(sous) + 26));
         if (cote) lw = Math.min(lw, place);
         float entree = Anim.sortie(ms / 200f), sortie = Anim.douce((duree - ms) / 260f), al = Math.min(entree, sortie);
@@ -121,7 +130,7 @@ public final class WinOverlay implements IGuiOverlay {
         g.flush();
         RenderSystem.enableBlend();
         RenderSystem.setShaderColor(1, 1, 1, Math.max(0.02f, al));
-        if (gagne) Pinceau.voile(g, x - 34, y - 26, x + lw + 34, y + H + 26, 34, c, gros ? 110 : 64);
+        if (gagne) Pinceau.lueur(g, x + lw / 2f, y + H / 2f, lw / 2f + 52, H / 2f + 44, c, gros ? 200 : 130);
         Pinceau.verre(g, x, y, lw, H, 238);
         Pinceau.degradeV(g, x + 1, y + 1, x + lw - 1, y + H * 0.72f, Pinceau.a(c, gagne ? 46 : 32), Pinceau.a(c, 0));
         float mi = x + lw / 2f;

@@ -2,7 +2,8 @@
 """Refait les meubles de la nouvelle île : images (textures/block/meubles), maillages et modèles (models/block/meubles), états de bloc, objets,
 noms (fr, en, ru) et la table BlocsMeubles.java (cases, matière, lumière, boîtes de collision). Jamais à la main : changer les programmes de ce dossier.
 
-    python modules/monde/outils/meubles/fabriquer_meubles.py [--copie DOSSIER]     (copie des fichiers de ressources, pour l'aperçu de la carte)"""
+    python modules/monde/outils/meubles/fabriquer_meubles.py [--familles cuisine,salon] [--copie DOSSIER]
+    (--familles : ne repeint que ces familles ; --copie : copie des fichiers de ressources, pour l'aperçu de la carte)"""
 import argparse
 import importlib
 import json
@@ -17,7 +18,7 @@ from PIL import Image
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import atelier_meubles as A  # noqa: E402
 
-FAMILLES = [("bureau", ("bureau", "archives"), 512), ("serveurs", ("serveurs", "plafond"), 512)]                       # image, programmes (les meubles d'une famille partagent leurs pièces), taille
+FAMILLES = [("bureau", ("bureau", "archives"), 512), ("serveurs", ("serveurs", "plafond"), 512), ("cuisine", ("cuisine", "bain"), 512), ("salon", ("salon",), 512)]                       # image, programmes (les meubles d'une famille partagent leurs pièces), taille
 JAVA = A.ICI.parents[1] / "src/commun/java/fr/heraliz/decors/BlocsMeubles.java"
 PARTICULE = {"bois": "minecraft:block/oak_planks", "metal": "minecraft:block/iron_block", "carton": "minecraft:block/barrel_side", "tissu": "minecraft:block/gray_wool", "faience": "minecraft:block/quartz_block_side", "platre": "minecraft:block/white_concrete"}
 ANGLE = {"south": 0, "west": 90, "north": 180, "east": 270}
@@ -54,13 +55,15 @@ def affichage(m):
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); ap.add_argument("--copie", type=Path); a = ap.parse_args(); B, faits, tables = A.ASSETS, [], []
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); ap.add_argument("--copie", type=Path); ap.add_argument("--familles", default=""); a = ap.parse_args(); B, faits, tables = A.ASSETS, [], []
     for q in ("blockstates", "models/block/meubles", "models/item", "textures/block/meubles"): (B / q).mkdir(parents=True, exist_ok=True)
     for q in PARTICULE: faits.append(B / f"models/block/meubles/vide_{q}.json"); ecrire(faits[-1], json.dumps({"textures": {"particle": PARTICULE[q]}, "elements": []}) + "\n")
     for image, programmes, taille in FAMILLES:
         avant = set(A.FACES)
         for q in programmes: importlib.import_module(q)
-        L = [A.FACES[n]() for n in A.FACES if n not in avant]; P = A.Planche(image, L, taille).peindre(); t = "heraliz_decors:block/meubles/" + image
+        L = [A.FACES[n]() for n in A.FACES if n not in avant]
+        if a.familles and image not in a.familles.split(","): tables += L; continue
+        P = A.Planche(image, L, taille).peindre(); t = "heraliz_decors:block/meubles/" + image
         f = B / f"textures/block/meubles/{image}.png"; Image.fromarray(P.img, "RGBA").save(f, optimize=True); faits.append(f); f = B / f"models/block/meubles/{image}.mtl"; ecrire(f, MTL.format(t=t)); faits.append(f)
         trous = (P.img[..., 3] < 128).any(); print(f"[meubles] {image} : {len(L)} meubles, image {taille} x {taille} remplie à {P.plein:.0%} (finesse x {P.k:.2f})")
         for m in L:

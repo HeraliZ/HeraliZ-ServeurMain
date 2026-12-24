@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=south": {
+   "model": "heraliz_decors:block/meubles/table_chevet"
+  },
+  "facing=west": {
+   "model": "heraliz_decors:block/meubles/table_chevet",
+   "y": 90
+  },
+  "facing=north": {
+   "model": "heraliz_decors:block/meubles/table_chevet",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "heraliz_decors:block/meubles/table_chevet",
+   "y": 270
+  }
+ }
+}

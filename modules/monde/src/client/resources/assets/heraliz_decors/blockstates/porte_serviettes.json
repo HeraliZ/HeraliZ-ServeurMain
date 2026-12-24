@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=south": {
+   "model": "heraliz_decors:block/meubles/porte_serviettes"
+  },
+  "facing=west": {
+   "model": "heraliz_decors:block/meubles/porte_serviettes",
+   "y": 90
+  },
+  "facing=north": {
+   "model": "heraliz_decors:block/meubles/porte_serviettes",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "heraliz_decors:block/meubles/porte_serviettes",
+   "y": 270
+  }
+ }
+}

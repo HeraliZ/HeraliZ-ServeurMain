@@ -1,0 +1,124 @@
+{
+ "parent": "heraliz_decors:block/meubles/toilettes",
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
+   ],
+   "translation": [
+    0.971,
+    -0.706,
+    0.809
+   ],
+   "scale": [
+    0.781,
+    0.781,
+    0.781
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -0.483,
+    1.069,
+    0.275
+   ],
+   "scale": [
+    0.459,
+    0.459,
+    0.459
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0.967,
+    0.138,
+    -0.55
+   ],
+   "scale": [
+    0.917,
+    0.917,
+    0.917
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    0.82,
+    1.892,
+    0.599
+   ],
+   "scale": [
+    0.509,
+    0.509,
+    0.509
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    0.82,
+    1.892,
+    0.599
+   ],
+   "scale": [
+    0.509,
+    0.509,
+    0.509
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    1.019,
+    2.095,
+    0.739
+   ],
+   "scale": [
+    0.632,
+    0.632,
+    0.632
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    1.019,
+    2.095,
+    0.739
+   ],
+   "scale": [
+    0.632,
+    0.632,
+    0.632
+   ]
+  }
+ }
+}
