@@ -623,6 +623,7 @@ def jouer(a):
         memoire_video(jeu)
         if suivi:
             resumer(suivi.lignes)
+            conduite(suivi.lignes)
             alterner(suivi.lignes)
             comparer(*((suivi.lignes, lignes) if passe == "avant" else (lignes, suivi.lignes)))
         if code:
@@ -653,6 +654,24 @@ def resumer(lignes):
     if s:
         with open(s, "a", encoding="utf-8") as f:
             f.write("### Tirs sur une cible\n\n" + "\n".join(sortie) + "\n")
+
+
+def conduite(lignes):
+    """Étape « conduire » : un tronçon de route par ligne, dans le journal et dans le résumé de la tâche GitHub."""
+    b = [json.loads(m[1]) for m in (re.match(r"conduite \S+ BILAN (\{.*\})\s*$", l) for l in lignes) if m]
+    if not b:
+        return
+    sortie = ["| tronçon | résultat | parcouru | vitesse moyenne (max) | plus long arrêt | écart à la ligne, moyen (max) | roues au-dessus de la route : moyenne (de ... à ...) "
+              "| plus grosse secousse | plus grosse bascule |", "|---|---|---|---|---|---|---|---|---|"]
+    for q in b:
+        sortie.append("| %s | %s | %d blocs en %d s (%d %% de la ligne) | %d km/h (%d) | %.1f s | %.1f bloc (%.1f) | %+.2f bloc (%+.2f à %+.2f) | %.2f bloc | %.1f° |" % (
+            q["titre"], q["resultat"], q["blocs"], q["secondes"], q["ligne"], q["moyenne"], q["max"], q["arret"], q["ecart"], q["ecart_max"], q["roues"],
+            q["roues_min"], q["roues_max"], q["saut_max"], q["bascule"]))
+    print("\n".join(["===== conduite"] + sortie), flush=True)
+    s = os.environ.get("GITHUB_STEP_SUMMARY")
+    if s:
+        with open(s, "a", encoding="utf-8") as f:
+            f.write("### Conduite\n\n" + "\n".join(sortie) + "\n")
 
 
 def montrer(rapport, largeur):

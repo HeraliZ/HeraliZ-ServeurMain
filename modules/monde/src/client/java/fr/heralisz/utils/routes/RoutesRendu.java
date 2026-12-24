@@ -384,6 +384,54 @@ public final class RoutesRendu {
         return (u < 0 ? -u * r.gauche : u * r.droite) + ROND * (1 - u * u) * r.rond + r.marge;
     }
 
+    /**
+     * Hauteur de la chaussée dessinée en (x, z), cherchée autour de la hauteur y ; NaN s'il n'y en a pas ici. Sert à poser les roues
+     * des véhicules dessus ({@code RouesSurRoute}). {@code trace} (bande, mètre ; -1 au départ) garde la place trouvée d'un appel à
+     * l'autre : un véhicule qui roule n'a que quelques mètres à regarder. Fil du jeu seulement.
+     */
+    public static double surface(double x, double y, double z, int[] trace) {
+        RoutesFichier f = fichier;
+        ClientLevel lvl = monde;
+        if (f == null || lvl == null || panne || lvl != Minecraft.getInstance().level) return Double.NaN;
+        if (trace[0] >= 0 && trace[0] < f.bandes.length) {
+            double h = surface(f.bandes[trace[0]], trace[1] - 4, trace[1] + 5, x, y, z, trace, trace[0], lvl);
+            if (h == h) return h;
+        }
+        trace[0] = -1;
+        for (int i = 0; i < 4; i++) {                                         // la route déborde de son carré : les quatre qui touchent ce point
+            int cx = Math.floorDiv(Mth.floor(x + (i & 1) * 12 - 6), CARRE), cz = Math.floorDiv(Mth.floor(z + (i >> 1) * 12 - 6), CARRE);
+            if ((i & 1) == 1 && cx == Math.floorDiv(Mth.floor(x - 6), CARRE) || i > 1 && cz == Math.floorDiv(Mth.floor(z - 6), CARRE)) continue;
+            RoutesFichier.Morceaux m = f.carres.get(RoutesFichier.cle(cx, cz));
+            if (m == null || x < m.x0 - 8 || x > m.x1 + 8 || z < m.z0 - 8 || z > m.z1 + 8 || y < m.y0 - 2 || y > m.y1 + 2) continue;
+            for (int k = 0; k < m.n; k += 3) {
+                double h = surface(f.bandes[m.t[k]], m.t[k + 1], m.t[k + 2], x, y, z, trace, m.t[k], lvl);
+                if (h == h) return h;
+            }
+        }
+        return Double.NaN;
+    }
+
+    private static double surface(RoutesFichier.Bande q, int p0, int p1, double x, double y, double z, int[] trace, int bande, ClientLevel lvl) {
+        if (q.type != RoutesFichier.CHAUSSEE) return Double.NaN;
+        double demi = q.largeur / 2, mieux = 0.9, ici = 0;
+        for (int p = Math.max(0, p0), fin = Math.min(p1, Mth.ceil(q.longueur)); p < fin; p++) {
+            q.point(p + 0.5, R);
+            double dx = x - R[0], dz = z - R[2];
+            if (dx * dx + dz * dz > (demi + 1) * (demi + 1) || Math.abs(R[1] - y) > 1.2) continue;
+            C.lire(q, p + 0.5, null);
+            double avance = dx * C.nz - dz * C.nx;                             // le long de la route, depuis le milieu de ce mètre
+            if (Math.abs(avance) >= mieux || Math.abs(dx * C.nx + dz * C.nz) > demi) continue;
+            mieux = Math.abs(avance);
+            ici = p + 0.5 + avance;
+            trace[0] = bande;
+            trace[1] = p;
+        }
+        if (mieux >= 0.9) return Double.NaN;
+        C.lire(q, ici, null);
+        double d = (x - C.x) * C.nx + (z - C.z) * C.nz;
+        return Math.abs(d) > demi || !chaussee(lvl, x, C.y, z) ? Double.NaN : C.y + travers(C, d, demi);
+    }
+
     /** Nombre de bandes d'un mètre dans la largeur de la chaussée. */
     private static int rangs(RoutesFichier.Bande b) {
         return Math.max(1, Math.round(b.largeur));

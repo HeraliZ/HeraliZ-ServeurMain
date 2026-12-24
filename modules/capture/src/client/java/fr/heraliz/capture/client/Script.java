@@ -79,6 +79,8 @@ import java.util.concurrent.CompletableFuture;
  *     le bouton qui porte ce texte ; {@code {"champ": 0, "valeur": "TST"}} : texte tapé dans le n-ième champ de saisie ;
  *     {@code {"profil_cpu": "nom", "secondes": 30}} : où passe le temps du fil de rendu ({@link Profileur}) ;
  *     {@code {"tir_cible": "HzBot001", ...}} : tirs réels sur un joueur qui court, touches comptées ({@link TirCible}) ;
+ *     {@code {"conduire": "N1", "points": [[x, y, z, gauche, droite], ...], "secondes": 50}} : au volant, suit une ligne avec les vraies touches du
+ *     véhicule ; positions, vitesse, hauteur des roues et secousses dans le journal ({@link Conduire}) ;
  *     {@code {"reseau": [60, 5]}} : ping simulé entre le jeu et le serveur ;</li>
  *     <li>(23/12, bases) {@code {"viser": [x, y, z]}} : regarde ce point du monde ; {@code {"roue": "tenir"}} puis
  *     {@code {"roue": 0}} : la roue du plan ou du marteau (CRac) reste ouverte, puis son n-ième choix (0 = en haut, puis dans le
@@ -110,7 +112,7 @@ final class Script {
     private static String ecranAttendu;
     private static CompletableFuture<Void> rechargement;
     private static List<String> packsDepart;
-    private static boolean tirs;
+    private static boolean tirs, conduite;
 
     static void tick(TickEvent.ClientTickEvent e) {
         if (e.phase != TickEvent.Phase.END) return;
@@ -152,6 +154,8 @@ final class Script {
         }
         if (tirs && TirCible.actif()) return;   // essai de tir en cours (étape « tir_cible »)
         tirs = false;
+        if (conduite && Conduire.actif()) return;   // le joueur est au volant (étape « conduire »)
+        conduite = false;
         if (Mesure.active() || Decoupe.active() || Comparer.actif() || Envois.actif()) return;   // étapes « mesurer », « decouper » et « comparer »
         if (Travelling.actif()) return;         // film en cours (étape « travelling »)
         JsonObject o = etapes.get(index++);
@@ -329,6 +333,9 @@ final class Script {
         } else if (o.has("tir_cible")) {
             tirs = true;
             TirCible.lancer(mc, o, l -> journal(mc, l));
+        } else if (o.has("conduire")) {
+            conduite = true;
+            Conduire.lancer(mc, o, s -> journal(mc, s));
         } else if (o.has("reseau")) {
             // {"reseau": [60, 5]} : ping simulé et irrégularité (ms), réglés par outils/jeu_essai.py, qui lit cette ligne
             JsonArray a = o.getAsJsonArray("reseau");

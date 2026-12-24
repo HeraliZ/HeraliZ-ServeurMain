@@ -13,6 +13,7 @@ public final class PartieClient implements Partie {
         ClientVehicules.init(busMod);
         IndicateurDegats.init();
         SortieAccroupi.init();
+        RouesSurRoute.init();       // 24/12 : les pneus sur la chaussée lisse, plus dedans
         PageVide.init();
         BarreVieVehicules.init();   // 27/11 : petite barre de vie au-dessus des véhicules abîmés
         // 27/11 : écran du coffre des véhicules (menu heraliz_vehicules:coffre)

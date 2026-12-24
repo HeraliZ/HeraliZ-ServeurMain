@@ -26,6 +26,7 @@ public final class VehiculesConfig {
     public static final ForgeConfigSpec.IntValue SORTIE_VITESSE_MAX_KMH;
     public static final ForgeConfigSpec.BooleanValue ARRET_SANS_CONDUCTEUR;
     public static final ForgeConfigSpec.BooleanValue PHYSIQUE_STABLE;
+    public static final ForgeConfigSpec.BooleanValue ROUES_AU_SOL;
     public static final ForgeConfigSpec.DoubleValue INERTIE;
     public static final ForgeConfigSpec.DoubleValue BASCULE_MAX;
     public static final ForgeConfigSpec.DoubleValue ROTATION_MAX;
@@ -99,6 +100,10 @@ public final class VehiculesConfig {
         PHYSIQUE_STABLE = b.comment("Vehicules a roues plus stables et plus maniables (moteur de Limitless Vehicle corrige par HeraliZ Utils).",
                         "A false : physique d'origine du moteur (bonds et retournements au moindre obstacle).")
                 .define("stable", true);
+        ROUES_AU_SOL = b.comment("Chaque roue suit la vraie hauteur du sol sous elle (couches de 1/8 de bloc des routes et des collines de l'ile,",
+                        "dalles, escaliers) et le vehicule prend la pente de la route (24/12). A false : moteur d'origine, qui compte toute",
+                        "couche pour un bloc entier (vehicule en l'air dans les pentes, sauts d'un bloc).")
+                .define("roues_au_sol", true);
         INERTIE = b.comment("Effet d'un choc ou d'un freinage sur l'equilibre du vehicule (1 = moteur d'origine : le centre de gravite",
                         "part de plusieurs blocs vers l'avant au moindre choc, d'ou les retournements).")
                 .defineInRange("inertie", 0.25, 0.0, 1.0);
