@@ -158,9 +158,6 @@ def isolement(v, alea, c, F):
     v.entree(20, 38, "south", principale=False)
     for q in (0,):
         peindre(v, 2, F + 1, z0 + 5, 26, F + 3, z0 + 7)
-        for k in range(5):
-            for za in (z0 + 1, z0 + 9):
-                pass
     # meubles
     genres = ["murale", "vide", "saccagee", "murale", "brulee"]
     for k in range(5):

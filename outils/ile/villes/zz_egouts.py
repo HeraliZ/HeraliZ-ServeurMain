@@ -33,6 +33,32 @@ def _volume(p):
     return v.tourne(p["quarts"]) if p["quarts"] % 4 else v
 
 
+def _rampe_du_carreau(T, w, p, v, neuf, s, cible, voie):
+    """Entre le bout de la départementale (peinte à sa hauteur : on n'y touche pas) et le portail de la mine : une rampe de gravier de la largeur de la route, dans un petit déblai."""
+    import numpy as np
+    import matieres as MA
+    D = 2048
+    zz, xx = np.mgrid[w[0], w[1]]
+    e = v.notes["entrees"][0]["p"]
+    gx, gz = p["x"] + D + e[0], p["z"] + D                                       # portail au nord (quarts = 2) : bord du carreau
+    pres = voie & (np.abs(xx - gx) < 16) & (zz < gz) & (zz > gz - 40)
+    if not pres.any():
+        return neuf, np.zeros(voie.shape, bool)
+    zr = int(zz[pres].max())
+    bout = pres & (zz >= zr - 1)
+    cx, demi, bas = float(xx[bout].mean()), float(np.ptp(xx[bout])) / 2 + 0.5, float(np.median(s[bout]))
+    k = np.clip((zz - zr) / max(1.0, gz - zr), 0, 1)
+    axe = bas + (cible - bas) * k                                                # monte de la route au carreau
+    dx = np.abs(xx - (cx + (gx - cx) * k)) - demi
+    t = np.clip(dx / np.clip(np.abs(neuf - axe) * 2.2, 2, 9), 0, 1)
+    t = t * t * (3 - 2 * t)
+    ici = (zz > zr) & (zz < gz) & (dx < 9) & ~voie
+    route = ici & (dx <= 0)
+    T["mat"][w] = np.where(route, MA.GRAVIER, T["mat"][w])
+    T["occupe"][w] = np.where(route, 2, T["occupe"][w])
+    return np.where(ici, axe * (1 - t) + neuf * t, neuf), ici
+
+
 def _pied_du_pic(T, w, p, v, neuf, cible, dist, F, voie):
     """Le piton ne sort plus d'une pelouse : éboulis et ressauts de roche sur trois côtés, et au sud la falaise commence à son pied, en gradins."""
     import numpy as np

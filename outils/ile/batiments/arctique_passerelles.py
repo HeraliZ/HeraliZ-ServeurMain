@@ -138,7 +138,7 @@ def arctique_parabole(v, alea, o):
     v.vide(c, 1, cz + 6, c, 2, cz + 6); v.porte(c, 1, cz + 6, "b:metal_door", "south"); v.pose(c, 3, cz + 6, PO)
     v.entree(c, cz + 8, "south")
     for y in range(1, 9):
-        v.pose(c + 7, y, cz, "d:echelle_jaune[facing=east]") if False else v.pose(c - 4, y, cz + 1, "d:echelle_jaune[facing=east]")
+        v.pose(c - 4, y, cz + 1, "d:echelle_jaune[facing=east]")
     for y in range(1, 8):
         v.pose(c - 5, y, cz + 1, BP) if v.lire(c - 5, y, cz + 1) in (0, 1) else None
     v.pose(c - 4, 7, cz + 1, "d:echelle_jaune[facing=east]"); v.pose(c - 4, 8, cz + 1, "air")
@@ -147,6 +147,6 @@ def arctique_parabole(v, alea, o):
     meubler(v, c, 1, cz, """
         -2 -4 s baie_serveurs ; -1 -4 s t5_baie_serveurs_ouverte ; 0 -4 s baie_serveurs_eteinte ; 1 -4 s pupitre_commande ; 4 -1 o t5_caisse_transmissions ; 4 1 o t5_table_tactique ; -4 -1 e t5_classeur_ouvert ; 2 3 n t6_station_satellite ; -2 3 n t4_bobine_cable
         3 -2 o armoire_electrique ; 0 0 s cables_au_sol ; 1 2 s chaise_bureau_renversee ; -1 1 s papiers_au_sol""")
-    v.pose(c, 6, cz, "") if False else v.meuble(c, 5, cz - 1, "neon_plafonnier", "south") if False else v.pose(c + 1, 6, cz, "d:lampe_suspendue[taille=moyen]")
+    v.pose(c + 1, 6, cz, "d:lampe_suspendue[taille=moyen]")
     v.conteneur(c + 4, 8, cz + 2, "t5_poste_observation", "south"); v.conteneur(c - 3, 8, cz - 4, "t5_caisse_optiques", "north")
     neige(v, 0, 0, v.l - 1, v.p - 1, 7, 0.35, 3)

@@ -70,7 +70,7 @@ def meubler_cellule(v, y, face, x0, z0, prof, genre, butin=None, miroir=False):
         x, z = q(U(0), fond - 1)
         if v.lire(x, y, z) == 1:
             v.meuble(x, y, z, "matelas_brule", f)
-    p(2, fond, "d:toilettes_sales", f if False else droite)
+    p(2, fond, "d:toilettes_sales", droite)
     if genre != "vide":
         p(2, fond - 1, "d:lavabo_sale", droite)
     if genre == "murale":

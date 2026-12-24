@@ -17,8 +17,9 @@ ROUTE = [(-258.2, -963.9), (-238, -945), (-216, -916), (-188, -886), (-148, -861
          (377.3, -858.2)]
 ACCES_TOUR = [(-47, -838), (-48.5, -848), (-48, -858), (-47.5, -866)]
 PORTAIL = [(107, -834), (107, -844), (107, -856), (106.5, -868), (104, -882), (101, -898)]
-ALLEE_MESS = [(161, -828), (160.5, -824), (160, -819)]
-ALLEE_BARAQUEMENT = [(229, -830), (230, -822), (230, -816)]
+ALLEE_MESS = [(185, -827), (184.5, -823), (184, -819)]
+ALLEE_BARAQUEMENT = [(249, -835), (250, -826), (250, -816)]
+RUE_GARE = [(57, -841), (56, -833), (59, -822), (60, -812)]              # jusqu'à la place devant la gare (routes/cours_gares.entree)
 
 
 def _courbe(p):
@@ -27,6 +28,7 @@ def _courbe(p):
 
 
 VOIES = [{"classe": "avenue", "points": _courbe(ROUTE)}, {"classe": "rue", "points": _courbe(ACCES_TOUR)}, {"classe": "rue", "points": _courbe(PORTAIL)},
+         {"classe": "rue", "points": _courbe(RUE_GARE)},
          {"classe": "chemin", "points": _courbe(ALLEE_MESS)}, {"classe": "chemin", "points": _courbe(ALLEE_BARAQUEMENT)}]
 POSES = [["aero_tour_controle", 0, -62, -901, 0, {"y": Y}],
          ["aero_terminal", 0, 6, -903, 0, {"y": Y, "degats": 1}],
@@ -39,8 +41,8 @@ POSES = [["aero_tour_controle", 0, -62, -901, 0, {"y": Y}],
          ["aero_meteo", 0, -178, -953, 0, {"y": Y}],
          ["aero_radio", 0, -163, -923, 0, {"y": Y}],
          ["aero_carburant", 0, 298, -951, 1, {"y": Y}],
-         ["aero_mess", 0, 128, -816, 2, {"y": Y}],
-         ["aero_baraquement", 0, 186, -813, 2, {"y": Y}],
+         ["aero_mess", 0, 152, -816, 2, {"y": Y}],
+         ["aero_baraquement", 0, 206, -813, 2, {"y": Y}],
          ["militaire_poste_garde", 0, 90, -866, 2, {"y": Y, "route": 1, "teinte": "gris"}],
          ["militaire_helicoptere", 0, -98, -953, 0, {"y": Y, "route": 1}],
          ["militaire_tente_tunnel", 0, -26, -933, 1, {"y": Y, "route": 1, "genre": "soins", "toile": "blanche"}],
@@ -49,8 +51,8 @@ AVIONS = ("avion_transport", "avion_chasse_abime", "militaire_helicoptere")     
 
 VUES = [["piste_barree", 94, "+2.2", -1014, 268, 2], ["chasseur", 92, "+1.7", -1000, 120, 4], ["soute_rouge", 185.5, 77.62, -878.5, 15, 2], ["evacuation", 37, "+1.7", -930, 0, 0],
         ["fret", 73, "+2.6", -921, 295, 6], ["char_et_ecrans", 232, "+1.7", -925, 235, 2], ["pompiers", -98, "+1.7", -917, 0, -2], ["carburant", 290, "+3", -932, 285, -4],
-        ["radio", -134, "+3", -893, 140, -4], ["parking", 78, "+2.4", -849, 105, 4], ["mess", 152, "+1.7", -823, 350, 0], ["baraquement", 180, "+3", -823, 300, -4],
-        ["remise_pompiers", -98.4, 77.62, -881.0, 230, 0], ["bar_du_mess", 153.4, 77.62, -795.0, 240, 4]]
+        ["radio", -134, "+3", -893, 140, -4], ["parking", 78, "+2.4", -849, 105, 4], ["mess", 176, "+1.7", -823, 350, 0], ["baraquement", 200, "+3", -823, 300, -4],
+        ["remise_pompiers", -98.4, 77.62, -881.0, 230, 0], ["bar_du_mess", 177.4, 77.62, -795.0, 240, 4]]
 
 
 def sol():
@@ -217,7 +219,7 @@ def _vie(v, X, Z):
     A.conteneur(v, 79 + X, 4, -910 + Z, 6, "x", "gris")
     A.conteneur(v, 90 + X, 4, -914 + Z, 6, "x", "vert")
     semer([(80, -913, "t4_etagere_militaire", "south"), (82, -913, "t4_caisse_filet", "west"), (91, -909, "t5_caisse_transmissions", "south"), (107, -929, "t4_caisses_munitions", "south"), (223, -912, "t5_caisse_munitions_lourdes", "north"), (287, -921, "t4_futs", "north"),
-           (96, -906, "t1_palette_cartons", "south"), (100, -907, "t5_palette_largage", "south"), (112, -915, "t4_futs", "north"), (156, -918, "t4_caisse_bois_longue", "south"), (161, -921, "t4_caisse_fusils", "east"), (228, -906, "t5_caisse_pieces_blinde", "north"), (118, -929, "t1_pneus", "south"),
+           (96, -906, "t1_palette_cartons", "south"), (100, -907, "t5_palette_largage", "south"), (112, -915, "t4_futs", "north"), (156, -918, "t4_caisse_bois_longue", "south"), (161, -921, "t4_caisse_fusils", "east"), (162, -931, "escabeau_piste", "west"), (228, -906, "t5_caisse_pieces_blinde", "north"), (118, -929, "t1_pneus", "south"),
            (119, -930, "t1_pneus", "south"), (209, -941, "t4_caisses_militaires_renversees", "west"), (212, -934, "t4_camion_militaire_abime", "west"), (128, -946, "vehicules_pick_up", "east"), (250, -944, "vehicules_char_t_34_detruit", "west"), (268, -916, "vehicules_camionnette_verte", "south")])
     engin(v, 102 + X, 1, -911 + Z, "chariot_elevateur", "west")
     engin(v, 70 + X, 1, -932 + Z, "tracteur_portuaire", "east")

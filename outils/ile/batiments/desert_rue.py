@@ -172,14 +172,14 @@ def desert_ombriere(v, alea, o):
             v.boite(x, 1, z, x, 3, z, "dark_oak_fence")
     for x in range(0, 8):
         for z in range(0, 7):
-            if (x in (0, 7)) and (z in (0, 6)):
+            if x in (0, 7) and z in (0, 6) or x in (1, 6) and z in (1, 5):
                 continue
-            v.pose(x, 4, z, "d:toile_tendue[facing=south]")
+            v.pose(x, 3, z, "d:toile_tendue[facing=south]")
     g = int(o.get("genre", alea.integers(4))) % 4
     v.meuble(2, 1, 2, "etal_bois", "south"); v.meuble(4, 1, 2, ("sacs_epices", "etagere_poteries", "rouleaux_tapis", "sacs_epices")[g], "south"); v.conteneur(5, 1, 2, ("nourriture1_sacs_epices", "t1_etagere_poteries", "t2_malle", "t2_caisses_pommes")[g], "south")
     v.meuble(5, 1, 5, "etal_bois", "north"); v.pose(2, 1, 5, "d:jarre[taille=grand]"); v.pose(3, 1, 5, "d:jarre[taille=moyen]"); v.pose(1, 1, 3, "barrel[facing=up]")
     v.meuble(6, 1, 3, "tabouret_bar" if g == 3 else "chaise_bois_renversee", "west")
-    v.pose(3, 3, 3, "d:lanterne_orientale[pose=plafond]")
+    v.pose(3, 2, 3, "d:lanterne_orientale[pose=plafond]")
     v.entree(3, 6)
 
 

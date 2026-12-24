@@ -73,8 +73,8 @@ def aero_hangar_arche(v, alea, o):
     poser_grand(v, cx - 4, 1, 17, "avion_chasse_abime", "south")
     v.boite(cx - 8, 0, 14, cx + 8, 0, 33, "d:marquage_jaune")
     v.boite(cx - 7, 0, 15, cx + 7, 0, 32, BETON_P)
-    coin(v, cx - 7, 1, 20, "escabeau_piste", "south")
-    coin(v, cx + 6, 1, 22, "escabeau_piste", "north")
+    coin(v, cx - 3, 1, 26, "escabeau_piste", "south")                # au poste de pilotage
+    coin(v, cx + 3, 1, 17, "escabeau_piste", "north")                # à la tuyère
     # marquages au sol
     for z in range(8, z1 + 4):
         v.pose(cx, 0, z, "d:marquage_jaune")
@@ -414,7 +414,7 @@ def aero_hangar_entretien(v, alea, o):
                        (5, 33, "t4_futs", "east"), (46, 15, "t5_caisse_pieces_blinde", "west"), (46, 18, "etagere_atelier", "west"),
                        (46, 22, "t3_etabli_outils", "west"), (46, 25, "t5_bloc_batteries", "west"), (46, 27, "t3_extincteur_chariot", "west"), (46, 30, "t2_etagere_garage_penchee", "west"),
                        (34, 22, "t2_caisse_outils", "south"), (20, 33, "t2_servante", "south"), (30, 35, "t4_table_armurier", "south"), (41, 24, "t5_caisse_fusees", "west"), (28, 21, "cables_au_sol", "south"),
-                       (10, 17, "touret_cable", "south")):
+                       (10, 17, "touret_cable", "south"), (29, 29, "escabeau_piste", "south")):
         coin(v, x, 1, z, n, f)
     engin(v, 42, 1, 34, "chariot_elevateur", "west")
     # ------------------------------------------------------------ bloc nord : services en bas, bureaux et galerie en haut

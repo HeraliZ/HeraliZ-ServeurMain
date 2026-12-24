@@ -25,7 +25,6 @@ def citerne(v, x0, z0, y, lon, mat=TB, bande=PO, crevee=False):
         for d in (-2, -1, 0, 1, 2):
             v.boite(x0 + i, y - 1, z0 + d, x0 + i, y - 1, z0 + d, BP)
         v.pose(x0 + i, y, z0 - 2, st("d:beton_polaire_escalier", "s")); v.pose(x0 + i, y, z0 + 2, st("d:beton_polaire_escalier", "n"))
-    v.pose(x0 + lon // 2, y + 5, z0, "u:vanne") if False else None
 
 
 @batiment("arctique_carburant", "arctique", (43, 16, 35), niveau=4, zones=("arctique",), cave=4, unique=True, variantes=2,
@@ -49,7 +48,7 @@ def arctique_carburant(v, alea, o):
             v.boite(x, 0, z - 2, x, 0, z + 2, BP)
     # passerelle de visite sur les deux citernes du milieu, échelle
     for x in range(8, 18):
-        v.pose(x, 6, 13, "d:tole_larmee_dalle[type=bottom]"); garde(v, x, 6, 13, "") if False else None
+        v.pose(x, 6, 13, "d:tole_larmee_dalle[type=bottom]")
     for y in range(0, 7):
         v.pose(12, y, 16, "d:echelle_jaune[facing=south]")
         if y < 6:
@@ -72,7 +71,7 @@ def arctique_carburant(v, alea, o):
         colonne(v, S, 8, 8, PG); arete(v, S, 8, "d:panneau_polaire_gris_escalier", "bottom")
         colonne(v, S - bord_de(S), 1, 7, FUEL)
         for y in range(1, 9):
-            v.pose(23, y, z + 4, "d:echelle_jaune[facing=south]") if False else v.pose(23, y, z - 4 if z > 15 else z + 4, "d:echelle_jaune[facing=%s]" % ("north" if z > 15 else "south"))
+            v.pose(23, y, z - 4 if z > 15 else z + 4, "d:echelle_jaune[facing=%s]" % ("north" if z > 15 else "south"))
         v.pose(23, 9, z, "d:groupe_ventilation")
     # ------------------------------------------------------------------ rampe de tuyaux jusqu'à la station
     T = "d:gros_tuyau_gris"
@@ -106,7 +105,5 @@ def arctique_carburant(v, alea, o):
     # poste de remplissage dehors, lampadaire, fûts
     meubler(v, 0, 1, 0, "33 24 n pompe_industrielle ; 35 24 n d:fut_gele ; 37 24 n t4_futs ; 39 24 n t5_bloc_batteries ; 31 27 e d:motoneige ; 35 28 e d:traineau")
     v.boite(32, 0, 23, 40, 0, 25, TL)
-    for z in (4, 30):
-        v.pose(29, 1, z, "u:lampadaire_pied[facing=west]") if False else None
     hors_circulation(v, 3, 2, 4, 28, 12, 30)
     neige(v, 0, 0, 42, 34, 1, 0.45, 3)

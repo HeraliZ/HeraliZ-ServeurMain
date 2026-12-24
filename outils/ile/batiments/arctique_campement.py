@@ -29,7 +29,6 @@ def arctique_igloo(v, alea, o):
         v.vide(cx - 1 + 1, 1, z, cx, 2, z)
         v.vide(cx - 1, 1, z, cx, 2, z)
         v.boite(cx - 2, 1, z, cx - 2, 2, z, NEIGE)
-        v.pose(cx - 1, 3, z, "d:tole_larmee_dalle[type=bottom]") if False else None
     v.boite(cx - 2, 1, cz + 11, cx - 2, 3, cz + 11, "packed_ice"); v.boite(cx + 1, 1, cz + 11, cx + 1, 3, cz + 11, "packed_ice"); v.boite(cx - 2, 3, cz + 11, cx + 1, 3, cz + 11, "packed_ice")
     v.entree(cx, cz + 12, "south")
     # fenêtre de glace claire, trou de fumée
@@ -44,7 +43,7 @@ def arctique_igloo(v, alea, o):
                     v.pose(x, 2, z, ("brown_carpet", "white_carpet", "gray_carpet")[int(alea.integers(0, 3))] if z > cz - 5 else "air")
     meubler(v, cx, 1, cz, """
         0 1 s =c:rechaud ; -4 0 e t4_paquetage ; 4 0 o t5_caisse_optiques ; -3 3 e d:caisse_materiel_polaire ; 3 3 o t3_ratelier_chasse ; -4 -1 e nourriture4_loot_nourriture_3 ; 4 1 o t3_sac_chasse""")
-    v.vide(cx - 2, 2, cz - 3, cx - 1, 2, cz - 3); v.conteneur(cx - 2, 2, cz - 4, "t5_sac_radio", "south", forcer=True) if False else None
+    v.vide(cx - 2, 2, cz - 3, cx - 1, 2, cz - 3)
     v.pose(cx + 1, 5, cz, "d:lanterne_fer[facing=south,pose=plafond]") if v.lire(cx + 1, 6, cz) > 1 else None
     v.pose(cx + 3, 1, cz + 9, "d:skis_croises[facing=south]"); v.pose(cx - 4, 1, cz + 9, "d:traineau[facing=south]") if v.lire(cx - 4, 1, cz + 9) == 0 else None
     # congères autour
@@ -83,8 +82,6 @@ def arctique_campement(v, alea, o):
             for z, f in ((z0 + i, "s"), (z1 - i, "n")):
                 if i < 4:
                     v.pose(x, y, z, "d:bache_kaki") if i == 0 else v.pose(x, y, z, st("d:bache_kaki_escalier", f))
-                    if i == 0:
-                        v.pose(x, 2, z, st("d:bache_kaki_escalier", f)) if False else None
         v.pose(x, 5, z0 + 4, "d:bache_kaki_dalle[type=bottom]")
         for z in range(z0 + 1, z1):
             v.pose(x, 0, z, "spruce_planks")
@@ -107,7 +104,7 @@ def arctique_campement(v, alea, o):
         for x in range(cx - 2, cx + 3):
             for z in range(cz - 2, cz + 3):
                 v.pose(x, 0, z, "spruce_planks") if max(abs(x - cx), abs(z - cz)) < 3 else None
-        tente_pyramide(v, cx, cz, 3, 6, "orange_wool" if False else PO, porte)
+        tente_pyramide(v, cx, cz, 3, 6, PO, porte)
     meubler(v, 0, 1, 0, "25 8 s t4_paquetage ; 27 8 s t5_caisse_optiques ; 33 16 o t4_sac_infirmier ; 33 18 o t4_rations")
     # troisième tente : effondrée sous la neige
     n = bruit(v, (v.p, v.l), 3.0)
@@ -151,7 +148,7 @@ def arctique_pomme(v, alea, o):
     for x, z in ((c - 2, c - 2), (c + 2, c - 2), (c - 2, c + 2), (c + 2, c + 2)):
         v.boite(x, -3, z, x, 2, z, "d:panneau_polaire_gris_mur"); v.boite(x, -3, z, x, 0, z, BP)
     v.vide(c, 4, c + 3, c, 5, c + 4); v.pose(c, 3, c + 4, PR); v.pose(c, 3, c + 3, "spruce_planks")
-    v.porte(c, 4, c + 4, "d:porte_chalet_isolee" if False else "d:porte_arctique", "south")
+    v.porte(c, 4, c + 4, "d:porte_arctique", "south")
     for n, y in enumerate((3, 2, 1)):
         for x in (c, c + 1):
             v.pose(x, y, c + 5 + n, st("d:tole_larmee_escalier", "n")) if x == c else None
@@ -159,8 +156,7 @@ def arctique_pomme(v, alea, o):
     for x, y, z in ((c - 4, 5, c), (c + 4, 5, c), (c, 5, c - 4)):
         v.pose(x, y, z, "glass_pane")
     choix = (("t5_caisse_optiques", "t4_rations"), ("t5_sac_radio", "t4_sac_infirmier"), ("t6_valise_drone", "t4_paquetage"))[int(alea.integers(0, 3))]
-    meubler(v, c, 4, c, "-1 -2 s t4_lit_picot ; 2 0 o %s ; -2 1 e %s ; 2 1 o d:poele_a_bois_arctique ; -2 -1 e d:radio_militaire" % choix) if False else \
-        meubler(v, c, 4, c, "-1 -2 s t4_cantine ; 1 -2 s d:radio_militaire ; 2 1 o %s ; -2 0 e %s ; 2 -1 o d:poele_a_bois_arctique ; 0 -2 s table_chevet" % choix)
+    meubler(v, c, 4, c, "-1 -2 s t4_cantine ; 1 -2 s d:radio_militaire ; 2 1 o %s ; -2 0 e %s ; 2 -1 o d:poele_a_bois_arctique ; 0 -2 s table_chevet" % choix)
     v.pose(c, 7, c, "c:ampoule_fil")
     v.boite(c + 2, 9, c + 1, c + 2, 10, c + 1, "d:gaine_calorifugee")
     neige(v, 0, 0, v.l - 1, v.p - 1, 5, 0.6, 3)
@@ -188,7 +184,6 @@ def arctique_garde(v, alea, o):
     # barrière levante, chicane de sacs de sable et hérissons
     v.pose(13, 1, 13, PG); v.pose(13, 2, 13, PG)
     for i in range(1, 8):
-        v.pose(13 + i, 2, 13, "d:barriere_file_attente") if False else v.pose(13 + i, 2, 13, PR if i % 2 else NEIGE) if False else None
         v.pose(13 + i, 2, 13, "lightning_rod[facing=east]")
     v.pose(21, 1, 13, "d:panneau_polaire_gris_mur"); v.pose(21, 2, 13, "d:panneau_polaire_gris_mur")
     meubler(v, 0, 1, 0, """
@@ -217,9 +212,6 @@ def arctique_mat(v, alea, o):
         if y % 9 == 0 and r:
             v.boite(c - 1, y, c - 1, c + 1, y, c + 1, "d:tole_larmee_dalle[type=top]")
             v.pose(c, y, c + 1, "air")
-    for y in range(1, 28):
-        v.pose(c, y, c, "d:treillis_rouge") if False else None
-        v.pose(c, y, c + 1, "d:echelle_jaune[facing=south]") if False else None
     v.pose(c, 41, c, "lightning_rod[facing=up]")
     for y, f, dx, dz in ((20, "south", 0, 2), (23, "east", 2, 0), (30, "north", 0, -1), (33, "west", -1, 0), (36, "south", 0, 1)):
         v.pose(c + dx, y, c + dz, "d:antenne_parabolique[facing=%s]" % f)

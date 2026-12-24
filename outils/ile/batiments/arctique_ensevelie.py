@@ -74,7 +74,6 @@ def arctique_station_ensevelie(v, alea, o):
     for x, z in ((41, z0 + 7), (47, z0 + 7), (41, z0 + 13), (47, z0 + 13)):
         v.boite(x, 0, z, x, 4, z, "stripped_spruce_log[axis=y]")
     v.toit_pentes(41, z0 + 7, 47, z0 + 13, 5, "d:bardeau_escalier", axe="z", pignon="d:bardage_rouge", debord=1)
-    v.boite(42, 5, z0 + 8, 46, 5, z0 + 12, BOIS) if False else None
     v.vide(43, 1, z0 + 13, 43, 2, z0 + 13); v.porte(43, 1, z0 + 13, "d:porte_chalet_isolee", "south")
     v.entree(43, z0 + 14, "south")
     v.boite(47, 2, z0 + 9, 47, 3, z0 + 10, "glass_pane"); v.pose(41, 2, z0 + 11, "glass_pane"); v.pose(41, 3, z0 + 11, "glass_pane")

@@ -48,8 +48,7 @@ def avion(v, cx, y, z0, moteur_droit=True):
     for k in range(-15, 16):
         a = abs(k)
         for i in range(12, 17 if a < 9 else 16):
-            if a > 1 or True:
-                v.pose(cx + k, b + 5, z0 + i, PO if a > 12 else (CARG if 12 < i < 15 else (st(e, "s") if i == 12 else st(e, "n") if i in (15, 16) and (i == 16 or a >= 9) else CARG)))
+            v.pose(cx + k, b + 5, z0 + i, PO if a > 12 else (CARG if 12 < i < 15 else (st(e, "s") if i == 12 else st(e, "n") if i in (15, 16) and (i == 16 or a >= 9) else CARG)))
     # moteurs : nacelle sous l'aile, hélice au sud
     for s in (-1, 1):
         x = cx + s * 6

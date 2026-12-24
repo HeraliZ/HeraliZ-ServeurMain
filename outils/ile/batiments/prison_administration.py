@@ -81,17 +81,10 @@ def prison_administration(v, alea, o):
         peindre(v, a, 1, b, c, 4, d)
     # la réserve des scellés : murs de béton derrière les cloisons, porte à carte verte sur le couloir
     v.murs(3, E + 1, 5, 19, E + 4, 11, BET)
-    v.murs(X0, E + 1, Z0, 19, E + 4, 11, 0) if False else None
     v.boite(3, E + 1, 5, 3, E + 4, 10, BET); v.boite(3, E + 1, 5, 18, E + 4, 5, BET); v.vide(4, E + 1, 6, 18, E + 4, 10)
     v.boite(19, E + 1, 5, 19, E + 4, 11, BET); v.boite(3, E + 1, 11, 19, E + 4, 11, BET)
     porte_a_carte(v, 10, E + 1, 11, "cargo_door", "south")
     # escalier : deux volées de deux, dans le hall
-    for n in range(E):
-        for x in (17, 18, 19, 20):
-            pass
-    for n in range(E):
-        for z in (18, 19):
-            pass
     for n in range(E):
         for x in (17, 18):
             v.vide(x, 1 + n + 1, 19 - n, x, min(9, 1 + n + 3), 19 - n)
@@ -128,8 +121,7 @@ def prison_administration(v, alea, o):
     for x in (5, 10, 30, 35):
         for y in (2, E + 2):
             fen(x, y, Z1)
-            if not (y > 5 and x < 20) or True:
-                fen(x, y, Z0) if not (y > 5 and x < 19) else v.boite(x, y + 1, Z0, x + 1, y + 1, Z0, "iron_bars")
+            fen(x, y, Z0) if not (y > 5 and x < 19) else v.boite(x, y + 1, Z0, x + 1, y + 1, Z0, "iron_bars")
     for x in (18, 23):
         fen(x, E + 2, Z1) if x == 23 else None
         fen(x, 2, Z0)

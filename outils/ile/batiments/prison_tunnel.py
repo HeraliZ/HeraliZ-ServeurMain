@@ -108,11 +108,10 @@ def prison_tunnel(v, alea, o):
             v.boite(a, f + 1, d, a, f + 2, d, "stripped_spruce_log[axis=y]")
         for a, d in q:
             v.pose(a, f + 3, d, "spruce_log[axis=%s]" % ("z" if enx else "x"))
-        if int(k) % 2 == 0 or True:
-            a, d = q[2]
-            a += 1 if enx else 0; d += 0 if enx else 1
-            if v.lire(a, f + 3, d) == 1 and v.lire(a, f + 4, d) > 1:
-                v.pose(a, f + 3, d, "d:lampe_mineur[facing=south,pose=plafond]")
+        a, d = q[2]
+        a += 1 if enx else 0; d += 0 if enx else 1
+        if v.lire(a, f + 3, d) == 1 and v.lire(a, f + 4, d) > 1:
+            v.pose(a, f + 3, d, "d:lampe_mineur[facing=south,pose=plafond]")
     # ------------------------------------------------------------------ l'atelier secret : établi, vêtements civils, faux papiers, paquetages
     for x, z in ((80, 12), (86, 12), (80, 17), (86, 17)):
         if v.lire(x, -9, z) == 1:

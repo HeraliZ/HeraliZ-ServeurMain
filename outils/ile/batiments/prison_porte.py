@@ -39,7 +39,7 @@ def prison_porte(v, alea, o):
     for a, b, c, d in ((2, 4, 8, 10), (10, 4, 15, 10), (2, 12, 15, 18), (25, 4, 38, 8), (25, 10, 33, 18), (35, 10, 38, 18)):
         peindre(v, a, 1, b, c, 5, d)
     for z in range(Z0, Z1 + 1):
-        v.boite(16, 1, z, 16, 5, z, PIERRE if z in (Z0, Z1) or True else BET) if v.lire(16, 3, z) > 1 and "glass" not in v.nom_de(16, 3, z) and v.nom_de(16, 1, z).find("door") < 0 else None
+        v.boite(16, 1, z, 16, 5, z, PIERRE) if v.lire(16, 3, z) > 1 and "glass" not in v.nom_de(16, 3, z) and v.nom_de(16, 1, z).find("door") < 0 else None
         for y in range(1, 6):
             e = v.nom_de(24, y, z)
             if e.endswith(("mur_prison", "mur_prison_bas")):
@@ -52,7 +52,7 @@ def prison_porte(v, alea, o):
     v.boite(17, 1, Z1 - 1, 19, 4, Z1 - 1, "d:tole_larmee"); v.boite(17, 5, Z1 - 1, 23, 5, Z1 - 1, BAR)           # portail extérieur : un vantail coulissé
     v.boite(17, 1, Z0 + 1, 17, 5, Z0 + 1, BAR); v.boite(22, 1, Z0 + 1, 23, 5, Z0 + 1, BAR); v.boite(18, 4, Z0 + 1, 21, 5, Z0 + 1, BAR)   # intérieur : enfoncé
     v.conteneur(19, 1, Z0 + 4, "vehicules_camionnette_verte", "north")
-    v.pose(18, 1, 3, "d:gravats[taille=petit]"); v.pose(21, 1, 2, BAR) if False else None
+    v.pose(18, 1, 3, "d:gravats[taille=petit]")
     for x in range(16, 25):
         v.pose(x, 0, Z1 + 1, "d:marquage_jaune") if 17 <= x <= 23 else None
     v.entree(20, Z1 + 3, "south"); v.entree(20, 1, "north", 1, False)
@@ -87,7 +87,6 @@ def prison_porte(v, alea, o):
             v.boite(27 + n, 1, z, 27 + n, n, z, PIERRE) if n else None
     for x in range(28, 33):
         garde(v, x, E + 1, 6, "n")
-    v.vide(28, E, 4, 31, E, 5) if False else None
     # portes des chemins de ronde, à l'ouest et à l'est
     for x, f in ((X0, "west"), (X1, "east")):
         v.vide(x, E + 1, 10, x, E + 2, 10); v.porte(x, E + 1, 10, "b:metal_door", f, ouverte=True); v.boite(x, E + 3, 9, x, E + 3, 11, PIERRE)

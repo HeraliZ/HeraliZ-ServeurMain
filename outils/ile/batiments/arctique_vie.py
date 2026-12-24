@@ -70,7 +70,6 @@ def arctique_vie(v, alea, o):
     # ------------------------------------------------------------------ fenêtres : à hauteur d'appui, en retrait dans le mur double
     F = lambda x, yy, z, f, l=2, h=2, **k: fenetre(v, x, yy, z, f, l, h, **k)  # noqa: E731
     F(8, y + 2, 8, "n"); F(14, y + 2, 8, "n"); F(20, y + 2, 8, "n", 3); F(29, y + 2, 8, "n", 3); F(38, y + 2, 8, "n", 3)
-    F(7, y + 2, 23, "s") if False else None
     F(11, y + 2, 23, "s", 3); F(35, y + 2, 23, "s"); F(45, y + 2, 23, "s")
     F(49, y + 2, 21, "e", 3)
     F(21, y + 2, 31, "s", 3); F(26, y + 2, 31, "s", 3); F(16, y + 2, 25, "o", 3); F(33, y + 2, 27, "e", 3)
@@ -87,7 +86,6 @@ def arctique_vie(v, alea, o):
         v.pose(x, y + 4, 24, "d:panneau_polaire_gris_dalle[type=bottom]")
     passage_porte(v, 11, y2 + 1, 16, "o", "d:porte_arctique")            # salle de sport -> terrasse ouest
     passage_porte(v, 43, y2 + 1, 15, "e", "d:porte_arctique")            # couloir -> terrasse est
-    escalier_metal(v, 50, 0, 17, "s", y2, largeur=2, palier=2) if False else None
     for z in range(9, 23):
         garde(v, 4, y2 + 1, z, "o"); garde(v, 48, y2 + 1, z, "e") if z not in (18, 19) else None
     for x in range(4, 11):

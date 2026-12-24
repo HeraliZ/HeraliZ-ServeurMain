@@ -122,6 +122,7 @@ ouvrir("briques", 370, 92, 325, "south"); ouvrir("parking", 370, 93, 333, "north
 ouvrir("administration", 521, 104, 389, "south", 7, 6); ouvrir("administration", 521, 100, 389, "south", 5, 4)
 # du Grand Hôtel à la voie express, et du centre administratif au toit du grand magasin
 T_LIENS["vertigny_passerelle_4"], T_LIENS["vertigny_passerelle_5"], T_LIENS["vertigny_passerelle_9"] = (12, 20, 32), (34, 20, 12), (90, 26, 12)
+T_LIENS["vertigny_passerelle_10"], T_LIENS["vertigny_passerelle_11"] = (12, 24, 58), (28, 16, 12)
 LIENS.append(lien("vertigny_passerelle_4", (536, 80, 172), (536, 81, 187), fleche=0.8)); ouvrir("hotel", 536, 80, 172, "south")
 LIENS.append(lien("vertigny_passerelle_5", (540, 100, 359), (555, 98, 359), fleche=0.8)); ouvrir("administration", 540, 100, 359, "east"); ouvrir("magasin", 555, 98, 359, "west", 3, 3)
 # et le plus long : de la tour de verre au centre administratif, soixante-dix blocs de planches au-dessus de la rivière
@@ -136,6 +137,9 @@ def raser_(cle, a, b):
 
 
 raser_("briques", (363, 78, 301), (380, 81, 308)); ouvrir("briques", 372, 78, 300, "north", 11, 5); ouvrir("briques", 381, 78, 304, "east", 7, 5); ouvrir("banque", 403, 85, 308, "west", 5, 5); raser_("banque", (404, 85, 305), (410, 88, 311))
+# au sud-ouest : du parking au cinéma par-dessus l'avenue, puis à la bibliothèque
+LIENS.append(lien("vertigny_passerelle_10", (378, 97, 363), (378, 91, 402), bas=6, fleche=2.0)); ouvrir("parking", 378, 97, 363, "south", 3, 3); ouvrir("cinema", 378, 91, 401, "north", 3, 3)
+LIENS.append(lien("vertigny_passerelle_11", (367, 92, 414), (376, 91, 414), bas=6, fleche=0.4)); ouvrir("cinema", 376, 91, 414, "west", 3, 3); ouvrir("bibliotheque", 367, 92, 414, "east", 3, 3)
 
 # ------------------------------------------------------------------------------------------------ poses
 POSES = []

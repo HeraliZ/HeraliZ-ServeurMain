@@ -302,7 +302,7 @@ def rochebrune(v):
     v.place("place_taille", [(-632, 234), (-612, 236), (-610, 262), (-626, 264)], "pave_rond")
     v.tracer()
     v.poser("hameau_fontaine", -627, 243, 0, style="rien", verifier=False)
-    v.poser("petit_chapelle", -664, 246, 3, style="rien", verifier=False)
+    v.poser("petit_chapelle", -674, 246, 3, style="rien", verifier=False)
     g = nom(v, -640, 200)
     v.remplir(g, "d", 40, 96, ["mitoyenne_redents", "mitoyenne_brique", "mitoyenne_boutique", "mitoyenne_porche"], "mitoyen", ecart=0, retrait=1, limite=3)
     v.remplir(g, "g", 40, 92, ["mitoyenne_brique", "mitoyenne_porche", "mitoyenne_oriel"], "mitoyen", ecart=0, retrait=1, limite=2)

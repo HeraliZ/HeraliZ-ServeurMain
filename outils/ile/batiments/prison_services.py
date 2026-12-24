@@ -70,7 +70,6 @@ def prison_refectoire(v, alea, o):
     # portes : rotonde (ouest), cour (sud), cuisine (est, quai de livraison)
     v.vide(1, 1, 13, 1, 3, 15); v.boite(1, 3, 13, 1, 3, 15, BAR); v.pose(1, 1, 13, BAR); v.pose(1, 2, 13, BAR); v.pose(1, 1, 15, BAR); v.pose(1, 2, 15, BAR); v.porte(1, 1, 14, "d:porte_grille", "west", ouverte=True)
     v.boite(1, 4, 12, 1, 4, 16, LISSE); v.entree(0, 14, "west")
-    v.vide(14, 1, 25, 14, 2, 25) if False else None
     v.vide(12, 1, 25, 13, 2, 25); v.porte(12, 1, 25, "b:metal_door", "south", "right"); v.porte(13, 1, 25, "b:metal_door", "south", "left", True); v.boite(11, 3, 25, 14, 3, 25, LISSE); v.entree(12, 27, "south", principale=False)
     # ------------------------------------------------------------------ cloisons de la cuisine (i = x - 27, j = z - 5)
     etage(v, 27, 0, 5, [
@@ -102,8 +101,6 @@ def prison_refectoire(v, alea, o):
             v.pose(x, 5, z, TL)
         if x < 22:
             garde(v, x, 6, 5, "s")
-    for n in range(5):
-        v.vide(22 + n - 0, n + 2, 6, 22 + n, min(8, n + 4), 6) if False else None
     for n in range(5):                                                   # le long du mur de la cuisine, vers le nord
         v.vide(26, 2 + n, 10 - n, 26, min(8, 4 + n), 10 - n); v.vide(25, 2 + n, 10 - n, 25, min(8, 4 + n), 10 - n)
         for x in (25, 26):
@@ -186,7 +183,7 @@ def prison_ateliers(v, alea, o):
         for x in (X0, X1):
             fen(v, x, 3, z, "e", 2, 3)
     # portes : grande porte au sud, portes de service
-    v.boite(24, 1, 25, 30, 5, 25, "air"); v.boite(28, 1, 25, 30, 5, 25, "d:tole_ondulee" if False else "d:tole_grise"); v.boite(23, 1, 25, 23, 6, 25, LISSE); v.boite(31, 1, 25, 31, 6, 25, LISSE); v.boite(23, 6, 25, 31, 6, 25, LISSE)
+    v.boite(24, 1, 25, 30, 5, 25, "air"); v.boite(28, 1, 25, 30, 5, 25, "d:tole_grise"); v.boite(23, 1, 25, 23, 6, 25, LISSE); v.boite(31, 1, 25, 31, 6, 25, LISSE); v.boite(23, 6, 25, 31, 6, 25, LISSE)
     v.entree(26, 27, "south")
     v.vide(X0, 1, 12, X0, 2, 12); v.porte(X0, 1, 12, "b:metal_door", "west", ouverte=True); v.entree(0, 12, "west", principale=False)
     v.vide(X1, 1, 17, X1, 2, 17); v.porte(X1, 1, 17, "b:metal_door", "east"); v.entree(44, 17, "east", principale=False)
@@ -198,7 +195,7 @@ def prison_ateliers(v, alea, o):
         33 4 s t4_etagere_atelier ; 35 4 s t3_etagere_atelier ; 37 4 s etagere_atelier_penchee ; 40 4 s t4_etagere_atelier ; 42 6 o t3_etagere_atelier ; 32 6 e t3_caisse_pieges ; 32 8 e t4_caisse_genie ; 38 8 n t3_etagere_atelier_tombee ; 41 9 n t3_malle_balisage""".replace("41 9 n t3_malle_balisage", "42 9 n t4_caisse_explosifs"))
     # menuiserie (ouest) : établis, piles de planches ; métallerie (est) : tours, établis ; couture au centre nord
     for x, z in ((4, 13), (4, 16), (8, 13), (8, 16)):
-        v.conteneur(x, 1, z, "t2_etabli", "south") if (x + z) % 2 else v.meuble(x, 1, z, "etabli_outils", "south") if False else v.conteneur(x, 1, z, "t2_etabli", "north")
+        v.conteneur(x, 1, z, "t2_etabli", "south") if (x + z) % 2 else v.conteneur(x, 1, z, "t2_etabli", "north")
     for x, z, l in ((3, 20, 5), (3, 22, 6), (10, 21, 4)):
         for i in range(l):
             v.boite(x + i, 1, z, x + i, 1 + (i % 3 > 0), z, "stripped_oak_log[axis=x]" if z != 22 else "spruce_planks")
@@ -315,10 +312,10 @@ def prison_chapelle(v, alea, o):
         if 15 <= y < 19:
             for x, z in ((7, Z1 - 4), (9, Z1 - 4), (7, Z1 - 2), (9, Z1 - 2)):
                 v.pose(x, y, z, PIERRE)
-    v.pose(8, 18, Z1 - 3, "chain[axis=y]"); v.pose(8, 17, Z1 - 3, "d:lanterne_fer[facing=south,pose=plafond]") if False else v.pose(8, 17, Z1 - 3, "gold_block") if False else v.pose(8, 17, Z1 - 3, "anvil[facing=south]") if False else None
+    v.pose(8, 18, Z1 - 3, "chain[axis=y]")
     arete(v, rect(6, Z1 - 5, 10, Z1 - 1), 20, "deepslate_tile_stairs", "bottom", "deepslate_tiles"); arete(v, rect(7, Z1 - 4, 9, Z1 - 2), 21, "deepslate_tile_stairs", "bottom", "deepslate_tiles"); v.pose(8, 22, Z1 - 3, "deepslate_tiles"); v.pose(8, 23, Z1 - 3, "lightning_rod[facing=up]")
     # porte de côté, sacristie derrière l'autel
-    v.boite(X0 + 1, 1, 8, X1 - 1, 5, 8, "d:lambris_blanc" if False else HAUT); v.vide(4, 1, 8, 4, 2, 8); v.porte(4, 1, 8, "dark_oak_door", "south", ouverte=True)
+    v.boite(X0 + 1, 1, 8, X1 - 1, 5, 8, HAUT); v.vide(4, 1, 8, 4, 2, 8); v.porte(4, 1, 8, "dark_oak_door", "south", ouverte=True)
     v.vide(X1, 1, 5, X1, 2, 5); v.porte(X1, 1, 5, "dark_oak_door", "east"); v.entree(X1 + 1, 5, "east", principale=False)
     v.boite(X0 + 1, 0, 9, X1 - 1, 0, 11, "polished_diorite"); v.boite(7, 1, 10, 9, 1, 10, "polished_diorite")
     for z in range(14, 23, 2):
@@ -363,13 +360,12 @@ def prison_blanchisserie(v, alea, o):
         " ...........+............. ",
         " ...........+............. ",
         " ...........+............. "], h=5, mur=M, cloison="d:carrelage_blanc", sol=SOL, plafond=None, porte="b:metal_door", sols=[(1, 1, 11, 8, "d:carrelage_blanc")])
-    v.murs(2, 1, 3, 14, 3, 10, "d:carrelage_blanc") if False else None
     # douches : pommeaux le long de trois murs, caniveau, paroi basse au milieu
     for x in range(4, 13, 2):
         v.meuble(x, 1, 4, "douche_murale", "south")
     for z in (6, 8):
         v.meuble(3, 1, z, "douche_murale", "east"); v.meuble(13, 1, z, "douche_murale", "west")
-    v.boite(5, 1, 7, 11, 1, 7, "d:carrelage_blanc"); v.boite(5, 0, 8, 11, 0, 8, "d:grille_toit") if False else None
+    v.boite(5, 1, 7, 11, 1, 7, "d:carrelage_blanc")
     # vestiaire, blanchisserie
     meubler(v, 2, 1, 3, """
         1 9 e casiers_ecole ; 1 10 e t2_casiers_ecole ; 1 11 e casiers_ecole_ouverts ; 1 13 e t3_casiers_ecole_ouverts ; 1 14 e casiers_ecole ; 5 12 s banc_eglise ; 5 14 s banc_eglise ; 10 9 o lavabo_colonne ; 11 14 o t1_tas_vetements ; 9 16 n t1_sacs_poubelle ; 4 16 n t3_sac_police ; 8 10 s papiers_au_sol

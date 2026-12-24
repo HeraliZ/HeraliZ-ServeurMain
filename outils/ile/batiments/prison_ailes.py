@@ -103,8 +103,6 @@ def prison_aile_a(v, alea, o):
                 x = 9 + 4 * k
                 v.pose(x + 1, y + 3, z(zz), "iron_bars"); v.pose(x + 1, y + 2, z(zz), PIERRE)
     # peinture intérieure des paliers et des cellules : le doublage est la brique elle-même, blanchie
-    for zz, a in ((1, "n"), (17, "s")):
-        pass
     # ------------------------------------------------------------------ toit d'ardoise à demi-pente, verrière sur le vide, combles fermés
     v.boite(1, 12, z(1), L - 2, 12, z(6), LISSE); v.boite(1, 12, z(12), L - 2, 12, z(17), LISSE)
     v.toit_pentes(0, z(0), L - 1, z(18), 13, "deepslate_tile_stairs", axe="x", pignon=BRIQUE, debord=1, pente=0.5)
@@ -114,7 +112,7 @@ def prison_aile_a(v, alea, o):
             for y in range(12, 20):
                 e = v.nom_de(x, y, z(zz))
                 if "deepslate_tile" in e:
-                    v.pose(x, y, z(zz), "d:verriere" if 3 < x < L - 4 and x % 8 else "d:treillis_acier" if False else ("deepslate_tiles" if not 3 < x < L - 4 else PIERRE))
+                    v.pose(x, y, z(zz), "d:verriere" if 3 < x < L - 4 and x % 8 else "deepslate_tiles" if not 3 < x < L - 4 else PIERRE)
                 elif y < 18 and v.lire(x, y, z(zz)) != 1 and "verriere" not in e and v.lire(x, y, z(zz)) == 0:
                     v.pose(x, y, z(zz), "air")
         for zz in (6, 12):
@@ -155,9 +153,7 @@ def prison_aile_a(v, alea, o):
                     but = b[m]; m += 1
                 meubler_cellule(v, y + 1, f, 9 + 4 * k, z(zz), 4, g, but, miroir=k % 2 == 1)
     # la cellule du tunnel : trou sous le lit basculé, terre, sacs
-    v.vide(9, -4, z(1), 10, 0, z(1)); v.vide(9, -3, z(1), 10, 0, z(2)) if False else None
-    for y in range(-4, 1):
-        v.pose(9, y, z(1), "d:echelle_corde_desert[facing=south]") if False else None
+    v.vide(9, -4, z(1), 10, 0, z(1))
     meubler(v, 0, 1, 0, "11 %d o d:toilettes_sales ; 11 %d o d:lavabo_sale ; 9 %d e t3_caisse_pieges" % (z(1), z(2), z(4)))
     # ------------------------------------------------------------------ paliers : bureau du surveillant, tuyaux, histoire de la mutinerie
     meubler(v, 0, 1, D, """

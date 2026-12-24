@@ -54,7 +54,6 @@ def arctique_garage(v, alea, o):
     for x in range(3, 40):
         if x not in (26, 27):
             garde(v, x, 6, 10, "s")
-    v.volee(27, 1, 15, "north", 5, "d:tole_larmee_escalier", 1) if False else None
     v.volee(26, 1, 15, "north", 5, "d:tole_larmee_escalier", 2)          # escalier de la mezzanine, entre deux travées
     for n in range(4):
         garde(v, 26, 2 + n, 15 - n, "o"); garde(v, 27, 2 + n, 15 - n, "e")
@@ -62,7 +61,6 @@ def arctique_garage(v, alea, o):
     v.boite(6, -4, 16, 9, -1, 25, BP)
     v.vide(7, -2, 17, 8, 0, 24)
     v.boite(7, -3, 17, 8, -3, 24, "smooth_stone")
-    v.volee(7, -2, 24, "north", 0, "d:beton_polaire_escalier", 2) if False else None
     for n in range(3):
         for x in (7, 8):
             v.pose(x, -2 + n, 22 + n, st("d:beton_polaire_escalier", "s"))
@@ -73,7 +71,6 @@ def arctique_garage(v, alea, o):
         v.pose(6, 0, z, "cyan_concrete"); v.pose(9, 0, z, "cyan_concrete")
     for x in range(6, 10):
         v.pose(x, 0, 15, "cyan_concrete"); v.pose(x, 0, 16, "cyan_concrete")
-    v.meuble(7, -2, 17, "t", "s") if False else None
     # marquage des travées
     for a in (5, 18, 31):
         for z in range(13, 26, 1):
@@ -83,7 +80,7 @@ def arctique_garage(v, alea, o):
     for z in (12, 26):
         v.boite(3, 7, z, 39, 7, z, PG) if z == 26 else None
     v.boite(3, 8, 18, 39, 8, 18, "d:conteneur_paroi_orange[facing=south]")
-    v.pose(11, 7, 18, "d:treuil_cable[facing=south]") if False else v.pose(11, 7, 18, "chain[axis=y]")
+    v.pose(11, 7, 18, "chain[axis=y]")
     v.pose(11, 6, 18, "chain[axis=y]"); v.pose(11, 5, 18, "d:crochet_grue")
     # ------------------------------------------------------------------ véhicules
     meubler(v, 0, 1, 0, """

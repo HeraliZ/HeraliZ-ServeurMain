@@ -10,7 +10,7 @@ VOIES = [
 POSES = [
     ["bunker_bois", 0, -427, 130, 3, {"y": 100}],
     ["bunker_pic", 0, 242, -633, 3, {"y": 131}],
-    ["mine_combe", 0, -1099, 81, 2, {"y": 95}],
+    ["mine_combe", 0, -1099, 96, 2, {"y": 95}],
     ["abri_collectif", 0, -224, 597, 2, {"y": 77}],
     ["abri_collectif", 0, 44, 654, 1, {"y": 73}],
     ["abri_collectif", 0, 649, 636, 2, {"y": 80}],
@@ -62,22 +62,22 @@ VUES = [
     ["contrebandiers_grange", -1598, 75.2, -14, 275, 4],
     ["contrebandiers_cave", -1587.4, 68.62, -21.6, 37, 10],
     ["contrebandiers_reserve", -1587.4, 68.62, -3.4, 142, 10],
-    ["mine_portail", -1051, 97.62, 86, 0, -8],
-    ["mine_survol", -1099, 141, 49, 325, 24],
-    ["mine_descenderie", -1019, 97.62, 111, 0, 0],
-    ["mine_recette", -1050.5, 97.62, 138.5, 0, 0],
-    ["mine_pendus", -1079, 97.62, 116, 40, -8],
-    ["mine_archives", -1074.5, 102.62, 123, 320, 10],
-    ["mine_lampisterie", -1070.6, 97.62, 124.5, 262, 11],
-    ["mine_fond_recette", -1042.3, 86.62, 154.5, 127, 11],
-    ["mine_pause", -1007.6, 86.62, 157.6, 210, 11],
-    ["mine_galerie", -1037.5, 86.62, 146.5, 272, 4],
-    ["mine_fontis", -1083.5, 96.2, 177.5, 180, 30],
-    ["mine_piliers", -1052.5, 75.62, 110.5, 120, 6],
-    ["mine_pompes", -1069.5, 75.62, 149.5, 142, 11],
-    ["mine_cristaux", -1014.4, 75.62, 128.6, 165, 9],
-    ["mine_triage", -1033.5, 103.62, 126.5, 160, 4],
-    ["mine_machine", -1044.5, 97.62, 168.5, 55, -6],
+    ["mine_portail", -1051, 97.62, 101, 0, -8],
+    ["mine_survol", -1099, 141, 64, 325, 24],
+    ["mine_descenderie", -1019, 97.62, 126, 0, 0],
+    ["mine_recette", -1050.5, 97.62, 153.5, 0, 0],
+    ["mine_pendus", -1079, 97.62, 131, 40, -8],
+    ["mine_archives", -1074.5, 102.62, 138, 320, 10],
+    ["mine_lampisterie", -1070.6, 97.62, 139.5, 262, 11],
+    ["mine_fond_recette", -1042.3, 86.62, 169.5, 127, 11],
+    ["mine_pause", -1007.6, 86.62, 172.6, 210, 11],
+    ["mine_galerie", -1037.5, 86.62, 161.5, 272, 4],
+    ["mine_fontis", -1083.5, 96.2, 192.5, 180, 30],
+    ["mine_piliers", -1052.5, 75.62, 125.5, 120, 6],
+    ["mine_pompes", -1069.5, 75.62, 164.5, 142, 11],
+    ["mine_cristaux", -1014.4, 75.62, 143.6, 165, 9],
+    ["mine_triage", -1033.5, 103.62, 141.5, 160, 4],
+    ["mine_machine", -1044.5, 97.62, 183.5, 55, -6],
     ["pic_falaise", 285, 150, -474, 180, 2],
     ["bois_colline", -250, "+34", 250, 140, 24],
 ]
@@ -97,6 +97,32 @@ def _volume(p):
     import registre as R
     v = R.construire(p["nom"], p["graine"], **{a: b for a, b in p["opts"].items() if a != "y"})
     return v.tourne(p["quarts"]) if p["quarts"] % 4 else v
+
+
+def _rampe_du_carreau(T, w, p, v, neuf, s, cible, voie):
+    """Entre le bout de la départementale (peinte à sa hauteur : on n'y touche pas) et le portail de la mine : une rampe de gravier de la largeur de la route, dans un petit déblai."""
+    import numpy as np
+    import matieres as MA
+    D = 2048
+    zz, xx = np.mgrid[w[0], w[1]]
+    e = v.notes["entrees"][0]["p"]
+    gx, gz = p["x"] + D + e[0], p["z"] + D                                       # portail au nord (quarts = 2) : bord du carreau
+    pres = voie & (np.abs(xx - gx) < 16) & (zz < gz) & (zz > gz - 40)
+    if not pres.any():
+        return neuf, np.zeros(voie.shape, bool)
+    zr = int(zz[pres].max())
+    bout = pres & (zz >= zr - 1)
+    cx, demi, bas = float(xx[bout].mean()), float(np.ptp(xx[bout])) / 2 + 0.5, float(np.median(s[bout]))
+    k = np.clip((zz - zr) / max(1.0, gz - zr), 0, 1)
+    axe = bas + (cible - bas) * k                                                # monte de la route au carreau
+    dx = np.abs(xx - (cx + (gx - cx) * k)) - demi
+    t = np.clip(dx / np.clip(np.abs(neuf - axe) * 2.2, 2, 9), 0, 1)
+    t = t * t * (3 - 2 * t)
+    ici = (zz > zr) & (zz < gz) & (dx < 9) & ~voie
+    route = ici & (dx <= 0)
+    T["mat"][w] = np.where(route, MA.GRAVIER, T["mat"][w])
+    T["occupe"][w] = np.where(route, 2, T["occupe"][w])
+    return np.where(ici, axe * (1 - t) + neuf * t, neuf), ici
 
 
 def _pied_du_pic(T, w, p, v, neuf, cible, dist, F, voie):
@@ -191,7 +217,7 @@ def amenager(T, poses):
             k = np.clip((q - 7) / r, 0, 1)
             k = k * k * (3 - 2 * k)
             neuf = np.where((s > cible) & ~F, np.minimum(neuf, cible * (1 - k) + s * k), neuf)
-            if voie.any():                                                       # le chemin remonte en rampe jusqu'à la cour, sur un remblai qui se fond dans la pente
+            if voie.any() and p["nom"] != "mine_combe":                          # le chemin remonte en rampe jusqu'à la cour, sur un remblai qui se fond dans la pente
                 rampe = np.maximum(s, cible - np.maximum(0, q - 5) * 0.21)
                 dr, (iz, ix) = nd.distance_transform_edt(~voie, return_indices=True)
                 neuf = np.where(voie, np.maximum(neuf, rampe), np.where(libre & ~F & (dr < 44), np.maximum(neuf, rampe[iz, ix] - np.maximum(0, dr - 1.5) * 0.5), neuf))
@@ -199,6 +225,9 @@ def amenager(T, poses):
         if p["nom"] == "bunker_pic":
             neuf = _pied_du_pic(T, w, p, v, neuf, cible, dist, F, voie)
             libre = libre | (np.isin(occ, (0, 3, 8, 9)) & ~F)
+        if p["nom"] == "mine_combe":
+            neuf, rampe = _rampe_du_carreau(T, w, p, v, neuf, s, cible, voie)
+            libre = libre | rampe
         m = (libre | fait) & ~F & (np.abs(neuf - s) > 0.06)
         e8 = np.round(neuf * 8).astype(np.int32)
         T["h"][w] = np.where(m, e8 // 8 - 1, T["h"][w])

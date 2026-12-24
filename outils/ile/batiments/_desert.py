@@ -494,22 +494,20 @@ def auvent_z(v, x, z0, z1, y, face="east", couleur="rouge"):
 
 
 def pergola(v, x0, z0, x1, z1, y, h=3, poteau="dark_oak_fence", lames="d:bois_palmier_dalle[type=bottom]", pas=2, axe="x", toile_=None):
-    """Pergola légère : poteaux et cadre fins, lattes espacées à y + h ; toile_ : voile entre les lattes."""
+    """Pergola légère : poteaux fins, lattes espacées à y + h ; toile_ : voile tendu juste sous les lattes."""
     px = sorted({x0, x1} | ({(x0 + x1) // 2} if x1 - x0 > 6 else set()))
     pz = sorted({z0, z1} | ({(z0 + z1) // 2} if z1 - z0 > 6 else set())) if z1 - z0 > 1 else [z1]                  # étroite : poteaux devant seulement, l'autre bord tient au mur
-    for x in range(x0, x1 + 1):
-        for z in range(z0, z1 + 1):
-            k = (z - z0) if axe == "x" else (x - x0)
-            if k % pas == 0:
-                v.pose(x, y + h, z, lames)
-            if (x in (x0, x1) or z in (pz[0], pz[-1])) and v.libre(x, y + h - 1, z):  # cadre fin qui relie les têtes de poteaux
-                v.pose(x, y + h - 1, z, poteau)
-            elif toile_ and v.libre(x, y + h - 1, z):                                 # voile tendu juste sous les lattes
-                v.pose(x, y + h - 1, z, "d:toile_tendue[facing=south]")
     for x in px:
         for z in pz:
             if x in (x0, x1) or z in (z0, z1):
                 v.boite(x, y, z, x, y + h - 1, z, poteau)
+    for x in range(x0, x1 + 1):
+        for z in range(z0, z1 + 1):
+            k, fin = ((z - z0), z == z1) if axe == "x" else ((x - x0), x == x1)
+            if k % pas == 0 or fin:
+                v.pose(x, y + h, z, lames)
+            if toile_ and v.libre(x, y + h - 1, z):
+                v.pose(x, y + h - 1, z, "d:toile_tendue[facing=south]")
 
 
 def massif(v, x0, z0, x1, z1, y, alea, bord=None, plantes=("azalea", "fern", "flowering_azalea", "dead_bush")):

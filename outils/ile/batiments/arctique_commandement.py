@@ -143,7 +143,7 @@ def arctique_commandement(v, alea, o):
     # ------------------------------------------------------------------ mât radio et paraboles sur le toit
     X, Z = c - 8, c - 2
     v.boite(X, y3 + 1, Z, X, y3 + 13, Z, "d:pylone_montagnes_russes")
-    v.pose(X, y3 + 14, Z, "d:lampe_rouge_fixe[facing=south]") if False else v.pose(X, y3 + 14, Z, "lightning_rod[facing=up]")
+    v.pose(X, y3 + 14, Z, "lightning_rod[facing=up]")
     for yy, f, q in ((8, "south", (0, 1)), (11, "north", (0, -1)), (9, "west", (-1, 0))):
         v.pose(X + q[0], y3 + yy, Z + q[1], "d:antenne_parabolique[facing=%s]" % f)
     v.pose(c + 8, y3 + 1, c - 3, "d:antenne_parabolique[facing=east]"); v.pose(c + 3, y3 + 1, c - 8, "d:antenne_parabolique[facing=north]")

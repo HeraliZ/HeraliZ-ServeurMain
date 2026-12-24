@@ -109,6 +109,4 @@ def arctique_dome(v, alea, o):
     for x, z in ((c + 3, c - 3), (c + 3, c + 4), (c - 2, c - 5)):
         v.meuble(x, y + 3, z, "neon_plafonnier", "south")
     meubler(v, c, f + 1, c, "4 5 n t6_station_satellite ; -5 -4 e t5_sac_radio ; 5 4 o t4_caisse_genie ; -2 6 n d:caisse_materiel_polaire ; 1 7 n t5_poste_observation ; 0 -6 s armoire_electrique ; 2 5 n cables_au_sol")
-    for x, z in ((c - 3, c - 5), (c + 2, c + 6)):
-        v.pose(x, f + 3, z, "d:lampe_urgence") if False else None
     neige(v, 0, 0, 28, 37, y + 5, 0.5, 3, sauf=[(c - 9, c - 9, c + 9, c + 9)])

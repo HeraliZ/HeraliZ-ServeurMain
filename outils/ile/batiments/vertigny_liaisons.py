@@ -100,6 +100,8 @@ _passerelle("vertigny_passerelle_8", (12, 16, 28), "planches entre la voie expre
 
 
 _passerelle("vertigny_passerelle_9", (90, 26, 12), "long câble avec planches au-dessus de la rivière, de la tour de verre au centre administratif", {"a": [9, 14, 5], "b": [80, 9, 5], "fleche": 4.0})
+_passerelle("vertigny_passerelle_10", (12, 24, 58), "planches et câbles au-dessus de l'avenue, du toit du parking à celui du cinéma", {"a": [5, 14, 9], "b": [5, 8, 48], "fleche": 2.0})
+_passerelle("vertigny_passerelle_11", (28, 16, 12), "planches entre le toit du cinéma et celui de la bibliothèque", {"a": [9, 8, 5], "b": [18, 7, 5], "fleche": 0.4})
 
 
 # ------------------------------------------------------------------------------------------------ pont de racines

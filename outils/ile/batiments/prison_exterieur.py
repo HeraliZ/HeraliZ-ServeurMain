@@ -11,7 +11,7 @@ SUIE = "smooth_red_sandstone"                                            # ici :
 
 def guerite(v, cx, cz, porte="east"):
     """Petite guérite octogonale de béton, vitrée, au toit d'ardoise ; intérieur 5 x 5 moins les coins."""
-    S = octogone(cx, cz, 3, 1) if False else {(x, z) for x in range(cx - 3, cx + 4) for z in range(cz - 3, cz + 4) if abs(x - cx) + abs(z - cz) < 6}
+    S = {(x, z) for x in range(cx - 3, cx + 4) for z in range(cz - 3, cz + 4) if abs(x - cx) + abs(z - cz) < 6}
     h = bord_de(S)
     colonne(v, S, -2, 0, PIERRE); colonne(v, S - h, 0, 0, SOL); colonne(v, S - h, 1, 4, "air")
     colonne(v, h, 1, 4, BET); colonne(v, h, 1, 1, PIERRE); colonne(v, S, 5, 5, LISSE)
@@ -46,7 +46,7 @@ def prison_cour(v, alea, o):
             d = (abs((x - cx) / rx) ** 3 + abs((z - cz) / rz) ** 3) ** (1 / 3)
             bord = min(x, z, L - 1 - x, P - 1 - z)
             if d < 1.0 + n[z, x] * 0.03:                                 # sol battu gris, mangé par l'herbe
-                e = "gravel" if 0.84 < d else ("d:couche_beton[niveau=8]" if False else "d:beton_piste")
+                e = "gravel" if 0.84 < d else ("d:beton_piste")
                 if d < 0.84 and n[z, x] + m[z, x] * 0.5 > 1.15:
                     e = "grass_block"
             else:

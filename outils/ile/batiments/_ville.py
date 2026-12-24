@@ -1204,7 +1204,7 @@ class Ville:
             if any(abs(x - a) + abs(z - c) < 9 for a, b, c in poses) or not self._calme(x, y, z):
                 continue
             garde = v.a.copy()
-            if D.petit_arbre(v, x, y, z, al, ("chene", "bouleau", "arbuste"), 9):
+            if D.petit_arbre(v, x, y, z, al, ("chene", "bouleau", "hetre", "tilleul") if not poses or al.random() < 0.6 else ("arbuste", "jeune_tordu"), 9):
                 v.pose(x, y - 1, z, "d:mousse_sol")
                 essais += 1
                 if gene() > avant:                                   # il barre un escalier ou une coursive : on l'ôte
@@ -1214,6 +1214,26 @@ class Ville:
                 for a, c in ((1, 0), (-1, 0), (0, 1), (0, -1)):
                     if v.dedans(x + a, y, z + c) and v.libre(x + a, y, z + c) and v.lire(x + a, y - 1, z + c) > 1 and B.DEFS[B.base(v.nom_de(x + a, y - 1, z + c))]["plein"]:
                         D.touffe_sol(v, x + a, y, z + c)
+        # arbustes penchés dans le vide, au ras d'un plancher écroulé ou d'un toit crevé
+        if "arbuste_penche" in T.FICHES:
+            n = 0
+            for i in al.permutation(len(cand)):
+                x, y, z = cand[int(i)]
+                if n >= int(round(3 * veg)):
+                    break
+                if not v.libre(x, y, z) or any(abs(x - a) + abs(z - c) < 4 for a, b, c in poses) or not self._calme(x, y, z):
+                    continue
+                vides = [d for d, (dx, dz) in VEC.items() if haut[z + dz, x + dx] < y - 1 + v.cave - 2]
+                if not vides:
+                    continue
+                d = vides[int(al.integers(len(vides)))]
+                garde = v.a.copy()
+                if T.arbre(v, x, y, z, "arbuste_penche", int(al.integers(len(T.FICHES["arbuste_penche"]))), {"north": 0, "east": 1, "south": 2, "west": 3}[d]):
+                    if gene() > avant:
+                        v.a[:] = garde
+                        continue
+                    n += 1
+                    poses.append((x, y, z))
         return bool(poses)
 
     def finir(self, detail=True, total=0, niveau=2):

@@ -44,17 +44,17 @@ def _tache_sang(v, x, z, forme="grande_flaque", f="south"):
 def petit_accident(v, alea, o):
     v.notes["sol"], v.notes["axe_route"] = "pilotis", 7
     a, b, c = (VOITURES[int(i)] for i in alea.permutation(len(VOITURES))[:3])
-    v.conteneur(6, 1, 6, a, "west")                                        # nez vers l'est
+    v.conteneur(6, 1, 5, a, "west")                                        # la voie du sud (z 8 à 10) reste libre d'un bout à l'autre : une voiture passe
     for n_ in (choix(v, o, "autre", ["vehicules_camionnette_rouge", "vehicules_camionnette_verte", b]), b, "vehicules_camionnette_rouge", "vehicules_camionnette_verte"):
-        if v.conteneur(11, 1, 7, n_, "north"):                             # la première qui tient contre l'autre
+        if v.conteneur(11, 1, 4, n_, "north"):                             # venue du bas-côté nord ; la première qui tient contre l'autre
             break
     v.avis[:] = [k for k in v.avis if "ne tient pas" not in k]
     v.pose(16, 1, 3, "u:epave_retournee[facing=%s]" % ("east" if alea.random() < .5 else "south"))
     # débris, valises, traînée de sang vers le fossé
-    v.conteneur(8, 1, 3, "t1_valise_ouverte", "south"); v.conteneur(3, 1, 10, "t2_valise", "south"); v.conteneur(14, 1, 9, "t1_sac_a_main", "west"); v.conteneur(4, 1, 3, "t1_tas_vetements", "south")
+    v.conteneur(8, 1, 2, "t1_valise_ouverte", "south"); v.conteneur(1, 1, 12, "t2_valise", "south"); v.conteneur(14, 1, 12, "t1_sac_a_main", "west"); v.conteneur(4, 1, 2, "t1_tas_vetements", "south")
     _tache_sang(v, 8, 9); _tache_sang(v, 7, 10, "trainee", "west"); _tache_sang(v, 6, 11, "trainee", "west"); _tache_sang(v, 5, 12, "gouttes")
-    v.pose(9, 1, 5, "d:jonchee"); v.pose(12, 1, 3, "d:jonchee"); v.pose(9, 1, 11, "d:gravats[taille=petit]")
-    v.pose(1, 1, 5, "d:barrage_routier[facing=west]"); v.pose(1, 1, 8, "d:barrage_routier[facing=west]")
+    v.pose(14, 1, 5, "d:jonchee"); v.pose(9, 1, 11, "d:gravats[taille=petit]")
+    v.pose(1, 1, 6, "d:barrage_routier[facing=west]"); v.pose(1, 1, 3, "d:barrage_routier[facing=west]")
     v.conteneur(3, 1, 13, "t1_cadavre_zombie_%d" % int(alea.integers(1, 6)), "south") if chance(v, None, "", .6) else None
     surprise(v, o, [(15, 1, 12, "t3_sac_secours", "north"), (17, 1, 6, "t3_sac_saisie", "west"), (16, 1, 12, "t3_valise_arme", "north")], 1, .6)
     v.entree(0, 7, "west"); v.entree(18, 7, "east", principale=False)

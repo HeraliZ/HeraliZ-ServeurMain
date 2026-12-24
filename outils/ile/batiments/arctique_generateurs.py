@@ -81,7 +81,7 @@ def arctique_generateurs(v, alea, o):
         for x in range(18, 31):
             d = math.hypot(x - 23.5, z - 16)
             if v.lire(x, 0, z) > 1 and d + b[0, z, x] * 0.7 < 4.5:
-                v.pose(x, 0, z, "black_concrete_powder" if False else "smooth_red_sandstone")
+                v.pose(x, 0, z, "smooth_red_sandstone")
             if v.lire(x, 1, z) == 1 and 1.5 < d + b[1, z, x] < 3.8:
                 v.pose(x, 1, z, COUCHE % int(max(1, 5 - d)))
     for x, z in ((21, 14), (25, 17), (26, 13)):
