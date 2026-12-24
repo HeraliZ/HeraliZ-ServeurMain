@@ -28,7 +28,7 @@ public final class ModeleCuit {
     /** Tous les groupes à la suite : le modèle entier en un envoi. */
     public final float[] tout;
 
-    private RenderType decoupe, decoupeFaces, translucide, translucideFaces;
+    private RenderType decoupe, decoupeFaces, translucide;
     /** Texture demandée, texture à la carte graphique (fil d'affichage). */
     private boolean demandee, prete;
 
@@ -89,9 +89,7 @@ public final class ModeleCuit {
     }
 
     /**
-     * Découpé AVEC élimination des faces arrière : pour les plans de feuillage, cuits avec leurs deux faces (une par
-     * côté, chacune avec sa normale). Sans élimination, les deux faces confondues se disputeraient chaque point
-     * (scintillement) et un côté serait éclairé comme l'autre.
+     * Découpé AVEC élimination des faces arrière : pour les modèles fermés (gisements), dont on ne voit jamais l'intérieur.
      */
     public RenderType decoupeFaces() {
         RenderType r = decoupeFaces;
@@ -106,15 +104,6 @@ public final class ModeleCuit {
         RenderType r = translucide;
         if (r == null) {
             translucide = r = RenderType.entityTranslucent(texture);
-        }
-        return r;
-    }
-
-    /** Translucide avec élimination des faces arrière (feuillage qui s'efface). */
-    public RenderType translucideFaces() {
-        RenderType r = translucideFaces;
-        if (r == null) {
-            translucideFaces = r = RenderType.entityTranslucentCull(texture);
         }
         return r;
     }

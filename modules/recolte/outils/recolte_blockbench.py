@@ -2,8 +2,8 @@
 """HeraliZ Récolte : la source des modèles du mod, en cubes façon Blockbench (choix du propriétaire du 15/11 : le moins
 de lag possible). Gisements (pierre, métal, métal rare, 4 étapes chacun), arbres à abattre (bouleau, épicéa : souche,
 tronc qui tombe, entaille en 4 états, feuillage), icônes des matières brutes.
-Ne sont plus écrits ici depuis le 24/12, refaits en facettes plus légères que les cubes : les trois outils (outils_v2/refaire.py) et les
-gisements (outils_v2/gisements.py ; ceux d'ici ne servent plus qu'aux aperçus de --rendus).
+Ne sont plus écrits ici depuis le 24/12, refaits plus légers que les cubes : les trois outils (outils_v2/refaire.py), les gisements
+(outils_v2/gisements.py) et les arbres (outils_v2/arbres.py) ; ceux d'ici ne servent plus qu'aux aperçus de --rendus.
 
     python modules/recolte/outils/recolte_blockbench.py --installer [--pack COPIE_DU_DEPOT] [--rendus DOSSIER]
 
@@ -685,20 +685,13 @@ def main():
     if a.seulement in ("gisements", "tout"):
         print("gisements : outils_v2/gisements.py (plus écrits ici)")
     # arbres
-    for espece in (("bouleau", "epicea") if a.seulement in ("arbres", "tout") else ()):
+    for espece in (("bouleau", "epicea") if a.rendus and a.seulement in ("arbres", "tout") else ()):
         mid = "arbre_" + espece
         cubes, spine = arbre_cubes(espece)
         ms, tex = construire(cubes, images_feuillage(espece), largeur=1024)
         modeles[mid] = (ms, tex)
-        centre = rm._point_sur(spine, HAUTEUR_COUPE)
-        pivots = {"tronc": tuple(round(float(v), 4) for v in centre)}
-        if a.installer:
-            mo.enregistre_png(tex, ASSETS / "textures" / "entity" / (mid + ".png"))
-            nq = exporter_quads(mid, ms, tex, ASSETS / "modeles" / (mid + ".json"), pivots)
-            exporter_bbmodel(mid, cubes, ms, tex, BLOCKBENCH / (mid + ".bbmodel"), pivots,
-                             caches=("coupe_1", "coupe_2", "coupe_3"))
-            bilan.append((mid, len(cubes), nq, tex.shape[1], tex.shape[0]))
-    print("arbres :", round(time.time() - t0), "s")
+    if a.seulement in ("arbres", "tout"):
+        print("arbres : outils_v2/arbres.py (plus écrits ici)")
     if a.seulement in ("outils", "tout"):
         print("hache, pioche, hache-pioche : outils_v2/refaire.py (plus écrites ici)")
     # matières brutes : icônes seulement

@@ -14,8 +14,11 @@ Barème et décisions détaillées : `maquettes/recolte/PROPOSITION.md`. Rien n'
 - On récolte des **matières brutes** (bûche, pierre brute, minerai de fer, minerai rare) échangées au spawn par le PNJ
   **« Le Contremaître »** contre les matériaux des bases de CRac. Cher, plafonné, pour ne pas avoir des bases tout en
   métal en une semaine.
-- Les modèles de la carte sont **dessinés en un seul envoi** (modèle cuit), jamais un maillage lisse ; les arbres restent **en
-  cubes** (choix du propriétaire, pour le moins de lag possible).
+- Les modèles de la carte sont **dessinés en un seul envoi** (modèle cuit), jamais un maillage lisse, et avec
+  le moins de faces possible (choix du propriétaire : le moins de lag).
+- **Arbres à abattre (24/12)** : de la famille des vraies feuilles de la carte (mêmes images de rameaux et d'écorce, même
+  teinte). Épicéa 377 faces dessinées au lieu de 1 936, bouleau 233 au lieu de 576. Une marque de bûcheron à hauteur d'yeux dit
+  qu'on peut les abattre. Même pivot, même chute, mêmes quatre états de l'entaille, mêmes boîtes.
 - **Gisements (24/12)** : de vrais rochers à facettes, **21 à 45 % de faces en moins que les cubes** (81, 59, 45, 31 pour la
   pierre au lieu de 102, 90, 72, 54), une seule texture pour les quatre étapes d'une sorte. Chaque étape est le même rocher,
   cassé un peu plus. Mêmes boîtes (`Gisement.LARGEUR`, `HAUTEUR`).
@@ -27,9 +30,10 @@ Barème et décisions détaillées : `maquettes/recolte/PROPOSITION.md`. Rien n'
 
 | Chemin (dans `modules/recolte/`) | Contenu |
 |---|---|
-| `outils/recolte_blockbench.py` | **écrit** les arbres et les icônes des matières (`--installer`, `--rendus DOSSIER`, `--seulement gisements\|arbres\|outils`) ; jamais rien à la main |
+| `outils/recolte_blockbench.py` | **écrit** les icônes des matières (`--installer`, `--rendus DOSSIER`, `--seulement gisements\|arbres\|outils`) ; jamais rien à la main |
 | `outils/outils_v2/refaire.py` | **écrit** la hache, la pioche et la hache-pioche (modèles, textures, icônes, projets Blockbench) : formes, modèle détaillé dans Blender, lumière ; mode d'emploi dans le fichier |
 | `outils/outils_v2/gisements.py` | **écrit** les gisements (12 modèles, 3 textures) : roche taillée par des plans, photos de roche CC0 |
+| `outils/outils_v2/arbres.py` | **écrit** les deux arbres à abattre, à partir des images de la forêt (`heralisz_utils`, ou leur maquette) ; à relancer si ces images changent |
 | `outils/outils_v2/gestes.py` | **écrit** les gestes à la première personne (`GestesOutils.java`) : c'est là qu'on règle une animation, avec des places à l'écran |
 | `outils/outils_v2/gestes_corps.py` | **écrit** les gestes vus des autres (`PoseCorps.java`), la main gauche posée exactement sur le manche |
 | `outils/recolte_cubes.py` | les 3 outils en cubes d'avant le 24/12 (aperçus seulement), matières, `POINTES` (bout qui frappe) |
@@ -46,7 +50,7 @@ Modèles (17) :
 | Modèle | Groupes | Remarque |
 |---|---|---|
 | `gisement_pierre_1` … `_4`, `gisement_metal_1` … `_4`, `gisement_rare_1` … `_4` | `gisement` (+ `cristaux` pour le métal rare) | un fichier par étape (1 = entier, 4 = presque fini) ; posé sur y = 0, centré |
-| `arbre_bouleau` (9,2 m), `arbre_epicea` (12 m) | `souche` ; `tronc` (pivot = centre de la coupe, clé `pivots.tronc`) qui contient `coupe_0` … `coupe_3`, `fut`, `branches`, `feuillage` | `coupe_k` = le morceau de tronc juste au-dessus de la coupe, entaille de plus en plus profonde côté **+x** : n'en dessiner qu'un (0 au départ) ; le feuillage est en plans découpés (transparence) |
+| `arbre_bouleau` (9,2 m), `arbre_epicea` (12 m) | `souche` ; `tronc` (pivot = centre de la coupe, clé `pivots.tronc`) qui contient `coupe_0` … `coupe_3`, `fut`, `branches`, `feuillage` | `coupe_k` = le morceau de tronc juste au-dessus de la coupe, entaille de plus en plus profonde côté **+x** : n'en dessiner qu'un (0 au départ) ; le feuillage est en plans découpés (transparence), un par rameau, vu des deux côtés |
 | `hache` (72 cm), `pioche` (86 cm), `hache_pioche` (80 cm) | `manche`, `tete` | manche vers +y depuis y = 0, tranchant vers +x ; bout qui frappe : `recolte_cubes.POINTES` / `POINTES_PIC` |
 
 Coupe des arbres à **0,5 m** (`HAUTEUR_COUPE`).
@@ -69,7 +73,7 @@ Coupe des arbres à **0,5 m** (`HAUTEUR_COUPE`).
 ```
 
 Positions en mètres (1 bloc), UV de 0 à 1 (v = 0 en haut de l'image), un quadrilatère par face, sommets dans le sens
-direct vu de dehors (comme les faces de Minecraft). Les plans de feuillage ont leurs deux faces. Pour le jeu : lire le
+direct vu de dehors (comme les faces de Minecraft). Les plans de feuillage n'ont qu'une face, dessinée des deux côtés, normales vers le ciel. Pour le jeu : lire le
 fichier une fois (ressources du jar joueur), garder les quadrilatères par groupe dans un `float[]` (comme
 `fr.heraliz.casino.client.render.mesh.Mesh`) et les envoyer avec `RenderType.entityCutoutNoCull(texture)` ; sommets avec
 normale (la lumière des entités de Minecraft fait le reste). Les textures d'outils sont dans `textures/item/modele/`.

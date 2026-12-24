@@ -32,10 +32,9 @@ import org.joml.Quaternionf;
  * arrondir.</p>
  * <p>Chute : {@link ChuteArbre} (lente puis de plus en plus vite, impact à 2,4 s, rebond), puis le tronc s'enfonce et
  * s'efface (rendu translucide) pendant les 2 s qui précèdent la souche seule.</p>
- * <p>Feuillage : ses plans sont cuits avec leurs deux faces (une par côté, chacune avec sa normale) ; ils sont donc
- * dessinés avec élimination des faces arrière (chaque côté voit sa face, éclairée de son côté), le reste sans
- * élimination comme demandé (A_FAIRE §4). Rien au-delà de 96 blocs ({@code Arbre.shouldRenderAtSqrDistance}). Aucune
- * allocation par image.</p>
+ * <p>Feuillage (24/12) : un seul plan par rameau, vu des deux côtés, éclairé d'en haut (normales vers le ciel) : deux fois moins
+ * de sommets, et tout l'arbre part dans le même tampon que les autres arbres de son espèce. Rien au-delà de 96 blocs
+ * ({@code Arbre.shouldRenderAtSqrDistance}). Aucune allocation par image.</p>
  */
 public final class RenduArbre extends EntityRenderer<Arbre> {
     private static final ResourceLocation SECOURS = new ResourceLocation(HeralizRecolte.MODID, "textures/entity/arbre_bouleau.png");
@@ -108,8 +107,7 @@ public final class RenduArbre extends EntityRenderer<Arbre> {
             nc.rotate(coupe);
         }
         Maillage.dessiner(ma.coupes[a.entaille()], mc, nc, tronc, opacite, lumiere, voile);
-        Maillage.dessiner(ma.feuillage, mt, nt, tampons.getBuffer(efface ? mod.translucideFaces() : mod.decoupeFaces()),
-                opacite, lumiere, voile);
+        Maillage.dessiner(ma.feuillage, mt, nt, tronc, opacite, lumiere, voile);
     }
 
     /**

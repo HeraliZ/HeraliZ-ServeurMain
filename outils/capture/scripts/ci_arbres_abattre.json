@@ -1,0 +1,578 @@
+{
+ "_lisez_moi": [
+  "Arbres à abattre refaits (24/12) : entiers, marque de bûcheron, d'en bas, quatre entailles, de loin, puis douze coups de hache et la chute.",
+  "À jouer avec arbres.patch et les fichiers de maquettes/outils_24dec/arbres/assets posés."
+ ],
+ "options": {
+  "monde": "plat",
+  "vue": 8,
+  "largeur": 1280
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "console": "difficulty peaceful"
+  },
+  {
+   "console": "gamerule doDaylightCycle false"
+  },
+  {
+   "console": "gamerule doMobSpawning false"
+  },
+  {
+   "console": "time set 5000"
+  },
+  {
+   "console": "weather clear"
+  },
+  {
+   "console": "gamemode creative @j"
+  },
+  {
+   "console": "clear @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1300.5 -60 800.5 0 -14"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1300.5 -60 813.5 run recolte placer epicea"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    0,
+    -14
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "a00_epicea_entier"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1300.5 -60 811.6 0 4"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "capture": "a01_epicea_marque"
+  },
+  {
+   "regard": [
+    0,
+    -60
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "a02_epicea_d_en_bas"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1310.5 -60 811.6 0 16"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1310.5 -60 813.5 run recolte placer epicea"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    0,
+    16
+   ]
+  },
+  {
+   "attendre": 8
+  },
+  {
+   "capture": "a03_epicea_entaille_0"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1314.5 -60 811.6 0 16"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1314.5 -60 813.5 run recolte placer epicea"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1314.5 -60 813.5 run data merge entity @e[type=heraliz_recolte:arbre,sort=nearest,limit=1] {Coups:1}"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    0,
+    16
+   ]
+  },
+  {
+   "attendre": 8
+  },
+  {
+   "capture": "a03_epicea_entaille_1"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1318.5 -60 811.6 0 16"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1318.5 -60 813.5 run recolte placer epicea"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1318.5 -60 813.5 run data merge entity @e[type=heraliz_recolte:arbre,sort=nearest,limit=1] {Coups:2}"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    0,
+    16
+   ]
+  },
+  {
+   "attendre": 8
+  },
+  {
+   "capture": "a03_epicea_entaille_2"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1322.5 -60 811.6 0 16"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1322.5 -60 813.5 run recolte placer epicea"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1322.5 -60 813.5 run data merge entity @e[type=heraliz_recolte:arbre,sort=nearest,limit=1] {Coups:3}"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    0,
+    16
+   ]
+  },
+  {
+   "attendre": 8
+  },
+  {
+   "capture": "a03_epicea_entaille_3"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1308.5 -60 770.5 0 -3"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "capture": "a04_epicea_de_loin"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1360.5 -60 800.5 0 -14"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1360.5 -60 813.5 run recolte placer bouleau"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    0,
+    -14
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "a10_bouleau_entier"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1360.5 -60 811.6 0 4"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "capture": "a11_bouleau_marque"
+  },
+  {
+   "regard": [
+    0,
+    -60
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "a12_bouleau_d_en_bas"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1370.5 -60 811.6 0 16"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1370.5 -60 813.5 run recolte placer bouleau"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    0,
+    16
+   ]
+  },
+  {
+   "attendre": 8
+  },
+  {
+   "capture": "a13_bouleau_entaille_0"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1374.5 -60 811.6 0 16"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1374.5 -60 813.5 run recolte placer bouleau"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1374.5 -60 813.5 run data merge entity @e[type=heraliz_recolte:arbre,sort=nearest,limit=1] {Coups:1}"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    0,
+    16
+   ]
+  },
+  {
+   "attendre": 8
+  },
+  {
+   "capture": "a13_bouleau_entaille_1"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1378.5 -60 811.6 0 16"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1378.5 -60 813.5 run recolte placer bouleau"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1378.5 -60 813.5 run data merge entity @e[type=heraliz_recolte:arbre,sort=nearest,limit=1] {Coups:2}"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    0,
+    16
+   ]
+  },
+  {
+   "attendre": 8
+  },
+  {
+   "capture": "a13_bouleau_entaille_2"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1382.5 -60 811.6 0 16"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1382.5 -60 813.5 run recolte placer bouleau"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1382.5 -60 813.5 run data merge entity @e[type=heraliz_recolte:arbre,sort=nearest,limit=1] {Coups:3}"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    0,
+    16
+   ]
+  },
+  {
+   "attendre": 8
+  },
+  {
+   "capture": "a13_bouleau_entaille_3"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1368.5 -60 770.5 0 -3"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "capture": "a14_bouleau_de_loin"
+  },
+  {
+   "cacher_hud": false
+  },
+  {
+   "console": "gamemode survival @j"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with heraliz_recolte:hache"
+  },
+  {
+   "case": 0
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1450.5 -60 800.5 0 8"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1450.5 -60 802.3 run recolte placer epicea"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    0,
+    8
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "a50_abattage_coup_01"
+  },
+  {
+   "attendre": 22
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "attendre": 22
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "attendre": 22
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "a50_abattage_coup_04"
+  },
+  {
+   "attendre": 22
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "attendre": 22
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "attendre": 22
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "a50_abattage_coup_07"
+  },
+  {
+   "attendre": 22
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "attendre": 22
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "attendre": 22
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "a50_abattage_coup_10"
+  },
+  {
+   "attendre": 22
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "attendre": 22
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "a51_chute_00"
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "a51_chute_01"
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "a51_chute_02"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "a51_chute_03"
+  },
+  {
+   "attendre": 8
+  },
+  {
+   "capture": "a51_chute_04"
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "a51_chute_05"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "a51_chute_06"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "regard": [
+    0,
+    30
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "a52_souche"
+  },
+  {
+   "fin": true
+  }
+ ]
+}
