@@ -1,11 +1,11 @@
 """Résultat de ci_vie_9_fondations.json : à chaque zone d'arrivée, combien d'essais pour la première fondation et combien posées sur quatre.
 
-    python outils/capture/lire_fondations.py <journal de la tâche ou client_journal.txt>"""
+    python outils/capture/lire_fondations.py <journal de la tâche ou client_journal.txt> [autres parties…]"""
 import re
 import sys
 
 vu, ordre, essais, refus = {}, [], {}, {}
-for l in open(sys.argv[1], encoding="utf-8", errors="replace"):
+for l in (l for f in sys.argv[1:] for l in open(f, encoding="utf-8", errors="replace")):
     m = re.search(r"pieces (\w+) (avant|essai|voisine|BILAN) ?(\d?)(?: avant)? : (\{.*?\}) ; plan : (.*?) ; fant", l)
     if not m:
         continue
@@ -15,7 +15,7 @@ for l in open(sys.argv[1], encoding="utf-8", errors="replace"):
         ordre.append(nom)
     if quoi == "essai" and n and nom not in essais:
         essais[nom] = int(k)
-    if quoi in ("avant", "voisine") and "OK" not in plan and "VALID" not in plan:
+    if (quoi == "voisine" or quoi == "avant" and nom not in essais) and "OK" not in plan and "VALID" not in plan:   # une fois la première posée, les autres essais ne comptent plus
         refus.setdefault(nom, []).append("%s %s : %s" % (quoi, k, plan))
     if quoi == "BILAN":
         vu[nom] = n

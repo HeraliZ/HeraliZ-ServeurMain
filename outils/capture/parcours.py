@@ -406,17 +406,18 @@ def pvp_8(rue, lacet):
 
 
 # ------------------------------------------------------------------------------------------------ 9. quatre fondations là où l'on tombe
-def fondations_9():
+def fondations_9(tiers, suffixe, tirages=3):
     """Les zones d'arrivée du lot, une par une : la borne y tire une vraie place (toutes ses règles), le joueur pose sa première fondation droit devant lui, l'armoire
-    dessus, puis trois voisines sans bouger du milieu. Résultat : outils/capture/lire_fondations.py lit les lignes « pieces » du journal."""
+    dessus, puis trois voisines sans bouger du milieu. Trois tirages par zone, les zones partagées entre trois parties. Résultat : outils/capture/lire_fondations.py lit les lignes « pieces » du journal."""
     lot = (ICI.parents[2] / "serveur" / "commandes" / "ile_24dec.txt").read_text(encoding="utf-8")
     zones = re.findall(r"^execute in minecraft:overworld positioned (\S+) (\S+) (\S+) run depart zone ajouter (\w+) (\d+)$", lot, re.M)
     l = debut() + [c("gamemode survival @j"), c("effect give @j minecraft:saturation 3600 4 true"), c("clan admin argent @j 20000"), {"commande": "clan creer"}, {"attendre_ecran": "ClanCreateScreen", "max": 200}, a(20),
                    {"champ": 0, "valeur": "HZT"}, {"champ": 1, "valeur": "Essai Auto"}, a(10), {"bouton": "Fonder le clan"}, a(80)] + FERMER
     l += [c("depart zone retirer " + n) for *_, n, _r in zones] + [a(20)]
-    for x, y, z, nom, r in zones:
-        l += [c("base effacer @j"), c("clear @j"), c("execute in minecraft:overworld positioned %s %s %s run depart zone ajouter %s %s" % (x, y, z, nom, r)), a(4), c("execute as @j run depart essai tp"), a(200),
-              c("depart zone retirer " + nom), c("cracbuild clear"), c("item replace entity @j hotbar.0 with crac:building_plan"), c("item replace entity @j hotbar.1 with crac:claim_block")]
+    for x, y, z, lieu, r, k0 in [(*zo, k0) for zo in zones[tiers::3] for k0 in range(tirages)]:
+        nom = "%s_t%d" % (lieu, k0 + 1)
+        l += [c("base effacer @j"), c("clear @j"), c("execute in minecraft:overworld positioned %s %s %s run depart zone ajouter %s %s" % (x, y, z, lieu, r)), a(4), c("execute as @j run depart essai tp"), a(200),
+              c("depart zone retirer " + lieu), c("cracbuild clear"), c("item replace entity @j hotbar.0 with crac:building_plan"), c("item replace entity @j hotbar.1 with crac:claim_block")]
         l += [c("item replace entity @j inventory.%d with heraliz_composants:brindilles 64" % k) for k in range(8)]
         l += [a(10), {"position": nom}, {"case": 0}, {"plan": "foundation", "rotation": 0}]
         for k, lacet in enumerate((0, 120, -120)):                      # refusée droit devant : un joueur se tourne et réessaie
@@ -426,7 +427,7 @@ def fondations_9():
         for k, lacet in enumerate((180, 90, -90)):
             l += [{"aller_marque": "f", "regard": [lacet, 52]}, a(18), {"pieces": "%s voisine %d avant" % (nom, k + 1)}, appui("key.attack"), a(24)]
         l += [{"pieces": nom + " BILAN"}, {"aller_marque": "f", "ecart": [-5.5, 3.5, -5.5], "regard": [-45, 28]}, a(5), photo("%s_2" % nom), a(10)]
-    ecrire("ci_vie_9_fondations", "Quatre fondations de suite là où l'on tombe : aux 24 zones d'arrivée de la borne, un joueur en survie, sans chercher un endroit plat.", {}, l)
+    ecrire("ci_vie_9_fondations" + suffixe, "Quatre fondations de suite là où l'on tombe : un tiers des 24 zones d'arrivée de la borne, trois tirages chacune, un joueur en survie, sans chercher un endroit plat.", {}, l)
 
 
 # ------------------------------------------------------------------------------------------------ 8. y voit-on clair, et que trouve-t-on dans les salles ?
@@ -457,4 +458,5 @@ if __name__ == "__main__":
     vitres_7()
     salles_8()
     pvp_8(RUE, 0)
-    fondations_9()
+    for k, suffixe in enumerate(("", "_b", "_c")):
+        fondations_9(k, suffixe)
