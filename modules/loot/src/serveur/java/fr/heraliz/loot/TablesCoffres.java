@@ -45,9 +45,15 @@ public final class TablesCoffres extends SimpleJsonResourceReloadListener {
     /**
      * Une ligne d'une table. {@code suite} (clé « suite » des tables, 26/10) : chance de chaque exemplaire en plus du
      * minimum (on ajoute 1 tant que le tirage passe, jusqu'au maximum : 0,12 = 12 % d'en avoir 2, 1,4 % d'en avoir 3) ;
-     * négatif = quantité tirée au hasard entre min et max, toutes également probables.
+     * négatif = quantité tirée au hasard entre min et max, toutes également probables. {@code cat} (clé « _cat », 24/12) :
+     * sorte d'objet (nourriture, armes…), pour les meubles à thème ({@link ThemesLoot}).
      */
-    record Entree(Item item, int min, int max, int poids, @Nullable Rarete rarete, String nom, String nbt, double suite) {}
+    record Entree(Item item, int min, int max, int poids, @Nullable Rarete rarete, String nom, String nbt, double suite, @Nullable String cat) {
+        /** Le même objet avec un autre poids. */
+        Entree poids(int autre) {
+            return new Entree(item, min, max, autre, rarete, nom, nbt, suite, cat);
+        }
+    }
 
     /**
      * {@code poidsCases} : poids du nombre d'objets (indice = nombre), null : nombre au hasard entre min et max.
@@ -137,7 +143,8 @@ public final class TablesCoffres extends SimpleJsonResourceReloadListener {
                     l.add(new Entree(it, min, max, j.has("poids") ? Math.max(0, j.get("poids").getAsInt()) : 10,
                             j.has("rarete") ? Rarete.de(j.get("rarete").getAsString()) : null,
                             j.has("nom") ? j.get("nom").getAsString() : null, j.has("nbt") ? j.get("nbt").getAsString() : null,
-                            j.has("suite") ? Math.max(0, Math.min(0.95, j.get("suite").getAsDouble())) : -1));
+                            j.has("suite") ? Math.max(0, Math.min(0.95, j.get("suite").getAsDouble())) : -1,
+                            j.has("_cat") ? j.get("_cat").getAsString() : null));
                 }
                 int[] poids = null;
                 if (o.has("cases_poids")) {
@@ -157,6 +164,8 @@ public final class TablesCoffres extends SimpleJsonResourceReloadListener {
         });
         HeralizLoot.LOG.info("{} tables de loot{}", TABLES.size(), absents[0] > 0 ? " (" + absents[0] + " objets de mods absents ignorés)" : "");
         LootBeta.invalider();
+        // contenu logique des meubles (config/heraliz_loot/themes.json), relu avec les tables (24/12)
+        ThemesLoot.charger();
         // règles du butin des zombies (config/heraliz_loot/zombies.json), relues avec les tables (26/10)
         ButinZombies.charger();
         return TABLES.size();
@@ -192,6 +201,8 @@ public final class TablesCoffres extends SimpleJsonResourceReloadListener {
         if (t == null) t = TABLES.get(id = prefixe);
         if (t == null && famille.length() > 1) t = TABLES.get(id = famille);
         if (t == null) return null;
+        // table générale d'un niveau (t1 à t6) : parts des sortes d'objets selon le meuble (24/12)
+        if (id.equals(prefixe) && famille.equals("t")) t = ThemesLoot.de(nom, id, t);
         int[] n = t.niveaux().get(niveau);
         return n != null ? new Choix(id, t, n[0], n[1]) : new Choix(id, t, t.min(), t.max());
     }

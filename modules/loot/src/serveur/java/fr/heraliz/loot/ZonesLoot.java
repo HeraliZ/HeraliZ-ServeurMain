@@ -287,28 +287,61 @@ public final class ZonesLoot extends SimpleJsonResourceReloadListener {
     // tronçons (16 x 16) qui ont au moins un conteneur de loot, par dimension ; refaits quand les zones changent (version)
     private static int versionTroncons = -1;
     private static Map<ResourceKey<Level>, it.unimi.dsi.fastutil.longs.LongOpenHashSet> TRONCONS = Map.of();
+    /**
+     * Petites scènes de l'île (24/12 : un sac près d'un feu éteint, une caisse échouée, une voiture au fossé, tous les 60 blocs
+     * environ) : pas des « zones lootables ». La borne de départ peut poser un joueur dans le coin, à plus de {@link #LOIN_NATURE}
+     * blocs : il ne tombe pas dedans et son premier coffre se mérite. Leurs zones sont écrites par outils/ile/jeu.py (PETITES).
+     */
+    private static final String NATURE = "decouvertes/";
+    private static final int LOIN_NATURE = 12;
 
     /**
      * Un conteneur de loot (zones de rotation, salles à carte comprises) à {@code rayon} blocs au plus de (x, z), à un
-     * tronçon près, dans ce monde ? Lu par réflexion par la borne de départ de HeraliZ Utils. Fil du serveur.
+     * tronçon près, dans ce monde ? Pour les petites scènes ({@link #NATURE}) : à {@link #LOIN_NATURE} blocs au plus. Lu par réflexion par la borne de départ de HeraliZ Utils. Fil du serveur.
      */
     public static boolean conteneurPres(net.minecraft.server.level.ServerLevel l, int x, int z, int rayon) {
         if (versionTroncons != version) {
             Map<ResourceKey<Level>, it.unimi.dsi.fastutil.longs.LongOpenHashSet> n = new HashMap<>();
             for (Map.Entry<ResourceKey<Level>, Long2ObjectOpenHashMap<Zone>> e : INDEX.entrySet()) {
                 it.unimi.dsi.fastutil.longs.LongOpenHashSet s = new it.unimi.dsi.fastutil.longs.LongOpenHashSet();
-                for (long p : e.getValue().keySet()) s.add(net.minecraft.world.level.ChunkPos.asLong(BlockPos.getX(p) >> 4, BlockPos.getZ(p) >> 4));
+                for (it.unimi.dsi.fastutil.longs.Long2ObjectMap.Entry<Zone> c : e.getValue().long2ObjectEntrySet()) {
+                    long p = c.getLongKey();
+                    if (!c.getValue().id.startsWith(NATURE)) s.add(net.minecraft.world.level.ChunkPos.asLong(BlockPos.getX(p) >> 4, BlockPos.getZ(p) >> 4));
+                }
                 n.put(e.getKey(), s);
             }
             TRONCONS = n;
             versionTroncons = version;
         }
+        if (rayon > 0 && natureTresPres(l.dimension(), x, z, Math.min(rayon, LOIN_NATURE))) return true;
         it.unimi.dsi.fastutil.longs.LongOpenHashSet s = TRONCONS.get(l.dimension());
         if (s == null || s.isEmpty()) return false;
         int r = Math.max(0, (rayon + 15) >> 4), cx = x >> 4, cz = z >> 4;
         for (int dx = -r; dx <= r; dx++) {
             for (int dz = -r; dz <= r; dz++) {
                 if (s.contains(net.minecraft.world.level.ChunkPos.asLong(cx + dx, cz + dz))) return true;
+            }
+        }
+        return false;
+    }
+
+    /** Un conteneur d'une petite scène à {@code d} blocs au plus de (x, z) : seulement les cases de la grille autour du point. */
+    private static boolean natureTresPres(ResourceKey<Level> dim, int x, int z, int d) {
+        Long2ObjectOpenHashMap<Zone> idx = INDEX.get(dim);
+        Long2ObjectOpenHashMap<LongOpenHashSet> g = GRILLE.get(dim);
+        if (idx == null || g == null) return false;
+        for (int cx = Math.floorDiv(x - d, RAYON); cx <= Math.floorDiv(x + d, RAYON); cx++) {
+            for (int cz = Math.floorDiv(z - d, RAYON); cz <= Math.floorDiv(z + d, RAYON); cz++) {
+                LongOpenHashSet c = g.get(net.minecraft.world.level.ChunkPos.asLong(cx, cz));
+                if (c == null) continue;
+                LongIterator it = c.iterator();
+                while (it.hasNext()) {
+                    long k = it.nextLong();
+                    long dx = BlockPos.getX(k) - x, dz = BlockPos.getZ(k) - z;
+                    if (dx * dx + dz * dz > (long) d * d) continue;
+                    Zone zo = idx.get(k);
+                    if (zo != null && zo.id.startsWith(NATURE)) return true;
+                }
             }
         }
         return false;
@@ -462,7 +495,7 @@ public final class ZonesLoot extends SimpleJsonResourceReloadListener {
         z.poser(pos, nom);
         if (idx.put(pos, z) == null) {
             grilleAjouter(z.dimension, pos);
-            tronconAjouter(z.dimension, pos);
+            if (!z.id.startsWith(NATURE)) tronconAjouter(z.dimension, pos);
         }
     }
 
