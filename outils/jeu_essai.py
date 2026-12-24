@@ -50,6 +50,7 @@ import random
 import re
 import secrets
 import shutil
+import signal
 import socket
 import subprocess
 import sys
@@ -398,8 +399,10 @@ class Suivi(threading.Thread):
             pos += fin
             for l in brut[:fin].decode("utf-8", "replace").splitlines():
                 self.lignes.append(l)
-                dire(self.nom + "|", l[:400])
-                if l.startswith("console> "):
+                dire(self.nom + "|", l[:3000] if "BILAN" in l else l[:400])
+                if l == "console> !tuer":
+                    self.serveur.tuer_et_relancer(Path(self.fichier).with_name("serveur_pret.txt"))
+                elif l.startswith("console> "):
                     self.serveur.commande(l[9:].replace("@j", PSEUDO))
                 elif l.startswith("reseau> ") and self.relais:
                     self.relais.ping, self.relais.gigue = (int(x) for x in l.split()[1:3])
@@ -550,6 +553,39 @@ def jouer(a):
     class ServeurJeu(demarrage_essai.ServeurEssai):
         """Aussi dans le journal de la tâche : tout ce qui touche le joueur d'essai (tirs refusés, poses jugées, alertes)."""
         IMPORTANT = re.compile(demarrage_essai.ServeurEssai.IMPORTANT.pattern + "|" + PSEUDO + r"|\[armes\]|\[Spartan\]|\[CRac\]")
+
+        en_relance = False
+
+        def vivant(self):
+            return self.en_relance or super().vivant()
+
+        def tuer_et_relancer(self, temoin):
+            """Arrêt brutal (étape « reconnecter » avec « tuer ») : rien n'est enregistré de plus, comme une panne du Ptero ; puis le serveur repart."""
+            self.en_relance = True
+            tout = [self.proc.pid]
+            for pid in tout:                    # Mohist a pu se relancer lui-même après son installation : ses enfants aussi
+                for f in Path("/proc/%d/task" % pid).glob("*/children"):
+                    tout += [int(x) for x in f.read_text().split()]
+            dire("serveur tué net (%d programme(s))" % len(tout))
+            for pid in tout:
+                try:
+                    os.kill(pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+            self.proc.wait(60)
+            while not self.fini:
+                time.sleep(0.1)
+            (self.dossier / monde / "session.lock").unlink(missing_ok=True)
+            self.fini, n = False, self.nb()
+            self.demarrer()
+            if not self.attendre(demarrage_essai.DONE, n, a.attente * 60):
+                dire("ÉCHEC : le serveur n'a pas redémarré après l'arrêt brutal")
+            else:
+                for c in a.avant.split(";"):
+                    if c.strip():
+                        self.commande(c.strip())
+                temoin.write_text("prêt", encoding="utf-8")
+            self.en_relance = False
 
     def lancer(journal):
         s = ServeurJeu(["java"] + (banc_charge.PARENT_LEGER if relance else []) + ["-jar", jar[-1].name, "nogui"], d, rapport / journal, env)
