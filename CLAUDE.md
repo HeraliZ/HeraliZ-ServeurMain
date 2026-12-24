@@ -145,6 +145,8 @@ dans `saison/SaisonVue.bareme()` pour l'onglet Saison, annonces, loot, objet d'�
 - Armures (24/12) : réalistes, façon DayZ, jamais futuristes ni chevaliers ; près du corps, couleurs franches, le regard du joueur visible, une
   histoire par tenue (police, ranger, neige…). Montrer chaque pièce séparée, puis la tenue portée, à côté de celle d'aujourd'hui. Le Titan ne
   revient pas.
+  Style validé le 24/12 à 20 h sur Citadin et Ours (`maquettes/armures_24dec/planches/essai_deux_tenues.jpg`) : pixels à la taille de la peau, couleurs franches,
+  un signe reconnaissable par tenue, la rareté lue à la carrure ; les huit autres suivent ce modèle.
 - Skins d'armes (24/12) : propres comme dans CS ou Call of Duty, jamais de morceau en 3D autour de l'arme ou du sac. Une idée par skin,
   des zones calmes, canon, poignée et petites pièces en métal (`seconde()`). Méthode : `docs/SKINS_PROTEGES.md`, collection :
   `maquettes/skins_24dec`. Les skins de couteaux lui conviennent.
@@ -153,7 +155,7 @@ dans `saison/SaisonVue.bareme()` pour l'onglet Saison, annonces, loot, objet d'�
   cœurs et boîtes de conserve en pixels avec le chiffre au bout, barre d'objets façon Minecraft, carte M « vue du ciel » avec contour rouge des zones
   interdites à la construction, les deux bunkers jamais montrés sur la carte. Arbres : feuilles ajourées, vraies branches.
 - ClashWar (24/12, 19 h 30) : arènes et salle d'accueil « assez simples mais propres » : un plan compris en dix secondes, peu d'objets, trois ou quatre
-  matières par lieu, sols nets, lumière égale ; la 1v1 et la salle d'accueil sont validées en images. Jamais de sable ni de gravier au-dessus du vide.
+  matières par lieu, sols nets, lumière égale ; les quatre arènes et la salle d'accueil sont validées en images. Jamais de sable ni de gravier au-dessus du vide.
 - Outils en main : grands à l'écran, tenus à deux mains, sous le panneau de quête (`GestesOutils`, généré par
   `modules/recolte/outils/outils_v2/gestes.py`).
 

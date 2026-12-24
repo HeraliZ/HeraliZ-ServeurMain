@@ -82,12 +82,11 @@ public final class EcranBoutique extends Screen {
      * moins sur les recharges de la base et du /tpa (26/10 : 8 min sans grade).
      */
     private static final Map<String, String[][]> AVANTAGES = Map.of(
-            "rescape", new String[][]{{"coffre_vip", "3"}, {"kit", null}, {"tp", "30"}, {"casino", null}, {"zombies", null}},
-            "traqueur", new String[][]{{"coffre_vip", "6"}, {"kit", null}, {"nick", null}, {"tp", "60"}, {"casino", null}, {"zombies", null}},
-            "roi_de_la_zone", new String[][]{{"coffre_vip", "9"}, {"kit", null}, {"nick", null}, {"chat", null}, {"tp", "90"}, {"casino", null},
-                    {"zombies", null}});
+            "rescape", new String[][]{{"coffre_vip", "3"}, {"kit", null}, {"tp", "30"}, {"casino", null}},
+            "traqueur", new String[][]{{"coffre_vip", "6"}, {"kit", null}, {"nick", null}, {"tp", "60"}, {"casino", null}},
+            "roi_de_la_zone", new String[][]{{"coffre_vip", "9"}, {"kit", null}, {"nick", null}, {"chat", null}, {"tp", "90"}, {"casino", null}});
     private static final String[][] AVANTAGES_BETA = {{"vie", null}, {"cles", "10"}, {"sur_mesure", null}, {"coffre_vip", "9"}, {"kit", null},
-            {"nick", null}, {"chat", null}, {"tp", "90"}, {"casino", null}, {"zombies", null}};
+            {"nick", null}, {"chat", null}, {"tp", "90"}, {"casino", null}};
     /** Cartes « sur mesure » : nom, couleur. */
     private static final String[] SM = {"camo", "finisher", "emote"};
     private static final int[] SM_COULEUR = {0xB57BFF, 0xFF5A4E, 0x7FA8FF};
