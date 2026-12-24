@@ -3280,7 +3280,7 @@
    "capture": "marche_7_camion_militaire_abime"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j 110.50 -60.00 197.25 0 0"
+   "console": "execute in minecraft:overworld run tp @j 110.75 -60.00 197.25 0 0"
   },
   {
    "attendre": 60
@@ -3299,10 +3299,10 @@
     "key.forward",
     "key.jump"
    ],
-   "ticks": 25
+   "ticks": 14
   },
   {
-   "attendre": 33
+   "attendre": 22
   },
   {
    "position": "essai 8"

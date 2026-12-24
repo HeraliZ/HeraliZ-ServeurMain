@@ -1,14 +1,20 @@
 """Meubles et grands objets de la carte : sont-ils entiers, posés sur quelque chose, contre leur mur ou sous leur plafond ?
 
     python poses_meubles.py <carte.zip ou dossier qui contient region/> [--poses sorties/poses.json] [--json rapport.json] [--noms motif]
+    python poses_meubles.py --batiments [nom ...] [--garder butin.json | --comparer butin.json]
 
-Lit les vrais blocs écrits dans les régions (rien n'est modifié) et regarde chaque meuble de la série « meubles2 ». La forme vient du modèle lui-même :
+Le second construit, sans attendre la carte, chaque variante de bâtiment posée par villes/*.py et la juge de la même façon (positions dans le bâtiment, y = 0 : le plancher).
+--garder note ses conteneurs et ses portes ; --comparer dit lesquels ont bougé depuis : à encadrer toute retouche qui ne doit déplacer aucun butin.
+Le premier lit les vrais blocs écrits dans les régions (rien n'est modifié) et regarde chaque meuble de la série « meubles2 ». La forme vient du modèle lui-même :
   posé au sol    un sommet touche le bas de sa première case : il faut un bloc dessous (creux de plus de 2/8 = il flotte) ;
   au mur         il ne touche pas le sol mais touche le dos de sa dernière case : il faut un mur plein derrière ;
   au plafond     il ne touche que le haut : il faut un bloc dessus.
 Un objet de plusieurs cases dont une manque (un autre bloc l'a remplacée) est « coupé » : dans le jeu, il en manque un bout ou l'on passe au travers.
 meubles_bien_poses(cm, monde, poses) rend les lignes, comme les autres contrôles de controles.py."""
 import argparse
+import contextlib
+import importlib
+import io
 import json
 import os
 import re
@@ -83,6 +89,7 @@ def forme(depot, nom, taille):
     elif len(haut):
         r["plafond"] = set(zip(case(haut[:, 0] - 1e-6, l).tolist(), prof(haut).tolist()))
     r["bas"] = float(s[:, 1].min())
+    r["eau"] = r["bas"] < -0.2                                                      # il descend dans l'eau : il lui faut de l'eau dessous
     return r
 
 
@@ -244,6 +251,8 @@ def dessus(b):
     c = n.split(":")[1]
     if RIEN.search(n):
         return 0.0
+    if n.startswith("hors:"):                                                       # bâtiment jugé seul : on ne sait pas ce qu'il y a autour
+        return 1.0
     if "layers" in p:
         return min(1.0, int(p["layers"]) / 8)
     if c.endswith(("_slab", "_dalle")):
@@ -298,6 +307,11 @@ def controler(source, depot, motif=None, dire=print):
                     if c in T:
                         for w in np.flatnonzero(ix == q).tolist():
                             vus[cx * 16 + (w & 15), y * 16 + (w >> 8), cz * 16 + (w >> 4 & 15)] = (n, c, p.get("facing", "south"), int(p.get("case", 0)))
+    return (*juger(vus, R, T, F), F)
+
+
+def juger(vus, R, T, F):
+    """vus : {(x, y, z): (nom, prop, sens, case)} ; R(x, y, z) rend (nom, propriétés) ; T : tailles ; F : formes. Rend (défauts, nombre posé de chaque sorte)."""
     # objets : la case 0 de chacun ; un conteneur à fouiller tient dans un bloc principal et des parties invisibles
     objets = defaultdict(set)
     for (x, y, z), (n, c, f, k) in vus.items():
@@ -328,7 +342,7 @@ def controler(source, depot, motif=None, dire=print):
         for i, k in g["sol"]:
             a, _, d = cellule((i, 0, -k), f)
             s = R(x + a, y - 1, z + d)
-            pire.append((1 - dessus(s), s[0]))
+            pire.append(((0.0 if "water" in s[0] or s[1].get("waterlogged") == "true" or s[0].startswith("hors:") else 1.0) if g["eau"] else 1 - dessus(s), s[0]))
         if pire and max(pire)[0] > CREUX:
             m = [e for e in pire if e[0] > CREUX]
             defauts.append(("flotte", n, x, y, z, f, "%d appui(s) sur %d au-dessus du vide, creux de %.2f bloc (%s dessous)" % (len(m), len(pire), max(m)[0], Counter(e[1] for e in m).most_common(1)[0][0])))
@@ -342,7 +356,7 @@ def controler(source, depot, motif=None, dire=print):
                     v.append(s[0])
             if v:
                 defauts.append((faute, n, x, y, z, f, "%d case(s) sur %d devant %s" % (len(v), len(g[quoi]), Counter(v).most_common(1)[0][0])))
-    return defauts, compte, F
+    return defauts, compte
 
 
 def lieu(poses, x, y, z):
@@ -357,6 +371,92 @@ def lieu(poses, x, y, z):
         return "%s (%s)" % (m[1]["nom"], m[1].get("ville") or m[1].get("zone"))
     q = min((e for e in poses if (e.get("taille") or [0])[0]), key=lambda e: (e["x"] - x) ** 2 + (e["z"] - z) ** 2, default=None)
     return "dehors, vers %s (%s)" % (q["nom"], q.get("ville") or q.get("zone")) if q else "dehors"
+
+
+# ------------------------------------------------------------------ bâtiment par bâtiment, avant la fabrication de la carte
+def variantes_posees():
+    """{bâtiment : {(graine, options) : [(lieu, x, z, quarts), ...]}}, d'après les listes POSES de villes/*.py."""
+    out = {}
+    for f in sorted((ATELIER / "villes").glob("*.py")):
+        if f.name.startswith("_"):
+            continue
+        with contextlib.redirect_stdout(io.StringIO()):
+            L = getattr(importlib.import_module(f.stem), "POSES", [])
+        for q in L:
+            o = {k: v for k, v in (q[5] if len(q) > 5 and isinstance(q[5], dict) else {}).items() if k not in ("y", "route")}
+            out.setdefault(q[0], {}).setdefault((q[1], json.dumps(o, sort_keys=True)), []).append((f.stem, q[2], q[3], q[4]))
+    return out
+
+
+class Volumes:
+    """Un bâtiment construit, lu comme les régions : (nom, propriétés) du bloc en (x, y, z)."""
+
+    def __init__(self, v):
+        self.v = v
+        self.n = {i: decouper(B.NOMS[i]) for i in np.unique(v.a).tolist() if i > 1}
+
+    def __call__(self, x, y, z):
+        i = self.v.lire(x, y, z)
+        if i == 0 or not self.v.dedans(x, y, z):                                    # hors du bâtiment : le terrain, que l'on ne connaît pas ici
+            return ("minecraft:dirt" if y in (0, -1) else "hors:terrain", {})
+        return self.n.get(i, ("minecraft:air", {}))
+
+
+def decouper(n):
+    m = re.match(r"([^\[]+)(?:\[(.*)\])?$", n)
+    return m[1], dict(e.split("=") for e in m[2].split(",")) if m[2] else {}
+
+
+def juger_batiment(v, T, F):
+    R, vus = Volumes(v), {}
+    for i, (n, p) in R.n.items():
+        c = re.sub(r"^t[1-6]_", "", n.split(":")[1]) if n.startswith(("heraliz_decors:", "heraliz_loot:")) else ""
+        if c in T:
+            for y, z, x in np.argwhere(v.a == i).tolist():
+                vus[x, y - v.cave, z] = (n, c, p.get("facing", "south"), int(p.get("case", 0)))
+    return juger(vus, R, T, F)
+
+
+def butin(v):
+    """Conteneurs et portes d'un bâtiment construit."""
+    portes = [(x, y - v.cave, z, B.base(i)) for i in np.unique(v.a).tolist() if i > 1 and re.search("porte|door|clavier|keypad|lecteur", B.NOMS[i]) for y, z, x in np.argwhere(v.a == i).tolist()]
+    return {"conteneurs": sorted(map(list, v.loot)), "portes": sorted(map(list, portes))}
+
+
+def batiments(depot, noms=(), garder=None, comparer=None):
+    sys.path[:0] = [str(ATELIER / "batiments"), str(ATELIER / "villes")]
+    import registre
+    V = variantes_posees()
+    with contextlib.redirect_stdout(io.StringIO()):
+        registre.charger()
+    T = tailles(depot)
+    F = {c: forme(depot, c, t) for c, t in T.items()}
+    avant = json.loads(Path(comparer).read_text(encoding="utf-8")) if comparer else {}
+    total = change = n = 0
+    note = {}
+    for nom in noms or sorted(V):
+        for (g, o), ou in V.get(nom, {(0, "{}"): []}).items():
+            with contextlib.redirect_stdout(io.StringIO()):
+                v = registre.construire(nom, g, **json.loads(o))
+            v = v[0] if isinstance(v, tuple) else v
+            d, _ = juger_batiment(v, T, F)
+            n, total = n + 1, total + len(d)
+            cle = "%s|%d|%s" % (nom, g, o)
+            if d:
+                print("%s, graine %d %s : %s" % (nom, g, o if o != "{}" else "", " ; ".join("%s %d %d (%d quarts)" % q for q in ou[:4])))
+            for e in d:
+                print("    %-12s %-24s en %d %d %d, vers %s : %s" % (e[0], e[1].split(":")[1], *e[2:6], e[6]))
+            if garder or comparer:
+                note[cle] = b = json.loads(json.dumps(butin(v)))
+                a = avant.get(cle)
+                if a and a != b:
+                    change += 1
+                    for k in b:
+                        print("  %s : %s partis %s, venus %s" % (cle[:60], k, [q for q in a[k] if q not in b[k]][:4], [q for q in b[k] if q not in a[k]][:4]))
+    if garder:
+        Path(garder).write_text(json.dumps(note), encoding="utf-8")
+    print("%d variantes, %d défauts%s" % (n, total, ", %d au butin changé" % change if comparer else ""))
+    return total + change
 
 
 def depot_du_jeu():
@@ -390,7 +490,10 @@ def meubles_bien_poses(cm, monde, poses):
 
 def principal():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    a.add_argument("source")
+    a.add_argument("source", nargs="*", help="la carte ; avec --batiments, les noms voulus (tous si aucun)")
+    a.add_argument("--batiments", action="store_true")
+    a.add_argument("--garder")
+    a.add_argument("--comparer")
     a.add_argument("--depot", type=Path)
     a.add_argument("--poses")
     a.add_argument("--noms")
@@ -403,8 +506,12 @@ def principal():
             g = forme(o.depot, n, t)
             print("%-30s %-10s %s" % (n, "x".join(map(str, t)), {k: sorted(v) if isinstance(v, set) else round(v, 3) for k, v in g.items() if v} if g else None))
         return
-    d, c, _ = controler(o.source, o.depot, o.noms)
-    s = Path(o.source)
+    if o.batiments:
+        sys.exit(1 if batiments(o.depot, o.source, o.garder, o.comparer) else 0)
+    if len(o.source) != 1:
+        a.error("il faut la carte (un zip ou un dossier), ou --batiments")
+    s = Path(o.source[0])
+    d, c, _ = controler(s, o.depot, o.noms)
     dedans = [n for n in zipfile.ZipFile(s).namelist() if n.endswith("/poses.json")] if s.is_file() else []
     if o.poses or not dedans:
         p = Path(o.poses or ATELIER / "sorties/poses.json")
