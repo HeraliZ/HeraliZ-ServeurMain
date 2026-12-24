@@ -30,7 +30,7 @@ def dessiner():
     n2, n1, n6, d14, d15, n7 = ((v.porte(q) or [None])[0] for q in ("N2", "N1", "N6", "D14", "D15", "N7"))
     est, nord = n7 or (304, 393), d15 or (190, 264)
     # rive gauche : la Grand-Rue arrive de Valmont, franchit la rivière d'équerre par le vieux pont, longe la place et file vers Vertigny
-    v.rue("grand_rue", "avenue", [n2, (-14, 535), (14, 527), (42, 508), (64, 488), (84, 472), (94, 456), (95, 436), (95, 419), (101, 407), (114, 402), (132, 404), (152, 408), (172, 409), (198, 418), (228, 422), (256, 411), (280, 398), est], onde=(1.6, 90))
+    v.rue("grand_rue", "avenue", [n2, (-14, 535), (14, 527), (42, 508), (64, 488), (84, 472), (94, 456), (95, 436), (95, 419), (101, 407), (114, 402), (132, 404), (152, 408), (172, 409), (198, 418), (228, 422), (256, 411), (280, 398), est], R=17, onde=(1.0, 90))
     v.rue("route_lac", "rue", [n1, (20, 595), (44, 577), (58, 552), (58, 522), ("grand_rue", 64, 487)], R=26)
     v.rue("route_nord", "rue", [d14, (62, 312), (82, 334), (98, 356), (107, 380), ("grand_rue", 118, 402)], R=26)
     v.rue("pont_neuf", "avenue", [n6, (208, 632), (214, 604), (229, 578), (234, 552), (231, 526), (234, 502), (238, 474), (233, 448), ("grand_rue", 230, 420)])
@@ -89,7 +89,7 @@ def dessiner():
     J.teindre(v)
     v.parcelles()
     J.quai(v, "quai_droit", "d", 2, 128)
-    J.alignement(v, "quai_droit", "d", 30, 126, 1.6, 13, "hetre", (0, 1, 2))
+    J.alignement(v, "quai_droit", "d", 30, 126, 1.6, 13, "platane", (0, 1, 2))
     J.terrain_foot(v, 80, 594, 70, 44)
     v.des.canaux.append(dict(pts=[(119, 463), (112, 470), (111.5, 478), (111.5, 492), (115, 499), (124, 503), (138, 507), (152, 508), (167, 509)], demi=2.4, y=71, prof=2))
     J.objet(v, "passerelle", 121, 499, 4, 9, "z")

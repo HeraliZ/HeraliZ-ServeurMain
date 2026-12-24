@@ -27,7 +27,10 @@ PAYSAGE = (ICI / "paysage.py").exists()                               # icebergs
 # part de l'espace laissée aux arbres isolés dans chaque lieu (le reste : 0,02) ; Vertigny est envahie par la végétation
 LIEUX = {"vertigny": 0.30, "marbois": 0.10, "belcourt": 0.05, "aerodrome": 0.0, "arctique": 0.0, "silo": 0.03, "prison": 0.004, "base_sentinelle": 0.0, "gaz": 0.008, "radio": 0.05, "mirage": 0.004}
 MELANGE = {1: [("chene", .60), ("hetre", .32), ("bouleau", .08)], 2: [("bouleau", .84), ("chene", .16)], 3: [("pin", .80), ("sapin", .12), ("bouleau", .08)], 4: [("sapin", .86), ("pin", .10), ("mort", .04)],
-           5: [("chene", .30), ("hetre", .26), ("bouleau", .16), ("pin", .16), ("sapin", .12)], 6: [("mort", .60), ("brule", .40)], 7: [("palmier", 1.0)], 10: [("mort_desert", 1.0)], 8: [("sapin_neige", .92), ("mort", .08)],
+           5: [("chene", .30), ("hetre", .26), ("bouleau", .16), ("pin", .16), ("sapin", .12)], 6: [("mort", .60), ("brule", .40)], 7: [("palmier", 1.0)], 10: [("mort_desert", 1.0)],
+           # arbres isolés des villes et des hameaux, là où les équipes n'ont rien prévu : fruitiers et arbres de rue ; au sud des cyprès ; à Mirage des palmiers ; tordus au bord des falaises
+           11: [("pommier", .40), ("tilleul", .26), ("platane", .12), ("marronnier", .10), ("chene", .12)], 12: [("cypres", .42), ("platane", .22), ("tilleul", .14), ("pommier", .10), ("chene", .12)],
+           13: [("palmier", .72), ("cypres", .28)], 14: [("tordu", 1.0)], 8: [("sapin_neige", .92), ("mort", .08)],
            9: [("saule", .62), ("bouleau", .20), ("chene", .18)]}
 
 
@@ -52,19 +55,25 @@ def tirages(pas, g, n):
 
 # ------------------------------------------------------------------------------------------------ formes
 _F = None
-# mes familles -> espèces de batiments/_arbres3d.py (équipe des props) ; tant qu'une espèce manque, la famille garde ses arbres en blocs (arbres.py)
-MODELES = {"chene": "chene", "hetre": "hetre", "bouleau": "bouleau", "pin": "pin", "sapin": "epicea", "sapin_neige": "epicea_neige", "saule": "saule", "mort": "arbre_mort", "brule": "arbre_mort", "mort_desert": "arbre_mort",
-           "buisson_vert": "buisson", "buisson_clair": "buisson", "buisson_fleuri": "buisson", "buisson_sombre": "buisson", "buisson_bouleau": "buisson"}
+# mes familles -> espèces de batiments/_arbres3d.py (équipe des props), mélangées et rangées par hauteur : les petites en lisière et dans les trous, les grandes au cœur du bois.
+# Pas ici : jeune_bouleau et arbuste_penche (faits pour les bâtiments), geant (figuier de Vertigny, posé par son équipe).
+MODELES = {"chene": ("chene",), "hetre": ("hetre",), "bouleau": ("bouleau",), "pin": ("pin",), "sapin": ("epicea",), "sapin_neige": ("epicea_neige",), "saule": ("saule",), "palmier": ("palmier",),
+           "mort": ("arbre_mort",), "brule": ("arbre_mort",), "mort_desert": ("arbre_mort",), "pommier": ("pommier",), "tilleul": ("tilleul",), "platane": ("platane",), "marronnier": ("marronnier",), "cypres": ("cypres",),
+           "tordu": ("jeune_tordu",), "buisson_vert": ("buisson", "arbuste"), "buisson_clair": ("buisson", "arbuste"), "buisson_fleuri": ("buisson", "arbuste"), "buisson_sombre": ("buisson",), "buisson_bouleau": ("buisson", "arbuste")}
 
 
-# en attendant leur modèle : une espèce voisine déjà modelée (des arbres en blocs jureraient à côté) ; les arbres morts et brûlés gardent leurs troncs en blocs
-PROVISOIRE = {"hetre": "chene", "bouleau": "chene", "pin": "epicea", "saule": "chene", "sapin_neige": "epicea"}
+def _livre(nom):
+    """Ce modèle est-il déjà dans les ressources du mod ? Une espèce annoncée mais pas encore dans le dépôt n'est pas posée : le jeu ne la connaîtrait pas."""
+    for r in (ICI.parents[2] / "modules/monde/src/client/resources/assets/heraliz_decors/blockstates", Path("modules/monde/src/client/resources/assets/heraliz_decors/blockstates")):
+        if r.is_dir(): return (r / ("arbre_%s.json" % nom)).exists()
+    return True
 
 
 def _module(nom):
     """batiments/<nom>.py s'il existe et se charge, sinon None."""
     import importlib.util
     f = ICI.parent / "batiments" / (nom + ".py")
+    if str(f.parent) not in sys.path: sys.path.append(str(f.parent))        # _palmiers.py et _arbres3d.py s'importent l'un l'autre
     if not f.exists(): return None
     try:
         m = importlib.util.spec_from_file_location("ile_" + nom, f); q = importlib.util.module_from_spec(m); m.loader.exec_module(q); return q
@@ -79,27 +88,26 @@ def _tableau(l, tronc):
 
 def modeles():
     """Arbres modelés en 3D : {famille: [(rayon de couronne, faces, [tableau pour chaque quart de tour])]}, du plus petit au plus grand."""
-    o = {}; p = _module("_palmiers"); q = _module("_arbres3d")
-    if p is not None:
-        o["palmier"] = []
-        for r in p.TOUS.values():
-            l = p.blocs(**r); t = _tableau(l, {(a, b, c) for a, b, c, e in l if "stipe" in e}); o["palmier"].append((None, p.faces(r["hauteur"], r["couronne"]), [t]))
-        o["palmier"].sort(key=lambda t: t[2][0][:, 1].max())
-    if q is not None:
-        for nom, esp in MODELES.items():
-            if esp not in q.ESPECES or not q.FICHES.get(esp): esp = PROVISOIRE.get(nom)
-            if esp not in q.ESPECES or not q.FICHES.get(esp): continue
-            l = list(enumerate(q.FICHES[esp]))
-            if esp == "arbre_mort":                                       # trois familles : brûlés, blanchis du désert, les autres
-                sorte = lambda d: "brule" if d.get("brule") else "mort_desert" if d["nom"] in ("mort_6", "mort_10") else "mort"  # noqa: E731
-                l = [(k, d) for k, d in l if sorte(d) == nom]
+    o = {}; q = _module("_arbres3d")
+    if q is None: return o
+    for nom, especes in MODELES.items():
+        l = [(esp, k, d) for esp in especes for k, d in enumerate(q.FICHES.get(esp, ())) if _livre(d["nom"])]
+        if especes == ("arbre_mort",):                                    # trois familles : brûlés, blanchis du désert, les autres
+            sorte = lambda d: "brule" if d.get("brule") else "mort_desert" if d["nom"] in ("mort_6", "mort_10") else "mort"  # noqa: E731
+            l = [t for t in l if sorte(t[2]) == nom]
+        v = []
+        for esp, k, d in sorted(l, key=lambda t: t[2]["hauteur"]):
             try:
-                v = []
-                for k, d in sorted(l, key=lambda t: t[1]["hauteur"]):
-                    fa = d.get("faces", 0); v.append((float(d["couronne"]), int(fa[0] if isinstance(fa, (list, tuple)) else fa), [_tableau(q.blocs(esp, k, r), {_quart(*c, r) for c in d.get("tronc_blocs") or [(0, 0, 0)]}) for r in range(4)]))
-                o[nom] = v
+                fa = d.get("faces", 0); c = [tuple(b_) for b_ in d["cases"][:d["troncs"]]] if d.get("troncs") else d.get("tronc_blocs") or [(0, 0, 0)]
+                v.append((float(d["couronne"]), int(fa[0] if isinstance(fa, (list, tuple)) else fa), [_tableau(q.blocs(esp, k, r), {_quart(*b_, r) for b_ in c}) for r in range(4)]))
             except Exception as e:  # noqa: BLE001
-                print("[végétation] arbre 3D %s : %s : %s" % (esp, type(e).__name__, e))
+                print("[végétation] arbre 3D %s %d : %s : %s" % (esp, k, type(e).__name__, e))
+        if v: o[nom] = v
+    f = ICI.parent / "donnees/palmiers.json"
+    if "palmier" not in o and f.exists():                                 # en attendant les palmiers à couper : les 48 premiers palmiers, dont les blocs sont déjà dans le jeu
+        import json
+        _module("_palmiers")                                              # déclare les états de ces blocs
+        o["palmier"] = [(None, d["faces"], [_tableau([tuple(b_) for b_ in d["blocs"]], {tuple(b_[:3]) for b_ in d["blocs"] if "stipe" in b_[3]})]) for d in sorted(json.loads(f.read_text()), key=lambda d: d["hauteur"])]
     return o
 
 
@@ -189,16 +197,24 @@ def _candidats(T, F, C, passe):
     e = np.where(vert & (nf > 0.08) & (u4 < 1.6 * nf), 8, e)
     for q in PL.ZONES:
         w = lisse(q["r"] + 26, q["r"] - 16, np.hypot(x - O - q["x"], z - O - q["z"])); p = p * (1 - w) + (LIEUX.get(q["id"], 0.022) if passe == 0 else 0) * w * (vert | mo | des | ne)
-    for q in PL.HAMEAUX: w = lisse(q["r"] + 10, q["r"] * 0.55, np.hypot(x - O - q["x"], z - O - q["z"])); p = p * (1 - w) + (0.05 if passe == 0 else 0) * w * vert
+        if q["id"] in RUE and RUE_LA(F): e = np.where((w > 0.5) & (vert | (des & (RUE[q["id"]] == 13))), RUE[q["id"]], e)
+    for q in PL.HAMEAUX:
+        w = lisse(q["r"] + 10, q["r"] * 0.55, np.hypot(x - O - q["x"], z - O - q["z"])); p = p * (1 - w) + (0.05 if passe == 0 else 0) * w * vert
+        if RUE_LA(F): e = np.where((w > 0.5) & vert, 11, e)
+    if passe == 0 and "tordu" in F["modeles"]: k = vert & C["paroi"][z, x] & (u4 < 0.30); p = np.where(k, np.maximum(p, 0.30), p); e = np.where(k, 14, e)
     if passe: p = p * ((d > (0.30 if passe < 3 else 0.55)) | (ne & (p > (0.3 if passe < 3 else 0.5))))
     # taille : grands arbres au cœur des bois, petits en lisière ; quelques vieux chênes isolés
     ta = 0.12 + 0.50 * lisse(0.15, 0.95, d) + 0.66 * (u2 - 0.35); ta = np.where(d < 0.10, 0.10 + 0.85 * u2 ** 0.8, ta); ta = np.clip(ta - 0.35 * lisse(26, 52, alt), 0, 0.999) * TAILLES[passe]
     fm = _choisir(e.ravel(), u3.ravel(), ta.ravel(), F).reshape(M, M); ray, bas = F["ray"][fm], F["bas"][fm]
     ok = (fm >= 0) & (u1 < p) & (eau[z, x] < -90) & (oc[z, x] == 0) & (C["g"][z, x] < 0.95) & (h[z, x] >= 62) & (de > 2.5) & (C["dbat"][z, x] > ray * 0.92 + 0.5) & (C["dvoie"][z, x] > np.maximum(2.6, bas + 1.2)) & ~np.isin(m, NU)
     ok &= (x > 24) & (z > 24) & (x < N - 24) & (z < N - 24)
-    r = 1.5 * F["ray"][fm[ok]]                                          # écart entre deux troncs : 0,75 fois la somme des rayons de couronne (les cimes se lisent)
+    r = 1.5 * np.where(np.isin(fm[ok], F["idx"].get("palmier", [-9])), np.minimum(F["ray"][fm[ok]], 3.9), F["ray"][fm[ok]])                                          # écart entre deux troncs : 0,75 fois la somme des rayons de couronne (les cimes se lisent)
     if passe == 0: r = r * (1 + 0.45 * (1 - lisse(0.05, 0.45, d[ok])))
     return x[ok], z[ok], fm[ok], r.astype(np.float64), len(TAILLES) - passe + 0.55 * ta[ok] + 0.45 * u4[ok], tirages(4, s + 7, M)[ok]
+
+
+RUE = {"clairval": 11, "valmont": 11, "port": 11, "tcherno": 12, "mirage": 13}      # essences des arbres isolés dans ces villes, dès que ces modèles sont livrés
+def RUE_LA(F): return "tilleul" in F["modeles"]  # noqa: E302
 
 
 TAILLES = (1.0, 0.62, 0.26, 0.16, 0.12, 0.10)                         # taille des arbres de chaque passage
@@ -215,7 +231,7 @@ def disposer(T):
     dvoie = nd.distance_transform_edt((oc < 1) | (oc > 7)).astype(f32) if ((oc > 0) & (oc < 8)).any() else np.full((N, N), 999, f32)
     deau = nd.distance_transform_edt(sec).astype(f32)
     ch = lambda l, gr, o=3: BR.champ(1024, 4.0, l, gr, o)  # noqa: E731
-    C = dict(g=g, dbat=dbat, dvoie=dvoie, deau=deau, bos=ch(95.0, 301), saules=ch(60.0, 302), palmes=ch(70.0, 303), morts=ch(110.0, 304), bois_neige=ch(150.0, 305, 4), bouleaux=ch(240.0, 306), plage=ch(80.0, 307),
+    C = dict(paroi=nd.maximum_filter(g, 9) > 3.0, g=g, dbat=dbat, dvoie=dvoie, deau=deau, bos=ch(95.0, 301), saules=ch(60.0, 302), palmes=ch(70.0, 303), morts=ch(110.0, 304), bois_neige=ch(150.0, 305, 4), bouleaux=ch(240.0, 306), plage=ch(80.0, 307),
              chaud=nd.gaussian_filter((T["bio"][2::4, 2::4] == 8).astype(f32), 26), neige=nd.gaussian_filter((mat[2::4, 2::4] == MA.NEIGE).astype(f32), 3.5))
     X, Z, FM, r, pri, tir = (np.concatenate(q) for q in zip(*(_candidats(T, F, C, k) for k in range(len(TAILLES)))))
     gar = _glouton(np.argsort(-pri, kind="stable"), X, Z, r, np.full((256, 256), -1, np.int64), np.full(len(X), -1, np.int64), 256).astype(bool); k = int(gar.sum())
@@ -412,7 +428,7 @@ def _herbes(x0, z0, L, D, h, n8, eau, oc, mat, bio, foret, pris, touffe, fleur, 
 _IDS = None
 
 
-def _LIT(): return np.array([B.ID("d:litiere")] + [B.ID("d:couche_litiere[niveau=%d]" % k) for k in range(1, 8)], np.int64)
+def _LIT(): return np.array([B.ID("d:couche_litiere[niveau=8]")] + [B.ID("d:couche_litiere[niveau=%d]" % k) for k in range(1, 8)], np.int64)
 
 
 def _touffes():

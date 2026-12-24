@@ -378,9 +378,8 @@ def angle_quincaillerie(v, alea, o):
                     v.pose(X, k, Z, P["mur"])
     for (x, z, f) in ((3, 17, "south"), (8, 17, "south"), (17, 3, "east"), (17, 9, "east")):
         lucarne_simple(b, x, z, ya, f)
-    for X, Z in ((1, 4), (1, 5), (4, 1), (5, 1)):                    # souches de cheminée sur les murs mitoyens
-        for k in range(ya + 6, ya + 15):
-            v.pose(X, k, Z, "bricks" if k < ya + 14 else P["cadre"])
+    b.souche(0, 4, "z")                                              # souches de cheminée sur les murs mitoyens
+    b.souche(4, 0, "x")
     niv = [0] + [5 + 4 * i for i in range(et + 1)]
     for i in range(len(niv) - 1):
         H = niv[i + 1] - niv[i]

@@ -28,11 +28,11 @@ def pile(V,T,P,t,h):
     return True
 def massif(V,T,v,P,t,h,sens):
     """Culée : gros bloc carré où finit le remblai ; sens : +1 si le pont part dans le sens de t."""
-    ax,ob=_axe(t); r=5 if ob else 4; X,Z=int(math.floor(P[0])),int(math.floor(P[1])); u=np.array(t)*sens; plate=int(math.floor(h-.62)); bas=int(math.floor(h-LONGRINE-1e-6))
+    ax,ob=_axe(t); r=4; u=np.array(t)*sens; M=P-u*((r*1.3-1.2) if ob else r-1.6); X,Z=int(math.floor(M[0])),int(math.floor(M[1]));      # le massif est rentré dans le remblai, sa face avant tout près du bout du pont plate=int(math.floor(h-.62)); bas=int(math.floor(h-LONGRINE-1e-6))
     for i in range(-r,r+1):
         for j in range(-r,r+1):
             x,z=X+i,Z+j; p=np.array([x+.5,z+.5])-P; s=float(p@u); lat=abs(float(p[0]*-u[1]+p[1]*u[0])); k,l=_case(T,x,z)
-            if s<-1.2 and lat<=4.6: continue                               # le remblai est déjà là
+            if s<-1.2 and lat<=4.6 or s<-3.5: continue                     # le remblai est déjà là
             g=int(T['h'][k,l])+1; y=bas if lat<3.2 else plate
             for q in range(min(g,y)-3,y): V.pose(x,q,z,C)
             if lat>=3.2 and max(abs(i),abs(j))==r: V.pose(x,y,z,DA)

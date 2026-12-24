@@ -3,6 +3,7 @@ import math
 
 from registre import batiment
 from _maritime import AIR, VEC, OPP, Repere, anneau, canot, cheminee, colimacon, fenetre, garde_ronde, gros_oeuvre, lucarne, rond, vers_centre
+from _lumiere import eclairer as completer
 from _maritime_meubles import echanger, eclairer, fouiller, ranger
 
 BLANC, USE, ROUGE, PIERRE = "d:enduit_blanc", "d:enduit_blanc_use", "purple_concrete", "stone_bricks"
@@ -153,6 +154,7 @@ def phare(v, alea, o):
     fouiller(v, {"bureau_travail": "t3"})
     ranger(v, (cx - 4, 31, cz - 4, cx + 4, cz + 4), ["t3_classeur_ouvert"])
     eclairer(v, (cx - 5, 1, cz - 5, cx + 5, 36, cz + 5), "d:lampe_urgence", 6, 10)
+    completer(v, mini=6)
 
 
 @batiment("maison_gardien", "maritime", (31, 18, 27), niveau=1, zones=("phare",), cave=3, unique=True, variantes=1,
@@ -276,6 +278,7 @@ def maison_gardien(v, alea, o):
                  "t1_poubelle_metal": None, "t2_valises_anciennes": None, "t2_etabli": "t2_etabli_outils", "t1_etagere_garage": None})
     ranger(v, (2, 1, 8, 7, 12), ["t2_etagere_atelier_penchee"])
     fouiller(v, {"refrigerateur_ouvert": "nourriture2", "cuisine_meuble_haut": ("nourriture1", 1), "bibliotheque": "t2", "table_chevet": "t2", "bureau_chambre": "t2", "niche_chien": "t2"})
+    completer(v, mini=6)
     v.entree(16, 26, "south"); v.entree(17, Z0 - 1, "north", principale=False)
     v.boite(16, 0, Z0 - 2, 18, 0, Z0 - 1, "stone_bricks")
 

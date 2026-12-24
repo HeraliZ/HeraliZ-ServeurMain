@@ -579,8 +579,9 @@ def escalier_gare(v, alea, o):
         v.meuble(x, sols[z][0] + 1, z, "banc_parc", f)
     y = sols[20][0]                                                      # sapin du palier du milieu, dans son carré de pierre
     v.boite(6, y + 1, 19, 8, y + 1, 21, "stone_brick_slab"); v.pose(7, y, 20, "coarse_dirt"); v.pose(7, y + 1, 20, "air")
-    modele(v, 7, y + 1, 20, "epicea", 3, 0)
+    modele(v, 7, y + 1, 20, "epicea_neige", 3, 0)
     for x, z, n, f in ((4, 12, "t2_valises_anciennes", "south"), (10, 22, "t1_valise_ouverte", "west"), (9, 32, "t1_poussette", "north"), (4, 29, "t2_sac_randonnee", "east"), (11, 38 - 4, "t3_sac_police", "west"), (3, 22, "t1_tas_vetements", "south")):
         v.conteneur(x, sols[z][0] + 1, z, n, f)
     v.entree(7, 0, "north", 1); v.entree(7, 39, "south", 15, False)
+    v.notes["sans_neige"] = [(4, 0, 10, 39)]                             # le milieu est dégagé, la neige est poussée sur les côtés
     v.notes["sol"] = "enterre"

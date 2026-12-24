@@ -120,13 +120,9 @@ def balises(v, t, xa, xb, zc, large, pas=20):
 
 
 def manche_a_air(v, x, y, z, vers="east"):
-    """Manche à air : mât de 7, manche orange et blanche de 4 blocs, immobile."""
+    """Manche à air sur son massif de béton : le vrai modèle du mod (mât de 5 blocs), comme à la plateforme et dans l'Arctique."""
     v.pose(x, y, z, "d:beton_banche")
-    v.boite(x, y + 1, z, x, y + 6, z, "u:lampadaire_mat")
-    dx, dz = VEC[vers]
-    for k in range(1, 5):
-        v.pose(x + dx * k, y + 6, z + dz * k, "d:panneau_polaire_orange" if k % 2 else "d:panneau_polaire_blanc")
-    v.pose(x, y + 7, z, "lightning_rod[facing=up]")
+    v.pose(x, y + 1, z, "u:manche_a_air[facing=%s]" % vers)
 
 
 def cloture(v, pts, y=1, trous=(), haut=1, e="d:grillage_haut"):

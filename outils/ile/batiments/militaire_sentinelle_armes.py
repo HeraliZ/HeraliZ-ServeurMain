@@ -233,18 +233,16 @@ def sentinelle_stand_tir(v, alea, o):
             if h > 0:
                 v.boite(x, 0, z, x, h, z, sable)
     v.usure(0, 0, 0, 27, 6, 47, sable, "d:sable_dune", 0.14)
-    # cibles : panneaux de bois peints
+    # cibles à silhouette sur piquet ; la quatrième est tombée, il reste son pied
     for i in range(5):
         x = 6 + 4 * i
         for z, k in ((12, 0), (31, 1)):
             if k and i % 2:
                 continue
-            v.boite(x, 1, z, x, 1, z, "spruce_fence")
-            v.pose(x, 2, z, B1)
-            v.pose(x, 3, z, B1)
-            v.pose(x, 2, z + 1, "d:tag_mur[motif=cible,facing=south]")
             if i == 3:
-                v.pose(x, 3, z, AIR)
+                v.pose(x, 1, z, "spruce_fence")
+            else:
+                coin(v, x, 1, z, "cible_tir", "south")
         if i in (1, 4):
             sacs(v, [(x - 1, 22), (x, 22), (x + 1, 22)], 1, 1)
     # pas de tir : dalle, tables de tir, cloisons basses, toit de tôle sur poteaux

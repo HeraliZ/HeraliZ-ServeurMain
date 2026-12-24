@@ -927,7 +927,10 @@ def radio_centrale(v, alea, o):
     if p in (None, 2):
         eclairer(v, boite=(DX0, -8, DZ0, DX1, 30, DZ1), maxi=90)
     if p in (None, 3):                                                # réacteur : lampes de secours seulement, on se repère
-        eclairer(v, "d:lampe_urgence", 5, boite=(0, -8, 0, 79, 60, DZ0 - 1), haute=None, maxi=70)
+        eclairer(v, "d:lampe_urgence", 6, boite=(RX0, -8, RZ0, RX1, PLAT - 1, RZ1), maxi=60)
+        eclairer(v, "d:lampe_urgence", 5, boite=(0, -8, 0, 79, 60, DZ0 - 1), haute=None, maxi=60)
+    if p in (None, 4):
+        eclairer(v, "d:lampe_urgence", 6, boite=(0, 0, 24, 18, 12, 48), haute="d:lampe_suspendue[taille=moyen]", maxi=16)
     if p is None:
         butin(v, (4, 6), 68, garder=("t6_poste_securite", "t6_boite_noire"))
         moins_t6(v, 9)

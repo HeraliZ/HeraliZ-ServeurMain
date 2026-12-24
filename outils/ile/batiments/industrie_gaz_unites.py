@@ -307,6 +307,7 @@ def gaz_cuve_moyenne(v, alea, o):
     franchir(v, 4, 1, "south")
     v.entree(13, 27)
     v.entree(4, 0, "north", principale=False) if False else None
+    eclairer(v, "d:lampe_urgence", haute="d:lampe_urgence")
 
 
 @batiment("gaz_cuve_eventree", "industrie", (39, 20, 38), niveau=4, zones=("gaz",), cave=3, unique=True, note="grande cuve éventrée par l'explosion, toit flottant effondré dedans, lances des pompiers restées là")

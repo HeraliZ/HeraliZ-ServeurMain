@@ -69,19 +69,12 @@ def aero_hangar_arche(v, alea, o):
     panneau(cx + 14, z1 + 1)
     panneau(cx + 10, z1 + 2)
     panneau(cx + 6, z1 + 3)
-    # chasseur accidenté ramené au hangar, nez vers la sortie : couché dans son cadre jaune, plates-formes de travail de chaque côté
+    # chasseur accidenté ramené au hangar, nez vers la sortie : couché dans son cadre jaune, un escabeau roulant de chaque côté
     poser_grand(v, cx - 4, 1, 17, "avion_chasse_abime", "south")
     v.boite(cx - 8, 0, 14, cx + 8, 0, 33, "d:marquage_jaune")
     v.boite(cx - 7, 0, 15, cx + 7, 0, 32, BETON_P)
-    for x0, e, f in ((cx - 7, "west", "south"), (cx + 6, "east", "north")):
-        z = 20 if f == "south" else 23
-        v.boite(x0, 2, z, x0 + 1, 2, z + 3, "d:tole_larmee_dalle[type=top]")
-        for zz in (z, z + 3):
-            v.pose(x0 if e == "west" else x0 + 1, 1, zz, "d:tole_larmee_mur")
-        rail(v, x0 if e == "west" else x0 + 1, z, x0 if e == "west" else x0 + 1, z + 3, 3, e)
-        dz = 1 if f == "south" else -1
-        for i in range(2):
-            v.boite(x0, 2 - i, (z + 4 + i) if dz > 0 else (z - 1 - i), x0 + 1, 2 - i, (z + 4 + i) if dz > 0 else (z - 1 - i), "d:tole_larmee_escalier[facing=%s]" % ("north" if dz > 0 else "south"))
+    coin(v, cx - 7, 1, 20, "escabeau_piste", "south")
+    coin(v, cx + 6, 1, 22, "escabeau_piste", "north")
     # marquages au sol
     for z in range(8, z1 + 4):
         v.pose(cx, 0, z, "d:marquage_jaune")
@@ -142,7 +135,7 @@ def aero_hangar_arche(v, alea, o):
 
 
 VUES["aero_hangar_charpente"] = [("Nef", 29, 3.6, 37.0, 180, 0), ("Soute blindée", 38.5, 2.62, 22.5, 195, 2), ("Dans la soute", 44.6, 2.62, 11.6, 130, 8), ("Rayonnages", 27.5, 2.62, 19.5, 130, 0),
-                                 ("Dessus de la soute", 45.5, 10.62, 5.5, 50, 16), ("Vestiaires", 3.6, 2.62, 28.4, 205, 8), ("Bureau du chef d'équipe", 3.6, 2.62, 20.4, 215, 8), ("Repos", 9.4, 2.62, 30.5, 55, 8)]
+                                 ("Dessus de la soute", 45.5, 10.62, 5.5, 50, 16), ("Vestiaires", 9.3, 2.62, 26.4, 62, 8), ("Bureau du chef d'équipe", 9.3, 2.62, 19.3, 118, 8), ("Repos", 9.4, 2.62, 30.5, 55, 8)]
 
 
 @batiment("aero_hangar_charpente", "militaire", (52, 25, 46), niveau=5, zones=("aerodrome",), cave=3, unique=True,
@@ -291,11 +284,11 @@ def aero_hangar_charpente(v, alea, o):
     # ------------------------------------------------------------ annexe ouest
     a = ["#########", "#G,A,.H.#", "=.......#", "=E.T,...#", "=.......#", "#..K,...>", "#c..p,..#", "#+++++++#",
          "=B,.C.D.#", "=..n....#", "=.......>", "#R......#", "#Q..S,.F#", "#+++++++#",
-         "#d..+L.t#", "#d..+l.t#", "#d..o...#", "#++++o+++", "=V......>", "=V.b....#", "#V.,...W#", "#+++++++#",
+         "#d..+L.t#", "#d..+l.t#", "#d..o...#", "#++++o+++", "=V......>", "=V.b....#", "#V.bP..W#", "#+++++++#",
          "#fkq...j#", "=......J#", "=.x,....>", "#.i.i..M#", "#########"]
     leg = {"G": "t3_etagere_atelier s", "A": "etagere_atelier s", "H": "t4_caisse_genie s", "E": "etagere_garage e", "T": "etabli_outils s", "K": "t4_armoire_fusils_ouverte s", "c": "t2_bac_rangement e", "p": "t2_etabli_outils n",
            "B": "t4_bureau_travail s", "n": "chaise_bureau n", "C": "classeur_metal s", "D": "t4_classeur_ouvert s", "R": "t4_porte_cartes e", "Q": "bibliotheque e", "S": "canape_use n",
-           "F": "fontaine_eau n", "d": "douche e", "L": "lavabo_colonne s; miroir_mural s 2", "l": "lavabo_colonne s", "t": "toilettes w", "V": "casier_militaire e", "b": "table_basse e", "W": "t4_casier_militaire_ouvert w",
+           "F": "fontaine_eau n", "d": "douche e", "L": "lavabo_colonne s; miroir_mural s 2", "l": "lavabo_colonne s", "t": "toilettes w", "V": "casier_militaire e", "b": "d:banc_parc w", "P": "portant_vetements n", "W": "t4_casier_militaire_ouvert w",
            "f": "nourriture3_refrigerateur s", "k": "cuisine_meuble_bas s; cuisine_meuble_haut s 2", "q": "cuisine_evier s", "j": "cuisine_meuble_casse s", "J": "d:radiateur_mural w", "M": "plante_morte w", "x": "table_cuisine s", "i": "chaise_bois n"}
     etage(v, 0, 4, a, leg, 2, 8, mur=Q, cloison=CREPI, sol="light_gray_concrete", vitre=VITRE_G, plafond=P, porte="b:door_office", lum=0.6,
           sols=[(3, 22, 9, 24, "white_wool"), (3, 16, 9, 20, "d:sol_prison"), (3, 30, 9, 33, "spruce_planks")])

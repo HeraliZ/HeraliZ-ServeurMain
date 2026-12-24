@@ -191,7 +191,7 @@ def grue_quai(v, alea, o):
         v.pose(6, y, 31, "chain")
     v.pose(6, 16, 31, "d:crochet_grue")
     v.boite(5, 12, 30, 7, 14, 32, "orange_wool"); v.pose(6, 15, 31, "chain")
-    v.pose(6, 27, 3, FER); v.pose(6, 28, 3, "d:lampe_rouge_fixe")
+    v.pose(6, 27, 3, FER); v.pose(6, 28, 3, "d:lampe_mineur[facing=south,pose=sol]")
     # contrepoids
     v.boite(4, 13, 0, 8, 15, 0, "d:beton_banche")
     # dedans

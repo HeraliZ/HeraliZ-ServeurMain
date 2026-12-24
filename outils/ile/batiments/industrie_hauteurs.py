@@ -292,6 +292,7 @@ def chateau_eau_acier(v, alea, o):
     v.conteneur(c + 3, 1, c + 5, "t2_caisse_outils", "south"), v.pose(c - 1, 1, c + 1, "u:vanne[facing=south]")
     v.entree(c, 16)
     machines(v, 0, 2, 0, v.l - 1, v.h - 1, v.p - 1)
+    eclairer(v, "d:lampe_urgence", haute="d:lampe_urgence")
 
 
 # ------------------------------------------------------------------------------------------------ relais radio

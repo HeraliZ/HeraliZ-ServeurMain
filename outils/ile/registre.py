@@ -13,14 +13,15 @@ from volume import Volume  # noqa: E402
 TOUS = {}
 
 
-def batiment(nom, genre, taille, niveau=1, zones=(), note="", cave=0, variantes=3, unique=False):
+def batiment(nom, genre, taille, niveau=1, zones=(), note="", cave=0, variantes=3, unique=False, garnir=True):
     """genre : maison, ferme, chalet, immeuble, commerce, public, industrie, militaire, desert, arctique, maritime, gare, bunker, ruine, petit.
     taille : (largeur est-ouest, hauteur, profondeur nord-sud) du volume, façade principale au sud. niveau : 1 à 6 (danger et butin).
     zones : ou l'utiliser (ids du plan) ; unique : un seul exemplaire sur la carte.
+    garnir=False : ses pièces vides restent vides (sinon batiments/_garnir.py les meuble à la fin de la construction).
     La fonction décorée reçoit (v, alea, o) : v volume vide de cette taille, alea générateur aléatoire de la variante, o options (dict)."""
     def poser(f):
         TOUS[nom] = {"f": f, "nom": nom, "genre": genre, "taille": tuple(taille), "niveau": niveau, "zones": tuple(zones), "note": note, "cave": cave,
-                     "variantes": variantes, "unique": unique, "fichier": getattr(f, "__module__", "")}
+                     "variantes": variantes, "unique": unique, "garnir": garnir, "fichier": getattr(f, "__module__", "")}
         return f
     return poser
 
@@ -45,10 +46,27 @@ def charger(fichiers=None):
     return TOUS
 
 
-def construire(nom, graine=0, **o):
-    """Volume prêt à poser."""
+_EN_COURS = []
+
+
+# lumière voulue dans une pièce (0 à 15, jour compris) selon le genre du bâtiment ; 7 pour les autres (maisons, commerces, bureaux, gares)
+CLARTE = {"militaire": 6, "industrie": 6, "maritime": 6, "desert": 6, "ferme": 6, "petit": 6, "ruine": 5, "abri": 5, "bunker": 5, "ouvrage": 5, "souterrain": 5}
+
+
+def construire(nom, graine=0, garnir=True, eclairer=True, **o):
+    """Volume prêt à poser. À la fin, ses pièces pauvres sont garnies une seule fois (batiments/_garnir.py) ; garnir=False : non."""
     b = TOUS[nom]
     v = Volume(*b["taille"], cave=b["cave"], nom=nom, graine=graine)
-    b["f"](v, v.alea, o)
+    _EN_COURS.append(nom)
+    try:
+        b["f"](v, v.alea, o)
+    finally:
+        _EN_COURS.pop()
+    if garnir and b.get("garnir", True) and not _EN_COURS:               # un bâtiment fait d'autres bâtiments : une seule passe, sur le tout
+        import _garnir
+        _garnir.garnir(v, nom, b["genre"], b["niveau"])
     v.raccords()
+    if eclairer and not _EN_COURS:                                       # une lampe là où l'on n'y verrait rien (batiments/_lumiere.py) ; v.notes["sombre"] : non
+        import _lumiere
+        _lumiere.eclairer(v, mini=CLARTE.get(b["genre"], 7))
     return v

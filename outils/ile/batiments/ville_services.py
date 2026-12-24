@@ -65,10 +65,7 @@ def station_service(v, alea, o):
     v.conteneur(ox + 11, 1, oz + 22, "vehicules_voiture_civile_1_verte", "north")
     v.conteneur(ox + 24, 1, oz + 21, "vehicules_pick_up", "south") if v.libre(ox + 24, 1, oz + 21) else None
     # totem des prix
-    v.boite(ox + 31, 1, oz + 29, ox + 32, 9, oz + 29, "smooth_stone")
-    v.boite(ox + 29, 7, oz + 29, ox + 34, 11, oz + 29, teinte)
-    v.boite(ox + 30, 8, oz + 29, ox + 33, 8, oz + 29, "snow_block")
-    v.boite(ox + 30, 10, oz + 29, ox + 33, 10, oz + 29, "snow_block")
+    v.meuble(ox + 29, 1, oz + 29, "totem_station", "south")
     # tunnel de lavage
     X0, X1, Z0, Z1 = ox + 26, ox + 33, oz, oz + 11
     v.boite(X0, 0, Z0 - 2, X1, 0, oz + 13, "smooth_stone")

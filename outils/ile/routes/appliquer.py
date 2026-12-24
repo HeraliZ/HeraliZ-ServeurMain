@@ -57,7 +57,7 @@ def peindre(v,bio):
     m=c&~asph; o[m]=code[m]
     TE,NE=MATIERES_ROUTE.index('terre'),MATIERES_ROUTE.index('neige')
     pis=c&(ma==MATIERES_ROUTE.index('sable')); o[pis&(np.abs(ad-1.45)<.55)]=MR.PISTE_ORNIERE
-    nei=c&(ma==NE); u=v.orniere[k,i]&nei; o[u&(n2>.70)]=MR.ASPHALTE_USE                        # de la neige partout ; au fond des ornières, un peu de goudron qui ressort par plaques
+    nei=c&(ma==NE); u=v.orniere[k,i]&nei; w=(np.abs(ad-1.45)<.38)&(hachage(ab//2.5,ab//11+7*(d>0),19)<.8)&(hachage(ab//11,q*2+(d>0),23)<.24); o[u&w]=MR.ASPHALTE_USE      # de la neige partout ; au fond des ornières, un filet de goudron qui ressort, une case de large, dans le sens de la route
     # un chemin de terre qui débouche sur une route : les premiers mètres sont goudronnés, puis le goudron s'effrite
     for a,ka,j,qj,p in v.carrefours:
         A,R=v.routes[a],v.routes[j]
@@ -132,7 +132,7 @@ def poser(T,v,general=None):
         for u in r.ouvrages:
             c=r.axe.P[u['m']]; a,b=int(c[1]-v.z0),int(c[0]-v.x0); m=(u['p1']-u['p0'])*.25+60
             if not(-m<a<H+m and -m<b<W+m): continue
-            if u['axe']: OU.batir(V,v,T,r,u,OU.choisir(v,r,u,'desert' if int(T['bio'][min(4095,max(0,int(c[1])+DEMI)),min(4095,max(0,int(c[0])+DEMI))])==8 else ''))
+            if u['axe']: OU.batir(V,v,T,r,u,OU.choisir(v,r,u,OU.pays(T,c)))
             else:                                                         # traversée restée en biais (petit chemin sans place) : passerelle qui suit le tracé
                 t=PO.pont(V,v,r,u['p0'],u['p1'],'bois' if r.genre in('chemin','sentier','neige') else 'beton')
                 if len(t.k): o=h[t.k,t.i]>=t.yb-2; a,b=t.k[o],t.i[o]; h[a,b]=t.yb[o]-3; n[a,b]=0; w=eau[a,b]; w[w<=h[a,b]]=-99; eau[a,b]=w; occ[t.k,t.i]=5

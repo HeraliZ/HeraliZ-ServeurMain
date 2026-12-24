@@ -4,6 +4,7 @@ chalutier, remorqueur, vedette des garde-côtes, voilier."""
 
 from registre import batiment
 from _maritime import AIR, Brouillon, Coque, Repere, cloison, gabarit, pont, mouiller
+from _lumiere import eclairer as completer
 from _maritime_meubles import echanger, fouiller
 
 BLANC, HUBLOT, VITRE, TOLE, FER = "d:panneau_polaire_blanc", "d:hublot", "d:verriere", "d:tole_larmee", "d:tole_larmee_mur"
@@ -155,6 +156,7 @@ def remorqueur(v, alea, o):
     v.notes["sol"] = "eau"
     mouiller(v, 0)
     echanger(v, {"t2_servante": "t2_etagere_atelier_penchee", "t1_vestiaire": "t2_casiers_ecole_ouverts", "t1_mini_frigo": "nourriture2_refrigerateur_ouvert"})
+    completer(v, mini=6)
     v.entree(7 + dx, 2 + dz, "south", y=5 + dy)
 
 

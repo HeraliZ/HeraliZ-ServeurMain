@@ -331,12 +331,13 @@ def prairie_ciel(v, R, ys, part):
         for z in range(R[1] + 1, R[3]):
             for x in range(R[0] + 1, R[2]):
                 if m[z - R[1], x - R[0]] and g_de(v, x, y, z) == "plein" and v.lire(x, y + 1, z) == 1 and all(v.lire(x, k, z) < 2 for k in range(y + 1, min(v.h, y + 12))):
-                    v.pose(x, y, z, "grass_block" if a.random() < 0.5 else "moss_block")
                     r = a.random()
-                    if r < 0.03:
-                        v.pose(x, y + 1, z, "azalea")
-                    elif r < 0.5:
-                        v.pose(x, y + 1, z, ("grass", "fern", "grass")[int(a.integers(3))])
+                    if r < 0.02:
+                        v.pose(x, y, z, "rooted_dirt"); v.pose(x, y + 1, z, "azalea")
+                    elif r < 0.45:
+                        v.pose(x, y + 1, z, "d:couche_touffe[niveau=1,sol=%s,plante=%s]" % ("herbe" if r < 0.35 else "litiere", "herbe" if a.random() < 0.6 else "fougere"))
+                    else:
+                        v.pose(x, y + 1, z, "moss_carpet" if r < 0.65 else "d:couche_%s[niveau=1]" % ("herbe" if r < 0.88 else "litiere"))
 
 
 # ------------------------------------------------------------------------------------------------ immeuble éventré par un arbre

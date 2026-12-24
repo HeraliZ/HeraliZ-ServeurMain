@@ -4,6 +4,7 @@ import re
 
 from registre import batiment
 from _maritime import AIR, abimer, Brouillon, Coque, Repere, canot, combles, fenetre, gabarit, gros_oeuvre
+from _lumiere import eclairer as completer
 from _maritime_meubles import echanger, eclairer, fouiller, ranger
 
 G = "stone_bricks"
@@ -183,6 +184,7 @@ def hangar_charpente(v, alea, o):
     echanger(v, {"t2_etabli": "t3_etabli_outils", "t1_etagere_garage": "t2_etagere_atelier", "t1_pots_peinture": "t2_etagere_atelier_penchee", "t2_tonneau": ("t2_tonneau", None)})
     ranger(v, (18, 1, 7, 26, 10), ["t2_etagere_garage_tombee"], milieu=True); ranger(v, (3, 6, 5, 7, 17), ["t2_etagere_vetements_penchee"])
     fouiller(v, {"casier_peche": ("t1|t2", 2)})
+    completer(v, mini=6)
     v.entree(10, Z1 + 3, "south"); v.entree(17, Z0 - 1, "north", principale=False); v.entree(X0 - 1, 11, "west", principale=False)
 
 
@@ -467,5 +469,6 @@ def atelier_naval(v, alea, o):
         v.pose(x, 8, z, "d:lampe_suspendue[taille=grand]")
     echanger(v, {"t2_etabli": "t3_etabli_outils", "t1_etagere_garage": ("t2_etagere_atelier", "t3_etagere_atelier_penchee"), "t1_palette_cartons": "t2_etabli_outils"})
     ranger(v, (18, 1, 3, 22, 29), ["t2_etagere_atelier"]); ranger(v, (18, 1, 20, 22, 29), ["t2_etagere_atelier_tombee"], milieu=True)
+    completer(v, mini=6)
     v.entree(5, Z1 + 1, "south"); v.entree(X0 - 1, 9, "west", principale=False); v.entree(12, Z0 - 1, "north", principale=False)
     v.vide(3, 1, Z1, 5, 3, Z1) ; v.boite(3, 0, Z1 + 1, 6, 0, Z1 + 2, "d:beton_banche")

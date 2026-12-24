@@ -15,7 +15,7 @@ O = 2048
 
 # photos du vrai jeu : nom, x, hauteur de l'œil ("+" : au-dessus du sol), z, lacet, tangage
 VUES = [["porte_ouest", 1152, "+1.7", 285, 270, -5], ["grande_rue", 1202, "+1.7", 281, 270, -2], ["passage_terrasse", 1229.2, 86.62, 287, 185, 8], ["place_du_puits", 1300, "+1.7", 289, 180, -4],
-        ["souk_allee", 1300.5, 72.62, 237, 180, -3], ["cafe", 1322.5, 72.62, 239.4, 180, 2], ["medina_toits", 1229.5, 82.62, 237.5, 270, 22], ["palais_bibliotheque", 1388.6, 75.62, 238.4, 230, 10],
+        ["souk_allee", 1300.5, 72.62, 237, 180, -3], ["cafe", 1322.5, 72.62, 239.4, 180, 2], ["medina_toits", 1242.5, 82.62, 242.5, 270, 18], ["palais_bibliotheque", 1388.6, 75.62, 238.4, 230, 10],
         ["fort_porterie", 1424, "+1.7", 418, 290, -8], ["fort_reserve", 1514, 81.62, 455.4, 240, 10], ["fort_poudriere", 1525.4, 76.62, 417.4, 200, 6], ["dispensaire_pharmacie", 1326.4, 72.62, 314.6, 285, 12],
         ["hammam", 1314.4, 73.62, 157.5, 135, -8], ["caravanserail", 1211.5, 76.62, 142, 180, -6]]
 
@@ -98,7 +98,7 @@ def dessiner():
     for x, z, q, g, a in ((1214, 272, 0, 3, "safran"), (1240, 269, 0, 1, None), (1254, 267, 0, 4, "bleue"), (1206, 285, 2, 0, None), (1215, 285, 2, 4, "rouge"), (1242, 282, 2, 2, None), (1200, 290, 2, 1, None)):
         v.poser("desert_marchandises", x, z, q, g, o_genre=g, **dict(R, **({"o_auvent": a} if a else {})))
     v.poser("desert_epave_rue", 1244, 271, 1, 0, o_genre=0, **R)
-    v.poser("desert_epave_rue", 1206, 274, 0, 1, o_genre=1, **R)
+    v.poser("desert_epave_rue", 1203, 272, 1, 1, o_genre=1, **R)
     for nom, x, z, q, g, o in (("desert_charrette", 1220, 276, 0, 0, dict(o_genre=0)), ("desert_charrette", 1236, 280, 2, 1, dict(o_genre=1)), ("desert_etal", 1235, 270, 0, 6, dict(o_genre=2)), ("desert_etal", 1220, 283, 2, 7, dict(o_genre=0)),
                                ("desert_ombriere", 1257, 273, 0, 2, dict(o_genre=2)), ("desert_marchandises", 1199, 272, 1, 3, dict(o_genre=3))):
         v.poser(nom, x, z, q, g, **o, **R)
@@ -243,6 +243,13 @@ def amenager(T, poses):
     sol(d & anneau, "d:pierre_sable")
     sol(sable & ~anneau, "d:sable_tasse")
     n0 = np.zeros(h.shape, bool)
+    deja = np.zeros(h.shape, bool)                                    # restes des voies (bordures, marquages) : retirés du pavage, sauf là où une chose est posée
+    if len(pts):
+        q = np.asarray(pts, np.int64).reshape(-1, 4)
+        q = q[(q[:, 0] >= x0) & (q[:, 0] < x1) & (q[:, 2] >= z0) & (q[:, 2] < z1)]
+        deja[q[:, 2] - z0, q[:, 0] - x0] = True
+    for k in (1, 2):
+        bloc(d & voie & ~deja & ((n == 0) | (k == 2)), "air", k)
     occ[d & ~voie] = 7
     # ---- rampe du fort : pavée, droite, bordée de deux murets ; demi-marches tous les trois blocs
     a0, a1, zc = 1437, 1459, 430
@@ -311,6 +318,7 @@ def amenager(T, poses):
     bloc(herbe & (u < .20), "grass", 1)
     bloc(herbe & (u >= .20) & (u < .235), "fern", 1)
     occ[jardin | herbe] = 7
+    occ[_dans(OASIS, xx, zz) & (occ == 0)] = 7                        # ni rocher ni arbre du désert au milieu des jardins
     creux = _dans(OASIS, xx, zz) & libre & ~lit & ~bord & ~jardin & ~herbe & (occ != 1) & (occ != 2)
     G0 = h + 1 + n / 8.0
     G = G0.copy()

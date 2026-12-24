@@ -1,7 +1,6 @@
 """Tentes militaires (kaki ou blanches), hélicoptère posé ; crash d'hélicoptère."""
 from _militaire import *  # noqa: F401,F403
 from _militaire import batiment, coin, taille  # noqa: F401
-import _militaire_avions as AV
 import _militaire_tentes as TT
 from _grands import poser_grand
 import math
@@ -23,13 +22,11 @@ def militaire_tente_carree(v, alea, o):
 
 @batiment("militaire_helicoptere", "militaire", (21, 10, 27), niveau=5, zones=("base_sentinelle", "aerodrome"), cave=0, unique=False, variantes=2, note="hélicoptère de transport posé, portes ouvertes, soute à fouiller")
 def militaire_helicoptere(v, alea, o):
-    w = AV.helicoptere()
-    v.coller(w, 1, 0, 1)
-    v.avis += w.avis
-    for x, y, z, n, f in ((9, 2, 12, "t4_sac_infirmier", "south"), (11, 2, 12, "t5_caisse_optiques", "south"), (11, 2, 16, "t4_caisses_munitions", "west"), (13, 1, 21, "t4_jerricans", "south")):
-        coin(v, x, y, z, n, f)
-    v.entree(6, 14, "west")
-    v.entree(14, 14, "east", principale=False)
+    poser_grand(v, 7, 1, 8, "helicoptere_pose", "south")
+    for x, z, n, f in ((5, 14, "t4_caisses_munitions", "west"), (6, 17, "t4_sac_infirmier", "south"), (13, 16, "t5_caisse_optiques", "east"), (14, 12, "t4_jerricans", "south")):
+        coin(v, x, 1, z, n, f)
+    v.entree(4, 16, "west")
+    v.entree(16, 15, "east", principale=False)
 
 
 @batiment("poste_crash_helico", "militaire", (34, 10, 34), niveau=5, zones=(), cave=3, variantes=2, note="crash d'hélicoptère : épave couchée au bout de sa traînée, queue arrachée, pale plantée, caisses éparpillées, deux corps ; à semer dans la campagne")

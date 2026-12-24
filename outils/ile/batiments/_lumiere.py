@@ -295,7 +295,7 @@ def _meilleure(cy, cz, cx, bonus, sy, sz, sx, portee):
     return bi, bg
 
 
-def eclairer(v, lampe=None, mini=5, maxi=80, ecart=7):
+def eclairer(v, lampe=None, mini=5, maxi=160, ecart=7):
     """Ajoute les lampes manquantes ; renvoie leur nombre. `lampe` : toujours celle-là ; None : selon le genre du bâtiment."""
     if v.notes.get("sombre"):
         return 0

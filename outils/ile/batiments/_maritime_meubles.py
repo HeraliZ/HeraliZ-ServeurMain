@@ -241,12 +241,13 @@ def lumiere(v, mer=None):
     return _etendre(l, O, l > 0), O
 
 
-def eclairer(v, boite, bloc="d:lampe_urgence", seuil=4, maxi=10, mer=None, reste=5, _etat=None):
+def eclairer(v, boite, bloc="d:lampe_urgence", seuil=4, maxi=10, mer=None, reste=5, _etat=None, pend=0):
     """Pose des lampes au plafond jusqu'à ce qu'on voie clair partout où l'on marche dans la boîte (x0, y0, z0, x1, y1, z1).
-    Plusieurs pièces d'un coup (bien plus rapide) : eclairer(v, [(boite, bloc, maxi), ...], seuil=4, mer=...)."""
+    Plusieurs pièces d'un coup (bien plus rapide) : eclairer(v, [(boite, bloc, maxi[, reste[, pend]]), ...], seuil=4, mer=...).
+    pend : sous un plafond haut, la lampe descend au bout d'une chaîne, à tant de blocs au-dessus des pieds (0 : collée au plafond)."""
     T, O = _etat or lumiere(v, mer)
     if isinstance(boite, list):
-        return sum(eclairer(v, q[0], q[1], seuil, q[2], mer, q[3] if len(q) > 3 else reste, (T, O)) for q in boite)
+        return sum(eclairer(v, q[0], q[1], seuil, q[2], mer, q[3] if len(q) > 3 else reste, (T, O), q[4] if len(q) > 4 else pend) for q in boite)
     x0, y0, z0, x1, y1, z1 = boite
     c = v.cave
     lum = _LUM.get(bloc.split(":")[-1].split("[")[0], 13)
@@ -270,12 +271,15 @@ def eclairer(v, boite, bloc="d:lampe_urgence", seuil=4, maxi=10, mer=None, reste
                 h += 1
             if h - y < 2 or h + 1 >= A.shape[0] or not (O[h + 1, z, x] or "type=bottom" in B.NOMS[A[h + 1, z, x]] or B.DEFS[B.base(int(A[h + 1, z, x]))]["plein"]):
                 continue
-            d = np.abs(noir[:, 0] - h) + np.abs(noir[:, 1] - z) + np.abs(noir[:, 2] - x)
-            choix.append((int((d <= lum - seuil).sum()), int(x), int(h) - c, int(z)))
+            hl = min(h, y + pend) if pend else h
+            d = np.abs(noir[:, 0] - hl) + np.abs(noir[:, 1] - z) + np.abs(noir[:, 2] - x)
+            choix.append((int((d <= lum - seuil).sum()), int(x), int(hl) - c, int(z), int(h) - c))
         if not choix:
             break
-        _, x, y, z = max(choix)
+        _, x, y, z, h = max(choix)
         v.pose(x, y, z, bloc)
+        for k in range(y + 1, h + 1):
+            v.pose(x, k, z, "chain")
         n += 1
         a = [(max(0, k - 15), k + 16) for k in (y + c, z, x)]             # la lumière de cette lampe seule, dans une fenêtre
         f = tuple(slice(*k) for k in a)

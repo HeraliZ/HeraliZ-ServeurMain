@@ -19,6 +19,7 @@ PIERRE=dict(corps=P_+'stone_bricks',mousse=P_+'mossy_stone_bricks',clair=P_+'smo
 GRES=dict(corps=D_+'pierre_sable',mousse=D_+'pierre_sable',clair=D_+'pierre_sable',dalle=D_+'pierre_sable_dalle',cape=D_+'pierre_sable_dalle',clair_esc=D_+'pierre_sable_escalier',esc=D_+'pierre_sable_escalier',mur=D_+'pierre_sable_mur')
 BETON=dict(corps=D_+'beton_banche',mousse=D_+'beton_banche',clair=D_+'beton_banche',dalle=D_+'beton_banche_dalle',cape=D_+'beton_banche_dalle',clair_esc=D_+'beton_banche_escalier',esc=D_+'beton_banche_escalier',mur=D_+'beton_banche_mur')
 FER=D_+'tole_grise'
+NEIGE=D_+'couche_neige[niveau=%d]' if D_+'couche_neige' in B.DEFS else P_+'snow[layers=%d]'
 class Toile:
     """Ce que diagonales.py attend d'un volume, en coordonnées du monde."""
     def __init__(s,V): s.V=V; s.avis=[]
@@ -191,6 +192,8 @@ class Pont:
             for k in(1,2):
                 u=s.a-k if bout<0 else s.b-1+k
                 for w,d in s.larg(ext+.6): s.plein(u,w,H-2 if k==1 else H-1,P_+'spruce_log[axis=y]' if d>s.W else P_+'cobblestone',1)
+            u=s.a-3 if bout<0 else s.b+2                                    # le chemin arrive au ras des planches
+            for w,d in s.larg(s.ch+.01): s.plein(u,w,s.H-1,P_+'dirt',1); s.pose(u,s.H-1,w,couche(s.mat))
         if s.r.genre=='neige': s.congeres(s.a-2,s.b+2,.35)
     def ponton(s):
         """Débarcadère : planches sur pilotis, plate-forme au bout, caisses et barque."""
@@ -253,7 +256,7 @@ class Pont:
         for u in range(u0,u1):
             for w,d in s.larg(s.W+.01):
                 c=1 if w>=0 else -1; n=.5+.5*math.sin(u*.21*c+s.g)+.35*math.sin(u*.53+2*c); h=(d-(s.W-1.4-1.5*n*dose))*2.9*dose
-                if h>.6 and s.V.lire(*(lambda x,z:(x,s.H,z))(*s.P(u,w))) in(None,0,1): s.pose(u,s.H,w,P_+'snow[layers=%d]'%max(1,min(7,int(round(h)))))
+                if h>.6 and s.V.lire(*(lambda x,z:(x,s.H,z))(*s.P(u,w))) in(None,0,1): s.pose(u,s.H,w,NEIGE%max(1,min(7,int(round(h)))))
     def chicane(s,u,sens,fort=True):
         """Barrage abandonné en quinconce : on passe toujours, en zigzag."""
         H=s.H; k=int(s.ch); W=[w for w,d in s.larg(s.ch)]; g,d_=W[:len(W)//2+1],W[len(W)//2:]; f=s.um if sens>0 else s.up
@@ -417,6 +420,9 @@ class Pont:
 def batir(V,v,T,r,u,style):
     s=Pont(V,v,T,r,u); s.berges(8 if r.genre in('sentier','chemin') else 12); getattr(s,style)(); return s
 STYLES=('pierre','gres','viaduc','beton','bois','ponton','treillis','glace','prison')
+def pays(T,c):
+    """'desert' si le sable du désert est tout près du pont (le pont lui-même est dans le biome de la rivière)."""
+    i,j=int(c[1])+2048,int(c[0])+2048; b=T['bio'][max(0,i-45):i+46:3,max(0,j-45):j+46:3]; return 'desert' if (b==8).mean()>.2 else ''
 def choisir(v,r,u,biome=''):
     if u.get('style') in STYLES: return u['style']
     L=u.get('b',0)-u.get('a',0)

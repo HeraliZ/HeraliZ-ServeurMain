@@ -198,5 +198,5 @@ def tunnels(V,v):
                 elif dd<=w and t<8: V.pose(X,y,Z,'air')
                 elif portail:
                     if t<=10-max(0,int((dd-5.2)*1.2)) or y<sol: V.pose(X,y,Z,P_+('smooth_stone' if abs(dd-w)<=1.05 and t<9 else 'stone_bricks'))
-                elif dd<=w+1.1 and t<=8: V.pose(X,y,Z,P_+'stone_bricks' if haz(X//2,y//2,Z//2)>.2 else P_+'cracked_stone_bricks')
+                elif dd<=4.75 and t<=9: V.pose(X,y,Z,P_+'stone_bricks' if haz(X//2,y//2,Z//2)>.2 else P_+'cracked_stone_bricks')
             if not portail and 3.65<dd<=4.75 and int(s_)%18==9: V.pose(X,y0+3,Z,P_+'redstone_lamp[lit=false]' if haz(int(s_),3)>.45 else P_+'sea_lantern')

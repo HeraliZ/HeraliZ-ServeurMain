@@ -170,8 +170,11 @@ def radio_fetes(v, alea, o):
             objet(v, x, y, z, n, f)
     for x, z in ((12, 35), (24, 36), (37, 35)):
         v.pose(x, H1, z, "d:lustre_oriental" if False else "d:lampe_suspendue[taille=grand]")
-    for x in (16, 24, 33):
-        v.pose(x, H2, 21, "d:lampe_suspendue[taille=grand]")
+    for z in (15, 20, 25):                                            # appliques des deux côtés de la salle, un lustre au milieu
+        for x, f in ((x0 + 4, "east"), (x1 - 4, "west")):
+            v.pose(x, 6, z, "d:projecteur[facing=%s,pose=mur]" % f)
+    for z in (15, 23):
+        v.boite(24, 9, z, 24, H2, z, "chain"), v.pose(24, 8, z, "d:lampe_suspendue[taille=grand]")
     v.pose(10, 5, 13, "d:lampe_urgence") if False else None
     # toit crevé au-dessus de la salle : la pluie entre, l'herbe pousse entre les fauteuils
     d = o.get("degats", 2)
@@ -406,6 +409,6 @@ SS..SS
         mur_ouvert(v, X + 46, 10, Z + 12, "east", 5, 4)
     if d > 2:
         incendie(v, X, ETA[4], Z, X + 20, ETA[4] + 4, Z + 17, .6)
-    eclairer(v)
+    eclairer(v, maxi=110)
     butin(v, (4, 6), 42)
     moins_t6(v, 1)

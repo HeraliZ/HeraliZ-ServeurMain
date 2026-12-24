@@ -1092,6 +1092,9 @@ def enneiger(v, alea, dose=2):
     b = nd.gaussian_filter(alea.normal(size=(P + 30, L + 30)), 3.6)[15:-15, 15:-15]
     b = b / max(1e-6, b.std())
     dedans = pente & ~rive
+    for x0, z0, x1, z1 in v.notes.pop("sans_neige", ()):                 # passages déneigés (escalier public…)
+        dedans[z0:z1 + 1, x0:x1 + 1] = False
+        b[z0:z1 + 1, x0:x1 + 1] = -9
     couvert = dedans
     if dedans.any():
         bt = b + .05 * np.minimum(nd.distance_transform_edt(~(rive & pente)), 6)        # la neige glisse d'abord près du bord

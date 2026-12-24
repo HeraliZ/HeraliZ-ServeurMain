@@ -99,6 +99,9 @@ _passerelle("vertigny_passerelle_7", (12, 16, 28), "planches entre la voie expre
 _passerelle("vertigny_passerelle_8", (12, 16, 28), "planches entre la voie express et la tour en chantier", NS)
 
 
+_passerelle("vertigny_passerelle_9", (90, 26, 12), "long câble avec planches au-dessus de la rivière, de la tour de verre au centre administratif", {"a": [9, 14, 5], "b": [80, 9, 5], "fleche": 4.0})
+
+
 # ------------------------------------------------------------------------------------------------ pont de racines
 @batiment("vertigny_pont_racines", "ruine", (20, 24, 44), niveau=3, zones=ZONE, unique=True, note="racines et lianes épaisses tressées d'un balcon à l'autre au-dessus de la rue du Pont : on y marche comme sur un hamac de bois")
 def vertigny_pont_racines(v, alea, o):

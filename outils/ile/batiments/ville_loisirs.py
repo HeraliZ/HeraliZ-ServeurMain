@@ -290,16 +290,8 @@ def stade(v, alea, o):
         t = i / 64 * 6.283
         ligne(int(round(31 + 4 * np.cos(t))), int(round(17 + 4 * np.sin(t))), int(round(31 + 4 * np.cos(t))), int(round(17 + 4 * np.sin(t))))
     # buts : l'un debout, l'autre couché
-    for z in (14, 20):
-        v.boite(xa, 1, z, xa, 3, z, "birch_fence")
-    v.boite(xa, 4, 14, xa, 4, 20, "birch_slab[type=bottom]")
-    for z in range(14, 21):
-        if alea.random() > 0.25:
-            v.pose(xa - 1, 1, z, "iron_bars")
-        if alea.random() > 0.4:
-            v.pose(xa - 1, 2, z, "iron_bars")
-    for z in range(14, 21):
-        v.pose(xb + 2, 1, z, "birch_fence")
+    v.meuble(xa, 1, 20, "but_football", "east")
+    v.meuble(xb, 1, 14, "but_football_couche", "west")
     # gradins : huit rangs, bancs de bois sur béton
     y0 = 34
     for i in range(8):
@@ -408,10 +400,8 @@ def stade(v, alea, o):
             v.pose(x, 0, z, "gravel" if herbe[z, x] else "coarse_dirt" if (x + z) % 7 == 0 else "grass_block[snowy=false]")
     # pylônes d'éclairage
     for x, z, f in ((3, 3, "south"), (60, 3, "south"), (3, 33, "north"), (60, 33, "north")):
-        v.boite(x, 0, z, x, 16, z, "d:treillis_acier")
-        for a in (-1, 0, 1):
-            v.pose(x + a, 17, z, "polished_deepslate")
-            v.pose(x + a, 17, z + (1 if f == "south" else -1), "d:projecteur[facing=%s,pose=mur]" % f)
+        v.boite(x - 1, 0, z, x + 1, 0, z, "smooth_stone")
+        v.meuble(x - 1 if f == "south" else x + 1, 1, z, "mat_stade", f)
     # tableau d'affichage
     for x in (22, 41):
         v.boite(x, 1, 2, x, 3, 2, "polished_deepslate")

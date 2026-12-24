@@ -37,14 +37,9 @@ def sentinelle_portail(v, alea, o):
     for x in (14, 19, 25):
         v.pose(x, 6, 18, "d:projecteur[pose=plafond,facing=south]")
     v.pose(19, 8, 19, "d:projecteur[pose=mur,facing=south]")
-    # barrières levantes : une baissée, une levée cassée ; grille coulissante à demi ouverte
-    for x in range(15, 20):
-        if x % 2:
-            v.pose(x, 1, 23, "d:barrage_routier[facing=south]")
-    v.boite(14, 1, 23, 14, 1, 23, S)
-    v.boite(25, 1, 14, 25, 1, 14, S)
-    for i in range(5):
-        v.pose(25, 2 + i, 14, "red_concrete" if i % 2 == 0 else "white_concrete")
+    # barrières levantes : une baissée, une levée ; grille coulissante à demi ouverte
+    coin(v, 14, 1, 23, "barriere_levante_baissee", "south")
+    coin(v, 25, 1, 14, "barriere_levante_levee", "north")
     v.boite(15, 1, 18, 18, 4, 18, "iron_bars")
     # chicane : blocs de béton en quinconce sur la route, sacs et hérissons
     for x, z in ((15, 27), (16, 27), (17, 27), (18, 27), (24, 31), (23, 31), (22, 31), (21, 31), (15, 35), (16, 35), (17, 35), (18, 35), (24, 10), (23, 10), (22, 10), (15, 6), (16, 6), (17, 6)):

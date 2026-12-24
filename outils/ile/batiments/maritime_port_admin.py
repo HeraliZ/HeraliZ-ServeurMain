@@ -2,6 +2,7 @@
 
 from registre import batiment
 from _maritime import AIR, VEC, OPP, Repere, abimer, anneau, cheminee, colimacon, combles, fenetre, gros_oeuvre, rond
+from _lumiere import eclairer as completer
 from _maritime_meubles import echanger, eclairer, fouiller, ranger
 from _salles import porte_a_carte, salle
 
@@ -154,6 +155,7 @@ def capitainerie(v, alea, o):
     fouiller(v, {"etagere_archives": "t3", "etagere_archives_penchee": "t3", "cartons_eventres": "t2", "bureau_travail": "t2|t3", "classeur_ouvert": "t2", "comptoir_accueil": ("t2", 1), "table_tactique": "t4"})
     ranger(v, (cx - 5, F + 1, cz - 5, cx + 5, cz + 5), ["t3_pupitre_commande"])
     eclairer(v, (cx - 5, 1, cz - 5, cx + 5, F + 4, cz + 5), "d:lampe_urgence", 6, 10); eclairer(v, (2, 1, 4, 14, 9, 15), "d:lampe_urgence", 6, 8)
+    completer(v, mini=6)
     v.entree(12, Z1 + 3, "south"); v.entree(0, 9, "west", principale=False)
 
 

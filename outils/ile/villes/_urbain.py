@@ -1138,9 +1138,19 @@ def habiller_pignon(P, p, face, quoi, graine):
 
 
 _A3 = None
-REMPLACE = {"chene": ("chene",), "hetre": ("hetre", "chene"), "tilleul": ("tilleul", "hetre", "chene"), "platane": ("platane", "hetre", "chene"), "bouleau": ("bouleau", "chene"), "pin": ("pin", "epicea"),
-            "sapin": ("epicea",), "sapin_neige": ("epicea_neige", "epicea"), "saule": ("saule", "chene"), "mort": ("arbre_mort",), "buisson_vert": ("buisson",), "buisson_clair": ("buisson",),
-            "buisson_fleuri": ("buisson",), "buisson_sombre": ("buisson",), "buisson_bouleau": ("buisson",)}
+REMPLACE = {"chene": ("chene",), "hetre": ("hetre", "chene"), "tilleul": ("tilleul", "hetre", "chene"), "platane": ("platane", "hetre", "chene"), "marronnier": ("marronnier", "chene"), "pommier": ("pommier", "bouleau"),
+            "cypres": ("cypres", "epicea"), "bouleau": ("bouleau", "chene"), "pin": ("pin", "epicea"), "sapin": ("epicea",), "sapin_neige": ("epicea_neige", "epicea"), "saule": ("saule", "chene"), "mort": ("arbre_mort",),
+            "buisson_vert": ("buisson",), "buisson_clair": ("buisson",), "buisson_fleuri": ("buisson",), "buisson_sombre": ("buisson",), "buisson_bouleau": ("buisson",)}
+DEPOT = Path("modules")
+_LIVRE = {}
+
+
+def livre(espece):
+    """L'essence est-elle déjà dans le jeu (dépôt) ? Une ville ne part jamais avec un arbre que les joueurs n'ont pas encore."""
+    if espece not in _LIVRE:
+        nom = _A3.FICHES[espece][0]["nom"]                             # nom du bloc : arbre_<nom>
+        _LIVRE[espece] = not DEPOT.is_dir() or any(DEPOT.glob("*/src/client/resources/assets/heraliz_decors/blockstates/arbre_%s.json" % nom))
+    return _LIVRE[espece]
 
 
 def modele(fam):
@@ -1156,7 +1166,7 @@ def modele(fam):
             _A3 = False
     if not _A3:
         return None
-    return next((e for e in REMPLACE.get(fam, ()) if e in _A3.ESPECES), None)
+    return next((e for e in REMPLACE.get(fam, ()) if e in _A3.ESPECES and livre(e)), None)
 
 
 def arbre3d(fam, k, x, z):
@@ -1351,9 +1361,12 @@ def amenager(ident, T, poses=()):
                 P.pts.append(np.stack([ii[w] + x0, h[jj[w], ii[w]] + 1, jj[w] + z0, ids[n[jj[w], ii[w]]]], 1))
     DURS = [SOL[q] for q in ("dalles", "paves", "beton", "asphalte", "pave_rond", "pierre", "planches", "dalle_sable", "neuf")]
     dur = np.isin(sol, DURS)
-    A = voie | dur | bati
-    f = nd.binary_closing(np.pad(A, 4), np.ones((5, 5), bool))[4:-4, 4:-4] & ~A & (clo == 0) & (nd.distance_transform_edt(~voie) <= 2.9) & ~(T["eau"][c] > h) & (occ != 5)
-    f &= (nd.distance_transform_edt(~dur) <= 3.2) | (nd.distance_transform_edt(~bati) <= 2.3)
+    acc = (occ == 2) & (mat < 40)                                     # filet d'herbe que les routes laissent au bord du trottoir
+    A = (voie & ~acc) | dur | bati
+    f = np.zeros_like(A)                                              # bande d'herbe d'un à quatre blocs prise entre deux surfaces dures (trottoir, place, dallage, façade)
+    for e in (np.ones((1, 5), bool), np.ones((5, 1), bool), np.eye(4, dtype=bool), np.eye(4, dtype=bool)[::-1]):
+        f |= nd.binary_closing(np.pad(A, 4), e)[4:-4, 4:-4]
+    f &= ~A & (clo == 0) & (nd.distance_transform_edt(~voie) <= 4.5) & ~(T["eau"][c] > h) & (occ != 5)
     herbe = np.isin(sol, (0, SOL["pelouse"], SOL["herbe_haute"]))          # plates-bandes et pieds d'arbres restent en terre
     f &= herbe
     reste = ~(A | f) & (clo == 0) & (occ != 5) & ~(T["eau"][c] > h)
@@ -1362,6 +1375,8 @@ def amenager(ident, T, poses=()):
         aire = np.bincount(lab.ravel(), minlength=k + 1)
         aire[0] = 10 ** 9
         f |= (aire[lab] < 48) & herbe & (nd.distance_transform_edt(~voie) <= 9)
+    mat[f & acc] = 43                                                 # le trottoir va jusqu'au dallage
+    f &= ~voie
     if f.any():
         _, (jj, ii) = nd.distance_transform_edt(~dur, return_indices=True)
         code = sol[jj, ii][f]

@@ -6,6 +6,7 @@ import math
 
 from registre import batiment
 from _maritime import AIR, Brouillon, Coque, Repere, cloison, liss, mouiller, pont
+from _lumiere import eclairer as completer
 from _maritime_meubles import echanger, fouiller, ranger
 from _salles import porte_a_carte, salle
 
@@ -192,9 +193,9 @@ def ancres(D, C):
 
 def usure(D, C):
     """Dalots (l'eau du pont s'évacue) et leurs coulures ; jamais de rouille au hasard."""
-    for x, n in ((9, 2), (20, 3), (26, 1), (33, 2), (40, 3)):
+    for x, n in ((9, 2), (17, 3), (33, 2), (40, 3)):                         # rien entre x 18 et 27 : la soute (salle à carte) est là
         for s in (-1, 1):
-            if (x, s) in ((26, 1), (33, 1)):
+            if (x, s) == (33, 1):
                 continue
             D.s(x, 8, C.peau(D, x, 8, s), "iron_bars")
             for y in range(7, 7 - n, -1):
@@ -202,16 +203,16 @@ def usure(D, C):
 
 
 def breche(D, C):
-    bas = {25: (2, 2), 26: (2, 4), 27: (2, 5), 28: (2, 6), 29: (2, 5), 30: (2, 5), 31: (2, 4), 32: (2, 2), 33: (2, 2)}
-    dx = 1                                                                 # la déchirure donne dans la cale ouverte, devant la cloison
-    trou = {(x + dx, y) for x, (a, f) in bas.items() for y in range(a, f + 1)} | {(25, 4), (33, 4), (34, 5)}
+    # la déchirure donne dans la cale ouverte. La cloison de la soute (salle à carte) est en x 25 : rien d'abîmé à moins de deux blocs d'elle, ni trou ni rouille
+    bas = {28: (2, 4), 29: (2, 6), 30: (2, 5), 31: (2, 5), 32: (2, 4), 33: (2, 2), 34: (2, 2)}
+    trou = {(x, y) for x, (a, f) in bas.items() for y in range(a, f + 1)} | {(33, 4), (34, 5)}
     for (x, y) in trou:
         for z in range(5, 8):
             if (x, y, z) in D.b:
                 D.ote(x, y, z)
-    for x, y in ((27, 5), (28, 6), (31, 6), (32, 5), (33, 3), (26, 3), (26, 4), (34, 3), (29, 7), (32, 6), (35, 2), (25, 3)):
+    for x, y in ((28, 5), (28, 6), (31, 6), (32, 5), (33, 3), (34, 3), (29, 7), (30, 7), (32, 6), (35, 2), (35, 3)):
         C.rouille(D, x, y, 1)
-    for x in (27, 32):                                                     # deux membrures encore debout
+    for x in (29, 33):                                                     # deux membrures encore debout
         for y in range(2, 7):
             if D.libre(x, y, 5):
                 D.s(x, y, 5, FER)
@@ -519,6 +520,7 @@ def cargo_echoue(v, alea, o):
                  "t2_coffre_bois": None, "t1_panier_linge": None, "t2_sac_randonnee": None})
     ranger(v, (22, 0, 7, 26, 15), ["munitions5_caisses_militaires_renversees"], milieu=True)
     fouiller(v, {"refrigerateur": "nourriture3", "classeur_tombe": "t3", "cartons_eventres": ("t3|t4", 2), "lavabo_colonne": "soins2"})
+    completer(v, mini=6)
     v.entree(30 + DX, 6 + DZ, "south", y=1)
     v.entree(22 + DX, zp + DZ, "north", y=1, principale=False)
     v.notes["sol"] = "eau"                                                 # rien n'est aplani : la plage est celle du terrain, le sable au pied de la coque est posé ici

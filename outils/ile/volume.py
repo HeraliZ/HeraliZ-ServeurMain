@@ -362,7 +362,7 @@ class Volume:
                 dur[i] = 1 if "type=bottom" not in NOMS[i] else 2
             elif c.endswith(("_stairs", "_escalier")):
                 dur[i] = 2 if "half=bottom" in NOMS[i] else 1
-            elif c.endswith(("_carpet", "_button", "_sign", "_banner", "torch", "_trapdoor", "_fence_gate")) or c in ("snow", "tache_sang", "garde_corps", "jonchee",
+            elif c.endswith(("_carpet", "_button", "_sign", "_banner", "torch", "_trapdoor", "_fence_gate")) or c in ("snow", "tache_sang", "garde_corps", "garde_corps_gris", "jonchee",
                                                                                                 "papiers_au_sol", "cables_au_sol", "tapis_berbere", "tapis_kilim", "tapis_salon"):
                 dur[i] = 0
             elif q["dur"]:

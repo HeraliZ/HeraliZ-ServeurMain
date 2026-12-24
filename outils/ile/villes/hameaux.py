@@ -17,23 +17,23 @@ for _q in IDS:
     VOIES += _a
     POSES += _b
 VUES = [
-    ["valdoree", -155.2, "+1.7", 521.1, 80, 0],
-    ["saint_aubert", 298.5, "+1.7", 72.5, 120, 0],
-    ["saint_aubert_haut", 127, "+34", 28, 270, 26],
-    ["les_etangs", -174.5, "+1.7", 237.5, 300, 0],
-    ["les_etangs_haut", -96, "+34", 204, 0, 26],
-    ["rochebrune", -628.5, "+1.7", 181.5, 300, 0],
-    ["rochebrune_haut", -570, "+34", 237, 90, 26],
+    ["valdoree", -155.2, "+1.7", 521.2, 80, 0],
+    ["saint_aubert", 174.2, "+1.7", 93.2, 190, 0],
+    ["saint_aubert_haut", 127, "+34", 30, 270, 26],
+    ["les_etangs", -47.9, "+1.7", 254.5, 20, 0],
+    ["les_etangs_haut", -77, "+34", 208, 0, 26],
+    ["rochebrune", -627.5, "+1.7", 178.5, 300, 0],
+    ["rochebrune_haut", -569, "+34", 237, 90, 26],
     ["fontclaire", 212.5, "+1.7", 698.5, 260, 0],
-    ["montoire", 628.5, "+1.7", 720.5, 270, 0],
-    ["la_combe", -969.5, "+1.7", 302.5, 230, 0],
-    ["pont_rouge", -215.4, "+1.7", 1039.1, 100, 0],
-    ["bois_noir", -975.5, "+1.7", -160.5, 220, 0],
-    ["bois_noir_haut", -845, "+34", -192, 90, 26],
-    ["lavandou", -1033.5, "+1.7", 1538.5, 30, 0],
-    ["lavandou_haut", -1014, "+34", 1461, 45, 26],
-    ["hautecol", 645.5, "+1.7", -349.5, 270, 0],
-    ["rive_est", 986.5, "+1.7", 934.5, 140, 0],
+    ["montoire", 629.5, "+1.7", 720.5, 270, 0],
+    ["la_combe", -969.5, "+1.7", 303.5, 230, 0],
+    ["pont_rouge", -194.5, "+1.7", 1008.5, 50, 0],
+    ["bois_noir", -880.8, "+1.7", -203.6, 10, 0],
+    ["bois_noir_haut", -837, "+34", -192, 90, 26],
+    ["lavandou", -1081.5, "+1.7", 1521.5, 210, 0],
+    ["lavandou_haut", -1024, "+34", 1457, 45, 26],
+    ["hautecol", 646.5, "+1.7", -344.5, 250, 0],
+    ["rive_est", 856.5, "+1.7", 961.5, 20, 0],
 ]
 ETANGS = [(-22, 178, 9, 7), (-62, 176, 8, 6), (-52, 284, 10, 7), (-14, 236, 7, 8)]                     # les_etangs : x, z, demi-axes
 
@@ -411,9 +411,9 @@ def hautecol(v):
     v.tracer()
     v.poser("hameau_puits", 651, -424, 0, style="rien", verifier=False)
     CH = ["chalet_montagne", "chalet_rondins", "chalet_pointu", "maison_bucheron"]
-    v.remplir("rue_col", "g", 2, -2, CH, "chalet", ecart=(4, 8), limite=3, dmax=7)
-    v.remplir(nom(v, 636, -440), "d", 10, 150, CH, "chalet", ecart=(5, 9), limite=2, dmax=9)
     v.sur("petit_refuge", nom(v, 636, -440), (668, -376), "d", retrait=3, style="chalet")
+    v.remplir("rue_col", "g", 2, -2, CH, "chalet", ecart=(4, 8), limite=2, dmax=7)
+    v.remplir(nom(v, 636, -440), "d", 10, 150, CH, "chalet", ecart=(5, 9), limite=2, dmax=9)
     v.remplir(nom(v, 636, -440), "g", 6, 90, ["chalet_montagne", "chalet_rondins"], "chalet", ecart=(5, 9), limite=2, dmax=9)
     finir(v, fam="sapin", arbres=3)
 
@@ -421,13 +421,16 @@ def hautecol(v):
 def rive_est(v):
     """Hameau en quarantaine : poste sanitaire sur la place, portes condamnées, barrages."""
     v.rue("rue_ouest", "ruelle", [grande(v, 899, 984), (874, 988), (857, 1006), (862, 1030), grande(v, 894, 1038)], onde=(.6, 40))
-    v.place("place_tri", [(868, 996), (890, 994), (890, 1018), (870, 1020)], "pave_rond")
+    v.place("place_tri", [(865, 996), (887, 994), (887, 1018), (867, 1020)], "pave_rond")
     v.tracer()
-    v.poser("hameau_quarantaine", 871, 1000, 0, style="rien", verifier=False)
+    v.poser("hameau_quarantaine", 867, 1000, 0, style="rien", verifier=False)
     MA = VILLAGE + ["maison_plain_pied"]
     v.remplir("rue_ouest", "g", 6, -6, MA, "village", ecart=(5, 9), limite=4, degats=.35)
     v.remplir(nom(v, 897, 1000), "d", 6, 100, MA, "village", ecart=(5, 9), limite=2, degats=.35)
     v.remplir(nom(v, 897, 1000), "g", 6, 100, MA, "village", ecart=(5, 9), limite=2, degats=.35)
+    for cote in "dg":                                                       # au sud de la place, et sur la route de l'ouest
+        v.remplir(nom(v, 897, 1000), cote, 112, 232, MA, "village", ecart=(6, 12), limite=2, dmax=6, degats=.35)
+        v.remplir(nom(v, 850, 956), cote, 8, 70, MA, "village", ecart=(6, 12), limite=1, dmax=6, degats=.35)
     finir(v, arbres=3, garees=.2)
 
 

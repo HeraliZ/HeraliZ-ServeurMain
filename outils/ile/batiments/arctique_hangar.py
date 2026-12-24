@@ -135,6 +135,11 @@ def arctique_hangar(v, alea, o):
     for z in range(Z0 + 8, Z1, 1):
         if z % 5 < 3:
             v.pose(c, 0, z, "d:marquage_jaune")
+    for d in (-12, 12):                                                  # grosses lampes au bout de leur chaîne, de part et d'autre de l'avion
+        for z in range(Z0 + 5, Z1 - 2, 9):
+            y = next((k for k in range(6, H0 + 2) if v.lire(c + d, k, z) > 1), 0)
+            if y > 8:
+                v.boite(c + d, 8, z, c + d, y - 1, z, "chain[axis=y]"); v.pose(c + d, 7, z, "d:lampe_suspendue[taille=grand]")
     # ------------------------------------------------------------------ l'avion, moteur droit déposé
     b = avion(v, c, 0, Z1 - 29, moteur_droit=False)
     meubler(v, c, 0, Z1 - 29, """

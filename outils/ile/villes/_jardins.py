@@ -189,7 +189,7 @@ def verger(lo, i0, i1, j0, j1, al, n=2, ecart=6):
             u, w = z - lo.v.z0, x - lo.v.x0
             if lo.v.D[u, w] < 3 or lo.v.pris[max(0, u - 3):u + 4, max(0, w - 3):w + 4].any():
                 continue
-            fam, k, r = al.choice((("chene", 0, 4), ("chene", 1, 4), ("bouleau", 0, 3), ("bouleau", 1, 3), ("hetre", 0, 4), ("chene", 2, 5)))
+            fam, k, r = al.choice((("pommier", 1, 4), ("pommier", 2, 4), ("pommier", 0, 4), ("bouleau", 0, 3), ("bouleau", 1, 3), ("chene", 0, 4), ("chene", 1, 4), ("hetre", 0, 4), ("tilleul", 1, 4)))
             lo.arbre(i, j, fam, k, r)
             poses.append((i, j))
     return poses
@@ -494,7 +494,7 @@ def arbre(v, x, z, fam, k, r=5, rue=False):
     return True
 
 
-def alignement(v, rue, cote, d0, d1, ecart, pas=12, fam="hetre", ks=(1, 2, 3), al=None, rue_ok=False):
+def alignement(v, rue, cote, d0, d1, ecart, pas=12, fam="platane", ks=(1, 2, 3), al=None, rue_ok=False):
     """Arbres en ligne le long d'une rue, à `ecart` du bord extérieur du trottoir."""
     r = v.rues[rue]
     al = al or random.Random(graine_de(v.id, rue, cote, "arbres"))
@@ -764,7 +764,7 @@ def perron(v, b, lo, al, sol="dalles"):
     for i in (-4, w + 3):
         c = lo.chercher(1, 1, i - 3, i + 3, 1, J - 3, 1, al=al)
         if c:
-            lo.arbre(c[0], c[1], "hetre", al.choice((0, 1)), 4)
+            lo.arbre(c[0], c[1], al.choice(("tilleul", "marronnier")), al.choice((0, 1)), 4)
     verger(lo, -9, w + 8, -p - 9, -2, al, 3, 7)
     b["clot"] = dict(rue="muret", cote="haie", fond=al.choice(("haie", "grillage")))
     return True
@@ -792,7 +792,7 @@ def parvis(v, b, sol="dalles", arbres=2):
         for i in ((2, w - 3) if k == 0 else (-5, w + 4)):
             c = lo.chercher(1, 1, i - 2, i + 2, 4, 12, 1, al=al)
             if c and lo.v.D[lo.m(*c)[1] - v.z0, lo.m(*c)[0] - v.x0] > 2:
-                lo.arbre(c[0], c[1], "hetre", al.choice((0, 1)), 4)
+                lo.arbre(c[0], c[1], al.choice(("tilleul", "marronnier")), al.choice((0, 1)), 4)
     verger(lo, -9, w + 8, -p - 9, -2, al, 3, 7)
     b["clot"] = dict(rue=None, cote="haie", fond=al.choice(("haie", "grillage")))
 
@@ -845,7 +845,7 @@ def tout_amenager(v):
             corps_de_ferme(v, b)
 
 
-def place_vivante(v, nom, al=None, masque=None, rue=False, bagages=0, bus=0, arbres=8, fam="hetre", ks=(1, 2, 3), bancs=6, etals=0, jardinieres=6, lampes=4, voitures=0, marge=4):
+def place_vivante(v, nom, al=None, masque=None, rue=False, bagages=0, bus=0, arbres=8, fam="tilleul", ks=(1, 2, 3), bancs=6, etals=0, jardinieres=6, lampes=4, voitures=0, marge=4):
     """Garnit une place : arbres au bord, bancs tournés vers le milieu, jardinières, lampadaires, étals ou voitures."""
     al = al or random.Random(graine_de(v.id, nom, "place"))
     m = masque if masque is not None else next(p["m"] for p in v.places if p["nom"] == nom)
@@ -990,7 +990,7 @@ def sentier(v, pts, code="gravier", large=2.0, lisse=True):
                         v.des.libre[b, a] = False
 
 
-def parc(v, poly, al=None, arbres=.011, fams=(("hetre", (1, 2, 3, 4)), ("chene", (2, 3, 4)), ("bouleau", (2, 3, 4))), bancs=6, allees=(), massifs=5, cloture=None, herbe="pelouse", lampes=4):
+def parc(v, poly, al=None, arbres=.011, fams=(("hetre", (1, 2, 3, 4)), ("chene", (2, 3, 4)), ("bouleau", (2, 3, 4)), ("marronnier", (1, 2, 3)), ("tilleul", (1, 2, 3))), bancs=6, allees=(), massifs=5, cloture=None, herbe="pelouse", lampes=4):
     """Parc ou square : pelouse, allées courbes, arbres espacés, bancs au bord des allées, massifs. Prend seulement les cases libres."""
     al = al or random.Random(graine_de(v.id, str(poly[0]), "parc"))
     m = (v.masque(poly) if isinstance(poly, list) else poly) & (v.zv == 0) & ~v.eau & (v.pris == 0)
@@ -1798,3 +1798,16 @@ def quai_vivant(v, masque, n=26, pas=9, tas=None, al=None):
             faits.append((j, i))
             k += 1
     return k
+
+
+def rangee(v, rue, cote, d0, d1, noms, essais=6, **o):
+    """Comme v.remplir, mais essaie plusieurs tirages et garde la rangée la plus complète (façade bâtie la plus longue, puis la plus variée)."""
+    debut, pris, avis, mieux = len(v.b), v.pris.copy(), len(v.avis), None
+    for g in range(essais):
+        l = v.remplir(rue, cote, d0, d1, noms, graine=g, **o)
+        note = sum((b["l"] if b["q"] % 2 == 0 else b["p"]) for b in l) + 1.5 * len({b["nom"] for b in l}) - .8 * sum(a["nom"] == b["nom"] for a, b in zip(l, l[1:]))
+        if mieux is None or note > mieux[0]:
+            mieux = (note, g)
+        del v.b[debut:], v.avis[avis:]
+        v.pris[:] = pris
+    return v.remplir(rue, cote, d0, d1, noms, graine=mieux[1], **o)

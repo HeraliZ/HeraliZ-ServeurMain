@@ -157,3 +157,4 @@ def prison_tunnel(v, alea, o):
     meubler(v, 0, f, 0, "2 17 e t4_paquetage ; 2 18 e t4_jerricans ; 5 16 s t4_cantine_ouverte")
     meubler(v, 0, f + 1, 0, "11 15 s t3_bouee_sauvetage ; 9 19 n t2_glaciere")
     v.entree(8, 17, "west", f + 1, True)
+    eclairer(v, "d:lampe_mineur[facing=south,pose=plafond]")

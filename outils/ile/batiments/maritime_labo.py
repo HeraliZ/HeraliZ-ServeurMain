@@ -284,7 +284,7 @@ def ponton(v):
     v.pose(gx - 8, F + 8, gz, "chain"); v.pose(gx - 8, F + 7, gz, "chain"); v.pose(gx - 8, F + 6, gz, "d:crochet_grue")
     v.boite(gx + 1, F + 9, gz, gx + 1, F + 9, gz, SOMBRE)
     treillis(v, HX - 5, F + 6, HZ - 4, "east", "droite", 7, "rouille")
-    v.pose(HX - 5, F + 13, HZ - 4, "d:lampe_rouge_fixe[facing=up]"); v.pose(HX - 4, F + 10, HZ - 4, "d:antenne_parabolique[facing=east]")
+    v.pose(HX - 5, F + 13, HZ - 4, "d:lampe_mineur[facing=south,pose=sol]"); v.pose(HX - 4, F + 10, HZ - 4, "d:antenne_parabolique[facing=east]")
 
 
 # ------------------------------------------------------------------------------------------------ dedans
@@ -335,7 +335,7 @@ def labo(v):
     v.pose(61, 1, 16, "d:flaque_toxique"); v.pose(59, 1, 23, "d:flaque_toxique")
     M(58, 1, 19, "pupitre_commande", "south"); M(60, 1, 19, "ecran_controle", "south") if v.libre(60, 1, 19) else None; K(58, 1, 21, "t6_capsule_echantillons", "north"); M(63, 1, 27, "armoire_electrique_ouverte", "west")
     # vers le dôme crevé : porte étanche fermée, au bout l'eau
-    cloison_etanche(v, 66, 22, "x"); v.porte(71, 1, 22, PORTE, "east"); v.pose(65, 3, 22, "d:lampe_rouge_fixe[facing=down]") if v.libre(65, 3, 22) else None; M(63, 2, 20, "panneau_danger", "west") if v.libre(63, 2, 20) else None
+    cloison_etanche(v, 66, 22, "x"); v.porte(71, 1, 22, PORTE, "east"); v.pose(65, 3, 22, "d:lampe_urgence") if v.libre(65, 3, 22) else None; M(63, 2, 20, "panneau_danger", "west") if v.libre(63, 2, 20) else None
     v.pose(68, 1, 23, "d:eau_decor"); v.pose(69, 1, 22, "d:eau_decor"); v.pose(69, 1, 21, "d:eau_decor")
     lampes(v, [(44, 6, 18), (44, 6, 26), (59, 6, 17), (59, 6, 24)], "d:neon_plafonnier"); lampes(v, [(51, 6, 22), (68, 3, 22), (52, 3, 29)])
 
@@ -360,7 +360,7 @@ def bassin(v):
         v.pose(88, y, zc, "d:echelle_jaune[facing=east]")
     v.pose(87, 2, zc, JAUNE); v.pose(87, 1, zc, SOMBRE)
     v.pose(86, 3, zc, "d:tole_larmee_mur"); v.pose(86, 4, zc, "lightning_rod[facing=up]")
-    M(92, 0, zc, "poste_commande_sous_marin", "west"); K(84, 0, zc, "t6_valise_diplomatique", "east"); v.pose(90, 1, zc, "d:lampe_urgence") if v.libre(90, 1, zc) else None
+    M(92, 0, zc, "poste_commande_sous_marin", "west"); K(84, 0, zc, "t6_valise_diplomatique", "east"); [v.pose(x, 1, zc, "d:lampe_urgence") for x in (85, 90) if v.libre(x, 1, zc)]
     v.boite(87, 1, 53, 89, 1, 55, DALLE + "[type=top]"); v.boite(87, 1, 56, 89, 1, 56, DALLE)   # passerelle vers le kiosque
     # pont roulant
     poutre(v, 73, 8, 43, "east", "plate", 31, "acier", forcer=True); poutre(v, 73, 8, 57, "east", "plate", 31, "acier", forcer=True)
@@ -540,9 +540,10 @@ def labo_sous_marin(v, alea, o):
         v.pose(x, 0, 45, "sea_lantern"); v.pose(x, 0, 55, "sea_lantern")
     for z in (50,):
         v.pose(78, 0, z, "sea_lantern"); v.pose(98, 0, z, "sea_lantern")
-    pieces = [((42, 1, 40, 62, 9, 60), "d:lampe_urgence", 6), ((41, 1, 13, 63, 7, 31), "d:neon_plafonnier", 10), ((73, 1, 37, 103, 11, 63), "d:lampe_suspendue[taille=grand]", 10), ((39, 1, 71, 65, 3, 89), "d:neon_plafonnier", 9), ((39, 6, 71, 65, 10, 89), "d:neon_plafonnier", 9),
-              ((7, 1, 41, 19, 7, 59), "d:neon_plafonnier", 5), ((21, 1, 41, 29, 4, 59), "d:neon_plafonnier", 5), ((9, 1, 15, 27, 4, 24), "d:neon_plafonnier", 5), ((9, 1, 26, 27, 4, 29), "d:neon_plafonnier", 2), ((79, 1, 75, 89, 6, 85), "d:lampe_urgence", 3),
-              ((48, 1, 46, 56, 38, 54), "d:lampe_urgence", 10), ((84, -1, 49, 92, 2, 51), "d:lampe_urgence", 2)]
+    pend, bas = "d:lampe_suspendue[taille=grand]", "d:lampe_suspendue[taille=petit]"          # plafonds hauts : la lampe descend au bout de sa chaîne
+    pieces = [((42, 1, 40, 62, 9, 60), pend, 12, 0, 4), ((41, 1, 13, 63, 7, 31), pend, 16, 2, 3), ((73, 1, 37, 103, 11, 63), pend, 20, 2, 4), ((39, 1, 71, 65, 3, 89), "d:neon_plafonnier", 16, 2), ((39, 6, 71, 65, 10, 89), bas, 16, 2, 3),
+              ((7, 1, 41, 19, 7, 59), pend, 10, 2, 3), ((21, 1, 41, 29, 4, 59), "d:neon_plafonnier", 9, 2), ((9, 1, 15, 27, 4, 24), "d:neon_plafonnier", 9, 2), ((9, 1, 26, 27, 4, 29), "d:neon_plafonnier", 4, 0), ((79, 1, 75, 93, 6, 85), "d:lampe_urgence", 8, 2, 3),
+              ((48, 1, 46, 56, 38, 54), "d:lampe_urgence", 14, 0, 4), ((84, -1, 49, 92, 2, 51), "d:lampe_urgence", 4, 0), ((7, 0, 71, 29, 5, 89), "d:lampe_urgence", 14, 2, 3), ((46, 36, 45, 58, 39, 55), "d:lampe_urgence", 5, 2)]
     eclairer(v, pieces, seuil=7, mer=EAU)
     trous = C.creux & (v.a == 0)                                            # garde-fou : une case oubliée dans un module serait de l'eau de mer
     if trous.any():

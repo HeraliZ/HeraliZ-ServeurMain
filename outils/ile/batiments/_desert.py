@@ -502,10 +502,10 @@ def pergola(v, x0, z0, x1, z1, y, h=3, poteau="dark_oak_fence", lames="d:bois_pa
             k = (z - z0) if axe == "x" else (x - x0)
             if k % pas == 0:
                 v.pose(x, y + h, z, lames)
-            elif toile_:
-                v.pose(x, y + h, z, "d:toile_tendue[facing=south]")
             if (x in (x0, x1) or z in (pz[0], pz[-1])) and v.libre(x, y + h - 1, z):  # cadre fin qui relie les têtes de poteaux
                 v.pose(x, y + h - 1, z, poteau)
+            elif toile_ and v.libre(x, y + h - 1, z):                                 # voile tendu juste sous les lattes
+                v.pose(x, y + h - 1, z, "d:toile_tendue[facing=south]")
     for x in px:
         for z in pz:
             if x in (x0, x1) or z in (z0, z1):

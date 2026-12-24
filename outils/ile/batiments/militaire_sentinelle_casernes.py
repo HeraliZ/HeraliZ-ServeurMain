@@ -217,18 +217,15 @@ def sentinelle_refectoire(v, alea, o):
     for x in range(18, 25):
         coin(v, x, 1, 13, "comptoir_accueil" if x % 2 else "cuisine_meuble_bas", "south")
     coin(v, 25, 1, 13, "nourriture3_cuisine_meuble_bas", "south")
-    for z in (16, 19, 22):
-        for x in range(5, 37, 4):
-            if x == 21 and z == 22:
+    for z in (16, 19, 22):                                           # longues tables à bancs soudés, deux par deux ; allée au milieu, face à l'entrée
+        for x in (5, 13, 24, 32):
+            if (x, z) == (24, 19):                                   # sous la voûte crevée
                 continue
-            casse = (x, z) in ((25, 19), (9, 16))
-            coin(v, x, 1, z, "table_renversee" if casse else "table_cuisine", "south")
-            if not casse:
-                for q in (0, 1):
-                    if alea.random() < 0.75:
-                        coin(v, x + q, 1, z - 1, "chaise_bois", "south")
-                    if z < 22 and alea.random() < 0.6 and v.libre(x + q, 1, z + 1):
-                        coin(v, x + q, 1, z + 1, "chaise_bois", "north")
+            for q in (0, 3):
+                if (x + q, z) != (16, 16):
+                    coin(v, x + q, 1, z, "banc_cantine_fixe", "south")
+    semer(v, 1, [(16, 17, "table_renversee", "south"), (25, 20, "chaise_bois_renversee", "west"), (12, 18, "plateau_repas_renverse", "south"), (21, 15, "plateau_repas_renverse", "west"),
+                 (32, 14, "plateau_repas_renverse", "east"), (9, 21, "plateau_repas_renverse", "north"), (23, 21, "papiers_au_sol", "south")])
     for x, z, n, f in ((4, 12, "t1_frigo_boissons", "south"), (5, 12, "t1_distributeur_snacks", "south"), (12, 12, "t4_rations", "south"), (36, 13, "t4_norvegiens_cuisine", "west"), (38, 22, "plante_pot", "west"), (4, 23, "plante_morte", "east"),
                        (28, 13, "t1_chariot_menage", "south"), (34, 12, "tableau_liege", "south")):
         if v.libre(x, 1, z):

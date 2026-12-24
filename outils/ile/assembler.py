@@ -326,12 +326,12 @@ def _colonnes(A, h, n, eau, mat, x0, z0, surf, part, nsurf, sous, ep, couche, pi
                 A[a + 1, j, i] = couche[m, n[j, i]]
             # pente douce : un bloc plein dont un côté est à l'air devient la couche pleine de la même matière (ses côtés n'ont pas d'ombre, plus de damier) ;
             # paroi de 3 blocs et plus : la roche reste, ombrée ; voies (codes 40 et plus) : rien ne change
-            if COUCHES_PLEINES and m < 40 and couche[m, 8] > 0 and eau[j, i] <= h[j, i]:
+            if COUCHES_PLEINES and m < 40 and couche[m, 8] > 0:
                 bas = h[j, i]
                 for q in range(4):
                     jj, ii = j + (q == 0) - (q == 1), i + (q == 2) - (q == 3)
                     if 0 <= jj < D and 0 <= ii < L:
-                        bas = min(bas, max(h[jj, ii], eau[jj, ii]))
+                        bas = min(bas, h[jj, ii] if eau[j, i] > h[j, i] else max(h[jj, ii], eau[jj, ii]))        # au fond de l'eau aussi (elle est transparente)
                 if h[j, i] - bas < 3:
                     for y in range(max(1, bas + 65), min(a, H - 1) + 1):
                         A[y, j, i] = couche[m, 8]

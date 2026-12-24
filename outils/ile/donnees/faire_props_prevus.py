@@ -290,6 +290,37 @@ ogive_berceau|2x2x2|ogive conique kaki debout sur un berceau d'acier jaune à ro
 banc_cantine_fixe|3x1x1|longue table de réfectoire en métal, un banc soudé de chaque côté (dans la même case) ; se met bout à bout
 plateau_repas_renverse|1x1x1|plateau en inox retourné, restes, gobelet et cuillère au sol ; on marche dessus
 """)
+# vague 7 (24/12, 12 h) : ce que les équipes faisaient encore en cubes (rue, campagne, stade, bases)
+p("exterieur", 7, """
+barriere_levante_baissee|5x2x1|barrière levante baissée, bras rouge et blanc : pied et contrepoids dans la case de gauche (case 0), le bras va vers la droite
+barriere_levante_levee|1x5x1|la même, bras levé : même case 0, même face
+cible_tir|1x2x1|cible à silhouette percée, sur piquet ; elle montre la silhouette
+cheminee_brique|3x4x1|souche de cheminée en brique, trois mitres de terre cuite ; à poser sur la ligne de toit
+cheminee_brique_petite|1x4x1|la petite, une mitre
+table_pique_nique|3x1x2|table de pique-nique en bois et ses deux bancs ; face = un grand côté
+tronc_couche|6x2x2|tronc couché moussu, souche arrachée à gauche ; face = un grand côté
+barque_peche|3x2x7|barque de pêcheur à l'endroit, deux bancs, une rame ; face = l'avant, la longueur part vers le fond
+barque_retournee|3x1x7|la même retournée, coque en l'air ; face = l'avant
+croix_pharmacie_mat|3x6x1|croix de pharmacie blanche sur fond vert, sur mât (mât dans la colonne du milieu)
+croix_pharmacie|1x1x1|la même, murale, contre le mur derrière
+totem_station|6x11x1|totem de station-service sans marque, panneau de prix éteint et cassé
+mat_stade|3x18x1|mât d'éclairage : trois projecteurs en tête, éteints (mât dans la colonne du milieu)
+but_football|7x3x2|but et filet déchiré ; face = le terrain
+but_football_couche|7x2x3|le même, basculé vers l'avant
+panneau_affichage|2x2x1|panneau d'affichage de village, affiches passées
+panneau_publicitaire|6x5x1|grand panneau au bord des routes, affiche en lambeaux, sans marque
+kiosque_journaux|3x3x3|kiosque à journaux, volets forcés, présentoirs ; face = le comptoir
+escabeau_piste|2x3x4|escabeau roulant de hangar : marches devant (face), plate-forme et garde-corps au fond
+caravane_abandonnee|3x3x7|vieille caravane, porte entrouverte, un pneu à plat ; on y entre ; face = le timon
+charrette_foin|3x2x5|charrette de ferme à deux roues, un peu de foin ; face = les brancards
+tracteur_rouille|3x3x5|vieux tracteur rouillé, herbes dans les roues ; face = l'avant
+barque_peche_fouille|1x1x1|(interne : dessin de la barque à fouiller, ne pas poser ; posez le conteneur t2_barque_peche ou t3_barque_peche)
+caravane_abandonnee_fouille|1x1x1|(interne : dessin de la caravane à fouiller, ne pas poser ; posez le conteneur t1_caravane_abandonnee ou t2_caravane_abandonnee)
+voile_parachute_ag|4x4x4|voile de parachute affaissée (à poser avec _grands.poser_grand, nom voile_parachute : 8 x 4 x 8)
+voile_parachute_ad|4x4x4|suite
+voile_parachute_fg|4x4x4|suite
+voile_parachute_fd|4x4x4|suite
+""")
 json.dump(L, open(Path(__file__).with_name("props_prevus.json"), "w"), ensure_ascii=False, indent=0)
 from collections import Counter
 print(len(L), Counter((v["qui"], v["vague"]) for v in L.values()))

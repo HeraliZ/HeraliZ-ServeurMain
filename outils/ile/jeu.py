@@ -1062,7 +1062,7 @@ def voie_libre(cm, monde, poses):
     for i, ((x, y, z), (a, b)) in enumerate(zip(P.tolist(), travers.tolist())):
         vus = {}
         for c in {(math.floor(x + a * q), math.floor(y + 0.32 + h), math.floor(z + b * q)) for h, w in SILHOUETTE for q in (-w, -w / 2, 0, w / 2, w)}:
-            if not PASSE.search(bloc(*c)):
+            if not PASSE.search(bloc(*c)) and not (":couche_" in bloc(*c) and c[1] <= y + 1.32):      # une couche fine au pied du quai passe sous la caisse
                 vus[c] = bloc(*c)
         if vus and groupes and i - groupes[-1][-1][0] < 8:
             groupes[-1].append((i, vus))

@@ -26,7 +26,7 @@ def textures():
     global _T
     if _T is None:
         from pathlib import Path
-        l=[pile().texture('heralisz_utils:block/'+n)[0] for n in('voie_ballast','voie_traverse','voie_rail','voie_passage')]; f=Path(__file__).resolve().parent/'cache/ligne_route.png'
+        l=[pile().texture('heralisz_utils:block/'+n)[0] for n in('voie_ballast','voie_traverse','voie_rail','voie_passage')]; f=Path('modules/monde/src/client/resources/assets/heralisz_utils/textures/block/ligne_route.png')
         a=np.asarray(Image.open(f).convert('RGBA')); j=a.copy(); j[...,:3]=(a[...,:3]*np.array([1.,.78,.25])).astype(np.uint8); l+=[a,j]+[pile().texture(n)[0] for n in TEX_ROUTE]; l.append(pile().texture('heraliz_decors:block/'+BETON_TEX)[0]); m=max(q.shape[0] for q in l); t=np.zeros((len(l),m,m,4)); sz=np.zeros(len(l),np.int64)
         for k,q in enumerate(l): n=min(q.shape[:2]); t[k,:n,:n,:q.shape[2]]=q[:n,:n].astype(float)/255; sz[k]=n; t[k,:n,:n,3]=1.0 if q.shape[2]<4 or k<4 else t[k,:n,:n,3]
         _T=(t,sz)

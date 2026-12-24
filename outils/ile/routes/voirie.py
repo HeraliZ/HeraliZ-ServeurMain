@@ -215,13 +215,29 @@ class Voirie:
         q=z[a,b]==PLACE; u=base[Z,X]-bord; k=np.clip((d-1.0)/np.clip(5*np.abs(u)+7,9,34),0,1); t=np.where(q&~p,bord+u*k*k*(3-2*k),t)          # autour d'une place ou d'une cour : pente douce, jamais un bord carré
         s.sol[Z,X]=t; s.touche=np.abs(s.sol-s.sol0)>.05; s.sol[pris]=s.top[pris]; s.Db=D
         f=nd.gaussian_filter(s.sol,1.2); m=hors&(D>(np.where(s.meuble,.9,2.6) if s.meuble is not None else 2.6))&(D<=16)&s.touche&~s.plate; s.sol[m]=f[m]
-        q=(s.eau>-90)&(s.sol0<s.eau)&~pris; s.sol[q]=np.minimum(s.sol[q],s.sol0[q]); return s.sol          # jamais de remblai dans l'eau
+        q=(s.eau>-90)&(s.sol0<s.eau)&~pris; s.sol[q]=np.minimum(s.sol[q],s.sol0[q])
+        if q.any():
+            u=nd.binary_dilation(q,iterations=11)&(s.sol>s.sol0+.05)&~pris&~s.plate&~q
+            if u.any(): Dw,(iz,ix)=nd.distance_transform_edt(~q,return_indices=True); Z,X=np.nonzero(u); lim=s.eau[iz[Z,X],ix[Z,X]]+.35+1.0*Dw[Z,X]; s.sol[Z,X]=np.maximum(s.sol0[Z,X],np.minimum(s.sol[Z,X],lim))      # le remblai descend jusqu'à la rive, il ne finit pas en mur
+        return s.sol          # jamais de remblai dans l'eau
     def _plate_rail(s,re,de,demi=4.6):
         """Plate-forme de la voie : pleine et plate sous le ballast (|écart| <= 2,6), couches fines au-delà, talus des deux côtés. Rien sur les ponts ni dans les tunnels."""
         v=s.rail; H,W=s.H,s.W; P=v.P; R=60; s.rlat=np.full((H,W),np.inf,np.float32); s.ri=np.zeros((H,W),np.int32); s.rhy=np.zeros((H,W),np.float32); m=np.zeros((H+2*R,W+2*R),np.float32); x=np.floor(P[::3,0]-s.x0).astype(int)+R; z=np.floor(P[::3,1]-s.z0).astype(int)+R; k=(x>=0)&(x<W+2*R)&(z>=0)&(z<H+2*R)
         if not k.any(): return
         m[z[k],x[k]]=1; m=(nd.uniform_filter(m,2*R+1,mode='constant')>1e-7)[R:-R,R:-R]; Z,X=np.nonzero(m); d,a,i,_=v.axe.projeter(X+.5+s.x0,Z+.5+s.z0,R); ok=np.isfinite(d); Z,X,d,a,i=Z[ok],X[ok],d[ok],a[ok],np.minimum(i[ok],v.n-1)
         hy=np.interp(a,np.arange(v.n+1),np.append(v.h,v.h[0])); g=v.G[i]; s.rlat[Z,X]=d; s.ri[Z,X]=i; s.rhy[Z,X]=hy; l=~np.isin(g,['T','P']); b=np.where(np.abs(d)<=2.6,np.floor(hy-.30),np.round((hy-.62)*8)/8); D=np.maximum(0,np.abs(d)-demi); t=s.sol[Z,X]; r=re[Z,X]; e=de[Z,X]
-        n=np.where(np.abs(d)<=demi,b,np.clip(t,b-r*D,b-.4*np.clip(1-np.abs(D-1)/1.2,0,1)+e*np.maximum(0,D-1.2))); q=(s.eau[Z,X]>-90)&(t<s.eau[Z,X])&(np.abs(d)>demi); n=np.where(q,np.minimum(n,t),n); s.sol[Z[l],X[l]]=n[l]; p=l&(np.abs(d)<=demi); s.plate[Z[p],X[p]]=True
+        n=np.where(np.abs(d)<=demi,b,np.clip(t,b-r*D,b-.4*np.clip(1-np.abs(D-1)/1.2,0,1)+e*np.maximum(0,D-1.2))); q=(s.eau[Z,X]>-90)&(t<s.eau[Z,X])&(np.abs(d)>demi); n=np.where(q,np.minimum(n,t),n); s.sol[Z[l],X[l]]=n[l]; ad=np.abs(d); mou=(s.eau[Z,X]>-90)&(t<s.eau[Z,X]); ds,hb=s._bouts_rail(v)
+        m=(g=='T')&(ds[i]<=16)&~mou                                       # bout d'un pont : le remblai redescend tout autour en quart de cône, jamais de mur de terre
+        if m.any(): De=np.hypot(ds[i[m]],np.maximum(0,ad[m]-demi)); c=hb[i[m]]-.62-np.maximum(r[m],.62)*np.maximum(0,De-.6); c=np.where(ad[m]<4.2,np.minimum(c,hy[m]-2.75),c); s.sol[Z[m],X[m]]=np.maximum(t[m],c)
+        m=(g=='P')&(ad<=24)&~mou                                          # au-dessus d'un tunnel : toujours de la terre sur la voûte
+        if m.any(): De=np.hypot(np.maximum(0,ad[m]-5.6),np.where(ad[m]>6.4,np.maximum(0,6.-ds[i[m]]),0)); s.sol[Z[m],X[m]]=np.maximum(t[m],hy[m]+9.25-.72*De)
+        p=l&(np.abs(d)<=demi); s.plate[Z[p],X[p]]=True
+    def _bouts_rail(s,v):
+        """Pour chaque point de la voie sur un pont ou dans un tunnel : distance au bout le plus proche, et hauteur de la voie à ce bout."""
+        ds=np.full(v.n,1e6,np.float32); hb=np.array(v.h,np.float32)
+        for q in 'TP':
+            for a,L in v.troncons(q):
+                k=np.arange(L); i=(a+k)%v.n; p=k<=L-1-k; ds[i]=np.where(p,k+1,L-k); hb[i]=np.where(p,v.h[(a-1)%v.n],v.h[(a+L)%v.n])
+        return ds,hb
     def calculer(s): s.profils(); s.emprise(); s.terrasser(); return s
     def resume(s): return [(r.nom,r.genre,round(r.axe.L),'R',round(float(rayons(r.axe.P,.5,8.,r.ferme).min())),'pente',round(float(np.abs(np.diff(r.axe.h)).max()/.5),3),'ponts',[round((b-a)*.5) for a,b in r.ponts]) for r in s.routes]

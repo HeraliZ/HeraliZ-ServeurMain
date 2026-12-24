@@ -70,9 +70,9 @@ def dessiner():
     v.place("place_du_chene", PLACE, "paves")
     v.tracer()
     # lieux qui font le village
-    v.poser("scierie", -1455, -85, 0, style="rien")
+    v.poser("scierie", -1453, -87, 0, style="rien")
     v.poser("hangar_charpente", -1446, -41, 0, style="rien")
-    v.poser("petit_camp_bucherons", -1477, -46, 0, style="rien")
+    v.poser("petit_camp_bucherons", -1478, -44, 0, style="rien")
     v.poser("eglise_bois", -1342, -216, 0, style="rien")
     v.poser("auberge_bois", -1296, -162, 1, style="rien")
     v.sur("poste_forestier", "chemin_du_guet", (-1436, -216), "d", retrait=2, style="rien")

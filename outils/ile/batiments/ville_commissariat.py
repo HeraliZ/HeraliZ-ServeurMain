@@ -122,8 +122,8 @@ def commissariat(v, alea, o):
     for x in (10, 15):
         b.colonne(ox + x, oz + 22, 0, 3, P["cadre"])
     v.boite(ox + 9, 0, oz + 20, ox + 16, 0, oz + 23, "smooth_stone")
-    v.pose(ox + 10, 5, oz + 22, "d:gyrophare")
-    v.pose(ox + 15, 5, oz + 22, "d:gyrophare")
+    v.pose(ox + 10, 5, oz + 22, "d:gyrophare[allume=false]")
+    v.pose(ox + 15, 5, oz + 22, "d:gyrophare[allume=false]")
     b.enseigne("POLICE", 4, 11, 20, "snow_block", "blue_wool")
     b.ventilation(21, 4, 11)
     b.ventilation(5, 6, 11)

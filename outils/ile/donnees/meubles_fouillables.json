@@ -1518,5 +1518,21 @@
 "t2_semi_remorque_couche_arriere": [
 "semi_remorque_couche_arriere_fouille",
 "t2"
+],
+"t2_barque_peche": [
+"barque_peche_fouille",
+"t2"
+],
+"t3_barque_peche": [
+"barque_peche_fouille",
+"t3"
+],
+"t1_caravane_abandonnee": [
+"caravane_abandonnee_fouille",
+"t1"
+],
+"t2_caravane_abandonnee": [
+"caravane_abandonnee_fouille",
+"t2"
 ]
 }

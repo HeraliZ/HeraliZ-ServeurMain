@@ -13,6 +13,7 @@ for _p in (str(ICI), str(ICI.parent)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 import numpy as np  # noqa: E402
+from numba import njit  # noqa: E402
 
 import blocs as B  # noqa: E402
 from blocs import avec, NOMS  # noqa: E402,F401
@@ -1077,20 +1078,21 @@ def _tables_lumiere(v):
     return em, op, jour
 
 
+@njit(cache=True)
 def _etendre(L, op):
     """Propage une lumière déjà posée : un cran de perte par bloc, à travers tout ce qui ne l'arrête pas."""
-    for _ in range(15):
-        M = L.copy()
-        for ax in range(3):
-            for s in (1, -1):
-                a, b = [slice(None)] * 3, [slice(None)] * 3
-                a[ax], b[ax] = (slice(1, None), slice(None, -1)) if s == 1 else (slice(None, -1), slice(1, None))
-                np.maximum(M[tuple(a)], L[tuple(b)] - 1, out=M[tuple(a)])
-        M[op & (L == 0)] = 0
-        if (M == L).all():
-            break
-        L = M
-    return L
+    M = L.copy()
+    H, P, W = M.shape
+    for n in range(15, 1, -1):
+        for y in range(H):
+            for z in range(P):
+                for x in range(W):
+                    if M[y, z, x] == n:
+                        for d in range(6):
+                            a, b, c = y + (d == 0) - (d == 1), z + (d == 2) - (d == 3), x + (d == 4) - (d == 5)
+                            if 0 <= a < H and 0 <= b < P and 0 <= c < W and not op[a, b, c] and M[a, b, c] < n - 1:
+                                M[a, b, c] = n - 1
+    return M
 
 
 def lumiere(v):
@@ -1112,10 +1114,28 @@ def lumiere(v):
     return lampes[c], _etendre(ciel, O)[c], O[c]
 
 
+class _Partie:
+    """Une fenêtre d'un volume, avec le même langage (pose, a, vu, cave, notes)."""
+
+    def __init__(s, v, fen, xo, zo):
+        s.v, s.a, s.vu, s.cave, s.notes, s.xo, s.zo = v, v.a[fen], v.vu[fen], v.cave, v.notes, xo, zo
+
+    def pose(s, x, y, z, e):
+        s.v.pose(x + s.xo, y, z + s.zo, e)
+
+
 def eclairer(v, lampe="d:neon_plafonnier", mini=7, boite=None, maxi=60, hauteur=6, haute="d:lampe_suspendue[taille=grand]", sauf=()):
     """Ajoute des lampes tant qu'un endroit où l'on marche, à l'abri, reçoit moins de `mini`. lampe : sous un plafond proche ; haute : au bout d'une chaîne quand le plafond est loin.
     boite, sauf : (x0, y0, z0, x1, y1, z1), limites et coins laissés sombres. Renvoie le nombre de lampes."""
     v.controler(False)
+    if boite:                                                         # seulement la partie utile du volume (6 blocs de marge) : un grand bâtiment reste rapide
+        zo, xo = max(0, boite[2] - 6), max(0, boite[0] - 6)
+        fen = np.s_[:, zo:boite[5] + 7, xo:boite[3] + 7]
+        boite = (boite[0] - xo, boite[1], boite[2] - zo, boite[3] - xo, boite[4], boite[5] - zo)
+        sauf = [(q[0] - xo, q[1], q[2] - zo, q[3] - xo, q[4], q[5] - zo) for q in sauf]
+    else:
+        zo, xo, fen = 0, 0, np.s_[:, :, :]
+    vrai, v = v, _Partie(v, fen, xo, zo)
     vu = v.vu
     H, P, L = v.a.shape
     ln, ciel, O = lumiere(v)
@@ -1171,25 +1191,34 @@ def eclairer(v, lampe="d:neon_plafonnier", mini=7, boite=None, maxi=60, hauteur=
                 plaf[Y, Z, X] = False
                 allumer(X, Y, Z, lampe)
                 continue
-        fait = False                                                  # plafond loin : lampe pendue à cinq blocs du sol, au plus près
+        fait = False                                                  # plafond loin : lampe pendue à quatre blocs du sol, là où elle éclaire le plus
         if haute:
-            for r in range(5):
-                for a in range(-r, r + 1):
-                    for b in range(-r, r + 1):
-                        X, Z = x + a, z + b
-                        if fait or max(abs(a), abs(b)) != r or not (0 <= X < L and 0 <= Z < P):
-                            continue
-                        k = y
-                        while k < H and v.a[k, Z, X] == 1:
-                            k += 1
-                        if k >= H or not O[k, Z, X] or k - y < 4:
-                            continue
-                        h = min(k - 1, y + 5)
-                        for m in range(h + 1, k):
-                            v.pose(X, m - v.cave, Z, "chain")
-                        v.pose(X, h - v.cave, Z, haute)
-                        allumer(X, h, Z, haute)
-                        fait = True
+            niv, C = LUM.get(NOMS[B.ID(haute)].split("[")[0], 13), []
+            for a in range(-6, 7, 2):
+                for b in range(-6, 7, 2):
+                    X, Z = x + a, z + b
+                    if not (0 <= X < L and 0 <= Z < P) or v.a[y, Z, X] != 1:
+                        continue
+                    k = y
+                    while k < H and v.a[k, Z, X] == 1:
+                        k += 1
+                    if k < H and O[k, Z, X] and k - y >= 4 and all(ln[y + 3 if y + 3 < H else H - 1, Z + d if 0 <= Z + d < P else Z, X] < 14 for d in (-1, 0, 1)):
+                        C.append((min(k - 1, y + 3), Z, X, k))
+            best, bk = 3, None
+            for h, Z, X, k in C:
+                f = np.s_[max(0, h - 9):h + 10, max(0, Z - 11):Z + 12, max(0, X - 11):X + 12]
+                t = np.zeros(noir[f].shape, np.int16)
+                t[h - f[0].start, Z - f[1].start, X - f[2].start] = niv
+                g = int((noir[f] & (_etendre(t, O[f]) >= mini)).sum()) - .05 * (k - h)
+                if g > best:
+                    best, bk = g, (h, Z, X, k)
+            if bk:
+                h, Z, X, k = bk
+                for m in range(h + 1, k):
+                    v.pose(X, m - v.cave, Z, "chain")
+                v.pose(X, h - v.cave, Z, haute)
+                allumer(X, h, Z, haute)
+                fait = True
         if not fait:
             noir[y, z, x] = False
     return n

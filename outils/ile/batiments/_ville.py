@@ -668,11 +668,24 @@ class Ville:
         if cheminees:
             for x in (x0, x1):
                 for c in (z0 + 4, z1 - 5):
-                    for z in range(c, c + 3):
-                        for q in range(haut - 1, haut + 2):
-                            v.pose(x, q, z, "gray_terracotta")
-                        v.pose(x, haut + 2, z, "stone_brick_wall")
+                    self.souche(x, c, "z", P["mur"])
         return haut
+
+    def souche(self, X, Z, axe="z", mur=None, petite=False):
+        """Souche de cheminée modelée (3 de long, ou 1 si petite) posée au-dessus de ce qui est déjà bâti : (X, Z) = première case (volume), axe = sens de la longueur. Les creux dessous sont maçonnés."""
+        v = self.v
+        n = 1 if petite else 3
+        L = [(X, Z + i) if axe == "z" else (X + i, Z) for i in range(n)]
+        if not all(v.dedans(a, 0, b) for a, b in L):
+            return False
+        haut = [max([k for k in range(0, v.h) if v.lire(a, k, b) > 1], default=-1) for a, b in L]
+        base = max(haut) + 1
+        for (a, b), h in zip(L, haut):
+            plein = h >= 0 and B.DEFS[B.base(v.nom_de(a, h, b))]["plein"]
+            for k in range(h if h >= 0 and not plein else h + 1, base):      # une dalle ou une marche sous la souche : remplacée par de la maçonnerie
+                v.pose(a, k, b, mur or self.P["mur"])
+        nom = "cheminee_brique_petite" if petite else "cheminee_brique"
+        return v.meuble(L[-1][0], base, L[-1][1], nom, "east") if axe == "z" else v.meuble(L[0][0], base, L[0][1], nom, "south")
 
     def lucarne(self, x, z, y, face, large=1):
         """Lucarne maçonnée sur le versant raide : fenêtre de `large` cases à partir de x (plan), z = ligne du mur des combles."""

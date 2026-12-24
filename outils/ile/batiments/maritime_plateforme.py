@@ -10,6 +10,7 @@ import math
 from diagonales import cable, poutre, treillis
 from registre import batiment
 from _maritime import AIR, VEC, Repere, combles, mouiller, rond
+from _lumiere import eclairer as completer
 from _maritime_meubles import eclairer, ranger
 from _salles import porte_a_carte, salle
 
@@ -187,7 +188,7 @@ def derrick(v):
             v.pose(x, y, z, SOMBRE if (coin or ceint) and y <= SOMMET - 13 else "red_concrete" if coin or ceint else e)
     v.boite(CX - 2, SOMMET + 1, CZ - 2, CX + 2, SOMMET + 1, CZ + 2, TOLE)
     bord_pont(v, rect(CX - 2, CZ - 2, CX + 2, CZ + 2), SOMMET + 2)
-    v.boite(CX, SOMMET + 2, CZ, CX, SOMMET + 4, CZ, FER); v.pose(CX, SOMMET + 5, CZ, "d:lampe_rouge_fixe[facing=up]")
+    v.boite(CX, SOMMET + 2, CZ, CX, SOMMET + 4, CZ, FER); v.pose(CX, SOMMET + 5, CZ, "d:lampe_mineur[facing=south,pose=sol]")
     # mouflage, tige, table de rotation
     v.boite(CX, P + 16, CZ, CX, SOMMET, CZ, "chain"); v.boite(CX - 1, P + 14, CZ, CX + 1, P + 15, CZ, JAUNE); v.pose(CX, P + 13, CZ, "d:crochet_grue")
     v.boite(CX, B - 38, CZ, CX, P + 12, CZ, TG)
@@ -542,7 +543,7 @@ def quartier(v):
     for x, z, q in ((25, 50, "sw"), (26, 50, "s"), (27, 50, "s"), (25, 49, "w")):
         R.rambarde({(x, 25, z): q})
     treillis(v, 33, 21, 20, "east", "droite", 13, "rouille")
-    v.pose(33, 34, 20, "d:lampe_rouge_fixe[facing=up]"); v.meuble(32, 21, 23, "parabole_sol", "south") if v.libre(32, 21, 23) and v.libre(33, 21, 22) else None
+    v.pose(33, 34, 20, "d:lampe_mineur[facing=south,pose=sol]"); v.meuble(32, 21, 23, "parabole_sol", "south") if v.libre(32, 21, 23) and v.libre(33, 21, 22) else None
     v.pose(34, 31, 20, "d:antenne_parabolique[facing=east]"); v.pose(32, 28, 20, "d:antenne_parabolique[facing=west]")
     for x, z in ((20, 21), (23, 21), (21, 52)):
         for dx, dz, q in ((0, 0, "no"), (1, 0, "ne"), (0, 1, "so"), (1, 1, "se")):
@@ -778,6 +779,7 @@ def plateforme(v, alea, o):
     eclairer(v, [((18, 1, 19, 33, 3, 54), "d:neon_plafonnier", 9), ((18, 6, 19, 33, 8, 54), "d:neon_plafonnier", 16), ((18, 11, 19, 33, 13, 54), "d:neon_plafonnier", 9), ((18, 16, 19, 33, 18, 54), "d:neon_plafonnier", 9), ((28, 21, 32, 33, 23, 41), "d:lampe_urgence", 1),
                  ((22, B + 1, 19, 39, -3, 54), "d:neon_plafonnier", 8), ((56, B + 1, 41, 67, -4, 53), "d:neon_plafonnier", 4), ((41, 16, 28, 42, 18, 34), "d:lampe_urgence", 1)], seuil=7)
     eclairer(v, [((20, B + 1, 18, 69, -1, 55), "d:projecteur[facing=south,pose=plafond]", 9), ((38, 1, 15, 60, 13, 58), "d:projecteur[facing=south,pose=plafond]", 5)], seuil=5)
+    completer(v, mini=6)
     v.entree(40, 61, "south", y=-16)
     v.notes["sol"] = "eau"
     mouiller(v, EAU)

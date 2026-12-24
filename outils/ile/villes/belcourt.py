@@ -67,6 +67,8 @@ def amenager(T, poses):
     n[conge] += 1
     b1 = nd.gaussian_filter(np.random.default_rng(11).normal(size=m.shape), 2.4)        # bas-côtés des rues déneigées : le gravier ne perce que par plaques (les rues enneigées : routes/appliquer.py)
     mat[m & (mat == 46) & (b1 < 1.1 * b1.std())] = 6
+    a, e = slice(-886 - Z0, -878 - Z0), slice(-806 - X0, -772 - X0)      # entre le parvis et la place de la gare : des pavés, pas une bande de neige
+    mat[a, e][np.isin(mat[a, e], (0, 6)) & ~np.isin(occ[a, e], (1, 2, 4, 5))] = 42
     pts = np.concatenate([np.asarray(pts, np.int64).reshape(-1, 4), cables(B)])
     noms = np.array([B.NOMS[i].split("[")[0].split(":")[-1] in ETE if B.NOMS[i] else False for i in range(len(B.NOMS))])
     terre = np.array([B.NOMS[i].split("[")[0].split(":")[-1] == "farmland" if B.NOMS[i] else False for i in range(len(B.NOMS))])

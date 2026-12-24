@@ -121,9 +121,11 @@ ouvrir("banque", 412, 111, 331, "south", 3, 3); ouvrir("miroir", 412, 109, 346, 
 ouvrir("briques", 370, 92, 325, "south"); ouvrir("parking", 370, 93, 333, "north"); ouvrir("arbre", 511, 80, 270, "south", 5, 5); ouvrir("coupee", 514, 94, 233, "south", 5, 5)
 ouvrir("administration", 521, 104, 389, "south", 7, 6); ouvrir("administration", 521, 100, 389, "south", 5, 4)
 # du Grand Hôtel à la voie express, et du centre administratif au toit du grand magasin
-T_LIENS["vertigny_passerelle_4"], T_LIENS["vertigny_passerelle_5"] = (12, 20, 32), (34, 20, 12)
+T_LIENS["vertigny_passerelle_4"], T_LIENS["vertigny_passerelle_5"], T_LIENS["vertigny_passerelle_9"] = (12, 20, 32), (34, 20, 12), (90, 26, 12)
 LIENS.append(lien("vertigny_passerelle_4", (536, 80, 172), (536, 81, 187), fleche=0.8)); ouvrir("hotel", 536, 80, 172, "south")
 LIENS.append(lien("vertigny_passerelle_5", (540, 100, 359), (555, 98, 359), fleche=0.8)); ouvrir("administration", 540, 100, 359, "east"); ouvrir("magasin", 555, 98, 359, "west", 3, 3)
+# et le plus long : de la tour de verre au centre administratif, soixante-dix blocs de planches au-dessus de la rivière
+LIENS.append(lien("vertigny_passerelle_9", (431, 113, 361), (502, 108, 361), bas=7, fleche=4.0, trous=0.10)); ouvrir("miroir", 430, 113, 361, "east"); ouvrir("administration", 503, 108, 361, "west")
 
 RASE = {}                                                              # clé d'immeuble -> boîtes à vider (deux coins du monde) là où un arbre traverse
 
@@ -179,7 +181,7 @@ def amenager(T, poses):
     from vertigny_aides import lampadaire, petit_arbre, voiture
     x0, z0, x1, z1 = CADRE
     S = (slice(z0 + 2048, z1 + 2048), slice(x0 + 2048, x1 + 2048))
-    h, n, eau, mat, occ, foret, ess = (T[k][S] for k in ("h", "n", "eau", "mat", "occupe", "foret", "essence"))
+    h, n, eau, mat, occ, foret, ess, bio = (T[k][S] for k in ("h", "n", "eau", "mat", "occupe", "foret", "essence", "bio"))
     H, L = h.shape
     zz, xx = np.mgrid[z0:z1, x0:x1]
     al = np.random.default_rng(470300)
@@ -298,16 +300,21 @@ def amenager(T, poses):
     q = bruit(8, 8)
     mat[abords] = np.where(q[abords] < 0.36, 43, np.where(q[abords] < 0.52, 45, np.where(q[abords] < 0.62, 15, 0)))
     ville = np.hypot(xx - 470, zz - 300) < 182
+    verte = np.hypot(xx - 470, zz - 300) < 172 + 34 * bruit(26, 12)    # le désert voisin s'arrête au bord de la ville, sur une ligne irrégulière
+    sable = verte & np.isin(mat, (2, 5, 7, 10, 21)) & (eau <= h)
+    mat[sable] = np.where(q[sable] < 0.35, 8, 0)
+    foret[verte & (occ == 0)] = np.maximum(foret[verte & (occ == 0)], 120)
     friche = ville & np.isin(occ, (0, 3)) & ~abords
     mat[friche] = np.where(q[friche] < 0.30, 8, np.where(mat[friche] == 1, 0, mat[friche]))
     foret[ville & (occ == 0)] = np.maximum(foret[ville & (occ == 0)], 150)
     ess[ville & (occ == 0)] = 1
+    bio[verte] = 5                                                     # une ville au climat de forêt : herbe bien verte, ni palmiers ni herbes sèches au bord de l'eau
     occ[couvert & (occ == 0)] = 8
 
     # ---- rues reprises : herbe dans les fentes, par grandes taches, plus dense au bord
     g1, g2 = bruit(10, 9), bruit(3.2, 10)
     dbord = nd.distance_transform_edt(np.isin(occ, (1, 2)))
-    seuil = 0.60 - 0.12 * np.clip(1 - (dbord - 1) / 4, 0, 1)
+    seuil = 0.655 - 0.13 * np.clip(1 - (dbord - 1) / 4, 0, 1)
     vert = np.isin(occ, (1, 2)) & (0.62 * g1 + 0.38 * g2 > seuil)
     dedans = nd.binary_erosion(vert)
     for k, i in np.argwhere(vert):
@@ -320,10 +327,11 @@ def amenager(T, poses):
         N = min(7, nn + 1 + int(dedans[k, i] and u < 0.55))
         plante = "herbe" if u < 0.70 else "fougere" if u < 0.97 else ("fleur_jaune", "fleur_blanche")[int(al.integers(2))]
         if 0 <= y + 1 - Y0 + 14 < 54:
-            v.pose(i, y + 1 - Y0, k, "d:couche_touffe[niveau=%d,sol=%s,plante=%s]" % (N, "herbe" if al.random() < 0.7 else "litiere", plante))
+            sol = "herbe" if g2[k, i] > 0.42 else "litiere"
+            v.pose(i, y + 1 - Y0, k, "d:couche_touffe[niveau=%d,sol=%s,plante=%s]" % (N, sol, plante) if al.random() < 0.42 else "d:couche_%s[niveau=%d]" % (sol, N))
     for k, i in np.argwhere((place | quai) & (np.isin(mat, (0, 15))) & ~bord):
-        if al.random() < 0.55 and v.lire(i, 1, k) == 0:
-            v.pose(i, 1, k, "d:couche_touffe[niveau=%d,sol=%s,plante=%s]" % (1 + int(g2[k, i] > 0.55), "herbe" if al.random() < 0.8 else "litiere", "herbe" if al.random() < 0.6 else "fougere"))
+        if al.random() < 0.36 and v.lire(i, 1, k) == 0:
+            v.pose(i, 1, k, "d:couche_touffe[niveau=%d,sol=%s,plante=%s]" % (1 + int(g2[k, i] > 0.55), "herbe" if g2[k, i] > 0.35 else "litiere", "herbe" if al.random() < 0.5 else "fougere"))
 
     # ---- arbres : la place est une forêt, les rues ont la leur
     pris = []
@@ -345,8 +353,9 @@ def amenager(T, poses):
             pris.append((i, k))
             return True
         return False
-    for a, b in ((507, 346), (527, 316)):
-        pris.append((a - x0, b - z0))
+    for q_ in VUES:                                                    # rien ne se pose à l'endroit d'une photo
+        if isinstance(q_[2], str):
+            pris.append((int(q_[1]) - x0, int(q_[3]) - z0))
     for _ in range(150):
         X_, Z_ = int(al.integers(495, 541)), int(al.integers(310, 351))
         if abs(X_ - 517) + abs(Z_ - 333) > 10:
@@ -444,7 +453,7 @@ def amenager(T, poses):
     return out, loot
 
 
-VUES = [["avenue_sous_la_tour", 495, "+1.7", 396, 274, -16], ["place_foret", 538, "+1.7", 349, 135, -4], ["quai", 446, "+1.7", 236, 0, -8], ["rue_du_pont", 374, "+1.7", 283, 275, -10],
-        ["voie_express", 352, 82.7, 199, 268, 2], ["grue_couchee", 440, 109.7, 225, 270, 5], ["figuier_de_rue", 424, "+1.7", 298, 170, -38], ["arbre_sur_la_riviere", 486, "+1.7", 346, 125, -10],
-        ["du_toit_de_l_art_deco", 424, 123.7, 268, 225, 8], ["ile_du_figuier", 520, 68.7, 301, 175, -16], ["quai_du_metro", 495.5, 60.6, 327.5, 270, 2], ["dans_la_tour_couchee", 521.5, 93.6, 409, 180, 6],
-        ["archives_de_la_banque", 427, 91.6, 328, 125, 8], ["vue_d_ensemble", 306, 150, 392, 232, 16]]
+VUES = [["avenue_sous_la_tour", 496, "+1.7", 396, 274, -16], ["place_foret", 538, "+1.7", 349, 135, -4], ["rue_du_pont", 374, "+1.7", 283, 275, -10], ["voie_express", 392, 82.7, 196, 268, 2],
+        ["grue_couchee", 440, 109.7, 225, 270, 5], ["grue_vue_du_quai", 462, "+1.7", 254, 190, -28], ["arbre_sur_la_riviere", 486, "+1.7", 346, 125, -10], ["rue_inondee", 505, 68.7, 300, 270, 2],
+        ["ile_du_figuier", 520, 68.7, 301, 175, -16], ["rue_des_tilleuls", 394, "+1.7", 330, 190, -12], ["quai_du_metro", 495.5, 60.6, 327.5, 270, 2], ["dans_la_tour_couchee", 515.5, 90.6, 403.5, 0, -6],
+        ["archives_de_la_banque", 427, 91.6, 328, 125, 8], ["vue_d_ensemble", 300, 165, 440, 218, 22]]

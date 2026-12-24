@@ -64,21 +64,12 @@ def dessiner():
     v.poser("petit_verger", -640, 700, 0, style="rien")
     v.poser("petit_rucher", -868, 912, 0, style="rien")
     # bourg serré, des deux côtés des ruelles
-    S = dict(style="mitoyen", ecart=(0, 1), retrait=(0, 1), dmax=5.5, degats=.27, loin=70, arriere=2)
-    v.remplir("grande_rue", "g", 116, 196, VIEUX, **S)
-    v.remplir("grande_rue", "d", 116, 196, VIEUX, **S)
-    v.remplir("grande_rue", "g", 226, 285, VIEUX, **S)
-    v.remplir("grande_rue", "d", 250, 292, VIEUX, **S)
-    v.remplir("rue_basse", "g", 8, -8, VIEUX, limite=7, **S)
-    v.remplir("rue_basse", "d", 8, -8, VIEUX, limite=5, **S)
-    v.remplir("rue_haute", "g", 8, -10, VIEUX, limite=7, **S)
-    v.remplir("rue_haute", "d", 8, -10, VIEUX, limite=4, **S)
-    v.remplir("rue_remparts", "g", 8, 70, VIEUX, limite=4, **S)
-    v.remplir("rue_remparts", "d", 8, 70, VIEUX, limite=4, **S)
-    v.remplir("montee_sud", "d", 2, -2, VIEUX, limite=4, **S)
-    v.remplir("rue_tanneurs", "g", 8, 70, VIEUX, limite=4, **S)
-    v.remplir("rue_tanneurs", "d", 8, 60, VIEUX, limite=3, **S)
-    v.remplir("rue_eglise", "d", 10, 60, VIEUX[:3] + VIEUX[5:], limite=3, **S) if False else None
+    S = dict(style="mitoyen", ecart=(0, 1), retrait=(0, 1), dmax=5.5, degats=.27, loin=70, arriere=2, rangee=2)
+    ETROITES = ["bourg_etroite", "bourg_galerie", "bourg_echoppe", "bourg_passage"]
+    for r, c, d0, d1, l, n in (("grande_rue", "g", 116, 196, VIEUX, 8), ("grande_rue", "d", 124, 160, ETROITES, 4), ("grande_rue", "d", 170, 198, ETROITES, 3), ("grande_rue", "g", 226, 285, VIEUX, 5), ("grande_rue", "d", 250, 292, VIEUX, 4),
+                               ("rue_basse", "g", 8, -8, VIEUX, 7), ("rue_basse", "d", 8, -8, VIEUX, 5), ("rue_haute", "g", 8, -10, VIEUX, 8), ("rue_haute", "d", 8, -10, VIEUX, 5),
+                               ("rue_remparts", "d", 8, 76, VIEUX, 5), ("montee_sud", "d", 2, -2, ETROITES, 4), ("rue_remparts", "g", 40, 86, ETROITES, 3), ("rue_tanneurs", "g", 8, 34, ETROITES, 2), ("rue_tanneurs", "d", 8, 66, ETROITES, 4)):
+        J.rangee(v, r, c, d0, d1, l, limite=n, **S)
     # maisons à jardin plus loin
     P = dict(style="village", ecart=(5, 9), retrait=(1, 3), dmax=5.0)
     for r, n in (("rue_eglise", 6), ("rue_moulin", 5), ("route_plaine", 2), ("grande_rue", 4)):
@@ -108,7 +99,7 @@ def dessiner():
     J.fleurir_facades(v)
     W.details(v, J, 20)
     J.place_vivante(v, "place_halle", arbres=5, fam="chene", ks=(0, 1, 2), bancs=5, etals=5, jardinieres=5, lampes=4, voitures=1)
-    J.place_vivante(v, "mail", masque=mail, arbres=8, fam="chene", ks=(1, 2, 3), bancs=5, etals=0, jardinieres=0, lampes=2, voitures=1, marge=3)
+    J.place_vivante(v, "mail", masque=mail, arbres=8, fam="platane", ks=(1, 2, 3), bancs=5, etals=0, jardinieres=0, lampes=2, voitures=1, marge=3)
     J.place_vivante(v, "place_mairie", arbres=3, bancs=4, etals=0, jardinieres=4, lampes=2)
     v.cloturer(lambda b: b.get("clot"))
     W.allees(v)

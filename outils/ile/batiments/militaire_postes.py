@@ -10,9 +10,8 @@ from _grands import poser_grand
 VUES = {"militaire_poste_garde": [("Sous l'auvent", 6.0, 2.62, 17.5, 175, -2), ("Dans la guérite", 19.4, 2.62, 8.4, 125, 8)],
         "poste_barrage_routier": [("Arrivée par la route", 17.5, 2.62, 36.0, 180, 2), ("Au milieu du barrage", 16.0, 2.62, 25.0, 215, 4), ("De l'autre côté", 17.0, 4.0, 0.5, 0, 8)],
         "poste_tour_guet": [("Au pied", 15.5, 2.62, 16.0, 135, -6), ("Dans la cabine", 9.6, 12.62, 9.6, 135, 10)],
-        "poste_observation_enterre": [("La tranchée", 14.6, 2.8, 1.0, 5, 14), ("Salle d'observation", 20.4, 1.62, 15.0, 65, 4), ("Couchettes", 12.6, 1.62, 12.4, 135, 8), ("De devant", 15.0, 2.62, 33.0, 180, -2)],
+        "poste_observation_enterre": [("La tranchée", 14.6, 2.8, 1.0, 5, 14), ("Salle d'observation", 20.4, 1.62, 16.6, 78, 4), ("Couchettes", 12.6, 1.62, 12.4, 135, 8), ("De devant", 15.0, 2.62, 33.0, 180, -2)],
         "poste_camp_onu": [("L'entrée", 29.0, 2.62, 49.0, 180, 0), ("Allée centrale", 29.0, 2.62, 34.0, 180, 0), ("Tente de soins", 21.4, 2.62, 35.5, 90, 6), ("Distribution", 45.0, 2.62, 36.5, 215, 8), ("D'en haut", 4.0, 16.0, 52.0, 225, 24)]}
-RB = ("red_concrete", "white_concrete")
 
 
 def sous_tente(v, forme, dx, dz, quarts=0, dy=0, garder=99, **o):
@@ -55,13 +54,9 @@ def militaire_poste_garde(v, alea, o):
     v.boite(13, 4, 4, 20, 5, 12, M)
     for x in (4, 8):
         v.pose(x, 5, 11, "d:projecteur[pose=plafond,facing=south]")
-    # barrières : une baissée, une levée
-    for x in (1, 11):
-        v.boite(x, 1, 14, x, 2, 14, S)
-    for x in (3, 5):
-        v.pose(x, 1, 14, "d:barrage_routier[facing=south]")
-    for k in range(4):
-        v.pose(11, 3 + k, 14, RB[k % 2])
+    # barrières levantes : une baissée sur la moitié ouest, l'autre levée
+    coin(v, 1, 1, 14, "barriere_levante_baissee", "south")
+    coin(v, 11, 1, 14, "barriere_levante_levee", "north")
     for x, z in ((3, 1), (8, 2)):
         v.pose(x, 1, z, "u:herisson[facing=south]")
     sacs(v, [(13, 15), (14, 15), (15, 15), (15, 14)], 1, 1)

@@ -69,7 +69,7 @@ def gares(V,v,S,liste):
         if not dans(v,*m(0,P),60): continue
         for x in (-demi+4,-demi//3,demi//3,demi-5): lampadaire(V,S,*m(x,P+CG.devant(b)-2),gar,haz(n,x)<.5)
         for x in (-demi+9,demi-12):
-            for k in(0,1): meuble(V,S,*m(x+k,P+1),'jardiniere',vil)
+            for k in(0,1): b.startswith('neige_') or meuble(V,S,*m(x+k,P+1),'jardiniere',vil)
         meuble(V,S,*m(demi//2+2,P+CG.devant(b)-3),'abribus',vil); meuble(V,S,*m(-demi//2-3,P+CG.devant(b)-3),'panneau_gare',vil)
         for i,x in enumerate((-demi+13,-4,demi-16)):
             if haz(n,i,7)<.62: vehicule(V,S,*m(x,P+5+int(3*haz(n,i))),VOITURES[int(haz(n,i,3)*len(VOITURES))],face_de(ex) if haz(n,i,5)<.7 else vil)
@@ -77,7 +77,11 @@ def gares(V,v,S,liste):
             for s in(-1,1):                                              # haies taillées de chaque côté de la place
                 for k in range(P-2,P+CG.devant(b)-6):
                     x,z=m(s*(demi+1)-(1 if s>0 else 0),k); x,z=int(math.floor(x)),int(math.floor(z)); y=S.y(x,z)
-                    if S.occ_(x,z) in(0,2,3): V.pose(x,y,z,'minecraft:oak_leaves[distance=7,persistent=true,waterlogged=false]')
+                    if S.occ_(x,z) not in(0,2,3): continue
+                    if b.startswith('neige_'):                           # sous la neige : un muret bas, avec de la neige dessus par endroits
+                        V.pose(x,y,z,'minecraft:stone_brick_wall')
+                        if haz(k//3,s,31)<.55: V.pose(x,y+1,z,'heraliz_decors:couche_neige[niveau=2]' if 'heraliz_decors:couche_neige' in B.DEFS else 'minecraft:snow[layers=2]')
+                    else: V.pose(x,y,z,'minecraft:oak_leaves[distance=7,persistent=true,waterlogged=false]')
 DR={'south':(1,0),'north':(-1,0),'east':(0,-1),'west':(0,1)}               # la droite de celui qui regarde l'objet de face
 VF={'south':(0,1),'north':(0,-1),'east':(1,0),'west':(-1,0)}
 OPP={'south':'north','north':'south','east':'west','west':'east'}

@@ -56,7 +56,7 @@ def poste_police(v, alea, o):
     v.toit_pentes(ox - 1, oz - 1, ox + 18, oz + 14, 6, P["toit"], "x", P["mur"], debord=1, faitage=avec(P["toit_dalle"], type="bottom"), pente=0.5)
     b.fermer_pignons((ox - 1, ox + 18), oz - 1, oz + 14, 6)
     for x in (10, 13):
-        v.pose(ox + x, 5, oz + 15, "d:gyrophare")
+        v.pose(ox + x, 5, oz + 15, "d:gyrophare[allume=false]")      # éteint : allumé, il rougit tout l'écran
     # auvent d'entrée, parvis, voiture sous abri
     v.boite(ox + 9, 0, oz + 15, ox + 14, 0, oz + 17, "smooth_stone")
     v.boite(ox + 20, 0, oz + 2, ox + 26, 0, oz + 17, "d:bitume_fissure")
@@ -114,16 +114,12 @@ def cabinet_medical(v, alea, o):
         v.pose(X, 5, Z, P["cadre"])
     v.toit_pentes(ox - 1, oz - 1, ox + 18, oz + 13, 6, P["toit"], "x", P["mur"], debord=1, faitage=avec(P["toit_dalle"], type="bottom"), pente=0.5)
     b.fermer_pignons((ox - 1, ox + 18), oz - 1, oz + 13, 6)
-    for k in range(9, 13):                                           # souche de cheminée
-        v.pose(ox + 14, k, oz + 4, "bricks" if k < 12 else P["cadre"])
+    b.souche(ox + 14, oz + 4, petite=True)
     v.boite(ox + 6, 0, oz + 14, ox + 9, 0, oz + 16, "smooth_stone")
     v.boite(ox + 6, 4, oz + 14, ox + 9, 4, oz + 15, avec(P["dalle"], type="top"))
     # croix blanche sur fond vert, sur mât
     X, Z = ox + 13, oz + 15
-    b.colonne(X, Z, 1, 3, "stone_brick_wall")
-    for i in (-1, 0, 1):
-        for k in (0, 1, 2):
-            v.pose(X + i, 4 + k, Z, "snow_block" if i == 0 or k == 1 else "d:beton_peint_vert")
+    v.meuble(X - 1, 1, Z, "croix_pharmacie_mat", "south")
     v.pose(ox + 3, 1, oz + 15, "d:banc_parc[facing=south]")
     b.fondations(N)
     b.user(2, 5, 0.05)
@@ -198,8 +194,7 @@ def bureau_poste(v, alea, o):
                 if v.lire(ox + x, 11 + k, z) < 2:
                     v.pose(ox + x, 11 + k, z, P["toit_plein"])
     v.pose(ox + 6, 12, zf + 1, "d:horloge_murale[facing=south]")
-    for k in range(13, 19):
-        v.pose(ox + 11, k, oz + 4, "bricks" if k < 18 else P["cadre"])
+    b.souche(ox + 11, oz + 4, petite=True)
     v.boite(ox + 5, 0, zf + 1, ox + 10, 0, zf + 2, "smooth_stone")
     v.boite(ox + 5, 4, zf + 1, ox + 10, 4, zf + 2, P["cadre"])
     for x in (5, 10):
@@ -287,6 +282,7 @@ def salle_fetes(v, alea, o):
         b.colonne(ox + x, zf + 3, 1, 3, "stripped_dark_oak_log[axis=y]")
     v.toit_pentes(ox + 8, zf + 1, ox + 15, zf + 3, 4, P["toit"], "z", "spruce_planks", debord=0, faitage=avec(P["toit_dalle"], type="bottom"), pente=0.5)
     v.boite(ox + 16, 0, oz - 2, ox + 18, 0, oz - 2, "smooth_stone")
+    v.meuble(ox + 4, 1, zf + 1, "panneau_affichage", "south")
     b.fondations(N)
     b.user(2, 5, 0.05)
     v.entree(ox + 11, zf + 4, "south", 1)

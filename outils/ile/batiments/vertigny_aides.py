@@ -20,7 +20,8 @@ from _degats import (Arbre, arbre_couche, arbre_geant, casser, debris, enlever, 
                      trou_toit, variantes, verdure, _disque)
 
 ZONE = ("vertigny",)
-B.DEFS["heraliz_decors:couche_touffe"]["dur"] = False                 # contrôle de circulation : une couche d'herbe se marche sans sauter
+for _n in ("couche_touffe", "couche_herbe", "couche_litiere"):        # contrôle de circulation : une couche d'herbe se marche sans sauter
+    B.DEFS["heraliz_decors:" + _n]["dur"] = False
 
 
 def lierre(v, face="south", densite=0.4, **k):
@@ -33,6 +34,32 @@ FEUILLE = {k: "%s_leaves[persistent=true]" % k for k in ("oak", "dark_oak", "jun
 
 
 # ------------------------------------------------------------------------------------------------ façades
+def verdure(v, x0, y0, z0, x1, y1, z1, densite=0.35, arbustes=0.03, portee=4, **_):
+    """La nature entre près des ouvertures et sous les trous : tapis de mousse et couches minces d'herbe POSÉS sur le plancher (jamais à la place d'un bloc : on verrait des carrés verts au plafond du dessous)."""
+    from _degats import _eclaire
+    x0, x1, z0, z1 = max(0, min(x0, x1)), min(v.l - 1, max(x0, x1)), max(0, min(z0, z1)), min(v.p - 1, max(z0, z1))
+    y0, y1 = max(-v.cave + 1, y0), min(v.h - 2, y1)
+    a = v.alea
+    for y in range(y0, y1 + 1):
+        m = v.taches((z1 - z0 + 1, x1 - x0 + 1), min(1, densite * 1.5), 2.6)
+        for k, i in np.argwhere(m):
+            x, z = x0 + int(i), z0 + int(k)
+            if v.lire(x, y + 1, z) != 1 or g_de(v, x, y, z) != "plein" or not _eclaire(v, x, y + 1, z, portee):
+                continue
+            n = B.base(v.lire(x, y, z))
+            if any(t in n for t in ("glass", "gravel", "_log", "_wood")):
+                continue
+            bord = not (0 < k < m.shape[0] - 1 and 0 < i < m.shape[1] - 1 and m[k - 1, i] and m[k + 1, i] and m[k, i - 1] and m[k, i + 1])
+            u = a.random()
+            if bord:
+                if u < 0.6:
+                    v.pose(x, y + 1, z, "moss_carpet")
+            elif u < arbustes and g_de(v, x, y + 2, z) == "vide":
+                v.pose(x, y, z, "rooted_dirt"); v.pose(x, y + 1, z, ("azalea", "oak_sapling")[int(a.integers(2))])
+            else:
+                v.pose(x, y + 1, z, "d:couche_touffe[niveau=1,sol=%s,plante=%s]" % ("herbe" if u < 0.7 else "litiere", "herbe" if a.random() < 0.6 else "fougere") if u < 0.5 else "d:couche_%s[niveau=1]" % ("herbe" if u < 0.8 else "litiere"))
+
+
 def cote(R, c):
     """(face, longueur, u -> (x, z)) d'un côté de R ; u va de gauche à droite pour celui qui regarde la façade de dehors. c : s, n, e, o."""
     x0, z0, x1, z1 = R
@@ -377,8 +404,8 @@ def prairie(v, x0, z0, x1, z1, y, part=0.5, herbe=0.42, arbustes=0.02, mousse="m
             p = "herbe" if r < 0.72 else "fougere" if r < 0.97 else ("fleur_jaune", "fleur_blanche")[int(a.integers(2))]
             if r < arbustes:
                 v.pose(x, y, z, "grass_block"); v.pose(x, y + 1, z, ("azalea", "oak_sapling")[int(a.integers(2))])
-            elif bord and r > 0.9:
-                v.pose(x, y, z, mousse)
+            elif bord and r > 0.8:
+                v.pose(x, y + 1, z, "moss_carpet")
             else:
                 v.pose(x, y + 1, z, "d:couche_touffe[niveau=%d,sol=%s,plante=%s]" % (n, "herbe" if a.random() < 0.8 else "litiere", p))
 
@@ -413,7 +440,7 @@ def arbuste(v, x, y, z):
     return "buisson" in A3.FICHES and A3.arbre(v, x, y, z, "buisson", int(v.alea.integers(len(A3.FICHES["buisson"]))), int(v.alea.integers(4)))
 
 
-def geant(v, x, z, y=0, haut=34, d=4, essence="figuier", percer=False, etages=((0.60, 5, 10, 5), (0.92, 3, 6, 5)), basses=(), contreforts=True, mousse=0.45, lianes=0.10, tour=None, formes=(("chene", 5), ("chene", 3), ("hetre", 2)), cime=("chene", 4)):
+def geant(v, x, z, y=0, haut=34, d=4, essence="figuier", percer=False, etages=((0.60, 5, 10, 5), (0.92, 3, 6, 5)), basses=(), contreforts=True, mousse=0.45, lianes=0.10, tour=None, formes=(("chene", 5), ("chene", 3), ("chene", 5)), cime=("chene", 4)):
     """Arbre géant debout : pied à contreforts et tronc noueux en blocs d'écorce, branches maîtresses qui montent, et au bout de chacune un grand chêne modelé (_arbres3d) qui la prolonge : un houppier large, ajouré, léger.
     (x, z) : milieu du tronc, y : dernier bloc plein du sol. etages : (hauteur de départ le long du tronc 0 à 1, nombre, portée, montée) ; basses : branches à part [(angle en degrés 0 est 90 sud, hauteur, portée, montée, numéro de forme)].
     Rend [(x, y, z)] des pieds de houppier."""
@@ -447,8 +474,8 @@ def geant(v, x, z, y=0, haut=34, d=4, essence="figuier", percer=False, etages=((
         c2 = c + np.array((math.cos(an + 0.12) * port * 0.88, mont * 0.55, math.sin(an + 0.12) * port * 0.88))
         c3 = c + np.array((math.cos(an + 0.16) * port, mont, math.sin(an + 0.16) * port))
         A.segment(c, c1, r, r * 0.8, mousse=mousse * 0.6)
-        A.segment(c1, c2, r * 0.8, r * 0.6)
-        A.segment(c2, c3, r * 0.6, 0.72)
+        A.segment(c1, c2, r * 0.8, 0.66)
+        A.segment(c2, c3, 0.66, 0.6)
         g = c1 + np.array((math.cos(an - 0.8) * port * 0.35, mont * 0.4, math.sin(an - 0.8) * port * 0.35))      # une fourche nue, moussue
         A.brin(c1, g)
         pieds.append((c3, forme))
@@ -456,7 +483,7 @@ def geant(v, x, z, y=0, haut=34, d=4, essence="figuier", percer=False, etages=((
     for e, (t0, nb, port, mont) in enumerate(etages):
         for k in range(nb):
             an = q0 + 0.6 * e + 2 * math.pi * (k + a.uniform(-0.14, 0.14)) / nb
-            maitresse(axe(min(0.98, t0 + a.uniform(-0.05, 0.05))), an, port * a.uniform(0.88, 1.12), mont * a.uniform(0.85, 1.2), max(0.9, R * (0.62 - 0.14 * e)), formes[(k + e) % len(formes)])
+            maitresse(axe(min(0.98, t0 + a.uniform(-0.05, 0.05))), an, port * a.uniform(0.88, 1.12), mont * a.uniform(0.85, 1.2), max(0.8, R * (0.46 - 0.10 * e)), formes[(k + e) % len(formes)])
     for an, h, port, mont, forme in basses:
         maitresse(axe(min(0.95, h / H)), math.radians(an), port, mont, max(0.95, R * 0.55), formes[forme % len(formes)])
     A.poser(par_dessus=percer)
@@ -474,8 +501,7 @@ def geant(v, x, z, y=0, haut=34, d=4, essence="figuier", percer=False, etages=((
         p = tuple(int(math.floor(t)) for t in c)
         for k in range(1, 4):
             if v.dedans(p[0], p[1] + k, p[2]) and v.lire(p[0], p[1] + k, p[2]) < 2 and genre(v.lire(p[0], p[1] + k - 1, p[2])) == "plein":
-                if a.random() < 0.8:
-                    arbuste(v, p[0], p[1] + k, p[2])
+                arbuste(v, p[0], p[1] + k, p[2])
                 break
     A.lianes(lianes)
     return out
@@ -703,6 +729,11 @@ def signature(v, x0, z0, x1, z1, y, theme, niveau, butin_, murs, portes):
         for k in (1, 2):
             casser(v, x, y + k, z)
             v.pose(x, y + k, z, "air")
+        for i in range(-1, 2):                                       # rien devant la porte
+            for j in range(-2, 3):
+                for a, c in ((x + i, z + j), (x + j, z + i)):
+                    if v.dedans(a, y + 1, c) and genre(v.lire(a, y + 1, c)) == "objet":
+                        enlever(v, a, y + 1, c)
     archives(v, x0, y + 1, z0, x1 - x0 + 1, z1 - z0 + 1, theme, niveau=niveau, butin=butin_, vider=True)
 
 

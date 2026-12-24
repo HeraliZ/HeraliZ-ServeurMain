@@ -3,7 +3,7 @@ Quatre accès : le bâtiment d'entrée (sud), l'escalier du puits à ciel ouvert
 import math
 
 from _militaire import *  # noqa: F401,F403
-from _militaire import batiment, avec, etage, escalier_u, coin, ventilation, lampes, rail, rampe, garde_corps, sacs, hazard, porte_salle, disque, butte, nervures, ogive, B, VEC, OPP  # noqa: F401
+from _militaire import batiment, avec, etage, escalier_u, coin, ventilation, lampes, rail, rampe, garde_corps, sacs, hazard, porte_salle, disque, butte, nervures, B, VEC, OPP  # noqa: F401
 
 CX, CZ = 48, 84                                                      # axe du puits
 RA, RI, RE = 8.3, 11.5, 13.5                                         # bord des passerelles, paroi, dehors du tube
@@ -255,12 +255,12 @@ def _niveau_haut(v):
     mess = ["++++++++++++++++++++++++",
             "+F.f..b..O,......S,..Y.+",
             "+......................+",
-            "+..T,..T,..T,..T,......+",
-            "+..x....x..x....x......+",
-            "<......................+",
-            "+..T,..Z,..T,..T,......+",
-            "+..x...,,...x...x......+",
+            "+..T..T....T..T........+",
             "+......................+",
+            "<.........p............+",
+            "+......................+",
+            "+..T...Z,..T..T........+",
+            "+.....p..x.............+",
             "+kkkkkkk...............+",
             "++ooooo+++o+++++++++++++",
             "+E.Q.U.u...+G,.g,.K,.J.+",
@@ -269,7 +269,7 @@ def _niveau_haut(v):
             "+..........+.N,........+",
             "+R.r.c..C..+.,,..j,..w.+",
             "++++++++++++++++++++++++"]
-    etage(v, A1, 4, mess, {"F": "t1_distributeur_snacks s", "f": "fontaine_eau s", "b": "bibliotheque s", "O": "tableau_blanc s 2", "S": "canape_use s", "Y": "plante_morte s", "T": "table_cuisine s", "Z": "table_renversee s", "x": "chaise_bois n",
+    etage(v, A1, 4, mess, {"F": "t1_distributeur_snacks s", "f": "fontaine_eau s", "b": "bibliotheque s", "O": "tableau_blanc s 2", "S": "canape_use s", "Y": "plante_morte s", "T": "banc_cantine_fixe s", "Z": "table_renversee s", "x": "chaise_bois_renversee n", "p": "plateau_repas_renverse e",
                             "k": "comptoir_accueil n", "E": "cuisine_evier s", "Q": "cuisine_plaques s; cuisine_hotte s 2", "U": "nourriture3_cuisine_meuble_bas s", "u": "cuisine_meuble_casse s", "R": "refrigerateur_ouvert n", "r": "nourriture4_refrigerateur n",
                             "c": "cuisine_meuble_bas n", "C": "cuisine_meuble_bas n", "G": "nourriture4_etagere_conserves s", "g": "etagere_conserves s", "K": "nourriture4_etagere_conserves_penchee s", "J": "t4_rations s", "N": "etagere_conserves_tombee s",
                             "j": "etagere_conserves n", "w": "cartons_archives n"}, 51, 98, sol="d:carrelage_vert", sols=[(52, 99, 73, 107, "d:linoleum_vert")], **D)
@@ -538,14 +538,12 @@ def _ogives(v):
     nervures(v, 9, 79, 21, 89, SEC, 5, 5)
     for x, z, n, f in ((16, 83, "t6_ratelier_mural", "north"), (16, 84, "t6_conteneur_securise", "south"), (17, 84, "t6_caisson_plomb", "south"), (21, 80, "t6_classeur_ouvert", "west")):
         coin(v, x, SEC + 1, z, n, f)
-    K = "d:carlingue_kaki"
-    for z, la in ((80, True), (84, True), (88, False)):              # trois berceaux ; il manque une ogive
-        v.boite(10, SEC, z - 1, 13, SEC, z + 1, RAYE)
-        v.boite(10, SEC, z - 1, 12, SEC, z + 1, S)
-        if not la:
-            v.pose(11, SEC + 1, z, "d:tole_larmee_dalle[type=bottom]")
-            continue
-        ogive(v, 11, SEC + 1, z, K)
+    for z, la in ((80, True), (83, True), (86, False)):              # trois places au sol ; la dernière ogive est restée en route, tirée vers la porte
+        v.boite(10, SEC, z, 11, SEC, z + 1, S)
+        v.boite(12, SEC, z, 12, SEC, z + 1, RAYE)
+        if la:
+            coin(v, 10, SEC + 1, z, "ogive_berceau", "east")
+    coin(v, 15, SEC + 1, 86, "ogive_berceau", "south")
     v.boite(22, SEC, 80, 22, SEC + 6, 88, N)
     v.boite(22, SEC, 81, 22, SEC + 5, 81, P)
     v.boite(22, SEC, 87, 22, SEC + 5, 87, P)

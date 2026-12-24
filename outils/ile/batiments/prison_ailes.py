@@ -66,6 +66,17 @@ def coursives(v, L, Y, z):
             garde(v, 8, y + 1, z(zz), "e"); garde(v, L - 8, y + 1, z(zz), "o")
 
 
+def reglettes(v, L, Y, z):
+    """Réglettes sous les coursives et sous le toit, tous les huit blocs, de chaque côté du vide : une sur deux est encore allumée."""
+    for iy, y in enumerate(Y):
+        for c, rangs in enumerate(((6, 7, 5), (12, 11, 13))):
+            for k, x in enumerate(range(6, L - 4, 8)):
+                for r in rangs:
+                    if v.lire(x, y + 3, z(r)) == 1 and plein(v.lire(x, y + 4, z(r))):
+                        v.pose(x, y + 3, z(r), "d:neon_plafonnier%s[facing=south]" % ("" if (iy + c + k) % 2 == 0 else "_eteint"))
+                        break
+
+
 @batiment("prison_aile_a", "militaire", (57, 24, 25), niveau=3, zones=("prison",), cave=4, unique=True, variantes=1,
           note="aile ancienne : 60 cellules sur trois niveaux autour d'un vide, verrière ; une cellule cache l'entrée du tunnel")
 def prison_aile_a(v, alea, o):
@@ -160,7 +171,8 @@ def prison_aile_a(v, alea, o):
         for x in (4, L - 5):
             v.meuble(x, y + 3, z(9), "neon_plafonnier" if y != 4 else "neon_decroche", "east") if v.lire(x, y + 4, z(9)) > 1 and v.lire(x, y + 3, z(9)) == 1 else None
     hors_circulation(v, 1, 12, z(1), L - 2, 20, z(17))
-    eclairer(v, "d:neon_plafonnier", 5, maxi=70)
+    reglettes(v, L, Y, z)
+    eclairer(v)
 
 
 @batiment("prison_aile_b", "militaire", (53, 20, 25), niveau=4, zones=("prison",), cave=4, unique=True, variantes=1,
@@ -246,4 +258,5 @@ def prison_aile_b(v, alea, o):
         y = next((k for k in range(9, 18) if v.lire(x, k, z(9)) > 1), 0)
         if y > 9 and v.lire(x, 7, z(9)) == 1:
             v.boite(x, 8, z(9), x, y - 1, z(9), "chain[axis=y]"); v.pose(x, 7, z(9), "d:lampe_suspendue[taille=grand]")
-    eclairer(v, "d:neon_plafonnier", 5, maxi=70)
+    reglettes(v, L, Y, z)
+    eclairer(v)

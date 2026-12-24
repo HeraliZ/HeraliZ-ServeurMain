@@ -361,6 +361,8 @@ def immeuble(v, alea, commerce, palette, etages=3, balcon=True, plans=None, o={}
         b.lucarne(x, 1, ya, "north", l)
     b.fondations(N0)
     b.user(2, ya - 1, 0.04)
+    if commerce == "pharmacie" and v.libre(ox + 13, 3, oz + 17):
+        v.meuble(ox + 13, 3, oz + 17, "croix_pharmacie", "south")
     v.entree(ox + 6, oz + 17, "south", 1)
     v.entree(ox + 15, oz + 17, "south", 1, principale=False)
     b.finir(total=22 + 3 * etages, niveau=c.get("niveau", 1))
