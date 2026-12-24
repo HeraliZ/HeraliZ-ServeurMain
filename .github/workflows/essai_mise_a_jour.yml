@@ -1,5 +1,5 @@
 # Essai de mise à jour (24/12) : la version EN LIGNE démarre et s'arrête, puis la version de cette branche démarre deux fois
-# sur le MÊME monde, comme le jour d'une mise en ligne. « Démarrage d'essai » part toujours d'un monde neuf : il ne voit ni les
+# sur le MÊME monde, comme le jour d'une mise en ligne, et une dernière fois avec la nouvelle île à la place de la carte. « Démarrage d'essai » part toujours d'un monde neuf : il ne voit ni les
 # blocs et objets retirés (la liste gardée dans level.dat), ni les données écrites par l'ancienne version.
 # AUCUN secret, rien n'est envoyé au Ptero. Nos jars en ligne viennent de l'artefact « mods-serveur » de la dernière mise en
 # ligne réussie (gardé 3 jours : après, relancer « Serveur HeraliZ » en fabrication seule, ou laisser passer).
@@ -117,6 +117,21 @@ jobs:
       - name: 3. La nouvelle version redémarre
         timeout-minutes: 18
         run: python outils/sans_secrets.py python outils/demarrage_essai.py "$ESSAI" --rapport "$RUNNER_TEMP/maj/3_encore"
+
+      - name: 4. La nouvelle carte remplace l'ancienne (comme « Remplacer la carte de loot »), la nouvelle version démarre dessus
+        timeout-minutes: 20
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download carte-ile --pattern "*.zip" --output _carte.zip --clobber
+          python - <<'FIN'
+          import os, sys
+          from pathlib import Path
+          sys.path.insert(0, "outils")
+          import banc_charge
+          banc_charge.poser_carte(Path(os.environ["ESSAI"]), "dayz_map", Path("_carte.zip"))
+          FIN
+          python outils/sans_secrets.py python outils/demarrage_essai.py "$ESSAI" --rapport "$RUNNER_TEMP/maj/4_nouvelle_carte"
 
       - name: Ce que le monde a perdu
         if: always()
