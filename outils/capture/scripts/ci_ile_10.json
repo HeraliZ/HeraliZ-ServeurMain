@@ -34,54 +34,6 @@
    "console": "weather clear 100000"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j -1440.0 89.70 -311.0 100 2"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "console": "execute in minecraft:overworld positioned -1440.0 0 -311.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 100 2"
-  },
-  {
-   "attendre": 20
-  },
-  {
-   "regard": [
-    100,
-    2
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "marbois_chemin_de_la_cote"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j -1330.0 85.08 -222.0 120 2"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "console": "execute in minecraft:overworld positioned -1330.0 0 -222.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 120 2"
-  },
-  {
-   "attendre": 20
-  },
-  {
-   "regard": [
-    120,
-    2
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "marbois_entre_les_chalets"
-  },
-  {
    "console": "execute in minecraft:overworld run tp @j -1380.0 146.88 -40.0 180 32"
   },
   {
@@ -106,20 +58,50 @@
    "capture": "marbois_survol"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j -1546.1 76.33 58.7 45 -6"
+   "console": "execute in minecraft:overworld run tp @j -1872.0 68.38 397.0 160 -10"
   },
   {
    "attendre": 150
   },
   {
-   "console": "execute in minecraft:overworld positioned -1546.1 0 58.7 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 45 -6"
+   "regard": [
+    160,
+    -10
+   ]
   },
   {
-   "attendre": 20
+   "attendre": 14
+  },
+  {
+   "capture": "maritime_plateforme_arrivee"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1890.5 64.08 357.5 205 -28"
+  },
+  {
+   "attendre": 150
   },
   {
    "regard": [
-    45,
+    205,
+    -28
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "maritime_plateforme_ponton"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1891.0 81.08 355.0 218 -6"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    218,
     -6
    ]
   },
@@ -127,119 +109,35 @@
    "attendre": 14
   },
   {
-   "capture": "nature_vues_foret_sapins"
+   "capture": "maritime_plateforme_pont_principal"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j -173.3 82.33 368.9 284 -6"
+   "console": "execute in minecraft:overworld run tp @j -1890.0 96.08 340.0 228 -14"
   },
   {
    "attendre": 150
   },
   {
-   "console": "execute in minecraft:overworld positioned -173.3 0 368.9 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 284 -6"
-  },
-  {
-   "attendre": 20
-  },
-  {
    "regard": [
-    284,
-    -6
+    228,
+    -14
    ]
   },
   {
    "attendre": 14
   },
   {
-   "capture": "nature_vues_foret_chenes"
+   "capture": "maritime_plateforme_derrick"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j -1132.6 66.70 504.8 309 -6"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "console": "execute in minecraft:overworld positioned -1132.6 0 504.8 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 309 -6"
-  },
-  {
-   "attendre": 20
-  },
-  {
-   "regard": [
-    309,
-    -6
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "nature_vues_foret_bouleaux"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j -1189.7 91.08 -424.5 32 -2"
+   "console": "execute in minecraft:overworld run tp @j -1899.0 105.08 342.0 140 8"
   },
   {
    "attendre": 150
   },
   {
-   "console": "execute in minecraft:overworld positioned -1189.7 0 -424.5 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 32 -2"
-  },
-  {
-   "attendre": 20
-  },
-  {
    "regard": [
-    32,
-    -2
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "nature_vues_clairiere"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j -163.6 77.08 -60.6 78 0"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "console": "execute in minecraft:overworld positioned -163.6 0 -60.6 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 78 0"
-  },
-  {
-   "attendre": 20
-  },
-  {
-   "regard": [
-    78,
-    0
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "nature_vues_saules_riviere"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j -16.7 88.38 -365.1 11 8"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "console": "execute in minecraft:overworld positioned -16.7 0 -365.1 positioned over motion_blocking_no_leaves run tp @j ~ ~1.38 ~ 11 8"
-  },
-  {
-   "attendre": 20
-  },
-  {
-   "regard": [
-    11,
+    140,
     8
    ]
   },
@@ -247,47 +145,53 @@
    "attendre": 14
   },
   {
-   "capture": "nature_vues_ruisseau_source"
+   "capture": "maritime_plateforme_helisurface"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j -318.0 69.58 654.3 180 4"
+   "console": "execute in minecraft:overworld run tp @j -1899.0 81.08 351.0 128 6"
   },
   {
    "attendre": 150
   },
   {
-   "console": "execute in minecraft:overworld positioned -318.0 0 654.3 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 180 4"
-  },
-  {
-   "attendre": 20
-  },
-  {
    "regard": [
-    180,
-    4
+    128,
+    6
    ]
   },
   {
    "attendre": 14
   },
   {
-   "capture": "nature_vues_lac_du_centre"
+   "capture": "maritime_plateforme_refectoire"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j 831.6 74.83 1140.8 179 0"
+   "console": "execute in minecraft:overworld run tp @j -1912.5 96.08 326.5 238 8"
   },
   {
    "attendre": 150
   },
   {
-   "console": "execute in minecraft:overworld positioned 831.6 0 1140.8 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 179 0"
+   "regard": [
+    238,
+    8
+   ]
   },
   {
-   "attendre": 20
+   "attendre": 14
+  },
+  {
+   "capture": "maritime_plateforme_commande"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1887.0 73.08 344.5 270 0"
+  },
+  {
+   "attendre": 150
   },
   {
    "regard": [
-    179,
+    270,
     0
    ]
   },
@@ -295,47 +199,107 @@
    "attendre": 14
   },
   {
-   "capture": "nature_vues_zone_morte"
+   "capture": "maritime_plateforme_porte_rouge"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j 1146.1 81.38 887.0 10 16"
+   "console": "execute in minecraft:overworld run tp @j -1875.0 73.08 349.5 228 10"
   },
   {
    "attendre": 150
   },
   {
-   "console": "execute in minecraft:overworld positioned 1146.1 0 887.0 positioned over motion_blocking_no_leaves run tp @j ~ ~3.38 ~ 10 16"
-  },
-  {
-   "attendre": 20
-  },
-  {
    "regard": [
-    10,
-    16
+    228,
+    10
    ]
   },
   {
    "attendre": 14
   },
   {
-   "capture": "nature_vues_cratere"
+   "capture": "maritime_plateforme_salle_rouge"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j 1357.7 96.63 -338.4 352 4"
+   "console": "execute in minecraft:overworld run tp @j 1809.0 64.38 1760.0 215 2"
   },
   {
    "attendre": 150
   },
   {
-   "console": "execute in minecraft:overworld positioned 1357.7 0 -338.4 positioned over motion_blocking_no_leaves run tp @j ~ ~2.38 ~ 352 4"
+   "regard": [
+    215,
+    2
+   ]
   },
   {
-   "attendre": 20
+   "attendre": 14
+  },
+  {
+   "capture": "maritime_labo_ponton"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1897.0 42.38 1780.0 138 12"
+  },
+  {
+   "attendre": 150
   },
   {
    "regard": [
-    352,
+    138,
+    12
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "maritime_labo_dehors"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1838.6 48.08 1723.6 20 24"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    20,
+    24
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "maritime_labo_escalier"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1831.0 29.08 1733.0 222 -12"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    222,
+    -12
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "maritime_labo_dome"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1827.0 29.08 1706.4 215 4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    215,
     4
    ]
   },
@@ -343,55 +307,7 @@
    "attendre": 14
   },
   {
-   "capture": "nature_vues_desert_canyon"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j 1113.3 74.08 -168.2 203 -2"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "console": "execute in minecraft:overworld positioned 1113.3 0 -168.2 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 203 -2"
-  },
-  {
-   "attendre": 20
-  },
-  {
-   "regard": [
-    203,
-    -2
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "nature_vues_palmiers_oasis"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j 1647.4 64.38 -91.7 1 4"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "console": "execute in minecraft:overworld positioned 1647.4 0 -91.7 positioned over motion_blocking_no_leaves run tp @j ~ ~1.38 ~ 1 4"
-  },
-  {
-   "attendre": 20
-  },
-  {
-   "regard": [
-    1,
-    4
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "nature_vues_plage_chaude"
+   "capture": "maritime_labo_paillasses"
   },
   {
    "console": "diag etat"

@@ -6,6 +6,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from registre import batiment  # noqa: E402
 from _petits import *  # noqa: E402,F401,F403
 from volume import Volume  # noqa: E402
+from _grands import poser_grand, emprise  # noqa: E402
 
 R_ = ("route",)
 VOITURES = ["vehicules_voiture_civile_5_bleue", "vehicules_voiture_civile_5_rouge", "vehicules_voiture_civile_1_verte", "vehicules_voiture_civile_1_rouge", "vehicules_voiture_civile_5_jaune", "vehicules_voiture_civile_1_jaune",
@@ -88,7 +89,11 @@ def petit_barrage(v, alea, o):
 @batiment("petit_bus_travers", "petit", (17, 8, 19), niveau=2, zones=R_, note="bus en travers de la route, campement de rescapés contre son flanc")
 def petit_bus_travers(v, alea, o):
     v.notes["sol"], v.notes["axe_route"] = "pilotis", 9
-    v.conteneur(6, 1, 9, "vehicules_bus_" + choix(v, o, "bus", ["bleu", "vert", "rouge", "jaune"]), "south")
+    k = choix(v, o, "bus", ["autocar", "bleu", "autocar", "vert"])
+    if k == "autocar":
+        poser_grand(v, 5, 1, 5, "autocar_accidente", "south")
+    else:
+        v.conteneur(6, 1, 9, "vehicules_bus_" + k, "south")
     # barricade de part et d'autre du bus
     for z, e in ((4, "d:pneu"), (3, "orange_wool"), (2, "c:sacs_sable"), (15, "d:pneu"), (16, "orange_wool")):
         v.pose(6, 1, z, e); v.pose(7, 1, z, e if z != 3 else "d:pneu")
@@ -107,52 +112,40 @@ def petit_bus_travers(v, alea, o):
     v.entree(0, 9, "west"); v.entree(16, 9, "east", principale=False)
 
 
-@batiment("petit_camion_renverse", "petit", (25, 8, 17), niveau=2, zones=R_, note="semi-remorque couchée, cargaison éparpillée : on entre par les portes arrière")
+@batiment("petit_camion_renverse", "petit", (25, 6, 17), niveau=2, zones=R_, note="semi-remorque couchée en travers de la chaussée, cargaison éparpillée")
 def petit_camion_renverse(v, alea, o):
     v.notes["sol"], v.notes["axe_route"] = "pilotis", 8
-    c, d = choix(v, o, "coul", [("d:tole_blanche", "gris"), ("d:conteneur_paroi_bleu", "bleu"), ("d:conteneur_paroi_gris", "gris"), ("d:conteneur_paroi_rouge", "rouge")])
-    x0, x1, z0, z1 = 7, 17, 5, 8
-    v.piece(x0, 0, z0, x1, 4, z1, mur=c, sol=None, plafond=c); v.boite(x0, 0, z0, x1, 0, z1, 0); v.vide(x0 + 1, 1, z0 + 1, x1, 3, z1 - 1); v.boite(x0 + 1, 1, z0 + 1, x1, 1, z1 - 1, "air")
-    # le dessous du châssis montre ses roues, au sud
-    v.boite(x0 + 1, 2, 9, x1, 2, 9, "polished_deepslate"); v.boite(x0 + 1, 3, 9, x1, 3, 9, "polished_deepslate")
-    for x in (13, 15):
-        v.pose(x, 1, 9, "d:pneu"); v.pose(x, 4, 9, "d:pneu"); v.pose(x, 1, 10, "d:pneu") if x == 13 else None
-    v.vide(x1, 1, z0 + 1, x1, 3, z1 - 1); v.pose(x1 + 1, 1, z0, "d:conteneur_porte_" + d); v.pose(x1 + 1, 2, z0, "d:conteneur_porte_" + d); v.pose(x1 + 1, 3, z0, "d:conteneur_porte_" + d); v.boite(x1 + 1, 1, z1 + 1, x1 + 2, 1, z1 + 1, sl("polished_deepslate_slab"))
-    # tracteur couché, vitres éclatées
-    k = choix(v, o, "cab", ["polished_deepslate", "d:carlingue_grise", "gray_concrete" if False else "d:carlingue_grise"])
-    v.boite(3, 1, 5, 6, 3, 8, k); v.vide(4, 1, 6, 5, 2, 7); v.boite(3, 2, 5, 3, 3, 6, "gray_stained_glass_pane"); v.pose(3, 2, 6, "air"); v.pose(3, 1, 6, "air"); v.boite(4, 4, 5, 5, 4, 7, sl("polished_deepslate_slab"))
-    v.pose(4, 1, 9, "d:pneu"); v.pose(4, 3, 9, "d:pneu"); v.pose(6, 2, 9, "polished_deepslate"); v.pose(6, 3, 9, "polished_deepslate")
-    _tache_sang(v, 2, 6); _tache_sang(v, 1, 7, "trainee", "west")
-    # cargaison : dans la remorque et dehors
-    v.boite(9, 1, 6, 9, 2, 6, "orange_wool"); v.pose(9, 1, 7, "orange_wool"); v.pose(11, 1, 6, "barrel[facing=east]"); v.conteneur(13, 1, 6, "t1_cartons_ecrases", "south"); v.conteneur(12, 1, 7, "t2_cartons", "east")
-    for x, z, e in ((20, 5, "orange_wool"), (22, 9, "orange_wool"), (20, 10, "barrel[facing=up]"), (23, 4, "barrel[facing=south]")):
+    poser_grand(v, 3, 1, 6, "semi_remorque_couche", "west")
+    _tache_sang(v, 1, 8); _tache_sang(v, 1, 9, "trainee", "south"); _tache_sang(v, 1, 10, "gouttes")
+    # cargaison : elle s'est ouverte comme une boîte, tout a glissé vers l'est
+    for x, z, e in ((18, 5, "orange_wool"), (22, 9, "orange_wool"), (19, 11, "barrel[facing=up]"), (23, 4, "barrel[facing=south]")):
         v.pose(x, 1, z, e)
-    v.conteneur(20, 1, 7, "t1_palette_cartons", "south"); v.conteneur(21, 1, 12, "t1_cartons_demenagement", "south"); v.conteneur(19, 1, 3, choix(v, o, "vivres", ["nourriture2_loot_nourriture_4", "nourriture3_loot_nourriture_1", "t2_caisse_bouteilles"]), "south")
-    v.pose(21, 1, 5, "d:jonchee"); v.pose(22, 1, 11, "d:jonchee"); v.pose(18, 1, 11, "d:jonchee")
-    surprise(v, o, [(10, 1, 7, "t4_caisse_conserves", "east"), (10, 1, 6, "t3_caisse_douane", "east"), (10, 1, 7, "t5_aide_humanitaire", "south")], 1, .7)
-    v.entree(24, 8, "east"); v.entree(0, 10, "west", principale=False)
+    v.conteneur(20, 1, 7, "t1_palette_cartons", "south"); v.conteneur(21, 1, 12, "t1_cartons_demenagement", "south"); v.conteneur(18, 1, 8, "t2_cartons_eventres", "east"); v.conteneur(16, 1, 12, "t1_cartons_eventres", "south")
+    v.conteneur(19, 1, 3, choix(v, o, "vivres", ["nourriture2_rayon_magasin_tombe", "nourriture3_loot_nourriture_1", "t2_etagere_garage_tombee", "nourriture2_etagere_conserves_tombee"]), "south")
+    for x, z in ((21, 5), (22, 11), (18, 13), (17, 4)):
+        v.pose(x, 1, z, "d:jonchee") if v.lire(x, 1, z) == 0 else None
+    v.meuble(14, 1, 13, "papiers_au_sol", "south"); v.pose(4, 1, 3, "d:barrage_routier[facing=west]"); v.pose(12, 1, 3, "d:pneu")
+    surprise(v, o, [(23, 1, 6, "t4_caisse_conserves", "west"), (23, 1, 13, "t3_caisse_douane", "west"), (22, 1, 14, "t5_aide_humanitaire", "south")], 1, .7)
+    v.entree(24, 8, "east"); v.entree(0, 4, "west", principale=False)
 
 
-@batiment("petit_convoi", "petit", (25, 8, 21), niveau=4, zones=R_, note="convoi militaire attaqué : camion bâché, camion brûlé, char en tête, caisses ouvertes")
+@batiment("petit_convoi", "petit", (25, 6, 21), niveau=4, zones=R_, note="convoi militaire attaqué : deux camions criblés à fouiller, char ou voiture en tête, caisses ouvertes")
 def petit_convoi(v, alea, o):
     v.notes["sol"], v.notes["axe_route"] = "pilotis", 10
-    v.coller(camion(), 1, 1, 6, 0)
-    v.coller(camion(brule=True), 12, 1, 10, 2 if alea.random() < .5 else 0)
+    v.conteneur(5, 1, 7, "t4_camion_militaire_abime", "east")
+    v.conteneur(13, 1, 13, "t4_camion_militaire_abime", "east" if alea.random() < .6 else "west")
     if chance(v, o, "char", .6):
-        v.conteneur(19, 1, 5, "vehicules_char_t_34_detruit", "east")
+        v.conteneur(19, 1, 6, "vehicules_char_t_34_detruit", "east")
     else:
-        v.conteneur(19, 1, 6, "vehicules_pick_up", "west"); v.conteneur(21, 1, 3, "t4_mitrailleuse" if False else "t5_mitrailleuse_trepied", "west") if False else None
+        v.conteneur(19, 1, 7, "vehicules_pick_up", "west"); v.conteneur(21, 1, 3, "t5_mitrailleuse_trepied", "west")
     # impacts, corps, matériel tombé
-    for x, z in ((10, 13), (15, 15), (22, 15)):
-        v.pose(x, 1, z, "d:gravats[taille=%s]" % ("grand" if x == 15 else "moyen"))
-    v.pose(8, 1, 14, "d:sac_mortuaire[facing=east]"); v.pose(6, 1, 15, "d:sac_mortuaire[facing=south]"); _tache_sang(v, 11, 6); _tache_sang(v, 9, 12); _tache_sang(v, 10, 11, "eclaboussures")
-    for x, z in ((4, 13), (5, 13), (6, 13), (3, 14)):
-        v.pose(x, 1, z, "c:sacs_sable")
-    v.conteneur(4, 1, 15, "t4_caisses_munitions", "north"); v.conteneur(2, 3, 7, "t4_rations", "west"); v.conteneur(4, 3, 7, "t4_paquetage", "west"); v.conteneur(12, 1, 7, "t4_caisse_munitions_bois", "south"); v.conteneur(9, 1, 16, "t4_sac_a_dos", "north")
-    v.pose(1, 1, 7, 0) if False else None
-    v.pose(0, 1, 7, st("spruce_stairs", "east")); v.pose(0, 2, 7, 0) if False else None
-    v.conteneur(11, 1, 5, "t4_jerricans", "south")
-    surprise(v, o, [(13, 1, 17, "t5_caisse_lance_roquettes", "south"), (5, 3, 7, "t5_caisse_munitions_lourdes", "west"), (16, 1, 17, "t5_caisse_optiques", "north")], 1, .75)
+    for x, z, t in ((9, 10, "moyen"), (17, 16, "grand"), (22, 13, "moyen")):
+        v.pose(x, 1, z, "d:gravats[taille=%s]" % t)
+    v.pose(7, 1, 15, "d:sac_mortuaire[facing=east]"); v.pose(5, 1, 16, "d:sac_mortuaire[facing=south]"); _tache_sang(v, 10, 8); _tache_sang(v, 8, 13); _tache_sang(v, 9, 12, "eclaboussures"); _tache_sang(v, 8, 14, "trainee", "south")
+    for x, z in ((2, 14), (3, 14), (4, 14), (1, 15)):
+        v.meuble(x, 1, z, "sacs_sable", "north")
+    v.conteneur(3, 1, 16, "t4_caisses_munitions", "north"); v.conteneur(10, 1, 6, "t4_caisses_militaires_renversees", "south"); v.conteneur(12, 1, 17, "t4_sac_a_dos", "north"); v.conteneur(1, 1, 4, "t4_jerricans", "south")
+    surprise(v, o, [(14, 1, 18, "t5_caisse_lance_roquettes", "south"), (16, 1, 3, "t5_casier_militaire_tombe", "south"), (18, 1, 18, "t5_caisse_optiques", "north")], 1, .75)
     v.entree(0, 11, "west"); v.entree(24, 11, "east", principale=False)
 
 
@@ -493,58 +486,59 @@ def petit_tunnel(v, alea, o):
     herbes(v, 12, ("grass", "fern"), (0, 18, 24, 24))
 
 
-@batiment("petit_helicoptere", "petit", (23, 11, 19), niveau=4, zones=("pre", "montagne", "foret"), cave=3, note="hélicoptère militaire écrasé : sillon de terre, poutre de queue arrachée, pale plantée")
-def petit_helicoptere(v, alea, o):
-    v.notes["sol"] = "pilotis"
-    c, cd, ce, vit = "d:carlingue_kaki", "d:carlingue_kaki_dalle", "d:carlingue_kaki_escalier", "black_stained_glass"
-    # sillon labouré par la glissade, d'est en ouest
+def _sillon(v, x0, x1, cz, pente=.0, large=2.4, graine=None):
+    """Terre labourée par une glissade d'ouest en est (x0 vers x1) : ornière creuse au fond, bourrelets de terre sur les bords."""
     n = champ(v, ech=3)
-    for x in range(5, 23):
+    for x in range(x0, x1):
         for z in range(v.p):
-            d = abs(z - 9 - (x - 14) * .10) / (2.6 + (x - 5) * .05) + n[z, x] * .35
-            if d < .62:
+            t = (x - x0) / max(1, x1 - x0)
+            d = abs(z - cz - (x - x0) * pente) / (large * (1.15 - .45 * t)) + n[z, x] * .35
+            if d < .60:
                 v.pose(x, 0, z, "coarse_dirt")
-                if x > 14 and d < .4:
-                    v.vide(x, 0, z, x, 1, z); v.pose(x, -1, z, "coarse_dirt")
+                if .12 < t < .8 and d < .36:
+                    v.pose(x, 0, z, "air"); v.pose(x, 1, z, "air"); v.pose(x, -1, z, "coarse_dirt")
             elif d < 1:
                 v.pose(x, 0, z, "dirt")
-                if n[z, x] > .1 and d > .72:
-                    v.pose(x, 1, z, "d:couche_terre[niveau=%d]" % (2 + int(4 * alea.random())))
-    # cellule, nez à l'ouest, enfoncée d'un bloc
-    v.vide(4, 0, 7, 13, 3, 11); v.boite(4, -1, 7, 13, -1, 11, "coarse_dirt")
-    v.boite(4, 0, 7, 12, 0, 11, c); v.boite(5, 1, 7, 12, 3, 7, c); v.boite(5, 1, 11, 12, 3, 11, c); v.boite(5, 4, 8, 12, 4, 10, c); v.vide(5, 1, 8, 12, 3, 10)
-    v.boite(12, 1, 8, 12, 3, 10, c); v.vide(12, 1, 9, 12, 2, 9)
-    for x in range(5, 13):
-        v.pose(x, 4, 7, st(ce, "south")); v.pose(x, 4, 11, st(ce, "north"))
-    # verrière du nez
-    v.boite(4, 1, 8, 4, 2, 10, vit); v.boite(4, 1, 7, 4, 1, 7, c); v.boite(4, 1, 11, 4, 1, 11, c); v.pose(4, 2, 7, vit); v.pose(4, 2, 11, vit); v.boite(4, 3, 7, 4, 3, 11, st(ce, "east")); v.boite(3, 0, 8, 3, 0, 10, st(ce, "east")); v.pose(4, 2, 9, "air"); v.boite(3, 1, 8, 3, 1, 10, sl(cd))
-    v.pose(5, 2, 7, vit); v.pose(5, 2, 11, vit); v.pose(6, 2, 7, vit); v.pose(6, 2, 11, vit)
-    # porte latérale coulissée au sud, passage au nord éventré
-    v.vide(8, 1, 11, 10, 3, 11); v.vide(9, 1, 7, 9, 2, 7); v.pose(10, 1, 7, "iron_bars")
-    v.entree(9, 13); v.entree(9, 5, "north", principale=False); v.vide(8, 0, 12, 10, 2, 12); v.pose(9, 0, 12, st("cobblestone_stairs", "north")); v.pose(8, 0, 12, "dirt"); v.pose(10, 0, 12, "dirt"); v.vide(9, 1, 6, 9, 2, 6); v.pose(9, 0, 6, "dirt")
-    # moteurs, moyeu et pales
-    v.boite(8, 5, 8, 11, 5, 10, c); v.pose(7, 5, 9, st(ce, "east")); v.boite(8, 5, 8, 11, 5, 8, st(ce, "south")); v.boite(8, 5, 10, 11, 5, 10, st(ce, "north")); v.pose(12, 5, 9, "polished_deepslate")
-    v.pose(9, 6, 9, "polished_deepslate_wall"); v.pose(9, 7, 9, "polished_deepslate")
-    p = "polished_deepslate_slab"
-    for i in range(1, 8):
-        v.pose(9 - i, 7 if i < 5 else 6, 9 - (i > 5), sl(p, "bottom" if i < 5 else "top")) if 9 - i >= 0 else None
-        if i < 4:
-            v.pose(9 + i // 3, 7, 9 + i, sl(p))
-    for i, y in enumerate((5, 4, 3, 2, 1)):                                # une pale tordue jusqu'au sol
-        v.pose(9 + (i > 2), y + 1, 13 + i if 13 + i < 19 else 18, sl(p, "top"))
-    for i in range(1, 6):
-        v.pose(9 + i, 7, 9 - i // 3, sl(p)) if i < 3 else None
-    # queue arrachée, plus loin, dérive en l'air
-    for x in range(16, 21):
-        v.pose(x, 1, 13 - (x > 18), c if x < 20 else c); v.pose(x, 2, 13 - (x > 18), sl(cd)) if x < 19 else None
-    v.boite(20, 2, 12, 20, 4, 12, c); v.pose(19, 3, 12, st(ce, "east")); v.pose(20, 5, 12, sl(cd)); v.pose(20, 3, 13, "polished_deepslate"); v.pose(20, 4, 13, sl(p)); v.pose(20, 2, 13, sl(p, "top"))
-    v.pose(13, 0, 9, "polished_deepslate"); v.pose(13, 0, 8, sl(cd)); v.pose(14, 1, 10, sl(cd)); v.pose(15, 1, 7, sl(p)); v.pose(3, 1, 13, sl(cd)); v.pose(16, 1, 5, sl(cd))
-    # soute et corps
-    v.pose(6, 1, 8, "d:siege_avion[facing=west]"); v.pose(6, 1, 10, "d:siege_avion[facing=west]")
-    v.conteneur(11, 1, 9, "t4_caisses_militaires_renversees", "north"); v.conteneur(11, 1, 8, "t4_paquetage", "south"); v.conteneur(14, 1, 4, "t4_caisse_radio", "south"); v.conteneur(4, 1, 15, "t4_sac_infirmier", "north")
-    v.pose(7, 1, 14, "d:sac_mortuaire[facing=east]"); _tache_sang(v, 6, 13); _tache_sang(v, 8, 14, "trainee", "east")
-    surprise(v, o, [(7, 1, 10, "t5_sac_parachute", "north"), (17, 1, 16, "t5_caisse_optiques", "north"), (7, 1, 8, "t5_coffre_vehicule", "south"), (17, 1, 16, "t6_boite_noire", "north")], 1, .8)
-    herbes(v, 12, ("grass", "fern", "dead_bush"))
+                if n[z, x] > .05 and d > .70 and v.lire(x, 1, z) == 0:
+                    v.pose(x, 1, z, "d:couche_terre[niveau=%d]" % (2 + int(4 * v.alea.random())))
+
+
+def _tronc_brise(v, x, z, h, l, f, e="spruce_wood", feuille="spruce_leaves"):
+    """Arbre cassé net à h blocs, le haut couché vers f sur l blocs, encore feuillu au bout."""
+    dx, dz = VEC[f]
+    v.boite(x, 1, z, x, h, z, e)
+    for i in range(1, l + 1):
+        X, Z = x + dx * (i + 1), z + dz * (i + 1)
+        if v.dedans(X, 1, Z) and v.lire(X, 1, Z) in (0, 1):
+            v.pose(X, 1, Z, avec(e, axis="x" if dx else "z"))
+    X, Z = x + dx * l, z + dz * l
+    from _petits import _boule
+    _boule(v, X, 1.6, Z, 1.9, feuille + FEUILLE, .8, .8)
+
+
+@batiment("petit_helicoptere", "petit", (25, 9, 19), niveau=4, zones=("pre", "montagne", "foret"), cave=3, note="hélicoptère militaire écrasé au bout de son sillon, arbres fauchés, caisses éparpillées")
+def petit_helicoptere(v, alea, o):
+    poser_grand(v, 4, 1, 6, "helicoptere_ecrase", "west")
+    _sillon(v, 13, 25, 9, .06)
+    v.pose(17, 1, 5, "d:gravats[taille=moyen]"); v.pose(2, 1, 13, "d:tole_larmee") if False else v.pose(2, 1, 13, sl("d:carlingue_kaki_dalle")); v.pose(18, 1, 12, sl("d:carlingue_kaki_dalle")); v.pose(23, 1, 5, sl("d:carlingue_kaki_dalle"))
+    v.conteneur(6, 1, 15, "t4_caisses_militaires_renversees", "south"); v.conteneur(12, 1, 3, "t4_caisse_radio", "south"); v.conteneur(3, 1, 4, "t4_sac_infirmier", "south"); v.conteneur(14, 1, 15, "t4_paquetage", "north")
+    v.pose(9, 1, 15, "d:sac_mortuaire[facing=east]"); _tache_sang(v, 8, 14); _tache_sang(v, 10, 14, "trainee", "east")
+    surprise(v, o, [(15, 1, 4, "t5_sac_parachute", "south"), (17, 1, 16, "t5_caisse_optiques", "north"), (2, 1, 15, "t6_boite_noire", "north"), (11, 1, 16, "t5_casier_militaire_tombe", "north")], 1, .8)
+    _tronc_brise(v, 19, 3, 3, 4, "west"); _tronc_brise(v, 21, 15, 2, 4, "west", "oak_wood", "oak_leaves")
+    v.entree(12, 18); herbes(v, 12, ("grass", "fern", "dead_bush"))
+
+
+@batiment("petit_avion_leger", "petit", (25, 10, 19), niveau=2, zones=("pre", "foret", "plage"), cave=3, note="petit avion à hélice tombé dans une clairière : aile arrachée, bagages, pilote parti à pied")
+def petit_avion_leger(v, alea, o):
+    poser_grand(v, 4, 1, 5, "avion_leger_epave", "west")
+    _sillon(v, 13, 25, 9, -.04, 1.9)
+    e, f = choix(v, o, "arbres", [("spruce_wood", "spruce_leaves"), ("oak_wood", "oak_leaves")])
+    v.conteneur(3, 1, 13, "t2_valise", "north"); v.conteneur(14, 1, 5, "t1_valise_ouverte", "south"); v.conteneur(6, 1, 15, "t2_sac_randonnee", "north"); v.conteneur(12, 1, 14, "t1_sac_a_main", "north")
+    _tache_sang(v, 2, 9); _tache_sang(v, 1, 10, "trainee", "south"); _tache_sang(v, 1, 12, "gouttes"); v.meuble(15, 1, 13, "papiers_au_sol", "south")
+    feu(v, 9, 15) if chance(v, None, "", .5) else None
+    surprise(v, o, [(2, 1, 6, "t3_sac_secours", "south"), (17, 1, 14, "t5_sac_parachute", "north"), (15, 1, 4, "t3_mallette_radar", "south"), (2, 1, 5, "t4_valise_arme" if False else "t3_valise_arme", "south")], 1, .75)
+    _tronc_brise(v, 20, 4, 4, 5, "west", e, f); _tronc_brise(v, 22, 14, 3, 3, "west", e, f)
+    v.entree(11, 18); herbes(v, 12, ("grass", "fern", "grass"))
 
 
 @batiment("petit_marche", "petit", (23, 7, 14), niveau=1, zones=R_, note="marché de bord de route : étals bâchés, camionnette, balance, cagettes renversées")

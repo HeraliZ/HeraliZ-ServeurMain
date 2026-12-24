@@ -1,0 +1,8 @@
+{
+ "camion_militaire_abime": {"taille": [3, 3, 7], "objets": [["camion_militaire_abime", 0, 0, 0]]},
+ "semi_remorque_couche": {"taille": [4, 3, 14], "objets": [["semi_remorque_couche_tracteur", 0, 0, 0], ["semi_remorque_couche_avant", 0, 0, 4], ["semi_remorque_couche_arriere", 0, 0, 9]]},
+ "autocar_accidente": {"taille": [3, 3, 10], "objets": [["autocar_accidente_avant", 0, 0, 0], ["autocar_accidente_arriere", 0, 0, 5]]},
+ "avion_chasse_abime": {"taille": [9, 4, 14], "objets": [["avion_chasse_abime_nez", 3, 0, 0], ["avion_chasse_abime_centre", 3, 0, 5], ["avion_chasse_abime_aile_gauche", 0, 0, 5], ["avion_chasse_abime_aile_droite", 6, 0, 5], ["avion_chasse_abime_queue", 2, 0, 10]]},
+ "helicoptere_ecrase": {"taille": [7, 4, 11], "objets": [["helicoptere_ecrase_cabine", 2, 0, 0], ["helicoptere_ecrase_queue", 2, 0, 6], ["helicoptere_ecrase_pale_gauche", 0, 0, 2], ["helicoptere_ecrase_pale_droite", 5, 0, 2]]},
+ "avion_leger_epave": {"taille": [9, 3, 8], "objets": [["avion_leger_epave_avant", 3, 0, 0], ["avion_leger_epave_arriere", 3, 0, 4], ["avion_leger_epave_aile_gauche", 0, 0, 1], ["avion_leger_epave_aile_droite", 6, 0, 1]]}
+}

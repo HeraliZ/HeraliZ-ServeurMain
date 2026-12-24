@@ -328,13 +328,13 @@ def labo(v):
         M(45, 1, z + 1, "tabouret_bar", "north") if z != 19 else M(46, 1, z + 1, "chaise_bureau_renversee", "north")
     for x, z in ((45, 16), (48, 19)):
         v.pose(x, 2, z, "d:microscope_labo[facing=south]") if v.libre(x, 2, z) else None
-    ranger(v, (41, 1, 13, 46, 31), ["t5_etagere_labo", "t6_etagere_labo_penchee", "etagere_labo", "soins5_armoire_pharmacie", "t5_classeur_ouvert", "t6_frigo_labo"]); ranger(v, (42, 1, 24, 48, 30), ["t5_etagere_labo_tombee"], milieu=True)
+    ranger(v, (41, 1, 13, 46, 31), ["t5_etagere_labo", "etagere_labo_penchee", "etagere_labo", "soins4_armoire_pharmacie", "t4_classeur_ouvert", "t6_frigo_labo"]); ranger(v, (42, 1, 24, 48, 30), ["t5_etagere_labo_tombee"], milieu=True)
     M(50, 1, 24, "papiers_au_sol", "south"); M(51, 1, 18, "chariot_repas", "south"); M(53, 2, 17, "tableau_blanc", "west"); M(51, 1, 14, "bureau_travail", "south"); M(51, 1, 13, "chaise_bureau", "south") if v.libre(51, 1, 13) else None
     ranger(v, (41, 1, 13, 53, 26), ["etagere_labo", "refrigerateur", "poubelle_bureau", "photocopieur"]); ranger(v, (55, 1, 13, 63, 26), ["moniteur_medical", "armoire_electrique", "etagere_labo"])
     for x, z, c in ((57, 14, "false"), (59, 14, "false"), (61, 14, "true"), (57, 25, "false"), (59, 25, "true"), (61, 25, "false")):   # cuves
         v.pose(x, 1, z, "d:cuve_specimen[cassee=%s,facing=%s]" % (c, "south" if z == 14 else "north"))
     v.pose(61, 1, 16, "d:flaque_toxique"); v.pose(59, 1, 23, "d:flaque_toxique")
-    M(58, 1, 19, "pupitre_commande", "south"); M(60, 1, 19, "ecran_controle", "south") if v.libre(60, 1, 19) else None; K(58, 1, 21, "t6_capsule_echantillons", "north"); K(63, 1, 15, "t6_dewar_azote", "west"); M(63, 1, 27, "armoire_electrique_ouverte", "west")
+    M(58, 1, 19, "pupitre_commande", "south"); M(60, 1, 19, "ecran_controle", "south") if v.libre(60, 1, 19) else None; K(58, 1, 21, "t6_capsule_echantillons", "north"); M(63, 1, 27, "armoire_electrique_ouverte", "west")
     # vers le dôme crevé : porte étanche fermée, au bout l'eau
     cloison_etanche(v, 66, 22, "x"); v.porte(71, 1, 22, PORTE, "east"); v.pose(65, 3, 22, "d:lampe_rouge_fixe[facing=down]") if v.libre(65, 3, 22) else None; M(63, 2, 20, "panneau_danger", "west") if v.libre(63, 2, 20) else None
     v.pose(68, 1, 23, "d:eau_decor"); v.pose(69, 1, 22, "d:eau_decor"); v.pose(69, 1, 21, "d:eau_decor")
@@ -371,7 +371,7 @@ def bassin(v):
         M(x, 1, 63, n, f)
     ranger(v, (74, 1, 57, 86, 63), ["t4_casier_militaire_ouvert", "casier_militaire", "t3_tenue_feu"]); M(82, 1, 60, "banc_eglise", "south"); M(79, 1, 60, "banc_eglise", "south")
     ranger(v, (74, 1, 37, 100, 43), ["t4_etabli_outils", "t3_etagere_atelier", "t4_etagere_atelier_penchee", "etabli_outils", "moteur_diesel", "pompe_industrielle", "pompe_industrielle"]); ranger(v, (76, 1, 38, 98, 43), ["t3_etagere_atelier_tombee"], milieu=True)
-    ranger(v, (94, 1, 56, 103, 63), ["t5_caisse_pieces_blinde", "caisse_materiel_polaire", "t4_caisse_genie"]); M(101, 1, 50, "treuil_cable", "west"); M(101, 1, 47, "touret_cable", "west")
+    ranger(v, (94, 1, 56, 103, 63), ["caisse_materiel_polaire", "t4_caisse_genie"]); M(101, 1, 50, "treuil_cable", "west"); M(101, 1, 47, "touret_cable", "west")
     M(76, 1, 47, "pupitre_commande", "west"); M(75, 1, 47, "chaise_bureau", "east"); M(99, 1, 60, "caisse_materiel_polaire", "north"); M(98, 1, 60, "caisse_materiel_polaire", "north"); M(98, 2, 60, "caisse_materiel_polaire", "north")
     M(86, 1, 60, "table_metal", "north"); M(87, 1, 60, "table_metal", "north"); M(87, 2, 60, "projecteur", "north", pose="sol"); M(90, 1, 61, "touret_cable", "north"); M(94, 1, 41, "tas_fer", taille="moyen"); M(76, 1, 54, "treuil_cable", "west")
     for x, y, z, e in ((100, 1, 40, "orange_wool"), (101, 1, 40, "iron_block"), (101, 2, 40, "orange_wool"), (100, 1, 41, "terracotta"), (102, 1, 59, "orange_wool")):
@@ -392,7 +392,7 @@ def vie(v):
     v.volee(58, 1, 72, "south", 5, MARCHE, 2)
     R.rambarde({(59, 6, z): "w" for z in range(73, 77)}); R.rambarde({(56, 6, z): "e" for z in range(73, 77)}); R.rambarde({(57, 6, 72): "s", (58, 6, 72): "s"})
     # en bas
-    ranger(v, (39, 1, 71, 48, 77), ["soins5_etagere_medicale", "soins4_etagere_medicale_penchee", "lit_hopital", "lit_hopital", "moniteur_medical", "lavabo_colonne", "paravent_hopital"]); ranger(v, (40, 1, 72, 47, 76), ["soins3_chariot_soins_renverse"], milieu=True)
+    ranger(v, (39, 1, 71, 48, 77), ["soins4_etagere_medicale", "soins4_etagere_medicale_penchee", "lit_hopital", "lit_hopital", "moniteur_medical", "lavabo_colonne", "paravent_hopital"]); ranger(v, (40, 1, 72, 47, 76), ["soins3_chariot_soins_renverse"], milieu=True)
     for x, n in ((40, "cuisine_meuble_bas"), (41, "cuisine_evier"), (42, "cuisine_plaques"), (43, "cuisine_meuble_bas"), (44, "nourriture3_cuisine_meuble_bas")):
         (K if n[0] == "n" else M)(x, 1, 89, n, "north")
     K(46, 1, 89, "nourriture4_refrigerateur", "north"); K(39, 1, 85, "nourriture3_etagere_conserves_penchee", "east") if v.libre(39, 1, 85) and v.libre(39, 1, 84) else None; M(44, 1, 86, "table_metal", "south"); M(45, 1, 86, "table_metal", "south")
@@ -430,22 +430,22 @@ def controle(v):
     v.boite(20, 1, 49, 20, 3, 51, AIR); v.boite(20, 4, 48, 20, 4, 52, GRIS); v.porte(25, 1, 48, "d:porte_atelier", "north", ouverte=True); v.porte(23, 1, 52, "d:porte_motel", "south", ouverte=True)
     v.boite(21, 5, 41, 29, 5, 59, "d:plafond_dalles"); combles(v, 21, 6, 41, 29, 8, 59)
     for z in (43, 45, 48, 51, 54, 56):                                      # arc de pupitres devant la baie
-        (K if z == 48 else M)(7 + (1 if z in (45, 54) else 2 if z in (48, 51) else 0), 1, z + 1, "t5_pupitre_commande" if z == 48 else "pupitre_commande" if z != 54 else "pupitre_commande_eteint", "east")
+        (K if z == 48 else M)(7 + (1 if z in (45, 54) else 2 if z in (48, 51) else 0), 1, z + 1, "t4_pupitre_commande" if z == 48 else "pupitre_commande" if z != 54 else "pupitre_commande_eteint", "east")
     for x, z, k in ((9, 43, ""), (11, 48, ""), (11, 52, "_renversee"), (9, 57, "")):
         M(x, 1, z, "chaise_bureau" + k, "west")
     M(14, 1, 50, "table_tactique", "south"); M(14, 1, 49, "chaise_bureau", "south"); M(19, 2, 44, "ecran_mural", "west"); M(19, 2, 56, "ecran_mural_casse", "west"); K(19, 1, 47, "t4_bureau_metal", "west") if v.libre(19, 1, 47) and v.libre(19, 1, 46) else None
     M(16, 1, 44, "bureau_metal", "south"); M(16, 1, 43, "chaise_bureau", "south"); M(16, 1, 56, "bureau_metal", "north"); M(15, 1, 57, "chaise_bureau_renversee", "north"); ranger(v, (7, 1, 41, 19, 59), ["fontaine_eau", "plante_morte", "poubelle_bureau", "baie_serveurs"])
     M(12, 1, 41, "console_radar", "south"); M(13, 1, 46, "papiers_au_sol", "south"); M(12, 1, 55, "cables_au_sol", "south")
     # serveurs : deux rangées, une baie au sol
-    for x, n in ((21, "baie_serveurs"), (22, "t5_baie_serveurs_ouverte"), (23, "baie_serveurs"), (24, "baie_serveurs_eteinte"), (26, "baie_serveurs"), (27, "baie_serveurs"), (28, "t6_baie_serveurs_ouverte")):
+    for x, n in ((21, "baie_serveurs"), (22, "t4_baie_serveurs_ouverte"), (23, "baie_serveurs"), (24, "baie_serveurs_eteinte"), (26, "baie_serveurs"), (27, "baie_serveurs"), (28, "t6_baie_serveurs_ouverte")):
         (K if n[0] == "t" else M)(x, 1, 41, n, "south")
     for x, n in ((22, "baie_serveurs"), (23, "baie_serveurs_eteinte"), (24, "baie_serveurs")):
         M(x, 1, 45, n, "north")
     K(28, 1, 45, "t5_baie_serveurs_tombee", "south"); M(26, 1, 44, "cables_au_sol", "south"); M(23, 1, 43, "cables_au_sol", "east")
     # archives
-    for x, n in ((22, "t5_etagere_archives"), (24, "t4_etagere_archives_penchee"), (27, "etagere_archives"), (29, "etagere_archives_penchee")):
+    for x, n in ((22, "t4_etagere_archives"), (24, "t4_etagere_archives_penchee"), (27, "etagere_archives"), (29, "etagere_archives_penchee")):
         (K if n[0] == "t" else M)(x, 1, 59, n, "north") if v.libre(x, 1, 59) else None
-    M(25, 1, 56, "etagere_archives", "south"); K(27, 1, 56, "t5_etagere_archives_penchee", "south"); K(22, 1, 56, "t4_etagere_archives_tombee", "south"); M(24, 1, 57, "papiers_au_sol", "south") if v.libre(24, 1, 57) else None; M(29, 1, 54, "cartons_eventres", "west"); K(21, 1, 54, "t4_cartons_eventres", "east"); M(26, 1, 54, "papiers_au_sol", "south")
+    M(25, 1, 56, "etagere_archives", "south"); K(27, 1, 56, "t4_etagere_archives_penchee", "south"); K(22, 1, 56, "t4_etagere_archives_tombee", "south"); M(24, 1, 57, "papiers_au_sol", "south") if v.libre(24, 1, 57) else None; M(29, 1, 54, "cartons_eventres", "west"); K(21, 1, 54, "t4_cartons_eventres", "east"); M(26, 1, 54, "papiers_au_sol", "south")
     cloison_etanche(v, 34, HZ, "x", True); cloison_etanche(v, 18, 36, "z", True); cloison_etanche(v, 18, 64, "z")
     lampes(v, [(25, 4, 43), (25, 4, 50), (25, 4, 57)], "d:neon_plafonnier"); lampes(v, [(13, 6, 45), (13, 6, 55), (18, 3, 38), (18, 3, 67)])
 
@@ -488,7 +488,7 @@ def noye(v):
         v.pose(11 + i, -i, 87, MARCHE + "[facing=west]"); v.pose(11 + i, -i, 88, MARCHE + "[facing=west]")
     v.boite(11, 1, 87, 11, 2, 88, AIR)
     for x, z in ((21, 73), (23, 73), (27, 73), (21, 86), (24, 86)):         # rayonnages sous l'eau
-        n = {(21, 86): "t5_etagere_labo", (27, 73): "t5_etagere_militaire_penchee"}.get((x, z), "etagere_garage" if x != 23 else "etagere_garage_penchee")
+        n = {(21, 86): "t5_etagere_labo", (27, 73): "t4_etagere_militaire_penchee"}.get((x, z), "etagere_garage" if x != 23 else "etagere_garage_penchee")
         (K if n[0] == "t" else M)(x, -5, z, n, "south", True)
     K(28, -5, 84, "t6_conteneur_securise", "west", True); M(25, -5, 80, "moteur_diesel", "south", True); M(14, -5, 75, "touret_cable", "south", True); K(8, 1, 88, "t5_caisse_optiques", "east")
     v.pose(18, 4, 74, "d:lampe_urgence") if v.libre(18, 4, 74) else None

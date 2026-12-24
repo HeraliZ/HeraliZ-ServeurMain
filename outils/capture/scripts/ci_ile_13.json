@@ -34,61 +34,13 @@
    "console": "weather clear 100000"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j -392.0 75.45 1462.0 160 -6"
+   "console": "execute in minecraft:overworld run tp @j -1420.0 71.58 650.0 180 4"
   },
   {
    "attendre": 150
   },
   {
-   "console": "execute in minecraft:overworld positioned -392.0 0 1462.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 160 -6"
-  },
-  {
-   "attendre": 20
-  },
-  {
-   "regard": [
-    160,
-    -6
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "tcherno_place_eglise"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j -440.0 73.83 1440.0 90 -4"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "console": "execute in minecraft:overworld positioned -440.0 0 1440.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 90 -4"
-  },
-  {
-   "attendre": 20
-  },
-  {
-   "regard": [
-    90,
-    -4
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "tcherno_mairie"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j -402.0 71.70 1548.0 180 -2"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "console": "execute in minecraft:overworld positioned -402.0 0 1548.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 180 -2"
+   "console": "execute in minecraft:overworld positioned -1420.0 0 650.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 180 4"
   },
   {
    "attendre": 20
@@ -96,30 +48,30 @@
   {
    "regard": [
     180,
-    -2
+    4
    ]
   },
   {
    "attendre": 14
   },
   {
-   "capture": "tcherno_grande_rue"
+   "capture": "port_montee"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j -334.0 71.95 1450.0 160 0"
+   "console": "execute in minecraft:overworld run tp @j -1170.0 71.83 650.0 270 0"
   },
   {
    "attendre": 150
   },
   {
-   "console": "execute in minecraft:overworld positioned -334.0 0 1450.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 160 0"
+   "console": "execute in minecraft:overworld positioned -1170.0 0 650.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 270 0"
   },
   {
    "attendre": 20
   },
   {
    "regard": [
-    160,
+    270,
     0
    ]
   },
@@ -127,23 +79,23 @@
    "attendre": 14
   },
   {
-   "capture": "tcherno_rempart"
+   "capture": "port_gare"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j -315.0 70.58 1360.0 178 0"
+   "console": "execute in minecraft:overworld run tp @j -1545.0 66.08 560.0 200 0"
   },
   {
    "attendre": 150
   },
   {
-   "console": "execute in minecraft:overworld positioned -315.0 0 1360.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 178 0"
+   "console": "execute in minecraft:overworld positioned -1545.0 0 560.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 200 0"
   },
   {
    "attendre": 20
   },
   {
    "regard": [
-    178,
+    200,
     0
    ]
   },
@@ -151,64 +103,16 @@
    "attendre": 14
   },
   {
-   "capture": "tcherno_boulevard_gare"
+   "capture": "port_plage"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j -341.0 69.70 1262.0 180 0"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "console": "execute in minecraft:overworld positioned -341.0 0 1262.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 180 0"
-  },
-  {
-   "attendre": 20
-  },
-  {
-   "regard": [
-    180,
-    0
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "tcherno_gare"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j -160.0 73.95 1328.0 180 -6"
+   "console": "execute in minecraft:overworld run tp @j -1480.0 65.45 522.0 300 0"
   },
   {
    "attendre": 150
   },
   {
-   "console": "execute in minecraft:overworld positioned -160.0 0 1328.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 180 -6"
-  },
-  {
-   "attendre": 20
-  },
-  {
-   "regard": [
-    180,
-    -6
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "tcherno_hopital"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j -200.0 65.83 1457.0 300 -4"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "console": "execute in minecraft:overworld positioned -200.0 0 1457.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 300 -4"
+   "console": "execute in minecraft:overworld positioned -1480.0 0 522.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 300 0"
   },
   {
    "attendre": 20
@@ -216,95 +120,167 @@
   {
    "regard": [
     300,
-    -4
+    0
    ]
   },
   {
    "attendre": 14
   },
   {
-   "capture": "tcherno_barres"
+   "capture": "port_entrepots"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j -118.0 67.83 1420.0 135 2"
+   "console": "execute in minecraft:overworld run tp @j 1330.0 76.08 1256.0 172 -14"
   },
   {
    "attendre": 150
   },
   {
-   "console": "execute in minecraft:overworld positioned -118.0 0 1420.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 135 2"
+   "console": "execute in minecraft:overworld positioned 1330.0 0 1256.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 172 -14"
   },
   {
    "attendre": 20
   },
   {
    "regard": [
-    135,
-    2
+    172,
+    -14
    ]
   },
   {
    "attendre": 14
   },
   {
-   "capture": "tcherno_supermarche"
+   "capture": "radio_centrale_place"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j -480.0 67.08 1660.0 290 2"
+   "console": "execute in minecraft:overworld run tp @j 1352.0 69.95 1112.0 25 -14"
   },
   {
    "attendre": 150
   },
   {
-   "console": "execute in minecraft:overworld positioned -480.0 0 1660.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 290 2"
+   "console": "execute in minecraft:overworld positioned 1352.0 0 1112.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 25 -14"
   },
   {
    "attendre": 20
   },
   {
    "regard": [
-    290,
-    2
+    25,
+    -14
    ]
   },
   {
    "attendre": 14
   },
   {
-   "capture": "tcherno_promenade"
+   "capture": "radio_centrale_gravats"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j -520.0 63.58 1690.0 300 -2"
+   "console": "execute in minecraft:overworld run tp @j 1398.0 125.13 1112.0 48 27"
   },
   {
    "attendre": 150
   },
   {
-   "console": "execute in minecraft:overworld positioned -520.0 0 1690.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 300 -2"
+   "console": "execute in minecraft:overworld positioned 1398.0 0 1112.0 positioned over motion_blocking_no_leaves run tp @j ~ ~60.38 ~ 48 27"
   },
   {
    "attendre": 20
   },
   {
    "regard": [
-    300,
-    -2
+    48,
+    27
    ]
   },
   {
    "attendre": 14
   },
   {
-   "capture": "tcherno_plage"
+   "capture": "radio_centrale_haut"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j -444.0 55.38 1745.0 180 2"
+   "console": "execute in minecraft:overworld run tp @j 1338.5 92.98 1179.5 160 0"
   },
   {
    "attendre": 150
   },
   {
-   "console": "execute in minecraft:overworld positioned -444.0 0 1745.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.38 ~ 180 2"
+   "regard": [
+    160,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "radio_reacteur_hall"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1310.0 86.98 1185.5 270 3"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    270,
+    3
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "radio_couloir_dore"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1330.5 86.98 1188.0 0 8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    0,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "radio_salle_commande"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1362.0 82.38 1221.0 120 10"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    120,
+    10
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "radio_turbines"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1421.0 74.58 1196.0 180 -28"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1421.0 0 1196.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 180 -28"
   },
   {
    "attendre": 20
@@ -312,62 +288,86 @@
   {
    "regard": [
     180,
-    2
+    -28
    ]
   },
   {
    "attendre": 14
   },
   {
-   "capture": "tcherno_jetee"
+   "capture": "radio_tour_pied"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j -575.0 65.58 1500.0 150 0"
+   "console": "execute in minecraft:overworld run tp @j 1452.0 89.25 1268.0 120 6"
   },
   {
    "attendre": 150
   },
   {
-   "console": "execute in minecraft:overworld positioned -575.0 0 1500.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 150 0"
+   "console": "execute in minecraft:overworld positioned 1452.0 0 1268.0 positioned over motion_blocking_no_leaves run tp @j ~ ~12.38 ~ 120 6"
   },
   {
    "attendre": 20
   },
   {
    "regard": [
-    150,
-    0
+    120,
+    6
    ]
   },
   {
    "attendre": 14
   },
   {
-   "capture": "tcherno_faubourg_ouest"
+   "capture": "radio_tour_effondree"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j -200.0 70.33 1604.0 250 0"
+   "console": "execute in minecraft:overworld run tp @j 1012.0 80.20 1401.0 262 -4"
   },
   {
    "attendre": 150
   },
   {
-   "console": "execute in minecraft:overworld positioned -200.0 0 1604.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 250 0"
+   "console": "execute in minecraft:overworld positioned 1012.0 0 1401.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 262 -4"
   },
   {
    "attendre": 20
   },
   {
    "regard": [
-    250,
-    0
+    262,
+    -4
    ]
   },
   {
    "attendre": 14
   },
   {
-   "capture": "tcherno_falaises"
+   "capture": "radio_avenue_entree"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1136.0 79.70 1409.0 130 -8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1136.0 0 1409.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 130 -8"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    130,
+    -8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "radio_ville_place"
   },
   {
    "console": "diag etat"

@@ -34,30 +34,6 @@
    "console": "weather clear 100000"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j -905.0 65.70 -1016.0 80 0"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "console": "execute in minecraft:overworld positioned -905.0 0 -1016.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 80 0"
-  },
-  {
-   "attendre": 20
-  },
-  {
-   "regard": [
-    80,
-    0
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "belcourt_promenade"
-  },
-  {
    "console": "execute in minecraft:overworld run tp @j -930.0 65.58 -1014.0 170 -4"
   },
   {
@@ -356,6 +332,24 @@
   },
   {
    "capture": "bunkers_bois_labo"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -371.6 91.00 154.5 272 5"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    272,
+    5
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_bois_serveurs"
   },
   {
    "console": "diag etat"

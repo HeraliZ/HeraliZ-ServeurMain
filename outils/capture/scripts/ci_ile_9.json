@@ -34,48 +34,6 @@
    "console": "weather clear 100000"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j 330.0 71.08 1276.0 100 -4"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "regard": [
-    100,
-    -4
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "gaz_bras_chargement"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j 500.0 69.58 1400.0 60 -30"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "console": "execute in minecraft:overworld positioned 500.0 0 1400.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 60 -30"
-  },
-  {
-   "attendre": 20
-  },
-  {
-   "regard": [
-    60,
-    -30
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "gaz_torchere"
-  },
-  {
    "console": "execute in minecraft:overworld run tp @j 534.0 73.98 1262.0 100 8"
   },
   {
@@ -356,6 +314,54 @@
   },
   {
    "capture": "marbois_rue_des_sapins"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1440.0 89.70 -311.0 100 2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -1440.0 0 -311.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 100 2"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    100,
+    2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "marbois_chemin_de_la_cote"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1330.0 85.08 -222.0 120 2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -1330.0 0 -222.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 120 2"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    120,
+    2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "marbois_entre_les_chalets"
   },
   {
    "console": "diag etat"

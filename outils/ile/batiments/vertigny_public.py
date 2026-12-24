@@ -456,8 +456,8 @@ BB.B..
                     v.pose(x, toit + 1 + k, z, "glass")
     v.vide(38, toit, 8, 40, toit, 12); cage(v, 38, 8, [12, toit], "north", 1, None)
     v.murs(37, toit + 1, 7, 41, toit + 3, 13, P); v.boite(37, toit + 4, 7, 41, toit + 4, 13, "smooth_stone"); v.vide(39, toit + 1, 13, 39, toit + 2, 13)
-    v.conteneur(9, toit + 1, 9, "t4_paquetage", "south"); v.conteneur(41, toit + 1, 32, "t3_armoire_fusils", "west")
-    prairie(v, 6, 6, 13, 35, toit, 0.55); prairie(v, 36, 14, 43, 35, toit, 0.55); prairie(v, 14, 30, 35, 35, toit, 0.6)
+    v.conteneur(9, toit + 1, 9, "t4_paquetage", "south"); v.conteneur(37, toit + 1, 15, "t3_armoire_fusils", "south"); v.boite(36, toit, 14, 38, toit, 17, "smooth_stone")
+    prairie(v, 6, 6, 13, 35, toit, 0.55); prairie(v, 36, 18, 43, 35, toit, 0.55); prairie(v, 14, 30, 35, 35, toit, 0.6)
     # la verrière est tombée : gravats, puits de lumière et un jeune hêtre au milieu des tables
     tas(v, 23, 1, 21, 5.0, 2.0, "polished_deepslate", vegetal=0.9)
     v.boite(21, 0, 19, 25, 0, 23, "grass_block")
@@ -595,8 +595,9 @@ SV.CCCC................p....
     # dégâts : le plafond est tombé dans la salle, la lumière entre
     trou_toit(v, 17, 19, 5.0, vegetal=0.9, haut=2.0)
     v.boite(17, -2, 18, 19, -2, 20, "grass_block"); petit_arbre(v, 18, -1, 19, 15, "oak", rayon=2.8)
-    prairie(v, 6, 5, 33, 44, toit, 0.6)
-    butin(v, [(12, 0, 5, "t3_malle_pompier", "south"), (27, 0, 5, "t2_coffre_bois", "south"), (20, 0, 5, "t4_caisse_filet", "south"), (31, toit + 1, 42, "t3_sac_tactique", "north")])
+    v.conteneur(31, toit + 1, 43, "t3_sac_tactique", "north")
+    prairie(v, 6, 5, 33, 41, toit, 0.6)
+    butin(v, [(12, 0, 5, "t3_malle_pompier", "south"), (27, 0, 5, "t2_coffre_bois", "south"), (20, 0, 5, "t4_caisse_filet", "south")])
     for k in range(7, toit + 2):                                     # échelle de service : du foyer au toit
         v.pose(33, k, 43, avec("ladder", facing="west"))
     v.vide(32, 11, 43, 33, 11, 43); v.pose(33, 11, 43, avec("ladder", facing="west")); v.vide(33, 12, 43, 33, toit + 2, 43)
@@ -605,6 +606,7 @@ SV.CCCC................p....
     vitres_cassees(v, X0, 1, Z1, X1, 5, Z1, 0.3, 2.2)
     lierre(v, "south", 0.25, y0=1, y1=26, epais=0.5, profondeur=9); lierre(v, ["north", "east", "west"], 0.5, y0=1, y1=toit, epais=0.55)
     verdure(v, X0, 0, Z0, X1, toit - 1, Z1, 0.25, portee=4)
+    oublier_air(v, 6, 9, 5, 33, toit + 8, 25)
     breches(v, o)
 
 

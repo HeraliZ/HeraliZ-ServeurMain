@@ -977,8 +977,32 @@ class Ville:
             if q:
                 _, a0, b0, a1, b1, g = q[-1]
                 D.incendie(v, ox + a0, k["y"], oz + b0, ox + a1, k["y"] + k["h"], oz + b1, force=0.55)
+        self.sans_flottants(D)
         if veg > 0:
             self.envahir(D, niv, veg, n, coin)
+
+    def sans_flottants(self, D):
+        """Retire ce qui ne tient plus à rien : tout ce qui n'est pas relié au sol, de proche en proche."""
+        v = self.v
+        plein = v.a > 1
+        tenu = np.zeros_like(plein)
+        k = v.cave + 1
+        tenu[:k] = plein[:k]
+        while True:
+            q = tenu.copy()
+            for ax in range(3):
+                i, j = [slice(None)] * 3, [slice(None)] * 3
+                i[ax], j[ax] = slice(1, None), slice(None, -1)
+                i, j = tuple(i), tuple(j)
+                q[i] |= tenu[j]
+                q[j] |= tenu[i]
+            q &= plein
+            if (q == tenu).all():
+                break
+            tenu = q
+        for y, z, x in np.argwhere(plein & ~tenu):
+            if v.a[y, z, x] > 1:
+                D.enlever(v, int(x), int(y) - v.cave, int(z))
 
     def degager_portes(self):
         """Les décombres ne bouchent jamais une porte ni un passage : on les ôte devant et derrière."""

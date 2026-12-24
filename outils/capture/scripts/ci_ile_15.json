@@ -1,0 +1,316 @@
+{
+ "_lisez_moi": [
+  "Nouvelle carte (outils/ile, Release « carte-ile ») : une photo par endroit. Écrit par un programme de l'atelier du 24/12."
+ ],
+ "options": {
+  "vue": 8,
+  "largeur": 1600,
+  "carte": "carte-ile"
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1194.9 89.78 -403.3 185 2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    185,
+    2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "routes_vues_tunnel_marbois"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1185.3 92.68 -476.6 191 1"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    191,
+    1
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "routes_vues_tunnel_dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 758.2 76.68 -263.0 244 6"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    244,
+    6
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "routes_vues_viaduc_lac"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1232.5 76.98 38.7 271 6"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    271,
+    6
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "routes_vues_viaduc_baie"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -311.0 70.08 1266.0 142 -3"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    142,
+    -3
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "routes_vues_gare_bellerive"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -317.0 71.08 1210.6 90 1"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    90,
+    1
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "routes_vues_quai_bellerive"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -333.0 71.08 1218.5 56 3"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    56,
+    3
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "routes_vues_hall_bellerive"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -814.0 88.08 -884.0 321 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    321,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "routes_vues_gare_belcourt"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1036.0 73.08 276.0 127 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    127,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "routes_vues_gare_mirage"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 117.0 77.08 907.5 92 2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    92,
+    2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "routes_vues_quai_lac"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1162.0 71.88 623.0 321 2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    321,
+    2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "routes_vues_gare_port"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -640.0 82.08 984.0 36 -1"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    36,
+    -1
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "routes_vues_gare_valmont"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1230.0 84.08 -172.0 228 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    228,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "routes_vues_gare_marbois"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1195.2 83.08 -54.5 175 10"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    175,
+    10
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "routes_vues_passage_niveau_1"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -681.7 89.88 -837.4 272 10"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    272,
+    10
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "routes_vues_passage_niveau_2"
+  },
+  {
+   "console": "diag etat"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "fin": true
+  }
+ ]
+}

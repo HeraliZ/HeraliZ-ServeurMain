@@ -1,0 +1,31 @@
+"""Points de vue des routes, ponts, tunnels, voie ferrée et gares pour les photos du vrai jeu (écrit par routes/faire_vues.py)."""
+VUES = [
+    ["nationale_fontclaire", 222.0, "+1.7", 735.0, 325, 5],
+    ["carrefour_fontclaire", 318.0, "+9", 838.0, 300, 26],
+    ["rue_clairval", 60.0, "+1.7", 560.0, 205, 6],
+    ["pont_pierre", 274.9, 71.8, 835.0, 211, 6],
+    ["prison_entree", 1290.4, 76.8, -854.6, 248, 4],
+    ["prison_cote", 1415.2, 76.1, -854.4, 144, 6],
+    ["prison_travee", 1362.7, 76.8, -905.7, 248, 4],
+    ["prison_rampe", 1278.4, 75.1, -912.0, 269, 6],
+    ["glace_entree", -945.8, 72.8, -1193.8, 352, 4],
+    ["glace_cote", -960.0, 72.1, -1109.7, 247, 6],
+    ["glace_travee", -923.7, 72.8, -1140.7, 352, 4],
+    ["tunnel_marbois", -1194.9, 91.4, -403.3, 185, 2],
+    ["tunnel_dedans", -1185.3, 94.3, -476.6, 191, 1],
+    ["viaduc_lac", 758.2, 78.3, -263.0, 244, 6],
+    ["viaduc_baie", -1232.5, 78.6, 38.7, 271, 6],
+    ["gare_bellerive", -311.0, 71.7, 1266.0, 142, -3],
+    ["quai_bellerive", -317.0, 72.7, 1210.6, 90, 1],
+    ["hall_bellerive", -333.0, 72.7, 1218.5, 56, 3],
+    ["gare_belcourt", -814.0, 89.7, -884.0, 321, 0],
+    ["gare_mirage", 1036.0, 74.7, 276.0, 127, 0],
+    ["quai_lac", 117.0, 78.7, 907.5, 92, 2],
+    ["gare_port", -1162.0, 73.5, 623.0, 321, 2],
+    ["gare_valmont", -640.0, 83.7, 984.0, 36, -1],
+    ["gare_marbois", -1230.0, 85.7, -172.0, 228, 0],
+    ["passage_niveau_1", -1195.2, 84.7, -54.5, 175, 10],
+    ["passage_niveau_2", -681.7, 91.5, -837.4, 272, 10],
+]
+VOIES = []
+POSES = []

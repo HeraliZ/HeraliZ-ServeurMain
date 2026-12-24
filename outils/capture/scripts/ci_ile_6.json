@@ -34,24 +34,6 @@
    "console": "weather clear 100000"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j -371.6 91.00 154.5 272 5"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "regard": [
-    272,
-    5
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "bunkers_bois_serveurs"
-  },
-  {
    "console": "execute in minecraft:overworld run tp @j -349.7 91.00 148.6 60 6"
   },
   {
@@ -284,6 +266,24 @@
   },
   {
    "capture": "bunkers_pic_serveurs"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 263.0 140.00 -593.5 95 5"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    95,
+    5
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_pic_archives"
   },
   {
    "console": "diag etat"

@@ -34,30 +34,6 @@
    "console": "weather clear 100000"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j 78.0 72.45 474.0 235 0"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "console": "execute in minecraft:overworld positioned 78.0 0 474.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 235 0"
-  },
-  {
-   "attendre": 20
-  },
-  {
-   "regard": [
-    235,
-    0
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "clairval_vieux_pont"
-  },
-  {
    "console": "execute in minecraft:overworld run tp @j 40.0 74.33 440.0 60 3"
   },
   {
@@ -368,6 +344,48 @@
   },
   {
    "capture": "gaz_appontement"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 330.0 71.08 1276.0 100 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    100,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "gaz_bras_chargement"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 500.0 69.58 1400.0 60 -30"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 500.0 0 1400.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 60 -30"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    60,
+    -30
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "gaz_torchere"
   },
   {
    "console": "diag etat"

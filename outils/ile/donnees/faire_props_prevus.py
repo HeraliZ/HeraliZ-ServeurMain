@@ -260,6 +260,19 @@ semi_remorque_couche_avant|4x3x5|moitié avant de la remorque couchée, creuse :
 semi_remorque_couche_arriere|4x3x5|moitié arrière, trois essieux, portes ouvertes, cartons répandus derrière
 autocar_accidente_avant|3x3x5|moitié avant d'un autocar accidenté, pare-brise éclaté, porte arrachée ; l'arrière se pose juste derrière (+5)
 autocar_accidente_arriere|3x3x5|moitié arrière de l'autocar, vitres brisées, moteur ouvert
+avion_chasse_abime_nez|3x3x5|avion de chasse posé de travers sur le ventre : nez, poste de pilotage, verrière ouverte (à poser avec _grands.poser_grand)
+avion_chasse_abime_centre|3x2x5|entrées d'air et milieu du fuselage
+avion_chasse_abime_aile_gauche|3x2x5|aile entière, bout au sol
+avion_chasse_abime_aile_droite|3x2x5|aile brisée, longerons à nu, bout au sol
+avion_chasse_abime_queue|5x4x4|tuyère, dérive entière, empennage
+helicoptere_ecrase_cabine|3x4x6|hélicoptère écrasé : cabine éventrée, portes ouvertes, moteur, mât (à poser avec _grands.poser_grand)
+helicoptere_ecrase_queue|3x3x5|poutre de queue cassée, dérive, petit rotor
+helicoptere_ecrase_pale_gauche|2x3x3|pale pliée qui retombe
+helicoptere_ecrase_pale_droite|2x3x3|pale cassée
+avion_leger_epave_avant|3x3x4|petit avion à hélice : moteur, hélice tordue, cabine (à poser avec _grands.poser_grand)
+avion_leger_epave_arriere|3x3x4|fuselage arrière et dérive
+avion_leger_epave_aile_gauche|3x3x3|aile haute encore en place
+avion_leger_epave_aile_droite|3x2x3|aile arrachée, au sol
 camion_militaire_abime_fouille|1x1x1|(interne : dessin du camion à fouiller, ne pas poser ; posez le conteneur t4_camion_militaire_abime)
 semi_remorque_couche_arriere_fouille|1x1x1|(interne : dessin de la remorque à fouiller, ne pas poser ; posez le conteneur t2_semi_remorque_couche_arriere)
 """)

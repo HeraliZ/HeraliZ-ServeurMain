@@ -34,30 +34,6 @@
    "console": "weather clear 100000"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j 1048.0 169.00 -420.0 180 32"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "console": "execute in minecraft:overworld positioned 1048.0 0 -420.0 positioned over motion_blocking_no_leaves run tp @j ~ ~73.38 ~ 180 32"
-  },
-  {
-   "attendre": 20
-  },
-  {
-   "regard": [
-    180,
-    32
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "base_sentinelle_survol"
-  },
-  {
    "console": "execute in minecraft:overworld run tp @j 900.0 151.13 -690.0 305 25"
   },
   {
@@ -368,6 +344,30 @@
   },
   {
    "capture": "belcourt_place_de_la_gare"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -905.0 65.70 -1016.0 80 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -905.0 0 -1016.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 80 0"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    80,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "belcourt_promenade"
   },
   {
    "console": "diag etat"

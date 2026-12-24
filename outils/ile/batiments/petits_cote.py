@@ -213,7 +213,7 @@ def petit_epave_voilier(v, alea, o):
     v.pose(6, 4, cz, "d:barre_navire[facing=east]"); v.vide(4, 4, cz, 4, 4, cz)
     for u in (3, 4):                                                       # cockpit : une descente vers la cabine
         v.pose(3 + u, 3, cz, "air") if u == 4 else None
-    v.pose(7, 2, cz, st("birch_stairs", "west")); v.pose(8, 1, cz, st("birch_stairs", "west")); v.vide(8, 2, cz, 8, 3, cz)
+    v.pose(7, 2, cz, st("birch_stairs", "west")); v.pose(8, 1, cz, st("birch_stairs", "west")); v.vide(8, 2, cz, 8, 3, cz); v.pose(9, 3, cz, "air")
     # mât brisé : un moignon debout, le reste sur le sable avec sa voile
     v.boite(12, 6, cz, 12, 9, cz, "stripped_spruce_log"); v.pose(13, 10, cz, "stripped_spruce_log[axis=x]") if v.dedans(13, 10, cz) else None
     v.boite(9, 1, 12, 20, 1, 12, "stripped_spruce_log[axis=x]"); v.boite(12, 1, 11, 12, 1, 14, "stripped_spruce_log[axis=z]")

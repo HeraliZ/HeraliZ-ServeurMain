@@ -671,7 +671,8 @@ def cour(v, b):
     jj, ii = np.nonzero((v.lot == lo.n) & (v.zv == 0) & (v.D < 7.5))
     dv = np.array(U.DEHORS[lo.q])
     k = ((ii + v.x0 - x0) * dv[0] + (jj + v.z0 - z0) * dv[1]) >= 0
-    v.des.sol[jj[k], ii[k]] = SOL["dalles"]
+    r = min(v.rues.values(), key=lambda q: float(np.hypot(q.P[:, 0] - x0, q.P[:, 1] - z0).min()))
+    v.des.sol[jj[k], ii[k]] = SOL["paves" if r.classe == "ruelle" else "dalles"]
     f0 = -p
     for nom, n, ch in (("t1_bac_roulant", 1, .7), ("t1_sacs_poubelle", 1, .5), ("t1_bac_recyclage", 1, .35), ("t1_cartons_ecrases", 1, .25)):
         if al.random() < ch:

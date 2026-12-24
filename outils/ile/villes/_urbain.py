@@ -919,6 +919,12 @@ class Pinceau:
         s.T["n"][c] = e % 8
         return e / 8
 
+    def asseoir(s, x, z, y):
+        """Le sol d'une case arrive juste sous un objet posé à y (jamais de trou à côté d'un objet de plusieurs cases)."""
+        a, c = z + O, x + O
+        if abs(int(s.T["h"][a, c]) + 1 - y) <= 1 and s.T["occupe"][a, c] not in (5, 9):
+            s.T["h"][a, c], s.T["n"][a, c] = y - 1, 0
+
     def planer(s, x0, z0, x1, z1):
         """Remplace le relief d'une grande surface par un plan incliné très doux (parking)."""
         c = (slice(z0 + O, z1 + O + 1), slice(x0 + O, x1 + O + 1))
@@ -936,6 +942,8 @@ class Pinceau:
         from volume import CONT, cellule
         for k in CONT[nom]["cellules"]:
             d = cellule(k, face)
+            if d[1] == 0:
+                s.asseoir(x + d[0], z + d[2], y)
             if d == (0, 0, 0):
                 s.pts.append((x, y, z, B.ID("l:%s[facing=%s]" % (nom, face))))
             elif abs(d[0]) <= 3 and abs(d[2]) <= 3 and 0 <= d[1] <= 3:
@@ -954,6 +962,8 @@ class Pinceau:
         cases = [(i, j, -k) for j in range(t[1]) for k in range(t[2]) for i in range(t[0])]
         for n, c in enumerate(cases):
             e = cellule(c, face)
+            if e[1] == 0:
+                s.asseoir(x + e[0], z + e[2], y)
             pr = dict(props)
             if "facing" in d["p"]:
                 pr["facing"] = face
@@ -1322,6 +1332,8 @@ def amenager(ident, T, poses=()):
                         rate += 1
                         continue
                     _, x, z_, y = mieux
+                    c2 = (slice(z_ + min(zs) + O, z_ + max(zs) + O + 1), slice(x + min(xs) + O, x + max(xs) + O + 1))
+                    T["h"][c2], T["n"][c2] = y - 1, 0                  # la chaussée affleure sous la voiture
                 else:
                     P.aplanir(x + min(xs), z_ + min(zs), x + max(xs), z_ + max(zs))
                     y = P.base(x, z_)

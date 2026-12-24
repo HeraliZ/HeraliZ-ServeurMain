@@ -328,6 +328,30 @@
    "capture": "base_sentinelle_place_armes"
   },
   {
+   "console": "execute in minecraft:overworld run tp @j 1048.0 169.00 -420.0 180 32"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1048.0 0 -420.0 positioned over motion_blocking_no_leaves run tp @j ~ ~73.38 ~ 180 32"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    180,
+    32
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "base_sentinelle_survol"
+  },
+  {
    "console": "diag etat"
   },
   {
