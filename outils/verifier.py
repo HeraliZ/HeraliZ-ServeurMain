@@ -19,7 +19,8 @@ Contrôles :
                        modules/loot/outils/meubles_fouillables.py --verifier) ;
   - tenues_loin      : versions lointaines des tenues à jour avec leurs modèles et leurs images (module equipement ;
                        modules/equipement/outils/tenues_loin.py --verifier, sans dépendance) ;
-  - structures       : structures du ClashWar sans bloc de meuble absent du jar cfm (module clashwar ;
+  - structures       : structures du ClashWar sans bloc de meuble absent du jar cfm, ni sable ni gravier au-dessus du vide
+                       (24/12 : ils tombaient à la pose et laissaient des trous dans le sol des arènes ; module clashwar ;
                        modules/clashwar/outils/nettoyer_structures.py --verifier) ;
   - caisses         : aucun objet de Minecraft ni objet disparu dans les caisses, et chaque objet annoncé à sa vraie
                        rareté (outils/caisses.py) ;

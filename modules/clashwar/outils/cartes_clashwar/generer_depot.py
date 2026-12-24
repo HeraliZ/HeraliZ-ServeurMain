@@ -17,39 +17,59 @@ SX = SZ = 90
 SY = 26
 CX = CZ = SX / 2.0     # symmetry centre 45.0 (between cells 44 and 45)
 
+# materials by role (24/12): dark brick and stone, slate and brown tiles, coal, wood; the B half swaps some of them
+BRIQUE = M + "gray_terracotta"              # dark red brick (A) -> brown brick (B)
+PIERRE = M + "brown_concrete"               # beige dressed stone: pilasters, bands
+TOIT = D + "tuile_grise"                    # slate (A) -> brown tiles (B)
+CABINE = M + "cyan_terracotta"
+
 PAL_B = {
-    M + "bricks": M + "mud_bricks",                         # red brick (A) -> brown brick (B)
-    D + "tole_toit_rouille": D + "tole_toit_bleue",
-    D + "tole_toit_rouille_escalier": D + "tole_toit_bleue_escalier",
-    D + "tole_toit_rouille_dalle": D + "tole_toit_bleue_dalle",
-    M + "green_concrete": M + "red_terracotta",             # green locomotive (A) -> red one (B)
-    M + "brown_terracotta": M + "light_gray_terracotta",    # boxcars
-    M + "lime_terracotta": M + "cyan_terracotta",           # rusty gondolas -> grey
-    M + "white_wool": M + "yellow_wool",
+    BRIQUE: M + "mud_bricks",
+    TOIT: D + "tuile_brune",
+    TOIT + "_escalier": D + "tuile_brune_escalier",
+    TOIT + "_dalle": D + "tuile_brune_dalle",
+    D + "carlingue_kaki": M + "purple_concrete",            # green locomotive (A) -> red one (B)
+    M + "brown_terracotta": M + "cyan_terracotta",          # boxcars
     M + "spruce_planks": M + "dark_oak_planks",
-    M + "stone": M + "andesite",
 }
 VAR_B = {
     U + "epave_rouge": U + "epave_bleue",
     C + "arkaniaz_trash_can1": C + "arkaniaz_trash_can2",
 }
 
+
+def mur(u, y):
+    """Wall of the railway buildings: concrete base, stone pilaster every six blocks, brick in between (u = x + z)."""
+    return D + "beton_banche" if y == S else PIERRE if u % 6 == 0 else BRIQUE
+
+
 K.init(SX, SY, SZ, PAL_B, VAR_B, graine=21)
 from xl_carte import *  # noqa: E402,F401,F403
 
-BALLAST = [(M + "gravel", 6), (M + "andesite", 2), (M + "coarse_dirt", 2), (M + "black_concrete", 1)]
-CHARBON = [(M + "black_concrete", 4), (M + "gravel", 3), (M + "coarse_dirt", 3), (M + "coal_block", 1)]
-BETON = [(M + "stone_bricks", 6), (M + "cracked_stone_bricks", 2), (M + "gray_concrete", 2), (M + "andesite", 1)]
+K.ENCEINTE.update(mur=BRIQUE, poteau=PIERRE, socle=D + "beton_banche", chaperon=M + "stone_brick")
+
+BALLAST = [(M + "gravel", 8), (M + "coarse_dirt", 3)]
+CHARBON = [(M + "coarse_dirt", 4), (M + "black_terracotta", 6), (M + "mud", 2)]           # coal dust, darker toward the heaps
+BETON = [(M + "stone_bricks", 9), (M + "cracked_stone_bricks", 2)]
 
 
 def surfaces():
-    surface(2, 2, 25, 44, CHARBON, graine=1)
+    surface(2, 2, 25, 44, CHARBON, graine=1, echelle=11)
     surface(26, 2, 63, 9, BETON, graine=2)
-    surface(26, 10, 63, 44, BALLAST, graine=3)
+    surface(26, 10, 63, 44, BALLAST, graine=3, echelle=12)
     surface(64, 2, 87, 44, BETON, graine=4)
     surface(64, 41, 87, 44, BALLAST, graine=5)
     surface(84, 2, 87, 11, PELOUSE, graine=6)
     surface(2, 40, 6, 44, PELOUSE, graine=7)
+    # stone kerb between the paved yards and the ballast
+    for x in range(26, 64):
+        W.set(x, G, 10, M + "smooth_stone")
+    for z in range(2, 41):
+        W.set(64, G, z, M + "smooth_stone")
+    for x in range(64, 88):
+        W.set(x, G, 41, M + "smooth_stone")
+    for z in range(2, 45):
+        W.set(26, G, z, M + "smooth_stone")
 
 
 # ------------------------------------------------------------------------------------------------ spawn building
@@ -59,18 +79,18 @@ def vestiaire():
     for y in range(S, S + 4):
         for x in range(x0, x1 + 1):
             for z in (z0, z1):
-                W.set(x, y, z, M + "bricks" if y > S else M + "stone")
+                W.set(x, y, z, mur(x + z, y))
         for z in range(z0, z1 + 1):
             for x in (x0, x1):
-                W.set(x, y, z, M + "bricks" if y > S else M + "stone")
+                W.set(x, y, z, mur(x + z, y))
     W.fill(x0 + 1, G, z0 + 1, x1 - 1, G, z1 - 1, M + "polished_andesite")
-    W.fill(x0, S + 4, z0, x1, S + 4, z1, M + "black_concrete")
+    W.fill(x0, S + 4, z0, x1, S + 4, z1, PLAQUES)
     for x in range(x0, x1 + 1):
-        W.set(x, S + 5, z0, M + "stone_bricks")
-        W.set(x, S + 5, z1, M + "stone_bricks")
+        W.set(x, S + 5, z0, PIERRE)
+        W.set(x, S + 5, z1, PIERRE)
     for z in range(z0, z1 + 1):
-        W.set(x0, S + 5, z, M + "stone_bricks")
-        W.set(x1, S + 5, z, M + "stone_bricks")
+        W.set(x0, S + 5, z, PIERRE)
+        W.set(x1, S + 5, z, PIERRE)
     # doors to the yard (south) and side doors
     W.clear(40, S, z1, 41, S + 2, z1)
     W.clear(48, S, z1, 49, S + 2, z1)
@@ -121,15 +141,16 @@ def plaque_tournante():
             if d <= r_fosse:
                 W.set(x, G, z, None)
                 W.set(x, G - 1, z, None)
-                W.set(x, G - 2, z, M + ("gravel" if h(x, z) % 3 else "andesite"))
+                W.set(x, G - 2, z, M + "gravel")
+                W.set(x, G - 3, z, M + "stone")
             elif d <= r_mur:
                 for y in range(G - 2, G + 1):
-                    W.set(x, y, z, M + "stone_bricks" if y < G else M + "smooth_stone")
+                    W.set(x, y, z, D + "beton_banche" if y < G else M + "smooth_stone")
     # pivot and bridge (deck at y G, girder at y G-1), x 38..51, z 44..45
     for x in range(38, 52):
         for z in (44, 45):
             W.set(x, G, z, M + "light_blue_wool")
-            W.set(x, G - 1, z, M + "netherite_block")
+            W.set(x, G - 1, z, FER)
     for x in range(38, 52):
         W.set(x, S, 44, garde_corps("north") if x not in (38, 51) else None)
     KT.voie(38, 44, 51, 44, ballast=False)
@@ -137,9 +158,9 @@ def plaque_tournante():
     for x in (38, 39):
         for z in (42, 43):
             W.set(x, G, z, M + "light_blue_wool")
-            W.set(x, G - 1, z, M + "netherite_block")
+            W.set(x, G - 1, z, FER)
             for y in range(S, S + 3):
-                W.set(x, y, z, M + "lapis_block" if not (y == S + 1 and z == 42) else M + "gray_stained_glass_pane")
+                W.set(x, y, z, CABINE if not (y == S + 1 and z == 42) else M + "gray_stained_glass_pane")
             W.set(x, S + 3, z, dalle(M + "smooth_stone", "bottom"))
     # steps into the north half-pit (from the north rim and from the west rim)
     for (x, z, f) in ((43, 38, "north"), (44, 38, "north"), (40, 40, "west")):
@@ -147,11 +168,11 @@ def plaque_tournante():
         W.set(x, G, z, None)
         W.set(x, G - 2, z, M + "stone_bricks")
     # cover in the half-pit: a dropped bogie, crates
-    W.set(41, G - 1, 41, M + "coal_block")
-    W.set(42, G - 1, 41, M + "coal_block")
+    W.set(41, G - 1, 41, FER)
+    W.set(42, G - 1, 41, FER)
     W.set(47, G - 1, 40, M + "iron_block")
     W.set(48, G - 1, 40, M + "iron_block")
-    W.set(48, G, 40, M + "orange_wool")
+    W.set(48, G, 40, M + "iron_block")
 
 
 def passerelle():
@@ -197,7 +218,7 @@ def chateau_eau(cx=11.5, cz=34.5):
             for z in range(int(cz - r - 1), int(cz + r + 2)):
                 d = math.hypot(x + 0.5 - cx, z + 0.5 - cz)
                 if r - 1.0 <= d <= r:
-                    W.set(x, y, z, M + ("bricks" if (y - S) % 5 else "stone_bricks"))
+                    W.set(x, y, z, BRIQUE if (y - S) % 5 else PIERRE)
                 elif d < r - 1.0 and y == S + 5:
                     W.set(x, y, z, M + "spruce_planks")
                 elif d < r - 1.0 and y == S + 9:
@@ -227,14 +248,14 @@ def chateau_eau(cx=11.5, cz=34.5):
             for z in range(int(cz - rt - 1), int(cz + rt + 2)):
                 d = math.hypot(x + 0.5 - cx, z + 0.5 - cz)
                 if d <= rt and (d > rt - 1.0 or y in (S + 10, S + 14)):
-                    W.set(x, y, z, tronc(M + "stripped_dark_oak_log") if (y - S) % 2 else M + "spruce_planks")
+                    W.set(x, y, z, FER if y in (S + 10, S + 14) else M + "gold_block")
     for k in range(4):
         rr = rt - 1.2 * k
         for x in range(int(cx - rr - 1), int(cx + rr + 2)):
             for z in range(int(cz - rr - 1), int(cz + rr + 2)):
                 if math.hypot(x + 0.5 - cx, z + 0.5 - cz) <= rr:
-                    W.set(x, S + 15 + k, z, dalle(D + "tole_toit_rouille_dalle", "bottom") if k == 3 else D + "tole_toit_rouille")
-    W.set(11, S + 19, 34, D + "tole_toit_rouille")
+                    W.set(x, S + 15 + k, z, dalle(D + "tuile_grise_dalle", "bottom") if k == 3 else D + "tuile_grise")
+    W.set(11, S + 19, 34, D + "tuile_grise")
 
 
 def estacade():
@@ -243,11 +264,11 @@ def estacade():
     yd = S + 3
     for z in range(8, 31):
         for x in range(17, 21):
-            W.set(x, yd, z, M + "spruce_planks" if x in (17, 20) else M + "black_concrete")
+            W.set(x, yd, z, M + "spruce_planks")
     for z in (8, 13, 18, 23, 28):
         for x in range(17, 21):
             for y in range(S, yd):
-                W.set(x, y, z, M + "bricks")
+                W.set(x, y, z, BRIQUE)
     for z in range(8, 31):
         W.set(17, yd + 1, z, garde_corps("west"))
         W.set(20, yd + 1, z, garde_corps("east"))
@@ -255,10 +276,10 @@ def estacade():
     # coal on the deck and in the bunkers
     for (x, z, n) in ((19, 11, 2), (19, 12, 1), (18, 20, 1), (19, 21, 2), (19, 22, 1), (19, 26, 1)):
         for k in range(n):
-            W.set(x, yd + 1 + k, z, M + "coal_block")
+            W.set(x, yd + 1 + k, z, KT.CHARBON)
     for (x, z, n) in ((18, 10, 2), (19, 10, 1), (17, 16, 1), (18, 16, 2), (19, 20, 2), (18, 25, 1), (19, 25, 2)):
         for k in range(n):
-            W.set(x, S + k, z, M + "coal_block")
+            W.set(x, S + k, z, KT.CHARBON)
     # ramp at the south end: steps z 33 -> 31 up to the deck (z 30)
     for i, z in enumerate((33, 32, 31)):
         for x in range(17, 21):
@@ -287,10 +308,10 @@ def remise():
     for y in range(S, S + 8):
         for x in range(x0, x1 + 1):
             for z in (z0, z1):
-                W.set(x, y, z, M + "bricks" if y > S else M + "stone")
+                W.set(x, y, z, mur(x + z, y))
         for z in range(z0, z1 + 1):
             for x in (x0, x1):
-                W.set(x, y, z, M + "bricks" if y > S else M + "stone")
+                W.set(x, y, z, mur(x + z, y))
     W.fill(x0 + 1, G, z0 + 1, x1 - 1, G, z1 - 1, M + "polished_andesite")
     # doors (5 wide, 6 high) at both ends on both tracks
     for (xa, xb) in ((68, 72), (78, 82)):
@@ -353,19 +374,19 @@ def remise():
         demi = dx % 2
         for z in range(z0 - 1, z1 + 2):
             if x == 76:
-                W.set(x, y, z, dalle(D + "tole_toit_rouille_dalle", "bottom"))
+                W.set(x, y, z, dalle(D + "tuile_grise_dalle", "bottom"))
                 continue
             sens = "east" if x < 76 else "west"
             if demi:
-                W.set(x, y, z, dalle(D + "tole_toit_rouille_dalle", "bottom"))
+                W.set(x, y, z, dalle(D + "tuile_grise_dalle", "top"))          # no slit of sky between two rows
             else:
-                W.set(x, y, z, marche(D + "tole_toit_rouille_escalier", sens))
+                W.set(x, y, z, marche(D + "tuile_grise_escalier", sens))
         for z in (z0, z1):
             for yy in range(S + 8, y):
                 if W.get(x, yy, z) is None:
-                    W.set(x, yy, z, M + "bricks")
-    W.set(76, S + 14, z0 + 5, M + "bricks")
-    W.set(76, S + 15, z0 + 5, M + "bricks")
+                    W.set(x, yy, z, BRIQUE)
+    W.set(76, S + 14, z0 + 5, BRIQUE)
+    W.set(76, S + 15, z0 + 5, BRIQUE)
 
 
 def est_divers():
@@ -403,7 +424,7 @@ def cour_divers():
     for (x, z) in ((35, 21), (54, 42)):
         for y in range(S, S + 4):
             W.set(x, y, z, M + "iron_bars")
-        W.set(x, S + 4, z, M + "lapis_block")
+        W.set(x, S + 4, z, FER)
     poubelle(30, 9, "south")
     poubelle(59, 9, "south")
     voiture(27, 4, "north", U + "epave_rouge")
@@ -418,20 +439,20 @@ def poste_aiguillage(x0=25, z0=30):
     for y in range(S, S + 4):
         for x in range(x0, x1 + 1):
             for z in (z0, z1):
-                W.set(x, y, z, M + "bricks" if y > S else M + "stone")
+                W.set(x, y, z, mur(x + z, y))
         for z in range(z0, z1 + 1):
             for x in (x0, x1):
-                W.set(x, y, z, M + "bricks" if y > S else M + "stone")
+                W.set(x, y, z, mur(x + z, y))
     W.fill(x0, S + 4, z0, x1, S + 4, z1, M + "spruce_planks")
     for x in range(x0, x1 + 1):
         for z in range(z0, z1 + 1):
             bord = x in (x0, x1) or z in (z0, z1)
             if bord:
-                W.set(x, S + 5, z, M + "white_wool")
+                W.set(x, S + 5, z, D + "bardage_blanc")
                 coin = x in (x0, x1) and z in (z0, z1)
-                W.set(x, S + 6, z, M + "white_wool" if coin else M + "glass_pane")
-                W.set(x, S + 7, z, M + "white_wool")
-    W.fill(x0 - 1, S + 8, z0 - 1, x1 + 1, S + 8, z1 + 1, M + "black_concrete")
+                W.set(x, S + 6, z, D + "bardage_blanc" if coin else M + "glass_pane")
+                W.set(x, S + 7, z, D + "bardage_blanc")
+    W.fill(x0 - 1, S + 8, z0 - 1, x1 + 1, S + 8, z1 + 1, PLAQUES)
     # relay racks downstairs, levers desk upstairs
     for z in range(z0 + 1, z1, 2):
         W.set(x0 + 1, S, z, oriente(C + "arkaniaz_electric_box", "east"))
@@ -460,13 +481,13 @@ def lampisterie(x0=41, z0=15):
     for y in range(S, S + 3):
         for x in range(x0, x1 + 1):
             for z in (z0, z1):
-                W.set(x, y, z, M + "bricks")
+                W.set(x, y, z, BRIQUE)
         for z in range(z0, z1 + 1):
             for x in (x0, x1):
-                W.set(x, y, z, M + "bricks")
+                W.set(x, y, z, BRIQUE)
     for x in range(x0 - 1, x1 + 2):
         for z in range(z0 - 1, z1 + 2):
-            W.set(x, S + 3, z, D + "tole_toit_rouille" if z < z1 else dalle(D + "tole_toit_rouille_dalle", "top"))
+            W.set(x, S + 3, z, D + "tuile_grise" if z < z1 else dalle(D + "tuile_grise_dalle", "top"))
     W.clear(x0 + 3, S, z1, x0 + 3, S + 1, z1)
     W.clear(x0, S, z0 + 2, x0, S + 1, z0 + 2)
     W.set(x0 + 2, S + 1, z0, None)
@@ -499,8 +520,8 @@ def renforts():
     caisses(50, 27, ["12"])
     # yard corridors along the trains and the centre line: relay cabinets and sleeper stacks (2 high)
     for (x, z) in ((35, 23), (54, 32), (35, 8), (54, 15)):
-        W.set(x, S, z, M + "lapis_block")
-        W.set(x, S + 1, z, M + "lapis_block")
+        W.set(x, S, z, CABINE)
+        W.set(x, S + 1, z, CABINE)
         W.set(x, S + 2, z, dalle(M + "smooth_stone", "bottom"))
     caisses(46, 37, ["2"])
     for (x0, z0) in ((40, 30), (47, 26), (43, 33)):
@@ -515,8 +536,8 @@ def renforts():
     # under the trestle: a bunker wall; west lane obstacles
     for x in range(17, 21):
         for z in (21, 22):
-            W.set(x, S, z, M + "bricks")
-            W.set(x, S + 1, z, M + "bricks")
+            W.set(x, S, z, BRIQUE)
+            W.set(x, S + 1, z, BRIQUE)
     caisses(16, 20, ["2"])
     caisses(15, 26, ["1"])
     benne(21, 33, "x")

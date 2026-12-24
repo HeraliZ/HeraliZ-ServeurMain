@@ -132,7 +132,7 @@ def tombereau(x0, z0, long=8, axe="z", charge=CHARBON, couleur=M + "purple_concr
                 w.set(x, S + 1, z, charge if h(x, z) % 3 else None)
 
 
-def locomotive(x0, z0, long=12, axe="z", sens=1, couleur=M + "green_concrete"):
+def locomotive(x0, z0, long=12, axe="z", sens=1, couleur=D + "carlingue_kaki"):
     """Diesel shunter: long hood, cab 4 high at one end (sens = 1: cab at the high end), railings, bogies."""
     w = K.W
     cab = range(long - 4, long) if sens == 1 else range(0, 4)

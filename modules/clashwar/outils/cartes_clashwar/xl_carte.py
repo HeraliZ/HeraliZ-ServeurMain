@@ -85,7 +85,8 @@ def lampadaire(x, z, facing, allume=True):
 
 
 # ---- trees and hedges (24/12: modelled trees of the new island, no more cubes of leaves)
-ESSENCES = {"large": (("chene_2", "chene_2"), ("hetre_1", "platane_2")), "haut": (("pin_2", "pin_2"),)}      # (A half, B half) pairs, changed by a generator
+# shapes by kind, changed by a generator; the twin in the other half has the same shape: nobody is better hidden on one side
+ESSENCES = {"large": ("chene_2", "platane_2"), "haut": ("epicea_1",)}
 HAIE = M + "moss_block"          # trimmed hedge: a full cube, it stops bullets like the old one
 _FORMES = {}
 _PLANTES = []
@@ -106,18 +107,32 @@ def planter(x, z, genre="large", y=S):
 
 
 def planter_tout():
-    for x, y, z, (fa, fb), q in _PLANTES:
-        mx, mz = SX - 1 - x, SZ - 1 - z
-        for nom_f, px, pz, sens in ((fa, x, z, q), (fb, mx, mz, (q + 2) % 4)):
-            f = _forme(nom_f)
+    # a crown is drawn in large pieces, one cell out of two or three: neighbours are looked for up to three cells away
+    d3 = range(-3, 4)
+    voisins = [(i, j, k) for i in d3 for j in d3 for k in d3 if i or j or k]
+    for x, y, z, nom_f, q in _PLANTES:
+        f = _forme(nom_f)
+        for px, pz, sens in ((x, z, q), (SX - 1 - x, SZ - 1 - z, (q + 2) % 4)):
+            tronc_, couronne = {}, {}
             for k, (dx, dy, dz, b) in enumerate(f["blocs"][sens]):
-                cx, cy, cz = px + dx, y + dy, pz + dz
+                c = (px + dx, y + dy, pz + dz)
                 if k < f["troncs"]:
-                    g.set(cx, cy, cz, b)
+                    tronc_[c] = b
                 # crown: only in the open air, never in a room or through a wall
-                elif all(g.get(cx, yy, cz) is None or "arbre_" in g.get(cx, yy, cz) for yy in range(cy, SY)) and 1 < cx < SX - 2 and 1 < cz < SZ - 2:
-                    if g.get(cx, cy, cz) is None:
-                        g.set(cx, cy, cz, b)
+                elif 1 < c[0] < SX - 2 and 1 < c[2] < SZ - 2 and g.get(*c) is None and all(
+                        g.get(c[0], yy, c[2]) is None or "arbre_" in g.get(c[0], yy, c[2]) for yy in range(c[1], SY)):
+                    couronne[c] = b
+            # only what still holds to the trunk once the walls have cut the crown
+            tenu, pile = set(tronc_), list(tronc_)
+            while pile:
+                c = pile.pop()
+                for i, j, k in voisins:
+                    v = (c[0] + i, c[1] + j, c[2] + k)
+                    if v in couronne and v not in tenu:
+                        tenu.add(v)
+                        pile.append(v)
+            for c, b in list(tronc_.items()) + [(c, b) for c, b in couronne.items() if c in tenu]:
+                g.set(*c, b)
     _PLANTES.clear()
 
 

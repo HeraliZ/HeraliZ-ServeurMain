@@ -156,7 +156,7 @@
   "rayon_min": 4.0
  },
  "symetrie": "centrale (rotation 180° autour du point x = 45, z = 45)",
- "blocs": 29598,
+ "blocs": 30260,
  "recherche_destruction": {
   "attaquants": "a",
   "defenseurs": "b",

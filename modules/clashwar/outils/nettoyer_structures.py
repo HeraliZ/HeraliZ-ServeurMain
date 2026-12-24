@@ -5,7 +5,13 @@ meubles devient de l'air DANS LE FICHIER.
     python modules/clashwar/outils/nettoyer_structures.py              montre ce qui serait changé (rien n'est écrit)
     python modules/clashwar/outils/nettoyer_structures.py --installer  nettoie les fichiers, les relit et les vérifie
     python modules/clashwar/outils/nettoyer_structures.py --verifier   code de sortie 1 si un fichier cite encore un
-                                                                       bloc absent (outils/verifier.py clashwar)
+                                                                       bloc absent, ou a du sable ou du gravier au-dessus
+                                                                       du vide (outils/verifier.py clashwar)
+
+Sable et gravier (24/12) : dans le monde vide des arènes, un bloc qui tombe et n'a rien dessous part dès la pose et laisse un
+trou ; le joueur qui y passe tombe hors de l'arène et il est éliminé. Trois arènes en avaient depuis le 19/11 (74 trous au centre
+du Dépôt, 130 au Kombinat, 1 278 au Port). Le contrôle les refuse dans les cinq fichiers ; les générateurs les évitent
+(cartes_clashwar/xl_carte.py, soutenir).
 
 En jeu, rien ne change : Structure.lire (module clashwar) posait déjà ces blocs en air, mais l'écrivait au journal à
 chaque démarrage (« structure lobby_clashwar : 14 bloc(s) inconnu(s) poses en air (cfm:wires, … ) »). Le fichier
@@ -245,6 +251,21 @@ def _vue(racine):
     return vue
 
 
+TOMBENT = {b"minecraft:sand", b"minecraft:red_sand", b"minecraft:gravel", b"minecraft:suspicious_sand", b"minecraft:suspicious_gravel",
+           b"minecraft:anvil", b"minecraft:chipped_anvil", b"minecraft:damaged_anvil", b"minecraft:dragon_egg"}
+# un bloc qui tombe traverse ces cases-là : elles ne le retiennent pas
+CREUX = {AIR, b"minecraft:cave_air", b"minecraft:void_air", b"minecraft:light", b"minecraft:structure_void", b"minecraft:water", b"minecraft:lava",
+         b"minecraft:fire"}
+
+
+def dans_le_vide(racine):
+    """Places des blocs qui tombent (sable, gravier, béton en poudre, enclume) sans rien dessous : autant de trous dans le sol."""
+    palette = [_nom(e) for e in racine[b"palette"][1][1]]
+    noms = {tuple(b[b"pos"][1][1]): palette[b[b"state"][1]] for b in racine[b"blocks"][1][1]}
+    return sorted(p for p, n in noms.items() if (n in TOMBENT or n.endswith(b"_concrete_powder"))
+                  and noms.get((p[0], p[1] - 1, p[2]), AIR) in CREUX)
+
+
 def nettoyer(racine, connus):
     """Change la racine sur place. Rend (noms retirés, nombre d'états retirés, nombre de blocs changés)."""
     if b"palettes" in racine or b"palette" not in racine:
@@ -341,7 +362,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     g = p.add_mutually_exclusive_group()
     g.add_argument("--installer", action="store_true", help="nettoie les fichiers de structure")
-    g.add_argument("--verifier", action="store_true", help="code de sortie 1 si un fichier cite un bloc absent")
+    g.add_argument("--verifier", action="store_true", help="code de sortie 1 si un fichier cite un bloc absent ou a un trou")
     a = p.parse_args()
     jar = jar_meubles()
     connus = blocs_connus(jar)
@@ -357,6 +378,11 @@ def main():
             print("[structures] %s : ERREUR %s" % (f.name, ex))
             erreurs += 1
             continue
+        trous = dans_le_vide(lire_nbt(gzip.decompress(f.read_bytes()))[1])
+        if trous:
+            print("[structures] %s : ERREUR %d bloc(s) de sable ou de gravier au-dessus du vide, donc des trous dans le sol en jeu : %s%s"
+                  % (f.name, len(trous), ", ".join("%d %d %d" % p for p in trous[:5]), "…" if len(trous) > 5 else ""))
+            erreurs += 1
         if not etats:
             continue
         a_faire += 1

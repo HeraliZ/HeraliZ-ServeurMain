@@ -11,7 +11,7 @@ import numpy as np
 import scipy.ndimage as ndi
 
 import blocs as bl
-from chemins_cartes import CARTES
+from chemins_cartes import CARTES, DEPOT
 from rendu import charger, niveau_sol
 
 PASSABLES = ("carpet", "rail", "torch", "lantern", "ladder", "button", "pressure_plate", "dead_bush", "fern",
@@ -19,6 +19,20 @@ PASSABLES = ("carpet", "rail", "torch", "lantern", "ladder", "button", "pressure
              "manche_a_air", "newspapers", "lampadaire_mat", "lampadaire_pied")
 PASSABLES_EXACTS = {"light", "snow", "grass", "short_grass", "tall_grass", "bell", "air"}
 VOIT_A_TRAVERS = ("_pane", "iron_bars", "glass", "_fence", "chain", "ladder", "barbeles", "herisson", "filet")
+
+
+_TRONCS = {}
+
+
+def est_tronc(etat):
+    """True for the trunk cells of a modelled tree (cells 0 to troncs - 1, outils/ile/donnees/arbres3d.json)."""
+    if not _TRONCS:
+        f = DEPOT / "outils" / "ile" / "donnees" / "arbres3d.json"
+        for l in json.loads(f.read_text(encoding="utf-8")).values():
+            _TRONCS.update({"heraliz_decors:arbre_" + d["nom"]: d["troncs"] for d in l})
+    n, _, p = etat.partition("[")
+    p = dict(kv.split("=") for kv in p.rstrip("]").split(",") if kv)
+    return int(p.get("case", 0)) + 10 * int(p.get("dizaine", 0)) < _TRONCS.get(n, 0)
 
 
 def masques(ident):
@@ -29,9 +43,15 @@ def masques(ident):
     occ = np.array([b.plein or b.occ for b in bs] + [False])
     court = [b.nom.split(":")[1] for b in bs]
     passable = np.array([any(k in c for k in PASSABLES) or c in PASSABLES_EXACTS for c in court] + [True])
+    # modelled trees (24/12): only the trunk stops players and bullets; nobody stands on a tree
+    arbre = np.array([c.startswith("arbre_") for c in court] + [False])
+    couronne = np.array([c.startswith("arbre_") and not est_tronc(e) for c, e in zip(court, palette)] + [False])
+    passable = passable | couronne
     transparent = np.array([any(k in c for k in VOIT_A_TRAVERS) for c in court] + [True])
     support = np.array([b.plein or b.occ or any(k in c for k in ("_slab", "_stairs", "_fence", "_wall", "iron_bars", "_pane"))
                         for b, c in zip(bs, court)] + [False])
+    occ = (occ | arbre) & ~couronne
+    support = support & ~arbre
     idx = np.where(ids >= 0, ids, n)
     present = vis[idx]
     m = {
