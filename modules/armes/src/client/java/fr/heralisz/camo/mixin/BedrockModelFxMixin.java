@@ -2,11 +2,13 @@ package fr.heralisz.camo.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.tacz.guns.client.model.BedrockAmmoModel;
 import com.tacz.guns.client.model.bedrock.BedrockModel;
 import com.tacz.guns.client.model.bedrock.BedrockPart;
 import fr.heralisz.camo.client.CamoFx;
 import fr.heralisz.camo.client.IconesArmes;
 import fr.heralisz.camo.client.maillage.Maillages;
+import fr.heralisz.camo.decor.client.DecorRender;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
@@ -37,6 +39,7 @@ public abstract class BedrockModelFxMixin {
    private void heralisz$fxContext(PoseStack pose, ItemDisplayContext ctx, RenderType type, int light, int overlay, float r, float g, float b, float a,
                                    CallbackInfo ci) {
       CamoFx.context(ctx, light, pose.last().pose());
+      DecorRender.etranger((Object) this instanceof BedrockAmmoModel);
    }
 
    @Redirect(method = RENDER, at = @At(value = "INVOKE", remap = true,
@@ -84,6 +87,7 @@ public abstract class BedrockModelFxMixin {
 
    @Inject(method = RENDER, at = @At("TAIL"))
    private void heralisz$fxDraw(CallbackInfo ci) {
+      DecorRender.etranger(false);
       if (IconesArmes.cadre() == null) {
          CamoFx.end();
       }

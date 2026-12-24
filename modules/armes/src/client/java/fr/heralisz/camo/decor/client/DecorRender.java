@@ -144,6 +144,8 @@ public final class DecorRender {
    }
 
    private static boolean active;
+   /** Une erreur est sortie du dessin des stickers (voir {@link #endModel}). */
+   private static boolean enPanne;
    private static Object gunModel;
    private static ItemStack gun = ItemStack.EMPTY;
    private static ItemDisplayContext ctx = ItemDisplayContext.NONE;
@@ -165,6 +167,8 @@ public final class DecorRender {
    private static final Map<String, Bone> OS_DE = new HashMap<>();
    /** Pièces déjà relevées pour l'arme en cours (vidé à chaque arme ; rien de créé tant qu'il ne grandit pas). */
    private static final java.util.IdentityHashMap<Object, Boolean> VUES = new java.util.IdentityHashMap<>();
+   /** Modèle étranger à l'arme, dessiné pendant elle (douille éjectée) : ses pièces ne portent pas les stickers. */
+   private static boolean etranger;
    public static volatile Snapshot lastFp;
    /** Aperçu au menu (placement en cours) : élément fantôme dessiné en plus sur l'arme tenue. */
    @Nullable public static volatile Ghost ghost;
@@ -179,7 +183,7 @@ public final class DecorRender {
    // ------------------------------------------------------------------ relevé pendant le rendu de TaCZ
    public static void beginGun(Object model, ItemStack stack, ItemDisplayContext context, int packedLight) {
       boolean menu = context.firstPerson() && RefitDecorTab.open;
-      active = context != ItemDisplayContext.GUI && (DecorData.any(stack) || menu);
+      active = context != ItemDisplayContext.GUI && !enPanne && (DecorData.any(stack) || menu);
       gunModel = model;
       gun = stack;
       ctx = context;
@@ -189,11 +193,17 @@ public final class DecorRender {
       STACK.clear();
       VUES.clear();
       relOs = null;
+      etranger = false;
    }
 
-   /** Vrai pendant le dessin d'une arme à autocollants ou StatTrack : chaque pièce dessinée par TaCZ est relevée. */
+   /** Vrai pendant le dessin d'une arme à autocollants ou StatTrack (accessoires compris) : chaque pièce dessinée par TaCZ est relevée. */
    public static boolean actif() {
-      return active;
+      return active && !etranger;
+   }
+
+   /** Un modèle TaCZ commence ou finit son dessin : est-ce une douille, qui passe devant l'arme sans en faire partie ? */
+   public static void etranger(boolean oui) {
+      etranger = oui;
    }
 
    /**
@@ -243,7 +253,7 @@ public final class DecorRender {
 
    /** Juste avant que la pièce dessine ses cubes (pose de la pièce en haut de la pile). */
    public static void onPart(BedrockPart part, PoseStack ps) {
-      if (!active) return;
+      if (!actif()) return;
       PoseStack.Pose last = ps.last();
       if (part.name != null) {
          STACK.push(part);
@@ -327,6 +337,10 @@ public final class DecorRender {
          new Matrix4f(com.mojang.blaze3d.systems.RenderSystem.getProjectionMatrix()), System.currentTimeMillis(), gunLength());
       try {
          draw();
+      } catch (RuntimeException | LinkageError e) {
+         // filet : jamais de jeu planté pour un autocollant ; ils ne sont plus dessinés jusqu'au prochain lancement
+         enPanne = true;
+         com.mojang.logging.LogUtils.getLogger().error("[Armes] autocollants et StatTrack arrêtés après une erreur", e);
       } finally {
          BONES.clear();
          BLOCS.clear();
@@ -452,8 +466,8 @@ public final class DecorRender {
     * Audit du 02/11 (mineur 11) : la géométrie du décalque (pièces proches, faces cachées, découpe, dépliage) était refaite
     * à chaque image pour chaque arme visible. Elle est maintenant gardée par modèle d'arme et par sticker (pose, dessin,
     * finition), dans le repère de chaque pièce ; chaque image ne fait plus que vérifier que les pièces n'ont pas bougé les
-    * unes par rapport aux autres (sinon, pendant une animation de culasse ou de chargeur, elle est refaite comme avant) et
-    * renvoyer les sommets. Même dessin.
+    * unes par rapport aux autres (sinon, pendant une animation de culasse ou de chargeur, celles qui ont bougé sont refaites :
+    * {@link #calculer}) et renvoyer les sommets. Même dessin.
     */
    private static void sticker(VertexConsumer vc, CleSticker cle) {
       DecorData.Placement at = cle.at();
@@ -476,9 +490,17 @@ public final class DecorRender {
       while (i < VARIANTES && gardes[i] != null && !gardes[i].valable(rel, n, at)) i++;
       Decal d = i < VARIANTES ? gardes[i] : null;
       if (d == null) {
-         d = new Decal(rel, n, cle.finish());
-         calculer(d, bone, cle.cell(), at);
-         i = Math.min(i, VARIANTES - 1);
+         // mêmes pièces, ailleurs (culasse, chargeur) : on repart du plus ancien de ces calculs
+         for (int j = i - 1; d == null && j >= 0; j--) {
+            if (!gardes[j].memesBlocs()) continue;
+            d = gardes[j];
+            i = j;
+         }
+         if (d == null) {
+            d = new Decal(n, cle.finish());
+            i = Math.min(i, VARIANTES - 1);
+         }
+         calculer(d, rel, bone, cle.cell(), at);
       }
       // le dernier servi passe devant : c'est le plus ancien qui laisse sa place
       System.arraycopy(gardes, 0, gardes, 1, i);
@@ -517,39 +539,49 @@ public final class DecorRender {
    private record CleSticker(DecorData.Placement at, int cell, int finish) {
    }
 
-   /** Décalque d'un sticker dans le repère de chaque bloc : 10 nombres par sommet (x y z, u v, recouvrement, normale). */
+   /**
+    * Décalque d'un sticker, rangé par bloc et dans le repère de chacun (24/12) : quand une pièce bouge (culasse à chaque tir,
+    * chargeur), elle seule est refaite, et ce qu'elle cache ou découvre ; avant, tout ce qui entoure le sticker l'était.
+    */
    private static final class Decal {
       final int nbBlocs;
+      /** Repère os -> bloc de chaque bloc, à son dernier calcul. */
       final float[] relatifs;
       final Object[] blocs;
-      /** Blocs qui ont une pièce proche de l'autocollant : les seuls dont son dessin dépend. */
-      final boolean[] proches;
+      /** Pièces de chaque bloc à portée du sticker (null : aucune), les seules dont son dessin dépend ; et leurs faces qu'il touche. */
+      final Proche[][] proches;
+      final Face[][] faces;
       final float rouge;
-      int[] bloc = new int[48];
-      float[] sommets = new float[48 * 10];
-      int nb;
+      boolean neuf = true;
 
-      Decal(float[] rel, int n, int finish) {
+      Decal(int n, int finish) {
          this.nbBlocs = n;
-         this.relatifs = java.util.Arrays.copyOf(rel, n * 16);
+         this.relatifs = new float[n * 16];
          this.blocs = new Object[n];
-         this.proches = new boolean[n];
+         this.proches = new Proche[n][];
+         this.faces = new Face[n][];
          for (int i = 0; i < n; i++) this.blocs[i] = BLOCS.get(i).morceaux;
          this.rouge = finish / 255F + 0.5F / 255F;
       }
 
+      /** Mêmes pièces dans l'image en cours (mêmes faces, même ordre), où qu'elles soient. */
+      boolean memesBlocs() {
+         if (BLOCS.size() != nbBlocs) return false;
+         for (int i = 0; i < nbBlocs; i++) if (blocs[i] != BLOCS.get(i).morceaux) return false;
+         return true;
+      }
+
       /**
-       * Mêmes pièces (mêmes faces, même ordre), et aucune de celles qui comptent n'a bougé par rapport à l'os du sticker. Une
-       * pièce qui bouge loin de lui (chargeur, culasse) ne change rien à son dessin : il n'est plus refait pour elle (24/12).
+       * Mêmes pièces, et aucune de celles qui comptent n'a bougé par rapport à l'os du sticker. Une pièce qui bouge loin de lui
+       * (chargeur, culasse) ne change rien à son dessin.
        */
       boolean valable(float[] rel, int n, DecorData.Placement at) {
-         if (n != nbBlocs) return false;
-         for (int i = 0; i < n; i++) if (blocs[i] != BLOCS.get(i).morceaux) return false;
+         if (!memesBlocs()) return false;
          float portee = 0;
          for (int i = 0; i < n; i++) {
             if (!bouge(rel, i * 16)) continue;
             if (portee == 0) portee = portee(at);
-            if (proches[i]) return false;
+            if (proches[i] != null) return false;
             Bloc b = BLOCS.get(i);
             DEPLACEE.set(rel, i * 16).transformPosition(PLACE.set(at.px(), at.py(), at.pz()).div(16F)).mul(16F);
             if (!loin(b.boite, PLACE, portee)) {
@@ -560,53 +592,45 @@ public final class DecorRender {
          return true;
       }
 
-      private boolean bouge(float[] rel, int o) {
-         for (int i = o; i < o + 16; i++) if (Math.abs(rel[i] - relatifs[i]) > EPS_RELATIF) return true;
+      /** Une pièce réduite à rien par une animation (chargeur caché par une échelle nulle) n'a plus de repère (NaN) : elle « bouge ». */
+      boolean bouge(float[] rel, int o) {
+         for (int i = o; i < o + 16; i++) if (!(Math.abs(rel[i] - relatifs[i]) <= EPS_RELATIF)) return true;
          return false;
-      }
-
-      void ajouter(int indexBloc, Morceau m, float x, float y, float z, float u, float v, float ou, float ov, float nx, float ny, float nz) {
-         if (nb == bloc.length) {
-            bloc = java.util.Arrays.copyOf(bloc, nb * 2);
-            sommets = java.util.Arrays.copyOf(sommets, nb * 2 * 10);
-         }
-         if (m.place != null) {
-            // repère de la pièce -> repère de son bloc
-            m.place.transformPosition(POINT.set(x, y, z));
-            m.normale.transform(NORMALE.set(nx, ny, nz));
-            x = POINT.x;
-            y = POINT.y;
-            z = POINT.z;
-            nx = NORMALE.x;
-            ny = NORMALE.y;
-            nz = NORMALE.z;
-         }
-         bloc[nb] = indexBloc;
-         int o = nb * 10;
-         sommets[o] = x;
-         sommets[o + 1] = y;
-         sommets[o + 2] = z;
-         sommets[o + 3] = u;
-         sommets[o + 4] = v;
-         sommets[o + 5] = ou;
-         sommets[o + 6] = ov;
-         sommets[o + 7] = nx;
-         sommets[o + 8] = ny;
-         sommets[o + 9] = nz;
-         nb++;
       }
 
       void emettre(VertexConsumer vc) {
          Vector3f nn = NORMALE, p = POINT;
-         for (int k = 0; k < nb; k++) {
-            Bloc b = BLOCS.get(bloc[k]);
-            int o = k * 10;
-            nn.set(sommets[o + 7], sommets[o + 8], sommets[o + 9]);
-            b.normal.transform(nn);
-            b.pose.transformPosition(p.set(sommets[o], sommets[o + 1], sommets[o + 2]));
-            vc.vertex(p.x, p.y, p.z, rouge, 0, 0, 1, sommets[o + 3], sommets[o + 4],
-               Math.round(sommets[o + 5]) & 0xFFFF | Math.round(sommets[o + 6]) << 16, light, nn.x, nn.y, nn.z);
+         for (int i = 0; i < nbBlocs; i++) {
+            if (faces[i] == null) continue;
+            Bloc b = BLOCS.get(i);
+            for (Face f : faces[i]) {
+               if (f.cache >= 0) continue;
+               float[] s = f.sommets;
+               for (int o = 0; o < s.length; o += 10) {
+                  nn.set(s[o + 7], s[o + 8], s[o + 9]);
+                  b.normal.transform(nn);
+                  b.pose.transformPosition(p.set(s[o], s[o + 1], s[o + 2]));
+                  vc.vertex(p.x, p.y, p.z, rouge, 0, 0, 1, s[o + 3], s[o + 4], Math.round(s[o + 5]) & 0xFFFF | Math.round(s[o + 6]) << 16, light,
+                     nn.x, nn.y, nn.z);
+               }
+            }
          }
+      }
+   }
+
+   /** Morceau de sticker posé sur une face d'une pièce : 10 nombres par sommet (x y z, u v, recouvrement, normale), repère du bloc. */
+   private static final class Face {
+      final float[] sommets;
+      /** Point juste devant la face (repère de l'os) : dans un cube collé contre elle, elle est cachée. */
+      final float x, y, z;
+      /** Bloc qui la cache, ou -1. */
+      int cache = -1;
+
+      Face(float[] sommets, Vector3f devant) {
+         this.sommets = sommets;
+         this.x = devant.x;
+         this.y = devant.y;
+         this.z = devant.z;
       }
    }
 
@@ -636,17 +660,15 @@ public final class DecorRender {
       return false;
    }
 
-   /** Pièce à portée de l'autocollant : son bloc, et les repères de l'os vers le bloc, vers la pièce et depuis la pièce. */
+   /** Pièce à portée de l'autocollant : les repères de l'os vers son bloc, vers elle et depuis elle. */
    private static final class Proche {
-      final int bloc;
       final Morceau piece;
       final Matrix4f versBloc, vers;
       /** Faux : toutes ses faces sont trop loin du plan de l'autocollant ; elle ne peut que cacher les autres. */
       final boolean recoit;
       private Matrix4f depuis;
 
-      Proche(int bloc, Morceau piece, Matrix4f versBloc, Matrix4f vers, boolean recoit) {
-         this.bloc = bloc;
+      Proche(Morceau piece, Matrix4f versBloc, Matrix4f vers, boolean recoit) {
          this.piece = piece;
          this.versBloc = versBloc;
          this.vers = vers;
@@ -666,63 +688,95 @@ public final class DecorRender {
       return !(Math.abs(profondeur) - demi > 0.45F * size + 0.65F);
    }
 
-   /** Calcul du décalque (le dessin d'avant, mot pour mot, mais rangé dans {@code d} au lieu d'être envoyé). */
-   private static void calculer(Decal d, Bone bone, int cell, DecorData.Placement at) {
+   /** Blocs à portée du sticker, et ceux qui viennent d'être refaits (rangs), le temps d'un calcul. */
+   private static int[] PRES = new int[64], REFAITS = new int[64];
+
+   /** Calcul du décalque : tout la première fois, puis seulement les blocs qui ont bougé et les faces qu'ils cachent ou découvrent. */
+   private static void calculer(Decal d, float[] rel, Bone bone, int cell, DecorData.Placement at) {
       Vector3f[] bb = basis(at, bone.pose.determinant());
-      float size = stickerPx(gunLength()) * at.scale();
+      float size = stickerPx(gunLength()) * at.scale(), portee = portee(at);
       float u0 = (cell % COLS) / (float) COLS, v0 = (cell / COLS) / (float) ROWS;
-      float du = 1F / COLS, dv = 1F / ROWS;
-      Vector3f tmp = new Vector3f();
-      float reach = portee(at);
-      // pièces proches : repères os -> pièce et pièce -> os
-      List<Proche> near = new ArrayList<>();
-      for (int bi = 0; bi < BLOCS.size(); bi++) {
-         Bloc b = BLOCS.get(bi);
-         DEPLACEE.set(d.relatifs, bi * 16).transformPosition(PLACE.set(bb[0]).div(16F)).mul(16F);
-         if (loin(b.boite, PLACE, reach)) continue;
-         Matrix4f versBloc = null;
-         for (Morceau m : b.morceaux) {
-            if (loin(m.boite, PLACE, reach) || !proche(m, m.vers(DEPLACEE, VERS), at, reach)) continue;
-            if (versBloc == null) {
-               d.proches[bi] = true;
-               versBloc = new Matrix4f(DEPLACEE);
-               versBloc.transformDirection(tmp.set(bb[1])).normalize();
-            }
-            near.add(new Proche(bi, m, versBloc, m.place == null ? versBloc : new Matrix4f(VERS), presDuPlan(m.boiteFaces, PLACE, tmp, size)));
-         }
+      int n = d.nbBlocs, pres = 0, refaits = 0;
+      if (PRES.length < n) {
+         PRES = new int[n * 2];
+         REFAITS = new int[n * 2];
       }
-      for (Proche pr : near) {
-         if (!pr.recoit) continue;
-         Matrix4f toPiece = pr.vers;
-         Vector3f P = toPiece.transformPosition(tmp.set(bb[0]).div(16F), new Vector3f()).mul(16F);
-         Vector3f N = toPiece.transformDirection(new Vector3f(bb[1])).normalize();
-         Vector3f V = toPiece.transformDirection(new Vector3f(bb[2])).normalize();
-         Vector3f R = toPiece.transformDirection(new Vector3f(bb[3])).normalize();
-         for (float[] f : pr.piece.faces) {
-            // posé d'abord, et oublié si la face est cachée : la recherche des cubes collés contre elle ne se fait plus que pour
-            // les faces que l'autocollant touche, au lieu de toutes celles des pièces proches (24/12)
-            int avant = d.nb;
-            decal(d, pr, f, P, N, V, R, size, u0, v0, du, dv);
-            if (d.nb > avant && covered(f, pr, near)) d.nb = avant;
+      boolean[] change = new boolean[n];
+      for (int i = 0; i < n; i++) {
+         if (d.neuf || d.bouge(rel, i * 16)) {
+            System.arraycopy(rel, i * 16, d.relatifs, i * 16, 16);
+            boolean avant = d.proches[i] != null;
+            d.proches[i] = aPortee(i, rel, bb, at, portee, size);
+            d.faces[i] = d.proches[i] == null ? null : poser(d.proches[i], bb, size, u0, v0);
+            if (avant || d.proches[i] != null) {
+               change[i] = true;
+               REFAITS[refaits++] = i;
+            }
+         }
+         if (d.proches[i] != null) PRES[pres++] = i;
+      }
+      d.neuf = false;
+      if (refaits == 0) return;
+      for (int k = 0; k < pres; k++) {
+         int i = PRES[k];
+         for (Face f : d.faces[i]) {
+            boolean tout = change[i] || f.cache >= 0 && change[f.cache];
+            if (!tout && f.cache >= 0) continue;   // toujours cachée par une pièce qui n'a pas bougé
+            f.cache = -1;
+            int[] l = tout ? PRES : REFAITS;
+            for (int m = 0, nb = tout ? pres : refaits; m < nb && f.cache < 0; m++) {
+               if (d.proches[l[m]] != null && cachee(f, d.proches[l[m]])) f.cache = l[m];
+            }
          }
       }
    }
 
-   /** Face cachée par un autre cube collé contre elle (faces internes d'un empilement) : on n'y pose rien. */
-   private static boolean covered(float[] f, Proche self, List<Proche> near) {
-      float cx = (f[0] + f[3] + f[6] + f[9]) * 0.25F + f[20] * 0.12F, cy = (f[1] + f[4] + f[7] + f[10]) * 0.25F + f[21] * 0.12F,
-         cz = (f[2] + f[5] + f[8] + f[11]) * 0.25F + f[22] * 0.12F;
-      Vector3f inBone = self.depuis().transformPosition(POINT.set(cx, cy, cz).div(16F));
-      Vector3f q = NORMALE, b = PLACE;
+   /** Pièces d'un bloc à portée du sticker, ou null. */
+   @Nullable
+   private static Proche[] aPortee(int i, float[] rel, Vector3f[] bb, DecorData.Placement at, float portee, float size) {
+      Bloc b = BLOCS.get(i);
+      DEPLACEE.set(rel, i * 16).transformPosition(PLACE.set(bb[0]).div(16F)).mul(16F);
+      if (loin(b.boite, PLACE, portee)) return null;
+      List<Proche> l = null;
       Matrix4f versBloc = null;
-      for (Proche pr : near) {
-         if (pr.versBloc != versBloc) {
-            versBloc = pr.versBloc;
-            versBloc.transformPosition(inBone, b).mul(16F);
+      Vector3f normale = null;
+      for (Morceau m : b.morceaux) {
+         if (loin(m.boite, PLACE, portee) || !proche(m, m.vers(DEPLACEE, VERS), at, portee)) continue;
+         if (l == null) {
+            l = new ArrayList<>();
+            versBloc = new Matrix4f(DEPLACEE);
+            normale = versBloc.transformDirection(new Vector3f(bb[1])).normalize();
          }
+         l.add(new Proche(m, versBloc, m.place == null ? versBloc : new Matrix4f(VERS), presDuPlan(m.boiteFaces, PLACE, normale, size)));
+      }
+      return l == null ? null : l.toArray(new Proche[0]);
+   }
+
+   /** Morceaux du sticker sur les faces de ces pièces (le dessin d'avant, mot pour mot, mais gardé au lieu d'être envoyé). */
+   private static Face[] poser(Proche[] pieces, Vector3f[] bb, float size, float u0, float v0) {
+      List<Face> l = new ArrayList<>();
+      Vector3f tmp = new Vector3f();
+      for (Proche pr : pieces) {
+         if (!pr.recoit) continue;
+         Vector3f P = pr.vers.transformPosition(tmp.set(bb[0]).div(16F), new Vector3f()).mul(16F);
+         Vector3f N = pr.vers.transformDirection(new Vector3f(bb[1])).normalize();
+         Vector3f V = pr.vers.transformDirection(new Vector3f(bb[2])).normalize();
+         Vector3f R = pr.vers.transformDirection(new Vector3f(bb[3])).normalize();
+         for (float[] f : pr.piece.faces) {
+            Face x = decal(pr, f, P, N, V, R, size, u0, v0);
+            if (x != null) l.add(x);
+         }
+      }
+      return l.toArray(new Face[0]);
+   }
+
+   /** Un cube de ces pièces (toutes du même bloc) est collé contre la face (faces internes d'un empilement) : on n'y pose rien. */
+   private static boolean cachee(Face f, Proche[] pieces) {
+      Vector3f b = pieces[0].versBloc.transformPosition(PLACE.set(f.x, f.y, f.z)).mul(16F), q = NORMALE;
+      for (Proche pr : pieces) {
          float[] o = pr.piece.boite;
          if (b.x < o[0] || b.x > o[3] || b.y < o[1] || b.y > o[4] || b.z < o[2] || b.z > o[5]) continue;
-         pr.vers.transformPosition(inBone, q).mul(16F);
+         pr.vers.transformPosition(q.set(f.x, f.y, f.z)).mul(16F);
          for (float[] c : pr.piece.cubes) {
             if (q.x > c[0] + 0.01F && q.x < c[3] - 0.01F && q.y > c[1] + 0.01F && q.y < c[4] - 0.01F && q.z > c[2] + 0.01F && q.z < c[5] - 0.01F) return true;
          }
@@ -732,17 +786,18 @@ public final class DecorRender {
 
    private static final float[] COINS = new float[8];
 
-   private static void decal(Decal d, Proche pr, float[] f, Vector3f P, Vector3f N, Vector3f V, Vector3f R, float size,
-                             float u0, float v0, float du, float dv) {
+   /** Morceau du sticker sur cette face (4 coins et leurs textures, normale : readFaces), ou null s'il ne la touche pas. */
+   @Nullable
+   private static Face decal(Proche pr, float[] f, Vector3f P, Vector3f N, Vector3f V, Vector3f R, float size, float u0, float v0) {
       float fnx = f[20], fny = f[21], fnz = f[22];
       float facing = fnx * N.x + fny * N.y + fnz * N.z;
-      if (facing <= -0.1F) return;                      // face tournée à l'opposé
+      if (facing <= -0.1F) return null;                 // face tournée à l'opposé
       boolean wrap = facing < 0.35F;                     // face de côté : on déplie par-dessus l'arête
       float tr = 0, tv = 0;
       if (wrap) {
          float tx = fnx - N.x * facing, ty = fny - N.y * facing, tz = fnz - N.z * facing;
          float tl = (float) Math.sqrt(tx * tx + ty * ty + tz * tz);
-         if (tl < 1e-3F) return;
+         if (tl < 1e-3F) return null;
          tr = (tx * R.x + ty * R.y + tz * R.z) / tl;
          tv = (tx * V.x + ty * V.y + tz * V.z) / tl;
       }
@@ -768,7 +823,7 @@ public final class DecorRender {
          w1 = Math.max(w1, v);
       }
       // face trop loin du plan du sticker (autre côté de la pièce, fond d'une rainure...), ou tout entière d'un côté du carré
-      if (minDepth > (wrap ? 0.25F : 0.45F) * size + 0.6F || r0 > 0.5F || r1 < -0.5F || w0 > 0.5F || w1 < -0.5F) return;
+      if (minDepth > (wrap ? 0.25F : 0.45F) * size + 0.6F || r0 > 0.5F || r1 < -0.5F || w0 > 0.5F || w1 < -0.5F) return null;
       // [r, v, x, y, z, u, v]
       for (int i = 0; i < 4; i++) {
          int o = i * 7;
@@ -781,17 +836,33 @@ public final class DecorRender {
          DECOUPE[o + 6] = f[13 + i * 2];
       }
       int nb = clip();
-      float off = 0.03F;
+      if (nb < 3) return null;
+      float off = 0.03F, du = 1F / COLS, dv = 1F / ROWS;
       // polygone plat et convexe, en éventail de quadrilatères depuis son premier coin (le dernier plié en triangle s'il le faut) :
       // les mêmes triangles qu'un par un, en deux fois moins de sommets
-      for (int i = 1; i + 1 < nb; i += 2) {
-         for (int k = 0; k < 4; k++) {
+      float[] s = new float[(nb - 1) / 2 * 40];
+      Morceau m = pr.piece;
+      Vector3f p = POINT, normale = NORMALE.set(fnx, fny, fnz);
+      if (m.place != null) m.normale.transform(normale);
+      for (int i = 1, o = 0; i + 1 < nb; i += 2) {
+         for (int k = 0; k < 4; k++, o += 10) {
             int q = 7 * (k == 0 ? 0 : Math.min(i + k - 1, nb - 1));
-            // normale gardée dans le repère du bloc, tournée à l'envoi (Decal.emettre) comme avant
-            d.ajouter(pr.bloc, pr.piece, (DECOUPE[q + 2] + fnx * off) / 16F, (DECOUPE[q + 3] + fny * off) / 16F, (DECOUPE[q + 4] + fnz * off) / 16F,
-               u0 + (DECOUPE[q] + 0.5F) * du, v0 + (0.5F - DECOUPE[q + 1]) * dv, DECOUPE[q + 5] * 32767F, DECOUPE[q + 6] * 32767F, fnx, fny, fnz);
+            p.set((DECOUPE[q + 2] + fnx * off) / 16F, (DECOUPE[q + 3] + fny * off) / 16F, (DECOUPE[q + 4] + fnz * off) / 16F);
+            if (m.place != null) m.place.transformPosition(p);   // repère de la pièce -> repère de son bloc
+            s[o] = p.x;
+            s[o + 1] = p.y;
+            s[o + 2] = p.z;
+            s[o + 3] = u0 + (DECOUPE[q] + 0.5F) * du;
+            s[o + 4] = v0 + (0.5F - DECOUPE[q + 1]) * dv;
+            s[o + 5] = DECOUPE[q + 5] * 32767F;
+            s[o + 6] = DECOUPE[q + 6] * 32767F;
+            s[o + 7] = normale.x;
+            s[o + 8] = normale.y;
+            s[o + 9] = normale.z;
          }
       }
+      return new Face(s, pr.depuis().transformPosition(p.set((f[0] + f[3] + f[6] + f[9]) * 0.25F + f[20] * 0.12F,
+         (f[1] + f[4] + f[7] + f[10]) * 0.25F + f[21] * 0.12F, (f[2] + f[5] + f[8] + f[11]) * 0.25F + f[22] * 0.12F).div(16F)));
    }
 
    /** Les 4 coins d'une face d'un cube (pixels). */
