@@ -34,97 +34,7 @@
    "console": "weather clear 100000"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j 20.0 74.58 600.0 200 3"
-  },
-  {
-   "attendre": 160
-  },
-  {
-   "regard": [
-    200,
-    3
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "01_prairie"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j 150.0 89.38 640.0 120 22"
-  },
-  {
-   "attendre": 160
-  },
-  {
-   "regard": [
-    120,
-    22
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "02_riviere"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j -420.0 122.63 -250.0 180 -6"
-  },
-  {
-   "attendre": 160
-  },
-  {
-   "regard": [
-    180,
-    -6
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "03_montagnes"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j -300.0 104.38 -640.0 30 18"
-  },
-  {
-   "attendre": 160
-  },
-  {
-   "regard": [
-    30,
-    18
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "04_sommet"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j 1250.0 120.25 -250.0 300 20"
-  },
-  {
-   "attendre": 160
-  },
-  {
-   "regard": [
-    300,
-    20
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "05_desert_canyon"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j -1700.0 48.38 660.0 250 4"
+   "console": "execute in minecraft:overworld run tp @j 128.0 74.45 432.0 250 2"
   },
   {
    "attendre": 160
@@ -132,6 +42,132 @@
   {
    "regard": [
     250,
+    2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "01_clairval_place"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 40.0 115.38 540.0 215 28"
+  },
+  {
+   "attendre": 160
+  },
+  {
+   "regard": [
+    215,
+    28
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "02_clairval_dessus"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 60.0 73.45 500.0 20 2"
+  },
+  {
+   "attendre": 160
+  },
+  {
+   "regard": [
+    20,
+    2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "03_clairval_rue"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 190.0 78.08 400.0 230 -4"
+  },
+  {
+   "attendre": 160
+  },
+  {
+   "regard": [
+    230,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "04_clairval_eglise"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -290.0 81.45 837.0 267 2"
+  },
+  {
+   "attendre": 160
+  },
+  {
+   "regard": [
+    267,
+    2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "05_nationale"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -550.0 78.83 362.0 334 2"
+  },
+  {
+   "attendre": 160
+  },
+  {
+   "regard": [
+    334,
+    2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "06_departementale"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 936.0 72.95 403.0 218 2"
+  },
+  {
+   "attendre": 160
+  },
+  {
+   "regard": [
+    218,
+    2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "07_desert_route"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1302.0 66.13 -873.0 246 4"
+  },
+  {
+   "attendre": 160
+  },
+  {
+   "regard": [
+    246,
     4
    ]
   },
@@ -139,10 +175,82 @@
    "attendre": 14
   },
   {
-   "capture": "06_plage_ouest"
+   "capture": "08_pont_prison"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j -560.0 76.00 1640.0 60 14"
+   "console": "execute in minecraft:overworld run tp @j 1342.0 84.88 -816.0 161 18"
+  },
+  {
+   "attendre": 160
+  },
+  {
+   "regard": [
+    161,
+    18
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "09_pont_prison_cote"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -918.0 59.38 -1126.0 353 4"
+  },
+  {
+   "attendre": 160
+  },
+  {
+   "regard": [
+    353,
+    4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "10_pont_glace"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -156.0 92.83 207.0 38 2"
+  },
+  {
+   "attendre": 160
+  },
+  {
+   "regard": [
+    38,
+    2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "11_chemin_foret"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1380.0 82.50 1540.0 65 0"
+  },
+  {
+   "attendre": 160
+  },
+  {
+   "regard": [
+    65,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "12_phare"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1330.0 67.38 440.0 60 14"
   },
   {
    "attendre": 160
@@ -157,46 +265,46 @@
    "attendre": 14
   },
   {
-   "capture": "07_falaise_sud"
+   "capture": "13_port_quais"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j -250.0 68.50 -1330.0 180 2"
-  },
-  {
-   "attendre": 160
-  },
-  {
-   "regard": [
-    180,
-    2
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "08_arctique"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j 1000.0 81.25 1250.0 280 6"
+   "console": "execute in minecraft:overworld run tp @j -150.0 88.50 -860.0 250 10"
   },
   {
    "attendre": 160
   },
   {
    "regard": [
-    280,
-    6
+    250,
+    10
    ]
   },
   {
    "attendre": 14
   },
   {
-   "capture": "09_zone_morte"
+   "capture": "14_aerodrome"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j -1230.0 82.38 -60.0 70 0"
+   "console": "execute in minecraft:overworld run tp @j -981.0 72.00 -209.0 338 4"
+  },
+  {
+   "attendre": 160
+  },
+  {
+   "regard": [
+    338,
+    4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "15_rail_viaduc"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1230.0 81.95 -60.0 70 0"
   },
   {
    "attendre": 160
@@ -211,10 +319,10 @@
    "attendre": 14
   },
   {
-   "capture": "10_foret_marbois"
+   "capture": "16_foret_marbois"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j -300.0 77.25 640.0 200 20"
+   "console": "execute in minecraft:overworld run tp @j -300.0 76.38 640.0 200 18"
   },
   {
    "attendre": 160
@@ -222,53 +330,17 @@
   {
    "regard": [
     200,
-    20
+    18
    ]
   },
   {
    "attendre": 14
   },
   {
-   "capture": "11_lac"
+   "capture": "17_lac"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j -200.0 94.38 -900.0 270 14"
-  },
-  {
-   "attendre": 160
-  },
-  {
-   "regard": [
-    270,
-    14
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "12_aerodrome"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j -300.0 94.38 -1290.0 0 20"
-  },
-  {
-   "attendre": 160
-  },
-  {
-   "regard": [
-    0,
-    20
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "13_cote_arctique_vue_sud"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j 1000.0 72.00 600.0 240 16"
+   "console": "execute in minecraft:overworld run tp @j 1000.0 69.75 600.0 240 12"
   },
   {
    "attendre": 160
@@ -276,14 +348,14 @@
   {
    "regard": [
     240,
-    16
+    12
    ]
   },
   {
    "attendre": 14
   },
   {
-   "capture": "14_oasis"
+   "capture": "18_oasis"
   },
   {
    "console": "diag etat"
