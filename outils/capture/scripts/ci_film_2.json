@@ -1,0 +1,111 @@
+{
+ "_lisez_moi": [
+  "Film de la nouvelle île (2 sur 4) : plateforme, foret, bellerive_arbre, pic, archives, belcourt_nuit.",
+  "Écrit par outils/film_ile.py ecrire : changer les plans là-bas, jamais ici."
+ ],
+ "options": {
+  "vue": 8,
+  "largeur": 960,
+  "carte": "carte-ile",
+  "taille": "3200x1800"
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "profil": "qualite"
+  },
+  {
+   "lumiere_douce": true
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "console": "cycle heure 08:30"
+  },
+  {
+   "travelling": "plateforme",
+   "secondes": 7,
+   "heure": "08:30",
+   "points": [ [ -1830, 77, 398 ], [ -1848, 84, 410 ], [ -1870, 91, 415 ] ],
+   "vers": [ [ -1886, 92, 336 ] ],
+   "taille": [ 1600, 900 ]
+  },
+  {
+   "console": "cycle heure 06:50"
+  },
+  {
+   "travelling": "foret",
+   "secondes": 7,
+   "heure": "06:50",
+   "jour": 4,
+   "points": [ [ -2, 92.8, -404, 34, 6 ], [ -8, 91.4, -391, 30, 5 ], [ -13, 90.3, -379, 20, 4 ], [ -16.4, 89.2, -367, 10, 3 ] ],
+   "taille": [ 1600, 900 ]
+  },
+  {
+   "console": "cycle heure 15:30"
+  },
+  {
+   "travelling": "bellerive_arbre",
+   "secondes": 7,
+   "heure": "15:30",
+   "points": [ [ -373, 74.2, 1546, 270, -4 ], [ -358, 73.8, 1546, 270, -9 ], [ -344, 74.6, 1546, 270, -13 ] ],
+   "taille": [ 1600, 900 ]
+  },
+  {
+   "console": "cycle heure 13:00"
+  },
+  {
+   "travelling": "pic",
+   "secondes": 10,
+   "heure": "13:00",
+   "points": [ [ 350, 140, -583.5, 90, 8 ], [ 333, 135.4, -584.5, 90, 2 ], [ 314, 133.8, -584.5, 90, 0 ], [ 300, 133.8, -584.5, 90, -3 ], [ 290.5, 134.4, -584.5, 90, -6 ] ],
+   "taille": [ 1600, 900 ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "travelling": "archives",
+   "secondes": 7,
+   "heure": "12:00",
+   "points": [ [ -342.5, 92.5, 205.5, 90, 7 ], [ -348.5, 92.4, 205.5, 82, 9 ], [ -355, 92.2, 205.5, 92, 9 ] ],
+   "taille": [ 1600, 900 ]
+  },
+  {
+   "console": "cycle heure 20:30"
+  },
+  {
+   "travelling": "belcourt_nuit",
+   "secondes": 7,
+   "heure": "20:30",
+   "points": [ [ -754, 87, -950 ], [ -775, 83, -946.5 ], [ -796, 80.5, -940 ] ],
+   "vers": [ [ -850, 80, -950 ] ],
+   "taille": [ 1600, 900 ]
+  },
+  {
+   "fin": true
+  }
+ ]
+}

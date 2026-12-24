@@ -1,6 +1,6 @@
 {
  "_lisez_moi": [
-  "Film de la nouvelle île (1 sur 1) : clairval_eglise, viaduc.",
+  "Film de la nouvelle île (1 sur 4) : clairval, bellerive_tours, vertigny_riviere, labo, mirage_caravanserail, arctique.",
   "Écrit par outils/film_ile.py ecrire : changer les plans là-bas, jamais ici."
  ],
  "options": {
@@ -45,22 +45,64 @@
    "console": "cycle heure 10:30"
   },
   {
-   "travelling": "clairval_eglise",
-   "secondes": 8,
+   "travelling": "clairval",
+   "secondes": 7,
    "heure": "10:30",
-   "points": [ [ 234.5, 77.6, 500, 180, 3 ], [ 235, 78.6, 478, 180, -3 ], [ 234, 80.5, 452, 180, -7 ] ],
+   "points": [ [ 235, 78, 478, 180, -3 ], [ 235.5, 78.6, 459, 180, -6 ], [ 234, 80, 438, 180, -10 ] ],
    "taille": [ 1600, 900 ]
   },
   {
-   "console": "cycle heure 07:05"
+   "console": "cycle heure 15:30"
   },
   {
-   "travelling": "viaduc",
-   "secondes": 9,
-   "heure": "07:05",
-   "train": [ -1161, 114, 0.35 ],
-   "points": [ [ -1249, 66.4, 27 ], [ -1228, 67, 29.5 ], [ -1211, 68.4, 40 ] ],
-   "vise": [ [ -1183, 74, 28 ] ],
+   "travelling": "bellerive_tours",
+   "secondes": 7,
+   "heure": "15:30",
+   "points": [ [ -149.5, 69.5, 1452 ], [ -149.5, 82, 1448 ], [ -149.5, 99, 1443 ] ],
+   "vers": [ [ -149, 88, 1424 ], [ -149, 96, 1424 ], [ -149, 99, 1420 ] ],
+   "taille": [ 1600, 900 ]
+  },
+  {
+   "console": "cycle heure 11:00"
+  },
+  {
+   "travelling": "vertigny_riviere",
+   "secondes": 10,
+   "heure": "11:00",
+   "points": [ [ 456, 68.4, 372 ], [ 459, 68.6, 361 ], [ 466, 68.8, 346 ], [ 472.5, 69, 331 ], [ 470.5, 69.2, 317 ], [ 466, 70, 307 ] ],
+   "vers": [ [ 472, 76, 316 ], [ 472, 76, 316 ], [ 472, 77, 308 ], [ 470, 80, 285 ], [ 467, 84, 260 ], [ 466, 88, 240 ] ],
+   "taille": [ 1600, 900 ]
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "travelling": "labo",
+   "secondes": 8,
+   "heure": "12:00",
+   "points": [ [ 1890, 47, 1776 ], [ 1870, 43, 1762 ], [ 1855, 40, 1744 ] ],
+   "vers": [ [ 1838, 33, 1724 ] ],
+   "taille": [ 1600, 900 ]
+  },
+  {
+   "console": "cycle heure 17:20"
+  },
+  {
+   "travelling": "mirage_caravanserail",
+   "secondes": 7,
+   "heure": "17:20",
+   "points": [ [ 1211.5, 77.4, 140, 180, -6 ], [ 1211.5, 83, 141, 180, 8 ], [ 1211.5, 92, 141.5, 180, 26 ] ],
+   "taille": [ 1600, 900 ]
+  },
+  {
+   "console": "cycle heure 10:00"
+  },
+  {
+   "travelling": "arctique",
+   "secondes": 7,
+   "heure": "10:00",
+   "points": [ [ -240, 67.6, -1236 ], [ -259, 69.5, -1239 ], [ -282, 75, -1237 ] ],
+   "vers": [ [ -292, 72, -1262 ], [ -295, 75, -1266 ], [ -300, 78, -1272 ] ],
    "taille": [ 1600, 900 ]
   },
   {

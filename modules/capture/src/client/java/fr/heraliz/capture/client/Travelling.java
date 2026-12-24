@@ -48,10 +48,10 @@ import org.lwjgl.system.MemoryUtil;
  * <pre>{"travelling": "clairval", "points": [[x, y, z, lacet, tangage, champ], ...], "secondes": 8}</pre>
  * x, y, z : l'œil ; champ : angle de vue, facultatif (70). Facultatifs aussi :
  * <ul>
- *     <li>« vise » : {@code [[x, y, z]]}, ou un par point clé : la caméra regarde là, les angles des points ne servent plus ;</li>
+ *     <li>« vers » : {@code [[x, y, z]]}, ou un par point clé : la caméra regarde là, les angles des points ne servent plus ;</li>
  *     <li>« ips » (25), « images » (secondes × ips ; 6 : quelques photos du plan, pour le repérage) ; « elan » (1,5 : secondes de départ et d'arrivée
  *     ralentis), « bout » (0,25 : vitesse aux deux bouts, part de la vitesse normale) ; « taille » ({@code [1600, 900]} : la fenêtre, réduite) ;</li>
- *     <li>« heure » ("12:00", ou {@code ["18:20", "18:50"]} : elle passe pendant le plan), « jour » (8 : pleine lune et pas de brume le matin),
+ *     <li>« heure » ("12:00", ou {@code ["18:20", "18:50"]} : elle passe pendant le plan), « jour » (8 : pas de brume le matin, pleine lune le soir),
  *     « nuages » (0 : ciel dégagé, à 1) ; « train » ({@code [x, z, 0.5]} : le milieu du train passe à cet endroit à cette part du plan) ;</li>
  *     <li>« pose » (120 : ticks au premier point avant de filmer), « attente » (20 : secondes au plus pour compléter une image).</li>
  * </ul>
@@ -98,8 +98,8 @@ final class Travelling {
     static void lancer(Minecraft mc, JsonObject o, Consumer<String> leJournal) {
         journal = leJournal;
         nom = o.get("travelling").getAsString().replaceAll("[^a-zA-Z0-9_-]", "_");
-        double[][] cles = tableau(o.getAsJsonArray("points"), Trajet.N), vises = o.has("vise") ? tableau(o.getAsJsonArray("vise"), 3) : null;
-        if (vises != null && vises.length != 1 && vises.length != cles.length) throw new IllegalArgumentException("« vise » : un point, ou un par point clé");
+        double[][] cles = tableau(o.getAsJsonArray("points"), Trajet.N), vises = o.has("vers") ? tableau(o.getAsJsonArray("vers"), 3) : null;
+        if (vises != null && vises.length != 1 && vises.length != cles.length) throw new IllegalArgumentException("« vers » : un point, ou un par point clé");
         double duree = nombre(o, "secondes", 8);
         int n = (int) Math.round(nombre(o, "images", duree * nombre(o, "ips", 25)));
         trajet = new Trajet(cles, vises, n, duree, nombre(o, "elan", 1.5), nombre(o, "bout", 0.25));
@@ -116,7 +116,7 @@ final class Travelling {
         long jour = (long) nombre(o, "jour", 8) * 24000;
         JsonElement h = o.get("heure");
         heure = jour + heureMc(h == null ? "12:00" : h.isJsonArray() ? h.getAsJsonArray().get(0).getAsString() : h.getAsString());
-        heures = h != null && h.isJsonArray() ? Math.floorMod(heureMc(h.getAsJsonArray().get(1).getAsString()) - heure, 24000L) : 0;
+        heures = h != null && h.isJsonArray() ? Math.floorMod(heureMc(h.getAsJsonArray().get(1).getAsString()) - heureMc(h.getAsJsonArray().get(0).getAsString()), 24000L) : 0;
         temps = choisirTemps(o, 20 * duree);
         poseTicks = (int) nombre(o, "pose", 120);
         attente = (long) (nombre(o, "attente", 20) * 1e9);
@@ -390,10 +390,10 @@ final class Travelling {
     }
 
     // ------------------------------------------------------------------------------------------------- le temps qu'il fait, le train
-    /** Heure de Minecraft (0 : 6 h) de « 18:30 ». */
+    /** Heure de Minecraft (0 : 6 h) de « 18:30 » ; avant 6 h : négative, le même jour. */
     private static long heureMc(String h) {
         String[] p = h.split(":");
-        return Math.floorMod(Integer.parseInt(p[0]) * 1000L + Math.round(Integer.parseInt(p[1]) * 1000 / 60.0) - 6000L, 24000L);
+        return Integer.parseInt(p[0]) * 1000L + Math.round(Integer.parseInt(p[1]) * 1000 / 60.0) - 6000L;
     }
 
     /**

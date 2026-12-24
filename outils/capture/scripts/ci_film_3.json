@@ -1,0 +1,113 @@
+{
+ "_lisez_moi": [
+  "Film de la nouvelle île (3 sur 4) : phare, marbois, vertigny_figuier, aerodrome, mirage_porte, radio_roue.",
+  "Écrit par outils/film_ile.py ecrire : changer les plans là-bas, jamais ici."
+ ],
+ "options": {
+  "vue": 8,
+  "largeur": 960,
+  "carte": "carte-ile",
+  "taille": "3200x1800"
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "profil": "qualite"
+  },
+  {
+   "lumiere_douce": true
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "console": "cycle heure 05:45"
+  },
+  {
+   "travelling": "phare",
+   "secondes": 9,
+   "heure": "05:45",
+   "points": [ [ -1524, 67.5, 1562 ], [ -1497, 72, 1551 ], [ -1474, 84, 1540 ] ],
+   "vers": [ [ -1440, 88, 1520 ], [ -1438, 97, 1516 ], [ -1437, 106, 1515 ] ],
+   "taille": [ 1600, 900 ]
+  },
+  {
+   "console": "cycle heure 17:00"
+  },
+  {
+   "travelling": "marbois",
+   "secondes": 7,
+   "heure": "17:00",
+   "points": [ [ -1376, 99, -118 ], [ -1364, 94, -136 ], [ -1351, 88.5, -152 ] ],
+   "vers": [ [ -1337, 91, -186 ] ],
+   "taille": [ 1600, 900 ]
+  },
+  {
+   "console": "cycle heure 11:00"
+  },
+  {
+   "travelling": "vertigny_figuier",
+   "secondes": 6,
+   "heure": "11:00",
+   "points": [ [ 366, 77, 283.5 ], [ 379, 77.6, 284.5 ], [ 392, 79, 286 ] ],
+   "vers": [ [ 425, 90, 290 ], [ 425, 93, 290 ], [ 425, 97, 290 ] ],
+   "taille": [ 1600, 900 ]
+  },
+  {
+   "console": "cycle heure 09:30"
+  },
+  {
+   "travelling": "aerodrome",
+   "secondes": 7,
+   "heure": "09:30",
+   "points": [ [ 156, 80, -940 ], [ 166, 83, -955 ], [ 183, 86, -962 ] ],
+   "vers": [ [ 188, 79, -926 ] ],
+   "taille": [ 1600, 900 ]
+  },
+  {
+   "console": "cycle heure 17:20"
+  },
+  {
+   "travelling": "mirage_porte",
+   "secondes": 9,
+   "heure": "17:20",
+   "points": [ [ 1146, 75, 291 ], [ 1166, 76, 282.5 ], [ 1182, 76, 279 ], [ 1194, 76, 278.5 ] ],
+   "vers": [ [ 1195, 77, 279 ], [ 1203, 77, 279 ], [ 1215, 77, 279 ], [ 1230, 77, 279 ] ],
+   "taille": [ 1600, 900 ]
+  },
+  {
+   "console": "cycle heure 17:30"
+  },
+  {
+   "travelling": "radio_roue",
+   "secondes": 7,
+   "heure": "17:30",
+   "points": [ [ 1284, 78.5, 1356.5, 270, -8 ], [ 1297, 79.8, 1356.5, 270, -10 ], [ 1311, 82, 1356.5, 270, -12 ] ],
+   "taille": [ 1600, 900 ]
+  },
+  {
+   "fin": true
+  }
+ ]
+}
