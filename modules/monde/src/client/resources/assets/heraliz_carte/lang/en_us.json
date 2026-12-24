@@ -97,5 +97,16 @@
   "heraliz_carte.base": "Clan base",
   "heraliz_carte.base.aide": "your clan base's tool cupboard, to walk back to it",
   "heraliz_carte.metres": "%s m",
-  "heraliz_carte.kilometres": "%s km"
+  "heraliz_carte.kilometres": "%s km",
+  "heraliz_carte.cmd.corrections.vide": "No map fix shipped with the server.",
+  "heraliz_carte.cmd.corrections.titre": "Map fixes (%s): /carte corrections poser|annuler <name or tout>",
+  "heraliz_carte.cmd.corrections.attend": "running",
+  "heraliz_carte.cmd.corrections.pas_posee": "not applied",
+  "heraliz_carte.cmd.corrections.interrompue": "interrupted: apply again or undo",
+  "heraliz_carte.cmd.corrections.posee": "applied (%s blocks)",
+  "heraliz_carte.cmd.corrections.refus": "Fix “%s” refused: %s.",
+  "heraliz_carte.cmd.corrections.fin_annulee": "Fix “%s” undone: %s blocks restored, %s left (changed since).",
+  "heraliz_carte.cmd.corrections.fin_posee": "Fix “%s” applied: %s blocks changed, %s left (not the expected state).",
+  "heraliz_carte.cmd.corrections.rien": "“%s” is not applied.",
+  "heraliz_carte.cmd.corrections.lancee": "%s fix(es) started, a few seconds."
 }

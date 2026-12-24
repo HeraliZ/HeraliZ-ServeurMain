@@ -97,5 +97,16 @@
   "heraliz_carte.base": "База клана",
   "heraliz_carte.base.aide": "шкаф базы твоего клана, чтобы дойти до неё пешком",
   "heraliz_carte.metres": "%s м",
-  "heraliz_carte.kilometres": "%s км"
+  "heraliz_carte.kilometres": "%s км",
+  "heraliz_carte.cmd.corrections.vide": "На сервере нет исправлений карты.",
+  "heraliz_carte.cmd.corrections.titre": "Исправления карты (%s): /carte corrections poser|annuler <имя или tout>",
+  "heraliz_carte.cmd.corrections.attend": "выполняется",
+  "heraliz_carte.cmd.corrections.pas_posee": "не применено",
+  "heraliz_carte.cmd.corrections.interrompue": "прервано: применить снова или отменить",
+  "heraliz_carte.cmd.corrections.posee": "применено (блоков: %s)",
+  "heraliz_carte.cmd.corrections.refus": "Исправление «%s» отклонено: %s.",
+  "heraliz_carte.cmd.corrections.fin_annulee": "Исправление «%s» отменено: возвращено блоков: %s, оставлено: %s (изменены позже).",
+  "heraliz_carte.cmd.corrections.fin_posee": "Исправление «%s» применено: изменено блоков: %s, оставлено: %s (не то состояние).",
+  "heraliz_carte.cmd.corrections.rien": "«%s» не применено.",
+  "heraliz_carte.cmd.corrections.lancee": "Запущено исправлений: %s, несколько секунд."
 }

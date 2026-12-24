@@ -34,6 +34,8 @@ import java.util.stream.Collectors;
  *     {@link RecycleursCarte}), cliquer une ligne propose la téléportation ; {@code /carte recycleurs chercher} relance la
  *     recherche dans tous les tronçons enregistrés ({@link RechercheRecycleurs}). Le type « recycleur » n'est jamais posé
  *     à la main.</li>
+ *     <li>24/12 : {@code /carte corrections [poser|annuler <nom|tout>]} (op 4) : corrections de la carte préparées à l'avance, posées
+ *     par le serveur et annulables ({@link CorrectionsCarte}).</li>
  * </ul>
  * Réponses en message direct (le monde a {@code sendCommandFeedback=false}), traduites chez le joueur (français en secours,
  * et à la console).
@@ -65,7 +67,90 @@ public final class CarteCommandes {
                         .then(Commands.argument("nom", StringArgumentType.greedyString()).executes(CarteCommandes::nommer)))
                 .then(Commands.literal("recycleurs").executes(CarteCommandes::recycleurs)
                         .then(Commands.literal("liste").executes(CarteCommandes::recycleurs))
-                        .then(Commands.literal("chercher").executes(CarteCommandes::chercher))));
+                        .then(Commands.literal("chercher").executes(CarteCommandes::chercher)))
+                // 24/12 : corrections de la carte préparées à l'avance (CorrectionsCarte), op 4
+                .then(Commands.literal("corrections").requires(s -> s.hasPermission(4)).executes(CarteCommandes::corrections)
+                        .then(Commands.literal("poser").then(Commands.argument("correction", StringArgumentType.word()).suggests(CORRECTIONS)
+                                .executes(c -> corriger(c, false))))
+                        .then(Commands.literal("annuler").then(Commands.argument("correction", StringArgumentType.word()).suggests(CORRECTIONS)
+                                .executes(c -> corriger(c, true))))));
+    }
+
+    // ------------------------------------------------------------------ corrections de la carte (24/12)
+    private static final String TOUT = "tout";
+    private static final SuggestionProvider<CommandSourceStack> CORRECTIONS = (ctx, b) -> {
+        List<String> l = CorrectionsCarte.ids();
+        l.add(TOUT);
+        return SharedSuggestionProvider.suggest(l, b);
+    };
+
+    private static int corrections(CommandContext<CommandSourceStack> ctx) {
+        CommandSourceStack s = ctx.getSource();
+        List<String> ids = CorrectionsCarte.ids();
+        if (ids.isEmpty()) {
+            repondre(s, tr("heraliz_carte.cmd.corrections.vide", "Aucune correction de la carte livrée avec le serveur.").withStyle(ChatFormatting.GRAY));
+            return 0;
+        }
+        repondre(s, tr("heraliz_carte.cmd.corrections.titre", "Corrections de la carte (%s) : /carte corrections poser|annuler <nom ou tout>",
+                String.valueOf(ids.size())).withStyle(ChatFormatting.WHITE, ChatFormatting.BOLD));
+        for (String id : ids) {
+            try {
+                CorrectionsCarte.Correction c = CorrectionsCarte.lire(s.getServer(), id);
+                CorrectionsCarte.Posee p = CorrectionsCarte.lirePosee(s.getServer(), id);
+                MutableComponent etat = CorrectionsCarte.attend(id) ? tr("heraliz_carte.cmd.corrections.attend", "en cours").withStyle(ChatFormatting.YELLOW)
+                        : p == null ? tr("heraliz_carte.cmd.corrections.pas_posee", "pas posée").withStyle(ChatFormatting.GRAY)
+                        : !p.fini() ? tr("heraliz_carte.cmd.corrections.interrompue", "interrompue : la reposer ou l'annuler").withStyle(ChatFormatting.RED)
+                        : tr("heraliz_carte.cmd.corrections.posee", "posée (%s blocs)", String.valueOf(p.changes().cardinality())).withStyle(ChatFormatting.GREEN);
+                MutableComponent ligne = Component.literal(" · " + id + " ").withStyle(ChatFormatting.GRAY)
+                        .append(Component.literal(c.titre() + " (" + c.places().length + ") ").withStyle(ChatFormatting.WHITE)).append(etat);
+                if (c.places().length > 0) {
+                    net.minecraft.core.BlockPos o = net.minecraft.core.BlockPos.of(c.places()[0]);
+                    String tp = "/execute in " + c.monde().dimension().location() + " run tp @s " + o.getX() + " " + (o.getY() + 3) + " " + o.getZ();
+                    ligne.withStyle(st -> st.withClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, tp)));
+                }
+                repondre(s, ligne);
+            } catch (java.io.IOException | IllegalArgumentException e) {
+                repondre(s, refus(id, e));
+            }
+        }
+        return ids.size();
+    }
+
+    private static Component refus(String id, Exception e) {
+        return tr("heraliz_carte.cmd.corrections.refus", "Correction « %s » refusée : %s.", id, String.valueOf(e.getMessage())).withStyle(ChatFormatting.RED);
+    }
+
+    private static int corriger(CommandContext<CommandSourceStack> ctx, boolean annuler) {
+        CommandSourceStack s = ctx.getSource();
+        MinecraftServer srv = s.getServer();
+        String nom = StringArgumentType.getString(ctx, "correction");
+        List<String> ids = nom.equals(TOUT) ? CorrectionsCarte.ids() : List.of(nom);
+        java.util.UUID qui = CorrectionsCarte.demandeur(s);
+        CorrectionsCarte.Fin fin = (id, annulee, changes, deja, autres, contenus) -> {
+            Component c = tr(annulee ? "heraliz_carte.cmd.corrections.fin_annulee" : "heraliz_carte.cmd.corrections.fin_posee",
+                    annulee ? "Correction « %s » annulée : %s blocs remis, %s laissés (changés depuis)."
+                            : "Correction « %s » posée : %s blocs changés, %s laissés (pas l'état attendu).",
+                    id, String.valueOf(changes), String.valueOf(autres + contenus)).withStyle(ChatFormatting.GREEN);
+            ServerPlayer p = qui == null ? null : srv.getPlayerList().getPlayer(qui);
+            if (p != null) p.sendSystemMessage(c);
+            else srv.sendSystemMessage(c);
+        };
+        int n = 0;
+        for (String id : ids) {
+            try {
+                if (CorrectionsCarte.attend(id)) continue;
+                if (!annuler) CorrectionsCarte.poser(srv, id, fin);
+                else if (!CorrectionsCarte.annuler(srv, id, fin)) {
+                    if (ids.size() == 1) repondre(s, tr("heraliz_carte.cmd.corrections.rien", "« %s » n'est pas posée.", id).withStyle(ChatFormatting.RED));
+                    continue;
+                }
+                n++;
+            } catch (java.io.IOException | IllegalArgumentException e) {
+                repondre(s, refus(id, e));
+            }
+        }
+        if (n > 0) repondre(s, tr("heraliz_carte.cmd.corrections.lancee", "%s correction(s) lancée(s), quelques secondes.", String.valueOf(n)).withStyle(ChatFormatting.GRAY));
+        return n;
     }
 
     private static int aide(CommandContext<CommandSourceStack> ctx) {

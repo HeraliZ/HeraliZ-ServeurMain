@@ -28,5 +28,8 @@ public final class PartieServeur implements Partie {
         MinecraftForge.EVENT_BUS.addListener(RecycleursCarte::demarrage);
         MinecraftForge.EVENT_BUS.addListener(RecycleursCarte::arret);
         MinecraftForge.EVENT_BUS.addListener(RechercheRecycleurs::tick);
+        // 24/12 : corrections de la carte (le tick ne fait rien sans travail)
+        MinecraftForge.EVENT_BUS.addListener(CorrectionsCarte::tick);
+        MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.server.ServerStoppingEvent e) -> CorrectionsCarte.arret());
     }
 }

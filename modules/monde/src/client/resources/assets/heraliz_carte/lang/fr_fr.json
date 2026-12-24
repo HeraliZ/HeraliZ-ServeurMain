@@ -97,5 +97,16 @@
   "heraliz_carte.base": "Base du clan",
   "heraliz_carte.base.aide": "armoire de la base de ton clan, pour y revenir à pied",
   "heraliz_carte.metres": "%s m",
-  "heraliz_carte.kilometres": "%s km"
+  "heraliz_carte.kilometres": "%s km",
+  "heraliz_carte.cmd.corrections.vide": "Aucune correction de la carte livrée avec le serveur.",
+  "heraliz_carte.cmd.corrections.titre": "Corrections de la carte (%s) : /carte corrections poser|annuler <nom ou tout>",
+  "heraliz_carte.cmd.corrections.attend": "en cours",
+  "heraliz_carte.cmd.corrections.pas_posee": "pas posée",
+  "heraliz_carte.cmd.corrections.interrompue": "interrompue : la reposer ou l'annuler",
+  "heraliz_carte.cmd.corrections.posee": "posée (%s blocs)",
+  "heraliz_carte.cmd.corrections.refus": "Correction « %s » refusée : %s.",
+  "heraliz_carte.cmd.corrections.fin_annulee": "Correction « %s » annulée : %s blocs remis, %s laissés (changés depuis).",
+  "heraliz_carte.cmd.corrections.fin_posee": "Correction « %s » posée : %s blocs changés, %s laissés (pas l'état attendu).",
+  "heraliz_carte.cmd.corrections.rien": "« %s » n'est pas posée.",
+  "heraliz_carte.cmd.corrections.lancee": "%s correction(s) lancée(s), quelques secondes."
 }
