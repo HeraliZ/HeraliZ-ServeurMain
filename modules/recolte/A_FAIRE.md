@@ -14,15 +14,21 @@ Barème et décisions détaillées : `maquettes/recolte/PROPOSITION.md`. Rien n'
 - On récolte des **matières brutes** (bûche, pierre brute, minerai de fer, minerai rare) échangées au spawn par le PNJ
   **« Le Contremaître »** contre les matériaux des bases de CRac. Cher, plafonné, pour ne pas avoir des bases tout en
   métal en une semaine.
-- Les modèles doivent rester **en cubes** (choix du propriétaire, pour le moins de lag possible) et être **dessinés en
-  un seul envoi** (modèle cuit), jamais un maillage lisse.
+- Les modèles de la carte (arbres, gisements) doivent rester **en cubes** (choix du propriétaire, pour le moins de lag
+  possible) et être **dessinés en un seul envoi** (modèle cuit), jamais un maillage lisse.
+- **Outils (24/12, demande du propriétaire : « la même en mieux »)** : hache, pioche et hache-pioche en facettes, avec une
+  texture photographiée sur un modèle détaillé, **moins de faces que les cubes** (163, 204 et 243 au lieu de 210, 282 et
+  312), un seul envoi. Mêmes longueurs, mêmes points qui frappent ; manches 17 % plus épais (« plus gros »).
 
 ## 2. Ce qui est déjà là
 
 | Chemin (dans `modules/recolte/`) | Contenu |
 |---|---|
-| `outils/recolte_blockbench.py` | **écrit** tous les modèles, textures, icônes (`--installer`, `--rendus DOSSIER`, `--seulement gisements\|arbres\|outils`) ; jamais rien à la main |
-| `outils/recolte_cubes.py` | les 3 outils en cubes (`hache_cubes`, `pioche_cubes`, `legendaire_cubes`), matières, `POINTES` (bout qui frappe) |
+| `outils/recolte_blockbench.py` | **écrit** les gisements, les arbres et les icônes des matières (`--installer`, `--rendus DOSSIER`, `--seulement gisements\|arbres\|outils`) ; jamais rien à la main |
+| `outils/outils_v2/refaire.py` | **écrit** la hache, la pioche et la hache-pioche (modèles, textures, icônes, projets Blockbench) : formes, modèle détaillé dans Blender, lumière ; mode d'emploi dans le fichier |
+| `outils/outils_v2/gestes.py` | **écrit** les gestes à la première personne (`GestesOutils.java`) : c'est là qu'on règle une animation, avec des places à l'écran |
+| `outils/outils_v2/gestes_corps.py` | **écrit** les gestes vus des autres (`PoseCorps.java`), la main gauche posée exactement sur le manche |
+| `outils/recolte_cubes.py` | les 3 outils en cubes d'avant le 24/12 (aperçus seulement), matières, `POINTES` (bout qui frappe) |
 | `outils/recolte_modeles.py`, `outils/recolte_moteur.py` | matières (pierre, minerais, écorces, bois de bout, feuillage peint), cuisson des textures, moteur des aperçus (éclairage des entités de Minecraft 1.20.1) |
 | `blockbench/*.bbmodel` | les 17 modèles à ouvrir dans Blockbench (format « Generic Model », texture intégrée, groupes nommés) |
 | `src/client/resources/assets/heraliz_recolte/modeles/*.json` | les mêmes modèles **cuits** pour le jeu (format en §4) |
@@ -156,13 +162,18 @@ ni fabriquée. Ajouter `heraliz_recolte:hache_pioche` aux `trackedItems` de Spar
     rebond de 3°), puis le tronc s'enfonce dans le sol et s'efface en 2 s.
 - **Outils en main** (demande du propriétaire, comme les armes) : à la première personne, **les deux mains du
   personnage** (son skin, `PlayerRenderer.renderRightHand/LeftHand` comme `TenueExplosifs` de CRac) tiennent le manche
-  (main droite à 6 cm du bas, main gauche à 34 cm) ; vrai coup fluide d'environ 0,6 s : élan (hache au-dessus de
-  l'épaule droite, pioche au-dessus de la tête), frappe rapide, impact (petite secousse de la vue), retour au repos.
-  Poses de référence dans `outils/recolte_modeles.py` (`POSES_HACHE`, `POSES_PIOCHE`, `PRISES`) et images
-  `maquettes/recolte/vue_joueur_*.png`. Clic maintenu = les coups s'enchaînent toutes les 1,2 s (la cadence reste
-  décidée par le serveur). Icône : `"loader": "forge:separate_transforms"` (image `textures/item/<id>.png` dans
-  l'inventaire, modèle en cubes en main).
-- **Vu des autres** : `HumanoidModel.ArmPose` à deux mains (comme `TenueExplosifs.ARM_POSE`), le bras suit le geste du coup.
+  à deux mains (24/12, avis du propriétaire sur la prise de la pioche) : la gauche au bout du manche, la droite sous la tête ;
+  elle glisse vers la tête à l'armé et redescend contre la gauche à la frappe. Le manche traverse les poings (`Bras`) ; outil
+  et mains dessinés 1,25 fois plus grands (« plus gros »). Gestes : repos, course, prise en main, rangement, inspection et deux
+  coups qui alternent (hache : droite, revers ; pioche : en biais, d'en haut ; hache-pioche : les siens de chaque côté), chacun
+  touché ou dans le vide. Clés dans `client/enmain/GestesOutils.java`, écrites par `outils/outils_v2/gestes.py`, changées en
+  courbes au démarrage (`EcritureGeste`, `Geste`) ; `Attitude` y ajoute la vie (respiration, pas, retard sur le regard, saut,
+  accroupi). Impact à 6 ticks (`Geste.IMPACT`, règle du jeu). Mort, à terre ou objet changé en plein coup : le geste s'arrête et
+  l'attaque ne part pas. Clic maintenu = les coups s'enchaînent toutes les 1,25 s (la cadence reste décidée par le serveur).
+  Icône : `"loader": "forge:separate_transforms"` (image `textures/item/<id>.png` dans l'inventaire, modèle en main). Vidéos de
+  contrôle : `maquettes/outils_24dec/`.
+- **Vu des autres** : `HumanoidModel.ArmPose` à deux mains, calculée par `PoseCorps` (clés écrites par
+  `outils/outils_v2/gestes_corps.py`) : même prise et même rythme, le buste tourne, la main gauche est toujours sur le manche.
 - Particules et sons de Minecraft en attendant de vrais sons.
 
 ## 8. Avant d'envoyer

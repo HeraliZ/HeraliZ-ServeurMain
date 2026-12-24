@@ -1,0 +1,1200 @@
+{
+ "_lisez_moi": [
+  "Outils de récolte refaits (24/12), prise à deux mains et nouvelle taille : pioche, hache, hache-pioche. tNN : ticks après le clic (armé à 3, impact à 6).",
+  "À jouer avec animations.patch et les fichiers de maquettes/outils_24dec/assets posés. o30 : après le changement d'objet, plus aucune trace du coup. o40 : au repos seulement (F5 est bloqué par nos règles)."
+ ],
+ "options": {
+  "monde": "plat",
+  "vue": 6,
+  "largeur": 1280
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "console": "difficulty peaceful"
+  },
+  {
+   "console": "gamerule doDaylightCycle false"
+  },
+  {
+   "console": "gamerule doMobSpawning false"
+  },
+  {
+   "console": "time set 5000"
+  },
+  {
+   "console": "weather clear"
+  },
+  {
+   "console": "gamemode survival @j"
+  },
+  {
+   "console": "effect give @j minecraft:resistance 1800 4 true"
+  },
+  {
+   "console": "clear @j"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 800.5 -60 800.5 0 6"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with heraliz_recolte:pioche"
+  },
+  {
+   "console": "item replace entity @j hotbar.1 with heraliz_recolte:hache"
+  },
+  {
+   "console": "item replace entity @j hotbar.2 with heraliz_recolte:hache_pioche"
+  },
+  {
+   "console": "item replace entity @j hotbar.3 with minecraft:bread"
+  },
+  {
+   "case": 3
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "case": 0
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "o01_pioche_sort"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 800.5 -60 800.5 0 22"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 800.5 -60 802.5 run recolte placer pierre"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "case": 0
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    0,
+    22
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "o02_pioche_repos"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 0
+  },
+  {
+   "capture": "o03_pioche_coup1_t02"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 1
+  },
+  {
+   "capture": "o03_pioche_coup1_t03"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "o03_pioche_coup1_t05"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "capture": "o03_pioche_coup1_t06"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 5
+  },
+  {
+   "capture": "o03_pioche_coup1_t07"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 7
+  },
+  {
+   "capture": "o03_pioche_coup1_t09"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "o03_pioche_coup1_t12"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 13
+  },
+  {
+   "capture": "o03_pioche_coup1_t15"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 26
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 1
+  },
+  {
+   "capture": "o04_pioche_coup2_t03"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 26
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "o04_pioche_coup2_t05"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 26
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "capture": "o04_pioche_coup2_t06"
+  },
+  {
+   "regard": [
+    90,
+    10
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 1
+  },
+  {
+   "capture": "o05_pioche_vide_t03"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "capture": "o05_pioche_vide_t06"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 5
+  },
+  {
+   "capture": "o05_pioche_vide_t07"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 7
+  },
+  {
+   "capture": "o05_pioche_vide_t09"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "o05_pioche_vide_t12"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "o05_pioche_vide_t16"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "appui": "key.tacz.inspect.desc",
+   "ticks": 2
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "o06_pioche_inspection_1"
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "o06_pioche_inspection_2"
+  },
+  {
+   "attendre": 8
+  },
+  {
+   "capture": "o06_pioche_inspection_3"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "o06_pioche_inspection_4"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "maintenir": [
+    "key.forward"
+   ],
+   "ticks": 24
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "o07_pioche_marche"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "maintenir": [
+    "key.forward",
+    "key.sprint"
+   ],
+   "ticks": 30
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "o08_pioche_course"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "case": 3
+  },
+  {
+   "attendre": 1
+  },
+  {
+   "capture": "o09_pioche_range"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 820.5 -60 800.5 0 6"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 820.5 -60 802.3 run recolte placer bouleau"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "case": 1
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    0,
+    6
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "o10_hache_repos"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 1
+  },
+  {
+   "capture": "o11_hache_droite_t03"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "o11_hache_droite_t05"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "capture": "o11_hache_droite_t06"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 5
+  },
+  {
+   "capture": "o11_hache_droite_t07"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 7
+  },
+  {
+   "capture": "o11_hache_droite_t09"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 9
+  },
+  {
+   "capture": "o11_hache_droite_t11"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "o11_hache_droite_t14"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 840.5 -60 800.5 0 6"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 840.5 -60 802.3 run recolte placer bouleau"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "case": 1
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    0,
+    6
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 26
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 1
+  },
+  {
+   "capture": "o12_hache_revers_t03"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 26
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "o12_hache_revers_t05"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 26
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "capture": "o12_hache_revers_t06"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 26
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 7
+  },
+  {
+   "capture": "o12_hache_revers_t09"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 26
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 11
+  },
+  {
+   "capture": "o12_hache_revers_t13"
+  },
+  {
+   "regard": [
+    90,
+    6
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 5
+  },
+  {
+   "capture": "o13_hache_vide_t07"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 7
+  },
+  {
+   "capture": "o13_hache_vide_t09"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "o13_hache_vide_t12"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "appui": "key.tacz.inspect.desc",
+   "ticks": 2
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "o14_hache_inspection_1"
+  },
+  {
+   "attendre": 24
+  },
+  {
+   "capture": "o14_hache_inspection_2"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 860.5 -60 800.5 0 6"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 860.5 -60 802.3 run recolte placer bouleau"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "case": 2
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    0,
+    6
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "o20_hache_pioche_repos"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 1
+  },
+  {
+   "capture": "o21_hache_pioche_lame_t03"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "capture": "o21_hache_pioche_lame_t06"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 26
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "capture": "o22_hache_pioche_lame_revers_t06"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 880.5 -60 800.5 0 22"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 880.5 -60 802.5 run recolte placer pierre"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "case": 2
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [
+    0,
+    22
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 0
+  },
+  {
+   "capture": "o23_hache_pioche_pic_t02"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 1
+  },
+  {
+   "capture": "o23_hache_pioche_pic_t03"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 3
+  },
+  {
+   "capture": "o23_hache_pioche_pic_t05"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "capture": "o23_hache_pioche_pic_t06"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 7
+  },
+  {
+   "capture": "o23_hache_pioche_pic_t09"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "o23_hache_pioche_pic_t14"
+  },
+  {
+   "case": 0
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 2
+  },
+  {
+   "case": 3
+  },
+  {
+   "attendre": 2
+  },
+  {
+   "capture": "o30_coup_coupe_t02"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "o30_coup_coupe_t08"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "case": 0
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "perso": "skin_tone=light hair_style=short_messy hair_color=brown pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown shirt_style=tank_top shirt_color=white"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "capture": "o31_pioche_bras_nus"
+  },
+  {
+   "perso": "skin_tone=light hair_style=short_messy hair_color=brown pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown shirt_style=hoodie shirt_color=olive"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "capture": "o31_pioche_manches_longues"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "fov": 45
+  },
+  {
+   "case": 3
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 900.5 -60 800.5 0 6"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "persos": [
+    "skin_tone=light hair_style=short_messy hair_color=brown pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown shirt_style=hoodie shirt_color=olive"
+   ],
+   "distance": 3.4,
+   "lacet": 25,
+   "objets": {
+    "mainhand": "heraliz_recolte:pioche"
+   }
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "capture": "o40_pioche_face"
+  },
+  {
+   "persos": [
+    "skin_tone=light hair_style=short_messy hair_color=brown pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown shirt_style=hoodie shirt_color=olive"
+   ],
+   "distance": 3.4,
+   "lacet": 90,
+   "objets": {
+    "mainhand": "heraliz_recolte:pioche"
+   }
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "capture": "o40_pioche_cote"
+  },
+  {
+   "persos": [
+    "skin_tone=light hair_style=short_messy hair_color=brown pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown shirt_style=hoodie shirt_color=olive"
+   ],
+   "distance": 3.4,
+   "lacet": 205,
+   "objets": {
+    "mainhand": "heraliz_recolte:pioche"
+   }
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "capture": "o40_pioche_dos"
+  },
+  {
+   "persos": [
+    "skin_tone=light hair_style=short_messy hair_color=brown pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown shirt_style=hoodie shirt_color=olive"
+   ],
+   "distance": 3.4,
+   "lacet": 25,
+   "objets": {
+    "mainhand": "heraliz_recolte:hache"
+   }
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "capture": "o40_hache_face"
+  },
+  {
+   "persos": [
+    "skin_tone=light hair_style=short_messy hair_color=brown pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown shirt_style=hoodie shirt_color=olive"
+   ],
+   "distance": 3.4,
+   "lacet": 90,
+   "objets": {
+    "mainhand": "heraliz_recolte:hache"
+   }
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "capture": "o40_hache_cote"
+  },
+  {
+   "persos": [
+    "skin_tone=light hair_style=short_messy hair_color=brown pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown shirt_style=hoodie shirt_color=olive"
+   ],
+   "distance": 3.4,
+   "lacet": 205,
+   "objets": {
+    "mainhand": "heraliz_recolte:hache"
+   }
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "capture": "o40_hache_dos"
+  },
+  {
+   "persos": [
+    "skin_tone=light hair_style=short_messy hair_color=brown pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown shirt_style=hoodie shirt_color=olive"
+   ],
+   "distance": 3.4,
+   "lacet": 25,
+   "objets": {
+    "mainhand": "heraliz_recolte:hache_pioche"
+   }
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "capture": "o40_hache_pioche_face"
+  },
+  {
+   "persos": [
+    "skin_tone=light hair_style=short_messy hair_color=brown pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown shirt_style=hoodie shirt_color=olive"
+   ],
+   "distance": 3.4,
+   "lacet": 90,
+   "objets": {
+    "mainhand": "heraliz_recolte:hache_pioche"
+   }
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "capture": "o40_hache_pioche_cote"
+  },
+  {
+   "persos": [
+    "skin_tone=light hair_style=short_messy hair_color=brown pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown shirt_style=hoodie shirt_color=olive"
+   ],
+   "distance": 3.4,
+   "lacet": 205,
+   "objets": {
+    "mainhand": "heraliz_recolte:hache_pioche"
+   }
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "capture": "o40_hache_pioche_dos"
+  },
+  {
+   "persos": []
+  },
+  {
+   "cacher_hud": false
+  },
+  {
+   "fov": 70
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "touche": "key.inventory"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "o50_icones"
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "case": 0
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "appui": "key.attack",
+   "ticks": 2
+  },
+  {
+   "attendre": 1
+  },
+  {
+   "console": "effect clear @j"
+  },
+  {
+   "console": "kill @j"
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "capture": "o60_mort_en_plein_coup"
+  },
+  {
+   "fin": true
+  }
+ ]
+}

@@ -185,6 +185,8 @@ IMAGES = {
 TIRAGES, DIRECTIONS = 16, 8
 # deux plans à partir de ce nombre de côtés libres (sur 6), un seul en dessous, rien à 0
 SEUIL_POINTE = 5
+LARGE = 1.0                                                              # LARGEUR de Touffes.java
+SEUIL_RIEN = 0                                                           # rien si pas plus de côtés libres que cela
 IMAGES_ORDRE = ("epicea_rameau", "epicea_rideau", "bouleau", "chene", "azalee", "azalee_fleurs", "neige")
 #          image, vers le dehors, hauteur, lacet, +-lacet, penche, +-penche, +-roule, largeur, hauteur, base, clartés (dessus : bas, haut ; dessous : bas, haut)
 COURONNE = {
@@ -219,7 +221,7 @@ def pose(plans, image, direction, v):
     for i, (im, loin, monte, lacet, dl, penche, dp, dr, large, haut, base, b0, h0, b1, h1) in enumerate(plans):
         a = dehors + math.radians(lacet + tirage(v, 0, i) * dl / 2)
         p, q = math.radians(penche + tirage(v, 1, i) * dp / 2), math.radians(tirage(v, 2, i) * dr / 2)
-        t = 1 + 0.10 * tirage(v, 3, i)
+        t = (1 + 0.10 * tirage(v, 3, i)) * LARGE
         n, l = haut * t, large * t / 2
         vers, cote = np.array((-math.sin(a), 0.0, math.cos(a))), np.array((math.cos(a), 0.0, math.sin(a)))
         w = np.array((0.0, math.cos(p), 0.0)) + math.sin(p) * vers
@@ -287,7 +289,7 @@ def placer(b, noms, plein, org):
     dx, dz = e.astype(int) - o.astype(int), s.astype(int) - n.astype(int)
     neige = np.array([c == "snow" for c in court])[np.pad(b, 2)[P[:, 0] + 3, P[:, 1] + 2, P[:, 2] + 2]]
     lots = {}
-    for i in np.flatnonzero(libre > 0):
+    for i in np.flatnonzero(libre > SEUIL_RIEN):
         y, z, x = P[i]
         mx, my, mz = int(x) + org[0], int(y) + org[1], int(z) + org[2]
         v, dir0 = choix(mx, my, mz)

@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """HeraliZ Récolte : la source des modèles du mod, en cubes façon Blockbench (choix du propriétaire du 15/11 : le moins
 de lag possible). Gisements (pierre, métal, métal rare, 4 étapes chacun), arbres à abattre (bouleau, épicéa : souche,
-tronc qui tombe, entaille en 4 états, feuillage), outils (hache, pioche, hache-pioche légendaire), icônes et matières
-brutes.
+tronc qui tombe, entaille en 4 états, feuillage), icônes des matières brutes.
+Les trois outils (hache, pioche, hache-pioche) ne sont plus écrits ici depuis le 24/12 : facettes et textures photographiées,
+plus légers que les cubes, par outils_v2/refaire.py.
 
     python modules/recolte/outils/recolte_blockbench.py --installer [--pack COPIE_DU_DEPOT] [--rendus DOSSIER]
 
@@ -701,22 +702,9 @@ def main():
             exporter_bbmodel(mid, cubes, ms, tex, BLOCKBENCH / (mid + ".bbmodel"), pivots,
                              caches=("coupe_1", "coupe_2", "coupe_3"))
             bilan.append((mid, len(cubes), nq, tex.shape[1], tex.shape[0]))
-    # outils
-    noms_outils = {"hache": "hache", "pioche": "pioche", "legendaire": "hache_pioche"}
     print("arbres :", round(time.time() - t0), "s")
-    for nom, mid in (noms_outils.items() if a.seulement in ("outils", "tout") else ()):
-        cubes = rc.OUTILS[nom]()
-        for cb in cubes:
-            cb.groupe = "tete" if cb.c[1] > {"hache": 0.62, "pioche": 0.77, "legendaire": 0.69}[nom] and abs(cb.c[0]) + cb.c[1] > 0 else "manche"
-        ms, tex = construire(cubes, largeur=512)
-        modeles["outil_" + mid] = (ms, tex)
-        if a.installer:
-            mo.enregistre_png(tex, ASSETS / "textures" / "item" / "modele" / (mid + ".png"))
-            nq = exporter_quads(mid, ms, tex, ASSETS / "modeles" / (mid + ".json"))
-            exporter_bbmodel(mid, cubes, ms, tex, BLOCKBENCH / (mid + ".bbmodel"))
-            icone(ms, tex, ASSETS / "textures" / "item" / (mid + ".png"), vue=(0.0, 0.0, 1.0),
-                  R=rot((0, 0, 1), -45), taille=64, marge=0.02)
-            bilan.append((mid, len(cubes), nq, tex.shape[1], tex.shape[0]))
+    if a.seulement in ("outils", "tout"):
+        print("hache, pioche, hache-pioche : outils_v2/refaire.py (plus écrites ici)")
     # matières brutes : icônes seulement
     if a.installer and a.seulement in ("outils", "tout"):
         for nom, cubes in matieres_brutes().items():

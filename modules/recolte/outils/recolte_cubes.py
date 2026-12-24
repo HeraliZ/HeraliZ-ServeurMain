@@ -1,5 +1,6 @@
 """Outils de la récolte en cubes, comme les armes (modèles Blockbench / Bedrock de GeckoLib) : hache, pioche et
-hache-pioche légendaire.
+hache-pioche légendaire. Depuis le 24/12 le jeu ne s'en sert plus (outils_v2 : facettes, moins de faces, mêmes cotes, mêmes
+prises, mêmes points qui frappent) ; restent ici les cubes, les matières et les aperçus d'origine.
 
 Choix du propriétaire (15/11) : des modèles en cubes plutôt qu'en maillage lisse, pour peser le moins possible chez les
 joueurs (quelques centaines de faces au lieu de plusieurs milliers). Le serveur, lui, ne dessine jamais rien : pour lui un
