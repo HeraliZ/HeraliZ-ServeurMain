@@ -1,0 +1,131 @@
+package fr.heralisz.utils.ambiance;
+
+/**
+ * Couleurs du ciel en dégradé (24/12) : haut profond, bas clair et un peu chaud, côté du soleil doré le matin et le soir, nuages
+ * doux, gris bleuté sous la pluie. Le bas du ciel et la brume du terrain ont la même couleur ({@link Brouillard}) : aucune
+ * ligne entre les deux. La nuit et dans les zones à brume colorée (radiation, gaz), le ciel d'avant revient tel quel.
+ * Dessin : {@link Ciel} et shaders/core/ciel_degrade. Aucune classe de Minecraft ici : le même calcul est refait hors du jeu pour
+ * les images de contrôle (maquettes/visuel_24dec/outils/paysage/ambiance24.py, mêmes noms de réglages).
+ */
+final class PaletteCiel {
+    // ------------------------------------------------------------------------------------------------------- RÉGLAGES
+    /** Hauteurs du soleil des tables ci-dessous (0 : à l'horizon, 1 : à midi). Couleurs : rouge, vert, bleu, 0 à 255. */
+    static final float[] HEURES = {-0.10f, 0.03f, 0.14f, 0.30f, 0.55f, 1.00f};
+    static final float[][] C_HAUT = {{38, 50, 98}, {52, 72, 134}, {62, 98, 170}, {58, 108, 196}, {52, 110, 208}, {50, 110, 212}};
+    static final float[][] C_MILIEU = {{88, 84, 128}, {128, 122, 168}, {140, 160, 206}, {130, 172, 226}, {118, 170, 234}, {116, 170, 236}};
+    /** Bas du ciel (et brume du terrain), dos au soleil puis du côté du soleil. */
+    static final float[][] C_BAS = {{150, 120, 140}, {206, 168, 164}, {222, 198, 184}, {222, 216, 210}, {216, 224, 228}, {214, 224, 230}};
+    static final float[][] C_BAS_SOLEIL = {{236, 118, 66}, {255, 150, 76}, {255, 190, 116}, {246, 220, 182}, {228, 226, 216}, {218, 225, 228}};
+    /** Nuages : partie au soleil, ventre à l'ombre. */
+    static final float[][] C_NUAGE_CLAIR = {{190, 104, 92}, {255, 168, 118}, {255, 206, 160}, {255, 236, 212}, {255, 250, 242}, {255, 252, 247}};
+    static final float[][] C_NUAGE_OMBRE = {{70, 62, 98}, {136, 110, 142}, {168, 150, 176}, {178, 186, 208}, {184, 200, 222}, {188, 204, 226}};
+    /** Lueur autour du soleil et couleur du disque, selon sa hauteur. */
+    static final float[] HALO_HEURES = {0.00f, 0.20f, 0.50f, 1.00f};
+    static final float[][] C_HALO = {{255, 153, 71}, {255, 194, 117}, {255, 235, 194}, {255, 247, 230}};
+    static final float[][] C_DISQUE = {{255, 40, 90}, {255, 190, 140}, {255, 245, 219}, {255, 255, 255}};
+    /** Ciel couvert (haut, bas), nuages gris (clair, ombre). */
+    static final float[] GRIS_HAUT = {104, 130, 168}, GRIS_BAS = {190, 202, 210}, GRIS_CLAIR = {214, 220, 226}, GRIS_OMBRE = {156, 169, 188};
+    /** Sous la pluie, tout le ciel est multiplié par cette couleur ; un orage l'assombrit encore un peu. */
+    static final float[] PLUIE_FORCE = {0.70f, 0.735f, 0.775f};
+    static final float ORAGE_FORCE = 0.80f;
+    /** Épaisseur de la brume claire au-dessus de l'horizon (plus grand : monte plus haut) et sa forme. */
+    static final float BRUME_HAUT = 0.225f, BRUME_FORME = 1.9f;
+    /** Moitié de brume du terrain par temps clair, en part de la distance de vue : sert d'étalon à l'épaisseur. */
+    static final float BRUME_ETALON = 0.8125f;
+    /** Part du ciel couverte de nuages : seuil par ciel dégagé, puis par ciel couvert (plus petit : plus de nuages). */
+    static final float NUAGES_CLAIR = 0.70f, NUAGES_COUVERT = 0.06f;
+    /** Douceur du bord des nuages : ciel dégagé (assez nets), ciel couvert (fondus les uns dans les autres). */
+    static final float BORD_CLAIR = 0.22f, BORD_COUVERT = 0.55f;
+    /** Vitesse des nuages (tours de l'image par seconde). */
+    static final double NUAGES_VENT = 0.00045;
+    // ----------------------------------------------------------------------------------------------------------------
+
+    static final float[] haut = new float[3], milieu = new float[3], bas = new float[3], basSoleil = new float[3];
+    static final float[] nuageClair = new float[3], nuageOmbre = new float[3], halo = new float[3], disque = new float[3];
+    /** Direction du soleil (est-ouest, hauteur) : il tourne dans le plan est-ouest. */
+    static float soleilX, soleilY;
+    static float haloForce, nuagesForce, nuagesSeuil, nuagesBord;
+
+    private PaletteCiel() {}
+
+    /**
+     * Toutes les couleurs de l'image en cours. heure : 0 à 1 (Level.getTimeOfDay) ; nuances : écart de couleur du biome (1 : aucun) ;
+     * eclair : 0 à 1.
+     */
+    static void calculer(float heure, float nuages, float pluie, float orage, float eclair, float nuit, float[] nuances) {
+        double a = heure * 2 * Math.PI;
+        float s = (float) Math.cos(a);
+        soleilX = (float) -Math.sin(a);
+        soleilY = s;
+        float jour = Math.max(0f, Math.min(1f, s * 2f + 0.5f));
+        table(s, C_HAUT, haut);
+        table(s, C_MILIEU, milieu);
+        table(s, C_BAS, bas);
+        table(s, C_BAS_SOLEIL, basSoleil);
+        table(s, C_NUAGE_CLAIR, nuageClair);
+        table(s, C_NUAGE_OMBRE, nuageOmbre);
+        Lumiere.parHauteur(Math.max(0f, s), HALO_HEURES, C_HALO, halo);
+        Lumiere.parHauteur(Math.max(0f, s), HALO_HEURES, C_DISQUE, disque);
+        float f = 0.25f + 0.75f * jour;
+        for (int k = 0; k < 3; k++) {
+            float gh = GRIS_HAUT[k] / 255f * f, gb = GRIS_BAS[k] / 255f * f;
+            float p = (1f + (PLUIE_FORCE[k] - 1f) * pluie) * (1f + (ORAGE_FORCE - 1f) * orage);
+            haut[k] = eclaire(mix(haut[k] * nuances[k], gh, 0.80f * nuages) * p, eclair, k);
+            milieu[k] = eclaire(mix(milieu[k] * nuances[k], mix(gh, gb, 0.55f), 0.80f * nuages) * p, eclair, k);
+            bas[k] = eclaire(mix(bas[k], gb, 0.75f * nuages) * p, eclair, k);
+            basSoleil[k] = eclaire(mix(basSoleil[k], gb, 0.85f * nuages) * p, eclair, k);
+            nuageClair[k] = eclaire(mix(nuageClair[k], GRIS_CLAIR[k] / 255f * f, 0.85f * nuages) * p, eclair, k);
+            nuageOmbre[k] = eclaire(mix(nuageOmbre[k], GRIS_OMBRE[k] / 255f * f, 0.85f * nuages) * p, eclair, k);
+            halo[k] /= 255f;
+            disque[k] /= 255f;
+        }
+        haloForce = (1f - nuit) * (1f - 0.85f * nuages) * (1f - pluie);
+        nuagesForce = mix(0.86f, 0.94f, nuages) * (1f - nuit);
+        nuagesSeuil = mix(NUAGES_CLAIR, NUAGES_COUVERT, nuages);
+        nuagesBord = mix(BORD_CLAIR, BORD_COUVERT, nuages);
+    }
+
+    /** Couleur du bas du ciel dans une direction horizontale (x, z) : c'est aussi celle de la brume quand on regarde par là. */
+    static void basVers(float x, float z, float[] sortie) {
+        float n = (float) Math.sqrt(x * x + z * z);
+        float a = n > 1e-6f ? x * Math.signum(soleilX) / n : 0f;
+        float k = (float) Math.pow(Lumiere.lisse(-0.35f, 1f, a), 1.5);
+        for (int i = 0; i < 3; i++) {
+            sortie[i] = mix(bas[i], basSoleil[i], k);
+        }
+    }
+
+    /**
+     * Retour vers le ciel d'avant (k : 0 à 1) : la nuit, et quand une zone (radiation, gaz...) a donné sa couleur à la brume.
+     * avant : couleur du ciel d'avant ; brume : couleur finale de la brume.
+     */
+    static void versAvant(float k, float ecart, float[] avant, float[] brume) {
+        for (int i = 0; i < 3; i++) {
+            haut[i] = mix(haut[i], avant[i], k);
+            milieu[i] = mix(milieu[i], avant[i], k);
+            bas[i] = mix(bas[i], brume[i], k);
+            basSoleil[i] = mix(basSoleil[i], brume[i], k);
+        }
+        haloForce *= 1f - ecart;
+        nuagesForce *= 1f - ecart;
+    }
+
+    /** Épaisseur de la brume du ciel : plus celle du terrain est proche, plus elle monte (sinon les arbres noyés s'y découpent). */
+    static float epaisseur(float debut, float fin, float vue) {
+        float moitie = Math.max(0.5f * (debut + fin), 8f);
+        return BRUME_HAUT * (float) Math.pow(Math.max(1f, BRUME_ETALON * vue / moitie), 1.2);
+    }
+
+    private static void table(float s, float[][] t, float[] sortie) {
+        Lumiere.parHauteur(s, HEURES, t, sortie);
+        for (int k = 0; k < 3; k++) sortie[k] /= 255f;
+    }
+
+    private static float eclaire(float c, float eclair, int k) {
+        return c + ((k == 2 ? 1f : 0.85f) - c) * 0.45f * eclair;
+    }
+
+    private static float mix(float a, float b, float t) {
+        return a + (b - a) * t;
+    }
+}

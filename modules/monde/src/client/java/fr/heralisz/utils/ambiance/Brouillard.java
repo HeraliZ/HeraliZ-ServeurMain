@@ -22,12 +22,22 @@ import net.minecraftforge.fml.common.Mod;
  * <p>
  * Passe en dernier : si un autre réglage a déjà pris la main (tempête du désert, arènes des boss), on n'y touche pas.
  * La brume de bordure de la map ({@link BorderFog}) s'ajoute par-dessus dans tous les cas.
+ * <p>
+ * 24/12 : de jour, la couleur de départ de la brume est celle du bas du ciel en dégradé dans la direction regardée
+ * ({@link PaletteCiel}) ; les zones (radiation, gaz, froid), la fumée et le désert la teintent ensuite comme avant.
  */
 @Mod.EventBusSubscriber(modid = HeraliszUtils.MODID, value = Dist.CLIENT)
 public final class Brouillard {
     /** Le dernier brouillard de terrain a été réglé par un autre (désert, boss) : sa couleur n'est pas retouchée. */
     private static boolean externe;
     private static final float[] C = new float[3];
+    /** Couleur de brume voulue par le ciel en dégradé, avant les zones et la fumée ; voulueOk : réglée pour cette image. */
+    private static final float[] VOULUE = new float[3];
+    private static boolean voulueOk;
+    /** 0 : la brume a la couleur du ciel .. 1 : une zone ou une fumée lui a donné la sienne (lu par {@link Ciel}). */
+    static float ecart;
+    /** Dernière brume du terrain : début, fin et distance de vue, en blocs (épaisseur de la brume du ciel). */
+    static float debut = 60f, fin = 96f, vue = 96f;
 
     private Brouillard() {}
 
@@ -69,7 +79,50 @@ public final class Brouillard {
         }
         if (terrain) {
             BorderFog.appliquer(e);
+            debut = e.getNearPlaneDistance();
+            fin = e.getFarPlaneDistance();
+            vue = Math.max(32f, e.getRenderer().getRenderDistance());
         }
+    }
+
+    /** Avant tous les autres : la couleur de départ devient celle du bas du ciel en dégradé (la nuit : inchangée). */
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void couleurDuCiel(ViewportEvent.ComputeFogColor e) {
+        voulueOk = false;
+        ecart = 0f;
+        if (!Ambiance.actif || !Ciel.degradeActif() || fr.heralisz.utils.cine.Cinematique.actif()
+                || !libre(e.getCamera(), e.getCamera().getFluidInCamera())) {
+            return;
+        }
+        VOULUE[0] = e.getRed();
+        VOULUE[1] = e.getGreen();
+        VOULUE[2] = e.getBlue();
+        if (!externe) {
+            Ambiance.teinte(VOULUE);                                     // la couleur d'avant (reste celle de la nuit)
+        }
+        if (!Ciel.palette(e.getCamera(), (float) e.getPartialTick())) {
+            return;
+        }
+        org.joml.Vector3f regard = e.getCamera().getLookVector();
+        PaletteCiel.basVers(regard.x(), regard.z(), C);
+        for (int k = 0; k < 3; k++) {
+            VOULUE[k] = Mth.lerp(Ambiance.nuit, C[k], VOULUE[k]);
+            C[k] = VOULUE[k];
+        }
+        if (!externe) {
+            Ambiance.sansTeinte(C);                                      // la teinte d'ambiance repasse en dernier (couleur)
+        }
+        e.setRed(C[0]);
+        e.setGreen(C[1]);
+        e.setBlue(C[2]);
+        voulueOk = true;
+    }
+
+    /** À la fin : de combien les autres (zones, fumée, désert) ont changé la couleur. */
+    private static void mesurerEcart(ViewportEvent.ComputeFogColor e) {
+        if (!voulueOk) return;
+        float d = Math.max(Math.abs(e.getRed() - VOULUE[0]), Math.max(Math.abs(e.getGreen() - VOULUE[1]), Math.abs(e.getBlue() - VOULUE[2])));
+        ecart = Mth.clamp((d - 0.06f) / 0.20f, 0f, 1f) * (1f - Ambiance.brume);
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
@@ -78,7 +131,10 @@ public final class Brouillard {
             fr.heralisz.utils.cine.Cinematique.couleurBrume(e);
             return;
         }
-        if (externe || !Ambiance.actif || !libre(e.getCamera(), e.getCamera().getFluidInCamera())) return;
+        if (externe || !Ambiance.actif || !libre(e.getCamera(), e.getCamera().getFluidInCamera())) {
+            mesurerEcart(e);
+            return;
+        }
         C[0] = e.getRed();
         C[1] = e.getGreen();
         C[2] = e.getBlue();
@@ -94,6 +150,7 @@ public final class Brouillard {
         e.setRed(C[0]);
         e.setGreen(C[1]);
         e.setBlue(C[2]);
+        mesurerEcart(e);
     }
 
     /** Monde du spawn : aucun brouillard (18/10, demande du propriétaire), ni celui de Minecraft au bout de la vue, ni

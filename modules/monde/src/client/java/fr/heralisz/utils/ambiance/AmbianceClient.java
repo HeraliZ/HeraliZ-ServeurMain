@@ -49,6 +49,13 @@ public final class AmbianceClient {
             Ciel.shVoie = null;
             Ciel.shNuages = null;
         }
+        try {                                                        // à part : sans lui, le ciel d'avant reste
+            e.registerShader(new ShaderInstance(e.getResourceProvider(), new ResourceLocation(HeraliszUtils.MODID, "ciel_degrade"),
+                    DefaultVertexFormat.POSITION), s -> Ciel.shDegrade = s);
+        } catch (Exception ex) {
+            HeraliszUtils.LOG.error("Ciel en dégradé HeraliZ illisible : ciel d'une seule couleur", ex);
+            Ciel.shDegrade = null;
+        }
     }
 
     @SubscribeEvent

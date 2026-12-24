@@ -18,11 +18,14 @@ import org.joml.Vector3f;
  * lune sous un ciel couvert : nuit noire) — et un peu le jour (plus encore par temps couvert). La lumière des blocs
  * (torches, lanternes, lampadaires) ne change pas : elle ressort dans le noir. Calculé AVANT la luminosité du joueur et
  * sans le voile gris de vanilla, donc le réglage « Lumineux » ne suffit plus à faire disparaître la nuit ;</li>
+ * <li>couleur de la lumière ({@link Lumiere}, 24/12) : soleil chaud, ombre bleutée, matin et soir dorés, lampes chaudes, sans
+ * jamais assombrir et sans toucher à la force de la nuit ;</li>
  * <li>ciel : dessiné par {@link Ciel} (étoiles, voie lactée, halo de lune, étoiles filantes) ; en cas d'erreur, retour
  * au ciel vanilla.</li>
  * </ul>
  */
 public final class CielHeraliz extends DimensionSpecialEffects.OverworldEffects {
+    private static final float[] COULEUR = new float[3];
 
     @Override
     public boolean renderSky(ClientLevel level, int ticks, float partialTick, PoseStack poseStack, Camera camera,
@@ -87,6 +90,19 @@ public final class CielHeraliz extends DimensionSpecialEffects.OverworldEffects 
             r = Math.max(r, lueur);
             g = Math.max(g, lueur);
             bl = Math.max(bl, lueur * 1.05f);
+        }
+        if (Lumiere.ACTIF) {
+            if (pixelX == 0 && pixelY == 0) {                        // première case : réglages de toute la table
+                Lumiere.preparer(Mth.cos(level.getTimeOfDay(partialTicks) * Mth.TWO_PI), Ambiance.nuages, n,
+                        Minecraft.getInstance().options.gamma().get().floatValue());
+            }
+            COULEUR[0] = r;
+            COULEUR[1] = g;
+            COULEUR[2] = bl;
+            Lumiere.teinter(COULEUR, 0.2126f * br + 0.7152f * bg + 0.0722f * bb, 0.9278f * sr + 0.0722f * sb, pixelX, pixelY);
+            r = COULEUR[0];
+            g = COULEUR[1];
+            bl = COULEUR[2];
         }
         colors.set(r, g, bl);
     }

@@ -1,0 +1,32 @@
+{
+    "blend": {
+        "func": "add",
+        "srcrgb": "srcalpha",
+        "dstrgb": "1-srcalpha"
+    },
+    "vertex": "heralisz_utils:ciel_degrade",
+    "fragment": "heralisz_utils:ciel_degrade",
+    "attributes": [
+        "Position"
+    ],
+    "samplers": [
+        { "name": "Sampler0" }
+    ],
+    "uniforms": [
+        { "name": "ModelViewMat", "type": "matrix4x4", "count": 16, "values": [ 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0 ] },
+        { "name": "ProjMat", "type": "matrix4x4", "count": 16, "values": [ 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0 ] },
+        { "name": "FogColor", "type": "float", "count": 4, "values": [ 0.0, 0.0, 0.0, 0.0 ] },
+        { "name": "FogEnd", "type": "float", "count": 1, "values": [ 96.0 ] },
+        { "name": "Haut", "type": "float", "count": 3, "values": [ 0.2, 0.43, 0.83 ] },
+        { "name": "Milieu", "type": "float", "count": 3, "values": [ 0.45, 0.67, 0.93 ] },
+        { "name": "Bas", "type": "float", "count": 3, "values": [ 0.84, 0.88, 0.9 ] },
+        { "name": "BasSoleil", "type": "float", "count": 3, "values": [ 0.85, 0.88, 0.9 ] },
+        { "name": "Halo", "type": "float", "count": 3, "values": [ 1.0, 0.97, 0.9 ] },
+        { "name": "Soleil", "type": "float", "count": 4, "values": [ 0.0, 1.0, 0.0, 0.0 ] },
+        { "name": "Brume", "type": "float", "count": 4, "values": [ 0.225, 1.9, 0.0, 0.0 ] },
+        { "name": "Nuages", "type": "float", "count": 3, "values": [ 0.0, 0.0, 0.0 ] },
+        { "name": "NuageClair", "type": "float", "count": 3, "values": [ 1.0, 1.0, 1.0 ] },
+        { "name": "NuageOmbre", "type": "float", "count": 3, "values": [ 0.75, 0.8, 0.88 ] },
+        { "name": "Seuil", "type": "float", "count": 2, "values": [ 0.7, 0.92 ] }
+    ]
+}
