@@ -110,6 +110,19 @@ Rien de cette liste n'a encore été testé en jeu. Le numéro (§) renvoie à l
 51. Carré collé à un triangle : longer ses murs en poussant dedans, dans les deux sens, en courant et en sautant : on glisse sans
     s'accrocher ; accroupi, suivre le bord d'une fondation penchée sans tomber ni s'arrêter.
 
+### Nouveautés de la nuit du 24/12 (seulement une fois en ligne ; à deux, sur un vrai PC)
+52. Armes en main, se regarder l'un l'autre : marcher, courir, viser, tourner la tête, ranger l'arme. Corps normal, aucune secousse ;
+    les images par seconde doivent être meilleures qu'hier, surtout à plusieurs armés. En cas de souci : `/dessinarmes origine`.
+53. Skins Or, Diamant, Damascus, Phénix et un couteau : les tenir, les inspecter, tirer. Autocollants et StatTrack toujours en place.
+54. Tirer sur la pierre, le bois, la tôle, un mur penché d'une base : de petits trous propres, à plat sur le mur.
+55. Traverser une grande ville en courant : aucun conteneur ne change de forme sous les yeux (ils sont allégés au-delà de 40 blocs).
+56. Forêt, rivière, ville, à midi, au coucher du soleil, sous la pluie et la nuit : aucune image violette et noire, aucun scintillement.
+57. Son personnage : mêmes choix qu'avant ; se regarder dans l'inventaire, dans le créateur, et regarder les autres de près.
+58. Les quatre casques de vision nocturne, la nuit : chacun a sa vue ; tirer à côté éblouit un instant. En cas de souci : réglage
+    `vue_nocturne_par_casque` de `config/heraliz_armory-client.toml`.
+59. Lampes, lanternes, fûts, jarres, lits, gravats, grillages, garde-corps, caisse de largage : à leur place, bien éclairés, on passe et on
+    s'arrête aux mêmes endroits qu'avant.
+
 ## À prévoir à part
 
 - **Soir chargé** : « Lenteurs du serveur » (profil 60 s) avec de vrais joueurs ; départs groupés à la borne ;
