@@ -643,7 +643,8 @@ monde ; on change un programme et l'île est refabriquée par GitHub.
 - **Contrôles qui arrêtent la fabrication** : un lieu ou un bâtiment manquant ; `routes/controle_marches.py` (marches sur la chaussée, ponts fermés aux voitures) ;
   `jeu.py --apres-regions` écrit le reste dans `controle.txt` (rails enterrés, salle à carte ouverte, voitures bloquées), à lire à chaque fabrication.
 - **Photos et mesures dans le vrai jeu** : option `"carte": "carte-ile"` des scripts de `outils/capture/scripts/` ; `"carte_avant"` compare deux cartes sur la même
-  machine (`ci_deux_cartes.json`). Banc de 150 joueurs simulés sur l'île : champ « carte » de « Banc de charge ».
+  machine (`ci_deux_cartes.json`). Banc de 150 joueurs simulés sur l'île : champ « carte » de « Banc de charge ». Mesuré le 24/12 : 20 TPS, 26,2 ms par tick en moyenne (médiane 25,3 ; 99 % sous 48) avec la
+  carte éclairée d'avance, contre 34,4 sans (limite d'un tick : 50).
 - **Bascule sur le serveur** : `docs/NOUVELLE_CARTE.md` et `outils/carte_loot.py` (renommages seulement, essai à blanc par défaut, accord du propriétaire exigé).
 
 Ce que l'île a apporté aux mods :
