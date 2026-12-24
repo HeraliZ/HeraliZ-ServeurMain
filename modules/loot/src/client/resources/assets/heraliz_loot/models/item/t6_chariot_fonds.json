@@ -1,1 +1,3 @@
-{"parent": "heraliz_loot:block/hd/t6_chariot_fonds"}
+{
+ "parent": "heraliz_loot:block/conteneurs/t6_chariot_fonds"
+}

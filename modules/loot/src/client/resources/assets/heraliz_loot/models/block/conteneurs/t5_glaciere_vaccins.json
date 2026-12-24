@@ -1,0 +1,134 @@
+{
+ "loader": "forge:obj",
+ "model": "heraliz_loot:models/block/conteneurs/t5_glaciere_vaccins.obj",
+ "flip_v": false,
+ "automatic_culling": false,
+ "shade_quads": true,
+ "emissive_ambient": true,
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout_mipped",
+ "textures": {
+  "particle": "minecraft:block/iron_block"
+ },
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
+   ],
+   "translation": [
+    0.926,
+    0.179,
+    1.57
+   ],
+   "scale": [
+    0.801,
+    0.801,
+    0.801
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -0.084,
+    1.532,
+    0.975
+   ],
+   "scale": [
+    0.517,
+    0.517,
+    0.517
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0.169,
+    1.065,
+    -1.95
+   ],
+   "scale": [
+    1.033,
+    1.033,
+    1.033
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    0.874,
+    2.42,
+    0.871
+   ],
+   "scale": [
+    0.542,
+    0.542,
+    0.542
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    0.874,
+    2.42,
+    0.871
+   ],
+   "scale": [
+    0.542,
+    0.542,
+    0.542
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    1.065,
+    2.68,
+    0.957
+   ],
+   "scale": [
+    0.66,
+    0.66,
+    0.66
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    1.065,
+    2.68,
+    0.957
+   ],
+   "scale": [
+    0.66,
+    0.66,
+    0.66
+   ]
+  }
+ }
+}

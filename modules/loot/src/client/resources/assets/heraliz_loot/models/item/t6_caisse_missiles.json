@@ -1,1 +1,3 @@
-{"parent": "heraliz_loot:block/t6_caisse_missiles"}
+{
+ "parent": "heraliz_loot:block/conteneurs/t6_caisse_missiles"
+}

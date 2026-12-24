@@ -1,0 +1,134 @@
+{
+ "loader": "forge:obj",
+ "model": "heraliz_loot:models/block/conteneurs/t6_dewar_azote.obj",
+ "flip_v": false,
+ "automatic_culling": false,
+ "shade_quads": true,
+ "emissive_ambient": true,
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout_mipped",
+ "textures": {
+  "particle": "minecraft:block/iron_block"
+ },
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
+   ],
+   "translation": [
+    -0.759,
+    -0.198,
+    -0.709
+   ],
+   "scale": [
+    0.76,
+    0.76,
+    0.76
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0.115,
+    0.618,
+    -0.212
+   ],
+   "scale": [
+    0.402,
+    0.402,
+    0.402
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    -0.23,
+    -0.764,
+    0.425
+   ],
+   "scale": [
+    0.804,
+    0.804,
+    0.804
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    -0.569,
+    1.681,
+    -0.34
+   ],
+   "scale": [
+    0.465,
+    0.465,
+    0.465
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    -0.569,
+    1.681,
+    -0.34
+   ],
+   "scale": [
+    0.465,
+    0.465,
+    0.465
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -0.678,
+    1.474,
+    -0.319
+   ],
+   "scale": [
+    0.554,
+    0.554,
+    0.554
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -0.678,
+    1.474,
+    -0.319
+   ],
+   "scale": [
+    0.554,
+    0.554,
+    0.554
+   ]
+  }
+ }
+}

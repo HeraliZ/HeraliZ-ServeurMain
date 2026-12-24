@@ -1,16 +1,19 @@
 {
  "variants": {
-  "facing=north": {
-   "model": "heraliz_loot:block/hd/t6_cage_munitions"
-  },
-  "facing=east": {
-   "model": "heraliz_loot:block/hd/t6_cage_munitions"
-  },
   "facing=south": {
-   "model": "heraliz_loot:block/hd/t6_cage_munitions"
+   "model": "heraliz_loot:block/conteneurs/t6_cage_munitions"
   },
   "facing=west": {
-   "model": "heraliz_loot:block/hd/t6_cage_munitions"
+   "model": "heraliz_loot:block/conteneurs/t6_cage_munitions",
+   "y": 90
+  },
+  "facing=north": {
+   "model": "heraliz_loot:block/conteneurs/t6_cage_munitions",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "heraliz_loot:block/conteneurs/t6_cage_munitions",
+   "y": 270
   }
  }
 }

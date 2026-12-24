@@ -1,16 +1,19 @@
 {
  "variants": {
-  "facing=north": {
-   "model": "heraliz_loot:block/hd/t5_coffre_vehicule"
-  },
-  "facing=east": {
-   "model": "heraliz_loot:block/hd/t5_coffre_vehicule"
-  },
   "facing=south": {
-   "model": "heraliz_loot:block/hd/t5_coffre_vehicule"
+   "model": "heraliz_loot:block/conteneurs/t5_coffre_vehicule"
   },
   "facing=west": {
-   "model": "heraliz_loot:block/hd/t5_coffre_vehicule"
+   "model": "heraliz_loot:block/conteneurs/t5_coffre_vehicule",
+   "y": 90
+  },
+  "facing=north": {
+   "model": "heraliz_loot:block/conteneurs/t5_coffre_vehicule",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "heraliz_loot:block/conteneurs/t5_coffre_vehicule",
+   "y": 270
   }
  }
 }

@@ -1,1 +1,3 @@
-{"parent": "heraliz_loot:block/hd/t5_bloc_batteries"}
+{
+ "parent": "heraliz_loot:block/conteneurs/t5_bloc_batteries"
+}

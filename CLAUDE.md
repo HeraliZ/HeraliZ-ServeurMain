@@ -179,7 +179,5 @@ dans `saison/SaisonVue.bareme()` pour l'onglet Saison, annonces, loot, objet d'�
   quand un morceau de carte se construit, jamais à chaque image. Sans nouvelle version : `/arbres anciens` (un joueur), `[arbres]
   nouveaux = false` de `heralisz_utils-server.toml` (tout le monde). `RegleBranche.java` et `Touffes.java` ont leur jumeau dans
   `maquettes/visuel_24dec/outils/paysage/` (`regle_branches.py`, `touffes24.py`) : les changer ensemble.
-- Conteneurs de loot allégés : `modules/loot/src/client/resources/assets/heraliz_loot/lod/conteneurs_lod.txt` (de près) et
-  `conteneurs_loin.txt` (au-delà de 40 blocs, trois fois moins de faces : `client/DistanceConteneurs`) sont écrits par
-  `python modules/loot/outils/lod_props.py --installer`, jamais à la main ; à relancer après tout changement d'un modèle
-  de conteneur (`python outils/verifier.py loot` le signale ; sinon le jeu garde ce modèle moins allégé).
+- Conteneurs de loot (24/12) : les 246 sont des modèles de 10 à 134 faces (184 599 → 15 559 en tout), écrits par `modules/monde/outils/rue2/`
+  (`fabriquer_rue2.py`, un fichier `conteneurs_N.py` par lot), jamais à la main. Après un changement : `python modules/loot/outils/meubles_fouillables.py`.

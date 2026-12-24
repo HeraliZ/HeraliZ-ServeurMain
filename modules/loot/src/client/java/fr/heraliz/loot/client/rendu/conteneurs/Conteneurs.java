@@ -32,30 +32,7 @@ public final class Conteneurs {
     private static final Map<String, float[][]> COLLISIONS = new java.util.HashMap<>();
 
     /** Lots de nouveaux modèles (classes LotXxx de ce paquet, chargées si présentes : les outils compilent un lot seul). */
-    private static final String[] LOTS = {"T56", "T6c", "T5c"};
-
-    /**
-     * Déclare un nouveau conteneur.
-     *
-     * @param tiers   "t1" ... "t6"
-     * @param matiere "bois", "metal", "plastique", "tissu", "carton" (son et dureté du bloc)
-     * @param fr      nom affiché en français (sans le préfixe [T1], ajouté seul)
-     */
-    public static void ajouter(String nom, String tiers, String matiere, String fr, String en, Consumer<MeshBuilder> f) {
-        if (OPAQUES.containsKey(nom)) throw new IllegalStateException("conteneur en double : " + nom);
-        OPAQUES.put(nom, f);
-        FICHES.put(nom, new Fiche(nom, tiers, matiere, fr, en));
-    }
-
-    /** Parties en verre (passe translucide) d'un conteneur. */
-    public static void verre(String nom, Consumer<MeshBuilder> f) {
-        VERRES.put(nom, f);
-    }
-
-    /** Boîtes de collision à la main (px, repère du modèle) quand la boîte englobante ne convient pas. */
-    public static void collision(String nom, float[]... boites) {
-        COLLISIONS.put(nom, boites);
-    }
+    private static final String[] LOTS = {};
 
     /** Usure cuite dans les sommets (terre au pied, crasse) : 1 par défaut (0,6 pour le T6, entretenu), 0 = aucune. */
     public static void usure(String nom, float force) {
@@ -71,14 +48,6 @@ public final class Conteneurs {
     }
 
     static {
-        OPAQUES.put("t5_caisse_armes_onu", ConteneursT5T6::caisseArmesOnu);
-        OPAQUES.put("t6_coffre_code", ConteneursT5T6::coffreCode);
-        OPAQUES.put("t6_mallette_ouverte", ConteneursT5T6::malletteOuverte);
-        OPAQUES.put("t6_caisse_missiles", ConteneursT5T6::caisseMissiles);
-        VERRES.put("t6_caisse_missiles", ConteneursT5T6::caisseMissilesVerre);
-        OPAQUES.put("t6_vitrine_arme", ConteneursT5T6::vitrineArme);
-        VERRES.put("t6_vitrine_arme", ConteneursT5T6::vitrineArmeVerre);
-        OPAQUES.put("t6_conteneur_securise", ConteneursT5T6::conteneurSecurise);
     }
 
     static {

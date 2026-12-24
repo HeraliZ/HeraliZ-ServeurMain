@@ -1,16 +1,19 @@
 {
  "variants": {
-  "facing=north": {
-   "model": "heraliz_loot:block/hd/t6_caisse_scellee"
-  },
-  "facing=east": {
-   "model": "heraliz_loot:block/hd/t6_caisse_scellee"
-  },
   "facing=south": {
-   "model": "heraliz_loot:block/hd/t6_caisse_scellee"
+   "model": "heraliz_loot:block/conteneurs/t6_caisse_scellee"
   },
   "facing=west": {
-   "model": "heraliz_loot:block/hd/t6_caisse_scellee"
+   "model": "heraliz_loot:block/conteneurs/t6_caisse_scellee",
+   "y": 90
+  },
+  "facing=north": {
+   "model": "heraliz_loot:block/conteneurs/t6_caisse_scellee",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "heraliz_loot:block/conteneurs/t6_caisse_scellee",
+   "y": 270
   }
  }
 }

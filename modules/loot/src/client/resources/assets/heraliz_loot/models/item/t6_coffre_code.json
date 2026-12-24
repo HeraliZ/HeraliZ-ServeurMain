@@ -1,1 +1,3 @@
-{"parent": "heraliz_loot:block/t6_coffre_code"}
+{
+ "parent": "heraliz_loot:block/conteneurs/t6_coffre_code"
+}

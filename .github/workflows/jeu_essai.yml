@@ -9,6 +9,8 @@
 # ou un des scripts de ci_liste.json : alors tous ceux de la liste, en parallèle, chacun sur sa machine (24/12 : les autres
 # scripts ci_*.json, joués à la main, ne relancent plus tout).
 name: Vrai jeu automatique
+# le script joué se lit dans la liste des parties (24/12 : une partie du film avait été prise pour des photos)
+run-name: "${{ inputs.montage && 'Montage du film' || inputs.script && format('Vrai jeu : {0}', inputs.script) || 'Vrai jeu automatique' }}"
 
 on:
   workflow_dispatch:

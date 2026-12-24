@@ -1,16 +1,19 @@
 {
  "variants": {
-  "facing=north": {
-   "model": "heraliz_loot:block/hd/t6_brouilleur"
-  },
-  "facing=east": {
-   "model": "heraliz_loot:block/hd/t6_brouilleur"
-  },
   "facing=south": {
-   "model": "heraliz_loot:block/hd/t6_brouilleur"
+   "model": "heraliz_loot:block/conteneurs/t6_brouilleur"
   },
   "facing=west": {
-   "model": "heraliz_loot:block/hd/t6_brouilleur"
+   "model": "heraliz_loot:block/conteneurs/t6_brouilleur",
+   "y": 90
+  },
+  "facing=north": {
+   "model": "heraliz_loot:block/conteneurs/t6_brouilleur",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "heraliz_loot:block/conteneurs/t6_brouilleur",
+   "y": 270
   }
  }
 }

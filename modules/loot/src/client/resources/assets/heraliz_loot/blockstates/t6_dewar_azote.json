@@ -1,16 +1,19 @@
 {
  "variants": {
-  "facing=north": {
-   "model": "heraliz_loot:block/hd/t6_dewar_azote"
-  },
-  "facing=east": {
-   "model": "heraliz_loot:block/hd/t6_dewar_azote"
-  },
   "facing=south": {
-   "model": "heraliz_loot:block/hd/t6_dewar_azote"
+   "model": "heraliz_loot:block/conteneurs/t6_dewar_azote"
   },
   "facing=west": {
-   "model": "heraliz_loot:block/hd/t6_dewar_azote"
+   "model": "heraliz_loot:block/conteneurs/t6_dewar_azote",
+   "y": 90
+  },
+  "facing=north": {
+   "model": "heraliz_loot:block/conteneurs/t6_dewar_azote",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "heraliz_loot:block/conteneurs/t6_dewar_azote",
+   "y": 270
   }
  }
 }

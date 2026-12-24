@@ -1,16 +1,19 @@
 {
  "variants": {
-  "facing=north": {
-   "model": "heraliz_loot:block/hd/t6_caisse_labo"
-  },
-  "facing=east": {
-   "model": "heraliz_loot:block/hd/t6_caisse_labo"
-  },
   "facing=south": {
-   "model": "heraliz_loot:block/hd/t6_caisse_labo"
+   "model": "heraliz_loot:block/conteneurs/t6_caisse_labo"
   },
   "facing=west": {
-   "model": "heraliz_loot:block/hd/t6_caisse_labo"
+   "model": "heraliz_loot:block/conteneurs/t6_caisse_labo",
+   "y": 90
+  },
+  "facing=north": {
+   "model": "heraliz_loot:block/conteneurs/t6_caisse_labo",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "heraliz_loot:block/conteneurs/t6_caisse_labo",
+   "y": 270
   }
  }
 }

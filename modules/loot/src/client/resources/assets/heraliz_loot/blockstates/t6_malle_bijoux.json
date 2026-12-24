@@ -1,16 +1,19 @@
 {
  "variants": {
-  "facing=north": {
-   "model": "heraliz_loot:block/hd/t6_malle_bijoux"
-  },
-  "facing=east": {
-   "model": "heraliz_loot:block/hd/t6_malle_bijoux"
-  },
   "facing=south": {
-   "model": "heraliz_loot:block/hd/t6_malle_bijoux"
+   "model": "heraliz_loot:block/conteneurs/t6_malle_bijoux"
   },
   "facing=west": {
-   "model": "heraliz_loot:block/hd/t6_malle_bijoux"
+   "model": "heraliz_loot:block/conteneurs/t6_malle_bijoux",
+   "y": 90
+  },
+  "facing=north": {
+   "model": "heraliz_loot:block/conteneurs/t6_malle_bijoux",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "heraliz_loot:block/conteneurs/t6_malle_bijoux",
+   "y": 270
   }
  }
 }

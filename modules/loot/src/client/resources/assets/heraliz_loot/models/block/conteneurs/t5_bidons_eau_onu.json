@@ -1,0 +1,134 @@
+{
+ "loader": "forge:obj",
+ "model": "heraliz_loot:models/block/conteneurs/t5_bidons_eau_onu.obj",
+ "flip_v": false,
+ "automatic_culling": false,
+ "shade_quads": true,
+ "emissive_ambient": true,
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout_mipped",
+ "textures": {
+  "particle": "minecraft:block/iron_block"
+ },
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
+   ],
+   "translation": [
+    0.281,
+    0.714,
+    -0.128
+   ],
+   "scale": [
+    0.793,
+    0.793,
+    0.793
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0.023,
+    1.092,
+    -0.13
+   ],
+   "scale": [
+    0.462,
+    0.462,
+    0.462
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    -0.046,
+    0.185,
+    0.26
+   ],
+   "scale": [
+    0.923,
+    0.923,
+    0.923
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    0.188,
+    2.307,
+    -0.089
+   ],
+   "scale": [
+    0.454,
+    0.454,
+    0.454
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    0.188,
+    2.307,
+    -0.089
+   ],
+   "scale": [
+    0.454,
+    0.454,
+    0.454
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.211,
+    2.102,
+    -0.12
+   ],
+   "scale": [
+    0.511,
+    0.511,
+    0.511
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.211,
+    2.102,
+    -0.12
+   ],
+   "scale": [
+    0.511,
+    0.511,
+    0.511
+   ]
+  }
+ }
+}

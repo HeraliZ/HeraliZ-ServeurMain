@@ -1,16 +1,19 @@
 {
  "variants": {
-  "facing=north": {
-   "model": "heraliz_loot:block/hd/t6_fut_biologique"
-  },
-  "facing=east": {
-   "model": "heraliz_loot:block/hd/t6_fut_biologique"
-  },
   "facing=south": {
-   "model": "heraliz_loot:block/hd/t6_fut_biologique"
+   "model": "heraliz_loot:block/conteneurs/t6_fut_biologique"
   },
   "facing=west": {
-   "model": "heraliz_loot:block/hd/t6_fut_biologique"
+   "model": "heraliz_loot:block/conteneurs/t6_fut_biologique",
+   "y": 90
+  },
+  "facing=north": {
+   "model": "heraliz_loot:block/conteneurs/t6_fut_biologique",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "heraliz_loot:block/conteneurs/t6_fut_biologique",
+   "y": 270
   }
  }
 }

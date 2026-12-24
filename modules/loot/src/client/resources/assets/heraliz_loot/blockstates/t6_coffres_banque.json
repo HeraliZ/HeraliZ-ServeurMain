@@ -1,16 +1,19 @@
 {
  "variants": {
-  "facing=north": {
-   "model": "heraliz_loot:block/hd/t6_coffres_banque"
-  },
-  "facing=east": {
-   "model": "heraliz_loot:block/hd/t6_coffres_banque"
-  },
   "facing=south": {
-   "model": "heraliz_loot:block/hd/t6_coffres_banque"
+   "model": "heraliz_loot:block/conteneurs/t6_coffres_banque"
   },
   "facing=west": {
-   "model": "heraliz_loot:block/hd/t6_coffres_banque"
+   "model": "heraliz_loot:block/conteneurs/t6_coffres_banque",
+   "y": 90
+  },
+  "facing=north": {
+   "model": "heraliz_loot:block/conteneurs/t6_coffres_banque",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "heraliz_loot:block/conteneurs/t6_coffres_banque",
+   "y": 270
   }
  }
 }

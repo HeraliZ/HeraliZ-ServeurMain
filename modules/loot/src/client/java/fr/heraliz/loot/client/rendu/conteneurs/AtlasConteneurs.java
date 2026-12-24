@@ -14,15 +14,15 @@ public final class AtlasConteneurs {
 
     /** Index = page. Ne jamais réordonner : les matériaux codent leur page en dur. */
     public static final String[] NOMS = {
-            "loot_hd",        // 0 militaire T4-T6 (AtlasLoot)
-            "loot_hd_civil",  // 1 civil T2-T3 (AtlasCivil)
-            "loot_hd_usure",  // 2 usure commune : coulures, taches, scotch, matières vieillies (AtlasUsure)
+            "loot_hd",        // 0 retirée (conteneurs refaits en modèles ordinaires) : la place reste, les numéros sont écrits dans les matières
+            "loot_hd_civil",  // 1 retirée (conteneurs refaits en modèles ordinaires) : la place reste, les numéros sont écrits dans les matières
+            "loot_hd_usure",  // 2 retirée (conteneurs refaits en modèles ordinaires) : la place reste, les numéros sont écrits dans les matières
             "loot_hd_t1a",    // 3 retirée (conteneurs refaits en modèles ordinaires) : la place reste, les numéros sont écrits dans les matières
             "loot_hd_t1b",    // 4 retirée (conteneurs refaits en modèles ordinaires) : la place reste, les numéros sont écrits dans les matières
             "loot_hd_t2b",    // 5 retirée (conteneurs refaits en modèles ordinaires) : la place reste, les numéros sont écrits dans les matières
-            "loot_hd_t3b",    // 6 lot T3b
-            "loot_hd_t4b",    // 7 lot T4b
-            "loot_hd_t56",    // 8 lot T56
+            "loot_hd_t3b",    // 6 retirée (conteneurs refaits en modèles ordinaires) : la place reste, les numéros sont écrits dans les matières
+            "loot_hd_t4b",    // 7 retirée (conteneurs refaits en modèles ordinaires) : la place reste, les numéros sont écrits dans les matières
+            "loot_hd_t56",    // 8 retirée (conteneurs refaits en modèles ordinaires) : la place reste, les numéros sont écrits dans les matières
     };
 
     public static final int MILITAIRE = 0, CIVIL = 1, USURE = 2, T1A = 3, T1B = 4, T2B = 5, T3B = 6, T4B = 7, T56 = 8;

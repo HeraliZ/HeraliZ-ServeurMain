@@ -1,1 +1,3 @@
-{"parent": "heraliz_loot:block/hd/t5_projecteur_campagne"}
+{
+ "parent": "heraliz_loot:block/conteneurs/t5_projecteur_campagne"
+}

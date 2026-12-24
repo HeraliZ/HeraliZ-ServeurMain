@@ -1,16 +1,19 @@
 {
  "variants": {
-  "facing=north": {
-   "model": "heraliz_loot:block/hd/t5_caisse_pieces_blinde"
-  },
-  "facing=east": {
-   "model": "heraliz_loot:block/hd/t5_caisse_pieces_blinde"
-  },
   "facing=south": {
-   "model": "heraliz_loot:block/hd/t5_caisse_pieces_blinde"
+   "model": "heraliz_loot:block/conteneurs/t5_caisse_pieces_blinde"
   },
   "facing=west": {
-   "model": "heraliz_loot:block/hd/t5_caisse_pieces_blinde"
+   "model": "heraliz_loot:block/conteneurs/t5_caisse_pieces_blinde",
+   "y": 90
+  },
+  "facing=north": {
+   "model": "heraliz_loot:block/conteneurs/t5_caisse_pieces_blinde",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "heraliz_loot:block/conteneurs/t5_caisse_pieces_blinde",
+   "y": 270
   }
  }
 }
