@@ -149,5 +149,6 @@
   "heralisz_bunker.salle.voir.portes": "Linked doors: %s",
   "heralisz_bunker.salle.voir.etat": "Status: %s",
   "heralisz_bunker.salle.rechargee": "Room %1$s: %2$s container(s) refilled",
-  "heralisz_bunker.salle.retiree": "Room %s removed: its containers go back to the usual loot rotation"
+  "heralisz_bunker.salle.retiree": "Room %s removed: its containers go back to the usual loot rotation",
+  "heralisz_bunker.bunker.porte.absente": "No door at %s"
 }

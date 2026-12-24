@@ -38,13 +38,17 @@ import java.util.Map;
  * <li>/salle selection [effacer] — taille de la sélection, ou l'oublier ;</li>
  * <li>/salle creer &lt;nom&gt; [verte|bleue|rouge] — salle = la sélection ; portes à carte trouvées à 3 blocs autour liées,
  * couleur prise d'elles si elle n'est pas donnée ; loot de la salle rempli ;</li>
+ * <li>/salle creer &lt;nom&gt; verte|bleue|rouge &lt;x y z&gt; &lt;x y z&gt; (24/12) — la même chose, boîte donnée par deux coins : sans
+ * joueur, donc aussi depuis la console et les lots de commandes ({@code execute in <monde> run salle creer …}) ; les tronçons
+ * de la salle sont chargés le temps de la commande ;</li>
  * <li>/salle redefinir &lt;nom&gt; — nouvelle boîte = la sélection ;</li>
  * <li>/salle lier|delier &lt;nom&gt; — lie (ou délie) la porte à carte visée (ou celle de son lecteur) ;</li>
  * <li>/salle liste, /salle voir [nom] — état des salles (voir : contour montré 30 s) ;</li>
  * <li>/salle recharger &lt;nom&gt; — loot remis tout de suite ; /salle retirer &lt;nom&gt;.</li>
  * <li>/salle bunker [ajouter [nom] | retirer] — porte visée (ou celle du lecteur visé) : son état de porte de bunker, en
  * faire une (ouverte seulement par un lecteur de carte posé à côté, 20 min, annoncée à tout le serveur : 17/11) ou la
- * rendre ordinaire.</li></ul>
+ * rendre ordinaire ; /salle bunker porte &lt;x y z&gt; [nom] (24/12) : en faire une par la place d'une de ses pièces, sans
+ * joueur (console, lots de commandes).</li></ul>
  * Réponses en message direct à celui qui tape la commande.
  */
 final class CommandesSalle {
@@ -66,9 +70,9 @@ final class CommandesSalle {
             })))
          .then(Commands.literal("creer").then(Commands.argument("nom", StringArgumentType.word())
             .executes(c -> creer(c, null))
-            .then(Commands.literal("verte").executes(c -> creer(c, AccessLevel.GREEN)))
-            .then(Commands.literal("bleue").executes(c -> creer(c, AccessLevel.BLUE)))
-            .then(Commands.literal("rouge").executes(c -> creer(c, AccessLevel.RED)))))
+            .then(couleurSalle("verte", AccessLevel.GREEN))
+            .then(couleurSalle("bleue", AccessLevel.BLUE))
+            .then(couleurSalle("rouge", AccessLevel.RED))))
          .then(Commands.literal("redefinir").then(nom().executes(CommandesSalle::redefinir)))
          .then(Commands.literal("lier").then(nom().executes(c -> lier(c, true))))
          .then(Commands.literal("delier").then(nom().executes(c -> lier(c, false))))
@@ -81,11 +85,23 @@ final class CommandesSalle {
             .then(Commands.literal("ajouter").executes(c -> bunkerAjouter(c.getSource(), ""))
                .then(Commands.argument("nom", StringArgumentType.greedyString())
                   .executes(c -> bunkerAjouter(c.getSource(), StringArgumentType.getString(c, "nom")))))
+            .then(Commands.literal("porte").then(Commands.argument("pos", BlockPosArgument.blockPos())
+               .executes(c -> bunkerPorte(c, ""))
+               .then(Commands.argument("nom", StringArgumentType.greedyString())
+                  .executes(c -> bunkerPorte(c, StringArgumentType.getString(c, "nom"))))))
             .then(Commands.literal("retirer").executes(c -> bunkerRetirer(c.getSource())))));
    }
 
    private static RequiredArgumentBuilder<CommandSourceStack, String> nom() {
       return Commands.argument("nom", StringArgumentType.word()).suggests(SALLES);
+   }
+
+   /** /salle creer &lt;nom&gt; &lt;couleur&gt; : la sélection du joueur, ou deux coins écrits (console, lots de commandes). */
+   private static LiteralArgumentBuilder<CommandSourceStack> couleurSalle(String mot, AccessLevel niveau) {
+      return Commands.literal(mot).executes(c -> creer(c, niveau))
+         .then(Commands.argument("coin1", BlockPosArgument.blockPos()).then(Commands.argument("coin2", BlockPosArgument.blockPos())
+            .executes(c -> creer(c, niveau, new Selections.Sel(c.getSource().getLevel().dimension(),
+               BlockPosArgument.getBlockPos(c, "coin1"), BlockPosArgument.getBlockPos(c, "coin2"))))));
    }
 
    private static LiteralArgumentBuilder<CommandSourceStack> coin(String mot, int n) {
@@ -175,6 +191,12 @@ final class CommandesSalle {
             "Sélection incomplète : pose les deux coins (baguette, ou /salle coin1 et /salle coin2)"));
          return null;
       }
+      return bonneTaille(s, sel);
+   }
+
+   /** La boîte, si elle n'est pas trop grande ; null après un message d'échec. */
+   @Nullable
+   private static Selections.Sel bonneTaille(CommandSourceStack s, Selections.Sel sel) {
       BlockPos a = sel.min(), b = sel.max();
       if (b.getX() - a.getX() + 1 > SallesMonde.MAX_LARGEUR || b.getZ() - a.getZ() + 1 > SallesMonde.MAX_LARGEUR
          || b.getY() - a.getY() + 1 > SallesMonde.MAX_HAUTEUR) {
@@ -196,22 +218,29 @@ final class CommandesSalle {
 
    // ------------------------------------------------------------------------------------------ créer, redessiner
    private static int creer(CommandContext<CommandSourceStack> c, @Nullable AccessLevel couleur) throws CommandSyntaxException {
+      return creer(c, couleur, null);
+   }
+
+   /** {@code boite} : deux coins écrits dans la commande (aucun joueur nécessaire) ; null : la sélection du joueur. */
+   private static int creer(CommandContext<CommandSourceStack> c, @Nullable AccessLevel couleur, @Nullable Selections.Sel boite)
+         throws CommandSyntaxException {
       CommandSourceStack s = c.getSource();
-      ServerPlayer p = s.getPlayerOrException();
-      ServerLevel l = p.serverLevel();
+      ServerPlayer p = boite == null ? s.getPlayerOrException() : s.getPlayer();
+      ServerLevel l = s.getLevel();
       String nom = StringArgumentType.getString(c, "nom");
       SallesMonde m = SallesMonde.get(l);
       if (m.salle(nom) != null) {
          echec(s, Component.translatableWithFallback("heralisz_bunker.salle.existe", "La salle %s existe déjà (/salle redefinir pour changer sa boîte)", nom));
          return 0;
       }
-      Selections.Sel sel = selectionValide(s, p);
+      Selections.Sel sel = boite == null ? selectionValide(s, p) : bonneTaille(s, boite);
       if (sel == null) return 0;
       String autre = chevauche(m, sel.min(), sel.max(), null);
       if (autre != null) {
          echec(s, Component.translatableWithFallback("heralisz_bunker.salle.chevauche", "La sélection touche la salle %s", autre));
          return 0;
       }
+      if (boite != null) charger(l, sel.min(), sel.max());
       Map<BlockPos, AccessLevel> portes = SallesServeur.portesAutour(l, sel.min(), sel.max(), 3);
       AccessLevel niveau = couleur;
       if (niveau == null) {
@@ -241,8 +270,18 @@ final class CommandesSalle {
             .withStyle(ChatFormatting.GOLD));
       }
       loot(s, l, x);
-      Selections.envoyer(p);
+      if (p != null) Selections.envoyer(p);
       return 1;
+   }
+
+   /**
+    * Commande sans joueur sur place (24/12) : les tronçons de la boîte (et de ses portes, 3 blocs autour) sont lus maintenant,
+    * sinon aucune porte ni aucun conteneur ne serait trouvé. 100 tronçons au plus ({@link SallesMonde#MAX_LARGEUR}), une fois.
+    */
+   private static void charger(ServerLevel l, BlockPos a, BlockPos b) {
+      for (int cx = (a.getX() - 3) >> 4; cx <= (b.getX() + 3) >> 4; cx++) {
+         for (int cz = (a.getZ() - 3) >> 4; cz <= (b.getZ() + 3) >> 4; cz++) l.getChunk(cx, cz);
+      }
    }
 
    /** Déclare la salle à HeraliZ Loot et la remplit ; dit combien de conteneurs y sont. */
@@ -360,7 +399,22 @@ final class CommandesSalle {
    }
 
    private static int bunkerAjouter(CommandSourceStack s, String nom) throws CommandSyntaxException {
-      DoorBlockEntity d = SallesServeur.porteQuelconqueVisee(s.getPlayerOrException());
+      return bunkerAjouter(s, SallesServeur.porteQuelconqueVisee(s.getPlayerOrException()), nom);
+   }
+
+   /** /salle bunker porte &lt;x y z&gt; [nom] : la porte dont ce bloc est une pièce (24/12, console et lots de commandes). */
+   private static int bunkerPorte(CommandContext<CommandSourceStack> c, String nom) {
+      CommandSourceStack s = c.getSource();
+      BlockPos pos = BlockPosArgument.getBlockPos(c, "pos");
+      ServerLevel l = s.getLevel();
+      charger(l, pos, pos);
+      BlockPos maitre = SallesServeur.controleur(l, pos);
+      if (maitre != null && l.getBlockEntity(maitre) instanceof DoorBlockEntity d) return bunkerAjouter(s, d, nom);
+      echec(s, Component.translatableWithFallback("heralisz_bunker.bunker.porte.absente", "Aucune porte en %s", Selections.coords(pos)));
+      return 0;
+   }
+
+   private static int bunkerAjouter(CommandSourceStack s, @Nullable DoorBlockEntity d, String nom) {
       if (d == null) {
          echec(s, aucunePorte());
          return 0;

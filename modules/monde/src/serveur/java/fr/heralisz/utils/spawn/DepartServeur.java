@@ -950,39 +950,44 @@ public final class DepartServeur {
         return 1;
     }
 
-    private static int ajouterPoint(CommandSourceStack src, String nom) throws CommandSyntaxException {
-        ServerPlayer sp = src.getPlayerOrException();
+    /**
+     * Point d'arrivée là où est la commande : le joueur qui la tape, ou, depuis la console et les lots de commandes (24/12),
+     * {@code execute in <monde> positioned <x y z> rotated <lacet> 0 run depart point ajouter <nom>}.
+     */
+    private static int ajouterPoint(CommandSourceStack src, String nom) {
         ServerLevel c = carteOuErreur(src);
         if (c == null) {
             return 0;
         }
-        if (sp.serverLevel() != c) {
+        if (src.getLevel() != c) {
             src.sendFailure(t("pas_sur_carte", "Place-toi sur la carte (%s) pour poser un point d'arrivée.", c.dimension().location().toString()));
             return 0;
         }
         PointsDepart pd = PointsDepart.get(c);
-        pd.points.put(nom, new PointsDepart.Point(sp.getX(), sp.getY(), sp.getZ(), sp.getYRot()));
+        Vec3 ici = src.getPosition();
+        pd.points.put(nom, new PointsDepart.Point(ici.x, ici.y, ici.z, src.getRotation().y));
         pd.setDirty();
-        src.sendSuccess(() -> t("point_pose", "Point d'arrivée « %s » posé en %s (%s points, %s zones).", nom, pos(sp.getX(), sp.getY(), sp.getZ()),
+        src.sendSuccess(() -> t("point_pose", "Point d'arrivée « %s » posé en %s (%s points, %s zones).", nom, pos(ici.x, ici.y, ici.z),
                 String.valueOf(pd.points.size()), String.valueOf(pd.zones.size())), true);
         return 1;
     }
 
-    private static int ajouterZone(CommandSourceStack src, String nom, int rayon) throws CommandSyntaxException {
-        ServerPlayer sp = src.getPlayerOrException();
+    /** Zone d'arrivée centrée là où est la commande (joueur, ou {@code execute positioned} depuis la console, comme un point). */
+    private static int ajouterZone(CommandSourceStack src, String nom, int rayon) {
         ServerLevel c = carteOuErreur(src);
         if (c == null) {
             return 0;
         }
-        if (sp.serverLevel() != c) {
+        if (src.getLevel() != c) {
             src.sendFailure(t("pas_sur_carte", "Place-toi sur la carte (%s) pour poser un point d'arrivée.", c.dimension().location().toString()));
             return 0;
         }
         PointsDepart pd = PointsDepart.get(c);
-        pd.zones.put(nom, new PointsDepart.Zone(sp.getBlockX(), sp.getBlockZ(), rayon));
+        Vec3 ici = src.getPosition();
+        pd.zones.put(nom, new PointsDepart.Zone(Mth.floor(ici.x), Mth.floor(ici.z), rayon));
         pd.setDirty();
         src.sendSuccess(() -> t("zone_posee", "Zone d'arrivée « %s » posée : %s blocs autour de %s (%s points, %s zones).", nom, String.valueOf(rayon),
-                pos(sp.getX(), sp.getY(), sp.getZ()), String.valueOf(pd.points.size()), String.valueOf(pd.zones.size())), true);
+                pos(ici.x, ici.y, ici.z), String.valueOf(pd.points.size()), String.valueOf(pd.zones.size())), true);
         return 1;
     }
 
