@@ -10,9 +10,11 @@ import fr.heraliz.noyau.client.kit.Formes;
 import fr.heraliz.noyau.client.kit.Pictogrammes;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.lang.reflect.Field;
+import java.util.List;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.DeathScreen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraftforge.client.event.ScreenEvent;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.util.ObfuscationReflectionHelper;
@@ -178,7 +180,15 @@ public final class EcranMort extends EcranGroupe {
         Textes.ecrire(g, Textes.TITRE, Component.translatable("crac.mort.titre").getString(), x, this.y0 + 18, a(BLANC, 255), Textes.GAUCHE);
         String quoi = this.cause.getString();
         if (!quoi.isEmpty()) {
-            Textes.ecrire(g, Textes.TEXTE_9, Textes.couper(Textes.TEXTE_9, quoi, place), x, this.y0 + 34, a(TEXTE, 255), Textes.GAUCHE);
+            if (Textes.largeur(Textes.TEXTE_9, quoi) <= place) {
+                Textes.ecrire(g, Textes.TEXTE_9, quoi, x, this.y0 + 34, a(TEXTE, 255), Textes.GAUCHE);
+            } else {
+                // 24/12 : le nom du tueur est à la fin du message : trop long, il passe sur deux lignes au lieu d'être coupé
+                List<FormattedCharSequence> l = Textes.lignes(Textes.TEXTE_9, quoi, place);
+                for (int i = 0; i < Math.min(2, l.size()); i++) {
+                    Textes.ligne(g, Textes.TEXTE_9, l.get(i), x, this.y0 + 29 + 9 * i, a(TEXTE, 255), Textes.GAUCHE);
+                }
+            }
         }
         Textes.caps(g, Textes.GRAS_6, Component.translatable("crac.mort.ou").getString(), 0.8F, x, this.y0 + 55, a(ATTENUE, 255), Textes.GAUCHE);
         g.flush();

@@ -8,6 +8,7 @@
     "BarreActionMixin",
     "CaseAcces",
     "CaseVideMixin",
+    "ClicGrosBlocMixin",
     "CompteObjetMixin",
     "ContoursUtilesMixin",
     "CorpsVideMixin",
