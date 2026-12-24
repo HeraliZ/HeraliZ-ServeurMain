@@ -5,6 +5,7 @@
   "compatibilityLevel": "JAVA_17",
   "refmap": "heraliz_capture.refmap.json",
   "client": [
+    "BandeauMixin",
     "EnvoiMixin",
     "NomDessineMixin",
     "TempsMixin",

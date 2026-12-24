@@ -1,0 +1,385 @@
+package fr.heraliz.capture.client;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.ConnectScreen;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.multiplayer.ServerData;
+import net.minecraft.client.multiplayer.resolver.ServerAddress;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraftforge.registries.ForgeRegistries;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.function.Consumer;
+import java.util.regex.Pattern;
+
+/**
+ * Étapes d'un joueur qui vit sa partie (24/12, première heure sur la nouvelle île) : ce qu'il a sur lui et ce qu'un coffre contient, dits
+ * en toutes lettres dans le journal ; viser le bloc ou l'être le plus proche d'une sorte (le clic, lui, reste une vraie touche) ; se
+ * déconnecter et revenir ; et le relevé d'une zone avant et après (« aucune vitre cassée, aucun bloc d'eau entré »).
+ */
+final class Vie {
+    private Vie() {
+    }
+
+    // ------------------------------------------------------------------ ce que le joueur a, ce qu'un coffre contient
+
+    /** {@code {"etat": "nom"}} : vie, faim, armure, effets, combat, monde, et tout l'inventaire avec le nom affiché au joueur. */
+    static void etat(Minecraft mc, String nom, Consumer<String> journal) {
+        StringBuilder b = new StringBuilder();
+        for (MobEffectInstance e : mc.player.getActiveEffects()) {
+            b.append(b.length() > 0 ? ", " : "").append(e.getEffect().getDisplayName().getString()).append(' ').append(e.getAmplifier() + 1);
+        }
+        BlockPos p = mc.player.blockPosition();
+        journal.accept(String.format(Locale.ROOT, "etat %s : vie %.1f/%.1f, faim %d, armure %d, combat %d s, monde %s en %d %d %d, effets [%s]", nom,
+            mc.player.getHealth(), mc.player.getMaxHealth(), mc.player.getFoodData().getFoodLevel(), mc.player.getArmorValue(), combat(),
+            mc.level.dimension().location(), p.getX(), p.getY(), p.getZ(), b));
+        Inventory inv = mc.player.getInventory();
+        List<ItemStack> l = new ArrayList<>();
+        for (int i = 0; i < inv.getContainerSize(); i++) l.add(inv.getItem(i));
+        journal.accept("etat " + nom + " sur lui : " + objets(l));
+    }
+
+    private static long combat() {
+        try {
+            return (Long) Class.forName("fr.heraliz.noyau.api.EtatClient").getMethod("combatRestantMs").invoke(null) / 1000;
+        } catch (ReflectiveOperationException | LinkageError e) {
+            return -1;
+        }
+    }
+
+    /** Objets nommés comme dans l'infobulle, avec leur identifiant et leur nombre. */
+    private static String objets(List<ItemStack> l) {
+        Map<String, Integer> n = new TreeMap<>();
+        for (ItemStack s : l) {
+            if (s.isEmpty()) continue;
+            n.merge(s.getHoverName().getString() + " <" + ForgeRegistries.ITEMS.getKey(s.getItem()) + ">", s.getCount(), Integer::sum);
+        }
+        StringBuilder b = new StringBuilder();
+        for (Map.Entry<String, Integer> e : n.entrySet()) b.append(b.length() > 0 ? " ; " : "").append(e.getValue()).append(" x ").append(e.getKey());
+        return b.length() == 0 ? "rien" : b.toString();
+    }
+
+    /** {@code {"contenu": "nom"}} : écran ouvert, son titre, et ce que contient le coffre (pas l'inventaire du joueur). */
+    static void contenu(Minecraft mc, String nom, Consumer<String> journal) {
+        Screen s = mc.screen;
+        if (!(s instanceof AbstractContainerScreen<?> c)) {
+            journal.accept("contenu " + nom + " : pas de coffre ouvert (écran " + (s == null ? "aucun" : s.getClass().getName()) + ")");
+            return;
+        }
+        List<ItemStack> l = new ArrayList<>();
+        for (Slot k : c.getMenu().slots) if (k.container != mc.player.getInventory()) l.add(k.getItem());
+        journal.accept("contenu " + nom + " : « " + s.getTitle().getString() + " », " + l.size() + " cases : " + objets(l));
+    }
+
+    /**
+     * {@code {"prendre": 3}} : prend (majuscule et clic) les n premiers objets du coffre ouvert ; {@code "objet": "tacz:"} : seulement ceux-là ;
+     * {@code "poser": true} : l'inverse, du joueur vers le coffre.
+     */
+    static void prendre(Minecraft mc, JsonObject o, Consumer<String> journal) {
+        if (!(mc.screen instanceof AbstractContainerScreen<?> c)) {
+            journal.accept("prendre : pas de coffre ouvert");
+            return;
+        }
+        Pattern p = o.has("objet") ? Pattern.compile(o.get("objet").getAsString()) : null;
+        boolean poser = o.has("poser");
+        int reste = o.get("prendre").getAsInt();
+        List<ItemStack> pris = new ArrayList<>();
+        for (int i = 0; i < c.getMenu().slots.size() && reste > 0; i++) {
+            Slot k = c.getMenu().slots.get(i);
+            if ((k.container == mc.player.getInventory()) != poser || !k.hasItem() || !k.mayPickup(mc.player)) continue;
+            String id = ForgeRegistries.ITEMS.getKey(k.getItem().getItem()) + " " + k.getItem().getHoverName().getString();
+            if (p != null && !p.matcher(id).find()) continue;
+            pris.add(k.getItem().copy());
+            mc.gameMode.handleInventoryMouseClick(c.getMenu().containerId, k.index, 0, ClickType.QUICK_MOVE, mc.player);
+            reste--;
+        }
+        journal.accept((poser ? "posé : " : "pris : ") + objets(pris));
+    }
+
+    // ------------------------------------------------------------------ viser
+
+    /**
+     * {@code {"viser_bloc": "heraliz_loot:t2_.*", "rayon": 6}} : regarde le bloc le plus proche dont l'identifiant (et l'état, « id[a=b] »)
+     * correspond et que rien ne cache ; {@code "rang": 1} : le deuxième. Le journal dit lequel, ou qu'il n'y en a pas.
+     */
+    static void viserBloc(Minecraft mc, JsonObject o, Consumer<String> journal) {
+        Pattern p = Pattern.compile(o.get("viser_bloc").getAsString());
+        int r = o.has("rayon") ? o.get("rayon").getAsInt() : 5, rang = o.has("rang") ? o.get("rang").getAsInt() : 0;
+        Vec3 oeil = mc.player.getEyePosition();
+        BlockPos ici = BlockPos.containing(oeil);
+        TreeMap<Double, Object[]> trouves = new TreeMap<>();
+        int caches = 0;
+        for (BlockPos b : BlockPos.betweenClosed(ici.offset(-r, -r, -r), ici.offset(r, r, r))) {
+            BlockState s = mc.level.getBlockState(b);
+            if (s.isAir() || !p.matcher(nom(s)).find()) continue;
+            VoxelShape f = s.getShape(mc.level, b);
+            if (f.isEmpty()) continue;
+            Vec3 vu = null;
+            for (AABB a : f.toAabbs()) {
+                Vec3 v = a.getCenter().add(b.getX(), b.getY(), b.getZ());
+                BlockHitResult h = mc.level.clip(new ClipContext(oeil, v.add(v.subtract(oeil).normalize().scale(0.6)), ClipContext.Block.OUTLINE,
+                    ClipContext.Fluid.NONE, mc.player));
+                if (h.getType() == HitResult.Type.BLOCK && h.getBlockPos().equals(b)) {
+                    vu = v;
+                    break;
+                }
+            }
+            if (vu == null) caches++;
+            else trouves.put(vu.distanceTo(oeil) + trouves.size() * 1.0E-6, new Object[]{b.immutable(), vu, nom(s)});
+        }
+        if (trouves.size() <= rang) {
+            journal.accept("viser_bloc : rien (" + p + " à " + r + " blocs ; " + caches + " cachés)");
+            return;
+        }
+        Map.Entry<Double, Object[]> e = new ArrayList<>(trouves.entrySet()).get(rang);
+        regarder(mc, (Vec3) e.getValue()[1]);
+        journal.accept(String.format(Locale.ROOT, "viser_bloc : %s en %s à %.1f blocs (%d vus, %d cachés)", e.getValue()[2],
+            ((BlockPos) e.getValue()[0]).toShortString(), e.getKey(), trouves.size(), caches));
+    }
+
+    /** {@code {"viser_entite": "heraliz_quetes:pnj", "nom": "Mila", "rayon": 8}} : regarde l'être le plus proche de cette sorte. */
+    static void viserEntite(Minecraft mc, JsonObject o, Consumer<String> journal) {
+        Pattern p = Pattern.compile(o.get("viser_entite").getAsString());
+        String nom = o.has("nom") ? o.get("nom").getAsString().toLowerCase(Locale.ROOT) : "";
+        double r = o.has("rayon") ? o.get("rayon").getAsDouble() : 8, d = r * r;
+        Entity vue = null;
+        for (Entity e : mc.level.entitiesForRendering()) {
+            if (e == mc.player || !p.matcher(String.valueOf(ForgeRegistries.ENTITY_TYPES.getKey(e.getType()))).find()) continue;
+            if (!nom.isEmpty() && !e.getDisplayName().getString().toLowerCase(Locale.ROOT).contains(nom)) continue;
+            if (e.distanceToSqr(mc.player) < d) {
+                d = e.distanceToSqr(mc.player);
+                vue = e;
+            }
+        }
+        if (vue == null) {
+            journal.accept("viser_entite : rien (" + p + " " + nom + " à " + r + " blocs)");
+            return;
+        }
+        regarder(mc, vue.getBoundingBox().getCenter());
+        journal.accept(String.format(Locale.ROOT, "viser_entite : %s « %s » à %.1f blocs", ForgeRegistries.ENTITY_TYPES.getKey(vue.getType()),
+            vue.getDisplayName().getString(), Math.sqrt(d)));
+    }
+
+    /** {@code {"entites": "nom", "rayon": 32}} : ce qu'il y a de vivant et d'objets au sol autour, compté par sorte. */
+    static void entites(Minecraft mc, JsonObject o, Consumer<String> journal) {
+        double r = o.has("rayon") ? o.get("rayon").getAsDouble() : 32;
+        Map<String, Integer> n = new TreeMap<>();
+        for (Entity e : mc.level.entitiesForRendering()) {
+            if (e != mc.player && e.distanceTo(mc.player) <= r) {
+                n.merge(ForgeRegistries.ENTITY_TYPES.getKey(e.getType()) + " « " + e.getDisplayName().getString() + " »", 1, Integer::sum);
+            }
+        }
+        journal.accept("entites " + o.get("entites").getAsString() + " : " + n);
+    }
+
+    private static void regarder(Minecraft mc, Vec3 cible) {
+        Vec3 v = cible.subtract(mc.player.getEyePosition());
+        mc.player.setYRot((float) Math.toDegrees(Math.atan2(-v.x, v.z)));
+        mc.player.setXRot((float) -Math.toDegrees(Math.atan2(v.y, Math.hypot(v.x, v.z))));
+    }
+
+    /** « Block{id}[a=b] » devient « id[a=b] ». */
+    private static String nom(BlockState s) {
+        return s.toString().replace("Block{", "").replace("}", "");
+    }
+
+    // ------------------------------------------------------------------ partir et revenir
+
+    private static ServerData serveur;
+    private static int retour = -1;
+
+    /**
+     * {@code {"reconnecter": 60}} : le joueur ferme sa partie (comme « Se déconnecter » du menu) et revient sur le même serveur après tant
+     * de ticks. L'étape suivante attend qu'il soit de nouveau dans le monde.
+     */
+    static void partir(Minecraft mc, int ticks) {
+        serveur = mc.getCurrentServer();
+        if (serveur == null) {
+            serveur = new ServerData("essai", mc.getConnection().getConnection().getRemoteAddress().toString().replaceAll("^.*/", ""), false);
+        }
+        retour = ticks;
+        mc.level.disconnect();
+        mc.clearLevel(new TitleScreen());
+    }
+
+    /** Appelé hors du monde, à chaque tick : vrai tant que le retour est en cours. */
+    static boolean revenir(Minecraft mc) {
+        if (retour < 0) return false;
+        if (retour > 0) {
+            retour--;
+            return true;
+        }
+        retour = -1;
+        ConnectScreen.startConnecting(new TitleScreen(), mc, ServerAddress.parseString(serveur.ip), serveur, false);
+        return true;
+    }
+
+    // ------------------------------------------------------------------ relevé d'une zone
+
+    private static final Map<String, Map<Long, BlockState>> RELEVES = new HashMap<>();
+    private static final Pattern VERRE = Pattern.compile("glass|verriere|hublot|vitr|fenetre|cfm:vb_");
+
+    /**
+     * {@code {"releve": "labo", "zone": [x0, y0, z0, x1, y1, z1]}} : note chaque bloc de la zone vu par le jeu ; la même étape une deuxième fois
+     * (même nom) dit tout ce qui a changé : verre, eau, autres. {@code "garder": true} : compare encore au tout premier relevé la fois d'après.
+     */
+    static void releve(Minecraft mc, JsonObject o, Consumer<String> journal) {
+        String nom = o.get("releve").getAsString();
+        JsonArray z = o.getAsJsonArray("zone");
+        int[] c = new int[6];
+        for (int i = 0; i < 6; i++) c[i] = z.get(i).getAsInt();
+        Map<Long, BlockState> neuf = new HashMap<>();
+        int absents = 0, eau = 0, verre = 0;
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        for (int x = Math.min(c[0], c[3]); x <= Math.max(c[0], c[3]); x++) {
+            for (int k = Math.min(c[2], c[5]); k <= Math.max(c[2], c[5]); k++) {
+                if (!mc.level.getChunkSource().hasChunk(x >> 4, k >> 4)) {
+                    absents++;
+                    continue;
+                }
+                for (int y = Math.min(c[1], c[4]); y <= Math.max(c[1], c[4]); y++) {
+                    BlockState s = mc.level.getBlockState(p.set(x, y, k));
+                    neuf.put(p.asLong(), s);
+                    if (!s.getFluidState().isEmpty()) eau++;
+                    if (VERRE.matcher(nom(s)).find()) verre++;
+                }
+            }
+        }
+        Map<Long, BlockState> avant = RELEVES.get(nom);
+        if (avant == null) {
+            RELEVES.put(nom, neuf);
+            journal.accept("releve " + nom + " : " + neuf.size() + " blocs notés, " + verre + " de verre, " + eau + " d'eau, " + absents + " colonnes pas chargées");
+            return;
+        }
+        int casses = 0, entrees = 0, autres = 0, vus = 0;
+        List<String> dits = new ArrayList<>();
+        for (Map.Entry<Long, BlockState> e : avant.entrySet()) {
+            BlockState a = e.getValue(), b = neuf.get(e.getKey());
+            if (b == null) continue;
+            vus++;
+            if (a == b) continue;
+            boolean v = VERRE.matcher(nom(a)).find() && a.getBlock() != b.getBlock(), w = a.getFluidState().isEmpty() && !b.getFluidState().isEmpty();
+            if (v) casses++;
+            if (w) entrees++;
+            if (!v && !w) autres++;
+            if (dits.size() < 12) dits.add(BlockPos.of(e.getKey()).toShortString() + " " + nom(a) + " -> " + nom(b));
+        }
+        journal.accept("releve " + nom + " BILAN : " + vus + " blocs comparés, " + casses + " vitre(s) cassée(s), " + entrees + " bloc(s) d'eau entré(s), " + autres
+            + " autre(s) changement(s)" + (dits.isEmpty() ? "" : " : " + String.join(" | ", dits)));
+        if (!o.has("garder")) RELEVES.put(nom, neuf);
+    }
+
+    // ------------------------------------------------------------------ messages montrés au joueur
+
+    private static Object radioVue;
+    private static String suiviVu = "", dialogueVu = "";
+
+    /** Radio de Varga, suivi à droite de l'écran et page de dialogue d'un PNJ, dans le journal quand ils changent (lus chez HeraliZ Quêtes, sans dépendance). */
+    static void ecouter(Consumer<String> journal) {
+        try {
+            Class<?> texte = Class.forName("fr.heraliz.quetes.Texte");
+            java.lang.reflect.Method dire = Class.forName("fr.heraliz.quetes.client.TexteClient").getMethod("str", texte);
+            java.lang.reflect.Field r = Class.forName("fr.heraliz.quetes.client.RadioVarga").getDeclaredField("radio");
+            r.setAccessible(true);
+            Object radio = r.get(null);
+            if (radio != radioVue) {
+                radioVue = radio;
+                if (radio != null) journal.accept("radio< " + lire(radio, "nom", dire) + " : " + lire(radio, "texte", dire));
+            }
+            java.lang.reflect.Field f = Class.forName("fr.heraliz.quetes.client.HudQuetes").getDeclaredField("suivi");
+            f.setAccessible(true);
+            Object s = f.get(null);
+            StringBuilder b = new StringBuilder(lire(s, "pnj", dire) + " | " + lire(s, "titre", dire));
+            for (Object l : (List<?>) appel(s, "lignes")) {
+                for (java.lang.reflect.RecordComponent k : l.getClass().getRecordComponents()) {
+                    if (k.getType() == texte) b.append(" | ").append(dire.invoke(null, appel(l, k.getName())));
+                }
+            }
+            String t = b.toString().replaceAll("[0-9][0-9 ,.]* ?k?m\\b", "N m");       // une distance qui change n'est pas un nouveau message
+            if (!t.equals(suiviVu)) {
+                suiviVu = t;
+                journal.accept("suivi< " + t);
+            }
+            String dit = "";
+            Screen e = Minecraft.getInstance().screen;
+            if (e != null && e.getClass().getSimpleName().equals("EcranDialogue")) {
+                StringBuilder c = new StringBuilder(String.valueOf(champ(e, "texte")));
+                int n = 0;
+                for (String o : reponses(e)) c.append(" [").append(++n).append("] ").append(o);
+                dit = c.toString();
+                if (!dit.equals(dialogueVu)) journal.accept("dialogue< " + dit);
+            }
+            dialogueVu = dit;
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+            // HeraliZ Quêtes absent ou changé : rien à dire
+        }
+    }
+
+    private static Object champ(Object o, String nom) throws ReflectiveOperationException {
+        java.lang.reflect.Field f = o.getClass().getDeclaredField(nom);
+        f.setAccessible(true);
+        return f.get(o);
+    }
+
+    /** Réponses proposées par un PNJ, dans l'ordre de leurs numéros. */
+    private static List<String> reponses(Screen e) throws ReflectiveOperationException {
+        java.lang.reflect.Method dire = Class.forName("fr.heraliz.quetes.client.TexteClient").getMethod("str", Class.forName("fr.heraliz.quetes.Texte"));
+        List<String> l = new ArrayList<>();
+        for (Object o : (List<?>) appel(champ(e, "d"), "options")) l.add(lire(o, "libelle", dire));
+        return l;
+    }
+
+    /** {@code {"repondre": "visiter"}} : choisit la réponse d'un PNJ qui contient ce texte, avec la touche de son numéro. */
+    static void repondre(Minecraft mc, String voulu, Consumer<String> journal) {
+        Screen e = mc.screen;
+        if (e == null || !e.getClass().getSimpleName().equals("EcranDialogue")) {
+            journal.accept("repondre « " + voulu + " » : aucun dialogue ouvert");
+            return;
+        }
+        try {
+            List<String> l = reponses(e);
+            for (int i = 0; i < l.size() && i < 9; i++) {
+                if (!l.get(i).toLowerCase(Locale.ROOT).contains(voulu.toLowerCase(Locale.ROOT))) continue;
+                e.keyPressed(49 + i, 0, 0);                         // texte encore en train de s'écrire : le premier appui le finit, le second choisit
+                if (mc.screen == e) e.keyPressed(49 + i, 0, 0);
+                journal.accept("repondre « " + l.get(i) + " »");
+                return;
+            }
+            journal.accept("repondre « " + voulu + " » : pas proposé " + l);
+        } catch (ReflectiveOperationException ex) {
+            journal.accept("repondre impossible : " + ex);
+        }
+    }
+
+    private static Object appel(Object o, String m) throws ReflectiveOperationException {
+        java.lang.reflect.Method k = o.getClass().getDeclaredMethod(m);
+        k.setAccessible(true);
+        return k.invoke(o);
+    }
+
+    private static String lire(Object o, String m, java.lang.reflect.Method dire) throws ReflectiveOperationException {
+        return String.valueOf(dire.invoke(null, appel(o, m)));
+    }
+}

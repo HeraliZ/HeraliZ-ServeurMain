@@ -100,11 +100,17 @@ import java.util.concurrent.CompletableFuture;
  *     {@code {"persos": ["...", "..."], "distance": 5}} : une rangée de personnages immobiles devant lui ({@link Persos}) ;</li>
  *     <li>(24/12, film) {@code {"travelling": "nom", "points": [[x, y, z, lacet, tangage], ...], "secondes": 8}} : la caméra suit une courbe douce, chaque
  *     image est enregistrée ({@link Travelling}) ;</li>
+ *     <li>(24/12, première heure d'un joueur, {@link Vie}) {@code {"etat": "nom"}} : vie, faim, combat et inventaire en toutes lettres ;
+ *     {@code {"contenu": "nom"}} et {@code {"prendre": 3, "objet": "tacz:"}} : ce que contient le coffre ouvert, et le prendre ({@code "poser": true} :
+ *     l'inverse) ; {@code {"viser_bloc": "heraliz_loot:t2_.*", "rayon": 5}}, {@code {"viser_entite": "heraliz_quetes:pnj", "nom": "Mila"}} : regarde le
+ *     plus proche ; {@code {"entites": "nom", "rayon": 32}} ; {@code {"releve": "nom", "zone": [x0, y0, z0, x1, y1, z1]}} : deux fois, dit ce qui a changé
+ *     entre les deux ; {@code {"repondre": "visiter"}} : réponse à un PNJ ; {@code {"reconnecter": 60}} : quitte et revient ; bandeaux, radio et suivi des quêtes sont écrits dans le journal
+ *     (« bandeau< », « barre< », « radio< », « suivi< », « dialogue< ») ;</li>
  *     <li>{@code {"capture": "nom"}} : image {@code screenshots/nom.png} et une ligne dans {@code capture/journal.txt} (classe
  *     de l'écran ouvert) ; {@code {"fermer": true}} ; {@code {"fin": true}} : le jeu se ferme.</li>
  * </ul>
  */
-final class Script {
+public final class Script {
     private Script() {
     }
 
@@ -134,8 +140,10 @@ final class Script {
             mc.stop();
             return;
         }
+        if (etapes != null && mc.level == null && Vie.revenir(mc)) return;     // étape « reconnecter »
         if (etapes == null || index >= etapes.size() || mc.player == null || mc.level == null) return;
         if (++dansLeMonde < depart) return;
+        if (dansLeMonde % 10 == 0) Vie.ecouter(l -> journal(mc, l));
         if (rechargement != null) {
             // textures en cours de rechargement (étape « packs »)
             if (!rechargement.isDone() || mc.getOverlay() != null) return;
@@ -395,6 +403,24 @@ final class Script {
             onglet(mc, o.get("onglet").getAsString());
         } else if (o.has("champ")) {
             champ(mc, o.get("champ").getAsInt(), o.has("valeur") ? o.get("valeur").getAsString() : "");
+        } else if (o.has("etat")) {
+            Vie.etat(mc, o.get("etat").getAsString(), l -> journal(mc, l));
+        } else if (o.has("contenu")) {
+            Vie.contenu(mc, o.get("contenu").getAsString(), l -> journal(mc, l));
+        } else if (o.has("prendre")) {
+            Vie.prendre(mc, o, l -> journal(mc, l));
+        } else if (o.has("viser_bloc")) {
+            Vie.viserBloc(mc, o, l -> journal(mc, l));
+        } else if (o.has("viser_entite")) {
+            Vie.viserEntite(mc, o, l -> journal(mc, l));
+        } else if (o.has("entites")) {
+            Vie.entites(mc, o, l -> journal(mc, l));
+        } else if (o.has("releve")) {
+            Vie.releve(mc, o, l -> journal(mc, l));
+        } else if (o.has("repondre")) {
+            Vie.repondre(mc, o.get("repondre").getAsString(), l -> journal(mc, l));
+        } else if (o.has("reconnecter")) {
+            Vie.partir(mc, o.get("reconnecter").getAsInt());
         } else if (o.has("widgets")) {
             if (mc.screen == null) journal(mc, "widgets : aucun écran");
             else for (AbstractWidget w : widgets(mc.screen)) {
@@ -469,6 +495,11 @@ final class Script {
     static void chat(ClientChatReceivedEvent e) {
         Minecraft mc = Minecraft.getInstance();
         if (etapes != null) journal(mc, "chat< " + e.getMessage().getString().replace('\n', ' '));
+    }
+
+    /** Bandeau montré au joueur (à droite, ou au-dessus de la barre d'objets), noté par {@code BandeauMixin}. */
+    public static void bandeau(String ou, String texte) {
+        if (etapes != null && !texte.isBlank()) journal(Minecraft.getInstance(), ou + "< " + texte.replace('\n', ' '));
     }
 
     /** Profil graphique de HeraliZ Interface (performance, equilibre, qualite), mipmaps comprises. */

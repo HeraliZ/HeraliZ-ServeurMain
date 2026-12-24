@@ -1,0 +1,35 @@
+# Spawn d'essai (24/12), option « spawn » d'un script du vrai jeu (outils/jeu_essai.py) : la vraie place du spawn n'est que sur le Ptero (jamais dans le
+# dépôt). Ici, une dalle au vrai point de réveil du monde du spawn (heralisz:spawn, -61 265 2), les vrais PNJ, la vraie borne, les vraies caisses et machines :
+# un joueur neuf y arrive avec la cinématique, y revient à sa mort et après une extraction, comme en ligne. Une commande de console par ligne.
+execute in heralisz:spawn run forceload add -96 -32 -20 40
+execute in heralisz:spawn run fill -90 264 -16 -32 264 28 minecraft:smooth_stone
+execute in heralisz:spawn run fill -90 264 -17 -32 268 -17 minecraft:stone_bricks
+execute in heralisz:spawn run fill -90 264 29 -32 268 29 minecraft:stone_bricks
+execute in heralisz:spawn run fill -91 264 -17 -91 268 29 minecraft:stone_bricks
+execute in heralisz:spawn run fill -31 264 -17 -31 268 29 minecraft:stone_bricks
+# rang du nord : borne de départ, recycleur, table d'armurier, distributeur et machine du casino
+execute in heralisz:spawn run setblock -61 265 -8 heralisz_utils:borne_depart[facing=south]
+execute in heralisz:spawn run setblock -55 265 -8 heraliz_quetes:recycleur[facing=south]
+execute in heralisz:spawn run setblock -49 265 -8 tacz:gun_smith_table[facing=south]
+execute in heralisz:spawn run setblock -43 265 -8 heralizcasino:atm[facing=south]
+execute in heralisz:spawn run setblock -37 265 -8 heralizcasino:portes_olympe[facing=south]
+# rang du nord, à gauche : caisses
+execute in heralisz:spawn run setblock -66 265 -8 heralizcrates:vote_crate[facing=south]
+execute in heralisz:spawn run setblock -71 265 -8 heralizcrates:quete_crate[facing=south]
+execute in heralisz:spawn run setblock -76 265 -8 heralizcrates:camo_crate[facing=south]
+execute in heralisz:spawn run setblock -81 265 -8 heralizcrates:gemme_crate[facing=south]
+execute in heralisz:spawn run setblock -86 265 -8 heralizcrates:spectacle_crate[facing=south]
+# rang du sud : les PNJ, tournés vers la place
+execute in heralisz:spawn run summon heraliz_quetes:pnj -60.5 265 9.5 {PnjId:"guide",PersistenceRequired:1b,Rotation:[180f,0f]}
+execute in heralisz:spawn run summon heraliz_quetes:pnj -54.5 265 9.5 {PnjId:"varga",PersistenceRequired:1b,Rotation:[180f,0f]}
+execute in heralisz:spawn run summon heraliz_quetes:pnj -84.5 265 20.5 {PnjId:"mila",PersistenceRequired:1b,Rotation:[180f,0f]}
+execute in heralisz:spawn run summon heraliz_quetes:pnj -78.5 265 20.5 {PnjId:"batisseur",PersistenceRequired:1b,Rotation:[180f,0f]}
+execute in heralisz:spawn run summon heraliz_quetes:pnj -72.5 265 20.5 {PnjId:"jacqueline",PersistenceRequired:1b,Rotation:[180f,0f]}
+execute in heralisz:spawn run summon heraliz_quetes:pnj -66.5 265 20.5 {PnjId:"doyen",PersistenceRequired:1b,Rotation:[180f,0f]}
+execute in heralisz:spawn run summon heraliz_quetes:pnj -60.5 265 20.5 {PnjId:"jack",PersistenceRequired:1b,Rotation:[180f,0f]}
+execute in heralisz:spawn run summon heraliz_quetes:pnj -54.5 265 20.5 {PnjId:"commissaire",PersistenceRequired:1b,Rotation:[180f,0f]}
+execute in heralisz:spawn run summon heraliz_quetes:pnj -48.5 265 20.5 {PnjId:"contremaitre",PersistenceRequired:1b,Rotation:[180f,0f]}
+execute in heralisz:spawn run summon heraliz_quetes:pnj -42.5 265 20.5 {PnjId:"passeur",PersistenceRequired:1b,Rotation:[180f,0f]}
+execute in heralisz:spawn run summon heraliz_quetes:pnj -36.5 265 20.5 {PnjId:"recycleur",PersistenceRequired:1b,Rotation:[180f,0f]}
+save-all flush
+cinematique info

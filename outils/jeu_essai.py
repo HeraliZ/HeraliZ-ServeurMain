@@ -16,7 +16,10 @@ Réglages d'un script, dans son champ « options » (tous facultatifs) : {"monde
 et le serveur (étape « reseau » du script, Relais) ; {"difficulte": "easy"} monstres permits (sinon le serveur démarre en paisible
 et refuse tout zombie, même posé par /summon) ; {"taille": "640x360"} fenêtre du jeu ; {"vue": 6} distance de vue ;
 {"reglages": {"heralisz_tactical-server.toml": {"places_vues": "false"}}} valeurs changées dans defaultconfigs/ ou config/ de
-CE serveur d'essai (comparer avant / après) ; {"carte": "carte-ile"} nouvelle carte (Release choisie par jeu_essai.yml) ; {"monde": "plat", "carte_locale":
+CE serveur d'essai (comparer avant / après) ; {"carte": "carte-ile"} nouvelle carte (Release choisie par jeu_essai.yml) ;
+{"lot": "ile_24dec"} serveur/commandes/<lot>.txt joué dans la console avant l'arrivée du joueur, comme le jour de la bascule (protection de la carte,
+salles à carte, extractions, arrivées, territoires, zones de zombies) ; {"spawn": true} dalle avec les vrais PNJ, la borne et les caisses au point de réveil
+du monde du spawn (outils/capture/spawn_essai.txt) : le joueur arrive avec la cinématique et revient là à sa mort, comme en ligne ; {"monde": "plat", "carte_locale":
 "outils/capture/parcelles/foret.zip"} petit monde d'essai du dépôt, monde plat autour ; {"comme": "ci_tirs.json"} étapes et réglages repris d'un autre script ;
 {"textures": ["A_feuillages"]} et {"textures_bases": "maquettes/.../assets"} textures proposées, mises dans la copie d'essai du
 mod (vues avant / après) ; {"modeles": "maquettes/.../assets"} (ou une liste) pareil pour plusieurs mods, un sous-dossier par mod ;
@@ -492,6 +495,21 @@ def alterner(lignes):
             f.write("### Même endroit, même partie (écart avec « %s »)\n\n" % ref + "\n".join(sortie) + "\n")
 
 
+def jouer_lot(serveur, fichier):
+    """Lot de commandes de la carte (option « lot »), une par une, chacune après la réponse de la précédente ; les refus sont dits. Le contrôle complet du
+    lot est fait ailleurs (outils/ile/jouer_lot.py, à chaque fabrication de l'île)."""
+    refus = re.compile(r"Unknown or incomplete command|Incorrect argument|<--\[HERE\]|Impossible|introuvable|n'existe pas", re.I)
+    cmds = [l.strip().lstrip("/") for l in fichier.read_text(encoding="utf-8").splitlines() if l.strip() and not l.strip().startswith("#")]
+    debut, faux = time.time(), []
+    for c in cmds:
+        i = serveur.nb()
+        serveur.commande(c)
+        serveur.attendre(r"INFO|WARN|ERROR", i, 6)
+        time.sleep(0.05)
+        faux += ["%s -> %s" % (c, l[:200]) for l in serveur.depuis(i) if refus.search(l)][:1]
+    dire("lot %s : %d commandes jouées en %d s, %d refusée(s)%s" % (fichier.stem, len(cmds), time.time() - debut, len(faux), "".join("\n    " + f for f in faux)))
+
+
 def jouer(a):
     import banc_charge
     import client_essai
@@ -547,6 +565,10 @@ def jouer(a):
         for c in a.avant.split(";"):
             if c.strip():
                 s.commande(c.strip())
+        if options.get("spawn"):
+            jouer_lot(s, RACINE / "outils" / "capture" / "spawn_essai.txt")
+        if options.get("lot"):
+            jouer_lot(s, RACINE / "serveur" / "commandes" / (Path(options["lot"]).stem + ".txt"))
         return True
 
     serveur = lancer("serveur.log")
