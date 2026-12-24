@@ -1,0 +1,2718 @@
+{
+ "_lisez_moi": [
+  "Tous les objets de raretes.json dans l'inventaire (36 par image), les tenues retirées encore portées (allure du Citadin) et quelques sacs sur le dos (grand tri du 24/12)."
+ ],
+ "depart": 120,
+ "options": {
+  "monde": "plat",
+  "vue": 4,
+  "largeur": 1280
+ },
+ "etapes": [
+  {
+   "console": "difficulty peaceful"
+  },
+  {
+   "console": "gamerule doDaylightCycle false"
+  },
+  {
+   "console": "gamerule doMobSpawning false"
+  },
+  {
+   "console": "time set 5000"
+  },
+  {
+   "console": "weather clear"
+  },
+  {
+   "console": "gamemode creative @j"
+  },
+  {
+   "console": "op @j"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 500 -60 500 0 3"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "clear @j"
+  },
+  {
+   "console": "item replace entity @j container.0 with heraliz_armory:citadin_head"
+  },
+  {
+   "console": "item replace entity @j container.1 with heraliz_armory:citadin_face"
+  },
+  {
+   "console": "item replace entity @j container.2 with heraliz_armory:citadin_chest"
+  },
+  {
+   "console": "item replace entity @j container.3 with heraliz_armory:citadin_legs"
+  },
+  {
+   "console": "item replace entity @j container.4 with heraliz_armory:citadin_feet"
+  },
+  {
+   "console": "item replace entity @j container.5 with heraliz_armory:kit_citadin"
+  },
+  {
+   "console": "item replace entity @j container.6 with heraliz_armory:rescape_head"
+  },
+  {
+   "console": "item replace entity @j container.7 with heraliz_armory:rescape_face"
+  },
+  {
+   "console": "item replace entity @j container.8 with heraliz_armory:rescape_chest"
+  },
+  {
+   "console": "item replace entity @j container.9 with heraliz_armory:rescape_hands"
+  },
+  {
+   "console": "item replace entity @j container.10 with heraliz_armory:rescape_legs"
+  },
+  {
+   "console": "item replace entity @j container.11 with heraliz_armory:rescape_feet"
+  },
+  {
+   "console": "item replace entity @j container.12 with heraliz_armory:kit_rescape"
+  },
+  {
+   "console": "item replace entity @j container.13 with heraliz_armory:ranger_head"
+  },
+  {
+   "console": "item replace entity @j container.14 with heraliz_armory:ranger_face"
+  },
+  {
+   "console": "item replace entity @j container.15 with heraliz_armory:ranger_chest"
+  },
+  {
+   "console": "item replace entity @j container.16 with heraliz_armory:ranger_vest"
+  },
+  {
+   "console": "item replace entity @j container.17 with heraliz_armory:ranger_legs"
+  },
+  {
+   "console": "item replace entity @j container.18 with heraliz_armory:ranger_feet"
+  },
+  {
+   "console": "item replace entity @j container.19 with heraliz_armory:kit_ranger"
+  },
+  {
+   "console": "item replace entity @j container.20 with heraliz_armory:woodland_head"
+  },
+  {
+   "console": "item replace entity @j container.21 with heraliz_armory:woodland_face"
+  },
+  {
+   "console": "item replace entity @j container.22 with heraliz_armory:woodland_chest"
+  },
+  {
+   "console": "item replace entity @j container.23 with heraliz_armory:woodland_vest"
+  },
+  {
+   "console": "item replace entity @j container.24 with heraliz_armory:woodland_hands"
+  },
+  {
+   "console": "item replace entity @j container.25 with heraliz_armory:woodland_legs"
+  },
+  {
+   "console": "item replace entity @j container.26 with heraliz_armory:woodland_feet"
+  },
+  {
+   "console": "item replace entity @j container.27 with heraliz_armory:kit_woodland"
+  },
+  {
+   "console": "item replace entity @j container.28 with heraliz_armory:nomade_head"
+  },
+  {
+   "console": "item replace entity @j container.29 with heraliz_armory:nomade_face"
+  },
+  {
+   "console": "item replace entity @j container.30 with heraliz_armory:nomade_chest"
+  },
+  {
+   "console": "item replace entity @j container.31 with heraliz_armory:nomade_vest"
+  },
+  {
+   "console": "item replace entity @j container.32 with heraliz_armory:nomade_hands"
+  },
+  {
+   "console": "item replace entity @j container.33 with heraliz_armory:nomade_legs"
+  },
+  {
+   "console": "item replace entity @j container.34 with heraliz_armory:nomade_knees"
+  },
+  {
+   "console": "item replace entity @j container.35 with heraliz_armory:nomade_feet"
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "touche": "key.inventory"
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "o00"
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "console": "clear @j"
+  },
+  {
+   "console": "item replace entity @j container.0 with heraliz_armory:kit_nomade"
+  },
+  {
+   "console": "item replace entity @j container.1 with heraliz_armory:gardien_head"
+  },
+  {
+   "console": "item replace entity @j container.2 with heraliz_armory:gardien_chest"
+  },
+  {
+   "console": "item replace entity @j container.3 with heraliz_armory:gardien_vest"
+  },
+  {
+   "console": "item replace entity @j container.4 with heraliz_armory:gardien_hands"
+  },
+  {
+   "console": "item replace entity @j container.5 with heraliz_armory:gardien_legs"
+  },
+  {
+   "console": "item replace entity @j container.6 with heraliz_armory:gardien_knees"
+  },
+  {
+   "console": "item replace entity @j container.7 with heraliz_armory:gardien_feet"
+  },
+  {
+   "console": "item replace entity @j container.8 with heraliz_armory:kit_gardien"
+  },
+  {
+   "console": "item replace entity @j container.9 with heraliz_armory:cobra_head"
+  },
+  {
+   "console": "item replace entity @j container.10 with heraliz_armory:cobra_face"
+  },
+  {
+   "console": "item replace entity @j container.11 with heraliz_armory:cobra_chest"
+  },
+  {
+   "console": "item replace entity @j container.12 with heraliz_armory:cobra_vest"
+  },
+  {
+   "console": "item replace entity @j container.13 with heraliz_armory:cobra_hands"
+  },
+  {
+   "console": "item replace entity @j container.14 with heraliz_armory:cobra_legs"
+  },
+  {
+   "console": "item replace entity @j container.15 with heraliz_armory:cobra_knees"
+  },
+  {
+   "console": "item replace entity @j container.16 with heraliz_armory:cobra_feet"
+  },
+  {
+   "console": "item replace entity @j container.17 with heraliz_armory:kit_cobra"
+  },
+  {
+   "console": "item replace entity @j container.18 with heraliz_armory:sentinelle_head"
+  },
+  {
+   "console": "item replace entity @j container.19 with heraliz_armory:sentinelle_chest"
+  },
+  {
+   "console": "item replace entity @j container.20 with heraliz_armory:sentinelle_vest"
+  },
+  {
+   "console": "item replace entity @j container.21 with heraliz_armory:sentinelle_hands"
+  },
+  {
+   "console": "item replace entity @j container.22 with heraliz_armory:sentinelle_legs"
+  },
+  {
+   "console": "item replace entity @j container.23 with heraliz_armory:sentinelle_feet"
+  },
+  {
+   "console": "item replace entity @j container.24 with heraliz_armory:kit_sentinelle"
+  },
+  {
+   "console": "item replace entity @j container.25 with heraliz_armory:rempart_head"
+  },
+  {
+   "console": "item replace entity @j container.26 with heraliz_armory:rempart_chest"
+  },
+  {
+   "console": "item replace entity @j container.27 with heraliz_armory:rempart_vest"
+  },
+  {
+   "console": "item replace entity @j container.28 with heraliz_armory:rempart_hands"
+  },
+  {
+   "console": "item replace entity @j container.29 with heraliz_armory:rempart_legs"
+  },
+  {
+   "console": "item replace entity @j container.30 with heraliz_armory:rempart_feet"
+  },
+  {
+   "console": "item replace entity @j container.31 with heraliz_armory:kit_rempart"
+  },
+  {
+   "console": "item replace entity @j container.32 with heraliz_armory:vipere_head"
+  },
+  {
+   "console": "item replace entity @j container.33 with heraliz_armory:vipere_chest"
+  },
+  {
+   "console": "item replace entity @j container.34 with heraliz_armory:vipere_vest"
+  },
+  {
+   "console": "item replace entity @j container.35 with heraliz_armory:vipere_hands"
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "touche": "key.inventory"
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "o01"
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "console": "clear @j"
+  },
+  {
+   "console": "item replace entity @j container.0 with heraliz_armory:vipere_legs"
+  },
+  {
+   "console": "item replace entity @j container.1 with heraliz_armory:vipere_knees"
+  },
+  {
+   "console": "item replace entity @j container.2 with heraliz_armory:vipere_feet"
+  },
+  {
+   "console": "item replace entity @j container.3 with heraliz_armory:kit_vipere"
+  },
+  {
+   "console": "item replace entity @j container.4 with heraliz_armory:siberie_head"
+  },
+  {
+   "console": "item replace entity @j container.5 with heraliz_armory:siberie_chest"
+  },
+  {
+   "console": "item replace entity @j container.6 with heraliz_armory:siberie_vest"
+  },
+  {
+   "console": "item replace entity @j container.7 with heraliz_armory:siberie_hands"
+  },
+  {
+   "console": "item replace entity @j container.8 with heraliz_armory:siberie_legs"
+  },
+  {
+   "console": "item replace entity @j container.9 with heraliz_armory:siberie_knees"
+  },
+  {
+   "console": "item replace entity @j container.10 with heraliz_armory:siberie_feet"
+  },
+  {
+   "console": "item replace entity @j container.11 with heraliz_armory:kit_siberie"
+  },
+  {
+   "console": "item replace entity @j container.12 with heraliz_armory:scorpion_head"
+  },
+  {
+   "console": "item replace entity @j container.13 with heraliz_armory:scorpion_face"
+  },
+  {
+   "console": "item replace entity @j container.14 with heraliz_armory:scorpion_chest"
+  },
+  {
+   "console": "item replace entity @j container.15 with heraliz_armory:scorpion_vest"
+  },
+  {
+   "console": "item replace entity @j container.16 with heraliz_armory:scorpion_hands"
+  },
+  {
+   "console": "item replace entity @j container.17 with heraliz_armory:scorpion_legs"
+  },
+  {
+   "console": "item replace entity @j container.18 with heraliz_armory:scorpion_knees"
+  },
+  {
+   "console": "item replace entity @j container.19 with heraliz_armory:scorpion_feet"
+  },
+  {
+   "console": "item replace entity @j container.20 with heraliz_armory:kit_scorpion"
+  },
+  {
+   "console": "item replace entity @j container.21 with heraliz_armory:contrat_head"
+  },
+  {
+   "console": "item replace entity @j container.22 with heraliz_armory:contrat_face"
+  },
+  {
+   "console": "item replace entity @j container.23 with heraliz_armory:contrat_chest"
+  },
+  {
+   "console": "item replace entity @j container.24 with heraliz_armory:contrat_vest"
+  },
+  {
+   "console": "item replace entity @j container.25 with heraliz_armory:contrat_hands"
+  },
+  {
+   "console": "item replace entity @j container.26 with heraliz_armory:contrat_legs"
+  },
+  {
+   "console": "item replace entity @j container.27 with heraliz_armory:contrat_knees"
+  },
+  {
+   "console": "item replace entity @j container.28 with heraliz_armory:contrat_feet"
+  },
+  {
+   "console": "item replace entity @j container.29 with heraliz_armory:kit_contrat"
+  },
+  {
+   "console": "item replace entity @j container.30 with heraliz_armory:belier_head"
+  },
+  {
+   "console": "item replace entity @j container.31 with heraliz_armory:belier_face"
+  },
+  {
+   "console": "item replace entity @j container.32 with heraliz_armory:belier_chest"
+  },
+  {
+   "console": "item replace entity @j container.33 with heraliz_armory:belier_vest"
+  },
+  {
+   "console": "item replace entity @j container.34 with heraliz_armory:belier_hands"
+  },
+  {
+   "console": "item replace entity @j container.35 with heraliz_armory:belier_legs"
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "touche": "key.inventory"
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "o02"
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "console": "clear @j"
+  },
+  {
+   "console": "item replace entity @j container.0 with heraliz_armory:belier_feet"
+  },
+  {
+   "console": "item replace entity @j container.1 with heraliz_armory:kit_belier"
+  },
+  {
+   "console": "item replace entity @j container.2 with heraliz_armory:fennec_head"
+  },
+  {
+   "console": "item replace entity @j container.3 with heraliz_armory:fennec_face"
+  },
+  {
+   "console": "item replace entity @j container.4 with heraliz_armory:fennec_chest"
+  },
+  {
+   "console": "item replace entity @j container.5 with heraliz_armory:fennec_vest"
+  },
+  {
+   "console": "item replace entity @j container.6 with heraliz_armory:fennec_hands"
+  },
+  {
+   "console": "item replace entity @j container.7 with heraliz_armory:fennec_legs"
+  },
+  {
+   "console": "item replace entity @j container.8 with heraliz_armory:fennec_feet"
+  },
+  {
+   "console": "item replace entity @j container.9 with heraliz_armory:kit_fennec"
+  },
+  {
+   "console": "item replace entity @j container.10 with heraliz_armory:blizzard_head"
+  },
+  {
+   "console": "item replace entity @j container.11 with heraliz_armory:blizzard_face"
+  },
+  {
+   "console": "item replace entity @j container.12 with heraliz_armory:blizzard_chest"
+  },
+  {
+   "console": "item replace entity @j container.13 with heraliz_armory:blizzard_vest"
+  },
+  {
+   "console": "item replace entity @j container.14 with heraliz_armory:blizzard_hands"
+  },
+  {
+   "console": "item replace entity @j container.15 with heraliz_armory:blizzard_legs"
+  },
+  {
+   "console": "item replace entity @j container.16 with heraliz_armory:blizzard_feet"
+  },
+  {
+   "console": "item replace entity @j container.17 with heraliz_armory:kit_blizzard"
+  },
+  {
+   "console": "item replace entity @j container.18 with heraliz_armory:barricade_head"
+  },
+  {
+   "console": "item replace entity @j container.19 with heraliz_armory:barricade_face"
+  },
+  {
+   "console": "item replace entity @j container.20 with heraliz_armory:barricade_chest"
+  },
+  {
+   "console": "item replace entity @j container.21 with heraliz_armory:barricade_vest"
+  },
+  {
+   "console": "item replace entity @j container.22 with heraliz_armory:barricade_hands"
+  },
+  {
+   "console": "item replace entity @j container.23 with heraliz_armory:barricade_legs"
+  },
+  {
+   "console": "item replace entity @j container.24 with heraliz_armory:barricade_knees"
+  },
+  {
+   "console": "item replace entity @j container.25 with heraliz_armory:barricade_feet"
+  },
+  {
+   "console": "item replace entity @j container.26 with heraliz_armory:kit_barricade"
+  },
+  {
+   "console": "item replace entity @j container.27 with heraliz_armory:beton_head"
+  },
+  {
+   "console": "item replace entity @j container.28 with heraliz_armory:beton_face"
+  },
+  {
+   "console": "item replace entity @j container.29 with heraliz_armory:beton_chest"
+  },
+  {
+   "console": "item replace entity @j container.30 with heraliz_armory:beton_vest"
+  },
+  {
+   "console": "item replace entity @j container.31 with heraliz_armory:beton_hands"
+  },
+  {
+   "console": "item replace entity @j container.32 with heraliz_armory:beton_legs"
+  },
+  {
+   "console": "item replace entity @j container.33 with heraliz_armory:beton_feet"
+  },
+  {
+   "console": "item replace entity @j container.34 with heraliz_armory:kit_beton"
+  },
+  {
+   "console": "item replace entity @j container.35 with heraliz_armory:meute_head"
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "touche": "key.inventory"
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "o03"
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "console": "clear @j"
+  },
+  {
+   "console": "item replace entity @j container.0 with heraliz_armory:meute_face"
+  },
+  {
+   "console": "item replace entity @j container.1 with heraliz_armory:meute_chest"
+  },
+  {
+   "console": "item replace entity @j container.2 with heraliz_armory:meute_vest"
+  },
+  {
+   "console": "item replace entity @j container.3 with heraliz_armory:meute_hands"
+  },
+  {
+   "console": "item replace entity @j container.4 with heraliz_armory:meute_legs"
+  },
+  {
+   "console": "item replace entity @j container.5 with heraliz_armory:meute_knees"
+  },
+  {
+   "console": "item replace entity @j container.6 with heraliz_armory:meute_feet"
+  },
+  {
+   "console": "item replace entity @j container.7 with heraliz_armory:kit_meute"
+  },
+  {
+   "console": "item replace entity @j container.8 with heraliz_armory:corbeau_head"
+  },
+  {
+   "console": "item replace entity @j container.9 with heraliz_armory:corbeau_face"
+  },
+  {
+   "console": "item replace entity @j container.10 with heraliz_armory:corbeau_chest"
+  },
+  {
+   "console": "item replace entity @j container.11 with heraliz_armory:corbeau_vest"
+  },
+  {
+   "console": "item replace entity @j container.12 with heraliz_armory:corbeau_hands"
+  },
+  {
+   "console": "item replace entity @j container.13 with heraliz_armory:corbeau_legs"
+  },
+  {
+   "console": "item replace entity @j container.14 with heraliz_armory:corbeau_knees"
+  },
+  {
+   "console": "item replace entity @j container.15 with heraliz_armory:corbeau_feet"
+  },
+  {
+   "console": "item replace entity @j container.16 with heraliz_armory:kit_corbeau"
+  },
+  {
+   "console": "item replace entity @j container.17 with heraliz_armory:ours_head"
+  },
+  {
+   "console": "item replace entity @j container.18 with heraliz_armory:ours_face"
+  },
+  {
+   "console": "item replace entity @j container.19 with heraliz_armory:ours_chest"
+  },
+  {
+   "console": "item replace entity @j container.20 with heraliz_armory:ours_vest"
+  },
+  {
+   "console": "item replace entity @j container.21 with heraliz_armory:ours_hands"
+  },
+  {
+   "console": "item replace entity @j container.22 with heraliz_armory:ours_legs"
+  },
+  {
+   "console": "item replace entity @j container.23 with heraliz_armory:ours_knees"
+  },
+  {
+   "console": "item replace entity @j container.24 with heraliz_armory:ours_feet"
+  },
+  {
+   "console": "item replace entity @j container.25 with heraliz_armory:kit_ours"
+  },
+  {
+   "console": "item replace entity @j container.26 with heraliz_armory:mastodonte_head"
+  },
+  {
+   "console": "item replace entity @j container.27 with heraliz_armory:mastodonte_chest"
+  },
+  {
+   "console": "item replace entity @j container.28 with heraliz_armory:mastodonte_vest"
+  },
+  {
+   "console": "item replace entity @j container.29 with heraliz_armory:mastodonte_hands"
+  },
+  {
+   "console": "item replace entity @j container.30 with heraliz_armory:mastodonte_legs"
+  },
+  {
+   "console": "item replace entity @j container.31 with heraliz_armory:mastodonte_knees"
+  },
+  {
+   "console": "item replace entity @j container.32 with heraliz_armory:mastodonte_feet"
+  },
+  {
+   "console": "item replace entity @j container.33 with heraliz_armory:kit_mastodonte"
+  },
+  {
+   "console": "item replace entity @j container.34 with heraliz_armory:titan_head"
+  },
+  {
+   "console": "item replace entity @j container.35 with heraliz_armory:titan_face"
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "touche": "key.inventory"
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "o04"
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "console": "clear @j"
+  },
+  {
+   "console": "item replace entity @j container.0 with heraliz_armory:titan_chest"
+  },
+  {
+   "console": "item replace entity @j container.1 with heraliz_armory:titan_vest"
+  },
+  {
+   "console": "item replace entity @j container.2 with heraliz_armory:titan_hands"
+  },
+  {
+   "console": "item replace entity @j container.3 with heraliz_armory:titan_legs"
+  },
+  {
+   "console": "item replace entity @j container.4 with heraliz_armory:titan_knees"
+  },
+  {
+   "console": "item replace entity @j container.5 with heraliz_armory:titan_feet"
+  },
+  {
+   "console": "item replace entity @j container.6 with heraliz_armory:kit_titan"
+  },
+  {
+   "console": "item replace entity @j container.7 with heraliz_armory:nocturne_cheveche_head"
+  },
+  {
+   "console": "item replace entity @j container.8 with heraliz_armory:nocturne_hulotte_head"
+  },
+  {
+   "console": "item replace entity @j container.9 with heraliz_armory:nocturne_effraie_head"
+  },
+  {
+   "console": "item replace entity @j container.10 with heraliz_armory:nocturne_grand_duc_head"
+  },
+  {
+   "console": "item replace entity @j container.11 with heraliz_armory:hazmat_suit"
+  },
+  {
+   "console": "item replace entity @j container.12 with heraliz_armory:hazmat_renforce_suit"
+  },
+  {
+   "console": "item replace entity @j container.13 with heraliz_armory:arctique_suit"
+  },
+  {
+   "console": "item replace entity @j container.14 with heraliz_armory:arctique_renforcee_suit"
+  },
+  {
+   "console": "item replace entity @j container.15 with heraliz_armory:plongee_suit"
+  },
+  {
+   "console": "item replace entity @j container.16 with heraliz_armory:gas_mask_black"
+  },
+  {
+   "console": "item replace entity @j container.17 with heraliz_armory:gas_mask_white"
+  },
+  {
+   "console": "item replace entity @j container.18 with heraliz_armory:gas_mask_military_black"
+  },
+  {
+   "console": "item replace entity @j container.19 with heraliz_armory:gas_mask_military_white"
+  },
+  {
+   "console": "item replace entity @j container.20 with heraliz_armory:gas_mask_military_green"
+  },
+  {
+   "console": "item replace entity @j container.21 with heraliz_armory:gas_mask_military_red"
+  },
+  {
+   "console": "item replace entity @j container.22 with heraliz_armory:gas_mask_military_purple"
+  },
+  {
+   "console": "item replace entity @j container.23 with heraliz_armory:gas_mask_military_gold"
+  },
+  {
+   "console": "item replace entity @j container.24 with heraliz_armory:ghillie_leafy_forest"
+  },
+  {
+   "console": "item replace entity @j container.25 with heraliz_armory:ghillie_leafy_dark_forest"
+  },
+  {
+   "console": "item replace entity @j container.26 with heraliz_armory:ghillie_leafy_snow"
+  },
+  {
+   "console": "item replace entity @j container.27 with heraliz_armory:ghillie_leafy_cave"
+  },
+  {
+   "console": "item replace entity @j container.28 with heraliz_armory:ghillie_leafy_cherry"
+  },
+  {
+   "console": "item replace entity @j container.29 with heraliz_armory:ghillie_leafy_desert"
+  },
+  {
+   "console": "item replace entity @j container.30 with heraliz_armory:ghillie_leafy_swamp"
+  },
+  {
+   "console": "item replace entity @j container.31 with heraliz_armory:ghillie_leafy_badlands"
+  },
+  {
+   "console": "item replace entity @j container.32 with heraliz_armory:ghillie_leafy_black"
+  },
+  {
+   "console": "item replace entity @j container.33 with heraliz_armory:ghillie_full_forest"
+  },
+  {
+   "console": "item replace entity @j container.34 with heraliz_armory:ghillie_full_dark_forest"
+  },
+  {
+   "console": "item replace entity @j container.35 with heraliz_armory:ghillie_full_snow"
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "touche": "key.inventory"
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "o05"
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "console": "clear @j"
+  },
+  {
+   "console": "item replace entity @j container.0 with heraliz_armory:ghillie_full_cave"
+  },
+  {
+   "console": "item replace entity @j container.1 with heraliz_armory:ghillie_full_cherry"
+  },
+  {
+   "console": "item replace entity @j container.2 with heraliz_armory:ghillie_full_desert"
+  },
+  {
+   "console": "item replace entity @j container.3 with heraliz_armory:ghillie_full_swamp"
+  },
+  {
+   "console": "item replace entity @j container.4 with heraliz_armory:ghillie_full_badlands"
+  },
+  {
+   "console": "item replace entity @j container.5 with heraliz_armory:ghillie_full_black"
+  },
+  {
+   "console": "item replace entity @j container.6 with heraliz_armory:armband_black"
+  },
+  {
+   "console": "item replace entity @j container.7 with heraliz_armory:armband_blue"
+  },
+  {
+   "console": "item replace entity @j container.8 with heraliz_armory:armband_gray"
+  },
+  {
+   "console": "item replace entity @j container.9 with heraliz_armory:armband_orange"
+  },
+  {
+   "console": "item replace entity @j container.10 with heraliz_armory:armband_pink"
+  },
+  {
+   "console": "item replace entity @j container.11 with heraliz_armory:armband_white"
+  },
+  {
+   "console": "item replace entity @j container.12 with heraliz_armory:armband_yellow"
+  },
+  {
+   "console": "item replace entity @j container.13 with heralisz_tactical:melee"
+  },
+  {
+   "console": "item replace entity @j container.14 with heraliz_composants:canon"
+  },
+  {
+   "console": "item replace entity @j container.15 with heraliz_composants:canon_ii"
+  },
+  {
+   "console": "item replace entity @j container.16 with heraliz_composants:canon_iii"
+  },
+  {
+   "console": "item replace entity @j container.17 with heraliz_composants:canon_iv"
+  },
+  {
+   "console": "item replace entity @j container.18 with heraliz_composants:ressort"
+  },
+  {
+   "console": "item replace entity @j container.19 with heraliz_composants:ressort_ii"
+  },
+  {
+   "console": "item replace entity @j container.20 with heraliz_composants:ressort_iii"
+  },
+  {
+   "console": "item replace entity @j container.21 with heraliz_composants:ressort_iv"
+  },
+  {
+   "console": "item replace entity @j container.22 with heraliz_composants:kit_pieces"
+  },
+  {
+   "console": "item replace entity @j container.23 with heraliz_composants:kit_pieces_ii"
+  },
+  {
+   "console": "item replace entity @j container.24 with heraliz_composants:kit_pieces_iii"
+  },
+  {
+   "console": "item replace entity @j container.25 with heraliz_composants:kit_pieces_iv"
+  },
+  {
+   "console": "item replace entity @j container.26 with heraliz_composants:tissu"
+  },
+  {
+   "console": "item replace entity @j container.27 with heraliz_composants:tissu_ii"
+  },
+  {
+   "console": "item replace entity @j container.28 with heraliz_composants:tissu_iii"
+  },
+  {
+   "console": "item replace entity @j container.29 with heraliz_composants:tissu_iv"
+  },
+  {
+   "console": "item replace entity @j container.30 with heraliz_composants:alcool"
+  },
+  {
+   "console": "item replace entity @j container.31 with heraliz_composants:alcool_ii"
+  },
+  {
+   "console": "item replace entity @j container.32 with heraliz_composants:alcool_iii"
+  },
+  {
+   "console": "item replace entity @j container.33 with heraliz_composants:alcool_iv"
+  },
+  {
+   "console": "item replace entity @j container.34 with heraliz_composants:batterie"
+  },
+  {
+   "console": "item replace entity @j container.35 with heraliz_composants:batterie_ii"
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "touche": "key.inventory"
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "o06"
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "console": "clear @j"
+  },
+  {
+   "console": "item replace entity @j container.0 with heraliz_composants:batterie_iii"
+  },
+  {
+   "console": "item replace entity @j container.1 with heraliz_composants:batterie_iv"
+  },
+  {
+   "console": "item replace entity @j container.2 with heraliz_composants:circuit_imprime"
+  },
+  {
+   "console": "item replace entity @j container.3 with heraliz_composants:circuit_imprime_ii"
+  },
+  {
+   "console": "item replace entity @j container.4 with heraliz_composants:circuit_imprime_iii"
+  },
+  {
+   "console": "item replace entity @j container.5 with heraliz_composants:circuit_imprime_iv"
+  },
+  {
+   "console": "item replace entity @j container.6 with heraliz_composants:ferraille"
+  },
+  {
+   "console": "item replace entity @j container.7 with heraliz_composants:ferraille_ii"
+  },
+  {
+   "console": "item replace entity @j container.8 with heraliz_composants:ferraille_iii"
+  },
+  {
+   "console": "item replace entity @j container.9 with heraliz_composants:ferraille_iv"
+  },
+  {
+   "console": "item replace entity @j container.10 with heraliz_composants:bocal_poudre"
+  },
+  {
+   "console": "item replace entity @j container.11 with heraliz_composants:bocal_poudre_ii"
+  },
+  {
+   "console": "item replace entity @j container.12 with heraliz_composants:bocal_poudre_iii"
+  },
+  {
+   "console": "item replace entity @j container.13 with heraliz_composants:bocal_poudre_iv"
+  },
+  {
+   "console": "item replace entity @j container.14 with heraliz_composants:tonnelet_poudre"
+  },
+  {
+   "console": "item replace entity @j container.15 with heraliz_composants:plaque_recyclee"
+  },
+  {
+   "console": "item replace entity @j container.16 with heraliz_composants:plaque_soudee"
+  },
+  {
+   "console": "item replace entity @j container.17 with heraliz_composants:plaque_metal"
+  },
+  {
+   "console": "item replace entity @j container.18 with heraliz_composants:plaque_renforcee"
+  },
+  {
+   "console": "item replace entity @j container.19 with heraliz_composants:scotch"
+  },
+  {
+   "console": "item replace entity @j container.20 with heraliz_composants:scotch_ii"
+  },
+  {
+   "console": "item replace entity @j container.21 with heraliz_composants:scotch_iii"
+  },
+  {
+   "console": "item replace entity @j container.22 with heraliz_composants:scotch_iv"
+  },
+  {
+   "console": "item replace entity @j container.23 with heraliz_composants:caoutchouc"
+  },
+  {
+   "console": "item replace entity @j container.24 with heraliz_composants:caoutchouc_ii"
+  },
+  {
+   "console": "item replace entity @j container.25 with heraliz_composants:caoutchouc_iii"
+  },
+  {
+   "console": "item replace entity @j container.26 with heraliz_composants:caoutchouc_iv"
+  },
+  {
+   "console": "item replace entity @j container.27 with heraliz_composants:corde"
+  },
+  {
+   "console": "item replace entity @j container.28 with heraliz_composants:clou"
+  },
+  {
+   "console": "item replace entity @j container.29 with heraliz_composants:plastique"
+  },
+  {
+   "console": "item replace entity @j container.30 with heraliz_composants:planche"
+  },
+  {
+   "console": "item replace entity @j container.31 with heraliz_composants:collier_casse"
+  },
+  {
+   "console": "item replace entity @j container.32 with heraliz_composants:telephone_casse"
+  },
+  {
+   "console": "item replace entity @j container.33 with heraliz_composants:montre_cassee"
+  },
+  {
+   "console": "item replace entity @j container.34 with heraliz_composants:lunettes_cassees"
+  },
+  {
+   "console": "item replace entity @j container.35 with heraliz_composants:radio_cassee"
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "touche": "key.inventory"
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "o07"
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "console": "clear @j"
+  },
+  {
+   "console": "item replace entity @j container.0 with heraliz_composants:ampoule_grillee"
+  },
+  {
+   "console": "item replace entity @j container.1 with heraliz_composants:briquet"
+  },
+  {
+   "console": "item replace entity @j container.2 with heraliz_composants:plaque_identite"
+  },
+  {
+   "console": "item replace entity @j container.3 with heraliz_composants:cigarettes"
+  },
+  {
+   "console": "item replace entity @j container.4 with heraliz_composants:bague_argent"
+  },
+  {
+   "console": "item replace entity @j container.5 with heraliz_composants:amulette"
+  },
+  {
+   "console": "item replace entity @j container.6 with heraliz_composants:montre_gousset"
+  },
+  {
+   "console": "item replace entity @j container.7 with heraliz_composants:bague_fiancailles"
+  },
+  {
+   "console": "item replace entity @j container.8 with heraliz_composants:appareil_photo"
+  },
+  {
+   "console": "item replace entity @j container.9 with heraliz_composants:crucifix"
+  },
+  {
+   "console": "item replace entity @j container.10 with heraliz_composants:lingot_argent"
+  },
+  {
+   "console": "item replace entity @j container.11 with heraliz_composants:chronographe"
+  },
+  {
+   "console": "item replace entity @j container.12 with heraliz_composants:collier_perles"
+  },
+  {
+   "console": "item replace entity @j container.13 with heraliz_composants:statuette_jade"
+  },
+  {
+   "console": "item replace entity @j container.14 with heraliz_composants:diamant"
+  },
+  {
+   "console": "item replace entity @j container.15 with heraliz_composants:lingot_or"
+  },
+  {
+   "console": "item replace entity @j container.16 with heraliz_composants:couronne"
+  },
+  {
+   "console": "item replace entity @j container.17 with heraliz_composants:idole_doree"
+  },
+  {
+   "console": "item replace entity @j container.18 with heraliz_composants:oeuf_orne"
+  },
+  {
+   "console": "item replace entity @j container.19 with heraliz_composants:crane_cristal"
+  },
+  {
+   "console": "item replace entity @j container.20 with heraliz_composants:sceptre"
+  },
+  {
+   "console": "item replace entity @j container.21 with heraliz_composants:calice"
+  },
+  {
+   "console": "item replace entity @j container.22 with heraliz_composants:planches"
+  },
+  {
+   "console": "item replace entity @j container.23 with heraliz_composants:brindilles"
+  },
+  {
+   "console": "item replace entity @j container.24 with heraliz_composants:pierres_taillees"
+  },
+  {
+   "console": "item replace entity @j container.25 with heraliz_composants:fragments_metal"
+  },
+  {
+   "console": "item replace entity @j container.26 with heraliz_composants:metal_renforce"
+  },
+  {
+   "console": "item replace entity @j container.27 with heraliz_composants:sac_ciment"
+  },
+  {
+   "console": "item replace entity @j container.28 with heraliz_composants:equerres_acier"
+  },
+  {
+   "console": "item replace entity @j container.29 with heraliz_composants:fil_souder"
+  },
+  {
+   "console": "item replace entity @j container.30 with heralisz_tactical:throwable"
+  },
+  {
+   "console": "item replace entity @j container.31 with ywzj_vehicle:fuel_tank"
+  },
+  {
+   "console": "item replace entity @j container.32 with ywzj_vehicle:repair_tool"
+  },
+  {
+   "console": "item replace entity @j container.33 with ywzj_vehicle:parachute_pack"
+  },
+  {
+   "console": "item replace entity @j container.34 with heralizcasino:jeton_1"
+  },
+  {
+   "console": "item replace entity @j container.35 with heralizcasino:jeton_5"
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "touche": "key.inventory"
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "o08"
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "console": "clear @j"
+  },
+  {
+   "console": "item replace entity @j container.0 with heralizcasino:jeton_10"
+  },
+  {
+   "console": "item replace entity @j container.1 with geckolib:item_bat"
+  },
+  {
+   "console": "item replace entity @j container.2 with geckolib:item_lead_pipe"
+  },
+  {
+   "console": "item replace entity @j container.3 with geckolib:item_machete"
+  },
+  {
+   "console": "item replace entity @j container.4 with geckolib:item_sledge_hammer"
+  },
+  {
+   "console": "item replace entity @j container.5 with geckolib:item_fire_axe"
+  },
+  {
+   "console": "item replace entity @j container.6 with geckolib:item_telescopic_baton"
+  },
+  {
+   "console": "item replace entity @j container.7 with geckolib:food_chocolate"
+  },
+  {
+   "console": "item replace entity @j container.8 with geckolib:food_schipsy"
+  },
+  {
+   "console": "item replace entity @j container.9 with geckolib:food_cola"
+  },
+  {
+   "console": "item replace entity @j container.10 with geckolib:food_box_of_cereals"
+  },
+  {
+   "console": "item replace entity @j container.11 with geckolib:food_canned_peaches"
+  },
+  {
+   "console": "item replace entity @j container.12 with geckolib:food_coldcuts"
+  },
+  {
+   "console": "item replace entity @j container.13 with geckolib:food_deez"
+  },
+  {
+   "console": "item replace entity @j container.14 with geckolib:food_redbullys"
+  },
+  {
+   "console": "item replace entity @j container.15 with geckolib:food_soup"
+  },
+  {
+   "console": "item replace entity @j container.16 with geckolib:food_spaggety"
+  },
+  {
+   "console": "item replace entity @j container.17 with geckolib:food_spas"
+  },
+  {
+   "console": "item replace entity @j container.18 with geckolib:food_cannedcrab"
+  },
+  {
+   "console": "item replace entity @j container.19 with geckolib:food_cannedpork"
+  },
+  {
+   "console": "item replace entity @j container.20 with geckolib:food_chips_2"
+  },
+  {
+   "console": "item replace entity @j container.21 with geckolib:food_chips_3"
+  },
+  {
+   "console": "item replace entity @j container.22 with geckolib:food_sardines"
+  },
+  {
+   "console": "item replace entity @j container.23 with geckolib:food_tuna"
+  },
+  {
+   "console": "item replace entity @j container.24 with geckolib:food_milk_packet"
+  },
+  {
+   "console": "item replace entity @j container.25 with geckolib:food_emptyjar"
+  },
+  {
+   "console": "item replace entity @j container.26 with geckolib:food_milk"
+  },
+  {
+   "console": "item replace entity @j container.27 with geckolib:food_sugar"
+  },
+  {
+   "console": "item replace entity @j container.28 with geckolib:food_mysteriouscannedfood"
+  },
+  {
+   "console": "item replace entity @j container.29 with geckolib:food_rice"
+  },
+  {
+   "console": "item replace entity @j container.30 with geckolib:food_day"
+  },
+  {
+   "console": "item replace entity @j container.31 with geckolib:food_mre"
+  },
+  {
+   "console": "item replace entity @j container.32 with geckolib:food_bekon"
+  },
+  {
+   "console": "item replace entity @j container.33 with heralisz_tactical:consumable"
+  },
+  {
+   "console": "item replace entity @j container.34 with crac:c4"
+  },
+  {
+   "console": "item replace entity @j container.35 with crac:explosive_charge"
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "touche": "key.inventory"
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "o09"
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "console": "clear @j"
+  },
+  {
+   "console": "item replace entity @j container.0 with heraliz_usure:kit_fortune"
+  },
+  {
+   "console": "item replace entity @j container.1 with heraliz_usure:kit_standard"
+  },
+  {
+   "console": "item replace entity @j container.2 with heraliz_usure:kit_armurier"
+  },
+  {
+   "console": "item replace entity @j container.3 with tacz:ammo_box/0"
+  },
+  {
+   "console": "item replace entity @j container.4 with tacz:ammo_box/1"
+  },
+  {
+   "console": "item replace entity @j container.5 with tacz:ammo_box/2"
+  },
+  {
+   "console": "item replace entity @j container.6 with heralisz_bunker:keycard_fragment_green_1"
+  },
+  {
+   "console": "item replace entity @j container.7 with heralisz_bunker:keycard_fragment_green_2"
+  },
+  {
+   "console": "item replace entity @j container.8 with heralisz_bunker:keycard_fragment_green_3"
+  },
+  {
+   "console": "item replace entity @j container.9 with heralisz_bunker:keycard_fragment_green_4"
+  },
+  {
+   "console": "item replace entity @j container.10 with heralisz_bunker:keycard_fragment_blue_1"
+  },
+  {
+   "console": "item replace entity @j container.11 with heralisz_bunker:keycard_fragment_blue_2"
+  },
+  {
+   "console": "item replace entity @j container.12 with heralisz_bunker:keycard_fragment_blue_3"
+  },
+  {
+   "console": "item replace entity @j container.13 with heralisz_bunker:keycard_fragment_blue_4"
+  },
+  {
+   "console": "item replace entity @j container.14 with heralisz_bunker:keycard_fragment_red_1"
+  },
+  {
+   "console": "item replace entity @j container.15 with heralisz_bunker:keycard_fragment_red_2"
+  },
+  {
+   "console": "item replace entity @j container.16 with heralisz_bunker:keycard_fragment_red_3"
+  },
+  {
+   "console": "item replace entity @j container.17 with heralisz_bunker:keycard_fragment_red_4"
+  },
+  {
+   "console": "item replace entity @j container.18 with heraliz_extraction:extraction_terminal"
+  },
+  {
+   "console": "item replace entity @j container.19 with heraliz_evenements:dossier_classe"
+  },
+  {
+   "console": "item replace entity @j container.20 with heraliz_evenements:mallette_scellee"
+  },
+  {
+   "console": "item replace entity @j container.21 with heraliz_evenements:disque_dur_militaire"
+  },
+  {
+   "console": "item replace entity @j container.22 with heraliz_evenements:boite_noire_helico"
+  },
+  {
+   "console": "item replace entity @j container.23 with airstrike:designator"
+  },
+  {
+   "console": "item replace entity @j container.24 with airstrike:cartridge_light"
+  },
+  {
+   "console": "item replace entity @j container.25 with airstrike:cartridge_heavy"
+  },
+  {
+   "console": "item replace entity @j container.26 with airstrike:cartridge_special"
+  },
+  {
+   "console": "item replace entity @j container.27 with heralisz_bunker:keycard_green"
+  },
+  {
+   "console": "item replace entity @j container.28 with heralisz_bunker:keycard_blue"
+  },
+  {
+   "console": "item replace entity @j container.29 with heralisz_bunker:keycard_red"
+  },
+  {
+   "console": "item replace entity @j container.30 with crac:metal_crate"
+  },
+  {
+   "console": "item replace entity @j container.31 with crac:malle_chantier"
+  },
+  {
+   "console": "item replace entity @j container.32 with crac:casier_metallique"
+  },
+  {
+   "console": "item replace entity @j container.33 with crac:caisse_armes"
+  },
+  {
+   "console": "item replace entity @j container.34 with crac:coffre_fort"
+  },
+  {
+   "console": "item replace entity @j container.35 with crac:metal_window"
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "touche": "key.inventory"
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "o10"
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "console": "clear @j"
+  },
+  {
+   "console": "item replace entity @j container.0 with crac:glass_window"
+  },
+  {
+   "console": "item replace entity @j container.1 with tacz:gun_smith_table"
+  },
+  {
+   "console": "item replace entity @j container.2 with crac:echelle"
+  },
+  {
+   "console": "item replace entity @j container.3 with heraliz_recolte:buche"
+  },
+  {
+   "console": "item replace entity @j container.4 with heraliz_recolte:pierre_brute"
+  },
+  {
+   "console": "item replace entity @j container.5 with heraliz_recolte:minerai_fer"
+  },
+  {
+   "console": "item replace entity @j container.6 with heraliz_recolte:minerai_rare"
+  },
+  {
+   "console": "item replace entity @j container.7 with heraliz_recolte:hache"
+  },
+  {
+   "console": "item replace entity @j container.8 with heraliz_recolte:pioche"
+  },
+  {
+   "console": "item replace entity @j container.9 with heraliz_recolte:hache_pioche"
+  },
+  {
+   "console": "item replace entity @j container.10 with heralisz_bunker:keycard_bunker_bois"
+  },
+  {
+   "console": "item replace entity @j container.11 with heralisz_bunker:keycard_bunker_pic"
+  },
+  {
+   "console": "item replace entity @j container.12 with crac:coeur_clan"
+  },
+  {
+   "console": "item replace entity @j container.13 with heraliz_armory:citadin_vest"
+  },
+  {
+   "console": "item replace entity @j container.14 with heraliz_armory:citadin_hands"
+  },
+  {
+   "console": "item replace entity @j container.15 with heraliz_armory:citadin_knees"
+  },
+  {
+   "console": "item replace entity @j container.16 with heraliz_armory:ranger_hands"
+  },
+  {
+   "console": "item replace entity @j container.17 with heraliz_armory:ranger_knees"
+  },
+  {
+   "console": "item replace entity @j container.18 with heraliz_armory:gardien_face"
+  },
+  {
+   "console": "item replace entity @j container.19 with heraliz_armory:vipere_face"
+  },
+  {
+   "console": "item replace entity @j container.20 with heraliz_armory:siberie_face"
+  },
+  {
+   "console": "item replace entity @j container.21 with heraliz_armory:belier_knees"
+  },
+  {
+   "console": "item replace entity @j container.22 with heraliz_armory:blizzard_knees"
+  },
+  {
+   "console": "item replace entity @j container.23 with heraliz_armory:mastodonte_face"
+  },
+  {
+   "console": "item replace entity @j container.24 with backpacked:backpack"
+  },
+  {
+   "console": "item replace entity @j container.25 with backpacked:backpack_hiking_black"
+  },
+  {
+   "console": "item replace entity @j container.26 with backpacked:backpack_hiking_blue"
+  },
+  {
+   "console": "item replace entity @j container.27 with backpacked:backpack_hiking_green"
+  },
+  {
+   "console": "item replace entity @j container.28 with backpacked:backpack_hiking_multicam"
+  },
+  {
+   "console": "item replace entity @j container.29 with backpacked:backpack_hiking_orange"
+  },
+  {
+   "console": "item replace entity @j container.30 with backpacked:backpack_hiking_pink"
+  },
+  {
+   "console": "item replace entity @j container.31 with backpacked:backpack_hiking_red"
+  },
+  {
+   "console": "item replace entity @j container.32 with backpacked:backpack_hiking_snow"
+  },
+  {
+   "console": "item replace entity @j container.33 with backpacked:backpack_hiking_urban"
+  },
+  {
+   "console": "item replace entity @j container.34 with backpacked:backpack_hiking_white"
+  },
+  {
+   "console": "item replace entity @j container.35 with backpacked:backpack_hiking_yellow"
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "touche": "key.inventory"
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "o11"
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "console": "clear @j"
+  },
+  {
+   "console": "item replace entity @j container.0 with backpacked:backpack_military_sport_bag_black"
+  },
+  {
+   "console": "item replace entity @j container.1 with backpacked:backpack_military_sport_bag_blue"
+  },
+  {
+   "console": "item replace entity @j container.2 with backpacked:backpack_military_sport_bag_cow"
+  },
+  {
+   "console": "item replace entity @j container.3 with backpacked:backpack_military_sport_bag_green"
+  },
+  {
+   "console": "item replace entity @j container.4 with backpacked:backpack_military_sport_bag_orange"
+  },
+  {
+   "console": "item replace entity @j container.5 with backpacked:backpack_military_sport_bag_pig"
+  },
+  {
+   "console": "item replace entity @j container.6 with backpacked:backpack_military_sport_bag_pink"
+  },
+  {
+   "console": "item replace entity @j container.7 with backpacked:backpack_military_sport_bag_red"
+  },
+  {
+   "console": "item replace entity @j container.8 with backpacked:backpack_military_sport_bag_snow"
+  },
+  {
+   "console": "item replace entity @j container.9 with backpacked:backpack_military_sport_bag_white"
+  },
+  {
+   "console": "item replace entity @j container.10 with backpacked:backpack_military_sport_bag_yellow"
+  },
+  {
+   "console": "item replace entity @j container.11 with backpacked:backpack_mountain_military_camo_1"
+  },
+  {
+   "console": "item replace entity @j container.12 with backpacked:backpack_mountain_military_camo_2"
+  },
+  {
+   "console": "item replace entity @j container.13 with backpacked:backpack_mountain_military_camo_3"
+  },
+  {
+   "console": "item replace entity @j container.14 with backpacked:backpack_mountain_military_camo_4"
+  },
+  {
+   "console": "item replace entity @j container.15 with backpacked:backpack_school"
+  },
+  {
+   "console": "item replace entity @j container.16 with backpacked:backpack_sniper_case_black"
+  },
+  {
+   "console": "item replace entity @j container.17 with backpacked:backpack_sniper_case_blue"
+  },
+  {
+   "console": "item replace entity @j container.18 with backpacked:backpack_sniper_case_enderman"
+  },
+  {
+   "console": "item replace entity @j container.19 with backpacked:backpack_sniper_case_green"
+  },
+  {
+   "console": "item replace entity @j container.20 with backpacked:backpack_sniper_case_orange"
+  },
+  {
+   "console": "item replace entity @j container.21 with backpacked:backpack_sniper_case_pink"
+  },
+  {
+   "console": "item replace entity @j container.22 with backpacked:backpack_sniper_case_red"
+  },
+  {
+   "console": "item replace entity @j container.23 with backpacked:backpack_sniper_case_snow"
+  },
+  {
+   "console": "item replace entity @j container.24 with backpacked:backpack_sniper_case_white"
+  },
+  {
+   "console": "item replace entity @j container.25 with backpacked:backpack_sniper_case_yellow"
+  },
+  {
+   "console": "item replace entity @j container.26 with backpacked:backpack_sports_bag"
+  },
+  {
+   "console": "item replace entity @j container.27 with backpacked:backpack_sports_bag_blue"
+  },
+  {
+   "console": "item replace entity @j container.28 with backpacked:backpack_sports_bag_green"
+  },
+  {
+   "console": "item replace entity @j container.29 with backpacked:backpack_sports_bag_orange"
+  },
+  {
+   "console": "item replace entity @j container.30 with backpacked:backpack_sports_bag_pink"
+  },
+  {
+   "console": "item replace entity @j container.31 with backpacked:backpack_sports_bag_red"
+  },
+  {
+   "console": "item replace entity @j container.32 with backpacked:backpack_sports_bag_snow"
+  },
+  {
+   "console": "item replace entity @j container.33 with backpacked:backpack_sports_bag_white"
+  },
+  {
+   "console": "item replace entity @j container.34 with backpacked:backpack_sports_bag_yellow"
+  },
+  {
+   "console": "item replace entity @j container.35 with backpacked:backpack_tactical_black"
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "touche": "key.inventory"
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "o12"
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "console": "clear @j"
+  },
+  {
+   "console": "item replace entity @j container.0 with backpacked:backpack_tactical_blue"
+  },
+  {
+   "console": "item replace entity @j container.1 with backpacked:backpack_tactical_green"
+  },
+  {
+   "console": "item replace entity @j container.2 with backpacked:backpack_tactical_orange"
+  },
+  {
+   "console": "item replace entity @j container.3 with backpacked:backpack_tactical_pink"
+  },
+  {
+   "console": "item replace entity @j container.4 with backpacked:backpack_tactical_red"
+  },
+  {
+   "console": "item replace entity @j container.5 with backpacked:backpack_tactical_snow"
+  },
+  {
+   "console": "item replace entity @j container.6 with backpacked:backpack_tactical_white"
+  },
+  {
+   "console": "item replace entity @j container.7 with backpacked:backpack_tactical_yellow"
+  },
+  {
+   "console": "item replace entity @j container.8 with heralisz_heal:vaseline"
+  },
+  {
+   "console": "item replace entity @j container.9 with heralisz_heal:ibuprofen"
+  },
+  {
+   "console": "item replace entity @j container.10 with heralisz_heal:condensed_milk"
+  },
+  {
+   "console": "item replace entity @j container.11 with heralisz_heal:goldenstar"
+  },
+  {
+   "console": "item replace entity @j container.12 with heralisz_heal:amoxycillin"
+  },
+  {
+   "console": "item replace entity @j container.13 with heralisz_heal:ai2"
+  },
+  {
+   "console": "item replace entity @j container.14 with heralisz_heal:attelle_bandage"
+  },
+  {
+   "console": "item replace entity @j container.15 with heralisz_heal:carfak"
+  },
+  {
+   "console": "item replace entity @j container.16 with heralisz_heal:blood_pack"
+  },
+  {
+   "console": "item replace entity @j container.17 with heralisz_heal:surv12"
+  },
+  {
+   "console": "item replace entity @j container.18 with heralisz_heal:cms"
+  },
+  {
+   "console": "item replace entity @j container.19 with heralisz_heal:bandage"
+  },
+  {
+   "console": "item replace entity @j container.20 with heralisz_heal:attelle"
+  },
+  {
+   "console": "item replace entity @j container.21 with tacz:attachment{AttachmentId:\"tacz:ammo_mod_fmj\"}"
+  },
+  {
+   "console": "item replace entity @j container.22 with tacz:attachment{AttachmentId:\"tacz:ammo_mod_he\"}"
+  },
+  {
+   "console": "item replace entity @j container.23 with tacz:attachment{AttachmentId:\"tacz:ammo_mod_hp\"}"
+  },
+  {
+   "console": "item replace entity @j container.24 with tacz:attachment{AttachmentId:\"tacz:ammo_mod_i\"}"
+  },
+  {
+   "console": "item replace entity @j container.25 with tacz:attachment{AttachmentId:\"tacz:bayonet_6h3\"}"
+  },
+  {
+   "console": "item replace entity @j container.26 with tacz:attachment{AttachmentId:\"tacz:bayonet_m9\"}"
+  },
+  {
+   "console": "item replace entity @j container.27 with tacz:attachment{AttachmentId:\"tacz:deagle_golden_long_barrel\"}"
+  },
+  {
+   "console": "item replace entity @j container.28 with tacz:attachment{AttachmentId:\"tacz:extended_mag_1\"}"
+  },
+  {
+   "console": "item replace entity @j container.29 with tacz:attachment{AttachmentId:\"tacz:extended_mag_2\"}"
+  },
+  {
+   "console": "item replace entity @j container.30 with tacz:attachment{AttachmentId:\"tacz:extended_mag_3\"}"
+  },
+  {
+   "console": "item replace entity @j container.31 with tacz:attachment{AttachmentId:\"tacz:grip_cobra\"}"
+  },
+  {
+   "console": "item replace entity @j container.32 with tacz:attachment{AttachmentId:\"tacz:grip_cqr\"}"
+  },
+  {
+   "console": "item replace entity @j container.33 with tacz:attachment{AttachmentId:\"tacz:grip_magpul_afg_2\"}"
+  },
+  {
+   "console": "item replace entity @j container.34 with tacz:attachment{AttachmentId:\"tacz:grip_osovets_black\"}"
+  },
+  {
+   "console": "item replace entity @j container.35 with tacz:attachment{AttachmentId:\"tacz:grip_rk0\"}"
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "touche": "key.inventory"
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "o13"
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "console": "clear @j"
+  },
+  {
+   "console": "item replace entity @j container.0 with tacz:attachment{AttachmentId:\"tacz:grip_rk1_b25u\"}"
+  },
+  {
+   "console": "item replace entity @j container.1 with tacz:attachment{AttachmentId:\"tacz:grip_rk6\"}"
+  },
+  {
+   "console": "item replace entity @j container.2 with tacz:attachment{AttachmentId:\"tacz:grip_se_5\"}"
+  },
+  {
+   "console": "item replace entity @j container.3 with tacz:attachment{AttachmentId:\"tacz:grip_td\"}"
+  },
+  {
+   "console": "item replace entity @j container.4 with tacz:attachment{AttachmentId:\"tacz:grip_vertical_military\"}"
+  },
+  {
+   "console": "item replace entity @j container.5 with tacz:attachment{AttachmentId:\"tacz:grip_vertical_ranger\"}"
+  },
+  {
+   "console": "item replace entity @j container.6 with tacz:attachment{AttachmentId:\"tacz:grip_vertical_talon\"}"
+  },
+  {
+   "console": "item replace entity @j container.7 with tacz:attachment{AttachmentId:\"tacz:laser_compact\"}"
+  },
+  {
+   "console": "item replace entity @j container.8 with tacz:attachment{AttachmentId:\"tacz:laser_lopro\"}"
+  },
+  {
+   "console": "item replace entity @j container.9 with tacz:attachment{AttachmentId:\"tacz:laser_nightstick\"}"
+  },
+  {
+   "console": "item replace entity @j container.10 with tacz:attachment{AttachmentId:\"tacz:laser_peq15\"}"
+  },
+  {
+   "console": "item replace entity @j container.11 with tacz:attachment{AttachmentId:\"tacz:light_extended_mag_1\"}"
+  },
+  {
+   "console": "item replace entity @j container.12 with tacz:attachment{AttachmentId:\"tacz:light_extended_mag_2\"}"
+  },
+  {
+   "console": "item replace entity @j container.13 with tacz:attachment{AttachmentId:\"tacz:light_extended_mag_3\"}"
+  },
+  {
+   "console": "item replace entity @j container.14 with tacz:attachment{AttachmentId:\"tacz:muzzle_brake_cthulhu\"}"
+  },
+  {
+   "console": "item replace entity @j container.15 with tacz:attachment{AttachmentId:\"tacz:muzzle_brake_cyclone_d2\"}"
+  },
+  {
+   "console": "item replace entity @j container.16 with tacz:attachment{AttachmentId:\"tacz:muzzle_brake_pioneer\"}"
+  },
+  {
+   "console": "item replace entity @j container.17 with tacz:attachment{AttachmentId:\"tacz:muzzle_brake_trex\"}"
+  },
+  {
+   "console": "item replace entity @j container.18 with tacz:attachment{AttachmentId:\"tacz:muzzle_compensator_trident\"}"
+  },
+  {
+   "console": "item replace entity @j container.19 with tacz:attachment{AttachmentId:\"tacz:muzzle_silence_knight_qd\"}"
+  },
+  {
+   "console": "item replace entity @j container.20 with tacz:attachment{AttachmentId:\"tacz:muzzle_silence_mirage\"}"
+  },
+  {
+   "console": "item replace entity @j container.21 with tacz:attachment{AttachmentId:\"tacz:muzzle_silence_phantom_s1\"}"
+  },
+  {
+   "console": "item replace entity @j container.22 with tacz:attachment{AttachmentId:\"tacz:muzzle_silence_ptilopsis\"}"
+  },
+  {
+   "console": "item replace entity @j container.23 with tacz:attachment{AttachmentId:\"tacz:muzzle_silence_ursus\"}"
+  },
+  {
+   "console": "item replace entity @j container.24 with tacz:attachment{AttachmentId:\"tacz:muzzle_silencer_knight_qd\"}"
+  },
+  {
+   "console": "item replace entity @j container.25 with tacz:attachment{AttachmentId:\"tacz:muzzle_silencer_mirage\"}"
+  },
+  {
+   "console": "item replace entity @j container.26 with tacz:attachment{AttachmentId:\"tacz:muzzle_silencer_phantom_s1\"}"
+  },
+  {
+   "console": "item replace entity @j container.27 with tacz:attachment{AttachmentId:\"tacz:muzzle_silencer_ptilopsis\"}"
+  },
+  {
+   "console": "item replace entity @j container.28 with tacz:attachment{AttachmentId:\"tacz:muzzle_silencer_ursus\"}"
+  },
+  {
+   "console": "item replace entity @j container.29 with tacz:attachment{AttachmentId:\"tacz:muzzle_silencer_vulture\"}"
+  },
+  {
+   "console": "item replace entity @j container.30 with tacz:attachment{AttachmentId:\"tacz:oem_stock_heavy\"}"
+  },
+  {
+   "console": "item replace entity @j container.31 with tacz:attachment{AttachmentId:\"tacz:oem_stock_light\"}"
+  },
+  {
+   "console": "item replace entity @j container.32 with tacz:attachment{AttachmentId:\"tacz:oem_stock_tactical\"}"
+  },
+  {
+   "console": "item replace entity @j container.33 with tacz:attachment{AttachmentId:\"tacz:scope_1873_6x\"}"
+  },
+  {
+   "console": "item replace entity @j container.34 with tacz:attachment{AttachmentId:\"tacz:scope_acog_ta31\"}"
+  },
+  {
+   "console": "item replace entity @j container.35 with tacz:attachment{AttachmentId:\"tacz:scope_aug_default\"}"
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "touche": "key.inventory"
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "o14"
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "console": "clear @j"
+  },
+  {
+   "console": "item replace entity @j container.0 with tacz:attachment{AttachmentId:\"tacz:scope_contender\"}"
+  },
+  {
+   "console": "item replace entity @j container.1 with tacz:attachment{AttachmentId:\"tacz:scope_elcan_4x\"}"
+  },
+  {
+   "console": "item replace entity @j container.2 with tacz:attachment{AttachmentId:\"tacz:scope_hamr\"}"
+  },
+  {
+   "console": "item replace entity @j container.3 with tacz:attachment{AttachmentId:\"tacz:scope_lpvo_1_6\"}"
+  },
+  {
+   "console": "item replace entity @j container.4 with tacz:attachment{AttachmentId:\"tacz:scope_retro_2x\"}"
+  },
+  {
+   "console": "item replace entity @j container.5 with tacz:attachment{AttachmentId:\"tacz:scope_vudu\"}"
+  },
+  {
+   "console": "item replace entity @j container.6 with tacz:attachment{AttachmentId:\"tacz:sight_552\"}"
+  },
+  {
+   "console": "item replace entity @j container.7 with tacz:attachment{AttachmentId:\"tacz:sight_acro_pistol\"}"
+  },
+  {
+   "console": "item replace entity @j container.8 with tacz:attachment{AttachmentId:\"tacz:sight_acro_rifle\"}"
+  },
+  {
+   "console": "item replace entity @j container.9 with tacz:attachment{AttachmentId:\"tacz:sight_coyote\"}"
+  },
+  {
+   "console": "item replace entity @j container.10 with tacz:attachment{AttachmentId:\"tacz:sight_deltapoint_pistol\"}"
+  },
+  {
+   "console": "item replace entity @j container.11 with tacz:attachment{AttachmentId:\"tacz:sight_deltapoint_rifle\"}"
+  },
+  {
+   "console": "item replace entity @j container.12 with tacz:attachment{AttachmentId:\"tacz:sight_exp3\"}"
+  },
+  {
+   "console": "item replace entity @j container.13 with tacz:attachment{AttachmentId:\"tacz:sight_fastfire_pistol\"}"
+  },
+  {
+   "console": "item replace entity @j container.14 with tacz:attachment{AttachmentId:\"tacz:sight_fastfire_rifle\"}"
+  },
+  {
+   "console": "item replace entity @j container.15 with tacz:attachment{AttachmentId:\"tacz:sight_okp7\"}"
+  },
+  {
+   "console": "item replace entity @j container.16 with tacz:attachment{AttachmentId:\"tacz:sight_p90\"}"
+  },
+  {
+   "console": "item replace entity @j container.17 with tacz:attachment{AttachmentId:\"tacz:sight_pk06_pistol\"}"
+  },
+  {
+   "console": "item replace entity @j container.18 with tacz:attachment{AttachmentId:\"tacz:sight_pk06_rifle\"}"
+  },
+  {
+   "console": "item replace entity @j container.19 with tacz:attachment{AttachmentId:\"tacz:sight_rmr_dot\"}"
+  },
+  {
+   "console": "item replace entity @j container.20 with tacz:attachment{AttachmentId:\"tacz:sight_sro_dot\"}"
+  },
+  {
+   "console": "item replace entity @j container.21 with tacz:attachment{AttachmentId:\"tacz:sight_srs_02\"}"
+  },
+  {
+   "console": "item replace entity @j container.22 with tacz:attachment{AttachmentId:\"tacz:sight_t1\"}"
+  },
+  {
+   "console": "item replace entity @j container.23 with tacz:attachment{AttachmentId:\"tacz:sight_t2\"}"
+  },
+  {
+   "console": "item replace entity @j container.24 with tacz:attachment{AttachmentId:\"tacz:sight_uh1\"}"
+  },
+  {
+   "console": "item replace entity @j container.25 with tacz:attachment{AttachmentId:\"tacz:sniper_extended_mag_1\"}"
+  },
+  {
+   "console": "item replace entity @j container.26 with tacz:attachment{AttachmentId:\"tacz:sniper_extended_mag_2\"}"
+  },
+  {
+   "console": "item replace entity @j container.27 with tacz:attachment{AttachmentId:\"tacz:sniper_extended_mag_3\"}"
+  },
+  {
+   "console": "item replace entity @j container.28 with tacz:attachment{AttachmentId:\"tacz:stock_ak12\"}"
+  },
+  {
+   "console": "item replace entity @j container.29 with tacz:attachment{AttachmentId:\"tacz:stock_carbon_bone_c5\"}"
+  },
+  {
+   "console": "item replace entity @j container.30 with tacz:attachment{AttachmentId:\"tacz:stock_hk_slim_line\"}"
+  },
+  {
+   "console": "item replace entity @j container.31 with tacz:attachment{AttachmentId:\"tacz:stock_m4ss\"}"
+  },
+  {
+   "console": "item replace entity @j container.32 with tacz:attachment{AttachmentId:\"tacz:stock_militech_b5\"}"
+  },
+  {
+   "console": "item replace entity @j container.33 with tacz:attachment{AttachmentId:\"tacz:stock_moe\"}"
+  },
+  {
+   "console": "item replace entity @j container.34 with tacz:attachment{AttachmentId:\"tacz:stock_ripstock\"}"
+  },
+  {
+   "console": "item replace entity @j container.35 with tacz:attachment{AttachmentId:\"tacz:stock_sba3\"}"
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "touche": "key.inventory"
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "o15"
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "console": "clear @j"
+  },
+  {
+   "console": "item replace entity @j container.0 with tacz:attachment{AttachmentId:\"tacz:stock_tactical_ar\"}"
+  },
+  {
+   "console": "item replace entity @j container.1 with tacz:attachment{AttachmentId:\"arkaniaz:1p87\"}"
+  },
+  {
+   "console": "item replace entity @j container.2 with tacz:attachment{AttachmentId:\"arkaniaz:a3000\"}"
+  },
+  {
+   "console": "item replace entity @j container.3 with tacz:attachment{AttachmentId:\"arkaniaz:m2\"}"
+  },
+  {
+   "console": "item replace entity @j container.4 with tacz:attachment{AttachmentId:\"arkaniaz:m2l\"}"
+  },
+  {
+   "console": "item replace entity @j container.5 with tacz:attachment{AttachmentId:\"gucci_attachments:grip_anchorage\"}"
+  },
+  {
+   "console": "item replace entity @j container.6 with tacz:attachment{AttachmentId:\"gucci_attachments:grip_angled3\"}"
+  },
+  {
+   "console": "item replace entity @j container.7 with tacz:attachment{AttachmentId:\"gucci_attachments:grip_bcm\"}"
+  },
+  {
+   "console": "item replace entity @j container.8 with tacz:attachment{AttachmentId:\"gucci_attachments:grip_bipod\"}"
+  },
+  {
+   "console": "item replace entity @j container.9 with tacz:attachment{AttachmentId:\"gucci_attachments:grip_bipod1\"}"
+  },
+  {
+   "console": "item replace entity @j container.10 with tacz:attachment{AttachmentId:\"gucci_attachments:grip_bipod2\"}"
+  },
+  {
+   "console": "item replace entity @j container.11 with tacz:attachment{AttachmentId:\"gucci_attachments:grip_bipod_aio\"}"
+  },
+  {
+   "console": "item replace entity @j container.12 with tacz:attachment{AttachmentId:\"gucci_attachments:grip_bojin1\"}"
+  },
+  {
+   "console": "item replace entity @j container.13 with tacz:attachment{AttachmentId:\"gucci_attachments:grip_cqr\"}"
+  },
+  {
+   "console": "item replace entity @j container.14 with tacz:attachment{AttachmentId:\"gucci_attachments:grip_cqr_g2\"}"
+  },
+  {
+   "console": "item replace entity @j container.15 with tacz:attachment{AttachmentId:\"gucci_attachments:grip_flat\"}"
+  },
+  {
+   "console": "item replace entity @j container.16 with tacz:attachment{AttachmentId:\"gucci_attachments:grip_minivert\"}"
+  },
+  {
+   "console": "item replace entity @j container.17 with tacz:attachment{AttachmentId:\"gucci_attachments:grip_phase\"}"
+  },
+  {
+   "console": "item replace entity @j container.18 with tacz:attachment{AttachmentId:\"gucci_attachments:grip_rk1_b25u\"}"
+  },
+  {
+   "console": "item replace entity @j container.19 with tacz:attachment{AttachmentId:\"gucci_attachments:grip_rk2\"}"
+  },
+  {
+   "console": "item replace entity @j container.20 with tacz:attachment{AttachmentId:\"gucci_attachments:grip_rk6\"}"
+  },
+  {
+   "console": "item replace entity @j container.21 with tacz:attachment{AttachmentId:\"gucci_attachments:grip_td\"}"
+  },
+  {
+   "console": "item replace entity @j container.22 with tacz:attachment{AttachmentId:\"gucci_attachments:grip_vert1\"}"
+  },
+  {
+   "console": "item replace entity @j container.23 with tacz:attachment{AttachmentId:\"gucci_attachments:grip_vert2\"}"
+  },
+  {
+   "console": "item replace entity @j container.24 with tacz:attachment{AttachmentId:\"gucci_attachments:grip_vert3\"}"
+  },
+  {
+   "console": "item replace entity @j container.25 with tacz:attachment{AttachmentId:\"gucci_attachments:grip_vert6\"}"
+  },
+  {
+   "console": "item replace entity @j container.26 with tacz:attachment{AttachmentId:\"gucci_attachments:grip_vg1\"}"
+  },
+  {
+   "console": "item replace entity @j container.27 with tacz:attachment{AttachmentId:\"gucci_attachments:muzzle_b_claun50\"}"
+  },
+  {
+   "console": "item replace entity @j container.28 with tacz:attachment{AttachmentId:\"gucci_attachments:muzzle_b_estein290\"}"
+  },
+  {
+   "console": "item replace entity @j container.29 with tacz:attachment{AttachmentId:\"gucci_attachments:muzzle_b_fjx\"}"
+  },
+  {
+   "console": "item replace entity @j container.30 with tacz:attachment{AttachmentId:\"gucci_attachments:muzzle_b_komodo\"}"
+  },
+  {
+   "console": "item replace entity @j container.31 with tacz:attachment{AttachmentId:\"gucci_attachments:muzzle_fr_coors2\"}"
+  },
+  {
+   "console": "item replace entity @j container.32 with tacz:attachment{AttachmentId:\"gucci_attachments:muzzle_fr_kx30\"}"
+  },
+  {
+   "console": "item replace entity @j container.33 with tacz:attachment{AttachmentId:\"gucci_attachments:muzzle_fr_wolf\"}"
+  },
+  {
+   "console": "item replace entity @j container.34 with tacz:attachment{AttachmentId:\"gucci_attachments:muzzle_kraken\"}"
+  },
+  {
+   "console": "item replace entity @j container.35 with tacz:attachment{AttachmentId:\"gucci_attachments:muzzle_pws\"}"
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "touche": "key.inventory"
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "o16"
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "console": "clear @j"
+  },
+  {
+   "console": "item replace entity @j container.0 with tacz:attachment{AttachmentId:\"gucci_attachments:muzzle_s_c784\"}"
+  },
+  {
+   "console": "item replace entity @j container.1 with tacz:attachment{AttachmentId:\"gucci_attachments:muzzle_s_fd197\"}"
+  },
+  {
+   "console": "item replace entity @j container.2 with tacz:attachment{AttachmentId:\"gucci_attachments:muzzle_s_fss5\"}"
+  },
+  {
+   "console": "item replace entity @j container.3 with tacz:attachment{AttachmentId:\"gucci_attachments:muzzle_s_gogol9\"}"
+  },
+  {
+   "console": "item replace entity @j container.4 with tacz:attachment{AttachmentId:\"gucci_attachments:muzzle_s_gsx\"}"
+  },
+  {
+   "console": "item replace entity @j container.5 with tacz:attachment{AttachmentId:\"gucci_attachments:muzzle_s_osprey\"}"
+  },
+  {
+   "console": "item replace entity @j container.6 with tacz:attachment{AttachmentId:\"gucci_attachments:muzzle_s_widemouth\"}"
+  },
+  {
+   "console": "item replace entity @j container.7 with tacz:attachment{AttachmentId:\"gucci_attachments:muzzle_s_z60\"}"
+  },
+  {
+   "console": "item replace entity @j container.8 with tacz:attachment{AttachmentId:\"gucci_attachments:nsic_sight\"}"
+  },
+  {
+   "console": "item replace entity @j container.9 with tacz:attachment{AttachmentId:\"gucci_attachments:scope_bojin1\"}"
+  },
+  {
+   "console": "item replace entity @j container.10 with tacz:attachment{AttachmentId:\"gucci_attachments:scope_holosun\"}"
+  },
+  {
+   "console": "item replace entity @j container.11 with tacz:attachment{AttachmentId:\"gucci_attachments:scope_karrina\"}"
+  },
+  {
+   "console": "item replace entity @j container.12 with tacz:attachment{AttachmentId:\"gucci_attachments:scope_re\"}"
+  },
+  {
+   "console": "item replace entity @j container.13 with tacz:attachment{AttachmentId:\"gucci_attachments:scope_strikefire2\"}"
+  },
+  {
+   "console": "item replace entity @j container.14 with tacz:attachment{AttachmentId:\"gucci_attachments:sight_hco\"}"
+  },
+  {
+   "console": "item replace entity @j container.15 with tacz:attachment{AttachmentId:\"gucci_attachments:sight_holosun_reddot\"}"
+  },
+  {
+   "console": "item replace entity @j container.16 with tacz:attachment{AttachmentId:\"gucci_attachments:sight_olight_red_dot\"}"
+  },
+  {
+   "console": "item replace entity @j container.17 with tacz:attachment{AttachmentId:\"gucci_attachments:sight_romeo1\"}"
+  },
+  {
+   "console": "item replace entity @j container.18 with tacz:attachment{AttachmentId:\"gucci_attachments:stock_ar1\"}"
+  },
+  {
+   "console": "item replace entity @j container.19 with tacz:attachment{AttachmentId:\"gucci_attachments:stock_ar2\"}"
+  },
+  {
+   "console": "item replace entity @j container.20 with tacz:attachment{AttachmentId:\"gucci_attachments:stock_ar3\"}"
+  },
+  {
+   "console": "item replace entity @j container.21 with tacz:attachment{AttachmentId:\"gucci_attachments:stock_bojin1\"}"
+  },
+  {
+   "console": "item replace entity @j container.22 with tacz:attachment{AttachmentId:\"gucci_attachments:stock_heavy1\"}"
+  },
+  {
+   "console": "item replace entity @j container.23 with tacz:attachment{AttachmentId:\"gucci_attachments:stock_heavy2\"}"
+  },
+  {
+   "console": "item replace entity @j container.24 with tacz:attachment{AttachmentId:\"gucci_attachments:stock_light1\"}"
+  },
+  {
+   "console": "item replace entity @j container.25 with tacz:attachment{AttachmentId:\"gucci_attachments:stock_light2\"}"
+  },
+  {
+   "console": "item replace entity @j container.26 with tacz:attachment{AttachmentId:\"gucci_attachments:stock_light3\"}"
+  },
+  {
+   "console": "item replace entity @j container.27 with tacz:attachment{AttachmentId:\"gucci_attachments:stock_precise\"}"
+  },
+  {
+   "console": "item replace entity @j container.28 with tacz:attachment{AttachmentId:\"wmags:wmag_12g\"}"
+  },
+  {
+   "console": "item replace entity @j container.29 with tacz:attachment{AttachmentId:\"wmags:wmag_556\"}"
+  },
+  {
+   "console": "item replace entity @j container.30 with tacz:attachment{AttachmentId:\"wmags:wmag_762\"}"
+  },
+  {
+   "console": "item replace entity @j container.31 with tacz:attachment{AttachmentId:\"wmags:wmag_pistols\"}"
+  },
+  {
+   "console": "item replace entity @j container.32 with tacz:attachment{AttachmentId:\"wmags:wmag_rpk\"}"
+  },
+  {
+   "console": "item replace entity @j container.33 with tacz:attachment{AttachmentId:\"wmags:wmag_smg\"}"
+  },
+  {
+   "console": "item replace entity @j container.34 with tacz:attachment{AttachmentId:\"maxstuff:a3_grip\"}"
+  },
+  {
+   "console": "item replace entity @j container.35 with tacz:attachment{AttachmentId:\"maxstuff:canted_irons\"}"
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "touche": "key.inventory"
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "o17"
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "console": "clear @j"
+  },
+  {
+   "console": "item replace entity @j container.0 with tacz:attachment{AttachmentId:\"maxstuff:hera_cqr_stock\"}"
+  },
+  {
+   "console": "item replace entity @j container.1 with tacz:attachment{AttachmentId:\"maxstuff:hera_cqr_stock_tan\"}"
+  },
+  {
+   "console": "item replace entity @j container.2 with tacz:attachment{AttachmentId:\"maxstuff:loudener\"}"
+  },
+  {
+   "console": "item replace entity @j container.3 with tacz:attachment{AttachmentId:\"maxstuff:peq15\"}"
+  },
+  {
+   "console": "item replace entity @j container.4 with tacz:attachment{AttachmentId:\"maxstuff:retro_2x_ak\"}"
+  },
+  {
+   "console": "item replace entity @j container.5 with tacz:attachment{AttachmentId:\"maxstuff:scope_pso1_ak\"}"
+  },
+  {
+   "console": "item replace entity @j container.6 with tacz:attachment{AttachmentId:\"maxstuff:scw_stock\"}"
+  },
+  {
+   "console": "item replace entity @j container.7 with tacz:attachment{AttachmentId:\"maxstuff:sight_okp7_ak\"}"
+  },
+  {
+   "console": "item replace entity @j container.8 with tacz:attachment{AttachmentId:\"maxstuff:sight_rmr_dot_raised\"}"
+  },
+  {
+   "console": "item replace entity @j container.9 with tacz:attachment{AttachmentId:\"maxstuff:sight_sro_dot_raised\"}"
+  },
+  {
+   "console": "item replace entity @j container.10 with tacz:attachment{AttachmentId:\"maxstuff:speed_mag\"}"
+  },
+  {
+   "console": "item replace entity @j container.11 with tacz:attachment{AttachmentId:\"maxstuff:stock_ak_ar\"}"
+  },
+  {
+   "console": "item replace entity @j container.12 with tacz:attachment{AttachmentId:\"maxstuff:supressed_brake\"}"
+  },
+  {
+   "console": "item replace entity @j container.13 with tacz:attachment{AttachmentId:\"maxstuff:tac_laser\"}"
+  },
+  {
+   "console": "item replace entity @j container.14 with tacz:attachment{AttachmentId:\"maxstuff:underbarrel_chainsaw\"}"
+  },
+  {
+   "console": "item replace entity @j container.15 with tacz:attachment{AttachmentId:\"maxstuff:underbarrel_flashlight\"}"
+  },
+  {
+   "console": "item replace entity @j container.16 with tacz:attachment{AttachmentId:\"maxstuff:vuduu\"}"
+  },
+  {
+   "console": "item replace entity @j container.17 with tacz:ammo{AmmoId:\"tacz:12g\"}"
+  },
+  {
+   "console": "item replace entity @j container.18 with tacz:ammo{AmmoId:\"tacz:308\"}"
+  },
+  {
+   "console": "item replace entity @j container.19 with tacz:ammo{AmmoId:\"tacz:338\"}"
+  },
+  {
+   "console": "item replace entity @j container.20 with tacz:ammo{AmmoId:\"tacz:40mm\"}"
+  },
+  {
+   "console": "item replace entity @j container.21 with tacz:ammo{AmmoId:\"tacz:45acp\"}"
+  },
+  {
+   "console": "item replace entity @j container.22 with tacz:ammo{AmmoId:\"tacz:50ae\"}"
+  },
+  {
+   "console": "item replace entity @j container.23 with tacz:ammo{AmmoId:\"tacz:50bmg\"}"
+  },
+  {
+   "console": "item replace entity @j container.24 with tacz:ammo{AmmoId:\"tacz:556x45\"}"
+  },
+  {
+   "console": "item replace entity @j container.25 with tacz:ammo{AmmoId:\"tacz:762x39\"}"
+  },
+  {
+   "console": "item replace entity @j container.26 with tacz:ammo{AmmoId:\"tacz:9mm\"}"
+  },
+  {
+   "console": "item replace entity @j container.27 with tacz:ammo{AmmoId:\"tacz:rpg_rocket\"}"
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "touche": "key.inventory"
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "o18"
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "console": "clear @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "fov": 50
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=tan eye_shape=hooded eye_color=brown eye_size=1 eye_spacing=1 eye_height=3 iris_size=2 brow_style=angled nose_style=pointed mouth_style=frown mouth_width=2 hair_style=slicked_back hair_color=soft_black facial_hair=full_beard shirt_style=flannel shirt_color=red shirt_color2=black pants_style=jeans pants_color=navy shoes_style=hiking_boots shoes_color=brown",
+    "skin_tone=light eye_shape=narrow eye_color=dark_brown eye_size=1 eye_spacing=2 eye_height=2 iris_size=1 brow_style=straight nose_style=small mouth_style=thin mouth_width=1 hair_style=crew hair_color=black facial_hair=none shirt_style=camo shirt_color=olive shirt_color2=brown pants_style=camo pants_color=olive shoes_style=combat_boots shoes_color=black",
+    "skin_tone=sand eye_shape=downturned eye_color=hazel eye_size=2 eye_spacing=2 eye_height=1 iris_size=2 brow_style=arched nose_style=wide mouth_style=smile mouth_width=3 hair_style=curly_short hair_color=dark_brown facial_hair=mustache shirt_style=polo shirt_color=cream pants_style=shorts pants_color=khaki shoes_style=sandals shoes_color=brown",
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown"
+   ],
+   "tenues": [
+    "rescape",
+    "woodland",
+    "nomade",
+    "sentinelle",
+    "rempart"
+   ],
+   "ecart": 1.3,
+   "distance": 5.6,
+   "lacet": 20
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "r0_tenues_retirees"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=tan eye_shape=hooded eye_color=brown eye_size=1 eye_spacing=1 eye_height=3 iris_size=2 brow_style=angled nose_style=pointed mouth_style=frown mouth_width=2 hair_style=slicked_back hair_color=soft_black facial_hair=full_beard shirt_style=flannel shirt_color=red shirt_color2=black pants_style=jeans pants_color=navy shoes_style=hiking_boots shoes_color=brown",
+    "skin_tone=light eye_shape=narrow eye_color=dark_brown eye_size=1 eye_spacing=2 eye_height=2 iris_size=1 brow_style=straight nose_style=small mouth_style=thin mouth_width=1 hair_style=crew hair_color=black facial_hair=none shirt_style=camo shirt_color=olive shirt_color2=brown pants_style=camo pants_color=olive shoes_style=combat_boots shoes_color=black",
+    "skin_tone=sand eye_shape=downturned eye_color=hazel eye_size=2 eye_spacing=2 eye_height=1 iris_size=2 brow_style=arched nose_style=wide mouth_style=smile mouth_width=3 hair_style=curly_short hair_color=dark_brown facial_hair=mustache shirt_style=polo shirt_color=cream pants_style=shorts pants_color=khaki shoes_style=sandals shoes_color=brown",
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown"
+   ],
+   "tenues": [
+    "scorpion",
+    "contrat",
+    "fennec",
+    "barricade",
+    "beton"
+   ],
+   "ecart": 1.3,
+   "distance": 5.6,
+   "lacet": 20
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "r1_tenues_retirees"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=tan eye_shape=hooded eye_color=brown eye_size=1 eye_spacing=1 eye_height=3 iris_size=2 brow_style=angled nose_style=pointed mouth_style=frown mouth_width=2 hair_style=slicked_back hair_color=soft_black facial_hair=full_beard shirt_style=flannel shirt_color=red shirt_color2=black pants_style=jeans pants_color=navy shoes_style=hiking_boots shoes_color=brown",
+    "skin_tone=light eye_shape=narrow eye_color=dark_brown eye_size=1 eye_spacing=2 eye_height=2 iris_size=1 brow_style=straight nose_style=small mouth_style=thin mouth_width=1 hair_style=crew hair_color=black facial_hair=none shirt_style=camo shirt_color=olive shirt_color2=brown pants_style=camo pants_color=olive shoes_style=combat_boots shoes_color=black"
+   ],
+   "tenues": [
+    "meute",
+    "corbeau",
+    "titan"
+   ],
+   "ecart": 1.3,
+   "distance": 5.6,
+   "lacet": 20
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "r2_tenues_retirees"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=tan eye_shape=hooded eye_color=brown eye_size=1 eye_spacing=1 eye_height=3 iris_size=2 brow_style=angled nose_style=pointed mouth_style=frown mouth_width=2 hair_style=slicked_back hair_color=soft_black facial_hair=full_beard shirt_style=flannel shirt_color=red shirt_color2=black pants_style=jeans pants_color=navy shoes_style=hiking_boots shoes_color=brown",
+    "skin_tone=light eye_shape=narrow eye_color=dark_brown eye_size=1 eye_spacing=2 eye_height=2 iris_size=1 brow_style=straight nose_style=small mouth_style=thin mouth_width=1 hair_style=crew hair_color=black facial_hair=none shirt_style=camo shirt_color=olive shirt_color2=brown pants_style=camo pants_color=olive shoes_style=combat_boots shoes_color=black"
+   ],
+   "curios": {
+    "back": "backpacked:backpack"
+   },
+   "ecart": 1.4,
+   "distance": 4.6,
+   "lacet": 200
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "s00_backpack"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=tan eye_shape=hooded eye_color=brown eye_size=1 eye_spacing=1 eye_height=3 iris_size=2 brow_style=angled nose_style=pointed mouth_style=frown mouth_width=2 hair_style=slicked_back hair_color=soft_black facial_hair=full_beard shirt_style=flannel shirt_color=red shirt_color2=black pants_style=jeans pants_color=navy shoes_style=hiking_boots shoes_color=brown",
+    "skin_tone=light eye_shape=narrow eye_color=dark_brown eye_size=1 eye_spacing=2 eye_height=2 iris_size=1 brow_style=straight nose_style=small mouth_style=thin mouth_width=1 hair_style=crew hair_color=black facial_hair=none shirt_style=camo shirt_color=olive shirt_color2=brown pants_style=camo pants_color=olive shoes_style=combat_boots shoes_color=black"
+   ],
+   "curios": {
+    "back": "backpacked:backpack_hiking_red"
+   },
+   "ecart": 1.4,
+   "distance": 4.6,
+   "lacet": 200
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "s01_backpack_hiking_red"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=tan eye_shape=hooded eye_color=brown eye_size=1 eye_spacing=1 eye_height=3 iris_size=2 brow_style=angled nose_style=pointed mouth_style=frown mouth_width=2 hair_style=slicked_back hair_color=soft_black facial_hair=full_beard shirt_style=flannel shirt_color=red shirt_color2=black pants_style=jeans pants_color=navy shoes_style=hiking_boots shoes_color=brown",
+    "skin_tone=light eye_shape=narrow eye_color=dark_brown eye_size=1 eye_spacing=2 eye_height=2 iris_size=1 brow_style=straight nose_style=small mouth_style=thin mouth_width=1 hair_style=crew hair_color=black facial_hair=none shirt_style=camo shirt_color=olive shirt_color2=brown pants_style=camo pants_color=olive shoes_style=combat_boots shoes_color=black"
+   ],
+   "curios": {
+    "back": "backpacked:backpack_military_sport_bag_cow"
+   },
+   "ecart": 1.4,
+   "distance": 4.6,
+   "lacet": 200
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "s02_backpack_military_sport_bag_cow"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=tan eye_shape=hooded eye_color=brown eye_size=1 eye_spacing=1 eye_height=3 iris_size=2 brow_style=angled nose_style=pointed mouth_style=frown mouth_width=2 hair_style=slicked_back hair_color=soft_black facial_hair=full_beard shirt_style=flannel shirt_color=red shirt_color2=black pants_style=jeans pants_color=navy shoes_style=hiking_boots shoes_color=brown",
+    "skin_tone=light eye_shape=narrow eye_color=dark_brown eye_size=1 eye_spacing=2 eye_height=2 iris_size=1 brow_style=straight nose_style=small mouth_style=thin mouth_width=1 hair_style=crew hair_color=black facial_hair=none shirt_style=camo shirt_color=olive shirt_color2=brown pants_style=camo pants_color=olive shoes_style=combat_boots shoes_color=black"
+   ],
+   "curios": {
+    "back": "backpacked:backpack_military_sport_bag_white"
+   },
+   "ecart": 1.4,
+   "distance": 4.6,
+   "lacet": 200
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "s03_backpack_military_sport_bag_white"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=tan eye_shape=hooded eye_color=brown eye_size=1 eye_spacing=1 eye_height=3 iris_size=2 brow_style=angled nose_style=pointed mouth_style=frown mouth_width=2 hair_style=slicked_back hair_color=soft_black facial_hair=full_beard shirt_style=flannel shirt_color=red shirt_color2=black pants_style=jeans pants_color=navy shoes_style=hiking_boots shoes_color=brown",
+    "skin_tone=light eye_shape=narrow eye_color=dark_brown eye_size=1 eye_spacing=2 eye_height=2 iris_size=1 brow_style=straight nose_style=small mouth_style=thin mouth_width=1 hair_style=crew hair_color=black facial_hair=none shirt_style=camo shirt_color=olive shirt_color2=brown pants_style=camo pants_color=olive shoes_style=combat_boots shoes_color=black"
+   ],
+   "curios": {
+    "back": "backpacked:backpack_sniper_case_black"
+   },
+   "ecart": 1.4,
+   "distance": 4.6,
+   "lacet": 200
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "s04_backpack_sniper_case_black"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=tan eye_shape=hooded eye_color=brown eye_size=1 eye_spacing=1 eye_height=3 iris_size=2 brow_style=angled nose_style=pointed mouth_style=frown mouth_width=2 hair_style=slicked_back hair_color=soft_black facial_hair=full_beard shirt_style=flannel shirt_color=red shirt_color2=black pants_style=jeans pants_color=navy shoes_style=hiking_boots shoes_color=brown",
+    "skin_tone=light eye_shape=narrow eye_color=dark_brown eye_size=1 eye_spacing=2 eye_height=2 iris_size=1 brow_style=straight nose_style=small mouth_style=thin mouth_width=1 hair_style=crew hair_color=black facial_hair=none shirt_style=camo shirt_color=olive shirt_color2=brown pants_style=camo pants_color=olive shoes_style=combat_boots shoes_color=black"
+   ],
+   "curios": {
+    "back": "backpacked:backpack_sniper_case_snow"
+   },
+   "ecart": 1.4,
+   "distance": 4.6,
+   "lacet": 200
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "s05_backpack_sniper_case_snow"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=tan eye_shape=hooded eye_color=brown eye_size=1 eye_spacing=1 eye_height=3 iris_size=2 brow_style=angled nose_style=pointed mouth_style=frown mouth_width=2 hair_style=slicked_back hair_color=soft_black facial_hair=full_beard shirt_style=flannel shirt_color=red shirt_color2=black pants_style=jeans pants_color=navy shoes_style=hiking_boots shoes_color=brown",
+    "skin_tone=light eye_shape=narrow eye_color=dark_brown eye_size=1 eye_spacing=2 eye_height=2 iris_size=1 brow_style=straight nose_style=small mouth_style=thin mouth_width=1 hair_style=crew hair_color=black facial_hair=none shirt_style=camo shirt_color=olive shirt_color2=brown pants_style=camo pants_color=olive shoes_style=combat_boots shoes_color=black"
+   ],
+   "curios": {
+    "back": "backpacked:backpack_sports_bag_pink"
+   },
+   "ecart": 1.4,
+   "distance": 4.6,
+   "lacet": 200
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "s06_backpack_sports_bag_pink"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=tan eye_shape=hooded eye_color=brown eye_size=1 eye_spacing=1 eye_height=3 iris_size=2 brow_style=angled nose_style=pointed mouth_style=frown mouth_width=2 hair_style=slicked_back hair_color=soft_black facial_hair=full_beard shirt_style=flannel shirt_color=red shirt_color2=black pants_style=jeans pants_color=navy shoes_style=hiking_boots shoes_color=brown",
+    "skin_tone=light eye_shape=narrow eye_color=dark_brown eye_size=1 eye_spacing=2 eye_height=2 iris_size=1 brow_style=straight nose_style=small mouth_style=thin mouth_width=1 hair_style=crew hair_color=black facial_hair=none shirt_style=camo shirt_color=olive shirt_color2=brown pants_style=camo pants_color=olive shoes_style=combat_boots shoes_color=black"
+   ],
+   "curios": {
+    "back": "backpacked:backpack_tactical_green"
+   },
+   "ecart": 1.4,
+   "distance": 4.6,
+   "lacet": 200
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "s07_backpack_tactical_green"
+  },
+  {
+   "persos": [],
+   "distance": 5
+  },
+  {
+   "attendre": 5
+  },
+  {
+   "fin": true
+  }
+ ]
+}
