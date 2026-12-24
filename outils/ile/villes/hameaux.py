@@ -18,21 +18,21 @@ for _q in IDS:
     POSES += _b
 VUES = [
     ["valdoree", -155.2, "+1.7", 521.2, 80, 0],
-    ["saint_aubert", 174.2, "+1.7", 93.2, 190, 0],
-    ["saint_aubert_haut", 127, "+34", 30, 270, 26],
-    ["les_etangs", -47.9, "+1.7", 254.5, 20, 0],
-    ["les_etangs_haut", -77, "+34", 208, 0, 26],
-    ["rochebrune", -627.5, "+1.7", 178.5, 300, 0],
-    ["rochebrune_haut", -569, "+34", 237, 90, 26],
-    ["fontclaire", 212.5, "+1.7", 698.5, 260, 0],
-    ["montoire", 629.5, "+1.7", 720.5, 270, 0],
+    ["saint_aubert", 195.5, "+1.7", 78.5, 90, 0],
+    ["saint_aubert_haut", 145, "+20", 30, 270, 26],
+    ["les_etangs", -77.5, "+1.7", 256.2, 320, 0],
+    ["les_etangs_haut", -77, "+20", 226, 0, 26],
+    ["rochebrune", -629.5, "+1.7", 183.5, 100, 0],
+    ["rochebrune_haut", -587, "+20", 237, 90, 26],
+    ["fontclaire", 217.5, "+1.7", 733.5, 50, 0],
+    ["montoire", 618.5, "+1.7", 745.5, 340, 0],
     ["la_combe", -969.5, "+1.7", 303.5, 230, 0],
-    ["pont_rouge", -194.5, "+1.7", 1008.5, 50, 0],
-    ["bois_noir", -880.8, "+1.7", -203.6, 10, 0],
-    ["bois_noir_haut", -837, "+34", -192, 90, 26],
-    ["lavandou", -1081.5, "+1.7", 1521.5, 210, 0],
-    ["lavandou_haut", -1024, "+34", 1457, 45, 26],
-    ["hautecol", 646.5, "+1.7", -344.5, 250, 0],
+    ["pont_rouge", -212.5, "+1.7", 917.5, 20, 0],
+    ["bois_noir", -976.5, "+1.7", -189.5, 290, 0],
+    ["bois_noir_haut", -855, "+20", -192, 90, 26],
+    ["lavandou", -1079.6, "+1.7", 1480.3, 0, 0],
+    ["lavandou_haut", -1030, "+20", 1474, 45, 26],
+    ["hautecol", 641.5, "+1.7", -459.5, 240, 0],
     ["rive_est", 980.5, "+1.7", 936.5, 180, -5],
 ]
 ETANGS = [(-22, 178, 9, 7), (-62, 176, 8, 6), (-52, 284, 10, 7), (-14, 236, 7, 8)]                     # les_etangs : x, z, demi-axes
@@ -111,8 +111,30 @@ def soigner(T, q, ici):
         s[k] = retouche[jj[k], ii[k]] & (pts[k, 1] > h[jj[k], ii[k]])
         pts = pts[~(s & np.isin(pts[:, 3], list(ids)))]
         plus += [(int(i) + x0, int(h[j, i]) + 1, int(j) + z0, B.ID("stone_brick_slab")) for j, i in np.argwhere(retouche & (bas == 1))]
-    # ---- allées raides : une marche de pierre partout où le sol monte d'un bloc
+    # ---- palissades des jardins : panneaux de planches fins entre des poteaux de rondins (Saint-Aubert garde son rempart plein)
+    if q != "saint_aubert" and len(pts):
+        pal, jj, ii = nom == "palissade", pts[:, 2] - z0, pts[:, 0] - x0
+        k = (jj >= 0) & (jj < H) & (ii >= 0) & (ii < W) & (pts[:, 3] == B.ID("d:bardage_gris"))
+        k[k] = pal[jj[k], ii[k]]
+        en = lambda a, b: bool(0 <= a < H and 0 <= b < W and pal[a, b])  # noqa: E731
+        pts = pts.copy()
+        for m in np.flatnonzero(k):
+            j, i = int(jj[m]), int(ii[m])
+            ex, ez = en(j, i - 1) or en(j, i + 1), en(j - 1, i) or en(j + 1, i)
+            if ex == ez or (i + j + x0 + z0) % 4 == 0:
+                e = "spruce_log"
+            elif ex:                                                         # le panneau est au bord du jardin, côté dehors
+                e = "spruce_trapdoor[facing=%s,half=bottom,open=true]" % ("north" if j + 1 < H and lot[j + 1, i] != lot[j, i] else "south")
+            else:
+                e = "spruce_trapdoor[facing=%s,half=bottom,open=true]" % ("west" if i + 1 < W and lot[j, i + 1] != lot[j, i] else "east")
+            pts[m, 3] = B.ID(e)
+    # ---- allées raides : une marche de pierre partout où le sol monte d'un bloc (jamais sous un conteneur ou une voiture)
     al = np.isin(sol, [U.SOL[k] for k in CHEMINS]) & (lot > 0) & libre
+    fouille = np.array([str(k).startswith("heraliz_loot:") for k in B.NOMS])
+    if len(pts):
+        q_ = pts[fouille[pts[:, 3]]]
+        q_ = q_[(q_[:, 2] >= z0) & (q_[:, 2] < z0 + H) & (q_[:, 0] >= x0) & (q_[:, 0] < x0 + W)]
+        al[q_[:, 2] - z0, q_[:, 0] - x0] = False
     s8 = (h.astype(np.int32) + 1) * 8 + n
     for _ in range(30):                                                      # jamais plus d'un bloc entre deux cases : on remblaie
         m = np.full((H, W), -9999, np.int32)
@@ -169,7 +191,9 @@ def soigner(T, q, ici):
             pris.add(p)
             plus.append((*p, B.ID(e)))
         centres = np.concatenate([centres, [[j, i]]])
-    return np.concatenate([pts, np.array(plus, np.int64).reshape(-1, 4)]), butin
+    pts = np.concatenate([pts, np.array(plus, np.int64).reshape(-1, 4)])
+    la = {(int(a), int(b), int(e)) for a, b, e, g in pts if g < len(fouille) and fouille[g]}
+    return pts, [b for b in butin if (int(b[0]), int(b[1]), int(b[2])) in la]
 
 
 def amenager(T, poses):
@@ -244,9 +268,45 @@ def affiche(v):
                 return
 
 
+def portes_libres(v):
+    """Une cabane de jardin n'ouvre jamais sur le mur ou le remblai de la maison : si trois blocs de terrain praticable manquent devant sa porte, elle est retournée ; sinon elle s'en va."""
+    def devant(b, q):
+        f = U.fiche(b["nom"], b["graine"], q)
+        if not f.entrees:
+            return 9.0
+        note = -9.0
+        for ex, ez, face, _ in f.entrees:
+            dx, dz = {"north": (0, -1), "south": (0, 1), "east": (1, 0), "west": (-1, 0)}[face]
+            i, j = b["x"] - v.x0 + ex, b["z"] - v.z0 + ez
+            while 0 <= i - b["x"] + v.x0 < f.l and 0 <= j - b["z"] + v.z0 < f.p:
+                i, j = i + dx, j + dz
+            y = float(np.median(v.sol[b["z"] - v.z0:b["z"] - v.z0 + f.p, b["x"] - v.x0:b["x"] - v.x0 + f.l]))
+            n = 0
+            for k in range(4):
+                a, c = j + dz * k, i + dx * k
+                if not (1 <= a < v.H - 1 and 1 <= c < v.W - 1) or v.pris[a - abs(dx):a + abs(dx) + 1, c - abs(dz):c + abs(dz) + 1].any() or abs(float(v.sol[a, c]) - y) > 1.6:
+                    break
+                n += 1
+            note = max(note, n)
+        return note
+    import numpy as np
+    for b in list(v.b):
+        if not b["nom"].startswith(("jardin_cabanon", "jardin_serre", "jardin_garage", "urbain_abri", "urbain_garage", "urbain_serre")) or b.get("parent") is None:
+            continue
+        a = devant(b, b["q"])
+        if a >= 3:
+            continue
+        c = devant(b, b["q"] + 2)
+        if c > a:
+            b["q"] = (b["q"] + 2) % 4
+            a = c
+        print("   ", b["nom"], b["x"], b["z"], "porte dégagée sur", int(a), "blocs", "(retournée)" if c == a else "")
+
+
 def finir(v, fam="chene", arbres=5, bancs=3, etals=0, voitures=0, lampes=True, garees=.12):
     import _jardins as J
     J.annexes(v, part_garage=.18, part_abri=.4, part_serre=.10, part_bucher=.35)
+    portes_libres(v)
     v.parcelles()
     J.tout_amenager(v)
     for p in v.places:

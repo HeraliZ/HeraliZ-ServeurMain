@@ -1267,6 +1267,133 @@ def formes():
     return _ARBRES
 
 
+SENS = {"south": (0, 1), "north": (0, -1), "east": (1, 0), "west": (-1, 0)}
+_NOM_SENS = {v: k for k, v in SENS.items()}
+
+
+def desservir(P, poses, bati, voie, eau):
+    """Aucune porte ne donne sur un mur de terre ni sur un vide : là où le sol saute de plus d'un bloc devant une porte, une petite cour est creusée si besoin, puis un escalier de pierre monte le long du mur
+    (ou droit devant, s'il y a la place), ou descend. bati, voie : masques de la fenêtre. Rend (cases prises {(x, z)}, points à poser en dernier, nombre d'escaliers)."""
+    T, x0, z0 = P.T, P.x0, P.z0
+    H, W = bati.shape
+    pris, pts, n_esc = set(), [], 0
+
+    def dedans(x, z):
+        return 0 <= z - z0 < H and 0 <= x - x0 < W
+
+    def libre(x, z):
+        return dedans(x, z) and not bati[z - z0, x - x0] and not voie[z - z0, x - x0] and T["eau"][z + O, x + O] <= T["h"][z + O, x + O] and T["occupe"][z + O, x + O] not in (1, 2, 4, 5) and (x, z) not in pris
+
+    def haut(x, z):
+        return float(T["h"][z + O, x + O]) + 1 + float(T["n"][z + O, x + O]) / 8
+
+    def marche(x, z, dessus, vers):
+        """Une marche dont le haut arrive à `dessus` (entier), qui monte vers `vers`."""
+        sol = int(T["h"][z + O, x + O])
+        for y in range(min(sol, dessus - 2) - 0, dessus - 1):
+            pts.append((x, y, z, B.ID("stone_bricks")))
+        pts.append((x, dessus - 1, z, B.ID("stone_brick_stairs[facing=%s,half=bottom]" % vers)))
+        for y in range(dessus, dessus + 3):
+            pts.append((x, y, z, 1))
+        T["h"][z + O, x + O], T["n"][z + O, x + O] = dessus - 2, 0
+        pris.add((x, z))
+    for p in poses:
+        if p.get("sol", "") != "" or p["nom"].startswith(("petit_", "urbain_pont", "urbain_arbre", "jetee", "voilier", "feu_")):
+            continue
+        fi = fiche(p["nom"], p["graine"], p["quarts"], {k: v for k, v in p["opts"].items() if k not in ("chevauche", "route", "y", "recycleur")})
+        sol, faites = p["y"] + 1, []
+        for ex, ez, face, _ in fi.entrees:
+            dx, dz = SENS[face]
+            X, Z = p["x"] + int(ex), p["z"] + int(ez)
+            if any(f == face and abs(X - a) + abs(Z - b) < 7 for a, b, f in faites):
+                continue
+            k = 1
+            while k < 8 and dedans(X + dx * k, Z + dz * k) and bati[Z + dz * k - z0, X + dx * k - x0]:      # porche, auvent
+                k += 1
+            if k >= 8:
+                continue
+            avant, m, saut = float(sol), 0, None
+            for q in range(k, k + 6):
+                x, z = X + dx * q, Z + dz * q
+                if not dedans(x, z) or bati[z - z0, x - x0]:
+                    break
+                e = haut(x, z) - avant
+                if abs(e) > 1.2:
+                    saut = q
+                    break
+                avant, m = haut(x, z), m + 1
+            if saut is None:
+                continue
+            xs, zs = X + dx * saut, Z + dz * saut
+            monte = haut(xs, zs) - avant
+            if abs(monte) > 5.5:
+                continue
+            faites.append((X, Z, face))
+            lx, lz = dz, dx                                             # le long du mur
+            if monte > 0:
+                if m == 0:                                            # la terre touche la porte : petite cour de trois sur deux au niveau du seuil
+                    c = [(X + dx * q + lx * w, Z + dz * q + lz * w) for q in (k, k + 1) for w in (-1, 0, 1)]
+                    if not all(libre(*q) or bati[q[1] - z0, q[0] - x0] for q in c[:3] if dedans(*q)) or not libre(*c[1]):
+                        continue
+                    for x, z in c:
+                        if libre(x, z):
+                            T["h"][z + O, x + O], T["n"][z + O, x + O] = sol - 1, 0
+                            pts.append((x, sol - 1, z, B.ID("stone_bricks")))
+                            pris.add((x, z))
+                    m = 2 if libre_ou(c[4], pris) else 1
+                    saut = k + m
+                    xs, zs = X + dx * saut, Z + dz * saut
+                    if not dedans(xs, zs) or bati[zs - z0, xs - x0]:
+                        continue
+                    avant = float(sol)
+                    monte = haut(xs, zs) - avant
+                    if monte <= 1.2:
+                        n_esc += 1
+                        continue
+                bas = int(round(avant))
+                n = max(1, int(math.ceil(monte - .35)))
+                fait = False
+                if m >= n + 1:                                         # droit devant
+                    c = [(X + dx * (saut - n + q), Z + dz * (saut - n + q)) for q in range(n)]
+                    if all(libre(*q) or q in pris for q in c):
+                        for q, (x, z) in enumerate(c):
+                            marche(x, z, bas + q + 1, face)
+                        fait = True
+                if not fait:                                          # le long du mur, d'un côté ou de l'autre ; on débouche en haut par une case dégagée
+                    q0 = saut - 1
+                    for sens in (1, -1):
+                        debut = 1 if m >= 2 else 1
+                        c = [(X + dx * q0 + lx * sens * (debut + q), Z + dz * q0 + lz * sens * (debut + q)) for q in range(n)]
+                        if not all((libre(*q) or q in pris) and abs(haut(*q) - avant) < 1.3 for q in c if dedans(*q)) or not all(dedans(*q) for q in c):
+                            continue
+                        sx, sz = c[-1][0] + dx, c[-1][1] + dz
+                        if not dedans(sx, sz) or bati[sz - z0, sx - x0] or not -.7 <= haut(sx, sz) - (bas + n) <= .7:
+                            continue
+                        for q, (x, z) in enumerate(c):
+                            marche(x, z, bas + q + 1, _NOM_SENS[lx * sens, lz * sens])
+                        for y in range(1, 3):                         # la clôture s'ouvre en haut
+                            pts.append((sx, int(math.floor(haut(sx, sz))) + y, sz, 1))
+                        pris.add((sx, sz))
+                        fait = True
+                        break
+                n_esc += fait
+            else:                                                     # un vide devant la porte : descendre tout droit
+                bas = int(round(avant))
+                n = max(1, int(math.ceil(-monte - .35)))
+                c = [(X + dx * (saut + q), Z + dz * (saut + q)) for q in range(n)]
+                if all(dedans(*q) and libre(*q) for q in c) and haut(*c[-1]) < bas:
+                    for q, (x, z) in enumerate(c):
+                        if haut(x, z) >= bas - q:
+                            break
+                        marche(x, z, bas - q, _NOM_SENS[-dx, -dz])
+                    n_esc += 1
+    return pris, pts, n_esc
+
+
+def libre_ou(c, pris):
+    return c in pris
+
+
 def amenager(ident, T, poses=()):
     """Appelé par l'assembleur quand le sol est fini : jardins, clôtures, mobilier de rue. Rend (points [n, 4], butin)."""
     f = ICI / ("_%s.json" % ident)
@@ -1416,8 +1543,17 @@ def amenager(ident, T, poses=()):
             if co is not None and n[j, i]:
                 P.pts.append((i + x0, int(h[j, i]) + 1, j + z0, int(co[n[j, i]])))
     T["foret"][c][(lot > 0) | (sol > 0) | (clo > 0)] = 0
+    # portes contre un mur de terre ou au-dessus d'un vide : cour et escalier
+    P.x0, P.z0 = x0, z0
+    cages, marches_, n_esc = desservir(P, poses, bati, voie, T["eau"][c])
+    if n_esc:
+        print("[%s] %d escaliers de cour" % (ident, n_esc))
+    prises = np.zeros((H, W), bool)
+    for x, z_ in cages:
+        if 0 <= z_ - z0 < H and 0 <= x - x0 < W:
+            prises[z_ - z0, x - x0] = True
     # clôtures
-    t = (clo > 0) & ~voie & ~bati
+    t = (clo > 0) & ~voie & ~bati & ~prises
     up = t & (n >= 4)
     h[up] += 1
     n[t] = 0
@@ -1443,6 +1579,7 @@ def amenager(ident, T, poses=()):
         a, b = int(e[2]) - z0, int(e[1]) - x0
         if 0 <= a < H and 0 <= b < W:
             libre[max(0, a - 1):a + 2, max(0, b - 1):b + 2] = False
+    libre &= ~prises
     t = ((sol == SOL["pelouse"]) | (sol == SOL["herbe_haute"])) & ~voie & ~bati & (clo == 0) & libre & (n <= 1)
     rg = np.random.default_rng(graine_de(ident, "herbes"))
     tache = nd.gaussian_filter(rg.normal(size=(H, W)), 3.0)
@@ -1462,7 +1599,7 @@ def amenager(ident, T, poses=()):
         else:
             P.pts.append((i + x0, y, j + z0, B.ID(fleurs[int(hachage((i + x0) // 7, (j + z0) // 7, 5) * 5) % 5])))
     # objets : jamais deux dans la même case
-    rate, feuilles, tenu = 0, [], set()
+    rate, feuilles, tenu = 0, [], set(cages)
     from volume import CONT, PROPS, cellule
 
     def place_prise(t, x, z_, e):
@@ -1625,6 +1762,7 @@ def amenager(ident, T, poses=()):
         if p is not None:
             habiller_pignon(P, p, e[3], e[4], e[5])
     occ[((lot > 0) | (sol > 0)) & ((occ == 0) | (occ == 3))] = 7
+    P.pts += marches_
     P.pts += soutenements(T, c, x0, z0, (lot > 0) | (z["nappe"] if "nappe" in z.files else False) | voie, bati)
     if feuilles:                                                      # le feuillage d'abord : tout le reste passe devant
         P.pts.insert(0, np.array(feuilles, np.int64))

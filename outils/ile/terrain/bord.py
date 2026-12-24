@@ -1,12 +1,16 @@
-"""Finitions du terrain fini, sans toucher au relief des terres (python bord.py : retouche terrain.npz sur place, les trois premières sans effet la deuxième fois ; python bord.py nappes : la dernière aussi, une seule fois) :
+"""Finitions du terrain fini (python bord.py : retouche terrain.npz sur place, sans effet la deuxième fois ; python bord.py nappes : la dernière aussi, une seule fois) :
 - bord_de_carte : au bord de la carte calculée (x ou z = ±2048), le fond de la mer rejoint y 26, le fond posé partout au-delà, en pente douce (sinon : un mur sous-marin tout droit) ;
 - parois : la roche nue seulement sur de vraies parois, hautes de 4 blocs et d'un seul tenant ; un bout de marche isolé redevient de l'herbe, du sable ou de la neige ;
+- combler : les trous à murs droits que le calcul avait laissés sur les plateaux sont rebouchés, au niveau de leurs bords ;
 - pointes : la falaise avance de quelques blocs sous un bâtiment posé au bord (sinon l'aplanissement laisse un coin de terre carré dans l'eau) ;
+- onduler : une côte ou un ruisseau tout droit sur 26 blocs et plus (la source d'un ruisseau sur du plat ressemblait à un canal) prend des courbes, loin de ce qui est posé ;
 - nappes : les taches du sol (sable tassé des dunes, terre et cendre de la zone morte, herbe sèche, mousse) ont des bords en courbe douce ; plus de petite plaque isolée, plus de case seule de sa matière."""
+import heapq
 import sys
 from pathlib import Path
 
 import numpy as np
+from numba import njit
 from scipy import ndimage as nd
 
 ICI = Path(__file__).resolve().parent
@@ -47,6 +51,67 @@ def parois(T, mini=24):
     return int((corn & vraie).sum()), int(faux.sum() + seul.sum())
 
 
+DURS = (MA.GRES, MA.FALAISE, MA.ROCHE_BRUNE, MA.CORNICHE_HERBE, MA.CORNICHE_HERBE_BRUNE, MA.CORNICHE_NEIGE, MA.CORNICHE_NEIGE_BRUNE, MA.CORNICHE_SABLE, MA.GLACE)            # parois : jamais changées, jamais recopiées
+MOUS = (MA.HERBE, MA.HERBE_SECHE, MA.TERRE, MA.GRAVIER, MA.SABLE, MA.SABLE_TASSE, MA.HERBE_MORTE, MA.MOUSSE)
+@njit(cache=True)
+def remplir(s, mer):
+    """Niveau où l'eau déborderait de chaque creux (parcours du plus bas au plus haut depuis la mer et les bords)."""
+    H, W = s.shape; f = np.full((H, W), np.float32(1e9)); vu = np.zeros((H, W), np.uint8); t = [(np.float32(0.0), 0, 0)]; t.pop()
+    for i in range(H):
+        for j in range(W):
+            if mer[i, j] or i == 0 or j == 0 or i == H - 1 or j == W - 1: f[i, j] = s[i, j]; vu[i, j] = 1; heapq.heappush(t, (s[i, j], i, j))
+    while t:
+        v, i, j = heapq.heappop(t)
+        for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            p, q = i + a, j + b
+            if 0 <= p < H and 0 <= q < W and not vu[p, q]: vu[p, q] = 1; f[p, q] = max(v, s[p, q]); heapq.heappush(t, (f[p, q], p, q))
+    return f
+
+
+@njit(cache=True)
+def monter(S, m):
+    """Cases atteintes en partant du creux et en ne faisant que monter (ou rester à plat) : l'intérieur jusqu'à la crête, jamais le versant d'en face."""
+    H, W = S.shape; o = m.copy(); t = [(int(i), int(j)) for i, j in zip(*np.nonzero(m))]
+    while t:
+        i, j = t.pop()
+        for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            p, q = i + a, j + b
+            if 0 <= p < H and 0 <= q < W and not o[p, q] and S[p, q] >= S[i, j] - 0.13: o[p, q] = True; t.append((p, q))
+    return o
+
+
+def creux(T):
+    """Creux fermés et secs : [(profondeur, cases, z, x, tranches, masque)], du plus profond au moins profond."""
+    h, eau = T["h"], T["eau"]; e = eau > -90; s = np.where(e, np.maximum(h, eau), h).astype(np.float32) + np.where(e, 0, T["n"]) / np.float32(8)
+    p = remplir(s, (eau == PL.MER) & (h < PL.MER)) - s; lab, k = nd.label(p > 0.9); l = []
+    for i, b in enumerate(nd.find_objects(lab), 1):
+        q = lab[b] == i; d = float(p[b][q].max())
+        if d < 3.5 or (e[b] & q).any(): continue
+        z, x = np.argwhere(q & (p[b] == d))[0]; l.append((d, int(q.sum()), int(z) + b[0].start, int(x) + b[1].start, b, q))
+    return sorted(l, key=lambda t: -t[0])
+
+
+def combler(T, profond=6.5):
+    """Rebouche les trous à murs droits que le calcul des vallées a laissés sur les plateaux (sommet près de l'observatoire : 73 blocs) et les petits puits de la côte : le sol reprend le niveau des bords, en pente
+    douce ; les grandes cuvettes naturelles restent. Renvoie [(x, z, profondeur, cases du creux)]."""
+    N = T["h"].shape[0]; O = N // 2; faits = []
+    for _ in range(3):
+        l = [c for c in creux(T) if c[0] > profond or (c[0] > 3.5 and c[1] < 60)]
+        if not l: break
+        for prof, cases, z, x, b, masque in l:
+            r = int(nd.distance_transform_edt(np.pad(masque, 1)).max()) + 5; M = 2 * r + 24; s = tuple(slice(max(0, w.start - M), min(N, w.stop + M)) for w in b); h, n, m = T["h"][s], T["n"][s], T["mat"][s]
+            S = np.where(T["eau"][s] > -90, np.maximum(h, T["eau"][s]), h + n / 8.0); a, c = np.mgrid[-r:r + 1, -r:r + 1]; D = a * a + c * c <= r * r + r
+            P = np.pad(S, r, mode="edge"); F = nd.minimum_filter(nd.maximum_filter(P, footprint=D), footprint=D)[r:-r, r:-r]; dedans = np.zeros(S.shape, bool); dedans[b[0].start - s[0].start:b[0].stop - s[0].start, b[1].start - s[1].start:b[1].stop - s[1].start] = masque
+            lab, _k = nd.label((F - S > 0.6) & monter(S, dedans)); R = lab == lab[z - s[0].start, x - s[1].start]
+            di = nd.distance_transform_edt(R); w = lisse(0, 5, di); G = nd.gaussian_filter(F, 3.0); neuf = np.maximum(S, F + (np.minimum(G, F + 1.5) - F) * w); e = np.rint(neuf * 8).astype(int); R &= T["eau"][s] < -90
+            h[R] = (e // 8)[R]; n[R] = (e % 8)[R]; tour = nd.binary_dilation(R, np.ones((3, 3)), iterations=7) & ~R; mous = tour & np.isin(m, MOUS + (MA.NEIGE,)) & (S > np.median(S[tour]) - 4)
+            mt = np.bincount(m[mous]).argmax() if mous.any() else MA.HERBE; dur = R & (np.isin(m, DURS + (MA.ROCHE, MA.GRAVIER, MA.GALETS)) | (mt == MA.NEIGE)); m[dur] = mt
+            if mt == MA.NEIGE and mous.any():
+                p = np.argwhere(mous & (m == mt))[0]; T["foret"][s][R] = 0; T["essence"][s][R] = 0; T["bio"][s][R] = T["bio"][s][p[0], p[1]]
+            faits.append((x - O, z - O, round(prof, 1), cases))
+    return faits
+
+
 POINTES = [(1496.5, -1192.5, 14.5, 75)]                                  # x, z, rayon, hauteur : mirador nord-ouest de la prison
 
 
@@ -62,8 +127,6 @@ def pointes(T):
     return n
 
 
-DURS = (MA.GRES, MA.FALAISE, MA.ROCHE_BRUNE, MA.CORNICHE_HERBE, MA.CORNICHE_HERBE_BRUNE, MA.CORNICHE_NEIGE, MA.CORNICHE_NEIGE_BRUNE, MA.CORNICHE_SABLE, MA.GLACE)            # parois : jamais changées, jamais recopiées
-MOUS = (MA.HERBE, MA.HERBE_SECHE, MA.TERRE, MA.GRAVIER, MA.SABLE, MA.SABLE_TASSE, MA.HERBE_MORTE, MA.MOUSSE)
 VOISINES = [(a, b) for a in (-1, 0, 1) for b in (-1, 0, 1) if a or b]
 
 
@@ -82,6 +145,59 @@ def sans_case_seule(m, terre, tours=4):
         n = np.stack([m[(z - a) % m.shape[0], (x - b) % m.shape[1]] for a, b in VOISINES], 1); bon = ~np.isin(n, DURS) & np.stack([terre[(z - a) % m.shape[0], (x - b) % m.shape[1]] for a, b in VOISINES], 1)
         v = ((n[:, :, None] == n[:, None, :]) & bon[:, None, :]).sum(2) * bon; k = v.max(1) > 0; m[z[k], x[k]] = n[np.arange(len(z)), v.argmax(1)][k]
     return m
+
+
+def droites(T, mini=26):
+    """Bords d'eau qui restent sur la même ligne : [(sens, ligne, début, fin)] ; sens 0 : nord-sud (x fixe), 1 : est-ouest (z fixe)."""
+    e = T["eau"] > -90; l = []
+    for sens in (0, 1):
+        a = e if sens == 0 else e.T; d = a[:, 1:] != a[:, :-1]
+        for k in np.flatnonzero(d.sum(0) >= mini):
+            q = np.flatnonzero(np.diff(np.concatenate([[0], d[:, k].astype(np.int8), [0]]))); l += [(sens, int(k) + 1, int(u), int(v)) for u, v in zip(q[::2], q[1::2]) if v - u >= mini]
+    return l
+
+
+def filets(T):
+    """Sources d'un bloc de large, presque droites (boîte trois fois et demie plus longue que large) : même forme que droites()."""
+    e = (T["eau"] > -90) & (T["eau"] != PL.MER); lab, _ = nd.label(e & ~nd.binary_opening(e, np.ones((2, 2))), np.ones((3, 3))); l = []
+    for b in nd.find_objects(lab):
+        (a, c), (u, v) = ((w.start, w.stop) for w in b); H, L = c - a, v - u
+        if max(H, L) >= 18 and max(H, L) >= 3.5 * min(H, L): l.append((0, (u + v) // 2, a, c) if H > L else (1, (a + c) // 2, u, v))
+    return l
+
+
+def onduler(T, pris, graine=2412):
+    """Donne des courbes aux côtes et aux ruisseaux tout droits : le terrain y est relu un peu à côté (5 blocs au plus), en vagues douces ; rien ne bouge à moins de 8 blocs d'une place prise (pris : tableau de
+    vrai et faux). Renvoie [(sens, ligne, début, longueur)] en coordonnées du monde."""
+    N = T["h"].shape[0]; O = N // 2; loin = nd.distance_transform_edt(~pris).astype(np.float32); faits = []; rg = np.random.default_rng(graine)
+    for tour in range(3):
+        l = droites(T) + (filets(T) if tour == 0 else [])
+        if not l: break
+        groupes = []                                                  # les deux rives d'un ruisseau, ou deux bouts d'une même côte : une seule vague
+        for q in sorted(l, key=lambda t: t[2] - t[3]):
+            for g in groupes:
+                if g[0] == q[0] and abs(g[1] - q[1]) <= 8 and q[2] < g[3] + 12 and q[3] > g[2] - 12: g[2], g[3] = min(g[2], q[2]), max(g[3], q[3]); break
+            else: groupes.append(list(q))
+        for sens, k, u, v in groupes:
+            a0, a1, b0, b1 = max(0, u - 45), min(N, v + 45), max(0, k - 60), min(N, k + 60); A, B = np.mgrid[a0:a1, b0:b1].astype(np.float32)      # A : le long de la ligne ; B : en travers
+            t = np.arange(a0 - 80, a1 + 80); g = nd.gaussian_filter1d(rg.normal(size=len(t)), 9); g = g - nd.gaussian_filter1d(g, 40); g = np.clip(g / (np.abs(g[80:-80]).max() + 1e-6) * 1.25, -1, 1)[80:-80]
+            tr = (slice(a0, a1), slice(b0, b1)); vue = (lambda M: M[tr]) if sens == 0 else (lambda M: M.T[tr])
+            w = lisse(0, 16, np.minimum(A - (u - 30), (v + 30) - A)) * lisse(42, 12, np.abs(B - k)) * lisse(8, 24, vue(loin)); D = np.rint(5.0 * g[:, None] * w).astype(int); ii = A.astype(int); jj = np.clip(B.astype(int) + D, 0, N - 1)
+            if not D.any(): continue
+            for c in ("h", "n", "eau", "mat", "bio", "foret", "essence"): M = T[c] if sens == 0 else T[c].T; M[tr] = M[ii, jj].copy()
+            faits.append(("nord-sud" if sens == 0 else "est-ouest", k - O, u - O, v - u))
+    # un filet d'eau d'un bloc ne se touche plus que par les coins : la case du coin le plus bas devient de l'eau
+    e = T["eau"] > -90; h, eau = T["h"], T["eau"]
+    for da in (1, -1):
+        W = e & np.roll(e, (-1, -da), (0, 1)) & ~np.roll(e, -1, 0) & ~np.roll(e, -da, 1); z, x = np.nonzero(W[1:-2, 1:-2]); z, x = z + 1, x + 1
+        for i, j in zip(z, x):
+            if eau[i, j] == PL.MER or eau[i + 1, j + da] == PL.MER or abs(int(eau[i, j]) - int(eau[i + 1, j + da])) > 1: continue
+            c = min(((i + 1, j), (i, j + da)), key=lambda p: h[p]); nv = min(eau[i, j], eau[i + 1, j + da])
+            if pris[c] or h[c] > nv + 2: continue
+            eau[c] = nv; h[c] = min(h[c], nv - 1); T["n"][c] = 0; T["mat"][c] = T["mat"][i, j]; T["bio"][c] = T["bio"][i, j]; e[c] = True
+    # une berge n'est jamais plus basse que l'eau qu'elle touche
+    haute = nd.maximum_filter(np.where(e, eau, -99), footprint=np.array([[0, 1, 0], [1, 1, 1], [0, 1, 0]])); q = ~e & (haute > h) & ~pris; h[q] = haute[q]; T["n"][q] = 0
+    return faits
 
 
 def nappes(T, crat=None, grande=700, petite=120):
@@ -121,8 +237,10 @@ def nappes(T, crat=None, grande=700, petite=120):
 if __name__ == "__main__":
     q = np.load(ICI / "terrain.npz"); T = {k: q[k].copy() for k in q.files}; av = T["h"].copy(); k = bord_de_carte(T); print(k, "colonnes changées ; terres intactes :", bool((T["h"][T["eau"] < -90] == av[T["eau"] < -90]).all()))
     for nom, l in (("nord", T["h"][0]), ("sud", T["h"][-1]), ("ouest", T["h"][:, 0]), ("est", T["h"][:, -1])): print("  bord", nom, "hauteurs", np.unique(l)[:6])
+    p = combler(T); print("trous rebouchés (x, z, profondeur, cases) :", p); q = pointes(T); print("pointes de falaise :", q, "colonnes relevées"); p = len(p) + q
     a, f_ = parois(T); print("bords de paroi gardés :", a, "; morceaux isolés rendus à la pente :", f_); c = 0
-    p = pointes(T); print("pointes de falaise :", p, "colonnes relevées")
+    if "onduler" in sys.argv:
+        o = onduler(T, np.unpackbits(np.load(ICI / "cache/occupe_plan.npz")["pris"]).reshape(T["h"].shape).astype(bool)); print("côtes et ruisseaux ondulés (sens, ligne, début, longueur) :", o); c += len(o)
     if "nappes" in sys.argv:
-        r = ICI / "cache/relief/crat.npy"; c, d, e = nappes(T, np.load(r, mmap_mode="r") if r.exists() else None); print("sol : cases changées", c, "; cases seules ou par deux :", d, "->", e)
+        r = ICI / "cache/crateres.npz"; k_, d, e = nappes(T, np.unpackbits(np.load(r)["crat"]).reshape(T["h"].shape) if r.exists() else None); c += k_; print("sol : cases changées", k_, "; cases seules ou par deux :", d, "->", e)
     if k or f_ or c or p: np.savez_compressed(ICI / "terrain.npz", **T)

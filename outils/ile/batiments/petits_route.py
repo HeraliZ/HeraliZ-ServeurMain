@@ -45,8 +45,9 @@ def petit_accident(v, alea, o):
     v.notes["sol"], v.notes["axe_route"] = "pilotis", 7
     a, b, c = (VOITURES[int(i)] for i in alea.permutation(len(VOITURES))[:3])
     v.conteneur(6, 1, 5, a, "west")                                        # la voie du sud (z 8 à 10) reste libre d'un bout à l'autre : une voiture passe
-    for n_ in (choix(v, o, "autre", ["vehicules_camionnette_rouge", "vehicules_camionnette_verte", b]), b, "vehicules_camionnette_rouge", "vehicules_camionnette_verte"):
-        if v.conteneur(11, 1, 4, n_, "north"):                             # venue du bas-côté nord ; la première qui tient contre l'autre
+    n_ = choix(v, o, "autre", ["vehicules_camionnette_rouge", "vehicules_camionnette_verte", b])
+    for x, z in ((11, 3), (12, 3), (13, 3), (14, 3)):                      # venue du bas-côté nord, contre l'aile de la première (les grandes berlines font une case de plus)
+        if v.conteneur(x, 1, z, n_, "north"):
             break
     v.avis[:] = [k for k in v.avis if "ne tient pas" not in k]
     v.pose(16, 1, 3, "u:epave_retournee[facing=%s]" % ("east" if alea.random() < .5 else "south"))

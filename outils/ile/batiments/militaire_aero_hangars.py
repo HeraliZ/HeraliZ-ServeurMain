@@ -3,7 +3,6 @@ from _militaire import *  # noqa: F401,F403
 from _militaire import alea_choix, rampe, hazard, hors_jeu, pose_si_libre, porte_salle, batiment, avec, etage, arche, pignon, nervure, coin, ventilation, lampes, rail, engin, abimer  # noqa: F401
 from _degats import trou_toit
 from _grands import poser_grand
-import _militaire_avions as AV
 
 VUES = {"aero_hangar_arche": [("Entrée", 20.5, 2.62, 41.0, 180, 0), ("Le chasseur", 29.5, 2.62, 34.0, 136, 6), ("Atelier ouest", 7.5, 2.62, 8.5, 335, 8), ("Fond du hangar", 31.0, 2.62, 30.0, 140, 4),
                               ("Bureau des mécaniciens", 34.5, 2.62, 14.3, 145, 8), ("Vu du bureau haut", 29.0, 6.62, 13.5, 50, 14)]}
@@ -312,12 +311,12 @@ def aero_hangar_charpente(v, alea, o):
     v.entree(16, z0 - 1, "north", principale=False)
 
 
-VUES["aero_hangar_entretien"] = [("Entrée de l'atelier", 12.5, 2.62, 36.5, 205, 0), ("Avion démonté", 38.5, 2.62, 30.5, 130, 0), ("Depuis la galerie", 40.5, 7.62, 12.5, 45, 20), ("Magasin de pièces", 22.4, 2.62, 9.4, 115, 6),
+VUES["aero_hangar_entretien"] = [("Entrée de l'atelier", 12.5, 2.62, 36.5, 205, 0), ("Avion démonté", 31.0, 2.62, 32.5, 128, 2), ("Depuis la galerie", 40.5, 7.62, 12.5, 45, 20), ("Magasin de pièces", 22.4, 2.62, 9.4, 115, 6),
                                  ("Atelier moteurs", 28.6, 2.62, 9.4, 230, 8), ("Bureau d'études", 5.6, 7.62, 9.4, 215, 8), ("Archives techniques", 26.4, 7.62, 9.4, 130, 8), ("Salle de repos", 46.4, 7.62, 9.4, 140, 8)]
 
 
 @batiment("aero_hangar_entretien", "militaire", (52, 21, 47), niveau=4, zones=("aerodrome",), cave=3, unique=True,
-          note="hangar d'entretien à toits en dents de scie : avion de liaison démonté sur vérins, pont roulant, galerie et bureaux, magasin de pièces")
+          note="hangar d'entretien à toits en dents de scie : bimoteur de liaison en réparation sur vérins, pont roulant, galerie et bureaux, magasin de pièces")
 def aero_hangar_entretien(v, alea, o):
     P, S, W = BETON, SOMBRE, "prismarine_bricks"
     x0, x1, z0, z1 = 4, 47, 10, 38
@@ -369,38 +368,26 @@ def aero_hangar_entretien(v, alea, o):
     v.boite(41, 1, z1, 41, 2, z1, AIR)
     v.porte(41, 1, z1, "d:porte_atelier", "south")
     v.boite(40, 4, z1 + 1, 42, 4, z1 + 2, "d:tole_larmee_dalle[type=top]")
-    # ------------------------------------------------------------ avion démonté, aile sur tréteaux, moteur sur berceau
-    c = AV.liaison(True)
-    v.coller(c, 11, 0, 16)
-    AV.aile_deposee(v, 13, 1, 19)
-    for z, n in ((22, "d:pneu[axis=z]"), (23, "d:barreaux"), (24, "d:pneu[axis=z]")):
-        v.pose(37, 2, z, n)
-        v.pose(37, 1, z, "u:echaf_croix[facing=south]" if z != 23 else "d:tole_larmee_mur")
-    # échafaudage et escalier d'accès autour de la dérive
-    for x, z in ((21, 15), (21, 17), (27, 15), (27, 17)):
-        for y in range(1, 6):
-            v.pose(x, y, z, "scaffolding[distance=0,bottom=false]")
-    for x in (21, 22, 23, 25, 26, 27):
-        v.boite(x, 6, 15, x, 6, 17, "d:tole_larmee_dalle[type=bottom]")
-    v.boite(21, 6, 15, 27, 6, 15, "d:tole_larmee_dalle[type=bottom]")
-    for i in range(6):
-        v.pose(33 - i, 1 + i, 15, "d:tole_larmee_escalier[facing=west]")
-        v.pose(33 - i, 1 + i, 16, "d:tole_larmee_escalier[facing=west]")
-        if i in (2, 5):
-            v.boite(33 - i, 1, 16, 33 - i, i, 16, "d:tole_larmee_mur")
-    rampe(v, 33, 1, 15, "west", 6, "north")
-    rampe(v, 33, 1, 16, "west", 6, "south")
-    rail(v, 21, 15, 27, 15, 7, "north")
+    # ------------------------------------------------------------ bimoteur de liaison en réparation (vrai modèle, à ne poser qu'une fois), nez vers le rideau
+    ax, az = 17, 18
+    poser_grand(v, ax, 1, az, "bimoteur_verins", "south")
+    coin(v, ax, 1, az + 1, "escabeau_piste", "north")                # derrière l'aile restée en place
+    for x, z, n, f in ((ax + 9, az, "etabli_outils", "south"), (ax + 12, az, "t2_servante", "south"), (ax + 10, az + 3, "cables_au_sol", "south")):      # derrière l'aile sur tréteaux
+        coin(v, x, 1, z, n, f)
+    # travée est : la place d'un avion parti, pièces laissées autour
+    v.murs(32, 0, 18, 39, 0, 32, "d:marquage_jaune")
+    for x, z, n, f in ((33, 18, "helice_avion", "south"), (36, 26, "t5_palette_largage", "south"), (33, 30, "t1_pneus", "south"), (38, 21, "t4_bobine_cable", "west")):
+        coin(v, x, 1, z, n, f)
     # pont roulant jaune
     for z in range(z0 + 1, z1):
         v.pose(x0 + 1, 10, z, S)
         v.pose(x1 - 1, 10, z, S)
-    v.boite(x0 + 2, 10, 28, x1 - 2, 10, 28, "yellow_terracotta")
-    v.boite(x0 + 1, 11, 27, x0 + 1, 11, 29, "yellow_terracotta")
-    v.boite(x1 - 1, 11, 27, x1 - 1, 11, 29, "yellow_terracotta")
-    v.boite(30, 9, 28, 31, 9, 28, "yellow_terracotta")
-    v.boite(30, 7, 28, 30, 8, 28, "chain")
-    v.pose(30, 6, 28, "d:crochet_grue")
+    v.boite(x0 + 2, 10, 25, x1 - 2, 10, 25, "yellow_terracotta")
+    v.boite(x0 + 1, 11, 24, x0 + 1, 11, 26, "yellow_terracotta")
+    v.boite(x1 - 1, 11, 24, x1 - 1, 11, 26, "yellow_terracotta")
+    v.boite(ax + 7, 9, 25, ax + 8, 9, 25, "yellow_terracotta")       # le crochet pend au-dessus du moteur déposé
+    v.boite(ax + 7, 7, 25, ax + 7, 8, 25, "chain")
+    v.pose(ax + 7, 6, 25, "d:crochet_grue")
     hors_jeu(v, x0 + 1, 11, z0 + 1, x1 - 1, 12, z1 - 1)
     # sol
     for x in range(12, 37):
@@ -413,10 +400,11 @@ def aero_hangar_entretien(v, alea, o):
     for x, z, n, f in ((5, 20, "t3_etabli_outils", "east"), (5, 22, "t2_servante", "east"), (5, 23, "t2_etagere_garage", "east"), (5, 25, "etabli_outils", "east"), (5, 27, "t4_caisse_genie", "east"), (5, 29, "pompe_industrielle", "east"),
                        (5, 33, "t4_futs", "east"), (46, 15, "t5_caisse_pieces_blinde", "west"), (46, 18, "etagere_atelier", "west"),
                        (46, 22, "t3_etabli_outils", "west"), (46, 25, "t5_bloc_batteries", "west"), (46, 27, "t3_extincteur_chariot", "west"), (46, 30, "t2_etagere_garage_penchee", "west"),
-                       (34, 22, "t2_caisse_outils", "south"), (20, 33, "t2_servante", "south"), (30, 35, "t4_table_armurier", "south"), (41, 24, "t5_caisse_fusees", "west"), (28, 21, "cables_au_sol", "south"),
-                       (10, 17, "touret_cable", "south"), (29, 29, "escabeau_piste", "south")):
+                       (34, 22, "t2_caisse_outils", "south"), (20, 33, "t2_servante", "south"), (30, 35, "t4_table_armurier", "south"), (41, 24, "t5_caisse_fusees", "west"),
+                       (10, 17, "touret_cable", "south")):
         coin(v, x, 1, z, n, f)
     engin(v, 42, 1, 34, "chariot_elevateur", "west")
+    engin(v, 9, 1, 30, "tracteur_portuaire", "south")                # il a rentré l'avion
     # ------------------------------------------------------------ bloc nord : services en bas, bureaux et galerie en haut
     a = ["#===######==###==##^#####==###==###=##==####",
          "#Aa.B#G.g.k.g.Q#....#T,..T,..M.#t.t#L.l...V#",

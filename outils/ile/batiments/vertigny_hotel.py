@@ -126,7 +126,8 @@ def vertigny_hotel(v, alea, o):
     for i, y in enumerate(ys[1:], 1):                                # moquette : entière là où l'hôtel est meublé, en lambeaux ailleurs
         v.boite(5, y, 6, 39, y, 23, "d:moquette_rouge")
         if i not in (1, 2, 9):
-            v.remplacer(5, y, 6, 39, y, 23, "d:moquette_rouge", "smooth_stone", 0.72)
+            for dz, dx in np.argwhere(v.taches((1, 18, 35), 0.70, 6.5)[0]):      # de grands lambeaux, jamais des carrés semés
+                v.pose(5 + int(dx), y, 6 + int(dz), "smooth_stone")
         for z in (13, 16):
             v.boite(5, y + 1, z, 39, y + 3, z, "d:papier_peint_vert")
     # noyau : escalier, deux ascenseurs, le reste plein (rien à dessiner)

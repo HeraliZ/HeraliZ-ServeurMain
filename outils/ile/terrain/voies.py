@@ -1,4 +1,4 @@
-"""Places déjà prises (routes, rails, bâtiments de toutes les listes de villes/) -> cache/voies.npz, pour que gradins.py n'y mette pas de falaise.  python voies.py"""
+"""Places déjà prises (routes, rails, bâtiments de toutes les listes de villes/) -> cache/voies.npz, pour que gradins.py n'y mette pas de falaise.  python voies.py ; python voies.py plan : ce que le dernier plan a posé -> cache/occupe_plan.npz (bord.py)"""
 import pickle
 import sys
 from pathlib import Path
@@ -34,5 +34,14 @@ def lire():
     return np.unpackbits(np.load(f)["voies"]).reshape(4096, 4096) if f.exists() else None
 
 
+def du_plan():
+    """Tout ce que le dernier « assembler.py plan » a posé (voies, boîtes des bâtiments, objets d'aménagement) -> cache/occupe_plan.npz, pour les retouches de bord.py."""
+    import assembler as AS
+    P = AS.charger_plan(); o = P["T"]["occupe"] > 0
+    for p in P["poses"]: o[max(0, p["z"] + 2048):p["z"] + 2048 + p["p"], max(0, p["x"] + 2048):p["x"] + 2048 + p["l"]] = True
+    q = np.asarray(P.get("extra", ()), np.int64).reshape(-1, 4); x, z = q[:, 0] + 2048, q[:, 2] + 2048; k = (x >= 0) & (z >= 0) & (x < 4096) & (z < 4096); o[z[k], x[k]] = True
+    print(len(P["poses"]), "bâtiments,", int(o.sum()), "cases prises"); np.savez_compressed(ICI / "cache/occupe_plan.npz", pris=np.packbits(o))
+
+
 if __name__ == "__main__":
-    main()
+    du_plan() if "plan" in sys.argv else main()

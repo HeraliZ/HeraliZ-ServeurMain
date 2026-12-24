@@ -1,7 +1,7 @@
-"""14 vues de nature sans tronc devant l'objectif, sur le terrain et la végétation d'aujourd'hui."""
-import os, sys; S=os.environ.get('S','atelier'); sys.path[:0]=[S+'/ile/terrain',S+'/ile']
-import numpy as np, math, vegetation as V, paysage as PA, voies as VO
-q=np.load(S+'/ile/terrain/terrain.npz'); T={k:q[k] for k in q.files}; T['occupe']=(VO.lire()>0).astype(np.uint8)
+"""14 vues de nature sans tronc devant l'objectif, sur le terrain et la végétation d'aujourd'hui (VEG=vegetation_essai : avec une copie de vegetation.py ; places prises : voies.py plan)."""
+import importlib, os, sys; S=os.environ.get('S','atelier'); sys.path[:0]=[S+'/ile/terrain',S+'/ile']
+import numpy as np, math, paysage as PA, voies as VO; V=importlib.import_module(os.environ.get('VEG','vegetation'))
+q=np.load(S+'/ile/terrain/terrain.npz'); T={k:q[k] for k in q.files}; f_=S+'/ile/terrain/cache/occupe_plan.npz'; T['occupe']=(np.unpackbits(np.load(f_)['pris']).reshape(4096,4096) if os.path.exists(f_) else (VO.lire()>0)).astype(np.uint8)
 D=V.disposer(T); F=V.formes(); A=D[D[:,4]==0]; P=A[:,:2]-2048; H=T['h']+T['n']/8.0; E=T['eau']; rg=np.random.default_rng(5)
 fam={k:set(i+t for i in v for t in range(F['quarts'][i])) for k,v in F['idx'].items()}
 def dense(noms,evite=()):
@@ -35,6 +35,17 @@ def ajouter(nom,b,oeil,ta):
 ajouter('foret_sapins',chercher(*dense(['sapin']),24),'+1.7',-6); ajouter('foret_chenes',chercher(*dense(['chene','hetre']),24),'+1.7',-6); ajouter('foret_bouleaux',chercher(*dense(['bouleau']),24),'+1.7',-6); ajouter('foret_pins',chercher(*dense(['pin']),24),'+1.7',-6)
 ajouter('sapins_enneiges',chercher(*dense(['sapin_neige']),24),'+1.7',-4); ajouter('arbres_morts',chercher(*dense(['mort','brule']),24),'+1.7',-4); ajouter('ruisseau_source',chercher(-13,-379,20,eaux=3),'+3',8); ajouter('desert_canyon',chercher(1357,-338,14,la=352),'+4',2)
 ajouter('palmiers_oasis',chercher(1108,-164,24,eaux=3),'+1.7',-2); ajouter('falaise_chateau',chercher(-985,1235,18,la=90),'+3',-4); ajouter('sommet',chercher(-420,-560,14,la=0),'+2',8)
+b=None                                                               # un tronc couché vu de côté, la forêt derrière
+for x,z,f,_,_ in D[D[:,4]>=4][::3]:
+    c=F['b'][F['deb'][f]:F['deb'][f+1]]; cx,cz=x-2048+c[:,0].mean()+.5,z-2048+c[:,2].mean()+.5; long_=0 if np.ptp(c[:,0])>np.ptp(c[:,2]) else 1
+    for _ in range(12):
+        a=rg.uniform(0,6.28); d=rg.uniform(5.5,7.5); vx,vz=math.cos(a),math.sin(a); p,q=cx+vx*d,cz+vz*d
+        if abs((vx,vz)[long_])>.55 or eau(p,q) or T['occupe'][int(q)+2048,int(p)+2048] or abs(h(p,q)-h(cx,cz))>.8: continue
+        e=np.hypot(P[:,0]-p,P[:,1]-q); r=P[e<45]; u=-(r[:,0]-p)*vx-(r[:,1]-q)*vz; w=np.abs((r[:,0]-p)*vz-(r[:,1]-q)*vx)
+        if e.min()<2.8 or ((u>0)&(u<d+3)&(w<2.4)).any(): continue
+        n=min(int(((u>d+3)&(w<u*.7)).sum()),18)
+        if b is None or n>b[0]: b=(float(n),p,q,math.degrees(math.atan2(vx,-vz))%360)
+ajouter('tronc_couche',b,'+1.7',9)
 G={'arche':[],'iceberg':[],'aiguille':[]}
 for x,z,y,f in PA.places(T):
     R=int(np.abs(f[:,[0,2]]).max()); g='arche' if y>62 else 'iceberg' if (f[:,3]==PA.B.ID('packed_ice')).any() else 'aiguille'

@@ -80,7 +80,7 @@ def main():
         s.arreter(60)
         sys.exit("[lot] le serveur n'a pas démarré (console_lot.log)")
     time.sleep(8)
-    rapport, faux = [], []
+    rapport, faux, comptes = [], [], []
 
     def jouer(c, delai=6.0, pause=0.25):
         """Envoie une commande ; rend les lignes que la console a répondues."""
@@ -110,6 +110,7 @@ def main():
         r = jouer(c, 10, 1.5)
         vu = sum(1 for l in r if re.search(motif, l))
         rapport += ["", "== %s : %d dans le lot, %d dans la liste" % (quoi, voulu, vu)] + ["    " + l[:300] for l in r]
+        comptes.append("%s %d sur %d" % (quoi, vu, voulu))
         if vu < voulu:
             faux.append("%s : %d posés, %d dans la liste (%s)" % (quoi, voulu, vu, c))
         if c == "salle liste":
@@ -123,13 +124,14 @@ def main():
             ok += 1
             ou[m[2]] = ou.get(m[2], 0) + 1
     rapport += ["", "== arrivées : %d trouvées sur 60, %d zones différentes : %s" % (ok, len(ou), ou)]
+    comptes.append("arrivées de joueurs trouvées %d sur 60, dans %d zones" % (ok, len(ou)))
     if ok < 57:
         faux.append("arrivées : %d trouvées sur 60" % ok)
     for c in ("train info", "extraction rotation", "carte recycleurs", "heralizloot zones", "diag etat"):
         rapport += ["", "== " + c] + ["    " + l[:300] for l in jouer(c, 20, 1.5)[:60]]
     s.arreter(300)
     erreurs = [l for l in s.depuis(0) if re.search(r"\b(?:ERROR|FATAL)\]|Exception", l) and not l.lstrip().startswith("at ")]
-    tete = ["Lot %s : %d commandes jouées, %d problème(s), %d ligne(s) d'erreur au journal" % (a.lot, len(cmds), len(faux), len(erreurs))] + ["- " + f for f in faux]
+    tete = ["Lot %s : %d commandes jouées, %d problème(s), %d ligne(s) d'erreur au journal" % (a.lot, len(cmds), len(faux), len(erreurs))] + ["- " + f for f in faux] + ["vu en jeu : " + " ; ".join(comptes)]
     texte = "\n".join(tete + [""] + rapport) + "\n"
     if a.rapport:
         Path(a.rapport).write_text(texte, encoding="utf-8")

@@ -324,7 +324,7 @@ def gaz_cuve_eventree(v, alea, o):
     NOIR, SUIE, AXE = "blackstone", "basalt", 322
     ouv = lambda x, z: (math.degrees(math.atan2(x - cx, z - cz)) + 360) % 360  # noqa: E731   0 = sud, 90 = est
     zig = [[float(alea.uniform(-1, 1)) for _ in range(8)] for _ in range(2)]
-    demi = lambda y, c: 9 + 17 * ((y - 1) / (h - 1)) ** .75 + 4.5 * zig[c][(y - 1) // 2 % 8] * (1 if 1 < y < h else .3)  # noqa: E731
+    demi = lambda y, c: 9 + 17 * ((y - 1) / (h - 1)) ** .75 + 2.6 * zig[c][(y - 1) // 2 % 8] * (1 if 1 < y < h else .3)  # noqa: E731
     for x, z in bord:
         da = (ouv(x, z) - AXE + 180) % 360 - 180
         for y in range(1, h + 1):
@@ -342,11 +342,11 @@ def gaz_cuve_eventree(v, alea, o):
         for y in range(2, h + 1):
             a = math.radians(AXE + sg * (demi(y, c) + 2))
             rx, rz, tx, tz = math.sin(a), math.cos(a), math.cos(a) * sg, -math.sin(a) * sg
-            L = 1.4 + 3.4 * math.sin(math.pi * (y - 1) / h) ** .8 + .8 * zig[c][(y // 3) % 8]
+            L = 1.5 + 3.7 * math.sin(math.pi * (y - 1) / h) ** .8                      # bord courbe, d'un seul trait : pas de cubes isolés
             for k in range(1, int(L * 2) + 1):
                 q = (int(round(cx + rx * (r + k * .40) + tx * k * .34)), y, int(round(cz + rz * (r + k * .40) + tz * k * .34)))
                 if v.dedans(*q) and v.libre(*q) and (q[0], q[2]) not in s:
-                    v.pose(*q, SUIE if k > L * 2 - 1 else "d:panneau_carlingue")
+                    v.pose(*q, SUIE if k == 1 else "d:panneau_carlingue")
     for x, z, e in ((14, 32, "d:panneau_carlingue"), (12, 31, "d:panneau_carlingue"), (13, 31, "d:panneau_carlingue"), (13, 32, "d:panneau_carlingue"), (12, 32, SUIE), (6, 28, "d:panneau_carlingue"),
                     (7, 28, "d:panneau_carlingue"), (7, 29, "d:panneau_carlingue"), (8, 30, "d:carlingue_grise_dalle[type=bottom]"), (15, 32, "d:carlingue_grise_dalle[type=bottom]")):
         if v.libre(x, 1, z):

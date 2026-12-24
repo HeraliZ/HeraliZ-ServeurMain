@@ -453,11 +453,15 @@ class Blocs:
         return self.vus[c]
 
     def vide(self, x, y, z):
-        """La case est-elle vraiment vide (air, ou une herbe qui s'efface) ? Une touffe dans sa couche ne se remplace pas (drapeau de Vertigny refusé le 24/12)."""
+        """La case est-elle vraiment vide (0 : jamais écrite, 1 : air, ou une herbe qui s'efface) ? Une touffe dans sa couche ne se remplace pas (drapeau de Vertigny refusé le 24/12)."""
         if self.a is None:
             return True
         i = int(self.carre(x, z, 3)[0][y + 64, 3, 3])
-        return i == 1 or self.b.base(i) in ("minecraft:grass", "minecraft:fern", "minecraft:dead_bush")
+        return i <= 1 or self.b.base(i) in ("minecraft:grass", "minecraft:fern", "minecraft:dead_bush")
+
+    def appui(self, x, y, z):
+        """Le bloc du dessous porte-t-il ? (une cour d'entrée de métro est creusée sous le niveau du terrain : drapeau de Vertigny refusé le 24/12)"""
+        return self.a is None or bool(self.carre(x, z, 3)[1][y + 63, 3, 3])
 
     def degage(self, x, z, r, ecart=1.3, haut=40, part_ciel=0.94):
         """Un cercle dégagé autour de (x, z) : sol presque plat, sec, rien de solide au-dessus. Renvoie "" ou ce qui gêne."""
@@ -525,7 +529,7 @@ def place_du_drapeau(I, B, q):
             break
         x, z = q["x"] + int(xx[i, j]), q["z"] + int(zz[i, j])
         y = int(math.floor(I.s[I.i(x, z)] + 0.999))
-        if not B.degage(x, z, 2, 0.6, 14, 0.99) and B.vide(x, y, z):
+        if not B.degage(x, z, 2, 0.6, 14, 0.99) and B.vide(x, y, z) and B.appui(x, y, z):
             c = ("est" if x < q["x"] else "ouest") if abs(x - q["x"]) > abs(z - q["z"]) else ("sud" if z < q["z"] else "nord")
             return x, y, z, c
     avis("drapeau %s : aucun endroit dégagé près du centre, posé au centre" % q["id"])
@@ -692,7 +696,7 @@ def arrivees(I, terr, radio, froid, reg):
 
 
 # ------------------------------------------------------------------------------------------------ 7. salles à carte, portes de bunker, coffres T7
-SALLES_VOULUES = {"arctique": "rouge", "plateforme": "rouge", "aerodrome": "rouge", "base_sentinelle": "bleue", "labo": "bleue", "radio": "bleue", "silo": "bleue",
+SALLES_VOULUES = {"arctique": "rouge", "plateforme": "rouge", "aerodrome": "rouge", "base_sentinelle": "bleue", "labo": "bleue", "radio": "bleue", "silo": "rouge",
                   "port": "verte", "tcherno": "verte", "clairval": "verte", "belcourt": "verte", "prison": "verte"}
 
 
@@ -866,6 +870,20 @@ def resume_par_lieu(I, ext, arr, chambres, bunkers, t7, machines, zomb):
     return out
 
 
+def lieux_vides(I, lieux, peu=5):
+    """[défaut] : un lieu nommé sur la carte M doit avoir quelque chose à voir et à fouiller à l'endroit de son nom (dans son rayon et un peu plus, environ 60 blocs)."""
+    R = {q["nom"]: q["r"] for q in I.lieux}
+    out = []
+    for _, nom, x, z in lieux:
+        d = R.get(nom, 50) * 1.15 + 10
+        l = [p for p in I.poses if p["taille"][0] and math.hypot(p["x"] + p["taille"][0] / 2 - x, p["z"] + p["taille"][2] / 2 - z) <= d]
+        n = sum(len(p["loot"]) for p in l)
+        if not l or n < peu:
+            pres = min((math.hypot(max(p["x"] - x, 0, x - p["x"] - p["taille"][0]), max(p["z"] - z, 0, z - p["z"] - p["taille"][2])) for p in I.poses if p["taille"][0]), default=9999)
+            out.append("%s (%d %d) : %s ; le bâtiment le plus proche est à %d blocs" % (nom, x, z, "%d conteneur(s) seulement" % n if l else "RIEN de construit", pres))
+    return out
+
+
 def recycleurs_poses(I):
     """[(x, y, z, face, bâtiment, lieu)] des recycleurs de terrain (recycleurs.py, posés dans leur bâtiment) ; dit ceux qui manquent."""
     out = []
@@ -980,13 +998,14 @@ def lire_depot(chemin):
 
 
 def reglages_du_depot(I, froid):
-    """{chemin: texte} des réglages à remplacer le jour de la bascule."""
+    """{chemin: texte} des réglages à changer le jour de la bascule : version actuelle du dépôt, où seuls les morceaux de la carte changent (outils/reglages_carte.py les y
+    remet de même : sa liste PARTAGES suit cette fonction)."""
     out = {}
     # récolte : zone de neige = le froid de la nouvelle carte
     c = "serveur/config/heraliz_recolte/recolte.json"
     t = lire_depot(c)
-    pts = ",\n".join("      [%d, %d]" % (a, b) for a, b in froid)
-    n, k = re.subn(r'("contour": )\[\s*(?:\[\s*-?\d+\s*,\s*-?\d+\s*\]\s*,?\s*)+\]', lambda m: m[1] + "[\n" + pts + "\n    ]", t)
+    pts = ", ".join("[%d, %d]" % (a, b) for a, b in froid)
+    n, k = re.subn(r'("contour":\s*)\[\s*(?:\[\s*-?\d+\s*,\s*-?\d+\s*\]\s*,?\s*)+\]', lambda m: m[1] + "[" + pts + "]", t)
     assert k == 1 and json.loads(n)["neige"]["contour"] == [list(p) for p in froid]
     out[c] = n
     # labo sous-marin : eaux où il faut la tenue de plongée, vitres incassables
@@ -1244,6 +1263,9 @@ def main():
     dit.append("Recycleurs de terrain : %d%s" % (len(machines), " (" + ", ".join("%s %d %d %d" % (m[5], *m[:3]) for m in machines) + ")" if machines else ""))
     dit.append("Lot de commandes %s : %d commandes, dont %d warps du staff" % (VERSION, len(c or []), len(warps)))
     dit += ["", "%d point(s) à revoir :" % len(AVIS)] + ["- " + t for t in AVIS] + resume_par_lieu(I, ext, arr, chambres, bunkers, t7, machines, zomb)
+    vides = lieux_vides(I, lieux)
+    if vides:                                                       # tout en haut : le joueur lit ce nom sur sa carte et ne trouve rien
+        dit = ["DÉFAUT : %d lieu(x) nommé(s) sur la carte M et presque vides" % len(vides)] + ["- " + t for t in vides] + [""] + dit
     ecrire(S / "controle.txt", "\n".join(dit) + "\n")
     ecrire(S / "points.json", json.dumps({"extractions": ext, "arrivees": arr, "drapeaux": drapeaux, "salles": chambres, "bunkers": bunkers, "t7": t7, "lieux": lieux, "zombies": zomb, "recycleurs": machines, "warps": warps}, ensure_ascii=False, indent=1) + "\n")
     apercu(I, S / "apercu.jpg", terr, drapeaux, effets, ext, arr, chambres, bunkers, t7, lieux)

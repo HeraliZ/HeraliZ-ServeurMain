@@ -472,9 +472,14 @@ def sous_sol_coffres(v, alea):
     v.boite(15, -6, 13, 16, -2, 27, D)
     v.vide(15, -6, 19, 16, -4, 21)
     porte_a_carte(v, 15, -6, 20, "qe_containment_door", "west")
-    for z in range(13, 28):                                          # murs de coffres
-        if z not in (19, 20, 21):
-            pass
+    # murs de petits coffres, par travées entre des piliers ; deux îlots de coffres dos à dos font trois allées
+    COFFRES = "chiseled_stone_bricks"
+    for i in range(15):
+        if i % 5 != 4:
+            v.boite(17 + i, -6, 12, 17 + i, -4, 12, COFFRES); v.boite(17 + i, -6, 28, 17 + i, -4, 28, COFFRES); v.boite(32, -6, 13 + i, 32, -4, 13 + i, COFFRES)
+    for x in (20, 26):
+        for z in (17, 22):
+            v.boite(x, -6, z, x + 3, -5, z + 1, COFFRES); v.boite(x, -4, z, x + 3, -4, z + 1, D)
     l = [(17, -6, 13, "t6_coffres_banque", "south"), (19, -6, 13, "t6_coffres_banque", "south"), (22, -6, 13, "t6_coffre_fort_grand", "south"), (25, -6, 13, "t6_coffres_banque", "south"), (28, -6, 13, "t4_caisse_munitions_bois", "south"),
          (31, -6, 16, "t6_coffres_banque", "west"), (31, -6, 19, "t5_armoire_armes", "west"), (31, -6, 22, "t6_caisse_lingots", "west"), (18, -6, 27, "t6_chariot_fonds", "north"), (21, -6, 27, "t6_valise_fonds", "north"), (26, -6, 27, "t5_caisse_optiques", "north"),
          (29, -6, 27, "t6_coffre_code", "north")]
@@ -483,7 +488,11 @@ def sous_sol_coffres(v, alea):
         poser(v, x, -6, 13, "casiers_ecole" if x % 2 else "casiers_ecole_ouverts", "south")
     for z in (14, 18, 21, 25):
         poser(v, 31, -6, z, "casiers_ecole", "west")
-    v.meuble(23, -6, 20, "table_metal", "south"); v.meuble(24, -6, 20, "table_metal", "south"); v.meuble(23, -6, 21, "chaise_bureau_renversee", "south"); v.meuble(26, -6, 18, "papiers_au_sol", "south"); v.meuble(20, -6, 23, "papiers_au_sol", "south")
+    # le tri des fonds, abandonné en pleine évacuation
+    v.meuble(23, -6, 20, "table_metal", "south"); v.meuble(24, -6, 20, "table_metal", "south"); v.meuble(23, -6, 21, "chaise_bureau_renversee", "south")
+    for x, z, n, f in ((20, 15, "papiers_au_sol", "south"), (28, 20, "papiers_au_sol", "west"), (24, 25, "papiers_au_sol", "south"), (30, 24, "caisse_scelles_ouverte", "west"), (24, 23, "cartons_archives", "north"), (25, 17, "cartons_eventres", "south"),
+                       (19, 24, "chaise_bureau", "east"), (30, 14, "cartons_archives", "south")):
+        poser(v, x, -6, z, n, f)
     for x, z in ((21, 17), (27, 23)):
         v.pose(x, -3, z, "d:lampe_urgence")
     v.pose(12, -2, 18, "d:lampe_urgence"); v.pose(12, -2, 26, "d:lampe_urgence")

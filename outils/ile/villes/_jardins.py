@@ -1468,30 +1468,40 @@ def sur_route(v, nom, rue, d, **o):
     return v.poser(nom, int(round(x)), int(round(z)), q, style="rien", verifier=False, route=1, **o)
 
 
-def au_ras(v, styles=("mitoyen", "centre", "commerce", "public"), loin=7.5):
-    """Après W.hauteurs : les façades sur rue s'ouvrent exactement au niveau du trottoir devant leur porte (pas de marche de deux blocs au bord d'une ruelle en pente)."""
-    from scipy import ndimage as nd
+def au_ras(v, styles=("mitoyen", "centre", "commerce", "public"), loin=10.5):
+    """Après W.hauteurs : les façades sur rue s'ouvrent exactement au niveau du trottoir devant leur porte. Les autres maisons, si la rue est à moins de huit blocs de leur porte, restent à une marche d'elle
+    (jamais deux blocs au-dessus ou au-dessous) ; le jardin de derrière rattrape la pente (seuil_arriere)."""
     voie = np.isin(v.zv, (1, 2, 3))
-    d, (jj, ii) = nd.distance_transform_edt(~voie, return_indices=True)
     for b in v.b:
-        if b["style"] not in styles or b.get("parent") is not None or "_marche" not in b:
+        if b.get("parent") is not None or "_marche" not in b:
             continue
         f = U.fiche(b["nom"], b["graine"], b["q"], {k: o for k, o in b["opts"].items() if k not in ("chevauche", "route", "y")})
         i, j = b["x"] - v.x0, b["z"] - v.z0
-        e = [q for q in f.entrees if q[3]] or f.entrees
         l = []
-        for x, z, face, _ in e:
+        for x, z, face, _ in [q for q in f.entrees if q[3]] or f.entrees:
             dx, dz = {"south": (0, 1), "north": (0, -1), "east": (1, 0), "west": (-1, 0)}[face]
-            for k in range(1, 10):
+            for k in range(1, 13):
                 a, c = j + int(z) + dz * k, i + int(x) + dx * k
                 if 0 <= a < v.H and 0 <= c < v.W and voie[a, c]:
                     l.append((k, float(v.top[a, c])))
                     break
-        if l:
-            k, r = min(l)
+        if not l:
+            continue
+        k, r = min(l)
+        if b["style"] in styles:
             if k <= loin:
-                b["opts"]["y"] = int(np.floor(r + .3)) - 1
-                b["_marche"] = float(np.floor(r + .3))
+                m = float(np.floor(r + .3))
+            else:
+                continue
+        elif k <= 8.5:
+            bas, haut = (r - .6, r + 1.15) if k <= 4.5 else (r - 1.0, r + 1.6)
+            m = float(b["_marche"])
+            if bas <= m <= haut:
+                continue
+            m = float(np.ceil(bas)) if m < bas else float(np.floor(haut))
+        else:
+            continue
+        b["opts"]["y"], b["_marche"] = int(m) - 1, m
 
 
 def angles(v, noms=("ville_angle_cafe", "ville_angle_quincaillerie"), maxi=6, lieux=None, style="mitoyen", rues=None, **o):

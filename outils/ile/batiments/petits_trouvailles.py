@@ -185,7 +185,19 @@ def trouvaille_route(v, alea, o):
             return valises()
         _c(v, 5, 4, "t1_caravane_abandonnee", "east"); _c(v, 3, 7, "t1_sacs_poubelle"); _c(v, 7, 7, "t2_glaciere"); v.pose(5, 1, 7, "d:chaise_metal[facing=north]"); v.pose(9, 1, 7, "d:chaise_bois_renversee[facing=west]")
 
-    _scene(v, o, [fosse, valises, moto, tracteur, controle, caddie, brancard, pillards, caravane])
+    def affiche():                                                       # un marcheur a dormi derrière le panneau, à l'abri du vent
+        if not dessine("panneau_publicitaire"):
+            return caddie()
+        v.meuble(2, 1, 4, "panneau_publicitaire", "south"); v.pose(3, 1, 3, "brown_carpet"); v.pose(4, 1, 3, "brown_carpet"); _c(v, 6, 3, "t2_sac_randonnee", "north"); feu(v, 4, 1); _c(v, 9, 6, "t1_corbeille_rue")
+
+    def tir():                                                           # stand de tir improvisé
+        if not dessine("cible_tir"):
+            return valises()
+        for x in (2, 5, 8):
+            v.meuble(x, 1, 1, "cible_tir", "south")
+        v.boite(3, 1, 6, 6, 1, 6, sl("spruce_slab", "top")); _c(v, 8, 6, "t3_housse_fusil"); _c(v, 1, 6, "t2_caisse_outils"); v.pose(4, 1, 7, "d:jonchee"); v.pose(6, 1, 7, "d:chaise_bois_renversee[facing=east]")
+
+    _scene(v, o, [fosse, valises, moto, tracteur, controle, caddie, brancard, pillards, caravane, affiche, tir])
     v.entree(5, 8)
 
 

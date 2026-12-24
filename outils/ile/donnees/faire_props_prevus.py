@@ -329,6 +329,14 @@ bimoteur_verins_aile_gauche|4x3x5|aile gauche, moteur capots ouverts
 bimoteur_verins_moteur_droit|2x3x5|nacelle vide, moteur droit sur son chariot
 bimoteur_verins_aile_deposee|4x2x7|bout d'aile droite sur deux tréteaux
 """)
+# vague 9 (24/12, 12 h 10) : avion de ligne écrasé
+p("exterieur", 9, """
+canot_sauvetage|4x2x3|canot gonflable orange et sa capote, un peu dégonflé, une rame ; face = l'ouverture de la capote
+toboggan_evacuation|2x3x5|toboggan gonflable jaune ; face = le bas ; le haut est à 3 blocs du sol, dans la rangée du fond
+""")
+p("interieur", 9, """
+masques_oxygene|1x1x1|masques à oxygène jaunes pendus au plafond, tuyaux emmêlés ; le haut de la case touche le plafond
+""")
 json.dump(L, open(Path(__file__).with_name("props_prevus.json"), "w"), ensure_ascii=False, indent=0)
 from collections import Counter
 print(len(L), Counter((v["qui"], v["vague"]) for v in L.values()))
