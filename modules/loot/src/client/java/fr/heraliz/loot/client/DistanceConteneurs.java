@@ -73,7 +73,9 @@ final class DistanceConteneurs {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level != monde) {
             monde = mc.level;
-            MORCEAUX.clear();
+            // des morceaux du nouveau monde sont peut-être déjà construits et notés ici : les oublier les laisserait pour toujours
+            // dans leur version de loin ; ceux de l'ancien monde partent plus bas, avec les morceaux déchargés
+            if (monde == null) MORCEAUX.clear();
         }
         if (monde == null || ++ticks % 2 != 0 || MORCEAUX.isEmpty()) return;
         int d = distance(), pres = VERS_PRES, loin = VERS_LOIN;
@@ -86,7 +88,7 @@ final class DistanceConteneurs {
             boolean l = d > 0 && choisir(avant, carre, d);
             if (l == avant) {
                 // morceau déchargé : oublié (il sera de nouveau compté à sa prochaine construction)
-                if (carre > 128 * 128 && !monde.hasChunk(SectionPos.x(s), SectionPos.z(s))) it.remove();
+                if (carre > 128 * 128 && !monde.getChunkSource().hasChunk(SectionPos.x(s), SectionPos.z(s))) it.remove();
                 continue;
             }
             if (l ? loin-- <= 0 : pres-- <= 0) continue;

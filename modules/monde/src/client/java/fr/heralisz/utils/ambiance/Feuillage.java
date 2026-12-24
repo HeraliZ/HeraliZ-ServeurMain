@@ -284,7 +284,8 @@ public final class Feuillage {
             for (int i = 0; i < COTES.length; i++) {
                 BlockState s = l.getBlockState(p.setWithOffset(ici, COTES[i]));
                 if (!s.isSolidRender(l, p)) {
-                    if (cote < 0) cote = i;
+                    // une couche de neige posée dessus cache toute la face du haut : les paquets partent alors d'un autre côté
+                    if (cote < 0 && Block.shouldRenderFace(Blocks.SNOW_BLOCK.defaultBlockState(), l, ici, COTES[i], p)) cote = i;
                 } else if (!s.is(Blocks.SNOW_BLOCK) || !dansUnArbre(l, p.immutable())) {
                     return null;
                 }
