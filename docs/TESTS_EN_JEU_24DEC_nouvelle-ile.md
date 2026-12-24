@@ -18,8 +18,8 @@ complète est dans `serveur/commandes/ile_24dec.txt` (lignes « warp nom »).
 
 - [ ] Fourgon et moto sur une route en pente (Belcourt, le Pic) : la voiture suit la pente, sans sauter ni rouler en l'air.
 - [ ] Traverser l'île d'une ville à l'autre : aucun bout de route bouché.
-- [ ] À bord, en bas de l'écran : vitesse, essence et état du véhicule se lisent d'un coup d'œil, au volant et en passager à deux ; rien ne reste
-  affiché une fois descendu.
+- [ ] À bord, en bas de l'écran : vie et faim comme à pied, puis vitesse, essence et état du véhicule ; se lisent d'un coup d'œil, au volant et en
+  passager à deux ; rien du véhicule ne reste affiché une fois descendu.
 - [ ] Le train : monter, faire un tour, descendre à une gare.
 
 ## 3. Loot et salles à carte
@@ -59,4 +59,5 @@ complète est dans `serveur/commandes/ile_24dec.txt` (lignes « warp nom »).
 | Meubles et arbres allégés de loin, pour un joueur | `/legers oui` ou `/legers non` |
 | Un meuble disparaît, clignote ou se voit changer de loin : tous en entier, pour tout le monde | `meubles_legers = false`, dans `heraliz_affichage-server.toml`, puis redémarrage |
 | À bord d'un véhicule : revenir à l'affichage vert d'origine | `tableau_vehicules = false`, dans `heraliz_affichage-server.toml`, puis redémarrage |
+| À bord d'un véhicule : cacher de nouveau la vie et la faim | `jauges_a_bord = false`, dans `heraliz_affichage-server.toml`, puis redémarrage |
 | Revenir à l'ancienne carte | `docs/NOUVELLE_CARTE.md`, section 8 (elle est mise de côté, jamais effacée) |

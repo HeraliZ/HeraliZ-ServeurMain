@@ -19,6 +19,7 @@ public final class AffichageConfig {
    private static final ForgeConfigSpec.BooleanValue ARBRES_NOUVEAUX;
    private static final ForgeConfigSpec.BooleanValue FOULE_GROUPEE;
    private static final ForgeConfigSpec.BooleanValue TABLEAU_VEHICULES;
+   private static final ForgeConfigSpec.BooleanValue JAUGES_A_BORD;
 
    static {
       ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
@@ -37,6 +38,8 @@ public final class AffichageConfig {
             .define("foule_groupee", true);
       TABLEAU_VEHICULES = b.comment("À bord d'un véhicule : true = notre tableau de bord (24/12) ; false = l'affichage vert d'origine du mod des véhicules.")
             .define("tableau_vehicules", true);
+      JAUGES_A_BORD = b.comment("Vie, faim, armure et air à bord d'un véhicule : true = visibles comme à pied (24/12) ; false = cachés, comme le mod des véhicules le fait.")
+            .define("jauges_a_bord", true);
       b.pop();
       SPEC = b.build();
    }
@@ -47,6 +50,8 @@ public final class AffichageConfig {
    public static volatile boolean fouleGroupee = true;
    /** Notre tableau de bord des véhicules, choisi par le serveur : lu à chaque image à bord. */
    public static volatile boolean tableauVehicules = true;
+   /** Vie, faim, armure et air laissés à l'écran à bord ({@code JaugesABord}). */
+   public static volatile boolean jaugesABord = true;
 
    private AffichageConfig() {}
 
@@ -61,6 +66,7 @@ public final class AffichageConfig {
       meublesLegers = MEUBLES_LEGERS.get();
       fouleGroupee = FOULE_GROUPEE.get();
       tableauVehicules = TABLEAU_VEHICULES.get();
+      jaugesABord = JAUGES_A_BORD.get();
    }
 
    /** Meubles légers permis par le serveur (true tant que rien n'est reçu). */

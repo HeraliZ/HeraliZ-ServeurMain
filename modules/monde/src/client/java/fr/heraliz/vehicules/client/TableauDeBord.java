@@ -28,12 +28,12 @@ import org.ywzj.vehicle.vehicle.LocalVehiclePlayer;
 
 /**
  * Tableau de bord des véhicules (24/12, demande du propriétaire : des interfaces propres, belles, fluides et simples), à la place de l'affichage de Limitless
- * Vehicle (boussole et noms en vert, barre fluo, « FUEL / POWER » en anglais). Une bande de verre en bas au milieu, là où la barre d'objets se cache à bord :
- * essence à gauche, vitesse au milieu, état du véhicule à droite ; dessous, son nom et ses places, une pastille chacune, la sienne cerclée. Un passager voit
- * la même chose en plus petit et plus léger, sans les jauges.
+ * Vehicle (boussole et noms en vert, barre fluo, « FUEL / POWER » en anglais). Une bande du même verre penché que les munitions, à la place exacte de la barre
+ * d'objets, qui se cache à bord, donc sous les jauges de vie et de faim ({@link JaugesABord}) : essence à gauche, vitesse au milieu, état du véhicule à droite ;
+ * dessous, son nom et ses places, une pastille chacune, la sienne cerclée. Un passager voit la même chose en plus petit et plus léger, sans les barres.
  * <ul>
  *   <li>Tout est blanc quand tout va bien. Essence : ambre sous 25 %, rouge sous 10 %. État : ambre sous 50 %, rouge sous 25 %, comme
- *   {@link BarreVieVehicules}. « Moteur coupé » ou « Réservoir vide » prend la place de « km/h » (celle du nom pour un passager).</li>
+ *   {@link BarreVieVehicules}. « Moteur coupé » ou « Réservoir vide » prend la place du nom.</li>
  *   <li>À pied : rien. À bord : une petite image posée à l'écran ({@link ImageGardee}), redessinée seulement quand un chiffre, une jauge ou une place change.</li>
  *   <li>Tout vient de ce que le serveur envoie déjà à ceux qui voient le véhicule : aucun message de plus.</li>
  *   <li>Seulement les véhicules à roues (les quatre du serveur). Les calques d'arme du moteur (viseur, munitions, lunette, radar) ne sont pas touchés : ils ne
@@ -43,11 +43,14 @@ import org.ywzj.vehicle.vehicle.LocalVehiclePlayer;
 final class TableauDeBord {
     /** Calque d'origine : boussole, équipage, nom, vie, essence et force du moteur. */
     private static final ResourceLocation ORIGINE = new ResourceLocation("ywzj_vehicle", "vehicle");
-    /** Bande du conducteur, puis du passager : largeur, hauteur, marge ; jauges ; opacité pour un passager. */
-    private static final float L = 160f, H = 27f, MARGE = 8f, L_PASSAGER = 130f, H_PASSAGER = 19f, MARGE_PASSAGER = 6f;
-    private static final float JAUGE = 47f, JAUGE_H = 2f, OPACITE_PASSAGER = 0.86f;
-    /** Écart avec le bas de l'écran, ou avec la barre d'objets quand elle est là ; place gardée à droite aux munitions (HudMunitions) sur un petit écran. */
-    private static final float BAS = 4f, BAS_BARRE = 26f, MUNITIONS = 105f;
+    /** Bande du conducteur (la place exacte de la barre d'objets), puis du passager : largeur, hauteur, marge ; jauges ; opacité pour un passager. */
+    private static final float L = 196f, H = 21f, MARGE = 8f, L_PASSAGER = 130f, H_PASSAGER = 19f, MARGE_PASSAGER = 6f;
+    private static final float JAUGE = 55f, JAUGE_H = 2f, OPACITE_PASSAGER = 0.86f;
+    /** Inclinaison des cases de la barre d'objets, des munitions et de l'usure ; ce que le verre penché dépasse de chaque côté. */
+    private static final float PENTE = Formes.pente(12f), DEBORD = 3f;
+    /** Écart avec le bas de l'écran (sous les jauges de vie et de faim), ou avec la barre d'objets quand elle est là ; place gardée à droite aux munitions
+     *  (HudMunitions) sur un petit écran. */
+    private static final float BAS = 2.5f, BAS_BARRE = 26f, MUNITIONS = 105f;
     /** Place d'un chiffre de la vitesse, en part de sa police : la même pour tous, le nombre ne tremble pas quand il change. */
     private static final float CASE = 0.64f;
     /** Pastilles des places : rayon, écart d'une à l'autre. */
@@ -62,7 +65,7 @@ final class TableauDeBord {
     /** Faux : l'affichage d'origine (HeraliZ Capture compare les deux). */
     static boolean actif = true;
 
-    private static final ImageGardee IMAGE = new ImageGardee(L, H, TableauDeBord::dessiner);
+    private static final ImageGardee IMAGE = new ImageGardee(L + 2f * DEBORD, H, TableauDeBord::dessiner);
     private static final Anim.Fondu FONDU = new Anim.Fondu();
     private static final Anim.Horloge HORLOGE = new Anim.Horloge();
     private static final TexteHud NOM = new TexteHud(PoliceHud.BANDEAU_TEXTE), UNITE = new TexteHud(PoliceHud.BANDEAU_TEXTE), ALERTE = new TexteHud(PoliceHud.BANDEAU_TITRE);
@@ -113,7 +116,7 @@ final class TableauDeBord {
         float l = conducteur ? L : L_PASSAGER, h = conducteur ? H : H_PASSAGER;
         // la barre d'objets n'est là qu'en vue extérieure de Minecraft (créatif) : le moteur la cache à bord
         float bas = mc.options.getCameraType().isFirstPerson() ? BAS : BAS_BARRE;
-        IMAGE.poser(g, Formes.caler(Math.min((largeur - l) / 2f, largeur - MUNITIONS - l)), Formes.caler(hauteur - bas - h + 3f * (1f - a)), conducteur ? a : a * OPACITE_PASSAGER);
+        IMAGE.poser(g, Formes.caler(Math.min((largeur - l) / 2f, largeur - MUNITIONS - l) - DEBORD), Formes.caler(hauteur - bas - h + 3f * (1f - a)), conducteur ? a : a * OPACITE_PASSAGER);
     }
 
     private static void lire(LocalPlayer p, WheeledVehicle v) {
@@ -182,61 +185,59 @@ final class TableauDeBord {
     private static void dessiner(GuiGraphics g) {
         boolean conducteur = moi == 0;
         float l = conducteur ? L : L_PASSAGER, h = conducteur ? H : H_PASSAGER, marge = conducteur ? MARGE : MARGE_PASSAGER;
-        float haut = conducteur ? 7.2f : 6f, bas = conducteur ? 21.2f : 13.4f, milieu = l / 2f;
+        float haut = conducteur ? 5.6f : 6f, bas = conducteur ? 16.1f : 13.4f, milieu = l / 2f;
         int ce = couleur(essence, 10, 25), ct = couleur(etat, 25, 50);
 
+        g.pose().translate(DEBORD, 0f, 0f);
         Matrix4f m = g.pose().last().pose();
         VertexConsumer vc = Formes.tampon(g);
-        Formes.verre(vc, m, 0f, 0f, l, h, Palette.VERRE_ALPHA, 1f);
+        Formes.verrePenche(vc, m, 0f, 0f, l, h, PENTE, Palette.VERRE_ALPHA, 1f);
         Pictogrammes.centrer(vc, m, Pictogrammes.ESSENCE, marge + 2.8f, haut, 7f, ce == Palette.TEXTE ? opaque(Palette.ATTENUE) : lettres(ce));
         Pictogrammes.centrer(vc, m, Pictogrammes.CLE_PLATE, l - marge - 3.15f, haut, 7f, ct == Palette.TEXTE ? opaque(Palette.ATTENUE) : lettres(ct));
         places(vc, m, l - marge, bas);
         g.flush();
         if (conducteur) {
             float points = JAUGE / Formes.pixel();
-            Jauge.tracer(g, marge, 12f, JAUGE, JAUGE_H, jaugeEssence / points, ce);
-            Jauge.tracer(g, l - marge - JAUGE, 12f, JAUGE, JAUGE_H, jaugeEtat / points, ct);
+            Jauge.tracer(g, marge, 9.8f, JAUGE, JAUGE_H, jaugeEssence / points, ce);
+            Jauge.tracer(g, l - marge - JAUGE, 9.8f, JAUGE, JAUGE_H, jaugeEtat / points, ct);
         }
 
         ESSENCE.texte(essence + " %");
         ETAT.texte(etat + " %");
         UNITE.texte(langue.getOrDefault("heraliz_vehicules.bord.kmh"));
         int gris = opaque(Palette.ATTENUE), chiffres = alerte != RIEN && vitesse == 0 ? gris : opaque(Palette.TEXTE);
-        if (alerte != RIEN) {
+        // sous l'essence : le nom, ou ce qui empêche de rouler
+        if (alerte == RIEN) {
+            NOM.ajouter(g, marge, bas, gris, TexteHud.GAUCHE, true);
+        } else {
             ALERTE.texte(langue.getOrDefault(alerte == RESERVOIR_VIDE ? "heraliz_vehicules.bord.reservoir_vide" : "heraliz_vehicules.bord.moteur_coupe"));
-            ALERTE.ajouter(g, conducteur ? milieu : marge, bas, lettres(alerte == RESERVOIR_VIDE ? Palette.DANGER : Palette.ALERTE), conducteur ? TexteHud.CENTRE : TexteHud.GAUCHE, true);
+            ALERTE.ajouter(g, marge, bas, lettres(alerte == RESERVOIR_VIDE ? Palette.DANGER : Palette.ALERTE), TexteHud.GAUCHE, true);
         }
         if (conducteur) {
             ESSENCE.ajouter(g, marge + JAUGE, haut, lettres(ce), TexteHud.DROITE, true);
             ETAT.ajouter(g, l - marge - JAUGE, haut, lettres(ct), TexteHud.GAUCHE, true);
-            nombre(g, GRANDS, PoliceHud.VITESSE, milieu - largeurNombre(PoliceHud.VITESSE) / 2f, 16f, chiffres);
-            if (alerte == RIEN) UNITE.ajouter(g, milieu, bas, gris, TexteHud.CENTRE, true);
-            NOM.ajouter(g, marge, bas, gris, TexteHud.GAUCHE, true);
+            compteur(g, GRANDS, PoliceHud.VITESSE, 2, 2.6f, milieu, h / 2f, chiffres, gris);
         } else {
             ESSENCE.ajouter(g, marge + 8.2f, haut, lettres(ce), TexteHud.GAUCHE, true);
             ETAT.ajouter(g, l - marge - 8.2f, haut, lettres(ct), TexteHud.DROITE, true);
-            float x = milieu - (largeurNombre(PoliceHud.TEXTE_GRAS) + 2f + UNITE.largeur()) / 2f, ligne = haut + PoliceHud.TEXTE_GRAS.cap / 2f;
-            x = nombre(g, PETITS, PoliceHud.TEXTE_GRAS, x, ligne, chiffres);
-            UNITE.ajouterSurBase(g, x + 2f, ligne, gris, TexteHud.GAUCHE, true);
-            if (alerte == RIEN) NOM.ajouter(g, marge, bas, gris, TexteHud.GAUCHE, true);
+            compteur(g, PETITS, PoliceHud.TEXTE_GRAS, 1, 2f, milieu, haut, chiffres, gris);
         }
         g.flush();
     }
 
-    private static float largeurNombre(PoliceHud police) {
-        return Integer.toString(vitesse).length() * CASE * police.em;
-    }
-
-    /** La vitesse, chaque chiffre au milieu de sa case ; rend la fin du nombre. */
-    private static float nombre(GuiGraphics g, TexteHud[] chiffres, PoliceHud police, float x, float ligne, int argb) {
-        float c = CASE * police.em;
+    /**
+     * La vitesse et « km/h », centrées ensemble en (milieu, y) : chaque chiffre au milieu de sa case, la place d'au moins {@code cases} chiffres gardée
+     * (rien ne bouge de 9 à 10 km/h).
+     */
+    private static void compteur(GuiGraphics g, TexteHud[] chiffres, PoliceHud police, int cases, float ecart, float milieu, float y, int argb, int gris) {
         String s = Integer.toString(vitesse);
-        for (int i = 0; i < s.length(); i++, x += c) {
+        float c = CASE * police.em, ligne = y + police.cap / 2f, fin = milieu + (Math.max(cases, s.length()) * c - ecart - UNITE.largeur()) / 2f;
+        for (int i = 0; i < s.length(); i++) {
             int n = s.charAt(i) - '0';
             if (chiffres[n] == null) chiffres[n] = new TexteHud(police).texte(Integer.toString(n));
-            chiffres[n].ajouterSurBase(g, x + c / 2f, ligne, argb, TexteHud.CENTRE, true);
+            chiffres[n].ajouterSurBase(g, fin - (s.length() - i - 0.5f) * c, ligne, argb, TexteHud.CENTRE, true);
         }
-        return x;
+        UNITE.ajouterSurBase(g, fin + ecart, ligne, gris, TexteHud.GAUCHE, true);
     }
 
     /** Une pastille par place, la dernière contre {@code droite} : cercle vide, pleine si elle est prise, cerclée si c'est la mienne. Rien pour une seule place. */

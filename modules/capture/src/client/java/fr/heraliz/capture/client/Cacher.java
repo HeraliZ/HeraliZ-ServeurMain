@@ -35,9 +35,9 @@ import net.minecraftforge.eventbus.api.IEventBus;
  * « contours » : l'image des contours d'entités recopiée à chaque image, même vide (même image) ; « foule » : tenues, corps, noms et ombres envoyés joueur
  * par joueur à la carte graphique, comme avant le 24/12 (même image) ; « tri » : entités dessinées dans le désordre, comme avant (même image) ; « ecriture » :
  * armures placées cube par cube, comme avant (même image) ; « dos » : leurs faces cachées envoyées quand même (même image) ; « loin » : toutes les
- * tenues en version lointaine, même de près ; « tableau » : à bord d'un véhicule, l'affichage d'origine de son mod au lieu de notre tableau de bord.
  * tenues en version lointaine, même de près ; « tous_entiers » : dans une foule, tenues entières jusqu'à 24 blocs, comme avant ; « un_palier »,
- * « deux_paliers » : les tenues des joueurs les plus proches partent d'abord.
+ * « deux_paliers » : les tenues des joueurs les plus proches partent d'abord ; « tableau » : à bord d'un véhicule, l'affichage d'origine de son mod
+ * au lieu de notre tableau de bord ; « jauges » : vie et faim cachées à bord, comme avant.
  */
 final class Cacher {
     private Cacher() {}
@@ -78,6 +78,7 @@ final class Cacher {
         ordre("fr.heraliz.armory.client.Lod", "selonFoule", !noms.contains("tous_entiers"));
         tenuesDeLoin(noms.contains("loin"));
         ordre("fr.heraliz.vehicules.client.TableauDeBord", "actif", !noms.contains("tableau"));
+        ordre("fr.heraliz.vehicules.client.JaugesABord", "actives", !noms.contains("jauges"));
         paliers(noms.contains("un_palier") ? new int[]{7} : noms.contains("deux_paliers") ? new int[]{6, 20} : new int[0]);
         pageVide(noms.contains("interface"));
     }

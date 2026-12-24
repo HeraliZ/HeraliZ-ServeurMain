@@ -359,8 +359,9 @@ def palmier(P, forme, g, niveau=0):
 
 
 # ------------------------------------------------------------------------------------------------ arbres morts, buissons
-def _ramure(m, P, eco, axe, ys, rs, F, H, forme, r, niveau, nb, dep, cime=True):
-    """Branches nues d'une tige : elles partent en spirale, se divisent, certaines sont cassées court. cime : la dernière prolonge la tige."""
+def _ramure(m, P, eco, axe, ys, rs, F, H, forme, r, nb, dep, cime=True, trace=None):
+    """Branches nues d'une tige : elles partent en spirale, se divisent, certaines sont cassées court. cime : la dernière prolonge la tige.
+    trace : reçoit la ligne de chaque grosse branche (points, rayon du départ, part du rayon au bout), pour la version de loin."""
     for i in range(nb):
         k, fin = i / max(nb - 1, 1), i == nb - 1 and cime
         y = F if fin else F * (forme.get("bas", 0.42) + (0.97 - forme.get("bas", 0.42)) * k)
@@ -370,8 +371,10 @@ def _ramure(m, P, eco, axe, ys, rs, F, H, forme, r, niveau, nb, dep, cime=True):
         r0 = float(np.interp(y, ys, rs)) * (1.03 if fin else 0.55)
         v = (math.sin(a), r.uniform(0.30, 0.85) * forme.get("leve", 1.0) + (1.5 if fin else 0), math.cos(a))
         dep_ = axe(y - 0.9 * r0 * fin)                                   # la cime part dans le tronc : pas de jour à la jointure
-        pts = branche_libre(m, P, eco, dep_, v, L, r0, r, n=2, cotes=3 if niveau else 5 if r0 > 2.6 else 4, tordu=forme.get("tordu", 0.32), r1=0.55 if court else 0.22, monte=0.14)
-        if court or niveau:
+        pts = branche_libre(m, P, eco, dep_, v, L, r0, r, n=2, cotes=5 if r0 > 2.6 else 4, tordu=forme.get("tordu", 0.32), r1=0.55 if court else 0.22, monte=0.14)
+        if trace is not None:
+            trace.append((pts, r0, 0.55 if court else 0.22))
+        if court:
             continue
         for _ in range(forme.get("rameaux", 2)):
             b = a + r.choice([-1, 1]) * r.uniform(0.5, 1.2)
@@ -379,11 +382,19 @@ def _ramure(m, P, eco, axe, ys, rs, F, H, forme, r, niveau, nb, dep, cime=True):
                           tordu=0.35, r1=0.3)
 
 
-def mort(P, forme, g, niveau=0):
+def _branche_loin(m, P, eco, pts, r0, r1):
+    """Une grosse branche vue de loin : la même ligne que de près, à trois côtés."""
+    tube(m, P, eco, *decouper(pts, np.linspace(r0, max(0.45, r0 * r1), len(pts))), 3, tour=1.0 if r0 > 2 else 0.5, clair=0.96)
+
+
+def mort(P, forme, g, niveau=0, trace=None):
     """Sans feuilles. h, rt ; fourche : part de la hauteur où la tige finit ; axe, tiges (tronc fourchu), rt2 ; branches, rameaux, casses (part des branches cassées court), tordu, bas,
     leve ; ecorce, coupe ; rompu : hauteur des éclats du tronc cassé net ; chute : (longueur, distance au sol du bout) du haut du tronc, cassé et retombé vers « facing »."""
     r = np.random.default_rng(g)
     m = Morceau()
+    if niveau:                                                          # de loin, les mêmes grosses branches que de près : l'arbre ne change pas de forme à 32 ni à 72 blocs
+        trace = dict(tiges=[], chute=[])
+        mort(P, forme, g, 0, trace)
     H, rt, eco = forme["h"] * 16.0, forme["rt"], forme["ecorce"]
     F = H * forme.get("fourche", 0.62)
     axes_ = [forme.get("axe") or [(0, 0, 0), (F / 32, *r.uniform(-0.2, 0.2, 2)), (F / 16, *r.uniform(-0.45, 0.45, 2))]] + forme.get("tiges", [])
@@ -404,25 +415,37 @@ def mort(P, forme, g, niveau=0):
             rompu(m, P, eco, forme["coupe"], an[-1], vers, r, haut=forme["rompu"], cote=(0, 0, 1.0) if forme.get("chute") else None)
         if niveau:                                                      # de loin, le tronc va tout droit d'un anneau gardé au suivant : ses branches partent de là, pas de la courbe d'à côté
             Y, X = [ys[k] for k in z], np.array([axe(ys[k]) for k in z])
-            axe = lambda y, Y=Y, X=X: np.array([np.interp(y, Y, X[:, a]) for a in range(3)])
-        _ramure(m, P, eco, axe, ys, rs, Fi, H, forme, r, niveau, int(round(forme["branches"] / len(axes_))), dep + 1.3 * i, cime=not casse)
+            for pts, r0, r1 in trace["tiges"][i]:
+                _branche_loin(m, P, eco, [pts[0] + np.array([np.interp(pts[0][1], Y, X[:, a]) for a in range(3)]) - axe(pts[0][1])] + pts[1:], r0, r1)
+            continue
+        l = []
+        _ramure(m, P, eco, axe, ys, rs, Fi, H, forme, r, int(round(forme["branches"] / len(axes_))), dep + 1.3 * i, cime=not casse, trace=l)
+        if trace is not None:
+            trace["tiges"].append(l)
     m.tronc, m.dur = cases_tronc(tiges, max(t[1][-1] for t in tiges))
     if forme.get("chute"):                                              # le haut du tronc, retombé devant : encore accroché par quelques fibres
         L, bout = forme["chute"][0] * 16, forme["chute"][1] * 16
         axe, ys, rs = tiges[0]
         p0, r0 = axe(ys[-1]) + np.array([0, 1.0, -rs[-1] * (0.4 if niveau else 0.9)]), rs[-1] * 0.92      # de loin, sans les éclats qui les relient, les deux morceaux se touchent
-        p1 = p0 + np.array([r.uniform(-0.10, 0.10) * L, bout - p0[1], -math.sqrt(max(L * L - (p0[1] - bout) ** 2, 1))])
+        cote = trace["cote"] if niveau else r.uniform(-0.10, 0.10) * L
+        p1 = p0 + np.array([cote, bout - p0[1], -math.sqrt(max(L * L - (p0[1] - bout) ** 2, 1))])
+        if trace is not None:
+            trace["cote"] = cote
         n = max(3, int(math.ceil(L / 26)))
         pts = [p0 + (p1 - p0) * k + np.array([0, 5.0 * math.sin(math.pi * k), 0]) for k in np.linspace(0, 1, n + 1)]
         ra = np.linspace(r0, max(0.8, r0 * 0.30), n + 1)
         an = tube(m, P, eco, pts, ra, 7 if niveau == 0 else 4, tour=2.0 if rt > 6 else 1.0, bosses=0.06 if niveau == 0 else 0, alea=np.random.default_rng(g + 9), v0=20)
         if niveau == 0:
             rompu(m, P, eco, forme["coupe"], an[0][::-1], pts[0] - pts[1], r, haut=forme["rompu"] * 0.8)
-        for i in range(forme.get("branches_chute", 5)):
+        for l in trace["chute"] if niveau else ():
+            _branche_loin(m, P, eco, *l)
+        for i in range(0 if niveau else forme.get("branches_chute", 5)):
             k = 0.35 + 0.62 * i / max(forme.get("branches_chute", 5) - 1, 1)
             q, a = pts[0] + (p1 - p0) * k + np.array([0, 5.0 * math.sin(math.pi * k), 0]), i * 2.6 + dep
             v = np.array([math.sin(a), 0.55 + 0.5 * math.cos(a), -0.55])
-            branche_libre(m, P, eco, q, v, r.uniform(14, 34), r0 * (0.5 - 0.25 * k), r, n=2, cotes=3 if niveau else 4, tordu=0.4, r1=0.25, monte=0.0)
+            b = branche_libre(m, P, eco, q, v, r.uniform(14, 34), r0 * (0.5 - 0.25 * k), r, n=2, cotes=4, tordu=0.4, r1=0.25, monte=0.0)
+            if trace is not None:
+                trace["chute"].append((b, r0 * (0.5 - 0.25 * k), 0.25))
     return m
 
 

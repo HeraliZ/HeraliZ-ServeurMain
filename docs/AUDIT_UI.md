@@ -114,7 +114,9 @@ onglet Actions). Un seul script : « Run workflow » avec son nom.
 | `ci_ecrans_2` | caisse, Mila, Varga, table d'armurier, recycleur, kits, boutique, éditeurs, panel, hôtel des ventes |
 | `ci_ecrans_3` | clan rempli (9 onglets), roues du plan et du marteau, armoire, fiche technique, coffres, sac, ClashWar, casino |
 | `ci_recycleur`, `ci_pieces`, `ci_bases_vues`, `ci_base` | recyclage complet, pièces de base, matières, base d'un joueur de clan puis raid |
-| `ci_tableau_bord`, `ci_tableau_bord_retour` | à bord des quatre véhicules : tous les états, vues, tailles et langues, durée d'une image avant / après ; retour à l'affichage d'origine par le réglage du serveur |
+| `ci_tableau_bord` | à bord des quatre véhicules : tous les états, vues, tailles et langues, durée d'une image avant / après |
+| `ci_tableau_bord_vues` | les mêmes, conducteur et passager, de jour, de nuit et dans la neige ; saignement, chat ouvert, bandeau, arme en main |
+| `ci_tableau_bord_retour` | retour à l'affichage d'origine par les réglages du serveur |
 | `ci_clics` | plus de 10 000 gestes au hasard (clics, molette, saisie) dans une quarantaine d'écrans |
 
 Pour `ci_clics`, lire dans le journal une ligne « clics … » par écran et les lignes « ERREUR CLIC » (aucune attendue). Un écran
