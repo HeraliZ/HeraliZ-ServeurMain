@@ -1,0 +1,4636 @@
+{
+ "_lisez_moi": [
+  "Chaque sorte de bloc posée dans un monde du serveur (relevé du 24/12), 20 par image : aucun cube violet et noir attendu."
+ ],
+ "ordre": [
+  "cfm:arkaniaz_bed",
+  "cfm:arkaniaz_corpse_1",
+  "cfm:arkaniaz_corpse_7",
+  "cfm:arkaniaz_crate",
+  "cfm:arkaniaz_electric_box",
+  "cfm:arkaniaz_first_aid_kit",
+  "cfm:arkaniaz_forklift",
+  "cfm:arkaniaz_hollow_brick",
+  "cfm:arkaniaz_iron_rod",
+  "cfm:arkaniaz_jar",
+  "cfm:arkaniaz_microwave_oven",
+  "cfm:arkaniaz_office_drawers",
+  "cfm:arkaniaz_oil_drum",
+  "cfm:arkaniaz_old_tv_1",
+  "cfm:arkaniaz_old_tv_2",
+  "cfm:arkaniaz_old_tv_3",
+  "cfm:arkaniaz_radio",
+  "cfm:arkaniaz_spotlight",
+  "cfm:arkaniaz_traffic_cone",
+  "cfm:arkaniaz_trash_can1",
+  "cfm:arkaniaz_trash_can2",
+  "cfm:bank_chair",
+  "cfm:bank_computer",
+  "cfm:bank_table",
+  "cfm:century_book_shelf",
+  "cfm:century_chair",
+  "cfm:century_cupboard",
+  "cfm:century_fireplace",
+  "cfm:century_green_leather_sofa",
+  "cfm:century_long_table",
+  "cfm:century_nightstand",
+  "cfm:century_table",
+  "cfm:chaise_1",
+  "cfm:chaise_2",
+  "cfm:chaise_3",
+  "cfm:chaise_4",
+  "cfm:chaise_5",
+  "cfm:chaise_6",
+  "cfm:dark_sysblock",
+  "cfm:dungeon_skeleton",
+  "cfm:dungeon_weaponstand",
+  "cfm:dungeon_wood_barrel",
+  "cfm:dungeon_wood_box",
+  "cfm:dungeon_wood_chair",
+  "cfm:fashion_shelf_1",
+  "cfm:fluorescent_light_on",
+  "cfm:gold_trophy_season_1",
+  "cfm:gold_trophy_season_2",
+  "cfm:gold_trophy_season_3",
+  "cfm:gold_trophy_season_5",
+  "cfm:halloween_scarecrow",
+  "cfm:halloween_tomb_stone_1",
+  "cfm:halloween_tomb_stone_2",
+  "cfm:hospital_bed",
+  "cfm:hospital_chair_block",
+  "cfm:hospital_chair_white_with_back_rest_2",
+  "cfm:hospital_curtain",
+  "cfm:hunting_gun_shelf",
+  "cfm:hunting_long_gun_shelf",
+  "cfm:hunting_table",
+  "cfm:model_239",
+  "cfm:model_240",
+  "cfm:model_241",
+  "cfm:safe_planque_1",
+  "cfm:safe_sentinel_1",
+  "cfm:sysblock",
+  "cfm:wooden_pallet_1",
+  "cfm:wooden_pallet_2",
+  "cfm:wooden_pallet_2_a",
+  "cfm:wooden_pallet_3",
+  "cfm:wooden_pallet_3_a",
+  "cfm:zombie_barricade_1",
+  "cfm:zombie_biohardbarrel",
+  "cfm:zombie_biohardbarrel_gray",
+  "cfm:zombie_dangersign",
+  "cfm:zombie_debrispile",
+  "cfm:zombie_garbage_1",
+  "cfm:zombie_garbage_2",
+  "cfm:zombie_newspapers",
+  "cfm:zombie_trashcan_1",
+  "cfm:zombie_woodboards_1",
+  "cfm:zombie_woodboards_2",
+  "heralisz_bunker:card_reader_blue",
+  "heralisz_bunker:card_reader_bunker_bois",
+  "heralisz_bunker:card_reader_bunker_pic",
+  "heralisz_bunker:card_reader_green",
+  "heralisz_bunker:card_reader_red",
+  "heralisz_bunker:cargo_door",
+  "heralisz_bunker:door_bunker",
+  "heralisz_bunker:door_office",
+  "heralisz_bunker:fire_door",
+  "heralisz_bunker:large_vehicle_door",
+  "heralisz_bunker:metal_door",
+  "heralisz_bunker:qe_containment_door",
+  "heralisz_bunker:qe_sliding_door",
+  "heralisz_bunker:round_airlock_door",
+  "heralisz_bunker:secure_access_door",
+  "heralisz_bunker:sliding_seal_door",
+  "heralisz_bunker:universal_machine_part",
+  "heralisz_bunker:vault_door",
+  "heralisz_bunker:water_door",
+  "heralisz_clans:drapeau_territoire",
+  "heralisz_utils:barbeles",
+  "heralisz_utils:barbeles_piquet",
+  "heralisz_utils:borne_depart",
+  "heralisz_utils:collision_invisible",
+  "heralisz_utils:corbeaux",
+  "heralisz_utils:corde",
+  "heralisz_utils:drapeau_armee",
+  "heralisz_utils:drapeau_heraliz",
+  "heralisz_utils:drapeau_quarantaine",
+  "heralisz_utils:eolienne_usee",
+  "heralisz_utils:epave_bleue",
+  "heralisz_utils:epave_brulee",
+  "heralisz_utils:epave_retournee",
+  "heralisz_utils:epave_rouge",
+  "heralisz_utils:filet_camouflage",
+  "heralisz_utils:generateur",
+  "heralisz_utils:gyrophare",
+  "heralisz_utils:herisson",
+  "heralisz_utils:lampadaire_mat",
+  "heralisz_utils:lampadaire_pied",
+  "heralisz_utils:lampadaire_tete",
+  "heralisz_utils:lampadaire_tete_allumee",
+  "heralisz_utils:lanterne_corde",
+  "heralisz_utils:manche_a_air",
+  "heralisz_utils:panneau_radiation",
+  "heralisz_utils:phare_lanterne",
+  "heralisz_utils:poulie",
+  "heralisz_utils:radar_antenne",
+  "heralisz_utils:sable_caillouteux",
+  "heralisz_utils:seau_corde",
+  "heralisz_utils:tableau_gare",
+  "heralisz_utils:tuyau",
+  "heralisz_utils:vanne",
+  "heralisz_utils:ventilateur",
+  "heralisz_utils:voie_pleine",
+  "heralisz_utils:voiture_couchee",
+  "heraliz_clashwar:cw_tableau",
+  "heraliz_clashwar:cw_tableau_bord",
+  "heraliz_decors:ambiance",
+  "heraliz_decors:antenne_parabolique",
+  "heraliz_decors:arcade_blanc",
+  "heraliz_decors:arcade_sable",
+  "heraliz_decors:armoire_combinaisons",
+  "heraliz_decors:auto_tamponneuse",
+  "heraliz_decors:bache_kaki",
+  "heraliz_decors:bache_kaki_dalle",
+  "heraliz_decors:bache_kaki_escalier",
+  "heraliz_decors:balustrade_bois",
+  "heraliz_decors:balustrade_fer",
+  "heraliz_decors:banc_parc",
+  "heraliz_decors:banc_parc_casse",
+  "heraliz_decors:barque_buche",
+  "heraliz_decors:barrage_routier",
+  "heraliz_decors:barre_carrousel",
+  "heraliz_decors:barricade",
+  "heraliz_decors:barriere_file_attente",
+  "heraliz_decors:beton_banche",
+  "heraliz_decors:beton_banche_dalle",
+  "heraliz_decors:beton_banche_escalier",
+  "heraliz_decors:beton_banche_mur",
+  "heraliz_decors:beton_piste",
+  "heraliz_decors:beton_polaire",
+  "heraliz_decors:bois_cedre",
+  "heraliz_decors:bois_cedre_dalle",
+  "heraliz_decors:bois_cedre_escalier",
+  "heraliz_decors:bois_palmier",
+  "heraliz_decors:bois_palmier_dalle",
+  "heraliz_decors:bouquet_palmier",
+  "heraliz_decors:brique_crue",
+  "heraliz_decors:brique_crue_escalier",
+  "heraliz_decors:brique_crue_usee",
+  "heraliz_decors:butoir",
+  "heraliz_decors:cables_pendants",
+  "heraliz_decors:caisse_materiel_polaire",
+  "heraliz_decors:camion_porte_conteneur",
+  "heraliz_decors:carlingue_grise",
+  "heraliz_decors:carlingue_grise_dalle",
+  "heraliz_decors:carlingue_grise_escalier",
+  "heraliz_decors:carlingue_kaki",
+  "heraliz_decors:carlingue_kaki_dalle",
+  "heraliz_decors:carlingue_kaki_escalier",
+  "heraliz_decors:carottier_glace",
+  "heraliz_decors:carreaux_terre_cuite",
+  "heraliz_decors:carte_murale_tactique",
+  "heraliz_decors:cellule_door",
+  "heraliz_decors:chaise_bistrot",
+  "heraliz_decors:chaise_metal",
+  "heraliz_decors:chaise_paillee",
+  "heraliz_decors:chariot_elevateur",
+  "heraliz_decors:chariot_glacier",
+  "heraliz_decors:chenillette",
+  "heraliz_decors:cheval_carrousel",
+  "heraliz_decors:claustra",
+  "heraliz_decors:combinaison_nrbc",
+  "heraliz_decors:comptoir_caisse",
+  "heraliz_decors:conduit",
+  "heraliz_decors:console_navigation",
+  "heraliz_decors:console_sonar",
+  "heraliz_decors:conteneur_paroi_blanc",
+  "heraliz_decors:conteneur_paroi_bleu",
+  "heraliz_decors:conteneur_paroi_gris",
+  "heraliz_decors:conteneur_paroi_orange",
+  "heraliz_decors:conteneur_paroi_rouge",
+  "heraliz_decors:conteneur_paroi_vert",
+  "heraliz_decors:conteneur_porte_blanc",
+  "heraliz_decors:conteneur_porte_bleu",
+  "heraliz_decors:conteneur_porte_gris",
+  "heraliz_decors:conteneur_porte_orange",
+  "heraliz_decors:conteneur_porte_rouge",
+  "heraliz_decors:conteneur_porte_vert",
+  "heraliz_decors:coussin",
+  "heraliz_decors:coussin_bleu",
+  "heraliz_decors:coussin_rouge",
+  "heraliz_decors:crochet_grue",
+  "heraliz_decors:cuve_specimen",
+  "heraliz_decors:dallage_sable",
+  "heraliz_decors:distributeur_billets",
+  "heraliz_decors:echelle_bois_brut",
+  "heraliz_decors:echelle_corde_desert",
+  "heraliz_decors:echelle_givree",
+  "heraliz_decors:echelle_jaune",
+  "heraliz_decors:enduit_blanc",
+  "heraliz_decors:enduit_blanc_use",
+  "heraliz_decors:enduit_bleu",
+  "heraliz_decors:enduit_bleu_use",
+  "heraliz_decors:enduit_ocre",
+  "heraliz_decors:enduit_ocre_use",
+  "heraliz_decors:enduit_sable",
+  "heraliz_decors:enduit_sable_use",
+  "heraliz_decors:extincteur_mural",
+  "heraliz_decors:fauteuil_renverse",
+  "heraliz_decors:fenetre_arc",
+  "heraliz_decors:fenetre_claustra",
+  "heraliz_decors:fenetre_moucharabieh",
+  "heraliz_decors:fenetre_moucharabieh_blanc",
+  "heraliz_decors:fenetre_volets",
+  "heraliz_decors:flaque_toxique",
+  "heraliz_decors:fronde_palmier",
+  "heraliz_decors:fut_gele",
+  "heraliz_decors:fut_radioactif",
+  "heraliz_decors:fut_renverse",
+  "heraliz_decors:gaine_calorifugee",
+  "heraliz_decors:garde_corps",
+  "heraliz_decors:grand_groupe_ventilation",
+  "heraliz_decors:grande_arcade_blanc",
+  "heraliz_decors:grande_arcade_sable",
+  "heraliz_decors:grande_nacelle",
+  "heraliz_decors:grande_nacelle_cassee",
+  "heraliz_decors:gravats",
+  "heraliz_decors:grillage",
+  "heraliz_decors:grillage_haut",
+  "heraliz_decors:grille_toit",
+  "heraliz_decors:groupe_electrogene_polaire",
+  "heraliz_decors:groupe_ventilation",
+  "heraliz_decors:guirlande",
+  "heraliz_decors:gyrophare",
+  "heraliz_decors:horloge_gare",
+  "heraliz_decors:hublot",
+  "heraliz_decors:hublot_grand",
+  "heraliz_decors:jarre",
+  "heraliz_decors:jonchee",
+  "heraliz_decors:lampadaire_casse",
+  "heraliz_decors:lampadaire_tombe",
+  "heraliz_decors:lampe_mineur",
+  "heraliz_decors:lampe_orientale_sol",
+  "heraliz_decors:lampe_rouge_clignotante",
+  "heraliz_decors:lampe_rouge_fixe",
+  "heraliz_decors:lampe_suspendue",
+  "heraliz_decors:lampe_urgence",
+  "heraliz_decors:lance_haute_pression",
+  "heraliz_decors:lanterne_fer",
+  "heraliz_decors:lanterne_orientale",
+  "heraliz_decors:lavabo_sale",
+  "heraliz_decors:liquide_toxique",
+  "heraliz_decors:lit_camp_militaire",
+  "heraliz_decors:lit_prison",
+  "heraliz_decors:lit_superpose",
+  "heraliz_decors:lustre_oriental",
+  "heraliz_decors:marquage_blanc",
+  "heraliz_decors:marquage_jaune",
+  "heraliz_decors:masque_gaz_au_sol",
+  "heraliz_decors:microscope_labo",
+  "heraliz_decors:motoneige",
+  "heraliz_decors:moucharabieh",
+  "heraliz_decors:mousse_pendante",
+  "heraliz_decors:mur_prison",
+  "heraliz_decors:mur_prison_bas",
+  "heraliz_decors:palmes_sechees",
+  "heraliz_decors:panneau_danger",
+  "heraliz_decors:panneau_departs",
+  "heraliz_decors:panneau_givre",
+  "heraliz_decors:panneau_polaire_blanc",
+  "heraliz_decors:panneau_polaire_gris",
+  "heraliz_decors:panneau_polaire_gris_dalle",
+  "heraliz_decors:panneau_polaire_gris_escalier",
+  "heraliz_decors:panneau_polaire_gris_mur",
+  "heraliz_decors:panneau_polaire_orange",
+  "heraliz_decors:panneau_polaire_rouge",
+  "heraliz_decors:paves_medina",
+  "heraliz_decors:pendu",
+  "heraliz_decors:petit_train_locomotive",
+  "heraliz_decors:petit_train_wagon",
+  "heraliz_decors:petite_jarre",
+  "heraliz_decors:pierre_sable",
+  "heraliz_decors:pierre_sable_dalle",
+  "heraliz_decors:pierre_sable_escalier",
+  "heraliz_decors:pierre_sable_frise",
+  "heraliz_decors:pierre_sable_mur",
+  "heraliz_decors:pilier_sable",
+  "heraliz_decors:pise",
+  "heraliz_decors:pneu",
+  "heraliz_decors:poele_a_bois_arctique",
+  "heraliz_decors:pompe_essence",
+  "heraliz_decors:pompe_hydraulique",
+  "heraliz_decors:porte_arctique",
+  "heraliz_decors:porte_atelier",
+  "heraliz_decors:porte_au_sol",
+  "heraliz_decors:porte_chalet_isolee",
+  "heraliz_decors:porte_chambre_froide",
+  "heraliz_decors:porte_cloutee_sombre",
+  "heraliz_decors:porte_douane",
+  "heraliz_decors:porte_grange",
+  "heraliz_decors:porte_grille",
+  "heraliz_decors:porte_maison",
+  "heraliz_decors:porte_motel",
+  "heraliz_decors:porte_orientale",
+  "heraliz_decors:porte_phare",
+  "heraliz_decors:porte_station_service",
+  "heraliz_decors:poste_commande_sous_marin",
+  "heraliz_decors:presentoir_huile",
+  "heraliz_decors:projecteur",
+  "heraliz_decors:pylone_montagnes_russes",
+  "heraliz_decors:rack_bouteilles_plongee",
+  "heraliz_decors:radiateur_mural",
+  "heraliz_decors:radio_militaire",
+  "heraliz_decors:rail_montagnes_russes",
+  "heraliz_decors:rail_montagnes_russes_pente",
+  "heraliz_decors:rail_montagnes_russes_vertical",
+  "heraliz_decors:rail_montagnes_russes_virage",
+  "heraliz_decors:rayonnage_boutique",
+  "heraliz_decors:rayonnage_renverse",
+  "heraliz_decors:roche_ocre",
+  "heraliz_decors:roche_rouge",
+  "heraliz_decors:roche_sombre",
+  "heraliz_decors:rocher",
+  "heraliz_decors:rondin_palmier",
+  "heraliz_decors:rouleau_lavage",
+  "heraliz_decors:sable_dune",
+  "heraliz_decors:sable_tasse",
+  "heraliz_decors:sac_mortuaire",
+  "heraliz_decors:scaphandre",
+  "heraliz_decors:siege_gare",
+  "heraliz_decors:skis_croises",
+  "heraliz_decors:sol_prison",
+  "heraliz_decors:table_bistrot",
+  "heraliz_decors:table_metal",
+  "heraliz_decors:table_rustique",
+  "heraliz_decors:tableau_compteur_jours",
+  "heraliz_decors:tableau_ecole",
+  "heraliz_decors:tache_sang",
+  "heraliz_decors:tag_mur",
+  "heraliz_decors:tapis_berbere",
+  "heraliz_decors:tapis_kilim",
+  "heraliz_decors:tas_charbon",
+  "heraliz_decors:tas_fer",
+  "heraliz_decors:toile_rayee_bleue",
+  "heraliz_decors:toile_rayee_rouge",
+  "heraliz_decors:toile_safran",
+  "heraliz_decors:toilettes_sales",
+  "heraliz_decors:tole_blanche",
+  "heraliz_decors:tole_blanche_givree",
+  "heraliz_decors:tole_larmee",
+  "heraliz_decors:tole_larmee_dalle",
+  "heraliz_decors:tole_larmee_escalier",
+  "heraliz_decors:tole_larmee_mur",
+  "heraliz_decors:tole_toit_bleue",
+  "heraliz_decors:tole_toit_bleue_dalle",
+  "heraliz_decors:tole_toit_bleue_escalier",
+  "heraliz_decors:tole_toit_rouille",
+  "heraliz_decors:tole_toit_rouille_dalle",
+  "heraliz_decors:tole_toit_rouille_escalier",
+  "heraliz_decors:tole_toit_verte",
+  "heraliz_decors:tole_toit_verte_dalle",
+  "heraliz_decors:tole_toit_verte_escalier",
+  "heraliz_decors:traineau",
+  "heraliz_decors:treuil_cable",
+  "heraliz_decors:tuile_verte_escalier",
+  "heraliz_decors:voiture_accidentee",
+  "heraliz_decors:wagonnet",
+  "heraliz_decors:zellige_bleu",
+  "heraliz_decors:zellige_ocre",
+  "heraliz_decors:zellige_vert",
+  "heraliz_quetes:recycleur",
+  "heraliz_quetes:recycleur_carte",
+  "heraliz_quetes:recycleur_carte_partie",
+  "heraliz_quetes:recycleur_partie",
+  "heralizcasino:affiche",
+  "heralizcasino:ampoule_fil",
+  "heralizcasino:applique_laiton",
+  "heralizcasino:atm",
+  "heralizcasino:bache_bleue",
+  "heralizcasino:baril_feu",
+  "heralizcasino:bataille_navale",
+  "heralizcasino:beton_bunker",
+  "heralizcasino:beton_tache",
+  "heralizcasino:blackjack",
+  "heralizcasino:blindage",
+  "heralizcasino:botte_paille",
+  "heralizcasino:briques_sales",
+  "heralizcasino:cabane_carton",
+  "heralizcasino:caddie",
+  "heralizcasino:caisse",
+  "heralizcasino:canape_chesterfield",
+  "heralizcasino:canape_defonce",
+  "heralizcasino:carton",
+  "heralizcasino:casiers_coffres",
+  "heralizcasino:chaise_jardin",
+  "heralizcasino:course",
+  "heralizcasino:crash",
+  "heralizcasino:damier_marbre",
+  "heralizcasino:ecran_jackpot",
+  "heralizcasino:enduit_creme",
+  "heralizcasino:enseigne_casino",
+  "heralizcasino:fauteuil_club",
+  "heralizcasino:fleche_neon",
+  "heralizcasino:graffiti_caisse",
+  "heralizcasino:graffiti_vip",
+  "heralizcasino:grillage",
+  "heralizcasino:juke_box",
+  "heralizcasino:la_niche",
+  "heralizcasino:lambris",
+  "heralizcasino:lampe_banquier",
+  "heralizcasino:lampe_grillagee",
+  "heralizcasino:lingots",
+  "heralizcasino:lustre",
+  "heralizcasino:machine_part",
+  "heralizcasino:marbre_noir",
+  "heralizcasino:matelas",
+  "heralizcasino:moquette_casino",
+  "heralizcasino:neon_mural",
+  "heralizcasino:neon_plafond",
+  "heralizcasino:palettes",
+  "heralizcasino:palmier_pot",
+  "heralizcasino:pancarte_carton",
+  "heralizcasino:parpaing",
+  "heralizcasino:parpaing_tague",
+  "heralizcasino:parquet_use",
+  "heralizcasino:pierre_feuille_ciseaux",
+  "heralizcasino:plinko",
+  "heralizcasino:pneus",
+  "heralizcasino:porte_coffre",
+  "heralizcasino:portes_olympe",
+  "heralizcasino:poteau_chaine",
+  "heralizcasino:potelet_velours",
+  "heralizcasino:radio_cassette",
+  "heralizcasino:rechaud",
+  "heralizcasino:rotten",
+  "heralizcasino:roulette",
+  "heralizcasino:sacs_poubelle",
+  "heralizcasino:souffle_loup",
+  "heralizcasino:table_whisky",
+  "heralizcasino:tableau_gagnants",
+  "heralizcasino:tableau_parieurs",
+  "heralizcasino:tableau_perdants",
+  "heralizcasino:tabouret_bar",
+  "heralizcasino:tapis_bordeaux",
+  "heralizcasino:tele_crt",
+  "heralizcasino:tole_ondulee",
+  "heralizcasino:tole_rouillee",
+  "heralizcasino:touret_table",
+  "heralizcasino:valise_billets",
+  "heralizcrates:camo_crate",
+  "heralizcrates:crate_part",
+  "heralizcrates:event_crate",
+  "heralizcrates:gemme_crate",
+  "heralizcrates:quete_crate",
+  "heralizcrates:spectacle_crate",
+  "heralizcrates:vote_crate",
+  "tacz:gun_smith_table",
+  "tacz:target",
+  "heraliz_loot:munitions1_loot_munitions_1",
+  "heraliz_loot:munitions1_loot_munitions_2",
+  "heraliz_loot:munitions2_loot_munitions_3",
+  "heraliz_loot:munitions2_loot_munitions_5",
+  "heraliz_loot:munitions3_loot_munitions_4",
+  "heraliz_loot:munitions4_loot_munitions_6",
+  "heraliz_loot:munitions5_loot_munitions_7",
+  "heraliz_loot:munitions6_loot_munitions_8",
+  "heraliz_loot:nourriture1_loot_nourriture_10",
+  "heraliz_loot:nourriture2_loot_nourriture_4",
+  "heraliz_loot:nourriture3_caisse_nourriture",
+  "heraliz_loot:nourriture3_loot_nourriture_1",
+  "heraliz_loot:nourriture3_loot_nourriture_2",
+  "heraliz_loot:nourriture4_loot_nourriture_3",
+  "heraliz_loot:partie",
+  "heraliz_loot:soins1_loot_medical_1",
+  "heraliz_loot:soins2_loot_medical_3",
+  "heraliz_loot:soins2_loot_medical_4",
+  "heraliz_loot:soins2_loot_medical_5",
+  "heraliz_loot:soins2_loot_medical_6",
+  "heraliz_loot:soins2_loot_medical_7",
+  "heraliz_loot:soins3_loot_medical_10",
+  "heraliz_loot:soins3_loot_medical_2",
+  "heraliz_loot:soins3_loot_medical_8",
+  "heraliz_loot:soins3_loot_medical_9",
+  "heraliz_loot:t1_bac_recyclage",
+  "heraliz_loot:t1_bac_roulant",
+  "heraliz_loot:t1_benne",
+  "heraliz_loot:t1_bibliotheque",
+  "heraliz_loot:t1_boites_pizza",
+  "heraliz_loot:t1_bureau_ecolier",
+  "heraliz_loot:t1_cadavre_zombie_1",
+  "heraliz_loot:t1_cadavre_zombie_10",
+  "heraliz_loot:t1_cadavre_zombie_11",
+  "heraliz_loot:t1_cadavre_zombie_12",
+  "heraliz_loot:t1_cadavre_zombie_13",
+  "heraliz_loot:t1_cadavre_zombie_14",
+  "heraliz_loot:t1_cadavre_zombie_15",
+  "heraliz_loot:t1_cadavre_zombie_16",
+  "heraliz_loot:t1_cadavre_zombie_17",
+  "heraliz_loot:t1_cadavre_zombie_18",
+  "heraliz_loot:t1_cadavre_zombie_19",
+  "heraliz_loot:t1_cadavre_zombie_2",
+  "heraliz_loot:t1_cadavre_zombie_3",
+  "heraliz_loot:t1_cadavre_zombie_4",
+  "heraliz_loot:t1_cadavre_zombie_5",
+  "heraliz_loot:t1_cadavre_zombie_6",
+  "heraliz_loot:t1_cadavre_zombie_7",
+  "heraliz_loot:t1_cadavre_zombie_8",
+  "heraliz_loot:t1_cadavre_zombie_9",
+  "heraliz_loot:t1_caddie_renverse",
+  "heraliz_loot:t1_cagettes_marche",
+  "heraliz_loot:t1_caisses_biere",
+  "heraliz_loot:t1_camionnette_bleue",
+  "heraliz_loot:t1_canape",
+  "heraliz_loot:t1_cartable",
+  "heraliz_loot:t1_cartons_demenagement",
+  "heraliz_loot:t1_cartons_ecrases",
+  "heraliz_loot:t1_chariot_menage",
+  "heraliz_loot:t1_classeur_metal",
+  "heraliz_loot:t1_coffre_jouets",
+  "heraliz_loot:t1_corbeille_rue",
+  "heraliz_loot:t1_cuisiniere",
+  "heraliz_loot:t1_distributeur_snacks",
+  "heraliz_loot:t1_element_cuisine",
+  "heraliz_loot:t1_eta_14",
+  "heraliz_loot:t1_eta_3",
+  "heraliz_loot:t1_eta_4",
+  "heraliz_loot:t1_eta_5",
+  "heraliz_loot:t1_etagere_garage",
+  "heraliz_loot:t1_etal_marche",
+  "heraliz_loot:t1_fauteuil",
+  "heraliz_loot:t1_frigo_boissons",
+  "heraliz_loot:t1_fut_brule",
+  "heraliz_loot:t1_grand_cabas",
+  "heraliz_loot:t1_jerricans",
+  "heraliz_loot:t1_lave_linge",
+  "heraliz_loot:t1_loot_civil_1",
+  "heraliz_loot:t1_loot_civil_10",
+  "heraliz_loot:t1_loot_civil_11",
+  "heraliz_loot:t1_loot_civil_12",
+  "heraliz_loot:t1_loot_civil_13",
+  "heraliz_loot:t1_loot_civil_14",
+  "heraliz_loot:t1_loot_civil_19",
+  "heraliz_loot:t1_loot_civil_2",
+  "heraliz_loot:t1_loot_civil_20",
+  "heraliz_loot:t1_loot_civil_22",
+  "heraliz_loot:t1_loot_civil_25",
+  "heraliz_loot:t1_loot_civil_3",
+  "heraliz_loot:t1_loot_civil_4",
+  "heraliz_loot:t1_loot_civil_5",
+  "heraliz_loot:t1_loot_civil_6",
+  "heraliz_loot:t1_loot_civil_7",
+  "heraliz_loot:t1_loot_civil_8",
+  "heraliz_loot:t1_loot_civil_9",
+  "heraliz_loot:t1_matelas",
+  "heraliz_loot:t1_meuble_tv",
+  "heraliz_loot:t1_meuble_vasque",
+  "heraliz_loot:t1_micro_ondes",
+  "heraliz_loot:t1_mini_frigo",
+  "heraliz_loot:t1_palette_cartons",
+  "heraliz_loot:t1_panier_linge",
+  "heraliz_loot:t1_paquets_journaux",
+  "heraliz_loot:t1_pneus",
+  "heraliz_loot:t1_pots_peinture",
+  "heraliz_loot:t1_poubelle_cuisine",
+  "heraliz_loot:t1_poubelle_metal",
+  "heraliz_loot:t1_poussette",
+  "heraliz_loot:t1_presentoir_journaux",
+  "heraliz_loot:t1_range_chaussures",
+  "heraliz_loot:t1_sac_a_main",
+  "heraliz_loot:t1_sacs_courses",
+  "heraliz_loot:t1_sacs_poubelle",
+  "heraliz_loot:t1_table_chevet",
+  "heraliz_loot:t1_tas_vetements",
+  "heraliz_loot:t1_tiroir_tombe",
+  "heraliz_loot:t1_valise_ouverte",
+  "heraliz_loot:t1_vehicule_civil_1",
+  "heraliz_loot:t1_vehicule_civil_2",
+  "heraliz_loot:t1_vehicule_civil_3",
+  "heraliz_loot:t1_vehicule_civil_4",
+  "heraliz_loot:t1_vehicule_civil_5",
+  "heraliz_loot:t1_vehicule_civil_6",
+  "heraliz_loot:t1_vehicule_civil_7",
+  "heraliz_loot:t1_vehicule_civil_8",
+  "heraliz_loot:t1_vehicule_civil_9",
+  "heraliz_loot:t1_vestiaire",
+  "heraliz_loot:t2_armoire",
+  "heraliz_loot:t2_bac_rangement",
+  "heraliz_loot:t2_bidons_lait",
+  "heraliz_loot:t2_boite_aux_lettres",
+  "heraliz_loot:t2_boites_chaussures",
+  "heraliz_loot:t2_bottes_paille",
+  "heraliz_loot:t2_brouette",
+  "heraliz_loot:t2_buffet",
+  "heraliz_loot:t2_caisse_bouteilles",
+  "heraliz_loot:t2_caisse_ferme",
+  "heraliz_loot:t2_caisse_lait",
+  "heraliz_loot:t2_caisse_outils",
+  "heraliz_loot:t2_caisse_peche",
+  "heraliz_loot:t2_caisses_pommes",
+  "heraliz_loot:t2_cartons",
+  "heraliz_loot:t2_casier_vin",
+  "heraliz_loot:t2_clapier",
+  "heraliz_loot:t2_coffre_bois",
+  "heraliz_loot:t2_coffre_jardin",
+  "heraliz_loot:t2_commode",
+  "heraliz_loot:t2_congelateur_coffre",
+  "heraliz_loot:t2_cuisiniere_bois",
+  "heraliz_loot:t2_etabli",
+  "heraliz_loot:t2_etagere_conserves",
+  "heraliz_loot:t2_frigo",
+  "heraliz_loot:t2_glaciere",
+  "heraliz_loot:t2_loot_campagne_1",
+  "heraliz_loot:t2_loot_campagne_10",
+  "heraliz_loot:t2_loot_campagne_12",
+  "heraliz_loot:t2_loot_campagne_2",
+  "heraliz_loot:t2_loot_campagne_4",
+  "heraliz_loot:t2_loot_campagne_5",
+  "heraliz_loot:t2_loot_campagne_6",
+  "heraliz_loot:t2_loot_campagne_7",
+  "heraliz_loot:t2_loot_campagne_8",
+  "heraliz_loot:t2_loot_campagne_9",
+  "heraliz_loot:t2_machine_coudre",
+  "heraliz_loot:t2_malle",
+  "heraliz_loot:t2_materiel_camping",
+  "heraliz_loot:t2_outils_jardin",
+  "heraliz_loot:t2_panier",
+  "heraliz_loot:t2_ruche",
+  "heraliz_loot:t2_sac_randonnee",
+  "heraliz_loot:t2_sac_sport",
+  "heraliz_loot:t2_sacoche",
+  "heraliz_loot:t2_sacs_engrais",
+  "heraliz_loot:t2_sacs_grain",
+  "heraliz_loot:t2_seau",
+  "heraliz_loot:t2_servante",
+  "heraliz_loot:t2_tondeuse",
+  "heraliz_loot:t2_tonneau",
+  "heraliz_loot:t2_trousse_secours",
+  "heraliz_loot:t2_vaisselier",
+  "heraliz_loot:t2_valise",
+  "heraliz_loot:t2_valises_anciennes",
+  "heraliz_loot:t3_armoire_fusils",
+  "heraliz_loot:t3_boucliers",
+  "heraliz_loot:t3_bouee_sauvetage",
+  "heraliz_loot:t3_brancard",
+  "heraliz_loot:t3_bureau_police",
+  "heraliz_loot:t3_cage_scelles",
+  "heraliz_loot:t3_caisse_cartouches",
+  "heraliz_loot:t3_caisse_douane",
+  "heraliz_loot:t3_caisse_pieges",
+  "heraliz_loot:t3_caisse_police",
+  "heraliz_loot:t3_caisse_preuves",
+  "heraliz_loot:t3_caisse_securite_civile",
+  "heraliz_loot:t3_casier_police",
+  "heraliz_loot:t3_coffre_chasse",
+  "heraliz_loot:t3_coffre_pickup",
+  "heraliz_loot:t3_devidoir_lances",
+  "heraliz_loot:t3_extincteur_chariot",
+  "heraliz_loot:t3_extincteurs",
+  "heraliz_loot:t3_gilet_caisse",
+  "heraliz_loot:t3_glaciere_gibier",
+  "heraliz_loot:t3_herse_cloutee",
+  "heraliz_loot:t3_housse_fusil",
+  "heraliz_loot:t3_jerricans_essence",
+  "heraliz_loot:t3_loot_crash_2",
+  "heraliz_loot:t3_loot_police_1",
+  "heraliz_loot:t3_loot_police_3",
+  "heraliz_loot:t3_loot_police_4",
+  "heraliz_loot:t3_loot_prison_1",
+  "heraliz_loot:t3_loot_prison_2",
+  "heraliz_loot:t3_loot_prison_4",
+  "heraliz_loot:t3_malle_balisage",
+  "heraliz_loot:t3_malle_pompier",
+  "heraliz_loot:t3_mallette_radar",
+  "heraliz_loot:t3_mirador_coffre",
+  "heraliz_loot:t3_motopompe",
+  "heraliz_loot:t3_ratelier_chasse",
+  "heraliz_loot:t3_sac_carabine",
+  "heraliz_loot:t3_sac_chasse",
+  "heraliz_loot:t3_sac_police",
+  "heraliz_loot:t3_sac_saisie",
+  "heraliz_loot:t3_sac_secours",
+  "heraliz_loot:t3_sac_tactique",
+  "heraliz_loot:t3_sacs_appats",
+  "heraliz_loot:t3_tenue_feu",
+  "heraliz_loot:t3_topcase_moto",
+  "heraliz_loot:t3_trousse_soins",
+  "heraliz_loot:t3_valise_arme",
+  "heraliz_loot:t3_valise_scientifique",
+  "heraliz_loot:t4_bobine_cable",
+  "heraliz_loot:t4_caisse_bois_longue",
+  "heraliz_loot:t4_caisse_claymore",
+  "heraliz_loot:t4_caisse_conserves",
+  "heraliz_loot:t4_caisse_explosifs",
+  "heraliz_loot:t4_caisse_filet",
+  "heraliz_loot:t4_caisse_fumigenes",
+  "heraliz_loot:t4_caisse_fusils",
+  "heraliz_loot:t4_caisse_genie",
+  "heraliz_loot:t4_caisse_grenades",
+  "heraliz_loot:t4_caisse_lampes",
+  "heraliz_loot:t4_caisse_medicale",
+  "heraliz_loot:t4_caisse_munitions_bois",
+  "heraliz_loot:t4_caisse_obus",
+  "heraliz_loot:t4_caisse_radio",
+  "heraliz_loot:t4_caisse_rangers",
+  "heraliz_loot:t4_caisses_munitions",
+  "heraliz_loot:t4_cantine",
+  "heraliz_loot:t4_cantine_officier",
+  "heraliz_loot:t4_cantine_ouverte",
+  "heraliz_loot:t4_filet_camouflage",
+  "heraliz_loot:t4_futs",
+  "heraliz_loot:t4_gilets_pare_balles",
+  "heraliz_loot:t4_jerricans",
+  "heraliz_loot:t4_lit_picot",
+  "heraliz_loot:t4_loot_crash_3",
+  "heraliz_loot:t4_loot_militaire_1",
+  "heraliz_loot:t4_loot_militaire_13",
+  "heraliz_loot:t4_loot_militaire_15",
+  "heraliz_loot:t4_loot_militaire_16",
+  "heraliz_loot:t4_loot_militaire_31",
+  "heraliz_loot:t4_loot_militaire_32",
+  "heraliz_loot:t4_loot_militaire_33",
+  "heraliz_loot:t4_loot_militaire_34",
+  "heraliz_loot:t4_loot_militaire_35",
+  "heraliz_loot:t4_norvegiens_cuisine",
+  "heraliz_loot:t4_paquetage",
+  "heraliz_loot:t4_paquetage_tente",
+  "heraliz_loot:t4_portant_brelages",
+  "heraliz_loot:t4_porte_cartes",
+  "heraliz_loot:t4_poste_radio",
+  "heraliz_loot:t4_ratelier_campagne",
+  "heraliz_loot:t4_rations",
+  "heraliz_loot:t4_sac_a_dos",
+  "heraliz_loot:t4_sac_eau",
+  "heraliz_loot:t4_sac_infirmier",
+  "heraliz_loot:t4_sac_marin",
+  "heraliz_loot:t4_sacs_sable",
+  "heraliz_loot:t4_table_armurier",
+  "heraliz_loot:t5_aide_humanitaire",
+  "heraliz_loot:t5_armoire_armes",
+  "heraliz_loot:t5_bidons_eau_onu",
+  "heraliz_loot:t5_bloc_batteries",
+  "heraliz_loot:t5_caisse_armes_onu",
+  "heraliz_loot:t5_caisse_casques_bleus",
+  "heraliz_loot:t5_caisse_fusees",
+  "heraliz_loot:t5_caisse_lance_roquettes",
+  "heraliz_loot:t5_caisse_medicale_onu",
+  "heraliz_loot:t5_caisse_mines",
+  "heraliz_loot:t5_caisse_mortier",
+  "heraliz_loot:t5_caisse_munitions_lourdes",
+  "heraliz_loot:t5_caisse_nrbc",
+  "heraliz_loot:t5_caisse_optiques",
+  "heraliz_loot:t5_caisse_pieces_blinde",
+  "heraliz_loot:t5_caisse_tentes_onu",
+  "heraliz_loot:t5_caisse_transmissions",
+  "heraliz_loot:t5_cantine_onu",
+  "heraliz_loot:t5_casier_gris_18",
+  "heraliz_loot:t5_casier_gris_27",
+  "heraliz_loot:t5_casier_gris_9",
+  "heraliz_loot:t5_coffre_vehicule",
+  "heraliz_loot:t5_glaciere_vaccins",
+  "heraliz_loot:t5_groupe_electrogene",
+  "heraliz_loot:t5_kit_decontamination",
+  "heraliz_loot:t5_loot_crash_5",
+  "heraliz_loot:t5_loot_militaire_10",
+  "heraliz_loot:t5_loot_militaire_11",
+  "heraliz_loot:t5_loot_militaire_18",
+  "heraliz_loot:t5_loot_militaire_20",
+  "heraliz_loot:t5_loot_militaire_21",
+  "heraliz_loot:t5_loot_militaire_28",
+  "heraliz_loot:t5_loot_militaire_30",
+  "heraliz_loot:t5_loot_militaire_8",
+  "heraliz_loot:t5_loot_militaire_9",
+  "heraliz_loot:t5_mitrailleuse_trepied",
+  "heraliz_loot:t5_palette_largage",
+  "heraliz_loot:t5_poste_commandement",
+  "heraliz_loot:t5_poste_observation",
+  "heraliz_loot:t5_projecteur_campagne",
+  "heraliz_loot:t5_rack_obus",
+  "heraliz_loot:t5_reservoir_souple",
+  "heraliz_loot:t5_robot_demineur",
+  "heraliz_loot:t5_sac_parachute",
+  "heraliz_loot:t5_sac_radio",
+  "heraliz_loot:t5_table_operations",
+  "heraliz_loot:t6_armoire_cles",
+  "heraliz_loot:t6_baie_serveurs",
+  "heraliz_loot:t6_cage_munitions",
+  "heraliz_loot:t6_caisse_labo",
+  "heraliz_loot:t6_caisse_missiles",
+  "heraliz_loot:t6_caisse_prototype",
+  "heraliz_loot:t6_caisse_scellee",
+  "heraliz_loot:t6_caisson_plomb",
+  "heraliz_loot:t6_capsule_echantillons",
+  "heraliz_loot:t6_casier_rouge_18",
+  "heraliz_loot:t6_casier_rouge_27",
+  "heraliz_loot:t6_chariot_fonds",
+  "heraliz_loot:t6_chariot_urgence",
+  "heraliz_loot:t6_coffre_code",
+  "heraliz_loot:t6_coffre_fort_grand",
+  "heraliz_loot:t6_coffre_munitions_blinde",
+  "heraliz_loot:t6_coffre_mural",
+  "heraliz_loot:t6_coffre_sol",
+  "heraliz_loot:t6_coffres_banque",
+  "heraliz_loot:t6_conteneur_securise",
+  "heraliz_loot:t6_dewar_azote",
+  "heraliz_loot:t6_distributeur_billets",
+  "heraliz_loot:t6_frigo_labo",
+  "heraliz_loot:t6_fut_biologique",
+  "heraliz_loot:t6_loot_militaire_12",
+  "heraliz_loot:t6_loot_militaire_26",
+  "heraliz_loot:t6_loot_militaire_27",
+  "heraliz_loot:t6_loot_militaire_29",
+  "heraliz_loot:t6_loot_militaire_7",
+  "heraliz_loot:t6_mallette_ouverte",
+  "heraliz_loot:t6_poste_securite",
+  "heraliz_loot:t6_ratelier_mural",
+  "heraliz_loot:t6_station_satellite",
+  "heraliz_loot:t6_terminal_biometrique",
+  "heraliz_loot:t6_valise_diplomatique",
+  "heraliz_loot:t6_valise_drone",
+  "heraliz_loot:t6_vitrine_arme",
+  "heraliz_loot:t7_capsule",
+  "heraliz_loot:t7_coffre_fort",
+  "heraliz_loot:t7_largage",
+  "heraliz_loot:vehicules_ambulance",
+  "heraliz_loot:vehicules_bus_bleu",
+  "heraliz_loot:vehicules_bus_jaune",
+  "heraliz_loot:vehicules_bus_rouge",
+  "heraliz_loot:vehicules_bus_vert",
+  "heraliz_loot:vehicules_camion_citerne_orange",
+  "heraliz_loot:vehicules_camion_citerne_vert",
+  "heraliz_loot:vehicules_camion_citerne_violet",
+  "heraliz_loot:vehicules_camionnette_jaune",
+  "heraliz_loot:vehicules_camionnette_rouge",
+  "heraliz_loot:vehicules_camionnette_verte",
+  "heraliz_loot:vehicules_char_t_34_detruit",
+  "heraliz_loot:vehicules_moto",
+  "heraliz_loot:vehicules_pick_up",
+  "heraliz_loot:vehicules_tracteur_1_gris",
+  "heraliz_loot:vehicules_tracteur_1_rouge",
+  "heraliz_loot:vehicules_tracteur_1_vert",
+  "heraliz_loot:vehicules_tracteur_2_jaune",
+  "heraliz_loot:vehicules_tracteur_2_orange",
+  "heraliz_loot:vehicules_tracteur_2_rouge",
+  "heraliz_loot:vehicules_tracteur_2_vert",
+  "heraliz_loot:vehicules_tracteur_3_jaune",
+  "heraliz_loot:vehicules_tracteur_3_rouge",
+  "heraliz_loot:vehicules_tracteur_3_vert",
+  "heraliz_loot:vehicules_voiture_civile_1_jaune",
+  "heraliz_loot:vehicules_voiture_civile_1_orange",
+  "heraliz_loot:vehicules_voiture_civile_1_rouge",
+  "heraliz_loot:vehicules_voiture_civile_1_verte",
+  "heraliz_loot:vehicules_voiture_civile_5_bleue",
+  "heraliz_loot:vehicules_voiture_civile_5_jaune",
+  "heraliz_loot:vehicules_voiture_civile_5_orange",
+  "heraliz_loot:vehicules_voiture_civile_5_rouge",
+  "heraliz_loot:vehicules_voiture_de_police"
+ ],
+ "depart": 120,
+ "options": {
+  "monde": "plat",
+  "vue": 4,
+  "largeur": 1600
+ },
+ "etapes": [
+  {
+   "console": "difficulty peaceful"
+  },
+  {
+   "console": "gamerule doDaylightCycle false"
+  },
+  {
+   "console": "gamerule doMobSpawning false"
+  },
+  {
+   "console": "time set 5000"
+  },
+  {
+   "console": "weather clear"
+  },
+  {
+   "console": "gamemode creative @j"
+  },
+  {
+   "console": "op @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "fov": 45
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 500 -60 500 0 3"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "fov": 70
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 3013.5 -56 2991 0 20"
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 3000 -60 3001 3027 -59 3001 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 3000 -60 3007 3027 -59 3007 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3000 -60 3000 cfm:arkaniaz_bed"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3003 -60 3000 cfm:arkaniaz_corpse_1"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3006 -60 3000 cfm:arkaniaz_corpse_7"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3009 -60 3000 cfm:arkaniaz_crate"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3012 -60 3000 cfm:arkaniaz_electric_box"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3015 -60 3000 cfm:arkaniaz_first_aid_kit"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3018 -60 3000 cfm:arkaniaz_forklift"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3021 -60 3000 cfm:arkaniaz_hollow_brick"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3024 -60 3000 cfm:arkaniaz_iron_rod"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3027 -60 3000 cfm:arkaniaz_jar"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3000 -60 3006 cfm:arkaniaz_microwave_oven"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3003 -60 3006 cfm:arkaniaz_office_drawers"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3006 -60 3006 cfm:arkaniaz_oil_drum"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3009 -60 3006 cfm:arkaniaz_old_tv_1"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3012 -60 3006 cfm:arkaniaz_old_tv_2"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3015 -60 3006 cfm:arkaniaz_old_tv_3"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3018 -60 3006 cfm:arkaniaz_radio"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3021 -60 3006 cfm:arkaniaz_spotlight"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3024 -60 3006 cfm:arkaniaz_traffic_cone"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3027 -60 3006 cfm:arkaniaz_trash_can1"
+  },
+  {
+   "regard": [
+    0,
+    20
+   ]
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "capture": "b00_cfm"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 3109.5 -56 2991 0 20"
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 3096 -60 3001 3123 -59 3001 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 3096 -60 3007 3123 -59 3007 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3096 -60 3000 cfm:arkaniaz_trash_can2"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3099 -60 3000 cfm:bank_chair"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3102 -60 3000 cfm:bank_computer"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3105 -60 3000 cfm:bank_table"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3108 -60 3000 cfm:century_book_shelf"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3111 -60 3000 cfm:century_chair"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3114 -60 3000 cfm:century_cupboard"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3117 -60 3000 cfm:century_fireplace"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3120 -60 3000 cfm:century_green_leather_sofa"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3123 -60 3000 cfm:century_long_table"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3096 -60 3006 cfm:century_nightstand"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3099 -60 3006 cfm:century_table"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3102 -60 3006 cfm:chaise_1"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3105 -60 3006 cfm:chaise_2"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3108 -60 3006 cfm:chaise_3"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3111 -60 3006 cfm:chaise_4"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3114 -60 3006 cfm:chaise_5"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3117 -60 3006 cfm:chaise_6"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3120 -60 3006 cfm:dark_sysblock"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3123 -60 3006 cfm:dungeon_skeleton"
+  },
+  {
+   "regard": [
+    0,
+    20
+   ]
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "capture": "b01_cfm"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 3205.5 -56 2991 0 20"
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 3192 -60 3001 3219 -59 3001 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 3192 -60 3007 3219 -59 3007 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3192 -60 3000 cfm:dungeon_weaponstand"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3195 -60 3000 cfm:dungeon_wood_barrel"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3198 -60 3000 cfm:dungeon_wood_box"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3201 -60 3000 cfm:dungeon_wood_chair"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3204 -60 3000 cfm:fashion_shelf_1"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3207 -60 3000 cfm:fluorescent_light_on"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3210 -60 3000 cfm:gold_trophy_season_1"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3213 -60 3000 cfm:gold_trophy_season_2"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3216 -60 3000 cfm:gold_trophy_season_3"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3219 -60 3000 cfm:gold_trophy_season_5"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3192 -60 3006 cfm:halloween_scarecrow"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3195 -60 3006 cfm:halloween_tomb_stone_1"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3198 -60 3006 cfm:halloween_tomb_stone_2"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3201 -60 3006 cfm:hospital_bed"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3204 -60 3006 cfm:hospital_chair_block"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3207 -60 3006 cfm:hospital_chair_white_with_back_rest_2"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3210 -60 3006 cfm:hospital_curtain"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3213 -60 3006 cfm:hunting_gun_shelf"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3216 -60 3006 cfm:hunting_long_gun_shelf"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3219 -60 3006 cfm:hunting_table"
+  },
+  {
+   "regard": [
+    0,
+    20
+   ]
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "capture": "b02_cfm"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 3301.5 -56 2991 0 20"
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 3288 -60 3001 3315 -59 3001 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 3288 -60 3007 3315 -59 3007 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3288 -60 3000 cfm:model_239"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3291 -60 3000 cfm:model_240"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3294 -60 3000 cfm:model_241"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3297 -60 3000 cfm:safe_planque_1"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3300 -60 3000 cfm:safe_sentinel_1"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3303 -60 3000 cfm:sysblock"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3306 -60 3000 cfm:wooden_pallet_1"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3309 -60 3000 cfm:wooden_pallet_2"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3312 -60 3000 cfm:wooden_pallet_2_a"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3315 -60 3000 cfm:wooden_pallet_3"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3288 -60 3006 cfm:wooden_pallet_3_a"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3291 -60 3006 cfm:zombie_barricade_1"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3294 -60 3006 cfm:zombie_biohardbarrel"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3297 -60 3006 cfm:zombie_biohardbarrel_gray"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3300 -60 3006 cfm:zombie_dangersign"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3303 -60 3006 cfm:zombie_debrispile"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3306 -60 3006 cfm:zombie_garbage_1"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3309 -60 3006 cfm:zombie_garbage_2"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3312 -60 3006 cfm:zombie_newspapers"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3315 -60 3006 cfm:zombie_trashcan_1"
+  },
+  {
+   "regard": [
+    0,
+    20
+   ]
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "capture": "b03_cfm"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 3397.5 -56 2991 0 20"
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 3384 -60 3001 3411 -59 3001 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 3384 -60 3007 3411 -59 3007 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3384 -60 3000 cfm:zombie_woodboards_1"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3387 -60 3000 cfm:zombie_woodboards_2"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3390 -60 3000 heralisz_bunker:card_reader_blue"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3393 -60 3000 heralisz_bunker:card_reader_bunker_bois"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3396 -60 3000 heralisz_bunker:card_reader_bunker_pic"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3399 -60 3000 heralisz_bunker:card_reader_green"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3402 -60 3000 heralisz_bunker:card_reader_red"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3405 -60 3000 heralisz_bunker:cargo_door"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3408 -60 3000 heralisz_bunker:door_bunker"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3411 -60 3000 heralisz_bunker:door_office"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3384 -60 3006 heralisz_bunker:fire_door"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3387 -60 3006 heralisz_bunker:large_vehicle_door"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3390 -60 3006 heralisz_bunker:metal_door"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3393 -60 3006 heralisz_bunker:qe_containment_door"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3396 -60 3006 heralisz_bunker:qe_sliding_door"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3399 -60 3006 heralisz_bunker:round_airlock_door"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3402 -60 3006 heralisz_bunker:secure_access_door"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3405 -60 3006 heralisz_bunker:sliding_seal_door"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3408 -60 3006 heralisz_bunker:universal_machine_part"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3411 -60 3006 heralisz_bunker:vault_door"
+  },
+  {
+   "regard": [
+    0,
+    20
+   ]
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "capture": "b04_cfm"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 3493.5 -56 2991 0 20"
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 3480 -60 3001 3507 -59 3001 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 3480 -60 3007 3507 -59 3007 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3480 -60 3000 heralisz_bunker:water_door"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3483 -60 3000 heralisz_clans:drapeau_territoire"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3486 -60 3000 heralisz_utils:barbeles"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3489 -60 3000 heralisz_utils:barbeles_piquet"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3492 -60 3000 heralisz_utils:borne_depart"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3495 -60 3000 heralisz_utils:collision_invisible"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3498 -60 3000 heralisz_utils:corbeaux"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3501 -60 3000 heralisz_utils:corde"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3504 -60 3000 heralisz_utils:drapeau_armee"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3507 -60 3000 heralisz_utils:drapeau_heraliz"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3480 -60 3006 heralisz_utils:drapeau_quarantaine"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3483 -60 3006 heralisz_utils:eolienne_usee"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3486 -60 3006 heralisz_utils:epave_bleue"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3489 -60 3006 heralisz_utils:epave_brulee"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3492 -60 3006 heralisz_utils:epave_retournee"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3495 -60 3006 heralisz_utils:epave_rouge"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3498 -60 3006 heralisz_utils:filet_camouflage"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3501 -60 3006 heralisz_utils:generateur"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3504 -60 3006 heralisz_utils:gyrophare"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3507 -60 3006 heralisz_utils:herisson"
+  },
+  {
+   "regard": [
+    0,
+    20
+   ]
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "capture": "b05_heralisz_bunker"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 3589.5 -56 2991 0 20"
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 3576 -60 3001 3603 -59 3001 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 3576 -60 3007 3603 -59 3007 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3576 -60 3000 heralisz_utils:lampadaire_mat"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3579 -60 3000 heralisz_utils:lampadaire_pied"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3582 -60 3000 heralisz_utils:lampadaire_tete"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3585 -60 3000 heralisz_utils:lampadaire_tete_allumee"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3588 -60 3000 heralisz_utils:lanterne_corde"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3591 -60 3000 heralisz_utils:manche_a_air"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3594 -60 3000 heralisz_utils:panneau_radiation"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3597 -60 3000 heralisz_utils:phare_lanterne"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3600 -60 3000 heralisz_utils:poulie"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3603 -60 3000 heralisz_utils:radar_antenne"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3576 -60 3006 heralisz_utils:sable_caillouteux"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3579 -60 3006 heralisz_utils:seau_corde"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3582 -60 3006 heralisz_utils:tableau_gare"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3585 -60 3006 heralisz_utils:tuyau"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3588 -60 3006 heralisz_utils:vanne"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3591 -60 3006 heralisz_utils:ventilateur"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3594 -60 3006 heralisz_utils:voie_pleine"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3597 -60 3006 heralisz_utils:voiture_couchee"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3600 -60 3006 heraliz_clashwar:cw_tableau"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3603 -60 3006 heraliz_clashwar:cw_tableau_bord"
+  },
+  {
+   "regard": [
+    0,
+    20
+   ]
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "capture": "b06_heralisz_utils"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 3685.5 -56 2991 0 20"
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 3672 -60 3001 3699 -59 3001 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 3672 -60 3007 3699 -59 3007 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3672 -60 3000 heraliz_decors:ambiance"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3675 -60 3000 heraliz_decors:antenne_parabolique"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3678 -60 3000 heraliz_decors:arcade_blanc"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3681 -60 3000 heraliz_decors:arcade_sable"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3684 -60 3000 heraliz_decors:armoire_combinaisons"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3687 -60 3000 heraliz_decors:auto_tamponneuse"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3690 -60 3000 heraliz_decors:bache_kaki"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3693 -60 3000 heraliz_decors:bache_kaki_dalle"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3696 -60 3000 heraliz_decors:bache_kaki_escalier"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3699 -60 3000 heraliz_decors:balustrade_bois"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3672 -60 3006 heraliz_decors:balustrade_fer"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3675 -60 3006 heraliz_decors:banc_parc"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3678 -60 3006 heraliz_decors:banc_parc_casse"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3681 -60 3006 heraliz_decors:barque_buche"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3684 -60 3006 heraliz_decors:barrage_routier"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3687 -60 3006 heraliz_decors:barre_carrousel"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3690 -60 3006 heraliz_decors:barricade"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3693 -60 3006 heraliz_decors:barriere_file_attente"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3696 -60 3006 heraliz_decors:beton_banche"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3699 -60 3006 heraliz_decors:beton_banche_dalle"
+  },
+  {
+   "regard": [
+    0,
+    20
+   ]
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "capture": "b07_heraliz_decors"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 3781.5 -56 2991 0 20"
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 3768 -60 3001 3795 -59 3001 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 3768 -60 3007 3795 -59 3007 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3768 -60 3000 heraliz_decors:beton_banche_escalier"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3771 -60 3000 heraliz_decors:beton_banche_mur"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3774 -60 3000 heraliz_decors:beton_piste"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3777 -60 3000 heraliz_decors:beton_polaire"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3780 -60 3000 heraliz_decors:bois_cedre"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3783 -60 3000 heraliz_decors:bois_cedre_dalle"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3786 -60 3000 heraliz_decors:bois_cedre_escalier"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3789 -60 3000 heraliz_decors:bois_palmier"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3792 -60 3000 heraliz_decors:bois_palmier_dalle"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3795 -60 3000 heraliz_decors:bouquet_palmier"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3768 -60 3006 heraliz_decors:brique_crue"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3771 -60 3006 heraliz_decors:brique_crue_escalier"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3774 -60 3006 heraliz_decors:brique_crue_usee"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3777 -60 3006 heraliz_decors:butoir"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3780 -60 3006 heraliz_decors:cables_pendants"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3783 -60 3006 heraliz_decors:caisse_materiel_polaire"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3786 -60 3006 heraliz_decors:camion_porte_conteneur"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3789 -60 3006 heraliz_decors:carlingue_grise"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3792 -60 3006 heraliz_decors:carlingue_grise_dalle"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3795 -60 3006 heraliz_decors:carlingue_grise_escalier"
+  },
+  {
+   "regard": [
+    0,
+    20
+   ]
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "capture": "b08_heraliz_decors"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 3877.5 -56 2991 0 20"
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 3864 -60 3001 3891 -59 3001 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 3864 -60 3007 3891 -59 3007 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3864 -60 3000 heraliz_decors:carlingue_kaki"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3867 -60 3000 heraliz_decors:carlingue_kaki_dalle"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3870 -60 3000 heraliz_decors:carlingue_kaki_escalier"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3873 -60 3000 heraliz_decors:carottier_glace"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3876 -60 3000 heraliz_decors:carreaux_terre_cuite"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3879 -60 3000 heraliz_decors:carte_murale_tactique"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3882 -60 3000 heraliz_decors:cellule_door"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3885 -60 3000 heraliz_decors:chaise_bistrot"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3888 -60 3000 heraliz_decors:chaise_metal"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3891 -60 3000 heraliz_decors:chaise_paillee"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3864 -60 3006 heraliz_decors:chariot_elevateur"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3867 -60 3006 heraliz_decors:chariot_glacier"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3870 -60 3006 heraliz_decors:chenillette"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3873 -60 3006 heraliz_decors:cheval_carrousel"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3876 -60 3006 heraliz_decors:claustra"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3879 -60 3006 heraliz_decors:combinaison_nrbc"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3882 -60 3006 heraliz_decors:comptoir_caisse"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3885 -60 3006 heraliz_decors:conduit"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3888 -60 3006 heraliz_decors:console_navigation"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3891 -60 3006 heraliz_decors:console_sonar"
+  },
+  {
+   "regard": [
+    0,
+    20
+   ]
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "capture": "b09_heraliz_decors"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 3973.5 -56 2991 0 20"
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 3960 -60 3001 3987 -59 3001 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 3960 -60 3007 3987 -59 3007 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3960 -60 3000 heraliz_decors:conteneur_paroi_blanc"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3963 -60 3000 heraliz_decors:conteneur_paroi_bleu"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3966 -60 3000 heraliz_decors:conteneur_paroi_gris"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3969 -60 3000 heraliz_decors:conteneur_paroi_orange"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3972 -60 3000 heraliz_decors:conteneur_paroi_rouge"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3975 -60 3000 heraliz_decors:conteneur_paroi_vert"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3978 -60 3000 heraliz_decors:conteneur_porte_blanc"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3981 -60 3000 heraliz_decors:conteneur_porte_bleu"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3984 -60 3000 heraliz_decors:conteneur_porte_gris"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3987 -60 3000 heraliz_decors:conteneur_porte_orange"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3960 -60 3006 heraliz_decors:conteneur_porte_rouge"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3963 -60 3006 heraliz_decors:conteneur_porte_vert"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3966 -60 3006 heraliz_decors:coussin"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3969 -60 3006 heraliz_decors:coussin_bleu"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3972 -60 3006 heraliz_decors:coussin_rouge"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3975 -60 3006 heraliz_decors:crochet_grue"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3978 -60 3006 heraliz_decors:cuve_specimen"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3981 -60 3006 heraliz_decors:dallage_sable"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3984 -60 3006 heraliz_decors:distributeur_billets"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 3987 -60 3006 heraliz_decors:echelle_bois_brut"
+  },
+  {
+   "regard": [
+    0,
+    20
+   ]
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "capture": "b10_heraliz_decors"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 4069.5 -56 2991 0 20"
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 4056 -60 3001 4083 -59 3001 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 4056 -60 3007 4083 -59 3007 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4056 -60 3000 heraliz_decors:echelle_corde_desert"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4059 -60 3000 heraliz_decors:echelle_givree"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4062 -60 3000 heraliz_decors:echelle_jaune"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4065 -60 3000 heraliz_decors:enduit_blanc"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4068 -60 3000 heraliz_decors:enduit_blanc_use"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4071 -60 3000 heraliz_decors:enduit_bleu"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4074 -60 3000 heraliz_decors:enduit_bleu_use"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4077 -60 3000 heraliz_decors:enduit_ocre"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4080 -60 3000 heraliz_decors:enduit_ocre_use"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4083 -60 3000 heraliz_decors:enduit_sable"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4056 -60 3006 heraliz_decors:enduit_sable_use"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4059 -60 3006 heraliz_decors:extincteur_mural"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4062 -60 3006 heraliz_decors:fauteuil_renverse"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4065 -60 3006 heraliz_decors:fenetre_arc"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4068 -60 3006 heraliz_decors:fenetre_claustra"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4071 -60 3006 heraliz_decors:fenetre_moucharabieh"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4074 -60 3006 heraliz_decors:fenetre_moucharabieh_blanc"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4077 -60 3006 heraliz_decors:fenetre_volets"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4080 -60 3006 heraliz_decors:flaque_toxique"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4083 -60 3006 heraliz_decors:fronde_palmier"
+  },
+  {
+   "regard": [
+    0,
+    20
+   ]
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "capture": "b11_heraliz_decors"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 4165.5 -56 2991 0 20"
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 4152 -60 3001 4179 -59 3001 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 4152 -60 3007 4179 -59 3007 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4152 -60 3000 heraliz_decors:fut_gele"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4155 -60 3000 heraliz_decors:fut_radioactif"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4158 -60 3000 heraliz_decors:fut_renverse"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4161 -60 3000 heraliz_decors:gaine_calorifugee"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4164 -60 3000 heraliz_decors:garde_corps"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4167 -60 3000 heraliz_decors:grand_groupe_ventilation"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4170 -60 3000 heraliz_decors:grande_arcade_blanc"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4173 -60 3000 heraliz_decors:grande_arcade_sable"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4176 -60 3000 heraliz_decors:grande_nacelle"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4179 -60 3000 heraliz_decors:grande_nacelle_cassee"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4152 -60 3006 heraliz_decors:gravats"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4155 -60 3006 heraliz_decors:grillage"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4158 -60 3006 heraliz_decors:grillage_haut"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4161 -60 3006 heraliz_decors:grille_toit"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4164 -60 3006 heraliz_decors:groupe_electrogene_polaire"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4167 -60 3006 heraliz_decors:groupe_ventilation"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4170 -60 3006 heraliz_decors:guirlande"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4173 -60 3006 heraliz_decors:gyrophare"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4176 -60 3006 heraliz_decors:horloge_gare"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4179 -60 3006 heraliz_decors:hublot"
+  },
+  {
+   "regard": [
+    0,
+    20
+   ]
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "capture": "b12_heraliz_decors"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 4261.5 -56 2991 0 20"
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 4248 -60 3001 4275 -59 3001 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 4248 -60 3007 4275 -59 3007 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4248 -60 3000 heraliz_decors:hublot_grand"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4251 -60 3000 heraliz_decors:jarre"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4254 -60 3000 heraliz_decors:jonchee"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4257 -60 3000 heraliz_decors:lampadaire_casse"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4260 -60 3000 heraliz_decors:lampadaire_tombe"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4263 -60 3000 heraliz_decors:lampe_mineur"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4266 -60 3000 heraliz_decors:lampe_orientale_sol"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4269 -60 3000 heraliz_decors:lampe_rouge_clignotante"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4272 -60 3000 heraliz_decors:lampe_rouge_fixe"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4275 -60 3000 heraliz_decors:lampe_suspendue"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4248 -60 3006 heraliz_decors:lampe_urgence"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4251 -60 3006 heraliz_decors:lance_haute_pression"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4254 -60 3006 heraliz_decors:lanterne_fer"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4257 -60 3006 heraliz_decors:lanterne_orientale"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4260 -60 3006 heraliz_decors:lavabo_sale"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4263 -60 3006 heraliz_decors:liquide_toxique"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4266 -60 3006 heraliz_decors:lit_camp_militaire"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4269 -60 3006 heraliz_decors:lit_prison"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4272 -60 3006 heraliz_decors:lit_superpose"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4275 -60 3006 heraliz_decors:lustre_oriental"
+  },
+  {
+   "regard": [
+    0,
+    20
+   ]
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "capture": "b13_heraliz_decors"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 4357.5 -56 2991 0 20"
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 4344 -60 3001 4371 -59 3001 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 4344 -60 3007 4371 -59 3007 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4344 -60 3000 heraliz_decors:marquage_blanc"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4347 -60 3000 heraliz_decors:marquage_jaune"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4350 -60 3000 heraliz_decors:masque_gaz_au_sol"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4353 -60 3000 heraliz_decors:microscope_labo"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4356 -60 3000 heraliz_decors:motoneige"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4359 -60 3000 heraliz_decors:moucharabieh"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4362 -60 3000 heraliz_decors:mousse_pendante"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4365 -60 3000 heraliz_decors:mur_prison"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4368 -60 3000 heraliz_decors:mur_prison_bas"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4371 -60 3000 heraliz_decors:palmes_sechees"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4344 -60 3006 heraliz_decors:panneau_danger"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4347 -60 3006 heraliz_decors:panneau_departs"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4350 -60 3006 heraliz_decors:panneau_givre"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4353 -60 3006 heraliz_decors:panneau_polaire_blanc"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4356 -60 3006 heraliz_decors:panneau_polaire_gris"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4359 -60 3006 heraliz_decors:panneau_polaire_gris_dalle"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4362 -60 3006 heraliz_decors:panneau_polaire_gris_escalier"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4365 -60 3006 heraliz_decors:panneau_polaire_gris_mur"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4368 -60 3006 heraliz_decors:panneau_polaire_orange"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4371 -60 3006 heraliz_decors:panneau_polaire_rouge"
+  },
+  {
+   "regard": [
+    0,
+    20
+   ]
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "capture": "b14_heraliz_decors"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 4453.5 -56 2991 0 20"
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 4440 -60 3001 4467 -59 3001 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 4440 -60 3007 4467 -59 3007 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4440 -60 3000 heraliz_decors:paves_medina"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4443 -60 3000 heraliz_decors:pendu"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4446 -60 3000 heraliz_decors:petit_train_locomotive"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4449 -60 3000 heraliz_decors:petit_train_wagon"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4452 -60 3000 heraliz_decors:petite_jarre"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4455 -60 3000 heraliz_decors:pierre_sable"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4458 -60 3000 heraliz_decors:pierre_sable_dalle"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4461 -60 3000 heraliz_decors:pierre_sable_escalier"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4464 -60 3000 heraliz_decors:pierre_sable_frise"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4467 -60 3000 heraliz_decors:pierre_sable_mur"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4440 -60 3006 heraliz_decors:pilier_sable"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4443 -60 3006 heraliz_decors:pise"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4446 -60 3006 heraliz_decors:pneu"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4449 -60 3006 heraliz_decors:poele_a_bois_arctique"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4452 -60 3006 heraliz_decors:pompe_essence"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4455 -60 3006 heraliz_decors:pompe_hydraulique"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4458 -60 3006 heraliz_decors:porte_arctique"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4461 -60 3006 heraliz_decors:porte_atelier"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4464 -60 3006 heraliz_decors:porte_au_sol"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4467 -60 3006 heraliz_decors:porte_chalet_isolee"
+  },
+  {
+   "regard": [
+    0,
+    20
+   ]
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "capture": "b15_heraliz_decors"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 4549.5 -56 2991 0 20"
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 4536 -60 3001 4563 -59 3001 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 4536 -60 3007 4563 -59 3007 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4536 -60 3000 heraliz_decors:porte_chambre_froide"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4539 -60 3000 heraliz_decors:porte_cloutee_sombre"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4542 -60 3000 heraliz_decors:porte_douane"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4545 -60 3000 heraliz_decors:porte_grange"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4548 -60 3000 heraliz_decors:porte_grille"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4551 -60 3000 heraliz_decors:porte_maison"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4554 -60 3000 heraliz_decors:porte_motel"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4557 -60 3000 heraliz_decors:porte_orientale"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4560 -60 3000 heraliz_decors:porte_phare"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4563 -60 3000 heraliz_decors:porte_station_service"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4536 -60 3006 heraliz_decors:poste_commande_sous_marin"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4539 -60 3006 heraliz_decors:presentoir_huile"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4542 -60 3006 heraliz_decors:projecteur"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4545 -60 3006 heraliz_decors:pylone_montagnes_russes"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4548 -60 3006 heraliz_decors:rack_bouteilles_plongee"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4551 -60 3006 heraliz_decors:radiateur_mural"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4554 -60 3006 heraliz_decors:radio_militaire"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4557 -60 3006 heraliz_decors:rail_montagnes_russes"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4560 -60 3006 heraliz_decors:rail_montagnes_russes_pente"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4563 -60 3006 heraliz_decors:rail_montagnes_russes_vertical"
+  },
+  {
+   "regard": [
+    0,
+    20
+   ]
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "capture": "b16_heraliz_decors"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 4645.5 -56 2991 0 20"
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 4632 -60 3001 4659 -59 3001 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 4632 -60 3007 4659 -59 3007 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4632 -60 3000 heraliz_decors:rail_montagnes_russes_virage"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4635 -60 3000 heraliz_decors:rayonnage_boutique"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4638 -60 3000 heraliz_decors:rayonnage_renverse"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4641 -60 3000 heraliz_decors:roche_ocre"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4644 -60 3000 heraliz_decors:roche_rouge"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4647 -60 3000 heraliz_decors:roche_sombre"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4650 -60 3000 heraliz_decors:rocher"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4653 -60 3000 heraliz_decors:rondin_palmier"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4656 -60 3000 heraliz_decors:rouleau_lavage"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4659 -60 3000 heraliz_decors:sable_dune"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4632 -60 3006 heraliz_decors:sable_tasse"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4635 -60 3006 heraliz_decors:sac_mortuaire"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4638 -60 3006 heraliz_decors:scaphandre"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4641 -60 3006 heraliz_decors:siege_gare"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4644 -60 3006 heraliz_decors:skis_croises"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4647 -60 3006 heraliz_decors:sol_prison"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4650 -60 3006 heraliz_decors:table_bistrot"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4653 -60 3006 heraliz_decors:table_metal"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4656 -60 3006 heraliz_decors:table_rustique"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4659 -60 3006 heraliz_decors:tableau_compteur_jours"
+  },
+  {
+   "regard": [
+    0,
+    20
+   ]
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "capture": "b17_heraliz_decors"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 4741.5 -56 2991 0 20"
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 4728 -60 3001 4755 -59 3001 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 4728 -60 3007 4755 -59 3007 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4728 -60 3000 heraliz_decors:tableau_ecole"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4731 -60 3000 heraliz_decors:tache_sang"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4734 -60 3000 heraliz_decors:tag_mur"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4737 -60 3000 heraliz_decors:tapis_berbere"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4740 -60 3000 heraliz_decors:tapis_kilim"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4743 -60 3000 heraliz_decors:tas_charbon"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4746 -60 3000 heraliz_decors:tas_fer"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4749 -60 3000 heraliz_decors:toile_rayee_bleue"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4752 -60 3000 heraliz_decors:toile_rayee_rouge"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4755 -60 3000 heraliz_decors:toile_safran"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4728 -60 3006 heraliz_decors:toilettes_sales"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4731 -60 3006 heraliz_decors:tole_blanche"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4734 -60 3006 heraliz_decors:tole_blanche_givree"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4737 -60 3006 heraliz_decors:tole_larmee"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4740 -60 3006 heraliz_decors:tole_larmee_dalle"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4743 -60 3006 heraliz_decors:tole_larmee_escalier"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4746 -60 3006 heraliz_decors:tole_larmee_mur"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4749 -60 3006 heraliz_decors:tole_toit_bleue"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4752 -60 3006 heraliz_decors:tole_toit_bleue_dalle"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4755 -60 3006 heraliz_decors:tole_toit_bleue_escalier"
+  },
+  {
+   "regard": [
+    0,
+    20
+   ]
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "capture": "b18_heraliz_decors"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 4837.5 -56 2991 0 20"
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 4824 -60 3001 4851 -59 3001 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 4824 -60 3007 4851 -59 3007 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4824 -60 3000 heraliz_decors:tole_toit_rouille"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4827 -60 3000 heraliz_decors:tole_toit_rouille_dalle"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4830 -60 3000 heraliz_decors:tole_toit_rouille_escalier"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4833 -60 3000 heraliz_decors:tole_toit_verte"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4836 -60 3000 heraliz_decors:tole_toit_verte_dalle"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4839 -60 3000 heraliz_decors:tole_toit_verte_escalier"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4842 -60 3000 heraliz_decors:traineau"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4845 -60 3000 heraliz_decors:treuil_cable"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4848 -60 3000 heraliz_decors:tuile_verte_escalier"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4851 -60 3000 heraliz_decors:voiture_accidentee"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4824 -60 3006 heraliz_decors:wagonnet"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4827 -60 3006 heraliz_decors:zellige_bleu"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4830 -60 3006 heraliz_decors:zellige_ocre"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4833 -60 3006 heraliz_decors:zellige_vert"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4836 -60 3006 heraliz_quetes:recycleur"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4839 -60 3006 heraliz_quetes:recycleur_carte"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4842 -60 3006 heraliz_quetes:recycleur_carte_partie"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4845 -60 3006 heraliz_quetes:recycleur_partie"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4848 -60 3006 heralizcasino:affiche"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4851 -60 3006 heralizcasino:ampoule_fil"
+  },
+  {
+   "regard": [
+    0,
+    20
+   ]
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "capture": "b19_heraliz_decors"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 4933.5 -56 2991 0 20"
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 4920 -60 3001 4947 -59 3001 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 4920 -60 3007 4947 -59 3007 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4920 -60 3000 heralizcasino:applique_laiton"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4923 -60 3000 heralizcasino:atm"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4926 -60 3000 heralizcasino:bache_bleue"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4929 -60 3000 heralizcasino:baril_feu"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4932 -60 3000 heralizcasino:bataille_navale"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4935 -60 3000 heralizcasino:beton_bunker"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4938 -60 3000 heralizcasino:beton_tache"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4941 -60 3000 heralizcasino:blackjack"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4944 -60 3000 heralizcasino:blindage"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4947 -60 3000 heralizcasino:botte_paille"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4920 -60 3006 heralizcasino:briques_sales"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4923 -60 3006 heralizcasino:cabane_carton"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4926 -60 3006 heralizcasino:caddie"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4929 -60 3006 heralizcasino:caisse"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4932 -60 3006 heralizcasino:canape_chesterfield"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4935 -60 3006 heralizcasino:canape_defonce"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4938 -60 3006 heralizcasino:carton"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4941 -60 3006 heralizcasino:casiers_coffres"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4944 -60 3006 heralizcasino:chaise_jardin"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 4947 -60 3006 heralizcasino:course"
+  },
+  {
+   "regard": [
+    0,
+    20
+   ]
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "capture": "b20_heralizcasino"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 5029.5 -56 2991 0 20"
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 5016 -60 3001 5043 -59 3001 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 5016 -60 3007 5043 -59 3007 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5016 -60 3000 heralizcasino:crash"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5019 -60 3000 heralizcasino:damier_marbre"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5022 -60 3000 heralizcasino:ecran_jackpot"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5025 -60 3000 heralizcasino:enduit_creme"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5028 -60 3000 heralizcasino:enseigne_casino"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5031 -60 3000 heralizcasino:fauteuil_club"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5034 -60 3000 heralizcasino:fleche_neon"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5037 -60 3000 heralizcasino:graffiti_caisse"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5040 -60 3000 heralizcasino:graffiti_vip"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5043 -60 3000 heralizcasino:grillage"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5016 -60 3006 heralizcasino:juke_box"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5019 -60 3006 heralizcasino:la_niche"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5022 -60 3006 heralizcasino:lambris"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5025 -60 3006 heralizcasino:lampe_banquier"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5028 -60 3006 heralizcasino:lampe_grillagee"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5031 -60 3006 heralizcasino:lingots"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5034 -60 3006 heralizcasino:lustre"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5037 -60 3006 heralizcasino:machine_part"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5040 -60 3006 heralizcasino:marbre_noir"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5043 -60 3006 heralizcasino:matelas"
+  },
+  {
+   "regard": [
+    0,
+    20
+   ]
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "capture": "b21_heralizcasino"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 5125.5 -56 2991 0 20"
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 5112 -60 3001 5139 -59 3001 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 5112 -60 3007 5139 -59 3007 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5112 -60 3000 heralizcasino:moquette_casino"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5115 -60 3000 heralizcasino:neon_mural"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5118 -60 3000 heralizcasino:neon_plafond"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5121 -60 3000 heralizcasino:palettes"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5124 -60 3000 heralizcasino:palmier_pot"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5127 -60 3000 heralizcasino:pancarte_carton"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5130 -60 3000 heralizcasino:parpaing"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5133 -60 3000 heralizcasino:parpaing_tague"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5136 -60 3000 heralizcasino:parquet_use"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5139 -60 3000 heralizcasino:pierre_feuille_ciseaux"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5112 -60 3006 heralizcasino:plinko"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5115 -60 3006 heralizcasino:pneus"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5118 -60 3006 heralizcasino:porte_coffre"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5121 -60 3006 heralizcasino:portes_olympe"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5124 -60 3006 heralizcasino:poteau_chaine"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5127 -60 3006 heralizcasino:potelet_velours"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5130 -60 3006 heralizcasino:radio_cassette"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5133 -60 3006 heralizcasino:rechaud"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5136 -60 3006 heralizcasino:rotten"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5139 -60 3006 heralizcasino:roulette"
+  },
+  {
+   "regard": [
+    0,
+    20
+   ]
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "capture": "b22_heralizcasino"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 5221.5 -56 2991 0 20"
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 5208 -60 3001 5235 -59 3001 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 5208 -60 3007 5235 -59 3007 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5208 -60 3000 heralizcasino:sacs_poubelle"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5211 -60 3000 heralizcasino:souffle_loup"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5214 -60 3000 heralizcasino:table_whisky"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5217 -60 3000 heralizcasino:tableau_gagnants"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5220 -60 3000 heralizcasino:tableau_parieurs"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5223 -60 3000 heralizcasino:tableau_perdants"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5226 -60 3000 heralizcasino:tabouret_bar"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5229 -60 3000 heralizcasino:tapis_bordeaux"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5232 -60 3000 heralizcasino:tele_crt"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5235 -60 3000 heralizcasino:tole_ondulee"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5208 -60 3006 heralizcasino:tole_rouillee"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5211 -60 3006 heralizcasino:touret_table"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5214 -60 3006 heralizcasino:valise_billets"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5217 -60 3006 heralizcrates:camo_crate"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5220 -60 3006 heralizcrates:crate_part"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5223 -60 3006 heralizcrates:event_crate"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5226 -60 3006 heralizcrates:gemme_crate"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5229 -60 3006 heralizcrates:quete_crate"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5232 -60 3006 heralizcrates:spectacle_crate"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5235 -60 3006 heralizcrates:vote_crate"
+  },
+  {
+   "regard": [
+    0,
+    20
+   ]
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "capture": "b23_heralizcasino"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 5317.5 -56 2991 0 20"
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 5304 -60 3001 5331 -59 3001 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 5304 -60 3007 5331 -59 3007 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5304 -60 3000 tacz:gun_smith_table"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5307 -60 3000 tacz:target"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5310 -60 3000 heraliz_loot:munitions1_loot_munitions_1"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5313 -60 3000 heraliz_loot:munitions1_loot_munitions_2"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5316 -60 3000 heraliz_loot:munitions2_loot_munitions_3"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5319 -60 3000 heraliz_loot:munitions2_loot_munitions_5"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5322 -60 3000 heraliz_loot:munitions3_loot_munitions_4"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5325 -60 3000 heraliz_loot:munitions4_loot_munitions_6"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5328 -60 3000 heraliz_loot:munitions5_loot_munitions_7"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5331 -60 3000 heraliz_loot:munitions6_loot_munitions_8"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5304 -60 3006 heraliz_loot:nourriture1_loot_nourriture_10"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5307 -60 3006 heraliz_loot:nourriture2_loot_nourriture_4"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5310 -60 3006 heraliz_loot:nourriture3_caisse_nourriture"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5313 -60 3006 heraliz_loot:nourriture3_loot_nourriture_1"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5316 -60 3006 heraliz_loot:nourriture3_loot_nourriture_2"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5319 -60 3006 heraliz_loot:nourriture4_loot_nourriture_3"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5322 -60 3006 heraliz_loot:partie"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5325 -60 3006 heraliz_loot:soins1_loot_medical_1"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5328 -60 3006 heraliz_loot:soins2_loot_medical_3"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5331 -60 3006 heraliz_loot:soins2_loot_medical_4"
+  },
+  {
+   "regard": [
+    0,
+    20
+   ]
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "capture": "b24_tacz"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 5413.5 -56 2991 0 20"
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 5400 -60 3001 5427 -59 3001 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 5400 -60 3007 5427 -59 3007 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5400 -60 3000 heraliz_loot:soins2_loot_medical_5"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5403 -60 3000 heraliz_loot:soins2_loot_medical_6"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5406 -60 3000 heraliz_loot:soins2_loot_medical_7"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5409 -60 3000 heraliz_loot:soins3_loot_medical_10"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5412 -60 3000 heraliz_loot:soins3_loot_medical_2"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5415 -60 3000 heraliz_loot:soins3_loot_medical_8"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5418 -60 3000 heraliz_loot:soins3_loot_medical_9"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5421 -60 3000 heraliz_loot:t1_bac_recyclage"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5424 -60 3000 heraliz_loot:t1_bac_roulant"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5427 -60 3000 heraliz_loot:t1_benne"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5400 -60 3006 heraliz_loot:t1_bibliotheque"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5403 -60 3006 heraliz_loot:t1_boites_pizza"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5406 -60 3006 heraliz_loot:t1_bureau_ecolier"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5409 -60 3006 heraliz_loot:t1_cadavre_zombie_1"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5412 -60 3006 heraliz_loot:t1_cadavre_zombie_10"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5415 -60 3006 heraliz_loot:t1_cadavre_zombie_11"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5418 -60 3006 heraliz_loot:t1_cadavre_zombie_12"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5421 -60 3006 heraliz_loot:t1_cadavre_zombie_13"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5424 -60 3006 heraliz_loot:t1_cadavre_zombie_14"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5427 -60 3006 heraliz_loot:t1_cadavre_zombie_15"
+  },
+  {
+   "regard": [
+    0,
+    20
+   ]
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "capture": "b25_heraliz_loot"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 5509.5 -56 2991 0 20"
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 5496 -60 3001 5523 -59 3001 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 5496 -60 3007 5523 -59 3007 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5496 -60 3000 heraliz_loot:t1_cadavre_zombie_16"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5499 -60 3000 heraliz_loot:t1_cadavre_zombie_17"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5502 -60 3000 heraliz_loot:t1_cadavre_zombie_18"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5505 -60 3000 heraliz_loot:t1_cadavre_zombie_19"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5508 -60 3000 heraliz_loot:t1_cadavre_zombie_2"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5511 -60 3000 heraliz_loot:t1_cadavre_zombie_3"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5514 -60 3000 heraliz_loot:t1_cadavre_zombie_4"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5517 -60 3000 heraliz_loot:t1_cadavre_zombie_5"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5520 -60 3000 heraliz_loot:t1_cadavre_zombie_6"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5523 -60 3000 heraliz_loot:t1_cadavre_zombie_7"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5496 -60 3006 heraliz_loot:t1_cadavre_zombie_8"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5499 -60 3006 heraliz_loot:t1_cadavre_zombie_9"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5502 -60 3006 heraliz_loot:t1_caddie_renverse"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5505 -60 3006 heraliz_loot:t1_cagettes_marche"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5508 -60 3006 heraliz_loot:t1_caisses_biere"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5511 -60 3006 heraliz_loot:t1_camionnette_bleue"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5514 -60 3006 heraliz_loot:t1_canape"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5517 -60 3006 heraliz_loot:t1_cartable"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5520 -60 3006 heraliz_loot:t1_cartons_demenagement"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5523 -60 3006 heraliz_loot:t1_cartons_ecrases"
+  },
+  {
+   "regard": [
+    0,
+    20
+   ]
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "capture": "b26_heraliz_loot"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 5605.5 -56 2991 0 20"
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 5592 -60 3001 5619 -59 3001 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 5592 -60 3007 5619 -59 3007 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5592 -60 3000 heraliz_loot:t1_chariot_menage"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5595 -60 3000 heraliz_loot:t1_classeur_metal"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5598 -60 3000 heraliz_loot:t1_coffre_jouets"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5601 -60 3000 heraliz_loot:t1_corbeille_rue"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5604 -60 3000 heraliz_loot:t1_cuisiniere"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5607 -60 3000 heraliz_loot:t1_distributeur_snacks"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5610 -60 3000 heraliz_loot:t1_element_cuisine"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5613 -60 3000 heraliz_loot:t1_eta_14"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5616 -60 3000 heraliz_loot:t1_eta_3"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5619 -60 3000 heraliz_loot:t1_eta_4"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5592 -60 3006 heraliz_loot:t1_eta_5"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5595 -60 3006 heraliz_loot:t1_etagere_garage"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5598 -60 3006 heraliz_loot:t1_etal_marche"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5601 -60 3006 heraliz_loot:t1_fauteuil"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5604 -60 3006 heraliz_loot:t1_frigo_boissons"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5607 -60 3006 heraliz_loot:t1_fut_brule"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5610 -60 3006 heraliz_loot:t1_grand_cabas"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5613 -60 3006 heraliz_loot:t1_jerricans"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5616 -60 3006 heraliz_loot:t1_lave_linge"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5619 -60 3006 heraliz_loot:t1_loot_civil_1"
+  },
+  {
+   "regard": [
+    0,
+    20
+   ]
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "capture": "b27_heraliz_loot"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 5701.5 -56 2991 0 20"
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 5688 -60 3001 5715 -59 3001 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 5688 -60 3007 5715 -59 3007 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5688 -60 3000 heraliz_loot:t1_loot_civil_10"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5691 -60 3000 heraliz_loot:t1_loot_civil_11"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5694 -60 3000 heraliz_loot:t1_loot_civil_12"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5697 -60 3000 heraliz_loot:t1_loot_civil_13"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5700 -60 3000 heraliz_loot:t1_loot_civil_14"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5703 -60 3000 heraliz_loot:t1_loot_civil_19"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5706 -60 3000 heraliz_loot:t1_loot_civil_2"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5709 -60 3000 heraliz_loot:t1_loot_civil_20"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5712 -60 3000 heraliz_loot:t1_loot_civil_22"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5715 -60 3000 heraliz_loot:t1_loot_civil_25"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5688 -60 3006 heraliz_loot:t1_loot_civil_3"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5691 -60 3006 heraliz_loot:t1_loot_civil_4"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5694 -60 3006 heraliz_loot:t1_loot_civil_5"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5697 -60 3006 heraliz_loot:t1_loot_civil_6"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5700 -60 3006 heraliz_loot:t1_loot_civil_7"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5703 -60 3006 heraliz_loot:t1_loot_civil_8"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5706 -60 3006 heraliz_loot:t1_loot_civil_9"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5709 -60 3006 heraliz_loot:t1_matelas"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5712 -60 3006 heraliz_loot:t1_meuble_tv"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5715 -60 3006 heraliz_loot:t1_meuble_vasque"
+  },
+  {
+   "regard": [
+    0,
+    20
+   ]
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "capture": "b28_heraliz_loot"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 5797.5 -56 2991 0 20"
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 5784 -60 3001 5811 -59 3001 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 5784 -60 3007 5811 -59 3007 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5784 -60 3000 heraliz_loot:t1_micro_ondes"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5787 -60 3000 heraliz_loot:t1_mini_frigo"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5790 -60 3000 heraliz_loot:t1_palette_cartons"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5793 -60 3000 heraliz_loot:t1_panier_linge"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5796 -60 3000 heraliz_loot:t1_paquets_journaux"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5799 -60 3000 heraliz_loot:t1_pneus"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5802 -60 3000 heraliz_loot:t1_pots_peinture"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5805 -60 3000 heraliz_loot:t1_poubelle_cuisine"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5808 -60 3000 heraliz_loot:t1_poubelle_metal"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5811 -60 3000 heraliz_loot:t1_poussette"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5784 -60 3006 heraliz_loot:t1_presentoir_journaux"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5787 -60 3006 heraliz_loot:t1_range_chaussures"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5790 -60 3006 heraliz_loot:t1_sac_a_main"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5793 -60 3006 heraliz_loot:t1_sacs_courses"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5796 -60 3006 heraliz_loot:t1_sacs_poubelle"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5799 -60 3006 heraliz_loot:t1_table_chevet"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5802 -60 3006 heraliz_loot:t1_tas_vetements"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5805 -60 3006 heraliz_loot:t1_tiroir_tombe"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5808 -60 3006 heraliz_loot:t1_valise_ouverte"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5811 -60 3006 heraliz_loot:t1_vehicule_civil_1"
+  },
+  {
+   "regard": [
+    0,
+    20
+   ]
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "capture": "b29_heraliz_loot"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 5893.5 -56 2991 0 20"
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 5880 -60 3001 5907 -59 3001 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 5880 -60 3007 5907 -59 3007 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5880 -60 3000 heraliz_loot:t1_vehicule_civil_2"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5883 -60 3000 heraliz_loot:t1_vehicule_civil_3"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5886 -60 3000 heraliz_loot:t1_vehicule_civil_4"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5889 -60 3000 heraliz_loot:t1_vehicule_civil_5"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5892 -60 3000 heraliz_loot:t1_vehicule_civil_6"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5895 -60 3000 heraliz_loot:t1_vehicule_civil_7"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5898 -60 3000 heraliz_loot:t1_vehicule_civil_8"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5901 -60 3000 heraliz_loot:t1_vehicule_civil_9"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5904 -60 3000 heraliz_loot:t1_vestiaire"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5907 -60 3000 heraliz_loot:t2_armoire"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5880 -60 3006 heraliz_loot:t2_bac_rangement"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5883 -60 3006 heraliz_loot:t2_bidons_lait"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5886 -60 3006 heraliz_loot:t2_boite_aux_lettres"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5889 -60 3006 heraliz_loot:t2_boites_chaussures"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5892 -60 3006 heraliz_loot:t2_bottes_paille"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5895 -60 3006 heraliz_loot:t2_brouette"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5898 -60 3006 heraliz_loot:t2_buffet"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5901 -60 3006 heraliz_loot:t2_caisse_bouteilles"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5904 -60 3006 heraliz_loot:t2_caisse_ferme"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5907 -60 3006 heraliz_loot:t2_caisse_lait"
+  },
+  {
+   "regard": [
+    0,
+    20
+   ]
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "capture": "b30_heraliz_loot"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 5989.5 -56 2991 0 20"
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 5976 -60 3001 6003 -59 3001 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 5976 -60 3007 6003 -59 3007 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5976 -60 3000 heraliz_loot:t2_caisse_outils"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5979 -60 3000 heraliz_loot:t2_caisse_peche"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5982 -60 3000 heraliz_loot:t2_caisses_pommes"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5985 -60 3000 heraliz_loot:t2_cartons"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5988 -60 3000 heraliz_loot:t2_casier_vin"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5991 -60 3000 heraliz_loot:t2_clapier"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5994 -60 3000 heraliz_loot:t2_coffre_bois"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5997 -60 3000 heraliz_loot:t2_coffre_jardin"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6000 -60 3000 heraliz_loot:t2_commode"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6003 -60 3000 heraliz_loot:t2_congelateur_coffre"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5976 -60 3006 heraliz_loot:t2_cuisiniere_bois"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5979 -60 3006 heraliz_loot:t2_etabli"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5982 -60 3006 heraliz_loot:t2_etagere_conserves"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5985 -60 3006 heraliz_loot:t2_frigo"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5988 -60 3006 heraliz_loot:t2_glaciere"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5991 -60 3006 heraliz_loot:t2_loot_campagne_1"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5994 -60 3006 heraliz_loot:t2_loot_campagne_10"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 5997 -60 3006 heraliz_loot:t2_loot_campagne_12"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6000 -60 3006 heraliz_loot:t2_loot_campagne_2"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6003 -60 3006 heraliz_loot:t2_loot_campagne_4"
+  },
+  {
+   "regard": [
+    0,
+    20
+   ]
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "capture": "b31_heraliz_loot"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 6085.5 -56 2991 0 20"
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 6072 -60 3001 6099 -59 3001 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 6072 -60 3007 6099 -59 3007 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6072 -60 3000 heraliz_loot:t2_loot_campagne_5"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6075 -60 3000 heraliz_loot:t2_loot_campagne_6"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6078 -60 3000 heraliz_loot:t2_loot_campagne_7"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6081 -60 3000 heraliz_loot:t2_loot_campagne_8"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6084 -60 3000 heraliz_loot:t2_loot_campagne_9"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6087 -60 3000 heraliz_loot:t2_machine_coudre"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6090 -60 3000 heraliz_loot:t2_malle"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6093 -60 3000 heraliz_loot:t2_materiel_camping"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6096 -60 3000 heraliz_loot:t2_outils_jardin"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6099 -60 3000 heraliz_loot:t2_panier"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6072 -60 3006 heraliz_loot:t2_ruche"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6075 -60 3006 heraliz_loot:t2_sac_randonnee"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6078 -60 3006 heraliz_loot:t2_sac_sport"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6081 -60 3006 heraliz_loot:t2_sacoche"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6084 -60 3006 heraliz_loot:t2_sacs_engrais"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6087 -60 3006 heraliz_loot:t2_sacs_grain"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6090 -60 3006 heraliz_loot:t2_seau"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6093 -60 3006 heraliz_loot:t2_servante"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6096 -60 3006 heraliz_loot:t2_tondeuse"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6099 -60 3006 heraliz_loot:t2_tonneau"
+  },
+  {
+   "regard": [
+    0,
+    20
+   ]
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "capture": "b32_heraliz_loot"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 6181.5 -56 2991 0 20"
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 6168 -60 3001 6195 -59 3001 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 6168 -60 3007 6195 -59 3007 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6168 -60 3000 heraliz_loot:t2_trousse_secours"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6171 -60 3000 heraliz_loot:t2_vaisselier"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6174 -60 3000 heraliz_loot:t2_valise"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6177 -60 3000 heraliz_loot:t2_valises_anciennes"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6180 -60 3000 heraliz_loot:t3_armoire_fusils"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6183 -60 3000 heraliz_loot:t3_boucliers"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6186 -60 3000 heraliz_loot:t3_bouee_sauvetage"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6189 -60 3000 heraliz_loot:t3_brancard"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6192 -60 3000 heraliz_loot:t3_bureau_police"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6195 -60 3000 heraliz_loot:t3_cage_scelles"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6168 -60 3006 heraliz_loot:t3_caisse_cartouches"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6171 -60 3006 heraliz_loot:t3_caisse_douane"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6174 -60 3006 heraliz_loot:t3_caisse_pieges"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6177 -60 3006 heraliz_loot:t3_caisse_police"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6180 -60 3006 heraliz_loot:t3_caisse_preuves"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6183 -60 3006 heraliz_loot:t3_caisse_securite_civile"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6186 -60 3006 heraliz_loot:t3_casier_police"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6189 -60 3006 heraliz_loot:t3_coffre_chasse"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6192 -60 3006 heraliz_loot:t3_coffre_pickup"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6195 -60 3006 heraliz_loot:t3_devidoir_lances"
+  },
+  {
+   "regard": [
+    0,
+    20
+   ]
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "capture": "b33_heraliz_loot"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 6277.5 -56 2991 0 20"
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 6264 -60 3001 6291 -59 3001 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 6264 -60 3007 6291 -59 3007 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6264 -60 3000 heraliz_loot:t3_extincteur_chariot"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6267 -60 3000 heraliz_loot:t3_extincteurs"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6270 -60 3000 heraliz_loot:t3_gilet_caisse"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6273 -60 3000 heraliz_loot:t3_glaciere_gibier"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6276 -60 3000 heraliz_loot:t3_herse_cloutee"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6279 -60 3000 heraliz_loot:t3_housse_fusil"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6282 -60 3000 heraliz_loot:t3_jerricans_essence"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6285 -60 3000 heraliz_loot:t3_loot_crash_2"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6288 -60 3000 heraliz_loot:t3_loot_police_1"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6291 -60 3000 heraliz_loot:t3_loot_police_3"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6264 -60 3006 heraliz_loot:t3_loot_police_4"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6267 -60 3006 heraliz_loot:t3_loot_prison_1"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6270 -60 3006 heraliz_loot:t3_loot_prison_2"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6273 -60 3006 heraliz_loot:t3_loot_prison_4"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6276 -60 3006 heraliz_loot:t3_malle_balisage"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6279 -60 3006 heraliz_loot:t3_malle_pompier"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6282 -60 3006 heraliz_loot:t3_mallette_radar"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6285 -60 3006 heraliz_loot:t3_mirador_coffre"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6288 -60 3006 heraliz_loot:t3_motopompe"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6291 -60 3006 heraliz_loot:t3_ratelier_chasse"
+  },
+  {
+   "regard": [
+    0,
+    20
+   ]
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "capture": "b34_heraliz_loot"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 6373.5 -56 2991 0 20"
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 6360 -60 3001 6387 -59 3001 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 6360 -60 3007 6387 -59 3007 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6360 -60 3000 heraliz_loot:t3_sac_carabine"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6363 -60 3000 heraliz_loot:t3_sac_chasse"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6366 -60 3000 heraliz_loot:t3_sac_police"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6369 -60 3000 heraliz_loot:t3_sac_saisie"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6372 -60 3000 heraliz_loot:t3_sac_secours"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6375 -60 3000 heraliz_loot:t3_sac_tactique"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6378 -60 3000 heraliz_loot:t3_sacs_appats"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6381 -60 3000 heraliz_loot:t3_tenue_feu"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6384 -60 3000 heraliz_loot:t3_topcase_moto"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6387 -60 3000 heraliz_loot:t3_trousse_soins"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6360 -60 3006 heraliz_loot:t3_valise_arme"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6363 -60 3006 heraliz_loot:t3_valise_scientifique"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6366 -60 3006 heraliz_loot:t4_bobine_cable"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6369 -60 3006 heraliz_loot:t4_caisse_bois_longue"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6372 -60 3006 heraliz_loot:t4_caisse_claymore"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6375 -60 3006 heraliz_loot:t4_caisse_conserves"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6378 -60 3006 heraliz_loot:t4_caisse_explosifs"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6381 -60 3006 heraliz_loot:t4_caisse_filet"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6384 -60 3006 heraliz_loot:t4_caisse_fumigenes"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6387 -60 3006 heraliz_loot:t4_caisse_fusils"
+  },
+  {
+   "regard": [
+    0,
+    20
+   ]
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "capture": "b35_heraliz_loot"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 6469.5 -56 2991 0 20"
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 6456 -60 3001 6483 -59 3001 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 6456 -60 3007 6483 -59 3007 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6456 -60 3000 heraliz_loot:t4_caisse_genie"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6459 -60 3000 heraliz_loot:t4_caisse_grenades"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6462 -60 3000 heraliz_loot:t4_caisse_lampes"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6465 -60 3000 heraliz_loot:t4_caisse_medicale"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6468 -60 3000 heraliz_loot:t4_caisse_munitions_bois"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6471 -60 3000 heraliz_loot:t4_caisse_obus"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6474 -60 3000 heraliz_loot:t4_caisse_radio"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6477 -60 3000 heraliz_loot:t4_caisse_rangers"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6480 -60 3000 heraliz_loot:t4_caisses_munitions"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6483 -60 3000 heraliz_loot:t4_cantine"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6456 -60 3006 heraliz_loot:t4_cantine_officier"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6459 -60 3006 heraliz_loot:t4_cantine_ouverte"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6462 -60 3006 heraliz_loot:t4_filet_camouflage"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6465 -60 3006 heraliz_loot:t4_futs"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6468 -60 3006 heraliz_loot:t4_gilets_pare_balles"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6471 -60 3006 heraliz_loot:t4_jerricans"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6474 -60 3006 heraliz_loot:t4_lit_picot"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6477 -60 3006 heraliz_loot:t4_loot_crash_3"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6480 -60 3006 heraliz_loot:t4_loot_militaire_1"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6483 -60 3006 heraliz_loot:t4_loot_militaire_13"
+  },
+  {
+   "regard": [
+    0,
+    20
+   ]
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "capture": "b36_heraliz_loot"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 6565.5 -56 2991 0 20"
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 6552 -60 3001 6579 -59 3001 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 6552 -60 3007 6579 -59 3007 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6552 -60 3000 heraliz_loot:t4_loot_militaire_15"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6555 -60 3000 heraliz_loot:t4_loot_militaire_16"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6558 -60 3000 heraliz_loot:t4_loot_militaire_31"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6561 -60 3000 heraliz_loot:t4_loot_militaire_32"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6564 -60 3000 heraliz_loot:t4_loot_militaire_33"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6567 -60 3000 heraliz_loot:t4_loot_militaire_34"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6570 -60 3000 heraliz_loot:t4_loot_militaire_35"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6573 -60 3000 heraliz_loot:t4_norvegiens_cuisine"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6576 -60 3000 heraliz_loot:t4_paquetage"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6579 -60 3000 heraliz_loot:t4_paquetage_tente"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6552 -60 3006 heraliz_loot:t4_portant_brelages"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6555 -60 3006 heraliz_loot:t4_porte_cartes"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6558 -60 3006 heraliz_loot:t4_poste_radio"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6561 -60 3006 heraliz_loot:t4_ratelier_campagne"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6564 -60 3006 heraliz_loot:t4_rations"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6567 -60 3006 heraliz_loot:t4_sac_a_dos"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6570 -60 3006 heraliz_loot:t4_sac_eau"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6573 -60 3006 heraliz_loot:t4_sac_infirmier"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6576 -60 3006 heraliz_loot:t4_sac_marin"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6579 -60 3006 heraliz_loot:t4_sacs_sable"
+  },
+  {
+   "regard": [
+    0,
+    20
+   ]
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "capture": "b37_heraliz_loot"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 6661.5 -56 2991 0 20"
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 6648 -60 3001 6675 -59 3001 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 6648 -60 3007 6675 -59 3007 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6648 -60 3000 heraliz_loot:t4_table_armurier"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6651 -60 3000 heraliz_loot:t5_aide_humanitaire"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6654 -60 3000 heraliz_loot:t5_armoire_armes"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6657 -60 3000 heraliz_loot:t5_bidons_eau_onu"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6660 -60 3000 heraliz_loot:t5_bloc_batteries"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6663 -60 3000 heraliz_loot:t5_caisse_armes_onu"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6666 -60 3000 heraliz_loot:t5_caisse_casques_bleus"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6669 -60 3000 heraliz_loot:t5_caisse_fusees"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6672 -60 3000 heraliz_loot:t5_caisse_lance_roquettes"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6675 -60 3000 heraliz_loot:t5_caisse_medicale_onu"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6648 -60 3006 heraliz_loot:t5_caisse_mines"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6651 -60 3006 heraliz_loot:t5_caisse_mortier"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6654 -60 3006 heraliz_loot:t5_caisse_munitions_lourdes"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6657 -60 3006 heraliz_loot:t5_caisse_nrbc"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6660 -60 3006 heraliz_loot:t5_caisse_optiques"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6663 -60 3006 heraliz_loot:t5_caisse_pieces_blinde"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6666 -60 3006 heraliz_loot:t5_caisse_tentes_onu"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6669 -60 3006 heraliz_loot:t5_caisse_transmissions"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6672 -60 3006 heraliz_loot:t5_cantine_onu"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6675 -60 3006 heraliz_loot:t5_casier_gris_18"
+  },
+  {
+   "regard": [
+    0,
+    20
+   ]
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "capture": "b38_heraliz_loot"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 6757.5 -56 2991 0 20"
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 6744 -60 3001 6771 -59 3001 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 6744 -60 3007 6771 -59 3007 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6744 -60 3000 heraliz_loot:t5_casier_gris_27"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6747 -60 3000 heraliz_loot:t5_casier_gris_9"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6750 -60 3000 heraliz_loot:t5_coffre_vehicule"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6753 -60 3000 heraliz_loot:t5_glaciere_vaccins"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6756 -60 3000 heraliz_loot:t5_groupe_electrogene"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6759 -60 3000 heraliz_loot:t5_kit_decontamination"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6762 -60 3000 heraliz_loot:t5_loot_crash_5"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6765 -60 3000 heraliz_loot:t5_loot_militaire_10"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6768 -60 3000 heraliz_loot:t5_loot_militaire_11"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6771 -60 3000 heraliz_loot:t5_loot_militaire_18"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6744 -60 3006 heraliz_loot:t5_loot_militaire_20"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6747 -60 3006 heraliz_loot:t5_loot_militaire_21"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6750 -60 3006 heraliz_loot:t5_loot_militaire_28"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6753 -60 3006 heraliz_loot:t5_loot_militaire_30"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6756 -60 3006 heraliz_loot:t5_loot_militaire_8"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6759 -60 3006 heraliz_loot:t5_loot_militaire_9"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6762 -60 3006 heraliz_loot:t5_mitrailleuse_trepied"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6765 -60 3006 heraliz_loot:t5_palette_largage"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6768 -60 3006 heraliz_loot:t5_poste_commandement"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6771 -60 3006 heraliz_loot:t5_poste_observation"
+  },
+  {
+   "regard": [
+    0,
+    20
+   ]
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "capture": "b39_heraliz_loot"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 6853.5 -56 2991 0 20"
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 6840 -60 3001 6867 -59 3001 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 6840 -60 3007 6867 -59 3007 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6840 -60 3000 heraliz_loot:t5_projecteur_campagne"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6843 -60 3000 heraliz_loot:t5_rack_obus"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6846 -60 3000 heraliz_loot:t5_reservoir_souple"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6849 -60 3000 heraliz_loot:t5_robot_demineur"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6852 -60 3000 heraliz_loot:t5_sac_parachute"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6855 -60 3000 heraliz_loot:t5_sac_radio"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6858 -60 3000 heraliz_loot:t5_table_operations"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6861 -60 3000 heraliz_loot:t6_armoire_cles"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6864 -60 3000 heraliz_loot:t6_baie_serveurs"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6867 -60 3000 heraliz_loot:t6_cage_munitions"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6840 -60 3006 heraliz_loot:t6_caisse_labo"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6843 -60 3006 heraliz_loot:t6_caisse_missiles"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6846 -60 3006 heraliz_loot:t6_caisse_prototype"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6849 -60 3006 heraliz_loot:t6_caisse_scellee"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6852 -60 3006 heraliz_loot:t6_caisson_plomb"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6855 -60 3006 heraliz_loot:t6_capsule_echantillons"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6858 -60 3006 heraliz_loot:t6_casier_rouge_18"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6861 -60 3006 heraliz_loot:t6_casier_rouge_27"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6864 -60 3006 heraliz_loot:t6_chariot_fonds"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6867 -60 3006 heraliz_loot:t6_chariot_urgence"
+  },
+  {
+   "regard": [
+    0,
+    20
+   ]
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "capture": "b40_heraliz_loot"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 6949.5 -56 2991 0 20"
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 6936 -60 3001 6963 -59 3001 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 6936 -60 3007 6963 -59 3007 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6936 -60 3000 heraliz_loot:t6_coffre_code"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6939 -60 3000 heraliz_loot:t6_coffre_fort_grand"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6942 -60 3000 heraliz_loot:t6_coffre_munitions_blinde"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6945 -60 3000 heraliz_loot:t6_coffre_mural"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6948 -60 3000 heraliz_loot:t6_coffre_sol"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6951 -60 3000 heraliz_loot:t6_coffres_banque"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6954 -60 3000 heraliz_loot:t6_conteneur_securise"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6957 -60 3000 heraliz_loot:t6_dewar_azote"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6960 -60 3000 heraliz_loot:t6_distributeur_billets"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6963 -60 3000 heraliz_loot:t6_frigo_labo"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6936 -60 3006 heraliz_loot:t6_fut_biologique"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6939 -60 3006 heraliz_loot:t6_loot_militaire_12"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6942 -60 3006 heraliz_loot:t6_loot_militaire_26"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6945 -60 3006 heraliz_loot:t6_loot_militaire_27"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6948 -60 3006 heraliz_loot:t6_loot_militaire_29"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6951 -60 3006 heraliz_loot:t6_loot_militaire_7"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6954 -60 3006 heraliz_loot:t6_mallette_ouverte"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6957 -60 3006 heraliz_loot:t6_poste_securite"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6960 -60 3006 heraliz_loot:t6_ratelier_mural"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 6963 -60 3006 heraliz_loot:t6_station_satellite"
+  },
+  {
+   "regard": [
+    0,
+    20
+   ]
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "capture": "b41_heraliz_loot"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 7045.5 -56 2991 0 20"
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 7032 -60 3001 7059 -59 3001 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 7032 -60 3007 7059 -59 3007 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 7032 -60 3000 heraliz_loot:t6_terminal_biometrique"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 7035 -60 3000 heraliz_loot:t6_valise_diplomatique"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 7038 -60 3000 heraliz_loot:t6_valise_drone"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 7041 -60 3000 heraliz_loot:t6_vitrine_arme"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 7044 -60 3000 heraliz_loot:t7_capsule"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 7047 -60 3000 heraliz_loot:t7_coffre_fort"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 7050 -60 3000 heraliz_loot:t7_largage"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 7053 -60 3000 heraliz_loot:vehicules_ambulance"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 7056 -60 3000 heraliz_loot:vehicules_bus_bleu"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 7059 -60 3000 heraliz_loot:vehicules_bus_jaune"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 7032 -60 3006 heraliz_loot:vehicules_bus_rouge"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 7035 -60 3006 heraliz_loot:vehicules_bus_vert"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 7038 -60 3006 heraliz_loot:vehicules_camion_citerne_orange"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 7041 -60 3006 heraliz_loot:vehicules_camion_citerne_vert"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 7044 -60 3006 heraliz_loot:vehicules_camion_citerne_violet"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 7047 -60 3006 heraliz_loot:vehicules_camionnette_jaune"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 7050 -60 3006 heraliz_loot:vehicules_camionnette_rouge"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 7053 -60 3006 heraliz_loot:vehicules_camionnette_verte"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 7056 -60 3006 heraliz_loot:vehicules_char_t_34_detruit"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 7059 -60 3006 heraliz_loot:vehicules_moto"
+  },
+  {
+   "regard": [
+    0,
+    20
+   ]
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "capture": "b42_heraliz_loot"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 7141.5 -56 2991 0 20"
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 7128 -60 3001 7155 -59 3001 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 7128 -60 3007 7155 -59 3007 minecraft:smooth_stone"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 7128 -60 3000 heraliz_loot:vehicules_pick_up"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 7131 -60 3000 heraliz_loot:vehicules_tracteur_1_gris"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 7134 -60 3000 heraliz_loot:vehicules_tracteur_1_rouge"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 7137 -60 3000 heraliz_loot:vehicules_tracteur_1_vert"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 7140 -60 3000 heraliz_loot:vehicules_tracteur_2_jaune"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 7143 -60 3000 heraliz_loot:vehicules_tracteur_2_orange"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 7146 -60 3000 heraliz_loot:vehicules_tracteur_2_rouge"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 7149 -60 3000 heraliz_loot:vehicules_tracteur_2_vert"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 7152 -60 3000 heraliz_loot:vehicules_tracteur_3_jaune"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 7155 -60 3000 heraliz_loot:vehicules_tracteur_3_rouge"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 7128 -60 3006 heraliz_loot:vehicules_tracteur_3_vert"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 7131 -60 3006 heraliz_loot:vehicules_voiture_civile_1_jaune"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 7134 -60 3006 heraliz_loot:vehicules_voiture_civile_1_orange"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 7137 -60 3006 heraliz_loot:vehicules_voiture_civile_1_rouge"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 7140 -60 3006 heraliz_loot:vehicules_voiture_civile_1_verte"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 7143 -60 3006 heraliz_loot:vehicules_voiture_civile_5_bleue"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 7146 -60 3006 heraliz_loot:vehicules_voiture_civile_5_jaune"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 7149 -60 3006 heraliz_loot:vehicules_voiture_civile_5_orange"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 7152 -60 3006 heraliz_loot:vehicules_voiture_civile_5_rouge"
+  },
+  {
+   "console": "execute in minecraft:overworld run setblock 7155 -60 3006 heraliz_loot:vehicules_voiture_de_police"
+  },
+  {
+   "regard": [
+    0,
+    20
+   ]
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "capture": "b43_heraliz_loot"
+  },
+  {
+   "fin": true
+  }
+ ]
+}
