@@ -90,7 +90,7 @@ def vertigny_art_deco(v, alea, o):
     dans = lambda x, z: bool(D0[z, x])  # noqa: E731
     D0 = eroder(eroder(M0))
     for z, x in np.argwhere(D0):
-        v.pose(int(x), 0, int(z), "d:carrelage_damier"); v.pose(int(x), 7, int(z), "d:parquet_sombre"); v.pose(int(x), 12, int(z), "d:parquet_clair")
+        v.pose(int(x), 0, int(z), "polished_granite"); v.pose(int(x), 7, int(z), "d:parquet_sombre"); v.pose(int(x), 12, int(z), "d:parquet_clair")
     # le doublage ne sert que sur les étages meublés : ailleurs la façade est nue
     noy = (13, 7, 25, 14)
     boite(v, noy, 1, 45, "d:enduit_blanc")

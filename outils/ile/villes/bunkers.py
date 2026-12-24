@@ -221,7 +221,9 @@ def amenager(T, poses):
             if voie.any() and p["nom"] != "mine_combe":                          # le chemin remonte en rampe jusqu'à la cour, sur un remblai qui se fond dans la pente
                 rampe = np.maximum(s, cible - np.maximum(0, q - 5) * 0.21)
                 dr, (iz, ix) = nd.distance_transform_edt(~voie, return_indices=True)
-                neuf = np.where(voie, np.maximum(neuf, rampe), np.where(libre & ~F & (dr < 44), np.maximum(neuf, rampe[iz, ix] - np.maximum(0, dr - 1.5) * 0.5), neuf))
+                leve = (rampe - s)[iz, ix]                                       # de combien monte le bout de chemin le plus proche : ses abords montent d'autant, en se fondant dans la pente
+                k = np.clip(1 - np.maximum(0, dr - 1.5) / (8 + 3 * leve), 0, 1)
+                neuf = np.where(voie, np.maximum(neuf, rampe), np.where(libre & ~F, np.maximum(neuf, s + leve * k * k * (3 - 2 * k)), neuf))
                 fait = voie
         if p["nom"] == "bunker_pic":
             neuf = _pied_du_pic(T, w, p, v, neuf, cible, dist, F, voie)

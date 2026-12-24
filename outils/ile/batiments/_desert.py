@@ -22,12 +22,14 @@ import _palmiers  # noqa: E402,F401  (déclare les états des palmiers dès le c
 import _degats  # noqa: E402
 
 # gravats du désert : terre, pierre de sable et sable, jamais de pavés gris (le reste de l'île garde les siens)
+import registre  # noqa: E402
 if not hasattr(_degats, "_gravats_desert"):
     _degats._gravats_desert = _degats.matieres_gravats
 
     def _gravats(mat):
         c = B.base(mat).split(":")[1]
-        if any(t in c for t in ("enduit_sable", "enduit_ocre", "enduit_blanc", "brique_crue", "pierre_sable", "pise")):
+        ici = registre._EN_COURS[0] if registre._EN_COURS else ""        # l'enduit blanc sert aussi aux maisons du nord : là, leurs gravats habituels
+        if any(t in c for t in ("enduit_sable", "enduit_ocre", "brique_crue", "pierre_sable", "pise")) or "enduit_blanc" in c and ici.startswith(("desert", "mirage", "sentinelle")):
             return "d:brique_crue", "d:pierre_sable_dalle", "d:pierre_sable_escalier", _degats.variantes(mat)[0], "sand"
         return _degats._gravats_desert(mat)
     _degats.matieres_gravats = _gravats

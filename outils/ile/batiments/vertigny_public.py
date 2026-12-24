@@ -518,8 +518,8 @@ def vertigny_cinema(v, alea, o):
     v.boite(X0 + 2, 5, 46, X1 - 2, 6, 49, RG); v.boite(X0 + 3, 5, 46, X1 - 3, 5, 48, "smooth_stone")
     v.boite(X0 + 4, 6, 49, X1 - 4, 6, 49, "white_concrete")
     enseigne_verticale(v, 21, 47)
-    # hall : sol de mosaïque, guichet central, confiserie, deux escaliers vers le balcon
-    v.boite(6, 0, 35, 33, 0, 44, "d:carrelage_damier"); v.boite(6, 1, 34, 33, toit - 1, 34, "d:enduit_blanc")
+    # hall : sol de pierre claire, guichet central, confiserie, deux escaliers vers le balcon
+    v.boite(6, 0, 35, 33, 0, 44, "quartz_block"); v.boite(6, 1, 34, 33, toit - 1, 34, "d:enduit_blanc")
     v.boite(6, 6, 34, 33, 6, 44, "d:parquet_sombre")
     leg = {"C": "comptoir_accueil", "K": "comptoir_caisse", "p": "plante_morte", "S": "l:t1_distributeur_snacks", "V": "l:t1_frigo_boissons", "f": "barriere_file_attente", "k": "banc_eglise", "s": "l:t1_sac_a_main", "n": "l:nourriture1_loot_nourriture_10", "x": "papiers_au_sol", "b": "l:t1_boites_pizza",
            "P": "l:t1_presentoir_journaux"}

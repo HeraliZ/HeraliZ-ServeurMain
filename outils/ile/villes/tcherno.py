@@ -177,6 +177,7 @@ def dessiner():
     J.annexes_au_sec(v)
     W.garages_accessibles(v, J)
     J.teindre(v)
+    J.abimer(v, .25)
     v.parcelles()
     decors(v)
     J.tout_amenager(v)

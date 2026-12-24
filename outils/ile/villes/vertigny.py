@@ -107,7 +107,7 @@ LIENS = [
     lien("vertigny_passerelle_6", (500, 81, 200), (500, 82, 206), fleche=0.3),
     lien("vertigny_tronc_ile", (516, 73, 317), (511, 80, 268), bas=10, d=4),
     # en travers de la rue des Tilleuls : il a cassé le coin de l'immeuble de brique
-    lien("vertigny_tronc_tilleuls", (358, 78, 299), (407, 85, 309), bas=12, d=4),
+    lien("vertigny_tronc_tilleuls", (358, 78, 299), (407, 85, 309), bas=12, d=4, pied=1, cote=-1),
 ]
 X, Z = 398, 256                                                        # figuier de rue : une branche dans l'art déco, l'autre à la banque
 LIENS.append(["vertigny_figuier", 0, X, Z, 0, {"y": 67, "chevauche": 1, "pied": [420 - X, 282 - Z], "sol": 3, "nord": [423 - X, 100 - 67, 274 - Z], "sud": [424 - X, 98 - 67, 306 - Z]}])

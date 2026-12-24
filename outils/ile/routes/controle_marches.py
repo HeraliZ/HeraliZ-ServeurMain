@@ -1,6 +1,9 @@
 """Contrôle avant rangement : aucune marche de plus d'un quart de bloc entre deux points voisins d'une route, terrain et ponts compris, sur toute l'île ou une fenêtre.
 controle_marches.py [x0 z0 x1 z1] [--reseau fichier] : relit la surface vraiment posée (terrain + blocs des ponts) sur l'axe et à 1,5 bloc de chaque côté. Écrit planches/marches.txt et finit en erreur s'il y a un défaut."""
-import sys,json,time,math; sys.path[:0]=['atelier/ile','atelier/ile/routes']
+import sys,json,time,math
+from pathlib import Path
+ICI=Path(__file__).resolve().parent; ILE=ICI.parent if (ICI.parent/'assembler.py').exists() else Path('atelier/ile')          # essai : une copie de ce dossier rangée ailleurs se contrôle avec ses propres fichiers
+sys.path[:0]=[str(ILE),str(ICI)]
 import numpy as np
 from scipy import ndimage as nd
 def dessus_blocs(noms):
@@ -94,12 +97,14 @@ def passage(e,v,noms,mini=3.,genres=('nationale','departementale','avenue','rue'
             if m*.5<min(mini,2*c-1.) and j-der>30: k=int(np.argmin(np.abs(i-j))); o.append((r.nom,int(q[k,0]),int(q[k,2]),m*.5,(noms[q[k,3]] or '').split(':')[1][:40])); der=j
     return o
 if __name__=='__main__':
-    import assembler as AS, appliquer as AP, blocs as B
-    a=sys.argv[1:]; f=AS.ICI/'routes/reseau.json'
+    import assembler as AS, blocs as B
+    for m in [m for m,q in sys.modules.items() if '/routes/' in (getattr(q,'__file__','') or '') and Path(q.__file__).resolve().parent!=ICI]: del sys.modules[m]
+    sys.path=[str(ICI)]+[p for p in sys.path if not p.endswith('/routes')]; import appliquer as AP
+    a=sys.argv[1:]; f=ICI/'reseau.json'
     if '--reseau' in a: k=a.index('--reseau'); f=AS.ICI/a[k+1]; a=a[:k]+a[k+2:]
     plan='--plan' in a; a=[q for q in a if q!='--plan']; fen=tuple(int(q) for q in a[:4]) if len(a)>=4 else None; t=time.time(); AS.R.charger(); T=AS.lire_terrain(); V=AS.lire_villes(); g={'general':json.loads(f.read_text()),'villes':[dict(q,ville=n) for n,l,*_ in V for q in l]}; 
     if plan:                                                              # l'île vraiment assemblée (bâtiments et aménagements compris) : cache/plan.pkl
         import pickle; P=pickle.load(open(AS.CACHE/'plan.pkl','rb')); v=AP.chantier(T,g,(0,0,40,40)); v.x0=v.z0=-2048; v.W=v.H=4096; T=P['T']; e=np.asarray(P['extra'],np.int64).reshape(-1,4); t_=np.array([B.ID(q) if i>1 and q else min(i,1) for i,q in enumerate(P['noms'])]); e=e.copy(); e[:,3]=t_[e[:,3]]
     else: T,e=AP.appliquer(T,g,fen); v=AP.appliquer.v
     o=controle(T,e,v,B.NOMS); p=files_libres(e,v,B.NOMS); w=passage(e,v,B.NOMS)
-    t_=['%d défaut(s) sur %d voies, %.0f s'%(len(o),len(v.routes),time.time()-t)]+['%-16s %-14s x %d z %d : %s -> %s (route à %s, écart %+.1f)'%q for q in o[:200]]+['%d pont(s) sans file libre de 3 blocs en ligne'%len(p)]+['  %s x %d z %d %s : %d bloc(s)'%q for q in p]+['%d endroit(s) où la chaussée est bouchée (moins de 3 blocs libres)'%len(w)]+['  %s x %d z %d : %.1f bloc(s), %s'%q for q in w[:80]]; print('\n'.join(t_)); (AS.ICI/'routes/planches/marches.txt').write_text('\n'.join(t_)); sys.exit(1 if o or p or w else 0)
+    t_=['%d défaut(s) sur %d voies, %.0f s'%(len(o),len(v.routes),time.time()-t)]+['%-16s %-14s x %d z %d : %s -> %s (route à %s, écart %+.1f)'%q for q in o[:200]]+['%d pont(s) sans file libre de 3 blocs en ligne'%len(p)]+['  %s x %d z %d %s : %d bloc(s)'%q for q in p]+['%d endroit(s) où la chaussée est bouchée (moins de 3 blocs libres)'%len(w)]+['  %s x %d z %d : %.1f bloc(s), %s'%q for q in w[:80]]; print('\n'.join(t_)); (ICI/'planches/marches.txt').write_text('\n'.join(t_)); sys.exit(1 if o or p or w else 0)

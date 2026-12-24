@@ -902,14 +902,14 @@ REGLES_CARTE = [("passthrough", "deny"), ("interact", "allow"), ("use", "allow")
 MONDE = "dayz_map"                                 # level-name du serveur : le nom du monde de la carte pour WorldGuard
 
 
-def commandes(I, terr, drapeaux, ext, arr, chambres, bunkers, t7, lieux, zomb, warps):
+def commandes(I, terr, drapeaux, ext, arr, chambres, bunkers, t7, lieux, zomb, warps, regles=REGLES_CARTE):
     O = "execute in minecraft:overworld "
     l = ["# 24/12 : réglages de la nouvelle île, juste après la bascule de la carte (écrit par jeu.py, à relancer avec lui ; ne pas modifier à la main).",
          "# Envoyé par le workflow « Commandes du serveur » (lot %s). Une commande de console par ligne." % VERSION, "",
          "# Bordure (centre de l'île), train, points de quête restés sur l'ancienne carte",
          "worldborder center 0 0", "worldborder set %d" % BORDURE, "train reseau reseau_v4", "train actif true", "quete points vider_carte confirmer", "",
          "# Protection de toute la carte (WorldGuard) : ni bloc, ni seau, ni feu hors des bases ; ouvrir, conduire et se battre restent permis"]
-    l += ["rg flag __global__ -w %s %s %s" % (MONDE, *q) for q in REGLES_CARTE]
+    l += ["rg flag __global__ -w %s %s %s" % (MONDE, *q) for q in regles]
     l += ["",
          "# Drapeaux des %d territoires (centreFixe : le centre de la zone ne bouge pas)" % len(terr)]
     l += ["territoire drapeau %s en %d %d %d %s" % (i, x, y, z, c) for i, x, y, z, c in drapeaux]
@@ -1222,8 +1222,9 @@ def main():
     t7 = points_t7(I, B, chambres)
     lieux = noms_de_la_carte(I)
     zomb = zones_de_zombies(I)
-    warps = warps_du_staff(I, B, drapeaux)
-    lot = commandes(I, terr, drapeaux, ext, arr, chambres, bunkers, t7, lieux, zomb, warps)
+    pret = '"rg"' in lire_depot("outils/commandes_serveur.py")        # dépôt sans le lot 12 : ces commandes y seraient refusées
+    warps = warps_du_staff(I, B, drapeaux) if pret else avis("protection de la carte et warps du staff pas dans le lot : outils/commandes_serveur.py du dépôt pas à jour") or []
+    lot = commandes(I, terr, drapeaux, ext, arr, chambres, bunkers, t7, lieux, zomb, warps, REGLES_CARTE if pret else [])
     ecrire(S / "depot/serveur/commandes" / (VERSION + ".txt"), lot)
     interdit, b = zones_de_construction(I, S, effets, ext)
     dit += b

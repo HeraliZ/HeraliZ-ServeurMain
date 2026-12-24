@@ -34,7 +34,7 @@ def _tronc(nom, taille, note, defaut):
                          percer=True, mousse=0.45, degager=3, lianes=0.06)
         if modele:
             motte(v, k, a, b, d)
-            montee(v, k, d, abs(b[0] - a[0]) >= abs(b[2] - a[2]), o.get("cote", 1), o.get("sol"))
+            montee(v, k, d, abs(b[0] - a[0]) >= abs(b[2] - a[2]), o.get("cote", 1), o.get("sol"), o.get("pied", 6))
         rejets(v, k, o.get("rejets", 2))
         for x, y, z, e in o.get("appuis", ()):                       # marches de fortune pour monter sur le tronc
             v.pose(x, y, z, e)
@@ -57,11 +57,11 @@ def motte(v, ligne, a, b, d):
             v.pose(*p, e)
 
 
-def montee(v, ligne, d, lo, cote=1, sol=None):
+def montee(v, ligne, d, lo, cote=1, sol=None, pied=6):
     """La terre soulevée contre le tronc, près de la motte : un tertre d'herbe en pente douce, d'où l'on monte dessus. sol : hauteur où l'on marche au pied (toit plat) ; None : la ville lève
     elle-même le terrain à cet endroit (note « tertre »)."""
     larg = max(2, d)
-    x, y, z = ligne[6]
+    x, y, z = ligne[pied]
     w = larg - larg // 2 + 1 if cote > 0 else -(larg // 2) - 2       # milieu du tertre, à deux cases du tronc
     c = (x, z + w) if lo else (x + w, z)
     v.notes["tertre"] = [c[0], y, c[1]]

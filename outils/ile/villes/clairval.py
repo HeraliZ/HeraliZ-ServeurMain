@@ -91,6 +91,7 @@ def dessiner():
     J.annexes_au_sec(v)
     W.garages_accessibles(v, J)
     J.teindre(v)
+    J.abimer(v, .25)
     v.parcelles()
     J.quai(v, "quai_droit", "d", 2, 128)
     J.alignement(v, "quai_droit", "d", 30, 126, 1.6, 13, "platane", (0, 1, 2))

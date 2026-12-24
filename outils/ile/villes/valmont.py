@@ -81,6 +81,7 @@ def dessiner():
     J.annexes_au_sec(v)
     W.garages_accessibles(v, J)
     J.teindre(v)
+    J.abimer(v, .25)
     v.parcelles()
     v.des.canaux.append(dict(pts=[(-689, 789), (-699, 797), (-704.5, 804), (-704.5, 822), (-704, 833), (-698, 843)], demi=2.4, y=71, prof=2))
     J.objet(v, "passerelle", -709, 824, 10, 4, "x")

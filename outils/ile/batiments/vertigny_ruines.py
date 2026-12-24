@@ -552,6 +552,7 @@ def vertigny_penche(v, alea, o):
                     v.pose(xa + 1, ya, z, "smooth_stone_slab[type=top]"); v.pose(xb, yb + 1, z, MUR) if e == MUR else None
     # cloisons : couloir au milieu, dans le sens de la pente, chambres des deux côtés
     for i in range(1, N):
+        cloison = "d:enduit_blanc" if i > 4 else ("d:papier_peint_rayures", "d:papier_peint_fleurs", "d:papier_peint_vert")[i % 3]
         for k in range(0, K):
             x, y = Xk(i, k), Yk(i, k)
             for z in (Z0 + 8, Z0 + 11):
@@ -559,13 +560,12 @@ def vertigny_penche(v, alea, o):
                     continue
                 for r in range(4):
                     if v.lire(x, y + r, z) == 1:
-                        v.pose(x, y + r, z, "d:enduit_blanc")
-        for c in (8,):
-            for r in range(4):
-                x, y = Xk(i, c) + r // 2, Yk(i, c) + r
-                for z in [q for q in range(Z0 + 1, Z1) if not Z0 + 8 < q < Z0 + 11]:
-                    if v.lire(x, y, z) == 1:
-                        v.pose(x, y, z, "d:enduit_blanc")
+                        v.pose(x, y + r, z, cloison)
+        for r in range(4):
+            x, y = Xk(i, 8) + r // 2, Yk(i, 8) + r
+            for z in [q for q in range(Z0 + 1, Z1) if not Z0 + 8 < q < Z0 + 11]:
+                if v.lire(x, y, z) == 1:
+                    v.pose(x, y, z, cloison)
     # arêtes de béton lisses : poteaux, puis nez de planchers
     for z in (Z0 - 1, Z1 + 1):
         for c in POT:
@@ -608,21 +608,21 @@ def vertigny_penche(v, alea, o):
             for dx in (-1, 0, 1):
                 if v.lire(x + dx, q, z) > 1 and not v.nom_de(x + dx, q, z).endswith("dalle[type=bottom]"):
                     v.pose(x + dx, q, z, "air")
-    # meubles glissés au bas de chaque pièce
-    LOURD = ("bureau_renverse", "chaise_bureau_renversee", "classeur_tombe", "table_renversee", "cartons_eventres", "matelas_brule", "armoire_renversee", "fauteuil_renverse")
+    # meubles glissés au bas de chaque pièce, en tas contre la cloison : des appartements jusqu'au quatrième étage, des bureaux au-dessus
+    LOGIS = ("refrigerateur_tombe", "table_renversee", "chaise_bois_renversee", "armoire_renversee", "fauteuil_renverse", "bibliotheque_renversee", "plante_renversee", "matelas_brule", "chaise_bois_renversee")
+    BUREAU = ("bureau_renverse", "chaise_bureau_renversee", "classeur_tombe", "cartons_eventres", "etagere_archives_tombee", "chaise_bureau_renversee", "papiers_au_sol", "bureau_renverse", "plante_renversee")
     BUT = ("l:t2_cartons", "l:t2_commode", "l:t2_sacoche", "l:t3_caisse_preuves", "l:t2_malle", "l:t3_sac_police", "l:t2_valise", "l:t4_cantine", "l:t2_bac_rangement")
     for i in range(1, N):
         for bas, haut_ in ((0, 7), (10, 15)):
             for c, (za, zb) in enumerate(((Z0 + 1, Z0 + 7), (Z0 + 12, Z1 - 1))):
-                l = [LOURD[int(alea.integers(len(LOURD)))], LOURD[int(alea.integers(len(LOURD)))]]
+                sortes = LOGIS if i < 5 else BUREAU
+                l = [sortes[(3 * i + 5 * c + bas + q) % len(sortes)] for q in range(3)]
                 if (i + c + bas) % 3 == 0:
                     l.insert(0, BUT[(i + c) % len(BUT)])
-                for n in l:
-                    for k in range(bas, haut_):
-                        if k % 2 == 0:
-                            z = int(alea.integers(za, zb + 1))
-                            if poser(v, Xk(i, k), Yk(i, k), z, n, ("west", "north", "south")[int(alea.integers(3))]):
-                                break
+                for n in l:                                          # chacun aussi bas qu'il peut aller
+                    for k, z in ((k, int(z)) for k in range(bas, haut_, 2) for z in alea.permutation(np.arange(za, zb + 1))):
+                        if poser(v, Xk(i, k), Yk(i, k), z, n, ("west", "north", "south")[int(alea.integers(3))]):
+                            break
     # sous la semelle soulevée : une planque
     for x in range(px - K - 1, px - 8):
         for z in range(Z0 + 6, Z0 + 14):

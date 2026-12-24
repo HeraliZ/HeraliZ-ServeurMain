@@ -266,7 +266,7 @@ def vertigny_briques(v, alea, o):
     plafonds(v, I, ys, toit, (0, 1, 2), "d:lambris_blanc", (13, 7, 21, 13))
     colonnes(v, [(x, 17) for x in (9, 24)], 1, toit - 1, "polished_deepslate")
     # rez-de-chaussée : épicerie à gauche, passage et boîtes aux lettres au milieu, quincaillerie à droite
-    v.boite(6, 0, 7, 27, 0, 22, "d:carrelage_damier")
+    v.boite(6, 0, 7, 27, 0, 22, "d:carrelage_blanc")
     plan(v, 6, 7, 0, """
 .EEE.L#
 ......#

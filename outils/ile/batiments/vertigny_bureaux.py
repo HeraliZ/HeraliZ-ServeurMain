@@ -307,7 +307,6 @@ D....
             t = math.pi * k / 39
             x, z = int(round(25.5 + r * 1.25 * math.cos(t))), int(round(30 - r * 0.75 * math.sin(t)))
             if v.libre(x, y + 1, z) and z > 22 and x not in (25, 26):
-                v.meuble(x, y + 1, z, "comptoir_accueil", "south") if n % 2 == 0 and alea.random() < 0.85 and False else None
                 if alea.random() < 0.7:
                     v.pose(x, y + 1, z, avec("d:siege_gare", facing="south")) if "facing" in B.DEFS["heraliz_decors:siege_gare"]["p"] else None
     v.boite(21, y + 1, 31, 30, y + 1, 31, "d:parquet_sombre"); v.meuble(24, y + 2, 31, "table_cuisine", "north"); v.meuble(26, y + 2, 31, "table_cuisine", "north")

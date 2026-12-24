@@ -1279,6 +1279,9 @@ def amenager(ident, T, poses=()):
     z = np.load(ICI / ("_%s.npz" % ident))
     sol, clo, lot = z["sol"], z["cloture"], z["lot"]
     x0, z0 = d["x0"], d["z0"]
+    ici, plan_ = {(p[0], int(p[2]), int(p[3])) for p in d["poses"]}, {(p["nom"], p["x"], p["z"]) for p in poses}
+    if plan_ and len(plan_ - ici) > .05 * len(plan_):                 # le plan a lu une version de la ville, les jardins en liraient une autre
+        raise RuntimeError("_%s.json a été réécrit pendant la fabrication (%d bâtiments du plan n'y sont plus) : relancer le plan" % (ident, len(plan_ - ici)))
     H, W = sol.shape
     c = (slice(z0 + O, z0 + O + H), slice(x0 + O, x0 + O + W))
     occ, h, n, mat = T["occupe"][c], T["h"][c], T["n"][c], T["mat"][c]

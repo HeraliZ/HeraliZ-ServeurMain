@@ -122,7 +122,7 @@ def vertigny_hotel(v, alea, o):
         return {0: CREPI, -1: MUR}
     carcasse(v, R, ys, toit, regle, sol="smooth_stone")
     I, noy = (5, 6, 39, 23), (17, 6, 27, 13)
-    v.boite(5, 0, 6, 39, 0, 23, "d:carrelage_damier")
+    v.boite(5, 0, 6, 39, 0, 23, "polished_diorite")
     for i, y in enumerate(ys[1:], 1):                                # moquette : entière là où l'hôtel est meublé, en lambeaux ailleurs
         v.boite(5, y, 6, 39, y, 23, "d:moquette_rouge")
         if i not in (1, 2, 9):

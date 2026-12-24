@@ -1824,3 +1824,19 @@ def pentes_au_naturel(v):
         g |= v.des.quai > 0
     v.des.sol[g] = avant[g]
     return n
+
+
+def abimer(v, part=.25, noms=("mitoyenne", "bourg_", "maison_", "pecheur_", "ferme_maison", "ferme_longere_seule", "villa_", "pavillon", "ville_immeuble", "ville_angle", "ville_petits_bureaux")):
+    """Complète les dégâts (toit crevé, mur ouvert, végétation) jusqu'à `part` des bâtiments, en les espaçant ; jamais une salle à carte. À appeler avant les parcelles. Rend (abîmés, total)."""
+    l = [b for b in v.b if b.get("parent") is None and b["style"] not in ("rien", "annexe") and not b["nom"].startswith(("petit_", "jetee", "voilier", "feu_", "urbain_"))]
+    faits = [b for b in l if b["opts"].get("degats")]
+    libres = sorted((b for b in l if not b["opts"].get("degats") and b["nom"].startswith(noms) and "salle" not in b["opts"]), key=lambda b: U.hachage(b["x"], b["z"], 57))
+    for ecart in (42, 26, 12):
+        for b in libres:
+            if len(faits) >= part * len(l):
+                return len(faits), len(l)
+            if b["opts"].get("degats") or any(math.hypot(b["x"] - q["x"], b["z"] - q["z"]) < ecart for q in faits):
+                continue
+            b["opts"]["degats"] = (1, 1, 2, 2, 3)[int(U.hachage(b["x"], b["z"], 58) * 5)]
+            faits.append(b)
+    return len(faits), len(l)

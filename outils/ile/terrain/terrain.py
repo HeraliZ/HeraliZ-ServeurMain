@@ -418,8 +418,8 @@ if __name__ == "__main__":
     GR.gradins(o, VO.lire()); dire("falaises : %.1f %% des terres" % (100 * (o["falaise"][o["d"] > 0] > 0.3).mean()))
     y, n, eau = finir(o); m, bi, fo, es = matieres(o, y); dire("matières"); n[(m == MA.GLACE) | (m == MA.FALAISE)] = 0; y = (y + MER).astype(np.int16)
     T = dict(h=y, n=n, eau=eau, mat=m, bio=bi, foret=fo, essence=es)
-    from bord import bord_de_carte, parois
-    print("   bord de la carte :", bord_de_carte(T), "colonnes de fond marin raccordées ; parois (gardées, isolées)", parois(T))
+    from bord import bord_de_carte, nappes, parois, pointes
+    print("   bord de la carte :", bord_de_carte(T), "colonnes de fond marin raccordées ; parois (gardées, isolées)", parois(T), "; pointes", pointes(T)); print("   sol (cases changées, seules avant, après)", nappes(T, o["crat"]))
     np.savez_compressed(ICI / "terrain.npz", **T); pickle.dump(riv, open(CACHE / "rivieres.pkl", "wb"))
     import json
     if ouvrages is not None: json.dump(ouvrages, open(ICI / "ouvrages.json", "w"), indent=1)

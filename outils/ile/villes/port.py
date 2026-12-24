@@ -79,6 +79,7 @@ def dessiner():
     J.annexes_au_sec(v)
     W.garages_accessibles(v, J)
     J.teindre(v)
+    J.abimer(v, .25)
     v.parcelles()
     # cour du port : du dur partout entre la rue du quai et les quais, jamais une bande d'herbe
     cour = J.cases(v, [(-1506, 498), (-1506, 522), (-1490, 514), (-1455, 511), (-1424, 520), (-1406, 540), (-1386, 560), (-1356, 559), (-1334, 540), (-1306, 532), (-1284, 540), (-1284, 498)])

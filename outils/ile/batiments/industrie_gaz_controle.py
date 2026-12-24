@@ -7,7 +7,7 @@ from _salles import porte_a_carte, salle  # noqa: E402
 
 LEG = {
     "1": "l:t4_caisse_genie", "2": "l:t3_malle_pompier", "3": "l:t4_futs", "4": "l:t3_tenue_feu", "5": "l:t4_caisse_radio", "6": "l:t5_caisse_nrbc", "7": "l:t4_jerricans", "8": "l:t3_caisse_securite_civile",
-    "9": "l:munitions3_loot_munitions_4", "0": "table_metal",
+    "9": "l:munitions3_casier_militaire_ouvert", "0": "table_metal",
     "r": "baie_serveurs", "R": "baie_serveurs_eteinte|baie_serveurs_ouverte|baie_serveurs", "q": "baie_serveurs>n", "Q": "baie_serveurs_ouverte>n", "w": "l:t3_valise_scientifique", "u": "cables_au_sol",
     "a": "armoire_electrique", "A": "armoire_electrique_ouverte", "z": "l:t4_bobine_cable", "Z": "l:t2_caisse_outils",
     "v": "casiers_ecole", "V": "casiers_ecole_ouverts", "x": "l:t1_vestiaire", "X": "l:t3_extincteurs", "n": "combinaison_nrbc", "N": "siege_gare",
