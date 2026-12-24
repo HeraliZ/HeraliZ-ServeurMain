@@ -56,11 +56,14 @@ jobs:
           cd outils/ile/sorties
           mkdir -p carte_nouvelle && mv monde/region carte_nouvelle/region
           test -d jeu && cp -r jeu/. carte_nouvelle/ || true
+          # voie ferrée, trains et lignes de route de cette île (nom du réseau dans les données du monde ; tracés à recopier dans le mod)
+          python ../routes/donnees_train.py carte_nouvelle
+          tar -czf pour_le_mod.tar.gz -C ../routes/pour_le_mod . && ls -la pour_le_mod.tar.gz
           cp poses.json avis.txt carte_nouvelle/ 2>/dev/null || true
           zip -q -r -1 carte_ile.zip carte_nouvelle && ls -la carte_ile.zip
           gh release view carte-ile --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1 || gh release create carte-ile --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
             --title "Nouvelle carte (en construction)" --notes "Fabriquée par outils/ile/ (workflow « Nouvelle carte »)."
-          gh release upload carte-ile carte_ile.zip --repo "$GITHUB_REPOSITORY" --clobber
+          gh release upload carte-ile carte_ile.zip pour_le_mod.tar.gz --repo "$GITHUB_REPOSITORY" --clobber
           echo "Carte de $GITHUB_SHA rangée" >> "$GITHUB_STEP_SUMMARY"; cat avis.txt | head -60 >> "$GITHUB_STEP_SUMMARY"
 
   # Lumière calculée d'avance par un vrai serveur (outils/ile/eclairer.py) : seulement si le message d'envoi contient [lumière]
