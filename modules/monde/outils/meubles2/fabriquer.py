@@ -28,7 +28,9 @@ from noms import AUTRES, NOMS  # noqa: E402
 MODULE = ICI.parents[1]
 ASSETS = MODULE / "src/client/resources/assets/heraliz_decors"
 JAVA = MODULE / "src/commun/java/fr/heraliz/decors/BlocsMeubles2.java"
-LOTS = tuple(l for l in ("maison", "bureau", "soins", "magasin", "vehicules", "avions", "divers", "dehors", "enseignes", "campagne", "hangar") if (ICI / (l + ".py")).exists())
+_PREMIERS = ("maison", "bureau", "soins", "magasin", "vehicules", "avions", "divers", "dehors", "enseignes", "campagne", "hangar")
+_OUTILS = ("atelier", "planches", "dessin", "noms", "fabriquer", "entrees")
+LOTS = _PREMIERS + tuple(sorted(p.stem for p in ICI.glob("*.py") if p.stem not in _PREMIERS + _OUTILS))      # un programme = un lot et sa planche
 MOD, SOUS = "heraliz_decors", "meubles2"
 # éclats quand on casse le meuble : une image de Minecraft (la planche entière donnerait n'importe quoi)
 ECLATS = {"bois": "oak_planks", "metal": "iron_block", "laine": "white_wool", "terre": "terracotta", "plastique": "white_concrete", "verre": "glass"}
@@ -201,9 +203,8 @@ def textes(meubles):
         f.write_bytes(s.encode("utf-8"))
 
 
-def java(meubles):
-    """Tableau des meubles (taille, matière, collisions case par case) entre les deux repères de BlocsMeubles2.java."""
-    s = JAVA.read_bytes().decode("utf-8")
+def lignes(meubles):
+    """Lignes du tableau des meubles : taille, matière, collisions case par case, cases porteuses."""
     nb = lambda v: "%g" % round(v, 2)
     L = []
     for m, _ in meubles:
@@ -223,6 +224,12 @@ def java(meubles):
         L.append('        m("%s", %d, %d, %d, %s, %d, %s, "%s");' % (m.nom, m.l, m.h, m.p, m.son.upper(), m.lumiere, str(m.traverse).lower(), ";".join(cases)))
         if m.centre:
             L.append('        m("%s_fouille", 1, 1, 1, %s, 0, true, "4 0 4 12 8 12");' % (m.nom, m.son.upper()))
+    return L
+
+
+def java(meubles):
+    """Écrit le tableau des meubles entre les deux repères de BlocsMeubles2.java."""
+    s, L = JAVA.read_bytes().decode("utf-8"), lignes(meubles)
     a, z = "        // <meubles>", "        // </meubles>"
     i, j = s.index(a), s.index(z)
     JAVA.write_bytes((s[:s.index("\n", i) + 1] + "\n".join(L) + "\n" + s[j:]).encode("utf-8"))
@@ -246,6 +253,7 @@ def main():
     print("%d meubles, %d faces en tout, %d défaut(s)" % (len(meubles), sum(len(m.faces) for m, _ in meubles), len(defauts)))
     if a.vers:
         ecrire(meubles, Path(a.vers) / MOD, lots)
+        (Path(a.vers) / "lignes_java.txt").write_text("\n".join(lignes(meubles)) + "\n", encoding="utf-8")
         return
     ecrire(meubles, ASSETS, lots)
     textes(meubles)

@@ -1,0 +1,3228 @@
+{
+ "_lisez_moi": [
+  "Grands objets de la nouvelle carte (24/12) : de près, de loin, et un joueur qui entre dedans. Écrit par outils/capture/grands_objets.py, jamais à la main.",
+  "Après la partie : python outils/capture/grands_objets.py --lire <journal de la capture>"
+ ],
+ "options": {
+  "monde": "plat",
+  "carte_locale": "outils/capture/parcelles/grands_objets.zip",
+  "vue": 10,
+  "largeur": 1280
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "console": "difficulty peaceful"
+  },
+  {
+   "console": "gamerule doDaylightCycle false"
+  },
+  {
+   "console": "gamerule doMobSpawning false"
+  },
+  {
+   "console": "gamerule randomTickSpeed 0"
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "cycle heure 10:30"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "fov": 60
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 120.00 -58.00 230.00 0 0"
+  },
+  {
+   "attendre": 220
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 36.96 -59.76 63.21 0 0"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "viser": [
+    41.5,
+    -58.65,
+    57.5
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    41.5,
+    -58.63,
+    57.5
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "t4_camion_militaire_abime_avant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 46.63 -59.76 52.30 0 0"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "viser": [
+    41.5,
+    -58.65,
+    57.5
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    41.5,
+    -58.63,
+    57.5
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "t4_camion_militaire_abime_arriere"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 47.96 -59.76 63.21 0 0"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "viser": [
+    52.5,
+    -58.65,
+    57.5
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    52.5,
+    -58.63,
+    57.5
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "t1_caravane_abandonnee_avant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 57.63 -59.76 52.30 0 0"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "viser": [
+    52.5,
+    -58.65,
+    57.5
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    52.5,
+    -58.63,
+    57.5
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "t1_caravane_abandonnee_arriere"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 59.11 -59.87 63.02 0 0"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "viser": [
+    63.5,
+    -59.1,
+    57.5
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    63.5,
+    -59.08,
+    57.5
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "t2_barque_peche_avant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 68.45 -59.87 52.48 0 0"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "viser": [
+    63.5,
+    -59.1,
+    57.5
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    63.5,
+    -59.08,
+    57.5
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "t2_barque_peche_arriere"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 71.01 -59.76 63.52 0 0"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "viser": [
+    75.0,
+    -58.65,
+    58.5
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    75.0,
+    -58.63,
+    58.5
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "t2_semi_remorque_couche_arriere_avant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 79.50 -59.76 53.93 0 0"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "viser": [
+    75.0,
+    -58.65,
+    58.5
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    75.0,
+    -58.63,
+    58.5
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "t2_semi_remorque_couche_arriere_arriere"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 35.64 -59.76 203.37 0 0"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "viser": [
+    41.5,
+    -58.65,
+    196.0
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    41.5,
+    -58.63,
+    196.0
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "autocar_accidente_avant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 48.12 -59.76 189.29 0 0"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "viser": [
+    41.5,
+    -58.65,
+    196.0
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    41.5,
+    -58.63,
+    196.0
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "autocar_accidente_arriere"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 45.16 -59.76 203.86 0 0"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "viser": [
+    53.0,
+    -58.65,
+    194.0
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    53.0,
+    -58.63,
+    194.0
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "semi_remorque_couche_avant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 61.85 -59.76 185.02 0 0"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "viser": [
+    53.0,
+    -58.65,
+    194.0
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    53.0,
+    -58.63,
+    194.0
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "semi_remorque_couche_arriere"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 59.96 -59.76 203.21 0 0"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "viser": [
+    64.5,
+    -58.65,
+    197.5
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    64.5,
+    -58.63,
+    197.5
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "camion_militaire_abime_avant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 69.63 -59.76 192.30 0 0"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "viser": [
+    64.5,
+    -58.65,
+    197.5
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    64.5,
+    -58.63,
+    197.5
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "camion_militaire_abime_arriere"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 70.96 -59.76 203.21 0 0"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "viser": [
+    75.5,
+    -58.65,
+    197.5
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    75.5,
+    -58.63,
+    197.5
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "caravane_abandonnee_avant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 80.63 -59.76 192.30 0 0"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "viser": [
+    75.5,
+    -58.65,
+    197.5
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    75.5,
+    -58.63,
+    197.5
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "caravane_abandonnee_arriere"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 82.96 -59.87 202.95 0 0"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "viser": [
+    86.5,
+    -59.1,
+    198.5
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    86.5,
+    -59.08,
+    198.5
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "charrette_foin_avant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 90.50 -59.87 194.44 0 0"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "viser": [
+    86.5,
+    -59.1,
+    198.5
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    86.5,
+    -59.08,
+    198.5
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "charrette_foin_arriere"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 93.76 -59.76 203.20 0 0"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "viser": [
+    97.5,
+    -58.65,
+    198.5
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    97.5,
+    -58.63,
+    198.5
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "tracteur_rouille_avant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 101.72 -59.76 194.22 0 0"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "viser": [
+    97.5,
+    -58.65,
+    198.5
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    97.5,
+    -58.63,
+    198.5
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "tracteur_rouille_arriere"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 104.11 -59.87 203.02 0 0"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "viser": [
+    108.5,
+    -59.1,
+    197.5
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    108.5,
+    -59.08,
+    197.5
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "barque_peche_avant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 113.45 -59.87 192.48 0 0"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "viser": [
+    108.5,
+    -59.1,
+    197.5
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    108.5,
+    -59.08,
+    197.5
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "barque_peche_arriere"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 115.21 -59.87 202.90 0 0"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "viser": [
+    119.5,
+    -59.55,
+    197.5
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    119.5,
+    -59.53,
+    197.5
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "barque_retournee_avant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 124.34 -59.87 192.59 0 0"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "viser": [
+    119.5,
+    -59.55,
+    197.5
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    119.5,
+    -59.53,
+    197.5
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "barque_retournee_arriere"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 125.27 -59.14 204.60 0 0"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "viser": [
+    132.5,
+    -58.2,
+    195.5
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    132.5,
+    -58.18,
+    195.5
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "helicoptere_ecrase_avant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 140.67 -59.14 187.22 0 0"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "viser": [
+    132.5,
+    -58.2,
+    195.5
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    132.5,
+    -58.18,
+    195.5
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "helicoptere_ecrase_arriere"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 140.27 -59.14 204.60 0 0"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "viser": [
+    147.5,
+    -58.2,
+    195.5
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    147.5,
+    -58.18,
+    195.5
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "helicoptere_pose_avant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 155.67 -59.14 187.22 0 0"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "viser": [
+    147.5,
+    -58.2,
+    195.5
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    147.5,
+    -58.18,
+    195.5
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "helicoptere_pose_arriere"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 156.87 -59.76 205.34 0 0"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "viser": [
+    163.5,
+    -58.65,
+    197.0
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    163.5,
+    -58.63,
+    197.0
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "avion_leger_epave_avant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 170.98 -59.76 189.41 0 0"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "viser": [
+    163.5,
+    -58.65,
+    197.0
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    163.5,
+    -58.63,
+    197.0
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "avion_leger_epave_arriere"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 171.55 -59.14 205.26 0 0"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "viser": [
+    180.5,
+    -58.2,
+    194.0
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    180.5,
+    -58.18,
+    194.0
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "avion_chasse_abime_avant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 190.61 -59.14 183.75 0 0"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "viser": [
+    180.5,
+    -58.2,
+    194.0
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    180.5,
+    -58.18,
+    194.0
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "avion_chasse_abime_arriere"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 189.92 -58.52 207.05 0 0"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "viser": [
+    199.5,
+    -57.75,
+    195.0
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    199.5,
+    -57.73,
+    195.0
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "bimoteur_verins_avant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 210.31 -58.52 184.03 0 0"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "viser": [
+    199.5,
+    -57.75,
+    195.0
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    199.5,
+    -57.73,
+    195.0
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "bimoteur_verins_arriere"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 211.58 -59.14 205.08 0 0"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "viser": [
+    218.0,
+    -58.2,
+    197.0
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    218.0,
+    -58.18,
+    197.0
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "voile_parachute_avant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 225.25 -59.14 189.64 0 0"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "viser": [
+    218.0,
+    -58.2,
+    197.0
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    218.0,
+    -58.18,
+    197.0
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "voile_parachute_arriere"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 36.29 -54.80 348.94 0 0"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "viser": [
+    43.0,
+    -55.05,
+    340.5
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    43.0,
+    -55.03,
+    340.5
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "totem_station_avant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 50.57 -54.80 332.82 0 0"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "viser": [
+    43.0,
+    -55.05,
+    340.5
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    43.0,
+    -55.03,
+    340.5
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "totem_station_arriere"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 52.61 -58.52 346.02 0 0"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "viser": [
+    57.0,
+    -57.75,
+    340.5
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    57.0,
+    -57.73,
+    340.5
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "panneau_publicitaire_avant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 61.95 -58.52 335.48 0 0"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "viser": [
+    57.0,
+    -57.75,
+    340.5
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    57.0,
+    -57.73,
+    340.5
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "panneau_publicitaire_arriere"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 66.44 -59.76 343.35 0 0"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "viser": [
+    69.5,
+    -58.65,
+    339.5
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    69.5,
+    -58.63,
+    339.5
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "kiosque_journaux_avant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 72.96 -59.76 335.99 0 0"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "viser": [
+    69.5,
+    -58.65,
+    339.5
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    69.5,
+    -58.63,
+    339.5
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "kiosque_journaux_arriere"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 70.98 -50.46 352.48 0 0"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "viser": [
+    80.5,
+    -51.9,
+    340.5
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    80.5,
+    -51.88,
+    340.5
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "mat_stade_avant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 91.25 -50.46 329.59 0 0"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "viser": [
+    80.5,
+    -51.9,
+    340.5
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    80.5,
+    -51.88,
+    340.5
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "mat_stade_arriere"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 89.11 -59.76 345.52 0 0"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "viser": [
+    93.5,
+    -58.65,
+    340.0
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    93.5,
+    -58.63,
+    340.0
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "but_football_avant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 98.45 -59.76 334.98 0 0"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "viser": [
+    93.5,
+    -58.65,
+    340.0
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    93.5,
+    -58.63,
+    340.0
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "but_football_arriere"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 104.11 -59.87 345.02 0 0"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "viser": [
+    108.5,
+    -59.1,
+    339.5
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    108.5,
+    -59.08,
+    339.5
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "but_football_couche_avant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 113.45 -59.87 334.48 0 0"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "viser": [
+    108.5,
+    -59.1,
+    339.5
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    108.5,
+    -59.08,
+    339.5
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "but_football_couche_arriere"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 118.49 -59.14 344.29 0 0"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "viser": [
+    121.5,
+    -58.2,
+    340.5
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    121.5,
+    -58.18,
+    340.5
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "cheminee_brique_avant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 124.90 -59.14 337.05 0 0"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "viser": [
+    121.5,
+    -58.2,
+    340.5
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    121.5,
+    -58.18,
+    340.5
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "cheminee_brique_arriere"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 128.91 -59.14 343.76 0 0"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "viser": [
+    131.5,
+    -58.2,
+    340.5
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    131.5,
+    -58.18,
+    340.5
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "cheminee_brique_petite_avant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 134.43 -59.14 337.53 0 0"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "viser": [
+    131.5,
+    -58.2,
+    340.5
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    131.5,
+    -58.18,
+    340.5
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "cheminee_brique_petite_arriere"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 139.16 -59.87 342.95 0 0"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "viser": [
+    141.5,
+    -59.55,
+    340.0
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    141.5,
+    -59.53,
+    340.0
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "table_pique_nique_avant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 144.15 -59.87 337.32 0 0"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "viser": [
+    141.5,
+    -59.55,
+    340.0
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    141.5,
+    -59.53,
+    340.0
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "table_pique_nique_arriere"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 150.23 -59.87 344.75 0 0"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "viser": [
+    154.0,
+    -59.1,
+    340.0
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    154.0,
+    -59.08,
+    340.0
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "tronc_couche_avant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 158.26 -59.87 335.68 0 0"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "viser": [
+    154.0,
+    -59.1,
+    340.0
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    154.0,
+    -59.08,
+    340.0
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "tronc_couche_arriere"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 164.30 -59.87 344.53 0 0"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "viser": [
+    167.5,
+    -59.1,
+    340.5
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    167.5,
+    -59.08,
+    340.5
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "barriere_levante_baissee_avant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 171.11 -59.87 336.83 0 0"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "viser": [
+    167.5,
+    -59.1,
+    340.5
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    167.5,
+    -59.08,
+    340.5
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "barriere_levante_baissee_arriere"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 175.44 -58.52 344.35 0 0"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "viser": [
+    178.5,
+    -57.75,
+    340.5
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    178.5,
+    -57.73,
+    340.5
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "barriere_levante_levee_avant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 181.96 -58.52 336.99 0 0"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "viser": [
+    178.5,
+    -57.75,
+    340.5
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    178.5,
+    -57.73,
+    340.5
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "barriere_levante_levee_arriere"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 185.79 -59.87 342.65 0 0"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "viser": [
+    187.5,
+    -59.1,
+    340.5
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    187.5,
+    -59.08,
+    340.5
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "cible_tir_avant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 189.43 -59.87 338.55 0 0"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "viser": [
+    187.5,
+    -59.1,
+    340.5
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    187.5,
+    -59.08,
+    340.5
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "cible_tir_arriere"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 193.65 -57.90 345.34 0 0"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "viser": [
+    197.5,
+    -57.3,
+    340.5
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    197.5,
+    -57.28,
+    340.5
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "croix_pharmacie_mat_avant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 201.84 -57.90 336.10 0 0"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "viser": [
+    197.5,
+    -57.3,
+    340.5
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    197.5,
+    -57.28,
+    340.5
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "croix_pharmacie_mat_arriere"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 204.84 -59.76 342.97 0 0"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "viser": [
+    208.0,
+    -58.65,
+    339.0
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    208.0,
+    -58.63,
+    339.0
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "escabeau_piste_avant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 211.56 -59.76 335.39 0 0"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "viser": [
+    208.0,
+    -58.65,
+    339.0
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    208.0,
+    -58.63,
+    339.0
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "escabeau_piste_arriere"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 216.02 -59.87 342.99 0 0"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "viser": [
+    218.0,
+    -59.1,
+    340.5
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    218.0,
+    -59.08,
+    340.5
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "panneau_affichage_avant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 220.23 -59.87 338.23 0 0"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "viser": [
+    218.0,
+    -59.1,
+    340.5
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    218.0,
+    -59.08,
+    340.5
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "panneau_affichage_arriere"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 38.84 -59.87 453.47 0 0"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "viser": [
+    42.0,
+    -59.1,
+    449.5
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    42.0,
+    -59.08,
+    449.5
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "canot_sauvetage_avant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 45.56 -59.87 445.89 0 0"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "viser": [
+    42.0,
+    -59.1,
+    449.5
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    42.0,
+    -59.08,
+    449.5
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "canot_sauvetage_arriere"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 49.46 -59.76 452.95 0 0"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "viser": [
+    53.0,
+    -58.65,
+    448.5
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    53.0,
+    -58.63,
+    448.5
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "toboggan_evacuation_avant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 57.00 -59.76 444.44 0 0"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "viser": [
+    53.0,
+    -58.65,
+    448.5
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    53.0,
+    -58.63,
+    448.5
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "toboggan_evacuation_arriere"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 58.14 -59.14 454.00 0 0"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "viser": [
+    64.5,
+    -58.2,
+    446.0
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    64.5,
+    -58.18,
+    446.0
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "voilier_echoue_avant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 71.68 -59.14 438.71 0 0"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "viser": [
+    64.5,
+    -58.2,
+    446.0
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    64.5,
+    -58.18,
+    446.0
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "voilier_echoue_arriere"
+  },
+  {
+   "fov": 30
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 35.50 -58.62 223.28 0 0"
+  },
+  {
+   "attendre": 70
+  },
+  {
+   "viser": [
+    41.5,
+    -58.65,
+    196.0
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    41.5,
+    -58.63,
+    196.0
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "loin_autocar_accidente_024"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 31.00 -58.62 240.74 0 0"
+  },
+  {
+   "attendre": 70
+  },
+  {
+   "viser": [
+    41.5,
+    -58.65,
+    196.0
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    41.5,
+    -58.63,
+    196.0
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "loin_autocar_accidente_042"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 29.75 -58.62 245.59 0 0"
+  },
+  {
+   "attendre": 70
+  },
+  {
+   "viser": [
+    41.5,
+    -58.65,
+    196.0
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    41.5,
+    -58.63,
+    196.0
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "loin_autocar_accidente_047"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 24.00 -58.62 267.90 0 0"
+  },
+  {
+   "attendre": 70
+  },
+  {
+   "viser": [
+    41.5,
+    -58.65,
+    196.0
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    41.5,
+    -58.63,
+    196.0
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "loin_autocar_accidente_070"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 18.00 -58.62 291.18 0 0"
+  },
+  {
+   "attendre": 70
+  },
+  {
+   "viser": [
+    41.5,
+    -58.65,
+    196.0
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    41.5,
+    -58.63,
+    196.0
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "loin_autocar_accidente_094"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 16.75 -58.62 296.03 0 0"
+  },
+  {
+   "attendre": 70
+  },
+  {
+   "viser": [
+    41.5,
+    -58.65,
+    196.0
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    41.5,
+    -58.63,
+    196.0
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "loin_autocar_accidente_099"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 10.25 -58.62 321.25 0 0"
+  },
+  {
+   "attendre": 70
+  },
+  {
+   "viser": [
+    41.5,
+    -58.65,
+    196.0
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    41.5,
+    -58.63,
+    196.0
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "loin_autocar_accidente_125"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 170.00 -58.62 240.74 0 0"
+  },
+  {
+   "attendre": 70
+  },
+  {
+   "viser": [
+    180.5,
+    -58.2,
+    194.0
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    180.5,
+    -58.18,
+    194.0
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "loin_avion_chasse_abime_042"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 168.75 -58.62 245.59 0 0"
+  },
+  {
+   "attendre": 70
+  },
+  {
+   "viser": [
+    180.5,
+    -58.2,
+    194.0
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    180.5,
+    -58.18,
+    194.0
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "loin_avion_chasse_abime_047"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 157.00 -58.62 291.18 0 0"
+  },
+  {
+   "attendre": 70
+  },
+  {
+   "viser": [
+    180.5,
+    -58.2,
+    194.0
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    180.5,
+    -58.18,
+    194.0
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "loin_avion_chasse_abime_094"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 155.75 -58.62 296.03 0 0"
+  },
+  {
+   "attendre": 70
+  },
+  {
+   "viser": [
+    180.5,
+    -58.2,
+    194.0
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    180.5,
+    -58.18,
+    194.0
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "loin_avion_chasse_abime_099"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 207.50 -58.62 240.74 0 0"
+  },
+  {
+   "attendre": 70
+  },
+  {
+   "viser": [
+    218.0,
+    -58.2,
+    197.0
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    218.0,
+    -58.18,
+    197.0
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "loin_voile_parachute_042"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 206.25 -58.62 245.59 0 0"
+  },
+  {
+   "attendre": 70
+  },
+  {
+   "viser": [
+    218.0,
+    -58.2,
+    197.0
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    218.0,
+    -58.18,
+    197.0
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "loin_voile_parachute_047"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 194.50 -58.62 291.18 0 0"
+  },
+  {
+   "attendre": 70
+  },
+  {
+   "viser": [
+    218.0,
+    -58.2,
+    197.0
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    218.0,
+    -58.18,
+    197.0
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "loin_voile_parachute_094"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 193.25 -58.62 296.03 0 0"
+  },
+  {
+   "attendre": 70
+  },
+  {
+   "viser": [
+    218.0,
+    -58.2,
+    197.0
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    218.0,
+    -58.18,
+    197.0
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "loin_voile_parachute_099"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 32.50 -58.62 380.74 0 0"
+  },
+  {
+   "attendre": 70
+  },
+  {
+   "viser": [
+    43.0,
+    -55.05,
+    340.5
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    43.0,
+    -55.03,
+    340.5
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "loin_totem_station_042"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 31.25 -58.62 385.59 0 0"
+  },
+  {
+   "attendre": 70
+  },
+  {
+   "viser": [
+    43.0,
+    -55.05,
+    340.5
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    43.0,
+    -55.03,
+    340.5
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "loin_totem_station_047"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 19.50 -58.62 431.18 0 0"
+  },
+  {
+   "attendre": 70
+  },
+  {
+   "viser": [
+    43.0,
+    -55.05,
+    340.5
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    43.0,
+    -55.03,
+    340.5
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "loin_totem_station_094"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 18.25 -58.62 436.03 0 0"
+  },
+  {
+   "attendre": 70
+  },
+  {
+   "viser": [
+    43.0,
+    -55.05,
+    340.5
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    43.0,
+    -55.03,
+    340.5
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "loin_totem_station_099"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 83.00 -58.62 380.74 0 0"
+  },
+  {
+   "attendre": 70
+  },
+  {
+   "viser": [
+    93.5,
+    -58.65,
+    340.0
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    93.5,
+    -58.63,
+    340.0
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "loin_but_football_042"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 81.75 -58.62 385.59 0 0"
+  },
+  {
+   "attendre": 70
+  },
+  {
+   "viser": [
+    93.5,
+    -58.65,
+    340.0
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    93.5,
+    -58.63,
+    340.0
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "loin_but_football_047"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 70.00 -58.62 431.18 0 0"
+  },
+  {
+   "attendre": 70
+  },
+  {
+   "viser": [
+    93.5,
+    -58.65,
+    340.0
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    93.5,
+    -58.63,
+    340.0
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "loin_but_football_094"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 68.75 -58.62 436.03 0 0"
+  },
+  {
+   "attendre": 70
+  },
+  {
+   "viser": [
+    93.5,
+    -58.65,
+    340.0
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "viser": [
+    93.5,
+    -58.63,
+    340.0
+   ]
+  },
+  {
+   "attendre": 16
+  },
+  {
+   "capture": "loin_but_football_099"
+  },
+  {
+   "fov": 70
+  },
+  {
+   "console": "gamemode adventure @j"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 39.50 -60.00 200.12 0 0"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "regard": [
+    -90,
+    8
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "maintenir": [
+    "key.forward"
+   ],
+   "ticks": 36
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "regard": [
+    180,
+    8
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "maintenir": [
+    "key.forward"
+   ],
+   "ticks": 84
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "position": "essai 0"
+  },
+  {
+   "capture": "marche_0_autocar_accidente"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 52.31 -60.00 186.25 0 0"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "regard": [
+    0,
+    8
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "maintenir": [
+    "key.forward"
+   ],
+   "ticks": 108
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "position": "essai 1"
+  },
+  {
+   "capture": "marche_1_semi_remorque_couche"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 53.25 -60.00 186.25 0 0"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "regard": [
+    0,
+    8
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "maintenir": [
+    "key.forward"
+   ],
+   "ticks": 108
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "position": "essai 2"
+  },
+  {
+   "capture": "marche_2_semi_remorque_couche"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 77.50 -60.00 198.07 0 0"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "regard": [
+    90,
+    8
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "maintenir": [
+    "key.forward"
+   ],
+   "ticks": 36
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "regard": [
+    180,
+    8
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "maintenir": [
+    "key.forward"
+   ],
+   "ticks": 48
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "position": "essai 3"
+  },
+  {
+   "capture": "marche_3_caravane_abandonnee"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 77.50 -60.00 198.07 0 0"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "regard": [
+    90,
+    8
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "maintenir": [
+    "key.forward"
+   ],
+   "ticks": 36
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "regard": [
+    0,
+    8
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "maintenir": [
+    "key.forward"
+   ],
+   "ticks": 48
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "position": "essai 4"
+  },
+  {
+   "capture": "marche_4_caravane_abandonnee"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 208.00 -60.00 341.50 0 0"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "regard": [
+    180,
+    8
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "maintenir": [
+    "key.forward"
+   ],
+   "ticks": 84
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "position": "essai 5"
+  },
+  {
+   "capture": "marche_5_escabeau_piste"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 53.00 -60.00 451.50 0 0"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "regard": [
+    180,
+    8
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "maintenir": [
+    "key.forward"
+   ],
+   "ticks": 24
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "position": "essai 6"
+  },
+  {
+   "capture": "marche_6_toboggan_evacuation"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 64.50 -60.00 193.25 0 0"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "regard": [
+    0,
+    8
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "maintenir": [
+    "key.forward",
+    "key.jump",
+    "key.sneak"
+   ],
+   "ticks": 14
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "regard": [
+    0,
+    8
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "maintenir": [
+    "key.forward",
+    "key.sneak"
+   ],
+   "ticks": 72
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "position": "essai 7"
+  },
+  {
+   "capture": "marche_7_camion_militaire_abime"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 110.50 -60.00 197.25 0 0"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "regard": [
+    90,
+    8
+   ]
+  },
+  {
+   "attendre": 4
+  },
+  {
+   "maintenir": [
+    "key.forward",
+    "key.jump"
+   ],
+   "ticks": 30
+  },
+  {
+   "attendre": 6
+  },
+  {
+   "position": "essai 8"
+  },
+  {
+   "capture": "marche_8_barque_peche"
+  },
+  {
+   "fin": true
+  }
+ ]
+}

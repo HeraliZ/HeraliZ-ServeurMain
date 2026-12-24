@@ -848,5 +848,11 @@
  "block.heraliz_decors.bimoteur_verins_aile_gauche": "Двухмоторный самолёт в ремонте (крыло и мотор)",
  "block.heraliz_decors.bimoteur_verins_moteur_droit": "Двухмоторный самолёт в ремонте (снятый мотор)",
  "block.heraliz_decors.bimoteur_verins_aile_deposee": "Двухмоторный самолёт в ремонте (снятое крыло)",
- "block.heraliz_decors.caravane_abandonnee_fouille": "Брошенный дом на колёсах (модель контейнера)"
+ "block.heraliz_decors.caravane_abandonnee_fouille": "Брошенный дом на колёсах (модель контейнера)",
+ "block.heraliz_decors.masques_oxygene": "Кислородные маски",
+ "block.heraliz_decors.canot_sauvetage": "Спасательный плот",
+ "block.heraliz_decors.toboggan_evacuation": "Аварийный трап",
+ "block.heraliz_decors.voilier_echoue_avant": "Выброшенная яхта (нос)",
+ "block.heraliz_decors.voilier_echoue_milieu": "Выброшенная яхта (середина)",
+ "block.heraliz_decors.voilier_echoue_arriere": "Выброшенная яхта (корма)"
 }

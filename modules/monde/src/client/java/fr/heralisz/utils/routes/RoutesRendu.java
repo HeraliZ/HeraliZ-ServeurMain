@@ -217,14 +217,19 @@ public final class RoutesRendu {
 
     private static final BlockPos.MutableBlockPos POS = new BlockPos.MutableBlockPos();
 
-    /** Dessus de la chaussée (goudron, pavés) sous ce point, y attendu à un bloc près ; NaN s'il n'y en a pas ou plus. */
+    /**
+     * Dessus de la chaussée (goudron, pavés) sous ce point, y attendu à un bloc près ; NaN s'il n'y en a pas ou plus. Un objet posé
+     * dessus (voiture, caisse, sac de sable) ne compte pas : la route continue sous lui, et son trottoir aussi.
+     */
     private static double dessus(ClientLevel lvl, double x, double y, double z) {
         int bx = Mth.floor(x), by = Mth.floor(y + 0.6), bz = Mth.floor(z);
         for (int k = 0; k < 3; k++) {
             BlockState s = lvl.getBlockState(POS.set(bx, by - k, bz));
             if (s.isAir()) continue;
-            return s.is(BlocsCouches.ASPHALTE.get()) || s.is(BlocsCouches.ASPHALTE_USE.get()) || s.is(BlocsCouches.PAVE.get())
-                    ? by - k + s.getValue(Couche.NIVEAU) / 8.0 : Double.NaN;
+            if (s.is(BlocsCouches.ASPHALTE.get()) || s.is(BlocsCouches.ASPHALTE_USE.get()) || s.is(BlocsCouches.PAVE.get())) {
+                return by - k + s.getValue(Couche.NIVEAU) / 8.0;
+            }
+            if (s.canOcclude() || s.getBlock() instanceof Couche) return Double.NaN;
         }
         return Double.NaN;
     }

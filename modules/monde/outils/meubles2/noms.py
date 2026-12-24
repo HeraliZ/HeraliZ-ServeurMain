@@ -120,6 +120,14 @@ NOMS = {
     "bimoteur_verins_aile_gauche": ("Bimoteur en réparation (aile et moteur)", "Twin-engine Plane under Repair (Wing and Engine)", "Двухмоторный самолёт в ремонте (крыло и мотор)"),
     "bimoteur_verins_moteur_droit": ("Bimoteur en réparation (moteur déposé)", "Twin-engine Plane under Repair (Removed Engine)", "Двухмоторный самолёт в ремонте (снятый мотор)"),
     "bimoteur_verins_aile_deposee": ("Bimoteur en réparation (aile déposée)", "Twin-engine Plane under Repair (Removed Wing)", "Двухмоторный самолёт в ремонте (снятое крыло)"),
+    # avion de ligne écrasé
+    "canot_sauvetage": ("Canot de sauvetage", "Life Raft", "Спасательный плот"),
+    "toboggan_evacuation": ("Toboggan d'évacuation", "Evacuation Slide", "Аварийный трап"),
+    "masques_oxygene": ("Masques à oxygène", "Oxygen Masks", "Кислородные маски"),
+    # voilier échoué
+    "voilier_echoue_avant": ("Voilier échoué (proue)", "Stranded Sailboat (Bow)", "Выброшенная яхта (нос)"),
+    "voilier_echoue_milieu": ("Voilier échoué (milieu)", "Stranded Sailboat (Middle)", "Выброшенная яхта (середина)"),
+    "voilier_echoue_arriere": ("Voilier échoué (poupe)", "Stranded Sailboat (Stern)", "Выброшенная яхта (корма)"),
 }
 
 # blocs du même atelier qui ne sont pas des meubles

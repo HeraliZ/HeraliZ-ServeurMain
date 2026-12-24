@@ -848,5 +848,11 @@
  "block.heraliz_decors.bimoteur_verins_aile_gauche": "Bimoteur en réparation (aile et moteur)",
  "block.heraliz_decors.bimoteur_verins_moteur_droit": "Bimoteur en réparation (moteur déposé)",
  "block.heraliz_decors.bimoteur_verins_aile_deposee": "Bimoteur en réparation (aile déposée)",
- "block.heraliz_decors.caravane_abandonnee_fouille": "Caravane abandonnée (dessin du conteneur)"
+ "block.heraliz_decors.caravane_abandonnee_fouille": "Caravane abandonnée (dessin du conteneur)",
+ "block.heraliz_decors.masques_oxygene": "Masques à oxygène",
+ "block.heraliz_decors.canot_sauvetage": "Canot de sauvetage",
+ "block.heraliz_decors.toboggan_evacuation": "Toboggan d'évacuation",
+ "block.heraliz_decors.voilier_echoue_avant": "Voilier échoué (proue)",
+ "block.heraliz_decors.voilier_echoue_milieu": "Voilier échoué (milieu)",
+ "block.heraliz_decors.voilier_echoue_arriere": "Voilier échoué (poupe)"
 }

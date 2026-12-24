@@ -1010,7 +1010,8 @@ def _cargaison(m):
         with m.t(x, y, z, rx=rx, ry=ry, rz=rz):
             h = t / 2
             m.b(-h, 0, -h, h, t * 0.86, h, c, sauf="b" if m.niveau < 2 else "bf")
-        m.solide(x - t / 2 + 0.6, y, z - t / 2 + 0.6, x + t / 2 - 0.6, y + t * 0.84, z + t / 2 - 0.6)
+        if y < 5:                                                 # ceux du dessus ne gênent pas : on enjambe les autres
+            m.solide(x - t / 2 + 0.6, y, z - t / 2 + 0.6, x + t / 2 - 0.6, y + t * 0.84, z + t / 2 - 0.6)
     if m.niveau:
         return
     # carton éventré : rabats ouverts
@@ -1078,7 +1079,7 @@ def _flanc_car(porte):
         for x, y, q in ((61, 12.0, 1), (64.5, 11.2, 2), (103, 13.2, 3)):
             D.impact(x, y, q, 0.45)
         if porte:
-            D.trou(D.rect(4.6, 1.4, 16.9, 31.4, 0.6))
+            D.trou(D.rect(4.6, -4.0, 16.9, 31.4, 0.6))
         return D.rendu()
     return f
 
@@ -1175,6 +1176,9 @@ for _i in (CAR_DROITE, CAR_GAUCHE, FACE_CAR):                        # le jour e
 
 
 # ==================================================================== autocar : formes
+RANGS = (42, 57, 72, 87, 102, 117, 132)                                # rangées de sièges
+
+
 def autocar_accidente(m):
     """Autocar abandonné où l'on entre par la porte avant : couloir libre, rangées de sièges, vitres brisées, capot moteur ouvert."""
     m.finition = dict(portee=13.0, dur=0.55, souder=True)
@@ -1183,6 +1187,18 @@ def autocar_accidente(m):
             roue(m, cx - s * (l - 5.6) / 2, 8.2 - a, Z(d), 8.2, l, s, FLANC_ROUTE, n=10, bande=BANDE_ROUTE)
     with m.t(rz=0.9, rx=0.5, pivot=(24, 8, Z(80))):
         _caisse_car(m)
+    # collisions, droites : la caisse penche à peine. Marche de la porte à 6 points, plancher à 12, plafond à 43 : on y tient debout
+    x0, x1, da, db = 3.0, 45.0, 3.0, 147.0
+    for x, y, d0, X, Y, d1 in ((x0, 4, 20.6, x1, 12.2, db), (13, 4, da, x1, 12.2, 20.6), (x0, 4, da, 13, 12.2, 7.4), (x0, 0, 7.4, 13, 6.2, 20.6),      # plancher, marche
+                               (x1 - 1.6, 12, da, x1, 43, db), (x0, 12, 20.6, x0 + 1.6, 43, db), (x0, 12, da - 1, x1, 43, 7.0), (x0, 12, db - 2, x1, 43, db),        # parois
+                               (x0, 42.8, da + 2, x1, 45.6, db), (x0 + 2, 0, 102, x1 - 2, 8, 122), (x0 + 2, 0, 23, x1 - 2, 8, 41), (27, 12, 8.5, 43.6, 24, 28.8)):       # toit, essieux, poste de conduite
+        m.solide(x, y, Z(d1), X, Y, Z(d0))
+    for k, d in enumerate(RANGS):
+        for s in (-1, 1):
+            if (k, s) not in ((2, 1), (5, -1)):
+                a = (4.4, 16.4) if s < 0 else (31.6, 43.6)
+                m.solide(a[0], 12.2, Z(d), a[1], 18.4, Z(d - 8.4))
+                m.solide(a[0], 12.2, Z(d + 2.6), a[1], 30, Z(d))
 
 
 def _caisse_car(m):
@@ -1226,15 +1242,6 @@ def _caisse_car(m):
     m.q([(x0, y0, Z(db)), (x1, y0, Z(db)), (x1, y0, Z(da + 2)), (x0, y0, Z(da + 2))], TOLE, (0.17, 0.165, 0.155))
     for d in (32, 112) if not m.niveau else ():
         m.b(10, 6, Z(d + 1.8), 38, 9.4, Z(d - 1.8), TOLE, sauf="gdh", teinte=(0.17, 0.165, 0.155))
-    # collisions : parois, toit, plancher, sièges ; la porte et le couloir restent libres
-    m.solide(x0, y0 - 4, Z(db), x1, 12.2, Z(da))
-    m.solide(x1 - 2, 12, Z(db), x1, y1, Z(da))
-    m.solide(x0, 12, Z(db), x0 + 2, y1, Z(21))
-    m.solide(x0, 12, Z(7.4), x1, y1, Z(da - 1))
-    m.solide(x0, 12, Z(db), x1, y1, Z(db - 2))
-    m.solide(x0, y1, Z(db), x1, yt, Z(da + 2))
-    m.solide(x0 + 2, 0, Z(122), x1 - 2, y0, Z(102))
-    m.solide(x0 + 2, 0, Z(41), x1 - 2, y0, Z(23))
     if m.niveau:
         # de loin, on ne voit dans les fenêtres qu'un fond sombre
         for s in (-1, 1):
@@ -1244,28 +1251,33 @@ def _caisse_car(m):
         m.q([(x0 + 1, 12, Z(8.5)), (x1 - 1, 12, Z(8.5)), (x1 - 1, y1, Z(8.5)), (x0 + 1, y1, Z(8.5))], TISSU, (0.15, 0.15, 0.145))
         return
     # dedans : plancher, plafond, cloison du fond, rangées de deux places de chaque côté du couloir
-    m.q([(x0 + 1, 12.2, Z(da + 4)), (x1 - 1, 12.2, Z(da + 4)), (x1 - 1, 12.2, Z(db - 1)), (x0 + 1, 12.2, Z(db - 1))], NOIR, (1.9, 1.85, 1.75), libre=True)
+    for a, b, d0, d1 in ((x0 + 1, x1 - 1, 20.2, db - 1), (13, x1 - 1, da + 4, 20.2)):
+        m.q([(a, 12.2, Z(d0)), (b, 12.2, Z(d0)), (b, 12.2, Z(d1)), (a, 12.2, Z(d1))], NOIR, (1.9, 1.85, 1.75), libre=True)
+    # marche de la porte : plateau de tôle, contremarches, nez jaune
+    g = (1.7, 1.65, 1.55)
+    m.b(x0 + 0.3, 5.2, Z(20.2), 13, 6.2, Z(7.3), TOLE_USEE, teinte=(0.34, 0.34, 0.33), h=LARMEE, sauf="d")
+    m.q([(13, 6.2, Z(20.2)), (13, 6.2, Z(7.3)), (13, 12.2, Z(7.3)), (13, 12.2, Z(20.2))], NOIR, g, libre=True)
+    for d in (7.3, 20.2):
+        m.q([(x0 + 0.3, 6.2, Z(d)), (13, 6.2, Z(d)), (13, 12.2, Z(d)), (x0 + 0.3, 12.2, Z(d))], NOIR, g, double=True, libre=True)
+    m.q([(13, 12.26, Z(7.3)), (13.9, 12.26, Z(7.3)), (13.9, 12.26, Z(20.2)), (13, 12.26, Z(20.2))], TOLE_USEE, (0.62, 0.50, 0.15), libre=True)
     m.q([(x0 + 0.8, y1 - 0.2, Z(db - 1)), (x1 - 0.8, y1 - 0.2, Z(db - 1)), (x1 - 0.8, y1 - 0.2, Z(da + 5)), (x0 + 0.8, y1 - 0.2, Z(da + 5))], TISSU, (0.80, 0.76, 0.67), libre=True)
     m.q([(x0 + 1, 12.2, Z(db - 1.2)), (x1 - 1, 12.2, Z(db - 1.2)), (x1 - 1, y1, Z(db - 1.2)), (x0 + 1, y1, Z(db - 1.2))], TISSU, (0.40, 0.375, 0.325), libre=True)
-    for k, d in enumerate((42, 57, 72, 87, 102, 117, 132)):
+    for k, d in enumerate(RANGS):
         for s in (-1, 1):
             a = (4.4, 16.8) if s < 0 else (31.2, 43.6)
             if (k, s) in ((2, 1), (5, -1)):
                 continue                                             # sièges arrachés
             with m.t(0, 12.2, Z(d), rx=-9 if (k, s) != (4, 1) else 34):      # l'un est rabattu vers l'avant
                 m.b(a[0], 3.6, -1.9, a[1], 18.6, 0.2, NOIR, teinte=(1.9, 1.95, 2.1), sauf="bgd", f=SIEGE_CAR, libre=True)
-                m.solide(a[0], 0, -2.4, a[1], 18, 1.0)
             m.b(a[0], 15.4, Z(d), a[1], 18.4, Z(d - 8.4), SKAI, sauf="ab" + ("g" if s < 0 else "d"), teinte=(0.20, 0.21, 0.245), libre=True)
             x = (a[1] - 1.4) if s < 0 else a[0]
             m.b(x, 12.2, Z(d - 1), x + 1.4, 15.4, Z(d - 7), TOLE, sauf="hba", teinte=(0.25, 0.25, 0.25), libre=True)
-            m.solide(a[0], 12.2, Z(d), a[1], 18.4, Z(d - 8.4))
     # poste de conduite, valises dans le couloir
     m.b(27, 14, Z(13.5), 43.6, 23, Z(8.5), NOIR, sauf="bf", teinte=(1.4, 1.4, 1.4), libre=True)
     with m.t(35.5, 25.4, Z(16.4), rx=-38):
         m.q([(-4.6, -4.6, 0), (4.6, -4.6, 0), (4.6, 4.6, 0), (-4.6, 4.6, 0)], VOLANT, double=True, libre=True)
     m.b(31.4, 12.2, Z(28.6), 39.8, 18.4, Z(20.4), SKAI, sauf="b", teinte=(0.17, 0.17, 0.18), libre=True)
     m.b(31.4, 18.4, Z(28.8), 39.8, 31.5, Z(26.6), SKAI, sauf="b", teinte=(0.17, 0.17, 0.18), libre=True)
-    m.solide(27, 12, Z(28.8), 43.6, 24, Z(8.5))
     with m.t(24.4, 12.2, Z(50), ry=22):
         m.b(-3.4, 0, -5.2, 3.4, 3.0, 5.2, SKAI, sauf="b", teinte=(0.36, 0.20, 0.13), libre=True)
     with m.t(23.4, 12.2, Z(96), ry=-35):

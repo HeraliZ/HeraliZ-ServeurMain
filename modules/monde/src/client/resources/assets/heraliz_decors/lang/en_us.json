@@ -848,5 +848,11 @@
  "block.heraliz_decors.bimoteur_verins_aile_gauche": "Twin-engine Plane under Repair (Wing and Engine)",
  "block.heraliz_decors.bimoteur_verins_moteur_droit": "Twin-engine Plane under Repair (Removed Engine)",
  "block.heraliz_decors.bimoteur_verins_aile_deposee": "Twin-engine Plane under Repair (Removed Wing)",
- "block.heraliz_decors.caravane_abandonnee_fouille": "Abandoned Caravan (container model)"
+ "block.heraliz_decors.caravane_abandonnee_fouille": "Abandoned Caravan (container model)",
+ "block.heraliz_decors.masques_oxygene": "Oxygen Masks",
+ "block.heraliz_decors.canot_sauvetage": "Life Raft",
+ "block.heraliz_decors.toboggan_evacuation": "Evacuation Slide",
+ "block.heraliz_decors.voilier_echoue_avant": "Stranded Sailboat (Bow)",
+ "block.heraliz_decors.voilier_echoue_milieu": "Stranded Sailboat (Middle)",
+ "block.heraliz_decors.voilier_echoue_arriere": "Stranded Sailboat (Stern)"
 }

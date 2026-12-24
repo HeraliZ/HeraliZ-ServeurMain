@@ -70,3 +70,15 @@ Ka 0 0 0
 newmtl hangar_lum
 map_Kd heraliz_decors:block/meubles2/hangar
 Ka 1 1 1
+newmtl crash
+map_Kd heraliz_decors:block/meubles2/crash
+Ka 0 0 0
+newmtl crash_lum
+map_Kd heraliz_decors:block/meubles2/crash
+Ka 1 1 1
+newmtl voilier
+map_Kd heraliz_decors:block/meubles2/voilier
+Ka 0 0 0
+newmtl voilier_lum
+map_Kd heraliz_decors:block/meubles2/voilier
+Ka 1 1 1
