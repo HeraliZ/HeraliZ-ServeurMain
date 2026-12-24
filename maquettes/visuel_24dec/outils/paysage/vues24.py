@@ -53,8 +53,11 @@ def etat(sc, x, z, zones, moment="midi", neuf=True, **o):
 
 
 def chemins():
-    s = os.environ.get("HZ_ESSAI", "/tmp/claude-0/s/673933148454/scratchpad")
-    return s + "/b15_visuel/monde/carte_nouvelle/region", s + "/p2_fluidite_combat/mc/client.jar", s + "/paysage/tmp"
+    """Copie de la carte de loot (son dossier region), jar de Minecraft 1.20.1, dossier de travail (scènes gardées d'une fois à l'autre)."""
+    v = [os.environ.get(k) for k in ("HZ_CARTE", "HZ_MINECRAFT", "HZ_CACHE")]
+    if not all(v):
+        raise SystemExit("À donner : HZ_CARTE (dossier region d'une copie de la carte), HZ_MINECRAFT (jar de Minecraft 1.20.1), HZ_CACHE (dossier de travail)")
+    return tuple(v)
 
 
 def nuages_defaut():

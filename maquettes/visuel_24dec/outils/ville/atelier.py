@@ -2,6 +2,7 @@
 mousse, puis réduction à la taille du jeu. Tout se raccorde d'un bord à l'autre ; graines fixes (relancer redonne les mêmes images).
 
 Les dessins sont faits K fois plus grands que l'image finale, en couleurs linéaires quand on moyenne (comme les mipmaps du jeu)."""
+import os
 import io
 import json
 import warnings
@@ -14,7 +15,7 @@ from PIL import Image
 
 K = 8                      # suréchantillonnage : une image de 32 points est dessinée en 256
 NS = "heralisz_utils"      # espace de noms des textures et modèles nouveaux (celui du pack heraliz_terrain)
-MATIERES = [Path("/tmp/claude-0/s/673933148454/scratchpad/ville/matieres"), Path("/tmp/claude-0/s/673933148454/scratchpad/blender/matieres")]
+MATIERES = [Path(d) for d in os.environ.get("HERALIZ_MATIERES", "matieres").split(os.pathsep)]    # dossiers des photos de matières
 
 
 # ------------------------------------------------------------------------------------------------ couleurs

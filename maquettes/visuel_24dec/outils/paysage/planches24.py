@@ -3,7 +3,7 @@
 Planches avant / après du paysage (24/12) : vraie carte, hors du jeu, en français simple.
 
     python maquettes/visuel_24dec/outils/paysage/planches24.py --planche ciel_midi,ciel_soir... [--sortie DOSSIER]
-Besoin : numpy, scipy, numba, Pillow, une copie de la carte et le jar de Minecraft (variable HZ_ESSAI, voir vues24.chemins).
+Besoin : numpy, scipy, numba, Pillow, une copie de la carte et le jar de Minecraft (variables HZ_CARTE, HZ_MINECRAFT et HZ_CACHE, voir vues24.chemins).
 """
 import argparse
 import sys

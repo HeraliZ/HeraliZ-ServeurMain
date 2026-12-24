@@ -22,8 +22,7 @@ LUM = np.array((0.2126, 0.7152, 0.0722))
 
 # =========================================================================================== RÉGLAGES : lus dans le code Java
 _AMB = "modules/monde/src/client/java/fr/heralisz/utils/ambiance"
-_ESSAI = Path(os.environ.get("HZ_ESSAI", "/tmp/claude-0/s/673933148454/scratchpad")) / "paysage/pt4/b" / _AMB       # correctif pas encore posé
-JAVA = Path(os.environ.get("HZ_JAVA") or next((d for d in (Path(__file__).resolve().parents[4] / _AMB, _ESSAI) if (d / "Lumiere.java").exists()), _ESSAI))
+JAVA = Path(os.environ.get("HZ_JAVA") or Path(__file__).resolve().parents[4] / _AMB)       # HZ_JAVA : essai d'un correctif pas encore posé
 
 
 def reglages(fichier):
