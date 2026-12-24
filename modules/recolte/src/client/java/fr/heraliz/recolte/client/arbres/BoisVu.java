@@ -6,6 +6,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.state.BlockState;
@@ -17,12 +18,15 @@ import javax.annotation.Nullable;
 
 /**
  * Le bois que l'on voit, là où le tronc n'arrête pas le viseur du jeu (24/12) : un jeune bouleau penché sort de son premier bloc, le seul
- * qui soit solide, et le viser à hauteur d'yeux frappait dans le vide. La hache porte sur le bois dessiné : les faces du modèle, sans le
- * feuillage. Cherché seulement au moment d'un coup de hache, quand le viseur n'est pas déjà sur un bloc de tronc.
+ * qui soit solide, et le viser à hauteur d'yeux frappait dans le vide. La hache porte sur le bois dessiné : les faces des modèles, sans le
+ * feuillage. Un modèle déborde de sa case : le bois visé est souvent dessiné par une case voisine, dans un bloc vide. Cherché seulement au
+ * moment d'un coup de hache (ou clic maintenu), quand le viseur n'est pas déjà sur un bloc de tronc.
  */
 public final class BoisVu {
-    /** Blocs au-dessus du pied où l'on frappe encore le tronc ; plus haut, ce sont des branches. */
-    private static final int HAUT = 2;
+    /** Hauteur au-dessus du pied (blocs) où l'on frappe encore le tronc ; plus haut, ce sont des branches. */
+    private static final double HAUT = 3.0;
+    /** De combien un modèle d'arbre dépasse au plus de sa case (blocs). */
+    private static final double DEBORD = 1.1;
     /** Entiers par sommet dans un modèle cuit de Minecraft. */
     private static final int PAS = 8;
     private static final RandomSource ALEA = RandomSource.create();
@@ -33,17 +37,26 @@ public final class BoisVu {
     /** Le bloc de tronc de l'arbre dont ce regard touche le bois à moins de {@code loin} blocs, s'il est lui-même à portée ; null sinon. */
     @Nullable
     public static BlockPos tronc(BlockGetter l, Vec3 oeil, Vec3 regard, double loin) {
-        return BlockGetter.traverseBlocks(oeil, oeil.add(regard.scale(loin)), l, (x, p) -> {
-            BlockState s = x.getBlockState(p);
+        BlockPos trouve = null;
+        double pres = loin;
+        AABB b = new AABB(oeil, oeil.add(regard.scale(loin))).inflate(DEBORD);
+        for (BlockPos p : BlockPos.betweenClosed(Mth.floor(b.minX), Mth.floor(b.minY), Mth.floor(b.minZ), Mth.floor(b.maxX), Mth.floor(b.maxY), Mth.floor(b.maxZ))) {
+            BlockState s = l.getBlockState(p);
             if (!(s.getBlock() instanceof Arbre a) || !Troncs.abattable(a)) {
-                return null;
+                continue;
+            }
+            double t = touche(s, oeil.subtract(p.getX(), p.getY(), p.getZ()), regard, pres);
+            if (t < 0.0) {
+                continue;
             }
             BlockPos pied = Arbre.pied(s, p);
-            if (p.getY() - pied.getY() > HAUT || !touche(s, oeil.subtract(p.getX(), p.getY(), p.getZ()), regard, loin)) {
-                return null;
+            BlockPos q = oeil.y + regard.y * t - pied.getY() > HAUT ? null : plusProche(l, a, s.getValue(Arbre.FACING), pied, oeil);
+            if (q != null) {
+                pres = t;   // le premier bois sur le regard, si deux arbres se touchent
+                trouve = q;
             }
-            return plusProche(x, a, s.getValue(Arbre.FACING), pied, oeil);
-        }, x -> null);
+        }
+        return trouve;
     }
 
     /** Le bloc de tronc solide le plus près de l'œil, à portée d'un coup (le serveur la vérifie sur ce bloc). */
@@ -72,40 +85,43 @@ public final class BoisVu {
         return Math.max(0.0, Math.max(bas - v, v - haut));
     }
 
-    /** Le regard (depuis {@code o}, dans le repère du bloc) touche une face de bois de ce morceau d'arbre. */
-    private static boolean touche(BlockState s, Vec3 o, Vec3 d, double loin) {
+    /** Distance où ce regard (depuis {@code o}, dans le repère du bloc) touche le bois de ce morceau d'arbre, {@code loin} au plus ; négatif : jamais. */
+    private static double touche(BlockState s, Vec3 o, Vec3 d, double loin) {
+        double pres = -1.0;
         ALEA.setSeed(42L);
         for (BakedQuad q : Minecraft.getInstance().getBlockRenderer().getBlockModel(s).getQuads(s, null, ALEA)) {
             int[] v = q.getVertices();
-            if (!q.isTinted() && v.length >= 4 * PAS && (triangle(v, 0, 1, 2, o, d, loin) || triangle(v, 0, 2, 3, o, d, loin))) {
-                return true;
+            if (q.isTinted() || v.length < 4 * PAS) {
+                continue;
+            }
+            for (int k = 1; k <= 2; k++) {
+                double t = triangle(v, 0, k, k + 1, o, d);
+                if (t >= 0.0 && t <= (pres < 0.0 ? loin : pres)) {
+                    pres = t;
+                }
             }
         }
-        return false;
+        return pres;
     }
 
-    /** Rencontre d'une droite et d'un triangle, des deux côtés (Möller et Trumbore). */
-    private static boolean triangle(int[] v, int a, int b, int c, Vec3 o, Vec3 d, double loin) {
+    /** Distance où une droite rencontre un triangle, d'un côté ou de l'autre (Möller et Trumbore) ; négatif : jamais. */
+    private static double triangle(int[] v, int a, int b, int c, Vec3 o, Vec3 d) {
         double ax = lire(v, a, 0), ay = lire(v, a, 1), az = lire(v, a, 2);
         double ux = lire(v, b, 0) - ax, uy = lire(v, b, 1) - ay, uz = lire(v, b, 2) - az;
         double wx = lire(v, c, 0) - ax, wy = lire(v, c, 1) - ay, wz = lire(v, c, 2) - az;
         double px = d.y * wz - d.z * wy, py = d.z * wx - d.x * wz, pz = d.x * wy - d.y * wx;
         double det = ux * px + uy * py + uz * pz;
         if (Math.abs(det) < 1.0E-9) {
-            return false;
+            return -1.0;
         }
         double tx = o.x - ax, ty = o.y - ay, tz = o.z - az;
         double i = (tx * px + ty * py + tz * pz) / det;
         if (i < 0.0 || i > 1.0) {
-            return false;
+            return -1.0;
         }
         double qx = ty * uz - tz * uy, qy = tz * ux - tx * uz, qz = tx * uy - ty * ux;
         double j = (d.x * qx + d.y * qy + d.z * qz) / det;
-        if (j < 0.0 || i + j > 1.0) {
-            return false;
-        }
-        double t = (wx * qx + wy * qy + wz * qz) / det;
-        return t >= 0.0 && t <= loin;
+        return j < 0.0 || i + j > 1.0 ? -1.0 : (wx * qx + wy * qy + wz * qz) / det;
     }
 
     private static double lire(int[] v, int sommet, int axe) {

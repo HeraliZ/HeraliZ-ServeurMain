@@ -1874,13 +1874,16 @@
    "console": "gamemode survival @j"
   },
   {
-   "console": "clear @j"
-  },
-  {
    "console": "execute in heralisz:spawn run tp @j -61.5 265 37.7 0 6"
   },
   {
-   "attendre": 60
+   "attendre": 120
+  },
+  {
+   "console": "clear @j"
+  },
+  {
+   "console": "cycle heure 12:00"
   },
   {
    "regard": [
@@ -1889,7 +1892,7 @@
    ]
   },
   {
-   "attendre": 20
+   "attendre": 40
   },
   {
    "case": 0

@@ -26,7 +26,7 @@ ESSAIS = [
     ("escabeau_piste", "monter jusqu'à la plate-forme", (16, 0, -8), [(0, 1, 70)], (), 1.8, (10, 29, 45, 22, 31, 60)),
     ("toboggan_evacuation", "remonter le toboggan", (16, 0, -8), [(0, 1, 20)], (), 1.8, (10, 22, 45, 22, 48, 82)),
     ("camion_militaire_abime", "grimper dans la benne, accroupi", (24, 0, 124), [(0, -1, 30), (0, -1, 20), (0, -1, 60)], (1,), 1.5, (15, 17, 50, 33, 19, 90)),
-    ("barque_peche", "sauter par-dessus le bord", (56, 0, 60), [(-1, 0, 25)], (0,), 1.8, (-30, 0, 40, 40, 20, 80)),
+    ("barque_peche", "sauter par-dessus le bord et rester dedans", (60, 0, 60), [(-1, 0, 14)], (0,), 1.8, (8, 10, 40, 40, 13, 80)),
 ]
 
 
