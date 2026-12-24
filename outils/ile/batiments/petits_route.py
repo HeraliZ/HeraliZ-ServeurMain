@@ -428,9 +428,9 @@ def petit_passage_niveau(v, alea, o):
         v.pose(x, 1, z, "polished_deepslate"); v.boite(x, 2, z, x, 3, z, "polished_deepslate_wall"); v.pose(x, 4, z, "polished_deepslate_slab[type=bottom]")
     for i in range(1, 6):                                                  # une barrière baissée, l'autre brisée au sol
         None
-    for x in (15, 16, 17):
-        v.pose(x, 1, 16, "d:barrage_routier[facing=north]")
-    v.pose(20, 1, 22, "d:barrage_routier[facing=south]"); v.pose(12, 1, 22, "d:barrage_routier[facing=east]")
+    for x in (14, 15):                                                     # la chaussée (x = 15 à 21) reste ouverte : cinq cases libres en ligne droite
+        v.pose(x, 1, 15, "d:barrage_routier[facing=north]")
+    v.pose(22, 1, 24, "d:barrage_routier[facing=south]"); v.pose(12, 1, 22, "d:barrage_routier[facing=east]")
     v.boite(12, 1, 15, 12, 4, 15, "polished_deepslate_wall"); v.pose(12, 5, 15, "u:echaf_croix[facing=south]")
     v.conteneur(12, 1, 12, "t1_bac_roulant", "south"); v.conteneur(4, 1, 14, "t2_brouette", "south")
     surprise(v, o, [(3, 1, 8, "t3_caisse_cartouches", "north"), (8, 5, 3, "t3_sac_carabine", "south"), (9, 5, 3, "t4_cantine", "south")], 1)

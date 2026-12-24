@@ -88,7 +88,9 @@ def main():
         s.commande(c)
         s.attendre(r"INFO|WARN|ERROR", i, delai)
         time.sleep(pause)
-        return [TETE.sub("", l) for l in s.depuis(i) if re.search(r"Server thread|INFO\]", l)]
+        # une réponse de plusieurs lignes n'a l'heure que sur la première ; « [mod] … » : le journal d'un mod, pas une réponse
+        r = [TETE.sub("", l).rstrip() for l in s.depuis(i) if not re.search(r"\] ?(?:WARN|ERROR)|^\s+at ", l)]
+        return [l for l in r if l and not l.startswith("[")]
 
     for c in cmds:
         r = jouer(c)
@@ -100,8 +102,8 @@ def main():
     def compte(motif):
         return sum(1 for c in cmds if re.search(motif, c))
 
-    listes = (("salles à carte", compte(r"salle creer "), "salle liste", r" — "), ("extractions", compte(r"extraction create "), "extraction list", r"^\s*- \d+\."),
-              ("points et zones d'arrivée", compte(r"depart (?:zone|point) ajouter "), "depart liste", r"\d+ -?\d+"),
+    listes = (("salles à carte", compte(r"salle creer "), "salle liste", r" — "), ("extractions", compte(r"extraction create "), "extraction list", r"^\s*- .+ « .+ » : "),
+              ("points et zones d'arrivée", compte(r"depart (?:zone|point) ajouter "), "depart liste", r"^\s*[•·] .+ : .*-?\d+ -?\d+$"),
               ("points T7", compte(r"heralizloot point ajouter "), "heralizloot point liste", r"-?\d+ -?\d+ -?\d+|-?\d+, -?\d+, -?\d+"),
               ("territoires", compte(r"territoire drapeau "), "territoire liste", r"."))
     for quoi, voulu, c, motif in listes:

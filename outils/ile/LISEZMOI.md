@@ -104,6 +104,9 @@ d'armée réelle. Blocs de commande, barrières, blocs de structure, spawners, b
 - `python assembler.py verifier 3` : construit une fois chaque bâtiment posé (2 minutes) et dit ceux qui échouent. La fabrication s'arrête si un seul lieu manque.
 - Une ville seule : `python villes/_essai.py <ville> plan`, puis `vue x z rayon image.jpg --oeil "x,+1.7,z,lacet,tangage;…"`.
 - Sans occuper la machine : `python outils/ile/atelier_github.py <nom> '<commande>'` fait tourner la même commande sur une machine de GitHub et ramène les images.
+- Lumière des pièces : `registre.construire` pose les lampes manquantes puis des points de lumière invisibles (`batiments/_lumiere.py`, `adoucir` : 9 au moins, 8 en souterrain,
+  7 en ruine). Vos lampes gardent leur tache plus vive ; `v.notes["sombre"] = True` pour un lieu que vous voulez noir. Les passages `registre.py` + `_lumiere.py` vont ensemble.
+- Une ville tient dans DEUX fichiers calculés ensemble (`_<ville>.json` et `_<ville>.npz`) : jamais l'un sans l'autre.
 - Les aperçus de pièces sont éclairés à 7 au moins : ajouter `--vraie-lumiere` à `apercu.py` pour voir l'obscurité du jeu.
 - `lampe_rouge_fixe`, `gyrophare` et les lampes de bunker rougissent TOUT l'écran à moins de 20 blocs : seulement devant une porte à carte.
 - `large_vehicle_door` (bunker) est dessinée de travers dans le jeu : prendre `vault_door`.

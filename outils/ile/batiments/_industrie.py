@@ -1547,7 +1547,8 @@ class Dehors:
                 t = (1 - d / portee * (1 + .14 * math.sin(ang * .11 + f0))) * (1 - (ang / ouverture) ** 3)
                 if t > 0:
                     g[x, z] = t
-                    s.T["mat"][z + 2048, x + 2048] = 12
+                    if t > .26 + .16 * math.sin(x * .23 + f0) * math.cos(z * .19 - f0) + .10 * math.sin(x * .61 - z * .47):      # gravier près du mur, puis des nappes ; le sol d'avant réapparaît au loin
+                        s.T["mat"][z + 2048, x + 2048] = 12
                     Y[x, z] = int(s.T["h"][z + 2048, x + 2048])
         l = sorted(g, key=lambda c: -g[c] * r.random() ** .6)
 

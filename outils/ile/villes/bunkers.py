@@ -64,7 +64,7 @@ VUES = [
     ["contrebandiers_cave", -1587.4, 68.62, -21.6, 37, 10],
     ["contrebandiers_reserve", -1587.4, 68.62, -3.4, 142, 10],
     ["mine_portail", -1051, 97.62, 101, 0, -8],
-    ["mine_survol", -1099, 141, 64, 325, 24],
+    ["mine_survol", -1083, 117, 104, 322, 9],
     ["mine_descenderie", -1019, 97.62, 126, 0, 0],
     ["mine_recette", -1050.5, 97.62, 153.5, 0, 0],
     ["mine_pendus", -1079, 97.62, 131, 40, -8],
