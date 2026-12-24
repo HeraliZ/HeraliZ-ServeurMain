@@ -1,0 +1,525 @@
+{
+ "_lisez_moi": [
+  "Galerie : tous les objets et blocs neufs, une photo par travée (24/12).",
+  "Monde d'essai : outils/capture/parcelles/galerie.zip (programme : props/galerie/galerie.py ; ce que montre chaque photo : legende.txt)."
+ ],
+ "options": {
+  "monde": "plat",
+  "carte_locale": "outils/capture/parcelles/galerie.zip",
+  "vue": 7,
+  "largeur": 1600
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 16.00 -59.12 39.10 180 13"
+  },
+  {
+   "attendre": 260
+  },
+  {
+   "regard": [
+    180,
+    13
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "g01"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 32.00 -59.12 39.10 180 13"
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "regard": [
+    180,
+    13
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "g02"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 48.00 -59.12 39.10 180 13"
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "regard": [
+    180,
+    13
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "g03"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 64.00 -59.12 39.10 180 13"
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "regard": [
+    180,
+    13
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "g04"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 80.00 -59.12 39.10 180 13"
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "regard": [
+    180,
+    13
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "g05"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 96.00 -59.12 41.10 180 13"
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "regard": [
+    180,
+    13
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "g06"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 112.00 -59.12 40.10 180 13"
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "regard": [
+    180,
+    13
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "g07"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 128.00 -59.12 39.10 180 13"
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "regard": [
+    180,
+    13
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "g08"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 144.00 -59.12 39.10 180 13"
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "regard": [
+    180,
+    13
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "g09"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 160.00 -59.12 39.10 180 13"
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "regard": [
+    180,
+    13
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "g10"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 176.00 -59.12 39.10 180 13"
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "regard": [
+    180,
+    13
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "g11"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 192.00 -59.12 39.10 180 13"
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "regard": [
+    180,
+    13
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "g12"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 208.00 -59.12 39.10 180 13"
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "regard": [
+    180,
+    13
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "g13"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 224.00 -59.12 39.10 180 13"
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "regard": [
+    180,
+    13
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "g14"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 240.00 -59.12 38.10 180 13"
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "regard": [
+    180,
+    13
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "g15"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 256.00 -59.12 38.10 180 13"
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "regard": [
+    180,
+    13
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "g16"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 272.00 -59.12 38.10 180 13"
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "regard": [
+    180,
+    13
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "g17"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 288.00 -59.12 39.10 180 13"
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "regard": [
+    180,
+    13
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "g18"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 304.00 -59.12 40.10 180 13"
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "regard": [
+    180,
+    13
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "g19"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 320.00 -59.12 39.10 180 13"
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "regard": [
+    180,
+    13
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "g20"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 336.00 -59.12 38.10 180 13"
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "regard": [
+    180,
+    13
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "g21"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 352.00 -60.00 39.40 180 -14"
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "regard": [
+    180,
+    -14
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "p01_plafonds"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 368.00 -57.02 48.00 180 24"
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "regard": [
+    180,
+    24
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "p02_quatre_sens"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 384.00 -60.00 52.00 180 -14"
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "regard": [
+    180,
+    -14
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "p03_palmiers"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 400.00 -59.02 38.20 180 6"
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "regard": [
+    180,
+    6
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "b01_blocs"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 416.00 -59.02 38.20 180 6"
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "regard": [
+    180,
+    6
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "b02_blocs"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 432.00 -59.02 38.20 180 6"
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "regard": [
+    180,
+    6
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "b03_blocs"
+  }
+ ]
+}

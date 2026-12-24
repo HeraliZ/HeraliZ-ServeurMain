@@ -1,0 +1,612 @@
+{
+ "_lisez_moi": [
+  "Pièces meublées, éclairées par nos seules lampes ; puis pose à la main et casse d'une case (24/12).",
+  "Monde d'essai : outils/capture/parcelles/galerie.zip (programme : props/galerie/galerie.py ; ce que montre chaque photo : legende.txt)."
+ ],
+ "options": {
+  "monde": "plat",
+  "carte_locale": "outils/capture/parcelles/galerie.zip",
+  "vue": 7,
+  "largeur": 1600
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 20.60 -60.00 207.30 148 14"
+  },
+  {
+   "attendre": 260
+  },
+  {
+   "regard": [
+    148,
+    14
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "s01_bureau_1"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 13.60 -60.00 202.40 305 16"
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "regard": [
+    305,
+    16
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "s01_bureau_2"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 61.60 -60.00 208.40 140 12"
+  },
+  {
+   "attendre": 70
+  },
+  {
+   "regard": [
+    140,
+    12
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "s02_archives_1"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 53.50 -60.00 203.40 285 12"
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "regard": [
+    285,
+    12
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "s02_archives_2"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 100.40 -60.00 207.60 150 6"
+  },
+  {
+   "attendre": 70
+  },
+  {
+   "regard": [
+    150,
+    6
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "s03_serveurs_1"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 93.70 -60.00 204.20 262 4"
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "regard": [
+    262,
+    4
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "s03_serveurs_2"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 96.60 -60.00 204.00 190 2"
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "regard": [
+    190,
+    2
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "s03_serveurs_3"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 139.60 -60.00 207.30 150 10"
+  },
+  {
+   "attendre": 70
+  },
+  {
+   "regard": [
+    150,
+    10
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "s04_cuisine_1"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 133.60 -60.00 206.90 222 10"
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "regard": [
+    222,
+    10
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "s04_cuisine_2"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 180.60 -60.00 208.20 146 12"
+  },
+  {
+   "attendre": 70
+  },
+  {
+   "regard": [
+    146,
+    12
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "s05_salon_1"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 174.00 -60.00 202.40 318 12"
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "regard": [
+    318,
+    12
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "s05_salon_2"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 221.60 -60.00 206.40 128 12"
+  },
+  {
+   "attendre": 70
+  },
+  {
+   "regard": [
+    128,
+    12
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "s06_chambre_1"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 213.90 -60.00 207.20 208 14"
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "regard": [
+    208,
+    14
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "s06_chambre_2"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 257.60 -60.00 205.40 150 14"
+  },
+  {
+   "attendre": 70
+  },
+  {
+   "regard": [
+    150,
+    14
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "s07_bain_1"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 253.60 -60.00 205.40 222 14"
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "regard": [
+    222,
+    14
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "s07_bain_2"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 301.40 -60.00 204.90 128 6"
+  },
+  {
+   "attendre": 70
+  },
+  {
+   "regard": [
+    128,
+    6
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "s08_depot_1"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 302.80 -60.00 209.30 142 10"
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "regard": [
+    142,
+    10
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "s08_depot_2"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 336.90 -60.00 204.70 176 6"
+  },
+  {
+   "attendre": 70
+  },
+  {
+   "regard": [
+    176,
+    6
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "s09_labo_1"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 342.20 -60.00 204.60 158 7"
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "regard": [
+    158,
+    7
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "s09_labo_2"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 381.40 -60.00 208.20 150 10"
+  },
+  {
+   "attendre": 70
+  },
+  {
+   "regard": [
+    150,
+    10
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "s10_atelier_1"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 373.60 -60.00 203.60 290 10"
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "regard": [
+    290,
+    10
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "s10_atelier_2"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 421.40 -60.00 204.90 122 10"
+  },
+  {
+   "attendre": 70
+  },
+  {
+   "regard": [
+    122,
+    10
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "s11_infirmerie_1"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 413.60 -60.00 204.40 250 12"
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "regard": [
+    250,
+    12
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "s11_infirmerie_2"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 417.60 -60.00 208.20 176 6"
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "regard": [
+    176,
+    6
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "s11_infirmerie_3"
+  },
+  {
+   "console": "gamemode creative @j"
+  },
+  {
+   "cacher_hud": false
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 300.5 -60 334.5 180 38"
+  },
+  {
+   "attendre": 90
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with heraliz_decors:etagere_militaire"
+  },
+  {
+   "case": 0
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "regard": [
+    180,
+    38
+   ]
+  },
+  {
+   "appui": "key.use",
+   "ticks": 3
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "regard": [
+    180,
+    18
+   ]
+  },
+  {
+   "attendre": 8
+  },
+  {
+   "capture": "z1_pose_etagere_militaire"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 306.5 -60 334.5 180 38"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with heraliz_decors:lit_double"
+  },
+  {
+   "case": 0
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "regard": [
+    180,
+    38
+   ]
+  },
+  {
+   "appui": "key.use",
+   "ticks": 3
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "regard": [
+    180,
+    18
+   ]
+  },
+  {
+   "attendre": 8
+  },
+  {
+   "capture": "z2_pose_lit_double"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 312.5 -60 334.5 180 38"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with heraliz_decors:baie_serveurs"
+  },
+  {
+   "case": 0
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "regard": [
+    180,
+    38
+   ]
+  },
+  {
+   "appui": "key.use",
+   "ticks": 3
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "regard": [
+    180,
+    18
+   ]
+  },
+  {
+   "attendre": 8
+  },
+  {
+   "capture": "z3_pose_baie_serveurs"
+  },
+  {
+   "console": "execute in minecraft:overworld run fill 297 -59 330 303 -59 334 air replace heraliz_decors:etagere_militaire"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 300.5 -60 335.5 180 18"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "capture": "z4_casse_etagere_haut_seul"
+  }
+ ]
+}
