@@ -48,6 +48,7 @@ class Meuble:
         self.solides = []                                            # collisions d'un grand objet : boîtes dans le repère où elles sont posées
         self.niveau = 0                                              # 0 : de près ; 1 : de loin (44 blocs) ; 2 : d'horizon (96 blocs)
         self.dedans = 0                                              # niveau jusqu'auquel on dessine l'intérieur (faces « libre »)
+        self.descend = 0.0                                           # objet posé sur l'eau : points dont il descend sous sa case, une fois fini
 
     # ------------------------------------------------------------------ repères
     @contextmanager
@@ -72,10 +73,11 @@ class Meuble:
         return (a @ self.m.T)[:, :3]
 
     # ------------------------------------------------------------------ formes
-    def q(self, pts, tex, teinte=None, lum=False, double=False, uv=None, libre=False, tourne=0):
-        """Quadrilatère (bas gauche, bas droite, haut droite, haut gauche, vu de devant) ; double : les deux côtés."""
+    def q(self, pts, tex, teinte=None, lum=False, double=False, uv=None, libre=False, tourne=0, garde=False):
+        """Quadrilatère (bas gauche, bas droite, haut droite, haut gauche, vu de devant) ; double : les deux côtés ; garde : pièce qui porte les autres
+        (pied, mât, bras), gardée de loin même mince : sans elle, le reste paraît flotter."""
         self.n += 1
-        if self.niveau and (libre and self.niveau > self.dedans or _aire(pts) < (6.0, 26.0)[self.niveau - 1]):
+        if self.niveau and (libre and self.niveau > self.dedans or not garde and _aire(pts) < (6.0, 26.0)[self.niveau - 1]):
             return                                                   # intérieur, ou trop petit pour être vu à cette distance
         if uv is None:
             uv = tex.uv_face(pts, self.n)
@@ -85,9 +87,9 @@ class Meuble:
         if double:
             self.faces.append(Face(P[[1, 0, 3, 2]], np.asarray(uv)[[1, 0, 3, 2]], tex, teinte, lum, libre))
 
-    def b(self, x0, y0, z0, x1, y1, z1, mat, sauf="", teinte=None, lum=False, libre=False, **f):
+    def b(self, x0, y0, z0, x1, y1, z1, mat, sauf="", teinte=None, lum=False, libre=False, garde=False, **f):
         """Boîte. sauf : lettres des faces à ne pas dessiner (d g h b f a) ; f, a, d, g, h, b = image propre à une face (sans teinte), ou (image, teinte)."""
-        if self.niveau and sorted((x1 - x0, y1 - y0, z1 - z0))[1] < (3.0, 7.0)[self.niveau - 1]:
+        if self.niveau and not garde and sorted((x1 - x0, y1 - y0, z1 - z0))[1] < (3.0, 7.0)[self.niveau - 1]:
             return
         c = {"droite": [(x1, y0, z1), (x1, y0, z0), (x1, y1, z0), (x1, y1, z1)], "gauche": [(x0, y0, z0), (x0, y0, z1), (x0, y1, z1), (x0, y1, z0)],
              "haut": [(x0, y1, z1), (x1, y1, z1), (x1, y1, z0), (x0, y1, z0)], "bas": [(x0, y0, z0), (x1, y0, z0), (x1, y0, z1), (x0, y0, z1)],
@@ -99,7 +101,7 @@ class Meuble:
             if isinstance(m, tuple):
                 m, te = m
             if m is not None:
-                self.q(c[nom], m, te, lum, libre=libre)
+                self.q(c[nom], m, te, lum, libre=libre, garde=garde and nom not in ("haut", "bas"))
 
     def anneau(self, bas, haut, mat, teinte=None, lum=False, tours=1.0, v0=0.0, v1=1.0, dedans=False, libre=False):
         """Bande entre deux contours fermés de même nombre de points (vus de dessus, sens inverse des aiguilles)."""
@@ -147,12 +149,12 @@ class Meuble:
         if dessous:
             self.disque(c(y0, r), mat if dessous is True else dessous, teinte, lum, dessous=True, libre=libre)
 
-    def tube(self, pts, r, mat, n=4, teinte=None, bouts=False, lum=False, phase=0.5, libre=False):
+    def tube(self, pts, r, mat, n=4, teinte=None, bouts=False, lum=False, phase=0.5, libre=False, garde=False):
         """Tube le long d'une ligne brisée (n côtés, coudes ajustés) ; r : un rayon, ou un par point (branche, racine, pointe)."""
         R = list(r) if isinstance(r, (list, tuple)) else [r] * len(pts)
         r = max(R)
         if self.niveau:
-            if r < (0.6, 1.5)[self.niveau - 1]:
+            if not garde and r < (0.6, 1.5)[self.niveau - 1]:
                 return
             n, bouts = 3, bouts and self.niveau == 1
         P = [np.asarray(p, float) for p in pts]
@@ -187,7 +189,7 @@ class Meuble:
             for j in range(n):
                 jj = (j + 1) % n
                 p = [anneaux[i][j], anneaux[i][jj], anneaux[i + 1][jj], anneaux[i + 1][j]]
-                self.q(p, mat, teinte, lum, uv=mat.uv_tube(j / n, (j + 1) / n, l, l + dl), libre=libre)
+                self.q(p, mat, teinte, lum, uv=mat.uv_tube(j / n, (j + 1) / n, l, l + dl), libre=libre, garde=garde)
             l += dl
         if bouts:
             for c in (anneaux[0][::-1], anneaux[-1]):
@@ -413,10 +415,15 @@ class Meuble:
                     out.append("%s : faces superposées sur %.2f px2 vers %s" % (self.nom, s, np.round(g.p.mean(0), 1)))
         return out
 
+    def enfoncer(self):
+        """Descend l'objet dans l'eau (à faire après finir(), qui le voit posé à plat)."""
+        for f in self.faces:
+            f.p = f.p - np.array([0, self.descend, 0])
+
     def hors_boite(self, marge=0.6):
         a = np.concatenate([f.p for f in self.faces])
         lo, hi = a.min(0), a.max(0)
-        b0, b1 = np.array([0, 0, 16 - 16 * self.p]), np.array([16 * self.l, 16 * self.h, 16])
+        b0, b1 = np.array([0, -self.descend, 16 - 16 * self.p]), np.array([16 * self.l, 16 * self.h, 16])
         if (lo < b0 - marge).any() or (hi > b1 + marge).any():
             return ["%s : dépasse de son encombrement (%s à %s)" % (self.nom, np.round(lo, 1), np.round(hi, 1))]
         return []

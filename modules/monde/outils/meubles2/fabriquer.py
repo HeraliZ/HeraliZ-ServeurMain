@@ -91,7 +91,9 @@ def _construire(lot):
             f(g)
             g.ajuster(objets)
             brut = len(g.faces)
-            defauts += g.finir(**g.finition) + g.hors_boite()
+            defauts += g.finir(**g.finition)
+            g.enfoncer()
+            defauts += g.hors_boite()
             blocs = g.morceler(objets)
             for m in blocs:
                 m.morceaux, d = m.repartir()
@@ -105,6 +107,7 @@ def _construire(lot):
                 f(v)
                 v.ajuster(objets)
                 v.finir(**v.finition)
+                v.enfoncer()
                 for b in v.morceler(objets, cp):
                     b.morceaux, d = b.repartir()
                     defauts += d

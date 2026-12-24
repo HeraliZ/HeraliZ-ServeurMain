@@ -214,6 +214,9 @@
   {
    "mesurer": "anciens_3",
    "secondes": 8
+  },
+  {
+   "fin": true
   }
  ]
 }

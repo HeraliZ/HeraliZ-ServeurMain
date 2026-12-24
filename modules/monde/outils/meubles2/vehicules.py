@@ -80,8 +80,9 @@ BANDE = panneau("bande", 12, 6, 4, _bande)
 FLANC_KAKI = panneau("flanc_kaki", 17, 17, 4, _flanc((0.262, 0.270, 0.180)))
 
 
-def roue(m, cx, cy, cz, r, l, s, flanc, n=12, braque=0.0, teinte=None, bande=BANDE, dedans=NOIR, plan=0.12):
-    """Roue d'axe x : s = 1 si son côté extérieur regarde vers +x. Le bas du pneu s'écrase sur le sol (y = plan) quand cy < r."""
+def roue(m, cx, cy, cz, r, l, s, flanc, n=12, braque=0.0, teinte=None, bande=BANDE, dedans=NOIR, plan=0.12, face=False):
+    """Roue d'axe x : s = 1 si son côté extérieur regarde vers +x. Le bas du pneu s'écrase sur le sol (y = plan) quand cy < r. face : la bande de roulement se
+    voit aussi à l'horizon (tracteur : rien ne la cache)."""
     couche = plan < 0                                                # véhicule sur le flanc : on voit le dessous, donc la bande de roulement
     if m.niveau:
         n = 6 if m.niveau == 1 or not couche else 4
@@ -102,6 +103,9 @@ def roue(m, cx, cy, cz, r, l, s, flanc, n=12, braque=0.0, teinte=None, bande=BAN
             if s > 0:
                 q, uv = [q[1], q[0], q[3], q[2]], [uv[1], uv[0], uv[3], uv[2]]
             m.q(q, bande, teinte, uv=uv)
+        if m.niveau == 2 and face:
+            for k in (1, -1):
+                m.q([(-k * l / 2, plan, k * r * 0.80), (k * l / 2, plan, k * r * 0.80), (k * l / 2, cy + r * 0.80, k * r * 0.80), (-k * l / 2, cy + r * 0.80, k * r * 0.80)], bande, teinte, garde=True)
         uvd = lambda p: flanc.abs(0.5 + p[1] / 2 / r * 0.985, 0.5 - (p[0] - cy) / 2 / r * 0.985)
         for x, sens, img in ((x1, s, flanc), (x0, -s, dedans)):
             if m.niveau and (img is dedans or m.niveau == 2 and couche):
@@ -878,8 +882,9 @@ def _remorque(m):
         cote = lambda z: u0 + (u1 - u0) * (z - z0) / (z1 - z0)
         def p(pts, img, v, teinte=None, libre=False):
             m.q(pts, img, teinte, uv=[img.abs(cote(q[2]), 1 - v(q)) for q in pts], libre=libre)
+        demi = (lambda q: q[0] / 42) if u0 == 0 else (lambda q: 1 - q[0] / 42)       # toit : image retournée à la jointure, sans quoi la mousse fait un motif en miroir
         p([(42, Y0, z0), (42, Y0, z1), (42, Y1, z1), (42, Y1, z0)], COTE_SEMI, lambda q: (q[1] - Y0) / (Y1 - Y0))
-        p([(0, Y1, z0), (42, Y1, z0), (42, Y1, z1), (0, Y1, z1)], TOIT_SEMI, lambda q: q[0] / 42)
+        p([(0, Y1, z0), (42, Y1, z0), (42, Y1, z1), (0, Y1, z1)], TOIT_SEMI, demi)
         p([(0, Y0, z1), (42, Y0, z1), (42, Y0, z0), (0, Y0, z0)], DESSOUS, lambda q: q[0] / 42)
         # dedans : l'ancien flanc droit sert de sol, le plancher et le toit sont devenus des murs
         e = 1.2

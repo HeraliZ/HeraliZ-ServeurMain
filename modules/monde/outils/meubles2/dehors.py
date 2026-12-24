@@ -225,25 +225,47 @@ def _bout_tronc(h, w, L, H, g):
 
 
 def _racines(h, w, L, H, g):
-    """Galette de racines vue de face : terre, racines qui rayonnent, bord déchiqueté (image découpée)."""
-    D = Dessin(h, w, L, H, P.rampe(np.clip(P.bruit(h, w, w / 7, g, 5) * 1.2 - 0.1, 0, 1), [(0, (0.075, 0.055, 0.040)), (0.5, (0.165, 0.120, 0.085)), (1, (0.29, 0.215, 0.150))]))
+    """Galette de racines vue de face : motte de terre bombée, cailloux pris dedans, grosses racines tordues qui courent dessus, radicelles qui pendent (image découpée)."""
     r = np.random.default_rng(g)
+    D = Dessin(h, w, L, H, P.rampe(np.clip(P.bruit(h, w, w / 6, g, 5) * 1.3 - 0.15, 0, 1), [(0, (0.090, 0.066, 0.048)), (0.5, (0.190, 0.140, 0.098)), (1, (0.330, 0.250, 0.175))]))
     cx, cy = L / 2, H / 2
-    a = np.arctan2(D.y - cy, D.x - cx)
-    tout = np.hypot(D.x - cx, D.y - cy) - (L * 0.345 * (1 + 0.12 * np.sin(a * 5 + 1) + 0.08 * np.sin(a * 11)) + (P.bruit(h, w, D.k * 2.2, g + 1, 4) - 0.5) * 3.0)
-    for i in range(24):
-        t = 2 * math.pi * i / 24 + r.normal() * 0.12
-        x0, y0, l, e = cx + 1.5 * math.cos(t), cy + 1.5 * math.sin(t), L * (0.33 + 0.16 * r.random()), 1.0 - 0.45 * r.random()
-        for s in range(5):
-            t2 = t + r.normal() * 0.22
-            x1, y1 = x0 + l / 5 * math.cos(t2), y0 + l / 5 * math.sin(t2)
-            q = D.seg(x0, y0, x1, y1) - e * (1 - s * 0.16)
-            D.a = P.meler(D.a, np.asarray((0.270, 0.205, 0.140)) * (0.8 + 0.35 * r.random()), D.couv(q))
-            D.bosse(q, 0.35, 0.3)
+    a, q0 = np.arctan2(D.y - cy, D.x - cx), np.hypot(D.x - cx, D.y - cy)
+    tout = q0 - L * 0.405 * (1 + 0.075 * np.sin(a * 3 + 0.9) + 0.055 * np.sin(a * 7 + 2.0) + 0.035 * np.sin(a * 13)) - (P.bruit(h, w, D.k * 2.6, g + 1, 4) - 0.5) * 3.6
+    D.z += 2.0 * np.sqrt(np.clip(1 - (q0 / (L * 0.47)) ** 2, 0, 1)) + (P.bruit(h, w, D.k * 1.5, g + 5, 4) - 0.5) * 1.5
+    for _ in range(11):                                               # cailloux
+        t, e = 2 * math.pi * r.random(), L * 0.36 * math.sqrt(r.random())
+        x, y, c = cx + e * math.cos(t), cy + e * math.sin(t), 0.35 + 0.55 * r.random()
+        d = np.hypot((D.x - x) * (0.8 + 0.4 * r.random()), D.y - y) - c
+        D.peindre(d, np.asarray((0.40, 0.375, 0.33)) * (0.75 + 0.4 * r.random()), 0.9)
+        D.bosse(d, 0.7, 0.35)
+
+    def racine(x, y, t, l, e, tours):
+        nonlocal tout
+        c, n = np.asarray((0.300, 0.228, 0.158)) * (0.82 + 0.34 * r.random()), 9
+        for s in range(n):
+            t += r.normal() * 0.17 + tours / n
+            x1, y1 = x + l / n * math.cos(t), y + l / n * math.sin(t)
+            q = D.seg(x, y, x1, y1) - e * (1 - 0.72 * s / n)
+            D.a = P.meler(D.a, c * (0.92 + 0.16 * r.random()), D.couv(q))
+            D.a = P.meler(D.a, c * 0.45, np.clip(1 - np.abs(q - 0.35) / 0.35, 0, 1) * (q > 0) * 0.7)      # ombre au ras de la racine
+            D.bosse(q, 0.7, 0.4)
             tout = np.minimum(tout, q)
-            x0, y0 = x1, y1
-    D.eclairer(0.6, 0.8)
-    D.trou(-tout)
+            if s in (3, 5) and e > 0.8 and l > 8:                     # fourche
+                racine(x1, y1, t + (0.7 if r.random() < 0.5 else -0.7), l * 0.38, e * 0.5, r.normal() * 0.4)
+            x, y = x1, y1
+    for i, (t, l, e) in enumerate(((0.2, 0.44, 1.45), (0.85, 0.36, 0.95), (1.35, 0.47, 1.25), (2.05, 0.34, 0.8), (2.55, 0.45, 1.5), (3.2, 0.36, 1.0), (3.85, 0.42, 1.2), (4.5, 0.33, 0.85), (5.05, 0.40, 1.3), (5.75, 0.35, 0.9))):
+        racine(cx + 1.6 * math.cos(t), cy + 1.6 * math.sin(t), t, L * l, e, (0.9 if i % 2 else -0.7) * (0.5 + r.random()))
+    for _ in range(26):                                               # radicelles qui pendent
+        t, e = 2 * math.pi * r.random(), L * (0.25 + 0.17 * r.random())
+        x, y, k = cx + e * math.cos(t), cy + e * math.sin(t), r.normal() * 0.8
+        for s in range(4):
+            x1, y1 = x + k * 0.35 + r.normal() * 0.25, y - 0.5 - 0.45 * r.random()
+            q = D.seg(x, y, x1, y1) - 0.17
+            D.a = P.meler(D.a, (0.36, 0.28, 0.20), D.couv(q) * 0.9)
+            tout = np.minimum(tout, q)
+            x, y = x1, y1
+    D.eclairer(0.62, 0.8)
+    D.trou(tout * -1)
     return D.rendu()
 
 
@@ -402,7 +424,7 @@ def _pied_barriere(m):
 def _bras_barriere(m, angle):
     """Bras (vers la droite, depuis le moyeu), contrepoids de l'autre côté, disque rouge au milieu."""
     with m.t(8, 11.6, 0, rz=angle):
-        m.b(-4.2, -1.5, 11.9, 67, 1.5, 13.3, BRAS, d=TOLE, g=None)
+        m.b(-4.2, -1.5, 11.9, 67, 1.5, 13.3, BRAS, d=TOLE, g=None, garde=True)
         m.b(-7.4, -2.4, 11.2, -2.9, 2.4, 14.0, TOLE_USEE, teinte=FER)
         c = [(30, -4), (38, -4), (38, 4), (30, 4)]
         m.q([(x, y, 13.42) for x, y in c], DISQUE)
@@ -415,7 +437,7 @@ def barriere_levante_baissee(m):
     _pied_barriere(m)
     _bras_barriere(m, -0.8)
     m.b(66.4, 0, 9.6, 72.8, 0.6, 15.6, GALVA, sauf="b", teinte=(0.72, 0.72, 0.70))
-    m.b(68.8, 0.6, 11.8, 70.4, 9.2, 13.4, GALVA, sauf="bh")
+    m.b(68.8, 0.6, 11.8, 70.4, 9.2 if not m.niveau else 10.4, 13.4, GALVA, sauf="bh", garde=True)
     for z in (11.1, 13.4):
         m.b(68.8, 7.8, z, 70.4, 12.2, z + 0.7, GALVA)
     m.solide(13, 9.4, 11.6, 75, 13.2, 13.6)
@@ -466,9 +488,9 @@ def _souche_forme(m, x0, x1, z0, z1, mitres, u=1.0):
     for i in range(4):
         j = (i + 1) % 4
         a, b = (0, u) if i % 2 == 0 else (0.36, 0.36 + k)
-        m.q([A[i], A[j], B[j], B[i]], SOUCHE, (0.72, 0.72, 0.72), uv=carre(SOUCHE, a, b, 0.10, 0.14))
+        m.q([A[i], A[j], B[j], B[i]], SOUCHE, (0.72, 0.72, 0.72), uv=carre(SOUCHE, a, b, 0.10, 0.14), garde=True)
         m.q([B[i], B[j], C[j], C[i]], SOUCHE, uv=carre(SOUCHE, a, b, 0.02, 0.12))
-        m.q([C[i], C[j], D[j], D[i]], DALLE, (0.92, 0.92, 0.92), uv=carre(DALLE, 0, n if i % 2 == 0 else 0.3, 0.88, 1))    # dalle en pente tout autour
+        m.q([C[i], C[j], D[j], D[i]], DALLE, (0.92, 0.92, 0.92), uv=carre(DALLE, 0, n if i % 2 == 0 else 0.3, 0.88, 1), garde=True)    # dalle en pente tout autour
     m.q(D, DALLE, uv=carre(DALLE, 0, n, 0, 1))
     for i, (x, hh) in enumerate(mitres):
         with m.t(x, 46.7, (z0 + z1) / 2, rz=(0.0, -1.5, 2.5)[i % 3], ry=i * 25):
@@ -517,7 +539,7 @@ def table_pique_nique(m):
     for x, c in ((8.4, 1), (38.0, -1)):
         for s in (1, -1):
             with m.t(x, 0, s * 11.6, rx=-s * 36.5):
-                m.b(0, 0.4, -1.0, 1.6, 13.4, 1.0, BOIS_PEINT, sauf="bh", teinte=GRIS_BOIS)
+                m.b(0, 0.4, -1.0, 1.6, 13.4 if not m.niveau else 12.6, 1.0, BOIS_PEINT, sauf="bh", teinte=GRIS_BOIS, garde=True)
         x2 = x + (1.6 if c > 0 else -1.3)
         m.b(x2, 5.1, -13.7, x2 + 1.3, 6.5, 13.7, BOIS_PEINT, teinte=GRIS_BOIS)
         m.tube([(x + 0.8 + c * 1.2, 6.0, 0), (x + 0.8 + c * 8.4, 10.9, 0)], 0.8, BOIS_PEINT, 4, teinte=GRIS_BOIS)
@@ -572,10 +594,12 @@ def tronc_couche(m):
     with m.t(4.7, cy, 0, rz=-90):
         m.cyl(0, 0, 0, 10.6, 5.8, 9, TERRE, r2=9.2, dessus=False)
     if m.niveau < 2:
-        for a, l, d in ((25, 1.30, 1.0), (78, 1.06, -1.6), (128, 1.22, 0.6), (172, 0.98, -1.4), (212, 0.95, 1.0), (330, 0.96, -0.6)):
-            c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
-            p = lambda x, k: (x, max(0.5, min(31, cy + s * R * k)), max(-15.6, min(15.6, c * R * k)))
-            m.tube([p(6.4, 0.42), p(3.2 - d * 0.4, 0.78), p(1.6 + d * 0.6, l)], [1.9, 1.2, 0.25], ECORCE, 4, teinte=(1.15, 1.05, 0.95))
+        # grosses racines cassées : épaisses, courbées, inégales, au bout franc
+        for a, l, tour, d, e in ((34, 1.12, 26, 1.6, 2.3), (84, 0.92, -34, -0.8, 1.6), (128, 1.14, -22, 2.4, 2.5), (337, 0.90, -20, 0.6, 1.9)):
+            def p(x, k, w):
+                t = math.radians(a + tour * w)
+                return (max(0.3, x), max(0.8, min(30.6, cy + math.sin(t) * R * k)), max(-15.2, min(15.2, math.cos(t) * R * k)))
+            m.tube([p(6.6, 0.34, 0), p(3.6, 0.62, 0.2), p(3.2 + d, 0.84, 0.6), p(3.8 + d * 1.6, l, 1)], [e, e * 0.88, e * 0.66, e * 0.42], ECORCE, 4, teinte=(1.12, 1.02, 0.92), bouts=True)
     # moignons de branches, une longue branche morte
     for p, r in (([(27, 12, 3.5), (29.5, 17.6, 6.4)], [1.9, 1.5]), ([(46, 11.5, -2.6), (49, 19, -6.0), (55, 25.5, -7.2), (57, 30.5, -10)], [1.7, 1.2, 0.8, 0.2]),
                  ([(63, 6, 6.0), (68, 4.2, 12.0), (78, 1.4, 14.6)], [1.5, 1.0, 0.2]), ([(76, 9.5, -2.8), (78, 14.4, -5.4)], [1.4, 1.1])):
@@ -648,13 +672,12 @@ def _tableau(m, S3):
         oriente(m, q, (0, 0, -1), COQUE, [COQUE.abs(0.56 + 0.30 * (p[0] - g2[0]) / larg, 1 - (0.16 + 0.84 * (p[1] - k[1]) / (h[1] - k[1]))) for p in q])
 
 
-@grand("barque_peche", 3, 2, 7, centre=(1, 0, 3))
-def barque_peche(m):
-    """Barque de pêcheur échouée, un peu penchée : trois bancs, une rame, une bouée, un reste d'eau au fond, l'amarre qui traîne."""
+def _barque(m, penche):
+    """La barque à l'endroit, penchée sur le côté : coque, bancs, rame, bouée, cordage, reste d'eau au fond."""
     m.finition = dict(portee=12.0, dur=0.58)
     S = _stations(m)
     larg = lambda t: max(0.05, t[3] + (t[1] - t[3]) * max(0, (FOND - t[4]) / (t[2] - t[4])) - 1.1)          # demi-largeur du plancher
-    with m.t(rz=-8.5, pivot=(24, 0, 0)):
+    with m.t(rz=penche, pivot=(24, 0, 0)):
         _bordes(m, S, _droite, -1)
         _numeros(m, _droite)
         for A, B in zip(S, S[1:]):                                    # dedans, plat-bord, plancher
@@ -673,7 +696,7 @@ def barque_peche(m):
         m.q([(24 - larg(STATIONS[-1]), FOND, z + 1.4), (24 + larg(STATIONS[-1]), FOND, z + 1.4), (24 + B - 1.4, G, z + 1.4), (24 - B + 1.4, G, z + 1.4)], BOIS_PEINT, (0.40, 0.46, 0.46))
         m.q([(24 - B, G + 0.02, z + 1.4), (24 + B, G + 0.02, z + 1.4), (24 + B, G + 0.02, z), (24 - B, G + 0.02, z)], BOIS_PEINT, BLEU)
         for d, dy in ((27, 0.4), (58, 0), (88, 0)) if m.niveau < 2 else ((58, 0),):
-            w = float(np.interp(d + 2.4, [t[0] for t in STATIONS], [t[1] + (t[3] - t[1]) * 0.42 for t in STATIONS])) - 0.6
+            w = float(np.interp(d + 2.4, [t[0] for t in S], [t[1] + (t[3] - t[1]) * 0.42 for t in S])) - (0.6 if not m.niveau else 1.5)      # de loin, la coque a moins de pans
             m.b(24 - w, 10.2 + dy, Z(d + 5.6), 24 + w, 11.4 + dy, Z(d), BOIS_PEINT, teinte=(0.47, 0.42, 0.33))
         m.q([(24 - 13.0, FOND + 0.3, Z(94.5)), (24 + 13.4, FOND + 0.3, Z(94.5)), (24 + 11.4, FOND + 0.3, Z(107)), (24 - 11.0, FOND + 0.3, Z(107))], NOIR, (1.1, 1.35, 1.0))
         with m.t(16.0, 12.3, Z(24), ry=-9.5, rx=1.5):                 # rame posée sur les bancs
@@ -685,7 +708,9 @@ def barque_peche(m):
         m.cyl(17.0, FOND, Z(43), 4.4, FOND + 1.5, 8, TISSU, r2=3.4, teinte=(0.46, 0.38, 0.25))
         m.cyl(17.4, FOND + 1.5, Z(43.5), 3.3, FOND + 2.7, 8, TISSU, r2=2.2, teinte=(0.50, 0.42, 0.28))
         m.b(23.3, 6.6, Z(2.0), 24.7, 24.0, Z(0.5), BOIS_PEINT, teinte=(0.42, 0.37, 0.29))         # étrave
-    m.tube([(27.0, 20.2, 14.9), (27.8, 13.0, 15.3), (28.8, 5.0, 15.3), (30.2, 1.0, 14.6), (33.4, 0.4, 12.2), (36.8, 0.4, 8.8), (40.0, 0.4, 8.0), (43.6, 0.4, 10.6)], 0.42, TISSU, 3, teinte=(0.72, 0.62, 0.44))
+
+
+def _corps_barque(m):
     m.solide(6.5, 0, Z(108), 41.5, FOND, Z(24))
     m.solide(14, 0, Z(24), 34, 8, Z(8))
     for s in (1, -1):
@@ -695,6 +720,24 @@ def barque_peche(m):
     m.solide(9, 5, Z(109), 41, 15.5, Z(106))
     for d in (27, 58, 88):
         m.solide(11, 9, Z(d + 5.6), 39, 11.4, Z(d))
+
+
+@grand("barque_peche", 3, 2, 7, centre=(1, 0, 3))
+def barque_peche(m):
+    """Barque de pêcheur échouée, un peu penchée : trois bancs, une rame, une bouée, un reste d'eau au fond, l'amarre qui traîne."""
+    _barque(m, -8.5)
+    m.tube([(27.0, 20.2, 14.9), (27.8, 13.0, 15.3), (28.8, 5.0, 15.3), (30.2, 1.0, 14.6), (33.4, 0.4, 12.2), (36.8, 0.4, 8.8), (40.0, 0.4, 8.0), (43.6, 0.4, 10.6)], 0.42, TISSU, 3, teinte=(0.72, 0.62, 0.44))
+    _corps_barque(m)
+
+
+@grand("barque_a_flot", 3, 2, 7, appui="rien")
+def barque_a_flot(m):
+    """La même sur l'eau : posée dans la case juste au-dessus de la surface, sa coque s'enfonce dans l'eau, l'amarre pend à l'avant."""
+    m.descend = 6.0                                                   # quatre points d'eau autour de la coque ; le plancher reste au sec
+    _barque(m, 1.6)
+    m.tube([(25.0, 21.4, 14.4), (26.0, 14.0, 15.6), (26.6, 5.0, 15.4)], 0.42, TISSU, 3, teinte=(0.72, 0.62, 0.44))
+    with m.t(0, -m.descend, 0):
+        _corps_barque(m)
 
 
 @grand("barque_retournee", 3, 1, 7)
@@ -749,7 +792,7 @@ def croix_pharmacie_mat(m):
     """Croix de pharmacie éteinte sur son mât : caisson vert, croix blanche, un éclat dans la glace."""
     g = (0.50, 0.51, 0.50)
     with m.t(rz=1.6, pivot=(24, 0, 8)):
-        m.tube([(24, 0, 8), (24, 30, 8), (24, 62.4, 8)], 1.35, TOLE_USEE, 6, teinte=g)
+        m.tube([(24, 0, 8), (24, 30, 8), (24, 62.4, 8)] if m.niveau < 2 else [(24, 0, 8), (24, 62.4, 8)], 1.35, TOLE_USEE, 6, teinte=g, garde=True)
         _caisson_croix(m, 24, 78, 34, 5.4, 10.6)
         m.b(21.6, 58.6, 6.2, 26.4, 61.4, 9.8, TOLE_USEE, teinte=g)
         m.tube([(26.4, 60, 8.0), (27.4, 50, 8.6), (25.0, 40, 9.0)], 0.32, NOIR, 3)

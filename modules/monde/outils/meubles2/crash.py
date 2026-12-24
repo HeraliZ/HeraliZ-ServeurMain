@@ -158,13 +158,11 @@ def canot_sauvetage(m):
         c = np.mean(q, 0) - (cx, 0, cz)
         v = (c[0] * 0.5, 14, min(-1.0, c[2]))
         vers(m, q, v, CAPOTE, uv=uv)
-        if m.niveau < 2:
-            vers(m, q, tuple(-x for x in v), CAPOTE, (0.52, 0.46, 0.40), uv=uv, libre=True)
+        vers(m, q, tuple(-x for x in v), CAPOTE, (0.52, 0.46, 0.40), uv=uv, libre=not m.niveau)
     q = [A[6], (cx - 17.0, 10.8, cz + 14.6), (cx - 10.0, 22.4, cz + 8.0), (A[4][0], A[4][1] + 0.6, A[4][2])]           # pan rabattu devant, à gauche
     uv = [CAPOTE.abs(a, b) for a, b in ((0.02, 0.9), (0.32, 0.9), (0.32, 0.1), (0.02, 0.1))]
     vers(m, q, (-0.6, 0.6, 1), CAPOTE, uv=uv)
-    if m.niveau < 2:
-        vers(m, q, (0.6, -0.6, -1), CAPOTE, (0.52, 0.46, 0.40), uv=uv, libre=True)
+    vers(m, q, (0.6, -0.6, -1), CAPOTE, (0.52, 0.46, 0.40), uv=uv, libre=not m.niveau)
     for x0, z0, x1, z1, h in ((6, -20, 14, 4, 11), (14, -28, 48, -21, 10), (14, 5, 44, 12, 10), (48, -20, 58, 4, 6)):
         m.solide(x0, 0, z0, x1, h, z1)
     m.solide(12, 0, -24, 50, 1.6, 8)
@@ -209,9 +207,9 @@ def toboggan_evacuation(m):
         vers(m, q, (0, 1, 0.5), GLISSE, uv=uv)
         vers(m, [(x, y - 1.6, z) for x, y, z in q], (0, -1, -0.5), TISSU, (0.42, 0.32, 0.08))
     m.q([(5.0, 0.6, Z(3.6)), (27.0, 0.6, Z(3.6)), (27.0, 2.5, Z(3.6)), (5.0, 2.5, Z(3.6))], TISSU, (0.62, 0.46, 0.08))
-    if m.niveau < 2:                                                  # béquille gonflable, seuil de toile noire en haut
-        for s in (1, -1):
-            m.tube([(16 + s * 9.0, 29.4, Z(60)), (16 + s * 10.0, 13.6, Z(67)), (16 + s * 10.4, 1.0, Z(65))], 1.9, TISSU, 5 if not m.niveau else 3, teinte=(0.64, 0.47, 0.08))
+    for s in (1, -1):                                                 # béquille gonflable, seuil de toile noire en haut
+        m.tube([(16 + s * 9.0, 29.4, Z(60)), (16 + s * 10.0, 13.6, Z(67)), (16 + s * 10.4, 1.0, Z(65))], 1.9, TISSU, 5 if not m.niveau else 3, teinte=(0.64, 0.47, 0.08), garde=True)
+    if m.niveau < 2:
         m.b(3.0, 42.4, Z(80), 29.0, 45.0, Z(77.4), TISSU, teinte=(0.10, 0.10, 0.10))
     d0 = 3.5
     while d0 < 79:                                                    # marches invisibles sous la piste

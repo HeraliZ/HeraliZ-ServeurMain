@@ -137,6 +137,8 @@ def bimoteur_verins(m):
         m.couper(0, 64.0, 112.0, 144.0)
         m.couper(2, Z(32), Z(112), Z(128))
         m.faces = [f for f in m.faces if f.aire() > 14]
+        d, w, y0, y1 = SECTIONS[0]                                    # le bout du nez, trop petit pour ce tri : sans lui, on voit le ciel à travers
+        m.q([(AXE - w, y0, Z(d)), (AXE + w, y0, Z(d)), (AXE + w, y1, Z(d)), (AXE - w, y1, Z(d))], TOLE, BLEU, garde=True)
 
 
 def _prof(w, yb, yt):
@@ -160,7 +162,11 @@ def _fuselage(m):
                 else:
                     vers(m, q, n, FLANC, uv=[FLANC.abs((16 - p[2] - 8) / 164, 1 - (p[1] - 20) / 34) for p in q])
     bout = [(AXE + px, py, Z(SECTIONS[0][0])) for px, py in P6[0][1] + [(-px, py) for px, py in P6[0][1][-2:0:-1]]]
-    m.disque(bout, TOLE, BLEU)                                        # pointe du nez
+    if not m.niveau:
+        m.disque(bout, TOLE, BLEU)                                    # pointe du nez
+    for (da, A), (db, B) in zip(P6, P6[1:]) if m.niveau else ():      # de loin, le ventre d'une seule pièce
+        vers(m, [(AXE - A[1][0], A[1][1], Z(da)), (AXE + A[1][0], A[1][1], Z(da)), (AXE + B[1][0], B[1][1], Z(db)), (AXE - B[1][0], B[1][1], Z(db))], (0, -1, 0), AILE, (0.80, 0.80, 0.80),
+             uv=[AILE.abs(0.06 + (d - 8) / 164 * 0.80, v) for d, v in ((da, 0.34), (da, 0.64), (db, 0.64), (db, 0.34))])
     (d0, A), (d1, B) = P6[3], P6[4]
     pt = lambda s, p, d: (AXE + s * p[0], p[1], Z(d))
     # pare-brise en deux glaces et deux coins, montants

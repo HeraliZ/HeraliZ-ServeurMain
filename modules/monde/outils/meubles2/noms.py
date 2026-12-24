@@ -94,6 +94,7 @@ NOMS = {
     "table_pique_nique": ("Table de pique-nique", "Picnic Table", "Стол для пикника"),
     "tronc_couche": ("Tronc couché", "Fallen Tree Trunk", "Поваленное дерево"),
     "barque_peche": ("Barque de pêcheur", "Fishing Boat", "Рыбацкая лодка"),
+    "barque_a_flot": ("Barque à flot", "Moored Boat", "Лодка на воде"),
     "barque_retournee": ("Barque retournée", "Overturned Boat", "Перевёрнутая лодка"),
     "croix_pharmacie_mat": ("Croix de pharmacie sur mât", "Pharmacy Cross on Pole", "Аптечный крест на столбе"),
     "croix_pharmacie": ("Croix de pharmacie", "Pharmacy Cross", "Аптечный крест"),

@@ -4,8 +4,9 @@
 	# Distance de vue, en tronçons de 16 blocs. 8 = 128 blocs (choix du propriétaire, 24/10 : serveur et joueurs).
 	vue = 8
 	# Vue annoncée au jeu de chaque joueur (connexion, changement de monde, réapparition), jamais plus que celle du monde.
-	# 24/12 : Mohist annonce le « view-distance » du server.properties (6 sur le Ptero), plus court que la vue ci-dessus : la
-	# brume se ferme à 96 blocs et les tronçons 7 et 8 sont envoyés pour rien. 8 = la vue choisie. 0 = comme avant.
+	# 24/12 : Mohist annonçait le « view-distance » du server.properties (6 sur le Ptero), plus court que la vue ci-dessus : la
+	# brume se fermait à 96 blocs pour tout le monde. 0 = comme avant (choix du propriétaire attendu). 8 : les profils Équilibré
+	# et Qualité voient à 128 blocs (-11 % d'images), Performance reste à 96 : tous les joueurs ne voient plus à la même distance.
 	vue_joueurs = 0
 	# Distance de simulation, en tronçons. 0 : celle du server.properties (4 sur le Ptero, relu le 02/11).
 	simulation = 0

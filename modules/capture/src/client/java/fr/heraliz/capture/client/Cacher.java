@@ -31,7 +31,7 @@ import net.minecraftforge.eventbus.api.IEventBus;
  * noyau ; « pentes » : le terrain lointain retrouve ses vraies marches ; « feuilles » : feuilles en blocs ; « couches » : sols en pente douce ;
  * « blocs » : tout le reste (hors eau) ; « zones » : effets des zones froides, irradiées ou gazées chez le joueur (brouillard, voile, particules),
  * jusqu'au prochain envoi du serveur ; « ordre » : ciel dessiné avant le terrain et routes lisses après, comme avant le 24/12 (même image, plus de points
- * peints pour rien).
+ * peints pour rien) ; « interface » : la vignette toujours dessinée et la page vide d'ApricityUI ouverte, comme avant le 24/12 (même image là aussi).
  */
 final class Cacher {
     private Cacher() {}
@@ -58,13 +58,33 @@ final class Cacher {
         mc.levelRenderer.allChanged();
     }
 
-    /** Ceux qui changent tout de suite, sans refaire de morceau de carte ({@link Comparer}). */
+    /** Ceux qui changent tout de suite, sans refaire de morceau de carte (étape « basculer » et {@link Comparer}). */
     static void bascules(List<String> noms) {
         ordre("fr.heralisz.utils.ambiance.Ciel", "apresTerrain", !noms.contains("ordre"));
         ordre("fr.heralisz.utils.routes.RoutesRendu", "avantTerrain", !noms.contains("ordre"));
+        ordre("fr.heraliz.interfaces.client.VignetteUtile", "active", !noms.contains("interface"));
+        pageVide(noms.contains("interface"));
     }
 
-    /** Interrupteur d'un dessin du module monde. */
+    private static boolean pageOuverte;
+
+    /** La page vide qu'ApricityUI gardait ouverte : rouverte pour mesurer, le module monde ne la retire plus. */
+    private static void pageVide(boolean ouvrir) {
+        if (ouvrir == pageOuverte) return;
+        pageOuverte = ouvrir;
+        try {
+            Class<?> page = Class.forName("com.sighs.apricityui.init.Document");
+            Field garde = Class.forName("fr.heraliz.vehicules.client.PageVide").getDeclaredField("enPanne");
+            garde.setAccessible(true);
+            garde.setBoolean(null, ouvrir);
+            if (ouvrir) page.getMethod("create", String.class).invoke(null, "devtools/toast.html");
+            else page.getMethod("remove", String.class).invoke(null, "devtools/toast.html");
+        } catch (ReflectiveOperationException | LinkageError ex) {
+            throw new IllegalStateException("page d'ApricityUI", ex);
+        }
+    }
+
+    /** Interrupteur d'un dessin de nos mods. */
     private static void ordre(String classe, String champ, boolean valeur) {
         try {
             Field f = Class.forName(classe).getDeclaredField(champ);

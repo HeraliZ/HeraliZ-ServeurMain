@@ -602,9 +602,9 @@ def charrette_foin(m):
                 for y in (3.2, 7.4):
                     if s > 0 and y > 5:                               # une lisse cassée pend
                         with m.t(s * 1.62, y + 0.8, -23.6, rx=5.5):
-                            m.b(-0.36, -0.8, 0, 0.36, 0.8, 34.0, BOIS_PEINT, teinte=BOIS_C)
+                            m.b(-0.36, -0.8, 0, 0.36, 0.8, 34.0, BOIS_PEINT, teinte=BOIS_C, garde=m.niveau == 1, sauf="" if not m.niveau else "fa")
                         continue
-                    m.b(s * 1.25 - 0.4, y, -24.6, s * 1.25 + 0.4, y + 1.7, 24.6, BOIS_PEINT, teinte=BOIS_C)
+                    m.b(s * 1.25 - 0.4, y, -24.6, s * 1.25 + 0.4, y + 1.7, 24.6, BOIS_PEINT, teinte=BOIS_C, garde=m.niveau == 1, sauf="" if not m.niveau else "fa")
         m.b(11.6, 4.8, 23.6, 36.4, 9.6, 24.8, BOIS_PEINT, teinte=(0.46, 0.38, 0.275))
         _tas_foin(m)
     touffe(m, 12.0, Z(33), 12, 9, 25)
@@ -651,8 +651,8 @@ def tracteur_rouille(m):
     m.finition = dict(portee=11.0, dur=0.58)
     ar, av, cx = 58.0, 14.0, 24.0
     for s in (1, -1):
-        roue(m, cx + s * 17.2, 13.8 - (0.9 if s < 0 else 0.2), Z(ar), 14.0, 7.4, s, FLANC_TRACTEUR, n=14)
-        roue(m, cx + s * 12.6, 6.6 - (1.6 if s > 0 else 0.2), Z(av), 6.8, 4.0, s, FLANC_TRACTEUR, n=10, braque=-14)
+        roue(m, cx + s * 17.2, 13.8 - (0.9 if s < 0 else 0.2), Z(ar), 14.0, 7.4, s, FLANC_TRACTEUR, n=14, face=True)
+        roue(m, cx + s * 12.6, 6.6 - (1.6 if s > 0 else 0.2), Z(av), 6.8, 4.0, s, FLANC_TRACTEUR, n=10, braque=-14, face=True)
     r, f = ROUGE_T, FER_T
     t = tuple(v * 1.45 for v in r)
     with m.t(rz=-0.9, pivot=(24, 8, Z(36))):

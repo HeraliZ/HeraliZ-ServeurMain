@@ -333,7 +333,7 @@ def _chasseur(m):
             q = [(xa, ya, 0), (xa * 0.94, ya * 0.92, l), (xb * 0.94, yb * 0.92, l), (xb, yb, 0)]
             uv = [VERRIERE.abs(u, 1 - v) for u, v in ((1, i / n), (0, i / n), (0, (i + 1) / n), (1, (i + 1) / n))]
             m.q(q, VERRIERE, uv=uv)
-            m.q([(x * 0.93, y - 0.45, z) for x, y, z in (q[1], q[0], q[3], q[2])], VERRIERE, (0.62, 0.64, 0.62), uv=[uv[1], uv[0], uv[3], uv[2]], libre=True)
+            m.q([(x * 0.93, y - 0.45, z) for x, y, z in (q[1], q[0], q[3], q[2])], VERRIERE, (0.62, 0.64, 0.62), uv=[uv[1], uv[0], uv[3], uv[2]], libre=not m.niveau)
         m.q([(6.4, 0, 0), (-6.4, 0, 0), (-5.4, 4.6, 0), (5.4, 4.6, 0)], TOLE, (0.31, 0.34, 0.345))
         m.q([(5.4, 4.6, 0), (-5.4, 4.6, 0), (-2.3, 7.4, 0), (2.3, 7.4, 0)], TOLE, (0.31, 0.34, 0.345))
     # entrées d'air de chaque côté
@@ -678,12 +678,21 @@ def _cabine(m, pose=False):
                     seg(a, a + 1, k, s, FLANC_HELICO, flanc, h=h)
                 else:
                     seg(a, a + 1, k, s, TOLE_VERTE, plat, h=h)
+    for a in range(len(HELI) - 1) if m.niveau else ():                # de loin, le ventre d'une seule pièce
+        (da, *A), (db, *B) = HELI[a], HELI[a + 1]
+        A, B = _boite_ronde(*A)[1], _boite_ronde(*B)[1]
+        q = [(-A[0], A[1], Z(da)), (A[0], A[1], Z(da)), (B[0], B[1], Z(db)), (-B[0], B[1], Z(db))]
+        k = _sens(q, (0, -1, 0))
+        m.q([q[i] for i in k], TOLE_VERTE, (0.8, 0.8, 0.8), uv=[plat(q[i][0], 0, 16 - q[i][2]) for i in k])
     if m.niveau:                                                     # de loin : la cabine vide est un fond sombre
         for s in (1, -1):
             q = [(s * 14.5, 5, Z(44)), (s * 14.5, 5, Z(76)), (s * 14.5, 34, Z(76)), (s * 14.5, 34, Z(44))]
             m.q([q[i] for i in _sens(q, (s, 0, 0))], TISSU, (0.15, 0.13, 0.10))
     N0 = _boite_ronde(*HELI[0][1:])                                    # bout du nez
-    m.disque([(x, y, Z(6)) for x, y in N0 + [(-x, y) for x, y in N0[-2:0:-1]]], TOLE_VERTE)
+    if m.niveau < 2:
+        m.disque([(x, y, Z(6)) for x, y in N0 + [(-x, y) for x, y in N0[-2:0:-1]]], TOLE_VERTE)
+    else:
+        m.q([(-N0[2][0], N0[0][1], Z(6)), (N0[2][0], N0[0][1], Z(6)), (N0[4][0], N0[4][1], Z(6)), (-N0[4][0], N0[4][1], Z(6))], TOLE_VERTE, garde=True)
     # bulle : deux glaces de face, deux coins
     (d0, *A), (d1, *B) = HELI[2], HELI[3]
     A, B = _boite_ronde(*A), _boite_ronde(*B)
@@ -957,6 +966,12 @@ def _fuselage_leger(m):
                 if a in (2, 3, 4) and k == 2:                        # parois vues de dedans
                     j = (1, 0, 3, 2) if s > 0 else (0, 1, 2, 3)
                     m.q([(q[t][0] * 0.96, q[t][1], q[t][2]) for t in j], FLANC_LEGER, (0.55, 0.54, 0.50), uv=[uv[t] for t in j], libre=True)
+    for a in range(len(LEGER) - 1) if m.niveau else ():               # de loin, le ventre d'une seule pièce
+        (da, *A), (db, *B) = LEGER[a], LEGER[a + 1]
+        A, B = prof(*A)[1], prof(*B)[1]
+        q = [(-A[0], A[1], Z(da)), (A[0], A[1], Z(da)), (B[0], B[1], Z(db)), (-B[0], B[1], Z(db))]
+        k = _sens(q, (0, -1, 0))
+        m.q([q[i] for i in k], AILE_LEGERE, (0.8, 0.8, 0.8), uv=[dos(q[i][0], 16 - q[i][2]) for i in k])
     (d0, *A), (d1, *B) = LEGER[2], LEGER[3]
     A, B = prof(*A), prof(*B)
     # avant du capot, prise d'air, cône et hélice tordue

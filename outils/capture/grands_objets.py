@@ -32,7 +32,7 @@ RANGEES = [(60, ["t4_camion_militaire_abime", "t1_caravane_abandonnee", "t2_barq
                   "helicoptere_ecrase", "helicoptere_pose", "avion_leger_epave", "avion_chasse_abime", "bimoteur_verins", "voile_parachute"]),
            (340, ["totem_station", "panneau_publicitaire", "kiosque_journaux", "mat_stade", "but_football", "but_football_couche", "cheminee_brique", "cheminee_brique_petite",
                   "table_pique_nique", "tronc_couche", "barriere_levante_baissee", "barriere_levante_levee", "cible_tir", "croix_pharmacie_mat", "escabeau_piste", "panneau_affichage"]),
-           (450, ["canot_sauvetage", "toboggan_evacuation", "voilier_echoue"])]
+           (450, ["canot_sauvetage", "toboggan_evacuation", "voilier_echoue", "barque_a_flot"])]
 LOIN = [("autocar_accidente", (24, 42, 47, 70, 94, 99, 125)), ("avion_chasse_abime", (42, 47, 94, 99)), ("voile_parachute", (42, 47, 94, 99)), ("totem_station", (42, 47, 94, 99)),
         ("but_football", (42, 47, 94, 99))]
 
@@ -141,6 +141,8 @@ def main():
     d = Decor()
     for z, noms in RANGEES:                                           # une dalle de béton sous chaque rangée
         d.remplir((34, SOL - 1, z - 18), (P[noms[-1]][0] + 12, SOL - 1, z + 6), "gray_concrete")
+    x, z = P["barque_a_flot"]
+    d.remplir((x - 3, SOL - 1, z - 9), (x + 5, SOL - 1, z + 3), "water")
     for nom, (x, z) in P.items():
         poser(d, nom, x, z)
     zip_ = ICI / "parcelles/grands_objets.zip"

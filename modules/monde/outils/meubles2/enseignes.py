@@ -266,7 +266,7 @@ def totem_station(m):
     m.finition = dict(portee=12.0, regard=40.0)
     c = (0.44, 0.44, 0.43)
     for x in (17.0, 79.0):
-        m.b(x - 2.2, 4.2, 5.8, x + 2.2, 128, 10.2, TOLE_USEE, sauf="bh", teinte=c)
+        m.b(x - 2.2, 4.2, 5.8, x + 2.2, 128, 10.2, TOLE_USEE, sauf="bh", teinte=c, garde=True)
         m.b(x - 5.2, 0, 2.6, x + 5.2, 4.2, 13.4, TOLE, sauf="b", teinte=(0.55, 0.54, 0.51))
         if not m.niveau:
             m.b(x - 3.4, 4.2, 4.6, x + 3.4, 4.9, 11.4, TOLE_USEE, sauf="b", teinte=c)
@@ -325,14 +325,15 @@ BLANC_BUT = (0.86, 0.86, 0.82)
 def _but(m, ballon):
     """But de football, repère : poteaux sur la ligne z = 0, filet vers le fond, jeu vers l'avant."""
     r = 1.05
+    m.dedans = 1                                                      # le filet se voit de loin
     if m.niveau == 2:
         for x0, y0, x1, y1 in ((1.9, 0, 4.1, 40), (107.9, 0, 110.1, 40), (4.1, 37.9, 107.9, 40)):
             m.q([(x0, y0, 0), (x1, y0, 0), (x1, y1, 0), (x0, y1, 0)], TOLE, BLANC_BUT, double=True)
         return
     for x in (3, 109):
-        m.b(x - r, 0, -r, x + r, 38, r, TOLE_USEE, sauf="bh", teinte=BLANC_BUT)
+        m.b(x - r, 0, -r, x + r, 38, r, TOLE_USEE, sauf="bh", teinte=BLANC_BUT, garde=True)
         m.tube([(x, 38.6, -r), (x, 36.4, -12.0), (x, 0.8, -26.8)], 0.7, TOLE_USEE, 3 if m.niveau else 4, teinte=BLANC_BUT)
-    m.b(3 - r, 38, -r, 109 + r, 40.1, r, TOLE_USEE, teinte=BLANC_BUT)
+    m.b(3 - r, 38, -r, 109 + r, 40.1, r, TOLE_USEE, teinte=BLANC_BUT, garde=True, sauf="" if not m.niveau else "gd")
     m.b(3, 0.2, -27.6, 109, 1.5, -26.2, TOLE_USEE, sauf="gd", teinte=BLANC_BUT)
     t = (1.0, 1.0, 0.97)
     for x0, x1, u0, u1 in ((3, 56, 0, 1), (56, 109, 1, 0)):
@@ -340,6 +341,7 @@ def _but(m, ballon):
         m.q([(x0, 36.2, -12.0), (x1, 36.2, -12.0), (x1, 38.4, -1.0), (x0, 38.4, -1.0)], FILET, t, uv=[FILET.abs(u0, 0.30), FILET.abs(u1, 0.30), FILET.abs(u1, 0), FILET.abs(u0, 0)], double=True, libre=True)
     for x in (3.0, 109.0):
         m.q([(x, 0.4, -26.6), (x, 0.4, -0.5), (x, 38.4, -0.5), (x, 36.2, -12.0)], FILET, t, uv=[FILET.abs(0.02, 1), FILET.abs(0.50, 1), FILET.abs(0.50, 0.02), FILET.abs(0.29, 0.06)], double=True, libre=True)
+    m.dedans = 0
     if ballon and not m.niveau:
         with m.t(*ballon, rz=20, rx=15):
             A = [[(q * math.cos(2 * math.pi * i / 6), y, -q * math.sin(2 * math.pi * i / 6)) for i in range(6)] for q, y in ((0.9, -1.45), (1.75, -0.5), (1.75, 0.5), (0.9, 1.1))]
@@ -408,7 +410,7 @@ def panneau_publicitaire(m):
     m.finition = dict(portee=11.0, regard=36.0)
     c = (0.42, 0.42, 0.41)
     for x in (13.0, 80.0):
-        m.b(x, 0, 3.6, x + 3.6, 77, 8.4, TOLE_USEE, sauf="bh", teinte=c)
+        m.b(x, 0, 3.6, x + 3.6, 77, 8.4, TOLE_USEE, sauf="bh", teinte=c, garde=True)
         m.b(x - 2.4, 0, 1.4, x + 6.0, 2.4, 10.6, TOLE, sauf="b", teinte=(0.55, 0.54, 0.51))
     m.b(2, 31, 8.4, 94, 79, 10.0, BOIS_PEINT, teinte=(0.40, 0.35, 0.28), f=RECLAME, a=(TOLE_USEE, (0.44, 0.43, 0.40)))
     for y in (40.0, 66.0) if not m.niveau else ():                    # traverses derrière
@@ -523,8 +525,8 @@ def escabeau_piste(m):
             q = [(xx, P0[0], P0[1]), (xx, P1[0], P1[1]), (xx, P1[0] - 3.4, P1[1]), (xx, P0[0] - 1.8, P0[1] - 3.0)]
             m.q(q if v < 0 else [q[1], q[0], q[3], q[2]], TOLE_USEE, JAUNE)
         for z in (-16.6, -44.0):                                      # montants
-            m.b(a, 4.4, z - 0.6, b, 28.8, z + 0.6, TOLE_USEE, sauf="bh", teinte=JAUNE)
-        m.b(a, 3.0, -44.6, b, 4.4, 13.0, TOLE_USEE, teinte=JAUNE)
+            m.b(a, 4.4 if not m.niveau else 0.4, z - 0.6, b, 28.8, z + 0.6, TOLE_USEE, sauf="bh", teinte=JAUNE, garde=True)
+        m.b(a, 3.0, -44.6, b, 4.4, 13.0, TOLE_USEE, teinte=JAUNE, garde=m.niveau == 1, sauf="" if not m.niveau else "fa")
         n = 4 if not m.niveau else 3
         m.tube([(x, 4.4, -17.4), (x, 28.8, -43.4)], 0.45, TOLE_USEE, 3, teinte=JAUNE)
         m.tube([(x, 6.0, 11.6), (x, 23.4, 11.0), (x, 46.4, -16.4), (x, 46.4, -44.0), (x, 30.0, -44.0)], 0.62, TOLE_USEE, n, teinte=JAUNE)

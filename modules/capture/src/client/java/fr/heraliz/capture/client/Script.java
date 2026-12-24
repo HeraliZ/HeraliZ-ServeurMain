@@ -68,6 +68,7 @@ import java.util.concurrent.CompletableFuture;
  *     {@code {"mesurer": "nom", "secondes": 10}} : durée de chaque image pendant ce temps, faces et pixels calculés ({@link Mesure}) ;
  *     {@code {"decouper": "nom", "images": 15}} : ce que peint et coûte chaque morceau d'une image, interface comprise ({@link Decoupe}) ;
  *     {@code {"comparer": "nom", "avant": ["ordre"]}} : la même image dessinée des deux façons, comparées point par point ({@link Comparer}) ;
+ *     {@code {"basculer": ["ordre"]}} : interrupteurs de {@link Cacher} qui changent tout de suite, sans refaire la carte (liste vide : le jeu normal) ;
  *     {@code {"cacher": ["feuilles"]}} : choses à ne plus dessiner, pour savoir ce que chacune coûte ({@link Cacher}) ;
  *     {@code {"vue": 8}} : distance de vue, y compris celle qu'annonce le serveur ; à jouer loin de l'endroit filmé, avant d'y aller : les morceaux de
  *     carte trop lointains, jetés à leur arrivée, ne sont renvoyés qu'à un joueur qui revient ;
@@ -156,6 +157,12 @@ final class Script {
         } catch (RuntimeException ex) {
             journal(mc, "etape " + index + " en erreur (" + o + ") : " + ex);
         }
+    }
+
+    private static List<String> textes(JsonArray l) {
+        List<String> r = new ArrayList<>();
+        for (JsonElement e : l) r.add(e.getAsString());
+        return r;
     }
 
     private static void jouer(Minecraft mc, JsonObject o) {
@@ -287,9 +294,10 @@ final class Script {
             Mesure.lancer(o.get("mesurer").getAsString(), o.has("secondes") ? o.get("secondes").getAsInt() : 10, s -> journal(mc, s));
         } else if (o.has("decouper")) {
             Decoupe.lancer(o.get("decouper").getAsString(), o.has("images") ? o.get("images").getAsInt() : 15, s -> journal(mc, s));
+        } else if (o.has("basculer")) {
+            Cacher.bascules(textes(o.getAsJsonArray("basculer")));
         } else if (o.has("comparer")) {
-            List<String> avant = new ArrayList<>();
-            for (JsonElement e : o.getAsJsonArray("avant")) avant.add(e.getAsString());
+            List<String> avant = textes(o.getAsJsonArray("avant"));
             Comparer.lancer(o.get("comparer").getAsString().replaceAll("[^a-zA-Z0-9_-]", "_"), avant, o.has("interface"), s -> journal(mc, s));
         } else if (o.has("vue") && !o.has("travelling")) {
             // réglage du joueur, et vue annoncée par le serveur : Mohist annonce celle de server.properties, plus courte que ce qu'il envoie
