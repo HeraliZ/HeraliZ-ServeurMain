@@ -132,6 +132,10 @@ dans `saison/SaisonVue.bareme()` pour l'onglet Saison, annonces, loot, objet d'�
 - Rien ne tourne pour rien : un système sans travail sort tout de suite de son tick (exemple : ClashWar hors tournoi).
 - Pas d'allocation par tick dans les boucles chaudes ; pas de parcours de tous les joueurs ou entités à chaque tick.
 - Ce qui peut être une donnée (loot, prix, zones, réglages) va dans un fichier rechargeable plutôt que dans le code.
+- Armes TaCZ (24/12) : le modèle de chaque arme est mis à plat une fois et gardé (`fr.heralisz.camo.client.maillage`), et l'animation
+  de rotation des joueurs armés n'est plus relancée à chaque image (`FonduRotation`). Retour au dessin de TaCZ sans nouvelle version :
+  `[affichage] dessin_armes = "ORIGINE"` puis `/recharger armes` (tout le monde), `/dessinarmes origine` (un joueur). Icône de HUD
+  immobile : `FormesGardees` du noyau, jamais retracée à chaque image.
 - Conteneurs de loot allégés : `modules/loot/src/client/resources/assets/heraliz_loot/lod/conteneurs_lod.txt` (de près) et
   `conteneurs_loin.txt` (au-delà de 40 blocs, trois fois moins de faces : `client/DistanceConteneurs`) sont écrits par
   `python modules/loot/outils/lod_props.py --installer`, jamais à la main ; à relancer après tout changement d'un modèle
