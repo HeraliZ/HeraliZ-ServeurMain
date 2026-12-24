@@ -9,6 +9,7 @@
     {"id": "heraliz_decors:couche_roche", "required": false},
     {"id": "heraliz_decors:couche_litiere", "required": false},
     {"id": "heraliz_decors:couche_mousse", "required": false},
+    {"id": "heraliz_decors:couche_neige", "required": false},
     "minecraft:snow"
   ]
 }

@@ -1,6 +1,7 @@
 {
  "replace": false,
  "values": [
+  {"id": "heraliz_decors:couche_neige", "required": false},
   "heraliz_decors:neige_escalier",
   "heraliz_decors:neige_dalle"
  ]

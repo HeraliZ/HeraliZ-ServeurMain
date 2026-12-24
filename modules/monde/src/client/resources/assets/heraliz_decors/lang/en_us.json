@@ -663,5 +663,6 @@
  "block.heraliz_decors.table_navigation": "Chart Table",
  "block.heraliz_decors.poste_timonerie": "Ship's Helm Station",
  "block.heraliz_decors.couchette_marin": "Sailor's Bunks",
- "block.heraliz_decors.treuil_pont": "Deck Winch"
+ "block.heraliz_decors.treuil_pont": "Deck Winch",
+ "block.heraliz_decors.couche_neige": "Snow layer"
 }

@@ -39,6 +39,7 @@ COUCHES = {
     "sable_tasse": ([("heraliz_decors:block/sable_tasse", 1, 0)], 0, "Couche de sable tassé", "Packed sand layer", "Слой утрамбованного песка"),
     "roche": ([(M + "stone", 1, 0)], 0, "Couche de roche", "Rock layer", "Слой камня"),
     "litiere": (tourne([(D + "litiere", 1), (D + "litiere_2", 1), (D + "litiere_3", 1)]), 0, "Couche de feuilles mortes", "Leaf litter layer", "Слой лесной подстилки"),
+    "neige": (tourne([(M + "snow", 1)]), 0, "Couche de neige", "Snow layer", "Слой снега"),
     "mousse": (tourne([(D + "mousse_sol", 1), (D + "mousse_sol_2", 1), (D + "mousse_sol_3", 1)]), 0, "Couche de mousse", "Moss layer", "Слой мха"),
 }
 

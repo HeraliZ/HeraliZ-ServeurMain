@@ -29,6 +29,8 @@ public final class BlocsCouches {
     public static final RegistryObject<Block> ROCHE = couche("couche_roche", MapColor.STONE, SoundType.STONE, 1.5f);
     public static final RegistryObject<Block> LITIERE = couche("couche_litiere", MapColor.PODZOL, SoundType.ROOTED_DIRT, 0.4f);
     public static final RegistryObject<Block> MOUSSE = couche("couche_mousse", MapColor.COLOR_GREEN, SoundType.MOSS, 0.4f);
+    /** Neige de l'île (24/12), à la place des couches de neige de Minecraft : elles ont le côté sombre et fondent près d'une lampe. */
+    public static final RegistryObject<Block> NEIGE = couche("couche_neige", MapColor.SNOW, SoundType.SNOW, 0.2f);
 
     /** Couche d'herbe ou de feuilles mortes avec une plante dessus, dans la même case. */
     public static final RegistryObject<Block> TOUFFE = Blocs.bloc("couche_touffe", () -> new CoucheTouffe(BlockBehaviour.Properties.of()
