@@ -30,7 +30,7 @@ public final class Lod {
     }
 
     /** Faux : 24 blocs pour tout le monde, meme dans une foule (HeraliZ Capture mesure la difference). */
-    public static boolean selonFoule = false;   // eteint jusqu'a la lecture de ci_foule_dense
+    public static boolean selonFoule = true;
     /** Tenues affichees a partir desquelles la version lointaine vient plus tot, sauf pour les plus proches, et jamais a moins de tant de blocs. */
     private static final int FOULE = 20, PROCHES = 10;
     private static final double AU_MOINS = 10.0;

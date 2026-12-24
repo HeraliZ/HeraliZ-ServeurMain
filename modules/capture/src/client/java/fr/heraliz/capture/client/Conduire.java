@@ -58,6 +58,9 @@ final class Conduire {
 
     private int t, arrete, arretMax, dehors, dehorsMax, sorties, fin = -1, mesures, images, imagesParSeconde = 20;
     private double x0, y0, z0, v, vy, tangage0, roulis0;
+    /** Chemin fait aux dix derniers ticks : la vitesse sur une demi-seconde (d'un tick à l'autre, elle suit les images du jeu, pas la voiture). */
+    private final double[] hier = new double[10];
+    private double vitesse;
     private double vMax, vSomme, ecartSomme, ecartMax, roueSomme, roueMin = 9, roueMax = -9, sautMax, sautSomme, basculeMax, chemin;
     private double sSaut, sMin = 9, sMax = -9;
     private int surRoute;
@@ -207,6 +210,8 @@ final class Conduire {
         double pas = Math.hypot(x - x0, z - z0), monte = y - y0;
         v += (pas - v) * 0.5;
         chemin += pas;
+        vitesse = t > 10 ? (chemin - hier[t % 10]) / 10 : v;
+        hier[t % 10] = chemin;
         // peu d'images par seconde : la voiture est vue avec plus de retard, on roule moins vite
         double retard = 3.0 + 10.0 / Math.max(4, imagesParSeconde), limite = imagesParSeconde >= 12 ? voulue : Math.min(voulue, imagesParSeconde >= 8 ? 0.55 : 0.4);
         pilote.conduire(x, z, e.getYRot(), v, voiture.getTurnAngle(), voiture.maxTurn, Math.max(0.25, voiture.turnStep), voiture.maxSpeedForward,
@@ -322,7 +327,7 @@ final class Conduire {
         sSaut = Math.max(sSaut, saut);
         sautSomme += saut * saut;
         if (mesures > 1) basculeMax = Math.max(basculeMax, bascule);
-        vMax = Math.max(vMax, v);
+        vMax = Math.max(vMax, vitesse);
         vSomme += pas;
         ecartSomme += Math.abs(pilote.ecart);
         ecartMax = Math.max(ecartMax, Math.abs(pilote.ecart));
@@ -360,7 +365,7 @@ final class Conduire {
     private void seconde(Entity e, double x, double y, double z) {
         double[] p = points[pilote.etape()];
         journal.accept(String.format(Locale.ROOT, "conduite %s %d s : %s %.1f km/h ; ligne %.0f sur %.0f, écart %+.1f (place : %.1f à gauche, %.1f à droite) ; roues %+.2f à %+.2f ; tangage %+.1f roulis %+.1f ; saut %.2f ; %d images/s",
-                nom, t / 20, place(x, y, z), v * 72, pilote.avance, pilote.longueur(), pilote.ecart, p[3], p[4], sMin > 8 ? 0 : sMin, sMax < -8 ? 0 : sMax, e.getXRot(),
+                nom, t / 20, place(x, y, z), vitesse * 72, pilote.avance, pilote.longueur(), pilote.ecart, p[3], p[4], sMin > 8 ? 0 : sMin, sMax < -8 ? 0 : sMax, e.getXRot(),
                 ((WheeledVehicle) e).getZRot(), sSaut, imagesParSeconde));
         sMin = 9;
         sMax = -9;
