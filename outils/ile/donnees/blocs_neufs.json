@@ -509,5 +509,90 @@
 "opaque": false,
 "apercu": "d:couche_terre",
 "note": "couche fine de minecraft:moss_block"
+},
+"heraliz_decors:treillis_acier": {
+"p": {},
+"plein": true,
+"opaque": false,
+"apercu": "d:barreaux",
+"note": "charpente métallique ajourée : croix de Saint-André dans un cadre, gris acier (cube_all, découpé, sans face cachée entre voisins)"
+},
+"heraliz_decors:treillis_rouge": {
+"p": {},
+"plein": true,
+"opaque": false,
+"apercu": "d:barreaux",
+"note": "la même, peinture rouge un peu passée"
+},
+"heraliz_decors:panneau_dore": {
+"p": {},
+"plein": true,
+"opaque": true,
+"apercu": "minecraft:yellow_terracotta",
+"note": "panneaux d'aluminium anodisé jaune sourd, joints fins, sans brillance (couloir de la centrale)"
+},
+"heraliz_decors:gros_tuyau_jaune": {
+"p": {
+"north": [
+"false",
+"true"
+],
+"east": [
+"false",
+"true"
+],
+"south": [
+"false",
+"true"
+],
+"west": [
+"false",
+"true"
+],
+"up": [
+"false",
+"true"
+],
+"down": [
+"false",
+"true"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "d:conduit",
+"note": "gros tuyau jaune : même forme et mêmes raccords que d:conduit, section 12 x 12 pixels, bride de 14 au bout"
+},
+"heraliz_decors:gros_tuyau_gris": {
+"p": {
+"north": [
+"false",
+"true"
+],
+"east": [
+"false",
+"true"
+],
+"south": [
+"false",
+"true"
+],
+"west": [
+"false",
+"true"
+],
+"up": [
+"false",
+"true"
+],
+"down": [
+"false",
+"true"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "d:conduit",
+"note": "gros tuyau gris : même forme et mêmes raccords que d:conduit, section 12 x 12 pixels, bride de 14 au bout"
 }
 }

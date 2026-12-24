@@ -465,3 +465,30 @@ def habiller_forme(v, S, y0, y1, mat, garder=("glass_pane", "air")):
         for y in range(y0, y1 + 1):
             if _plein(v.lire(x, y, z)):
                 v.pose(x, y, z, mat)
+
+
+def plinthe(v, x0, z0, x1, z1, y, mat=PG):
+    """Bas de mur (une hauteur) d'une autre matière tout autour d'une pièce ou d'un couloir (boîte intérieure)."""
+    habiller(v, x0, y, z0, x1, y, z1, mat)
+
+
+def voute(v, c0, demi, a0, a1, y, haut, mat, axe="z", expo=2.4, epais=1, vider=True, toit=None, esc=None, murs=2):
+    """Voûte en berceau : axe « z » = nord-sud. c0 : milieu ; demi : demi-largeur ; a0..a1 : longueur ; y : plancher (la voûte part de y + 1) ; haut : flèche.
+    mat : bas des côtés (les `murs` derniers rangs de chaque côté) ; toit, esc : couverture et ses escaliers, qui adoucissent les ressauts. Renvoie {décalage: hauteur}."""
+    f = lambda d: haut * max(0.0, 1 - (abs(d) / (demi + 0.5)) ** expo) ** (1 / expo)  # noqa: E731
+    H = {d: max(1, int(round(f(d)))) for d in range(-demi, demi + 1)}
+    toit = toit or mat
+    for a in range(a0, a1 + 1):
+        for d, h in H.items():
+            dehors = H.get(d + (1 if d >= 0 else -1), 0)
+            bas = 1 if abs(d) == demi else min(h, dehors + 1)
+            for k in range(1, h + 1):
+                q = (c0 + d, y + k, a) if axe == "z" else (a, y + k, c0 + d)
+                if k >= bas - (epais - 1):
+                    e = mat if abs(d) > demi - murs else toit
+                    if esc and k == h and h > dehors:
+                        e = st(esc, ("e" if d < 0 else "o") if axe == "z" else ("s" if d < 0 else "n"))
+                    v.pose(*q, e)
+                elif vider:
+                    v.pose(*q, "air")
+    return H

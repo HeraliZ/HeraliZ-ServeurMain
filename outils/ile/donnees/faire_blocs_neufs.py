@@ -57,5 +57,16 @@ trottoir_envahi|minecraft:stone_bricks|dalles de trottoir disjointes, mousse et 
 """)
 for _n, _a in (("litiere", "minecraft:podzol"), ("mousse", "minecraft:moss_block")):
     N["heraliz_decors:couche_" + _n] = {"p": {"niveau": [str(i) for i in range(1, 9)]}, "plein": False, "opaque": False, "apercu": "d:couche_terre", "note": "couche fine de " + _a}
+# industrie
+cube("""
+treillis_acier|d:barreaux|charpente métallique ajourée : croix de Saint-André dans un cadre, gris acier (cube_all, découpé, sans face cachée entre voisins)
+treillis_rouge|d:barreaux|la même, peinture rouge un peu passée
+panneau_dore|minecraft:yellow_terracotta|panneaux d'aluminium anodisé jaune sourd, joints fins, sans brillance (couloir de la centrale)
+""")
+for _n in ("treillis_acier", "treillis_rouge"):
+    N["heraliz_decors:" + _n]["opaque"] = False
+for _n in ("jaune", "gris"):
+    N["heraliz_decors:gros_tuyau_" + _n] = {"p": {k: ["false", "true"] for k in ("north", "east", "south", "west", "up", "down")}, "plein": False, "opaque": False, "apercu": "d:conduit",
+                                           "note": "gros tuyau " + _n + " : même forme et mêmes raccords que d:conduit, section 12 x 12 pixels, bride de 14 au bout"}
 json.dump(N, open(Path(__file__).with_name("blocs_neufs.json"), "w"), ensure_ascii=False, indent=0)
 print(len(N), "blocs neufs")

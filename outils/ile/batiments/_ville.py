@@ -19,7 +19,7 @@ from registre import batiment  # noqa: E402,F401
 from volume import CONT, DROITE, GAUCHE, OPP, VEC, Volume, cellule  # noqa: E402,F401
 
 ARDOISE = dict(toit="deepslate_tile_stairs", toit_plein="deepslate_tiles", toit_dalle="deepslate_tile_slab")
-TUILE = dict(toit="nether_brick_stairs", toit_plein="nether_bricks", toit_dalle="nether_brick_slab")
+TUILE = dict(toit="d:tuile_brune_escalier", toit_plein="d:tuile_brune", toit_dalle="d:tuile_brune_dalle")
 ZINC = dict(toit="d:panneau_polaire_gris_escalier", toit_plein="d:panneau_polaire_gris", toit_dalle="d:panneau_polaire_gris_dalle")
 _C = dict(vitre="glass_pane", porte="dark_oak_door", porte_int="d:porte_motel", dedans="d:enduit_blanc", cloison="d:enduit_blanc", sol="oak_planks", plafond="smooth_stone",
           garde="d:garde_corps", **ARDOISE)
@@ -46,6 +46,15 @@ PAL = {
 }
 PAL["sable_pierre"] = dict(_B, mur="orange_concrete", use="d:enduit_sable_use", **PIERRE)
 PAL["sable_pierre"].update(bas="brown_concrete", bas_use="granite", **TUILE)
+PAL["terre_blanc"] = dict(_B, mur="d:enduit_terre", use="d:enduit_terre", **BLANC)          # enduit taupe, pierre blanche
+PAL["gris_blanc"] = dict(_B, mur="d:enduit_gris", use="d:enduit_gris", **BLANC)             # enduit gris clair, pierre blanche
+PAL["claire_gris"] = dict(_B, mur="d:brique_claire", use="d:brique_claire", **GRIS)         # brique beige rosé, pierre grise
+PAL["claire_pierre"] = dict(_B, mur="d:brique_claire", use="d:brique_claire", **PIERRE)
+TUILE_GRISE = dict(toit="d:tuile_grise_escalier", toit_plein="d:tuile_grise", toit_dalle="d:tuile_grise_dalle")
+TUILE_BRUNE = dict(toit="d:tuile_brune_escalier", toit_plein="d:tuile_brune", toit_dalle="d:tuile_brune_dalle")
+TOLE = dict(toit="d:tole_grise_escalier", toit_plein="d:tole_grise", toit_dalle="d:tole_grise_dalle")
+PAPIERS = ("d:enduit_blanc", "d:papier_peint_fleurs", "d:papier_peint_rayures", "d:papier_peint_vert", "d:enduit_blanc")
+PARQUETS = ("d:parquet_clair", "d:parquet_sombre", "oak_planks", "spruce_planks")
 ANCIENNES = ("creme_pierre", "creme_blanc", "creme_gris", "brique_blanc", "beige_blanc", "blanche_gris", "sable_blanc", "gris_vert")
 
 LIBRE = ".,s*x"
@@ -87,6 +96,35 @@ def empreinte(g, n):
     return [(0, 0)]
 
 
+LETTRES = {k: v.split("/") for k, v in {
+    "A": "###/#.#/###/#.#/#.#", "B": "##./#.#/##./#.#/##.", "C": "###/#../#../#../###", "D": "##./#.#/#.#/#.#/##.", "E": "###/#../##./#../###", "F": "###/#../##./#../#..", "G": "###/#../#.#/#.#/###",
+    "H": "#.#/#.#/###/#.#/#.#", "I": "#/#/#/#/#", "J": "..#/..#/..#/#.#/###", "K": "#.#/#.#/##./#.#/#.#", "L": "#../#../#../#../###", "M": "#...#/##.##/#.#.#/#...#/#...#",
+    "N": "#..#/##.#/#.##/#..#/#..#", "O": "###/#.#/#.#/#.#/###", "P": "###/#.#/###/#../#..", "R": "###/#.#/##./#.#/#.#", "S": "###/#../###/..#/###", "T": "###/.#./.#./.#./.#.",
+    "U": "#.#/#.#/#.#/#.#/###", "V": "#.#/#.#/#.#/#.#/.#.", "X": "#.#/#.#/.#./#.#/#.#", "Y": "#.#/#.#/.#./.#./.#.", "Z": "###/..#/.#./#../###", " ": ".../.../.../.../..."}.items()}
+
+
+def barre(nord, sud, gauche, droite, larg=6, couloir=3, prof=5, fn="##", fs="##"):
+    """Plan d'une barre à couloir central, à partir de modules : {"l": [prof lignes de `larg`], "p": cloison côté couloir, "f": fenêtres}.
+    Une ligne 0 de module est contre la fenêtre. gauche, droite : (façade nord, lignes nord (prof + 1), couloir, lignes sud, façade sud) des bouts, chacune d'une largeur fixe."""
+    def m(l, c):
+        return "+".join(q[c] for q in l)
+    o = ["#" + gauche["fn"] + "#" + "#".join(q.get("f", "##oo##"[:larg]) for q in nord) + "#" + droite["fn"] + "#"]
+    for i in range(prof):
+        o.append("#" + gauche["n"][i] + "+" + "+".join(q["l"][i] for q in nord) + "+" + droite["n"][i] + "#")
+    o.append("#" + gauche["n"][prof] + "+" + "+".join(q["p"] for q in nord) + "+" + droite["n"][prof] + "#")
+    L = len("+".join(q["p"] for q in nord))
+    for i in range(couloir):
+        c = gauche["c"][i] + "." + ("." * L) + "." + droite["c"][i]
+        if i == couloir // 2:
+            c = "".join("*" if k % 9 == 6 else q for k, q in enumerate(c))
+        o.append(gauche.get("bc", "###")[i] + c + droite.get("bc", "###")[i])
+    o.append("#" + gauche["s"][0] + "+" + "+".join(q["p"] for q in sud) + "+" + droite["s"][0] + "#")
+    for i in range(prof):
+        o.append("#" + gauche["s"][i + 1] + "+" + "+".join(q["l"][prof - 1 - i] for q in sud) + "+" + droite["s"][i + 1] + "#")
+    o.append("#" + gauche["fs"] + "#" + "#".join(q.get("f", "##oo##"[:larg]) for q in sud) + "#" + droite["fs"] + "#")
+    return o
+
+
 class Ville:
     """Un bâtiment posé dans le volume v ; le coin haut gauche des plans est en (ox, oz)."""
 
@@ -96,7 +134,7 @@ class Ville:
 
     # ------------------------------------------------------------------ étages
     def etage(self, texte, y, h=4, leg=None, sol=None, dedans=None, cloison=None, plafond=None, mur=None, bas=0, bande=None, linteau=None, retrait=True, casse=0.06,
-              planches=0.02, enseigne=None, volet=None, dessous=0, allege=None, lampe=None):
+              planches=0.02, enseigne=None, volet=None, dessous=0, allege=None, lampe=None, fenetre=(2, 3)):
         v, P, ox, oz = self.v, self.P, self.ox, self.oz
         g = [l for l in texte.strip("\n").split("\n")]
         W = max(map(len, g))
@@ -158,8 +196,8 @@ class Ville:
             if c not in "oOPBhDG":
                 continue
             S, I = (ox + x, oz + z), (ox + a, oz + b)
-            haut = {"o": 3, "O": 3, "P": 3, "B": 3, "h": min(h, 3), "D": 3, "G": min(4, h)}[c]
-            bas_ = {"o": 2, "O": 1, "P": 1, "B": 1, "h": min(h, 3), "D": 1, "G": 1}[c]
+            haut = {"o": fenetre[1], "O": 3, "P": 3, "B": 3, "h": min(h, 3), "D": 3, "G": min(4, h)}[c]
+            bas_ = {"o": fenetre[0], "O": 1, "P": 1, "B": 1, "h": min(h, 3), "D": 1, "G": 1}[c]
             for k in range(bas_, haut + 1):
                 v.pose(S[0], y + k, S[1], "air")
                 v.pose(I[0], y + k, I[1], "air")
@@ -172,7 +210,8 @@ class Ville:
             if c in "oOPh":
                 for k in range(bas_, haut + 1):
                     if self.alea.random() > casse:
-                        v.pose(ou[0], y + k, ou[1], P["vitre"])
+                        q = P["vitre"]
+                        v.pose(ou[0], y + k, ou[1], q if isinstance(q, str) else q[(k + ou[0] + ou[1]) % len(q)])
                 if self.alea.random() < planches and c in "oO":
                     v.pose(S[0] if ou == I else S[0] + VEC[n][0], y + bas_, S[1] if ou == I else S[1] + VEC[n][1], "d:barricade[facing=%s]" % n)
             elif c == "G":
@@ -229,7 +268,7 @@ class Ville:
                         v.pose(ox + a, y + k, oz + b, "air")
                     v.porte(ox + a, y + 1, oz + b, bloc, face, charn, c == "d" and self.alea.random() < 0.35)
                     if c in "DB":
-                        v.pose(ox + a, y + 3, oz + b, P["vitre"])
+                        v.pose(ox + a, y + 3, oz + b, P["vitre"] if isinstance(P["vitre"], str) else P["vitre"][a % len(P["vitre"])])
                         if c == "D" and y == 0:
                             n = VEC[face]
                             v.entree(ox + a + 2 * n[0], oz + b + 2 * n[1], face, y + 1, principale=i == 0)
@@ -561,6 +600,26 @@ class Ville:
                 v.pose(a, y + nA + 1 + j, b, avec(bloc, facing=OPP[sens], half="bottom"))
         return nA, nB
 
+    def ascenseur(self, x, z, niveaux, haut, cabine=None, face="south", porte="iron_door"):
+        """Cage de 2 x 2 (coin nord-ouest en (x, z) du plan) avec échelle de service ; portes « dd » du plan côté `face`. niveaux : planchers desservis ; haut : dernière case d'air."""
+        v = self.v
+        X, Z = self.ox + x, self.oz + z
+        v.vide(X, niveaux[0] + 1, Z, X + 1, haut, Z + 1)
+        dz = {"south": 0, "north": 1}[face]
+        for y in range(niveaux[0] + 1, haut + 1):
+            v.pose(X, y, Z + dz, "ladder[facing=%s]" % face)
+        for n in niveaux[1:]:
+            pass
+        if cabine is not None:
+            for a in (0, 1):
+                for c in (0, 1):
+                    if not (a == 0 and c == dz):
+                        v.pose(X + a, cabine, Z + c, "d:tole_larmee_dalle[type=top]")
+        for a in (0, 1):
+            for y in range(niveaux[0], haut):
+                if self.v.lire(X + a, y, Z + 1 - dz) == 0:
+                    v.pose(X + a, y, Z + 1 - dz, "air")
+
     # ------------------------------------------------------------------ finitions
     def user(self, y0, y1, part=0.08, ancien=None, neuf=None):
         v = self.v
@@ -592,6 +651,45 @@ class Ville:
         L = dict(n="north", s="south", e="east", o="west")
         for (x, z), c in cotes.items():
             self.v.pose(self.ox + x, y + 1, self.oz + z, avec("d:garde_corps", **{L[k]: "true" for k in c}))
+
+    def ventilation(self, x, z, y):
+        """Gros groupe de ventilation de toit (2 x 2), coin nord-ouest en (x, z) du plan."""
+        for (dx, dz), q in {(0, 0): "no", (1, 0): "ne", (0, 1): "so", (1, 1): "se"}.items():
+            self.v.pose(self.ox + x + dx, y, self.oz + z + dz, "d:grand_groupe_ventilation[partie=%s]" % q)
+
+    def enseigne(self, mot, x, y, z, lettre="snow_block", fond=None, marge=1):
+        """Lettres de 5 de haut en blocs, sur un panneau (fond) : (x, y) coin bas gauche du mot, z : plan du panneau, lu depuis le sud."""
+        L = 0
+        for c in mot:
+            L += len(LETTRES[c][0]) + 1
+        L -= 1
+        if fond:                                                     # panneau de deux d'épaisseur : le dos reste uni
+            self.v.boite(self.ox + x - marge, y - marge, self.oz + z - 1, self.ox + x + L - 1 + marge, y + 4 + marge, self.oz + z, fond)
+        a = x
+        for c in mot:
+            for i, l in enumerate(LETTRES[c]):
+                for j, q in enumerate(l):
+                    if q == "#":
+                        self.v.pose(self.ox + a + j, y + 4 - i, self.oz + z + (0 if fond else 0), lettre)
+            a += len(LETTRES[c][0]) + 1
+        return L
+
+    def sol(self, x0, z0, x1, z1, y, bloc):
+        """Change le sol d'une pièce (coordonnées du plan), sans toucher aux trémies."""
+        for z in range(z0, z1 + 1):
+            for x in range(x0, x1 + 1):
+                if self.v.lire(self.ox + x, y, self.oz + z) > 1:
+                    self.v.pose(self.ox + x, y, self.oz + z, bloc)
+
+    def peindre(self, x0, z0, x1, z1, y0, y1, bloc):
+        """Repeint les cloisons et doublages (pas les vitres, portes ni meubles) d'une pièce, murs compris."""
+        d = {B.base(self.P["dedans"]), B.base(self.P["cloison"])} | {B.base(q) for q in ("d:enduit_blanc", "d:enduit_sable")}
+        for z in range(z0, z1 + 1):
+            for x in range(x0, x1 + 1):
+                for y in range(y0, y1 + 1):
+                    i = self.v.lire(self.ox + x, y, self.oz + z)
+                    if i > 1 and B.base(i) in d:
+                        self.v.pose(self.ox + x, y, self.oz + z, bloc)
 
     def finir(self, detail=True):
         """À la fin : pièces des plans encore fermées signalées ; les creux où personne ne va (toits, dessus de meubles) redeviennent « rien »."""

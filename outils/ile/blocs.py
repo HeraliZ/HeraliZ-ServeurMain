@@ -212,7 +212,7 @@ def famille(i):
         t = "vitre"
     elif c in ("grillage", "grillage_haut"):
         t = "grillage"
-    elif c in ("conduit", "gaine_calorifugee"):
+    elif c in ("conduit", "gaine_calorifugee", "gros_tuyau_jaune", "gros_tuyau_gris"):
         t = "conduit"
     elif c.endswith(("_fence_gate",)):
         t = "portillon"

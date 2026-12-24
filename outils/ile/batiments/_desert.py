@@ -24,7 +24,7 @@ SABLE = Mat("d:enduit_sable", "d:enduit_sable_use", "d:pierre_sable", "sable", "
 OCRE = Mat("d:enduit_ocre", "d:enduit_ocre_use", "d:pise", "sable", "d:enduit_sable_mur", "d:pise_dalle", "d:pise_escalier", "d:pierre_sable")
 BLANC = Mat("d:enduit_blanc", "d:enduit_blanc_use", "d:pierre_sable", "blanc", "d:pierre_sable_mur", "d:pierre_sable_dalle", "d:pierre_sable_escalier", "d:pierre_sable")
 CREME = Mat("white_concrete", "d:enduit_blanc", "d:pierre_sable", "blanc", "d:pierre_sable_mur", "d:pierre_sable_dalle", "d:pierre_sable_escalier", "d:pierre_sable")
-PISE = Mat("d:pise", "packed_mud", "d:brique_crue", "sable", "mud_brick_wall", "d:pise_dalle", "d:pise_escalier", "d:brique_crue")
+PISE = Mat("d:pise", None, "d:brique_crue", "sable", "mud_brick_wall", "d:pise_dalle", "d:pise_escalier", "d:brique_crue")
 BRIQUE = Mat("d:brique_crue", "d:brique_crue_usee", "d:pierre_sable", "sable", "d:enduit_sable_mur", "d:pierre_sable_dalle", "d:brique_crue_escalier", "d:pierre_sable")
 PIERRE = Mat("d:pierre_sable", "d:brique_crue", "d:pierre_sable", "sable", "d:pierre_sable_mur", "d:pierre_sable_dalle", "d:pierre_sable_escalier", "d:enduit_sable")
 GRIS = Mat("orange_concrete", "d:enduit_sable", "d:pierre_sable", "sable", "d:enduit_sable_mur", "d:enduit_sable_dalle", "d:pierre_sable_escalier", "d:pierre_sable")
@@ -212,7 +212,7 @@ def poser(v, x, y, z, nom, face="south", secours=None, **p):
 
 
 # ------------------------------------------------------------------------------------------------ étage dessiné en lettres
-MURAUX = ("porte", "fen", "vide", "arc", "arc2", "bloc_mur", "garde")
+MURAUX = ("porte", "fen", "vide", "arc", "arc2", "bloc_mur", "garde", "trou")
 
 
 class Etage:
@@ -345,6 +345,8 @@ class Etage:
                     n += 1
                 for q, rg in enumerate(("bas", "milieu", "haut")):
                     v.pose(x, y + 1 + q, z, "d:grande_arcade_%s[axis=%s,rang=%s,cote=%s]" % (t, axe, rg, ("gauche", "droite")[n % 2]))
+        elif k == "trou":                                                    # ("trou", hauteur, appui) : embrasure nue dans un mur épais
+            v.vide(x, y + 1 + (r[1] if len(r) > 1 else 1), z, x, y + (r[1] if len(r) > 1 else 1) + (r[0] if r else 2), z)
         elif k == "garde":                                                   # ("garde", bloc, hauteur=1) : garde-corps de terrasse, ciel au-dessus
             v.vide(x, y + 1, z, x, y + h + 1, z)
             v.boite(x, y + 1, z, x, y + (r[1] if len(r) > 1 else 1), z, r[0])
@@ -474,3 +476,28 @@ def massif(v, x0, z0, x1, z1, y, alea, bord=None, plantes=("azalea", "fern", "fl
             v.pose(x, y, z, "grass_block")
             if alea.random() < 0.65 and v.libre(x, y + 1, z):
                 v.plante(x, y + 1, z, plantes[int(alea.integers(len(plantes)))])
+
+
+def puits(v, x, y, z, m, eau=3, treuil=True):
+    """Puits rond de 3 x 3 (centre x, z ; y : sol) : margelle, eau en contrebas, deux poteaux, poulie et seau."""
+    for dx in range(-1, 2):
+        for dz in range(-1, 2):
+            c = dx == 0 and dz == 0
+            v.boite(x + dx, y - eau - 1, z + dz, x + dx, y, z + dz, "water" if c else m.bas)
+            if not c:
+                v.pose(x + dx, y + 1, z + dz, m.mur if abs(dx) + abs(dz) == 1 else m.dalle + "[type=bottom]")
+    v.pose(x, y - eau - 1, z, m.bas)
+    v.vide(x, y - eau + 2, z, x, y + 1, z)
+    if treuil:
+        for d in (-1, 1):
+            v.pose(x + d, y + 2, z, "dark_oak_fence")
+            v.pose(x + d, y + 3, z, "dark_oak_fence")
+            v.pose(x + d, y + 4, z, "stripped_dark_oak_log[axis=x]")
+        v.pose(x, y + 4, z, "stripped_dark_oak_log[axis=x]")
+        v.pose(x, y + 3, z, "chain")
+        v.pose(x, y + 2, z, "u:seau_corde[facing=south]")
+
+
+def user(v, x0, y0, z0, x1, y1, z1, m, part=0.07):
+    if m.use:
+        v.usure(x0, y0, z0, x1, y1, z1, m.mur, m.use, part)

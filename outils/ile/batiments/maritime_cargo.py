@@ -510,6 +510,7 @@ def cargo_echoue(v, alea, o):
     dehors(R)
     v.entree(30 + DX, 6 + DZ, "south", y=1)
     v.entree(22 + DX, zp + DZ, "north", y=1, principale=False)
+    v.notes["sol"] = "eau"                                                 # rien n'est aplani : la plage est celle du terrain, le sable au pied de la coque est posé ici
     v.notes["pose"] = {"y_monde": 63, "terre": "south", "mer": ["north", "west"],
                        "texte": "y = 0 du volume est le sable devant la brèche. Côté sud et est, la plage arrive à y 0 ou 1 au bord du volume ; au nord et à l'ouest c'est la mer, "
                                 "fond à y -3 au bord du volume. Les blocs jamais posés au nord et derrière la poupe doivent rester de l'eau."}

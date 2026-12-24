@@ -20,6 +20,18 @@ from registre import batiment  # noqa: E402,F401
 from volume import CONT, DROITE, GAUCHE, OPP, VEC, Volume, cellule  # noqa: E402,F401
 
 HOR = ("north", "east", "south", "west")
+
+
+def ou(*noms):
+    """Premier bloc de la liste qui existe (blocs demandés mais pas encore livrés : le remplaçant suit)."""
+    for n in noms:
+        if B.decouper(n)[0] in B.DEFS:
+            return n
+    return noms[-1]
+
+
+TREILLIS, TREILLIS_ROUGE = "d:treillis_acier", "d:treillis_rouge"         # charpente ajourée, 6 faces
+GROS_JAUNE, GROS_GRIS, DORE = "d:gros_tuyau_jaune", "d:gros_tuyau_gris", "d:panneau_dore"
 _C = dict(vitre="glass_pane", porte="spruce_door", porte_int="d:porte_atelier", porte_ser="acacia_door", dedans="gray_wool", cloison="gray_wool", carrele="quartz_bricks", sol="d:beton_piste",
           plafond="light_gray_concrete", garde="d:garde_corps", poteau="d:beton_banche", bas="d:beton_banche", cadre="smooth_stone", dalle="smooth_stone_slab", corniche="d:beton_banche_escalier")
 PAL = {

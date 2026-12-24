@@ -273,7 +273,7 @@ def rez(plan):
     return "\n".join(r + ["#OOOO#DD#OOOO##DD###"])
 
 
-def immeuble(v, alea, commerce, palette, etages=3, balcon=True, plans=None):
+def immeuble(v, alea, commerce, palette, etages=3, balcon=True, plans=None, o={}):
     b = Ville(v, palette, 1, 2)
     P, ox, oz = b.P, b.ox, b.oz
     c = COMMERCES[commerce]
@@ -283,25 +283,31 @@ def immeuble(v, alea, commerce, palette, etages=3, balcon=True, plans=None):
     N0 = b.etage(rez(c["plan"]), 0, 4, leg, sol=c["sol"], bas=1, dessous=0, bande=P["bas"], lampe="c:neon_plafond")
     v.boite(ox + 15, 0, oz + 1, ox + 18, 0, oz + 14, "smooth_stone")
     N, y = [N0], 5
+    toits = o.get("toit") or (ARDOISE, ARDOISE, TUILE_GRISE)[int(alea.integers(3))]
+    P.update(toits)
+    allege = P["cadre"] if alea.random() < 0.7 else None             # sous les fenêtres : pierre d'appui, ou mur nu
+    simple = alea.random() < 0.4                                     # fenêtres simples ou par paires
     choix = list(plans or alea.permutation(list(ETAGES)))
     for i in range(etages):
         t = ETAGES[choix[i % len(choix)]]
         if balcon and i in (0, 2) and etages > 1:                    # portes-fenêtres au premier et au troisième
             l = t.strip("\n").split("\n")
-            l[-1] = "##oo###PB##BP###oo##"
+            l[-1] = "##oo###PB##BP###oo##" if not simple else "##o##o##P##B##o##o##"
             l[-2] = l[-2][:7] + ".." + l[-2][9:11] + ".." + l[-2][13:]
             t = "\n".join(l)
-        N.append(b.etage(t, y, 3, logis(alea), sol=("oak_planks", "spruce_planks", "birch_planks")[int(alea.integers(3))], bande=P["cadre"] if i == 0 else None,
-                         dedans=("d:enduit_blanc", "d:enduit_sable", "yellow_wool", "d:mur_prison")[int(alea.integers(4))]))
+        elif simple:
+            t = "\n".join(t.strip("\n").split("\n")[:-1] + ["##o##o##o##o##o##o##"])
+        N.append(b.etage(t, y, 3, logis(alea), sol=PARQUETS[int(alea.integers(4))], bande=P["cadre"] if i == 0 else None, allege=allege,
+                         dedans=PAPIERS[int(alea.integers(5))], cloison=PAPIERS[int(alea.integers(5))]))
         q = N[-1]
-        for x0, z0, x1, z1, s in ((6, 1, 8, 4, "white_wool"), (11, 9, 18, 14, "d:carreaux_terre_cuite" if alea.random() < 0.5 else "white_wool"), (15, 1, 18, 7, "smooth_stone")):
+        for x0, z0, x1, z1, s in ((6, 1, 8, 4, "d:carrelage_blanc"), (11, 9, 18, 14, "d:carrelage_damier" if alea.random() < 0.5 else "d:carrelage_blanc"), (15, 1, 18, 7, "smooth_stone")):
             v.boite(ox + x0, y, oz + z0, ox + x1, y, oz + z1, s)
         y += 4
     ya = y
     K = b.etage(COMBLES, ya, 3, logis(alea, 0.25), sol="spruce_planks", mur=P["toit_plein"], dedans="d:enduit_blanc", bande=P["cadre"], casse=0.12)
     N.append(K)
     v.boite(ox + 15, ya, oz + 2, ox + 18, ya, oz + 7, "smooth_stone")
-    v.boite(ox + 7, ya, oz + 9, ox + 11, ya, oz + 12, "white_wool")
+    v.boite(ox + 7, ya, oz + 9, ox + 11, ya, oz + 12, "d:carrelage_blanc")
     for z in range(1, 15):                                           # murs coupe-feu en maçonnerie
         for x in (ox - 1, ox + 20):
             for k in range(0, 5):
@@ -313,8 +319,6 @@ def immeuble(v, alea, commerce, palette, etages=3, balcon=True, plans=None):
         b.escalier(15, 7, niv[i], H, "north", 2, premier=i == 0, fond=0 if H == 5 else (1 if i < len(niv) - 2 else 0))
     b.garde({"y": ya, (17, 6): "n", (18, 6): "n", (16, 5): "e"})
     # façades : bandeau, appuis, corniche, devanture
-    for q in N[1:-1]:
-        b.appuis(q, ("south", "north"))
     for x in range(20 + 2):
         for z in (oz - 1, oz + 16):
             v.pose(ox - 1 + x, ya, z, P["cadre"])
@@ -345,11 +349,12 @@ def immeuble(v, alea, commerce, palette, etages=3, balcon=True, plans=None):
     return b
 
 
-_L = [("boulangerie", ("creme_blanc", "sable_blanc", "beige_blanc"), 3), ("pharmacie", ("blanche_gris", "creme_gris", "gris_vert"), 3), ("cafe", ("brique_blanc", "creme_pierre", "beige_blanc"), 2),
-      ("epicerie", ("gris_vert", "brique_gris", "sable_blanc"), 3), ("coiffeur", ("sable_blanc", "blanche_gris", "creme_pierre"), 2), ("librairie", ("creme_pierre", "brique_blanc", "gris_vert"), 4),
-      ("vetements", ("beige_blanc", "creme_blanc", "blanche_gris"), 3), ("armurerie", ("creme_gris", "brique_gris", "pierre_beige"), 2)]
+_L = [("boulangerie", ("creme_blanc", "sable_blanc", "beige_blanc", "terre_blanc"), 3), ("pharmacie", ("blanche_gris", "creme_gris", "gris_vert", "gris_blanc"), 3),
+      ("cafe", ("brique_blanc", "creme_pierre", "beige_blanc", "claire_pierre"), 2), ("epicerie", ("gris_vert", "brique_gris", "sable_blanc", "gris_blanc"), 3),
+      ("coiffeur", ("sable_blanc", "blanche_gris", "creme_pierre", "claire_gris"), 2), ("librairie", ("creme_pierre", "brique_blanc", "gris_vert", "pierre_beige"), 4),
+      ("vetements", ("beige_blanc", "creme_blanc", "blanche_gris", "gris_blanc"), 3), ("armurerie", ("creme_gris", "brique_gris", "pierre_beige", "terre_blanc"), 2)]
 for _nom_c, _pal, _et in _L:
     def _f(v, alea, o, c=_nom_c, pal=_pal, et=_et):
-        immeuble(v, alea, c, o.get("palette", pal[int(alea.integers(len(pal)))]), et, balcon=alea.random() < 0.75)
+        immeuble(v, alea, c, o.get("palette", pal[int(alea.integers(len(pal)))]), et, balcon=alea.random() < 0.75, o=o)
     batiment("ville_immeuble_" + _nom_c, "immeuble", (22, 5 + 4 * _et + 12, 20), niveau=COMMERCES[_nom_c].get("niveau", 1), zones=("tcherno", "valmont", "clairval", "belcourt"), cave=3,
              note="immeuble mitoyen (se colle à ses voisins à l'est et à l'ouest) : %s au rez-de-chaussée, %d étages d'appartements, chambres sous les toits" % (_nom_c, _et))(_f)

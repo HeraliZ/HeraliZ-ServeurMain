@@ -204,6 +204,38 @@ class Coque:
             D.s(x, y, z, D[x, y, z].replace(self.haut[1], self.bas[1]) if self.haut[1] in D[x, y, z] else self.bas[0])
 
 
+def gabarit(L, B, haut, av=1.6, ar=0.5, elan=0.14, fin_av=0.45, fin_ar=0.30, tableau=0.0, bouchain=1.6, quille=0.45, voute=0.08, plein=2.2, releve=1.8):
+    """(demi, bord) d'une coque de longueur L et largeur B ; haut : plat-bord au milieu ; av, ar : releve de la tonture ; elan : élancement de l'étrave ;
+    fin_av, fin_ar : part de la longueur où la coque s'affine ; tableau : largeur (0 à 1) d'un arrière coupé droit, 0 = arrière rond."""
+    Hm = haut + av
+
+    def bord(w):
+        return haut + ar * max(0.0, (L * 0.3 - w) / (L * 0.3)) ** 1.5 + av * max(0.0, (w - L * 0.45) / (L * 0.55)) ** releve
+
+    def demi(w, y):
+        if y < 0 or w < 0:
+            return -1.0
+        we = L * (1 - elan) + L * elan * (min(y, Hm) / Hm) ** 0.75
+        ws = max(0.0, (haut * 0.55 - y) / (haut * 0.55)) * L * voute
+        if w >= we or w < ws:
+            return -1.0
+        m = B / 2 * (1 - quille * max(0.0, 1 - y / bouchain) ** 2)
+        k = min(y / Hm, 1.0)
+        wm = L * (1 - fin_av) + L * 0.12 * k
+        b = m
+        if w > wm:
+            b = m * (1 - ((w - wm) / (we - wm)) ** (1.7 + (plein - 1.7) * k))
+        wa = L * fin_ar * (1.25 - 0.6 * k)
+        if w < wa:
+            x = (wa - w) / max(wa - ws, 1e-6)
+            if tableau:
+                b = min(b, m * (1 - (1 - tableau) * x ** 1.6))
+            else:
+                b = min(b, m * ((1 - k) * (1 - x ** 1.8) + k * math.sqrt(max(0.0, 1 - x ** 2.6))))
+        return b
+    return demi, bord
+
+
 def pont(D, creux, y, bois, bord=None, x0=-99, x1=999, voisin=None):
     """Plancher dans la coque à la hauteur y (dessus en y + 1) ; bord : autre bois le long du bordé."""
     l = [k for k in creux if k[1] == y and x0 <= k[0] <= x1]
@@ -325,6 +357,14 @@ def anneau(cx, cz, r):
     """Contour (une case d'épaisseur, sans trou en diagonale) du disque de rayon r."""
     d = rond(cx, cz, r)
     return {(x, z) for x, z in d if any((x + a, z + b) not in d for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)))}
+
+
+def garde_ronde(v, cases, y):
+    """Garde-corps sur le bord extérieur d'un ensemble de cases (galerie ronde)."""
+    for x, z in cases:
+        q = [f for f, (a, b) in VEC.items() if (x + a, z + b) not in cases]
+        if q and v.libre(x, y, z):
+            v.pose(x, y, z, "d:garde_corps[%s]" % ",".join("%s=true" % f for f in q))
 
 
 def vers_centre(x, z, cx, cz):

@@ -73,10 +73,15 @@ Porte à carte + lecteur DEHORS à côté (à 1 ou 2 blocs, à hauteur d'œil) ;
 
 ## Composer un lieu : `villes/<zone>.py`
 - `VOIES = [{"classe": "avenue|rue|ruelle|place|chemin|sentier|piste", "points": [[x, z], ...]}, ...]` : lignes COURBES, jamais 60 blocs tout droit ; la route générale (`$S/ile/routes/reseau.json`) arrive aux portes de la zone.
+- Le réseau général est tracé : `$S/ile/routes/reseau.json`, image `$S/ile/routes/planches/reseau.jpg`. Clé `portes` = où chaque route arrive au bord de chaque grande zone (x, z, sens, largeur) : vos rues partent de
+  là. Dans les hameaux, la grande route TRAVERSE le hameau et devient toute seule une rue avec trottoirs : n'ajoutez que les petites rues. Clé `gares` : amenez une rue devant votre gare ; gardez la voie ferrée
+  libre sur 12 de large (Belcourt vers z -838, Valmont vers z 1010).
 - `POSES = [[nom, graine, x, z, quarts, {options}], ...]` : x, z = coin nord-ouest du volume une fois tourné ; quarts = quarts de tour dans le sens des aiguilles d'une montre (0 : façade au sud, 1 : à
   l'ouest, 2 : au nord, 3 : à l'est). Options : `"y"` = hauteur imposée du plancher (bâtiments reliés entre eux), sinon l'assembleur prend celle de la rue ou du terrain.
 - `v.notes["sol"]` : rien (l'assembleur aplanit sous le bâtiment et raccorde en pente douce autour, sur 3 à 6 blocs), `"pilotis"` (terrain laissé tel quel, poteaux jusqu'à y = -8), `"enterre"` (le volume apporte
   sa butte, on raccorde seulement), `"eau"` (posé sur l'eau ou le fond, rien n'est aplani).
+- Jardins, clôtures, places, mobilier de rue : fonction facultative `amenager(T, poses)` dans `villes/<zone>.py`, appelée quand le sol est fini ; elle rend `(points, loot)` : points = tableau [x, y, z, ID]
+  en coordonnées du monde, loot = `[[x, y, z, "t2_…"], …]` ; elle peut retoucher T et marquer ses parcelles (`T["occupe"] = 7`) : rien n'y pousse tout seul.
 - Entre deux bâtiments : au moins 3 blocs, sauf mitoyens. Façade tournée vers sa voie, à 2 à 6 blocs du trottoir. Devant : un vrai aménagement (allée, muret, haie, cour), jamais un carré de terre.
 - Hauteur du terrain et eau : `$S/ile/terrain/terrain.npz` (`h` dernier bloc plein, `n` huitièmes de couche au-dessus, `eau`, `mat`, `bio`, `foret`, indice [z + 2048, x + 2048]).
 

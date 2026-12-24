@@ -3386,44 +3386,6 @@
 ]
 }
 },
-"heraliz_decors:tuyau_gros": {
-"taille": [
-1,
-1,
-1
-],
-"note": "gros tuyau droit",
-"qui": "exterieur",
-"vague": 2,
-"lum": 0,
-"p": {
-"facing": [
-"north",
-"east",
-"south",
-"west"
-]
-}
-},
-"heraliz_decors:tuyau_gros_coude": {
-"taille": [
-1,
-1,
-1
-],
-"note": "coude",
-"qui": "exterieur",
-"vague": 2,
-"lum": 0,
-"p": {
-"facing": [
-"north",
-"east",
-"south",
-"west"
-]
-}
-},
 "heraliz_decors:vanne_volant": {
 "taille": [
 1,

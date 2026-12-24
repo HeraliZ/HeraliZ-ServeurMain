@@ -171,8 +171,6 @@ transformateur|2x2x2|gros transformateur à ailettes
 moteur_diesel|2x2x1|groupe moteur
 pompe_industrielle|1x1x1|pompe et volant
 cuve_inox|2x2x2|cuve ronde
-tuyau_gros|1x1x1|gros tuyau droit
-tuyau_gros_coude|1x1x1|coude
 vanne_volant|1x1x1|vanne sur tuyau
 convoyeur|1x1x1|tapis roulant
 touret_cable|1x1x1|touret

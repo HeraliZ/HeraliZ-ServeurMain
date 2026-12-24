@@ -638,7 +638,8 @@ def vieillir(v, dose=1.0, vitres=2, chutes=.22, papiers=.012, toiles=4):
         if d < 2 or not B.DEFS[B.base(int(d))]["plein"] or not (A[y + 1:, z, x] > 1).any():
             if n_t > 0 and h > 1 and B.DEFS[B.base(int(h))]["plein"]:
                 w = sum(A[y, z + dz, x + dx] > 1 and B.DEFS[B.base(int(A[y, z + dz, x + dx]))]["plein"] for dx, dz in VEC.values() if 0 <= z + dz < v.p and 0 <= x + dx < v.l)
-                if w >= 2:
+                pres = [NOMS[A[y, z + dz, x + dx]] for dx, dz in VEC.values() if 0 <= z + dz < v.p and 0 <= x + dx < v.l]
+                if w >= 2 and not any("pane" in k or "door" in k or "porte" in k or k == "" for k in pres):
                     A[y, z, x] = ids["cobweb"]
                     n_t -= 1
             continue

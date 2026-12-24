@@ -185,8 +185,19 @@ def preparer():
         if n > 4 and not p["sol"] and "route" not in p["opts"]:
             avis.append("%s : %s (%d, %d) mord sur une voie (%d blocs)" % (p["ville"], p["nom"], p["x"], p["z"], n))
     plateforme(T, poses)
-    SORTIES.mkdir(exist_ok=True)
+    # aménagements d'une ville (jardins, clôtures, places, mobilier de rue), posés sur le sol final : villes/<nom>.py : amenager(T, poses) -> (points [n, 4], loot)
     pj = []
+    for ville, _, _ in villes:
+        m = sys.modules.get("ville_" + ville)
+        if m is not None and hasattr(m, "amenager"):
+            try:
+                pts, loot = m.amenager(T, [p for p in poses if p["ville"] == ville])
+                extra = np.concatenate([np.asarray(extra, np.int64).reshape(-1, 4), np.asarray(pts, np.int64).reshape(-1, 4)])
+                pj.append({"nom": "amenagement_" + ville, "x": 0, "y": 0, "z": 0, "quarts": 0, "zone": ville, "ville": ville, "genre": "petit", "taille": [0, 0, 0, 0],
+                           "loot": [[int(a), int(b), int(c), n] for a, b, c, n in loot], "notes": {}})
+            except Exception as e:  # noqa: BLE001
+                avis.append("%s : amenager : %s: %s" % (ville, type(e).__name__, e))
+    SORTIES.mkdir(exist_ok=True)
     for p in poses:
         v = volume(p["nom"], p["graine"], p["quarts"], p["opts"])
         pj.append({"nom": p["nom"], "x": p["x"], "y": p["y"], "z": p["z"], "quarts": p["quarts"], "zone": zone_de(p["x"] + p["l"] // 2, p["z"] + p["p"] // 2), "ville": p["ville"], "genre": p["genre"],
@@ -264,6 +275,9 @@ def tables_matieres():
     global _MAT
     if _MAT is None:
         mm = module(ICI / "terrain/matieres.py", "ile_matieres")
+        mr = module(ICI / "routes/matieres_routes.py", "ile_matieres_routes")
+        if mr:                                                      # voies : codes 40 et plus
+            mm.MATIERES.update(mr.MATIERES)
         K = max(mm.MATIERES) + 1
         surf, part, ns = np.zeros((K, 6), np.uint16), np.zeros((K, 6)), np.zeros(K, np.int64)
         sous, ep, couche = np.zeros((K, 2), np.uint16), np.zeros(K, np.int64), np.zeros((K, 9), np.uint16)
@@ -309,13 +323,13 @@ def zone(P, x0, z0, L, D, vegetation=True):
         m = (pts[:, 0] >= x0) & (pts[:, 0] < x0 + L) & (pts[:, 2] >= z0) & (pts[:, 2] < z0 + D) & (pts[:, 1] >= -64) & (pts[:, 1] < 320)
         q = pts[m]
         A[q[:, 1] + 64, q[:, 2] - z0, q[:, 0] - x0] = q[:, 3]
-    if len(P.get("extra", ())):
-        points(P["extra"])
-    if vegetation:
+    if vegetation:                                                   # arbres et herbes d'abord : voies, jardins et bâtiments gardent la priorité
         if _VEG is False:
             _VEG = module(ICI / "terrain/vegetation.py", "ile_vegetation")
         if _VEG and hasattr(_VEG, "planter"):
             points(_VEG.planter(T, x0, z0, L, D))
+    if len(P.get("extra", ())):
+        points(P["extra"])
     for p in P["poses"]:
         if p["x"] >= x0 + L or p["x"] + p["l"] <= x0 or p["z"] >= z0 + D or p["z"] + p["p"] <= z0:
             continue

@@ -2,17 +2,9 @@
 import math
 
 from registre import batiment
-from _maritime import AIR, VEC, OPP, Repere, anneau, canot, cheminee, colimacon, fenetre, gros_oeuvre, lucarne, rond, vers_centre
+from _maritime import AIR, VEC, OPP, Repere, anneau, canot, cheminee, colimacon, fenetre, garde_ronde, gros_oeuvre, lucarne, rond, vers_centre
 
 BLANC, USE, ROUGE, PIERRE = "d:enduit_blanc", "d:enduit_blanc_use", "purple_concrete", "stone_bricks"
-
-
-def _garde(v, cases, y):
-    """Garde-corps sur le bord extérieur d'un ensemble de cases (galerie ronde)."""
-    for x, z in cases:
-        q = [f for f, (a, b) in VEC.items() if (x + a, z + b) not in cases]
-        if q and v.libre(x, y, z):
-            v.pose(x, y, z, "d:garde_corps[%s]" % ",".join("%s=true" % f for f in q))
 
 
 @batiment("phare", "maritime", (21, 50, 23), niveau=2, zones=("phare",), cave=4, unique=True, variantes=1, note="phare de 47 m : hall, colimaçon, chambre des gardiens, veille, lanterne et galerie")
@@ -48,7 +40,7 @@ def phare(v, alea, o):
     galerie = rond(cx, cz, 7.4)
     for x, z in galerie:
         v.pose(x, 36, z, "smooth_stone")
-    _garde(v, galerie, 37)
+    garde_ronde(v, galerie, 37)
     # colimaçon, du hall à la chambre de veille : une demi-marche par pas, large de deux
     F, pas, depart = 30, 8.5, 100 - (30 / 8.5) * 360 % 360
     for y in range(1, F):
@@ -104,8 +96,7 @@ def phare(v, alea, o):
     v.pose(cx, 46, cz, "polished_deepslate_wall")
     v.pose(cx, 47, cz, "lightning_rod[facing=up]")
     v.pose(cx, 37, cz, "smooth_stone")                                     # le feu, sur son socle
-    for j, k in enumerate(("bas", "haut")):
-        v.pose(cx, 38 + j, cz, "d:lumiere_phare[partie=%s]" % k)
+    v.pose(cx, 38, cz, "u:phare_lanterne")                                 # la seule lanterne qui tourne de l'île
     v.porte(cx, 37, cz + 4, "d:porte_phare", "south", ouverte=True)
     v.pose(cx, 39, cz + 4, "d:verriere")
     # entrée au sud : porche de pierre, marches
