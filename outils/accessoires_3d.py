@@ -77,9 +77,9 @@ SOURCES = {
     # « Speed mag » de Max Stuff : deux chargeurs de fusil couplés
     "maxstuff:speed_mag": ("tacz:gun/hk416d_geo", ["mag_standard"], "tacz:gun/uv/hk416d", True, 2),
     # crosses d'usine : icône seulement (voir plus haut)
-    "tacz:oem_stock_heavy": ("tacz:gun/ak47_geo", ["oem_stock_heavy"], "tacz:gun/uv/ak47", False, 1),
-    "tacz:oem_stock_light": ("tacz:gun/rpk_geo", ["oem_stock_light"], "tacz:gun/uv/rpk", False, 1),
-    "tacz:oem_stock_tactical": ("tacz:gun/m4a1_geo", ["oem_stock_tactical"], "tacz:gun/uv/m4a1", False, 1),
+    "tacz:oem_stock_heavy": ("wmags:gun/ak47_geo", ["oem_stock_heavy"], "tacz:gun/uv/ak47", False, 1),
+    "tacz:oem_stock_light": ("wmags:gun/rpk_geo", ["oem_stock_light"], "tacz:gun/uv/rpk", False, 1),
+    "tacz:oem_stock_tactical": ("wmags:gun/m4a1_geo", ["oem_stock_tactical"], "tacz:gun/uv/m4a1", False, 1),
 }
 
 TAILLE, SUR = 64, 4                       # icône (px), rendue SUR fois plus grande puis réduite (bords lisses)

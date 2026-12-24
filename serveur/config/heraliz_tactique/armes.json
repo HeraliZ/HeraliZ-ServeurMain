@@ -485,14 +485,6 @@
       "plafond": 19.0,
       "dispersion_min": 2.5
     },
-    "maxstuff:deagle_12g": {
-      "famille": "pistolet_pompe",
-      "rarete": "epique",
-      "degats": 11.96,
-      "tete": 1.25,
-      "plafond": 12.0,
-      "dispersion_min": 2.5
-    },
     "maxstuff:deagle_50bmg": {
       "famille": "pistolet_50bmg",
       "rarete": "legendaire",
@@ -652,12 +644,6 @@
       "rarete": "epique",
       "degats": 5.41,
       "tete": 1.7
-    },
-    "maxstuff:thunderbird_short": {
-      "famille": "pistolet_50",
-      "rarete": "epique",
-      "degats": 8.32,
-      "tete": 1.6
     },
     "maxstuff:vector9": {
       "famille": "smg_9",

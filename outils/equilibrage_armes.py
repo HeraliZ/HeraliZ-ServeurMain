@@ -98,7 +98,7 @@ DISPERSION_MIN = 2.5
 
 # Famille imposée (sinon : type de l'arme + munition)
 FAMILLE_ARME = {
-    "tacz:deagle": "pistolet_50", "maxstuff:deagle_12g": "pistolet_pompe", "maxstuff:deagle_50bmg": "pistolet_50bmg",
+    "tacz:deagle": "pistolet_50", "maxstuff:deagle_50bmg": "pistolet_50bmg",
     "tacz:minigun": "minigun",
     # MK14 (Légendaire) : en « fusil_762 » il tuait moins vite que les fusils Rares ; même famille que le M14
     "tacz:mk14": "fusil_308",
@@ -114,7 +114,7 @@ RARETE_ARME = {
     "tacz:p320": "peu_commun", "arkaniaz:tec9": "peu_commun", "maxstuff:glock_bulpup": "peu_commun",
     "tacz:b93r": "rare", "arkaniaz:g18c": "rare", "maxstuff:glock_18c": "rare", "maxstuff:mk23": "rare",
     "arkaniaz:python": "rare", "maxstuff:glock_54": "rare",
-    "tacz:deagle": "epique", "maxstuff:thunderbird_short": "epique", "maxstuff:deagle_12g": "epique",
+    "tacz:deagle": "epique",
     "maxstuff:deagle_50bmg": "legendaire",
     # mitraillettes (dès Peu commun)
     "tacz:uzi": "peu_commun", "arkaniaz:sr_2m": "peu_commun", "arkaniaz:pp19": "peu_commun",

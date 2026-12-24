@@ -56,7 +56,6 @@ PORTEES = {ident: PORTEE_NETTE for ident in (
     "gucci_attachments:muzzle_s_gsx",
     "gucci_attachments:muzzle_s_gogol9",
     "gucci_attachments:muzzle_s_z60",
-    "arkaniaz:sr25s",
     "gucci_attachments:muzzle_s_fss5",
     "gucci_attachments:muzzle_s_osprey",
     "gucci_attachments:muzzle_s_c784",

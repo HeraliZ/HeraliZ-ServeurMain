@@ -1,7 +1,6 @@
 {
  "_aide": "Écrit par modules/armes/outils/accessoires_en_main.py (jamais à la main). Accessoires TaCZ qui sortaient de l'écran tenus en main (première personne) : [x, y, z, échelle], milieu du modèle en pixels dans le repère de l'objet tenu (origine au centre de l'objet ; x = -x du modèle Bedrock, y et z du modèle), et échelle qui le fait tenir à l'écran. Lu par AccessoiresEnMain (heraliz_tactique).",
  "accessoires": {
-  "arkaniaz:sr25s": [0.0, 0.105, 1.602, 0.314],
   "gucci_attachments:grip_bipod": [0.0, -4.391, -9.875, 0.327],
   "gucci_attachments:grip_bipod1": [0.0, -3.247, 0.125, 0.55],
   "gucci_attachments:grip_bipod2": [0.0, -3.117, 0.327, 0.492],

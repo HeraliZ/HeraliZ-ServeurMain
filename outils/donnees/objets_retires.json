@@ -4,8 +4,8 @@
     "heralisz_heal:attelle_bandage": "03/11, choix du propriétaire : remplacé par le Bandage et l'Attelle séparés"
   },
   "armes": {
-    "maxstuff:deagle_12g": "03/11, choix du propriétaire : Deagle .12g (pistolet) supprimé",
-    "maxstuff:thunderbird_short": "03/11, choix du propriétaire : Thunderbird Short (pistolet) supprimé"
+    "maxstuff:deagle_12g": "03/11, choix du propriétaire : Deagle .12g (pistolet) supprimé ; 24/12 : ses fichiers sont partis avant la remise à zéro",
+    "maxstuff:thunderbird_short": "03/11, choix du propriétaire : Thunderbird Short (pistolet) supprimé ; 24/12 : ses fichiers sont partis avant la remise à zéro"
   },
   "accessoires": {
     "arkaniaz:sr25s": "23/12, audit avant l'ouverture : ne se monte sur aucune arme du jeu (silencieux du SR-25, arme retirée ; outils/accessoires.py, PROPRES)",
