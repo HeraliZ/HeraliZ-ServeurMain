@@ -147,7 +147,8 @@ public final class ChutesTroncs {
             }
             angle = Math.min(angle, (float) Mth.atan2(d, g));
         }
-        return Mth.clamp(angle - COURONNE - t.maillage.penche(t.dx, t.dz), ANGLE_MIN, ANGLE_MAX);
+        // la limite vaut pour le tronc que l'on voit ; un arbre qui penchait déjà tourne d'autant de moins, ou de plus
+        return Mth.clamp(angle - COURONNE, ANGLE_MIN, ANGLE_MAX) - t.maillage.penche(t.dx, t.dz);
     }
 
     private static void dessiner(RenderLevelStageEvent e) {
@@ -178,12 +179,13 @@ public final class ChutesTroncs {
             if (t.tampon == null || !t.miettes && part > 0.0F) {
                 int lumiere = LevelRenderer.getLightColor(l, t.pied.above(2));
                 VertexBuffer neuf = part > 0.0F ? m.envoyerEnMiettes(t.ton, lumiere) : m.envoyer(t.ton, lumiere);
-                if (neuf == null) {
-                    continue;
+                if (neuf != null) {
+                    t.fermer();
+                    t.tampon = neuf;
+                    t.miettes = part > 0.0F;
+                } else if (t.tampon == null) {
+                    continue;   // tampon commun occupé : à l'image suivante
                 }
-                t.fermer();
-                t.tampon = neuf;
-                t.miettes = part > 0.0F;
             }
             float hx = m.cx + t.dx * m.rayon, hy = m.charniere(t.dx, t.dz), hz = m.cz + t.dz * m.rayon;
             // sans son feuillage, le tronc couché achève de se poser
