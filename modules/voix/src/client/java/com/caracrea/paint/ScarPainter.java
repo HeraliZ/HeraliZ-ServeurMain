@@ -1,11 +1,8 @@
 package com.caracrea.paint;
 
 import com.caracrea.character.Appearance;
-import com.caracrea.character.BodyType;
 import com.caracrea.character.Scar;
 import com.caracrea.character.Trait;
-import com.caracrea.paint.SkinLayout.Face;
-import com.caracrea.paint.SkinLayout.Part;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -50,25 +47,23 @@ final class ScarPainter {
         return lines;
     }
 
-    /** Paints the scars on the bare skin of a vanilla-layout canvas (before the clothes go on). */
-    static void paint(Canvas canvas, Appearance a) {
+    /** Les cicatrices placées sur le devant ou l'arrière de la tête, sur une face peinte en haute définition. */
+    static void tete(Surface s, Appearance a, boolean arriere) {
         List<Line> lines = lines(a);
         if (lines.isEmpty()) {
             return;
         }
-        BodyType type = a.bodyType();
         int skin = BodyPainter.skinColor(a);
-        for (Line line : lines) {
-            Part part = Part.valueOf(line.part().name());
-            Face face = line.back() ? Face.BACK : Face.FRONT;
-            float[] cube = Scar.cube(line.part(), type);
-            Pen pen = Pen.of(canvas, part, face, type);
-            // Pen units are quarter texels; one texel is one model unit.
-            pen.shadeSmooth((fx, fy, current) -> {
-                float bx = line.back() ? cube[0] + cube[3] - fx / 4 : cube[0] + fx / 4;
-                float by = cube[1] + fy / 4;
-                return over(current, skin, line, bx, by);
-            });
+        for (int py = 0, i = 0; py < s.h; py++) {
+            float by = -8 + (py + 0.5F) / s.f / 4;
+            for (int px = 0; px < s.w; px++, i++) {
+                float bx = -4 + (px + 0.5F) / s.f / 4;
+                int avant = s.argb(i);
+                int apres = apply(avant, skin, lines, Scar.Part.HEAD, arriere, arriere ? -bx : bx, by);
+                if (apres != avant) {
+                    s.poser(i, Colors.red(apres), Colors.green(apres), Colors.blue(apres));
+                }
+            }
         }
     }
 

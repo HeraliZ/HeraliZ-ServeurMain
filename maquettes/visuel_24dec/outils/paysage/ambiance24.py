@@ -22,7 +22,7 @@ LUM = np.array((0.2126, 0.7152, 0.0722))
 
 # =========================================================================================== RÉGLAGES : lus dans le code Java
 _AMB = "modules/monde/src/client/java/fr/heralisz/utils/ambiance"
-_ESSAI = Path(os.environ.get("HZ_ESSAI", "/tmp/claude-0/s/673933148454/scratchpad")) / "paysage/pt3/b" / _AMB       # correctif pas encore posé
+_ESSAI = Path(os.environ.get("HZ_ESSAI", "/tmp/claude-0/s/673933148454/scratchpad")) / "paysage/pt4/b" / _AMB       # correctif pas encore posé
 JAVA = Path(os.environ.get("HZ_JAVA") or next((d for d in (Path(__file__).resolve().parents[4] / _AMB, _ESSAI) if (d / "Lumiere.java").exists()), _ESSAI))
 
 
@@ -244,12 +244,14 @@ class Etat:
         if local > 0.01:
             t = (0.38, 0.48, 0.20) if z["gaz"] >= max(z["radiation"], z["froid"]) else (0.55, 0.56, 0.25) if z["radiation"] >= z["froid"] else (0.82, 0.88, 0.95)
             c = mix(c, np.array(t), min(0.85, local))
+            if externe and self.ciel_neuf and self.froid:                # neige, soleil bas : un peu de rose et d'or
+                c = mix(c, voulu, P.get("FROID_DORE", 0.0) * self.froid * (1 - float(lisse(0.20, 0.55, max(0.0, self.soleil)))) * (1 - self.nuit) * (1 - self.nuages))
         if self.brume > 0.01 and not externe:
             t = np.array((0.92, 0.94, 0.97)) * mix(0.78, 0.16, self.nuit)
             if self.ciel_neuf and "MATIN_SOLEIL" in P:                   # dorée face au soleil levant
                 t = mix(self.bas_vers(P["MATIN_DOS"] / 255.0, P["MATIN_SOLEIL"] / 255.0, np.float64(regard[0]), np.float64(regard[2])), t, self.nuit)
             c = mix(c, t, self.brume * 0.75)
-        return c, float(np.clip((np.abs(c - voulu).max() - 0.06) / 0.20, 0, 1)) * (1 - self.brume)
+        return c, float(np.clip((np.abs(c - voulu).max() - 0.06) / 0.20, 0, 1)) * (1 - self.brume) * (1 - 0.75 * self.froid)
 
     def brume_distances(self, vue):
         far, z = vue * 16.0, self.zone

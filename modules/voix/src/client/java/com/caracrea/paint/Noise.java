@@ -19,21 +19,39 @@ public final class Noise {
         return hash(x, y, seed) * 2 - 1;
     }
 
-    /** Smooth value noise in [0, 1]; {@code scale} is the size of a cell in pixels. */
+    /** Côté de la table du bruit lissé, et nombre de ses cases par cellule de bruit. */
+    private static final int TABLE = 256;
+    private static final int CASES = 16;
+    private static final float[] LISSE = new float[TABLE * TABLE];
+
+    static {
+        int cellules = TABLE / CASES;
+        for (int y = 0; y < TABLE; y++) {
+            int y0 = y / CASES;
+            float ty = fade((y % CASES + 0.5F) / CASES);
+            for (int x = 0; x < TABLE; x++) {
+                int x0 = x / CASES;
+                float tx = fade((x % CASES + 0.5F) / CASES);
+                float a = hash(x0, y0, 71);
+                float b = hash((x0 + 1) % cellules, y0, 71);
+                float c = hash(x0, (y0 + 1) % cellules, 71);
+                float d = hash((x0 + 1) % cellules, (y0 + 1) % cellules, 71);
+                float top = a + (b - a) * tx;
+                LISSE[y * TABLE + x] = top + (c + (d - c) * tx - top) * ty;
+            }
+        }
+    }
+
+    /**
+     * Smooth value noise in [0, 1]; {@code scale} is the size of a cell. Lu dans une table calculée une fois (décalée selon
+     * la graine) : le bruit est partout dans la peinture, c'est lui qui en faisait le temps.
+     */
     public static float smooth(float x, float y, float scale, long seed) {
-        float fx = x / scale;
-        float fy = y / scale;
-        int x0 = (int) Math.floor(fx);
-        int y0 = (int) Math.floor(fy);
-        float tx = fade(fx - x0);
-        float ty = fade(fy - y0);
-        float a = hash(x0, y0, seed);
-        float b = hash(x0 + 1, y0, seed);
-        float c = hash(x0, y0 + 1, seed);
-        float d = hash(x0 + 1, y0 + 1, seed);
-        float top = a + (b - a) * tx;
-        float bottom = c + (d - c) * tx;
-        return top + (bottom - top) * ty;
+        float k = CASES / scale;
+        long h = (seed ^ (seed >>> 29)) * 0x9E3779B97F4A7C15L;
+        int ix = (int) (x * k + 65536) + (int) (h >>> 40) & TABLE - 1;
+        int iy = (int) (y * k + 65536) + (int) (h >>> 52) & TABLE - 1;
+        return LISSE[iy * TABLE + ix];
     }
 
     /** Two octaves of smooth noise, in [0, 1]. */

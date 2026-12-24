@@ -1,6 +1,5 @@
 package com.caracrea.client;
 
-import com.caracrea.CaraCrea;
 import com.caracrea.CaraCreaConfig;
 import com.caracrea.character.Appearance;
 import com.caracrea.character.BodyType;
@@ -8,114 +7,177 @@ import com.caracrea.model.Bone;
 import com.caracrea.model.BoxSpec;
 import com.caracrea.model.CharacterModelSpec;
 import com.caracrea.model.Slot;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.model.HumanoidModel;
-import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
-import net.minecraft.client.model.geom.builders.CubeDeformation;
-import net.minecraft.client.model.geom.builders.CubeListBuilder;
-import net.minecraft.client.model.geom.builders.LayerDefinition;
-import net.minecraft.client.model.geom.builders.MeshDefinition;
-import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.player.AbstractClientPlayer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.Direction;
 import net.minecraft.world.entity.EquipmentSlot;
 
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * The 3D body: the six vanilla bones (same pivots, so it follows every
  * vanilla or modded animation copied from the player model) carrying the
- * cubes of {@link CharacterModelSpec}, the head included: it is drawn from
- * the atlas with its high-definition face.
+ * cubes of {@link CharacterModelSpec}, the head and the arms included.
+ *
+ * <p>Les boîtes d'une apparence sont réunies une fois pour toutes, par os et par famille (corps, cheveux, vêtements,
+ * chaussures) : à chaque image, une seule pose par os et une seule pièce par famille, au lieu d'une par boîte.
  */
 public class DetailModel extends HumanoidModel<AbstractClientPlayer> {
-    public static final ModelLayerLocation DEFAULT = new ModelLayerLocation(new ResourceLocation(CaraCrea.MOD_ID, "body"), "main");
-    public static final ModelLayerLocation SLIM = new ModelLayerLocation(new ResourceLocation(CaraCrea.MOD_ID, "body_slim"), "main");
+    private static final int BONES = Bone.values().length;
+    private static final int GROUPS = BoxSpec.Group.VALUES.length;
+    /** Les boîtes déjà construites : elles ne changent jamais et servent à toutes les apparences. */
+    private static final Map<BoxSpec, ModelPart.Cube> CUBES = new IdentityHashMap<>();
 
-    private record Detail(ModelPart part, BoxSpec spec) {
+    /** Le corps de chaque apparence : ses pièces, par os puis par famille (null : rien). */
+    private final Map<Appearance, ModelPart[]> bodies = new HashMap<>();
+    private ModelPart[] shown;
+    /** Familles cachées pour le joueur en cours (un bit par famille). */
+    private int hidden;
+
+    public DetailModel() {
+        super(skeleton());
+        CharacterModelSpec.boxes(BodyType.MALE);   // préparé au chargement du jeu, pas à la première rencontre d'un joueur
     }
 
-    private final List<Detail> details = new ArrayList<>();
-    /** Which cubes each appearance shows, computed once per look instead of every frame. */
-    private final Map<Appearance, boolean[]> shown = new HashMap<>();
-
-    public DetailModel(ModelPart root, BodyType type) {
-        super(root);
-        for (BoxSpec box : CharacterModelSpec.boxes(type)) {
-            details.add(new Detail(bone(box.bone()).getChild(box.name()), box));
+    private static ModelPart skeleton() {
+        Map<String, ModelPart> bones = new HashMap<>();
+        bones.put("hat", new ModelPart(List.of(), Map.of()));
+        for (Bone bone : Bone.values()) {
+            bones.put(bone.partName, new ModelPart(List.of(), Map.of()));
         }
+        return new ModelPart(List.of(), bones);
     }
 
-    private ModelPart bone(Bone bone) {
+    private ModelPart bone(int bone) {
         return switch (bone) {
-            case HEAD -> head;
-            case BODY -> body;
-            case RIGHT_ARM -> rightArm;
-            case LEFT_ARM -> leftArm;
-            case RIGHT_LEG -> rightLeg;
-            case LEFT_LEG -> leftLeg;
+            case 0 -> head;
+            case 1 -> body;
+            case 2 -> rightArm;
+            case 3 -> leftArm;
+            case 4 -> rightLeg;
+            default -> leftLeg;
         };
     }
 
-    public static LayerDefinition createLayer(BodyType type) {
-        MeshDefinition mesh = new MeshDefinition();
-        PartDefinition root = mesh.getRoot();
-        CubeListBuilder empty = CubeListBuilder.create();
-        root.addOrReplaceChild("head", empty, PartPose.ZERO);
-        root.addOrReplaceChild("hat", empty, PartPose.ZERO);
-        root.addOrReplaceChild("body", empty, PartPose.ZERO);
-        for (Bone bone : new Bone[]{Bone.RIGHT_ARM, Bone.LEFT_ARM, Bone.RIGHT_LEG, Bone.LEFT_LEG}) {
-            root.addOrReplaceChild(bone.partName, empty, PartPose.offset(bone.pivotX(), bone.pivotY(type), bone.pivotZ()));
+    // ----------------------------------------------------------- construction
+
+    private static ModelPart[] build(Appearance appearance) {
+        List<List<ModelPart.Cube>> cubes = new ArrayList<>();
+        List<Map<String, ModelPart>> turned = new ArrayList<>();
+        for (int i = 0; i < BONES * GROUPS; i++) {
+            cubes.add(new ArrayList<>());
+            turned.add(new HashMap<>());
         }
-        for (BoxSpec box : CharacterModelSpec.boxes(type)) {
-            CubeListBuilder cube = CubeListBuilder.create().texOffs(box.slot().texOffsU(), box.slot().texOffsV());
-            if (box.texScale() != 1) {
-                // The head: twice the pixels per unit, for the high-definition face.
-                cube.addBox(box.x() - box.pivotX(), box.y() - box.pivotY(), box.z() - box.pivotZ(), box.w(), box.h(), box.d(),
-                        CubeDeformation.NONE, box.texScale(), box.texScale());
+        for (BoxSpec box : CharacterModelSpec.visible(appearance)) {
+            int at = box.bone().ordinal() * GROUPS + box.group().ordinal();
+            ModelPart.Cube cube = CUBES.computeIfAbsent(box, DetailModel::cube);
+            if (box.isRotated()) {
+                ModelPart part = new ModelPart(List.of(cube), Map.of());
+                PartPose pose = PartPose.offsetAndRotation(box.pivotX(), box.pivotY(), box.pivotZ(), box.rotX(), box.rotY(), box.rotZ());
+                part.setInitialPose(pose);
+                part.loadPose(pose);
+                turned.get(at).put(box.name(), part);
             } else {
-                // Texture on whole pixels, geometry at the real size: the difference is a deformation.
-                float growX = (box.w() - box.texW()) / 2;
-                float growY = (box.h() - box.texH()) / 2;
-                float growZ = (box.d() - box.texD()) / 2;
-                cube.addBox(box.x() - box.pivotX() + growX, box.y() - box.pivotY() + growY, box.z() - box.pivotZ() + growZ,
-                        box.texW(), box.texH(), box.texD(), new CubeDeformation(growX, growY, growZ));
+                cubes.get(at).add(cube);
             }
-            root.getChild(box.bone().partName).addOrReplaceChild(box.name(), cube,
-                    PartPose.offsetAndRotation(box.pivotX(), box.pivotY(), box.pivotZ(), box.rotX(), box.rotY(), box.rotZ()));
         }
-        return LayerDefinition.create(mesh, Slot.TEXTURE, Slot.TEXTURE);
+        ModelPart[] parts = new ModelPart[BONES * GROUPS];
+        for (int i = 0; i < parts.length; i++) {
+            if (!cubes.get(i).isEmpty() || !turned.get(i).isEmpty()) {
+                parts[i] = new ModelPart(cubes.get(i), turned.get(i));
+            }
+        }
+        return parts;
     }
+
+    /** Texture sur des points entiers, boîte à sa vraie taille : la différence est une déformation. */
+    private static ModelPart.Cube cube(BoxSpec box) {
+        float growX = (box.w() - box.texW()) / 2;
+        float growY = (box.h() - box.texH()) / 2;
+        float growZ = (box.d() - box.texD()) / 2;
+        float texture = Slot.TEXTURE * box.texScale();
+        return new ModelPart.Cube(box.texU(), box.texV(),
+                box.x() - box.pivotX() + growX, box.y() - box.pivotY() + growY, box.z() - box.pivotZ() + growZ,
+                box.texW(), box.texH(), box.texD(), growX, growY, growZ, false, texture, texture, faces(box.faces()));
+    }
+
+    /** Les faces à dessiner, dans les directions de Minecraft (Y vers le bas : le dessus d'une boîte est « DOWN »). */
+    private static Set<Direction> faces(int faces) {
+        Set<Direction> set = EnumSet.noneOf(Direction.class);
+        if ((faces & BoxSpec.TOP) != 0) {
+            set.add(Direction.DOWN);
+        }
+        if ((faces & BoxSpec.BOTTOM) != 0) {
+            set.add(Direction.UP);
+        }
+        if ((faces & BoxSpec.RIGHT) != 0) {
+            set.add(Direction.WEST);
+        }
+        if ((faces & BoxSpec.FRONT) != 0) {
+            set.add(Direction.NORTH);
+        }
+        if ((faces & BoxSpec.LEFT) != 0) {
+            set.add(Direction.EAST);
+        }
+        if ((faces & BoxSpec.BACK) != 0) {
+            set.add(Direction.SOUTH);
+        }
+        return set;
+    }
+
+    // ---------------------------------------------------------------- dessin
 
     /** Shows the cubes of this character; hair and clothing accents hide under armour that would cover them. */
     public void showFor(Appearance appearance, AbstractClientPlayer player) {
-        boolean helmet = !player.getItemBySlot(EquipmentSlot.HEAD).isEmpty() && CaraCreaConfig.CLIENT.hideHairUnderHelmet.get();
-        boolean chestplate = !player.getItemBySlot(EquipmentSlot.CHEST).isEmpty();
-        boolean leggings = !player.getItemBySlot(EquipmentSlot.LEGS).isEmpty();
-        if (shown.size() > 256) {
-            shown.clear();
+        hidden = 0;
+        if (!player.getItemBySlot(EquipmentSlot.HEAD).isEmpty() && CaraCreaConfig.CLIENT.hideHairUnderHelmet.get()) {
+            hidden |= 1 << BoxSpec.Group.HAIR_HEAD.ordinal();
         }
-        boolean[] visibleFor = shown.computeIfAbsent(appearance, a -> {
-            boolean[] flags = new boolean[details.size()];
-            for (int i = 0; i < flags.length; i++) {
-                flags[i] = details.get(i).spec().isVisible(a);
+        if (!player.getItemBySlot(EquipmentSlot.CHEST).isEmpty()) {
+            hidden |= 1 << BoxSpec.Group.CLOTH_TORSO.ordinal();
+        }
+        if (!player.getItemBySlot(EquipmentSlot.LEGS).isEmpty()) {
+            hidden |= 1 << BoxSpec.Group.CLOTH_LEGS.ordinal();
+        }
+        shown = bodies.get(appearance);
+        if (shown == null) {
+            if (bodies.size() > 256) {
+                bodies.clear();
             }
-            return flags;
-        });
-        for (int i = 0; i < details.size(); i++) {
-            Detail detail = details.get(i);
-            BoxSpec spec = detail.spec();
-            boolean visible = visibleFor[i] && switch (spec.group()) {
-                case HAIR_HEAD -> !helmet;
-                case CLOTH_TORSO -> !chestplate;
-                case CLOTH_LEGS -> !leggings;
-                default -> true;
-            };
-            detail.part().visible = visible;
+            shown = build(appearance);
+            bodies.put(appearance, shown);
+        }
+    }
+
+    @Override
+    public void renderToBuffer(PoseStack pose, VertexConsumer buffer, int light, int overlay, float r, float g, float b, float a) {
+        if (shown == null) {
+            return;
+        }
+        for (int i = 0; i < BONES; i++) {
+            ModelPart bone = bone(i);
+            if (!bone.visible) {
+                continue;
+            }
+            pose.pushPose();
+            bone.translateAndRotate(pose);
+            for (int group = 0; group < GROUPS; group++) {
+                ModelPart part = shown[i * GROUPS + group];
+                if (part != null && (hidden & 1 << group) == 0) {
+                    part.render(pose, buffer, light, overlay, r, g, b, a);
+                }
+            }
+            pose.popPose();
         }
     }
 }

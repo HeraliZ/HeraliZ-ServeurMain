@@ -90,14 +90,15 @@ public final class ContourProtege {
             }
             PlayerModel<AbstractClientPlayer> corps = this.getParentModel();
             corps.copyPropertiesTo(this.coque);
-            // seulement les membres (la seconde couche du skin est déjà sous la coque)
+            // seulement les membres (la seconde couche du skin est déjà sous la coque) ; tous, même quand le modèle de Minecraft
+            // les cache : CaraCrea dessine à leur place son corps en 3D, et le contour ne suivait plus que les bras
             this.coque.setAllVisible(false);
-            this.coque.head.visible = corps.head.visible;
-            this.coque.body.visible = corps.body.visible;
-            this.coque.leftArm.visible = corps.leftArm.visible;
-            this.coque.rightArm.visible = corps.rightArm.visible;
-            this.coque.leftLeg.visible = corps.leftLeg.visible;
-            this.coque.rightLeg.visible = corps.rightLeg.visible;
+            this.coque.head.visible = true;
+            this.coque.body.visible = true;
+            this.coque.leftArm.visible = true;
+            this.coque.rightArm.visible = true;
+            this.coque.leftLeg.visible = true;
+            this.coque.rightLeg.visible = true;
             VertexConsumer vc = buffers.getBuffer(Types.CONTOUR);
             this.coque.renderToBuffer(pose, vc, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, ROUGE, VERT, BLEU, ALPHA);
         }

@@ -32,7 +32,7 @@ def etats(pile, espace, nom):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--minecraft", type=Path)
-    ap.add_argument("--familles", default="rues,facades,toits,interieurs,industrie,place")
+    ap.add_argument("--familles", default="rues,facades,toits,interieurs,industrie")
     ap.add_argument("--fichiers", type=Path, help="écrit la liste des fichiers posés : ce qu'ils remplacent, ou nouveau")
     o = ap.parse_args()
     fam = [f for f in o.familles.split(",") if (LOTS / ("ville_" + f)).is_dir()]

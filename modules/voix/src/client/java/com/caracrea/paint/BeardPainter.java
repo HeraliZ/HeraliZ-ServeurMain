@@ -1,189 +1,234 @@
 package com.caracrea.paint;
 
 import com.caracrea.character.Appearance;
-import com.caracrea.character.BodyType;
 import com.caracrea.character.Catalog;
 import com.caracrea.character.FaceState;
 import com.caracrea.character.Trait;
-import com.caracrea.paint.SkinLayout.Face;
-import com.caracrea.paint.SkinLayout.Part;
 
-/** Facial hair on the jaw, leaving the mouth clear even when it opens. */
+/**
+ * Barbes et moustaches, poil par poil : des mèches qui suivent la joue vers le menton, plus rares au bord (la ligne de la
+ * barbe s'efface au lieu d'être découpée), plus sombres dans les creux. La bouche se peint par-dessus la barbe, la
+ * moustache par-dessus la lèvre du haut : les lèvres restent visibles, même en parlant.
+ */
 final class BeardPainter {
+    private static final int RASE = 1;
+    private static final int MOUSTACHE = 2;
+    private static final int BOUC = 3;
+    private static final int COLLIER = 4;
+    private static final int COURTE = 5;
+    private static final int FOURNIE = 6;
+
     private BeardPainter() {
     }
 
-    static void paint(Canvas canvas, Appearance a, FaceState state) {
+    private static float pas(float a, float b, float x) {
+        return FacePainter.pas(a, b, x);
+    }
+
+    /** Teintes du poil : sombre, moyen, clair. */
+    private static float[] teintes(Appearance a) {
+        int c = Catalog.swatch(a, Trait.HAIR_COLOR).argb();
+        int peau = BodyPainter.skinColor(a);
+        c = Colors.shade(c, 0.86F);
+        // une barbe se voit toujours sur la peau (cheveux blonds sur peau claire, noirs sur peau noire)
+        if (Math.abs(Colors.luminance(c) - Colors.luminance(peau)) < 0.10F) {
+            c = Colors.shade(c, Colors.luminance(peau) > 0.35F ? 0.78F : 0.60F);
+        }
+        return new float[]{Colors.red(c), Colors.green(c), Colors.blue(c), Colors.luminance(c)};
+    }
+
+    /** Une mèche en un point : 0 (creux entre deux poils) à 1 (poil qui prend la lumière). {@code p} en travers, {@code q} le long. */
+    private static float poil(float p, float q, long seed) {
+        return 0.68F * Noise.smooth(p, q, 1, seed) + 0.32F * Noise.smooth(p * 2.1F + 7, q * 1.7F, 1, seed + 1);
+    }
+
+    private static void poser(Surface s, int i, float[] t, float dens, float n, float lum) {
+        // clairsemé au bord : on y voit d'abord les poils les plus nets
+        float k = dens >= 0.98F ? 0.96F : Math.min(0.96F, dens * (0.45F + 1.05F * n) * 1.05F);
+        float ton = (0.74F + 0.46F * n) * lum;
+        float clair = t[3] < 0.2F ? 9 * n : 0;                     // un poil noir garde un reflet froid
+        s.fondre(i, t[0] * ton + clair, t[1] * ton + clair, t[2] * ton + clair * 1.2F, k);
+    }
+
+    // -------------------------------------------------------------------- devant
+
+    /** Ligne haute de la barbe sur la joue, à {@code ax} du milieu du visage. */
+    private static float joue(float ax, float milieu, float cote) {
+        return milieu - (milieu - cote) * pas(7.0F, 15.5F, ax);
+    }
+
+    /** Le bas du visage dans un état de la bouche : barbe, lèvres, puis moustache (lignes sous {@link FacePainter#ligneBouche}). */
+    static void devant(Surface s, Appearance a, FaceState state) {
         int style = a.get(Trait.FACIAL_HAIR);
-        if (style == 0) {
+        FacePainter.Mouth m = FacePainter.mouth(a, state);
+        int y0 = FacePainter.ligneBouche(a);
+        if (style != 0) {
+            poils(s, a, m, style, false, y0, 32);
+        }
+        FacePainter.bouche(s, a, state);
+        if (style != 0 && style != COLLIER) {
+            poils(s, a, m, style, true, y0, 32);
+        }
+    }
+
+    /** Ce qui ne bouge jamais : les favoris et le haut de la barbe, à hauteur des yeux. */
+    static void fixe(Surface s, Appearance a) {
+        int style = a.get(Trait.FACIAL_HAIR);
+        if (style != 0) {
+            FacePainter.Mouth m = FacePainter.mouth(a, FaceState.NEUTRAL);
+            poils(s, a, m, style, false, 18, FacePainter.ligneBouche(a));
+            if (style != COLLIER) {
+                poils(s, a, m, style, true, 20, FacePainter.ligneBouche(a));
+            }
+        }
+    }
+
+    private static void poils(Surface s, Appearance a, FacePainter.Mouth m, int style, boolean moustache, int de, int a1) {
+        float[] t = teintes(a);
+        long seed = a.seed(Trait.FACIAL_HAIR) + 100;
+        int f = s.f;
+        for (int py = de * f; py < a1 * f; py++) {
+            float y = (py + 0.5F) / f;
+            for (int px = 0; px < s.w; px++) {
+                float x = (px + 0.5F) / f;
+                float ax = Math.abs(x - 16);
+                float d = moustache ? moustache(m, ax, y, style) : barbe(m, ax, y, style);
+                if (d <= 0.01F) {
+                    continue;
+                }
+                int i = py * s.w + px;
+                if (style == RASE) {
+                    // barbe de trois jours : une ombre, piquée de points fins
+                    float n = Noise.hash(px, py, seed);
+                    float k = d * (0.20F + 0.34F * n * n);
+                    s.fondre(i, t[0] * 0.92F, t[1] * 0.92F, t[2] * 0.95F, k);
+                    continue;
+                }
+                float cote = x < 16 ? -1 : 1;
+                float n;
+                float lum;
+                if (moustache) {
+                    // les poils partent du nez vers les coins
+                    float p = y * 2.1F - ax * 0.62F;
+                    float q = ax * 0.62F + y * 0.3F;
+                    n = poil(p * 1.15F, q + 9 * cote, seed + 3);
+                    lum = 1.02F - 0.16F * pas(m.upperEdge() - 1.8F, m.upperEdge() + 0.6F, y);
+                } else {
+                    float p = (x - 16) * 2.35F - cote * (y - 22) * 0.42F;
+                    n = poil(p, y * 0.72F, seed);
+                    float longue = style == FOURNIE ? 1 : 0.55F;
+                    lum = 1.04F + 0.14F * Relief.cloche(((x - 14.6F) * (x - 14.6F) / 9 + (y - 29.2F) * (y - 29.2F) / 2.2F)) * longue
+                            - 0.20F * longue * Relief.cloche(((ax - 0) * (ax - 0) / 16 + (y - m.bottom() + 0.2F) * (y - m.bottom() + 0.2F) / 0.7F))
+                            - 0.16F * longue * pas(11.5F, 16, ax) - 0.12F * pas(30.6F, 32, y);
+                }
+                poser(s, i, t, d, n, lum);
+            }
+        }
+    }
+
+    /** Densité de la barbe (hors moustache) sur le devant. */
+    private static float barbe(FacePainter.Mouth m, float ax, float y, int style) {
+        // un peu de peau nue autour des lèvres
+        float bx = ax / (m.halfWidth() + 0.7F);
+        float by = (y - (m.lineY() + 0.20F)) / (m.lowerThickness() + (style == RASE ? 0.75F : 0.30F));
+        float bouche = style == RASE ? pas(0.86F, 1.30F, (float) Math.sqrt(bx * bx + by * by)) : pas(0.74F, 1.00F, (float) Math.sqrt(bx * bx + by * by));
+        switch (style) {
+            case RASE -> {
+                float l = joue(ax, 25.2F, 22.6F);
+                return Math.max(pas(l - 1.6F, l + 1.8F, y) * bouche, moustache(m, ax, y, RASE)) * 0.95F;
+            }
+            case MOUSTACHE -> {
+                return 0;
+            }
+            case BOUC -> {
+                float bas = m.bottom() - 0.2F;
+                float demi = 3.5F + 0.7F * pas(bas, bas + 3, y);
+                float menton = pas(bas + 0.1F + 0.5F * (ax / demi) * (ax / demi), bas + 1.2F, y) * pas(demi + 0.7F, demi - 0.7F, ax);
+                float mouche = 0.85F * pas(1.05F, 0.35F, ax) * pas(bas - 1.0F, bas - 0.3F, y);
+                float coin = m.halfWidth() + 1.05F;
+                float lien = 0.92F * pas(1.0F, 0.30F, Math.abs(ax - coin + 0.10F * (y - m.lineY()))) * pas(m.lineY() - 1.6F, m.lineY() - 0.4F, y)
+                        * pas(bas + 3.4F, bas + 1.6F, y);
+                return Math.max(menton, Math.max(mouche * bouche, lien));
+            }
+            case COLLIER -> {
+                float ligne = 29.5F - 7.6F * pas(9.5F, 15.6F, ax) * pas(9.5F, 15.6F, ax);
+                return pas(ligne - 0.5F, ligne + 0.7F, y) * 0.97F;
+            }
+            case COURTE -> {
+                float l = joue(ax, 25.8F, 22.7F);
+                return pas(l - 1.3F, l + 1.5F, y) * bouche * 0.93F;
+            }
+            default -> {
+                float l = joue(ax, 25.0F, 21.6F);
+                return Math.min(1, pas(l - 1.1F, l + 1.0F, y) * bouche * 1.02F);
+            }
+        }
+    }
+
+    /** Densité de la moustache : deux ailes qui partent du creux sous le nez et retombent aux coins. */
+    private static float moustache(FacePainter.Mouth m, float ax, float y, int style) {
+        if (style == COLLIER) {
+            return 0;
+        }
+        float epais = style == FOURNIE ? 1.35F : style == RASE ? 0.75F : style == MOUSTACHE ? 1.15F : 1.0F;
+        float demi = m.halfWidth() + 1.25F * epais;
+        if (ax > demi + 0.4F) {
+            return 0;
+        }
+        float t = ax / demi;
+        float levre = m.upperEdge() - m.upperThickness();
+        float haut = levre - 0.75F - 1.55F * epais * (1 - 0.55F * t * t) + 0.75F * Relief.cloche(ax * ax * 1.6F);
+        float bas = levre + 0.62F + 1.45F * t * t * t;
+        float bord = style == RASE ? 0.8F : 0.42F;
+        return pas(haut - bord, haut + bord, y) * pas(bas + bord, bas - bord * 0.6F, y) * pas(demi + 0.35F, demi - 0.9F, ax);
+    }
+
+    // ----------------------------------------------------------------- les côtés
+
+    /** Favoris, joue et mâchoire sur un côté de la tête ({@code v} : distance depuis le visage). */
+    static void cote(Surface s, Appearance a, boolean droit) {
+        int style = a.get(Trait.FACIAL_HAIR);
+        if (style == 0 || style == MOUSTACHE || style == BOUC) {
             return;
         }
-        BodyType type = a.bodyType();
-        int hair = Colors.shade(Catalog.swatch(a, Trait.HAIR_COLOR).argb(), 0.85F);
-        long seed = a.seed(Trait.FACIAL_HAIR) + 100;
-        FacePainter.Mouth mouth = FacePainter.mouth(a, state);
-        Pen front = Pen.of(canvas, Part.HEAD, Face.FRONT, type);
-        Pen hat = Pen.of(canvas, Part.HAT, Face.FRONT, type);
-
-        // The front of the head uses smooth shapes, so beards have clean outlines on the 8x head too.
-        switch (style) {
-            case 1 -> { // stubble
-                front.shadeSmooth((fx, fy, current) -> {
-                    float cover = jaw(fx, fy, 22) * (1 - mouthMask(mouth, fx, fy, 0.8F));
-                    cover = Math.max(cover, mustache(mouth, fx, fy, 0.6F) * 0.8F);
-                    if (cover <= 0) {
-                        return current;
-                    }
-                    float n = Noise.hash((int) Math.floor(fx * 2), (int) Math.floor(fy * 2), seed);
-                    return n < 0.55F ? Colors.over(current, Colors.fade(hair, 0.42F * cover * (0.6F + 0.4F * n / 0.55F))) : current;
-                });
-                sides(canvas, type, hair, seed, 22, 0.3F, false);
-            }
-            case 2 -> // mustache
-                    front.shadeSmooth((fx, fy, current) -> blendHair(current, hair, mustache(mouth, fx, fy, 1.0F) * 0.94F, fx, fy, seed));
-            case 3 -> // goatee
-                    front.shadeSmooth((fx, fy, current) -> {
-                        float cover = mustache(mouth, fx, fy, 1.0F) * 0.94F;
-                        float cx = Math.abs(fx - 16);
-                        // A chin beard joined to the moustache at the corners of the mouth. A strip of
-                        // skin stays under the lower lip, so the beard never reads as an open mouth.
-                        float bottom = mouth.bottom();
-                        // Down to the bottom of the face, a little wider at the jaw, with rounded shoulders.
-                        float halfWidth = 2.9F + 0.6F * Colors.clamp01((fy - bottom) / 5);
-                        float chinTop = bottom + 0.1F + 0.8F * (cx / halfWidth) * (cx / halfWidth);
-                        float chin = smooth(chinTop - 0.35F, chinTop + 0.35F, fy) * smooth(halfWidth + 0.35F, halfWidth - 0.35F, cx);
-                        // A thin soul patch in the middle of that strip.
-                        float patch = smooth(0.9F, 0.5F, cx) * smooth(bottom - 0.7F, bottom - 0.3F, fy);
-                        float cornerX = mouth.halfWidth() + 0.9F;
-                        float corner = smooth(0.7F, 0.3F, Math.abs(cx - cornerX))
-                                * smooth(mouth.lineY() - 0.5F, mouth.lineY(), fy) * smooth(bottom + 2.2F, bottom + 1.4F, fy);
-                        // Softer, hairier edges than a solid shape.
-                        float body = Math.max(chin, corner) * 0.86F;
-                        if (body < 0.86F) {
-                            body *= 0.7F + 0.3F * Noise.hash((int) Math.floor(fx * 2), (int) Math.floor(fy * 2), seed + 7);
-                        }
-                        return blendHair(current, hair, Math.max(cover, Math.max(body, patch * 0.8F)), fx, fy, seed);
-                    });
-            case 4 -> { // chinstrap
-                front.shadeSmooth((fx, fy, current) -> {
-                    float cx = Math.abs(fx - 16);
-                    float jawLine = 29.6F - Math.max(0, cx - 11) * 1.4F;
-                    float cover = Math.max(smooth(jawLine - 0.4F, jawLine + 0.4F, fy), smooth(13.1F, 13.9F, cx) * smooth(19.6F, 20.4F, fy));
-                    return blendHair(current, hair, cover * 0.9F * (1 - mouthMask(mouth, fx, fy, 0.5F)), fx, fy, seed);
-                });
-                sides(canvas, type, hair, seed, 20, 0.9F, true);
-            }
-            case 5 -> { // short beard
-                front.shadeSmooth((fx, fy, current) -> {
-                    float cover = jaw(fx, fy, 23.5F) * (1 - mouthMask(mouth, fx, fy, 1.0F)) * 0.9F;
-                    cover = Math.max(cover, mustache(mouth, fx, fy, 1.0F) * 0.94F);
-                    return blendHair(current, hair, cover, fx, fy, seed);
-                });
-                sides(canvas, type, hair, seed, 22, 0.85F, false);
-            }
-            default -> { // full beard
-                front.shadeSmooth((fx, fy, current) -> {
-                    float cover = jaw(fx, fy, 22.5F) * (1 - mouthMask(mouth, fx, fy, 1.0F)) * 0.95F;
-                    cover = Math.max(cover, mustache(mouth, fx, fy, 1.3F) * 0.95F);
-                    return blendHair(current, hair, cover, fx, fy, seed);
-                });
-                sides(canvas, type, hair, seed, 20, 0.9F, false);
-                // Volume on the outer layer (cubic body only), below the mouth and along the jaw.
-                hat.shade((lx, ly, current) -> {
-                    float cx = Math.abs(lx + 0.5F - 16);
-                    float cover = 0;
-                    if (ly >= mouth.bottom() + 1 && ly >= 24 && cx <= 15.5F) {
-                        cover = Noise.hash(lx, ly, seed + 1) < 0.78F ? 0.95F : 0;
-                    } else if (ly >= 22 && cx >= 11 && Noise.hash(lx, ly, seed + 2) < 0.6F) {
-                        cover = 0.9F;
-                    }
-                    return blendHair(current, hair, cover, lx + 0.5F, ly + 0.5F, seed);
-                });
-                for (Face side : new Face[]{Face.RIGHT, Face.LEFT}) {
-                    Pen pen = Pen.of(canvas, Part.HAT, side, type);
-                    pen.shade((lx, ly, current) -> {
-                        float frontDist = side == Face.RIGHT ? 31 - lx : lx;
-                        float cover = ly >= 22 && frontDist < 10 && Noise.hash(lx, ly, seed + 3) < 0.7F ? 0.9F : 0;
-                        return blendHair(current, hair, cover, lx + 0.5F, ly + 0.5F, seed);
-                    });
+        float[] t = teintes(a);
+        // sans cheveux au-dessus, le favori s'efface au lieu de s'arrêter net
+        String coupe = Catalog.hair(a).id();
+        float sommet = coupe.equals("bald") || coupe.equals("undercut") || coupe.equals("fade") ? 15 : 8;
+        long seed = a.seed(Trait.FACIAL_HAIR) + 160 + (droit ? 1 : 0);
+        int f = s.f;
+        for (int py = 9 * f; py < s.h; py++) {
+            float y = (py + 0.5F) / f;
+            for (int px = 0; px < 18 * f; px++) {
+                float v = (px + 0.5F) / f;
+                float d = densiteCote(style, v, y, sommet);
+                if (d <= 0.01F) {
+                    continue;
                 }
+                int i = py * s.w + (droit ? s.w - 1 - px : px);
+                if (style == RASE) {
+                    float n = Noise.hash(px, py, seed);
+                    s.fondre(i, t[0] * 0.92F, t[1] * 0.92F, t[2] * 0.95F, d * (0.20F + 0.34F * n * n));
+                    continue;
+                }
+                float n = poil(v * 2.35F + (y - 22) * 0.5F, y * 0.72F, seed);
+                float lum = 1.02F - 0.20F * pas(28, 32, y) - 0.10F * pas(10, 15, v);
+                poser(s, i, t, d, n, lum);
             }
         }
     }
 
-    /** 0 below {@code edge0}, 1 above {@code edge1}, smooth in between (also works with edge0 > edge1). */
-    private static float smooth(float edge0, float edge1, float x) {
-        float t = Colors.clamp01((x - edge0) / (edge1 - edge0));
-        return t * t * (3 - 2 * t);
-    }
-
-    private static int blendHair(int current, int hair, float cover, float fx, float fy, long seed) {
-        if (cover <= 0.01F) {
-            return current;
+    private static float densiteCote(int style, float v, float y, float sommet) {
+        float favoris = pas(7.6F, 9.0F, v) * pas(14.6F, 13.2F, v) * pas(sommet, sommet + 4.5F, y);
+        float fin = pas(16.6F - 0.20F * (y - 24), 14.2F - 0.20F * (y - 24), v);       // s'arrête sous l'oreille
+        if (style == COLLIER) {
+            float l = 23.5F + 5.3F * pas(11, 1.5F, v);
+            return 0.97F * Math.max(favoris * pas(31, 26, y), pas(l - 0.5F, l + 0.7F, y) * fin * pas(8.5F - 12 * pas(26, 29, y), 9.5F - 12 * pas(26, 29, y), v));
         }
-        float grain = 0.88F + 0.24F * Noise.hash((int) Math.floor(fx * 2), (int) Math.floor(fy * 2), seed + 50);
-        return Colors.over(current, Colors.fade(Colors.shade(hair, grain), Math.min(1, cover)));
-    }
-
-    /**
-     * Jaw region of the front face: below a line that sits under the cheeks
-     * in the middle and rises to meet the sideburns at the sides.
-     */
-    private static float jaw(float fx, float fy, float top) {
-        float cx = Math.abs(fx - 16);
-        float line = top + 2.5F - 2.5F * smooth(8, 14, cx);
-        return smooth(line - 0.45F, line + 0.45F, fy);
-    }
-
-    /** A moustache: arched on top, drooping at the corners, thinner under the nose. */
-    private static float mustache(FacePainter.Mouth mouth, float fx, float fy, float thickness) {
-        float cx = Math.abs(fx - 16);
-        float halfWidth = mouth.halfWidth() + 1.3F * thickness;
-        float t = Math.min(1, cx / halfWidth);
-        float lip = mouth.upperEdge() - mouth.upperThickness();
-        float top = lip - 1.0F - 1.5F * thickness * (1 - 0.45F * t * t) + (cx < 0.9F ? 0.5F : 0);
-        float bottom = lip + 0.15F + 1.1F * t * t;
-        float cover = smooth(top - 0.35F, top + 0.35F, fy) * smooth(bottom + 0.35F, bottom - 0.35F, fy);
-        return cover * smooth(halfWidth + 0.3F, halfWidth - 0.4F, cx);
-    }
-
-    /** 1 inside the mouth (with a margin), 0 outside, smooth at the edge. */
-    private static float mouthMask(FacePainter.Mouth mouth, float fx, float fy, float margin) {
-        float dx = Math.abs(fx - 16) / (mouth.halfWidth() + margin + 0.6F);
-        float midY = (mouth.top() + mouth.bottom()) / 2;
-        float dy = (fy - midY) / ((mouth.bottom() - mouth.top()) / 2 + margin);
-        float d = (float) Math.sqrt(dx * dx + dy * dy);
-        return smooth(1.1F, 0.9F, d);
-    }
-
-    /** Sideburns and jaw hair on the side faces of the head. */
-    private static void sides(Canvas canvas, BodyType type, int hair, long seed, float top, float alpha, boolean strap) {
-        for (Face side : new Face[]{Face.RIGHT, Face.LEFT}) {
-            Pen pen = Pen.of(canvas, Part.HEAD, side, type);
-            pen.shade((lx, ly, current) -> {
-                float frontDist = side == Face.RIGHT ? 31 - lx : lx; // 0 next to the face
-                float y = ly + 0.5F;
-                float cover = 0;
-                if (strap) {
-                    if ((y >= 29 && frontDist < 24) || (frontDist < 4 && y >= 14)) {
-                        cover = alpha;
-                    }
-                } else {
-                    float limit = top + frontDist * 0.35F;
-                    if (frontDist < 4 && y >= 12) {
-                        cover = alpha; // sideburns
-                    } else if (y >= limit && frontDist < 22) {
-                        cover = alpha * Colors.clamp01(y - limit + 0.5F);
-                    }
-                }
-                if (cover <= 0) {
-                    return current;
-                }
-                if (alpha < 0.5F) {
-                    return Noise.hash(lx, ly, seed + 60) < 0.55F ? Colors.over(current, Colors.fade(hair, cover)) : current;
-                }
-                return blendHair(current, hair, cover, lx + 0.5F, ly + 0.5F, seed);
-            });
-        }
+        float haut = style == FOURNIE ? 21.4F : style == COURTE ? 22.5F : 22.4F;
+        float l = haut - (haut - 15.5F) * pas(0.5F, 9.5F, v);
+        float bord = style == FOURNIE ? 1.0F : style == COURTE ? 1.3F : 1.6F;
+        float joue = pas(l - bord, l + bord, y) * fin * (style == FOURNIE ? 1 : pas(33, 29.5F, y));
+        return Math.max(joue, favoris * (style == RASE ? 0.9F : 0.96F)) * (style == RASE ? 0.95F : style == COURTE ? 0.93F : 1.02F);
     }
 }

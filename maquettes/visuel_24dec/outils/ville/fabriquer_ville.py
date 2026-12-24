@@ -18,7 +18,7 @@ ICI = Path(__file__).resolve().parent
 sys.path.insert(0, str(ICI))
 import atelier  # noqa: E402
 
-FAMILLES = ["rues", "facades", "toits", "interieurs", "industrie", "place"]
+FAMILLES = ["rues", "facades", "toits", "interieurs", "industrie"]
 
 
 def main():
@@ -37,9 +37,11 @@ def main():
             continue
         lot = atelier.Lot()
         importlib.import_module(nom).dessiner(lot)
-        racine = o.vers or ICI.parents[1] / ("ville_" + nom) / "assets"
-        if not (o.liste or o.verifier or o.vers) and racine.is_dir():
-            shutil.rmtree(racine)                                        # dossier de cette famille seulement, entièrement refait
+        fin = o.vers or ICI.parents[1] / ("ville_" + nom) / "assets"
+        seul = not (o.liste or o.verifier or o.vers)                      # dossier de cette famille seulement : refait à côté, puis échangé d'un coup
+        racine = fin.with_name("assets.neuf") if seul else fin
+        if seul and racine.is_dir():
+            shutil.rmtree(racine)
         for rel, b in sorted(lot.fichiers.items()):
             p = racine / rel
             if o.liste:
@@ -51,6 +53,13 @@ def main():
             else:
                 p.parent.mkdir(parents=True, exist_ok=True)
                 p.write_bytes(b)
+        if seul:
+            vieux = fin.with_name("assets.vieux")
+            if fin.is_dir():
+                fin.rename(vieux)
+            racine.rename(fin)
+            if vieux.is_dir():
+                shutil.rmtree(vieux)
         if not o.liste:
             print("[ville] %-12s %3d fichiers, %6.1f Ko" % (nom, len(lot.fichiers), sum(map(len, lot.fichiers.values())) / 1024))
     return 1 if ecarts else 0

@@ -169,7 +169,7 @@ def rondins(lot):
     im = melange(im, rampe(champ(r, G, 6), degrade((126, 95, 64), 0.05)), lisse(G / 2 - 20, G / 2 - 10, c))
     lot.image("minecraft/textures/block/stripped_spruce_log_top", tons(net(reduire(im, 16), 0.3), 22))
     from facades import maconnerie
-    t = maconnerie(671, 4, 2, [(152, 118, 92), (143, 109, 85), (162, 128, 101), (134, 103, 82)], (128, 104, 84), poids=[4, 3, 2, 2], sobres=2, joint=13, arrondi=16, plan=7, haut=9, ondule=3.0,
+    t = maconnerie(671, 4, 2, [(158, 122, 94), (149, 113, 87), (167, 132, 103), (140, 107, 84)], (133, 107, 86), poids=[4, 3, 2, 2], sobres=2, joint=13, arrondi=16, plan=7, haut=9, ondule=3.0,
                    creuse=2.0, photo=("PavingStones153", 0.3))
     lot.image("minecraft/textures/block/mud_bricks", reduire(t, 16))
 

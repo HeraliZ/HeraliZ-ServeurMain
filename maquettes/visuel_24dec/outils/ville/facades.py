@@ -232,7 +232,7 @@ def tout_venant(lot):
     lot.image("minecraft/textures/block/mossy_cobblestone", moellons(171, mousse=1.0, n=16, nb_tons=26, **{**co, "nb": 12, "plan": 3}))
 
 
-BLANC = [(221, 212, 192), (216, 206, 185), (226, 218, 200), (209, 200, 181)]
+BLANC = [(224, 216, 197), (219, 210, 190), (229, 222, 205), (213, 205, 187)]
 PAILLE = [(195, 176, 143), (187, 167, 133), (203, 186, 154), (178, 159, 127)]
 OCRE = [(178, 151, 108), (170, 142, 101), (187, 161, 119), (161, 135, 98)]
 # mêmes rangs pour toutes les briques : dans un mur mélangé, elles se suivent d'un bloc à l'autre
@@ -244,10 +244,10 @@ def briques(lot):
     la blanche, quelques briques encore peintes dans les autres."""
     rg = dict(palette=[(148, 98, 79), (139, 90, 74), (160, 110, 87), (124, 84, 73), (168, 123, 98)], poids=[4, 4, 3, 2, 1], sobres=3, mortier=(160, 147, 126), **RANGS)
     lot.bloc("gray_terracotta", [(7, maconnerie(201, **rg)), (7, maconnerie(202, **rg)), (1, maconnerie(203, usure=0.10, restes={"h": 0.2, "g": 0.4}, **rg)), (1, maconnerie(204, usure=0.14, restes={"b": 0.35}, **rg))])
-    bl = dict(sobres=3, mortier=(191, 180, 157), ecart=0.009, **RANGS)
+    bl = dict(sobres=3, mortier=(197, 187, 165), ecart=0.009, **RANGS)
     m = BLANC + PAILLE[:2]
     lot.bloc("white_terracotta", [(5, maconnerie(211, palette=BLANC, **bl)), (4, maconnerie(212, palette=m, poids=[5, 5, 4, 3, 1, 1], **bl)), (2, maconnerie(213, palette=m, poids=[4, 4, 3, 2, 3, 3], **bl))])
-    ab = dict(palette=[(217, 208, 187), (211, 201, 180), (188, 150, 124), (170, 128, 104)], poids=[5, 5, 2, 1], sobres=2, mortier=(181, 168, 144), ecart=0.012, **RANGS)
+    ab = dict(palette=[(224, 216, 197), (219, 210, 190), (194, 158, 132), (178, 138, 114)], poids=[6, 6, 2, 1], sobres=2, mortier=(192, 181, 158), ecart=0.012, **RANGS)
     lot.bloc("lime_concrete", [(1, maconnerie(216, usure=0.06, **ab)), (1, maconnerie(217, usure=0.06, **ab)), (1, maconnerie(218, **ab))])
     pa, m = dict(sobres=3, mortier=(174, 160, 136), ecart=0.013, **RANGS), PAILLE + BLANC[:2]
     lot.bloc("red_terracotta", [(6, maconnerie(221, palette=PAILLE, **pa)), (5, maconnerie(222, palette=m, poids=[6, 6, 5, 4, 1, 1], **pa)), (1, maconnerie(223, palette=m, poids=[3, 3, 2, 2, 2, 2], **pa))])
@@ -262,13 +262,6 @@ def trous(g, restes=None, sombre=1.0, **o):
     q = dict(RANGS, photo=("Bricks097", 0.4), haut=6, palette=[tuple(int(v * sombre) for v in c) for c in BRIQUE_NUE], poids=[4, 3, 3, 2, 2], sobres=3, plan=0,
              mortier=tuple(int(v * (0.5 + 0.5 * sombre)) for v in (157, 142, 119)), usure=0.10)
     return maconnerie(g, restes=restes, **{**q, **o})
-
-
-def coeur(g):
-    """Cœur de mur éventré : morceaux de brique et de béton noyés dans le mortier, noircis. Sert aussi de remblai au bord des routes."""
-    P_ = [(134, 96, 78), (121, 88, 74), (128, 122, 110), (115, 110, 100), (141, 131, 113), (108, 80, 69)]
-    return moellons(g, 34, P_, (106, 99, 87), poids=[4, 3, 4, 3, 2, 2], sobres=4, joint=3.0, arrondi=8, aplati=1.5, plan=9, photo=("Bricks097", 0.35), gr=0.020, ecart=0.018, haut=7.5,
-                    creux_=0.09, patine=1.0, ton_joint=1.3)
 
 
 def mortier(g, creuse=False):
@@ -296,7 +289,7 @@ def nus(lot):
 def enduits(lot):
     ro = (163, 86, 74)                                                   # rouge passé
     lot.bloc("purple_concrete", [(7, enduit(401, ro, delave=0.8)), (7, enduit(402, ro, delave=0.8)), (2, enduit(403, ro, delave=1.0, traits=1)), (1, enduit(404, ro, delave=0.8, trou=(0.26, 0.10)))])
-    cr = (225, 210, 192)                                                 # crème à peine rosé
+    cr = (229, 216, 200)                                                 # crème à peine rosé
     lot.bloc("white_concrete", [(7, enduit(411, cr, 0.030)), (7, enduit(412, cr, 0.030)), (2, enduit(413, cr, 0.030, traits=1)), (1, enduit(414, cr, 0.030, trou=(0.24, 0.08)))])
     sa = (196, 180, 149)                                                 # sable
     lot.bloc("orange_concrete", [(5, enduit(421, sa, 0.032)), (5, enduit(422, sa, 0.032)), (1, enduit(423, sa, 0.032, traits=1))])

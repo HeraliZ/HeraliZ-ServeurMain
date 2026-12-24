@@ -11,9 +11,9 @@ import com.caracrea.character.FaceState;
  *
  * <ul>
  *   <li>The skin: the vanilla 64x64 layout at 4x, read by the tab list, the
- *   first-person hands, other mods and the classic cubic body.</li>
- *   <li>The detail atlas of the 3D body, whose top-left corner holds the
- *   head at 8x: the face is painted in high definition.</li>
+ *   first-person hands, corpses, characters of other mods and the classic cubic body.</li>
+ *   <li>The detail atlas of the 3D body, painted at 8x: head, body, arms,
+ *   hands, legs and hair in high definition.</li>
  *   <li>The face in its 24 states (3 for the eyes, 8 mouth shapes),
  *   painted once, so blinking and talking only swap pixels in game.</li>
  * </ul>
@@ -55,16 +55,27 @@ public final class SkinPainter {
     /** The skin, vanilla layout: body, clothes, face, marks, beard, then hair. */
     public static Canvas paintSkin(Appearance appearance, FaceState state) {
         Canvas canvas = new Canvas(Canvas.SKIN_SIZE);
-        paintSkinLayers(canvas, appearance, state);
+        LimbPainter.Look look = new LimbPainter.Look(appearance);
+        BodyType type = appearance.bodyType();
+        for (SkinLayout.Part part : MEMBRES) {
+            for (SkinLayout.Face face : SkinLayout.Face.VALUES) {
+                LimbPainter.face(look, part, face, 1).ecrire(canvas, SkinLayout.rect(part, face, type));
+            }
+        }
+        DetailPainter.capuche(canvas, look, appearance);
+        paintHead(canvas, appearance, state);
         return canvas;
     }
+
+    private static final SkinLayout.Part[] MEMBRES = {SkinLayout.Part.BODY, SkinLayout.Part.RIGHT_ARM, SkinLayout.Part.LEFT_ARM,
+            SkinLayout.Part.RIGHT_LEG, SkinLayout.Part.LEFT_LEG};
 
     /** The detail atlas, with the high-definition head in its corner. */
     public static Canvas paintDetail(Appearance appearance, FaceState state) {
         Canvas canvas = new Canvas(Canvas.DETAIL_SIZE);
         DetailPainter.paint(canvas, appearance);
         Canvas head = new Canvas(64 * Canvas.HD_SCALE, Canvas.HD_SCALE, HD_HEAD);
-        paintSkinLayers(head, appearance, state);
+        paintHead(head, appearance, state);
         // The atlas and the 8x layout share the same pixel coordinates for the head.
         int[] from = head.pixels();
         int[] to = canvas.pixels();
@@ -74,58 +85,76 @@ public final class SkinPainter {
         return canvas;
     }
 
+    private static void paintHead(Canvas canvas, Appearance appearance, FaceState state) {
+        FacePainter.paint(canvas, appearance, state);
+        HairPainter.paint(canvas, appearance);
+    }
+
     /** The front of the head in the atlas. */
     public static Rect hdFaceRect() {
         return SkinLayout.faceRect(Canvas.HD_SCALE);
     }
 
-    /**
-     * The regions of the skin that depend on the face state: the front of the
-     * head, and the front of the hat layer (where a full beard has volume
-     * under the mouth for the cubic body).
-     */
+    /** The regions of the skin that depend on the face state: the front of the head. */
     public static Rect[] faceRegions() {
-        return new Rect[]{SkinLayout.faceRect(), SkinLayout.rect(SkinLayout.Part.HAT, SkinLayout.Face.FRONT, BodyType.MALE)};
+        return new Rect[]{SkinLayout.faceRect()};
     }
 
-    /** Paints the face in all its states. */
+    /**
+     * Paints the face in all its states. Le fond (peau, sourcils, cheveux) n'est peint qu'une fois ; les yeux (3 états) et
+     * la bouche (8 formes) occupent des lignes différentes du visage : on peint chacun à part, puis on assemble les 24.
+     */
     public static FaceVariants paintFaceVariants(Appearance appearance) {
-        Rect[] regions = faceRegions();
-        int[][] hd = new int[FACE_STATES][];
-        int[][][] flat = new int[FACE_STATES][regions.length][];
+        int[][] hd = etats(appearance, Canvas.HD_SCALE / Canvas.SCALE);
+        int[][] flat = etats(appearance, 1);
+        int[][][] regions = new int[FACE_STATES][][];
         for (int i = 0; i < FACE_STATES; i++) {
-            FaceState state = state(i);
-            Canvas face = new Canvas(64 * Canvas.HD_SCALE, Canvas.HD_SCALE, hdFaceRect());
-            paintSkinLayers(face, appearance, state);
-            hd[i] = face.pixels();
-            for (int r = 0; r < regions.length; r++) {
-                Canvas region = new Canvas(Canvas.SKIN_SIZE, Canvas.SCALE, regions[r]);
-                paintSkinLayers(region, appearance, state);
-                flat[i][r] = region.pixels();
+            regions[i] = new int[][]{flat[i]};
+        }
+        return new FaceVariants(hd, regions);
+    }
+
+    private static int[][] etats(Appearance a, int f) {
+        int w = 32 * f;
+        Surface fond = FacePainter.fond(a, f);
+        // les cheveux passent par-dessus tout
+        Rect face = SkinLayout.faceRect(Canvas.SCALE * f);
+        Canvas devant = new Canvas(64 * Canvas.SCALE * f, Canvas.SCALE * f, face);
+        HairPainter.paint(devant, a);
+        int[] cheveux = devant.pixels();
+        int[] lignes = FacePainter.lignesYeux(a);
+        int yeux0 = lignes[0] * f;
+        int bouche0 = FacePainter.ligneBouche(a) * f;
+        int[] base = pixels(fond, cheveux, 0, w);
+        int[][] yeux = new int[FaceState.EYES_OPEN + 1][];
+        for (int e = 0; e < yeux.length; e++) {
+            Surface s = new Surface(w, w, f);
+            s.copier(fond, yeux0, bouche0);
+            FacePainter.yeux(s, a, new FaceState(e, FaceState.MOUTH_REST));
+            yeux[e] = pixels(s, cheveux, yeux0, bouche0);
+        }
+        int[][] out = new int[FACE_STATES][];
+        for (int m = 0; m < FaceState.MOUTH_SHAPES; m++) {
+            Surface s = new Surface(w, w, f);
+            s.copier(fond, bouche0, w);
+            BeardPainter.devant(s, a, new FaceState(FaceState.EYES_OPEN, m));
+            int[] bouche = pixels(s, cheveux, bouche0, w);
+            for (int e = 0; e < yeux.length; e++) {
+                int[] tout = base.clone();
+                System.arraycopy(yeux[e], 0, tout, yeux0 * w, yeux[e].length);
+                System.arraycopy(bouche, 0, tout, bouche0 * w, bouche.length);
+                out[index(new FaceState(e, m))] = tout;
             }
         }
-        return new FaceVariants(hd, flat);
+        return out;
     }
 
-    private static void paintSkinLayers(Canvas canvas, Appearance appearance, FaceState state) {
-        BodyPainter.paint(canvas, appearance);
-        ScarPainter.paint(canvas, appearance);
-        ClothesPainter.paint(canvas, appearance);
-        BodyPainter.shadeLimbs(canvas, appearance);
-        FacePainter.paint(canvas, appearance, state);
-        MarksPainter.paint(canvas, appearance);
-        BeardPainter.paint(canvas, appearance, state);
-        HairPainter.paint(canvas, appearance);
-    }
-
-    /** Repaints only the face regions of a 4x skin for a new face state. */
-    public static void repaintFace(Canvas skin, Appearance appearance, FaceState state) {
-        Rect[] regions = faceRegions();
-        skin.setClip(regions);
-        for (Rect region : regions) {
-            skin.fill(region, 0);
+    /** Lignes {@code y0} à {@code y1} d'un visage, cheveux posés dessus. */
+    private static int[] pixels(Surface s, int[] cheveux, int y0, int y1) {
+        int[] p = new int[(y1 - y0) * s.w];
+        for (int i = 0, o = y0 * s.w; i < p.length; i++, o++) {
+            p[i] = Colors.over(s.argb(o), cheveux[o]);
         }
-        paintSkinLayers(skin, appearance, state);
-        skin.setClip((Rect[]) null);
+        return p;
     }
 }

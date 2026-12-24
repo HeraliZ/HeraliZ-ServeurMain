@@ -1,7 +1,6 @@
 package com.caracrea.client;
 
 import com.caracrea.CaraCreaConfig;
-import com.caracrea.character.BodyType;
 import com.caracrea.client.voice.VoiceClient;
 import com.caracrea.voice.VoiceActivity;
 import net.minecraft.client.Minecraft;
@@ -27,7 +26,6 @@ public final class CaraCreaClient {
 
     public static void init(IEventBus modBus) {
         modBus.addListener(CaraCreaClient::registerKeys);
-        modBus.addListener(CaraCreaClient::registerLayers);
         modBus.addListener(CaraCreaClient::addLayers);
         modBus.addListener(com.caracrea.client.voice.VoiceHud::registerOverlay);
         modBus.addListener(CaraCreaClient::soundReloaded);
@@ -45,11 +43,6 @@ public final class CaraCreaClient {
         VoiceClient.keys().forEach(event::register);
     }
 
-    private static void registerLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
-        event.registerLayerDefinition(DetailModel.DEFAULT, () -> DetailModel.createLayer(BodyType.MALE));
-        event.registerLayerDefinition(DetailModel.SLIM, () -> DetailModel.createLayer(BodyType.FEMALE));
-    }
-
     /** The game opened its sound again (headset unplugged or plugged back in): the voices follow. */
     private static void soundReloaded(SoundEngineLoadEvent event) {
         VoiceClient.soundReloaded();
@@ -59,20 +52,17 @@ public final class CaraCreaClient {
     private static void addLayers(EntityRenderersEvent.AddLayers event) {
         for (String skin : event.getSkins()) {
             if (event.getSkin(skin) instanceof PlayerRenderer renderer) {
-                boolean slim = "slim".equals(skin);
-                DetailModel model = new DetailModel(event.getEntityModels().bakeLayer(slim ? DetailModel.SLIM : DetailModel.DEFAULT),
-                        slim ? BodyType.FEMALE : BodyType.MALE);
-                renderer.addLayer(new DetailLayer(renderer, model));
+                renderer.addLayer(new DetailLayer(renderer, new DetailModel()));
             }
         }
     }
 
     /**
-     * The vanilla cubes and outer layers are hidden so the 3D body (head
-     * included, with its high-definition face) takes their place, except the
-     * arms: they stay the vanilla arms, drawn with the painted skin (the same
-     * as in first person). The vanilla renderer makes the parts visible again
-     * before every render, so other uses of the model are unaffected.
+     * The vanilla cubes and outer layers are hidden so the 3D body (head,
+     * arms and hands included, in high definition) takes their place. The
+     * vanilla renderer makes the parts visible again before every render, so
+     * other uses of the model are unaffected: the arms seen in first person
+     * stay the vanilla arms, drawn with the painted skin.
      */
     private static void hideCubicBody(RenderPlayerEvent.Pre event) {
         if (!CaraCreaConfig.CLIENT.detailedBody.get() || event.getEntity().isSpectator()) {
@@ -83,6 +73,10 @@ public final class CaraCreaClient {
         model.hat.visible = false;
         model.body.visible = false;
         model.jacket.visible = false;
+        model.rightArm.visible = false;
+        model.leftArm.visible = false;
+        model.rightSleeve.visible = false;
+        model.leftSleeve.visible = false;
         model.rightLeg.visible = false;
         model.leftLeg.visible = false;
         model.rightPants.visible = false;

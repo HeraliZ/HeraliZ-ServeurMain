@@ -14,7 +14,7 @@ import net.minecraft.client.renderer.entity.layers.RenderLayer;
 
 /**
  * Draws the 3D body of a player with its own texture, posed like the
- * vanilla model (whose body, arms and legs are hidden meanwhile, see
+ * vanilla model (whose own parts are all hidden meanwhile, see
  * {@link CaraCreaClient}). Armour and other layers render around it as usual.
  */
 public class DetailLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
