@@ -261,13 +261,20 @@ def preparer():
         import murs
         extra = np.concatenate([murs.habiller(T, poses, extra, volume), np.asarray(extra, np.int64).reshape(-1, 4)])
     SORTIES.mkdir(exist_ok=True)
-    for p in poses:
+    cour = None
+    if not LEGER:                                                     # arbres coupés net au bord d'un volume : couronnes complétées en tout dernier (terrain/couronnes.py)
+        import couronnes
+        cour = couronnes.Releve(T, extra, module(ICI / "terrain/vegetation.py", "ile_vegetation"))
+    for i_, p in enumerate(poses):
         v = volume(p["nom"], p["graine"], p["quarts"], p["opts"])
+        if cour:
+            cour.voir(i_, p, v)
         pj.append({"nom": p["nom"], "x": p["x"], "y": p["y"], "z": p["z"], "quarts": p["quarts"], "zone": zone_de(p["x"] + p["l"] // 2, p["z"] + p["p"] // 2), "ville": p["ville"], "genre": p["genre"],
                    "taille": [p["l"], p["h"], p["p"], p["cave"]], "loot": [[x + p["x"], y + p["y"], z + p["z"], n] for x, y, z, n in v.loot], "notes": v.notes})
     montee = [] if LEGER else niveaux.monter(pj, T)                      # quelques meubles passent de T2 à T3 et de T3 à T4 (surprises des petits lieux comprises)
     (SORTIES / "poses.json").write_text(json.dumps(pj, ensure_ascii=False))
-    d = {"poses": poses, "extra": extra, "noms": list(B.NOMS), "montee": montee}
+    cour = cour.finir(poses, zone, extra) if cour else np.zeros((0, 4), np.int64)
+    d = {"poses": poses, "extra": extra, "couronnes": cour, "noms": list(B.NOMS), "montee": montee}
     if LEGER:                                                         # essai d'une ville : seulement les cases changées du terrain (3 Mo au lieu de 170)
         base = lire_terrain()
         d["cases"] = {k: (lambda q: (q.astype(np.uint32), np.ravel(T[k])[q]))(np.flatnonzero(T[k] != base[k])) for k in base}
@@ -450,6 +457,7 @@ def zone(P, x0, z0, L, D, vegetation=True):
                     q = d.pop("ControllerRel")
                     d["ControllerPos"] = {"X": X + q[0], "Y": Y + q[1], "Z": Z + q[2]}
                 be[(X, Y, Z)] = {k: (M.Octet(w) if k in ("state", "locked") else w) for k, w in d.items()}
+    points(P.get("couronnes", ()))                                   # en dernier : cases de couronne qui manquaient (24/12)
     niveaux.poser(A, x0, z0, P.get("montee", ()))
     return A, be
 
@@ -600,8 +608,11 @@ def charger_plan():
     noms = _PLAN.pop("noms", None)                                    # numéros de blocs du programme qui a fait le plan -> les nôtres
     if noms and len(_PLAN["extra"]):
         e = np.asarray(_PLAN["extra"], np.int64).reshape(-1, 4)
-        e[:, 3] = np.array([B.ID(n) for n in noms], np.int64)[e[:, 3]]
+        num = np.array([B.ID(n) for n in noms], np.int64)
+        e[:, 3] = num[e[:, 3]]
         _PLAN["extra"] = e
+        if len(_PLAN.get("couronnes", ())):
+            _PLAN["couronnes"][:, 3] = num[_PLAN["couronnes"][:, 3]]
     return _PLAN
 
 
