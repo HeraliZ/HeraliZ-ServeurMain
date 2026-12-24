@@ -76,7 +76,9 @@ public final class ModelesArbres {
             ResourceLocation cle = BlockModelShaper.stateToModelLocation(s);
             BakedModel vide = m.get(cle);
             if (vide == null) continue;
-            m.put(cle, Legers.versions(new Morceau(d, vide, c[0], c[1], quarts), c[2] == 0 ? null : new Morceau(d, vide, c[0] + c[1], c[2], quarts),
+            Morceau pres = new Morceau(d, vide, c[0], c[1], quarts);
+            // une souche (19 faces) n'a pas de version de loin : la même jusqu'à l'horizon, au lieu de disparaître d'un coup à 32 blocs
+            m.put(cle, Legers.versions(pres, c[2] > 0 ? new Morceau(d, vide, c[0] + c[1], c[2], quarts) : s.getBlock() instanceof Souche ? pres : null,
                     c[3] == 0 ? null : new Morceau(d, vide, c[0] + c[1] + c[2], c[3], quarts)));
         }
     }
