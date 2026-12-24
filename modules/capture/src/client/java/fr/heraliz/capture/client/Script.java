@@ -653,7 +653,8 @@ public final class Script {
                 + ((net.minecraft.network.chat.Component) verdict.getClass().getMethod("message").invoke(verdict)).getString() + " »";
             Object marteau = Class.forName("fr.heraliz.crac.build.client.HammerController").getMethod("target").invoke(null);
             journal(mc, "pieces " + nom + " : " + n + " ; plan : " + dit + " ; fantôme : " + plan.getMethod("ghost").invoke(null)
-                + " ; marteau : " + (marteau == null ? "rien" : marteau.getClass().getField("id").get(marteau) + " " + marteau.getClass().getMethod("key").invoke(marteau)));
+                + " ; marteau : " + (marteau == null ? "rien" : marteau.getClass().getField("tier").get(marteau) + " " + marteau.getClass().getField("hp").get(marteau) + "/"
+                + marteau.getClass().getField("maxHp").get(marteau) + " PV, " + marteau.getClass().getField("id").get(marteau) + " " + marteau.getClass().getMethod("key").invoke(marteau)));
         } catch (ReflectiveOperationException ex) {
             journal(mc, "pieces impossible : " + ex);
         }

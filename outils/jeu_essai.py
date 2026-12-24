@@ -584,6 +584,7 @@ def jouer(a):
                 for c in a.avant.split(";"):
                     if c.strip():
                         self.commande(c.strip())
+                time.sleep(10)   # « Done » s'écrit une à deux secondes avant que Forge n'accepte les joueurs
                 temoin.write_text("prêt", encoding="utf-8")
             self.en_relance = False
 
