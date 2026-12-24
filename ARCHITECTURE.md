@@ -654,6 +654,7 @@ Ce que l'île a apporté aux mods :
 - **Versions légères** (`fr.heraliz.noyau.client.leger`) : au loin, un meuble devient quelques images et un arbre passe à ses modèles `_loin` puis `_horizon` ;
   `/legers oui|non`, `heraliz_noyau-client.toml`. Un nouvel objet modelé d'un de nos mods y passe tout seul (liste `MODS` de `Legers`).
 - **Arbres modelés** `heraliz_decors:arbre_<espèce>_<n>[facing, case]` : une forme par bloc, tronc solide, couronne libre ; mesurés 27 à 34 % plus fluides que les
-  mêmes arbres en blocs (24/12).
+  mêmes arbres en blocs (24/12). Tous s'abattent à la hache, laissent leur souche (`arbre_souche_<forme>`) et repoussent à leur place, 45 min plus tard
+  (HeraliZ Récolte : `modules/recolte/A_FAIRE.md` section 9, `arbres_carte` de `recolte.json`) ; les arbres-entités n'existent plus que sur l'ancienne carte.
 - **Meubles à fouiller** `heraliz_loot:<niveau>_<meuble>` : même modèle que le meuble, écrits par `python modules/loot/outils/meubles_fouillables.py` (à relancer après
   chaque nouveau meuble).

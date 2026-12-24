@@ -138,6 +138,8 @@ public final class Reglages {
     @Nullable
     public final Neige neige;
     public final Filtre sols, naturels;
+    /** Vrais arbres de la carte (24/12). */
+    public final ArbresCarte arbresCarte;
 
     private Reglages(JsonObject o) {
         cadenceMs = entier(o, "cadence_ms", 1200, 200, 10_000);
@@ -174,6 +176,7 @@ public final class Reglages {
         neige = Neige.lire(objet(o, "neige"));
         sols = new Filtre(liste(a, "sols_naturels", SOLS));
         naturels = new Filtre(liste(a, "naturels", NATURELS));
+        arbresCarte = ArbresCarte.lire(objet(o, "arbres_carte"));
     }
 
     /** Barème d'une sorte ({@link #ARBRE}, {@link #PIERRE}, {@link #METAL}, {@link #RARE}). */
@@ -238,6 +241,100 @@ public final class Reglages {
             }
             return new Neige(xs, zs, x0, z0, x1, z1, reel(o, "part", 0.4, 0.0, 1.0));
         }
+    }
+
+    // ------------------------------------------------------------------ vrais arbres de la carte
+    /** Tailles des arbres de la carte, dans l'ordre de {@code fr.heraliz.decors.bloc.Arbre.Taille} (clés de « coups »). */
+    private static final String[] TAILLES = {"buisson", "petit", "moyen", "grand", "geant"};
+    private static final int[] COUPS_TAILLE = {0, 8, 12, 18, 26};
+
+    /**
+     * Vrais arbres de la carte (24/12, nouvelle île), « arbres_carte » de recolte.json : blocs {@code heraliz_decors:arbre_*} qui se
+     * coupent, laissent une souche et repoussent. Leur bois suit le barème de « ressources.arbre » <b>par coup</b> (même bois à la
+     * minute, l'économie des bases ne change pas) : un grand arbre demande seulement plus de coups, et donne d'autant plus.
+     *
+     * @param mode            {@code "auto"} (vrais arbres dès que la carte en a), {@code "carte"} (toujours) ou {@code "entites"}
+     *                        (jamais : arbres à abattre posés par le serveur, ancienne carte)
+     * @param coups           coups de hache par taille (hache-pioche de survie : 7 / 12 de ces coups, comme « ressources.arbre »)
+     * @param repousseMinutes délai avant que l'arbre revienne, à {@code hasard} près (0,25 : entre 75 et 125 % du délai)
+     * @param jeune           un jeune arbre de la même espèce à la moitié du délai
+     * @param distanceJoueurs rien ne pousse si un joueur est plus près (blocs)
+     * @param reessaiMinutes  place prise (base, objet posé) : nouvel essai après ce temps
+     * @param margeBase       aucune pièce de base à moins de tant de blocs du tronc
+     * @param examensParTick  arbres regardés au plus par tick
+     * @param intouchables    arbres qui tiennent un décor (arbre tombé entre deux immeubles...) : cercles {x, z, rayon} où rien ne se coupe
+     */
+    public record ArbresCarte(String mode, int[] coups, int repousseMinutes, double hasard, boolean jeune, int distanceJoueurs,
+                              int reessaiMinutes, int margeBase, int examensParTick, int[][] intouchables) {
+        static ArbresCarte lire(JsonObject o) {
+            JsonObject c = objet(o, "coups");
+            int[] coups = new int[TAILLES.length];
+            for (int i = 0; i < coups.length; i++) {
+                coups[i] = entier(c, TAILLES[i], COUPS_TAILLE[i], 0, 1000);
+            }
+            String mode = texte(o, "mode", "auto");
+            JsonElement j = o.get("jeune");
+            return new ArbresCarte("carte".equals(mode) || "entites".equals(mode) ? mode : "auto", coups,
+                    entier(o, "repousse_minutes", 45, 0, 100_000), reel(o, "hasard", 0.25, 0.0, 0.9),
+                    j == null || !j.isJsonPrimitive() || !j.getAsJsonPrimitive().isBoolean() || j.getAsBoolean(),
+                    entier(o, "distance_joueurs", 32, 0, 128), entier(o, "reessai_minutes", 10, 1, 1440), entier(o, "marge_base", 3, 0, 8),
+                    entier(o, "examens_par_tick", 4, 1, 64), cercles(o, "intouchables"));
+        }
+
+        /** Le pied (x, z) est dans un cercle où aucun arbre ne se coupe. */
+        public boolean intouchable(int x, int z) {
+            for (int[] c : intouchables) {
+                long dx = x - c[0], dz = z - c[1];
+                if (dx * dx + dz * dz <= (long) c[2] * c[2]) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private static int[][] cercles(JsonObject o, String cle) {
+            JsonElement e = o.get(cle);
+            if (e == null || !e.isJsonArray()) {
+                return new int[0][];
+            }
+            List<int[]> l = new ArrayList<>();
+            for (JsonElement c : e.getAsJsonArray()) {
+                if (c.isJsonArray() && c.getAsJsonArray().size() >= 2) {
+                    JsonArray a = c.getAsJsonArray();
+                    l.add(new int[]{a.get(0).getAsInt(), a.get(1).getAsInt(), a.size() > 2 ? Math.max(0, a.get(2).getAsInt()) : 1});
+                }
+            }
+            return l.toArray(new int[0][]);
+        }
+
+        public long repousseMs() {
+            return repousseMinutes * 60_000L;
+        }
+    }
+
+    /** Coups pour abattre un vrai arbre de cette taille ({@code Arbre.Taille.ordinal()}) ; 0 : il ne se coupe pas. */
+    public int coupsArbre(int taille, boolean legendaire) {
+        int n = arbresCarte.coups[Math.max(0, Math.min(TAILLES.length - 1, taille))];
+        Ressource r = ressources[ARBRE];
+        return n <= 0 ? 0 : legendaire ? Math.max(1, (int) Math.ceil(n * (double) r.coups(true) / r.coups(false) - 1.0E-6)) : n;
+    }
+
+    /**
+     * Bûches d'un vrai arbre de cette taille, tirées à son premier coup : celles d'un arbre à abattre du barème, au prorata des coups
+     * qu'il demande (12 coups : 6 bûches ; 26 coups : 13).
+     */
+    public int boisArbre(int taille, RandomSource rnd, boolean legendaire) {
+        Ressource r = ressources[ARBRE];
+        return (int) Math.round(r.tirer(rnd, legendaire) * (double) coupsArbre(taille, false) / r.coups(false));
+    }
+
+    /** Bûches données à la fin de la chute d'un arbre de cette taille, sur {@code total} (le reste vient des coups). */
+    public int chuteArbre(int taille, int total) {
+        Ressource r = ressources[ARBRE];
+        if (r.chute() <= 0) {
+            return 0;
+        }
+        return Math.max(0, Math.min(total, Math.max(1, (int) Math.round(r.chute() * (double) coupsArbre(taille, false) / r.coups(false)))));
     }
 
     // ------------------------------------------------------------------ réglages en cours

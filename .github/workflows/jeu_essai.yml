@@ -141,6 +141,8 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 libgl1 libopenal1 libflite1 mesa-utils > /dev/null
           pip install -q pillow
+          # étape « travelling » (film) : les images de chaque plan deviennent une vidéo
+          if grep -q '"travelling"' "outils/capture/scripts/$(basename "$SCRIPT")"; then sudo apt-get install -y -qq ffmpeg > /dev/null; fi
           xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX" glxinfo -B | grep -E "renderer|core profile version" || true
           echo "Machine : $(nproc) cœurs, $(free -m | awk '/^Mem:/{print $2}') Mo de mémoire"
 

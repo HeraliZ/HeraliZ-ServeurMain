@@ -12,7 +12,7 @@
   "heraliz_recolte.info.pierre_brute": "На спавне Прораб обменяет его на тёсаный камень.",
   "heraliz_recolte.info.minerai_fer": "На спавне Прораб обменяет её на металлические фрагменты.",
   "heraliz_recolte.info.minerai_rare": "На спавне Прораб обменяет её на усиленный металл.",
-  "heraliz_recolte.info.hache": "Рубит деревья, которые можно срубить.",
+  "heraliz_recolte.info.hache": "Рубит деревья.",
   "heraliz_recolte.info.pioche": "Разбивает залежи камня и металла.",
   "heraliz_recolte.info.hache_pioche": "Дерево и камень, на 40%% меньше ударов.",
   "heraliz_recolte.refus.outil_arbre": "Чтобы срубить это дерево, нужен топор.",
@@ -55,5 +55,12 @@
   "heraliz_recolte.cmd.retirer.aucune": "Нет загруженных ресурсов ближе %s блоков.",
   "heraliz_recolte.cmd.retirer.ok": "Ресурс «%1$s» убран (%2$s бл. отсюда): его место перенесено в другое место.",
   "heraliz_recolte.cmd.vider.ok": "Добыча очищена: убрано ресурсов — %1$s, мест выбрано заново — %2$s; ресурсы в незагруженных участках карты исчезнут при их загрузке.",
-  "heraliz_recolte.recu": "+%1$s %2$s"
+  "heraliz_recolte.recu": "+%1$s %2$s",
+  "heraliz_recolte.refus.arbre_decor": "Это дерево нельзя срубить.",
+  "heraliz_recolte.cmd.info.arbres": "Деревья карты: срублено %1$s, молодых %2$s, надрубленных %3$s, не восстановлено полностью %4$s; с запуска: срублено %5$s, выросло заново %6$s.",
+  "heraliz_recolte.cmd.arbres.retablir": "Деревьев карты возвращается: %s — здесь сразу, в других местах — когда туда придёт игрок.",
+  "heraliz_recolte.cmd.arbres.planter": "Дерево %s посажено здесь.",
+  "heraliz_recolte.cmd.arbres.inconnu": "Неизвестная форма дерева: %s.",
+  "heraliz_recolte.cmd.arbres.place": "Здесь нет места для этого ствола.",
+  "heraliz_recolte.cmd.arbres.avancer": "Затронутых деревьев в радиусе %2$s блоков: %1$s, для них прошло %3$s мин."
 }

@@ -78,6 +78,8 @@ import java.util.concurrent.CompletableFuture;
  *     hasard dans un écran, erreurs dans le journal ({@link Martelage}) ;</li>
  *     <li>(24/12, personnages) {@code {"perso": "hair_style=crew shirt_style=hoodie"}} : apparence du joueur ;
  *     {@code {"persos": ["...", "..."], "distance": 5}} : une rangée de personnages immobiles devant lui ({@link Persos}) ;</li>
+ *     <li>(24/12, film) {@code {"travelling": "nom", "points": [[x, y, z, lacet, tangage], ...], "secondes": 8}} : la caméra suit une courbe douce, chaque
+ *     image est enregistrée ({@link Travelling}) ;</li>
  *     <li>{@code {"capture": "nom"}} : image {@code screenshots/nom.png} et une ligne dans {@code capture/journal.txt} (classe
  *     de l'écran ouvert) ; {@code {"fermer": true}} ; {@code {"fin": true}} : le jeu se ferme.</li>
  * </ul>
@@ -142,6 +144,7 @@ final class Script {
         if (tirs && TirCible.actif()) return;   // essai de tir en cours (étape « tir_cible »)
         tirs = false;
         if (Mesure.active()) return;            // images chronométrées (étape « mesurer »)
+        if (Travelling.actif()) return;         // film en cours (étape « travelling »)
         JsonObject o = etapes.get(index++);
         try {
             jouer(mc, o);
@@ -277,6 +280,8 @@ final class Script {
             journal(mc, "bloc " + p.toShortString() + " : " + mc.level.getBlockState(p));
         } else if (o.has("mesurer")) {
             Mesure.lancer(o.get("mesurer").getAsString(), o.has("secondes") ? o.get("secondes").getAsInt() : 10, s -> journal(mc, s));
+        } else if (o.has("travelling")) {
+            Travelling.lancer(mc, o, l -> journal(mc, l));
         } else if (o.has("cacher")) {
             Cacher.appliquer(mc, o.getAsJsonArray("cacher"));
         } else if (o.has("profil_cpu")) {

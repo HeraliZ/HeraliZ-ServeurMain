@@ -107,6 +107,7 @@ de travail).
 | `heraliz_loot_points_t7.dat` | points d'apparition des coffres T7 | à reposer |
 | `heraliz_vitres.dat` | vitres cassées | rien |
 | `heraliz_corps.dat` | index des cadavres | rien |
+| `heraliz_arbres.dat` | arbres abattus, entamés ou en train de repousser (24/12, HeraliZ Récolte) | rien : la liste repart vide, tous les arbres de la nouvelle carte sont debout |
 | `heralisz_train.dat` | état du train | voir §5 (voie du train) |
 | `heralisz_clans_territoires.dat` | état des territoires (propriétaire, captures) | rien (suit `zones.json`, §5) |
 | `heraliz_zones.json` | zones à effets (gaz, radiation, froid) | à reposer sur la nouvelle carte |

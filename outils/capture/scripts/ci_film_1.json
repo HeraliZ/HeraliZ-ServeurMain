@@ -1,0 +1,70 @@
+{
+ "_lisez_moi": [
+  "Film de la nouvelle île (1 sur 1) : clairval_eglise, viaduc.",
+  "Écrit par outils/film_ile.py ecrire : changer les plans là-bas, jamais ici."
+ ],
+ "options": {
+  "vue": 8,
+  "largeur": 960,
+  "carte": "carte-ile",
+  "taille": "3200x1800"
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "profil": "qualite"
+  },
+  {
+   "lumiere_douce": true
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "console": "cycle heure 10:30"
+  },
+  {
+   "travelling": "clairval_eglise",
+   "secondes": 8,
+   "heure": "10:30",
+   "points": [ [ 234.5, 77.6, 500, 180, 3 ], [ 235, 78.6, 478, 180, -3 ], [ 234, 80.5, 452, 180, -7 ] ],
+   "taille": [ 1600, 900 ]
+  },
+  {
+   "console": "cycle heure 07:05"
+  },
+  {
+   "travelling": "viaduc",
+   "secondes": 9,
+   "heure": "07:05",
+   "train": [ -1161, 114, 0.35 ],
+   "points": [ [ -1249, 66.4, 27 ], [ -1228, 67, 29.5 ], [ -1211, 68.4, 40 ] ],
+   "vise": [ [ -1183, 74, 28 ] ],
+   "taille": [ 1600, 900 ]
+  },
+  {
+   "fin": true
+  }
+ ]
+}

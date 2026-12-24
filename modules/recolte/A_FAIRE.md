@@ -192,3 +192,29 @@ ni fabriquée. Ajouter `heraliz_recolte:hache_pioche` aux `trackedItems` de Spar
 (`outils/verifier_langues.py`), tests à faire en jeu dans `docs/TESTS_EN_JEU_<date>_recolte.md`, un commit par
 changement, branche de travail, jamais `main` sans l'accord du propriétaire. Jars joueurs et serveur de la même
 fabrication (nouveaux objets et entités).
+
+## 9. Vrais arbres de la carte (24/12, nouvelle île)
+
+Demande du propriétaire : « qu'on puisse vraiment tous les miner », et qu'ils repoussent. Tous les arbres modelés de l'île
+(`heraliz_decors:arbre_*`, blocs du terrain : `fr.heraliz.decors.bloc.Arbre`) s'abattent à la hache. Sur une carte qui en a, plus
+aucun arbre n'est une entité (`arbres_carte.mode` = `auto` de `recolte.json`) ; les gisements restent des entités, et l'ancienne
+carte ne change pas.
+
+- **Couper** : un coup sur n'importe quel bloc du tronc compte pour l'arbre (`client/enmain/CoupClient`, paquet
+  `reseau/ReseauRecolte.Coup` ; le serveur juge tout : `serveur/Coups`, comme pour un gisement). Jamais par la casse de blocs de
+  Minecraft (refusée partout par CRac et WorldGuard). Coups et bûches selon la taille, même bois par coup que `ressources.arbre`.
+  Des fissures montrent l'avancée.
+- **Tomber** : toutes ses cases partent dans le même tick, un seul paquet dit aux joueurs vers où il tombe, et leur jeu dessine
+  l'arbre qui bascule (`client/arbres/ChutesTroncs` : un tampon dans la carte graphique, aucune entité). Sa souche reste : un bloc
+  par forme, `heraliz_decors:arbre_souche_<forme>`, qui dit quel arbre était là et dans quel sens.
+- **Repousser** (`serveur/arbres/`) : seuls les arbres touchés ont une fiche (`Fiche`, gardée par `Foret` dans
+  `<monde>/data/heraliz_arbres.dat`) ; un jeune arbre à mi-délai, puis le même arbre, exactement à sa place, si personne n'est à
+  moins de 32 blocs et si la place est libre. Une base sur la souche : il attend. Rien n'est jamais chargé exprès : un coin de carte
+  déchargé rattrape son retard quand un joueur y revient.
+- **Bases** : une pièce ne traverse pas un tronc ; le feuillage s'écarte à deux blocs d'une pièce, et revient quand elle part.
+- **Arrêt brutal** : la fiche et la souche se rattrapent l'une l'autre (`Repousse.verifier`, `ArbresServeur.scruter`) : jamais un
+  arbre perdu, en double, ni du bois en double.
+- **Intouchables** : une forme sans souche (pièces du figuier géant), un arbre planté sur du bois (houppier d'un arbre géant ou d'un
+  arbre tombé entre deux immeubles) et, à la main, `arbres_carte.intouchables`, cercles `[x, z, rayon]`. Un court message le dit.
+- Essais du staff : `/recolte arbres planter <forme>`, `avancer <minutes>`, `retablir` ; `/recolte info`. Dans le vrai jeu :
+  `outils/capture/scripts/ci_arbres_couper.json`.

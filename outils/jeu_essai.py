@@ -27,6 +27,7 @@ fois de suite sur la même machine, sans les images proposées (textures, textur
 "temoin" au lieu de true : deux fois SANS les images (dit combien le deuxième passage perd ou gagne tout seul) ; "inverse" : avec, puis sans.
 {"carte": "carte-ile", "carte_avant": "carte-loot"} deux cartes l'une après l'autre sur la même machine : « etapes_avant » du script sur la
 première, puis « etapes » sur la seconde (le serveur redémarre entre les deux), et le même tableau des durées d'image.
+Étape « travelling » (film, outils/film_ile.py) : les images de chaque plan reviennent en vidéo, <rapport>/film/<plan>.mp4, et cinq d'entre elles en captures.
 
 Le client entre comme un nouveau joueur : /register, puis le créateur de personnage (PREAMBULE). Sans ça, AuthMe ne le dit
 pas « connecté » et l'anticheat retient tous les messages des mods (tirs, clans, bases) : premier essai du 23/12, 0 balle sur
@@ -677,6 +678,32 @@ def montrer(rapport, largeur):
         print(p.read_text(encoding="utf-8", errors="replace")[:20000])
 
 
+# images JPEG (601, toutes les valeurs) -> couleurs d'une vidéo HD (709), sans rien changer à l'œil
+COULEURS_VIDEO = ["-vf", "scale=in_range=pc:in_color_matrix=bt601:out_range=tv:out_color_matrix=bt709:flags=accurate_rnd+full_chroma_int,format=yuv444p",
+                  "-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709"]
+
+
+def films(jeu, rapport, ips=25):
+    """Étape « travelling » : les images d'un plan (capture/film/<plan>/00001.jpg...) deviennent une vidéo presque sans perte, et cinq d'entre elles des
+    captures. Un plan de quelques images seulement (repérage) : toutes en captures."""
+    for d in sorted((jeu / "capture" / "film").glob("*")):
+        im = sorted(d.glob("*.jpg"))
+        court = len(im) < ips
+        for n, k in enumerate(range(len(im)) if court else sorted({round(i * (len(im) - 1) / 4) for i in range(5)})):
+            shutil.copy2(im[k], rapport / "captures" / ("%s_%d.jpg" % (d.name, n + 1)))
+        if court:
+            continue
+        sortie = rapport / "film" / (d.name + ".mp4")
+        sortie.parent.mkdir(exist_ok=True)
+        r = subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(ips), "-i", str(d / "%05d.jpg")] + COULEURS_VIDEO
+                           + ["-c:v", "libx264", "-preset", "fast", "-crf", "14", str(sortie)], stdout=subprocess.PIPE, stderr=subprocess.STDOUT) \
+            if shutil.which("ffmpeg") else None
+        if r is None or r.returncode:                       # rien de perdu : les images elles-mêmes
+            shutil.copytree(d, rapport / "film" / d.name, dirs_exist_ok=True)
+        dire("film %s : %d images, %s" % (d.name, len(im), "%.1f Mo" % (sortie.stat().st_size / 1e6) if r and not r.returncode
+                                          else "pas de vidéo (%s), images gardées" % (r.stdout.decode("utf-8", "replace")[-300:] if r else "ffmpeg absent")))
+
+
 def ranger(jeu, rapport, passe=""):
     """Captures (PNG et petites images JPEG), journaux du client, rapports de plantage dans le rapport."""
     sortie = rapport / "captures"
@@ -698,6 +725,7 @@ def ranger(jeu, rapport, passe=""):
             shutil.copy2(src, rapport / ("client_" + devant + src.name))
     for p in sorted((jeu / "capture").glob("profil-*.txt")):
         shutil.copy2(p, rapport / (p.name if not passe else "profil-" + devant + p.name[7:]))
+    films(jeu, rapport)
     dire("%d captures dans %s" % (n, sortie))
 
 

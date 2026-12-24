@@ -6,6 +6,7 @@ import fr.heraliz.recolte.entites.ArbreServeur;
 import fr.heraliz.recolte.entites.EntitesRecolte;
 import fr.heraliz.recolte.entites.GisementServeur;
 import fr.heraliz.recolte.entites.RessourceEntite;
+import fr.heraliz.recolte.serveur.arbres.ArbresServeur;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -114,7 +115,7 @@ public final class Apparition {
     }
 
     /** Le monde des ressources (l'overworld si celui du réglage n'existe pas). */
-    static ServerLevel monde(MinecraftServer s) {
+    public static ServerLevel monde(MinecraftServer s) {
         ServerLevel l = s.getLevel(Reglages.get().monde);
         return l != null ? l : s.overworld();
     }
@@ -401,6 +402,19 @@ public final class Apparition {
         }
     }
 
+    /**
+     * Ressources de cette sorte à avoir sur la carte : celles du barème, mais plus aucun arbre à abattre quand la carte a ses vrais
+     * arbres (24/12, {@link ArbresServeur}) : 1 500 entités de moins à suivre et à envoyer.
+     */
+    static int voulues(MinecraftServer s, Reglages r, int sorte) {
+        return sorte == Reglages.ARBRE && ArbresServeur.vraisArbres(monde(s)) ? 0 : r.ressource(sorte).aLaFois();
+    }
+
+    /** Cette carte vient de montrer ses vrais arbres (ou le réglage a changé). */
+    public static void arbresChanges(MinecraftServer s) {
+        ajuster(s);
+    }
+
     /** Autant de places de chaque sorte que le barème en veut (les places du staff en plus). */
     static void ajuster(MinecraftServer s) {
         Reglages r = Reglages.get();
@@ -408,7 +422,7 @@ public final class Apparition {
         Places pl = Places.de(s);
         long now = System.currentTimeMillis();
         for (int sorte = 0; sorte < Reglages.SORTES.length; sorte++) {
-            int voulu = r.ressource(sorte).aLaFois();
+            int voulu = voulues(s, r, sorte);
             int n = pl.compter(sorte);
             for (; n < voulu; n++) {
                 Places.Place p = pl.nouvelle(sorte, sorte == Reglages.ARBRE ? especeEquilibree(pl, null, l.getRandom()) : 0, false);

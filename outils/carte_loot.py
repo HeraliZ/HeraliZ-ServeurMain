@@ -57,6 +57,8 @@ DATA_ANCIENNE_CARTE = [
     "crac_armoires_perdues.dat", "crac_purge.dat", "heraliz_recolte.dat",
     # 19/11 : repères des recycleurs de la carte M (retrouvés tout seuls sur la nouvelle carte : recherche automatique)
     "heraliz_carte_recycleurs.dat",
+    # 24/12 : arbres abattus de la carte (HeraliZ Récolte) : ceux d'une autre carte ne doivent pas repousser sur la nouvelle
+    "heraliz_arbres.dat",
 ]
 # 24/12 (nouvelle île), encore dans data/ : véhicules apparus tout seuls (leurs places comptent dans le maximum), conteneurs
 # posés par un événement en cours (retirés plus tard à leur ancienne place), couches de sol rendues pleines sous un objet posé

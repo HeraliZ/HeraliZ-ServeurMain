@@ -1,7 +1,14 @@
-// HeraliZ Récolte : arbres à abattre et gisements de la carte, outils de récolte (cahier des charges : modules/recolte/A_FAIRE.md).
+// HeraliZ Récolte : arbres de la carte à abattre et qui repoussent, gisements, outils de récolte (cahier des charges : modules/recolte/A_FAIRE.md).
 plugins {
     id 'net.minecraftforge.gradle'
     id 'org.spongepowered.mixin'
 }
 
 apply from: rootProject.file('gradle/module-coupe.gradle')
+
+dependencies {
+    // vrais arbres de la carte (24/12) : fr.heraliz.decors.bloc.Arbre et Souche
+    compileOnly project(path: ':monde', configuration: 'devComplet')
+    // tronçons complets, écritures en fond, joueur à terre : fr.heraliz.noyau.api
+    compileOnly project(path: ':noyau', configuration: 'devComplet')
+}

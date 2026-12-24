@@ -61,6 +61,12 @@ public final class Coups {
      */
     @Nullable
     public static OutilRecolte juger(ServerPlayer joueur, Entity cible, boolean arbre) {
+        return juger(joueur, cible.getBoundingBox(), arbre);
+    }
+
+    /** Même jugement sur la boîte de ce qui est frappé (24/12 : le bloc de tronc d'un vrai arbre de la carte). */
+    @Nullable
+    public static OutilRecolte juger(ServerPlayer joueur, AABB boite, boolean arbre) {
         if (joueur instanceof FakePlayer || !joueur.isAlive() || joueur.isSpectator()) {
             return null;
         }
@@ -72,7 +78,7 @@ public final class Coups {
             return null;
         }
         Reglages r = Reglages.get();
-        if (distance(joueur, cible) > r.portee + r.margePortee) {
+        if (distance(joueur, boite) > r.portee + r.margePortee) {
             return null;
         }
         long maintenant = System.nanoTime() / 1_000_000L;
@@ -138,15 +144,18 @@ public final class Coups {
     }
 
     /** Distance des yeux du joueur au point le plus proche de la boîte de la cible (0 s'ils sont dedans), comme la mêlée. */
-    public static double distance(Entity joueur, Entity cible) {
+    public static double distance(Entity joueur, AABB boite) {
         Vec3 oeil = joueur.getEyePosition();
-        return oeil.distanceTo(plusProche(oeil, cible.getBoundingBox()));
+        return oeil.distanceTo(plusProche(oeil, boite));
     }
 
     /** Point de la ressource que le joueur vise (là où partent les éclats), sinon son point le plus proche. */
     public static Vec3 pointTouche(ServerPlayer joueur, Entity cible) {
+        return pointTouche(joueur, cible.getBoundingBox());
+    }
+
+    public static Vec3 pointTouche(ServerPlayer joueur, AABB boite) {
         Vec3 oeil = joueur.getEyePosition();
-        AABB boite = cible.getBoundingBox();
         return boite.clip(oeil, oeil.add(joueur.getLookAngle().scale(8.0))).orElseGet(() -> plusProche(oeil, boite));
     }
 
@@ -156,7 +165,11 @@ public final class Coups {
 
     /** Lacet (degrés, comme {@code getYRot}) qui part du joueur et traverse la cible : un arbre tombe loin de lui. */
     public static float lacetLoinDe(Entity joueur, Entity cible) {
-        double dx = cible.getX() - joueur.getX(), dz = cible.getZ() - joueur.getZ();
+        return lacetLoinDe(joueur, cible.getX(), cible.getZ());
+    }
+
+    public static float lacetLoinDe(Entity joueur, double x, double z) {
+        double dx = x - joueur.getX(), dz = z - joueur.getZ();
         if (dx * dx + dz * dz < 1.0E-4) {
             return joueur.getYRot();
         }

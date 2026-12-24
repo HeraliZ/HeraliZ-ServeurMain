@@ -12,7 +12,7 @@
   "heraliz_recolte.info.pierre_brute": "Au spawn, le Contremaître l'échange contre des pierres taillées.",
   "heraliz_recolte.info.minerai_fer": "Au spawn, le Contremaître l'échange contre des fragments de métal.",
   "heraliz_recolte.info.minerai_rare": "Au spawn, le Contremaître l'échange contre du métal renforcé.",
-  "heraliz_recolte.info.hache": "Abat les arbres à abattre.",
+  "heraliz_recolte.info.hache": "Abat les arbres.",
   "heraliz_recolte.info.pioche": "Casse les gisements de pierre et de métal.",
   "heraliz_recolte.info.hache_pioche": "Le bois et la pierre, avec 40 %% de coups en moins.",
   "heraliz_recolte.refus.outil_arbre": "Il faut une hache pour abattre cet arbre.",
@@ -55,5 +55,12 @@
   "heraliz_recolte.cmd.retirer.aucune": "Aucune ressource chargée à moins de %s blocs.",
   "heraliz_recolte.cmd.retirer.ok": "%1$s retiré à %2$s bloc(s) : sa place repart ailleurs.",
   "heraliz_recolte.cmd.vider.ok": "Récolte vidée : %1$s ressource(s) retirée(s), %2$s place(s) tirée(s) de nouveau ; celles des coins de carte déchargés partiront à leur chargement.",
-  "heraliz_recolte.recu": "+%1$s %2$s"
+  "heraliz_recolte.recu": "+%1$s %2$s",
+  "heraliz_recolte.refus.arbre_decor": "Cet arbre-là ne se coupe pas.",
+  "heraliz_recolte.cmd.info.arbres": "Arbres de la carte : %1$s abattu(s), %2$s jeune(s), %3$s entamé(s), %4$s à compléter ; depuis le démarrage : %5$s abattu(s), %6$s repoussé(s).",
+  "heraliz_recolte.cmd.arbres.retablir": "%s arbre(s) de la carte reviennent : ici tout de suite, ailleurs quand un joueur y passe.",
+  "heraliz_recolte.cmd.arbres.planter": "Arbre %s planté ici.",
+  "heraliz_recolte.cmd.arbres.inconnu": "Forme d'arbre inconnue : %s.",
+  "heraliz_recolte.cmd.arbres.place": "Pas la place pour ce tronc ici.",
+  "heraliz_recolte.cmd.arbres.avancer": "%1$s arbre(s) touché(s) à moins de %2$s blocs vieillissent de %3$s min."
 }

@@ -52,6 +52,7 @@ import java.util.stream.Stream;
  * ClashWar effacés ;</li>
  * <li>objets au sol et cadavres des zones chargées ;</li>
  * <li>contenu des recycleurs de la carte (31/10 : leurs fichiers hors du monde, machines chargées vidées) ;</li>
+ * <li>souches : tous les arbres abattus de la carte reviennent à leur place (24/12, HeraliZ Récolte) ;</li>
  * <li>chaque joueur (en ligne : tout de suite ; sinon à sa prochaine connexion) : inventaire, coffre de l'Ender, Curios,
  * planque et coffre VIP, quêtes, personnage, cinématique, guide et tutoriel, comme {@code /wipe <joueur>}, puis
  * expulsé.</li>
@@ -315,6 +316,7 @@ final class WipeServeur {
         appel("fr.heraliz.clashwar.tournoi.CwClassement", "toutEffacer", new Class<?>[]{MinecraftServer.class}, srv);
         int sol = nettoyerSol(srv);
         int recycleurs = RecycleurCarteEntiteServeur.toutVider(srv);
+        remettreArbres(srv);
         // bourses de hérals (18/11) : plus aucune ne vaut rien (inventaires, coffres et sol partent aussi)
         Bourses.toutVider();
         Etat e = Etat.lire(srv);
@@ -364,6 +366,7 @@ final class WipeServeur {
         appel("fr.heraliz.clashwar.tournoi.CwClassement", "toutEffacer", new Class<?>[]{MinecraftServer.class}, srv);
         int sol = nettoyerSol(srv);
         int recycleurs = RecycleurCarteEntiteServeur.toutVider(srv);
+        remettreArbres(srv);
         // collections de camos et skins à vie, emotes débloquées : effacées d'un coup, connectés ou non
         Object camos = appel("fr.heralisz.camo.serveur.CamosAVie", "wipeReouverture", new Class<?>[]{Predicate.class}, epargne);
         if (!(camos instanceof Integer nc) || nc < 0) {
@@ -514,6 +517,12 @@ final class WipeServeur {
             LOG.error("[Quêtes] /wipe tout : {}.{} impossible", classe, methode, t);
             return null;
         }
+    }
+
+    /** 24/12 (nouvelle île) : tous les arbres abattus de la carte reviennent (HeraliZ Récolte) ; après les bases, qui tenaient leur place. */
+    private static void remettreArbres(MinecraftServer srv) {
+        Object n = appel("fr.heraliz.recolte.api.WipeApi", "toutRetablir", new Class<?>[]{MinecraftServer.class}, srv);
+        if (n != null) LOG.info("[Quêtes] remise à zéro : {} arbre(s) de la carte reviennent", n);
     }
 
     /** Objets au sol et cadavres des zones chargées : retirés. Renvoie combien. */

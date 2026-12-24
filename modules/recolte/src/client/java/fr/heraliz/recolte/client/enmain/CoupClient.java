@@ -1,13 +1,17 @@
 package fr.heraliz.recolte.client.enmain;
 
+import fr.heraliz.recolte.arbres.Troncs;
 import fr.heraliz.recolte.entites.Arbre;
 import fr.heraliz.recolte.entites.Gisement;
 import fr.heraliz.recolte.objets.OutilRecolte;
+import fr.heraliz.recolte.reseau.ReseauRecolte;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
@@ -16,7 +20,10 @@ import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.client.ForgeHooksClient;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
@@ -35,6 +42,8 @@ import java.util.WeakHashMap;
  *    <li>outil en main, le clic gauche lance le geste ({@link GestesOutils}) au lieu du coup immédiat de Minecraft (les
  *    clics de la touche Attaquer sont pris au début du tick, comme le marteau de CRac) ; d'autres mods peuvent le
  *    refuser comme un clic de Minecraft (joueur à terre, emote, cinématique : même évènement de Forge) ;</li>
+ *    <li>vrai arbre de la carte (24/12, bloc de tronc {@link Troncs}) : à l'impact du geste, un paquet dit au serveur quel bloc est touché
+ *    ({@link ReseauRecolte.Coup}) ; rien ne passe par la casse de blocs de Minecraft ;</li>
  *    <li>l'attaque normale de Minecraft part À L'IMPACT du geste ({@link Geste#IMPACT}), sur ce que vise le joueur à cet instant
  *    (gisement, arbre, et aussi un joueur ou un zombie : l'outil reste une arme faible). Arbre ou gisement touché : l'outil s'y
  *    arrête net ; sinon le geste va au bout ;</li>
@@ -88,6 +97,8 @@ public final class CoupClient {
     /** Touche d'inspection des armes (cherchée une fois), encore enfoncée depuis le tick d'avant. */
     private static KeyMapping inspecter;
     private static boolean inspecterCherchee, inspecterTenue = true;
+    /** Dernier « il faut une hache » (ms). */
+    private static long refusMs;
     /** Vrai pendant que l'évènement de clic est posté ici (il ne doit pas être annulé par {@link #touche}). */
     private static boolean posteIci;
     /** Ligne de geste lue pour la vue (fil d'affichage). */
@@ -206,7 +217,21 @@ public final class CoupClient {
                 trouve = r instanceof Gisement ? 2 : 1;
             }
         }
+        if (trouve == 0) {
+            BlockHitResult b = e.level().clip(new ClipContext(oeil, bout, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, e));
+            if (b.getType() == HitResult.Type.BLOCK && Troncs.coupable(e.level().getBlockState(b.getBlockPos()))) {
+                trouve = 1;
+            }
+        }
         return trouve;
+    }
+
+    /** Le bloc de tronc d'un vrai arbre de la carte que vise le joueur, à portée d'outil ; null sinon. */
+    private static BlockPos tronc(Minecraft mc) {
+        LocalPlayer j = mc.player;
+        return j != null && mc.level != null && mc.hitResult instanceof BlockHitResult b && b.getType() == HitResult.Type.BLOCK
+                && b.getLocation().distanceToSqr(j.getEyePosition()) <= Troncs.PORTEE * Troncs.PORTEE && Troncs.coupable(mc.level.getBlockState(b.getBlockPos()))
+                ? b.getBlockPos() : null;
     }
 
     // ------------------------------------------------------------------------------------------------ ticks et touches
@@ -305,7 +330,7 @@ public final class CoupClient {
 
     /** Vise un gisement ou un arbre debout que cet outil récolte (le clic maintenu ne frappe rien d'autre). */
     private static boolean viseRessource(Minecraft mc, OutilRecolte outil) {
-        return mc.hitResult instanceof EntityHitResult h && recolte(h.getEntity(), outil);
+        return mc.hitResult instanceof EntityHitResult h ? recolte(h.getEntity(), outil) : outil.coupeLesArbres() && tronc(mc) != null;
     }
 
     private static boolean recolte(Entity cible, OutilRecolte outil) {
@@ -385,7 +410,16 @@ public final class CoupClient {
             return false;
         }
         if (!(mc.hitResult instanceof EntityHitResult h)) {
-            return false;
+            BlockPos t = tronc(mc);
+            if (t == null) {
+                return false;
+            }
+            if (!outil.coupeLesArbres()) {
+                ilFautUneHache(joueur);   // la pioche sur un tronc
+                return false;
+            }
+            ReseauRecolte.CANAL.sendToServer(new ReseauRecolte.Coup(t));
+            return true;
         }
         Entity cible = h.getEntity();
         if (cible == joueur || !cible.isAlive() || !cible.isAttackable()) {
@@ -447,10 +481,22 @@ public final class CoupClient {
         if (posteIci || !e.isAttack()) {
             return;
         }
-        LocalPlayer joueur = Minecraft.getInstance().player;
+        Minecraft mc = Minecraft.getInstance();
+        LocalPlayer joueur = mc.player;
         if (joueur != null && joueur.getMainHandItem().getItem() instanceof OutilRecolte) {
             e.setCanceled(true);
             e.setSwingHand(false);
+        } else if (joueur != null && joueur.getMainHandItem().isEmpty() && !joueur.isSpectator() && tronc(mc) != null) {
+            ilFautUneHache(joueur);   // à mains nues sur un tronc, comme sur un arbre à abattre d'avant
+        }
+    }
+
+    /** « Il faut une hache » au-dessus de la barre, une fois toutes les 2 s au plus. */
+    private static void ilFautUneHache(LocalPlayer joueur) {
+        long t = System.currentTimeMillis();
+        if (t - refusMs > 2000L) {
+            refusMs = t;
+            joueur.displayClientMessage(Component.translatable("heraliz_recolte.refus.outil_arbre"), true);
         }
     }
 
