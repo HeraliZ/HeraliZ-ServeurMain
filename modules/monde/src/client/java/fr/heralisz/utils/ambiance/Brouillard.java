@@ -143,6 +143,9 @@ public final class Brouillard {
             fr.heralisz.utils.cine.Cinematique.couleurBrume(e);
             return;
         }
+        if (sousEau(e)) {
+            return;
+        }
         if (externe || !Ambiance.actif || !libre(e.getCamera(), e.getCamera().getFluidInCamera())) {
             dorerFroid(e);
             mesurerEcart(e);
@@ -176,6 +179,32 @@ public final class Brouillard {
         mesurerEcart(e);
     }
 
+    /** Couleur de l'eau vue de dedans : près de la surface, et au fond ou dans le noir. */
+    private static final float[] EAU_CLAIRE = {0.17f, 0.37f, 0.42f}, EAU_SOMBRE = {0.05f, 0.13f, 0.18f};
+    /** Clarté de l'eau autour des yeux, 0 à 1, adoucie d'une image à l'autre ; -1 : hors de l'eau. */
+    private static float clarte = -1f;
+
+    /**
+     * Sous l'eau (24/12) : vert bleu profond, qui s'assombrit avec la profondeur et la nuit et s'éclaire près des lampes. Minecraft ramène la
+     * couleur du biome à sa teinte la plus vive, d'où un bleu criard (photo du laboratoire sous-marin).
+     */
+    private static boolean sousEau(ViewportEvent.ComputeFogColor e) {
+        var l = net.minecraft.client.Minecraft.getInstance().level;
+        if (e.getCamera().getFluidInCamera() != FogType.WATER || l == null || aveugle(e.getCamera())) {
+            clarte = -1f;
+            return false;
+        }
+        net.minecraft.core.BlockPos p = e.getCamera().getBlockPosition();
+        float ciel = l.getBrightness(net.minecraft.world.level.LightLayer.SKY, p) / 15f * l.getSkyDarken((float) e.getPartialTick());
+        float lampes = l.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, p) / 15f * 0.7f;
+        float voulue = Math.max(ciel, lampes);
+        clarte = clarte < 0f ? voulue : clarte + (voulue - clarte) * 0.06f;
+        e.setRed(Mth.lerp(clarte, EAU_SOMBRE[0], EAU_CLAIRE[0]));
+        e.setGreen(Mth.lerp(clarte, EAU_SOMBRE[1], EAU_CLAIRE[1]));
+        e.setBlue(Mth.lerp(clarte, EAU_SOMBRE[2], EAU_CLAIRE[2]));
+        return true;
+    }
+
     /** Monde du spawn : aucun brouillard (18/10, demande du propriétaire), ni celui de Minecraft au bout de la vue, ni
      *  celui de la bordure du monde, ni le brouillard dynamique de Décors ; avant, brume épaisse (2 à 40 blocs) dès que le
      *  ciel était visible. Dans l'eau, la lave ou la neige poudreuse : comme ailleurs. */
@@ -196,7 +225,10 @@ public final class Brouillard {
 
     /** Pas dans l'eau, la lave ou la neige poudreuse, pas aveuglé : le brouillard d'ambiance s'applique. */
     private static boolean libre(Camera cam, FogType type) {
-        if (type != FogType.NONE) return false;
-        return !(cam.getEntity() instanceof LivingEntity le && (le.hasEffect(MobEffects.BLINDNESS) || le.hasEffect(MobEffects.DARKNESS)));
+        return type == FogType.NONE && !aveugle(cam);
+    }
+
+    private static boolean aveugle(Camera cam) {
+        return cam.getEntity() instanceof LivingEntity le && (le.hasEffect(MobEffects.BLINDNESS) || le.hasEffect(MobEffects.DARKNESS));
     }
 }
