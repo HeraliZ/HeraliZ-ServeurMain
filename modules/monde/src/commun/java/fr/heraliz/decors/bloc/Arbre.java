@@ -58,8 +58,13 @@ public class Arbre extends Block implements LiquidBlockContainer {
     public static final DirectionProperty FACING = MultiBloc.FACING;
     /** Toutes les formes enregistrées, dans l'ordre. */
     private static final List<Arbre> TOUS = new ArrayList<>();
-    /** Propriété « case » du bloc en cours de création : le constructeur de Block la demande avant que nos champs existent. */
-    private static final ThreadLocal<IntegerProperty> EN_COURS = new ThreadLocal<>();
+    /**
+     * Au-delà de tant de cases, leur numéro s'écrit en deux propriétés, « dizaine » et « case » (0 à 9) : WorldEdit garde sur le serveur une entrée par état ET par
+     * valeur de chaque propriété. En une seule, les 435 cases de la couronne du figuier géant occupaient à elles seules près de 90 Mo.
+     */
+    public static final int COUPURE = 50;
+    /** Propriétés « case » (et « dizaine ») du bloc en cours de création : le constructeur de Block les demande avant que nos champs existent. */
+    private static final ThreadLocal<IntegerProperty[]> EN_COURS = new ThreadLocal<>();
 
     /** Ce que HeraliZ Récolte (partie serveur) veut savoir d'un arbre changé par autre chose qu'elle : branché au chargement, sinon rien. */
     public interface Suivi {
@@ -88,6 +93,9 @@ public class Arbre extends Block implements LiquidBlockContainer {
 
     private final Forme forme;
     private final IntegerProperty caseN;
+    /** Dizaine du numéro de case ; null pour une forme d'au plus {@link #COUPURE} cases, dont « case » est le numéro entier. */
+    @javax.annotation.Nullable
+    private final IntegerProperty dizaine;
     /** [case] : place depuis le pied, arbre tourné vers le nord. */
     private final int[][] places;
     /** [case][sens] : collision du tronc, null pour le feuillage. */
@@ -96,15 +104,16 @@ public class Arbre extends Block implements LiquidBlockContainer {
     /** [case] : le pied d'un roseau dans l'eau, qui reste un bloc d'eau. */
     private final boolean[] eaux;
 
-    private Arbre(Properties p, Forme f, IntegerProperty c, int[][] places, VoxelShape[][] troncs, boolean[] vides, boolean[] eaux) {
+    private Arbre(Properties p, Forme f, IntegerProperty[] c, int[][] places, VoxelShape[][] troncs, boolean[] vides, boolean[] eaux) {
         super(p);
         this.forme = f;
-        this.caseN = c;
+        this.caseN = c[0];
+        this.dizaine = c.length > 1 ? c[1] : null;
         this.places = places;
         this.troncs = troncs;
         this.vides = vides;
         this.eaux = eaux;
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(c, 0));
+        registerDefaultState(avecCase(stateDefinition.any().setValue(FACING, Direction.NORTH), 0));
     }
 
     /**
@@ -128,7 +137,8 @@ public class Arbre extends Block implements LiquidBlockContainer {
                 for (Direction d : Direction.Plane.HORIZONTAL) troncs[c][d.get2DDataValue()] = Deco.tourner(t, d);
             }
         }
-        IntegerProperty c = IntegerProperty.create("case", 0, Math.max(1, l.length - 1));
+        IntegerProperty[] c = l.length > COUPURE ? new IntegerProperty[] {IntegerProperty.create("case", 0, 9), IntegerProperty.create("dizaine", 0, (l.length - 1) / 10)}
+                : new IntegerProperty[] {IntegerProperty.create("case", 0, Math.max(1, l.length - 1))};
         EN_COURS.set(c);
         try {
             Arbre a = new Arbre(p, f, c, places, troncs, vides, eaux);
@@ -141,7 +151,8 @@ public class Arbre extends Block implements LiquidBlockContainer {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) {
-        b.add(FACING, EN_COURS.get());
+        b.add(FACING);
+        b.add(EN_COURS.get());
     }
 
     // ------------------------------------------------------------------ ce que les autres systèmes lisent
@@ -154,9 +165,14 @@ public class Arbre extends Block implements LiquidBlockContainer {
         return forme;
     }
 
-    /** Numéro de la case de cet état (0 : le pied). */
+    /** Numéro de la case de cet état (0 : le pied) ; une grande forme a quelques états de trop, après la dernière case : {@link #nombre()} ou plus. */
     public int numero(BlockState s) {
-        return s.getValue(caseN);
+        return dizaine == null ? s.getValue(caseN) : s.getValue(dizaine) * 10 + s.getValue(caseN);
+    }
+
+    /** Le même état, pour la case k. */
+    private BlockState avecCase(BlockState s, int k) {
+        return dizaine == null ? s.setValue(caseN, k) : s.setValue(dizaine, k / 10).setValue(caseN, k % 10);
     }
 
     /** Vrai pour une case du tronc (celle que l'on frappe), faux pour le feuillage. */
@@ -171,7 +187,7 @@ public class Arbre extends Block implements LiquidBlockContainer {
 
     /** État de la case k de cet arbre, tourné vers f. */
     public BlockState etat(Direction f, int k) {
-        return defaultBlockState().setValue(FACING, f).setValue(caseN, k);
+        return avecCase(defaultBlockState().setValue(FACING, f), k);
     }
 
     /** La souche que laisse cet arbre (même tronc, coupé à un demi-bloc), null s'il n'en laisse pas. */
@@ -260,7 +276,7 @@ public class Arbre extends Block implements LiquidBlockContainer {
         if (l.isClientSide || numero(s) != 0) return;
         for (int k = 1; k < places.length; k++) {
             BlockPos o = decaler(p, s.getValue(FACING), k, 1);
-            if (l.getBlockState(o).canBeReplaced()) l.setBlock(o, s.setValue(caseN, k), 3);
+            if (l.getBlockState(o).canBeReplaced()) l.setBlock(o, avecCase(s, k), 3);
         }
     }
 

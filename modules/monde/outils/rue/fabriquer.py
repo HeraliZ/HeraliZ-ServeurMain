@@ -199,6 +199,9 @@ def _loin_axe(p):
     return float(np.hypot(p[:, 0] - 8, p[:, 2] - 8).max())
 
 
+COUPURE = 50                                                             # Arbre.COUPURE : au-delà, le numéro de case s'écrit en « dizaine » et « case »
+
+
 def arbres(s, especes=None, apercu=None):
     """Un bloc par forme : arbre_<espece>_<n>[facing, case], une souche par arbre. Trois versions par case : de près, de loin, d'horizon ; une version absente ne dessine
     rien. Le mod reçoit toutes les faces dans un seul fichier, arbres.bin (voir ModelesArbres.java). apercu : dossier où écrire aussi un modèle OBJ par case et par version
@@ -230,7 +233,7 @@ def arbres(s, especes=None, apercu=None):
                 if plein and not versions[0][1]:
                     apercu.ecrire("models/block/arbre/%s/c%d.json" % (nom, k), vide, serre=True)
                 for sens, y in TOURS:
-                    v["case=%d,facing=%s" % (k, sens)] = {"model": NS + (":block/arbre/%s/c%d" % (nom, k) if plein else ":block/arbre/vide"), **({"y": y} if y and plein else {})}
+                    v[("case=%d,dizaine=%d,facing=%s" % (k % 10, k // 10, sens)) if len(cases) > COUPURE else "case=%d,facing=%s" % (k, sens)] = {"model": NS + (":block/arbre/%s/c%d" % (nom, k) if plein else ":block/arbre/vide"), **({"y": y} if y and plein else {})}
         pieces.append((nom, piece))
         s.ecrire("blockstates/arbre_%s.json" % nom, unique, serre=True)
         h = [q for l in d["horizon"].values() for q in l]
@@ -245,7 +248,9 @@ def arbres(s, especes=None, apercu=None):
             if d["souche"]:
                 mod = apercu.modele("arbre/%s/souche" % nom, d["souche"].f, d["planche"], serre=True)
                 apercu.ecrire("blockstates/arbre_souche_%s.json" % nom, {"variants": {"facing=" + t: {"model": mod, **({"y": y} if y else {})} for t, y in TOURS}}, serre=True)
-        s.etats["arbre_" + nom] = {"facing": [t for t, _ in TOURS], "case": [str(i) for i in range(len(cases))]}
+        s.etats["arbre_" + nom] = {"facing": [t for t, _ in TOURS], "case": [str(i) for i in range(min(10, len(cases)) if len(cases) > COUPURE else len(cases))]}
+        if len(cases) > COUPURE:
+            s.etats["arbre_" + nom]["dizaine"] = [str(i) for i in range((len(cases) - 1) // 10 + 1)]
         s.textes["arbre_" + nom] = AR.NOMS_FORMES.get((e, f)) or tuple("%s %d" % (t, f + 1) for t in AR.TEXTES[e])
         s.faces["arbre_%s (près, loin, horizon)" % nom] = "%d / %d / %d" % d["faces"]
         feuilles = [q.p for q, g in zip(m.f, m.genre) if g > 0] or [q.p for q in m.f if _loin_axe(q.p) > 1.8 * m.rayon + 6]    # arbre mort : ses branches
