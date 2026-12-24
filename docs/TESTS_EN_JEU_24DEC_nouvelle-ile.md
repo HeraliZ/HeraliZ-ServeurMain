@@ -1,0 +1,58 @@
+# Nouvelle île : ce qu'il reste à essayer en jeu (24/12)
+
+Tout ce qui suit a été vérifié par des programmes et par un joueur automatique (photos, mesures, serveur d'essai). **Aucun humain
+n'a encore marché sur l'île.** À faire par les propriétaires avant l'ouverture, si possible avec un compte sans droits.
+
+Pour se déplacer vite : `/warp <lieu>` (staff seulement), par exemple `/warp valmont`, `/warp vertigny`, `/warp bunker_du_pic`. La liste
+complète est dans `serveur/commandes/ile_24dec.txt` (lignes « warp nom »).
+
+## 1. Se promener (une heure)
+
+- [ ] Les six villes, les hameaux, la prison, l'Arctique, le désert, les bunkers : noter ce qui ne plaît pas **avec l'endroit** (touche M).
+- [ ] Entrer dans une dizaine de bâtiments au hasard : rien ne bloque, on voit clair, les meubles sont à leur place.
+- [ ] Monter dans les immeubles de Vertigny et passer de l'un à l'autre par le haut (arbre tombé, grue, passerelles).
+- [ ] La nuit : une ville, une forêt, un bunker.
+- [ ] La carte M : noms des lieux, fond de carte, position.
+
+## 2. Conduire
+
+- [ ] Fourgon et moto sur une route en pente (Belcourt, le Pic) : la voiture suit la pente, sans sauter ni rouler en l'air.
+- [ ] Traverser l'île d'une ville à l'autre : aucun bout de route bouché.
+- [ ] Le train : monter, faire un tour, descendre à une gare.
+
+## 3. Loot et salles à carte
+
+- [ ] Fouiller une vingtaine de meubles et de conteneurs refaits : le clic les attrape bien, l'écran s'ouvre, le butin est du bon niveau.
+- [ ] Ouvrir une salle avec sa carte d'accès : lecteur à côté de la porte, porte qui s'ouvre, loot de la bonne couleur.
+- [ ] S'extraire, puis revenir.
+- [ ] Un largage : la caisse tombe sur un terrain dégagé.
+- [ ] Un compte neuf trouve de quoi s'armer en dix minutes, sans être plein en deux (moins de loot au km² qu'avant, mais conteneurs plus
+  souvent pleins ; réglage : `heraliz_loot-server.toml`, sans refaire l'île).
+
+## 4. Se battre
+
+- [ ] Tirer sur quelqu'un caché derrière un gros rocher, un tronc d'arbre, une voiture : la balle s'arrête.
+- [ ] Tirer à travers un buisson ou des roseaux : la balle passe.
+- [ ] Un combat à plusieurs dans une rue de Vertigny : pas de saccade.
+
+## 5. Bois et base
+
+- [ ] Couper cinq arbres différents : l'arbre tombe, la souche reste, le bois arrive ; il repousse au même endroit (45 minutes).
+- [ ] Poser une armoire et quelques pièces dans une clairière, sur une pente, dans la neige et sur le sable.
+- [ ] Essayer de construire en ville et sur une route : refusé, avec un message clair.
+
+## 6. FPS
+
+- [ ] Noter les images par seconde (F3) sur votre PC : une ville, une forêt, la neige, le désert. Comparer à l'ancienne carte si vous
+  les aviez notées.
+- [ ] Même chose sur un petit PC portable, si quelqu'un en a un.
+
+## Réglages utiles, sans nouvelle version
+
+| Quoi | Où |
+|---|---|
+| Quantité de loot | `heraliz_loot-server.toml`, puis `/recharger` |
+| Vue des joueurs (6 aujourd'hui, 8 possible : environ 16 % de travail en plus par image) | `vue_joueurs` de `heraliz_distances-server.toml` |
+| Voitures : revenir à l'ancienne façon de rouler | section `physique` de `heraliz_vehicules-server.toml` |
+| Meubles et arbres allégés de loin, pour un joueur | `/legers oui` ou `/legers non` |
+| Revenir à l'ancienne carte | `docs/NOUVELLE_CARTE.md`, section 8 (elle est mise de côté, jamais effacée) |
