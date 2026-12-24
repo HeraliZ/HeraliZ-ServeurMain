@@ -700,9 +700,9 @@ def cour(v, b):
     x0, z0 = lo.m(0, -p // 2)
     jj, ii = np.nonzero((v.lot == lo.n) & (v.zv == 0) & (v.D < 7.5))
     dv = np.array(U.DEHORS[lo.q])
-    k = ((ii + v.x0 - x0) * dv[0] + (jj + v.z0 - z0) * dv[1]) >= 0
+    k = (((ii + v.x0 - x0) * dv[0] + (jj + v.z0 - z0) * dv[1]) >= 0) | (v.D[jj, ii] < 5.0)      # à l'angle de deux rues, le côté aussi
     r = min(v.rues.values(), key=lambda q: float(np.hypot(q.P[:, 0] - x0, q.P[:, 1] - z0).min()))
-    v.des.sol[jj[k], ii[k]] = SOL["paves" if r.classe == "ruelle" else "dalles"]
+    v.des.sol[jj[k], ii[k]] = SOL["dalles"]
     f0 = -p
     for nom, n, ch in (("t1_bac_roulant", 1, .7), ("t1_sacs_poubelle", 1, .5), ("t1_bac_recyclage", 1, .35), ("t1_cartons_ecrases", 1, .25)):
         if al.random() < ch:
@@ -1679,4 +1679,63 @@ def arbres_modeles(v):
             n += 1
         out.append(e)
     v.des.obj = out
+    return n
+
+
+# maisons en rangée : (numéros de palette clairs, numéros de pierre ou de brique sombre)
+TEINTES = {"bourg_etroite": ((3, 4, 5, 6, 7), (0, 1, 2)), "bourg_galerie": ((3, 4, 5, 6, 7), (0, 1, 2)), "bourg_echoppe": ((3, 4, 5, 6, 7), (0, 1, 2)), "bourg_passage": ((3, 4, 5, 6, 7), (0, 1, 2)),
+           "mitoyenne_oriel": ((2, 0), (1,)), "mitoyenne_boutique": ((1, 3, 2), (0,)), "mitoyenne_porche": ((2, 1), (0,)), "mitoyenne_brique": ((1, 0), (2,)), "mitoyenne_redents": ((0, 2), (1,)),
+           "pecheur_pierre": ((1, 3), (0, 2)), "maison_village_lucarnes": ((3, 0), (2, 1))}
+
+
+def teindre(v, pierre=.25):
+    """Trois maisons sur quatre en enduit clair, une en pierre ou en brique ; jamais deux voisines de la même teinte. À appeler après les hauteurs, avant les parcelles."""
+    vus = []
+    for b in sorted((b for b in v.b if b["nom"] in TEINTES), key=lambda b: (str(b.get("rue")), str(b.get("cote")), b.get("d") or 0, b["x"])):
+        if "palette" in b["opts"]:
+            continue
+        fam = b["nom"].split("_")[0]
+        clairs, sombres = TEINTES[b["nom"]]
+        x, z = b["x"] + b["l"] / 2, b["z"] + b["p"] / 2
+        pres = [(math.hypot(x - a, z - c), f, n, k) for a, c, f, n, k in vus if abs(x - a) < 60 and abs(z - c) < 60]
+        l = sombres if U.hachage(b["x"], b["z"], 91) < pierre * 1.7 and not any(d < 30 and k for d, _, _, k in pres) else clairs
+        n = min(l, key=lambda n: sum((1.4 if f == fam else .2) * (60 - d) / 60 for d, f, m, _ in pres if m == n) + .35 * U.hachage(b["x"] + n, b["z"], 92))
+        b["opts"]["palette"] = n
+        vus.append((x, z, fam, n, l is sombres))
+    return len(vus)
+
+
+BORDURES = (("rose_bush", "oxeye_daisy", "azure_bluet"), ("lilac", "white_tulip", "azure_bluet"), ("peony", "pink_tulip", "oxeye_daisy"), ("rose_bush", "cornflower", "allium"), ("lilac", "allium", "cornflower"))
+
+
+def fleurir_facades(v, part=.55, styles=("mitoyen", "centre")):
+    """Plates-bandes d'une case au pied des façades en rangée, jamais devant une porte. Après J.tout_amenager."""
+    n = 0
+    for b in v.b:
+        if b.get("parent") is not None or b["style"] not in styles or b["genre"] == "immeuble":
+            continue
+        lo, al = Lot(v, b), seme(v, b, "facade")
+        portes = {i + k for i, _, f, _ in entrees_locales(lo) if f == "south" for k in (-1, 0, 1, 2)}
+
+        def bati(i, j):
+            x, z = lo.m(i, j)
+            c, a = z - b["z"], x - b["x"]
+            return 0 <= c < b["p"] and 0 <= a < b["l"] and bool(b["_bati"][c, a])
+        g, i = al.choice(BORDURES), 1
+        while i < lo.w - 1:
+            long = al.randint(2, 4)
+            if al.random() < part:
+                for k in range(i, min(i + long, lo.w - 1)):
+                    if k in portes:
+                        continue
+                    j = 1
+                    while j > -lo.p + 2 and not bati(k, j - 1):
+                        j -= 1
+                    if j < -4 or not lo.ok(k, j):
+                        continue
+                    lo.sol(k, j, k, j, "terre")
+                    f = g[0] if al.random() < .45 else g[1] if al.random() < .5 else g[2]
+                    lo.objet("b", k, j, f + "[half=lower]|" + f + "[half=upper]" if f in ("rose_bush", "lilac", "peony") else f)
+                    n += 1
+            i += long + al.randint(0, 2)
     return n

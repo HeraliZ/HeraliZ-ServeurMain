@@ -77,6 +77,7 @@ def dessiner():
     W.hauteurs(v)
     J.au_ras(v)
     J.annexes_au_sec(v)
+    J.teindre(v)
     v.parcelles()
     # cour du port : du dur partout entre la rue du quai et les quais, jamais une bande d'herbe
     cour = J.cases(v, [(-1506, 498), (-1506, 522), (-1490, 514), (-1455, 511), (-1424, 520), (-1406, 540), (-1386, 560), (-1356, 559), (-1334, 540), (-1306, 532), (-1284, 540), (-1284, 498)])
@@ -91,6 +92,7 @@ def dessiner():
     for x, z, f in ((-1470, 508, "east"), (-1436, 507, "west"), (-1300, 536, "north")):
         J.objet(v, "voiture", x, z, "vehicules_camionnette_verte" if f != "north" else "vehicules_pick_up", f)
     J.tout_amenager(v)
+    J.fleurir_facades(v)
     W.details(v, J, 6)
     J.place_vivante(v, "place_port", arbres=4, fam="pin", ks=(0, 1), bancs=5, etals=4, jardinieres=4, lampes=4, voitures=1)
     J.plage(v, [(-1590, 540), (-1520, 505), (-1500, 520), (-1540, 560), (-1560, 640), (-1600, 700)], n=12)

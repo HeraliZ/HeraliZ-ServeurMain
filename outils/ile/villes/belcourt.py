@@ -65,18 +65,8 @@ def amenager(T, poses):
     bio[(mer <= 6) & (eau <= h) & ~m & sable] = 11
     conge = sol & (n < 7) & (occ != 9) & (nd.gaussian_filter(np.random.default_rng(7).normal(size=m.shape), 3.0) > .06)       # congères : un huitième de plus par plaques
     n[conge] += 1
-    # rues sous la neige : neige tassée, deux ornières minces d'un huitième, où le goudron n'affleure que par endroits ; aux abords d'une rue déneigée la neige fond peu à peu
-    al = np.random.default_rng(11)
-    b1, b2 = ((lambda q: q / q.std())(nd.gaussian_filter(al.normal(size=m.shape), s_)) for s_ in (2.4, 1.3))
-    rue, orn = np.isin(mat, (50, 51)), mat == 51
-    dg = nd.distance_transform_edt(~(np.isin(mat, (40, 41)) & (occ == 1)))
-    fonte = rue & (occ == 1) & (b1 + .5 * b2 > -1.4 + .36 * dg)
-    mat[rue] = 6
-    mat[fonte | (orn & (b1 > 1.05))] = 41
-    mat[m & (mat == 46) & (b1 < 1.1)] = 6                                # bas-côtés : le gravier ne perce que par plaques
-    creux = orn & (b2 > -1.0)
-    h[creux & (n == 0)] -= 1
-    n[creux] = (n[creux] + 7) % 8
+    b1 = nd.gaussian_filter(np.random.default_rng(11).normal(size=m.shape), 2.4)        # bas-côtés des rues déneigées : le gravier ne perce que par plaques (les rues enneigées : routes/appliquer.py)
+    mat[m & (mat == 46) & (b1 < 1.1 * b1.std())] = 6
     pts = np.concatenate([np.asarray(pts, np.int64).reshape(-1, 4), cables(B)])
     noms = np.array([B.NOMS[i].split("[")[0].split(":")[-1] in ETE if B.NOMS[i] else False for i in range(len(B.NOMS))])
     terre = np.array([B.NOMS[i].split("[")[0].split(":")[-1] == "farmland" if B.NOMS[i] else False for i in range(len(B.NOMS))])

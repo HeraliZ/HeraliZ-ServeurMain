@@ -100,7 +100,7 @@ def batir(v):
     J.angles(v, lieux=[(-303, 1552), (-307, 1402), (-420, 1560), (-108, 1510), (-291, 1640), (-292, 1470), (-404, 1554)], maxi=7)
     v.sur("ville_cabinet_medical", "rue_hopital", (-196, 1324), "d", retrait=2, style="public")
     # scènes de route : barrage de police à l'entrée nord, bus en travers, accident
-    J.sur_route(v, "petit_barrage", "route_nord", 34)
+    J.sur_route(v, "petit_barrage", "route_nord", 58)
     J.sur_route(v, "petit_bus_travers", "av_est", (-90, 1420))
     J.sur_route(v, "petit_accident", "bd_mer", (-228, 1652))
     J.sur_route(v, "petit_barrage", "av_ouest", 22)
@@ -175,9 +175,11 @@ def dessiner():
     W.hauteurs(v)
     J.au_ras(v)
     J.annexes_au_sec(v)
+    J.teindre(v)
     v.parcelles()
     decors(v)
     J.tout_amenager(v)
+    J.fleurir_facades(v)
     W.details(v, J, 28)
     import numpy as np
     zz, xx = np.mgrid[0:v.H, 0:v.W]

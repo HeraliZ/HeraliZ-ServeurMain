@@ -18,7 +18,7 @@ VUES = [["vieux_pont", -724, "+1.7", 856, 268, 0], ["halle", -654, "+1.7", 862, 
         ["moulin", -716, "+1.7", 832, 300, 0], ["eglise", -649, "+1.7", 914, 25, -6], ["vue_du_bourg", -650, "+14", 930, 140, 8], ["mairie", -826, "+1.7", 872, 180, -6], ["rue_tanneurs", -745, "+1.7", 904, 180, 0],
         ["ferme", -600, "+1.7", 812, 230, 2], ["champs", -624, "+1.7", 774, 200, 2], ["echafaudage", -764, "+1.7", 735, 20, -10], ["gare", -640, "+1.7", 990, 40, 0]]
 
-VIEUX = ["bourg_etroite", "bourg_galerie", "bourg_echoppe", "bourg_passage", "bourg_etroite", "bourg_galerie", "maison_colombages", "mitoyenne_porche", "bourg_echoppe", "pecheur_pierre"]
+VIEUX = ["bourg_etroite", "maison_colombages", "bourg_galerie", "bourg_echoppe", "mitoyenne_porche", "bourg_passage", "mitoyenne_oriel", "bourg_etroite", "bourg_galerie", "maison_colombages", "pecheur_pierre"]
 MAISONS = ["maison_village_lucarnes", "maison_de_maitre", "maison_colombages", "pecheur_pierre", "ferme_maison_seule", "ferme_longere_seule", "maison_bois_galerie"]
 
 
@@ -88,6 +88,7 @@ def dessiner():
     W.hauteurs(v)
     J.au_ras(v)
     J.annexes_au_sec(v)
+    J.teindre(v)
     v.parcelles()
     v.des.canaux.append(dict(pts=[(-689, 789), (-699, 797), (-704.5, 804), (-704.5, 822), (-704, 833), (-698, 843)], demi=2.4, y=71, prof=2))
     J.objet(v, "passerelle", -709, 824, 10, 4, "x")
@@ -103,6 +104,7 @@ def dessiner():
     J.champ(v, [(-906, 780), (-850, 770), (-820, 790), (-828, 816), (-905, 812)], "wheat[age=7]", "x") if False else None
     J.champ(v, [(-906, 852), (-856, 862), (-852, 900), (-900, 905)], "beetroots[age=3]", "z")
     J.tout_amenager(v)
+    J.fleurir_facades(v)
     W.details(v, J, 20)
     J.place_vivante(v, "place_halle", arbres=5, fam="chene", ks=(0, 1, 2), bancs=5, etals=5, jardinieres=5, lampes=4, voitures=1)
     J.place_vivante(v, "mail", masque=mail, arbres=8, fam="chene", ks=(1, 2, 3), bancs=5, etals=0, jardinieres=0, lampes=2, voitures=1, marge=3)

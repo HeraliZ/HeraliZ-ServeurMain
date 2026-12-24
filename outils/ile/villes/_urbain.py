@@ -1252,10 +1252,10 @@ def amenager(ident, T, poses=()):
     occ, h, n, mat = T["occupe"][c], T["h"][c], T["n"][c], T["mat"][c]
     P = Pinceau(T)
     voie = (occ == 1) | (occ == 2) | (occ == 4) | (occ == 5)
-    if (occ == 1).any():                                              # accotement d'herbe d'une ruelle pavée : pavé lui aussi, d'un mur à l'autre
+    if (occ == 1).any():                                              # accotement d'herbe d'une ruelle pavée : un trottoir clair d'une dalle de large
         _, (jj, ii) = nd.distance_transform_edt(occ != 1, return_indices=True)
         t = (occ == 2) & (mat < 40) & np.isin(mat[jj, ii], (42, 56))
-        mat[t] = mat[jj, ii][t]
+        mat[t] = 43
     bati = np.zeros((H, W), bool)                                     # cases tenues par un bâtiment posé
     for p in poses:
         fi = fiche(p["nom"], p["graine"], p["quarts"], {k: v for k, v in p["opts"].items() if k not in ("chevauche", "route", "y")})
@@ -1354,6 +1354,14 @@ def amenager(ident, T, poses=()):
     A = voie | dur | bati
     f = nd.binary_closing(np.pad(A, 4), np.ones((5, 5), bool))[4:-4, 4:-4] & ~A & (clo == 0) & (nd.distance_transform_edt(~voie) <= 2.9) & ~(T["eau"][c] > h) & (occ != 5)
     f &= (nd.distance_transform_edt(~dur) <= 3.2) | (nd.distance_transform_edt(~bati) <= 2.3)
+    herbe = np.isin(sol, (0, SOL["pelouse"], SOL["herbe_haute"]))          # plates-bandes et pieds d'arbres restent en terre
+    f &= herbe
+    reste = ~(A | f) & (clo == 0) & (occ != 5) & ~(T["eau"][c] > h)
+    lab, k = nd.label(reste)                                           # petit reste d'herbe enfermé entre des trottoirs, des dalles et des murs : dallé en entier
+    if k:
+        aire = np.bincount(lab.ravel(), minlength=k + 1)
+        aire[0] = 10 ** 9
+        f |= (aire[lab] < 48) & herbe & (nd.distance_transform_edt(~voie) <= 9)
     if f.any():
         _, (jj, ii) = nd.distance_transform_edt(~dur, return_indices=True)
         code = sol[jj, ii][f]

@@ -1010,6 +1010,149 @@ def moins_t6(v, garder=1):
             v.conteneur(x, y, z, n, f)
 
 
+# ------------------------------------------------------------------------------------------------ lumière du vrai jeu (d'après l'équipe arctique) : on voit toujours où l'on marche
+LUM = {"heraliz_decors:" + a: b for a, b in dict(neon_plafonnier=13, lampadaire_salon=13, pupitre_commande=5, console_radar=7, lanterne_fer=14, projecteur=15, lampe_urgence=11, lampe_mineur=15, lampe_suspendue=15, guirlande=11,
+                                                 poele_a_bois_arctique=7, lustre_oriental=14).items()}
+LUM.update({"heralizcasino:" + a: b for a, b in dict(ampoule_fil=12, neon_plafond=13, lampe_grillagee=13, applique_laiton=11, neon_mural=11).items()})
+_CLAIR = ("glass", "verriere", "hublot", "treillis", "barreaux", "grillage", "iron_bars", "poutre", "cable")
+
+
+def _tables_lumiere(v):
+    n = int(v.a.max()) + 1
+    em, op, jour = np.zeros(n, np.int16), np.zeros(n, bool), np.ones(n, bool)
+    for i in np.unique(v.a):
+        i = int(i)
+        if i < 2:
+            continue
+        b = NOMS[i].split("[")[0]
+        c, d = b.split(":")[1], B.DEFS[b]
+        em[i] = 0 if "lit=false" in NOMS[i] else LUM.get(b, d["lum"] if b.startswith("minecraft:") else 0)
+        if any(t in c for t in _CLAIR):
+            jour[i] = c not in ("verriere", "hublot")
+            continue
+        op[i] = d["plein"] or c.endswith(("_slab", "_dalle", "_stairs", "_escalier"))
+        jour[i] = not op[i]
+    return em, op, jour
+
+
+def _etendre(L, op):
+    """Propage une lumière déjà posée : un cran de perte par bloc, à travers tout ce qui ne l'arrête pas."""
+    for _ in range(15):
+        M = L.copy()
+        for ax in range(3):
+            for s in (1, -1):
+                a, b = [slice(None)] * 3, [slice(None)] * 3
+                a[ax], b[ax] = (slice(1, None), slice(None, -1)) if s == 1 else (slice(None, -1), slice(1, None))
+                np.maximum(M[tuple(a)], L[tuple(b)] - 1, out=M[tuple(a)])
+        M[op & (L == 0)] = 0
+        if (M == L).all():
+            break
+        L = M
+    return L
+
+
+def lumiere(v):
+    """(lampes, jour à midi, ce qui arrête la lumière) case par case. Dehors, autour du volume, il fait jour."""
+    em, op, jour = _tables_lumiere(v)
+    A = np.pad(v.a, ((0, 1), (1, 1), (1, 1)))
+    O = op[A]
+    k = v.cave + 1 if v.notes.get("sol") != "eau" else 0
+    O[:k] |= A[:k] == 0
+    lampes = _etendre(em[A].astype(np.int16), O)
+    J, ciel, libre = jour[A] & ~O, np.zeros(A.shape, np.int16), np.ones(A.shape[1:], bool)
+    for y in range(A.shape[0] - 1, -1, -1):
+        libre &= J[y]
+        ciel[y][libre] = 15
+        if y + 1 < A.shape[0]:
+            t = ~libre & ~O[y] & ~jour[A[y]] & (ciel[y + 1] == 15)
+            ciel[y][t] = 14
+    c = (slice(0, -1), slice(1, -1), slice(1, -1))
+    return lampes[c], _etendre(ciel, O)[c], O[c]
+
+
+def eclairer(v, lampe="d:neon_plafonnier", mini=7, boite=None, maxi=60, hauteur=6, haute="d:lampe_suspendue[taille=grand]", sauf=()):
+    """Ajoute des lampes tant qu'un endroit où l'on marche, à l'abri, reçoit moins de `mini`. lampe : sous un plafond proche ; haute : au bout d'une chaîne quand le plafond est loin.
+    boite, sauf : (x0, y0, z0, x1, y1, z1), limites et coins laissés sombres. Renvoie le nombre de lampes."""
+    v.controler(False)
+    vu = v.vu
+    H, P, L = v.a.shape
+    ln, ciel, O = lumiere(v)
+    cube = np.array([i > 1 and B.DEFS[NOMS[i].split("[")[0]]["plein"] for i in range(int(v.a.max()) + 1)])
+    plaf = np.zeros(v.a.shape, bool)
+    plaf[:-1] = (v.a[:-1] == 1) & cube[v.a[1:]]
+    yeux, abri, couvert = np.zeros_like(vu), np.zeros_like(vu), np.zeros((P, L), bool)
+    yeux[1:] = vu[:-1]
+    for y in range(H - 1, -1, -1):
+        abri[y] = couvert
+        couvert = couvert | O[y]
+    M = np.zeros_like(vu)
+    for b, ok in [(boite or (0, -v.cave, 0, L - 1, H, P - 1), True)] + [(q, False) for q in sauf]:
+        M[max(0, b[1] + v.cave):b[4] + v.cave + 1, b[2]:b[5] + 1, b[0]:b[3] + 1] = ok
+    noir = yeux & abri & M & (v.a <= 1) & (np.maximum(ln, np.where(ciel >= 9, ciel, 0)) < mini)
+    n = 0
+
+    def allumer(X, Y, Z, e):
+        nonlocal ln, noir, n
+        niv = LUM.get(NOMS[B.ID(e)].split("[")[0], 13)
+        f = np.s_[max(0, Y - 14):Y + 15, max(0, Z - 14):Z + 15, max(0, X - 14):X + 15]
+        t = np.zeros(ln[f].shape, np.int16)
+        t[Y - f[0].start, Z - f[1].start, X - f[2].start] = niv
+        ln[f] = np.maximum(ln[f], _etendre(t, O[f]))
+        noir &= ln < mini
+        n += 1
+    niveau = LUM.get(NOMS[B.ID(lampe)].split("[")[0], 13)
+    while noir.any() and n < maxi:
+        q = np.argwhere(noir)
+        y, z, x = (int(t) for t in q[np.lexsort((q[:, 2], q[:, 1], q[:, 0], ln[tuple(q.T)]))[0]])
+        w = np.s_[max(0, y - 8):y + 9, max(0, z - 9):z + 10, max(0, x - 9):x + 10]
+        o = np.array([w[0].start, w[1].start, w[2].start])
+        s = np.zeros(noir[w].shape, np.int16)
+        s[y - o[0], z - o[1], x - o[2]] = niveau - mini + 1
+        D = _etendre(s, O[w])
+        c = [k for k in np.argwhere(plaf[w] & (D > 0)) if any(vu[tuple(k + o + (-h, 0, 0))] for h in range(2, hauteur + 1) if k[0] + o[0] - h >= 0)]
+        if c:
+            c.sort(key=lambda k: (abs(int(D[tuple(k)]) - (niveau - mini + 1) // 2), int(k[1] * 31 + k[2] * 17) % 7))
+            best, bk = -99, None
+            for k in c[:: max(1, len(c) // 12)][:14]:
+                t = np.zeros_like(s)
+                t[tuple(k)] = niveau
+                g = int((noir[w] & (_etendre(t, O[w]) >= mini)).sum())
+                bord = min(1, sum(bool(O[w][k[0], k[1] + a, k[2] + b2]) for a, b2 in ((1, 0), (-1, 0), (0, 1), (0, -1)) if 0 <= k[1] + a < s.shape[1] and 0 <= k[2] + b2 < s.shape[2]))
+                if g - 2 * bord > best:
+                    best, bk = g - 2 * bord, k
+            if best >= 0:
+                Y, Z, X = (int(a) for a in bk + o)
+                lx = sum(1 for a in range(-6, 7) if 0 <= X + a < L and not O[Y, Z, X + a])
+                lz = sum(1 for a in range(-6, 7) if 0 <= Z + a < P and not O[Y, Z + a, X])
+                f = "facing" in B.DEFS[NOMS[B.ID(lampe)].split("[")[0]]["p"] and "[" not in lampe
+                v.pose(X, Y - v.cave, Z, "%s[facing=%s]" % (lampe, "south" if lx >= lz else "east") if f else lampe)
+                plaf[Y, Z, X] = False
+                allumer(X, Y, Z, lampe)
+                continue
+        fait = False                                                  # plafond loin : lampe pendue à cinq blocs du sol, au plus près
+        if haute:
+            for r in range(5):
+                for a in range(-r, r + 1):
+                    for b in range(-r, r + 1):
+                        X, Z = x + a, z + b
+                        if fait or max(abs(a), abs(b)) != r or not (0 <= X < L and 0 <= Z < P):
+                            continue
+                        k = y
+                        while k < H and v.a[k, Z, X] == 1:
+                            k += 1
+                        if k >= H or not O[k, Z, X] or k - y < 4:
+                            continue
+                        h = min(k - 1, y + 5)
+                        for m in range(h + 1, k):
+                            v.pose(X, m - v.cave, Z, "chain")
+                        v.pose(X, h - v.cave, Z, haute)
+                        allumer(X, h, Z, haute)
+                        fait = True
+        if not fait:
+            noir[y, z, x] = False
+    return n
+
+
 def coupe_de(v, x0, y0, z0, x1, y1, z1, f):
     """Efface (met « rien » ou de l'air) les cases où f(x, y, z) est vrai : bâtiment éventré."""
     for y in range(y0, y1 + 1):

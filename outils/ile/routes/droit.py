@@ -63,7 +63,8 @@ def eviter(t,P,i0,i1,ia,ib,ch,R,raide,decal=9):
         X=reechantillonner(Q+w*(o*g)[:,None],1.0); f=np.zeros(len(X),bool); f[:3]=f[-3:]=True
         if len(X)<9: return None
         X=tendre(X,f,R,longueur=raide,ferme=False,pas=1.0,tours=8); U=tangentes(X,2); M=np.stack([-U[:,1],U[:,0]],1)
-        if not any(t.mouille(X+M*d).any() for d in(-ch-1.2,-ch/2,0.,ch/2,ch+1.2)): return X
+        b=max(0,m0-4); h=min(len(X),m1+4)            # au sec partout sous le chemin, avec un peu de rive à l'endroit repris
+        if not any(t.mouille(X+M*d).any() for d in(-ch,0.,ch)) and not any(t.mouille((X+M*d)[b//2:h//2]).any() for d in(-ch-.8,ch+.8)): return X
     return None
 def redresser(P,ch,R,G,GE,x0,z0,h=None,bornes=(),portee=60,decal=12,creux=8.5,tirant=4.8,rive=6.0,raide=13.0,choix=None,dit=None,contourner=False):
     """bornes : indices de P à ne pas bouger (portes, carrefours) ; portee : longueur d'approche permise de chaque côté (blocs) ; decal : écart permis avec le tracé d'avant ; choix : {n° de traversée: (axe, c)}."""
@@ -87,7 +88,7 @@ def redresser(P,ch,R,G,GE,x0,z0,h=None,bornes=(),portee=60,decal=12,creux=8.5,ti
                 if w is None: continue
                 e,g,y=w
                 if surf is None: f=float(np.interp(m,np.arange(len(P)),h)); e=g<f-5.0
-                e=nd.binary_closing(np.pad(e,12),iterations=5)[12:-12]; L,nn=nd.label(e)
+                e=nd.binary_closing(np.pad(e,12),iterations=3)[12:-12]; L,nn=nd.label(e)
                 if not nn: continue
                 pos=np.arange(a,b)+.5; z=min(nd.find_objects(L),key=lambda q:max(0,pos[q[0].start]-M[k],M[k]-pos[q[0].stop-1])); u0,u1=a+z[0].start,a+z[0].stop
                 if u0<=a+1 or u1>=b-1 or max(0,u0-M[k],M[k]-u1)>14: continue
