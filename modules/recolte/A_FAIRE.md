@@ -18,7 +18,9 @@ Barème et décisions détaillées : `maquettes/recolte/PROPOSITION.md`. Rien n'
   le moins de faces possible (choix du propriétaire : le moins de lag).
 - **Arbres à abattre (24/12)** : de la famille des vraies feuilles de la carte (mêmes images de rameaux et d'écorce, même
   teinte). Épicéa 377 faces dessinées au lieu de 1 936, bouleau 233 au lieu de 576. Une marque de bûcheron à hauteur d'yeux dit
-  qu'on peut les abattre. Même pivot, même chute, mêmes quatre états de l'entaille, mêmes boîtes.
+  qu'on peut les abattre. Même pivot, même chute, mêmes quatre états de l'entaille, mêmes boîtes. Le vert des feuilles n'est pas
+  dans leurs images (pâles, comme celles de la forêt) : c'est celui que le jeu donne aux feuilles de cette essence à cet endroit ;
+  le dessous des rameaux est plus sombre (`Maillage.dessinerFeuilles`).
 - **Gisements (24/12)** : de vrais rochers à facettes, **21 à 45 % de faces en moins que les cubes** (81, 59, 45, 31 pour la
   pierre au lieu de 102, 90, 72, 54), une seule texture pour les quatre étapes d'une sorte. Chaque étape est le même rocher,
   cassé un peu plus. Mêmes boîtes (`Gisement.LARGEUR`, `HAUTEUR`).

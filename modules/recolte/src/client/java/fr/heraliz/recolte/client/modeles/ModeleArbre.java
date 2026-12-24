@@ -16,6 +16,8 @@ import fr.heraliz.recolte.entites.Arbre;
 public final class ModeleArbre {
     public final ModeleCuit modele;
     public final float[] souche, fut, branches, feuillage;
+    /** Côtés et éclats de chaque plan du feuillage ({@link Maillage#dessinerFeuilles}). */
+    public final float[] plansFeuillage;
     /** Morceau de tronc au-dessus de la coupe, entaille de plus en plus profonde côté +x (0 : intact). */
     public final float[][] coupes = new float[Arbre.ENTAILLES][];
     /** Centre de la coupe (m). */
@@ -31,6 +33,7 @@ public final class ModeleArbre {
         this.fut = m.groupe("fut");
         this.branches = m.groupe("branches");
         this.feuillage = m.groupe("feuillage");
+        this.plansFeuillage = Maillage.plans(feuillage);
         for (int k = 0; k < coupes.length; k++) {
             coupes[k] = m.groupe("coupe_" + k);
         }

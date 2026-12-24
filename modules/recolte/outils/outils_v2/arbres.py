@@ -4,7 +4,8 @@ vraies feuilles du 24/12 (images de maquettes/visuel_24dec/paysage_feuilles et p
 états de l'entaille qu'avant ; quatre fois moins de faces pour l'épicéa. Une marque de bûcheron (écorce enlevée à la hache, à hauteur d'yeux)
 dit qu'on peut l'abattre.
 
-Un rameau est un seul plan, vu des deux côtés, éclairé d'en haut (normales vers le ciel) : RenduArbre le dessine sans éliminer les dos.
+Un rameau est un seul plan, vu des deux côtés, éclairé d'en haut (normales vers le ciel) : RenduArbre le dessine sans éliminer les dos, son
+dessous plus sombre. Les images des rameaux restent pâles, comme celles de la forêt : le jeu les multiplie par le vert de l'endroit.
 
 usage : python modules/recolte/outils/outils_v2/arbres.py [epicea bouleau] [--vers DOSSIER]"""
 import json
@@ -22,9 +23,9 @@ sys.path.insert(0, str(DEPOT / "modules/recolte/outils"))
 
 
 def images(sorte, maquette):
-    """Dossier des images de la forêt : dans le mod une fois posées, sinon dans leur maquette."""
+    """Dossier des images de la forêt : celles du mod, sinon leur maquette."""
     fin = "assets/heralisz_utils/textures/block/" + sorte
-    lieux = [DEPOT / "modules/monde/src/client/resources" / fin, DEPOT / "maquettes/visuel_24dec" / maquette / fin]
+    lieux = [DEPOT / "modules/monde/src/client/resources/resourcepacks/heraliz_terrain" / fin, DEPOT / "maquettes/visuel_24dec" / maquette / fin]
     return next((d for d in lieux if d.is_dir()), lieux[-1])
 
 
@@ -33,7 +34,7 @@ MOD = DEPOT / "modules/recolte/src/client/resources/assets/heraliz_recolte"
 HAUTEUR = {"bouleau": 9.2, "epicea": 12.0}
 COUPE, COUPE_HAUT = 0.5, 1.1          # la souche reste sous 0,5 m ; le morceau de coupe va jusqu'à 1,1 m
 AVANT = {"bouleau": 648, "epicea": 2008}
-TEINTE = {"epicea": (0x61, 0x99, 0x61), "bouleau": (0x80, 0xA7, 0x55)}      # FoliageColor : persistant, bouleau
+CLAIR = 1.06                         # clarté la plus forte des rameaux de la forêt (Touffes.CLAIR) : elle est déjà dans ses images
 D_ECORCE, D_HAUT = 64.0, 32.0        # points par mètre : tronc à portée de hache, tronc caché dans les branches
 BOIS, COEUR = np.array([0.800, 0.640, 0.420]), np.array([0.640, 0.455, 0.265])
 
@@ -192,10 +193,10 @@ DECOUPE = {"rameau": ((0.5, 0.0), (1.0, 0.36), (0.5, 1.0), (0.0, 0.36)), "rideau
 FICHIER = {"rameau": "touffe_epicea_rameau", "rideau": "touffe_epicea_rideau", "bouleau": "touffe_bouleau"}
 
 
-def image_feuilles(sorte, e, chaud, bas, haut):
-    """Image de la forêt, teintée comme dans le jeu (couleur du persistant ou du bouleau, écart chaud ou froid), bas et haut plus ou moins clairs."""
+def image_feuilles(sorte, chaud, bas, haut):
+    """Image de la forêt, pâle comme elle (le vert vient du jeu) : écart chaud ou froid, de l'attache (bas) à la pointe (haut) plus ou moins claire."""
     im = np.asarray(Image.open(FEUILLES / (FICHIER[sorte] + ".png")).convert("RGBA"), np.float32) / 255
-    t = np.array(TEINTE[e]) / 255 * np.array([1 + chaud, 1 + 0.18 * chaud, 1 - chaud])
+    t = np.array([1 + chaud, 1 + 0.18 * chaud, 1 - chaud]) / CLAIR
     v = (1 - (np.arange(im.shape[0]) + 0.5) / im.shape[0])[:, None, None]
     c = np.clip(im[..., :3] * t * (bas + (haut - bas) * v), 0, 1)
     return np.concatenate([c, (im[..., 3:4] > 0.5).astype(np.float32)], -1)
@@ -272,10 +273,10 @@ def feuillage_bouleau(t, rng, bouts):
     return out
 
 
-VARIANTES = {("rameau", 0): (0.05, 0.80, 1.05), ("rameau", 1): (0.15, 0.84, 1.08), ("rameau", 2): (-0.03, 0.54, 0.80), ("rameau", 3): (0.05, 0.50, 0.84),
+VARIANTES = {("rameau", 0): (0.05, 0.80, 1.05), ("rameau", 1): (0.15, 0.84, 1.08), ("rameau", 2): (-0.03, 0.62, 0.88), ("rameau", 3): (0.05, 0.60, 0.90),
              ("rideau", 0): (-0.04, 0.80, 0.56), ("rideau", 1): (0.06, 0.88, 0.60),
-             ("bouleau", 0): (0.0, 0.72, 0.98), ("bouleau", 1): (0.10, 0.74, 1.00), ("bouleau", 2): (-0.08, 0.68, 0.94),
-             ("bouleau", 3): (0.0, 0.52, 0.74), ("bouleau", 4): (0.08, 0.56, 0.78), ("bouleau", 5): (-0.08, 0.50, 0.72)}
+             ("bouleau", 0): (0.0, 0.82, 1.06), ("bouleau", 1): (0.10, 0.82, 1.06), ("bouleau", 2): (-0.08, 0.78, 1.02),
+             ("bouleau", 3): (0.0, 0.62, 0.86), ("bouleau", 4): (0.08, 0.64, 0.88), ("bouleau", 5): (-0.08, 0.60, 0.84)}
 
 
 # ------------------------------------------------------------------------------------------------------------ assemblage
@@ -379,7 +380,7 @@ def arbre(e, dossier):
         img[f.y:f.y + f.h, f.x:f.x + f.w, 3] = 1
     ou = {}
     for i in im_f:
-        img[i.y + 1:i.y + 65, i.x + 1:i.x + 65] = image_feuilles(i.sorte[0], e, *VARIANTES[i.sorte])
+        img[i.y + 1:i.y + 65, i.x + 1:i.x + 65] = image_feuilles(i.sorte[0], *VARIANTES[i.sorte])
         ou[i.sorte] = (i.x + 1, i.y + 1)
     groupes = {}
     for f in faces:

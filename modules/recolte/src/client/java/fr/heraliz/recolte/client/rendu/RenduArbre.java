@@ -8,12 +8,15 @@ import fr.heraliz.recolte.client.modeles.ModeleArbre;
 import fr.heraliz.recolte.client.modeles.ModeleCuit;
 import fr.heraliz.recolte.client.modeles.ModelesRecolte;
 import fr.heraliz.recolte.entites.Arbre;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
@@ -33,8 +36,9 @@ import org.joml.Quaternionf;
  * <p>Chute : {@link ChuteArbre} (lente puis de plus en plus vite, impact à 2,4 s, rebond), puis le tronc s'enfonce et
  * s'efface (rendu translucide) pendant les 2 s qui précèdent la souche seule.</p>
  * <p>Feuillage (24/12) : un seul plan par rameau, vu des deux côtés, éclairé d'en haut (normales vers le ciel) : deux fois moins
- * de sommets, et tout l'arbre part dans le même tampon que les autres arbres de son espèce. Rien au-delà de 96 blocs
- * ({@code Arbre.shouldRenderAtSqrDistance}). Aucune allocation par image.</p>
+ * de sommets, et tout l'arbre part dans le même tampon que les autres arbres de son espèce. Le dessous des rameaux est plus
+ * sombre ({@link Maillage#dessinerFeuilles}), leur vert est celui des feuilles de la forêt à cet endroit. Rien au-delà de
+ * 96 blocs ({@code Arbre.shouldRenderAtSqrDistance}). Aucune allocation par image.</p>
  */
 public final class RenduArbre extends EntityRenderer<Arbre> {
     private static final ResourceLocation SECOURS = new ResourceLocation(HeralizRecolte.MODID, "textures/entity/arbre_bouleau.png");
@@ -107,7 +111,13 @@ public final class RenduArbre extends EntityRenderer<Arbre> {
             nc.rotate(coupe);
         }
         Maillage.dessiner(ma.coupes[a.entaille()], mc, nc, tronc, opacite, lumiere, voile);
-        Maillage.dessiner(ma.feuillage, mt, nt, tronc, opacite, lumiere, voile);
+        Maillage.dessinerFeuilles(ma.feuillage, ma.plansFeuillage, vert(a), mt, nt, tronc, opacite, lumiere, voile);
+    }
+
+    /** Vert des feuilles de cette essence là où est l'arbre : le même que celui de ses voisins (lu dans la table du jeu). */
+    private static int vert(Arbre a) {
+        BlockState feuilles = (a.espece() == Arbre.EPICEA ? Blocks.SPRUCE_LEAVES : Blocks.BIRCH_LEAVES).defaultBlockState();
+        return Minecraft.getInstance().getBlockColors().getColor(feuilles, a.level(), a.blockPosition(), 0);
     }
 
     /**
