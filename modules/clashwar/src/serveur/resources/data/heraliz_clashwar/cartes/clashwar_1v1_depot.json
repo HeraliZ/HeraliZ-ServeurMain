@@ -5,22 +5,22 @@
  "type": "clashwar_1v1",
  "dimension": "heraliz_clashwar:arenes",
  "taille": [
-  90,
-  26,
-  90
+  61,
+  28,
+  89
  ],
  "bornes": [
   2,
   0,
   2,
-  87,
-  29,
-  87
+  58,
+  31,
+  86
  ],
  "points": {
   "spawn_a": [
    [
-    44.5,
+    30.5,
     5.0,
     5.5,
     0.0
@@ -28,139 +28,76 @@
   ],
   "spawn_b": [
    [
-    45.5,
+    30.5,
     5.0,
-    84.5,
+    83.5,
     180.0
    ]
   ],
   "barriere_a": [
    [
-    39.0,
+    24.0,
     5.0,
     3.0,
     0.0
    ],
    [
-    50.0,
+    36.0,
     7.0,
-    7.0,
+    8.0,
     0.0
    ]
   ],
   "barriere_b": [
    [
-    39.0,
+    24.0,
     5.0,
-    82.0,
+    80.0,
     0.0
    ],
    [
-    50.0,
+    36.0,
     7.0,
-    86.0,
+    85.0,
     0.0
    ]
   ],
   "zone_centre": [
    [
-    45.0,
+    30.5,
     5.0,
-    45.0,
+    44.5,
     0.0
    ]
   ],
   "spectateur": [
    [
-    45.0,
-    24.0,
+    30.5,
+    25.0,
     2.5,
     0.0
    ],
    [
-    45.0,
-    24.0,
-    87.5,
+    30.5,
+    25.0,
+    86.5,
     180.0
-   ]
-  ],
-  "bombe_a": [
-   [
-    14.5,
-    5.0,
-    67.5,
-    160.0
-   ]
-  ],
-  "site_a": [
-   [
-    14.5,
-    5.0,
-    67.5,
-    160.0
-   ]
-  ],
-  "bombe_b": [
-   [
-    70.5,
-    5.0,
-    51.5,
-    -160.0
-   ]
-  ],
-  "site_b": [
-   [
-    70.5,
-    5.0,
-    51.5,
-    -160.0
-   ]
-  ],
-  "charge": [
-   [
-    44.5,
-    5.0,
-    5.5,
-    0.0
    ]
   ]
  },
  "format": "1v1",
  "joueurs_par_equipe": 1,
  "theme": "dépôt ferroviaire",
- "barrieres": {
-  "a": [
-   39,
-   5,
-   3,
-   50,
-   7,
-   7
-  ],
-  "b": [
-   39,
-   5,
-   82,
-   50,
-   7,
-   86
-  ]
- },
  "zone": {
   "centre": [
-   45.0,
+   30.5,
    5,
-   45.0
+   44.5
   ],
-  "rayon_depart": 64.0,
+  "rayon_depart": 52.0,
   "rayon_min": 4.0
  },
- "symetrie": "centrale (rotation 180° autour du point x = 45, z = 45)",
- "blocs": 30260,
- "recherche_destruction": {
-  "attaquants": "a",
-  "defenseurs": "b",
-  "note": "Sites A (remise sud-ouest) et B (château d'eau sud-est) du côté de spawn_b, pour le mode recherche et destruction (inactif aujourd'hui) : à déplacer librement dans generer_depot.py."
- },
+ "symetrie": "centrale (demi-tour autour du point x = 30.5, z = 44.5)",
+ "blocs": 16873,
  "generateur": "modules/clashwar/outils/cartes_clashwar/generer_depot.py"
 }

@@ -4,6 +4,7 @@ table. Refuses what must never be in an arena (loot containers, base pieces) and
 Usage: python valider_xl.py [map id ...] (the four tournament maps by default)."""
 import glob, json, os, sys, zipfile
 import nbt_lecture as nl
+import xl_lib as xl
 
 from chemins_cartes import CARTES, DEPOT, DONNEES
 
@@ -45,6 +46,17 @@ def props_connues(bs):
     return keys
 
 
+def sans_matiere(e):
+    """Shape of a state without its material: kind of block for slabs and stairs, whole name for the rest."""
+    n, _, p = e.partition("[")
+    if n.endswith("neon_plafonnier"):              # a tube seen from below is the same both ways
+        return n
+    for fin, genre in (("_slab", "dalle"), ("_dalle", "dalle"), ("_stairs", "escalier"), ("_escalier", "escalier")):
+        if n.endswith(fin):
+            return genre + "[" + ",".join(sorted(p.rstrip("]").split(",")))
+    return n + "[" + ",".join(sorted(p.rstrip("]").split(",")))
+
+
 def main(ident):
     size, palette, blocs, racine = nl.structure(os.path.join(str(DONNEES), "structures", ident + ".nbt"))
     modd = blockstates_moddes()
@@ -71,6 +83,14 @@ def main(ident):
                     autorise = {"true", "false"}
                 if kp and k in kp and v not in autorise:
                     print("bad value", n, k, v, "allowed", sorted(kp[k])); pb += 1
+    # the two halves have exactly the same shapes, turned around (only the colours change): nobody has a better side
+    if "clashwar_" in ident[:9]:
+        etats = [e["Name"] + ("[" + ",".join(f"{k}={v}" for k, v in sorted(e["Properties"].items())) + "]" if e.get("Properties") else "") for e in racine["palette"]]
+        formes = [("plein", "plein") if xl.plein(e) else (sans_matiere(e), sans_matiere(xl.tourner180(e))) for e in etats]
+        cases = {tuple(o["pos"]): formes[o["state"]] for o in racine["blocks"]}
+        faux = [p for p, f in cases.items() if cases.get((size[0] - 1 - p[0], p[1], size[2] - 1 - p[2]), ("", ""))[0] != f[1]]
+        if faux:
+            print("the two halves differ:", len(faux), "cells, e.g.", sorted(faux)[:4]); pb += 1
     # sand and gravel over nothing fall out of the arena as soon as it is placed: a hole to the void
     par_place = {tuple(o["pos"]): racine["palette"][o["state"]]["Name"] for o in racine["blocks"]}
     trous = sum(1 for (x, y, z), n in par_place.items() if n in ("minecraft:sand", "minecraft:gravel", "minecraft:red_sand")
@@ -82,4 +102,4 @@ def main(ident):
 
 
 if __name__ == "__main__":
-    sys.exit(1 if sum(main(c) for c in (sys.argv[1:] or CARTES)) else 0)
+    sys.exit(1 if sum(main(c) for c in (sys.argv[1:] or CARTES + ["lobby_clashwar"])) else 0)

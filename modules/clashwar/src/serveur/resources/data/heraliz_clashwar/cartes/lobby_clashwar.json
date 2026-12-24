@@ -6,7 +6,7 @@
  "dimension": "heraliz_clashwar:arenes",
  "taille": [
   48,
-  23,
+  20,
   42
  ],
  "bornes": [
@@ -14,7 +14,7 @@
   1,
   1,
   46,
-  22,
+  19,
   40
  ],
  "points": {
@@ -175,21 +175,44 @@
    15,
    1
   ],
-  "note": "surface = face sud des blocs z = 1 (plan z = 2.0), cadre en saillie d'un bloc ; coin bas-gauche vu de la salle (on regarde vers le nord, -z)"
+  "note": "le tableau se pose sur la face sud des blocs z = 1 ; cadre en bois tout autour en z = 2"
  },
+ "podium": [
+  [
+   22,
+   2,
+   6,
+   4,
+   3
+  ],
+  [
+   18,
+   2,
+   6,
+   4,
+   2
+  ],
+  [
+   26,
+   2,
+   6,
+   4,
+   1
+  ]
+ ],
  "gradins": [
   6,
   1,
-  22,
+  23,
   41,
   6,
   40
  ],
  "estrade": [
-  8,
+  6,
   1,
   2,
-  39,
+  41,
   2,
   9
  ],
@@ -225,5 +248,6 @@
    90.0
   ]
  ],
- "blocs": 12021
+ "blocs": 11359,
+ "generateur": "modules/clashwar/outils/cartes_clashwar/generer_salle.py"
 }

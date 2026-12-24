@@ -1,5 +1,4 @@
-"""Reachability of the key places of each ClashWar map (A half; the B half is the mirror), bomb sites (free 3 x 3
-slab, reachable) and the path from spawn A to spawn B. Usage: python zones_xl.py [map id ...] (all four by default)"""
+"""Reachability of the key places of each ClashWar map (A half; the B half is the mirror) and the path from spawn A to spawn B. Usage: python zones_xl.py [map id ...] (all four by default)"""
 import sys
 
 import acces_xl
@@ -29,16 +28,13 @@ ZONES = {
         ("hangar du spawn : toit (fermé)", 55, 74, 2, 12, 11, False),
     ],
     "clashwar_1v1_depot": [
-        ("passerelle (tablier)", 26, 63, 24, 25, 11, True),
-        ("château d'eau : salle haute", 8, 15, 31, 37, 11, True),
-        ("château d'eau : cuve (fermée)", 6, 17, 29, 40, 16, False),
-        ("estacade (tablier)", 17, 20, 8, 30, 9, True),
-        ("remise : galerie", 67, 67, 13, 39, 11, True),
-        ("remise : fosses de visite", 69, 81, 15, 37, 3, True),
-        ("remise : toit (fermé)", 66, 87, 12, 40, 14, False),
-        ("poste d'aiguillage : salle haute", 26, 30, 31, 35, 10, True),
-        ("plaque tournante : fosse", 38, 51, 38, 43, 3, True),
-        ("vestiaire du spawn : toit (fermé)", 37, 52, 2, 9, 10, False),
+        ("halle : galerie ouest", 21, 23, 36, 52, 9, True),
+        ("halle : pont", 24, 36, 43, 45, 9, True),
+        ("halle : galerie est (escalier B)", 37, 39, 36, 52, 9, True),
+        ("halle : rez-de-chaussée", 21, 39, 36, 52, 5, True),
+        ("halle : toit (fermé)", 20, 40, 35, 53, 13, False),
+        ("départ : toit (fermé)", 23, 37, 2, 9, 10, False),
+        ("wagons : dessus (fermé)", 8, 10, 15, 23, 10, False),
     ],
     "clashwar_3v3_port": [
         ("grue : plateforme (9 de haut)", 41, 48, 56, 62, 14, True),
@@ -92,11 +88,6 @@ def main(ident):
         ok = (n > 0) == voulu
         pb += 0 if ok else 1
         print(f"{'ok ' if ok else 'PB '} {nom:40s} pieds y={y:2d} : {n:4d} cases atteignables ({'voulu' if voulu else 'interdit'})")
-    for k in ("bombe_a", "bombe_b"):
-        x, y, z = (int(v) for v in m["meta"]["points"][k][0][:3])
-        ok = all(st[x + dx, y, z + dz] and vu[x + dx, y, z + dz] for dx in (-1, 0, 1) for dz in (-1, 0, 1))
-        pb += 0 if ok else 1
-        print(f"{'ok ' if ok else 'PB '} site {k[-1].upper()} ({x}, {z}) : dalle 3 x 3 libre et atteignable")
     # the two teams reach each other (flood fill from spawn A alone reaches every spawn B)
     _m, _st, vu_a = acces_xl.accessibles(ident, departs=("spawn_a",))
     sb = [tuple(int(v) for v in (q[0], round(q[1]), q[2])) for q in m["meta"]["points"]["spawn_b"]]

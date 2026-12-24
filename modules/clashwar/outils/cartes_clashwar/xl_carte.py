@@ -674,8 +674,8 @@ def lampes():
             if c is None or xl.nom(c) == "minecraft:light":
                 continue
             if xl.plein(c) and g.get(x, yc - 1, z) in (None, b):
-                sens = "south" if h(x // 8, z // 8) % 2 else "east"
-                g.set(x, yc - 1, z, oriente(D + "neon_plafonnier", sens))
+                # the tube of the other half is turned around like everything else
+                g.set(x, yc - 1, z, oriente(D + "neon_plafonnier", "east" if 2 * z < SZ - 1 or (2 * z == SZ - 1 and 2 * x <= SX - 1) else "west"))
             break
 
 

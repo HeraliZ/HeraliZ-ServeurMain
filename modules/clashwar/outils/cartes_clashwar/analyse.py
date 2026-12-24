@@ -215,29 +215,12 @@ def analyser(ident):
     pts = meta["points"]
     sa = np.array([q[:3] for q in pts["spawn_a"]]).mean(0)
     sb = np.array([q[:3] for q in pts["spawn_b"]]).mean(0)
-    ba = pts["bombe_a"][0][:3]
-    bb = pts["bombe_b"][0][:3]
-    res["vue_spawnA_siteA"] = ligne_vue(m, sa, ba)
-    res["vue_spawnA_siteB"] = ligne_vue(m, sa, bb)
     res["vue_spawnA_spawnB"] = ligne_vue(m, sa, sb)
-    res["vue_spawnB_siteA"] = ligne_vue(m, sb, ba)
-    res["vue_spawnB_siteB"] = ligne_vue(m, sb, bb)
     sa_l = [q[:3] for q in pts["spawn_a"]]
     sb_l = [q[:3] for q in pts["spawn_b"]]
     res["paires_spawnA_voit_spawnB"] = f"{sum(ligne_vue(m, a, b) for a in sa_l for b in sb_l)}/{len(sa_l) * len(sb_l)}"
-    res["spawnA_voit_siteA"] = f"{sum(ligne_vue(m, a, ba) for a in sa_l)}/{len(sa_l)}"
-    res["spawnA_voit_siteB"] = f"{sum(ligne_vue(m, a, bb) for a in sa_l)}/{len(sa_l)}"
-    res["dist_spawnA_siteA"] = round(float(math.dist((sa[0], sa[2]), (ba[0], ba[2]))), 1)
-    res["dist_spawnA_siteB"] = round(float(math.dist((sa[0], sa[2]), (bb[0], bb[2]))), 1)
-    res["dist_spawnB_sites"] = round(float(min(math.dist((sb[0], sb[2]), (ba[0], ba[2])), math.dist((sb[0], sb[2]), (bb[0], bb[2])))), 1)
+    res["dist_spawnA_spawnB"] = round(float(math.dist((sa[0], sa[2]), (sb[0], sb[2]))), 1)
     res["visible_depuis_spawnA_pct"] = round(100 * visibilite(m, sa, y_oeil, sol_ext, x0, x1, z0, z1), 1)
-    res["visible_depuis_siteA_pct"] = round(100 * visibilite(m, ba, y_oeil, sol_ext, x0, x1, z0, z1), 1)
-    res["visible_depuis_siteB_pct"] = round(100 * visibilite(m, bb, y_oeil, sol_ext, x0, x1, z0, z1), 1)
-    # cover near sites: sight-blocking columns within 10 blocks
-    for cle, p in (("siteA", ba), ("siteB", bb)):
-        xx, zz = np.meshgrid(np.arange(sx), np.arange(sz), indexing="ij")
-        disque = (xx + 0.5 - p[0]) ** 2 + (zz + 0.5 - p[2]) ** 2 <= 100
-        res[f"couvert_autour_{cle}_pct"] = round(100.0 * np.mean(couvert[disque]), 1)
     # material variety on surfaces (blocks with an exposed face above floor)
     pres = m["present"]
     pl = np.pad(m["occ"], 1)

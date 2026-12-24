@@ -40,26 +40,17 @@
    "console": "clashwar arenes reserver clashwar_1v1_depot"
   },
   {
-   "console": "clashwar arenes reserver clashwar_2v2_kombinat"
-  },
-  {
-   "console": "clashwar arenes reserver clashwar_3v3_port"
-  },
-  {
-   "console": "clashwar arenes reserver clashwar_4v4_garnison"
-  },
-  {
    "console": "clashwar arenes reserver lobby_clashwar"
   },
   {
-   "console": "execute in heraliz_clashwar:arenes run tp @j 45.0 138.00 45.0 0 90"
+   "console": "execute in heraliz_clashwar:arenes run tp @j 30.5 142.00 44.5 180 90"
   },
   {
-   "attendre": 1400
+   "attendre": 700
   },
   {
    "regard": [
-    0,
+    180,
     90
    ]
   },
@@ -70,14 +61,14 @@
    "capture": "depot_01_dessus"
   },
   {
-   "console": "execute in heraliz_clashwar:arenes run tp @j 6.0 110.00 6.0 -45 38"
+   "console": "execute in heraliz_clashwar:arenes run tp @j 4.0 98.00 4.0 -40 38"
   },
   {
    "attendre": 80
   },
   {
    "regard": [
-    -45,
+    -40,
     38
    ]
   },
@@ -85,28 +76,10 @@
    "attendre": 10
   },
   {
-   "capture": "depot_02_ciel_no"
+   "capture": "depot_02_ciel"
   },
   {
-   "console": "execute in heraliz_clashwar:arenes run tp @j 84.0 110.00 84.0 135 38"
-  },
-  {
-   "attendre": 80
-  },
-  {
-   "regard": [
-    135,
-    38
-   ]
-  },
-  {
-   "attendre": 10
-  },
-  {
-   "capture": "depot_03_ciel_se"
-  },
-  {
-   "console": "execute in heraliz_clashwar:arenes run tp @j 44.5 69.00 7.5 180 0"
+   "console": "execute in heraliz_clashwar:arenes run tp @j 30.5 69.00 7.5 180 0"
   },
   {
    "attendre": 80
@@ -121,874 +94,10 @@
    "attendre": 10
   },
   {
-   "capture": "depot_04_spawn"
+   "capture": "depot_03_depart"
   },
   {
-   "console": "execute in heraliz_clashwar:arenes run tp @j 44.5 69.00 10.8 0 0"
-  },
-  {
-   "attendre": 80
-  },
-  {
-   "regard": [
-    0,
-    0
-   ]
-  },
-  {
-   "attendre": 10
-  },
-  {
-   "capture": "depot_05_sortie"
-  },
-  {
-   "console": "execute in heraliz_clashwar:arenes run tp @j 38.0 69.00 22.5 0 0"
-  },
-  {
-   "attendre": 80
-  },
-  {
-   "regard": [
-    0,
-    0
-   ]
-  },
-  {
-   "attendre": 10
-  },
-  {
-   "capture": "depot_06_cour"
-  },
-  {
-   "console": "execute in heraliz_clashwar:arenes run tp @j 45.5 69.00 35.5 0 4"
-  },
-  {
-   "attendre": 80
-  },
-  {
-   "regard": [
-    0,
-    4
-   ]
-  },
-  {
-   "attendre": 10
-  },
-  {
-   "capture": "depot_07_centre_nord"
-  },
-  {
-   "console": "execute in heraliz_clashwar:arenes run tp @j 50.5 69.00 44.9 90 3"
-  },
-  {
-   "attendre": 80
-  },
-  {
-   "regard": [
-    90,
-    3
-   ]
-  },
-  {
-   "attendre": 10
-  },
-  {
-   "capture": "depot_08_plaque"
-  },
-  {
-   "console": "execute in heraliz_clashwar:arenes run tp @j 45.0 75.00 24.9 0 15"
-  },
-  {
-   "attendre": 80
-  },
-  {
-   "regard": [
-    0,
-    15
-   ]
-  },
-  {
-   "attendre": 10
-  },
-  {
-   "capture": "depot_09_passerelle"
-  },
-  {
-   "console": "execute in heraliz_clashwar:arenes run tp @j 76.0 69.00 14.0 0 0"
-  },
-  {
-   "attendre": 80
-  },
-  {
-   "regard": [
-    0,
-    0
-   ]
-  },
-  {
-   "attendre": 10
-  },
-  {
-   "capture": "depot_10_remise"
-  },
-  {
-   "console": "execute in heraliz_clashwar:arenes run tp @j 70.0 69.00 47.0 180 0"
-  },
-  {
-   "attendre": 80
-  },
-  {
-   "regard": [
-    180,
-    0
-   ]
-  },
-  {
-   "attendre": 10
-  },
-  {
-   "capture": "depot_11_remise_porte"
-  },
-  {
-   "console": "execute in heraliz_clashwar:arenes run tp @j 8.0 69.00 21.0 0 0"
-  },
-  {
-   "attendre": 80
-  },
-  {
-   "regard": [
-    0,
-    0
-   ]
-  },
-  {
-   "attendre": 10
-  },
-  {
-   "capture": "depot_12_ouest"
-  },
-  {
-   "console": "execute in heraliz_clashwar:arenes run tp @j 23.0 69.00 40.0 120 -10"
-  },
-  {
-   "attendre": 80
-  },
-  {
-   "regard": [
-    120,
-    -10
-   ]
-  },
-  {
-   "attendre": 10
-  },
-  {
-   "capture": "depot_13_chateau"
-  },
-  {
-   "console": "execute in heraliz_clashwar:arenes run tp @j 75.0 69.00 47.0 90 0"
-  },
-  {
-   "attendre": 80
-  },
-  {
-   "regard": [
-    90,
-    0
-   ]
-  },
-  {
-   "attendre": 10
-  },
-  {
-   "capture": "depot_14_est"
-  },
-  {
-   "console": "execute in heraliz_clashwar:arenes run tp @j 577.0 164.00 65.0 0 90"
-  },
-  {
-   "attendre": 260
-  },
-  {
-   "regard": [
-    0,
-    90
-   ]
-  },
-  {
-   "attendre": 10
-  },
-  {
-   "capture": "kombinat_01_dessus"
-  },
-  {
-   "console": "execute in heraliz_clashwar:arenes run tp @j 526.0 110.00 14.0 -45 36"
-  },
-  {
-   "attendre": 80
-  },
-  {
-   "regard": [
-    -45,
-    36
-   ]
-  },
-  {
-   "attendre": 10
-  },
-  {
-   "capture": "kombinat_02_ciel_no"
-  },
-  {
-   "console": "execute in heraliz_clashwar:arenes run tp @j 628.0 110.00 116.0 135 36"
-  },
-  {
-   "attendre": 80
-  },
-  {
-   "regard": [
-    135,
-    36
-   ]
-  },
-  {
-   "attendre": 10
-  },
-  {
-   "capture": "kombinat_03_ciel_se"
-  },
-  {
-   "console": "execute in heraliz_clashwar:arenes run tp @j 576.5 69.00 7.5 180 0"
-  },
-  {
-   "attendre": 80
-  },
-  {
-   "regard": [
-    180,
-    0
-   ]
-  },
-  {
-   "attendre": 10
-  },
-  {
-   "capture": "kombinat_04_spawn"
-  },
-  {
-   "console": "execute in heraliz_clashwar:arenes run tp @j 576.5 69.00 13.5 0 0"
-  },
-  {
-   "attendre": 80
-  },
-  {
-   "regard": [
-    0,
-    0
-   ]
-  },
-  {
-   "attendre": 10
-  },
-  {
-   "capture": "kombinat_05_sortie"
-  },
-  {
-   "console": "execute in heraliz_clashwar:arenes run tp @j 557.0 69.00 23.5 -90 0"
-  },
-  {
-   "attendre": 80
-  },
-  {
-   "regard": [
-    -90,
-    0
-   ]
-  },
-  {
-   "attendre": 10
-  },
-  {
-   "capture": "kombinat_06_rue_nord"
-  },
-  {
-   "console": "execute in heraliz_clashwar:arenes run tp @j 560.0 69.00 46.0 -45 0"
-  },
-  {
-   "attendre": 80
-  },
-  {
-   "regard": [
-    -45,
-    0
-   ]
-  },
-  {
-   "attendre": 10
-  },
-  {
-   "capture": "kombinat_07_cour"
-  },
-  {
-   "console": "execute in heraliz_clashwar:arenes run tp @j 577.0 69.00 58.0 0 2"
-  },
-  {
-   "attendre": 80
-  },
-  {
-   "regard": [
-    0,
-    2
-   ]
-  },
-  {
-   "attendre": 10
-  },
-  {
-   "capture": "kombinat_08_centre"
-  },
-  {
-   "console": "execute in heraliz_clashwar:arenes run tp @j 534.0 69.00 44.0 0 0"
-  },
-  {
-   "attendre": 80
-  },
-  {
-   "regard": [
-    0,
-    0
-   ]
-  },
-  {
-   "attendre": 10
-  },
-  {
-   "capture": "kombinat_09_rue_ouest"
-  },
-  {
-   "console": "execute in heraliz_clashwar:arenes run tp @j 620.0 69.00 34.0 0 0"
-  },
-  {
-   "attendre": 80
-  },
-  {
-   "regard": [
-    0,
-    0
-   ]
-  },
-  {
-   "attendre": 10
-  },
-  {
-   "capture": "kombinat_10_rue_est"
-  },
-  {
-   "console": "execute in heraliz_clashwar:arenes run tp @j 524.0 69.00 11.0 -90 0"
-  },
-  {
-   "attendre": 80
-  },
-  {
-   "regard": [
-    -90,
-    0
-   ]
-  },
-  {
-   "attendre": 10
-  },
-  {
-   "capture": "kombinat_11_garages"
-  },
-  {
-   "console": "execute in heraliz_clashwar:arenes run tp @j 616.5 69.00 23.5 -90 0"
-  },
-  {
-   "attendre": 80
-  },
-  {
-   "regard": [
-    -90,
-    0
-   ]
-  },
-  {
-   "attendre": 10
-  },
-  {
-   "capture": "kombinat_12_marche"
-  },
-  {
-   "console": "execute in heraliz_clashwar:arenes run tp @j 532.0 69.00 34.0 90 10"
-  },
-  {
-   "attendre": 80
-  },
-  {
-   "regard": [
-    90,
-    10
-   ]
-  },
-  {
-   "attendre": 10
-  },
-  {
-   "capture": "kombinat_13_chantier"
-  },
-  {
-   "console": "execute in heraliz_clashwar:arenes run tp @j 624.0 69.00 50.0 -60 0"
-  },
-  {
-   "attendre": 80
-  },
-  {
-   "regard": [
-    -60,
-    0
-   ]
-  },
-  {
-   "attendre": 10
-  },
-  {
-   "capture": "kombinat_14_jardins"
-  },
-  {
-   "console": "execute in heraliz_clashwar:arenes run tp @j 557.0 69.00 35.5 -90 0"
-  },
-  {
-   "attendre": 80
-  },
-  {
-   "regard": [
-    -90,
-    0
-   ]
-  },
-  {
-   "attendre": 10
-  },
-  {
-   "capture": "kombinat_15_barre_dedans"
-  },
-  {
-   "console": "execute in heraliz_clashwar:arenes run tp @j 1109.0 192.00 85.0 0 90"
-  },
-  {
-   "attendre": 260
-  },
-  {
-   "regard": [
-    0,
-    90
-   ]
-  },
-  {
-   "attendre": 10
-  },
-  {
-   "capture": "port_01_dessus"
-  },
-  {
-   "console": "execute in heraliz_clashwar:arenes run tp @j 1044.0 112.00 20.0 -45 34"
-  },
-  {
-   "attendre": 80
-  },
-  {
-   "regard": [
-    -45,
-    34
-   ]
-  },
-  {
-   "attendre": 10
-  },
-  {
-   "capture": "port_02_ciel_no"
-  },
-  {
-   "console": "execute in heraliz_clashwar:arenes run tp @j 1174.0 112.00 150.0 135 34"
-  },
-  {
-   "attendre": 80
-  },
-  {
-   "regard": [
-    135,
-    34
-   ]
-  },
-  {
-   "attendre": 10
-  },
-  {
-   "capture": "port_03_ciel_se"
-  },
-  {
-   "console": "execute in heraliz_clashwar:arenes run tp @j 1108.5 69.00 7.5 180 0"
-  },
-  {
-   "attendre": 80
-  },
-  {
-   "regard": [
-    180,
-    0
-   ]
-  },
-  {
-   "attendre": 10
-  },
-  {
-   "capture": "port_04_spawn"
-  },
-  {
-   "console": "execute in heraliz_clashwar:arenes run tp @j 1108.5 69.00 13.5 0 0"
-  },
-  {
-   "attendre": 80
-  },
-  {
-   "regard": [
-    0,
-    0
-   ]
-  },
-  {
-   "attendre": 10
-  },
-  {
-   "capture": "port_05_sortie"
-  },
-  {
-   "console": "execute in heraliz_clashwar:arenes run tp @j 1054.0 69.00 19.5 -90 0"
-  },
-  {
-   "attendre": 80
-  },
-  {
-   "regard": [
-    -90,
-    0
-   ]
-  },
-  {
-   "attendre": 10
-  },
-  {
-   "capture": "port_06_conteneurs"
-  },
-  {
-   "console": "execute in heraliz_clashwar:arenes run tp @j 1084.0 69.00 61.0 -90 0"
-  },
-  {
-   "attendre": 80
-  },
-  {
-   "regard": [
-    -90,
-    0
-   ]
-  },
-  {
-   "attendre": 10
-  },
-  {
-   "capture": "port_07_quai"
-  },
-  {
-   "console": "execute in heraliz_clashwar:arenes run tp @j 1102.0 69.00 64.0 0 14"
-  },
-  {
-   "attendre": 80
-  },
-  {
-   "regard": [
-    0,
-    14
-   ]
-  },
-  {
-   "attendre": 10
-  },
-  {
-   "capture": "port_08_quai_bord"
-  },
-  {
-   "console": "execute in heraliz_clashwar:arenes run tp @j 1098.0 65.00 86.0 -90 -3"
-  },
-  {
-   "attendre": 80
-  },
-  {
-   "regard": [
-    -90,
-    -3
-   ]
-  },
-  {
-   "attendre": 10
-  },
-  {
-   "capture": "port_09_bassin"
-  },
-  {
-   "console": "execute in heraliz_clashwar:arenes run tp @j 1109.0 69.00 74.0 0 4"
-  },
-  {
-   "attendre": 80
-  },
-  {
-   "regard": [
-    0,
-    4
-   ]
-  },
-  {
-   "attendre": 10
-  },
-  {
-   "capture": "port_10_pont"
-  },
-  {
-   "console": "execute in heraliz_clashwar:arenes run tp @j 1149.0 69.00 30.0 90 0"
-  },
-  {
-   "attendre": 80
-  },
-  {
-   "regard": [
-    90,
-    0
-   ]
-  },
-  {
-   "attendre": 10
-  },
-  {
-   "capture": "port_11_halle"
-  },
-  {
-   "console": "execute in heraliz_clashwar:arenes run tp @j 1164.0 69.00 47.0 90 0"
-  },
-  {
-   "attendre": 80
-  },
-  {
-   "regard": [
-    90,
-    0
-   ]
-  },
-  {
-   "attendre": 10
-  },
-  {
-   "capture": "port_12_auvent"
-  },
-  {
-   "console": "execute in heraliz_clashwar:arenes run tp @j 1182.0 69.00 52.0 180 -6"
-  },
-  {
-   "attendre": 80
-  },
-  {
-   "regard": [
-    180,
-    -6
-   ]
-  },
-  {
-   "attendre": 10
-  },
-  {
-   "capture": "port_13_silos"
-  },
-  {
-   "console": "execute in heraliz_clashwar:arenes run tp @j 1090.0 65.00 75.0 90 -8"
-  },
-  {
-   "attendre": 80
-  },
-  {
-   "regard": [
-    90,
-    -8
-   ]
-  },
-  {
-   "attendre": 10
-  },
-  {
-   "capture": "port_14_cargo"
-  },
-  {
-   "console": "execute in heraliz_clashwar:arenes run tp @j 1116.0 69.00 45.0 40 0"
-  },
-  {
-   "attendre": 80
-  },
-  {
-   "regard": [
-    40,
-    0
-   ]
-  },
-  {
-   "attendre": 10
-  },
-  {
-   "capture": "port_15_place"
-  },
-  {
-   "console": "execute in heraliz_clashwar:arenes run tp @j 1646.0 214.00 110.0 0 90"
-  },
-  {
-   "attendre": 260
-  },
-  {
-   "regard": [
-    0,
-    90
-   ]
-  },
-  {
-   "attendre": 10
-  },
-  {
-   "capture": "garnison_01_dessus"
-  },
-  {
-   "console": "execute in heraliz_clashwar:arenes run tp @j 1576.0 116.00 40.0 -45 32"
-  },
-  {
-   "attendre": 80
-  },
-  {
-   "regard": [
-    -45,
-    32
-   ]
-  },
-  {
-   "attendre": 10
-  },
-  {
-   "capture": "garnison_02_ciel_no"
-  },
-  {
-   "console": "execute in heraliz_clashwar:arenes run tp @j 1716.0 116.00 180.0 135 32"
-  },
-  {
-   "attendre": 80
-  },
-  {
-   "regard": [
-    135,
-    32
-   ]
-  },
-  {
-   "attendre": 10
-  },
-  {
-   "capture": "garnison_03_ciel_se"
-  },
-  {
-   "console": "execute in heraliz_clashwar:arenes run tp @j 1646.0 69.00 12.5 180 0"
-  },
-  {
-   "attendre": 80
-  },
-  {
-   "regard": [
-    180,
-    0
-   ]
-  },
-  {
-   "attendre": 10
-  },
-  {
-   "capture": "garnison_04_spawn"
-  },
-  {
-   "console": "execute in heraliz_clashwar:arenes run tp @j 1646.0 69.00 24.0 0 0"
-  },
-  {
-   "attendre": 80
-  },
-  {
-   "regard": [
-    0,
-    0
-   ]
-  },
-  {
-   "attendre": 10
-  },
-  {
-   "capture": "garnison_05_sortie"
-  },
-  {
-   "console": "execute in heraliz_clashwar:arenes run tp @j 1596.0 69.00 48.0 -90 0"
-  },
-  {
-   "attendre": 80
-  },
-  {
-   "regard": [
-    -90,
-    0
-   ]
-  },
-  {
-   "attendre": 10
-  },
-  {
-   "capture": "garnison_06_place_armes"
-  },
-  {
-   "console": "execute in heraliz_clashwar:arenes run tp @j 1586.0 69.00 40.0 160 -5"
-  },
-  {
-   "attendre": 80
-  },
-  {
-   "regard": [
-    160,
-    -5
-   ]
-  },
-  {
-   "attendre": 10
-  },
-  {
-   "capture": "garnison_07_caserne"
-  },
-  {
-   "console": "execute in heraliz_clashwar:arenes run tp @j 1646.0 69.00 60.0 0 0"
-  },
-  {
-   "attendre": 80
-  },
-  {
-   "regard": [
-    0,
-    0
-   ]
-  },
-  {
-   "attendre": 10
-  },
-  {
-   "capture": "garnison_08_allee"
-  },
-  {
-   "console": "execute in heraliz_clashwar:arenes run tp @j 1626.0 69.00 90.0 60 0"
+   "console": "execute in heraliz_clashwar:arenes run tp @j 21.5 69.00 6.0 60 0"
   },
   {
    "attendre": 80
@@ -1003,17 +112,17 @@
    "attendre": 10
   },
   {
-   "capture": "garnison_09_village"
+   "capture": "depot_04_sortie"
   },
   {
-   "console": "execute in heraliz_clashwar:arenes run tp @j 1606.0 69.00 88.0 110 0"
+   "console": "execute in heraliz_clashwar:arenes run tp @j 37.0 69.00 12.0 25 0"
   },
   {
    "attendre": 80
   },
   {
    "regard": [
-    110,
+    25,
     0
    ]
   },
@@ -1021,10 +130,46 @@
    "attendre": 10
   },
   {
-   "capture": "garnison_10_village2"
+   "capture": "depot_05_cour"
   },
   {
-   "console": "execute in heraliz_clashwar:arenes run tp @j 1632.0 69.00 110.0 -90 0"
+   "console": "execute in heraliz_clashwar:arenes run tp @j 12.0 69.00 6.0 10 0"
+  },
+  {
+   "attendre": 80
+  },
+  {
+   "regard": [
+    10,
+    0
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "depot_06_ouest"
+  },
+  {
+   "console": "execute in heraliz_clashwar:arenes run tp @j 47.0 69.00 9.0 -10 0"
+  },
+  {
+   "attendre": 80
+  },
+  {
+   "regard": [
+    -10,
+    0
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "depot_07_est"
+  },
+  {
+   "console": "execute in heraliz_clashwar:arenes run tp @j 9.5 69.00 42.5 -90 -4"
   },
   {
    "attendre": 80
@@ -1032,6 +177,132 @@
   {
    "regard": [
     -90,
+    -4
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "depot_08_milieu_ouest"
+  },
+  {
+   "console": "execute in heraliz_clashwar:arenes run tp @j 29.5 69.00 36.5 -20 -8"
+  },
+  {
+   "attendre": 80
+  },
+  {
+   "regard": [
+    -20,
+    -8
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "depot_09_halle"
+  },
+  {
+   "console": "execute in heraliz_clashwar:arenes run tp @j 22.0 73.00 37.0 -35 6"
+  },
+  {
+   "attendre": 80
+  },
+  {
+   "regard": [
+    -35,
+    6
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "depot_10_galerie"
+  },
+  {
+   "console": "execute in heraliz_clashwar:arenes run tp @j 30.5 73.00 44.5 0 4"
+  },
+  {
+   "attendre": 80
+  },
+  {
+   "regard": [
+    0,
+    4
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "depot_11_pont"
+  },
+  {
+   "console": "execute in heraliz_clashwar:arenes run tp @j 21.5 73.00 39.5 90 4"
+  },
+  {
+   "attendre": 80
+  },
+  {
+   "regard": [
+    90,
+    4
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "depot_12_fenetre"
+  },
+  {
+   "console": "execute in heraliz_clashwar:arenes run tp @j 536.0 65.00 21.0 180 -10"
+  },
+  {
+   "attendre": 260
+  },
+  {
+   "regard": [
+    180,
+    -10
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "salle_01_arrivee"
+  },
+  {
+   "console": "execute in heraliz_clashwar:arenes run tp @j 536.0 70.00 38.5 180 8"
+  },
+  {
+   "attendre": 80
+  },
+  {
+   "regard": [
+    180,
+    8
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "salle_02_gradins"
+  },
+  {
+   "console": "execute in heraliz_clashwar:arenes run tp @j 547.0 65.00 17.0 -105 0"
+  },
+  {
+   "attendre": 80
+  },
+  {
+   "regard": [
+    -105,
     0
    ]
   },
@@ -1039,46 +310,46 @@
    "attendre": 10
   },
   {
-   "capture": "garnison_11_centre"
+   "capture": "salle_03_vitrines"
   },
   {
-   "console": "execute in heraliz_clashwar:arenes run tp @j 1701.0 69.00 98.0 -130 -6"
-  },
-  {
-   "attendre": 80
-  },
-  {
-   "regard": [
-    -130,
-    -6
-   ]
-  },
-  {
-   "attendre": 10
-  },
-  {
-   "capture": "garnison_12_eglise"
-  },
-  {
-   "console": "execute in heraliz_clashwar:arenes run tp @j 1712.0 69.00 50.0 -90 0"
+   "console": "execute in heraliz_clashwar:arenes run tp @j 536.0 66.00 3.5 0 2"
   },
   {
    "attendre": 80
   },
   {
    "regard": [
-    -90,
-    0
+    0,
+    2
    ]
   },
   {
    "attendre": 10
   },
   {
-   "capture": "garnison_13_citernes"
+   "capture": "salle_04_scene"
   },
   {
-   "console": "execute in heraliz_clashwar:arenes run tp @j 1596.0 69.00 67.0 90 0"
+   "console": "execute in heraliz_clashwar:arenes run tp @j 524.0 66.00 8.5 60 2"
+  },
+  {
+   "attendre": 80
+  },
+  {
+   "regard": [
+    60,
+    2
+   ]
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "salle_05_trophees"
+  },
+  {
+   "console": "execute in heraliz_clashwar:arenes run tp @j 536.0 65.00 15.0 90 0"
   },
   {
    "attendre": 80
@@ -1093,35 +364,17 @@
    "attendre": 10
   },
   {
-   "capture": "garnison_14_route"
+   "capture": "salle_06_sortie"
   },
   {
-   "console": "execute in heraliz_clashwar:arenes run tp @j 1570.0 69.00 34.0 110 0"
-  },
-  {
-   "attendre": 80
-  },
-  {
-   "regard": [
-    110,
-    0
-   ]
-  },
-  {
-   "attendre": 10
-  },
-  {
-   "capture": "garnison_15_depot_munitions"
-  },
-  {
-   "console": "execute in heraliz_clashwar:arenes run tp @j 1646.0 69.00 94.0 180 -4"
+   "console": "execute in heraliz_clashwar:arenes run tp @j 526.0 68.00 30.5 160 -4"
   },
   {
    "attendre": 80
   },
   {
    "regard": [
-    180,
+    160,
     -4
    ]
   },
@@ -1129,133 +382,7 @@
    "attendre": 10
   },
   {
-   "capture": "garnison_16_club"
-  },
-  {
-   "console": "execute in heraliz_clashwar:arenes run tp @j 2072.0 65.00 38.0 180 0"
-  },
-  {
-   "attendre": 260
-  },
-  {
-   "regard": [
-    180,
-    0
-   ]
-  },
-  {
-   "attendre": 10
-  },
-  {
-   "capture": "salle_01_entree"
-  },
-  {
-   "console": "execute in heraliz_clashwar:arenes run tp @j 2070.5 65.00 19.5 180 -4"
-  },
-  {
-   "attendre": 80
-  },
-  {
-   "regard": [
-    180,
-    -4
-   ]
-  },
-  {
-   "attendre": 10
-  },
-  {
-   "capture": "salle_02_apparition"
-  },
-  {
-   "console": "execute in heraliz_clashwar:arenes run tp @j 2052.0 65.00 4.0 -45 0"
-  },
-  {
-   "attendre": 80
-  },
-  {
-   "regard": [
-    -45,
-    0
-   ]
-  },
-  {
-   "attendre": 10
-  },
-  {
-   "capture": "salle_03_coin"
-  },
-  {
-   "console": "execute in heraliz_clashwar:arenes run tp @j 2086.0 66.00 13.0 -90 0"
-  },
-  {
-   "attendre": 80
-  },
-  {
-   "regard": [
-    -90,
-    0
-   ]
-  },
-  {
-   "attendre": 10
-  },
-  {
-   "capture": "salle_04_vitrines"
-  },
-  {
-   "console": "execute in heraliz_clashwar:arenes run tp @j 2072.0 71.00 39.0 180 16"
-  },
-  {
-   "attendre": 80
-  },
-  {
-   "regard": [
-    180,
-    16
-   ]
-  },
-  {
-   "attendre": 10
-  },
-  {
-   "capture": "salle_05_gradins"
-  },
-  {
-   "console": "execute in heraliz_clashwar:arenes run tp @j 2072.0 66.00 4.0 0 -6"
-  },
-  {
-   "attendre": 80
-  },
-  {
-   "regard": [
-    0,
-    -6
-   ]
-  },
-  {
-   "attendre": 10
-  },
-  {
-   "capture": "salle_06_fond"
-  },
-  {
-   "console": "execute in heraliz_clashwar:arenes run tp @j 2054.0 80.00 38.0 -145 24"
-  },
-  {
-   "attendre": 80
-  },
-  {
-   "regard": [
-    -145,
-    24
-   ]
-  },
-  {
-   "attendre": 10
-  },
-  {
-   "capture": "salle_07_haut"
+   "capture": "salle_07_rang"
   },
   {
    "console": "clashwar arenes liste"
