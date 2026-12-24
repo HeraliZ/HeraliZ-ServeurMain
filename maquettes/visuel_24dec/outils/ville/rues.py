@@ -57,8 +57,8 @@ def brins(r, img, masque, nb, taille=(9, 18), tons_herbe=HERBE):
 def bitume(g, couleur, force=1.0, traits=0, herbe=0):
     """Enrobé vu de dessus : gravillons fins (photo), légères nappes usées qui s'effacent au bord du bloc."""
     r = np.random.default_rng(g)
-    v = 0.60 * grain("Asphalt031", G, 0.36, (r.random(), r.random()), rayon=12) + 0.55 * champ(r, G, 3.4)
-    v = v + 0.42 * champ(r, G, 22) * fenetre(G, 70)
+    v = 0.55 * grain("Asphalt031", G, 0.36, (r.random(), r.random()), rayon=12) + 0.95 * champ(r, G, 2.6)
+    v = v + 0.34 * champ(r, G, 20) * fenetre(G, 70)
     img = rampe(v * force, degrade(couleur, 0.115, 0.006))
     p = champ(r, G, 3.0)                                                 # quelques gravillons clairs, chauds
     img = melange(img, np.array([146, 138, 124.0]) * np.ones_like(img), 0.55 * lisse(2.15, 2.6, p))
@@ -74,9 +74,9 @@ def bitume(g, couleur, force=1.0, traits=0, herbe=0):
 
 
 def bitumes(lot):
-    b = (84, 89, 96)                                                     # bleu-gris
+    b = (87, 91, 95)                                                     # bleu-gris
     lot.bloc("black_wool", [(6, bitume(1, b)), (5, bitume(2, b)), (1, bitume(3, b, traits=1, herbe=20)), (1, bitume(4, b, traits=2))], tours=True)
-    c = (98, 101, 104)                                                   # usé, un peu plus clair
+    c = (101, 103, 103)                                                  # usé, un peu plus clair
     lot.bloc("green_wool", [(5, bitume(5, c, 1.1)), (4, bitume(6, c, 1.1)), (1, bitume(7, c, 1.1, traits=2)), (1, bitume(8, c, 1.1, traits=2, herbe=30))], tours=True)
 
 
@@ -100,8 +100,8 @@ def chape(g, couleur, matiere, part, ecart=0.10, froid=0.010, traits=0, herbe=0,
 
 
 def chapes(lot):
-    a = (154, 145, 129)
-    lot.bloc("gray_wool", [(5, chape(11, a, "Concrete036", 0.5, 0.085)), (5, chape(12, a, "Concrete036", 0.5, 0.085)), (1, chape(13, a, "Concrete036", 0.5, 0.085, traits=1))],
+    a = (152, 146, 133)
+    lot.bloc("gray_wool", [(5, chape(11, a, "Concrete048", 0.5, 0.070)), (5, chape(12, a, "Concrete048", 0.5, 0.070)), (1, chape(13, a, "Concrete048", 0.5, 0.070, traits=1))],
              tours=True)
     f = (140, 137, 128)
     lot.bloc("cracked_stone_bricks", [(3, chape(21, f, "Concrete035", 0.6, traits=2)), (3, chape(22, f, "Concrete035", 0.6, traits=1)),

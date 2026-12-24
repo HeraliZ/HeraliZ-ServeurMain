@@ -130,6 +130,11 @@ public final class DecorRender {
       VUES.clear();
    }
 
+   /** Vrai pendant le dessin d'une arme à autocollants ou StatTrack : chaque pièce dessinée par TaCZ est relevée. */
+   public static boolean actif() {
+      return active;
+   }
+
    /** Juste avant que la pièce dessine ses cubes (pose de la pièce en haut de la pile). */
    public static void onPart(BedrockPart part, PoseStack ps) {
       if (!active) return;

@@ -118,6 +118,9 @@ Rien de cette liste n'a encore été testé en jeu. Le numéro (§) renvoie à l
 - **Redémarrages** : pendant le feu de l'hélicoptère, pendant une porte de bunker ouverte ; coffre du clan, profils,
   recycleur de la carte intacts après.
 
+- **« Failed to initialize graphics window » au lancement** : bug rare de Forge (sa petite fenêtre de chargement), vu une fois sur une
+  soixantaine de lancements automatiques. Le joueur relance le jeu, c'est tout.
+
 ## Peut attendre après l'ouverture
 
 Visuels des camos et skins, écrans du ClashWar, bandeaux et textes anglais/russe, images par seconde, équilibrage

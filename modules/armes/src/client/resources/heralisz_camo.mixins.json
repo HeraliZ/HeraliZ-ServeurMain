@@ -7,6 +7,10 @@
   "client": [
     "BedrockGunModelMixin",
     "BedrockModelFxMixin",
+    "BedrockModelMaillageMixin",
+    "BedrockAnimatedModelMaillageMixin",
+    "BedrockAttachmentModelMaillageMixin",
+    "RenderTypeAccessor",
     "GunRefitScreenMixin",
     "LeftHandRenderMixin",
     "AnimationControllerMixin",

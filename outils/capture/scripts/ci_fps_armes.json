@@ -1,6 +1,6 @@
 {
  "_lisez_moi": [
-  "Images par seconde et armes (24/12) : le fil de rendu est relevé pendant 20 s dans chaque cas (profil-<nom>.txt) et les images par seconde notées : mains vides, arme nue, avec accessoires, en visée, avec skin, skin à effet 3D, arme la plus lourde, puis 12 armes posées devant et 10 faux joueurs armés. Fenêtre petite exprès : sans carte graphique, une grande fenêtre ne mesurerait que le remplissage de l'écran. Comparer les cas entre eux, et le même script avant / après un correctif."
+  "Images par seconde et armes (24/12) : le fil de rendu est relevé pendant 20 s dans chaque cas (profil-<nom>.txt) et les images par seconde notées : mains vides, arme nue, avec accessoires, en visée, avec skin, skin à effet 3D, arme la plus lourde, puis 12 armes posées devant et 10 faux joueurs armés. Cas d0 à d8 : dessin d'origine et maillage gardé à la suite (/dessinarmes), même machine et même minute : c'est la comparaison la plus sûre ; d8 (carte graphique) sera plus lent ici, sans carte graphique. Fenêtre petite exprès : sans carte graphique, une grande fenêtre ne mesurerait que le remplissage de l'écran. Comparer les cas entre eux, et le même script avant / après un correctif."
  ],
  "options": {
   "monde": "plat",
@@ -531,7 +531,310 @@
    "ips": "b2_12_armes_accessoires fin"
   },
   {
+   "commande": "dessinarmes origine"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "capture": "d0_12_armes_origine"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "profil_cpu": "d0_12_armes_origine",
+   "secondes": 20
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "ips": "d0_12_armes_origine milieu"
+  },
+  {
+   "attendre": 220
+  },
+  {
+   "ips": "d0_12_armes_origine fin"
+  },
+  {
+   "commande": "dessinarmes maillage"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "capture": "d1_12_armes_maillage"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "profil_cpu": "d1_12_armes_maillage",
+   "secondes": 20
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "ips": "d1_12_armes_maillage milieu"
+  },
+  {
+   "attendre": 220
+  },
+  {
+   "ips": "d1_12_armes_maillage fin"
+  },
+  {
    "console": "kill @e[type=minecraft:armor_stand]"
+  },
+  {
+   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:m4a1\",GunCurrentAmmoCount:30,GunFireMode:\"AUTO\",HasBulletInBarrel:1b,AttachmentSCOPE:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:scope_acog_ta31\"}},AttachmentMUZZLE:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:muzzle_silencer_phantom_s1\"}},AttachmentGRIP:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:grip_vertical_ranger\"}},AttachmentSTOCK:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:stock_militech_b5\"}},AttachmentEXTENDED_MAG:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"wmags:wmag_556\"}},AttachmentLASER:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:laser_peq15\"}}}"
+  },
+  {
+   "commande": "dessinarmes origine"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "capture": "d2_accessoires_origine"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "profil_cpu": "d2_accessoires_origine",
+   "secondes": 20
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "ips": "d2_accessoires_origine milieu"
+  },
+  {
+   "attendre": 220
+  },
+  {
+   "ips": "d2_accessoires_origine fin"
+  },
+  {
+   "commande": "dessinarmes maillage"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "capture": "d3_accessoires_maillage"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "profil_cpu": "d3_accessoires_maillage",
+   "secondes": 20
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "ips": "d3_accessoires_maillage milieu"
+  },
+  {
+   "attendre": 220
+  },
+  {
+   "ips": "d3_accessoires_maillage fin"
+  },
+  {
+   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:m4a1\",GunCurrentAmmoCount:30,GunFireMode:\"AUTO\",HasBulletInBarrel:1b,HeraliszCamo:\"gold\"}"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "capture": "d4_skin_or_maillage"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "profil_cpu": "d4_skin_or_maillage",
+   "secondes": 20
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "ips": "d4_skin_or_maillage milieu"
+  },
+  {
+   "attendre": 220
+  },
+  {
+   "ips": "d4_skin_or_maillage fin"
+  },
+  {
+   "commande": "dessinarmes origine"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "capture": "d5_skin_or_origine"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "profil_cpu": "d5_skin_or_origine",
+   "secondes": 20
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "ips": "d5_skin_or_origine milieu"
+  },
+  {
+   "attendre": 220
+  },
+  {
+   "ips": "d5_skin_or_origine fin"
+  },
+  {
+   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:m4a1\",GunCurrentAmmoCount:30,GunFireMode:\"AUTO\",HasBulletInBarrel:1b,HeraliszCamo:\"phenix\"}"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "capture": "d6_phenix_origine"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "profil_cpu": "d6_phenix_origine",
+   "secondes": 20
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "ips": "d6_phenix_origine milieu"
+  },
+  {
+   "attendre": 220
+  },
+  {
+   "ips": "d6_phenix_origine fin"
+  },
+  {
+   "commande": "dessinarmes maillage"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "capture": "d7_phenix_maillage"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "profil_cpu": "d7_phenix_maillage",
+   "secondes": 20
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "ips": "d7_phenix_maillage milieu"
+  },
+  {
+   "attendre": 220
+  },
+  {
+   "ips": "d7_phenix_maillage fin"
+  },
+  {
+   "console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:m4a1\",GunCurrentAmmoCount:30,GunFireMode:\"AUTO\",HasBulletInBarrel:1b,AttachmentSCOPE:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:scope_acog_ta31\"}},AttachmentMUZZLE:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:muzzle_silencer_phantom_s1\"}},AttachmentGRIP:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:grip_vertical_ranger\"}},AttachmentSTOCK:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:stock_militech_b5\"}},AttachmentEXTENDED_MAG:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"wmags:wmag_556\"}},AttachmentLASER:{id:\"tacz:attachment\",Count:1b,tag:{AttachmentId:\"tacz:laser_peq15\"}}}"
+  },
+  {
+   "commande": "dessinarmes carte"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "capture": "d8_accessoires_carte"
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "profil_cpu": "d8_accessoires_carte",
+   "secondes": 20
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "ips": "d8_accessoires_carte milieu"
+  },
+  {
+   "attendre": 220
+  },
+  {
+   "ips": "d8_accessoires_carte fin"
+  },
+  {
+   "commande": "dessinarmes"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "capture": "d9_commande"
+  },
+  {
+   "commande": "dessinarmes serveur"
+  },
+  {
+   "attendre": 5
+  },
+  {
+   "console": "item replace entity @j weapon.mainhand with minecraft:air"
   },
   {
    "console": "execute in minecraft:overworld run fill 193 -60 205 208 -57 216 minecraft:barrier outline"

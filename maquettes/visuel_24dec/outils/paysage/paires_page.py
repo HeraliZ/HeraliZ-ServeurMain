@@ -1,0 +1,47 @@
+#!/usr/bin/env python3
+"""
+Paires d'images avant / après sans texte (1280 x 720, même cadrage au point près) pour la page de validation.
+
+    python maquettes/visuel_24dec/outils/paysage/paires_page.py [noms séparés par des virgules]
+"""
+import sys
+from pathlib import Path
+
+import numba
+import numpy as np
+from PIL import Image
+
+ICI = Path(__file__).resolve().parent
+sys.path.insert(0, str(ICI))
+import ambiance24 as A  # noqa: E402
+import vues24 as V  # noqa: E402
+from planches24 import OUEST  # noqa: E402
+
+# nom : (vue, réglages du ciel après, lots posés avant, lots posés après) ; avant = jeu en ligne sauf si des lots sont donnés
+PAIRES = {
+    "ciel_plage_midi": ("plage", {"tick": 6000}, (), ()), "ciel_riviere_couchant": ("riviere_ouest", {"tick": 12600}, (), ()),
+    "ciel_ville_soir": ("ville_ouest", {"tick": 12200}, (), ()), "ciel_riviere_pluie": ("riviere", {"tick": 6000, "pluie": 1.0}, (), ()),
+    "ciel_foret_midi": ("foret", {"tick": 6000}, (), ()),
+}
+
+
+def main():
+    voulues = sys.argv[1].split(",") if len(sys.argv) > 1 else list(PAIRES)
+    numba.set_num_threads(2)
+    R, MC, cache = V.chemins()
+    zones, nuages, sortie = A.Zones(R.replace("region", "data/heraliz_zones.json")), V.nuages_defaut(), ICI.parents[1] / "page"
+    sortie.mkdir(parents=True, exist_ok=True)
+    for nom in voulues:
+        vue, reg, lots0, lots1 = PAIRES[nom]
+        x, z, lacet, tangage = {**V.VUES, **OUEST}[vue]
+        for i, lots in enumerate((lots0, lots1)):
+            sc = V.SceneRapide(V.pile(MC, lots), R, int(x), int(z), cache=cache)
+            a = A.image(sc, (x, sc.sol(x, z) + 1.62, z), lacet, tangage, A.Etat(neuf=bool(i), zone=zones.niveau(x, z), **reg), L=1920, H=1080, tex_nuages=nuages)
+            im = Image.fromarray((np.clip(a, 0, 1) * 255 + 0.5).astype(np.uint8)).resize((1280, 720), Image.LANCZOS)
+            f = sortie / ("%s_%s.jpg" % (nom, ("avant", "apres")[i]))
+            im.save(f, quality=85, optimize=True)
+            print("[page] %-34s %4d Ko  clarté %.3f saturation %.3f" % (f.name, f.stat().st_size // 1024, *A.mesures(a)), flush=True)
+
+
+if __name__ == "__main__":
+    main()

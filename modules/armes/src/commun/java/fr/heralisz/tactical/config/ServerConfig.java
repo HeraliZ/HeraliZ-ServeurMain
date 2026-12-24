@@ -12,6 +12,7 @@ import net.minecraftforge.common.ForgeConfigSpec.BooleanValue;
 import net.minecraftforge.common.ForgeConfigSpec.Builder;
 import net.minecraftforge.common.ForgeConfigSpec.ConfigValue;
 import net.minecraftforge.common.ForgeConfigSpec.DoubleValue;
+import net.minecraftforge.common.ForgeConfigSpec.EnumValue;
 import net.minecraftforge.common.ForgeConfigSpec.IntValue;
 
 public class ServerConfig {
@@ -69,6 +70,11 @@ public class ServerConfig {
    public static DoubleValue ZOMBIES_TETE;
    public static BooleanValue ZOMBIES_TETE_PRECISION;
    public static BooleanValue ZOMBIES_ARMURE;
+   /** HeraliZ : dessin des armes chez les joueurs (fr.heralisz.camo.client.maillage.Maillages, 24/12). */
+   public static EnumValue<DessinArmes> DESSIN_ARMES;
+
+   /** Voir le commentaire de [affichage] dessin_armes. */
+   public enum DessinArmes { ORIGINE, MAILLAGE, AUTO, CARTE }
 
    public static ForgeConfigSpec init() {
       Builder builder = new Builder();
@@ -290,6 +296,17 @@ public class ServerConfig {
             "Camos à vie : attente (en minutes) après une mort avec l'arme qui le portait, avant de pouvoir remettre le camo",
             "(choix du propriétaire : 15). 0 : aucune attente.")
          .defineInRange("recharge_minutes", 15, 0, 1440);
+      builder.pop();
+      // HeraliZ : dessin des armes chez les joueurs (24/12 ; envoyé à chaque joueur à sa connexion)
+      builder.push("affichage");
+      DESSIN_ARMES = builder.comment(
+            "Dessin des armes et de leurs accessoires chez les joueurs (même image, plus d'images par seconde) :",
+            "MAILLAGE : les armes sont gardées toutes prêtes en mémoire, le processeur n'a plus qu'à les placer ;",
+            "AUTO : comme MAILLAGE, ou placées par la carte graphique si c'est plus rapide sur le PC du joueur (chronométré une fois) ;",
+            "CARTE : toujours placées par la carte graphique, si elle sait le faire ;",
+            "ORIGINE : TaCZ recalcule tout à chaque image, comme avant (à remettre si un joueur voit ses armes mal dessinées).",
+            "Relu par /recharger armes ; chaque joueur le reçoit à sa connexion. Chez un seul joueur : /dessinarmes.")
+         .defineEnum("dessin_armes", DessinArmes.MAILLAGE);
       builder.pop();
       return builder.build();
    }

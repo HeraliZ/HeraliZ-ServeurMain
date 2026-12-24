@@ -58,6 +58,22 @@ def charger(regions, cx, cz, r=112, cache=None):
     return r_
 
 
+class Scene(S.Scene):
+    """Scène dont la lumière est gardée sur le disque (elle ne dépend pas des textures) : on ne recalcule que les textures."""
+
+    def __init__(self, pile, regions, cx, cz, r=144, cache=None, carre=None, mip=2):
+        f = Path(cache) / ("l_%d_%d_%d.npy" % (cx, cz, r)) if cache else None
+        if not (f and f.exists()):
+            super().__init__(pile, regions, cx, cz, r, mip=mip, carre=carre or charger(regions, cx, cz, r, cache))
+            if f:
+                np.save(f, np.stack([self.ciel, self.blocs]).astype(np.uint8))
+            return
+        self.pile, self.detaille, self.mip = pile, False, mip
+        self.b, self.noms, self.org, self.biome = carre or charger(regions, cx, cz, r, cache)
+        self._cuire()
+        self.ciel, self.blocs = np.load(f)
+
+
 def brute(sc, cam, lacet, tangage, L, H, champ=70.0, heure=None, vue=6, doux=False):
     """(image 0..1, distance, texture, bloc, côté vu : 0 bas, 1 haut, 2 nord, 3 sud, 4 ouest, 5 est, point touché)."""
     h = heure or S.Heure()
@@ -144,4 +160,4 @@ def points_dedans(lieu, rng, x, y, z, n=1, rayon=5, essais=400):
     return out
 
 
-__all__ = ["Pile", "S", "M", "DIRS", "charger", "brute", "conteneurs", "Lieu", "points_rue", "points_dedans", "random", "DEPOT"]
+__all__ = ["Pile", "S", "M", "DIRS", "charger", "Scene", "brute", "conteneurs", "Lieu", "points_rue", "points_dedans", "random", "DEPOT"]

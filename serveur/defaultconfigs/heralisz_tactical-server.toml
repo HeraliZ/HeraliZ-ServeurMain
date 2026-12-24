@@ -205,3 +205,13 @@
 	#(choix du propriétaire : 15). 0 : aucune attente.
 	#Range: 0 ~ 1440
 	recharge_minutes = 15
+
+[affichage]
+	#Dessin des armes et de leurs accessoires chez les joueurs (même image, plus d'images par seconde) :
+	#MAILLAGE : les armes sont gardées toutes prêtes en mémoire, le processeur n'a plus qu'à les placer ;
+	#AUTO : comme MAILLAGE, ou placées par la carte graphique si c'est plus rapide sur le PC du joueur (chronométré une fois) ;
+	#CARTE : toujours placées par la carte graphique, si elle sait le faire ;
+	#ORIGINE : TaCZ recalcule tout à chaque image, comme avant (à remettre si un joueur voit ses armes mal dessinées).
+	#Relu par /recharger armes ; chaque joueur le reçoit à sa connexion. Chez un seul joueur : /dessinarmes.
+	#Allowed Values: ORIGINE, MAILLAGE, AUTO, CARTE
+	dessin_armes = "MAILLAGE"

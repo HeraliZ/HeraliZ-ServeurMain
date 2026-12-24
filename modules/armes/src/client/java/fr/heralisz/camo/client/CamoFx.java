@@ -111,14 +111,14 @@ public final class CamoFx {
 
    /** Début du rendu d'un modèle : si c'est une arme avec un camo à effet, on copie ses sommets au passage. */
    public static VertexConsumer begin(VertexConsumer buffer, RenderType type) {
+      CamoRenderType.Info info = CamoRenderType.info(type);
+      PosMap map = carte(info);
+      if (map == null || horsBudget()) {
+         sansCopie();
+         return buffer;
+      }
       if (STACK.size() > 16) {
          STACK.clear();
-      }
-      CamoRenderType.Info info = CamoRenderType.info(type);
-      PosMap map = info == null || !FxEffects.has(info.shaderId()) || CamoShaders.fx(info.shaderId()) == null ? null : PosMap.byGlId(info.posMap());
-      if (map == null || horsBudget()) {
-         STACK.push(SKIP);
-         return buffer;
       }
       Capture c = new Capture(buffer, map, info.shaderId(), tableau());
       c.ctx = pendingCtx;
@@ -127,6 +127,25 @@ public final class CamoFx {
       c.local = pendingLocal;
       STACK.push(c);
       return c;
+   }
+
+   /** Carte de positions du skin à effet 3D de ce rendu, ou null : pas d'effet, rien à copier. */
+   @Nullable
+   private static PosMap carte(@Nullable CamoRenderType.Info info) {
+      return info == null || !FxEffects.has(info.shaderId()) || CamoShaders.fx(info.shaderId()) == null ? null : PosMap.byGlId(info.posMap());
+   }
+
+   /** Vrai si l'effet 3D de ce rendu a besoin des sommets : l'arme est alors dessinée par TaCZ, pas par la carte graphique. */
+   public static boolean aCopier(RenderType type) {
+      return carte(CamoRenderType.info(type)) != null && !horsBudget();
+   }
+
+   /** Modèle dessiné sans copie de ses sommets (à la place de {@link #begin}). */
+   public static void sansCopie() {
+      if (STACK.size() > 16) {
+         STACK.clear();
+      }
+      STACK.push(SKIP);
    }
 
    /**

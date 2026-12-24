@@ -111,5 +111,17 @@
   "hud.heraliz_tactique.tir.auto": "Авто",
   "hud.heraliz_tactique.tir.semi": "Одиноч.",
   "hud.heraliz_tactique.tir.burst": "Очередь",
-  "heraliz_tactique.mis_de_cote.rendus": "Отложенные предметы возвращены: %s."
+  "heraliz_tactique.mis_de_cote.rendus": "Отложенные предметы возвращены: %s.",
+  "heraliz_tactique.dessinarmes.serveur": "Отрисовка оружия: настройка сервера.",
+  "heraliz_tactique.dessinarmes.origine": "Отрисовка оружия: исходная (TaCZ).",
+  "heraliz_tactique.dessinarmes.maillage": "Отрисовка оружия: хранится в памяти, размещает процессор.",
+  "heraliz_tactique.dessinarmes.auto": "Отрисовка оружия: хранится в памяти, размещает тот, кто быстрее на этом ПК.",
+  "heraliz_tactique.dessinarmes.carte": "Отрисовка оружия: хранится в памяти, размещает видеокарта.",
+  "heraliz_tactique.dessinarmes.en_carte": "Сейчас: размещает видеокарта.",
+  "heraliz_tactique.dessinarmes.en_maillage": "Сейчас: размещает процессор.",
+  "heraliz_tactique.dessinarmes.en_origine_serveur": "Сервер оставляет исходную отрисовку для всех.",
+  "heraliz_tactique.dessinarmes.en_origine": "Сейчас: исходная отрисовка.",
+  "heraliz_tactique.dessinarmes.interrompu": "Игра резко остановилась при прошлой попытке видеокарты. Повторить: /dessinarmes carte",
+  "heraliz_tactique.dessinarmes.impossible": "Эта видеокарта не умеет размещать оружие: это делает процессор.",
+  "heraliz_tactique.dessinarmes.mesure": "Измерено на этом ПК, на 1000 вершин оружия: %s мкс видеокартой, %s мкс процессором."
 }
