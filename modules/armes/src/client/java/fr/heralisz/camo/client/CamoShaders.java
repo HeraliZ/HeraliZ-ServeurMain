@@ -38,6 +38,7 @@ import java.util.HashMap;
 import java.util.HexFormat;
 import java.util.IdentityHashMap;
 import java.util.Iterator;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -50,7 +51,9 @@ import java.util.TreeSet;
  * 21/11, étape 2 de la protection des skins (docs/SKINS_PROTEGES.md) : leurs dessins ne sont plus dans le jar des joueurs.
  * Le serveur en envoie une copie à chaque connexion ({@link DessinsRecus}) et les programmes sont fabriqués ici depuis elle,
  * sur le fil du rendu, par tranches d'au plus {@value #TRANCHE_MS} ms au début de chaque image (l'écran de connexion reste
- * vivant : jamais un long gel d'un coup). Une seule fois par copie : une reconnexion au même serveur (même copie) ne refait
+ * vivant : jamais un long gel d'un coup). 24/12 : les skins qu'on voit (armes en main, inventaire, armes des autres joueurs)
+ * passent devant, les autres se font pendant la connexion ou dans un menu, puis de loin en loin en jeu
+ * ({@link Fabrique#suivant}). Une seule fois par copie : une reconnexion au même serveur (même copie) ne refait
  * rien, F3+T non plus si rien n'a changé. Sans programme (rien reçu, copie illisible, programme qui ne se fabrique pas sur
  * cette machine), le skin s'affiche sans effet : {@link #get} et {@link #fx} rendent null et chaque rendu dessine l'arme sans
  * skin (BedrockGunModelMixin, BagCamo, MeleeCamo, IconesArmes, PrechauffageCamo, CamoFx). Jamais de plantage : une erreur
@@ -71,19 +74,41 @@ public final class CamoShaders {
    private static String copieEnPlace;
    /** Temps de compilation au plus par image pendant une fabrication (ms) ; au moins un programme par image. */
    private static final long TRANCHE_MS = 25L;
+   /** Début d'une fabrication (ms : arrivée sur le serveur) pendant lequel tout se fait, à chaque image. */
+   private static final long ARRIVEE_MS = 12_000L;
+   /** Ensuite, en jeu : au plus un programme que personne n'attend toutes les {@value} ms (jamais d'à-coups répétés). */
+   private static final long REPOS_MS = 2_000L;
    /** Fabrication en cours (fil du rendu seulement) ; null : aucune. */
    @Nullable
    private static Fabrique enCours;
 
+   /** Programme d'un skin ; null s'il n'est pas prêt (il passe alors devant les autres) ou ne se fait pas. */
    @Nullable
    public static ShaderInstance get(int shaderId) {
-      return SHADERS.get(shaderId);
+      ShaderInstance s = SHADERS.get(shaderId);
+      if (s == null) {
+         if (enCours != null) enCours.demander(shaderId);
+         return null;
+      }
+      // les textures communes à tous les dessins se calculent à part (une seconde environ, une fois par lancement du jeu)
+      return TexturesPartagees.pretes() ? s : null;
    }
 
+   /** Programme d'un effet 3D ; null s'il n'est pas prêt (il passe alors devant les autres) ou ne se fait pas. */
    @Nullable
    public static ShaderInstance fx(int shaderId) {
-      return FX.get(shaderId);
+      ShaderInstance s = FX.get(shaderId);
+      if (s == null && enCours != null) enCours.demander(EFFET + shaderId);
+      return s;
    }
+
+   /** Vrai si le dessin de ce skin est encore à faire et va l'être (une photo de l'arme prise maintenant serait sans skin). */
+   public static boolean attendu(int shaderId) {
+      return enCours != null && enCours.reste(shaderId) || SHADERS.containsKey(shaderId) && TexturesPartagees.attendues();
+   }
+
+   /** Décalage des numéros des effets 3D dans {@link Fabrique} (même numéro que leur camo). */
+   private static final int EFFET = 1_000_000;
 
    /** Programmes prêts et en échec d'une construction. */
    private record Bilan(int prets, int echecs) {
@@ -101,9 +126,16 @@ public final class CamoShaders {
       final String annonce;
       /** Demandée par le staff ({@code /camos dessins}) : bandeau et résultat envoyé au serveur à la fin. */
       final boolean staff;
-      final Iterator<Map.Entry<Integer, Set<Integer>>> camos;
-      final Iterator<Integer> effets;
+      /** Programmes pas encore faits, dans l'ordre du catalogue : camos (programme -> ses skins), puis effets 3D (EFFET + id). */
+      final Map<Integer, Set<Integer>> camos = programmes();
+      final Set<Integer> effets = new LinkedHashSet<>();
+      /** Skin -> son programme (les skins de couteaux par paliers en partagent). */
+      final Map<Integer, Integer> programme = new HashMap<>();
+      /** Programmes que quelqu'un attend (skin à l'écran ou dans l'inventaire), dans l'ordre des demandes. */
+      final Set<Integer> attendus = new LinkedHashSet<>();
       final long debut = System.nanoTime();
+      /** Moment du dernier programme fait sans que personne l'attende (System.nanoTime). */
+      long dernier = this.debut;
       /** Temps passé à compiler (sans les images entre deux tranches), en nanosecondes. */
       long compilation;
       int prets, echecs;
@@ -113,30 +145,47 @@ public final class CamoShaders {
          this.emp = emp;
          this.annonce = annonce;
          this.staff = staff;
-         this.camos = programmes().entrySet().iterator();
-         List<Integer> ids = new ArrayList<>();
-         FxEffects.ids().forEach(ids::add);
-         this.effets = ids.iterator();
+         FxEffects.ids().forEach(id -> this.effets.add(EFFET + id));
+         this.camos.forEach((p, skins) -> skins.forEach(k -> this.programme.put(k, p)));
+         TexturesPartagees.preparer();
       }
 
-      /** Fabrique le programme suivant ; faux s'il n'en reste plus. */
-      boolean suivant() {
-         if (this.camos.hasNext()) {
-            Map.Entry<Integer, Set<Integer>> e = this.camos.next();
-            if (camo(this.sources, e.getKey(), e.getValue())) this.prets++;
-            else this.echecs++;
-            return true;
+      /** Un skin (ou EFFET + un effet) attendu à l'écran : son programme passe devant. Sans effet s'il est fait ou en échec. */
+      void demander(int id) {
+         int p = id >= EFFET ? id : this.programme.getOrDefault(id, -1);
+         if (this.camos.containsKey(p) || this.effets.contains(p)) this.attendus.add(p);
+      }
+
+      /** Le programme de ce skin reste à faire. */
+      boolean reste(int skin) {
+         return this.camos.containsKey(this.programme.getOrDefault(skin, -1));
+      }
+
+      boolean finie() {
+         return this.camos.isEmpty() && this.effets.isEmpty();
+      }
+
+      /**
+       * Fabrique un programme : d'abord un que quelqu'un attend, sinon (si {@code tous}) le suivant du catalogue. Faux s'il
+       * n'y a rien à faire maintenant.
+       */
+      boolean suivant(boolean tous) {
+         Iterator<Integer> it = !this.attendus.isEmpty() ? this.attendus.iterator()
+            : !tous ? Collections.emptyIterator() : !this.camos.isEmpty() ? this.camos.keySet().iterator() : this.effets.iterator();
+         if (!it.hasNext()) {
+            return false;
          }
-         if (this.effets.hasNext()) {
-            if (effet(this.sources, this.effets.next())) this.prets++;
-            else this.echecs++;
-            return true;
-         }
-         return false;
+         int p = it.next();
+         this.attendus.remove(p);
+         Set<Integer> skins = this.camos.remove(p);
+         this.effets.remove(p);
+         if (skins != null ? camo(this.sources, p, skins) : effet(this.sources, p - EFFET)) this.prets++;
+         else this.echecs++;
+         return true;
       }
    }
 
-   /** Programme -> skins qu'il dessine (les skins de couteaux par paliers partagent un seul programme). */
+   /** Programme -> skins qu'il dessine (les skins de couteaux par paliers partagent un programme par famille de styles). */
    private static Map<Integer, Set<Integer>> programmes() {
       Map<Integer, Set<Integer>> programmes = new TreeMap<>();
       for (Camo c : Camo.values()) programmes.computeIfAbsent(c.shaderId, k -> new TreeSet<>()).add(c.shaderId);
@@ -170,7 +219,7 @@ public final class CamoShaders {
    /** Compile tous les programmes des skins d'un coup avec ces sources (rechargement des ressources) ; fil du rendu. */
    private static Bilan construire(ResourceProvider sources) {
       Fabrique f = new Fabrique(sources, null, null, false);
-      while (f.suivant()) {
+      while (f.suivant(true)) {
          // un programme de plus
       }
       return new Bilan(f.prets, f.echecs);
@@ -269,16 +318,22 @@ public final class CamoShaders {
     */
    static void image(TickEvent.RenderTickEvent e) {
       Fabrique f = enCours;
-      if (f == null || e.phase != TickEvent.Phase.START || Minecraft.getInstance().getOverlay() != null) {
+      Minecraft mc = Minecraft.getInstance();
+      if (f == null || e.phase != TickEvent.Phase.START || mc.getOverlay() != null) {
          return;
       }
       long t0 = System.nanoTime();
       long fin = t0 + TRANCHE_MS * 1_000_000L;
-      boolean reste;
+      TexturesPartagees.pretes();
+      // connexion, menu ouvert, demande du staff : tout, à chaque image ; en jeu : ce qui est attendu, le reste de loin en loin
+      boolean tous = f.staff || mc.level == null || mc.screen != null || t0 - f.debut < ARRIVEE_MS * 1_000_000L;
       try {
+         boolean fait;
          do {
-            reste = f.suivant();
-         } while (reste && System.nanoTime() < fin);
+            boolean attendu = !f.attendus.isEmpty();
+            fait = f.suivant(tous || t0 - f.dernier > REPOS_MS * 1_000_000L);
+            if (fait && !attendu) f.dernier = t0;
+         } while (fait && System.nanoTime() < fin);
       } catch (RuntimeException ex) {
          // jamais de plantage : la fabrication s'arrête là, les programmes déjà faits servent ; rien n'est noté comme en
          // place, un rechargement des ressources ou la prochaine copie reçue retentera
@@ -290,7 +345,7 @@ public final class CamoShaders {
          return;
       }
       f.compilation += System.nanoTime() - t0;
-      if (!reste && enCours == f) {
+      if (f.finie() && enCours == f) {
          terminer(f);
       }
    }

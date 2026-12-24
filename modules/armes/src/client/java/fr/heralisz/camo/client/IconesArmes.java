@@ -234,8 +234,10 @@ public final class IconesArmes {
       if (camo == null && lame == null) {
          return false;
       }
-      if (CamoShaders.get(camo != null ? camo.shaderId : lame.finish().shaderId) == null) {
-         return false;
+      int dessin = camo != null ? camo.shaderId : lame.finish().shaderId;
+      if (CamoShaders.get(dessin) == null) {
+         // dessin du skin en cours de fabrication (24/12 : il passe devant) : la photo attend ; sinon arme sans skin
+         return CamoShaders.attendu(dessin);
       }
       KnifeType couteau = camo != null ? null : lame.knife();
       PosMapCache.get(modele, couteau, texture);

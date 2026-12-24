@@ -56,6 +56,7 @@ public final class CamoRenderType extends RenderType {
             .setTextureState(new EmptyTextureStateShard(() -> {
                RenderSystem.setShaderTexture(0, k.texture);
                RenderSystem.setShaderTexture(3, k.posMap);
+               TexturesPartagees.poser();
                ShaderInstance shader = CamoShaders.get(k.shaderId);
                if (shader != null) {
                   shader.safeGetUniform("CamoId").set(k.shaderId);

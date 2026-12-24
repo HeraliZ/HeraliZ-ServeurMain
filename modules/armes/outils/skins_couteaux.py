@@ -5,13 +5,13 @@ ce script, jamais à la main.
 
     python modules/armes/outils/skins_couteaux.py
 
-Chaque skin est un programme de shader camo_<id>.fsh (ids 120 à 199 ; les finitions exclusives 100 à 111 déjà écrites
-dans le gabarit sont reprises telles quelles) qui appelle un style du gabarit (kSatin, kDamascus, kFade… : section
-« skins de couteaux par paliers » de outils/camo_gabarit.fsh) avec sa palette.
+Chaque skin est un style du gabarit (kSatin, kDamascus, kFade… : « skins par paliers » de outils/camo_gabarit.fsh) avec sa
+palette. Un programme par famille de styles (FAMILLES, camo_120 à camo_124 ; 24/12 : le programme unique d'avant demandait
+jusqu'à 26 s de fabrication d'un seul bloc) ; les finitions exclusives (101 à 116) ont le leur.
 
 Écrit :
-  - le bloc <skins_couteaux> du gabarit (programme commun camo_120 : couleurs de chaque skin, style, manche, insert) ;
-  - camo_120.json et ceux des finitions exclusives reprises, puis relance generer_camos.py ;
+  - le bloc <skins_couteaux> de outils/camo_gabarit.vsh (style, couleurs, manche et insert de chaque skin, choisis par sommet
+    et non plus à chaque pixel), puis relance generer_camos.py ;
   - les finitions dans KnifeFinish (bloc <skins_couteaux>) ;
   - les objets : couteaux TaCZ (M9, Karambit, Butterfly, CT, T) dans le gunpack serveur/tacz/heralisz_skins (fiche,
     affichage, noms) ; armes de mêlée de LR dans heralisz_melee (fiche copiée de l'arme de base, affichage sur le modèle
@@ -28,9 +28,16 @@ from pathlib import Path
 
 MOD = Path(__file__).resolve().parent.parent
 OUTILS = MOD / "outils"
-GABARIT = OUTILS / "camo_gabarit.fsh"
-# programmes des skins : hors des assets du jeu depuis l'étape 2 des skins protégés (21/11, docs/SKINS_PROTEGES.md)
-CORE = MOD / "dessins" / "heralisz_camo" / "shaders" / "core"
+GABARIT = OUTILS / "camo_gabarit.vsh"
+# programme -> styles qu'il dessine, dans l'ordre de kStyle (lame() de camo_gabarit.fsh, mêmes numéros)
+FAMILLES = {
+    120: ["gemDoppler", "kAnodFade", "kFade", "kTempered", "kTitanium", "kPrism", "kTwoTone"],
+    121: ["kCamo", "kCerakote", "kNightOps", "kTigerStripe", "kStripes", "kSpray", "kBattleWorn"],
+    122: ["kSatin", "kDamascus", "kHammered", "kStonewash", "kScorched", "kWood"],
+    123: ["kKintsugi", "kLeopard", "kFacets", "kSplatter", "kSakura", "kFreehand", "kWeb", "kEngraved"],
+    124: ["kElectric", "kCircuit", "kMolten", "kCaseHard", "kCaseHardCS", "kMarble", "kPatina", "kRustCoat", "kCarbon"],
+}
+STYLES = {style: (prog, k) for prog, styles in FAMILLES.items() for k, style in enumerate(styles)}
 
 # paliers de beauté, du plus courant au plus rare : (id, nom affiché, code couleur du nom)
 PALIERS = {
@@ -376,79 +383,39 @@ TOUS = list(SKINS)
 SKINS = [x for x in SKINS if x[2] not in RETIRES.get(x[1], ())]
 
 
-def glsl_arg(a):
-    if isinstance(a, int):
-        return "hexc(0x%06x)" % a
-    if isinstance(a, float):
-        return repr(a)
-    if isinstance(a, tuple):
-        return "vec3(%s)" % ", ".join(repr(float(x)) for x in a)
-    raise ValueError(a)
-
-
-def motif(args):
-    """Forme d'appel d'un style : c = couleur ou vec3 (rangés dans K_C), f = nombre (rangés dans K_F)."""
-    return "".join("f" if isinstance(a, float) else "c" for a in args)
-
-
-def bloc_shader():
-    """Programme commun (camo_120) : skinParams() lit les couleurs du skin dessiné (CamoId), skinCouteau() appelle son
-    style. Chaque style n'est appelé qu'une fois dans le programme (petit programme, compilé une seule fois)."""
-    palier = [x for x in SKINS if x[5] is not None]
-    styles = {}
-    for sid, couteau, fin, nom, pal, style, args, manche, insert in palier:
-        m = motif(args)
-        if styles.setdefault(style, m) != m:
-            sys.exit("[skins_couteaux] %s appelé de deux façons (%s, %s)" % (style, styles[style], m))
-    nc = max([motif(x[6]).count("c") for x in palier] + [1])
-    nf = max([motif(x[6]).count("f") for x in palier] + [1])
-    if nf > 4:
-        sys.exit("[skins_couteaux] plus de 4 nombres pour un style")
-    noms = sorted(styles)
-    L = ["#if CAMO_ID == 120",
-         "#define SKIN_PALIERS",
-         "int K_STYLE = 0;",
-         "vec3 K_C[%d];" % nc,
-         "vec4 K_F = vec4(0.0);",
-         "int K_GRIP = 0;",
-         "vec3 K_GD = vec3(0.0), K_GL = vec3(0.0), K_GA = vec3(0.0);",
-         "float K_GG = 0.0;",
-         "vec3 K_INLAY = vec3(0.1);",
-         "void skinParams() {",
-         "    switch (CamoId) {"]
-    for sid, couteau, fin, nom, pal, style, args, manche, insert in palier:
-        L.append("    case %d:   // %s | %s (%s)" % (sid, couteau, nom, PALIERS[pal][0]))
-        L.append("        K_STYLE = %d;" % noms.index(style))
-        ic = jf = 0
-        for a in args:
-            if isinstance(a, float):
-                L.append("        K_F.%s = %r;" % ("xyzw"[jf], a)); jf += 1
-            else:
-                L.append("        K_C[%d] = %s;" % (ic, glsl_arg(a))); ic += 1
+def bloc_sommets():
+    """skinPalier() : style, couleurs, manche et insert du skin dessiné (CamoId), lus par sommet ; une par famille
+    (camo_120.vsh à camo_124.vsh)."""
+    L = []
+    for sid, couteau, fin, nom, pal, style, args, manche, insert in sorted((x for x in SKINS if x[5]), key=lambda x: (STYLES.get(x[5], (0,))[0], x[0])):
+        if style not in STYLES:
+            sys.exit("[skins_couteaux] style %s dans aucune famille (FAMILLES)" % style)
+        prog = STYLES[style][0]
+        if "#if PALIERS == %d" % prog not in L:
+            L += (["    }", "}", "#endif"] if L else []) + ["#if PALIERS == %d" % prog, "void skinPalier() {", "    switch (CamoId) {"]
+        # couleurs (entiers ; un vec3 au-delà de 1, teinte du carbone, est ramené à 1,25), nombres ; la graine d'une gemme se
+        # tire du numéro du skin
+        coul = [a for a in args if isinstance(a, int)]
+        nombres = [a for a in args if isinstance(a, float)]
+        if style == "kCarbon":
+            coul = [sum(int(min(v / 1.25, 1.0) * 255 + 0.5) << d for v, d in zip(args[0], (16, 8, 0)))]
+        if len(coul) > 4 or len(nombres) > 2:
+            sys.exit("[skins_couteaux] %s : au plus 4 couleurs et 2 nombres" % fin)
+        coul += [0] * (4 - len(coul))
+        nombres += [0.0] * (2 - len(nombres))
+        # insert du manche, corde du Skeleton : la teinte donnée, sinon celle de la lame près de la garde
+        if insert is None:
+            insert = coul[1 if style in ("kTempered", "kWood") else 0] if style != "kTitanium" else 0x202020
+        lueur, m = 0.0, [-1, 0, 0]
         if manche is not None and manche[0] == "wrap":
-            _, d, l, a, g = manche
-            L.append("        K_GRIP = 1; K_GD = hexc(0x%06x); K_GL = hexc(0x%06x); K_GA = hexc(0x%06x); K_GG = %r;" % (d, l, a, float(g)))
-        if insert is not None:
-            L.append("        K_INLAY = hexc(0x%06x);" % insert)
+            m, lueur = list(manche[1:4]), float(manche[4])
+        L.append("    case %d:   // %s | %s (%s) : %s" % (sid, couteau, nom, PALIERS[pal][0], style))
+        L.append("        kStyle = %d;" % STYLES[style][1])
+        L.append("        kCoul = ivec4(%s);" % ", ".join("0x%06x" % c for c in coul))
+        L.append("        kManche = ivec4(%s, 0x%06x);" % (", ".join("0x%06x" % c if c >= 0 else "-1" for c in m), insert))
+        L.append("        kNombre = vec4(%r, %r, %r, 0.0);" % (nombres[0], nombres[1], lueur))
         L.append("        break;")
-    L += ["    }", "}", "vec3 skinCouteau(vec3 p, out vec3 em) {", "    em = vec3(0.0);"]
-    for n, style in enumerate(noms):
-        ic = jf = 0
-        params = ["p"]
-        for t in styles[style]:
-            if t == "f":
-                params.append("K_F.%s" % "xyzw"[jf]); jf += 1
-            else:
-                params.append("K_C[%d]" % ic); ic += 1
-        L.append("    if (K_STYLE == %d) return %s(%s, em);" % (n, style, ", ".join(params)))
-    L += ["    return vec3(0.5);", "}",
-          "vec3 skinGrip(vec3 p, out vec3 em) {",
-          "    if (K_GRIP == 1) return gripWrap(p, K_GD, K_GL, K_GA, K_GG, em);",
-          "    em = vec3(0.0);",
-          "    return rubberGrip(p);",
-          "}",
-          "#endif"]
-    return "\n".join(L)
+    return "\n".join(L + ["    }", "}", "#endif"])
 
 
 def ecrire_gabarit():
@@ -456,28 +423,9 @@ def ecrire_gabarit():
     debut = "// <skins_couteaux> : écrit par outils/skins_couteaux.py (catalogue des skins), ne pas modifier à la main\n"
     fin = "// </skins_couteaux>"
     i, j = texte.index(debut) + len(debut), texte.index(fin)
-    nouveau = texte[:i] + bloc_shader() + "\n" + texte[j:]
+    nouveau = texte[:i] + bloc_sommets() + "\n" + texte[j:]
     if nouveau != texte:
         GABARIT.write_bytes(nouveau.encode("utf-8"))
-
-
-def ecrire_programmes():
-    """camo_120.json (programme commun) et ceux des finitions exclusives reprises ; retire les programmes d'un skin par
-    paliers qui n'existent plus (anciens programmes séparés)."""
-    modele = (CORE / "camo_65.json").read_text(encoding="utf-8")
-    voulus = {120} | {x[0] for x in SKINS if x[5] is None}
-    n = 0
-    for sid in sorted(voulus):
-        cible = CORE / ("camo_%d.json" % sid)
-        texte = modele.replace('"heralisz_camo:camo_65"', '"heralisz_camo:camo_%d"' % sid)
-        if not cible.exists() or cible.read_text(encoding="utf-8") != texte:
-            cible.write_bytes(texte.encode("utf-8"))
-            n += 1
-    for x in SKINS:
-        if x[0] not in voulus:
-            for ext in (".json", ".fsh"):
-                (CORE / ("camo_%d%s" % (x[0], ext))).unlink(missing_ok=True)
-    return n
 
 
 def verifier_catalogue():
@@ -700,7 +648,7 @@ def ecrire_java():
     fin = "   // </skins_couteaux>"
     lignes = []
     for sid, couteau, f, nom, pal, style, *_ in SKINS:
-        lignes.append('   %s("%s", %d, %s),' % (re.sub(r"[^A-Z0-9]", "_", f.upper()), f, sid, "true" if style else "false"))
+        lignes.append('   %s("%s", %d%s),' % (re.sub(r"[^A-Z0-9]", "_", f.upper()), f, sid, ", %d" % STYLES[style][0] if style else ""))
     i, j = texte.index(debut) + len(debut), texte.index(fin)
     nouveau = texte[:i] + "\n".join(lignes) + "\n" + texte[j:]
     if nouveau != texte:
@@ -809,11 +757,6 @@ def ecrire_objets():
 def retirer():
     """Efface les fichiers des skins retirés (fiche, affichage, icône, noms) ; les couteaux TaCZ sont aussi notés dans
     serveur/tacz_retires.txt pour que la mise en ligne les efface du Ptero."""
-    restants = {x[0] for x in SKINS}
-    for sid, *_ in TOUS:
-        if sid not in restants and sid != 120:   # 120 : programme commun des skins par paliers
-            for ext in (".json", ".fsh"):
-                (CORE / ("camo_%d%s" % (sid, ext))).unlink(missing_ok=True)
     tacz_retires = ROOT / "serveur" / "tacz_retires.txt"
     deja = tacz_retires.read_text(encoding="utf-8")
     ajout = []
@@ -855,13 +798,12 @@ def retirer():
 def main():
     verifier_catalogue()
     ecrire_gabarit()
-    n = ecrire_programmes()
     ecrire_java()
     ecrire_objets()
     retirer()
     rhabiller()
     subprocess.run([sys.executable, str(OUTILS / "generer_camos.py")], check=True)
-    print("[skins_couteaux] %d skins, %d programmes ajoutés" % (len(SKINS), n))
+    print("[skins_couteaux] %d skins, %d familles de styles" % (len(SKINS), len(FAMILLES)))
 
 
 if __name__ == "__main__":
