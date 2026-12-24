@@ -46,11 +46,11 @@ POSES += [["arctique_passerelles", 0, OX + PASSERELLES[0], OZ + PASSERELLES[1], 
           ["arctique_pomme", 11, -436, -1512, 0, {}]]
 
 # photos du vrai jeu : nom, x, œil (+ au-dessus du sol, ou y exact), z, lacet, tangage
-VUES = [["coeur", -330, "+9", -1332, 205, 4], ["place", -318, "+2", -1400, 215, -4], ["passerelles", -300, "+2", -1412, 300, -6], ["vue_haute", -250, "+22", -1340, 140, 20],
+VUES = [["coeur", -311, "+4", -1305, 172, 4], ["place", -318, "+2", -1400, 215, -4], ["passerelles", -300, "+2", -1412, 300, -6], ["vue_haute", -250, "+22", -1340, 140, 20],
         ["port_brise_glace", -270, 67, -1271, 70, 2], ["parabole", -416, "+12", -1566, 200, -2],
-        ["salle_commune", -293.5, 72.62, -1356, 340, 8], ["serre", -337, 72.6, -1366.5, 90, 4], ["dome_radar", -312, 80.6, -1423.5, 150, -8], ["infirmerie", -271.5, 72.6, -1428.5, 200, 10],
-        ["commandement", -330.6, 72.6, -1393.4, 120, 14], ["hangar_avion", -436, 68.6, -1368, 180, -4],
-        ["labo_de_glace", -221, 50.6, -1375.5, 235, -8], ["salle_rouge", -172.5, 49.6, -1398, 180, 6]]
+        ["salle_commune", -293.5, 72.62, -1356, 340, 8], ["serre", -337, 72.6, -1366.5, 90, 4], ["dome_radar", -308.5, 80.6, -1423.5, 125, -4], ["infirmerie", -265.5, 72.6, -1427.5, 120, 6],
+        ["commandement", -324.5, 77.6, -1396.5, 135, 6], ["hangar_avion", -436, 68.6, -1368, 180, -4],
+        ["labo_de_glace", -209.5, 49.8, -1369, 180, -6], ["salle_rouge", -172.5, 49.6, -1398, 180, 6]]
 
 
 def _ligne(pts, pas):

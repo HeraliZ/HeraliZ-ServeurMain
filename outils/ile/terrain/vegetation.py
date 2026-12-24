@@ -27,7 +27,7 @@ PAYSAGE = (ICI / "paysage.py").exists()                               # icebergs
 # part de l'espace laissée aux arbres isolés dans chaque lieu (le reste : 0,02) ; Vertigny est envahie par la végétation
 LIEUX = {"vertigny": 0.30, "marbois": 0.10, "belcourt": 0.05, "aerodrome": 0.0, "arctique": 0.0, "silo": 0.03, "prison": 0.004, "base_sentinelle": 0.0, "gaz": 0.008, "radio": 0.05, "mirage": 0.004}
 MELANGE = {1: [("chene", .60), ("hetre", .32), ("bouleau", .08)], 2: [("bouleau", .84), ("chene", .16)], 3: [("pin", .80), ("sapin", .12), ("bouleau", .08)], 4: [("sapin", .86), ("pin", .10), ("mort", .04)],
-           5: [("chene", .30), ("hetre", .26), ("bouleau", .16), ("pin", .16), ("sapin", .12)], 6: [("mort", .60), ("brule", .40)], 7: [("palmier", 1.0)], 8: [("sapin_neige", .92), ("mort", .08)],
+           5: [("chene", .30), ("hetre", .26), ("bouleau", .16), ("pin", .16), ("sapin", .12)], 6: [("mort", .60), ("brule", .40)], 7: [("palmier", 1.0)], 10: [("mort_desert", 1.0)], 8: [("sapin_neige", .92), ("mort", .08)],
            9: [("saule", .62), ("bouleau", .20), ("chene", .18)]}
 
 
@@ -53,7 +53,7 @@ def tirages(pas, g, n):
 # ------------------------------------------------------------------------------------------------ formes
 _F = None
 # mes familles -> espèces de batiments/_arbres3d.py (équipe des props) ; tant qu'une espèce manque, la famille garde ses arbres en blocs (arbres.py)
-MODELES = {"chene": "chene", "hetre": "hetre", "bouleau": "bouleau", "pin": "pin", "sapin": "epicea", "sapin_neige": "epicea_neige", "saule": "saule", "mort": "arbre_mort", "brule": "arbre_mort",
+MODELES = {"chene": "chene", "hetre": "hetre", "bouleau": "bouleau", "pin": "pin", "sapin": "epicea", "sapin_neige": "epicea_neige", "saule": "saule", "mort": "arbre_mort", "brule": "arbre_mort", "mort_desert": "arbre_mort",
            "buisson_vert": "buisson", "buisson_clair": "buisson", "buisson_fleuri": "buisson", "buisson_sombre": "buisson", "buisson_bouleau": "buisson"}
 
 
@@ -90,12 +90,13 @@ def modeles():
             if esp not in q.ESPECES or not q.FICHES.get(esp): esp = PROVISOIRE.get(nom)
             if esp not in q.ESPECES or not q.FICHES.get(esp): continue
             l = list(enumerate(q.FICHES[esp]))
-            if esp == "arbre_mort" and len(l) > 1:
-                br = [k for k, d in l if d.get("brule")] or [l[-1][0]]; l = [(k, d) for k, d in l if (k in br) == (nom == "brule")]
+            if esp == "arbre_mort":                                       # trois familles : brûlés, blanchis du désert, les autres
+                sorte = lambda d: "brule" if d.get("brule") else "mort_desert" if d["nom"] in ("mort_6", "mort_10") else "mort"  # noqa: E731
+                l = [(k, d) for k, d in l if sorte(d) == nom]
             try:
                 v = []
                 for k, d in sorted(l, key=lambda t: t[1]["hauteur"]):
-                    fa = d.get("faces", 0); v.append((float(d["couronne"]), int(fa[0] if isinstance(fa, (list, tuple)) else fa), [_tableau(q.blocs(esp, k, r), {_quart(*c, r) for c in d.get("tronc_blocs", [(0, 0, 0)])}) for r in range(4)]))
+                    fa = d.get("faces", 0); v.append((float(d["couronne"]), int(fa[0] if isinstance(fa, (list, tuple)) else fa), [_tableau(q.blocs(esp, k, r), {_quart(*c, r) for c in d.get("tronc_blocs") or [(0, 0, 0)]}) for r in range(4)]))
                 o[nom] = v
             except Exception as e:  # noqa: BLE001
                 print("[végétation] arbre 3D %s : %s : %s" % (esp, type(e).__name__, e))
@@ -177,11 +178,12 @@ def _candidats(T, F, C, passe):
     p = np.maximum(p, np.where(vert & (C["bos"] > 0.21), 0.42 * lisse(0.21, 0.32, C["bos"]), np.where(vert, 0.010, 0)))
     rive = lisse(9, 3, de) * (alt < 45); p = np.maximum(p, np.where(vert, 0.16 * rive * lisse(-0.05, 0.15, C["saules"]), 0))      # saules et aulnes le long de l'eau
     des = (np.isin(m, (MA.SABLE, MA.SABLE_TASSE)) & np.isin(bio, (8, 9))) | ((bio == 9) & (de < 20)); p = np.where(des, np.maximum(0.30 * lisse(16, 5, de) * lisse(-0.10, 0.10, C["palmes"]), 0.0006), p)
+    sec = des & (de > 24); p = np.where(sec, 0.0022, p)                   # désert loin de l'eau : quelques arbres morts blanchis
     pla = (bio == 2) & (m == MA.SABLE) & (C["chaud"] > 0.03); p = np.where(pla, 0.075 * lisse(-0.05, 0.15, C["plage"]), p); des = des | pla          # plages chaudes, près du désert
     mo = (m == MA.HERBE_MORTE) | ((bio == 14) & (m == MA.TERRE)); p = np.where(mo, np.maximum(0.55 * lisse(0.04, 0.30, C["morts"]), 0.015), p)
     # neige : sapins enneigés partout où le sol est enneigé (Arctique, Belcourt, sommets) ; bord fondu : quelques-uns du côté vert, quelques arbres sans neige du côté blanc
     ne = m == MA.NEIGE; nf = C["neige"]; p = np.where(ne, 0.62 * lisse(0.02, 0.20, C["bois_neige"]) * lisse(48, 30, alt), p)
-    e = np.where(des, 7, np.where(mo, 6, np.where(ne, np.where(nf + 0.7 * u4 > 0.55, 8, 4), e)))
+    e = np.where(des, np.where(sec & ~pla, 10, 7), np.where(mo, 6, np.where(ne, np.where(nf + 0.7 * u4 > 0.55, 8, 4), e)))
     e = np.where((e == 0) | ((d < 0.10) & (rive < 0.4) & vert), np.where((nf > 0.06) | (alt > 42), 4, np.where(alt > 30, 3, np.where(C["bouleaux"] > 0.12, 2, 1))), e); e = np.where((rive > 0.35) & vert & (d < 0.4) & (u4 < 0.8), 9, e)
     e = np.where(vert & (nf > 0.08) & (u4 < 1.6 * nf), 8, e)
     for q in PL.ZONES:
@@ -254,6 +256,7 @@ def _blocs(P, fb, deb, h, n8, eau, oc, x0, z0, L, D, out, sable, ecrire):
     for p in range(len(P)):
         px, pz, f, rot, sorte = P[p, 0], P[p, 1], P[p, 2], P[p, 3], P[p, 4]
         h0 = h[pz, px]
+        if sorte == 1 and n8[pz, px] >= 5: h0 += 1                         # buisson : posé sur la couche si elle est haute, à sa place sinon
         if sorte == 4 or sorte == 2:                                       # tronc couché : à plat seulement ; rocher : posé au plus bas de son pied
             hb, hh = 999, -999
             for q in range(deb[f], deb[f + 1]):
@@ -277,7 +280,7 @@ def _blocs(P, fb, deb, h, n8, eau, oc, x0, z0, L, D, out, sable, ecrire):
             if sorte == 0 or sorte == 1:
                 if rg <= 1:
                     top = s + (1 if n8[Z, X] > 0 else 0)
-                    if y <= top or y <= w: continue
+                    if y <= s or y <= w or (y <= top and n8[Z, X] > 4): continue
                     if o == 9 or (o == 8 and y < top + 4) or (o > 0 and o < 8 and y < top + 6): continue
                 elif rg == 2:
                     if y <= s: continue

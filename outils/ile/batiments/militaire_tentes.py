@@ -1,6 +1,6 @@
 """Tentes militaires (kaki ou blanches), hélicoptère posé ; crash d'hélicoptère."""
 from _militaire import *  # noqa: F401,F403
-from _militaire import batiment, coin  # noqa: F401
+from _militaire import batiment, coin, taille  # noqa: F401
 import _militaire_avions as AV
 import _militaire_tentes as TT
 from _grands import poser_grand
@@ -35,21 +35,24 @@ def militaire_helicoptere(v, alea, o):
 @batiment("poste_crash_helico", "militaire", (34, 10, 34), niveau=5, zones=(), cave=3, variantes=2, note="crash d'hélicoptère : épave couchée au bout de sa traînée, queue arrachée, pale plantée, caisses éparpillées, deux corps ; à semer dans la campagne")
 def poste_crash_helico(v, alea, o):
     v.notes["sol"] = "enterre"
-    # épave couchée au fond de son trou, nez vers le sud-ouest de la traînée
-    for x in range(8, 19):
+    miroir = bool(o.get("miroir", alea.integers(2)))                 # la traînée arrive du nord-est ou du nord-ouest
+    X = lambda x, l=1: v.l - x - l if miroir else x  # noqa: E731
+    F = lambda f: {"east": "west", "west": "east"}.get(f, f) if miroir else f  # noqa: E731
+    cx, cz = X(13), 22
+    # épave couchée au fond de son trou
+    for x in range(cx - 5, cx + 6):
         for z in range(15, 30):
-            if math.hypot((x - 13) / 1.05, (z - 22) / 1.35) < 5.2:
+            if math.hypot((x - cx) / 1.05, (z - cz) / 1.35) < 5.2:
                 v.pose(x, 0, z, AIR)
                 v.pose(x, -1, z, "coarse_dirt")
-    poser_grand(v, 10, 0, 17, "helicoptere_ecrase", "south")
-    # traînée : sillon de terre retournée derrière l'épave, cratère, herbe brûlée
+    poser_grand(v, cx - 3, 0, 17, "helicoptere_ecrase", "south")
+    # traînée : sillon de terre retournée derrière l'épave, bourrelet du cratère
     al = v.alea
     for z in range(1, 33):
         for x in range(1, 33):
             t = (z - 2) / 24.0
-            c = 24 - 11 * t
-            d = abs(x - c) / (1.8 + 2.6 * t) if 0 <= t <= 1.05 else 9
-            e = math.hypot(x - 13, z - 22) / 8.0
+            d = abs(x - X(24 - 11 * t)) / (1.8 + 2.6 * t) if 0 <= t <= 1.05 else 9
+            e = math.hypot(x - cx, z - cz) / 8.0
             if min(d, e) < 1 + al.normal() * 0.12 and v.lire(x, 0, z) in (0, 1):
                 q = min(d, e)
                 if q < 0.45 and e > 0.75:
@@ -57,18 +60,16 @@ def poste_crash_helico(v, alea, o):
                     v.pose(x, -1, z, "coarse_dirt")
                 else:
                     v.pose(x, 0, z, "coarse_dirt" if q < 0.8 else "dirt")
-    # morceaux de tôle semés le long de la traînée
-    K_ = "d:carlingue_kaki"
-    for x, z in ((24, 6), (25, 6), (25, 7), (23, 10)):
-        v.pose(x, 1, z, K_ + "_dalle[type=bottom]")
-    for x, z, e in ((6, 12, K_ + "_dalle[type=bottom]"), (7, 12, K_ + "_dalle[type=bottom]"), (18, 13, "d:gravats[taille=petit]"), (19, 9, K_ + "_dalle[type=bottom]"), (5, 24, "d:gravats[taille=petit]"), (22, 18, "d:gravats[taille=moyen]"),
-                    (7, 28, K_ + "_dalle[type=bottom]"), (17, 29, "d:gravats[taille=petit]"), (28, 12, "d:gravats[taille=petit]")):
-        if v.libre(x, 1, z):
-            v.pose(x, 1, z, e)
-    # butin : caisses éjectées, deux corps, une caisse rare dans la cabine
-    for x, y, z, n, f in ((18, 1, 16, "t5_caisse_optiques", "west"), (18, 1, 20, "t4_caisse_bois_longue", "west"), (8, 1, 18, "t5_caisse_munitions_lourdes", "east"), (20, 1, 23, "t4_caisses_militaires_renversees", "south"), (17, 1, 11, "t4_sac_infirmier", "south"),
-                          (21, 1, 15, "t5_sac_parachute", "south"), (9, 1, 28, "t4_loot_militaire_13", "south"), (27, 1, 14, "t4_loot_militaire_14", "west"), (6, 1, 21, "t3_valise_arme", "south"), (24, 1, 20, "t4_caisse_medicale", "west")):
-        coin(v, x, y, z, n, f)
-    v.entree(19, 26, "south")
-    v.entree(6, 16, "west", principale=False)
-    v.entree(23, 9, "north", principale=False)
+    # morceaux de tôle et gravats semés le long de la traînée
+    TO, PG, MG = "d:carlingue_kaki_dalle[type=bottom]", "d:gravats[taille=petit]", "d:gravats[taille=moyen]"
+    for x, z, e in ((24, 6, TO), (25, 6, TO), (25, 7, TO), (23, 10, TO), (6, 12, TO), (7, 12, TO), (18, 13, PG), (19, 9, TO), (5, 24, PG), (22, 18, MG), (7, 28, TO), (17, 29, PG), (28, 12, PG)):
+        if v.libre(X(x), 1, z):
+            v.pose(X(x), 1, z, e)
+    # butin : caisses éjectées, deux corps, une valise un peu à l'écart
+    for x, z, n, f in ((18, 16, "t5_caisse_optiques", "west"), (18, 20, "t4_caisse_bois_longue", "west"), (8, 18, "t5_caisse_munitions_lourdes", "east"), (20, 23, "t4_caisses_militaires_renversees", "south"), (17, 11, "t4_sac_infirmier", "south"),
+                       (21, 15, "t5_sac_parachute", "south"), (9, 28, "t4_loot_militaire_13", "south"), (27, 14, "t4_loot_militaire_14", "west"), (6, 21, "t3_valise_arme", "south"), (24, 20, "t4_caisse_medicale", "west")):
+        l = taille(n)
+        coin(v, X(x, l[2] if f in ("east", "west") else l[0]), 1, z, n, F(f))
+    v.entree(X(19), 26, "south")
+    v.entree(X(6), 16, F("west"), principale=False)
+    v.entree(X(23), 9, "north", principale=False)

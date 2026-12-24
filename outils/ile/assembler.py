@@ -22,6 +22,7 @@ sys.path[:0] = [str(ICI), str(ICI / "terrain"), str(ICI / "routes")]
 import blocs as B  # noqa: E402
 import monde as M  # noqa: E402
 import niveaux  # noqa: E402
+import recycleurs  # noqa: E402
 import plan as PLAN  # noqa: E402
 import registre as R  # noqa: E402
 from volume import CONT, OPP, cellule  # noqa: E402
@@ -111,6 +112,7 @@ def lire_villes():
             out.append((f.stem, list(getattr(m, "VOIES", [])), list(getattr(m, "POSES", []))))
         except Exception as e:  # noqa: BLE001
             print("[villes] %s ne se charge pas : %s: %s" % (f.name, type(e).__name__, e))
+    recycleurs.choisir(out)                                       # huit recycleurs de terrain, posés dans leur bâtiment
     return out
 
 
@@ -128,7 +130,9 @@ def volume(nom, graine, quarts, opts=None):
     """Volume construit et tourné, gardé en mémoire."""
     k = (nom, graine, quarts % 4, json.dumps({a: b for a, b in (opts or {}).items() if a != "y"}, sort_keys=True))
     if k not in _VOL:
-        v = R.construire(nom, graine, **{a: b for a, b in (opts or {}).items() if a != "y"})
+        v = R.construire(nom, graine, **{a: b for a, b in (opts or {}).items() if a not in ("y", "recycleur")})
+        if (opts or {}).get("recycleur"):
+            recycleurs.poser(v)
         _VOL[k] = v.tourne(quarts) if quarts % 4 else v
         if len(_VOL) > 60:
             _VOL.pop(next(iter(_VOL)))

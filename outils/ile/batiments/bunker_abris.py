@@ -115,7 +115,6 @@ def abri_collectif(v, al, o):
     soins = Salle(v, 30, 21, 38, 25, f, 3, mur="quartz_bricks", bas="d:mur_prison_bas", sol="d:linoleum_gris", plafond=BETON, nom="Infirmerie de l'abri")
     groupe = Salle(v, 5, 21, 14, 25, f, 3, mur=BRUT, bas=None, sol=LARME, plafond=BRUT, nom="Groupe et ventilation")
     # kiosque et escalier : on descend vers le nord
-    escalier_droit(v, 18, 21, 26, 33, f, 0, MARCHE) if False else None
     for k in range(7):
         z, y = 27 + k, f + 1 + k
         v.boite(17, y - 1, z, 22, y + 4, z, BETON)
@@ -137,7 +136,6 @@ def abri_collectif(v, al, o):
     v.pose(23, 2, 34, "d:panneau_danger[facing=east]")
     v.entree(19, 36, "south")
     # portes
-    porte(v, 19, 27, f, "n", "b:door_bunker", prof=1, cote=0, double=True, ouverte=True) if False else None
     v.porte(19, f + 1, 26, "b:door_bunker", "south", "right", True)
     v.boite(18, f + 1, 26, 18, f + 3, 26, BETON)
     v.boite(20, f + 1, 26, 21, f + 3, 26, BETON)
@@ -146,7 +144,7 @@ def abri_collectif(v, al, o):
     porte(v, 28, 13, f, "e", "b:metal_door")
     porte(v, 12, 13, f, "o", "b:metal_door")
     porte(v, 34, 19, f, "s", "b:door_office")
-    porte(v, 15, 23, f, "e", "b:metal_door") if False else porte(v, 16, 23, f, "o", "b:metal_door")
+    porte(v, 16, 23, f, "o", "b:metal_door")
     porte(v, 23, 23, f, "e", "b:metal_door", prof=7, cote=6)
     porte(v, 8, 19, f, "s", "b:metal_door")
     # sortie de secours : de la réserve, vers le nord-ouest
@@ -221,7 +219,7 @@ def abri_collectif(v, al, o):
     s = sas
     s.adosse("o", 0, "d:combinaison_nrbc")
     s.adosse("o", 4, "d:siege_gare")
-    s.adosse("e", 0, "t4_etagere_militaire" if False else "casier_militaire")
+    s.adosse("e", 0, "casier_militaire")
     s.adosse("e", 4, "t3_casier_militaire_ouvert")
     s.a(1, 2, "d:masque_gaz_au_sol", "south")
     s.tubes([(3, 2)], "A")
@@ -283,7 +281,7 @@ def cave_contrebandiers(v, al, o):
     v.vide(9, 1, z1, 11, 3, z1)
     v.boite(9, 4, z1, 11, 4, z1, "spruce_log[axis=x]")
     v.entree(10, z1 + 1, "south")
-    for x, z, n, g in ((13, 7, "d:gravats[taille=grand]", "south"), (15, 9, "d:gravats[taille=moyen]", "south"), (14, 11, "d:gravats[taille=petit]", "south"), (12, 6, "t2_brouette", "south"), (5, 12, "t1_etal_bois", "east") if False else (5, 11, "t2_outils_jardin", "east"),
+    for x, z, n, g in ((13, 7, "d:gravats[taille=grand]", "south"), (15, 9, "d:gravats[taille=moyen]", "south"), (14, 11, "d:gravats[taille=petit]", "south"), (12, 6, "t2_brouette", "south"), (5, 11, "t2_outils_jardin", "east"),
                        (15, 6, "chaise_bois_renversee", "south")):
         objet(v, x, 1, z, n, g) if v.libre(x, 1, z) else None
     for x, z, h in ((5, 6, 2), (6, 6, 2), (5, 7, 1), (7, 6, 1), (6, 7, 1)):       # foin
@@ -311,7 +309,7 @@ def cave_contrebandiers(v, al, o):
     for z in (14, 16, 18):
         s.a(0, z - 13, "t2_tonneau" if z == 14 else "barrel[facing=east,open=false]", "east")
         v.pose(4, f + 2, z, "barrel[facing=east,open=false]") if z != 14 and v.libre(4, f + 2, z) else None
-    s.adosse("s", 2, "t3_etagere_archives" if False else "etagere_garage")
+    s.adosse("s", 2, "etagere_garage")
     s.adosse("s", 5, "t3_etagere_garage_penchee")
     s.adosse("s", 8, "t2_casier_vin")
     s.a(6, 3, "table_cuisine", "south")
@@ -324,7 +322,7 @@ def cave_contrebandiers(v, al, o):
     a = Salle(v, 17, 13, 22, 18, f, 3, mur=VOUTE, bas=None, sol="spruce_planks", plafond=VOUTE, nom="Réserve cachée")
     passage(v, 15, 15, 16, 15, f, 2, sol="cobblestone")
     a.adosse("n", 0, "t4_caisse_fusils")
-    a.adosse("n", 3, "t5_caisse_lance_roquettes") if False else a.adosse("n", 3, "t4_caisse_grenades")
+    a.adosse("n", 3, "t4_caisse_grenades")
     a.adosse("e", 1, "t5_caisse_munitions_lourdes")
     a.adosse("e", 4, "armoire_fusils_ouverte")
     a.adosse("s", 0, "t3_etagere_atelier")

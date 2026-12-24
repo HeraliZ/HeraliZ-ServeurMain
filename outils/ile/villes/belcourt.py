@@ -38,7 +38,7 @@ def masque_neige(T):
 
 
 ETE = ("grass", "fern", "tall_grass", "large_fern", "poppy", "dandelion", "oxeye_daisy", "azure_bluet", "cornflower", "rose_bush", "lilac", "peony", "allium", "white_tulip", "red_tulip", "wheat", "carrots", "potatoes", "beetroots",
-       "pumpkin", "sweet_berry_bush")
+       "pumpkin", "sweet_berry_bush", "vine", "oak_leaves", "azalea_leaves", "flowering_azalea_leaves", "birch_leaves", "moss_carpet")
 
 
 def amenager(T, poses):
@@ -73,6 +73,7 @@ def amenager(T, poses):
     fonte = rue & (occ == 1) & (b1 + .5 * b2 > -1.4 + .36 * dg)
     mat[rue] = 6
     mat[fonte | (orn & (b1 > 1.05))] = 41
+    mat[m & (mat == 46) & (b1 < 1.1)] = 6                                # bas-côtés : le gravier ne perce que par plaques
     creux = orn & (b2 > -1.0)
     h[creux & (n == 0)] -= 1
     n[creux] = (n[creux] + 7) % 8
@@ -85,6 +86,8 @@ def amenager(T, poses):
     ne = np.zeros(len(p), bool)
     ne[dans] = m[i[dans], j[dans]]
     p[ne & terre[p[:, 3]], 3] = B.ID("snow_block")
+    for k in range(1, 9):                                                # nos couches de neige, sans côté sombre
+        p[p[:, 3] == B.ID("snow[layers=%d]" % k), 3] = B.ID("d:couche_neige[niveau=%d]" % k)
     return p[~(ne & noms[p[:, 3]])], loot
 
 
@@ -184,7 +187,7 @@ def jardin_neige(v, J, b):
         for k in range(j + 1, j + 9):                                    # bourrelets de neige de chaque côté
             for c in ((i - g, i + 2 * g) if pr else ()):
                 if lo.ok(c, k) and lo.ok(c, k + 1):
-                    lo.objet("b", c, k, "snow[layers=%d]" % al.choice((3, 4, 5, 3)))
+                    lo.objet("b", c, k, "d:couche_neige[niveau=%d]" % al.choice((3, 4, 5, 3)))
     pr = [e for e in devant if e[3]]
     if pr:
         i, j = pr[0][0], pr[0][1]
@@ -287,8 +290,8 @@ def dessiner():
     J.trottoirs(v, rues=("grande_rue", "rue_du_pont", "rue_de_la_gare", "rue_du_telepherique"))
     J.garees(v, part=.22)
     J.scenes_de_rue(v, 3)
-    for e in v.des.obj:                                                  # que des sapins ici : ni chêne vert ni arbre mort en blocs
-        if e[0] == "arbre" and e[3] in ("chene", "hetre", "bouleau", "saule", "mort", "pin"):
+    for e in v.des.obj:                                                  # que des sapins ici, et quelques arbres morts : aucun feuillu vert
+        if e[0] == "arbre" and e[3] in ("chene", "hetre", "bouleau", "saule", "pin"):
             e[3], e[4] = "sapin_neige", int(e[4]) % 8
     J.vie_de_rue(v)
     J.arbres_modeles(v)

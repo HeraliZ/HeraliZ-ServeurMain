@@ -31,6 +31,8 @@ def _tronc(nom, taille, note, defaut):
         k = arbre_couche(v, (a[0], a[1] - 1 - d * 0.3, a[2]), (b[0], b[1] - 1 - d * 0.3, b[2]), d, o.get("essence", "chene"), cime=o.get("cime", 0.72), racines=o.get("racines", 1), feuillage=o.get("branches", 1.0),
                          percer=True, mousse=0.45, degager=3, lianes=0.06)
         rejets(v, k, o.get("rejets", 2))
+        for x, y, z, e in o.get("appuis", ()):                       # marches de fortune pour monter sur le tronc
+            v.pose(x, y, z, e)
         planque(v, o)
         bouts(v, k[2], k[-3])
     return f
@@ -52,6 +54,9 @@ def rejets(v, ligne, n):
 _tronc("vertigny_tronc_riviere", (92, 44, 40), "géant tombé en travers de la rivière : de la place au troisième étage de la banque", {"a": [82, 6, 20], "b": [24, 21, 18], "d": 4})
 _tronc("vertigny_tronc_toit", (66, 36, 36), "arbre du toit de l'hôpital, couché jusque dans la tour en chantier", {"a": [10, 14, 18], "b": [52, 11, 18], "d": 3})
 _tronc("vertigny_tronc_ile", (34, 30, 66), "arbre couché au-dessus de la rue inondée : de l'île à la place", {"a": [17, 7, 10], "b": [16, 8, 52], "d": 4})
+
+
+_tronc("vertigny_tronc_tilleuls", (74, 36, 36), "vieux chêne tombé en travers de la rue des Tilleuls : il a emporté le coin de l'immeuble de brique et sa cime est entrée à la banque", {"a": [12, 12, 13], "b": [61, 19, 23], "d": 4})
 
 
 # ------------------------------------------------------------------------------------------------ passerelles de survivants

@@ -1252,6 +1252,10 @@ def amenager(ident, T, poses=()):
     occ, h, n, mat = T["occupe"][c], T["h"][c], T["n"][c], T["mat"][c]
     P = Pinceau(T)
     voie = (occ == 1) | (occ == 2) | (occ == 4) | (occ == 5)
+    if (occ == 1).any():                                              # accotement d'herbe d'une ruelle pavée : pavé lui aussi, d'un mur à l'autre
+        _, (jj, ii) = nd.distance_transform_edt(occ != 1, return_indices=True)
+        t = (occ == 2) & (mat < 40) & np.isin(mat[jj, ii], (42, 56))
+        mat[t] = mat[jj, ii][t]
     bati = np.zeros((H, W), bool)                                     # cases tenues par un bâtiment posé
     for p in poses:
         fi = fiche(p["nom"], p["graine"], p["quarts"], {k: v for k, v in p["opts"].items() if k not in ("chevauche", "route", "y")})

@@ -16,7 +16,7 @@ def amenager(T, poses):
 
 VUES = [["place_eglise", -392, "+1.7", 1462, 160, -6], ["mairie", -440, "+1.7", 1440, 90, -4], ["grande_rue", -402, "+1.7", 1548, 180, -2], ["rempart", -334, "+1.7", 1450, 160, 0], ["boulevard_gare", -315, "+1.7", 1360, 178, 0],
         ["gare", -341, "+1.7", 1262, 180, 0], ["hopital", -160, "+1.7", 1328, 180, -6], ["barres", -200, "+1.7", 1457, 300, -4], ["supermarche", -112, "+1.7", 1404, 118, 0], ["promenade", -480, "+1.7", 1660, 290, 2],
-        ["plage", -520, "+1.7", 1690, 300, -2], ["jetee", -444, "+2", 1745, 180, 2], ["faubourg_ouest", -575, "+1.7", 1500, 150, 0], ["falaises", -200, "+1.7", 1604, 250, 0], ["arbre_tombe", -352, "+1.7", 1546, 270, -12], ["pont_des_tours", -150, "+1.7", 1446, 178, -38], ["toit_de_la_tour", -166, 104, 1424, 270, 6], ["theatre", -470, "+1.7", 1549, 0, -6]]
+        ["plage", -520, "+1.7", 1690, 300, -2], ["jetee", -444, "+2", 1745, 180, 2], ["faubourg_ouest", -575, "+1.7", 1500, 150, 0], ["falaises", -200, "+1.7", 1604, 250, 0], ["arbre_tombe", -352, "+1.7", 1546, 270, -12], ["echafaudage", -374, "+1.7", 1357, 180, -14], ["pont_des_tours", -150, "+1.7", 1446, 178, -38], ["toit_de_la_tour", -166, 104, 1424, 270, 6], ["theatre", -470, "+1.7", 1549, 0, -6]]
 
 MAISONS = ["pavillon_sous_sol", "villa_tour", "maison_village_lucarnes", "maison_brique_equerre", "maison_plain_pied", "maison_de_maitre", "maison_colombages"]
 BOURG = ["mitoyenne_boutique", "mitoyenne_brique", "mitoyenne_oriel", "mitoyenne_porche", "mitoyenne_redents"]

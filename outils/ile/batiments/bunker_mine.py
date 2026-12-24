@@ -252,7 +252,7 @@ def piliers(v, al, S):
         for x in range(x0 - 3, x1 + 4):
             d = max(x0 - x, x - x1, z0 - z, z - z1, 0)
             px, pz = (x - 62) % 11, (z - 66) % 9                                # piliers de 4 x 4 environ ; les voies passent entre
-            pil = min(px, 11 - px) if True else 0
+            pil = min(px, 11 - px)
             piz = min(pz, 9 - pz)
             for k in range(1, 6):
                 q = n[k, z - z0 + 3, x - x0 + 3]
@@ -393,7 +393,6 @@ def f_recette(v, al, g):
     s.adosse("e", 8, "armoire_electrique_ouverte")
     s.adosse("n", 14, "d:siege_gare")
     s.adosse("n", 15, "d:siege_gare")
-    s.adosse("n", 17, "casier_militaire") if False else None
     s.a(15, 11, "d:tas_charbon[taille=grand]")
     s.a(16, 12, "d:tas_charbon[taille=petit]")
     s.a(4, 11, "touret_cable", "south")
@@ -442,7 +441,7 @@ def f_atelier(v, al, g):
     s = v._salles_fond["atelier"]                                        # 16 x 11 ; ouest z 4..6, est z 4..6
     g.voie([(s.x0, s.z0 + 5), (s.x1, s.z0 + 5)], N1 + 1)
     g.sur_rail(s.x0 + 7, N1 + 1, s.z0 + 5, "berline_vide", "east")
-    s.a(9, 2, "berline_renversee", "south") if False else v.pose(s.x0 + 9, N1 + 1, s.z0 + 2, "d:berline_renversee[facing=south]")
+    v.pose(s.x0 + 9, N1 + 1, s.z0 + 2, "d:berline_renversee[facing=south]")
     s.adosse("n", 1, "etabli_outils")
     s.adosse("n", 3, "t3_etagere_mine")
     s.adosse("n", 6, "etagere_atelier")
@@ -472,9 +471,7 @@ def f_explosifs(v, al, g):
     s.adosse("n", 3, "munitions4_caisses_militaires_renversees")
     s.adosse("n", 5, "etagere_atelier")
     s.adosse("s", 2, "etagere_mine")
-    s.adosse("s", 5, "t5_caisse_pieces_blinde") if False else None
     s.a(4, 5, "cartons_eventres", "south")
-    s.plafond(3, 4, "c:lampe_grillagee[facing=south,lit=true]") if False else None
     s.tubes([(3, 4)], "A")
 
 
@@ -630,7 +627,6 @@ def f_bas(v, al, g):
     s.adosse("s", 2, "d:siege_gare")
     s.adosse("s", 13, "t2_casiers_ecole_ouverts")
     s.a(14, 2, "d:tas_charbon[taille=moyen]")
-    s.a(1, 9, "berline_renversee", "south") if False else None
     lampes(v, [(49, 30), (63, 30), (50, 39), (62, 39)], N2 + 5)
     # échelle du puits d'aérage : de -10 à la surface
     for y in range(N1 + 1, 1):
@@ -698,7 +694,7 @@ def c_portail(v, al, o):
             v.boite(x, y - 1, z, x, y + 5, z, BETON)
         v.boite(21, y + 6, z, 27, y + 6, z, BETON)
         if y + 6 > 0:
-            v.boite(21, y + 5, z, 27, y + 5, z, BETON) if False else None
+            pass
         if k % 3 == 1:
             for x in (22, 26):
                 for q in range(1, 5):
@@ -760,11 +756,10 @@ def c_recette(v, al, o):
     objet(v, 48, 6, 26, "t3_etagere_mine", "south")
     objet(v, 46, 6, 28, "bureau_metal", "east")
     objet(v, 47, 6, 28, "chaise_bureau_renversee", "south")
-    objet(v, 46, 6, 34, "t2_casier_mineur_suspendu" if False else "casiers_ecole", "east")
+    objet(v, 46, 6, 34, "casiers_ecole", "east")
     # voies au sol
     f = v._fond
     f.voie([(51, 38), (41, 38), (41, 66)], 1)
-    f.voie([(49, 41), (49, 45)], 1) if False else None
     for x, n in ((47, "berline_charbon"), (48, "berline_charbon"), (49, "berline_vide")):
         f.sur_rail(x, 1, 38, n, "east")
     objet(v, 62, 1, 40, "d:tas_charbon[taille=grand]")
@@ -943,8 +938,7 @@ def c_mineurs(v, al, o):
     T.met("O", *[(0, z) for z in (2, 3, 7, 8, 12, 13)], *[(x, 0) for x in (3, 4, 9, 10)]).met("D", (4, 17), (5, 17)).met("O", (8, 17), (9, 17))
     T.mur(1, 10, 11, 10).mur(1, 4, 11, 4).mur(7, 5, 7, 9).mur(7, 1, 7, 3)
     T.met("*", (2, 10), (3, 10), (4, 10)).met("d", (6, 10), (9, 10), (3, 4)).met("&", (11, 4))
-    T.colle(1, 1, "AAZ1.1\n...1.1").colle(8, 1, "tl.\nt..").colle(8, 5, "bbkk\nc..E\n...E\n...." if False else "bbk\nc.K\n...\n.x.")
-    T.colle(1, 13, "n\nn").colle(7, 11, "y") if False else None
+    T.colle(1, 1, "AAZ1.1\n...1.1").colle(8, 1, "tl.\nt..").colle(8, 5, "bbk\nc.K\n...\n.x.")
     a = I.Bat(v, PAL, 69, 49)
     Na = a.etage(T.texte(), 0, 4, dict(I.LEGENDE, A="etagere_medicale", Z="l:soins2_armoire_pharmacie", **{"1": "lit_hopital>s"}), plafond="light_gray_concrete", soub=2)
     T = I.Toile(13, 18).cadre()
@@ -952,7 +946,7 @@ def c_mineurs(v, al, o):
     T.mur(1, 10, 11, 10).mur(8, 11, 8, 16).met("d", (9, 10), (8, 11))
     for z in range(12, 17):
         T.met("s", (10, z), (11, z))
-    T.colle(1, 11, "kkE...\n......\n.bb...\n.c....\n......\nRR...p" if False else "kK....\n......\n.bb...\n.c....\n......\n.....p")
+    T.colle(1, 11, "kK....\n......\n.bb...\n.c....\n......\n.....p")
     a.etage(T.texte(), 5, 4, dict(I.LEGENDE), sol="d:parquet_sombre", plafond="light_gray_concrete", bande="smooth_stone")
     a.terrasse(Na, 11, "gravel", 1, "smooth_stone_slab", mur=BRIQUE)
     v.boite(68, 10, 48, 82, 10, 48, BRIQUE)
@@ -1024,7 +1018,7 @@ def c_mineurs(v, al, o):
         s.adosse("s", x, "lavabo_colonne" if x != 7 else "soins1_lavabo_colonne")
         s.adosse("s", x, "miroir_mural", haut=2)
     s.a(0, 2, "d:siege_gare", "east")
-    s.a(13, 2, "panier_linge" if False else "chariot_linge", "west")
+    s.a(13, 2, "chariot_linge", "west")
     for x, e in ((2, "A"), (7, "E"), (12, "A")):
         if v.libre(s.x0 + x, 9, s.z0 + 2):
             objet(v, s.x0 + x, 9, s.z0 + 2, "neon_plafonnier" if e == "A" else "neon_plafonnier_eteint", "south")
@@ -1101,7 +1095,7 @@ def c_triage(v, al, o):
             v.boite(x, 0, z, x, 4, z, ACIER)
     # voie de chargement sous les trémies
     f = v._fond
-    f.voie([(24, 56), (24, 63), (30, 63), (30, 66), (43, 66), (43, 72)] if False else [(24, 56), (24, 66), (44, 66)], 1)
+    f.voie([(24, 56), (24, 66), (44, 66)], 1)
     for x, n in ((36, "berline_charbon"), (37, "berline_vide"), (42, "berline_charbon")):
         f.sur_rail(x, 1, 66, n, "east")
     v.pose(45, 1, 66, "d:butoir[facing=west]") if v.libre(45, 1, 66) else None
@@ -1132,11 +1126,9 @@ def c_atelier(v, al, o):
     s.adosse("s", 3, "t2_etabli_outils")
     s.adosse("s", 12, "etagere_garage_penchee")
     s.adosse("s", 15, "t2_servante")
-    s.adosse("s", 17, "t1_etagere_garage") if False else None
     s.a(14, 2, "etagere_atelier_tombee", "south")
     s.adosse("o", 6, "d:treuil_cable")
     s.a(16, 8, "touret_cable", "south")
-    s.adosse("o", 8, "c:baril_feu[lit=false]") if False else None
     # la forge : foyer de brique et hotte
     v.boite(s.x0, 1, s.z0 + 6, s.x0 + 1, 1, s.z0 + 7, "c:briques_sales")
     for x, z, e in ((4, 3, "A"), (12, 3, "E"), (6, 9, "E"), (14, 9, "A")):
@@ -1196,7 +1188,7 @@ def c_cour(v, al, o):
         v.pose(x, 4, 97, "smooth_stone_slab[type=bottom]")
     # guérite
     T = I.Toile(7, 6).cadre().met("o", (0, 2), (0, 3), (2, 5), (3, 5), (4, 5), (6, 2)).met("D", (3, 0))
-    T.colle(1, 1, "k...z\n.....\n.....\nbb.cK" if False else "k....\n....K\n.c...\n.bb..")
+    T.colle(1, 1, "k....\n....K\n.c...\n.bb..")
     b = I.Bat(v, PAL, 63, 88)
     N = b.etage(T.texte(), 0, 3, I.LEGENDE, plafond="light_gray_concrete", soub=1)
     b.terrasse(N, 4, "gravel", 0, "smooth_stone_slab", mur=BRIQUE)

@@ -88,9 +88,9 @@ def dessiner():
     # rangées de maisons étroites sur la Grande Rue (mitoyennes : pas de 9)
     #   (echoppe 0 ou 1 : boutique sous une toile ; ouvert : côtés où la terrasse communique avec la voisine)
     for k, (z, b, c) in enumerate(((254, 0, "e"), (254, 3, "we"), (254, 1, "we"), (253, 3, "we"), (251, 3, "we"), (249, 0, "w"))):
-        v.poser("desert_maison_medina", 1200 + 9 * k, z, 0, k, style="rien", verifier=False, y=72 if k < 3 else 71, chevauche=True, o_echoppe=b, o_ouvert=c, **({"degats": 1} if k == 4 else {}))
+        v.poser("desert_maison_medina", 1200 + 9 * k, z, 0, k, style="rien", verifier=False, y=71, chevauche=True, o_echoppe=b, o_ouvert=c, **({"degats": 1} if k == 4 else {}))
     for k, (z, b, c) in enumerate(((288, 3, "w"), (288, 3, "we"), (287, 3, "we"), (286, 1, "we"), (285, 3, "we"), (284, 1, "e"))):
-        v.poser("desert_maison_medina", 1206 + 9 * k, z, 2, k + 6, style="rien", verifier=False, y=71 if k < 4 else 70, chevauche=True, o_echoppe=b, o_ouvert=c, **({"degats": 2} if k == 1 else {}))
+        v.poser("desert_maison_medina", 1206 + 9 * k, z, 2, k + 6, style="rien", verifier=False, y=71, chevauche=True, o_echoppe=b, o_ouvert=c, **({"degats": 2} if k == 1 else {}))
     # passage habité entre les deux rangées, toiles en travers, marchandises devant les façades, voitures laissées là
     R = dict(style="rien", verifier=False, route=1)
     v.poser("desert_sabat", 1226, 268, 1, 0, y=71, chevauche=True, **R)
@@ -98,7 +98,7 @@ def dessiner():
         v.poser("desert_marchandises", x, z, q, g, o_genre=g, **dict(R, **({"o_auvent": a} if a else {})))
     v.poser("desert_epave_rue", 1244, 271, 1, 0, o_genre=0, **R)
     v.poser("desert_epave_rue", 1201, 274, 0, 1, o_genre=1, **R)
-    for x, z, y, d in ((1207, 271, 71, 1), (1216, 271, 71, 0), (1242, 268, 70, 1)):
+    for x, z, y, d in ((1207, 271, 71, 1), (1216, 271, 71, 0), (1242, 268, 71, 1)):
         v.poser("desert_toile_rue", x, z, 1, d, y=y, o_dechire=d, chevauche=True, **R)
     v.poser("desert_maison_potier", 1267, 184, 1, 0, style="rien", verifier=False, y=70)
     v.poser("desert_cafe", 1311, 225, 0, 0, style="rien", verifier=False, y=70)

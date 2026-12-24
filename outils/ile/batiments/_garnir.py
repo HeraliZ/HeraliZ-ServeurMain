@@ -263,7 +263,20 @@ def _interdits(v):
 
 
 def garnir(v, nom="", genre="", niveau=2, trace=None):
-    """Voir l'en-tête. trace : liste où noter chaque scène posée (contrôles et planches)."""
+    """Voir l'en-tête. trace : liste où noter chaque scène posée (contrôles et planches). Une erreur ne coûte jamais un bâtiment : il est rendu tel qu'il était."""
+    e = _etat(v)
+    try:
+        n = _garnir(v, nom, genre, niveau, trace)
+    except Exception as x:  # noqa: BLE001
+        _remettre(v, e)
+        print("[garnir] %s laissé tel quel : %s: %s" % (nom, type(x).__name__, x))
+        if trace is not None:
+            raise
+        return 0
+    return n
+
+
+def _garnir(v, nom, genre, niveau, trace):
     if v.notes.get("garnir") is False:
         return 0
     trace = [] if trace is None else trace

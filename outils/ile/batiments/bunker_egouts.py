@@ -268,7 +268,7 @@ class Reseau:
         v.porte(X + 12, FOND + 1, Z + 7, "d:porte_atelier", "west", ouverte=True)
         S.adosse("n", 0, "lit_simple")
         S.adosse("n", 2, "lit_simple")
-        S.adosse("n", 4, "t2_etagere_conserves" if False else "nourriture2_etagere_conserves")
+        S.adosse("n", 4, "nourriture2_etagere_conserves")
         S.adosse("e", 4, "t3_etabli_outils")
         S.adosse("e", 7, "t2_coffre_bois")
         S.adosse("s", 0, "t4_sac_a_dos")

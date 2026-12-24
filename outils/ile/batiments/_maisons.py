@@ -1077,7 +1077,9 @@ def enneiger(v, alea, dose=2):
         if large[k] and nat[k] == 3 and haut[k] >= 2 and _racine(inf[k][1]) in fam:
             pente[k] = True
     colle = v.nom.replace("neige_", "").startswith(("mitoyenne", "bourg_", "ville_immeuble"))
-    Hb = np.pad(haut, 1, mode="edge") if colle else np.pad(haut, 1, constant_values=-9)
+    Hb = np.pad(haut, 1, constant_values=-9)
+    if colle:                                                            # mur mitoyen : le toit continue chez le voisin (est et ouest seulement)
+        Hb[1:-1, 0], Hb[1:-1, -1] = haut[:, 0], haut[:, -1]
     bas = np.minimum(np.minimum(Hb[:-2, 1:-1], Hb[2:, 1:-1]), np.minimum(Hb[1:-1, :-2], Hb[1:-1, 2:]))
     rive = haut - bas >= 3
     med = np.median(haut[haut >= 0]) if (haut >= 0).any() else 0
@@ -1109,8 +1111,8 @@ def enneiger(v, alea, dose=2):
         y, (b_, c, pr) = int(haut[z, x]), inf[z, x]
         dx, dz = VEC[pr["facing"]][0], VEC[pr["facing"]][-1]
         zz, xx, t = z + dz, x + dx, y + 1
-        if 0 <= zz < P and 0 <= xx < L and pente[zz, xx] and 1 <= haut[zz, xx] - y <= 3:
-            t = int(haut[zz, xx])
+        if 0 <= zz < P and 0 <= xx < L and pente[zz, xx] and haut[zz, xx] - y == 2 and (nat[zz, xx] != 1 or inf[zz, xx][2].get("facing") == pr["facing"]):
+            t = y + 2                                                    # toit raide, deux blocs de haut par bloc d'avancée
         if t >= v.h or any(not v.libre(x, q, z) for q in range(y + 1, t + 1)) or any(vitre(x, q, z) for q in range(y + 1, t + 1)):
             continue
         for q in range(y + 1, t):

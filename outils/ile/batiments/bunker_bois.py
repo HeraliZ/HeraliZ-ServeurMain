@@ -374,8 +374,7 @@ def dehors(v, alea):
     for x0, x1 in ((42, 44), (55, 57)):
         v.boite(x0, 1, 139, x1, 5, 139, "c:blindage")
     for x in (44, 55):
-        v.boite(x, 1, 140, x, 5, 140, BRUT) if False else None
-    v.pose(47, 6, 140, "u:lampadaire_tete_allumee[facing=south]") if False else None
+        pass
     for x in (45, 54):
         v.pose(x, 5, 140, "d:lampe_rouge_fixe[allume=true,facing=south]")
         v.pose(x, 3, 140, "d:panneau_danger[facing=south]")
@@ -484,7 +483,6 @@ def m_hall(v, S):
     s.adosse("s", -1, "classeur_metal")
     s.adosse("s", -4, "classeur_metal")
     s.adosse("s", 13, "tableau_liege", haut=2)
-    s.adosse("s", -2, "tableau_blanc", haut=2) if False else None
     for x in (2, 3, 4, 5):
         s.adosse("n", x, "d:carte_murale_tactique", haut=2)
         s.adosse("n", x, "d:carte_murale_tactique", haut=3)
@@ -553,7 +551,7 @@ def m_sas(v, S):
     s.tubes([(4, 7), (9, 7), (4, 2), (9, 2), (2, 1), (11, 1), (4, 5)], "AUAAEAA")
     # l'écluse vue du dedans : montants rayés
     for x in (3, 10):
-        v.boite(s.x0 + x, A + 1, s.z1, s.x0 + x, A + 5, s.z1, BRUT) if False else None
+        pass
 
 
 def m_vestibule(v, S):
@@ -688,7 +686,6 @@ def m_soins(v, S):
     s.a(7, 4, "chariot_soins_renverse", "south")
     for z in (9, 10, 11):                                                        # bureau de l'infirmier
         s.a(9, z, "comptoir_accueil", "west")
-    s.a(11, 10, "bureau_metal", "west") if False else None
     s.a(10, 10, "chaise_bureau", "west")
     s.adosse("s", 11, "classeur_ouvert")
     s.adosse("s", 12, "classeur_metal")
@@ -745,7 +742,6 @@ def m_chambree(v, S):
     s.a(3, 5, "chaise_bois_renversee", "west")
     s.adosse("e", 5, "tableau_liege", haut=2)
     s.adosse("s", 1, "d:radiateur_mural")
-    s.adosse("s", 3, "meuble_tele") if False else None
     s.a(3, 8, "papiers_au_sol", "south")
     grille(s, 2, 3, "AE EA AE")
 
@@ -775,7 +771,6 @@ def m_briefing(v, S):
     s.a(11, 13, "papiers_au_sol", "west")
     s.adosse("s", 2, "classeur_metal")
     s.adosse("s", 3, "classeur_metal")
-    s.a(5, 16, "classeur_tombe", "south") if False else None
     s.adosse("s", 19, "cartons_archives")
     s.adosse("s", 21, "photocopieur")
     s.adosse("o", 14, "plante_morte")
@@ -822,7 +817,7 @@ def m_labo(v, S):
         s.a(3, z, n, f)
         s.a(5, z, "paillasse_labo" if z != 7 else "paillasse_labo_cassee", f)
     for x in range(3, 7):                                                        # étagère haute au-dessus de la paillasse
-        s.plafond(x, 3 if x % 2 else 4, "chemin_cables", "south") if False else None
+        pass
     s.a(4, 2, "tabouret_bar", "south")
     s.a(6, 5, "tabouret_bar", "north")
     s.a(3, 8, "chaise_bureau_renversee", "east")
@@ -962,7 +957,6 @@ def m_quais(v, S):
     s.adosse("s", 10, "t4_etagere_atelier")
     s.adosse("n", 0, "etagere_archives_vide")
     s.adosse("n", 3, "moteur_diesel")
-    s.adosse("o", 1, "d:fut_renverse") if False else None
     s.a(3, 7, "d:table_metal", "south")
     s.a(4, 7, "d:table_metal", "south")
     s.tubes([(3, 3), (3, 8), (9, 8)], "AEA")
@@ -988,7 +982,6 @@ def m_serveurs(v, S):
     s.a(6, 17, "t5_baie_serveurs_tombee", "west")
     s.a(6, 19, "baie_serveurs_tombee", "west")
     s.a(9, 18, "t6_baie_serveurs_tombee", "south")
-    s.a(8, 17, "baie_serveurs_tombee", "north") if False else None
     s.a(8, 20, "d:gravats[taille=moyen]")
     s.a(10, 17, "d:gravats[taille=petit]")
     # contre les murs : le butin et le matériel de maintenance
@@ -1051,7 +1044,6 @@ def m_serveurs(v, S):
     s.a(4, 3, "table_tactique", "south")
     s.a(7, 3, "papiers_au_sol", "south")
     s.adosse("o", 5, "poubelle_bureau")
-    s.adosse("s", 8 + 4, "tableau_blanc", haut=2) if False else None
     grille(s, 4, 2, "AEDA EAEA")
 
 
@@ -1073,7 +1065,6 @@ def m_archives(v, S):
         s.adosse("o", z, D[c])
     for z, c in ((0, "P"), (2, "V"), (4, "P"), (9, "P"), (11, "P")):
         s.adosse("e", z, D[c])
-    s.a(5, 7, T, "west") if False else None
     for x, z, n, f in ((6, 3, "papiers_au_sol", "south"), (5, 6, "cartons_eventres", "east"), (7, 9, "papiers_au_sol", "east"), (6, 11, "papiers_au_sol", "west"), (10, 6, "papiers_au_sol", "south"),
                        (2, 5, "papiers_au_sol", "east"), (7, 5, "t4_cartons_archives", "south"), (1, 12, "cartons_archives", "south"), (11, 8, "cartons_eventres", "north")):
         s.a(x, z, n, f)
@@ -1093,7 +1084,6 @@ def m_archives(v, S):
         s.adosse("o", z, D[c])
     for z, c in ((0, "P"), (2, "V"), (4, "P"), (11, "P"), (13, "V")):
         s.adosse("e", z, D[c])
-    s.a(5, 14, T, "north") if False else None
     s.a(10, 7, "t5_" + T, "south")
     s.a(8, 14, "cartons_eventres", "west")
     for x, z, n, f in ((6, 9, "papiers_au_sol", "south"), (7, 11, "t4_cartons_eventres", "south"), (5, 12, "papiers_au_sol", "west"), (6, 14, "papiers_au_sol", "east"), (10, 10, "papiers_au_sol", "south"),
@@ -1114,7 +1104,6 @@ def m_archives(v, S):
     s.adosse("e", 5, V)
     s.adosse("e", 8, "t6_mallette_ouverte")
     s.adosse("o", 8, "classeur_metal")
-    s.adosse("o", 9, "classeur_tombe") if False else None
     s.a(3, 8, "papiers_au_sol", "south")
     s.a(2, 6, "papiers_au_sol", "east")
     grille(s, 2, 3, "AE EA AE")
@@ -1130,7 +1119,6 @@ def m_effondrement(v, S):
     s.adosse("n", 11, "t5_caisse_pieces_blinde")
     s.adosse("s", 9, "etagere_atelier")
     s.adosse("e", 1, "touret_cable")
-    s.adosse("s", 12, "caisse_outils") if False else None
     s.tubes([(11, 6), (1, 4)], "AE")
 
 
@@ -1175,14 +1163,12 @@ def m_bureaux(v, S):
     s = S["bur2"]
     s.bureau(1, 2, "north")
     s.bureau(6, 2, "north")
-    s.a(3, 1, "photocopieur", "south") if False else None
     s.adosse("n", 0, "classeur_metal")
     s.adosse("n", 4, "tableau_blanc", haut=2)
     s.adosse("n", 10, "classeur_metal")
     s.adosse("e", 2, "photocopieur")
     s.adosse("e", 3, "cartons_archives")
     s.adosse("o", 1, "horloge_murale", haut=2)
-    s.adosse("o", 3, "etagere_archives") if False else None
     s.adosse("s", 9, "poubelle_bureau")
     s.a(4, 1, "papiers_au_sol", "east")
     grille(s, 3, 1, "EAD")
@@ -1498,7 +1484,6 @@ def m_cuisine(v, S):
     s.adosse("s", 7, "cuisine_meuble_bas")
     s.adosse("s", 8, "cuisine_meuble_bas")
     s.a(3, 7, "chaise_bois_renversee", "south")
-    s.a(10, 7, "refrigerateur_tombe", "west") if False else None
     s.tubes([(3, 2), (3, 7), (10, 3), (10, 7), (6, 7)], "AEEAU")
 
 
@@ -1624,7 +1609,6 @@ def m_chambre(v, S):
     s.adosse("s", 8, "armoire_renversee")
     s.adosse("s", 12, "t4_cantine_officier")
     s.adosse("s", 5, "cadre_mural", haut=2)
-    s.adosse("s", 11, "armoire_chambre") if False else None
     s.adosse("e", 4, "d:lavabo_sale")
     s.adosse("e", 4, "miroir_mural", haut=2)
     s.a(3, 3, "tapis_salon", "south")

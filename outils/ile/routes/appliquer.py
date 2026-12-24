@@ -15,6 +15,7 @@ from voirie import *
 import matieres_routes as MR
 import ponts as PO
 import ouvrages as OU
+import rail_ponts as RP
 import mobilier as MO
 from rail import Voie,Gare,RAIL
 DEMI=2048
@@ -125,7 +126,7 @@ def poser(T,v,general=None):
     if v.rail is not None:
         p=v.plate; ecrire(p&~pris,v.sol[p&~pris]); mat[p&~pris]=MR.PLATE_RAIL; occ[p]=4
         a=np.abs(v.rlat); x=(v.rail.G[v.ri]=='x')&(a<=2.55)&p; e=np.floor(v.rhy[x]-.30); ecrire(x,e); mat[x]=MR.PLATE_RAIL
-        PO.tunnels(V,v); PO.ponts_rail(V,v)
+        PO.tunnels(V,v)
     # sous les ponts : le terrain ne dépasse jamais du tablier
     for r in v.routes:
         for u in r.ouvrages:
@@ -135,7 +136,7 @@ def poser(T,v,general=None):
             else:                                                         # traversée restée en biais (petit chemin sans place) : passerelle qui suit le tracé
                 t=PO.pont(V,v,r,u['p0'],u['p1'],'bois' if r.genre in('chemin','sentier','neige') else 'beton')
                 if len(t.k): o=h[t.k,t.i]>=t.yb-2; a,b=t.k[o],t.i[o]; h[a,b]=t.yb[o]-3; n[a,b]=0; w=eau[a,b]; w[w<=h[a,b]]=-99; eau[a,b]=w; occ[t.k,t.i]=5
-    if v.rail is not None: voie_pleine(V,v,T)
+    if v.rail is not None: RP.viaducs(V,v,T); voie_pleine(V,v,T)
     MO.poser(V,v,T,general)
     MO.objets(V,T)
     return V

@@ -41,10 +41,17 @@ def arctique_dome(v, alea, o):
                 for yy in (f - 1, f - 2):
                     if v.lire(x, yy, z) == 1:
                         v.pose(x, yy, z, PG)
-    # ------------------------------------------------------------------ antenne : socle, tourelle, parabole lisse de 11 de large inclinée vers l'est
-    v.boite(c - 1, f + 1, c - 1, c + 1, f + 1, c + 1, PG); v.boite(c, f + 2, c, c, f + 4, c, "d:carlingue_grise")
-    arete(v, rect(c - 1, c - 1, c + 1, c + 1), f + 2, "d:panneau_polaire_gris_escalier", "bottom", PG)
-    parabole(v, (c + 0.5, f + 5.6, c + 0.5), 0, 34, 4.8, 1.5)
+    # ------------------------------------------------------------------ antenne plane : tourelle, panneau rayonnant de 9 sur 5 tourné vers l'est, contre-fiches en pente, source au bout de son bras
+    from diagonales import poutre
+    v.boite(c - 1, f + 1, c - 1, c + 1, f + 1, c + 1, PG); arete(v, rect(c - 1, c - 1, c + 1, c + 1), f + 2, "d:panneau_polaire_gris_escalier", "bottom", PG)
+    v.boite(c, f + 2, c, c, f + 5, c, "d:carlingue_grise")
+    for z in range(c - 4, c + 5):
+        for yy in range(f + 2, f + 7):
+            cadre = abs(z - c) == 4 or yy in (f + 2, f + 6)
+            v.pose(c + 1, yy, z, "d:carlingue_grise" if cadre else "quartz_pillar")
+    for z in (c - 4, c + 4):                                             # contre-fiches : de la tourelle vers le dos du panneau
+        poutre(v, c, f + 3, c + (1 if z > c else -1), "south" if z > c else "north", "1x1", 3, "acier")
+    v.boite(c + 2, f + 2, c, c + 4, f + 2, c, "d:treillis_acier"); v.pose(c + 5, f + 2, c, "d:carlingue_grise"); v.pose(c + 5, f + 3, c, PR); v.pose(c + 5, f + 4, c, "d:panneau_polaire_gris_dalle[type=bottom]")
     hors_circulation(v, c - 6, f + 4, c - 6, c + 6, f + 11, c + 6)
     # ------------------------------------------------------------------ local technique : baies, console, escalier vers la coupole
     etage(v, c - 7, y, c - 7, [

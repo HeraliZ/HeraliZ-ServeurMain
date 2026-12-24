@@ -762,6 +762,8 @@ def breches(v, o):
     se partage entre les vieux conteneurs et les meubles à fouiller."""
     for s in SIGNATURES.get(v.nom, ()):
         signature(v, *s)
+    for q in o.get("raser", ()):                                     # pièces traversées par un arbre tombé : meubles et butin retirés en entier
+        raser(v, *q)
     for x, y, z, f, l, h in o.get("breches", ()):
         mur_ouvert(v, x, y, z, f, l, h, gravats=False)
         debris(v, x + VEC[OPP[f]][0] * 2, y, z + VEC[OPP[f]][1] * 2, 0.8)
@@ -784,8 +786,14 @@ def flottants(v):
         arbres = [int(i) for i in np.unique(v.a) if i > 1 and ":arbre_" in B.NOMS[int(i)]]     # un arbre modelé a des cases de feuillage qui ne se touchent pas : on n'y touche pas
         s = m & ~tient[lab] & ~np.isin(v.a, arbres)
         v.a[s] = 0
-        return int(s.sum())
-    return 0
+    # herbes et tapis de mousse restés en l'air
+    for i in np.unique(v.a):
+        i = int(i)
+        c = B.base(i).split(":")[1] if i > 1 else ""
+        if c.endswith("_carpet") or i > 1 and genre(i) == "plante" and c not in ("vine", "mousse_pendante", "lily_pad", "hanging_roots", "cobweb", "glow_lichen"):
+            for y, z, x in np.argwhere(v.a[1:] == i):
+                if v.a[y, z, x] < 2:
+                    v.a[y + 1, z, x] = v.a[y, z, x]
 
 
 # ------------------------------------------------------------------------------------------------ gros œuvre

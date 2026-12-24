@@ -80,7 +80,8 @@ def vers_local(cle, face):
 # ------------------------------------------------------------------------------------------------ le réseau d'en haut : d'un point du monde à l'autre (x, y où l'on marche, z)
 T_LIENS = {"vertigny_passerelle_1": (12, 18, 34), "vertigny_passerelle_2": (12, 18, 36), "vertigny_passerelle_3": (52, 18, 12), "vertigny_passerelle_4": (40, 18, 12), "vertigny_passerelle_5": (12, 20, 30),
            "vertigny_passerelle_6": (12, 16, 28), "vertigny_passerelle_7": (12, 16, 28), "vertigny_passerelle_8": (12, 16, 28), "vertigny_pont_racines": (20, 24, 44), "vertigny_grue_couchee": (96, 40, 22),
-           "vertigny_figuier": (56, 76, 60), "vertigny_tronc_riviere": (92, 44, 40), "vertigny_tronc_toit": (66, 36, 36), "vertigny_tronc_ile": (34, 30, 66)}
+           "vertigny_figuier": (56, 76, 60), "vertigny_tronc_riviere": (92, 44, 40), "vertigny_tronc_toit": (66, 36, 36), "vertigny_tronc_ile": (34, 30, 66),
+           "vertigny_tronc_tilleuls": (74, 36, 36)}
 OUVRE = {}                                                             # clé d'immeuble -> ouvertures (repère de l'immeuble)
 
 
@@ -107,6 +108,8 @@ LIENS = [
     # rive est
     lien("vertigny_passerelle_6", (500, 81, 200), (500, 82, 206), fleche=0.3), lien("vertigny_passerelle_4", (536, 80, 172), (536, 81, 187), fleche=0.8) if False else None,
     lien("vertigny_tronc_ile", (508, 73, 317), (511, 80, 268), bas=10, d=4),
+    # en travers de la rue des Tilleuls : il a cassé le coin de l'immeuble de brique
+    lien("vertigny_tronc_tilleuls", (358, 78, 299), (407, 85, 309), bas=12, d=4),
 ]
 LIENS = [q for q in LIENS if q]
 X, Z = 398, 256                                                        # figuier de rue : une branche dans l'art déco, l'autre à la banque
@@ -115,12 +118,22 @@ LIENS.append(["vertigny_figuier", 0, X, Z, 0, {"y": 67, "chevauche": 1, "pied": 
 ouvrir("residence", 427, 81, 183, "south"); ouvrir("coupee", 500, 82, 206, "north"); ouvrir("coupee", 493, 98, 222, "west", 5, 5)
 ouvrir("art_deco", 428, 100, 246, "north"); ouvrir("art_deco", 423, 100, 277, "south", 5, 5); ouvrir("banque", 424, 98, 302, "north", 5, 5); ouvrir("banque", 432, 85, 312, "east", 6, 6)
 ouvrir("banque", 412, 111, 331, "south", 3, 3); ouvrir("miroir", 412, 109, 346, "north"); ouvrir("miroir", 407, 97, 356, "west"); ouvrir("parking", 384, 97, 356, "east", 3, 3)
-ouvrir("briques", 370, 92, 325, "south"); ouvrir("parking", 370, 93, 333, "north"); ouvrir("arbre", 511, 80, 270, "south", 5, 5); ouvrir("arbre", 514, 92, 246, "north", 5, 5); ouvrir("coupee", 514, 94, 233, "south", 5, 5)
+ouvrir("briques", 370, 92, 325, "south"); ouvrir("parking", 370, 93, 333, "north"); ouvrir("arbre", 511, 80, 270, "south", 5, 5); ouvrir("coupee", 514, 94, 233, "south", 5, 5)
 ouvrir("administration", 521, 104, 389, "south", 7, 6); ouvrir("administration", 521, 100, 389, "south", 5, 4)
 # du Grand Hôtel à la voie express, et du centre administratif au toit du grand magasin
 T_LIENS["vertigny_passerelle_4"], T_LIENS["vertigny_passerelle_5"] = (12, 20, 32), (34, 20, 12)
 LIENS.append(lien("vertigny_passerelle_4", (536, 80, 172), (536, 81, 187), fleche=0.8)); ouvrir("hotel", 536, 80, 172, "south")
 LIENS.append(lien("vertigny_passerelle_5", (540, 100, 359), (555, 98, 359), fleche=0.8)); ouvrir("administration", 540, 100, 359, "east"); ouvrir("magasin", 555, 98, 359, "west", 3, 3)
+
+RASE = {}                                                              # clé d'immeuble -> boîtes à vider (deux coins du monde) là où un arbre traverse
+
+
+def raser_(cle, a, b):
+    p, q = local(cle, *a), local(cle, *b)
+    RASE.setdefault(cle, []).append([min(p[k], q[k]) for k in range(3)] + [max(p[k], q[k]) for k in range(3)])
+
+
+raser_("briques", (363, 78, 301), (380, 81, 308)); ouvrir("briques", 372, 78, 300, "north", 11, 5); ouvrir("briques", 381, 78, 304, "east", 7, 5); ouvrir("banque", 403, 85, 308, "west", 5, 5); raser_("banque", (404, 85, 305), (410, 88, 311))
 
 # ------------------------------------------------------------------------------------------------ poses
 POSES = []
@@ -128,6 +141,8 @@ for cle, (nom, x, z, q, y) in IMMEUBLES.items():
     o = {"y": y}
     if cle in OUVRE:
         o["breches"] = OUVRE[cle]
+    if cle in RASE:
+        o["raser"] = RASE[cle]
     o["chevauche"] = 1                                                 # seules leurs marges, vides, se touchent
     if cle == "arbre":                                                 # la branche maîtresse sort au nord et entre dans la tour coupée
         o["branche"] = [local("arbre", 514, 90, 255), local("arbre", 514, 93, 231)]
@@ -141,7 +156,8 @@ POSES += [["vertigny_viaduc", 0, 322, 166, 0, {"y": 80, "chevauche": 1}], ["vert
 POSES += [["vertigny_inondee", 0, 492, 284, 0, {"y": 66, "chevauche": 1}], ["vertigny_metro", 0, 486, 314, 0, {"y": 70, "chevauche": 1}]]
 POSES += LIENS
 POSES += [["urbain_fontaine", 1, 512, 328, 0, {"y": 70, "chevauche": 1}], ["vertigny_geant", 1, 485, 324, 0, {"y": 70, "chevauche": 1, "haut": 38, "d": 4}], ["vertigny_geant", 2, 505, 294, 0, {"y": 70, "chevauche": 1, "haut": 34, "d": 4}],
-          ["urbain_refugies", 1, 519, 335, 0, {"y": 70, "chevauche": 1}]]
+          ["urbain_refugies", 1, 519, 335, 0, {"y": 70, "chevauche": 1}],
+          ["petit_barrage", 1, 471, 384, 0, {"y": 70, "chevauche": 1, "route": 1}], ["petit_bus_travers", 1, 436, 325, 1, {"y": 70, "chevauche": 1, "route": 1}]]      # barrage de police au bout du pont, bus en travers du quai
 
 
 # ------------------------------------------------------------------------------------------------ le sol : quais, rue inondée, place, friches, rues reprises par la nature

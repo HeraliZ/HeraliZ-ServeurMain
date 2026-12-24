@@ -68,10 +68,10 @@ POSES = _murs() + [
     ["prison_quai", 0, 1664, -909, 0, {"y": 64, "route": 1}]]
 
 # photos du vrai jeu : nom, x, œil (+ au-dessus du sol, ou y exact), z, lacet, tangage
-VUES = [["porte", 1553, "+2", -984, 214, -4], ["vue_haute", 1640, 112, -990, 135, 24], ["avant_cour", 1573, "+1.8", -1046, 197, -8], ["chemin_de_ronde", 1640, 84.6, -1017, 110, 8],
-        ["cour_helicoptere", 1642, 78.6, -1058, 205, -4], ["rotonde", 1590.5, 78.6, -1102, 180, -8], ["aile_a", 1572, 78.6, -1111.5, 90, -6], ["cellule_du_tunnel", 1531.5, 78.6, -1115, 160, 24],
-        ["aile_b_effondree", 1590, 78.6, -1140, 180, -8], ["refectoire", 1606, 78.6, -1103, 215, 2], ["archives", 1524.4, 78.6, -1057, 30, 14], ["reserve_des_scelles", 1524, 83.6, -1063, 20, 10],
-        ["tunnel_atelier", 1515, 68.6, -1111, 190, 8], ["quai", 1681, 66.6, -885, 0, 6]]
+VUES = [["porte", 1553, "+2", -984, 214, -4], ["avant_cour", 1573, "+1.8", -1032, 190, -4], ["pied_de_l_aile", 1514, "+1.8", -1094, 265, -4], ["chemin_de_ronde", 1640, 84.6, -1017, 110, 8],
+        ["cour_helicoptere", 1636, 78.6, -1056, 205, 0], ["rotonde", 1577.5, 82.6, -1111.5, 270, 8], ["aile_a", 1569.5, 82.6, -1111.5, 90, 8], ["cellule_du_tunnel", 1531.5, 78.6, -1115, 160, 24],
+        ["aile_b_effondree", 1587.5, 86.6, -1159.5, 210, 8], ["refectoire", 1607.5, 83.6, -1121.5, 330, 14], ["archives", 1524.4, 78.6, -1057, 30, 14], ["reserve_des_scelles", 1524, 83.6, -1063, 20, 10],
+        ["chapelle", 1560.5, 78.6, -1160, 180, -2], ["quai", 1681, 66.6, -885, 0, 6]]
 
 
 def amenager(T, poses):
@@ -86,8 +86,8 @@ def amenager(T, poses):
     r = occ[N + 2048 + 12:S + 2048 - 11, O + 2048 + 12:E + 2048 - 11]
     r[(r == 0) | (r == 8)] = 3
 
-    def objet(x, z, nom, face="s", route=False):
-        """Pose un objet ; route : permis sur la chaussée."""
+    def objet(x, z, nom, face="s", route=False, dy=0):
+        """Pose un objet ; route : permis sur la chaussée (1), et contre un bâtiment (2) ; dy : hauteur au-dessus du sol."""
         X, Z = x + 2048, z + 2048
         if nom.startswith("u:"):                                         # grands modèles d'un seul bloc
             if s.libre(x, z) or route:
@@ -97,7 +97,7 @@ def amenager(T, poses):
         g = w.copy()
         if route:
             w[(w == 1) | (w == 2) | ((w == 9) & (route == 2))] = 0
-        ok = s.objet(x, z, nom, face)
+        ok = s.objet(x, z, nom, face, dy)
         if not ok:                                                       # sol inégal d'un bloc : on aplanit sous l'objet
             k = 4 if "vehicules" in nom else 1
             f = np.s_[Z - k:Z + k + 1, X - k:X + k + 1]
@@ -105,7 +105,7 @@ def amenager(T, poses):
             if hh.max() - hh.min() <= 1 and np.isin(occ[f], (0, 3, 8)).all():
                 T["n"][f] = np.where(hh < hh.max(), 0, T["n"][f]) * 0
                 hh[...] = np.median(hh)
-                ok = s.objet(x, z, nom, face)
+                ok = s.objet(x, z, nom, face, dy)
         w[...] = g
         if not ok:
             refus.append((nom, x, z))
@@ -167,13 +167,15 @@ def amenager(T, poses):
                        (1594, -1054, "t1_fut_brule", "s"), (1597, -1056, "table_renversee", "s"), (1592, -1057, "d:barricade", "e"), (1582, -1058, "papiers_au_sol", "s"), (1605, -1046, "t2_sac_sport", "s"),
                        (1550, -1074, "t3_sac_police", "s"), (1566, -1078, "papiers_au_sol", "s"), (1590, -1064, "d:pneu", "s"), (1591, -1064, "d:pneu", "s")):
         objet(x, z, n, f)
-    # au pied de l'aile A : matelas jetés des fenêtres, literie brûlée, pierres tombées de la corniche, cordes de draps
-    for x, z, n, f in ((1526, -1096, "matelas_brule", "s"), (1533, -1096, "d:chariot_linge", "s"), (1541, -1096, "matelas_brule", "e"), (1552, -1096, "chaise_bois_renversee", "s"), (1560, -1096, "matelas_brule", "s"), (1566, -1096, "t1_tas_vetements", "s"),
-                       (1530, -1096, "t1_matelas", "s"), (1547, -1096, "t1_sacs_poubelle", "s")):
-        objet(x, z, n, f)
-    for x, z, t in ((1528, -1097, "grand"), (1537, -1096, "moyen"), (1544, -1097, "grand"), (1545, -1096, "petit"), (1555, -1097, "moyen"), (1563, -1097, "grand"), (1569, -1096, "petit"), (1574, -1090, "moyen"), (1584, -1086, "petit")):
-        if s.libre(x, z):
+    # au pied de l'aile A : matelas jetés des fenêtres, literie brûlée, pierres tombées de la corniche ; des draps noués pendent d'une fenêtre à l'autre
+    for x, z, n, f in ((1526, -1099, "matelas_brule", "s"), (1533, -1098, "d:chariot_linge", "s"), (1541, -1099, "matelas_brule", "e"), (1552, -1098, "chaise_bois_renversee", "s"), (1560, -1099, "matelas_brule", "s"), (1566, -1098, "t1_tas_vetements", "s"),
+                       (1530, -1098, "t1_matelas", "s"), (1547, -1098, "t1_sacs_poubelle", "s"), (1571, -1097, "t3_loot_prison_2", "e")):
+        objet(x, z, n, f, 2)
+    for x, z, t in ((1528, -1100, "grand"), (1537, -1099, "moyen"), (1544, -1100, "grand"), (1545, -1099, "petit"), (1555, -1100, "moyen"), (1563, -1100, "grand"), (1569, -1099, "petit"), (1574, -1090, "moyen"), (1584, -1086, "petit")):
+        if (x, z) not in s.pris:
             bloc(x, s.haut(x, z), z, "d:gravats[taille=%s]" % t); s.pris.add((x, z))
+    for x in (1530, 1546, 1562):
+        objet(x, -1102, "d:corde_linge", "s", 2, 5)
     # massifs : buissons taillés en rond devant l'administration et de part et d'autre de l'allée, haies basses crevées par endroits
     for cx, cz, r in ((1551, -1053, 2), (1577, -1045, 2), (1599, -1070, 3), (1556, -1072, 2), (1586, -1036, 2), (1560, -1080, 2)):
         for x in range(cx - r, cx + r + 1):

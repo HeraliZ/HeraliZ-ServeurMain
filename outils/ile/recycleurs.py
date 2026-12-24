@@ -3,9 +3,7 @@ le staff les posait en jeu ; ici elles sont dans le bâtiment lui-même : vues, 
 La place est cherchée toute seule : contre un mur plein, de l'air au-dessus, devant une aire libre où l'on arrive à pied, jamais près d'une porte ni sur un objet, et sans
 couper un passage (la circulation du bâtiment est recalculée). Un bâtiment qui change garde sa machine, déplacée s'il le faut ; aucune place : la fabrication le dit.
 
-Branchement dans assembler.py (deux lignes) :
-    lire_villes(), avant « return out » :              recycleurs.choisir(out)
-    volume(), après « v = R.construire(...) » :        if (opts or {}).get("recycleur"): recycleurs.poser(v)
+Branché dans assembler.py : choisir() à la fin de lire_villes(), poser() dans volume(), juste après la construction. jeu.py compte les machines (controle.txt).
 Le repère de la carte M se pose tout seul (« carte recycleurs chercher », dans le lot de commandes)."""
 import re
 
@@ -83,7 +81,7 @@ def poser(v):
         v.a[y + v.cave, z + sz, x + sx] = B.ID("heraliz_quetes:recycleur_carte_partie[facing=%s]" % face)
         v.controler(False)
         if int(v.vu.sum()) >= avant - 6:                              # les deux cases prises (et le dessus) : aucun passage coupé
-            v.notes["recycleur"] = {"p": [x, y, z], "face": face}
+            v.notes["recycleur"] = [{"p": [x, y, z], "face": face}]          # en liste : la note tourne avec le bâtiment
             return True
         v.a[...] = garde
     print("[recycleurs] aucune place dans ce bâtiment (%d essayées)" % len(l))

@@ -1,5 +1,6 @@
 """Triangles de la voie ferrée telle que le mod la dessine (ballast, traverses, rails, platelage), pour les images de contrôle. R : objet rail.Voie."""
 import math, numpy as np
+SOUS,LONGRINE,BORD=2.35,1.35,2.60                                         # tablier des ponts : comme VoieRendu
 FILE,RAIL,HAUT,BAS_SOL,PROF_SOL,BAS_PONT,PLAT,TRAV=1.0,.32,2.05,3.9,1.45,2.25,2.5,.65
 def triangles(R,cx,cz,rayon):
     n=R.n; G=R.G; P=np.column_stack([R.P[:,0],R.h,R.P[:,1]]); H=RAIL-.01; P_,U,T,K=[],[],[],[]
@@ -20,6 +21,18 @@ def triangles(R,cx,cz,rayon):
         else:
             L=(-HAUT,-.7,.7,HAUT)
             for k in range(3): quad([pt(a,L[k],0),pt(a,L[k+1],0),pt(b,L[k+1],0),pt(b,L[k],0)],[(k/3,0),((k+1)/3,0),((k+1)/3,1),(k/3,1)],0)
+            if g=='T':                                                # tablier : longrines, caisson, garde-corps fins
+                for s in(-1,1):
+                    o=lambda q: q if s>0 else q[::-1]
+                    quad(o([pt(a,s*BORD,.06),pt(a,s*BORD,-LONGRINE),pt(b,s*BORD,-LONGRINE),pt(b,s*BORD,.06)]),[(0,0),(1.4,0),(1.4,1),(0,1)] if s>0 else [(0,1),(1.4,1),(1.4,0),(0,0)],10)
+                    quad(o([pt(a,s*2.22,.06),pt(a,s*BORD,.06),pt(b,s*BORD,.06),pt(b,s*2.22,.06)]),[(0,0),(.4,0),(.4,1),(0,1)],10)
+                    quad(o([pt(a,s*BORD,-LONGRINE),pt(a,s*1.5,-LONGRINE),pt(b,s*1.5,-LONGRINE),pt(b,s*BORD,-LONGRINE)]),[(0,0),(1,0),(1,1),(0,1)],10)
+                    quad(o([pt(a,s*1.5,-LONGRINE),pt(a,s*1.2,-SOUS),pt(b,s*1.2,-SOUS),pt(b,s*1.5,-LONGRINE)]),[(0,0),(1,0),(1,1),(0,1)],10)
+                    for y in(.55,1.05):
+                        for q in([pt(a,s*2.45,y),pt(a,s*2.45,y-.07),pt(b,s*2.45,y-.07),pt(b,s*2.45,y)],[pt(b,s*2.45,y),pt(b,s*2.45,y-.07),pt(a,s*2.45,y-.07),pt(a,s*2.45,y)]): quad(q,[(0,.5),(0,.6),(1,.6),(1,.5)],2)
+                    if i%2==0:
+                        for e in(-.04,.04): q=[pt(a,s*2.45,1.05,e-.04),pt(a,s*2.45,1.05,e+.0),pt(a,s*2.45,.05,e+.0),pt(a,s*2.45,.05,e-.04)]; quad(q,[(0,.5),(.1,.5),(.1,.8),(0,.8)],2); quad(q[::-1],[(0,.5),(.1,.5),(.1,.8),(0,.8)],2)
+                quad([pt(b,1.2,-SOUS),pt(b,-1.2,-SOUS),pt(a,-1.2,-SOUS),pt(a,1.2,-SOUS)],[(0,0),(1,0),(1,1),(0,1)],10)
             for s in(-1,1): quad([pt(a,s*HAUT,0),pt(a,s*a[2],-a[3]),pt(b,s*b[2],-b[3]),pt(b,s*HAUT,0)],[(0,0),(1,0),(1,1),(0,1)],0,.88)
         for s in(-1,1):
             for x0,x1,h0,h1 in((-.035,.035,RAIL-.05,RAIL),(-.075,.075,.14,.165),(-.012,.012,.16,RAIL-.04)):

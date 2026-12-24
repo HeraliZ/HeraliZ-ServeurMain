@@ -140,5 +140,9 @@
 "heralisz_utils:drapeau_quarantaine": {
 "id": "heralisz_utils:anime",
 "exemple": {}
+},
+"heraliz_quetes:recycleur_carte": {
+"id": "heraliz_quetes:recycleur_carte",
+"exemple": {}
 }
 }

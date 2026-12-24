@@ -317,7 +317,6 @@ def portes(v, S):
     passage(v, 52, 55, 53, 56, HAUT, 3, sol=LARME)
     porte(v, 80, 37, HAUT, "n", "b:door_office")
     porte(v, 28, 39, HAUT, "o", "b:door_office")
-    v.vide(26, HAUT + 1, 39, 28, HAUT + 2, 39) if False else None
     for i, x in enumerate((8, 15, 22)):                                          # confinement : vitre et porte par cellule
         porte(v, x + 1, 37, BAS, "n", ARCT, ouverte=(i == 1))
         porte(v, x + 1, 41, BAS, "s", ARCT, ouverte=(i == 2))
@@ -325,7 +324,6 @@ def portes(v, S):
             v.vide(a, BAS + 2, 37, a, BAS + 3, 37); v.boite(a, BAS + 2, 36, a, BAS + 3, 36, "glass_pane")
             v.vide(a, BAS + 2, 41, a, BAS + 3, 41); v.boite(a, BAS + 2, 42, a, BAS + 3, 42, "glass_pane")
     passage(v, 46, 23, 49, 26, BAS, 3, sol=LARME)
-    v.porte_double(48, BAS + 1, 23, "d:porte_chambre_froide", "south") if False else None
     # la baie de l'observatoire, taillée dans la falaise ouest
     v.boite(0, CIME + 1, 27, 6, CIME + 7, 51, "")
     v.boite(4, CIME, 27, 8, CIME, 51, BP)
@@ -383,12 +381,10 @@ def p_caverne(v, S):
     # nord-est : dépôt
     for x, z in ((25, 2), (26, 2), (28, 2), (29, 2), (28, 3), (32, 3)):
         s.a(x, z, "c:palettes")
-    s.a(25, 2, "caisses_militaires_renversees", "south", haut=2) if False else None
     s.a(28, 2, "c:palettes", haut=2)
     s.a(30, 5, "d:chariot_elevateur", "west")
     s.a(24, 5, "t5_palette_largage", "south")
     s.a(32, 6, "cartons_eventres", "south")
-    s.a(33, 7, "t5_caisses_militaires_renversees", "south") if False else None
     # sud-ouest : tente et douches de campagne
     s.a(2, 21, "tente_igloo", "south")
     s.a(5, 20, "tente_igloo", "south")
@@ -600,7 +596,6 @@ def p_serveurs(v, S):
             if c != ".":
                 s.a(4 + i, z, {"H": H, "M": M, "O": O}[c], face)
     s.a(16, 5, "t6_baie_serveurs_tombee", "north")
-    s.a(17, 6, "baie_serveurs_tombee", "south") if False else None
     s.adosse("o", 1, "t5_baie_serveurs_ouverte")
     s.adosse("o", 4, "armoire_electrique")
     s.adosse("o", 5, "armoire_electrique_ouverte")
@@ -641,7 +636,7 @@ def p_archives(v, S):
     s.adosse("s", 11, "classeur_metal")
     s.adosse("s", 20, "t4_classeur_tombe")
     for x, z, n, f in ((11, 5, "papiers_au_sol", "south"), (6, 8, "papiers_au_sol", "east"), (21, 6, "cartons_eventres", "south"), (22, 12, "papiers_au_sol", "south"), (16, 5, "papiers_au_sol", "west"),
-                       (27, 6, "papiers_au_sol", "south"), (25, 4, "cartons_eventres", "east") if False else (21, 3, "papiers_au_sol", "east"), (12, 11, "cartons_eventres", "north"), (19, 11, "papiers_au_sol", "south"),
+                       (27, 6, "papiers_au_sol", "south"), (21, 3, "papiers_au_sol", "east"), (12, 11, "cartons_eventres", "north"), (19, 11, "papiers_au_sol", "south"),
                        (1, 6, "cartons_archives", "east"), (31, 9, "cartons_archives", "west")):
         s.a(x, z, n, f)
     tubes_roche(v, [(38, 9), (38, 16), (44, 9), (48, 13), (52, 9), (54, 17), (59, 9), (59, 16), (33, 13)], HAUT, 4, "AEEAAEDAA", "east")
@@ -742,7 +737,6 @@ def p_controle(v, S):
     s.adosse("n", 11, "t5_classeur_ouvert")
     s.adosse("n", 14, "cadre_mural", haut=2)
     s.adosse("s", 2, "etagere_archives")
-    s.adosse("s", 5, "bibliotheque_renversee") if False else None
     s.a(5, 6, "bibliotheque_renversee", "south")
     s.adosse("s", 15, "plante_morte")
     s.adosse("o", 1, "plante_pot")
@@ -868,7 +862,7 @@ def p_observatoire(v, S):
     s.a(13, 4, "table_basse", "south")
     s.a(5, 18, "fauteuil_use", "west")
     s.a(5, 20, "fauteuil_use", "west")
-    s.a(4, 19, "table_basse", "east") if False else s.a(4, 19, "cartons_archives", "west")
+    s.a(4, 19, "cartons_archives", "west")
     s.a(11, 20, "caisses_militaires_renversees", "south")
     s.a(12, 23, "tente_igloo", "south")
     s.a(9, 23, "touret_cable", "south")
@@ -878,11 +872,9 @@ def p_observatoire(v, S):
     s.a(6, 12, "bureau_metal", "south")
     s.a(6, 13, "chaise_bureau_renversee", "east")
     s.dallage(14, 11, 16, 15, LARME)
-    s.a(9, 20, "u:mat_antenne") if False else None
     s.a(8, 19, "antenne_mobile", "west")
     s.a(7, 11, "papiers_au_sol", "south")
     s.a(10, 17, "papiers_au_sol", "east")
-    s.a(1, 8, "d:gravats[taille=petit]") if False else None
     grille(s, 3, 5, "EAE AEA EAE UEA AEA", "east")
 
 
@@ -971,10 +963,8 @@ def p_machines(v, S):
     for x, l in ((2, "etagere_medicale"), (4, "etagere_labo"), (6, "soins5_etagere_medicale_penchee"), (15, "etagere_labo"), (17, "t5_etagere_labo"), (19, "etagere_medicale")):
         s.a(x, 5, l, "south")
         s.a(x, 6, "etagere_labo" if x % 4 else "etagere_medicale", "north") if x not in (6, 17) else None
-    s.a(6, 6, "etagere_medicale_tombee", "south") if False else None
     s.rang("n", 0, ["t6_frigo_labo", "vitrine_refrigeree", "vitrine_refrigeree", None, "etagere_medicale", None, None, "etagere_labo_penchee", None, "vitrine_refrigeree", "t6_dewar_azote"])
     s.a(15, 8, "etagere_labo_tombee", "south")
-    s.adosse("o", 6, "d:sac_mortuaire", recul=0) if False else None
     for z in (8, 10):                                                           # la table d'autopsie et les brancards
         s.a(2, z, "table_autopsie" if z == 8 else "lit_hopital", "south" if z == 8 else "east")
         s.a(6, z, "lit_hopital" if z == 8 else "brancard_renverse", "east")
@@ -997,9 +987,9 @@ def p_couloirs(v, S):
             if v.libre(x, f + 4, 38):
                 v.pose(x, f + 4, 38, "d:gros_tuyau_gris")
     for x, y, z, n, f in ((8, SOL + 1, 38, "armoire_electrique", "east"), (8, SOL + 1, 40, "plante_morte", "east"), (18, SOL + 2, 40, "d:extincteur_mural", "north"), (20, SOL + 1, 39, "papiers_au_sol", "south"),
-                          (87, SOL + 1, 38, "armoire_electrique", "west"), (87, SOL + 1, 40, "d:fut_radioactif", "west"), (75, SOL + 2, 40, "d:extincteur_mural", "north") if False else (79, SOL + 1, 39, "papiers_au_sol", "east"),
+                          (87, SOL + 1, 38, "armoire_electrique", "west"), (87, SOL + 1, 40, "d:fut_radioactif", "west"), (79, SOL + 1, 39, "papiers_au_sol", "east"),
                           (8, BAS + 1, 38, "armoire_electrique_ouverte", "east"), (8, BAS + 1, 40, "d:combinaison_nrbc", "east"), (20, BAS + 1, 39, "d:tache_sang[forme=trainee,pose=sol]", "east"),
-                          (13, BAS + 1, 40, "lit_hopital", "east") if False else (26, BAS + 1, 40, "d:masque_gaz_au_sol", "north"), (30, CIME + 1, 40, "caisses_militaires_renversees", "north") if False else (33, CIME + 1, 39, "papiers_au_sol", "south")):
+                          (26, BAS + 1, 40, "d:masque_gaz_au_sol", "north"), (33, CIME + 1, 39, "papiers_au_sol", "south")):
         if v.libre(x, y, z):
             objet(v, x, y, z, n, f)
     # la sortie de secours : lampes et sacs
@@ -1062,7 +1052,7 @@ def aire(v, alea):
         v.pose(x0 + 7, 2, z0, "d:conteneur_porte_%s" % c)
     objet(v, 26, 1, 79, "t4_caisse_genie", "east")
     objet(v, 28, 1, 79, "cartons_eventres", "south")
-    objet(v, 26, 1, 84, "t4_etabli_outils", "east") if False else objet(v, 26, 1, 84, "t5_caisse_transmissions", "east")
+    objet(v, 26, 1, 84, "t5_caisse_transmissions", "east")
     # guérite et barrière
     v.piece(62, 0, 90, 66, 4, 94, mur=BP, sol=BP, plafond=BP)
     v.boite(62, 2, 91, 62, 3, 93, "glass_pane")
@@ -1070,14 +1060,13 @@ def aire(v, alea):
     v.porte(64, 1, 90, ME, "north", ouverte=True)
     v.boite(61, 4, 89, 67, 4, 95, "smooth_stone_slab[type=bottom]")
     v.boite(62, 4, 90, 66, 4, 94, BP)
-    objet(v, 65, 1, 93, "bureau_metal", "north") if False else objet(v, 63, 1, 93, "bureau_metal", "north") if False else None
     objet(v, 65, 1, 92, "chaise_bureau_renversee", "west")
     objet(v, 65, 1, 91, "classeur_metal", "west")
     for a in (52, 54, 56):
         objet(v, a, 1, 96, "d:barrage_routier", "south")
     for a, b in ((40, 74), (41, 74), (42, 74), (54, 74), (55, 74)):
         objet(v, a, 1, b, "sacs_sable", "south")
-    objet(v, 66, 1, 78, "vehicules_camion_citerne_vert", "west") if False else objet(v, 60, 1, 82, "vehicules_camionnette_verte", "north")
+    objet(v, 60, 1, 82, "vehicules_camionnette_verte", "north")
     objet(v, 35, 1, 92, "parabole_sol", "south")
     objet(v, 32, 1, 95, "antenne_mobile", "south")
     objet(v, 68, 1, 76, "u:generateur", "west")

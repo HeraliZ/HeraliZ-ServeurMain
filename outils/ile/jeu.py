@@ -31,6 +31,7 @@ from scipy import ndimage as nd
 ICI = Path(__file__).resolve().parent
 sys.path[:0] = [str(ICI), str(ICI / "terrain"), str(ICI / "routes")]
 import plan as PLAN  # noqa: E402
+import recycleurs  # noqa: E402
 
 DEMI, COTE = 2048, 4096
 DEPOT = Path(os.environ.get("HERALIZ_DEPOT") or next((q for q in ICI.parents if (q / "serveur/config/heralisz_clans/zones.json").exists()), ICI.parent.parent))
@@ -775,6 +776,19 @@ def noms_de_la_carte(I):
     return out
 
 
+def recycleurs_poses(I):
+    """[(x, y, z, face, bâtiment, lieu)] des recycleurs de terrain (recycleurs.py, posés dans leur bâtiment) ; dit ceux qui manquent."""
+    out = []
+    for p in I.poses:
+        for e in liste(p["notes"].get("recycleur")):
+            q = I.lieu(p["x"] + p["taille"][0] / 2, p["z"] + p["taille"][2] / 2)
+            out.append((e["p"][0] + p["x"], e["p"][1] + p["y"], e["p"][2] + p["z"], e["face"], p["nom"], q["nom"] if q else "campagne"))
+    for nom, zone in recycleurs.LIEUX:
+        if nom not in {m[4] for m in out}:
+            avis("recycleur de %s (%s) : pas posé (bâtiment absent, ou aucune place dedans)" % (PLAN.ZONE[zone]["nom"], nom))
+    return out
+
+
 def zones_de_zombies(I):
     """Zones de peuplement hors des villes à drapeau : villages (3 zombies par carré de 64), police autour des commissariats, danger autour des bunkers et du labo."""
     out = [(q["id"], "village", q["x"], q["z"], int(q["r"] + 14)) for q in I.lieux if q["sorte"] == "hameau" or q["id"] == "camping"]
@@ -1115,9 +1129,11 @@ def main():
     dit.append("Arrivées : %d zones, %.0f %% de leurs places sont bonnes en moyenne ; places permises sur la grande île : %.0f %%" % (len(arr), 100 * np.mean([e[5] for e in arr] or [0]), part))
     dit.append("Territoires : %d ; drapeaux posés : %d ; salles à carte : %d sur 12 ; portes de bunker : %d sur 2 ; points T7 : %d sur %d ; noms de lieux : %d ; zones de zombies : %d"
                % (len(terr), len(drapeaux), len(chambres), len(bunkers), len(t7), len(T7), len(lieux), len(zomb)))
+    machines = recycleurs_poses(I)
+    dit.append("Recycleurs de terrain : %d%s" % (len(machines), " (" + ", ".join("%s %d %d %d" % (m[5], *m[:3]) for m in machines) + ")" if machines else ""))
     dit.append("Lot de commandes %s : %d commandes" % (VERSION, len(c or [])))
     ecrire(S / "controle.txt", "\n".join(dit + ["", "%d point(s) à revoir :" % len(AVIS)] + ["- " + t for t in AVIS]) + "\n")
-    ecrire(S / "points.json", json.dumps({"extractions": ext, "arrivees": arr, "drapeaux": drapeaux, "salles": chambres, "bunkers": bunkers, "t7": t7, "lieux": lieux, "zombies": zomb}, ensure_ascii=False, indent=1) + "\n")
+    ecrire(S / "points.json", json.dumps({"extractions": ext, "arrivees": arr, "drapeaux": drapeaux, "salles": chambres, "bunkers": bunkers, "t7": t7, "lieux": lieux, "zombies": zomb, "recycleurs": machines}, ensure_ascii=False, indent=1) + "\n")
     apercu(I, S / "apercu.jpg", terr, drapeaux, effets, ext, arr, chambres, bunkers, t7, lieux)
     if interdit is not None:
         apercu(I, S / "apercu_bases.jpg", terr, [], effets, ext, [], [], [], [], [], interdit)
