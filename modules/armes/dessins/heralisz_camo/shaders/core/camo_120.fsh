@@ -226,7 +226,7 @@ float longueur(vec3 p) {
 vec3 polir(vec3 base) {
     vec3 e = decor(RL, RUGO) * 0.62 + decor(RL, RUGO + 0.40) * 0.40;
     float f = fresnel(regard(NL)) * LARGE;
-    return base * (0.40 + 0.40 * lum3(e)) + ton(e) * mix(vec3(1.0), clamp(base * 1.7, 0.0, 1.35), TEINTE) * (BRILLE * (0.30 + 0.45 * f));
+    return base * (0.40 + 0.40 * min(lum3(e), 1.25)) + ton(min(e, vec3(2.2))) * mix(vec3(1.0), clamp(base * 1.7, 0.0, 1.35), TEINTE) * (BRILLE * (0.30 + 0.45 * f));
 }
 float brosse(vec3 p) {
     return nua(vec2(p.x * 5.0, (p.y + p.z * 0.6) * 130.0)).x;
@@ -310,9 +310,9 @@ vec3 lame(vec3 p) {
     } else {
         float d = p.x - 0.02 + p.y * 2.2, px = PX * 1.7;
         base = mix(C0, C1, sat(d / px + 0.5)) * (0.90 + 0.22 * br);
-        float li = trait(d + 0.036, 0.0065, px);
+        float li = trait(d + 0.036, 0.0105, px);
         base = mix(base, C2, li);
-        EM = C2 * li * 0.12;
+        EM = C2 * li * 0.22;
         matiere(0.6, 0.9, 0.16);
     }
     return polir(base);

@@ -1,16 +1,14 @@
 # Aperçu des camos
 
 Images des camos sur de vraies armes du serveur, **sans lancer le jeu**, pour les faire valider par le propriétaire
-avant de toucher au mod (règle des rendus d'abord). Le code dessiné est le vrai : la partie `CAMO LIB` d'un
-`camo_<id>.fsh` (ou de `outils/camo_gabarit.fsh`), avec le même `main` que le jeu.
+avant de toucher au mod (règle des rendus d'abord). Depuis le 24/12 ce sont les **vrais programmes du jeu**
+(`dessins/heralisz_camo/shaders/core/`), dessinés avec OpenGL : `rendre.py` remplace l'ancienne page web.
 
-Ce qui diffère du jeu : la position sur l'arme vient des sommets (pas de la carte de positions), pas de brouillard,
-pas de lumière du monde (plein jour), éclairage des entités de Minecraft. Les couleurs sont donc très proches, pas
-identiques : toujours dire au propriétaire que ce n'est pas testé en jeu.
-
-Sans carte de positions, le Diamond garde ici son calcul au pixel : son repère exact de chaque face (19/11, `quadUV`
-posé par `camo.vsh`, lu avec la carte) ne se voit qu'avec une carte de positions faite comme en jeu. `apercu.html` donne
-`quadUV` comme le jeu (coin du quad d'après l'ordre des sommets) pour que les shaders compilent.
+Ce qui diffère du jeu : pas de brouillard, pas de lumière du monde (plein jour), pas de mains ni d'animation. Les textures
+partagées (nuages, cellules, décor des reflets) sont calculées par le code même du jeu (`CalculTextures.java`, compilé et
+lancé par l'outil). La position sur l'arme vient des sommets, comme pour les armes en main ; le jeu la lit dans la carte de
+positions pour les icônes et les sacs (même image, sauf sur les faces qui partagent leur texture). Toujours dire au
+propriétaire que ce n'est pas testé en jeu.
 
 ## 1. Préparer des armes (une fois)
 
@@ -37,18 +35,17 @@ Diamond pendant que le reste du corps prend le pavé.
 
 ## 2. Rendre
 
-Node.js et Playwright (avec son Chromium) :
+Python avec `moderngl`, `numpy` et `Pillow` (sans écran : Mesa, EGL), et le JDK de la fabrication :
 
 ```
-NODE_PATH=$(npm root -g) node rendre.js travaux.json
+python3 rendre.py travaux.json
 ```
 
-`travaux.json` (détail en tête de `rendre.js`) :
+`travaux.json` :
 
 ```json
-{"donnees": "/tmp/armes", "armes": ["xm177"],
- "passes": [{"shader": "../../dessins/heralisz_camo/shaders/core/camo_1.fsh",
-             "rendus": [{"arme": "xm177", "camo": 1, "vue": "orbite", "yaw": 80, "pitch": 10, "zoom": 1.3,
+{"donnees": "/tmp/armes",
+ "passes": [{"rendus": [{"arme": "xm177", "camo": 1, "vue": "orbite", "yaw": 80, "pitch": 10, "zoom": 1.3,
                          "w": 1280, "h": 720, "temps": 2.0, "sortie": "gold.png"}]}]}
 ```
 
@@ -57,12 +54,12 @@ NODE_PATH=$(npm root -g) node rendre.js travaux.json
   de 0 à 360 donne l'animation « le joueur se retourne » (les reflets liés au monde glissent sur l'arme) ;
 - `vue: "icone"` : icône d'inventaire (profil droit penché de `roule` degrés, -34 par défaut, sans perspective, cadrée
   sur l'arme, fond transparent ; `camo: 0` = sans camo) : rendre en 512 px puis réduire (moyenne) pour une icône lisse ;
-- `temps` : `CamoTime` (camos animés) ; `relief: true` : affiche la carte de relief tirée de la texture ;
-- `"ancien": true` sur une passe : `main` d'avant la refonte 2026-10 (comparaisons avant / après avec l'ancien shader).
-- `"defines": "#define APERCU_GIVRE"` sur une passe du Givre Vivant (camo 99) : cycle gel / dégel de 12 s piloté par
-  `temps` (dans le jeu, l'état vient de l'arme : uniforme `CamoEtat`) ; sans lui, l'aperçu montre l'acier nu.
-- couteaux : `"parts": 15 | (n << 4)` sur le rendu (n = 1 Butterfly, 2 Karambit, 3 M9, comme le jeu), sinon manches et
-  pièces gardent la texture d'origine.
+- `temps` : `CamoTime` (camos animés) ;
+- `"defines": ["APERCU_GIVRE"]` sur une passe du Givre Vivant (camo 99) : cycle gel / dégel de 12 s piloté par `temps`
+  (dans le jeu, l'état vient de l'arme : uniforme `CamoEtat`) ; sans lui, `"etat": [1, 1]` sur le rendu montre l'arme givrée ;
+- couteaux par paliers : `"programme": 122` en plus du numéro du skin (`camo`), comme `KnifeFinish.programme()` ;
+- `"sommets": [[texte, remplacement], ...]` sur une passe : morceaux de `camo.vsh` remplacés, pour une autre lumière
+  (`outils/video_vitrine/video.py`).
 
 Pour une animation : une image par pas, puis `ffmpeg -framerate 12 -i %03d.png ... anim.gif`.
 
@@ -70,7 +67,7 @@ Pour une animation : une image par pas, puis `ffmpeg -framerate 12 -i %03d.png .
 
 ```
 pip install moderngl
-xvfb-run -a python3 verif_glsl.py
+python3 verif_glsl.py
 ```
 
 Compile tous les programmes (camos `camo_<id>` et effets 3D des skins `fx_<id>`) avec un vrai compilateur OpenGL de

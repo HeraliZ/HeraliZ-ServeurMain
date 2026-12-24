@@ -210,7 +210,7 @@ float longueur(vec3 p) {
 vec3 polir(vec3 base) {
     vec3 e = decor(RL, RUGO) * 0.62 + decor(RL, RUGO + 0.40) * 0.40;
     float f = fresnel(regard(NL)) * LARGE;
-    return base * (0.40 + 0.40 * lum3(e)) + ton(e) * mix(vec3(1.0), clamp(base * 1.7, 0.0, 1.35), TEINTE) * (BRILLE * (0.30 + 0.45 * f));
+    return base * (0.40 + 0.40 * min(lum3(e), 1.25)) + ton(min(e, vec3(2.2))) * mix(vec3(1.0), clamp(base * 1.7, 0.0, 1.35), TEINTE) * (BRILLE * (0.30 + 0.45 * f));
 }
 float brosse(vec3 p) {
     return nua(vec2(p.x * 5.0, (p.y + p.z * 0.6) * 130.0)).x;
@@ -266,14 +266,14 @@ vec3 lame(vec3 p) {
     preparerLame(p);
     vec3 base = vec3(0.5);
     vec3 w = nuad(p * vec3(7.0, 16.0, 16.0) + g) - 0.5, b = nua(p * vec3(24.0, 54.0, 54.0));
-    float ech = kStyle == 0 ? 8.5 : kStyle == 1 ? 19.0 : kStyle == 3 ? 15.0 : 11.0;
+    float ech = kStyle == 0 ? 11.0 : kStyle == 1 ? 19.0 : kStyle == 3 ? 15.0 : 11.0;
     vec3 qc = p * ech * vec3(1.0, kStyle == 0 ? 1.9 : 1.0, 1.0) + w * (kStyle == 0 ? 1.1 : kStyle == 1 ? 0.8 : 0.3);
     vec3 c = cel(qc), h = celh(qc, 13.0);
     float px = PX * ech * 0.8;
     if (kStyle == 0) {
-        float fe = trait(c.x, 0.030, px);
+        float fe = trait(c.x, 0.068, px);
         base = mix(C0 * (0.80 + 0.40 * h.x + 0.2 * (b.x - 0.5)), C1 * 1.1, fe);
-        EM = C1 * fe * 0.10;
+        EM = C1 * fe * 0.24;
         matiere(mix(0.2, 1.0, fe), mix(0.75, 1.15, fe), mix(0.10, 0.18, fe));
     } else if (kStyle == 1) {
         float r = 0.30 + 0.10 * h.x, d = c.y + 0.10 * (b.x - 0.5);

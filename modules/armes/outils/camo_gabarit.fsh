@@ -2488,7 +2488,7 @@ float longueur(vec3 p) {
 vec3 polir(vec3 base) {
     vec3 e = decor(RL, RUGO) * 0.62 + decor(RL, RUGO + 0.40) * 0.40;
     float f = fresnel(regard(NL)) * LARGE;
-    return base * (0.40 + 0.40 * lum3(e)) + ton(e) * mix(vec3(1.0), clamp(base * 1.7, 0.0, 1.35), TEINTE) * (BRILLE * (0.30 + 0.45 * f));
+    return base * (0.40 + 0.40 * min(lum3(e), 1.25)) + ton(min(e, vec3(2.2))) * mix(vec3(1.0), clamp(base * 1.7, 0.0, 1.35), TEINTE) * (BRILLE * (0.30 + 0.45 * f));
 }
 
 // brossage dans le sens de la lame (0..1)
@@ -2971,9 +2971,9 @@ vec3 lame(vec3 p) {
     } else {
         float d = p.x - 0.02 + p.y * 2.2, px = PX * 1.7;
         base = mix(C0, C1, sat(d / px + 0.5)) * (0.90 + 0.22 * br);
-        float li = trait(d + 0.036, 0.0065, px);
+        float li = trait(d + 0.036, 0.0105, px);
         base = mix(base, C2, li);
-        EM = C2 * li * 0.12;
+        EM = C2 * li * 0.22;
         matiere(0.6, 0.9, 0.16);
     }
 #elif CAMO_ID == 121
@@ -3013,8 +3013,8 @@ vec3 lame(vec3 p) {
         matiere(0.3, 0.60, 0.36);
     } else {
         // peinture écaillée : liseré sombre au bord de l'éclat, acier brossé dessous
-        float v = a.x + 0.30 * (c.x - 0.5) + 0.10 * (b.y - 0.5) + 0.35 * sat(abs(p.y) * 9.0 - 0.25), fv = max(fwidth(v), 0.004);
-        float nu = sat((v - 0.71) / fv + 0.5), li = sat((v - 0.67) * 22.0) * (1.0 - nu);
+        float v = a.x + 0.30 * (c.x - 0.5) + 0.10 * (b.y - 0.5) + 0.14 * sat(abs(p.y) * 9.0 - 0.25), fv = max(fwidth(v), 0.004);
+        float nu = sat((v - 0.655) / fv + 0.5), li = sat((v - 0.615) * 22.0) * (1.0 - nu);
         base = mix(C0 * (0.88 + 0.24 * b.x) * (1.0 - 0.45 * li), C1 * (0.82 + 0.36 * brosse(p)), nu);
         matiere(0.15, mix(0.50, 1.05, nu), mix(0.42, 0.16, nu));
     }
@@ -3048,7 +3048,7 @@ vec3 lame(vec3 p) {
         float v = a.x + 0.30 * (b.x - 0.5) + (0.52 - l) * 0.40, bru = sat(v * 5.0 - 2.05), li = sat(1.0 - abs(v - 0.42) * 15.0);
         base = mix(C0 * (0.84 + 0.32 * br), C1 * (0.7 + 0.7 * b.y), bru);
         base = mix(base, ramp4(sat((v - 0.34) * 6.0), hexc(0xb89458), hexc(0x8a4a2c), hexc(0x553070), hexc(0x2c4a98)), li * 0.65);
-        matiere(0.6, mix(0.90, 0.35, bru), mix(0.14, 0.45, bru));
+        matiere(0.8, mix(0.22 + 0.85 * lum3(C0), 0.28, bru), mix(0.16, 0.45, bru));
     } else {
         float r = length(p.yz) * 26.0 + (a.x - 0.5) * 5.0 + 0.4 * sin(p.x * 18.0 + a.y * 6.0);
         float an = abs(fract(r) - 0.5) * 2.0, po = nua(vec2(p.x * 12.0, (p.y + p.z) * 180.0)).y;
@@ -3058,15 +3058,15 @@ vec3 lame(vec3 p) {
 #elif CAMO_ID == 123
     // ---------------- motifs : 0 kintsugi, 1 léopard, 2 facettes, 3 éclaboussures, 4 sakura, 5 main levée, 6 toile, 7 gravure
     vec3 w = nuad(p * vec3(7.0, 16.0, 16.0) + g) - 0.5, b = nua(p * vec3(24.0, 54.0, 54.0));
-    float ech = kStyle == 0 ? 8.5 : kStyle == 1 ? 19.0 : kStyle == 3 ? 15.0 : 11.0;
+    float ech = kStyle == 0 ? 11.0 : kStyle == 1 ? 19.0 : kStyle == 3 ? 15.0 : 11.0;
     vec3 qc = p * ech * vec3(1.0, kStyle == 0 ? 1.9 : 1.0, 1.0) + w * (kStyle == 0 ? 1.1 : kStyle == 1 ? 0.8 : 0.3);
     vec3 c = cel(qc), h = celh(qc, 13.0);
     float px = PX * ech * 0.8;
     if (kStyle == 0) {
         // céramique fêlée réparée à l'or, l'or en léger relief
-        float fe = trait(c.x, 0.030, px);
+        float fe = trait(c.x, 0.068, px);
         base = mix(C0 * (0.80 + 0.40 * h.x + 0.2 * (b.x - 0.5)), C1 * 1.1, fe);
-        EM = C1 * fe * 0.10;
+        EM = C1 * fe * 0.24;
         matiere(mix(0.2, 1.0, fe), mix(0.75, 1.15, fe), mix(0.10, 0.18, fe));
     } else if (kStyle == 1) {
         // rosettes ouvertes autour d'un coeur plus chaud
@@ -3159,7 +3159,7 @@ vec3 lame(vec3 p) {
         EM = C2 * (pi * (0.12 + 0.90 * x * x) + sat(1.0 - d * 4.0) * x * x * 0.25);
         matiere(0.45, 0.85, 0.20);
     } else if (kStyle == 2) {
-        NL = normalize(NL + (TU * (a.x - 0.5) + TV * (a.y - 0.5)) * 1.7 + TU * (b.x - 0.5) * 0.35);
+        NL = normalize(NL + (TU * w.x + TV * w.y) * 1.9 + (TU * (a.x - 0.5) + TV * (a.y - 0.5)) * 0.55);
         RL = refl(NL);
         float cr = crete(a.z, 0.060);
         base = C0 * 0.85 + C1 * cr * 0.35;

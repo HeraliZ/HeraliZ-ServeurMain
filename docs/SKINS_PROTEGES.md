@@ -24,7 +24,7 @@ Les skins de couteau, eux, étaient déjà protégés d'une autre façon : leurs
 - À la première connexion d'une session : rien de spécial. Les skins apparaissent quand leurs programmes sont prêts,
   en général pendant l'écran « Chargement du terrain » (quelques secondes au plus selon le PC). Si le joueur est déjà
   dans le monde avant la fin, il voit quelques skins « sans effet » une ou deux secondes, puis tout est comme avant.
-- Ensuite : **exactement le même rendu qu'avant** (mêmes programmes, mêmes réglages), en main, en 3e personne, dans
+- Ensuite : **exactement le même rendu qu'avant** cette étape (mêmes programmes, mêmes réglages), en main, en 3e personne, dans
   l'atelier, sur les icônes de l'inventaire (refaites toutes seules à la fin) et sur les sacs.
 - Reconnexion au même serveur : rien n'est refait (même copie). F3+T : rien n'est refait si rien n'a changé.
 - Menu principal, avant toute connexion : les skins n'ont pas d'effet (on n'y voit pas d'armes skinnées de toute façon).
@@ -60,7 +60,7 @@ possible un sac camouflé.
 2. **Déconnexion puis reconnexion** : rien n'est refait (journal : « même copie que celle déjà en place »).
 3. **F3+T** : rien n'est refait, pas de gel en plus, les skins restent pareils.
 4. **`/camos dessins`** (staff, op 2) : le jeu refait tous les programmes depuis la copie, comme à la connexion ; un
-   bandeau à droite donne « Dessins des skins — 92 programmes prêts depuis la copie du serveur · … ms » (le temps de
+   bandeau à droite donne « Dessins des skins — 96 programmes prêts depuis la copie du serveur · … ms » (le temps de
    compilation sur ce PC). Le même résultat arrive dans le journal du serveur.
 5. **Monde solo d'essai** (jars -complet) : mêmes skins qu'en ligne.
 6. Envoyer le journal du jeu (`logs/latest.log`) si quelque chose cloche.
@@ -75,9 +75,9 @@ Ce qu'il ne faut pas voir :
 Lignes attendues dans le journal du jeu (`logs/latest.log`) :
 - au démarrage du jeu : `[Camos] dessins des skins pas encore reçus : ils arrivent du serveur à la connexion (skins sans effet d'ici là)` ;
 - à la connexion : `[Camos] dessins des skins reçus du serveur : 193 fichiers, 800 Ko (103 Ko compressés, 1 paquet(s)), empreinte … ; gardés en mémoire seulement` ;
-- quelques instants après : `[Camos] dessins des skins fabriqués depuis la copie du serveur : 92 programmes prêts, 0 en échec, … ms de compilation (… ms en tout)` ;
+- quelques instants après : `[Camos] dessins des skins fabriqués depuis la copie du serveur : 96 programmes prêts, 0 en échec, … ms de compilation (… ms en tout)` ;
 - à une reconnexion au même serveur : `[Camos] dessins des skins : même copie que celle déjà en place, rien à refaire` ;
-- au F3+T : `Shaders des camos inchangés : 92 programmes gardés, rien recompilé` ;
+- au F3+T : `Shaders des camos inchangés : 96 programmes gardés, rien recompilé` ;
 - si le serveur n'envoie rien : `[Camos] aucun dessin des skins reçu de ce serveur 30 s après l'arrivée : …` ;
 - si la copie est abîmée : `[Camos] copie des dessins des skins illisible (…) : rien n'est refait (…)`.
 
@@ -85,13 +85,16 @@ Lignes attendues dans le journal du serveur :
 - au démarrage : `[Camos] dessins des skins : 193 fichiers (800 Ko) compressés en 103 Ko, 1 paquet(s) par joueur, empreinte …, … ms` ;
 - à chaque connexion : `[Camos] dessins des skins envoyés à <pseudo> : 103 Ko en 1 paquet(s)` ;
 - à `/camos dessins` : `[Camos] /camos dessins : le jeu de <pseudo> refait ses programmes des skins depuis la copie du serveur`,
-  puis le résultat renvoyé par son jeu : `[Camos] /camos dessins chez <pseudo> : 92 programmes prêts, 0 en échec, … ms`.
+  puis le résultat renvoyé par son jeu : `[Camos] /camos dessins chez <pseudo> : 96 programmes prêts, 0 en échec, … ms`.
 
 Le contenu des dessins n'est jamais écrit dans les journaux : seulement des nombres, des tailles et une empreinte.
 
 Chiffres depuis la collection de Noël du 22/11 (13 programmes de plus : 8 camos, 5 couteaux ; avant : 79 programmes,
 167 fichiers, 698 Ko, 87 Ko compressés), relus dans le journal du Ptero après la mise en ligne du 22/11 (démarrage de
 15 h 33, heure UTC : 193 fichiers, 800 Ko, 103 Ko compressés, 57 ms).
+
+Depuis la refonte du 24/12 : 199 dessins (96 programmes), 1 Mo, 70 Ko compressés (chaque programme est entier mais réduit à
+ce qu'il utilise ; plus de fichier commun) ; les chiffres exacts du Ptero sont à relire au journal.
 
 Pourquoi 193 fichiers et pas 187 (167 et 161 avant le 22/11 ; validation du 21/11, journal du Ptero de 17 h 45) : la livraison
 (`outils/construire.py`, `marquer`) pose la mention de licence `LISEZ-MOI-HeraliZ.txt` dans chaque dossier de nos jars,
@@ -103,26 +106,38 @@ mentions. Le contrôle « dessins » de `outils/verifier.py` regarde les jars fa
 
 - 103 Ko envoyés à chaque connexion (un paquet ; 87 Ko avant la collection de Noël), environ 0,9 Mo de mémoire chez le joueur (copie et fichiers ouverts). Au
   démarrage du serveur, lecture et compression une seule fois (132 ms sur le Ptero le 21/11).
-- La fabrication des 92 programmes une fois par session, juste après la connexion, étalée sur les images (25 ms de
-  compilation au plus par image). C'est le travail que le jeu faisait avant au lancement, pendant le chargement des
-  ressources : le lancement du jeu est donc un peu plus court, la connexion un peu plus longue. Ensuite aucun coût en
-  jeu : ce sont exactement les mêmes programmes qu'avant.
+- La fabrication des 96 programmes une fois par session, étalée sur les images (25 ms de compilation au plus par image).
+  24/12 : les skins qu'on voit passent devant ; les autres se font pendant les 12 premières secondes ou dans un menu, puis
+  un toutes les 2 s. Même machine, même compilateur (Intel, Mesa) : 71 s de compilation avant, 6 s maintenant ; le plus gros
+  programme (couteaux par paliers) demandait 26 s d'un bloc, 0,24 s maintenant (cinq familles de styles, camo_120 à 124).
+- Trois textures partagées par tous les dessins (`TexturesPartagees`, `CalculTextures` : nuages, cellules, décor des
+  reflets), calculées par le jeu sur un fil à part (une seconde environ, une fois par lancement), 3 Mo sur la carte
+  graphique ; aucun fichier. Tant qu'elles ne sont pas prêtes, les skins s'affichent sans effet.
+- En jeu, sur une carte intégrée (UHD 620, arme sur un quart d'écran 1080p ; code natif du compilateur Intel, chemin suivi
+  par un pixel du corps ou de la lame) : 4,95 ms par image en moyenne avant (17 au plus), 0,98 maintenant (1,94 au plus).
 
 ## Pour les développeurs
 
-- **Sources** : un seul exemplaire dans le dépôt, `modules/armes/dessins/<espace>/<chemin>`, hors des assets du jeu :
-  `heralisz_camo/shaders/core/camo.vsh`, `camo_<n>.fsh` et `camo_<n>.json` (73), `fx.vsh`, `fx_<n>.fsh` et `fx_<n>.json`
-  (6), et `minecraft/shaders/include/heralisz_camo.glsl` (ce qu'ils importent d'autre, `fog.glsl` et `light.glsl`, est à
-  Minecraft). Écrites par `modules/armes/outils/generer_camos.py` (depuis `camo_gabarit.fsh` et `fx_gabarit.fsh`) et
-  `modules/armes/outils/skins_couteaux.py`, jamais à la main. Le sticker (`sticker.vsh`, `.fsh`, `.json`) reste dans
+- **Sources** : un seul exemplaire dans le dépôt, `modules/armes/dessins/heralisz_camo/shaders/core/`, hors des assets du
+  jeu : `camo.vsh` et `camo_120.vsh` à `camo_124.vsh` (sommets), `camo_<n>.fsh` et `camo_<n>.json` (90), `fx.vsh`,
+  `fx_<n>.fsh` et `fx_<n>.json` (6) ; ce qu'ils importent (`fog.glsl`, `light.glsl`) est à Minecraft. Écrites par
+  `modules/armes/outils/generer_camos.py` depuis les gabarits `camo_gabarit.fsh` (pixels), `camo_gabarit.vsh` (sommets) et
+  `fx_gabarit.fsh`, et par `skins_couteaux.py` (table des couleurs des couteaux par paliers, dans `camo_gabarit.vsh`) :
+  jamais à la main. Chaque programme est réduit à ce qu'il utilise (branches, fonctions, commentaires), son `.json` liste
+  exactement ce qu'il lit. Le sticker (`sticker.vsh`, `.fsh`, `.json`) reste dans
   `src/client/resources/assets/heralisz_camo/shaders/core/` (jar des joueurs).
+- **Position sur l'arme** : donnée par chaque sommet quand `CamoRepos` vaut 1 (tampon des armes, codage en tête de
+  `camo_gabarit.vsh`), sinon lue dans la carte de positions (`PosMap`), face par face et exacte jusqu'au bord.
+- **Règles d'un dessin** : couleur d'après la position 3D au repos seulement ; bruit, cellules et reflets par les textures
+  partagées (`nua`, `cel`, `decor`), jamais calculés au pixel ; détail qui s'efface de loin (`pres`, `trait`, `pente`) ;
+  environ 350 instructions et 12 lectures (1 ms), 2 ms au plus pour les plus riches ; un skin non lumineux reste noir la nuit.
 - **Fabrication** (`modules/armes/build.gradle`, `processServeurResources`) : copie de `dessins/` dans les jars -serveur
   et -complet sous `heralisz_camo_dessins/` (hors des assets : jamais lue comme une ressource du jeu) ; le jar -client
   n'a aucun dessin. Contrôle « dessins » de `outils/verifier.py` : copie des jars -serveur et -complet = le dossier des
   sources, et aucun `camo*`, `fx*` ni `heralisz_camo.glsl` dans les assets des jars -client et -complet (le sticker y
   reste).
 - **Outils qui lisent les sources** (chemins mis à jour à l'étape 2) : `generer_camos.py`, `skins_couteaux.py`,
-  `apercu_camos` (`verif_glsl.py`, `rendre.js`, `README.md`), `outils/video_vitrine/video.py`,
+  `apercu_camos` (`verif_glsl.py`, `rendre.py`, `README.md`), `outils/video_vitrine/video.py`,
   `outils/textures_inutiles.py` (lit aussi `modules/<m>/dessins/`).
 - **Format** (`fr.heralisz.camo.DessinsCopie`, commun) : fichiers « espace:chemin » → octets dans l'ordre du tri,
   compressés en Deflate, découpés en morceaux de 900 000 octets au plus (limite d'un paquet vers un joueur : 1 Mo), 32
@@ -145,7 +160,7 @@ mentions. Le contrôle « dessins » de `outils/verifier.py` regarde les jars fa
 - **Programmes** (`CamoShaders`) : `fabriquerDepuisCopie()` (fil du rendu) ne fait rien si les programmes en place ou en
   cours viennent de la même copie (empreinte annoncée) ou de sources identiques ; sinon `demarrer()` ferme les morceaux
   de programme que Minecraft garde en réserve sous leur nom (`Program.Type…getPrograms()`, noms `heralisz_camo:camo…` et
-  `heralisz_camo:fx…`) et les anciens programmes, puis la `Fabrique` compile les 92 programmes un par un au début de
+  `heralisz_camo:fx…`) et les anciens programmes, puis la `Fabrique` compile les 96 programmes un par un, ceux qu'on attend à l'écran d'abord, au début de
   chaque image (`TickEvent.RenderTickEvent`, branché par `PartieClient`), 25 ms au plus par image, rien pendant un écran
   de chargement des ressources ; à la fin, les icônes 3D sont vidées (`IconesArmes.vider()`) et une ligne va au journal.
   `onRegisterShaders` (démarrage, F3+T) : sans copie, rien (une ligne) ; avec la copie, rien si l'empreinte « copie +

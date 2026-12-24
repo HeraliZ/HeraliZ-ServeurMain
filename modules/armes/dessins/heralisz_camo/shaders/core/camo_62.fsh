@@ -182,7 +182,7 @@ float longueur(vec3 p) {
 vec3 polir(vec3 base) {
     vec3 e = decor(RL, RUGO) * 0.62 + decor(RL, RUGO + 0.40) * 0.40;
     float f = fresnel(regard(NL)) * LARGE;
-    return base * (0.40 + 0.40 * lum3(e)) + ton(e) * mix(vec3(1.0), clamp(base * 1.7, 0.0, 1.35), TEINTE) * (BRILLE * (0.30 + 0.45 * f));
+    return base * (0.40 + 0.40 * min(lum3(e), 1.25)) + ton(min(e, vec3(2.2))) * mix(vec3(1.0), clamp(base * 1.7, 0.0, 1.35), TEINTE) * (BRILLE * (0.30 + 0.45 * f));
 }
 float brosse(vec3 p) {
     return nua(vec2(p.x * 5.0, (p.y + p.z * 0.6) * 130.0)).x;

@@ -30,4 +30,4 @@ du skin = `shaderId` de `modules/armes/src/commun/java/fr/heralisz/camo/Camo.jav
 vraie place à l'écran (`boites.json`, à effacer après un changement d'arme). En 9:16, rien d'important dans le haut ni
 dans le bas de l'image (onglets, légende et boutons de TikTok).
 
-Besoin : numpy, Pillow, Node.js et Playwright (son Chromium, rendu logiciel), ffmpeg avec libx264.
+Besoin : numpy, Pillow, moderngl (rendu logiciel possible, sans écran), un JDK, ffmpeg avec libx264.

@@ -2,18 +2,18 @@
 """Vitrine des skins HeraliZ : vidéo de 30 s (92 BPM, une arme par mesure), demandée par le propriétaire le 21/11.
 
 Les armes sont dessinées hors du jeu par l'outil d'aperçu des camos (modules/armes/outils/apercu_camos : mêmes modèles,
-mêmes textures et même code des skins que le jeu ; Chromium sans écran) avec une lumière de coucher de soleil, sur un décor
+mêmes textures et même code des skins que le jeu) avec une lumière de coucher de soleil, sur un décor
 de ville en ruines vue d'un toit ; titres aux polices du serveur, logo du launcher, musique synthétisée (musique.py, aucun
 droit d'auteur). Ce n'est pas une capture du jeu : ni mains, ni inspection, ni accessoires.
 
     python3 outils/video_vitrine/video.py tout           tout refaire (environ 45 min : rendu 9 min, images 25 min)
-    python3 outils/video_vitrine/video.py preparer       armes préparées et page de rendu
+    python3 outils/video_vitrine/video.py preparer       armes préparées
     python3 outils/video_vitrine/video.py rendre         rendu des armes (3200 x 1800 par image, réduit ensuite)
     python3 outils/video_vitrine/video.py composer [16_9] [9_16]
     python3 outils/video_vitrine/video.py finir          musique et vidéos finales (TikTok, Discord, < 10 Mo, sans musique)
     python3 outils/video_vitrine/video.py image <k>      une image de contrôle (16:9 et 9:16)
 
-Tout est écrit dans build/video_vitrine/ (hors de Git). Besoin : numpy, Pillow, Node.js et Playwright (son Chromium),
+Tout est écrit dans build/video_vitrine/ (hors de Git). Besoin : numpy, Pillow, moderngl, un JDK,
 ffmpeg avec libx264. Changer d'armes ou de skins : tableau SKINS (identifiant TaCZ de l'arme, nom affiché, zoom ;
 programme du camo = shaderId de Camo.java).
 """
@@ -32,9 +32,6 @@ DEPOT = Path(__file__).resolve().parents[2]
 ICI = Path(__file__).resolve().parent
 TRAVAIL = DEPOT / "build" / "video_vitrine"
 APERCU = DEPOT / "modules" / "armes" / "outils" / "apercu_camos"
-# dessins des skins hors des assets du jeu (étape 2 des skins protégés, 21/11, docs/SKINS_PROTEGES.md)
-SHADERS = DEPOT / "modules" / "armes" / "dessins" / "heralisz_camo" / "shaders" / "core"
-INCLUS = DEPOT / "modules" / "armes" / "dessins" / "minecraft" / "shaders" / "include"
 POLICES = DEPOT / "modules" / "noyau" / "src" / "client" / "resources" / "assets" / "heraliz_noyau" / "font"
 LOGO = DEPOT / "launcher" / "app" / "assets" / "images" / "heraliz-logo.png"
 
@@ -120,9 +117,22 @@ def modele_et_texture(gid):
     return m, t
 
 
+# lumière de coucher de soleil de la vitrine (soleil chaud derrière à gauche, ciel violet, face douce), dans la vue : remplace
+# dans camo.vsh l'éclairage des entités et la lumière du monde
+SOLEIL = [
+    ["    ombrage = minecraft_mix_light(Light0_Direction, Light1_Direction, Normal, vec4(1.0)).r;\n", ""],
+    ["    lumiere = couleur.rgb * ColorModulator.rgb * texelFetch(Sampler2, UV2 / 16, 0).rgb;", """    ombrage = 1.0;
+    vec3 n = normalize(Normal);
+    vec3 li = vec3(0.20, 0.17, 0.24)
+            + vec3(1.15, 0.62, 0.30) * pow(max(0.0, dot(normalize(vec3(-0.62, 0.30, -0.72)), n)), 0.8) * 1.10
+            + vec3(1.00, 0.80, 0.66) * max(0.0, dot(normalize(vec3(0.38, 0.50, 0.78)), n)) * 0.78
+            + vec3(0.46, 0.40, 0.75) * max(0.0, dot(normalize(vec3(0.05, 1.0, 0.15)), n)) * 0.45;
+    lumiere = min(li, vec3(1.35));"""],
+]
+
+
 def preparer():
-    """Armes préparées pour le rendu (prep.py de l'aperçu des camos) et page de rendu de la vitrine (copie de la page de
-    l'aperçu, avec la lumière de coucher de soleil, le roulis et le champ de vision réglables)."""
+    """Armes préparées pour le rendu (prep.py de l'aperçu des camos)."""
     (TRAVAIL / "armes").mkdir(parents=True, exist_ok=True)
     for (_i, _s, prep, _n, _z, _p, gid) in ARMES:
         if (TRAVAIL / "armes" / (prep + ".json")).exists():
@@ -130,45 +140,7 @@ def preparer():
         m, t = modele_et_texture(gid)
         subprocess.run([sys.executable, str(APERCU / "prep.py"), str(m), str(t), str(TRAVAIL / "armes"), prep,
                         "--sans-adaptateurs"], check=True)
-    page = (APERCU / "apercu.html").read_text(encoding="utf-8")
-    remplacements = [
-        ("""  vec3 nw = normalize(IViewRotMat * viewNormal);
-  vec3 l0 = normalize(vec3(0.2, 1.0, -0.7));
-  vec3 l1 = normalize(vec3(-0.2, 1.0, 0.7));
-  float li = min(1.0, (max(0.0, dot(l0, nw)) + max(0.0, dot(l1, nw))) * 0.6 + 0.4);
-  vertexColor = vec4(vec3(li), 1.0);""",
-         """  // vitrine : lumière de coucher de soleil (soleil chaud derrière à gauche, ciel violet, face douce), dans la vue
-  vec3 n = normalize(viewNormal);
-  vec3 soleil = normalize(vec3(-0.62, 0.30, -0.72));
-  vec3 face = normalize(vec3(0.38, 0.50, 0.78));
-  vec3 ciel = normalize(vec3(0.05, 1.0, 0.15));
-  vec3 li = vec3(0.20, 0.17, 0.24)
-          + vec3(1.15, 0.62, 0.30) * pow(max(0.0, dot(soleil, n)), 0.8) * 1.10
-          + vec3(1.00, 0.80, 0.66) * max(0.0, dot(face, n)) * 0.78
-          + vec3(0.46, 0.40, 0.75) * max(0.0, dot(ciel, n)) * 0.45;
-  vertexColor = vec4(min(li, vec3(1.35)), 1.0);"""),
-        ("""    const R = mul(RX(o.pitch || 0), RY(o.yaw || 0));
-    V = mul(T(0, 0, -dist), mul(R, T(-c[0], -c[1], -c[2])));
-    P = proj(44, w / h, s * 0.05, s * 10);""",
-         """    const R = mul(RZ(o.roule || 0), mul(RX(o.pitch || 0), RY(o.yaw || 0)));
-    V = mul(T(s * (o.dx || 0), s * (o.dy || 0), -dist), mul(R, T(-c[0], -c[1], -c[2])));
-    P = proj(o.fov || 44, w / h, s * 0.05, s * 10);"""),
-    ]
-    for vieux, neuf in remplacements:
-        if page.count(vieux) != 1:
-            raise SystemExit("apercu.html a changé : adapter les remplacements de video.py (" + vieux.strip()[:60] + ")")
-        page = page.replace(vieux, neuf)
-    (TRAVAIL / "vitrine.html").write_text(page, encoding="utf-8")
-    js = (APERCU / "rendre.js").read_text(encoding="utf-8")
-    js = js.replace("'apercu.html'", "'vitrine.html'").replace("/apercu.html`", "/vitrine.html`")
-    inclus_js = "path.join(__dirname, '../../dessins/minecraft/shaders/include/heralisz_camo.glsl')"
-    if js.count(inclus_js) != 1:
-        raise SystemExit("rendre.js a changé : adapter preparer() de video.py (chemin de heralisz_camo.glsl)")
-    js = js.replace(inclus_js, json.dumps(str(INCLUS / "heralisz_camo.glsl")))
-    if "vitrine.html" not in js or "heralisz_camo.glsl" not in js:
-        raise SystemExit("rendre.js a changé : adapter preparer() de video.py")
-    (TRAVAIL / "rendre_vitrine.js").write_text(js, encoding="utf-8")
-    print("préparé : %d armes, page de rendu" % len(ARMES))
+    print("préparé : %d armes" % len(ARMES))
 
 
 # ------------------------------------------------------------------------------------------------------------- rendu
@@ -182,7 +154,7 @@ def rendre():
         passes = {}
         for i in groupe:
             (_i, _s, prep, _n, _z, prog, _g) = ARMES[i]
-            p = passes.setdefault(prog, {"shader": str(SHADERS / ("camo_%d.fsh" % prog)), "rendus": []})
+            p = passes.setdefault(prog, {"sommets": SOLEIL, "rendus": []})
             for k in images_arme(i):
                 if seules and k not in seules:
                     continue
@@ -198,7 +170,7 @@ def rendre():
         f = TRAVAIL / ("travail_%d.json" % g_i)
         f.write_text(json.dumps(travail), encoding="utf-8")
         print("groupe %d : %d images à rendre" % (g_i, sum(len(p["rendus"]) for p in passes.values())), flush=True)
-        procs.append(subprocess.Popen(["node", str(TRAVAIL / "rendre_vitrine.js"), str(f)], cwd=str(TRAVAIL)))
+        procs.append(subprocess.Popen([sys.executable, str(APERCU / "rendre.py"), str(f)], cwd=str(TRAVAIL)))
     for p in procs:
         p.wait()
 
