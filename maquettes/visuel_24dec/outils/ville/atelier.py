@@ -284,10 +284,11 @@ class Lot:
     def json(self, chemin, d):
         self.fichiers[chemin] = (json.dumps(d, indent=1, ensure_ascii=False) + "\n").encode()
 
-    def bloc(self, nom, images, miroir=False, tours=False, espace="minecraft", cotes=None, dessous=None):
+    def bloc(self, nom, images, miroir=False, tours=False, espace="minecraft", cotes=None, dessous=None, fois=1):
         """Bloc plein à plusieurs dessins : images = [(poids, image), ...] ; la première garde le nom d'origine (escaliers, dalles et murets s'en
         servent). miroir : chaque dessin aussi retourné ; tours : chaque dessin tourné sur quatre côtés (sols). cotes : dessins des quatre
-        côtés quand le bloc sert de sol ET de mur (images = alors le dessus seulement) ; dessous : plafond (sinon le premier des côtés)."""
+        côtés quand le bloc sert de sol ET de mur (images = alors le dessus seulement), en gros selon leurs parts ; dessous : plafond (sinon le
+        premier des côtés) ; fois : chaque dessin de sol servi avec plusieurs côtés différents (aucune image en plus)."""
         def poser(suffixe, a, i=0):
             if isinstance(a, str):                                       # image déjà écrite par un autre bloc
                 return a
@@ -304,13 +305,20 @@ class Lot:
         if cotes:
             tc = [(p, poser("_mur" + ("" if not i else "_%d" % (i + 1)), a)) for i, (p, a) in enumerate(cotes)]
             bas = poser("_plafond", dessous) if dessous is not None else tc[0][1]
-            suite = [t for p, t in tc for _ in range(p)]                  # les côtés tournent à leur rythme, sans multiplier les modèles
-            j = 0
-            for i, (p, t) in enumerate(tex):
-                for y in ((0, 90, 180, 270) if tours else (0,)):
-                    m = modele("_%d%s" % (i + 1, "" if not tours else "nesw"[y // 90]), "minecraft:block/cube_bottom_top", {"top": t, "bottom": bas, "side": suite[(j * 5) % len(suite)]})
-                    j += 1
-                    tirages.append({"model": m, **({"y": y} if y else {}), **({"weight": p} if p != 1 else {})})
+            places = [(p, i, y, f) for i, (p, t) in enumerate(tex) for y in ((0, 90, 180, 270) if tours else (0,)) for f in range(fois)]
+            tot, voulu = sum(q[0] for q in places), [p / sum(q[0] for q in tc) for p, _ in tc]
+            choix, fait = {}, [0.0] * len(tc)
+            for q in sorted(places, key=lambda q: -q[0]):                 # le côté le plus en retard sur sa part passe d'abord
+                k = max(range(len(tc)), key=lambda k: voulu[k] - fait[k])
+                choix[q], fait[k] = k, fait[k] + q[0] / tot
+            for k in range(len(tc)):                                     # un côté rare prend la place la moins tirée : aucune image inutile
+                if k not in choix.values():
+                    choix[min((q for q in places if list(choix.values()).count(choix[q]) > 1), key=lambda q: (q[0], -q[1], q[2], q[3]))] = k
+            for q in places:
+                p, i, y, f = q
+                m = modele("_%d%s%s" % (i + 1, "" if not tours else "nesw"[y // 90], "" if fois == 1 else "abcd"[f]), "minecraft:block/cube_bottom_top",
+                           {"top": tex[i][1], "bottom": bas, "side": tc[choix[q]][1]})
+                tirages.append({"model": m, **({"y": y} if y else {}), **({"weight": p} if p != 1 else {})})
         else:
             for i, (p, t) in enumerate(tex):
                 m = "%s:block/%s" % (espace, nom) if not i else modele("_%d" % (i + 1), "minecraft:block/cube_all", {"all": t})

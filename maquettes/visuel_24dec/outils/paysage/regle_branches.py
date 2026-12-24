@@ -11,8 +11,12 @@ Un portillon, une barrière ou une trappe de sapin (ou chêne noir, jungle, boul
      il doit en plus toucher une feuille ou un tronc).
 Un portillon de clôture est posé sur le sol : il échoue toujours à la règle 1.
 
-De plus, un bloc d'ANDÉSITE pris dans un tronc (bois d'arbre juste au-dessus ou juste au-dessous, et aucun bloc de construction ni de sol
-sur ses quatre côtés) prend l'écorce du tronc ; l'andésite des falaises, des clochers et des maisons garde sa pierre."""
+De plus, l'ANDÉSITE, les ESCALIERS (andésite, sapin) et les DALLES (andésite, sapin, diorite) dont les arbres sont aussi faits prennent
+l'écorce du tronc, seulement s'il n'y a aucun bloc de construction sur leurs huit côtés, et :
+  - andésite : du bois de tronc au-dessus ou au-dessous (à deux blocs au plus, à travers une autre andésite) ;
+  - escalier : il touche du bois de tronc ;
+  - dalle : elle ne pose sur rien (air, feuilles ou bois sous elle) et touche un tronc, une feuille ou une branche.
+Falaises, trottoirs, clochers et maisons gardent leur pierre et leurs planches."""
 import argparse
 import pickle
 import sys
@@ -27,11 +31,13 @@ ICI = Path(__file__).resolve().parent
 sys.path[:0] = [str(ICI), str(ICI.parents[2] / "visuel_23dec/outils")]
 import mesures_carte as M  # noqa: E402
 
-AIR, FEUILLE, TRONC, BRANCHE, MOU, CONSTRUCTION, BOIS, TRONC_BOIS = range(8)
+AIR, FEUILLE, TRONC, BRANCHE, MOU, CONSTRUCTION, BOIS, TRONC_BOIS, SOL = range(9)
 MURS = ("andesite_wall", "mud_brick_wall", "diorite_wall", "mossy_cobblestone_wall")
 # blocs dont les arbres de la carte sont aussi faits, et neige posée dessus : tolérés à côté, ne prouvent rien
 TOLERES = ("andesite", "andesite_slab", "andesite_stairs", "spruce_slab", "spruce_stairs", "diorite_slab", "snow_block")
 MOUS = ("snow", "grass", "fern", "tall_grass", "large_fern", "vine", "water", "light", "dead_bush", "cobweb")
+SOLS = ("grass_block", "dirt", "coarse_dirt", "podzol", "rooted_dirt", "mud", "sand", "gravel", "stone", "moss_block", "moss_carpet", "farmland", "dirt_path")
+ECORCE = {"andesite": 4, "andesite_stairs": 5, "spruce_stairs": 5, "andesite_slab": 6, "spruce_slab": 6, "diorite_slab": 6}
 ESSENCES = ("spruce", "dark_oak", "jungle", "birch")
 PORTILLONS = tuple(e + "_fence_gate" for e in ESSENCES)
 BARRIERES = tuple(e + "_fence" for e in (*ESSENCES, "oak"))
@@ -55,33 +61,56 @@ def categorie(cle):
             return BOIS
         if n in MOUS:
             return MOU
+        if n in SOLS:
+            return SOL
     return CONSTRUCTION
 
 
 def genre(cle):
-    """1 portillon, 2 barrière, 3 trappe, 4 andésite (0 : pas concerné ; trappe ouverte : jamais)."""
+    """1 portillon, 2 barrière, 3 trappe ; 4 andésite, 5 escalier, 6 dalle (0 : pas concerné ; trappe ouverte : jamais)."""
     e, n = cle.split("[")[0].split(":")
     if e != "minecraft":
         return 0
-    if n == "andesite":
-        return 4
+    if n in ECORCE:
+        return ECORCE[n]
     return 1 if n in PORTILLONS else 2 if n in BARRIERES else 3 if n in TRAPPES and "open=true" not in cle else 0
 
 
 @njit(cache=True)
+def est_ecorce(b, cats, g, y, z, x):
+    """Andésite (4), escalier (5) ou dalle (6) d'un arbre : en écorce ?"""
+    H, N, X = b.shape
+    if y < 2 or y >= H - 2:
+        return False
+    bas, haut = cats[b[y - 1, z, x]], cats[b[y + 1, z, x]]
+    ok = haut == TRONC_BOIS or bas == TRONC_BOIS
+    if g == 4:
+        ok = ok or (haut == BOIS and cats[b[y + 2, z, x]] == TRONC_BOIS) or (bas == BOIS and cats[b[y - 2, z, x]] == TRONC_BOIS)
+    if g == 6:
+        if not (bas == AIR or bas == FEUILLE or bas == BRANCHE or bas == TRONC or bas == TRONC_BOIS):
+            return False
+        ok = ok or bas != AIR or haut == TRONC or haut == FEUILLE or haut == BRANCHE
+    for dz in range(-1, 2):
+        for dx in range(-1, 2):
+            zz, xx = z + dz, x + dx
+            if (dz == 0 and dx == 0) or zz < 0 or xx < 0 or zz >= N or xx >= X:
+                continue
+            c = cats[b[y, zz, xx]]
+            if c == CONSTRUCTION:
+                return False
+            if g != 4 and (dz == 0 or dx == 0):
+                ok = ok or c == TRONC_BOIS or (g == 6 and (c == TRONC or c == FEUILLE or c == BRANCHE))
+    return ok
+
+
+@njit(cache=True)
 def est_branche(b, cats, g, y, z, x):
+    if g >= 4:
+        return est_ecorce(b, cats, g, y, z, x)
     H, N, X = b.shape
     if y < 2 or y >= H - 1:
         return False
     bas = cats[b[y - 1, z, x]]
-    if g == 4:                                                           # andésite prise dans un tronc
-        if bas != TRONC_BOIS and cats[b[y + 1, z, x]] != TRONC_BOIS:
-            return False
-        for q in range(4):
-            zz, xx = z + (-1 if q == 0 else 1 if q == 1 else 0), x + (-1 if q == 2 else 1 if q == 3 else 0)
-            if 0 <= zz < N and 0 <= xx < X and cats[b[y, zz, xx]] == CONSTRUCTION:
-                return False
-        return True
     if not (bas == AIR or bas == FEUILLE):
         if g == 2 or bas != BRANCHE:
             return False
@@ -94,7 +123,7 @@ def est_branche(b, cats, g, y, z, x):
         if zz < 0 or xx < 0 or zz >= N or xx >= X:
             continue
         c = cats[b[yy, zz, xx]]
-        if c == CONSTRUCTION and q != 4:
+        if (c == CONSTRUCTION or c == SOL) and q != 4:
             return False
         if c == FEUILLE or c == TRONC or c == TRONC_BOIS:
             touche = True

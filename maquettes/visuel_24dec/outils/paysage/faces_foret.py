@@ -24,7 +24,7 @@ def famille(k):
     n = k.split("[")[0].split(":")[1]
     if n.endswith("_leaves"):
         return "feuilles"
-    if k.endswith("[m=tronc]"):
+    if "apercu_ecorce" in n:
         return "sol et blocs pleins"
     if "apercu_branche" in n or n.endswith("_fence_gate") or n == "spruce_trapdoor" or n.endswith("_fence"):
         return "branches (portillons, barrières, trappes)"

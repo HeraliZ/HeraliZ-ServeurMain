@@ -43,7 +43,7 @@ def banche(g, couleur, planches=4, trous_=False, traits=0, coule=0.6, gr=0.016, 
         yy, xx = np.mgrid[0:G, 0:G] + 0.5
         for a, b in ((0.375, 0.25), (0.375, 0.75)):
             e = np.hypot(yy - a * G, xx - b * G)
-            img = eclat(img, (1 - 0.55 * lisse(8.5, 6.5, e)) * (1 + 0.16 * np.exp(-((np.hypot(yy - a * G - 2, xx - b * G - 2) - 9) / 2) ** 2)))
+            img = eclat(img, (1 - 0.32 * lisse(8.5, 5.0, e)) * (1 + 0.16 * np.exp(-((np.hypot(yy - a * G - 2, xx - b * G - 2) - 9) / 2) ** 2)))
     for _ in range(traits):
         img = graver(img, fissure(r, G, (r.uniform(20, 60), r.uniform(60, 190)), np.pi / 2 + r.uniform(-0.5, 0.5), r.uniform(150, 200), 2.6, 0.28, 1), 0.42)
     return tons(net(reduire(img, N), 0.35), nb)

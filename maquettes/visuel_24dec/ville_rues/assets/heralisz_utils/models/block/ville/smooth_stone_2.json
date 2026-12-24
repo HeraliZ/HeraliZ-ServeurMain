@@ -3,6 +3,6 @@
  "textures": {
   "top": "heralisz_utils:block/ville/smooth_stone_2",
   "bottom": "heralisz_utils:block/ville/smooth_stone_mur",
-  "side": "heralisz_utils:block/ville/smooth_stone_mur"
+  "side": "heralisz_utils:block/ville/smooth_stone_mur_2"
  }
 }

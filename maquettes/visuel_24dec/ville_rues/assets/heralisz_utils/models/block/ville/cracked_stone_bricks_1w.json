@@ -3,6 +3,6 @@
  "textures": {
   "top": "minecraft:block/cracked_stone_bricks",
   "bottom": "heralisz_utils:block/ville/cracked_stone_bricks_mur",
-  "side": "heralisz_utils:block/ville/cracked_stone_bricks_mur"
+  "side": "heralisz_utils:block/ville/cracked_stone_bricks_mur_2"
  }
 }

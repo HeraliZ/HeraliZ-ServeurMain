@@ -167,8 +167,6 @@ def dessiner(lot):
     lot.image(NS + "/textures/block/branches/rameau", rameau())
     for nom, m in modeles().items():
         lot.json("%s/models/block/branches/%s.json" % (NS, nom), m)
-    ec = NS + ":block/ecorces/sombre"                                    # andésite prise dans un tronc : même cube, en écorce
-    lot.json("%s/models/block/branches/tronc.json" % NS, {"parent": "minecraft:block/cube_column", "textures": {"end": ec, "side": ec}})
 
 
 if __name__ == "__main__":

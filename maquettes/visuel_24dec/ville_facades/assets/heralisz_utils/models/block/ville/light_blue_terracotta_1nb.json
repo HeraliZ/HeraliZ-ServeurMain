@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/cube_bottom_top",
+ "textures": {
+  "top": "minecraft:block/light_blue_terracotta",
+  "bottom": "heralisz_utils:block/ville/gray_concrete_plafond",
+  "side": "heralisz_utils:block/ville/light_blue_terracotta_mur"
+ }
+}

@@ -87,14 +87,14 @@ def bitume(g, couleur, force=1.0, traits=0, herbe=0, colmate=0, reprise=0.0):
 def bitumes(lot):
     """Côtés : ces deux laines bouchent aussi les murs abîmés, au milieu des briques à nu ; elles y montrent la même brique noircie, dans les mêmes
     rangs (essai d'un remblai de gravats : le carré se voyait de nouveau). Dessous : plafond de béton."""
-    murs = [(2, trous(341, None, 0.74, suie=0.30, usure=0.20)), (1, trous(342, {"g": 0.30, "h": 0.2}, 0.74, suie=0.26, usure=0.16)), (1, trous(343, {"d": 0.3, "b": 0.2}, 0.74, suie=0.28))]
+    murs = [(8, trous(341, None, 0.74, suie=0.30, usure=0.20)), (1, trous(342, {"g": 0.30, "h": 0.2}, 0.74, suie=0.26, usure=0.16)), (1, trous(343, {"d": 0.3, "b": 0.2}, 0.74, suie=0.28))]
     plafond = chape(351, (130, 126, 117), "Concrete048", 0.5, 0.055)
     b = (93, 93, 91)                                                     # gris moyen, à peine froid
     lot.bloc("black_wool", [(6, bitume(1, b)), (5, bitume(2, b)), (2, bitume(3, b, colmate=1)), (1, bitume(4, b, traits=2, herbe=14)), (1, bitume(9, b, reprise=0.3))], tours=True,
              cotes=murs, dessous=plafond)
     c = (108, 106, 101)                                                  # plus ancien, plus clair
     lot.bloc("green_wool", [(5, bitume(5, c, 1.05)), (4, bitume(6, c, 1.05)), (2, bitume(7, c, 1.05, traits=2)), (1, bitume(8, c, 1.05, traits=2, herbe=26)), (1, bitume(10, c, colmate=1))],
-             tours=True, cotes=[(2, "heralisz_utils:block/ville/black_wool_mur"), (1, "heralisz_utils:block/ville/black_wool_mur_2")], dessous="heralisz_utils:block/ville/black_wool_plafond")
+             tours=True, cotes=[(8, "heralisz_utils:block/ville/black_wool_mur"), (1, "heralisz_utils:block/ville/black_wool_mur_2"), (1, "heralisz_utils:block/ville/black_wool_mur_3")], dessous="heralisz_utils:block/ville/black_wool_plafond")
 
 
 # ------------------------------------------------------------------------------------------------ chapes et bétons
