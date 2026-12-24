@@ -1,75 +1,8 @@
 {
- "render_type": "minecraft:cutout",
- "textures": {
-  "maille": "heraliz_decors:block/grillage_maille",
-  "acier": "heraliz_decors:block/grillage_acier",
-  "barbeles": "heraliz_decors:block/grillage_barbeles",
-  "particle": "heraliz_decors:block/grillage_acier"
- },
- "elements": [
-  {
-   "from": [
-    7.25,
-    0,
-    7.25
-   ],
-   "to": [
-    8.75,
-    23,
-    8.75
-   ],
-   "faces": {
-    "north": {
-     "texture": "#acier"
-    },
-    "south": {
-     "texture": "#acier"
-    },
-    "east": {
-     "texture": "#acier"
-    },
-    "west": {
-     "texture": "#acier"
-    },
-    "up": {
-     "texture": "#acier"
-    },
-    "down": {
-     "texture": "#acier"
-    }
-   }
-  },
-  {
-   "from": [
-    6.9,
-    23,
-    6.9
-   ],
-   "to": [
-    9.1,
-    23.6,
-    9.1
-   ],
-   "faces": {
-    "north": {
-     "texture": "#acier"
-    },
-    "south": {
-     "texture": "#acier"
-    },
-    "east": {
-     "texture": "#acier"
-    },
-    "west": {
-     "texture": "#acier"
-    },
-    "up": {
-     "texture": "#acier"
-    },
-    "down": {
-     "texture": "#acier"
-    }
-   }
-  }
- ]
+  "credit": "HeraliZ, atelier des modèles du 24/12",
+  "render_type": "minecraft:cutout",
+  "textures": {"0": "heraliz_decors:block/grillage", "particle": "heraliz_decors:block/grillage"},
+  "elements": [
+    {"from": [7.25, 0, 7.25], "to": [8.75, 23.6, 8.75], "faces": {"north": {"uv": [0.0625, 0.125, 0.5625, 15.625], "texture": "#0"}, "south": {"uv": [0.0625, 0.125, 0.5625, 15.625], "texture": "#0"}, "east": {"uv": [0.6875, 0.125, 1.1875, 15.625], "texture": "#0"}, "west": {"uv": [0.6875, 0.125, 1.1875, 15.625], "texture": "#0"}, "up": {"uv": [7.8125, 9.25, 8.5, 10.625], "texture": "#0"}}}
+  ]
 }

@@ -55,7 +55,10 @@ def etat():
 def ecrire(A):
     for sous, obj in (("models/block", modele()), ("models/item", objet()), ("blockstates", etat())):
         os.makedirs(os.path.join(A, sous), exist_ok=True)
-        with open(os.path.join(A, sous, BLOC + ".json"), "w", encoding="utf-8") as f:
+        chemin = os.path.join(A, sous, BLOC + ".json")
+        if os.path.exists(chemin) and "atelier des modèles du 24/12" in open(chemin, encoding="utf-8").read():
+            continue                                                 # modèle refait (maquettes/modeles_24dec) : gardé
+        with open(chemin, "w", encoding="utf-8") as f:
             json.dump(obj, f, indent=1)
 
 

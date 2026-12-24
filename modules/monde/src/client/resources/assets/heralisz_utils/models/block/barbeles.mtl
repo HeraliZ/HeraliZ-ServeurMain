@@ -1,0 +1,6 @@
+newmtl corps
+map_Kd heralisz_utils:block/barbeles
+Ka 0 0 0
+newmtl lumiere
+map_Kd heralisz_utils:block/barbeles
+Ka 1 1 1

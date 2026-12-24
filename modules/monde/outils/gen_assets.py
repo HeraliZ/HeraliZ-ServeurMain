@@ -25,7 +25,17 @@ def dossier(*p):
     return d
 
 
+def refait(chemin):
+    """Modèle refait dans l'atelier du 24/12 (maquettes/modeles_24dec) : ce script ne le réécrit plus."""
+    if not os.path.exists(chemin):
+        return False
+    with open(chemin, encoding="utf-8") as f:
+        return "atelier des modèles du 24/12" in f.read()
+
+
 def ecrire_json(chemin, obj):
+    if refait(chemin):
+        return
     os.makedirs(os.path.dirname(chemin), exist_ok=True)
     with open(chemin, "w", encoding="utf-8") as f:
         json.dump(obj, f, indent=1, ensure_ascii=False)

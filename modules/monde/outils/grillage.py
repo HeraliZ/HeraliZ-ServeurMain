@@ -219,7 +219,10 @@ def ecrire(A):
     for n, im in textures().items():
         im.save(os.path.join(d, n + ".png"))
     for n, m in modeles().items():
-        with open(os.path.join(A, "models", "block", n + ".json"), "w", encoding="utf-8") as f:
+        chemin = os.path.join(A, "models", "block", n + ".json")
+        if os.path.exists(chemin) and "atelier des modèles du 24/12" in open(chemin, encoding="utf-8").read():
+            continue                                                 # modèle refait (maquettes/modeles_24dec) : gardé
+        with open(chemin, "w", encoding="utf-8") as f:
             json.dump(m, f, indent=1)
     for n, m in objets().items():
         with open(os.path.join(A, "models", "item", n + ".json"), "w", encoding="utf-8") as f:
