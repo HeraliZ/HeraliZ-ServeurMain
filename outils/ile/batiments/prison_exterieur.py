@@ -101,7 +101,7 @@ def prison_cour(v, alea, o):
     meubler(v, 0, 1, 0, "14 37 e banc_musculation ; 14 40 e banc_musculation ; 18 36 s banc_musculation ; 25 40 n t2_sac_sport ; 22 41 n t1_poubelle_metal ; 17 41 s t3_loot_prison_4")
     for x in (21, 25):
         v.boite(x, 1, 36, x, 3, 36, "d:treillis_acier")
-    v.boite(21, 4, 36, 25, 4, 36, "d:treillis_acier"); v.meuble(23, 2, 36, "sac_frappe", "south")
+    v.boite(21, 4, 36, 25, 4, 36, "d:treillis_acier"); v.meuble(23, 1, 36, "sac_frappe", "south")
     v.boite(19, 1, 40, 19, 2, 40, "iron_bars"); v.boite(20, 2, 40, 20, 2, 40, "iron_bars"); v.boite(21, 1, 40, 21, 2, 40, "iron_bars")
     # ------------------------------------------------------------------ tables scellées au sud-est, braséro, matelas brûlés, barricade
     for x, z in ((33, 35), (39, 37), (45, 34), (36, 41)):

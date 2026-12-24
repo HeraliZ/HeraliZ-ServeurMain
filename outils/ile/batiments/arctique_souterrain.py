@@ -285,7 +285,7 @@ def arctique_labo_souterrain(v, alea, o):
     meubler(v, 0, F + 1, 0, """
         6 23 e t6_rack_carottes ; 5 20 e pompe_industrielle ; 13 26 n t5_caisse_pieces_blinde ; 14 17 o t5_caisse_fusees ; 9 15 s d:caisse_materiel_polaire ; 8 26 n t4_caisse_genie ; 16 21 o d:treuil_cable
         61 26 s d:armoire_combinaisons ; 62 26 s d:combinaison_nrbc ; 63 26 s d:combinaison_nrbc ; 61 34 n douche_murale ; 62 34 n douche_murale ; 64 34 n t5_kit_decontamination ; 61 28 e t5_casier_militaire_ouvert ; 64 32 o soins5_chariot_soins_renverse ; 62 32 s papiers_au_sol
-        67 26 s t5_bureau_militaire ; 68 27 n chaise_bureau ; 71 26 s casier_militaire ; 70 26 s casier_militaire ; 71 28 o t5_armoire_fusils_ouverte ; 71 34 n t4_caisses_munitions ; 70 33 o tableau_liege 1
+        67 26 s t5_bureau_militaire ; 68 27 n chaise_bureau ; 71 26 s casier_militaire ; 70 26 s casier_militaire ; 71 28 o t5_armoire_fusils_ouverte ; 71 34 n t4_caisses_munitions ; 71 33 o tableau_liege 1
         76 34 n t5_etagere_militaire ; 80 33 n t5_caisses_militaires_renversees ; 85 30 o pupitre_commande_eteint ; 85 27 o t6_terminal_biometrique ; 83 34 n t5_caisse_nrbc ; 74 26 e armoire_electrique_ouverte ; 77 30 s cables_au_sol
         78 29 s sacs_sable ; 79 29 s sacs_sable ; 80 29 s sacs_sable ; 81 29 o sacs_sable_angle ; 82 31 n chaise_bureau_renversee ; 74 30 e casier_militaire_tombe
         74 12 s t6_coffre_fort_grand ; 76 12 s t6_cage_munitions ; 78 12 s t6_vitrine_arme ; 81 12 s t6_caisse_missiles ; 84 12 s t6_armoire_forte ; 85 14 o t6_etagere_labo ; 85 18 o t6_dewar_azote ; 74 14 e t6_caisse_prototype ; 74 17 e t6_ratelier_mural

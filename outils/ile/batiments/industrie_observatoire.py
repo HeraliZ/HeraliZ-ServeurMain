@@ -91,7 +91,7 @@ def observatoire(v, alea, o):
     # hall : maquettes, vitrines, banc ; plancher d'observation : pupitre, échelle roulante, archives
     for x, y, z, n, f in ((cx - 6, 1, cz + 3, "bibliotheque", "east"), (cx - 6, 1, cz + 4, "bibliotheque", "east"), (cx + 6, 1, cz + 2, "l:t6_vitrine_arme" if False else "table_navigation", "west"), (cx + 5, 1, cz - 4, "l:t2_malle", "south"), (cx + 4, 1, cz + 5, "=d:banc_parc", "north"),
                           (cx - 4, 1, cz - 5, "cartons_eventres", "south"), (cx + 6, 1, cz - 1, "l:t3_extincteurs", "west"), (cx - 4, 6, cz + 5, "pupitre_commande", "north"), (cx - 4, 6, cz + 4, "chaise_bureau", "south"), (cx + 5, 6, cz + 3, "etagere_scelles", "west"), (cx + 6, 6, cz - 1, "l:t5_caisse_optiques", "west"),
-                          (cx - 6, 6, cz - 2, "l:t5_poste_observation", "east"), (cx + 4, 6, cz - 4, "etagere_archives_penchee", "south"), (cx - 5, 6, cz + 1, "tableau_blanc", "east")):
+                          (cx - 6, 6, cz - 2, "l:t5_poste_observation", "east"), (cx + 4, 6, cz - 4, "etagere_archives_penchee", "south"), (cx - 3, 6, cz, "tableau_blanc", "west")):
         tente(v, x, y, z, n, f, 1)
     v.pose(cx - 3, 4, cz + 4, "d:lampe_suspendue[taille=moyen]"), v.pose(cx + 4, 4, cz + 3, "d:lampe_suspendue[taille=moyen]")
     # ---- toit-terrasse de l'aile : on y sort par la galerie de la coupole ; petite coupole, instruments météo

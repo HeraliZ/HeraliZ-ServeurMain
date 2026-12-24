@@ -174,7 +174,7 @@ def isolement(v, alea, c, F):
     # rez : la rotonde elle-même
     meubler(v, 0, 1, 0, """
         6 8 e banc_eglise ; 22 19 o casiers_ecole ; 22 20 o casiers_ecole_ouverts ; 9 5 s t3_boucliers ; 19 5 s table_renversee ; 17 7 s chaise_bois_renversee ; 8 18 e matelas_brule ; 10 20 s papiers_au_sol ; 18 9 s cartons_eventres ; 20 8 o t3_loot_prison_1
-        24 10 o telephone_mural 1 ; 24 11 o telephone_mural 1 ; 5 12 s t1_distributeur_snacks""".replace("; 5 12 s t1_distributeur_snacks", ""))
+        26 10 o telephone_mural 1 ; 26 11 o telephone_mural 1 ; 5 12 s t1_distributeur_snacks""".replace("; 5 12 s t1_distributeur_snacks", ""))
     for f, x, z in (("north", c, 3), ("west", 3, c), ("east", 25, c), ("south", c, 25)):
         v.meuble(x, 3, z, "neon_plafonnier", "east") if v.lire(x, 4, z) > 1 and v.lire(x, 3, z) == 1 else None
     hors_circulation(v, 1, 12, 1, 27, 25, 27)

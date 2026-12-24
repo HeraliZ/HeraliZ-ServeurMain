@@ -31,7 +31,7 @@ def sentinelle_baraquement_pavillon(v, alea, o):
     leg.update({"U": "casier_militaire s", "G": "t4_casier_militaire s"})
     etage(v, 0, 3, nord + cou, leg, 2, 3, mur=M, cloison=I, sol="d:linoleum_vert", vitre=VITRE_G, porte="b:door_office", bas="d:beton_peint_vert", portes={"<": "d:porte_douane w", ">": "d:porte_douane e"},
           sols=[(25, 4, 34, 7, "d:carrelage_vert")], lum=0.6, plafond=P)
-    leg = {"V": "casier_militaire s", "C": "t4_casier_militaire s", "x": "t4_paquetage s", "B": "lit_superpose n", "t": "tableau_liege s 2", "p": "plante_morte n", "S": "t4_classeur_metal s", "K": "t4_armoire_fusils_ouverte s",
+    leg = {"V": "casier_militaire s", "C": "t4_casier_militaire s", "x": "t4_paquetage s", "B": "lit_superpose n", "t": "tableau_liege e 2", "p": "plante_morte n", "S": "t4_classeur_metal s", "K": "t4_armoire_fusils_ouverte s",
            "N": "t4_bureau_militaire s", "n": "chaise_bureau n", "m": "machine_a_laver s", "E": "t3_etagere_vetements s", "T": "table_cuisine s", "a": "t1_panier_linge s", "F": "t3_etagere_vetements_penchee n",
            "y": "t1_tas_vetements n"}
     etage(v, 0, 3, sud, leg, 2, 11, mur=M, cloison=I, sol="d:linoleum_vert", vitre=VITRE_G, porte="b:door_office", bas="d:beton_peint_vert", portes={"1": "birch_door s"}, sols=[(25, 12, 34, 15, "d:carrelage_vert"), (15, 12, 18, 15, LINO)],

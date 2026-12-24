@@ -1028,7 +1028,7 @@ def c_mineurs(v, al, o):
     s.adosse("o", 1, "d:siege_gare")
     s.adosse("o", 2, "d:siege_gare")
     s.adosse("n", 7, "horloge_murale", haut=2)
-    s.adosse("n", 5, "tableau_liege", haut=2) if v.libre(75, 2, 60) else None
+    s.adosse("n", 4, "tableau_liege", haut=2) if v.libre(74, 2, 60) else None
     s.a(6, 2, "chaise_bois_renversee", "south")
     s.a(4, 3, "papiers_au_sol", "south")
     s.tubes([(2, 3), (6, 1)], "AA")

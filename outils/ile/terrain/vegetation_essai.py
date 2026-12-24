@@ -233,7 +233,7 @@ def _candidats(T, F, C, passe):
     return x[ok], z[ok], fm[ok], r.astype(np.float64), len(TAILLES) - passe + 0.55 * ta[ok] + 0.45 * u4[ok], tirages(4, s + 7, M)[ok]
 
 
-RIVES, BOULEAU = 0.85, 1.06                                             # force de l'éclaircie au bord de l'eau douce (0 : aucune) ; écart entre bouleaux, leur cime est devenue plus étroite
+RIVES, BOULEAU = 0.85, 1.07                                             # force de l'éclaircie au bord de l'eau douce (0 : aucune) ; écart entre bouleaux, leur cime est devenue plus étroite
 def BOULEAUX(F): return [i + q for i in F["idx"].get("bouleau", []) for q in range(4)]  # noqa: E302
 
 

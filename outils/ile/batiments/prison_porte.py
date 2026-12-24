@@ -136,7 +136,7 @@ def prison_porte(v, alea, o):
         1 9 e comptoir_accueil ; 2 9 e t1_poubelle_metal ; 3 15 n d:siege_gare ; 5 15 n d:siege_gare ; 13 9 s casiers_ecole ; 14 9 s t3_casiers_ecole_ouverts ; 1 11 e tableau_liege 1 ; 12 15 n plante_morte ; 10 12 s papiers_au_sol ; 1 13 e t1_distributeur_snacks
         1 1 s table_cuisine ; 4 1 s t3_etagere_scelles ; 7 1 s t3_caisse_douane ; 1 6 e t3_sac_saisie ; 2 7 n d:chaise_metal ; 5 7 n t3_mallette_radar ; 4 4 s cartons_eventres
         9 1 s d:portique_lavage ; 14 1 s t3_boucliers ; 14 7 n telephone_mural 1 ; 10 7 n banc_eglise ; 14 4 o t3_herse_cloutee
-        25 15 n t3_bureau_police ; 27 15 n t4_poste_radio ; 24 10 e casier_militaire ; 24 11 e t4_casier_militaire_ouvert ; 31 7 s t4_etagere_militaire ; 31 15 n fontaine_eau ; 28 8 s table_cuisine ; 28 9 n d:chaise_metal ; 29 7 s d:chaise_metal ; 31 11 o tableau_liege 1
+        25 15 n t3_bureau_police ; 27 15 n t4_poste_radio ; 24 10 e casier_militaire ; 24 11 e t4_casier_militaire_ouvert ; 31 7 s t4_etagere_militaire ; 31 15 n fontaine_eau ; 28 8 s table_cuisine ; 28 9 n d:chaise_metal ; 29 7 s d:chaise_metal ; 32 11 o tableau_liege 1
         34 15 n t4_armoire_fusils_ouverte ; 35 15 n t3_armoire_fusils_ouverte ; 36 15 n t4_caisse_munitions_bois ; 37 13 o t4_etagere_militaire_penchee ; 37 8 o t4_gilets_pare_balles ; 34 7 s t4_caisse_grenades ; 34 12 s t4_caisses_militaires_renversees
         25 5 n t1_classeur_metal ; 36 1 s toilettes ; 37 1 s toilettes ; 37 3 o lavabo_colonne ; 34 5 n t1_chariot_menage""".replace("9 1 s d:portique_lavage ; ", "").replace("37 8 o t4_gilets_pare_balles ; ", "37 9 o t4_gilets_pare_balles ; "))
     meubler(v, X0, E + 1, Z0, """

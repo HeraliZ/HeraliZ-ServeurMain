@@ -124,10 +124,10 @@ def aero_tour_controle(v, alea, o):
                             "P": "t4_bureau_militaire n; tableau_liege n 3", "W": "t4_table_tactique n", "q": "t5_caisse_transmissions n", "Q": "armoire_electrique n"},
           19, 8, sol="d:sol_prison", **D)
     # ---------------------------------------------------------------- salle radar (y = 21, plafond à 26), en encorbellement d'un bloc
-    radar = ["###############", "", "", "", "", "", "", "#+++v+++......#", "#...........T,#", "#E............#", "#e.R,.R,.R,...#", "#...n..n..x..D#", "#............D#",
+    radar = ["###############", "", "", "", "", "", "", "#+++v+++.....,#", "#.............#", "#E............#", "#e.R,.R,.R,...#", "#...n..n..x..D#", "#............D#",
              "#K,Q,.G.H.I,..#", "###############"]
-    radar[1:7] = ["########C,C,..#", "##.....+......#", "##.....+.n..n.#", "##.....+A,A,.J#", "##.....+.....J#", "##.....+......#"]
-    etage(v, 21, 4, radar, {"C": "console_radar s", "A": "t5_table_tactique n", "n": "chaise_bureau n", "x": "chaise_bureau_renversee n", "T": "ecran_mural_casse s 2", "E": "t5_sac_radio e", "e": "t4_porte_cartes e",
+    radar[1:7] = ["########C,C,..#", "##.....+......#", "##.....+.n..n.#", "##.....+A,A,.J#", "##.....+.....J#", "##.....+.....T#"]
+    etage(v, 21, 4, radar, {"C": "console_radar s", "A": "t5_table_tactique n", "n": "chaise_bureau n", "x": "chaise_bureau_renversee n", "T": "ecran_mural_casse w 2", "E": "t5_sac_radio e", "e": "t4_porte_cartes e",
                             "R": "console_radar s", "D": "d:console_sonar w", "K": "t4_etagere_archives n", "Q": "t5_bureau_militaire n", "G": "t5_caisse_optiques n", "H": "armoire_electrique n", "I": "ecran_mural n 2",
                             "J": "d:console_navigation w"}, 18, 7, sol="d:sol_prison", mur=M, cloison="cyan_terracotta", porte="b:metal_door", lum=0.3, pas=6)
     # ---------------------------------------------------------------- vigie (y = 26, toit à 31)

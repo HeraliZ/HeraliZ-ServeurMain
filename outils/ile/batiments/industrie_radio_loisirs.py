@@ -155,7 +155,7 @@ def radio_fetes(v, alea, o):
         v.pose(x, 3, 7, "air")
     for x, z, n, f in ((13, 4, "etagere_vetements", "south"), (15, 4, "etagere_vetements_penchee", "south"), (17, 4, "portant_vetements", "south"), (20, 4, "l:t2_malle", "south"), (21, 4, "mannequin", "south"), (22, 5, "l:t4_cantine_officier", "south"),
                        (27, 4, "portant_vetements", "south"), (29, 4, "etagere_vetements", "south"), (32, 5, "etagere_vetements_tombee", "south"), (35, 4, "l:t6_brouilleur", "south"), (34, 6, "cartons_eventres", "north"), (30, 6, "l:t5_caisse_optiques", "north"),
-                       (18, 10, "=d:auto_tamponneuse", "east"), (31, 10, "=d:cheval_carrousel", "west"), (20, 12, "l:t5_poste_commandement", "south"), (28, 12, "table_tactique", "south"), (29, 11, "chaise_bureau_renversee", "south"), (23, 9, "tableau_liege", "south")):
+                       (18, 10, "=d:auto_tamponneuse", "east"), (31, 10, "=d:cheval_carrousel", "west"), (20, 12, "l:t5_poste_commandement", "south"), (28, 12, "table_tactique", "south"), (29, 11, "chaise_bureau_renversee", "south"), (23, 8, "tableau_liege", "south")):
         objet(v, x, 3, z, n, f) if v.libre(x, 3, z) else None
     # ---- meubles et butin
     for x, y, z, n, f in ((10, 1, 35, "comptoir_accueil", "east"), (10, 1, 36, "comptoir_accueil", "east"), (10, 1, 37, "comptoir_accueil", "east"), (8, 1, 36, "chaise_bureau", "east"), (7, 1, 33, "portant_vetements", "east"), (7, 1, 38, "l:t5_caisse_medicale_onu", "east"),

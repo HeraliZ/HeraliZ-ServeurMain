@@ -33,6 +33,8 @@ for q in PL.ZONES + PL.HAMEAUX:
 print("arbres par lieu :", " ; ".join(l))
 fa = np.zeros((256, 256), np.int64); np.add.at(fa, (D[:, 1] >> 4, D[:, 0] >> 4), F["faces"][D[:, 2]]); ar = np.zeros((256, 256), np.int64); np.add.at(ar, (A[:, 1] >> 4, A[:, 0] >> 4), 1)
 for nom, v in (("arbres", ar), ("faces de près", fa)): q = nd.uniform_filter(v.astype(float), 7); print("%s par tronçon : carré le plus dense %.1f, au plus %d" % (nom, q.max(), v.max()))
+riv = (T["eau"] > PL.MER).reshape(256, 16, 256, 16).sum((1, 3)) >= 10; w = np.where(riv, fa, -1); i, j = np.unravel_index(w.argmax(), w.shape); de = nd.distance_transform_edt(T["eau"] <= PL.MER)[A[:, 1], A[:, 0]]
+print("rivières et lacs : pire tronçon %d faces de près, vers (%d, %d) ; 99 %% à moins de %d ; total %d sur %d tronçons ; arbres à moins de 16 blocs de l'eau douce %d, à moins de 30 : %d" % (w.max(), j * 16 + 8 - O, i * 16 + 8 - O, np.percentile(fa[riv], 99), fa[riv].sum(), riv.sum(), (de < 16).sum(), (de < 30).sum()))
 # boîte de chaque bâtiment (hors site du silo, dont la pelouse est rendue à la végétation) : un tronc dedans ?
 B_ = np.zeros((N, N), np.uint8)
 for p in P["poses"]:
