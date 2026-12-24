@@ -1,0 +1,101 @@
+{
+ "credit": "HeraliZ, meubles de la nouvelle carte",
+ "loader": "forge:obj",
+ "model": "heraliz_decors:models/block/meubles2/lampadaire_salon.obj",
+ "flip_v": false,
+ "automatic_culling": false,
+ "shade_quads": true,
+ "emissive_ambient": true,
+ "ambientocclusion": false,
+ "render_type": "minecraft:solid",
+ "textures": {
+  "particle": "minecraft:block/iron_block"
+ },
+ "display": {
+  "gui": {
+   "rotation": [
+    30,
+    45,
+    0
+   ],
+   "translation": [
+    -0.0,
+    -2.61,
+    -1.51
+   ],
+   "scale": [
+    0.502,
+    0.502,
+    0.502
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -0.0,
+    -1.29,
+    -0.0
+   ],
+   "scale": [
+    0.215,
+    0.215,
+    0.215
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -0.0,
+    -2.61,
+    -0.0
+   ],
+   "scale": [
+    0.435,
+    0.435,
+    0.435
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    -0.0,
+    -0.44,
+    -1.63
+   ],
+   "scale": [
+    0.282,
+    0.282,
+    0.282
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -0.0,
+    -1.91,
+    -0.0
+   ],
+   "scale": [
+    0.318,
+    0.318,
+    0.318
+   ]
+  }
+ }
+}

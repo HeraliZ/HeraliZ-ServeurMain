@@ -1,0 +1,30 @@
+newmtl commun
+map_Kd heraliz_decors:block/meubles2/commun
+Ka 0 0 0
+newmtl commun_lum
+map_Kd heraliz_decors:block/meubles2/commun
+Ka 1 1 1
+newmtl maison
+map_Kd heraliz_decors:block/meubles2/maison
+Ka 0 0 0
+newmtl maison_lum
+map_Kd heraliz_decors:block/meubles2/maison
+Ka 1 1 1
+newmtl bureau
+map_Kd heraliz_decors:block/meubles2/bureau
+Ka 0 0 0
+newmtl bureau_lum
+map_Kd heraliz_decors:block/meubles2/bureau
+Ka 1 1 1
+newmtl soins
+map_Kd heraliz_decors:block/meubles2/soins
+Ka 0 0 0
+newmtl soins_lum
+map_Kd heraliz_decors:block/meubles2/soins
+Ka 1 1 1
+newmtl magasin
+map_Kd heraliz_decors:block/meubles2/magasin
+Ka 0 0 0
+newmtl magasin_lum
+map_Kd heraliz_decors:block/meubles2/magasin
+Ka 1 1 1

@@ -1,0 +1,101 @@
+{
+ "credit": "HeraliZ, meubles de la nouvelle carte",
+ "loader": "forge:obj",
+ "model": "heraliz_decors:models/block/meubles2/lit_hopital_renverse.obj",
+ "flip_v": false,
+ "automatic_culling": false,
+ "shade_quads": true,
+ "emissive_ambient": true,
+ "ambientocclusion": false,
+ "render_type": "minecraft:solid",
+ "textures": {
+  "particle": "minecraft:block/iron_block"
+ },
+ "display": {
+  "gui": {
+   "rotation": [
+    30,
+    45,
+    0
+   ],
+   "translation": [
+    2.63,
+    -0.69,
+    2.38
+   ],
+   "scale": [
+    0.445,
+    0.445,
+    0.445
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0.07,
+    0.25,
+    1.53
+   ],
+   "scale": [
+    0.191,
+    0.191,
+    0.191
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0.14,
+    0.51,
+    3.09
+   ],
+   "scale": [
+    0.386,
+    0.386,
+    0.386
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    1.47,
+    -1.22,
+    0.67
+   ],
+   "scale": [
+    0.25,
+    0.25,
+    0.25
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    1.66,
+    0.37,
+    1.52
+   ],
+   "scale": [
+    0.281,
+    0.281,
+    0.281
+   ]
+  }
+ }
+}

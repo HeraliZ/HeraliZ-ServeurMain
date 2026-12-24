@@ -1,0 +1,101 @@
+{
+ "credit": "HeraliZ, meubles de la nouvelle carte",
+ "loader": "forge:obj",
+ "model": "heraliz_decors:models/block/meubles2/paravent_hopital.obj",
+ "flip_v": false,
+ "automatic_culling": false,
+ "shade_quads": true,
+ "emissive_ambient": true,
+ "ambientocclusion": false,
+ "render_type": "minecraft:solid",
+ "textures": {
+  "particle": "minecraft:block/iron_block"
+ },
+ "display": {
+  "gui": {
+   "rotation": [
+    30,
+    45,
+    0
+   ],
+   "translation": [
+    -2.08,
+    -3.04,
+    0.64
+   ],
+   "scale": [
+    0.367,
+    0.367,
+    0.367
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -1.26,
+    -0.99,
+    -0.0
+   ],
+   "scale": [
+    0.157,
+    0.157,
+    0.157
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -2.55,
+    -2.01,
+    -0.0
+   ],
+   "scale": [
+    0.319,
+    0.319,
+    0.319
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    -1.17,
+    -1.46,
+    -0.95
+   ],
+   "scale": [
+    0.206,
+    0.206,
+    0.206
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -1.31,
+    -1.46,
+    1.31
+   ],
+   "scale": [
+    0.232,
+    0.232,
+    0.232
+   ]
+  }
+ }
+}

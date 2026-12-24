@@ -1,0 +1,101 @@
+{
+ "credit": "HeraliZ, meubles de la nouvelle carte",
+ "loader": "forge:obj",
+ "model": "heraliz_decors:models/block/meubles2/ecran_mural.obj",
+ "flip_v": false,
+ "automatic_culling": false,
+ "shade_quads": true,
+ "emissive_ambient": true,
+ "ambientocclusion": false,
+ "render_type": "minecraft:solid",
+ "textures": {
+  "particle": "minecraft:block/iron_block"
+ },
+ "display": {
+  "gui": {
+   "rotation": [
+    30,
+    45,
+    0
+   ],
+   "translation": [
+    -0.3,
+    -2.54,
+    4.51
+   ],
+   "scale": [
+    0.484,
+    0.484,
+    0.484
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -1.66,
+    0.02,
+    1.48
+   ],
+   "scale": [
+    0.208,
+    0.208,
+    0.208
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -3.36,
+    0.05,
+    2.99
+   ],
+   "scale": [
+    0.42,
+    0.42,
+    0.42
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    -0.17,
+    -2.8,
+    0.78
+   ],
+   "scale": [
+    0.272,
+    0.272,
+    0.272
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -0.19,
+    0.03,
+    3.28
+   ],
+   "scale": [
+    0.306,
+    0.306,
+    0.306
+   ]
+  }
+ }
+}

@@ -1,0 +1,101 @@
+{
+ "credit": "HeraliZ, meubles de la nouvelle carte",
+ "loader": "forge:obj",
+ "model": "heraliz_decors:models/block/meubles2/gaine_tombee.obj",
+ "flip_v": false,
+ "automatic_culling": false,
+ "shade_quads": true,
+ "emissive_ambient": true,
+ "ambientocclusion": false,
+ "render_type": "minecraft:solid",
+ "textures": {
+  "particle": "minecraft:block/iron_block"
+ },
+ "display": {
+  "gui": {
+   "rotation": [
+    30,
+    45,
+    0
+   ],
+   "translation": [
+    2.81,
+    0.36,
+    3.39
+   ],
+   "scale": [
+    0.485,
+    0.485,
+    0.485
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0.02,
+    0.86,
+    1.69
+   ],
+   "scale": [
+    0.208,
+    0.208,
+    0.208
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0.04,
+    1.74,
+    3.41
+   ],
+   "scale": [
+    0.421,
+    0.421,
+    0.421
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    1.58,
+    -1.2,
+    1.49
+   ],
+   "scale": [
+    0.272,
+    0.272,
+    0.272
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    1.78,
+    1.27,
+    1.74
+   ],
+   "scale": [
+    0.307,
+    0.307,
+    0.307
+   ]
+  }
+ }
+}

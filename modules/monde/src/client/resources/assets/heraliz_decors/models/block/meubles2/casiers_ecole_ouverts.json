@@ -1,0 +1,101 @@
+{
+ "credit": "HeraliZ, meubles de la nouvelle carte",
+ "loader": "forge:obj",
+ "model": "heraliz_decors:models/block/meubles2/casiers_ecole_ouverts.obj",
+ "flip_v": false,
+ "automatic_culling": false,
+ "shade_quads": true,
+ "emissive_ambient": true,
+ "ambientocclusion": false,
+ "render_type": "minecraft:solid",
+ "textures": {
+  "particle": "minecraft:block/iron_block"
+ },
+ "display": {
+  "gui": {
+   "rotation": [
+    30,
+    45,
+    0
+   ],
+   "translation": [
+    -0.17,
+    -2.62,
+    -1.5
+   ],
+   "scale": [
+    0.414,
+    0.414,
+    0.414
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -0.05,
+    -1.29,
+    -0.05
+   ],
+   "scale": [
+    0.177,
+    0.177,
+    0.177
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -0.11,
+    -2.62,
+    -0.1
+   ],
+   "scale": [
+    0.359,
+    0.359,
+    0.359
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    -0.09,
+    -0.44,
+    -1.64
+   ],
+   "scale": [
+    0.232,
+    0.232,
+    0.232
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -0.1,
+    -1.91,
+    0.01
+   ],
+   "scale": [
+    0.262,
+    0.262,
+    0.262
+   ]
+  }
+ }
+}

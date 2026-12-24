@@ -1,0 +1,31 @@
+{
+ "variants": {
+  "facing=south,case=0": {
+   "model": "heraliz_decors:block/meubles2/table_renversee"
+  },
+  "facing=south,case=1": {
+   "model": "heraliz_decors:block/meubles2/vide_bois"
+  },
+  "facing=west,case=0": {
+   "model": "heraliz_decors:block/meubles2/table_renversee",
+   "y": 90
+  },
+  "facing=west,case=1": {
+   "model": "heraliz_decors:block/meubles2/vide_bois"
+  },
+  "facing=north,case=0": {
+   "model": "heraliz_decors:block/meubles2/table_renversee",
+   "y": 180
+  },
+  "facing=north,case=1": {
+   "model": "heraliz_decors:block/meubles2/vide_bois"
+  },
+  "facing=east,case=0": {
+   "model": "heraliz_decors:block/meubles2/table_renversee",
+   "y": 270
+  },
+  "facing=east,case=1": {
+   "model": "heraliz_decors:block/meubles2/vide_bois"
+  }
+ }
+}

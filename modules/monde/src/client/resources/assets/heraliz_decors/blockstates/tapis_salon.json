@@ -1,0 +1,79 @@
+{
+ "variants": {
+  "facing=south,case=0": {
+   "model": "heraliz_decors:block/meubles2/tapis_salon"
+  },
+  "facing=south,case=1": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=south,case=2": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=south,case=3": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=south,case=4": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=south,case=5": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=west,case=0": {
+   "model": "heraliz_decors:block/meubles2/tapis_salon",
+   "y": 90
+  },
+  "facing=west,case=1": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=west,case=2": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=west,case=3": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=west,case=4": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=west,case=5": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=north,case=0": {
+   "model": "heraliz_decors:block/meubles2/tapis_salon",
+   "y": 180
+  },
+  "facing=north,case=1": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=north,case=2": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=north,case=3": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=north,case=4": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=north,case=5": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=east,case=0": {
+   "model": "heraliz_decors:block/meubles2/tapis_salon",
+   "y": 270
+  },
+  "facing=east,case=1": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=east,case=2": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=east,case=3": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=east,case=4": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  },
+  "facing=east,case=5": {
+   "model": "heraliz_decors:block/meubles2/vide_laine"
+  }
+ }
+}

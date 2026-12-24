@@ -1,0 +1,101 @@
+{
+ "credit": "HeraliZ, meubles de la nouvelle carte",
+ "loader": "forge:obj",
+ "model": "heraliz_decors:models/block/meubles2/tapis_salon.obj",
+ "flip_v": false,
+ "automatic_culling": false,
+ "shade_quads": true,
+ "emissive_ambient": true,
+ "ambientocclusion": false,
+ "render_type": "minecraft:solid",
+ "textures": {
+  "particle": "minecraft:block/white_wool"
+ },
+ "display": {
+  "gui": {
+   "rotation": [
+    30,
+    45,
+    0
+   ],
+   "translation": [
+    1.58,
+    -0.58,
+    5.14
+   ],
+   "scale": [
+    0.279,
+    0.279,
+    0.279
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -0.96,
+    0.89,
+    1.92
+   ],
+   "scale": [
+    0.12,
+    0.12,
+    0.12
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -1.94,
+    1.79,
+    3.88
+   ],
+   "scale": [
+    0.242,
+    0.242,
+    0.242
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0.89,
+    -2.27,
+    1.81
+   ],
+   "scale": [
+    0.157,
+    0.157,
+    0.157
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    1.0,
+    1.31,
+    3.0
+   ],
+   "scale": [
+    0.177,
+    0.177,
+    0.177
+   ]
+  }
+ }
+}
