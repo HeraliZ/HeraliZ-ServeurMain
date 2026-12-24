@@ -1,5 +1,7 @@
 package fr.heraliz.decors;
 
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.CarpetBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
@@ -8,6 +10,7 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraftforge.registries.RegistryObject;
 
@@ -120,7 +123,7 @@ final class BlocsMaison {
 
     /** Bloc ajouré (moucharabieh) : on voit au travers, les faces voisines restent dessinées. */
     private static void decoupe(String nom, M m, MapColor c, String... variantes) {
-        RegistryObject<Block> b = Blocs.bloc(nom, () -> new Block(prop(m, c).noOcclusion()
+        RegistryObject<Block> b = Blocs.bloc(nom, () -> new Clair(prop(m, c).noOcclusion()
                 .isViewBlocking((s, l, p) -> false).isSuffocating((s, l, p) -> false)));
         variantes(nom, b, m, c, true, variantes);
     }
@@ -128,6 +131,18 @@ final class BlocsMaison {
     /** Vitre teintée (hublot). */
     private static void translucide(String nom, M m, MapColor c, String... variantes) {
         decoupe(nom, m, c, variantes);
+    }
+
+    /** Le jour descend au travers sans rien perdre (24/12) : sans ça, sous une verrière à 12 blocs de haut, il faisait nuit. */
+    private static final class Clair extends Block {
+        Clair(BlockBehaviour.Properties p) {
+            super(p);
+        }
+
+        @Override
+        public boolean propagatesSkylightDown(BlockState s, BlockGetter l, BlockPos p) {
+            return true;
+        }
     }
 
     /** Pilier ou tronc couché dans les trois axes. */
