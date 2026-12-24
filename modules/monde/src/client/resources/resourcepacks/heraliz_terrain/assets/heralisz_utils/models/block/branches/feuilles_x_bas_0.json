@@ -1,0 +1,109 @@
+{
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout_mipped",
+ "textures": {
+  "ecorce": "heralisz_utils:block/ecorces/pin",
+  "rameau": "heralisz_utils:block/branches/rameau",
+  "particle": "heralisz_utils:block/ecorces/pin"
+ },
+ "elements": [
+  {
+   "from": [
+    0.0,
+    0.8999999999999999,
+    6.9
+   ],
+   "to": [
+    16.0,
+    3.1,
+    9.1
+   ],
+   "faces": {
+    "up": {
+     "uv": [
+      2,
+      0.0,
+      4.2,
+      16.0
+     ],
+     "texture": "#ecorce",
+     "rotation": 90
+    },
+    "down": {
+     "uv": [
+      5,
+      0.0,
+      7.2,
+      16.0
+     ],
+     "texture": "#ecorce",
+     "rotation": 90
+    },
+    "north": {
+     "uv": [
+      8,
+      0.0,
+      10.2,
+      16.0
+     ],
+     "texture": "#ecorce",
+     "rotation": 90
+    },
+    "south": {
+     "uv": [
+      11,
+      0.0,
+      13.2,
+      16.0
+     ],
+     "texture": "#ecorce",
+     "rotation": 90
+    }
+   }
+  },
+  {
+   "from": [
+    0,
+    2.0,
+    8
+   ],
+   "to": [
+    16,
+    2.0,
+    18.0
+   ],
+   "faces": {
+    "up": {
+     "uv": [
+      0,
+      16,
+      16,
+      8
+     ],
+     "texture": "#rameau",
+     "tintindex": 0
+    },
+    "down": {
+     "uv": [
+      0,
+      8,
+      16,
+      16
+     ],
+     "texture": "#rameau",
+     "tintindex": 0
+    }
+   },
+   "rotation": {
+    "origin": [
+     8,
+     2.0,
+     8
+    ],
+    "axis": "x",
+    "angle": 22.5
+   },
+   "shade": false
+  }
+ ]
+}

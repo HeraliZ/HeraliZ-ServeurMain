@@ -2,63 +2,18 @@
  "variants": {
   "": [
    {
-    "model": "minecraft:block/spruce_leaves"
+    "model": "heralisz_utils:block/leaves/epicea_m1"
    },
    {
-    "model": "minecraft:block/spruce_leaves",
+    "model": "heralisz_utils:block/leaves/epicea_m1",
     "y": 90
    },
    {
-    "model": "minecraft:block/spruce_leaves",
+    "model": "heralisz_utils:block/leaves/epicea_m1",
     "y": 180
    },
    {
-    "model": "minecraft:block/spruce_leaves",
-    "y": 270
-   },
-   {
-    "model": "heralisz_utils:block/leaves/epicea_2"
-   },
-   {
-    "model": "heralisz_utils:block/leaves/epicea_2",
-    "y": 90
-   },
-   {
-    "model": "heralisz_utils:block/leaves/epicea_2",
-    "y": 180
-   },
-   {
-    "model": "heralisz_utils:block/leaves/epicea_2",
-    "y": 270
-   },
-   {
-    "model": "heralisz_utils:block/leaves/epicea_3"
-   },
-   {
-    "model": "heralisz_utils:block/leaves/epicea_3",
-    "y": 90
-   },
-   {
-    "model": "heralisz_utils:block/leaves/epicea_3",
-    "y": 180
-   },
-   {
-    "model": "heralisz_utils:block/leaves/epicea_3",
-    "y": 270
-   },
-   {
-    "model": "heralisz_utils:block/leaves/epicea_4"
-   },
-   {
-    "model": "heralisz_utils:block/leaves/epicea_4",
-    "y": 90
-   },
-   {
-    "model": "heralisz_utils:block/leaves/epicea_4",
-    "y": 180
-   },
-   {
-    "model": "heralisz_utils:block/leaves/epicea_4",
+    "model": "heralisz_utils:block/leaves/epicea_m1",
     "y": 270
    }
   ]

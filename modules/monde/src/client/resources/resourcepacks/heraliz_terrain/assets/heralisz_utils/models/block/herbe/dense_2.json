@@ -1,5 +1,5 @@
 {
- "parent": "heralisz_utils:block/herbe/dense",
+ "parent": "heralisz_utils:block/herbe/dense_doree",
  "textures": {
   "cross": "minecraft:block/grass2"
  }

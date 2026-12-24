@@ -1,0 +1,9 @@
+{
+ "parent": "heralisz_utils:block/leaves/feuillage",
+ "textures": {
+  "a": "minecraft:block/acacia_leaves",
+  "b": "minecraft:block/acacia_leaves",
+  "c": "minecraft:block/acacia_leaves",
+  "haut": "minecraft:block/acacia_leaves"
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "parent": "heralisz_utils:block/leaves/feuillage",
+ "textures": {
+  "a": "minecraft:block/birch_leaves",
+  "b": "minecraft:block/birch_leaves",
+  "c": "minecraft:block/birch_leaves",
+  "haut": "heralisz_utils:block/leaves/bouleau_4"
+ }
+}
