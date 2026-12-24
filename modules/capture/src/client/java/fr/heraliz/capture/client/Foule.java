@@ -35,13 +35,14 @@ import top.theillusivec4.curios.common.inventory.CurioStacksHandler;
  * Étape « foule » (24/12) : {@code {"foule": 60, "rayon": 14}} : autant de joueurs fictifs, habillés et armés au hasard (toujours les mêmes), marchent devant
  * celui qui regarde ; {@code "sans": ["armures", "armes", "noms"]} : sans ces choses ; {@code "complet": true} : tenues entières
  * (huit pièces, une fois sur dix une combinaison) et un sac pour deux joueurs sur trois, au lieu de quatre pièces au hasard ; {@code "situations": true} : parmi
- * eux, des ghillies, des lunettes de nuit baissées, un joueur qui luit, un invisible, une pièce enchantée ; {@code {"foule": 0}} : ils partent. Seulement dans ce jeu, le serveur n'en sait rien. Pour
+ * eux, des ghillies, des lunettes de nuit baissées, un joueur qui luit, un invisible, une pièce enchantée ; {@code "distances": [8, 10, 12]} : immobiles, un par distance, décalés pour se voir tous, de face, tenues entières ; {@code {"foule": 0}} : ils partent. Seulement dans ce jeu, le serveur n'en sait rien. Pour
  * savoir ce que coûte une place pleine (soir d'ouverture), avec « mesurer » et « profil_cpu ».
  */
 final class Foule {
     private static final class Passant {
         private RemotePlayer joueur;
         private double angle, distance, pas;
+        private Vec3 fixe;
     }
 
     private static final String[] ARMES = {"tacz:ak47", "tacz:m4a1", "tacz:glock_17", "tacz:ak47"};
@@ -163,7 +164,36 @@ final class Foule {
         cases.put(nom, c);
     }
 
+    /** Un joueur immobile à chacune de ces distances, tourné vers celui qui regarde. */
+    static void aligner(Minecraft mc, List<Double> distances) {
+        poser(mc, distances.size(), 14, List.of("armes"), true, false);
+        double r = Math.toRadians(mc.player.getYRot());
+        for (int i = 0; i < PASSANTS.size(); i++) {
+            Passant p = PASSANTS.get(i);
+            // de gauche à droite sur 60 degrés
+            double a = r + Math.toRadians(-30 + 60.0 * (i + 0.5) / PASSANTS.size());
+            p.fixe = mc.player.position().add(-Math.sin(a) * distances.get(i), 0, Math.cos(a) * distances.get(i));
+            p.pas = 0;
+            p.angle = a;
+            RemotePlayer j = p.joueur;
+            float lacet = (float) Math.toDegrees(a) + 180;
+            j.moveTo(p.fixe.x, p.fixe.y, p.fixe.z, lacet, 0);
+            j.setYHeadRot(lacet);
+            j.setYBodyRot(lacet);
+            j.setOldPosAndRot();
+            String tenue = TENUES[i % TENUES.length];
+            for (EquipmentSlot e : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
+                j.setItemSlot(e, piece(tenue + "_" + (e == EquipmentSlot.HEAD ? "head" : e == EquipmentSlot.CHEST ? "chest" : e == EquipmentSlot.LEGS ? "legs" : "feet")));
+            }
+            ICuriosItemHandler curios = CuriosApi.getCuriosInventory(j).resolve().orElse(null);
+            Map<String, ICurioStacksHandler> cases = new LinkedHashMap<>();
+            for (String[] c : CURIOS) ranger(cases, curios, c[1], piece(tenue + "_" + c[0]));
+            if (curios != null) curios.setCurios(cases);
+        }
+    }
+
     private static Vec3 place(Passant p) {
+        if (p.fixe != null) return p.fixe;
         return centre.add(Math.cos(p.angle) * p.distance, 0, Math.sin(p.angle) * p.distance);
     }
 
@@ -175,6 +205,7 @@ final class Foule {
         }
         for (Passant p : PASSANTS) {
             p.angle += p.pas;
+            if (p.fixe != null) continue;
             Vec3 v = place(p);
             float lacet = (float) Math.toDegrees(p.angle) + (p.pas > 0 ? 0 : 180);
             p.joueur.lerpTo(v.x, v.y, v.z, lacet, 0, 3, true);

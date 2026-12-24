@@ -1,6 +1,6 @@
 {
  "_lisez_moi": [
-  "Foule au sol, dans une ville, avec tout ce qui pourrait se dessiner autrement une fois les envois regroupés (24/12) : ombres (profil Qualité), zombies, zombie en armure qui luit, creeper chargé, enderman, ghillies, lunettes de nuit baissées, joueur invisible en armure, joueur qui luit, pièce enchantée, visières ; de jour, de nuit, sous la pluie, de tout près, et pendant que le joueur tire dans la foule. Lignes « comparaison » : la même image dessinée des deux façons ; attendu : presque 0, sauf derrière une visière. Une image d'écarts est gardée s'il y en a. Puis deux mesures avec 60 joueurs, en Qualité et en Performance."
+  "Foule au sol, dans une ville, avec tout ce qui pourrait se dessiner autrement une fois les envois regroupés (24/12) : ombres (profil Qualité), zombies, zombie en armure qui luit, creeper chargé (même rendu que le trait d'une balle et la flamme d'un tir), enderman, ghillies, lunettes de nuit baissées, joueur invisible en armure, joueur qui luit, pièce enchantée, visières ; de jour, de nuit, sous la pluie et de tout près. Lignes « comparaison » : la même image dessinée des deux façons ; attendu : presque 0, sauf derrière une visière. Une image d'écarts est gardée s'il y en a. Puis deux mesures avec 60 joueurs, en Qualité et en Performance."
  ],
  "options": {
   "vue": 8,
@@ -81,25 +81,6 @@
   {"attendre": 30},
   {"comparer": "sol_pres_3", "avant": ["foule", "tri", "ecriture", "dos"], "interface": true},
   {"attendre": 30},
-  {"foule": 30, "rayon": 11, "complet": true, "situations": true},
-  {"console": "item replace entity @j hotbar.1 with tacz:ammo{AmmoId:\"tacz:556x45\"} 60"},
-  {"case": 0},
-  {"tir_cible": "personne", "nom": "fenetre active, aucune cible"},
-  {"console": "item replace entity @j weapon.mainhand with tacz:modern_kinetic_gun{GunId:\"tacz:m4a1\",GunCurrentAmmoCount:900,GunFireMode:\"AUTO\",HasBulletInBarrel:1b}"},
-  {"attendre": 80},
-  {"appui": "key.tacz.shoot.desc", "ticks": 200},
-  {"attendre": 20},
-  {"capture": "sol_tir"},
-  {"attendre": 4},
-  {"comparer": "sol_tir_1", "avant": ["foule", "tri", "ecriture", "dos"], "interface": true},
-  {"attendre": 14},
-  {"comparer": "sol_tir_2", "avant": ["foule", "tri", "ecriture", "dos"], "interface": true},
-  {"attendre": 14},
-  {"comparer": "sol_tir_3", "avant": ["foule", "tri", "ecriture", "dos"], "interface": true},
-  {"attendre": 14},
-  {"comparer": "sol_tir_4", "avant": ["foule", "tri", "ecriture", "dos"], "interface": true},
-  {"attendre": 14},
-  {"attendre": 120},
   {"foule": 60, "rayon": 14, "complet": true},
   {"attendre": 120},
   {"profil": "qualite"},

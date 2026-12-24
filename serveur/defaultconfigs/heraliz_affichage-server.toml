@@ -9,3 +9,7 @@
 	#Arbres en blocs (spawn exclu) : true = vraies branches et feuilles ajourées (24/12) ; false = portillons et cubes de
 	#feuilles d'avant. Seul le dessin change, jamais les blocs. Chez un seul joueur : /arbres anciens.
 	arbres_nouveaux = true
+	#Foule (24/12) : true = les tenues, les corps, les ombres et les noms de tous les joueurs partent ensemble à la carte graphique, les
+	#plus proches d'abord (même image) ; false = joueur par joueur, comme Minecraft : à mettre si une tenue disparaît, clignote ou se
+	#voit à travers ce qui devrait la cacher.
+	foule_groupee = true

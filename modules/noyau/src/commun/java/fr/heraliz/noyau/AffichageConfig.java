@@ -17,6 +17,7 @@ public final class AffichageConfig {
    private static final ForgeConfigSpec SPEC;
    private static final ForgeConfigSpec.BooleanValue MEUBLES_LEGERS;
    private static final ForgeConfigSpec.BooleanValue ARBRES_NOUVEAUX;
+   private static final ForgeConfigSpec.BooleanValue FOULE_GROUPEE;
 
    static {
       ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
@@ -29,12 +30,18 @@ public final class AffichageConfig {
       ARBRES_NOUVEAUX = b.comment("Arbres en blocs (spawn exclu) : true = vraies branches et feuilles ajourées (24/12) ; false = portillons et cubes de",
             "feuilles d'avant. Seul le dessin change, jamais les blocs. Chez un seul joueur : /arbres anciens.")
             .define("arbres_nouveaux", true);
+      FOULE_GROUPEE = b.comment("Foule (24/12) : true = les tenues, les corps, les ombres et les noms de tous les joueurs partent ensemble à la carte graphique, les",
+            "plus proches d'abord (même image) ; false = joueur par joueur, comme Minecraft : à mettre si une tenue disparaît, clignote ou se",
+            "voit à travers ce qui devrait la cacher.")
+            .define("foule_groupee", true);
       b.pop();
       SPEC = b.build();
    }
 
    /** Choix en cours chez le joueur : lu pour chaque meuble quand un morceau de carte se construit, jamais à chaque image. */
    public static volatile boolean meublesLegers = true;
+   /** Lu une fois par image chez le joueur ({@code EnvoisGroupes}). */
+   public static volatile boolean fouleGroupee = true;
 
    private AffichageConfig() {}
 
@@ -45,7 +52,9 @@ public final class AffichageConfig {
    }
 
    private static void appliquer(ModConfig c) {
-      if (c.getSpec() == SPEC) meublesLegers = MEUBLES_LEGERS.get();
+      if (c.getSpec() != SPEC) return;
+      meublesLegers = MEUBLES_LEGERS.get();
+      fouleGroupee = FOULE_GROUPEE.get();
    }
 
    /** Meubles légers permis par le serveur (true tant que rien n'est reçu). */

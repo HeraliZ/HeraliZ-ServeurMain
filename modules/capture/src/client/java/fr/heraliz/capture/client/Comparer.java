@@ -1,5 +1,6 @@
 package fr.heraliz.capture.client;
 
+import com.mojang.blaze3d.Blaze3D;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -11,6 +12,7 @@ import java.util.function.Consumer;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
+import net.minecraft.util.TimeSource;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
@@ -19,9 +21,9 @@ import net.minecraftforge.eventbus.api.EventPriority;
  * Étape « comparer » (24/12) : {@code {"comparer": "nuit", "avant": ["ordre"]}} : la même image, au même instant, dessinée trois fois : avec ces interrupteurs
  * de {@link Cacher} (le jeu d'avant), sans (le jeu d'aujourd'hui), puis de nouveau avec. Compte les points différents entre les deux premières ; ceux de la
  * première à la troisième disent ce qui bouge tout seul. {@code "interface": true} : l'image entière, interface comprise. Garde l'image d'aujourd'hui, et s'il
- * y a des différences celle d'avant et leur carte (en rouge).
+ * y a des différences celle d'avant et leur carte (en rouge). Les horloges du jeu sont arrêtées pendant les trois dessins.
  */
-final class Comparer {
+public final class Comparer {
     private static String nom;
     private static List<String> avant;
     private static boolean complete, branche;
@@ -44,6 +46,13 @@ final class Comparer {
         return nom != null;
     }
 
+    /** Heure des animations pendant les trois dessins, en secondes ; négative : l'heure avance. */
+    private static double instant = -1;
+
+    public static double instant() {
+        return instant;
+    }
+
     private static NativeImage dessiner(Minecraft mc, float partiel, List<String> interrupteurs) {
         Cacher.bascules(interrupteurs);
         mc.getMainRenderTarget().bindWrite(true);
@@ -58,6 +67,10 @@ final class Comparer {
         if (nom == null || e.phase != TickEvent.Phase.START) return;
         Minecraft mc = Minecraft.getInstance();
         String n = nom;
+        TimeSource.NanoTimeSource horloge = Util.timeSource;
+        long maintenant = Util.getNanos();
+        instant = Blaze3D.getTime();
+        Util.timeSource = () -> maintenant;
         try (NativeImage a = dessiner(mc, e.renderTickTime, avant); NativeImage b = dessiner(mc, e.renderTickTime, List.of()); NativeImage c = dessiner(mc, e.renderTickTime, avant)) {
             int w = a.getWidth(), h = a.getHeight(), points = 0, pire = 0, bruit = 0, pireBruit = 0;
             try (NativeImage carte = new NativeImage(w, h, false)) {
@@ -84,6 +97,8 @@ final class Comparer {
         } catch (IOException | RuntimeException ex) {
             journal.accept("comparaison " + n + " en erreur : " + ex);
         } finally {
+            Util.timeSource = horloge;
+            instant = -1;
             Cacher.bascules(List.of());
             nom = null;
         }

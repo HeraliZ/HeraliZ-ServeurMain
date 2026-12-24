@@ -1,9 +1,11 @@
 package fr.heraliz.armory.client;
 
 import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.blaze3d.vertex.PoseStack;
 import fr.heraliz.armory.HeralizArmory;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.Arrays;
 import java.util.BitSet;
 import java.util.HashMap;
 import java.util.Map;
@@ -11,6 +13,8 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
+import org.joml.Vector3f;
+import org.joml.Vector4f;
 
 /**
  * Faces d'armure que l'on ne voit jamais de dos (24/12, foule) : l'interieur d'une manche, d'une botte, d'une poche. Une piece se dessine des deux cotes (un
@@ -55,9 +59,7 @@ final class FacesCachees {
             try {
                 Masque m = MASQUES.get(image);
                 if (m == null) MASQUES.put(image, m = lire(image));
-                float[][] plans = new float[p.faces.length][];
-                for (int i = 0; i < plans.length; i++) plans[i] = plans(p.faces[i], CORPS[i], m);
-                p.plans = plans;
+                p.plans = plans(p.blocs, m);
             } catch (IOException | RuntimeException e) {
                 HeralizArmory.LOGGER.warn("Faces cachees de {} : toutes dessinees", image, e);
             }
@@ -69,6 +71,50 @@ final class FacesCachees {
             BitSet b = new BitSet(n.getWidth() * n.getHeight());
             for (int y = 0; y < n.getHeight(); y++) for (int x = 0; x < n.getWidth(); x++) if ((n.getPixelRGBA(x, y) >>> 24) >= 250) b.set(y * n.getWidth() + x);
             return new Masque(n.getWidth(), n.getHeight(), b);
+        }
+    }
+
+    /** Plans des faces de chaque bloc : les faces d'une meme partie du corps se cachent entre elles, quel que soit leur bloc. */
+    static float[][] plans(MeshArmorModel.Bloc[] blocs, Masque image) {
+        float[][] plans = new float[blocs.length][];
+        for (int i = 0; i < CORPS.length; i++) {
+            int n = 0;
+            for (MeshArmorModel.Bloc b : blocs) if (b.partie() == i) n += b.faces().length;
+            float[] f = new float[n];
+            n = 0;
+            for (MeshArmorModel.Bloc b : blocs) {
+                if (b.partie() != i) continue;
+                deplacer(b, f, n);
+                n += b.faces().length;
+            }
+            float[] tous = plans(f, CORPS[i], image);
+            n = 0;
+            for (int k = 0; k < blocs.length; k++) {
+                if (blocs[k].partie() != i) continue;
+                plans[k] = Arrays.copyOfRange(tous, n, n + blocs[k].sommets());   // quatre nombres par face, quatre sommets par face
+                n += blocs[k].sommets();
+            }
+        }
+        return plans;
+    }
+
+    /** Copie un bloc en o, dans le repere de sa partie du corps. */
+    private static void deplacer(MeshArmorModel.Bloc b, float[] ou, int o) {
+        System.arraycopy(b.faces(), 0, ou, o, b.faces().length);
+        if (b.enfant() == null) return;
+        PoseStack pose = new PoseStack();
+        b.enfant().translateAndRotate(pose);
+        Vector4f p = new Vector4f();
+        Vector3f n = new Vector3f();
+        for (int k = o; k < o + b.faces().length; k += MeshArmorModel.STRIDE) {
+            pose.last().pose().transform(p.set(ou[k], ou[k + 1], ou[k + 2], 1.0F));
+            pose.last().normal().transform(n.set(ou[k + 5], ou[k + 6], ou[k + 7]));
+            ou[k] = p.x;
+            ou[k + 1] = p.y;
+            ou[k + 2] = p.z;
+            ou[k + 5] = n.x;
+            ou[k + 6] = n.y;
+            ou[k + 7] = n.z;
         }
     }
 

@@ -6,6 +6,7 @@
   "refmap": "heraliz_capture.refmap.json",
   "client": [
     "EnvoiMixin",
+    "TempsMixin",
     "TypeDeRenduMixin"
   ],
   "injectors": {

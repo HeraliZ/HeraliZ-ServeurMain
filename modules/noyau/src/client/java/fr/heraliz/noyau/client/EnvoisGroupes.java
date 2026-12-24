@@ -3,6 +3,7 @@ package fr.heraliz.noyau.client;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import fr.heraliz.noyau.AffichageConfig;
 import fr.heraliz.noyau.HeralizNoyau;
 import fr.heraliz.noyau.client.mixin.EtatNomAcces;
 import fr.heraliz.noyau.client.mixin.TamponAcces;
@@ -45,8 +46,8 @@ public final class EnvoisGroupes {
     private static final int RANGS = 7;
     /** Images des corps modelés (module voix), une par joueur. */
     private static final String IMAGE_CORPS = "caracrea:detail/";
-    /** Faux : un envoi par changement d'image, comme Minecraft (HeraliZ Capture mesure la différence). */
-    public static boolean actifs = false;   // éteint jusqu'à la lecture de ci_foule_groupes
+    /** Faux : un envoi par changement d'image, comme Minecraft (HeraliZ Capture mesure la différence). Pour tout le monde : {@link AffichageConfig}. */
+    public static boolean actifs = false;   // éteint jusqu'à la lecture de ci_foule_sol
 
     /** Un rendu regroupé ; il garde son tampon tant qu'on le voit ({@link #ranger}). */
     private static final class Lot {
@@ -100,7 +101,7 @@ public final class EnvoisGroupes {
 
     private static void ouvrir() {
         if (ouvert) fermer();   // image précédente coupée en route
-        if (!actifs) return;
+        if (!actifs || !AffichageConfig.fouleGroupee) return;
         source = Minecraft.getInstance().renderBuffers().bufferSource();
         viser();
         if (++passage % OUBLI == 0) ranger(OUBLI);

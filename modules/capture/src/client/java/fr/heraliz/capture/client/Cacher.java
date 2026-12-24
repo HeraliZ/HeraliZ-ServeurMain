@@ -34,7 +34,8 @@ import net.minecraftforge.eventbus.api.IEventBus;
  * peints pour rien) ; « interface » : la vignette toujours dessinée et la page vide d'ApricityUI ouverte, comme avant le 24/12 (même image là aussi) ;
  * « contours » : l'image des contours d'entités recopiée à chaque image, même vide (même image) ; « foule » : tenues, corps, noms et ombres envoyés joueur
  * par joueur à la carte graphique, comme avant le 24/12 (même image) ; « tri » : entités dessinées dans le désordre, comme avant (même image) ; « ecriture » :
- * armures placées cube par cube, comme avant (même image) ; « dos » : leurs faces cachées envoyées quand même (même image).
+ * armures placées cube par cube, comme avant (même image) ; « dos » : leurs faces cachées envoyées quand même (même image) ; « loin » : toutes les
+ * tenues en version lointaine, même de près.
  */
 final class Cacher {
     private Cacher() {}
@@ -72,7 +73,23 @@ final class Cacher {
         ordre("fr.heraliz.noyau.client.EntitesTriees", "actives", !noms.contains("tri"));
         ordre("fr.heraliz.armory.client.MeshArmorModel", "directe", !noms.contains("ecriture"));
         ordre("fr.heraliz.armory.client.MeshArmorModel", "triees", !noms.contains("dos"));
+        tenuesDeLoin(noms.contains("loin"));
         pageVide(noms.contains("interface"));
+    }
+
+    private static boolean deLoin;
+
+    /** Toutes les tenues dans leur version lointaine, même de près (elle ne sert d'habitude qu'au-delà de 24 blocs). */
+    private static void tenuesDeLoin(boolean oui) {
+        if (oui == deLoin) return;
+        deLoin = oui;
+        try {
+            Field f = Class.forName("fr.heraliz.armory.client.Lod").getDeclaredField("tenueSqr");
+            f.setAccessible(true);
+            f.setDouble(null, oui ? 0 : 24 * 24);
+        } catch (ReflectiveOperationException | LinkageError ex) {
+            throw new IllegalStateException("distance des tenues", ex);
+        }
     }
 
     private static boolean pageOuverte;

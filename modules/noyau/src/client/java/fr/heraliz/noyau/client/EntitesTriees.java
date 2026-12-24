@@ -1,5 +1,6 @@
 package fr.heraliz.noyau.client;
 
+import fr.heraliz.noyau.AffichageConfig;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -15,8 +16,8 @@ import net.minecraft.world.phys.Vec3;
  * au sol) viennent ensuite, dans leur ordre d'avant. Même image. Fil de rendu seulement.
  */
 public final class EntitesTriees {
-    /** Faux : l'ordre de Minecraft (HeraliZ Capture mesure la différence). */
-    public static boolean actives = false;   // éteint jusqu'à la lecture de ci_foule_groupes
+    /** Faux : l'ordre de Minecraft (HeraliZ Capture mesure la différence). Pour tout le monde : {@link AffichageConfig}. */
+    public static boolean actives = false;   // éteint jusqu'à la lecture de ci_foule_sol
 
     private static final List<Entity> TOUTES = new ArrayList<>(), AUTRES = new ArrayList<>();
     private static Entity[] vivants = new Entity[64];
@@ -30,7 +31,7 @@ public final class EntitesTriees {
     /** Entités à dessiner cette image, à la place de {@code ClientLevel.entitiesForRendering} ({@code EntitesTrieesMixin}). */
     public static Iterable<Entity> de(ClientLevel monde) {
         Iterable<Entity> brut = monde.entitiesForRendering();
-        if (!actives || enCours) {
+        if (!actives || !AffichageConfig.fouleGroupee || enCours) {
             enCours = false;
             return brut;
         }
