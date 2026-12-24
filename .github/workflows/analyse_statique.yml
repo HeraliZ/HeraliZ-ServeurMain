@@ -123,7 +123,7 @@ jobs:
         if: always()
         run: |
           mkdir -p "$RUNNER_TEMP/rendu" && cp "$RUNNER_TEMP/journal.txt" "$RUNNER_TEMP/rendu/" 2>/dev/null || true
-          find "$RACINE" -type f -newer "$RUNNER_TEMP/debut" \( -name "*.jpg" -o -name "*.jpeg" -o -name "*.png" -o -name "*.txt" -o -name "*.log" -o -name "*.csv" -o -name "*.json" -o -name "plan.pkl" \) \
+          find "$RACINE" -type f -newer "$RUNNER_TEMP/debut" \( -name "*.jpg" -o -name "*.jpeg" -o -name "*.png" -o -name "*.txt" -o -name "*.log" -o -name "*.csv" -o -name "*.json" -o -name "plan.pkl" -o -name "*.npz" \) \
             -size -40M -print0 | tar --null -T - -cf "$RUNNER_TEMP/rendu/sorties.tar" 2>/dev/null || true
           ls -la "$RUNNER_TEMP/rendu"
 
