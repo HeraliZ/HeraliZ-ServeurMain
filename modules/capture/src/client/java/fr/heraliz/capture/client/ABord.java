@@ -358,10 +358,10 @@ final class ABord {
                 fin(mc, false, "toujours à bord après 4 secondes de touche tenue");
             }
         } else {
-            boolean libre = libre(mc, mc.player.getBoundingBox().deflate(0.02)), sol = mc.player.onGround();
+            boolean libre = libre(mc, mc.player.getBoundingBox().deflate(0.02)), vole = mc.player.getAbilities().flying, sol = mc.player.onGround() || vole;
             if (!sol && t < 40) return;
             double loin = mc.player.position().distanceTo(voiture.position());
-            fin(mc, libre && sol && loin < 8, String.format(Locale.ROOT, "sorti %d ticks après l'appui, à %.1f blocs du milieu du véhicule, %s, %s", reste, loin, sol ? "les pieds au sol" : "en l'air",
+            fin(mc, libre && sol && loin < 8, String.format(Locale.ROOT, "sorti %d ticks après l'appui, à %.1f blocs du milieu du véhicule, %s, %s", reste, loin, vole ? "en vol (creatif)" : sol ? "les pieds au sol" : "en l'air",
                     libre ? "le corps libre" : "le corps dans un bloc"));
         }
     }

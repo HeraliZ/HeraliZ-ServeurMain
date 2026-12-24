@@ -39,11 +39,11 @@ public final class AffichageConfig {
             .define("foule_groupee", true);
       TABLEAU_VEHICULES = b.comment("À bord d'un véhicule : true = notre tableau de bord (24/12) ; false = l'affichage vert d'origine du mod des véhicules.")
             .define("tableau_vehicules", true);
-      NOMS_CARTE = b.comment("Noms au-dessus des têtes sur la carte de loot (24/12). Au spawn, au casino, dans les arènes et le tutoriel, rien ne change jamais.",
-            "\"TOUS\" = tout le monde, comme Minecraft : jusqu'à 64 blocs debout, à travers feuilles, vitres et objets modelés (arbres, épaves) ;",
-            "\"CLAN\" = seulement les membres de son clan et de son groupe vocal, et seulement quand on les voit ;",
-            "\"AUCUN\" = personne. Avec \"CLAN\" et \"AUCUN\", le losange du clan et l'icône de voix d'un joueur caché derrière un mur ne se voient",
-            "plus non plus, ni l'icône « voix coupée » d'un inconnu. Le staff en spectateur ou en créatif voit toujours tous les noms.")
+      NOMS_CARTE = b.comment("Ce qui flotte au-dessus des têtes sur la carte de loot (24/12). Au spawn, au casino, dans les arènes et le tutoriel, rien ne change jamais.",
+            "Le nom d'un joueur à plus de 2 blocs est déjà caché partout par geckolib222 (contenu ArkaniaZ) : cette clé ne le remontre pas.",
+            "\"TOUS\" = rien de plus ; \"CLAN\" = à moins de 2 blocs, seulement le nom des membres de son clan et de son groupe vocal ; \"AUCUN\" = aucun nom.",
+            "Avec \"CLAN\" et \"AUCUN\", le losange du clan et l'icône de voix d'un joueur caché derrière un obstacle ne se voient plus, ni l'icône",
+            "« voix coupée » d'un inconnu (sinon visible jusqu'à 48 blocs). Le staff en spectateur ou en créatif voit tout.")
             .defineEnum("noms_carte", Noms.TOUS);
       JAUGES_A_BORD = b.comment("Vie, faim, armure et air à bord d'un véhicule : true = visibles comme à pied (24/12) ; false = cachés, comme le mod des véhicules le fait.")
             .define("jauges_a_bord", true);

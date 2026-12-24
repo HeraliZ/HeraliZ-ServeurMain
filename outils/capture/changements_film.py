@@ -3,13 +3,14 @@
     python outils/capture/changements_film.py arbres <dossier des plans .mp4> <carte_ile.zip> [--planche trous.jpg] [plans...]
         chaque arbre ou rocher modelé à cheval sur plusieurs morceaux de carte qui change de version (près, loin, horizon) pendant un plan. L'endroit à risque est calculé
         (carte, arbres.bin, règle de fr.heraliz.noyau.client.leger.Morceaux), puis MESURÉ dans la vidéo, image par image : si sa couleur fait un détour entre l'avant et
-        l'après, l'arbre a perdu un morceau. 0 attendu ; sort en erreur sinon. Une demi-minute pour le film entier.
+        l'après, l'arbre a perdu un morceau. 0 attendu ; sort en erreur sinon. Une minute environ pour le film entier.
     python outils/capture/changements_film.py tout <dossier des plans .mp4> [--planche changements.jpg] [plans...]
         n'importe quel objet : chaque carreau de l'image est cherché dans l'image d'avant ; montre ceux qu'on n'y retrouve pas, les plus forts d'abord. À regarder à l'œil :
         un objet proche qui en découvre un autre y sort aussi. Environ 15 secondes par plan.
 
 Né le 24/12 : les arbres à cheval sur deux morceaux de carte perdaient un bout de tronc pendant une demi-seconde (une quinzaine bien visibles dans le film de l'île). Note
 d'un trou : 12 à 114. Témoin, les mêmes arbres quand rien ne change : 22 notes sur 25 sous 10, la plus forte à 19 : regarder la planche avant de conclure.
+Pas jugé : ce qu'un bloc ou un autre arbre cache à un moment du changement. « À VOIR » : plan coupé trop tôt, l'arbre a pu gagner du feuillage autant qu'en perdre.
 Besoins : numpy, pillow, ffmpeg ; les plans filmés sont dans les artefacts des parties du workflow « Vrai jeu automatique »."""
 import argparse
 import json
@@ -246,14 +247,14 @@ def risque(c, k, fin, faces, devant, ile, distance):
             carreaux.append((x, y, m))
             points.append(np.array(q[:3]) + r / math.hypot(r[0], r[2]) * distance)
     if carreaux:
-        ok = visibles(c, sorted({max(0, k - 3), (k + n) // 2, n, (n + fin) // 2, fin}), np.array(points), devant, ile, distance)
+        ok = visibles(c, sorted({*range(max(0, k - 3), fin, 3), n, fin}), np.array(points), devant, ile, distance)
         carreaux = [q for q, o in zip(carreaux, ok) if o]
     vus = int(sum(m.sum() for *_, m in carreaux))
     return dict(coin=lo, taille=hi - lo, pas=pas, carreaux=carreaux, image=n, points=vus, k=k, fin=fin, vues={}, decoupes={}) if vus >= VISIBLE else None
 
 
 def arbres(dossier, carte, sortie, voulus, bavard=False):
-    ile, archive, faits, cas, total, troues = F.Ile(carte), zipfile.ZipFile(carte), modeles(), [], 0, 0
+    ile, archive, faits, cas, total, troues, voir = F.Ile(carte), zipfile.ZipFile(carte), modeles(), [], 0, 0, 0
     regions = dict(ile.regions)
     for p, video in plans(dossier, voulus):
         c = F.trajet(p)
@@ -289,15 +290,16 @@ def arbres(dossier, carte, sortie, voulus, bavard=False):
         suivre(video, c, suivis)
         for s in suivis:
             total += 1
-            note, image = juger(s)
+            note, image, sur = juger(s)
             titre = "%s im.%d %s pied %d %d %d, seuil %d, à %d blocs : %d points, note %.0f" % (p["nom"], image + 1, s["nom"], *s["pied"], s["seuil"], s["distance"],
                                                                                               s["points"], note)
-            troues += note > NOTE
+            troues += note > NOTE and sur
+            voir += note > NOTE and not sur
             if note > NOTE or bavard:
-                print(("TROUÉ  " if note > NOTE else "       ") + titre, flush=True)
+                print(("       " if note <= NOTE else "TROUÉ  " if sur else "À VOIR ") + titre, flush=True)
                 cas.append((note, titre, [s["decoupes"][i] for i in (max(0, s["k"] - 3), image, s["fin"]) if i in s["decoupes"]]))
         print("%-22s %d arbres à risque à l'image" % (p["nom"], len(suivis)), flush=True)
-    print("%d changements à risque, %d arbres troués" % (total, troues))
+    print("%d changements à risque, %d arbres troués, %d à voir (le plan s'arrête en plein changement)" % (total, troues, voir))
     if sortie and cas:
         planche([(t, i) for _, t, i in sorted(cas, key=lambda q: -q[0])[:60]], sortie)
     return 1 if troues else 0
@@ -321,18 +323,18 @@ def suivre(video, c, suivis):
 
 
 def juger(s):
-    """(note, image du pire) : la couleur fait-elle un détour entre l'avant et l'après, trois images de suite ? Nul si elle dérive avec la caméra, entier si l'arbre disparaît.
-    Plan coupé avant la fin du changement : le plus gros saut d'une image à la suivante, comparé aux autres."""
+    """(note, image du pire, sûr) : la couleur fait-elle un détour entre l'avant et l'après, trois images de suite ? Nul si elle dérive avec la caméra, entier si l'arbre disparaît.
+    Plan coupé avant la fin du changement : le plus gros saut d'une image à la suivante, comparé aux autres ; pas sûr, l'arbre a pu gagner du feuillage autant qu'en perdre."""
     ns, poids = sorted(s["vues"]), np.array([m.sum() for *_, m in s["carreaux"]], float)
     e = lambda a, b: float((np.abs(s["vues"][a] - s["vues"][b]).mean(1) * poids).sum() / poids.sum())  # noqa: E731
     if ns[-1] >= s["k"] + 22:
         d = [(e(n, ns[0]) + e(n, ns[-1]) - e(ns[0], ns[-1])) / 2 for n in ns]
         d = [min(d[i:i + 3]) for i in range(len(d) - 2)]
         i = int(np.argmax(d))
-        return d[i], ns[i + 1]
+        return d[i], ns[i + 1], True
     d = [e(a, b) for a, b in zip(ns[1:], ns)] or [0]
     i = int(np.argmax(d))
-    return d[i] - 2 * float(np.median(d)), ns[min(i + 1, len(ns) - 1)]
+    return d[i] - 2 * float(np.median(d)), ns[min(i + 1, len(ns) - 1)], False
 
 
 # ------------------------------------------------------------------------------------------------ n'importe quoi

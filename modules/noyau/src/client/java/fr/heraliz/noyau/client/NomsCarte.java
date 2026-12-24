@@ -23,6 +23,8 @@ import net.minecraft.world.phys.Vec3;
  * <p>Cette règle ne fait que cacher : elle s'ajoute à celles de Minecraft et des autres modules (accroupi, à terre, staff caché, cinématique). Côté serveur,
  * l'anti-triche ({@code antiEsp}) n'envoie déjà plus un joueur derrière un mur plein ; ici, on s'occupe du reste. Les noms se cachent au moment du dessin
  * ({@code NomsCarteMixin}) et pas par {@code RenderNameTagEvent} : le mod EntityCulling dessine le nom d'un joueur caché sans envoyer cet événement.
+ * <p>Déjà là avant nous : geckolib222 (contenu ArkaniaZ, jar d'un autre auteur, {@code ApplyEntityFunctionsMixin}) ne laisse dessiner le nom d'un joueur qu'à
+ * moins de 2 blocs, partout.
  * <p>Appelée par réflexion par le module voix : ne pas renommer. Fil de rendu seulement.
  */
 public final class NomsCarte {
