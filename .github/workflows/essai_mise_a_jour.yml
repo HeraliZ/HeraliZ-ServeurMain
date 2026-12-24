@@ -154,6 +154,10 @@ jobs:
               n = [x for x in l if "missing entries in this save" in x]
               print("- %s : %d lignes, Done : %s, retirés du monde : %s %s" % (
                   d.name, len(l), any("]: Done (" in x for x in l), dict(c) or "rien", n[:1]))
+              # ce que nos mods disent de la carte (vrais arbres, anciens corps convertis) et tout plantage
+              for x in l:
+                  if re.search(r"\[recolte\] (cette carte|vrais arbres)|\[utils\] corps de décor|crash report|Exception caught during firing event", x):
+                      print("    " + x.strip()[:220])
           FIN
 
       - name: Garder les journaux
