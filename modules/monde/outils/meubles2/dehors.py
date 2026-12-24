@@ -730,7 +730,7 @@ def barque_peche(m):
     _corps_barque(m)
 
 
-@grand("barque_a_flot", 3, 2, 7, appui="rien")
+@grand("barque_a_flot", 3, 2, 7, centre=(1, 0, 3), appui="rien")
 def barque_a_flot(m):
     """La même sur l'eau : posée dans la case juste au-dessus de la surface, sa coque s'enfonce dans l'eau, l'amarre pend à l'avant."""
     m.descend = 6.0                                                   # quatre points d'eau autour de la coque ; le plancher reste au sec

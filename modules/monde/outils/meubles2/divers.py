@@ -373,20 +373,28 @@ def banc_musculation(m):
                 m.cyl(0, 0, 0, 1.15, 1.3, 6, NOIR, teinte=(1.35, 1.35, 1.4), dessous=True)
 
 
-@meuble("sac_frappe", 1, 2, 1, son="laine", appui="plafond", boites=[(4.2, 3, 4.2, 11.8, 21, 11.8)])
+@meuble("sac_frappe", 1, 2, 1, son="laine", boites=[(4.2, 3, 4.2, 11.8, 21, 11.8), (6.8, 0, 0.6, 9.2, 31, 2.8), (1.4, 0, 0.6, 14.6, 1.4, 13.6)])
 def sac_frappe(m):
-    """Sac de frappe pendu au plafond par quatre chaînes, réparé à l'adhésif, qui perd son sable."""
-    N = 10
-    with m.t(8, 0, 8, rz=2.0, pivot=(0, 31, 0)):
+    """Sac de frappe sur son pied d'acier lesté de fonte (il tient partout, quelle que soit la hauteur du plafond), réparé à l'adhésif, qui perd son sable."""
+    N, fer, fonte = 10, (0.255, 0.26, 0.27), (1.5, 1.5, 1.55)
+    # pied : deux longerons, traverse arrière, montant, potence et sa jambe de force
+    for x in (1.6, 12.8):
+        m.b(x, 0, 2.6, x + 1.6, 1.2, 13.4, TOLE_USEE, sauf="ba", teinte=fer)
+    m.b(1.6, 0, 0.8, 14.4, 1.2, 2.6, TOLE_USEE, sauf="b", teinte=fer)
+    m.b(7.1, 1.2, 0.8, 8.9, 31.0, 2.6, TOLE_USEE, sauf="b", teinte=fer)
+    m.b(7.1, 29.4, 2.6, 8.9, 31.0, 9.4, TOLE_USEE, sauf="a", teinte=fer)
+    m.tube([(8, 23.6, 2.5), (8, 29.6, 6.6)], 0.62, TOLE_USEE, 4, teinte=fer)
+    for x, h in ((3.6, 1.5), (12.4, 2.4)):                            # disques de fonte posés sur la traverse
+        m.cyl(x, 1.2, 1.9 + 0.8, 1.9, 1.2 + h, 8, NOIR, teinte=fonte)
+    with m.t(8, 0, 8, rz=2.0, pivot=(0, 30, 0)):
         c = lambda y, r: [(r * math.cos(2 * math.pi * (i + 0.5) / N), y, -r * math.sin(2 * math.pi * (i + 0.5) / N)) for i in range(N)]
         m.anneau(c(3.4, 3.62), c(20.4, 3.62), SAC)
         m.disque(c(20.4, 3.62), SKAI, (0.20, 0.055, 0.055))
         m.disque(c(3.4, 3.62), SKAI, (0.16, 0.045, 0.045), dessous=True)
         for i in range(4):
             a = math.pi / 4 + i * math.pi / 2
-            m.tube([(3.1 * math.cos(a), 20.3, 3.1 * math.sin(a)), (0, 27.6, 0)], 0.17, CHROME, 3, libre=True)
-        m.tube([(0, 27.4, 0), (0, 31.4, 0)], 0.30, CHROME, 4, libre=True)
-    m.b(6.4, 31.1, 6.4, 9.6, 32, 9.6, TOLE, sauf="h", teinte=(0.36, 0.36, 0.37), libre=True)
+            m.tube([(3.1 * math.cos(a), 20.3, 3.1 * math.sin(a)), (0, 27.2, 0)], 0.17, CHROME, 3, libre=True)
+        m.tube([(0, 27.0, 0), (0, 29.6, 0)], 0.30, CHROME, 4, libre=True)
 
 
 # ==================================================================== prison

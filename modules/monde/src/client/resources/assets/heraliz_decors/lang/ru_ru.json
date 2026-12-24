@@ -892,5 +892,6 @@
  "block.heraliz_decors.arbre_roseau_5": "Камыш 5",
  "block.heraliz_decors.arbre_arbuste_neige_1": "Кустик под снегом 1",
  "block.heraliz_decors.arbre_arbuste_neige_2": "Кустик под снегом 2",
- "block.heraliz_decors.barque_a_flot": "Лодка на воде"
+ "block.heraliz_decors.barque_a_flot": "Лодка на воде",
+ "block.heraliz_decors.barque_a_flot_fouille": "Лодка на воде (модель контейнера)"
 }

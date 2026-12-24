@@ -353,7 +353,10 @@ def lieu(poses, x, y, z):
         l, p = (t[0], t[2]) if e.get("quarts", 0) % 2 == 0 else (t[2], t[0])
         if l and e["x"] <= x < e["x"] + l and e["z"] <= z < e["z"] + p and (m is None or l * p < m[0]):
             m = (l * p, e)
-    return "%s (%s)" % (m[1]["nom"], m[1].get("ville") or m[1].get("zone")) if m else "dehors"
+    if m:
+        return "%s (%s)" % (m[1]["nom"], m[1].get("ville") or m[1].get("zone"))
+    q = min((e for e in poses if (e.get("taille") or [0])[0]), key=lambda e: (e["x"] - x) ** 2 + (e["z"] - z) ** 2, default=None)
+    return "dehors, vers %s (%s)" % (q["nom"], q.get("ville") or q.get("zone")) if q else "dehors"
 
 
 def depot_du_jeu():
@@ -373,7 +376,8 @@ def resume(defauts, compte, poses, maxi=60):
         par[e[0], e[1].split(":")[1], e[7]].append(e)
     for (q, n, ou), es in sorted(par.items(), key=lambda k: -len(k[1]))[:maxi]:
         e = es[0]
-        r.append("  %-12s %3d x %-28s %-44s ex. %d %d %d (%s) : %s" % (q, len(es), n, ou, *e[2:5], e[5], e[6]))
+        ou_ca = " ; ".join("%d %d %d" % k[2:5] for k in es[:8]) + (" ..." if len(es) > 8 else "")
+        r.append("  %-12s %3d x %-24s %-58s %s : %s" % (q, len(es), n, ou, ou_ca, e[6]))
     if len(par) > maxi:
         r.append("  ... et %d autres lignes" % (len(par) - maxi))
     return r
@@ -388,7 +392,7 @@ def principal():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     a.add_argument("source")
     a.add_argument("--depot", type=Path)
-    a.add_argument("--poses", default=str(ATELIER / "sorties/poses.json"))
+    a.add_argument("--poses")
     a.add_argument("--noms")
     a.add_argument("--json")
     a.add_argument("--formes", action="store_true")
@@ -400,7 +404,13 @@ def principal():
             print("%-30s %-10s %s" % (n, "x".join(map(str, t)), {k: sorted(v) if isinstance(v, set) else round(v, 3) for k, v in g.items() if v} if g else None))
         return
     d, c, _ = controler(o.source, o.depot, o.noms)
-    poses = json.loads(Path(o.poses).read_text(encoding="utf-8")) if Path(o.poses).exists() else []
+    s = Path(o.source)
+    dedans = [n for n in zipfile.ZipFile(s).namelist() if n.endswith("/poses.json")] if s.is_file() else []
+    if o.poses or not dedans:
+        p = Path(o.poses or ATELIER / "sorties/poses.json")
+        poses = json.loads(p.read_text(encoding="utf-8")) if p.exists() else []
+    else:                                                                           # la carte publiée porte sa propre liste de bâtiments
+        poses = json.loads(zipfile.ZipFile(s).read(dedans[0]))
     L = [(*e, lieu(poses, *e[2:5])) for e in d]
     print("\n".join(resume(d, c, poses, 200)))
     if o.json:

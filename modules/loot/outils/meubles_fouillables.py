@@ -110,6 +110,7 @@ couchette_marin|tissu|Couchettes de marin|Sailor's bunks|Матросские к
 camion_militaire_abime_fouille|metal|Camion militaire abandonné|Abandoned military truck|Брошенный военный грузовик
 semi_remorque_couche_arriere_fouille|metal|Remorque renversée|Overturned trailer|Опрокинутый прицеп
 barque_peche_fouille|bois|Barque de pêche|Fishing boat|Рыбацкая лодка
+barque_a_flot_fouille|bois|Barque à flot|Moored boat|Лодка на воде
 caravane_abandonnee_fouille|metal|Caravane abandonnée|Abandoned caravan|Брошенный дом на колёсах
 """
 # étagères par thème : pleine, penchée, tombée
