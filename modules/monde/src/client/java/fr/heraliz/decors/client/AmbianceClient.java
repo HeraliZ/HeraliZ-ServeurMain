@@ -271,10 +271,15 @@ public final class AmbianceClient {
             float fin = finDe(depart, rd) + (finDe(cible, rd) - finDe(depart, rd)) * k;
             // 24/12, nouvelle carte : brume de radiation plus légère (vue jusqu'à une centaine de blocs), la centrale se voit de loin
             float local = Math.max(lGaz, Math.max(lRad * 0.5f, lFroid * 0.8f));
-            if (local > 0.01f) {
-                float fl = 24 + (1 - local) * 120, dl = 0;
-                fin = Math.min(fin, fl + (rd - fl) * (1 - local));
-                debut = Math.min(debut, dl + (rd * 0.5f) * (1 - local));
+            if (local > 0.002f) {
+                float fl = 24 + (1 - local) * 120;
+                float finZone = fl + (rd - fl) * (1 - local), debutZone = rd * 0.5f * (1 - local);
+                // 24/12 : en sortant, la brume de la zone rejoint en fondu celle du jeu (avant, son début sautait d'un coup vers 6 secondes)
+                float part = Math.min(1f, local / 0.15f);
+                part = part * part * (3 - 2 * part);
+                float finHors = Math.min(fin, rd), debutHors = Math.min(debut, e.getNearPlaneDistance());
+                fin = Math.min(fin, finHors + (finZone - finHors) * part);
+                debut = Math.min(debut, debutHors + (debutZone - debutHors) * part);
             }
             if (fin >= rd - 0.5f && debut >= rd - 0.5f) return;              // clair : le brouillard de Minecraft seul
             e.setNearPlaneDistance(Math.max(0f, Math.min(debut, fin - 1)));
