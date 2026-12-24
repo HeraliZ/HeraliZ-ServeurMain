@@ -18,6 +18,7 @@ from feuillages import Toile  # noqa: E402
 from feuilles24 import ROSE, TONS, tons  # noqa: E402
 
 N, K = 64, 8
+CLAIR = 1.06                                                             # clarté la plus forte des poses : rendue par l'image, pas par le sommet
 
 
 # ================================================================================================ images
@@ -49,7 +50,7 @@ def finir(T, espece, plein=0.5, nettete=1.0, contraste=0.24, degrade=0.0):
         img[bois] = np.array((88, 68, 48.0)) * (0.8 + 0.5 * np.clip(v[bois], 0, 1))[:, None]
     ix = nd.distance_transform_edt(~vis, return_distances=False, return_indices=True)
     flou = np.stack([nd.gaussian_filter(img[ix[0], ix[1], k], 1.5) for k in range(3)], -1)
-    out = np.where(vis[..., None], img, flou) / np.array(teinte, float) * 255.0
+    out = np.where(vis[..., None], img, flou) / np.array(teinte, float) * 255.0 * CLAIR
     return np.dstack([octets(out), np.where(vis, 255, 1).astype(np.uint8)])
 
 
@@ -77,8 +78,8 @@ def epicea_rameau(g):
     lot, t, c = [], 0.05, 1
     while t < 0.95:
         bord = 30.5 * (t / 0.36 if t < 0.36 else (1 - t) / 0.64) + 2.0      # demi-largeur du cerf-volant à cette hauteur
-        lot.append((t, c, min(bord * r.uniform(0.86, 1.10) + 1.5, 31)))
-        t, c = t + r.uniform(0.028, 0.055), -c if r.random() < 0.85 else c
+        lot.append((t, c, min(max(bord * r.uniform(0.66, 1.04) - 0.5, 3.0), 30)))
+        t, c = t + r.uniform(0.034, 0.066), -c if r.random() < 0.85 else c
     for t, c, l in sorted(lot, key=lambda q: -q[0]):
         x, y, a = 32 + 1.2 * math.sin(3 * t), 63 - 60 * t, -math.pi / 2 + c * r.uniform(1.00, 1.40)
         ton = 0.38 + 0.18 * t + r.normal(0, 0.05)
@@ -87,7 +88,7 @@ def epicea_rameau(g):
             _rameau_epicea(T, r, x + math.cos(a) * d, y + math.sin(a) * d, a + cc * r.uniform(0.6, 0.9), l * 0.34, 0.0, ton - 0.04, aig=(2.8, 4.0), ep=1.5, bois=False)
         _rameau_epicea(T, r, x, y, a, l, -c * r.uniform(0.1, 0.4), ton, aig=(3.0, 4.4), ep=1.5, bois=False)
     _rameau_epicea(T, r, 32, 63, -math.pi / 2 + 0.03, 60, -0.06, 0.50, aig=(3.0, 4.4), ep=1.4)
-    return finir(T, "epicea", plein=0.52)
+    return finir(T, "epicea", plein=0.44)
 
 
 def epicea_rideau(g):
@@ -165,15 +166,15 @@ def neige(g):
     k = np.clip(0.62 + 0.30 * f + 1.6 * (-gx - gy), 0, 1)
     t = np.array(((176, 192, 220), (206, 218, 238), (228, 236, 247), (241, 245, 252), (250, 252, 255)), float)
     img = t[np.clip((k * 5).astype(int), 0, 4)]
-    return np.dstack([octets(np.where(vis[..., None], img, (222, 230, 243))), np.where(vis, 255, 1).astype(np.uint8)])
+    return np.dstack([octets(np.where(vis[..., None], img, (222, 230, 243)) * 1.02), np.where(vis, 255, 1).astype(np.uint8)])
 
 
 IMAGES = {
     "epicea_rameau": lambda: epicea_rameau(3), "epicea_rideau": lambda: epicea_rideau(5),
-    "bouleau": lambda: _feuillu(4, "bouleau", 34, 28, 8.2, (4, 5), (6.0, 7.8), (4.2, 5.2), 0.68, nervure=0.0),
-    "chene": lambda: _feuillu(7, "chene", 19, 27, 11.0, (5, 6), (8.4, 10.8), (5.2, 6.8), 0.70, dents=0.14),
-    "azalee": lambda: _feuillu(6, "azalee", 34, 28, 8.2, (5, 6), (5.8, 7.6), (4.0, 5.0), 0.74, nervure=0.0),
-    "azalee_fleurs": lambda: _feuillu(9, "azalee", 34, 28, 8.2, (5, 6), (5.8, 7.6), (4.0, 5.0), 0.74, nervure=0.0, fleurs=10),
+    "bouleau": lambda: _feuillu(4, "bouleau", 30, 28, 8.6, (4, 5), (5.8, 7.6), (4.0, 5.0), 0.61, nervure=0.0),
+    "chene": lambda: _feuillu(7, "chene", 17, 27, 11.6, (5, 6), (8.4, 10.8), (5.0, 6.6), 0.63, dents=0.14),
+    "azalee": lambda: _feuillu(6, "azalee", 32, 28, 8.4, (5, 6), (5.8, 7.6), (4.0, 5.0), 0.70, nervure=0.0),
+    "azalee_fleurs": lambda: _feuillu(9, "azalee", 32, 28, 8.4, (5, 6), (5.8, 7.6), (4.0, 5.0), 0.70, nervure=0.0, fleurs=10),
     "neige": lambda: neige(8),
 }
 
@@ -200,7 +201,7 @@ BUISSON = {
                 (-1, 0.0, 0.16, 60, 90, 78, 16, 30, 1.35, 1.35, 0.5, 0.92, 1.06, 0.66, 0.76)),
 }
 # neige en couche au-dessus de la feuille : un paquet irrégulier posé sur le rameau, à la place de la plaque carrée
-NEIGE = ((6, 0.0, 0.40, 0, 360, 90, 26, 26, 1.45, 1.45, 0.5, 0.98, 1.06, 0.66, 0.72),)
+NEIGE = ((6, 0.12, 0.34, 0, 50, 116, 20, 26, 1.45, 1.45, 0.5, 1.06, 1.0, 0.88, 0.80),)
 OR = (0.6180339887, 0.7548776662, 0.5698402910, 0.8191725134, 0.6710436067, 0.5497004779)
 
 
@@ -227,7 +228,7 @@ def pose(plans, image, direction, v):
         w = w / np.linalg.norm(w)
         c = np.array((loin * dx + 0.10 * tirage(v, 4, i), monte + 0.08 * tirage(v, 5, i), loin * dz + 0.10 * tirage(v, 4, i + 1)))
         out.append((im if im >= 0 else image, np.array([c - u * l - w * base * n, c + u * l - w * base * n, c + u * l + w * (1 - base) * n, c - u * l + w * (1 - base) * n]),
-                    (b0, b0, h0, h0), (b1, b1, h1, h1)))
+                    tuple(q / CLAIR for q in (b0, b0, h0, h0)), tuple(q / CLAIR for q in (b1, b1, h1, h1))))
     return out
 
 
@@ -241,8 +242,33 @@ def choix(x, y, z):
 
 ESPECES_BLOC = {"spruce_leaves": ("epicea", 0, 4), "birch_leaves": ("feuillu", 2, 3), "azalea_leaves": ("feuillu", 4, 0), "flowering_azalea_leaves": ("feuillu", 5, 0)}
 AUTRE = ("feuillu", 3, 2)
+# bloc de neige accroché dans un arbre : trois paquets irréguliers à la place du cube
+PAQUET = ((6, 0.0, 0.20, 0, 360, 90, 26, 26, 1.50, 1.50, 0.5, 0.98, 1.06, 0.80, 0.86), (6, 0.10, -0.06, 40, 90, 46, 24, 40, 1.30, 1.15, 0.5, 0.92, 1.06, 0.80, 0.92),
+          (6, -0.10, -0.10, 160, 90, 46, 24, 40, 1.25, 1.10, 0.5, 0.90, 1.04, 0.78, 0.90))
 # direction (0 : sud, 2 : ouest, 4 : nord, 6 : est) d'après les côtés libres : est - ouest, sud - nord
 VERS = {(0, 1): 0, (-1, 1): 1, (-1, 0): 2, (-1, -1): 3, (0, -1): 4, (1, -1): 5, (1, 0): 6, (1, 1): 7}
+
+
+SIX = ((1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1), (-1, 0, 0))   # dessus, nord, sud, ouest, est, dessous (haut, sud, est)
+
+
+def neiges_d_arbre(b, court, F, plein):
+    """Blocs de neige accrochés dans un arbre : rien de plein dessous, une feuille à côté, et aucun voisin plein sauf une neige pareille.
+    Renvoie [(haut, sud, est, bloc d'où vient la lumière)] et leur masque."""
+    n = np.array([c == "snow_block" for c in court])[b]
+    pl = plein[b]
+    d = lambda t, q: np.roll(t, (-q[0], -q[1], -q[2]), (0, 1, 2))  # noqa: E731
+    dans = n & ~d(pl, (-1, 0, 0)) & np.any([d(F, q) for q in SIX], 0)
+    ok = dans & np.all([~d(pl, q) | d(dans, q) for q in SIX], 0)
+    ok[:2] = ok[-2:] = False
+    out = []
+    for y, z, x in np.argwhere(ok):
+        for q in SIX:
+            w = (int(y) + q[0], int(z) + q[1], int(x) + q[2])
+            if 0 <= w[1] < b.shape[1] and 0 <= w[2] < b.shape[2] and not pl[w]:
+                out.append((y, z, x, w))
+                break
+    return out, ok, dans
 
 
 def placer(b, noms, plein, org):
@@ -275,6 +301,10 @@ def placer(b, noms, plein, org):
             t = 0 if im == 6 else teinte
             m = len(l)
             out.append((l[:, None, :3] + coins[None], np.full(m, im), np.full(m, t), l[:, 3:].astype(int), np.tile(ha, (m, 1)), np.tile(ba, (m, 1))))
+    for y, z, x, l in neiges_d_arbre(b, court, F, plein)[0]:
+        v, dr = choix(int(x) + org[0], int(y) + org[1], int(z) + org[2])
+        for im, coins, ha, ba in pose(PAQUET, 6, dr, v):
+            out.append((coins[None] + np.array((x + org[0] + 0.5, y + org[1] + 0.5, z + org[2] + 0.5)), np.array([6]), np.array([0]), np.array([l]), np.array([ha]), np.array([ba])))
     coins, im, te, q, ha, ba = (np.concatenate([w[i] for w in out]) for i in range(6))
     return coins, im, te, q, ha, ba, int((libre > 0).sum())
 
@@ -407,7 +437,9 @@ class SceneTouffes:
         self.plans = placer(sc.b, sc.noms, sc.s_full, sc.org)
         f = np.array([k.split("[")[0].endswith("_leaves") for k in sc.noms])
         neige = np.array([k.startswith("minecraft:snow[") for k in sc.noms])
-        self.sans = np.where(f[sc.b] | (neige[sc.b] & np.roll(f[sc.b], 1, 0)), 0, sc.b)
+        court = [k.split("[")[0].split(":")[1] for k in sc.noms]
+        _, blocs, dans = neiges_d_arbre(sc.b, court, f[sc.b], sc.s_full)
+        self.sans = np.where(f[sc.b] | (neige[sc.b] & np.roll(f[sc.b] | dans, 1, 0)) | blocs, 0, sc.b)
 
     def image(self, cam, lacet, tangage, e, L=1600, H=900, vue=6, tex_nuages=None, verdure=None, champ=70.0):
         import ambiance24 as A
@@ -514,8 +546,13 @@ def coupes():
 
 
 def dessiner(lot):
+    """Images des rameaux et modèles vides qui les font trouver par Feuillage.java ; cubes de feuilles du spawn et des arènes, en plus simple."""
+    import feuilles24
+    feuilles24.dessiner(lot, simple=True)
     for nom, f in IMAGES.items():
-        lot.image("%s/textures/block/leaves/touffe_%s" % (NS, nom), f())
+        t = "%s:block/leaves/touffe_%s" % (NS, nom)
+        lot.image(t.replace(":", "/textures/"), f())
+        lot.json(t.replace(":", "/models/") + ".json", {"textures": {"particle": t}})
 
 
 if __name__ == "__main__":

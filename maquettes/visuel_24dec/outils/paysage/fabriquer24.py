@@ -17,17 +17,19 @@ ICI = Path(__file__).resolve().parent
 sys.path[:0] = [str(ICI), str(ICI.parents[2] / "visuel_23dec/outils")]
 from commun import Lot  # noqa: E402
 
-LOTS = {"paysage_teintes": "teintes24", "paysage_feuillages": "feuilles24", "paysage_herbes": "herbes24", "paysage_sols": "sols24", "paysage_troncs": "troncs24", "paysage_branches": "branches24", "paysage_pluie": "pluie24"}
+LOTS = {"paysage_teintes": "teintes24", "paysage_feuillages": "feuilles24", "paysage_feuilles": "touffes24", "paysage_herbes": "herbes24", "paysage_sols": "sols24", "paysage_troncs": "troncs24", "paysage_branches": "branches24", "paysage_pluie": "pluie24"}
 
 
 PACK = ICI.parents[3] / "modules/monde/src/client/resources/resourcepacks/heraliz_terrain/assets"
 # fichiers du pack en ligne qui ne servent plus une fois le lot posé : même dossier, absents du lot
-MENAGE = {"paysage_feuillages": ("heralisz_utils/textures/block/leaves", "heralisz_utils/models/block/leaves")}
+MENAGE = {n: ("heralisz_utils/textures/block/leaves", "heralisz_utils/models/block/leaves") for n in ("paysage_feuillages", "paysage_feuilles")}
 
 
 def retirer(nom, fichiers):
     """Anciens fichiers à effacer quand on pose le lot (retirer.txt)."""
-    vus = sorted(str(p.relative_to(PACK)) for d in MENAGE.get(nom, ()) if (PACK / d).is_dir() for p in (PACK / d).iterdir())
+    # paysage_feuilles remplace paysage_feuillages : ses fichiers en trop partent aussi
+    packs = [PACK] + ([ICI.parents[1] / "paysage_feuillages/assets"] if nom == "paysage_feuilles" else [])
+    vus = sorted({str(p.relative_to(k)) for k in packs for d in MENAGE.get(nom, ()) if (k / d).is_dir() for p in (k / d).iterdir()})
     return [v for v in vus if v not in fichiers]
 
 

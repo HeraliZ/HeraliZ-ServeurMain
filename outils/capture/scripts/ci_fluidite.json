@@ -2,7 +2,7 @@
   "_lisez_moi": [
     "« 0 lag » (24/12) : durée des images dans la forêt, au bord de l'eau, dans la neige et en ville, sans puis avec toutes les images proposées, sur la même machine."
   ],
-  "options": {"avant_apres": true, "vue": 8, "largeur": 1600, "textures": ["paysage_teintes", "paysage_feuillages", "paysage_feuilles", "paysage_herbes", "paysage_sols", "paysage_pluie", "paysage_troncs", "paysage_branches", "ville_rues", "ville_facades", "ville_toits", "ville_interieurs", "ville_industrie"], "modeles": ["maquettes/bases_v4/assets", "maquettes/modeles_24dec/assets"]},
+  "options": {"avant_apres": true, "vue": 8, "largeur": 1600, "textures": ["paysage_teintes", "paysage_feuilles", "paysage_herbes", "paysage_sols", "paysage_pluie", "paysage_troncs", "paysage_branches", "ville_rues", "ville_facades", "ville_toits", "ville_interieurs", "ville_industrie"], "modeles": ["maquettes/bases_v4/assets", "maquettes/modeles_24dec/assets"]},
   "depart": 120,
   "etapes": [
     {"attendre": 60},

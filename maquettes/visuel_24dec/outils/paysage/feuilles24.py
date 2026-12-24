@@ -138,8 +138,8 @@ ESPECES = {
 COTES = ("north", "south", "west", "east")
 
 
-def dessiner(lot):
-    """Images, modèles et états de bloc. Chaque modèle garde 6 faces ; les dessins de côté changent d'une face et d'un bloc à l'autre."""
+def dessiner(lot, simple=False):
+    """simple : une seule image de côté par arbre (lot des vraies feuilles : les cubes ne servent plus qu'au spawn et dans les arènes). Images, modèles et états de bloc. Chaque modèle garde 6 faces ; les dessins de côté changent d'une face et d'un bloc à l'autre."""
     faces = {f: {"uv": [0, 0, 16, 16], "texture": "#" + t, "tintindex": 0, "cullface": f}
              for f, t in (("down", "b"), ("up", "haut"), ("north", "a"), ("south", "b"), ("west", "c"), ("east", "a"))}
     corps = {"parent": "block/block", "textures": {"particle": "#a"}, "elements": [{"from": [0, 0, 0], "to": [16, 16, 16], "faces": faces}]}
@@ -149,6 +149,8 @@ def dessiner(lot):
     for bloc, (court, dessin, teinte, images) in ESPECES.items():
         cotes, haut = [], None
         for k, (face, g) in enumerate(images):
+            if simple and k and face == "cote":
+                continue
             t = "minecraft:block/" + bloc if k == 0 else "%s:block/leaves/%s_%d" % (NS, court, k + 1)
             lot.image(t.replace(":", "/textures/"), dessin(g, face))
             if face == "cote":

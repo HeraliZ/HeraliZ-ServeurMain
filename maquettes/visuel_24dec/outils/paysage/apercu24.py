@@ -87,9 +87,9 @@ def poser(sc):
                 noms.append(en_ecorce(sc.pile, cle))
             b2[y, z, x] = ids[cle]
             continue
-        q = feuille_voisine(b, ess, y, z, x)
+        q = 0 if m[y, z, x] == 2 else feuille_voisine(b, ess, y, z, x)
         sorte, teinte = ("nue", "nue") if q == 0 else ("aiguilles", "epicea") if q == 1 else ("feuilles", "bouleau" if q == 2 else "autre")
-        mod = nom_modele(noms[b[y, z, x]], sorte, int(x) + sc.org[0], int(y) + sc.org[1], int(z) + sc.org[2])
+        mod = "nue_debout_milieu_0" if m[y, z, x] == 2 else nom_modele(noms[b[y, z, x]], sorte, int(x) + sc.org[0], int(y) + sc.org[1], int(z) + sc.org[2])
         cle = "%s_%s[m=%s]" % (ETAT, teinte, mod)
         if cle not in ids:
             ids[cle] = len(noms)
@@ -99,4 +99,4 @@ def poser(sc):
     for t, v in var.items():
         sc.pile._json["heralisz_utils/blockstates/apercu_branche_%s.json" % t] = {"variants": v}
     sc.b, sc.noms = b2, noms
-    return int(m.sum())
+    return int((m > 0).sum())

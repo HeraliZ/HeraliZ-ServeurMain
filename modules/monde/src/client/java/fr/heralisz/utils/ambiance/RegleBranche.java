@@ -14,7 +14,7 @@ package fr.heralisz.utils.ambiance;
  * portillon ou une trappe posé contre le tronc devient aussi une branche si <b>pas un</b> bloc de construction ou de sol n'est à deux
  * blocs ou moins, dans toutes les directions ({@link #pleinArbre}) : impossible dans un village.
  * <p>
- * De plus, l'andésite, les escaliers et les dalles dont les arbres sont aussi faits prennent l'<b>écorce</b> du tronc
+ * Une barrière cachée au pied d'un buisson devient une simple tige ({@link #coeurDeBuisson}). De plus, l'andésite, les escaliers et les dalles dont les arbres sont aussi faits prennent l'<b>écorce</b> du tronc
  * ({@link #estEcorce}) ; falaises, trottoirs, clochers et maisons gardent leur pierre et leurs planches.
  * <p>
  * Aucune classe de Minecraft ici : la même règle est essayée sur toute la carte hors du jeu
@@ -62,6 +62,18 @@ final class RegleBranche {
         if (genre == BARRIERE && !touche) return false;
         if (flotte && feuille(v) != 0) return true;
         return genre != BARRIERE && (touche || voisine) && pleinArbre(v, true);
+    }
+
+    /** Barrière qui sert de pied à un buisson : une feuille dessus, au moins deux autour, et aucun bloc de construction à côté ni dessous. */
+    static boolean coeurDeBuisson(Voisins v) {
+        if (v.sorte(0, 1, 0) != FEUILLE || v.sorte(0, -1, 0) == CONSTRUCTION) return false;
+        int feuilles = 0;
+        for (int k = 1; k < 5; k++) {
+            int c = v.sorte(SIX[k][0], 0, SIX[k][2]);
+            if (c == CONSTRUCTION) return false;
+            if (c == FEUILLE) feuilles++;
+        }
+        return feuilles >= 2;
     }
 
     /** Pas un bloc de construction (sol vrai : ni de sol) à deux blocs ou moins. */

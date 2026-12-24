@@ -189,7 +189,7 @@ public final class Branches {
     }
 
     /** La carte de loot (monde principal). */
-    private static boolean surLaCarte() {
+    static boolean surLaCarte() {
         ClientLevel l = Minecraft.getInstance().level;
         return l != null && l.dimension() == Level.OVERWORLD;
     }
@@ -279,6 +279,8 @@ public final class Branches {
         private static final ModelProperty<BakedModel> DESSIN = new ModelProperty<>();
         private final int genre;
         private final BakedModel[] dessins;
+        /** Pied d'un buisson : une tige d'écorce au lieu d'une barrière (40 faces) qu'on verrait à travers les feuilles. */
+        private final BakedModel tige = DESSINS.get("nue_debout_milieu_0");
 
         Modele(BakedModel avant, int genre, BakedModel[] dessins) {
             super(avant);
@@ -295,6 +297,9 @@ public final class Branches {
                     noter(l, p, f);
                     BakedModel m = dessins[f * 2 + RegleBranche.dessin(p.getX(), p.getY(), p.getZ())];
                     if (m != null) return ModelData.builder().with(DESSIN, m).build();
+                } else if (genre == RegleBranche.BARRIERE && RegleBranche.coeurDeBuisson(autour)) {
+                    noter(l, p, 0);
+                    return ModelData.builder().with(DESSIN, tige).build();
                 }
             }
             return super.getModelData(l, p, s, d);

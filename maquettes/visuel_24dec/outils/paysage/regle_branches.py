@@ -20,6 +20,7 @@ l'écorce du tronc, seulement si pas un bloc de construction n'est à deux blocs
     pose ni sur le sol ni sur de la pierre ;
   - escalier : il touche du bois de tronc, ou l'andésite d'un pied de tronc ;
   - dalle, ou andésite et escalier en l'air : un tronc ou une feuille à côté, et pas de sol non plus à deux blocs ou moins.
+Une barrière cachée au pied d'un buisson (une feuille dessus, deux autour, rien de construit à côté) devient une simple tige.
 Falaises, trottoirs, clochers et maisons gardent leur pierre et leurs planches."""
 import argparse
 import pickle
@@ -130,6 +131,24 @@ def _feuille_proche(b, cats, y, z, x):
 
 
 @njit(cache=True)
+def coeur_de_buisson(b, cats, y, z, x):
+    """Barrière au pied d'un buisson : une feuille dessus, au moins deux autour, aucun bloc de construction à côté ni dessous."""
+    H, N, X = b.shape
+    if y < 2 or y >= H - 2 or cats[b[y + 1, z, x]] != FEUILLE or cats[b[y - 1, z, x]] == CONSTRUCTION:
+        return False
+    n = 0
+    for q in range(4):
+        zz, xx = z + (-1 if q == 0 else 1 if q == 1 else 0), x + (-1 if q == 2 else 1 if q == 3 else 0)
+        if zz < 0 or xx < 0 or zz >= N or xx >= X:
+            continue
+        c = cats[b[y, zz, xx]]
+        if c == CONSTRUCTION:
+            return False
+        n += c == FEUILLE
+    return n >= 2
+
+
+@njit(cache=True)
 def est_branche(b, cats, g, y, z, x):
     if g >= 4:
         return est_ecorce(b, cats, g, y, z, x)
@@ -166,7 +185,7 @@ def est_branche(b, cats, g, y, z, x):
 
 @njit(cache=True)
 def appliquer(b, cats, genres):
-    """1 là où le jeu dessinera une branche."""
+    """1 là où le jeu dessinera une branche ou de l'écorce, 2 pour la tige au pied d'un buisson."""
     H, N, X = b.shape
     o = np.zeros((H, N, X), np.uint8)
     for y in range(H):
@@ -175,6 +194,8 @@ def appliquer(b, cats, genres):
                 g = genres[b[y, z, x]]
                 if g and est_branche(b, cats, g, y, z, x):
                     o[y, z, x] = 1
+                elif g == 2 and coeur_de_buisson(b, cats, y, z, x):
+                    o[y, z, x] = 2
     return o
 
 

@@ -18,6 +18,7 @@ import vues24 as V  # noqa: E402
 import verdure24  # noqa: E402
 from planches24 import BRANCHES, OUEST, VEGETATION  # noqa: E402
 
+FEUILLES = BRANCHES + ("paysage_feuilles",)
 # nom : (vue, réglages du ciel après, lots posés avant, lots posés après) ; avant = jeu en ligne sauf si des lots sont donnés
 PAIRES = {
     "ciel_plage_midi": ("plage", {"tick": 6000}, (), ()), "ciel_riviere_couchant": ("riviere_ouest", {"tick": 12600}, (), ()),
@@ -27,6 +28,9 @@ PAIRES = {
     "vegetation_pente": ("pente", {"tick": 6000}, (), VEGETATION), "vegetation_rocher": ("rocher", {"tick": 6000}, (), VEGETATION),
     "neige_soir": ("neige_ouest", {"tick": 12000, "froid": 1.0}, (), VEGETATION),
     "branches_foret_midi": ("rameaux4", {"tick": 6000}, VEGETATION, BRANCHES), "branches_sous_les_arbres": ("houppier", {"tick": 6000}, VEGETATION, BRANCHES),
+    # vraies feuilles : le même décor, seules les feuilles changent
+    "feuilles_dans_la_foret": ("rameaux2", {"tick": 6000}, BRANCHES, FEUILLES), "feuilles_sous_les_arbres": ("houppier", {"tick": 6000}, BRANCHES, FEUILLES),
+    "feuilles_lisiere": ("lisiere2", {"tick": 6000}, BRANCHES, FEUILLES), "feuilles_buissons": ("buisson", {"tick": 6000}, BRANCHES, FEUILLES),
 }
 
 
@@ -43,7 +47,11 @@ def main():
         for i, lots in enumerate((lots0, lots1)):
             sc = V.SceneRapide(V.pile(MC, lots), R, int(x), int(z), cache=cache, branches="paysage_branches" in lots)
             neuf = bool(i or lots0)
-            a = A.image(sc, (x, sc.sol(x, z) + 1.62, z), lacet, tangage, A.Etat(neuf=neuf, zone=zones.niveau(x, z), **reg), L=1920, H=1080, tex_nuages=nuages,
+            dessine = A.image
+            if "paysage_feuilles" in lots:
+                import touffes24
+                dessine = lambda sc, *k, **o: touffes24.SceneTouffes(sc).image(*k, **o)  # noqa: E731
+            a = dessine(sc, (x, sc.sol(x, z) + 1.62, z), lacet, tangage, A.Etat(neuf=neuf, zone=zones.niveau(x, z), **reg), L=1920, H=1080, tex_nuages=nuages,
                         verdure=verts if neuf and nom[:4] != "ciel" else None)
             im = Image.fromarray((np.clip(a, 0, 1) * 255 + 0.5).astype(np.uint8)).resize((1280, 720), Image.LANCZOS)
             f = sortie / ("%s_%s.jpg" % (nom, ("avant", "apres")[i]))

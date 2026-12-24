@@ -8,7 +8,6 @@
     "largeur": 1600,
     "textures": [
       "paysage_teintes",
-      "paysage_feuillages",
       "paysage_herbes",
       "paysage_sols",
       "paysage_pluie",
@@ -18,7 +17,8 @@
       "ville_facades",
       "ville_toits",
       "ville_interieurs",
-      "ville_industrie"
+      "ville_industrie",
+      "paysage_feuillages"
     ],
     "modeles": [
       "maquettes/bases_v4/assets",
