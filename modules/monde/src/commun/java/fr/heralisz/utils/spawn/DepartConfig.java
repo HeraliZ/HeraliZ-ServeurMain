@@ -14,7 +14,7 @@ public final class DepartConfig {
     public static final ForgeConfigSpec.BooleanValue SEULEMENT_AU_SPAWN, AVEUGLEMENT;
     public static final ForgeConfigSpec.ConfigValue<String> MONDE;
     public static final ForgeConfigSpec.IntValue DISTANCE_JOUEURS, DISTANCE_VILLES, ESSAIS, MARGE_BORDURE, DISTANCE_BASES, DISTANCE_LOOT;
-    public static final ForgeConfigSpec.BooleanValue CARTE_ENTIERE, EVITER_ZONES;
+    public static final ForgeConfigSpec.BooleanValue CARTE_ENTIERE, EVITER_ZONES, CONSTRUCTIBLE;
     public static final ForgeConfigSpec.ConfigValue<List<? extends String>> SOLS;
     public static final ForgeConfigSpec.BooleanValue MONSTRES, PVP;
     public static final ForgeConfigSpec.IntValue BORDURE;
@@ -58,6 +58,9 @@ public final class DepartConfig {
                 .defineInRange("marge_bordure", 64, 0, 4096);
         EVITER_ZONES = b.comment("Jamais dans une zone dangereuse de HeraliZ Décors (gaz, radiation, froid : data/heraliz_zones.json).")
                 .define("eviter_zones_dangereuses", true);
+        CONSTRUCTIBLE = b.comment("Zones et carte entière : arriver là où l'on peut construire, avec la place d'une première base (13 x 13) à moins de",
+                "40 blocs (zones de construction de CRac). Sans place idéale, la meilleure place tirée est gardée.")
+                .define("arrivee_constructible", true);
         SOLS = b.comment("Zones et carte entière : blocs (ou #tags) sur lesquels on peut arriver. Un sol de la liste avec du ciel",
                 "au-dessus : jamais sur un toit, dans l'eau ni dans un bâtiment. Les points posés à la main ne sont pas concernés.")
                 .defineListAllowEmpty(List.of("sols"), () -> List.of("#minecraft:dirt", "#minecraft:sand", "#minecraft:base_stone_overworld",

@@ -647,5 +647,8 @@
   "block.heraliz_loot.meuble.table_tactique": "Тактический стол",
   "block.heraliz_loot.meuble.tente_igloo": "Туристическая палатка",
   "block.heraliz_loot.meuble.vitrine_refrigeree": "Холодильная витрина",
-  "block.heraliz_loot.meuble.wagonnet_renverse": "Опрокинутая вагонетка"
+  "block.heraliz_loot.meuble.wagonnet_renverse": "Опрокинутая вагонетка",
+  "heraliz_loot.nourriture.bonne": "Состояние: свежее",
+  "heraliz_loot.nourriture.pourrie": "Состояние: испорчено, можно отравиться",
+  "heraliz_loot.nourriture.perimee": "Состояние: просрочено"
 }

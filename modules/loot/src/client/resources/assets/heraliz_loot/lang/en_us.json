@@ -647,5 +647,8 @@
   "block.heraliz_loot.meuble.table_tactique": "Tactical table",
   "block.heraliz_loot.meuble.tente_igloo": "Camping tent",
   "block.heraliz_loot.meuble.vitrine_refrigeree": "Refrigerated display",
-  "block.heraliz_loot.meuble.wagonnet_renverse": "Overturned mine cart"
+  "block.heraliz_loot.meuble.wagonnet_renverse": "Overturned mine cart",
+  "heraliz_loot.nourriture.bonne": "Condition: good",
+  "heraliz_loot.nourriture.pourrie": "Condition: rotten, may make you sick",
+  "heraliz_loot.nourriture.perimee": "Condition: expired"
 }

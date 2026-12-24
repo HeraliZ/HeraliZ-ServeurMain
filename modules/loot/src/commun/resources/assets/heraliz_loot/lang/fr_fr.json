@@ -647,5 +647,8 @@
  "block.heraliz_loot.meuble.table_tactique": "Table tactique",
  "block.heraliz_loot.meuble.tente_igloo": "Tente de camping",
  "block.heraliz_loot.meuble.vitrine_refrigeree": "Vitrine réfrigérée",
- "block.heraliz_loot.meuble.wagonnet_renverse": "Wagonnet renversé"
+ "block.heraliz_loot.meuble.wagonnet_renverse": "Wagonnet renversé",
+ "heraliz_loot.nourriture.bonne": "État : bon",
+ "heraliz_loot.nourriture.pourrie": "État : pourri, peut rendre malade",
+ "heraliz_loot.nourriture.perimee": "État : périmé"
 }

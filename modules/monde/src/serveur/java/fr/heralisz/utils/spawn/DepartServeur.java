@@ -552,14 +552,21 @@ public final class DepartServeur {
             }
             String nom = new ArrayList<>(pd.zones.keySet()).get(k - np);
             PointsDepart.Zone z = pd.zones.get(nom);
-            for (int i = 0; i < TIRAGES_VILLES; i++) {             // tirages sans rien charger tant qu'on est près d'une ville
+            Tirage mieux = null;
+            int note = -1;
+            for (int i = 0; i < TIRAGES_VILLES; i++) {             // tirages sans rien charger, tant qu'on est près d'une ville ou sans place pour une base
                 double a = r.nextDouble() * Math.PI * 2, d = Math.sqrt(r.nextDouble()) * z.rayon();
                 int x = Mth.floor(z.x() + 0.5 + Math.cos(a) * d), zz = Mth.floor(z.z() + 0.5 + Math.sin(a) * d);
-                if (loinDesVilles(carte, x + 0.5, zz + 0.5)) {
-                    return new Tirage(false, x, 0, zz, 0f, "zone " + nom, x >> 4, zz >> 4);
+                int n = loinDesVilles(carte, x + 0.5, zz + 0.5) ? constructible(carte, x, zz) : -1;
+                if (n > note) {
+                    note = n;
+                    mieux = new Tirage(false, x, 0, zz, 0f, "zone " + nom, x >> 4, zz >> 4);
+                }
+                if (n >= 2) {
+                    break;
                 }
             }
-            return null;
+            return mieux;                                          // aucune place idéale : la meilleure, jamais un départ refusé pour ça
         }
         if (!DepartConfig.lire(DepartConfig.CARTE_ENTIERE)) {
             return null;
@@ -568,16 +575,23 @@ public final class DepartServeur {
         if (x1 <= x0 || z1 <= z0) {
             return null;
         }
+        Tirage mieux = null;
+        int note = -1;
         for (int i = 0; i < TIRAGES_VILLES; i++) {
             int x = Mth.floor(Mth.lerp(r.nextDouble(), x0, x1)), z = Mth.floor(Mth.lerp(r.nextDouble(), z0, z1));
-            if (loinDesVilles(carte, x + 0.5, z + 0.5)) {
-                return new Tirage(false, x, 0, z, 0f, "carte", x >> 4, z >> 4);
+            int n = loinDesVilles(carte, x + 0.5, z + 0.5) ? constructible(carte, x, z) : -1;
+            if (n > note) {
+                note = n;
+                mieux = new Tirage(false, x, 0, z, 0f, "carte", x >> 4, z >> 4);
+            }
+            if (n >= 2) {
+                break;
             }
         }
-        return null;
+        return mieux;
     }
 
-    /** Tirages de colonnes par essai pour trouver une colonne loin des villes (aucun tronçon chargé pour ces tirages). */
+    /** Tirages de colonnes par essai pour trouver une colonne loin des villes et constructible (aucun tronçon chargé pour ces tirages). */
     private static final int TIRAGES_VILLES = 64;
 
     // villes : cercles des territoires des clans (config/heralisz_clans/zones.json), relus quand le fichier change
@@ -718,8 +732,31 @@ public final class DepartServeur {
     private static List<double[][]> zones = List.of();
 
     // 18/11 : bases de clan (CRac) et conteneurs de loot (HeraliZ Loot), lus par réflexion (mod absent : rien d'évité)
-    private static java.lang.reflect.Method basePres, lootPres;
-    private static boolean basesCherchees, lootCherche;
+    private static java.lang.reflect.Method basePres, lootPres, placeDArrivee;
+    private static boolean basesCherchees, lootCherche, masqueCherche;
+
+    /**
+     * Peut-on construire là où ce point fait arriver (24/12 : une arrivée sur vingt-quatre tombait dans une zone rouge) ? 2 : oui, avec la place d'une première
+     * base tout près ; 1 : oui ; 0 : non. Masque des zones de construction de CRac, gardé en mémoire : rien n'est chargé. Sans CRac ou réglage coupé : 2.
+     */
+    private static int constructible(ServerLevel carte, int x, int z) {
+        if (!DepartConfig.lire(DepartConfig.CONSTRUCTIBLE)) {
+            return 2;
+        }
+        if (!masqueCherche) {
+            masqueCherche = true;
+            try {
+                placeDArrivee = Class.forName("fr.heraliz.crac.heraliz.ZonesConstruction").getMethod("placeDArrivee", ServerLevel.class, int.class, int.class);
+            } catch (ReflectiveOperationException | LinkageError ex) {
+                HeraliszUtils.LOG.warn("[spawn] zones de construction de CRac introuvables : la borne de départ ne les regarde pas ({})", ex.toString());
+            }
+        }
+        try {
+            return placeDArrivee == null ? 2 : (Integer) placeDArrivee.invoke(null, carte, x, z);
+        } catch (ReflectiveOperationException | RuntimeException ex) {
+            return 2;
+        }
+    }
 
     /** Une base de clan à « distance_bases » au plus (claims de CRac). */
     static boolean basePres(ServerLevel carte, int x, int z) {

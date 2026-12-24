@@ -9,6 +9,7 @@ import fr.heraliz.loot.RaretesObjets;
 import fr.heraliz.noyau.client.leger.Famille;
 import fr.heraliz.noyau.client.leger.Legers;
 import java.util.List;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
@@ -107,6 +108,7 @@ public final class ClientLoot {
             // 21/10 : un viseur Légendaire s'affichait en violet ; 11/11 : aussi les noms à codes § des packs d'armes et
             // ceux qui ont leur propre couleur, plus jamais le rose de Minecraft)
             if (!l.isEmpty()) l.set(0, NomsRarete.nom(e.getItemStack(), l.get(0)));
+            etatNourriture(l);
             // rareté choisie pour l'objet : inscrite sur l'objet (coffres T7), sinon celle de sa sorte (raretes.json, /rarete).
             // 14/11 (retour du propriétaire : « sur beaucoup d'accessoires il n'y a pas écrit de rareté, exemple Bipod V9
             // Grip ») : Commun aussi. Avant, Commun n'était jamais rappelé : 47 accessoires, 5 armes, 2 munitions, 6 armes
@@ -118,6 +120,21 @@ public final class ClientLoot {
                 if (Rarete.estBadge(l.get(i))) l.remove(i);
             }
             l.add(Math.min(1, l.size()), r.badge());
+        }
+
+        /**
+         * Nourriture (24/12) : son mod écrit « État: » en français pour tout le monde, puis un dessin où il est marqué « GOOD », « ROTTEN » ou
+         * « EXPIRED ». À la place, une ligne dans la langue du joueur.
+         */
+        private static void etatNourriture(List<Component> l) {
+            for (int i = 1; i < l.size(); i++) {
+                String t = l.get(i).getString();
+                if (t.length() < 7 || !t.startsWith("État: ")) continue;
+                int etat = t.charAt(6) - '\ue091';
+                if (etat < 0 || etat > 2) continue;
+                l.set(i, Component.translatable("heraliz_loot.nourriture." + (etat == 0 ? "bonne" : etat == 1 ? "pourrie" : "perimee"))
+                    .withStyle(etat == 0 ? ChatFormatting.GREEN : etat == 1 ? ChatFormatting.RED : ChatFormatting.YELLOW));
+            }
         }
 
         /**
