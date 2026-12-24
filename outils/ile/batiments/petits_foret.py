@@ -726,9 +726,9 @@ def petit_parachute(v, alea, o):
                     v.pose(x, y - 1, z, e)
     # suspentes jusqu'à la caisse
     for x, z in ((8, 10), (10, 9), (11, 10)):
-        y = 2
-        while v.dedans(x, y, z) and v.lire(x, y, z) in (0, 1):
-            v.pose(x, y, z, "u:corde[facing=south]"); y += 1
+        haut = next((y for y in range(3, v.h) if v.lire(x, y, z) > 1), 0)     # seulement sous la voile
+        for y in range(2, haut):
+            v.pose(x, y, z, "u:corde[facing=south]")
     tache(v, 9, 10, 2.6, 2, [("coarse_dirt", .6), ("dirt", 1)])
     if chance(v, o, part=.8):
         v.conteneur(9, 1, 10, "t5_palette_largage", "south"); v.notes["surprise"] = [{"p": [9, 1, 10], "nom": "t5_palette_largage"}]

@@ -15,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import blocs as B  # noqa: E402
 from registre import batiment  # noqa: E402
 from volume import VEC, OPP, DROITE, GAUCHE  # noqa: E402,F401
-from _bunker import (Salle, passage, porte, garde, objet, bruit, bruit3, roche, grotte, butte_fine, planter, etancher, oublier, combler, cellules, rehausser, alleger, eclairer_noirs)  # noqa: E402,F401
+from _bunker import (Salle, passage, porte, garde, objet, bruit, bruit3, roche, grotte, butte_fine, planter, etancher, oublier, combler, cellules, rehausser, alleger, eclairer_noirs, clarte)  # noqa: E402,F401
 import _industrie as I  # noqa: E402
 
 N1, N2 = -11, -22                                                               # planchers des deux étages
@@ -50,6 +50,8 @@ def mine_combe(v, al, o):
             v.pose(x, y, z, "d:lampe_mineur[pose=plafond,facing=south]")
             return True
         v.notes["lampes_ajoutees"] = eclairer_noirs(v, 3, lampe, boite=(1, -v.cave, 1, v.l - 2, -1, v.p - 2), maxi=120)
+        clarte(v, {"Salle de pause": 10, "Atelier": 10, "Salle des pompes": 10, "Dépôt": 9, "Recette": 10, "Chambres": 8, "Grotte": 8, "Lampisterie": 11, "Douches": 10, "Plans": 10, "Bureau": 10, "Salle des pendus": 9,
+                   "Hall": 10, "Triage": 9}, ailleurs=8)
 
 
 # ================================================================================================ le fond : outils
@@ -535,6 +537,24 @@ def f_galeries_vie(v, al, g):
                     break
 
 
+def f_chaux(v, al, g):
+    """Les salles où l'on travaille sont blanchies à la chaux jusqu'à trois blocs de haut, écaillée par endroits : elles se lisent d'un coup d'œil, la roche reste au-dessus."""
+    a, c = v.a, v.cave
+    roc = np.isin(a, [B.ID(k) for k in ("stone", "andesite", "tuff", "deepslate[axis=y]", "d:filon_charbon", "d:filon_fer")])
+    air = a == 1
+    bord = np.zeros(a.shape, bool)
+    bord[:, 1:] |= air[:, :-1]
+    bord[:, :-1] |= air[:, 1:]
+    bord[:, :, 1:] |= air[:, :, :-1]
+    bord[:, :, :-1] |= air[:, :, 1:]
+    use = bruit3(al, a.shape, (2.5, 4, 4))
+    for nom in ("pause", "atelier", "explosifs", "pompes"):
+        s = v._salles_fond[nom]
+        k = np.s_[s.f + 1 + c:s.f + 4 + c, max(0, s.z0 - 3):s.z1 + 4, max(0, s.x0 - 3):s.x1 + 4]
+        m = roc[k] & bord[k] & (use[k] > np.quantile(use[k], 0.14))
+        a[k] = np.where(m, B.ID("d:enduit_blanc_use"), a[k])
+
+
 def f_eboulement(v, al, g):
     """Au pied du fontis : cadres brisés, berline écrasée, sac d'un mineur."""
     for x, z, a in ((84, 17, "x"), (85, 19, "x"), (91, 17, "z"), (92, 19, "x")):
@@ -671,7 +691,7 @@ def f_bas(v, al, g):
             v.pose(40, y, 7, "stone")
 
 
-FOND = [f_recette, f_pause, f_atelier, f_explosifs, f_galeries, f_galeries_vie, f_eboulement, f_piliers, f_pompes, f_lac, f_bas]
+FOND = [f_recette, f_pause, f_atelier, f_explosifs, f_galeries, f_galeries_vie, f_chaux, f_eboulement, f_piliers, f_pompes, f_lac, f_bas]
 
 
 # ================================================================================================ le carreau

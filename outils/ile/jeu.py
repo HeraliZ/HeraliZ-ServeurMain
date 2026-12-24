@@ -457,7 +457,7 @@ class Blocs:
         if self.a is None:
             return True
         i = int(self.carre(x, z, 3)[0][y + 64, 3, 3])
-        return i == 1 or self.b.NOMS[i].split(":")[1].split("[")[0] in ("grass", "fern", "dead_bush")
+        return i == 1 or self.b.base(i) in ("minecraft:grass", "minecraft:fern", "minecraft:dead_bush")
 
     def degage(self, x, z, r, ecart=1.3, haut=40, part_ciel=0.94):
         """Un cercle dégagé autour de (x, z) : sol presque plat, sec, rien de solide au-dessus. Renvoie "" ou ce qui gêne."""

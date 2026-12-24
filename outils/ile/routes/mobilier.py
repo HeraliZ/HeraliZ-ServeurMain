@@ -187,6 +187,12 @@ def panneaux(V,S,b):
                 if libre(V,S,x,z) and meuble(V,S,x,z,'panneau_direction',face_de(u)): break
     for q in b.fer:
         for sens in(1,-1): planter(q-sens*15,sens,'panneau_stop',.8)
+def file_libre(b,x,z,nom,f,d,mini=3.3):
+    """Une épave ne descend jamais sur la route au point de laisser moins de trois blocs : ses cases sont comparées à l'axe, dix mètres avant et après."""
+    c=CONT.get(nom)
+    if c is None: return False
+    l=np.array([cellule(k,f) for k in c['cellules']],float)[:,[0,2]]+[math.floor(x)+.5,math.floor(z)+.5]; e,i=b.r.axe.arbre.query(l); s=1 if d>0 else -1; la=((l-b.P[i])*b.N[i]).sum(1)*s
+    return float(la.min())-.5+float(b.r.CH[i].min())>=mini
 def abandonnees(V,S,b):
     """Voitures laissées à cheval sur le bord de la route ou au fossé, avec parfois un bagage oublié à côté. Il reste toujours trois blocs libres pour passer en voiture."""
     v,r=b.v,b.r; k=int(80+500*haz(b.j,21))
@@ -194,8 +200,8 @@ def abandonnees(V,S,b):
         for dk in range(0,180,6):
             q=k+dk
             if q>=b.n-20 or not b.dans[q] or not b.lib[q] or b.pont[max(0,q-12):q+13].any() or min(abs(b.T[q]))>.33: continue
-            t=haz(b.j,q,22); d=(1 if haz(b.j,q,23)<.5 else -1)*(float(r.CH[q])-1.4 if t<.6 else float(b.larg[q])+2.6); x,z=b.pt(q,d); f=face_de(b.T[q]*(1 if d>0 else -1))
-            if vehicule(V,S,x,z,VOITURES[int(haz(b.j,q,24)*len(VOITURES))],f):
+            t=haz(b.j,q,22); d=(1 if haz(b.j,q,23)<.5 else -1)*(float(r.CH[q])-1.1 if t<.6 else float(b.larg[q])+2.6); x,z=b.pt(q,d); f=face_de(b.T[q]*(1 if d>0 else -1)); nom_v=VOITURES[int(haz(b.j,q,24)*len(VOITURES))]
+            if file_libre(b,x,z,nom_v,f,d) and vehicule(V,S,x,z,nom_v,f):
                 if haz(b.j,q,25)<.5:
                     a,c=b.pt(min(b.n-1,q+10),d+(1.8 if d>0 else -1.8)); a,c=int(math.floor(a)),int(math.floor(c)); nom=('t1_valise_ouverte','t2_sac_randonnee','t2_valises_anciennes','t2_sacoche','t3_sac_saisie','t3_sac_tactique')[int(6*haz(b.j,q,26)**1.6)]
                     if nom in CONT and len(CONT[nom]['cellules'])==1 and libre(V,S,a,c,(0,1,2,3)): V.pose(a,S.y(a,c),c,'heraliz_loot:%s[facing=%s]'%(nom,OPP[f]))

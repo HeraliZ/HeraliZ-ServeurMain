@@ -13,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import blocs as B  # noqa: E402
 from registre import batiment  # noqa: E402
 from volume import VEC, OPP, DROITE, GAUCHE, Volume  # noqa: E402,F401
-from _bunker import Salle, objet, bruit, porte, garde, cellules, eclairer_noirs  # noqa: E402,F401
+from _bunker import Salle, objet, bruit, porte, garde, cellules, eclairer_noirs, clarte  # noqa: E402,F401
 
 D = 16                                                                          # côté d'une dalle
 FOND = -13                                                                      # plancher des trottoirs (on marche à FOND + 1)
@@ -327,6 +327,7 @@ def monter(v, plan, al, ox=0, oz=0):
         v.pose(x, y, z, "d:neon_plafonnier[facing=south]")
         return True
     v.notes["lampes_ajoutees"] = eclairer_noirs(v, 3, lampe, maxi=110)
+    clarte(v, {"Refuge": 11, "Pompes": 9, "Bassin": 8}, ailleurs=7)
     return r
 
 

@@ -103,6 +103,7 @@ def dessiner():
         J.arbre(v, x, z, f, k, 5)
     J.parking(v, 234, 590, 259, 640, "z", entrees=(20,))
     J.tout_amenager(v)
+    J.pentes_au_naturel(v)
     J.fleurir_facades(v)
     W.details(v, J, 12)
     J.place_vivante(v, "place_marche", arbres=9, bancs=7, etals=6, jardinieres=8, lampes=5, voitures=2)

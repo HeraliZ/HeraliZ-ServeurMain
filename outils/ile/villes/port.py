@@ -96,6 +96,7 @@ def dessiner():
     J.quai_vivant(v, m, n=64, pas=6)
     J.place_vivante(v, "cour", masque=m, arbres=0, bancs=4, etals=2, jardinieres=0, lampes=6, voitures=4, marge=3)
     J.tout_amenager(v)
+    J.pentes_au_naturel(v)
     J.fleurir_facades(v)
     W.details(v, J, 6)
     J.place_vivante(v, "place_port", arbres=4, fam="pin", ks=(0, 1), bancs=5, etals=4, jardinieres=4, lampes=4, voitures=1)

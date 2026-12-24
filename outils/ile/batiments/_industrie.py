@@ -1108,6 +1108,8 @@ def _tables_lumiere(v):
         b = NOMS[i].split("[")[0]
         c, d = b.split(":")[1], B.DEFS[b]
         em[i] = 0 if "lit=false" in NOMS[i] else LUM.get(b, d["lum"] if b.startswith("minecraft:") else 0)
+        if b == "minecraft:light":
+            em[i] = int(NOMS[i].split("level=")[1].split(",")[0].rstrip("]"))
         if any(t in c for t in _CLAIR):
             jour[i] = c not in ("verriere", "hublot")
             continue

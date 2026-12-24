@@ -223,6 +223,10 @@ def radio_piscine(v, alea, o):
         trou_toit(v, 30, 26, 2.4 + d * .7)
     v.usure(x0, 1, z0, x1, H, z1, BL, "d:enduit_blanc_use", .06)
     machines(v, x0, 1, z0, x1, H + 1, z1)
+    for x in (20, 25, 30, 35, 40):                                    # le milieu du bassin : lumière douce sans lampe, rien ne pend au-dessus de l'eau
+        for z in (14, 19):
+            if v.libre(x, 0, z):
+                v.pose(x, 0, z, "minecraft:light[level=12,waterlogged=false]")
     eclairer(v, haute=None, assez=4)
     butin(v, (4, 6), 24)
     moins_t6(v, 1)

@@ -537,6 +537,11 @@ def m_hall(v, S):
     for x, f in ((5, "north"), (6, "north"), (13, "north"), (14, "north")):
         s.a(x, 14 if x < 10 else 13, "d:siege_gare", f) if v.libre(s.x0 + x, A + 1, s.z0 + (14 if x < 10 else 13)) else None
     s.a(5, 12, "t2_valise", "south")
+    # l'évacuation : brancards au nord-est, bagages et caisses abandonnés à l'ouest ; les allées claires restent libres
+    for x, z, n, f in ((15, 5, "brancard_renverse", "east"), (18, 5, "pied_perfusion", "south"), (16, 6, "cartons_medicaux_eventres", "south"), (2, 5, "caisses_militaires_renversees", "south"),
+                       (4, 6, "cartons_eventres", "west"), (2, 17, "cartons_archives", "south"), (4, 17, "chariot_linge", "south"), (3, 16, "t2_malle", "east"), (15, 11, "fauteuil_roulant_renverse", "west"),
+                       (18, 11, "d:masque_gaz_au_sol", "south"), (1, 11, "chaise_bois_renversee", "south")):
+        s.a(x, z, n, f)
     s.tubes([(2, 2), (6, 2), (10, 1), (13, 2), (17, 2), (2, 7), (17, 7), (6, 9), (13, 9), (2, 12), (17, 12), (2, 17), (6, 17), (10, 16), (13, 17), (17, 16)], "AAEADAEAEAAAAAEA")
 
 
@@ -1395,6 +1400,18 @@ def m_commandement(v, S):
     s.rang("s", 17, ["d:console_navigation", "d:console_sonar", "d:console_navigation", "t6_poste_securite"])
     for x in (1, 2, 17, 18):
         s.a(x, 20, "d:chaise_metal", "south")
+    # devant la porte : deux tables de crise, des casiers et du matériel de campagne ; l'allée du milieu et les deux allées de côté restent libres
+    for x in (5, 16):
+        for z in (17, 18):
+            s.a(x, z, "table_tactique" if (x, z) != (16, 18) else "t4_table_tactique", "north" if z == 17 else "south")
+    for x, z, n, f in ((4, 17, "d:chaise_metal", "east"), (7, 18, "d:chaise_metal", "west"), (5, 16, "d:chaise_metal", "south"), (6, 19, "chaise_bois_renversee", "east"), (15, 18, "d:chaise_metal", "east"),
+                       (18, 17, "d:chaise_metal", "west"), (17, 19, "chaise_bureau_renversee", "north"), (8, 16, "papiers_au_sol", "south"), (14, 19, "papiers_au_sol", "east"),
+                       (20, 17, "cartons_archives", "west"), (20, 18, "cartons_eventres", "south"), (2, 18, "caisses_militaires_renversees", "south")):
+        s.a(x, z, n, f)
+    for z in (16, 17):
+        s.adosse("o", z, "casier_militaire")
+        s.adosse("e", z, "casier_militaire_ouvert" if z == 16 else "casier_militaire")
+    s.adosse("e", 18, "etagere_archives")
     # cabine de l'état-major
     s.a(8, 19, "table_tactique", "north", haut=7)
     s.a(12, 19, "bureau_militaire", "south", haut=7)

@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import blocs as B  # noqa: E402
 from registre import batiment  # noqa: E402
 from volume import VEC, OPP, DROITE  # noqa: E402,F401
-from _bunker import eclairer_noirs, oublier, Salle, passage, porte, garde, objet, bruit, lit_superpose, grille, ossature, nervures, escalier_droit, butte_fine, panneau  # noqa: E402,F401
+from _bunker import eclairer_noirs, clarte, oublier, Salle, passage, porte, garde, objet, bruit, lit_superpose, grille, ossature, nervures, escalier_droit, butte_fine, panneau  # noqa: E402,F401
 
 BETON, BRUT = "d:beton_banche", "c:beton_bunker"
 MARCHE, LARME = "polished_deepslate_stairs", "d:tole_larmee"
@@ -107,12 +107,12 @@ def abri_jardin(v, al, o):
 def abri_collectif(v, al, o):
     f = -7
     v.boite(3, f - 1, 5, 40, -1, 27, BETON)
-    P = dict(mur=BETON, bas="d:mur_prison_bas", sol="smooth_stone", plafond=BETON)
-    commune = Salle(v, 13, 9, 27, 18, f, 4, mur=BETON, bas="d:mur_prison_bas", sol="d:linoleum_vert", plafond=BETON, nom="Salle commune")
-    dortoir = Salle(v, 30, 7, 38, 18, f, 4, mur=BETON, bas="d:mur_prison_bas", sol="d:linoleum_gris", plafond=BETON, nom="Dortoir")
+    P = dict(mur="d:enduit_blanc_use", bas="d:beton_peint_vert", sol="smooth_stone", plafond=BETON)
+    commune = Salle(v, 13, 9, 27, 18, f, 4, mur="d:enduit_blanc_use", bas="d:beton_peint_vert", sol="d:linoleum_vert", plafond=BETON, nom="Salle commune")
+    dortoir = Salle(v, 30, 7, 38, 18, f, 4, mur="d:enduit_blanc_use", bas="d:beton_peint_bleu", sol="d:linoleum_gris", plafond=BETON, nom="Dortoir")
     reserve = Salle(v, 5, 7, 10, 18, f, 4, **P, nom="Réserve de l'abri")
     sas = Salle(v, 17, 21, 22, 25, f, 4, **P, nom="Sas")
-    soins = Salle(v, 30, 21, 38, 25, f, 3, mur="quartz_bricks", bas="d:mur_prison_bas", sol="d:linoleum_gris", plafond=BETON, nom="Infirmerie de l'abri")
+    soins = Salle(v, 30, 21, 38, 25, f, 3, mur="d:enduit_blanc", bas="d:carrelage_blanc", sol="d:carrelage_vert", plafond=BETON, nom="Infirmerie de l'abri")
     groupe = Salle(v, 5, 21, 14, 25, f, 3, mur=BRUT, bas=None, sol=LARME, plafond=BRUT, nom="Groupe et ventilation")
     # kiosque et escalier : on descend vers le nord
     for k in range(7):
@@ -247,6 +247,7 @@ def abri_collectif(v, al, o):
             v.pose(13, f + 4, z, "d:conduit")
     eclairer_noirs(v, 3, lambda x, y, z, h: v.pose(x, y, z, "d:neon_plafonnier[facing=south]") or True, boite=(3, -8, 2, 40, -1, 34), maxi=12)
     tapis_herbe(v, al, 1, 1, 41, 35)
+    clarte(v, {"Salle commune": 10, "Infirmerie": 12, "Dortoir": 9, "Groupe": 9})
 
 
 # ================================================================================================ cave de contrebandiers

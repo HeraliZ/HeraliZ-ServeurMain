@@ -675,9 +675,10 @@ def lumiere(v):
     return _propager(em[v.a].copy(), o)
 
 
-def clarte(v, voulu):
+def clarte(v, voulu, ailleurs=None):
     """Règle la lumière d'ambiance pièce par pièce : {début du nom de la pièce: clarté voulue à hauteur d'yeux (0 à 15)}. Les lampes visibles font les taches vives ; entre elles, des points
-    de lumière invisibles (minecraft:light, au-dessus de la tête, une case sur treize ; un second rang à mi-hauteur dans les salles hautes). Rien à calculer en jeu. À appeler en dernier."""
+    de lumière invisibles (minecraft:light, au-dessus de la tête, une case sur treize ; un second rang à mi-hauteur dans les salles hautes). Rien à calculer en jeu. À appeler en dernier.
+    ailleurs : clarté voulue dans tout le reste du souterrain (galeries, passages), sous le niveau du sol."""
     from _lumiere import lumiere as niveaux
     garde = list(v.avis)
     v.controler(False)
@@ -703,6 +704,17 @@ def clarte(v, voulu):
                     if a[k + c, z, x] == 1 and L[max(y + 1, k - 2) + c, z, x] < but:
                         a[k + c, z, x] = ident
                         n += 1
+    if ailleurs:
+        N, J = niveaux(v)
+        L = np.maximum(N, J)
+        ident = B.ID("minecraft:light[level=%d,waterlogged=false]" % min(15, ailleurs + 3))
+        for y, z, x in np.argwhere(v.vu[:max(0, c - 2)]):
+            if (2 * x + 3 * z) % 13 == 0 and L[y + 1, z, x] < ailleurs:
+                for k in (y + 2, y + 1):
+                    if a[k, z, x] == 1:
+                        a[k, z, x] = ident
+                        n += 1
+                        break
     return n
 
 

@@ -1626,4 +1626,7 @@ def amenager(ident, T, poses=()):
     if feuilles:                                                      # le feuillage d'abord : tout le reste passe devant
         P.pts.insert(0, np.array(feuilles, np.int64))
     out = [np.asarray(q, np.int64).reshape(-1, 4) if isinstance(q, np.ndarray) else np.array([q], np.int64) for q in P.pts]
-    return (np.concatenate(out) if out else np.zeros((0, 4), np.int64)), P.loot
+    pts = np.concatenate(out) if out else np.zeros((0, 4), np.int64)
+    import _ouest as W
+    pts, _ = W.marches(T, pts)                                         # un sol dur qui saute d'un bloc devient une vraie marche
+    return pts, P.loot

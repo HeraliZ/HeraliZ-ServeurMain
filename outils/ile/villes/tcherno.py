@@ -180,6 +180,7 @@ def dessiner():
     v.parcelles()
     decors(v)
     J.tout_amenager(v)
+    J.pentes_au_naturel(v)
     J.fleurir_facades(v)
     W.details(v, J, 28)
     import numpy as np

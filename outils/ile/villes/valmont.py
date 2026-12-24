@@ -96,6 +96,7 @@ def dessiner():
     J.champ(v, [(-906, 780), (-850, 770), (-820, 790), (-828, 816), (-905, 812)], "wheat[age=7]", "x") if False else None
     J.champ(v, [(-906, 852), (-856, 862), (-852, 900), (-900, 905)], "beetroots[age=3]", "z")
     J.tout_amenager(v)
+    J.pentes_au_naturel(v)
     J.fleurir_facades(v)
     W.details(v, J, 20)
     J.place_vivante(v, "place_halle", arbres=5, fam="chene", ks=(0, 1, 2), bancs=5, etals=5, jardinieres=5, lampes=4, voitures=1)

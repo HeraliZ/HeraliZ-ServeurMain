@@ -1812,3 +1812,15 @@ def rangee(v, rue, cote, d0, d1, noms, essais=6, **o):
         del v.b[debut:], v.avis[avis:]
         v.pris[:] = pris
     return v.remplir(rue, cote, d0, d1, noms, graine=mieux[1], **o)
+
+
+def pentes_au_naturel(v):
+    """Cours dallées sur forte pente rendues à l'herbe (W.cours_en_pente), sauf ce qui a été mis à niveau exprès : perrons, seuils, quais, places. À appeler juste après J.tout_amenager."""
+    import _ouest as W
+    avant = v.des.sol.copy()
+    n = W.cours_en_pente(v)
+    g = v.des.fixe.copy()
+    if hasattr(v.des, "quai"):
+        g |= v.des.quai > 0
+    v.des.sol[g] = avant[g]
+    return n

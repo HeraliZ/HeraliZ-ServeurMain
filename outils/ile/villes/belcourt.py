@@ -289,7 +289,7 @@ def dessiner():
             b["nom"] = "neige_" + b["nom"]
     print(W.sans_rouge(v), "maisons rouges changées")
     # couleurs franches : ocre rouge, vert sapin, bois foncé, dans la grande rue (jamais deux pareilles côte à côte ni face à face) et sur deux villas
-    ROUGE, VERT, BOIS = "purple_concrete", "d:beton_peint_vert", "brown_terracotta"
+    ROUGE, VERT, BOIS = "light_gray_terracotta", "d:beton_peint_vert", "brown_terracotta"      # ocre rouge sourd : une maison toute rouge ne plaît pas
     TOURS = {("centre", 2): (ROUGE, VERT, None, None, BOIS), ("centre", 0): (ROUGE, None, VERT), ("villa", 0): (VERT, None, ROUGE), ("villa", 2): (ROUGE, None, VERT)}
     rangs = {}
     for b in sorted((b for b in v.b if b.get("parent") is None), key=lambda b: b["x"]):
