@@ -59,7 +59,8 @@ public final class Brouillard {
             float far = e.getFarPlaneDistance();
             float cache = Math.max(Ambiance.brume, Ambiance.pluie * 0.7f);
             if (terrain) {
-                float debut = far * Mth.lerp(Ambiance.nuages, 0.62f, 0.36f);
+                // 24/12 : le voile commence plus loin (0,62 et 0,36 avant) : immeubles et joueurs au loin restent nets, même temps voilé
+                float debut = far * Mth.lerp(Ambiance.nuages, 0.72f, 0.52f);
                 float fin = far;
                 debut = Mth.lerp(Ambiance.nuit, debut, far * 0.10f);
                 fin = Mth.lerp(Ambiance.nuit, fin, far * 0.88f);
