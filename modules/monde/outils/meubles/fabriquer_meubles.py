@@ -18,7 +18,9 @@ from PIL import Image
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import atelier_meubles as A  # noqa: E402
 
-FAMILLES = [("bureau", ("bureau", "archives"), 512), ("serveurs", ("serveurs", "plafond"), 512), ("cuisine", ("cuisine", "bain"), 512), ("salon", ("salon",), 512)]                       # image, programmes (les meubles d'une famille partagent leurs pièces), taille
+FAMILLES = [("bureau", ("bureau", "archives"), 512), ("serveurs", ("serveurs", "plafond"), 512), ("cuisine", ("cuisine", "bain"), 512), ("salon", ("salon",), 512),
+            ("etageres_1", ("etageres",), 512, ("etagere_militaire", "etagere_medicale", "etagere_garage", "etagere_conserves")), ("etageres_2", ("etageres",), 512)]
+# image, programmes (les meubles d'une famille partagent leurs pièces), taille, début des noms (si le programme se partage entre plusieurs images)
 JAVA = A.ICI.parents[1] / "src/commun/java/fr/heraliz/decors/BlocsMeubles.java"
 PARTICULE = {"bois": "minecraft:block/oak_planks", "metal": "minecraft:block/iron_block", "carton": "minecraft:block/barrel_side", "tissu": "minecraft:block/gray_wool", "faience": "minecraft:block/quartz_block_side", "platre": "minecraft:block/white_concrete"}
 ANGLE = {"south": 0, "west": 90, "north": 180, "east": 270}
@@ -58,10 +60,10 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); ap.add_argument("--copie", type=Path); ap.add_argument("--familles", default=""); a = ap.parse_args(); B, faits, tables = A.ASSETS, [], []
     for q in ("blockstates", "models/block/meubles", "models/item", "textures/block/meubles"): (B / q).mkdir(parents=True, exist_ok=True)
     for q in PARTICULE: faits.append(B / f"models/block/meubles/vide_{q}.json"); ecrire(faits[-1], json.dumps({"textures": {"particle": PARTICULE[q]}, "elements": []}) + "\n")
-    for image, programmes, taille in FAMILLES:
-        avant = set(A.FACES)
+    pris = set()
+    for image, programmes, taille, *debut in FAMILLES:
         for q in programmes: importlib.import_module(q)
-        L = [A.FACES[n]() for n in A.FACES if n not in avant]
+        noms = [n for n in A.FACES if n not in pris and (not debut or n.startswith(debut[0]))]; pris |= set(noms); L = [A.FACES[n]() for n in noms]
         if a.familles and image not in a.familles.split(","): tables += L; continue
         P = A.Planche(image, L, taille).peindre(); t = "heraliz_decors:block/meubles/" + image
         f = B / f"textures/block/meubles/{image}.png"; Image.fromarray(P.img, "RGBA").save(f, optimize=True); faits.append(f); f = B / f"models/block/meubles/{image}.mtl"; ecrire(f, MTL.format(t=t)); faits.append(f)

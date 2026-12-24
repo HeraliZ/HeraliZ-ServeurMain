@@ -147,8 +147,9 @@ class Meuble(Objet):
         for i in range((n - 2) // 2 + n % 2):
             I = [i, i + 1, n - 2 - i, n - 1 - i] if n - 2 - i > i + 1 else [i, i + 1, n - 1 - i, n - 1 - i]; f = Face(tl, eu, ev, w, h, p, D=D, rond=0.0, **dict(o)); f.pts = np.array([(s[k] - s.min(), t[k] - t.min()) for k in I]); f.exact = P[I]; self._ajoute(f, base)
 
-    def cylindre(self, C, axe, profil, N, p, cle=None, D=None, avant=None, dep=0.0, haut=None, bas=None, garder=None, lum=False, **o):
-        """Objet tourné : profil [(rayon, hauteur)] de haut en bas ; N côtés, tous la même image (peinte une fois). haut, bas : peintres des bouts."""
+    def cylindre(self, C, axe, profil, N, p, cle=None, D=None, avant=None, dep=0.0, haut=None, bas=None, garder=None, lum=False, plein=True, **o):
+        """Objet tourné : profil [(rayon, hauteur)] de haut en bas ; N côtés, tous la même image (peinte une fois). haut, bas : peintres des bouts ; plein :
+        bouts découpés en quadrilatères, sinon un seul carré aux coins transparents (moins de faces)."""
         Z = np.asarray(axe, float); Z /= np.linalg.norm(Z); A = np.asarray(avant if avant is not None else ((0, 0, 1) if abs(Z[2]) < 0.9 else (0, 1, 0)), float)
         A = A - Z * (A @ Z); A /= np.linalg.norm(A); B = np.cross(Z, A); C = np.asarray(C, float); cle = cle if cle is not None else self._cle()
         pt = lambda r, z, k: C + Z * z + (A * math.cos(dep + 2 * math.pi * (k - 0.5) / N) + B * math.sin(dep + 2 * math.pi * (k - 0.5) / N)) * r
@@ -161,6 +162,9 @@ class Meuble(Objet):
         for quoi, pe, (r, z), s in (("h", haut, profil[0], 1), ("b", bas, profil[-1], -1)):
             if pe is None: continue
             V = [pt(r, z, k) for k in range(N)] if s > 0 else [pt(r, z, -k) for k in range(N)]
+            if not plein:                                                # un seul carré, coins transparents
+                q = [C + Z * z] * 4; f = self._bout(q, V, pe, (cle, quoi), D, Z * s, A, C + Z * z, r, lum); poly = [tuple(((P - f.tl) @ f.eu, (P - f.tl) @ f.ev)) for P in V]; f.pts = None
+                f.peindre = lambda T, pe=pe, poly=poly: (pe(T), setattr(T, "a", np.minimum(T.a, T.m(T.poly(poly), 0.1)))); continue
             for i in range((N - 2) // 2 + (N % 2)):                     # polygone coupé en quadrilatères, une seule image
                 q = [V[i], V[i + 1], V[N - 2 - i], V[N - 1 - i]] if N - 2 - i > i + 1 else [V[i], V[i + 1], V[N - 1 - i], V[N - 1 - i]]
                 self._bout(q, V, pe, (cle, quoi), D, Z * s, A, C + Z * z, r, lum)

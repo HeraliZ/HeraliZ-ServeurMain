@@ -1,0 +1,124 @@
+{
+ "parent": "heraliz_decors:block/meubles/etagere_atelier_penchee",
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
+   ],
+   "translation": [
+    -2.863,
+    -3.016,
+    -0.586
+   ],
+   "scale": [
+    0.421,
+    0.421,
+    0.421
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -1.826,
+    -0.821,
+    -0.584
+   ],
+   "scale": [
+    0.222,
+    0.222,
+    0.222
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    3.651,
+    -3.641,
+    1.169
+   ],
+   "scale": [
+    0.445,
+    0.445,
+    0.445
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    -1.452,
+    0.013,
+    0.641
+   ],
+   "scale": [
+    0.26,
+    0.26,
+    0.26
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    -1.452,
+    0.013,
+    0.641
+   ],
+   "scale": [
+    0.26,
+    0.26,
+    0.26
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -1.712,
+    -0.508,
+    1.209
+   ],
+   "scale": [
+    0.306,
+    0.306,
+    0.306
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -1.712,
+    -0.508,
+    1.209
+   ],
+   "scale": [
+    0.306,
+    0.306,
+    0.306
+   ]
+  }
+ }
+}

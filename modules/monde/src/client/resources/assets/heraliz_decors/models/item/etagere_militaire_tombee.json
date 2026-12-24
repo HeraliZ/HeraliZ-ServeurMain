@@ -1,0 +1,124 @@
+{
+ "parent": "heraliz_decors:block/meubles/etagere_militaire_tombee",
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
+   ],
+   "translation": [
+    -1.281,
+    -1.696,
+    3.952
+   ],
+   "scale": [
+    0.408,
+    0.408,
+    0.408
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -1.629,
+    0.937,
+    1.612
+   ],
+   "scale": [
+    0.208,
+    0.208,
+    0.208
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    3.257,
+    -0.126,
+    -3.225
+   ],
+   "scale": [
+    0.416,
+    0.416,
+    0.416
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    -0.14,
+    1.519,
+    2.552
+   ],
+   "scale": [
+    0.236,
+    0.236,
+    0.236
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    -0.14,
+    1.519,
+    2.552
+   ],
+   "scale": [
+    0.236,
+    0.236,
+    0.236
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -0.157,
+    1.919,
+    2.935
+   ],
+   "scale": [
+    0.266,
+    0.266,
+    0.266
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -0.157,
+    1.919,
+    2.935
+   ],
+   "scale": [
+    0.266,
+    0.266,
+    0.266
+   ]
+  }
+ }
+}

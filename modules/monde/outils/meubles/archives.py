@@ -81,23 +81,24 @@ def carton_ouvert(o, v=0, w=8.0, h=6.0, p=9.0, rabats=(35, 110, 60, 125), fond=F
 
 
 # ------------------------------------------------------------------------------------------------ rayonnages
-def rayonnage(o, w, h, p=11.0, ys=(1.4, 8.6, 15.8, 23.0, 30.4), dessous=25.0, etat="", faces="ar"):
-    """Étagère d'atelier en acier gris-bleu : cornières percées, tablettes ; coin bas gauche avant en (0, 0, 0), vers le fond."""
-    B = "#69747d"; m = avec(tole, B, 80, 0.7, sale=0.10)
+def rayonnage(o, w, h, p=11.0, ys=(1.4, 8.6, 15.8, 23.0, 30.4), dessous=25.0, etat="", faces="ar", coul="#69747d", fin=3.0, apres=None):
+    """Étagère d'atelier en acier : cornières percées, tablettes ; coin bas gauche avant en (0, 0, 0), vers le fond. coul : peinture ; apres : retouche
+    des tablettes et des cornières (givre...)."""
+    B, ap = coul, apres or (lambda T: None); m = avec(tole, B, 80, 0.7, sale=0.10, apres=ap); sombre = "#%02x%02x%02x" % tuple(int(v * 218) for v in hexa(B)); clair = "#%02x%02x%02x" % tuple(int(min(1, v * 1.28) * 255) for v in hexa(B))
     def corn(T):
         m(T); n = max(1, int(T.h_ / 0.9))
         for i in range(n): T.mettre(T.rect(T.w / 2 - 0.13, 0.25 + 0.9 * i, T.w / 2 + 0.13, 0.75 + 0.9 * i, 0.10), "#14171a", 0.9)
-    def tab(T): tole(T, B, 82, 0.5, sale=0.14); poussiere(T, 0.22, 83); contour(T, 0.35, 0.08, 0.3)
-    def chant(T): m(T); T.mettre(T.t - 0.10, "#8c979f", 0.6)
-    def des(T): tole(T, "#5a646c", 84, 0.1); T.ombre_bord(0.2, 0.6)
+    def tab(T): tole(T, B, 82, 0.5, sale=0.14); poussiere(T, 0.22, 83); contour(T, 0.35, 0.08, 0.3); ap(T)
+    def chant(T): m(T); T.mettre(T.t - 0.10, clair, 0.6)
+    def des(T): tole(T, sombre, 84, 0.1); T.ombre_bord(0.2, 0.6)
     e = 1.15
     for x in (0, w - e):
         for z, f in ((0, "agd"), (-p + 0.18, "agdr")):
-            o.boite((x, 0, z - (e if z == 0 else 0)), (x + e, h, z if z == 0 else z + 0.0 + 0.0 + e - 0.18), corn, "agdr" if z else "agd", D=4, cle="corn", rond=0.04)
+            o.boite((x, 0, z - (e if z == 0 else 0)), (x + e, h, z if z == 0 else z + 0.0 + 0.0 + e - 0.18), corn, "agdr" if z else "agd", D=4, cle=("corn", coul), rond=0.04)
     for y in ys:
-        o.boite((0.12, y - 0.8, -p + 0.12), (w - 0.12, y, -0.12), chant, faces, h=(tab, {"D": 3, "ao": 0.55, "cle": ("tab", "haut" if y == ys[-1] else etat, "h")}), b=(des if y > dessous else None, {"D": 1.6, "ao": 0.5}), D=4, cle="tab")
+        o.boite((0.12, y - 0.8, -p + 0.12), (w - 0.12, y, -0.12), None, "", **{q: (chant, {"D": 4, "ao": 0.3}) for q in faces}, h=(tab, {"D": fin, "ao": 0.55, "cle": ("tab", coul, "haut" if y == ys[-1] else etat)}), b=(des if y > dessous else None, {"D": 1.6, "ao": 0.5}), D=4, cle=("tab", coul))
     if True:
-        for a, b, z in (((0.8, 2.0), (w - 0.8, h - 2.0), -p + 0.05), ((0.8, h - 2.0), (w - 0.8, 2.0), -p - 0.03)): o.barre((a[0], a[1], z), (b[0], b[1], z), 0.02, 0.75, m, "ar" if etat != "plein" else "r", haut=(0, 1, 0), D=2.5, cle="croix")
+        for a, b, z in (((0.8, 2.0), (w - 0.8, h - 2.0), -p + 0.05), ((0.8, h - 2.0), (w - 0.8, 2.0), -p - 0.03)): o.barre((a[0], a[1], z), (b[0], b[1], z), 0.02, 0.75, m, "ar" if etat != "plein" else "r", haut=(0, 1, 0), D=2.5, cle=("croix", coul))
 
 
 def cartons_sur(o, y, L, z=-0.6):

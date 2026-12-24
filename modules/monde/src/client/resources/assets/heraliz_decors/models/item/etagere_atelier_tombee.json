@@ -1,0 +1,124 @@
+{
+ "parent": "heraliz_decors:block/meubles/etagere_atelier_tombee",
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
+   ],
+   "translation": [
+    -1.262,
+    -1.733,
+    3.887
+   ],
+   "scale": [
+    0.41,
+    0.41,
+    0.41
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -1.805,
+    0.935,
+    1.539
+   ],
+   "scale": [
+    0.215,
+    0.215,
+    0.215
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    3.61,
+    -0.13,
+    -3.078
+   ],
+   "scale": [
+    0.43,
+    0.43,
+    0.43
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    -0.089,
+    1.515,
+    2.577
+   ],
+   "scale": [
+    0.239,
+    0.239,
+    0.239
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    -0.089,
+    1.515,
+    2.577
+   ],
+   "scale": [
+    0.239,
+    0.239,
+    0.239
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -0.1,
+    1.919,
+    2.965
+   ],
+   "scale": [
+    0.269,
+    0.269,
+    0.269
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -0.1,
+    1.919,
+    2.965
+   ],
+   "scale": [
+    0.269,
+    0.269,
+    0.269
+   ]
+  }
+ }
+}
