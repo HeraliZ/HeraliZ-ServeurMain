@@ -1,0 +1,476 @@
+"""Aides de l'équipe désert : étages dessinés en lettres, arcades, fenêtres, terrasses, coupoles, toiles, bassins, palmiers.
+
+Un étage se dessine comme un plan vu d'en haut (une ligne = un z, une lettre = un x) :
+  #  mur extérieur      %  cloison      .  ,  :  ;  sols 1 à 4      ~  dehors (sol sans plafond)      ^  vide (patio vu de l'étage)      espace : rien
+  toute autre lettre est expliquée par la légende : porte, fenêtre, arcade, meuble, conteneur, bloc… Le sol sous un meuble est celui de la pièce.
+"""
+import textwrap
+
+import blocs as B
+from blocs import avec
+from volume import DROITE, GAUCHE, OPP, VEC
+
+SOLS = ".,:;~"
+H4 = ("north", "east", "south", "west")
+
+
+# ------------------------------------------------------------------------------------------------ matières : une seule grande matière par bâtiment
+class Mat:
+    def __init__(self, mur, use, bas, arc, muret, dalle, esc, cadre):
+        self.mur, self.use, self.bas, self.arc, self.muret, self.dalle, self.esc, self.cadre = mur, use, bas, arc, muret, dalle, esc, cadre
+
+
+SABLE = Mat("d:enduit_sable", "d:enduit_sable_use", "d:pierre_sable", "sable", "d:enduit_sable_mur", "d:enduit_sable_dalle", "d:pierre_sable_escalier", "d:pierre_sable")
+OCRE = Mat("d:enduit_ocre", "d:enduit_ocre_use", "d:pise", "sable", "d:enduit_sable_mur", "d:pise_dalle", "d:pise_escalier", "d:pierre_sable")
+BLANC = Mat("d:enduit_blanc", "d:enduit_blanc_use", "d:pierre_sable", "blanc", "d:pierre_sable_mur", "d:pierre_sable_dalle", "d:pierre_sable_escalier", "d:pierre_sable")
+CREME = Mat("white_concrete", "d:enduit_blanc", "d:pierre_sable", "blanc", "d:pierre_sable_mur", "d:pierre_sable_dalle", "d:pierre_sable_escalier", "d:pierre_sable")
+PISE = Mat("d:pise", "packed_mud", "d:brique_crue", "sable", "mud_brick_wall", "d:pise_dalle", "d:pise_escalier", "d:brique_crue")
+BRIQUE = Mat("d:brique_crue", "d:brique_crue_usee", "d:pierre_sable", "sable", "d:enduit_sable_mur", "d:pierre_sable_dalle", "d:brique_crue_escalier", "d:pierre_sable")
+PIERRE = Mat("d:pierre_sable", "d:brique_crue", "d:pierre_sable", "sable", "d:pierre_sable_mur", "d:pierre_sable_dalle", "d:pierre_sable_escalier", "d:enduit_sable")
+GRIS = Mat("orange_concrete", "d:enduit_sable", "d:pierre_sable", "sable", "d:enduit_sable_mur", "d:enduit_sable_dalle", "d:pierre_sable_escalier", "d:pierre_sable")
+
+
+def connu(nom):
+    """Vrai si ce décor existe (ou est promis) : permet d'utiliser un nouveau meuble dès qu'il arrive."""
+    return B.decouper("d:" + nom)[0] in B.DEFS
+
+
+# ------------------------------------------------------------------------------------------------ éléments
+def arcade(v, x, y, z, axe="x", teinte="sable", large=1):
+    """Arcade de 3 de haut et d'un ou deux blocs de large : (x, y, z) = coin de plus petite coordonnée."""
+    n = ("d:grande_arcade_" if large == 2 else "d:arcade_") + teinte
+    for i in range(large):
+        a, c = (x + i, z) if axe == "x" else (x, z + i)
+        for k, r in enumerate(("bas", "milieu", "haut")):
+            v.pose(a, y + k, c, avec(n, axis=axe, rang=r, cote=("gauche", "droite")[i]))
+
+
+def fenetre(v, x, y, z, face, genre="moucharabieh", h=2):
+    """Fenêtre orientale (moucharabieh, moucharabieh_blanc, arc, claustra, volets) de h blocs de haut, dans l'épaisseur du mur."""
+    for k in range(h):
+        p = "seule" if h == 1 else "bas" if k == 0 else "haut" if k == h - 1 else "milieu"
+        v.pose(x, y + k, z, "d:fenetre_%s[facing=%s,partie=%s]" % (genre, face, p))
+
+
+def baie(v, x, y, z, face, l=1, h=2, vitre="glass_pane", cadre=None, appui=None):
+    """Baie vitrée simple de l x h ; cadre : linteau ; appui : dalle posée en avant."""
+    dx, dz = VEC[DROITE[face]]
+    fx, fz = VEC[face]
+    for i in range(l):
+        for k in range(h):
+            v.pose(x + dx * i, y + k, z + dz * i, vitre)
+        if cadre:
+            v.pose(x + dx * i, y + h, z + dz * i, cadre)
+        if appui:
+            v.pose(x + dx * i + fx, y - 1, z + dz * i + fz, appui)
+
+
+def anneau(v, x0, z0, x1, z1, y, bloc, y2=None):
+    v.murs(x0, y, z0, x1, y if y2 is None else y2, z1, bloc)
+
+
+def parapet(v, x0, z0, x1, z1, y, m, style="gradins", cotes="nesw"):
+    """Garde-corps d'une terrasse dont le sol est à y - 1.
+    styles : muret (léger), plein, chaperon (plein coiffé d'une dalle, coins relevés), gradins (coins montés en marches, façon casbah), merlons."""
+    lignes = {"n": [(x, z0) for x in range(x0, x1 + 1)], "s": [(x, z1) for x in range(x0, x1 + 1)],
+              "w": [(x0, z) for z in range(z0, z1 + 1)], "e": [(x1, z) for z in range(z0, z1 + 1)]}
+    haut = {}
+    for c in cotes:
+        l = lignes[c]
+        n = len(l) - 1
+        for i, q in enumerate(l):
+            d = min(i, n - i)
+            k = 1
+            if style == "gradins":
+                k = 3 if d == 0 else 2 if d == 1 or n > 13 and abs(i - n / 2) < 1 else 1
+            elif style == "chaperon":
+                k = 2 if d == 0 else 1
+            elif style == "merlons":
+                k = 2 if i % 3 == 0 or i == n else 1
+            haut[q] = max(haut.get(q, 0), k)
+    for (x, z), k in haut.items():
+        for j in range(k):
+            v.pose(x, y + j, z, m.muret if style == "muret" and k == 1 else m.mur)
+        if style in ("chaperon",):
+            v.pose(x, y + k, z, m.dalle + "[type=bottom]")
+        if style == "gradins" and k == 3:
+            v.pose(x, y + 2, z, m.dalle + "[type=bottom]")
+
+
+def poutres(v, x0, z0, x1, z1, y, face, pas=2, debut=0, bloc="d:rondin_palmier"):
+    """Bouts de poutres en palmier qui sortent du mur sous la terrasse, d'un seul côté."""
+    ax = "z" if face in ("north", "south") else "x"
+    if ax == "z":
+        z = z1 + 1 if face == "south" else z0 - 1
+        for x in range(x0 + debut, x1 + 1, pas):
+            v.pose(x, y, z, bloc + "[axis=z]")
+    else:
+        x = x1 + 1 if face == "east" else x0 - 1
+        for z in range(z0 + debut, z1 + 1, pas):
+            v.pose(x, y, z, bloc + "[axis=x]")
+
+
+def bout(v, x, y, z, face):
+    """Bout de poutre ronde qui sort du mur (nouveau décor fin ; à défaut rien : un bloc plein ferait des raies d'ombre sur la façade)."""
+    if connu("bout_poutre"):
+        v.pose(x, y, z, "d:bout_poutre[facing=%s]" % face)
+
+
+def coupole(v, cx, cz, y, r, bloc, verre=None, creux=True):
+    """Coupole en gradins posée sur y (centre cx, cz ; peut être à .5), rayon r ; creuse ; verre : petites étoiles de jour."""
+    import math
+    R2 = int(math.ceil(r)) + 1
+    for k in range(0, int(math.ceil(r)) + 1):
+        for x in range(int(math.floor(cx - R2)), int(math.ceil(cx + R2)) + 1):
+            for z in range(int(math.floor(cz - R2)), int(math.ceil(cz + R2)) + 1):
+                d = math.sqrt((x - cx) ** 2 + (z - cz) ** 2 + (k * 1.02) ** 2)
+                if d <= r + 0.05:
+                    if d > r - 1.0 or not creux:
+                        e = bloc
+                        if verre and 1 <= k and ((x + z) % 3 == 0) and d > r - 1.0 and abs(x - cx) + abs(z - cz) > 0.9 and k < r - 0.7:
+                            e = verre
+                        v.pose(x, y + k, z, e)
+                    else:
+                        v.pose(x, y + k, z, "air")
+
+
+def toile(v, x0, z0, x1, z1, y, bloc="d:toile_safran", creux=False, axe="x"):
+    """Toile tendue au-dessus d'une ruelle ou d'une terrasse ; creux : elle pend d'un bloc au milieu."""
+    a0, a1 = (x0, x1) if axe == "x" else (z0, z1)
+    for x in range(x0, x1 + 1):
+        for z in range(z0, z1 + 1):
+            t = x if axe == "x" else z
+            bas = creux and a1 - a0 >= 4 and a0 + 1 < t < a1 - 1
+            v.pose(x, y - (1 if bas else 0), z, bloc)
+
+
+def bassin(v, x0, z0, x1, z1, y, bord="d:pierre_sable", fond="d:zellige_bleu", margelle="d:pierre_sable_dalle[type=bottom]", prof=1):
+    """Bassin : eau au ras du sol y, margelle en dalles posée au-dessus du bord."""
+    v.boite(x0, y - prof, z0, x1, y - prof, z1, fond)
+    v.murs(x0, y - prof, z0, x1, y, z1, bord)
+    v.boite(x0 + 1, y - prof + 1, z0 + 1, x1 - 1, y, z1 - 1, "water")
+    if margelle:
+        v.murs(x0, y + 1, z0, x1, y + 1, z1, margelle)
+
+
+def fontaine(v, x, y, z, r=1, zel="d:zellige_bleu", pierre="d:pierre_sable", dalle="d:pierre_sable_dalle[type=bottom]"):
+    """Fontaine de patio : bassin octogonal d'environ 2r+3, vasque au centre ; (x, z) au milieu, y : sol."""
+    R = r + 1
+    for dx in range(-R, R + 1):
+        for dz in range(-R, R + 1):
+            if abs(dx) == R and abs(dz) == R:
+                continue
+            bord = abs(dx) == R or abs(dz) == R or (abs(dx) + abs(dz) == 2 * R - 1 and R > 2)
+            v.pose(x + dx, y, z + dz, zel)
+            v.pose(x + dx, y + 1, z + dz, zel if bord else "water")
+    v.pose(x, y + 1, z, pierre)
+    v.pose(x, y + 2, z, "d:pierre_sable_mur")
+    v.pose(x, y + 3, z, dalle)
+
+
+def palmier(v, x, y, z, h=7, alea=None, penche=None):
+    """Palmier dattier avec les nouveaux modèles (tronc rond, cœur, palmes arquées) ; (x, y, z) : premier bloc de tronc."""
+    for k in range(h):
+        v.pose(x, y + k, z, "d:palmier_stipe[facing=south]")
+    t = y + h
+    v.pose(x, t, z, "d:palmier_coeur[facing=south]")
+    for f in H4:
+        dx, dz = VEC[f]
+        ex, ez = VEC[DROITE[f]]
+        for a, b, c, n in ((dx, 0, dz, "palme"), (dx + ex, 0, dz + ez, "palme_diagonale"), (dx * 2, 0, dz * 2, "palme_retombante")):
+            if v.libre(x + a, t + b, z + c):
+                v.pose(x + a, t + b, z + c, "d:%s[facing=%s]" % (n, f))
+    if alea is not None and alea.random() < 0.6:
+        f = H4[int(alea.integers(4))]
+        dx, dz = VEC[f]
+        if v.libre(x + dx, t - 1, z + dz):
+            v.pose(x + dx, t - 1, z + dz, "d:palme_seche[facing=%s]" % f)
+
+
+def plafonner(v, x0, z0, x1, z1, y, bloc="d:bois_palmier"):
+    """Pose un plafond en y là où il y a de l'air et un plancher juste au-dessus."""
+    for x in range(x0, x1 + 1):
+        for z in range(z0, z1 + 1):
+            if v.lire(x, y, z) == 1 and v.lire(x, y + 1, z) > 1:
+                v.pose(x, y, z, bloc)
+
+
+def tapis(v, x0, z0, x1, z1, y, genre="berbere"):
+    for x in range(min(x0, x1), max(x0, x1) + 1):
+        for z in range(min(z0, z1), max(z0, z1) + 1):
+            if v.libre(x, y, z):
+                v.pose(x, y, z, "d:tapis_" + genre)
+
+
+def poser(v, x, y, z, nom, face="south", secours=None, **p):
+    """Nouveau meuble s'il existe, sinon le bloc de secours."""
+    if connu(nom):
+        return v.meuble(x, y, z, nom, face, **p)
+    if secours:
+        v.pose(x, y, z, secours)
+    return False
+
+
+# ------------------------------------------------------------------------------------------------ étage dessiné en lettres
+MURAUX = ("porte", "fen", "vide", "arc", "arc2", "bloc_mur", "garde")
+
+
+class Etage:
+    """Un étage : y = plancher, h = hauteur d'air, plafond posé à y + h + 1."""
+
+    def __init__(self, v, x0, z0, y, h, texte, leg=None, mur="d:enduit_sable", sols=("d:carreaux_terre_cuite",), dehors="d:dallage_sable", plafond="d:bois_palmier",
+                 cloison=None, sous=None, teinte="sable"):
+        self.v, self.x0, self.z0, self.y, self.h, self.teinte = v, x0, z0, y, h, teinte
+        L = [l.replace("`", " ") for l in textwrap.dedent(texte.strip("\n")).split("\n")]
+        n = max(map(len, L))
+        faux = [(j, len(l)) for j, l in enumerate(L) if len(l) != n]
+        if faux:
+            raise ValueError("plan de l'étage à y=%d : lignes de longueur différente de %d : %s" % (y, n, faux))
+        self.L = L
+        self.leg = leg or {}
+        self.mur, self.cloison, self.plafond, self.sous = mur, cloison or mur, plafond, sous
+        self.sol = {c: s for c, s in zip(".,:;", list(sols) + [sols[-1]] * 4)}
+        self.sol["~"] = dehors
+        self.places = {}
+        self._poser()
+
+    def c(self, i, j):
+        return self.L[j][i] if 0 <= j < len(self.L) and 0 <= i < len(self.L[j]) else " "
+
+    def _actes(self, ch):
+        a = self.leg.get(ch)
+        if a is None:
+            raise ValueError("lettre sans légende : %r dans l'étage à y=%d" % (ch, self.y))
+        return a if isinstance(a, list) else [a]
+
+    def _mural(self, ch):
+        return ch in "#%" or ch in self.leg and any(not callable(a) and a[0] in MURAUX for a in self._actes(ch))
+
+    def _sol(self, i, j):
+        """Sol de la pièce : la lettre de sol la plus proche, sans traverser un mur."""
+        vus, f = {(i, j)}, [(i, j)]
+        while f:
+            a, b = f.pop(0)
+            for da, db in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+                p, q = a + da, b + db
+                if (p, q) in vus or not (0 <= q < len(self.L) and 0 <= p < len(self.L[0])):
+                    continue
+                vus.add((p, q))
+                ch = self.c(p, q)
+                if ch in SOLS:
+                    return ch
+                if ch in " ^" or self._mural(ch):
+                    continue
+                f.append((p, q))
+        return "."
+
+    def _dehors(self, i, j):
+        return self.c(i, j) in " ~^"
+
+    def _face(self, i, j):
+        """Côté « dehors » d'une ouverture dans un mur."""
+        ouest_est = self._mural(self.c(i - 1, j)) or self._mural(self.c(i + 1, j))
+        nord_sud = self._mural(self.c(i, j - 1)) or self._mural(self.c(i, j + 1))
+        if ouest_est and not nord_sud or (ouest_est and nord_sud and not self._mural(self.c(i, j + 1)) and not self._mural(self.c(i, j - 1))):
+            return "south" if self._dehors(i, j + 1) or not self._dehors(i, j - 1) else "north"
+        return "east" if self._dehors(i + 1, j) or not self._dehors(i - 1, j) else "west"
+
+    def _poser(self):
+        v, y, h = self.v, self.y, self.h
+        apres = []
+        for j, l in enumerate(self.L):
+            for i, ch in enumerate(l):
+                x, z = self.x0 + i, self.z0 + j
+                if ch == " ":
+                    continue
+                if ch == "^":
+                    v.vide(x, y, z, x, y + h + 1, z)
+                    continue
+                if ch in "#%":
+                    v.boite(x, y, z, x, y + h + 1, z, self.mur if ch == "#" else self.cloison)
+                    continue
+                if ch in SOLS:
+                    s = ch
+                elif self._mural(ch):
+                    vo = [self.c(i - 1, j), self.c(i + 1, j), self.c(i, j - 1), self.c(i, j + 1)]
+                    v.boite(x, y, z, x, y + h + 1, z, self.cloison if "%" in vo and "#" not in vo else self.mur)
+                    apres.append((i, j, x, z, ch))
+                    continue
+                else:
+                    s = self._sol(i, j)
+                    apres.append((i, j, x, z, ch))
+                v.vide(x, y + 1, z, x, y + h + 1, z)
+                v.pose(x, y, z, self.sol[s])
+                if s != "~" and self.plafond:
+                    v.pose(x, y + h + 1, z, self.plafond)
+                if self.sous and v.dedans(x, y - 1, z) and v.lire(x, y - 1, z) == 0:
+                    v.pose(x, y - 1, z, self.sous)
+        for i, j, x, z, ch in sorted(apres, key=lambda t: not self._mural(t[4])):
+            self.places.setdefault(ch, []).append((x, z))
+            for a in self._actes(ch):
+                self._acte(a, i, j, x, z, ch)
+
+    def _acte(self, a, i, j, x, z, ch):
+        v, y, h = self.v, self.y, self.h
+        if callable(a):
+            a(v, x, y, z)
+            return
+        k, r = a[0], a[1:]
+        if k == "porte":                                                     # ("porte", bloc, face=None, charnière=None, ouverte=False)
+            f = r[1] if len(r) > 1 and r[1] else self._face(i, j)
+            dx, dz = VEC[DROITE[f]]
+            ch_ = r[2] if len(r) > 2 and r[2] else "left"
+            if self.c(i - dx, j - dz) == ch:
+                ch_ = "right"
+            elif self.c(i + dx, j + dz) == ch:
+                ch_ = "left"
+            v.porte(x, y + 1, z, r[0], f, ch_, bool(r[3]) if len(r) > 3 else False)
+        elif k == "fen":                                                     # ("fen", genre, hauteur=2, appui=1, face=None)
+            fenetre(v, x, y + 1 + (r[2] if len(r) > 2 else 1), z, r[3] if len(r) > 3 and r[3] else self._face(i, j), r[0], r[1] if len(r) > 1 else 2)
+        elif k == "vide":                                                    # ("vide", hauteur=2)
+            v.vide(x, y + 1, z, x, y + (r[0] if r else 2), z)
+        elif k in ("arc", "arc2"):                                           # ("arc", teinte)
+            f = self._face(i, j)
+            axe = "x" if f in ("north", "south") else "z"
+            t = r[0] if r else self.teinte
+            if k == "arc":
+                arcade(v, x, y + 1, z, axe, t, 1)
+            else:
+                # la paire : premier ou second bloc
+                n = 0
+                a_, b_ = i, j
+                while self.c(a_ - (axe == "x"), b_ - (axe == "z")) == ch:
+                    a_ -= axe == "x"
+                    b_ -= axe == "z"
+                    n += 1
+                for q, rg in enumerate(("bas", "milieu", "haut")):
+                    v.pose(x, y + 1 + q, z, "d:grande_arcade_%s[axis=%s,rang=%s,cote=%s]" % (t, axe, rg, ("gauche", "droite")[n % 2]))
+        elif k == "garde":                                                   # ("garde", bloc, hauteur=1) : garde-corps de terrasse, ciel au-dessus
+            v.vide(x, y + 1, z, x, y + h + 1, z)
+            v.boite(x, y + 1, z, x, y + (r[1] if len(r) > 1 else 1), z, r[0])
+        elif k == "bloc_mur":                                                # ("bloc_mur", bloc, y0, y1)
+            v.boite(x, y + r[1], z, x, y + r[2], z, r[0])
+        elif k == "m":                                                       # ("m", meuble, face, {propriétés})
+            v.meuble(x, y + 1, z, r[0], r[1] if len(r) > 1 else "south", **(r[2] if len(r) > 2 else {}))
+        elif k == "mh":                                                      # meuble mural à la hauteur dy
+            v.meuble(x, y + r[2], z, r[0], r[1])
+        elif k == "c":                                                       # ("c", conteneur, face)
+            v.conteneur(x, y + 1, z, r[0], r[1] if len(r) > 1 else "south")
+        elif k == "b":                                                       # ("b", bloc, dy=1)
+            v.pose(x, y + (r[1] if len(r) > 1 else 1), z, r[0])
+        elif k == "h":                                                       # accroché au plafond
+            v.pose(x, y + h, z, r[0])
+        elif k == "col":                                                     # colonne du sol au plafond
+            v.boite(x, y + 1, z, x, y + (r[1] if len(r) > 1 else h), z, r[0])
+        elif k == "sol":
+            v.pose(x, y, z, r[0])
+        elif k == "plante":
+            v.plante(x, y + 1, z, r[0])
+        else:
+            raise ValueError("action inconnue : %r" % (a,))
+
+
+LAMPE = ("h", "d:lanterne_orientale[pose=plafond]")
+LUSTRE = ("h", "d:lustre_oriental")
+LAMPE_SOL = ("b", "d:lampe_orientale_sol")
+JARRE = ("b", "d:jarre[taille=grand]")
+JARRE_M = ("b", "d:jarre[taille=moyen]")
+JARRE_P = ("b", "d:jarre[taille=petit]")
+COUSSINS = [("b", "d:coussin_rouge"), ("b", "d:coussin_bleu"), ("b", "d:coussin")]
+
+
+# ------------------------------------------------------------------------------------------------ façades et toits
+def socle(v, x0, z0, x1, z1, m, haut=1, bas=0, bloc=None):
+    """Soubassement : le bas des quatre murs extérieurs change de matière (seulement là où il y a du mur)."""
+    for a in ((x0, z0, x1, z0), (x0, z1, x1, z1), (x0, z0, x0, z1), (x1, z0, x1, z1)):
+        v.remplacer(a[0], bas, a[1], a[2], bas + haut, a[3], m.mur, bloc or m.bas)
+
+
+def bande(v, x0, z0, x1, z1, y, m, bloc):
+    """Bandeau décoratif : une rangée du mur change de matière tout autour."""
+    socle(v, x0, z0, x1, z1, m, 0, y, bloc)
+
+
+def toit(v, x0, z0, x1, z1, y, m, style="gradins", cotes="nesw", bouts="s", pas=2, debut=1, sol=None):
+    """Toit-terrasse : chape en y, garde-corps au-dessus, bouts de poutres en y - 1 sur les côtés de `bouts` (seulement contre un mur, là où c'est libre)."""
+    v.boite(x0, y, z0, x1, y, z1, sol or m.mur)
+    v.murs(x0, y, z0, x1, y, z1, m.mur)
+    parapet(v, x0, z0, x1, z1, y + 1, m, style, cotes)
+    for c in bouts:
+        f = {"n": "north", "s": "south", "e": "east", "w": "west"}[c]
+        dx, dz = VEC[f]
+        l = [(x, z1 if c == "s" else z0) for x in range(x0 + debut, x1, pas)] if c in "ns" else [(x1 if c == "e" else x0, z) for z in range(z0 + debut, z1, pas)]
+        for x, z in l:
+            if v.dedans(x + dx, y - 1, z + dz) and v.libre(x + dx, y - 1, z + dz) and not v.libre(x, y - 1, z):
+                bout(v, x + dx, y - 1, z + dz, f)
+
+
+def oriel(v, x0, x1, z, y, h=3, bois="dark_oak", genre="moucharabieh", face="south"):
+    """Balcon fermé en moucharabieh qui avance d'un bloc sur la rue (façade sud ou nord) : le mur derrière est ouvert de x0 à x1, tout le devant et les côtés sont ajourés."""
+    s = 1 if face == "south" else -1
+    a = z + s
+    v.boite(x0, y, a, x1, y, a, bois + "_planks")
+    v.boite(x0, y + 1, a, x1, y + h, a, "air")
+    v.boite(x0, y + 1, z, x1, y + h, z, "air")
+    for x in range(x0, x1 + 1):
+        fenetre(v, x, y + 1, a, face, genre, h)
+    v.boite(x0, y + h + 1, a, x1, y + h + 1, a, bois + "_slab[type=bottom]")
+    for x in range(x0, x1 + 1):
+        if x in (x0, x1) or (x - x0) % 2 == 0 and x1 - x0 > 3:
+            v.pose(x, y - 1, a, avec(bois + "_stairs", facing="north" if face == "south" else "south", half="top"))
+
+
+def portail(v, x, z, m, l=1, y=0, frise="d:pierre_sable_frise", pilier=None, face="south", haut=4):
+    """Encadrement de porte qui avance d'un bloc : deux piliers, une arcade, une frise, une corniche. x : premier bloc de la porte (l de large)."""
+    s = 1 if face == "south" else -1
+    a = z + s
+    p = pilier or m.cadre
+    for q in (x - 1, x + l):
+        v.boite(q, y - 3, a, q, y + haut, a, p)
+    v.boite(x, y - 3, a, x + l - 1, y, a, "d:pierre_sable")
+    v.boite(x, y + 1, a, x + l - 1, y + 3, a, "air")
+    arcade(v, x, y + 1, a, "x", m.arc, l)
+    v.boite(x, y + 4, a, x + l - 1, y + haut, a, frise)
+    v.boite(x - 1, y + haut + 1, a, x + l, y + haut + 1, a, "d:pierre_sable_dalle[type=bottom]")
+
+
+def auvent(v, x0, x1, z, y, face="south", couleur="rouge"):
+    """Auvents de toile fine côte à côte, accrochés au mur."""
+    for x in range(min(x0, x1), max(x0, x1) + 1):
+        if v.libre(x, y, z):
+            v.meuble(x, y, z, "auvent_toile_" + couleur, face)
+
+
+def auvent_z(v, x, z0, z1, y, face="east", couleur="rouge"):
+    for z in range(min(z0, z1), max(z0, z1) + 1):
+        if v.libre(x, y, z):
+            v.meuble(x, y, z, "auvent_toile_" + couleur, face)
+
+
+def pergola(v, x0, z0, x1, z1, y, h=3, poteau="stripped_spruce_log", lames="d:bois_palmier_dalle[type=bottom]", pas=2, axe="x", toile_=None):
+    """Pergola : quatre poteaux (ou plus), deux poutres, lames espacées ; toile_ : voile fin sous les lames une rangée sur deux."""
+    px = sorted({x0, x1} | ({(x0 + x1) // 2} if x1 - x0 > 6 else set()))
+    pz = sorted({z0, z1} | ({(z0 + z1) // 2} if z1 - z0 > 6 else set()))
+    for x in px:
+        for z in pz:
+            if (x in (x0, x1)) or (z in (z0, z1)):
+                v.boite(x, y, z, x, y + h - 1, z, poteau)
+    for x in range(x0, x1 + 1):
+        for z in range(z0, z1 + 1):
+            k = (z - z0) if axe == "x" else (x - x0)
+            if k % pas == 0:
+                v.pose(x, y + h, z, lames)
+            elif toile_:
+                v.pose(x, y + h, z, "d:toile_tendue[facing=south]")
+
+
+def massif(v, x0, z0, x1, z1, y, alea, bord=None, plantes=("azalea", "fern", "flowering_azalea", "dead_bush")):
+    """Carré de terre planté ; bord : muret bas autour (à l'intérieur de la boîte)."""
+    for x in range(x0, x1 + 1):
+        for z in range(z0, z1 + 1):
+            if bord and (x in (x0, x1) or z in (z0, z1)):
+                v.pose(x, y, z, bord)
+                continue
+            v.pose(x, y, z, "grass_block")
+            if alea.random() < 0.65 and v.libre(x, y + 1, z):
+                v.plante(x, y + 1, z, plantes[int(alea.integers(len(plantes)))])

@@ -1,0 +1,415 @@
+"""Assemble l'île : terrain -> voies -> plateformes et bâtiments -> végétation -> blocs (image ou régions du jeu).
+
+  python assembler.py plan                       prépare tout (terrain retouché, poses) dans cache/plan.pkl et sorties/poses.json, dit les défauts
+  python assembler.py vue x z rayon sortie.jpg   vue en biais d'un endroit (--oeil "x,y,z,lacet,tangage" pour une vue de joueur, y relatif au sol si commence par +)
+  python assembler.py regions [rx,rz ...]        écrit sorties/monde/region/*.mca (toutes, ou celles données)
+"""
+import importlib.util
+import json
+import os
+import pickle
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+from numba import njit
+
+ICI = Path(__file__).resolve().parent
+sys.path[:0] = [str(ICI), str(ICI / "terrain"), str(ICI / "routes")]
+import blocs as B  # noqa: E402
+import monde as M  # noqa: E402
+import plan as PLAN  # noqa: E402
+import registre as R  # noqa: E402
+from volume import CONT, OPP, cellule  # noqa: E402
+
+DEMI = 2048
+CACHE = ICI / "cache"
+SORTIES = ICI / "sorties"
+ENTITES = json.loads((ICI / "donnees/entites_de_bloc.json").read_text())
+VANILLE_BE = {"chest": "chest", "trapped_chest": "trapped_chest", "barrel": "barrel", "furnace": "furnace", "smoker": "smoker", "blast_furnace": "blast_furnace", "campfire": "campfire",
+              "soul_campfire": "campfire", "lectern": "lectern", "bell": "bell", "brewing_stand": "brewing_stand", "hopper": "hopper", "dispenser": "dispenser", "dropper": "dropper",
+              "beehive": "beehive", "bee_nest": "beehive", "jukebox": "jukebox", "daylight_detector": "daylight_detector", "comparator": "comparator", "enchanting_table": "enchanting_table",
+              "ender_chest": "ender_chest", "decorated_pot": "decorated_pot", "chiseled_bookshelf": "chiseled_bookshelf"}
+
+
+def module(f, nom=None):
+    f = Path(f)
+    if not f.exists():
+        return None
+    s = importlib.util.spec_from_file_location(nom or ("ile_" + f.stem), f)
+    m = importlib.util.module_from_spec(s)
+    sys.modules[s.name] = m
+    s.loader.exec_module(m)
+    return m
+
+
+# ------------------------------------------------------------------------------------------------ hauteurs
+def surface(T):
+    """Hauteur du dessus du sol (y du haut de la dernière couche), en blocs."""
+    return T["h"].astype(np.float32) + 1 + T["n"].astype(np.float32) / 8
+
+
+def poser_surface(T, s, z, x):
+    """Écrit une hauteur de dessus de sol en blocs pleins et huitièmes."""
+    e = np.round(s * 8).astype(np.int32)
+    T["h"][z, x] = e // 8 - 1
+    T["n"][z, x] = e % 8
+
+
+# ------------------------------------------------------------------------------------------------ préparation
+def lire_terrain():
+    z = np.load(ICI / "terrain/terrain.npz")
+    T = {k: z[k].copy() for k in z.files}
+    T["occupe"] = np.zeros_like(T["mat"], np.uint8)
+    return T
+
+
+def lire_villes():
+    """[(fichier, VOIES, POSES)] de tous les villes/*.py ; un fichier cassé est signalé et sauté."""
+    out = []
+    for f in sorted((ICI / "villes").glob("*.py")):
+        if f.name.startswith("_"):
+            continue
+        try:
+            m = module(f, "ville_" + f.stem)
+            out.append((f.stem, list(getattr(m, "VOIES", [])), list(getattr(m, "POSES", []))))
+        except Exception as e:  # noqa: BLE001
+            print("[villes] %s ne se charge pas : %s: %s" % (f.name, type(e).__name__, e))
+    return out
+
+
+def zone_de(x, z):
+    for q in PLAN.ZONES + PLAN.LIEUX + PLAN.HAMEAUX:
+        if (x - q["x"]) ** 2 + (z - q["z"]) ** 2 < (q["r"] * 1.15) ** 2:
+            return q["id"]
+    return ""
+
+
+_VOL = {}
+
+
+def volume(nom, graine, quarts, opts=None):
+    """Volume construit et tourné, gardé en mémoire."""
+    k = (nom, graine, quarts % 4, json.dumps({a: b for a, b in (opts or {}).items() if a != "y"}, sort_keys=True))
+    if k not in _VOL:
+        v = R.construire(nom, graine, **{a: b for a, b in (opts or {}).items() if a != "y"})
+        _VOL[k] = v.tourne(quarts) if quarts % 4 else v
+        if len(_VOL) > 60:
+            _VOL.pop(next(iter(_VOL)))
+    return _VOL[k]
+
+
+def plateforme(T, P):
+    """Aplanit sous un bâtiment et raccorde en pente douce autour ; note la place prise."""
+    s = surface(T)
+    H, W = s.shape
+    for p in P:
+        x0, z0, l, d = p["x"] + DEMI, p["z"] + DEMI, p["l"], p["p"]
+        sol = p["sol"]
+        a, b, c, e = max(0, z0 - 9), min(H, z0 + d + 9), max(0, x0 - 9), min(W, x0 + l + 9)
+        if b <= a or e <= c:
+            continue
+        zz, xx = np.mgrid[a:b, c:e]
+        dist = np.hypot(np.maximum(np.maximum(z0 - zz, zz - (z0 + d - 1)), 0), np.maximum(np.maximum(x0 - xx, xx - (x0 + l - 1)), 0))
+        occ = T["occupe"][a:b, c:e]
+        if sol == "":
+            cible = p["y"] + 1.0
+            loc = s[a:b, c:e]
+            r = np.clip(np.abs(loc - cible) * 1.6 + 2, 3, 8)
+            t = np.clip((dist - 1) / r, 0, 1)
+            t = t * t * (3 - 2 * t)
+            neuf = np.where(dist <= 1, cible, cible + (loc - cible) * t)
+            m = ((occ == 0) | (dist == 0)) & (dist <= 9)
+            sec = T["eau"][a:b, c:e] < 0
+            m &= sec | (dist <= 1)
+            z, x = zz[m], xx[m]
+            poser_surface(T, neuf[m], z, x)
+            s[z, x] = neuf[m]
+            T["eau"][z, x] = np.where(T["eau"][z, x] > T["h"][z, x], T["eau"][z, x], -99)
+        if sol in ("", "enterre", "pilotis", "eau"):
+            occ[(dist <= 1.5) & (occ == 0)] = 9
+            occ[(dist <= 3.5) & (occ == 0)] = 8                      # pas d'arbre contre un mur
+    return T
+
+
+def preparer():
+    t0 = time.time()
+    R.charger()
+    T = lire_terrain()
+    villes = lire_villes()
+    voies = [dict(v, ville=n) for n, l, _ in villes for v in l]
+    extra = []
+    ap = module(ICI / "routes/appliquer.py", "ile_appliquer")
+    if ap:
+        res = json.loads((ICI / "routes/reseau.json").read_text()) if (ICI / "routes/reseau.json").exists() else {}
+        T, extra = ap.appliquer(T, {"general": res, "villes": voies})
+    s = surface(T)
+    poses, avis = [], []
+    for ville, _, l in villes:
+        for q in l:
+            nom, graine, x, z, quarts = q[:5]
+            opts = q[5] if len(q) > 5 else {}
+            b = R.TOUS.get(nom)
+            if b is None:
+                avis.append("%s : bâtiment inconnu %s" % (ville, nom))
+                continue
+            L, _, D = b["taille"]
+            if quarts % 2:
+                L, D = D, L
+            x, z = int(x), int(z)
+            if not (0 <= x + DEMI and x + DEMI + L <= 4096 and 0 <= z + DEMI and z + DEMI + D <= 4096):
+                avis.append("%s : %s hors de l'île (%d, %d)" % (ville, nom, x, z))
+                continue
+            try:
+                v = volume(nom, graine, quarts, opts)
+            except Exception as e:  # noqa: BLE001
+                avis.append("%s : %s ne se construit pas : %s: %s" % (ville, nom, type(e).__name__, e))
+                continue
+            y = opts.get("y")
+            if y is None:
+                y = hauteur_auto(T, s, v, x, z, L, D)
+            poses.append(dict(nom=nom, graine=graine, x=x, y=int(y), z=z, quarts=quarts % 4, opts=opts, l=L, p=D, cave=v.cave, h=v.h, ville=ville, sol=v.notes.get("sol", ""), genre=b["genre"]))
+    # chevauchements
+    occ = np.zeros((4096, 4096), np.int32)
+    for i, p in enumerate(poses):
+        r = occ[p["z"] + DEMI:p["z"] + DEMI + p["p"], p["x"] + DEMI:p["x"] + DEMI + p["l"]]
+        for j in np.unique(r[r > 0]):
+            q = poses[j - 1]
+            n = int((r == j).sum())
+            if n > 6 and "chevauche" not in p["opts"]:
+                avis.append("%s : %s (%d, %d) chevauche %s (%d, %d) sur %d blocs" % (p["ville"], p["nom"], p["x"], p["z"], q["nom"], q["x"], q["z"], n))
+        r[...] = i + 1
+        rv = T["occupe"][p["z"] + DEMI:p["z"] + DEMI + p["p"], p["x"] + DEMI:p["x"] + DEMI + p["l"]]
+        n = int(((rv > 0) & (rv < 5)).sum())
+        if n > 4 and not p["sol"] and "route" not in p["opts"]:
+            avis.append("%s : %s (%d, %d) mord sur une voie (%d blocs)" % (p["ville"], p["nom"], p["x"], p["z"], n))
+    plateforme(T, poses)
+    SORTIES.mkdir(exist_ok=True)
+    pj = []
+    for p in poses:
+        v = volume(p["nom"], p["graine"], p["quarts"], p["opts"])
+        pj.append({"nom": p["nom"], "x": p["x"], "y": p["y"], "z": p["z"], "quarts": p["quarts"], "zone": zone_de(p["x"] + p["l"] // 2, p["z"] + p["p"] // 2), "ville": p["ville"], "genre": p["genre"],
+                   "taille": [p["l"], p["h"], p["p"], p["cave"]], "loot": [[x + p["x"], y + p["y"], z + p["z"], n] for x, y, z, n in v.loot], "notes": v.notes})
+    (SORTIES / "poses.json").write_text(json.dumps(pj, ensure_ascii=False))
+    pickle.dump({"T": T, "poses": poses, "extra": extra}, open(CACHE / "plan.pkl", "wb"), 4)
+    (SORTIES / "avis.txt").write_text("\n".join(avis))
+    print("%d voies, %d bâtiments, %d conteneurs, %d avis (sorties/avis.txt), %.0f s" % (len(voies), len(poses), sum(len(p["loot"]) for p in pj), len(avis), time.time() - t0))
+    for a in avis[:15]:
+        print("  -", a)
+
+
+def hauteur_auto(T, s, v, x, z, L, D):
+    """Hauteur du plancher : celle de la voie devant l'entrée si elle est à moins de 9 blocs, sinon la médiane du terrain sous le bâtiment."""
+    from volume import VEC
+    for e in sorted(v.notes.get("entrees", []), key=lambda e: not e.get("principale", True)):
+        px, _, pz = e["p"]
+        dx, dz = VEC[e.get("face", "south")]
+        for k in range(1, 10):
+            a, b = z + pz + dz * k + DEMI, x + px + dx * k + DEMI
+            if 0 <= a < 4096 and 0 <= b < 4096 and 0 < T["occupe"][a, b] < 5:
+                return int(np.floor(s[a, b] + 0.3)) - 1
+        if e.get("principale", True):
+            break
+    r = s[max(0, z + DEMI):z + DEMI + D, max(0, x + DEMI):x + DEMI + L]
+    return int(np.floor(np.median(r) + 0.3)) - 1
+
+
+# ------------------------------------------------------------------------------------------------ blocs
+@njit(cache=True)
+def _hachage(x, z, g):
+    v = np.uint32(x * 374761393 + z * 668265263 + g * 2246822519)
+    v = np.uint32((v ^ (v >> np.uint32(13))) * np.uint32(1274126177))
+    return ((v ^ (v >> np.uint32(16))) & np.uint32(0xFFFF)) / 65536.0
+
+
+@njit(cache=True)
+def _colonnes(A, h, n, eau, mat, x0, z0, surf, part, nsurf, sous, ep, couche, pierre, ardoise, roc, eau_id):
+    H, D, L = A.shape
+    for j in range(D):
+        for i in range(L):
+            m, a = mat[j, i], h[j, i] + 64
+            if a < 1:
+                a = 1
+            u = _hachage(i + x0, j + z0, 7)
+            k, c = 0, 0.0
+            while k < nsurf[m] - 1:
+                c += part[m, k]
+                if u < c:
+                    break
+                k += 1
+            A[0, j, i] = roc
+            e = ep[m]
+            for y in range(1, min(a, H - 1) + 1):
+                p = a - y
+                if p == 0:
+                    A[y, j, i] = sous[m, 0] if (n[j, i] > 0 or eau[j, i] > h[j, i]) and nsurf[m] > 0 and sous[m, 0] > 0 and couche[m, 1] > 0 else surf[m, k]
+                elif p <= e:
+                    A[y, j, i] = sous[m, 0] if p <= (e + 1) // 2 or sous[m, 1] == 0 else sous[m, 1]
+                elif y < 64:
+                    A[y, j, i] = ardoise
+                else:
+                    A[y, j, i] = pierre
+            if eau[j, i] > h[j, i]:
+                for y in range(a + 1, min(eau[j, i] + 64, H - 1) + 1):
+                    A[y, j, i] = eau_id
+            elif n[j, i] > 0 and a + 1 < H:
+                A[a + 1, j, i] = couche[m, n[j, i]]
+
+
+_MAT = None
+
+
+def tables_matieres():
+    global _MAT
+    if _MAT is None:
+        mm = module(ICI / "terrain/matieres.py", "ile_matieres")
+        K = max(mm.MATIERES) + 1
+        surf, part, ns = np.zeros((K, 6), np.uint16), np.zeros((K, 6)), np.zeros(K, np.int64)
+        sous, ep, couche = np.zeros((K, 2), np.uint16), np.zeros(K, np.int64), np.zeros((K, 9), np.uint16)
+        for k, (_, su, so, e, co) in mm.MATIERES.items():
+            for i, (b, q) in enumerate(su):
+                surf[k, i], part[k, i] = B.ID(b), q
+            ns[k], ep[k] = len(su), e
+            for i, b in enumerate(so[:2]):
+                sous[k, i] = B.ID(b)
+            if co:
+                for i in range(1, 9):
+                    couche[k, i] = B.ID(co + ("[layers=%d]" if co.endswith(":snow") else "[niveau=%d]") % i)
+        _MAT = (surf, part, ns, sous, ep, couche), mm
+    return _MAT
+
+
+_VEG = False
+
+
+def zone(P, x0, z0, L, D, vegetation=True):
+    """Blocs [384, D, L] du rectangle (x0, z0), et entités de bloc {(x, y, z): données}."""
+    global _VEG
+    T = P["T"]
+    A = np.zeros((384, D, L), np.uint16)
+    # terrain, avec la mer autour de l'île
+    a, b, c, d = z0 + DEMI, z0 + DEMI + D, x0 + DEMI, x0 + DEMI + L
+    def coupe(t, vide):
+        r = np.full((D, L), vide, t.dtype)
+        u, v, w, q = max(0, a), min(4096, b), max(0, c), min(4096, d)
+        if u < v and w < q:
+            r[u - a:v - a, w - c:q - c] = t[u:v, w:q]
+        return r
+    (surf, part, ns, sous, ep, couche), mm = tables_matieres()
+    h, n, eau, mat = coupe(T["h"], 26), coupe(T["n"], 0), coupe(T["eau"], PLAN.MER), coupe(T["mat"], mm.SABLE)
+    _colonnes(A, h.astype(np.int64), n.astype(np.int64), eau.astype(np.int64), mat.astype(np.int64), x0, z0, surf, part, ns, sous, ep, couche, B.ID("stone"), B.ID("deepslate"),
+              B.ID("bedrock"), B.ID("water"))
+    be = {}
+
+    def points(pts):
+        pts = np.asarray(pts)
+        if len(pts) == 0:
+            return
+        m = (pts[:, 0] >= x0) & (pts[:, 0] < x0 + L) & (pts[:, 2] >= z0) & (pts[:, 2] < z0 + D) & (pts[:, 1] >= -64) & (pts[:, 1] < 320)
+        q = pts[m]
+        A[q[:, 1] + 64, q[:, 2] - z0, q[:, 0] - x0] = q[:, 3]
+    if len(P.get("extra", ())):
+        points(P["extra"])
+    if vegetation:
+        if _VEG is False:
+            _VEG = module(ICI / "terrain/vegetation.py", "ile_vegetation")
+        if _VEG and hasattr(_VEG, "planter"):
+            points(_VEG.planter(T, x0, z0, L, D))
+    for p in P["poses"]:
+        if p["x"] >= x0 + L or p["x"] + p["l"] <= x0 or p["z"] >= z0 + D or p["z"] + p["p"] <= z0:
+            continue
+        v = volume(p["nom"], p["graine"], p["quarts"], p["opts"])
+        u0, u1, w0, w1 = max(x0, p["x"]), min(x0 + L, p["x"] + v.l), max(z0, p["z"]), min(z0 + D, p["z"] + v.p)
+        y0, y1 = max(-63, p["y"] - v.cave), min(319, p["y"] + v.h - 1)
+        s = v.a[y0 - p["y"] + v.cave:y1 - p["y"] + v.cave + 1, w0 - p["z"]:w1 - p["z"], u0 - p["x"]:u1 - p["x"]]
+        r = A[y0 + 64:y1 + 65, w0 - z0:w1 - z0, u0 - x0:u1 - x0]
+        r[...] = np.where(s != 0, s, r)
+        for (x, y, z), d in v.donnees.items():
+            X, Y, Z = x + p["x"], y + p["y"], z + p["z"]
+            if x0 <= X < x0 + L and z0 <= Z < z0 + D:
+                d = dict(d)
+                if "ControllerRel" in d:
+                    q = d.pop("ControllerRel")
+                    d["ControllerPos"] = {"X": X + q[0], "Y": Y + q[1], "Z": Z + q[2]}
+                be[(X, Y, Z)] = {k: (M.Octet(w) if k in ("state", "locked") else w) for k, w in d.items()}
+    return A, be
+
+
+def entites(A, be, x0, z0):
+    """Ajoute les entités de bloc indispensables (lits, lampes du casino, animés…)."""
+    for i in np.unique(A):
+        i = int(i)
+        if i < 2:
+            continue
+        n = B.base(i)
+        t = None
+        if n in ENTITES:
+            t = ENTITES[n]["id"]
+        elif n.startswith("heralizcasino:") and not n.endswith("machine_part") and "lit" in B.DEFS[n]["p"]:
+            t = "heralizcasino:decor"
+        elif n.startswith("minecraft:"):
+            c = n[10:]
+            t = "minecraft:bed" if c.endswith("_bed") else "minecraft:hanging_sign" if "hanging_sign" in c else "minecraft:sign" if c.endswith("_sign") else \
+                "minecraft:banner" if c.endswith("_banner") else "minecraft:skull" if c.endswith(("_skull", "_head")) else "minecraft:" + VANILLE_BE[c] if c in VANILLE_BE else None
+        if t:
+            for y, z, x in np.argwhere(A == i):
+                be.setdefault((int(x) + x0, int(y) - 64, int(z) + z0), {"id": t, **({"Mode": 0} if t == "heralizcasino:decor" else {})})
+    return be
+
+
+def ecrire(P, rx, rz):
+    A, be = zone(P, rx * 512 - 1, rz * 512 - 1, 514, 514)
+    B.raccorder(A, rx * 512 - 1, rz * 512 - 1)
+    A = A[:, 1:-1, 1:-1]
+    be = {k: v for k, v in be.items() if rx * 512 <= k[0] < rx * 512 + 512 and rz * 512 <= k[2] < rz * 512 + 512}
+    entites(A, be, rx * 512, rz * 512)
+    mm = tables_matieres()[1]
+    q = np.full((128, 128), "minecraft:deep_ocean", dtype=object)
+    zz, xx = np.meshgrid(np.arange(128) * 4 + 2 + rz * 512 + DEMI, np.arange(128) * 4 + 2 + rx * 512 + DEMI, indexing="ij")
+    m = (zz >= 0) & (zz < 4096) & (xx >= 0) & (xx < 4096)
+    noms = np.array(mm.BIOMES, dtype=object)
+    q[m] = noms[P["T"]["bio"][zz[m], xx[m]]]
+    return M.region(SORTIES / "monde/region", rx, rz, A, q, be)
+
+
+def _un(a):
+    global _PLAN
+    rx, rz = a
+    t = time.time()
+    o = ecrire(_PLAN, rx, rz)
+    return rx, rz, o, time.time() - t
+
+
+_PLAN = None
+
+
+def charger_plan():
+    global _PLAN
+    R.charger()
+    _PLAN = pickle.load(open(CACHE / "plan.pkl", "rb"))
+    return _PLAN
+
+
+def main():
+    a = sys.argv[1:]
+    if not a or a[0] == "plan":
+        preparer()
+    elif a[0] == "regions":
+        l = [tuple(map(int, q.split(","))) for q in a[1:]] or [(x, z) for z in range(-5, 5) for x in range(-5, 5)]
+        charger_plan()
+        import multiprocessing as mp
+        t = time.time()
+        with mp.get_context("fork").Pool(int(os.environ.get("FILS", "2")), maxtasksperchild=6) as pool:
+            tot = 0
+            for rx, rz, o, d in pool.imap_unordered(_un, l):
+                tot += o
+                print("r.%d.%d : %d Ko en %.1f s" % (rx, rz, o // 1024, d), flush=True)
+        print("%d régions, %d Mo, %.0f s" % (len(l), tot >> 20, time.time() - t))
+    elif a[0] == "vue":
+        import vues
+        vues.main(a[1:])
+
+
+if __name__ == "__main__":
+    main()

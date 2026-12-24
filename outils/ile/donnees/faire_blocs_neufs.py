@@ -1,0 +1,61 @@
+"""Nouveaux blocs de construction (heraliz_decors) : identifiants figés, posables tout de suite ; `apercu` : bloc existant montré tant que la vraie texture n'est pas là."""
+import json
+from pathlib import Path
+N = {}
+def cube(l):
+    for x in l.strip().split("\n"):
+        n, ap, d = [y.strip() for y in x.split("|")]
+        N["heraliz_decors:" + n] = {"p": {}, "plein": True, "opaque": True, "apercu": ap, "note": d}
+def trio(l):
+    for x in l.strip().split("\n"):
+        n, ap, ape, apd, d = [y.strip() for y in x.split("|")]
+        N["heraliz_decors:" + n] = {"p": {}, "plein": True, "opaque": True, "apercu": ap, "note": d}
+        N["heraliz_decors:" + n + "_escalier"] = {"p": {"facing": ["north", "east", "south", "west"], "half": ["bottom", "top"], "shape": ["straight", "inner_left", "inner_right", "outer_left", "outer_right"],
+                                                 "waterlogged": ["false", "true"]}, "plein": False, "opaque": False, "apercu": ape, "note": d}
+        N["heraliz_decors:" + n + "_dalle"] = {"p": {"type": ["bottom", "top", "double"], "waterlogged": ["false", "true"]}, "plein": False, "opaque": False, "apercu": apd, "note": d}
+trio("""
+tuile_brune|minecraft:mud_bricks|minecraft:mud_brick_stairs|minecraft:mud_brick_slab|toit : tuiles de terre cuite brunes, patinées, un peu de mousse (jamais orange)
+tuile_grise|minecraft:deepslate_bricks|minecraft:deepslate_brick_stairs|minecraft:deepslate_brick_slab|toit : tuiles gris-brun, plus claires que l'ardoise
+bardeau|minecraft:spruce_planks|minecraft:spruce_stairs|minecraft:spruce_slab|toit de chalet : bardeaux de bois gris argenté
+tole_grise|minecraft:smooth_stone|minecraft:stone_stairs|minecraft:smooth_stone_slab|toit : tôle ondulée galvanisée, coulures de rouille discrètes
+chaume|minecraft:hay_block|minecraft:oak_stairs|minecraft:oak_slab|toit de chaume brun-gris
+""")
+cube("""
+enduit_gris|minecraft:light_gray_concrete|façade : enduit gris clair chaud
+enduit_terre|minecraft:white_terracotta|façade : enduit taupe
+bardage_blanc|minecraft:birch_planks|clins de bois peints blancs, peinture écaillée
+bardage_gris|minecraft:spruce_planks|clins de bois gris
+bardage_rouge|minecraft:mangrove_planks|clins de bois rouge sombre passé (granges, chalets)
+pierre_seche|minecraft:cobblestone|moellons de pierre calcaire, joints creux
+brique_claire|minecraft:mud_bricks|brique beige rosé, joints clairs
+carrelage_blanc|minecraft:quartz_block|petits carreaux blancs, joints gris (salle de bain, cuisine)
+carrelage_damier|minecraft:smooth_quartz|sol en damier noir et blanc cassé, usé
+carrelage_vert|minecraft:cyan_terracotta|carreaux vert d'eau (hôpital, piscine)
+linoleum_gris|minecraft:smooth_stone|sol souple gris moucheté (école, hôpital)
+linoleum_vert|minecraft:green_terracotta|sol souple vert passé
+moquette_grise|minecraft:gray_wool|moquette de bureau
+moquette_rouge|minecraft:red_terracotta|moquette d'hôtel, motif discret
+parquet_clair|minecraft:birch_planks|parquet à bâtons rompus, clair
+parquet_sombre|minecraft:dark_oak_planks|parquet à bâtons rompus, foncé
+papier_peint_fleurs|minecraft:white_terracotta|papier peint crème à petites fleurs
+papier_peint_rayures|minecraft:light_gray_terracotta|papier peint à rayures bleu gris
+papier_peint_vert|minecraft:green_terracotta|papier peint vert sauge à motif
+papier_peint_enfant|minecraft:light_blue_terracotta|papier peint bleu pâle à étoiles
+lambris_blanc|minecraft:smooth_quartz|soubassement en bois peint blanc
+plafond_dalles|minecraft:smooth_quartz|dalles de faux plafond, trame métallique
+beton_peint_vert|d:beton_banche|béton à soubassement peint vert (couloirs militaires, école)
+beton_peint_bleu|d:beton_banche|béton à soubassement peint bleu gris
+mur_serveurs|d:tole_larmee|paroi technique grise à chemins de câbles
+sol_technique|minecraft:light_gray_concrete|dalles de plancher technique, certaines grilles
+""")
+# sols naturels
+cube("""
+litiere|minecraft:podzol|sol de forêt : feuilles mortes, aiguilles, brins de mousse et d'herbe (teinte fixe, brun-vert)
+mousse_sol|minecraft:moss_block|tapis de mousse irrégulier (ville envahie, sous-bois humides)
+bitume_fissure|minecraft:gray_concrete|asphalte fendu, herbes dans les fentes (ville envahie)
+trottoir_envahi|minecraft:stone_bricks|dalles de trottoir disjointes, mousse et herbes entre les joints
+""")
+for _n, _a in (("litiere", "minecraft:podzol"), ("mousse", "minecraft:moss_block")):
+    N["heraliz_decors:couche_" + _n] = {"p": {"niveau": [str(i) for i in range(1, 9)]}, "plein": False, "opaque": False, "apercu": "d:couche_terre", "note": "couche fine de " + _a}
+json.dump(N, open(Path(__file__).with_name("blocs_neufs.json"), "w"), ensure_ascii=False, indent=0)
+print(len(N), "blocs neufs")

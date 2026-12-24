@@ -122,7 +122,9 @@ jobs:
           JAR=$(cut -d' ' -f3 serveur/mohist.sha256)
           gh release download base-serveur --pattern "$JAR" --dir "$ESSAI" --clobber
           (cd "$ESSAI" && sha256sum -c "$GITHUB_WORKSPACE/serveur/mohist.sha256")
-          gh release download carte-loot --pattern "*.zip" --output _jeu/carte.zip --clobber
+          # option « carte » du script : « carte-ile » pour la nouvelle carte (workflow « Nouvelle carte »)
+          CARTE=$(python3 -c "import json,os; print(json.load(open('outils/capture/scripts/' + os.path.basename(os.environ['SCRIPT']), encoding='utf-8')).get('options', {}).get('carte', 'carte-loot'))")
+          gh release download "$CARTE" --pattern "*.zip" --output _jeu/carte.zip --clobber
 
       - name: Minecraft et Forge des joueurs (cache)
         id: lanceur

@@ -1,0 +1,398 @@
+"""Aides des petits lieux : sols naturels, rochers, arbres, rondins, clôtures, feux de camp, tas de bois, tôles froissées, surprises."""
+import math
+
+import numpy as np
+
+import blocs as B
+from blocs import avec
+from volume import VEC, OPP, DROITE, GAUCHE
+
+SOLS = {"minecraft:grass_block", "minecraft:dirt", "minecraft:coarse_dirt", "minecraft:podzol", "minecraft:gravel", "minecraft:sand", "minecraft:dirt_path", "minecraft:mud",
+        "minecraft:moss_block", "minecraft:rooted_dirt", "minecraft:snow_block"}
+FEUILLE = "[persistent=true]"
+ECORCE = {"oak": "mud_brick_wall", "spruce": "andesite_wall", "birch": "diorite_wall", "dark_oak": "andesite_wall", "moussu": "mossy_cobblestone_wall"}
+
+
+def st(m, f, h="bottom"):
+    return "%s[facing=%s,half=%s]" % (m, f, h)
+
+
+def sl(m, t="bottom"):
+    return "%s[type=%s]" % (m, t)
+
+
+def tr(m, f, ouverte=False, h="bottom"):
+    return "%s[facing=%s,half=%s,open=%s]" % (m, f, h, str(ouverte).lower())
+
+
+def choix(v, o, cle, l):
+    """Option de la variante : celle qu'on impose (o), sinon tirée au sort."""
+    k = int(v.alea.integers(len(l)))
+    return o[cle] if cle in o else l[k]
+
+
+def chance(v, o=None, cle="surprise", part=0.67):
+    k = v.alea.random() < part
+    return bool(o[cle]) if o and cle in o else bool(k)
+
+
+def surprise(v, o, l, combien=1, part=0.67):
+    """Un ou deux conteneurs d'un niveau bien au-dessus, pas toujours : l = [(x, y, z, nom, face), …] ; un lieu sur trois n'a rien."""
+    k = v.alea.permutation(len(l))
+    if not chance(v, o, part=part):
+        return []
+    r = []
+    for i in k:
+        x, y, z, n, f = l[i]
+        if len(r) < combien and v.conteneur(x, y, z, n, f):
+            r.append([x, y, z, n])
+    v.notes["surprise"] = v.notes.get("surprise", []) + [{"p": q[:3], "nom": q[3]} for q in r]
+    return r
+
+
+# ------------------------------------------------------------------------------------------------ bruit et sols
+def champ(v, l=None, p=None, ech=4.0, octaves=2, alea=None):
+    """Bruit doux entre -1 et 1, tableau [p, l]."""
+    l, p, g = l or v.l, p or v.p, alea or v.alea
+    o, a = np.zeros((p, l)), 1.0
+    for k in range(octaves):
+        e = max(1.0, ech / 2 ** k)
+        n = g.normal(size=(int(p / e) + 3, int(l / e) + 3))
+        z, x = np.arange(p) / e + g.random(), np.arange(l) / e + g.random()
+        iz, ix = z.astype(int), x.astype(int)
+        fz, fx = (z - iz)[:, None], (x - ix)[None]
+        fz, fx = fz * fz * (3 - 2 * fz), fx * fx * (3 - 2 * fx)
+        m = lambda a_, b_: n[np.ix_(iz + a_, ix + b_)]  # noqa: E731
+        o += a * ((m(0, 0) * (1 - fx) + m(0, 1) * fx) * (1 - fz) + (m(1, 0) * (1 - fx) + m(1, 1) * fx) * fz)
+        a *= 0.5
+    return o / max(1e-6, np.abs(o).max())
+
+
+def _sol(v, x, y, z, e, sur=None):
+    if not v.dedans(x, y, z):
+        return
+    i = v.lire(x, y, z)
+    if i == 0 or (i > 1 and B.base(i) in SOLS) or (sur and i > 1 and B.base(i) in sur):
+        v.pose(x, y, z, e)
+
+
+def tache(v, cx, cz, rx, rz, e, y=0, flou=0.45, ech=3.0, sous=None):
+    """Tache de sol aux bords naturels. e : bloc, ou [(bloc, rayon 0..1), …] du centre vers le bord."""
+    n = champ(v, ech=ech)
+    l = [(e, 1.0)] if isinstance(e, str) else e
+    for z in range(max(0, int(cz - rz * 1.6)), min(v.p, int(cz + rz * 1.6) + 2)):
+        for x in range(max(0, int(cx - rx * 1.6)), min(v.l, int(cx + rx * 1.6) + 2)):
+            d = math.hypot((x - cx) / max(rx, .1), (z - cz) / max(rz, .1)) + n[z, x] * flou
+            for b, r in l:
+                if d <= r:
+                    _sol(v, x, y, z, b)
+                    if sous and v.lire(x, y - 1, z) == 0 and v.dedans(x, y - 1, z):
+                        v.pose(x, y - 1, z, sous)
+                    break
+
+
+def courbe(pts, pas=0.4):
+    """Courbe douce (Catmull-Rom) qui passe par les points."""
+    P = [np.array(p, float) for p in pts]
+    if len(P) < 3:
+        n = max(2, int(np.linalg.norm(P[-1] - P[0]) / pas))
+        return [tuple(P[0] + (P[-1] - P[0]) * t) for t in np.linspace(0, 1, n)]
+    P = [2 * P[0] - P[1]] + P + [2 * P[-1] - P[-2]]
+    r = []
+    for a, b, c, d in zip(P, P[1:], P[2:], P[3:]):
+        n = max(2, int(np.linalg.norm(c - b) / pas))
+        for t in np.linspace(0, 1, n, endpoint=False):
+            r.append(tuple(0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3)))
+    return r + [tuple(P[-2])]
+
+
+def chemin(v, pts, e="dirt", larg=1.6, y=0, flou=0.35, bord=None):
+    """Chemin courbe ; bord : bloc des lisières (une case sur deux environ)."""
+    c = np.array(courbe(pts))
+    n = champ(v, ech=2.5)
+    for z in range(v.p):
+        for x in range(v.l):
+            d = np.hypot(c[:, 0] - x, c[:, 1] - z).min() + n[z, x] * flou
+            if d <= larg / 2 + 0.3:
+                _sol(v, x, y, z, e)
+            elif bord and d <= larg / 2 + 1.0:
+                _sol(v, x, y, z, bord)
+
+
+def terre(v, x, z):
+    """Vrai si la case est du sol nu ou pas encore posé, avec de la place au-dessus."""
+    i = v.lire(x, 0, z)
+    return v.dedans(x, 1, z) and v.lire(x, 1, z) == 0 and (i == 0 or B.base(i) in SOLS)
+
+
+def plante(v, x, z, e, y=1, sol="grass_block"):
+    """Plante posée sur de la vraie terre (le bloc de sol est posé s'il ne l'est pas)."""
+    if not v.dedans(x, y, z) or v.lire(x, y, z) > 1:
+        return
+    i = v.lire(x, y - 1, z)
+    if i == 0:
+        v.pose(x, y - 1, z, sol)
+    elif B.base(i) not in SOLS or B.base(i) in ("minecraft:dirt_path", "minecraft:gravel", "minecraft:sand"):
+        return
+    v.plante(x, y, z, e)
+
+
+def herbes(v, n, e=("grass", "grass", "fern"), boite=None, y=1, contre=False, sol="grass_block"):
+    """n touffes au hasard (contre : seulement au pied d'un mur ou d'un objet)."""
+    x0, z0, x1, z1 = boite or (0, 0, v.l - 1, v.p - 1)
+    for _ in range(n * 12):
+        if n <= 0:
+            break
+        x, z = int(v.alea.integers(x0, x1 + 1)), int(v.alea.integers(z0, z1 + 1))
+        if v.lire(x, y, z) != 0 or (v.lire(x, y - 1, z) > 1 and B.base(v.lire(x, y - 1, z)) not in ("minecraft:grass_block", "minecraft:podzol", "minecraft:moss_block", "minecraft:coarse_dirt")):
+            continue
+        if contre and not any(v.dedans(x + a, y, z + b) and v.lire(x + a, y, z + b) > 1 for a, b in VEC.values()):
+            continue
+        plante(v, x, z, e[int(v.alea.integers(len(e)))], y, sol)
+        n -= 1
+
+
+# ------------------------------------------------------------------------------------------------ pierres
+def rocher(v, cx, cz, rx, rz, h, y=1, e=("stone", "andesite"), mousse=None, puiss=2.4, bas=2, flou=0.22, sol=False):
+    """Rocher naturel : bosse irrégulière, deux roches par veines, mousse par taches au-dessus. y : première case au-dessus du sol."""
+    n, m = champ(v, ech=2.6), champ(v, ech=4.5)
+    t = champ(v, ech=2.2) if mousse else None
+    for z in range(v.p):
+        for x in range(v.l):
+            d = math.hypot((x - cx) / rx, (z - cz) / rz) + n[z, x] * flou
+            if d >= 1:
+                continue
+            k = max(1, int(round(h * (1 - d ** puiss) ** 0.6)))
+            for q in range(y - bas, y + k):
+                if v.dedans(x, q, z) and (q >= y or v.lire(x, q, z) == 0 or B.base(v.lire(x, q, z)) in SOLS):
+                    v.pose(x, q, z, e[0] if m[z, x] + 0.25 * math.sin(q * 1.3) < 0.18 else e[1])
+            if t is not None and t[z, x] > 0.15 and v.dedans(x, y + k, z):
+                v.pose(x, y + k - 1, z, mousse)
+
+
+def butte(v, h, y=1, dessus="grass_block", dessous="dirt", couche="d:couche_herbe", garde=None):
+    """Butte de terre aux pentes douces : h[z, x] hauteur réelle (0 : rien) ; finie par des couches fines d'un huitième de bloc.
+    garde : fonction (x, z) -> vrai là où la terre ne va pas (façade, entrée)."""
+    H = np.zeros((v.p, v.l), int)
+    for z in range(v.p):
+        for x in range(v.l):
+            k = float(h[z, x])
+            if k <= 0.06 or garde and garde(x, z):
+                continue
+            n, r = int(k), int(round((k - int(k)) * 8))
+            if r == 8:
+                n, r = n + 1, 0
+            for q in range(y - 1 if n else y, y + n):
+                if v.lire(x, q, z) == 0:
+                    v.pose(x, q, z, dessus if q == y + n - 1 and (not r) else dessous)
+            if n and r and v.lire(x, y + n - 1, z) > 1 and B.base(v.lire(x, y + n - 1, z)) == "minecraft:grass_block":
+                v.pose(x, y + n - 1, z, dessous)
+            if r and couche and v.lire(x, y + n, z) == 0:
+                v.pose(x, y + n, z, "%s[niveau=%d]" % (couche, r))
+            H[z, x] = n
+    return H
+
+
+def cailloux(v, pts, taille="petit"):
+    for x, z in pts:
+        if v.dedans(x, 1, z) and v.lire(x, 1, z) == 0:
+            v.pose(x, 1, z, "d:rocher[taille=%s]" % taille)
+
+
+# ------------------------------------------------------------------------------------------------ bois
+def rondins(v, x0, y0, z0, x1, y1, z1, e="oak_log"):
+    """Murs en rondins, bouts croisés qui dépassent d'un bloc aux quatre coins."""
+    for y in range(y0, y1 + 1):
+        k = (y - y0) % 2
+        for z in (z0, z1):
+            v.boite(x0 - 1 + 2 * k, y, z, x1 + 1 - 2 * k, y, z, avec(e, axis="x"))
+        for x in (x0, x1):
+            v.boite(x, y, z0 + 1 - 2 * k, x, y, z1 - 1 + 2 * k, avec(e, axis="z"))
+
+
+def buches(v, x, y, z, l, h, face, e="oak_log", creux=0.25):
+    """Tas de bûches l de large et h de haut, bouts sciés tournés vers `face` ; (x, y, z) : bas à gauche pour celui qui le regarde."""
+    dx, dz = VEC[GAUCHE[face]]
+    ax = "x" if face in ("east", "west") else "z"
+    for i in range(l):
+        k = h - (1 if h > 1 and v.alea.random() < creux else 0)
+        for j in range(k):
+            v.pose(x + dx * i, y + j, z + dz * i, avec(e, axis=ax))
+
+
+def souche(v, x, z, e="spruce_log"):
+    v.pose(x, 1, z, e)
+
+
+def tronc_couche(v, x, z, axe, l, e="oak_log", y=1):
+    for i in range(l):
+        q = (x + i, y, z) if axe == "x" else (x, y, z + i)
+        if v.dedans(*q):
+            v.pose(*q, avec(e, axis=axe))
+
+
+def cloture(v, pts, e, y=1, trous=()):
+    for (a, b), (c, d) in zip(pts, pts[1:]):
+        n = max(abs(c - a), abs(d - b), 1)
+        for k in range(n + 1):
+            x, z = round(a + (c - a) * k / n), round(b + (d - b) * k / n)
+            if (x, z) not in trous and v.dedans(x, y, z) and v.libre(x, y, z):
+                v.pose(x, y, z, e)
+
+
+def muret(v, pts, e="granite", dalle="granite_slab", h=1, ecroule=0.12, trous=(), y=1):
+    """Mur de pierre sèche : arase irrégulière, quelques brèches avec des pierres au pied."""
+    fait = set()
+    for (a, b), (c, d) in zip(pts, pts[1:]):
+        n = max(abs(c - a), abs(d - b), 1)
+        for k in range(n + 1):
+            x, z = round(a + (c - a) * k / n), round(b + (d - b) * k / n)
+            if (x, z) in trous or (x, z) in fait or not v.dedans(x, y, z):
+                continue
+            fait.add((x, z))
+            if v.alea.random() < ecroule:
+                if v.libre(x, y, z):
+                    v.pose(x, y, z, sl(dalle))
+                continue
+            for q in range(h):
+                v.pose(x, y + q, z, e)
+            if v.alea.random() < 0.55 and v.dedans(x, y + h, z):
+                v.pose(x, y + h, z, sl(dalle))
+            if v.lire(x, y - 1, z) == 0 or B.base(v.lire(x, y - 1, z)) in SOLS:
+                v.pose(x, y - 1, z, e)
+
+
+def feu(v, x, z, y=1, pierres=True, allume=False, sol="coal_block"):
+    """Foyer éteint entouré de pierres (les places prises sont sautées)."""
+    v.pose(x, y, z, "campfire[lit=%s]" % str(allume).lower())
+    _sol(v, x, y - 1, z, sol)
+    if pierres:
+        for i, (a, b) in enumerate(((1, 1), (-1, 1), (1, -1), (-1, -1), (1, 0), (0, -1))):
+            if v.dedans(x + a, y, z + b) and v.lire(x + a, y, z + b) == 0 and (i < 4 or v.alea.random() < 0.4):
+                v.pose(x + a, y, z + b, "d:rocher[taille=petit]")
+
+
+# ------------------------------------------------------------------------------------------------ arbres (feuilles qui ne tombent pas)
+def _boule(v, cx, cy, cz, r, e, ecrase=0.75, part=0.9, sur=(0,)):
+    R = int(math.ceil(r)) + 1
+    for y in range(int(cy) - R, int(cy) + R + 1):
+        for z in range(int(cz) - R, int(cz) + R + 1):
+            for x in range(int(cx) - R, int(cx) + R + 1):
+                d = math.sqrt((x - cx) ** 2 + ((y - cy) / ecrase) ** 2 + (z - cz) ** 2) / r
+                if d < 0.72 or d < 1.08 and v.alea.random() < part * (1.08 - d) / 0.36:
+                    if v.dedans(x, y, z) and v.lire(x, y, z) in sur:
+                        v.pose(x, y, z, e)
+
+
+def chene(v, x, z, h=7, r=3.2, y=1, tronc="oak_log", feuille="oak_leaves", sur=(0,)):
+    """Chêne : tronc, deux ou trois branches, houppier en plusieurs boules."""
+    f = feuille + FEUILLE
+    a0 = v.alea.random() * 6.28
+    for q in range(h):
+        v.pose(x, y + q, z, tronc)
+    n = 3 if r > 2.6 else 2
+    for k in range(n):
+        a = a0 + k * 6.28 / n + v.alea.normal() * 0.3
+        d = r * 0.62
+        px, pz, py = x + math.cos(a) * d, z + math.sin(a) * d, y + h - 2 + v.alea.integers(0, 2)
+        for t in np.linspace(0, 1, 5):
+            q = (int(round(x + (px - x) * t)), int(round(y + h - 3 + (py - y - h + 3) * t)), int(round(z + (pz - z) * t)))
+            if v.dedans(*q) and v.lire(*q) == 0:
+                v.pose(*q, avec(tronc, axis="x" if abs(math.cos(a)) > 0.7 else "z"))
+        _boule(v, px, py + 0.6, pz, r * 0.62, f, sur=sur)
+    _boule(v, x, y + h + 0.3, z, r * 0.78, f, sur=sur)
+
+
+def sapin(v, x, z, h=9, r=2.6, y=1, tronc="spruce_log", feuille="spruce_leaves", sur=(0,)):
+    """Sapin : étages de branches qui s'élargissent vers le bas."""
+    f = feuille + FEUILLE
+    for q in range(h - 1):
+        v.pose(x, y + q, z, tronc)
+    v.pose(x, y + h - 1, z, f)
+    v.pose(x, y + h, z, f)
+    for q in range(2 + int(v.alea.integers(0, 2)), h - 1):
+        t = (h - q) / (h - 2)
+        R = r * t * (1.0 if (h - q) % 2 else 0.62) + 0.35
+        for a in range(-4, 5):
+            for b in range(-4, 5):
+                if (a or b) and math.hypot(a, b) <= R + v.alea.normal() * 0.18 and v.dedans(x + a, y + q, z + b) and v.lire(x + a, y + q, z + b) in sur:
+                    v.pose(x + a, y + q, z + b, f)
+
+
+def bouleau(v, x, z, h=8, r=2.2, y=1, sur=(0,)):
+    for q in range(h):
+        v.pose(x, y + q, z, "birch_log")
+    _boule(v, x, y + h - 0.6, z, r, "birch_leaves" + FEUILLE, 1.35, sur=sur)
+
+
+def arbre_mort(v, x, z, h=6, y=1, tronc="spruce_log", branche="spruce_fence"):
+    """Tronc nu, quelques moignons."""
+    for q in range(h):
+        v.pose(x, y + q, z, tronc)
+    for q in range(2, h):
+        if v.alea.random() < 0.6:
+            f = list(VEC)[int(v.alea.integers(4))]
+            dx, dz = VEC[f]
+            for k in range(1, 1 + int(v.alea.integers(1, 3))):
+                if v.dedans(x + dx * k, y + q, z + dz * k) and v.lire(x + dx * k, y + q, z + dz * k) == 0:
+                    v.pose(x + dx * k, y + q, z + dz * k, avec(tronc, axis="x" if dx else "z") if k == 1 and q < h - 2 else branche)
+
+
+def buisson(v, x, z, r=1.3, y=1, feuille="oak_leaves"):
+    _boule(v, x, y + 0.1, z, r, feuille + FEUILLE, 0.8, 0.9)
+    for a in range(-2, 3):
+        for b in range(-2, 3):
+            if v.dedans(x + a, y - 1, z + b) and v.lire(x + a, y - 1, z + b) >= 2 and "leaves" in v.nom_de(x + a, y - 1, z + b):
+                v.pose(x + a, y - 1, z + b, 0)
+
+
+# ------------------------------------------------------------------------------------------------ toits et murs simples
+def appentis(v, x0, z0, x1, z1, y, dalle, vers="south", raide=False, esc=None):
+    """Toit à une pente ; vers : côté du bord bas ; y : hauteur du bord bas."""
+    for x in range(x0, x1 + 1):
+        for z in range(z0, z1 + 1):
+            k = {"south": z1 - z, "north": z - z0, "east": x1 - x, "west": x - x0}[vers]
+            v.pose(x, y + (k if raide else k >> 1), z, st(esc, OPP[vers]) if raide else sl(dalle, "top" if k & 1 else "bottom"))
+
+
+def trous_toit(v, y0, y1, part, garde=(), boite=None):
+    """Toit crevé : des taches de blocs du toit disparaissent (air dessous déjà posé)."""
+    x0, z0, x1, z1 = boite or (0, 0, v.l - 1, v.p - 1)
+    n = champ(v, ech=3.2)
+    s = np.quantile(n[z0:z1 + 1, x0:x1 + 1], 1 - part)
+    for x in range(x0, x1 + 1):
+        for z in range(z0, z1 + 1):
+            if n[z, x] > s:
+                for y in range(y0, y1 + 1):
+                    i = v.lire(x, y, z)
+                    if i > 1 and any(k in B.NOMS[i] for k in ("_slab", "_stairs", "_dalle", "_escalier")) and not any(g in B.NOMS[i] for g in garde):
+                        v.pose(x, y, z, "air")
+
+
+def fondations(v, e="cobblestone", bas=None):
+    """Prolonge vers le bas les murs et la dalle posés à y = 0."""
+    bas = -v.cave if bas is None else bas
+    for z in range(v.p):
+        for x in range(v.l):
+            i = v.lire(x, 0, z)
+            if i > 1 and B.DEFS[B.base(i)]["plein"] and B.base(i) not in SOLS and B.base(i) not in ("minecraft:coal_block", "minecraft:farmland"):
+                for q in range(bas, 0):
+                    if v.lire(x, q, z) == 0:
+                        v.pose(x, q, z, e)
+
+
+def fenetre(v, x, y, z, face, l=1, h=1, vitre="glass_pane", volet=None, appui=None):
+    """Ouverture vitrée dans un mur déjà posé ; volets ouverts de chaque côté, dehors."""
+    dx, dz = VEC[DROITE[face]]
+    ox, oz = VEC[face]
+    for i in range(l):
+        for j in range(h):
+            v.pose(x + dx * i, y + j, z + dz * i, vitre)
+        if appui and v.libre(x + dx * i + ox, y - 1, z + dz * i + oz):
+            v.pose(x + dx * i + ox, y - 1, z + dz * i + oz, appui)
+    if volet:
+        for i in (-1, l):
+            for j in range(h):
+                q = (x + dx * i + ox, y + j, z + dz * i + oz)
+                if v.dedans(*q) and v.libre(*q):
+                    v.pose(*q, tr(volet, face, True))

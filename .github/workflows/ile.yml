@@ -1,0 +1,73 @@
+# Nouvelle carte (24/12) : fabrique l'île entière avec outils/ile/ (terrain, routes, villes, bâtiments, végétation, données de
+# jeu) et la range dans la Release « carte-ile », d'où les essais dans le vrai jeu (jeu_essai.yml, option « carte » d'un script)
+# et la bascule (carte_loot.yml, source « release ») la prennent. Rien n'est envoyé au serveur : AUCUN secret.
+name: Nouvelle carte (fabrication)
+
+on:
+  workflow_dispatch:
+  push:
+    branches-ignore: [main]
+    paths:
+      - "outils/ile/**"
+      - ".github/workflows/ile.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ile-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      PYTHONIOENCODING: utf-8
+      NUMBA_NUM_THREADS: "4"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install -q numpy numba scipy pillow
+
+      - name: Terrain déjà calculé (cache)
+        id: terrain
+        uses: actions/cache@v4
+        with:
+          path: |
+            outils/ile/terrain/terrain.npz
+            outils/ile/terrain/ouvrages.json
+          key: ile-terrain-${{ hashFiles('outils/ile/terrain/*.py', 'outils/ile/plan.py') }}
+
+      - name: Terrain
+        if: steps.terrain.outputs.cache-hit != 'true'
+        run: mkdir -p outils/ile/terrain/cache && cd outils/ile/terrain && python terrain.py
+
+      - name: Routes, villes et bâtiments
+        run: |
+          mkdir -p outils/ile/cache outils/ile/sorties
+          python outils/ile/assembler.py plan
+          test -f outils/ile/jeu.py && python outils/ile/jeu.py || echo "données de jeu : pas encore"
+
+      - name: Blocs du monde
+        run: FILS=4 python outils/ile/assembler.py regions
+
+      - name: Archive et Release « carte-ile »
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd outils/ile/sorties
+          mkdir -p carte_nouvelle && mv monde/region carte_nouvelle/region
+          test -d jeu && cp -r jeu/. carte_nouvelle/ || true
+          cp poses.json avis.txt carte_nouvelle/ 2>/dev/null || true
+          zip -q -r -1 carte_ile.zip carte_nouvelle && ls -la carte_ile.zip
+          gh release view carte-ile --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1 || gh release create carte-ile --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
+            --title "Nouvelle carte (en construction)" --notes "Fabriquée par outils/ile/ (workflow « Nouvelle carte »)."
+          gh release upload carte-ile carte_ile.zip --repo "$GITHUB_REPOSITORY" --clobber
+          echo "Carte de $GITHUB_SHA rangée" >> "$GITHUB_STEP_SUMMARY"; cat avis.txt | head -60 >> "$GITHUB_STEP_SUMMARY"

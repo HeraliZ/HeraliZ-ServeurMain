@@ -90,7 +90,7 @@ def _teinte(n, ti):
     """Teinte posée par le jeu : 0 aucune, 1 herbe, 2 feuilles, 3 bouleau, 4 épicéa (azalées : aucune)."""
     if ti < 0:
         return 0
-    if n in ("grass_block", "grass", "fern", "tall_grass", "large_fern", "sugar_cane", "potted_fern"):
+    if n in ("grass_block", "grass", "fern", "tall_grass", "large_fern", "sugar_cane", "potted_fern", "couche_herbe"):
         return 1
     return {"birch_leaves": 3, "spruce_leaves": 4}.get(n, 2 if n in ("oak_leaves", "jungle_leaves", "acacia_leaves", "dark_oak_leaves",
                                                                      "mangrove_leaves", "vine") else 0)

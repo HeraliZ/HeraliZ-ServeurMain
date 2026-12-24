@@ -1,0 +1,226 @@
+"""Liste des nouveaux props : identifiant heraliz_decors:<nom>, encombrement (largeur, hauteur, profondeur) en blocs, qui le fait, vague."""
+import json
+from pathlib import Path
+L = {}
+def p(qui, vague, texte):
+    for l in texte.strip().split("\n"):
+        nom, dim, desc = [x.strip() for x in l.split("|")]
+        a, b, c = map(int, dim.split("x"))
+        L["heraliz_decors:" + nom] = {"taille": [a, b, c], "note": desc, "qui": qui, "vague": vague, "lum": 13 if "allum" in desc else 0,
+                                     "p": {"facing": ["north", "east", "south", "west"], **({"case": [str(i) for i in range(a * b * c)]} if a * b * c > 1 else {})}}
+p("interieur", 1, """
+cuisine_meuble_bas|1x1x1|plan de travail, deux portes
+cuisine_evier|1x1x1|évier et robinet dans le plan de travail
+cuisine_plaques|1x1x1|cuisinière : four et plaques
+cuisine_meuble_haut|1x1x1|placard mural (en haut de la case)
+cuisine_hotte|1x1x1|hotte
+cuisine_meuble_casse|1x1x1|porte arrachée, tiroir sorti
+refrigerateur|1x2x1|grand frigo fermé
+refrigerateur_ouvert|1x2x1|porte ouverte, vide et sale
+table_cuisine|2x1x1|table en bois
+chaise_bois|1x1x1|chaise
+chaise_bois_renversee|1x1x1|la même, couchée
+canape_use|2x1x1|canapé deux places
+fauteuil_use|1x1x1|fauteuil
+table_basse|2x1x1|table basse, magazines
+meuble_tele|2x1x1|meuble bas et télé
+bibliotheque|1x2x1|livres
+bibliotheque_renversee|1x1x2|tombée en avant, livres au sol
+lit_simple|1x1x2|lit fait
+lit_double|2x1x2|lit fait
+lit_defait|2x1x2|draps en boule
+table_chevet|1x1x1|chevet avec lampe
+armoire_chambre|2x2x1|armoire à deux portes
+armoire_renversee|2x1x2|armoire tombée
+baignoire|2x1x1|baignoire
+douche|1x2x1|bac, paroi, pommeau
+lavabo_colonne|1x1x1|lavabo sur colonne
+miroir_mural|1x1x1|miroir au-dessus du lavabo
+toilettes|1x1x1|cuvette et réservoir
+machine_a_laver|1x1x1|lave-linge
+porte_serviettes|1x1x1|mural
+bureau_travail|2x1x1|bureau, ordinateur, papiers
+bureau_metal|2x1x1|bureau vide en métal
+bureau_renverse|2x1x1|bureau basculé, écran au sol
+chaise_bureau|1x1x1|chaise à roulettes
+chaise_bureau_renversee|1x1x1|couchée
+classeur_metal|1x2x1|quatre tiroirs
+classeur_ouvert|1x2x1|tiroirs sortis, dossiers
+classeur_tombe|1x1x2|couché, papiers
+etagere_archives|2x2x1|étagère métal pleine de cartons d'archives
+etagere_archives_vide|2x2x1|presque vide
+etagere_archives_penchee|2x2x1|à moitié tombée, appuyée à droite
+etagere_archives_tombee|2x1x2|au sol, cartons éventrés
+cartons_archives|1x1x1|pile de cartons
+cartons_eventres|1x1x1|cartons ouverts, papiers
+papiers_au_sol|1x1x1|feuilles à plat
+baie_serveurs|1x2x1|baie avec voyants allumés
+baie_serveurs_eteinte|1x2x1|baie morte, poussière
+baie_serveurs_ouverte|1x2x1|porte ouverte, câbles
+baie_serveurs_tombee|1x1x2|couchée
+cables_au_sol|1x1x1|câbles à plat
+chemin_cables|1x1x1|goulotte sous le plafond
+faux_plafond|1x1x1|dalle blanche fine en haut de la case
+faux_plafond_casse|1x1x1|dalle cassée, trou, fils
+dalle_plafond_tombee|1x1x1|dalle au sol, de travers
+neon_plafonnier|1x1x1|réglette sous le plafond, allumée
+neon_plafonnier_eteint|1x1x1|la même, éteinte
+neon_decroche|1x1x1|pend d'un côté, éteint
+""")
+p("interieur", 2, """
+refrigerateur_tombe|1x1x2|couché
+table_renversee|2x1x1|table sur le côté
+tabouret_bar|1x1x1|tabouret haut
+lit_enfant|1x1x2|lit coloré
+lit_superpose_bois|1x2x2|deux couchettes
+bureau_chambre|2x1x1|petit bureau, lampe
+lampadaire_salon|1x2x1|lampe sur pied allumée
+cadre_mural|1x1x1|photo de famille
+horloge_murale|1x1x1|horloge arrêtée
+rideau_gauche|1x2x1|rideau tiré à gauche
+rideau_droit|1x2x1|rideau tiré à droite
+store_venitien|1x1x1|store tordu
+tapis_salon|2x1x3|tapis à plat
+plante_pot|1x1x1|plante verte
+plante_morte|1x1x1|plante sèche
+plante_renversee|1x1x1|pot cassé, terre
+tableau_blanc|2x1x1|mural
+tableau_liege|1x1x1|mural, papiers épinglés
+ecran_mural|2x1x1|grand écran éteint
+ecran_mural_casse|2x1x1|fendu
+photocopieur|1x1x1|photocopieur
+fontaine_eau|1x2x1|bonbonne
+poubelle_bureau|1x1x1|petite, papiers
+comptoir_accueil|1x1x1|comptoir d'accueil
+gaine_tombee|1x1x2|gaine d'aération décrochée
+lit_hopital|1x1x2|lit à barrières
+lit_hopital_renverse|1x1x2|basculé
+pied_perfusion|1x2x1|pied et poche
+paravent_hopital|2x2x1|rideau sur cadre
+moniteur_medical|1x2x1|chariot et écran
+lampe_operation|1x1x1|scialytique au plafond
+paillasse_labo|2x1x1|paillasse, verrerie
+paillasse_labo_cassee|2x1x1|verrerie brisée
+armoire_pharmacie|1x2x1|vitrée, flacons
+fauteuil_roulant|1x1x1|fauteuil roulant
+fauteuil_roulant_renverse|1x1x1|couché
+rayon_magasin|1x2x1|rayon garni
+rayon_magasin_vide|1x2x1|rayon vide
+rayon_magasin_tombe|1x1x2|rayon couché
+caisse_supermarche|2x1x1|tapis et caisse
+vitrine_refrigeree|2x2x1|armoire froide, vide
+chariot_courses|1x1x1|chariot
+portant_vetements|2x2x1|cintres
+mannequin|1x2x1|mannequin de vitrine
+pupitre_ecole|1x1x1|table d'élève
+chaise_ecole|1x1x1|chaise d'élève
+casiers_ecole|1x2x1|casiers fermés
+casiers_ecole_ouverts|1x2x1|portes ouvertes
+banc_eglise|2x1x1|banc
+bougeoir|1x2x1|bougies
+""")
+p("exterieur", 1, """
+palmier_stipe|1x1x1|tronc de palmier (section ronde, écorce en écailles)
+palmier_stipe_penche|1x1x1|tronc qui se décale d'un demi-bloc vers l'avant
+palmier_coeur|1x1x1|cœur de la couronne, dattes
+palme|1x1x1|palme arquée qui part vers l'avant
+palme_diagonale|1x1x1|palme arquée en diagonale avant droite
+palme_retombante|1x1x1|bout de palme qui retombe
+palme_seche|1x1x1|palme morte pendante
+feu_tricolore|1x3x1|feu sur mât
+panneau_stop|1x2x1|stop
+panneau_virage|1x2x1|virage dangereux
+panneau_limite|1x2x1|vitesse 50
+panneau_direction|2x3x1|deux flèches, sans nom
+panneau_ville|2x2x1|entrée de ville, cadre rouge, sans nom
+panneau_gare|1x2x1|gare
+glissiere|1x1x1|glissière de sécurité droite
+glissiere_bout|1x1x1|extrémité enterrée
+glissiere_pliee|1x1x1|enfoncée
+borne_incendie|1x1x1|rouge
+plaque_egout|1x1x1|à plat dans la chaussée
+grille_egout|1x1x1|contre le trottoir
+poubelle_ville|1x1x1|corbeille
+cabine_telephone|1x3x1|vitres cassées
+abribus|3x3x1|abri de verre et banc
+parcmetre|1x2x1|parcmètre
+jardiniere|1x1x1|bac de fleurs
+boite_lettres_pied|1x1x1|sur poteau
+poteau_electrique_pied|1x1x1|bas du poteau en bois
+poteau_electrique_mat|1x1x1|poteau
+poteau_electrique_tete|3x1x1|traverse et isolateurs
+transformateur_poteau|1x1x1|transformateur accroché au poteau
+""")
+p("exterieur", 2, """
+corde_linge|2x2x1|linge
+balancoire|3x2x1|portique
+toboggan|1x2x2|jeu d'enfant
+tourniquet|2x1x2|jeu d'enfant
+barbecue|1x1x1|barbecue
+parasol|1x3x1|fermé, déchiré
+transat|1x1x2|bain de soleil
+niche_chien|1x1x1|niche
+velo_abandonne|2x1x1|vélo couché
+tente_igloo|2x1x2|tente de camping
+armoire_electrique|1x2x1|portes fermées, voyants
+armoire_electrique_ouverte|1x2x1|fils sortis
+pupitre_commande|2x1x1|boutons, cadrans, voyants allumés
+pupitre_commande_eteint|2x1x1|le même, mort
+ecran_controle|1x1x1|moniteur posé sur pupitre
+transformateur|2x2x2|gros transformateur à ailettes
+moteur_diesel|2x2x1|groupe moteur
+pompe_industrielle|1x1x1|pompe et volant
+cuve_inox|2x2x2|cuve ronde
+tuyau_gros|1x1x1|gros tuyau droit
+tuyau_gros_coude|1x1x1|coude
+vanne_volant|1x1x1|vanne sur tuyau
+convoyeur|1x1x1|tapis roulant
+touret_cable|1x1x1|touret
+table_tactique|2x1x1|carte, radio, jumelles
+casier_militaire|1x2x1|casier kaki
+ratelier_vide|1x2x1|râtelier sans arme
+sacs_sable|1x1x1|sacs empilés
+sacs_sable_angle|1x1x1|coin
+console_radar|2x2x1|écran rond allumé
+antenne_mobile|1x3x1|mât pliant
+parabole_sol|2x2x2|parabole au sol
+bouee_cardinale|1x2x1|bouée de port
+bitte_amarrage|1x1x1|bitte et cordage
+casier_peche|1x1x1|casier à homards
+filet_peche|2x1x1|filet en tas
+""")
+# demandés par les équipes au fil de l'eau
+p("exterieur", 1, """
+auvent_toile_rouge|1x1x1|auvent de toile FINE rayée rouge et écru, en pente : haut de la case contre le mur derrière, mi-hauteur devant, bord festonné ; se met côte à côte
+auvent_toile_bleue|1x1x1|le même, rayé bleu et écru
+auvent_toile_safran|1x1x1|le même, uni safran passé
+toile_tendue|1x1x1|voile écru fin, à plat en haut de la case, léger creux, se raccorde côte à côte
+banquette_orientale|1x1x1|matelas bas tissé et coussins contre le mur derrière ; se met côte à côte
+banquette_orientale_angle|1x1x1|la même en angle
+table_plateau|1x1x1|table basse ronde, plateau de cuivre, théière et verres
+sacs_epices|1x1x1|trois sacs de jute ouverts, épices en cônes (rouge brique, ocre, brun)
+etagere_poteries|1x2x1|étagère en bois, pots et plats en terre cuite
+tour_potier|1x1x1|tour de potier, vase inachevé, seau
+metier_a_tisser|2x2x1|métier en bois, tapis à moitié tissé
+rouleaux_tapis|1x1x1|tapis roulés debout et couchés
+bout_poutre|1x1x1|bout de poutre ronde qui sort du mur derrière, 7/16 de diamètre, 12/16 de long, en haut de la case, sans collision
+climatiseur|1x1x1|bloc extérieur accroché au mur, sali
+etal_bois|2x1x1|table d'étal en bois, cageots, légumes secs (sans butin)
+""")
+p("interieur", 2, """
+tapis_course|1x1x2|tapis de course
+banc_musculation|1x1x2|banc et barre d'haltères
+sac_frappe|1x2x1|sac de frappe pendu au plafond
+table_scellee|2x1x2|table en métal, quatre tabourets soudés (prison)
+telephone_mural|1x1x1|combiné et fil, mural
+matelas_brule|1x1x2|matelas noirci, à plat au sol
+douche_murale|1x2x1|pommeau et robinet au mur, sans bac
+rack_carottes|2x2x1|étagère de carottes de glace en tubes
+""")
+p("exterieur", 2, """
+balise_polaire|1x2x1|piquet et fanion rouge
+helice_avion|3x3x1|hélice à trois pales et cône
+""")
+json.dump(L, open(Path(__file__).with_name("props_prevus.json"), "w"), ensure_ascii=False, indent=0)
+from collections import Counter
+print(len(L), Counter((v["qui"], v["vague"]) for v in L.values()))

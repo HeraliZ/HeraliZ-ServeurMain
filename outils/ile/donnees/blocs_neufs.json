@@ -1,0 +1,513 @@
+{
+"heraliz_decors:tuile_brune": {
+"p": {},
+"plein": true,
+"opaque": true,
+"apercu": "minecraft:mud_bricks",
+"note": "toit : tuiles de terre cuite brunes, patinées, un peu de mousse (jamais orange)"
+},
+"heraliz_decors:tuile_brune_escalier": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"half": [
+"bottom",
+"top"
+],
+"shape": [
+"straight",
+"inner_left",
+"inner_right",
+"outer_left",
+"outer_right"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "minecraft:mud_brick_stairs",
+"note": "toit : tuiles de terre cuite brunes, patinées, un peu de mousse (jamais orange)"
+},
+"heraliz_decors:tuile_brune_dalle": {
+"p": {
+"type": [
+"bottom",
+"top",
+"double"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "minecraft:mud_brick_slab",
+"note": "toit : tuiles de terre cuite brunes, patinées, un peu de mousse (jamais orange)"
+},
+"heraliz_decors:tuile_grise": {
+"p": {},
+"plein": true,
+"opaque": true,
+"apercu": "minecraft:deepslate_bricks",
+"note": "toit : tuiles gris-brun, plus claires que l'ardoise"
+},
+"heraliz_decors:tuile_grise_escalier": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"half": [
+"bottom",
+"top"
+],
+"shape": [
+"straight",
+"inner_left",
+"inner_right",
+"outer_left",
+"outer_right"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "minecraft:deepslate_brick_stairs",
+"note": "toit : tuiles gris-brun, plus claires que l'ardoise"
+},
+"heraliz_decors:tuile_grise_dalle": {
+"p": {
+"type": [
+"bottom",
+"top",
+"double"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "minecraft:deepslate_brick_slab",
+"note": "toit : tuiles gris-brun, plus claires que l'ardoise"
+},
+"heraliz_decors:bardeau": {
+"p": {},
+"plein": true,
+"opaque": true,
+"apercu": "minecraft:spruce_planks",
+"note": "toit de chalet : bardeaux de bois gris argenté"
+},
+"heraliz_decors:bardeau_escalier": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"half": [
+"bottom",
+"top"
+],
+"shape": [
+"straight",
+"inner_left",
+"inner_right",
+"outer_left",
+"outer_right"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "minecraft:spruce_stairs",
+"note": "toit de chalet : bardeaux de bois gris argenté"
+},
+"heraliz_decors:bardeau_dalle": {
+"p": {
+"type": [
+"bottom",
+"top",
+"double"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "minecraft:spruce_slab",
+"note": "toit de chalet : bardeaux de bois gris argenté"
+},
+"heraliz_decors:tole_grise": {
+"p": {},
+"plein": true,
+"opaque": true,
+"apercu": "minecraft:smooth_stone",
+"note": "toit : tôle ondulée galvanisée, coulures de rouille discrètes"
+},
+"heraliz_decors:tole_grise_escalier": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"half": [
+"bottom",
+"top"
+],
+"shape": [
+"straight",
+"inner_left",
+"inner_right",
+"outer_left",
+"outer_right"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "minecraft:stone_stairs",
+"note": "toit : tôle ondulée galvanisée, coulures de rouille discrètes"
+},
+"heraliz_decors:tole_grise_dalle": {
+"p": {
+"type": [
+"bottom",
+"top",
+"double"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "minecraft:smooth_stone_slab",
+"note": "toit : tôle ondulée galvanisée, coulures de rouille discrètes"
+},
+"heraliz_decors:chaume": {
+"p": {},
+"plein": true,
+"opaque": true,
+"apercu": "minecraft:hay_block",
+"note": "toit de chaume brun-gris"
+},
+"heraliz_decors:chaume_escalier": {
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"half": [
+"bottom",
+"top"
+],
+"shape": [
+"straight",
+"inner_left",
+"inner_right",
+"outer_left",
+"outer_right"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "minecraft:oak_stairs",
+"note": "toit de chaume brun-gris"
+},
+"heraliz_decors:chaume_dalle": {
+"p": {
+"type": [
+"bottom",
+"top",
+"double"
+],
+"waterlogged": [
+"false",
+"true"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "minecraft:oak_slab",
+"note": "toit de chaume brun-gris"
+},
+"heraliz_decors:enduit_gris": {
+"p": {},
+"plein": true,
+"opaque": true,
+"apercu": "minecraft:light_gray_concrete",
+"note": "façade : enduit gris clair chaud"
+},
+"heraliz_decors:enduit_terre": {
+"p": {},
+"plein": true,
+"opaque": true,
+"apercu": "minecraft:white_terracotta",
+"note": "façade : enduit taupe"
+},
+"heraliz_decors:bardage_blanc": {
+"p": {},
+"plein": true,
+"opaque": true,
+"apercu": "minecraft:birch_planks",
+"note": "clins de bois peints blancs, peinture écaillée"
+},
+"heraliz_decors:bardage_gris": {
+"p": {},
+"plein": true,
+"opaque": true,
+"apercu": "minecraft:spruce_planks",
+"note": "clins de bois gris"
+},
+"heraliz_decors:bardage_rouge": {
+"p": {},
+"plein": true,
+"opaque": true,
+"apercu": "minecraft:mangrove_planks",
+"note": "clins de bois rouge sombre passé (granges, chalets)"
+},
+"heraliz_decors:pierre_seche": {
+"p": {},
+"plein": true,
+"opaque": true,
+"apercu": "minecraft:cobblestone",
+"note": "moellons de pierre calcaire, joints creux"
+},
+"heraliz_decors:brique_claire": {
+"p": {},
+"plein": true,
+"opaque": true,
+"apercu": "minecraft:mud_bricks",
+"note": "brique beige rosé, joints clairs"
+},
+"heraliz_decors:carrelage_blanc": {
+"p": {},
+"plein": true,
+"opaque": true,
+"apercu": "minecraft:quartz_block",
+"note": "petits carreaux blancs, joints gris (salle de bain, cuisine)"
+},
+"heraliz_decors:carrelage_damier": {
+"p": {},
+"plein": true,
+"opaque": true,
+"apercu": "minecraft:smooth_quartz",
+"note": "sol en damier noir et blanc cassé, usé"
+},
+"heraliz_decors:carrelage_vert": {
+"p": {},
+"plein": true,
+"opaque": true,
+"apercu": "minecraft:cyan_terracotta",
+"note": "carreaux vert d'eau (hôpital, piscine)"
+},
+"heraliz_decors:linoleum_gris": {
+"p": {},
+"plein": true,
+"opaque": true,
+"apercu": "minecraft:smooth_stone",
+"note": "sol souple gris moucheté (école, hôpital)"
+},
+"heraliz_decors:linoleum_vert": {
+"p": {},
+"plein": true,
+"opaque": true,
+"apercu": "minecraft:green_terracotta",
+"note": "sol souple vert passé"
+},
+"heraliz_decors:moquette_grise": {
+"p": {},
+"plein": true,
+"opaque": true,
+"apercu": "minecraft:gray_wool",
+"note": "moquette de bureau"
+},
+"heraliz_decors:moquette_rouge": {
+"p": {},
+"plein": true,
+"opaque": true,
+"apercu": "minecraft:red_terracotta",
+"note": "moquette d'hôtel, motif discret"
+},
+"heraliz_decors:parquet_clair": {
+"p": {},
+"plein": true,
+"opaque": true,
+"apercu": "minecraft:birch_planks",
+"note": "parquet à bâtons rompus, clair"
+},
+"heraliz_decors:parquet_sombre": {
+"p": {},
+"plein": true,
+"opaque": true,
+"apercu": "minecraft:dark_oak_planks",
+"note": "parquet à bâtons rompus, foncé"
+},
+"heraliz_decors:papier_peint_fleurs": {
+"p": {},
+"plein": true,
+"opaque": true,
+"apercu": "minecraft:white_terracotta",
+"note": "papier peint crème à petites fleurs"
+},
+"heraliz_decors:papier_peint_rayures": {
+"p": {},
+"plein": true,
+"opaque": true,
+"apercu": "minecraft:light_gray_terracotta",
+"note": "papier peint à rayures bleu gris"
+},
+"heraliz_decors:papier_peint_vert": {
+"p": {},
+"plein": true,
+"opaque": true,
+"apercu": "minecraft:green_terracotta",
+"note": "papier peint vert sauge à motif"
+},
+"heraliz_decors:papier_peint_enfant": {
+"p": {},
+"plein": true,
+"opaque": true,
+"apercu": "minecraft:light_blue_terracotta",
+"note": "papier peint bleu pâle à étoiles"
+},
+"heraliz_decors:lambris_blanc": {
+"p": {},
+"plein": true,
+"opaque": true,
+"apercu": "minecraft:smooth_quartz",
+"note": "soubassement en bois peint blanc"
+},
+"heraliz_decors:plafond_dalles": {
+"p": {},
+"plein": true,
+"opaque": true,
+"apercu": "minecraft:smooth_quartz",
+"note": "dalles de faux plafond, trame métallique"
+},
+"heraliz_decors:beton_peint_vert": {
+"p": {},
+"plein": true,
+"opaque": true,
+"apercu": "d:beton_banche",
+"note": "béton à soubassement peint vert (couloirs militaires, école)"
+},
+"heraliz_decors:beton_peint_bleu": {
+"p": {},
+"plein": true,
+"opaque": true,
+"apercu": "d:beton_banche",
+"note": "béton à soubassement peint bleu gris"
+},
+"heraliz_decors:mur_serveurs": {
+"p": {},
+"plein": true,
+"opaque": true,
+"apercu": "d:tole_larmee",
+"note": "paroi technique grise à chemins de câbles"
+},
+"heraliz_decors:sol_technique": {
+"p": {},
+"plein": true,
+"opaque": true,
+"apercu": "minecraft:light_gray_concrete",
+"note": "dalles de plancher technique, certaines grilles"
+},
+"heraliz_decors:litiere": {
+"p": {},
+"plein": true,
+"opaque": true,
+"apercu": "minecraft:podzol",
+"note": "sol de forêt : feuilles mortes, aiguilles, brins de mousse et d'herbe (teinte fixe, brun-vert)"
+},
+"heraliz_decors:mousse_sol": {
+"p": {},
+"plein": true,
+"opaque": true,
+"apercu": "minecraft:moss_block",
+"note": "tapis de mousse irrégulier (ville envahie, sous-bois humides)"
+},
+"heraliz_decors:bitume_fissure": {
+"p": {},
+"plein": true,
+"opaque": true,
+"apercu": "minecraft:gray_concrete",
+"note": "asphalte fendu, herbes dans les fentes (ville envahie)"
+},
+"heraliz_decors:trottoir_envahi": {
+"p": {},
+"plein": true,
+"opaque": true,
+"apercu": "minecraft:stone_bricks",
+"note": "dalles de trottoir disjointes, mousse et herbes entre les joints"
+},
+"heraliz_decors:couche_litiere": {
+"p": {
+"niveau": [
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "d:couche_terre",
+"note": "couche fine de minecraft:podzol"
+},
+"heraliz_decors:couche_mousse": {
+"p": {
+"niveau": [
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "d:couche_terre",
+"note": "couche fine de minecraft:moss_block"
+}
+}

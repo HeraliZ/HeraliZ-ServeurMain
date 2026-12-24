@@ -535,8 +535,8 @@ Rien de tout cela n'a été testé en jeu.
   retirer 100 / 1 000 / 5 000 / un nombre tapé) ; le serveur décide de tout (`AtmBlockEntityServeur` ->
   `CompteCapsules.deposer|retirer(..., borne)`), résultat écrit dans l'écran (jamais dans le chat), une opération par
   joueur toutes les 250 ms ; l'écran 3D de la borne montre le solde du joueur qui la regarde ; capsules animées dans
-  l'entonnoir ou le bac pour tous. Modèle `AtmDesign` (rendus : `outils/apercu_atm.py`), textures dans la moitié basse de
-  l'atlas du guichet, **écrites** par `outils/textures_atm.py --installer`, jamais à la main. Les 30 derniers mouvements
+  l'entonnoir ou le bac pour tous. Modèle `AtmDesign` (refait le 24/12), textures dans la moitié basse de l'atlas du
+  guichet, **écrites** par `outils/tables/guichet.py`, jamais à la main. Les 30 derniers mouvements
   sont gardés dans le fichier du compte (clé `mouvements`). `/capsules` marche aussi à 6 blocs d'un distributeur. Canal
   du casino version 6 (`ComptePacket` : solde, mouvements, résultat d'une opération) : jars joueurs et serveur de la même
   fabrication.

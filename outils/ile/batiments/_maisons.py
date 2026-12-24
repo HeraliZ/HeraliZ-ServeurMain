@@ -1,0 +1,727 @@
+"""Aides des maisons : plans en texte, double peau (façade + doublage par pièce), fenêtres en retrait, toits, lucarnes, cheminées, jardins."""
+import blocs as B
+from blocs import avec, etat, NOMS
+from volume import VEC, OPP, DROITE, GAUCHE, CONT
+
+
+def st(m, f, h="bottom"):
+    return "%s[facing=%s,half=%s]" % (m, f, h)
+
+
+def sl(m, t="bottom"):
+    return "%s[type=%s]" % (m, t)
+
+
+class Mat:
+    """Une matière de toit ou d'accent : bloc plein, escalier, dalle."""
+    def __init__(s, plein, esc=None, dalle=None):
+        s.p, s.e, s.d = plein, esc or plein + "_stairs", dalle or plein + "_slab"
+
+
+ARDOISE = Mat("deepslate_tiles", "deepslate_tile_stairs", "deepslate_tile_slab")
+BARDEAU = Mat("acacia_planks", "acacia_stairs", "acacia_slab")                       # bardeaux gris
+LAUZE = Mat("polished_andesite")
+BRUN = Mat("dark_oak_planks", "dark_oak_stairs", "dark_oak_slab")                    # tuiles de bois brunes
+ZINC = Mat("polished_deepslate")
+NOIR = Mat("crimson_planks", "crimson_stairs", "crimson_slab")                       # planches noircies
+SOMBRE = Mat("nether_bricks", "nether_brick_stairs", "nether_brick_slab")            # tuile presque noire
+TERRE = Mat("mud_bricks", "mud_brick_stairs", "mud_brick_slab")                      # tuile brun clair
+PIERRE = Mat("stone_bricks", "stone_brick_stairs", "stone_brick_slab")
+TUILE_BRUNE = Mat("d:tuile_brune", "d:tuile_brune_escalier", "d:tuile_brune_dalle")
+TUILE_GRISE = Mat("d:tuile_grise", "d:tuile_grise_escalier", "d:tuile_grise_dalle")
+ARGENT = Mat("d:bardeau", "d:bardeau_escalier", "d:bardeau_dalle")                   # bardeaux de bois gris argenté
+TOLE = Mat("d:tole_grise", "d:tole_grise_escalier", "d:tole_grise_dalle")
+CHAUME = Mat("d:chaume", "d:chaume_escalier", "d:chaume_dalle")
+CARREAUX = ("d:carrelage_blanc", "d:carrelage_vert", "smooth_quartz")                # murs de salle de bain et de cuisine : jamais sur une cloison de couloir
+CHENE = Mat("oak_planks", "oak_stairs", "oak_slab")
+SAPIN = Mat("spruce_planks", "spruce_stairs", "spruce_slab")
+
+
+class Pal:
+    """Une façade : un mur, un soubassement, un encadrement ; un toit ; un bois pour les menuiseries."""
+    def __init__(s, mur, soub, enc, toit, volet=None, porte="dark_oak_door", bois="dark_oak", cloison="white_concrete", plancher="oak_planks", vitre="glass_pane",
+                 use=None, soub_use=None, chainage=True, appui="stone_brick_slab", hsoub=1):
+        s.__dict__.update({k: v for k, v in locals().items() if k != "s"})
+
+
+MURS = "#wWhEGB"
+STRUCT = "#|.wWhDEOoGrv,<>^V :B"
+
+
+class Etage:
+    """Étage en texte : lignes = z (nord en haut), colonnes = x ; le contour « # » est la peau INTÉRIEURE, la façade est ajoutée autour (double=True).
+      # mur   | cloison   : cloison carrelée   . plancher   w fenêtre (2 de haut)   W baie (3 de haut)   h petite fenêtre haute   B fenêtre bouchée
+      E porte d'entrée   D porte intérieure   O passage   o grande ouverture   G porte de garage   v trémie   r garde-corps
+      < > ^ V marches (sens de la montée)   , dehors   autres signes : meubles (table m)
+      pieces : [(nom, x0, z0, x1, z1, sol, mur)] en cases du plan."""
+
+    def __init__(s, v, x0, z0, y, g, p, h=4, m=None, pieces=(), portes=None, double=True, porte_int="bamboo_door", marches="oak_stairs", mur=None, cloison2="smooth_quartz",
+                 base=None, volets=True, bande=None, hf=2):
+        s.v, s.x0, s.z0, s.y, s.p, s.h, s.m, s.pieces, s.portes, s.double = v, x0, z0, y, p, h, m or {}, pieces, portes or {}, double
+        s.porte_int, s.marches, s.mur, s.cloison2, s.base, s.volets, s.bande, s.hf = porte_int, marches, mur or p.mur, cloison2, base, volets, bande, hf
+        L = max(len(k) for k in g)
+        s.g = [k.ljust(L) for k in g]
+        s.L, s.P = L, len(g)
+        s._gros()
+        s._ouvertures()
+
+    def c(s, i, j):
+        return s.g[j][i] if 0 <= i < s.L and 0 <= j < s.P else " "
+
+    def piece_de(s, i, j):
+        for q in s.pieces:
+            if q[1] <= i <= q[3] and q[2] <= j <= q[4]:
+                return q
+        return None
+
+    def dehors(s, i, j):
+        """Côté extérieur d'une case du contour."""
+        for f in ("south", "north", "east", "west"):
+            dx, dz = VEC[f]
+            if s.c(i + dx, j + dz) in " ," and s.c(i - dx, j - dz) not in " ,":
+                return f
+        return "south"
+
+    def _gros(s):
+        v, y, h, p = s.v, s.y, s.h, s.p
+        s.ext = {}                                                       # cases de façade -> « angle » ou non
+        for j in range(-1, s.P + 1):
+            for i in range(-1, s.L + 1):
+                k = s.c(i, j)
+                x, z = s.x0 + i, s.z0 + j
+                if k in " ,":
+                    if s.double and any(s.c(i + a, j + b) in MURS and s.c(i + a, j + b) != " " for a in (-1, 0, 1) for b in (-1, 0, 1)):
+                        voisins = [f for f in VEC if s.c(i + VEC[f][0], j + VEC[f][1]) in MURS and s.c(i + VEC[f][0], j + VEC[f][1]) != " "]
+                        s.ext[i, j] = not voisins
+                    continue
+                q = s.piece_de(i, j)
+                if k in MURS:
+                    e = None
+                    if s.double:
+                        for a, b in list(VEC.values()) + [(1, 1), (1, -1), (-1, 1), (-1, -1)]:
+                            r = s.c(i + a, j + b) not in MURS + " ," and s.piece_de(i + a, j + b)
+                            if r and len(r) > 6 and r[6]:
+                                e = r[6]
+                                break
+                        s._paroi(x, y, z, e)
+                        v.pose(x, y, z, p.plancher if y > 0 else "stone_bricks")
+                    else:
+                        s.ext[i, j] = sum(s.c(i + a, j + b) in " ," for a, b in VEC.values()) >= 2
+                elif k in "|:DO":
+                    v.pose(x, y, z, p.plancher)
+                    e = None
+                    if k == ":":
+                        e = s.cloison2
+                    else:                                                # papier peint de la pièce voisine (jamais son carrelage)
+                        for a, b in VEC.values():
+                            r = s.c(i + a, j + b) not in MURS + " ,|:DO" and s.piece_de(i + a, j + b)
+                            if r and len(r) > 6 and r[6] and r[6] not in CARREAUX:
+                                e = r[6]
+                                break
+                    s._paroi(x, y, z, e)
+                elif k == "v":
+                    v.boite(x, y, z, x, y + h - 1, z, "air")
+                else:
+                    v.pose(x, y, z, (q[5] if q and q[5] else p.plancher))
+                    v.boite(x, y + 1, z, x, y + h - 1, z, "air")
+        for (i, j), angle in s.ext.items():
+            x, z = s.x0 + i, s.z0 + j
+            for q in range(y, y + h):
+                e = s.mur
+                if q <= (p.hsoub if s.base is None else s.base):
+                    e = p.soub
+                elif angle and p.chainage and p.enc:
+                    e = p.enc
+                elif s.bande and q == y:
+                    e = s.bande
+                v.pose(x, q, z, e)
+
+    def _paroi(s, x, y, z, e):
+        """Paroi intérieure d'une case, du plancher au plafond ; e : matière, ou (bas, haut) pour un soubassement en lambris."""
+        e = e or s.p.cloison
+        bas, haut = e if isinstance(e, tuple) else (e, e)
+        s.v.boite(x, y + 1, z, x, y + s.h - 1, z, haut)
+        s.v.pose(x, y, z, haut)
+        if bas != haut:
+            s.v.pose(x, y + 1, z, bas)
+
+    def _ouvertures(s):
+        v, y, p = s.v, s.y, s.p
+        fait = set()
+        for j in range(s.P):
+            for i in range(s.L):
+                k = s.c(i, j)
+                x, z = s.x0 + i, s.z0 + j
+                if k in "wWhB" and k != " " and (i, j) not in fait:
+                    f = s.dehors(i, j)
+                    dx, dz = (1, 0) if f in ("north", "south") else (0, 1)
+                    n = 1
+                    while s.c(i + dx * n, j + dz * n) == k:
+                        n += 1
+                    fait |= {(i + dx * q, j + dz * q) for q in range(n)}
+                    bas, ht = {"w": (y + 2, s.hf), "B": (y + 2, s.hf), "W": (y + 1, s.hf + 1), "h": (y + 1 + s.hf, 1)}[k]
+                    s.fenetre(x, bas, z, f, n, ht, volet=s.volets and k == "w" and n <= 2, bouche=k == "B", appui=k != "W")
+                elif k == "D":
+                    vert = s.c(i, j - 1) in "|:#DOw" and s.c(i, j + 1) in "|:#DOw"
+                    f = s.portes.get((i, j)) or ("east" if vert else "south")
+                    nom, ch = s.porte_int, "left"
+                    if isinstance(f, tuple):
+                        f, nom, *r = f
+                        ch = r[0] if r else ch
+                    v.porte(x, y + 1, z, nom, f, ch, ouverte=(i * 7 + j * 3 + y) % 3 == 0)
+                elif k == "E":
+                    f = s.dehors(i, j)
+                    q = s.portes.get((i, j))
+                    nom = q[0] if isinstance(q, tuple) else p.porte
+                    ch = q[1] if isinstance(q, tuple) and len(q) > 1 else "left"
+                    if s.c(i + VEC[GAUCHE[f]][0], j + VEC[GAUCHE[f]][1]) == "E":
+                        ch = "right"
+                    v.porte(x, y + 1, z, nom, f, ch)
+                    dx, dz = VEC[f]
+                    d = 1
+                    if s.double:
+                        v.vide(x + dx, y + 1, z + dz, x + dx, y + 2, z + dz)
+                        if p.enc:
+                            v.pose(x + dx, y + 3, z + dz, p.enc)
+                        d = 2
+                    if y <= 1:
+                        v.entree(x + dx * d, z + dz * d, f, 1, f == "south" and not any(k["principale"] for k in v.notes.get("entrees", [])))
+                elif k == "O":
+                    v.vide(x, y + 1, z, x, y + 2, z)
+                elif k == "o":
+                    v.vide(x, y + 1, z, x, y + s.h - 1, z)
+                elif k == "G":
+                    f = s.dehors(i, j)
+                    dx, dz = VEC[f]
+                    for q in range(2 if s.double else 1):
+                        v.vide(x + dx * q, y + 1, z + dz * q, x + dx * q, y + 3, z + dz * q)
+                        v.pose(x + dx * q, y, z + dz * q, "smooth_stone")
+                elif k == "r":
+                    v.pose(x, y + 1, z, p.bois + "_fence")
+
+    def fenetre(s, x, y, z, f, l, h, volet=False, bouche=False, appui=True):
+        """(x, z) : première case de la peau intérieure ; vitre en retrait d'un bloc quand le mur est double."""
+        v, p = s.v, s.p
+        dx, dz = (1, 0) if f in ("north", "south") else (0, 1)
+        ox, oz = VEC[f]
+        large = s.double and l >= 3 and not bouche
+        for i in range(l):
+            X, Z = x + dx * i, z + dz * i
+            for j in range(h):
+                v.pose(X, y + j, Z, "air" if large else p.vitre)
+            if s.double:
+                A, C = X + ox, Z + oz
+                for j in range(h):
+                    v.pose(A, y + j, C, p.vitre if large else "air")
+                    if bouche and j < 2:
+                        v.pose(A, y + j, C, "d:barricade[facing=%s]" % f)
+                if p.enc:
+                    v.pose(A, y + h, C, p.enc)
+                    if appui:
+                        v.pose(A, y - 1, C, p.enc)
+            elif p.enc:
+                v.pose(X, y + h, Z, p.enc)
+        if volet and p.volet:
+            q = 2 if s.double else 1
+            for X, Z in ((x - dx, z - dz), (x + dx * l, z + dz * l)):
+                A, C = X + ox * q, Z + oz * q
+                if v.dedans(A, y, C) and all(v.libre(A, y + j, C) for j in range(h)) and v.lire(A - ox, y, C - oz) > 1:
+                    for j in range(h):
+                        v.pose(A, y + j, C, "%s[facing=%s,half=bottom,open=true]" % (p.volet, f))
+
+    def volees(s, sous=None):
+        """Escaliers repérés par < > ^ V : à appeler quand l'étage du dessus est posé."""
+        F = {"<": "west", ">": "east", "^": "north", "V": "south"}
+        fait = set()
+        for j in range(s.P):
+            for i in range(s.L):
+                k = s.c(i, j)
+                if k not in F or (i, j) in fait:
+                    continue
+                f = F[k]
+                dx, dz = VEC[f]
+                rx, rz = VEC[DROITE[f]]
+                a, b = i, j
+                while s.c(a - dx, b - dz) == k:
+                    a, b = a - dx, b - dz
+                while s.c(a - rx, b - rz) == k:
+                    a, b = a - rx, b - rz
+                n = l = 1
+                while s.c(a + dx * n, b + dz * n) == k:
+                    n += 1
+                while s.c(a + rx * l, b + rz * l) == k:
+                    l += 1
+                fait |= {(a + dx * q + rx * r, b + dz * q + rz * r) for q in range(n) for r in range(l)}
+                s.v.volee(s.x0 + a, s.y + 1, s.z0 + b, f, n, s.marches, l, sous=sous, degager=3)
+
+    def meubler(s):
+        """Meubles du plan : m = {signe: (nom, face)} ; « l:… » conteneur de loot, « b:… » bloc tel quel, sinon décor ; face None : dos au mur."""
+        fait = set()
+        for j in range(s.P):
+            for i in range(s.L):
+                k = s.c(i, j)
+                if k in STRUCT or (i, j) in fait:
+                    continue
+                if k not in s.m:
+                    s.v.avis.append("plan : signe %r inconnu en %d,%d" % (k, i, j))
+                    continue
+                grp, q = [(i, j)], [(i, j)]
+                fait.add((i, j))
+                while q:
+                    a, b = q.pop()
+                    for dx, dz in VEC.values():
+                        n = (a + dx, b + dz)
+                        if n not in fait and s.c(*n) == k:
+                            fait.add(n)
+                            grp.append(n)
+                            q.append(n)
+                for e in s.m[k] if isinstance(s.m[k], list) else [s.m[k]]:
+                    s._un(e, grp)
+        return s
+
+    def _un(s, e, grp):
+        v = s.v
+        if e is None:
+            return
+        nom, face, *r = e if isinstance(e, tuple) else (e, None)
+        dy = r[0] if r else 0
+        mur = "#|:wWhBDO"
+        if face is None:
+            for f in ("south", "north", "east", "west"):
+                dx, dz = VEC[f]
+                if all(s.c(a - dx, b - dz) in mur or (a - dx, b - dz) in grp for a, b in grp) and s.c(grp[0][0] + dx, grp[0][1] + dz) not in mur:
+                    face = f
+                    break
+            else:
+                face = "south"
+        if nom.startswith("b:"):
+            for a, b in grp:
+                v.pose(s.x0 + a, s.y + 1 + dy, s.z0 + b, nom[2:].replace("{f}", face))
+            return
+        dx, dz = VEC[face]
+        gx, gz = VEC[DROITE[face]]                                       # gauche de celui qui regarde
+        a, b = max(grp, key=lambda t: (t[0] * dx + t[1] * dz) * 100 + (t[0] * gx + t[1] * gz))
+        if nom.startswith("l:"):
+            v.conteneur(s.x0 + a, s.y + 1 + dy, s.z0 + b, nom[2:], face)
+        else:
+            v.meuble(s.x0 + a, s.y + 1 + dy, s.z0 + b, nom, face)
+
+
+def fondations(v, y=-1, bas=None):
+    """Prolonge vers le bas tout ce qui est plein au niveau y+1 (murs, dalle) jusqu'au fond du volume."""
+    bas = -v.cave if bas is None else bas
+    for z in range(v.p):
+        for x in range(v.l):
+            i = v.lire(x, y + 1, z)
+            if i > 1 and B.DEFS[B.base(i)]["plein"] and B.base(i) not in ("minecraft:grass_block", "minecraft:dirt", "minecraft:gravel", "minecraft:coarse_dirt", "minecraft:farmland"):
+                for q in range(bas, y + 1):
+                    if v.lire(x, q, z) == 0:
+                        v.pose(x, q, z, "stone_bricks")
+
+
+# ------------------------------------------------------------------------------------------------ toits
+def _col(v, x, z, y, e, bas=None):
+    """Toit d'une colonne : rien au-dessus ; de l'air dessous (à partir de bas) là où il n'y avait rien. Deux toits qui se croisent : le plus haut gagne."""
+    if not v.dedans(x, y, z):
+        return False
+    t = v.__dict__.setdefault("toits", {})
+    if t.get((x, z), -99) >= y:
+        return False
+    if (x, z) in t and v.dedans(x, t[x, z], z):
+        v.pose(x, t[x, z], z, "air")                                     # l'ancien toit, plus bas, disparaît
+    t[x, z] = y
+    v.a[y + v.cave + 1:, z, x] = 0
+    v.pose(x, y, z, e)
+    if bas is not None and bas is not False:
+        s = v.a[bas + v.cave:y + v.cave, z, x]
+        s[s == 0] = 1
+    return True
+
+
+def toit2(v, x0, z0, x1, z1, y, m, axe="x", deb=1, debp=1, rive=None, pignon=None, bas=None):
+    """Deux pans, pente 1. x0..z1 : façades ; y : première rangée posée sur le mur ; bas : plancher du comble + 1. Renvoie la hauteur du faîte."""
+    u0, u1, w0, w1 = (x0, x1, z0, z1) if axe == "x" else (z0, z1, x0, x1)
+    a, b = ("south", "north") if axe == "x" else ("east", "west")
+    n, top = w1 - w0 + 1 + 2 * deb, y
+    for u in range(u0 - debp, u1 + debp + 1):
+        r = rive if rive and u in (u0 - debp, u1 + debp) else m
+        for k in range((n + 1) // 2):
+            yy = y - deb + k
+            top = max(top, yy)
+            for w, f in ((w0 - deb + k, a), (w1 + deb - k, b)):
+                X, Z = (u, w) if axe == "x" else (w, u)
+                ded = u0 <= u <= u1 and w0 <= w <= w1
+                e = sl(r.d) if w0 - deb + k == w1 + deb - k else st(r.e, f)
+                ok = _col(v, X, Z, yy, e, (bas if bas is not None else y) if ded else None)
+                if ok and ded and u in (u0, u1) and pignon:
+                    for q in range(y, yy):
+                        if v.libre(X, q, Z):
+                            v.pose(X, q, Z, pignon)
+    return top
+
+
+def toit4(v, x0, z0, x1, z1, y, m, deb=1, coupe=99, plat=None, bas=None):
+    """Quatre pans, pente 1 ; coupe : nombre de rangées avant un dessus plat."""
+    X0, X1, Z0, Z1, top = x0 - deb, x1 + deb, z0 - deb, z1 + deb, y
+    for x in range(X0, X1 + 1):
+        for z in range(Z0, Z1 + 1):
+            d = {"east": x - X0, "west": X1 - x, "south": z - Z0, "north": Z1 - z}
+            k = min(d.values())
+            f = [q for q in ("south", "north", "east", "west") if d[q] == k]
+            b = (bas if bas is not None else y) if x0 <= x <= x1 and z0 <= z <= z1 else None
+            if k >= coupe:
+                _col(v, x, z, y - deb + coupe - 1, plat or m.p, b)
+                continue
+            top = max(top, y - deb + k)
+            _col(v, x, z, y - deb + k, sl(m.d) if any(d[OPP[q]] == k for q in f) else st(m.e, f[0]), b)
+    return top
+
+
+def toit_doux(v, x0, z0, x1, z1, y, m, axe="x", deb=1, debp=1, rive=None, pignon=None, bas=None, pas=1):
+    """Deux pans, pente douce (un demi-bloc par « pas » blocs), en dalles."""
+    u0, u1, w0, w1 = (x0, x1, z0, z1) if axe == "x" else (z0, z1, x0, x1)
+    top = y
+    for u in range(u0 - debp, u1 + debp + 1):
+        r = rive if rive and u in (u0 - debp, u1 + debp) else m
+        for w in range(w0 - deb, w1 + deb + 1):
+            h = min(w - w0, w1 - w)
+            h = (h + deb) // pas - (deb if pas == 1 else 0)
+            yy, t = y + (h >> 1), "top" if h & 1 else "bottom"
+            X, Z = (u, w) if axe == "x" else (w, u)
+            ded = u0 <= u <= u1 and w0 <= w <= w1
+            top = max(top, yy)
+            if ded and u in (u0, u1) and pignon:
+                for q in range(y, yy):
+                    if v.libre(X, q, Z):
+                        v.pose(X, q, Z, pignon)
+                if t == "top":
+                    t = "double"
+            _col(v, X, Z, yy, sl(r.d, t) if t != "double" else r.p, (bas if bas is not None else y) if ded else None)
+    return top
+
+
+def toit4_doux(v, x0, z0, x1, z1, y, m, deb=1, bas=None, pas=1):
+    """Quatre pans, pente douce, en dalles ; pas : blocs d'avancée par demi-bloc de montée."""
+    top = y
+    for x in range(x0 - deb, x1 + deb + 1):
+        for z in range(z0 - deb, z1 + deb + 1):
+            h = min(x - x0, x1 - x, z - z0, z1 - z)
+            ded, h = h >= 0, (h + deb) // pas - (deb if pas == 1 else 0)
+            yy = y + (h >> 1)
+            top = max(top, yy)
+            _col(v, x, z, yy, sl(m.d, "top" if h & 1 else "bottom"), (bas if bas is not None else y) if ded else None)
+    return top
+
+
+def mansarde(v, x0, z0, x1, z1, y, m, raide=4, bas=None):
+    """Toit à la Mansart : bas presque droit (raide blocs de haut) à l'aplomb des façades, dessus en quatre pans doux."""
+    top = y
+    for x in range(x0 - 1, x1 + 2):
+        for z in range(z0 - 1, z1 + 2):
+            d = {"east": x - x0, "west": x1 - x, "south": z - z0, "north": z1 - z}
+            k = min(d.values())
+            f = [q for q in ("south", "north", "east", "west") if d[q] == k][0]
+            if k == -1:
+                _col(v, x, z, y - 1, st(m.e, f))
+            elif k == 0:
+                for q in range(y, y + raide - 1):
+                    v.pose(x, q, z, m.p)
+                _col(v, x, z, y + raide - 1, st(m.e, f))
+            else:
+                h = k - 1
+                yy = y + raide + (h >> 1)
+                top = max(top, yy)
+                _col(v, x, z, yy, sl(m.d, "top" if h & 1 else "bottom"), bas if bas is not None else y)
+    return top
+
+
+def appentis(v, x0, z0, x1, z1, y, m, vers="south", raide=False, bas=None):
+    """Toit à une pente ; vers : côté du bord bas ; y : hauteur du bord bas."""
+    for x in range(x0, x1 + 1):
+        for z in range(z0, z1 + 1):
+            k = {"south": z1 - z, "north": z - z0, "east": x1 - x, "west": x - x0}[vers]
+            _col(v, x, z, y + k if raide else y + (k >> 1), st(m.e, OPP[vers]) if raide else sl(m.d, "top" if k & 1 else "bottom"), bas)
+
+
+def lucarne(v, x, z, y, f, p, l=3, h=3, prof=4, mur=None, m=None, vitre=None):
+    """Lucarne à fronton. (x, z) : milieu de sa façade ; y : bas de sa façade ; l impair (largeur hors tout) ; prof : profondeur jusqu'au toit."""
+    m, mur, r = m or p.toit, mur or p.mur, l // 2
+    ox, oz = VEC[f]
+    dx, dz = VEC[DROITE[f]]
+    tuile = [etat(q).split("[")[0] for q in (m.e, m.d, m.p)]
+    toit_h = {}
+    for d in range(-1, prof + r + 2):
+        for i in range(-r - 1, r + 2):
+            X, Z = x + dx * i - ox * d, z + dz * i - oz * d
+            if v.dedans(X, y, Z):
+                c = [q for q in range(y - 2, v.h) if B.base(v.lire(X, q, Z)) in tuile]
+                toit_h[d, i] = max(c) if c else -99
+    for d in range(prof + 1):
+        for i in range(-r, r + 1):
+            X, Z = x + dx * i - ox * d, z + dz * i - oz * d
+            if not v.dedans(X, y, Z):
+                continue
+            for q in range(h):
+                if toit_h.get((d, i), -99) > y + q and d > 0:
+                    continue                                             # encore sous le grand toit
+                if d == 0 or abs(i) == r:
+                    v.pose(X, y + q, Z, mur)
+                else:
+                    v.pose(X, y + q, Z, "air")
+            if d > 0 and abs(i) < r:                                     # on ouvre le grand toit dessous
+                for q in range(y, y + h):
+                    if B.base(v.lire(X, q, Z)) == tuile[0]:
+                        v.pose(X, q, Z, "air")
+    for i in range(-r + 1, r):
+        for q in range(1, h):
+            v.pose(x + dx * i, y + q, z + dz * i, vitre or p.vitre)
+    for d in range(-1, prof + r + 2):
+        for i in range(-r - 1, r + 2):
+            X, Z = x + dx * i - ox * d, z + dz * i - oz * d
+            yy = y + h + r - abs(i)
+            if not v.dedans(X, yy, Z) or toit_h.get((d, i), -99) >= yy:
+                continue
+            v.pose(X, yy, Z, sl(m.d) if i == 0 else st(m.e, DROITE[f] if i < 0 else GAUCHE[f]))
+            if abs(i) <= r and d >= 0:
+                for q in range(y + h, yy):
+                    if d == 0:
+                        v.pose(X, q, Z, mur)
+                    elif toit_h.get((d, i), -99) <= q:
+                        v.pose(X, q, Z, "air")
+
+
+def cheminee(v, x, z, y0, y1, m="stone_bricks", chap="stone_brick_slab", l=1, p=1):
+    v.boite(x, y0, z, x + l - 1, y1, z + p - 1, m)
+    v.boite(x, y1 + 1, z, x + l - 1, y1 + 1, z + p - 1, sl(chap))
+
+
+def foyer(v, x, z, y, face, m="stone_bricks", l=3):
+    """Cheminée de salon contre un mur : (x, z) milieu, face : côté pièce."""
+    dx, dz = VEC[DROITE[face]]
+    for i in range(-(l // 2), l // 2 + 1):
+        X, Z = x + dx * i, z + dz * i
+        if i:
+            v.boite(X, y, Z, X, y + 1, Z, m)
+        else:
+            v.pose(X, y, Z, "campfire[lit=false,facing=%s]" % face)
+            v.pose(X, y + 1, Z, "air")
+        v.pose(X, y + 2, Z, m)
+
+
+# ------------------------------------------------------------------------------------------------ dehors
+TERRES = ("", "minecraft:air", "minecraft:grass_block", "minecraft:dirt", "minecraft:coarse_dirt")
+
+
+def sol(v, x0, z0, x1, z1, e, y=0, seulement=True):
+    """Sol extérieur posé là où il n'y a rien, avec un peu de terre dessous."""
+    for x in range(min(x0, x1), max(x0, x1) + 1):
+        for z in range(min(z0, z1), max(z0, z1) + 1):
+            if v.dedans(x, y, z) and (not seulement or v.lire(x, y, z) == 0):
+                v.pose(x, y, z, e)
+                if v.lire(x, y - 1, z) == 0:
+                    v.pose(x, y - 1, z, "dirt")
+
+
+def allee(v, pts, e, usee=None, large=2, part=.25):
+    """Allée qui passe par des points (x, z) ; usee : seconde matière très proche."""
+    for (a, b), (c, d) in zip(pts, pts[1:]):
+        n = max(abs(c - a), abs(d - b), 1)
+        for k in range(n + 1):
+            x, z = round(a + (c - a) * k / n), round(b + (d - b) * k / n)
+            for i in range(large):
+                X, Z = (x + i, z) if abs(d - b) >= abs(c - a) else (x, z + i)
+                if v.dedans(X, 0, Z) and B.base(v.lire(X, 0, Z)) in TERRES:
+                    v.pose(X, 0, Z, usee if usee and v.alea.random() < part else e)
+                    if v.lire(X, 1, Z) > 1:
+                        v.pose(X, 1, Z, "air")
+
+
+def cloture(v, pts, bloc, y=1, trous=()):
+    """Clôture le long de segments droits (x, z)."""
+    for (a, b), (c, d) in zip(pts, pts[1:]):
+        n = max(abs(c - a), abs(d - b), 1)
+        for k in range(n + 1):
+            x, z = round(a + (c - a) * k / n), round(b + (d - b) * k / n)
+            if (x, z) not in trous and v.dedans(x, y, z) and v.libre(x, y, z):
+                v.pose(x, y, z, bloc)
+
+
+def herbes(v, x0, z0, x1, z1, part=.10, fleurs=(), y=1):
+    """Quelques herbes sur la pelouse posée."""
+    for x in range(x0, x1 + 1):
+        for z in range(z0, z1 + 1):
+            if v.dedans(x, y, z) and v.lire(x, y, z) == 0 and B.base(v.lire(x, y - 1, z)) == "minecraft:grass_block" and v.alea.random() < part:
+                v.pose(x, y, z, fleurs[int(v.alea.integers(len(fleurs)))] if len(fleurs) and v.alea.random() < .3 else "grass")
+
+
+# ------------------------------------------------------------------------------------------------ meubles usuels : un signe = toujours le même meuble
+MEUBLES = {
+    # cuisine
+    "k": "cuisine_meuble_bas", "e": "cuisine_evier", "q": "l:t1_cuisiniere", "Q": "cuisine_plaques", "f": "l:t2_frigo", "F": "refrigerateur", "t": "table_cuisine", "c": "chaise_bois",
+    "y": "l:t2_buffet", "Y": "l:t2_vaisselier", "x": "l:t2_etagere_conserves", "u": "l:t1_poubelle_cuisine", "K": "l:t1_element_cuisine",
+    # séjour
+    "S": "canape_use", "A": "fauteuil_use", "b": "bibliotheque", "j": "l:t1_bibliotheque", "T": "meuble_tele", "J": "l:t1_meuble_tv", "m": "table_basse", "p": "plante_pot", "P": "plante_morte",
+    # chambre
+    "L": "lit_double", "l": "lit_simple", "n": "table_chevet", "N": "l:t1_table_chevet", "a": "armoire_chambre", "H": "l:t2_armoire", "d": "l:t2_commode", "i": "bureau_chambre",
+    "g": "l:t1_coffre_jouets", "s": "chaise_bureau",
+    # salle de bain
+    "X": "baignoire", "U": "douche", "Z": "toilettes", "z": "lavabo_colonne", "M": "l:t1_lave_linge", "R": "l:t1_panier_linge", "I": "l:t2_trousse_secours", "$": "l:t1_meuble_vasque",
+    # entrée, cave, garage
+    "C": "l:t1_range_chaussures", "1": "l:t2_malle", "2": "l:t2_valises_anciennes", "3": "l:t1_cartons_demenagement", "4": "l:t1_etagere_garage", "5": "l:t2_etabli", "6": "l:t2_caisse_outils",
+    "7": "l:t2_casier_vin", "8": "l:t2_cartons", "9": "l:t2_outils_jardin",
+}
+
+
+def meubles(**k):
+    """Dictionnaire des meubles usuels avec quelques changements : meubles(S=("canape_use", "east"), _1=None)."""
+    m = dict(MEUBLES)
+    m.update({a.lstrip("_"): b for a, b in k.items()})
+    return m
+
+
+def chaises(v, x0, y, z0, x1, z1):
+    """Tourne chaque chaise vers la table la plus proche."""
+    for x in range(x0, x1 + 1):
+        for z in range(z0, z1 + 1):
+            n = v.nom_de(x, y, z)
+            if any(k in n for k in ("chaise_bois[", "chaise_paillee[", "chaise_bistrot[", "chaise_bureau[")):
+                for f, (dx, dz) in VEC.items():
+                    if any(k in v.nom_de(x + dx, y, z + dz) for k in ("table_cuisine", "table_rustique", "table_bistrot", "bureau_")):
+                        v.pose(x, y, z, avec(n, facing=f))
+                        break
+
+
+def lampes(v, pts, quoi="d:lampe_suspendue"):
+    for x, y, z in pts:
+        if v.lire(x, y, z) == 1 and v.lire(x, y + 1, z) > 1:
+            v.pose(x, y, z, quoi)
+
+
+ABIMES = {"chaise_bois": "chaise_bois_renversee", "table_chevet": None, "plante_pot": "plante_renversee", "cuisine_meuble_bas": "cuisine_meuble_casse", "refrigerateur": "refrigerateur_ouvert",
+          "chaise_bureau": "chaise_bureau_renversee", "lit_double": "lit_defait"}
+
+
+def vieillir(v, dose=1.0, vitres=2, chutes=.22, papiers=.012, toiles=4):
+    """Départ précipité : quelques vitres cassées ou condamnées, des chaises et des tiroirs au sol, papiers, toiles d'araignée. Tout suit v.alea."""
+    r = v.alea
+    A = v.a
+    idx = {}
+    for i in set(int(k) for k in __import__("numpy").unique(A)):
+        idx[i] = NOMS[i]
+    for i, n in idx.items():
+        b = n.split("[")[0].split(":")[-1]
+        if b in ABIMES and ABIMES[b]:
+            for y, z, x in __import__("numpy").argwhere(A == i):
+                if r.random() < chutes * dose:
+                    pr = B.decouper(n)[1]
+                    neuf = "heraliz_decors:" + ABIMES[b]
+                    if B.DEFS.get(neuf) and set(pr) == set(B.DEFS[neuf]["p"]):
+                        if "case" in pr:
+                            continue
+                        v.a[y, z, x] = B.ID(B.ecrire(neuf, pr))
+    # lits défaits : tout le lit d'un coup
+    vit = [i for i, n in idx.items() if n.startswith("minecraft:glass_pane")]
+    np = __import__("numpy")
+    w = np.argwhere(np.isin(A, vit))
+    for k in range(min(len(w), int(r.integers(0, vitres + 1)))):
+        y, z, x = w[int(r.integers(len(w)))]
+        v.a[y, z, x] = 1
+    sol = np.argwhere(A[1:-2] == 1)
+    ids = {k: B.ID(k) for k in ("d:papiers_au_sol[facing=south]", "d:jonchee[taille=petit]", "cobweb")}
+    r.shuffle(sol)
+    n_p, n_t = int(len(sol) * papiers * .35 * dose), int(toiles * dose)
+    for y, z, x in sol:
+        y += 1
+        if n_p <= 0 and n_t <= 0:
+            break
+        d, h = A[y - 1, z, x], A[y + 1, z, x]
+        if d < 2 or not B.DEFS[B.base(int(d))]["plein"] or not (A[y + 1:, z, x] > 1).any():
+            if n_t > 0 and h > 1 and B.DEFS[B.base(int(h))]["plein"]:
+                w = sum(A[y, z + dz, x + dx] > 1 and B.DEFS[B.base(int(A[y, z + dz, x + dx]))]["plein"] for dx, dz in VEC.values() if 0 <= z + dz < v.p and 0 <= x + dx < v.l)
+                if w >= 2:
+                    A[y, z, x] = ids["cobweb"]
+                    n_t -= 1
+            continue
+        if n_p > 0 and h == 1:
+            A[y, z, x] = ids["d:papiers_au_sol[facing=south]"] if r.random() < .5 else ids["d:jonchee[taille=petit]"]
+            n_p -= 1
+
+
+def choix(alea, o, cle, liste):
+    """Option forcée (o) ou tirage au sort."""
+    if cle in o:
+        return liste[o[cle] % len(liste)]
+    return liste[int(alea.integers(len(liste)))]
+
+
+def colombages(v, x0, z0, x1, z1, y0, y1, bois="stripped_dark_oak_log", torchis="white_concrete", pas=3, faces=("south", "north", "east", "west")):
+    """Pans de bois sur la peau extérieure : poteaux, sablières, écharpes. Ne touche que les blocs pleins déjà posés (les fenêtres restent)."""
+    def met(x, y, z, e):
+        i = v.lire(x, y, z)
+        if i > 1 and B.DEFS[B.base(i)]["plein"]:
+            v.pose(x, y, z, e)
+    for f in faces:
+        ns = f in ("south", "north")
+        a0, a1, w = (x0, x1, z1 if f == "south" else z0) if ns else (z0, z1, x1 if f == "east" else x0)
+        n = a1 - a0
+        for a in range(a0, a1 + 1):
+            k = a - a0
+            poteau = k == 0 or k == n or (k % pas == 0 and n - k > 1)
+            for y in range(y0, y1 + 1):
+                x, z = (a, w) if ns else (w, a)
+                if y in (y0, y1):
+                    e = bois + "[axis=%s]" % ("x" if ns else "z")
+                elif poteau:
+                    e = bois + "[axis=y]"
+                else:
+                    e = torchis
+                met(x, y, z, e)
+
+
+PAPIERS = ["d:papier_peint_fleurs", "d:papier_peint_rayures", "d:papier_peint_vert"]
+
+
+def papiers(alea, n=3, enfant=None):
+    """n papiers peints différents pour les chambres et le séjour ; enfant : rang de la chambre d'enfant."""
+    l = [PAPIERS[int(i)] for i in alea.permutation(len(PAPIERS))]
+    l = (l * 3)[:n]
+    if enfant is not None:
+        l[enfant] = "d:papier_peint_enfant"
+    return l
+
+
+def descente(v, x, z, y, face="north", n=4, m="cobblestone_stairs", sous="cobblestone"):
+    """Escalier de cave SOUS une volée droite de n marches qui part en (x, z) vers `face` : on y entre par le dessous de la dernière marche."""
+    dx, dz = VEC[face]
+    v.volee(x - dx, y - n, z - dz, face, n, m, 1, sous=sous)
+
+
+def lucarne_mansarde(v, x, z, y, f, p, l=1, m=None, cadre=None):
+    """Fenêtre dans le brisis d'un toit à la Mansart : (x, z) case de façade (à l'ouest ou au nord) ; cadre au nu du toit, petit auvent."""
+    m, cadre = m or p.toit, cadre or p.enc or p.mur
+    ox, oz = VEC[f]
+    dx, dz = (1, 0) if f in ("north", "south") else (0, 1)
+    for i in range(-1, l + 1):
+        X, Z = x + dx * i, z + dz * i
+        for q in range(3):
+            bord = i in (-1, l) or q == 2
+            v.pose(X, y + q, Z, cadre if bord else p.vitre)
+            if not bord:
+                v.pose(X - ox, y + q, Z - oz, "air")
+        v.pose(X + ox, y + 2, Z + oz, sl(m.d))
+
+
+def galerie(v, x0, z0, x1, z1, p, haut=3, pas=4, bois=None, plancher="spruce_planks", marches=None, rampe="d:balustrade_bois", y=0):
+    """Galerie couverte au sud d'une façade : plancher, poteaux, rampe ; marches : (x0, x1) laissées ouvertes. Le toit se pose à part."""
+    b = bois or p.bois
+    v.boite(x0, y, z0, x1, y, z1, plancher)
+    xs = list(range(x0, x1, pas)) + [x1]
+    for x in xs:
+        v.boite(x, y + 1, z1, x, y + haut, z1, b + "_fence")
+    if rampe:
+        for x in range(x0, x1 + 1):
+            if x not in xs and not (marches and marches[0] <= x <= marches[1]):
+                v.pose(x, y + 1, z1, rampe)
+        for x in (x0, x1):
+            for z in range(z0, z1):
+                v.pose(x, y + 1, z, rampe)

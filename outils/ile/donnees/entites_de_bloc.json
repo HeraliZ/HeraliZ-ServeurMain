@@ -1,0 +1,144 @@
+{
+"minecraft:green_bed": {
+"id": "minecraft:bed",
+"exemple": {}
+},
+"minecraft:light_gray_bed": {
+"id": "minecraft:bed",
+"exemple": {}
+},
+"minecraft:gray_bed": {
+"id": "minecraft:bed",
+"exemple": {}
+},
+"minecraft:red_bed": {
+"id": "minecraft:bed",
+"exemple": {}
+},
+"minecraft:blue_bed": {
+"id": "minecraft:bed",
+"exemple": {}
+},
+"minecraft:white_bed": {
+"id": "minecraft:bed",
+"exemple": {}
+},
+"minecraft:brown_bed": {
+"id": "minecraft:bed",
+"exemple": {}
+},
+"minecraft:yellow_bed": {
+"id": "minecraft:bed",
+"exemple": {}
+},
+"heralizcasino:ampoule_fil": {
+"id": "heralizcasino:decor",
+"exemple": {
+"Mode": 0
+}
+},
+"heralizcasino:applique_laiton": {
+"id": "heralizcasino:decor",
+"exemple": {
+"Mode": 0
+}
+},
+"heralizcasino:lustre": {
+"id": "heralizcasino:decor",
+"exemple": {
+"Mode": 0
+}
+},
+"heralizcasino:neon_plafond": {
+"id": "heralizcasino:decor",
+"exemple": {
+"Mode": 0
+}
+},
+"heralizcasino:matelas": {
+"id": "heralizcasino:decor",
+"exemple": {
+"Mode": 0
+}
+},
+"heralizcasino:rechaud": {
+"id": "heralizcasino:decor",
+"exemple": {
+"Mode": 0
+}
+},
+"heralizcasino:chaise_jardin": {
+"id": "heralizcasino:decor",
+"exemple": {
+"Mode": 0
+}
+},
+"heralizcasino:baril_feu": {
+"id": "heralizcasino:decor",
+"exemple": {
+"Mode": 0
+}
+},
+"heralizcasino:lampe_grillagee": {
+"id": "heralizcasino:decor",
+"exemple": {
+"Mode": 0
+}
+},
+"heralizcasino:affiche": {
+"id": "heralizcasino:decor",
+"exemple": {
+"Mode": 0
+}
+},
+"heralizcasino:sacs_poubelle": {
+"id": "heralizcasino:decor",
+"exemple": {
+"Mode": 0
+}
+},
+"heralisz_utils:tableau_gare": {
+"id": "heralisz_utils:tableau_gare",
+"exemple": {}
+},
+"heralisz_utils:manche_a_air": {
+"id": "heralisz_utils:anime",
+"exemple": {}
+},
+"heralisz_utils:radar_antenne": {
+"id": "heralisz_utils:anime",
+"exemple": {}
+},
+"heralisz_utils:drapeau_heraliz": {
+"id": "heralisz_utils:anime",
+"exemple": {}
+},
+"heralisz_utils:roue_aubes": {
+"id": "heralisz_utils:anime",
+"exemple": {}
+},
+"heralisz_utils:gyrophare": {
+"id": "heralisz_utils:anime",
+"exemple": {}
+},
+"minecraft:air": {
+"id": "heralisz_utils:anime",
+"exemple": {}
+},
+"heralisz_utils:eolienne_usee": {
+"id": "heralisz_utils:anime",
+"exemple": {}
+},
+"heralisz_utils:drapeau_armee": {
+"id": "heralisz_utils:anime",
+"exemple": {}
+},
+"heralisz_utils:phare_lanterne": {
+"id": "heralisz_utils:anime",
+"exemple": {}
+},
+"heralisz_utils:drapeau_quarantaine": {
+"id": "heralisz_utils:anime",
+"exemple": {}
+}
+}

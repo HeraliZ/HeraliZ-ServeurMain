@@ -16,7 +16,7 @@ Réglages d'un script, dans son champ « options » (tous facultatifs) : {"monde
 et le serveur (étape « reseau » du script, Relais) ; {"difficulte": "easy"} monstres permits (sinon le serveur démarre en paisible
 et refuse tout zombie, même posé par /summon) ; {"taille": "640x360"} fenêtre du jeu ; {"vue": 6} distance de vue ;
 {"reglages": {"heralisz_tactical-server.toml": {"places_vues": "false"}}} valeurs changées dans defaultconfigs/ ou config/ de
-CE serveur d'essai (comparer avant / après) ; {"comme": "ci_tirs.json"} étapes et réglages repris d'un autre script ;
+CE serveur d'essai (comparer avant / après) ; {"carte": "carte-ile"} nouvelle carte (Release choisie par jeu_essai.yml) ; {"comme": "ci_tirs.json"} étapes et réglages repris d'un autre script ;
 {"textures": ["A_feuillages"]} et {"textures_bases": "maquettes/.../assets"} textures proposées, mises dans la copie d'essai du
 mod (vues avant / après) ; {"modeles": "maquettes/.../assets"} (ou une liste) pareil pour plusieurs mods, un sous-dossier par mod ;
 {"configs": {"heraliz_loot-client.toml": "[rendu]\\n..."}} réglages du joueur, écrits dans config/ de son jeu ;
