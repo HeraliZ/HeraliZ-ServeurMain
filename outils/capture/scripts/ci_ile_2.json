@@ -130,20 +130,20 @@
    "capture": "18_oasis"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j -185.0 76.08 -1012.0 270 2"
+   "console": "execute in minecraft:overworld run tp @j 94.0 76.58 -1014.0 268 2"
   },
   {
    "attendre": 150
   },
   {
-   "console": "execute in minecraft:overworld positioned -185.0 0 -1012.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 270 2"
+   "console": "execute in minecraft:overworld positioned 94.0 0 -1014.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.58 ~ 268 2"
   },
   {
    "attendre": 20
   },
   {
    "regard": [
-    270,
+    268,
     2
    ]
   },
@@ -151,103 +151,7 @@
    "attendre": 14
   },
   {
-   "capture": "aerodrome_piste_ouest"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j 60.0 158.13 -760.0 180 30"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "console": "execute in minecraft:overworld positioned 60.0 0 -760.0 positioned over motion_blocking_no_leaves run tp @j ~ ~78.38 ~ 180 30"
-  },
-  {
-   "attendre": 20
-  },
-  {
-   "regard": [
-    180,
-    30
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "aerodrome_survol"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j 80.0 80.38 -950.0 310 6"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "console": "execute in minecraft:overworld positioned 80.0 0 -950.0 positioned over motion_blocking_no_leaves run tp @j ~ ~4.38 ~ 310 6"
-  },
-  {
-   "attendre": 20
-  },
-  {
-   "regard": [
-    310,
-    6
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "aerodrome_aire_hangars"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j 40.0 76.08 -846.0 180 0"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "console": "execute in minecraft:overworld positioned 40.0 0 -846.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 180 0"
-  },
-  {
-   "attendre": 20
-  },
-  {
-   "regard": [
-    180,
-    0
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "aerodrome_aerogare_rue"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j 125.0 99.38 -1000.0 60 14"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "console": "execute in minecraft:overworld positioned 125.0 0 -1000.0 positioned over motion_blocking_no_leaves run tp @j ~ ~23.38 ~ 60 14"
-  },
-  {
-   "attendre": 20
-  },
-  {
-   "regard": [
-    60,
-    14
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "aerodrome_tour_et_aerogare"
+   "capture": "aerodrome_piste_barree"
   },
   {
    "console": "execute in minecraft:overworld run tp @j 92.0 76.08 -1000.0 120 4"
@@ -274,37 +178,13 @@
    "capture": "aerodrome_chasseur"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j 148.0 76.08 -930.0 270 2"
+   "console": "execute in minecraft:overworld run tp @j 118.0 76.78 -978.0 180 4"
   },
   {
    "attendre": 150
   },
   {
-   "console": "execute in minecraft:overworld positioned 148.0 0 -930.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 270 2"
-  },
-  {
-   "attendre": 20
-  },
-  {
-   "regard": [
-    270,
-    2
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "aerodrome_transport"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j 196.0 76.08 -1002.0 180 16"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "console": "execute in minecraft:overworld positioned 196.0 0 -1002.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 180 16"
+   "console": "execute in minecraft:overworld positioned 118.0 0 -978.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.78 ~ 180 4"
   },
   {
    "attendre": 20
@@ -312,56 +192,26 @@
   {
    "regard": [
     180,
-    16
+    4
    ]
   },
   {
    "attendre": 14
   },
   {
-   "capture": "aerodrome_cratere"
+   "capture": "aerodrome_nid_de_sacs"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j -33.5 102.00 -891.5 20 6"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "regard": [
-    20,
-    6
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "aerodrome_vigie_dedans"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j 46.5 76.00 -881.7 130 2"
+   "console": "execute in minecraft:overworld run tp @j 37.0 76.08 -930.0 0 0"
   },
   {
    "attendre": 150
   },
   {
-   "regard": [
-    130,
-    2
-   ]
+   "console": "execute in minecraft:overworld positioned 37.0 0 -930.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 0 0"
   },
   {
-   "attendre": 14
-  },
-  {
-   "capture": "aerodrome_aerogare_hall"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j 138.5 76.00 -897.0 0 0"
-  },
-  {
-   "attendre": 150
+   "attendre": 20
   },
   {
    "regard": [
@@ -373,7 +223,175 @@
    "attendre": 14
   },
   {
-   "capture": "aerodrome_hangar_arche_dedans"
+   "capture": "aerodrome_evacuation"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 73.0 77.48 -921.0 295 6"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 73.0 0 -921.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.98 ~ 295 6"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    295,
+    6
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "aerodrome_fret"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 232.0 76.08 -925.0 235 2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 232.0 0 -925.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 235 2"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    235,
+    2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "aerodrome_char_et_ecrans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -98.0 76.08 -917.0 0 -2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -98.0 0 -917.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 0 -2"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    0,
+    -2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "aerodrome_pompiers"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 290.0 78.00 -932.0 285 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 290.0 0 -932.0 positioned over motion_blocking_no_leaves run tp @j ~ ~1.38 ~ 285 -4"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    285,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "aerodrome_carburant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -134.0 77.38 -893.0 140 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -134.0 0 -893.0 positioned over motion_blocking_no_leaves run tp @j ~ ~1.38 ~ 140 -4"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    140,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "aerodrome_radio"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 78.0 76.78 -849.0 105 4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 78.0 0 -849.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.78 ~ 105 4"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    105,
+    4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "aerodrome_parking"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 152.0 76.08 -823.0 350 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 152.0 0 -823.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 350 0"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    350,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "aerodrome_mess"
   },
   {
    "console": "diag etat"

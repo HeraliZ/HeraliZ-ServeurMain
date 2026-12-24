@@ -1,0 +1,328 @@
+{
+ "_lisez_moi": [
+  "Nouvelle carte (outils/ile, Release « carte-ile ») : une photo par endroit. Écrit par un programme de l'atelier du 24/12."
+ ],
+ "options": {
+  "vue": 8,
+  "largeur": 1600,
+  "carte": "carte-ile"
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 440.0 108.08 225.0 270 5"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    270,
+    5
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "vertigny_grue_couchee"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 424.0 71.20 298.0 170 -38"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 424.0 0 298.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 170 -38"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    170,
+    -38
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "vertigny_figuier_de_rue"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 486.0 71.08 346.0 125 -10"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 486.0 0 346.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 125 -10"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    125,
+    -10
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "vertigny_arbre_sur_la_riviere"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 424.0 122.08 268.0 225 8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    225,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "vertigny_du_toit_de_l_art_deco"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 520.0 67.08 301.0 175 -16"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    175,
+    -16
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "vertigny_ile_du_figuier"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 495.5 58.98 327.5 270 2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    270,
+    2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "vertigny_quai_du_metro"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 521.5 91.98 409.0 180 6"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    180,
+    6
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "vertigny_dans_la_tour_couchee"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 427.0 89.98 328.0 125 8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    125,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "vertigny_archives_de_la_banque"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 306.0 148.38 392.0 232 16"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    232,
+    16
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "vertigny_vue_d_ensemble"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -451.0 53.00 1556.5 270 4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    270,
+    4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "zz_egouts_egouts_galerie"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -408.2 53.00 1548.4 52 10"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    52,
+    10
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "zz_egouts_egouts_bassin"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -360.2 53.00 1564.4 52 10"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    52,
+    10
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "zz_egouts_egouts_pilier"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -280.2 53.00 1580.4 52 10"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    52,
+    10
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "zz_egouts_egouts_campement"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -312.5 53.00 1607.5 150 8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    150,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "zz_egouts_egouts_refuge"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -361.2 53.00 1615.4 52 10"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    52,
+    10
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "zz_egouts_egouts_pompes"
+  },
+  {
+   "console": "diag etat"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "fin": true
+  }
+ ]
+}

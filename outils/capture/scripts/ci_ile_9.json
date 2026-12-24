@@ -34,6 +34,168 @@
    "console": "weather clear 100000"
   },
   {
+   "console": "execute in minecraft:overworld run tp @j -206.0 78.00 591.0 340 2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    340,
+    2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_abri_collectif_kiosque"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -194.4 71.00 624.6 135 11"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    135,
+    11
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_abri_collectif_salle"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -187.4 71.00 626.6 150 10"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    150,
+    10
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_abri_collectif_reserve"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 22.5 76.58 245.5 110 8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    110,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_abri_jardin_dehors"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 10.6 71.00 250.6 127 10"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    127,
+    10
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_abri_jardin_dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1598.0 73.58 -14.0 275 4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    275,
+    4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_contrebandiers_grange"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1587.4 67.00 -21.6 37 10"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    37,
+    10
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_contrebandiers_cave"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1587.4 67.00 -3.4 142 10"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    142,
+    10
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_contrebandiers_reserve"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1051.0 96.00 86.0 0 -8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    0,
+    -8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_mine_portail"
+  },
+  {
    "console": "execute in minecraft:overworld run tp @j -1099.0 139.38 49.0 325 24"
   },
   {
@@ -140,174 +302,6 @@
   },
   {
    "capture": "bunkers_mine_lampisterie"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j -1042.3 85.00 154.5 127 11"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "regard": [
-    127,
-    11
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "bunkers_mine_fond_recette"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j -1007.6 85.00 157.6 210 11"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "regard": [
-    210,
-    11
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "bunkers_mine_pause"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j -1036.0 84.00 146.5 275 4"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "regard": [
-    275,
-    4
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "bunkers_mine_galerie"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j -1083.5 94.58 177.5 180 30"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "regard": [
-    180,
-    30
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "bunkers_mine_fontis"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j -1052.5 74.00 110.5 120 6"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "regard": [
-    120,
-    6
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "bunkers_mine_piliers"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j -1069.5 74.00 149.5 142 11"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "regard": [
-    142,
-    11
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "bunkers_mine_pompes"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j -1014.4 74.00 128.6 165 9"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "regard": [
-    165,
-    9
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "bunkers_mine_cristaux"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j 285.0 148.38 -474.0 180 2"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "regard": [
-    180,
-    2
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "bunkers_pic_falaise"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j -250.0 133.25 250.0 140 24"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "console": "execute in minecraft:overworld positioned -250.0 0 250.0 positioned over motion_blocking_no_leaves run tp @j ~ ~32.38 ~ 140 24"
-  },
-  {
-   "attendre": 20
-  },
-  {
-   "regard": [
-    140,
-    24
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "bunkers_bois_colline"
   },
   {
    "console": "diag etat"

@@ -1,0 +1,370 @@
+{
+ "_lisez_moi": [
+  "Nouvelle carte (outils/ile, Release « carte-ile ») : une photo par endroit. Écrit par un programme de l'atelier du 24/12."
+ ],
+ "options": {
+  "vue": 8,
+  "largeur": 1600,
+  "carte": "carte-ile"
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1404.0 62.00 -963.5 215 -8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    215,
+    -8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "silo_fusee_dessous"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1425.4 72.00 -965.6 222 4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    222,
+    4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "silo_salle_de_tir"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1415.6 63.00 -968.0 105 2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    105,
+    2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "silo_porte_ogives"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1375.0 72.00 -955.5 45 8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    45,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "silo_archives"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1362.4 63.00 -980.6 55 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    55,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "silo_machines"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1397.5 63.00 -1008.0 170 4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    170,
+    4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "silo_galerie_vidange"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -392.0 75.45 1462.0 160 -6"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -392.0 0 1462.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 160 -6"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    160,
+    -6
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "tcherno_place_eglise"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -440.0 73.83 1440.0 90 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -440.0 0 1440.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 90 -4"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    90,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "tcherno_mairie"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -402.0 71.70 1548.0 180 -2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -402.0 0 1548.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 180 -2"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    180,
+    -2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "tcherno_grande_rue"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -334.0 71.95 1450.0 160 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -334.0 0 1450.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 160 0"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    160,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "tcherno_rempart"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -315.0 70.58 1360.0 178 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -315.0 0 1360.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 178 0"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    178,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "tcherno_boulevard_gare"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -341.0 69.70 1262.0 180 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -341.0 0 1262.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 180 0"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    180,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "tcherno_gare"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -160.0 73.95 1328.0 180 -6"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -160.0 0 1328.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 180 -6"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    180,
+    -6
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "tcherno_hopital"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -200.0 65.83 1457.0 300 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -200.0 0 1457.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 300 -4"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    300,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "tcherno_barres"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -112.0 68.70 1404.0 118 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -112.0 0 1404.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 118 0"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    118,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "tcherno_supermarche"
+  },
+  {
+   "console": "diag etat"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "fin": true
+  }
+ ]
+}

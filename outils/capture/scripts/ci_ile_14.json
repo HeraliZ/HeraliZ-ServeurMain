@@ -34,118 +34,232 @@
    "console": "weather clear 100000"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j -1890.5 64.08 357.5 205 -28"
+   "console": "execute in minecraft:overworld run tp @j 336.0 85.38 1330.0 220 14"
   },
   {
    "attendre": 150
   },
   {
+   "console": "execute in minecraft:overworld positioned 336.0 0 1330.0 positioned over motion_blocking_no_leaves run tp @j ~ ~28.38 ~ 220 14"
+  },
+  {
+   "attendre": 20
+  },
+  {
    "regard": [
-    205,
-    -28
+    220,
+    14
    ]
   },
   {
    "attendre": 14
   },
   {
-   "capture": "maritime_plateforme_ponton"
+   "capture": "gaz_vue_mer"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j -1891.0 81.08 355.0 218 -6"
+   "console": "execute in minecraft:overworld run tp @j -155.2 83.95 521.1 80 0"
   },
   {
    "attendre": 150
   },
   {
+   "console": "execute in minecraft:overworld positioned -155.2 0 521.1 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 80 0"
+  },
+  {
+   "attendre": 20
+  },
+  {
    "regard": [
-    218,
-    -6
+    80,
+    0
    ]
   },
   {
    "attendre": 14
   },
   {
-   "capture": "maritime_plateforme_pont_principal"
+   "capture": "hameaux_valdoree"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j -1890.0 96.08 340.0 228 -14"
+   "console": "execute in minecraft:overworld run tp @j 298.5 91.45 72.5 120 0"
   },
   {
    "attendre": 150
   },
   {
+   "console": "execute in minecraft:overworld positioned 298.5 0 72.5 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 120 0"
+  },
+  {
+   "attendre": 20
+  },
+  {
    "regard": [
-    228,
-    -14
+    120,
+    0
    ]
   },
   {
    "attendre": 14
   },
   {
-   "capture": "maritime_plateforme_derrick"
+   "capture": "hameaux_saint_aubert"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j -1899.0 105.08 342.0 140 8"
+   "console": "execute in minecraft:overworld run tp @j 127.0 116.75 28.0 270 26"
   },
   {
    "attendre": 150
   },
   {
+   "console": "execute in minecraft:overworld positioned 127.0 0 28.0 positioned over motion_blocking_no_leaves run tp @j ~ ~32.38 ~ 270 26"
+  },
+  {
+   "attendre": 20
+  },
+  {
    "regard": [
-    140,
-    8
+    270,
+    26
    ]
   },
   {
    "attendre": 14
   },
   {
-   "capture": "maritime_plateforme_helisurface"
+   "capture": "hameaux_saint_aubert_haut"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j -1899.0 81.08 351.0 128 6"
+   "console": "execute in minecraft:overworld run tp @j -174.5 98.08 237.5 300 0"
   },
   {
    "attendre": 150
   },
   {
+   "console": "execute in minecraft:overworld positioned -174.5 0 237.5 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 300 0"
+  },
+  {
+   "attendre": 20
+  },
+  {
    "regard": [
-    128,
-    6
+    300,
+    0
    ]
   },
   {
    "attendre": 14
   },
   {
-   "capture": "maritime_plateforme_refectoire"
+   "capture": "hameaux_les_etangs"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j -1912.5 96.08 326.5 238 8"
+   "console": "execute in minecraft:overworld run tp @j -96.0 116.75 204.0 0 26"
   },
   {
    "attendre": 150
   },
   {
+   "console": "execute in minecraft:overworld positioned -96.0 0 204.0 positioned over motion_blocking_no_leaves run tp @j ~ ~32.38 ~ 0 26"
+  },
+  {
+   "attendre": 20
+  },
+  {
    "regard": [
-    238,
-    8
+    0,
+    26
    ]
   },
   {
    "attendre": 14
   },
   {
-   "capture": "maritime_plateforme_commande"
+   "capture": "hameaux_les_etangs_haut"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j -1887.0 73.08 344.5 270 0"
+   "console": "execute in minecraft:overworld run tp @j -628.5 85.33 181.5 300 0"
   },
   {
    "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -628.5 0 181.5 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 300 0"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    300,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "hameaux_rochebrune"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -570.0 114.38 237.0 90 26"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -570.0 0 237.0 positioned over motion_blocking_no_leaves run tp @j ~ ~32.38 ~ 90 26"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    90,
+    26
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "hameaux_rochebrune_haut"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 212.5 74.33 698.5 260 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 212.5 0 698.5 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 260 0"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    260,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "hameaux_fontclaire"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 628.5 82.08 720.5 270 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 628.5 0 720.5 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 270 0"
+  },
+  {
+   "attendre": 20
   },
   {
    "regard": [
@@ -157,151 +271,127 @@
    "attendre": 14
   },
   {
-   "capture": "maritime_plateforme_porte_rouge"
+   "capture": "hameaux_montoire"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j -1875.0 73.08 349.5 228 10"
+   "console": "execute in minecraft:overworld run tp @j -969.5 72.70 302.5 230 0"
   },
   {
    "attendre": 150
   },
   {
+   "console": "execute in minecraft:overworld positioned -969.5 0 302.5 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 230 0"
+  },
+  {
+   "attendre": 20
+  },
+  {
    "regard": [
-    228,
-    10
+    230,
+    0
    ]
   },
   {
    "attendre": 14
   },
   {
-   "capture": "maritime_plateforme_salle_rouge"
+   "capture": "hameaux_la_combe"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j 1809.0 64.38 1760.0 215 2"
+   "console": "execute in minecraft:overworld run tp @j -215.4 82.20 1039.1 100 0"
   },
   {
    "attendre": 150
   },
   {
+   "console": "execute in minecraft:overworld positioned -215.4 0 1039.1 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 100 0"
+  },
+  {
+   "attendre": 20
+  },
+  {
    "regard": [
-    215,
-    2
+    100,
+    0
    ]
   },
   {
    "attendre": 14
   },
   {
-   "capture": "maritime_labo_ponton"
+   "capture": "hameaux_pont_rouge"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j 1897.0 42.38 1780.0 138 12"
+   "console": "execute in minecraft:overworld run tp @j -975.5 69.33 -160.5 220 0"
   },
   {
    "attendre": 150
   },
   {
+   "console": "execute in minecraft:overworld positioned -975.5 0 -160.5 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 220 0"
+  },
+  {
+   "attendre": 20
+  },
+  {
    "regard": [
-    138,
-    12
+    220,
+    0
    ]
   },
   {
    "attendre": 14
   },
   {
-   "capture": "maritime_labo_dehors"
+   "capture": "hameaux_bois_noir"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j 1838.6 48.08 1723.6 20 24"
+   "console": "execute in minecraft:overworld run tp @j -845.0 112.25 -192.0 90 26"
   },
   {
    "attendre": 150
   },
   {
+   "console": "execute in minecraft:overworld positioned -845.0 0 -192.0 positioned over motion_blocking_no_leaves run tp @j ~ ~32.38 ~ 90 26"
+  },
+  {
+   "attendre": 20
+  },
+  {
    "regard": [
-    20,
-    24
+    90,
+    26
    ]
   },
   {
    "attendre": 14
   },
   {
-   "capture": "maritime_labo_escalier"
+   "capture": "hameaux_bois_noir_haut"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j 1831.0 29.08 1733.0 222 -12"
+   "console": "execute in minecraft:overworld run tp @j -1033.5 74.33 1538.5 30 0"
   },
   {
    "attendre": 150
   },
   {
+   "console": "execute in minecraft:overworld positioned -1033.5 0 1538.5 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 30 0"
+  },
+  {
+   "attendre": 20
+  },
+  {
    "regard": [
-    222,
-    -12
+    30,
+    0
    ]
   },
   {
    "attendre": 14
   },
   {
-   "capture": "maritime_labo_dome"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j 1827.0 29.08 1706.4 215 4"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "regard": [
-    215,
-    4
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "maritime_labo_paillasses"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j 1860.0 31.88 1714.0 320 18"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "regard": [
-    320,
-    18
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "maritime_labo_bassin"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j 1803.5 29.08 1748.5 20 16"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "regard": [
-    20,
-    16
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "maritime_labo_module_noye"
+   "capture": "hameaux_lavandou"
   },
   {
    "console": "diag etat"

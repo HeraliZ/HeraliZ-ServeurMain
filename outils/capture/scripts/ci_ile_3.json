@@ -34,14 +34,38 @@
    "console": "weather clear 100000"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j 195.0 76.98 -893.0 0 0"
+   "console": "execute in minecraft:overworld run tp @j 180.0 77.38 -823.0 300 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 180.0 0 -823.0 positioned over motion_blocking_no_leaves run tp @j ~ ~1.38 ~ 300 -4"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    300,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "aerodrome_baraquement"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -98.4 76.00 -881.0 230 0"
   },
   {
    "attendre": 150
   },
   {
    "regard": [
-    0,
+    230,
     0
    ]
   },
@@ -49,59 +73,41 @@
    "attendre": 14
   },
   {
-   "capture": "aerodrome_hangar_charpente_dedans"
+   "capture": "aerodrome_remise_pompiers"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j 185.5 76.00 -878.5 15 2"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "regard": [
-    15,
-    2
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "aerodrome_soute_rouge"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j 248.5 81.00 -868.5 225 20"
+   "console": "execute in minecraft:overworld run tp @j 153.4 76.00 -795.0 240 4"
   },
   {
    "attendre": 150
   },
   {
    "regard": [
-    225,
-    20
+    240,
+    4
    ]
   },
   {
    "attendre": 14
   },
   {
-   "capture": "aerodrome_hangar_entretien_galerie"
+   "capture": "aerodrome_bar_du_mess"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j -330.0 73.50 -1332.0 205 4"
+   "console": "execute in minecraft:overworld run tp @j -311.0 68.50 -1305.0 172 4"
   },
   {
    "attendre": 150
   },
   {
-   "console": "execute in minecraft:overworld positioned -330.0 0 -1332.0 positioned over motion_blocking_no_leaves run tp @j ~ ~7.38 ~ 205 4"
+   "console": "execute in minecraft:overworld positioned -311.0 0 -1305.0 positioned over motion_blocking_no_leaves run tp @j ~ ~2.38 ~ 172 4"
   },
   {
    "attendre": 20
   },
   {
    "regard": [
-    205,
+    172,
     4
    ]
   },
@@ -262,15 +268,15 @@
    "capture": "arctique_serre"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j -312.0 78.98 -1423.5 150 -8"
+   "console": "execute in minecraft:overworld run tp @j -322.5 78.98 -1434.5 300 -4"
   },
   {
    "attendre": 150
   },
   {
    "regard": [
-    150,
-    -8
+    300,
+    -4
    ]
   },
   {
@@ -280,15 +286,15 @@
    "capture": "arctique_dome_radar"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j -271.5 70.98 -1428.5 200 10"
+   "console": "execute in minecraft:overworld run tp @j -265.5 70.98 -1427.5 120 6"
   },
   {
    "attendre": 150
   },
   {
    "regard": [
-    200,
-    10
+    120,
+    6
    ]
   },
   {
@@ -298,15 +304,15 @@
    "capture": "arctique_infirmerie"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j -330.6 70.98 -1393.4 120 14"
+   "console": "execute in minecraft:overworld run tp @j -324.5 75.98 -1396.5 135 6"
   },
   {
    "attendre": 150
   },
   {
    "regard": [
-    120,
-    14
+    135,
+    6
    ]
   },
   {
@@ -314,24 +320,6 @@
   },
   {
    "capture": "arctique_commandement"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j -436.0 66.98 -1368.0 180 -4"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "regard": [
-    180,
-    -4
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "arctique_hangar_avion"
   },
   {
    "console": "diag etat"
