@@ -37,7 +37,8 @@ import net.minecraftforge.eventbus.api.IEventBus;
  * armures placées cube par cube, comme avant (même image) ; « dos » : leurs faces cachées envoyées quand même (même image) ; « loin » : toutes les
  * « tous_entiers » : dans une foule, tenues entières jusqu'à 24 blocs, comme avant ; « un_palier »,
  * « deux_paliers » : les tenues des joueurs les plus proches partent d'abord ; « tableau » : à bord d'un véhicule, l'affichage d'origine de son mod
- * au lieu de notre tableau de bord ; « jauges » : vie et faim cachées à bord, comme avant.
+ * au lieu de notre tableau de bord ; « jauges » : vie et faim cachées à bord, comme avant ; « craie » : vie et faim repeintes à
+ * chaque image, comme avant (même image).
  */
 final class Cacher {
     private Cacher() {}
@@ -79,6 +80,7 @@ final class Cacher {
         tenuesDeLoin(noms.contains("loin"));
         ordre("fr.heraliz.vehicules.client.TableauDeBord", "actif", !noms.contains("tableau"));
         ordre("fr.heraliz.vehicules.client.JaugesABord", "actives", !noms.contains("jauges"));
+        ordre("com.dayzhotbar.client.Jauges", "gardees", !noms.contains("craie"));
         paliers(noms.contains("un_palier") ? new int[]{7} : noms.contains("deux_paliers") ? new int[]{6, 20} : new int[0]);
         pageVide(noms.contains("interface"));
     }

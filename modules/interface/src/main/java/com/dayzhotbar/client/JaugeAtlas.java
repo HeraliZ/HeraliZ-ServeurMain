@@ -1,6 +1,7 @@
 package com.dayzhotbar.client;
 
 import com.dayzhotbar.DayzHotbar;
+import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
@@ -40,7 +41,9 @@ final class JaugeAtlas {
         if (p == null || p.art.scale != echelle || p.art.k != k) choisir(echelle, k);
         g.flush();
         RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
+        // mêmes couleurs que le mélange habituel ; l'opacité s'ajoute, pour être juste aussi dans une image gardée
+        RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
+                GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
         RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
         RenderSystem.setShaderTexture(0, p.id);
         tampon = Tesselator.getInstance().getBuilder();
@@ -88,6 +91,12 @@ final class JaugeAtlas {
 
     void finir() {
         BufferUploader.drawWithShader(tampon.end());
+        RenderSystem.defaultBlendFunc();
+    }
+
+    /** Les cellules qui servent : un autre objet quand l'échelle change, ou quand les siennes viennent d'être peintes. */
+    Object cellules() {
+        return p;
     }
 
     private void choisir(float echelle, float k) {

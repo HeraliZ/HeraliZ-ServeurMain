@@ -22,6 +22,7 @@ public final class AffichageConfig {
    private static final ForgeConfigSpec.EnumValue<Noms> NOMS_CARTE;
    private static final ForgeConfigSpec.BooleanValue JAUGES_A_BORD;
    private static final ForgeConfigSpec.BooleanValue MONTER_ARME_EN_MAIN;
+   private static final ForgeConfigSpec.BooleanValue JAUGES_GARDEES;
 
    static {
       ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
@@ -52,6 +53,9 @@ public final class AffichageConfig {
             "joueur monte (ou ouvre la portière), sauf s'il vise déjà ou s'il est accroupi. Attention : à couvert derrière une voiture, un clic droit",
             "pour viser l'assoit au volant. Dans les deux cas, la touche « Interagir avec l'arme » (O) fait monter arme en main.")
             .define("monter_arme_en_main", false);
+      JAUGES_GARDEES = b.comment("Jauges de vie et de faim, à pied et à bord : true = gardées dans une image tant que rien ne bouge (24/12, même allure, moins de travail) ;",
+            "false = repeintes à chaque image, comme avant : à mettre si elles disparaissent ou s'affichent mal.")
+            .define("jauges_gardees", true);
       b.pop();
       SPEC = b.build();
    }
@@ -71,6 +75,8 @@ public final class AffichageConfig {
    public static volatile boolean jaugesABord = true;
    /** Clic droit arme en main sur un véhicule : monter au lieu de viser ({@code PortesEnMain}). */
    public static volatile boolean monterArmeEnMain;
+   /** Lu à chaque image chez le joueur ({@code Jauges} de la barre d'objets). */
+   public static volatile boolean jaugesGardees = true;
 
    private AffichageConfig() {}
 
@@ -88,6 +94,7 @@ public final class AffichageConfig {
       nomsCarte = NOMS_CARTE.get();
       jaugesABord = JAUGES_A_BORD.get();
       monterArmeEnMain = MONTER_ARME_EN_MAIN.get();
+      jaugesGardees = JAUGES_GARDEES.get();
    }
 
    /** Meubles légers permis par le serveur (true tant que rien n'est reçu). */
