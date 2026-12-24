@@ -236,6 +236,10 @@ def preparer():
                            "loot": [[int(a), int(b), int(c), n] for a, b, c, n in loot], "notes": {}})
             except Exception as e:  # noqa: BLE001
                 avis.append("%s : amenager : %s: %s" % (ville, type(e).__name__, e))
+    if len(extra):                                                       # le mobilier à fouiller passe après le lierre et les volets : jamais recouvert
+        extra = np.asarray(extra, np.int64).reshape(-1, 4)
+        q = loot_()[extra[:, 3]]
+        extra = np.concatenate([extra[~q], extra[q]])
     SORTIES.mkdir(exist_ok=True)
     for p in poses:
         v = volume(p["nom"], p["graine"], p["quarts"], p["opts"])
