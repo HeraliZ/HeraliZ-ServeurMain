@@ -2,8 +2,9 @@ package fr.heraliz.casino.client.screen;
 
 import fr.heraliz.casino.block.entity.RpsBlockEntity;
 import fr.heraliz.casino.client.render.scene.UiAtlas;
+import fr.heraliz.casino.client.screen.ui.Pinceau;
+import fr.heraliz.casino.client.screen.ui.Police;
 import fr.heraliz.casino.client.screen.ui.UiButton;
-import fr.heraliz.casino.client.screen.ui.UiKit;
 import fr.heraliz.casino.game.duel.DuelRules;
 import fr.heraliz.casino.game.duel.Rps;
 import net.minecraft.client.gui.GuiGraphics;
@@ -39,7 +40,7 @@ public class RpsScreen extends DuelScreen<RpsBlockEntity> {
     protected void gameDock(Dock d, int side) {
         for (int c = Rps.ROCK; c <= Rps.SCISSORS; c++) {
             final int choice = c;
-            UiButton b = d.add(new UiButton(78, 20, Component.translatable("screen.heralizcasino.rps." + Rps.KEYS[c]), UiAtlas.DARK, x -> {
+            UiButton b = d.add(new UiButton(92, 28, Component.translatable("screen.heralizcasino.rps." + Rps.KEYS[c]), UiAtlas.DARK, x -> {
                 send(RpsBlockEntity.ACTION_CHOOSE, choice);
                 be.clientChoice = choice;
                 click();
@@ -73,17 +74,29 @@ public class RpsScreen extends DuelScreen<RpsBlockEntity> {
     /** Le duel se joue dans la scene 3D (mains dans le dos, objets lances sur la table) : ici seulement le score. */
     @Override
     protected void renderGame(GuiGraphics g, int mx, int my, float partial) {
-        int x = 10, y = 34;
-        float since = be.step == RpsBlockEntity.REVEAL ? partialNow() - be.revealTick : 0;
-        String score = be.shownScore(1, since) + " - " + be.shownScore(2, since);
-        UiKit.outlined(g, Component.literal(score), x, y, GOLD, 1.4f, -1);
-        UiKit.outlined(g, Component.translatable("screen.heralizcasino.rps.first_to", rules().winsNeeded), x + UiKit.font().width(score) * 1.4f + 8, y + 3, GREY, 0.7f, -1);
         int side = mySide();
-        if (side != 0 && be.step == RpsBlockEntity.CHOOSE && be.clientChoice >= Rps.ROCK) {
+        boolean coup = side != 0 && be.step == RpsBlockEntity.CHOOSE && be.clientChoice >= Rps.ROCK;
+        float bas = joueurs(g, coup ? 40 : 24), y = bas - (coup ? 40 : 24) + 9;
+        float since = be.step == RpsBlockEntity.REVEAL ? partialNow() - be.revealTick : 0;
+        String score = be.shownScore(1, since) + " – " + be.shownScore(2, since);
+        float w = Pinceau.texte(g, score, COIN + 9, y, Police.TITRE, Pinceau.a(GOLD, 255), Pinceau.GAUCHE);
+        Pinceau.texte(g, Component.translatable("screen.heralizcasino.rps.first_to", rules().winsNeeded).getString(), COIN + 17 + w, y + 1.5f, Police.PETIT,
+                Pinceau.a(GREY, 255), Pinceau.GAUCHE);
+        if (coup) {
             // mon coup, que moi seul connais avant la revelation
             Component c = Component.translatable("screen.heralizcasino.rps.your_choice_is", Component.translatable("screen.heralizcasino.rps." + Rps.KEYS[be.clientChoice]));
-            g.renderItem(ICONS[be.clientChoice], x, y + 15);
-            UiKit.outlined(g, c, x + 20, y + 19, CREAM, 0.9f, -1);
+            Pinceau.texte(g, c.getString(), COIN + 25, y + 17, Police.GRAS, Pinceau.a(CREAM, 255), Pinceau.GAUCHE);
+            g.flush();
+            g.pose().pushPose();
+            g.pose().translate(COIN + 8, y + 10.5f, 0);
+            g.pose().scale(0.8125f, 0.8125f, 1);
+            g.renderItem(ICONS[be.clientChoice], 0, 0);
+            g.pose().popPose();
         }
+    }
+
+    @Override
+    protected float largeurJeu() {
+        return 130;
     }
 }

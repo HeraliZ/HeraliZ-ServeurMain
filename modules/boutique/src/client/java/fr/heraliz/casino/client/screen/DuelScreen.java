@@ -3,8 +3,9 @@ package fr.heraliz.casino.client.screen;
 import fr.heraliz.casino.block.entity.DuelBlockEntity;
 import fr.heraliz.casino.client.render.scene.MachineDesign;
 import fr.heraliz.casino.client.render.scene.UiAtlas;
+import fr.heraliz.casino.client.screen.ui.Pinceau;
+import fr.heraliz.casino.client.screen.ui.Police;
 import fr.heraliz.casino.client.screen.ui.UiButton;
-import fr.heraliz.casino.client.screen.ui.UiKit;
 import fr.heraliz.casino.config.CasinoConfig;
 import fr.heraliz.casino.economy.Chips;
 import fr.heraliz.casino.game.duel.DuelRules;
@@ -62,12 +63,12 @@ public abstract class DuelScreen<T extends DuelBlockEntity> extends MachineScree
         }
         if (be.phase == DuelBlockEntity.OPEN) {
             if (side == 1) {
-                d.button(Component.translatable("screen.heralizcasino.duel.cancel"), UiAtlas.DARK, 100, () -> {
+                d.button(Component.translatable("screen.heralizcasino.duel.cancel"), UiAtlas.DARK, 110, () -> {
                     send(DuelBlockEntity.ACTION_CANCEL);
                     click();
                 });
             } else {
-                d.add(new UiButton(170, 20, Component.empty(), UiAtlas.GOLD, b -> primary())
+                d.add(new UiButton(180, 28, Component.empty(), UiAtlas.GOLD, b -> primary())
                         .label(() -> Component.translatable("screen.heralizcasino.duel.accept", Chips.format(be.stake)))
                         .when(() -> balance() >= be.stake)
                         .tip(() -> Component.translatable("screen.heralizcasino.duel.accept_tip", be.nameA, Chips.format(rules().prize(be.stake)))));
@@ -76,7 +77,8 @@ public abstract class DuelScreen<T extends DuelBlockEntity> extends MachineScree
         }
         if (be.phase == DuelBlockEntity.PLAYING) return;
         d.bet();
-        d.button(Component.translatable("screen.heralizcasino.duel.create"), UiAtlas.GOLD, 84, this::primary).when(() -> be.free(now()))
+        d.ecart();
+        d.button(Component.translatable("screen.heralizcasino.duel.create"), UiAtlas.GOLD, 118, this::primary).when(() -> be.free(now()))
                 .tip(() -> Component.translatable("screen.heralizcasino.duel.create_tip"));
     }
 
@@ -146,30 +148,46 @@ public abstract class DuelScreen<T extends DuelBlockEntity> extends MachineScree
         return CREAM;
     }
 
+    /** Marge du panneau du duel, dans le coin en haut a gauche (la scene 3D reste degagee). */
+    protected static final int COIN = 9;
+
     @Override
-    public void render(GuiGraphics g, int mx, int my, float partial) {
-        super.render(g, mx, my, partial);
-        // panneau « i » ouvert : il occupe le coin en haut a gauche, rien ne s'y superpose (noms, pot, score, flottes)
-        if ((be.phase == DuelBlockEntity.PLAYING || be.phase == DuelBlockEntity.DONE) && !infoOuvert()) {
-            // joueurs et pot dans le coin en haut a gauche (la scene 3D reste degagee)
-            int x = 10, y = 10;
-            float wa = UiKit.font().width(be.nameA), wvs = UiKit.font().width(" VS ");
-            UiKit.outlined(g, Component.literal(be.nameA), x, y, mySide() == 1 ? GOLD : CREAM, 1f, -1);
-            UiKit.outlined(g, Component.literal(" VS "), x + wa, y, GREY, 1f, -1);
-            UiKit.outlined(g, Component.literal(be.nameB), x + wa + wvs, y, mySide() == 2 ? GOLD : CREAM, 1f, -1);
-            if (showPot()) {
-                UiKit.outlined(g, Component.translatable("screen.heralizcasino.duel.pot", Chips.format(rules().prize(be.stake)),
-                        fr.heraliz.casino.client.screen.kit.Ui.decimale(rules().commission * 100)), x, y + 12, GREY, 0.75f, -1);
-            }
-            renderGame(g, mx, my, partial);
-        }
+    protected void dessus(GuiGraphics g, int mx, int my, float partial) {
+        // explication ouverte : rien ne se superpose (noms, pot, score, flottes)
+        if ((be.phase == DuelBlockEntity.PLAYING || be.phase == DuelBlockEntity.DONE) && !infoOuvert()) renderGame(g, mx, my, partial);
+    }
+
+    /** Panneau des deux joueurs (le mien en or) et de ce qui se joue ; rend son bas. {@code dessous} : place gardee sous les noms. */
+    protected float joueurs(GuiGraphics g, float dessous) {
+        String contre = "—", pot = showPot() ? Component.translatable("screen.heralizcasino.duel.pot", Chips.format(rules().prize(be.stake)),
+                fr.heraliz.casino.client.screen.kit.Ui.decimale(rules().commission * 100)).getString() : "";
+        float wa = Police.GRAS.largeur(be.nameA), wc = Police.TEXTE.largeur(contre) + 10, wb = Police.GRAS.largeur(be.nameB);
+        float w = Math.max(wa + wc + wb, Police.PETIT.largeur(pot)) + 18, h = 17 + (pot.isEmpty() ? 0 : 10) + dessous, x = COIN, y = COIN;
+        w = Math.max(w, largeurJeu());
+        Pinceau.verre(g, x, y, w, h, Pinceau.VERRE);
+        float cy = y + 9;
+        Pinceau.texte(g, be.nameA, x + 9, cy, Police.GRAS, Pinceau.a(mySide() == 1 ? GOLD : CREAM, 255), Pinceau.GAUCHE);
+        Pinceau.texte(g, contre, x + 9 + wa + wc / 2f, cy, Police.TEXTE, Pinceau.a(Pinceau.PALE, 255), Pinceau.CENTRE);
+        Pinceau.texte(g, be.nameB, x + 9 + wa + wc, cy, Police.GRAS, Pinceau.a(mySide() == 2 ? GOLD : CREAM, 255), Pinceau.GAUCHE);
+        if (!pot.isEmpty()) Pinceau.texte(g, pot, x + 9, y + h - dessous - 6, Police.PETIT, Pinceau.a(GREY, 255), Pinceau.GAUCHE);
+        return y + h;
+    }
+
+    /** Largeur minimale du panneau pour ce que le jeu y ecrit. */
+    protected float largeurJeu() {
+        return 0;
+    }
+
+    @Override
+    protected long echeance() {
+        return be.phase == DuelBlockEntity.OPEN || be.phase == DuelBlockEntity.PLAYING ? be.deadline : 0;
     }
 
     @Override
     protected List<Component> infoExtra() {
         DuelRules r = rules();
-        return List.of(Component.translatable("screen.heralizcasino.duel.info_pot", fr.heraliz.casino.client.screen.kit.Ui.decimale(r.commission * 100)),
-                Component.translatable("screen.heralizcasino.duel.info_limits", Chips.format(r.minBet), Chips.format(r.maxBet)));
+        return List.of(Component.translatable("screen.heralizcasino.duel.info_limits", Chips.format(r.minBet), Chips.format(r.maxBet)),
+                Component.translatable("screen.heralizcasino.duel.info_pot", fr.heraliz.casino.client.screen.kit.Ui.decimale(r.commission * 100)));
     }
 
     protected static DuelRules cfg(boolean rps) {

@@ -22,7 +22,7 @@ public final class DrawList {
     public static final int BEAM = 5;
     /** Eventail de rayons face a la camera. */
     public static final int RAYS = 6;
-    /** Texte (police de Minecraft) dans le plan XY de la pose (face +Z) ou face a la camera. */
+    /** Texte (Oswald grasse, voir TexteScene) dans le plan XY de la pose (face +Z) ou face a la camera. */
     public static final int TEXT = 7;
 
     /** Options du texte. */
@@ -129,7 +129,7 @@ public final class DrawList {
     }
 
     /**
-     * Texte (police du jeu) : centre/aligne en (x, y, z) dans le plan XY de la pose, lisible depuis +Z.
+     * Texte : centre/aligne en (x, y, z) dans le plan XY de la pose, lisible depuis +Z.
      * size = hauteur des lettres en px ; outline = couleur du contour (flag T_OUTLINE).
      */
     public void text(Pose p, String s, float x, float y, float z, float size, int rgb, float a, int flags, int outline) {

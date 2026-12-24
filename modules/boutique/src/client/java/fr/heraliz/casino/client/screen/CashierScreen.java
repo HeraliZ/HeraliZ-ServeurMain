@@ -3,13 +3,19 @@ package fr.heraliz.casino.client.screen;
 import fr.heraliz.casino.block.entity.CashierBlockEntity;
 import fr.heraliz.casino.client.PontEconomieClient;
 import fr.heraliz.casino.client.render.scene.UiAtlas;
+import fr.heraliz.casino.client.screen.ui.Pinceau;
+import fr.heraliz.casino.client.screen.ui.Police;
 import fr.heraliz.casino.client.screen.ui.UiButton;
-import fr.heraliz.casino.client.screen.ui.UiKit;
 import fr.heraliz.casino.config.CasinoConfig;
 import fr.heraliz.casino.economy.Chips;
 import fr.heraliz.casino.economy.EconomieServeur;
 import fr.heraliz.casino.registry.ModRegistry;
+import fr.heraliz.grades.client.boutique.Trace;
+import fr.heraliz.noyau.client.kit.CaseVerre;
+import fr.heraliz.noyau.client.kit.Formes;
+import fr.heraliz.noyau.client.kit.Noms;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -22,9 +28,11 @@ import java.util.List;
  * Caisse : une ligne par echange avec ses boutons d'echange des capsules (jetons de casino, trouvees sur la carte)
  * contre des objets, puis les encaissements par commande. Le change avec les herals est ferme par le code
  * (EconomieServeur.CHANGE_HERALS) : sa ligne n'apparait plus, le pied de l'ecran rappelle ou trouver les capsules.
+ * <p>24/12 : un seul panneau de verre, comme le marchand et l'hotel des ventes : l'objet dans sa case, son nom a la couleur
+ * de sa rarete, le prix, ce qu'on en a deja, les quantites. Volume, explication et croix dans l'en-tete : plus de barre en bas.
  */
 public class CashierScreen extends MachineScreen<CashierBlockEntity> {
-    private static final int ROW = 22, MAX_ROWS = 10, BW = 30;
+    private static final int ROW = 27, MAX_ROWS = 10, BW = 42, TROU = 4, GROUPE = 3 * BW + 2 * TROU, TETE = 46, COLONNES = 17, PIED = 24;
     /** Ligne des jetons du serveur : jetons de casino vises par les boutons d'achat et de revente (0 = tout revendre). */
     private static final long[] SERVER_BUY = {10, 100, 1000}, SERVER_SELL = {10, 100, 0};
 
@@ -36,6 +44,10 @@ public class CashierScreen extends MachineScreen<CashierBlockEntity> {
     }
 
     private final List<Line> lines = new ArrayList<>();
+    /** Nom et prix ecrits de chaque ligne, couleur de la rarete ; nombre deja sur soi (relu a chaque tick). */
+    private final List<String> noms = new ArrayList<>(), prix = new ArrayList<>();
+    private final List<Integer> raretes = new ArrayList<>();
+    private String[] surSoi = new String[0];
     private final List<UiButton> serverButtons = new ArrayList<>();
     private int lx, ly, lw, lh;
     /** Lignes affichees : autant que la hauteur de l'ecran le permet (au plus MAX_ROWS) ; les autres a la molette. */
@@ -65,12 +77,68 @@ public class CashierScreen extends MachineScreen<CashierBlockEntity> {
             if (e.jetons <= 0 || e.commande == null || e.commande.isBlank()) continue;
             lines.add(new Line(i, true, false, new ItemStack(ModRegistry.chip(2)), Component.literal(e.nom), e.jetons, e.montant, false, true));
         }
-        for (Line l : lines) anyBuy |= l.buy;
+        for (Line l : lines) {
+            anyBuy |= l.buy;
+            int rare = l.server || l.command ? -1 : CaseVerre.couleurRarete(l.icon);
+            raretes.add(rare < 0 ? CREAM : rare);
+            noms.add(l.server ? "" : l.command ? l.amount + " " + l.name.getString() : Noms.de(l.icon));
+            prix.add(Chips.format(l.chips));
+        }
     }
 
     @Override
     protected void dock(Dock d) {
-        // la caisse n'a pas de mise : seulement "i" et fermer
+        // la caisse n'a pas de mise : volume, "i" et croix sont dans l'en-tete
+    }
+
+    /** Panneau au milieu, autant de lignes que la hauteur le permet. */
+    private void mesurer() {
+        lw = Math.min(width - 12, anyBuy ? 640 : 508);
+        shown = Math.max(1, Math.min(Math.min(lines.size(), MAX_ROWS), (height - 20 - TETE - COLONNES - PIED) / ROW));
+        defile = Math.max(0, Math.min(defile, lines.size() - shown));
+        lh = TETE + COLONNES + shown * ROW + PIED;
+        lx = (width - lw) / 2;
+        ly = (height - lh) / 2;
+        sellX = lx + lw - 16 - GROUPE;
+        buyX = sellX - 12 - GROUPE;
+    }
+
+    /** Premiere case de boutons ; prix aligne a droite et nombre deja porte juste avant. */
+    private int sellX, buyX;
+
+    private int debutBoutons() {
+        return anyBuy ? buyX : sellX;
+    }
+
+    @Override
+    protected boolean placerIcones(UiButton volume, UiButton info, UiButton fermer) {
+        mesurer();
+        dockX = lx;
+        dockW = 0;
+        int x = lx + lw - 24;
+        for (UiButton b : new UiButton[]{fermer, info, volume}) {
+            b.poser(x, ly + 10, 16, 16);
+            place(b, x, ly + 10);
+            x -= 19;
+        }
+        return true;
+    }
+
+    @Override
+    protected boolean showBalance() {
+        return false;
+    }
+
+    @Override
+    protected int etatY() {
+        return ly + lh - ETAT_H - 4;
+    }
+
+    @Override
+    protected void majTextes() {
+        if (surSoi.length != lines.size()) surSoi = new String[lines.size()];
+        for (int i = 0; i < surSoi.length; i++) surSoi[i] = lines.get(i).command || lines.get(i).server ? "" : Chips.format(have(lines.get(i)));
+        super.majTextes();
     }
 
     private int have(Line l) {
@@ -92,18 +160,9 @@ public class CashierScreen extends MachineScreen<CashierBlockEntity> {
     @Override
     protected void extraWidgets() {
         serverButtons.clear();
-        lw = Math.min(width - 20, 380);
-        // pas plus de lignes que la place au-dessus du bandeau du bas (petites fenetres, grande echelle d'interface)
-        shown = Math.max(1, Math.min(Math.min(lines.size(), MAX_ROWS), (dockY - 34 - 26 - 8) / ROW));
-        defile = Math.max(0, Math.min(defile, lines.size() - shown));
-        lh = 26 + shown * ROW;
-        lx = (width - lw) / 2;
-        ly = dockY - 34 - lh;
-        int sellX = lx + lw - 8 - 3 * BW - 4;
-        int buyX = sellX - 10 - 3 * BW - 4;
         for (int r = 0; r < shown && defile + r < lines.size(); r++) {
             Line l = lines.get(defile + r);
-            int y = ly + 24 + r * ROW + 2;
+            int y = ly + TETE + COLONNES + r * ROW + 4;
             if (l.server) {
                 serverWidgets(l, buyX, sellX, y);
                 continue;
@@ -113,28 +172,28 @@ public class CashierScreen extends MachineScreen<CashierBlockEntity> {
                 for (int k = 0; k < 3; k++) {
                     final long n = counts[k];
                     Component label = n < 0 ? Component.translatable("screen.heralizcasino.cashier.all") : Component.literal("+" + n);
-                    place(new UiButton(BW, 16, label, UiAtlas.GREEN, b -> {
+                    place(new UiButton(BW, 19, label, UiAtlas.DARK, b -> {
                         long c = n < 0 ? have(l) : Math.min(n, have(l));
                         if (c <= 0) return;
                         send(CashierBlockEntity.ACTION_BUY, l.index, c);
                         chipSound();
-                    }).scale(0.8f).when(() -> have(l) > 0).tip(() -> {
+                    }).color(GREEN).when(() -> have(l) > 0).tip(() -> {
                         long c = n < 0 ? have(l) : Math.min(n, have(l));
                         return Component.translatable("screen.heralizcasino.cashier.buy_tip", c, l.name, Chips.format(c * l.chips));
-                    }), buyX + k * (BW + 2), y);
+                    }), buyX + k * (BW + TROU), y);
                 }
             }
             if (l.sell) {
                 long[] counts = l.command ? new long[]{1, 10, 100} : new long[]{1, 10, 64};
                 for (int k = 0; k < 3; k++) {
                     final long n = counts[k];
-                    place(new UiButton(BW, 16, Component.literal("×" + n), UiAtlas.RED, b -> {
+                    place(new UiButton(BW, 19, Component.literal("×" + n), UiAtlas.DARK, b -> {
                         if (balance() < n * l.chips) return;
                         send(l.command ? CashierBlockEntity.ACTION_CASH_CMD : CashierBlockEntity.ACTION_SELL, l.index, n);
                         click();
-                    }).scale(0.8f).when(() -> balance() >= n * l.chips).tip(() -> l.command
+                    }).when(() -> balance() >= n * l.chips).tip(() -> l.command
                             ? Component.translatable("screen.heralizcasino.cashier.cash_tip", Chips.format(n * l.chips), n * l.amount, l.name)
-                            : Component.translatable("screen.heralizcasino.cashier.sell_tip", Chips.format(n * l.chips), n, l.name)), sellX + k * (BW + 2), y);
+                            : Component.translatable("screen.heralizcasino.cashier.sell_tip", Chips.format(n * l.chips), n, l.name)), sellX + k * (BW + TROU), y);
                 }
             }
         }
@@ -144,83 +203,122 @@ public class CashierScreen extends MachineScreen<CashierBlockEntity> {
     private void serverWidgets(Line l, int buyX, int sellX, int y) {
         for (int k = 0; k < 3 && l.buy; k++) {
             final long target = SERVER_BUY[k];
-            UiButton b = place(new UiButton(BW, 16, Component.literal("+" + Chips.format(units(l, target, false) * l.chips)), UiAtlas.GREEN, x -> {
+            UiButton b = place(new UiButton(BW, 19, Component.literal("+" + Chips.format(units(l, target, false) * l.chips)), UiAtlas.DARK, x -> {
                 long u = units(l, target, false);
                 if (serverBalance() < u * l.amount) return;
                 send(CashierBlockEntity.ACTION_BUY_SERVER, 0, u);
                 chipSound();
-            }).scale(0.8f).when(() -> serverBalance() >= units(l, target, false) * l.amount).tip(() -> {
+            }).color(GREEN).when(() -> serverBalance() >= units(l, target, false) * l.amount).tip(() -> {
                 long u = units(l, target, false);
                 return Component.translatable("screen.heralizcasino.cashier.server_buy_tip", PontEconomieClient.format(u * l.amount), Chips.text(u * l.chips));
-            }), buyX + k * (BW + 2), y);
+            }), buyX + k * (BW + TROU), y);
             serverButtons.add(b);
         }
         for (int k = 0; k < 3 && l.sell; k++) {
             final long target = SERVER_SELL[k];
             Component label = target <= 0 ? Component.translatable("screen.heralizcasino.cashier.all") : Component.literal("×" + Chips.format(units(l, target, true) * l.chips));
-            UiButton b = place(new UiButton(BW, 16, label, UiAtlas.RED, x -> {
+            UiButton b = place(new UiButton(BW, 19, label, UiAtlas.DARK, x -> {
                 long u = units(l, target, true);
                 if (u <= 0 || balance() < u * l.chips) return;
                 send(CashierBlockEntity.ACTION_SELL_SERVER, 0, u);
                 click();
-            }).scale(0.8f).when(() -> {
+            }).when(() -> {
                 long u = units(l, target, true);
                 return u > 0 && balance() >= u * l.chips;
             }).tip(() -> {
                 long u = Math.max(1, units(l, target, true));
                 return Component.translatable("screen.heralizcasino.cashier.server_sell_tip", Chips.text(u * l.chips),
                         PontEconomieClient.format(CasinoConfig.get().caisse.economie.reventeServeur(u)));
-            }), sellX + k * (BW + 2), y);
+            }), sellX + k * (BW + TROU), y);
             serverButtons.add(b);
         }
     }
 
     @Override
-    public void render(GuiGraphics g, int mx, int my, float partial) {
-        UiKit.panel(g, lx, ly, lw, lh);
-        int sellX = lx + lw - 8 - 3 * BW - 4;
-        int buyX = sellX - 10 - 3 * BW - 4;
-        UiKit.text(g, Component.translatable("screen.heralizcasino.cashier.title"), lx + 10, ly + 8, GOLD, 0.8f, -1, true);
-        if (anyBuy) UiKit.text(g, Component.translatable("screen.heralizcasino.cashier.buy"), buyX + (3 * BW + 4) / 2f, ly + 8, GREEN, 0.8f, 0, true);
-        UiKit.text(g, Component.translatable("screen.heralizcasino.cashier.sell"), sellX + (3 * BW + 4) / 2f, ly + 8, RED, 0.8f, 0, true);
-        if (lines.isEmpty()) UiKit.text(g, Component.translatable("screen.heralizcasino.cashier.empty"), lx + lw / 2f, ly + 30, GREY, 1f, 0, true);
-        // barre de defilement quand toutes les lignes ne tiennent pas
-        int max = lines.size() - shown;
+    protected void fond(GuiGraphics g, int mx, int my) {
+        // la scene passe derriere un voile : on lit une liste
+        Pinceau.rect(g, 0, 0, width, height, Pinceau.a(0x07080B, 120));
+        Pinceau.verre(g, lx, ly, lw, lh, Pinceau.VERRE_PLEIN);
+        float px = Formes.pixel(), xp = debutBoutons() - 54, xh = debutBoutons() - 24;
+        int y0 = ly + TETE + COLONNES, max = lines.size() - shown;
+        Pinceau.rect(g, lx + 8, ly + TETE - 4, lx + lw - 8, ly + TETE - 4 + px, Pinceau.a(Pinceau.LIGNE, 255));
+        for (int r = 0; r < shown && defile + r < lines.size(); r++) {
+            int y = y0 + r * ROW, c = raretes.get(defile + r);
+            boolean dessus = mx >= lx + 12 && mx < lx + lw - 12 && my >= y && my < y + ROW;
+            if (r % 2 == 0 || dessus) Pinceau.rect(g, lx + 12, y, lx + lw - 12, y + ROW, Pinceau.a(0xFFFFFF, dessus ? 17 : 7));
+            if (dessus) Pinceau.rect(g, lx + 12, y + 2, lx + 13.33f, y + ROW - 2, Pinceau.a(GOLD, 255));
+            // case de l'objet, fond et trait a la couleur de sa rarete
+            float cx = lx + 18, cy = y + 3, t = 21;
+            CaseVerre.dessiner(Formes.tampon(g), g.pose().last().pose(), cx, cy, t, false);
+            Pinceau.degradeV(g, cx + px, cy + 8, cx + t - px, cy + t - px, Pinceau.a(c, 0), Pinceau.a(c, 62));
+            Pinceau.rect(g, cx + 1, cy + t - 2 * px, cx + t - 1, cy + t, Pinceau.a(c, 235));
+        }
         if (max > 0) {
-            int hh = shown * ROW, th = Math.max(8, hh * shown / lines.size()), ty = ly + 24 + (hh - th) * defile / max;
-            g.fill(lx + lw - 4, ty, lx + lw - 3, ty + th, 0xA0C89A48);
+            float hh = shown * ROW, th = Math.max(12, hh * shown / lines.size()), ty = y0 + (hh - th) * defile / max;
+            Pinceau.rect(g, lx + lw - 8, y0, lx + lw - 6.33f, y0 + hh, Pinceau.a(0xFFFFFF, 16));
+            Pinceau.rect(g, lx + lw - 8, ty, lx + lw - 6.33f, ty + th, Pinceau.a(0xFFFFFF, 110));
+        }
+        // ---- textes : titre, colonnes, lignes
+        float ty = ly + TETE + COLONNES / 2f - 1;
+        String capsules = I18n.get("screen.heralizcasino.atm.sur_toi");
+        Pinceau.texte(g, Police.TITRE.tenir(title.getString(), lw * 0.5f), lx + 16, ly + 16, Police.TITRE, Pinceau.a(0xFFFFFF, 255), Pinceau.GAUCHE);
+        Pinceau.texte(g, I18n.get("screen.heralizcasino.cashier.sous_titre"), lx + 16, ly + 31, Police.SOUS, Pinceau.a(GREY, 255), Pinceau.GAUCHE);
+        Pinceau.texte(g, I18n.get("screen.heralizcasino.cashier.objet"), lx + 46, ty, Police.LABEL, Pinceau.a(GREY, 255), Pinceau.GAUCHE);
+        Pinceau.texte(g, I18n.get("screen.heralizcasino.cashier.prix"), xp, ty, Police.LABEL, Pinceau.a(GREY, 255), Pinceau.DROITE);
+        Pinceau.texte(g, capsules, xh, ty, Police.LABEL, Pinceau.a(GREY, 255), Pinceau.CENTRE);
+        if (anyBuy) Pinceau.texte(g, I18n.get("screen.heralizcasino.cashier.buy"), buyX, ty, Police.LABEL, Pinceau.a(GREEN, 255), Pinceau.GAUCHE);
+        Pinceau.texte(g, I18n.get("screen.heralizcasino.cashier.sell"), sellX, ty, Police.LABEL, Pinceau.a(GOLD, 255), Pinceau.GAUCHE);
+        if (lines.isEmpty()) {
+            Pinceau.texte(g, I18n.get("screen.heralizcasino.cashier.empty"), lx + lw / 2f, y0 + ROW / 2f, Police.TEXTE, Pinceau.a(GREY, 255), Pinceau.CENTRE);
         }
         for (int r = 0; r < shown && defile + r < lines.size(); r++) {
             Line l = lines.get(defile + r);
-            int y = ly + 24 + r * ROW;
-            if (r > 0) g.fill(lx + 8, y - 1, lx + lw - 8, y, 0x30C89A48);
-            int tx = lx + 30;
+            float cy = y0 + r * ROW + ROW / 2f;
             if (l.server) {
-                // jeton de laiton du serveur (glyphe du mod economie, agrandi), solde du compte, taux
-                g.pose().pushPose();
-                g.pose().translate(lx + 10, y + 2, 0);
-                g.pose().scale(1.75f, 1.75f, 1);
-                g.drawString(font, PontEconomieClient.glyphe(), 0, 0, 0xFFFFFFFF, false);
-                g.pose().popPose();
-                Component bal = Component.translatable("screen.heralizcasino.cashier.server_balance", PontEconomieClient.montant(serverBalance()));
-                UiKit.fitted(g, bal, tx, y + 2, buyX - tx - 6, CREAM, 1f, -1, true);
-                double fee = CasinoConfig.get().caisse.economie.commissionRevente;
-                Component rate = fee > 0
-                        ? Component.translatable("screen.heralizcasino.cashier.rate_server_fee", PontEconomieClient.format(l.amount), Chips.text(l.chips),
-                                String.format(java.util.Locale.ROOT, "%.0f", fee * 100))
-                        : Component.translatable("screen.heralizcasino.cashier.rate_server", PontEconomieClient.format(l.amount), Chips.text(l.chips));
-                UiKit.fitted(g, rate, tx, y + 12, buyX - tx - 6, GOLD, 0.7f, -1, false);
+                ligneServeur(g, l, y0 + r * ROW, debutBoutons() - 10);
                 continue;
             }
-            g.renderItem(l.icon, lx + 10, y + 2);
-            UiKit.fitted(g, l.name, tx, y + 2, buyX - tx - 6, CREAM, 1f, -1, true);
-            Component rate = l.command
-                    ? Component.translatable("screen.heralizcasino.cashier.rate_cmd", Chips.format(l.chips), l.amount, l.name)
-                    : Component.translatable("screen.heralizcasino.cashier.rate", Chips.format(l.chips));
-            UiKit.text(g, rate, tx, y + 12, GOLD, 0.7f, -1, false);
-            if (!l.command) UiKit.text(g, Component.translatable("screen.heralizcasino.cashier.have", have(l)), buyX - 6, y + 12, GREY, 0.7f, 1, false);
+            String p = prix.get(defile + r), n = surSoi.length > defile + r && surSoi[defile + r] != null ? surSoi[defile + r] : "";
+            float wp = Pinceau.texte(g, p, xp, cy, Police.MOYEN, Pinceau.a(GOLD, 255), Pinceau.DROITE);
+            Police pn = Police.MOYEN;
+            float place = xp - wp - 26 - (lx + 46);
+            if (pn.largeur(noms.get(defile + r)) > place) pn = Police.GRAS;
+            Pinceau.texte(g, pn.tenir(noms.get(defile + r), place), lx + 46, cy, pn, Pinceau.a(raretes.get(defile + r), 255), Pinceau.GAUCHE);
+            boolean rien = n.isEmpty() || n.equals("0");
+            Pinceau.texte(g, n, xh, cy, rien ? Police.TEXTE : Police.GRAS, Pinceau.a(rien ? Pinceau.PALE : 0xFFFFFF, 255), Pinceau.CENTRE);
         }
-        super.render(g, mx, my, partial);
+        g.flush();
+        // ---- images : capsule des prix, objets
+        for (int r = 0; r < shown && defile + r < lines.size(); r++) {
+            Line l = lines.get(defile + r);
+            if (l.server) continue;
+            float cy = y0 + r * ROW + ROW / 2f, wp = Police.MOYEN.largeur(prix.get(defile + r));
+            Trace.image(g, ChampMise.image(10), xp - wp - 12.5f, cy - 4.5f, 9, 9, 1);
+            g.pose().pushPose();
+            g.pose().translate(lx + 20.5f, y0 + r * ROW + 5.5f, 0);
+            g.renderItem(l.icon, 0, 0);
+            g.pose().popPose();
+        }
+        dessinerSolde(g, lx + lw - 70, ly + 9, 18, Police.MISE);
+        g.flush();
+    }
+
+    /** Change avec les herals (ferme par le code) : jeton du serveur, solde du compte, taux. */
+    private void ligneServeur(GuiGraphics g, Line l, int y, int xd) {
+        int tx = lx + 46;
+        g.pose().pushPose();
+        g.pose().translate(lx + 21, y + 5, 0);
+        g.pose().scale(1.75f, 1.75f, 1);
+        g.drawString(font, PontEconomieClient.glyphe(), 0, 0, 0xFFFFFFFF, false);
+        g.pose().popPose();
+        String bal = Component.translatable("screen.heralizcasino.cashier.server_balance", PontEconomieClient.montant(serverBalance())).getString();
+        double fee = CasinoConfig.get().caisse.economie.commissionRevente;
+        Component rate = fee > 0
+                ? Component.translatable("screen.heralizcasino.cashier.rate_server_fee", PontEconomieClient.format(l.amount), Chips.text(l.chips),
+                        String.format(java.util.Locale.ROOT, "%.0f", fee * 100))
+                : Component.translatable("screen.heralizcasino.cashier.rate_server", PontEconomieClient.format(l.amount), Chips.text(l.chips));
+        Pinceau.texte(g, Police.GRAS.tenir(bal, xd - tx), tx, y + 9, Police.GRAS, Pinceau.a(CREAM, 255), Pinceau.GAUCHE);
+        Pinceau.texte(g, Police.PETIT.tenir(rate.getString(), xd - tx), tx, y + 19, Police.PETIT, Pinceau.a(GOLD, 255), Pinceau.GAUCHE);
     }
 
     @Override
@@ -236,8 +334,12 @@ public class CashierScreen extends MachineScreen<CashierBlockEntity> {
 
     @Override
     public boolean mouseScrolled(double mx, double my, double delta) {
-        if (lines.size() > shown && mx >= lx && mx < lx + lw && my >= ly && my < ly + lh) {
-            defile = Math.max(0, Math.min(lines.size() - shown, defile - (int) Math.signum(delta)));
+        if (!infoOuvert() && lines.size() > shown && mx >= lx && mx < lx + lw && my >= ly && my < ly + lh) {
+            int d = Math.max(0, Math.min(lines.size() - shown, defile - (int) Math.signum(delta)));
+            if (d != defile) {
+                defile = d;
+                recomposer();
+            }
             return true;
         }
         return super.mouseScrolled(mx, my, delta);

@@ -21,10 +21,16 @@ public abstract class RoundMachineScreen<T extends RoundBlockEntity> extends Mac
 
     /** Bouton "Annuler mes mises" (visible pendant le compte a rebours si le joueur a mise). */
     protected UiButton cancelButton(Dock d) {
-        return d.add(new UiButton(58, 18, Component.translatable("screen.heralizcasino.cancel_bets"), UiAtlas.DARK, b -> {
+        d.ecart();
+        return d.add(new UiButton(54, 19, Component.translatable("screen.heralizcasino.cancel_bets"), UiAtlas.DARK, b -> {
             send(RoundBlockEntity.ACTION_CANCEL);
             click();
-        }).scale(0.85f).when(() -> be.phase == RoundBlockEntity.BETTING && myTotal() > 0));
+        }).when(() -> be.phase == RoundBlockEntity.BETTING && myTotal() > 0));
+    }
+
+    @Override
+    protected long echeance() {
+        return be.phase == RoundBlockEntity.BETTING ? be.bettingEnd : 0;
     }
 
     @Override

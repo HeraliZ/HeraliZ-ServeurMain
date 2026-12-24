@@ -1,15 +1,14 @@
 package fr.heraliz.casino.client.screen;
 
 import fr.heraliz.casino.block.entity.MinesBlockEntity;
+import fr.heraliz.casino.client.WinOverlay;
 import fr.heraliz.casino.client.render.scene.UiAtlas;
 import fr.heraliz.casino.client.screen.ui.UiButton;
 import fr.heraliz.casino.config.CasinoConfig;
 import fr.heraliz.casino.economy.Chips;
 import fr.heraliz.casino.game.mines.MinesRules;
+import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
-
-import java.util.List;
-import java.util.Locale;
 
 /**
  * Demineur : on clique directement sur les dalles de la table 3D. Chaque gemme augmente le gain ; on encaisse
@@ -39,29 +38,51 @@ public class MinesScreen extends MachineScreen<MinesBlockEntity> {
     @Override
     protected void dock(Dock d) {
         if (playing()) {
-            d.add(new UiButton(170, 20, Component.empty(), UiAtlas.GREEN, b -> primary())
+            d.add(new UiButton(210, 28, Component.empty(), UiAtlas.GOLD, b -> primary())
                     .label(() -> Component.translatable("screen.heralizcasino.mines.cashout", Chips.format(be.bet * be.mult100 / 100),
-                            String.format(Locale.ROOT, "%.2f", be.mult100 / 100.0)))
+                            decimale(be.mult100 / 100.0, 2)))
                     .when(() -> playing() && be.revealedCount() > 0));
             return;
         }
         d.bet();
-        d.add(new UiButton(14, 18, Component.literal("−"), UiAtlas.DARK, b -> {
+        d.groupe("heralizcasino.mines.titre");
+        d.add(new UiButton(19, 19, Component.literal("−"), UiAtlas.DARK, b -> {
             mineCount = Math.max(1, mineCount - 1);
             click();
         }));
-        d.add(new UiButton(52, 18, Component.empty(), UiAtlas.DARK, b -> {
+        d.colle();
+        d.add(new UiButton(52, 19, Component.empty(), UiAtlas.DARK, b -> {
             int k = 0;
             while (k < PRESETS.length && PRESETS[k] <= mineCount) k++;
             mineCount = PRESETS[k % PRESETS.length];
             click();
-        }).label(() -> Component.translatable("screen.heralizcasino.mines.count", mineCount)).color(0xFF7A6A).scale(0.85f)
+        }).label(() -> Component.translatable("screen.heralizcasino.mines.count", mineCount)).color(0xFF9A86)
                 .tip(() -> Component.translatable("screen.heralizcasino.mines.count_tip")));
-        d.add(new UiButton(14, 18, Component.literal("+"), UiAtlas.DARK, b -> {
+        d.colle();
+        d.add(new UiButton(19, 19, Component.literal("+"), UiAtlas.DARK, b -> {
             mineCount = Math.min(MinesRules.TILES - 1, mineCount + 1);
             click();
         }));
-        d.button(Component.translatable("screen.heralizcasino.mines.start"), UiAtlas.GOLD, 64, this::primary).when(this::canStart);
+        d.ecart();
+        d.button(Component.translatable("screen.heralizcasino.mines.start"), UiAtlas.GOLD, 104, this::primary).when(this::canStart);
+    }
+
+    /** Explosion deja annoncee (tick de fin), -1 a l'ouverture : une partie finie avant n'est pas rejouee. */
+    private long boumVu = -1;
+
+    @Override
+    protected void init() {
+        super.init();
+        if (boumVu < 0) boumVu = be.phase == MinesBlockEntity.BOOM ? be.endTick : 0;
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (be.phase == MinesBlockEntity.BOOM && be.endTick != boumVu && isMe(be.player)) {
+            boumVu = be.endTick;
+            WinOverlay.montrer(WinOverlay.PERDU, be.bet, 0, be.type.ordinal());
+        }
     }
 
     @Override
@@ -95,7 +116,7 @@ public class MinesScreen extends MachineScreen<MinesBlockEntity> {
         int revealed = be.revealedCount();
         int safe = MinesRules.TILES - be.mines;
         if (revealed >= safe) return "-";
-        return String.format(Locale.ROOT, "x%.2f", CasinoConfig.get().mines.multiplier(be.mines, revealed + 1));
+        return mult(CasinoConfig.get().mines.multiplier(be.mines, revealed + 1));
     }
 
     @Override
@@ -121,14 +142,14 @@ public class MinesScreen extends MachineScreen<MinesBlockEntity> {
     }
 
     @Override
-    protected List<Component> infoExtra() {
+    protected PanneauRegles.Gains gains() {
         MinesRules r = CasinoConfig.get().mines;
-        int m = playing() ? be.mines : mineCount;
-        StringBuilder s = new StringBuilder();
-        for (int k = 1; k <= Math.min(5, MinesRules.TILES - m); k++) {
-            if (k > 1) s.append("  ");
-            s.append(String.format(Locale.ROOT, "x%.2f", r.multiplier(m, k)));
+        int m = playing() ? be.mines : mineCount, sures = MinesRules.TILES - m;
+        PanneauRegles.Gains g = new PanneauRegles.Gains().tete(I18n.get("screen.heralizcasino.mines.count", m));
+        for (int k : new int[]{1, 2, 3, 4, 5, 7, 10, 15, sures}) {
+            if (k > sures || k == sures && g.dernier() == sures) continue;
+            g.ligne(I18n.get("screen.heralizcasino.regles.mines.gemme", k), mult(r.multiplier(m, k))).dernier(k);
         }
-        return List.of(Component.translatable("screen.heralizcasino.mines.info_table", m, s.toString()));
+        return g;
     }
 }

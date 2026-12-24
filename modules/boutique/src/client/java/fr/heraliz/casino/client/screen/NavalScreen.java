@@ -4,7 +4,8 @@ import fr.heraliz.casino.block.entity.DuelBlockEntity;
 import fr.heraliz.casino.block.entity.NavalBlockEntity;
 import fr.heraliz.casino.client.render.scene.UiAtlas;
 import fr.heraliz.casino.client.render.scene.machines.NavalDesign;
-import fr.heraliz.casino.client.screen.ui.UiKit;
+import fr.heraliz.casino.client.screen.ui.Pinceau;
+import fr.heraliz.casino.client.screen.ui.Police;
 import fr.heraliz.casino.game.duel.DuelRules;
 import fr.heraliz.casino.game.duel.NavalBoard;
 import net.minecraft.client.gui.GuiGraphics;
@@ -76,12 +77,12 @@ public class NavalScreen extends DuelScreen<NavalBlockEntity> {
     @Override
     protected void gameDock(Dock d, int side) {
         if (be.step != NavalBlockEntity.SETUP) return;
-        d.button(Component.translatable("screen.heralizcasino.naval.shuffle"), UiAtlas.DARK, 80, () -> {
+        d.button(Component.translatable("screen.heralizcasino.naval.shuffle"), UiAtlas.DARK, 92, () -> {
             drop();
             send(NavalBlockEntity.ACTION_SHUFFLE);
             click();
         }).when(() -> !ready(side)).tip(() -> Component.translatable("screen.heralizcasino.naval.shuffle_tip"));
-        d.button(Component.translatable("screen.heralizcasino.naval.ready"), UiAtlas.GREEN, 64, () -> {
+        d.button(Component.translatable("screen.heralizcasino.naval.ready"), UiAtlas.GOLD, 108, () -> {
             drop();
             send(NavalBlockEntity.ACTION_READY);
             click();
@@ -304,38 +305,41 @@ public class NavalScreen extends DuelScreen<NavalBlockEntity> {
 
     @Override
     protected void renderGame(GuiGraphics g, int mx, int my, float partial) {
+        float y = joueurs(g, 0) + 4;
         if (be.step != NavalBlockEntity.BATTLE && be.phase != DuelBlockEntity.DONE) return;
         int side = mySide();
         int other = side == 0 ? 2 : 3 - side;
-        fleetPanel(g, 10, 26, other);
-        if (side == 0) fleetPanel(g, 10, 26 + 70, 1);
+        y = flotte(g, COIN, y, other) + 4;
+        if (side == 0) flotte(g, COIN, y, 1);
     }
 
-    /** Petit tableau des navires d'un joueur : ceux qui restent a flot, ceux qui sont coules (barres). */
-    private void fleetPanel(GuiGraphics g, int x, int y, int side) {
+    private static final int CASE = 8, FLOTTE_W = 118;
+
+    /** Navires d'un joueur : ceux qui restent a flot, ceux qui sont coules (barres) ; rend le bas du panneau. */
+    private float flotte(GuiGraphics g, float x, float y, int side) {
         int[] wrecks = side == 1 ? be.wrecksA : be.wrecksB;
         int left = NavalBoard.SHIPS.length - be.wrecks(side);
-        int w = 104, h = 16 + NavalBoard.SHIPS.length * 10;
-        g.fill(x, y, x + w, y + h, 0x90101418);
-        g.fill(x, y, x + w, y + 1, 0x805FB8FF);
-        Component title = Component.translatable("screen.heralizcasino.naval.fleet_left", be.name(side), left);
-        UiKit.outlinedFit(g, title, x + 4, y + 4, w - 8, left <= 1 ? RED : CREAM, 0.7f, -1);
+        float h = 19 + NavalBoard.SHIPS.length * 11;
+        String titre = Police.PETIT_GRAS.tenir(Component.translatable("screen.heralizcasino.naval.fleet_left", be.name(side), left).getString(), FLOTTE_W - 18);
+        Pinceau.verre(g, x, y, FLOTTE_W, h, Pinceau.VERRE);
         for (int k = 1; k <= NavalBoard.SHIPS.length; k++) {
             int len = NavalBoard.SHIPS[k - 1];
             boolean sunk = k - 1 < wrecks.length && wrecks[k - 1] >= 0;
-            int ry = y + 14 + (k - 1) * 10;
-            int col = sunk ? 0xFF5A2A26 : 0xFF9FB8CC, edge = sunk ? 0xFF2A1210 : 0xFF3A4A5A;
+            float ry = y + 17 + (k - 1) * 11, cx = x + 9;
+            int c = Pinceau.a(sunk ? 0x6E3A38 : 0x8FB2CC, sunk ? 200 : 255);
             // coque : une case par longueur, proue en pointe
-            int cx = x + 6;
-            for (int i = 0; i < len; i++) {
-                g.fill(cx + i * 9, ry, cx + i * 9 + 8, ry + 7, edge);
-                g.fill(cx + i * 9 + 1, ry + 1, cx + i * 9 + 7, ry + 6, col);
-            }
-            int bx = cx + len * 9;
-            for (int j = 0; j < 4; j++) g.fill(bx + j - 1, ry + j, bx + j, ry + 7 - j, col);
-            UiKit.outlined(g, Component.literal(Integer.toString(len)), x + w - 6, ry, sunk ? GREY : CREAM, 0.7f, 1);
-            if (sunk) g.fill(cx - 2, ry + 3, bx + 4, ry + 4, 0xFFFF4A3A);
+            for (int i = 0; i < len; i++) Pinceau.rect(g, cx + i * (CASE + 0.67f), ry, cx + i * (CASE + 0.67f) + CASE, ry + 6, c);
+            float bx = cx + len * (CASE + 0.67f);
+            for (int j = 0; j < 9; j++) Pinceau.rect(g, bx + j / 3f, ry + j / 3f, bx + (j + 1) / 3f, ry + 6 - j / 3f, c);
+            if (sunk) Pinceau.rect(g, cx - 2, ry + 2.67f, bx + 5, ry + 3.67f, Pinceau.a(RED, 255));
         }
+        Pinceau.texte(g, titre, x + 9, y + 9, Police.PETIT_GRAS, Pinceau.a(left <= 1 ? RED : CREAM, 255), Pinceau.GAUCHE);
+        for (int k = 1; k <= NavalBoard.SHIPS.length; k++) {
+            boolean sunk = k - 1 < wrecks.length && wrecks[k - 1] >= 0;
+            Pinceau.texte(g, Integer.toString(NavalBoard.SHIPS[k - 1]), x + FLOTTE_W - 9, y + 20 + (k - 1) * 11, Police.PETIT_GRAS, Pinceau.a(sunk ? Pinceau.PALE : CREAM, 255),
+                    Pinceau.DROITE);
+        }
+        return y + h;
     }
 
     @Override

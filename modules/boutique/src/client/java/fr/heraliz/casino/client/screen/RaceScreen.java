@@ -7,10 +7,6 @@ import fr.heraliz.casino.economy.Chips;
 import fr.heraliz.casino.game.race.RaceRules;
 import net.minecraft.network.chat.Component;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Locale;
-
 /**
  * Course de chevaux : on choisit sa mise puis son cheval (bouton, ligne du tableau ou couloir en 3D) ;
  * pendant la course, la camera suit le cheval de tete.
@@ -23,17 +19,18 @@ public class RaceScreen extends RoundMachineScreen<HorseRaceBlockEntity> {
     @Override
     protected void dock(Dock d) {
         d.bet();
+        d.groupe("screen.heralizcasino.race.ton_cheval");
         for (int i = 0; i < RaceRules.HORSES; i++) {
             final int h = i;
-            d.add(new UiButton(38, 18, Component.empty(), UiAtlas.DARK, b -> placeBet(h))
-                    .label(() -> Component.literal(String.format(Locale.ROOT, "x%.1f", be.odds[h])))
-                    .swatch(RaceRules.COLORS[h]).scale(0.85f).when(() -> be.acceptingBets()).tip(() -> tip(h)));
+            d.add(new UiButton(43, 19, Component.empty(), UiAtlas.DARK, b -> placeBet(h))
+                    .label(() -> Component.literal("×" + decimale(be.odds[h], 1)))
+                    .swatch(RaceRules.COLORS[h]).when(() -> be.acceptingBets()).tip(() -> tip(h)));
         }
         cancelButton(d);
     }
 
     private Component tip(int h) {
-        Component c = Component.translatable("screen.heralizcasino.race.tip", h + 1, RaceRules.NAMES[h], String.format(Locale.ROOT, "%.2f", be.odds[h]));
+        Component c = Component.translatable("screen.heralizcasino.race.tip", h + 1, RaceRules.NAMES[h], decimale(be.odds[h], 2));
         long mine = myBetOn(h);
         return mine > 0 ? c.copy().append(Component.translatable("screen.heralizcasino.your_bet_suffix", Chips.format(mine))) : c;
     }
@@ -77,13 +74,9 @@ public class RaceScreen extends RoundMachineScreen<HorseRaceBlockEntity> {
     }
 
     @Override
-    protected List<Component> infoExtra() {
-        List<Component> out = new ArrayList<>();
-        for (int i = 0; i < RaceRules.HORSES; i++) {
-            final int h = i;
-            out.add(Component.literal((i + 1) + ". ").append(Component.literal(RaceRules.NAMES[i]).withStyle(s -> s.withColor(RaceRules.COLORS[h])))
-                    .append(Component.literal(String.format(Locale.ROOT, "  x%.2f", be.odds[i]))));
-        }
-        return out;
+    protected PanneauRegles.Gains gains() {
+        PanneauRegles.Gains g = new PanneauRegles.Gains();
+        for (int i = 0; i < RaceRules.HORSES; i++) g.ligne((i + 1) + ". " + RaceRules.NAMES[i], "×" + decimale(be.odds[i], 2));
+        return g;
     }
 }

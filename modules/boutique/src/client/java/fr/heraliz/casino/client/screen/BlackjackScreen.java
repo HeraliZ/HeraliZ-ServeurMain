@@ -6,9 +6,9 @@ import fr.heraliz.casino.economy.Chips;
 import fr.heraliz.casino.game.cards.BlackjackRules;
 import fr.heraliz.casino.game.cards.BlackjackTable;
 import fr.heraliz.casino.game.cards.Cards;
+import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 
-import java.util.List;
 import java.util.Locale;
 
 /**
@@ -40,20 +40,26 @@ public class BlackjackScreen extends MachineScreen<BlackjackBlockEntity> {
     @Override
     protected void dock(Dock d) {
         if (myTurn()) {
-            d.button(Component.translatable("screen.heralizcasino.bj.hit"), UiAtlas.GREEN, 62, () -> act(BlackjackBlockEntity.ACTION_HIT))
+            d.button(Component.translatable("screen.heralizcasino.bj.hit"), UiAtlas.GREEN, 78, () -> act(BlackjackBlockEntity.ACTION_HIT))
                     .when(() -> myTurn() && t().canAct(now()));
-            d.button(Component.translatable("screen.heralizcasino.bj.stand"), UiAtlas.RED, 62, () -> act(BlackjackBlockEntity.ACTION_STAND))
+            d.button(Component.translatable("screen.heralizcasino.bj.stand"), UiAtlas.RED, 78, () -> act(BlackjackBlockEntity.ACTION_STAND))
                     .when(() -> myTurn() && t().canAct(now()));
-            d.button(Component.translatable("screen.heralizcasino.bj.double"), UiAtlas.BLUE, 62, () -> act(BlackjackBlockEntity.ACTION_DOUBLE))
+            d.button(Component.translatable("screen.heralizcasino.bj.double"), UiAtlas.GOLD, 78, () -> act(BlackjackBlockEntity.ACTION_DOUBLE))
                     .when(() -> myTurn() && t().canDouble(now()) && t().bets[t().active] <= balance())
                     .tip(() -> Component.translatable("screen.heralizcasino.bj.double_tip"));
-            d.button(Component.translatable("screen.heralizcasino.bj.split"), UiAtlas.PURPLE, 62, () -> act(BlackjackBlockEntity.ACTION_SPLIT))
+            d.button(Component.translatable("screen.heralizcasino.bj.split"), UiAtlas.BLUE, 78, () -> act(BlackjackBlockEntity.ACTION_SPLIT))
                     .when(() -> myTurn() && t().canSplit(now()) && t().bets[0] <= balance())
                     .tip(() -> Component.translatable("screen.heralizcasino.bj.split_tip"));
             return;
         }
         d.bet();
-        d.button(Component.translatable("screen.heralizcasino.bj.deal"), UiAtlas.GOLD, 96, this::primary).when(this::canDeal);
+        d.ecart();
+        d.button(Component.translatable("screen.heralizcasino.bj.deal"), UiAtlas.GOLD, 118, this::primary).when(this::canDeal);
+    }
+
+    @Override
+    protected long echeance() {
+        return myTurn() ? t().deadline : 0;
     }
 
     private void act(int action) {
@@ -102,17 +108,21 @@ public class BlackjackScreen extends MachineScreen<BlackjackBlockEntity> {
     protected int statusColor() {
         BlackjackTable t = t();
         if (myTurn()) return (t.deadline - now()) / 20 <= 5 ? RED : GREEN;
-        if (now() >= t.settleTick && t.phase != BlackjackTable.IDLE) return t.totalPayout() > t.totalBet() ? GOLD : t.totalPayout() == t.totalBet() ? CREAM : GREY;
+        if (now() >= t.settleTick && t.phase != BlackjackTable.IDLE) return t.totalPayout() > t.totalBet() ? GOLD : t.totalPayout() == t.totalBet() ? BLUE : RED;
         return CREAM;
     }
 
     @Override
-    protected List<Component> infoExtra() {
+    protected PanneauRegles.Gains gains() {
         BlackjackRules r = t().rules();
-        return List.of(Component.translatable("screen.heralizcasino.bj.rules_pays", ratio(r.blackjackPays)),
-                Component.translatable(r.dealerHitsSoft17 ? "screen.heralizcasino.bj.h17" : "screen.heralizcasino.bj.s17"),
-                Component.translatable("screen.heralizcasino.bj.double_tip"),
-                Component.translatable("screen.heralizcasino.bj.split_tip"));
+        String[] bj = ratio(r.blackjackPays).split(":");
+        return new PanneauRegles.Gains()
+                .ligne(I18n.get("screen.heralizcasino.regles.bj.blackjack"), I18n.get("screen.heralizcasino.regles.contre", bj[0], bj[1]))
+                .ligne(I18n.get("screen.heralizcasino.regles.bj.gagne"), I18n.get("screen.heralizcasino.regles.contre", "1", "1"))
+                .ligne(I18n.get("screen.heralizcasino.regles.bj.egalite"), I18n.get("overlay.heralizcasino.push_sub"))
+                .note(Component.translatable(r.dealerHitsSoft17 ? "screen.heralizcasino.bj.h17" : "screen.heralizcasino.bj.s17"))
+                .note(Component.translatable("screen.heralizcasino.bj.double_tip"))
+                .note(Component.translatable("screen.heralizcasino.bj.split_tip"));
     }
 
     /** 1.2 -> "6:5", 1.5 -> "3:2". */
