@@ -34,6 +34,150 @@
    "console": "weather clear 100000"
   },
   {
+   "console": "execute in minecraft:overworld run tp @j 422.5 73.98 -77.5 336 4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    336,
+    4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "barrage_salle_commande"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 499.0 97.38 -292.0 82 8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 499.0 0 -292.0 positioned over motion_blocking_no_leaves run tp @j ~ ~3.38 ~ 82 8"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    82,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "barrage_gardien"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 398.0 89.38 -74.0 235 -6"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    235,
+    -6
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "barrage_vannes"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 445.5 80.58 -96.0 90 4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    90,
+    4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "barrage_galerie"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 457.5 96.98 -100.5 90 30"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    90,
+    30
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "barrage_tour_escalier"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 893.0 90.45 -590.0 330 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 893.0 0 -590.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 330 0"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    330,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "base_sentinelle_arrivee"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 899.0 89.08 -561.0 270 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 899.0 0 -561.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 270 0"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    270,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "base_sentinelle_portail"
+  },
+  {
    "console": "execute in minecraft:overworld run tp @j 884.0 106.38 -590.0 315 16"
   },
   {
@@ -82,13 +226,13 @@
    "capture": "base_sentinelle_place_armes"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j 1046.0 113.75 -478.0 180 20"
+   "console": "execute in minecraft:overworld run tp @j 1033.0 101.13 -528.0 180 14"
   },
   {
    "attendre": 150
   },
   {
-   "console": "execute in minecraft:overworld positioned 1046.0 0 -478.0 positioned over motion_blocking_no_leaves run tp @j ~ ~20.38 ~ 180 20"
+   "console": "execute in minecraft:overworld positioned 1033.0 0 -528.0 positioned over motion_blocking_no_leaves run tp @j ~ ~10.38 ~ 180 14"
   },
   {
    "attendre": 20
@@ -96,7 +240,7 @@
   {
    "regard": [
     180,
-    20
+    14
    ]
   },
   {
@@ -212,126 +356,6 @@
   },
   {
    "capture": "base_sentinelle_archives"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j 1095.5 89.00 -541.5 120 0"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "regard": [
-    120,
-    0
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "base_sentinelle_refectoire_creve"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j 966.5 91.00 -626.5 195 16"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "regard": [
-    195,
-    16
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "base_sentinelle_fosse_du_garage"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j 1045.4 89.00 -630.6 145 6"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "regard": [
-    145,
-    6
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "base_sentinelle_soute_bleue"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j 1149.5 88.00 -602.5 180 0"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "regard": [
-    180,
-    0
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "base_sentinelle_stand_de_tir"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j -640.0 77.95 -977.0 95 0"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "console": "execute in minecraft:overworld positioned -640.0 0 -977.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 95 0"
-  },
-  {
-   "attendre": 20
-  },
-  {
-   "regard": [
-    95,
-    0
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "belcourt_grande_rue_est"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j -812.0 73.58 -938.0 80 0"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "console": "execute in minecraft:overworld positioned -812.0 0 -938.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 80 0"
-  },
-  {
-   "attendre": 20
-  },
-  {
-   "regard": [
-    80,
-    0
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "belcourt_centre"
   },
   {
    "console": "diag etat"

@@ -61,7 +61,7 @@ def arbres(D):
         l = []
         for k, c in enumerate(d["cases"]):
             b = d["dur"].get(str(k))
-            l.append("%d,%d,%d" % tuple(c) + ("" if b is None else ",%s,%s,%s,%s" % tuple(n(b[j]) for j in (0, 2, 3, 5))) + ("!" if k in d["vides"] else ""))
+            l.append("%d,%d,%d" % tuple(c) + ("" if b is None else ",%s,%s,%s,%s" % tuple(n(b[j]) for j in (0, 2, 3, 5)) + ("," + n(b[4]) if b[4] < 16 else "")) + ("~" if k in d["eau"] else "") + ("!" if k in d["vides"] else ""))
         t, m = ";".join(l), []
         while t:
             m.append(t[:112])

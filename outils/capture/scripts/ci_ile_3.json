@@ -94,21 +94,21 @@
    "capture": "aerodrome_bar_du_mess"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j -311.0 68.50 -1305.0 172 4"
+   "console": "execute in minecraft:overworld run tp @j -322.0 67.38 -1345.0 176 2"
   },
   {
    "attendre": 150
   },
   {
-   "console": "execute in minecraft:overworld positioned -311.0 0 -1305.0 positioned over motion_blocking_no_leaves run tp @j ~ ~2.38 ~ 172 4"
+   "console": "execute in minecraft:overworld positioned -322.0 0 -1345.0 positioned over motion_blocking_no_leaves run tp @j ~ ~1.38 ~ 176 2"
   },
   {
    "attendre": 20
   },
   {
    "regard": [
-    172,
-    4
+    176,
+    2
    ]
   },
   {
@@ -320,6 +320,24 @@
   },
   {
    "capture": "arctique_commandement"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -436.0 66.98 -1368.0 180 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    180,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "arctique_hangar_avion"
   },
   {
    "console": "diag etat"

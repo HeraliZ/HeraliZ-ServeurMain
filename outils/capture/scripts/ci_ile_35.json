@@ -1,0 +1,358 @@
+{
+ "_lisez_moi": [
+  "Nouvelle carte (outils/ile, Release « carte-ile ») : une photo par endroit. Écrit par un programme de l'atelier du 24/12."
+ ],
+ "options": {
+  "vue": 8,
+  "largeur": 1600,
+  "carte": "carte-ile"
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -627.0 80.08 772.0 200 2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -627.0 0 772.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 200 2"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    200,
+    2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "valmont_champs"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -764.0 82.08 735.0 20 -10"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -764.0 0 735.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 20 -10"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    20,
+    -10
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "valmont_echafaudage"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -632.0 85.20 996.0 50 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -632.0 0 996.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 50 0"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    50,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "valmont_gare"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 496.0 70.95 396.0 274 -16"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 496.0 0 396.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 274 -16"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    274,
+    -16
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "vertigny_avenue_sous_la_tour"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 538.0 71.08 349.0 135 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 538.0 0 349.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 135 -4"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    135,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "vertigny_place_foret"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 374.0 74.70 283.0 275 -10"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 374.0 0 283.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 275 -10"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    275,
+    -10
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "vertigny_rue_du_pont"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 392.0 81.08 196.0 268 2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    268,
+    2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "vertigny_voie_express"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 440.0 108.08 225.0 270 5"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    270,
+    5
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "vertigny_grue_couchee"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 358.7 85.98 413.3 45 12"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    45,
+    12
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "vertigny_bibliotheque"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 419.5 63.98 319.4 180 8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    180,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "vertigny_salle_des_coffres"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 505.0 67.08 300.0 270 2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    270,
+    2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "vertigny_rue_inondee"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 520.0 67.08 301.0 175 -16"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    175,
+    -16
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "vertigny_ile_du_figuier"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 394.0 72.58 330.0 190 -12"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 394.0 0 330.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 190 -12"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    190,
+    -12
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "vertigny_rue_des_tilleuls"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 495.5 58.98 327.5 270 2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    270,
+    2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "vertigny_quai_du_metro"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 528.0 91.78 419.4 180 18"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    180,
+    18
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "vertigny_dans_la_tour_couchee"
+  },
+  {
+   "console": "diag etat"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "fin": true
+  }
+ ]
+}

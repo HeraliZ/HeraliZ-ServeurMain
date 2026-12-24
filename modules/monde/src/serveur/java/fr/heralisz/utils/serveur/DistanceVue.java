@@ -1,19 +1,26 @@
 package fr.heralisz.utils.serveur;
 
 import fr.heralisz.utils.HeraliszUtils;
+import net.minecraft.network.protocol.game.ClientboundSetChunkCacheRadiusPacket;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.players.PlayerList;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.common.ForgeConfigSpec;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.entity.EntityTravelToDimensionEvent;
 import net.minecraftforge.event.level.LevelEvent;
 import net.minecraftforge.event.server.ServerStartedEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.config.ModConfig;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Distance de vue du serveur imposée par HeraliZ (heraliz_distances-server.toml, 24/10, pour 50 joueurs) : le
@@ -26,8 +33,9 @@ import java.util.List;
  * de lui autant de terrain qu'ailleurs (banc du 01/11 : 4 ms par tick et ~11 700 tronçons pour 15 joueurs). Posée après la
  * vue générale, et à l'arrivée d'un monde chargé plus tard. La carte, le spawn et les bases gardent la vue générale.
  * <p>24/12 : {@code vue_joueurs}, la vue ANNONCÉE au jeu de chaque joueur. Mohist envoie les tronçons selon la vue ci-dessus (8), mais annonce au
- * joueur le {@code view-distance} du server.properties (6) à la connexion, au changement de monde et à la réapparition (PlayerList,
- * {@code spigotConfig.viewDistance}) : son jeu ferme la brume à 96 blocs et jette les tronçons plus lointains, envoyés pour rien.
+ * joueur le {@code view-distance} du server.properties (6) à la connexion et à la réapparition (PlayerList, {@code spigotConfig.viewDistance}) : son jeu
+ * ferme la brume à 96 blocs et jette les tronçons plus lointains, envoyés pour rien. Et il n'annonce rien quand un mod téléporte vers un autre monde
+ * ({@link #voyage}) : le jeu garderait la vue du monde quitté.
  */
 final class DistanceVue {
     private DistanceVue() {
@@ -58,13 +66,17 @@ final class DistanceVue {
         ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER, SPEC, "heraliz_distances-server.toml");
         MinecraftForge.EVENT_BUS.addListener(DistanceVue::demarre);
         MinecraftForge.EVENT_BUS.addListener(DistanceVue::mondeCharge);
+        MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, DistanceVue::voyage);
     }
 
     private static boolean pret;
+    /** Vue annoncée aux joueurs de chaque monde (vide : celle de Mohist). */
+    private static final Map<ResourceKey<Level>, Integer> ANNONCEES = new HashMap<>();
 
     private static void demarre(ServerStartedEvent e) {
         MinecraftServer s = e.getServer();
         PlayerList l = s.getPlayerList();
+        ANNONCEES.clear();
         try {
             int vue = VUE.get(), sim = SIMULATION.get();
             if (vue > 0 && vue != l.getViewDistance()) {
@@ -96,8 +108,19 @@ final class DistanceVue {
     }
 
     /**
+     * Changement de monde par téléportation (spawn, carte, arènes) : la vue du monde d'arrivée part juste avant lui, donc avant ses tronçons. Dernier
+     * écouteur : personne ne peut plus refuser le voyage.
+     */
+    private static void voyage(EntityTravelToDimensionEvent e) {
+        Integer vue = ANNONCEES.get(e.getDimension());
+        if (vue != null && e.getEntity() instanceof ServerPlayer p && p.connection != null) {
+            p.connection.send(new ClientboundSetChunkCacheRadiusPacket(vue));
+        }
+    }
+
+    /**
      * Vue annoncée aux joueurs de ce monde ({@code vue_joueurs}), {@code vue} tronçons au plus : écrite là où Mohist la lit pour ses paquets de connexion et de
-     * changement de monde. Le jeu la reçoit donc avant ses tronçons : aucun n'est jeté.
+     * réapparition. Le jeu la reçoit donc avant ses tronçons : aucun n'est jeté.
      */
     private static void annoncer(ServerLevel lv, int vue) {
         int voulue = VUE_JOUEURS.get();
@@ -108,6 +131,7 @@ final class DistanceVue {
             // champ ajouté à Level par CraftBukkit, inconnu à la compilation ; sans lui (jeu solo), Minecraft annonce déjà la vraie vue
             Object spigot = Level.class.getField("spigotConfig").get(lv);
             spigot.getClass().getField("viewDistance").setInt(spigot, voulue);
+            ANNONCEES.put(lv.dimension(), voulue);
             HeraliszUtils.LOG.info("[utils] vue annoncée aux joueurs de {} : {} tronçons", id, voulue);
         } catch (NoSuchFieldException ex) {
             HeraliszUtils.LOG.debug("[utils] pas de réglage Spigot : vue_joueurs sans effet");

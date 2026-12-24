@@ -251,7 +251,7 @@ def arbres(s, especes=None, apercu=None):
         feuilles = [q.p for q, g in zip(m.f, m.genre) if g > 0] or [q.p for q in m.f if _loin_axe(q.p) > 1.8 * m.rayon + 6]    # arbre mort : ses branches
         haut = max(float(q.p[:, 1].max()) for q in m.f) / 16
         D.append(dict(nom=nom, espece=e, taille=AR.taille(e, haut), hauteur=int(round(haut)), troncs=len(m.tronc), souche="arbre_souche_" + nom if d["souche"] else "",
-                      brule=bool(AR.ESPECES[e][1][f].get("brule")), tons=AR.TONS[e], cases=[list(c) for c in cases], dur={str(cases.index(c)): b for c, b in m.dur.items()}, vides=vides,
+                      brule=bool(AR.ESPECES[e][1][f].get("brule")), tons=AR.TONS[e], cases=[list(c) for c in cases], eau=[0] if AR.ESPECES[e][1][f].get("eau") else [], dur={str(cases.index(c)): b for c, b in m.dur.items()}, vides=vides,
                       faces=list(d["faces"]), tronc=round(m.rayon / 16, 2), couronne=round(max([_loin_axe(p) for p in feuilles] or [16.0]) / 16, 1),
                       nu=round(max(0, min([float(p[:, 1].min()) for p in feuilles] or [0])) / 16, 1)))
     AR.figer([(q["nom"], q["cases"], q["troncs"]) for q in D])
@@ -265,10 +265,12 @@ def arbres(s, especes=None, apercu=None):
 
 
 def etiquettes(dossier, D):
-    """Étiquettes de blocs : toutes les formes d'arbres, toutes les souches (lues par HeraliZ Récolte). Jamais minecraft:leaves : les balles la traversent, tronc compris."""
+    """Étiquettes de blocs : toutes les formes d'arbres, les rochers, toutes les souches (lues par HeraliZ Récolte). Jamais minecraft:leaves : les balles la traversent,
+    tronc compris."""
     d = Path(dossier)
     d.mkdir(parents=True, exist_ok=True)
-    for nom, l in (("arbres", ["%s:arbre_%s" % (NS, q["nom"]) for q in D]), ("arbres_souches", ["%s:%s" % (NS, q["souche"]) for q in D if q["souche"]])):
+    for nom, l in (("arbres", ["%s:arbre_%s" % (NS, q["nom"]) for q in D if not q["espece"].startswith("rocher")]),
+                   ("rochers", ["%s:arbre_%s" % (NS, q["nom"]) for q in D if q["espece"].startswith("rocher")]), ("arbres_souches", ["%s:%s" % (NS, q["souche"]) for q in D if q["souche"]])):
         (d / (nom + ".json")).write_text(json.dumps({"replace": False, "values": l}, ensure_ascii=False, indent=1) + "\n", encoding="utf8")
 
 

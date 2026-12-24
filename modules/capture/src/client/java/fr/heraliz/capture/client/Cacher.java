@@ -49,14 +49,19 @@ final class Cacher {
         for (JsonElement e : l) (FAMILLES.contains(e.getAsString()) ? noyau : ici).add(e.getAsString());
         cachees = Set.copyOf(ici);
         zones(ici.contains("zones"));
-        ordre("fr.heralisz.utils.ambiance.Ciel", "apresTerrain", !ici.contains("ordre"));
-        ordre("fr.heralisz.utils.routes.RoutesRendu", "avantTerrain", !ici.contains("ordre"));
+        bascules(ici);
         try {
             Class.forName("fr.heraliz.noyau.client.leger.Legers").getMethod("cacher", List.class).invoke(null, noyau);
         } catch (ReflectiveOperationException | LinkageError ex) {
             if (!noyau.isEmpty()) throw new IllegalStateException("noyau sans versions légères", ex);
         }
         mc.levelRenderer.allChanged();
+    }
+
+    /** Ceux qui changent tout de suite, sans refaire de morceau de carte ({@link Comparer}). */
+    static void bascules(List<String> noms) {
+        ordre("fr.heralisz.utils.ambiance.Ciel", "apresTerrain", !noms.contains("ordre"));
+        ordre("fr.heralisz.utils.routes.RoutesRendu", "avantTerrain", !noms.contains("ordre"));
     }
 
     /** Interrupteur d'un dessin du module monde. */

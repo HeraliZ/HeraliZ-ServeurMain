@@ -316,52 +316,40 @@
    "capture": "aerodrome_carburant"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j -134.0 77.38 -893.0 140 -4"
+   "console": "execute in minecraft:overworld run tp @j 129.5 76.00 -890.0 316 6"
   },
   {
    "attendre": 150
   },
   {
-   "console": "execute in minecraft:overworld positioned -134.0 0 -893.0 positioned over motion_blocking_no_leaves run tp @j ~ ~1.38 ~ 140 -4"
-  },
-  {
-   "attendre": 20
-  },
-  {
    "regard": [
-    140,
-    -4
+    316,
+    6
    ]
   },
   {
    "attendre": 14
   },
   {
-   "capture": "aerodrome_radio"
+   "capture": "aerodrome_chasseur_au_hangar"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j 78.0 76.78 -849.0 105 4"
+   "console": "execute in minecraft:overworld run tp @j 258.0 76.00 -888.5 308 2"
   },
   {
    "attendre": 150
   },
   {
-   "console": "execute in minecraft:overworld positioned 78.0 0 -849.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.78 ~ 105 4"
-  },
-  {
-   "attendre": 20
-  },
-  {
    "regard": [
-    105,
-    4
+    308,
+    2
    ]
   },
   {
    "attendre": 14
   },
   {
-   "capture": "aerodrome_parking"
+   "capture": "aerodrome_bimoteur"
   },
   {
    "console": "execute in minecraft:overworld run tp @j 176.0 76.08 -823.0 350 0"

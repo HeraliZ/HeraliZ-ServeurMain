@@ -42,7 +42,8 @@ final class BlocsRue {
         // ---- arbres de l'île : un bloc par forme (tronc plein, feuillage traversé)
         // (incassable à la main : HeraliZ Récolte l'abat à la hache, laisse sa souche et le fait repousser)
         for (Arbre.Forme f : FormesArbres.TOUTES) {
-            Blocs.bloc("arbre_" + f.nom(), () -> Arbre.creer(prop(SoundType.WOOD, MapColor.PLANT).strength(-1.0f, 6.0f), f));
+            boolean pierre = f.espece().startsWith("rocher");               // même système : des cases, des versions de loin ; jamais coupé (Taille.BUISSON)
+            Blocs.bloc("arbre_" + f.nom(), () -> Arbre.creer(prop(pierre ? SoundType.STONE : SoundType.WOOD, pierre ? MapColor.STONE : MapColor.PLANT).strength(-1.0f, 6.0f), f));
             if (!f.souche().isEmpty()) Blocs.BLOCS.register(f.souche(), () -> new Souche(prop(SoundType.WOOD, MapColor.WOOD).strength(-1.0f, 6.0f).replaceable(), f));
         }
     }

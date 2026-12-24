@@ -17,6 +17,7 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LiquidBlockContainer;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.SoundType;
@@ -25,6 +26,8 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -41,8 +44,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * {@link #forme()} (hauteur, taille, espèce, souche), {@link #estTronc}, {@link #cases}, {@link #poser}, {@link #retirer}.
  * Modèles (de près, _loin, _horizon) et données : modules/monde/outils/rue (arbres.py, {@link FormesArbres}).
  */
-public class Arbre extends Block {
-    /** Taille d'un arbre : petit (moins de 8 blocs), moyen (moins de 13), grand (moins de 20), géant. */
+public class Arbre extends Block implements LiquidBlockContainer {
+    /** Taille d'un arbre : petit (moins de 8 blocs), moyen (moins de 13), grand (moins de 20), géant. BUISSON : tout ce qui ne se coupe pas (buisson, rocher, tronc couché, roseaux). */
     public enum Taille { BUISSON, PETIT, MOYEN, GRAND, GEANT }
 
     /**
@@ -90,29 +93,37 @@ public class Arbre extends Block {
     /** [case][sens] : collision du tronc, null pour le feuillage. */
     private final VoxelShape[][] troncs;
     private final boolean[] vides;
+    /** [case] : le pied d'un roseau dans l'eau, qui reste un bloc d'eau. */
+    private final boolean[] eaux;
 
-    private Arbre(Properties p, Forme f, IntegerProperty c, int[][] places, VoxelShape[][] troncs, boolean[] vides) {
+    private Arbre(Properties p, Forme f, IntegerProperty c, int[][] places, VoxelShape[][] troncs, boolean[] vides, boolean[] eaux) {
         super(p);
         this.forme = f;
         this.caseN = c;
         this.places = places;
         this.troncs = troncs;
         this.vides = vides;
+        this.eaux = eaux;
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(c, 0));
     }
 
-    /** cases de la forme : « x,y,z » par case, séparées par « ; », suivi de « ,x0,z0,x1,z1 » pour une collision (pixels) et de « ! » si elle n'a aucun modèle. */
+    /**
+     * cases de la forme : « x,y,z » par case, séparées par « ; », suivi de « ,x0,z0,x1,z1 » pour une collision (pixels), de sa hauteur si elle ne monte pas
+     * jusqu'en haut de la case (dessus d'un rocher, tronc couché), de « ~ » si elle reste pleine d'eau et de « ! » si elle n'a aucun modèle.
+     */
     public static Arbre creer(Properties p, Forme f) {
         String[] l = f.cases().split(";");
         int[][] places = new int[l.length][];
         VoxelShape[][] troncs = new VoxelShape[l.length][];
-        boolean[] vides = new boolean[l.length];
+        boolean[] vides = new boolean[l.length], eaux = new boolean[l.length];
         for (int c = 0; c < l.length; c++) {
             vides[c] = l[c].endsWith("!");
-            String[] v = (vides[c] ? l[c].substring(0, l[c].length() - 1) : l[c]).split(",");
+            eaux[c] = l[c].indexOf('~') > 0;
+            String[] v = l[c].replace("!", "").replace("~", "").split(",");
             places[c] = new int[] {Integer.parseInt(v[0]), Integer.parseInt(v[1]), Integer.parseInt(v[2])};
             if (v.length > 3) {
-                VoxelShape t = Deco.boite(Double.parseDouble(v[3]), 0, Double.parseDouble(v[4]), Double.parseDouble(v[5]), 16, Double.parseDouble(v[6]));
+                VoxelShape t = Deco.boite(Double.parseDouble(v[3]), 0, Double.parseDouble(v[4]), Double.parseDouble(v[5]), v.length > 7 ? Double.parseDouble(v[7]) : 16,
+                        Double.parseDouble(v[6]));
                 troncs[c] = new VoxelShape[4];
                 for (Direction d : Direction.Plane.HORIZONTAL) troncs[c][d.get2DDataValue()] = Deco.tourner(t, d);
             }
@@ -120,7 +131,7 @@ public class Arbre extends Block {
         IntegerProperty c = IntegerProperty.create("case", 0, Math.max(1, l.length - 1));
         EN_COURS.set(c);
         try {
-            Arbre a = new Arbre(p, f, c, places, troncs, vides);
+            Arbre a = new Arbre(p, f, c, places, troncs, vides, eaux);
             TOUS.add(a);
             return a;
         } finally {
@@ -207,7 +218,7 @@ public class Arbre extends Block {
     public void retirer(LevelAccessor l, BlockPos pied, Direction f, int drapeaux) {
         for (int k = places.length - 1; k >= 0; k--) {
             BlockPos o = decaler(pied, f, k, 1);
-            if (l.getBlockState(o) == etat(f, k)) l.setBlock(o, Blocks.AIR.defaultBlockState(), drapeaux);
+            if (l.getBlockState(o) == etat(f, k)) l.setBlock(o, eaux[k] ? Blocks.WATER.defaultBlockState() : Blocks.AIR.defaultBlockState(), drapeaux);
         }
     }
 
@@ -240,6 +251,7 @@ public class Arbre extends Block {
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext c) {
         Direction f = c.getHorizontalDirection().getOpposite();
+        if (eaux[0] && !c.getLevel().getFluidState(c.getClickedPos()).isSourceOfType(Fluids.WATER)) return null;
         return tient(c.getLevel(), c.getClickedPos(), f) ? etat(f, 0) : null;
     }
 
@@ -279,6 +291,23 @@ public class Arbre extends Block {
     @Override
     public boolean canBeReplaced(BlockState s, Fluid f) {
         return false;
+    }
+
+    /** L'eau qui coule contourne les arbres, les buissons et les roseaux : sans cela, elle prendrait la place du feuillage que l'on traverse. */
+    @Override
+    public boolean canPlaceLiquid(BlockGetter l, BlockPos p, BlockState s, Fluid f) {
+        return false;
+    }
+
+    @Override
+    public boolean placeLiquid(LevelAccessor l, BlockPos p, BlockState s, FluidState f) {
+        return false;
+    }
+
+    @Override
+    public FluidState getFluidState(BlockState s) {
+        int k = numero(s);
+        return k < eaux.length && eaux[k] ? Fluids.WATER.getSource(false) : super.getFluidState(s);
     }
 
     /** Une explosion ne mange pas la forêt, et le feuillage ne l'arrête pas. */
@@ -334,6 +363,6 @@ public class Arbre extends Block {
 
     @Override
     public SoundType getSoundType(BlockState s, LevelReader l, BlockPos p, Entity e) {
-        return tronc(s).isEmpty() ? SoundType.GRASS : SoundType.WOOD;
+        return tronc(s).isEmpty() ? SoundType.GRASS : soundType;
     }
 }

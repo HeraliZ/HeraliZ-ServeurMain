@@ -105,6 +105,29 @@ class Planche:
         self.lieux[cle] = (x + m, y + m, l, h)
         return x + m, y + m
 
+    def loger(self, l, h, toit):
+        """Coin de la place la plus basse où un morceau (l, h) tient, marges comprises, sous le profil « toit » (mis à jour)."""
+        m = np.lib.stride_tricks.sliding_window_view(toit, l).max(1)
+        x = int(np.argmin(m))
+        y = int(m[x])
+        toit[x:x + l] = y + h
+        return x, y
+
+    def ranger(self):
+        """Range de nouveau toutes les images au plus serré, les plus hautes d'abord : à appeler avant de dessiner quoi que ce soit avec elles. Une grande image de moins à garder
+        en mémoire pour la carte graphique."""
+        m = self.marge
+        l = [(cle, self.a[y - m:y + h + m, x - m:x + b + m].copy()) for cle, (x, y, b, h) in self.lieux.items()]
+        self.a[:], self.pris[:], self.toit = 0, False, np.zeros(self.L, int)
+        for cle, b in sorted(l, key=lambda q: (-q[1].shape[0], -q[1].shape[1], q[0])):
+            h, c = b.shape[:2]
+            x, y = self.loger(c, h, self.toit)
+            if y + h > self.H:
+                raise SystemExit("planche %s pleine : %s" % (self.nom, cle))
+            self.a[y:y + h, x:x + c], self.pris[y:y + h, x:x + c] = b, True
+            self.lieux[cle] = (x + m, y + m, c - 2 * m, h - 2 * m)
+        self.x, self.y, self.h = 0, int(self.toit.max()), 0
+
     def image(self):
         from PIL import Image
         a = np.clip(self.a, 0, 1)

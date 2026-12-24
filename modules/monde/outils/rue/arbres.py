@@ -289,9 +289,9 @@ class Couronne:
         return [(tuple(int(z) for z in q[i]), (D[i] * d[i] - 0.42 * self.u[lobe[i]]) / self.a * 16) for i in pris]
 
 
-def coeur(m, P, cle, C, r, k=0.80, cote=34.0, teinte=1.0):
+def coeur(m, P, cle, C, r, k=0.80, cote=34.0, teinte=1.0, plancher=None):
     """Cœur de la couronne : une enveloppe opaque de feuillage sombre, une seule face, peinte une seule fois. Elle bouche les trous entre les touffes et cache ce qui est
-    derrière ; l'intérieur est vide. k : grandeur par rapport à la couronne ; cote : grandeur d'un pan, au plus (px)."""
+    derrière ; l'intérieur est vide. k : grandeur par rapport à la couronne ; cote : grandeur d'un pan, au plus (px) ; plancher : hauteur sous laquelle elle ne descend pas (px)."""
     n, ne, dep, x, y, L, H = 6, 3, r.uniform(0, 6), *P.lieux[cle]
     while True:                                                         # assez de pans pour que chacun tienne à portée d'une case
         q = np.random.default_rng(7)
@@ -300,6 +300,9 @@ def coeur(m, P, cle, C, r, k=0.80, cote=34.0, teinte=1.0):
             w, h = dep + 2 * math.pi * (np.arange(n) + q.uniform(-0.08, 0.08, n)) / n, math.pi * i / ne
             an.append(C.point(np.stack([math.sin(h) * np.cos(w), np.full(n, math.cos(h)), math.sin(h) * np.sin(w)], 1), k))
         haut, bas = C.point(np.array([[0, 1.0, 0]]), k)[0], C.point(np.array([[0, -1.0, 0]]), k)[0]
+        if plancher is not None:                                        # dessous aplati et relevé : on se tient sous l'arbre sans avoir le cœur devant les yeux
+            for l in an + [bas]:
+                l[..., 1] = np.maximum(l[..., 1], plancher + q.uniform(-2.5, 2.5, np.shape(l[..., 1])))
         pans = [[an[i][j], an[i + 1][j], an[i + 1][(j + 1) % n], an[i][(j + 1) % n]] for i in range(ne - 2) for j in range(n)]
         pans += [[ap, l[j], l[(j + 1) % n], l[(j + 2) % n]] for ap, l in ((haut, an[0]), (bas, an[-1])) for j in range(0, n, 2)]
         tour = max((np.ptp([p[1], p[2]], axis=0)[[0, 2]].max() for p in pans[:(ne - 2) * n]), default=0)
@@ -317,6 +320,21 @@ def coeur(m, P, cle, C, r, k=0.80, cote=34.0, teinte=1.0):
             q, uv = q[::-1], uv[::-1]
         m.feuille(q, uv, teinte, opaque=0.97, deux=False)
     return m
+
+
+def frange(m, P, images, C, r, n, k=0.72, sortie=20.0, chute=9.0, y=-0.22):
+    """Feuillage déchiqueté tout autour du dessous du cœur : vu d'en bas, ses pans droits ne se voient plus. n cartes, de « sortie » px vers dehors et « chute » px vers le bas."""
+    h, dep, debut = math.acos(y), r.uniform(0, 6), len(m.f)
+    for i in range(n):
+        w = dep + 2 * math.pi * i / n
+        o, e = np.array([math.cos(w), 0, math.sin(w)]), np.array([-math.sin(w), 0, math.cos(w)])
+        p = C.point(np.array([[math.sin(h) * o[0], y, math.sin(h) * o[2]]]), k)[0]
+        l = min(17.0, math.pi * np.linalg.norm((p - C.c) * (1, 0, 1)) / n * 1.30)
+        x, yy, L, H = P.lieux[images[i % len(images)]]
+        u = (x, x + L) if r.random() < 0.5 else (x + L, x)
+        q = p + o * sortie * r.uniform(0.85, 1.15) - np.array([0, chute * r.uniform(0.7, 1.4), 0])
+        m.feuille([p - e * l, q - e * l, q + e * l, p + e * l], [(u[0], yy + H * 0.52), (u[0], yy + H), (u[1], yy + H), (u[1], yy + H * 0.52)], 0.92, envers=0.95, opaque=0.5)
+    m.frange = range(getattr(m, "frange", range(debut, debut)).start, len(m.f))                                   # jamais élaguée
 
 
 # ------------------------------------------------------------------------------------------------ image de l'arbre entier (versions de loin)

@@ -183,7 +183,7 @@ def _contour(N, r, creux=0.15):
     return bord
 
 
-def bouquet(N, g, clair, moyen, sombre, bois=(0.33, 0.25, 0.18), feuille=(7.0, 9.0), large=0.62, nb=150, bout=None, rond=0.45, creux=0.15, chaud=None, part_chaude=0.0, fruits=0):
+def bouquet(N, g, clair, moyen, sombre, bois=(0.33, 0.25, 0.18), feuille=(7.0, 9.0), large=0.62, nb=150, bout=None, rond=0.45, creux=0.15, chaud=None, part_chaude=0.0, fruits=0, neige=None):
     """Masse de feuilles : contour irrégulier, feuilles du bord tournées vers dehors ; plus claires en haut du paquet."""
     r = np.random.default_rng(g)
     D = Dessin(N, N)
@@ -217,6 +217,9 @@ def bouquet(N, g, clair, moyen, sombre, bois=(0.33, 0.25, 0.18), feuille=(7.0, 9
         k, a = 0.80 * math.sqrt((i + 0.6) / fruits), i * 2.399963 + 1.0
         x, y, q = c + math.cos(a) * k * N / 2 * 0.86, c + math.sin(a) * k * N / 2 * 0.86, r.uniform(3.0, 3.9)
         D.boule(x, y, q, np.array([0.80, 0.16, 0.10]) * (1 - (m := r.random() * 0.45)) + np.array([0.86, 0.66, 0.18]) * m, 4.0)
+
+    if neige:
+        _neiger(D, r, neige)
 
     def trou(X, Y):
         return np.where(np.hypot(X - c, Y - c) < 0.97 * bord(np.arctan2(Y - c, X - c)), 0.47, 0)
@@ -447,3 +450,105 @@ def terre_racines(N, g):
     im = D.finir()
     im[..., 3] = 1.0
     return im
+
+
+def _tuile(r, L, H, py, px):
+    """Bruit lisse qui se répète dans les deux sens."""
+    ny, nx = max(2, int(round(H / py))), max(2, int(round(L / px)))
+    q = r.random((ny, nx))
+    y, x = (np.arange(H) + 0.5) / H * ny, (np.arange(L) + 0.5) / L * nx
+    i, j = np.floor(y).astype(int), np.floor(x).astype(int)
+    f, k = (y - i)[:, None], (x - j)[None]
+    f, k = f * f * (3 - 2 * f), k * k * (3 - 2 * k)
+    a = q[i % ny][:, j % nx] * (1 - k) + q[i % ny][:, (j + 1) % nx] * k
+    b = q[(i + 1) % ny][:, j % nx] * (1 - k) + q[(i + 1) % ny][:, (j + 1) % nx] * k
+    return a * (1 - f) + b * f
+
+
+def roche(N, g, ton=(0.50, 0.49, 0.465), creux=(0.235, 0.225, 0.215), clair=(0.68, 0.665, 0.635), lichen=0.35):
+    """Roche grise : grain, fissures fines, taches de lichen clair ; se répète dans les deux sens."""
+    r = np.random.default_rng(g)
+    n = _tuile(r, N, N, 26, 26) * 0.42 + _tuile(r, N, N, 9, 9) * 0.30 + _tuile(r, N, N, 3.2, 3.2) * 0.18 + r.random((N, N)) * 0.10
+    v = np.clip((n - 0.5) * 2.1 + 0.52, 0, 1)
+    f = np.ones((N, N))
+    for py, px, l, k in ((38, 26, 0.022, 0.42), (13, 19, 0.016, 0.20)):      # fissures : lignes de niveau d'un bruit lisse
+        w = _tuile(r, N, N, py, px) + 0.16 * _tuile(r, N, N, 6, 6)
+        f = np.minimum(f, 1 - k * np.exp(-((w - 0.56) / l) ** 2))
+    ton, creux, clair = (np.array(k, float) for k in (ton, creux, clair))
+    c = np.where(v[..., None] < 0.5, creux + (ton - creux) * v[..., None] * 2, ton + (clair - ton) * (v[..., None] - 0.5) * 2) * f[..., None]
+    m = np.clip((_tuile(r, N, N, 13, 13) * 0.7 + _tuile(r, N, N, 3, 3) * 0.3 - (0.86 - 0.42 * lichen)) / 0.05, 0, 1)[..., None]
+    c = c + (np.array([0.66, 0.67, 0.56]) * (0.86 + 0.2 * n[..., None]) - c) * m * 0.55
+    return np.dstack([np.clip(c, 0, 1), np.ones((N, N))])
+
+
+def couverte(im, g, clair, moyen, sombre, part=0.7, grain=2.4):
+    """La même roche, couverte de mousse ou de neige par plaques aux bords découpés."""
+    r = np.random.default_rng(g)
+    H, L = im.shape[:2]
+    n = _tuile(r, L, H, 22, 22) * 0.55 + _tuile(r, L, H, 7, 7) * 0.30 + _tuile(r, L, H, grain, grain) * 0.15
+    m = np.clip((n - (0.82 - 0.62 * part)) / 0.035, 0, 1)[..., None]
+    v = np.clip(_tuile(r, L, H, grain, grain) * 0.55 + _tuile(r, L, H, 8, 8) * 0.30 + r.random((H, L)) * 0.15, 0, 1)[..., None]
+    clair, moyen, sombre = (np.array(k, float) for k in (clair, moyen, sombre))
+    c = np.where(v < 0.5, sombre + (moyen - sombre) * v * 2, moyen + (clair - moyen) * (v - 0.5) * 2)
+    ombre = 1 - 0.35 * np.clip(1 - np.abs(m - 0.5) * 2, 0, 1)
+    o = im.copy()
+    o[..., :3] = np.clip((im[..., :3] * (1 - m) + c * m) * ombre, 0, 1)
+    return o
+
+
+def gres(L, H, g):
+    """Grès du désert : strates ocres et rousses, inégales, un peu ondulées, creusées par le vent."""
+    r = np.random.default_rng(g)
+    y = np.arange(H) + 0.5
+    o = (_tuile(r, L, H, H / 3, L / 2) - 0.5) * 7
+    k, haut, tons = np.zeros(H), 0.0, np.array([(0.86, 0.73, 0.53), (0.80, 0.65, 0.46), (0.91, 0.80, 0.61), (0.74, 0.58, 0.41), (0.83, 0.69, 0.50)])
+    bandes = []
+    while haut < H:
+        e = r.uniform(4, 12)
+        bandes.append((haut, min(H, haut + e), int(r.integers(5)), r.uniform(0.93, 1.05)))
+        haut += e
+    yy = (y[:, None] + o) % H
+    c = np.zeros((H, L, 3))
+    for a, b, i, q in bandes:
+        v = (yy >= a) & (yy < b)
+        bord = np.clip(np.minimum(yy - a, b - yy) / 1.6, 0, 1)
+        c = np.where(v[..., None], tons[i] * q * (0.70 + 0.30 * bord)[..., None], c)
+    n = _tuile(r, L, H, 3, 9) * 0.6 + _tuile(r, L, H, 1.8, 1.8) * 0.4
+    return np.dstack([np.clip(c * (0.86 + 0.26 * n)[..., None], 0, 1), np.ones((H, L))])
+
+
+def mousse(L, H, g):
+    """Plaque de mousse, bord découpé."""
+    r = np.random.default_rng(g)
+    y, x = np.mgrid[0:H, 0:L] + 0.5
+    d = np.hypot((x - L / 2) / (L / 2), (y - H / 2) / (H / 2)) + (_tuile(r, L, H, 7, 7) - 0.5) * 0.7 + (_tuile(r, L, H, 2.4, 2.4) - 0.5) * 0.3
+    v = np.clip(_tuile(r, L, H, 2.4, 2.4) * 0.6 + _tuile(r, L, H, 8, 8) * 0.25 + r.random((H, L)) * 0.15, 0, 1)[..., None]
+    c = np.array([0.16, 0.23, 0.07]) + (np.array([0.47, 0.57, 0.20]) - np.array([0.16, 0.23, 0.07])) * v
+    return np.dstack([c, np.where(d < 0.86, 1.0, np.where(d < 1.05, 0.3, 0.0))])
+
+
+def roseaux(L, H, g, massettes=0, tiges=26):
+    """Roseaux dressés, plus serrés en bas ; massettes : épis bruns en cigare au bout de quelques tiges, sinon plumets clairs."""
+    r = np.random.default_rng(g)
+    D = Dessin(L, H)
+    verts = np.array([(0.42, 0.50, 0.22), (0.52, 0.58, 0.28), (0.62, 0.62, 0.34), (0.35, 0.43, 0.19), (0.66, 0.58, 0.36)])
+    for i in range(tiges):
+        z, x = r.random(), L / 2 + r.normal(0, L * 0.17)
+        x, h, a = min(max(x, 5), L - 5), H * r.uniform(0.62, 0.97), -math.pi / 2 + (x - L / 2) / L * 0.42 + r.normal(0, 0.05)
+        c = verts[int(r.integers(5))] * r.uniform(0.88, 1.10)
+        p = [(x, H)]
+        for j in range(7):
+            p.append((p[-1][0] + math.cos(a) * h / 7, p[-1][1] + math.sin(a) * h / 7))
+            a += r.normal(0, 0.035)
+        D.tige(p, 1.0, 0.55, c, z)
+        for j in range(3):                                               # feuilles longues
+            q = p[int(r.integers(1, 5))]
+            D.forme(q[0], q[1], a + r.choice([-1, 1]) * r.uniform(0.22, 0.62), r.uniform(0.24, 0.42) * H, 2.6, c * r.uniform(0.9, 1.12), z + 0.02, pli=0.25, base=0.72, rond=0.2, pointe=0.9)
+        if i < massettes:
+            e = p[-1]
+            D.forme(e[0] - math.cos(a) * 1, e[1] - math.sin(a) * 1, a, 13, 4.6, (0.36, 0.22, 0.12), z + 2, pli=0.35, base=0.95, rond=0.5, pointe=0.35)
+        elif not massettes and r.random() < 0.45:
+            e = p[-1]
+            for j in range(9):
+                D.forme(e[0], e[1] + 5, a + r.normal(0, 0.28), r.uniform(8, 13), 1.6, np.array([0.72, 0.62, 0.44]) * r.uniform(0.85, 1.1), z + 1, pli=0.1, base=0.85)
+    return D.finir(seuil=0.38, trou=lambda X, Y: 0.40 * (np.abs(X - L / 2) < L * 0.30) * (Y > H * 0.45), fond=(0.20, 0.25, 0.10))
