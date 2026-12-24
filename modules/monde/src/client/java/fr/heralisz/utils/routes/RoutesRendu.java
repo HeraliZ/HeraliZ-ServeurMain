@@ -13,6 +13,7 @@ import fr.heralisz.utils.train.Reseau;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.FogRenderer;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.ShaderInstance;
@@ -32,6 +33,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.client.event.RenderLevelStageEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import org.joml.Matrix4f;
@@ -60,6 +62,11 @@ public final class RoutesRendu {
     private static ClientLevel monde;
     private static int tour;
     private static boolean panne;
+    /**
+     * Dessinées avant le terrain (24/12) : les blocs de route, juste dessous, ne sont alors plus peints pour rien. Même image : tout est opaque, l'ordre
+     * n'y change rien. Faux : après lui, comme avant (essais de HeraliZ Capture).
+     */
+    private static boolean avantTerrain = true;
     private static BufferBuilder tampon;
 
     private RoutesRendu() {}
@@ -98,9 +105,10 @@ public final class RoutesRendu {
         Minecraft.getInstance().execute(RoutesRendu::vider);
     }
 
-    @SubscribeEvent
+    /** Après les autres écouteurs : la lumière rouge des alarmes ({@code AlarmeRouge}) est réglée à la fin du ciel, elle aussi. */
+    @SubscribeEvent(priority = EventPriority.LOW)
     public static void rendu(RenderLevelStageEvent e) {
-        if (e.getStage() != RenderLevelStageEvent.Stage.AFTER_CUTOUT_BLOCKS || panne) return;
+        if (e.getStage() != (avantTerrain ? RenderLevelStageEvent.Stage.AFTER_SKY : RenderLevelStageEvent.Stage.AFTER_CUTOUT_BLOCKS) || panne) return;
         Minecraft mc = Minecraft.getInstance();
         ClientLevel lvl = mc.level;
         if (lvl == null || lvl.dimension() != Level.OVERWORLD) return;
@@ -112,7 +120,7 @@ public final class RoutesRendu {
         }
         if (f == null) return;
         try {
-            dessiner(f, lvl, e.getPoseStack(), e.getProjectionMatrix(), e.getCamera().getPosition(), e.getFrustum(),
+            dessiner(f, lvl, e, e.getPoseStack(), e.getProjectionMatrix(), e.getCamera().getPosition(), e.getFrustum(),
                     Math.min(PORTEE, mc.options.getEffectiveRenderDistance() * 16.0));
         } catch (Exception ex) {
             HeraliszUtils.LOG.error("Lignes des routes en panne : plus dessinées jusqu'au prochain lancement", ex);
@@ -120,7 +128,7 @@ public final class RoutesRendu {
         }
     }
 
-    private static void dessiner(RoutesFichier f, ClientLevel lvl, PoseStack ps, Matrix4f proj, Vec3 cam, Frustum frustum, double portee) {
+    private static void dessiner(RoutesFichier f, ClientLevel lvl, RenderLevelStageEvent e, PoseStack ps, Matrix4f proj, Vec3 cam, Frustum frustum, double portee) {
         int cx0 = Mth.floor((cam.x - portee) / CARRE), cx1 = Mth.floor((cam.x + portee) / CARRE);
         int cz0 = Mth.floor((cam.z - portee) / CARRE), cz1 = Mth.floor((cam.z + portee) / CARRE);
         long maintenant = lvl.getGameTime();
@@ -156,6 +164,7 @@ public final class RoutesRendu {
                 }
                 if (!vu || c.vbo == null || c.vide) continue;
                 if (sh == null) {
+                    brumeDuTerrain(e, lvl, cam);
                     rt.setupRenderState();
                     RenderSystem.enablePolygonOffset();
                     RenderSystem.polygonOffset(-1.0f, -3.0f);                // jamais de scintillement avec le bloc du dessous
@@ -191,6 +200,13 @@ public final class RoutesRendu {
             rt.clearRenderState();
         }
         if (maintenant % 40 == 0 && CARRES.size() > 160) elaguer(cam, portee + 3 * CARRE);
+    }
+
+    /** Minecraft ne la règle qu'après le ciel, juste avant le terrain : ici elle est encore celle du ciel. */
+    private static void brumeDuTerrain(RenderLevelStageEvent e, ClientLevel lvl, Vec3 cam) {
+        Minecraft mc = Minecraft.getInstance();
+        boolean epaisse = lvl.effects().isFoggyAt(Mth.floor(cam.x), Mth.floor(cam.y)) || mc.gui.getBossOverlay().shouldCreateWorldFog();
+        FogRenderer.setupFog(e.getCamera(), FogRenderer.FogMode.FOG_TERRAIN, Math.max(mc.gameRenderer.getRenderDistance(), 32f), epaisse, e.getPartialTick());
     }
 
     /** Libère les carrés loin derrière. */

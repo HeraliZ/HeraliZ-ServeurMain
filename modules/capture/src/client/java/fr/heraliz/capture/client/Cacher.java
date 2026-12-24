@@ -30,7 +30,8 @@ import net.minecraftforge.eventbus.api.IEventBus;
  * chacune coûte au même endroit, dans la même partie. « meubles » (conteneurs compris), « arbres » et « plantes » : familles des versions légères du
  * noyau ; « pentes » : le terrain lointain retrouve ses vraies marches ; « feuilles » : feuilles en blocs ; « couches » : sols en pente douce ;
  * « blocs » : tout le reste (hors eau) ; « zones » : effets des zones froides, irradiées ou gazées chez le joueur (brouillard, voile, particules),
- * jusqu'au prochain envoi du serveur.
+ * jusqu'au prochain envoi du serveur ; « ordre » : ciel dessiné avant le terrain et routes lisses après, comme avant le 24/12 (même image, plus de points
+ * peints pour rien).
  */
 final class Cacher {
     private Cacher() {}
@@ -48,12 +49,25 @@ final class Cacher {
         for (JsonElement e : l) (FAMILLES.contains(e.getAsString()) ? noyau : ici).add(e.getAsString());
         cachees = Set.copyOf(ici);
         zones(ici.contains("zones"));
+        ordre("fr.heralisz.utils.ambiance.Ciel", "apresTerrain", !ici.contains("ordre"));
+        ordre("fr.heralisz.utils.routes.RoutesRendu", "avantTerrain", !ici.contains("ordre"));
         try {
             Class.forName("fr.heraliz.noyau.client.leger.Legers").getMethod("cacher", List.class).invoke(null, noyau);
         } catch (ReflectiveOperationException | LinkageError ex) {
             if (!noyau.isEmpty()) throw new IllegalStateException("noyau sans versions légères", ex);
         }
         mc.levelRenderer.allChanged();
+    }
+
+    /** Interrupteur d'un dessin du module monde. */
+    private static void ordre(String classe, String champ, boolean valeur) {
+        try {
+            Field f = Class.forName(classe).getDeclaredField(champ);
+            f.setAccessible(true);
+            f.setBoolean(null, valeur);
+        } catch (ReflectiveOperationException | LinkageError ex) {
+            if (!valeur) throw new IllegalStateException("interrupteur introuvable : " + classe + "." + champ, ex);
+        }
     }
 
     private static Object zonesDuServeur;

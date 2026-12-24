@@ -66,6 +66,7 @@ import java.util.concurrent.CompletableFuture;
  *     ressources ajoutés (liste vide : ceux de départ) ; {@code {"vise": "nom"}} : ce que vise le joueur ; {@code {"lire":
  *     [x, y, z]}} : bloc vu par le joueur à cet endroit ; {@code {"ips": "nom"}} : images par seconde ;
  *     {@code {"mesurer": "nom", "secondes": 10}} : durée de chaque image pendant ce temps, faces et pixels calculés ({@link Mesure}) ;
+ *     {@code {"decouper": "nom", "images": 15}} : ce que peint et coûte chaque morceau d'une image, interface comprise ({@link Decoupe}) ;
  *     {@code {"cacher": ["feuilles"]}} : choses à ne plus dessiner, pour savoir ce que chacune coûte ({@link Cacher}) ;
  *     {@code {"vue": 8}} : distance de vue, y compris celle qu'annonce le serveur ; à jouer loin de l'endroit filmé, avant d'y aller : les morceaux de
  *     carte trop lointains, jetés à leur arrivée, ne sont renvoyés qu'à un joueur qui revient ;
@@ -146,7 +147,7 @@ final class Script {
         }
         if (tirs && TirCible.actif()) return;   // essai de tir en cours (étape « tir_cible »)
         tirs = false;
-        if (Mesure.active()) return;            // images chronométrées (étape « mesurer »)
+        if (Mesure.active() || Decoupe.active()) return;   // images chronométrées ou coupées en morceaux (« mesurer », « decouper »)
         if (Travelling.actif()) return;         // film en cours (étape « travelling »)
         JsonObject o = etapes.get(index++);
         try {
@@ -283,6 +284,8 @@ final class Script {
             journal(mc, "bloc " + p.toShortString() + " : " + mc.level.getBlockState(p));
         } else if (o.has("mesurer")) {
             Mesure.lancer(o.get("mesurer").getAsString(), o.has("secondes") ? o.get("secondes").getAsInt() : 10, s -> journal(mc, s));
+        } else if (o.has("decouper")) {
+            Decoupe.lancer(o.get("decouper").getAsString(), o.has("images") ? o.get("images").getAsInt() : 15, s -> journal(mc, s));
         } else if (o.has("vue") && !o.has("travelling")) {
             // réglage du joueur, et vue annoncée par le serveur : Mohist annonce celle de server.properties, plus courte que ce qu'il envoie
             mc.options.renderDistance().set(o.get("vue").getAsInt());

@@ -1,6 +1,7 @@
 package fr.heralisz.utils.ambiance;
 
 import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.shaders.FogShape;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.BufferUploader;
@@ -24,8 +25,14 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.material.FogType;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.RenderLevelStageEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
+import org.lwjgl.opengl.GL11;
 
 /**
  * Ciel du monde principal : même structure que le ciel vanilla (fond, lueur du lever/coucher, soleil, lune, disque
@@ -44,6 +51,9 @@ import org.joml.Vector3f;
  * 24/12 : le fond d'une seule couleur devient un vrai dégradé ({@link PaletteCiel}, shaders/core/ciel_degrade) avec la lueur du
  * soleil, des couchers de soleil et des nuages doux jusqu'à l'horizon, en un seul dessin (à la place du disque et de la lueur du
  * lever). S'il ne se charge pas ou se trompe, le fond d'avant revient ; la nuit, il redonne exactement le ciel d'avant.
+ * <p>
+ * 24/12, fluidité : le ciel est dessiné APRÈS le terrain ({@link #apresLeTerrain}), donc seulement là où on le voit. Avant, tout l'écran était
+ * peint en ciel, puis recouvert par le sol et les arbres : en forêt ou en ville, neuf points sur dix pour rien. Même image, au point près.
  */
 public final class Ciel {
     static ShaderInstance shEtoiles;
@@ -95,13 +105,75 @@ public final class Ciel {
     private static float fLong;
     private static float fEclat;
 
+    /** Fin du terrain opaque : le premier de tous, avant ce que les autres mods dessinent à ce moment. */
+    @Mod.EventBusSubscriber(modid = HeraliszUtils.MODID, value = Dist.CLIENT)
+    public static final class FinDuTerrain {
+        private FinDuTerrain() {}
+
+        @SubscribeEvent(priority = EventPriority.HIGHEST)
+        public static void terrain(RenderLevelStageEvent e) {
+            if (e.getStage() == RenderLevelStageEvent.Stage.AFTER_SOLID_BLOCKS) apresLeTerrain(e.getPoseStack(), e.getProjectionMatrix());
+        }
+    }
+
+    /** Ciel dessiné après le terrain ; coupé tout seul si la fin du terrain n'est pas annoncée (autre moteur de rendu). */
+    private static boolean apresTerrain = true;
+    /** Ciel de l'image en cours, en attente de la fin du terrain. */
+    private static boolean enAttente, attenteBrume;
+    private static ClientLevel attenteMonde;
+    private static float attentePt;
+    private static Runnable attenteFog;
+
     private Ciel() {}
 
-    /** Dessine le ciel ; false = laisser vanilla le faire (autre dimension, Oculus, erreur). */
+    /** Dessine le ciel, ou le garde pour la fin du terrain ; false = laisser vanilla le faire (autre dimension, Oculus, erreur). */
     static boolean dessiner(ClientLevel level, float pt, PoseStack ps, Camera camera, Matrix4f proj, boolean isFoggy, Runnable setupFog) {
         if (enPanne || !Ambiance.actif || shEtoiles == null || FiltreImage.irisActif()) {
+            enAttente = false;
             return false;                                            // ciel vanilla
         }
+        if (enAttente) {
+            apresTerrain = false;
+            HeraliszUtils.LOG.warn("Ciel HeraliZ : la fin du terrain n'est pas annoncée, il est de nouveau dessiné avant");
+        }
+        enAttente = apresTerrain && camera.getFluidInCamera() == FogType.NONE;
+        if (enAttente) {
+            attenteMonde = level;
+            attentePt = pt;
+            attenteBrume = isFoggy;
+            attenteFog = setupFog;
+            return true;
+        }
+        return dessinerIci(level, pt, ps, camera, proj, isFoggy, setupFog);
+    }
+
+    /**
+     * Le terrain opaque est dessiné : le ciel, tout au fond (profondeur 1), ne passe que là où rien n'a été peint. L'eau, les vitres, les entités et les
+     * particules viennent après, sur lui. La brume du terrain est rendue telle quelle à la suite de l'image.
+     */
+    static void apresLeTerrain(PoseStack ps, Matrix4f proj) {
+        if (!enAttente) {
+            return;
+        }
+        enAttente = false;
+        float debut = RenderSystem.getShaderFogStart(), fin = RenderSystem.getShaderFogEnd();
+        FogShape forme = RenderSystem.getShaderFogShape();
+        RenderSystem.enableDepthTest();
+        RenderSystem.depthFunc(GL11.GL_LEQUAL);
+        GL11.glDepthRange(1.0, 1.0);
+        try {
+            dessinerIci(attenteMonde, attentePt, ps, Minecraft.getInstance().gameRenderer.getMainCamera(), proj, attenteBrume, attenteFog);
+        } finally {
+            GL11.glDepthRange(0.0, 1.0);
+            RenderSystem.setShaderFogStart(debut);
+            RenderSystem.setShaderFogEnd(fin);
+            RenderSystem.setShaderFogShape(forme);
+            attenteMonde = null;
+            attenteFog = null;
+        }
+    }
+
+    private static boolean dessinerIci(ClientLevel level, float pt, PoseStack ps, Camera camera, Matrix4f proj, boolean isFoggy, Runnable setupFog) {
         try {
             if (disque == null) {
                 construire();
