@@ -338,6 +338,7 @@ def garnir(v, nom="", genre="", niveau=2, trace=None):
     e = _etat(v)
     try:
         n = _garnir(v, nom, genre, niveau, trace)
+        sans_mur(v)
     except Exception as x:  # noqa: BLE001
         _remettre(v, e)
         print("[garnir] %s laissé tel quel : %s: %s" % (nom, type(x).__name__, x))
@@ -345,6 +346,22 @@ def garnir(v, nom="", genre="", niveau=2, trace=None):
             raise
         return 0
     return n
+
+
+MURAUX = ("ecran_mural", "ecran_mural_casse", "tableau_blanc", "tableau_liege", "telephone_mural", "cadre_mural", "horloge_murale", "miroir_mural", "carte_murale_tactique")
+
+
+def sans_mur(v):
+    """Dernier regard : un écran, un tableau, un cadre ou un miroir qui n'a pas de mur derrière lui (vide, fenêtre, porte, armoire) est retiré en entier. Rien d'autre ne bouge."""
+    import _degats as D
+    for i in [int(i) for i in np.unique(v.a) if i > 1]:
+        n, p = B.decouper(B.NOMS[i])
+        if n.startswith("heraliz_decors:") and n.split(":")[1] in MURAUX:
+            a, b = SC.VEC[SC.OPP[p.get("facing", "south")]]
+            for y, z, x in np.argwhere(v.a == i):
+                x, y, z = int(x), int(y) - v.cave, int(z)
+                if v.lire(x, y, z) == i and v.dedans(x + a, y, z + b) and v.lire(x + a, y, z + b) and D.genre(v.lire(x + a, y, z + b)) in ("vide", "vitre", "objet", "feuille", "plante"):
+                    D.enlever(v, x, y, z)
 
 
 def _garnir(v, nom, genre, niveau, trace):
@@ -384,7 +401,7 @@ def _garnir(v, nom, genre, niveau, trace):
         for q, _ in pauvres:
             if id(q) in ilots:
                 k = ilots[id(q)]
-                ilots[id(q)] = min(k, 3 if q.y == bas else 2 if q.creve > 1 else max(1, k // 2))
+                ilots[id(q)] = min(k, 2 if q.y == bas else 1)
     for q, c in pauvres:
         x0, z0, _, _ = q.boite
         if id(q) in ilots:
@@ -484,7 +501,7 @@ def _une(v, q, zone, choix, part, niveau, nom, faites, trace, pep, alea, leger=F
     niv = niv[len(niv) // 2] if niv else niveau
     x0, z0, _, _ = q.boite
     masque = q.masque[z - z0:z - z0 + p, x - x0:x - x0 + l]
-    regl = {"masque": masque, "anciens": False, "essais": 30, "maxi": 4 if leger else max(3, min(12, q.libre // 7)) if q.libre <= 130 else 8, "pas": 15 if leger else 8, "garder": q.vue}
+    regl = {"masque": masque, "anciens": False, "essais": 30, "maxi": 3 if leger else max(3, min(12, q.libre // 7)) if q.libre <= 130 else 8, "pas": 22 if leger else 8, "garder": q.vue}
     regl["deja"] = {re.sub(r"^(t|soins|munitions|nourriture)\d_", "", n) for n in q.noms}
     regl["ilots"] = not q.vue and q.n > 0.5 * q.cotes[0] * q.cotes[1] and (q.meubles < 0.04 * q.n or _indice(q) in ("militaire", "labo", "magasin"))      # pas de rangée au milieu d'une pièce qui a déjà sa vie, ni devant une porte à carte, ni à un croisement de couloirs
     if _indice(q) == "eau":
@@ -498,7 +515,7 @@ def _une(v, q, zone, choix, part, niveau, nom, faites, trace, pep, alea, leger=F
     _echanger(v, q.loot, alea, chez)
     k = dict(o, butin=part, desordre=2, regl=regl)
     if leger and f == "bureau":
-        k["postes"] = 3
+        k["postes"] = 2
     if f not in ("classe",):
         k["niveau"] = max(1, niv)
     e = _etat(v)

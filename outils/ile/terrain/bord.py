@@ -4,6 +4,7 @@
 - combler : les trous à murs droits que le calcul avait laissés sur les plateaux sont rebouchés, au niveau de leurs bords ;
 - pointes : la falaise avance de quelques blocs sous un bâtiment posé au bord (sinon l'aplanissement laisse un coin de terre carré dans l'eau) ;
 - onduler : une côte ou un ruisseau tout droit sur 26 blocs et plus (la source d'un ruisseau sur du plat ressemblait à un canal) prend des courbes, loin de ce qui est posé (après un plan : python voies.py plan, puis python bord.py onduler) ;
+- cotes : trois côtes en arc de cercle parfait (prison, silo, radio) deviennent irrégulières, sans toucher à ce qui est posé (python bord.py cotes, une seule fois : fait le 24/12) ;
 - nappes : les taches du sol (sable tassé des dunes, terre et cendre de la zone morte, herbe sèche, mousse) ont des bords en courbe douce ; plus de petite plaque isolée, plus de case seule de sa matière."""
 import heapq
 import sys
@@ -219,6 +220,34 @@ def onduler(T, pris, graine=2412):
     return faits
 
 
+COTES_RONDES = (("prison", 1590, -1080, 230, 15, 62.0), ("silo", -1400, -860, 235, 15, 70.0), ("radio", 1230, 1330, 380, 16, 85.0))      # nom, centre x et z, demi-fenêtre, ampleur, longueur des vagues
+
+
+def cotes(T, pris, sites=COTES_RONDES):
+    """Casse les côtes en arc de cercle (elles se voyaient sur la carte des joueurs) : le terrain y est relu un peu à côté, 10 à 20 blocs au plus, en grandes vagues irrégulières. Rien ne bouge à moins de
+    9 blocs d'une place prise (pris : tableau de vrai et faux), tout bouge à partir de 34. À ne faire qu'une fois, sur le terrain d'avant. Renvoie [(nom, décalage au plus en z, en x)]."""
+    N = T["h"].shape[0]; O = N // 2; f32 = np.float32; faits = []; touche = np.zeros((N, N), bool)
+    for nom, x, z, r, amp, lon in sites:
+        s = np.s_[z + O - r:z + O + r, x + O - r:x + O + r]; A, B = np.mgrid[s[0], s[1]]; loin = nd.distance_transform_edt(~pris[s]).astype(f32)
+
+        def bruit(g):
+            q = sum(a * nd.gaussian_filter(np.random.default_rng(g + k).normal(size=A.shape).astype(f32), lon / d) * (lon / d) for k, (a, d) in enumerate(((1.0, 4.4), (0.5, 9.0))))
+            return q / (np.abs(q).max() + 1e-6)
+        w = lisse(9, 34, loin) * lisse(r, r - 45, np.hypot(A - z - O, B - x - O)); dz, dx = (1.5 * amp * bruit(g) * w for g in (71, 93)); U, W = A - A[0, 0] + dz, B - B[0, 0] + dx
+        P, Q = (np.clip(np.rint(q).astype(int), 0, 2 * r - 1) for q in (U, W)); ici = (np.abs(dz) > 0.05) | (np.abs(dx) > 0.05); touche[s] |= ici; t = {k: T[k][s] for k in T}
+        # pente douce, loin de l'eau : hauteur lue entre quatre cases, au huitième de bloc (relue case par case, elle se hachait en marches)
+        y = t["h"] + t["n"] / f32(8); sec = nd.binary_erosion(t["eau"] < -90, np.ones((3, 3)), iterations=2, border_value=1); a0, b0 = (np.clip(np.floor(q).astype(int), 0, 2 * r - 2) for q in (U, W))
+        C = [(a0 + i, b0 + j) for i in (0, 1) for j in (0, 1)]; v = np.stack([y[c] for c in C]); doux = ici & np.all([sec[c] for c in C], 0) & (np.ptp(v, axis=0) <= 1.7) & ~np.isin(t["mat"][P, Q], DURS)
+        q = np.floor(nd.map_coordinates(y, [U, W], order=1, mode="nearest") * 8 + 0.5).astype(int)
+        for k in T: t[k][:] = t[k][P, Q]
+        t["h"][doux], t["n"][doux] = q[doux] >> 3, q[doux] & 7
+        relier(t, pris[s]); m = sans_case_seule(t["mat"].copy(), t["eau"] < -90); t["mat"][ici] = m[ici]      # un ruisseau coupé par une vague est recousu ; plus de case de sol seule
+        faits.append((nom, round(float(np.abs(dz).max()), 1), round(float(np.abs(dx).max()), 1)))
+    e = T["eau"] > -90; h, eau = T["h"], T["eau"]; haute = nd.maximum_filter(np.where(e, eau, -99), footprint=np.array([[0, 1, 0], [1, 1, 1], [0, 1, 0]]))
+    q = ~e & (haute > h) & ~pris & nd.binary_dilation(touche, iterations=3); h[q] = haute[q]; T["n"][q] = 0      # une berge n'est jamais plus basse que l'eau qu'elle touche
+    return faits
+
+
 def nappes(T, crat=None, grande=700, petite=120):
     """Bords des taches en courbe douce, petites plaques et cases seules absorbées par la matière du tour. Jamais le relief, ni les parois et leurs pieds, les berges, les cratères ; Vertigny et le
     barrage gardent leur sol. crat : creux des cratères (0..1). Renvoie (cases changées, cases seules ou par deux avant, après)."""
@@ -260,6 +289,8 @@ if __name__ == "__main__":
     a, f_ = parois(T); print("bords de paroi gardés :", a, "; morceaux isolés rendus à la pente :", f_); c = 0
     if "onduler" in sys.argv:
         o = onduler(T, np.unpackbits(np.load(ICI / "cache/occupe_plan.npz")["pris"]).reshape(T["h"].shape).astype(bool)); print("côtes et ruisseaux ondulés (sens, ligne, début, longueur) :", o); c += len(o)
+    if "cotes" in sys.argv:
+        o = cotes(T, np.unpackbits(np.load(ICI / "cache/occupe_plan.npz")["pris"]).reshape(T["h"].shape).astype(bool)); print("côtes trop rondes (nom, décalage au plus en z, en x) :", o); c += len(o)
     if "nappes" in sys.argv:
         r = ICI / "cache/crateres.npz"; k_, d, e = nappes(T, np.unpackbits(np.load(r)["crat"]).reshape(T["h"].shape) if r.exists() else None); c += k_; print("sol : cases changées", k_, "; cases seules ou par deux :", d, "->", e)
     out = next((w.split("=", 1)[1] for w in sys.argv if w.startswith("sortie=")), "terrain.npz")          # sortie=cache/terrain_neuf.npz : essai, terrain.npz n'est pas touché
