@@ -93,7 +93,7 @@ final class Plantes {
 
         @Override
         public ModelData getModelData(BlockAndTintGetter monde, BlockPos pos, BlockState s, ModelData d) {
-            int n = Morceaux.niveau(pos, pos, Famille.PLANTES, false);
+            int n = Morceaux.niveau(pos, Famille.PLANTES, false);
             return n == Morceaux.ENTIER || n == Morceaux.LOIN && gardee(pos) ? originalModel.getModelData(monde, pos, s, d) : SANS;
         }
 

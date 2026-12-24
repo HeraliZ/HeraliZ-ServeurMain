@@ -120,7 +120,7 @@ final class SolLointain extends BakedModelWrapper<BakedModel> {
                 cle = c;
                 debut = t;
                 Arrays.fill(vus, 0);
-                niveau = Morceaux.niveau(pos, pos, Famille.SOL, false);
+                niveau = Morceaux.niveau(pos, Famille.SOL, false);
                 if (niveau == Morceaux.LOIN) lire(monde, pos);
             }
             vus[i >> 6] |= 1L << i;

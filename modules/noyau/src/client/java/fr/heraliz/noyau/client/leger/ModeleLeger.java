@@ -1,6 +1,7 @@
 package fr.heraliz.noyau.client.leger;
 
 import fr.heraliz.noyau.AffichageConfig;
+import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.model.BakedQuad;
@@ -21,10 +22,12 @@ import net.minecraftforge.client.model.data.ModelProperty;
  */
 public final class ModeleLeger extends BakedModelWrapper<BakedModel> {
     private static final ModelProperty<Integer> NIVEAU = new ModelProperty<>();
-    private static final ModelData[] DONNEES = new ModelData[4];
+    /** Niveau d'une case d'arbre qui en dessine deux à la fois ({@link Morceaux#versions}) : cette valeur, plus un bit par version. */
+    private static final int PLUSIEURS = 8;
+    private static final ModelData[] DONNEES = new ModelData[2 * PLUSIEURS];
 
     static {
-        for (int n = 0; n < 4; n++) DONNEES[n] = ModelData.builder().with(NIVEAU, n).build();
+        for (int n = 0; n < DONNEES.length; n++) DONNEES[n] = ModelData.builder().with(NIVEAU, n).build();
     }
 
     final Famille famille;
@@ -42,6 +45,8 @@ public final class ModeleLeger extends BakedModelWrapper<BakedModel> {
     /** Modèle OBJ (meuble, conteneur, véhicule) : le serveur peut les redemander tous en entier à toute distance ({@link AffichageConfig#meublesLegers}). */
     private volatile boolean obj;
     private final ModeleFige rien;
+    /** Case d'arbre : versions où elle a des faces, un bit chacune (-1 : pas encore regardé). */
+    private volatile int contenu = -1;
     /** Nombre de faces de chaque version (0 : pas encore compté), pour {@code /legers}. */
     private final int[] faces = new int[4];
 
@@ -109,10 +114,27 @@ public final class ModeleLeger extends BakedModelWrapper<BakedModel> {
         return v == null ? 0 : v;
     }
 
+    private int contenu(BlockState s) {
+        int c = contenu;
+        if (c < 0) {
+            c = 0;
+            RandomSource r = RandomSource.create(42);
+            for (int n = 0; n < 3; n++) if (!version(n).getRenderTypes(s, r, ModelData.EMPTY).isEmpty()) c |= 1 << n;
+            contenu = c;
+        }
+        return c;
+    }
+
     @Override
     public ModelData getModelData(BlockAndTintGetter monde, BlockPos pos, BlockState s, ModelData d) {
         if (entierPartout()) return originalModel.getModelData(monde, pos, s, d);
-        int n = Morceaux.niveau(pos, pied(s, pos), famille, attend);
+        int n;
+        if (arbre) {
+            int c = contenu(s), v = c == 0 ? 0 : Morceaux.versions(pos, pied(s, pos), c) & c;
+            n = v == 0 ? Morceaux.CACHE : (v & v - 1) == 0 ? Integer.numberOfTrailingZeros(v) : PLUSIEURS | v;
+        } else {
+            n = Morceaux.niveau(pos, famille, attend);
+        }
         if (n == Morceaux.LOIN && tropGrand(pos)) n = Morceaux.ENTIER;
         if (n == 0) return originalModel.getModelData(monde, pos, s, d);
         if (n == Morceaux.HORIZON && gabarit != Cartes.Gabarit.GRAND) n = gabarit == Cartes.Gabarit.PLAT || Morceaux.sousUnToit(pos) ? Morceaux.CACHE : Morceaux.LOIN;
@@ -121,11 +143,19 @@ public final class ModeleLeger extends BakedModelWrapper<BakedModel> {
 
     @Override
     public List<BakedQuad> getQuads(BlockState s, Direction cote, RandomSource r, ModelData d, RenderType passe) {
-        return version(niveau(d)).getQuads(s, cote, r, d, passe);
+        int n = niveau(d);
+        if (n < PLUSIEURS) return version(n).getQuads(s, cote, r, d, passe);
+        List<BakedQuad> l = new ArrayList<>();
+        for (int v = 0; v < 3; v++) if ((n >> v & 1) != 0) l.addAll(version(v).getQuads(s, cote, r, d, passe));
+        return l;
     }
 
     @Override
     public ChunkRenderTypeSet getRenderTypes(BlockState s, RandomSource r, ModelData d) {
-        return version(niveau(d)).getRenderTypes(s, r, d);
+        int n = niveau(d);
+        if (n < PLUSIEURS) return version(n).getRenderTypes(s, r, d);
+        ChunkRenderTypeSet t = ChunkRenderTypeSet.none();
+        for (int v = 0; v < 3; v++) if ((n >> v & 1) != 0) t = ChunkRenderTypeSet.union(t, version(v).getRenderTypes(s, r, d));
+        return t;
     }
 }

@@ -20,41 +20,91 @@ import net.minecraft.world.phys.Vec3;
  * <p>
  * {@link #MARGE} blocs d'écart entre l'aller et le retour : marcher sur la limite ne fait rien clignoter. Rien n'est calculé à chaque image.
  * <p>
- * Un arbre déborde sur les morceaux voisins, mais change en entier : il suit le morceau de son pied. Les morceaux ne se refaisant pas à la même
- * image, le changement se fait en deux temps, jamais un trou : en s'approchant, d'abord les branches des voisins, puis le morceau du pied quitte sa
- * version de loin ; en s'éloignant, l'inverse. Entre les deux, un bout de feuillage est dessiné deux fois au même endroit.
+ * Un arbre déborde sur les morceaux voisins, mais change en entier : il suit le morceau de son pied. Ses versions de loin et d'horizon ne sont pas coupées
+ * aux mêmes cases que celle de près (une seule face pour tout un tronc) : les mélanger fait un trou. Les morceaux ne se refaisant pas à la même image, tous
+ * dessinent d'abord les DEUX versions ; quand la nouvelle est partout à l'écran ({@link Moteur}), et pas avant, ils quittent l'ancienne. Aucun arbre
+ * coupé, quels que soient la vitesse du joueur, ses demi-tours et l'ordre des morceaux. Hors de l'écran, le changement est demandé d'avance : le moteur
+ * ne construit qu'au moment où l'on regarde, et rien ne coûte entre-temps.
  */
 public final class Morceaux {
     private Morceaux() {}
 
     static final int ENTIER = 0, LOIN = 1, HORIZON = 2, CACHE = 3;
     private static final int MARGE = 8;
-    /** Reconstructions au plus à chaque passage (tous les 2 ticks) : vers plus de détail, vers moins. */
-    private static final int VERS_PRES = 8, VERS_LOIN = 3;
-    /** Attente entre les deux temps d'un arbre (ticks), en s'approchant et en s'éloignant (là, plusieurs changements se font d'un coup). */
-    private static final int SUITE_PRES = 12, SUITE_LOIN = 40;
+    /**
+     * Reconstructions à l'écran, au plus, à chaque passage (tous les 2 ticks) : vers plus de détail ; vers moins ; vers moins quand il y en a beaucoup en
+     * attente (le joueur vient de se retourner : tout ce qu'il a laissé derrière lui est encore dessiné comme de près).
+     */
+    private static final int VERS_PRES = 8, VERS_LOIN = 4, RETOURNE = 16;
+    /** Arbres : attente avant de retirer l'ancienne version (ticks), pour refaire d'un coup un morceau que plusieurs arbres traversent ; rien de près. */
+    private static final int RETRAIT = 6;
+    private static final double TOUT_PRES = 24 * 24;
+    /** Sans Embeddium : temps (ticks) après lequel un morceau redemandé est tenu pour affiché. */
+    private static final int DELAI = 20;
     /** Sans vrai déplacement depuis ce temps (ticks), le joueur est arrêté : ce qu'il voit ne change plus. */
     private static final int IMMOBILE = 60;
-    /** Au-delà, un morceau dont la carte n'est plus chargée est oublié. */
+    /** Au-delà, un morceau est oublié quand sa carte n'est plus chargée, ni celle d'aucune branche des arbres dont le pied est ici. */
     private static final double OUBLI = 128 * 128;
-    private static final long[] AUCUN = {};
+    private static final long PERSONNE = Long.MIN_VALUE;
+
+    /** Morceaux où les arbres d'un pied ont des faces, et dans quelles versions (un bit chacune). Jamais modifié. */
+    private record Lieux(long[] cles, byte[] contenus) {
+        static final Lieux AUCUN = new Lieux(new long[0], new byte[0]);
+
+        /** Les mêmes, plus ces versions à cet endroit. */
+        Lieux avec(long cle, int contenu) {
+            int n = cles.length;
+            for (int i = 0; i < n; i++) {
+                if (cles[i] != cle) continue;
+                if ((contenus[i] & contenu) == contenu) return this;
+                byte[] c = contenus.clone();
+                c[i] |= (byte) contenu;
+                return new Lieux(cles, c);
+            }
+            long[] k = Arrays.copyOf(cles, n + 1);
+            byte[] c = Arrays.copyOf(contenus, n + 1);
+            k[n] = cle;
+            c[n] = (byte) contenu;
+            return new Lieux(k, c);
+        }
+
+        /** Le seul morceau qui a des faces dans une de ces versions, s'il n'y en a qu'un ; -1 sinon ({@code i} de {@link #cles}). */
+        int seul(int versions) {
+            int r = -1;
+            for (int i = 0; i < cles.length; i++) {
+                if ((contenus[i] & versions) == 0) continue;
+                if (r >= 0) return -1;
+                r = i;
+            }
+            return r;
+        }
+    }
 
     /** Un morceau de carte qui a au moins un objet à plusieurs versions, ou un bout d'arbre dont le pied est à côté. */
     private static final class Morceau {
         final ClientLevel monde;
         final int x, y, z;
-        /** Par famille : niveau des objets dont le pied est ici, dessinés ici, et de leurs bouts chez les voisins ; -1 : aucun vu. */
-        final byte[] niveaux = new byte[Famille.MAX], bouts = new byte[Famille.MAX];
-        /** Morceaux où débordent des arbres dont le pied est ici. */
-        volatile long[] voisins = AUCUN;
+        /** Par famille : niveau des objets dont le pied est ici ; -1 : aucun vu. */
+        final byte[] niveaux = new byte[Famille.MAX];
+        /** Arbres dont le pied est ici : versions que tous leurs morceaux dessinent (un bit chacune ; deux pendant un changement) ; 0 : aucun vu. */
+        volatile int versions;
+        /** Où ils ont des faces, ici compris. */
+        volatile Lieux lieux = Lieux.AUCUN;
+        /** Pendant un changement, le seul morceau où ils ont des faces, qui passe d'un coup à la nouvelle version ({@link #PERSONNE} : ils en ont plusieurs). */
+        volatile long seul = PERSONNE;
+        /** Versions visées puis abandonnées pendant ce changement : peut-être dessinées quelque part, à retirer à la fin. */
+        int abandonnees;
+        /** Dernière demande faite à n'importe quel morceau quand leur changement a commencé : ils doivent tous en afficher une plus récente. */
+        int depuis;
+        /** Demandes de refaire ce morceau, numérotées : la plus ancienne et la dernière qui ne soient pas encore à l'écran, et la dernière qui l'est. */
+        int ancienne, derniere, affichee;
+        /** Image du moteur au moment de ces deux demandes, tick de la dernière. */
+        int imageAncienne, imageDerniere, tickDerniere;
         /** Un objet attendait encore sa version légère (elle se calcule juste après le lancement) : dessiné en entier. */
         volatile boolean attend;
         /** À refaire à partir de ce tick (0 : non), pour gagner du détail ? */
         int refaire;
         boolean plus;
-        /** Tick du deuxième temps d'un changement (0 : aucun en cours), et son sens : on s'approche, ou on s'éloigne. */
-        int suite;
-        boolean approche;
         /** Meubles de ce morceau que le joueur peut voir (null : aucun meuble vu en construisant). */
         volatile Regard regard;
 
@@ -64,7 +114,6 @@ public final class Morceaux {
             y = SectionPos.y(cle);
             z = SectionPos.z(cle);
             Arrays.fill(niveaux, (byte) -1);
-            Arrays.fill(bouts, (byte) -1);
         }
 
         /** Carré de la distance entre l'œil et le bord le plus proche. */
@@ -77,15 +126,22 @@ public final class Morceaux {
             return v < min ? min - v : v > min + 16 ? v - min - 16 : 0;
         }
 
-        void voisin(long cle) {
-            for (long v : voisins) if (v == cle) return;
+        /** Fils de construction : des arbres d'ici ont des faces de ces versions dans ce morceau. */
+        void lieu(long cle, int contenu) {
+            if (lieux.avec(cle, contenu) == lieux) return;
             synchronized (this) {
-                long[] v = voisins;
-                for (long x : v) if (x == cle) return;
-                v = Arrays.copyOf(v, v.length + 1);
-                v[v.length - 1] = cle;
-                voisins = v;
+                lieux = lieux.avec(cle, contenu);
             }
+        }
+
+        /** Premier objet de cette famille vu ici : son niveau, d'après la distance. */
+        synchronized int commencer(Famille f, Vec3 oeil) {
+            int n = niveaux[f.rang];
+            if (n >= 0) return n;
+            n = choisir(-1, carre(oeil), f.seuil(1), f.seuil(2));
+            if (f == Famille.ARBRES) versions = 1 << n;
+            niveaux[f.rang] = (byte) n;
+            return n;
         }
 
         void demander(int tick, boolean pourPlus) {
@@ -96,10 +152,12 @@ public final class Morceaux {
 
     /** Rempli par les fils qui construisent le terrain. */
     private static final Map<Long, Morceau> MORCEAUX = new ConcurrentHashMap<>();
-    private static final Morceau[] CHOISIS = new Morceau[VERS_PRES + VERS_LOIN];
-    private static final double[] CARRES = new double[VERS_PRES + VERS_LOIN];
+    private static final Morceau[] CHOISIS = new Morceau[VERS_PRES + RETOURNE];
+    private static final double[] CARRES = new double[VERS_PRES + RETOURNE];
     private static final double[][] SEUILS = new double[Famille.MAX][2];
     private static int ticks;
+    /** Demandes faites au moteur depuis le début, tous morceaux confondus. */
+    private static int numero;
     /** Où était l'œil à son dernier vrai déplacement (deux blocs), et quand. */
     private static Vec3 repere = Vec3.ZERO;
     private static int deplace;
@@ -121,25 +179,35 @@ public final class Morceaux {
     }
 
     /**
-     * Niveau de l'objet en pos, dont le pied est en {@code pied} (fils de construction du terrain). {@code attend} : sa version légère n'est pas encore
-     * prête. De près, un meuble que le joueur ne peut pas voir reste à LOIN ({@link Regard}).
+     * Versions que doit dessiner cette case d'arbre, dont le pied est en {@code pied} (fils de construction du terrain) : un bit par niveau, deux pendant un
+     * changement. {@code contenu} : les versions où elle a des faces.
      */
-    static int niveau(BlockPos pos, BlockPos pied, Famille f, boolean attend) {
+    static int versions(BlockPos pos, BlockPos pied, int contenu) {
+        int i = impose(Famille.ARBRES);
+        if (i >= 0) return i == CACHE ? 0 : 1 << i;
+        Minecraft mc = Minecraft.getInstance();
+        Morceau m = morceau(SectionPos.asLong(pied), mc.level);
+        // d'abord dire où l'on dessine, ensuite lire quoi : un changement décidé entre les deux connaît alors ce morceau
+        long ici = SectionPos.asLong(pos);
+        m.lieu(ici, contenu);
+        if (m.versions == 0) m.commencer(Famille.ARBRES, mc.gameRenderer.getMainCamera().getPosition());
+        int v = m.versions;
+        return ici == m.seul ? 1 << m.niveaux[Famille.ARBRES.rang] : v;
+    }
+
+    /**
+     * Niveau de l'objet en pos (fils de construction du terrain). {@code attend} : sa version légère n'est pas encore prête. De près, un meuble que le
+     * joueur ne peut pas voir reste à LOIN ({@link Regard}).
+     */
+    static int niveau(BlockPos pos, Famille f, boolean attend) {
         int i = impose(f);
         if (i >= 0) return i;
         Minecraft mc = Minecraft.getInstance();
-        long ici = SectionPos.asLong(pos), la = pied == pos ? ici : SectionPos.asLong(pied);
-        Morceau m = morceau(la, mc.level);
-        int r = f.rang, n = m.niveaux[r];
-        if (n < 0) {
-            n = choisir(-1, m.carre(mc.gameRenderer.getMainCamera().getPosition()), f.seuil(1), f.seuil(2));
-            m.bouts[r] = (byte) n;
-            m.niveaux[r] = (byte) n;
-        }
-        if (la != ici) {
-            m.voisin(ici);
-            n = m.bouts[r];
-        }
+        long ici = SectionPos.asLong(pos);
+        Morceau m = morceau(ici, mc.level);
+        int n = m.niveaux[f.rang];
+        if (n < 0) n = m.commencer(f, mc.gameRenderer.getMainCamera().getPosition());
+        if (f == Famille.ARBRES) m.lieu(ici, 7);               // véhicule, moulin : dans son seul bloc, change avec les arbres d'ici
         if (f == Famille.DECOR) {
             Regard g = m.regard;
             if (g == null) {
@@ -201,9 +269,8 @@ public final class Morceaux {
 
     /** Niveau dessiné en ce moment en pos ({@code /legers}). */
     static int dessine(BlockPos pos, BlockPos pied, Famille f) {
-        long ici = SectionPos.asLong(pos), la = SectionPos.asLong(pied);
-        Morceau m = MORCEAUX.get(la);
-        int n = m == null ? -1 : (la == ici ? m.niveaux : m.bouts)[f.rang];
+        Morceau m = MORCEAUX.get(SectionPos.asLong(pied));
+        int n = m == null ? -1 : m.niveaux[f.rang];
         int i = impose(f);
         if (i >= 0) return i;
         if (n == ENTIER && f == Famille.DECOR && m.regard != null && !m.regard.dessineEntier(pos)) return LOIN;
@@ -243,45 +310,63 @@ public final class Morceaux {
             repere = o;
             deplace = ticks;
         }
-        int pres = 0, loin = 0;
+        Object g = Moteur.gestion();
+        int pres = 0, loin = 0, attendent = 0;
         for (Iterator<Morceau> it = MORCEAUX.values().iterator(); it.hasNext(); ) {
             Morceau m = it.next();
             double carre = m.carre(o);
-            if (m.monde != l || carre > OUBLI && !l.getChunkSource().hasChunk(m.x, m.z)) {
+            if (m.monde != l || carre > OUBLI && !charge(m, l)) {
                 it.remove();
                 continue;
             }
-            decider(m, carre, l);
+            constater(m, g);
+            decider(m, carre, l, g);
             regarder(m, carre, l, o, bientot);
             if (m.attend && arrivees) m.demander(ticks, false);
             if (m.refaire == 0 || m.refaire > ticks) continue;
+            if (g != null) {
+                Object s = Moteur.morceau(g, m.x, m.y, m.z);
+                if (s == null || !Moteur.visite(g, s)) {
+                    // hors de l'écran : seulement noté par le moteur, il ne le construira que si l'on regarde (ou si {@link #partout} l'exige)
+                    refaire(mc, g, m);
+                    continue;
+                }
+            }
             // les plus proches d'abord ; rangés à part : ceux qui gagnent du détail, ceux qui en perdent
             if (m.plus) pres = placer(m, carre, 0, pres, VERS_PRES);
-            else loin = placer(m, carre, VERS_PRES, loin, VERS_LOIN);
+            else {
+                loin = placer(m, carre, VERS_PRES, loin, RETOURNE);
+                attendent++;
+            }
         }
-        refaire(mc, 0, pres);
-        refaire(mc, VERS_PRES, loin);
+        if (attendent <= RETOURNE) loin = Math.min(loin, VERS_LOIN);
+        for (int i = 0; i < CHOISIS.length; i++) {
+            Morceau m = CHOISIS[i];
+            CHOISIS[i] = null;
+            if (m == null || i >= pres && i < VERS_PRES || i >= VERS_PRES + loin) continue;
+            refaits++;
+            refaire(mc, g, m);
+        }
     }
 
-    /** Ce morceau change-t-il de version ? Meubles et plantes tiennent dans leur morceau : d'un coup ; arbres qui débordent : en deux temps. */
-    private static void decider(Morceau m, double carre, ClientLevel l) {
+    /** Ce morceau change-t-il de version ? Meubles et plantes tiennent dans leur morceau : d'un coup ; arbres : voir {@link #arbres}. */
+    private static void decider(Morceau m, double carre, ClientLevel l, Object g) {
         int a = Famille.ARBRES.rang;
-        boolean deborde = m.voisins.length > 0;
         for (int r = 0; r < Famille.MAX; r++) {
             int avant = m.niveaux[r];
-            if (avant < 0 || r == a && deborde) continue;
+            if (avant < 0 || r == a) continue;
             int n = choisir(avant, carre, SEUILS[r][0], SEUILS[r][1]);
             if (n == avant) continue;
-            m.niveaux[r] = m.bouts[r] = (byte) n;
-            Regard g = r == Famille.DECOR.rang ? m.regard : null;
-            if (g != null && (n == ENTIER || avant == ENTIER)) {
+            m.niveaux[r] = (byte) n;
+            Regard vus = r == Famille.DECOR.rang ? m.regard : null;
+            if (vus != null && (n == ENTIER || avant == ENTIER)) {
                 // meubles : rien à refaire si aucun n'est (ou n'était) dessiné en entier
-                if (n == ENTIER) g.arriver();
-                if (!g.utile()) continue;
+                if (n == ENTIER) vus.arriver();
+                if (!vus.utile()) continue;
             }
             m.demander(ticks, n < avant);
         }
-        if (deborde && m.niveaux[a] >= 0) arbres(m, a, carre, l);
+        if (m.niveaux[a] >= 0) arbres(m, a, carre, l, g);
     }
 
     /** Meubles d'un morceau proche, ou qui va l'être : lesquels le joueur peut-il voir ? Plus de rayons tout près. */
@@ -300,36 +385,116 @@ public final class Morceaux {
         return x * x + z * z > 1 && x * x + z * z < 400 && Regard.libre(l, o, o.x + x, o.y, o.z + z) ? new Vec3(o.x + x, o.y, o.z + z) : o;
     }
 
-    private static void arbres(Morceau m, int a, double carre, ClientLevel l) {
-        if (m.suite == 0) {
-            int avant = m.niveaux[a], n = choisir(avant, carre, SEUILS[a][0], SEUILS[a][1]);
+    /**
+     * Arbres dont le pied est dans m. Un changement : tous leurs morceaux dessinent l'ancienne version et la nouvelle ; quand la nouvelle est partout à l'écran,
+     * ils quittent l'ancienne. À chaque instant, une des deux est donc entière. Demi-tour avant la fin : l'ancienne n'est encore partie de nulle part.
+     */
+    private static void arbres(Morceau m, int a, double carre, ClientLevel l, Object g) {
+        if (m.versions == 0) return;                               // un fil le commence à l'instant
+        int avant = m.niveaux[a], n = choisir(avant, carre, SEUILS[a][0], SEUILS[a][1]);
+        Lieux o = m.lieux;
+        if (m.versions == 1 << avant) {
             if (n == avant) return;
-            m.approche = n < avant;
-            if (m.approche) {
-                m.bouts[a] = (byte) n;
-                for (long v : m.voisins) morceau(v, l).demander(ticks, true);
-            } else {
-                m.niveaux[a] = (byte) n;
-                m.demander(ticks, false);
+            int deux = 1 << avant | 1 << n, i = o.seul(deux);
+            // tout tient dans un morceau, donc d'un coup ; mais pas pendant qu'un fil le construit, qui lirait la moitié de chaque version
+            Object s = i < 0 || g == null ? null : element(o.cles[i], g);
+            if (s != null && Moteur.enCours(s)) return;
+            m.niveaux[a] = (byte) n;
+            m.seul = i < 0 ? PERSONNE : o.cles[i];             // un autre qui se chargerait pendant ce temps dessine les deux
+            m.versions = deux;
+            m.depuis = numero;
+            demander(o, i < 0 ? 1 << n : deux, l, ticks, n < avant);
+            return;
+        }
+        int ancienne = Integer.numberOfTrailingZeros(m.versions & ~(1 << avant));
+        boolean fini = partout(m, o, 1 << avant, l, g);
+        if (!fini) {
+            // seul, il a peut-être déjà tout changé : finir, puis repartir ; sinon l'ancienne est encore partout, et l'on peut changer d'avis
+            if (n == avant || m.seul != PERSONNE) return;
+            m.niveaux[a] = (byte) n;
+            m.abandonnees |= 1 << avant;
+            if (n != ancienne) {
+                m.versions = 1 << ancienne | 1 << n;
+                m.depuis = numero;
+                demander(o, 1 << n, l, ticks, n < ancienne);
+                return;
             }
-            m.suite = ticks + (m.approche ? SUITE_PRES : SUITE_LOIN);
-        } else if (ticks >= m.suite) {
-            if (m.approche) {
-                // les branches des voisins sont là : le pied peut quitter sa version de loin
-                for (long v : m.voisins) {
-                    Morceau w = MORCEAUX.get(v);
-                    if (w != null && w.refaire != 0) {
-                        m.suite = ticks + 4;
-                        return;
-                    }
-                }
-                m.niveaux[a] = m.bouts[a];
-                m.demander(ticks, true);
-            } else {
-                m.bouts[a] = m.niveaux[a];
-                for (long v : m.voisins) morceau(v, l).demander(ticks, false);
-            }
-            m.suite = 0;
+        }
+        int garde = 1 << m.niveaux[a], quitte = (m.abandonnees | 1 << ancienne) & ~garde;
+        long seul = m.seul;
+        m.versions = garde;
+        m.seul = PERSONNE;
+        m.abandonnees = 0;
+        for (int i = 0; i < o.cles.length; i++) {
+            // le morceau passé d'un coup n'a plus rien à quitter
+            if ((o.contenus[i] & quitte) == 0 || o.cles[i] == seul) continue;
+            morceau(o.cles[i], l).demander(carre < TOUT_PRES ? ticks : ticks + RETRAIT, false);
+        }
+    }
+
+    /** Refaire les morceaux où ces versions ont des faces. */
+    private static void demander(Lieux o, int versions, ClientLevel l, int tick, boolean pourPlus) {
+        for (int i = 0; i < o.cles.length; i++) if ((o.contenus[i] & versions) != 0) morceau(o.cles[i], l).demander(tick, pourPlus);
+    }
+
+    /** Cette version des arbres de m est-elle à l'écran dans tous les morceaux où elle a des faces ? */
+    private static boolean partout(Morceau m, Lieux o, int version, ClientLevel l, Object g) {
+        boolean tous = true;
+        for (int i = 0; i < o.cles.length; i++) {
+            if ((o.contenus[i] & version) == 0) continue;
+            Morceau w = morceau(o.cles[i], l);
+            if (w.affichee - m.depuis > 0) continue;
+            tous = false;
+            // construit pour la première fois pendant le changement : pas encore demandé
+            if (w.derniere - m.depuis <= 0 && w.refaire == 0) w.demander(ticks, true);
+        }
+        if (tous || g == null || !regarde(o, g)) return tous;
+        // l'arbre se voit, mais pas tous ses morceaux : le moteur laisserait les autres pour plus tard, et l'arbre resterait double
+        for (int i = 0; i < o.cles.length; i++) {
+            if ((o.contenus[i] & version) == 0) continue;
+            Morceau w = morceau(o.cles[i], l);
+            if (w.affichee - m.depuis > 0 || w.derniere - m.depuis <= 0) continue;
+            Object s = element(o.cles[i], g);
+            if (s != null && !Moteur.visite(g, s)) Moteur.forcer(g, s);
+        }
+        return false;
+    }
+
+    /** Le moteur passe-t-il par un de ces morceaux (à l'écran, ou juste à côté) ? */
+    private static boolean regarde(Lieux o, Object g) {
+        for (long c : o.cles) {
+            Object s = element(c, g);
+            if (s != null && Moteur.visite(g, s)) return true;
+        }
+        return false;
+    }
+
+    private static Object element(long cle, Object g) {
+        return Moteur.morceau(g, SectionPos.x(cle), SectionPos.y(cle), SectionPos.z(cle));
+    }
+
+    /** Encore chargé, lui ou un de ceux où débordent ses arbres ? Oublié trop tôt, il ne saurait plus, à son retour, où sont leurs branches. */
+    private static boolean charge(Morceau m, ClientLevel l) {
+        if (l.getChunkSource().hasChunk(m.x, m.z)) return true;
+        for (long c : m.lieux.cles) if (l.getChunkSource().hasChunk(SectionPos.x(c), SectionPos.z(c))) return true;
+        return false;
+    }
+
+    /** Laquelle des demandes faites pour ce morceau est à l'écran ? */
+    private static void constater(Morceau m, Object g) {
+        if (m.affichee == m.derniere) return;
+        if (g == null) {
+            if (ticks - m.tickDerniere >= DELAI) m.affichee = m.derniere;
+            return;
+        }
+        Object s = Moteur.morceau(g, m.x, m.y, m.z);
+        if (s == null || Moteur.aJour(s) || Moteur.faite(s) > m.imageDerniere) {
+            m.affichee = m.derniere;
+        } else if (Moteur.faite(s) > m.imageAncienne) {
+            // redemandé depuis, mais ce qui est à l'écran a été construit après la plus ancienne des deux demandes
+            m.affichee = m.ancienne;
+            m.ancienne = m.derniere;
+            m.imageAncienne = m.imageDerniere;
         }
     }
 
@@ -346,19 +511,23 @@ public final class Morceaux {
         return Math.min(max, nombre + 1);
     }
 
-    private static void refaire(Minecraft mc, int debut, int nombre) {
-        for (int i = debut; i < debut + nombre; i++) {
-            Morceau m = CHOISIS[i];
-            CHOISIS[i] = null;
-            m.refaire = 0;
-            m.plus = false;
-            m.attend = false;
-            refaits++;
-            mc.levelRenderer.setSectionDirty(m.x, m.y, m.z);
+    private static void refaire(Minecraft mc, Object g, Morceau m) {
+        constater(m, g);
+        boolean rien = m.affichee == m.derniere;
+        m.derniere = ++numero;
+        m.imageDerniere = g == null ? 0 : Moteur.image(g);
+        m.tickDerniere = ticks;
+        if (rien) {
+            m.ancienne = m.derniere;
+            m.imageAncienne = m.imageDerniere;
         }
+        m.refaire = 0;
+        m.plus = false;
+        m.attend = false;
+        mc.levelRenderer.setSectionDirty(m.x, m.y, m.z);
     }
 
-    /** Morceaux refaits depuis le début de la partie (mesures en mouvement). */
+    /** Morceaux refaits à l'écran depuis le début de la partie (mesures en mouvement). */
     static int refaits;
 
     /** Morceaux suivis, par niveau (le plus détaillé de leurs familles), pour {@code /legers}. */
