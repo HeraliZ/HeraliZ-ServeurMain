@@ -15,8 +15,8 @@ def amenager(T, poses):
 
 
 VUES = [["vieux_pont", -724, "+1.7", 856, 268, 0], ["halle", -654, "+1.7", 862, 62, 0], ["rue_basse", -740, "+1.7", 850, 178, 0], ["rue_haute", -783, "+1.7", 824, 172, 2], ["montee_nord", -738, "+1.7", 812, 92, -4],
-        ["moulin", -716, "+1.7", 832, 300, 0], ["eglise", -649, "+1.7", 914, 25, -6], ["vue_du_bourg", -650, "+14", 930, 140, 8], ["mairie", -826, "+1.7", 872, 180, -6], ["rue_tanneurs", -745, "+1.7", 904, 180, 0],
-        ["ferme", -600, "+1.7", 812, 230, 2], ["champs", -624, "+1.7", 774, 200, 2], ["echafaudage", -764, "+1.7", 735, 20, -10], ["gare", -640, "+1.7", 990, 40, 0]]
+        ["moulin", -716, "+1.7", 833, 300, 0], ["eglise", -649, "+1.7", 914, 25, -6], ["vue_du_bourg", -650, "+14", 930, 140, 8], ["mairie", -826, "+1.7", 872, 180, -6], ["rue_tanneurs", -745, "+1.7", 904, 180, 0],
+        ["ferme", -600, "+1.7", 812, 230, 2], ["champs", -627, "+1.7", 772, 200, 2], ["echafaudage", -764, "+1.7", 735, 20, -10], ["gare", -640, "+1.7", 990, 40, 0]]
 
 VIEUX = ["bourg_etroite", "maison_colombages", "bourg_galerie", "bourg_echoppe", "mitoyenne_porche", "bourg_passage", "mitoyenne_oriel", "bourg_etroite", "bourg_galerie", "maison_colombages", "pecheur_pierre"]
 MAISONS = ["maison_village_lucarnes", "maison_de_maitre", "maison_colombages", "pecheur_pierre", "ferme_maison_seule", "ferme_longere_seule", "maison_bois_galerie"]

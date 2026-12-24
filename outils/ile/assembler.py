@@ -456,9 +456,33 @@ def entites(A, be, x0, z0):
     return be
 
 
+_ABSENTS = None
+
+
+def absents():
+    """Par identifiant : un bloc de nos mods que les mods du dépôt n'ont pas (objet déclaré, pas encore livré). Il n'est jamais écrit dans le monde : le jeu
+    ne saurait pas le lire. Hors du dépôt (atelier) : aucun."""
+    global _ABSENTS
+    if _ABSENTS is None or len(_ABSENTS) != len(B.NOMS):
+        connus = {}
+        for d in (ICI.parents[1] / "modules").glob("*/src/*/resources/assets/*/blockstates"):
+            connus.setdefault(d.parent.name, set()).update(f.stem for f in d.glob("*.json"))
+        _ABSENTS = np.zeros(len(B.NOMS), bool)
+        for i, n in enumerate(B.NOMS):
+            espace, _, bloc = n.partition("[")[0].partition(":")
+            _ABSENTS[i] = espace in connus and bloc not in connus[espace]
+    return _ABSENTS
+
+
 def ecrire(P, rx, rz):
     A, be = zone(P, rx * 512 - 1, rz * 512 - 1, 514, 514)
     B.raccorder(A, rx * 512 - 1, rz * 512 - 1)
+    q = absents()
+    if q.any():
+        m = q[A]
+        for b in sorted({B.base(int(i)) for i in np.unique(A[m])}):
+            print("PAS ENCORE DANS LES MODS, laissé vide : %s (r.%d.%d)" % (b, rx, rz), flush=True)
+        A[m] = 1
     A = A[:, 1:-1, 1:-1]
     be = {k: v for k, v in be.items() if rx * 512 <= k[0] < rx * 512 + 512 and rz * 512 <= k[2] < rz * 512 + 512}
     entites(A, be, rx * 512, rz * 512)

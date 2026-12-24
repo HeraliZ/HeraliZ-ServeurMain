@@ -8,7 +8,8 @@ def dessus_blocs(noms):
     for i,n in enumerate(noms):
         if i<2 or not n: o[i]=0; continue
         q=n.split(':')[1]; b=q.split('[')[0]
-        if 'niveau=' in q: o[i]=int(q.split('niveau=')[1][0])/8
+        if b=='couche_neige' or b=='snow': o[i]=0                          # neige posée sur un pont : on marche dedans
+        elif 'niveau=' in q: o[i]=int(q.split('niveau=')[1][0])/8
         elif b=='voie_pleine': o[i]=(int(q.split('hauteur=')[1].split(',')[0].strip(']'))+1)/16
         elif b.endswith(('_dalle','_slab')) and 'type=bottom' in q: o[i]=.5
         elif any(w in b for w in('garde_corps','cable','poutre','croix','treillis_pente','lampadaire','panneau','herisson','barriere','projecteur','partie','vehicules','lantern','fence','iron_bars','sacs_sable','glissiere','caisse','cantine','sac_','valise','plaque','grille_egout')): o[i]=0
@@ -41,16 +42,39 @@ def controle(T,e,v,noms,maxi=.26,genres=('nationale','departementale','avenue','
         A=r.axe; P=A.P; N=np.stack([-A.T[:,1],A.T[:,0]],1); dans=(P[:,0]>v.x0+2)&(P[:,0]<v.x0+v.W-2)&(P[:,1]>v.z0+2)&(P[:,1]<v.z0+v.H-2)
         for d in(0,-1.5,1.5):
             if abs(d)>=float(r.CH.min())-.6: continue
-            Q=np.floor(P+N*d).astype(int); av=None; der=-99
+            Q=np.floor(P+N*d).astype(int); av=None; der=-99; saute=np.zeros(A.n,bool)
+            for u in r.ouvrages:                                          # ponts à moitié effondrés : seule la file libre compte (files_libres)
+                if d and u.get('style') in('prison','glace'): saute[u['p0']:u['p1']+1]=True
             for i in range(0,A.n,2):                                      # un point par bloc
-                if not dans[i]: av=None; continue
+                if not dans[i] or saute[i]: av=None; continue
                 s=surface(int(Q[i,0]),int(Q[i,1]),float(A.h[i])); tol=maxi+abs(float(A.h[min(A.n-1,i+2)]-A.h[max(0,i-2)]))
                 if (av is not None and abs(s-av)>tol or abs(s-A.h[i])>.75) and i-der>6: o.append((r.nom,r.genre,int(Q[i,0]),int(Q[i,1]),None if av is None else round(av,2),round(s,2),round(float(A.h[i]),2),d)); der=i
                 av=s
+    return o
+def files_libres(e,v,noms,mini=3):
+    """[(route, x, z, style, largeur)] : ponts où il ne reste pas « mini » cases libres, en ligne droite d'un bout à l'autre, sur deux blocs de haut."""
+    libre=np.zeros(len(noms),bool)
+    for i,n in enumerate(noms): q=(n or 'x:air').split(':')[1]; libre[i]=i<2 or 'couche_' in q and int((q.split('niveau=')+['8'])[1][0])<=2 or q.startswith(('snow[layers=1','snow[layers=2','plaque','cable_pente'))
+    plein={tuple(a[:3]) for a in e[~libre[e[:,3]]].tolist()} if len(e) else set(); o=[]
+    for r in v.routes:
+        if r.genre in('sentier','chemin'): continue
+        for u in r.ouvrages:
+            if not u['axe']: o.append((r.nom,*[int(c) for c in r.axe.P[u['m']]],'en biais',0)); continue
+            c=r.axe.P[u['m']]
+            if not(v.x0<c[0]<v.x0+v.W and v.z0<c[1]<v.z0+v.H): continue
+            ch=float(r.CH[u['m']]); imp=int(round(2*ch))%2; k=int(np.floor(u['c'])); W=[w for w in range(-6,7) if abs(w+(0 if imp else .5))<ch+(1 if r.genre!='neige' else 0)]; H=int(u['h']); ok=[]
+            for w in W: ok.append(not any(((t,y,k+w) if u['axe']=='x' else (k+w,y,t)) in plein for t in range(u['a']-6,u['b']+6) for y in(H,H+1)))
+            m=n=0
+            for q in ok: n=n+1 if q else 0; m=max(m,n)
+            if m<mini: o.append((r.nom,int(c[0]),int(c[1]),u.get('style') or '',m))
     return o
 if __name__=='__main__':
     import assembler as AS, appliquer as AP, blocs as B
     a=sys.argv[1:]; f=AS.ICI/'routes/reseau.json'
     if '--reseau' in a: k=a.index('--reseau'); f=AS.ICI/a[k+1]; a=a[:k]+a[k+2:]
-    fen=tuple(int(q) for q in a[:4]) if len(a)>=4 else None; t=time.time(); AS.R.charger(); T=AS.lire_terrain(); V=AS.lire_villes(); g={'general':json.loads(f.read_text()),'villes':[dict(q,ville=n) for n,l,*_ in V for q in l]}; T,e=AP.appliquer(T,g,fen); v=AP.appliquer.v; o=controle(T,e,v,B.NOMS)
-    t_=['%d défaut(s) sur %d voies, %.0f s'%(len(o),len(v.routes),time.time()-t)]+['%-16s %-14s x %d z %d : %s -> %s (route à %s, écart %+.1f)'%q for q in o[:200]]; print('\n'.join(t_)); (AS.ICI/'routes/planches/marches.txt').write_text('\n'.join(t_)); sys.exit(1 if o else 0)
+    plan='--plan' in a; a=[q for q in a if q!='--plan']; fen=tuple(int(q) for q in a[:4]) if len(a)>=4 else None; t=time.time(); AS.R.charger(); T=AS.lire_terrain(); V=AS.lire_villes(); g={'general':json.loads(f.read_text()),'villes':[dict(q,ville=n) for n,l,*_ in V for q in l]}; 
+    if plan:                                                              # l'île vraiment assemblée (bâtiments et aménagements compris) : cache/plan.pkl
+        import pickle; P=pickle.load(open(AS.CACHE/'plan.pkl','rb')); v=AP.chantier(T,g,(0,0,40,40)); v.x0=v.z0=-2048; v.W=v.H=4096; T=P['T']; e=np.asarray(P['extra'],np.int64).reshape(-1,4); t_=np.array([B.ID(q) if i>1 and q else min(i,1) for i,q in enumerate(P['noms'])]); e=e.copy(); e[:,3]=t_[e[:,3]]
+    else: T,e=AP.appliquer(T,g,fen); v=AP.appliquer.v
+    o=controle(T,e,v,B.NOMS); p=files_libres(e,v,B.NOMS)
+    t_=['%d défaut(s) sur %d voies, %.0f s'%(len(o),len(v.routes),time.time()-t)]+['%-16s %-14s x %d z %d : %s -> %s (route à %s, écart %+.1f)'%q for q in o[:200]]+['%d pont(s) sans file libre de 3 blocs en ligne'%len(p)]+['  %s x %d z %d %s : %d bloc(s)'%q for q in p]; print('\n'.join(t_)); (AS.ICI/'routes/planches/marches.txt').write_text('\n'.join(t_)); sys.exit(1 if o or p else 0)

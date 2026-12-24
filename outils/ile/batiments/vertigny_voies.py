@@ -324,7 +324,7 @@ def vertigny_metro(v, alea, o):
     for z in (7, 13, 20):
         tas(v, 57, -12, z, 5.5, 4.0, "stone", vegetal=0.2, garder=0); tas(v, 1, -12, z, 3.0, 4.0, "stone", vegetal=0.2, garder=0)
     # salle des billets
-    v.vide(13, -5, 5, 46, -3, 21); v.boite(13, -6, 5, 46, -6, 21, "polished_andesite"); v.boite(13, -6, 18, 46, -6, 18, VERT)
+    v.vide(13, -5, 5, 46, -3, 21); v.boite(13, -6, 5, 46, -6, 21, "d:linoleum_gris"); v.boite(13, -6, 18, 46, -6, 18, VERT); v.boite(13, -2, 5, 46, -2, 21, "d:plafond_dalles")
     for z in (4, 22):
         v.boite(12, -5, z, 47, -3, z, CAR); v.boite(12, -4, z, 47, -4, z, VERT)
     for x in (12, 47):
