@@ -22,7 +22,7 @@ LUM = np.array((0.2126, 0.7152, 0.0722))
 
 # =========================================================================================== RÉGLAGES : lus dans le code Java
 _AMB = "modules/monde/src/client/java/fr/heralisz/utils/ambiance"
-_ESSAI = Path(os.environ.get("HZ_ESSAI", "/tmp/claude-0/s/673933148454/scratchpad")) / "paysage/pt/b" / _AMB       # correctif pas encore posé
+_ESSAI = Path(os.environ.get("HZ_ESSAI", "/tmp/claude-0/s/673933148454/scratchpad")) / "paysage/pt2/b" / _AMB       # correctif pas encore posé
 JAVA = Path(os.environ.get("HZ_JAVA") or next((d for d in (Path(__file__).resolve().parents[4] / _AMB, _ESSAI) if (d / "Lumiere.java").exists()), _ESSAI))
 
 
@@ -94,7 +94,7 @@ class Etat:
     la nuit bleutée (étude b15), jamais mise sans accord."""
 
     def __init__(self, tick=6000, nuages=0.0, pluie=0.0, lune=1.0, brume=0.0, neuf=True, gamma=0.5, zone=None, nuit_claire=False,
-                 lumiere_neuve=None, ciel_neuf=None, voile=0.0):
+                 lumiere_neuve=None, ciel_neuf=None, froid=0.0):
         self.neuf, self.gamma, self.nuit_claire = neuf, gamma, nuit_claire
         self.lumiere_neuve = neuf if lumiere_neuve is None else lumiere_neuve
         self.ciel_neuf = neuf if ciel_neuf is None else ciel_neuf
@@ -108,7 +108,7 @@ class Etat:
         self.zone = zone or {"gaz": 0.0, "radiation": 0.0, "froid": 0.0}
         a = self.jour * 2 * math.pi
         self.dir_soleil = np.array((-math.sin(a), math.cos(a), 0.0))      # le soleil se lève à l'est (+x) : sin(a) < 0 le matin
-        self.voile = voile
+        self.froid = froid                                                # 1 dans un biome froid
 
     # ---------------------------------------------------------------------------------------------- carte de lumière
     def lumiere(self, scintille=1.5):
@@ -141,7 +141,8 @@ class Etat:
         s = max(0.0, self.soleil)
         k = self.nuages
         self.dore = 1 + (L["DORE_PLUS"] - 1) * (1 - float(lisse(0.25, 0.60, s))) * (1 - k)
-        return mix(par_hauteur(s, L["HAUTEURS"], L["PLEIN_SOLEIL"]), L["COUVERT"], k), mix(par_hauteur(s, L["HAUTEURS"], L["OMBRE"]), L["COUVERT"], k)
+        soleil = mix(par_hauteur(s, L["HAUTEURS"], L["PLEIN_SOLEIL"]), L.get("SOLEIL_FROID", np.ones(3)), L.get("FROID_PART", 0.0) * self.froid)
+        return mix(soleil, L["COUVERT"], k), mix(par_hauteur(s, L["HAUTEURS"], L["OMBRE"]), L["COUVERT"], k)
 
     def teinter(self, c, bloc, ciel, i, j, n, t_soleil, t_ombre):
         """Lumiere.teinter : donne sa couleur à la lumière sans jamais en enlever (même clarté à l'écran, ou un peu plus)."""

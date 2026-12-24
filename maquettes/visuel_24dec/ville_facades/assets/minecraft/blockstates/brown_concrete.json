@@ -1,0 +1,12 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "minecraft:block/brown_concrete"
+   },
+   {
+    "model": "heralisz_utils:block/ville/brown_concrete_2"
+   }
+  ]
+ }
+}

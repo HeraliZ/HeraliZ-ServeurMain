@@ -44,7 +44,7 @@ def pile(minecraft, lots=()):
 def etat(sc, x, z, zones, moment="midi", neuf=True, **o):
     r = {"midi": dict(tick=6000), "matin": dict(tick=MATIN), "soir": dict(tick=SOIR), "pluie": dict(tick=6000, pluie=1.0), "couvert": dict(tick=6000, nuages=0.8),
          "couchant": dict(tick=12400), "nuit": dict(tick=18000, lune=0.5)}[moment]
-    return A.Etat(neuf=neuf, zone=zones.niveau(x, z), **{**r, **o})
+    return A.Etat(neuf=neuf, zone=zones.niveau(x, z), froid=float("snowy" in sc.biome or "frozen" in sc.biome), **{**r, **o})
 
 
 def chemins():

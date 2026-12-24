@@ -1,0 +1,17 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "minecraft:block/stone_bricks",
+    "weight": 5
+   },
+   {
+    "model": "heralisz_utils:block/ville/stone_bricks_2",
+    "weight": 5
+   },
+   {
+    "model": "heralisz_utils:block/ville/stone_bricks_3"
+   }
+  ]
+ }
+}

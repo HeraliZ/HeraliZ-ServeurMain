@@ -1,0 +1,12 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "minecraft:block/mossy_stone_bricks"
+   },
+   {
+    "model": "heralisz_utils:block/ville/mossy_stone_bricks_2"
+   }
+  ]
+ }
+}

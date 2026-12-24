@@ -1,0 +1,59 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "heraliz_decors:block/marquage_blanc",
+    "weight": 3
+   },
+   {
+    "model": "heraliz_decors:block/marquage_blanc",
+    "y": 90,
+    "weight": 3
+   },
+   {
+    "model": "heraliz_decors:block/marquage_blanc",
+    "y": 180,
+    "weight": 3
+   },
+   {
+    "model": "heraliz_decors:block/marquage_blanc",
+    "y": 270,
+    "weight": 3
+   },
+   {
+    "model": "heralisz_utils:block/ville/marquage_blanc_2",
+    "weight": 3
+   },
+   {
+    "model": "heralisz_utils:block/ville/marquage_blanc_2",
+    "y": 90,
+    "weight": 3
+   },
+   {
+    "model": "heralisz_utils:block/ville/marquage_blanc_2",
+    "y": 180,
+    "weight": 3
+   },
+   {
+    "model": "heralisz_utils:block/ville/marquage_blanc_2",
+    "y": 270,
+    "weight": 3
+   },
+   {
+    "model": "heralisz_utils:block/ville/marquage_blanc_3"
+   },
+   {
+    "model": "heralisz_utils:block/ville/marquage_blanc_3",
+    "y": 90
+   },
+   {
+    "model": "heralisz_utils:block/ville/marquage_blanc_3",
+    "y": 180
+   },
+   {
+    "model": "heralisz_utils:block/ville/marquage_blanc_3",
+    "y": 270
+   }
+  ]
+ }
+}

@@ -1,0 +1,30 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "heraliz_decors:block/enduit_bleu_use",
+    "weight": 3
+   },
+   {
+    "model": "heralisz_utils:block/ville/enduit_bleu_use_1m",
+    "weight": 3
+   },
+   {
+    "model": "heralisz_utils:block/ville/enduit_bleu_use_2",
+    "weight": 3
+   },
+   {
+    "model": "heralisz_utils:block/ville/enduit_bleu_use_2m",
+    "weight": 3
+   },
+   {
+    "model": "heralisz_utils:block/ville/enduit_bleu_use_3",
+    "weight": 2
+   },
+   {
+    "model": "heralisz_utils:block/ville/enduit_bleu_use_3m",
+    "weight": 2
+   }
+  ]
+ }
+}

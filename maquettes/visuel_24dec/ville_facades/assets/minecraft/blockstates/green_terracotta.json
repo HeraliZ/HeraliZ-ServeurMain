@@ -1,0 +1,15 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "minecraft:block/green_terracotta"
+   },
+   {
+    "model": "heralisz_utils:block/ville/green_terracotta_2"
+   },
+   {
+    "model": "heralisz_utils:block/ville/green_terracotta_3"
+   }
+  ]
+ }
+}

@@ -1,0 +1,17 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "minecraft:block/black_concrete",
+    "weight": 5
+   },
+   {
+    "model": "heralisz_utils:block/ville/black_concrete_2",
+    "weight": 5
+   },
+   {
+    "model": "heralisz_utils:block/ville/black_concrete_3"
+   }
+  ]
+ }
+}

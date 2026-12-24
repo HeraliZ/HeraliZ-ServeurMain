@@ -1,0 +1,17 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "minecraft:block/clay",
+    "weight": 3
+   },
+   {
+    "model": "heralisz_utils:block/ville/clay_2",
+    "weight": 3
+   },
+   {
+    "model": "heralisz_utils:block/ville/clay_3"
+   }
+  ]
+ }
+}

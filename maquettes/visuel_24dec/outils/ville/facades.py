@@ -122,8 +122,8 @@ def pierres(lot):
               joint=8, arrondi=8, photo=("Concrete036", 0.5), gr=0.013, ecart=0.010, haut=7)
     lot.bloc("stone_bricks", [(5, maconnerie(101, **gr)), (5, maconnerie(102, **gr)), (1, maconnerie(103, mousse=0.45, **gr))])
     lot.bloc("mossy_stone_bricks", [(1, maconnerie(111, mousse=1.0, **gr)), (1, maconnerie(112, mousse=1.0, **gr))])
-    bl = dict(palette=[(127, 131, 129), (118, 126, 128), (137, 137, 127), (112, 121, 126), (146, 141, 126)], poids=[4, 4, 3, 2, 2], sobres=1, mortier=(101, 100, 93), rangs=3,
-              par_rang=[2, 2, 2], decal=[0.0, 0.42, 0.74], gigue=0.10, hauteurs=[1.0, 1.12, 0.92], joint=8, arrondi=12, photo=("Bricks076A", 0.35), gr=0.020, ecart=0.016,
+    bl = dict(palette=[(128, 132, 129), (121, 128, 128), (137, 137, 127), (115, 123, 126), (146, 141, 126)], poids=[4, 4, 3, 2, 2], sobres=1, mortier=(101, 100, 93), rangs=3,
+              par_rang=[2, 2, 2], decal=[0.0, 0.42, 0.74], gigue=0.10, hauteurs=[1.0, 1.12, 0.92], joint=8, arrondi=12, photo=("Bricks076A", 0.35), gr=0.020, ecart=0.013,
               haut=10, plan=3)
     lot.bloc("clay", [(3, maconnerie(121, **bl)), (3, maconnerie(122, **bl)), (1, maconnerie(123, mousse=0.5, **bl))])
     do = dict(palette=[(170, 148, 114), (162, 140, 108), (180, 159, 126), (152, 134, 108), (188, 170, 138)], poids=[4, 3, 3, 2, 1], sobres=2, mortier=(134, 120, 96), rangs=4,

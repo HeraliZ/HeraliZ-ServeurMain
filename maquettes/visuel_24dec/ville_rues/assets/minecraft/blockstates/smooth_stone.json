@@ -1,0 +1,25 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "minecraft:block/smooth_stone",
+    "weight": 5
+   },
+   {
+    "model": "heralisz_utils:block/ville/smooth_stone_2",
+    "weight": 4
+   },
+   {
+    "model": "heralisz_utils:block/ville/smooth_stone_3",
+    "weight": 3
+   },
+   {
+    "model": "heralisz_utils:block/ville/smooth_stone_4"
+   },
+   {
+    "model": "heralisz_utils:block/ville/smooth_stone_5",
+    "weight": 2
+   }
+  ]
+ }
+}

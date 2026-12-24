@@ -1,0 +1,21 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "minecraft:block/purple_concrete",
+    "weight": 7
+   },
+   {
+    "model": "heralisz_utils:block/ville/purple_concrete_2",
+    "weight": 7
+   },
+   {
+    "model": "heralisz_utils:block/ville/purple_concrete_3",
+    "weight": 2
+   },
+   {
+    "model": "heralisz_utils:block/ville/purple_concrete_4"
+   }
+  ]
+ }
+}
