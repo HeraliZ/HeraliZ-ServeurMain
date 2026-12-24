@@ -23,7 +23,7 @@
       16,
       16
      ],
-     "texture": "#bas",
+     "texture": "#b",
      "tintindex": 0,
      "cullface": "down"
     },
@@ -67,7 +67,7 @@
       16,
       16
      ],
-     "texture": "#b",
+     "texture": "#c",
      "tintindex": 0,
      "cullface": "west"
     },

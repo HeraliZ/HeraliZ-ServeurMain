@@ -1,37 +1,16 @@
-"""Rues : bitume (laines noire et verte), chapes et bétons usés (laine grise, briques fissurées), dalles de trottoir (pierre lisse).
+"""Rues : bitume (laines noire et verte), chapes et bétons usés (laine grise, briques fissurées), dalles de trottoir (pierre lisse), peinture routière.
 
-Chaque bloc garde ses usages : les laines noire et verte sont surtout des routes, un peu des pans de mur noircis ; la pierre lisse est le
-trottoir, mais aussi les encadrements de fenêtres et les corniches."""
+Beaucoup de ces blocs servent de sol ET de mur : les laines noire et verte sont la route, mais bouchent aussi les murs abîmés ; la pierre lisse
+est le trottoir, mais aussi les linteaux et les corniches. Le dessus et les côtés ont donc chacun leur dessin."""
 import numpy as np
 import scipy.ndimage as nd
 
-from atelier import (K, appareil, champ, creux, degrade, eclat, fenetre, grain, lisse, melange, net, ombre, photo, rampe, reduire, regler, tons)
+from atelier import (K, appareil, champ, creux, degrade, eclat, fenetre, grain, lisse, melange, net, oklab, ombre, rampe, reduire, regler, rvb, tons)
+from facades import MOUSSE, PIERRE, fissure, graver, maconnerie, trous
 
 N = 32
 G = N * K
-HERBE = ((98, 118, 56), (122, 138, 66), (80, 102, 48), (148, 150, 82))
-
-
-def fissure(r, n, depart, cap, long, larg=1.6, remous=0.55, branches=1):
-    """Trait de fissure (0..1) sur une grande image qui se raccorde ; s'amincit aux bouts."""
-    t = np.zeros((n, n))
-    y, x = depart
-    a, pas = cap, max(1, int(long / 2))
-    pts = []
-    for i in range(pas):
-        a += r.normal(0, remous * 0.35)
-        y, x = y + 2 * np.sin(a), x + 2 * np.cos(a)
-        w = larg * (0.35 + 0.65 * np.sin(np.pi * min(1, (i + 1) / pas))) * r.uniform(0.7, 1.25)
-        pts.append((y, x, w, a))
-    for y, x, w, _ in pts:
-        i, j = np.arange(int(y) - 5, int(y) + 6), np.arange(int(x) - 5, int(x) + 6)
-        d = np.hypot(i[:, None] + 0.5 - y, j[None, :] + 0.5 - x)
-        q = np.ix_(i % n, j % n)
-        t[q] = np.maximum(t[q], np.clip(w + 0.5 - d, 0, 1))
-    for _ in range(branches):
-        y, x, w, a = pts[int(r.uniform(0.25, 0.75) * len(pts))]
-        t = np.maximum(t, fissure(r, n, (y, x), a + r.choice((-1, 1)) * r.uniform(0.6, 1.2), long * r.uniform(0.25, 0.45), larg * 0.8, remous, 0))
-    return t
+HERBE = ((102, 118, 62), (124, 136, 72), (86, 102, 54), (146, 146, 88))
 
 
 def brins(r, img, masque, nb, taille=(9, 18), tons_herbe=HERBE):
@@ -54,109 +33,159 @@ def brins(r, img, masque, nb, taille=(9, 18), tons_herbe=HERBE):
 
 
 # ------------------------------------------------------------------------------------------------ bitume
-def bitume(g, couleur, force=1.0, traits=0, herbe=0):
-    """Enrobé vu de dessus : gravillons fins (photo), légères nappes usées qui s'effacent au bord du bloc."""
+def gravillons(r, n=G, nb=2100, taille=(3.0, 6.0)):
+    """Enrobé : cailloux serrés, chacun avec sa clarté, son arête éclairée et son ombre. Rend (écart de clarté, chaleur, relief)."""
+    v, t, h = np.zeros((n, n)), np.zeros((n, n)), np.zeros((n, n))
+    for _ in range(nb):
+        y, x, a = r.uniform(0, n), r.uniform(0, n), r.uniform(*taille)
+        b, ang = a * r.uniform(0.6, 1.0), r.uniform(0, np.pi)
+        m = int(a) + 2
+        i, j = np.arange(int(y) - m, int(y) + m + 1), np.arange(int(x) - m, int(x) + m + 1)
+        dy, dx = i[:, None] + 0.5 - y, j[None, :] + 0.5 - x
+        p, q = dx * np.cos(ang) + dy * np.sin(ang), -dx * np.sin(ang) + dy * np.cos(ang)
+        e = 1 - np.sqrt((p / a) ** 2 + (q / b) ** 2)
+        k = np.ix_(i % n, j % n)
+        m_ = e > 0
+        v[k] = np.where(m_, r.normal(0.0, 1.0), v[k])
+        t[k] = np.where(m_, r.normal(0.0, 1.0), t[k])
+        h[k] = np.where(m_, np.sqrt(np.maximum(e, 0)), h[k])
+    return v, t, h
+
+
+def bitume(g, couleur, force=1.0, traits=0, herbe=0, colmate=0, reprise=0.0):
+    """Route usée : gravillons gris, à peine froids, nappes polies par les roues ; fissures fines, joints de goudron plus sombres, reprises."""
     r = np.random.default_rng(g)
-    v = 0.55 * grain("Asphalt031", G, 0.36, (r.random(), r.random()), rayon=12) + 0.95 * champ(r, G, 2.6)
-    v = v + 0.34 * champ(r, G, 20) * fenetre(G, 70)
-    img = rampe(v * force, degrade(couleur, 0.090, 0.005))
-    p = champ(r, G, 3.0)                                                 # quelques gravillons clairs, chauds
-    img = melange(img, np.array([146, 138, 124.0]) * np.ones_like(img), 0.55 * lisse(2.15, 2.6, p))
+    v, t, h = gravillons(r)
+    q = np.zeros((G, G, 3)) + oklab(np.array(couleur, float))
+    nappe = champ(r, G, 22) * fenetre(G, 70)
+    q[..., 0] += force * (0.036 * v + 0.012 * champ(r, G, 3) + 0.014 * nappe)
+    q[..., 1] += 0.0022 * t
+    q[..., 2] += 0.0060 * t
+    img = eclat(rvb(q), ombre(3.2 * h, 0.55, 0.8))
+    img = eclat(img, creux(3.2 * h, 5, 0.16))
+    clair = lisse(2.0, 2.4, v)                                           # quelques cailloux clairs
+    img = melange(img, np.array([158, 152, 140.0]) * np.ones_like(img), 0.6 * clair)
+    if reprise:                                                          # rustine d'enrobé plus noir et plus lisse
+        f = champ(r, G, 24, 30) + 0.35 * champ(r, G, 7)
+        f = f / f.std() - 5 * (1 - fenetre(G, 34))
+        k = lisse(-0.05, 0.05, f - np.quantile(f, 1 - reprise))
+        img = melange(img, eclat(img, 0.70), k)
+        img = eclat(img, 1 - 0.25 * np.clip(np.roll(k, (3, 3), (0, 1)) - k, 0, 1))
+    for _ in range(colmate):                                             # fissure colmatée au goudron : trait sombre, doux, sinueux
+        c = fissure(r, G, (r.uniform(20, 230), r.uniform(5, 40)), r.uniform(-0.6, 0.6), r.uniform(210, 290), 7.0, 0.5, 1)
+        img = melange(img, rampe(0.5 * champ(r, G, 5), degrade((58, 58, 58), 0.05, 0.002)), 0.86 * c)
     if traits:
-        t = np.zeros((G, G))
+        c = np.zeros((G, G))
         for i in range(traits):
-            t = np.maximum(t, fissure(r, G, (r.uniform(60, 190), r.uniform(20, 70)), r.uniform(-0.7, 0.7), r.uniform(170, 240), 3.0))
-        img = eclat(img, 1 - 0.55 * t)
-        img = eclat(img, 1 + 0.18 * np.clip(np.roll(t, (4, 4), (0, 1)) - t, 0, 1))
+            c = np.maximum(c, fissure(r, G, (r.uniform(60, 190), r.uniform(20, 70)), r.uniform(-0.7, 0.7), r.uniform(170, 240), 2.6, branches=2))
+        img = graver(img, c, 0.60)
         if herbe:
-            img = brins(r, img, t, herbe)
-    return tons(net(regler(reduire(img, N), couleur), 0.25), 24)
+            img = brins(r, img, c, herbe)
+    return tons(net(regler(reduire(img, N), couleur) if not (colmate or reprise) else reduire(img, N), 0.25), 30)
 
 
 def bitumes(lot):
-    b = (89, 94, 98)                                                     # bleu-gris
-    lot.bloc("black_wool", [(6, bitume(1, b)), (5, bitume(2, b)), (1, bitume(3, b, traits=1, herbe=20)), (1, bitume(4, b, traits=2))], tours=True)
-    c = (103, 106, 107)                                                  # usé, un peu plus clair
-    lot.bloc("green_wool", [(5, bitume(5, c, 1.1)), (4, bitume(6, c, 1.1)), (1, bitume(7, c, 1.1, traits=2)), (1, bitume(8, c, 1.1, traits=2, herbe=30))], tours=True)
+    """Côtés : ces deux laines bouchent aussi les murs abîmés, au milieu des bétons gris ; elles y montrent la même brique noircie, dans les
+    mêmes rangs. Dessous : plafond de béton."""
+    murs = [(2, trous(341, None, 0.84, suie=0.22, usure=0.20)), (1, trous(342, {"g": 0.36, "h": 0.3}, 0.84, suie=0.18, usure=0.16)), (1, trous(343, {"d": 0.4, "b": 0.3}, 0.84, suie=0.2))]
+    plafond = chape(351, (130, 126, 117), "Concrete048", 0.5, 0.055)
+    b = (91, 92, 93)                                                     # gris moyen, à peine froid
+    lot.bloc("black_wool", [(6, bitume(1, b)), (5, bitume(2, b)), (2, bitume(3, b, colmate=1)), (1, bitume(4, b, traits=2, herbe=14)), (1, bitume(9, b, reprise=0.3))], tours=True,
+             cotes=murs, dessous=plafond)
+    c = (107, 106, 103)                                                  # plus ancien, plus clair
+    lot.bloc("green_wool", [(5, bitume(5, c, 1.05)), (4, bitume(6, c, 1.05)), (2, bitume(7, c, 1.05, traits=2)), (1, bitume(8, c, 1.05, traits=2, herbe=26)), (1, bitume(10, c, colmate=1))],
+             tours=True, cotes=[(2, "heralisz_utils:block/ville/black_wool_mur"), (1, "heralisz_utils:block/ville/black_wool_mur_2")], dessous="heralisz_utils:block/ville/black_wool_plafond")
 
 
 # ------------------------------------------------------------------------------------------------ chapes et bétons
-def chape(g, couleur, matiere, part, ecart=0.10, froid=0.010, traits=0, herbe=0, mousse=0.0, nb=24, photo_=0.6):
+def chape(g, couleur, matiere, part, ecart=0.10, froid=0.008, traits=0, herbe=0, mousse=0.0, nb=24, photo_=0.6):
     """Béton coulé : photo aplatie, taches douces, fissures, un peu de mousse."""
     r = np.random.default_rng(g)
-    v = photo_ * grain(matiere, G, part, (r.random(), r.random()), rayon=22) + 0.40 * champ(r, G, 4.0)
-    v = v + 0.55 * champ(r, G, 20) * fenetre(G, 60)
+    v = photo_ * grain(matiere, G, part, (r.random(), r.random()), rayon=22) + 0.55 * champ(r, G, 2.8)
+    v = v + 0.50 * champ(r, G, 20) * fenetre(G, 60)
     img = rampe(v, degrade(couleur, ecart, froid))
     t = np.zeros((G, G))
     for _ in range(traits):
         t = np.maximum(t, fissure(r, G, (r.uniform(50, 200), r.uniform(20, 70)), r.uniform(-0.8, 0.8), r.uniform(150, 230), 2.8, branches=2))
-    img = eclat(eclat(img, 1 - 0.46 * t), 1 + 0.15 * np.clip(np.roll(t, (4, 4), (0, 1)) - t, 0, 1))
+    img = graver(img, t)
     if mousse:
         m = lisse(0.5, 1.4, champ(r, G, 12) + 5 * nd.gaussian_filter(t, 8, mode="wrap") - 0.35) * fenetre(G, 26) * mousse
-        img = melange(img, rampe(champ(r, G, 3.5), degrade((112, 124, 66), 0.12, 0.01)), m)
+        img = melange(img, rampe(champ(r, G, 3.5), MOUSSE), m)
     if herbe:
         img = brins(r, img, t, herbe)
     return tons(net(regler(reduire(img, N), couleur), 0.3), nb)
 
 
 def chapes(lot):
-    a = (152, 146, 133)
-    lot.bloc("gray_wool", [(5, chape(11, a, "Concrete048", 0.5, 0.070)), (5, chape(12, a, "Concrete048", 0.5, 0.070)), (1, chape(13, a, "Concrete048", 0.5, 0.070, traits=1))],
-             tours=True)
-    f = (140, 137, 128)
+    a = (150, 145, 134)
+    lot.bloc("gray_wool", [(5, chape(11, a, "Concrete048", 0.5, 0.070)), (5, chape(12, a, "Concrete048", 0.5, 0.070)), (1, chape(13, a, "Concrete048", 0.5, 0.070, traits=1))], tours=True)
+    f = (139, 136, 128)
+    murs = [(2, maconnerie(361, fentes=2, **PIERRE)), (2, maconnerie(362, fentes=1, usure=0.18, **PIERRE)), (1, maconnerie(363, fentes=1, mousse=0.5, **PIERRE))]
     lot.bloc("cracked_stone_bricks", [(3, chape(21, f, "Concrete035", 0.6, traits=2)), (3, chape(22, f, "Concrete035", 0.6, traits=1)),
-                                      (2, chape(23, f, "Concrete035", 0.6, traits=2, herbe=16, mousse=0.7))], tours=True)
+                                      (2, chape(23, f, "Concrete035", 0.6, traits=2, herbe=16, mousse=0.7))], tours=True, cotes=murs)
 
 
 # ------------------------------------------------------------------------------------------------ dalles de trottoir
 def dalle(g, couleur, moities=False, coin=0, mousse=0.0):
-    """Une dalle d'un mètre (ou deux moitiés superposées pour le bord des demi-dalles) : joint fin, arêtes adoucies, grain de pierre."""
+    """Une dalle d'un mètre (ou deux moitiés superposées pour le bord des demi-dalles) : joint fin, arêtes usées, grain de pierre."""
     r = np.random.default_rng(g)
-    num, d, u, v, _ = appareil(G, 2 if moities else 1, 1, 0.0, joint=9, arrondi=10)
+    num, d, u, v, _ = appareil(G, 2 if moities else 1, 1, 0.0, joint=7, arrondi=12, g=30, ondule=1.6, creuse=1.4)
     w = 0.55 * grain("Concrete048", G, 0.5, (r.random(), r.random()), rayon=18) + 0.45 * champ(r, G, 3.6) + 0.55 * champ(r, G, 26)
-    img = rampe(w, degrade(couleur, 0.075, 0.010))
+    img = rampe(w, degrade(couleur, 0.075, 0.008))
     h = 11 * lisse(0, 15, d)
     pores = lisse(1.7, 2.3, champ(r, G, 3.0)) * lisse(8, 16, d)
     img = eclat(img, ombre(h, 0.62, 1.4) * (1 - 0.16 * pores) * creux(h, 8, 0.12))
-    img = melange(img, np.array([104, 96, 80.0]) * np.ones_like(img), lisse(2.0, -3.0, d) * 0.85)   # joint : sable et terre
+    img = melange(img, np.array([106, 99, 84.0]) * np.ones_like(img), lisse(2.0, -3.0, d) * 0.85)   # joint : sable et terre
     if coin:                                                             # éclat de pierre dans un angle, fissure qui en part
         y, x = np.mgrid[0:G, 0:G] + 0.5
         cx, cy = ((0, 0), (G, 0), (G, G), (0, G))[coin % 4]
         e = np.hypot(x - cx, y - cy) + 9 * champ(r, G, 8)
-        img = melange(img, rampe(champ(r, G, 4), degrade((128, 118, 100), 0.09)), lisse(74, 66, e))
+        img = melange(img, rampe(champ(r, G, 4), degrade((130, 122, 106), 0.09)), lisse(74, 66, e))
         img = eclat(img, 1 - 0.30 * np.exp(-((e - 70) / 4) ** 2))
         t = fissure(r, G, (cy + (46 if cy == 0 else -46), cx + (46 if cx == 0 else -46)), np.arctan2(128 - cy, 128 - cx) + 0.2, 160, 2.6, branches=1)
-        img = eclat(img, 1 - 0.40 * t * lisse(0, 12, d))
+        img = graver(img, t * lisse(0, 12, d), 0.40)
     if mousse:
         m = lisse(14, 1, d + 8 * champ(r, G, 9)) * lisse(-0.1, 0.9, champ(r, G, 20)) * mousse
-        img = melange(img, rampe(champ(r, G, 3.5), degrade((116, 128, 66), 0.12, 0.01)), m)
+        img = melange(img, rampe(champ(r, G, 3.5), MOUSSE), m)
     return tons(net(regler(reduire(img, N), couleur), 0.3), 26)
 
 
-def trottoirs(lot):
-    lot.bloc("smooth_stone", [(5, dalle(31, (168, 158, 138))), (4, dalle(32, (163, 155, 138))), (3, dalle(33, (172, 161, 137))), (1, dalle(34, (165, 155, 135), coin=2)),
-                              (2, dalle(35, (162, 156, 130), mousse=0.9))])
-    lot.image("minecraft/textures/block/smooth_stone_slab_side", dalle(36, (166, 156, 136), moities=True))
-
-
-def peinture(g, couleur, usure=1.0):
-    """Peinture routière (bande de passage piéton, ligne) : épaisse, craquelée, le bitume revient par endroits."""
+def encadrement(g, couleur):
+    """Côtés de la pierre lisse : linteaux, appuis, corniches et bandeaux de façade. Joint à peine marqué, pour qu'un bandeau se lise d'un trait."""
     r = np.random.default_rng(g)
-    fond = rampe(0.55 * grain("Asphalt031", G, 0.36, (r.random(), r.random()), rayon=12) + 0.9 * champ(r, G, 2.6), degrade((128, 126, 118), 0.07, 0.006))
+    num, d, u, v, _ = appareil(G, 1, 1, 0.0, joint=4, arrondi=6, g=31, ondule=1.2, creuse=1.0)
+    w = 0.5 * grain("Concrete048", G, 0.5, (r.random(), r.random()), rayon=18) + 0.45 * champ(r, G, 3.6) + 0.5 * champ(r, G, 24) * fenetre(G, 60)
+    img = eclat(rampe(w, degrade(couleur, 0.055, 0.007)), ombre(6 * lisse(0, 9, d), 0.45, 1.4))
+    return tons(net(regler(reduire(img, N), couleur), 0.3), 22)
+
+
+def trottoirs(lot):
+    lot.bloc("smooth_stone", [(5, dalle(31, (166, 158, 140))), (4, dalle(32, (161, 154, 139))), (3, dalle(33, (170, 160, 139))), (1, dalle(34, (163, 155, 137), coin=2)),
+                              (2, dalle(35, (160, 155, 133), mousse=0.9))], cotes=[(3, encadrement(41, (173, 165, 147))), (2, encadrement(42, (169, 162, 145)))])
+    lot.image("minecraft/textures/block/smooth_stone_slab_side", dalle(36, (164, 156, 138), moities=True))
+
+
+# ------------------------------------------------------------------------------------------------ peinture routière
+def peinture(g, couleur, usure=1.0):
+    """Peinture épaisse et craquelée (passages piétons, lignes) : le bitume revient par endroits."""
+    r = np.random.default_rng(g)
+    v, t, h = gravillons(r)
+    fond = rampe(0.8 * v, degrade((128, 126, 119), 0.07, 0.005))
     p = rampe(0.7 * champ(r, G, 3) + 0.6 * champ(r, G, 14) * fenetre(G, 50), degrade(couleur, 0.045, 0.006))
+    p = eclat(p, ombre(1.6 * h, 0.4, 1.0))
     f = champ(r, G, 7) + 0.75 * champ(r, G, 2.4) + 0.5 * champ(r, G, 20) * fenetre(G, 40)
     k = lisse(-0.25, 0.25, f / f.std() + 1.75 / usure)
-    t = np.zeros((G, G))
+    c = np.zeros((G, G))
     for _ in range(2):
-        t = np.maximum(t, fissure(r, G, (r.uniform(40, 210), r.uniform(10, 60)), r.uniform(-0.8, 0.8), r.uniform(170, 240), 2.2, branches=2))
-    img = melange(fond, eclat(p, 1 - 0.34 * t), k)
+        c = np.maximum(c, fissure(r, G, (r.uniform(40, 210), r.uniform(10, 60)), r.uniform(-0.8, 0.8), r.uniform(170, 240), 2.2, branches=2))
+    img = melange(fond, eclat(p, 1 - 0.34 * c), k)
     img = eclat(img, 1 - 0.16 * np.clip(np.roll(k, (4, 4), (0, 1)) - k, 0, 1))
     return tons(net(reduire(img, N), 0.3), 26)
 
 
 def marquages(lot):
     H = "heraliz_decors"
-    b, j = (226, 222, 210), (214, 168, 62)
+    b, j = (224, 221, 211), (212, 168, 66)
     lot.bloc("marquage_blanc", [(3, peinture(51, b)), (3, peinture(52, b)), (1, peinture(53, b, 1.35))], tours=True, espace=H)
     lot.bloc("marquage_jaune", [(1, peinture(55, j)), (1, peinture(56, j, 1.2))], tours=True, espace=H)
 

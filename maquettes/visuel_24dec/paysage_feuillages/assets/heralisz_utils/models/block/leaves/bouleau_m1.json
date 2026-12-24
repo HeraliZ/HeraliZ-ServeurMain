@@ -3,7 +3,7 @@
  "textures": {
   "a": "minecraft:block/birch_leaves",
   "b": "heralisz_utils:block/leaves/bouleau_2",
-  "haut": "heralisz_utils:block/leaves/bouleau_3",
-  "bas": "heralisz_utils:block/leaves/bouleau_4"
+  "c": "heralisz_utils:block/leaves/bouleau_3",
+  "haut": "heralisz_utils:block/leaves/bouleau_4"
  }
 }

@@ -173,14 +173,18 @@ def grain(nom, n, part=1.0, ou=(0.0, 0.0), rayon=None, **o):
 
 
 # ------------------------------------------------------------------------------------------------ appareils (briques, dalles, planches)
-def appareil(n, rangs, par_rang, decal=0.5, joint=1.0, arrondi=1.0, gigue=0.0, g=0, hauteurs=None):
+def appareil(n, rangs, par_rang, decal=0.5, joint=1.0, arrondi=1.0, gigue=0.0, g=0, hauteurs=None, ondule=0.0, creuse=0.0):
     """Mur de briques qui se raccorde. Rend (numéro de brique, distance au joint en points, u, v dans la brique 0..1, bord : la
-    brique touche le bord de l'image). hauteurs : hauteur de chaque rang (parts), sinon égales ; gigue : joints verticaux décalés."""
+    brique touche le bord de l'image). hauteurs : hauteur de chaque rang (parts), sinon égales ; gigue : joints verticaux décalés ; ondule : bords
+    usés, plus droits (points) ; creuse : joints plus ou moins larges et profonds."""
     r = np.random.default_rng(g)
     hs = np.array(hauteurs if hauteurs is not None else [1.0] * rangs, float)
     ys = np.concatenate([[0], np.cumsum(hs / hs.sum())]) * n
     yy, xx = np.mgrid[0:n, 0:n] + 0.5
-    rang = np.clip(np.searchsorted(ys, yy[:, 0], side="right") - 1, 0, rangs - 1)
+    if ondule:
+        yy = (yy + ondule * (0.75 * champ(700 + g, n, 13) + 0.45 * champ(701 + g, n, 5))) % n
+        xx = (xx + ondule * (0.75 * champ(702 + g, n, 13) + 0.45 * champ(703 + g, n, 5))) % n
+    rang = np.clip(np.searchsorted(ys, yy, side="right") - 1, 0, rangs - 1)
     num, dist = np.zeros((n, n), int), np.zeros((n, n))
     U, V, bord = np.zeros((n, n)), np.zeros((n, n)), np.zeros((n, n), bool)
     k = 0
@@ -206,6 +210,8 @@ def appareil(n, rangs, par_rang, decal=0.5, joint=1.0, arrondi=1.0, gigue=0.0, g
         fin = (xs[i] % n) + w > n + 1e-6
         bord[l] = fin
         k += nb
+    if creuse:                                                           # joint tantôt plein, tantôt vidé, coins mangés
+        dist = dist - creuse * (0.6 * champ(704 + g, n, 9) + 0.5 * champ(705 + g, n, 3.5))
     return num, dist, U, V, bord
 
 
@@ -278,27 +284,38 @@ class Lot:
     def json(self, chemin, d):
         self.fichiers[chemin] = (json.dumps(d, indent=1, ensure_ascii=False) + "\n").encode()
 
-    def bloc(self, nom, images, miroir=False, tours=False, parent="minecraft:block/cube_all", cle="all", espace="minecraft"):
-        """Bloc plein à plusieurs dessins : images = [(poids, image)] ; la première garde le nom d'origine (escaliers, dalles et
-        murets s'en servent). miroir : chaque dessin aussi retourné ; tours : chaque dessin tourné sur quatre côtés (sols)."""
-        self.image("%s/textures/block/%s" % (espace, nom), images[0][1])
+    def bloc(self, nom, images, miroir=False, tours=False, espace="minecraft", cotes=None, dessous=None):
+        """Bloc plein à plusieurs dessins : images = [(poids, image), ...] ; la première garde le nom d'origine (escaliers, dalles et murets s'en
+        servent). miroir : chaque dessin aussi retourné ; tours : chaque dessin tourné sur quatre côtés (sols). cotes : dessins des quatre
+        côtés quand le bloc sert de sol ET de mur (images = alors le dessus seulement) ; dessous : plafond (sinon le premier des côtés)."""
+        def poser(suffixe, a, i=0):
+            chemin = "%s:block/%s" % (espace, nom) if not suffixe and not i else "%s:block/ville/%s%s" % (NS, nom, suffixe or "_%d" % (i + 1))
+            self.image(chemin.replace(":", "/textures/", 1), a)
+            return chemin
+
+        def modele(suffixe, parent, textures):
+            m = "%s:block/ville/%s%s" % (NS, nom, suffixe)
+            self.json(m.replace(":", "/models/", 1) + ".json", {"parent": parent, "textures": textures})
+            return m
+        tex = [(p, poser("", a, i)) for i, (p, a) in enumerate(images)]
         tirages = []
-        for i, (p, a) in enumerate(images):
-            t = "%s:block/%s" % (espace, nom)
-            if i:
-                t = "%s:block/ville/%s_%d" % (NS, nom, i + 1)
-                self.image("%s/textures/block/ville/%s_%d" % (NS, nom, i + 1), a)
-            m = "%s:block/%s" % (espace, nom) if not i else "%s:block/ville/%s_%d" % (NS, nom, i + 1)
-            if i:
-                self.json("%s/models/block/ville/%s_%d.json" % (NS, nom, i + 1), {"parent": parent, "textures": {cle: t}})
-            faits = [{"model": m, **({"weight": p} if p != 1 else {})}]
-            if tours:
-                faits = [{"model": m, **({"y": y} if y else {}), **({"weight": p} if p != 1 else {})} for y in (0, 90, 180, 270)]
-            if miroir:
-                mm = "%s:block/ville/%s_%dm" % (NS, nom, i + 1)
-                self.json("%s/models/block/ville/%s_%dm.json" % (NS, nom, i + 1), {"parent": "minecraft:block/cube_mirrored_all", "textures": {"all": t}})
-                faits.append({"model": mm, **({"weight": p} if p != 1 else {})})
-            tirages += faits
+        if cotes:
+            tc = [(p, poser("_mur" + ("" if not i else "_%d" % (i + 1)), a) if not isinstance(a, str) else a) for i, (p, a) in enumerate(cotes)]
+            bas = dessous if isinstance(dessous, str) else poser("_plafond", dessous) if dessous is not None else tc[0][1]
+            suite = [t for p, t in tc for _ in range(p)]                  # les côtés tournent à leur rythme, sans multiplier les modèles
+            j = 0
+            for i, (p, t) in enumerate(tex):
+                for y in ((0, 90, 180, 270) if tours else (0,)):
+                    m = modele("_%d%s" % (i + 1, "" if not tours else "nesw"[y // 90]), "minecraft:block/cube_bottom_top", {"top": t, "bottom": bas, "side": suite[(j * 5) % len(suite)]})
+                    j += 1
+                    tirages.append({"model": m, **({"y": y} if y else {}), **({"weight": p} if p != 1 else {})})
+        else:
+            for i, (p, t) in enumerate(tex):
+                m = "%s:block/%s" % (espace, nom) if not i else modele("_%d" % (i + 1), "minecraft:block/cube_all", {"all": t})
+                poids = {"weight": p} if p != 1 else {}
+                tirages += [{"model": m, **({"y": y} if y else {}), **poids} for y in ((0, 90, 180, 270) if tours else (0,))]
+                if miroir:
+                    tirages.append({"model": modele("_%dm" % (i + 1), "minecraft:block/cube_mirrored_all", {"all": t}), **poids})
         self.json("%s/blockstates/%s.json" % (espace, nom), {"variants": {"": tirages if len(tirages) > 1 else tirages[0]}})
 
 

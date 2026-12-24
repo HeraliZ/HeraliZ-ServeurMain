@@ -2,8 +2,8 @@
  "parent": "heralisz_utils:block/leaves/feuillage",
  "textures": {
   "a": "heralisz_utils:block/leaves/epicea_2",
-  "b": "minecraft:block/spruce_leaves",
-  "haut": "heralisz_utils:block/leaves/epicea_3",
-  "bas": "heralisz_utils:block/leaves/epicea_4"
+  "b": "heralisz_utils:block/leaves/epicea_3",
+  "c": "minecraft:block/spruce_leaves",
+  "haut": "heralisz_utils:block/leaves/epicea_4"
  }
 }

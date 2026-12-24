@@ -3,7 +3,7 @@
  "textures": {
   "a": "minecraft:block/jungle_leaves",
   "b": "heralisz_utils:block/leaves/jungle_2",
-  "haut": "heralisz_utils:block/leaves/jungle_3",
-  "bas": "heralisz_utils:block/leaves/jungle_2"
+  "c": "heralisz_utils:block/leaves/jungle_3",
+  "haut": "heralisz_utils:block/leaves/jungle_3"
  }
 }

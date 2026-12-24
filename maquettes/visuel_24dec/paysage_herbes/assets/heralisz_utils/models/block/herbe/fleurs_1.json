@@ -1,0 +1,7 @@
+{
+ "parent": "heralisz_utils:block/herbe/fleurs",
+ "textures": {
+  "cross": "minecraft:block/grass",
+  "fleurs": "minecraft:block/tall_grass_top3_overlay"
+ }
+}

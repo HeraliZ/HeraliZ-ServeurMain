@@ -3,7 +3,7 @@
  "textures": {
   "a": "minecraft:block/spruce_leaves",
   "b": "heralisz_utils:block/leaves/epicea_2",
-  "haut": "heralisz_utils:block/leaves/epicea_3",
-  "bas": "heralisz_utils:block/leaves/epicea_4"
+  "c": "heralisz_utils:block/leaves/epicea_3",
+  "haut": "heralisz_utils:block/leaves/epicea_4"
  }
 }

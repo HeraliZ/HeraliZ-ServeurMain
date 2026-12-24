@@ -3,7 +3,7 @@
  "textures": {
   "a": "minecraft:block/acacia_leaves",
   "b": "minecraft:block/acacia_leaves",
-  "haut": "minecraft:block/acacia_leaves",
-  "bas": "minecraft:block/acacia_leaves"
+  "c": "minecraft:block/acacia_leaves",
+  "haut": "minecraft:block/acacia_leaves"
  }
 }

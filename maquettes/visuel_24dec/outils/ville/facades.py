@@ -1,29 +1,56 @@
 """Façades : briques, pierres, enduits peints et leurs parties abîmées.
 
-Sur la carte, chaque façade mélange un bloc principal (enduit, brique) et des blocs « abîmés » posés au hasard par carrés d'un mètre :
-bétons gris et noir, terre cuite bleu clair et grise. Ces carrés deviennent la maçonnerie mise à nu sous l'enduit : même brique, mêmes
-rangs d'un bloc à l'autre, pour qu'une zone abîmée se lise comme un seul trou."""
+Chaque lieu garde sa matière et sa couleur d'aujourd'hui, en plus clair, plus net et plus vivant. Sur la carte, les constructeurs ont mélangé
+dans un même mur un bloc principal et des blocs « abîmés », par carrés d'un mètre (comptés sur la vraie carte, voir le compte rendu) : brique
+blanche avec brique claire et ocre, enduit rouge avec brique grise, enduits avec bétons gris et noir. Ces blocs ont donc ici les mêmes rangs de
+briques et des lambeaux d'enduit sur les bords : le carré se lit comme un enduit tombé."""
 import numpy as np
 import scipy.ndimage as nd
 
-from atelier import (K, appareil, champ, coulures, creux, degrade, eclat, entaille, fenetre, grain, lisse, melange, net, oklab, ombre, plaques, rampe,
-                     reduire, regler, rvb, tons)
-from rues import brins, fissure
+from atelier import (K, appareil, champ, coulures, creux, degrade, eclat, entaille, fenetre, grain, lin, lisse, melange, net, oklab, ombre, rampe, reduire,
+                     regler, rvb, srgb, tons)
 
 N = 32
 G = N * K
-MOUSSE = degrade((112, 126, 68), 0.12, 0.01)
+MOUSSE = degrade((116, 124, 74), 0.11, 0.008)
+ACCROCHE = (190, 176, 152)                                               # enduit gris-beige sous la peinture
 
 
-def aplat(c):
-    return np.ones((G, G, 3)) * np.asarray(c, float)
+def fissure(r, n, depart, cap, long, larg=1.6, remous=0.55, branches=1):
+    """Trait de fissure (0..1) sur une grande image qui se raccorde ; s'amincit aux bouts."""
+    t = np.zeros((n, n))
+    y, x = depart
+    a, pas = cap, max(1, int(long / 2))
+    pts = []
+    for i in range(pas):
+        a += r.normal(0, remous * 0.35)
+        y, x = y + 2 * np.sin(a), x + 2 * np.cos(a)
+        w = larg * (0.35 + 0.65 * np.sin(np.pi * min(1, (i + 1) / pas))) * r.uniform(0.7, 1.25)
+        pts.append((y, x, w, a))
+    m = int(larg * 1.3) + 4
+    for y, x, w, _ in pts:
+        i, j = np.arange(int(y) - m, int(y) + m + 1), np.arange(int(x) - m, int(x) + m + 1)
+        d = np.hypot(i[:, None] + 0.5 - y, j[None, :] + 0.5 - x)
+        q = np.ix_(i % n, j % n)
+        t[q] = np.maximum(t[q], np.clip(w + 0.5 - d, 0, 1))
+    for _ in range(branches):
+        y, x, w, a = pts[int(r.uniform(0.25, 0.75) * len(pts))]
+        t = np.maximum(t, fissure(r, n, (y, x), a + r.choice((-1, 1)) * r.uniform(0.6, 1.2), long * r.uniform(0.25, 0.45), larg * 0.8, remous, 0))
+    return t
 
 
-def maconnerie(g, rangs, par_rang, palette, mortier, moyenne=None, joint=8, arrondi=6, poids=None, ecart=0.022, gr=0.018, photo=("Bricks101", 0.5), haut=7.0,
-               force=0.55, decal=0.5, gigue=0.0, hauteurs=None, plan=0, mousse=0.0, usure=0.0, lait=0.0, nb=34, nettete=0.35, creux_=0.10, sobres=None):
-    """Briques ou pierres : couleur par brique, grain photo, arêtes, joints en creux. Une brique à cheval sur deux blocs a la même couleur dans
-    toutes les variantes, prise dans les « sobres » premiers tons : rien de voyant ne se répète à chaque bloc."""
-    num, d, u, v, bord = (np.roll(a, (K // 2, K // 2), (0, 1)) for a in appareil(G, rangs, par_rang, decal, joint, arrondi, gigue, 500 + plan, hauteurs))
+def graver(img, t, force=0.46):
+    """Fissure : trait sombre et filet clair sur sa lèvre basse."""
+    return eclat(eclat(img, 1 - force * t), 1 + 0.12 * np.clip(np.roll(t, (4, 4), (0, 1)) - t, 0, 1))
+
+
+# ------------------------------------------------------------------------------------------------ briques et pierres
+def maconnerie(g, rangs=8, par_rang=4, palette=(), mortier=(160, 146, 124), joint=8, arrondi=6, poids=None, ecart=0.022, gr=0.018, photo=("Bricks101", 0.4), haut=7.0,
+               force=0.55, decal=0.5, gigue=0.0, hauteurs=None, plan=0, mousse=0.0, usure=0.0, nb=36, nettete=0.35, creux_=0.10, sobres=None, restes=None, suie=0.0,
+               fentes=0, ondule=0.0, creuse=0.0, bosses=0.5, ton_joint=0.8):
+    """Couleur par brique, grain photo, arêtes, joints en creux. Une brique à cheval sur deux blocs a la même couleur dans toutes les variantes,
+    prise dans les « sobres » premiers tons : rien de voyant ne se répète à chaque bloc."""
+    num, d, u, v, bord = (np.roll(a, (K // 2, K // 2), (0, 1)) for a in appareil(G, rangs, par_rang, decal, joint, arrondi, gigue, 500 + plan, hauteurs, ondule, creuse))
     r, c = np.random.default_rng(g), np.random.default_rng(900 + plan)
     k = int(num.max()) + 1
     P = np.array([oklab(np.array(q, float)) for q in palette])
@@ -35,38 +62,50 @@ def maconnerie(g, rangs, par_rang, palette, mortier, moyenne=None, joint=8, arro
     i, l, t = (np.where(bord, a[num], b[num]) for a, b in ((ic, ip), (lc, lp), (tc, tp)))
     q = P[i]
     q[..., 0] += ecart * np.clip(l, -1.8, 1.8)
-    q[..., 2] += 0.006 * t
+    q[..., 2] += 0.004 * t
     ph = grain(photo[0], G, photo[1], (r.random(), r.random()), rayon=10)
     q[..., 0] += gr * (0.7 * ph + 0.6 * champ(r, G, 3.5) + 0.35 * (v - 0.5) * -2)
     img = rvb(q)
-    h = haut * lisse(0, arrondi + 2, d) + 0.5 * champ(r, G, 3)
+    h = haut * lisse(0, arrondi + 2, d) + bosses * champ(r, G, 3) + 2.0 * bosses * champ(r, G, 8) * lisse(2, 14, d)
     img = eclat(img, ombre(h, force, 1.3))
     m = lisse(1.2, -1.2, d)
-    mor = rampe(0.8 * champ(r, G, 3.0) + 0.5 * champ(r, G, 9), degrade(mortier, 0.06, 0.006))
+    mor = rampe(0.8 * champ(r, G, 3.0) + ton_joint * champ(r, G, 9), degrade(mortier, 0.06, 0.006))
     img = melange(img, mor, m)
     img = eclat(img, creux(h, 6, creux_))
     if usure:                                                            # briques érodées ou manquantes, loin des bords
         e = (r.random(k) < usure)[num] & ~bord
-        w = lisse(0, 8, d) * e
-        img = melange(img, eclat(mor, 0.80 + 0.06 * champ(r, G, 5)), w * 0.9)
-    if lait:                                                             # restes de peinture ou d'enduit
-        p, _ = plaques(r, G, 16, 1.05)
-        img = melange(img, rampe(champ(r, G, 5), degrade((206, 194, 170), 0.05)), p * lait)
+        img = melange(img, eclat(mor, 0.80 + 0.06 * champ(r, G, 5)), lisse(0, 8, d) * e * 0.9)
+    if fentes:
+        f = np.zeros((G, G))
+        for _ in range(fentes):
+            f = np.maximum(f, fissure(r, G, (r.uniform(20, 70), r.uniform(50, 200)), np.pi / 2 + r.uniform(-0.8, 0.8), r.uniform(150, 220), 3.0, 0.8, 2))
+        img = graver(img, f)
+    if suie:
+        img = eclat(img, 1 - suie * lisse(-0.6, 1.4, champ(r, G, 24) * fenetre(G, 60) + 0.4))
+    if restes:                                                           # lambeaux d'enduit accrochés aux bords
+        y, x = np.mgrid[0:G, 0:G] + 0.5
+        f = np.full((G, G), -9.0)
+        for cote, f_ in restes.items():
+            f = np.maximum(f, f_ - {"h": y, "b": G - y, "g": x, "d": G - x}[cote] / G * 4.2)
+        f = f + 0.42 * champ(r, G, 15) + 0.22 * champ(r, G, 6) + 0.10 * champ(r, G, 2.6)
+        w = lisse(-0.05, 0.05, f)
+        en = rampe(0.7 * champ(r, G, 4) + 0.5 * champ(r, G, 12), degrade(ACCROCHE, 0.05, 0.008))
+        o = nd.gaussian_filter(np.clip(np.roll(w, (4, 4), (0, 1)) - w, 0, 1), 1.0, mode="wrap")         # épaisseur de l'enduit : ombre portée
+        img = melange(eclat(img, 1 - 0.40 * o), eclat(en, 1 + 0.12 * np.clip(w - np.roll(w, (4, 4), (0, 1)), 0, 1)), w)
     if mousse:
         z = lisse(0.2, 1.3, champ(r, G, 13) + 0.7 * lisse(3, -3, d)) * fenetre(G, 20) * mousse
         img = melange(img, rampe(champ(r, G, 3.5), MOUSSE), z)
-    a = net(reduire(img, N), nettete)
-    return tons(regler(a, moyenne) if moyenne is not None else a, nb)
+    return tons(net(reduire(img, N), nettete), nb)
 
 
 # ------------------------------------------------------------------------------------------------ enduits peints
-def enduit(g, couleur, ecart=0.040, stries=0.5, froid=0.008, delave=0.0, matiere=("PaintedPlaster012", 0.55), trou=None, couche=None, traits=0, coule=0.0, sale=(0.86, 0.80, 0.70),
-           nb=22):
+def enduit(g, couleur, ecart=0.040, stries=0.5, froid=0.008, delave=0.0, matiere=("PaintedPlaster012", 0.55), trou=None, couche=None, traits=0, coule=0.0,
+           sale=(0.86, 0.80, 0.70), nb=22):
     """Mur enduit et peint : très calme (il se répète cent fois) ; les accidents sont dans les variantes.
     trou : (part de la surface écaillée, part où la brique est à nu) ; couche : ton de l'enduit d'accroche sous la peinture."""
     r = np.random.default_rng(g)
     w = fenetre(G, 70)
-    v = 0.60 * grain(*matiere[:1], G, matiere[1], (r.random(), r.random()), rayon=9) + 0.45 * champ(r, G, 4.2)
+    v = 0.60 * grain(matiere[0], G, matiere[1], (r.random(), r.random()), rayon=9) + 0.45 * champ(r, G, 4.2)
     v = v + (0.50 * champ(r, G, 22, 7) * stries + 0.55 * champ(r, G, 26)) * w
     img = rampe(v, degrade(couleur, ecart, froid))
     if delave:                                                           # peinture passée : plus claire, plus terne
@@ -78,12 +117,11 @@ def enduit(g, couleur, ecart=0.040, stries=0.5, froid=0.008, delave=0.0, matiere
     img = eclat(img, ombre(1.1 * champ(r, G, 5) + 1.4 * champ(r, G, 13) * w, 0.45, 1.0))
     if coule:
         c = coulures(r, G, 5) * w
-        img = srgb_mul(img, 1 - coule * c[..., None] * (1 - np.array(sale)))
+        img = srgb(lin(img) * (1 - coule * c[..., None] * (1 - np.array(sale))))
     for _ in range(traits):
-        t = fissure(r, G, (r.uniform(20, 60), r.uniform(60, 190)), np.pi / 2 + r.uniform(-0.5, 0.5), r.uniform(150, 210), 2.4, 0.5, 1)
-        img = eclat(eclat(img, 1 - 0.34 * t), 1 + 0.10 * np.clip(np.roll(t, (4, 4), (0, 1)) - t, 0, 1))
+        img = graver(img, fissure(r, G, (r.uniform(20, 60), r.uniform(60, 190)), np.pi / 2 + r.uniform(-0.5, 0.5), r.uniform(150, 210), 2.4, 0.5, 1), 0.34)
     if trou is not None:
-        accroche = rampe(0.8 * champ(r, G, 4) + 0.5 * champ(r, G, 11), degrade(couche or (184, 170, 146), 0.055, 0.008))
+        accroche = rampe(0.8 * champ(r, G, 4) + 0.5 * champ(r, G, 11), degrade(couche or ACCROCHE, 0.055, 0.008))
         f = champ(r, G, 21, 26) + 0.55 * champ(r, G, 9) + 0.22 * champ(r, G, 3.2)                      # écailles : formes libres, plusieurs lobes
         f = f / f.std() - 5.0 * (1 - fenetre(G, 30))
         k = lisse(-0.04, 0.04, f - np.quantile(f, 1 - trou[0]))
@@ -94,96 +132,107 @@ def enduit(g, couleur, ecart=0.040, stries=0.5, froid=0.008, delave=0.0, matiere
     return tons(net(reduire(img, N), 0.30), nb)
 
 
-def srgb_mul(img, f):
-    from atelier import lin, srgb
-    return srgb(lin(img) * f)
+BRIQUE_NUE = [(150, 98, 75), (162, 110, 84), (137, 88, 70), (170, 124, 96), (124, 84, 70)]
 
 
-BRIQUE_NUE = [(150, 96, 72), (164, 110, 82), (136, 84, 66), (172, 124, 94), (122, 80, 66)]
-
-
-def briques_nues(g, grand=False):
-    """Brique de chantier sous l'enduit : même plan pour tous les blocs abîmés, les rangs se suivent d'un bloc à l'autre."""
-    num, d, u, v, bord = (np.roll(a, (K // 2, K // 2), (0, 1)) for a in appareil(G, 8, 4, 0.5, 8, 5, 0.0, 777))
+def briques_nues(g):
+    """Brique de chantier sous l'enduit, en grand : les rangs sont ceux de tous les murs de brique."""
+    num, d, u, v, bord = (np.roll(a, (K // 2, K // 2), (0, 1)) for a in appareil(G, 8, 4, 0.5, 8, 5, 0.0, 777, None, 1.4, 1.0))
     r, c = np.random.default_rng(g), np.random.default_rng(778)
     k = int(num.max()) + 1
     P = np.array([oklab(np.array(q, float)) for q in BRIQUE_NUE])
     i = np.where(bord, c.integers(0, len(P), k)[num], r.integers(0, len(P), k)[num])
     q = P[i] + 0
     q[..., 0] += 0.02 * (0.7 * grain("Bricks097", G, 0.4, (r.random(), r.random()), rayon=10) + 0.6 * champ(r, G, 3.5))
-    h = 6 * lisse(0, 7, d)
-    img = eclat(rvb(q), ombre(h, 0.5, 1.2))
-    return melange(img, rampe(champ(r, G, 3.4), degrade((168, 150, 124), 0.05, 0.006)), lisse(1.2, -1.2, d))
+    img = eclat(rvb(q), ombre(6 * lisse(0, 7, d), 0.5, 1.2))
+    return melange(img, rampe(champ(r, G, 3.4), degrade((168, 151, 126), 0.05, 0.006)), lisse(1.2, -1.2, d))
 
 
 # ------------------------------------------------------------------------------------------------ blocs de la carte
+# pierre taillée des soubassements, garages et murets : gris-beige, bords usés, joints creusés et irréguliers
+PIERRE = dict(palette=[(145, 138, 124), (140, 134, 122), (151, 143, 127), (136, 133, 126), (128, 129, 127)], poids=[5, 4, 3, 2, 1], sobres=1, mortier=(116, 109, 95), rangs=4, par_rang=2,
+              gigue=0.06, joint=5, arrondi=9, photo=("Concrete036", 0.5), gr=0.018, ecart=0.013, haut=8, ondule=2.6, creuse=1.9, bosses=0.8, ton_joint=1.0, plan=1)
+# vieux mur de pierre : gris-beige, quelques pierres plus froides ou plus chaudes
+VIEUX = dict(palette=[(139, 133, 120), (131, 127, 117), (147, 140, 124), (126, 127, 124), (118, 122, 123), (154, 142, 120)], poids=[5, 4, 3, 2, 1, 1], sobres=2, mortier=(112, 106, 93),
+             rangs=3, par_rang=[2, 2, 2], decal=[0.0, 0.42, 0.74], gigue=0.12, hauteurs=[1.0, 1.12, 0.92], joint=6, arrondi=13, photo=("Bricks076A", 0.35), gr=0.026, ecart=0.018,
+             haut=11, ondule=4.0, creuse=2.6, bosses=1.2, ton_joint=1.0, plan=3)
+
+
 def pierres(lot):
-    gr = dict(palette=[(150, 141, 122), (145, 137, 120), (156, 146, 125), (140, 134, 120)], poids=[4, 3, 2, 2], sobres=1, mortier=(117, 109, 93), rangs=4, par_rang=2,
-              joint=8, arrondi=8, photo=("Concrete036", 0.5), gr=0.013, ecart=0.010, haut=7)
-    lot.bloc("stone_bricks", [(5, maconnerie(101, **gr)), (5, maconnerie(102, **gr)), (1, maconnerie(103, mousse=0.45, **gr))])
-    lot.bloc("mossy_stone_bricks", [(1, maconnerie(111, mousse=1.0, **gr)), (1, maconnerie(112, mousse=1.0, **gr))])
-    bl = dict(palette=[(128, 132, 129), (121, 128, 128), (137, 137, 127), (115, 123, 126), (146, 141, 126)], poids=[4, 4, 3, 2, 2], sobres=1, mortier=(101, 100, 93), rangs=3,
-              par_rang=[2, 2, 2], decal=[0.0, 0.42, 0.74], gigue=0.10, hauteurs=[1.0, 1.12, 0.92], joint=8, arrondi=12, photo=("Bricks076A", 0.35), gr=0.020, ecart=0.013,
-              haut=10, plan=3)
-    lot.bloc("clay", [(3, maconnerie(121, **bl)), (3, maconnerie(122, **bl)), (1, maconnerie(123, mousse=0.5, **bl))])
-    do = dict(palette=[(170, 148, 114), (162, 140, 108), (180, 159, 126), (152, 134, 108), (188, 170, 138)], poids=[4, 3, 3, 2, 1], sobres=2, mortier=(134, 120, 96), rangs=4,
-              par_rang=[3, 2, 3, 2], decal=[0.0, 0.3, 0.55, 0.1], gigue=0.16, hauteurs=[1.0, 1.2, 0.9, 1.1], joint=8, arrondi=11, photo=("Bricks102", 0.35), gr=0.020,
-              ecart=0.018, haut=9, plan=4)
+    lot.bloc("stone_bricks", [(5, maconnerie(101, **PIERRE)), (5, maconnerie(102, **PIERRE)), (1, maconnerie(103, mousse=0.45, **PIERRE)), (1, maconnerie(104, fentes=1, usure=0.0, **PIERRE))])
+    lot.bloc("mossy_stone_bricks", [(1, maconnerie(111, mousse=1.0, **PIERRE)), (1, maconnerie(112, mousse=1.0, **PIERRE))])
+    lot.bloc("clay", [(4, maconnerie(121, **VIEUX)), (4, maconnerie(122, **VIEUX)), (1, maconnerie(123, mousse=0.5, **VIEUX))])
+    do = dict(palette=[(160, 141, 111), (152, 134, 106), (170, 152, 122), (143, 128, 105), (178, 162, 134)], poids=[4, 3, 3, 2, 1], sobres=2, mortier=(128, 116, 95), rangs=4,
+              par_rang=[3, 2, 3, 2], decal=[0.0, 0.3, 0.55, 0.1], gigue=0.18, hauteurs=[1.0, 1.2, 0.9, 1.1], joint=6, arrondi=12, photo=("Bricks102", 0.35), gr=0.024,
+              ecart=0.018, haut=10, plan=4, ondule=3.4, creuse=2.2, bosses=1.0)
     lot.bloc("brown_concrete", [(1, maconnerie(131, **do)), (1, maconnerie(132, **do))])
-    so = dict(palette=[(90, 96, 101), (98, 103, 106), (83, 90, 96), (108, 110, 107)], poids=[4, 3, 3, 1], sobres=1, mortier=(72, 74, 74), rangs=3, par_rang=[2, 2, 2],
-              decal=[0.2, 0.6, 0.05], gigue=0.12, joint=8, arrondi=12, photo=("Bricks076A", 0.35), gr=0.022, ecart=0.016, haut=11, plan=5)
+    so = dict(palette=[(96, 97, 97), (104, 104, 101), (89, 91, 92), (112, 109, 101)], poids=[4, 3, 3, 1], sobres=1, mortier=(76, 75, 71), rangs=3, par_rang=[2, 2, 2],
+              decal=[0.2, 0.6, 0.05], gigue=0.14, joint=6, arrondi=13, photo=("Bricks076A", 0.35), gr=0.026, ecart=0.016, haut=12, plan=5, ondule=4.0, creuse=2.4, bosses=1.2)
     lot.image("minecraft/textures/block/acacia_planks", maconnerie(141, **so))
 
 
+BLANC = [(221, 212, 192), (216, 206, 185), (226, 218, 200), (209, 200, 181)]
+PAILLE = [(195, 176, 143), (187, 167, 133), (203, 186, 154), (178, 159, 127)]
+OCRE = [(178, 151, 108), (170, 142, 101), (187, 161, 119), (161, 135, 98)]
+# mêmes rangs pour toutes les briques : dans un mur mélangé, elles se suivent d'un bloc à l'autre
+RANGS = dict(rangs=8, par_rang=4, joint=7, arrondi=5, photo=("Bricks101", 0.4), haut=5.5, ondule=1.3, creuse=1.0)
+
+
 def briques(lot):
-    br = dict(rangs=8, par_rang=4, joint=8, arrondi=5, photo=("Bricks101", 0.4), haut=5.5)
-    rg = dict(palette=[(150, 96, 76), (141, 88, 71), (162, 108, 84), (126, 82, 70), (170, 122, 96)], poids=[4, 4, 3, 2, 1], sobres=3, mortier=(160, 146, 124), **br)
-    lot.bloc("gray_terracotta", [(4, maconnerie(201, **rg)), (4, maconnerie(202, **rg)), (1, maconnerie(203, usure=0.10, lait=0.5, **rg))])
-    bl = dict(palette=[(222, 211, 187), (217, 205, 180), (227, 217, 196), (210, 199, 175)], sobres=3, mortier=(192, 179, 153), ecart=0.009, **br)
-    lot.bloc("white_terracotta", [(5, maconnerie(211, **bl)), (5, maconnerie(212, **bl)), (1, maconnerie(213, **{**bl, "palette": bl["palette"] + [(186, 142, 114)], "poids": [4, 4, 4, 3, 2]}))])
-    ab = dict(palette=[(218, 207, 183), (212, 200, 176), (190, 150, 122), (172, 128, 102)], poids=[5, 5, 2, 1], sobres=2, mortier=(182, 167, 141), ecart=0.012, **br)
+    """Brique blanche, claire et ocre sont mélangées dans les mêmes murs : c'est la même brique, peinte puis écaillée. Quelques briques nues dans
+    la blanche, quelques briques encore peintes dans les autres."""
+    rg = dict(palette=[(148, 98, 79), (139, 90, 74), (160, 110, 87), (124, 84, 73), (168, 123, 98)], poids=[4, 4, 3, 2, 1], sobres=3, mortier=(160, 147, 126), **RANGS)
+    lot.bloc("gray_terracotta", [(4, maconnerie(201, **rg)), (4, maconnerie(202, **rg)), (1, maconnerie(203, usure=0.10, restes={"h": 0.2, "g": 0.4}, **rg))])
+    bl = dict(sobres=3, mortier=(191, 180, 157), ecart=0.009, **RANGS)
+    m = BLANC + PAILLE[:2]
+    lot.bloc("white_terracotta", [(5, maconnerie(211, palette=BLANC, **bl)), (4, maconnerie(212, palette=m, poids=[5, 5, 4, 3, 1, 1], **bl)), (2, maconnerie(213, palette=m, poids=[4, 4, 3, 2, 3, 3], **bl))])
+    ab = dict(palette=[(217, 208, 187), (211, 201, 180), (188, 150, 124), (170, 128, 104)], poids=[5, 5, 2, 1], sobres=2, mortier=(181, 168, 144), ecart=0.012, **RANGS)
     lot.bloc("lime_concrete", [(1, maconnerie(216, usure=0.06, **ab)), (1, maconnerie(217, usure=0.06, **ab)), (1, maconnerie(218, **ab))])
-    pa = dict(palette=[(197, 176, 138), (189, 167, 128), (205, 186, 149), (180, 158, 122)], sobres=3, mortier=(171, 156, 130), ecart=0.013, **br)
-    lot.bloc("red_terracotta", [(1, maconnerie(221, **pa)), (1, maconnerie(222, **pa)), (1, maconnerie(223, **pa))])
-    oc = dict(palette=[(182, 150, 102), (174, 141, 95), (191, 161, 114), (165, 134, 94)], sobres=3, mortier=(158, 142, 113), ecart=0.014, **br)
-    lot.bloc("green_terracotta", [(1, maconnerie(231, **oc)), (1, maconnerie(232, **oc)), (1, maconnerie(233, **oc))])
-    br2 = dict(palette=[(124, 94, 79), (115, 86, 75), (134, 103, 86), (106, 82, 74)], sobres=3, mortier=(128, 115, 99), ecart=0.016, **br)
-    lot.bloc("nether_wart_block", [(1, maconnerie(241, **br2)), (1, maconnerie(242, mousse=0.35, **br2))])
+    pa, m = dict(sobres=3, mortier=(174, 160, 136), ecart=0.013, **RANGS), PAILLE + BLANC[:2]
+    lot.bloc("red_terracotta", [(3, maconnerie(221, palette=PAILLE, **pa)), (3, maconnerie(222, palette=m, poids=[5, 5, 4, 3, 1, 1], **pa)), (1, maconnerie(223, palette=m, poids=[3, 3, 2, 2, 2, 2], **pa))])
+    oc, m = dict(sobres=3, mortier=(160, 146, 120), ecart=0.014, **RANGS), OCRE + PAILLE[:2]
+    lot.bloc("green_terracotta", [(3, maconnerie(231, palette=OCRE, **oc)), (3, maconnerie(232, palette=m, poids=[5, 5, 4, 3, 1, 1], **oc)), (1, maconnerie(233, palette=m, poids=[3, 3, 2, 2, 2, 2], **oc))])
+    b2 = dict(palette=[(120, 96, 83), (112, 88, 78), (130, 105, 90), (104, 85, 78)], sobres=3, mortier=(127, 116, 101), ecart=0.016, **RANGS)
+    lot.bloc("nether_wart_block", [(1, maconnerie(241, **b2)), (1, maconnerie(242, mousse=0.35, **b2))])
 
 
-def nus(lot):
-    """Les carrés « abîmés » des façades : la brique et le mortier sous l'enduit."""
-    br = dict(rangs=8, par_rang=4, joint=8, arrondi=5, photo=("Bricks097", 0.4), haut=6, palette=BRIQUE_NUE, poids=[4, 3, 3, 2, 2], sobres=3, plan=277)
-    lot.bloc("gray_concrete", [(3, maconnerie(301, mortier=(154, 138, 115), usure=0.10, **br)), (3, maconnerie(302, mortier=(154, 138, 115), usure=0.14, **br))])
-    br["palette"] = [tuple(int(q * 0.93) for q in c) for c in BRIQUE_NUE]
-    lot.bloc("light_blue_terracotta", [(1, maconnerie(311, mortier=(146, 131, 110), usure=0.20, lait=0.7, **br)), (1, maconnerie(312, mortier=(146, 131, 110), usure=0.24, **br))])
-    lot.bloc("black_concrete", [(5, mortier(321)), (5, mortier(322)), (1, mortier(323, True))])
+def trous(g, restes=None, sombre=1.0, **o):
+    """Brique à nu sous un enduit tombé (mêmes rangs partout), avec des lambeaux d'enduit sur certains bords."""
+    q = dict(RANGS, photo=("Bricks097", 0.4), haut=6, palette=[tuple(int(v * sombre) for v in c) for c in BRIQUE_NUE], poids=[4, 3, 3, 2, 2], sobres=3, plan=0,
+             mortier=tuple(int(v * (0.5 + 0.5 * sombre)) for v in (157, 142, 119)), usure=0.10)
+    return maconnerie(g, restes=restes, **{**q, **o})
 
 
 def mortier(g, creuse=False):
     """Enduit d'accroche : gris-beige, taloché, quelques manques."""
     r = np.random.default_rng(g)
     v = 0.6 * grain("PaintedPlaster015", G, 0.5, (r.random(), r.random()), rayon=12) + 0.55 * champ(r, G, 5) + 0.5 * champ(r, G, 20) * fenetre(G, 60)
-    img = rampe(v, degrade((157, 145, 125), 0.065, 0.010))
-    img = eclat(img, ombre(1.6 * champ(r, G, 6), 0.5, 1.0))
+    img = eclat(rampe(v, degrade((156, 146, 128), 0.065, 0.008)), ombre(1.6 * champ(r, G, 6), 0.5, 1.0))
     if creuse:
-        k, _ = plaques(r, G, 14, 0.62, (120, 130, 74), 1.3)
-        img = entaille(img, None, k, briques_nues(g + 1), 4)
+        f = champ(r, G, 18, 24) + 0.5 * champ(r, G, 8) + 0.2 * champ(r, G, 3)
+        f = f / f.std() - 5.0 * (1 - fenetre(G, 30))
+        img = entaille(img, None, lisse(-0.04, 0.04, f - np.quantile(f, 0.76)), briques_nues(g + 1), 4)
     return tons(net(reduire(img, N), 0.3), 26)
 
 
+def nus(lot):
+    """Les carrés « abîmés » des façades : la brique et le mortier sous l'enduit."""
+    lot.bloc("gray_concrete", [(2, trous(301)), (2, trous(302, {"h": 0.42, "g": 0.30})), (2, trous(303, {"b": 0.38, "d": 0.34})), (1, trous(304, {"g": 0.5, "b": 0.3}, usure=0.2))])
+    lot.bloc("light_blue_terracotta", [(1, trous(311, {"d": 0.40, "h": 0.25}, 0.95, usure=0.18)), (1, trous(312, None, 0.95, usure=0.22)), (1, trous(313, {"b": 0.45}, 0.95))])
+    lot.bloc("black_concrete", [(5, mortier(321)), (5, mortier(322)), (1, mortier(323, True))])
+
+
 def enduits(lot):
-    ro = (168, 91, 74)                                                   # rouge brique passé
+    ro = (163, 86, 74)                                                   # rouge passé
     lot.bloc("purple_concrete", [(7, enduit(401, ro, delave=0.8)), (7, enduit(402, ro, delave=0.8)), (2, enduit(403, ro, delave=1.0, traits=1)), (1, enduit(404, ro, delave=0.8, trou=(0.26, 0.10)))])
-    cr = (226, 208, 186)                                                 # crème rosé
+    cr = (225, 210, 192)                                                 # crème à peine rosé
     lot.bloc("white_concrete", [(7, enduit(411, cr, 0.030)), (7, enduit(412, cr, 0.030)), (2, enduit(413, cr, 0.030, traits=1)), (1, enduit(414, cr, 0.030, trou=(0.24, 0.08)))])
-    sa = (199, 180, 145)                                                 # sable doré
+    sa = (196, 180, 149)                                                 # sable
     lot.bloc("orange_concrete", [(5, enduit(421, sa, 0.032)), (5, enduit(422, sa, 0.032)), (1, enduit(423, sa, 0.032, traits=1))])
     H = "heraliz_decors"
-    for nom, c, e in (("enduit_blanc", (236, 228, 210), 0.024), ("enduit_ocre", (202, 132, 85), 0.036), ("enduit_sable", (217, 191, 148), 0.030), ("enduit_bleu", (116, 151, 183), 0.036)):
-        g = {"enduit_blanc": 440, "enduit_ocre": 450, "enduit_sable": 460, "enduit_bleu": 470}[nom]
+    for g, nom, c, e, q in ((440, "enduit_blanc", (235, 228, 212), 0.024, (208, 196, 172)), (450, "enduit_ocre", (199, 129, 84), 0.036, (194, 158, 120)),
+                            (460, "enduit_sable", (217, 191, 148), 0.030, (192, 168, 130)), (470, "enduit_bleu", (112, 149, 184), 0.036, (190, 180, 160))):
         lot.bloc(nom, [(6, enduit(g, c, e, delave=0.5)), (6, enduit(g + 1, c, e, delave=0.5)), (1, enduit(g + 2, c, e, delave=0.5, traits=1))], espace=H)
-        q = {"enduit_blanc": (208, 195, 170), "enduit_ocre": (196, 158, 118), "enduit_sable": (192, 168, 130), "enduit_bleu": (190, 180, 160)}[nom]
         lot.bloc(nom + "_use", [(3, enduit(g + 3, c, e, delave=0.7, trou=(0.24, 0), couche=q)), (3, enduit(g + 4, c, e, delave=0.7, trou=(0.16, 0), couche=q, traits=1)),
                                 (2, enduit(g + 5, c, e, delave=0.8, trou=(0.40, 0.17), couche=q))], espace=H, miroir=True)
 

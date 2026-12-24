@@ -23,7 +23,7 @@
       16,
       16
      ],
-     "texture": "#bas",
+     "texture": "#b",
      "cullface": "down"
     },
     "up": {
@@ -63,7 +63,7 @@
       16,
       16
      ],
-     "texture": "#b",
+     "texture": "#c",
      "cullface": "west"
     },
     "east": {

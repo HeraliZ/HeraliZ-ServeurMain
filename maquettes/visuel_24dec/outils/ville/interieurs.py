@@ -7,7 +7,7 @@ import numpy as np
 
 from atelier import (K, NS, appareil, champ, creux, degrade, eclat, entaille, fenetre, grain, lisse, melange, net, oklab, ombre, rampe, reduire, regler, rvb,
                      tons)
-from rues import fissure
+from facades import fissure
 
 N = 32
 G = N * K

@@ -1,0 +1,9 @@
+{
+ "parent": "heralisz_utils:block/leaves/feuillage",
+ "textures": {
+  "a": "heralisz_utils:block/leaves/jungle_3",
+  "b": "minecraft:block/jungle_leaves",
+  "c": "heralisz_utils:block/leaves/jungle_2",
+  "haut": "heralisz_utils:block/leaves/jungle_2"
+ }
+}
