@@ -118,15 +118,15 @@ public final class Legers {
         Map<Cartes.Face, BakedQuad> origines;
         /** Pourquoi il n'en aura pas (null : il en a une). */
         Refus refus;
-        /** Nom de son état de bloc, pour lui retirer une fausse teinte (null : faces telles quelles) ; en avait-il une ? */
-        final ResourceLocation etat;
+        /** Teintes que son bloc reçoit vraiment (un bit chacune, {@link #couleurs}), pour lui retirer les fausses ; en avait-il une ? */
+        final int couleurs;
         boolean fausseTeinte;
 
-        Demande(Object cle, Supplier<List<BakedQuad>> faces, Famille famille, Matrix4f premier, ResourceLocation etat) {
+        Demande(Object cle, Supplier<List<BakedQuad>> faces, Famille famille, Matrix4f premier, int couleurs) {
             this.cle = cle;
             this.faces = faces;
             this.famille = famille;
-            this.etat = etat;
+            this.couleurs = couleurs;
             inverse = new Matrix4f(premier).invert();
         }
     }
@@ -307,15 +307,15 @@ public final class Legers {
      * partagent leurs photos ; {@code tour} : son orientation ; {@code faces} : ses faces, telles que dessinées (lues une seule fois, sur un fil de fond).
      */
     public static BakedModel envelopper(Object cle, BakedModel entier, Transformation tour, Supplier<List<BakedQuad>> faces, Famille famille) {
-        return envelopper(cle, entier, tour, faces, famille, null);
+        return envelopper(cle, entier, tour, faces, famille, -1);
     }
 
-    private static BakedModel envelopper(Object cle, BakedModel entier, Transformation tour, Supplier<List<BakedQuad>> faces, Famille famille, ResourceLocation etat) {
+    private static BakedModel envelopper(Object cle, BakedModel entier, Transformation tour, Supplier<List<BakedQuad>> faces, Famille famille, int couleurs) {
         ModeleLeger m = new ModeleLeger(entier, famille, false, null, null, true);
         Matrix4f t = new Matrix4f(tour.getMatrix());
         Lot l = lot;
         synchronized (l) {
-            Demande d = l.demandes.computeIfAbsent(cle, k -> new Demande(k, faces, famille, t, etat));
+            Demande d = l.demandes.computeIfAbsent(cle, k -> new Demande(k, faces, famille, t, couleurs));
             d.modeles.add(m);
             d.entiers.add(entier);
             d.tours.add(t.mul(d.inverse, new Matrix4f()));
@@ -327,34 +327,40 @@ public final class Legers {
     public static BakedModel calculee(ModelEvent.ModifyBakingResult e, ResourceLocation cle, BakedModel entier) {
         if (entier instanceof ModeleLeger || !(e.getModelBakery().getModel(cle) instanceof MultiVariant m) || m.getVariants().size() != 1) return entier;
         Variant v = m.getVariants().get(0);
-        return envelopper(v.getModelLocation(), entier, v.getRotation(), () -> toutes(entier), Famille.DECOR, cle);
+        return envelopper(v.getModelLocation(), entier, v.getRotation(), () -> toutes(entier), Famille.DECOR, couleurs(cle));
     }
 
     /**
-     * Retire à ces faces leur marque de teinte si leur bloc ({@code etat} : nom de son état) ne reçoit aucune couleur du lieu ; vrai s'il y en avait. Le
-     * chargeur OBJ de Forge met la teinte 0 à toute matière qui ne dit rien : sans ce tri, aucun meuble OBJ n'aurait de version légère.
+     * Teintes que le bloc de cet état reçoit vraiment (herbe, feuillage, arbres), un bit chacune ; au moindre doute, il la reçoit. Demandé pendant le chargement,
+     * jamais sur un fil de fond : à la connexion au serveur, Forge vide puis remplit les registres, et un bloc y est introuvable un instant.
      */
-    private static boolean sansTeinte(List<BakedQuad> l, ResourceLocation etat) {
+    private static int couleurs(ResourceLocation etat) {
         BlockState s = BuiltInRegistries.BLOCK.get(new ResourceLocation(etat.getNamespace(), etat.getPath())).defaultBlockState();
-        Map<Integer, Boolean> colorees = new HashMap<>();
+        BlockColors c = Minecraft.getInstance().getBlockColors();
+        int r = -1 << 8;                                       // au-delà de huit teintes : dans le doute, vraies
+        for (int t = 0; t < 8; t++) {
+            try {
+                if (c.getColor(s, null, null, t) != -1 || c.getColor(s, null, BlockPos.ZERO, t) != -1) r |= 1 << t;
+            } catch (RuntimeException ex) {
+                r |= 1 << t;
+            }
+        }
+        return r;
+    }
+
+    /**
+     * Retire à ces faces leur marque de teinte si leur bloc ne reçoit pas cette couleur ; vrai s'il y en avait. Le chargeur OBJ de Forge met la teinte 0 à toute
+     * matière qui ne dit rien : sans ce tri, aucun meuble OBJ n'aurait de version légère.
+     */
+    private static boolean sansTeinte(List<BakedQuad> l, int couleurs) {
         boolean une = false;
         for (int i = 0; i < l.size(); i++) {
             BakedQuad q = l.get(i);
-            if (!q.isTinted() || colorees.computeIfAbsent(q.getTintIndex(), t -> coloree(s, t))) continue;
+            if (!q.isTinted() || (couleurs >> Math.min(31, q.getTintIndex()) & 1) != 0) continue;
             l.set(i, new BakedQuad(q.getVertices(), -1, q.getDirection(), q.getSprite(), q.isShade(), q.hasAmbientOcclusion()));
             une = true;
         }
         return une;
-    }
-
-    /** Ce bloc reçoit-il vraiment une couleur pour cette teinte (herbe, feuillage, arbres) ? Au moindre doute, oui. */
-    private static boolean coloree(BlockState s, int teinte) {
-        try {
-            BlockColors c = Minecraft.getInstance().getBlockColors();
-            return c.getColor(s, null, null, teinte) != -1 || c.getColor(s, null, BlockPos.ZERO, teinte) != -1;
-        } catch (RuntimeException ex) {
-            return true;
-        }
     }
 
     /** Toutes les faces d'un modèle, passes et côtés réunis. */
@@ -373,7 +379,7 @@ public final class Legers {
     private static void calculer(Lot l, Demande d) {
         try {
             List<BakedQuad> faces = d.faces.get();
-            d.fausseTeinte = d.etat != null && sansTeinte(faces, d.etat);
+            d.fausseTeinte = sansTeinte(faces, d.couleurs);
             calculer(d, faces);
         } catch (RuntimeException | LinkageError ex) {
             d.version = null;
