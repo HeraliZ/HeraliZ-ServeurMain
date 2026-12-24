@@ -205,14 +205,38 @@ def debris(v, x, y, z, part=1.0, vegetal=0.0):
             v.pose(x, y, z, "d:gravats[taille=%s]" % ("petit", "petit", "moyen", "grand")[int(v.alea.integers(4))])
 
 
-def tas(v, x, y, z, rayon=2.5, haut=1.5, matiere="cobblestone", neutre="gravel", vegetal=0.0, garder=2, rz=None, bords=True):
+_BRIQUE = ("brick", "gray_terracotta", "gray_concrete", "light_blue_terracotta", "black_wool", "green_wool", "briques")
+_CHARPENTE = ("plank", "tuile", "tile", "bardeau", "chaume", "spruce", "oak", "bardage", "parquet")
+
+
+def matieres_gravats(mat):
+    """(matière de fond, sa dalle, son escalier, morceaux reconnaissables de ce qui est tombé, terre et poussière)."""
+    c = B.base(mat).split(":")[1]
+    if any(t in c for t in _CHARPENTE):
+        return "cobblestone", "spruce_slab", "spruce_stairs", variantes(mat)[0], "spruce_planks"
+    if any(t in c for t in _BRIQUE) and "stone" not in c and "deepslate" not in c:
+        return "cobblestone", "cobblestone_slab", "cobblestone_stairs", variantes(mat)[0], "gravel"
+    return "cobblestone", "cobblestone_slab", "cobblestone_stairs", variantes(mat)[0], "gravel"
+
+
+def _melange(v, cases, mat):
+    """{case (x, z): cube de gravats} par petites taches : fond, morceaux tombés, poussière."""
+    if not cases:
+        return {}
+    f, _, _, m, p = matieres_gravats(mat)
+    xs, zs = [q[0] for q in cases], [q[1] for q in cases]
+    F = (max(zs) - min(zs) + 1, max(xs) - min(xs) + 1)
+    a, b = v.taches(F, 0.30, 1.7), v.taches(F, 0.22, 1.7)
+    return {(x, z): m if a[z - min(zs), x - min(xs)] else p if b[z - min(zs), x - min(xs)] else f for x, z in cases}
+
+
+def tas(v, x, y, z, rayon=2.5, haut=1.5, matiere="cobblestone", vegetal=0.0, garder=2, rz=None, bords=True):
     """Tas de gravats en pente douce (demi-blocs), posé sur le sol trouvé sous y ; ne touche ni aux meubles ni aux conteneurs. garder : blocs libres laissés au-dessus."""
-    cube, _, dalle = variantes(matiere)
+    dalle = matieres_gravats(matiere)[1]
     d = _disque(v, x, z, rayon + 0.6, (rz or rayon) + 0.6)
     if not d:
         return
-    xs, zs = [p[0] for p in d], [p[1] for p in d]
-    n = v.taches((max(zs) - min(zs) + 1, max(xs) - min(xs) + 1), 0.38, 1.8)
+    n = _melange(v, list(d), matiere)
     for (a, c), q in sorted(d.items()):
         k = sol_sous(v, a, y + 1, c, y - 3)
         if k is None:
@@ -231,7 +255,7 @@ def tas(v, x, y, z, rayon=2.5, haut=1.5, matiere="cobblestone", neutre="gravel",
                 debris(v, a, k, c, 0.45, vegetal)
             continue
         for j in range(e // 2):
-            v.pose(a, k + j, c, neutre if n[c - min(zs), a - min(xs)] and j == e // 2 - 1 and e % 2 == 0 else cube)
+            v.pose(a, k + j, c, n[(a, c)])
         if e % 2:
             v.pose(a, k + e // 2, c, avec(dalle, type="bottom"))
         elif vegetal and v.alea.random() < vegetal * 0.6 and v.dedans(a, k + e // 2, c):
@@ -335,7 +359,7 @@ def _poutres(v, d, cx, cz, plafond, sol, bois):
                 p = (p[0], y, p[2])
             if y <= sol + 1 or not v.dedans(*p) or g_de(v, *p) != "vide":
                 break
-            v.pose(*p, avec(bois, axis=ax) if bois else "d:cables_pendants" if i == coupe - 1 and n else "iron_bars")
+            v.pose(*p, avec(bois, axis=ax) if bois else avec("chain", axis=ax))
             if bois is None and i >= 1:
                 break
 
@@ -449,9 +473,11 @@ def plancher_effondre(v, x0, z0, x1, z1, y, vers="east", matiere=None, large=2, 
                 k -= 1
             _pendants(v, a, k + 1, b)
     mat = matiere or _principale(pris)
-    cube, marche, dalle = variantes(mat)
+    _, dalle, marche, _, _ = matieres_gravats(mat)
+    plaque = variantes(mat)
     doux = L >= 2 * H - 1
     n = 2 * H - 1 if doux else H
+    mel = _melange(v, [case(t, w) for t in range(min(n, L)) for w in range(-1, l + 1)], mat)
     for t in range(min(n, L)):
         for w in range(-1, l + 1):
             a, b = case(t, w)
@@ -477,13 +503,13 @@ def plancher_effondre(v, x0, z0, x1, z1, y, vers="east", matiere=None, large=2, 
             for k in range(1, H + 3):
                 if v.dedans(a, q + k, b) and g_de(v, a, q + k, b) in ("objet", "plante") and not ec:
                     enlever(v, a, q + k, b)
+            dl = plaque[2] if w in voie and t < n * 0.6 and (t // 3 + w) % 3 else dalle       # de grands morceaux du plancher ont glissé sur les gravats
             for k in range(e // 2):
-                haut_ = k == e // 2 - 1 and e % 2 == 0
-                v.pose(a, q + 1 + k, b, cube if not ec or haut_ or k % 3 else "gravel")
+                v.pose(a, q + 1 + k, b, mel[(a, b)])
             if ec == 0 and not doux:
-                v.pose(a, q + e // 2, b, avec(marche, facing=vers, half="bottom"))
+                v.pose(a, q + e // 2, b, avec(plaque[1] if dl != dalle else marche, facing=vers, half="bottom"))
             elif e % 2:
-                v.pose(a, q + 1 + e // 2, b, avec(dalle, type="bottom"))
+                v.pose(a, q + 1 + e // 2, b, avec(dl, type="bottom"))
             elif ec and vegetal and v.alea.random() < vegetal * 0.5:
                 v.pose(a, q + 1 + e // 2, b, ("moss_carpet", "fern", "grass")[int(v.alea.integers(3))])
     for w in range(l):                                               # le bas de la rampe se perd dans les gravats
@@ -545,73 +571,76 @@ def mur_ouvert(v, x, y, z, face="south", largeur=4, hauteur=4, epaisseur=3, mati
 
 
 # ------------------------------------------------------------------------------------------------ feu
-_BOIS = ("plank", "wood", "_log", "parquet", "lambris", "moquette", "wool", "bardeau", "bardage", "tatami", "papier_peint", "bookshelf", "palettes")
-_NOIR = {"plein": "smooth_red_sandstone", "bois": "acacia_planks"}
-
-
-def _matiere_feu(v):
-    bois = "acacia"
-    return bois
+_BOIS = ("plank", "wood", "_log", "parquet", "lambris", "moquette", "wool", "bardeau", "bardage", "papier_peint", "bookshelf", "palettes", "oak", "spruce", "birch", "jungle", "mangrove")
+SUIE, SUIE_CLAIRE, CHARBON = "smooth_red_sandstone", "polished_deepslate", "acacia_planks"      # noir de fumée, gris de fumée, bois brûlé
 
 
 def incendie(v, x0, y0, z0, x1, y1, z1, force=0.6, suie=True, meubles=True):
     """Feu ancien dans une boîte (étage ou pièce) : matières noircies par taches (bois charbonneux, plâtre et béton couverts de suie), vitres éclatées, meubles réduits en cendres ; le butin reste.
-    suie : traînées noires sur la façade au-dessus des fenêtres."""
+    suie : traînées noires sur la façade, autour et au-dessus des fenêtres seulement."""
     x0, x1, y0, y1, z0, z1 = max(0, min(x0, x1)), min(v.l - 1, max(x0, x1)), max(-v.cave, min(y0, y1)), min(v.h - 1, max(y0, y1)), max(0, min(z0, z1)), min(v.p - 1, max(z0, z1))
     F = (y1 - y0 + 1, z1 - z0 + 1, x1 - x0 + 1)
     m = v.taches(F, min(1, force), 3.2)
-    fort = v.taches(F, min(1, force * 0.55), 3.2)
-    ouvertures = []
+    clair = v.taches(F, min(1, force + 0.18), 3.2)
+    ouvertures = [(x0 + int(i), y0 + int(j), z0 + int(k)) for j, k, i in np.argwhere(np.isin(v.boite_vue(x0, y0, z0, x1, y1, z1), [int(t) for t in np.unique(v.a) if genre(int(t)) == "vitre"]))]
+    pres = {(x + dx, y + dy, z + dz) for x, y, z in ouvertures for dx in (-1, 0, 1) for dy in (0, 1, 2) for dz in (-1, 0, 1)}
+
+    def noircir(x, y, z, noir):
+        a = v.lire(x, y, z)
+        g, n = genre(a), B.base(a)
+        c = n.split(":")[1]
+        b = any(t in c for t in _BOIS)
+        if g == "plein":
+            v.pose(x, y, z, CHARBON if b else SUIE if noir else SUIE_CLAIRE)
+        else:
+            p = B.decouper(B.NOMS[a])[1]
+            if g == "demi":
+                v.pose(x, y, z, avec("acacia_slab" if b else "smooth_red_sandstone_slab", type=p.get("type", "bottom")))
+            else:
+                v.pose(x, y, z, avec("acacia_stairs" if b else "smooth_red_sandstone_stairs", facing=p["facing"], half=p["half"]))
     for j in range(F[0]):
         for k in range(F[1]):
             for i in range(F[2]):
                 x, y, z = x0 + i, y0 + j, z0 + k
                 a = v.lire(x, y, z)
-                if a < 2:
+                if a < 2 or not (m[j, k, i] or clair[j, k, i]):
                     continue
                 g, n = genre(a), B.base(a)
                 c = n.split(":")[1]
                 if g == "vitre":
-                    ouvertures.append((x, y, z))
-                    if v.alea.random() < 0.25 + force * 0.7:
-                        v.pose(x, y, z, "air")
+                    continue
+                if g in PORTEUR:
+                    dehors = any(_dehors(v, x + dx, y, z + dz) for dx, dz in VEC.values()) or _dehors(v, x, y + 1, z)
+                    if dehors and (x, y, z) not in pres:             # la façade ne noircit qu'autour des fenêtres
+                        continue
+                    noircir(x, y, z, m[j, k, i])
                 elif not m[j, k, i]:
                     continue
-                elif g in PORTEUR:
-                    b = any(t in c for t in _BOIS) or any(c.startswith(t) for t in ("oak", "spruce", "birch", "dark_oak", "jungle", "mangrove")) and "log" not in c
-                    if g == "plein":
-                        v.pose(x, y, z, "acacia_planks" if b else "smooth_red_sandstone" if not fort[j, k, i] else "black_terracotta")
-                    else:
-                        p = B.decouper(B.NOMS[a])[1]
-                        if g == "demi":
-                            v.pose(x, y, z, avec("acacia_slab" if b else "smooth_red_sandstone_slab", type=p.get("type", "bottom")))
-                        else:
-                            v.pose(x, y, z, avec("acacia_stairs" if b else "smooth_red_sandstone_stairs", facing=p["facing"], half=p["half"]))
                 elif g in ("plante", "feuille"):
                     v.pose(x, y, z, "air")
                 elif g == "objet" and meubles and not n.startswith(("heraliz_loot", "heralisz_bunker")) and "hinge" not in B.DEFS[n]["p"]:
-                    lit = "lit_" in c or "bed" in c
                     if v.alea.random() < 0.35 + 0.5 * force:
+                        grand = "lit_" in c or "bed" in c or "canape" in c or "matelas" in c
                         enlever(v, x, y, z)
-                        if v.lire(x, y - 1, z) > 1 and genre(v.lire(x, y - 1, z)) == "plein" and v.libre(x, y, z):
-                            if lit and "heraliz_decors:matelas_brule" in B.DEFS:
-                                v.pose(x, y, z, "d:jonchee[taille=grand]")
-                            elif v.alea.random() < 0.5:
-                                v.pose(x, y, z, "d:jonchee[taille=%s]" % ("petit", "moyen", "grand")[int(v.alea.integers(3))])
+                        if genre(v.lire(x, y - 1, z)) == "plein" and v.libre(x, y, z) and (grand or v.alea.random() < 0.5):
+                            v.pose(x, y, z, "d:jonchee[taille=%s]" % ("grand" if grand else ("petit", "moyen", "grand")[int(v.alea.integers(3))]))
                 elif "hinge" in B.DEFS[n]["p"] and v.alea.random() < force * 0.6:
                     enlever(v, x, y, z)
-    if suie:
-        for x, y, z in ouvertures:                                   # traînée au-dessus de la fenêtre, dehors
+    for x, y, z in ouvertures:
+        if suie:                                                     # traînée au-dessus de la fenêtre, dehors
+            k = 1
+            while v.dedans(x, y + k, z) and genre(v.lire(x, y + k, z)) == "vitre":
+                k += 1
             for f, (dx, dz) in VEC.items():
-                k = 1
-                while v.dedans(x, y + k, z) and genre(v.lire(x, y + k, z)) == "vitre":
-                    k += 1
-                for h in range(0, 1 + int(v.alea.integers(1, 3))):
+                for h in range(0, int(v.alea.integers(1, 4))):
                     for e in (0, 1):
                         q = (x + dx * e, y + k + h, z + dz * e)
-                        if v.dedans(*q) and genre(v.lire(*q)) == "plein" and v.lire(*q) > 1 and _dehors(v, q[0] + dx, q[1], q[2] + dz):
-                            v.pose(*q, "smooth_red_sandstone" if h else "black_terracotta")
+                        if v.dedans(*q) and genre(v.lire(*q)) in PORTEUR and _dehors(v, q[0] + dx, q[1], q[2] + dz):
+                            noircir(*q, h < 1 or v.alea.random() < 0.4)
                             break
+    for p in ouvertures:
+        if v.alea.random() < 0.25 + force * 0.7:
+            v.pose(*p, "air")
 
 
 def _dehors(v, x, y, z):
@@ -619,7 +648,7 @@ def _dehors(v, x, y, z):
 
 
 # ------------------------------------------------------------------------------------------------ lierre et verdure
-FEUILLES_LIERRE = ("oak_leaves[persistent=true]", "jungle_leaves[persistent=true]")
+FEUILLES_LIERRE = ("dark_oak_leaves[persistent=true]", "oak_leaves[persistent=true]")
 
 
 def _portes(v):
@@ -721,6 +750,10 @@ def lierre(v, face="south", densite=0.4, y0=1, y1=None, feuilles=None, monte=Tru
         else:
             c = "feuille" if s > 1 - epais and y >= 1 else "liane"
         poses[(x, y, z)] = c
+    lat = lambda p: ((p[0], p[1] + 1, p[2]), (p[0], p[1] - 1, p[2]), (p[0] + dz, p[1], p[2] + dx), (p[0] - dz, p[1], p[2] - dx))  # noqa: E731
+    for _ in range(2):                                               # pas de cube de feuilles isolé : une touffe a au moins deux voisines
+        for p in [p for p, c in poses.items() if c == "feuille" and sum(poses.get(q) == "feuille" for q in lat(p)) < 2]:
+            poses[p] = "liane"
     # une liane isolée au milieu des vitres ne tient à rien : on ne garde que ce qui touche un autre morceau
     for p, c in poses.items():
         x, y, z = p

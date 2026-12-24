@@ -268,3 +268,62 @@ def feu_jetee(v, alea, o):
     v.pose(4, 3, 6, c)
     v.conteneur(5, 1, 4, "t2_caisse_outils", "west")
     v.entree(4, 8, "south"); v.notes["sol"] = "eau"
+
+
+@batiment("jetee_module", "maritime", (16, 6, 13), niveau=1, zones=("port", "tcherno"), cave=14, variantes=4, note="jetée de 16 de long, eau des deux côtés ; parapet au nord, enrochements au pied, bittes au sud ; se répète bout à bout (se termine par feu_jetee)")
+def jetee_module(v, alea, o):
+    for y in range(-14, 1):                                                # fruit du mur : plus large en bas
+        e = 0 if y > -4 else 1 if y > -9 else 2
+        v.boite(0, y, 3 - e, 15, y, 9 + e, "stone" if y < 0 else "smooth_stone")
+        for z in (3 - e, 9 + e):
+            v.boite(0, y, z, 15, y, z, "stone_bricks" if y > -3 else "mossy_stone_bricks")
+    v.usure(0, -2, 3, 15, 0, 9, "stone_bricks", "mossy_stone_bricks", 0.3)
+    v.boite(0, 0, 5, 15, 0, 7, "cobblestone")
+    v.boite(0, 1, 3, 15, 1, 3, "stone_bricks")
+    v.boite(0, 2, 3, 15, 2, 3, "stone_brick_slab")
+    v.boite(0, 1, 4, 15, 1, 4, "stone_brick_slab")                         # banquette derrière le parapet
+    v.vide(0, 1, 5, 15, 4, 9); v.vide(0, 2, 4, 15, 4, 4)
+    for x in range(0, 16):                                                 # enrochements
+        for z, h in ((2, -3), (1, -4), (0, -6)):
+            if alea.random() < 0.75:
+                hh = h - int(alea.integers(0, 3))
+                v.boite(x, -14, z, x, hh, z, "cobblestone" if alea.random() < 0.6 else "stone")
+        if alea.random() < 0.4:
+            v.boite(x, -14, 10, x, -5 - int(alea.integers(0, 4)), 10, "cobblestone")
+    v.meuble(4, 1, 9, "bitte_amarrage", "south"); v.meuble(12, 1, 9, "bitte_amarrage", "south")
+    k = int(alea.integers(0, 4))
+    if k == 0:
+        v.meuble(8, 1, 8, "casier_peche", "south"); v.meuble(9, 1, 8, "casier_peche", "south"); v.conteneur(6, 1, 8, "t2_caisse_peche", "south")
+    elif k == 1:
+        v.meuble(7, 1, 5, "banc_parc", "south")
+    if o.get("lampe", True):
+        lampadaire(v, 2, 5, "south", 1, 5, alea.random() < 0.5)
+    for y in range(-6, 1):
+        v.pose(14, y, 10, "d:echelle_jaune[facing=south]")
+    v.notes["sol"] = "eau"
+    v.entree(0, 6, "west")
+
+
+@batiment("terre_plein", "maritime", (16, 6, 16), niveau=1, zones=("port", "gaz"), cave=10, variantes=8, note="cour de port en asphalte et dalles de béton, 16 x 16, plate, se répète ; petit encombrement (options : vide)")
+def terre_plein(v, alea, o):
+    v.boite(0, -10, 0, 15, -1, 15, "stone")
+    v.boite(0, -4, 0, 15, -1, 15, "stone"); v.murs(0, -10, 0, 15, -1, 15, "stone_bricks")
+    v.boite(0, 0, 0, 15, 0, 15, "black_wool")
+    v.usure(0, 0, 0, 15, 0, 15, "black_wool", "green_wool", 0.22)
+    if o.get("vide"):
+        v.notes["sol"] = ""; v.entree(8, 15); return
+    k = int(alea.integers(0, 8))
+    if k == 0:
+        for z in range(2, 14, 4):                                          # places de stationnement
+            v.boite(2, 0, z, 6, 0, z, "d:marquage_blanc")
+    elif k == 1:
+        v.boite(5, 1, 5, 7, 2, 7, "orange_wool"); v.pose(6, 3, 6, "orange_wool"); v.pose(8, 1, 6, "terracotta"); v.conteneur(9, 1, 9, "t2_cartons", "south")
+    elif k == 2:
+        v.meuble(4, 1, 10, "touret_cable", "south"); v.meuble(5, 1, 12, "touret_cable", "east"); v.meuble(10, 1, 4, "tas_fer", taille="grand"); v.conteneur(11, 1, 6, "t1_jerricans", "south")
+    elif k == 3:
+        v.conteneur(12, 1, 3, "t1_palette_cartons", "south"); v.boite(12, 1, 5, 13, 1, 6, "iron_block"); v.pose(12, 2, 5, "iron_block")
+    elif k == 4:
+        v.conteneur(4, 1, 4, "t1_benne", "south"); v.pose(6, 1, 5, "d:gravats[taille=petit]")
+    lampadaire(v, 14, 1, "west", 1, 5, alea.random() < 0.5) if k % 2 else None
+    v.notes["sol"] = ""
+    v.entree(8, 15)

@@ -554,7 +554,7 @@ def desert_maison_riche(v, alea, o):
 #..t.t...%........%..x.y...#
 #..8888..%........%........#
 #....u...%........d......z.#
-#s......s%.......J%6.......#
+#s......s%.......J%..6.....#
 #%%%AA%%%%........%%%%%%%%%#
 #Oooo.T..%........%abab.cab#
 #e......bW........%........#
@@ -586,7 +586,7 @@ XXXXXXXXXXXX#~~#XXXXXXXXXXXX
         "O": ("m", "banquette_orientale_angle", "south"), "o": ("m", "banquette_orientale", "south"), "e": ("m", "banquette_orientale", "east"), "n": ("m", "banquette_orientale", "north"),
         "T": ("c", "t1_meuble_tv", "south"), "b": ("m", "lampadaire_salon", "west"), "p": ("m", "table_plateau", "south"),
         "1": ("c", "t2_frigo", "south"), "2": [("m", "cuisine_meuble_bas", "south"), ("mh", "cuisine_meuble_haut", "south", 3)], "3": ("m", "cuisine_evier", "south"), "4": ("c", "t1_cuisiniere", "south"),
-        "5": ("c", "t2_etagere_conserves", "west"), "6": ("m", "vitrine_refrigeree", "east"), "x": ("m", "table_cuisine", "south"), "y": ("m", "tabouret_bar", "south"), "z": ("m", "cuisine_meuble_casse", "west"),
+        "5": ("c", "t2_etagere_conserves", "west"), "6": ("m", "vitrine_refrigeree", "north"), "x": ("m", "table_cuisine", "south"), "y": ("m", "tabouret_bar", "south"), "z": ("m", "cuisine_meuble_casse", "west"),
         "a": ("m", "bibliotheque", "south"), "c": ("c", "t3_armoire_fusils", "south"), "i": ("m", "chaise_bureau_renversee", "south"), "g": ("m", "bureau_travail", "north"), "h": ("c", "t3_valise_arme", "west"),
     }), mur=m.mur, sols=("d:carreaux_terre_cuite", "white_wool"), dehors="d:dallage_sable", plafond="d:bois_cedre", teinte=t)
     v.boite(11, 0, 2, 18, 0, 16, "white_wool")                                        # hall en grands carreaux, tapis de zellige au centre
@@ -604,7 +604,7 @@ XXXXXXXXXXXX#~~#XXXXXXXXXXXX
 #7..T....%.R^^^^R.%....2..5#
 #........d.R^^^^R.%........#
 #..QQQQ..%.R^^^^R.%........#
-#...QQQ..%.R^^^^R.d...QQ..h#
+#...QQQ..%.R^^^^R.d...QQ.h.#
 #.y.QQQ..%.R^^^^R.%...QQ...#
 #........%.RRRRRR.%........#
 #x......z%........%.L......#
@@ -637,12 +637,11 @@ XXXXXXXXXXXX#~~#XXXXXXXXXXXX
             if a % 2:
                 D.fenetre(v, a, 12, z, "north" if z == 6 else "south", "claustra", 2)
     v.boite(11, 15, 6, 18, 15, 13, m.dalle + "[type=bottom]")
-    D.coupole(v, cx, cz, 15, 3.7, m.mur, "white_stained_glass")
-    for x in (14, 15):
-        for z in (9, 10):
-            v.boite(x, 18, z, x, 19, z, m.mur if (x + z) % 2 else m.mur)
-    v.pose(14, 14, 9, "air")
-    v.pose(14, 13, 9, "chain")
+    D.coupole(v, cx, cz, 15, 3.6, m.mur)
+    for x in (14, 15):                                                                # lustre suspendu dans le vide du hall
+        v.pose(x, 17, 9, "chain")
+        v.pose(x, 16, 9, "chain")
+        v.pose(x, 15, 9, "d:lustre_oriental")
     # tour à vent au sud-est
     v.murs(23, 12, 12, 27, 19, 16, m.mur)
     v.boite(24, 12, 13, 26, 19, 15, m.mur)
@@ -682,7 +681,12 @@ XXXXXXXXXXXX#~~#XXXXXXXXXXXX
     for z in (22, 28):
         for x in (3, 26):
             v.pose(x, 1, z, "d:banc_parc[facing=%s]" % ("east" if x == 3 else "west"))
-    # portail de la rue et façade
+    # portail de la rue, jours en claustra dans le mur du jardin, façade
+    for x in (3, 4, 7, 8, 21, 22, 25, 26):
+        v.pose(x, 2, 33, "d:claustra")
+    for x in (5, 10, 19, 24):
+        v.boite(x, -2, 34, x, 3, 34, m.mur)
+        v.pose(x, 4, 34, m.dalle + "[type=bottom]")
     for x in (13, 16):
         v.boite(x, -2, 33, x, 5, 33, m.cadre)
     D.arcade(v, 14, 1, 33, "x", t, 2)

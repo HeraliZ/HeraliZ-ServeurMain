@@ -675,6 +675,22 @@ class Bat:
                 self.v.meuble(self.ox + x, y, self.oz + z, bloc, face)
 
 
+# légende commune (une lettre = toujours le même meuble) ; chaque bâtiment la complète : dict(LEGENDE, x="…")
+LEGENDE = {
+    # bureau
+    "b": "bureau_travail", "c": "chaise_bureau", "C": "chaise_bureau_renversee", "k": "classeur_metal", "K": "l:t1_classeur_metal", "y": "photocopieur", "p": "plante_morte|plante_renversee",
+    "f": "fontaine_eau", "m": "l:t2_sacoche", "M": "table_metal", "a": "chaise_metal", "E": "etagere_archives", "Y": "etagere_archives_tombee", "x": "cartons_archives|cartons_eventres",
+    "z": "papiers_au_sol", "R": "comptoir_accueil>s", "W": "bureau_renverse", "w": "tableau_blanc@1",
+    # sanitaires, vestiaire
+    "t": "toilettes|toilettes_sales", "l": "lavabo_colonne + miroir_mural@1", "L": "lavabo_sale", "U": "douche", "v": "casiers_ecole|casiers_ecole|casiers_ecole_ouverts", "V": "l:t1_vestiaire", "n": "siege_gare",
+    # cuisine, réfectoire
+    "I": "cuisine_evier", "F": "refrigerateur_ouvert", "q": "cuisine_plaques", "u": "cuisine_meuble_bas|cuisine_meuble_bas|cuisine_meuble_casse", "T": "table_cuisine", "j": "chaise_bois",
+    "J": "chaise_bois_renversee", "g": "l:t1_distributeur_snacks",
+    # atelier
+    "r": "l:t2_servante", "S": "l:t2_etabli", "N": "l:t1_etagere_garage", "X": "l:t3_extincteurs", "Q": "armoire_electrique",
+}
+
+
 def mettre(v, x, y, z, gen, nom, face):
     if gen == "loot":
         return v.conteneur(x, y, z, nom, face)

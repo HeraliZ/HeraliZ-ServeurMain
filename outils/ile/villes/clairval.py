@@ -1,4 +1,5 @@
-"""Clairval : petite ville du centre, au carrefour des routes. Place de la mairie au croisement, Grand-Rue en S, lotissements en boucles, source et lavoir au sud."""
+"""Clairval : bourg du centre de l'île, à cheval sur la rivière, au carrefour des routes. Grand-Rue en S et vieux pont, place de la mairie sur la rive haute,
+quais plantés, pont neuf, lotissements en boucles, école, stade, supermarché, silo."""
 import sys
 from pathlib import Path
 
@@ -10,12 +11,17 @@ ID = "clairval"
 
 def dessiner():
     v = U.Ville(ID, marge=60, graine=11)
-    (n2, d2), (n1, d1), (n6, d6), (d14, d3) = v.porte("N2"), v.porte("N1"), v.porte("N6"), v.porte("D14")
-    # Grand-Rue : de la route de Valmont (ouest) à celle de Vertigny (est), en S autour de la place
-    v.rue("grand_rue", "avenue", [n2, (-10, 534), (26, 520), (62, 497), (92, 478), (120, 462), (148, 452), (178, 434), (206, 414), (236, 404), (268, 403), (304, 392)])
-    v.rue("route_lac", "rue", [n1, (18, 598), (32, 580), (42, 556), (50, 530), ("grand_rue", 58, 500)])
-    v.rue("route_sud", "avenue", [n6, (211, 636), (206, 606), (193, 576), (176, 548), (160, 522), (143, 494), ("grand_rue", 132, 458)])
-    v.rue("route_nord", "avenue", [d14, (62, 312), (82, 336), (97, 362), (106, 392), (116, 422), ("grand_rue", 126, 460)])
+    n2, n1, n6, d14 = (v.porte(q)[0] for q in ("N2", "N1", "N6", "D14"))
+    # rive gauche : la Grand-Rue arrive de Valmont, franchit la rivière d'équerre par le vieux pont, longe la place et file vers Vertigny
+    v.rue("grand_rue", "avenue", [n2, (-14, 535), (14, 527), (42, 508), (62, 488), (86, 467), (104, 445), (120, 424), (142, 411), (170, 409), (198, 418), (226, 421), (256, 411), (280, 398), (304, 393)], onde=(1.6, 90))
+    v.rue("route_lac", "rue", [n1, (20, 595), (44, 577), (58, 552), (58, 522), ("grand_rue", 64, 487)], R=26)
+    v.rue("route_nord", "rue", [d14, (62, 312), (82, 334), (98, 356), (104, 384), ("grand_rue", 124, 420)], R=26)
+    v.rue("pont_neuf", "avenue", [n6, (210, 632), (216, 604), (229, 578), (232, 552), (230, 526), (231, 500), (226, 474), (214, 448), ("grand_rue", 214, 420)])
+    v.rue("rue_ecoles", "rue", [("grand_rue", 172, 409), (178, 388), (190, 362), (186, 332), (172, 306), (178, 280), (190, 262)], onde=(1.5, 70))
+    v.rue("rue_chateau_eau", "rue", [("rue_ecoles", 190, 352), (214, 345), (240, 334), (268, 342), (284, 364), ("grand_rue", 284, 397)])
+    v.rue("quai_droit", "rue", [("grand_rue", 116, 430), (134, 444), (152, 462), (170, 482), (194, 497), ("pont_neuf", 231, 500)], onde=(1.0, 60))
+    v.rue("rue_stade", "rue", [("route_lac", 54, 563), (84, 572), (112, 562), (142, 566), (170, 580), (196, 580), ("pont_neuf", 226, 582)], onde=(1.5, 80))
+    v.rue("rue_jardins", "rue", [("grand_rue", 4, 530), (2, 508), (-14, 484), (-16, 456), (2, 436), (28, 436), (46, 452), ("grand_rue", 60, 490)], R=24)
     v.tracer()
     return v
 

@@ -284,7 +284,7 @@ def _boule(v, cx, cy, cz, r, e, ecrase=0.75, part=0.9, sur=(0,)):
                         v.pose(x, y, z, e)
 
 
-def chene(v, x, z, h=7, r=3.2, y=1, tronc="oak_log", feuille="oak_leaves", sur=(0,)):
+def chene(v, x, z, h=7, r=3.2, y=1, tronc="oak_wood", feuille="oak_leaves", sur=(0,)):
     """Chêne : tronc, deux ou trois branches, houppier en plusieurs boules."""
     f = feuille + FEUILLE
     a0 = v.alea.random() * 6.28

@@ -103,6 +103,22 @@ LETTRES = {k: v.split("/") for k, v in {
     "U": "#.#/#.#/#.#/#.#/###", "V": "#.#/#.#/#.#/#.#/.#.", "X": "#.#/#.#/.#./#.#/#.#", "Y": "#.#/#.#/.#./.#./.#.", "Z": "###/..#/.#./#../###", " ": ".../.../.../.../..."}.items()}
 
 
+EQUIV = {"t1_vestiaire": "casiers_ecole", "t1_classeur_metal": "classeur_metal", "t1_fauteuil": "fauteuil_use", "t1_canape": "canape_use", "t1_bibliotheque": "bibliotheque", "t1_lave_linge": "machine_a_laver",
+         "t2_frigo": "refrigerateur", "t1_table_chevet": "table_chevet", "t1_meuble_vasque": "lavabo_colonne", "t1_cuisiniere": "cuisine_plaques", "t1_element_cuisine": "cuisine_meuble_bas",
+         "t1_meuble_tv": "meuble_tele", "t1_chariot_menage": "=air", "t1_distributeur_snacks": "=air", "t2_buffet": "=air", "t1_poubelle_cuisine": "poubelle_bureau", "t1_cartons_demenagement": "cartons_archives",
+         "t1_cartons_ecrases": "cartons_eventres", "t2_cartons": "cartons_archives", "t1_etagere_garage": "=air", "t2_commode": "=air", "t2_armoire": "=air", "t1_matelas": "=air", "t1_bureau_ecolier": "pupitre_ecole"}
+
+
+def butin(leg, alea, garder=0.4):
+    """Légende d'un étage où une partie des meubles à fouiller deviennent du simple mobilier (sinon tout se fouille)."""
+    r = {}
+    for k, e in leg.items():
+        n = e[2:].split("@")[0].split(">")[0].split(" ")[0] if e.startswith("l:") else ""
+        q = EQUIV.get(n)
+        r[k] = (q + e[2 + len(n):] if not q.startswith("=") else q) if q and alea.random() > garder else e
+    return r
+
+
 def barre(nord, sud, gauche, droite, larg=6, couloir=3, prof=5, fn="##", fs="##"):
     """Plan d'une barre à couloir central, à partir de modules : {"l": [prof lignes de `larg`], "p": cloison côté couloir, "f": fenêtres}.
     Une ligne 0 de module est contre la fenêtre. gauche, droite : (façade nord, lignes nord (prof + 1), couloir, lignes sud, façade sud) des bouts, chacune d'une largeur fixe."""
@@ -139,7 +155,7 @@ class Ville:
         g = [l for l in texte.strip("\n").split("\n")]
         W = max(map(len, g))
         for i, l in enumerate(g):                                    # faute de frappe dans un plan : une ligne qui finit par un mur au mauvais endroit
-            if l.strip() and len(l) != W and l[0] == "#" and len(g[0]) == W and l[-1] in "#oh":
+            if l.strip() and len(l) < W <= len(l) + 2 and l[0] == "#" and len(g[0]) == W and l[-1] in "#oh":
                 print("  ! plan (plancher %d) ligne %d : %d lettres au lieu de %d : %s" % (y, i, len(l), W, l))
         g = [l.ljust(W) for l in g]
         sol, dedans, cloison, mur = sol or P["sol"], dedans or P["dedans"], cloison or P["cloison"], mur or P["mur"]

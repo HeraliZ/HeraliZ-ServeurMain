@@ -197,7 +197,7 @@ def chasseur(etat="entier", graine=0):
     # verrière
     s.p(0, 3, 14, "black_stained_glass")
     s.p(0, 3, 15, "black_stained_glass")
-    s.p(0, 3, 16, N + "_stairs[facing=north]")
+    s.p(0, 3, 16, N + ("_slab[type=bottom]" if etat == "abime" else "_stairs[facing=north]"))
     s.p(0, 3, 17, da(G))
     # nez effilé
     s.p(0, 2, 18, G)

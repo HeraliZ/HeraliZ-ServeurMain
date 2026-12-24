@@ -9,8 +9,8 @@ LEG = {
     "L": "lit_hopital", "R": "lit_hopital_renverse", "m": "moniteur_medical", "f": "pied_perfusion", "A": "casiers_ecole", "n": "table_chevet", "t": "toilettes", "l": "lavabo_colonne + miroir_mural@1",
     "v": "paravent_hopital", "w": "fauteuil_roulant", "W": "fauteuil_roulant_renverse", "a": "armoire_pharmacie", "S": "l:t3_brancard", "j": "bureau_travail", "c": "chaise_bureau", "K": "classeur_metal",
     "k": "papiers_au_sol", "g": "comptoir_accueil", "q": "=d:siege_gare", "p": "plante_morte", "u": "paillasse_labo", "U": "paillasse_labo_cassee", "M": "=d:microscope_labo", "E": "etagere_archives",
-    "e": "etagere_archives_tombee", "1": "l:soins1_loot_medical_1", "2": "l:soins2_loot_medical_3", "3": "l:t3_trousse_soins", "4": "l:t2_trousse_secours", "5": "l:t5_glaciere_vaccins",
-    "6": "l:t6_chariot_urgence", "7": "l:t5_table_operations", "8": "l:t4_caisse_medicale", "9": "l:t1_classeur_metal", "0": "l:t3_sac_secours", "X": "l:t1_distributeur_snacks", "Z": "l:t1_vestiaire",
+    "e": "etagere_archives_tombee", "1": "l:soins1_loot_medical_1", "2": "l:soins2_loot_medical_3", "3": "l:t3_trousse_soins", "4": "l:t2_trousse_secours", "5": "l:soins2_loot_medical_3",
+    "6": "armoire_pharmacie", "7": "l:t3_brancard", "8": "l:t4_caisse_medicale", "9": "l:t1_classeur_metal", "0": "l:t3_sac_secours", "X": "l:t1_distributeur_snacks", "Z": "l:t1_vestiaire",
     "y": "l:t1_chariot_menage", "H": "chaise_bois", "T": "table_cuisine", "b": "bibliotheque", "z": "=d:sac_mortuaire", "r": "=d:radiateur_mural", "Y": "l:t1_lave_linge", "I": "ecran_mural@1",
     "N": "tableau_liege@1", "V": "cables_au_sol", "J": "l:t1_fauteuil", "F": "fontaine_eau", "C": "canape_use", "$": "l:t2_frigo", "Q": "l:soins2_loot_medical_3", "&": "chaise_bureau_renversee",
 }
@@ -22,7 +22,7 @@ def mod(l, p="++d+++", f="#oooo#"):
 
 CH_A = mod("LLn.+t/m...d./....+l/LLf.++/n....A", "+++d++")
 CH_B = mod("t+.nLL/.d...m/l+..../++.wLL/A...kn", "++d+++")
-CH_C = mod("LLn.+t/f...d./..k.+l/.R..++/.R.W.A", "+++d++")
+CH_C = mod("LLn.+t/f...d./..k.+l/.R..++/.RW..A", "+++d++")
 CH_1 = mod("LLn..J/m...../f...k./A.++d+/n.+t.l", "+d++++")
 INFIRM = mod("jj.aa9/.c...1/....../N...../K.g.gg", "_+____", "##oo##")
 LINGE = mod("EE..YY/EE..../....../EE..EE/......", "++d+++", "#hhhh#")
@@ -33,10 +33,10 @@ RADIO = mod("II..aa/....../..LL../...k../jj.V.K", "+++d++", "######")
 LABO = mod("uu.UU./....../.uu.M./...k../a5..aK", "+++d++")
 PHARMA = mod("aa1aaa/....../a.aa.a/a.2a.3/....8.", "++d+++", "#hhhh#")
 ATTENTE = mod("qqqqqq/....../..TT../...k../qq...X", "______")
-BLOC = mod("aa.uu6/....../..77f./..m.../l.l..5", "++dd++", "#hhhh#")
-BLOC2 = mod("uu.2aa/....../m.77../..f.k./l.l...", "++dd++", "#hhhh#")
-REVEIL = mod("LmLfLm/L.L.L./....../...k../vv.0.a", "+++d++")
-STERIL = mod("uuuuaa/....../..EE../....../l.l..Y", "++d+++", "#hhhh#")
+BLOC = mod("aa.uu6/....../..77f./..m.../ll...5", "++dd++", "#hhhh#")
+BLOC2 = mod("uu.2aa/....../m.77../..f.k./ll....", "++dd++", "#hhhh#")
+REVEIL = mod("LmLfLm/L.L.L./....../...k../vv0..a", "+++d++")
+STERIL = mod("uuuuaa/....../..EE../....../l..l.Y", "++d+++", "#hhhh#")
 GARDE = mod("LL..$F/n...../LL.TT./n..HH./ZA...k", "+++d++")
 MEDECIN = mod("bb.jjK/....c./....k./CC..../..p.TT", "++d+++")
 ASC = mod("......./"[:6] + "/++++++/+....+/+....+/++++++", "++dd++", "######")
@@ -73,7 +73,7 @@ def hopital(v, alea, o):
     # sous-sol
     ss = plan([ARCHIV, RESERVE, MORGUE, ASC0, ARCHIV, VEST], [CHAUFF, CHAUFF, LINGE, ARCHIV, RESERVE, ARCHIV], haut=False, bc="###")
     ss = [l.replace("o", "#").replace("h", "#") for l in ss]
-    S0 = b.etage("\n".join(ss), -5, 4, LEG, sol="smooth_stone", mur="smooth_stone", dedans="d:beton_peint_vert", cloison="d:beton_peint_vert", casse=0)
+    S0 = b.etage("\n".join(ss), -5, 4, butin(LEG, alea), sol="smooth_stone", mur="smooth_stone", dedans="d:beton_peint_vert", cloison="d:beton_peint_vert", casse=0)
     # rez-de-chaussée : barre, puis aile des urgences devant
     rdc = plan([CONSULT, CONSULT2, RADIO, ASC, LABO, PHARMA],
                [ATTENTE, mod("....../....../....../....../......", "______", "######"), mod("....../..qq../....../p.gg.p/......", "______", "#OOOO#"), mod("....../..qq../....../p.gg.p/......", "______", "#DDDD#"),
@@ -96,11 +96,11 @@ def hopital(v, alea, o):
             "##hh####hh#####DDDD##oo###"]
     aile[0] = "#SS.......*.....*...SS...#"
     rdc += aile
-    R0 = b.etage("\n".join(rdc), 0, 4, LEG, bas=1, bande=P["bas"])
+    R0 = b.etage("\n".join(rdc), 0, 4, butin(LEG, alea), bas=1, bande=P["bas"])
     # étages
-    E1 = b.etage("\n".join(plan([CH_A, CH_B, INFIRM, ASC, CH_C, CH_B], [CH_A, CH_1, CH_B, LINGE, CH_A, SDB])), 5, 4, LEG, sol="d:linoleum_vert", bande=P["cadre"], casse=0.1)
-    E2 = b.etage("\n".join(plan([CH_C, CH_A, SDB, ASC, INFIRM, CH_1], [CH_B, GARDE, CH_C, CH_A, MEDECIN, CH_B])), 10, 4, LEG, sol="d:linoleum_vert", bande=P["cadre"], casse=0.15)
-    E3 = b.etage("\n".join(plan([BLOC, STERIL, BLOC2, ASC, REVEIL, REVEIL], [VEST, REVEIL, INFIRM, GARDE, MEDECIN, LABO])), 15, 4, LEG, sol="d:linoleum_gris", bande=P["cadre"], cloison="d:carrelage_vert",
+    E1 = b.etage("\n".join(plan([CH_A, CH_B, INFIRM, ASC, CH_C, CH_B], [CH_A, CH_1, CH_B, LINGE, CH_A, SDB])), 5, 4, butin(LEG, alea, 0.25), sol="d:linoleum_vert", bande=P["cadre"], casse=0.1)
+    E2 = b.etage("\n".join(plan([CH_C, CH_A, SDB, ASC, INFIRM, CH_1], [CH_B, GARDE, CH_C, CH_A, MEDECIN, CH_B])), 10, 4, butin(LEG, alea), sol="d:linoleum_vert", bande=P["cadre"], casse=0.15)
+    E3 = b.etage("\n".join(plan([BLOC, STERIL, BLOC2, ASC, REVEIL, REVEIL], [VEST, REVEIL, INFIRM, GARDE, MEDECIN, LABO])), 15, 4, butin(LEG, alea, 0.25), sol="d:linoleum_gris", bande=P["cadre"], cloison="d:carrelage_vert",
                  dedans="d:carrelage_vert")
     niv = [-5, 0, 5, 10, 15]
     for x in (1, 48):

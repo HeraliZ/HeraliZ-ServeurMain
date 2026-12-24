@@ -326,7 +326,7 @@ def _plein(i):
 
 
 def neige(v, x0, z0, x1, z1, ymin=2, part=0.75, epais=4, taille=5.0, sauf=()):
-    """Neige posée sur ce qui voit le ciel (toits, terrasses), en couches douces. part : surface couverte."""
+    """Neige posée sur ce qui voit le ciel (toits, terrasses), en couches douces. part : surface couverte. Une demi-dalle de toit sous la neige devient pleine."""
     A = v.a
     b = bruit(v, (v.p, v.l), taille)
     s = np.quantile(b, 1 - part)
@@ -338,13 +338,17 @@ def neige(v, x0, z0, x1, z1, ymin=2, part=0.75, epais=4, taille=5.0, sauf=()):
             if not len(col):
                 continue
             y = int(col[-1]) - v.cave
-            if y < ymin or y + 1 >= v.h or not _plein(int(A[y + v.cave, z, x])):
+            if y < ymin or y + 1 >= v.h:
                 continue
             q = b[z, x] - s
             if q <= 0:
                 continue
-            n = int(min(epais, 1 + q * epais * 0.75))
-            v.pose(x, y + 1, z, "snow[layers=%d]" % n)
+            n = v.nom_de(x, y, z)
+            if "type=bottom" in n and n.split("[")[0].endswith(("_slab", "_dalle")):
+                v.pose(x, y, z, avec(n, type="double"))
+            elif not ("type=top" in n or _plein(int(A[y + v.cave, z, x]))):
+                continue
+            v.pose(x, y + 1, z, "snow[layers=%d]" % int(min(epais, 1 + q * epais * 0.75)))
 
 
 def octogone(cx, cz, r, k=None):

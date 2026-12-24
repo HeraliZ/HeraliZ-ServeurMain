@@ -489,3 +489,64 @@ def etage(v, y, h, lignes, leg=None, x0=0, z0=0, mur=CREPI, cloison=None, sol=LI
         if c in leg:
             _objets(v, x, y, z, leg[c])
     return carte
+
+
+# ------------------------------------------------------------------------------------------------ voûtes en tôle (hangars, abris)
+def profil(R, H, n=2.0):
+    """Hauteur de la voûte (rangée du haut, à partir de 1) pour chaque écart à l'axe de 0 à R."""
+    return [max(1, int(round(H * (1 - min(1.0, (d / (R + 0.35)) ** n)) ** (1 / n)))) for d in range(R + 1)]
+
+
+def arche(v, cx, y0, z0, z1, R, H, mat, n=2.0, axe="z", vide=True, ajour=None):
+    """Voûte (coque d'un bloc, angles adoucis en escaliers) : cx axe, y0 sol (la voûte part de y0+1), R demi-largeur, H hauteur. axe : sens du faîtage.
+    ajour(d, y, z) -> matière de remplacement (verrière, trou) ou None."""
+    h = profil(R, H, n)
+    esc = DEFS.get(B.decouper(mat + ("_escalier" if mat.startswith("d:") else "_stairs"))[0]) is not None
+    e = mat + ("_escalier" if mat.startswith("d:") else "_stairs")
+
+    def q(a, z):
+        return (a, z) if axe == "z" else (z, a)
+    for z in range(z0, z1 + 1):
+        for d in range(-R, R + 1):
+            a = abs(d)
+            ht = h[a]
+            hv = h[a + 1] if a < R else 0                            # hauteur du voisin vers le dehors
+            for y in range(1, ht + 1):
+                x_, z_ = q(cx + d, z)
+                if y > hv or y == ht:
+                    m = mat
+                    if y == ht and hv < ht and esc and a:
+                        f = ("west" if d > 0 else "east") if axe == "z" else ("north" if d > 0 else "south")
+                        m = avec(e, facing=f, half="bottom")
+                    if ajour:
+                        m = ajour(d, y, z) or m
+                    v.pose(x_, y0 + y, z_, m)
+                elif vide:
+                    v.pose(x_, y0 + y, z_, AIR)
+    return h
+
+
+def pignon(v, cx, y0, z, R, H, mat, n=2.0, axe="z", bord=None):
+    """Mur plein qui ferme la voûte ; bord : matière de la rangée du tour."""
+    h = profil(R, H, n)
+    for d in range(-R, R + 1):
+        a = abs(d)
+        for y in range(1, h[a] + 1):
+            hv = h[a + 1] if a < R else 0
+            m = bord if bord and (y > hv or y == h[a]) else mat
+            v.pose(*((cx + d, y0 + y, z) if axe == "z" else (z, y0 + y, cx + d)), m)
+    return h
+
+
+def nervure(v, cx, y0, z, R, H, mat, n=2.0, axe="z"):
+    """Arc en saillie d'un bloc par-dessus la voûte."""
+    h, g = profil(R, H, n), profil(R + 1, H + 1, n)
+    e = mat + ("_escalier" if mat.startswith("d:") else "_stairs")
+    for d in range(-R - 1, R + 2):
+        a = abs(d)
+        hv = g[a + 1] if a < R + 1 else 0
+        for y in range((h[a] if a <= R else 0) + 1, g[a] + 1):
+            m = mat
+            if y == g[a] and hv < y and a:
+                m = avec(e, facing=("west" if d > 0 else "east") if axe == "z" else ("north" if d > 0 else "south"), half="bottom")
+            v.pose(*((cx + d, y0 + y, z) if axe == "z" else (z, y0 + y, cx + d)), m)

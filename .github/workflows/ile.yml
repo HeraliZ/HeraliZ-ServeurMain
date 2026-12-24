@@ -71,3 +71,79 @@ jobs:
             --title "Nouvelle carte (en construction)" --notes "Fabriquée par outils/ile/ (workflow « Nouvelle carte »)."
           gh release upload carte-ile carte_ile.zip --repo "$GITHUB_REPOSITORY" --clobber
           echo "Carte de $GITHUB_SHA rangée" >> "$GITHUB_STEP_SUMMARY"; cat avis.txt | head -60 >> "$GITHUB_STEP_SUMMARY"
+
+  # Lumière calculée d'avance par un vrai serveur (outils/ile/eclairer.py) : seulement si le message d'envoi contient [lumière]
+  lumiere:
+    needs: ile
+    if: contains(github.event.head_commit.message, '[lumière]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      PYTHONIOENCODING: utf-8
+      ESSAI: ${{ github.workspace }}/_banc
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('settings.gradle', 'build.gradle', 'gradle.properties', 'gradle/*.gradle', 'modules/*/build.gradle') }}
+          restore-keys: gradle-
+
+      - uses: actions/cache@v4
+        with:
+          path: modules/*/build/libs
+          key: jars-${{ github.sha }}
+          restore-keys: jars-
+
+      - name: Fabriquer les mods modifiés (banc compris)
+        timeout-minutes: 75
+        run: python outils/sans_secrets.py python outils/construire.py --si-change
+
+      - uses: actions/cache/restore@v4
+        with:
+          path: _banc/libraries
+          key: mohist-libs-${{ hashFiles('serveur/mohist.sha256') }}
+
+      - name: Mohist et la carte
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$ESSAI"
+          JAR=$(cut -d' ' -f3 serveur/mohist.sha256)
+          gh release download base-serveur --pattern "$JAR" --dir "$ESSAI" --clobber
+          (cd "$ESSAI" && sha256sum -c "$GITHUB_WORKSPACE/serveur/mohist.sha256")
+          gh release download carte-ile --pattern "carte_ile.zip" --output carte_ile.zip --clobber
+
+      # le serveur fait tourner du code d'autres auteurs : aucun jeton dans son environnement
+      - name: Lumière de toute l'île
+        timeout-minutes: 60
+        run: python outils/sans_secrets.py python outils/ile/eclairer.py "$ESSAI" carte_ile.zip
+
+      - name: Ranger la carte éclairée
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload carte-ile carte_ile.zip --clobber
+
+      - name: Journal du serveur
+        if: always()
+        uses: actions/upload-artifact@v4
+        continue-on-error: true
+        with:
+          name: lumiere-journal
+          path: _banc/console_lumiere.log
+          retention-days: 7
+          if-no-files-found: ignore

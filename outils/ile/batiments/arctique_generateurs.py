@@ -94,10 +94,10 @@ def arctique_generateurs(v, alea, o):
     v.pose(2, 3, 14, PO)
     v.porte(32, 1, 21, "b:metal_door", "east")
     v.notes["ports"] = [{"p": [1, 0, 14], "face": "west"}]
-    for x in (4, 9, 23, 28):
-        v.boite(x, 3, 25, x + 1, 4, 25, "glass_pane")
-    for x in (5, 13, 25):
-        v.boite(x, 2, 4, x + 2, 3, 4, "glass_pane")
+    for x in (5, 11, 23, 29):
+        v.boite(x - 1, 3, 25, x + 1, 4, 25, "glass_pane")
+    for x in (5, 11, 17, 23, 29):
+        v.boite(x - 1, 2, 4, x + 1, 3, 4, "glass_pane") if x != 11 else None
     for z in (17, 21):
         v.boite(2, 3, z, 2, 4, z + 1, "glass_pane")
     v.volee(26, 1, 11, "east", 5, "d:tole_larmee_escalier", 1)           # vers la mezzanine, contre les locaux

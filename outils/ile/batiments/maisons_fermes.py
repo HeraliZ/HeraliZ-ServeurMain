@@ -130,8 +130,9 @@ def ferme_grange(v, alea, o):
     # fenil au fond, escalier droit le long du mur ouest
     v.boite(2, 6, 2, 11, 6, 8, "spruce_planks")
     v.volee(2, 1, 14, "north", 6, "spruce_stairs", 1, sous=None, degager=3)
-    for x in range(3, 12):
+    for x in (3, 4, 5, 6, 7, 8, 9, 11):
         v.pose(x, 7, 8, "spruce_fence")
+    v.boite(10, 6, 9, 10, 6, 13, "spruce_planks")                        # passerelle le long du mur, jusqu'à l'entrait
     # foin en tas, au fond et à droite
     for (a, b, c, d, h) in ((9, 9, 11, 12, 3), (10, 13, 11, 15, 2), (8, 2, 11, 4, 2)):
         for x in range(a, c + 1):
@@ -183,7 +184,7 @@ def ferme_etable(v, alea, o):
     v.boite(18, 2, Z1, 18, 3, Z1, "glass_pane")
     v.vide(X0, 1, 4, X0, 3, 6); v.boite(X0, 0, 4, X0, 0, 6, "smooth_stone"); v.boite(X0, 4, 3, X0, 4, 7, "spruce_log[axis=z]"); v.boite(0, 0, 4, 0, 0, 6, "gravel")
     v.porte(18, 1, Z0, "d:porte_grange", "north")
-    for x, z, n, f in ((17, 8, "t2_bidons_lait", "west"), (19, 7, "t2_caisse_lait", "west"), (19, 3, "t2_etagere_conserves", "west"), (13, 7, "t2_seau", "north"), (5, 3, "t2_bottes_paille", "south"), (14, 3, "t2_sacs_engrais", "south")):
+    for x, z, n, f in ((17, 8, "t2_bidons_lait", "west"), (19, 7, "t2_caisse_lait", "west"), (19, 3, "t2_etagere_conserves", "west"), (13, 7, "t2_seau", "north"), (5, 3, "t2_bottes_paille", "south"), (13, 3, "t2_sacs_engrais", "south")):
         v.conteneur(x, 1, z, n, f)
     v.meuble(17, 1, 2, "cuisine_evier", "south"); v.meuble(19, 1, 5, "refrigerateur_ouvert", "west")
     v.pose(8, 3, 5, "d:lampe_suspendue"); v.pose(18, 3, 5, "d:lampe_suspendue")
@@ -208,10 +209,10 @@ def ferme_hangar(v, alea, o):
             k = (Z1 + 1 - z) // 3
             v.pose(x, 5 + ((k + 1) >> 1) if z < Z1 else 5, z, sl(toit.d, "bottom" if (k + 1) % 2 == 0 else "top")) if z not in (Z1,) else v.pose(x, 6, z, sl(toit.d))
     v.conteneur(3, 1, 6, choix(alea, o, "tracteur", ["vehicules_tracteur_1_gris", "vehicules_tracteur_2_jaune", "vehicules_tracteur_2_rouge"]), "south")
-    for y in (1, 2, 3):                                                  # bois de chauffage
-        for x in range(12, 15):
-            if y < 3 or x > 12:
-                v.pose(x, y, 2, "spruce_log[axis=z]"); v.pose(x, y, 3, "spruce_log[axis=z]")
+    for y in (1, 2, 3):                                                  # bois de chauffage, en escalier
+        for x in range(11, 15):
+            if x - 10 >= y:
+                v.boite(x, y, 2, x, y, 3, "spruce_log[axis=z]")
     for x, z, n, f in ((7, 2, "t2_etabli", "south"), (9, 2, "t1_etagere_garage", "south"), (10, 2, "t2_caisse_outils", "south"), (14, 6, "t1_jerricans", "west"), (8, 8, "t1_pneus", "south"), (13, 8, "t2_sacs_engrais", "west")):
         v.conteneur(x, 1, z, n, f)
     v.entree(8, Z1 + 1, "south", 1); v.boite(7, 0, Z1 + 1, 10, 0, Z1 + 1, "gravel")

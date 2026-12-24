@@ -23,6 +23,7 @@ BARDEAU = Mat("acacia_planks", "acacia_stairs", "acacia_slab")                  
 LAUZE = Mat("polished_andesite")
 BRUN = Mat("dark_oak_planks", "dark_oak_stairs", "dark_oak_slab")                    # tuiles de bois brunes
 ZINC = Mat("polished_deepslate")
+BITUME = Mat("smooth_red_sandstone")
 NOIR = Mat("crimson_planks", "crimson_stairs", "crimson_slab")                       # planches noircies
 SOMBRE = Mat("nether_bricks", "nether_brick_stairs", "nether_brick_slab")            # tuile presque noire
 TERRE = Mat("mud_bricks", "mud_brick_stairs", "mud_brick_slab")                      # tuile brun clair

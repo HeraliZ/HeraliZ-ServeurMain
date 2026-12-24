@@ -116,22 +116,26 @@ def bout(v, x, y, z, face):
         v.pose(x, y, z, "d:bout_poutre[facing=%s]" % face)
 
 
-def coupole(v, cx, cz, y, r, bloc, verre=None, creux=True):
-    """Coupole en gradins posée sur y (centre cx, cz ; peut être à .5), rayon r ; creuse ; verre : petites étoiles de jour."""
+def coupole(v, cx, cz, y, r, bloc, verre=None, creux=True, ky=0.88, fleche=None):
+    """Coupole posée sur y (centre cx, cz ; peut être à .5), rayon r ; ky < 1 : plus haute que ronde ; verre : quelques oculus ; fleche : bloc au sommet."""
     import math
     R2 = int(math.ceil(r)) + 1
-    for k in range(0, int(math.ceil(r)) + 1):
+    haut = int(math.floor(r / ky))
+    for k in range(0, haut + 1):
         for x in range(int(math.floor(cx - R2)), int(math.ceil(cx + R2)) + 1):
             for z in range(int(math.floor(cz - R2)), int(math.ceil(cz + R2)) + 1):
-                d = math.sqrt((x - cx) ** 2 + (z - cz) ** 2 + (k * 1.02) ** 2)
+                d = math.sqrt((x - cx) ** 2 + (z - cz) ** 2 + (k * ky) ** 2)
                 if d <= r + 0.05:
                     if d > r - 1.0 or not creux:
                         e = bloc
-                        if verre and 1 <= k and ((x + z) % 3 == 0) and d > r - 1.0 and abs(x - cx) + abs(z - cz) > 0.9 and k < r - 0.7:
+                        ax, az = abs(x - cx), abs(z - cz)
+                        if verre and k == max(1, haut // 2) and (ax < 0.8 or az < 0.8 or abs(ax - az) < 0.3):
                             e = verre
                         v.pose(x, y + k, z, e)
                     else:
                         v.pose(x, y + k, z, "air")
+    if fleche and cx == int(cx) and cz == int(cz):
+        v.pose(int(cx), y + haut + 1, int(cz), fleche)
 
 
 def toile(v, x0, z0, x1, z1, y, bloc="d:toile_safran", creux=False, axe="x"):
