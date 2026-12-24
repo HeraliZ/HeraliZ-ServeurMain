@@ -2,7 +2,7 @@
 
     python terrain.py [refaire] [etape2] : recalcule tout (ou depuis l'étape 2)
 h : y du dernier bloc PLEIN ; n : 0 à 7 huitièmes au-dessus (couche fine) ; eau : y du dernier bloc d'eau au-dessus du sol (-99 : aucune) ;
-mat, bio, foret, essence : voir matieres.py. retoucher() : routes, rails et plateformes, voir en bas."""
+mat, bio, foret, essence : voir matieres.py. Routes, rails et plateformes : retoucher.py. Après chaque nouvelle version : python coffre.py ranger."""
 import pickle
 
 from base import *  # noqa: F401,F403
@@ -114,6 +114,21 @@ def ruisseaux(h, eau, L, n2, libre):
     neuf = np.where(e > 0, berge, wl - np.maximum((0.55 + 0.42 * w) * np.clip(1 - (dist / np.maximum(w * 1.1, 0.5)) ** 2, 0, 1), 0.5))
     h = np.where(pres, h + (neuf - h) * libre, h).astype(f32); eau = np.where(pres & (e <= 0) & (libre > 0.99), wl, eau).astype(np.int16)
     return h, eau
+
+
+def quais(h, e_, bras, n1):
+    """Vertigny (demande de son équipe, 24/12) : terrasse 4 blocs au-dessus de l'eau des deux côtés de la rivière, place plate de 50 x 40 à l'est, bras mort en creux."""
+    v = PL.ZONE["vertigny"]; k = 215; s = (slice(v["z"] + 2048 - k, v["z"] + 2048 + k), slice(v["x"] + 2048 - k, v["x"] + 2048 + k)); zz, xx = np.mgrid[s].astype(f32) - f32(2048)
+    w = lisse(205, 160, np.hypot(xx - v["x"], zz - v["z"])); e, g = e_[s], h[s]; eau = np.float32(66 - MER); haut = 70 - MER
+    m = np.zeros(h.shape, bool); m[bras[0]] = bras[1]; do = nd.distance_transform_edt(~m[s]).astype(f32)
+    rive = eau + 0.10 + (haut - eau) * lisse(0.0, 5.0, e); arm = eau + 0.12 + 0.10 * np.minimum(do, 3) + 0.34 * np.clip(do - 3, 0, None)
+    c = np.minimum(np.minimum(rive, arm), haut + 0.5 * n1[s] * lisse(12, 40, e)); sec = (e > 0) & (do > 0)
+    neuf = np.where(sec, np.maximum(g, c), g)
+    x0, z0, x1, z1 = PLACE; q = np.hypot(np.maximum(np.maximum(x0 - xx, xx - x1), 0), np.maximum(np.maximum(z0 - zz, zz - z1), 0)); t = lisse(9, 0.5, q)
+    neuf = np.where(sec, neuf + (haut - neuf) * t, neuf); h[s] = np.where(sec, g + (neuf - g) * np.maximum(w, t), g)
+
+
+PLACE = (492, 312, 541, 351)                                         # place de Vertigny : y 70, 50 x 40
 
 
 def etape3(seuil=60000.0):
@@ -228,13 +243,14 @@ def etape3(seuil=60000.0):
         hs = np.where(~m & ~cours, np.minimum(hs, lv + 0.12 * do + (0.62 if nom != "barrage" else 1.15) * np.clip(do - 5, 0, None)), hs)
         h[s] = np.where(m, lv - np.clip(0.8 + 0.22 * di, 0.8, 11), np.where(cours, hs, pl + (hs - pl) * g)); ea = eau[s]; ea[m] = lv; eau[s] = ea
     # ---------------------------------------------------------------- hors des zones gelées : sources qui s'amincissent, cratères de la zone morte
+    quais(h, e_, next((s, m) for s, m, _, nom in lacs if nom == "bras mort"), n1)
     libre = libres(); filets = R.tetes(e, brut, riv, h, libre); h, eau = ruisseaux(h, eau, filets, n2, libre)
     print("  ", len(filets), "ruisseaux en tête,", sum(len(q["x"]) for q in filets), "blocs")
     rg = np.random.default_rng(GRAINE + 95); trous = []; crat = np.zeros((n, n), f32); n3 = b(40.0, 3, 94)
     for _ in range(1500):
         x, z = rg.uniform(480, 1750), rg.uniform(780, 1700); i, j = int(z) + 2048, int(x) + 2048; r = float(rg.choice([5, 6, 7, 9, 11, 14], p=[.2, .25, .2, .17, .12, .06])); k = int(3 * r)
         s = (slice(i - k, i + k), slice(j - k, j + k))
-        if mor[i, j] < 0.70 or d[i, j] < 45 or libre[s].min() < 0.999 or (eau[s] > -90).any() or any(math.hypot(x - a, z - c) < 40 + 3 * q for a, c, q in trous): continue
+        if mor[i, j] < 0.55 or d[i, j] < 45 or libre[s].min() < 0.999 or (eau[s] > -90).any() or any(math.hypot(x - a, z - c) < 40 + 3 * q for a, c, q in trous): continue
         trous.append((x, z, r)); t = np.hypot(xx[s] - x, zz[s] - z) / r * (1 + 0.25 * n3[s])
         h[s] += -0.30 * r * np.clip(1 - t * t, 0, 1) + 0.10 * r * np.exp(-((t - 1.12) / 0.28) ** 2); crat[s] = np.maximum(crat[s], lisse(1.5, 0.6, t))
         if len(trous) >= 40: break
@@ -255,6 +271,19 @@ def etape3(seuil=60000.0):
     return o, riv + filets, ouvrages
 
 
+def clairieres(h):
+    """1 partout, 0 dans des clairières de 26 à 50 blocs, une par carré de 150, à l'endroit le plus plat : les joueurs y posent leurs bases."""
+    rg = np.random.default_rng(GRAINE + 97); o = np.ones((N, N), f32); b_ = B.champ(N, 1.0, 34.0, GRAINE + 98, 3)
+    bosse = np.sqrt(np.clip(nd.uniform_filter(h * h, 27) - nd.uniform_filter(h, 27) ** 2, 0, None))
+    for i in range(0, N, 150):
+        for j in range(0, N, 150):
+            z, x = i + rg.integers(20, 130, 12), j + rg.integers(20, 130, 12); r = rg.uniform(13, 25); k = (z < N - 60) & (x < N - 60) & (z > 60) & (x > 60)
+            if not k.any(): continue
+            z, x = z[k], x[k]; q = int(bosse[z, x].argmin()); z, x = int(z[q]), int(x[q]); s = (slice(z - 50, z + 50), slice(x - 50, x + 50)); zz, xx = np.mgrid[s].astype(f32)
+            o[s] = np.minimum(o[s], lisse(r - 5, r + 9, np.hypot(xx - x, zz - z) + 16 * b_[s]))
+    return o
+
+
 def matieres(o):
     h, d, eau = o["h"], o["d"], o["eau"]
     b = lambda l, oc, g, **k: B.champ(N, 1.0, l, GRAINE + g, oc, **k)  # noqa: E731
@@ -270,7 +299,7 @@ def matieres(o):
     ma = PL.ZONE["marbois"]; zz, xx = np.mgrid[0:N, 0:N].astype(f32) - f32(2048)
     fo = np.maximum(fo, 0.95 * lisse(520, 300, np.hypot(xx - ma["x"], zz - ma["z"])) * lisse(0.9, 0.5, g))
     fo *= lisse(1.05, 0.70, g) * lisse(112, 84, h) * (1 - o["zw"]) * lisse(3, 12, d) * lisse(0.8, 6, o["e"])
-    fo = np.where(des > 0.5, 0.0, fo); fo = np.where(mort, np.maximum(fo * 0.6, 0.22), fo)
+    fo *= clairieres(h); fo = np.where(des > 0.5, 0.0, fo); fo = np.where(mort, np.maximum(fo * 0.6, 0.22), fo)
     m = np.full((N, N), MA.HERBE, np.uint8)
     m[fo + 0.35 * br + 0.2 * mo > 0.66] = MA.LITIERE; m[(m == MA.LITIERE) & (sec < -0.16) & (br > 0.10)] = MA.MOUSSE
     m[(sec + 0.16 * br > 0.13) & (fo < 0.35)] = MA.HERBE_SECHE

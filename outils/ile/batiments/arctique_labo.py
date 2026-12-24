@@ -119,12 +119,12 @@ def arctique_labo(v, alea, o):
     v.entree(53, 20, "east", principale=False)
     # ------------------------------------------------------------------ meubles : carothèque (froid), découpe, local technique
     meubler(v, 4, y + 1, 15, """
-        1-9/2 1 s rack_carottes ; 11 4 n t6_caisse_labo ; 1 4 e t6_dewar_azote ; 2 4 n d:caisse_materiel_polaire ; 9 4 n t5_caisse_optiques ; 4 3 e d:traineau ; 11 1 o rack_carottes
-        13 1 s paillasse_labo ; 15 1 s d:carottier_glace ; 17 1 s paillasse_labo_cassee ; 19 4 n t3_valise_scientifique ; 13 4 e t2_servante ; 13 3 e d:poubelle_bureau
+        1 1 s t6_rack_carottes ; 3 1 s rack_carottes ; 5 1 s rack_carottes ; 7 1 s t5_rack_carottes ; 9 1 s rack_carottes ; 11 4 n t6_caisse_labo ; 1 4 e t6_dewar_azote ; 2 4 n d:caisse_materiel_polaire ; 9 4 n t5_caisse_optiques ; 4 3 e d:traineau ; 11 1 o rack_carottes
+        13 1 s t5_paillasse_labo ; 15 1 s d:carottier_glace ; 17 1 s paillasse_labo_cassee ; 19 4 n t3_valise_scientifique ; 13 4 e t2_servante ; 13 3 e d:poubelle_bureau
         21 1 s armoire_electrique ; 22 1 s armoire_electrique_ouverte ; 25 1 s t5_bloc_batteries ; 25 4 o t4_caisse_genie ; 21 4 e t4_bobine_cable
         1 9 e d:armoire_combinaisons ; 1 11 e casier_militaire ; 1 12 e t5_casier_gris_27 ; 4 12 o t4_paquetage ; 4 9 o extincteur_mural
-        6 9 e t1_classeur_metal ; 6 10 e classeur_metal ; 12 12 o plante_morte ; 10 9 s tableau_blanc 1 ; 7 12 n bureau_travail ; 10 12 n bureau_travail ; 7 11 s chaise_bureau ; 10 11 s chaise_bureau_renversee ; 12 10 o t4_porte_cartes ; 12 9 o bibliotheque ; 8 10 s papiers_au_sol
-        14 9 s paillasse_labo ; 18 9 s paillasse_labo ; 20 9 s d:microscope_labo ; 21 9 s t6_frigo_labo ; 22 9 s t6_capsule_echantillons ; 25 9 o t5_glaciere_vaccins
+        6 9 e t5_classeur_ouvert ; 6 10 e classeur_metal ; 12 12 o plante_morte ; 10 9 s tableau_blanc 1 ; 7 12 n t4_bureau_travail ; 10 12 n bureau_travail ; 7 11 s chaise_bureau ; 10 11 s chaise_bureau_renversee ; 12 10 o t4_porte_cartes ; 12 9 o bibliotheque ; 8 10 s papiers_au_sol
+        14 9 s t6_etagere_labo ; 18 9 s paillasse_labo ; 20 9 s d:microscope_labo ; 21 9 s t6_frigo_labo ; 22 9 s t6_capsule_echantillons ; 25 9 o t5_glaciere_vaccins
         15 12 n paillasse_labo ; 17 12 n t6_caisse_labo ; 19 12 n paillasse_labo_cassee ; 21 12 n lavabo_colonne ; 25 12 o t6_mallette_ouverte ; 25 11 o armoire_pharmacie ; 23 11 e chaise_bureau_renversee
         19 10 n tabouret_bar ; 15 11 s tabouret_bar ; 5 6 s radiateur_mural ; 18 7 n d:extincteur_mural ; 11 7 n fontaine_eau""")
     for i, j in ((5, 6), (13, 6), (21, 6), (16, 10), (22, 10), (9, 10), (6, 2), (16, 2), (23, 2), (2, 10)):

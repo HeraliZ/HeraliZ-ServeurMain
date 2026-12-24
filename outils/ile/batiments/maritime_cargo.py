@@ -7,6 +7,7 @@ import random
 
 from registre import batiment
 from _maritime import AIR, Brouillon, Coque, Repere, cloison, liss, pont
+from _maritime_meubles import echanger, fouiller, ranger
 from _salles import porte_a_carte, salle
 
 L_, B_ = 56.0, 13.0
@@ -508,6 +509,14 @@ def cargo_echoue(v, alea, o):
     soute(v, R)
     cale(R)
     dehors(R)
+    # meubles à fouiller : la soute est la pièce « signature » (étagères militaires, une penchée, caisses renversées)
+    echanger(v, {"t5_casier_gris_18": "t5_casier_militaire_ouvert", "t5_casier_gris_27": "t5_casier_militaire", "t4_caisse_munitions_bois": "t5_etagere_militaire_penchee", "t4_cantine_officier": "t4_etagere_militaire",
+                 "t4_caisse_grenades": None, "t2_etabli": "t3_etabli_outils", "t2_servante": "t3_etagere_atelier_penchee", "t2_caisse_bouteilles": "t3_etagere_scelles_penchee", "t2_bac_rangement": "t2_cartons_eventres", "t2_cartons": "t2_cartons_eventres",
+                 "t1_element_cuisine": "nourriture2_cuisine_meuble_bas", "t1_bibliotheque": "t2_bibliotheque", "t1_vestiaire": "t2_casiers_ecole_ouverts", "nourriture2_loot_nourriture_4": None, "t1_tas_vetements": None,
+                 "t1_etagere_garage": ("t1_etagere_garage", "t3_casier_peche"), "t2_caisse_peche": ("t2_caisse_peche", None), "t3_extincteurs": None,
+                 "t2_coffre_bois": None, "t1_panier_linge": None, "t2_sac_randonnee": None})
+    ranger(v, (22, 0, 7, 26, 15), ["munitions5_caisses_militaires_renversees"], milieu=True)
+    fouiller(v, {"refrigerateur": "nourriture3", "classeur_tombe": "t3", "cartons_eventres": ("t3|t4", 2), "lavabo_colonne": "soins2"})
     v.entree(30 + DX, 6 + DZ, "south", y=1)
     v.entree(22 + DX, zp + DZ, "north", y=1, principale=False)
     v.notes["sol"] = "eau"                                                 # rien n'est aplani : la plage est celle du terrain, le sable au pied de la coque est posé ici

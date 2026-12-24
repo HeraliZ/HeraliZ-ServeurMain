@@ -112,7 +112,7 @@ def ville_barre(v, alea, o):
     b.fondations(N[0])
     v.entree(ox + 12, zf + 4, "south", 1)
     v.entree(ox + 37, zf + 4, "south", 1, principale=False)
-    b.finir()
+    b.finir(total=40, niveau=1)
 
 
 # tour : deux logements par palier, de part et d'autre du noyau (8 de large : chambre et bain au nord, séjour au sud)
@@ -194,7 +194,7 @@ def ville_tour(v, alea, o):
     b.fondations(N[0])
     b.user(3, yt - 1, 0.04)
     v.entree(ox + 11, zf + 5, "south", 1)
-    b.finir()
+    b.finir(total=38, niveau=1)
 
 
 # bureaux : plateaux libres derrière un mur-rideau
@@ -345,4 +345,4 @@ def ville_bureaux(v, alea, o):
     v.boite(ox + 7, 0, oz + 17, ox + 16, 0, oz + 20, "smooth_stone")
     b.fondations(N[0])
     v.entree(ox + 11, oz + 20, "south", 1)
-    b.finir()
+    b.finir(total=38, niveau=2)

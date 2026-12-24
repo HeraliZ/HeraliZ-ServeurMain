@@ -131,4 +131,4 @@ def hotel(v, alea, o):
     b.fondations(R)
     b.user(2, 16, 0.04)
     v.entree(ox + 19, zf + 5, "south", 1)
-    b.finir()
+    b.finir(total=36, niveau=2)

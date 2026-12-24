@@ -10,7 +10,7 @@ LEG = {
     "t": "toilettes", "l": "lavabo_colonne", "M": "l:t1_chariot_menage", "K": "classeur_metal", "y": "l:t1_classeur_metal", "u": "cuisine_meuble_bas", "w": "cuisine_evier", "q": "cuisine_plaques + cuisine_hotte@1",
     "f": "l:t2_frigo", "F": "l:t2_congelateur_coffre", "N": "table_cuisine", "H": "chaise_ecole", "g": "comptoir_accueil", "C": "canape_use", "T": "table_basse", "X": "l:t1_distributeur_snacks",
     "p": "plante_morte", "m": "lit_camp_militaire", "S": "l:t3_sac_secours", "Y": "paravent_hopital", "I": "l:t2_sac_sport", "E": "l:t2_trousse_secours", "Q": "l:t1_fauteuil", "A": "l:t2_armoire",
-    "1": "l:nourriture2_loot_nourriture_4", "2": "l:t2_etagere_conserves", "3": "photocopieur", "4": "l:t1_meuble_tv", "5": "=d:gravats[taille=moyen]", "s_": "",
+    "1": "l:nourriture2_loot_nourriture_4", "2": "l:t2_etagere_conserves", "3": "photocopieur", "4": "l:t1_meuble_tv", "5": "=d:gravats[taille=moyen]", "[": "casiers_ecole_ouverts",
 }
 LEG = {k: e for k, e in LEG.items() if e}
 
@@ -29,7 +29,7 @@ DIREC = mod("K.y.+pCC.Q./....+....../.jj.+.TT.../..c.+....../v...+.jj..K/....d.c
 SANIT = mod("t+t+t+t+t+t/.+.+.+.+.+./d+d+d+d+d+d/.........../l.l.l.l.l.M/.........../...........", "+++d+++d+++", "#hhh#h#hhh#")
 CANT = mod("NN.NN.NN.NN/HH.HH.HH.HH/.........../NN.NN.NN.NN/HH.zH.HH.HH/.........../...........", "++__+++__++")
 CUIS = mod("wuqqu.f.F../........F../.uuuu....../.........2./gggg.ggg.../.........../..1........", "++d+++++d++", "#hhh#h#hhh#")
-HALL = mod(".........../.p.......p./.........../VV.......VV/.........../.........../VZ.......VV", "___________", "#OO#DD##OO#")
+HALL = mod(".........../.p.......p./.........../V[.......[V/.........../.........../[Z.......V[", "___________", "#OO#DD##OO#")
 PSY = mod("J...+.t+t+t/....+.d+d+d/NN..+....../HH..+l.l.l./....++++d++/....d....../r.L.+..V.VV", "++d++++d+++", "#ooo#h#hhh#")
 
 G = {"fn": "#oo#", "n": ["....", "....", "....", "....", "....", "....", "....", "...."], "c": ["....", "....", "...."], "bc": "#o#"}
@@ -119,4 +119,4 @@ def ecole(v, alea, o):
     v.entree(ox + 24, zg + 3, "south", 1)
     v.entree(X0 + 9, zg + 28, "south", 1, principale=False)
     b.niv += v2.niv[:0]
-    b.finir()
+    b.finir(total=36, niveau=2)

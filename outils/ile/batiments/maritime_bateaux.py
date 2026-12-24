@@ -5,6 +5,7 @@ import math
 
 from registre import batiment
 from _maritime import AIR, VEC, Brouillon, Coque, Repere, cloison, gabarit, pont
+from _maritime_meubles import echanger, fouiller, ranger
 
 BLANC, HUBLOT, VITRE, TOLE, FER = "d:panneau_polaire_blanc", "d:hublot", "d:verriere", "d:tole_larmee", "d:tole_larmee_mur"
 ROUGE = ("d:roche_rouge", "d:roche_rouge_escalier")
@@ -96,6 +97,8 @@ def chalutier(v, alea, o):
     # avant : guindeau
     R.meuble(24, 5, 0, "treuil_cable", "west") if R.libre(24, 5, 0) else None
     v.notes["sol"] = "eau"
+    echanger(v, {"t2_etagere_conserves": "nourriture2_etagere_conserves_penchee", "t1_vestiaire": "t2_casiers_ecole_ouverts", "t1_cagettes_marche": "t1_casier_peche", "t2_bac_rangement": "t2_casier_peche"})
+    fouiller(v, {"casier_peche": ("t1|t2", 1)})
     v.entree(11 + dx, 2 + dz, "south", y=5 + dy)
 
 
@@ -150,6 +153,7 @@ def remorqueur(v, alea, o):
     R.loot(12, 2, 2, "t2_servante", "north"); R.loot(14, 2, -2, "t1_jerricans", "south"); R.meuble(9, 2, 2, "pompe_hydraulique", "north"); R.pose(11, 3, 2, "d:lampe_urgence")
     R.meuble(19, 5, 0, "treuil_cable", "west"); R.meuble(3, 5, 0, "touret_cable", "east")
     v.notes["sol"] = "eau"
+    echanger(v, {"t2_servante": "t2_etagere_atelier_penchee", "t1_vestiaire": "t2_casiers_ecole_ouverts", "t1_mini_frigo": "nourriture2_refrigerateur_ouvert"})
     v.entree(7 + dx, 2 + dz, "south", y=5 + dy)
 
 
@@ -177,6 +181,7 @@ def vedette(v, alea, o):
     R.loot(3, 3, 1, "t3_bouee_sauvetage", "west"); R.meuble(2, 3, -1, "groupe_ventilation")
     R.meuble(14, 3, 0, "projecteur", "east", pose="sol") if R.libre(14, 3, 0) else None
     v.notes["sol"] = "eau"
+    echanger(v, {"t3_malle_pompier": "t3_casier_militaire_ouvert"})
     v.entree(5 + dx, 0 + dz, "south", y=3 + dy)
 
 

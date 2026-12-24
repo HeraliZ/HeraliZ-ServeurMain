@@ -104,8 +104,8 @@ def pont_treillis(V,v,r,p0,p1,theme='prison'):
                 if h: V.pose(X,y,Z,couche(m_,h))
             V.pose(X,yb-2,Z,D_+'beton_banche' if int(dd+.5)%3 or bout else fer)
         elif dd<rive and haz(X,Z,4)<.22: V.pose(X,yb-2,Z,P_+'iron_bars')      # ferraille qui dépasse du trou
-        if not bout and dd<=rive+.5 and m<=.5 and not av: V.pose(X,yb+H,Z,fer)    # entretoise en haut
-        if s<1.3 or s>L-1.3:                                                   # portique d'entrée
+        if not bout and dd<=rive+.5 and m<=.5*w+.01 and not av: V.pose(X,yb+H,Z,fer)    # entretoise en haut
+        if s<w+.2 or s>L-w-.2:                                                   # portique d'entrée
             if dd>rive: colonne(V,X,Z,yb,yb+H+2,fer)
             else: V.pose(X,yb+H,Z,fer); V.pose(X,yb+H+1,Z,fer)
         if bout: colonne(V,X,Z,min(sol,yb-2)-1,yb-1,D_+'beton_banche')
@@ -146,24 +146,24 @@ def ponts_rail(V,v):
         s=(ri-a)%R.n; m=s<L
         if not m.any(): continue
         ii=(a+np.arange(L))%R.n; x=np.clip(np.floor(R.P[ii]).astype(int)-[v.gx,v.gz],0,v.G.shape[0]-1); eau=(v.GE[x[:,1],x[:,0]]>v.G[x[:,1],x[:,0]]).sum(); metal=L>=58 or eau>=30; n=max(1,int(round(L/(28. if metal else 14.)))); port=L/n
-        for K,I,d,s_,h in zip(k[m],i[m],lat[m],s[m],hy[m]):
+        for K,I,d,s_,h,w in zip(k[m],i[m],lat[m],s[m],hy[m],np.abs(R.axe.T[ri[m]]).sum(1)):
             X,Z=int(I)+v.x0,int(K)+v.z0; dd=abs(d); yt=int(math.floor(h-.25)); sol=int(math.floor(v.sol0[K,I]+1e-3)); e=v.eau[K,I]; pied=max(sol,int(e)+1 if e>v.sol0[K,I] else sol); p=min(s_%port,port-s_%port); bout=s_<2 or s_>L-3
             for y in range(yt,yt+8): V.pose(X,y,Z,'air')
             if metal:
                 c=D_+'beton_banche'
-                if dd<=3.4: V.pose(X,yt-1,Z,D_+'tole_grise' if int(s_)%4==0 or dd>2.6 else D_+'tole_larmee'); V.pose(X,yt-2,Z,D_+'treillis_acier' if int(dd+.5)%3 else D_+'tole_grise')
-                elif not bout or True:
+                if dd<=4.4-w: V.pose(X,yt-1,Z,D_+'tole_grise' if int(s_)%4==0 or dd>2.6 else D_+'tole_larmee'); V.pose(X,yt-2,Z,D_+'treillis_acier' if int(dd+.5)%3 else D_+'tole_grise')
+                elif dd<=4.4:
                     for y in range(yt-2,yt+5): V.pose(X,y,Z,D_+'treillis_acier')
                     V.pose(X,yt-3,Z,D_+'tole_grise'); V.pose(X,yt+5,Z,D_+'tole_grise')
-                    if p<=.6: colonne(V,X,Z,yt-2,yt+5,D_+'tole_grise')
-                if p<=.6 and not bout: V.pose(X,yt+5,Z,D_+'tole_grise')
+                    if p<=.5*w+.01: colonne(V,X,Z,yt-2,yt+5,D_+'tole_grise')
+                if p<=.5*w+.01 and not bout: V.pose(X,yt+5,Z,D_+'tole_grise')
                 if bout: colonne(V,X,Z,min(sol,yt-3)-1,yt-2,c)
                 elif p<=1.6: colonne(V,X,Z,sol-3,yt-3,c)
             else:
                 c=P_+'stone_bricks' if haz(X//2,yt//2,Z//2)>.15 else P_+'mossy_stone_bricks'; u=abs(((s_%port)/port)*2-1); fl=max(0,min(port*.47,yt-2-pied)); bas=int(round(yt-2-fl*(1-math.sqrt(max(0,1-(u*1.08)**2)))))
                 if dd<=4.0:
                     colonne(V,X,Z,sol-2 if p<1.3 or bout else max(sol,bas),yt,c)
-                    if dd>3.05: V.pose(X,yt,Z,P_+'stone_brick_wall')
+                    if dd>4.0-w: V.pose(X,yt,Z,P_+'stone_brick_wall')
                 elif p<1.3: colonne(V,X,Z,sol-2,yt-2,P_+'stone_bricks')     # contreforts des piles
 def tunnels(V,v):
     """Voûte en pierre, portails, éclairage de service. Creuse la montagne sans toucher à sa surface."""

@@ -75,9 +75,9 @@ def arctique_infirmerie(v, alea, o):
                 v.boite(x, y + 2, z, x, y + 3, z + 1, "glass_pane")
     # ------------------------------------------------------------------ pignon sud : porte, croix blanche sur panneau rouge, escalier ; port ouest (accueil)
     passage_porte(v, c + 1, y + 1, z1, "s", "d:porte_arctique", double=True, prof=1)
-    v.boite(c - 2, y + 3, z1, c + 2, y + 7, z1, PR)
+    v.boite(c - 2, y + 3, z1, c + 2, y + 7, z1, "d:mur_prison_bas")    # croix blanche dans un carré vert
     for a, b in ((0, 4), (0, 5), (0, 6), (-1, 5), (1, 5)):
-        v.pose(c + a, y + b, z1, "snow_block")
+        v.pose(c + a, y + b, z1, "quartz_pillar")
     for x in (c - 5, c + 4):
         v.boite(x, y + 2, z1, x + 1, y + 3, z1, "glass_pane")
     escalier_metal(v, c + 1, 0, z1 + 1, "s", y, 2, 2)
@@ -87,19 +87,19 @@ def arctique_infirmerie(v, alea, o):
     v.porte(c - 8, y + 1, 40, "d:porte_arctique", "west")
     v.notes["ports"] = [{"p": [c - 9, y, 40], "face": "west"}]
     # sortie de secours au nord, dans le bloc
-    v.porte(c, y + 1, z0, "b:metal_door", "north"); v.pose(c, y + 3, z0, PR)
+    v.porte(c, y + 1, z0, "b:metal_door", "north"); v.pose(c, y + 3, z0, "d:mur_prison_bas")
     escalier_metal(v, c, 0, z0 - 1, "n", y, 1, 2)
     v.entree(c, z0 - 8, "north", principale=False)
     # ------------------------------------------------------------------ meubles
     meubler(v, 4, y + 1, z0 + 1, """
-        6 2 s lit_hopital ; 6 2 s lampe_operation 3 ; 4 1 s moniteur_medical ; 8 2 o pied_perfusion ; 0 1 e t6_chariot_urgence ; 0 3 e lavabo_colonne ; 12 1 o t5_table_operations ; 12 4 o armoire_pharmacie ; 2 4 n t3_brancard ; 10 0 s t5_caisse_medicale_onu ; 9 4 e d:tache_sang
+        6 2 s lit_hopital ; 6 2 s lampe_operation 3 ; 4 1 s moniteur_medical ; 8 2 o pied_perfusion ; 0 1 e t6_chariot_urgence ; 0 3 e lavabo_colonne ; 12 1 o t5_table_operations ; 12 4 o soins5_armoire_pharmacie ; 2 4 n t3_brancard ; 10 0 s t5_caisse_medicale_onu ; 9 4 e d:tache_sang
         1 7 e lit_hopital ; 1 9 e soins3_loot_medical_8 ; 3 11 n t5_kit_decontamination ; 0 11 e d:combinaison_nrbc ; 3 6 s pied_perfusion ; 0 6 e moniteur_medical
-        12 6 o paillasse_labo ; 12 8 o paillasse_labo_cassee ; 9 6 s d:microscope_labo ; 12 10 o t6_frigo_labo ; 9 11 n t5_glaciere_vaccins ; 12 11 o t6_caisse_labo ; 9 7 e tabouret_bar
-        1 14 e lit_hopital ; 1 16 e lit_hopital ; 1 19 e lit_hopital_renverse ; 1 21 e lit_hopital ; 0 13 e table_chevet ; 0 17 e pied_perfusion ; 3 13 o d:lavabo_sale ; 3 21 n t4_caisse_medicale ; 3 19 o fauteuil_roulant ; 0 20 e moniteur_medical ; 0 18 s paravent_hopital
-        12 13 s armoire_pharmacie ; 11 13 s armoire_pharmacie ; 9 13 s t4_sac_infirmier ;  11 15 o soins3_loot_medical_2 ; 9 16 n t4_caisse_medicale
-        12 18 o bureau_travail ; 11 18 e chaise_bureau ; 9 18 s classeur_ouvert ; 9 21 n t3_trousse_soins ; 12 21 o t5_caisse_medicale_onu ; 10 21 n bibliotheque
-        0 23 e toilettes ; 0 26 e douche ; 3 23 s lavabo_colonne ; 3 23 s miroir_mural 1 ; 9 23 s rayon_magasin_vide ; 10 23 s t4_caisse_medicale ; 12 26 n machine_a_laver ; 11 26 n t1_panier_linge
-        0 28 e d:siege_gare ; 2 28 s d:siege_gare ; 4 28 s fontaine_eau ; 9 29 s comptoir_accueil ; 10 29 s comptoir_accueil ; 11 29 s comptoir_accueil ; 12 28 o classeur_metal ; 10 28 s chaise_bureau_renversee ; 12 31 o fauteuil_roulant ; 8 32 n plante_morte ; 1 32 n t3_sac_secours ; 6 30 s papiers_au_sol
+        12 6 o t6_paillasse_labo ; 12 8 o paillasse_labo_cassee ; 9 6 s d:microscope_labo ; 12 10 o t6_frigo_labo ; 9 11 n t5_glaciere_vaccins ; 12 11 o t6_caisse_labo ; 9 7 e tabouret_bar
+        1 14 e lit_hopital ; 1 16 e lit_hopital ; 1 19 e lit_hopital_renverse ; 1 21 e lit_hopital ; 0 13 e table_chevet ; 0 17 e pied_perfusion ; 3 13 o d:lavabo_sale ; 3 21 n soins4_cartons_medicaux_eventres ; 3 19 o fauteuil_roulant ; 0 20 e moniteur_medical ; 0 18 s paravent_hopital
+        11 13 s soins5_etagere_medicale ; 9 13 s soins4_armoire_pharmacie ;  12 16 o soins5_cartons_medicaux_eventres ; 9 16 n t4_caisse_medicale
+        12 18 o bureau_travail ; 11 18 e chaise_bureau ; 9 18 s t4_classeur_ouvert ; 9 21 n t3_trousse_soins ; 12 21 o t5_caisse_medicale_onu ; 10 21 n bibliotheque
+        0 23 e toilettes ; 0 26 e douche ; 3 23 s lavabo_colonne ; 3 23 s miroir_mural 1 ; 9 23 s soins3_etagere_medicale_penchee ; 12 26 n machine_a_laver ; 11 26 n t1_panier_linge
+        0 28 e d:siege_gare ; 2 28 s d:siege_gare ; 4 28 s fontaine_eau ; 3 30 s chariot_soins_renverse ; 9 29 s comptoir_accueil ; 10 29 s comptoir_accueil ; 11 29 s comptoir_accueil ; 12 28 o classeur_metal ; 10 28 s chaise_bureau_renversee ; 12 31 o fauteuil_roulant ; 8 32 n plante_morte ; 1 32 n t3_sac_secours ; 6 30 s papiers_au_sol
         5 12 s d:tache_sang ; 7 22 o d:extincteur_mural ; 6 17 s jonchee""".replace("; 6 17 s jonchee", "; 6 17 . =d:jonchee[taille=grand]").replace("0 18 s paravent_hopital", "0 18 s paravent_hopital"))
     for i, j in ((6, 2), (2, 9), (10, 9), (2, 17), (10, 15), (6, 9), (6, 17), (6, 24), (6, 30), (10, 20), (2, 25), (10, 25)):
         for k in range(8, 3, -1):

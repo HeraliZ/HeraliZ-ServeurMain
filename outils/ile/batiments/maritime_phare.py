@@ -3,6 +3,7 @@ import math
 
 from registre import batiment
 from _maritime import AIR, VEC, OPP, Repere, anneau, canot, cheminee, colimacon, fenetre, garde_ronde, gros_oeuvre, lucarne, rond, vers_centre
+from _maritime_meubles import echanger, fouiller, ranger
 
 BLANC, USE, ROUGE, PIERRE = "d:enduit_blanc", "d:enduit_blanc_use", "purple_concrete", "stone_bricks"
 
@@ -148,6 +149,9 @@ def phare(v, alea, o):
     # lanterne
     C(cx + 3, 37, cz + 1, "t3_caisse_cartouches", "west")
     C(cx - 3, 37, cz + 1, "munitions1_loot_munitions_1", "east")
+    echanger(v, {"t1_etagere_garage": "t2_etagere_garage_penchee", "t1_pots_peinture": "t2_etagere_garage", "t1_vestiaire": "t2_casiers_ecole_ouverts", "t2_etagere_conserves": "nourriture2_etagere_conserves_penchee", "nourriture2_loot_nourriture_4": None})
+    fouiller(v, {"bureau_travail": "t3"})
+    ranger(v, (cx - 4, 31, cz - 4, cx + 4, cz + 4), ["t3_classeur_ouvert"])
 
 
 @batiment("maison_gardien", "maritime", (31, 18, 27), niveau=1, zones=("phare",), cave=3, unique=True, variantes=1,
@@ -267,6 +271,10 @@ def maison_gardien(v, alea, o):
                 v.pose(x, 1, z, "grass")
     M(3, 1, 20, "corde_linge", "south"); M(9, 1, 17, "banc_parc", "south"); M(24, 1, 16, "bouee_cardinale", "south"); C(28, 1, 6, "t2_brouette", "west"); M(28, 1, 12, "niche_chien", "west")
     M(6, 1, 23, "barbecue", "north"); C(11, 1, 24, "t1_poubelle_metal", "north"); M(27, 1, 24, "casier_peche", "north"); M(26, 1, 24, "casier_peche", "north")
+    echanger(v, {"nourriture2_loot_nourriture_4": None, "t1_element_cuisine": "nourriture1_cuisine_meuble_bas", "t1_range_chaussures": None, "t1_panier_linge": None, "t1_valise_ouverte": None, "t2_servante": None, "t1_tiroir_tombe": None,
+                 "t1_poubelle_metal": None, "t2_valises_anciennes": None, "t2_etabli": "t2_etabli_outils", "t1_etagere_garage": None})
+    ranger(v, (2, 1, 8, 7, 12), ["t2_etagere_atelier_penchee"])
+    fouiller(v, {"refrigerateur_ouvert": "nourriture2", "cuisine_meuble_haut": ("nourriture1", 1), "bibliotheque": "t2", "table_chevet": "t2", "bureau_chambre": "t2", "niche_chien": "t2"})
     v.entree(16, 26, "south"); v.entree(17, Z0 - 1, "north", principale=False)
     v.boite(16, 0, Z0 - 2, 18, 0, Z0 - 1, "stone_bricks")
 
@@ -305,4 +313,5 @@ def remise_bateaux(v, alea, o):
     v.conteneur(3, 1, 2, "t1_etagere_garage", "south"); v.conteneur(8, 1, 2, "t2_etabli", "south"); v.conteneur(9, 1, 5, "t2_caisse_peche", "west"); v.conteneur(3, 1, 11, "t1_pots_peinture", "east")
     v.conteneur(9, 1, 11, "t3_bouee_sauvetage", "west"); v.meuble(3, 1, 7, "filet_peche", "east"); v.meuble(9, 1, 8, "casier_peche", "west"); v.meuble(9, 2, 8, "casier_peche", "west")
     v.meuble(3, 1, 9, "touret_cable", "east"); v.pose(6, 4, 7, "d:lampe_urgence")
+    echanger(v, {"t2_etabli": "t2_etabli_outils"}); fouiller(v, {"casier_peche": ("t1", 1)})
     v.entree(6, Z0 - 1, "north", principale=False); v.entree(6, Z1 + 1, "south")

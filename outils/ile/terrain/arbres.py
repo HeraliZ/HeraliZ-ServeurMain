@@ -16,7 +16,9 @@ class Arbre:
         self.r = np.random.default_rng(graine)
         self.c = {}
         self.bois, self.fe, self.fe2 = B.ID(bois), B.ID(FE % feuille), B.ID(FE % feuille2) if feuille2 else None
-        self.bar = B.ID(barriere) if barriere else self.bois
+        # rameaux : le jeu dessine une barrière en rameau si elle touche une feuille ou un tronc ; sans feuilles (arbre mort), il faut un portillon
+        self.port = {"x": B.ID(barriere + "[facing=north]"), "z": B.ID(barriere + "[facing=east]")} if barriere and barriere.endswith("_gate") else None
+        self.bar = -1 if self.port else B.ID(barriere) if barriere else self.bois
 
     def mettre(self, x, y, z, i, rang):
         k = (int(round(x)), int(round(y)), int(round(z)))
@@ -26,6 +28,7 @@ class Arbre:
     def ligne(self, p, q, i, rang, epais=0.0):
         """Segment de blocs reliés par les faces (jamais en diagonale : une branche reste d'un seul tenant)."""
         p, q = np.array(p, float), np.array(q, float); n = max(1, int(np.abs(q - p).sum() * 2))
+        if i == -1: i = self.port["x" if abs(q[0] - p[0]) >= abs(q[2] - p[2]) else "z"]
         av = None
         for t in np.linspace(0, 1, n + 1):
             v = np.rint(p + (q - p) * t).astype(int)
@@ -63,6 +66,12 @@ class Arbre:
 
     def fini(self, nettoyer=True):
         c = self.c
+        if self.bar > 0 and self.bar != self.bois:                     # une barrière qui ne touche ni feuille ni bois : une touffe dessus
+            S6 = ((0, 1, 0), (1, 0, 0), (-1, 0, 0), (0, 0, 1), (0, 0, -1), (0, -1, 0))
+            for k in [k for k, (i, r) in c.items() if i == self.bar]:
+                v = [c.get((k[0] + a, k[1] + b, k[2] + d)) for a, b, d in S6]
+                if any(q is not None and q[0] != self.bar for q in v): continue
+                self.mettre(k[0], k[1] + 1, k[2], self.fe, F)
         if nettoyer:
             # feuilles que personne ne voit : entourées des six côtés
             plein = set(c); mort = []
@@ -104,7 +113,7 @@ def chene(g, H, R):
         t = k / (n - 1); y0 = h * (0.42 + 0.56 * t); an = a0 + k * 2.399 + r.normal(0, 0.25)
         l = R * (1.0 - 0.45 * t) * r.uniform(0.82, 1.12); el = 0.30 + 0.75 * t + r.normal(0, 0.10)
         x, z = c(y0); m = (x + math.cos(an) * l * 0.55, y0 + l * 0.55 * el, z + math.sin(an) * l * 0.55); q = (x + math.cos(an + 0.18) * l, y0 + l * el * 1.05 + 0.6, z + math.sin(an + 0.18) * l)
-        A.ligne((x, y0, z), m, A.bois, BR); A.ligne(m, q, A.bois if l > 4.5 else A.bar, BR); tetes.append((q, l))
+        A.ligne((x, y0, z), m, A.bois if larg == 2 and l > 3.4 else A.bar, BR); A.ligne(m, q, A.bar, BR); tetes.append((q, l))
         for sg in (1, -1):                                       # rameaux
             if r.random() < 0.75:
                 w = an + sg * r.uniform(0.6, 1.0); u = l * r.uniform(0.35, 0.5); e = (m[0] + math.cos(w) * u, m[1] + u * 0.55, m[2] + math.sin(w) * u)
@@ -116,14 +125,14 @@ def chene(g, H, R):
 
 
 def hetre(g, H, R):
-    A = Arbre(g, "acacia_wood", "azalea", "acacia_fence", "oak")
+    A = Arbre(g, "acacia_wood", "azalea", "dark_oak_fence", "oak")
     r = A.r; larg = 2 if H >= 15 else 1
     h = int(H * 0.80); c = tronc(A, h, larg, r.uniform(0, 1.0), 0.70); A.pied(larg, 1.0)
     n = int(r.integers(8, 11)); a0 = r.uniform(0, 6.28); T = []
     for k in range(n):
         t = k / (n - 1); y0 = h * (0.40 + 0.58 * t); an = a0 + k * 2.399; l = R * math.sin(math.pi * (0.28 + 0.62 * t)) * r.uniform(0.85, 1.1)
         x, z = c(y0); q = (x + math.cos(an) * l, y0 + l * (0.62 + 0.4 * t), z + math.sin(an) * l)
-        A.ligne((x, y0, z), q, A.bois if l > 4 else A.bar, BR); T.append((q, l)); T.append((((x + q[0]) / 2, (y0 + q[1]) / 2 + 1.2, (z + q[2]) / 2), l * 0.75))
+        A.ligne((x, y0, z), (x + (q[0] - x) * 0.45, y0 + (q[1] - y0) * 0.45, z + (q[2] - z) * 0.45), A.bois if larg == 2 and l > 3.8 else A.bar, BR); A.ligne((x, y0, z), q, A.bar, BR); T.append((q, l)); T.append((((x + q[0]) / 2, (y0 + q[1]) / 2 + 1.2, (z + q[2]) / 2), l * 0.75))
     x, z = c(h - 1); T.append(((x, H - 2.2, z), R * 0.7))
     for (x, y, z), l in T:
         rr = np.clip(0.40 * l + r.uniform(0.6, 1.1), 1.5, 3.0); A.touffe(x, y + 0.4, z, rr, rr * r.uniform(0.70, 0.95), i=A.fe if r.random() < 0.8 else A.fe2)
@@ -132,7 +141,9 @@ def hetre(g, H, R):
 
 def bouleau(g, H, R):
     A = Arbre(g, "birch_log[axis=y]", "birch", "birch_fence")
-    r = A.r; h = int(H * 0.88); c = tronc(A, h, 1, r.uniform(0.3, 1.8))
+    r = A.r; h = int(H * 0.88); c = tronc(A, h - 2, 1, r.uniform(0.3, 1.8))
+    for y in range(int(H * 0.46), H + 1):                             # houppier plein autour de l'axe
+        t = (y - H * 0.46) / (H * 0.54); x, z = c(min(y, h - 3)); A.touffe(x, y, z, 0.9 + (0.40 * R + 0.5) * math.sin(math.pi * min(1.0, 0.18 + 0.82 * t)) ** 0.8, 0.7, 0.96, 1.0)
     n = int(H * 0.75); a0 = r.uniform(0, 6.28)
     for k in range(n):
         t = k / (n - 1); y0 = h * (0.36 + 0.62 * t); an = a0 + k * 2.399 + r.normal(0, 0.2); l = R * math.sin(math.pi * min(0.94, 0.30 + 0.68 * t)) * r.uniform(0.75, 1.15)
@@ -146,68 +157,63 @@ def bouleau(g, H, R):
 
 def pin(g, H, R):
     A = Arbre(g, "spruce_wood", "spruce", "spruce_fence")
-    r = A.r; larg = 2 if H >= 19 else 1; h = int(H * 0.90); c = tronc(A, h, larg, r.uniform(0.4, 2.4), 0.45); A.pied(larg, 0.8)
+    r = A.r; larg = 2 if H >= 19 else 1; h = int(H * 0.90); c = tronc(A, h - 3, larg, r.uniform(0.4, 2.4), 0.45); A.pied(larg, 0.8)
     for k in range(int(r.integers(2, 5))):                       # chicots morts sur le tronc nu
         y0 = h * r.uniform(0.25, 0.55); an = r.uniform(0, 6.28); x, z = c(y0); A.ligne((x, y0, z), (x + math.cos(an) * 1.6, y0 + 0.3, z + math.sin(an) * 1.6), A.bar, BR)
     n = int(r.integers(6, 9)); a0 = r.uniform(0, 6.28)
     for k in range(n):
         t = k / (n - 1); y0 = h * (0.60 + 0.38 * t); an = a0 + k * 2.399 + r.normal(0, 0.3); l = R * (1.05 - 0.6 * t) * r.uniform(0.75, 1.2)
         x, z = c(y0); q = (x + math.cos(an) * l, y0 + l * (0.18 + 0.45 * t) + 0.5, z + math.sin(an) * l)
-        A.ligne((x, y0, z), q, A.bois if l > 3.6 else A.bar, BR); rr = np.clip(0.36 * l + r.uniform(1.0, 1.5), 1.6, 3.0)
+        A.ligne((x, y0, z), (x + (q[0] - x) * 0.4, y0 + (q[1] - y0) * 0.4, z + (q[2] - z) * 0.4), A.bois if larg == 2 and l > 3.6 else A.bar, BR); A.ligne((x, y0, z), q, A.bar, BR); rr = np.clip(0.36 * l + r.uniform(1.0, 1.5), 1.6, 3.0)
         A.touffe(q[0], q[1] + 0.5, q[2], rr, rr * 0.48, 0.9, 0.5)
         if l > 3: A.touffe(x + (q[0] - x) * 0.55, q[1] + 0.9, z + (q[2] - z) * 0.55, rr * 0.7, rr * 0.4, 0.85, 0.5)
-    x, z = c(h - 1); A.touffe(x, h + 0.4, z, R * 0.52, 1.3, 0.92, 0.5)
+    for y, k in ((0.70, 0.50), (0.80, 0.62), (0.90, 0.60), (1.0, 0.44)):            # parasol plein : le tronc ne se voit plus dans la cime
+        x, z = c(min(int(h * y), h - 4)); A.touffe(x, h * y + 0.6, z, R * k + 0.4, 1.7, 0.95, 0.7)
     return A.fini()
 
 
 def sapin(g, H, R, neige=False):
+    """Cône plein à étages retombants ; aucun rondin sur les trois derniers blocs."""
     A = Arbre(g, "spruce_log[axis=y]", "spruce", "spruce_fence")
-    r = A.r; larg = 2 if H >= 20 else 1
-    for y in range(H - 1): 
-        if larg == 2 and y < H * 0.45:
-            for a in (0, 1):
-                for b in (0, 1): A.mettre(a, y, b, A.bois, TR)
-        else: A.mettre(0, y, 0, A.bois, TR)
-    A.pied(larg, 0.7)
-    o = (larg - 1) / 2; y = H - 1.0; k = 0; a0 = r.uniform(0, 6.28); bas = max(1.6, H * r.uniform(0.10, 0.22))
-    A.mettre(0, H - 1, 0, A.fe, F); A.mettre(0, H, 0, A.fe, F)
-    while y > bas:
-        t = (H - y) / (H - bas); l = 0.7 + (R - 0.5) * t ** 0.85 * r.uniform(0.86, 1.10) * (1.0 if k % 2 == 0 else 0.76)
-        nb = 4 if l < 2 else 6 if l < 3.6 else 8; q = o if y < H * 0.45 else 0
-        for i in range(nb):
-            an = a0 + k * 0.9 + i * 6.283 / nb + r.normal(0, 0.12); ll = l * r.uniform(0.85, 1.12)
-            for s in np.arange(0.6, ll + 0.01, 0.5):
-                yy = y - 0.30 * s - 0.03 * s * s; w = 0.35 + 0.62 * (1 - s / (ll + 0.4)) * min(1.0, ll / 2.6)
-                for u in np.arange(-w, w + 0.01, 0.6): A.mettre(q + math.cos(an) * s - math.sin(an) * u, yy, q + math.sin(an) * s + math.cos(an) * u, A.fe, F)
-        for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)): A.mettre(a, y, b, A.fe, F)
-        y -= 1.0 if t < 0.25 else r.choice([1.0, 2.0], p=[0.45, 0.55]); k += 1
+    r = A.r; larg = 2 if H >= 20 else 1; ph = r.uniform(0, 6.28, 3); bas = max(1, int(round(H * r.uniform(0.08, 0.16))))
+    for y in range(max(2, H - 3)):
+        for a in range(larg if y < H * 0.45 else 1):
+            for b in range(larg if y < H * 0.45 else 1): A.mettre(a, y, b, A.bois, TR)
+    A.pied(larg, 0.6); o = (larg - 1) / 2
+    for y in range(bas, H + 1):
+        t = (H - y) / (H - bas); et = ((H - y) % 3) / 2.0; q = o if y < H * 0.45 else 0.0
+        l = 0.35 + (R + 0.35) * t ** 0.92 * (0.80 + 0.26 * et); k = int(math.ceil(l)) + 1
+        for a in range(-k, k + 2):
+            for b in range(-k, k + 2):
+                d = math.hypot(a - q, b - q); an = math.atan2(b - q, a - q)
+                if d <= l * (1 + 0.13 * math.sin(5 * an + ph[0] + y) + 0.08 * math.sin(3 * an + ph[1] - 0.7 * y)): A.mettre(a, y, b, A.fe, F)
     a = A.fini()
     if neige:
         haut = {}
         for x, yy, z, i, rg in a: haut[x, z] = max(haut.get((x, z), -1), yy)
         s = [B.ID("snow[layers=%d]" % q) for q in (1, 2)]
-        plus = [(x, yy + 1, z, s[int(r.random() < 0.3)], F) for (x, z), yy in haut.items() if r.random() < 0.62]
+        plus = [(x, yy + 1, z, s[int(r.random() < 0.3)], F) for (x, z), yy in haut.items() if r.random() < 0.72]
         a = np.concatenate([a, np.array(plus, np.int32)])
     return a
 
 
 def mort(g, H, noir=False):
-    A = Arbre(g, "dark_oak_wood" if noir else "stripped_spruce_wood" if g % 3 == 0 else "spruce_wood", "oak", "dark_oak_fence" if noir else "spruce_fence")
+    A = Arbre(g, "dark_oak_wood" if noir else "stripped_spruce_wood" if g % 3 == 0 else "spruce_wood", "oak", "dark_oak_fence_gate" if noir else "spruce_fence_gate")
     r = A.r; larg = 2 if H >= 13 else 1; c = tronc(A, H, larg, r.uniform(0.3, 2.6), 0.42); A.pied(larg, 1.0)
     for k in range(int(r.integers(4, 8))):
         t = r.uniform(0.35, 0.92); y0 = H * t; an = r.uniform(0, 6.28); l = (1.3 - t) * r.uniform(2.6, 5.2) + 0.8; x, z = c(y0)
         m = (x + math.cos(an) * l * 0.6, y0 + l * 0.35, z + math.sin(an) * l * 0.6); q = (m[0] + math.cos(an + r.normal(0, 0.5)) * l * 0.5, m[1] + l * r.uniform(-0.05, 0.6), m[2] + math.sin(an + r.normal(0, 0.5)) * l * 0.5)
-        A.ligne((x, y0, z), m, A.bois if l > 3.2 else A.bar, BR); A.ligne(m, q, A.bar, BR)
+        A.ligne((x, y0, z), m, A.bois if l > 4.4 and larg == 2 else A.bar, BR); A.ligne(m, q, A.bar, BR)
     return A.fini(False)
 
 
 def saule(g, H, R):
-    A = Arbre(g, "mangrove_wood", "oak", "mangrove_fence", "birch")
+    A = Arbre(g, "mangrove_wood", "oak", "oak_fence", "birch")
     r = A.r; h = int(H * 0.55); c = tronc(A, h, 1 if H < 9 else 2, r.uniform(0.6, 2.0), 0.8); A.pied(1 if H < 9 else 2, 1.2)
     n = int(r.integers(6, 9)); a0 = r.uniform(0, 6.28)
     for k in range(n):
         an = a0 + k * 6.283 / n + r.normal(0, 0.2); l = R * r.uniform(0.75, 1.1); x, z = c(h - 1); m = (x + math.cos(an) * l * 0.5, h + l * 0.55, z + math.sin(an) * l * 0.5); q = (x + math.cos(an) * l, h + l * 0.45, z + math.sin(an) * l)
-        A.ligne((x, h - 1, z), m, A.bois if l > 3.5 else A.bar, BR); A.ligne(m, q, A.bar, BR); A.touffe(m[0], m[1] + 0.6, m[2], 1.9, 1.2, 0.9, 0.6); A.touffe(q[0], q[1] + 0.3, q[2], 1.6, 1.0, 0.85, 0.6)
+        A.ligne((x, h - 1, z), m, A.bois if l > 4.0 else A.bar, BR); A.ligne(m, q, A.bar, BR); A.touffe(m[0], m[1] + 0.6, m[2], 1.9, 1.2, 0.9, 0.6); A.touffe(q[0], q[1] + 0.3, q[2], 1.6, 1.0, 0.85, 0.6)
         for _ in range(4):                                       # rideaux
             w = an + r.normal(0, 0.35); s = l * r.uniform(0.8, 1.25); X, Z = x + math.cos(w) * s, z + math.sin(w) * s
             for d in range(int(r.integers(2, min(6, h + 2)))): A.mettre(X, q[1] - d, Z, A.fe, F)
@@ -236,9 +242,9 @@ def palmier(g, H):
 
 def buisson(g, essence):
     n = {"vert": ("oak", "oak_fence"), "clair": ("azalea", "oak_fence"), "fleuri": ("flowering_azalea", "oak_fence"), "sombre": ("spruce", "spruce_fence"), "bouleau": ("birch", "birch_fence")}[essence]
-    A = Arbre(g, n[1], n[0], n[1]); r = A.r; A.mettre(0, 0, 0, A.bar, TR)
-    A.touffe(0, 0.5, 0, r.uniform(1.0, 1.7), r.uniform(0.9, 1.3), 0.8, 0.6)
-    if r.random() < 0.5: A.touffe(r.integers(-1, 2) * 1.4, 0.2, r.integers(-1, 2) * 1.4, r.uniform(0.9, 1.3), 0.8, 0.75, 0.6)
+    A = Arbre(g, n[1], n[0], n[1]); r = A.r; A.mettre(0, 0, 0, A.fe, F)
+    k = (g % 8) / 7; A.touffe(0, 0.6 + 0.6 * k, 0, r.uniform(1.0, 1.3) + 1.1 * k, r.uniform(0.9, 1.2) + 1.0 * k, 0.85, 1.0)
+    if r.random() < 0.6: A.touffe(r.integers(-1, 2) * (1.4 + k), 0.4, r.integers(-1, 2) * (1.4 + k), r.uniform(1.0, 1.5), 1.0, 0.8, 1.0)
     a = A.fini(); return a[a[:, 1] >= 0]
 
 
@@ -299,7 +305,7 @@ def tout():
     f["brule"] = [mort(750 + i, h, True) for i, h in enumerate([5, 7, 9, 10, 12, 13, 15, 16])]
     f["saule"] = [saule(800 + i, h, R) for i, (h, R) in enumerate([(6, 2.6), (7, 3.0), (8, 3.4), (9, 3.8), (10, 4.2), (11, 4.5)])]
     f["palmier"] = [palmier(900 + i, h) for i, h in enumerate([5, 6, 7, 8, 8, 9, 10, 10, 11, 12, 13, 14])]
-    for e in ("vert", "clair", "fleuri", "sombre", "bouleau"): f["buisson_" + e] = [buisson(1000 + 20 * k + sum(map(ord, e)), e) for k in range(8)]
+    for e in ("vert", "clair", "fleuri", "sombre", "bouleau"): f["buisson_" + e] = [buisson(8 * (100 + 7 * k + sum(map(ord, e))) + k, e) for k in range(8)]
     for m in ("gris", "moussu", "sable", "neige"): f["rocher_" + m] = [rocher(1200 + 7 * k + len(m), R, H, m) for k, (R, H) in enumerate([(1.3, 1.2), (1.7, 1.5), (2.1, 1.8), (2.5, 2.4), (3.0, 2.2), (3.4, 3.4), (4.2, 3.6), (5.0, 5.2)])]
     for b in ("oak", "birch", "spruce"): f["souche_" + b] = [souche(1300 + k, b) for k in range(4)]; f["couche_" + b] = [tronc_couche(1350 + k, b, l) for k, l in enumerate((4, 5, 7, 9))]
     return f

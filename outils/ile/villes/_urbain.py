@@ -607,7 +607,7 @@ class Dessin:
         s.sol = np.zeros((v.H, v.W), np.uint8)
         s.cloture = np.zeros((v.H, v.W), np.uint8)
         s.libre = np.ones((v.H, v.W), bool)                         # rien de posé dans la case
-        s.obj, s.plats = [], []
+        s.obj, s.plats, s.canaux = [], [], []
 
     def objet(s, *e):
         s.obj.append([a if isinstance(a, (str, dict, list)) or a is None else (int(a) if float(a).is_integer() else float(a)) for a in e])
@@ -846,7 +846,7 @@ def sauver(s):
     for b in s.b:
         o = dict(b["opts"])
         poses.append([b["nom"], int(b["graine"]), int(b["x"]), int(b["z"]), int(b["q"]), o])
-    d = {"voies": voies, "poses": poses, "x0": s.x0, "z0": s.z0, "objets": s.des.obj, "plats": s.des.plats, "fini": time_()}
+    d = {"voies": voies, "poses": poses, "x0": s.x0, "z0": s.z0, "objets": s.des.obj, "plats": s.des.plats, "canaux": s.des.canaux, "fini": time_()}
     (ICI / ("_%s.json" % s.id)).write_text(json.dumps(d, ensure_ascii=False))
     q = getattr(s.des, "quai", np.zeros((1, 1), np.uint8))
     np.savez_compressed(ICI / ("_%s.npz" % s.id), sol=s.des.sol, cloture=s.des.cloture, lot=s.lot, quai=q, quai_y=getattr(s.des, "quai_y", np.zeros((1, 1), np.int16)))
@@ -981,6 +981,30 @@ def amenager(ident, T, poses=()):
             P.planer(*[int(q) for q in e[:4]])
         else:
             P.aplanir(*[int(q) for q in e[:4]], *(e[4:5] or [None]))
+    # biefs et bassins reliés à la rivière : lit, berges de pierre
+    for k in d.get("canaux", ()):
+        Q = np.asarray(k["pts"], float)
+        L = [Q[0]]
+        for a, b in zip(Q, Q[1:]):
+            m = max(1, int(np.hypot(*(b - a)) * 2))
+            L += [a + (b - a) * (i + 1) / m for i in range(m)]
+        zz, xx = np.mgrid[0:H, 0:W]
+        dd, _ = cKDTree(np.asarray(L)).query(np.stack([xx.ravel() + x0 + .5, zz.ravel() + z0 + .5], 1), distance_upper_bound=k["demi"] + 3)
+        dd = dd.reshape(H, W)
+        lit = (dd <= k["demi"]) & ~voie & ~bati
+        deja = T["eau"][c] > h
+        t = lit & ~deja
+        h[t], n[t], mat[t] = k["y"] - k.get("prof", 2), 0, 12
+        T["eau"][c][t] = k["y"]
+        t = (dd > k["demi"]) & (dd <= k["demi"] + 1.3) & ~deja & ~lit & ~voie
+        y = np.maximum(h, k["y"] + k.get("bord", 0))
+        n[t & (y > h)] = 0
+        h[t] = y[t]
+        n[t] = 0
+        jj, ii = np.nonzero(t & ~bati)
+        for q in range(3):
+            P.pts.append(np.stack([ii + x0, h[jj, ii] - q, jj + z0, np.full(len(ii), B.ID("stone_bricks" if q else "d:pierre_seche"))], 1))
+        occ[(dd <= k["demi"] + 1.3) & (occ == 0)] = 7
     # quais : plateau à la hauteur du trottoir, mur jusqu'au lit de la rivière
     if z["quai"].shape == (H, W):
         qu, qy = z["quai"], z["quai_y"]
@@ -1084,7 +1108,17 @@ def amenager(ident, T, poses=()):
                 P.meuble(x, P.base(x, z_), z_, e[3], e[4])
             elif t == "b":                                              # pile de blocs : "a|b|c", face facultative (%s)
                 y = P.base(x, z_)
-                P.ligne(x, z_, y, *[q.replace("%s", str(e[4])) for q in e[3].split("|")])
+                P.ligne(x, z_, y, *[q.replace("%s", str(e[4]) if len(e) > 4 else "north") for q in e[3].split("|")])
+            elif t == "passerelle":                                     # x, z = coin mini ; e[3], e[4] : largeur et profondeur ; e[5] : sens ; planches et garde-corps
+                l, p, sens = int(e[3]), int(e[4]), e[5]
+                y = max(int(T["h"][z_ + O, x + O]), int(T["h"][z_ + p - 1 + O, x + l - 1 + O]))
+                for a in range(l):
+                    for b in range(p):
+                        P.pts.append((x + a, y, z_ + b, B.ID("spruce_planks")))
+                        if (sens == "z" and a in (0, l - 1)) or (sens == "x" and b in (0, p - 1)):
+                            P.pts.append((x + a, y + 1, z_ + b, B.ID("spruce_fence")))
+                        else:
+                            P.pts.append((x + a, y + 1, z_ + b, 1))
             elif t == "sol":                                            # bloc du sol lui-même
                 P.pts.append((x, int(T["h"][z_ + O, x + O]), z_, B.ID(e[3])))
             elif t == "voiture":

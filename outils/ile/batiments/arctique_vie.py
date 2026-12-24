@@ -118,11 +118,11 @@ def arctique_vie(v, alea, o):
         v.vide(17, y + 2, z, 17, y + 2, z)
         v.pose(17, y + 1, z, "d:tole_larmee")
     meubler(v, 4, y + 1, 9, """
-        1 1 s refrigerateur ; 2 1 s refrigerateur_ouvert ; 3 1 s cuisine_meuble_bas ; 6 1 s cuisine_evier ; 7-8 1 s cuisine_plaques ; 7-8 1 s cuisine_hotte 1 ; 9 1 s cuisine_meuble_bas
+        1 1 s nourriture4_refrigerateur ; 2 1 s refrigerateur_ouvert ; 3 1 s cuisine_meuble_bas ; 6 1 s cuisine_evier ; 7-8 1 s cuisine_plaques ; 7-8 1 s cuisine_hotte 1 ; 9 1 s cuisine_meuble_bas
         3 1 s cuisine_meuble_haut 1 ; 9 1 s cuisine_meuble_haut 1 ; 12 1 s cuisine_meuble_bas ; 12 1 s cuisine_meuble_haut 1
         5-8 4 . =d:table_metal ; 12 6 o t4_norvegiens_cuisine ; 11 7 n nourriture4_loot_nourriture_3 ; 1 7 e d:poubelle_bureau ; 6 7 n d:chariot_repas ; 1 2 e d:jonchee
         1 12 e t4_rations ; 4 9 o t4_caisse_conserves ; 1 9 e d:rayonnage_boutique ; 4 12 o d:rayonnage_renverse
-        6 12 n t2_etagere_conserves ; 7 12 n d:rayonnage_boutique ; 8-9 12 n rayon_magasin_vide ; 11 9 s t4_caisse_conserves ; 12 12 o nourriture3_loot_nourriture_2 ; 6 9 e t4_sac_eau""")
+        7 12 n nourriture4_etagere_conserves ; 9 12 n nourriture3_etagere_conserves_penchee ; 11 9 s t4_caisse_conserves ; 12 12 o nourriture3_loot_nourriture_2 ; 6 9 e t4_sac_eau""")
     # ------------------------------------------------------------------ réfectoire (six tables) et salon
     for i in (16, 20, 24):
         for j in (3, 7):
@@ -145,18 +145,18 @@ def arctique_vie(v, alea, o):
         v.pose(x, yy, z, "d:lampe_suspendue[taille=moyen]")
     # ------------------------------------------------------------------ entrée : vestiaire, sas, buanderie, sanitaires
     meubler(v, 4, y + 1, 9, """
-        29 8 e d:armoire_combinaisons ; 29 9 e casier_militaire ; 29 10 e casier_militaire ; 29 11 e t5_casier_gris_9 ; 29 12 e casier_militaire ; 32 12 n t4_caisse_rangers
+        29 8 e d:armoire_combinaisons ; 29 9 e casier_militaire ; 29 10 e t5_casier_militaire_ouvert ; 29 11 e casier_militaire ; 29 12 e t4_casier_militaire ; 32 12 n t4_caisse_rangers
         31 12 n t4_paquetage ; 33 8 o d:skis_croises ; 35 12 e d:skis_croises ; 38 12 o t4_sac_a_dos ; 38 8 o extincteur_mural
         40 8 s machine_a_laver ; 41 8 . =d:tole_larmee ; 43 9 o machine_a_laver ; 43 10 o machine_a_laver ; 43 12 n t1_panier_linge ; 40 12 e d:cartons ; 40 10 e t4_cantine
         37 1 s toilettes ; 39 1 s toilettes ; 39 3 o lavabo_colonne ; 39 3 o miroir_mural 1 ; 41 1 s douche ; 43 1 s douche ; 43 3 o lavabo_colonne ; 43 3 o miroir_mural 1
-        40 5 s radiateur_mural""".replace("40 12 e d:cartons ;", "40 12 e t2_bac_rangement ;").replace("41 8 . =d:tole_larmee ;", ""))
+        40 5 s radiateur_mural""".replace("40 12 e d:cartons ;", "40 11 e t3_etagere_vetements ;").replace("41 8 . =d:tole_larmee ;", ""))
     for i, j in ((31, 6), (38, 6), (42, 10), (36, 10), (31, 10)):
         v.meuble(4 + i, y + 3, 9 + j, "neon_plafonnier", "south")
     # ------------------------------------------------------------------ étage : chambres
     meubler(v, 4, y2 + 1, 9, """
-        19 2 s d:lit_superpose ; 22 1 s casier_militaire ; 20 1 s bureau_metal ; 20 2 n chaise_bois ; 19 4 e t4_cantine ; 22 4 o t4_sac_a_dos
+        19 2 s d:lit_superpose ; 22 1 s t4_casier_militaire ; 20 1 s bureau_metal ; 20 2 n chaise_bois ; 19 4 e t4_cantine ; 22 4 o t4_sac_a_dos
         22 10 s d:lit_superpose ; 20 12 n bureau_chambre ; 20 11 s chaise_bois ; 22 12 o t4_cantine_officier ; 19 9 s casier_militaire
-        24 10 s d:lit_superpose ; 27 12 o t4_paquetage ; 25 12 n bureau_chambre ; 25 11 s chaise_bois_renversee ; 27 10 o t5_casier_gris_18
+        24 10 s d:lit_superpose ; 27 12 o t4_paquetage ; 25 12 n bureau_chambre ; 25 11 s chaise_bois_renversee ; 27 10 o t5_casier_militaire_ouvert
         31 9 s t4_paquetage_tente ; 32 10 s d:lit_superpose ; 30 12 n bureau_chambre ; 30 11 s chaise_bois ; 32 9 . papiers_au_sol
         34 10 s lit_simple ; 37 9 s casier_militaire ; 35 12 n bureau_chambre ; 35 11 s chaise_bois ; 37 12 o t5_cantine_onu ; 37 10 o radio_militaire
         24 1 s douche ; 25 1 s douche ; 28 1 s toilettes ; 28 3 o lavabo_colonne ; 28 4 o lavabo_colonne ; 28 3-4 o miroir_mural 1 ; 24 4 e t4_sac_infirmier

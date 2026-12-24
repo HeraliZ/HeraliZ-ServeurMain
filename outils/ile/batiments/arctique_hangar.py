@@ -157,13 +157,13 @@ def arctique_hangar(v, alea, o):
     for n in range(3):
         garde(v, a + 6, 2 + n, z + 13 - n, "e")
     meubler(v, a, 1, z, """
-        1 1 s t1_etagere_garage ; 1 5 e bureau_travail ; 2 5 o chaise_bureau ; 1 8 e t5_casier_gris_9 ; 3 8 n t4_poste_radio ; 2 1 s classeur_ouvert ; 1 3 e tableau_liege 1 ; 2 3 s papiers_au_sol
+        1 5 e t5_bureau_militaire ; 2 5 o chaise_bureau ; 1 8 e t5_casier_militaire_ouvert ; 3 8 n t4_poste_radio ; 3 1 s t5_classeur_ouvert ; 1 3 e tableau_liege 1 ; 2 3 s papiers_au_sol
         1 1 s d:lit_superpose 4 ; 3 1 s d:lit_superpose 4 ; 1 8 e t4_cantine_officier 4 ; 3 8 n t4_sac_a_dos 4 ; 1 6 e bureau_metal 4 ; 2 5 o chaise_bois_renversee 4""".replace("1 1 s d:lit_superpose 4 ; 3 1 s d:lit_superpose 4", "1 2 s d:lit_superpose 4 ; 3 5 s t4_paquetage 4"))
     v.meuble(a + 2, 3, z + 4, "neon_plafonnier", "south"); v.pose(a + 2, 7, z + 4, "c:ampoule_fil")
     # ------------------------------------------------------------------ magasin de survie et parachutes au fond à l'est, atelier le long du mur
     meubler(v, c, 1, Z0, """
-        8 1 s etagere_archives ; 10 1 s etagere_archives_vide ; 12 1 s t5_palette_largage ; 14 2 o t5_sac_parachute ; 14 4 o t5_caisse_tentes_onu ; 14 6 o t4_paquetage_tente ; 6 1 s t4_caisse_fusils ; 3 1 s t4_portant_brelages ; 14 8 o t6_caisse_scellee
-        0 1 s t5_aide_humanitaire ; -4 1 s d:caisse_materiel_polaire ; -5 1 s d:caisse_materiel_polaire ; 15 14 o t2_etabli ; 15 17 o t2_servante ; 15 19 o t4_table_armurier ; 15 22 o t5_caisse_pieces_blinde ; 15 26 o t4_futs ; 15 29 o t4_jerricans ; 15 32 o t5_groupe_electrogene
+        8 1 s t5_etagere_polaire ; 10 1 s t5_etagere_militaire_penchee ; 12 1 s t5_palette_largage ; 14 2 o t5_sac_parachute ; 14 4 o t5_caisse_tentes_onu ; 14 6 o t4_paquetage_tente ; 6 1 s t4_caisse_fusils ; 3 1 s t4_portant_brelages ; 14 8 o t6_caisse_scellee
+        0 1 s t5_etagere_polaire ; -2 3 n t4_caisses_militaires_renversees ; -4 1 s d:caisse_materiel_polaire ; -5 1 s d:caisse_materiel_polaire ; 15 14 o t4_etabli_outils ; 15 17 o t2_servante ; 15 19 o t4_table_armurier ; 15 22 o t5_caisse_pieces_blinde ; 15 26 o t4_futs ; 15 29 o t4_jerricans ; 15 32 o t5_groupe_electrogene
         8 26 e moteur_diesel ; 8 30 s touret_cable ; 13 36 o t3_extincteur_chariot ; -15 30 e d:fut_gele ; -15 31 e d:fut_gele ; -15 33 e d:fut_gele ; -14 36 e t5_projecteur_campagne ; 7 35 o t5_projecteur_campagne ; -13 32 s d:traineau ; -10 28 e d:motoneige ; -15 34 e t3_jerricans_essence
         12 12 s helice_avion ; 9 10 s d:chariot_elevateur ; -8 14 n t5_coffre_vehicule""".replace("9 10 s d:chariot_elevateur", "9 10 s chariot_elevateur"))
     # ------------------------------------------------------------------ voûte crevée au fond à l'ouest : tôles tordues, cône de neige

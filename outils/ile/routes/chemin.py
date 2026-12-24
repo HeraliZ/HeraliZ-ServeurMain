@@ -61,7 +61,7 @@ class Grille:
         from scipy import ndimage as nd
         s.pas=pas; n=4096//pas; r=sol.pas; k=int(round(pas/r)); s.n=n; f=lambda a,op: op(a.reshape(n,k,n,k),axis=(1,3)) if k>1 else a
         s.h=f(sol.flou(3.0),np.mean).astype(np.float64); s.mer=f(sol.mer.astype(float),np.mean)>.35; s.riv=f(sol.riv.astype(float),np.max)>0
-        g=nd.gaussian_filter(s.h,.8); s.gz,s.gx=np.gradient(g,pas); s.cout=np.ones((n,n)); s.cout[s.riv]=2.2; s.cout[s.mer]=22.0
+        g=nd.gaussian_filter(s.h,.8); s.gz,s.gx=np.gradient(g,pas); s.cout=np.ones((n,n)); w=nd.distance_transform_edt(np.pad(s.riv|s.mer,1,mode='edge'))[1:-1,1:-1]*pas; s.cout[s.riv]=2.2+.45*np.maximum(0,w[s.riv]-10); s.cout[s.mer]=22.0
         c=nd.binary_dilation(s.mer,iterations=2)&~s.mer; s.cout[c]=np.maximum(s.cout[c],1.8)
         d=nd.distance_transform_edt(~s.mer); s.large=nd.distance_transform_edt(s.mer)
     def case(s,x,z): return int((z+2048)//s.pas),int((x+2048)//s.pas)

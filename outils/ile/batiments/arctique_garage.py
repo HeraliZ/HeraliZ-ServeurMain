@@ -92,12 +92,12 @@ def arctique_garage(v, alea, o):
     meubler(v, 0, -2, 0, "7 17 s t2_caisse_outils ; 8 18 o t5_robot_demineur ; 8 17 s d:lampe_mineur")
     # ------------------------------------------------------------------ meubles des locaux
     meubler(v, 2, 1, 4, """
-        1 1 s t1_eta_4 ; 3 1 s t1_etagere_garage ; 5 1 s etagere_archives_vide ; 7 1 s t1_pneus ; 9 1 s t5_caisse_pieces_blinde ; 11 3 o t4_bobine_cable ; 1 5 e t6_caisse_scellee ; 1 3 e d:pneu ; 11 5 o t4_caisse_explosifs ; 4 5 n cartons_eventres
-        13 1 s t2_etabli ; 15 1 s t2_servante ; 17 1 s t4_table_armurier ; 19 1 s armoire_electrique ; 21 1 s t2_etabli ; 24 1 s t4_caisse_genie ; 13 4 e d:poubelle_bureau ; 24 4 o d:extincteur_mural
-        26 1 s casier_militaire ; 27 1 s casier_militaire ; 28 1 s t5_casier_gris_18 ; 29 1 s casier_militaire ; 26 4 e d:armoire_combinaisons ; 26 5 e t4_paquetage ; 33 1 s bureau_travail ; 33 2 n chaise_bureau ; 37 1 o classeur_ouvert ; 37 4 o t4_poste_radio ; 37 5 o t4_cantine ; 31 1 s tableau_liege 1 ; 35 5 n fontaine_eau ; 34 3 s papiers_au_sol""".replace("1 3 e d:pneu ;", "1 3 . =d:pneu[axis=y] ;"))
+        1 1 s t3_etagere_garage ; 3 1 s etagere_atelier ; 5 1 s t4_etagere_atelier_penchee ; 7 1 s t1_pneus ; 9 1 s t5_caisse_pieces_blinde ; 11 3 o t4_bobine_cable ; 1 5 e t6_caisse_scellee ; 1 3 e d:pneu ; 11 5 o t4_caisse_explosifs ; 4 5 n cartons_eventres
+        13 1 s t4_etabli_outils ; 15 1 s t2_servante ; 17 1 s t4_table_armurier ; 19 1 s armoire_electrique ; 21 1 s etabli_outils ; 24 1 s t4_caisse_genie ; 13 4 e d:poubelle_bureau ; 24 4 o d:extincteur_mural
+        26 1 s casier_militaire ; 27 1 s t4_casier_militaire_ouvert ; 28 1 s t5_casier_gris_18 ; 29 1 s casier_militaire ; 26 4 e d:armoire_combinaisons ; 26 5 e t4_paquetage ; 33 1 s t4_bureau_militaire ; 33 2 n chaise_bureau ; 37 1 o t4_classeur_ouvert ; 37 4 o t4_poste_radio ; 37 5 o t4_cantine ; 31 1 s tableau_liege 1 ; 35 5 n fontaine_eau ; 34 3 s papiers_au_sol""".replace("1 3 e d:pneu ;", "1 3 . =d:pneu[axis=y] ;"))
     meubler(v, 2, 6, 4, """
         2 1 s t5_palette_largage ; 5 1 s d:caisse_materiel_polaire ; 6 1 s d:caisse_materiel_polaire ; 8 2 s t4_paquetage_tente ; 12 1 s touret_cable ; 14 1 s t5_caisse_fusees ; 17 1 s d:traineau ; 20 1 s t4_caisse_filet
-        29 1 s t4_caisse_munitions_bois ; 31 1 s t5_caisse_tentes_onu ; 33 1 s cartons_archives ; 36 2 o t6_valise_drone ; 11 4 s d:skis_croises""")
+        28 1 s t5_etagere_polaire ; 30 1 s t5_etagere_militaire_penchee ; 33 1 s cartons_archives ; 36 2 o t6_valise_drone ; 11 4 s d:skis_croises""")
     for x, z in ((8, 14), (21, 14), (34, 14), (14, 22), (29, 22)):
         v.pose(x, 8, z, "chain[axis=y]") if v.lire(x, 8, z) == 1 else None
         v.pose(x, 7, z, "d:lampe_suspendue[taille=grand]")

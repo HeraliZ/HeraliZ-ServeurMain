@@ -13,6 +13,7 @@ LEG = {
     "6": "armoire_pharmacie", "7": "l:t3_brancard", "8": "l:t4_caisse_medicale", "9": "l:t1_classeur_metal", "0": "l:t3_sac_secours", "X": "l:t1_distributeur_snacks", "Z": "l:t1_vestiaire",
     "y": "l:t1_chariot_menage", "H": "chaise_bois", "T": "table_cuisine", "b": "bibliotheque", "z": "=d:sac_mortuaire", "r": "=d:radiateur_mural", "Y": "l:t1_lave_linge", "I": "ecran_mural@1",
     "N": "tableau_liege@1", "V": "cables_au_sol", "J": "l:t1_fauteuil", "F": "fontaine_eau", "C": "canape_use", "$": "l:t2_frigo", "Q": "l:soins2_loot_medical_3", "&": "chaise_bureau_renversee",
+    "[": "l:soins3_etagere_medicale", "]": "l:soins2_etagere_medicale_penchee", "{": "l:soins3_etagere_medicale_tombee", "}": "l:soins2_cartons_medicaux_eventres", "!": "l:soins3_chariot_soins_renverse",
 }
 
 
@@ -31,7 +32,7 @@ CONSULT = mod("jj..KK/.c...N/...&../LL..../m...al", "+++d++")
 CONSULT2 = mod("KK4.jj/....c./..k.../...vv./a...LL", "+d++++")
 RADIO = mod("II..aa/....../..LL../...k../jj.V.K", "+++d++", "######")
 LABO = mod("uu.UU./....../.uu.M./...k../a5..aK", "+++d++")
-PHARMA = mod("aa1aaa/....../a.aa.a/a.2a.3/....8.", "++d+++", "#hhhh#")
+PHARMA = mod("[[1aaa/....../a.]].a/a...!3/....!.", "++d+++", "#hhhh#")
 ATTENTE = mod("qqqqqq/....../..TT../...k../qq...X", "______")
 BLOC = mod("aa.uu6/....../..77f./..m.../ll...5", "++dd++", "#hhhh#")
 BLOC2 = mod("uu.2aa/....../m.77../..f.k./ll....", "++dd++", "#hhhh#")
@@ -45,7 +46,7 @@ ASC0 = {"l": ["++++++", "++++++", "++++++", "++..++", "++..++"], "p": "++dd++", 
 MORGUE = mod("AAAZAA/....../.LL.../....zz/l....k", "++dd++", "######")
 ARCHIV = mod("EE.EE9/....../ee..EE/ee..../EE.EEk", "++d+++", "######")
 CHAUFF = mod("....../....../....../....../......", "++d+++", "######")
-RESERVE = mod("aa8aa./....../EE.aa2/....../1.5..3", "+++d++", "######")
+RESERVE = mod("[[.]]./....../[[.{{./...{{./}....3", "+++d++", "######")
 VEST = mod("AAZAAZ/....../.qq.../....../AZ..l.", "+++d++", "#hhhh#")
 
 VOLEE = {"fn": "#oo#", "n": ["....", "....", "....", "....", "....", "...."], "c": ["....", "....", "...."]}
@@ -191,4 +192,4 @@ def hopital(v, alea, o):
     b.fondations(R0, 3)
     v.entree(ox + 29, oz + 22, "south", 1)
     v.entree(ox + 16, oz + 34, "south", 1, principale=False)
-    b.finir()
+    b.finir(total=48, niveau=3)

@@ -26,30 +26,34 @@ def jardin_cabanon(v, alea, o):
 @maison("jardin_serre", "petit", (9, 7, 11), niveau=1, zones=ZJ, cave=2, note="serre de jardin, plants montés en graine")
 def jardin_serre(v, alea, o):
     X0, X1, Z0, Z1 = 1, 7, 1, 9
+    verre, vitre = "light_gray_stained_glass", "light_gray_stained_glass_pane"
     v.vide(X0, 1, Z0, X1, 5, Z1); v.boite(X0, 0, Z0, X1, 0, Z1, "gravel"); v.murs(X0, 0, Z0, X1, 1, Z1, "gray_terracotta")
-    v.murs(X0, 2, Z0, X1, 3, Z1, "glass_pane")
+    v.murs(X0, 2, Z0, X1, 3, Z1, vitre)
     for x in (X0, X1):
-        for z in (1, 5, 9):
-            v.boite(x, 2, z, x, 3, z, "d:tole_grise")
-    for x in range(X0, X1 + 1):                                          # toit de verre à deux pans, arêtes en métal
-        k = min(x - X0, X1 - x)
-        for z in range(Z0, Z1 + 1):
-            if k == 0:
-                v.pose(x, 4, z, sl("d:tole_grise_dalle"))
+        for z in (Z0, Z1):
+            v.boite(x, 2, z, x, 3, z, "spruce_fence")
+    for z in range(Z0, Z1 + 1):                                          # verrière à deux pans : fermes en bois aux bouts et au milieu, faîtage continu
+        ferme = z in (Z0, 5, Z1)
+        for x in range(X0, X1 + 1):
+            k = min(x - X0, X1 - x)
+            y = 4 + k // 2 if k < 3 else 5
+            if k == 3:
+                v.pose(x, 5, z, "spruce_planks")
+            elif ferme:
+                v.pose(x, y, z, sl("spruce_slab", "top" if k % 2 else "bottom"))
+            elif k == 0:
+                v.pose(x, y, z, sl("spruce_slab"))
             else:
-                v.pose(x, 4 + (k + 1) // 2 if k < 3 else 6, z, "glass" if z not in (1, 5, 9) else "d:tole_grise") if k != 3 else v.pose(x, 6, z, sl("d:tole_grise_dalle"))
+                v.pose(x, y, z, verre)
     for z in (Z0, Z1):
-        for x in range(X0 + 1, X1):
-            for y in range(4, 6):
-                if v.lire(x, y, z) == 1 and y < 4 + (min(x - X0, X1 - x) + 1) // 2 + 1:
-                    v.pose(x, y, z, "glass_pane")
+        v.boite(X0 + 2, 4, z, X1 - 2, 4, z, vitre)
     v.vide(4, 1, Z1, 4, 2, Z1); v.porte(4, 1, Z1, "birch_door", "south")
     for z in range(2, 9):
         for x in (2, 6):
             v.pose(x, 0, z, "farmland[moisture=7]")
             if alea.random() < .8:
                 v.pose(x, 1, z, ("wheat[age=%d]", "carrots[age=%d]", "potatoes[age=%d]")[z % 3] % int(alea.integers(4, 8)))
-    v.conteneur(4, 1, 2, "t2_caisse_ferme", "south"); v.pose(3, 1, 2, "potted_fern") if False else None
+    v.conteneur(4, 1, 2, "t2_caisse_ferme", "south")
     v.pose(4, 0, 10, "stone_bricks"); v.entree(4, 10, "south", 1)
     fondations(v)
     vieillir(v, vitres=2, papiers=0, toiles=1)
@@ -66,7 +70,7 @@ def jardin_bois(v, alea, o):
         for z, y, t in ((0, 4, "bottom"), (1, 4, "bottom"), (2, 3, "top"), (3, 3, "bottom"), (4, 2, "top")):
             v.pose(x, y, z, sl(toit.d, t))
     buches(v, 2, 1, 2, 5, 2, 2, "spruce_log", "z")
-    v.conteneur(6, 1, 2, "t2_caisse_outils", "south"); v.pose(3, 1, 3, "oak_log[axis=y]") if False else None
+    v.conteneur(6, 1, 2, "t2_caisse_outils", "south")
     v.boite(1, 0, 4, 7, 0, 4, "coarse_dirt"); v.entree(5, 4, "south", 1)
     fondations(v)
 
@@ -78,7 +82,7 @@ def jardin_tonnelle(v, alea, o):
     v.vide(1, 1, 1, 7, 5, 7)
     for x in (1, 7):
         for z in (1, 7):
-            v.boite(x, 1, z, x, 3, z, b + "_log[axis=y]" if False else b + "_fence")
+            v.boite(x, 1, z, x, 3, z, b + "_fence")
     for z in (1, 7):
         v.boite(0, 4, z, 8, 4, z, b + "_log[axis=x]")
     for x in (1, 3, 5, 7):
@@ -105,7 +109,7 @@ def jardin_potager(v, alea, o):
             if alea.random() < .72:
                 v.pose(x, 1, z, ("carrots[age=%d]", "potatoes[age=%d]", "wheat[age=%d]", "beetroots[age=%d]")[z % 4] % (int(alea.integers(1, 4)) if z % 4 == 3 else int(alea.integers(4, 8))))
     cloture(v, [(0, 0), (11, 0), (11, 8), (0, 8), (0, 0)], choix(alea, o, "cloture", ["spruce_fence", "birch_fence", "d:grillage"]), trous=((5, 8), (6, 8)))
-    v.pose(1, 1, 1, "composter[level=6]"); v.conteneur(10, 1, 1, "t2_tonneau", "south"); v.conteneur(9, 1, 1, "t2_seau", "south") ; v.pose(10, 1, 4, "hay_block") if False else None
+    v.pose(1, 1, 1, "composter[level=6]"); v.conteneur(10, 1, 1, "t2_tonneau", "south"); v.conteneur(9, 1, 1, "t2_seau", "south") 
     v.pose(1, 1, 4, "spruce_fence"); v.pose(1, 2, 4, "hay_block[axis=y]")
     v.boite(5, 0, 9, 6, 0, 9, "coarse_dirt"); v.entree(5, 9, "south", 1)
 
@@ -151,6 +155,6 @@ def jardin_barbecue(v, alea, o):
 
 @maison("jardin_jeux", "petit", (12, 5, 10), niveau=1, zones=ZJ, cave=2, note="jeux d'enfants rouillés : balançoire, toboggan, tourniquet, bac à sable")
 def jardin_jeux(v, alea, o):
-    v.boite(7, 0, 5, 10, 0, 8, "d:sable_tasse"); v.murs(6, 1, 4, 11, 1, 9, sl("spruce_slab")) if False else None
+    v.boite(7, 0, 5, 10, 0, 8, "d:sable_tasse")
     v.meuble(1, 1, 2, "balancoire", "south"); v.meuble(6, 1, 2, "toboggan", "south"); v.meuble(2, 1, 6, "tourniquet", "south"); v.conteneur(9, 1, 6, "t1_coffre_jouets", "south"); v.meuble(10, 1, 2, "banc_parc", "west")
     v.boite(4, 0, 8, 5, 0, 9, "gravel"); v.entree(4, 9, "south", 1)

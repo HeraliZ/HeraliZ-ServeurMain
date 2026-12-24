@@ -105,13 +105,13 @@ def arctique_generateurs(v, alea, o):
     v.boite(31, 5, 10, 31, 5, 11, TL); garde(v, 31, 6, 11, "s"); garde(v, 31, 6, 10, "s")
     # ------------------------------------------------------------------ meubles
     meubler(v, 2, 1, 4, """
-        2 4 n pupitre_commande ; 2 3 s chaise_bureau ; 1 1 s armoire_electrique ; 4 1 s bureau_travail ; 4 2 n chaise_bureau_renversee ; 9 1 o t1_classeur_metal ; 9 3 o t4_poste_radio ; 7 1 s tableau_liege 1 ; 9 4 o t5_caisse_transmissions ; 6 3 s papiers_au_sol
+        2 4 n pupitre_commande ; 2 3 s chaise_bureau ; 1 1 s armoire_electrique ; 4 1 s t4_bureau_travail ; 4 2 n chaise_bureau_renversee ; 9 1 o t4_classeur_ouvert ; 9 3 o t4_poste_radio ; 7 1 s tableau_liege 1 ; 9 4 o t5_caisse_transmissions ; 6 3 s papiers_au_sol
         11 1 s armoire_electrique ; 12 1 s armoire_electrique ; 13 1 s armoire_electrique_ouverte ; 14 1 s armoire_electrique ; 15 1 s armoire_electrique ; 17 1 s t5_bloc_batteries ; 17 3 o t5_bloc_batteries ; 11 4 e t4_bobine_cable ; 13 2 s cables_au_sol
-        19 1 s t2_etabli ; 21 1 s t2_servante ; 22 1 s t1_etagere_garage ; 26 1 s t4_table_armurier ; 28 1 s t4_caisse_genie ; 28 4 o t4_caisses_munitions ; 19 4 e touret_cable ; 27 1 s casier_militaire
+        19 1 s t4_etabli_outils ; 21 1 s t2_servante ; 22 1 s t4_etagere_atelier ; 26 1 s t4_table_armurier ; 28 1 s t4_caisse_genie ; 28 4 o t4_caisses_munitions ; 19 4 e touret_cable ; 27 1 s casier_militaire
         1 8 e d:fut_gele ; 1 11 e t4_futs ; 1 18 e t4_jerricans ; 1 20 e t3_extincteur_chariot ; 29 14 o t5_groupe_electrogene ; 29 20 n t4_caisse_explosifs ; 28 20 n d:fut_gele ; 27 20 n d:fut_gele
         12 12 e extincteur_mural ; 10 20 n t3_jerricans_essence""".replace("12 12 e extincteur_mural ;", ""))
     meubler(v, 2, 6, 4, """
-        2 1 s t5_palette_largage ; 6 1 s d:caisse_materiel_polaire ; 9 1 s t4_caisse_lampes ; 12 2 s t2_bac_rangement ; 15 1 s touret_cable ; 18 1 s t5_caisse_nrbc ; 22 1 s cartons_archives ; 25 1 s t6_caisse_scellee ; 28 2 o t4_sac_marin""")
+        2 1 s t5_palette_largage ; 6 1 s d:caisse_materiel_polaire ; 9 1 s t4_caisse_lampes ; 12 2 s t2_bac_rangement ; 15 1 s touret_cable ; 18 1 s t5_caisse_nrbc ; 21 1 s etagere_atelier_penchee ; 25 1 s t6_caisse_scellee ; 28 2 o t4_sac_marin""")
     for x, z in ((9, 11), (17, 11), (6, 22), (24, 22)):
         v.pose(x, 7, z, "d:lampe_suspendue[taille=grand]") if v.lire(x, 7, z) == 1 else None
         v.pose(x, 8, z, "chain[axis=y]") if v.lire(x, 8, z) == 1 else None

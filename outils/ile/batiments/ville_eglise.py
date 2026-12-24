@@ -235,4 +235,4 @@ def eglise(v, alea, o):
     b.fondations(N)
     b.user(1, 13, 0.06)
     v.entree(X(12), Z1 + 3, "south", 1)
-    b.finir()
+    b.finir(total=16, niveau=2)

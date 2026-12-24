@@ -16,7 +16,7 @@ BOUTIQUE = """
 #.......+...+..c..p..#
 #E..*...++d++....*...#
 #+++d++++...+++++d+++#
-#ffffF.....rrr.rrS.u.#
+#ffffF.....rrr.r..Su.#
 #....................#
 #....rr.rR.r..*..gggC#
 #.*..rr.rr.w.....c...#
@@ -101,12 +101,12 @@ def station_service(v, alea, o):
     b.fondations(N)
     v.entree(ox + 9, oz + 14, "south", 1)
     v.entree(ox + 7, oz - 3, "north", 1, principale=False)
-    b.finir()
+    b.finir(total=15, niveau=2)
 
 
 GAR = {
-    "T": "l:t2_etabli", "v": "l:t2_servante", "A": "l:t2_caisse_outils", "p": "l:t1_pneus", "E": "l:t1_etagere_garage", "J": "l:t3_jerricans_essence", "F": "l:t1_fut_brule", "f": "=d:fut_renverse[facing=south]",
-    "k": "l:t1_pots_peinture", "a": "etagere_archives", "j": "bureau_travail", "c": "chaise_bureau", "K": "classeur_metal", "g": "comptoir_accueil", "q": "=d:siege_gare", "t": "toilettes", "l": "lavabo_colonne",
+    "T": "l:t2_etabli_outils", "v": "l:t2_servante", "A": "l:t2_caisse_outils", "p": "l:t1_pneus", "E": "l:t1_etagere_garage", "J": "l:t3_jerricans_essence", "F": "l:t1_fut_brule", "f": "=d:fut_renverse[facing=south]",
+    "k": "l:t1_pots_peinture", "a": "l:t2_etagere_garage", "[": "l:t2_etagere_garage_penchee", "{": "l:t2_etagere_garage_tombee", "j": "bureau_travail", "c": "chaise_bureau", "K": "classeur_metal", "g": "comptoir_accueil", "q": "=d:siege_gare", "t": "toilettes", "l": "lavabo_colonne",
     "Z": "l:t1_vestiaire", "X": "l:t1_distributeur_snacks", "h_": "", "u": "=d:presentoir_huile", "r": "=d:rayonnage_boutique", "n": "tableau_liege@1", "y": "papiers_au_sol", "S": "l:t1_etagere_garage",
 }
 GAR = {k: e for k, e in GAR.items() if e}
@@ -114,13 +114,13 @@ GARAGE = """
 ###hhh####hhh####hhh###hh##oo###
 #TT.v.p.EE...kk.TT.v..p+t+Z.ZK.#
 #......................+d+.....#
-#p.....................+..l....#
+#p.....................+.l.....#
 #.....................p+++d+++++
 #..*.......*.......*...+..*....o
-#......................+aa.aa..o
+#......................+aa.[[..o
 #......................+.......#
-#E.....................d..y..aa#
-#......................+aa.....#
+#E.....................d..y..{{#
+#......................+aa...{{#
 #J.....................++++d++++
 #......................+K.jj...o
 #A.....p........v......+..c..*.o
@@ -179,7 +179,7 @@ def garage(v, alea, o):
     b.user(2, 5, 0.05)
     v.entree(ox + 26, oz + 18, "south", 1)
     v.entree(ox + 4, oz + 20, "south", 1, principale=False)
-    b.finir()
+    b.finir(total=18, niveau=2)
 
 
 ETAL = {"m": "l:t1_etal_marche", "n": "l:t1_cagettes_marche", "T": "table_rustique", "t": "=d:table_rustique", "a": "l:t2_caisses_pommes", "b": "l:t1_caisses_biere", "c": "table_renversee", "f": "l:t2_congelateur_coffre",
@@ -253,4 +253,4 @@ def marche(v, alea, o):
         v.pose(ox + x, 5, oz + z, "d:lampe_suspendue[taille=grand]")
     v.entree(ox + 14, oz + 17, "south", 1)
     v.entree(ox + 13, oz - 3, "north", 1, principale=False)
-    b.finir()
+    b.finir(total=14, niveau=1)

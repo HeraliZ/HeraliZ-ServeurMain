@@ -6,6 +6,9 @@ from _arctique import *  # noqa: F401,F403,E402
 from registre import batiment  # noqa: E402
 
 
+FUEL = "d:beton_polaire"                                                  # une cuve debout est pleine : rien dedans
+
+
 def citerne(v, x0, z0, y, lon, mat=TB, bande=PO, crevee=False):
     """Citerne couchée, axe est-ouest : 5 de diamètre, deux berceaux de béton, trou d'homme et échelle."""
     prof = {-2: (1, 3), -1: (0, 4), 0: (0, 4), 1: (0, 4), 2: (1, 3)}
@@ -66,6 +69,7 @@ def arctique_carburant(v, alea, o):
         colonne(v, bord_de(S), 1, 7, TB); colonne(v, bord_de(S), 5, 5, PO)
         colonne(v, S - bord_de(S), 1, 7, "air")
         colonne(v, S, 8, 8, PG); arete(v, S, 8, "d:panneau_polaire_gris_escalier", "bottom")
+        colonne(v, S - bord_de(S), 1, 7, FUEL)
         for y in range(1, 9):
             v.pose(23, y, z + 4, "d:echelle_jaune[facing=south]") if False else v.pose(23, y, z - 4 if z > 15 else z + 4, "d:echelle_jaune[facing=%s]" % ("north" if z > 15 else "south"))
         v.pose(23, 9, z, "d:groupe_ventilation")
@@ -94,12 +98,12 @@ def arctique_carburant(v, alea, o):
         v.boite(x, 2, 20, x + 1, 3, 20, "glass_pane")
     v.boite(40, 2, 12, 40, 3, 14, "glass_pane"); v.boite(34, 2, 9, 37, 3, 9, "glass_pane")
     meubler(v, 0, 1, 0, """
-        33 15 e pompe_industrielle ; 33 17 e pompe_industrielle ; 32 17 . =d:gros_tuyau_gris ; 32 16 . =d:gros_tuyau_gris ; 34 15 . =d:gros_tuyau_gris ; 34 17 . =d:gros_tuyau_gris ; 32 10 s armoire_electrique ; 33 10 s pupitre_commande ; 39 10 o t4_caisse_genie ; 39 12 o t2_servante ; 39 14 o t2_etabli
-        39 17 o t3_extincteur_chariot ; 39 19 n t4_jerricans ; 38 19 n t3_jerricans_essence ; 32 19 n t4_futs ; 34 19 n t5_kit_decontamination ; 38 10 s t5_caisse_fusees ; 37 13 s papiers_au_sol
-        4 5 s t3_jerricans_essence ; 26 29 n t4_jerricans ; 25 5 s d:fut_gele ; 26 5 s d:fut_gele ; 26 6 s d:fut_gele ; 4 29 n d:fut_gele ; 24 29 n t5_reservoir_souple ; 12 16 s d:skis_croises""".replace("; 12 16 s d:skis_croises", ""))
+        33 15 e pompe_industrielle ; 33 17 e pompe_industrielle ; 32 17 . =d:gros_tuyau_gris ; 32 16 . =d:gros_tuyau_gris ; 34 15 . =d:gros_tuyau_gris ; 34 17 . =d:gros_tuyau_gris ; 32 10 s armoire_electrique ; 33 10 s pupitre_commande ; 39 10 o t4_caisse_genie ; 39 12 o t2_servante ; 39 15 o t3_etabli_outils
+        39 17 o t3_extincteur_chariot ; 39 19 n t4_jerricans ; 38 19 n t3_jerricans_essence ; 33 19 n t4_futs ; 34 19 n t5_kit_decontamination ; 38 10 s t5_caisse_fusees ; 37 13 s papiers_au_sol
+        4 5 s t3_jerricans_essence ; 26 27 o t4_jerricans ; 25 5 s d:fut_gele ; 26 5 s d:fut_gele ; 26 6 s d:fut_gele ; 4 29 n d:fut_gele ; 26 29 n t5_reservoir_souple ; 12 16 s d:skis_croises""".replace("; 12 16 s d:skis_croises", ""))
     v.pose(36, 4, 14, "d:lampe_suspendue[taille=moyen]")
     # poste de remplissage dehors, lampadaire, fûts
-    meubler(v, 0, 1, 0, "33 24 n pompe_industrielle ; 35 24 n d:fut_gele ; 36 24 n t4_futs ; 39 24 n t5_bloc_batteries ; 31 27 e d:motoneige ; 35 28 e d:traineau")
+    meubler(v, 0, 1, 0, "33 24 n pompe_industrielle ; 35 24 n d:fut_gele ; 37 24 n t4_futs ; 39 24 n t5_bloc_batteries ; 31 27 e d:motoneige ; 35 28 e d:traineau")
     v.boite(32, 0, 23, 40, 0, 25, TL)
     for z in (4, 30):
         v.pose(29, 1, z, "u:lampadaire_pied[facing=west]") if False else None

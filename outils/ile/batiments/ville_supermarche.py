@@ -13,14 +13,15 @@ LEG = {
     "y": "cuisine_evier + cuisine_meuble_haut@1", "8": "l:t1_micro_ondes", "F": "l:t2_frigo", "H": "chaise_bois", "T": "table_cuisine", "K": "l:t1_classeur_metal", "k": "classeur_metal",
     "j": "bureau_travail", "S": "l:t3_caisse_preuves", "Q": "fauteuil_use", "z": "l:t1_caddie_renverse", "Y": "l:t3_casier_police", "J": "=d:jonchee[taille=grand]", "X": "papiers_au_sol",
     "L": "ecran_mural@1", "$": "l:t2_etagere_conserves", "&": "chariot_courses",
+    "[": "l:nourriture2_etagere_conserves", "{": "l:nourriture3_etagere_conserves_tombee",
 }
 PLAN = """
 ####hh####hh####D####hh####hh######GGGG#GGGG##
-#EE.EE.EE.EE.EE.EE.EE..e.+ff.ff..+...........#
+#[[.EE.[[.EE.[[.EE.EE..e.+ff.ff..+...........#
 #........................+.......+.ZZ....ZZ..#
 #..*.......*......*......+...*...+.ZZ..*.....#
-#EE.EE.AA..uu..EE.EE.....d.......d...........#
-#EE.EE.AA..uu..EE.EE..e..+..X....+......5....#
+#EE.EE.AA..{{..EE.EE.....d.......d...........#
+#EE.EE.AA..{{..EE.EE..e..+..X....+......5....#
 #........................+.......+...........#
 #.ZZ...1..2...ZZ....3....+ff...ff+..44.......#
 #++++++++dd++++++++dd++++++++++++++d+++++++++#
@@ -94,7 +95,8 @@ def supermarche(v, alea, o):
     # dehors : chariots abandonnés, quai
     for x, z in ((3, 34), (4, 34), (28, 35)):
         v.pose(ox + x, 1, oz + z, "cauldron")
-    v.conteneur(ox + 27, 1, oz + 33, "t1_caddie_renverse", "south")
+    if v.libre(ox + 27, 1, oz + 34):
+        v.conteneur(ox + 27, 1, oz + 34, "t1_caddie_renverse", "south")
     v.boite(ox + 34, 5, oz - 2, ox + 44, 5, oz - 2, "smooth_stone_slab[type=top]")
     for x in (35, 36, 37, 38):                                       # rideau métallique à moitié baissé
         v.pose(ox + x, 4, oz - 1, "diamond_block")
@@ -102,4 +104,4 @@ def supermarche(v, alea, o):
     b.fondations(N)
     v.entree(ox + 14, z1 + 7, "south", 1)
     v.entree(ox + 41, oz - 3, "north", 1, principale=False)
-    b.finir()
+    b.finir(total=40, niveau=2)

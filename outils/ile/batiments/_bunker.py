@@ -174,7 +174,8 @@ def cadre(v, x0, z0, x1, z1, f, h, bloc):
 
 def garde(v, x, y, z, *cotes):
     """Garde-corps de métal sur un ou plusieurs bords de la case (« n », « s », « o », « e »)."""
-    v.pose(x, y, z, "d:garde_corps[%s]" % ",".join("%s=%s" % (VERS[c], "true" if c in cotes else "false") for c in "nsoe"))
+    n = "d:garde_corps_gris" if "heraliz_decors:garde_corps_gris" in B.DEFS else "d:garde_corps"
+    v.pose(x, y, z, "%s[%s]" % (n, ",".join("%s=%s" % (VERS[c], "true" if c in cotes else "false") for c in "nsoe")))
 
 
 def lit_superpose(v, x, y, z, face):
@@ -385,3 +386,44 @@ def planter(v, alea, dessus, permis, essences, espace=4.6, sousbois=0.05, rocher
         elif r < rochers + 0.004 + sousbois and v.lire(int(x), y, int(z)) == 0:
             v.pose(int(x), y, int(z), "fern" if alea.random() < 0.45 else "grass")
     return n
+
+
+# ------------------------------------------------------------------------------------------------ murs habités
+def nervures(s, pas=4, bloc="c:beton_bunker", debut=2, cotes="nsoe", haut=None):
+    """Coffrages marqués : une bande verticale de béton boulonné tous les `pas` blocs dans l'épaisseur des murs (jamais sur une porte, une vitre ou une ouverture)."""
+    v, f, h = s.v, s.f, haut or s.h
+    i = B.ID(bloc)
+    for c in cotes:
+        n = (s.x1 - s.x0 if c in "ns" else s.z1 - s.z0) + 1
+        for p in range(debut, n, pas):
+            x, z = {"n": (s.x0 + p, s.z0 - 1), "s": (s.x0 + p, s.z1 + 1), "o": (s.x0 - 1, s.z0 + p), "e": (s.x1 + 1, s.z0 + p)}[c]
+            col = [v.lire(x, f + k, z) for k in range(1, h + 1)]
+            if all(e > 1 and B.famille(e)[1] and "carrelage" not in B.NOMS[e] for e in col):
+                v.a[f + 1 + v.cave:f + h + 1 + v.cave, z, x] = i
+
+
+def panneau(s, cote, p0, p1, y0, y1, bloc):
+    """Panneau pris dans l'épaisseur du mur : cadrans, synoptique, cartes (p0..p1 le long du mur, y0..y1 au-dessus du plancher)."""
+    v = s.v
+    for p in range(p0, p1 + 1):
+        x, z = {"n": (s.x0 + p, s.z0 - 1), "s": (s.x0 + p, s.z1 + 1), "o": (s.x0 - 1, s.z0 + p), "e": (s.x1 + 1, s.z0 + p)}[cote]
+        for y in range(y0, y1 + 1):
+            e = v.lire(x, s.f + y, z)
+            if e > 1 and B.famille(e)[1]:
+                v.pose(x, s.f + y, z, bloc)
+
+
+def suspension(s, x, z, y, long=3, axe="x", etat="A"):
+    """Luminaire suspendu : une tôle de `long` blocs tenue par deux chaînes, un tube dessous. y : hauteur du tube au-dessus du plancher."""
+    v = s.v
+    X, Z, Y = s.x0 + x, s.z0 + z, s.f + y
+    c = [(X + i, Z) if axe == "x" else (X, Z + i) for i in range(long)]
+    for a, b in c:
+        v.pose(a, Y + 1, b, "d:tole_larmee_dalle[type=bottom]")
+    for a, b in (c[0], c[-1]):
+        for q in range(Y + 2, s.f + s.h + 1):
+            if v.libre(a, q, b):
+                v.pose(a, q, b, "chain[axis=y]")
+    for k, (a, b) in enumerate(c):
+        if k % 2 == 1 or long == 1:
+            objet(v, a, Y, b, {"A": "d:neon_plafonnier", "E": "d:neon_plafonnier_eteint", "D": "d:neon_decroche"}[etat], "south" if axe == "x" else "east")

@@ -50,19 +50,74 @@ def tirages(pas, g, n):
 
 # ------------------------------------------------------------------------------------------------ formes
 _F = None
+# mes familles -> espèces de batiments/_arbres3d.py (équipe des props) ; tant qu'une espèce manque, la famille garde ses arbres en blocs (arbres.py)
+MODELES = {"chene": "chene", "hetre": "hetre", "bouleau": "bouleau", "pin": "pin", "sapin": "epicea", "sapin_neige": "epicea_neige", "saule": "saule", "mort": "arbre_mort", "brule": "arbre_mort",
+           "buisson_vert": "buisson", "buisson_clair": "buisson", "buisson_fleuri": "buisson", "buisson_sombre": "buisson", "buisson_bouleau": "buisson"}
+
+
+def _module(nom):
+    """batiments/<nom>.py s'il existe et se charge, sinon None."""
+    import importlib.util
+    f = ICI.parent / "batiments" / (nom + ".py")
+    if not f.exists(): return None
+    try:
+        m = importlib.util.spec_from_file_location("ile_" + nom, f); q = importlib.util.module_from_spec(m); m.loader.exec_module(q); return q
+    except Exception as e:  # noqa: BLE001
+        print("[végétation] %s ne se charge pas : %s" % (nom, e)); return None
+
+
+def _tableau(l, tronc):
+    """[(dx, dy, dz, état)] -> [dx, dy, dz, identifiant, rang] : rang 2 pour les cases du tronc (posées en dernier, jamais écrasées), 1 pour le feuillage."""
+    return np.array([(a, b, c, B.ID(e), 2 if (a, b, c) in tronc else 1) for a, b, c, e in l], np.int32)
+
+
+def modeles():
+    """Arbres modelés en 3D : {famille: [(rayon de couronne, faces, [tableau pour chaque quart de tour])]}, du plus petit au plus grand."""
+    o = {}; p = _module("_palmiers"); q = _module("_arbres3d")
+    if p is not None:
+        o["palmier"] = []
+        for r in p.TOUS.values():
+            l = p.blocs(**r); t = _tableau(l, {(a, b, c) for a, b, c, e in l if "stipe" in e}); o["palmier"].append((None, p.faces(r["hauteur"], r["couronne"]), [t]))
+        o["palmier"].sort(key=lambda t: t[2][0][:, 1].max())
+    if q is not None:
+        for nom, esp in MODELES.items():
+            if esp not in q.ESPECES or not q.FICHES.get(esp): continue
+            l = list(enumerate(q.FICHES[esp]))
+            if esp == "arbre_mort" and len(l) > 1:
+                br = [k for k, d in l if d.get("brule")] or [l[-1][0]]; l = [(k, d) for k, d in l if (k in br) == (nom == "brule")]
+            try:
+                v = []
+                for k, d in sorted(l, key=lambda t: t[1]["hauteur"]):
+                    v.append((float(d["couronne"]), int(d.get("faces", 0)), [_tableau(q.blocs(esp, k, r), {_quart(*c, r) for c in d.get("tronc_blocs", [(0, 0, 0)])}) for r in range(4)]))
+                o[nom] = v
+            except Exception as e:  # noqa: BLE001
+                print("[végétation] arbre 3D %s : %s : %s" % (esp, type(e).__name__, e))
+    return o
+
+
+def _quart(x, y, z, r):
+    for _ in range(r % 4): x, z = -z, x
+    return x, y, z
 
 
 def formes():
-    """Toutes les formes bout à bout : blocs, début et fin de chacune, rayon, hauteur, rayon du bas (à moins de 4 blocs du sol), indices par famille."""
+    """Toutes les formes bout à bout : blocs, début et fin de chacune, rayon, hauteur, rayon du bas (à moins de 4 blocs du sol), indices par famille ; tour : la forme se
+    tourne et se retourne (arbres en blocs) ; quarts : nombre de versions tournées qui se suivent (modèles 3D, dont les états portent la direction)."""
     global _F
     if _F is None:
-        f = AR.tout(); L, deb, ray, bas, haut, idx = [], [0], [], [], [], {}
-        for k, v in f.items():
+        f = AR.tout(); d3 = modeles(); L, deb, ray, bas, haut, idx, quarts, tour, face = [], [0], [], [], [], {}, [], [], []
+        def ajouter(a, r, nq, t, fa):
+            L.append(a); deb.append(deb[-1] + len(a)); d = np.hypot(a[:, 0], a[:, 2]); ray.append(max(r or d.max(), 0.5)); haut.append(a[:, 1].max() + 1); q = (a[:, 1] < 4) & (a[:, 4] < 2); bas.append(d[q].max() if q.any() else 0.0); quarts.append(nq); tour.append(t); face.append(fa)
+        for k in list(dict.fromkeys(list(f) + list(d3))):
             idx[k] = []
-            for a in v:
-                idx[k].append(len(ray)); L.append(a); deb.append(deb[-1] + len(a)); d = np.hypot(a[:, 0], a[:, 2]); ray.append(d.max()); haut.append(a[:, 1].max() + 1)
-                q = (a[:, 1] < 4) & (a[:, 4] == 0); bas.append(d[q].max() if q.any() else 0.0)
-        _F = dict(b=np.concatenate(L).astype(np.int32), deb=np.array(deb, np.int64), ray=np.array(ray, f32), bas=np.array(bas, f32), haut=np.array(haut, f32), idx=idx)
+            if k in d3:
+                for r, fa, v in d3[k]:
+                    idx[k].append(len(ray))
+                    for a in v: ajouter(a, r, len(v), 0, fa)
+            else:
+                for a in f[k]: idx[k].append(len(ray)); ajouter(a, None, 1, 1, 0)
+        _F = dict(b=np.concatenate(L).astype(np.int32), deb=np.array(deb, np.int64), ray=np.array(ray, f32), bas=np.array(bas, f32), haut=np.array(haut, f32), idx=idx, quarts=np.array(quarts, np.int32), tour=np.array(tour, np.int32),
+                  faces=np.array(face, np.int32), modeles=sorted(d3))
     return _F
 
 
@@ -94,6 +149,11 @@ def _choisir(es, u, taille, F):
         for nom, p in l:
             m = (es == e) & (u >= c) & (u < c + p + 1e-6); c += p; q = np.array(F["idx"][nom]); out[m] = q[np.clip((taille[m] * len(q)).astype(int), 0, len(q) - 1)]
     return out
+
+
+def _tourner(P, u, F):
+    """Rotation tirée au hasard : version tournée d'un modèle 3D, ou quart de tour et miroir d'un arbre en blocs."""
+    q = (u * 8).astype(np.int32); f = P[:, 2]; P[:, 3] = np.where(F["tour"][f] > 0, q, 0); P[:, 2] = f + np.where(F["tour"][f] > 0, 0, q % F["quarts"][f]); return P
 
 
 def disposer(T):
@@ -129,12 +189,11 @@ def disposer(T):
     ray, bas = F["ray"][fm], F["bas"][fm]
     ok = (fm >= 0) & (u1 < p) & sec[z, x] & (oc[z, x] == 0) & (g[z, x] < 0.95) & (h[z, x] >= 62) & (deau[z, x] > 2.5) & (dbat[z, x] > ray * 0.92 + 0.5) & (dvoie[z, x] > np.maximum(2.6, bas + 1.2)) & ~np.isin(m, (MA.FALAISE, MA.GLACE, MA.GRES))
     ok &= (x > 24) & (z > 24) & (x < N - 24) & (z < N - 24)
-    X, Z, FM = x[ok], z[ok], fm[ok]; r = 1.28 * F["ray"][FM]; sap = np.isin(FM, F["idx"]["sapin"] + F["idx"]["sapin_neige"] + F["idx"]["palmier"] + F["idx"]["mort"] + F["idx"]["brule"]); r = np.where(sap, 1.12 * F["ray"][FM] + 1.2, r)
-    r = r * (1 + 0.5 * (1 - lisse(0.05, 0.5, d[ok])))
+    X, Z, FM = x[ok], z[ok], fm[ok]; r = 1.5 * F["ray"][FM]                              # écart entre deux troncs : 0,75 fois la somme des rayons de couronne (les cimes se lisent)
+    r = r * (1 + 0.45 * (1 - lisse(0.05, 0.5, d[ok]))) * np.where(np.isin(FM, F["idx"]["palmier"]), 0.80, 1.0)
     pri = 0.55 * ta[ok] + 0.45 * u4[ok]; ordre = np.argsort(-pri, kind="stable")
     gar = _glouton(ordre, X, Z, r.astype(np.float64), np.full((256, 256), -1, np.int64), np.full(len(X), -1, np.int64), 256).astype(bool)
-    rot = (tirages(4, 7, M)[ok][gar] * 8).astype(np.int32)
-    P = [np.stack([X[gar], Z[gar], FM[gar], rot, np.zeros(gar.sum(), np.int32)], 1).astype(np.int32)]
+    P = [_tourner(np.stack([X[gar], Z[gar], FM[gar], np.zeros(gar.sum(), np.int32), np.zeros(gar.sum(), np.int32)], 1).astype(np.int32), tirages(4, 7, M)[ok][gar], F)]
     pris = np.zeros((N, N), np.uint8); pris[P[0][:, 1], P[0][:, 0]] = 1; pris = nd.maximum_filter(pris, 3)
     loin = nd.distance_transform_edt(pris == 0).astype(f32)
 
@@ -162,7 +221,7 @@ def disposer(T):
     # souches et troncs couchés
     c = (u > 0.60) & (u < 0.60 + 0.022 * lisse(0.15, 0.6, d)) & plat & ~zone
     for nom, k in (("birch", esp == 2), ("spruce", con), ("oak", esp > 0)): poser(c & k & (w4 < 0.55), "souche_" + nom, v, 3); poser(c & k & (g[z, x] < 0.3), "couche_" + nom, v, 4)
-    k = fm >= 0; P.append(np.stack([x[k], z[k], fm[k], (tirages(5, 16, M2)[k] * 8).astype(np.int32), so[k]], 1).astype(np.int32))
+    k = fm >= 0; P.append(_tourner(np.stack([x[k], z[k], fm[k], so[k] * 0, so[k]], 1).astype(np.int32), tirages(5, 16, M2)[k], F))
     q = np.zeros((N, N), np.uint8); q[P[1][:, 1], P[1][:, 0]] = 1; pris |= nd.maximum_filter(q, 3)
     T["_plantes"], T["_pris"] = np.concatenate(P), pris
     return T["_plantes"]
@@ -272,7 +331,7 @@ def _herbes(x0, z0, L, D, h, n8, eau, oc, mat, bio, foret, pris, touffe, fleur, 
                 else: continue
             elif m == 0 or m == 1 or m == 8 or m == 15:
                 t, f = touffe[Z // 4, X // 4], foret[Z, X] / 255.0
-                d = (0.050 + 0.32 * min(1.0, max(0.0, (t + 0.06) * 3.2))) * (1 - 0.40 * f)
+                d = (0.032 + 0.21 * min(1.0, max(0.0, (t + 0.04) * 3.4))) * (1 - 0.35 * f)
                 if u >= d: continue
                 v = hasard(X, Z, 25); i, j = HA, 0
                 if f > 0.35: i, j = (FO, 0) if v < 0.50 else (GF0, GF1) if v < 0.58 else (MB, 0) if v < 0.592 else (MR, 0) if v < 0.598 else (HA, 0)
@@ -324,12 +383,31 @@ def planter(T, x0, z0, L, D, herbes=True):
     return A[:, :4]
 
 
+def chiffres(T):
+    """Plantes par famille, feuilles et herbes par tronçon sur toute l'île (ancienne carte : 90 % des tronçons boisés à moins de 599 feuilles, 99 % à moins de 1061)."""
+    P, F = disposer(T), formes(); inv = {i + q: k for k, l in F["idx"].items() for i in l for q in range(F["quarts"][i])}; c = {}
+    for i, n in zip(*np.unique(P[:, 2], return_counts=True)): c[inv[i]] = c.get(inv[i], 0) + int(n)
+    print(len(P), "plantes :", c)
+    fe, he = np.zeros((256, 256), np.int64), np.zeros((256, 256), np.int64); plantes = None
+    for z in range(-O, O, 512):
+        for x in range(-O, O, 512):
+            A = planter(T, x, z, 512, 512); f = np.array(["_leaves" in B.NOMS[i] for i in range(len(B.NOMS))]); g = np.array([B.NOMS[i].split("[")[0].split(":")[-1] in ("grass", "fern", "tall_grass", "large_fern", "dandelion", "azure_bluet", "oxeye_daisy", "cornflower", "dead_bush", "seagrass", "tall_seagrass") for i in range(len(B.NOMS))])
+            i, j = (A[:, 2] + O) >> 4, (A[:, 0] + O) >> 4; np.add.at(fe, (i, j), f[A[:, 3]]); np.add.at(he, (i, j), g[A[:, 3]])
+    for n, v in (("feuilles", fe), ("herbes", he)):
+        w = v[v > 0]; print("%s par tronçon : total %d, tronçons %d, médiane %.0f, 90 %% %.0f, 99 %% %.0f, max %d" % (n, v.sum(), len(w), np.median(w), np.percentile(w, 90), np.percentile(w, 99), w.max()))
+
+
+def decoupage(T, x=-1200, z=1350):
+    """Le même endroit en un seul morceau, en quatre et en tranches décalées : mêmes blocs."""
+    def cube(l):
+        A = np.zeros((384, 128, 128), np.int64)
+        for a, b, L, D in l: p = planter(T, a, b, L, D); A[p[:, 1] + 64, p[:, 2] - z, p[:, 0] - x] = p[:, 3]
+        return A
+    u = cube([(x, z, 128, 128)]); v = cube([(x + a, z + b, 64, 64) for a in (0, 64) for b in (0, 64)]); w = cube([(x + a, z, 16, 128) for a in range(0, 128, 16)])
+    print("découpage :", "identique" if (u == v).all() and (u == w).all() else "DIFFÉRENT", int((u > 0).sum()), "blocs")
+
+
 if __name__ == "__main__":
     import time
-    t = time.time(); q = np.load(ICI / "terrain.npz"); T = {k: q[k] for k in q.files}; T["occupe"] = np.zeros_like(T["mat"], np.uint8); print("lu %.1f s" % (time.time() - t)); t = time.time()
-    P = disposer(T); F = formes(); print("%d plantes en %.1f s" % (len(P), time.time() - t)); inv = {i: k for k, l in F["idx"].items() for i in l}
-    c = {}
-    for i, n in zip(*np.unique(P[:, 2], return_counts=True)): c[inv[i]] = c.get(inv[i], 0) + int(n)
-    print(c)
-    for x, z in ((-1500, -100), (0, 0), (-600, 400)):
-        t = time.time(); A = planter(T, x, z, 256, 256); f = np.array(["_leaves" in B.NOMS[i] for i in range(len(B.NOMS))]); print((x, z), len(A), "blocs, feuilles par tronçon %.0f" % (f[A[:, 3]].sum() / 256), "%.2f s" % (time.time() - t))
+    t = time.time(); q = np.load(ICI / "terrain.npz"); T = {k: q[k] for k in q.files}; T["occupe"] = np.zeros_like(T["mat"], np.uint8)
+    chiffres(T); decoupage(T); print("%.0f s" % (time.time() - t))

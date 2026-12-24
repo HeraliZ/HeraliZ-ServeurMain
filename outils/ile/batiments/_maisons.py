@@ -794,14 +794,230 @@ def abimer(v, alea, n, essais=6):
         D.verdure(v, x0, 0, z0, x1, min(v.h - 1, 9), z1, densite=.2 * n)
 
 
-def maison(nom, genre, taille, **k):
-    """Comme @batiment, avec l'option degats (0 à 3) appliquée à la fin."""
+# ------------------------------------------------------------------------------------------------ meubles à fouiller et pièce « signature »
+FOUILLE = {                                                              # prop de décor -> le même, à fouiller
+    "cuisine_meuble_bas": ("nourriture1_cuisine_meuble_bas", "t1_cuisine_meuble_bas", "nourriture2_cuisine_meuble_bas"), "cuisine_meuble_casse": ("nourriture1_cuisine_meuble_casse", "t1_cuisine_meuble_casse"),
+    "cuisine_evier": ("t1_cuisine_evier",), "refrigerateur": ("nourriture2_refrigerateur",), "refrigerateur_ouvert": ("nourriture1_refrigerateur_ouvert", "nourriture2_refrigerateur_ouvert"),
+    "table_chevet": ("t1_table_chevet_lampe", "t2_table_chevet"), "armoire_chambre": ("t2_armoire_chambre", "t1_armoire_chambre"), "bibliotheque": ("t1_bibliotheque_haute", "t2_bibliotheque"),
+    "meuble_tele": ("t1_meuble_tele", "t2_meuble_tele"), "bureau_chambre": ("t1_bureau_chambre", "t2_bureau_chambre"), "bureau_travail": ("t2_bureau_travail",), "canape_use": ("t1_canape_use",),
+    "lavabo_colonne": ("soins1_lavabo_colonne",), "cartons_archives": ("t1_cartons_archives", "t2_cartons_archives"), "cartons_eventres": ("t1_cartons_eventres", "t2_cartons_eventres"),
+    "rayon_magasin": ("nourriture1_rayon_magasin", "nourriture2_rayon_magasin", "t1_rayon_magasin"), "caisse_supermarche": ("t1_caisse_supermarche",), "casier_peche": ("t1_casier_peche", "nourriture1_casier_peche"),
+    "niche_chien": ("t1_niche_chien",)}
+ANCIENS = {"t2_frigo": "nourriture2_refrigerateur", "t1_table_chevet": "t1_table_chevet_lampe", "t1_lave_linge": "t1_machine_a_laver", "t1_meuble_vasque": "soins1_lavabo_colonne", "t1_element_cuisine": "t1_cuisine_meuble_bas"}
+NEUFS = {k for k, c in CONT.items() if "prop" in c}
+PETITS = ("papiers_au_sol", "jonchee", "cobweb", "tache_sang")
+# thème : (rangées debout, penchées, au sol, petits cartons)
+THEMES = {
+    "conserves": (("nourriture2_etagere_conserves", "nourriture1_etagere_conserves"), ("nourriture2_etagere_conserves_penchee",), ("nourriture1_etagere_conserves_tombee",), ("t1_cartons_eventres", "nourriture1_cuisine_meuble_casse")),
+    "garage": (("t1_etagere_garage_double", "t2_etabli_outils", "t2_etagere_garage"), ("t2_etagere_garage_penchee",), ("t1_etagere_garage_tombee",), ("t1_cartons_eventres", "t2_cartons_archives")),
+    "atelier": (("t2_etabli_outils", "t2_etagere_atelier"), ("t2_etagere_atelier_penchee",), ("t2_etagere_atelier_tombee",), ("t2_cartons_eventres",)),
+    "grenier": (("t1_etagere_vetements", "t2_etagere_archives"), ("t2_etagere_vetements_penchee",), ("t1_etagere_vetements_tombee",), ("t1_cartons_eventres", "t2_cartons_archives")),
+    "livres": (("t1_bibliotheque_haute", "t2_bibliotheque", "t2_classeur_ouvert"), ("t2_etagere_archives_penchee",), ("t1_bibliotheque_renversee",), ("t2_cartons_eventres", "t1_cartons_archives")),
+    "chambre": (("t2_armoire_chambre",), (), ("t2_armoire_renversee",), ("t1_cartons_eventres",)),
+    "bureau": (("t2_bureau_travail", "t1_bibliotheque_haute", "t2_classeur_ouvert", "t1_classeur_metal_haut"), ("t2_etagere_archives_penchee",), ("t1_bibliotheque_renversee", "t2_classeur_tombe"), ("t2_cartons_eventres", "t1_cartons_archives")),
+    "magasin": (("nourriture1_rayon_magasin", "nourriture2_rayon_magasin", "t1_rayon_magasin"), (), ("nourriture1_rayon_magasin_tombe", "t1_rayon_magasin_tombe"), ("t1_chariot_courses", "t1_cartons_eventres")),
+}
+# butin visé et pièces signature de chaque bâtiment : (x0, z0, x1, z1, y où l'on marche), thème, réglages
+REGLAGES = {
+    "maison_village_lucarnes": (14, [((2, 4, 15, 10, 9), "grenier", dict(debout=2, penche=1, tombe=1, cartons=2, ilot=1))]),
+    "maison_brique_equerre": (13, [((3, 10, 8, 13, 1), "livres", dict(debout=0, penche=0, tombe=1, cartons=2)), ((3, 8, 8, 13, 5), "bureau", dict(debout=1, penche=0, tombe=1, cartons=1))]),
+    "maison_plain_pied": (12, [((17, 3, 21, 13, 1), "garage", dict(debout=1, penche=1, tombe=1, cartons=2))]),
+    "maison_colombages": (15, [((3, 4, 11, 12, -4), "conserves", dict(debout=3, penche=1, tombe=1, cartons=2))]),
+    "pavillon_sous_sol": (15, [((10, 3, 14, 11, 1), "garage", dict(debout=1, penche=1, tombe=1, cartons=2)), ((3, 7, 5, 11, 1), "conserves", dict(debout=1, penche=0, tombe=0, cartons=1))]),
+    "maison_de_maitre": (20, [((3, 3, 16, 13, -3), "conserves", dict(debout=3, penche=1, tombe=1, cartons=3, ilot=2)), ((3, 3, 16, 6, 11), "grenier", dict(debout=1, penche=0, tombe=1, cartons=1))]),
+    "villa_tour": (16, [((13, 3, 16, 6, 1), "bureau", dict(vider=True, debout=3, penche=1, tombe=1, cartons=2))]),
+    "maison_bois_galerie": (12, [((3, 7, 11, 10, 5), "grenier", dict(debout=1, penche=1, tombe=1, cartons=1))]),
+    "mitoyenne_brique": (13, [((2, 11, 7, 15, 9), "grenier", dict(debout=1, penche=0, tombe=1, cartons=2))]),
+    "mitoyenne_oriel": (14, [((5, 12, 8, 13, 5), "bureau", dict(vider=True, debout=2, penche=0, tombe=1, cartons=1)), ((5, 8, 8, 9, 9), "grenier", dict(debout=1, penche=0, tombe=0, cartons=1))]),
+    "mitoyenne_boutique": (18, [((5, 3, 9, 5, 1), "conserves", dict(vider=True, debout=2, penche=1, tombe=0, cartons=1)), ((5, 7, 9, 13, 1), "magasin", dict(debout=2, penche=0, tombe=1, cartons=2))]),
+    "mitoyenne_redents": (14, [((2, 11, 6, 13, 1), "atelier", dict(vider=True, debout=2, penche=1, tombe=0, cartons=1))]),
+    "mitoyenne_porche": (13, [((2, 7, 9, 13, 6), "livres", dict(debout=0, penche=0, tombe=1, cartons=2))]),
+    "ferme_longere_seule": (12, [((3, 3, 9, 8, 5), "grenier", dict(debout=1, penche=1, tombe=1, cartons=1))]),
+    "ferme_maison_seule": (11, [((10, 3, 11, 6, 1), "conserves", dict(vider=True, debout=1, penche=1, tombe=0, cartons=1))]),
+    "ferme_grange": (9, [((2, 2, 11, 16, 1), "atelier", dict(debout=1, penche=1, tombe=0, cartons=1)), ((3, 2, 10, 7, 7), "atelier", dict(debout=0, penche=0, tombe=1, cartons=1))]),
+    "ferme_etable": (7, [((17, 2, 19, 8, 1), "conserves", dict(debout=1, penche=1, tombe=0, cartons=1))]),
+    "ferme_hangar": (8, [((2, 2, 14, 9, 1), "garage", dict(debout=1, penche=1, tombe=1, cartons=1))]),
+    "ferme_poulailler": (3, []), "ferme_silo": (2, []), "ferme_pigeonnier": (5, [((2, 2, 6, 6, 6), "atelier", dict(debout=1, penche=0, tombe=0, cartons=1))]),
+    "chalet_rondins": (11, [((4, 8, 14, 13, 1), "livres", dict(debout=0, penche=0, tombe=1, cartons=1))]),
+    "chalet_pointu": (9, [((4, 3, 11, 7, 5), "chambre", dict(debout=0, penche=0, tombe=1, cartons=1))]),
+    "maison_bucheron": (13, [((3, 3, 13, 10, 5), "atelier", dict(debout=1, penche=1, tombe=1, cartons=2))]),
+    "chalet_montagne": (18, [((13, 8, 16, 13, 1), "grenier", dict(debout=1, penche=1, tombe=1, cartons=1)), ((13, 4, 16, 6, 1), "conserves", dict(debout=1, penche=0, tombe=0, cartons=1))]),
+    "pecheur_ponton": (10, []),
+    "pecheur_pierre": (13, [((3, 3, 5, 6, 1), "conserves", dict(vider=True, debout=1, penche=1, tombe=0, cartons=1)), ((3, 7, 13, 10, 1), "atelier", dict(debout=1, penche=0, tombe=1, cartons=1))]),
+    "pecheur_haute": (15, [((6, 3, 10, 5, 1), "atelier", dict(vider=True, debout=1, penche=1, tombe=0, cartons=1)), ((6, 7, 10, 11, 1), "magasin", dict(debout=1, penche=0, tombe=1, cartons=1))]),
+    "jardin_garage": (6, [((2, 2, 8, 10, 1), "garage", dict(debout=1, penche=0, tombe=1, cartons=1))]),
+}
+
+
+def _cellules(nom, x, y, z, face):
+    from volume import cellule
+    return [(x + c[0], y + c[1], z + c[2]) for c in (cellule(k, face) for k in CONT[nom]["cellules"])]
+
+
+def _poser_fouille(v, x, y, z, nom, face):
+    """Pose un meuble à fouiller si la place est vide (papiers et toiles exceptés)."""
+    cel = _cellules(nom, x, y, z, face)
+    for c in cel:
+        if not v.dedans(*c):
+            return False
+        n = v.nom_de(*c)
+        if v.lire(*c) != 1 and not any(k in n for k in PETITS):
+            return False
+    for c in cel:
+        v.pose(*c, "air")
+    return v.conteneur(x, y, z, nom, face)
+
+
+def signature(v, alea, boite, theme, debout=2, penche=1, tombe=1, cartons=2, ilot=0, vider=False):
+    """Pièce « signature » façon salle d'archives : une rangée d'étagères serrées contre un mur, la dernière penchée sur sa voisine, un îlot au milieu si la pièce est grande, une étagère
+    au sol dans l'allée, cartons éventrés et papiers ; on passe toujours. boite : (x0, z0, x1, z1, y où l'on marche)."""
+    import _degats as D
+    x0, z0, x1, z1, y = boite
+    if vider:
+        for x in range(x0, x1 + 1):
+            for z in range(z0, z1 + 1):
+                for k in (0, 1):
+                    n = v.nom_de(x, y + k, z)
+                    if v.lire(x, y + k, z) > 1 and D.genre(v.lire(x, y + k, z)) == "objet" and not any(q in n for q in ("lampe", "porte", "door", "lanterne")):
+                        D.enlever(v, x, y + k, z)
+    base = len(v.controler(False))
+    T = THEMES[theme]
+    dur = lambda x, yy, z: v.lire(x, yy, z) > 1 and D.genre(v.lire(x, yy, z)) == "plein"  # noqa: E731
+    porte = lambda x, z: any(("door" in v.nom_de(x + a, y, z + b) or "porte" in v.nom_de(x + a, y, z + b)) for a, b in list(VEC.values()) + [(0, 0)] if v.dedans(x + a, y, z + b))  # noqa: E731
+    poses, rang = [], []                                                 # rang : (x, z, face, largeur) des étagères debout
+
+    def voisins(cote):
+        """Places serrées contre la rangée déjà posée : à droite et à gauche (cote : "gauche" seulement pour une étagère qui s'appuie à droite)."""
+        r = []
+        for x, z, f, l in reversed(rang):
+            a, b = VEC[GAUCHE[f]]                                        # vers la droite de celui qui regarde
+            r += [(x - 2 * a, z - 2 * b, f)] + ([(x + l * a, z + l * b, f)] if cote != "gauche" else [])
+        return r
+
+    def devant():
+        r = []
+        for x, z, f, l in rang:
+            (a, b), (dx, dz) = VEC[GAUCHE[f]], VEC[f]
+            for d in (3, 2, 4):
+                for k in (0, 1, -1, 2):
+                    for g in (f, GAUCHE[f], DROITE[f]):
+                        r.append((x + a * k + dx * d, z + b * k + dz * d, g))
+        return r
+
+    def essayer(noms, mur, avant=(), libre_dos=False):
+        lieux = [(x, z, f) for x in range(x0, x1 + 1) for z in range(z0, z1 + 1) for f in VEC]
+        alea.shuffle(lieux)
+        for x, z, f in list(avant) + lieux[:260]:
+            x, z, f = int(x), int(z), str(f)
+            nom = noms[int(alea.integers(len(noms)))]
+            cel = _cellules(nom, x, y, z, f)
+            if any(not (x0 <= c[0] <= x1 and z0 <= c[2] <= z1) or porte(c[0], c[2]) or not dur(c[0], y - 1, c[2]) for c in cel if c[1] == y):
+                continue
+            dx, dz = VEC[f]
+            bas = [c for c in cel if c[1] == y]
+            front = all(v.libre(c[0] + dx, y, c[2] + dz) or (c[0] + dx, y, c[2] + dz) in cel for c in bas)
+            if mur and not (front and all(dur(c[0] - dx, y, c[2] - dz) or (c[0] - dx, y, c[2] - dz) in cel for c in bas)):
+                continue
+            if libre_dos and not (front and all(v.libre(c[0] - dx * k, y, c[2] - dz * k) for c in bas for k in (1, 2))):
+                continue
+            if not mur and not libre_dos and sum(v.libre(c[0] + a, y, c[2] + b) for c in bas for a, b in VEC.values()) < 3:
+                continue
+            e = _etat(v)
+            if not _poser_fouille(v, x, y, z, nom, f) or len(v.controler(False)) > base:
+                _remettre(v, e)
+                continue
+            poses.append((x, z))
+            if mur or libre_dos:
+                rang.append((x, z, f, len({(c[0], c[2]) for c in bas}) if len({c[0] * dz + c[2] * dx for c in bas}) > 1 else 1))
+            return True
+        return False
+    for _ in range(debout):
+        essayer(T[0], True, voisins(""))
+    for _ in range(penche if T[1] else 0):
+        essayer(T[1], True, voisins("gauche"))
+    if ilot:
+        garde, rang[:] = list(rang), []
+        for _ in range(ilot):
+            essayer(T[0], False, voisins(""), libre_dos=True)
+        rang.extend(garde)
+    for _ in range(tombe):
+        essayer(T[2], False, devant())
+    for _ in range(cartons):
+        essayer(T[3], False, devant() if rang else ())
+    sale = {"bureau": ("d:papiers_au_sol[facing=%s]", 3), "livres": ("d:papiers_au_sol[facing=%s]", 2), "grenier": ("d:papiers_au_sol[facing=%s]", 1), "magasin": ("d:papiers_au_sol[facing=%s]", 1),
+            "garage": ("d:tas_fer[taille=petit]", 1), "atelier": ("d:tas_fer[taille=petit]", 1)}.get(theme, ("d:jonchee[taille=petit]", 1))
+    for x, z in poses:                                                   # ce qui traîne autour : papiers, ferraille ou débris, selon le lieu
+        for _ in range(sale[1]):
+            a, b = x + int(alea.integers(-2, 3)), z + int(alea.integers(-2, 3))
+            if x0 <= a <= x1 and z0 <= b <= z1 and v.lire(a, y, b) == 1 and dur(a, y - 1, b) and alea.random() < .7:
+                v.pose(a, y, b, sale[0] % ("north", "east", "south", "west")[int(alea.integers(4))] if "%s" in sale[0] else sale[0])
+    return len(poses)
+
+
+def fouiller(v, alea, cible):
+    """Répartit le butin : au plus `cible` conteneurs, la moitié au moins dans les meubles neufs (cuisine, chevets, bureaux, bibliothèques, cartons…)."""
+    import _degats as D
+    neufs = [l for l in v.loot if l[3] in NEUFS]
+    anciens = [l for l in v.loot if l[3] not in NEUFS]
+    moitie = (cible + 1) // 2
+    # 1. anciens qui ont leur jumeau neuf
+    alea.shuffle(anciens)
+    for l in list(anciens):
+        x, y, z, n = int(l[0]), int(l[1]), int(l[2]), l[3]
+        if n in ANCIENS and len(neufs) < moitie:
+            f = B.decouper(v.nom_de(x, y, z))[1].get("facing", "south")
+            D.enlever(v, x, y, z)
+            if v.conteneur(x, y, z, ANCIENS[n], f):
+                neufs.append(v.loot[-1])
+            anciens.remove(l)
+    # 2. décors qui deviennent fouillables
+    lieux = []
+    for i in __import__("numpy").unique(v.a):
+        n, pr = B.decouper(NOMS[int(i)] or "air")
+        c = n.split(":")[1]
+        if n.startswith("heraliz_decors:") and c in FOUILLE and pr.get("case", "0") == "0":
+            for y, z, x in __import__("numpy").argwhere(v.a == i):
+                lieux.append((int(x), int(y) - v.cave, int(z), c, pr.get("facing", "south")))
+    alea.shuffle(lieux)
+    vus = {}
+    lieux.sort(key=lambda q: vus.setdefault(q[3], len(vus)) and 0)       # mélange gardé
+    faits = {}
+    base = len(v.controler(False))
+    for tour in (0, 1):
+        for x, y, z, c, f in lieux:
+            x, y, z = int(x), int(y), int(z)
+            if len(neufs) >= moitie:
+                break
+            if faits.get(c, 0) > tour or B.base(v.lire(x, y, z)) != "heraliz_decors:" + c:
+                continue
+            e = _etat(v)
+            D.enlever(v, x, y, z)
+            nom = FOUILLE[c][int(alea.integers(len(FOUILLE[c])))]
+            if v.conteneur(x, y, z, nom, f) and len(v.controler(False)) <= base:
+                neufs.append(v.loot[-1])
+                faits[c] = faits.get(c, 0) + 1
+            else:
+                _remettre(v, e)
+    # 3. trop de butin : on retire d'anciens conteneurs, en gardant la variété
+    while len(v.loot) > cible and anciens:
+        l = anciens.pop()
+        D.enlever(v, int(l[0]), int(l[1]), int(l[2]))
+
+
+def maison(nom, genre, taille, butin=None, scenes=None, **k):
+    """Comme @batiment, avec : pièces signature (scenes : [(boite, thème, réglages)]), butin réparti dans les meubles neufs, et l'option degats (0 à 3)."""
     from registre import batiment
     b = batiment(nom, genre, taille, **k)
+    r = REGLAGES.get(nom, (0, []))
+    butin, scenes = r[0] if butin is None else butin, r[1] if scenes is None else scenes
 
     def poser(f):
         def g(v, alea, o):
             f(v, alea, o)
+            for q in scenes:
+                signature(v, alea, q[0], q[1], **(q[2] if len(q) > 2 else {}))
+            if butin:
+                fouiller(v, alea, butin)
             if o.get("degats"):
                 abimer(v, alea, o["degats"])
         g.__module__, g.__name__ = f.__module__, f.__name__
@@ -810,7 +1026,7 @@ def maison(nom, genre, taille, **k):
     return poser
 
 
-# ------------------------------------------------------------------------------------------------ murs de rondins
+# ------------------------------------------------------------------------------------------------ murs de rondins, bois de chauffage
 def rondins(v, x0, z0, x1, z1, y0, y1, m="spruce_log", croises=True):
     """Murs de rondins couchés déjà posés en `m` : chaque rondin suit son mur, et les bouts se croisent aux angles."""
     nom = etat(m).split("[")[0]
@@ -822,7 +1038,8 @@ def rondins(v, x0, z0, x1, z1, y0, y1, m="spruce_log", croises=True):
                     a = ("x" if y % 2 else "z") if ns and eo else "x" if ns else "z"
                     v.pose(x, y, z, "%s[axis=%s]" % (m, a))
         if croises:
-            for x, z, dx, dz in [(x0, z, -1, 0) for z in (z0, z1)] + [(x1, z, 1, 0) for z in (z0, z1)] if y % 2 else [(x, z0, 0, -1) for x in (x0, x1)] + [(x, z1, 0, 1) for x in (x0, x1)]:
+            bouts = [(x0, z, -1, 0) for z in (z0, z1)] + [(x1, z, 1, 0) for z in (z0, z1)] if y % 2 else [(x, z0, 0, -1) for x in (x0, x1)] + [(x, z1, 0, 1) for x in (x0, x1)]
+            for x, z, dx, dz in bouts:
                 if B.base(v.lire(x, y, z)) == nom and v.dedans(x + dx, y, z + dz) and v.libre(x + dx, y, z + dz):
                     v.pose(x + dx, y, z + dz, "%s[axis=%s]" % (m, "x" if dx else "z"))
 

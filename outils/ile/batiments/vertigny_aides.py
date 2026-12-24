@@ -471,3 +471,180 @@ def butin(v, l, y=None):
 def etages(depart, n, h):
     """Planchers : depart, depart + h, … (n étages)."""
     return [depart + i * h for i in range(n)]
+
+
+# ------------------------------------------------------------------------------------------------ étages à moitié vides
+def tient(v, x, y, z, nom, face="south"):
+    """L'objet (« l:… » conteneur ou meuble) tient-il là, posé sur du plein, sans toucher à rien ?"""
+    g, n, _, _ = _case(nom)
+    if g == "loot":
+        c = [cellule(k, face) for k in CONT[n]["cellules"]]
+    else:
+        t = (B.PREVUS.get(n) or {}).get("taille") or [1, 1, 1]
+        c = [cellule((i, j, -k), face) for j in range(t[1]) for k in range(t[2]) for i in range(t[0])]
+    for a, b, d in c:
+        if not v.dedans(x + a, y + b, z + d) or v.lire(x + a, y + b, z + d) != 1 or b == 0 and g_de(v, x + a, y - 1, z + d) != "plein":
+            return False
+    return True
+
+
+def poser(v, x, y, z, nom, face="south"):
+    """Pose un meuble ou un conteneur s'il tient (sans rien signaler sinon)."""
+    if not tient(v, x, y, z, nom, face):
+        return False
+    g, n, _, _ = _case(nom)
+    return v.conteneur(x, y, z, n, face) if g == "loot" else v.meuble(x, y, z, n, face)
+
+
+def libres(v, R, y, marge_portes=1):
+    """Cases libres d'un plancher y (posées en air, sol plein) à l'intérieur de R."""
+    r = []
+    for z in range(R[1], R[3] + 1):
+        for x in range(R[0], R[2] + 1):
+            if v.lire(x, y + 1, z) == 1 and v.lire(x, y + 2, z) == 1 and g_de(v, x, y, z) == "plein":
+                r.append((x, z))
+    return r
+
+
+def _contre(v, x, y, z):
+    """Faces possibles d'un objet posé là dos à un mur plein : [face]."""
+    r = []
+    for f, (dx, dz) in VEC.items():
+        if genre(v.lire(x - dx, y, z - dz)) == "plein" and genre(v.lire(x - dx, y + 1, z - dz)) in ("plein", "vitre") and v.lire(x + dx, y, z + dz) == 1:
+            r.append(f)
+    return r
+
+
+def semer(v, R, y, objets, au_mur=True, essais=40, ecart=0, eviter=()):
+    """Pose chaque objet de la liste une fois, au hasard : contre un mur (dos au mur) ou au milieu ; laisse toujours un passage d'un bloc devant. Rend ce qui a été posé."""
+    a = v.alea
+    F = libres(v, R, y)
+    if not F:
+        return []
+    out = []
+    for nom in objets:
+        for _ in range(essais):
+            x, z = F[int(a.integers(len(F)))]
+            if any(abs(x - q[0]) <= q[2] and abs(z - q[1]) <= q[2] for q in eviter):
+                continue
+            fs = _contre(v, x, y + 1, z) if au_mur else [("south", "north", "east", "west")[int(a.integers(4))]]
+            if not fs:
+                continue
+            f = fs[int(a.integers(len(fs)))]
+            dx, dz = VEC[f]
+            if v.lire(x + dx, y + 1, z + dz) != 1 or any("door" in B.NOMS[v.lire(x + i, y + 1, z + j)] or "porte" in B.NOMS[v.lire(x + i, y + 1, z + j)] or "ladder" in B.NOMS[v.lire(x + i, y + 1, z + j)]
+                                                         for i in (-1, 0, 1) for j in (-1, 0, 1)):
+                continue
+            if poser(v, x, y + 1, z, nom, f):
+                out.append((x, z, nom, f))
+                break
+    return out
+
+
+def cloisons(v, R, y, h, n=3, mur="d:enduit_blanc", eviter=None):
+    """Quelques cloisons de bureau qui restent, ébréchées, avec leur passage : longues de 4 à 7, perpendiculaires aux murs."""
+    a = v.alea
+    x0, z0, x1, z1 = R
+    for _ in range(n):
+        for _ in range(20):
+            hor = a.random() < 0.5
+            l = int(a.integers(4, 8))
+            c = [(x0 + i, int(a.integers(z0 + 2, max(z0 + 3, z1 - 1)))) for i in range(l)] if hor else [(int(a.integers(x0 + 2, max(x0 + 3, x1 - 1))), z0 + i) for i in range(l)]
+            if hor:
+                c = [(p[0], c[0][1]) for p in c]
+                if a.random() < 0.5:
+                    c = [(x1 - (p[0] - x0), p[1]) for p in c]
+            else:
+                c = [(c[0][0], p[1]) for p in c]
+                if a.random() < 0.5:
+                    c = [(p[0], z1 - (p[1] - z0)) for p in c]
+            if all(v.lire(p[0], y + 1, p[1]) == 1 and v.lire(p[0], y + 2, p[1]) == 1 and g_de(v, p[0], y, p[1]) == "plein" for p in c) and \
+                    all(v.lire(p[0] + i, y + 1, p[1] + j) in (0, 1) or genre(v.lire(p[0] + i, y + 1, p[1] + j)) in ("plein", "vitre") for p in c for i in (-1, 0, 1) for j in (-1, 0, 1)):
+                break
+        else:
+            continue
+        for i, p in enumerate(c):
+            if i == 2 and l > 5:
+                continue                                             # le passage
+            hh = h if i < l - 2 else int(a.integers(1, h + 1))
+            for k in range(1, hh + 1):
+                v.pose(p[0], y + k, p[1], mur)
+
+
+def colonnes(v, pts, y0, y1, e="smooth_stone"):
+    for x, z in pts:
+        for y in range(y0, y1 + 1):
+            if v.lire(x, y, z) < 2 or genre(v.lire(x, y, z)) != "plein":
+                v.pose(x, y, z, e)
+
+
+def breches(v, o):
+    """Ouvertures demandées par le plan de la ville : [[x, y où l'on marche, z, face, largeur, hauteur], …] dans le repère du bâtiment."""
+    for x, y, z, f, l, h in o.get("breches", ()):
+        mur_ouvert(v, x, y, z, f, l, h, gravats=False)
+        debris(v, x + VEC[OPP[f]][0] * 2, y, z + VEC[OPP[f]][1] * 2, 0.8)
+
+
+# ------------------------------------------------------------------------------------------------ gros œuvre
+def carcasse(v, R, ys, toit, regle, sol="light_gray_concrete", fond="smooth_stone", cotes="oens", dalle_toit=None, depuis=0):
+    """Fondations, planchers, vide et façades d'un immeuble rectangulaire. regle(u, n, y, c) : voir facades()."""
+    boite(v, R, -v.cave, 0, fond)
+    I = dedans(R, 1)
+    for y in range(1, toit):
+        boite(v, I, y, y, sol if y in ys else "air")
+    boite(v, R, toit, toit, dalle_toit or sol)
+    facades(v, R, depuis, toit, regle, cotes)
+
+
+def gardecorps(v, cases, y):
+    """Garde-corps sur des cases [(x, z, côtés « nseo »)] à la hauteur y."""
+    for x, z, c in cases:
+        if v.dedans(x, y, z) and v.lire(x, y, z) < 2:
+            v.pose(x, y, z, avec("d:garde_corps", **{VEC_NOM[k]: "true" for k in c}))
+
+
+VEC_NOM = {"n": "north", "s": "south", "e": "east", "o": "west"}
+LETTRES = {"H": ("#.#", "#.#", "###", "#.#", "#.#"), "O": ("###", "#.#", "#.#", "#.#", "###"), "T": ("###", ".#.", ".#.", ".#.", ".#."), "E": ("###", "#..", "##.", "#..", "###"), "L": ("#..", "#..", "#..", "#..", "###"),
+           "C": ("###", "#..", "#..", "#..", "###"), "I": ("#", "#", "#", "#", "#"), "N": ("#..#", "##.#", "#.##", "#..#", "#..#"), "M": ("#...#", "##.##", "#.#.#", "#...#", "#...#"), "A": ("###", "#.#", "###", "#.#", "#.#"),
+           "G": ("####", "#...", "#.##", "#..#", "####"), "R": ("###", "#.#", "##.", "#.#", "#.#"), "S": ("###", "#..", "###", "..#", "###"), "B": ("##.", "#.#", "##.", "#.#", "##."), "Q": ("###", "#.#", "#.#", "###", "..#"),
+           "U": ("#.#", "#.#", "#.#", "#.#", "###"), "P": ("###", "#.#", "###", "#..", "#..")}
+
+
+def enseigne(v, x, y, z, texte, e, face="south", sauf=(), echelle=1):
+    """Lettres d'un bloc d'épaisseur, 5 de haut, lues depuis `face` ; (x, y, z) = bas gauche pour celui qui lit. sauf : numéros des lettres tombées. Rend la longueur."""
+    dx, dz = VEC[DROITE[OPP[face]]]
+    k = 0
+    for n, c in enumerate(texte):
+        if c == " ":
+            k += 2
+            continue
+        m = LETTRES[c]
+        if n not in sauf:
+            for j, l in enumerate(m):
+                for i, p in enumerate(l):
+                    if p == "#":
+                        for a in range(echelle):
+                            for b in range(echelle):
+                                q = ((k + i) * echelle + a, (4 - j) * echelle + b)
+                                v.pose(x + dx * q[0], y + q[1], z + dz * q[0], e)
+        k += len(m[0]) + 1
+    return (k - 1) * echelle
+
+
+def escalier_droit(v, x, z, y0, y1, face, bloc="d:beton_banche_escalier", larg=2, sous=None, degager=3):
+    """Grande volée droite de y0 à y1 (planchers) ; perce le plancher d'arrivée au-dessus des marches."""
+    n = y1 - y0
+    dx, dz = VEC[face]
+    rx, rz = VEC[DROITE[face]]
+    for i in range(n):
+        for k in range(larg):
+            a, c = x + dx * i + rx * k, z + dz * i + rz * k
+            for q in range(1, degager + 1):
+                if v.dedans(a, y0 + 1 + i + q, c):
+                    v.pose(a, y0 + 1 + i + q, c, "air")
+            if y0 + 1 + i + degager < y1 + 1:                        # trémie : le plancher du dessus s'ouvre là où la tête passerait
+                pass
+            v.pose(a, y0 + 1 + i, c, avec(bloc, facing=face, half="bottom"))
+            if sous:
+                for q in range(y0 + 1, y0 + 1 + i):
+                    v.pose(a, q, c, sous)

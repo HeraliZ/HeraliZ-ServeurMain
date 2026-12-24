@@ -15,8 +15,24 @@ import numpy as np  # noqa: E402
 
 import blocs as B  # noqa: E402
 from blocs import avec  # noqa: E402,F401
-from registre import batiment  # noqa: E402,F401
+from registre import batiment as _batiment  # noqa: E402
 from volume import CONT, DROITE, GAUCHE, OPP, VEC, Volume, cellule  # noqa: E402,F401
+
+
+
+def batiment(*a, **k):
+    """Comme registre.batiment ; garde les options (dégâts, végétation) pour la fin du chantier (Ville.finir)."""
+    poser = _batiment(*a, **k)
+
+    def deco(f):
+        def g(v, alea, o):
+            v.o = o
+            return f(v, alea, o)
+        g.__module__, g.__name__, g.__doc__ = f.__module__, f.__name__, f.__doc__
+        poser(g)
+        return f
+    return deco
+
 
 ARDOISE = dict(toit="deepslate_tile_stairs", toit_plein="deepslate_tiles", toit_dalle="deepslate_tile_slab")
 TUILE = dict(toit="d:tuile_brune_escalier", toit_plein="d:tuile_brune", toit_dalle="d:tuile_brune_dalle")
@@ -61,6 +77,17 @@ LIBRE = ".,s*x"
 EXT = set("#oOPBhDG")                    # cases du mur extérieur
 DUR = EXT | set("+di%")                  # contre quoi un meuble s'adosse
 TABLES = ("table", "bureau", "pupitre", "comptoir", "paillasse", "caisse_super")
+
+
+# meubles neufs qui se fouillent : prop -> {niveau: nom du conteneur} (même dessin, même encombrement)
+_VIEUX = {"t1_table_chevet_lampe": "table_chevet", "t1_bibliotheque_haute": "bibliotheque", "t1_classeur_metal_haut": "classeur_metal", "t1_etagere_garage_double": "etagere_garage"}
+FOUILLE = {}
+for _n in CONT:
+    _p, _, _r = _n.partition("_")
+    _r = _VIEUX.get(_n, _r)
+    if "heraliz_decors:" + _r in B.PREVUS or "heraliz_decors:" + _r in B.DEFS:
+        FOUILLE.setdefault(_r, {})[_p] = _n
+SIGNATURE = ("etagere", "classeur", "cartons", "bureau", "baie", "armoire", "bibliotheque", "casier", "rayon", "paillasse", "refrigerateur", "vitrine", "portant", "caisse", "photocopieur", "moniteur")
 
 
 def _nom(e):
@@ -148,7 +175,7 @@ class Ville:
 
     def __init__(self, v, pal="creme_blanc", ox=3, oz=3):
         self.v, self.P, self.ox, self.oz, self.alea = v, dict(PAL[pal] if isinstance(pal, str) else pal), ox, oz, v.alea
-        self.niv = []
+        self.niv, self.props = [], []
 
     # ------------------------------------------------------------------ étages
     def etage(self, texte, y, h=4, leg=None, sol=None, dedans=None, cloison=None, plafond=None, mur=None, bas=0, bande=None, linteau=None, retrait=True, casse=0.06,
@@ -354,7 +381,8 @@ class Ville:
                     if gen == "loot":
                         v.conteneur(X, Y, Z, nom, ff)
                     elif gen == "prop":
-                        v.meuble(X, Y, Z, nom, ff)
+                        if v.meuble(X, Y, Z, nom, ff):
+                            self.props.append((X, Y, Z, nom.split(":")[1], ff))
                     else:
                         n, pr = B.decouper(nom)
                         if "facing" in B.DEFS[n]["p"] and "facing" not in pr:
@@ -714,9 +742,155 @@ class Ville:
                     if i > 1 and B.base(i) in d:
                         self.v.pose(self.ox + x, y, self.oz + z, bloc)
 
-    def finir(self, detail=True):
-        """À la fin : pièces des plans encore fermées signalées ; les creux où personne ne va (toits, dessus de meubles) redeviennent « rien »."""
+    def repartir(self, total, niveau=2, soin=False):
+        """Butin du bâtiment : `total` conteneurs, la moitié dans les meubles neufs (étagères, classeurs, bureaux, armoires, rayons…), la moitié dans nos conteneurs d'avant.
+        Les vieux conteneurs civils en trop deviennent du simple mobilier. niveau : 1 à 3 (danger du lieu)."""
+        v, al = self.v, self.alea
+        deja = [l for l in v.loot if l[3].split("_", 1)[-1] in FOUILLE or l[3] in _VIEUX]
+        vieux = [l for l in v.loot if l not in deja]
+        moitie = max(1, total // 2)
+        # 1. trop de vieux conteneurs : les civils redeviennent des meubles (ou disparaissent)
+        ordre = [vieux[i] for i in al.permutation(len(vieux))]
+        ordre.sort(key=lambda l: (l[3] not in EQUIV, l[3][:2] in ("t3", "t4", "t5")))
+        for x, y, z, n in ordre:
+            if len(vieux) <= moitie or n not in EQUIV:
+                break
+            f = B.decouper(v.nom_de(x, y, z))[1].get("facing", "south")
+            for c in CONT[n]["cellules"]:
+                d = cellule(c, f)
+                v.pose(x + d[0], y + d[1], z + d[2], "air")
+            v.loot.remove((x, y, z, n))
+            vieux.remove((x, y, z, n))
+            q = EQUIV[n].split(" ")[0]
+            if not q.startswith("="):
+                if v.meuble(x, y, z, q, f):
+                    self.props.append((x, y, z, q, f))
+        # 2. une partie des meubles neufs se fouille : d'abord ce qui raconte (étagères, tombés, ouverts), bien répartis entre les pièces
+        reste = total - len(vieux) - len(deja)
+        cand = [p for p in self.props if p[3] in FOUILLE and v.lire(p[0], p[1], p[2]) > 1 and B.base(v.lire(p[0], p[1], p[2])) == "heraliz_decors:" + p[3]]
+        note = {p: al.random() + 0.9 * any(k in p[3] for k in ("penchee", "tombe", "ouvert", "renvers", "eventre", "casse")) + 0.5 * any(k in p[3] for k in SIGNATURE) - 0.8 * (p[3] in ("cuisine_meuble_haut", "cuisine_evier",
+                "lavabo_colonne", "table_chevet", "comptoir_accueil", "poubelle_bureau")) for p in cand}
+        pris = [l[:3] for l in deja]
+        while cand and reste > 0:
+            p = max(cand, key=lambda q: note[q] - sum(0.55 for r in pris if abs(r[1] - q[1]) < 2 and abs(r[0] - q[0]) + abs(r[2] - q[2]) < 5))
+            cand.remove(p)
+            d = FOUILLE[p[3]]
+            k = [q for q in d if (int(q[-1]) if q[0] == "t" else int(q[-1]) - (0 if q[:-1] != "soins" else 1)) <= niveau] or sorted(d, key=lambda q: int(q[-1]))[:1]
+            w = np.array([{1: 1.0, 2: 1.0, 3: 0.55, 4: 0.3}.get(int(q[-1]), 0.15) for q in k])
+            n = d[k[int(al.choice(len(k), p=w / w.sum()))]]
+            t = (B.PREVUS.get("heraliz_decors:" + p[3]) or {}).get("taille") or [1, 1, 1]
+            for i in range(t[0]):
+                for j in range(t[1]):
+                    for q in range(t[2]):
+                        e = cellule((i, j, -q), p[4])
+                        v.pose(p[0] + e[0], p[1] + e[1], p[2] + e[2], "air")
+            if v.conteneur(p[0], p[1], p[2], n, p[4]):
+                pris.append(p[:3])
+                self.props.remove(p)
+                reste -= 1
+            else:
+                v.meuble(*p[:3], p[3], p[4], forcer=True)
+
+    # ------------------------------------------------------------------ dégâts (option {"degats": 1 à 3} ; "vegetal": 0 à 1)
+    def _zones(self, N, larg, prof):
+        """Rectangles du plan de l'étage, loin des escaliers, contre un mur extérieur : [(note, x0, z0, x1, z1, faces)]."""
+        esc = {(x, z) for M in self.niv for z in range(M["D"]) for x in range(M["W"]) if M["g"][z][x] in "sx"}
+        car, r = N["car"], []
+        for z in range(N["D"] - prof + 1):
+            for x in range(N["W"] - larg + 1):
+                c = [(a, b) for a in range(x, x + larg) for b in range(z, z + prof)]
+                if any(car(*q) == " " for q in c) or any((a + i, b + j) in esc for a, b in c for i in (-1, 0, 1) for j in (-1, 0, 1)):
+                    continue
+                f = [n for n, t_ in (("west", car(x - 1, z + 1) == " "), ("east", car(x + larg, z + 1) == " "), ("north", car(x + 1, z - 1) == " "), ("south", car(x + 1, z + prof) == " ")) if t_]
+                if f:
+                    r.append((len(f) + self.alea.random() * 0.9, x, z, x + larg - 1, z + prof - 1, f))
+        return sorted(r, reverse=True)
+
+    def coin_effondre(self, D, niv, rayon, bas, veg):
+        """Un angle du bâtiment s'est écroulé : du toit jusqu'à `bas` (part de la hauteur), planchers en porte-à-faux, gravats au pied. Rend (x, z) de l'angle."""
+        v, al, ox, oz = self.v, self.alea, self.ox, self.oz
+        N = niv[0]
+        esc = [(ox + x, oz + z) for M in self.niv for z in range(M["D"]) for x in range(M["W"]) if M["g"][z][x] in "sx"]
+        W, P_ = max(M["W"] for M in niv), max(M["D"] for M in niv)
+        top = int(np.argwhere((v.a > 1).any((1, 2))).max()) - v.cave
+        sommet = min(top, niv[-1]["y"] + niv[-1]["h"] + 8)
+        choix = [(ox - 1, oz + P_, 1.0), (ox + W, oz + P_, 1.0), (ox - 1, oz - 1, 0.35), (ox + W, oz - 1, 0.35)]
+        w = np.array([c[2] for c in choix])
+        for i in al.choice(4, 4, replace=False, p=w / w.sum()):
+            cx, cz, _ = choix[int(i)]
+            if any((cx - a) ** 2 + (cz - b) ** 2 < (rayon * 0.95) ** 2 for a, b in esc) or v.lire(cx, niv[-1]["y"] - 1, cz) < 2:
+                continue
+            y0 = max(niv[0]["y"] + 2, round(niv[-1]["y"] * bas))
+            planchers = {M["y"] for M in niv}
+            f1, f2, f3 = al.random(3) * 6.28
+            for y in range(sommet, y0 - 1, -1):
+                k = min(1.0, (y - y0 + 1.5) / max(4, niv[-1]["y"] + 2 - y0))
+                R = rayon * k ** 0.75 - (1.6 if y in planchers else 0)
+                for x in range(int(cx - rayon - 2), int(cx + rayon + 3)):
+                    for z in range(int(cz - rayon - 2), int(cz + rayon + 3)):
+                        if not v.dedans(x, y, z) or v.lire(x, y, z) < 2:
+                            continue
+                        d = np.hypot(x - cx, z - cz)
+                        t_ = np.arctan2(z - cz, x - cx)
+                        if d < R * (1 + 0.16 * np.sin(3 * t_ + f1) + 0.10 * np.sin(7 * t_ + f2 + y * 0.9) + 0.07 * np.sin(y * 1.7 + f3)):
+                            D.casser(v, x, y, z)
+            sx, sz = (1 if cx < ox + W / 2 else -1), (1 if cz < oz + P_ / 2 else -1)
+            for dx, dz, r, h in ((3, 3, 4.2, 2.6), (1, 6, 2.6, 1.6), (6, 1, 2.6, 1.6), (-2, 2, 2.4, 1.4), (2, -2, 2.4, 1.4)):
+                x, z = int(cx + sx * dx), int(cz + sz * dz)
+                if v.dedans(x, y0, z):
+                    D.tas(v, x, y0 + 1, z, rayon=r, haut=h, matiere=self.P["mur"], vegetal=veg)
+            return cx, cz
+        return None
+
+    def abimer(self, o):
+        """Toit percé ou effondré, façade ouverte, plancher tombé, incendie, lierre et mousse, selon {"degats": 1..3, "vegetal": 0..1}."""
+        n = int(o.get("degats", 0) or 0)
+        if n <= 0 or not self.niv:
+            return
+        import _degats as D
+        v, al, ox, oz = self.v, self.alea, self.ox, self.oz
+        veg = float(o.get("vegetal", (0, 0.1, 0.3, 0.45)[n]))
+        niv = [N for N in self.niv if N["y"] >= 0]
+        haut = niv[-1]
+        verre = [int(i) for i in np.unique(v.a) if i > 1 and "glass" in B.NOMS[i]]
+        m = np.isin(v.a, verre)
+        m &= al.random(m.shape) < (0, 0.2, 0.4, 0.6)[n]
+        v.a[m] = 1
+        mat = self.P["mur"]
+        coin = None
+        if n >= 2:
+            coin = self.coin_effondre(D, niv, 7.5 if n == 2 else 10.5, 0.5 if n == 2 else 0.22, veg)
+        z_ = self._zones(haut, 6, 5) or self._zones(haut, 4, 4)
+        if coin:
+            z_ = [e for e in z_ if abs(ox + (e[1] + e[3]) / 2 - coin[0]) + abs(oz + (e[2] + e[4]) / 2 - coin[1]) > 14] or z_
+        if z_:
+            _, x0, z0, x1, z1, f = z_[0]
+            D.trou_toit(v, ox + (x0 + x1) // 2, oz + (z0 + z1) // 2, rayon=2.4 + 0.5 * n, vegetal=veg, percer=2 if n == 3 and len(niv) > 1 else 1)
+        if n >= 3 and len(niv) > 2 and veg < 0.7 and al.random() < 0.7:
+            k = niv[len(niv) // 2]
+            q = self._zones(k, 7, 6)
+            if q:
+                _, a0, b0, a1, b1, g = q[-1]
+                D.incendie(v, ox + a0, k["y"], oz + b0, ox + a1, k["y"] + k["h"], oz + b1, force=0.55)
+        if veg > 0:
+            faces = ["south", "north", "west", "east"]
+            for f in [faces[int(i)] for i in al.permutation(4)[:min(4, n + (1 if veg > 0.5 else 0))]]:
+                D.lierre(v, f, densite=0.18 + 0.35 * veg)
+            D.verdure(v, 0, 0, 0, v.l - 1, haut["y"] + haut["h"], v.p - 1, densite=0.15 + 0.5 * veg)
+
+    def finir(self, detail=True, total=0, niveau=2):
+        """À la fin (total : nombre de conteneurs voulu, voir repartir) : pièces des plans encore fermées signalées ; les creux où personne ne va (toits, dessus de meubles) redeviennent « rien »."""
         v = self.v
+        if total:
+            self.repartir(total, niveau)
+        self.abimer(getattr(v, "o", {}))
+        if int(getattr(v, "o", {}).get("degats", 0) or 0):            # butin devenu hors d'atteinte sous les décombres : retiré
+            import re
+            import _degats as D
+            for q in v.controler(False):
+                w = re.match(r"loot hors d'atteinte : \S+ en \((-?\d+), (-?\d+), (-?\d+)\)", q)
+                if w:
+                    D.enlever(v, *map(int, w.groups()))
         v.controler(False)
         vu = v.vu
         for N in self.niv:

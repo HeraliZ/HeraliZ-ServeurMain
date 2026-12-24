@@ -4,6 +4,7 @@ import re
 
 from registre import batiment
 from _maritime import AIR, VEC, Brouillon, Coque, Repere, canot, combles, fenetre, gabarit, gros_oeuvre
+from _maritime_meubles import echanger, fouiller, ranger
 
 G = "stone_bricks"
 FER, TOLE, DALLE = "d:tole_larmee_mur", "d:tole_larmee", "d:tole_larmee_dalle"
@@ -109,6 +110,9 @@ def entrepot_brique(v, alea, o):
         M(x, 2, 14, "convoyeur", "east") if v.libre(x, 2, 14) else None
     for x, z in ((16, 7), (26, 7), (7, 14), (26, 16)):
         v.pose(x, 8, z, "d:lampe_suspendue[taille=grand]") if v.libre(x, 8, z) else v.pose(x, 7, z, "d:lampe_suspendue[taille=grand]")
+    echanger(v, {"t1_vestiaire": ("t2_casiers_ecole_ouverts", "t1_casiers_ecole"), "t1_palette_cartons": ("t1_palette_cartons", None), "t2_cartons": None, "t1_etagere_garage": "t2_etagere_atelier_penchee"})
+    ranger(v, (23, 2, 3, 30, 18), ["t2_etagere_atelier", "t2_etagere_atelier"]); ranger(v, (23, 2, 3, 30, 18), ["t3_etagere_atelier_tombee"], milieu=True)
+    fouiller(v, {"etagere_archives": "t3", "etagere_archives_penchee": "t3", "etagere_archives_tombee": "t2", "cartons_archives": "t2", "bureau_travail": "t2", "classeur_ouvert": "t2"})
     v.entree(X0 + 1, Z1 + 5, "south"); v.entree(17, Z0 - 2, "north", principale=False)
 
 
@@ -173,8 +177,11 @@ def hangar_charpente(v, alea, o):
     # barques, filets, atelier de voilerie
     canot(v, 12, 1, 7, 7, "x", "spruce"); canot(v, 13, 1, 13, 6, "x", "acacia")
     M(4, 1, 5, "filet_peche", "south"); M(6, 1, 12, "filet_peche", "east"); M(3, 1, 16, "casier_peche", "east"); M(3, 2, 16, "casier_peche", "east"); M(3, 1, 17, "casier_peche", "east"); M(4, 1, 17, "casier_peche", "north")
-    K(20, 1, 5, "t2_etabli", "south"); K(22, 1, 5, "t1_etagere_garage", "south"); K(24, 1, 5, "t1_pots_peinture", "south"); K(33, 1, 5, "t2_tonneau", "west"); K(33, 1, 7, "t2_tonneau", "west"); K(31, 1, 18, "t1_pneus", "north"); K(16, 1, 18, "t2_caisse_outils", "north"); K(10, 1, 5, "t1_jerricans", "south")
+    K(21, 1, 4, "t2_etabli", "south"); K(23, 1, 4, "t1_etagere_garage", "south"); K(27, 1, 4, "t1_pots_peinture", "south"); K(33, 1, 5, "t2_tonneau", "west"); K(33, 1, 7, "t2_tonneau", "west"); K(31, 1, 18, "t1_pneus", "north"); K(16, 1, 18, "t2_caisse_outils", "north"); K(10, 1, 5, "t1_jerricans", "south")
     M(19, 1, 10, "touret_cable", "south"); v.pose(12, 5, 11, "d:lampe_suspendue[taille=grand]"); v.pose(20, 5, 11, "d:lampe_suspendue[taille=grand]"); v.pose(5, 4, 11, "d:lampe_urgence")
+    echanger(v, {"t2_etabli": "t3_etabli_outils", "t1_etagere_garage": "t2_etagere_atelier", "t1_pots_peinture": "t2_etagere_atelier_penchee", "t2_tonneau": ("t2_tonneau", None)})
+    ranger(v, (18, 1, 7, 26, 10), ["t2_etagere_garage_tombee"], milieu=True); ranger(v, (3, 6, 5, 7, 17), ["t2_etagere_vetements_penchee"])
+    fouiller(v, {"casier_peche": ("t1|t2", 2)})
     v.entree(10, Z1 + 3, "south"); v.entree(17, Z0 - 1, "north", principale=False); v.entree(X0 - 1, 11, "west", principale=False)
 
 
@@ -268,6 +275,10 @@ def entrepot_frigo(v, alea, o):
     for y in range(1, 9):
         v.pose(X1 + 1, y, 16, "d:echelle_jaune[facing=east]")
     v.pose(X1, 9, 16, AIR); K(26, 9, 10, "t2_sac_randonnee", "south"); v.usure(X0, 1, Z0, X1, 5, Z1, W, "d:tole_blanche_givree", 0.05)
+    # la première chambre froide est la pièce « signature » : rayonnages de conserves, un penché, un au sol
+    echanger(v, {"t1_cagettes_marche": (None, "t1_cagettes_marche"), "nourriture3_loot_nourriture_1": None, "t2_congelateur_coffre": (None, "t2_congelateur_coffre"), "t1_vestiaire": ("t2_casiers_ecole_ouverts", None), "t2_glaciere": None})
+    ranger(v, (2, 1, 3, 7, 11), ["nourriture3_etagere_conserves", "nourriture3_etagere_conserves_penchee", "nourriture2_etagere_conserves"]); ranger(v, (2, 1, 3, 7, 11), ["nourriture2_etagere_conserves_tombee"], milieu=True)
+    fouiller(v, {"bureau_travail": "t2", "classeur_ouvert": "t2", "armoire_electrique_ouverte": "t3", "cartons_eventres": "t1"})
     v.entree(11, Z1 + 4, "south"); v.entree(X1 + 1, 5, "east", principale=False)
 
 
@@ -354,6 +365,9 @@ def halle_poissons(v, alea, o):
         v.pose(x, 6, 12, "d:lampe_suspendue[taille=grand]")
     v.boite(X0, 0, Z1 + 1, X1, 0, Z1 + 3, "cobblestone"); v.boite(X0, -2, Z1 + 1, X1, -1, Z1 + 3, P)
     M(7, 1, Z1 + 2, "casier_peche", "south"); M(17, 1, Z1 + 2, "jardiniere", "south"); K(27, 1, Z1 + 2, "t1_bac_roulant", "south")
+    echanger(v, {"nourriture2_loot_nourriture_4": None, "t2_sacoche": None, "t1_classeur_metal": "t2_classeur_ouvert"})
+    ranger(v, (3, 1, 3, 7, 6), ["nourriture2_vitrine_refrigeree"]); ranger(v, (22, 1, 3, 26, 6), ["t2_etagere_archives_penchee"]); ranger(v, (3, 1, 8, 26, 16), ["nourriture3_vitrine_refrigeree", "nourriture1_etal_bois"]) ; ranger(v, (3, 1, 11, 26, 13), ["nourriture2_etal_bois"], milieu=True)
+    fouiller(v, {"bureau_travail": "t2", "casier_peche": "t1"})
     v.entree(14, Z1 + 3, "south"); v.entree(15, Z0 - 1, "north", principale=False)
 
 
@@ -433,5 +447,7 @@ def atelier_naval(v, alea, o):
     v.boite(3, 1, 6, 4, 1, 6, "d:tas_charbon[taille=moyen]") if v.libre(3, 1, 6) else None
     for x, z in ((8, 12), (17, 12), (8, 26), (17, 26)):
         v.pose(x, 8, z, "d:lampe_suspendue[taille=grand]")
+    echanger(v, {"t2_etabli": "t3_etabli_outils", "t1_etagere_garage": ("t2_etagere_atelier", "t3_etagere_atelier_penchee"), "t1_palette_cartons": "t2_etabli_outils"})
+    ranger(v, (18, 1, 3, 22, 29), ["t2_etagere_atelier"]); ranger(v, (18, 1, 20, 22, 29), ["t2_etagere_atelier_tombee"], milieu=True)
     v.entree(5, Z1 + 1, "south"); v.entree(X0 - 1, 9, "west", principale=False); v.entree(12, Z0 - 1, "north", principale=False)
     v.vide(3, 1, Z1, 5, 3, Z1) ; v.boite(3, 0, Z1 + 1, 6, 0, Z1 + 2, "d:beton_banche")

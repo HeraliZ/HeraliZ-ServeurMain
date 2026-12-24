@@ -153,11 +153,13 @@ def salle_turbines(v, alea):
         v.boite(x, 1, TZ1, x, 6, TZ1, "cyan_concrete")
     v.pose(10, 0, TZ1 + 1, CLAIR), v.boite(10, 1, TZ1 + 1, 10, 6, TZ1 + 1, "air"), v.boite(10, 7, TZ1 + 1, 10, TH, TZ1 + 1, BET)
     v.entree(12, TZ1 + 1)
-    for a in (39, 40):
-        v.vide(a, 1, TZ1, a, 3, TZ1)
-    v.porte_double(39, 1, TZ1, "spruce_door", "south") if False else (v.porte(39, 1, TZ1, "spruce_door", "south", "right"), v.porte(40, 1, TZ1, "spruce_door", "south", "left", True))
-    v.entree(40, TZ1 + 2, principale=False) if v.dedans(40, 1, TZ1 + 2) else v.entree(41, TZ1 + 1, principale=False)
-    v.boite(40, 0, TZ1 + 1, 40, 5, TZ1 + 1, "air") if (40 - TX0) % 6 == 0 else None
+    for x, c in ((36, "right"), (37, "left")):                        # porte des équipes, sous son auvent
+        v.vide(x, 1, TZ1, x, 3, TZ1)
+        v.porte(x, 1, TZ1, "spruce_door", "south", c, x == 37)
+    for x in range(35, 40):
+        v.pose(x, 4, TZ1 + 1, "polished_deepslate_slab[type=top]"), v.pose(x, 4, TZ1 + 2, "polished_deepslate_slab[type=top]")
+        v.pose(x, 0, TZ1 + 1, CLAIR), v.pose(x, 0, TZ1 + 2, CLAIR)
+    v.entree(37, TZ1 + 2, principale=False)
     # butin de la salle
     for x, y, z, n, f in ((7, 1, 72, "t4_caisse_genie", "south"), (20, 1, 72, "t5_groupe_electrogene", "south"), (30, 1, 89, "t4_bobine_cable", "north"), (45, 1, 89, "t5_caisse_nrbc", "north"),
                           (62, 1, 72, "t6_fut_biologique", "south"), (70, 1, 89, "t4_futs", "north"), (73, 1, 76, "t5_kit_decontamination", "west"), (18, 1, 80, "t4_caisse_lampes", "south"),
@@ -204,7 +206,7 @@ v..........v
 V..........v
 vv.Vv.vvvvvv""")
     t.colle(1, 14, """
-U|U|U|U.....NN.AA
+....U|U|U..NN.AA.
 .................
 .................
 .................
@@ -315,7 +317,7 @@ rrRr.RrrRr1r
 ...........u
 rRrr.....4.w""".replace("u", "z").replace("w", "3"))
     t.colle(1, 14, """
-kKk...........Zpk
+k.k...........Zpk
 ..c.c.c.....c....
 .SSSSSS....bb....
 ..c.c.C.....a....
@@ -323,7 +325,7 @@ kKk...........Zpk
 f..y.ww...EE.EE.m""".replace("ww", ".."))
     t.colle(1, 11, "x..x\n....")
     t.colle(39, 5, """
-rrRr..Rrr.2
+rrRr..Rr.22
 ...........
 ...........
 .rrr.rrr...
@@ -333,7 +335,7 @@ rrRr..Rrr.2
 3..bb.....w""")
     t.g[11][43] = "c"
     t.colle(39, 14, """
-k.K.......EEEE.$
+k.k.......EEEE.$
 .......c........
 ..bb..bb.....0..
 ...c............
@@ -445,9 +447,427 @@ def commande(v, alea, cx, cz, y=10, r=7, h=5):
         v.porte(cx + s * (r + 1), y + 1, cz - 1, "d:porte_atelier", f)
 
 
+def relief(v, haut, y0=0):
+    """Rabote un tas : jamais plus d'un bloc de marche entre deux cases voisines (on y grimpe à pied). haut : {(x, z): hauteur}."""
+    h = dict(haut)
+    for _ in range(40):
+        ch = False
+        for (x, z), k in list(h.items()):
+            m = min(h.get((x + dx, z + dz), k) for dx, dz in VEC.values())
+            if k > m + 1:
+                h[x, z] = m + 1
+                ch = True
+        if not ch:
+            break
+    return h
+
+
+def eboulis(v, haut, y0, coeur=None, alea=None):
+    """Tas de béton cassé : gris de la même famille, posé par nappes ; quelques morceaux clairs, un peu de graphite noir. haut : hauteur au-dessus de y0."""
+    r, g = v.alea, {}
+    f1, f2 = r.random() * 6, r.random() * 6
+    for x, z in sorted(haut):
+        k = haut[x, z]
+        if k <= 0:
+            continue
+        nappe = math.sin(x * .31 + f1) + math.cos(z * .37 + f2) + .7 * math.sin((x + z) * .19)
+        q = r.random()
+        e = "gravel" if nappe > 1.0 else "light_gray_wool" if nappe < -1.0 else "gray_wool" if nappe > .35 else BET
+        if q < .06:
+            e = "d:enduit_blanc_use"
+        elif q < .10:
+            e = "basalt"
+        elif q < .16:
+            e = "cobblestone"
+        for y in range(y0, y0 + k):
+            if v.dedans(x, y, z) and (v.lire(x, y, z) < 2 or "gravats" in v.nom_de(x, y, z)):
+                v.pose(x, y, z, BET if y < y0 + k - 1 else e)
+        g[x, z] = y0 + k
+    for (x, z), y in g.items():
+        if v.dedans(x, y, z) and v.libre(x, y, z):
+            q = r.random()
+            if q < .05:
+                v.pose(x, y, z, "d:gravats[taille=%s]" % ("grand" if q < .015 else "moyen" if q < .03 else "petit"))
+            elif q < .20 and all(g.get((x + a, z + b), 0) >= y - 1 for a, b in VEC.values()) and any(g.get((x + a, z + b), 0) == y + 1 for a, b in VEC.values()):
+                v.pose(x, y, z, "d:beton_banche_dalle[type=bottom]")
+    return g
+
+
+def ferraille(v, x, y, z, dx, dz, l, e=None):
+    """Poutrelle qui dépasse d'un tas, en pente douce, d'un seul tenant."""
+    while v.dedans(x, y, z) and not v.libre(x, y, z):
+        y += 1
+    y -= 1
+    for k in range(l):
+        for q in ((x + dx * k, y + k // 2, z + dz * k), (x + dx * k, y + (k + 1) // 2, z + dz * k)):
+            if v.dedans(*q) and (v.libre(*q) or k == 0):
+                v.pose(*q, e or TREILLIS)
+
+
+def reacteur(v, alea):
+    """Bloc du réacteur : hall éventré au-dessus de y 15, dessous la cuve, la salle des pompes (est) et celle des séparateurs (ouest)."""
+    br = [alea.random() for _ in range(400)]
+    X0, X1, Z0, Z1 = RX0, RX1, RZ0, RZ1
+
+    def reste(x, z):
+        """Hauteur du mur resté debout (bord déchiqueté) ; None : pas un mur."""
+        n = 2.4 * math.sin(x * .55 + 1) + 2.0 * math.sin(z * .47) + 3.0 * (br[(x * 7 + z * 13) % 400] - .5)
+        if z == Z0:                                                   # au nord : soufflé
+            d = abs(x - CX - 1)
+            return int(max(PLAT - 7 + d * .15, min(33, PLAT - 9 + max(0, d - 6) * 2.3) + n)) if d < 19 else int(33 + n)
+        if x in (X0, X1):
+            t = (z - Z0) / (Z1 - Z0)
+            haut = 27 + 14 * t if x == X1 else 23 + 19 * t
+            return int(min(RH, haut + n))
+        return RH if not 26 < x < 37 else int(RH - 3 - abs(n))
+    # ---- murs extérieurs, dalle, fondations
+    for x in range(X0, X1 + 1):
+        for z in range(Z0, Z1 + 1):
+            bord = x in (X0, X1) or z in (Z0, Z1)
+            for y in range(-5 if bord else -1, 1):
+                v.pose(x, y, z, BET if bord else CLAIR if y == 0 else "stone")
+            if bord:
+                h = reste(x, z)
+                for y in range(1, h + 1):
+                    e = BET if y <= PLAT or y in (28,) else BLANC
+                    if y >= h - 1 and h < RH - 1 and y > PLAT:
+                        e = "gray_wool" if y == h else "d:enduit_blanc_use"
+                    v.pose(x, y, z, e)
+            else:
+                for y in range(1, PLAT):
+                    v.pose(x, y, z, "air")
+                for y in range(PLAT + 1, RH + 1):
+                    v.pose(x, y, z, "")                               # à ciel ouvert
+    # nervures dehors
+    for k, (x, z, dx, dz) in enumerate([(X0, z, -1, 0) for z in range(Z0 + 2, Z1, 6)] + [(X1, z, 1, 0) for z in range(Z0 + 2, Z1, 6)] + [(x, Z0, 0, -1) for x in range(X0 + 2, X1, 6)]):
+        h = reste(x, z)
+        v.boite(x + dx, -3, z + dz, x + dx, min(h, h - 1), z + dz, BET)
+    # ---- dalle du hall (y 15) trouée au-dessus de la cuve et au nord
+    puits = rond(CX, CZ, 7)
+    for x in range(X0 + 1, X1):
+        for z in range(Z0 + 1, Z1):
+            if (x, z) in puits:
+                continue
+            bords = math.hypot((x - CX - 1) / 1.25, z - Z0 + 2) + 2.2 * math.sin(x * .8) + 1.5 * math.cos(z * 1.1)
+            if bords < 9.5:                                           # brèche nord : la dalle est partie
+                continue
+            v.pose(x, PLAT, z, CLAIR), v.pose(x, PLAT - 1, z, BET)
+    # têtes des canaux autour du puits
+    for x, z in rond(CX, CZ, 9) - rond(CX, CZ, 7):
+        if v.lire(x, PLAT, z) > 1:
+            v.pose(x, PLAT, z, "polished_deepslate")
+    # ---- refends du sous-sol : salles des séparateurs (ouest), des pompes (est), cuve au milieu, escalier au sud
+    for y in range(1, PLAT - 1):
+        for z in range(Z0 + 1, Z1):
+            v.pose(30, y, z, BET), v.pose(50, y, z, BET)
+        for x in range(31, 50):
+            v.pose(x, y, 40, BET)
+    ext, inn = rond(CX, CZ, 8.6), rond(CX, CZ, 7)
+    for x, z in ext:
+        for y in range(1, PLAT + (1 if (x, z) not in inn else 0)):
+            v.pose(x, y, z, (BET if (x, z) in couronne(ext) else "d:carlingue_grise") if (x, z) not in inn else "air")
+    for x, z in couronne(ext):
+        v.pose(x, PLAT, z, "cyan_concrete") if v.lire(x, PLAT, z) > 1 else None
+    # fond de la cuve : graphite, coulée figée, encore tiède
+    fond_h = {(x, z): max(0, int(5.2 - .55 * math.hypot(x - CX + 1, z - CZ - 2) + 1.6 * math.sin(x * 1.1) * math.cos(z * .9))) for x, z in inn}
+    fond_h = relief(v, fond_h)
+    for (x, z), k in fond_h.items():
+        for y in range(1, k + 1):
+            v.pose(x, y, z, "basalt" if (x * 3 + z * 5 + y) % 4 else "gilded_blackstone")
+        d = math.hypot(x - CX + 1, z - CZ - 2)
+        v.pose(x, k, z, "magma_block" if d < 1.6 else "gilded_blackstone" if d < 3.6 else "basalt") if k > 0 else v.pose(x, 0, z, "basalt")
+    # brèche au pied de la cuve, vers le couloir du bas (sud-ouest), coulée qui sort
+    for x in range(30, 41):
+        for z in range(33, 40):
+            if (x, z) in ext and (x, z) not in inn and 33 <= x <= 36 and z >= 35:
+                v.vide(x, 1, z, x, 3, z)
+                v.pose(x, 0, z, "gilded_blackstone" if (x + z) % 3 else "basalt")
+    v.pose(34, 1, 38, "d:gravats[taille=grand]")
+    # ---- couvercle de la cuve, basculé, ses tubes tordus
+    a = math.radians(64)
+    n = (0.18, math.cos(a), -math.sin(a))
+    L_ = math.sqrt(sum(c * c for c in n))
+    n = tuple(c / L_ for c in n)
+    o_ = (CX, PLAT + 4.4, CZ + 1)
+    for x in range(CX - 9, CX + 10):
+        for y in range(PLAT - 6, PLAT + 14):
+            for z in range(CZ - 9, CZ + 11):
+                p = (x - o_[0], y - o_[1], z - o_[2])
+                t = sum(i * j for i, j in zip(p, n))
+                r2 = sum(i * i for i in p) - t * t
+                if r2 <= 7.3 ** 2 and -1.0 <= t <= 1.0 and v.dedans(x, y, z):
+                    v.pose(x, y, z, "polished_deepslate" if r2 > 6.2 ** 2 else "d:panneau_carlingue_use" if (x + y) % 3 else "d:carlingue_grise")
+    for i, (dx, dy) in enumerate(((-4, 2), (-2, 4), (0, 1), (2, 3), (4, 0), (-1, -2), (3, -3), (-3, -1))):
+        z = None
+        for q in range(CZ - 9, CZ + 12):
+            if v.dedans(CX + dx, PLAT + 5 + dy, q) and any(k in v.nom_de(CX + dx, PLAT + 5 + dy, q) for k in ("carlingue",)):
+                z = q
+                break
+        if z:
+            for k in range(1, 3 + i % 3):
+                if v.libre(CX + dx, PLAT + 5 + dy, z - k):
+                    v.pose(CX + dx, PLAT + 5 + dy, z - k, "d:conduit")
+    # ---- éboulis au nord : du sol dehors jusqu'au hall
+    H = {}
+    for x in range(X0 - 3, X1 + 4):
+        for z in range(1, 24):
+            d = math.hypot((x - CX - 1) / 1.45, (z - Z0 - 2) if z > Z0 + 2 else (z - Z0 - 2) * 1.0)
+            k = 15.6 - d * 1.08 + 1.3 * math.sin(x * .7 + z * .3) + 1.0 * math.cos(z * .9 - x * .45)
+            if z > Z0 and (x <= X0 or x >= X1):
+                k = 0
+            H[x, z] = max(0, int(min(PLAT, k)))
+    for z in range(1, 24):
+        H[X0 - 4, z] = H[X1 + 4, z] = 0
+    for x in range(X0 - 4, X1 + 5):
+        H[x, 0] = 0
+    H = relief(v, H)
+    for x in range(X0 + 1, X1):                                       # sous la dalle restée : pas d'éboulis dans la salle du bas au-delà du trou
+        for z in range(Z0 + 1, 24):
+            if v.lire(x, PLAT, z) > 1:
+                H[x, z] = min(H.get((x, z), 0), PLAT - 2)
+            if (x, z) in ext:
+                H[x, z] = 0
+    eboulis(v, H, 1)
+    # ferrailles qui sortent des gravats
+    for x, z, dx, dz, l in ((31, 9, -1, 0, 7), (47, 11, 1, 0, 6), (38, 8, 0, -1, 6), (25, 8, 0, -1, 5), (52, 7, 1, 0, 5), (43, 16, 1, 0, 6)):
+        ferraille(v, x, 2, z, dx, dz, l)
+    # ---- reste du toit au sud, fermes, pont roulant tombé
+    for z in range(38, Z1 + 1):
+        for x in range(X0, X1 + 1):
+            if z > 41 + 3.2 * math.sin(x * .43) + 2 * br[x % 400] + (6 if 26 < x < 37 else 0):
+                v.pose(x, RH + 1, z, "d:tole_grise" if z < Z1 else SOMBRE)
+                if (x - X0) % 7 == 3 and z < Z1:
+                    v.pose(x, RH, z, TREILLIS)
+                if x in (X0, X1) and v.lire(x, RH, z) < 2:
+                    v.pose(x, RH, z, "d:enduit_blanc_use")
+    for x in range(X0, X1 + 1):
+        v.pose(x, RH + 2, Z1, "polished_deepslate_slab[type=bottom]")
+    # chemins du pont roulant sur les murs restés debout
+    for z in range(Z0 + 1, Z1):
+        for x, m in ((X0 + 1, X0), (X1 - 1, X1)):
+            if v.lire(m, 34, z) > 1 and v.lire(m, 33, z) > 1:
+                v.pose(x, 33, z, SOMBRE)
+    # la poutre : posée sur le chemin ouest au sud, l'autre bout planté dans le hall : on la monte à pied
+    x_a, z_a, x_b, z_b = X0 + 1, 44, X1 - 3, 42
+    N = x_b - x_a
+    for i in range(N + 1):
+        x = x_a + i
+        z = int(round(z_a + (z_b - z_a) * i / N))
+        y = 33.5 - (33.5 - PLAT - .5) * i / N
+        k, demi = int(y), y - int(y) >= .5
+        for dz in (0, 1):
+            v.pose(x, k, z + dz, "yellow_terracotta") if k > PLAT else None
+            if demi and k + 1 < 34:
+                v.pose(x, k + 1, z + dz, "d:tole_larmee_dalle[type=bottom]")
+            if k - 1 > PLAT and i > 1:
+                v.pose(x, k - 1, z + dz, TREILLIS) if v.libre(x, k - 1, z + dz) else None
+    for z in range(38, 48):
+        if v.lire(X0 + 1, 33, z) > 1:
+            v.pose(X0 + 2, 33, z, "d:tole_larmee")
+    v.conteneur(X0 + 2, 34, 46, "t5_caisse_armes_onu", "south") if v.lire(X0 + 2, 33, 46) > 1 else None
+    # ---- machine de chargement couchée sur le plancher
+    for z in range(20, 38):
+        for dx in range(-2, 3):
+            for dy in range(-2, 3):
+                if dx * dx + dy * dy <= 5 and v.lire(25, PLAT, z) > 1:
+                    e = SOMBRE if z in (20, 26, 32, 37) else "d:panneau_polaire_gris"
+                    if v.libre(25 + dx, PLAT + 3 + dy, z):
+                        v.pose(25 + dx, PLAT + 3 + dy, z, e)
+    # ---- passerelles le long des murs, à y 22 : ouest et sud, échelles
+    P = {(x, z) for x in (X0 + 1, X0 + 2) for z in range(26, Z1)} | {(x, z) for z in (Z1 - 1, Z1 - 2) for x in range(X0 + 1, X1)}
+    P = {q for q in P if not (30 <= q[0] <= 33 and q[1] > 40)}
+    for x, z in P:
+        v.pose(x, 22, z, "d:tole_larmee")
+        for y in (23, 24):
+            if v.lire(x, y, z) > 1:
+                v.pose(x, y, z, "")
+    garde(v, P, 22)
+    for x, z, f, dx, dz in ((X0 + 3, 40, "east", 0, 0), (44, Z1 - 3, "north", 0, 0), (28, Z1 - 3, "north", 0, 0)):
+        for y in range(PLAT + 1, 23):
+            v.pose(x, y, z, "d:echelle_jaune[facing=%s]" % f)
+            if v.libre(x + dx - (1 if f == "east" else 0), y, z + (1 if f == "north" else 0)) and y < 22:
+                pass
+        if "garde_corps" in v.nom_de(x, 23, z):
+            v.pose(x, 23, z, "")
+        for y in range(PLAT + 1, 22):
+            q = (x - 1, y, z) if f == "east" else (x, y, z + 1)
+            v.pose(*q, TREILLIS)
+    # ---- gravats et graphite dans le hall
+    for cx, cz, r, h in ((52, 24, 4.5, 3), (34, 22, 3, 2), (55, 36, 3, 2), (30, 44, 3.2, 2.4), (47, 20, 3, 2)):
+        G = {(x, z): max(0, int(h + 1 - math.hypot(x - cx, z - cz) * (h + 1) / (r + .6) + .6 * math.sin(x * 2 + z))) for x, z in rond(cx, cz, r) if v.lire(x, PLAT, z) > 1}
+        eboulis(v, relief(v, G), PLAT + 1)
+    for x, z in ((36, 41), (45, 40), (29, 33), (50, 33), (54, 45), (33, 36), (48, 44)):
+        if v.libre(x, PLAT + 1, z) and v.lire(x, PLAT, z) > 1:
+            v.pose(x, PLAT + 1, z, "polished_basalt[axis=%s]" % "xyz"[(x + z) % 3])
+    # ---- salle des pompes (est)
+    for k, z in enumerate((20, 29, 38)):
+        for y, r, e in ((1, 2, BET), (2, 2, "d:panneau_carlingue"), (3, 2, "d:panneau_carlingue"), (4, 2, "d:panneau_carlingue"), (5, 2, SOMBRE), (6, 1, "d:carlingue_grise"), (7, 1, "d:carlingue_grise"), (8, 2, SOMBRE),
+                        (9, 2, "lapis_block"), (10, 2, "lapis_block"), (11, 2, "lapis_block"), (12, 1, SOMBRE)):
+            for x, c in rond(55, z, r):
+                if v.libre(x, y, c):
+                    v.pose(x, y, c, e)
+        tuyau(v, [(52, 3, z), (51, 3, z), (51, 5, z)], GROS_GRIS)
+        tuyau(v, [(51, 5, z + 1), (51, 10, z + 1)], GROS_GRIS) if False else None
+    P = {(x, z) for x in (51, 52) for z in range(Z0 + 9, 49)} | {(x, 48) for x in range(51, 60)}
+    for x, z in P:
+        if v.libre(x, 7, z):
+            v.pose(x, 7, z, "d:tole_larmee")
+    P = {q for q in P if "tole_larmee" in v.nom_de(q[0], 7, q[1])}
+    garde(v, P, 7)
+    for i in range(7):                                                # escalier du bas vers la passerelle
+        x = 53 + i if False else 59 - i
+        v.pose(x, 1 + i, 47, "d:tole_larmee_escalier[facing=west]")
+        for q in range(1, 1 + i):
+            v.pose(x, q, 47, TREILLIS)
+        v.pose(x, 7, 48, "d:tole_larmee")
+        if "garde_corps" in v.nom_de(x, 8, 47):
+            v.pose(x, 8, 47, "air")
+    v.pose(53, 7, 47, "d:tole_larmee_escalier[facing=west]")
+    # ---- salle des séparateurs (ouest) : deux ballons, forêt de tuyaux
+    for x in (22, 27):
+        for z in range(24, 47):
+            for dx in range(-2, 3):
+                for dy in range(-2, 3):
+                    if dx * dx + dy * dy <= 5:
+                        v.pose(x + dx, 10 + dy, z, SOMBRE if z in (24, 30, 38, 46) else "d:panneau_carlingue")
+        for z in (26, 34, 43):
+            v.boite(x, 1, z, x, 7, z, BET)
+        for z in range(28, 46, 4):
+            for y in range(1, 8):
+                v.pose(x + 1, y, z, "d:gaine_calorifugee" if z % 8 else GROS_GRIS) if v.libre(x + 1, y, z) else None
+    for z in range(24, 47):
+        for x in (24, 25):
+            pass
+    # ---- escalier du bloc (milieu sud) : 0, 5, 10, 15
+    for y in (5, 10):
+        for x in range(31, 50):
+            for z in range(41, Z1):
+                v.pose(x, y, z, CLAIR)
+    for y in (5, 10):
+        for x in range(45, 49):
+            for z in range(41, 44):
+                v.pose(x, y, z, "air")
+    for x in range(45, 49):
+        for z in range(41, 44):
+            v.pose(x, PLAT, z, ""), v.pose(x, PLAT - 1, z, "air")
+    for y in (0, 5, 10):
+        cage(v, 45, y, 45, 5, "north", 2, "d:beton_banche_escalier", CLAIR)
+    for y in (5, 10, 15):
+        for x in (47, 48):
+            if v.libre(x, y + 1, 43):
+                v.pose(x, y + 1, 43, "d:garde_corps[south=true]")
+        for z in (41, 42, 43):
+            if y < 15:
+                v.pose(44, y + 1, z, "d:garde_corps[east=true]") if v.libre(44, y + 1, z) else None
+            else:
+                for x, f in ((44, "east"), (49, "west")):
+                    if v.lire(x, y, z) > 1 and v.libre(x, y + 1, z):
+                        v.pose(x, y + 1, z, avec("d:garde_corps", **{h: h == f for h in HOR}))
+        if y == 15:
+            for x in range(45, 49):
+                if v.lire(x, y, 40) > 1 and v.libre(x, y + 1, 40):
+                    v.pose(x, y + 1, 40, "d:garde_corps[south=true]")
+    # portes : du bloc de commande vers l'escalier (0, 5, 10), vers les pompes, les séparateurs, la cuve
+    for y in (0, 5, 10):
+        v.vide(39, y + 1, Z1, 40, y + 2, Z1)
+        for x, c in ((39, "left"), (40, "right")):
+            v.porte(x, y + 1, Z1, "b:metal_door", "north", c, y == 5) if y != 5 or x == 39 else v.pose(x, y + 1, Z1, BET)
+        if y == 5:
+            v.pose(40, y + 2, Z1, BET)
+    for x, f in ((30, "west"), (50, "east")):
+        v.vide(x, 1, 45, x, 2, 45)
+        v.porte(x, 1, 45, "b:metal_door", f)
+    v.vide(50, 8, 46, 50, 9, 46) if False else None
+    v.vide(38, 1, 40, 39, 3, 40)
+    # sas du niveau 5 et 10 : combinaisons, bancs, butin
+    for x, y, z, n, f in ((32, 11, 41, "=d:armoire_combinaisons", "south"), (33, 11, 41, "=d:armoire_combinaisons", "south"), (35, 11, 41, "=d:combinaison_nrbc", "south"), (42, 11, 41, "l:t5_caisse_nrbc", "south"),
+                          (31, 11, 47, "l:t5_kit_decontamination", "east"), (35, 11, 48, "siege_gare", "north"), (32, 6, 41, "paillasse_labo", "south"), (35, 6, 41, "paillasse_labo_cassee", "south"),
+                          (31, 6, 45, "l:t6_frigo_labo", "east"), (31, 6, 48, "l:t5_glaciere_vaccins", "east"), (42, 6, 48, "l:t4_caisse_medicale", "north"), (33, 1, 41, "l:t5_caisse_transmissions", "south"),
+                          (36, 1, 48, "l:t4_sacs_sable", "north"), (32, 1, 48, "=d:fut_radioactif", "south"), (33, 1, 48, "=d:fut_renverse", "south")):
+        objet(v, x, y, z, n, f)
+    # butin des profondeurs et du hall
+    for x, y, z, n, f in ((33, 1, 16 + 20, "", ""),):
+        pass
+    for x, y, z, n, f in ((31, 1, 37, "t6_caisson_plomb", "east"), (33, 1, 38, "t5_caisse_nrbc", "north"), (48, 1, 38, "t6_fut_biologique", "west"), (58, 1, 25, "t5_bloc_batteries", "west"),
+                          (58, 1, 34, "t4_caisse_genie", "west"), (59, 8, 48, "t6_caisse_labo", "west"), (20, 1, 28, "t4_bobine_cable", "east"), (29, 1, 40, "t5_caisse_medicale_onu", "west"),
+                          (20, 1, 48, "t6_capsule_echantillons", "east"), (57, 16, 47, "t5_poste_commandement", "west"), (22, 16, 47, "t6_caisse_scellee", "north"), (52, 23, 48, "t5_poste_observation", "north"),
+                          (57, 23, 48, "t6_station_satellite", "north"), (36, 16, 46, "t5_robot_demineur", "north")):
+        if not v.conteneur(x, y, z, n, f):
+            pass
+    k = fond_h.get((44, 33), 0)
+    for x, z in ((44, 32), (43, 33), (42, 34)):
+        k = fond_h.get((x, z), 0)
+        if v.libre(x, k + 1, z):
+            v.conteneur(x, k + 1, z, "t6_capsule_echantillons", "north")
+            break
+    for x, y, z in ((40, 13, 45), (34, 8, 44), (52, 5, 25), (54, 12, 46), (25, 6, 47), (34, 5, 38), (45, 8, 17)):
+        if v.libre(x, y, z):
+            v.pose(x, y, z, "d:lampe_urgence")
+    # butoirs de lumière au plafond du sous-sol
+    for x, z in ((25, 30), (25, 42), (56, 24), (56, 33), (40, 44)):
+        if v.libre(x, PLAT - 2, z):
+            v.meuble(x, PLAT - 2, z, "neon_plafonnier" if (x + z) % 3 else "neon_plafonnier_eteint", "south")
+    v.entree(CX, 1, "north", principale=False)
+
+
+def cheminee(v, alea, x=12, z=36):
+    """Annexe de ventilation à l'ouest du réacteur et sa cheminée haubanée d'une charpente, 74 de haut."""
+    for a in range(5, 19):
+        for c in range(26, 47):
+            bord = a in (5, 18) or c in (26, 46)
+            v.pose(a, 0, c, CLAIR), v.pose(a, -1, c, "stone")
+            for y in range(1, 11):
+                v.pose(a, y, c, (BET if y < 4 or (a + c) % 6 == 0 and False else BLANC) if bord else "air")
+            v.pose(a, 11, c, BET)
+            if bord:
+                v.boite(a, -4, c, a, 0, c, BET)
+                v.pose(a, 12, c, "d:beton_banche_dalle[type=bottom]")
+    for c in range(28, 46, 3):
+        for y in (6, 7):
+            v.pose(5, y, c, "glass_pane" if alea.random() > .2 else "air")
+    v.porte(9, 1, 46, "spruce_door", "south"), v.entree(9, 47, principale=False)
+    # la cheminée : pied, charpente rouge, fût blanc à bandes rouges
+    top = charpente(v, x, z, 12, ((5, 10), (5, 10), (4, 8), (4, 8), (3, 6)), TREILLIS_ROUGE)
+    s = rond(x, z, 2)
+    for y in range(1, 78):
+        for a, c in couronne(s):
+            v.pose(a, y, c, "d:panneau_polaire_rouge" if y > 60 and (y - 60) // 5 % 2 == 0 else "d:panneau_polaire_blanc" if y > 11 else BET)
+        for a, c in s - couronne(s):
+            v.pose(a, y, c, "air" if y > 2 else BET)
+    pl = rond(x, z, 4) - s
+    for a, c in pl:
+        v.pose(a, 58, c, "d:tole_larmee")
+    garde(v, pl | s, 58)
+    v.pose(x + 3, 59, z + 1, "d:lampe_rouge_fixe[allume=true,facing=south]"), v.pose(x - 3, 59, z - 1, "d:lampe_rouge_fixe[allume=true,facing=north]")
+    # gaine qui vient du réacteur, ventilateurs dedans
+    for a in range(15, 20):
+        for c in (35, 36, 37):
+            for y in (7, 8, 9):
+                if c != 36 or y != 8:
+                    v.pose(a, y, c, "d:panneau_polaire_gris")
+    for c in (30, 42):
+        v.boite(8, 1, c, 9, 2, c + 1, "d:panneau_carlingue"), v.boite(8, 3, c, 9, 3, c + 1, SOMBRE)
+    for a, b_, c, n, f in ((16, 1, 28, "t4_caisse_genie", "south"), (6, 1, 33, "t5_bloc_batteries", "east"), (16, 1, 44, "t4_futs", "north"), (6, 1, 28, "t6_caisse_scellee", "east")):
+        v.conteneur(a, b_, c, n, f)
+    v.meuble(14, 1, 28, "armoire_electrique", "south"), v.meuble(13, 1, 28, "armoire_electrique_ouverte", "south")
+    v.pose(8, 5, 36, "d:lampe_urgence") if v.lire(8, 6, 36) > 1 else None
+
+
 @batiment("radio_centrale", "industrie", (80, 90, 94), niveau=6, zones=("radio",), cave=8, unique=True, note="centrale nucléaire : réacteur éventré, bloc de commande (couloir doré, salle de commande ronde), salle des turbines")
 def radio_centrale(v, alea, o):
-    salle_turbines(v, alea)
-    bloc_commande(v, alea)
-    machines(v, TX0, 5, TZ0, TX1, 13, TZ1)
-    machines(v, 32, 1, 71, 40, 5, 79)
+    p = o.get("partie")                                               # essais : 1 turbines, 2 commande, 3 réacteur, 4 cheminée
+    if p in (None, 1):
+        salle_turbines(v, alea)
+    if p in (None, 2):
+        bloc_commande(v, alea)
+    if p in (None, 3):
+        reacteur(v, alea)
+    if p in (None, 4):
+        cheminee(v, alea)
+    if p in (None, 1):
+        machines(v, TX0, 5, TZ0, TX1, 20, TZ1)
+        machines(v, 32, 1, 71, 40, 5, 79)
+    if p in (None, 3):
+        machines(v, RX0, 1, RZ0, RX1, 14, RZ1)
+    if p in (None, 4):
+        machines(v, 5, 1, 26, 18, 11, 46)

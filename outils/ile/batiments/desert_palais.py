@@ -312,7 +312,7 @@ D.....L..K
     v.boite(20, 1, 3, 26, 1, 5, "white_wool")                                         # estrade, siège, tapis d'honneur
     for x in range(20, 27):
         v.pose(x, 1, 6, "d:pierre_sable_escalier[facing=north,half=bottom]")
-    v.pose(23, 2, 3, "c:fauteuil_club")
+    v.meuble(23, 2, 3, "fauteuil_use", "south")
     v.pose(21, 2, 3, "d:lampe_orientale_sol"); v.pose(25, 2, 3, "d:lampe_orientale_sol")
     v.pose(20, 2, 4, "d:jarre[taille=grand]"); v.pose(26, 2, 4, "d:jarre[taille=grand]")
     D.tapis(v, 22, 7, 24, 11, 1, "berbere")
@@ -348,14 +348,12 @@ D.....L..K
     v.vide(22, 1, 12, 24, 5, 12)
     for x, f in ((22, "west"), (24, "east")):
         v.pose(x, 5, 12, "d:pierre_sable_escalier[facing=%s,half=top]" % f)
-    for x in (13, 33):
-        _baie_centrale(v, x, x, 22, 24, 1, 4, "z", m.mur)
+    for x in (13, 33):                                                                # passages ouest et est vers le jardin : linteau de bois
+        v.vide(x, 1, 22, x, 3, 24)
         v.boite(x, 5, 22, x, 5, 24, "d:bois_palmier")
     v.boite(13, 4, 16, 13, 4, 30, "d:stuc_sculpte"); v.boite(33, 4, 16, 33, 4, 30, "d:stuc_sculpte")
     for x in (13, 33):
-        for z in (22, 24):
-            v.pose(x, 4, z, "d:pierre_sable_escalier[facing=%s,half=top]" % ("north" if z == 22 else "south"))
-        v.pose(x, 4, 23, "air")
+        v.boite(x, 4, 21, x, 4, 25, "stripped_dark_oak_log[axis=z]")
     v.boite(14, 4, 15, 18, 4, 15, "d:stuc_sculpte"); v.boite(28, 4, 15, 32, 4, 15, "d:stuc_sculpte")
     v.boite(14, 4, 31, 18, 4, 31, "d:stuc_sculpte"); v.boite(28, 4, 31, 32, 4, 31, "d:stuc_sculpte")
     # ------------------------------------------------------------------ jardin : canaux en croix, bassin central, quatre carrés plantés

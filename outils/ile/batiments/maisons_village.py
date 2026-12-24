@@ -176,7 +176,7 @@ def maison_plain_pied(v, alea, o):
         v.boite(x, 1, z, x, 3, z, p.bois + "_fence")
     v.conteneur(19, 1, 8, choix(alea, o, "voiture", ["vehicules_voiture_civile_5_bleue", "vehicules_voiture_civile_1_jaune", "vehicules_voiture_civile_1_rouge"]), "south")
     v.entree(20, 13, "south", 1, False)
-    v.conteneur(18, 1, 3, "t1_etagere_garage", "south"); v.conteneur(19, 1, 3, "t2_caisse_outils", "south"); v.conteneur(18, 1, 13, "t1_bac_roulant", "south")
+    v.conteneur(22, 1, 12, "t1_bac_roulant", "west")
     # bardage de bois autour de l'entrée
     for x in list(range(8, 11)):
         for y in range(1, 4):

@@ -3,6 +3,7 @@ import math
 
 from registre import batiment
 from _maritime import AIR, VEC, OPP, Repere, anneau, cheminee, colimacon, combles, fenetre, garde_ronde, gros_oeuvre, lucarne, rond, vers_centre
+from _maritime_meubles import echanger, fouiller, ranger
 from _salles import porte_a_carte, salle
 
 BLANC, USE, PIERRE = "d:enduit_blanc", "d:enduit_blanc_use", "smooth_stone"
@@ -147,6 +148,12 @@ def capitainerie(v, alea, o):
     for dx, dz, f, n in ((0, 5, "north", "t3_malle_pompier"), (-2, 5, "north", "t4_poste_radio"), (2, 5, "north", "t3_mirador_coffre")):
         K(cx + dx, y, cz + dz, n, f)
     v.pose(cx - 1, F + 4, cz, "d:lampe_urgence")
+    # meubles à fouiller : la salle à carte et les archives sont les pièces « signature »
+    echanger(v, {"t3_cage_scelles": "t3_etagere_scelles", "t4_caisse_radio": "t4_caisse_radio", "t3_armoire_fusils": ("t3_armoire_fusils", "t4_armoire_fusils_ouverte"), "t4_caisses_munitions": "t4_etagere_militaire_penchee", "t3_caisse_douane": None,
+                 "t4_rations": None, "t3_caisse_preuves": None, "t1_frigo_boissons": "nourriture2_refrigerateur_ouvert", "nourriture2_loot_nourriture_4": None, "t1_bibliotheque": "t2_bibliotheque", "t1_vestiaire": "t2_casiers_ecole_ouverts", "t2_materiel_camping": None})
+    v.conteneur(9, 1, 7, "t3_etagere_scelles_tombee", "south")
+    fouiller(v, {"etagere_archives": "t3", "etagere_archives_penchee": "t3", "cartons_eventres": "t2", "bureau_travail": "t2|t3", "classeur_ouvert": "t2", "comptoir_accueil": ("t2", 1), "table_tactique": "t4"})
+    ranger(v, (cx - 5, F + 1, cz - 5, cx + 5, cz + 5), ["t3_pupitre_commande"])
     v.entree(12, Z1 + 3, "south"); v.entree(0, 9, "west", principale=False)
 
 
@@ -229,6 +236,11 @@ def douane(v, alea, o):
     R.couchette(16, 6, 13, "west") if v.libre(16, 6, 13) else None; K(14, 6, 13, "t1_vestiaire", "north"); K(18, 6, 9, "t3_casier_police", "south"); K(14, 6, 9, "t3_gilet_caisse", "east"); v.pose(16, 8, 11, "d:lampe_suspendue[taille=petit]")
     M(14, 6, 7, "douche", "north"); M(16, 6, 3, "toilettes", "south"); M(18, 6, 4, "lavabo_colonne", "west"); K(18, 6, 6, "t2_trousse_secours", "west")
     M(3, 6, 3, "lit_simple", "east"); K(2, 6, 7, "t2_armoire", "east"); K(5, 6, 7, "t1_tiroir_tombe", "north")
+    # meubles à fouiller : réserve des saisies et archives
+    echanger(v, {"t3_cage_scelles": "t3_etagere_scelles", "t3_caisse_douane": (None, "t3_etagere_scelles_penchee"), "t3_caisse_cartouches": None, "t3_sac_saisie": None, "t1_valise_ouverte": None, "t1_tiroir_tombe": None, "t2_cartons": None,
+                 "t1_vestiaire": "t3_casier_militaire_ouvert", "t1_classeur_metal": ("t2_classeur_ouvert", "t1_classeur_metal", None)})
+    ranger(v, (14, 1, 3, 18, 6), ["t3_etagere_scelles_tombee"], milieu=True)
+    fouiller(v, {"etagere_archives": "t3", "etagere_archives_tombee": "t3", "cartons_eventres": "t2", "bibliotheque": "t2", "bureau_travail": "t2|t3", "photocopieur": "t1", "comptoir_accueil": ("t2", 1), "lavabo_colonne": "soins2"})
     v.entree(10, Z1 + 3, "south"); v.entree(0, 8, "west", principale=False)
 
 
@@ -298,4 +310,9 @@ def bar_port(v, alea, o):
     v.boite(X0, 0, Z1 + 1, X1, 0, Z1 + 4, "cobblestone")
     v.boite(X0, -2, Z1 + 1, X1, -1, Z1 + 4, G)
     M(3, 1, Z1 + 3, "table_bistrot", "south"); M(2, 1, Z1 + 3, "chaise_bistrot", "east"); M(4, 1, Z1 + 3, "chaise_bistrot", "west"); M(11, 1, Z1 + 3, "parasol", "south"); M(12, 1, Z1 + 3, "chaise_bistrot", "west"); K(1, 1, Z1 + 1, "t1_poubelle_metal", "south"); M(13, 1, Z1 + 1, "jardiniere", "south")
+    # meubles à fouiller : la cave aux conserves
+    echanger(v, {"t2_etagere_conserves": "nourriture2_etagere_conserves_penchee", "t1_caisses_biere": ("t1_caisses_biere", None), "t1_panier_linge": None, "t1_valise_ouverte": None, "nourriture2_loot_nourriture_4": None, "t1_poubelle_metal": None,
+                 "t2_tonneau": ("t2_tonneau", None), "t2_casier_vin": ("t2_casier_vin", "t2_casier_vin"), "t2_commode": None})
+    ranger(v, (6, -4, 2, 11, 7), ["nourriture3_etagere_conserves"]); ranger(v, (6, -4, 2, 11, 7), ["nourriture1_etagere_conserves_tombee"], milieu=True)
+    fouiller(v, {"cuisine_meuble_bas": "nourriture2", "cuisine_evier": "t1", "cuisine_meuble_casse": "nourriture1", "table_chevet": "t2"})
     v.entree(7, Z1 + 4, "south"); v.entree(9, 0, "north", principale=False)

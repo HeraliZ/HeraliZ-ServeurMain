@@ -20,8 +20,8 @@ SOUS = """
 #C.uu.S..aa.C+....+RRR.1.2.3.#
 #............+....+..........#
 #C..aa.AA.aa.+....+R..45.88..#
-#....*.......+....+...*.....2#
-#C..aa..aa..u+....+R.........#
+#....*..MM...+....+...*.....2#
+#C..aa..MM..u+....+R.........#
 #++++++d++++++....+++d+++++++#
 #..*.....*.......*.....*.....#
 #............................#
@@ -83,7 +83,9 @@ def commissariat(v, alea, o):
     b = Ville(v, o.get("palette", ("brique_gris", "claire_gris", "blanche_gris")[int(alea.integers(3))]), 3, 3)
     P, ox, oz = b.P, b.ox, b.oz
     P.update(porte="birch_door", porte_int="spruce_door", sol="d:linoleum_gris", poteau="d:beton_peint_bleu", lampe="c:neon_plafond")
-    s = b.etage(SOUS, -5, 4, LEG, sol="smooth_stone", mur="smooth_stone", dedans="d:beton_peint_bleu", cloison="d:beton_peint_bleu", casse=0)
+    leg = dict(LEG, a="l:t3_etagere_scelles", A="l:t3_etagere_scelles_penchee", M="l:t3_etagere_scelles_tombee")
+    leg["4"] = "l:t3_armoire_fusils_ouverte"
+    s = b.etage(SOUS, -5, 4, leg, sol="smooth_stone", mur="smooth_stone", dedans="d:beton_peint_bleu", cloison="d:beton_peint_bleu", casse=0)
     for c in range(7):                                               # cellules : grille, porte, lit de tôle
         x = 1 + 3 * c
         for y in range(-4, 0):
@@ -131,4 +133,4 @@ def commissariat(v, alea, o):
     b.user(3, 9, 0.05)
     v.entree(ox + 12, oz + 23, "south", 1)
     v.entree(ox + 22, oz - 3, "north", 1, principale=False)
-    b.finir()
+    b.finir(total=40, niveau=3)

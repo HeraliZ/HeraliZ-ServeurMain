@@ -5,6 +5,7 @@ import math
 
 from registre import batiment
 from _maritime import AIR, VEC, OPP, Repere, anneau, garde_ronde, rond
+from _maritime_meubles import echanger
 
 JAUNE, OXYDE, OXE = "yellow_terracotta", "d:roche_rouge", "d:roche_rouge_escalier"
 FER, TOLE, DALLE = "d:tole_larmee_mur", "d:tole_larmee", "d:tole_larmee_dalle"
@@ -124,6 +125,7 @@ def conteneurs_pile(v, alea, o):
             v.pose(X + 14, y, Z + 11, "d:echelle_jaune[facing=west]")
     C = lambda x, y, z, n, f: v.conteneur(X + x, y, Z + z, n, f)  # noqa: E731
     C(16, 2, 10, "t3_caisse_douane", "east"); C(16, 2, 11, "t2_cartons", "east"); C(19, 2, 11, "t1_cartons_ecrases", "north"); C(21, 2, 10, "t3_caisse_pieges", "south")
+    echanger(v, {"t2_cartons": "t3_cartons_eventres", "t3_caisse_pieges": "t4_caisses_militaires_renversees"})
     C(11, 2, 19, "t2_bac_rangement", "west"); C(11, 2, 20, "t3_caisse_cartouches", "west"); C(8, 2, 20, "t2_sac_randonnee", "north"); C(26, 1, 20, "t1_fut_brule", "west")
     v.meuble(X + 6, 2, Z + 19, "lit_camp_militaire", "west"); v.pose(X + 24, 1, Z + 21, "d:gravats[taille=petit]"); v.meuble(X + 26, 1, Z + 4, "touret_cable", "west")
     v.notes["sol"] = ""

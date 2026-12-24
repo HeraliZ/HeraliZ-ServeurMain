@@ -345,7 +345,7 @@ def immeuble(v, alea, commerce, palette, etages=3, balcon=True, plans=None, o={}
     b.user(2, ya - 1, 0.04)
     v.entree(ox + 6, oz + 17, "south", 1)
     v.entree(ox + 15, oz + 17, "south", 1, principale=False)
-    b.finir()
+    b.finir(total=22 + 3 * etages, niveau=c.get("niveau", 1))
     return b
 
 

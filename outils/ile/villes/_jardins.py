@@ -62,18 +62,30 @@ def annexes(v, styles=("pavillon", "maison", "village", "chalet"), part_garage=.
             r["parent"] = b["n"]
             return r
         if not a_garage and al.random() < part_garage:
-            for i, j in ((lo.w + 1, -lo.p + 2), (-9, -lo.p + 2), (lo.w + 1, -lo.p - 4), (-9, -lo.p - 4), (lo.w + 2, -lo.p + 6)):
-                r = poser("urbain_garage", i, j)
+            nom = al.choice(("urbain_garage", "jardin_garage", "urbain_garage"))
+            g = 9 if nom == "urbain_garage" else 12
+            for i, j in ((lo.w + 1, -lo.p + 2), (-g, -lo.p + 2), (lo.w + 1, -lo.p - 4), (-g, -lo.p - 4), (lo.w + 2, -lo.p + 6)):
+                r = poser(nom, i, j)
                 if r:
                     r["garage"] = True
                     break
         t = al.random()
-        petit = "urbain_serre" if t < part_serre else "urbain_bucher" if t < part_serre + part_bucher else "urbain_abri" if t < part_serre + part_bucher + part_abri else None
+        petit = al.choice(("urbain_serre", "jardin_serre")) if t < part_serre else al.choice(("urbain_bucher", "jardin_bois")) if t < part_serre + part_bucher else \
+            al.choice(("urbain_abri", "jardin_cabanon")) if t < part_serre + part_bucher + part_abri else None
         if petit:
             l = [(i, -lo.p - dj) for dj in (13, 12, 14, 11, 10, 9) for i in (0, lo.w - 6, 3, lo.w - 9, -3, lo.w - 2)]
             al.shuffle(l)
             for i, j in l:
-                if poser(petit, i, j, dq=al.choice((0, 0, 1, 3)) if petit != "urbain_bucher" else 0):
+                if poser(petit, i, j, dq=al.choice((0, 0, 1, 3)) if petit not in ("urbain_bucher", "jardin_bois") else 0):
+                    break
+        autre = al.choice((None, None, "jardin_tonnelle", "jardin_barbecue", "jardin_jeux", "jardin_niche", "jardin_potager", None))
+        if autre:
+            f = U.fiche(autre, 0, b["q"])
+            l, q = (f.l, f.p) if b["q"] % 2 == 0 else (f.p, f.l)
+            c = [(i, -lo.p - q - dj) for dj in (1, 2, 3, 5) for i in range(-3, lo.w + 4 - l, 2)]
+            al.shuffle(c)
+            for i, j in c[:14]:
+                if poser(autre, i, j, ecart=1):
                     break
     v.lot = None
 
@@ -483,7 +495,7 @@ def alignement(v, rue, cote, d0, d1, ecart, pas=12, fam="hetre", ks=(1, 2, 3), a
     return n
 
 
-def parking(v, x0, z0, x1, z1, sens="x", al=None, plein=.28, sol="asphalte", lampes=True):
+def parking(v, x0, z0, x1, z1, sens="x", al=None, plein=.28, sol="asphalte", lampes=True, entrees=(), rangs=None):
     """Parking : rangées de places de 4 × 7 séparées par des bandes, allées de 7 entre deux rangées. sens : direction des rangées."""
     al = al or random.Random(graine_de(v.id, x0, z0, "parking"))
     m = cases(v, x0=x0, z0=z0, x1=x1, z1=z1)
@@ -496,8 +508,12 @@ def parking(v, x0, z0, x1, z1, sens="x", al=None, plein=.28, sol="asphalte", lam
         rangees.append((j, "bas" if k % 2 == 0 else "haut"))
         j += 14 if k % 2 == 0 else 7
         k += 1
-    for j, _ in rangees:
+    for nr, (j, _) in enumerate(rangees):
+        if rangs is not None and nr not in rangs:
+            continue
         for i in range(2, L - 4, 5):
+            if nr == 0 and any(e - 3 <= i <= e + 7 for e in entrees):
+                continue
             for q in range(7):
                 a, b = (x0 + i, z0 + j + q) if sens == "x" else (x0 + j + q, z0 + i)
                 if q < 6:

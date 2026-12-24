@@ -97,8 +97,9 @@ def navire(v, x0, cz):
     volee(13, -4, 8, "west", -2)                                         # de la machine au pont 3 (arrive en i = 5)
     volee(7, 4, 4, "east", 2)                                            # du pont 3 au pont 7
     volee(12, 8, 4, "west", -2)                                          # du pont 7 à la passerelle (y 11)
-    for d, f in ((3, "s"), (-3, "n")):
-        v.porte(x0 + 13, 4, cz + d, "d:porte_arctique", FA[f])
+    v.porte(x0 + 13, 4, cz + 3, "d:porte_arctique", "south"); v.porte(x0 + 15, 4, cz + 1, "d:porte_arctique", "east")
+    for i in range(6, 10):
+        garde(v, x0 + i, 4, cz - 1, "n")
     v.porte(x0 + 14, 8, cz + 1, "d:porte_arctique", "east")
     # ------------------------------------------------------------------ cale : panneau ouvert, échelle, grue de bord
     for i in range(18, 29):
@@ -117,14 +118,14 @@ def navire(v, x0, cz):
     for k in range(1, 9):
         v.pose(x0 + 16 + k, 9 + (k // 4), cz, PO)
     v.pose(x0 + 24, 10, cz, "chain[axis=y]"); v.pose(x0 + 24, 9, cz, "chain[axis=y]"); v.pose(x0 + 24, 8, cz, "d:crochet_grue")
-    meubler(v, x0, 0, cz, "33 0 e d:treuil_cable 5 ; 30 -2 e bitte_amarrage 4 ; 30 2 e bitte_amarrage 4 ; 36 0 o t4_bobine_cable 6")
+    meubler(v, x0, 0, cz, "33 0 e d:treuil_cable 5 ; 30 -3 e bitte_amarrage 5 ; 30 3 e bitte_amarrage 5 ; 36 0 o t4_bobine_cable 6")
 
 
 @batiment("arctique_port", "arctique", (100, 34, 70), niveau=5, zones=("arctique",), cave=14, unique=True, variantes=1,
           note="port pris par la glace : quai, entrepôt, bureau, grue, ponton, ravitailleur polaire coincé (cale, machine, cabines, passerelle), banquise")
 def arctique_port(v, alea, o):
     v.notes["sol"] = "eau"
-    X0, X1, Z0, Z1 = 14, 78, 6, 22                                       # quai
+    X0, X1, Z0, Z1 = 14, 87, 6, 22                                       # quai
     v.boite(X0, 0, Z0, X1, 0, Z1, "d:beton_piste")
     v.boite(X0, -4, Z0, X1, -1, Z1, BP)
     v.boite(X0, -13, Z1, X1, -1, Z1, BP); v.boite(X0, -13, Z0, X0, -1, Z1, BP); v.boite(X1, -13, Z0, X1, -1, Z1, BP)
@@ -146,22 +147,22 @@ def arctique_port(v, alea, o):
         garde(v, 34, k + 2, z, "o"); garde(v, 35, k + 2, z, "e")
     for x in (34, 35):
         v.pose(x, 3, 23, "d:tole_larmee_dalle[type=top]"); v.vide(x, 4, 23, x, 6, 24)
-    v.entree(46, Z0 + 1, "north")
+    v.entree(38, Z0 + 1, "north")
     # ------------------------------------------------------------------ meubles du navire
     N = 18
     meubler(v, N, 0, 28, """
-        3 -1 e t5_groupe_electrogene -4 ; 4 2 e pupitre_commande -4 ; 7 1 s moteur_diesel -4 ; 7 2 s moteur_diesel -4 ; 10 1 s moteur_diesel -4 ; 10 2 s moteur_diesel -4 ; 3 1 e armoire_electrique -4 ; 13 3 n t3_etabli_outils -4 ; 5 3 n t4_caisse_genie -4
-        17 3 n t5_palette_largage -4 ; 20 3 n t5_etagere_militaire -4 ; 23 3 n t5_etagere_polaire_penchee -4 ; 26 3 n d:caisse_materiel_polaire -4 ; 27 2 n t6_caisse_missiles -4 ; 30 1 o t6_conteneur_securise -4 ; 30 -1 o t5_caisse_lance_roquettes -4 ; 22 -2 s t4_futs -4
-        25 -2 s t5_etagere_polaire -4 ; 27 -2 s etagere_polaire -4 ; 17 -2 s t4_caisse_bois_longue -4 ; 21 0 s t4_caisses_militaires_renversees -4
-        4 1 e table_cuisine 4 ; 5 0 o chaise_bois 4 ; 9 -2 s cuisine_evier 4 ; 10 -2 s cuisine_plaques 4 ; 11 -2 s nourriture4_refrigerateur 4 ; 12 -2 s nourriture4_loot_nourriture_3 4 ; 6 -2 s cuisine_meuble_bas 4 ; 14 -1 o t4_cantine 4 ; 14 0 o casier_militaire 4
-        5 -1 s lit_simple 8 ; 5 1 e t6_coffre_code 8 ; 5 2 n t5_bureau_militaire 8 ; 8 -2 s t4_cantine_officier 8 ; 13 -1 o t5_casier_militaire_ouvert 8 ; 9 -2 s casier_militaire 8 ; 7 2 n t4_sac_marin 8 ; 7 0 s papiers_au_sol 8
-        13 -1 o =d:console_navigation 12 ; 13 0 o =d:barre_navire 12 ; 13 1 o =d:console_sonar 12 ; 13 2 o =d:transmetteur_ordres 12 ; 13 -2 o =d:radar_bord 12 ; 8 3 n t5_table_tactique 12 ; 10 3 n t5_caisse_optiques 12 ; 8 -3 s t6_station_satellite 12 ; 10 -3 s d:radio_militaire 12 ; 12 0 e fauteuil_use 12""")
+        3 -1 e t5_groupe_electrogene -4 ; 4 2 e pupitre_commande -4 ; 7 1 s moteur_diesel -4 ; 7 2 s moteur_diesel -4 ; 10 1 s moteur_diesel -4 ; 10 2 s moteur_diesel -4 ; 3 1 e armoire_electrique -4 ; 13 2 n t3_etabli_outils -4 ; 5 2 n t4_caisse_genie -4
+        19 2 n t5_palette_largage -4 ; 21 2 n t5_etagere_militaire -4 ; 24 2 n t5_etagere_polaire_penchee -4 ; 26 2 n d:caisse_materiel_polaire -4 ; 28 2 n t6_caisse_missiles -4 ; 30 1 o t6_conteneur_securise -4 ; 30 -1 o t5_caisse_lance_roquettes -4 ; 22 -2 s t4_futs -4
+        25 -2 s t5_etagere_polaire -4 ; 27 -2 s etagere_polaire -4 ; 17 -2 s t4_caisse_bois_longue -4 ; 22 0 s t4_caisses_militaires_renversees -4
+        4 1 e table_cuisine 4 ; 5 0 o chaise_bois 4 ; 10 -2 s cuisine_evier 4 ; 11 -2 s cuisine_plaques 4 ; 12 -2 s nourriture4_refrigerateur 4 ; 13 -2 s nourriture4_loot_nourriture_3 4 ; 14 -2 s cuisine_meuble_bas 4 ; 14 -1 o t4_cantine 4 ; 11 2 n casier_militaire 4 ; 4 -2 s t4_sac_eau 4
+        5 -1 s lit_simple 8 ; 5 1 e t6_coffre_code 8 ; 6 2 n t5_bureau_militaire 8 ; 8 -2 s t4_cantine_officier 8 ; 13 -1 o t5_casier_militaire_ouvert 8 ; 7 -2 s casier_militaire 8 ; 13 2 n t4_sac_marin 8 ; 7 0 s papiers_au_sol 8
+        13 -1 o =d:console_navigation 12 ; 13 0 o =d:barre_navire 12 ; 13 1 o =d:console_sonar 12 ; 13 2 o =d:transmetteur_ordres 12 ; 13 -2 o =d:radar_bord 12 ; 9 3 n t5_table_tactique 12 ; 10 3 n t5_caisse_optiques 12 ; 8 -3 s t6_station_satellite 12 ; 10 -3 s d:radio_militaire 12 ; 12 0 e fauteuil_use 12""")
     for x, y in ((N + 9, 6), (N + 9, 10), (N + 11, 14)):
         v.pose(x, y, 28, "c:ampoule_fil")
     for x, y in ((N + 8, 1), (N + 22, 1)):
         v.pose(x, y + 1, 28, "d:lampe_urgence") if v.lire(x, y + 2, 28) > 1 else None
     # ------------------------------------------------------------------ entrepôt du quai
-    a, b, c, d = 42, 60, 6, 15
+    a, b, c, d = 50, 68, 6, 15
     v.piece(a, 0, c, b, 6, d, mur=PB, sol="d:beton_piste", plafond=None)
     v.murs(a, 1, c, b, 1, d, BP)
     for x in range(a, b + 1, 6):
@@ -180,7 +181,7 @@ def arctique_port(v, alea, o):
         8 5 s chariot_elevateur ; 11 5 s t4_caisse_bois_longue ; 13 8 n t3_etabli_outils ; 9 8 n cartons_eventres ; 12 4 s t6_caisse_scellee""")
     v.pose(a + 6, 6, c + 4, "d:lampe_suspendue[taille=grand]"); v.pose(a + 13, 6, c + 4, "d:lampe_suspendue[taille=grand]")
     # ------------------------------------------------------------------ bureau du port : cabine sur un conteneur
-    e0, e1 = 66, 73
+    e0, e1 = 74, 81
     v.boite(e0, 1, 8, e1, 3, 13, "d:conteneur_paroi_gris[facing=south]"); v.boite(e0, 1, 8, e0, 3, 13, "d:conteneur_porte_gris[facing=west]")
     v.piece(e0, 4, 8, e1, 8, 13, mur=PB, sol=TL, plafond=PG)
     arete(v, rect(e0 - 1, 7, e1 + 1, 14), 8, "d:panneau_polaire_gris_escalier", "bottom", PG)
@@ -198,7 +199,7 @@ def arctique_port(v, alea, o):
     meubler(v, e0, 5, 8, "2 1 s t4_bureau_travail ; 2 2 n chaise_bureau ; 6 1 s d:radio_militaire ; 5 1 s t5_classeur_ouvert ; 1 4 n t4_porte_cartes ; 6 3 o t5_poste_observation ; 4 1 s tableau_liege 1 ; 6 4 n d:poele_a_bois_arctique ; 4 3 s papiers_au_sol")
     v.pose(e0 + 4, 7, 10, "c:ampoule_fil")
     # ------------------------------------------------------------------ grue du quai : quatre jambes de treillis, cabine orange, flèche au-dessus du navire
-    gx, gz = 26, 14
+    gx, gz = 42, 14
     for x in (gx, gx + 4):
         for z in (gz, gz + 4):
             v.boite(x, 1, z, x, 9, z, "d:treillis_acier"); v.pose(x, 0, z, BP)
@@ -209,10 +210,10 @@ def arctique_port(v, alea, o):
     v.piece(gx + 1, 10, gz, gx + 3, 14, gz + 3, mur=PO, sol=TL, plafond=PG)
     v.boite(gx + 1, 12, gz + 3, gx + 3, 13, gz + 3, "glass_pane")
     v.vide(gx + 3, 11, gz + 2, gx + 3, 12, gz + 2)
-    for z in range(gz - 3, gz + 21):
+    for z in range(gz - 3, gz + 18):
         v.pose(gx + 2, 15, z, "d:treillis_acier")
     v.boite(gx + 1, 14, gz - 5, gx + 3, 15, gz - 3, BP)
-    v.boite(gx + 2, 11, gz + 18, gx + 2, 14, gz + 18, "chain[axis=y]"); v.pose(gx + 2, 10, gz + 18, "d:crochet_grue")
+    v.boite(gx + 2, 8, gz + 16, gx + 2, 14, gz + 16, "chain[axis=y]"); v.pose(gx + 2, 7, gz + 16, "d:crochet_grue")
     for y in range(1, 11):
         if v.lire(gx + 4, y, gz + 2) in (0, 1):
             v.pose(gx + 4, y, gz + 2, PG)
@@ -225,24 +226,24 @@ def arctique_port(v, alea, o):
     v.conteneur(gx + 2, 11, gz + 1, "t5_caisse_optiques", "south")
     # ------------------------------------------------------------------ ponton sur pieux, au bout : une plate-forme
     for z in range(Z1 + 1, Z1 + 25):
-        for x in range(70, 74):
+        for x in range(80, 84):
             v.pose(x, 0 if z < Z1 + 3 else -1, z, "spruce_planks")
         if z % 5 == 0:
-            for x in (70, 73):
+            for x in (80, 83):
                 v.boite(x, -13, z, x, 0, z, "stripped_spruce_log")
-    v.boite(66, -1, Z1 + 25, 77, -1, Z1 + 28, "spruce_planks")
-    for x in (66, 77):
+    v.boite(76, -1, Z1 + 25, 87, -1, Z1 + 28, "spruce_planks")
+    for x in (76, 87):
         for z in (Z1 + 25, Z1 + 28):
             v.boite(x, -13, z, x, 0, z, "stripped_spruce_log")
-    meubler(v, 0, 0, 0, "68 48 s d:caisse_materiel_polaire ; 75 48 s t4_caisse_filet ; 76 50 n t3_bouee_sauvetage ; 68 50 n t5_reservoir_souple ; 71 33 e bitte_amarrage ; 72 43 o bitte_amarrage")
+    meubler(v, 0, 0, 0, "78 48 s d:caisse_materiel_polaire ; 85 48 s t4_caisse_filet ; 86 50 n t3_bouee_sauvetage ; 78 50 n t5_reservoir_souple ; 81 33 e bitte_amarrage ; 82 43 o bitte_amarrage")
     # ------------------------------------------------------------------ sur le quai : conteneurs, caisses, engins
     for (x, z, col) in ((16, 8, "rouge"), (16, 13, "gris")):
         v.boite(x, 1, z, x + 5, 3, z + 2, "d:conteneur_paroi_%s[facing=south]" % col); v.boite(x + 5, 1, z, x + 5, 3, z + 2, "d:conteneur_porte_%s[facing=east]" % col)
     v.vide(17, 1, 14, 21, 2, 14)
     v.conteneur(17, 1, 14, "t5_caisse_fusees", "east")
     meubler(v, 0, 1, 0, """
-        33 9 s chenillette ; 38 12 s t5_reservoir_souple ; 24 9 s d:fut_gele ; 25 9 s d:fut_gele ; 24 10 s d:fut_gele ; 62 18 s t4_caisse_genie ; 40 17 e d:traineau ; 55 19 o d:motoneige ; 75 16 n t4_bobine_cable
-        76 9 o d:caisse_materiel_polaire ; 63 8 s t4_jerricans""")
+        33 9 s chenillette ; 38 12 s t5_reservoir_souple ; 24 9 s d:fut_gele ; 25 9 s d:fut_gele ; 24 10 s d:fut_gele ; 70 18 s t4_caisse_genie ; 38 17 e d:traineau ; 58 19 o d:motoneige ; 84 16 n t4_bobine_cable
+        85 9 o d:caisse_materiel_polaire ; 71 8 s t4_jerricans""")
     # ------------------------------------------------------------------ banquise : plaques de glace (Voronoï), soudées près du quai et du navire, en floes au large
     pas = 7.5
     rg = v.alea
@@ -271,5 +272,5 @@ def arctique_port(v, alea, o):
                         v.pose(x, -1 + k, z, "blue_ice" if (n2[z, x] * 7) % 1 > 0.7 else "packed_ice")
             elif n1[z, x] > -0.4 and v.lire(x, -1, z) == 0 and D[1][0] - D[0][0] > w + 1.0:
                 v.pose(x, -1, z, "snow[layers=%d]" % int(1 + min(4, max(0, n1[z, x] * 1.5 + n2[z, x] * 0.6))))
-    hors_circulation(v, 14, 4, 6, 80, 30, 34)
+    hors_circulation(v, 14, 4, 6, 90, 30, 34)
     neige(v, 0, 0, v.l - 1, 34, 1, 0.42, 3, sauf=[(33, 19, 36, 24)])

@@ -6,7 +6,7 @@ from _ville import *  # noqa: E402,F401,F403
 
 LEG = {
     "F": "l:t3_tenue_feu", "L": "l:t3_devidoir_lances", "M": "l:t3_malle_pompier", "m": "l:t3_motopompe", "e": "l:t3_extincteurs", "E": "l:t3_extincteur_chariot", "C": "l:t3_caisse_securite_civile",
-    "!": "l:t3_malle_balisage", "s_": "", "S": "l:t3_sac_secours", "R": "=d:rack_bouteilles_plongee", "V": "casiers_ecole", "Z": "l:t1_vestiaire", "a": "etagere_archives", "T": "l:t2_etabli",
+    "!": "l:t3_malle_balisage", "s_": "", "S": "l:t3_sac_secours", "R": "=d:rack_bouteilles_plongee", "V": "casiers_ecole", "Z": "l:t1_vestiaire", "a": "l:t3_etagere_atelier", "T": "l:t3_etabli_outils",
     "v": "l:t2_servante", "g": "l:t1_pneus", "j": "bureau_travail", "c": "chaise_bureau", "K": "classeur_metal", "k": "l:t1_classeur_metal", "r": "=d:radio_militaire", "I": "ecran_mural@1", "W": "tableau_blanc@1",
     "q": "=d:siege_gare", "t": "toilettes", "l": "lavabo_colonne + miroir_mural@1", "y": "douche", "N": "table_cuisine", "H": "chaise_bois", "z": "chaise_bois_renversee", "u": "cuisine_meuble_bas + cuisine_meuble_haut@1",
     "w": "cuisine_evier + cuisine_meuble_haut@1", "Q": "cuisine_plaques + cuisine_hotte@1", "f": "l:t2_frigo", "n": "table_chevet", "b": "lit_simple", "A": "l:t2_armoire", "U": "canape_use", "J": "l:t1_fauteuil",
@@ -139,4 +139,4 @@ def pompiers(v, alea, o):
     b.user(2, 10, 0.05)
     v.entree(ox + 10, oz + 22, "south", 1)
     v.entree(ox + 26, oz + 21, "south", 1, principale=False)
-    b.finir()
+    b.finir(total=34, niveau=3)

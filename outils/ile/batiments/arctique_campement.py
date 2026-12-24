@@ -147,7 +147,7 @@ def arctique_pomme(v, alea, o):
                 v.pose(x, 4, z, "air") if v.lire(x, 4, z) != 1 and math.hypot(x - c, z - c) < 3.0 else None
     for x, z in ((c - 2, c - 2), (c + 2, c - 2), (c - 2, c + 2), (c + 2, c + 2)):
         v.boite(x, -3, z, x, 2, z, "d:panneau_polaire_gris_mur"); v.boite(x, -3, z, x, 0, z, BP)
-    v.vide(c, 4, c + 3, c, 5, c + 4)
+    v.vide(c, 4, c + 3, c, 5, c + 4); v.pose(c, 3, c + 4, PR); v.pose(c, 3, c + 3, "spruce_planks")
     v.porte(c, 4, c + 4, "d:porte_chalet_isolee" if False else "d:porte_arctique", "south")
     for n, y in enumerate((3, 2, 1)):
         for x in (c, c + 1):
@@ -157,7 +157,7 @@ def arctique_pomme(v, alea, o):
         v.pose(x, y, z, "glass_pane")
     choix = (("t5_caisse_optiques", "t4_rations"), ("t5_sac_radio", "t4_sac_infirmier"), ("t6_valise_drone", "t4_paquetage"))[int(alea.integers(0, 3))]
     meubler(v, c, 4, c, "-1 -2 s t4_lit_picot ; 2 0 o %s ; -2 1 e %s ; 2 1 o d:poele_a_bois_arctique ; -2 -1 e d:radio_militaire" % choix) if False else \
-        meubler(v, c, 4, c, "-1 -2 s t4_cantine ; 1 -2 s d:radio_militaire ; 2 0 o %s ; -2 0 e %s ; 2 1 o d:poele_a_bois_arctique ; 0 -2 s table_chevet" % choix)
+        meubler(v, c, 4, c, "-1 -2 s t4_cantine ; 1 -2 s d:radio_militaire ; 2 1 o %s ; -2 0 e %s ; 2 -1 o d:poele_a_bois_arctique ; 0 -2 s table_chevet" % choix)
     v.pose(c, 7, c, "c:ampoule_fil")
     v.boite(c + 2, 9, c + 1, c + 2, 10, c + 1, "d:gaine_calorifugee")
     neige(v, 0, 0, v.l - 1, v.p - 1, 5, 0.6, 3)
@@ -189,7 +189,7 @@ def arctique_garde(v, alea, o):
     v.pose(21, 1, 13, "d:panneau_polaire_gris_mur"); v.pose(21, 2, 13, "d:panneau_polaire_gris_mur")
     meubler(v, 0, 1, 0, """
         14 8 s sacs_sable ; 15 8 s sacs_sable ; 16 8 s sacs_sable ; 17 8 o sacs_sable_angle ; 17 9 o sacs_sable ; 13 8 e sacs_sable_angle ; 15 9 n t5_mitrailleuse_trepied ; 14 10 n t4_caisse_munitions_bois
-        20 7 s =u:herisson ; 22 9 s =u:herisson ; 22 16 s =u:herisson ; 12 16 s d:barrage_routier ; 3 14 s balise_polaire ; 23 14 s balise_polaire ; 11 5 s d:fut_gele ; 12 5 s d:fut_gele""")
+        20 7 s =u:herisson ; 22 9 s =u:herisson ; 22 16 s =u:herisson ; 12 16 s d:barrage_routier ; 3 14 s balise_polaire ; 23 14 s balise_polaire ; 12 5 s d:fut_gele ; 13 5 s d:fut_gele""")
     n = bruit(v, (v.p, v.l), 3.0)
     for x in range(v.l):
         for z in range(v.p):

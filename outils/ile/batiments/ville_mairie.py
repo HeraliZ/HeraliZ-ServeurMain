@@ -154,20 +154,18 @@ def mairie(v, alea, o):
         for d in range(Z0, Z1 + 1):
             for a, f in ((X0 - 1, "east"), (X1 + 1, "west")):
                 v.pose(a, k, d, avec(P["corniche"], facing=f, half="top"))
-    yc = y2 + 10                                                     # cadrans : disque clair cerclé d'ardoise, aiguilles sombres
-    for a in range(X0 + 1, X1):
-        for k in range(4):
-            coin = a in (X0 + 1, X1 - 1) and k in (0, 3)
+    yc = y2 + 10                                                     # cadrans : disque clair cerclé, aiguilles de fer
+    for k in range(4):
+        for i in range(4):
+            q = P["toit_plein"] if i in (0, 3) and k in (0, 3) else "snow_block"
             for d in (Z0, Z1):
-                v.pose(a, yc + k, d, P["toit_plein"] if coin else "calcite")
-    for d in range(Z0 + 1, Z1):
-        for k in range(4):
-            coin = d in (Z0 + 1, Z1 - 1) and k in (0, 3)
+                v.pose(X0 + 1 + i, yc + k, d, q)
             for a in (X0, X1):
-                v.pose(a, yc + k, d, P["toit_plein"] if coin else "calcite")
-    for a, k in ((X0 + 2, 1), (X0 + 2, 2), (X0 + 3, 1)):
-        v.pose(a, yc + k, Z1 + 1, "polished_blackstone_button[face=wall,facing=south]")
-        v.pose(a, yc + k, Z0 - 1, "polished_blackstone_button[face=wall,facing=north]")
+                v.pose(a, yc + k, Z0 + 1 + i, q)
+    for d in (Z0 - 1, Z1 + 1):
+        v.pose(X0 + 2, yc + 1, d, "chain[axis=y]")
+        v.pose(X0 + 2, yc + 2, d, "chain[axis=y]")
+        v.pose(X0 + 3, yc + 1, d, "chain[axis=x]")
     v.boite(X0, y2 + 16, Z0, X1, y2 + 16, Z1, "smooth_stone")
     v.vide(X0, y2 + 17, Z0, X1, y2 + 19, Z1)
     for a, d in ((X0, Z0), (X1, Z0), (X0, Z1), (X1, Z1)):
@@ -217,3 +215,4 @@ def mairie(v, alea, o):
     for x, z in ((6, 6), (27, 10), (27, 3), (17, 12), (16, 18)):
         v.pose(ox + x, y1 + 4, oz + z, "d:lampe_suspendue[taille=moyen]")
     v.entree(ox + 16, v.p - 2, "south", 1)
+    b.finir(total=32, niveau=2)

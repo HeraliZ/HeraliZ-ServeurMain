@@ -106,9 +106,9 @@ def arctique_dome(v, alea, o):
                     v.pose(x, f + 1, z, "snow[layers=%d]" % min(n, 7))
     # ------------------------------------------------------------------ meubles
     meubler(v, c, y + 1, c, """
-        -3 -7 s baie_serveurs ; -2 -7 s baie_serveurs_ouverte ; 3 -7 s t6_baie_serveurs ; 4 -6 s baie_serveurs_eteinte ; 5 -5 s armoire_electrique ; -4 -6 s armoire_electrique_ouverte
+        -3 -7 s baie_serveurs ; -2 -7 s t5_baie_serveurs_ouverte ; 3 -7 s t6_baie_serveurs ; 4 -6 s baie_serveurs_eteinte ; 5 -5 s armoire_electrique ; -4 -6 s armoire_electrique_ouverte
         -7 -1 e console_radar ; -6 -2 o chaise_bureau ; 7 -3 o pupitre_commande ; 6 -4 e chaise_bureau_renversee ; 7 2 o t5_caisse_transmissions ; 7 3 o t5_bloc_batteries ; 6 4 o t4_bobine_cable
-        2 -1 s table_tactique ; 0 -3 s cables_au_sol ; 1 2 s papiers_au_sol ; -7 -3 e t4_caisse_radio ; 3 6 n t4_caisse_genie ; -1 7 n d:extincteur_mural ; 5 4 n t5_caisse_optiques ; 4 5 n casier_militaire""")
+        2 -1 s t5_table_tactique ; 0 -3 s cables_au_sol ; 1 2 s papiers_au_sol ; -1 4 s cartons_eventres ; -7 -3 e t4_caisse_radio ; 3 6 n t4_caisse_genie ; -1 7 n d:extincteur_mural ; 5 4 n t5_caisse_optiques ; 4 5 n t5_casier_militaire_ouvert""")
     for x, z in ((c + 3, c - 3), (c + 3, c + 4), (c - 2, c - 5)):
         v.meuble(x, y + 3, z, "neon_plafonnier", "south")
     meubler(v, c, f + 1, c, "4 5 n t6_station_satellite ; -5 -4 e t5_sac_radio ; 5 4 o t4_caisse_genie ; -2 6 n d:caisse_materiel_polaire ; 1 7 n t5_poste_observation ; 0 -6 s armoire_electrique ; 2 5 n cables_au_sol")
