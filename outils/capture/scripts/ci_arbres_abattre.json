@@ -185,7 +185,7 @@
    "capture": "a03_epicea_entaille_3"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j 1308.5 -60 770.5 0 -3"
+   "console": "execute in minecraft:overworld run tp @j 1308.5 -60 778.5 0 -3"
   },
   {
    "attendre": 40
@@ -344,7 +344,7 @@
    "capture": "a13_bouleau_entaille_3"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j 1368.5 -60 770.5 0 -3"
+   "console": "execute in minecraft:overworld run tp @j 1368.5 -60 778.5 0 -3"
   },
   {
    "attendre": 40

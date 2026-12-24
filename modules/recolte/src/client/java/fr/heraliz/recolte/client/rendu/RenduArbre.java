@@ -101,8 +101,9 @@ public final class RenduArbre extends EntityRenderer<Arbre> {
         VertexConsumer tronc = tampons.getBuffer(efface ? mod.translucide() : mod.decoupe());
         Maillage.dessiner(ma.fut, mt, nt, tronc, opacite, lumiere, voile);
         Maillage.dessiner(ma.branches, mt, nt, tronc, opacite, lumiere, voile);
-        // morceau de coupe : son entaille (+x) tournée vers le côté du modèle le plus proche du joueur
-        int k = quart(-dx, -dz);
+        // morceau de coupe : son entaille (+x) tournée vers le côté du modèle le plus proche du joueur ; intact, il ne tourne pas
+        // (le tronc penche un peu : tourné, il laisserait un jour au-dessus de la souche, comme un arbre déjà scié)
+        int k = a.entaille() == 0 ? 0 : quart(-dx, -dz);
         mc.set(mt);
         nc.set(nt);
         if (k != 0) {
