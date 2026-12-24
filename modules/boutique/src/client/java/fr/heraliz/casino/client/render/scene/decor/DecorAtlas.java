@@ -265,6 +265,18 @@ public final class DecorAtlas {
         return Mat.fit(S_SIGNS[0] + (k % 4) * 256, S_SIGNS[1], 256, 128);
     }
 
+    // =================================================================== feuille des jetons (partagee avec les tables de jeu)
+    public static final String CHIPS = "/jetons";
+
+    /** Dessus du jeton de valeur k, puis sa tranche (feuille de 512 x 256). */
+    public static Mat chipFace(int k) {
+        return Mat.fit((k % 4) * 256, (k / 4) * 512, 256, 512);
+    }
+
+    public static Mat chipEdge(int k) {
+        return Mat.fit(256, 512 + k * 100, 512, 96);
+    }
+
     // =================================================================== utilitaires
     public static Mat tri(int[] r, float world) {
         return Mat.tri(r[0], r[1], r[2], r[3], world);

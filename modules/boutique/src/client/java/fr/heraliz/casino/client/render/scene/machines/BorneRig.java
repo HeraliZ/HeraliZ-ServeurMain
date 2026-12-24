@@ -48,6 +48,24 @@ final class BorneRig {
         }
     }
 
+    /** Deux flancs de bois (-X et +X) dont le fil monte avec le meuble (et ne fait pas de rayures en travers). */
+    static void flancs(MeshBuilder b, Mat bois, float x0, float y0, float z0, float x1, float y1, float z1) {
+        Mat m = bois.asFit();
+        ruban(b, m, v(-1, 0, 0), p(x0, y0, z1), p(x0, y1, z1), p(x0, y1, z0), p(x0, y0, z0));
+        ruban(b, m, v(1, 0, 0), p(x1, y0, z0), p(x1, y1, z0), p(x1, y1, z1), p(x1, y0, z1));
+    }
+
+    /** Montant de bois vertical : devant et cotes, fil dans la hauteur ; sans le dos ni les bouts. */
+    static void montantBois(MeshBuilder b, Mat bois, float x0, float y0, float z0, float x1, float y1, float z1) {
+        flancs(b, bois, x0, y0, z0, x1, y1, z1);
+        ruban(b, bois.asFit(), v(0, 0, 1), p(x1, y0, z1), p(x1, y1, z1), p(x0, y1, z1), p(x0, y0, z1));
+    }
+
+    /** Panneau arriere (tourne vers -Z) : le meuble est ferme quand on passe derriere. */
+    static void dos(MeshBuilder b, Mat m, float x0, float y0, float x1, float y1, float z) {
+        b.face(m, v(0, 0, -1), p(x1, y0, z), p(x0, y0, z), p(x0, y1, z), p(x1, y1, z));
+    }
+
     /** Demi-tube vertical tourne vers nous (de 0 a 180 degres) : la tuile fait le tour visible, repetee en hauteur. */
     static void tube(MeshBuilder b, float x, float z, float r, float y0, float y1, int cotes, int fois, Mat m) {
         for (int k = 0; k < fois; k++) {
@@ -87,6 +105,7 @@ final class BorneRig {
     private static void coque(MeshBuilder k, Bornes.Pieces q, float y0, float y1, int skip) {
         Mat f = q.flanc().sub(0, (HAUT - y1) / (HAUT - SOCLE), 1, (HAUT - y0) / (HAUT - SOCLE));
         k.bevelBox(X0, y0, DOS, X1, y1, AV, 0.06f, Bornes.NOIR, new Mat[]{f, f, null, null, null, null}, skip | MeshBuilder.SKIP_PZ | MeshBuilder.SKIP_NZ);
+        dos(k, Bornes.NOIR, X0, y0 <= SOCLE ? 0 : y0, X1, y1, DOS);
     }
 
     /** Haut de la caisse, au-dessus de y0. */

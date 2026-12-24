@@ -26,10 +26,9 @@ import static fr.heraliz.casino.client.render.mesh.MeshBuilder.p;
 import static fr.heraliz.casino.client.render.mesh.MeshBuilder.v;
 
 /**
- * "La Niche" (The Dog House Multihold), montage de recuperation : un vieux televiseur bleu passe pose sur une palette et
- * deux piles de parpaings (entre elles, la porte de la niche ou loge le chien), coiffe d'un toit de niche en tole
- * ondulee (pignon de planches, os, baladeuse) ; le titre "LA NICHE" est affiche en haut de l'ecran ; caisse de
- * croquettes, batterie et cables, corde et collier, gamelle, panneau "CHIEN MECHANT", tabouret en pneus empiles.
+ * "La Niche" (The Dog House Multihold) : la borne du casino habillee en niche de luxe. Planches bleues vernies, patte d'or
+ * sur les flancs, facade ou le chien de garde veille dans sa porte, toit de tuiles rouges, pignon a l'os dore et lanterne ;
+ * le titre "LA NICHE" est affiche en haut de l'ecran ; gamelle au pied de la borne.
  * <p>
  * Ecran 5 x 3 (20 lignes) en jeu normal. Au declenchement, la grille se range dans le coin haut gauche et trois
  * emplacements verrouilles apparaissent (grillage, cadenas) ; pendant les tours gratuits, 3 pattes sur la grille allumee
@@ -37,60 +36,49 @@ import static fr.heraliz.casino.client.render.mesh.MeshBuilder.v;
  * (memes cases, memes multiplicateurs), puis tourne. Chaque grille affiche son propre gain.
  */
 public final class NicheDesign extends MachineDesign<NicheView> {
-    // ---- atlas : partage avec tools/textures (PaintNiche) ; symboles en cases de 128 (0-7 en haut, 8-10 dessous)
-    public static final int BLUR_Y = 256;
-    public static final int[] R_WILD2 = {384, 128, 128, 128};
-    public static final int[] R_WILD3 = {512, 128, 128, 128};
-    public static final int[] R_BONUS = {640, 128, 128, 128};
-    /** Cadenas (image detouree : l'anse dans le haut, le corps dessous, separes a LOCK_SPLIT). */
-    public static final int[] R_LOCK = {768, 128, 128, 128};
-    /** Patte boueuse plaquee sur la vitre (gros gains). */
-    public static final int[] R_PAW = {896, 128, 128, 128};
-    public static final int[] R_FLASH = {384, 384, 128, 128};
-    /** Cadre dore rivete d'un wild collant (image detouree). */
-    public static final int[] R_STICKY = {512, 384, 128, 128};
-    public static final int[] R_EMPTY = {640, 384, 128, 128};
-    public static final int[] R_LED = {768, 384, 64, 64};
-    public static final int[] R_DARK = {832, 384, 64, 64};
-    public static final int[] R_TRIM = {896, 384, 64, 64};
-    public static final int[] R_STEEL = {960, 384, 64, 64};
-    public static final int[] R_GLASS = {768, 448, 128, 64};
-    public static final int[] R_RUBBER = {896, 448, 128, 64};
+    // ---- atlas : partage avec modules/boutique/outils/bornes/atlas_ferme.py ; symboles en cases de 160 (6 par rangee)
+    static final int CASE = 160;
     /** Chien de garde des gros gains : assis, puis qui aboie (images detourees). */
-    public static final int[] R_DOG_A = {0, 512, 256, 256};
-    public static final int[] R_DOG_B = {256, 512, 256, 256};
-    public static final int[] R_PLANKS = {512, 512, 256, 256};
-    public static final int[] R_SHINGLES = {768, 512, 256, 128};
-    public static final int[] R_BLOCK = {768, 640, 256, 128};
-    public static final int[] R_TOPPER = {0, 768, 512, 128};
-    public static final int[] R_FENCE = {0, 896, 256, 128};
-    public static final int[] R_SIGN = {256, 896, 256, 128};
-    public static final int[] R_PANEL = {512, 768, 256, 128};
-    public static final int[] R_BAR = {512, 896, 256, 128};
-    public static final int[] R_BTN_RED = {768, 768, 128, 128};
-    public static final int[] R_BTN_YEL = {896, 768, 128, 128};
-    public static final int[] R_PLAID = {768, 896, 128, 128};
-    public static final int[] R_SCREEN = {896, 896, 128, 128};
+    public static final int[] R_DOG_A = {0, 480, 272, 272};
+    public static final int[] R_DOG_B = {272, 480, 272, 272};
+    public static final int[] R_SCREEN = {544, 480, 256, 356};
+    public static final int[] R_BTN_RED = {800, 480, 144, 144};
+    public static final int[] R_BTN_YEL = {800, 624, 144, 144};
+    public static final int[] R_FLASH = {944, 480, 80, 80};
+    public static final int[] R_GLASS = {800, 768, 128, 160};
+    public static final int[] R_FENCE = {0, 752, 256, 112};
+    /** Planches et tuiles de la niche dessinee a l'ecran pendant l'intro. */
+    public static final int[] R_PLANKS = {256, 752, 112, 112};
+    public static final int[] R_SHINGLES = {368, 752, 176, 112};
+    public static final int[] R_TOPPER = {0, 864, 512, 160};
+    public static final int[] R_BAR = {544, 840, 256, 32};
+    public static final int[] R_LED = {960, 448, 32, 32};
+    public static final int[] R_DARK = {992, 448, 32, 32};
     public static final float LOCK_SPLIT = 0.42f;
 
-    static final Mat PLANKS = Mats.tri(R_PLANKS, 16), SHINGLES = Mats.tri(R_SHINGLES, 8), BLOCK = Mats.tri(R_BLOCK, 8);
-    static final Mat TRIM = Mats.tri(R_TRIM, 4), STEEL = Mats.tri(R_STEEL, 6), DARK = Mats.tri(R_DARK, 6);
-    static final Mat RUBBER = Mats.tri(R_RUBBER, 6), PLAID = Mats.tri(R_PLAID, 6);
-    static final Mat TOPPER = Mats.fit(R_TOPPER), PANEL = Mats.fit(R_PANEL), BAR = Mats.fit(R_BAR), SIGN = Mats.fit(R_SIGN);
-    static final Mat SCREEN = Mats.fit(R_SCREEN), GLASS = Mats.fit(R_GLASS), LED = Mats.fit(R_LED);
-    static final Mat BTN_RED = Mats.fit(R_BTN_RED), BTN_YEL = Mats.fit(R_BTN_YEL);
-    static final Mat FLASH = Mats.fit(R_FLASH), STICKY = Mats.fit(R_STICKY), EMPTY_M = Mats.fit(R_EMPTY), FENCE = Mats.fit(R_FENCE);
-    static final Mat LOCK = Mats.fit(R_LOCK), PAW = Mats.fit(R_PAW), DOG_A = Mats.fit(R_DOG_A), DOG_B = Mats.fit(R_DOG_B);
-    static final Mat WILD2 = Mats.fit(R_WILD2), WILD3 = Mats.fit(R_WILD3), BONUS_M = Mats.fit(R_BONUS);
-    static final Mat LOCK_TOP = LOCK.sub(0, 0, 1, LOCK_SPLIT), LOCK_BODY = LOCK.sub(0, LOCK_SPLIT, 1, 1);
-    private static final Mat[] SYM = new Mat[Niche.PAY_SYMBOLS], BLUR = new Mat[Niche.PAY_SYMBOLS];
+    static final Mat PLANKS = Mats.fit(R_PLANKS), SHINGLES = Mats.fit(R_SHINGLES), DARK = Mats.tri(R_DARK, 6), LED = Mats.fit(R_LED);
+    static final Mat TOPPER = Mats.fit(R_TOPPER), BAR = Mats.fit(R_BAR), SCREEN = Mats.fit(R_SCREEN), GLASS = Mats.fit(R_GLASS);
+    static final Mat BTN_RED = Mats.fit(R_BTN_RED), BTN_YEL = Mats.fit(R_BTN_YEL), FLASH = Mats.fit(R_FLASH), FENCE = Mats.fit(R_FENCE);
+    static final Mat DOG_A = Mats.fit(R_DOG_A), DOG_B = Mats.fit(R_DOG_B);
+    /**
+     * Cases : les symboles qui paient, puis WILD x2, WILD x3, BONUS, le cadenas (image detouree : l'anse dans le haut, le corps
+     * dessous, separes a LOCK_SPLIT), la patte boueuse plaquee sur la vitre, le cadre dore d'un wild collant, la case vide.
+     */
+    private static final Mat[] CASES = new Mat[18], SYM = new Mat[Niche.PAY_SYMBOLS], BLUR = new Mat[Niche.PAY_SYMBOLS];
 
     static {
+        for (int s = 0; s < CASES.length; s++) CASES[s] = Mat.fit((s % 6) * CASE, (s / 6) * CASE, CASE, CASE);
         for (int s = 0; s < Niche.PAY_SYMBOLS; s++) {
-            SYM[s] = Mat.fit((s % 8) * 128, (s / 8) * 128, 128, 128);
-            BLUR[s] = Mat.fit((s % 8) * 128, BLUR_Y + (s / 8) * 128, 128, 128);
+            SYM[s] = CASES[s];
+            BLUR[s] = s < 7 ? Mat.fit(960, s * 64, 64, 64) : Mat.fit(944, 560 + (s - 7) * 64, 64, 64);
         }
     }
+
+    static final Mat WILD2 = CASES[11], WILD3 = CASES[12], BONUS_M = CASES[13], LOCK = CASES[14], PAW = CASES[15], STICKY = CASES[16], EMPTY_M = CASES[17];
+    static final Mat LOCK_TOP = LOCK.sub(0, 0, 1, LOCK_SPLIT), LOCK_BODY = LOCK.sub(0, LOCK_SPLIT, 1, 1);
+    /** Pieces de cette machine dans la feuille commune des bornes : a = planches bleues, b = tuiles rouges. */
+    static final Bornes.Pieces PIECES = Bornes.pieces(3, 6, 5);
+    static final Mat PIGNON = PIECES.enseigne(0, 0, 256, 112);
 
     /** Symbole d'une case : carte, os, collier, chien, WILD x2 / x3 (multiplicateur peint dessus), BONUS ; -1 = case vide. */
     static Mat symbol(int s, int mult, boolean blur) {
@@ -135,7 +123,7 @@ public final class NicheDesign extends MachineDesign<NicheView> {
     static final int SLOW = Suspense.HOLD + 2;
     static final float SLOW_CELLS = Niche.ROWS + 2;
 
-    private Mesh body = Mesh.EMPTY, kit = Mesh.EMPTY, bodyLights = Mesh.EMPTY, topperGlow = Mesh.EMPTY, stripGlow = Mesh.EMPTY, bulb = Mesh.EMPTY, bulbGlow = Mesh.EMPTY;
+    private Mesh kit = Mesh.EMPTY, lumieres = Mesh.EMPTY, lisere = Mesh.EMPTY, topperGlow = Mesh.EMPTY, stripGlow = Mesh.EMPTY, bulb = Mesh.EMPTY, bulbGlow = Mesh.EMPTY;
     private Mesh spinBtn = Mesh.EMPTY, bonusBtn = Mesh.EMPTY, screenBg = Mesh.EMPTY, barsBase = Mesh.EMPTY, barsMulti = Mesh.EMPTY, glass = Mesh.EMPTY, veil = Mesh.EMPTY;
 
     public NicheDesign() {
@@ -199,115 +187,73 @@ public final class NicheDesign extends MachineDesign<NicheView> {
     }
 
     // =================================================================== construction
-    /** Face avant du pignon (planches) : l'os y est cloue, la baladeuse pend devant. */
+    /** Face avant du pignon (planches) : la lanterne pend devant. */
     static final float GABLE_Z = 15.0f;
 
     @Override
     protected void build() {
         float[] nz = v(0, 0, 1);
-        MeshBuilder b = new MeshBuilder();
-        MeshBuilder k = new MeshBuilder();
-        // ---- deux piles de parpaings, palette en travers, caisse de croquettes ; entre les piles, la planche a la porte
-        // de niche (le chien loge sous l'etagere)
-        for (float x : new float[]{0.0f, 11.6f}) {
-            for (int i = 0; i < 3; i++) BunkerKit.block(b, x, i * 3.0f, 4.0f, x + 4.4f, i * 3.0f + 3.0f, 11.0f, BLOCK, DARK);
-        }
-        BunkerKit.pallet(k, -0.3f, 9.0f, 2.6f, 16.3f, 10.4f, 14.8f, 7, Recup.PALLET);
-        SlotRig.crate(k, 2.4f, 10.4f, 4.2f, 13.6f, SlotRig.TV_Y0, 13.8f, Recup.CROQ);
-        b.bevelBox(4.5f, 0, 10.4f, 11.5f, 7.2f, 10.9f, 0.1f, PLANKS, new Mat[]{null, null, null, null, null, PANEL}, 0);
-        // ---- vieux televiseur bleu passe (adhesif), antenne ; pupitre : caisse a outils galvanisee
-        k.color(0.62f, 0.74f, 0.86f);
-        SlotRig.tv(k, Recup.PLASTIC, k, true);
-        k.color(1);
-        SlotRig.embrasure(k, Recup.DARK, WY0, SlotRig.PY1);
-        SlotRig.deck(k, Recup.STEEL, Recup.DARK);
-        // panneau "ATTENTION CHIEN MECHANT" visse sur le flanc gauche du televiseur
-        b.bevelBox(SlotRig.TV_X0 - 0.18f, 23.4f, 10.0f, SlotRig.TV_X0, 25.5f, 14.0f, 0.03f, STEEL, new Mat[]{SIGN, null, null, null, null, null}, 0);
-        // ---- toit de niche : tole ondulee pose sur le televiseur, pignon de planches bleues, os, baladeuse sous
-        // l'avancee (le titre LA NICHE est affiche par l'ecran)
-        b.push().translate(0, 0, 5.4f);
-        b.prism(new float[][]{{0.4f, SlotRig.TV_Y1}, {15.6f, SlotRig.TV_Y1}, {8f, GABLE_TOP}}, SlotRig.TV_FRONT - 5.4f, PLANKS, PLANKS);
-        b.pop();
-        float slope = (float) Math.toDegrees(Math.atan2(GABLE_TOP - SlotRig.TV_Y1, 7.6f));
-        float len = (float) Math.hypot(7.6f, GABLE_TOP - SlotRig.TV_Y1) + 1.0f;
+        MeshBuilder k = new MeshBuilder(), lum = new MeshBuilder();
+        BorneRig.caisse(k, lum, PIECES);
+        BorneRig.cadre(k, PIECES);
+        BorneRig.pupitre(k, SPIN_BTN, 1.2f, BONUS_BTN, 1.0f);
+        BorneRig.tabouret(k);
+        // ---- toit de niche : pignon de planches bleues a l'os dore, deux pans de tuiles rouges qui debordent, faitage de laiton
+        float ty = SlotRig.TV_Y1, gx0 = -0.1f, gx1 = 16.1f;
+        lum.poly(new float[][]{p(gx0, ty, GABLE_Z), p(gx1, ty, GABLE_Z), p(8, GABLE_TOP, GABLE_Z)},
+                new float[][]{{PIGNON.u(0), PIGNON.v(1)}, {PIGNON.u(1), PIGNON.v(1)}, {PIGNON.u(0.5f), PIGNON.v(0)}}, null, nz);
+        k.box6(gx0, ty - 0.02f, BorneRig.DOS, gx1, ty + 0.02f, GABLE_Z, Bornes.NOIR, Bornes.NOIR, Bornes.NOIR, null, null, null);
+        float slope = (float) Math.toDegrees(Math.atan2(GABLE_TOP - ty, 8.1f)), len = (float) Math.hypot(8.1f, GABLE_TOP - ty) + 1.0f;
         for (int sd = -1; sd <= 1; sd += 2) {
             k.push().translate(8, GABLE_TOP, 0).rotateZ(-sd * slope);
-            float xa = sd < 0 ? -len : -0.3f, xb = sd < 0 ? 0.3f : len;
-            k.bevelBox(xa, 0, 4.8f, xb, 0.3f, 16.3f, 0.04f, Recup.CORRUGATED);
+            float xa = sd < 0 ? -len : 0, xb = sd < 0 ? 0 : len;
+            pan(k, xa, xb, BorneRig.DOS - 0.4f, 16.2f, sd);
             k.pop();
         }
-        k.push().translate(8, GABLE_TOP + 0.38f, 4.7f).rotateX(90);
-        k.cylinder(0.32f, 0, 11.7f, 6, Recup.RUST, Recup.RUST, Recup.RUST);
+        k.push().translate(8, GABLE_TOP + 0.42f, BorneRig.DOS - 0.5f).rotateX(90);
+        k.cylinder(0.34f, 0, 16.35f - BorneRig.DOS + 0.5f, 6, Bornes.LAITON, Bornes.LAITON, Bornes.LAITON);
         k.pop();
-        bone(b, 8, SlotRig.TV_Y1 + 1.5f, GABLE_Z - 0.2f, 1.2f, 0.26f, 0.34f);
-        b.bevelBox(7.85f, LAMP[1] + 0.5f, GABLE_Z - 0.6f, 8.15f, LAMP[1] + 0.75f, LAMP[2], 0.04f, STEEL);
-        b.push().translate(LAMP[0], LAMP[1], LAMP[2]);
-        b.cylinder(0.4f, 0.22f, 0.4f, 8, STEEL, STEEL, STEEL);
-        for (int i = 0; i < 4; i++) {
-            b.push().rotateY(45 + i * 90).translate(0.38f, 0, 0);
-            b.box6(-0.04f, -0.4f, -0.04f, 0.04f, 0.24f, 0.04f, STEEL, STEEL, null, null, STEEL, STEEL);
-            b.pop();
-        }
-        b.pop();
-        // ---- batterie par terre devant la pile de droite, cables jusqu'au pupitre
-        SlotRig.battery(k, 13.8f, 0, 13.6f, 8);
-        SlotRig.cable(k, new float[][]{p(12.6f, 3.2f, 13.3f), p(13.0f, 7.0f, 15.2f), p(12.6f, 10.6f, 15.2f), p(11.6f, 13.7f, 15.3f)}, true);
-        SlotRig.cable(k, new float[][]{p(15.0f, 3.2f, 13.5f), p(15.2f, 7.4f, 15.3f), p(14.4f, 10.8f, 15.2f), p(12.8f, 13.8f, 15.4f)}, false);
-        // ---- gamelle cabossee et son os, collier au bout d'une corde attachee aux parpaings
-        b.push().translate(2.3f, 0, 19.4f);
-        b.hollowCylinder(1.05f, 0.86f, 0, 0.5f, seg(14), STEEL);
-        b.disc(0.88f, 0.12f, seg(14), DARK, true);
-        b.pop();
-        bone(b, 3.1f, 0.62f, 19.1f, 0.42f, 0.09f, 0.13f);
-        k.tube(new float[][]{p(2.2f, 4.6f, 11.1f), p(1.6f, 1.2f, 13.0f), p(2.6f, 0.3f, 15.4f), p(4.4f, 0.25f, 16.4f)}, new float[]{0.12f, 0.12f, 0.12f, 0.12f}, 5,
-                Recup.BURLAP, true, true, 0, false);
-        b.push().translate(5.2f, 0.22f, 16.6f);
-        b.color(0.66f, 0.16f, 0.1f);
-        b.torus(0.8f, 0.2f, seg(12), 5, 0, 360, LED);
-        b.color(1);
-        b.pop();
-        // ---- guirlande d'ampoules bleues sous l'avancee du toit
+        // ---- lanterne sous l'avancee du toit
+        k.box6(7.88f, LAMP[1] + 0.55f, GABLE_Z - 0.1f, 8.12f, LAMP[1] + 0.75f, LAMP[2] + 0.1f, Bornes.LAITON, Bornes.LAITON, Bornes.LAITON, Bornes.LAITON, null, Bornes.LAITON);
+        k.push().translate(LAMP[0], LAMP[1], LAMP[2]);
+        k.lathe(new float[][]{{0.46f, 0.24f}, {0.40f, 0.42f}, {0.08f, 0.62f}}, 8, 0, 360, Bornes.LAITON, 1, 1, 0, 0, 0, false);
+        k.cylinder(0.42f, -0.50f, -0.34f, 8, Bornes.LAITON, Bornes.LAITON, Bornes.LAITON);
+        k.pop();
+        // ---- gamelle de chrome au pied de la borne
+        k.push().translate(2.4f, 0, 18.4f);
+        k.lathe(new float[][]{{1.35f, 0}, {1.10f, 0.62f}, {0.92f, 0.62f}, {0.86f, 0.22f}, {0.05f, 0.18f}}, 12, 0, 360, Bornes.CHROME, 1, 1, 0, 0, 0, false);
+        k.pop();
+        // ---- rampe d'ampoules dans la traverse du haut
         MeshBuilder bulbs = new MeshBuilder();
-        b.color(0.3f, 0.5f, 0.7f);
-        SlotRig.garland(k, b, bulbs, LED, p(0.5f, SlotRig.TV_Y1 + 0.4f, SlotRig.TV_FRONT + 0.3f), p(15.5f, SlotRig.TV_Y1 + 0.4f, SlotRig.TV_FRONT + 0.3f), 0.9f, 8);
-        b.color(1);
+        BorneRig.ampoules(k, bulbs, BorneRig.AMP_Y, SlotRig.TV_FRONT + 0.02f, 1.5f, 14.5f, BorneRig.AMPOULES);
         stripGlow = bulbs.build();
-        // ---- tabouret : pneus empiles, coussin en plaid
-        b.push().translate(8, 0, 24);
-        for (int i = 0; i < 4; i++) {
-            b.push().translate(0, 0.95f + i * 1.9f, 0).rotateY(i * 37);
-            b.torus(2.35f, 0.95f, seg(16), 6, 0, 360, RUBBER);
-            b.pop();
-        }
-        b.cylinder(1.5f, 0.2f, 7.5f, seg(8), DARK, null, null);
-        b.push().translate(0, 7.45f, 0);
-        b.cylinder(2.9f, 0, 1.15f, seg(16), PLAID, null, PLAID);
-        b.pop();
-        b.pop();
-        Occlusion.bake(b, 0.35f, 3f, 0.45f, 0f);
-        Occlusion.bake(k, 0.35f, 3f, 0.45f, 0f);
-        body = b.build();
+        Occlusion.bake(k, 0.35f, 3f, 0.40f, 0f);
         kit = k.build();
+        lumieres = lum.build();
+        MeshBuilder li = new MeshBuilder();
+        BorneRig.lisere(li);
+        lisere = li.build();
 
-        MeshBuilder lb = new MeshBuilder();
-        SlotRig.led(lb, LED);
-        bodyLights = lb.build();
         // titre "LA NICHE" affiche en haut de l'ecran (calque lumineux)
         MeshBuilder tg = new MeshBuilder();
         SlotRig.title(tg, TOPPER);
         topperGlow = tg.build();
         MeshBuilder bu = new MeshBuilder();
         bu.push().translate(LAMP[0], LAMP[1], LAMP[2]);
-        bu.sphere(0.3f, 8, 6, LED);
+        bu.cylinder(0.32f, -0.36f, 0.26f, 8, LED, null, null);
         bu.pop();
         bulb = bu.build();
         MeshBuilder bg = new MeshBuilder();
         bg.push().translate(LAMP[0], LAMP[1], LAMP[2]);
-        bg.sphere(0.55f, 8, 6, LED);
+        bg.cylinder(0.40f, -0.34f, 0.24f, 8, LED, null, null);
         bg.pop();
         bulbGlow = bg.build();
-        spinBtn = button(SPIN_BTN, 1.2f, BTN_RED);
-        bonusBtn = button(BONUS_BTN, 1.0f, BTN_YEL);
+        MeshBuilder bt = new MeshBuilder();
+        BorneRig.bouton(bt, SPIN_BTN, 1.2f, BTN_RED);
+        spinBtn = bt.build();
+        bt.reset();
+        BorneRig.bouton(bt, BONUS_BTN, 1.0f, BTN_YEL);
+        bonusBtn = bt.build();
         MeshBuilder sb = new MeshBuilder();
         sb.face(SCREEN, nz, p(WX0, WY0, SZ), p(WX1, WY0, SZ), p(WX1, SlotRig.PY1, SZ), p(WX0, SlotRig.PY1, SZ));
         screenBg = sb.build();
@@ -327,31 +273,26 @@ public final class NicheDesign extends MachineDesign<NicheView> {
         veil = vl.build();
     }
 
-    /** Os blanc couche (axe X) centre en (x, y, z) : demi-longueur, rayon de la tige, rayon des noeuds. */
-    private static void bone(MeshBuilder b, float x, float y, float z, float half, float rod, float knob) {
-        b.push().translate(x, y, z).rotateZ(90);
-        b.cylinder(rod, -half, half, 8, TRIM, null, null);
-        b.pop();
-        for (float dx : new float[]{-half, half}) {
-            for (float dy : new float[]{-knob * 0.75f, knob * 0.75f}) {
-                b.push().translate(x + dx, y + dy, z);
-                b.sphere(knob, 8, 5, TRIM);
-                b.pop();
+    /** Un pan du toit (repere du faitage) : trois lits de tuiles dans la pente, dessous et tranche de bois. */
+    private static void pan(MeshBuilder b, float xa, float xb, float z0, float z1, int sd) {
+        Mat m = PIECES.b(), bo = Bornes.BOIS;
+        int nx = 2, nz = 3;
+        float h = 0.42f;
+        for (int i = 0; i < nx; i++) {
+            float x0 = xa + (xb - xa) * i / nx, x1 = xa + (xb - xa) * (i + 1) / nx;
+            // v descend la pente : du faitage (0) vers l'egout
+            float t0 = sd < 0 ? 1 - (float) i / nx : (float) i / nx, t1 = sd < 0 ? 1 - (float) (i + 1) / nx : (float) (i + 1) / nx;
+            for (int j = 0; j < nz; j++) {
+                float za = z0 + (z1 - z0) * j / nz, zb = z0 + (z1 - z0) * (j + 1) / nz;
+                b.poly(new float[][]{p(x0, h, za), p(x0, h, zb), p(x1, h, zb), p(x1, h, za)},
+                        new float[][]{{m.u(0), m.v(t0 * 0.75f)}, {m.u(1), m.v(t0 * 0.75f)}, {m.u(1), m.v(t1 * 0.75f)}, {m.u(0), m.v(t1 * 0.75f)}}, null, v(0, 1, 0));
             }
         }
+        b.box6(xa, 0, z0, xb, h, z1, sd < 0 ? bo : null, sd < 0 ? null : bo, bo, null, bo, bo);
     }
 
     private static void bar(MeshBuilder b, float y0, float y1) {
         b.face(BAR, v(0, 0, 1), p(WX0 + 0.1f, y0, SZ + 0.02f), p(WX1 - 0.1f, y0, SZ + 0.02f), p(WX1 - 0.1f, y1, SZ + 0.02f), p(WX0 + 0.1f, y1, SZ + 0.02f));
-    }
-
-    private Mesh button(float[] at, float r, Mat face) {
-        MeshBuilder b = new MeshBuilder();
-        b.push().translate(8, 15.5f, 14.8f).rotateX(10).translate(at[0] - 8, 1.4f, at[2] - 14.8f);
-        b.cylinder(r + 0.25f, 0, 0.2f, seg(16), STEEL, null, STEEL);
-        b.cylinder(r, 0.2f, 0.62f, seg(16), face, null, face);
-        b.pop();
-        return b.build();
     }
 
     // =================================================================== chronologie
@@ -467,11 +408,11 @@ public final class NicheDesign extends MachineDesign<NicheView> {
     // =================================================================== rendu
     @Override
     protected void body(Pose p, DrawList out) {
-        out.solid(p, body, 0);
-        out.sheet(Recup.SHEET);
+        out.sheet(Bornes.SHEET);
         out.solid(p, kit, 0);
+        out.solid(p, lumieres, 0.95f);
+        out.additive(p, lisere, BLUE, 0.40f);
         out.sheet(null);
-        out.solid(p, bodyLights, 0.9f);
     }
 
     @Override
@@ -481,7 +422,9 @@ public final class NicheDesign extends MachineDesign<NicheView> {
         // la baladeuse gresille de temps en temps
         float flick = s.item ? 1 : Ease.hash((int) (s.time / 3) + (int) (s.seed * 991)) > 0.97f ? 0.3f : 0.85f + 0.15f * (float) Math.sin(s.time * 0.4f);
         out.solid(p, topperGlow, 0.8f);
-        out.additive(p, stripGlow, BLUE, 0.55f + 0.35f * s.pulse(0.08f));
+        out.sheet(Bornes.SHEET);
+        out.additive(p, stripGlow, 0xFFE2A0, 0.55f + 0.35f * s.pulse(0.08f));
+        out.sheet(null);
         out.solid(p, bulb, flick);
         out.additive(p, bulbGlow, 0xFFD890, 0.35f * flick);
         if (!s.item) out.billboard(p, Sprite.HALO, LAMP[0], LAMP[1] - 0.2f, LAMP[2] + 0.3f, 3.2f, 0, 0xFFC870, 0.2f * flick);

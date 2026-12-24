@@ -17,9 +17,9 @@ import static fr.heraliz.casino.client.render.mesh.MeshBuilder.p;
 import static fr.heraliz.casino.client.render.scene.decor.DecorAtlas.*;
 
 /**
- * Afficheur du jackpot : caisson d'acier rivete recupere sur un quai de gare, bande de danger, deux gyrophares
- * grillages. "JACKPOT" en neon ambre qui clignote pour attirer l'oeil, montant en direct sur des chiffres a
- * segments (deux segments morts, les unites qui tremblent), parasites de temps en temps.
+ * Afficheur du jackpot : caisson laque noir a filets et rivets de laiton, deux gyrophares grillages. "JACKPOT" en neon ambre
+ * qui clignote pour attirer l'oeil, montant en direct sur des chiffres a segments (deux segments morts, les unites qui
+ * tremblent), parasites de temps en temps.
  */
 public final class JackpotDesign extends DecorDesign {
     static final float X0 = 1.2f, X1 = 30.8f, Y0 = 2.0f, Y1 = 14.0f, ZB = 0.3f, ZF = 3.2f;
@@ -47,27 +47,27 @@ public final class JackpotDesign extends DecorDesign {
         MeshBuilder b = new MeshBuilder();
         // ---- equerres au mur
         for (float x : new float[]{5.5f, 26.5f}) {
-            b.bevelBox(x - 1.2f, 3.2f, 0, x + 1.2f, 12.8f, 0.3f, 0.05f, RUST);
+            b.bevelBox(x - 1.2f, 3.2f, 0, x + 1.2f, 12.8f, 0.3f, 0.05f, STEEL);
             screw(b, x, 3.8f, 0.3f, 0.22f, STEEL);
             screw(b, x, 12.2f, 0.3f, 0.22f, STEEL);
         }
-        // ---- caisson d'acier et sa facade
-        b.bevelBox(X0, Y0, ZB, X1, Y1, ZF - 0.2f, 0.4f, STEEL);
+        // ---- caisson laque et sa facade
+        b.bevelBox(X0, Y0, ZB, X1, Y1, ZF - 0.2f, 0.4f, CASE);
         // cadre de la facade (on voit l'ecran au travers)
-        b.bevelBox(X0, Y0, ZF - 0.3f, X1, SY0, ZF, 0.12f, STEEL);
-        b.bevelBox(X0, SY1, ZF - 0.3f, X1, Y1, ZF, 0.12f, STEEL);
-        b.bevelBox(X0, SY0, ZF - 0.3f, SX0, SY1, ZF, 0.12f, STEEL);
-        b.bevelBox(SX1, SY0, ZF - 0.3f, X1, SY1, ZF, 0.12f, STEEL);
+        b.bevelBox(X0, Y0, ZF - 0.3f, X1, SY0, ZF, 0.12f, CASE);
+        b.bevelBox(X0, SY1, ZF - 0.3f, X1, Y1, ZF, 0.12f, CASE);
+        b.bevelBox(X0, SY0, ZF - 0.3f, SX0, SY1, ZF, 0.12f, CASE);
+        b.bevelBox(SX1, SY0, ZF - 0.3f, X1, SY1, ZF, 0.12f, CASE);
         // fond noir derriere le mot JACKPOT
         b.bevelBox(HX0 - 0.5f, HY0 - 0.3f, ZF - 0.02f, HX1 + 0.5f, HY1 + 0.1f, ZF + 0.06f, 0.08f, DARK);
         // rivets en haut et en bas
         for (int i = 0; i < 12; i++) {
             float x = X0 + 0.9f + i * (X1 - X0 - 1.8f) / 11f;
-            screw(b, x, Y1 - 0.45f, ZF, 0.16f, RUST);
-            if (i % 2 == 0) screw(b, x, SY0 - 0.55f, ZF, 0.16f, RUST);
+            screw(b, x, Y1 - 0.45f, ZF, 0.16f, BRASS);
+            if (i % 2 == 0) screw(b, x, SY0 - 0.55f, ZF, 0.16f, BRASS);
         }
-        // pare-chocs a bandes de danger
-        b.bevelBox(X0 - 0.2f, Y0 - 0.5f, ZB + 0.2f, X1 + 0.2f, Y0 + 0.35f, ZF + 0.15f, 0.12f, HAZARD);
+        // plinthe de laiton
+        b.bevelBox(X0 - 0.2f, Y0 - 0.5f, ZB + 0.2f, X1 + 0.2f, Y0 + 0.35f, ZF + 0.15f, 0.12f, POLISHED);
         // ---- deux gyrophares grillages aux coins du haut (les ampoules sont dessinees a part)
         for (float x : new float[]{3.2f, 28.8f}) {
             b.push().translate(x, Y1, 1.8f);
@@ -76,19 +76,16 @@ public final class JackpotDesign extends DecorDesign {
                 double a = Math.PI * 2 * k / 6;
                 float cx = (float) Math.cos(a), cz = (float) Math.sin(a);
                 b.tube(new float[][]{p(cx * 0.9f, 0.3f, cz * 0.9f), p(cx * 0.95f, 1.0f, cz * 0.95f), p(cx * 0.45f, 1.7f, cz * 0.45f), p(0, 1.85f, 0)},
-                        new float[]{0.05f, 0.05f, 0.05f, 0.05f}, 4, RUST, false, false, 0, false);
+                        new float[]{0.05f, 0.05f, 0.05f, 0.05f}, 4, BRASS, false, false, 0, false);
             }
             b.pop();
         }
-        // ---- gaine electrique qui descend sur le cote et entre dans le mur
-        cable(b, new float[][]{p(X1 - 0.6f, Y0 + 3, ZB + 0.8f), p(X1 + 0.5f, Y0 + 2.2f, 1.2f), p(X1 + 0.9f, Y0 + 0.5f, 0.9f), p(X1 + 0.9f, Y0 - 1.2f, 0.35f)},
-                0.28f, CABLE);
-        b.bevelBox(X1 + 0.2f, Y0 - 2.0f, 0, X1 + 1.6f, Y0 - 0.9f, 0.5f, 0.1f, RUST);
-        // autocollant "propriete du casino" sur le cote droit du cadre
-        b.push().translate(25.5f, SY0 - 0.6f, ZF + 0.02f).rotateZ(-2);
-        b.decalZ(STICKER, 0, 0, 0, 5.4f, 0.8f);
-        b.pop();
-        tape(b, TAPE, 29.0f, 9.2f, Z_GLASS + 0.05f, 3.4f, 0.8f, -55);
+        // ---- filet de laiton autour de l'afficheur
+        float lw = 0.22f;
+        b.bevelBox(SX0 - lw, SY1, ZF - 0.05f, SX1 + lw, SY1 + lw, ZF + 0.1f, 0.05f, POLISHED, null, MeshBuilder.SKIP_NZ);
+        b.bevelBox(SX0 - lw, SY0 - lw, ZF - 0.05f, SX1 + lw, SY0, ZF + 0.1f, 0.05f, POLISHED, null, MeshBuilder.SKIP_NZ);
+        b.bevelBox(SX0 - lw, SY0, ZF - 0.05f, SX0, SY1, ZF + 0.1f, 0.05f, POLISHED, null, MeshBuilder.SKIP_NZ);
+        b.bevelBox(SX1, SY0, ZF - 0.05f, SX1 + lw, SY1, ZF + 0.1f, 0.05f, POLISHED, null, MeshBuilder.SKIP_NZ);
         Occlusion.bake(b, 0.35f, 2.4f, 0.45f, Float.NaN);
         body = b.build();
 

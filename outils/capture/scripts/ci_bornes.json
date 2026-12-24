@@ -1,6 +1,6 @@
 {
 "_lisez_moi": [
-"Machines à sous, plinko, fusée et tableaux du casino : vues de la salle (face, trois quarts, loin), puis écran de jeu ouvert (l'intro des machines à sous dure 4,5 s : on attend la grille)."
+"Machines à sous, plinko, fusée et tableaux du casino : vues de la salle (face, trois quarts, loin), le dos, puis écran de jeu ouvert (l'intro des machines à sous dure 4,5 s : on attend la grille). Les machines regardent au nord, vers la caméra (sans facing, elles montrent leur dos)."
 ],
 "options": {
 "banc": true,
@@ -60,7 +60,7 @@
 "attendre": 8
 },
 {
-"console": "execute in heralisz:spawn run setblock -61 265 6 heralizcasino:rotten"
+"console": "execute in heralisz:spawn run setblock -61 265 6 heralizcasino:rotten[facing=north]"
 },
 {
 "attendre": 20
@@ -120,6 +120,24 @@
 "capture": "rotten_1_loin"
 },
 {
+"console": "execute in heralisz:spawn run tp @j -58.2 265 11.6 146 2"
+},
+{
+"attendre": 26
+},
+{
+"regard": [
+146,
+2
+]
+},
+{
+"attendre": 8
+},
+{
+"capture": "rotten_1_dos"
+},
+{
 "cacher_hud": false
 },
 {
@@ -157,7 +175,7 @@
 "attendre": 8
 },
 {
-"console": "execute in heralisz:spawn run setblock -61 265 6 heralizcasino:portes_olympe"
+"console": "execute in heralisz:spawn run setblock -61 265 6 heralizcasino:portes_olympe[facing=north]"
 },
 {
 "attendre": 20
@@ -217,6 +235,24 @@
 "capture": "portes_olympe_1_loin"
 },
 {
+"console": "execute in heralisz:spawn run tp @j -58.2 265 11.6 146 2"
+},
+{
+"attendre": 26
+},
+{
+"regard": [
+146,
+2
+]
+},
+{
+"attendre": 8
+},
+{
+"capture": "portes_olympe_1_dos"
+},
+{
 "cacher_hud": false
 },
 {
@@ -254,7 +290,7 @@
 "attendre": 8
 },
 {
-"console": "execute in heralisz:spawn run setblock -61 265 6 heralizcasino:souffle_loup"
+"console": "execute in heralisz:spawn run setblock -61 265 6 heralizcasino:souffle_loup[facing=north]"
 },
 {
 "attendre": 20
@@ -314,6 +350,24 @@
 "capture": "souffle_loup_1_loin"
 },
 {
+"console": "execute in heralisz:spawn run tp @j -58.2 265 11.6 146 2"
+},
+{
+"attendre": 26
+},
+{
+"regard": [
+146,
+2
+]
+},
+{
+"attendre": 8
+},
+{
+"capture": "souffle_loup_1_dos"
+},
+{
 "cacher_hud": false
 },
 {
@@ -351,7 +405,7 @@
 "attendre": 8
 },
 {
-"console": "execute in heralisz:spawn run setblock -61 265 6 heralizcasino:la_niche"
+"console": "execute in heralisz:spawn run setblock -61 265 6 heralizcasino:la_niche[facing=north]"
 },
 {
 "attendre": 20
@@ -411,6 +465,24 @@
 "capture": "la_niche_1_loin"
 },
 {
+"console": "execute in heralisz:spawn run tp @j -58.2 265 11.6 146 2"
+},
+{
+"attendre": 26
+},
+{
+"regard": [
+146,
+2
+]
+},
+{
+"attendre": 8
+},
+{
+"capture": "la_niche_1_dos"
+},
+{
 "cacher_hud": false
 },
 {
@@ -448,7 +520,7 @@
 "attendre": 8
 },
 {
-"console": "execute in heralisz:spawn run setblock -61 265 6 heralizcasino:plinko"
+"console": "execute in heralisz:spawn run setblock -61 265 6 heralizcasino:plinko[facing=north]"
 },
 {
 "attendre": 20
@@ -508,6 +580,24 @@
 "capture": "plinko_1_loin"
 },
 {
+"console": "execute in heralisz:spawn run tp @j -58.2 265 11.6 146 2"
+},
+{
+"attendre": 26
+},
+{
+"regard": [
+146,
+2
+]
+},
+{
+"attendre": 8
+},
+{
+"capture": "plinko_1_dos"
+},
+{
 "cacher_hud": false
 },
 {
@@ -545,7 +635,7 @@
 "attendre": 8
 },
 {
-"console": "execute in heralisz:spawn run setblock -61 265 6 heralizcasino:crash"
+"console": "execute in heralisz:spawn run setblock -61 265 6 heralizcasino:crash[facing=north]"
 },
 {
 "attendre": 20
@@ -605,6 +695,24 @@
 "capture": "crash_1_loin"
 },
 {
+"console": "execute in heralisz:spawn run tp @j -58.2 265 11.6 146 2"
+},
+{
+"attendre": 26
+},
+{
+"regard": [
+146,
+2
+]
+},
+{
+"attendre": 8
+},
+{
+"capture": "crash_1_dos"
+},
+{
 "cacher_hud": false
 },
 {
@@ -642,7 +750,7 @@
 "attendre": 8
 },
 {
-"console": "execute in heralisz:spawn run setblock -61 265 6 heralizcasino:tableau_gagnants"
+"console": "execute in heralisz:spawn run setblock -61 265 6 heralizcasino:tableau_gagnants[facing=north]"
 },
 {
 "attendre": 20
@@ -702,6 +810,24 @@
 "capture": "tableau_gagnants_1_loin"
 },
 {
+"console": "execute in heralisz:spawn run tp @j -58.2 265 11.6 146 2"
+},
+{
+"attendre": 26
+},
+{
+"regard": [
+146,
+2
+]
+},
+{
+"attendre": 8
+},
+{
+"capture": "tableau_gagnants_1_dos"
+},
+{
 "cacher_hud": false
 },
 {
@@ -729,7 +855,7 @@
 "attendre": 8
 },
 {
-"console": "execute in heralisz:spawn run setblock -61 265 6 heralizcasino:tableau_parieurs"
+"console": "execute in heralisz:spawn run setblock -61 265 6 heralizcasino:tableau_parieurs[facing=north]"
 },
 {
 "attendre": 20
@@ -789,6 +915,24 @@
 "capture": "tableau_parieurs_1_loin"
 },
 {
+"console": "execute in heralisz:spawn run tp @j -58.2 265 11.6 146 2"
+},
+{
+"attendre": 26
+},
+{
+"regard": [
+146,
+2
+]
+},
+{
+"attendre": 8
+},
+{
+"capture": "tableau_parieurs_1_dos"
+},
+{
 "cacher_hud": false
 },
 {
@@ -816,7 +960,7 @@
 "attendre": 8
 },
 {
-"console": "execute in heralisz:spawn run setblock -61 265 6 heralizcasino:tableau_perdants"
+"console": "execute in heralisz:spawn run setblock -61 265 6 heralizcasino:tableau_perdants[facing=north]"
 },
 {
 "attendre": 20
@@ -874,6 +1018,24 @@
 },
 {
 "capture": "tableau_perdants_1_loin"
+},
+{
+"console": "execute in heralisz:spawn run tp @j -58.2 265 11.6 146 2"
+},
+{
+"attendre": 26
+},
+{
+"regard": [
+146,
+2
+]
+},
+{
+"attendre": 8
+},
+{
+"capture": "tableau_perdants_1_dos"
 },
 {
 "cacher_hud": false

@@ -17,15 +17,15 @@ import static fr.heraliz.casino.client.render.mesh.MeshBuilder.p;
 import static fr.heraliz.casino.client.render.scene.decor.DecorAtlas.*;
 
 /**
- * Petit ecran OUVERT / FERME pendu de travers a un clou par deux bouts de chaine, branche sur une vieille prise
- * murale. Le mot est en neon (vert : ouvert, rouge : ferme) et gresille comme le reste du bunker.
+ * Petit ecran OUVERT / FERME pendu a un clou par deux chainettes de laiton. Le mot est en neon (vert : ouvert, rouge :
+ * ferme) et gresille un peu, comme le reste du bunker.
  */
 public final class PanneauDesign extends DecorDesign {
     static final float CX = 8, CY = 7, W = 11, H = 6, ZB = 0.35f, ZF = 1.55f;
     static final float SX0 = 3.4f, SX1 = 12.6f, SY0 = 4.9f, SY1 = 9.1f;
     static final float Z_BG = 1.61f, Z_TXT = 1.66f, Z_FX = 1.69f, Z_GLASS = 1.74f;
     static final float WX0 = 3.7f, WX1 = 12.3f, WY0 = 5.9f, WY1 = 8.05f;
-    static final float NAIL_X = 8, NAIL_Y = 14.2f, TILT = 3.5f, PERIOD = 170;
+    static final float NAIL_X = 8, NAIL_Y = 14.2f, TILT = 0f, PERIOD = 170;
     static final int GREEN = 0x3CFF4A, RED = 0xFF2A22;
 
     private Mesh body = Mesh.EMPTY, bg = Mesh.EMPTY, glass = Mesh.EMPTY, ouvert = Mesh.EMPTY, ferme = Mesh.EMPTY, led = Mesh.EMPTY;
@@ -43,7 +43,7 @@ public final class PanneauDesign extends DecorDesign {
         // ---- clou plante dans le mur
         b.push().translate(NAIL_X, NAIL_Y, 0).rotateX(90);
         b.cylinder(0.13f, 0, 1.05f, 6, STEEL, null, null);
-        b.cylinder(0.32f, 1.05f, 1.15f, 8, RUST, RUST, RUST);
+        b.cylinder(0.32f, 1.05f, 1.15f, 8, POLISHED, POLISHED, POLISHED);
         b.pop();
         // ---- boitier (penche : il pend au clou)
         b.push().translate(NAIL_X, NAIL_Y, 0).rotateZ(TILT).translate(-NAIL_X, -NAIL_Y, 0);
@@ -51,41 +51,24 @@ public final class PanneauDesign extends DecorDesign {
         b.roundedSlab(W, H, ZF - ZB, 0.8f, 0.24f, 3, CASE, CASE);
         b.pop();
         float lw = 0.26f, z0 = ZF - 0.03f, z1 = ZF + 0.12f;
-        b.bevelBox(SX0 - lw, SY1, z0, SX1 + lw, SY1 + lw, z1, 0.05f, DARK);
-        b.bevelBox(SX0 - lw, SY0 - lw, z0, SX1 + lw, SY0, z1, 0.05f, DARK);
-        b.bevelBox(SX0 - lw, SY0, z0, SX0, SY1, z1, 0.05f, DARK);
-        b.bevelBox(SX1, SY0, z0, SX1 + lw, SY1, z1, 0.05f, DARK);
+        b.bevelBox(SX0 - lw, SY1, z0, SX1 + lw, SY1 + lw, z1, 0.05f, POLISHED);
+        b.bevelBox(SX0 - lw, SY0 - lw, z0, SX1 + lw, SY0, z1, 0.05f, POLISHED);
+        b.bevelBox(SX0 - lw, SY0, z0, SX0, SY1, z1, 0.05f, POLISHED);
+        b.bevelBox(SX1, SY0, z0, SX1 + lw, SY1, z1, 0.05f, POLISHED);
         // pitons sur le dessus et chainettes jusqu'au clou (tirees par le poids)
         float[][] eyes = {{4.2f, CY + H / 2 + 0.28f}, {11.8f, CY + H / 2 + 0.28f}};
         for (float[] e : eyes) {
             b.push().translate(e[0], e[1], (ZB + ZF) / 2);
-            b.torusXY(0.28f, 0.07f, 8, 4, STEEL);
+            b.torusXY(0.28f, 0.07f, 8, 4, POLISHED);
             b.pop();
         }
         b.pop();
         // les chaines partent des pitons (reperes penches) et montent au clou (repere du mur)
         for (float[] e : eyes) {
             float[] w = rotAround(e[0], e[1] + 0.25f, NAIL_X, NAIL_Y, TILT);
-            b.chain(new float[][]{p(w[0], w[1], (ZB + ZF) / 2), p(NAIL_X + (e[0] < CX ? -0.15f : 0.15f), NAIL_Y - 0.15f, 0.85f)}, 0.62f, 0.36f, 0.08f, RUST, 8, 4);
+            b.chain(new float[][]{p(w[0], w[1], (ZB + ZF) / 2), p(NAIL_X + (e[0] < CX ? -0.15f : 0.15f), NAIL_Y - 0.15f, 0.85f)}, 0.62f, 0.36f, 0.08f, POLISHED, 8, 4);
         }
-        b.push().translate(NAIL_X, NAIL_Y, 0).rotateZ(TILT).translate(-NAIL_X, -NAIL_Y, 0);
-        // vis et autocollant "danger" sur le bandeau
-        screw(b, 3.0f, 4.45f, ZF, 0.2f, RUST);
-        screw(b, 13.0f, 9.6f, ZF, 0.2f, STEEL);
-        b.push().translate(6.6f, 4.47f, ZF + 0.02f);
-        b.decalZ(STICKER2, 0, 0, 0, 3.2f, 0.72f);
-        b.pop();
-        // scotch sur le coin superieur gauche
-        tape(b, TAPE, 3.3f, 9.4f, Z_GLASS + 0.05f, 2.6f, 0.7f, 50);
-        b.pop();
-        // ---- cable jusqu'a une vieille prise murale
-        float[] out0 = rotAround(3.9f, CY - H / 2 + 0.1f, NAIL_X, NAIL_Y, TILT);
-        cable(b, new float[][]{p(out0[0], out0[1], 0.95f), p(out0[0] - 0.2f, out0[1] - 0.9f, 1.05f), p(3.3f, 2.3f, 0.95f), p(3.0f, 1.45f, 0.7f)}, 0.15f, CABLE);
-        b.bevelBox(1.8f, 0.2f, 0, 4.2f, 2.6f, 0.32f, 0.12f, ENAMEL_IN);
-        b.push().translate(3.0f, 1.4f, 0.32f).rotateX(90);
-        b.cylinder(0.55f, 0, 0.45f, 10, DARK, null, DARK);
-        b.pop();
-        screw(b, 3.0f, 2.3f, 0.32f, 0.12f, STEEL);
+        for (float x : new float[]{3.0f, 13.0f}) screw(b, x, 4.45f, ZF, 0.2f, BRASS);
         Occlusion.bake(b, 0.25f, 1.6f, 0.4f, Float.NaN);
         body = b.build();
 

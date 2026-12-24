@@ -21,53 +21,53 @@ import static fr.heraliz.casino.client.render.mesh.MeshBuilder.p;
 import static fr.heraliz.casino.client.render.mesh.MeshBuilder.v;
 
 /**
- * La Fusee (Crash), version bunker : une dalle de beton aux bandes de danger ecaillees, une baie de controle en tole
- * rivetee dont le grand ecran cathodique vert trace en direct la courbe du multiplicateur, un gyrophare et une
- * enseigne au pochoir. Sur le pas de tir (un pneu de camion coiffe d'une plaque d'egout) attend une fusee bricolee :
- * bouteille de gaz, cone de chantier en guise de coiffe, ailerons de tole. Elle decolle dans un nuage de fumee et
- * explose au "crash".
+ * La Fusee (Crash) du casino du bunker : un grand poste de tir d'acajou et de laiton dont l'ecran trace en direct la courbe du
+ * multiplicateur, bandeau de cadrans et de voyants, enseigne bordee d'ampoules, gyrophare. Devant, sur une estrade de tole
+ * bordee de bandes de danger, une petite fusee ivoire et rouge attend sur son pas de tir, contre son portique. Elle decolle
+ * dans un nuage de fumee et explose au "crash".
  */
 public final class CrashDesign extends MachineDesign<CrashView> {
-    // ---- atlas : partage avec tools/textures (PaintCrash)
-    public static final int[] R_SCREEN = {0, 0, 1024, 512};
-    public static final int[] R_METAL = {0, 512, 256, 256};
-    public static final int[] R_CONCRETE = {256, 512, 256, 256};
-    public static final int[] R_HAZARD = {512, 512, 256, 128};
-    public static final int[] R_TANK = {768, 512, 128, 128};
-    public static final int[] R_CONE = {896, 512, 128, 128};
-    public static final int[] R_RUST = {512, 640, 128, 128};
-    public static final int[] R_DARK = {640, 640, 64, 64};
-    public static final int[] R_LED = {704, 640, 64, 64};
-    public static final int[] R_BULB = {640, 704, 64, 64};
-    public static final int[] R_WHITE = {704, 704, 64, 64};
-    public static final int[] R_FLAME = {768, 640, 128, 128};
-    public static final int[] R_FIN = {896, 640, 128, 128};
-    public static final int[] R_SIGN = {0, 768, 512, 128};
-    public static final int[] R_PANEL = {512, 768, 512, 128};
-    public static final int[] R_TIRE = {0, 896, 256, 128};
-    public static final int[] R_GLASS = {256, 896, 256, 128};
-    public static final int[] R_BEZEL = {512, 896, 128, 128};
-    public static final int[] R_CABLE = {640, 896, 128, 64};
+    // ---- atlas : partage avec modules/boutique/outils/bornes/atlas_crash.py
+    public static final int[] R_SCREEN = {0, 0, 640, 544};
+    public static final int[] R_SIGN = {0, 544, 640, 152};
+    public static final int[] R_PANEL = {0, 696, 1024, 64};
+    public static final int[] R_WOOD = {640, 0, 256, 192};
+    public static final int[] R_BRASS = {896, 0, 128, 128};
+    public static final int[] R_BLACK = {896, 128, 64, 64};
+    public static final int[] R_DARK = {960, 128, 64, 64};
+    public static final int[] R_RED = {640, 192, 128, 128};
+    public static final int[] R_IVORY = {768, 192, 128, 128};
+    public static final int[] R_FLAME = {896, 192, 128, 128};
+    public static final int[] R_HAZARD = {640, 320, 256, 64};
+    public static final int[] R_LED = {896, 320, 64, 64};
+    public static final int[] R_BULB = {960, 320, 64, 64};
+    public static final int[] R_FLOOR = {640, 384, 256, 160};
+    /** Aire de tir peinte sur l'estrade, ampoule, hublot, treillis du portique (images detourees). */
+    public static final int[] R_TARGET = {896, 384, 128, 128};
+    public static final int[] R_LAMP = {896, 512, 64, 64};
+    public static final int[] R_WINDOW = {960, 512, 64, 64};
+    public static final int[] R_LATTICE = {640, 544, 128, 152};
+    public static final int[] R_GLASS = {768, 544, 128, 152};
+    /** Jonc de laiton (le long de u). */
+    public static final int[] R_STRIP = {896, 576, 128, 16};
 
-    private static final Mat SCREEN = Mats.fit(R_SCREEN), METAL = Mats.tri(R_METAL, 24), CONCRETE = Mats.tri(R_CONCRETE, 24);
-    private static final Mat HAZARD = Mats.tri(R_HAZARD, 8), TANK = Mats.tri(R_TANK, 6), CONE = Mats.tri(R_CONE, 6);
-    private static final Mat RUST = Mats.tri(R_RUST, 8), DARK = Mats.tri(R_DARK, 8), LED = Mats.fit(R_LED);
-    private static final Mat BULB = Mats.fit(R_BULB), WHITE = Mats.tri(R_WHITE, 4), FLAME = Mats.fit(R_FLAME);
-    private static final Mat FIN = Mats.tri(R_FIN, 5), SIGN = Mats.fit(R_SIGN), PANEL = Mats.fit(R_PANEL);
-    private static final Mat TIRE = Mats.tri(R_TIRE, 10), GLASS = Mats.fit(R_GLASS), BEZEL = Mats.tri(R_BEZEL, 8);
-    private static final Mat CABLE = Mats.tri(R_CABLE, 6);
+    private static final Mat SCREEN = Mats.fit(R_SCREEN), SIGN = Mats.fit(R_SIGN), PANEL = Mats.fit(R_PANEL), WOOD = Mats.tri(R_WOOD, 26);
+    private static final Mat BRASS = Mats.tri(R_BRASS, 6), BLACK = Mats.tri(R_BLACK, 10), DARK = Mats.tri(R_DARK, 8), RED = Mats.tri(R_RED, 8), IVORY = Mats.tri(R_IVORY, 10);
+    private static final Mat FLAME = Mats.fit(R_FLAME), HAZARD = Mats.fit(R_HAZARD), LED = Mats.fit(R_LED), BULB = Mats.fit(R_BULB), FLOOR = Mats.tri(R_FLOOR, 16);
+    private static final Mat TARGET = Mats.fit(R_TARGET), AMPOULE = Mats.fit(R_LAMP), WINDOW = Mats.fit(R_WINDOW), LATTICE = Mats.fit(R_LATTICE);
+    private static final Mat GLASS = Mats.fit(R_GLASS), STRIP = Mats.fit(R_STRIP);
 
     /** Ecran : rectangle (monde) et zone du graphe. */
     static final float SX0 = -13.2f, SX1 = 29.2f, SY0 = 7.2f, SY1 = 43.2f, SZ = -8.9f;
     static final float GX0 = -10.5f, GX1 = 26.5f, GY0 = 11f, GY1 = 38.5f;
     /** Pas de tir. */
     static final float PX = -5.5f, PZ = 6.5f, PAD_Y = 6.2f;
-    /** Gyrophare et baladeuse, sur le dessus de la baie. */
-    static final float[] BEACON = {24.5f, SY1 + 3.0f, -11.4f}, LAMP = {-8.5f, SY1 + 4.2f, -10.4f};
+    /** Gyrophare et lampe, sur le dessus du poste. */
+    static final float[] BEACON = {24.5f, SY1 + 4.3f, -11.4f}, LAMP = {-8.5f, SY1 + 6.2f, -11.3f};
     static final int ORANGE = 0xFF7A2E, CYAN = 0x5FE3FF, GOLD_RGB = 0xFFD36A, RED_RGB = 0xFF3A3A, PHOSPHOR = 0x8CFF7A, AMBER = 0xFFB040, PALE = 0xC8F0C0;
 
     private Mesh body = Mesh.EMPTY, screenGlow = Mesh.EMPTY, signGlow = Mesh.EMPTY, rocket = Mesh.EMPTY, rocketSmall = Mesh.EMPTY;
-    private Mesh flame = Mesh.EMPTY, dot = Mesh.EMPTY, glass = Mesh.EMPTY, beacon = Mesh.EMPTY, bulb = Mesh.EMPTY, panelGlow = Mesh.EMPTY;
+    private Mesh garland = Mesh.EMPTY, flame = Mesh.EMPTY, dot = Mesh.EMPTY, glass = Mesh.EMPTY, beacon = Mesh.EMPTY, bulb = Mesh.EMPTY, panelGlow = Mesh.EMPTY;
 
     public CrashDesign() {
         super("crash", ORANGE, CYAN);
@@ -79,65 +79,102 @@ public final class CrashDesign extends MachineDesign<CrashView> {
     protected void build() {
         MeshBuilder b = new MeshBuilder();
         float[] nz = v(0, 0, 1);
-        // ---- dalle de beton, cornieres peintes en bandes de danger sur trois cotes
-        b.bevelBox(-15f, 0, -14f, 31f, 3.4f, 15f, 0.35f, CONCRETE);
-        b.bevelBox(-15.2f, 2.6f, 14.6f, 31.2f, 3.5f, 15.2f, 0.1f, HAZARD);
-        b.bevelBox(-15.2f, 2.6f, -14.2f, -14.6f, 3.5f, 15.2f, 0.1f, HAZARD);
-        b.bevelBox(30.6f, 2.6f, -14.2f, 31.2f, 3.5f, 15.2f, 0.1f, HAZARD);
-        // ---- baie de controle : caisson de tole rivetee, montants en corniere, cadre d'ecran en plastique jauni
-        b.bevelBox(SX0 - 1.4f, 3.4f, -13.8f, SX1 + 1.4f, SY1 + 1.6f, SZ - 0.1f, 0.4f, METAL, new Mat[]{null, null, null, null, null, DARK}, 0);
-        for (float x : new float[]{SX0 - 1.7f, SX1 + 0.9f}) b.bevelBox(x, 3.4f, -14f, x + 0.8f, SY1 + 1.9f, SZ + 0.25f, 0.1f, RUST);
-        b.bevelBox(SX0 - 1.7f, SY1 + 1.5f, -14f, SX1 + 1.7f, SY1 + 2.1f, SZ + 0.25f, 0.1f, RUST);
+        int cache = MeshBuilder.SKIP_NZ | MeshBuilder.SKIP_NY;
+        // ---- estrade : tole larmee en huit panneaux, trois cotes en bandes de danger, jonc de laiton
+        for (int i = 0; i < 4; i++) {
+            for (int j = 0; j < 2; j++) {
+                float xa = -15 + 46 * i / 4f, xb = -15 + 46 * (i + 1) / 4f, za = -14 + 29 * j / 2f, zb = -14 + 29 * (j + 1) / 2f;
+                b.face(FLOOR, v(0, 1, 0), p(xa, 3.4f, zb), p(xb, 3.4f, zb), p(xb, 3.4f, za), p(xa, 3.4f, za));
+            }
+        }
+        for (int i = 0; i < 4; i++) {
+            float xa = -15 + 46 * i / 4f, xb = -15 + 46 * (i + 1) / 4f;
+            b.face(HAZARD, nz, p(xa, 0, 15), p(xb, 0, 15), p(xb, 2.9f, 15), p(xa, 2.9f, 15));
+        }
+        for (int i = 0; i < 3; i++) {
+            float za = -14 + 29 * i / 3f, zb = -14 + 29 * (i + 1) / 3f;
+            b.face(HAZARD, v(-1, 0, 0), p(-15, 0, za), p(-15, 0, zb), p(-15, 2.9f, zb), p(-15, 2.9f, za));
+            b.face(HAZARD, v(1, 0, 0), p(31, 0, zb), p(31, 0, za), p(31, 2.9f, za), p(31, 2.9f, zb));
+        }
+        BorneRig.filet(b, -15.1f, 2.85f, 14.6f, 31.1f, 3.45f, 15.12f, 0, STRIP);
+        BorneRig.filet(b, -15.1f, 2.85f, -14f, -14.6f, 3.45f, 14.6f, 2, STRIP);
+        BorneRig.filet(b, 30.6f, 2.85f, -14f, 31.1f, 3.45f, 14.6f, 2, STRIP);
+        // ---- poste de tir : caisse d'acajou, montants et corniche, cadre d'email noir filete de laiton
+        for (int sd = -1; sd <= 1; sd += 2) {
+            float x = sd < 0 ? SX0 - 2.2f : SX1 + 1.0f;
+            BorneRig.montantBois(b, WOOD, x, 3.4f, -13.9f, x + 1.2f, SY1 + 1.6f, SZ + 0.7f);
+            float xi = sd < 0 ? x + 0.92f : x;
+            BorneRig.filet(b, xi, 3.4f, SZ + 0.6f, xi + 0.28f, SY1 + 1.6f, SZ + 0.82f, 1, STRIP);
+        }
+        b.bevelBox(SX0 - 2.9f, SY1 + 1.6f, -14f, SX1 + 2.9f, SY1 + 3.4f, SZ + 1.3f, 0.2f, WOOD, null, MeshBuilder.SKIP_NZ);
+        BorneRig.filet(b, SX0 - 2.95f, SY1 + 1.72f, SZ + 1.0f, SX1 + 2.95f, SY1 + 2.08f, SZ + 1.42f, 0, STRIP);
+        BorneRig.dos(b, BLACK, SX0 - 2.8f, 0, SX1 + 2.8f, SY1 + 3.3f, -13.98f);
         float fz = SZ + 0.55f, fw = 1.0f;
-        b.bevelBox(SX0 - fw, SY1, SZ - 0.05f, SX1 + fw, SY1 + fw, fz, 0.25f, BEZEL);
-        b.bevelBox(SX0 - fw, SY0 - fw, SZ - 0.05f, SX1 + fw, SY0, fz, 0.25f, BEZEL);
-        b.bevelBox(SX0 - fw, SY0, SZ - 0.05f, SX0, SY1, fz, 0.25f, BEZEL);
-        b.bevelBox(SX1, SY0, SZ - 0.05f, SX1 + fw, SY1, fz, 0.25f, BEZEL);
+        b.bevelBox(SX0 - fw, SY1, SZ - 0.05f, SX1 + fw, SY1 + 1.6f, fz, 0.2f, BLACK, null, MeshBuilder.SKIP_NZ);
+        b.bevelBox(SX0 - fw, SY0 - fw, SZ - 0.05f, SX1 + fw, SY0, fz, 0.2f, BLACK, null, MeshBuilder.SKIP_NZ);
+        b.bevelBox(SX0 - fw, SY0, SZ - 0.05f, SX0, SY1, fz, 0.2f, BLACK, null, MeshBuilder.SKIP_NZ);
+        b.bevelBox(SX1, SY0, SZ - 0.05f, SX1 + fw, SY1, fz, 0.2f, BLACK, null, MeshBuilder.SKIP_NZ);
+        float e = 0.24f, zl = fz + 0.01f;
+        BorneRig.ruban(b, STRIP, nz, p(SX0 - e, SY0 - e, zl), p(SX1 + e, SY0 - e, zl), p(SX1 + e, SY0, zl), p(SX0 - e, SY0, zl));
+        BorneRig.ruban(b, STRIP, nz, p(SX0 - e, SY1, zl), p(SX1 + e, SY1, zl), p(SX1 + e, SY1 + e, zl), p(SX0 - e, SY1 + e, zl));
+        BorneRig.ruban(b, STRIP, nz, p(SX0, SY0, zl), p(SX0, SY1, zl), p(SX0 - e, SY1, zl), p(SX0 - e, SY0, zl));
+        BorneRig.ruban(b, STRIP, nz, p(SX1 + e, SY0, zl), p(SX1 + e, SY1, zl), p(SX1, SY1, zl), p(SX1, SY0, zl));
         b.face(SCREEN, nz, p(SX0, SY0, SZ), p(SX1, SY0, SZ), p(SX1, SY1, SZ), p(SX0, SY1, SZ));
-        // bandeau de commandes sous l'ecran (cadrans, interrupteurs), rivets
+        // bandeau de commandes sous l'ecran (cadrans, interrupteurs, voyants)
         b.push().translate(8, 4.75f, SZ - 0.06f);
-        b.decalZ(PANEL, 0, 0, 0, SX1 - SX0 + 2f, 2.5f);
+        b.decalZ(PANEL, 0, 0, 0, SX1 - SX0 + 2f, 2.7f);
         b.pop();
-        BunkerKit.rivetsX(b, SX0 - 0.6f, SX1 + 0.6f, SY1 + 1.25f, SZ - 0.08f, 14, 0.22f, RUST);
-        // adhesif sur un coin de l'ecran, cables qui descendent au sol
-        BunkerKit.cable(b, p(SX1 + 1.9f, 30f, -11f), p(SX1 + 1.5f, 3.5f, -6.5f), 1.2f, 0.22f, CABLE);
-        BunkerKit.cable(b, p(SX0 - 1.9f, 22f, -11.5f), p(SX0 - 1.2f, 3.5f, -7.5f), 0.8f, 0.2f, CABLE);
-        // ---- enseigne au pochoir sur une tole, gyrophare et baladeuse sur le dessus
-        b.bevelBox(8 - 9, SY1 + 2.1f, -12.6f, 8 + 9, SY1 + 6.4f, -10.4f, 0.2f, RUST, new Mat[]{null, null, null, null, null, SIGN}, 0);
-        b.push().translate(BEACON[0], SY1 + 2.1f, BEACON[2]);
-        b.cylinder(1.25f, 0, 0.5f, seg(12), RUST, null, RUST);
+        // ---- enseigne, rampe d'ampoules sur la corniche, socle du gyrophare, lampe
+        b.bevelBox(8 - 9.6f, SY1 + 3.4f, -12.6f, 8 + 9.6f, SY1 + 7.96f, -10.4f, 0.14f, BRASS, new Mat[]{null, null, null, null, null, SIGN}, MeshBuilder.SKIP_NY);
+        MeshBuilder bulbs = new MeshBuilder();
+        for (int i = 0; i < 21; i++) {
+            float x = SX0 - 1.6f + (SX1 - SX0 + 3.2f) * i / 20f, y = SY1 + 2.66f, z = SZ + 1.33f, q = 0.56f;
+            b.face(AMPOULE, nz, p(x - q, y - q, z), p(x + q, y - q, z), p(x + q, y + q, z), p(x - q, y + q, z));
+            bulbs.face(AMPOULE, nz, p(x - q, y - q, z + 0.02f), p(x + q, y - q, z + 0.02f), p(x + q, y + q, z + 0.02f), p(x - q, y + q, z + 0.02f));
+        }
+        garland = bulbs.build();
+        b.push().translate(BEACON[0], SY1 + 3.4f, BEACON[2]);
+        b.cylinder(1.25f, 0, 0.5f, 12, BRASS, null, BRASS);
         b.pop();
-        b.bevelBox(LAMP[0] - 0.15f, SY1 + 2.1f, LAMP[2] - 0.15f, LAMP[0] + 0.15f, LAMP[1] + 1.2f, LAMP[2] + 0.15f, 0.04f, RUST);
-        BunkerKit.cageLamp(b, LAMP[0], LAMP[1], LAMP[2] + 0.9f, RUST);
-        b.bevelBox(LAMP[0] - 0.1f, LAMP[1] + 0.95f, LAMP[2], LAMP[0] + 0.1f, LAMP[1] + 1.1f, LAMP[2] + 0.9f, 0.03f, RUST);
-        // ---- pas de tir : pneu de camion, plaque d'egout ; portique d'echafaudage rouille
-        BunkerKit.tire(b, PX, 3.4f, PZ, 4.15f, 1.35f, seg(28), TIRE);
+        b.push().translate(LAMP[0], SY1 + 3.4f, LAMP[2] + 0.9f);
+        b.cylinder(0.75f, 0, 0.3f, 8, BRASS, null, BRASS);
+        b.cylinder(0.22f, 0.3f, LAMP[1] - SY1 - 3.6f, 6, BRASS, null, null);
+        b.pop();
+        b.push().translate(LAMP[0], LAMP[1], LAMP[2] + 0.9f);
+        b.lathe(new float[][]{{1.20f, -0.05f}, {0.92f, 0.62f}, {0.30f, 1.08f}, {0.06f, 1.14f}}, 12, 0, 360, BRASS, 1, 1, 0, 0, 0, false);
+        b.pop();
+        // ---- pas de tir : aire peinte, socle d'acier au bandeau de danger, anneau de laiton
+        b.face(TARGET, v(0, 1, 0), p(PX - 7.2f, 3.43f, PZ + 7.2f), p(PX + 7.2f, 3.43f, PZ + 7.2f), p(PX + 7.2f, 3.43f, PZ - 7.2f), p(PX - 7.2f, 3.43f, PZ - 7.2f));
         b.push().translate(PX, 3.4f, PZ);
-        b.cylinder(3.0f, 0, 2.8f, seg(24), RUST, null, RUST);
-        b.cylinder(2.2f, 2.8f, 2.95f, seg(20), DARK, null, DARK);
+        b.cylinder(4.4f, 0, 1.3f, 20, BLACK, null, BLACK);
+        b.cylinder(3.4f, 1.3f, 2.8f, 20, BLACK, null, FLOOR);
+        b.cylinder(2.1f, 2.8f, 2.95f, 16, DARK, null, DARK);
+        b.push().translate(0, 1.3f, 0);
+        b.torus(4.35f, 0.22f, 20, 4, 0, 360, BRASS);
         b.pop();
-        // traces de brulure autour du pas de tir : trois cales de parpaing
-        for (int k = 0; k < 3; k++) {
-            double a = Math.toRadians(100 + k * 120);
-            float cx = PX + (float) Math.cos(a) * 6.6f, cz = PZ + (float) Math.sin(a) * 6.6f;
-            BunkerKit.block(b, cx - 1.4f, 3.4f, cz - 0.8f, cx + 1.4f, 4.7f, cz + 0.8f, CONCRETE, DARK);
+        b.push().translate(0, 2.8f, 0);
+        b.torus(3.36f, 0.16f, 20, 4, 0, 360, BRASS);
+        b.pop();
+        b.pop();
+        // ---- portique : trois etages de treillis rouge, plateforme, bras de maintien vers la fusee
+        float tx = PX + 6.2f, tz = PZ - 3.8f, tw = 1.35f;
+        for (int k = 0; k < 4; k++) {
+            float ya = 3.4f + k * 5.2f, yb = ya + 5.2f;
+            for (int q = 0; q < 2; q++) {
+                float d = q == 0 ? -tw : tw;
+                b.face(LATTICE, v(0, 0, q == 0 ? -1 : 1), p(tx - tw, ya, tz + d), p(tx + tw, ya, tz + d), p(tx + tw, yb, tz + d), p(tx - tw, yb, tz + d));
+                b.face(LATTICE, v(q == 0 ? -1 : 1, 0, 0), p(tx + d, ya, tz - tw), p(tx + d, ya, tz + tw), p(tx + d, yb, tz + tw), p(tx + d, yb, tz - tw));
+            }
         }
-        float tx = PX + 6.2f, tz = PZ - 3.8f;
-        for (float[] q : new float[][]{{-1, -1}, {1, -1}, {1, 1}, {-1, 1}}) {
-            b.push().translate(tx + q[0] * 1.2f, PAD_Y - 2.8f, tz + q[1] * 1.2f);
-            b.cylinder(0.22f, 0, 20.8f, seg(6), RUST, null, RUST);
-            b.pop();
-        }
-        for (int k = 0; k < 8; k++) {
-            float y = PAD_Y - 1.6f + k * 2.6f;
-            b.bevelBox(tx - 1.3f, y, tz - 1.3f, tx + 1.3f, y + 0.25f, tz + 1.3f, 0.05f, RUST);
-            if (k < 7) b.tube(new float[][]{p(tx - 1.2f, y, tz + 1.2f), p(tx + 1.2f, y + 2.6f, tz + 1.2f)}, new float[]{0.12f, 0.12f}, 5, RUST, false, false, 0, false);
-        }
-        b.bevelBox(tx - 1.6f, PAD_Y + 18f, tz - 1.6f, tx + 1.6f, PAD_Y + 18.6f, tz + 1.6f, 0.1f, RUST);
-        // bras de maintien vers la fusee, jerrican de carburant au pied du portique
-        b.bevelBox(PX + 1.6f, PAD_Y + 7.4f, tz + 0.4f, tx, PAD_Y + 7.9f, tz + 0.9f, 0.08f, RUST);
-        BunkerKit.jerrycan(b, 22.5f, 3.4f, 9.5f, 1.0f, -24, TANK, RUST);
-        BunkerKit.jerrycan(b, 26.4f, 3.4f, 8.2f, 1.0f, 18, METAL, RUST);
+        b.bevelBox(tx - 1.8f, PAD_Y + 18f, tz - 1.8f, tx + 1.8f, PAD_Y + 18.6f, tz + 1.8f, 0.1f, RED);
+        b.box6(PX + 1.5f, PAD_Y + 7.4f, tz + 0.4f, tx, PAD_Y + 7.95f, tz + 0.95f, RED, RED, RED, RED, RED, RED);
+        // ---- borne de mise a feu : pied d'acajou, plateau de laiton, gros bouton rouge
+        float cx = 25.2f, cz = 8.6f;
+        BorneRig.montantBois(b, WOOD, cx - 1.7f, 3.4f, cz - 1.5f, cx + 1.7f, 9.0f, cz + 1.5f);
+        b.bevelBox(cx - 2.1f, 9.0f, cz - 1.9f, cx + 2.1f, 9.5f, cz + 1.9f, 0.12f, BRASS);
+        b.push().translate(cx, 9.5f, cz);
+        b.lathe(new float[][]{{1.35f, 0}, {1.28f, 0.45f}, {0.80f, 0.80f}, {0.05f, 0.92f}}, 14, 0, 360, RED, 1, 1, 0, 0, 0, false);
+        b.pop();
         Occlusion.bake(b, 0.5f, 3.5f, 0.4f, 0f);
         body = b.build();
 
@@ -148,18 +185,18 @@ public final class CrashDesign extends MachineDesign<CrashView> {
         gl.face(GLASS, nz, p(SX0, SY0, SZ + 0.4f), p(SX1, SY0, SZ + 0.4f), p(SX1, SY1, SZ + 0.4f), p(SX0, SY1, SZ + 0.4f));
         glass = gl.build();
         MeshBuilder sn = new MeshBuilder();
-        sn.push().translate(8, SY1 + 4.25f, -10.38f);
-        sn.decalZ(SIGN, 0, 0, 0, 17.6f, 3.9f);
+        sn.push().translate(8, SY1 + 5.68f, -10.38f);
+        sn.decalZ(SIGN, 0, 0, 0, 18.92f, 4.28f);
         sn.pop();
         signGlow = sn.build();
         MeshBuilder pg = new MeshBuilder();
         pg.push().translate(8, 4.75f, SZ - 0.04f);
-        pg.decalZ(PANEL, 0, 0, 0, SX1 - SX0 + 2f, 2.5f);
+        pg.decalZ(PANEL, 0, 0, 0, SX1 - SX0 + 2f, 2.7f);
         pg.pop();
         panelGlow = pg.build();
         // gyrophare : dome teinte selon l'etat du vol
         MeshBuilder bc = new MeshBuilder();
-        bc.push().translate(BEACON[0], SY1 + 2.6f, BEACON[2]);
+        bc.push().translate(BEACON[0], SY1 + 3.9f, BEACON[2]);
         bc.cylinder(0.95f, 0, 0.9f, seg(12), LED, null, null);
         bc.push().translate(0, 0.9f, 0);
         bc.sphereSection(0.95f, seg(12), 4, 0, 90, LED);
@@ -181,41 +218,28 @@ public final class CrashDesign extends MachineDesign<CrashView> {
         dot = dm.build();
     }
 
-    /**
-     * Fusee bricolee (base en y = 0, axe Y) : bouteille de gaz a la peinture rouge ecaillee cerclee de deux colliers,
-     * cone de chantier orange a bande blanche pour coiffe, trois ailerons decoupes dans une tole, boite de conserve
-     * en guise de tuyere.
-     */
+    /** Fusee (base en y = 0, axe Y) : corps ivoire, coiffe et ailerons rouges, deux bagues et tuyere de laiton, hublot. */
     private Mesh rocket(float k) {
         MeshBuilder b = new MeshBuilder();
+        int n = 16;
         b.push().scale(k);
-        // corps : la bouteille (cul bombe en bas, epaule en haut)
-        float[][] hull = {{0.05f, 0}, {1.3f, 0.15f}, {1.62f, 0.9f}, {1.66f, 2f}, {1.66f, 6.6f}, {1.5f, 7.4f}, {1.1f, 8.0f}};
-        b.lathe(hull, seg(20), 0, 360, TANK, 1, 1, 0, 0, 0, false);
-        for (float y : new float[]{1.7f, 6.1f}) {
-            b.push().translate(0, y, 0);
-            b.cylinder(1.72f, 0, 0.42f, seg(20), RUST, null, null);
-            b.pop();
-        }
-        // bande blanche au pochoir au milieu du corps
-        b.push().translate(0, 3.5f, 0);
-        b.cylinder(1.685f, 0, 1.3f, seg(20), WHITE, null, null);
-        b.pop();
-        // coiffe : cone de chantier (socle carre, bande blanche)
-        b.bevelBox(-1.25f, 7.9f, -1.25f, 1.25f, 8.25f, 1.25f, 0.08f, CONE);
-        b.lathe(new float[][]{{1.05f, 8.25f}, {0.78f, 9.6f}, {0.5f, 10.9f}, {0.22f, 12.1f}, {0.05f, 12.3f}}, seg(16), 0, 360, CONE, 1, 1, 0, 0, 0, false);
-        b.lathe(new float[][]{{0.81f, 9.5f}, {0.6f, 10.5f}}, seg(16), 0, 360, WHITE, 1.02f, 1.02f, 0, 0, 0, false);
-        // ailerons de tole
+        b.lathe(new float[][]{{1.10f, 0.1f}, {1.52f, 1.5f}, {1.70f, 3.6f}, {1.60f, 6.0f}, {1.22f, 8.2f}}, n, 0, 360, IVORY, 1, 1, 0, 0, 0, false);
+        b.lathe(new float[][]{{1.24f, 8.2f}, {0.94f, 9.6f}, {0.52f, 11.0f}, {0.05f, 12.3f}}, n, 0, 360, RED, 1, 1, 0, 0, 0, false);
+        for (float[] q : new float[][]{{1.62f, 1.55f, 1.95f}, {1.34f, 8.02f, 8.38f}}) b.cylinder(q[0], q[1], q[2], n, BRASS, null, BRASS);
+        // ailerons
         for (int f = 0; f < 3; f++) {
-            b.push().rotateY(f * 120);
-            b.push().translate(0, 0, 1.3f);
-            b.prism(new float[][]{{-0.02f, 0}, {2.2f, -0.6f}, {2.2f, 0.4f}, {0f, 3.4f}}, 0.16f, FIN, FIN);
+            b.push().rotateY(f * 120 + 60);
+            b.push().translate(0, 0, -0.13f);
+            b.prism(new float[][]{{1.2f, 0.2f}, {3.1f, -0.9f}, {3.2f, 0.5f}, {2.5f, 2.2f}, {1.55f, 3.9f}}, 0.26f, RED, RED);
             b.pop();
             b.pop();
         }
-        // tuyere : boite de conserve
+        // hublot cercle de laiton, tuyere
+        b.push().translate(0, 5.7f, 1.66f);
+        b.decalZ(WINDOW, 0, 0, 0, 1.5f, 1.5f);
+        b.pop();
         b.push().translate(0, -0.75f, 0);
-        b.cylinder(0.72f, 0, 0.85f, seg(12), RUST, DARK, null);
+        b.lathe(new float[][]{{1.0f, 0}, {0.72f, 0.5f}, {0.80f, 0.9f}}, 12, 0, 360, BRASS, 1, 1, 0, 0, 0, false);
         b.pop();
         b.pop();
         return b.build();
@@ -254,12 +278,13 @@ public final class CrashDesign extends MachineDesign<CrashView> {
         out.solid(p, panelGlow, 0.35f);
         float lampK = s.item ? 1 : Ease.hash((int) (s.time / 3) + (int) (s.seed * 100)) > 0.95f ? 0.35f : 0.92f + 0.08f * (float) Math.sin(s.time * 1.1f);
         out.solid(p, bulb, lampK);
-        out.solid(p, signGlow, 0.45f * lampK);
+        out.solid(p, signGlow, 0.85f * lampK);
+        out.additive(p, garland, 0xFFE2A0, s.item ? 0.7f : 0.55f + 0.35f * s.pulse(0.07f));
         if (!s.item) out.billboard(p, Sprite.HALO, LAMP[0], LAMP[1], LAMP[2] + 0.9f, 2.6f, 0, 0xFFC880, 0.3f * lampK);
         // ---- gyrophare : ambre pendant les mises, vert en vol, rouge qui clignote a l'explosion
         int beaconCol = boom ? RED_RGB : flying ? Ease.mix(PHOSPHOR, 0xFFE060, (float) Math.min(1, Math.log(v.multiplier()) / 2.3)) : v.phase == RoundView.BETTING ? AMBER : 0x6A5A2A;
         float beaconK = boom ? (((int) (s.time / 3)) % 2 == 0 ? 1f : 0.2f) : flying ? 0.9f : v.phase == RoundView.BETTING ? 0.55f + 0.35f * s.pulse(0.35f) : 0.25f;
-        out.solidTinted(p, beacon, 0, 0.3f, 0.26f, 0.2f);
+        out.solidTinted(p, beacon, 0, 0.62f, 0.30f, 0.12f);
         out.additive(p, beacon, beaconCol, beaconK);
         if (!s.item && (flying || boom || v.phase == RoundView.BETTING)) {
             out.billboard(p, Sprite.HALO, BEACON[0], BEACON[1], BEACON[2], 3.2f, 0, beaconCol, 0.4f * beaconK);

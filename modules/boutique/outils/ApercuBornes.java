@@ -37,8 +37,11 @@ import java.util.stream.IntStream;
  * <p>Usage : ApercuBornes ressources police.ttf travaux.txt ; une ligne par image :
  * identifiant sortie.png largeur hauteur cle=valeur...
  * <br>cam=menu | jeu | zoom | x,y,z,vx,vy,vz,champ ; t=ticks de la demonstration (absent : repos) ; fond=salle | noir ;
- * face=0..270 (orientation du bloc) ; d.nom=valeur (propriete lue par demoView) ; ss=2 ; joueur=x,z ; texte=0
+ * face=0..270 (orientation du bloc) ; d.nom=valeur (propriete lue par demoView) ; v.champ=valeur (etat de la machine) ;
+ * ss=2 ; joueur=x,z ; texte=0
  * <br>Une ligne "faces identifiant" ecrit le nombre de faces (de pres, de loin, animees au repos).
+ * <br>Une ligne "piece sortie.png largeur hauteur cam=... sol=bloc mur=bloc cote=bloc plafond=bloc boite=x0,x1,prof,haut
+ * objets=id@x,y,z,face[,t]+id@..." montre plusieurs objets reunis dans une piece (blocs du casino, lumiere simplifiee).
  */
 public final class ApercuBornes {
     static int W, H, ss;
@@ -62,6 +65,7 @@ public final class ApercuBornes {
             if (l.isEmpty() || l.startsWith("#")) continue;
             String[] p = l.split("\\s+");
             if (p[0].equals("faces")) faces(p[1]);
+            else if (p[0].equals("piece")) piece(p);
             else image(p);
         }
     }
@@ -110,13 +114,19 @@ public final class ApercuBornes {
         Scene s = t < 0 ? Scene.rest(false) : new Scene().set(MachineDesign.DEMO_START + (long) t, t - (long) t);
         s.seed = 0.37f;
         Object v = t < 0 ? design.newView() : design.demoView(t);
+        for (Map.Entry<String, String> e : o.entrySet()) {
+            if (!e.getKey().startsWith("v.")) continue;
+            java.lang.reflect.Field f = v.getClass().getField(e.getKey().substring(2));
+            if (f.getType() == int.class) f.setInt(v, Integer.parseInt(e.getValue()));
+            else if (f.getType() == float.class) f.setFloat(v, Float.parseFloat(e.getValue()));
+            else if (f.getType() == boolean.class) f.setBoolean(v, Boolean.parseBoolean(e.getValue()));
+        }
         float face = Float.parseFloat(o.getOrDefault("face", "0"));
         YROT.identity().rotateY((float) Math.toRadians(face));
         DrawList list = new DrawList();
         String fond = o.getOrDefault("fond", "salle");
         if (fond.equals("salle")) salle(list);
         if (o.containsKey("joueur")) joueur(list, o.get("joueur"));
-        int debut = list.size();
         design.renderBody(list);
         design.renderAnimatedRaw(s, v, list);
         float[] c;
@@ -138,6 +148,14 @@ public final class ApercuBornes {
             c = new float[7];
             for (int i = 0; i < 7; i++) c[i] = Float.parseFloat(q[i]);
         }
+        viser(c);
+        List<List<Tri>> l = passes();
+        amasser(list, !"0".equals(o.get("texte")), l);
+        peindre(l);
+        ecrire(out, ow, oh);
+    }
+
+    static void viser(float[] c) {
         CAM.set(c[0], c[1], c[2]);
         VIEW.setLookAt(c[0], c[1], c[2], c[3], c[4], c[5], 0, 1, 0);
         PROJ.setPerspective((float) Math.toRadians(c[6]), W / (float) H, 0.8f, 4000f);
@@ -145,7 +163,81 @@ public final class ApercuBornes {
         col = new float[W * H * 3];
         zb = new float[W * H];
         Arrays.fill(zb, Float.MAX_VALUE);
-        rendre(list, debut, !"0".equals(o.get("texte")));
+    }
+
+    static float[] nombres(String s) {
+        String[] q = s.split(",");
+        float[] r = new float[q.length];
+        for (int i = 0; i < r.length; i++) r[i] = Float.parseFloat(q[i]);
+        return r;
+    }
+
+    /** Plusieurs objets reunis dans une piece faite des blocs du casino. */
+    static void piece(String[] p) throws Exception {
+        int ow = Integer.parseInt(p[2]), oh = Integer.parseInt(p[3]);
+        Map<String, String> o = new HashMap<>();
+        for (int i = 4; i < p.length; i++) {
+            int k = p[i].indexOf('=');
+            o.put(p[i].substring(0, k), p[i].substring(k + 1));
+        }
+        ss = Integer.parseInt(o.getOrDefault("ss", "2"));
+        W = ow * ss;
+        H = oh * ss;
+        YROT.identity();
+        viser(nombres(o.get("cam")));
+        List<List<Tri>> l = passes();
+        design = Designs.create("plinko");
+        float[] b = nombres(o.getOrDefault("boite", "-128,144,160,80"));
+        amasser(murs(o, b), false, l);
+        for (String e : o.get("objets").split("\\+")) {
+            int k = e.indexOf('@');
+            float[] q = nombres(e.substring(k + 1));
+            design = Designs.create(e.substring(0, k));
+            float t = q.length > 4 ? q[4] : -1;
+            Scene s = new Scene().set(MachineDesign.DEMO_START + 40 + (long) Math.max(0, t), 0);
+            s.seed = 0.37f + 0.13f * (k % 5);
+            DrawList list = new DrawList();
+            design.renderBody(list);
+            design.renderAnimatedRaw(s, t < 0 ? design.newView() : design.demoView(t), list);
+            Matrix4f m = new Matrix4f().translate(q[0] + 8, q[1], q[2] + 8).rotateY((float) Math.toRadians(q[3])).translate(-8, 0, -8);
+            for (int i = 0; i < list.size(); i++) list.get(i).m.mulLocal(m);
+            amasser(list, true, l);
+        }
+        peindre(l);
+        ecrire(p[1], ow, oh);
+    }
+
+    static DrawList murs(Map<String, String> o, float[] b) {
+        DrawList list = new DrawList();
+        Mat m = Mat.fit(-1.5f, -1.5f, 1027, 1027);
+        String[] noms = {"sol", "mur", "cote", "plafond"};
+        for (int f = 0; f < 4; f++) {
+            if (!o.containsKey(noms[f])) continue;
+            MeshBuilder k = new MeshBuilder();
+            if (f == 0 || f == 3) {
+                float y = f == 0 ? 0 : b[3], n = f == 0 ? 1 : -1;
+                k.color(f == 0 ? 0.80f : 1.05f);
+                for (float x = b[0]; x < b[1]; x += 16) for (float z = 0; z < b[2]; z += 16) k.face(m, MeshBuilder.v(0, n, 0), MeshBuilder.p(x, y, z + 16), MeshBuilder.p(x + 16, y, z + 16), MeshBuilder.p(x + 16, y, z), MeshBuilder.p(x, y, z));
+            } else if (f == 1) {
+                k.color(0.92f);
+                for (float x = b[0]; x < b[1]; x += 16) for (float y = 0; y < b[3]; y += 16) k.face(m, MeshBuilder.v(0, 0, 1), MeshBuilder.p(x, y, 0), MeshBuilder.p(x + 16, y, 0), MeshBuilder.p(x + 16, y + 16, 0), MeshBuilder.p(x, y + 16, 0));
+            } else {
+                k.color(1.0f);
+                for (float z = 0; z < b[2]; z += 16) {
+                    for (float y = 0; y < b[3]; y += 16) {
+                        k.face(m, MeshBuilder.v(1, 0, 0), MeshBuilder.p(b[0], y, z + 16), MeshBuilder.p(b[0], y, z), MeshBuilder.p(b[0], y + 16, z), MeshBuilder.p(b[0], y + 16, z + 16));
+                        k.face(m, MeshBuilder.v(-1, 0, 0), MeshBuilder.p(b[1], y, z), MeshBuilder.p(b[1], y, z + 16), MeshBuilder.p(b[1], y + 16, z + 16), MeshBuilder.p(b[1], y + 16, z));
+                    }
+                }
+            }
+            list.sheet("/../block/" + o.get(noms[f]));
+            list.solid(new Pose(), k.build(), 0);
+        }
+        list.sheet(null);
+        return list;
+    }
+
+    static void ecrire(String out, int ow, int oh) throws Exception {
         BufferedImage img = new BufferedImage(ow, oh, BufferedImage.TYPE_INT_RGB);
         int[] px = new int[ow * oh];
         IntStream.range(0, oh).parallel().forEach(y -> {
@@ -305,8 +397,15 @@ public final class ApercuBornes {
         float dist;
     }
 
-    static void rendre(DrawList list, int debut, boolean textes) throws Exception {
-        List<Tri> opaque = new ArrayList<>(), trans = new ArrayList<>(), add = new ArrayList<>(), txt = new ArrayList<>();
+    /** Listes de triangles, dans l'ordre du jeu : opaque, translucide, lumiere, textes. */
+    static List<List<Tri>> passes() {
+        List<List<Tri>> l = new ArrayList<>();
+        for (int i = 0; i < 4; i++) l.add(new ArrayList<>());
+        return l;
+    }
+
+    static void amasser(DrawList list, boolean textes, List<List<Tri>> l) {
+        List<Tri> opaque = l.get(0), trans = l.get(1), add = l.get(2), txt = l.get(3);
         for (int i = 0; i < list.size(); i++) {
             DrawList.Op o = list.get(i);
             switch (o.type) {
@@ -324,9 +423,12 @@ public final class ApercuBornes {
                 }
             }
         }
+    }
+
+    static void peindre(List<List<Tri>> passes) {
         // verre et liquides : du plus loin au plus proche (tri du jeu)
-        trans.sort((x, y) -> Float.compare(y.dist, x.dist));
-        for (List<Tri> l : List.of(opaque, trans, add, txt)) {
+        passes.get(1).sort((x, y) -> Float.compare(y.dist, x.dist));
+        for (List<Tri> l : passes) {
             int n = (H + BANDES - 1) / BANDES;
             IntStream.range(0, BANDES).parallel().forEach(k -> {
                 float[] s = new float[4];

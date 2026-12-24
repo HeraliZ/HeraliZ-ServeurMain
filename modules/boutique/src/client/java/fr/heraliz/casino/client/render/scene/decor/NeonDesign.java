@@ -5,7 +5,6 @@ import fr.heraliz.casino.client.render.mesh.MeshBuilder;
 import fr.heraliz.casino.client.render.mesh.Occlusion;
 import fr.heraliz.casino.client.render.scene.DrawList;
 import fr.heraliz.casino.client.render.scene.Ease;
-import fr.heraliz.casino.client.render.scene.FxSink;
 import fr.heraliz.casino.client.render.scene.Pose;
 import fr.heraliz.casino.client.render.scene.Scene;
 import fr.heraliz.casino.registry.Snd;
@@ -13,15 +12,14 @@ import fr.heraliz.casino.client.render.scene.Sprite;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Random;
 
 import static fr.heraliz.casino.client.render.mesh.MeshBuilder.p;
 import static fr.heraliz.casino.client.render.scene.decor.DecorAtlas.*;
 
 /**
- * Neon bricole : des tubes de verre tordus a la main, fixes par des pattes sur un carre de metal deploye rouille
- * encadre de corniere, alimentes par un vieux transformateur. Six motifs (777, cerises, as de pique, des, BAR, fer a
- * cheval) ; dans chacun un tube a un mauvais contact et clignote.
+ * Neon mural : des tubes de verre cintres, tenus par de petites pattes devant un panneau de laque noire encadre de laiton
+ * (la laque renvoie leur lumiere). Six motifs (777, cerises, as de pique, des, BAR, fer a cheval) ; dans chacun un tube
+ * hesite de temps en temps.
  */
 public final class NeonDesign extends DecorDesign {
     static final float Z_MESH = 0.45f, Z_TUBE = 1.55f, R_TUBE = 0.26f;
@@ -176,22 +174,13 @@ public final class NeonDesign extends DecorDesign {
     protected void build() {
         motifs();
         MeshBuilder b = new MeshBuilder();
-        // ---- cadre en corniere rouillee et metal deploye
-        float c0 = 1.0f, c1 = 15.0f, w = 0.6f;
-        b.bevelBox(c0, c0, 0.15f, c1, c0 + w, 0.8f, 0.08f, RUST);
-        b.bevelBox(c0, c1 - w, 0.15f, c1, c1, 0.8f, 0.08f, RUST);
-        b.bevelBox(c0, c0 + w, 0.15f, c0 + w, c1 - w, 0.8f, 0.08f, RUST);
-        b.bevelBox(c1 - w, c0 + w, 0.15f, c1, c1 - w, 0.8f, 0.08f, RUST);
-        b.face(MESH, NZ, p(c0 + 0.3f, c0 + 0.3f, Z_MESH), p(c1 - 0.3f, c0 + 0.3f, Z_MESH), p(c1 - 0.3f, c1 - 0.3f, Z_MESH), p(c0 + 0.3f, c1 - 0.3f, Z_MESH));
-        for (float[] q : new float[][]{{c0 + 0.3f, c0 + 0.3f}, {c1 - 0.3f, c0 + 0.3f}, {c0 + 0.3f, c1 - 0.3f}, {c1 - 0.3f, c1 - 0.3f}}) {
-            screw(b, q[0], q[1], 0.8f, 0.2f, STEEL);
-        }
-        // ---- transformateur et son cable
-        b.bevelBox(10.6f, 1.5f, 0.6f, 14.3f, 3.3f, 1.7f, 0.15f, STEEL);
-        b.push().translate(12.45f, 2.4f, 1.72f);
-        b.decalZ(STICKER2, 0, 0, 0, 3.2f, 0.72f);
-        b.pop();
-        cable(b, new float[][]{p(14.3f, 2.4f, 1.1f), p(15.2f, 2.1f, 1.0f), p(15.6f, 1.2f, 0.6f), p(15.6f, 0.2f, 0.25f)}, 0.18f, CABLE);
+        // ---- panneau de laque noire, cadre de laiton
+        float c0 = 1.0f, c1 = 15.0f, w = 0.42f;
+        b.face(CASE, NZ, p(c0 + w, c0 + w, Z_MESH), p(c1 - w, c0 + w, Z_MESH), p(c1 - w, c1 - w, Z_MESH), p(c0 + w, c1 - w, Z_MESH));
+        b.bevelBox(c0, c0, 0, c1, c0 + w, 0.85f, 0.08f, POLISHED, null, MeshBuilder.SKIP_NZ);
+        b.bevelBox(c0, c1 - w, 0, c1, c1, 0.85f, 0.08f, POLISHED, null, MeshBuilder.SKIP_NZ);
+        b.bevelBox(c0, c0 + w, 0, c0 + w, c1 - w, 0.85f, 0.08f, POLISHED, null, MeshBuilder.SKIP_NZ);
+        b.bevelBox(c1 - w, c0 + w, 0, c1, c1 - w, 0.85f, 0.08f, POLISHED, null, MeshBuilder.SKIP_NZ);
         // ---- pattes (supports des tubes) et electrodes aux bouts des tubes
         for (Group g : groups) {
             for (float[][] path : g.paths) {
@@ -218,14 +207,14 @@ public final class NeonDesign extends DecorDesign {
             MeshBuilder t = new MeshBuilder();
             List<float[]> halos = new ArrayList<>();
             for (float[][] path : g.paths) {
-                float[][] fine = resample(path, 0.3f);
+                float[][] fine = resample(path, 0.45f);
                 float[][] p3 = new float[fine.length][];
                 float[] radii = new float[fine.length];
                 for (int i = 0; i < fine.length; i++) {
                     p3[i] = p(fine[i][0], fine[i][1], Z_TUBE);
                     radii[i] = R_TUBE;
                 }
-                t.tube(p3, radii, 7, neon(g.color), true, true, 0, false);
+                t.tube(p3, radii, 6, neon(g.color), true, true, 0, false);
                 float acc = 0;
                 for (int i = 1; i < fine.length; i++) {
                     acc += dist(fine[i - 1], fine[i]);
@@ -246,7 +235,7 @@ public final class NeonDesign extends DecorDesign {
         }
     }
 
-    /** Bout de tube peint en noir qui repart dans le grillage (electrode). */
+    /** Bout de tube peint en noir qui repart dans le panneau (electrode). */
     private static void electrode(MeshBuilder b, float[] q) {
         b.tube(new float[][]{p(q[0], q[1], Z_TUBE), p(q[0], q[1], (Z_TUBE + Z_MESH) / 2), p(q[0], q[1], Z_MESH - 0.1f)},
                 new float[]{R_TUBE * 1.05f, R_TUBE * 1.05f, R_TUBE * 1.05f}, 6, DARK, false, true, 0, false);
@@ -276,7 +265,7 @@ public final class NeonDesign extends DecorDesign {
             spill += lit;
         }
         if (v.on && !s.item && spill > 0.02f) {
-            // la lumiere des tubes eclaire le grillage et le mur
+            // la lumiere des tubes se reflete sur la laque et eclaire le mur
             p.push().translate(0, 0, Z_MESH + 0.05f);
             out.quad(p, Sprite.HALO, -1.5f, -1.5f, 17.5f, 17.5f, NEON_GLOW[main], 0.22f * Math.min(1f, spill / groups.size()));
             p.pop();
@@ -292,15 +281,6 @@ public final class NeonDesign extends DecorDesign {
         return Ease.hash((tk / 2) * 5 + 7) > 0.95f ? 0.1f : 1f;
     }
 
-    @Override
-    public void tickFx(Scene s, DecorView v, FxSink fx, Random r) {
-        if (!v.on) return;
-        float t = s.time + s.seed * 911;
-        float c = t % 260;
-        // le tube qui se rallume claque et gresille
-        if (r.nextInt(700) == 0) fx.particle(FxSink.SPARK, 14.3f, 2.4f, 1.4f, rnd(r, 0.04f), 0.05f, 0.05f, 0xFFE0A0, 0.28f, 8);
-    }
-
     // =================================================================== chemins 2D
     static float dist(float[] a, float[] b) {
         return (float) Math.hypot(b[0] - a[0], b[1] - a[1]);
@@ -310,7 +290,7 @@ public final class NeonDesign extends DecorDesign {
         return path.length > 2 && dist(path[0], path[path.length - 1]) < 0.5f;
     }
 
-    /** Boucle refermee en laissant un petit jour (les electrodes passent dans le grillage). */
+    /** Boucle refermee en laissant un petit jour (les electrodes passent dans le panneau). */
     static float[][] closed(float[][] pts) {
         float[][] o = java.util.Arrays.copyOf(pts, pts.length + 1);
         float[] a = pts[pts.length - 1], b = pts[0];

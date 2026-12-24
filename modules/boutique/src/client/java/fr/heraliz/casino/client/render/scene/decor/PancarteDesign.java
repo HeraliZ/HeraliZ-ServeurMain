@@ -6,7 +6,6 @@ import fr.heraliz.casino.client.render.mesh.MeshBuilder;
 import fr.heraliz.casino.client.render.scene.DrawList;
 import fr.heraliz.casino.client.render.scene.Pose;
 import fr.heraliz.casino.client.render.scene.Scene;
-import fr.heraliz.casino.client.render.scene.machines.Recup;
 
 import static fr.heraliz.casino.client.render.mesh.MeshBuilder.p;
 import static fr.heraliz.casino.client.render.mesh.MeshBuilder.v;
@@ -53,11 +52,11 @@ public final class PancarteDesign extends DecorDesign {
         MeshBuilder c = new MeshBuilder();
         for (int k = 0; k < 3; k++) {
             c.push().translate(11.4f + (k - 1) * 0.5f, 0.6f + k * 0.24f, 11.4f + (k % 2) * 0.3f).rotateY(k * 50).rotateX(k == 2 ? 20 : 0);
-            c.cylinder(0.78f, 0, 0.23f, 12, Recup.chipEdge(k), null, Recup.chipFace(k));
+            c.cylinder(0.78f, 0, 0.23f, 12, chipEdge(k), null, chipFace(k));
             c.pop();
         }
         c.push().translate(8.4f, 0, 12.6f).rotateY(30);
-        c.cylinder(0.78f, 0, 0.23f, 12, Recup.chipEdge(0), null, Recup.chipFace(0));
+        c.cylinder(0.78f, 0, 0.23f, 12, chipEdge(0), null, chipFace(0));
         c.pop();
         chips = c.build();
         Mesh[] m = bakePair(b, s, 0.25f, 1.8f, 0.4f, 0f);
@@ -68,7 +67,7 @@ public final class PancarteDesign extends DecorDesign {
     @Override
     protected void body(Pose p, DrawList out) {
         solid2(p, out, body, bodyS, 0);
-        out.sheet(Recup.SHEET);
+        out.sheet(CHIPS);
         out.solid(p, chips, 0);
         out.sheet(null);
     }

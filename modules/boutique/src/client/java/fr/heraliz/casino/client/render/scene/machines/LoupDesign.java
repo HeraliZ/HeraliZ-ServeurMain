@@ -25,51 +25,34 @@ import static fr.heraliz.casino.client.render.mesh.MeshBuilder.p;
 import static fr.heraliz.casino.client.render.mesh.MeshBuilder.v;
 
 /**
- * "Souffle du Loup" (Huff N' Even More Puff), montage de ferme : un televiseur en planches de grange pose sur une caisse
- * de pommes, des bottes de paille et un fut d'eau, coiffe de la ROUE des bonus (lanternes, tuyau de poele qui fume) ; le
- * titre est affiche en haut de l'ecran. Ecran 5 x 3 : cartes, cochons, LOUP joker, CHAPEAUX, SCIES bleues et SCIE D'OR.
+ * "Souffle du Loup" (Huff N' Even More Puff) : la borne du casino habillee en grange rouge vernie (medaillon a tete de
+ * loup sur les flancs, montants de bois, facade au clair de lune avec les trois maisons), coiffee de la ROUE des bonus
+ * (lanternes, tuyau de poele qui fume) ; le titre est affiche en haut de l'ecran. Ecran 5 x 3 : cartes, cochons, LOUP joker, CHAPEAUX, SCIES bleues et SCIE D'OR.
  * <p>
  * Bonus : cadres de paille, de bois puis de brique poses par les chapeaux (ou par les scies qui traversent la grille,
  * ou par les mega chapeaux), qui deviennent des maisons que le loup souffle pour reveler leurs gains. Pour les bonus
- * SUPER, le televiseur s'allonge : son haut, le titre et la roue montent, et trois rangees de plus apparaissent au-dessus
+ * SUPER, la borne s'allonge : son haut, le titre et la roue montent, et trois rangees de plus apparaissent au-dessus
  * des rouleaux (grille 5 x 6).
  */
 public final class LoupDesign extends MachineDesign<LoupView> {
-    // ---- atlas : partage avec tools/textures (PaintLoup) ; symboles en cases de 128
-    public static final int BLUR_Y = 256;
-    public static final int[] R_WOLF = {0, 128, 128, 128};
-    public static final int[] R_HAT = {128, 128, 128, 128};
-    public static final int[] R_SAW = {256, 128, 128, 128};
-    /** Maisons : paille, bois, brique (3 cases a partir de x = 384). */
-    public static final int[] R_HOUSE = {384, 128, 128, 128};
-    /** Symbole SCIE D'OR. */
-    public static final int[] R_GOLD = {768, 128, 128, 128};
-    /** Chapeau detoure qui tombe sur les cadres pendant les tours gratuits. */
-    public static final int[] R_HAT_SPRITE = {896, 128, 128, 128};
-    public static final int[] R_EMPTY = {128, 384, 128, 128};
-    public static final int[] R_WIND = {256, 384, 256, 128};
-    public static final int[] R_PLATE = {512, 384, 128, 128};
-    public static final int[] R_FLASH = {640, 384, 128, 128};
-    public static final int[] R_LED = {768, 384, 64, 64};
-    public static final int[] R_DARK = {832, 384, 128, 64};
-    public static final int[] R_TRIM = {960, 384, 64, 64};
-    public static final int[] R_GLASS = {768, 448, 128, 64};
-    public static final int[] R_STEEL = {896, 448, 128, 64};
-    public static final int[] R_WOLF_A = {0, 512, 256, 256};
-    public static final int[] R_WOLF_B = {256, 512, 256, 256};
-    public static final int[] R_WOOD = {512, 512, 256, 256};
-    public static final int[] R_STRAW = {768, 512, 256, 128};
-    public static final int[] R_BRICK = {768, 640, 256, 128};
-    public static final int[] R_TOPPER = {0, 768, 512, 256};
-    public static final int[] R_PANEL = {512, 768, 256, 128};
-    public static final int[] R_BAR = {512, 896, 256, 128};
-    public static final int[] R_BTN_RED = {768, 768, 128, 128};
-    public static final int[] R_BTN_YEL = {896, 768, 128, 128};
-    public static final int[] R_SEAT = {768, 896, 128, 128};
-    public static final int[] R_SCREEN = {896, 896, 128, 128};
+    // ---- atlas : partage avec modules/boutique/outils/bornes/atlas_ferme.py ; symboles en cases de 160 (6 par rangee)
+    static final int CASE = 160;
+    /** Loup des gros gains : gueule ouverte, joues gonflees (images detourees). */
+    public static final int[] R_WOLF_A = {0, 480, 272, 272};
+    public static final int[] R_WOLF_B = {272, 480, 272, 272};
+    public static final int[] R_SCREEN = {544, 480, 256, 356};
+    public static final int[] R_BTN_RED = {800, 480, 144, 144};
+    public static final int[] R_BTN_YEL = {800, 624, 144, 144};
+    public static final int[] R_FLASH = {944, 480, 80, 80};
+    public static final int[] R_GLASS = {800, 768, 128, 160};
+    public static final int[] R_WIND = {0, 752, 256, 112};
+    public static final int[] R_TOPPER = {0, 864, 512, 160};
+    public static final int[] R_BAR = {544, 840, 256, 32};
+    public static final int[] R_LED = {960, 448, 32, 32};
+    public static final int[] R_DARK = {992, 448, 32, 32};
 
     /**
-     * Feuille des bonus (souffle_loup_cadres.png, 1024 x 1024, peinte par tools/textures/PaintLoupCadres) : cadres de
+     * Feuille des bonus (souffle_loup_cadres.png, 1024 x 1024, peinte par le meme programme) : cadres de
      * paille / bois / brique, lames de scie bleue et d'or, mega chapeau, plaque SUPER, echafaudage des rangees du haut.
      */
     public static final String SHEET = "cadres";
@@ -80,20 +63,27 @@ public final class LoupDesign extends MachineDesign<LoupView> {
     public static final int[] C_SUPER = {0, 768, 512, 128};
     public static final int[] C_EXT = {512, 768, 512, 256};
 
-    static final Mat WOOD = Mats.tri(R_WOOD, 16), STRAW = Mats.tri(R_STRAW, 8), BRICK = Mats.tri(R_BRICK, 8);
-    static final Mat TRIM = Mats.tri(R_TRIM, 4), STEEL = Mats.tri(R_STEEL, 6), DARK = Mats.tri(R_DARK, 6);
-    static final Mat TOPPER = Mats.fit(R_TOPPER), PANEL = Mats.fit(R_PANEL), BAR = Mats.fit(R_BAR);
-    static final Mat SCREEN = Mats.fit(R_SCREEN), GLASS = Mats.fit(R_GLASS), LED = Mats.fit(R_LED);
-    static final Mat BTN_RED = Mats.fit(R_BTN_RED), BTN_YEL = Mats.fit(R_BTN_YEL), SEAT = Mats.fit(R_SEAT);
-    static final Mat WIND = Mats.fit(R_WIND), PLATE = Mats.fit(R_PLATE), FLASH = Mats.fit(R_FLASH);
-    static final Mat EMPTY_M = Mats.fit(R_EMPTY), WOLF_A = Mats.fit(R_WOLF_A), WOLF_B = Mats.fit(R_WOLF_B);
-    static final Mat HAT_SPRITE = Mats.fit(R_HAT_SPRITE);
+    static final Mat DARK = Mats.tri(R_DARK, 6), LED = Mats.fit(R_LED), TOPPER = Mats.fit(R_TOPPER), BAR = Mats.fit(R_BAR);
+    static final Mat SCREEN = Mats.fit(R_SCREEN), GLASS = Mats.fit(R_GLASS), BTN_RED = Mats.fit(R_BTN_RED), BTN_YEL = Mats.fit(R_BTN_YEL);
+    static final Mat WIND = Mats.fit(R_WIND), FLASH = Mats.fit(R_FLASH), WOLF_A = Mats.fit(R_WOLF_A), WOLF_B = Mats.fit(R_WOLF_B);
+    /** Cases : 0-7 cartes et cochons, puis le loup, le chapeau, la scie, la scie d'or, trois maisons ; chapeau detoure, case vide, piece. */
+    private static final Mat[] SYM = new Mat[18], FLOU = new Mat[9];
+
+    static {
+        for (int s = 0; s < SYM.length; s++) SYM[s] = Mat.fit((s % 6) * CASE, (s / 6) * CASE, CASE, CASE);
+        for (int s = 0; s < FLOU.length; s++) FLOU[s] = s < 7 ? Mat.fit(960, s * 64, 64, 64) : Mat.fit(944, 560 + (s - 7) * 64, 64, 64);
+    }
+
+    static final Mat HAT_SPRITE = SYM[15], EMPTY_M = SYM[16], PLATE = SYM[17];
+    /** Pieces de cette machine dans la feuille commune des bornes : a = planches rouges, b = bois brun. */
+    static final Bornes.Pieces PIECES = Bornes.pieces(2, 6, 6);
+    static final Mat ENSEIGNE = PIECES.enseigne(0, 0, 256, 112);
     static final Mat SAW_M = Mats.fit(C_SAW), GOLD_SAW_M = Mats.fit(C_GOLD_SAW), MEGA_M = Mats.fit(C_MEGA);
     static final Mat SUPER_M = Mats.fit(C_SUPER), EXT_M = Mats.fit(C_EXT);
 
     /**
      * La roue a sa propre feuille de texture (souffle_loup_roue.png, 2048 x 1024) : la roue a gauche, la super roue a
-     * droite, peintes par tools/textures/PaintLoupWheel. WHEEL_FILL : part du carre occupee par le disque.
+     * droite, dessinees en grand. WHEEL_FILL : part du carre occupee par le disque.
      */
     public static final String WHEEL_SHEET = "roue";
     public static final float WHEEL_FILL = 0.985f;
@@ -101,18 +91,17 @@ public final class LoupDesign extends MachineDesign<LoupView> {
 
     /** Symbole des rouleaux (net ou flou). */
     static Mat symbol(int s, boolean blur) {
-        if (s <= Loup.WOLF && blur) return Mat.fit((s % 8) * 128, BLUR_Y + (s / 8) * 128, 128, 128);
-        if (s < 8) return Mat.fit(s * 128, 0, 128, 128);
-        if (s == Loup.WOLF) return Mats.fit(R_WOLF);
-        if (s == Loup.HAT) return Mats.fit(R_HAT);
-        if (s == Loup.SAW) return Mats.fit(R_SAW);
-        if (s == Loup.GOLD) return Mats.fit(R_GOLD);
+        if (s >= 0 && s < 8) return blur ? FLOU[s] : SYM[s];
+        if (s == Loup.WOLF) return blur ? FLOU[8] : SYM[8];
+        if (s == Loup.HAT) return SYM[9];
+        if (s == Loup.SAW) return SYM[10];
+        if (s == Loup.GOLD) return SYM[11];
         return EMPTY_M;
     }
 
     /** Maison d'un etage : 1 paille, 2 bois, 3 brique. */
     static Mat house(int tier) {
-        return Mat.fit(R_HOUSE[0] + (Math.max(1, Math.min(3, tier)) - 1) * 128, R_HOUSE[1], 128, 128);
+        return SYM[11 + Math.max(1, Math.min(3, tier))];
     }
 
     /** Cadre d'un etage (feuille des bonus). */
@@ -148,7 +137,7 @@ public final class LoupDesign extends MachineDesign<LoupView> {
     static final String[] TIERS = {"", "heralizcasino.loup.paille", "heralizcasino.loup.bois", "heralizcasino.loup.brique"};
     static final int[] IDLE = {0, 5, 3, 1, 9, 4, 8, 2, 6, 10, 0, 1, 3, 9, 5};
 
-    private Mesh body = Mesh.EMPTY, kit = Mesh.EMPTY, top = Mesh.EMPTY, ext = Mesh.EMPTY, topperGlow = Mesh.EMPTY, bodyLights = Mesh.EMPTY;
+    private Mesh kit = Mesh.EMPTY, lumieres = Mesh.EMPTY, garland = Mesh.EMPTY, top = Mesh.EMPTY, ext = Mesh.EMPTY, topperGlow = Mesh.EMPTY;
     private Mesh spinBtn = Mesh.EMPTY, bonusBtn = Mesh.EMPTY, lamps = Mesh.EMPTY;
     private Mesh wheel = Mesh.EMPTY, superWheel = Mesh.EMPTY, wheelFlat = Mesh.EMPTY, pegs = Mesh.EMPTY, wedge = Mesh.EMPTY, pointer = Mesh.EMPTY, bulb = Mesh.EMPTY;
     private Mesh captionPlate = Mesh.EMPTY, captionFrame = Mesh.EMPTY, veil = Mesh.EMPTY;
@@ -235,9 +224,9 @@ public final class LoupDesign extends MachineDesign<LoupView> {
         for (int i = 0; i < 12; i++) {
             float[] q = wp(i * 30 + 15, PEG_R, 0);
             b.push().translate(q[0], q[1], 0.1f).rotateX(90);
-            b.cylinder(0.13f, 0, 0.42f, 8, LED, null, null);
+            b.cylinder(0.13f, 0, 0.42f, 6, LED, null, null);
             b.push().translate(0, 0.42f, 0);
-            b.sphereSection(0.13f, 8, 3, 0, 90, LED);
+            b.sphereSection(0.13f, 6, 2, 0, 90, LED);
             b.pop();
             b.pop();
         }
@@ -277,109 +266,73 @@ public final class LoupDesign extends MachineDesign<LoupView> {
     protected void build() {
         float[] nz = v(0, 0, 1);
         float x0 = SlotRig.TV_X0, x1 = SlotRig.TV_X1, fz = SlotRig.TV_FRONT;
-        // ---- bas (fixe) : palette, bottes de paille, fut d'eau, planche de grange en travers, caisse de pommes,
-        // televiseur en planches jusqu'au haut de la fenetre, pupitre (caisse), batterie
-        MeshBuilder b = new MeshBuilder();
-        MeshBuilder k = new MeshBuilder();
-        BunkerKit.pallet(k, -0.3f, 0, 0.8f, 16.3f, 1.1f, 16.0f, 7, Recup.PALLET);
-        b.bevelBox(-0.3f, 1.1f, 3.0f, 6.4f, 5.7f, 13.4f, 0.45f, STRAW);
-        b.bevelBox(-0.1f, 5.7f, 3.4f, 6.2f, 10.4f, 13.0f, 0.45f, STRAW);
-        SlotRig.drum(k, 12.7f, 1.1f, 7.8f, Recup.DRUM_BLUE, 90, seg(14));
-        b.bevelBox(-0.2f, 10.4f, 2.6f, 16.2f, 11.1f, 14.6f, 0.1f, WOOD);
-        SlotRig.crate(k, 2.4f, 11.1f, 4.2f, 13.6f, SlotRig.TV_Y0, 13.8f, Recup.APPLE);
-        // televiseur de bois (planches de grange), facade blanche ; le haut part avec le haut de la borne
-        b.bevelBox(x0, SlotRig.TV_Y0, SlotRig.TV_BACK, x1, SPLIT, FZ, 0.1f, WOOD, null, MeshBuilder.SKIP_PZ | MeshBuilder.SKIP_PY);
-        b.bevelBox(2.2f, 18.0f, 6.0f, 13.8f, SPLIT, SlotRig.TV_BACK + 0.1f, 0.1f, WOOD, null, MeshBuilder.SKIP_PY);
-        b.bevelBox(4.4f, 20.2f, 3.9f, 11.6f, 29.6f, 6.1f, 0.6f, WOOD);
-        b.bevelBox(x0, SlotRig.TV_Y0, FZ - 0.05f, x1, WY0, fz, 0.25f, TRIM);
-        b.bevelBox(x0, WY0, FZ - 0.05f, WX0, SPLIT, fz, 0.05f, TRIM, null, MeshBuilder.SKIP_PY);
-        b.bevelBox(WX1, WY0, FZ - 0.05f, x1, SPLIT, fz, 0.05f, TRIM, null, MeshBuilder.SKIP_PY);
-        SlotRig.embrasure(b, DARK, WY0, SPLIT, true, false);
-        SlotRig.details(k, false);
-        SlotRig.deck(k, Recup.WOOD, Recup.DARK);
-        // batterie entre la paille et le fut, cables qui montent au pupitre (devant la planche)
-        SlotRig.battery(k, 8.5f, 1.1f, 12.8f, -10);
-        SlotRig.cable(k, new float[][]{p(7.3f, 4.2f, 12.4f), p(6.9f, 7.5f, 15.0f), p(6.6f, 11.3f, 15.1f), p(6.2f, 13.7f, 15.3f)}, true);
-        SlotRig.cable(k, new float[][]{p(9.7f, 4.2f, 12.2f), p(10.0f, 8.0f, 15.2f), p(9.6f, 11.5f, 15.0f), p(9.4f, 13.7f, 15.4f)}, false);
-        // fourche plantee dans la paille
-        b.push().translate(1.4f, 10.4f, 11.8f).rotateZ(-14).rotateX(-10);
-        b.cylinder(0.14f, 0, 8.6f, 5, WOOD, null, WOOD);
-        b.bevelBox(-0.75f, 8.5f, -0.08f, 0.75f, 8.75f, 0.08f, 0.03f, STEEL);
-        for (int i = -1; i <= 1; i++) b.bevelBox(i * 0.65f - 0.05f, 8.7f, -0.05f, i * 0.65f + 0.05f, 10.6f, 0.05f, 0.02f, STEEL);
-        b.pop();
-        // ---- tabouret : souche d'arbre
-        b.push().translate(8, 0, 24);
-        b.color(0.6f);
-        b.cylinder(3.3f, 0, 0.6f, seg(16), WOOD, null, null);
-        b.color(0.75f);
-        b.cylinder(3.0f, 0.6f, 8.4f, seg(16), WOOD, null, null);
-        b.color(1);
-        b.push().translate(0, 8.4f, 0);
-        b.disc(3.0f, 0, seg(16), SEAT, true);
-        b.pop();
-        b.pop();
-        Occlusion.bake(b, 0.35f, 3f, 0.45f, 0f);
-        Occlusion.bake(k, 0.35f, 3f, 0.45f, 0f);
-        body = b.build();
+        // ---- bas (fixe) : la borne jusqu'au haut de la fenetre ; le reste part avec le haut
+        MeshBuilder k = new MeshBuilder(), lum = new MeshBuilder();
+        BorneRig.caisse(k, lum, PIECES, SPLIT);
+        BorneRig.cadreBas(k, PIECES, SPLIT);
+        SlotRig.embrasure(k, Bornes.SOMBRE, WY0, SPLIT, true, false);
+        BorneRig.pupitre(k, SPIN_BTN, 1.2f, BONUS_BTN, 1.0f);
+        BorneRig.tabouret(k);
+        Occlusion.bake(k, 0.35f, 3f, 0.40f, 0f);
         kit = k.build();
+        lumieres = lum.build();
 
-        // ---- haut de la borne (monte quand la grille s'agrandit) : haut du televiseur et son titre (affiche par
-        // l'ecran), roue sur ses montants, lanternes, tuyau de poele
+        // ---- haut de la borne (monte quand la grille s'agrandit) : traverse aux ampoules, titre (affiche par l'ecran), roue
+        // sur ses montants, lanternes, tuyau de poele
         float ty = SlotRig.TV_Y1, py = SlotRig.PY1;
         MeshBuilder t = new MeshBuilder();
-        t.bevelBox(x0, SPLIT, SlotRig.TV_BACK, x1, ty, FZ, 0.1f, WOOD, null, MeshBuilder.SKIP_PZ | MeshBuilder.SKIP_NY);
-        t.bevelBox(2.2f, SPLIT, 6.0f, 13.8f, py + 0.4f, SlotRig.TV_BACK + 0.1f, 0.1f, WOOD, null, MeshBuilder.SKIP_NY);
-        t.bevelBox(x0, py, FZ - 0.05f, x1, ty, fz, 0.25f, TRIM);
-        t.bevelBox(x0, WY1, FZ - 0.05f, WX0, py, fz, 0.05f, TRIM, null, MeshBuilder.SKIP_NY);
-        t.bevelBox(WX1, WY1, FZ - 0.05f, x1, py, fz, 0.05f, TRIM, null, MeshBuilder.SKIP_NY);
-        SlotRig.embrasure(t, DARK, WY1, py, false, false);
-        SlotRig.embrasure(t, DARK, WY0, py, false, true);
-        // la roue sur un caisson de planches pose sur le televiseur
-        t.bevelBox(WHX - 3.2f, ty - 0.1f, WHZ - 2.6f, WHX + 3.2f, ty + 0.7f, WHZ - 0.6f, 0.12f, WOOD);
+        BorneRig.caisseHaut(t, PIECES, SPLIT);
+        BorneRig.cadreHaut(t, PIECES, SPLIT);
+        SlotRig.embrasure(t, Bornes.SOMBRE, WY1, py, false, false);
+        SlotRig.embrasure(t, Bornes.SOMBRE, WY0, py, false, true);
+        MeshBuilder bulbs = new MeshBuilder();
+        BorneRig.ampoules(t, bulbs, BorneRig.AMP_Y, fz + 0.02f, 1.5f, 14.5f, BorneRig.AMPOULES);
+        garland = bulbs.build();
+        // la roue : caisson de bois grave pose sur la borne, disque noir, jante de laiton
+        t.box6(WHX - 3.6f, ty, WHZ - 2.8f, WHX + 3.6f, ty + 0.95f, WHZ - 0.55f, PIECES.b(), PIECES.b(), null, PIECES.b(), null, ENSEIGNE.sub(0, 0, 1, 0.42f));
         t.push().translate(WHX, WHY, WHZ - 0.55f).rotateX(90);
-        t.cylinder(WHR + 0.75f, -0.35f, 0.3f, seg(28), DARK, DARK, DARK);
+        t.cylinder(WHR + 0.75f, -0.35f, 0.3f, 28, Bornes.NOIR, Bornes.NOIR, Bornes.NOIR);
         t.pop();
         t.push().translate(WHX, WHY, WHZ - 0.12f).rotateX(90);
-        t.torus(WHR + 0.42f, 0.3f, seg(36), 6, 0, 360, STEEL);
+        t.torus(WHR + 0.42f, 0.32f, 32, 4, 0, 360, Bornes.LAITON);
         t.pop();
         for (int sd = -1; sd <= 1; sd += 2) {
             t.push().translate(WHX + sd * 1.9f, ty + 0.5f, WHZ - 1.1f).rotateZ(-sd * 14);
-            t.bevelBox(-0.28f, 0, -0.3f, 0.28f, WHY - ty - 0.6f, 0.3f, 0.06f, STEEL);
+            t.box6(-0.28f, 0, -0.3f, 0.28f, WHY - ty - 0.6f, 0.3f, Bornes.LAITON, Bornes.LAITON, null, null, Bornes.LAITON, Bornes.LAITON);
             t.pop();
         }
-        t.bevelBox(WHX - 0.5f, ty + 0.5f, WHZ - 1.4f, WHX + 0.5f, WHY, WHZ - 0.8f, 0.1f, STEEL);
-        t.bevelBox(WHX - 0.35f, WHY + WHR + 0.2f, WHZ - 0.9f, WHX + 0.35f, WHY + FLAP_Y + 0.45f, WHZ + 0.2f, 0.08f, STEEL);
+        t.bevelBox(WHX - 0.42f, WHY + WHR + 0.2f, WHZ - 0.9f, WHX + 0.42f, WHY + FLAP_Y + 0.45f, WHZ + 0.2f, 0.10f, Bornes.LAITON);
         for (int i = 0; i < 2; i++) {
+            // lanterne : anse, coiffe et socle de laiton autour du verre allume
             float x = LAMPS[i * 3], y = LAMPS[i * 3 + 1], z = LAMPS[i * 3 + 2];
-            t.bevelBox(x - 0.12f, ty - 0.2f, z - 1.05f, x + 0.12f, y + 0.8f, z - 0.8f, 0.03f, STEEL);
-            t.bevelBox(x - 0.1f, y + 0.6f, z - 0.9f, x + 0.1f, y + 0.8f, z, 0.03f, STEEL);
-            t.push().translate(x, y - 0.6f, z);
-            t.cylinder(0.45f, 0, 0.15f, 8, STEEL, STEEL, STEEL);
-            t.cylinder(0.3f, 1.0f, 1.3f, 8, STEEL, STEEL, STEEL);
+            t.box6(x - 0.12f, ty, z - 1.05f, x + 0.12f, y + 1.15f, z - 0.8f, Bornes.LAITON, Bornes.LAITON, null, Bornes.LAITON, Bornes.LAITON, Bornes.LAITON);
+            t.box6(x - 0.1f, y + 0.95f, z - 0.9f, x + 0.1f, y + 1.15f, z + 0.1f, Bornes.LAITON, Bornes.LAITON, Bornes.LAITON, Bornes.LAITON, null, Bornes.LAITON);
+            t.push().translate(x, y - 0.68f, z);
+            t.cylinder(0.50f, 0, 0.22f, 8, Bornes.LAITON, Bornes.LAITON, Bornes.LAITON);
+            t.push().translate(0, 1.04f, 0);
+            t.lathe(new float[][]{{0.50f, 0}, {0.44f, 0.22f}, {0.10f, 0.52f}}, 8, 0, 360, Bornes.LAITON, 1, 1, 0, 0, 0, false);
+            t.pop();
             t.pop();
         }
         t.push().translate(PIPE[0], SlotRig.TV_Y1, PIPE[1]);
-        t.cylinder(0.55f, 0, PIPE_TOP - SlotRig.TV_Y1 - 0.4f, 8, STEEL, null, null);
-        t.cylinder(0.78f, PIPE_TOP - SlotRig.TV_Y1 - 0.45f, PIPE_TOP - SlotRig.TV_Y1, 8, STEEL, STEEL, DARK);
+        t.cylinder(0.55f, 0, PIPE_TOP - SlotRig.TV_Y1 - 0.4f, 8, Bornes.ACIER, null, null);
+        t.cylinder(0.78f, PIPE_TOP - SlotRig.TV_Y1 - 0.45f, PIPE_TOP - SlotRig.TV_Y1, 8, Bornes.LAITON, Bornes.LAITON, Bornes.SOMBRE);
         t.pop();
-        Occlusion.bake(t, 0.35f, 3f, 0.45f, 0f);
+        Occlusion.bake(t, 0.35f, 3f, 0.40f, 0f);
         top = t.build();
 
-        // ---- rallonge (hauteur EXT_H, etiree selon l'agrandissement) : caisson et tube du televiseur, montants de la
-        // facade avec bandes de chantier, embrasure
+        // ---- rallonge (hauteur EXT_H, etiree selon l'agrandissement) : flancs de planches, montants, bandes de chantier
         MeshBuilder e = new MeshBuilder();
-        int skipYY = MeshBuilder.SKIP_NY | MeshBuilder.SKIP_PY;
-        e.bevelBox(x0, 0, SlotRig.TV_BACK, x1, EXT_H, FZ, 0.02f, WOOD, null, skipYY | MeshBuilder.SKIP_PZ);
-        e.bevelBox(2.2f, 0, 6.0f, 13.8f, EXT_H, SlotRig.TV_BACK + 0.1f, 0.02f, WOOD, null, skipYY);
-        e.bevelBox(x0, 0, FZ - 0.05f, WX0, EXT_H, fz, 0.02f, TRIM, null, skipYY);
-        e.bevelBox(WX1, 0, FZ - 0.05f, x1, EXT_H, fz, 0.02f, TRIM, null, skipYY);
-        SlotRig.embrasure(e, DARK, 0, EXT_H, false, false);
-        // bandes jaunes et noires du chantier sur les montants de la facade
+        Mat pl = PIECES.a(), bo = PIECES.montant().sub(0, 0.2f, 1, 0.5f);
+        e.box6(x0, 0, BorneRig.DOS, x1, EXT_H, FZ, pl, pl, null, null, Bornes.NOIR, null);
+        e.box6(x0, 0, FZ - 0.05f, WX0, EXT_H, fz, Bornes.NOIR, Bornes.NOIR, null, null, null, bo);
+        e.box6(WX1, 0, FZ - 0.05f, x1, EXT_H, fz, Bornes.NOIR, Bornes.NOIR, null, null, null, bo);
+        SlotRig.embrasure(e, Bornes.SOMBRE, 0, EXT_H, false, false);
         for (float x : new float[]{x0, WX1}) {
             for (int i = 0; i < 4; i++) {
                 e.color(i % 2 == 0 ? 1f : 0.12f, i % 2 == 0 ? 0.78f : 0.1f, i % 2 == 0 ? 0.12f : 0.08f);
                 float y0 = 0.6f + i * 1.6f, w = WX0 - x0;
-                e.face(LED, nz, p(x + 0.05f, y0, fz + 0.01f), p(x + w - 0.05f, y0, fz + 0.01f), p(x + w - 0.05f, y0 + 1.6f, fz + 0.01f), p(x + 0.05f, y0 + 1.6f, fz + 0.01f));
+                e.face(Bornes.BLANC, nz, p(x + 0.18f, y0, fz + 0.01f), p(x + w - 0.18f, y0, fz + 0.01f), p(x + w - 0.18f, y0 + 1.6f, fz + 0.01f), p(x + 0.18f, y0 + 1.6f, fz + 0.01f));
             }
             e.color(1);
         }
@@ -389,15 +342,16 @@ public final class LoupDesign extends MachineDesign<LoupView> {
         MeshBuilder tg = new MeshBuilder();
         SlotRig.title(tg, TOPPER);
         topperGlow = tg.build();
-        MeshBuilder bl = new MeshBuilder();
-        SlotRig.led(bl, LED);
-        bodyLights = bl.build();
-        spinBtn = button(SPIN_BTN, 1.2f, BTN_RED);
-        bonusBtn = button(BONUS_BTN, 1.0f, BTN_YEL);
+        MeshBuilder bt = new MeshBuilder();
+        BorneRig.bouton(bt, SPIN_BTN, 1.2f, BTN_RED);
+        spinBtn = bt.build();
+        bt.reset();
+        BorneRig.bouton(bt, BONUS_BTN, 1.0f, BTN_YEL);
+        bonusBtn = bt.build();
         MeshBuilder lb = new MeshBuilder();
         for (int i = 0; i < 2; i++) {
             lb.push().translate(LAMPS[i * 3], LAMPS[i * 3 + 1] - 0.45f, LAMPS[i * 3 + 2]);
-            lb.cylinder(0.32f, 0, 0.85f, 8, LED, null, null);
+            lb.cylinder(0.40f, 0, 0.82f, 8, LED, null, null);
             lb.pop();
         }
         lamps = lb.build();
@@ -443,15 +397,6 @@ public final class LoupDesign extends MachineDesign<LoupView> {
         MeshBuilder vl = new MeshBuilder();
         vl.face(DARK, nz, p(-0.5f, -0.5f, 0), p(0.5f, -0.5f, 0), p(0.5f, 0.5f, 0), p(-0.5f, 0.5f, 0));
         veil = vl.build();
-    }
-
-    private Mesh button(float[] at, float r, Mat face) {
-        MeshBuilder b = new MeshBuilder();
-        b.push().translate(8, 15.5f, 14.8f).rotateX(10).translate(at[0] - 8, 1.4f, at[2] - 14.8f);
-        b.cylinder(r + 0.25f, 0, 0.2f, seg(16), STEEL, null, STEEL);
-        b.cylinder(r, 0.2f, 0.62f, seg(16), face, null, face);
-        b.pop();
-        return b.build();
     }
 
     // =================================================================== chronologie
@@ -610,11 +555,10 @@ public final class LoupDesign extends MachineDesign<LoupView> {
     // =================================================================== rendu
     @Override
     protected void body(Pose p, DrawList out) {
-        out.solid(p, body, 0);
-        out.sheet(Recup.SHEET);
+        out.sheet(Bornes.SHEET);
         out.solid(p, kit, 0);
+        out.solid(p, lumieres, 0.95f);
         out.sheet(null);
-        out.solid(p, bodyLights, 0.9f);
     }
 
     @Override
@@ -631,7 +575,10 @@ public final class LoupDesign extends MachineDesign<LoupView> {
         float flick = s.item ? 1 : 0.8f + 0.2f * (float) Math.sin(s.time * 0.9f) * (float) Math.sin(s.time * 0.37f + 1);
         // ---- le haut de la borne monte avec la grille
         p.push().translate(0, lift, 0);
+        out.sheet(Bornes.SHEET);
         out.solid(p, top, 0);
+        out.additive(p, garland, 0xFFE2A0, 0.55f + 0.35f * s.pulse(0.07f));
+        out.sheet(null);
         out.solid(p, topperGlow, 0.75f * flick);
         out.solidTinted(p, lamps, flick, 1f, 0.8f, 0.5f);
         if (!s.item) {
@@ -641,7 +588,9 @@ public final class LoupDesign extends MachineDesign<LoupView> {
         p.pop();
         if (lift > 0.01f) {
             p.push().translate(0, SPLIT, 0).scale(1, lift / EXT_H, 1);
+            out.sheet(Bornes.SHEET);
             out.solid(p, ext, 0);
+            out.sheet(null);
             p.pop();
         }
         float press = playing && at[0] == 0 && at[1] < 6 ? Ease.bell(at[1], 0, 6) * 0.25f : 0;

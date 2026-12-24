@@ -7,7 +7,6 @@ import fr.heraliz.casino.client.render.scene.DrawList;
 import fr.heraliz.casino.client.render.scene.FxSink;
 import fr.heraliz.casino.client.render.scene.Pose;
 import fr.heraliz.casino.client.render.scene.Scene;
-import fr.heraliz.casino.client.render.scene.machines.Recup;
 
 import java.util.Random;
 
@@ -96,7 +95,7 @@ public final class GueridonDesign extends DecorDesign {
     }
 
     private static void chipStack(MeshBuilder c, float x, float z, int k, int n) {
-        Mat face = Recup.chipFace(k), edge = Recup.chipEdge(k);
+        Mat face = chipFace(k), edge = chipEdge(k);
         for (int i = 0; i < n; i++) {
             c.push().translate(x + (i % 2) * 0.05f, TOP + i * 0.24f, z).rotateY(i * 41 + k * 17);
             c.cylinder(0.78f, 0, 0.23f, 12, edge, null, face);
@@ -107,7 +106,7 @@ public final class GueridonDesign extends DecorDesign {
     @Override
     protected void body(Pose p, DrawList out) {
         solid2(p, out, body, bodyS, 0);
-        out.sheet(Recup.SHEET);
+        out.sheet(CHIPS);
         out.solid(p, chips, 0);
         out.sheet(null);
         out.translucent(p, glass, 0xFFFFFF, 0.5f);

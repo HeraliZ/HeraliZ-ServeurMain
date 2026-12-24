@@ -19,30 +19,44 @@ import static fr.heraliz.casino.client.render.mesh.MeshBuilder.p;
 import static fr.heraliz.casino.client.render.mesh.MeshBuilder.v;
 
 /**
- * Tableau des gagnants : un vieux moniteur cathodique de bunker pose sur un chariot rouille, alimente par une
- * batterie de voiture. L'ecran affiche le classement des plus gros gagnants du casino et le record ; il est use
- * (lignes de balayage, rémanence) et "glitche" toutes les cinq secondes environ : lignes decalees, couleurs qui
- * se separent, neige, bande noire.
+ * Tableaux du casino du bunker (gagnants, perdants, parieurs) : un grand afficheur de salle de jeu, socle d'acajou verni au
+ * podium d'or, d'argent et de bronze, cadre d'email noir filete de laiton, tubes lumineux de chaque cote, rampe d'ampoules et
+ * fronton cintre au medaillon (couronne, crane ou jetons). L'ecran montre le classement et le record, a la couleur du tableau ;
+ * il "glitche" toutes les cinq secondes environ : lignes decalees, couleurs qui se separent, neige, bande noire.
  */
 public final class BoardDesign extends MachineDesign<BoardView> {
-    // ---- atlas : partage avec tools/textures (PaintBoard)
-    public static final int[] R_CASE = {0, 0, 256, 256};
-    public static final int[] R_RUST = {256, 0, 256, 256};
-    public static final int[] R_SCREEN = {512, 0, 512, 256};
-    public static final int[] R_NOISE = {0, 256, 256, 256};
-    public static final int[] R_BEZEL = {256, 256, 256, 128};
-    public static final int[] R_TAPE = {256, 384, 256, 128};
-    public static final int[] R_BATTERY = {512, 256, 256, 256};
-    public static final int[] R_LED = {768, 256, 64, 64};
-    public static final int[] R_CABLE = {832, 256, 128, 64};
-    public static final int[] R_GLASS = {768, 320, 256, 128};
-    public static final int[] R_STICKER = {768, 448, 256, 64};
-    public static final int[] R_DARK = {0, 512, 128, 64};
+    // ---- atlas de 1024 x 512, en vrais pixels : partage avec modules/boutique/outils/bornes/atlas_tableaux.py
+    public static final int[] R_SCREEN = {0, 0, 384, 256};
+    public static final int[] R_NOISE = {384, 0, 128, 128};
+    public static final int[] R_GLASS = {384, 128, 128, 128};
+    public static final int[] R_FRONT = {512, 0, 512, 176};
+    /** Mise en page lumineuse de l'ecran, en gris (teintee selon le tableau). */
+    public static final int[] R_LAYOUT = {0, 256, 384, 256};
+    public static final int[] R_ARCH = {512, 176, 512, 112};
+    /** Medaillons (images rondes detourees) : gagnants, perdants, parieurs. */
+    public static final int[][] R_EMBLEM = {{384, 256, 128, 128}, {384, 384, 128, 128}, {512, 384, 128, 128}};
+    public static final int[] R_WOOD = {640, 288, 192, 128};
+    public static final int[] R_BRASS = {832, 288, 128, 128};
+    public static final int[] R_BLACK = {960, 288, 64, 64};
+    public static final int[] R_DARK = {960, 352, 64, 64};
+    public static final int[] R_LED = {640, 416, 64, 64};
+    public static final int[] R_LAMP = {704, 416, 64, 64};
+    /** Jonc de laiton (le long de u) ; tube de verre (le tour visible en u). */
+    public static final int[] R_STRIP = {768, 416, 256, 16};
+    public static final int[] R_TUBE = {512, 288, 128, 64};
 
-    static final Mat CASE = Mats.tri(R_CASE, 16), RUST = Mats.tri(R_RUST, 12), SCREEN = Mats.fit(R_SCREEN);
-    static final Mat NOISE = Mats.fit(R_NOISE), BEZEL = Mats.tri(R_BEZEL, 8), TAPE = Mats.fit(R_TAPE);
-    static final Mat BATTERY = Mats.tri(R_BATTERY, 8), LED = Mats.fit(R_LED), CABLE = Mats.tri(R_CABLE, 6);
-    static final Mat GLASS = Mats.fit(R_GLASS), STICKER = Mats.fit(R_STICKER), DARK = Mats.tri(R_DARK, 6);
+    static final Mat SCREEN = fit(R_SCREEN), NOISE = fit(R_NOISE), GLASS = fit(R_GLASS), FRONT = fit(R_FRONT), LAYOUT = fit(R_LAYOUT), ARCH = fit(R_ARCH);
+    static final Mat WOOD = tri(R_WOOD, 24), BRASS = tri(R_BRASS, 6), BLACK = tri(R_BLACK, 10), DARK = tri(R_DARK, 6), LED = fit(R_LED), AMPOULE = fit(R_LAMP);
+    static final Mat STRIP = fit(R_STRIP), TUBE = fit(R_TUBE);
+
+    /** L'image fait deux fois moins de haut que de large : les hauteurs comptent double (Mat est en 1024es de l'image). */
+    private static Mat fit(int[] r) {
+        return Mat.fit(r[0], r[1] * 2, r[2], r[3] * 2);
+    }
+
+    private static Mat tri(int[] r, float world) {
+        return Mat.tri(r[0], r[1] * 2, r[2], r[3] * 2, world);
+    }
 
     /** Ecran (px) : zone utile et profondeur. */
     static final float SX0 = -5.6f, SX1 = 21.6f, SY0 = 16.8f, SY1 = 35.2f, SZ = 12.1f, FZ = 12.6f;
@@ -52,7 +66,7 @@ public final class BoardDesign extends MachineDesign<BoardView> {
     /** Periode moyenne entre deux glitchs (ticks). */
     static final int PERIOD = 100;
 
-    private Mesh body = Mesh.EMPTY, screenBg = Mesh.EMPTY, glass = Mesh.EMPTY, led = Mesh.EMPTY, band = Mesh.EMPTY;
+    private Mesh body = Mesh.EMPTY, screenBg = Mesh.EMPTY, layout = Mesh.EMPTY, glass = Mesh.EMPTY, led = Mesh.EMPTY, band = Mesh.EMPTY, sweep = Mesh.EMPTY, tubes = Mesh.EMPTY, garland = Mesh.EMPTY;
 
     /** 0 gagnants, 1 perdants, 2 parieurs (pour l'apercu et l'inventaire). */
     private final int kind;
@@ -73,74 +87,79 @@ public final class BoardDesign extends MachineDesign<BoardView> {
     protected void build() {
         MeshBuilder b = new MeshBuilder();
         float[] nz = v(0, 0, 1);
-        // ---- chariot : quatre montants, deux plateaux, roulettes
-        for (float x : new float[]{-7.6f, 23.6f}) {
-            for (float z : new float[]{5.6f, 11.8f}) {
-                b.push().translate(x, 1.2f, z);
-                b.cylinder(0.4f, 0, 12.4f, 8, RUST, null, RUST);
-                b.pop();
-                b.push().translate(x, 0.6f, z).rotateZ(90);
-                b.cylinder(0.6f, -0.3f, 0.3f, 10, DARK, DARK, DARK);
-                b.pop();
-            }
+        int cache = MeshBuilder.SKIP_NZ | MeshBuilder.SKIP_NY;
+        // ---- socle : plinthe, caisse d'acajou a la facade gravee, tablette filetee de laiton
+        b.bevelBox(-9, 0, 5.0f, 25, 1.2f, 12.6f, 0.16f, WOOD, null, cache);
+        BorneRig.flancs(b, WOOD, -8.4f, 1.2f, 5.2f, 24.4f, 13.4f, 12.1f);
+        b.face(FRONT, nz, p(-8.4f, 1.2f, 12.1f), p(24.4f, 1.2f, 12.1f), p(24.4f, 13.4f, 12.1f), p(-8.4f, 13.4f, 12.1f));
+        b.bevelBox(-9, 13.4f, 5.0f, 25, 14.2f, 12.8f, 0.16f, WOOD, null, MeshBuilder.SKIP_NZ);
+        BorneRig.filet(b, -9.05f, 0.9f, 12.3f, 25.05f, 1.18f, 12.66f, 0, STRIP);
+        BorneRig.filet(b, -9.05f, 13.62f, 12.5f, 25.05f, 13.98f, 12.88f, 0, STRIP);
+        // ---- afficheur : caisse d'acajou, cadre d'email noir autour de l'ecran, filet de laiton
+        float z = FZ - 0.2f, f = 1.0f, e = 0.22f, zl = FZ + 0.13f;
+        BorneRig.flancs(b, WOOD, -8.4f, 14.2f, 5.4f, 24.4f, 38.2f, z);
+        b.face(WOOD, nz, p(-8.4f, 14.2f, z), p(24.4f, 14.2f, z), p(24.4f, SY0 - f, z), p(-8.4f, SY0 - f, z));
+        b.face(WOOD, nz, p(-8.4f, SY1 + f, z), p(24.4f, SY1 + f, z), p(24.4f, 38.2f, z), p(-8.4f, 38.2f, z));
+        b.face(WOOD, nz, p(-8.4f, SY0 - f, z), p(SX0 - f, SY0 - f, z), p(SX0 - f, SY1 + f, z), p(-8.4f, SY1 + f, z));
+        b.face(WOOD, nz, p(SX1 + f, SY0 - f, z), p(24.4f, SY0 - f, z), p(24.4f, SY1 + f, z), p(SX1 + f, SY1 + f, z));
+        b.bevelBox(SX0 - f, SY1, SZ - 0.1f, SX1 + f, SY1 + f, FZ + 0.12f, 0.2f, BLACK, null, MeshBuilder.SKIP_NZ);
+        b.bevelBox(SX0 - f, SY0 - f, SZ - 0.1f, SX1 + f, SY0, FZ + 0.12f, 0.2f, BLACK, null, MeshBuilder.SKIP_NZ);
+        b.bevelBox(SX0 - f, SY0, SZ - 0.1f, SX0, SY1, FZ + 0.12f, 0.2f, BLACK, null, MeshBuilder.SKIP_NZ);
+        b.bevelBox(SX1, SY0, SZ - 0.1f, SX1 + f, SY1, FZ + 0.12f, 0.2f, BLACK, null, MeshBuilder.SKIP_NZ);
+        BorneRig.ruban(b, STRIP, nz, p(SX0 - e, SY0 - e, zl), p(SX1 + e, SY0 - e, zl), p(SX1 + e, SY0, zl), p(SX0 - e, SY0, zl));
+        BorneRig.ruban(b, STRIP, nz, p(SX0 - e, SY1, zl), p(SX1 + e, SY1, zl), p(SX1 + e, SY1 + e, zl), p(SX0 - e, SY1 + e, zl));
+        BorneRig.ruban(b, STRIP, nz, p(SX0, SY0, zl), p(SX0, SY1, zl), p(SX0 - e, SY1, zl), p(SX0 - e, SY0, zl));
+        BorneRig.ruban(b, STRIP, nz, p(SX1 + e, SY0, zl), p(SX1 + e, SY1, zl), p(SX1, SY1, zl), p(SX1, SY0, zl));
+        BorneRig.dos(b, BLACK, -8.95f, 0, 24.95f, 39.3f, 5.02f);
+        // ---- tubes lumineux dans leurs douilles de laiton (la couleur du tableau est ajoutee par-dessus)
+        MeshBuilder tb = new MeshBuilder();
+        for (float x : new float[]{-7.5f, 23.5f}) {
+            BorneRig.tube(b, x, z, 0.46f, 16.6f, 35.4f, 5, 1, TUBE);
+            BorneRig.tube(tb, x, z, 0.50f, 16.6f, 35.4f, 5, 1, LED);
+            for (float y : new float[]{15.8f, 35.4f}) b.box6(x - 0.6f, y, z - 0.1f, x + 0.6f, y + 0.8f, z + 0.66f, BRASS, BRASS, BRASS, BRASS, null, BRASS);
         }
-        b.bevelBox(-8.4f, 1.4f, 5, 24.4f, 2.0f, 12.4f, 0.1f, RUST);
-        b.bevelBox(-8.4f, 12.8f, 5, 24.4f, 13.6f, 12.4f, 0.12f, RUST);
-        // batterie de voiture et cables sur le plateau du bas
-        b.bevelBox(-4.5f, 2.0f, 6.2f, 3.5f, 7.0f, 11.2f, 0.25f, BATTERY);
-        for (float x : new float[]{-3.2f, 2.2f}) {
-            b.push().translate(x, 7.0f, 7.4f);
-            b.cylinder(0.45f, 0, 0.6f, 8, x < 0 ? RUST : DARK, null, x < 0 ? RUST : DARK);
+        tubes = tb.build();
+        // ---- boutons de laiton sous l'ecran
+        for (int k = 0; k < 3; k++) {
+            b.push().translate(14.5f + k * 1.8f, 15.0f, z).rotateX(90);
+            b.cylinder(0.42f, 0, 0.35f, 8, BRASS, null, BRASS);
             b.pop();
         }
-        float[][] c1 = {p(-3.2f, 7.5f, 7.4f), p(-3.6f, 10.5f, 8.6f), p(-1.5f, 14.8f, 7.2f), p(0.5f, 17.5f, 6.8f)};
-        float[][] c2 = {p(2.2f, 7.5f, 7.4f), p(3.6f, 9.8f, 9.8f), p(6.2f, 13.9f, 8.4f), p(8.5f, 17f, 6.8f)};
-        b.tube(c1, new float[]{0.2f, 0.2f, 0.2f, 0.2f}, 6, CABLE, true, true, 0, false);
-        b.tube(c2, new float[]{0.2f, 0.2f, 0.2f, 0.2f}, 6, CABLE, true, true, 0, false);
-        // pinces crocodile
-        b.bevelBox(-3.7f, 7.3f, 7.0f, -2.7f, 8.0f, 7.9f, 0.1f, RUST);
-        b.bevelBox(1.7f, 7.3f, 7.0f, 2.7f, 8.0f, 7.9f, 0.1f, DARK);
-        // ---- moniteur : caisson avant, bosse arriere du tube, facade autour de l'ecran
-        b.bevelBox(-8, 13.6f, 8.6f, 24, 38.4f, FZ - 0.2f, 0.9f, CASE, null, MeshBuilder.SKIP_PZ);
-        b.push().translate(8, 14.4f, 8.8f);
-        b.bevelBox(-12.5f, 0, -4.8f, 12.5f, 22.4f, 0, 1.6f, CASE);
-        b.bevelBox(-8f, 3, -6.6f, 8f, 19f, -4.6f, 1.2f, CASE);
+        b.push().translate(11.5f, 15.0f, z).rotateX(90);
+        b.cylinder(0.46f, 0, 0.12f, 10, BRASS, null, BRASS);
         b.pop();
-        float z = FZ - 0.2f;
-        b.face(CASE, nz, p(-7.4f, 14.2f, z), p(23.4f, 14.2f, z), p(23.4f, SY0 - 0.8f, z), p(-7.4f, SY0 - 0.8f, z));
-        b.face(CASE, nz, p(-7.4f, SY1 + 0.8f, z), p(23.4f, SY1 + 0.8f, z), p(23.4f, 37.8f, z), p(-7.4f, 37.8f, z));
-        b.face(CASE, nz, p(-7.4f, SY0 - 0.8f, z), p(SX0 - 0.8f, SY0 - 0.8f, z), p(SX0 - 0.8f, SY1 + 0.8f, z), p(-7.4f, SY1 + 0.8f, z));
-        b.face(CASE, nz, p(SX1 + 0.8f, SY0 - 0.8f, z), p(23.4f, SY0 - 0.8f, z), p(23.4f, SY1 + 0.8f, z), p(SX1 + 0.8f, SY1 + 0.8f, z));
-        // bord interieur noir (embrasure bombee de l'ecran)
-        b.bevelBox(SX0 - 0.8f, SY1, SZ - 0.1f, SX1 + 0.8f, SY1 + 0.8f, z + 0.1f, 0.2f, BEZEL);
-        b.bevelBox(SX0 - 0.8f, SY0 - 0.8f, SZ - 0.1f, SX1 + 0.8f, SY0, z + 0.1f, 0.2f, BEZEL);
-        b.bevelBox(SX0 - 0.8f, SY0, SZ - 0.1f, SX0, SY1, z + 0.1f, 0.2f, BEZEL);
-        b.bevelBox(SX1, SY0, SZ - 0.1f, SX1 + 0.8f, SY1, z + 0.1f, 0.2f, BEZEL);
-        // boutons et grille du haut-parleur sous l'ecran
-        for (int k = 0; k < 4; k++) {
-            b.push().translate(14.5f + k * 1.8f, 15.2f, z).rotateX(90);
-            b.cylinder(0.45f, 0, 0.35f, 8, BEZEL, null, BEZEL);
-            b.pop();
+        // ---- rampe d'ampoules, corniche, fronton cintre et son medaillon
+        MeshBuilder bulbs = new MeshBuilder();
+        for (int i = 0; i < 17; i++) {
+            float x = -7.2f + 30.4f * i / 16f, y = 37.2f, q = 0.52f, za = z + 0.04f, zb = z + 0.06f;
+            b.face(AMPOULE, nz, p(x - q, y - q, za), p(x + q, y - q, za), p(x + q, y + q, za), p(x - q, y + q, za));
+            bulbs.face(AMPOULE, nz, p(x - q, y - q, zb), p(x + q, y - q, zb), p(x + q, y + q, zb), p(x - q, y + q, zb));
         }
-        for (int k = 0; k < 6; k++) b.bevelBox(-6.5f, 14.6f + k * 0.3f, z - 0.02f, 2.5f, 14.72f + k * 0.3f, z + 0.06f, 0.02f, BEZEL);
-        // antenne tordue et adhesif
-        b.push().translate(18, 38.4f, 9.2f).rotateZ(-22);
-        b.cylinder(0.12f, 0, 7, 5, RUST, null, RUST);
+        garland = bulbs.build();
+        b.bevelBox(-9.3f, 38.2f, 5.0f, 25.3f, 39.4f, 13.2f, 0.2f, WOOD, null, MeshBuilder.SKIP_NZ);
+        BorneRig.filet(b, -9.35f, 38.4f, 12.9f, 25.35f, 38.76f, 13.28f, 0, STRIP);
+        int n = 10;
+        float[][] arc = new float[n + 1][];
+        for (int i = 0; i <= n; i++) {
+            float x = 20 - 24f * i / n, d = (x - 8) / 12f;
+            arc[i] = new float[]{x, 39.4f + 1.1f + 3.5f * (float) Math.sqrt(Math.max(0, 1 - d * d * 0.98f))};
+        }
+        float[][] arche = new float[n + 3][];
+        arche[0] = new float[]{-4, 39.4f};
+        arche[1] = new float[]{20, 39.4f};
+        System.arraycopy(arc, 0, arche, 2, n + 1);
+        b.push().translate(0, 0, 8.6f);
+        b.prism(arche, 3f, ARCH, WOOD);
         b.pop();
-        b.push().translate(18, 38.4f, 9.2f).rotateZ(35).rotateX(12);
-        b.cylinder(0.12f, 0, 5.5f, 5, RUST, null, RUST);
+        for (int i = 0; i < n; i++) {
+            float[] g = arc[i], d = arc[i + 1];
+            BorneRig.ruban(b, STRIP, nz, p(d[0], d[1] - 0.36f, 11.66f), p(g[0], g[1] - 0.36f, 11.66f), p(g[0], g[1], 11.66f), p(d[0], d[1], 11.66f));
+        }
+        b.push().translate(8, 41.7f, 11.6f).rotateX(90);
+        b.cylinder(2.5f, 0, 0.4f, 18, BRASS, null, null);
         b.pop();
-        b.push().translate(17.6f, 38.3f, 9.2f);
-        b.sphere(0.6f, 8, 5, DARK);
-        b.pop();
-        b.push().translate(-4.2f, 37.4f, FZ - 0.14f).rotateZ(-28);
-        b.decalZ(TAPE, 0, 0, 0, 8, 1.6f);
-        b.pop();
-        b.push().translate(22.2f, 17.2f, FZ - 0.14f).rotateZ(62);
-        b.decalZ(TAPE, 0, 0, 0, 7, 1.5f);
-        b.pop();
-        b.push().translate(5f, 37.0f, FZ - 0.14f);
-        b.decalZ(STICKER, 0, 0, 0, 8, 1.6f);
+        b.push().translate(8, 41.7f, 12.02f);
+        b.decalZ(fit(R_EMBLEM[kind]), 0, 0, 0, 5.2f, 5.2f);
         b.pop();
         Occlusion.bake(b, 0.4f, 3f, 0.45f, 0f);
         body = b.build();
@@ -148,17 +167,23 @@ public final class BoardDesign extends MachineDesign<BoardView> {
         MeshBuilder sb = new MeshBuilder();
         sb.face(SCREEN, nz, p(SX0, SY0, SZ), p(SX1, SY0, SZ), p(SX1, SY1, SZ), p(SX0, SY1, SZ));
         screenBg = sb.build();
+        MeshBuilder ly = new MeshBuilder();
+        ly.face(LAYOUT, nz, p(SX0, SY0, SZ + 0.04f), p(SX1, SY0, SZ + 0.04f), p(SX1, SY1, SZ + 0.04f), p(SX0, SY1, SZ + 0.04f));
+        layout = ly.build();
         MeshBuilder gl = new MeshBuilder();
         gl.face(GLASS, nz, p(SX0, SY0, SZ + 0.35f), p(SX1, SY0, SZ + 0.35f), p(SX1, SY1, SZ + 0.35f), p(SX0, SY1, SZ + 0.35f));
         glass = gl.build();
         MeshBuilder ld = new MeshBuilder();
-        ld.push().translate(11.5f, 15.2f, z + 0.05f).rotateX(90);
+        ld.push().translate(11.5f, 15.0f, z + 0.05f).rotateX(90);
         ld.cylinder(0.3f, 0, 0.2f, 8, LED, null, LED);
         ld.pop();
         led = ld.build();
         MeshBuilder bd = new MeshBuilder();
         bd.face(DARK, nz, p(SX0, -0.6f, 0), p(SX1, -0.6f, 0), p(SX1, 0.6f, 0), p(SX0, 0.6f, 0));
         band = bd.build();
+        MeshBuilder sw = new MeshBuilder();
+        sw.face(LED, nz, p(SX0, -0.6f, 0), p(SX1, -0.6f, 0), p(SX1, 0.6f, 0), p(SX0, 0.6f, 0));
+        sweep = sw.build();
     }
 
     // =================================================================== glitch
@@ -183,13 +208,18 @@ public final class BoardDesign extends MachineDesign<BoardView> {
         int[] cyc = new int[1];
         float g = s.item ? 0 : glitch(s, cyc);
         int tick = (int) s.time;
-        // voyant rouge "REC" qui clignote
+        int theme = theme(s.item ? kind : v.kind);
+        // voyant qui clignote
         boolean rec = ((int) (s.time / 12)) % 2 == 0;
-        out.solid(p, led, rec ? 1 : 0.1f);
-        if (rec && !s.item) out.billboard(p, Sprite.HALO, 11.5f, 15.2f, FZ + 0.3f, 1.4f, 0, RED, 0.35f);
+        out.additive(p, led, RED, rec ? 1 : 0.25f);
+        if (rec && !s.item) out.billboard(p, Sprite.HALO, 11.5f, 15.0f, FZ + 0.3f, 1.4f, 0, RED, 0.35f);
+        // ampoules et tubes a la couleur du tableau
+        out.additive(p, garland, 0xFFE2A0, s.item ? 0.7f : 0.55f + 0.35f * s.pulse(0.07f));
+        out.additive(p, tubes, theme, s.item ? 0.8f : (0.72f + 0.14f * s.pulse(0.05f)) * (1 - 0.5f * g));
         // fond de l'ecran : scintille, plonge dans le noir pendant les glitchs
         float flicker = 0.9f + 0.1f * (float) Math.sin(s.time * 3.1f) * (float) Math.sin(s.time * 0.7f);
-        out.solid(p, screenBg, (0.55f - 0.35f * g) * flicker);
+        out.solid(p, screenBg, (0.75f - 0.45f * g) * flicker);
+        out.additive(p, layout, theme, (0.85f - 0.5f * g) * flicker);
         if (!s.item) {
             content(s, v, p, out, g, cyc[0], tick);
             // barre lumineuse qui descend lentement (balayage)
@@ -197,7 +227,7 @@ public final class BoardDesign extends MachineDesign<BoardView> {
             float y = SY1 + 3 - roll;
             if (y > SY0 && y < SY1) {
                 p.push().translate(0, y, SZ + 0.12f);
-                out.additive(p, band, 0x3A6A2A, 0.18f);
+                out.additive(p, sweep, theme, 0.05f);
                 p.pop();
             }
             // neige et bande noire pendant le glitch
@@ -206,22 +236,20 @@ public final class BoardDesign extends MachineDesign<BoardView> {
                 float u0 = Ease.hash(tick * 7 + 1) * 0.5f, v0 = Ease.hash(tick * 11 + 2) * 0.5f;
                 Mat m = NOISE.sub(u0, v0, u0 + 0.5f, v0 + 0.5f);
                 nb.face(m, v(0, 0, 1), p(SX0, SY0, SZ + 0.2f), p(SX1, SY0, SZ + 0.2f), p(SX1, SY1, SZ + 0.2f), p(SX0, SY1, SZ + 0.2f));
-                out.additive(p, nb.buildDynamic(), 0xC8FFC8, 0.55f * g);
+                out.additive(p, nb.buildDynamic(), 0xE4ECF4, 0.50f * g);
                 float by = SY0 + Ease.hash(tick * 3 + cyc[0]) * (SY1 - SY0);
                 float bh = 0.8f + Ease.hash(tick * 5 + 9) * 2.5f;
                 p.push().translate(0, by, SZ + 0.25f).scale(1, bh, 1);
                 out.solid(p, band, 0);
                 p.pop();
-            } else {
-                // un peu de neige en permanence (vieux tube)
-                MeshBuilder nb = new MeshBuilder();
-                float u0 = Ease.hash(tick * 7 + 1) * 0.5f, v0 = Ease.hash(tick * 11 + 2) * 0.5f;
-                nb.face(NOISE.sub(u0, v0, u0 + 0.5f, v0 + 0.5f), v(0, 0, 1), p(SX0, SY0, SZ + 0.2f), p(SX1, SY0, SZ + 0.2f), p(SX1, SY1, SZ + 0.2f),
-                        p(SX0, SY1, SZ + 0.2f));
-                out.additive(p, nb.buildDynamic(), 0x80C880, 0.07f);
             }
         }
         out.translucent(p, glass, 0xFFFFFF, 0.5f);
+    }
+
+    /** Couleur d'un tableau : 0 gagnants, 1 perdants, 2 parieurs. */
+    private static int theme(int k) {
+        return k == 1 ? LOSS : k == 2 ? BET : GREEN;
     }
 
     /** Texte du classement, avec decalages et aberration chromatique pendant le glitch. */
@@ -231,9 +259,9 @@ public final class BoardDesign extends MachineDesign<BoardView> {
         String[] kinds = {"gagnants", "perdants", "parieurs"};
         int k = Math.max(0, Math.min(2, v.kind));
         String title = I18n.get("heralizcasino.tableau.top_" + kinds[k]), sub = I18n.get("heralizcasino.tableau.sous_" + kinds[k]);
-        int theme = k == 1 ? LOSS : k == 2 ? BET : GREEN;
+        int theme = theme(k);
         row(p, out, title, 8, SY1 - 1.9f + shiftY, z, 1.6f, theme, DrawList.T_CENTER | DrawList.T_BOLD, g, 0, tick, cycle);
-        row(p, out, sub, 8, SY1 - 3.5f + shiftY, z, 0.6f, DIM, DrawList.T_CENTER, g, 1, tick, cycle);
+        row(p, out, sub, 8, SY1 - 3.5f + shiftY, z, 0.6f, Ease.mix(theme, 0x6A7076, 0.55f), DrawList.T_CENTER, g, 1, tick, cycle);
         int n = Math.min(v.names.length, Math.min(v.values.length, 8));
         if (n == 0) {
             row(p, out, I18n.get("heralizcasino.tableau.vide_" + kinds[k]), 8, (SY0 + SY1) / 2 + shiftY, z, 0.95f, theme, DrawList.T_CENTER, g, 2, tick, cycle);
@@ -283,7 +311,6 @@ public final class BoardDesign extends MachineDesign<BoardView> {
         if (g > 0 && glitch(prev, null) <= 0) {
             for (int i = 0; i < 4; i++) fx.particle(FxSink.SPARK, SX1 + 0.5f, 15 + rnd(r, 1), FZ + 0.3f, rnd(r, 0.05f), 0.08f, 0.05f, 0xFFE0A0, 0.4f, 10);
         }
-        if (r.nextInt(160) == 0) fx.particle(FxSink.SPARK, -3.2f, 7.8f, 7.6f, rnd(r, 0.04f), 0.06f, rnd(r, 0.04f), 0xFFE0A0, 0.4f, 8);
     }
 
     // =================================================================== camera
@@ -303,10 +330,10 @@ public final class BoardDesign extends MachineDesign<BoardView> {
     @Override
     public BoardView demoView(float t) {
         BoardView v = newView();
-        v.names = new String[]{"Logan", "xX_Rat_Xx", "Survivant42", "Dr_Zomb", "Mlle_Ciseaux", "Bunker_Boss", "Pioche", "Grizzly"};
+        v.names = new String[]{"Renard", "Corbeau", "Loup gris", "Faucon", "Blaireau", "Lynx", "Hibou", "Grizzly"};
         v.values = new long[]{1_254_300, 820_500, 412_000, 205_800, 98_450, 51_200, 12_300, 4_050};
         v.machines = new String[]{"Rotten", "Olympe", "Loup", "Roulette", "Crash", "Plinko", "Mines", "Course"};
-        v.recordName = "Logan";
+        v.recordName = "Renard";
         v.recordAmount = 500_000;
         v.recordMachine = "Rotten";
         return v;
