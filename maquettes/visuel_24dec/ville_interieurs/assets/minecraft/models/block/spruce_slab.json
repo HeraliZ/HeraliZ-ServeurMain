@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/slab",
+ "textures": {
+  "bottom": "heralisz_utils:block/ville/spruce",
+  "side": "heralisz_utils:block/ville/spruce",
+  "top": "heralisz_utils:block/ville/spruce"
+ }
+}

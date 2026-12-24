@@ -1,0 +1,25 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "minecraft:block/yellow_wool",
+    "weight": 10
+   },
+   {
+    "model": "heralisz_utils:block/ville/yellow_wool_2",
+    "weight": 10
+   },
+   {
+    "model": "heralisz_utils:block/ville/yellow_wool_3",
+    "weight": 3
+   },
+   {
+    "model": "heralisz_utils:block/ville/yellow_wool_4",
+    "weight": 2
+   },
+   {
+    "model": "heralisz_utils:block/ville/yellow_wool_5"
+   }
+  ]
+ }
+}

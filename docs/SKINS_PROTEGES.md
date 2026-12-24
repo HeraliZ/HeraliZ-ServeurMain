@@ -114,7 +114,7 @@ mentions. Le contrôle « dessins » de `outils/verifier.py` regarde les jars fa
   reflets), calculées par le jeu sur un fil à part (une seconde environ, une fois par lancement), 3 Mo sur la carte
   graphique ; aucun fichier. Tant qu'elles ne sont pas prêtes, les skins s'affichent sans effet.
 - En jeu, sur une carte intégrée (UHD 620, arme sur un quart d'écran 1080p ; code natif du compilateur Intel, chemin suivi
-  par un pixel du corps ou de la lame) : 4,95 ms par image en moyenne avant (17 au plus), 0,98 maintenant (1,94 au plus).
+  par un pixel du corps ou de la lame) : 4,95 ms par image en moyenne avant (17 au plus), 1,04 maintenant (1,98 au plus).
 
 ## Pour les développeurs
 

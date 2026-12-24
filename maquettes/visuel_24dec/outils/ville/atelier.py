@@ -365,8 +365,42 @@ def coulures(r, n, nb, long=(60, 150), larg=(4, 12)):
     for _ in range(nb):
         x, y0, L, w = r.uniform(0, n), r.uniform(0, n), r.uniform(*long), r.uniform(*larg)
         dy = (y - y0) % n
-        a = np.where(dy < L, np.minimum(dy / 10, 1) * (1 - dy / L) ** 0.8, 0)
+        a = np.where(dy < L, np.minimum(dy / 10, 1) * np.maximum(1 - dy / L, 0) ** 0.8, 0)
         cx = x + 3 * np.sin(y / 31 + r.uniform(0, 6))
         dx = np.abs((np.arange(n)[None, :] + 0.5 - cx[:, None] + n / 2) % n - n / 2)
         t = np.maximum(t, a[:, None] * np.exp(-(dx / w) ** 2))
     return t
+
+
+# ------------------------------------------------------------------------------------------------ pierres sans rangs
+def cellules(n, nb, g, commun=0, aplati=1.0, ondule=3.0, marge=0.16):
+    """Pierres irrégulières (moellons) qui se raccordent : numéro, distance au joint, position dans la pierre (u, v de -1 à 1), pierre du bord.
+    Les pierres du bord viennent de la graine « commun » : les variantes d'un même bloc se touchent sans rupture."""
+    def semer(r, k, dans=None):
+        pts, e, t = [], (n * n / nb) ** 0.5 * 0.86, 0
+        while len(pts) < k and t < 30000:
+            t += 1
+            if t % 1200 == 0:
+                e *= 0.94
+            c = r.uniform(0, n, 2)
+            if dans is not None and not dans(c):
+                continue
+            tous = pts if dans is None else pts + bords
+            if all(((min(abs(c[0] - d[0]), n - abs(c[0] - d[0])) * aplati) ** 2 + min(abs(c[1] - d[1]), n - abs(c[1] - d[1])) ** 2) > e * e for d in tous):
+                pts.append(c)
+        return pts
+    bords = [p for p in semer(np.random.default_rng(3000 + commun), nb) if min(p[0], n - p[0]) < n * marge or min(p[1], n - p[1]) < n * marge]
+    dedans = semer(np.random.default_rng(4000 + g), max(nb - len(bords), 1), lambda c: n * marge <= c[0] <= n * (1 - marge) and n * marge <= c[1] <= n * (1 - marge))
+    P = np.array(bords + dedans)
+    yy, xx = np.mgrid[0:n, 0:n] + 0.5
+    yy = yy + ondule * champ(3100 + commun, n, 10)
+    xx = xx + ondule * champ(3101 + commun, n, 10)
+    dy, dx = (yy[..., None] - P[:, 0] + n / 2) % n - n / 2, (xx[..., None] - P[:, 1] + n / 2) % n - n / 2
+    d = np.hypot(dy * aplati, dx)
+    o = np.argsort(d, -1)[..., :2]
+    a, b = np.take_along_axis(d, o[..., :1], -1)[..., 0], np.take_along_axis(d, o[..., 1:2], -1)[..., 0]
+    i, j = o[..., 0], o[..., 1]
+    ey, ex = ((P[j, 0] - P[i, 0] + n / 2) % n - n / 2) * aplati, (P[j, 1] - P[i, 1] + n / 2) % n - n / 2
+    joint = (b * b - a * a) / (2 * np.hypot(ey, ex) + 1e-6)                # distance à la frontière entre les deux pierres
+    r0 = (n * n / nb) ** 0.5 / 2
+    return i, joint, np.take_along_axis(dx, o[..., :1], -1)[..., 0] / r0, np.take_along_axis(dy, o[..., :1], -1)[..., 0] / r0, i < len(bords)

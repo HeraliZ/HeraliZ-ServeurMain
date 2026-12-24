@@ -24,7 +24,8 @@ def rangees(g, rangs, par_rang, palette, poids, photo, ecart, gr, gigue, saillie
     ph = grain(photo[0], G, photo[1], (r.random(), r.random()), rayon=12, **({"tourne": 1} if sens_grain else {}))
     q[..., 0] += gr * (0.7 * ph + 0.6 * champ(r, G, 3.2, 3.2 if not sens_grain else 2.0))
     img = rvb(q)
-    pente = 1.05 - 0.13 * v                                              # la pièce s'éloigne du soleil vers le bas
+    v = np.clip(v + 0.035 * champ(r, G, 6) + 0.05 * r.normal(0, 1, k)[num], 0, 1)   # bas des pièces pas tout à fait alignés
+    pente = 1.06 - 0.15 * v                                              # la pièce s'éloigne du soleil vers le bas
     bas = lisse(0.80, 0.93, v)                                           # arête basse éclairée
     haut = lisse(saillie, 0.0, v)                                        # ombre de la rangée du dessus
     img = eclat(img, pente * (1 + 0.20 * bas * (1 - lisse(0.94, 1.0, v))) * (1 - 0.56 * haut))
@@ -37,7 +38,7 @@ def rangees(g, rangs, par_rang, palette, poids, photo, ecart, gr, gigue, saillie
     return tons(net(reduire(img, N), 0.40), nb)
 
 
-def tole(g, peinture, rouille=(150, 84, 48), part=0.10, ondes=4, sens="v", ecart=0.09, photo=("CorrugatedSteel003", 0.6), nb=30, vis=True, delave=0.5, coule=0.5):
+def tole(g, peinture, rouille=(150, 84, 48), part=0.10, ondes=4, sens="v", ecart=0.09, photo=("CorrugatedSteel003", 0.6), nb=30, vis=True, delave=0.5, coule=0.5, doux=0.26):
     """Tôle ondulée peinte : ondes nettes (une crête claire, un creux sombre), peinture passée, rouille fine en coulures."""
     r = np.random.default_rng(g)
     y, x = np.mgrid[0:G, 0:G] + 0.5
@@ -55,7 +56,7 @@ def tole(g, peinture, rouille=(150, 84, 48), part=0.10, ondes=4, sens="v", ecart
     f = f / f.std()
     s = np.quantile(f, 1 - part)
     ro = rampe(0.9 * champ(r, G, 4) + 0.5 * champ(r, G, 11), degrade(rouille, 0.13, 0.020))
-    img = melange(img, ro, lisse(-0.22, 0.30, f - s) * 0.92)
+    img = melange(img, ro, lisse(-doux, doux, f - s) * 0.92)
     img = eclat(img, (1 + ecart * 2.0 * pente) * (0.80 + 0.26 * h))
     if vis:
         for vy in (0.12, 0.62):
@@ -66,8 +67,8 @@ def tole(g, peinture, rouille=(150, 84, 48), part=0.10, ondes=4, sens="v", ecart
     return tons(net(reduire(img, N), 0.35), nb)
 
 
-ARDOISE = [(98, 110, 121), (90, 102, 114), (107, 118, 127), (100, 106, 118), (95, 111, 116), (118, 124, 125)]
-BARDEAU = [(146, 108, 76), (134, 98, 70), (158, 120, 86), (124, 92, 70), (150, 122, 94)]
+ARDOISE = [(88, 92, 96), (80, 84, 89), (97, 100, 102), (91, 91, 92), (89, 95, 93), (107, 107, 103)]
+BARDEAU = [(134, 104, 78), (123, 95, 73), (146, 116, 88), (113, 89, 71), (142, 118, 96)]
 
 
 def ardoises(lot):
@@ -86,9 +87,9 @@ def bardeaux(lot):
 
 def toles(lot):
     H = "heraliz_decors/textures/block/"
-    lot.image(H + "tole_toit_rouille", tole(541, (188, 108, 58), (152, 82, 44), part=0.34, coule=1.3, delave=0.2, ecart=0.10))
-    lot.image(H + "tole_toit_bleue", tole(542, (86, 119, 148), (146, 90, 60), part=0.05, coule=1.0))
-    lot.image(H + "tole_toit_verte", tole(543, (92, 124, 96), (146, 90, 60), part=0.05, coule=1.0))
+    lot.image(H + "tole_toit_rouille", tole(541, (164, 94, 53), (122, 66, 38), part=0.46, coule=1.7, delave=0.25, ecart=0.10, doux=1.3))
+    lot.image(H + "tole_toit_bleue", tole(542, (88, 109, 129), (132, 88, 64), part=0.05, coule=1.2))
+    lot.image(H + "tole_toit_verte", tole(543, (90, 112, 87), (132, 88, 64), part=0.05, coule=1.2))
 
 
 def dessiner(lot):

@@ -1,0 +1,12 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "minecraft:block/coal_block"
+   },
+   {
+    "model": "heralisz_utils:block/ville/coal_block_2"
+   }
+  ]
+ }
+}

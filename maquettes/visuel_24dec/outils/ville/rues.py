@@ -89,10 +89,10 @@ def bitumes(lot):
     mêmes rangs. Dessous : plafond de béton."""
     murs = [(2, trous(341, None, 0.84, suie=0.22, usure=0.20)), (1, trous(342, {"g": 0.36, "h": 0.3}, 0.84, suie=0.18, usure=0.16)), (1, trous(343, {"d": 0.4, "b": 0.3}, 0.84, suie=0.2))]
     plafond = chape(351, (130, 126, 117), "Concrete048", 0.5, 0.055)
-    b = (91, 92, 93)                                                     # gris moyen, à peine froid
+    b = (93, 93, 91)                                                     # gris moyen, à peine froid
     lot.bloc("black_wool", [(6, bitume(1, b)), (5, bitume(2, b)), (2, bitume(3, b, colmate=1)), (1, bitume(4, b, traits=2, herbe=14)), (1, bitume(9, b, reprise=0.3))], tours=True,
              cotes=murs, dessous=plafond)
-    c = (107, 106, 103)                                                  # plus ancien, plus clair
+    c = (108, 106, 101)                                                  # plus ancien, plus clair
     lot.bloc("green_wool", [(5, bitume(5, c, 1.05)), (4, bitume(6, c, 1.05)), (2, bitume(7, c, 1.05, traits=2)), (1, bitume(8, c, 1.05, traits=2, herbe=26)), (1, bitume(10, c, colmate=1))],
              tours=True, cotes=[(2, "heralisz_utils:block/ville/black_wool_mur"), (1, "heralisz_utils:block/ville/black_wool_mur_2")], dessous="heralisz_utils:block/ville/black_wool_plafond")
 
@@ -135,7 +135,7 @@ def dalle(g, couleur, moities=False, coin=0, mousse=0.0):
     h = 11 * lisse(0, 15, d)
     pores = lisse(1.7, 2.3, champ(r, G, 3.0)) * lisse(8, 16, d)
     img = eclat(img, ombre(h, 0.62, 1.4) * (1 - 0.16 * pores) * creux(h, 8, 0.12))
-    img = melange(img, np.array([106, 99, 84.0]) * np.ones_like(img), lisse(2.0, -3.0, d) * 0.85)   # joint : sable et terre
+    img = melange(img, np.array([105, 99, 87.0]) * np.ones_like(img), lisse(2.0, -3.0, d) * 0.85)   # joint : sable et terre
     if coin:                                                             # éclat de pierre dans un angle, fissure qui en part
         y, x = np.mgrid[0:G, 0:G] + 0.5
         cx, cy = ((0, 0), (G, 0), (G, G), (0, G))[coin % 4]
@@ -160,9 +160,9 @@ def encadrement(g, couleur):
 
 
 def trottoirs(lot):
-    lot.bloc("smooth_stone", [(5, dalle(31, (166, 158, 140))), (4, dalle(32, (161, 154, 139))), (3, dalle(33, (170, 160, 139))), (1, dalle(34, (163, 155, 137), coin=2)),
-                              (2, dalle(35, (160, 155, 133), mousse=0.9))], cotes=[(3, encadrement(41, (173, 165, 147))), (2, encadrement(42, (169, 162, 145)))])
-    lot.image("minecraft/textures/block/smooth_stone_slab_side", dalle(36, (164, 156, 138), moities=True))
+    lot.bloc("smooth_stone", [(5, dalle(31, (163, 158, 146))), (4, dalle(32, (159, 154, 144))), (3, dalle(33, (167, 160, 146))), (1, dalle(34, (160, 155, 143), coin=2)),
+                              (2, dalle(35, (158, 155, 140), mousse=0.9))], cotes=[(3, encadrement(41, (171, 165, 153))), (2, encadrement(42, (167, 162, 151)))])
+    lot.image("minecraft/textures/block/smooth_stone_slab_side", dalle(36, (161, 156, 144), moities=True))
 
 
 # ------------------------------------------------------------------------------------------------ peinture routière

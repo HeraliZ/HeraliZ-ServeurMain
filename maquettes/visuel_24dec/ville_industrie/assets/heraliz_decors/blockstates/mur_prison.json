@@ -1,0 +1,20 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "heraliz_decors:block/mur_prison",
+    "weight": 5
+   },
+   {
+    "model": "heralisz_utils:block/ville/mur_prison_2",
+    "weight": 5
+   },
+   {
+    "model": "heralisz_utils:block/ville/mur_prison_3"
+   },
+   {
+    "model": "heralisz_utils:block/ville/mur_prison_4"
+   }
+  ]
+ }
+}

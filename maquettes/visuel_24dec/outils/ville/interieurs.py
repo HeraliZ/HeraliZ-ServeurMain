@@ -128,16 +128,16 @@ def planches(lot, nom, image, autres=()):
 
 
 def bois(lot):
-    miel = [(172, 128, 82), (160, 117, 74), (182, 138, 91), (166, 120, 80)]
+    miel = [(164, 126, 87), (153, 116, 80), (174, 136, 96), (158, 118, 84)]
     planches(lot, "oak", lames(611, miel, plan=1), ("stairs", "slab"))
     gris = [(136, 116, 88), (126, 108, 83), (146, 126, 97), (130, 113, 90)]
     planches(lot, "spruce", lames(612, gris, plan=2, photo=("Planks037A", 0.3)), ("stairs", "slab"))
-    noyer = [(122, 86, 60), (112, 79, 57), (132, 95, 67), (118, 80, 58)]
+    noyer = [(116, 86, 64), (107, 79, 60), (126, 95, 71), (112, 81, 62)]
     planches(lot, "dark_oak", lames(613, noyer, plan=3))
-    roux = [(146, 98, 64), (136, 90, 60), (156, 108, 72), (140, 90, 62)]
+    roux = [(138, 101, 72), (129, 93, 67), (148, 110, 80), (133, 94, 70)]
     planches(lot, "jungle", lames(614, roux, plan=4), ("stairs", "slab"))
     planches(lot, "birch", lames(615, [(150, 126, 96), (140, 118, 90), (160, 136, 105)], plan=5, photo=("Planks037A", 0.3)), ("stairs", "slab"))
-    lot.image("minecraft/textures/block/mangrove_planks", lames(616, [(134, 88, 58), (124, 80, 54), (144, 97, 65)], nb=4, sens="v", bouts=0, plan=6))
+    lot.image("minecraft/textures/block/mangrove_planks", lames(616, [(124, 88, 62), (115, 81, 58), (133, 97, 69)], nb=4, sens="v", bouts=0, plan=6))
 
 
 def sols(lot):
@@ -145,12 +145,37 @@ def sols(lot):
     lot.bloc("gold_ore", [(2, carreaux(631, 4, [(196, 172, 142), (188, 163, 132), (204, 181, 152), (180, 156, 128)], (150, 132, 110), sale=0.5)),
                           (2, carreaux(632, 4, [(196, 172, 142), (188, 163, 132), (204, 181, 152), (180, 156, 128)], (150, 132, 110), sale=0.5)),
                           (1, carreaux(633, 4, [(196, 172, 142), (188, 163, 132), (204, 181, 152), (180, 156, 128)], (150, 132, 110), sale=0.7, eclats=0.5))])
-    vert = [(158, 184, 174), (149, 176, 168), (168, 192, 181), (164, 182, 166)]
+    for f in ("quartz_block_top", "quartz_block_side", "quartz_block_bottom"):          # plafonds et tablettes : même dalle que la laine blanche
+        lot.image("minecraft/textures/block/" + f, carreaux(621, 2, [(196, 184, 160), (189, 177, 153), (203, 191, 168)], (150, 138, 116), sale=0.5))
+    vert = [(163, 180, 170), (155, 173, 164), (171, 187, 177), (167, 179, 164)]
     lot.bloc("emerald_ore", [(1, carreaux(641, 4, vert, (196, 194, 178), sale=0.6, brillant=0.16)), (1, carreaux(642, 4, vert, (196, 194, 178), sale=0.6, brillant=0.16))])
-    lot.image("minecraft/textures/block/light_gray_terracotta", carreaux(651, 2, [(170, 108, 80), (160, 100, 75), (180, 118, 88)], (142, 112, 92), taille=16, joint=5, couleurs=22))
+    lot.image("minecraft/textures/block/light_gray_terracotta", carreaux(651, 2, [(160, 110, 88), (156, 106, 85), (164, 114, 91)], (138, 112, 95), taille=16, joint=5, couleurs=22, ecart=0.004))
+
+
+def rondins(lot):
+    """Rondins écorcés des chalets (16 points, comme aujourd'hui) : fil du bois dans la longueur, arrondi ombré sur les bords, bouts à cernes."""
+    r = np.random.default_rng(661)
+    x = (np.mgrid[0:G, 0:G][1] + 0.5) / G
+    v = 0.9 * champ(r, G, 40, 5) + 0.5 * champ(r, G, 26, 2.2)
+    img = rampe(v, degrade((152, 118, 80), 0.055, 0.008))
+    img = eclat(img, 1.08 - 0.42 * np.abs(2 * x - 1) ** 3 - 0.06 * x)
+    for _ in range(2):
+        img = eclat(img, 1 - 0.30 * fissure(r, G, (r.uniform(0, 80), r.uniform(70, 190)), np.pi / 2 + r.uniform(-0.05, 0.05), 200, 3.4, 0.08, 0))
+    lot.image("minecraft/textures/block/stripped_spruce_log", tons(net(reduire(img, 16), 0.3), 22))
+    yy, xx = np.mgrid[0:G, 0:G] + 0.5
+    d = np.hypot(yy - G / 2 + 5, xx - G / 2 - 4) + 4 * champ(r, G, 26)
+    c = np.maximum(np.abs(yy - G / 2), np.abs(xx - G / 2))
+    im = rampe(0.95 * np.cos(d / 7.2) + 0.4 * champ(r, G, 5), degrade((172, 138, 96), 0.050, 0.008))
+    im = melange(im, rampe(champ(r, G, 6), degrade((126, 95, 64), 0.05)), lisse(G / 2 - 20, G / 2 - 10, c))
+    lot.image("minecraft/textures/block/stripped_spruce_log_top", tons(net(reduire(im, 16), 0.3), 22))
+    from facades import maconnerie
+    t = maconnerie(671, 4, 2, [(152, 118, 92), (143, 109, 85), (162, 128, 101), (134, 103, 82)], (128, 104, 84), poids=[4, 3, 2, 2], sobres=2, joint=13, arrondi=16, plan=7, haut=9, ondule=3.0,
+                   creuse=2.0, photo=("PavingStones153", 0.3))
+    lot.image("minecraft/textures/block/mud_bricks", reduire(t, 16))
 
 
 def dessiner(lot):
+    rondins(lot)
     murs(lot)
     bois(lot)
     sols(lot)

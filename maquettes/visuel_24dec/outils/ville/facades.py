@@ -7,7 +7,7 @@ briques et des lambeaux d'enduit sur les bords : le carré se lit comme un endui
 import numpy as np
 import scipy.ndimage as nd
 
-from atelier import (K, appareil, champ, coulures, creux, degrade, eclat, entaille, fenetre, grain, lin, lisse, melange, net, oklab, ombre, rampe, reduire,
+from atelier import (K, appareil, cellules, champ, coulures, creux, degrade, eclat, entaille, fenetre, grain, lin, lisse, melange, net, oklab, ombre, rampe, reduire,
                      regler, rvb, srgb, tons)
 
 N = 32
@@ -98,6 +98,30 @@ def maconnerie(g, rangs=8, par_rang=4, palette=(), mortier=(160, 146, 124), join
     return tons(net(reduire(img, N), nettete), nb)
 
 
+def moellons(g, nb, palette, mortier, poids=None, joint=5, arrondi=12, aplati=1.35, plan=0, photo=("Bricks102", 0.3), gr=0.014, ecart=0.016, haut=11, mousse=0.0, sobres=2, nb_tons=34,
+             n=N, ton_joint=1.0, creux_=0.13):
+    """Mur de pierres tout-venant, sans rangs, à joints beurrés."""
+    num, d, u, v, bord = cellules(G, nb, g, plan, aplati)
+    d = d - joint / 2 - 1.2 * champ(3200 + plan, G, 7)
+    r, c = np.random.default_rng(g), np.random.default_rng(3300 + plan)
+    k = int(num.max()) + 1
+    P = np.array([oklab(np.array(q, float)) for q in palette])
+    w = np.array(poids or [1] * len(P), float)
+    ic = c.choice(len(P), k, p=(w * (np.arange(len(P)) < sobres)) / (w * (np.arange(len(P)) < sobres)).sum())
+    ip = r.choice(len(P), k, p=w / w.sum())
+    q = P[np.where(bord, ic[num], ip[num])] + 0
+    q[..., 0] += ecart * np.where(bord, 0.5 * c.normal(0, 1, k)[num], np.clip(r.normal(0, 1, k), -1.7, 1.7)[num])
+    q[..., 0] += gr * (0.7 * grain(photo[0], G, photo[1], (r.random(), r.random()), rayon=10) + 0.6 * champ(r, G, 3.4)) - 0.016 * v
+    h = haut * lisse(0, arrondi, d) + 0.6 * champ(r, G, 4) + 1.0 * champ(r, G, 9)
+    img = eclat(rvb(q), ombre(h, 0.55, 1.3))
+    mor = rampe(0.8 * champ(r, G, 3) + ton_joint * champ(r, G, 9), degrade(mortier, 0.06, 0.006))
+    img = eclat(melange(img, mor, lisse(1.2, -1.2, d)), creux(h, 6, creux_))
+    if mousse:
+        z = lisse(0.1, 1.2, champ(r, G, 12) + 0.8 * lisse(4, -3, d)) * mousse
+        img = melange(img, rampe(champ(r, G, 3.5), MOUSSE), z)
+    return tons(net(reduire(img, n), 0.5), nb_tons)
+
+
 # ------------------------------------------------------------------------------------------------ enduits peints
 def enduit(g, couleur, ecart=0.040, stries=0.5, froid=0.008, delave=0.0, matiere=("PaintedPlaster012", 0.55), trou=None, couche=None, traits=0, coule=0.0,
            sale=(0.86, 0.80, 0.70), nb=22):
@@ -150,11 +174,11 @@ def briques_nues(g):
 
 # ------------------------------------------------------------------------------------------------ blocs de la carte
 # pierre taillée des soubassements, garages et murets : gris-beige, bords usés, joints creusés et irréguliers
-PIERRE = dict(palette=[(145, 138, 124), (140, 134, 122), (151, 143, 127), (136, 133, 126), (128, 129, 127)], poids=[5, 4, 3, 2, 1], sobres=1, mortier=(116, 109, 95), rangs=4, par_rang=2,
+PIERRE = dict(palette=[(160, 152, 136), (154, 147, 133), (166, 157, 139), (149, 145, 136), (142, 142, 138)], poids=[5, 4, 3, 2, 1], sobres=1, mortier=(126, 118, 102), rangs=4, par_rang=2,
               gigue=0.05, joint=6, arrondi=8, photo=("Concrete036", 0.5), gr=0.010, ecart=0.013, haut=9, ondule=1.9, creuse=1.3, bosses=0.45, ton_joint=1.2, creux_=0.13, nettete=0.5,
               plan=1)
 # vieux mur de pierre : gris-beige, quelques pierres plus froides ou plus chaudes
-VIEUX = dict(palette=[(139, 133, 120), (131, 127, 117), (147, 140, 124), (126, 127, 124), (118, 122, 123), (154, 142, 120)], poids=[5, 4, 3, 2, 1, 1], sobres=2, mortier=(112, 106, 93),
+VIEUX = dict(palette=[(152, 145, 130), (144, 139, 127), (160, 152, 134), (139, 139, 134), (131, 134, 134), (166, 153, 129)], poids=[5, 4, 3, 2, 1, 1], sobres=2, mortier=(120, 113, 98),
              rangs=3, par_rang=[2, 2, 2], decal=[0.0, 0.42, 0.74], gigue=0.12, hauteurs=[1.0, 1.12, 0.92], joint=7, arrondi=11, photo=("Bricks076A", 0.35), gr=0.013, ecart=0.018,
              haut=12, ondule=2.8, creuse=1.6, bosses=0.6, ton_joint=1.2, creux_=0.15, nettete=0.5, plan=3)
 
@@ -170,6 +194,15 @@ def pierres(lot):
     so = dict(palette=[(103, 101, 95), (111, 108, 100), (96, 95, 91), (119, 113, 101)], poids=[4, 3, 3, 1], sobres=1, mortier=(80, 77, 69), rangs=3, par_rang=[2, 2, 2],
               decal=[0.2, 0.6, 0.05], gigue=0.14, joint=6, arrondi=13, photo=("Bricks076A", 0.35), gr=0.013, ecart=0.016, haut=12, plan=5, ondule=2.8, creuse=1.6, bosses=0.6, creux_=0.15, nettete=0.5)
     lot.image("minecraft/textures/block/acacia_planks", maconnerie(141, **so))
+
+
+def tout_venant(lot):
+    """Pierre brute : murs d'église et de château (granit), murets et vieilles maisons (pierre taillée), parfois avec de la mousse."""
+    gr = dict(nb=26, palette=[(163, 148, 122), (154, 139, 115), (172, 158, 133), (146, 134, 114), (147, 139, 123), (178, 160, 128)], poids=[5, 4, 3, 3, 1, 1], mortier=(150, 137, 114), plan=1)
+    lot.bloc("granite", [(1, moellons(151, **gr)), (1, moellons(152, **gr)), (1, moellons(153, **gr))])
+    co = dict(nb=22, palette=[(138, 133, 122), (129, 125, 116), (147, 141, 128), (122, 121, 117), (152, 142, 122)], poids=[5, 4, 3, 2, 1], mortier=(104, 99, 88), plan=2, aplati=1.2)
+    lot.bloc("cobblestone", [(1, moellons(161, **co)), (1, moellons(162, **co)), (1, moellons(163, mousse=0.35, **co))])
+    lot.image("minecraft/textures/block/mossy_cobblestone", moellons(171, mousse=1.0, n=16, nb_tons=26, **{**co, "nb": 12, "plan": 3}))
 
 
 BLANC = [(221, 212, 192), (216, 206, 185), (226, 218, 200), (209, 200, 181)]
@@ -243,6 +276,7 @@ def enduits(lot):
 
 def dessiner(lot):
     pierres(lot)
+    tout_venant(lot)
     briques(lot)
     nus(lot)
     enduits(lot)

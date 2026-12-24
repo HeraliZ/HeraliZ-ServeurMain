@@ -1,0 +1,11 @@
+{
+ "_lisez_moi": "24/12 : les vues de ci_ville avec les textures et les modèles proposés au propriétaire (maquettes/visuel_24dec, maquettes/modeles_24dec), mis dans la copie d'essai.",
+ "options": {
+  "comme": "ci_ville.json",
+  "textures": [
+   "ville_rues",
+   "ville_facades"
+  ],
+  "modeles": "maquettes/modeles_24dec/assets"
+ }
+}

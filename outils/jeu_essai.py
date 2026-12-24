@@ -230,10 +230,11 @@ def dossier_de_jeu(jeu, script, serveur, vue=None):
     shutil.copytree(RACINE / "serveur" / "tacz", jeu / "tacz",
                     ignore=lambda d, noms: ["data"] if Path(d).parent == RACINE / "serveur" / "tacz" and "data" in noms else [])
     lots = script.get("options", {}).get("textures")
-    if lots:            # décor : lots de maquettes/visuel_23dec (étude b15)
-        base = RACINE / "maquettes" / "visuel_23dec" / "textures_proposees"
+    if lots:            # décor : lots de maquettes/visuel_24dec, sinon de l'étude du 23 (maquettes/visuel_23dec)
+        ou = [RACINE / "maquettes" / "visuel_24dec", RACINE / "maquettes" / "visuel_23dec" / "textures_proposees"]
         textures_dans_jar(mods, "resourcepacks/heraliz_terrain/pack.mcmeta", "resourcepacks/heraliz_terrain/assets/",
-                          [base / Path(lot).name / "assets" for lot in lots])
+                          [next((b / Path(lot).name / "assets" for b in ou if (b / Path(lot).name / "assets").is_dir()),
+                                ou[-1] / Path(lot).name / "assets") for lot in lots])
     bases = script.get("options", {}).get("textures_bases")
     if bases:           # pièces et objets de base : un dossier « assets » du dépôt
         textures_dans_jar(mods, "assets/crac/lang/fr_fr.json", "assets/", [RACINE / bases])

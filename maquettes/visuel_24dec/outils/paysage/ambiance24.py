@@ -22,7 +22,7 @@ LUM = np.array((0.2126, 0.7152, 0.0722))
 
 # =========================================================================================== RÉGLAGES : lus dans le code Java
 _AMB = "modules/monde/src/client/java/fr/heralisz/utils/ambiance"
-_ESSAI = Path(os.environ.get("HZ_ESSAI", "/tmp/claude-0/s/673933148454/scratchpad")) / "paysage/pt2/b" / _AMB       # correctif pas encore posé
+_ESSAI = Path(os.environ.get("HZ_ESSAI", "/tmp/claude-0/s/673933148454/scratchpad")) / "paysage/pt3/b" / _AMB       # correctif pas encore posé
 JAVA = Path(os.environ.get("HZ_JAVA") or next((d for d in (Path(__file__).resolve().parents[4] / _AMB, _ESSAI) if (d / "Lumiere.java").exists()), _ESSAI))
 
 
@@ -30,7 +30,7 @@ def reglages(fichier):
     """Constantes « static final » d'une classe Java (nombres et tableaux) : les images utilisent toujours les valeurs du jeu."""
     t = re.sub(r"/\*.*?\*/|//[^\n]*", "", (JAVA / fichier).read_text(encoding="utf8"), flags=re.S)
     out = {}
-    for m in re.finditer(r"static final (?:float|double|boolean)(?:\[\])* ([^;]+);", t):
+    for m in re.finditer(r"static final (?:float|double|boolean|int)(?:\[\])* ([^;]+);", t):
         for nom, v in re.findall(r"(\w+)\s*=\s*(\{.*?\}(?=\s*(?:,\s*[A-Z_]+\s*=|$))|[^,;{]+)", m.group(1), flags=re.S):
             v = re.sub(r"(?<=[0-9.])f\b", "", v).replace("{", "[").replace("}", "]").replace("true", "True").replace("false", "False").strip()
             try:
@@ -245,7 +245,10 @@ class Etat:
             t = (0.38, 0.48, 0.20) if z["gaz"] >= max(z["radiation"], z["froid"]) else (0.55, 0.56, 0.25) if z["radiation"] >= z["froid"] else (0.82, 0.88, 0.95)
             c = mix(c, np.array(t), min(0.85, local))
         if self.brume > 0.01 and not externe:
-            c = mix(c, np.array((0.92, 0.94, 0.97)) * mix(0.78, 0.16, self.nuit), self.brume * 0.75)
+            t = np.array((0.92, 0.94, 0.97)) * mix(0.78, 0.16, self.nuit)
+            if self.ciel_neuf and "MATIN_SOLEIL" in P:                   # dorée face au soleil levant
+                t = mix(self.bas_vers(P["MATIN_DOS"] / 255.0, P["MATIN_SOLEIL"] / 255.0, np.float64(regard[0]), np.float64(regard[2])), t, self.nuit)
+            c = mix(c, t, self.brume * 0.75)
         return c, float(np.clip((np.abs(c - voulu).max() - 0.06) / 0.20, 0, 1)) * (1 - self.brume)
 
     def brume_distances(self, vue):

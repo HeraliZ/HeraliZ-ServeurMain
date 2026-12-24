@@ -37,6 +37,11 @@ VUES = {
     "valmont3": (-1000.5, 69, 770.5, 90, -4, "Valmont, rue du village"),
     "gaz": (565.5, 65, 1546.5, 90, 1, "Village du Gaz"),
     "gaz2": (358.5, 65, 1409.5, 6, 1, "Usine du Gaz"),
+    "toit": (-415.5, 87, 1755.5, 177, 3, "Tcherno, sur un toit"),
+    "cuisine": (-191.5, 86, 1550.5, 38, -2, "Un appartement de Tcherno"),
+    "salle": (-304.5, 96, 1544.5, 54, -3, "Une salle d'eau"),
+    "bureau": (-421.5, 86, 1745.5, 223, -1, "Un étage abandonné"),
+    "refectoire": (-452.5, 81, 1770.5, 309, 6, "Un réfectoire"),
     "radio": (1305.5, 68, 1488.5, 317, 4, "Base Radio"),
     "radio2": (1496.5, 68, 1411.5, 46, 1, "Base Radio, bâtiments"),
 }
