@@ -21,13 +21,15 @@ final class PaletteCiel {
     static final float[][] C_NUAGE_OMBRE = {{70, 62, 98}, {136, 110, 142}, {168, 150, 176}, {178, 186, 208}, {184, 200, 222}, {188, 204, 226}};
     /** Lueur autour du soleil et couleur du disque, selon sa hauteur. */
     static final float[] HALO_HEURES = {0.00f, 0.20f, 0.50f, 1.00f};
-    static final float[][] C_HALO = {{255, 153, 71}, {255, 194, 117}, {255, 235, 194}, {255, 247, 230}};
+    static final float[][] C_HALO = {{255, 138, 84}, {255, 176, 124}, {255, 230, 196}, {255, 247, 230}};
     static final float[][] C_DISQUE = {{255, 40, 90}, {255, 190, 140}, {255, 245, 219}, {255, 255, 255}};
     /** Ciel couvert (haut, bas), nuages gris (clair, ombre). */
     static final float[] GRIS_HAUT = {104, 130, 168}, GRIS_BAS = {190, 202, 210}, GRIS_CLAIR = {214, 220, 226}, GRIS_OMBRE = {156, 169, 188};
     /** Sous la pluie, tout le ciel est multiplié par cette couleur ; un orage l'assombrit encore un peu. */
     static final float[] PLUIE_FORCE = {0.70f, 0.735f, 0.775f};
     static final float ORAGE_FORCE = 0.80f;
+    /** Matin et soir dans la neige : part de rose et d'or dans la brume blanche (0 : aucune). */
+    static final float FROID_DORE = 0.45f;
     /** Brume du matin : du côté du soleil (dorée), dos au soleil (blanc cassé). */
     static final float[] MATIN_SOLEIL = {252, 226, 184}, MATIN_DOS = {222, 218, 212};
     /** Épaisseur de la brume claire au-dessus de l'horizon (plus grand : monte plus haut) et sa forme. */

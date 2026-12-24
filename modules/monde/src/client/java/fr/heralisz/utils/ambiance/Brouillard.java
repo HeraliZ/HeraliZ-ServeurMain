@@ -124,7 +124,17 @@ public final class Brouillard {
     private static void mesurerEcart(ViewportEvent.ComputeFogColor e) {
         if (!voulueOk) return;
         float d = Math.max(Math.abs(e.getRed() - VOULUE[0]), Math.max(Math.abs(e.getGreen() - VOULUE[1]), Math.abs(e.getBlue() - VOULUE[2])));
-        ecart = Mth.clamp((d - 0.06f) / 0.20f, 0f, 1f) * (1f - Ambiance.brume);
+        ecart = Mth.clamp((d - 0.06f) / 0.20f, 0f, 1f) * (1f - Ambiance.brume) * (1f - 0.75f * Ambiance.froid);
+    }
+
+    /** Pays froids, soleil bas : la brume blanche prend un peu du rose et de l'or du ciel dans la direction regardée. */
+    private static void dorerFroid(ViewportEvent.ComputeFogColor e) {
+        if (!voulueOk || Ambiance.froid < 0.01f) return;
+        float k = PaletteCiel.FROID_DORE * Ambiance.froid * (1f - Lumiere.lisse(0.20f, 0.55f, Math.max(0f, Ambiance.soleil)))
+                * (1f - Ambiance.nuit) * (1f - Ambiance.nuages);
+        e.setRed(Mth.lerp(k, e.getRed(), VOULUE[0]));
+        e.setGreen(Mth.lerp(k, e.getGreen(), VOULUE[1]));
+        e.setBlue(Mth.lerp(k, e.getBlue(), VOULUE[2]));
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
@@ -134,6 +144,7 @@ public final class Brouillard {
             return;
         }
         if (externe || !Ambiance.actif || !libre(e.getCamera(), e.getCamera().getFluidInCamera())) {
+            dorerFroid(e);
             mesurerEcart(e);
             return;
         }
