@@ -241,14 +241,14 @@ class Pont:
         for c in(1,-1):
             w=s.cote(ext,c)
             for u in range(u0,u0+lg): s.pose(u,H-1,w,D_+'tole_larmee')
-            for k in range(1,n): x,z=s.P(nu(k),w); DI.poutre(s.t,x,H,z,s.up,'droite',4,mat,(False,False))
+            for k in range(1,n): x,z=s.P(nu(k),w); DI.poutre(s.t,x,H,z,s.up,'droite',4,mat,(False,True))
             for k in range(1,n-1): x,z=s.P(nu(k)+1,w); DI.croix(s.t,x,H,z,s.up,4,mat)
             for f,(k,face) in enumerate(((0,s.up),(n,s.um))): x,z=s.P(nu(k)+(1 if f==0 else -1),w); DI.poutre(s.t,x,H,z,face,'1x1',4,mat)
             x,z=s.P(nu(1),w); DI.poutre(s.t,x,H+4,z,s.up,'plate',5*(n-2)+1,mat)
             for u in range(s.a,s.b):
                 if not nu(1)<=u<=nu(n-1) and s.V.lire(*(lambda x,z:(x,H,z))(*s.P(u,w))) in(None,0,1): s.garde(u,H,w)
         for k in {1,n-1}|({n//2} if n>=5 and n%2==0 else set()):
-            w0=s.cote(s.W-.5,-1); x,z=s.P(nu(k),w0); DI.poutre(s.t,x,H+4,z,s.wp,'plate',len(s.larg(s.W)),mat,(False,False))
+            w0=s.cote(s.W-.5,-1); x,z=s.P(nu(k),w0); DI.poutre(s.t,x,H+4,z,s.wp,'plate',len(s.larg(s.W)),mat)
         s.culee(BETON,2,'fer')
     # ---------------------------------------------------------------- neige, épaves, barrages
     def congeres(s,u0,u1,dose=1.):
@@ -256,14 +256,22 @@ class Pont:
         for u in range(u0,u1):
             for w,d in s.larg(s.W+.01):
                 c=1 if w>=0 else -1; n=.5+.5*math.sin(u*.21*c+s.g)+.35*math.sin(u*.53+2*c); h=(d-(s.W-1.4-1.5*n*dose))*2.9*dose
+                if w>=0: h=min(h,1. if d<s.W-1 else 2.)                    # la file libre ne garde qu'un voile de neige
                 if h>.6 and s.V.lire(*(lambda x,z:(x,s.H,z))(*s.P(u,w))) in(None,0,1): s.pose(u,s.H,w,NEIGE%max(1,min(7,int(round(h)))))
+    def garer(s,u,nom,face):
+        """Véhicule laissé contre le bord condamné : il n'empiète jamais sur la file libre."""
+        import mobilier as MO
+        c=MO.CONT.get(nom)
+        if c is None: return
+        k=2 if s.axe=='x' else 0; l=[MO.cellule(q,face)[k] for q in c['cellules']]; w=-1-max(l)
+        if w+min(l)>=min(q for q,d in s.larg(s.W)): s.prop(u,s.H,w,nom,face)
     def chicane(s,u,sens,fort=True):
-        """Barrage abandonné en quinconce : on passe toujours, en zigzag."""
-        H=s.H; k=int(s.ch); W=[w for w,d in s.larg(s.ch)]; g,d_=W[:len(W)//2+1],W[len(W)//2:]; f=s.um if sens>0 else s.up
-        for w in g[:-1]: s.pose(u,H,w,D_+'sacs_sable[facing=%s]'%f)
-        for w in d_[1:]: s.pose(u+5*sens,H,w,D_+'sacs_sable[facing=%s]'%f)
-        s.pose(u-3*sens,H,W[-2],U_+'herisson'); s.pose(u-3*sens,H,W[-1]-3 if len(W)>5 else W[-1],U_+'herisson'); s.pose(u+9*sens,H,W[1],U_+'herisson')
-        if fort: s.objet(u+sens,H,g[0],D_+'projecteur',s.um if sens>0 else s.up); s.objet(u+6*sens,H,d_[-1],L_+'t3_caisse_police',f)
+        """Barrage abandonné : il ne ferme que la moitié gauche du pont. L'autre moitié (cases 0 et plus) reste libre et en ligne droite d'un bout à l'autre du pont : une voiture passe toujours."""
+        H=s.H; G=[w for w,d in s.larg(s.W) if w<0]; f,g=(s.um,s.up) if sens>0 else (s.up,s.um)
+        for w in G: s.pose(u,H,w,D_+'sacs_sable[facing=%s]'%f)
+        for k in(1,2): s.pose(u+k*sens,H,-1,D_+'sacs_sable[facing=%s]'%s.wp)
+        s.pose(u-3*sens,H,G[0],U_+'herisson'); s.pose(u-4*sens,H,G[min(2,len(G)-1)],U_+'herisson')
+        if fort: s.objet(u+sens,H,G[0],D_+'projecteur',f); s.objet(u+2*sens,H,G[0],L_+'t3_caisse_police',g)
     # ---------------------------------------------------------------- grand pont de l'Arctique
     def pile(s,u0,e,D,haut,S=BETON,glace=False):
         """Pile large en béton, d'un seul bloc, avec sa semelle au ras de l'eau et son chevêtre."""
@@ -303,7 +311,7 @@ class Pont:
                 s.garde(u,H,s.cote(ext,c),(u==s.a,u==s.b-1))
                 if m1<=u<m1+36 and (u-m1)%4==2: s.pose(u,H-2,w,FER)
         for k in(9,18,27):                                                  # entretoises au-dessus de la route, bien droites
-            u=m1+k-(1 if k>18 else 0); w0=s.cote(ext,-1); x,z=s.P(u,w0); DI.poutre(s.t,x,ys[u],z,s.wp,'plate',len(s.larg(ext+.6)),'acier',(False,False))
+            u=m1+k-(1 if k>18 else 0); w0=s.cote(ext,-1); x,z=s.P(u,w0); DI.poutre(s.t,x,ys[u],z,s.wp,'plate',len(s.larg(ext+.6)),'acier')
         # travée tordue, côté départ : la moitié du tablier a cédé, on passe de l'autre côté
         c=-1; t0=s.a+6
         for u in range(t0,t0+8):
@@ -314,7 +322,7 @@ class Pont:
         for k,w in enumerate([w for w,d in s.larg(ext+.6) if (w>=0)==(c>0)]):
             if k%2==0: x,z=s.P(t0+7,w); DI.poutre(s.t,*(s.P(t0+7-4+(k//2)%2,w)[0],H-6+(k//2)%2,s.P(t0+7-4+(k//2)%2,w)[1]),s.up,'1x1',4-(k//2)%2,'acier')
         s.congeres(s.a-3,s.b+3,1.); s.culee(BETON,2,'fer'); s.chicane(s.a+1,1,False); s.chicane(s.b-2,-1); s.barge(q2+14,1)
-        s.prop(m1+13,H,s.cote(1.5,1),'vehicules_pick_up',s.up); s.prop(s.b-14,H,s.cote(1.5,-1),'vehicules_camionnette_verte',s.um)
+        s.garer(m1+13,'vehicules_pick_up',s.up); s.garer(s.b-15,'vehicules_pick_up',s.um)
     def barge(s,u0,c):
         """Barge à fond plat prise dans la glace, bien droite, à une trentaine de mètres du pont ; cabine à l'arrière, cale ouverte."""
         x=s.eau; w0=9; L,l=30,4; R=D_+'conteneur_paroi_rouge' if D_+'conteneur_paroi_rouge' in B.DEFS else FER; W=lambda k: s.cote(s.W+.5+w0+k,c)
@@ -389,11 +397,11 @@ class Pont:
         for w in cotes:
             if abs(w)<2: continue
             n=9-(1 if haz(w,4)<.5 else 0); x,z=s.P(t1-1-n+1,w); DI.poutre(s.t,x,H-1-n,z,s.up,'1x1',n,'beton',(True,False),True)      # la dalle pend dans la mer
-        for i,u in enumerate(range(t0+1,t1-1,3)): s.pose(u,H,1 if s.imp else s.cote(.5,-c),D_+'barriere_file_attente[%s=true,%s=true]'%((s.um,s.up)) if i%2==0 else 'air')
+        for u in(t0-2,t1+1): [s.pose(u,H,w,D_+'barriere_file_attente[%s=%s,%s=%s]'%(s.wm,'true' if w>-int(s.W) else 'false',s.wp,'true' if w<-1 else 'false')) for w in range(-int(s.W),0)]      # le trou est signalé avant et après
         # barrages, épaves, lampadaires
         k1=s.a+4 if sens>0 else s.b-5; s.chicane(k1,sens); m=p1+2+por//2; s.chicane(m-4*sens,sens)
-        s.objet(m+3*sens,H,s.cote(s.W-.5,1),L_+'t4_caisses_munitions',s.wm); s.objet(m+4*sens,H,s.cote(s.W-.5,1),L_+'t4_cantine',s.wm); s.objet(k1+4*sens,H,s.cote(s.W-.5,-1),L_+'t3_caisse_preuves',s.wp)
-        for u,w,nom,f in ((p1+16,s.cote(2,1),'vehicules_voiture_de_police',s.up),(p1+34,s.cote(2,-1),'vehicules_bus_vert',s.um),(m+15,s.cote(2,1),'vehicules_voiture_civile_5_bleue',s.up),(p2-9,s.cote(1,-1),'vehicules_camionnette_verte',s.um),(s.a+18,s.cote(2,-1),'vehicules_voiture_civile_1_rouge',s.um)): s.prop(u,H,w,nom,f)
+        s.objet(m,H,s.cote(s.W-.5,-1),L_+'t4_caisses_munitions',s.wp); s.objet(m+sens,H,s.cote(s.W-.5,-1),L_+'t4_cantine',s.wp); s.objet(k1+4*sens,H,s.cote(s.W-.5,-1),L_+'t3_caisse_preuves',s.wp)
+        for u,nom,f in ((p1+16,'vehicules_voiture_de_police',s.up),(p1+34,'vehicules_bus_vert',s.um),(m+15,'vehicules_voiture_civile_5_bleue',s.up),(p2-9,'vehicules_camionnette_verte',s.um),(s.a+18,'vehicules_voiture_civile_1_rouge',s.um)): s.garer(u,nom,f)
         for i,u in enumerate(range(s.a+8,s.b-6,16)):
             c=1 if i%2 else -1
             if abs(u-p1)<4 or abs(u-p2)<4 or t0-1<=u<=t1 and c<0: continue

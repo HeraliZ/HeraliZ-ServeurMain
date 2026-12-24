@@ -449,6 +449,13 @@ class Blocs:
             self.vus[c] = (A, self.dur[A])
         return self.vus[c]
 
+    def vide(self, x, y, z):
+        """La case est-elle vraiment vide (air, ou une herbe qui s'efface) ? Une touffe dans sa couche ne se remplace pas (drapeau de Vertigny refusé le 24/12)."""
+        if self.a is None:
+            return True
+        i = int(self.carre(x, z, 3)[0][y + 64, 3, 3])
+        return i == 1 or self.b.NOMS[i].split(":")[1].split("[")[0] in ("grass", "fern", "dead_bush")
+
     def degage(self, x, z, r, ecart=1.3, haut=40, part_ciel=0.94):
         """Un cercle dégagé autour de (x, z) : sol presque plat, sec, rien de solide au-dessus. Renvoie "" ou ce qui gêne."""
         if self.a is None:
@@ -507,14 +514,15 @@ def place_du_drapeau(I, B, q):
     bati = nd.binary_dilation(np.isin(occ, (9,)), iterations=3)
     route = nd.binary_dilation(np.isin(occ, (1, 4, 5)), iterations=2)
     ok = (d <= R) & ~I.eau[a, b] & ~bati & ~route & (plat <= 0.5)
-    note = d + 10 * plat + 6 * (I.T["n"][a, b] > 0)
+    n = I.T["n"][a, b]
+    note = d + 10 * plat + 40 * ((n > 0) & (n < 7))                 # sur une couche fine, le mât flotterait un peu : seulement s'il n'y a rien d'autre
     for k in np.argsort(np.where(ok, note, 1e9), axis=None)[:4000:7]:
         i, j = divmod(int(k), 2 * R + 1)
         if not ok[i, j]:
             break
         x, z = q["x"] + int(xx[i, j]), q["z"] + int(zz[i, j])
-        if not B.degage(x, z, 2, 0.6, 14, 0.99):
-            y = int(math.floor(I.s[I.i(x, z)] + 0.999))
+        y = int(math.floor(I.s[I.i(x, z)] + 0.999))
+        if not B.degage(x, z, 2, 0.6, 14, 0.99) and B.vide(x, y, z):
             c = ("est" if x < q["x"] else "ouest") if abs(x - q["x"]) > abs(z - q["z"]) else ("sud" if z < q["z"] else "nord")
             return x, y, z, c
     avis("drapeau %s : aucun endroit dégagé près du centre, posé au centre" % q["id"])

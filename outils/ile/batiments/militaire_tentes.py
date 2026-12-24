@@ -22,8 +22,11 @@ def militaire_tente_carree(v, alea, o):
 
 @batiment("militaire_helicoptere", "militaire", (21, 10, 27), niveau=5, zones=("base_sentinelle", "aerodrome"), cave=0, unique=False, variantes=2, note="hélicoptère de transport posé, portes ouvertes, soute à fouiller")
 def militaire_helicoptere(v, alea, o):
+    # ravitaillement interrompu : fûts et pompe à l'arrière, blessé et matériel devant les portes ouvertes
     poser_grand(v, 7, 1, 8, "helicoptere_pose", "south")
-    for x, z, n, f in ((5, 14, "t4_caisses_munitions", "west"), (6, 17, "t4_sac_infirmier", "south"), (13, 16, "t5_caisse_optiques", "east"), (14, 12, "t4_jerricans", "south")):
+    for x, z, n, f in ((5, 14, "t4_caisses_munitions", "west"), (6, 17, "t4_sac_infirmier", "south"), (13, 16, "t5_caisse_optiques", "east"), (14, 12, "t4_jerricans", "south"),
+                       (4, 7, "t4_futs", "east"), (6, 6, "pompe_industrielle", "south"), (6, 10, "cables_au_sol", "south"), (4, 19, "brancard_renverse", "south"), (15, 18, "t5_sac_parachute", "south"),
+                       (17, 21, "t5_projecteur_campagne", "north"), (12, 21, "papiers_au_sol", "south"), (16, 8, "t3_extincteur_chariot", "west")):
         coin(v, x, 1, z, n, f)
     v.entree(4, 16, "west")
     v.entree(16, 15, "east", principale=False)
