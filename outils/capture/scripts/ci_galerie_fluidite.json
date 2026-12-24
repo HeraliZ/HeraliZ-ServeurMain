@@ -1,0 +1,219 @@
+{
+ "_lisez_moi": [
+  "Durée des images dans la même salle fermée : vide, avec 39 objets neufs (étagères surtout), avec 39 conteneurs d'avant ; trois tours dans la même partie (24/12).",
+  "Monde d'essai : outils/capture/parcelles/galerie.zip."
+ ],
+ "options": {
+  "monde": "plat",
+  "carte_locale": "outils/capture/parcelles/galerie.zip",
+  "vue": 7,
+  "largeur": 1600
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 74.20 -59.22 421.70 38 10"
+  },
+  {
+   "attendre": 300
+  },
+  {
+   "regard": [
+    38,
+    10
+   ]
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "vide_1",
+   "secondes": 8
+  },
+  {
+   "capture": "m_vide"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 174.20 -59.22 421.70 38 10"
+  },
+  {
+   "attendre": 300
+  },
+  {
+   "regard": [
+    38,
+    10
+   ]
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "neufs_1",
+   "secondes": 8
+  },
+  {
+   "capture": "m_neufs"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 274.20 -59.22 421.70 38 10"
+  },
+  {
+   "attendre": 300
+  },
+  {
+   "regard": [
+    38,
+    10
+   ]
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "anciens_1",
+   "secondes": 8
+  },
+  {
+   "capture": "m_anciens"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 74.20 -59.22 421.70 38 10"
+  },
+  {
+   "attendre": 160
+  },
+  {
+   "regard": [
+    38,
+    10
+   ]
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "vide_2",
+   "secondes": 8
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 174.20 -59.22 421.70 38 10"
+  },
+  {
+   "attendre": 160
+  },
+  {
+   "regard": [
+    38,
+    10
+   ]
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "neufs_2",
+   "secondes": 8
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 274.20 -59.22 421.70 38 10"
+  },
+  {
+   "attendre": 160
+  },
+  {
+   "regard": [
+    38,
+    10
+   ]
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "anciens_2",
+   "secondes": 8
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 74.20 -59.22 421.70 38 10"
+  },
+  {
+   "attendre": 160
+  },
+  {
+   "regard": [
+    38,
+    10
+   ]
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "vide_3",
+   "secondes": 8
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 174.20 -59.22 421.70 38 10"
+  },
+  {
+   "attendre": 160
+  },
+  {
+   "regard": [
+    38,
+    10
+   ]
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "neufs_3",
+   "secondes": 8
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 274.20 -59.22 421.70 38 10"
+  },
+  {
+   "attendre": 160
+  },
+  {
+   "regard": [
+    38,
+    10
+   ]
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "anciens_3",
+   "secondes": 8
+  }
+ ]
+}
