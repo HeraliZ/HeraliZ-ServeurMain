@@ -1,7 +1,9 @@
-"""Le joueur du jeu : cubes de Minecraft, tête en 8 points par unité (atlas de détail), corps en 4 (peau)."""
+"""Le joueur du jeu (peaux/ : dessinées par le créateur de personnages lui-même) : cubes de Minecraft, tête en 8 points par unité (atlas de détail), corps en 4 (peau)."""
+from pathlib import Path
+
 import numpy as np
 from PIL import Image
-T = "TRAVAIL/"
+ICI = Path(__file__).resolve().parent
 
 
 def cube(a, b, u, v, W, H):
@@ -21,12 +23,12 @@ def cube(a, b, u, v, W, H):
 
 
 def tete(i=0):
-    im = Image.open(T + f"peau/detail{i}.png").convert("RGBA").crop((0, 0, 256, 128))
+    im = Image.open(ICI / f"peaux/detail{i}.png").convert("RGBA").crop((0, 0, 256, 128))
     return cube((-4, 24, -4), (4, 32, 4), 0, 0, 32, 16), im
 
 
 def corps(i=0):
-    im = Image.open(T + f"peau/peau{i}.png").convert("RGBA")
+    im = Image.open(ICI / f"peaux/peau{i}.png").convert("RGBA")
     Q = cube((-4, 12, -2), (4, 24, 2), 16, 16, 64, 64) + cube((4, 12, -2), (8, 24, 2), 40, 16, 64, 64) + cube((-8, 12, -2), (-4, 24, 2), 32, 48, 64, 64)
     Q += cube((-0.1, 0, -2), (3.9, 12, 2), 0, 16, 64, 64) + cube((-3.9, 0, -2), (0.1, 12, 2), 16, 48, 64, 64)
     return Q, im

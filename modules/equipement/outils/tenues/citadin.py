@@ -110,7 +110,7 @@ def blouson(o):
         met(t, m, BRUN, 2)
         met(t, m & (c == 0), BRUN, 1)
         met(t, ligne_y(t, 11.75), BRUN, 4)
-    o.tube([octo(-4.55, 4.55, -2.62, 2.62, y, (0.7,) * 4) for y in (10.75, 24.05)], torse, "body", haut=lambda t: fond(t, BRUN), bas=lambda t: t.aplat(BRUN, i=-2))
+    o.tube([octo(-4.55, 4.55, -2.62, 2.62, y, (0.7,) * 4) for y in (10.7, 24.05)], torse, "body", haut=lambda t: fond(t, BRUN), bas=lambda t: t.aplat(BRUN, i=-2))
 
     def capuche(t, i, k):                                                             # capuche rabattue dans la nuque
         fond(t, GRIS, 0)
@@ -225,7 +225,7 @@ def jean(o):
             q = np.abs(t.x) < 0.70
             met(t, q, FER, 3)
             met(t, (np.abs(t.x) < 0.42) & (t.v > 0) & (t.v < t.h - 1), MIEL, 0)
-    o.tube([octo(-4.66, 4.66, -2.74, 2.74, y, (0.75,) * 4) for y in (10.9, 11.8)], ceinture, "body", bas=lambda t: t.aplat(JEAN, i=-2))
+    o.tube([octo(-4.66, 4.66, -2.74, 2.74, y, (0.75,) * 4) for y in (10.95, 11.85)], ceinture, "body", bas=lambda t: t.aplat(JEAN, i=-2))
     J = [octo(-0.13, 4.22, -2.26, 2.26, 4.4, (0, 0.5, 0.5, 0)), octo(-0.13, 4.36, -2.40, 2.40, 7.4, (0, 0.6, 0.6, 0)), octo(-0.13, 4.38, -2.42, 2.42, 12.2, (0, 0.6, 0.6, 0))]
 
     def jambe(gauche):
@@ -294,8 +294,8 @@ def chaussures(o):
         met(t, (t.v >= t.h - 2), NOIR, 2)
         met(t, (t.v >= t.h - 2) & ((t.u // 2) % 2 == 0), NOIR, 1)
         ecart(t, i, BRUN)
-    o.tube([octo(-0.13, 4.40, -3.40, 2.58, y, c(0.7)) for y in (-0.02, 0.75)], semelle, "right_leg", bas=lambda t: t.aplat(NOIR, i=0), haut=lambda t: t.aplat(CREME, i=0), sans=(5, 7))
-    B = [octo(-0.13, 4.28, -3.22, 2.46, 0.75, c(0.7)), octo(-0.13, 4.26, -3.02, 2.44, 1.75, c(0.75)), octo(-0.13, 4.22, -2.42, 2.40, 2.7, c(0.6)), octo(-0.13, 4.26, -2.42, 2.42, 4.3, c(0.6))]
+    o.tube([octo(-0.165, 4.40, -3.40, 2.58, y, c(0.7)) for y in (-0.02, 0.75)], semelle, "right_leg", bas=lambda t: t.aplat(NOIR, i=0), haut=lambda t: t.aplat(CREME, i=0), sans=(5, 7))
+    B = [octo(-0.19, 4.28, -3.22, 2.46, 0.75, c(0.7)), octo(-0.19, 4.26, -3.02, 2.44, 1.75, c(0.75)), octo(-0.19, 4.22, -2.42, 2.40, 2.7, c(0.6)), octo(-0.19, 4.26, -2.42, 2.42, 4.3, c(0.6))]
 
     def cuir(t, i, k):
         t.aplat(MIEL)

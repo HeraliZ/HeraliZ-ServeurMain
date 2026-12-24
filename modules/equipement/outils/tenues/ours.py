@@ -36,7 +36,7 @@ def cagoule(o):
 def veste(o):
     o.pour("chest")
     px = 1.0 / o.D
-    R = [octo(-4.55, 4.55, -2.62, 2.62, y, (0.7,) * 4) for y in (10.9, 24.05)]
+    R = [octo(-4.55, 4.55, -2.62, 2.62, y, (0.7,) * 4) for y in (10.7, 24.05)]
 
     def torse(t, i, k):
         fond(t, BRUN)
@@ -48,7 +48,7 @@ def veste(o):
             for y in (13.2, 15.8, 18.4, 21.0):
                 met(t, (np.abs(t.x) < px) & (np.abs(t.y - y) < px), FAUVE, 3)
                 met(t, (np.abs(t.x) < px) & (t.y < y - px) & (t.y > y - 2 * px), BRUN, 1)
-        bande(t, 10.9, 11.7, BRUN, -1)
+        bande(t, 10.7, 11.7, BRUN, -1)
         tirets(t, ligne_y(t, 11.85), BRUN, 4)
     o.tube(R, torse, "body", haut=lambda t: fond(t, BRUN), bas=lambda t: t.aplat(BRUN, i=-2))
     # col de fourrure
@@ -353,7 +353,7 @@ def pantalon(o):
             met(t, q & (t.v < 1), FER, 4)
             met(t, (np.abs(t.x) < 0.45) & (t.v > 1) & (t.v < t.h - 2), FAUVE, 0)
             met(t, (np.abs(t.x) < px) & (t.v > 1) & (t.v < t.h - 2), FER, 3)
-    o.tube([octo(-4.68, 4.68, -2.76, 2.76, y, (0.75,) * 4) for y in (11.0, 12.05)], ceinture, "body", bas=lambda t: t.aplat(KAKI, i=-2))
+    o.tube([octo(-4.68, 4.68, -2.76, 2.76, y, (0.75,) * 4) for y in (10.95, 12.05)], ceinture, "body", bas=lambda t: t.aplat(KAKI, i=-2))
     a = len(o.f)
     J = [octo(-0.13, 4.18, -2.22, 2.22, 4.6, (0, 0.5, 0.5, 0)), octo(-0.13, 4.36, -2.40, 2.40, 7.4, (0, 0.6, 0.6, 0)), octo(-0.13, 4.40, -2.42, 2.42, 12.2, (0, 0.6, 0.6, 0))]
 
@@ -412,8 +412,8 @@ def bottes(o):
         met(t, t.v < 1, NOIR, 2)
         met(t, (t.v >= t.h - 2) & ((t.u // 2) % 2 == 0), NOIR, 0)
         ecart(t, i, BRUN)
-    o.tube([octo(-0.13, 4.42, -3.45, 2.62, -0.02, c(0.7)), octo(-0.13, 4.42, -3.45, 2.62, 0.72, c(0.7))], semelle, "right_leg", bas=lambda t: t.aplat(NOIR, i=-1), haut=lambda t: t.aplat(NOIR, i=1), sans=(7, 5))
-    B = [octo(-0.13, 4.28, -3.25, 2.48, 0.72, c(0.7)), octo(-0.13, 4.26, -3.05, 2.46, 1.75, c(0.75)), octo(-0.13, 4.22, -2.42, 2.42, 2.75, c(0.6)), octo(-0.13, 4.24, -2.40, 2.42, 5.0, c(0.6))]
+    o.tube([octo(-0.165, 4.42, -3.45, 2.62, -0.02, c(0.7)), octo(-0.165, 4.42, -3.45, 2.62, 0.72, c(0.7))], semelle, "right_leg", bas=lambda t: t.aplat(NOIR, i=-1), haut=lambda t: t.aplat(NOIR, i=1), sans=(7, 5))
+    B = [octo(-0.19, 4.28, -3.25, 2.48, 0.72, c(0.7)), octo(-0.19, 4.26, -3.05, 2.46, 1.75, c(0.75)), octo(-0.19, 4.24, -2.46, 2.46, 2.75, c(0.6)), octo(-0.19, 4.26, -2.46, 2.46, 5.0, c(0.6))]
 
     def cuir(t, i, k):
         t.aplat(BOTTE, i=0)
@@ -433,7 +433,7 @@ def bottes(o):
             tirets(t, ligne_y(t, 2.95) & (np.abs(t.x - 2.05) > 1.1), BOTTE, 4)
         ecart(t, i, BRUN)
     o.tube(B, cuir, "right_leg", sans=(7, 5))
-    o.tube([octo(-0.13, 4.42, -2.58, 2.58, 4.75, c(0.6)), octo(-0.13, 4.40, -2.56, 2.56, 5.6, c(0.6))], lambda t, i, k: (fourrure(t), ecart(t, i, BRUN)), "right_leg", haut=lambda t: fourrure(t), sans=(7, 5), doux=True)
+    o.tube([octo(-0.225, 4.42, -2.58, 2.58, 4.75, c(0.6)), octo(-0.225, 4.40, -2.56, 2.56, 5.6, c(0.6))], lambda t, i, k: (fourrure(t), ecart(t, i, BRUN)), "right_leg", haut=lambda t: fourrure(t), sans=(7, 5), doux=True)
     o.double(a)
 
 

@@ -3,13 +3,9 @@ import math, os, sys
 os.environ.setdefault("LP_NUM_THREADS", "2")
 import moderngl
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
-sys.path.append("TRAVAIL/atelier")
-import jeu
-JEU_EQ = jeu.EQ
-T = "TRAVAIL/"
-W_ = "DEPOT/"
-POLICE = W_ + "modules/noyau/src/client/resources/assets/heraliz_noyau/font/dmsans_bold.ttf"
+from PIL import Image, ImageFont
+import lire
+POLICE = str(lire.EQ.parents[6] / "noyau/src/client/resources/assets/heraliz_noyau/font/dmsans_bold.ttf")
 pol = lambda t: ImageFont.truetype(POLICE, t)
 VS = """#version 330
 uniform mat4 uM; in vec3 aPos; in vec3 aNrm; in vec2 aUv; out vec2 vUv; out float vL;
@@ -36,11 +32,11 @@ def tourner(Q, yaw):
     return [(np.asarray(q[0]) @ R.T, np.asarray(q[1]) @ R.T, q[2]) for q in Q]
 
 
-def image(couches, l, h, centre, haut, yaw=0, pitch=8, fov=30, ss=3, fond=(143, 164, 190)):
+def image(couches, l, h, centre, haut, yaw=0, pitch=8, fov=30, ss=3, fond=(143, 164, 190), alpha=False):
     """couches : [(quads, image)] ; centre : point regardé ; haut : hauteur vue (unités)."""
     fbo = _ctx.framebuffer([_ctx.texture((l * ss, h * ss), 4)], _ctx.depth_texture((l * ss, h * ss)))
     fbo.use(); _ctx.viewport = (0, 0, l * ss, h * ss)
-    _ctx.clear(fond[0] / 255, fond[1] / 255, fond[2] / 255, 1.0)
+    _ctx.clear(0, 0, 0, 0) if alpha else _ctx.clear(fond[0] / 255, fond[1] / 255, fond[2] / 255, 1.0)
     _ctx.enable(moderngl.DEPTH_TEST); _ctx.disable(moderngl.CULL_FACE)
     d = haut / 2 / math.tan(math.radians(fov / 2))
     a = math.radians(pitch)
@@ -55,7 +51,7 @@ def image(couches, l, h, centre, haut, yaw=0, pitch=8, fov=30, ss=3, fond=(143, 
     for passe in (0, 1):
         _pr["uPasse"].value = passe
         if passe:
-            _ctx.enable(moderngl.BLEND); _ctx.blend_func = moderngl.SRC_ALPHA, moderngl.ONE_MINUS_SRC_ALPHA; fbo.depth_mask = False
+            _ctx.enable(moderngl.BLEND); _ctx.blend_func = moderngl.SRC_ALPHA, moderngl.ONE_MINUS_SRC_ALPHA, moderngl.ONE, moderngl.ONE_MINUS_SRC_ALPHA; fbo.depth_mask = False
         for Q, tx in C:
             if passe:
                 Q = sorted(Q, key=lambda q: -float((q[0].mean(0) - oeil) @ f))
@@ -66,26 +62,23 @@ def image(couches, l, h, centre, haut, yaw=0, pitch=8, fov=30, ss=3, fond=(143, 
             b = _ctx.buffer(v.tobytes()); vao = _ctx.vertex_array(_pr, [(b, "3f 3f 2f", "aPos", "aNrm", "aUv")])
             tx.use(0); vao.render(moderngl.TRIANGLES); vao.release(); b.release()
     fbo.depth_mask = True; _ctx.disable(moderngl.BLEND)
-    p = np.frombuffer(fbo.color_attachments[0].read(), np.uint8).reshape(h * ss, l * ss, 4)[::-1, :, :3].astype(np.float32)
+    p = np.frombuffer(fbo.color_attachments[0].read(), np.uint8).reshape(h * ss, l * ss, 4)[::-1].astype(np.float32)
+    if alpha:                                                                   # couleurs et couverture, points vides non mêlés
+        for _, tx in C: tx.release()
+        fbo.release()
+        a = p[..., 3:] / 255
+        A = a.reshape(h, ss, l, ss, 1).mean((1, 3))
+        c = (p[..., :3] * a).reshape(h, ss, l, ss, 3).mean((1, 3)) / np.maximum(A, 1e-6)
+        return np.concatenate([c, A * 255], 2)
+    p = p[..., :3]
     p = p.reshape(h, ss, l, ss, 3).mean((1, 3))
     for _, tx in C: tx.release()
     fbo.release()
     return Image.fromarray(np.clip(p + 0.5, 0, 255).astype(np.uint8))
 
 
-def oriente(q, centre=None):
-    n = np.cross(q[2] - q[0], q[3] - q[1])
-    return n / max(np.linalg.norm(n), 1e-9)
-
-
-def piece_jeu(tenue, piece, parties=None):
-    """Pièce telle qu'elle est dans le jeu : (quads, image)."""
-    P, img = jeu.piece(JEU_EQ / f"armor/{tenue}/{piece}.json", JEU_EQ)
-    im = Image.open(img).convert("RGBA")
-    out = []
-    for k, l in P.items():
-        if parties and k not in parties:
-            continue
-        for q, u in l:
-            out.append((q, None, u))
-    return out, im
+def piece_jeu(tenue, piece, parties=None, racine=None):
+    """Pièce telle qu'elle est dans les ressources du mod : (quads, image)."""
+    racine = racine or lire.EQ
+    P, img = lire.piece_n(racine / f"armor/{tenue}/{piece}.json", racine)
+    return [(q, n.mean(0) / max(np.linalg.norm(n.mean(0)), 1e-9), u) for k, l in P.items() if not parties or k in parties for q, u, n in l], Image.open(img).convert("RGBA")
