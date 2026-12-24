@@ -98,7 +98,7 @@ def vertigny_hopital(v, alea, o):
     # rez-de-chaussée
     leg = {"C": "comptoir_accueil>s", "c": "chaise_bureau", "S": "siege_gare", "b": "l:t3_brancard", "B": "lit_hopital", "p": "pied_perfusion", "P": "paravent_hopital", "m": "moniteur_medical", "r": "fauteuil_roulant", "R": "fauteuil_roulant_renverse", "d": "", "D": "l:t1_distributeur_snacks",
            "x": "papiers_au_sol", "a": "armoire_pharmacie", "A": "l:soins2_loot_medical_3", "s": "l:t3_sac_secours", "k": "l:soins1_loot_medical_1", "V": "l:t1_vestiaire", "w": "l:t2_sac_sport", "g": "bureau_travail", "l": "ecran_mural_casse@1", "z": "table_metal", "f": "fontaine_eau",
-           "v": "plante_morte", "K": "classeur_metal", "e": "paillasse_labo", "E": "paillasse_labo_cassee", "F": "l:t6_frigo_labo", "h": "l:t6_dewar_azote", "o": "l:t6_caisse_labo", "L": "lampe_operation@2", "t": "lit_hopital", "u": "l:t6_chariot_urgence", "T": "l:t5_table_operations"}
+           "v": "plante_morte", "K": "classeur_metal", "e": "paillasse_labo", "E": "paillasse_labo_cassee", "F": "l:soins4_paillasse_labo", "h": "l:t5_glaciere_vaccins", "o": "l:t3_valise_scientifique", "L": "lampe_operation@2", "t": "lit_hopital", "u": "l:soins4_chariot_soins_renverse", "T": "l:t5_table_operations"}
     leg.pop("d")
     plan(v, 16, 24, 0, """
 ........................
@@ -311,7 +311,7 @@ def vertigny_bibliotheque(v, alea, o):
         for x in (VX0 - 1, VX1 + 1):
             v.boite(x, 1, z, x, toit - 1, z, "quartz_pillar")
     leg = {"B": "bibliotheque", "R": "bibliotheque_renversee", "t": "table_cuisine", "c": "chaise_bois", "x": "papiers_au_sol", "C": "comptoir_accueil", "b": "l:t1_bibliotheque", "s": "l:t1_cartable", "S": "l:t2_sacoche", "k": "l:t1_classeur_metal", "g": "bureau_travail", "h": "chaise_bureau",
-           "f": "fauteuil_use", "p": "plante_morte", "r": "chaise_bois_renversee", "v": "l:t2_malle", "T": "table_basse", "w": "l:t6_vitrine_arme", "m": "horloge_murale@1", "q": "l:t3_valise_scientifique", "E": "etagere_archives"}
+           "f": "fauteuil_use", "p": "plante_morte", "r": "chaise_bois_renversee", "v": "l:t2_malle", "T": "table_basse", "w": "l:t3_valise_arme", "m": "horloge_murale@1", "q": "l:t3_valise_scientifique", "E": "etagere_archives"}
     # rez-de-chaussée : salle de lecture, rayons sous les galeries, accueil au sud
     plan(v, 7, 29, 0, """
 ....................................

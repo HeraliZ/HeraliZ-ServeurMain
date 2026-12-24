@@ -66,6 +66,8 @@ class Ruine:
                 x, z = (t, fixe + k) if axe == "x" else (fixe + k, t)
                 ext = k == (0 if dehors < 0 else ep - 1)
                 s.colonne(x, z, y0, h)
+                if lp[i] and not ext:                                 # la brèche montre le cœur du mur : des moellons
+                    s.colonne(x, z, max(1, h - 1), h, CB)
                 if ext and creneaux and lp[i] == 0:
                     n3, n1 = s.e(x, z)
                     if n3 < 1.25:
@@ -87,7 +89,7 @@ class Ruine:
                     s.v.pose(x + dx * k, y + h, z + dz * k, "air")
 
     # ------------------------------------------------------------------ tours rondes
-    def tour(s, cx, cz, r, ep, haut, etages, y0=-4, manque=None, creneaux=True):
+    def tour(s, cx, cz, r, ep, haut, etages, y0=-4, manque=None, creneaux=True, erode=1.0):
         """Tour ronde ; manque(x, z) -> blocs en moins en haut ; etages : hauteurs des planchers."""
         v = s.v
         R = int(r) + 1
@@ -98,7 +100,7 @@ class Ruine:
                     continue
                 n3, n1 = s.e(x, z)
                 m = max(0, manque(x, z)) if manque else 0
-                h = int(round(haut - m - (max(0, n3) * 1.2 if m <= 0 else .8 * n1)))
+                h = int(round(haut - m - (max(0, n3) * 1.2 * erode if m <= 0 else .8 * n1)))
                 if d > r - ep:
                     s.colonne(x, z, y0, h)
                     if d > r - .75 and creneaux and m <= 0 and h >= haut:
@@ -173,7 +175,53 @@ class Ruine:
             for q in range(h):
                 v.pose(x + dx, y + q, z + dz, "stone_brick_wall")
 
+    # ------------------------------------------------------------------ patine : grandes nappes, jamais un damier
+    def patiner(s, cave=True):
+        v, a = s.v, s.v.a
+        g = lambda sig: (lambda n: n / n.std())(nd.gaussian_filter(s.rg.normal(size=a.shape).astype(np.float32), sig))  # noqa: E731
+        n1, n2, n3 = g((1.7, 2.8, 2.8)), g((1.4, 2.1, 2.1)), g((1.5, 2.4, 2.4))
+        y = (np.arange(a.shape[0]) - v.cave)[:, None, None]
+        air = a <= 1
+        haut = np.zeros_like(air)
+        haut[:-1] = air[1:]
+        seuil = np.where(y >= -5, 1.55 - .95 * np.exp(-np.abs(np.maximum(y, 0)) / 2.0), 1.25) - .5 * (haut & (y > 1))
+        for i in np.unique(a):
+            i = int(i)
+            if i < 2:
+                continue
+            n = B.NOMS[i]
+            b = B.base(i)
+            c = b.split(":")[1]
+            if c in (PB, CB) or c.startswith(("stone_brick_", "cobblestone_")):
+                m = a == i
+                mousse = m & (n1 > seuil)
+                a[mousse] = B.ID(n.replace("minecraft:", "minecraft:mossy_", 1))
+                if c == PB:
+                    a[m & ~mousse & (n2 > 1.45)] = B.ID(PC)
+                    a[m & ~mousse & (n3 > 1.75) & (n2 <= 1.45)] = B.ID(CB)
+
     # ------------------------------------------------------------------ nature
+    def lierre(s, x0, z0, x1, z1, force=1.0, y1=None):
+        """Lianes sur les murs à ciel ouvert : elles pendent du haut ou montent du sol, par langues qui s'amincissent."""
+        v, a = s.v, s.v.a
+        ma = np.array([i for i in np.unique(a) if i > 1 and B.DEFS[B.base(int(i))]["plein"] and any(k in B.NOMS[int(i)] for k in ("stone_brick", "cobblestone"))])
+        mur = np.isin(a, ma)
+        ciel = np.cumsum((a > 1)[::-1], 0)[::-1] == 0
+        A, C, n = s.bruit(1.7), s.bruit(1.9), 0
+        for d, (dx, dz) in VEC.items():                                # d : côté du mur où la liane s'accroche
+            for x in range(max(1, x0), min(v.l - 2, x1) + 1):
+                for z in range(max(1, z0), min(v.p - 2, z1) + 1):
+                    col = [y for y in range(1, (y1 or v.h - 2)) if mur[y + v.cave, z + dz, x + dx] and a[y + v.cave, z, x] <= 1 and ciel[y + v.cave, z, x]]
+                    if len(col) < 3:
+                        continue
+                    b, h = col[0], col[-1]
+                    p, q = A[z, x] * force, C[z, x] * force
+                    k = [y for y in col if p > .62 and y > h - 1.5 - (p - .62) * 9 or b <= 2 and q > .8 and y < b + 1.5 + (q - .8) * 9]
+                    for y in k:
+                        if a[y + v.cave, z, x] <= 1:
+                            v.pose(x, y, z, "vine[%s=true]" % d)
+                            n += 1
+        return n
     def buissons(s, points):
         from _arbres3d import arbre
         for x, y, z, f in points:

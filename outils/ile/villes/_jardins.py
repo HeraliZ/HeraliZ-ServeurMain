@@ -812,6 +812,33 @@ def parvis(v, b, sol="dalles", arbres=2):
     b["clot"] = dict(rue=None, cote="haie", fond=al.choice(("haie", "grillage")))
 
 
+def cour_hopital(v, b):
+    """Cour d'un hôpital le jour où tout s'est arrêté : deux ambulances, le tri des blessés abandonné dehors (brancards, sacs de secours, fauteuils), quelques arbres en fosse et des bancs."""
+    lo, al = Lot(v, b), seme(v, b, "tri")
+    m = np.zeros((v.H, v.W), bool)
+    for i in range(-2, lo.w + 2):
+        for j in range(1, 16):
+            x, z = lo.m(i, j)
+            a, c = z - v.z0, x - v.x0
+            if 0 <= a < v.H and 0 <= c < v.W and v.lot[a, c] == lo.n and v.zv[a, c] == 0 and v.pris[a, c] == 0 and v.des.sol[a, c] in (SOL["dalles"], SOL["paves"]):
+                m[a, c] = True
+    for i0, i1, f in ((2, 14, "south"), (lo.w // 2 + 4, lo.w - 12, "east")):      # une devant les urgences, l'autre arrêtée en travers
+        l, p_ = (5, 8) if f == "south" else (8, 5)
+        c = lo.chercher(l, p_, i0, i1, 2, 9, 0, al=al)
+        if c:
+            lo.objet("voiture", c[0] + l // 2, c[1] + p_ // 2, "vehicules_ambulance", f)
+            lo.prendre(c[0], c[1], c[0] + l - 1, c[1] + p_ - 1)
+    c = lo.chercher(9, 5, lo.w // 2 - 14, lo.w // 2 + 4, 2, 10, 0, al=al)            # le tri : brancards alignés, une table de soins, des sacs
+    if c:
+        i, j = c
+        for t_, a, k, n, f in (("c", 0, 1, "t3_brancard", "south"), ("c", 3, 1, "t3_brancard", "south"), ("c", 6, 1, "t3_brancard", "south"), ("m", 8, 3, "fauteuil_roulant_renverse", "west"), ("c", 2, 3, "t3_sac_secours", "south"),
+                              ("c", 5, 3, "t4_caisse_medicale", "south"), ("c", 0, 3, "t1_sacs_poubelle", "east"), ("m", 7, 4, "chariot_linge", "south")):
+            lo.objet(t_, i + a, j + k, n, f)
+        lo.prendre(i, j, i + 8, j + 4)
+    if m.any():
+        place_vivante(v, "hopital", masque=m, arbres=5, fam="platane", ks=(0, 1), bancs=6, etals=0, jardinieres=6, lampes=3, voitures=1, marge=3)
+
+
 def abords(v, b):
     """Abords d'un commerce : bitume, bennes derrière."""
     lo, al = Lot(v, b), seme(v, b, "abords")
@@ -1741,6 +1768,136 @@ def teindre(v, pierre=.25):
         b["opts"]["palette"] = n
         vus.append((x, z, huit, n, l is sombres))
     return len(vus)
+
+
+# façades de couleur : teintes sourdes seulement (bleu gris, vert sauge, ocre rouge passé), rares, jamais deux voisines
+TONS = {"bleu": "lapis_block", "sauge": "prismarine_bricks", "ocre": "light_gray_terracotta"}
+COLORABLES = ("pecheur_pierre", "pecheur_haute", "mitoyenne_boutique", "mitoyenne_oriel", "bourg_galerie", "bourg_echoppe", "bourg_etroite", "bourg_passage", "maison_village_lucarnes", "maison_plain_pied",
+              "pavillon_garage", "maison_bois_galerie")
+
+
+def colorer(v, part=8, rues=None, zone=None, tons=("bleu", "sauge", "ocre"), noms=COLORABLES):
+    """Une maison sur `part` en couleur sourde, parmi celles des rues données (ou dans la zone (x0, z0, x1, z1)) ; jamais deux voisines, jamais deux fois le même ton à la suite. Après teindre."""
+    def ici(b):
+        x, z = b["x"] + b["l"] / 2, b["z"] + b["p"] / 2
+        return (rues is None or b.get("rue") in rues) and (zone is None or zone[0] <= x <= zone[2] and zone[1] <= z <= zone[3])
+    tous = [b for b in v.b if b.get("parent") is None and b["style"] in ("mitoyen", "centre", "village", "maison", "pavillon") and ici(b)]
+    l = sorted((b for b in tous if b["nom"] in noms), key=lambda b: U.hachage(b["x"], b["z"], 171))
+    but, mis = max(1, round(len(tous) / part)), []
+    for d in (64, 52, 44, 38, 33, 29, 26):
+        for b in l:
+            if len(mis) >= but:
+                break
+            x, z = b["x"] + b["l"] / 2, b["z"] + b["p"] / 2
+            if b not in mis and all(math.hypot(x - q["x"] - q["l"] / 2, z - q["z"] - q["p"] / 2) >= d for q in mis):
+                mis.append(b)
+    vus = []
+    for b in sorted(mis, key=lambda b: (b["x"], b["z"])):
+        x, z = b["x"], b["z"]
+        pres = sorted((math.hypot(x - a, z - c), t) for a, c, t in vus)[:2]
+        n = {t: sum(q == t for _, _, q in vus) for t in tons}
+        t = min(tons, key=lambda t: (any(q == t for _, q in pres[:1]), n[t], any(q == t for _, q in pres), U.hachage(x + len(t), z, 172)))
+        b["opts"]["facade"] = TONS[t]
+        vus.append((x, z, t))
+    return len(mis), len(tous)
+
+
+def cases_objet(t, nom, face):
+    """Décalages (dx, dz) des cases au sol d'un objet posé."""
+    from volume import CONT, PROPS, cellule
+    import blocs as B
+    if t in ("c", "voiture") and nom in CONT:
+        return {(q[0], q[2]) for q in (cellule(k, face) for k in CONT[nom]["cellules"])}
+    if t in ("voiture", "arbre"):
+        return {(a, b) for a in range(-2, 3) for b in range(-2, 3)}
+    if t == "m":
+        n = B.decouper(nom if ":" in nom else "heraliz_decors:" + nom)[0]
+        ta = (B.PREVUS.get(n) or PROPS.get(n) or {}).get("taille") or [1, 1, 1]
+        return {(q[0], q[2]) for q in (cellule((i, 0, -k), face) for i in range(ta[0]) for k in range(ta[2]))}
+    return {(0, 0)}
+
+
+def prises(v, marge=1):
+    """Cases déjà tenues par un objet posé, avec une marge."""
+    m = np.zeros((v.H, v.W), bool)
+    for e in v.des.obj:
+        if e[0] in ("sol", "plaque"):
+            continue
+        i, j = int(e[1]) - v.x0, int(e[2]) - v.z0
+        for a, b in cases_objet(e[0], e[3], e[4] if len(e) > 4 and isinstance(e[4], str) else "south"):
+            if 0 <= j + b < v.H and 0 <= i + a < v.W:
+                m[j + b, i + a] = True
+    return nd_dilate(m, marge) if marge else m
+
+
+def grand_objet(v, nom, x, z, face="south", rayon=9, zones=(0,), genre="m", lot=False, devant=2, marge=1, plat=True, masque=None):
+    """Pose un objet de plusieurs cases au plus près de (x, z), là où toute son emprise est libre et à l'écart des rues, des murs et des autres objets ; `devant` cases restent dégagées devant lui. Rend (x, z) ou None."""
+    l = sorted(cases_objet(genre, nom, face))
+    dx, dz = {"south": (0, 1), "north": (0, -1), "east": (1, 0), "west": (-1, 0)}[face]
+    large = {(a + dx * k, b + dz * k) for a, b in l for k in range(devant + 1)} | {(a + c, b + d) for a, b in l for c in range(-marge, marge + 1) for d in range(-marge, marge + 1)}
+    bon = np.isin(v.zv, zones) & (v.pris == 0) & ~v.eau & v.des.libre & ~prises(v, 0) & ~v.vo.pont
+    if getattr(v, "lot", None) is not None and not lot:
+        bon &= (v.lot == 0) | np.isin(v.zv, (7,))
+    if masque is not None:
+        bon &= masque
+    clo = getattr(v.des, "cloture", None)
+    if clo is not None:
+        bon &= clo == 0
+    i0, j0 = int(x) - v.x0, int(z) - v.z0
+    for a, b in sorted(((a, b) for a in range(-rayon, rayon + 1) for b in range(-rayon, rayon + 1)), key=lambda q: q[0] ** 2 + q[1] ** 2):
+        i, j = i0 + a, j0 + b
+        if all(0 <= j + q < v.H and 0 <= i + p < v.W and bon[j + q, i + p] for p, q in large):
+            v.des.objet(genre, i + v.x0, j + v.z0, nom, face)
+            for p, q in l:
+                v.des.libre[j + q, i + p] = False
+            if plat:
+                xs, zs = [i + p for p, _ in l], [j + q for _, q in l]
+                v.des.plats.append([min(xs) + v.x0, min(zs) + v.z0, max(xs) + v.x0, max(zs) + v.z0, None, "entier"])
+            return i + v.x0, j + v.z0
+    v.avis.append("%s : pas de place vers (%d, %d)" % (nom, x, z))
+    return None
+
+
+def degager_vues(v, vues, pres=4.0, loin=11.0, angle=30):
+    """Aucun arbre ni grand objet juste devant les points de vue des photos : on retire ce qui bouche l'image. (nom, x, y, z, lacet, tangage)."""
+    n = 0
+    garde = []
+    for e in v.des.obj:
+        ote = False
+        if e[0] in ("arbre", "voiture") or e[0] == "m" and str(e[3]).startswith(("panneau_publicitaire", "kiosque", "mat_stade", "feu_tricolore")):
+            for q in vues:
+                if isinstance(q[2], (int, float)) and q[2] > 90:
+                    continue
+                dx, dz = e[1] + .5 - q[1], e[2] + .5 - q[3]
+                d = math.hypot(dx, dz)
+                if d < (pres if e[0] == "arbre" else 3):
+                    ote = True
+                elif d < loin and e[0] == "arbre":
+                    a = math.degrees(math.atan2(-dx, dz)) % 360                # lacet : 0 sud, 90 ouest
+                    ote |= abs((a - q[4] + 180) % 360 - 180) < angle
+        if ote:
+            n += 1
+        else:
+            garde.append(e)
+    v.des.obj[:] = garde
+    return n
+
+
+def affiches(v, lieux):
+    """Grands panneaux publicitaires en lambeaux au bord des routes d'entrée : (rue, abscisse ou point, côté). Le panneau regarde ceux qui arrivent en ville."""
+    n = 0
+    for rue, d, cote in lieux:
+        r = v.rues.get(rue)
+        if r is None:
+            continue
+        d = r.pres(*d) if isinstance(d, tuple) else d if d >= 0 else r.L + d
+        P, T, N = r.a(d)
+        s = 1 if cote == "d" else -1
+        vers = -T if d < r.L / 2 else T                               # l'entrée de ville la plus proche
+        f = max(("south", "west", "north", "east"), key=lambda q: dict(south=vers[1], north=-vers[1], east=vers[0], west=-vers[0])[q])
+        x, z = P + N * s * (r.demi + 5.5)
+        n += grand_objet(v, "panneau_publicitaire", x, z, f, rayon=10, devant=1, lot=True) is not None
+    return n
 
 
 BORDURES = (("rose_bush", "oxeye_daisy", "azure_bluet"), ("lilac", "white_tulip", "azure_bluet"), ("peony", "pink_tulip", "oxeye_daisy"), ("rose_bush", "cornflower", "allium"), ("lilac", "allium", "cornflower"))

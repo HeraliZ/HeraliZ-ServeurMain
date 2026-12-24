@@ -302,7 +302,7 @@ def vertigny_banque(v, alea, o):
     for x in (11, 28):
         for z in (15, 21, 27):
             v.boite(x, 1, z, x, 8, z, FUT)
-    leg = {"C": "comptoir_accueil>s", "c": "chaise_bureau", "g": "=glass@1", "b": "banc_eglise", "T": "table_bistrot", "p": "plante_morte", "P": "plante_renversee", "D": "distributeur_billets", "a": "l:t6_distributeur_billets", "s": "l:t2_sacoche", "S": "l:t1_sac_a_main",
+    leg = {"C": "comptoir_accueil>s", "c": "chaise_bureau", "g": "=glass@1", "b": "banc_eglise", "T": "table_bistrot", "p": "plante_morte", "P": "plante_renversee", "D": "distributeur_billets", "a": "distributeur_billets", "s": "l:t2_sacoche", "S": "l:t1_sac_a_main",
            "x": "papiers_au_sol", "k": "l:t1_classeur_metal", "f": "barriere_file_attente", "r": "chaise_bureau_renversee", "v": "l:t2_malle"}
     plan(v, 7, 13, 0, """
 ..........................
@@ -480,7 +480,7 @@ def sous_sol_coffres(v, alea):
     for x in (20, 26):
         for z in (17, 22):
             v.boite(x, -6, z, x + 3, -5, z + 1, COFFRES); v.boite(x, -4, z, x + 3, -4, z + 1, D)
-    l = [(17, -6, 13, "t6_coffres_banque", "south"), (19, -6, 13, "t6_coffres_banque", "south"), (22, -6, 13, "t6_coffre_fort_grand", "south"), (25, -6, 13, "t6_coffres_banque", "south"), (28, -6, 13, "t4_caisse_munitions_bois", "south"),
+    l = [(17, -6, 13, "t5_caisse_pieces_blinde", "south"), (19, -6, 13, "t6_coffres_banque", "south"), (22, -6, 13, "t6_coffre_fort_grand", "south"), (25, -6, 13, "t5_coffre_fort_ouvert", "south"), (28, -6, 13, "t4_caisse_munitions_bois", "south"),
          (31, -6, 16, "t6_coffres_banque", "west"), (31, -6, 19, "t5_armoire_armes", "west"), (31, -6, 22, "t6_caisse_lingots", "west"), (18, -6, 27, "t6_chariot_fonds", "north"), (21, -6, 27, "t6_valise_fonds", "north"), (26, -6, 27, "t5_caisse_optiques", "north"),
          (29, -6, 27, "t6_coffre_code", "north")]
     butin(v, l)

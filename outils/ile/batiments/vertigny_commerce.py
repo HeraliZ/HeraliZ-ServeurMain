@@ -161,7 +161,7 @@ def coupole(v, x0, z0, x1, z1, y):
 
 
 def parfumerie(v, y):
-    leg = {"C": "comptoir_accueil", "K": "comptoir_caisse", "m": "mannequin", "v": "rayon_magasin_vide", "R": "rayon_magasin", "s": "l:t1_sac_a_main", "b": "l:t6_malle_bijoux", "c": "l:t1_caddie_renverse", "D": "l:t2_boites_chaussures"}
+    leg = {"C": "comptoir_accueil", "K": "comptoir_caisse", "m": "mannequin", "v": "rayon_magasin_vide", "R": "rayon_magasin", "s": "l:t1_sac_a_main", "b": "l:t4_sac_a_dos", "c": "l:t1_caddie_renverse", "D": "l:t2_boites_chaussures"}
     plan(v, 5, 30, y, """
 ........................................
 .vRRv...CC..CC..........CC..CC...vRRv...

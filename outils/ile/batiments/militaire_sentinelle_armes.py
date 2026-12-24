@@ -213,7 +213,7 @@ def sentinelle_garage_blindes(v, alea, o):
     abimer(v, o, d1)
 
 
-@batiment("sentinelle_stand_tir", "militaire", (28, 10, 62), niveau=4, zones=("base_sentinelle",), cave=3, unique=True,
+@batiment("sentinelle_stand_tir", "militaire", (28, 10, 62), niveau=4, zones=("base_sentinelle",), cave=3, unique=True, garnir=False,
           note="stand de tir : pas de tir couvert à cinq lignes, cibles à 25 et 45, merlons de terre, butte d'arrêt, local du moniteur")
 def sentinelle_stand_tir(v, alea, o):
     P, S, B1 = BETON, SOMBRE, "spruce_planks"

@@ -132,7 +132,10 @@ def main():
     s.arreter(300)
     erreurs = [l for l in s.depuis(0) if re.search(r"\b(?:ERROR|FATAL)\]|Exception", l) and not l.lstrip().startswith("at ")]
     tete = ["Lot %s : %d commandes jouées, %d problème(s), %d ligne(s) d'erreur au journal" % (a.lot, len(cmds), len(faux), len(erreurs))] + ["- " + f for f in faux] + ["vu en jeu : " + " ; ".join(comptes)]
-    texte = "\n".join(tete + [""] + rapport) + "\n"
+    sortes = {}                                                      # lignes d'erreur du journal, une par sorte
+    for l in erreurs:
+        sortes.setdefault(demarrage_essai.essentiel(l), l)
+    texte = "\n".join(tete + ["", "== erreurs au journal (%d sortes)" % len(sortes)] + ["    " + l[:260] for l in list(sortes.values())[:20]] + rapport) + "\n"
     if a.rapport:
         Path(a.rapport).write_text(texte, encoding="utf-8")
     print("\n".join("[lot] " + l for l in tete), flush=True)

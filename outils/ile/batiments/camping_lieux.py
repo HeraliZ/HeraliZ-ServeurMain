@@ -4,7 +4,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _industrie import *  # noqa: F401,F403,E402
 
-BOIS, LATTE, ROND = "spruce_planks", "spruce_slab[type=%s]", "stripped_spruce_log[axis=y]"
+BOIS, LATTE, ROND, FIN = "spruce_planks", "spruce_slab[type=%s]", "spruce_log[axis=y]", "spruce_fence"
 BLANC, PIERRE, CLAIR = "d:bardage_blanc", "stone_bricks", "d:beton_piste"
 TOIT, TOIT_D = "d:bardeau", "d:bardeau_dalle"
 F4 = {"n": "north", "s": "south", "e": "east", "o": "west"}
@@ -28,13 +28,20 @@ def pose(v, x, y, z, txt, face="south", rayon=2):
     return False
 
 
+def pieu(v, x, y0, y1, z):
+    """Poteau de bois lisse, d'un demi-bloc de côté."""
+    for y in range(y0, y1 + 1):
+        v.pose(x, y, z, "air") if v.lire(x, y, z) > 1 else None
+    poutre(v, x, y0, z, "east", "droite", y1 - y0 + 1, "bois", (False, False), True)
+
+
 def garnir_a(v, X, Y, Z, liste):
     """Meubles en cases du plan : (x, z, objet, face) ou (x, z, objet, face, hauteur) ; chacun cherche la place libre la plus proche."""
     for x, z, t, f, *h in liste:
         tente(v, X + x, Y + 1 + (h[0] if h else 0), Z + z, t, F4[f], 2)
 
 
-def auvent(v, x0, z0, x1, z1, y, dalle=TOIT_D, poteau=ROND, pas=4, cote="s"):
+def auvent(v, x0, z0, x1, z1, y, dalle=TOIT_D, poteau=FIN, pas=4, cote="s"):
     """Avancée de toit plate sur poteaux, sol de planches dessous. cote : côté des poteaux."""
     for x in range(x0, x1 + 1):
         for z in range(z0, z1 + 1):
@@ -70,6 +77,38 @@ def toile_canadienne(v, x, y, z, L=5, demi=2, sens="z", ouverte=True, dechire=No
                 q = (x + a, y - 1, z + l) if sens == "z" else (x + l, y - 1, z + a)
                 if v.dedans(*q):
                     v.pose(*q, "d:litiere" if (a + l) % 5 == 0 and False else BOIS)
+
+
+def tente_maison(v, x, y, z, L=5, mur="d:toile_rayee_bleue", dechire=()):
+    """Tente familiale, 5 de large : murs de toile rayée, toit kaki à deux pans doux, entrée au nord (z), chambre au fond. dechire : tranches sans toit."""
+    def p(a, h, l, e):
+        if v.dedans(x + a, y + h, z + l) and v.lire(x + a, y + h, z + l) < 2:
+            v.pose(x + a, y + h, z + l, e)
+    for l in range(L):
+        for a in (-2, 2):
+            p(a, 0, l, mur)
+        if l == L - 1:
+            for a in (-1, 0, 1):
+                p(a, 0, l, mur)
+            p(0, 1, l, mur)
+        if l == 0:
+            for a in (-1, 1):
+                p(a, 0, l, mur)
+        if l not in dechire:
+            for a in (-2, 2):
+                p(a, 1, l, "d:bache_kaki_dalle[type=bottom]")
+            for a in (-1, 1):
+                p(a, 1, l, "d:bache_kaki_dalle[type=top]")
+            p(0, 2, l, "d:bache_kaki_dalle[type=bottom]")
+    for a in (-1, 0, 1):
+        for l in range(1, L - 1):
+            v.pose(x + a, y - 1, z + l, BOIS)
+
+
+def arceaux(v, x, y, z):
+    """Ce qui reste d'un igloo brûlé : deux arceaux croisés."""
+    cable(v, x - 2, y, z, "east", "2x1", 1), cable(v, x - 1, y + 1, z, "east", "1x1", 1) if False else None
+    cable(v, x - 2, y, z, "east", "1x1", 2), cable(v, x + 1, y, z, "west", "1x1", 2)
 
 
 @batiment("camping_accueil", "loisir", (23, 13, 18), niveau=2, zones=("camping",), cave=3, unique=True, note="accueil du camping : comptoir et tableau des clés, bureau aux registres renversés, remise du jardinier, porche")
@@ -117,7 +156,7 @@ def camping_sanitaires(v, alea, o):
     garnir_a(v, X, 0, Z, [(1, 1, "toilettes", "s"), (3, 1, "toilettes_sales", "s"), (5, 1, "toilettes", "s"), (7, 1, "toilettes_sales", "s"), (10, 1, "douche", "s"), (12, 1, "douche", "s"), (14, 1, "douche", "s"), (16, 1, "douche", "s"),
                           (1, 7, "lavabo_colonne + miroir_mural@1", "n"), (2, 7, "lavabo_sale", "n"), (3, 7, "l:soins1_lavabo_colonne", "n"), (8, 5, "l:t1_panier_linge", "o"), (1, 5, "l:t2_seau", "e"), (5, 5, "papiers_au_sol", "s"),
                           (16, 7, "lavabo_colonne + miroir_mural@1", "n"), (15, 7, "l:soins2_lavabo_colonne", "n"), (14, 7, "lavabo_sale", "n"), (10, 6, "l:t2_bidons_lait", "e"), (10, 5, "l:t2_seau", "e"), (13, 5, "l:t1_tas_vetements", "s")])
-    auvent(v, X + 0, Z + 10, X + 17, Z + 12, 3, "d:tole_grise_dalle", ROND, 4)
+    auvent(v, X + 0, Z + 10, X + 17, Z + 12, 3, "d:tole_grise_dalle", FIN, 4)
     for x in range(0, 18):
         for z in (10, 11, 12):
             v.pose(X + x, 0, Z + z, CLAIR)
@@ -186,8 +225,8 @@ def camping_chalet(v, alea, o):
                           (9, 1, "lit_superpose_bois", "s"), (7, 1, ("l:t1_coffre_jouets", "l:t1_tas_vetements", "l:t2_sac_randonnee")[g], "s"), (7, 3, "matelas_brule" if False else "tapis_salon", "s"),
                           (9, 5, "l:nourriture%d_refrigerateur_ouvert" % (1 + g % 2), "o"), (9, 6, "cuisine_evier", "o"), (9, 7, "cuisine_plaques", "o"), (6, 6, "table_cuisine", "s"), (5, 6, "chaise_bois", "e"), (7, 7, "chaise_bois_renversee", "n"),
                           (1, 5, "canape_use", "e"), (1, 7, ("l:t1_meuble_tele", "l:t1_bibliotheque", "l:t2_malle")[g], "e")])
-    auvent(v, X + 0, Z + 10, X + 10, Z + 11, 3, TOIT_D, ROND, 5)
-    for x, z, t_, f in ((6, 10, ("c:chaise_jardin", "transat", "banc_parc")[g], "s"), (9, 10, ("l:t2_glaciere", "l:t1_poubelle_metal", "l:t2_bac_rangement")[g], "s"), (0, 10, "plante_renversee" if g else "jardiniere", "s")):
+    auvent(v, X + 0, Z + 10, X + 10, Z + 11, 3, TOIT_D, FIN, 5)
+    for x, z, t_, f in ((6, 10, ("=c:chaise_jardin", "transat", "banc_parc")[g], "s"), (9, 10, ("l:t2_glaciere", "l:t1_poubelle_metal", "l:t2_bac_rangement")[g], "s"), (0, 10, "plante_renversee" if g else "jardiniere", "s")):
         try:
             tente(v, X + x, 1, Z + z, t_, F4[f], 1)
         except Exception:  # noqa: BLE001
@@ -210,10 +249,10 @@ def camping_jeux(v, alea, o):
         if not (z == 16 and 8 <= x <= 11) and alea.random() > .12:
             v.pose(x, 1, z, "spruce_fence")
     # tour de bois : quatre poteaux, plancher, toit pointu, échelle et toboggan
+    v.boite(12, 2, 3, 15, 2, 6, BOIS)
     for x in (12, 15):
         for z in (3, 6):
-            v.boite(x, 1, z, x, 5, z, ROND)
-    v.boite(12, 2, 3, 15, 2, 6, BOIS)
+            pieu(v, x, 1, 1, z), pieu(v, x, 3, 5, z)
     for a, y in ((0, 6), (1, 7)):
         for x in range(12 + a, 16 - a):
             for z in range(3 + a, 7 - a):
@@ -235,14 +274,17 @@ def camping_jeux(v, alea, o):
 def camping_vigie(v, alea, o):
     for x in (2, 6):
         for z in (2, 6):
-            v.boite(x, -2, z, x, 3, z, ROND)
-    croix(v, 2, 1, 2, "east", 3, "bois") if False else None
+            v.boite(x, -2, z, x, 0, z, ROND), pieu(v, x, 1, 3, z)
+    for z in (2, 6):
+        croisillon(v, 3, 1, z, "east", 3, "bois")
+    for x in (2, 6):
+        croisillon(v, x, 1, 3, "south", 3, "bois")
     for x in range(1, 8):
         for z in range(1, 9):
             v.pose(x, 4, z, BOIS)
     for x in (2, 6):
         for z in (2, 6):
-            v.boite(x, 5, z, x, 7, z, ROND)
+            pieu(v, x, 5, 7, z)
     for x in range(2, 7):
         for z in range(2, 7):
             if x in (2, 6) or z in (2, 6):
@@ -261,7 +303,7 @@ def camping_vigie(v, alea, o):
         v.pose(4, y, 9, "ladder[facing=south]")
     for x in (3, 4, 5):                                               # traverses derrière l'échelle
         v.pose(x, 1, 8, "spruce_fence") if False else None
-    v.boite(4, 1, 8, 4, 3, 8, ROND)
+    v.boite(4, 1, 8, 4, 3, 8, BOIS)
     for x, y, z, t_, f in ((5, 5, 3, "l:t3_bouee_sauvetage", "n"), (3, 5, 3, "l:t2_trousse_secours", "s"), (3, 5, 5, "chaise_bois", "s"), (6, 5, 8, "bouee_sauvetage", "s"), (2, 5, 8, "l:t2_sac_sport", "n")):
         tente(v, x, y, z, t_, F4[f], 1)
     v.entree(4, 10)
@@ -296,7 +338,7 @@ def camping_refuge(v, alea, o):
         pose(v, x, 1, 26, "sacs_sable", "south", 0)
     # grande tente dortoir
     toile_canadienne(v, 12, 1, 8, 8, 3, "z", dechire=(5,))
-    for x, z, t_, f in ((11, 10, "lit_camp_militaire", "s"), (13, 13, "lit_camp_militaire", "s"), (11, 14, "c:matelas", "s"), (12, 12, "l:t1_tas_vetements", "s")):
+    for x, z, t_, f in ((11, 10, "lit_camp_militaire", "s"), (13, 13, "lit_camp_militaire", "s"), (11, 14, "=c:matelas", "s"), (12, 12, "l:t1_tas_vetements", "s")):
         try:
             pose(v, x, 1, z, t_, F4[f], 1)
         except Exception:  # noqa: BLE001
@@ -346,11 +388,11 @@ def camping_emplacement(v, alea, o):
         except Exception:  # noqa: BLE001
             return False
     if g == 0:                                                        # deux igloos autour du feu
-        p(3, 4, "tente_igloo", "s"), p(7, 4, "l:t2_tente_igloo", "s"), p(5, 8, "=campfire[lit=false,facing=south]", r=0), p(3, 8, "c:chaise_jardin", "e"), p(7, 8, "c:chaise_jardin", "o"), p(9, 7, "l:t2_glaciere", "o"), p(2, 6, "l:t1_sac_a_main", "s")
+        p(3, 4, "tente_igloo", "s"), p(7, 4, "l:t2_tente_igloo", "s"), p(5, 8, "=campfire[lit=false,facing=south]", r=0), p(3, 8, "=c:chaise_jardin", "e"), p(7, 8, "=c:chaise_jardin", "o"), p(9, 7, "l:t2_glaciere", "o"), p(2, 6, "l:t1_sac_a_main", "s")
         p(8, 10, "velo_abandonne", "s")
     elif g == 1:                                                      # grande canadienne
-        toile_canadienne(v, 4, 1, 2, 6, 2, "z")
-        p(4, 5, "l:t1_tas_vetements", "s", r=1), p(4, 3, "c:matelas", "s", r=1), p(8, 6, "table_pique_nique", "s"), p(9, 9, "barbecue", "o"), p(8, 3, "corde_linge", "s"), p(2, 10, "l:t2_materiel_camping", "s")
+        tente_maison(v, 4, 1, 2, 6, ("d:toile_rayee_bleue", "d:toile_rayee_rouge")[int(alea.integers(2))])
+        p(4, 5, "l:t1_tas_vetements", "s", r=1), p(4, 3, "=c:matelas", "s", r=1), p(8, 6, "table_pique_nique", "s"), p(9, 9, "barbecue", "o"), p(8, 3, "corde_linge", "s"), p(2, 10, "l:t2_materiel_camping", "s")
     elif g in (2, 4):                                                 # caravane et son auvent
         p(5, 3, ("l:t1_caravane_abandonnee", "l:t2_caravane_abandonnee")[g == 4], "e", r=1)
         c = "bleue" if g == 2 else "safran"
@@ -358,35 +400,43 @@ def camping_emplacement(v, alea, o):
             if v.lire(x, 3, 5) < 2 and v.lire(x, 3, 6) < 2:
                 v.pose(x, 3, 6, "d:auvent_toile_%s[facing=south]" % c)
         for x in (3, 8):
-            v.boite(x, 1, 7, x, 2, 7, "spruce_fence")
-        p(5, 8, "table_pique_nique", "s"), p(9, 8, "barbecue", "o"), p(2, 8, "transat" if g == 4 else "c:chaise_jardin", "e"), p(8, 10, "velo_abandonne", "s"), p(10, 6, "l:t1_poubelle_metal", "o") if g == 2 else p(10, 6, "l:t2_bidons_lait", "o")
+            v.boite(x, 1, 7, x, 2, 7, "iron_bars") if "chaine" == "" else (v.pose(x, 1, 7, "chain[axis=y]"), v.pose(x, 2, 7, "chain[axis=y]"))
+        p(5, 8, "table_pique_nique", "s"), p(9, 8, "barbecue", "o"), p(2, 8, "transat" if g == 4 else "=c:chaise_jardin", "e"), p(8, 10, "velo_abandonne", "s"), p(10, 6, "l:t1_poubelle_metal", "o") if g == 2 else p(10, 6, "l:t2_bidons_lait", "o")
     elif g == 3:                                                      # tente affaissée sur ce qu'elle contenait
         for x in range(2, 8):
             for z in range(3, 8):
                 d = abs(x - 4.5) / 3.2 + abs(z - 5) / 2.9
                 if d < 1.05:
                     v.pose(x, 1, z, "d:bache_kaki" if d < .32 else "d:bache_kaki_dalle[type=bottom]")
-        v.pose(4, 2, 5, "d:bache_kaki_dalle[type=bottom]"), v.pose(7, 1, 7, "spruce_fence"), v.pose(7, 2, 7, "d:bache_kaki_dalle[type=bottom]")
+        for x, z in ((4, 5), (5, 5), (4, 4)):
+            v.pose(x, 2 if v.lire(x, 1, z) > 1 and "dalle" not in v.nom_de(x, 1, z) else 1, z, "d:bache_kaki_dalle[type=bottom]")
+        cable(v, 7, 1, 6, "east", "2x1", 2), cable(v, 2, 1, 3, "west", "1x1", 1), cable(v, 5, 2, 7, "south", "1x1", 2)
         p(9, 5, "l:t1_valise_ouverte", "o"), p(3, 9, "l:t1_coffre_jouets", "s"), p(8, 9, "table_renversee", "s"), p(5, 10, "jonchee", "s")
-    elif g == 5:                                                      # brûlé : arceaux noircis, cendres
-        for z in (3, 5, 7):
-            v.pose(3, 1, z, "polished_blackstone_wall") if "minecraft:polished_blackstone_wall" in B.DEFS else None
-            v.pose(6, 1, z, "polished_blackstone_wall") if "minecraft:polished_blackstone_wall" in B.DEFS else None
-        p(5, 5, "matelas_brule", "s"), p(9, 4, "l:t1_fut_brule", "o"), p(9, 8, "l:t1_cadavre_zombie_7", "o"), p(3, 9, "chaise_metal", "s")
-    elif g == 6:                                                      # canadienne retournée par le vent, le fond en l'air
-        for z in range(3, 8):
-            v.pose(4, 1, z, "d:bache_kaki_dalle[type=bottom]")
-            for h in (1, 2):
-                v.pose(4 - h, h if h > 1 else 1, z, "d:bache_kaki_escalier[facing=west,half=top,shape=straight]"), v.pose(4 + h, h if h > 1 else 1, z, "d:bache_kaki_escalier[facing=east,half=top,shape=straight]")
-        p(8, 5, "l:t2_sac_randonnee", "o"), p(8, 8, "c:chaise_jardin", "o"), p(3, 9, "l:t2_glaciere", "s"), p(9, 3, "corde_linge", "s"), p(6, 9, "papiers_au_sol", "s")
+    elif g == 5:                                                      # brûlé : arceaux nus, cendres
+        for a, b, f in ((3, 5, "east"), (6, 5, "west"), (5, 3, "south"), (5, 6, "north")):
+            cable(v, a, 1, b, f, "1x1", 2)
+        p(8, 7, "matelas_brule", "s"), p(9, 4, "l:t1_fut_brule", "o"), p(8, 10, "l:t1_cadavre_zombie_7", "o"), p(3, 9, "chaise_metal", "s"), p(2, 3, "l:t1_pneus", "s")
+    elif g == 6:                                                      # igloo retourné par le vent, le fond en l'air, piquets arrachés
+        for x in range(3, 7):
+            for z in range(3, 7):
+                bx, bz = x in (3, 6), z in (3, 6)
+                if bx and bz:
+                    continue
+                if bx or bz:
+                    f = "east" if x == 3 else "west" if x == 6 else "south" if z == 3 else "north"
+                    v.pose(x, 1, z, "d:bache_kaki_escalier[facing=%s,half=top,shape=straight]" % f)
+                else:
+                    v.pose(x, 1, z, "d:bache_kaki_dalle[type=bottom]")
+        cable(v, 7, 1, 4, "east", "1x1", 2), cable(v, 4, 2, 6, "south", "1x1", 1)
+        p(9, 6, "l:t2_sac_randonnee", "o"), p(8, 9, "=c:chaise_jardin", "o"), p(3, 9, "l:t2_glaciere", "s"), p(8, 2, "corde_linge", "s"), p(6, 9, "papiers_au_sol", "s"), p(2, 7, "tente_igloo", "e")
     elif g == 7:                                                      # famille : canadienne basse, igloo des enfants, linge
-        toile_canadienne(v, 3, 1, 2, 5, 2, "z", dechire=(1,))
+        tente_maison(v, 3, 1, 2, 5, "d:toile_safran", dechire=(3,))
         p(7, 3, "tente_igloo", "s"), p(8, 6, "corde_linge", "s"), p(5, 9, "table_pique_nique", "s"), p(9, 9, "l:t1_poussette", "o"), p(2, 9, "l:t1_coffre_jouets", "e"), p(3, 4, "l:t1_panier_linge", "s", r=1)
     else:                                                             # fourgon aménagé
         p(5, 4, "l:t1_camionnette_bleue", "e", r=2)
         for x in range(4, 8):
             v.pose(x, 3, 7, "d:auvent_toile_bleue[facing=south]") if v.lire(x, 3, 7) < 2 else None
         for x in (4, 7):
-            v.boite(x, 1, 8, x, 2, 8, "spruce_fence")
-        p(8, 9, "table_pique_nique", "s"), p(2, 9, "transat", "s"), p(10, 7, "l:t2_glaciere", "o"), p(3, 10, "radio_cassette" if False else "c:radio_cassette", "s")
+            v.pose(x, 1, 8, "chain[axis=y]"), v.pose(x, 2, 8, "chain[axis=y]")
+        p(8, 9, "table_pique_nique", "s"), p(2, 9, "transat", "s"), p(10, 7, "l:t2_glaciere", "o"), p(3, 10, "=c:radio_cassette", "s")
     v.entree(5, 11)

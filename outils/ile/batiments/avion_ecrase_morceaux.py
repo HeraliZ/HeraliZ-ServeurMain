@@ -2,7 +2,7 @@
 Fuselage rond de 7 de large sur deux ponts : la cabine (rangées de sièges, on y marche) et la soute dessous (2 de haut). Axe nord-sud, NEZ AU SUD ; villes/avion_ecrase.py les tourne vers l'est.
 Hauteurs d'une tranche, depuis le ventre y0 : soute y0+1 et y0+2, plancher y0+3 (demi-dalle haute), cabine y0+4 à y0+6, hublots y0+5, plafond y0+7."""
 from _militaire import *  # noqa: F401,F403
-from _militaire import batiment, coin, semer, cuve_couchee, AIR  # noqa: F401
+from _militaire import batiment, coin, semer, AIR  # noqa: F401
 from _militaire_avions import Sym, da, st
 import math
 
@@ -12,7 +12,7 @@ G, H, HU, HB = "d:carlingue_grise", "d:panneau_carlingue", "d:panneau_carlingue_
 BA, BU, PG = "d:panneau_carlingue_bande", "d:panneau_carlingue_bande_use", "d:panneau_polaire_gris"
 COQUE = [(d, y) for d in (-3, 3) for y in range(2, 7)] + [(d, y) for d in (-2, 2) for y in (1, 7)] + [(d, y) for d in (-1, 0, 1) for y in (0, 7, 8)]      # cases de la peau, (travers, hauteur)
 VUES = {"avion_ecrase_cabine": [("Allée vers l'avant", 15.5, 3.62, 7.5, 0, 2), ("La déchirure", 1.5, 2.62, 17.5, 270, 0), ("Soute arrière", 15.5, 0.62, 2.0, 0, 2), ("Vers l'arrière", 15.8, 3.62, 26.5, 180, 4)],
-        "avion_ecrase_nez": [("Poste de pilotage", 12.5, 5.62, 15.4, 0, 6), ("Cabine avant", 12.6, 5.62, 4.6, 0, 4), ("De côté", 2.0, 2.62, 17.0, 285, -6)],
+        "avion_ecrase_nez": [("Poste de pilotage", 12.5, 5.62, 12.4, 0, 6), ("Cabine avant", 12.6, 5.62, 4.6, 0, 4), ("De côté", 2.0, 2.62, 17.0, 285, -6)],
         "avion_ecrase_queue": [("Dedans", 10.5, 4.62, 22.0, 180, 2)]}
 
 
@@ -57,6 +57,26 @@ def _dechirer(v, cx, y0, z0, sens, prof=4.0):
         for d in (-2, -1, 0, 1, 2):
             if k < min(t(d + 4), 1.6) - 0.4:
                 v.pose(cx + d, y0 + 3, z, AIR)
+
+
+def _nacelle(v, cx, y, z0, z1, creux=(), brule=0.18):
+    """Réacteur couché le long de z, 5 de diamètre, vraiment rond : 3, 5, 5, 5, 3 et des biais aux coins ; lèvres grises, tôle brûlée par plaques."""
+    al = v.alea
+    for z in range(z0, z1 + 1):
+        levre = z in (z0, z1)
+        for d in range(-2, 3):
+            for h in range(-2, 3):
+                if abs(d) == 2 and abs(h) == 2:
+                    continue
+                if z in creux and abs(d) < 2 and abs(h) < 2:
+                    e = AIR
+                elif abs(d) == 2 and abs(h) == 1:
+                    e = st(G, "west" if d > 0 else "east", h < 0)
+                elif abs(d) == 1 and h == 2:
+                    e = st(G, "west" if d > 0 else "east")
+                else:
+                    e = G if levre else HB if al.random() < brule else H
+                v.pose(cx + d, y + h, z, e)
 
 
 def _user(v, cx, y0, z0, z1, part=0.16):
@@ -112,7 +132,7 @@ def _marches(v, x, y, z, n, face="south", l=2):
         for k in range(l):
             v.pose(x + k, y + i, z + dz * i, st(G, face))
             for j in range(y, y + i):
-                v.pose(x + k, j, z + dz * i, "u:echaf_croix[facing=south]" if j == y + i - 1 else G)
+                v.pose(x + k, j, z + dz * i, HB if j == y + i - 1 else G)
 
 
 def _terre(v, cx, zs, y=1, part=0.8):
@@ -184,13 +204,13 @@ def avion_ecrase_cabine(v, alea, o):
     _rangees(v, cx, y0, range(za + 4, zb - 2, 2))
     # bagages : cabine T2 et T3, soutes T4
     semer(v, y0 + 4, [(cx + 1, 9, "t2_valise", "south"), (cx + 1, 13, "t2_sac_sport", "east"), (cx, 15, "t1_valise_ouverte", "south"), (cx + 1, 19, "t3_trousse_soins", "west"), (cx - 1, 21, "t2_trousse_secours", "south"),
-                      (cx + 1, 25, "t2_valises_anciennes", "south"), (cx, 28, "t3_valise_scientifique", "west"), (cx + 2, 11, "t2_sacoche", "west"), (cx - 2, 17, "t2_sac_randonnee", "east"), (cx + 2, 23, "t3_sac_secours", "west"),
+                      (cx + 2, 25, "t2_valises_anciennes", "west"), (cx + 1, 28, "t3_valise_scientifique", "west"), (cx + 2, 11, "t2_sacoche", "west"), (cx - 2, 17, "t2_sac_randonnee", "east"), (cx + 2, 23, "t3_sac_secours", "west"),
                       (cx, 13, "papiers_au_sol", "south"), (cx, 22, "jonchee", "south"), (cx + 1, 16, "chariot_repas", "south"), (cx, 19, "papiers_au_sol", "east")])
     coin(v, cx - 1, y0 + 1, 12, "t4_caisse_filet", "north")
     semer(v, y0 + 1, [(cx + 1, 11, "t4_cantine", "west"), (cx + 1, 8, "t2_valise", "west"), (cx - 1, 9, "t4_sac_marin", "east"), (cx + 1, 6, "t1_valise_ouverte", "south"), (cx, 7, "jonchee", "south"),
                       (cx, 22, "t4_caisse_bois_longue", "south"), (cx - 1, 24, "t4_caisse_medicale", "east"), (cx + 1, 25, "t2_malle", "west"), (cx + 1, 27, "t1_valise_ouverte", "north")])
     v.pose(cx, y0 + 1, 13, "lantern[hanging=false]")
-    _terre(v, cx, [z for z in range(za + 1, zb) if not 13 <= z <= 23])
+    _terre(v, cx, [z for z in range(za + 5, zb - 3) if not 13 <= z <= 23])      # rien au bord des tranchées
     v.entree(cx - 3, 1, "north")
     v.entree(cx + 3, 17, "east", principale=False)
 
@@ -203,39 +223,27 @@ def avion_ecrase_nez(v, alea, o):
     s = Sym(v, cx)
     for z in range(za, zc + 1):
         _tranche(v, cx, z, y0, z % 2 == 0 and z < 10)
-    # coiffe : quatre tranches qui s'affinent, pare-brise en deux rangs
+    # coiffe : le toit s'arrête au pare-brise (deux rangs de vitres noires), le dessous remonte, les flancs clairs se referment sur une pointe grise
     N = "black_stained_glass"
-    for z, w, bas, haut in ((15, 3, 1, 6), (16, 2, 1, 5), (17, 2, 2, 4), (18, 1, 2, 3)):
-        s.b(0, y0 + bas, z, w, y0 + haut, z, H)
-    s.b(0, y0, 15, 1, y0, 15, da(G, "top"))
-    s.b(2, y0 + 1, 15, 2, y0 + 1, 15, st(G, "west", True))
-    s.p(3, y0 + 1, 15, AIR)
-    s.p(3, y0 + 2, 15, st(G, "west", True))
-    s.p(3, y0 + 4, 15, BA)
-    s.p(3, y0 + 5, 15, N)
-    s.p(3, y0 + 6, 15, st(G, "west"))
+    _tranche(v, cx, 15, y0, False)
+    s.b(0, y0 + 8, 15, 1, y0 + 8, 15, AIR)
+    s.b(0, y0 + 7, 15, 2, y0 + 7, 15, st(G, "north"))
     s.b(0, y0 + 6, 15, 2, y0 + 6, 15, N)
-    s.b(0, y0 + 7, 15, 1, y0 + 7, 15, st(G, "north"))
-    s.p(2, y0 + 7, 15, AIR)
-    s.b(0, y0 + 4, 15, 2, y0 + 5, 15, AIR)
-    s.b(0, y0 + 3, 15, 2, y0 + 3, 15, da(G, "top"))
-    s.b(0, y0 + 6, 16, 1, y0 + 6, 16, st(G, "north"))
-    s.b(0, y0 + 5, 16, 1, y0 + 5, 16, N)
-    s.p(2, y0 + 5, 16, N)
-    s.p(2, y0 + 4, 16, BA)
-    s.p(3, y0 + 4, 16, st(G, "north"))
-    s.p(3, y0 + 3, 16, st(G, "north", True))
-    s.b(0, y0 + 1, 16, 1, y0 + 1, 16, st(G, "north", True))
-    s.p(2, y0 + 1, 16, AIR)
-    s.p(2, y0 + 2, 16, st(G, "west", True))
-    s.b(0, y0 + 5, 17, 1, y0 + 5, 17, st(G, "north"))
-    s.p(2, y0 + 4, 17, st(G, "north"))
-    s.p(2, y0 + 2, 17, st(G, "north", True))
-    s.b(0, y0 + 2, 17, 1, y0 + 2, 17, st(G, "north", True))
-    s.b(0, y0 + 4, 18, 1, y0 + 4, 18, st(G, "north"))
-    s.b(0, y0 + 3, 18, 1, y0 + 3, 18, G)
+    s.p(3, y0 + 5, 15, N)
+    s.b(0, y0 + 2, 16, 3, y0 + 4, 16, H)
+    s.p(3, y0 + 4, 16, BA)
+    s.b(0, y0 + 5, 16, 2, y0 + 5, 16, N)
+    s.p(3, y0 + 5, 16, st(G, "north"))
+    s.p(3, y0 + 2, 16, st(G, "west", True))
+    s.b(0, y0 + 1, 16, 2, y0 + 1, 16, st(G, "north", True))
+    s.b(0, y0 + 2, 17, 2, y0 + 3, 17, H)
+    s.b(0, y0 + 4, 17, 2, y0 + 4, 17, st(G, "north"))
+    s.p(3, y0 + 3, 17, st(G, "north"))
+    s.p(3, y0 + 2, 17, st(G, "north", True))
     s.b(0, y0 + 2, 18, 1, y0 + 2, 18, st(G, "north", True))
-    v.pose(cx, y0 + 3, 19, da(G, "top"))
+    s.b(0, y0 + 3, 18, 1, y0 + 3, 18, st(G, "north"))
+    s.p(2, y0 + 2, 18, da(G, "top"))
+    v.pose(cx, y0 + 2, 19, da(G, "top"))
     _dechirer(v, cx, y0, za, 1, 3.6)
     _user(v, cx, y0, za + 2, zc, 0.12)
     # porte avant : toboggan gonflé à l'ouest, porte de service fermée à l'est
@@ -261,7 +269,7 @@ def avion_ecrase_nez(v, alea, o):
     _plancher(v, cx, y0, za + 2, 12)
     semer(v, y0 + 4, [(cx, 9, "chariot_repas", "south"), (cx + 1, 7, "t2_valise", "west"), (cx + 1, 11, "t3_trousse_soins", "west"), (cx + 2, 5, "t1_valise_ouverte", "south"), (cx + 2, 12, "t2_sacoche", "west"), (cx, 12, "papiers_au_sol", "south")])
     semer(v, y0 + 1, [(cx, 9, "t4_caisse_radio", "north"), (cx + 1, 6, "t2_valises_anciennes", "west"), (cx - 1, 7, "cables_au_sol", "south")])
-    _terre(v, cx, range(za + 1, 15), 1, 0.7)
+    _terre(v, cx, range(za + 4, 15), 1, 0.7)
     for x, z in ((cx - 4, 11), (cx - 4, 12), (cx - 5, 11), (cx - 5, 12)):
         if "couche_terre" in (v.nom_de(x, 1, z) or ""):
             v.pose(x, 1, z, AIR)
@@ -351,13 +359,11 @@ def avion_ecrase_aile(v, alea, o):
                 if z in (ar + 1, av - 1) and i < 22 and y > 1 and not demi:
                     v.pose(x, y - 1, z, da(G, "top"))
     # réacteur sous l'aile, à demi enterré, entrée d'air vers le nez
-    cuve_couchee(v, 13, 19, 1, 11, "z", mat=H, esc=G + "_escalier", frettes=(13, 19), fmat=G, creux=(19,))
+    _nacelle(v, 11, 1, 13, 19, (19,))
     for x in (10, 11, 12):
         for y in (0, 1, 2):
             v.pose(x, y, 18, "polished_blackstone")
         v.pose(x, 0, 19, "coarse_dirt")
-    for x, y, z in ((9, 2, 15), (9, 1, 16), (13, 2, 14), (11, 3, 15), (12, 3, 16)):
-        v.pose(x, y, z, HB)
     semer(v, 1, [(5, 18, "t3_loot_crash_2", "south"), (17, 13, "gravats", "south"), (20, 3, "d:pneu", "south"), (7, 2, "cables_au_sol", "south")])
     for z in range(6, 13, 2):                                        # longerons à nu à l'emplanture
         v.pose(2 + int(dent[z % 14]), 1, z, "iron_bars")
@@ -369,22 +375,22 @@ def avion_ecrase_bout_aile(v, alea, o):
     v.notes["sol"] = "enterre"
     dent = v.alea.uniform(0, 2.2, 11)
     for i in range(17):
-        av, ar, h = 8 - int(i * 0.18), 2 + int(i * 0.10), 0.0 + i * 0.26
+        av, ar, h = 8 - int(i * 0.18), 2 + int(i * 0.10), 0.0 + i * 0.13
         for z in range(ar, av + 1):
             if i < dent[z]:
                 continue
             v.pose(1 + i, int(h), z, HB if i < dent[z] + 1 else da(G, "top" if h % 1 >= 0.5 else "bottom") if h >= 1 else G)
     for z in range(4, 7):                                            # ailette du bout
-        for y in range(4, 7):
-            if z - 4 >= y - 5:
-                v.pose(17, y, z, BA if y == 5 else H)
+        for y in range(2, 6):
+            if z - 4 >= y - 4:
+                v.pose(17, y, z, BA if y == 4 else H)
     v.entree(8, 10, "south")
 
 
 @batiment("avion_ecrase_reacteur", "petit", (13, 8, 18), niveau=2, zones=("epave_avion",), cave=4, unique=True, garnir=False, note="réacteur droit, tombé le premier : à demi enterré dans son sillon")
 def avion_ecrase_reacteur(v, alea, o):
     v.notes["sol"] = "enterre"
-    cuve_couchee(v, 6, 13, 2, 6, "z", mat=H, esc=G + "_escalier", frettes=(6, 9, 13), fmat=G, creux=(12, 13))
+    _nacelle(v, 6, 2, 6, 13, (12, 13), 0.3)
     for x in (5, 6, 7):
         for y in (1, 2, 3):
             v.pose(x, y, 11, "polished_blackstone")
@@ -392,10 +398,11 @@ def avion_ecrase_reacteur(v, alea, o):
     for z, r in ((5, 1), (4, 1), (3, 0)):                            # tuyère
         for x in range(6 - r, 7 + r):
             for y in range(2 - r, 3 + r):
-                v.pose(x, y, z, HB if z == 5 else G)
-    for x, y, z in ((4, 3, 8), (5, 4, 9), (6, 4, 10), (8, 3, 11), (4, 2, 7), (7, 4, 8)):
-        v.pose(x, y, z, HB)
-    for x, y, z in ((6, 4, 11), (7, 4, 11)):                         # capot ouvert
-        v.pose(x, y, z, AIR)
+                if r and abs(x - 6) == 1 and abs(y - 2) == 1:
+                    v.pose(x, y, z, st(G, "west" if x > 6 else "east", y < 2))
+                else:
+                    v.pose(x, y, z, HB if z == 5 else G)
+    for x, y, z in ((6, 4, 10), (7, 4, 10), (7, 4, 9)):              # capot arraché
+        v.pose(x, y, z, "iron_bars" if x == 6 else AIR)
     semer(v, 1, [(10, 6, "t2_loot_crash_7", "south"), (2, 9, "gravats", "south"), (10, 12, "cables_au_sol", "west")])
     v.entree(6, 15, "south")

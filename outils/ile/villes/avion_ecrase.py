@@ -91,7 +91,7 @@ def amenager(T, poses):
     # troncs couchés dans le sens de la glissade, arbres morts et brûlés sur les bords
     for x, z, f in ((-1684, 60, "south"), (-1693, 47, "north"), (-1642, 53, "south"), (-1641, 37, "north"), (-1628, 29, "south"), (-1609, 41, "south"), (-1676, 24, "south"), (-1656, 27, "north")):
         L.pose(x, z, "tronc_couche", f)
-    for k, (x, z) in enumerate(((-1690, 63), (-1682, 42), (-1696, 45), (-1644, 41), (-1640, 57), (-1630, 33), (-1614, 36), (-1611, 48), (-1680, 21), (-1642, 26), (-1645, 12), (-1671, 8), (-1656, 66), (-1713, 28), (-1686, 9))):
+    for k, (x, z) in enumerate(((-1690, 63), (-1696, 45), (-1644, 41), (-1640, 57), (-1630, 33), (-1614, 36), (-1611, 48), (-1688, 26), (-1642, 26), (-1645, 12), (-1671, 8), (-1656, 66), (-1713, 28), (-1682, -2))):
         if L.libre(x, z):
             A3.arbre(L.v, *ici(x, z), "arbre_mort", forme=(0, 2, 7, 8, 11, 3)[k % 6], quarts=k % 4)
             L.pris[z - L.z0, x - L.x0] = True
@@ -100,24 +100,23 @@ def amenager(T, poses):
                        (-1643, 47, "siege_avion", "west"), (-1640, 50, "siege_avion_double", "south"), (-1638, 41, "siege_avion", "south"), (-1697, 53, "galley_avion", "north"),
                        (-1700, 60, "t2_valise", "south"), (-1695, 55, "t1_valise_ouverte", "east"), (-1690, 57, "t1_tas_vetements", "south"), (-1686, 57, "t2_sac_sport", "west"), (-1681, 47, "t1_valise_ouverte", "south"),
                        (-1678, 54, "t2_valises_anciennes", "south"), (-1646, 46, "t1_valise_ouverte", "south"), (-1642, 50, "t2_loot_crash_7", "south"), (-1639, 47, "t1_grand_cabas", "south"), (-1637, 38, "t2_sac_randonnee", "west"),
-                       (-1702, 40, "t1_valise_ouverte", "west"), (-1696, 30, "t2_valise", "south"), (-1704, 29, "t1_sac_a_main", "south"), (-1684, 33, "t3_loot_crash_2", "south"), (-1674, 63, "t3_valise_arme", "south"),
+                       (-1702, 40, "t1_valise_ouverte", "west"), (-1696, 30, "t2_valise", "south"), (-1704, 29, "t1_sac_a_main", "south"), (-1691, 37, "t3_loot_crash_2", "south"), (-1674, 63, "t3_valise_arme", "south"),
                        (-1688, 60, "gravats", "south"), (-1676, 46, "cables_au_sol", "south"), (-1694, 60, "d:pneu", "south"), (-1693, 60, "d:pneu", "south"), (-1670, 28, "d:gravats[taille=moyen]", "south"), (-1647, 57, "chariot_repas", "south"),
-                       (-1689, 35, "t1_cadavre_zombie_7", "south"), (-1641, 62, "t1_cadavre_zombie_3", "east"), (-1712, 60, "t1_cadavre_zombie_14", "south")):
+                       (-1676, 34, "t1_cadavre_zombie_7", "south"), (-1641, 62, "t1_cadavre_zombie_3", "east"), (-1712, 60, "t1_cadavre_zombie_14", "south")):
         L.pose(x, z, n, f)
     # campement des survivants, entre la cabine et le chemin
-    for x, z, n, f in ((-1642, 70, "feu_de_camp", "south"), (-1644, 71, "siege_avion_double", "east"), (-1642, 73, "siege_avion_double", "north"), (-1639, 70, "siege_avion", "west"), (-1636, 72, "t2_tente_igloo", "west"), (-1637, 67, "t3_tente_igloo", "south"),
-                       (-1647, 67, "sac_couchage", "south"), (-1647, 69, "sac_couchage", "south"), (-1640, 75, "t2_materiel_camping", "north"), (-1645, 74, "t1_jerricans", "south"), (-1646, 65, "t2_trousse_secours", "south"),
-                       (-1634, 69, "t1_caisse_supermarche", "west"), (-1643, 66, "t3_gilet_caisse", "south"), (-1649, 72, "papiers_au_sol", "south"), (-1632, 74, "nourriture2_glaciere", "west"),
+    for x, z, n, f in ((-1642, 70, "campfire[lit=false,signal_fire=false]", "south"), (-1644, 71, "siege_avion_double", "east"), (-1642, 73, "siege_avion_double", "north"), (-1639, 70, "siege_avion", "west"), (-1636, 72, "t2_tente_igloo", "west"), (-1637, 67, "t3_tente_igloo", "south"),
+                       (-1648, 68, "t1_matelas", "south"), (-1640, 75, "t2_materiel_camping", "north"), (-1645, 74, "t1_jerricans", "south"), (-1646, 65, "t2_trousse_secours", "south"),
+                       (-1634, 69, "t1_caisse_supermarche", "west"), (-1643, 66, "t3_gilet_caisse", "south"), (-1649, 72, "papiers_au_sol", "south"), (-1632, 74, "t2_glaciere", "west"),
                        (-1628, 68, "sac_mortuaire", "south"), (-1626, 68, "sac_mortuaire", "south"), (-1624, 68, "sac_mortuaire", "south")):
         L.pose(x, z, n, f)
-    if L.libre(-1660, 72):                                           # voile de parachute tendue en abri, au bout du camp
-        poser_grand(L.v, *ici(-1660, 72), "voile_parachute", "south")
-        L.pris[72 - L.z0:80 - L.z0, -1660 - L.x0:-1652 - L.x0] = True
+    poser_grand(L.v, *ici(-1687, 34), "voile_parachute", "south")    # un colis de secours largué trop tard, sa voile affaissée
+    L.pris[34 - L.z0:42 - L.z0, -1687 - L.x0:-1679 - L.x0] = True
     # « SOS » en draps blancs, lisible du ciel, le haut des lettres au nord
     for i, g in enumerate(("#####,#....,#....,#####,....#,....#,#####", "#####,#...#,#...#,#...#,#...#,#...#,#####", "#####,#....,#....,#####,....#,....#,#####")):
         for r, l in enumerate(g.split(",")):
             for k, ch in enumerate(l):
-                x, z = -1682 + i * 7 + k, 16 + r
+                x, z = -1687 + i * 7 + k, 13 + r
                 if ch == "#" and L.libre(x, z):
                     L.v.pose(*ici(x, z), "white_carpet")
                     L.pris[z - L.z0, x - L.x0] = True

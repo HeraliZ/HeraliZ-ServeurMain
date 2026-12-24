@@ -96,7 +96,7 @@ def combler(T, profond=6.5):
     douce ; les grandes cuvettes naturelles restent. Renvoie [(x, z, profondeur, cases du creux)]."""
     N = T["h"].shape[0]; O = N // 2; faits = []
     for _ in range(3):
-        l = [c for c in creux(T) if c[0] > profond or (c[0] > 3.5 and c[1] < 60)]
+        l = [c for c in creux(T) if c[0] > profond or (c[0] > 4.5 and c[1] < 500) or c[1] < 60]
         if not l: break
         for prof, cases, z, x, b, masque in l:
             r = int(nd.distance_transform_edt(np.pad(masque, 1)).max()) + 5; M = 2 * r + 24; s = tuple(slice(max(0, w.start - M), min(N, w.stop + M)) for w in b); h, n, m = T["h"][s], T["n"][s], T["mat"][s]
@@ -104,8 +104,8 @@ def combler(T, profond=6.5):
             P = np.pad(S, r, mode="edge"); F = nd.minimum_filter(nd.maximum_filter(P, footprint=D), footprint=D)[r:-r, r:-r]; dedans = np.zeros(S.shape, bool); dedans[b[0].start - s[0].start:b[0].stop - s[0].start, b[1].start - s[1].start:b[1].stop - s[1].start] = masque
             lab, _k = nd.label((F - S > 0.6) & monter(S, dedans)); R = lab == lab[z - s[0].start, x - s[1].start]
             di = nd.distance_transform_edt(R); w = lisse(0, 5, di); G = nd.gaussian_filter(F, 3.0); neuf = np.maximum(S, F + (np.minimum(G, F + 1.5) - F) * w); e = np.rint(neuf * 8).astype(int); R &= T["eau"][s] < -90
-            h[R] = (e // 8)[R]; n[R] = (e % 8)[R]; tour = nd.binary_dilation(R, np.ones((3, 3)), iterations=7) & ~R; mous = tour & np.isin(m, MOUS + (MA.NEIGE,)) & (S > np.median(S[tour]) - 4)
-            mt = np.bincount(m[mous]).argmax() if mous.any() else MA.HERBE; dur = R & (np.isin(m, DURS + (MA.ROCHE, MA.GRAVIER, MA.GALETS)) | (mt == MA.NEIGE)); m[dur] = mt
+            h[R] = (e // 8)[R]; n[R] = (e % 8)[R]; ys = np.where(T["eau"][s] > -90, np.maximum(h, T["eau"][s]), h); chute = h - nd.minimum_filter(ys, footprint=np.array([[0, 1, 0], [1, 1, 1], [0, 1, 0]])); tour = nd.binary_dilation(R, np.ones((3, 3)), iterations=7) & ~R; mous = tour & np.isin(m, MOUS + (MA.NEIGE,)) & (S > np.median(S[tour]) - 4)
+            mt = np.bincount(m[mous]).argmax() if mous.any() else MA.HERBE; dur = R & (np.isin(m, DURS + (MA.ROCHE, MA.GRAVIER, MA.GALETS)) | (mt == MA.NEIGE)); m[dur] = mt; m[nd.binary_dilation(R, np.ones((3, 3)), iterations=5) & np.isin(m, DURS) & (chute < 3) & (T["eau"][s] < -90)] = mt          # l'ancien mur du trou n'est plus un mur
             if mt == MA.NEIGE and mous.any():
                 p = np.argwhere(mous & (m == mt))[0]; T["foret"][s][R] = 0; T["essence"][s][R] = 0; T["bio"][s][R] = T["bio"][s][p[0], p[1]]
             faits.append((x - O, z - O, round(prof, 1), cases))

@@ -331,10 +331,11 @@ def dessiner():
     J.trottoirs(v, rues=("grande_rue", "rue_du_pont", "rue_de_la_gare", "rue_du_telepherique"))
     J.garees(v, part=.22)
     J.scenes_de_rue(v, 3)
-    for e in v.des.obj:                                                  # que des sapins ici, et quelques arbres morts : aucun feuillu vert
-        if e[0] == "arbre" and e[3] in ("chene", "hetre", "bouleau", "saule", "pin"):
-            e[3], e[4] = "sapin_neige", int(e[4]) % 8
     J.vie_de_rue(v)
+    v.des.obj = [e for e in v.des.obj if not (e[0] == "arbre" and str(e[3]).startswith("buisson"))]
+    for e in v.des.obj:                                                  # que des sapins ici, et quelques arbres morts : aucun feuillu vert, quelle que soit l'espèce demandée
+        if e[0] == "arbre" and e[3] not in ("sapin_neige", "mort"):
+            e[3], e[4] = "sapin_neige", int(e[4]) % 8
     J.arbres_modeles(v)
     v.sauver()
     print(n, "sapins ajoutés")

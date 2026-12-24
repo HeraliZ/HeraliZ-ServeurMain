@@ -89,11 +89,10 @@ def places(T):
     for q in PL.ZONES + PL.HAMEAUX: libre &= np.hypot(xx - q["x"], zz - q["z"]) > q["r"] + 48
     for q in PL.LIEUX: libre &= np.hypot(xx - q["x"], zz - q["z"]) > q["r"] + 60
     froid = np.isin(BI, (10, 11)); df = nd.distance_transform_edt(~froid) * k; out, pris, tour = [], [], [0]
-    def essayer(masque, n, ecart, tailles, fab):                        # un tirage à part pour chaque famille : une route de plus ne déplace pas tout le reste
-        tour[0] += 1; rg = np.random.default_rng(2412 + tour[0]); i, j = np.nonzero(masque); c = 0
-        if not len(i): return
-        for q in rg.permutation(len(i))[:4000]:
-            x, z = int(xx[i[q], j[q]]), int(zz[i[q], j[q]]); R, Ht = tailles[int(rg.integers(len(tailles)))]
+    def essayer(masque, n, ecart, tailles, fab):                        # ordre et taille tirés de la position de chaque case, pour chaque famille à part : une route de plus ne déplace rien d'autre
+        tour[0] += 1; rg = np.random.default_rng(2412 + tour[0]); rang, quel = rg.random((1024, 1024)), rg.integers(0, len(tailles), (1024, 1024)); i, j = np.nonzero(masque); c = 0
+        for q in np.argsort(rang[i, j], kind="stable")[:4000]:
+            x, z = int(xx[i[q], j[q]]), int(zz[i[q], j[q]]); R, Ht = tailles[int(quel[i[q], j[q]])]
             if any(math.hypot(x - a, z - b) < ecart + R + s for a, b, s in pris): continue
             w = (slice(max(0, i[q] - R // k - 1), i[q] + R // k + 2), slice(max(0, j[q] - R // k - 1), j[q] + R // k + 2))
             o = fab(x, z, R, Ht, w)

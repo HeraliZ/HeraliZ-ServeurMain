@@ -117,7 +117,14 @@ def dessiner():
     J.garees(v, part=.22)
     J.scenes_de_rue(v, 5)
     J.vie_de_rue(v)
+    J.grand_objet(v, "kiosque_journaux", -664, 878, "south", rayon=18, zones=(7,))
+    J.affiches(v, [("grande_rue", 34, "d"), ("grande_rue", -36, "d"), ("route_plaine", -20, "g")])
+    for x, z, f in ((-722, 832, "south"), (-694, 826, "east"), (-676, 896, "north")):
+        J.grand_objet(v, "table_pique_nique", x, z, f, rayon=14, zones=(0, 7), devant=1)
+    J.grand_objet(v, "charrette_foin", -628, 792, "east", rayon=18, devant=1, lot=True)
+    J.grand_objet(v, "tracteur_rouille", -590, 834, "south", rayon=18, devant=1, lot=True)
     J.arbres_modeles(v)
+    J.degager_vues(v, VUES)
     v.sauver()
     return v
 

@@ -7,6 +7,7 @@ cours, parkings et mobilier de rue. Chaque ville est un fichier villes/<zone>.py
 Repères : x vers l'est, z vers le sud ; quarts de tour : 0 façade au sud, 1 à l'ouest, 2 au nord, 3 à l'est."""
 import json
 import math
+import os
 import sys
 import zlib
 from pathlib import Path
@@ -911,7 +912,7 @@ def sauver(s):
     d["cle"] = "%08x" % (zlib.crc32(json.dumps([voies, poses, s.des.obj], ensure_ascii=False, default=float).encode()) & 0xffffffff)      # la même dans les deux fichiers : une ville dépareillée est refusée
     q = getattr(s.des, "quai", np.zeros((1, 1), np.uint8))
     import os                                                         # les deux fichiers d'un coup : l'assembleur ne lit jamais une ville à moitié écrite
-    f, g = ICI / ("_%s.json" % s.id), ICI / ("_%s.npz" % s.id)
+    f, g = fichiers(s.id, True)
     np.savez_compressed(str(g) + ".tmp.npz", sol=s.des.sol, cloture=s.des.cloture, lot=s.lot, nappe=s.des.nappe, fixe=s.des.fixe, quai=q, quai_y=getattr(s.des, "quai_y", np.zeros((1, 1), np.int16)), cle=np.array(d["cle"]))
     Path(str(f) + ".tmp").write_text(json.dumps(d, ensure_ascii=False))
     os.replace(str(g) + ".tmp.npz", g)
@@ -926,9 +927,17 @@ def time_():
 Ville.sauver = sauver
 
 
+def fichiers(ident, ecrire=False):
+    """Les deux fichiers d'un lieu. HZ_VILLES=<dossier> : ceux d'un essai mis de côté (lus là s'ils y sont, écrits là), sans toucher à la version en place."""
+    d = os.environ.get("HZ_VILLES")
+    if d and (ecrire or (Path(d) / ("_%s.json" % ident)).exists()):
+        return Path(d) / ("_%s.json" % ident), Path(d) / ("_%s.npz" % ident)
+    return ICI / ("_%s.json" % ident), ICI / ("_%s.npz" % ident)
+
+
 def depareille(ident):
     """None si les deux fichiers d'un lieu viennent du même calcul, sinon la phrase qui le dit. Une ville = _<lieu>.json (maisons, rues, objets) + _<lieu>.npz (sols, clôtures, parcelles)."""
-    f, g = ICI / ("_%s.json" % ident), ICI / ("_%s.npz" % ident)
+    f, g = fichiers(ident)
     if not f.exists():
         return None
     if not g.exists():
@@ -946,7 +955,7 @@ def depareille(ident):
 
 def lire(ident):
     """(VOIES, POSES) d'une ville déjà calculée."""
-    f = ICI / ("_%s.json" % ident)
+    f = fichiers(ident)[0]
     if not f.exists():
         return [], []
     d = json.loads(f.read_text())
@@ -1396,14 +1405,14 @@ def libre_ou(c, pris):
 
 def amenager(ident, T, poses=()):
     """Appelé par l'assembleur quand le sol est fini : jardins, clôtures, mobilier de rue. Rend (points [n, 4], butin)."""
-    f = ICI / ("_%s.json" % ident)
+    f = fichiers(ident)[0]
     if not f.exists():
         return np.zeros((0, 4), np.int64), []
     d = json.loads(f.read_text())
     e = depareille(ident)
     if e:
         raise RuntimeError(e)
-    z = np.load(ICI / ("_%s.npz" % ident))
+    z = np.load(fichiers(ident)[1])
     sol, clo, lot = z["sol"], z["cloture"], z["lot"]
     x0, z0 = d["x0"], d["z0"]
     ici, plan_ = {(p[0], int(p[2]), int(p[3])) for p in d["poses"]}, {(p["nom"], p["x"], p["z"]) for p in poses}
@@ -1491,6 +1500,10 @@ def amenager(ident, T, poses=()):
         for k in d.get("canaux", ()):
             m &= ~(T["occupe"][c] == 7)
         tendre_nappe(h, n, m, np.where(mouille, T["eau"][c] + .6, -999))
+    # le long d'une ruelle pavée, les devants de porte sont en pavés comme elle, jamais en dalles pâles
+    d_rue, (jr, ir) = nd.distance_transform_edt(~voie, return_indices=True)
+    ruelle = np.isin(mat[jr, ir], (42, 56)) & np.isin(occ[jr, ir], (1, 2))
+    sol[(sol == SOL["dalles"]) & ruelle & (d_rue <= 7.5) & ~voie] = SOL["paves"]
     # sols
     for k, (nom, m, blocs, _) in enumerate(SOLS):
         t = (sol == k) & ~voie
@@ -1514,25 +1527,28 @@ def amenager(ident, T, poses=()):
     DURS = [SOL[q] for q in ("dalles", "paves", "beton", "asphalte", "pave_rond", "pierre", "planches", "dalle_sable", "neuf")]
     dur = np.isin(sol, DURS)
     acc = (occ == 2) & (mat < 40)                                     # filet d'herbe que les routes laissent au bord du trottoir
-    A = (voie & ~acc) | dur | bati
+    molle = voie & np.isin(mat, (46, 47, 48, 49, 50, 51, 52, 53))       # chemins de gravier, de terre, de neige, de sable : pas une surface dure, rien n'est dallé contre eux
+    voie_dure = voie & ~molle
+    A = (voie_dure & ~acc) | dur | bati
     f = np.zeros_like(A)                                              # bande d'herbe d'un à quatre blocs prise entre deux surfaces dures (trottoir, place, dallage, façade)
     for e in (np.ones((1, 5), bool), np.ones((5, 1), bool), np.eye(4, dtype=bool), np.eye(4, dtype=bool)[::-1]):
         f |= nd.binary_closing(np.pad(A, 4), e)[4:-4, 4:-4]
-    f &= ~A & (clo == 0) & (nd.distance_transform_edt(~voie) <= 4.5) & ~(T["eau"][c] > h) & (occ != 5)
+    penche = np.hypot(*np.gradient(nd.gaussian_filter((h + n / 8.0).astype(np.float32), 1.2))) >= .45      # jamais de dalles sur un talus
+    f &= ~A & ~molle & ~penche & (clo == 0) & (nd.distance_transform_edt(~voie_dure) <= 4.5) & ~(T["eau"][c] > h) & (occ != 5)
     herbe = np.isin(sol, (0, SOL["pelouse"], SOL["herbe_haute"]))          # plates-bandes et pieds d'arbres restent en terre
     f &= herbe
-    reste = ~(A | f) & (clo == 0) & (occ != 5) & ~(T["eau"][c] > h)
+    reste = ~(A | f) & (clo == 0) & (occ != 5) & ~(T["eau"][c] > h)       # un chemin de terre fait partie du reste : l'herbe qui le borde n'est pas enfermée
     lab, k = nd.label(reste)                                           # petit reste d'herbe enfermé entre des trottoirs, des dalles et des murs : dallé en entier
     if k:
         aire = np.bincount(lab.ravel(), minlength=k + 1)
         aire[0] = 10 ** 9
-        f |= (aire[lab] < 48) & herbe & (nd.distance_transform_edt(~voie) <= 9)
+        f |= (aire[lab] < 48) & herbe & ~molle & ~penche & (nd.distance_transform_edt(~voie_dure) <= 9)
     mat[f & acc] = 43                                                 # le trottoir va jusqu'au dallage
     f &= ~voie
     if f.any():
         _, (jj, ii) = nd.distance_transform_edt(~dur, return_indices=True)
         code = sol[jj, ii][f]
-        sol[f] = np.where(np.isin(code, DURS) & (nd.distance_transform_edt(~dur)[f] <= 6), code, SOL["dalles"])
+        sol[f] = np.where(ruelle[f], SOL["paves"], np.where(np.isin(code, DURS) & (nd.distance_transform_edt(~dur)[f] <= 6), code, SOL["dalles"]))
         i8 = {k: (B.ID(SOLS[k][2][0]), np.array([0] + [B.ID("%s[niveau=%d]" % (SOLS[k][2][1], q)) for q in range(1, 9)]) if SOLS[k][2][1] else None) for k in np.unique(sol[f])}
         for j, i in np.argwhere(f):
             pl, co = i8[sol[j, i]]
@@ -1557,7 +1573,8 @@ def amenager(ident, T, poses=()):
     up = t & (n >= 4)
     h[up] += 1
     n[t] = 0
-    murs = t & np.isin(clo, [CLO[q] for q in ("muret", "muret_mousse", "muret_beton", "parapet")])
+    bas_ = t & np.isin(clo, [CLO[q] for q in ("muret", "muret_mousse", "muret_beton", "parapet")])
+    murs = bas_ | t & np.isin(clo, [CLO[q] for q in ("mur_haut", "mur_brique", "mur_enduit", "mur_grille", "palissade", "pilier", "pilier_haut", "pilier_brique")])
     lab, k = nd.label(nd.binary_dilation(murs, np.ones((3, 3)), 2), np.ones((3, 3)))      # les deux bouts d'un muret coupé par une entrée vont ensemble
     pente = np.zeros(k + 1, bool)                                      # muret en pente ou en biais : blocs pleins et dessus lissé, sinon chaque marche et chaque décalage fait un créneau
     faite = None
@@ -1567,13 +1584,23 @@ def amenager(ident, T, poses=()):
         bas, haut_ = np.where(murs, h, 9999), np.where(murs, h, -9999)
         a_, b_ = np.pad(murs, 1), slice(1, -1)
         ew, ns = a_[1:-1, :-2] | a_[1:-1, 2:], a_[:-2, 1:-1] | a_[2:, 1:-1]
-        nb, coins = nd.sum(murs, lab, l), nd.sum(murs & ew & ns, lab, l)
+        nb, coins = nd.sum(bas_, lab, l), nd.sum(bas_ & ew & ns, lab, l)
         pente[1:] = (nd.maximum(haut_, lab, l) > nd.minimum(bas, lab, l)) | (coins > np.maximum(5, .16 * nb))
         pds = nd.gaussian_filter(murs.astype(float), 3.0)
         faite = np.where(murs, np.floor(nd.gaussian_filter(g, 3.0) / np.maximum(pds, 1e-6) + .5), 0).astype(int) + 1      # dessus du muret
     for j, i in np.argwhere(t):
         nom = CLOTURES[clo[j, i] - 1][0]
         y = int(h[j, i]) + 1
+        if murs[j, i] and not bas_[j, i] and pente[lab[j, i]]:             # mur haut dans une pente : le chaperon file droit, le pied descend jusqu'au sol
+            pile = pile_cloture(nom, hachage(i + x0, j + z0, 3))
+            y_ = max(y - 1, min(y + 1, int(faite[j, i])))
+            for q in range(y, y_):
+                P.pts.append((i + x0, q, j + z0, B.ID(pile[0] if "slab" not in pile[0] else "stone_bricks")))
+            for q, e in enumerate(pile):
+                if y_ + q >= y:
+                    P.pts.append((i + x0, y_ + q, j + z0, B.ID(e)))
+            occ[j, i] = 7
+            continue
         if murs[j, i] and pente[lab[j, i]]:
             for y_ in range(y, max(y, min(y + 1, int(faite[j, i]))) + 1):
                 P.pts.append((i + x0, y_, j + z0, B.ID("stone_bricks" if nom != "muret_mousse" or hachage(i + x0, j + z0, 3) > .4 else "mossy_stone_bricks")))
@@ -1611,7 +1638,7 @@ def amenager(ident, T, poses=()):
     rate, feuilles, tenu = 0, [], set(cages)
     from volume import CONT, PROPS, cellule
 
-    def place_prise(t, x, z_, e):
+    def emprise(t, x, z_, e):
         if t == "c" or t == "voiture" and e[3] in CONT:
             l = {(x + q[0], z_ + q[2]) for q in (cellule(k, e[4]) for k in CONT[e[3]]["cellules"])}
         elif t == "m":
@@ -1623,11 +1650,45 @@ def amenager(ident, T, poses=()):
         elif t == "voiture":
             l = {(x + a_, z_ + b_) for a_ in (-1, 0, 1) for b_ in (-1, 0, 1)}
         else:
-            return False
+            l = set()
+        return l
+
+    def place_prise(t, x, z_, e):
+        l = emprise(t, x, z_, e)
         if l & tenu:
             return True
         tenu.update(l)
         return False
+
+    def ecart_sol(l, x, z_):
+        """Trou ou socle que laisserait l'objet (en blocs) : le sol monte par huitièmes, l'objet se pose sur un bloc entier."""
+        s_ = [float(T["h"][w + O, u + O]) + 1 + float(T["n"][w + O, u + O]) / 8 for u, w in l]
+        s0 = float(T["h"][z_ + O, x + O]) + 1 + float(T["n"][z_ + O, x + O]) / 8
+        return max(abs(q - math.floor(s0 + .375 + 1e-6)) for q in s_)
+
+    def glisser(t, x, z_, e):
+        """L'objet va au plus près (trois cases) là où le sol tombe juste, sur le même genre de sol : ni trou ni socle sous lui dans une rue en pente. Les groupes (tables, chaises) ne bougent pas."""
+        nom = str(e[3])
+        if t == "m" and any(q in nom for q in ("chaise", "table", "parasol", "transat", "but_football", "mat_stade", "panneau_publicitaire", "kiosque")) or t == "b" and not nom.startswith("u:lampadaire"):
+            return x, z_
+        l0 = emprise(t, x, z_, e)
+        if not l0 or l0 & tenu or ecart_sol(l0, x, z_) <= .2:
+            return x, z_
+        a, b = z_ - z0, x - x0
+        cle_ = (bool(voie[a, b]), int(T["occupe"][z_ + O, x + O]) in (1,), int(sol[a, b]), int(lot[a, b]))
+        mieux = (ecart_sol(l0, x, z_) - .1, x, z_)
+        for u, w in sorted(((u, w) for u in range(-3, 4) for w in range(-3, 4)), key=lambda q: q[0] ** 2 + q[1] ** 2)[1:]:
+            X, Z = x + u, z_ + w
+            l = {(q[0] + u, q[1] + w) for q in l0}
+            if l & tenu or not all(1 <= k_ - z0 < H - 1 and 1 <= i_ - x0 < W - 1 and not bati[k_ - z0, i_ - x0] and clo[k_ - z0, i_ - x0] == 0
+                                   and (bool(voie[k_ - z0, i_ - x0]), int(T["occupe"][k_ + O, i_ + O]) in (1,), int(sol[k_ - z0, i_ - x0]), int(lot[k_ - z0, i_ - x0])) == cle_ for i_, k_ in l):
+                continue
+            c_ = ecart_sol(l, X, Z)
+            if c_ <= .13:
+                return X, Z
+            if c_ < mieux[0]:
+                mieux = (c_, X, Z)
+        return mieux[1], mieux[2]
     for e in d["objets"]:
         t, x, z_ = e[0], int(e[1]), int(e[2])
         a, b = z_ - z0, x - x0
@@ -1636,6 +1697,9 @@ def amenager(ident, T, poses=()):
             rate += 1
             continue
         try:
+            if t in ("c", "m", "b"):
+                x, z_ = glisser(t, x, z_, e)
+                a, b = z_ - z0, x - x0
             if t != "voiture" and place_prise(t, x, z_, e):
                 rate += 1
                 continue

@@ -616,6 +616,7 @@ def extractions(I, B, radio):
         a, b = slice(max(0, i - 16), i + 17), slice(max(0, j - 16), j + 17)
         avant = I.T["foret"][a, b].copy()
         clairiere(I, x, z)
+        B.vus.pop((x, z, RAYON_EXTRACTION + 1), None)                # vu avant la clairière
         if not B.degage(x, z, RAYON_EXTRACTION, ecart, 45, 0.93):
             return True
         I.T["foret"][a, b] = avant
@@ -854,21 +855,21 @@ def warps_du_staff(I, B, drapeaux):
         if d:
             depart = [(d[1], d[2], d[3])]
         else:                                                         # les plus grands bâtiments d'abord, leur entrée principale, un pas dehors
-            l = sorted((p for p in I.poses if p["taille"][0] and p["zone"] == q["id"]), key=lambda p: -p["taille"][0] * p["taille"][2])[:8]
+            l = sorted((p for p in I.poses if p["taille"][0] and (p["zone"] == q["id"] or math.hypot(p["x"] + p["taille"][0] / 2 - q["x"], p["z"] + p["taille"][2] / 2 - q["z"]) <= q["r"] * 1.15 + 10)),
+                       key=lambda p: -p["taille"][0] * p["taille"][2])[:8]
             depart = []
             for p in l:
                 for e in sorted(liste(p["notes"].get("entrees")), key=lambda e: not e.get("principale", True)):
                     dx, dz = {"south": (0, 1), "north": (0, -1), "east": (1, 0), "west": (-1, 0)}.get(e.get("face"), (0, 0))
                     depart.append((p["x"] + e["p"][0] + 3 * dx, p["y"] + e["p"][1], p["z"] + e["p"][2] + 3 * dz))
             depart.append((int(q["x"]), int(math.ceil(I.sol(q["x"], q["z"]))), int(q["z"])))
-        place = None
-        for x, y, z in depart:
+        place, eau = None, B.b.ID("water")
+        for pente, (x, y, z) in ((p, c) for p in (0, 1) for c in depart):
             A, D = B.carre(x, z, 9)
-            eau = B.b.ID("water")
             for u, w in sorted(((u, w) for u in range(1, 18) for w in range(1, 18)), key=lambda c: (abs(math.hypot(c[0] - 9, c[1] - 9) - (3 if d else 0)), c)):
                 for k in sorted(range(y + 58, y + 71), key=lambda k: abs(k - y - 64)):
-                    # 3 x 3 cases libres sur 2 de haut, un sol plein sous les pieds, au sec
-                    if D[k - 1, w, u] and not D[k:k + 2, w - 1:w + 2, u - 1:u + 2].any() and A[k, w, u] != eau:
+                    # un sol plein sous les pieds, au sec, et 3 x 3 cases libres sur 2 de haut ; faute de mieux (pente, plage) le sol peut monter d'un bloc tout autour
+                    if D[k - 1, w, u] and not D[k:k + 2, w, u].any() and not D[k + pente:k + 2 + pente, w - 1:w + 2, u - 1:u + 2].any() and A[k, w, u] != eau:
                         place = (x - 9 + u, k - 64, z - 9 + w)
                         break
                 if place:
@@ -948,7 +949,7 @@ def nb(v):
     return ("%.3f" % v).rstrip("0").rstrip(".") if isinstance(v, float) else str(v)
 
 
-# Protection de la carte : sans région WorldGuard, un joueur poserait des blocs, de l'eau ou du feu n'importe où (nos mods ne refusent que de casser). La région __global__
+# Protection de la carte : sans région WorldGuard, un joueur pose pierre, torches et TNT n'importe où (essayé le 24/12 ; nos mods ne refusent que de casser). La région __global__
 # couvre tout le monde, sans coordonnées ; « interact », « use », « chest-access », « pvp » : tout le jeu (conteneurs, portes, véhicules, combat) passe par là.
 REGLES_CARTE = [("passthrough", "deny"), ("interact", "allow"), ("use", "allow"), ("chest-access", "allow"), ("pvp", "allow"), ("ride", "allow"), ("fire-spread", "deny"), ("lava-fire", "deny")]
 MONDE = "dayz_map"                                 # level-name du serveur : le nom du monde de la carte pour WorldGuard

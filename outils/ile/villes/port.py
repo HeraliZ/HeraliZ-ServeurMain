@@ -79,6 +79,7 @@ def dessiner():
     J.annexes_au_sec(v)
     W.garages_accessibles(v, J)
     J.teindre(v)
+    J.colorer(v, 4, zone=(-1600, 500, -1200, 640))                      # port de pêche : une façade sur quatre côté quai, en teintes passées
     J.abimer(v, .25)
     v.parcelles()
     # cour du port : du dur partout entre la rue du quai et les quais, jamais une bande d'herbe
@@ -116,7 +117,13 @@ def dessiner():
     J.garees(v)
     J.scenes_de_rue(v, 7)
     J.vie_de_rue(v)
+    J.grand_objet(v, "kiosque_journaux", -1328, 570, "south", rayon=16, zones=(7,))
+    J.affiches(v, [("quai_commerce", -46, "d"), ("grande_rue", -40, "g"), ("route_haute", -44, "d")])
+    for x, z, f in ((-1424, 742, "south"), (-1408, 744, "north"), (-1534, 548, "south")):
+        J.grand_objet(v, "table_pique_nique", x, z, f, rayon=16, zones=(0, 7), devant=1, lot=True)
+    J.grand_objet(v, "t1_caravane_abandonnee", -1238, 772, "east", rayon=26, genre="c", lot=True, devant=1)
     J.arbres_modeles(v)
+    J.degager_vues(v, VUES)
     v.sauver()
     return v
 

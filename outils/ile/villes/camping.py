@@ -11,29 +11,30 @@ for _p in (str(ILE), str(ILE / "batiments"), str(ILE / "routes"), str(ILE / "ter
 EAU = 70                                                              # surface du lac
 ALLEE = [[-101.8, 949.8], [-107, 941], [-111, 926], [-112, 910], [-110, 895], [-103, 881], [-93, 871], [-80, 866], [-65, 863.5], [-50, 863], [-35, 863.5], [-22, 866], [-13, 870]]
 COL = [[-107, 941], [-95, 941], [-82, 943], [-68, 947], [-54, 951], [-40, 955], [-29, 956], [-19.0, 953.7]]
-HAUT = [[-89, 869], [-84, 879], [-77, 889], [-67, 898], [-55, 903], [-44, 904], [-33, 905], [-25, 912]]
+HAUT = [[-89, 869], [-84, 879], [-77, 889], [-67, 898], [-55, 903], [-44, 904], [-34, 905]]
 VOIES = [{"classe": "chemin", "mat": "gravier", "points": ALLEE}, {"classe": "chemin", "mat": "gravier", "pente": .18, "points": COL}, {"classe": "sentier", "points": HAUT}]
 POSES = [
     ["camping_accueil", 0, -134, 918, 3, {}],
     ["camping_sanitaires", 0, -132, 888, 3, {}],
     ["camping_epicerie", 0, -133, 857, 3, {}],
-    ["camping_jeux", 0, -94, 846, 0, {}],
+    ["camping_jeux", 0, -95, 842, 0, {}],
     ["camping_vigie", 0, -46, 849, 0, {}],
     ["camping_chalet", 0, -72, 868, 2, {"genre": 0}],
     ["camping_chalet", 1, -54, 868, 2, {"genre": 1, "degats": 1}],
-    ["camping_refuge", 0, -50, 918, 0, {}],
+    ["camping_refuge", 0, -16, 920, 0, {}],
     # vallon, à l'est de l'allée
     ["camping_emplacement", 0, -105, 926, 1, {"genre": 2}], ["camping_emplacement", 1, -106, 912, 1, {"genre": 0}], ["camping_emplacement", 2, -106, 898, 1, {"genre": 7}], ["camping_emplacement", 3, -100, 884, 1, {"genre": 4}],
     # bord du lac
     ["camping_emplacement", 4, -72, 848, 0, {"genre": 8}], ["camping_emplacement", 5, -59, 848, 0, {"genre": 3}], ["camping_emplacement", 6, -28, 850, 0, {"genre": 0}],
     # au-dessus du chemin de la plage
-    ["camping_emplacement", 7, -37, 868, 2, {"genre": 1}], ["camping_emplacement", 8, -24, 871, 2, {"genre": 6}],
+    ["camping_emplacement", 7, -37, 868, 2, {"genre": 1}], ["camping_emplacement", 8, -23, 875, 2, {"genre": 6}],
     # plateau panoramique
     ["camping_emplacement", 9, -70, 903, 3, {"genre": 1}], ["camping_emplacement", 10, -59, 888, 0, {"genre": 5}], ["camping_emplacement", 11, -45, 889, 0, {"genre": 4}], ["camping_emplacement", 12, -32, 890, 0, {"genre": 3}],
     ["camping_emplacement", 13, -52, 907, 2, {"genre": 7}],
+    ["camping_emplacement", 14, -38, 908, 2, {"genre": 0}], ["camping_emplacement", 15, -9, 876, 2, {"genre": 2}], ["camping_emplacement", 16, -107, 848, 0, {"genre": 1}],
 ]
 VUES = [["arrivee", -104, "+1.7", 946, 60, -4], ["allee", -109, "+1.7", 905, 160, -2], ["plage", -58, "+1.7", 862, 215, -2], ["ponton", -33.5, 73.2, 836, 0, 4], ["lac", -30, "+16", 838, 45, 16],
-        ["plateau", -47, "+1.7", 905, 60, -2], ["refuge", -33, "+1.7", 951, 180, -4], ["vue_haute", -50, "+36", 960, 170, 24]]
+        ["plateau", -47, "+1.7", 905, 60, -2], ["refuge", 1, "+1.7", 954, 180, -4], ["vue_haute", -50, "+36", 960, 170, 24]]
 
 
 def ponton(d):
@@ -54,10 +55,10 @@ def ponton(d):
     for z in range(fin, bord, 4):
         for x in (x0 - 1, x0 + 3):
             for y in range(int(T["h"][z + 2048, x + 2048]) + 1, EAU + 3):
-                d.bloc(x, y, z, "stripped_spruce_log[axis=y]")
+                d.bloc(x, y, z, "spruce_log[axis=y]")
     for x in range(x0 - 7, x0 + 11, 4):
         for y in range(int(T["h"][fin - 1 + 2048, x + 2048]) + 1, EAU + 3):
-            d.bloc(x, y, fin - 1, "stripped_spruce_log[axis=y]")
+            d.bloc(x, y, fin - 1, "spruce_log[axis=y]")
     return x0, bord, fin
 
 
@@ -143,8 +144,8 @@ def amenager(T, poses):
                        (-112, 948, "l:t1_valise_ouverte", "s"), (-118, 948, "l:t1_cartons_ecrases", "s"), (-116, 914, "l:t1_boite_lettres_pied", "e"), (-106, 909, "poubelle_ville", "o"), (-99, 878, "l:t1_poubelle_ville", "s"), (-114, 889, "panneau_direction", "e"),
                        (-100, 861, "velo_abandonne", "s"), (-102, 866, "velo_abandonne", "e"), (-96, 866, "table_pique_nique", "s"), (-69, 859, "table_pique_nique", "s"), (-40, 860, "table_pique_nique", "s"), (-16, 873, "table_pique_nique", "s"), (-43, 858, "barbecue", "s"), (-13, 875, "barbecue", "s"),
                        (-76, 862, "banc_parc", "n"), (-34, 859, "banc_parc", "n"), (-20, 869, "banc_parc_casse", "n"), (-83, 870, "corde_linge", "s"), (-115, 905, "corde_linge", "e"), (-90, 901, "corde_linge", "s"), (-86, 905, "l:t2_outils_jardin", "s"), (-60, 902, "table_pique_nique", "s"),
-                       (-40, 907, "=campfire[lit=false,facing=south]", "s"), (-38, 908, "chaise_bois", "o"), (-42, 906, "chaise_bois_renversee", "e"), (-28, 906, "banc_parc", "n"), (-22, 902, "l:t2_sac_randonnee", "s"), (-26, 946, "l:t1_vehicule_civil_6", "e"), (-24, 951, "panneau_affichage", "s"),
-                       (-45, 950, "=d:barricade[facing=south]", "s"), (-15, 948, "l:t1_vehicule_civil_9", "s")):
+                       (-40, 907, "=campfire[lit=false,facing=south]", "s"), (-38, 908, "chaise_bois", "o"), (-42, 906, "chaise_bois_renversee", "e"), (-28, 906, "banc_parc", "n"), (-22, 902, "l:t2_sac_randonnee", "s"), (-9, 953, "l:t1_vehicule_civil_6", "e"), (-22, 949, "panneau_affichage", "s"),
+                       (-3, 951, "=d:barricade[facing=south]", "s"), (4, 951, "=d:barricade[facing=south]", "s"), (12, 953, "l:t1_vehicule_civil_9", "e")):
         d.pres(x, z, t, f, 5, pente=1)
     # trois tombes au bord du plateau, face au lac
     for k, (x, z) in enumerate(((-73, 894), (-70, 892), (-67, 890))):

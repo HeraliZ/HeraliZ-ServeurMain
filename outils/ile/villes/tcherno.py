@@ -177,6 +177,7 @@ def dessiner():
     J.annexes_au_sec(v)
     W.garages_accessibles(v, J)
     J.teindre(v)
+    J.colorer(v, 8)                                                     # une façade sur huit, teintes passées, jamais deux voisines
     J.abimer(v, .25)
     v.parcelles()
     decors(v)
@@ -188,6 +189,9 @@ def dessiner():
     zz, xx = np.mgrid[0:v.H, 0:v.W]
     J.place_vivante(v, "place_gare", masque=(v.zv == 7) & (zz + v.z0 > 1219) & (zz + v.z0 < 1262) & (xx + v.x0 > -396) & (xx + v.x0 < -290), rue=True, arbres=9, bancs=9, etals=0, jardinieres=8, lampes=6, voitures=3, bus=3, bagages=16)
     J.place_vivante(v, "place_eglise", arbres=8, bancs=8, etals=4, jardinieres=8, lampes=6, voitures=1)
+    for b in v.b:
+        if b["nom"] == "ville_hopital":
+            J.cour_hopital(v, b)
     v.cloturer(lambda b: b.get("clot"))
     W.allees(v)
     J.poteaux(v)
@@ -202,7 +206,14 @@ def dessiner():
     J.garees(v)
     J.scenes_de_rue(v, 16)
     J.vie_de_rue(v)
+    J.grand_objet(v, "kiosque_journaux", -312, 1232, "south", rayon=22, zones=(7,), masque=~v.vo.pont)
+    J.grand_objet(v, "kiosque_journaux", -386, 1432, "south", rayon=18, zones=(7,))
+    J.affiches(v, [("av_ouest", 30, "d"), ("av_est", -34, "d"), ("route_nord", 30, "g"), ("bd_mer", -60, "g"), ("rue_depot", 90, "d")])
+    for x, z, f in ((-446, 1390, "south"), (-428, 1396, "east"), (-122, 1476, "south"), (-240, 1672, "north"), (-128, 1664, "south")):
+        J.grand_objet(v, "table_pique_nique", x, z, f, rayon=14, zones=(0, 7), devant=1)
+    J.grand_objet(v, "t2_caravane_abandonnee", -484, 1300, "east", rayon=24, genre="c")
     J.arbres_modeles(v)
+    J.degager_vues(v, VUES)
     a, b = v.tours                                                      # passerelle de planches et de lianes, de toit à toit, à trente-six blocs du sol
     monte = b["opts"]["y"] - a["opts"]["y"]
     if abs(monte) <= 2 and b["x"] - a["x"] == 47:
