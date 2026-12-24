@@ -72,6 +72,8 @@ Les mods qui contiennent du code d'autres auteurs (sacs, bunker, armes, emotes, 
 leurs licences ne doivent pas s'appliquer à notre code.
 
 - Un module dépend d'un autre par `compileOnly project(path: ':<module>', configuration: 'devComplet')`.
+- Pièges déjà payés (24/12) : pas de données du monde principal pendant le chargement d'un tronçon (`overworld()` est nul au tout premier démarrage : à faire au premier tick) ;
+  dans une commande, jamais un mot fixe et un argument du même nom côte à côte (`/warp nom` avalait `/warp <nom>`, qui n'a jamais marché).
 - Le compilateur interdit à `commun` de voir `client` ou `serveur` (méthode : `docs/METHODE_CLIENT_SERVEUR.md`).
 - Une classe avec de la logique est coupée en `X` (commun) + `XServeur` ; on la crée par son type ou son usine, jamais
   par `new X(...)`.
@@ -163,6 +165,11 @@ dans `saison/SaisonVue.bareme()` pour l'onglet Saison, annonces, loot, objet d'�
   de rotation des joueurs armés n'est plus relancée à chaque image (`FonduRotation`). Retour au dessin de TaCZ sans nouvelle version :
   `[affichage] dessin_armes = "ORIGINE"` puis `/recharger armes` (tout le monde), `/dessinarmes origine` (un joueur). Icône de HUD
   immobile : `FormesGardees` du noyau, jamais retracée à chaque image.
+- **Bloc à beaucoup d'états** (24/12) : WorldEdit garde une entrée par état ET par valeur de chaque propriété. Une seule propriété de 2 821 valeurs (`heralisz_utils:corps`)
+  occupait 1,9 Go en permanence sur le serveur. Au-delà d'une cinquantaine de valeurs, couper en petites propriétés (`CorpsBlock` : 15 × 14 × 14).
+- **Vue des joueurs** : tout le monde voit à 6 tronçons (Mohist annonce le `view-distance` du `server.properties`, et le profil Performance demande 6), même si le serveur en prépare 8.
+  Passer à 8 coûte environ 16 % par image (`ci_vue_6_8.json`) : réglage prêt, `vue_joueurs` de `heraliz_distances-server.toml`, 0 tant que le propriétaire n'a pas choisi.
+- Le ciel est peint **après** le terrain, seulement là où il se voit (`Ciel.apresLeTerrain`), et les routes lisses avant les blocs qu'elles recouvrent : ne pas revenir en arrière.
 - **Images trouées** (feuilles, grillages, rideaux : `cutout`) : chaque point plein ou vide, jamais entre 0,1 et 0,5 d'opacité. Embeddium dessine
   un point dès 0,1 : les points à moitié vides sortent pleins et noirs en jeu alors que nos aperçus les montraient vides (24/12, forêt).
 - **Lumière lissée** (occlusion ambiante) allumée dans les trois profils depuis le 24/12 : 0 image perdue en 15 endroits (`ci_lumiere_douce.json`) ;
