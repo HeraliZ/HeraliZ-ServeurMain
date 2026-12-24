@@ -40,12 +40,10 @@ import org.jetbrains.annotations.Nullable;
  * chargement. Même dessin en Performance et en Qualité (type « cutout_mipped » imposé) : aucun réglage ne donne d'avantage. Seulement
  * sur la carte de loot : spawn, casino, arènes et tutoriel gardent leurs feuilles, comme la feuille tenue en main et les éclats d'un
  * bloc cassé. Le bloc, sa collision et le serveur ne changent pas. Images : heraliz_terrain, textures/block/leaves/touffe_* ; s'il en
- * manque une, tout reste comme avant.
+ * manque une, tout reste comme avant. Interrupteur : {@link Arbres} ; largeur et nombre des rameaux : {@link Touffes}.
  */
 @Mod.EventBusSubscriber(modid = HeraliszUtils.MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class Feuillage {
-    /** Tout couper d'un coup (cubes de feuilles et plaques de neige d'avant) : false. Largeur et nombre des rameaux : {@link Touffes}. */
-    private static final boolean ACTIF = true;
     /** Arbres : bloc, genre ({@link Touffes#EPICEA}, {@link Touffes#FEUILLU}), image, teinté par le jeu ou non (couleur dans l'image). */
     private static final Arbre[] ARBRES = {new Arbre(Blocks.SPRUCE_LEAVES, Touffes.EPICEA, 0, true), new Arbre(Blocks.BIRCH_LEAVES, Touffes.FEUILLU, 2, true),
             new Arbre(Blocks.OAK_LEAVES, Touffes.FEUILLU, 3, true), new Arbre(Blocks.DARK_OAK_LEAVES, Touffes.FEUILLU, 3, true),
@@ -74,7 +72,6 @@ public final class Feuillage {
 
     @SubscribeEvent
     public static void modeles(ModelEvent.RegisterAdditional e) {
-        if (!ACTIF) return;
         for (String n : Touffes.IMAGES) {
             e.register(image(n));                                        // modèle vide : il ne sert qu'à trouver l'image
         }
@@ -82,7 +79,6 @@ public final class Feuillage {
 
     @SubscribeEvent
     public static void remplacer(ModelEvent.ModifyBakingResult e) {
-        if (!ACTIF) return;
         try {
             Map<ResourceLocation, BakedModel> m = e.getModels();
             TextureAtlasSprite[] images = new TextureAtlasSprite[Touffes.IMAGES.length];
@@ -223,7 +219,7 @@ public final class Feuillage {
 
         @Override
         public @NotNull ModelData getModelData(@NotNull BlockAndTintGetter l, @NotNull BlockPos p, @NotNull BlockState s, @NotNull ModelData d) {
-            ModelData c = Branches.surLaCarte() ? choix(l, p) : null;
+            ModelData c = Arbres.nouveauxIci() ? choix(l, p) : null;
             return c != null ? c : super.getModelData(l, p, s, d);
         }
 

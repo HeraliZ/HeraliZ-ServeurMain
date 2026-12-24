@@ -183,10 +183,10 @@ IMAGES = {
 # Un plan : quatre coins autour du centre du bloc. Angles en degrés, mesures en blocs. Chaque bloc de feuilles choisit une des 128 poses de
 # son arbre : 8 directions (vers le dehors, là où il n'y a pas de feuille) x 16 tirages. Les poses sont calculées une fois, au chargement.
 TIRAGES, DIRECTIONS = 16, 8
-# deux plans à partir de ce nombre de côtés libres (sur 6), un seul en dessous, rien à 0
-SEUIL_POINTE = 5
-LARGE = 1.0                                                              # LARGEUR de Touffes.java
-SEUIL_RIEN = 0                                                           # rien si pas plus de côtés libres que cela, dessus couvert (jamais un buisson)
+# réglages retenus (« très allégée ») : deux plans à partir de ce nombre de côtés libres (7 : jamais), un seul en dessous, rien à 0
+SEUIL_POINTE = 7
+LARGE = 0.95                                                             # LARGEUR de Touffes.java
+SEUIL_RIEN = 1                                                           # rien si pas plus de côtés libres que cela, dessus couvert (jamais un buisson)
 IMAGES_ORDRE = ("epicea_rameau", "epicea_rideau", "bouleau", "chene", "azalee", "azalee_fleurs", "neige")
 #          image, vers le dehors, hauteur, lacet, +-lacet, penche, +-penche, +-roule, largeur, hauteur, base, clartés (dessus : bas, haut ; dessous : bas, haut)
 COURONNE = {

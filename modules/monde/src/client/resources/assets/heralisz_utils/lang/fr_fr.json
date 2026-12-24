@@ -435,5 +435,8 @@
   "heralisz_utils.zombies.cmd.zone.inconnue": "Zone inconnue : %s",
   "heralisz_utils.zombies.cmd.zone.retiree": "Zone %s retiree.",
   "heralisz_utils.train.bagage": "Bagage · %s",
-  "heralisz_utils.train.bagage.aide": "Clic droit : fouiller le bagage"
+  "heralisz_utils.train.bagage.aide": "Clic droit : fouiller le bagage",
+  "heralisz_utils.arbres.nouveaux": "Arbres : nouveaux (vraies branches et feuilles ajourées).",
+  "heralisz_utils.arbres.anciens": "Arbres : anciens (cubes de feuilles).",
+  "heralisz_utils.arbres.serveur": "Arbres : anciens, le serveur les garde pour tout le monde."
 }

@@ -1,0 +1,415 @@
+{
+ "_lisez_moi": [
+  "/arbres nouveaux et /arbres anciens au même endroit, dans la même partie (deux tours) : coût exact des nouveaux arbres (branches et feuilles), sans écart de machine."
+ ],
+ "depart": 120,
+ "options": {
+  "vue": 8,
+  "largeur": 1600,
+  "textures": [
+   "paysage_teintes",
+   "paysage_feuilles",
+   "paysage_herbes",
+   "paysage_sols",
+   "paysage_pluie",
+   "paysage_troncs",
+   "paysage_branches",
+   "ville_rues",
+   "ville_facades",
+   "ville_toits",
+   "ville_interieurs",
+   "ville_industrie"
+  ],
+  "modeles": [
+   "maquettes/bases_v4/assets",
+   "maquettes/modeles_24dec/assets"
+  ]
+ },
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "commande": "arbres"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 639.5 72 481.5 140 -14"
+  },
+  {
+   "attendre": 300
+  },
+  {
+   "regard": [
+    140,
+    -14
+   ]
+  },
+  {
+   "commande": "arbres nouveaux"
+  },
+  {
+   "attendre": 260
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "dedans_nouveaux_1",
+   "secondes": 8
+  },
+  {
+   "capture": "a_dedans_nouveaux"
+  },
+  {
+   "commande": "arbres anciens"
+  },
+  {
+   "attendre": 260
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "dedans_anciens_1",
+   "secondes": 8
+  },
+  {
+   "capture": "a_dedans_anciens"
+  },
+  {
+   "commande": "arbres nouveaux"
+  },
+  {
+   "attendre": 260
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "dedans_nouveaux_2",
+   "secondes": 8
+  },
+  {
+   "commande": "arbres anciens"
+  },
+  {
+   "attendre": 260
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "dedans_anciens_2",
+   "secondes": 8
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 560.5 73 440.5 215 -38"
+  },
+  {
+   "attendre": 300
+  },
+  {
+   "regard": [
+    215,
+    -38
+   ]
+  },
+  {
+   "commande": "arbres nouveaux"
+  },
+  {
+   "attendre": 260
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "cimes_nouveaux_1",
+   "secondes": 8
+  },
+  {
+   "capture": "a_cimes_nouveaux"
+  },
+  {
+   "commande": "arbres anciens"
+  },
+  {
+   "attendre": 260
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "cimes_anciens_1",
+   "secondes": 8
+  },
+  {
+   "capture": "a_cimes_anciens"
+  },
+  {
+   "commande": "arbres nouveaux"
+  },
+  {
+   "attendre": 260
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "cimes_nouveaux_2",
+   "secondes": 8
+  },
+  {
+   "commande": "arbres anciens"
+  },
+  {
+   "attendre": 260
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "cimes_anciens_2",
+   "secondes": 8
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 560.5 73 440.5 200 -4"
+  },
+  {
+   "attendre": 300
+  },
+  {
+   "regard": [
+    200,
+    -4
+   ]
+  },
+  {
+   "commande": "arbres nouveaux"
+  },
+  {
+   "attendre": 260
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "lisiere_nouveaux_1",
+   "secondes": 8
+  },
+  {
+   "capture": "a_lisiere_nouveaux"
+  },
+  {
+   "commande": "arbres anciens"
+  },
+  {
+   "attendre": 260
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "lisiere_anciens_1",
+   "secondes": 8
+  },
+  {
+   "capture": "a_lisiere_anciens"
+  },
+  {
+   "commande": "arbres nouveaux"
+  },
+  {
+   "attendre": 260
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "lisiere_nouveaux_2",
+   "secondes": 8
+  },
+  {
+   "commande": "arbres anciens"
+  },
+  {
+   "attendre": 260
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "lisiere_anciens_2",
+   "secondes": 8
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -160.5 82 -1660.5 20 0"
+  },
+  {
+   "attendre": 300
+  },
+  {
+   "regard": [
+    20,
+    0
+   ]
+  },
+  {
+   "commande": "arbres nouveaux"
+  },
+  {
+   "attendre": 260
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "neige_nouveaux_1",
+   "secondes": 8
+  },
+  {
+   "capture": "a_neige_nouveaux"
+  },
+  {
+   "commande": "arbres anciens"
+  },
+  {
+   "attendre": 260
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "neige_anciens_1",
+   "secondes": 8
+  },
+  {
+   "capture": "a_neige_anciens"
+  },
+  {
+   "commande": "arbres nouveaux"
+  },
+  {
+   "attendre": 260
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "neige_nouveaux_2",
+   "secondes": 8
+  },
+  {
+   "commande": "arbres anciens"
+  },
+  {
+   "attendre": 260
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "mesurer": "neige_anciens_2",
+   "secondes": 8
+  },
+  {
+   "commande": "arbres nouveaux"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "fin": true
+  }
+ ]
+}

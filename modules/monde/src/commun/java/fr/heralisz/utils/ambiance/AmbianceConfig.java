@@ -11,6 +11,7 @@ public final class AmbianceConfig {
     public static final ForgeConfigSpec SPEC;
     private static final ForgeConfigSpec.BooleanValue FILTRE;
     private static final ForgeConfigSpec.BooleanValue FILANTES;
+    private static final ForgeConfigSpec.BooleanValue ARBRES;
 
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
@@ -19,6 +20,8 @@ public final class AmbianceConfig {
                         "Le désactiver ne rend pas les nuits plus claires : seul l'aspect « film » disparaît.")
                 .define("filtre_image", true);
         FILANTES = b.comment("Étoiles filantes les nuits dégagées.").define("etoiles_filantes", true);
+        ARBRES = b.comment("Nouveaux arbres : vraies branches et feuilles ajourées (false : cubes de feuilles d'avant). En jeu : /arbres nouveaux ou /arbres anciens.")
+                .define("nouveaux_arbres", true);
         b.pop();
         SPEC = b.build();
     }
@@ -39,5 +42,19 @@ public final class AmbianceConfig {
         } catch (IllegalStateException e) {
             return true;
         }
+    }
+
+    public static boolean arbresNouveaux() {
+        try {
+            return ARBRES.get();
+        } catch (IllegalStateException e) {
+            return true;
+        }
+    }
+
+    /** Choix du joueur (/arbres), gardé d'une partie à l'autre. */
+    public static void arbresNouveaux(boolean oui) {
+        ARBRES.set(oui);
+        ARBRES.save();
     }
 }

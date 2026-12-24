@@ -5,13 +5,15 @@ import net.minecraftforge.common.ForgeConfigSpec;
 /**
  * Réglages serveur de HeraliZ Utils (fichier {@code heralisz_utils-server.toml}, dans {@code serverconfig/} du monde) :
  * objet « Bonus de loot » (l'effet, objets plus rares et quantités, est appliqué par HeraliZ Loot à l'ouverture des
- * conteneurs) et, depuis le 02/11 (audit mods-2 §21), délai de {@code /suicide} (avant écrit dans le code).
+ * conteneurs), depuis le 02/11 (audit mods-2 §21) délai de {@code /suicide} (avant écrit dans le code) et, depuis le 24/12, dessin des
+ * arbres chez les joueurs (envoyé à chacun à sa connexion).
  */
 public final class BonusLootConfig {
     public static final ForgeConfigSpec SPEC;
     public static final ForgeConfigSpec.IntValue POURCENT;
     public static final ForgeConfigSpec.IntValue MINUTES;
     public static final ForgeConfigSpec.IntValue SUICIDE_MINUTES;
+    public static final ForgeConfigSpec.BooleanValue ARBRES_NOUVEAUX;
 
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
@@ -26,6 +28,11 @@ public final class BonusLootConfig {
         b.comment("/suicide : délai entre deux suicides d'un même joueur (temps réel ; le staff niveau 2 n'en a pas).").push("suicide");
         SUICIDE_MINUTES = b.comment("Minutes (0 : aucun délai).").defineInRange("delai_minutes", 5, 0, 1440);
         b.pop();
+        b.comment("Arbres de la carte chez les joueurs : vraies branches et feuilles ajourées (24/12). Seul le dessin change, jamais les blocs.").push("arbres");
+        ARBRES_NOUVEAUX = b.comment("false : portillons et cubes de feuilles d'avant pour tout le monde (à remettre si un joueur perd des images par seconde).",
+                        "Compte au redémarrage du serveur ; chaque joueur le reçoit à sa connexion. Chez un seul joueur : /arbres anciens.")
+                .define("nouveaux", true);
+        b.pop();
         SPEC = b.build();
     }
 
@@ -38,6 +45,11 @@ public final class BonusLootConfig {
 
     public static int minutes() {
         return SPEC.isLoaded() ? MINUTES.get() : 120;
+    }
+
+    /** Nouveaux arbres permis par le serveur (lu chez le joueur : {@code Arbres}). */
+    public static boolean arbresNouveaux() {
+        return !SPEC.isLoaded() || ARBRES_NOUVEAUX.get();
     }
 
     /** Délai entre deux /suicide, en minutes. */

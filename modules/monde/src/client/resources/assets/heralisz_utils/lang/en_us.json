@@ -435,5 +435,8 @@
   "heralisz_utils.zombies.cmd.zone.inconnue": "Unknown zone: %s",
   "heralisz_utils.zombies.cmd.zone.retiree": "Zone %s removed.",
   "heralisz_utils.train.bagage": "Luggage · %s",
-  "heralisz_utils.train.bagage.aide": "Right-click: search the luggage"
+  "heralisz_utils.train.bagage.aide": "Right-click: search the luggage",
+  "heralisz_utils.arbres.nouveaux": "Trees: new (real branches and see-through leaves).",
+  "heralisz_utils.arbres.anciens": "Trees: old (leaf cubes).",
+  "heralisz_utils.arbres.serveur": "Trees: old, the server keeps them for everyone."
 }

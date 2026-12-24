@@ -7,8 +7,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.BlockModelShaper;
@@ -53,13 +51,11 @@ import org.jetbrains.annotations.Nullable;
  * <p>
  * Le choix se fait bloc par bloc quand un morceau de carte se construit, jamais à chaque image, avec la règle de {@link RegleBranche} :
  * un vrai portillon de clôture (posé sur le sol, ou contre une construction) garde toujours son dessin. Seulement sur la carte de loot
- * (monde principal, règle essayée sur tous ses blocs) : spawn, casino, arènes et tutoriel ne changent pas. Modèles et image :
+ * (monde principal, règle essayée sur tous ses blocs) : spawn, casino, arènes et tutoriel ne changent pas. Interrupteur : {@link Arbres}. Modèles et image :
  * heraliz_terrain, models/block/branches et textures/block/branches ; s'ils manquent, tout reste comme avant.
  */
 @Mod.EventBusSubscriber(modid = HeraliszUtils.MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class Branches {
-    /** Tout couper d'un coup (portillons, barrières, trappes et pierres des troncs dessinés comme avant) : false. */
-    private static final boolean ACTIF = true;
     private static final Block[] PORTILLONS = {Blocks.SPRUCE_FENCE_GATE, Blocks.DARK_OAK_FENCE_GATE, Blocks.JUNGLE_FENCE_GATE, Blocks.BIRCH_FENCE_GATE};
     private static final Block[] BARRIERES = {Blocks.SPRUCE_FENCE, Blocks.DARK_OAK_FENCE, Blocks.JUNGLE_FENCE, Blocks.BIRCH_FENCE, Blocks.OAK_FENCE};
     private static final Block[] TRAPPES = {Blocks.SPRUCE_TRAPDOOR};
@@ -103,7 +99,6 @@ public final class Branches {
 
     @SubscribeEvent
     public static void modeles(ModelEvent.RegisterAdditional e) {
-        if (!ACTIF) return;
         for (String n : noms()) {
             e.register(modele(n));
         }
@@ -112,7 +107,6 @@ public final class Branches {
     @SubscribeEvent
     public static void remplacer(ModelEvent.ModifyBakingResult e) {
         DESSINS.clear();
-        if (!ACTIF) return;
         try {
             Map<ResourceLocation, BakedModel> m = e.getModels();
             for (String n : noms()) {
@@ -182,16 +176,9 @@ public final class Branches {
     /** Couleur du feuillage des rameaux : celle de la feuille la plus proche, nuancée comme elle ({@link Verdure}). */
     @SubscribeEvent
     public static void couleurs(RegisterColorHandlersEvent.Block e) {
-        if (!ACTIF) return;
         for (Block[] t : new Block[][]{PORTILLONS, BARRIERES, TRAPPES}) {
             e.register((s, l, p, i) -> i != 0 || p == null || l == null || l instanceof Level ? -1 : couleur(l, p), t);   // Level : éclats d'un bloc cassé, sans teinte
         }
-    }
-
-    /** La carte de loot (monde principal). */
-    static boolean surLaCarte() {
-        ClientLevel l = Minecraft.getInstance().level;
-        return l != null && l.dimension() == Level.OVERWORLD;
     }
 
     private static int couleur(BlockAndTintGetter l, BlockPos p) {
@@ -290,7 +277,7 @@ public final class Branches {
 
         @Override
         public @NotNull ModelData getModelData(@NotNull BlockAndTintGetter l, @NotNull BlockPos p, @NotNull BlockState s, @NotNull ModelData d) {
-            if (surLaCarte()) {
+            if (Arbres.nouveauxIci()) {
                 Autour autour = new Autour(l, p);
                 if (RegleBranche.estBranche(autour, genre)) {
                     int f = RegleBranche.feuille(autour);
@@ -358,7 +345,7 @@ public final class Branches {
 
         @Override
         public @NotNull ModelData getModelData(@NotNull BlockAndTintGetter l, @NotNull BlockPos p, @NotNull BlockState s, @NotNull ModelData d) {
-            return surLaCarte() && RegleBranche.estEcorce(new Autour(l, p), genre) ? OUI : super.getModelData(l, p, s, d);
+            return Arbres.nouveauxIci() && RegleBranche.estEcorce(new Autour(l, p), genre) ? OUI : super.getModelData(l, p, s, d);
         }
 
         @Override
