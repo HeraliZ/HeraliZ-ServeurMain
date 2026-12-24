@@ -68,6 +68,7 @@ import java.util.concurrent.CompletableFuture;
  *     {@code {"mesurer": "nom", "secondes": 10}} : durée de chaque image pendant ce temps, faces et pixels calculés ({@link Mesure}) ;
  *     {@code {"decouper": "nom", "images": 15}} : ce que peint et coûte chaque morceau d'une image, interface comprise ({@link Decoupe}) ;
  *     {@code {"comparer": "nom", "avant": ["ordre"]}} : la même image dessinée des deux façons, comparées point par point ({@link Comparer}) ;
+ *     {@code {"foule": 60, "rayon": 14}} : des joueurs fictifs qui marchent devant celui qui regarde, 0 : ils partent ({@link Foule}) ;
  *     {@code {"basculer": ["ordre"]}} : interrupteurs de {@link Cacher} qui changent tout de suite, sans refaire la carte (liste vide : le jeu normal) ;
  *     {@code {"cacher": ["feuilles"]}} : choses à ne plus dessiner, pour savoir ce que chacune coûte ({@link Cacher}) ;
  *     {@code {"vue": 8}} : distance de vue, y compris celle qu'annonce le serveur ; à jouer loin de l'endroit filmé, avant d'y aller : les morceaux de
@@ -294,6 +295,8 @@ final class Script {
             Mesure.lancer(o.get("mesurer").getAsString(), o.has("secondes") ? o.get("secondes").getAsInt() : 10, s -> journal(mc, s));
         } else if (o.has("decouper")) {
             Decoupe.lancer(o.get("decouper").getAsString(), o.has("images") ? o.get("images").getAsInt() : 15, s -> journal(mc, s));
+        } else if (o.has("foule")) {
+            Foule.poser(mc, o.get("foule").getAsInt(), o.has("rayon") ? o.get("rayon").getAsDouble() : 14, o.has("nus"));
         } else if (o.has("basculer")) {
             Cacher.bascules(textes(o.getAsJsonArray("basculer")));
         } else if (o.has("comparer")) {

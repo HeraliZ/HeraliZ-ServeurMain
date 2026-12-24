@@ -194,15 +194,15 @@ def sable(g):
     """Sable tassé (cours, pistes et ruelles du désert) : grain fin, quelques petits cailloux semés, jamais au même endroit d'un dessin à l'autre."""
     r = np.random.default_rng(g)
     v = 0.55 * grain("Ground037", G, 0.45, (r.random(), r.random()), rayon=12) + 0.45 * champ(r, G, 3) + (0.45 * champ(r, G, 24) + 0.30 * champ(r, G, 11)) * fenetre(G, 60)
-    img = rampe(v, degrade((206, 180, 131), 0.034, 0.007))
+    img = rampe(v, degrade((203, 183, 131), 0.034, 0.007))
     y, x = np.mgrid[0:G, 0:G] + 0.5
     for _ in range(9):
         cy, cx, a, b = r.uniform(24, G - 24), r.uniform(24, G - 24), r.uniform(5, 9), r.uniform(0.6, 1.0)
         e = np.hypot((x - cx) / a, (y - cy) / (a * b))
         o = np.hypot((x - cx - 3) / a, (y - cy - 4) / (a * b))
         img = eclat(img, 1 - 0.16 * lisse(1.25, 0.7, o))
-        img = melange(img, np.zeros((G, G, 3)) + np.array(((214, 190, 150), (178, 150, 112), (190, 164, 124))[r.integers(3)], float), lisse(1.05, 0.8, e) * 0.8)
-    return tons(net(regler(reduire(img, N), (206, 180, 131)), 0.25), 24)
+        img = melange(img, np.zeros((G, G, 3)) + np.array(((212, 193, 147), (180, 158, 114), (190, 169, 124))[r.integers(3)], float), lisse(1.05, 0.8, e) * 0.8)
+    return tons(net(regler(reduire(img, N), (203, 183, 131)), 0.25), 24)
 
 
 def cailloux(g, plan, nb, palette, fond, part=1.0, taille=(0.0, 8.0), joint=3.0, ecart=0.022, gr=0.010, lumiere=0.040):
@@ -228,7 +228,7 @@ def cailloux(g, plan, nb, palette, fond, part=1.0, taille=(0.0, 8.0), joint=3.0,
 
 def racines(g):
     """Terre caillouteuse traversée de quelques radicelles pâles (sous les arbres, bords de fossé)."""
-    a = np.array(cailloux(g, 3, 88, [(158, 134, 104), (153, 129, 99), (165, 142, 113)], (138, 112, 83), part=0.45, taille=(1.0, 8.0))).astype(float)
+    a = np.array(cailloux(g, 3, 88, [(154, 134, 109), (149, 129, 104), (161, 142, 118)], (133, 111, 86), part=0.45, taille=(1.0, 8.0))).astype(float)
     r = np.random.default_rng(g + 9)
     for _ in range(4):
         x, y, s = r.uniform(0, N), r.uniform(4, N - 4), r.choice([-0.5, 0.0, 0.5])
@@ -245,7 +245,7 @@ def graviers(lot):
     """Gravier (bords de route, ballast, allées) gris-beige chaud, et terre caillouteuse (chemins, champs) brun clair : quatre dessins chacun, sans rotation."""
     lot.bloc("rooted_dirt", [(1, racines(621 + i)) for i in range(3)])
     lot.bloc("gravel", [(1, cailloux(601 + i, 1, 74, [(168, 159, 142), (161, 152, 136), (180, 171, 154), (152, 143, 127), (173, 163, 146)], (130, 119, 102))) for i in range(4)])
-    lot.bloc("coarse_dirt", [(1, cailloux(611 + i, 2, 88, [(160, 136, 106), (155, 131, 101), (171, 148, 119), (163, 143, 117), (150, 126, 97)], (142, 116, 87), part=0.70, taille=(1.0, 9.0)))
+    lot.bloc("coarse_dirt", [(1, cailloux(611 + i, 2, 88, [(156, 137, 112), (151, 131, 106), (167, 148, 124), (159, 142, 120), (146, 126, 102)], (137, 115, 90), part=0.70, taille=(1.0, 9.0)))
                              for i in range(4)])
 
 

@@ -170,7 +170,6 @@ def sols(lot):
         lot.image("minecraft/textures/block/" + f, carreaux(621, 2, [(196, 184, 160), (189, 177, 153), (203, 191, 168)], (150, 138, 116), sale=0.5))
     vert = [(163, 180, 170), (155, 173, 164), (171, 187, 177), (167, 179, 164)]
     lot.bloc("emerald_ore", [(1, carreaux(641, 4, vert, (196, 194, 178), sale=0.6, brillant=0.16)), (1, carreaux(642, 4, vert, (196, 194, 178), sale=0.6, brillant=0.16))])
-    lot.image("minecraft/textures/block/light_gray_terracotta", carreaux(651, 2, [(160, 110, 88), (156, 106, 85), (164, 114, 91)], (138, 112, 95), taille=16, joint=5, couleurs=22, ecart=0.004))
 
 
 def rondin_brut(g, couleur):

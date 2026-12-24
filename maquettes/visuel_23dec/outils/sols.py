@@ -28,10 +28,10 @@ def sable(g, rides=0.0):
         ph = 2 * math.pi * (4 * y + x) / N + 0.9 * grain(np.random.default_rng(77), N, 4.5, 6.5)
         o = np.sin(ph) + 0.35 * np.sin(2 * ph + 0.8)                     # une pente douce, une pente courte
         v = 0.62 * v + rides * o / o.std()
-    img = palier(v / v.std() * 0.95, SABLE)
+    img = palier(v / v.std() * 0.66, SABLE)                              # 24/12 : rides plus douces, elles tranchaient à côté du sable tassé
     m = r.random((N, N))                                                 # quelques grains clairs et bruns
-    img[m < 0.010] = (238, 226, 190)
-    img[m > 0.993] = (172, 151, 108)
+    img[m < 0.010] = (227, 212, 171)
+    img[m > 0.993] = (186, 166, 122)
     return octets(vif(img, 1.13))
 
 

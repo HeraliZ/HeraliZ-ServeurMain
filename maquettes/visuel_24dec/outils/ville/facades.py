@@ -297,12 +297,14 @@ def nus(lot):
 
 
 def enduits(lot):
-    ro = (163, 86, 74)                                                   # rouge passé
-    lot.bloc("purple_concrete", [(7, enduit(401, ro, delave=0.8)), (7, enduit(402, ro, delave=0.8)), (2, enduit(403, ro, delave=1.0, traits=1)), (1, enduit(404, ro, delave=0.8, eclats=0.045, couche=(178, 122, 105)))])
+    ro = (156, 98, 84)                                                   # rouge passé
+    lot.bloc("purple_concrete", [(7, enduit(401, ro, delave=0.8)), (7, enduit(402, ro, delave=0.8)), (2, enduit(403, ro, delave=1.0, traits=1)), (1, enduit(404, ro, delave=0.8, eclats=0.040, couche=(169, 114, 100)))])
     cr = (229, 216, 200)                                                 # crème à peine rosé
     lot.bloc("white_concrete", [(7, enduit(411, cr, 0.030)), (7, enduit(412, cr, 0.030)), (2, enduit(413, cr, 0.030, traits=1)), (1, enduit(414, cr, 0.030, eclats=0.045, couche=(216, 202, 183)))])
     sa = (196, 180, 149)                                                 # sable
     lot.bloc("orange_concrete", [(5, enduit(421, sa, 0.032)), (5, enduit(422, sa, 0.032)), (1, enduit(423, sa, 0.032, traits=1))])
+    oc = (176, 137, 108)                                                 # ocre rosé des façades de couleur : c'étaient des carreaux d'un mètre, on voyait de grands carrés
+    lot.bloc("light_gray_terracotta", [(6, enduit(481, oc, 0.034, delave=0.7)), (6, enduit(482, oc, 0.034, delave=0.7)), (1, enduit(483, oc, 0.034, delave=0.7, traits=1))])
     H = "heraliz_decors"
     for g, nom, c, e, q in ((440, "enduit_blanc", (235, 228, 212), 0.024, (221, 213, 195)), (450, "enduit_ocre", (199, 129, 84), 0.036, (196, 141, 101)),
                             (460, "enduit_sable", (217, 191, 148), 0.030, (204, 180, 140)), (470, "enduit_bleu", (112, 149, 184), 0.036, (142, 160, 176))):

@@ -128,7 +128,7 @@ def roche(g, tons, couches=1.0, fissures=0.9, lichen=0.02, mousse=(138, 142, 96)
 
 # ------------------------------------------------------------------------------------------------ eau
 IMAGES = 32
-CREUX, BASE, REFLET = (np.array(c) for c in ((176.0, 208.0, 160.0), (228.0, 246.0, 196.0), (255.0, 255.0, 255.0)))
+CREUX, BASE, REFLET = (np.array(c) for c in ((186.0, 213.0, 167.0), (221.0, 242.0, 195.0), (252.0, 254.0, 248.0)))
 
 
 def ondes(g, n, nb, kmin, kmax, t):
@@ -145,17 +145,19 @@ def ondes(g, n, nb, kmin, kmax, t):
 
 
 def eau(n, g, blocs=1):
-    """32 images qui bouclent : eau un peu plus verte, creux profonds, reflets du ciel sur les crêtes. Même transparence qu'avant."""
+    """32 images qui bouclent : eau un peu plus verte, fines vagues, reflets légers. Même couleur moyenne et même transparence qu'avant : seuls les gros éclats sont
+    partis, ils revenaient à chaque bloc et la mer paraissait semée de points alignés."""
     out = []
     for i in range(IMAGES):
-        h = ondes(g, n, 16, 1.0 * blocs, 5.2 * blocs, i / IMAGES) * 0.62
+        h = ondes(g, n, 30, 2.0 * blocs, 6.0 * blocs, i / IMAGES) * 0.40
         px, py = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) * n / 32, (np.roll(h, -1, 0) - np.roll(h, 1, 0)) * n / 32
         q = (0.45 * px + 0.9 * py) / 0.62
+        q = q / q.std()
         c = 0.5 + 0.5 * np.tanh(0.75 * q)
-        f = 0.75 * np.clip((q - 1.0) / 1.0, 0, 1) ** 1.3
+        f = 0.42 * np.clip((q - 1.2) / 1.0, 0, 1) ** 1.3
         img = CREUX + (BASE - CREUX) * c[..., None]
         img = img + (REFLET - img) * f[..., None]
-        out.append(np.dstack([img, 174 + 10 * c + 24 * f]))
+        out.append(np.dstack([img, 176 + 8 * c + 14 * f]))
     return octets(np.concatenate(out, 0))
 
 

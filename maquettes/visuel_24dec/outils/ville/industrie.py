@@ -112,20 +112,40 @@ def larmee(g, couleur, force=1.0, usure=0.5, nb=26, rouille=0.0):
     return tons(net(reduire(img, N), 0.3), nb)
 
 
-def carlingue_terne(g):
-    """Panneau de carlingue terni : exactement la tôle neuve (mêmes joints, mêmes rivets, même ton), avec un voile gris, deux rayures fines et des rivets un peu rouillés."""
+def tole_neuve(nom):
+    """Image neuve de la carlingue (celle du mod) : les versions abîmées partent d'elle, avec les mêmes joints, les mêmes rivets et le même ton."""
+    p = Path(__file__).resolve().parents[4] / "modules/monde/src/client/resources/assets/heraliz_decors/textures/block" / (nom + ".png")
+    return np.asarray(Image.open(p).convert("RGB")).astype(float)
+
+
+def carlingue_terne(g, nom="carlingue", rayures=((9, 12, 1, 9), (18, 23, -1, 6)), terni=0.0):
+    """Panneau de carlingue terni : la tôle neuve sous un voile gris, deux rayures fines, deux rivets un peu rouillés. terni : couleurs passées (bandes peintes)."""
     r = np.random.default_rng(g)
-    a = np.asarray(Image.open(Path(__file__).resolve().parents[4] / "modules/monde/src/client/resources/assets/heraliz_decors/textures/block/carlingue.png").convert("RGB")).astype(float)
+    a = tole_neuve(nom)
+    a = a + (a.mean(-1, keepdims=True) * 0.97 + 6 - a) * terni
     voile = reduire(np.repeat(champ(r, G, 34)[..., None], 3, 2), N)[..., 0] * fenetre(N, 7)
     a = a * (1 - 0.040 * lisse(-0.4, 1.6, voile))[..., None]
-    for x, y, dx, n in ((9, 12, 1, 9), (18, 23, -1, 6)):                  # rayures : un point clair, un point d'ombre dessous
+    for x, y, dx, n in rayures:                                          # un point un peu plus clair, un point d'ombre dessous
         for k in range(n):
             i, j = y + k // 3, x + dx * k
-            a[i, j] = a[i, j] * 0.55 + 214 * 0.45
-            a[i + 1, j] *= 0.93
+            a[i, j] = a[i, j] * 0.62 + np.minimum(a[i, j] * 1.16 + 12, 214) * 0.38
+            a[i + 1, j] *= 0.94
     for y, x in ((9, 3), (21, 3)):
         a[y:y + 2, x:x + 1] = a[y:y + 2, x:x + 1] * 0.72 + np.array((142, 104, 78.0)) * 0.28
-    return tons(a, 26)
+    return tons(a, 30)
+
+
+def carlingue_noircie(g):
+    """Panneau de carlingue passé au feu : la même tôle à rivets, noircie par la suie en dégradé doux, plus sombre en haut. Jamais de blanc ni de plaques au hasard."""
+    r = np.random.default_rng(g)
+    a = tole_neuve("carlingue") / 194.0
+    y = (np.arange(N) + 0.5) / N
+    nappe = reduire(np.repeat((0.5 * champ(r, G, 40) + 0.3 * champ(r, G, 16) + 0.6 * champ(r, G, 46, 7))[..., None], 3, 2), N)[..., 0]      # suie en longues traînées
+    f = 0.368 + 0.100 * lisse(0.05, 1.0, y)[:, None] + 0.026 * np.clip(nappe, -1.6, 1.6)      # part de clarté qui reste
+    roussi = lisse(0.2, 1.8, reduire(np.repeat(champ(r, G, 30)[..., None], 3, 2), N)[..., 0]) * 0.55
+    ton = np.array((190, 186, 180.0)) * (1 - roussi[..., None]) + np.array((198, 172, 146.0)) * roussi[..., None]
+    a = np.clip(0.30 + 0.70 * a, 0, 1.10) * ton * f[..., None]            # joints et rivets restent lisibles sous la suie
+    return tons(a, 24)
 
 
 def blinde(g, couleur):
@@ -181,6 +201,8 @@ def toles(lot):
     lot.bloc("tole_larmee", [(1, larmee(791, (130, 133, 133))), (1, larmee(792, (130, 133, 133)))], espace=H)
     # tôle de carlingue usée et tuyau peint : ternis et un peu cabossés, sans les entailles ni les plaques de rouille qui revenaient à chaque bloc
     lot.image("heraliz_decors/textures/block/carlingue_usee", carlingue_terne(776))
+    lot.image("heraliz_decors/textures/block/carlingue_bande_usee", carlingue_terne(777, "carlingue_bande", ((8, 12, 1, 8), (22, 16, -1, 7)), 0.16))
+    lot.image("heraliz_decors/textures/block/carlingue_brulee", carlingue_noircie(778))
     lot.image("heralisz_utils/textures/block/tuyau_peint", enduit(845, (105, 119, 95), 0.030, delave=0.7, coule=0.5))
     lot.bloc("light_blue_wool", [(1, larmee(795, (104, 102, 97), 0.9)), (1, larmee(796, (104, 102, 97), 0.9))])
 
