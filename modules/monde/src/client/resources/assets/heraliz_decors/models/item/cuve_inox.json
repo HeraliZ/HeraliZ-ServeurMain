@@ -1,0 +1,124 @@
+{
+ "parent": "heraliz_decors:block/rue2/cuve_inox",
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
+   ],
+   "translation": [
+    -0.875,
+    -4.628,
+    2.679
+   ],
+   "scale": [
+    0.365,
+    0.365,
+    0.365
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -1.806,
+    -0.794,
+    1.953
+   ],
+   "scale": [
+    0.226,
+    0.226,
+    0.226
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    3.612,
+    -3.588,
+    -3.906
+   ],
+   "scale": [
+    0.452,
+    0.452,
+    0.452
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    -0.131,
+    -0.419,
+    2.455
+   ],
+   "scale": [
+    0.24,
+    0.24,
+    0.24
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    -0.131,
+    -0.419,
+    2.455
+   ],
+   "scale": [
+    0.24,
+    0.24,
+    0.24
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -0.17,
+    -0.472,
+    3.662
+   ],
+   "scale": [
+    0.311,
+    0.311,
+    0.311
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -0.17,
+    -0.472,
+    3.662
+   ],
+   "scale": [
+    0.311,
+    0.311,
+    0.311
+   ]
+  }
+ }
+}

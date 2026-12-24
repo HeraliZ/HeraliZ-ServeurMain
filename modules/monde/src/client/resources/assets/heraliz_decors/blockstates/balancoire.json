@@ -1,0 +1,79 @@
+{
+ "variants": {
+  "case=0,facing=south": {
+   "model": "heraliz_decors:block/rue2/balancoire"
+  },
+  "case=0,facing=west": {
+   "model": "heraliz_decors:block/rue2/balancoire",
+   "y": 90
+  },
+  "case=0,facing=north": {
+   "model": "heraliz_decors:block/rue2/balancoire",
+   "y": 180
+  },
+  "case=0,facing=east": {
+   "model": "heraliz_decors:block/rue2/balancoire",
+   "y": 270
+  },
+  "case=1,facing=south": {
+   "model": "heraliz_decors:block/rue2/vide_metal"
+  },
+  "case=1,facing=west": {
+   "model": "heraliz_decors:block/rue2/vide_metal"
+  },
+  "case=1,facing=north": {
+   "model": "heraliz_decors:block/rue2/vide_metal"
+  },
+  "case=1,facing=east": {
+   "model": "heraliz_decors:block/rue2/vide_metal"
+  },
+  "case=2,facing=south": {
+   "model": "heraliz_decors:block/rue2/vide_metal"
+  },
+  "case=2,facing=west": {
+   "model": "heraliz_decors:block/rue2/vide_metal"
+  },
+  "case=2,facing=north": {
+   "model": "heraliz_decors:block/rue2/vide_metal"
+  },
+  "case=2,facing=east": {
+   "model": "heraliz_decors:block/rue2/vide_metal"
+  },
+  "case=3,facing=south": {
+   "model": "heraliz_decors:block/rue2/vide_metal"
+  },
+  "case=3,facing=west": {
+   "model": "heraliz_decors:block/rue2/vide_metal"
+  },
+  "case=3,facing=north": {
+   "model": "heraliz_decors:block/rue2/vide_metal"
+  },
+  "case=3,facing=east": {
+   "model": "heraliz_decors:block/rue2/vide_metal"
+  },
+  "case=4,facing=south": {
+   "model": "heraliz_decors:block/rue2/vide_metal"
+  },
+  "case=4,facing=west": {
+   "model": "heraliz_decors:block/rue2/vide_metal"
+  },
+  "case=4,facing=north": {
+   "model": "heraliz_decors:block/rue2/vide_metal"
+  },
+  "case=4,facing=east": {
+   "model": "heraliz_decors:block/rue2/vide_metal"
+  },
+  "case=5,facing=south": {
+   "model": "heraliz_decors:block/rue2/vide_metal"
+  },
+  "case=5,facing=west": {
+   "model": "heraliz_decors:block/rue2/vide_metal"
+  },
+  "case=5,facing=north": {
+   "model": "heraliz_decors:block/rue2/vide_metal"
+  },
+  "case=5,facing=east": {
+   "model": "heraliz_decors:block/rue2/vide_metal"
+  }
+ }
+}

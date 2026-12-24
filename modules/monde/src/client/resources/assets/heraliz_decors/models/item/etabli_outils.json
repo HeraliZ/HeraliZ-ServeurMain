@@ -1,0 +1,124 @@
+{
+ "parent": "heraliz_decors:block/meubles/etabli_outils",
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
+   ],
+   "translation": [
+    -2.504,
+    -3.415,
+    0.414
+   ],
+   "scale": [
+    0.381,
+    0.381,
+    0.381
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -1.846,
+    -0.731,
+    0.078
+   ],
+   "scale": [
+    0.231,
+    0.231,
+    0.231
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    3.692,
+    -3.462,
+    -0.157
+   ],
+   "scale": [
+    0.462,
+    0.462,
+    0.462
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    -1.318,
+    -0.088,
+    1.105
+   ],
+   "scale": [
+    0.245,
+    0.245,
+    0.245
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    -1.318,
+    -0.088,
+    1.105
+   ],
+   "scale": [
+    0.245,
+    0.245,
+    0.245
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -1.668,
+    -0.328,
+    1.83
+   ],
+   "scale": [
+    0.31,
+    0.31,
+    0.31
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -1.668,
+    -0.328,
+    1.83
+   ],
+   "scale": [
+    0.31,
+    0.31,
+    0.31
+   ]
+  }
+ }
+}

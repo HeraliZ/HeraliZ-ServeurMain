@@ -801,6 +801,8 @@ public final class Blocs {
     // ------------------------------------------------------------------ mobilier de la nouvelle île (24/12)
     static {
         BlocsMeubles.enregistrer();
+        BlocsMeubles3.enregistrer();         // meubles militaires, d'atelier et de soins (à fouiller aussi : heraliz_loot)
+        BlocsRue2.enregistrer();             // objets d'extérieur : industrie, port, jardins, camps, grand froid
     }
 
     private Blocs() {}

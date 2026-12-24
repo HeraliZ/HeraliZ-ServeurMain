@@ -1,0 +1,124 @@
+{
+ "parent": "heraliz_decors:block/meubles/armoire_fusils_ouverte",
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
+   ],
+   "translation": [
+    0.762,
+    -2.905,
+    -1.424
+   ],
+   "scale": [
+    0.423,
+    0.423,
+    0.423
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0.111,
+    -0.711,
+    -0.058
+   ],
+   "scale": [
+    0.236,
+    0.236,
+    0.236
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    -0.222,
+    -3.423,
+    0.116
+   ],
+   "scale": [
+    0.472,
+    0.472,
+    0.472
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    0.482,
+    0.063,
+    -0.465
+   ],
+   "scale": [
+    0.265,
+    0.265,
+    0.265
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    0.482,
+    0.063,
+    -0.465
+   ],
+   "scale": [
+    0.265,
+    0.265,
+    0.265
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.591,
+    -0.358,
+    -0.165
+   ],
+   "scale": [
+    0.325,
+    0.325,
+    0.325
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.591,
+    -0.358,
+    -0.165
+   ],
+   "scale": [
+    0.325,
+    0.325,
+    0.325
+   ]
+  }
+ }
+}

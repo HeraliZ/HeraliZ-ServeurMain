@@ -1,0 +1,124 @@
+{
+ "parent": "heraliz_decors:block/rue2/ratelier_vide",
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
+   ],
+   "translation": [
+    0.067,
+    -2.841,
+    -1.148
+   ],
+   "scale": [
+    0.419,
+    0.419,
+    0.419
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0.0,
+    -0.718,
+    0.071
+   ],
+   "scale": [
+    0.235,
+    0.235,
+    0.235
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0.0,
+    -3.435,
+    -0.141
+   ],
+   "scale": [
+    0.471,
+    0.471,
+    0.471
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    0.055,
+    0.11,
+    -0.277
+   ],
+   "scale": [
+    0.262,
+    0.262,
+    0.262
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    0.055,
+    0.11,
+    -0.277
+   ],
+   "scale": [
+    0.262,
+    0.262,
+    0.262
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.069,
+    -0.367,
+    0.069
+   ],
+   "scale": [
+    0.324,
+    0.324,
+    0.324
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.069,
+    -0.367,
+    0.069
+   ],
+   "scale": [
+    0.324,
+    0.324,
+    0.324
+   ]
+  }
+ }
+}

@@ -1,0 +1,124 @@
+{
+ "parent": "heraliz_decors:block/rue2/armoire_electrique",
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
+   ],
+   "translation": [
+    0.58,
+    -3.261,
+    -0.621
+   ],
+   "scale": [
+    0.438,
+    0.438,
+    0.438
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0.0,
+    -0.693,
+    0.452
+   ],
+   "scale": [
+    0.238,
+    0.238,
+    0.238
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0.0,
+    -3.385,
+    -0.904
+   ],
+   "scale": [
+    0.477,
+    0.477,
+    0.477
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    0.474,
+    0.033,
+    0.024
+   ],
+   "scale": [
+    0.268,
+    0.268,
+    0.268
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    0.474,
+    0.033,
+    0.024
+   ],
+   "scale": [
+    0.268,
+    0.268,
+    0.268
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.581,
+    -0.332,
+    0.441
+   ],
+   "scale": [
+    0.328,
+    0.328,
+    0.328
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.581,
+    -0.332,
+    0.441
+   ],
+   "scale": [
+    0.328,
+    0.328,
+    0.328
+   ]
+  }
+ }
+}

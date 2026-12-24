@@ -1,0 +1,124 @@
+{
+ "parent": "heraliz_decors:block/rue2/touret_cable",
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
+   ],
+   "translation": [
+    0.0,
+    0.745,
+    0.271
+   ],
+   "scale": [
+    0.835,
+    0.835,
+    0.835
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -0.128,
+    1.153,
+    0.0
+   ],
+   "scale": [
+    0.383,
+    0.383,
+    0.383
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0.257,
+    0.307,
+    0.0
+   ],
+   "scale": [
+    0.767,
+    0.767,
+    0.767
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    0.0,
+    2.439,
+    0.162
+   ],
+   "scale": [
+    0.534,
+    0.534,
+    0.534
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    0.0,
+    2.439,
+    0.162
+   ],
+   "scale": [
+    0.534,
+    0.534,
+    0.534
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.0,
+    2.261,
+    0.155
+   ],
+   "scale": [
+    0.653,
+    0.653,
+    0.653
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.0,
+    2.261,
+    0.155
+   ],
+   "scale": [
+    0.653,
+    0.653,
+    0.653
+   ]
+  }
+ }
+}

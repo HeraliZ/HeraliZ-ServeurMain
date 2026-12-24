@@ -1,0 +1,124 @@
+{
+ "parent": "heraliz_decors:block/meubles/casier_militaire_tombe",
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
+   ],
+   "translation": [
+    2.398,
+    -1.366,
+    3.817
+   ],
+   "scale": [
+    0.544,
+    0.544,
+    0.544
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -0.206,
+    1.211,
+    4.068
+   ],
+   "scale": [
+    0.475,
+    0.475,
+    0.475
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0.413,
+    0.423,
+    -8.135
+   ],
+   "scale": [
+    0.951,
+    0.951,
+    0.951
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    1.703,
+    1.826,
+    1.815
+   ],
+   "scale": [
+    0.286,
+    0.286,
+    0.286
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    1.703,
+    1.826,
+    1.815
+   ],
+   "scale": [
+    0.286,
+    0.286,
+    0.286
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    1.92,
+    2.144,
+    2.052
+   ],
+   "scale": [
+    0.323,
+    0.323,
+    0.323
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    1.92,
+    2.144,
+    2.052
+   ],
+   "scale": [
+    0.323,
+    0.323,
+    0.323
+   ]
+  }
+ }
+}

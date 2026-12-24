@@ -18,7 +18,7 @@ final class BlocsMeubles {
     private BlocsMeubles() {}
 
     /** Matière : son, dureté, couleur sur la carte. */
-    private enum M {
+    enum M {
         BOIS(SoundType.WOOD, MapColor.WOOD, 2.0f), METAL(SoundType.METAL, MapColor.METAL, 3.0f), CARTON(SoundType.WOOL, MapColor.COLOR_BROWN, 0.6f),
         TISSU(SoundType.WOOL, MapColor.COLOR_GRAY, 0.8f), FAIENCE(SoundType.STONE, MapColor.QUARTZ, 1.5f), PLATRE(SoundType.CALCITE, MapColor.SNOW, 0.8f);
 
@@ -97,7 +97,8 @@ final class BlocsMeubles {
         // </meubles>
     }
 
-    private static void m(String nom, int l, int h, int p, M m, int lumiere, boolean traversable, String boites) {
+    /** Un meuble ; sert aussi aux autres listes (BlocsMeubles3). */
+    static void m(String nom, int l, int h, int p, M m, int lumiere, boolean traversable, String boites) {
         VoxelShape[] formes = formes(l * h * p, boites);
         Blocs.bloc(nom, () -> {
             BlockBehaviour.Properties pr = BlockBehaviour.Properties.of().mapColor(m.couleur).strength(m.durete, 6.0f).sound(m.son).noOcclusion()

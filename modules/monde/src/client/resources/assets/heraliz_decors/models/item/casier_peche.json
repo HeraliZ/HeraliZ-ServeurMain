@@ -1,0 +1,124 @@
+{
+ "parent": "heraliz_decors:block/rue2/casier_peche",
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
+   ],
+   "translation": [
+    0.074,
+    0.105,
+    -0.301
+   ],
+   "scale": [
+    0.698,
+    0.698,
+    0.698
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0.0,
+    1.023,
+    -0.264
+   ],
+   "scale": [
+    0.453,
+    0.453,
+    0.453
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0.0,
+    0.045,
+    0.528
+   ],
+   "scale": [
+    0.906,
+    0.906,
+    0.906
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    0.065,
+    2.046,
+    -0.182
+   ],
+   "scale": [
+    0.458,
+    0.458,
+    0.458
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    0.065,
+    2.046,
+    -0.182
+   ],
+   "scale": [
+    0.458,
+    0.458,
+    0.458
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.073,
+    2.026,
+    -0.213
+   ],
+   "scale": [
+    0.516,
+    0.516,
+    0.516
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.073,
+    2.026,
+    -0.213
+   ],
+   "scale": [
+    0.516,
+    0.516,
+    0.516
+   ]
+  }
+ }
+}
