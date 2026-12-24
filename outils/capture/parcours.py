@@ -78,6 +78,8 @@ def ecrire(nom, aide, options, etapes, depart=120):
 def pnj(nom, x, z, reponses, photo_nom):
     """Aller voir un PNJ, clic droit, une réponse après l'autre ; ce qu'il dit est dans le journal."""
     l = aller(x, 265, z - 2.4, 0, 8, 30, SPAWN) + [{"viser_entite": "heraliz_quetes:pnj", "nom": nom, "rayon": 5}, a(4), CLIC, {"attendre_ecran": "EcranDialogue", "max": 60}, a(50), photo(photo_nom)]
+    for _ in range(3 if reponses else 0):
+        l += [{"repondre": "continuer"}, a(40)]                    # les premières répliques n'ont qu'un « Continuer » ; ensuite les choix
     for r in reponses:
         l += [{"repondre": r}, a(50)]
     return l
@@ -85,14 +87,14 @@ def pnj(nom, x, z, reponses, photo_nom):
 
 def spawn_1():
     l = [a(40), {"commande": "register @mdp @mdp"}, {"attendre_ecran": "CharacterCreatorScreen", "max": 600}, a(40), photo("v00_personnage"), {"widgets": True}] + batir_spawn() + [photo("v00b_personnage"),
-         {"touche_ecran": 257}, a(100), photo("v01_cinematique_a"), a(200), photo("v02_cinematique_b"), a(300), photo("v03_cinematique_c"), a(300),
+         {"touche_ecran": 257}, a(260), {"commande": "cinematique"}, a(100), photo("v01_cinematique_a"), a(200), photo("v02_cinematique_b"), a(300), photo("v03_cinematique_c"), a(300),
          photo("v04_cinematique_d"), a(420), photo("v05_reveil"), {"etat": "au réveil"}, {"entites": "au réveil", "rayon": 40}, a(60), photo("v06_suivi_guide")]
     # le joueur tape ce qui lui passe par la tête : aucune de ces commandes ne doit marcher, et chacune doit répondre
     for t in ("gamemode creative", "give @s minecraft:diamond", "op HzCapture", "tp 0 100 0", "eco donner HzCapture 1000", "heraliz givekey HzCapture vote 5", "plugins", "help", "rg list"):
         l += [{"commande": t}, a(12)]
     l += [{"commande": "money"}, a(30), photo("v07_argent")]
     # le Guide, sa visite, puis Varga
-    l += pnj("guide", -60.5, 9.5, [], "v10_guide") + [{"repondre": "visiter"}, a(200), photo("v11_visite_1"), a(240), photo("v12_visite_2"), CLIC_SAUT(), a(80),
+    l += pnj("guide", -60.5, 9.5, ["visiter"], "v10_guide") + [a(150), photo("v11_visite_1"), a(240), photo("v12_visite_2"), CLIC_SAUT(), a(80),
          photo("v13_visite_3"), CLIC_SAUT(), a(60), photo("v14_visite_4")]
     for _ in range(11):
         l += [CLIC_SAUT(), a(30)]
@@ -255,6 +257,9 @@ def vitres_7():
     l += [c("execute in minecraft:overworld run setblock 1855 29 1698 heraliz_decors:gravats"), a(20), c("execute in minecraft:overworld run setblock 1855 29 1698 minecraft:air"), a(200),
           c("execute in minecraft:overworld run setblock 1876 29 1756 heraliz_decors:gravats"), a(20), c("execute in minecraft:overworld run setblock 1876 29 1756 minecraft:air"), a(200)]
     l += aller(1852.5, 29, 1698.5, -90, 20, 60) + [photo("w95_flaques_apres_bloc_pose"), {"releve": "labo", "zone": LABO, "garder": True}]
+    # témoin : une vraie source d'eau posée à sec dans le couloir coule-t-elle ici ? (dit si « 0 bloc d'eau entré » prouve quelque chose), puis retirée
+    l += [c("execute in minecraft:overworld run setblock 1852 29 1698 minecraft:water"), a(200), photo("w96_temoin"), {"releve": "labo", "zone": LABO, "garder": True},
+          c("execute in minecraft:overworld run fill 1852 29 1697 1855 30 1699 minecraft:air replace minecraft:water"), a(200), {"releve": "labo", "zone": LABO, "garder": True}]
     ecrire("ci_vitres_labo", "Verre sous l'eau du labo : toutes les familles d'armes, grenades, C4, frappe, explosions, main nue, portes au bord de l'eau et bloc changé près des flaques ; relevé bloc à bloc avant et après.",
            {"vue": 8, "difficulte": "easy"}, l)
 
@@ -302,7 +307,11 @@ def base_4():
     l += aller(-744.5, 79, 585.5, 0, 0, 100) + [{"commande": "clan creer"}, {"attendre_ecran": "ClanCreateScreen", "max": 200}, a(20), {"champ": 0, "valeur": "HZT"}, {"champ": 1, "valeur": "Essai Auto"}, a(10),
          {"bouton": "Fonder le clan"}, a(80)] + FERMER + reprendre("ci_base", (0, 0, 0), "crac:building_plan", '"plan": "foundation"')
     l += [a(8), {"viser": [-744.5, 79.2, 588.5]}, a(16), {"pieces": "première fondation"}, photo("b10_apercu"), appui("key.attack"), a(30), {"marquer": "f", "bloc": "^crac:structure", "rayon": 8}, {"pieces": "fondation 1"}]
-    l += reprendre("ci_base", (-1067.5, 67, 1258.5), "run tp @j -1067.5 67.1 1256.7 0 0", '"porte refermee"')
+    suite = reprendre("ci_base", (-1067.5, 67, 1258.5), "run tp @j -1067.5 67.1 1256.7 0 0", '"porte refermee"')
+    for e in suite:                                                 # la deuxième fondation se vise par le bord sud de la première
+        if e.get("viser_marque") and e["ecart"][0] == -0.5 and e["ecart"][2] == 0.2:
+            e["ecart"] = [0.0, e["ecart"][1], 1.3]
+    l += suite
     l += [c("execute in minecraft:overworld positioned -744.5 79 580.5 run bots cible 2 immobile true 0"), a(100), photo("k90_base_et_inconnu"), {"commande": "clan"}, a(60), photo("k91_clan")] + FERMER
     l += [{"commande": "clan inviter HzBot001"}, a(30), {"etat": "base finie"}]
     # construire là où c'est interdit : en ville et sur une route, et casser un bloc de la carte
@@ -385,8 +394,15 @@ def pvp_8(rue, lacet):
             l += [c("execute in minecraft:overworld positioned %.1f %s %.1f run bots cible 2 %s true 0" % (bx - 1, y, bz, "marche" if d == 25 else "immobile")), arme(0, "tacz:" + g, n, mode), a(8), {"case": 0}, a(50),
                   {"tir_cible": "HzBot001", "nom": "%s a %d blocs" % (g, d), "tirs": 12 if g != "aiawp" else 6, "hauteur": 1.1, "decalages": [0.0],
                    "image": "p1_%s_%d" % (g, d), **({} if mode == "AUTO" else {"clics": True})}, a(20)]
+    # à terre : le robot tombe, on le réanime (Maj + clic droit), il retombe, on l'exécute (touche tenue)
+    l += [c("bots cible stop"), {"reseau": [0, 0]}, c("bots joueurs false"), c("bots action tir false"), c("bots action course false"), c("effect give @j minecraft:resistance 3600 4 true"), c("clear @j"), arme(0, "tacz:m1911", 70, "SEMI")]
+    for geste, touches in (("reanime", ["key.sneak", "key.use"]), ("execute", ["key.reanimation.execute"])):
+        l += [c("execute in minecraft:overworld positioned %.1f %s %.1f run bots lancer 1 8" % (x + ax * 4, y, z + az * 4)), a(120), c("damage HzBot001 200 minecraft:player_attack by @j"), a(30),
+              c("execute at HzBot001 run tp @j ~%.2f ~ ~%.2f" % (-ax * 1.6, -az * 1.6)), a(20), {"viser_entite": "minecraft:player", "nom": "HzBot", "rayon": 6}, a(4), photo("p3_%s_a_terre" % geste), {"vise": geste}]
+        l += [{"maintenir": touches[0], "ticks": 150}, a(4), appui(touches[-1], 140), a(60), photo("p3_%s_pendant" % geste), a(110), photo("p3_%s_apres" % geste), c("data get entity HzBot001 Health"),
+              {"entites": geste, "rayon": 10}, c("bots retirer"), a(40)]
     # vrai duel : un robot qui tire, se décale et recharge, avec et sans armure
-    l += [c("bots cible stop"), c("effect clear @j"), {"reseau": [0, 0]}, c("bots joueurs true"), a(20)]
+    l += [c("effect clear @j"), c("bots action tir true"), c("bots action course true"), c("bots joueurs true"), a(20)]
     for i, tenue in enumerate(("sans armure", "avec gilet et casque")):
         l += aller(x, y, z, lacet, 0, 40) + [c("clear @j"), arme(0, "tacz:ak47", 300), a(8), {"case": 0}, c("effect give @j minecraft:instant_health 1 4 true")]
         if i:
@@ -394,14 +410,7 @@ def pvp_8(rue, lacet):
         l += [a(20), {"etat": "duel, " + tenue}, c("execute in minecraft:overworld positioned %.1f %s %.1f run bots lancer 1 8" % (x + ax * 18, y, z + az * 18)), a(80), photo("p2_duel_%d" % i), {"etat": "2 s de duel, " + tenue}]
         for k in range(3):
             l += [{"tir_cible": "HzBot001", "nom": "duel %d.%d" % (i, k), "tirs": 5, "hauteur": 1.1, "decalages": [0.0]}, c("data get entity HzBot001 Health"), {"etat": "duel %d.%d" % (i, k)}, photo("p2_duel_%d_%d" % (i, k))]
-        l += [a(60), {"entites": "après le duel", "rayon": 40}, c("bots retirer"), a(60), c("reanimation revive @j"), a(20)]
-    # à terre : le robot tombe, on le réanime (Maj + clic droit), il retombe, on l'exécute (touche tenue)
-    l += [c("bots joueurs false"), c("bots action tir false"), c("bots action course false"), c("effect give @j minecraft:resistance 3600 4 true"), c("clear @j"), arme(0, "tacz:m1911", 70, "SEMI")]
-    for geste, touches in (("reanime", ["key.sneak", "key.use"]), ("execute", ["key.reanimation.execute"])):
-        l += [c("execute in minecraft:overworld positioned %.1f %s %.1f run bots lancer 1 8" % (x + ax * 4, y, z + az * 4)), a(120), c("damage HzBot001 200 minecraft:player_attack by @j"), a(30),
-              c("execute at HzBot001 run tp @j ~%.2f ~ ~%.2f" % (-ax * 1.6, -az * 1.6)), a(20), {"viser_entite": "minecraft:player", "nom": "HzBot", "rayon": 6}, a(4), photo("p3_%s_a_terre" % geste), {"vise": geste}]
-        l += [{"maintenir": touches[0], "ticks": 150}, a(4), appui(touches[-1], 140), a(60), photo("p3_%s_pendant" % geste), a(110), photo("p3_%s_apres" % geste), c("data get entity HzBot001 Health"),
-              {"entites": geste, "rayon": 10}, c("bots retirer"), a(40)]
+        l += [a(60), {"entites": "après le duel", "rayon": 40}, c("bots retirer"), a(60), c("reanimation revive @j"), a(20), {"reapparaitre": True}, a(120)]
     ecrire("ci_pvp_ile", "PvP sur l'île : trois armes à 5, 25 et 80 blocs dans une rue (ping 60 ms), duel contre un robot qui tire, avec et sans armure, à terre, réanimation, exécution.", {"banc": True, "reseau": True}, l)
 
 

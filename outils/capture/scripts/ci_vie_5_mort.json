@@ -14,6 +14,7 @@
     {"console": "execute in heralisz:spawn run fill -90 264 29 -32 268 29 minecraft:stone_bricks"},
     {"console": "execute in heralisz:spawn run fill -91 264 -17 -91 268 29 minecraft:stone_bricks"},
     {"console": "execute in heralisz:spawn run fill -31 264 -17 -31 268 29 minecraft:stone_bricks"},
+    {"console": "execute in heralisz:spawn run fill -90 270 -16 -32 270 28 minecraft:light[level=15]"},
     {"console": "execute in heralisz:spawn run setblock -61 265 -8 heralisz_utils:borne_depart[facing=south]"},
     {"console": "execute in heralisz:spawn run setblock -55 265 -8 heraliz_quetes:recycleur[facing=south]"},
     {"console": "execute in heralisz:spawn run setblock -49 265 -8 tacz:gun_smith_table[facing=south]"},

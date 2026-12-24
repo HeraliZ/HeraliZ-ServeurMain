@@ -552,6 +552,13 @@
     {"regard": [-90, 20]},
     {"attendre": 6},
     {"capture": "w95_flaques_apres_bloc_pose"},
+    {"releve": "labo", "zone": [1788, 20, 1682, 1892, 40, 1770], "garder": true},
+    {"console": "execute in minecraft:overworld run setblock 1852 29 1698 minecraft:water"},
+    {"attendre": 200},
+    {"capture": "w96_temoin"},
+    {"releve": "labo", "zone": [1788, 20, 1682, 1892, 40, 1770], "garder": true},
+    {"console": "execute in minecraft:overworld run fill 1852 29 1697 1855 30 1699 minecraft:air replace minecraft:water"},
+    {"attendre": 200},
     {"releve": "labo", "zone": [1788, 20, 1682, 1892, 40, 1770], "garder": true}
   ]
 }

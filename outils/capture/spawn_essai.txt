@@ -7,6 +7,8 @@ execute in heralisz:spawn run fill -90 264 -17 -32 268 -17 minecraft:stone_brick
 execute in heralisz:spawn run fill -90 264 29 -32 268 29 minecraft:stone_bricks
 execute in heralisz:spawn run fill -91 264 -17 -91 268 29 minecraft:stone_bricks
 execute in heralisz:spawn run fill -31 264 -17 -31 268 29 minecraft:stone_bricks
+# éclairé comme en plein jour
+execute in heralisz:spawn run fill -90 270 -16 -32 270 28 minecraft:light[level=15]
 # rang du nord : borne de départ, recycleur, table d'armurier, distributeur et machine du casino
 execute in heralisz:spawn run setblock -61 265 -8 heralisz_utils:borne_depart[facing=south]
 execute in heralisz:spawn run setblock -55 265 -8 heraliz_quetes:recycleur[facing=south]
