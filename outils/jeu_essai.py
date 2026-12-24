@@ -21,7 +21,6 @@ CE serveur d'essai (comparer avant / après) ; {"carte": "carte-ile"} nouvelle c
 {"textures": ["A_feuillages"]} et {"textures_bases": "maquettes/.../assets"} textures proposées, mises dans la copie d'essai du
 mod (vues avant / après) ; {"modeles": "maquettes/.../assets"} (ou une liste) pareil pour plusieurs mods, un sous-dossier par mod ;
 {"configs": {"heraliz_loot-client.toml": "[rendu]\\n..."}} réglages du joueur, écrits dans config/ de son jeu ;
-{"decor": "donnees/fluidite_meubles.json.gz"} blocs d'essai (outils/capture/donnees), posés d'un coup par « function essai:<nom> » ;
 {"largeur": 1920} largeur des images montrées dans le journal de la tâche (960 sinon) ; {"avant_apres": true} le même script deux
 fois de suite sur la même machine, sans les images proposées (textures, textures_bases, modeles) puis avec : photos « avant_… » et
 « apres_… », et tableau des durées d'image (étapes « mesurer ») ; seule façon sûre de comparer la fluidité (les machines de GitHub ont jusqu'à 25 % d'écart) ;
@@ -316,20 +315,6 @@ def preparer_serveur(d, carte, options):
     return monde, demarrage_essai.PORT
 
 
-def poser_decor(d, monde, fichier):
-    """Décor d'essai (option « decor ») : un pack de données du monde, une fonction par lot de blocs ; des milliers de blocs en une commande."""
-    import gzip
-    lots = json.loads(gzip.decompress(fichier.read_bytes()))["fonctions"]
-    pack = d / monde / "datapacks" / "essai"
-    (pack / "data" / "essai" / "functions").mkdir(parents=True, exist_ok=True)
-    (pack / "pack.mcmeta").write_text(json.dumps({"pack": {"pack_format": 15, "description": "essai"}}), encoding="utf-8")
-    for nom, o in lots.items():
-        b, pal = o["blocs"], o["palette"]
-        lignes = o["avant"] + ["setblock %d %d %d %s" % (b[i], b[i + 1], b[i + 2], pal[b[i + 3]]) for i in range(0, len(b), 4)]
-        (pack / "data" / "essai" / "functions" / (nom + ".mcfunction")).write_text("\n".join(lignes) + "\n", encoding="utf-8")
-        dire("décor d'essai : function essai:%s, %d blocs" % (nom, len(b) // 4))
-
-
 class Relais(threading.Thread):
     """Ping simulé : relais local entre le client et le serveur ; chaque sens est retardé de la moitié du ping, plus un
     retard irrégulier (« gigue »), sans jamais changer l'ordre. Réglé en marche par l'étape « reseau » du script."""
@@ -497,8 +482,6 @@ def jouer(a):
         (rapport / "largeur.txt").write_text(str(int(options["largeur"])), encoding="utf-8")   # images de l'étape « montrer »
     carte = Path(a.carte) if a.carte else None
     monde, port = preparer_serveur(d, carte.with_name("carte_avant.zip") if options.get("carte_avant") else carte, options)
-    if options.get("decor"):
-        poser_decor(d, monde, Path(a.script).parent.parent / options["decor"])
     relais = None
     if options.get("reseau"):
         relais = Relais(port + 1, port)

@@ -1,10 +1,36 @@
 # Relecture automatique du code Java (23/12, audit avant l'ouverture) : SpotBugs sur nos jars fabriqués (sans le code des
 # autres auteurs), outils/analyse_statique.py. Aucun secret, rien n'est livré ni envoyé au Ptero.
 # Résultat : résumé par sorte dans le journal, liste complète dans l'artefact « analyse-statique » (signalements.tsv).
+#
+# Deuxième emploi (24/12) : l'atelier de la nouvelle carte. Un programme de outils/ile/ (aperçu d'une ville, d'un bâtiment...) tourne sur une
+# machine de GitHub au lieu de la nôtre, avec les fichiers pas encore envoyés (petit paquet « lot »), et rend ses images. Seul un essai déjà
+# présent sur main peut être lancé à la main : c'est pour ça qu'il est rangé ici. Aucun secret, rien n'est livré.
 name: Relecture automatique du code
+run-name: ${{ inputs.atelier && format('Atelier {0}', inputs.atelier) || 'Relecture automatique du code' }}
 
 on:
   workflow_dispatch:
+    inputs:
+      atelier:
+        description: "Atelier de la carte : nom de l'aperçu (vide : relecture du code)"
+        type: string
+        default: ""
+      commande:
+        description: "Atelier : commande à lancer"
+        type: string
+        default: ""
+      racine:
+        description: "Atelier : dossier de travail à recréer"
+        type: string
+        default: ""
+      depot:
+        description: "Atelier : place du dépôt à recréer"
+        type: string
+        default: ""
+      lot:
+        description: "Atelier : fichiers pas encore envoyés (tar.xz en base64)"
+        type: string
+        default: ""
   push:
     branches-ignore: [main]
     paths: [".github/workflows/analyse_statique.yml", "outils/analyse_statique.py"]
@@ -13,11 +39,93 @@ permissions:
   contents: read
 
 concurrency:
-  group: analyse-${{ github.ref }}
+  group: analyse-${{ github.ref }}-${{ inputs.atelier || 'code' }}
   cancel-in-progress: true
 
 jobs:
+  atelier:
+    if: inputs.atelier != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      PYTHONIOENCODING: utf-8
+      PYTHONDONTWRITEBYTECODE: "1"
+      RACINE: ${{ inputs.racine }}
+      DEPOT: ${{ inputs.depot }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install -q numpy numba scipy pillow
+
+      # images et modèles de Minecraft (jar du client chez Mojang, empreinte vérifiée) : jamais dans le dépôt
+      - uses: actions/cache@v4
+        with:
+          path: ~/minecraft_images
+          key: minecraft-images-1.20.1-v1
+
+      - name: Images de Minecraft
+        run: python outils/ile/images_minecraft.py ~/minecraft_images
+
+      - uses: actions/cache@v4
+        with:
+          path: ~/nbcache
+          key: atelier-numba-${{ hashFiles('outils/ile/**/*.py', 'maquettes/visuel_23dec/outils/rendu/*.py') }}
+          restore-keys: atelier-numba-
+
+      - name: Atelier recréé à sa place
+        env:
+          LOT: ${{ inputs.lot }}
+        run: |
+          case "$RACINE" in /tmp/*) ;; *) echo "dossier refusé"; exit 1;; esac
+          sudo mkdir -p "$RACINE" "$(dirname "$DEPOT")" && sudo chown -R "$(id -u):$(id -g)" /tmp/* "$(dirname "$DEPOT")" 2>/dev/null || true
+          [ -e "$DEPOT" ] || ln -s "$GITHUB_WORKSPACE" "$DEPOT"
+          cp -r outils/ile "$RACINE/ile"
+          for d in modules maquettes outils serveur client libs docs; do [ -e "$RACINE/ile/$d" ] || ln -s "$DEPOT/$d" "$RACINE/ile/$d"; done
+          ln -sfn "$RACINE" "$RACINE/ile/atelier"
+          mkdir -p "$RACINE/b15_visuel/venv/bin" "$RACINE/b15_visuel/mc" "$RACINE/verrous" "$RACINE/ville" "$RACINE/ile/cache" "$RACINE/ile/sorties"
+          ln -sfn "$(command -v python)" "$RACINE/b15_visuel/venv/bin/python"
+          ln -sfn ~/minecraft_images "$RACINE/b15_visuel/mc/jeu"
+          mkdir -p ~/nbcache && ln -sfn ~/nbcache "$RACINE/ville/nbcache"
+          printf '%s' "$LOT" | base64 -d | tar -xJ -C /
+          python "$RACINE/ile/terrain/coffre.py" sortir
+          # date de chaque programme tirée de son contenu : numba garde ses calculs d'une partie à l'autre
+          find "$RACINE/ile" maquettes/visuel_23dec/outils/rendu -name "*.py" -type f | while read -r f; do touch -d "@$((0x$(sha1sum "$f" | cut -c1-7)))" "$f"; done
+          touch "$RUNNER_TEMP/debut"
+
+      - name: Commande
+        env:
+          COMMANDE: ${{ inputs.commande }}
+        run: |
+          cd "$RACINE/ile"
+          . "$RACINE/ville/env.sh"
+          export NUMBA_NUM_THREADS=4 FILS=4 NUMBA_CPU_NAME=x86-64-v3 NUMBA_CPU_FEATURES=+avx2,+fma,+bmi,+bmi2,+popcnt,+sse4.2
+          set -o pipefail
+          bash -c "$COMMANDE" 2>&1 | tee "$RUNNER_TEMP/journal.txt"
+
+      - name: Images et relevés
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/rendu" && cp "$RUNNER_TEMP/journal.txt" "$RUNNER_TEMP/rendu/" 2>/dev/null || true
+          find "$RACINE" -type f -newer "$RUNNER_TEMP/debut" \( -name "*.jpg" -o -name "*.jpeg" -o -name "*.png" -o -name "*.txt" -o -name "*.log" -o -name "*.csv" -o -name "*.json" -o -name "plan.pkl" \) \
+            -size -40M -print0 | tar --null -T - -cf "$RUNNER_TEMP/rendu/sorties.tar" 2>/dev/null || true
+          ls -la "$RUNNER_TEMP/rendu"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: atelier
+          path: ${{ runner.temp }}/rendu/
+          retention-days: 1
+          compression-level: 1
+
   analyse:
+    if: inputs.atelier == ''
     runs-on: ubuntu-latest
     timeout-minutes: 180
     env:
