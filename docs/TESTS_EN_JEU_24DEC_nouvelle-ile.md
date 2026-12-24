@@ -36,6 +36,7 @@ complète est dans `serveur/commandes/ile_24dec.txt` (lignes « warp nom »).
 ## 4. Se battre
 
 - [ ] Tirer sur quelqu'un caché derrière une voiture ou un mur de base : la balle s'arrête (rochers et troncs : déjà prouvé, 0 touche sur 10).
+- [ ] Regarder une rue à la lunette, à 60 ou 80 blocs : les meubles y sont en version allégée ; dire si l'un paraît trop grossier (jamais regardé à la lunette).
 - [ ] Se cacher dans un buisson ou des roseaux : on y est moins visible, mais les balles passent (prouvé, 10 sur 10).
 - [ ] Un combat à plusieurs dans une rue de Vertigny : pas de saccade.
 
