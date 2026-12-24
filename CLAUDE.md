@@ -152,6 +152,8 @@ dans `saison/SaisonVue.bareme()` pour l'onglet Saison, annonces, loot, objet d'�
   (`dayzhotbar.client.JaugeArt`) et les styles trop modernes ne lui plaisent plus pour la vie et la nourriture. Choisi en images (24/12, 19 h 15) :
   cœurs et boîtes de conserve en pixels avec le chiffre au bout, barre d'objets façon Minecraft, carte M « vue du ciel » avec contour rouge des zones
   interdites à la construction, les deux bunkers jamais montrés sur la carte. Arbres : feuilles ajourées, vraies branches.
+- ClashWar (24/12, 19 h 30) : arènes et salle d'accueil « assez simples mais propres » : un plan compris en dix secondes, peu d'objets, trois ou quatre
+  matières par lieu, sols nets, lumière égale ; la 1v1 et la salle d'accueil sont validées en images. Jamais de sable ni de gravier au-dessus du vide.
 - Outils en main : grands à l'écran, tenus à deux mains, sous le panneau de quête (`GestesOutils`, généré par
   `modules/recolte/outils/outils_v2/gestes.py`).
 
