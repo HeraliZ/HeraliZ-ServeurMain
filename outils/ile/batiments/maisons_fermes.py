@@ -2,7 +2,6 @@
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from registre import batiment  # noqa: E402
 from _maisons import *  # noqa: E402,F401,F403
 
 ZF = ("valmont", "clairval", "marbois", "tcherno")
@@ -18,7 +17,7 @@ def poutres(v, x0, z0, x1, z1, y, pas, m="spruce_log", bas=1):
         v.pose(x1 - 1, y - 1, z, st("spruce_stairs", "east", "top"))
 
 
-@batiment("ferme_longere_seule", "ferme", (29, 13, 14), niveau=1, zones=ZF, cave=3, note="longère basse : cuisine, séjour, chambre et salle d'eau en bas, chambre et grenier sous le toit")
+@maison("ferme_longere_seule", "ferme", (29, 13, 14), niveau=1, zones=ZF, cave=3, note="longère basse : cuisine, séjour, chambre et salle d'eau en bas, chambre et grenier sous le toit")
 def ferme_longere_seule(v, alea, o):
     mur, toit = choix(alea, o, "palette", [("white_concrete", CHAUME), ("d:pierre_seche", ARDOISE), ("d:enduit_terre", CHAUME), ("d:pierre_seche", CHAUME)])
     p = Pal(mur, "d:pierre_seche", "spruce_planks" if mur == "d:pierre_seche" else "stone_bricks", toit, "spruce_trapdoor", "d:porte_cloutee_sombre", chainage=False)
@@ -31,7 +30,7 @@ def ferme_longere_seule(v, alea, o):
         "h...D....D..cc.O..SS.D.^#",
         "#M.I|...H|.....|A....|..#",
         "#R..|d...|yy.x.|jj..p|C.#",
-        "##h####ww##ww###www###E##"], p, m=meubles(X=("baignoire", "south"), M=("l:t1_lave_linge", "east"), R=None, I=("l:t2_trousse_secours", "west"), L=("lit_double", "south"), a=("armoire_chambre", "west"), H=("l:t2_armoire", "west"), d=("l:t2_commode", "north"),
+        "##h####ww##ww###www###E##"], p, porte_int="dark_oak_door", m=meubles(X=("baignoire", "south"), M=("l:t1_lave_linge", "east"), R=None, I=("l:t2_trousse_secours", "west"), L=("lit_double", "south"), a=("armoire_chambre", "west"), H=("l:t2_armoire", "west"), d=("l:t2_commode", "north"),
                                                    y=("l:t2_buffet", "north"), x=("l:t2_etagere_conserves", "north"), T=("meuble_tele", "south"), m=("table_basse", "north"), S=("canape_use", "north"), A=("fauteuil_use", "east"), b=("bibliotheque", "east"),
                                                    j=("l:t1_bibliotheque", "north"), n=("table_chevet", "east")),
         pieces=[("salle d'eau", 1, 1, 3, 6, "d:carrelage_damier", "d:carrelage_blanc"), ("chambre", 5, 1, 8, 6, "oak_planks", pp[0]), ("cuisine", 10, 1, 14, 6, "stone_bricks"), ("séjour", 16, 1, 20, 6, "d:parquet_sombre"), ("entrée", 22, 1, 23, 6, "stone_bricks")])
@@ -43,7 +42,7 @@ def ferme_longere_seule(v, alea, o):
         "#.......D.......D......v#",
         "#..3...2|N....H.|b..A...#",
         "#.......|.......|.......#",
-        "#########################"], p, base=-1, m=meubles(_8="cartons_archives", _1=("l:t2_malle", "south"), _3="cartons_eventres", _2=("l:t2_valises_anciennes", "north"), l=("lit_simple", "south"), i=("bureau_chambre", "south"), s=("chaise_bureau", "north"),
+        "#########################"], p, base=-1, porte_int="dark_oak_door", m=meubles(_8="cartons_archives", _1=("l:t2_malle", "south"), _3="cartons_eventres", _2=("l:t2_valises_anciennes", "north"), l=("lit_simple", "south"), i=("bureau_chambre", "south"), s=("chaise_bureau", "north"),
                                                            N=("l:t1_table_chevet", "east"), H=("l:t2_armoire", "north"), b=("bibliotheque", "south"), A=("fauteuil_use", "north")),
         pieces=[("grenier", 1, 1, 7, 6, "spruce_planks"), ("chambre", 9, 1, 15, 6, "oak_planks", pp[1]), ("palier", 17, 1, 23, 6, "oak_planks")])
     toit2(v, 1, 1, 27, 10, 5, toit, "x", pignon=mur, bas=5)
@@ -61,7 +60,7 @@ def ferme_longere_seule(v, alea, o):
     vieillir(v)
 
 
-@batiment("ferme_maison_seule", "ferme", (15, 17, 17), niveau=1, zones=ZF, cave=3, note="maison de ferme carrée : grande cuisine, cellier, 2 chambres")
+@maison("ferme_maison_seule", "ferme", (15, 17, 17), niveau=1, zones=ZF, cave=3, note="maison de ferme carrée : grande cuisine, cellier, 2 chambres")
 def ferme_maison_seule(v, alea, o):
     mur, toit = choix(alea, o, "palette", [("d:pierre_seche", TUILE_BRUNE), ("white_concrete", TUILE_GRISE), ("d:brique_claire", TUILE_BRUNE)])
     p = Pal(mur, "stone_bricks", "smooth_stone", toit, "dark_oak_trapdoor", "d:porte_cloutee_sombre", chainage=mur != "d:pierre_seche")
@@ -78,7 +77,7 @@ def ferme_maison_seule(v, alea, o):
         "w.......^.w",
         "w.SS....^p#",
         "#.....A...#",
-        "##www##E###"], p, m=meubles(S=("canape_use", "north"), A=("fauteuil_use", "north"), b=("bibliotheque", "south"), y=("l:t2_buffet", "south"), x=("l:t2_etagere_conserves", "south"), _7=("l:t2_casier_vin", "south"), _8="cartons_eventres"),
+        "##www##E###"], p, porte_int="dark_oak_door", m=meubles(S=("canape_use", "north"), A=("fauteuil_use", "north"), b=("bibliotheque", "south"), y=("l:t2_buffet", "south"), x=("l:t2_etagere_conserves", "south"), _7=("l:t2_casier_vin", "south"), _8="cartons_eventres"),
         pieces=[("grande cuisine", 1, 1, 6, 10, "stone_bricks"), ("cellier", 8, 1, 9, 4, "cobblestone"), ("grande cuisine", 7, 6, 9, 10, "stone_bricks")])
     et = Etage(v, 2, 2, 4, [
         "##ww##w####",
@@ -92,7 +91,7 @@ def ferme_maison_seule(v, alea, o):
         "wl....D.vrw",
         "w.....|.vr#",
         "#N.ii.|.v.#",
-        "##www##w###"], p, base=-1, m=meubles(L=("lit_double", "south"), H=("l:t2_armoire", "west"), X=("baignoire", "west"), I=("l:t2_trousse_secours", "south"), d=("l:t2_commode", "east"), l=("lit_simple", "south"), g=("l:t1_coffre_jouets", "south"), i=("bureau_chambre", "north"),
+        "##www##w###"], p, base=-1, porte_int="dark_oak_door", m=meubles(L=("lit_double", "south"), H=("l:t2_armoire", "west"), X=("baignoire", "west"), I=("l:t2_trousse_secours", "south"), d=("l:t2_commode", "east"), l=("lit_simple", "south"), g=("l:t1_coffre_jouets", "south"), i=("bureau_chambre", "north"),
                                              N=("l:t1_table_chevet", "north"), n=("table_chevet", "east")),
         pieces=[("chambre", 1, 1, 4, 5, "oak_planks", pp[0]), ("salle de bain", 6, 1, 9, 3, "d:carrelage_damier", "d:carrelage_blanc"), ("chambre d'enfant", 1, 7, 5, 10, "oak_planks", pp[1]), ("palier", 6, 5, 9, 10, "oak_planks")])
     v.boite(1, 8, 1, 13, 8, 14, "spruce_planks"); v.murs(1, 8, 1, 13, 8, 14, mur if mur == "d:pierre_seche" else "smooth_stone")
@@ -108,7 +107,7 @@ def ferme_maison_seule(v, alea, o):
     vieillir(v)
 
 
-@batiment("ferme_grange", "ferme", (14, 17, 20), niveau=1, zones=ZF + ("mirage",), cave=3, note="grande grange en planches : foin, fenil avec escalier, porte charretière au sud, petite porte derrière")
+@maison("ferme_grange", "ferme", (14, 17, 20), niveau=1, zones=ZF + ("mirage",), cave=3, note="grande grange en planches : foin, fenil avec escalier, porte charretière au sud, petite porte derrière")
 def ferme_grange(v, alea, o):
     mur, toit = choix(alea, o, "palette", [("d:bardage_gris", TOLE), ("d:bardage_rouge", TUILE_GRISE), ("d:bardage_rouge", ARGENT)])
     X0, X1, Z0, Z1 = 1, 12, 1, 17
@@ -137,7 +136,7 @@ def ferme_grange(v, alea, o):
     for (a, b, c, d, h) in ((9, 9, 11, 12, 3), (10, 13, 11, 15, 2), (8, 2, 11, 4, 2)):
         for x in range(a, c + 1):
             for z in range(b, d + 1):
-                k = h - (1 if (x == a or z == d) and alea.random() < .55 else 0)
+                k = min(h, x - a + 1)                                    # en gradins : on peut grimper
                 for y in range(1, k + 1):
                     v.pose(x, y, z, "hay_block[axis=%s]" % ("x" if (y + z) % 2 else "z"))
     for x in range(6, 12):
@@ -156,7 +155,7 @@ def ferme_grange(v, alea, o):
     vieillir(v, papiers=0, toiles=5)
 
 
-@batiment("ferme_etable", "ferme", (22, 11, 12), niveau=1, zones=ZF, cave=3, note="étable à vaches : deux rangs de stalles, allée centrale, laiterie au bout")
+@maison("ferme_etable", "ferme", (22, 11, 12), niveau=1, zones=ZF, cave=3, note="étable à vaches : deux rangs de stalles, allée centrale, laiterie au bout")
 def ferme_etable(v, alea, o):
     mur, toit = choix(alea, o, "palette", [("d:brique_claire", TOLE), ("white_terracotta", TUILE_GRISE), ("d:pierre_seche", TUILE_BRUNE)])
     X0, X1, Z0, Z1 = 1, 20, 1, 9
@@ -193,7 +192,7 @@ def ferme_etable(v, alea, o):
     vieillir(v, papiers=.004, toiles=6)
 
 
-@batiment("ferme_hangar", "ferme", (17, 9, 12), niveau=1, zones=ZF, cave=3, note="hangar ouvert au sud : tracteur, bois, établi")
+@maison("ferme_hangar", "ferme", (17, 9, 12), niveau=1, zones=ZF, cave=3, note="hangar ouvert au sud : tracteur, bois, établi")
 def ferme_hangar(v, alea, o):
     toit = choix(alea, o, "toit", [BITUME, TOLE, TOLE]); mur = choix(alea, o, "mur", ["d:bardage_rouge", "d:bardage_gris"])
     X0, X1, Z0, Z1 = 1, 15, 1, 10
@@ -219,7 +218,7 @@ def ferme_hangar(v, alea, o):
     fondations(v)
 
 
-@batiment("ferme_poulailler", "ferme", (12, 7, 10), niveau=1, zones=ZF + ("port",), cave=2, note="poulailler en planches et son enclos grillagé")
+@maison("ferme_poulailler", "ferme", (12, 7, 10), niveau=1, zones=ZF + ("port",), cave=2, note="poulailler en planches et son enclos grillagé")
 def ferme_poulailler(v, alea, o):
     mur, toit = choix(alea, o, "palette", [("d:bardage_rouge", ARGENT), ("d:bardage_gris", TOLE)])
     v.boite(1, 0, 1, 10, 0, 8, "coarse_dirt")
@@ -240,7 +239,7 @@ def ferme_poulailler(v, alea, o):
     fondations(v)
 
 
-@batiment("ferme_silo", "ferme", (9, 18, 9), niveau=1, zones=ZF, cave=3, note="silo à grain en tôle, échelle, porte au pied")
+@maison("ferme_silo", "ferme", (9, 18, 9), niveau=1, zones=ZF, cave=3, note="silo à grain en tôle, échelle, porte au pied")
 def ferme_silo(v, alea, o):
     for x in range(9):
         for z in range(9):
@@ -251,9 +250,8 @@ def ferme_silo(v, alea, o):
             v.boite(x, 1, z, x, 12, z, "d:tole_grise" if bord else "air")
             if bord:
                 v.pose(x, 1, z, "smooth_stone")
-            v.pose(x, 13 + int(max(0, 3.4 - r)), z, sl("d:tole_grise_dalle"))
-            if int(max(0, 3.4 - r)):
-                v.boite(x, 13, z, x, 12 + int(3.4 - r), z, "air")
+            h = 13 + int(max(0, 3.4 - r))                                # cône fermé
+            v.boite(x, 13, z, x, h, z, "d:tole_grise"); v.pose(x, h + 1, z, sl("d:tole_grise_dalle"))
     v.vide(4, 1, 7, 4, 2, 7); v.porte(4, 1, 7, "d:porte_atelier", "south")
     v.conteneur(3, 1, 4, "t2_sacs_grain", "south"); v.conteneur(5, 1, 3, "t2_sacs_grain", "south")
     for y in range(1, 13):
@@ -262,7 +260,7 @@ def ferme_silo(v, alea, o):
     fondations(v)
 
 
-@batiment("ferme_pigeonnier", "ferme", (9, 18, 10), niveau=1, zones=ZF, cave=3, note="pigeonnier carré en pierre : trois niveaux, bon poste de guet")
+@maison("ferme_pigeonnier", "ferme", (9, 18, 10), niveau=1, zones=ZF, cave=3, note="pigeonnier carré en pierre : trois niveaux, bon poste de guet")
 def ferme_pigeonnier(v, alea, o):
     toit = choix(alea, o, "toit", [ARDOISE, TUILE_GRISE, TUILE_BRUNE])
     X0, X1, Z0, Z1 = 1, 7, 1, 7

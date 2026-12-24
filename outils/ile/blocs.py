@@ -27,6 +27,11 @@ _g = ICI / "donnees/blocs_neufs.json"
 NEUFS = json.loads(_g.read_text()) if _g.exists() else {}
 for _k, _v in NEUFS.items():
     DEFS.setdefault(_k, {"p": _v["p"], "lum": 0, "plein": _v["plein"], "opaque": _v["opaque"], "dur": True, "be": False})
+# meubles neufs à fouiller : heraliz_loot:<niveau>_<prop>, dessinés comme le prop
+_c = ICI / "donnees/conteneurs.json"
+FOUILLABLES = {"heraliz_loot:" + k: "heraliz_decors:" + v["prop"] for k, v in json.loads(_c.read_text()).items() if "prop" in v} if _c.exists() else {}
+for _k in FOUILLABLES:
+    DEFS.setdefault(_k, {"p": {"facing": ["north", "east", "south", "west"]}, "lum": 0, "plein": False, "opaque": False, "dur": True, "be": False})
 RIEN, AIR = 0, 1
 NOMS = ["", "minecraft:air"]
 _IDS = {"": 0, "minecraft:air": 1}

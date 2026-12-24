@@ -817,9 +817,9 @@ def _eclaire(v, x, y, z, portee):
 
 
 # ------------------------------------------------------------------------------------------------ arbres
-ESSENCES = {"chene": dict(bois="dark_oak_wood", mousse="mangrove_wood", feuilles=("oak_leaves", "jungle_leaves"), branche="andesite_wall"),
-            "figuier": dict(bois="acacia_wood", mousse="mangrove_wood", feuilles=("jungle_leaves", "oak_leaves"), branche="mud_brick_wall"),
-            "platane": dict(bois="acacia_wood", mousse="oak_wood", feuilles=("oak_leaves", "birch_leaves"), branche="andesite_wall"),
+ESSENCES = {"chene": dict(bois="dark_oak_wood", mousse="mangrove_wood", feuilles=("oak_leaves", "oak_leaves", "dark_oak_leaves"), branche="andesite_wall"),
+            "figuier": dict(bois="acacia_wood", mousse="mangrove_wood", feuilles=("jungle_leaves", "jungle_leaves", "dark_oak_leaves"), branche="mud_brick_wall"),
+            "platane": dict(bois="acacia_wood", mousse="oak_wood", feuilles=("birch_leaves", "birch_leaves", "oak_leaves"), branche="andesite_wall"),
             "mort": dict(bois="acacia_wood", mousse="mangrove_wood", feuilles=(), branche="andesite_wall")}
 
 
@@ -884,9 +884,9 @@ class Arbre:
                     k = int(t)
                     rr = rh * (bord[k] * (1 - t + k) + bord[(k + 1) % 8] * (t - k))
                     d = math.sqrt((x * x + z * z) / rr ** 2 + (y / rv) ** 2)
-                    if d > 1 or a.random() > plein:
+                    if d > 1 or d > 0.7 and a.random() > plein:
                         continue
-                    if y < 0 and d < 0.8 or 0 <= y and d < 0.52:       # creux : ni feuille dans la feuille
+                    if y < 0 and d < 0.8 or 0 <= y and (x * x + z * z) / rr ** 2 + ((y + 1) / rv) ** 2 <= 0.8:       # creux : ni feuille dans la feuille
                         continue
                     self.feu.setdefault((int(c[0]) + x, int(c[1]) + y, int(c[2]) + z), e)
 

@@ -317,7 +317,7 @@ def escalier_metal(v, x, y0, z, f, y1, largeur=2, palier=2, bas=0, marche="d:tol
 _PLEINS = {}
 
 
-def _plein(i):
+def plein(i):
     if i not in _PLEINS:
         n = NOMS[i]
         d = B.DEFS[B.base(int(i))] if i > 1 else None
@@ -346,7 +346,7 @@ def neige(v, x0, z0, x1, z1, ymin=2, part=0.75, epais=4, taille=5.0, sauf=()):
             n = v.nom_de(x, y, z)
             if "type=bottom" in n and n.split("[")[0].endswith(("_slab", "_dalle")):
                 v.pose(x, y, z, avec(n, type="double"))
-            elif not ("type=top" in n or _plein(int(A[y + v.cave, z, x]))):
+            elif not ("type=top" in n or plein(int(A[y + v.cave, z, x]))):
                 continue
             v.pose(x, y + 1, z, "snow[layers=%d]" % int(min(epais, 1 + q * epais * 0.75)))
 
@@ -426,11 +426,11 @@ def habiller(v, x0, y0, z0, x1, y1, z1, mat):
     for y in range(y0, y1 + 1):
         for x in range(x0, x1 + 1):
             for z in (z0 - 1, z1 + 1):
-                if _plein(v.lire(x, y, z)):
+                if plein(v.lire(x, y, z)):
                     v.pose(x, y, z, mat)
         for z in range(z0, z1 + 1):
             for x in (x0 - 1, x1 + 1):
-                if _plein(v.lire(x, y, z)):
+                if plein(v.lire(x, y, z)):
                     v.pose(x, y, z, mat)
 
 
@@ -467,7 +467,7 @@ def habiller_forme(v, S, y0, y1, mat, garder=("glass_pane", "air")):
     """Doublage intérieur d'une forme quelconque (S : cases de la forme) : le deuxième rang de blocs, là où il est plein."""
     for x, z in bord_de(S - bord_de(S)):
         for y in range(y0, y1 + 1):
-            if _plein(v.lire(x, y, z)):
+            if plein(v.lire(x, y, z)):
                 v.pose(x, y, z, mat)
 
 
@@ -496,3 +496,51 @@ def voute(v, c0, demi, a0, a1, y, haut, mat, axe="z", expo=2.4, epais=1, vider=T
                 elif vider:
                     v.pose(*q, "air")
     return H
+
+
+def fermer_pignon(v, plans, y0, y1):
+    """Toit à demi-pente : sous une demi-dalle haute, le pignon laisse un jour ; elle devient pleine dans le plan du mur. plans : ("x", valeur) ou ("z", valeur)."""
+    for axe, c in plans:
+        for y in range(y0, y1 + 1):
+            for k in range(v.p if axe == "x" else v.l):
+                q = (c, y, k) if axe == "x" else (k, y, c)
+                n = v.nom_de(*q)
+                if "type=top" in n:
+                    v.pose(*q, avec(n, type="double"))
+
+
+def butte(v, hs, mat=NEIGE, fond=0):
+    """Butte de neige : hs(x, z) = hauteur (réelle) au-dessus du sol ; ne remplit que les cases encore vides, finit en couches."""
+    for z in range(v.p):
+        for x in range(v.l):
+            h = hs(x, z)
+            if h <= 0.05:
+                continue
+            n = int(h)
+            haut = 0
+            for y in range(1, n + 1):
+                if y < v.h and v.lire(x, y, z) == 0:
+                    v.pose(x, y, z, mat)
+                    haut = y
+                elif v.lire(x, y, z) != 0:
+                    haut = -1
+                    break
+            k = int(round((h - n) * 8))
+            if haut >= 0 and k > 0 and n + 1 < v.h and v.lire(x, n + 1, z) == 0:
+                v.pose(x, n + 1, z, "snow[layers=%d]" % min(8, k) if k < 8 else mat)
+
+
+def hors_circulation(v, x0, y0, z0, x1, y1, z1):
+    """Dessus d'ailes, d'armoires, de cabanes… où l'on ne va pas à pied : l'air juste au-dessus redevient « rien » (dehors c'est de l'air) ; à appeler en dernier.
+    Ne touche que ce que le contrôle signale dans cette boîte."""
+    v.vu = None
+    n = len(v.avis)
+    v.controler(False)
+    del v.avis[n:]
+    A = v.a
+    for y in range(y0, y1 + 1):
+        for z in range(z0, z1 + 1):
+            for x in range(x0, x1 + 1):
+                j = y + v.cave
+                if v.dedans(x, y, z) and A[j, z, x] == 1 and not v.vu[j, z, x] and A[j - 1, z, x] > 1:
+                    A[j, z, x] = 0

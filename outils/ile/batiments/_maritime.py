@@ -448,3 +448,9 @@ def cheminee(v, x, z, y0, y1, mur="stone_bricks", l=1, p=2, mitre="brick_wall"):
     for a in range(l):
         for b in range(p):
             v.pose(x + a, y1 + 1, z + b, mitre)
+
+
+def combles(v, x0, y0, z0, x1, y1, z1):
+    """Vide perdu sous un toit : l'air redevient « rien » (on n'y va pas, le contrôle ne le compte pas)."""
+    s = v.boite_vue(x0, y0, z0, x1, y1, z1)
+    s[s == 1] = 0

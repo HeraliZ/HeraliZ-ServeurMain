@@ -237,3 +237,151 @@ def escalier_droit(v, x0, x1, zbas, zhaut, fbas, fhaut, bloc, sous="d:beton_banc
         v.boite(x0, y, z, x1, y, z, avec(bloc, facing=face, half="bottom"))
         if sous and v.lire(x0, y - 1, z) < 2:
             v.boite(x0, y - 1, z, x1, y - 1, z, sous)
+
+
+# ------------------------------------------------------------------------------------------------ ossature et lumière d'une pièce
+def ossature(s, axe, places, bloc="d:beton_banche", pilastres=True, haut=None):
+    """Poutres de béton sous le plafond (axe "x" : d'est en ouest, à ces z de la pièce ; "z" : du nord au sud, à ces x), avec un pilastre à chaque bout
+    quand le mur est plein et la place libre. À appeler APRÈS les meubles et les tubes."""
+    v, f, h = s.v, s.f, haut or s.h
+    n = (s.z1 - s.z0 if axe == "x" else s.x1 - s.x0) + 1
+    for p in places:
+        p = p if p >= 0 else n + p
+        c = [(x, s.z0 + p) for x in range(s.x0, s.x1 + 1)] if axe == "x" else [(s.x0 + p, z) for z in range(s.z0, s.z1 + 1)]
+        for x, z in c:
+            if v.libre(x, f + h, z):
+                v.pose(x, f + h, z, bloc)
+        if not pilastres:
+            continue
+        for (x, z), (dx, dz) in zip((c[0], c[-1]), ((-1, 0), (1, 0)) if axe == "x" else ((0, -1), (0, 1))):
+            if all(v.libre(x, f + k, z) for k in range(1, h)) and all(B.famille(v.lire(x + dx, f + k, z + dz))[1] for k in (1, 2)) and \
+                    not any("door" in v.nom_de(x + a, f + 1, z + b) or "porte" in v.nom_de(x + a, f + 1, z + b) for a in (-1, 0, 1) for b in (-1, 0, 1)):
+                v.boite(x, f + 1, z, x, f + h - 1, z, bloc)
+
+
+def grille(s, nx, nz, etats, face="south", sauf=()):
+    """Tubes régulièrement espacés : nx par nz, une lettre par tube (A allumé, E éteint, D décroché, U urgence, . rien), rang par rang depuis le nord-ouest."""
+    L, P = s.x1 - s.x0 + 1, s.z1 - s.z0 + 1
+    pts = [(int((i + 0.5) * L / nx), int((j + 0.5) * P / nz)) for j in range(nz) for i in range(nx)]
+    e = "".join(c for c in etats if c in "AEDU.")
+    for (x, z), c in zip(pts, e):
+        if (x, z) not in sauf and s.v.libre(s.x0 + x, s.f + s.h, s.z0 + z):
+            s.tubes([(x, z)], c, face)
+
+
+def vitre(v, x0, z0, x1, z1, y0, y1, bloc="glass_pane"):
+    """Baie vitrée à travers un double mur : la première épaisseur (x0/z0) reçoit le verre, l'autre s'ouvre."""
+    v.vide(x0, y0, z0, x1, y1, z1)
+    if x1 - x0 < z1 - z0:
+        v.boite(x0, y0, z0, x0, y1, z1, bloc)
+    else:
+        v.boite(x0, y0, z0, x1, y1, z0, bloc)
+
+
+# ------------------------------------------------------------------------------------------------ colline en couches fines, boisée
+_FORMES = {}
+
+
+def formes():
+    """Arbres, buissons, rochers et troncs couchés de l'équipe du terrain : {famille: [tableaux dx, dy, dz, bloc, rang]}."""
+    if not _FORMES:
+        import importlib.util
+        from pathlib import Path
+        f = Path(B.__file__).resolve().parent / "terrain/arbres.py"
+        s = importlib.util.spec_from_file_location("ile_arbres", f)
+        m = importlib.util.module_from_spec(s)
+        s.loader.exec_module(m)
+        _FORMES.update(m.tout())
+    return _FORMES
+
+
+def butte_fine(v, s, matiere, garder=None):
+    """Colline au huitième de bloc. s[z, x] : hauteur du dessus du sol (1.0 = dessus du bloc y 0) ; 1.0 et moins : rien. matiere[z, x] : 0 herbe, 1 litière,
+    2 mousse, 3 roche, 4 terre. Ne touche pas aux blocs déjà posés. -> dessus[z, x], dernier bloc plein de la butte (-99 : rien)."""
+    q = np.round(s * 8).astype(int)
+    plein, reste = q // 8 - 1, q % 8                                             # dernier bloc plein, huitièmes au-dessus
+    ok = q > 8
+    if garder is not None:
+        ok &= ~garder
+    pleins = ("grass_block[snowy=false]", "d:litiere", "d:mousse_sol", "stone", "dirt")
+    fines = ("d:couche_herbe", "d:couche_litiere", "d:couche_mousse", "d:couche_roche", "d:couche_terre")
+    for y in range(0, v.h):
+        t = v.a[y + v.cave]
+        libre = (t == 0) & ok
+        if not libre.any():
+            continue
+        t[libre & (y < plein) & (y >= plein - 3)] = B.ID("dirt")
+        t[libre & (y < plein - 3)] = B.ID("stone")
+        for m in range(5):
+            w = libre & (matiere == m)
+            t[w & (y == plein)] = B.ID(pleins[m])
+            for n in range(1, 8):
+                r = w & (y == plein + 1) & (reste == n)
+                if r.any():
+                    t[r] = B.ID("%s[niveau=%d]" % (fines[m], n))
+    return np.where(ok, plein, -99)
+
+
+def _poser_forme(v, forme, x, z, dessus, dur=True):
+    """Pose une plante au pied (x, z). Faux si son bois rencontre du bâti."""
+    y0 = int(dessus[z, x]) + 1
+    if y0 < 0:
+        return False
+    vus = []
+    for dx, dy, dz, i, r in forme:
+        X, Z = x + int(dx), z + int(dz)
+        Y = y0 + int(dy)
+        if r == 3 and 0 <= Z < v.p and 0 <= X < v.l:
+            Y = int(dessus[Z, X]) + 1 if dessus[Z, X] > -50 else y0
+        if not v.dedans(X, Y, Z):
+            if r in (1, 2):
+                return False
+            continue
+        e = v.lire(X, Y, Z)
+        mou = e < 2 or "couche_" in B.NOMS[e] or "leaves" in B.NOMS[e] or any(k in B.NOMS[e] for k in ("grass[", ":grass", "fern", "bush"))
+        if not mou:
+            if r == 2 and dur:
+                return False
+            continue
+        if r == 0 and e >= 2 and "leaves" not in B.NOMS[e] and "couche_" not in B.NOMS[e]:
+            continue
+        vus.append((X, Y, Z, int(i), int(r)))
+    for X, Y, Z, i, r in vus:
+        if r == 0 and v.lire(X, Y, Z) >= 2:
+            continue
+        v.a[Y + v.cave, Z, X] = i
+    return True
+
+
+def planter(v, alea, dessus, permis, essences, espace=4.6, sousbois=0.05, rochers=0.0012):
+    """Forêt sur la butte. permis[z, x] : pied d'arbre possible ; essences : {famille: poids} ; espace : distance entre troncs. -> nombre d'arbres."""
+    F = formes()
+    noms, poids = list(essences), np.array(list(essences.values()), float)
+    poids /= poids.sum()
+    pts = np.argwhere(permis & (dessus > -50))
+    alea.shuffle(pts)
+    pris, n = [], 0
+    serre = bruit(alea, dessus.shape, 13)
+    for z, x in pts:
+        e = espace * (1.0 + 0.35 * serre[z, x])
+        if any((z - a) ** 2 + (x - b) ** 2 < e * e for a, b in pris[-400:]):
+            continue
+        f = F[noms[int(alea.choice(len(noms), p=poids))]]
+        k = int(np.clip(alea.normal(len(f) * 0.52, len(f) * 0.26), 0, len(f) - 1))
+        if _poser_forme(v, f[k], int(x), int(z), dessus):
+            pris.append((z, x))
+            n += 1
+    for z, x in pts:
+        r = alea.random()
+        if v.lire(int(x), int(dessus[z, x]) + 1, int(z)) >= 2 and "couche_" not in v.nom_de(int(x), int(dessus[z, x]) + 1, int(z)):
+            continue
+        y = int(dessus[z, x]) + 1
+        if r < rochers:
+            _poser_forme(v, F["rocher_moussu"][int(alea.integers(0, 5))], int(x), int(z), dessus)
+        elif r < rochers + 0.0012:
+            _poser_forme(v, F["souche_oak"][int(alea.integers(4))] if alea.random() < 0.5 else F["couche_oak"][int(alea.integers(3))], int(x), int(z), dessus)
+        elif r < rochers + 0.004:
+            _poser_forme(v, F["buisson_vert"][int(alea.integers(8))], int(x), int(z), dessus)
+        elif r < rochers + 0.004 + sousbois and v.lire(int(x), y, int(z)) == 0:
+            v.pose(int(x), y, int(z), "fern" if alea.random() < 0.45 else "grass")
+    return n

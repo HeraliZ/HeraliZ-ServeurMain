@@ -672,7 +672,7 @@ def petit_tour_guet(v, alea, o):
     herbes(v, 12, ("grass", "fern"))
 
 
-@batiment("petit_rucher", "petit", (17, 7, 14), niveau=1, zones=F + ("pre",), cave=2, note="rucher : ruches peintes en rang, appentis de l'apiculteur, carré de fleurs")
+@batiment("petit_rucher", "petit", (17, 9, 14), niveau=1, zones=F + ("pre",), cave=2, note="rucher : ruches peintes en rang, appentis de l'apiculteur, carré de fleurs")
 def petit_rucher(v, alea, o):
     # appentis fermé : extracteur, pots
     v.piece(2, 0, 2, 7, 4, 6, mur="gold_block", sol="spruce_planks"); v.vide(2, 4, 2, 7, 5, 6)
@@ -692,17 +692,17 @@ def petit_rucher(v, alea, o):
     v.pose(6, 1, 5, "d:table_rustique"); v.pose(6, 2, 5, 1) if False else None
     v.conteneur(3, 1, 5, "t1_pots_peinture" if chance(v, None, "", .5) else "t2_seau", "east")
     v.pose(4, 3, 4, "lantern[hanging=true]")
-    # les ruches, sur leurs tasseaux, face au sud-est
+    # les ruches, sur leurs tasseaux, face au soleil
     k = 0
     for z in (4, 7):
         for x in (10, 12, 14):
             v.pose(x, 0, z, "gravel")
-            if (k in (1, 5)):
+            if k in (1, 3, 5):
                 v.conteneur(x, 1, z, "t2_ruche", "south")
-            elif k == 3 and chance(v, None, "", .6):
-                v.pose(x, 1, z, "honeycomb_block" if False else "emerald_block"); v.pose(x + 1, 1, z, "acacia_slab[type=bottom]")
+            elif k == 2 and chance(v, None, "", .6):                       # une ruche renversée
+                v.pose(x, 1, z, "beehive[facing=east]"); v.pose(x + 1, 1, z, sl("acacia_slab"))
             else:
-                v.pose(x, 1, z, ["emerald_block", "yellow_terracotta", "blue_wool"][k % 3] if False else "emerald_block"); v.pose(x, 2, z, sl("acacia_slab"))
+                v.pose(x, 1, z, "beehive[facing=south]"); v.pose(x, 2, z, sl("acacia_slab"))
             k += 1
     # fleurs et barrière basse
     for z in range(9, 13):

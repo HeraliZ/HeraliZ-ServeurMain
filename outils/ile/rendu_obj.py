@@ -281,9 +281,10 @@ def brancher(module):
             super().__init__(*a, **k)
             self.vc = self.dirn = None
     Quad2 = Q2
-    neuf, vieux = _moteur2(), M.rendre
-    nb = len(inspect.signature(getattr(vieux, "py_func", vieux)).parameters)
-    M.rendre = lambda *a: vieux(*a) if len(a) == nb else neuf(*a)
+    if not hasattr(M, "_avant_obj"):                                  # une seule fois, même si apercu est chargé deux fois
+        M._avant_obj, neuf = M.rendre, _moteur2()
+        nb = len(inspect.signature(getattr(M.rendre, "py_func", M.rendre)).parameters)
+        M.rendre = lambda *a: M._avant_obj(*a) if len(a) == nb else neuf(*a)
     Mo._objet = objet
     A._copie = _copie
     C = _classe(A.Scene)

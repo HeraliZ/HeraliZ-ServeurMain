@@ -2,11 +2,10 @@
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from registre import batiment  # noqa: E402
 from _maisons import *  # noqa: E402,F401,F403
 
 
-@batiment("pavillon_sous_sol", "maison", (18, 14, 18), niveau=1, zones=("clairval", "tcherno"), cave=3, note="garage et cave en bas, logement à l'étage, balcon et escalier dehors")
+@maison("pavillon_sous_sol", "maison", (18, 14, 18), niveau=1, zones=("clairval", "tcherno"), cave=3, note="garage et cave en bas, logement à l'étage, balcon et escalier dehors")
 def pavillon_sous_sol(v, alea, o):
     mur, toit = choix(alea, o, "palette", [("d:enduit_gris", TUILE_BRUNE), ("white_concrete", ARDOISE), ("d:enduit_terre", TUILE_GRISE), ("orange_concrete", BRUN)])
     c = choix(alea, o, "carrelage", ["d:carrelage_damier", "white_wool"])
@@ -68,7 +67,7 @@ def pavillon_sous_sol(v, alea, o):
     vieillir(v)
 
 
-@batiment("maison_de_maitre", "maison", (20, 22, 19), niveau=2, zones=("valmont", "tcherno", "clairval"), cave=7, note="grande maison bourgeoise : toit à la Mansart, salon, bibliothèque, 4 chambres, chambre de bonne, cave")
+@maison("maison_de_maitre", "maison", (20, 22, 19), niveau=2, zones=("valmont", "tcherno", "clairval"), cave=7, note="grande maison bourgeoise : toit à la Mansart, salon, bibliothèque, 4 chambres, chambre de bonne, cave")
 def maison_de_maitre(v, alea, o):
     p = choix(alea, o, "palette", [Pal("d:enduit_gris", "stone_bricks", "smooth_stone", ARDOISE, None, "cherry_door", hsoub=2), Pal("gray_terracotta", "stone_bricks", "smooth_stone", ARDOISE, None, "cherry_door", hsoub=2),
                                    Pal("d:enduit_sable", "stone_bricks", "smooth_stone", ARDOISE, None, "cherry_door", hsoub=2)])
@@ -156,7 +155,7 @@ def maison_de_maitre(v, alea, o):
     vieillir(v)
 
 
-@batiment("villa_tour", "maison", (20, 22, 19), niveau=2, zones=("clairval", "tcherno", "belcourt"), cave=3, note="villa à tour carrée : salon dans la tour, bibliothèque, 3 chambres, poste d'observation en haut")
+@maison("villa_tour", "maison", (20, 22, 19), niveau=2, zones=("clairval", "tcherno", "belcourt"), cave=3, note="villa à tour carrée : salon dans la tour, bibliothèque, 3 chambres, poste d'observation en haut")
 def villa_tour(v, alea, o):
     p = choix(alea, o, "palette", [Pal("gray_terracotta", "stone_bricks", "smooth_stone", TUILE_GRISE, None, "dark_oak_door"), Pal("white_concrete", "d:pierre_seche", "smooth_stone", TUILE_BRUNE, None, "dark_oak_door"),
                                    Pal("d:brique_claire", "stone_bricks", "smooth_stone", ARDOISE, None, "cherry_door"), Pal("white_terracotta", "gray_terracotta", "smooth_stone", TUILE_GRISE, None, "dark_oak_door")])
@@ -234,7 +233,7 @@ def villa_tour(v, alea, o):
     vieillir(v)
 
 
-@batiment("maison_bois_galerie", "maison", (17, 16, 17), niveau=1, zones=("clairval", "marbois", "belcourt"), cave=3, note="maison en bardage à galerie couverte, étage sous le toit, 2 chambres")
+@maison("maison_bois_galerie", "maison", (17, 16, 17), niveau=1, zones=("clairval", "marbois", "belcourt"), cave=3, note="maison en bardage à galerie couverte, étage sous le toit, 2 chambres")
 def maison_bois_galerie(v, alea, o):
     mur, toit = choix(alea, o, "palette", [("d:bardage_gris", TUILE_BRUNE), ("d:bardage_rouge", ARGENT), ("d:bardage_blanc", TOLE)])
     p = Pal(mur, "d:pierre_seche", None, toit, None, "dark_oak_door", chainage=False, cloison="d:lambris_blanc", plancher="oak_planks")

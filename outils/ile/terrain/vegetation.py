@@ -1,0 +1,335 @@
+"""Végétation de l'île : arbres faits de blocs, palmiers, buissons, rochers, souches, troncs couchés, herbes.
+
+    planter(T, x0, z0, L, D) -> tableau [x, y, z, identifiant de blocs.py] pour ce rectangle (coordonnées du monde)
+T : les tableaux de terrain.npz et T["occupe"] (0 libre, 1 à 5 voies, 8 autour d'un bâtiment, 9 bâtiment).
+Même résultat quel que soit le découpage : les places sont tirées une fois pour toute l'île (disposer), les herbes de la position de chaque bloc.
+    python vegetation.py : chiffres (arbres, feuilles par tronçon) sur le terrain seul."""
+import sys
+from pathlib import Path
+
+import numpy as np
+from numba import njit
+from scipy import ndimage as nd
+
+ICI = Path(__file__).resolve().parent
+for _p in (str(ICI.parent), str(ICI)):
+    if _p not in sys.path: sys.path.insert(0, _p)
+import arbres as AR  # noqa: E402
+import blocs as B  # noqa: E402
+import bruit as BR  # noqa: E402
+import matieres as MA  # noqa: E402
+import plan as PL  # noqa: E402
+
+N, O = 4096, 2048
+f32 = np.float32
+# part de l'espace laissée aux arbres isolés dans chaque lieu (le reste : 0,02) ; Vertigny est envahie par la végétation
+LIEUX = {"vertigny": 0.30, "marbois": 0.10, "aerodrome": 0.0, "arctique": 0.0, "silo": 0.03, "prison": 0.004, "base_sentinelle": 0.0, "gaz": 0.008, "radio": 0.05, "mirage": 0.004}
+MELANGE = {1: [("chene", .60), ("hetre", .32), ("bouleau", .08)], 2: [("bouleau", .84), ("chene", .16)], 3: [("pin", .80), ("sapin", .12), ("bouleau", .08)], 4: [("sapin", .86), ("pin", .10), ("mort", .04)],
+           5: [("chene", .30), ("hetre", .26), ("bouleau", .16), ("pin", .16), ("sapin", .12)], 6: [("mort", .60), ("brule", .40)], 7: [("palmier", 1.0)], 8: [("sapin_neige", .92), ("mort", .08)],
+           9: [("saule", .62), ("bouleau", .20), ("chene", .18)]}
+
+
+def lisse(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)  # noqa: E704
+
+
+@njit(cache=True, inline="always")
+def hasard(x, z, g):
+    """0..1 tiré de la position (toujours le même)."""
+    v = np.uint32(np.uint32(x + 40000) * np.uint32(374761393) + np.uint32(z + 40000) * np.uint32(668265263) + np.uint32(g) * np.uint32(2246822519))
+    v = np.uint32((v ^ (v >> np.uint32(13))) * np.uint32(1274126177)); v = np.uint32((v ^ (v >> np.uint32(16))) * np.uint32(2654435761))
+    return float(np.uint32(v ^ (v >> np.uint32(15)))) / 4294967296.0
+
+
+@njit(cache=True)
+def tirages(pas, g, n):
+    a = np.empty((n, n), np.float32)
+    for i in range(n):
+        for j in range(n): a[i, j] = hasard(j, i, g)
+    return a
+
+
+# ------------------------------------------------------------------------------------------------ formes
+_F = None
+
+
+def formes():
+    """Toutes les formes bout à bout : blocs, début et fin de chacune, rayon, hauteur, rayon du bas (à moins de 4 blocs du sol), indices par famille."""
+    global _F
+    if _F is None:
+        f = AR.tout(); L, deb, ray, bas, haut, idx = [], [0], [], [], [], {}
+        for k, v in f.items():
+            idx[k] = []
+            for a in v:
+                idx[k].append(len(ray)); L.append(a); deb.append(deb[-1] + len(a)); d = np.hypot(a[:, 0], a[:, 2]); ray.append(d.max()); haut.append(a[:, 1].max() + 1)
+                q = (a[:, 1] < 4) & (a[:, 4] == 0); bas.append(d[q].max() if q.any() else 0.0)
+        _F = dict(b=np.concatenate(L).astype(np.int32), deb=np.array(deb, np.int64), ray=np.array(ray, f32), bas=np.array(bas, f32), haut=np.array(haut, f32), idx=idx)
+    return _F
+
+
+# ------------------------------------------------------------------------------------------------ places
+@njit(cache=True)
+def _glouton(ordre, x, z, r, tete, suite, cote):
+    """Du plus prioritaire au moins prioritaire : on garde un arbre s'il ne serre aucun arbre déjà gardé (écart : moyenne des deux espaces, 4 au moins)."""
+    garde = np.zeros(len(x), np.uint8)
+    for k in ordre:
+        a, b = z[k] // 16, x[k] // 16; ok = True
+        for i in range(max(0, a - 1), min(cote, a + 2)):
+            for j in range(max(0, b - 1), min(cote, b + 2)):
+                q = tete[i, j]
+                while q >= 0:
+                    d = (x[k] - x[q]) ** 2 + (z[k] - z[q]) ** 2; e = max(4.0, 0.5 * (r[k] + r[q]))
+                    if d < e * e: ok = False; break
+                    q = suite[q]
+                if not ok: break
+            if not ok: break
+        if ok: garde[k] = 1; suite[k] = tete[a, b]; tete[a, b] = k
+    return garde
+
+
+def _choisir(es, u, taille, F):
+    """Indice de forme pour chaque plant : essence -> famille (tirage u) -> taille 0..1."""
+    out = np.full(len(es), -1, np.int32)
+    for e, l in MELANGE.items():
+        c = 0.0
+        for nom, p in l:
+            m = (es == e) & (u >= c) & (u < c + p + 1e-6); c += p; q = np.array(F["idx"][nom]); out[m] = q[np.clip((taille[m] * len(q)).astype(int), 0, len(q) - 1)]
+    return out
+
+
+def disposer(T):
+    """Places de toutes les plantes en volume. Gardé dans T["_plantes"] : (x, z, forme, rotation, sorte) et T["_pris"] (pieds : pas d'herbe dessus)."""
+    if "_plantes" in T: return T["_plantes"]
+    F = formes(); h, n8, eau, oc, mat, es, fo = (T[k] for k in ("h", "n", "eau", "occupe", "mat", "essence", "foret"))
+    sec = eau < -90; S = h.astype(f32) + n8 / f32(8); g = np.maximum(np.abs(np.diff(S, axis=0, append=S[-1:])), np.abs(np.diff(S, axis=1, append=S[:, -1:]))); g = nd.maximum_filter(g, 3)
+    dbat = nd.distance_transform_edt(oc != 9).astype(f32) if (oc == 9).any() else np.full((N, N), 999, f32)
+    dvoie = nd.distance_transform_edt((oc < 1) | (oc > 7)).astype(f32) if ((oc > 0) & (oc < 8)).any() else np.full((N, N), 999, f32)
+    deau = nd.distance_transform_edt(sec).astype(f32)
+    M = 1024
+    z0, x0 = np.mgrid[0:M, 0:M].astype(np.int32) * 4
+    x, z = x0 + (tirages(4, 1, M) * 4).astype(np.int32), z0 + (tirages(4, 2, M) * 4).astype(np.int32)
+    ch = lambda l, gr, o=3: BR.champ(M, 4.0, l, gr, o)  # noqa: E731
+    d = fo[z, x] / f32(255); e = es[z, x].copy(); m = mat[z, x]; u1, u2, u3, u4 = (tirages(4, k, M) for k in (3, 4, 5, 6))
+    vert = np.isin(m, (MA.HERBE, MA.HERBE_SECHE, MA.LITIERE, MA.MOUSSE)); alt = h[z, x] - 62
+    # probabilité d'un arbre
+    p = 0.95 * lisse(0.10, 0.62, d) + 0.02 * (d > 0.02)
+    bos = ch(95.0, 301); p = np.maximum(p, np.where(vert & (bos > 0.21), 0.42 * lisse(0.21, 0.32, bos), np.where(vert, 0.010, 0)))
+    rive = lisse(9, 3, deau[z, x]) * (h[z, x] - 62 < 45); p = np.maximum(p, np.where(vert, 0.16 * rive * lisse(-0.05, 0.15, ch(60.0, 302)), 0))      # saules et aulnes le long de l'eau
+    des = (np.isin(m, (MA.SABLE, MA.SABLE_TASSE)) & np.isin(T["bio"][z, x], (8, 9))) | ((T["bio"][z, x] == 9) & (deau[z, x] < 20)); p = np.where(des, np.maximum(0.30 * lisse(16, 5, deau[z, x]) * lisse(-0.10, 0.10, ch(70.0, 303)), 0.0006), p)
+    mo = (m == MA.HERBE_MORTE) | ((T["bio"][z, x] == 14) & np.isin(m, (MA.TERRE, MA.HERBE_MORTE))); p = np.where(mo, np.maximum(0.55 * lisse(0.04, 0.30, ch(110.0, 304)), 0.015), p)
+    ne = (m == MA.NEIGE) & (T["bio"][z, x] == 10); p = np.where(ne, 0.50 * lisse(0.02, 0.22, ch(150.0, 305, 4)) * lisse(48, 30, alt), p)
+    e = np.where(des, 7, np.where(mo, 6, np.where(ne, 8, e)))
+    e = np.where((e == 0) | ((d < 0.10) & (rive < 0.4) & vert), np.where(alt > 42, 4, np.where(alt > 30, 3, np.where(ch(240.0, 306) > 0.12, 2, 1))), e); e = np.where((rive > 0.35) & vert & (d < 0.4) & (u4 < 0.8), 9, e)
+    for q in PL.ZONES:
+        k = np.hypot(x - O - q["x"], z - O - q["z"]); w = lisse(q["r"] + 26, q["r"] - 16, k); c = LIEUX.get(q["id"], 0.022)
+        p = p * (1 - w) + c * w * (vert | mo | des | ne)
+    for q in PL.HAMEAUX: w = lisse(q["r"] + 10, q["r"] * 0.55, np.hypot(x - O - q["x"], z - O - q["z"])); p = p * (1 - w) + 0.05 * w * vert
+    # taille : grands arbres au cœur des bois, petits en lisière ; quelques vieux chênes isolés
+    ta = 0.10 + 0.50 * lisse(0.15, 0.95, d) + 0.62 * (u2 - 0.35); ta = np.where(d < 0.10, 0.10 + 0.85 * u2 ** 0.8, ta); ta = np.clip(ta - 0.35 * lisse(26, 52, alt), 0, 0.999)
+    fm = _choisir(e.ravel(), u3.ravel(), ta.ravel(), F).reshape(M, M)
+    ray, bas = F["ray"][fm], F["bas"][fm]
+    ok = (fm >= 0) & (u1 < p) & sec[z, x] & (oc[z, x] == 0) & (g[z, x] < 0.95) & (h[z, x] >= 62) & (deau[z, x] > 2.5) & (dbat[z, x] > ray * 0.92 + 0.5) & (dvoie[z, x] > np.maximum(2.6, bas + 1.2)) & ~np.isin(m, (MA.FALAISE, MA.GLACE, MA.GRES))
+    ok &= (x > 24) & (z > 24) & (x < N - 24) & (z < N - 24)
+    X, Z, FM = x[ok], z[ok], fm[ok]; r = 1.28 * F["ray"][FM]; sap = np.isin(FM, F["idx"]["sapin"] + F["idx"]["sapin_neige"] + F["idx"]["palmier"] + F["idx"]["mort"] + F["idx"]["brule"]); r = np.where(sap, 1.12 * F["ray"][FM] + 1.2, r)
+    r = r * (1 + 0.5 * (1 - lisse(0.05, 0.5, d[ok])))
+    pri = 0.55 * ta[ok] + 0.45 * u4[ok]; ordre = np.argsort(-pri, kind="stable")
+    gar = _glouton(ordre, X, Z, r.astype(np.float64), np.full((256, 256), -1, np.int64), np.full(len(X), -1, np.int64), 256).astype(bool)
+    rot = (tirages(4, 7, M)[ok][gar] * 8).astype(np.int32)
+    P = [np.stack([X[gar], Z[gar], FM[gar], rot, np.zeros(gar.sum(), np.int32)], 1).astype(np.int32)]
+    pris = np.zeros((N, N), np.uint8); pris[P[0][:, 1], P[0][:, 0]] = 1; pris = nd.maximum_filter(pris, 3)
+    loin = nd.distance_transform_edt(pris == 0).astype(f32)
+
+    # ---- buissons, rochers, souches, troncs couchés : une case de 5 blocs, un plant au plus
+    M2 = 819; z0, x0 = np.mgrid[0:M2, 0:M2].astype(np.int32) * 5; x, z = x0 + (tirages(5, 11, M2) * 5).astype(np.int32), z0 + (tirages(5, 12, M2) * 5).astype(np.int32)
+    ch = lambda l, gr, o=3: BR.champ(M2, 5.0, l, gr, o)  # noqa: E731
+    u, v, w4 = tirages(5, 13, M2), tirages(5, 14, M2), tirages(5, 15, M2); d = fo[z, x] / f32(255); m = mat[z, x]; bio = T["bio"][z, x]; alt = h[z, x] - 62
+    vert = np.isin(m, (MA.HERBE, MA.HERBE_SECHE, MA.LITIERE, MA.MOUSSE)); lis = np.exp(-((d - 0.22) / 0.16) ** 2)
+    base = sec[z, x] & (oc[z, x] == 0) & (loin[z, x] > 1.6) & (h[z, x] >= 62) & (dbat[z, x] > 3.5) & (dvoie[z, x] > 2.4) & (x > 24) & (z > 24) & (x < N - 24) & (z < N - 24)
+    fm = np.full((M2, M2), -1, np.int32); so = np.zeros((M2, M2), np.int32)
+    def poser(cond, nom, t, sorte=1):
+        q = np.array(F["idx"][nom]); k = np.clip((t * len(q)).astype(int), 0, len(q) - 1); c = cond & (fm < 0) & base; fm[c] = q[k][c]; so[c] = sorte
+    tr = ch(70.0, 311); zone = np.zeros((M2, M2), bool)
+    for q in PL.ZONES: zone |= np.hypot(x - O - q["x"], z - O - q["z"]) < q["r"]
+    ve = PL.ZONE["vertigny"]; env = np.hypot(x - O - ve["x"], z - O - ve["z"]) < ve["r"] + 10
+    pb = np.where(vert, 0.09 * d + 0.24 * lis * lisse(-0.1, 0.15, tr) + 0.02 * lisse(0.12, 0.25, tr) + 0.10 * lisse(8, 3, deau[z, x]), 0) * np.where(zone, 0.35, 1.0); pb = np.where(env & vert, 0.22, pb)
+    plat = g[z, x] < 0.95; esp = es[z, x]
+    c = (u < pb) & plat; con = np.isin(esp, (3, 4)); fl = ch(130.0, 312) > 0.17
+    poser(c & con, "buisson_sombre", v); poser(c & (esp == 2), "buisson_bouleau", v); poser(c & fl, "buisson_fleuri", v); poser(c & (w4 < 0.5), "buisson_vert", v); poser(c, "buisson_clair", v)
+    # rochers : au pied des parois, en montagne, sur les côtes rocheuses, quelques-uns dans les prés
+    paroi = nd.maximum_filter(g, 13)[z, x] > 1.4; t = np.clip(v ** 1.7, 0, 0.999); q = u - 0.35
+    pr = np.where(paroi, 0.085, 0.004) + 0.02 * lisse(35, 60, alt); pr = np.where(zone, pr * 0.25, pr); c = (q >= 0) & (q < pr) & (g[z, x] < 1.6)
+    sab = np.isin(m, (MA.SABLE, MA.SABLE_TASSE, MA.GRES)) & np.isin(bio, (8, 9)); nei = m == MA.NEIGE
+    poser(c & sab, "rocher_sable", t, 2); poser(c & nei, "rocher_neige", t, 2); poser(c & ((d > 0.25) | (m == MA.MOUSSE)), "rocher_moussu", t, 2); poser(c & (m != MA.SABLE), "rocher_gris", t, 2)
+    # souches et troncs couchés
+    c = (u > 0.60) & (u < 0.60 + 0.022 * lisse(0.15, 0.6, d)) & plat & ~zone
+    for nom, k in (("birch", esp == 2), ("spruce", con), ("oak", esp > 0)): poser(c & k & (w4 < 0.55), "souche_" + nom, v, 3); poser(c & k & (g[z, x] < 0.3), "couche_" + nom, v, 4)
+    k = fm >= 0; P.append(np.stack([x[k], z[k], fm[k], (tirages(5, 16, M2)[k] * 8).astype(np.int32), so[k]], 1).astype(np.int32))
+    q = np.zeros((N, N), np.uint8); q[P[1][:, 1], P[1][:, 0]] = 1; pris |= nd.maximum_filter(q, 3)
+    T["_plantes"], T["_pris"] = np.concatenate(P), pris
+    return T["_plantes"]
+
+
+# ------------------------------------------------------------------------------------------------ blocs
+@njit(cache=True)
+def _blocs(P, fb, deb, h, n8, eau, oc, x0, z0, L, D, out, sable, ecrire):
+    """Blocs des plantes dans le rectangle (x0, z0, L, D : indices du terrain). Deux passages : compter, puis écrire (x, y, z, id, rang)."""
+    c = 0; H, W = h.shape
+    for p in range(len(P)):
+        px, pz, f, rot, sorte = P[p, 0], P[p, 1], P[p, 2], P[p, 3], P[p, 4]
+        h0 = h[pz, px]
+        if sorte == 4 or sorte == 2:                                       # tronc couché : à plat seulement ; rocher : posé au plus bas de son pied
+            hb, hh = 999, -999
+            for q in range(deb[f], deb[f + 1]):
+                if fb[q, 1] > 0: continue
+                a, b = fb[q, 0], fb[q, 2]
+                if rot & 4: a = -a
+                for _ in range(rot & 3): a, b = -b, a
+                y = h[pz + b, px + a]
+                hb, hh = min(hb, y), max(hh, y)
+            if sorte == 4:
+                if hh - hb > 1: continue
+                h0 = hh
+            else: h0 = max(hb, h0 - 2)
+        for q in range(deb[f], deb[f + 1]):
+            a, dy, b, i, rg = fb[q, 0], fb[q, 1], fb[q, 2], fb[q, 3], fb[q, 4]
+            if rot & 4: a = -a
+            for _ in range(rot & 3): a, b = -b, a
+            X, Z = px + a, pz + b
+            if X < x0 or Z < z0 or X >= x0 + L or Z >= z0 + D: continue
+            s = h[Z, X]; w = eau[Z, X]; o = oc[Z, X]; y = h0 + 1 + dy; bas = y
+            if sorte == 0 or sorte == 1:
+                if rg <= 1:
+                    top = s + (1 if n8[Z, X] > 0 else 0)
+                    if y <= top or y <= w: continue
+                    if o == 9 or (o == 8 and y < top + 4) or (o > 0 and o < 8 and y < top + 6): continue
+                elif rg == 2:
+                    if y <= s: continue
+                    if dy == 0: bas = max(s + 1, y - 4)
+                else:                                                     # racine : au ras de son propre sol
+                    if abs(s - h0) > 1 or w > -90 or o != 0: continue
+                    y = s + 1 + dy; bas = y
+            elif sorte == 2:
+                if y <= s or o != 0: continue
+                if dy <= -1: bas = max(s + 1, y - 5)
+                if rg == 0 and y <= w: continue
+            else:
+                if y <= s or o != 0 or w > -90: continue
+                if rg >= 3 and sorte == 3: y = s + 1; bas = y
+            for t in range(bas, y + 1):
+                if ecrire: out[c, 0], out[c, 1], out[c, 2], out[c, 3], out[c, 4] = X, t, Z, i, rg if rg != 4 else 0
+                c += 1
+    return c
+
+
+@njit(cache=True, inline="always")
+def met(out, c, x, y, z, i): out[c, 0] = x; out[c, 1] = y; out[c, 2] = z; out[c, 3] = i  # noqa: E702
+
+
+@njit(cache=True)
+def _herbes(x0, z0, L, D, h, n8, eau, oc, mat, bio, foret, pris, touffe, fleur, ids, out, ecrire):
+    """Herbes, fleurs, fougères, nénuphars, herbiers marins. Sur une couche fine : la case est remise à plat (bloc plein ou sol nu), à trois huitièmes près."""
+    c = 0
+    HA, HH0, HH1, FO, GF0, GF1, PI, BO, PA, CO, MB, MR, BM, CA0, CAC, NEN, ZO, ZH0, ZH1, GR, LI, MO = [ids[k] for k in range(22)]
+    for Z in range(max(z0, 2), min(z0 + D, 4094)):
+        for X in range(max(x0, 2), min(x0 + L, 4094)):
+            y, w = h[Z, X], eau[Z, X]; u = hasard(X, Z, 21)
+            if w > y:                                                     # dans l'eau
+                pr = w - y
+                if w == 62 and pr >= 2 and pr < 15 and foret[Z, X] == 0:
+                    t = touffe[Z // 4, X // 4]
+                    if t > 0.10 and u < 0.22 * min(1.0, (t - 0.10) * 6):
+                        if pr >= 4 and hasard(X, Z, 22) < 0.3:
+                            if ecrire: met(out, c, X, y + 1, Z, ZH0); met(out, c + 1, X, y + 2, Z, ZH1)
+                            c += 2
+                        else:
+                            if ecrire: met(out, c, X, y + 1, Z, ZO)
+                            c += 1
+                elif w > 62 and pr >= 1 and u < 0.16 and fleur[Z // 4, X // 4] > 0.10 and oc[Z, X] == 0:
+                    ok = True
+                    for a in range(-2, 3):
+                        for b in range(-2, 3):
+                            if eau[Z + a, X + b] > -90 and eau[Z + a, X + b] != w: ok = False
+                    if ok:
+                        if ecrire: met(out, c, X, w + 1, Z, NEN)
+                        c += 1
+                continue
+            if oc[Z, X] != 0 or pris[Z, X] or y < 62: continue
+            m, k = mat[Z, X], n8[Z, X]
+            if m == 5 or m == 10:                                         # désert
+                if bio[Z, X] != 8: continue
+                if u < 0.0035:
+                    if k and ecrire: met(out, c, X, y + 1, Z, BM)
+                    elif ecrire: met(out, c, X, y + 1, Z, BM)
+                    c += 1
+                elif u > 0.99935 and k == 0 and h[Z, X + 1] <= y and h[Z, X - 1] <= y and h[Z + 1, X] <= y and h[Z - 1, X] <= y and n8[Z, X + 1] + n8[Z, X - 1] + n8[Z + 1, X] + n8[Z - 1, X] == 0:
+                    q = 1 + int(hasard(X, Z, 24) * 3)
+                    if ecrire:
+                        for a in range(q): met(out, c + a, X, y + 1 + a, Z, CAC)
+                    c += q
+                continue
+            if m == 11 or (bio[Z, X] == 14 and m == 2):                    # zone morte
+                if u < 0.012: i, j = BM, 0
+                elif m == 11 and u < 0.012 + 0.16 * min(1.0, max(0.0, touffe[Z // 4, X // 4] * 4)): i, j = HA, 0
+                else: continue
+            elif m == 0 or m == 1 or m == 8 or m == 15:
+                t, f = touffe[Z // 4, X // 4], foret[Z, X] / 255.0
+                d = (0.050 + 0.32 * min(1.0, max(0.0, (t + 0.06) * 3.2))) * (1 - 0.40 * f)
+                if u >= d: continue
+                v = hasard(X, Z, 25); i, j = HA, 0
+                if f > 0.35: i, j = (FO, 0) if v < 0.50 else (GF0, GF1) if v < 0.58 else (MB, 0) if v < 0.592 else (MR, 0) if v < 0.598 else (HA, 0)
+                elif v < 0.10 and t > 0.06: i, j = HH0, HH1
+                else:
+                    q = fleur[Z // 4, X // 4]
+                    if q > 0.12 and v > 0.72: i = PI if q < 0.20 else BO if q < 0.27 else PA if (X // 3 + Z // 3) % 2 else CO
+            else: continue
+            if h[Z, X + 1] > y + 1 or h[Z, X - 1] > y + 1 or h[Z + 1, X] > y + 1 or h[Z - 1, X] > y + 1: continue
+            sol = LI if m == 8 else MO if m == 15 else GR
+            if m == 2: sol = ids[23]
+            if k == 3 or k == 4 or (k == 5 and (m == 8 or m == 15)): continue          # une demi-marche se verrait : pas d'herbe là
+            yy = y if k < 3 else y + 1
+            if k > 0:                                                     # remise à plat : la même matière que le sol, bloc plein
+                if ecrire: met(out, c, X, yy, Z, sol)
+                c += 1
+            if ecrire: met(out, c, X, yy + 1, Z, i)
+            c += 1
+            if j:
+                if ecrire: met(out, c, X, yy + 2, Z, j)
+                c += 1
+    return c
+
+
+_IDS = None
+
+
+def _ids():
+    global _IDS
+    if _IDS is None:
+        _IDS = np.array([B.ID(k) for k in ("grass", "tall_grass[half=lower]", "tall_grass[half=upper]", "fern", "large_fern[half=lower]", "large_fern[half=upper]", "dandelion", "azure_bluet", "oxeye_daisy", "cornflower",
+                                           "brown_mushroom", "red_mushroom", "dead_bush", "sugar_cane", "cactus", "lily_pad", "seagrass", "tall_seagrass[half=lower]", "tall_seagrass[half=upper]", "grass_block", "d:litiere",
+                                           "d:mousse_sol", "sand", "dirt")], np.int64)
+    return _IDS
+
+
+def planter(T, x0, z0, L, D, herbes=True):
+    P, F = disposer(T), formes()
+    a, b = x0 + O, z0 + O; m = F["ray"][P[:, 2]] + 1
+    P = P[(P[:, 0] + m >= a) & (P[:, 0] - m < a + L) & (P[:, 1] + m >= b) & (P[:, 1] - m < b + D)]
+    k = (T["h"].astype(np.int64), T["n"].astype(np.int64), T["eau"].astype(np.int64), T["occupe"].astype(np.int64)) if False else (T["h"], T["n"], T["eau"], T["occupe"])
+    vide = np.zeros((1, 5), np.int64); q = _blocs(P, F["b"], F["deb"], *k, a, b, L, D, vide, 0, False); A = np.zeros((q, 5), np.int64); _blocs(P, F["b"], F["deb"], *k, a, b, L, D, A, 0, True)
+    A = A[np.argsort(A[:, 4], kind="stable")]
+    if herbes:
+        if "_touffe" not in T: T["_touffe"], T["_fleur"] = BR.champ(1024, 4.0, 46.0, 321, 4), BR.champ(1024, 4.0, 75.0, 322, 3)
+        w = (a, b, L, D, *k, T["mat"], T["bio"], T["foret"], T["_pris"], T["_touffe"], T["_fleur"], _ids())
+        q = _herbes(*w, vide, False); H = np.zeros((q, 5), np.int64); _herbes(*w, H, True); A = np.concatenate([H, A])
+    A[:, 0] -= O; A[:, 2] -= O
+    return A[:, :4]
+
+
+if __name__ == "__main__":
+    import time
+    t = time.time(); q = np.load(ICI / "terrain.npz"); T = {k: q[k] for k in q.files}; T["occupe"] = np.zeros_like(T["mat"], np.uint8); print("lu %.1f s" % (time.time() - t)); t = time.time()
+    P = disposer(T); F = formes(); print("%d plantes en %.1f s" % (len(P), time.time() - t)); inv = {i: k for k, l in F["idx"].items() for i in l}
+    c = {}
+    for i, n in zip(*np.unique(P[:, 2], return_counts=True)): c[inv[i]] = c.get(inv[i], 0) + int(n)
+    print(c)
+    for x, z in ((-1500, -100), (0, 0), (-600, 400)):
+        t = time.time(); A = planter(T, x, z, 256, 256); f = np.array(["_leaves" in B.NOMS[i] for i in range(len(B.NOMS))]); print((x, z), len(A), "blocs, feuilles par tronçon %.0f" % (f[A[:, 3]].sum() / 256), "%.2f s" % (time.time() - t))

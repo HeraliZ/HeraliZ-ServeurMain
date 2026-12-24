@@ -4,6 +4,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _desert as D  # noqa: E402
 from _desert import BLANC, BRIQUE, CREME, GRIS, JARRE, JARRE_M, JARRE_P, LAMPE, LAMPE_SOL, LUSTRE, OCRE, PISE, SABLE, Etage  # noqa: E402
+from _degats import incendie, mur_ouvert, plancher_effondre, tas, trou_toit, verdure  # noqa: E402
 from registre import batiment  # noqa: E402
 
 Z = ("mirage",)
@@ -151,6 +152,7 @@ C.QQ.M^^^^^^^^^^g~~~~g
     D.user(v, 1, 0, 1, 22, 9, 23, m, 0.07)
     v.entree(15, 25)
     v.entree(19, 24, principale=False)
+    D.abimer(v, o.get("degats"), lambda: trou_toit(v, 13, 3, 3), lambda: mur_ouvert(v, 1, 1, 9, "west", 4, 4), lambda: trou_toit(v, 4, 20, 3))
 
 
 # ======================================================================================================================= 2. maison étroite de médina
@@ -269,6 +271,7 @@ k.......k
     D.user(v, 1, 0, 1, 9, 12, 16, m, 0.08)
     v.entree(3, 17)
     v.entree(8, 0, "north", principale=False)
+    D.abimer(v, o.get("degats"), lambda: trou_toit(v, 6, 13, 2.6), lambda: mur_ouvert(v, 9, 5, 12, "east", 3, 3), lambda: incendie(v, 1, 8, 1, 9, 12, 5, 0.6))
 
 
 # ======================================================================================================================= 3. maison de potier
@@ -406,6 +409,7 @@ def desert_maison_potier(v, alea, o):
     v.entree(13, 20)
     v.entree(3, 20, principale=False)
     v.entree(17, 0, "north", principale=False)
+    D.abimer(v, o.get("degats"), lambda: trou_toit(v, 15, 16, 2.6), lambda: mur_ouvert(v, 1, 1, 9, "west", 3, 4), lambda: incendie(v, 1, 5, 1, 8, 9, 12, 0.6))
 
 
 # ======================================================================================================================= 4. ferme de l'oasis
@@ -535,6 +539,7 @@ XXXXXXXXXXXXXXX######XXXXXXXXXXXX
     D.user(v, 1, 1, 1, 33, 12, 28, m, 0.10)
     v.entree(17, 29)
     v.entree(18, 29)
+    D.abimer(v, o.get("degats"), lambda: trou_toit(v, 13, 6, 3), lambda: mur_ouvert(v, 33, 1, 25, "east", 5, 4), lambda: trou_toit(v, 29, 16, 3))
 
 
 # ======================================================================================================================= 5. maison riche
@@ -706,3 +711,4 @@ XXXXXXXXXXXX#~~#XXXXXXXXXXXX
     D.user(v, 1, 1, 1, 28, 9, 17, m, 0.05)
     v.entree(14, 35)
     v.entree(14, 0, "north", principale=False)
+    D.abimer(v, o.get("degats"), lambda: trou_toit(v, 24, 5, 3), lambda: mur_ouvert(v, 1, 1, 13, "west", 5, 4), lambda: incendie(v, 20, 5, 9, 28, 10, 17, 0.6))

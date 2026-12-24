@@ -74,8 +74,8 @@ def arctique_infirmerie(v, alea, o):
             if not (x == c - 7 and z == 40):
                 v.boite(x, y + 2, z, x, y + 3, z + 1, "glass_pane")
     # ------------------------------------------------------------------ pignon sud : porte, croix blanche sur panneau rouge, escalier ; port ouest (accueil)
-    passage_porte(v, c + 1, y + 1, z1, "s", "d:porte_arctique", cadre=PR, double=True, prof=1)
-    v.boite(c - 1, y + 4, z1, c + 1, y + 6, z1, PR)
+    passage_porte(v, c + 1, y + 1, z1, "s", "d:porte_arctique", double=True, prof=1)
+    v.boite(c - 2, y + 3, z1, c + 2, y + 7, z1, PR)
     for a, b in ((0, 4), (0, 5), (0, 6), (-1, 5), (1, 5)):
         v.pose(c + a, y + b, z1, "snow_block")
     for x in (c - 5, c + 4):

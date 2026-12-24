@@ -63,6 +63,10 @@ treillis_acier|d:barreaux|charpente métallique ajourée : croix de Saint-André
 treillis_rouge|d:barreaux|la même, peinture rouge un peu passée
 panneau_dore|minecraft:yellow_terracotta|panneaux d'aluminium anodisé jaune sourd, joints fins, sans brillance (couloir de la centrale)
 """)
+cube("""
+panneau_cadrans|minecraft:light_gray_concrete|tôle gris clair des années 70 : rangées de petits cadrans ronds à aiguille, interrupteurs, voyants éteints ; joint fin, se répète
+panneau_synoptique|minecraft:cyan_terracotta|tôle vert d'eau passé, lignes blanches et symboles simples (vannes, cuves) comme un schéma d'usine, aucun texte
+""")
 for _n in ("treillis_acier", "treillis_rouge"):
     N["heraliz_decors:" + _n]["opaque"] = False
 for _n in ("jaune", "gris"):

@@ -24,6 +24,7 @@ def arctique_generateurs(v, alea, o):
             v.boite(x, -3, z, x, 7, z, PG)
     # toit à faible pente, lanterneau
     v.toit_pentes(X0, Z0, X1, Z1, 8, "d:panneau_polaire_gris_escalier", axe="x", pignon=PB, debord=1, pente=0.5)
+    fermer_pignon(v, (("x", X0), ("x", X1)), 8, 16)
     for z in range(12, 18):
         for x in range(X0, X1 + 1):
             for yy in range(9, 16):

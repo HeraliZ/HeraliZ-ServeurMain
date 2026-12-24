@@ -4,6 +4,7 @@ Trois niveaux (planchers à -4, -10, -16) : A accès et défense, B commandement
 commandement sur B et C. Trois descentes : grand escalier (sud), escalier nord-ouest, monte-charge nord-est (échelle). On entre par l'écluse ronde (carte) ; la
 galerie de secours part du niveau C et sort au nord de la colline par une bouche à 3 blocs du sol : on en saute, on n'y remonte pas.
 L'histoire : l'alerte, les portes fermées sur ceux qui arrivaient trop tard, puis la garnison qui se barricade contre ce qui était déjà dedans."""
+import math
 import sys
 from pathlib import Path
 
@@ -12,21 +13,25 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import blocs as B  # noqa: E402
 from registre import batiment  # noqa: E402
-from _bunker import (Salle, passage, porte, cadre, garde, lit_superpose, ligne, bruit, butte, couloirs, escalier_droit, objet)  # noqa: E402
+from volume import VEC  # noqa: E402
+from _bunker import (Salle, passage, porte, garde, lit_superpose, bruit, butte_fine, couloirs, escalier_droit, objet, ossature, grille, vitre, planter)  # noqa: E402
 from _salles import porte_bunker  # noqa: E402
+from _degats import plancher_effondre, tas  # noqa: E402
 
 A, BB, C = -4, -10, -16                      # planchers des trois niveaux
-BETON, BRUT, TACHE = "d:beton_banche", "c:beton_bunker", "c:beton_tache"
+BETON, BRUT = "d:beton_banche", "c:beton_bunker"
 RAYURES, LARME = "magenta_concrete", "d:tole_larmee"
-CARREAU = dict(mur="white_terracotta", bas="white_terracotta", sol="white_wool", plafond="light_gray_wool")
-SOIN = dict(mur="quartz_bricks", bas="d:mur_prison_bas", sol="light_gray_concrete", plafond="light_gray_wool")
-TECHNIQUE = dict(mur=BRUT, bas=None, sol="smooth_stone", plafond=BRUT)
-BUREAU = dict(mur="c:enduit_creme", bas="c:lambris", sol="c:parquet_use", plafond="light_gray_wool")
 MARCHE = "polished_deepslate_stairs"
+CARREAU = dict(mur="d:carrelage_blanc", bas="d:carrelage_blanc", sol="d:carrelage_vert", plafond="light_gray_wool")
+SOIN = dict(mur="quartz_bricks", bas="d:mur_prison_bas", sol="d:linoleum_gris", plafond="d:plafond_dalles")
+TECHNIQUE = dict(mur=BRUT, bas=None, sol="smooth_stone", plafond=BRUT)
+BUREAU = dict(mur="c:enduit_creme", bas="c:lambris", sol="d:parquet_sombre", plafond="d:plafond_dalles")
+ARCHIVE = dict(mur="light_gray_concrete", bas="d:mur_prison_bas", sol="polished_deepslate", plafond="gray_wool")
+SERVEUR = dict(mur="d:mur_serveurs", bas=None, sol="d:sol_technique", plafond="gray_wool")
 
 
-@batiment("bunker_bois", "bunker", (100, 24, 154), niveau=5, zones=("bunker_bois",), cave=18, unique=True, variantes=1,
-          note="bunker de commandement sous sa colline ; entrée au sud ; sortie de secours au nord (on en sort, on n'y entre pas)")
+@batiment("bunker_bois", "bunker", (100, 40, 154), niveau=5, zones=("bunker_bois",), cave=18, unique=True, variantes=1,
+          note="bunker de commandement sous sa colline boisée ; entrée au sud (carte) ; sortie de secours au nord : on en sort, on n'y entre pas")
 def bunker_bois(v, alea, o):
     v.boite(16, -17, 40, 83, 2, 105, BETON)              # la masse : tout est creusé dedans
     v.boite(16, -4, 106, 83, 2, 112, BETON)
@@ -35,7 +40,10 @@ def bunker_bois(v, alea, o):
     if not o.get("vide"):
         for m in MEUBLES:
             m(v, S)
-    colline(v, alea)
+        for m in FINITIONS:
+            m(v, S)
+    dehors(v, alea)
+    colline(v, alea, arbres=not o.get("nue"))
     v.notes["sol"] = "enterre"
 
 
@@ -52,11 +60,11 @@ def gros_oeuvre(v, S):
     S["garde"] = Salle(v, 59, 101, 68, 110, A, 4, nom="Poste de garde")
     S["deshabillage"] = Salle(v, 31, 99, 40, 108, A, 4, **CARREAU, nom="Contrôle et déshabillage")
     S["douches"] = Salle(v, 20, 99, 28, 108, A, 3, **CARREAU, nom="Douches de décontamination")
-    S["habillage"] = Salle(v, 18, 87, 30, 96, A, 4, nom="Vestiaire propre")
+    S["habillage"] = Salle(v, 18, 87, 30, 96, A, 4, sol="d:linoleum_gris", nom="Vestiaire propre")
     S["soins"] = Salle(v, 18, 75, 30, 84, A, 4, **SOIN, nom="Salle de soins")
     S["infirmerie"] = Salle(v, 18, 60, 30, 72, A, 4, **SOIN, nom="Infirmerie")
-    S["chambree"] = Salle(v, 18, 42, 23, 52, A, 4, nom="Chambrée de la garde")
-    S["briefing"] = Salle(v, 38, 60, 61, 77, A, 4, mur=BETON, bas="c:lambris", sol="lime_wool", plafond="light_gray_wool", nom="Salle de briefing")
+    S["chambree"] = Salle(v, 18, 42, 23, 52, A, 4, sol="d:linoleum_vert", nom="Chambrée de la garde")
+    S["briefing"] = Salle(v, 38, 60, 61, 77, A, 4, mur=BETON, bas="c:lambris", sol="lime_wool", plafond="d:plafond_dalles", nom="Salle de briefing")
     S["filtres"] = Salle(v, 38, 42, 61, 52, A, 4, mur=BRUT, bas=None, sol=LARME, plafond=BRUT, nom="Filtration de l'air")
     S["armurerie"] = Salle(v, 69, 80, 81, 96, A, 4, mur=BETON, bas="c:blindage", sol="light_blue_wool", plafond=BRUT, nom="Armurerie")
     S["equipement"] = Salle(v, 69, 62, 81, 77, A, 4, mur=BETON, bas="d:mur_prison_bas", sol="smooth_stone", plafond=BETON, nom="Magasin d'équipement")
@@ -64,52 +72,48 @@ def gros_oeuvre(v, S):
 
     # ---------------------------------------------------------------- niveau B : commandement
     S["palier_b"] = Salle(v, 43, 89, 56, 97, BB, 4, mur=BETON, sol="smooth_stone", plafond=BETON, nom="Palier B")
-    S["officiers"] = Salle(v, 20, 95, 40, 96, BB, 3, bas="c:lambris", sol="c:parquet_use", nom="Couloir des officiers")
-    S["bur1"] = Salle(v, 18, 89, 27, 92, BB, 3, **BUREAU, nom="Bureau 1")
-    S["bur2"] = Salle(v, 30, 89, 40, 92, BB, 3, **BUREAU, nom="Bureau 2")
-    S["bur3"] = Salle(v, 18, 99, 30, 103, BB, 4, mur="c:lambris", bas="c:lambris", sol="red_wool", plafond="light_gray_wool", nom="Bureau du commandant")
-    S["bur4"] = Salle(v, 33, 99, 40, 103, BB, 3, **BUREAU, nom="Bureau renversé")
-    S["conference"] = Salle(v, 59, 89, 70, 103, BB, 4, mur=BETON, bas="c:lambris", sol="brown_wool", plafond="light_gray_wool", nom="Salle de conférence")
-    S["secretariat"] = Salle(v, 73, 89, 81, 103, BB, 4, mur="c:enduit_creme", bas="d:mur_prison_bas", sol="d:sol_prison", plafond="light_gray_wool", nom="Secrétariat")
-    AR = dict(mur="light_gray_concrete", bas="d:mur_prison_bas", sol="polished_deepslate", plafond="gray_wool")
-    S["arch1"] = Salle(v, 18, 55, 30, 70, BB, 4, **AR, nom="Archives 1")
-    S["arch2"] = Salle(v, 18, 73, 30, 86, BB, 4, **AR, nom="Archives 2")
-    S["microfilms"] = Salle(v, 18, 42, 23, 52, BB, 4, **AR, nom="Microfilms")
-    SV = dict(mur="d:panneau_polaire_gris", bas="d:carlingue_grise", sol="d:panneau_polaire_blanc", plafond="gray_wool")
-    S["serveurs"] = Salle(v, 69, 55, 81, 77, BB, 4, **SV, nom="Salle des serveurs")
-    S["onduleurs"] = Salle(v, 69, 80, 81, 86, BB, 4, **SV, nom="Pupitre des techniciens")
-    S["transmissions"] = Salle(v, 38, 42, 51, 52, BB, 4, mur=BETON, bas="c:blindage", sol="lime_wool", plafond="light_gray_wool", nom="Transmissions")
-    S["chiffre"] = Salle(v, 54, 42, 61, 52, BB, 4, mur=BETON, bas="c:blindage", sol="lime_wool", plafond="light_gray_wool", nom="Bureau du chiffre")
+    S["officiers"] = Salle(v, 20, 95, 40, 96, BB, 3, bas="c:lambris", sol="d:parquet_sombre", nom="Couloir des officiers")
+    S["bur1"] = Salle(v, 18, 89, 27, 92, BB, 3, **BUREAU, nom="Bureau du chef d'état-major")
+    S["bur2"] = Salle(v, 30, 89, 40, 92, BB, 3, **BUREAU, nom="Bureau des officiers")
+    S["bur3"] = Salle(v, 18, 99, 30, 103, BB, 4, mur="c:lambris", bas="c:lambris", sol="red_wool", plafond="d:plafond_dalles", nom="Bureau du commandant")
+    S["bur4"] = Salle(v, 33, 99, 40, 103, BB, 3, **BUREAU, nom="Bureau mis à sac")
+    S["conference"] = Salle(v, 59, 89, 70, 103, BB, 4, mur=BETON, bas="c:lambris", sol="d:moquette_grise", plafond="gray_wool", nom="Salle de conférence")
+    S["secretariat"] = Salle(v, 73, 89, 81, 103, BB, 4, mur="c:enduit_creme", bas="d:mur_prison_bas", sol="d:linoleum_vert", plafond="d:plafond_dalles", nom="Secrétariat")
+    S["arch1"] = Salle(v, 18, 55, 30, 70, BB, 4, **ARCHIVE, nom="Archives 1")
+    S["arch2"] = Salle(v, 18, 73, 30, 86, BB, 4, **ARCHIVE, nom="Archives 2")
+    S["microfilms"] = Salle(v, 18, 42, 23, 52, BB, 4, **ARCHIVE, nom="Microfilms")
+    S["serveurs"] = Salle(v, 69, 55, 81, 77, BB, 4, **SERVEUR, nom="Salle des serveurs")
+    S["onduleurs"] = Salle(v, 69, 80, 81, 86, BB, 4, **SERVEUR, nom="Pupitre des techniciens")
+    S["transmissions"] = Salle(v, 38, 42, 51, 52, BB, 4, mur=BETON, bas="c:blindage", sol="lime_wool", plafond="gray_wool", nom="Transmissions")
+    S["chiffre"] = Salle(v, 54, 42, 61, 52, BB, 4, mur=BETON, bas="c:blindage", sol="lime_wool", plafond="gray_wool", nom="Bureau du chiffre")
     S["quai_b"] = Salle(v, 69, 42, 81, 52, BB, 4, **TECHNIQUE, nom="Quai du monte-charge B")
 
     # ---------------------------------------------------------------- niveau C : vie et technique
     S["foyer"] = Salle(v, 43, 89, 56, 97, C, 4, mur=BETON, sol="smooth_stone", plafond=BETON, nom="Foyer")
-    S["refectoire"] = Salle(v, 18, 89, 40, 103, C, 4, sol="white_wool", nom="Réfectoire")
-    S["cuisine"] = Salle(v, 18, 77, 30, 86, C, 4, mur="quartz_bricks", bas="quartz_bricks", sol="magenta_wool", plafond="light_gray_wool", nom="Cuisine")
+    S["refectoire"] = Salle(v, 18, 89, 40, 103, C, 4, sol="d:linoleum_gris", nom="Réfectoire")
+    S["cuisine"] = Salle(v, 18, 77, 30, 86, C, 4, mur="d:carrelage_blanc", bas="d:carrelage_blanc", sol="d:carrelage_damier", plafond="light_gray_wool", nom="Cuisine")
     S["vivres"] = Salle(v, 18, 66, 30, 74, C, 4, mur="d:panneau_polaire_blanc", bas="d:panneau_polaire_blanc", sol=LARME, plafond="d:panneau_polaire_blanc", nom="Réserve de vivres")
     S["effondre"] = Salle(v, 18, 55, 30, 63, C, 4, **TECHNIQUE, nom="Réserve effondrée")
     S["secours"] = Salle(v, 18, 42, 23, 52, C, 4, mur=BRUT, bas=None, sol="smooth_stone", plafond=BRUT, nom="Départ de la galerie de secours")
-    S["dortoir1"] = Salle(v, 59, 89, 69, 103, C, 4, sol="light_gray_concrete", nom="Dortoir 1")
-    S["dortoir2"] = Salle(v, 72, 89, 81, 103, C, 4, sol="light_gray_concrete", nom="Dortoir 2")
+    S["dortoir1"] = Salle(v, 59, 89, 69, 103, C, 4, sol="d:linoleum_vert", nom="Dortoir 1")
+    S["dortoir2"] = Salle(v, 72, 89, 81, 103, C, 4, sol="d:linoleum_vert", nom="Dortoir 2")
     S["sanitaires"] = Salle(v, 69, 76, 81, 86, C, 3, **CARREAU, nom="Sanitaires")
-    S["chambre"] = Salle(v, 69, 66, 81, 73, C, 3, mur="c:enduit_creme", bas="c:lambris", sol="c:parquet_use", plafond="light_gray_wool", nom="Chambre des officiers")
-    S["repos"] = Salle(v, 69, 55, 81, 63, C, 4, mur="c:enduit_creme", bas="d:mur_prison_bas", sol="brown_wool", plafond="light_gray_wool", nom="Salle de repos")
+    S["chambre"] = Salle(v, 69, 66, 81, 73, C, 3, **BUREAU, nom="Chambre des officiers")
+    S["repos"] = Salle(v, 69, 55, 81, 63, C, 4, mur="c:enduit_creme", bas="c:lambris", sol="d:moquette_grise", plafond="gray_wool", nom="Salle de repos")
     S["quai_c"] = Salle(v, 69, 42, 81, 52, C, 4, **TECHNIQUE, nom="Atelier et fond du monte-charge")
     S["eau"] = Salle(v, 38, 42, 47, 52, C, 4, mur=BRUT, bas=None, sol=LARME, plafond=BRUT, nom="Eau et pompes")
     S["groupe"] = Salle(v, 50, 42, 61, 52, C, 4, mur=BRUT, bas=None, sol="smooth_stone", plafond=BRUT, nom="Groupe électrogène")
 
     # ---------------------------------------------------------------- salle de commandement : B et C
-    q = S["commandement"] = Salle(v, 38, 60, 61, 81, C, 10, mur=BETON, bas="c:blindage", sol="d:sol_prison", plafond=BRUT, nom="Salle de commandement")
+    S["commandement"] = Salle(v, 38, 60, 61, 81, C, 10, mur=BETON, bas="c:blindage", sol="d:sol_prison", plafond=BRUT, nom="Salle de commandement")
     v.murs(37, C + 2, 59, 62, C + 2, 82, "c:blindage")
     v.boite(38, BB - 1, 75, 61, BB, 81, BETON)            # galerie de l'état-major : plancher à BB
-    v.boite(38, BB, 75, 61, BB, 81, "lime_wool")
-    del q
+    v.boite(38, BB, 76, 61, BB, 81, "lime_wool")
 
     escaliers(v)
     portes(v, S)
     monte_charge(v)
-    effondrement(v)
-    galerie(v, S)
+    galerie(v)
     entree(v)
 
 
@@ -128,6 +132,8 @@ def escaliers(v):
             garde(v, 52, f + 1, z, "o")
     for x in range(48, 52):
         garde(v, x, A + 1, 86, "s")
+    for z, n in ((88, 1), (89, 2), (90, 3), (91, 4), (92, 5)):                   # plein sous la dernière volée
+        v.boite(48, C + 1, z, 51, C + n, z, BETON)
     # escalier nord-ouest : x 26..30, deux volées tête-bêche séparées par un mur
     for f, h in ((A, 4), (BB, 4), (C, 4)):
         Salle(v, 26, 42, 30, 52, f, h, mur=BRUT, bas="d:mur_prison_bas", sol="smooth_stone", plafond=BRUT, nom="")
@@ -137,6 +143,10 @@ def escaliers(v):
     escalier_droit(v, 26, 27, 44, 49, BB, A, MARCHE)
     v.boite(26, BB + 1, 50, 30, BB + 4, 52, BRUT)          # B : rien derrière la volée
     v.boite(28, BB + 1, 44, 28, BB + 4, 49, BRUT)
+    for i, z in enumerate(range(44, 50)):                  # plein sous les volées
+        if i:
+            v.boite(26, BB, z, 27, BB + i, z, BETON)
+        v.boite(29, C, z, 30, C + 5 - i, z, BETON)
     escalier_droit(v, 29, 30, 49, 44, C, BB, MARCHE)
     v.boite(26, C + 1, 42, 28, C + 4, 49, BRUT)            # C : l'autre volée est pleine dessous
     v.boite(26, C + 1, 42, 30, C + 4, 43, BRUT)
@@ -174,11 +184,10 @@ def portes(v, S):
     porte(v, 67, 88, A, "e", BU)
     porte(v, 67, 70, A, "e", ME)
     passage(v, 67, 49, 68, 51, A, 3, sol=RAYURES)
-    # vitre du poste de garde
-    v.boite(57, A + 2, 103, 57, A + 3, 107, "glass_pane")
-    v.vide(58, A + 2, 103, 58, A + 3, 107)
+    vitre(v, 57, 103, 58, 107, A + 2, A + 3)                                     # le poste de garde surveille le sas
+    vitre(v, 31, 62, 32, 64, A + 2, A + 3)                                       # infirmerie
     # ---- B
-    passage(v, 41, 95, 42, 96, BB, 3, sol="c:parquet_use")
+    passage(v, 41, 95, 42, 96, BB, 3, sol="d:parquet_sombre")
     porte(v, 23, 94, BB, "n", OF)
     porte(v, 35, 94, BB, "n", OF)
     porte(v, 25, 97, BB, "s", OF)
@@ -187,18 +196,21 @@ def portes(v, S):
     porte(v, 38, 87, BB, "s", OF)                                                # couloir -> bureau 2
     porte(v, 65, 87, BB, "s", ME, double=True)                                   # conférence
     porte(v, 57, 95, BB, "e", ME)
+    vitre(v, 57, 90, 58, 93, BB + 2, BB + 3)
     porte(v, 71, 100, BB, "e", OF)
     porte(v, 77, 87, BB, "s", OF)
     porte(v, 67, 83, BB, "e", ME)
     porte(v, 79, 79, BB, "n", ME)
-    passage(v, 67, 65, 68, 67, BB, 3, sol="d:panneau_polaire_blanc")              # serveurs, porte arrachée
-    porte(v, 32, 62, BB, "o", ME)
+    vitre(v, 70, 78, 76, 79, BB + 2, BB + 3)                                     # les techniciens voient les baies
+    passage(v, 67, 65, 68, 67, BB, 3, sol="d:sol_technique")                     # serveurs, porte arrachée
+    porte(v, 32, 64, BB, "o", ME)
     porte(v, 32, 80, BB, "o", ME)
-    passage(v, 24, 71, 25, 72, BB, 3, sol="polished_deepslate")
+    passage(v, 23, 71, 25, 72, BB, 3, sol="polished_deepslate")
     porte(v, 20, 54, BB, "n", OF)                                                # archives 1 -> microfilms
     porte(v, 25, 42, BB, "o", ME, cote=0)
     porte(v, 32, 43, BB, "o", BU)
     porte(v, 45, 54, BB, "n", BU)
+    vitre(v, 47, 53, 50, 54, BB + 2, BB + 3)
     porte(v, 58, 54, BB, "n", BU)
     porte(v, 52, 46, BB, "e", ME)
     passage(v, 67, 46, 68, 48, BB, 3, sol=RAYURES)
@@ -239,48 +251,41 @@ def monte_charge(v):
         v.murs(76, f + 1, 42, 81, f + 4, 47, BRUT)
         v.vide(77, f + 1, 43, 80, f + 4, 46)
         v.boite(76, f, 48, 81, f, 48, RAYURES)
-    for f in (A, BB, C):
         v.vide(77, f + 1, 47, 79, f + 3, 47)                                     # baie palière au sud
         v.boite(77, f, 47, 79, f, 47, RAYURES)
         v.boite(77, f + 4, 47, 79, f + 4, 47, RAYURES)
     for y in range(C + 1, A + 5):
         v.pose(80, y, 45, "d:echelle_jaune[facing=west]")
     for f in (A, BB):                                                             # palier d'un bloc : on passe de la baie à l'échelle
-        v.boite(80, f, 46, 80, f, 46, LARME)
-        v.boite(79, f, 46, 79, f, 46, LARME)
+        v.boite(79, f, 46, 80, f, 46, LARME)
+    for y in range(BB - 1, A + 5):                                                # les câbles de la cabine
+        v.pose(77, y, 43, "chain[axis=y]")
 
 
-def effondrement(v):
-    """Le plancher des archives 1 est tombé dans la réserve du niveau C : un éboulis que l'on monte et descend."""
-    trou = [(20, 57, 27, 61), (21, 56, 26, 56), (19, 58, 19, 60), (28, 58, 28, 60)]
-    for x0, z0, x1, z1 in trou:
-        v.vide(x0, C + 5, z0, x1, BB, z1)
-    # éboulis : monte d'ouest en est, de C jusqu'au bord du trou à l'est
-    for i, x in enumerate(range(21, 29)):
-        h = min(6, max(0, int(round((i + 0.4) * 0.78))))
-        for z in range(57, 62):
-            e = h - (1 if z in (57, 61) and h > 1 and (x + z) % 3 else 0)
-            if e > 0:
-                v.boite(x, C + 1, z, x, C + e, z, "cobblestone")
+GALERIE = [(41, 37, 0), (36, 32, 5), (31, 29, 0), (28, 24, 5), (23, 21, 0), (20, 16, 5), (15, 14, 0), (13, 10, 4), (9, 6, 0)]
 
 
-def galerie(v, S):
+def galerie(v):
     """Galerie de secours : x 19..21, part du niveau C et monte vers le nord jusqu'à la bouche de sortie (plancher à 3, sol dehors à 0)."""
-    f, z = C, 41
-    etapes = [(41, 37, 0), (36, 32, 5), (31, 29, 0), (28, 24, 5), (23, 21, 0), (20, 16, 5), (15, 14, 0), (13, 10, 4), (9, 6, 0)]
-    for z0, z1, dh in etapes:
+    f = C
+    for z0, z1, dh in GALERIE:
         for k, z in enumerate(range(z0, z1 - 1, -1)):
             y = f + (k + 1 if dh else 0)
             v.boite(17, y - 1, z, 23, y + 5, z, BRUT)
             v.vide(18, y + 1, z, 22, y + 3 + (1 if dh == 0 else 0), z)
-            v.boite(18, y, z, 22, y, z, "smooth_stone")
+            v.boite(18, y, z, 22, y, z, "smooth_stone" if not dh else BRUT)
             if dh:
-                v.boite(18, y, z, 22, y, z, "c:beton_bunker")
                 v.boite(19, y, z, 21, y, z, "%s[facing=north,half=bottom]" % MARCHE)
                 v.vide(19, y + 4, z, 21, y + 4, z)
         f += dh
     v.boite(17, C + 1, 40, 23, C + 4, 41, BRUT)
     passage(v, 19, 40, 21, 41, C, 3, sol="smooth_stone")
+    # bouche de sortie : un bloc de béton qui dépasse du talus, grille arrachée
+    v.boite(16, -3, 5, 24, 8, 5, BETON)
+    v.vide(19, 4, 5, 21, 6, 5)
+    v.boite(18, 7, 3, 22, 7, 4, BETON)                                           # auvent : on n'y entre pas non plus par le dessus
+    v.pose(18, 6, 4, BETON); v.pose(22, 6, 4, BETON)
+    v.pose(19, 6, 5, "iron_bars")
     v.notes["sortie_secours"] = {"p": [20, 4, 5], "face": "north"}
 
 
@@ -297,6 +302,7 @@ def niveau_tunnel(z):
 def entree(v):
     """Vestibule devant l'écluse, tunnel en pente à nervures, portail dans le talus, cour en tranchée."""
     Salle(v, 43, 112, 56, 117, A, 5, mur=BETON, bas=None, sol="d:beton_piste", plafond=BETON, nom="Vestibule de l'écluse")
+    v.boite(46, A + 1, 111, 53, A + 5, 111, BRUT)                                # l'écluse est prise dans un cadre de béton boulonné
     porte_bunker(v, 50, A + 1, 111, "south", "bois")
     for z in range(118, 139):
         s, demi = niveau_tunnel(z)
@@ -305,120 +311,165 @@ def entree(v):
         v.boite(47, s, z, 52, s, z, "smooth_stone" if not demi else BETON)
         if demi:
             v.boite(47, s + 1, z, 52, s + 1, z, "smooth_stone_slab[type=bottom]")
-        if z in (120, 125, 130, 135):                                            # nervures
-            v.boite(47, s + 1, z, 47, s + 5, z, BRUT)
-            v.boite(52, s + 1, z, 52, s + 5, z, BRUT)
-            v.boite(48, s + 5, z, 51, s + 5, z, BRUT)
+    for z in (120, 125, 130, 135):                                               # nervures
+        s, demi = niveau_tunnel(z)
+        for x in (47, 52):
+            v.boite(x, s + 1, z, x, s + 5, z, BRUT)
+        v.boite(48, s + 5, z, 51, s + 5, z, BRUT)
     # portail
     v.boite(38, -3, 137, 61, 9, 138, BETON)
     v.vide(47, 1, 137, 52, 5, 138)
     v.boite(47, 0, 137, 52, 0, 138, RAYURES)
-    v.boite(44, 7, 139, 55, 7, 140, BETON)                                       # casquette
-    v.boite(45, 1, 139, 46, 6, 139, BRUT)
-    v.boite(53, 1, 139, 54, 6, 139, BRUT)
-    # cour en tranchée entre deux murs qui descendent avec le talus
     v.vide(40, 1, 139, 59, 13, 153)
-    v.boite(44, 7, 139, 55, 7, 140, BETON)
-    v.boite(45, 1, 139, 46, 6, 139, BRUT)
-    v.boite(53, 1, 139, 54, 6, 139, BRUT)
+    v.boite(43, 7, 139, 56, 7, 141, BETON)                                       # casquette
+    v.boite(43, 8, 139, 56, 8, 139, BETON)
+    for x0, x1 in ((45, 46), (53, 54)):
+        v.boite(x0, 1, 139, x1, 6, 139, BRUT)
+    # cour en tranchée entre deux murs qui descendent avec le talus
     v.boite(40, 0, 139, 59, 0, 153, "black_wool")
     for z in range(139, 152):
         h = max(1, 9 - (z - 138) * 2 // 3)
         for x in (38, 39, 60, 61):
             v.boite(x, -3, z, x, h, z, BETON)
+        if z % 4 == 1:                                                           # contreforts
+            for x in (40, 59):
+                v.boite(x, 1, z, x, max(1, h - 1), z, BETON)
     v.entree(49, 150, "south")
 
 
+# ================================================================================================ dehors
+def dehors(v, alea):
+    """Cour : guérite, barrière, sacs de sable, projecteurs, véhicule abandonné ; portail blindé resté entrouvert ; cheminées d'aération sur la colline."""
+    # portail blindé coulissant : deux vantaux sur leur rail, écartés
+    v.boite(41, 6, 139, 58, 6, 139, "d:tole_larmee")
+    for x0, x1 in ((42, 44), (55, 57)):
+        v.boite(x0, 1, 139, x1, 5, 139, "c:blindage")
+    for x in (44, 55):
+        v.boite(x, 1, 140, x, 5, 140, BRUT) if False else None
+    v.pose(47, 6, 140, "u:lampadaire_tete_allumee[facing=south]") if False else None
+    for x in (45, 54):
+        v.pose(x, 5, 140, "d:lampe_rouge_fixe[allume=true,facing=south]")
+        v.pose(x, 3, 140, "d:panneau_danger[facing=south]")
+    # guérite
+    v.piece(54, 0, 146, 58, 4, 150, mur=BETON, sol="smooth_stone", plafond=BETON)
+    v.boite(54, 2, 147, 54, 3, 149, "air")
+    v.boite(54, 2, 147, 54, 2, 149, "glass_pane")
+    v.boite(55, 2, 146, 57, 2, 146, "glass_pane")
+    v.boite(53, 4, 145, 59, 4, 151, "smooth_stone_slab[type=bottom]")
+    v.boite(54, 4, 146, 58, 4, 150, BETON)
+    v.porte(56, 1, 150, "b:metal_door", "south", ouverte=True)
+    objet(v, 55, 1, 147, "bureau_metal", "south")
+    objet(v, 57, 1, 149, "t4_poste_radio", "west")
+    objet(v, 56, 1, 148, "chaise_bureau_renversee", "east")
+    # barrière et chicane
+    for x in (46, 47, 48, 49):
+        objet(v, x, 1, 148, "d:barrage_routier", "south") if x != 48 else None
+    for x, z, f in ((42, 143, "south"), (43, 143, "south"), (44, 143, "south"), (52, 142, "south"), (53, 142, "south"), (51, 142, "south")):
+        objet(v, x, 1, z, "sacs_sable", f)
+    for x, z in ((41, 150), (43, 151), (57, 143)):
+        objet(v, x, 1, z, "u:herisson", "south")
+    objet(v, 43, 1, 147, "vehicules_pick_up", "north")
+    objet(v, 50, 1, 151, "d:gravats[taille=petit]")
+    for x in (41, 58):
+        v.pose(x, 1, 141, "u:lampadaire_pied[facing=south]")
+        for y in (2, 3, 4):
+            v.pose(x, y, 141, "u:lampadaire_mat[facing=south]")
+        v.pose(x, 5, 141, "u:lampadaire_tete[facing=south]")
+    # grillage le long des murs de la cour, là où l'on tomberait
+    for z in range(139, 150):
+        for x in (39, 60):
+            y = max(1, 9 - (z - 138) * 2 // 3) + 1
+            v.pose(x, y, z, "d:grillage")
+    for x in range(39, 61):
+        v.pose(x, 10, 138, "d:grillage")
+    # cheminées d'aération : fermées, on ne passe pas
+    for x, z in ((43, 47), (55, 47), (74, 70)):
+        v.boite(x - 1, 3, z - 1, x + 1, 15, z + 1, BETON)
+        v.boite(x - 1, 14, z - 1, x + 1, 14, z + 1, "iron_bars")
+        v.boite(x, 14, z, x, 14, z, BRUT)
+        v.boite(x - 1, 16, z - 1, x + 1, 16, z + 1, "smooth_stone_slab[type=bottom]")
+    # antenne
+    v.boite(64, 3, 49, 66, 13, 51, BETON)
+    v.pose(65, 14, 50, "u:mat_antenne[facing=south]")
+
+
 def relief(v, alea):
-    """Hauteur du dessus de la colline (dernier bloc), [z, x] ; 0 et moins : terrain laissé tel quel."""
+    """Hauteur du dessus de la colline (1.0 : le sol d'autour), [z, x]."""
     z, x = np.mgrid[0:v.p, 0:v.l].astype(float)
-    dx = np.maximum(np.maximum(22 - x, x - 77), 0) / 22
-    dz = np.maximum(np.maximum(46 - z, 0) / 22, np.maximum(z - 128, 0) / 24)
-    d = np.sqrt(dx ** 2 + dz ** 2)
-    k = np.clip(1 - d, 0, 1)
-    h = 12.5 * k * k * (3 - 2 * k)
-    d2 = np.sqrt(((x - 20) / 19) ** 2 + ((z - 18) / 17) ** 2)                    # avancée de la galerie de secours
-    k = np.clip(1.15 - d2, 0, 1)
+    ond = bruit(alea, (v.p, v.l), 26) * 5.0 + bruit(alea, (v.p, v.l), 12) * 1.8       # le pied de la colline ondule
+    dx = np.maximum(np.maximum(24 - x, x - 75) + ond, 0) / 25
+    dz = np.maximum(np.maximum(46 - z + ond, 0) / 25, np.maximum(z - 128, 0) / 24)
+    k = np.clip(1 - np.sqrt(dx ** 2 + dz ** 2), 0, 1)
+    h = 11.5 * k * k * (3 - 2 * k)
+    d2 = np.sqrt(((x - 20) / 17) ** 2 + ((z - 20) / 17) ** 2) + ond / 40             # avancée de la galerie de secours
+    k = np.clip(1.12 - d2, 0, 1)
     h = np.maximum(h, 8.5 * k * k * (3 - 2 * k))
-    h += (bruit(alea, h.shape, 17) * 1.1 + bruit(alea, h.shape, 7) * 0.45) * np.clip(h / 4, 0, 1)
-    return np.round(h).astype(int)
+    sommet = np.exp(-(((x - 58) / 26) ** 2 + ((z - 74) / 30) ** 2)) * 3.6 + np.exp(-(((x - 36) / 15) ** 2 + ((z - 100) / 17) ** 2)) * 1.8
+    h += (sommet + bruit(alea, h.shape, 19) * 1.0 + bruit(alea, h.shape, 8) * 0.4) * np.clip(h / 6, 0, 1)
+    bord = np.minimum(np.minimum(x, v.l - 1 - x), np.minimum(z, v.p - 1 - z))        # rien ne dépasse au bord du volume
+    return 1 + h * np.clip(bord / 5, 0, 1)
 
 
-def colline(v, alea):
-    h = relief(v, alea)
-    h[:5, 14:27] = np.minimum(h[:5, 14:27], 0)                                   # devant la bouche de sortie : le sol du dehors
-    for x in range(100):                                                         # derrière les murs de la cour, le talus affleure
-        if 28 <= x <= 71:
-            for z in range(136, 153):
-                lim = max(0, 8 - (z - 138) * 2 // 3)
-                e = max(0, (38 - x) if x < 38 else (x - 61) if x > 61 else 0)
-                h[z, x] = min(max(h[z, x], lim - e // 2), lim + e // 3)
-    h[139:, 38:62] = 0
-    butte(v, h)
+def colline(v, alea, arbres=True):
+    s = relief(v, alea)
+    # la cour et la bouche de sortie sont taillées dans le talus
+    z, x = np.mgrid[0:v.p, 0:v.l]
+    mur = np.maximum(1.0, 9.6 - (z - 138) * 2 / 3)                               # dessus des murs de la cour
+    e = np.maximum(0, np.maximum(38 - x, x - 61))
+    zone = (z >= 137) & (e < 14)
+    lim = np.maximum(1.0, mur - e * 0.12)
+    s = np.where(zone, np.minimum(np.maximum(s, np.where(e < 6, mur - 0.4 - e * 0.45, 0)), lim), s)
+    s[139:, 38:62] = 0
+    devant = (z <= 6) & (np.abs(x - 20) <= 5)
+    s = np.where(devant, np.minimum(s, 1.0), s)
+    s = np.where((z <= 8) & (np.abs(x - 20) <= 8), np.minimum(s, 1.0 + np.maximum(0, z - 3) * 0.9 + np.maximum(0, np.abs(x - 20) - 5) * 0.7), s)
+    couvre = (z >= 40) & (z <= 112) & (x >= 16) & (x <= 83)                      # au moins trois blocs de terre sur le béton
+    s = np.where(couvre, np.maximum(s, 6.2), s)
+    pente = np.hypot(*np.gradient(s))
+    g = bruit(alea, s.shape, 9) + bruit(alea, s.shape, 4) * 0.4
+    mat = np.where(g > 0.35, 1, np.where(g < -1.15, 2, 0))
+    mat = np.where((pente > 0.95) & (g < 0.2), 3, mat)
+    dessus = butte_fine(v, s, mat)
+    if not arbres:
+        return
+    permis = np.ones(s.shape, bool)
+    permis[134:, 30:70] = False                                                  # l'entrée reste dégagée
+    permis[:14, 8:33] = False                                                    # la sortie aussi
+    permis &= (pente < 1.3)
+    for cx, cz, r in ((43, 47, 4), (55, 47, 4), (74, 70, 4), (65, 50, 4)):
+        permis &= (x - cx) ** 2 + (z - cz) ** 2 > r * r
+    v.notes["arbres"] = planter(v, alea, dessus, permis, {"chene": 5, "hetre": 4, "bouleau": 1.6, "pin": 2.2, "sapin": 1.5}, espace=4.4)
 
 
 # ================================================================================================ mobilier : niveau A
-def m_couloirs(v, S):
-    """Tubes, conduits, sas de sectionnement et quelques obstacles dans les couloirs des trois niveaux."""
-    motif = "AEUAADEAUAEADEAAUEADAEUA"
-    n = 0
-    for cle, f in (("ca", A), ("cb", BB), ("cc", C)):
-        for s in S[cle]:
-            nz = s.z1 - s.z0 >= s.x1 - s.x0
-            lon = (s.z1 - s.z0 if nz else s.x1 - s.x0) + 1
-            for p in range(2, lon - 1, 5):
-                x, z = (1, p) if nz else (p, 1)
-                X, Z = s.x0 + x, s.z0 + z
-                if not nz and any(a <= X <= b for a, b in ((33, 35), (64, 66))):
-                    continue
-                e = motif[n % len(motif)]
-                n += 1
-                s.tubes([(x, z)], e, "east" if nz else "south")
-            # conduit d'aération sous le plafond, contre le mur
-            for p in range(lon):
-                x, z = (s.x0, s.z0 + p) if nz else (s.x0 + p, s.z0)
-                if v.lire(x, f + 4, z) == 1:
-                    v.pose(x, f + 4, z, "d:conduit")
-    # cloisons de sectionnement : le couloir se resserre à 2, montants rayés
-    for f, l in ((A, ((33, 58, "z"), (64, 58, "z"), (33, 75, "z"), (64, 78, "z"))), (BB, ((33, 59, "z"), (64, 59, "z"), (33, 82, "z"), (64, 82, "z"), (47, 55, "x"))),
-                 (C, ((33, 59, "z"), (64, 59, "z"), (33, 74, "z"), (64, 74, "z"), (53, 55, "x"), (42, 84, "x"), (57, 84, "x")))):
-        for a, b, axe in l:
-            c = (a, b) if axe == "z" else (a, b)
-            x1, z1 = (a, b) if axe == "z" else (a, b)
-            bout = 0 if (a + b) % 2 else 2                                       # le montant passe d'un côté à l'autre
-            x, z = (c[0] + bout, c[1]) if axe == "z" else (c[0], c[1] + bout)
-            v.boite(x, f + 1, z, x, f + 4, z, BETON)
-            v.pose(x, f + 1, z, RAYURES)
-            for k in range(3):
-                q = (a + k, b) if axe == "z" else (a, b + k)
-                v.pose(q[0], f + 4, q[1], BETON)
-
-
 def m_hall(v, S):
     s = S["hall"]
-    for x, z in ((4, 4), (15, 4), (4, 15), (15, 15)):
+    for x, z in ((4, 4), (15, 4), (4, 14), (15, 14)):
         v.boite(s.x0 + x, A + 1, s.z0 + z, s.x0 + x, A + 5, s.z0 + z, BETON)
         v.pose(s.x0 + x, A + 1, s.z0 + z, "d:mur_prison_bas")
     for x in range(14, 19):
-        s.a(x, 15, "comptoir_accueil", "north")
-    s.a(14, 16, "comptoir_accueil", "west")
-    s.a(16, 16, "chaise_bureau", "north")
-    s.a(17, 17, "chaise_bureau_renversee", "east")
+        s.a(x, 16, "comptoir_accueil", "north")
+    s.a(14, 17, "comptoir_accueil", "west")
+    s.a(16, 17, "chaise_bureau", "north")
+    s.a(17, 18, "chaise_bureau_renversee", "east")
     s.adosse("s", -1, "classeur_metal")
-    s.adosse("s", -2, "classeur_ouvert")
-    s.adosse("s", -4, "t4_caisses_munitions")
+    s.adosse("s", -4, "classeur_metal")
     s.adosse("s", 13, "tableau_liege", haut=2)
-    s.adosse("n", 3, "d:carte_murale_tactique", haut=2)
-    s.adosse("n", 4, "d:carte_murale_tactique", haut=2)
+    s.adosse("s", -2, "tableau_blanc", haut=2) if False else None
+    for x in (2, 3, 4, 5):
+        s.adosse("n", x, "d:carte_murale_tactique", haut=2)
+        s.adosse("n", x, "d:carte_murale_tactique", haut=3)
     s.adosse("n", 9, "horloge_murale", haut=4)
     s.adosse("n", 1, "fontaine_eau")
     s.adosse("n", -2, "plante_morte")
     s.adosse("n", 13, "d:extincteur_mural", haut=2)
     for z in (2, 3, 4, 13, 14, 15):
         s.adosse("o", z, "d:siege_gare")
-    s.adosse("e", 3, "t3_sac_secours")
-    s.adosse("e", 5, "d:radiateur_mural")
-    s.adosse("o", -2, "plante_renversee")
+    s.adosse("e", 3, "d:siege_gare")
+    s.adosse("e", 4, "d:siege_gare")
+    s.adosse("e", 6, "d:radiateur_mural")
+    s.adosse("e", 13, "photocopieur")
+    s.adosse("s", 1, "plante_renversee")
     # dernier barrage de la garnison : une mitrailleuse derrière l'escalier, tournée vers le sas
     for x in range(7, 12):
         s.a(x, 4, "sacs_sable", "south")
@@ -429,8 +480,8 @@ def m_hall(v, S):
     s.a(12, 13, "papiers_au_sol", "south")
     s.a(3, 9, "papiers_au_sol", "east")
     s.a(6, 16, "d:gravats[taille=petit]")
-    s.a(5, 17, "dalle_plafond_tombee", "south")
-    s.tubes([(5, 2), (14, 2), (2, 9), (17, 9), (5, 17), (14, 17), (9, 14)], "AEAADAU")
+    s.a(9, 14, "d:tache_sang[forme=trainee,pose=sol]", "south")
+    s.tubes([(3, 2), (9, 2), (16, 2), (2, 9), (17, 9), (3, 17), (9, 17), (16, 17)], "AEAEAAED")
 
 
 def m_sas(v, S):
@@ -444,15 +495,19 @@ def m_sas(v, S):
     s.adosse("o", 1, "d:panneau_danger", haut=2)
     s.adosse("n", 2, "d:extincteur_mural", haut=2)
     s.adosse("n", 0, "d:combinaison_nrbc")
-    s.adosse("n", 11, "t4_cantine_ouverte")
+    s.adosse("n", 11, "sacs_sable")
     s.adosse("n", 12, "sacs_sable")
     s.adosse("n", 13, "sacs_sable")
     s.adosse("s", 12, "d:panneau_danger", haut=2)
+    s.adosse("s", 1, "d:panneau_danger", haut=2)
     s.a(11, 4, "d:masque_gaz_au_sol", "east")
-    s.a(4, 6, "d:tache_sang[forme=trainee,pose=sol]", "south")
+    s.a(4, 5, "d:tache_sang[forme=trainee,pose=sol]", "south")
     for x in (2, 11):
         s.plafond(x, 4, "d:projecteur[pose=plafond]", "south")
-    s.tubes([(4, 7), (9, 7), (4, 2), (9, 2)], "UUAE")
+    s.tubes([(4, 7), (9, 7), (4, 2), (9, 2), (2, 1), (11, 1)], "UUAEEA")
+    # l'écluse vue du dedans : montants rayés
+    for x in (3, 10):
+        v.boite(s.x0 + x, A + 1, s.z1, s.x0 + x, A + 5, s.z1, BRUT) if False else None
 
 
 def m_vestibule(v, S):
@@ -461,22 +516,32 @@ def m_vestibule(v, S):
     s.v, s.x0, s.z0, s.x1, s.z1, s.f, s.h = v, 43, 112, 56, 117, A, 5
     s.dallage(3, 0, 10, 1, RAYURES)
     s.adosse("n", 0, "t2_valises_anciennes")
-    s.adosse("n", 1, "t1_valise_ouverte")
-    s.adosse("n", 12, "t2_valise")
-    s.a(2, 2, "d:sac_mortuaire", "east")
+    s.adosse("n", 1, "d:tache_sang[forme=main,pose=mur]", haut=2)
+    s.adosse("n", 12, "d:tache_sang[forme=main,pose=mur]", haut=2)
+    s.a(1, 1, "t1_valise_ouverte", "south")
+    s.a(2, 3, "d:sac_mortuaire", "east")
     s.a(11, 2, "d:sac_mortuaire", "south")
-    s.adosse("n", 2, "d:tache_sang[forme=main,pose=mur]", haut=2)
-    s.adosse("n", 11, "d:tache_sang[forme=main,pose=mur]", haut=2)
-    s.a(10, 3, "t1_sac_a_main", "west")
+    s.a(12, 2, "d:sac_mortuaire", "south")
     s.a(4, 4, "papiers_au_sol", "south")
-    s.adosse("e", 3, "sacs_sable")
-    s.adosse("e", 4, "sacs_sable")
-    s.adosse("o", 3, "t4_sacs_sable")
-    s.adosse("n", 0, "d:panneau_danger", haut=3)
     s.adosse("n", 13, "d:panneau_danger", haut=3)
+    s.adosse("n", 0, "d:panneau_danger", haut=3)
+    s.adosse("o", 4, "sacs_sable")
+    s.adosse("o", 5, "sacs_sable")
+    s.adosse("e", 5, "sacs_sable")
     for x in (2, 11):
         s.plafond(x, 1, "d:lampe_rouge_fixe[allume=true,facing=down]")
     s.tubes([(2, 4), (11, 4), (6, 4)], "AEU")
+    # le tunnel : un tube sur deux, un conduit le long de la voûte
+    for z, e in ((119, "A"), (122, "E"), (127, "U"), (132, "A"), (137, "E")):
+        n, d = niveau_tunnel(z)
+        objet(v, 49, n + 5, z, {"A": "d:neon_plafonnier", "E": "d:neon_plafonnier_eteint", "U": "d:lampe_urgence"}[e], "south")
+    for z in range(118, 137):
+        n, d = niveau_tunnel(z)
+        if v.libre(52, n + 4, z):
+            v.pose(52, n + 4, z, "d:conduit")
+    objet(v, 48, 1, 134, "d:barrage_routier", "south")
+    objet(v, 51, 1, 133, "chaise_bois_renversee", "south")
+    objet(v, 52, A + 1, 119, "d:gravats[taille=petit]")
 
 
 def m_garde(v, S):
@@ -492,14 +557,17 @@ def m_garde(v, S):
     s.adosse("s", 8, "classeur_metal")
     for z in (0, 1, 2):
         s.adosse("e", z, "casier_militaire")
-    s.adosse("e", 4, "t4_ratelier_campagne")
+    s.adosse("e", 4, "ratelier_vide")
+    s.adosse("e", 5, "ratelier_vide")
     s.adosse("e", 7, "t6_armoire_cles")
     s.adosse("n", 3, "t4_gilets_pare_balles")
     s.adosse("n", 1, "d:lit_camp_militaire", recul=1)
-    s.adosse("n", 8, "t4_portant_brelages")
+    s.adosse("n", 8, "tableau_liege", haut=2)
+    s.adosse("n", 7, "t4_ratelier_campagne")
     s.a(5, 5, "table_tactique", "south")
     s.a(4, 5, "d:chaise_metal", "east")
-    s.tubes([(2, 2), (7, 2), (2, 7), (7, 7)], "AAED")
+    s.a(6, 6, "d:chaise_metal", "north")
+    grille(s, 3, 2, "AEA EUE", sauf=((5, 2),))
 
 
 def m_decontamination(v, S):
@@ -508,106 +576,131 @@ def m_decontamination(v, S):
     s.adosse("n", 0, "d:fut_radioactif")
     s.adosse("n", 1, "d:fut_radioactif")
     s.adosse("n", 3, "d:combinaison_nrbc")
-    s.adosse("n", 6, "t5_caisse_nrbc")
+    s.adosse("n", 6, "bureau_metal")
+    s.a(6, 1, "chaise_bureau", "north")
     s.adosse("n", 9, "d:panneau_danger", haut=2)
     for x in (0, 1, 2):
-        s.adosse("s", x, "t1_vestiaire" if x == 1 else "casier_militaire")
-    s.adosse("s", 4, "t1_tas_vetements")
+        s.adosse("s", x, "casier_militaire")
+    s.adosse("s", 3, "casiers_ecole_ouverts")
     s.adosse("s", 6, "d:siege_gare")
     s.adosse("s", 7, "d:siege_gare")
-    s.adosse("s", 9, "t1_panier_linge")
+    s.adosse("s", 9, "poubelle_bureau")
     s.a(3, 3, "d:masque_gaz_au_sol", "south")
+    s.a(7, 3, "d:siege_gare", "south")
+    s.a(8, 3, "d:siege_gare", "south")
     s.adosse("e", 2, "d:extincteur_mural", haut=2)
-    s.tubes([(2, 4), (7, 4)], "AE")
+    s.adosse("o", 2, "paravent_hopital")
+    grille(s, 2, 2, "AE UA")
     s = S["douches"]
     for x in (0, 2, 6, 8):
         s.adosse("n", x, "douche")
     for x in (0, 2, 4, 6, 8):
         s.adosse("s", x, "douche")
     for x in (1, 3, 5, 7):
-        v.boite(s.x0 + x, A + 1, s.z1, s.x0 + x, A + 2, s.z1, "white_terracotta")
+        v.boite(s.x0 + x, A + 1, s.z1 - 1, s.x0 + x, A + 2, s.z1, "d:carrelage_blanc")
     for x in (1, 7):
-        v.boite(s.x0 + x, A + 1, s.z0, s.x0 + x, A + 2, s.z0, "white_terracotta")
-    for x in range(1, 8):
-        s.dallage(x, 5, x, 5, LARME)
-    s.adosse("o", 4, "t5_kit_decontamination")
-    s.tubes([(2, 5), (6, 5)], "UE")
+        v.boite(s.x0 + x, A + 1, s.z0, s.x0 + x, A + 2, s.z0 + 1, "d:carrelage_blanc")
+    s.dallage(1, 5, 7, 5, LARME)
+    s.adosse("o", 4, "porte_serviettes", haut=2)
+    s.adosse("o", 6, "d:siege_gare")
+    grille(s, 2, 2, "AU EA")
     s = S["habillage"]
+    for x in range(3, 10):                                                       # deux rangs de casiers dos à dos, bancs devant
+        s.a(x, 3, "casier_militaire" if x not in (5, 8) else "casiers_ecole_ouverts", "north")
+        s.a(x, 4, "casier_militaire" if x not in (4, 9) else "casiers_ecole_ouverts", "south")
+    for x in (4, 5, 7, 8):
+        s.a(x, 1, "d:siege_gare", "south")
+        s.a(x, 6, "d:siege_gare", "north")
     for z in (0, 1, 2, 3):
-        s.adosse("o", z, ("casier_militaire", "t1_vestiaire", "casier_militaire", "casiers_ecole_ouverts")[z])
-    for x in (1, 2, 3, 4):
-        s.adosse("s", x, ("casier_militaire", "casier_militaire", "t1_vestiaire", "casier_militaire")[x - 1])
-    s.adosse("n", 1, "etagere_archives_vide")
-    s.adosse("n", 4, "t4_paquetage")
-    s.adosse("n", 5, "t4_caisse_rangers")
-    s.adosse("n", 7, "d:lavabo_sale")
-    s.adosse("n", 8, "d:lavabo_sale")
-    s.adosse("n", 7, "miroir_mural", haut=2)
-    s.adosse("n", 10, "portant_vetements")
-    for x in (3, 4, 5, 6, 7):
-        s.a(x, 4, "d:siege_gare", "south" if x != 5 else "north")
-    s.a(8, 7, "t1_tas_vetements", "west")
-    s.tubes([(3, 5), (9, 5)], "AE")
+        s.adosse("o", z, "casier_militaire")
+    s.adosse("o", 6, "portant_vetements")
+    s.adosse("s", 1, "etagere_archives_vide")
+    s.adosse("s", 8, "t4_paquetage")
+    s.adosse("s", 10, "d:lavabo_sale")
+    s.adosse("s", 11, "d:lavabo_sale")
+    s.adosse("s", 10, "miroir_mural", haut=2)
+    s.a(3, 7, "d:masque_gaz_au_sol", "west")
+    grille(s, 3, 2, "AEA EUE")
 
 
 def m_soins(v, S):
     s = S["infirmerie"]
-    for i, z in enumerate((0, 3, 6, 9)):
+    for i, z in enumerate((0, 3, 6, 9)):                                         # quatre lits à l'ouest
         if i == 2:
             s.adosse("o", z, "lit_hopital_renverse", recul=1)
         else:
             s.adosse("o", z, "lit_hopital")
         s.adosse("o", z + 1, ("pied_perfusion", "table_chevet", "pied_perfusion", "moniteur_medical")[i])
-    s.a(3, 2, "paravent_hopital", "south")
-    s.adosse("n", 5, "armoire_pharmacie")
-    s.adosse("n", 6, "t3_trousse_soins")
-    s.adosse("n", 8, "bureau_metal")
-    s.a(8, 1, "chaise_bureau", "north")
-    s.adosse("n", 11, "classeur_ouvert")
-    s.adosse("e", 1, "d:lavabo_sale")
-    s.adosse("e", 3, "d:extincteur_mural", haut=2)
-    s.adosse("e", 9, "fauteuil_roulant")
-    s.adosse("e", 10, "soins2_loot_medical_3")
-    s.adosse("s", 9, "plante_morte")
-    s.a(7, 8, "fauteuil_roulant_renverse", "south")
-    s.a(5, 7, "papiers_au_sol", "south")
-    s.tubes([(3, 3), (9, 3), (3, 9), (9, 9)], "AEUA")
+    s.a(3, 2, "paravent_hopital", "west")
+    s.a(3, 8, "paravent_hopital", "west")
+    s.a(5, 0, "lit_hopital", "south")                                            # deux au nord
+    s.adosse("n", 6, "pied_perfusion")
+    s.a(8, 0, "lit_hopital", "south")
+    s.adosse("n", 9, "table_chevet")
+    s.adosse("n", 11, "armoire_pharmacie")
+    s.adosse("n", 12, "armoire_pharmacie")
+    for z in (9, 10, 11):                                                        # bureau de l'infirmier
+        s.a(9, z, "comptoir_accueil", "west")
+    s.a(11, 10, "bureau_metal", "west") if False else None
+    s.a(10, 10, "chaise_bureau", "west")
+    s.adosse("s", 11, "classeur_ouvert")
+    s.adosse("s", 12, "classeur_metal")
+    s.adosse("e", 9, "soins2_loot_medical_3")
+    s.adosse("s", 3, "d:lavabo_sale")
+    s.adosse("s", 4, "d:lavabo_sale")
+    s.adosse("s", 3, "miroir_mural", haut=2)
+    s.a(7, 7, "fauteuil_roulant_renverse", "south")
+    s.adosse("s", 8, "fauteuil_roulant")
+    s.a(6, 5, "papiers_au_sol", "south")
+    s.adosse("e", 8, "d:extincteur_mural", haut=2)
+    grille(s, 3, 3, "AEA EUE AED")
     s = S["soins"]
-    s.a(5, 4, "t5_table_operations", "south")
-    s.plafond(5, 4, "lampe_operation")
-    s.plafond(6, 4, "lampe_operation")
-    s.a(7, 3, "moniteur_medical", "west")
-    s.a(4, 3, "pied_perfusion", "south")
-    s.a(5, 5, "d:tache_sang[forme=grande_flaque,pose=sol]", "south")
+    # bloc à l'ouest derrière une vitre, préparation à l'est
+    for z in range(10):
+        if z in (4, 5):
+            continue
+        v.boite(s.x0 + 7, A + 1, s.z0 + z, s.x0 + 7, A + 1, s.z0 + z, "d:mur_prison_bas")
+        v.boite(s.x0 + 7, A + 2, s.z0 + z, s.x0 + 7, A + 3, s.z0 + z, "glass_pane")
+        v.pose(s.x0 + 7, A + 4, s.z0 + z, "quartz_bricks")
+    v.boite(s.x0 + 7, A + 4, s.z0 + 4, s.x0 + 7, A + 4, s.z0 + 5, "quartz_bricks")
+    s.dallage(0, 0, 6, 9, "d:carrelage_vert")
+    s.a(2, 4, "t5_table_operations", "south")
+    s.plafond(2, 4, "lampe_operation")
+    s.plafond(3, 4, "lampe_operation")
+    s.a(4, 3, "moniteur_medical", "west")
+    s.a(1, 3, "pied_perfusion", "south")
+    s.a(3, 5, "d:tache_sang[forme=grande_flaque,pose=sol]", "south")
     s.adosse("o", 1, "armoire_pharmacie")
-    s.adosse("o", 2, "armoire_pharmacie")
-    s.adosse("o", 3, "t6_chariot_urgence")
-    s.adosse("o", 5, "t6_frigo_labo")
-    s.adosse("o", 7, "d:lavabo_sale")
-    s.adosse("s", 2, "paillasse_labo")
-    s.adosse("s", 4, "paillasse_labo_cassee")
-    s.adosse("s", 7, "t4_caisse_medicale")
-    s.adosse("s", 9, "t3_brancard")
-    s.adosse("n", 9, "classeur_metal")
+    s.adosse("o", 7, "t6_chariot_urgence")
+    s.adosse("n", 1, "paillasse_labo")
+    s.adosse("n", 3, "paillasse_labo_cassee")
+    s.adosse("s", 2, "lit_hopital")
+    s.adosse("s", 5, "d:lavabo_sale")
+    s.adosse("n", 9, "armoire_pharmacie")
     s.adosse("n", 10, "t5_glaciere_vaccins")
-    s.tubes([(2, 2), (9, 2), (2, 7), (9, 7)], "AEEA")
+    s.adosse("s", 8, "d:lavabo_sale")
+    s.adosse("s", 9, "d:lavabo_sale")
+    s.adosse("s", 10, "cartons_eventres")
+    s.adosse("s", 11, "poubelle_bureau")
+    s.a(9, 4, "fauteuil_roulant", "south")
+    s.tubes([(3, 1), (3, 7), (10, 2), (10, 7)], "EAAE")
 
 
 def m_chambree(v, S):
     s = S["chambree"]
-    for z in (0, 3):
+    for z in (0, 3, 6):
         lit_superpose(v, s.x0 + 1, A + 1, s.z0 + z, "east")
-    lit_superpose(v, s.x0 + 1, A + 1, s.z0 + 6, "east")
+        s.adosse("o", z + 1, "casier_militaire") if z != 3 else s.adosse("o", z + 1, "t4_cantine")
     s.adosse("n", 4, "casier_militaire")
     s.adosse("n", 5, "casier_militaire")
-    s.adosse("e", 2, "casier_militaire")
-    s.adosse("e", 3, "t4_cantine")
-    s.adosse("e", 5, "t4_sac_marin")
-    s.a(3, 8, "chaise_bois_renversee", "west")
-    s.adosse("s", 1, "table_cuisine")
-    s.a(1, 9, "d:chaise_metal", "south")
-    s.adosse("o", -2, "d:radiateur_mural")
-    s.tubes([(3, 2), (3, 7)], "AE")
+    s.adosse("e", 2, "table_cuisine")
+    s.a(4, 3, "d:chaise_metal", "east")
+    s.a(3, 5, "chaise_bois_renversee", "west")
+    s.adosse("e", 5, "tableau_liege", haut=2)
+    s.adosse("s", 1, "d:radiateur_mural")
+    s.adosse("s", 3, "meuble_tele") if False else None
+    s.a(3, 8, "papiers_au_sol", "south")
+    grille(s, 2, 3, "AE EA AE")
 
 
 def m_briefing(v, S):
@@ -622,7 +715,7 @@ def m_briefing(v, S):
     s.adosse("n", 3, "d:carte_murale_tactique", haut=2)
     s.adosse("n", 20, "tableau_blanc", haut=2)
     v.pose(X + 9, A + 2, Z + 3, "lectern[facing=south]")
-    s.a(14, 2, "t5_poste_commandement", "south", haut=2)
+    s.a(14, 2, "table_tactique", "south", haut=2)
     for r, z in enumerate((7, 9, 12, 14)):
         for x in list(range(3, 9)) + list(range(15, 21)):
             if (x * 7 + z * 5) % 11 == 0:
@@ -632,13 +725,16 @@ def m_briefing(v, S):
     s.a(11, 10, "d:gravats[taille=petit]")
     s.a(12, 11, "papiers_au_sol", "south")
     s.a(10, 7, "papiers_au_sol", "east")
+    s.a(11, 13, "papiers_au_sol", "west")
     s.adosse("s", 2, "classeur_metal")
-    s.adosse("s", 3, "classeur_tombe")
-    s.adosse("s", 19, "t4_porte_cartes")
+    s.adosse("s", 3, "classeur_metal")
+    s.a(5, 16, "classeur_tombe", "south") if False else None
+    s.adosse("s", 19, "cartons_archives")
     s.adosse("s", 21, "photocopieur")
     s.adosse("o", 14, "plante_morte")
     s.adosse("e", 14, "t4_cantine_officier")
-    s.tubes([(4, 6), (19, 6), (11, 6), (4, 13), (19, 13), (11, 13)], "AEADAU")
+    s.a(13, 8, "dalle_plafond_tombee", "south")
+    grille(s, 5, 3, "AEAEA EAUAE DEAEA")
 
 
 def m_filtres(v, S):
@@ -657,6 +753,10 @@ def m_filtres(v, S):
     for gx in (2, 9, 13, 20):
         for p, dx, dz in (("no", 0, 0), ("ne", 1, 0), ("so", 0, 1), ("se", 1, 1)):
             v.pose(s.x0 + gx + dx, A + 1, s.z0 + 5 + dz, "d:grand_groupe_ventilation[partie=%s]" % p)
+        for y in (2, 3, 4):
+            v.pose(s.x0 + gx, A + y, s.z0 + 5, "d:gaine_calorifugee") if gx in (2, 20) else None
+        for z in (3, 4):
+            v.pose(s.x0 + gx, A + 4, s.z0 + z, "d:gaine_calorifugee") if gx in (2, 20) else None
     s.adosse("n", 10, "armoire_electrique")
     s.adosse("n", 11, "armoire_electrique_ouverte")
     s.adosse("n", 12, "armoire_electrique")
@@ -664,20 +764,19 @@ def m_filtres(v, S):
     s.adosse("o", 8, "t4_caisse_genie")
     s.adosse("e", 4, "d:extincteur_mural", haut=2)
     s.adosse("e", 8, "t5_groupe_electrogene")
-    s.adosse("s", 9, "t2_servante")
+    s.adosse("s", 9, "etagere_archives_vide")
     s.adosse("s", 11, "touret_cable")
-    s.adosse("s", 13, "t4_bobine_cable")
     s.a(16, 8, "gaine_tombee", "south")
-    s.tubes([(4, 8), (11, 8), (19, 8)], "AUE")
+    s.a(12, 8, "cables_au_sol", "south")
+    s.tubes([(4, 8), (11, 8), (19, 8), (8, 4), (15, 4)], "AUEAE")
 
 
 def m_armurerie(v, S):
     s = S["armurerie"]
     X, Z = s.x0, s.z0
-    for z in range(17):                                                        # la cage : comptoir grillagé
-        if z in (8,):
-            continue
-        v.boite(X + 3, A + 1, Z + z, X + 3, A + 4, Z + z, "iron_bars")
+    for z in range(17):                                                          # la cage : comptoir grillagé, porte forcée
+        if z != 8:
+            v.boite(X + 3, A + 1, Z + z, X + 3, A + 4, Z + z, "iron_bars")
     for z in (3, 4, 5, 11, 12, 13):
         v.pose(X + 3, A + 1, Z + z, "c:blindage")
         v.pose(X + 3, A + 2, Z + z, "air")
@@ -686,98 +785,260 @@ def m_armurerie(v, S):
     s.adosse("n", 0, "d:siege_gare")
     s.adosse("n", 1, "d:siege_gare")
     s.adosse("o", 3, "tableau_liege", haut=2)
-    s.adosse("o", 12, "t3_casier_police")
-    s.adosse("o", 14, "poubelle_bureau")
-    s.rang("e", 1, ["t5_armoire_armes", "ratelier_vide", "ratelier_vide", "t5_armoire_armes", None, "ratelier_vide", "t6_ratelier_mural", None, "ratelier_vide", "t5_armoire_armes"])
-    s.adosse("n", 5, "t4_caisses_munitions")
-    s.adosse("n", 6, "t5_caisse_munitions_lourdes")
-    s.adosse("n", 8, "t5_caisse_lance_roquettes")
-    s.adosse("n", 11, "t4_caisse_grenades")
-    s.adosse("s", 5, "etagere_archives_vide")
-    s.adosse("s", 8, "t6_cage_munitions")
-    s.adosse("s", 9, "t4_caisse_fumigenes")
-    s.adosse("s", 11, "t4_caisse_explosifs")
-    s.a(7, 4, "t4_table_armurier", "south")
-    s.a(8, 4, "d:table_metal", "south")
-    s.a(7, 11, "d:table_metal", "south")
-    s.a(8, 11, "t4_table_armurier", "south")
+    s.adosse("o", 12, "casier_militaire")
+    s.adosse("o", 13, "casier_militaire")
+    s.adosse("o", 15, "poubelle_bureau")
+    s.rang("e", 0, ["ratelier_vide", "t5_armoire_armes", "ratelier_vide", "ratelier_vide", "ratelier_vide", "ratelier_vide", None, "t6_ratelier_mural", None, "ratelier_vide", "ratelier_vide",
+                    "ratelier_vide", "t5_armoire_armes", "ratelier_vide"])
+    for z in (4, 5, 6, 10, 11, 12):                                              # deux îlots de râteliers dos à dos
+        s.a(7, z, "ratelier_vide", "west")
+        s.a(8, z, "ratelier_vide", "east") if z != 11 else None
+    s.adosse("n", 5, "etagere_archives_vide")
+    s.adosse("n", 7, "t5_caisse_munitions_lourdes")
+    s.adosse("n", 9, "t5_caisse_lance_roquettes")
+    s.adosse("s", 4, "etagere_archives_vide")
+    s.adosse("s", 7, "t6_cage_munitions")
+    s.adosse("s", 9, "t4_table_armurier")
+    s.adosse("s", 11, "etagere_archives_vide")
     s.a(6, 8, "munitions4_loot_munitions_6", "west")
-    s.a(9, 8, "d:gravats[taille=petit]")
-    s.tubes([(1, 4), (1, 12), (7, 2), (7, 8), (7, 14)], "AEAUE")
+    s.a(9, 9, "d:gravats[taille=petit]")
+    grille(s, 3, 4, "AEA EUE AEA EAE")
 
 
 def m_equipement(v, S):
     s = S["equipement"]
-    s.rang("e", 0, ["etagere_archives_vide", "t4_paquetage", "t4_paquetage_tente", "etagere_archives", None, "t4_filet_camouflage", None, "etagere_archives_vide"])
+    s.rang("e", 0, ["etagere_archives_vide", "etagere_archives", "etagere_archives_vide", None, "t4_paquetage", None, "etagere_archives_vide", "etagere_archives"])
     s.adosse("n", 1, "d:combinaison_nrbc")
     s.adosse("n", 2, "d:combinaison_nrbc")
     s.adosse("n", 3, "d:armoire_combinaisons")
     s.adosse("n", 5, "t5_caisse_nrbc")
     s.adosse("n", 8, "d:rack_bouteilles_plongee")
     s.adosse("n", 9, "d:rack_bouteilles_plongee")
-    for z in (4, 9):
+    for z in (4, 5, 10, 11):
         for x in (4, 6, 8):
-            s.a(x, z, "etagere_archives" if (x + z) % 3 else "etagere_archives_vide", "south")
-    s.a(4, 11, "etagere_archives_tombee", "south")
-    s.a(7, 12, "cartons_eventres", "south")
+            n = "etagere_archives" if (x + z) % 4 else "etagere_archives_vide"
+            s.a(x, z, n, "north" if z in (4, 10) else "south") if (x, z) not in ((4, 11), (6, 11)) else None
+    s.a(4, 12, "etagere_archives_tombee", "south")
+    s.a(6, 13, "cartons_eventres", "south")
     s.adosse("s", 1, "t4_portant_brelages")
-    s.adosse("s", 4, "t4_caisse_rangers")
-    s.adosse("s", 6, "t5_caisse_optiques")
-    s.adosse("s", 9, "t4_caisse_lampes")
+    s.adosse("s", 7, "t5_caisse_optiques")
+    s.adosse("s", 9, "portant_vetements")
     s.adosse("o", 1, "bureau_metal")
     s.a(1, 2, "chaise_bureau", "west")
-    s.adosse("o", 12, "t4_sac_a_dos")
-    s.tubes([(3, 3), (9, 7), (3, 13), (9, 13)], "AEAD")
+    s.adosse("o", 4, "casier_militaire")
+    s.adosse("o", 5, "casier_militaire")
+    s.adosse("o", 12, "casier_militaire")
+    s.a(2, 9, "papiers_au_sol", "south")
+    grille(s, 3, 4, "AEA EAE UEA AED")
 
 
 def m_quais(v, S):
-    for cle, f in (("quai_a", A), ("quai_b", BB), ("quai_c", C)):
-        s = S[cle]
-        for z in range(43, 47):                                                  # treuil et câble dans la gaine
-            pass
     s = S["quai_a"]
     s.a(2, 11, "d:chariot_elevateur", "east")
     s.a(6, 11, "t5_palette_largage", "south")
     s.a(9, 12, "c:palettes")
     s.a(10, 12, "c:palettes")
     s.a(10, 12, "c:palettes", haut=2)
+    s.a(10, 13, "c:palettes")
     s.adosse("s", 1, "t4_caisse_bois_longue")
-    s.adosse("s", 8, "t2_cartons")
-    s.adosse("n", 1, "t4_caisse_filet")
+    s.adosse("s", 5, "cartons_archives")
+    s.adosse("s", 6, "cartons_archives")
+    s.adosse("n", 1, "etagere_archives_vide")
     s.adosse("n", 4, "armoire_electrique_ouverte")
+    s.adosse("n", 5, "armoire_electrique")
     s.adosse("o", 1, "touret_cable")
-    s.adosse("e", 10, "t5_robot_demineur")
     s.adosse("o", 13, "d:extincteur_mural", haut=2)
-    s.tubes([(3, 4), (4, 10), (10, 10)], "UAE")
+    s.adosse("e", 10, "etagere_archives_vide")
+    grille(s, 3, 4, "UE. AE. EAE AEA")
     s = S["quai_b"]
     s.a(2, 8, "transformateur", "south")
     s.adosse("n", 1, "c:palettes")
-    s.adosse("n", 2, "t4_caisse_bois_longue")
+    s.adosse("n", 2, "c:palettes")
     s.adosse("s", 6, "touret_cable")
-    s.adosse("s", 8, "t2_cartons")
-    s.adosse("s", 10, "t5_bloc_batteries")
+    s.adosse("s", 8, "etagere_archives_vide")
+    s.adosse("s", 10, "cartons_archives")
     s.a(5, 8, "cartons_eventres", "south")
-    s.tubes([(3, 3), (9, 8)], "UE")
+    s.adosse("o", 1, "armoire_electrique")
+    s.tubes([(3, 3), (3, 7), (9, 8)], "UAE")
     s = S["quai_c"]
     s.adosse("s", 1, "t2_etabli")
     s.adosse("s", 3, "t2_servante")
-    s.adosse("s", 5, "t2_etabli")
-    s.adosse("s", 8, "t1_etagere_garage")
-    s.adosse("s", 9, "t4_caisse_genie")
-    s.adosse("s", 11, "etagere_archives_vide")
-    s.adosse("n", 0, "t1_etagere_garage")
-    s.adosse("n", 2, "moteur_diesel")
-    s.adosse("n", 5, "d:fut_renverse")
+    s.adosse("s", 5, "bureau_metal")
+    s.adosse("s", 8, "etagere_archives_vide")
+    s.adosse("s", 10, "t4_caisse_genie")
+    s.adosse("n", 0, "etagere_archives_vide")
+    s.adosse("n", 3, "moteur_diesel")
+    s.adosse("o", 1, "d:fut_renverse") if False else None
     s.a(3, 7, "d:table_metal", "south")
+    s.a(4, 7, "d:table_metal", "south")
     s.tubes([(3, 3), (3, 8), (9, 8)], "AEA")
     # cabine tombée au fond de la gaine
     v.boite(77, C + 1, 43, 79, C + 1, 44, "d:tole_larmee_dalle[type=bottom]")
     v.pose(77, C + 2, 43, "d:tole_larmee_mur")
+    v.pose(77, C + 3, 43, "d:tole_larmee_mur")
     v.pose(78, C + 1, 45, "d:gravats[taille=moyen]")
     v.pose(79, C + 2, 43, "d:cables_pendants")
 
 
 # ================================================================================================ mobilier : niveau B
+def m_serveurs(v, S):
+    """Quatre files de baies le long de trois allées ; au sud-est la travée s'est couchée en travers de l'allée, le faux plafond a cédé au-dessus."""
+    s = S["serveurs"]
+    H, M, O = "baie_serveurs", "baie_serveurs_eteinte", "baie_serveurs_ouverte"
+    files = {(3, "west"): "HMHHHOMH...HHMHMHHM", (4, "east"): "HHMHOHHM...HMHHOHHM", (8, "west"): "HHHMHHOH...MHOM....", (9, "east"): "MHHHMHHM...HMM....M"}
+    for (x, face), l in files.items():
+        for i, c in enumerate(l):
+            if c != ".":
+                s.a(x, 2 + i, {"H": H, "M": M, "O": O}[c], face)
+    # la travée couchée
+    s.a(6, 17, "baie_serveurs_tombee", "west")
+    s.a(6, 19, "baie_serveurs_tombee", "west")
+    s.a(9, 18, "baie_serveurs_tombee", "south")
+    s.a(8, 17, "baie_serveurs_tombee", "north") if False else None
+    s.a(8, 20, "d:gravats[taille=moyen]")
+    s.a(10, 17, "d:gravats[taille=petit]")
+    # contre les murs : le butin et le matériel de maintenance
+    s.adosse("e", 4, "t6_baie_serveurs")
+    s.adosse("e", 7, "t6_baie_serveurs")
+    s.adosse("n", 6, "t6_terminal_biometrique")
+    s.adosse("e", 13, "armoire_electrique")
+    s.adosse("e", 14, "armoire_electrique_ouverte")
+    s.adosse("e", 15, "armoire_electrique")
+    s.adosse("o", 2, "armoire_electrique")
+    s.adosse("o", 3, "armoire_electrique")
+    s.adosse("o", 7, "d:extincteur_mural", haut=2)
+    s.adosse("o", 15, "bureau_metal")
+    s.a(1, 15, "chaise_bureau_renversee", "south")
+    s.adosse("o", 19, "touret_cable")
+    s.adosse("n", 0, "cartons_archives")
+    for x, z, f in ((6, 4, "south"), (5, 9, "east"), (7, 12, "south"), (5, 15, "west"), (7, 16, "south"), (5, 18, "east"), (10, 14, "south"), (1, 5, "east"), (11, 19, "south"), (6, 21, "west")):
+        s.a(x, z, "cables_au_sol", f)
+    for x, z, f in ((5, 14, "south"), (7, 18, "east"), (10, 20, "south"), (5, 20, "west")):
+        s.a(x, z, "dalle_plafond_tombee", f)
+    # trois dalles du plancher technique enlevées : les câbles dessous
+    for x, z in ((6, 8), (6, 9), (1, 18)):
+        X, Z = s.x0 + x, s.z0 + z
+        v.vide(X, BB, Z, X, BB, Z)
+        v.pose(X, BB, Z, "d:cables_au_sol[facing=%s]" % ("south" if z % 2 else "east"))
+    # faux plafond : crevé au-dessus de la travée couchée
+    casses = {(4, 15), (6, 14), (8, 14), (10, 16), (11, 19), (9, 21), (5, 21), (3, 18), (6, 3), (1, 10), (11, 5)}
+    trou = {(x, z) for x in range(4, 11) for z in range(15, 21) if (x - 7) ** 2 / 14 + (z - 18) ** 2 / 9.5 <= 1}
+    tubes = {(6, 1): "A", (6, 5): "E", (6, 9): "A", (6, 13): "D", (1, 3): "E", (1, 8): "A", (1, 13): "E", (1, 18): "A", (11, 2): "A", (11, 8): "E", (11, 12): "A", (11, 21): "U", (6, 22): "E"}
+    for (x, z), e in tubes.items():
+        s.tubes([(x, z)], e, "east")
+    for x in range(13):
+        for z in range(23):
+            if (x, z) in tubes or not v.libre(s.x0 + x, BB + 4, s.z0 + z):
+                continue
+            if (x, z) in casses:
+                s.plafond(x, z, "faux_plafond_casse", ("south", "east", "north")[(x + z) % 3])
+            elif (x, z) not in trou:
+                s.plafond(x, z, "faux_plafond")
+    for x, z in ((7, 17), (5, 18), (9, 17), (8, 19), (6, 16)):
+        s.plafond(x, z, "d:cables_pendants")
+    for x in (7, 8, 9):
+        s.plafond(x, 18, "chemin_cables", "south")
+    # pupitre des techniciens, derrière la vitre
+    s = S["onduleurs"]
+    s.adosse("n", 1, "pupitre_commande")
+    s.adosse("n", 3, "pupitre_commande_eteint")
+    s.adosse("n", 5, "pupitre_commande")
+    for x in (2, 4, 6):
+        s.a(x, 1, "chaise_bureau" if x != 4 else "chaise_bureau_renversee", "north")
+    s.adosse("s", 1, "armoire_electrique")
+    s.adosse("s", 2, "armoire_electrique")
+    s.adosse("s", 3, "t5_bloc_batteries")
+    s.adosse("s", 5, "classeur_metal")
+    s.adosse("s", 6, "classeur_metal")
+    s.adosse("s", 10, "bureau_travail")
+    s.a(10, 5, "chaise_bureau", "south")
+    s.adosse("e", 1, "t6_poste_securite")
+    s.a(4, 3, "table_tactique", "south")
+    s.a(7, 3, "papiers_au_sol", "south")
+    s.adosse("o", 5, "poubelle_bureau")
+    s.adosse("s", 8 + 4, "tableau_blanc", haut=2) if False else None
+    grille(s, 4, 2, "AEDA EAEA")
+
+
+def m_archives(v, S):
+    """Rayonnages en enfilade de part et d'autre d'une allée de trois ; dans la première salle ils sont tombés en domino, puis le plancher s'est ouvert."""
+    P, V, L, T = "etagere_archives", "etagere_archives_vide", "etagere_archives_penchee", "etagere_archives_tombee"
+    D = {"P": P, "V": V, "L": L}
+    # ---- deuxième salle : presque intacte
+    s = S["arch2"]
+    for (x, face), l in {(3, "west"): "PP.VPP", (4, "east"): "PVP.PP", (8, "west"): "PP.PLL", (9, "east"): "VP.PPV"}.items():
+        z = 0
+        for c in l:
+            if c == ".":
+                z += 2
+                continue
+            s.a(x, z, D[c], face)
+            z += 2
+    for z, c in ((0, "P"), (2, "P"), (4, "V"), (6, "P"), (8, "P"), (10, "P")):
+        s.adosse("o", z, D[c])
+    for z, c in ((0, "P"), (2, "V"), (4, "P"), (9, "P"), (11, "P")):
+        s.adosse("e", z, D[c])
+    s.a(5, 7, T, "west") if False else None
+    for x, z, n, f in ((6, 3, "papiers_au_sol", "south"), (5, 6, "cartons_eventres", "east"), (7, 9, "papiers_au_sol", "east"), (6, 11, "papiers_au_sol", "west"), (10, 6, "papiers_au_sol", "south"),
+                       (2, 5, "papiers_au_sol", "east"), (7, 5, "cartons_archives", "south"), (1, 12, "cartons_archives", "south"), (11, 8, "cartons_eventres", "north")):
+        s.a(x, z, n, f)
+    s.adosse("s", 0, "t6_coffre_code")
+    s.adosse("s", 6, "bureau_metal")
+    s.adosse("s", 9, "cartons_archives")
+    s.adosse("s", 10, "cartons_archives")
+    s.adosse("e", 13, "d:extincteur_mural", haut=2)
+    grille(s, 3, 3, "EAE AUE EAA", "east")
+    # ---- première salle : la chute en domino, puis le trou
+    s = S["arch1"]
+    for (x, face), l in {(3, "west"): [(9, "P"), (11, "P"), (13, "V")], (4, "east"): [(9, "V"), (11, "P"), (13, "P")],
+                         (8, "west"): [(8, "L"), (10, "L"), (12, "L")], (9, "east"): [(9, "V"), (12, "P")]}.items():
+        for z, c in l:
+            s.a(x, z, D[c], face)
+    for z, c in ((9, "P"), (11, "P"), (13, "P")):
+        s.adosse("o", z, D[c])
+    for z, c in ((0, "P"), (2, "V"), (4, "P"), (11, "P"), (13, "V")):
+        s.adosse("e", z, D[c])
+    s.a(5, 14, T, "north") if False else None
+    s.a(10, 7, T, "south")
+    s.a(8, 14, "cartons_eventres", "west")
+    for x, z, n, f in ((6, 9, "papiers_au_sol", "south"), (7, 11, "cartons_eventres", "south"), (5, 12, "papiers_au_sol", "west"), (6, 14, "papiers_au_sol", "east"), (10, 10, "papiers_au_sol", "south"),
+                       (1, 8, "cartons_eventres", "south"), (11, 1, "papiers_au_sol", "south")):
+        s.a(x, z, n, f)
+    s.adosse("s", 9, "cartons_archives")
+    s.adosse("n", 11, "cartons_archives")
+    s.tubes([(6, 9), (6, 13), (2, 10), (11, 3), (10, 12)], "UAEAE", "east")
+    # ---- microfilms
+    s = S["microfilms"]
+    s.bureau(0, 2, "east", "bureau_travail")
+    s.bureau(0, 5, "east", "bureau_travail")
+    s.adosse("s", 4, P)
+    s.adosse("n", 0, "classeur_metal")
+    s.adosse("n", 1, "classeur_metal")
+    s.adosse("n", 2, "classeur_ouvert")
+    s.adosse("e", 3, P)
+    s.adosse("e", 5, V)
+    s.adosse("e", 8, "t6_mallette_ouverte")
+    s.adosse("o", 8, "classeur_metal")
+    s.adosse("o", 9, "classeur_tombe") if False else None
+    s.a(3, 8, "papiers_au_sol", "south")
+    s.a(2, 6, "papiers_au_sol", "east")
+    grille(s, 2, 3, "AE EA AE")
+
+
+def m_effondrement(v, S):
+    """Le plancher des archives 1 est tombé dans la réserve du niveau C : une rampe de gravats où l'on monte et descend."""
+    plancher_effondre(v, 20, 56, 28, 61, BB, "east", "stone_bricks", large=3)
+    s = S["effondre"]
+    for x, z, n, f in ((1, 6, "etagere_archives_tombee", "south"), (0, 3, "cartons_eventres", "south"), (1, 1, "papiers_au_sol", "south"), (3, 8, "papiers_au_sol", "east"),
+                       (11, 7, "cartons_eventres", "west"), (6, 8, "papiers_au_sol", "south")):
+        s.a(x, z, n, f)
+    s.adosse("n", 11, "t5_caisse_pieces_blinde")
+    s.adosse("s", 9, "etagere_archives_vide")
+    s.adosse("e", 1, "touret_cable")
+    s.adosse("s", 12, "caisse_outils") if False else None
+    s.tubes([(11, 6), (1, 4)], "AE")
+
+
 def m_palier_b(v, S):
     s = S["palier_b"]
     s.adosse("s", 1, "d:siege_gare")
@@ -785,80 +1046,93 @@ def m_palier_b(v, S):
     s.adosse("s", 4, "plante_morte")
     s.adosse("s", 6, "d:carte_murale_tactique", haut=2)
     s.adosse("s", 7, "d:carte_murale_tactique", haut=2)
-    s.adosse("s", 10, "t1_distributeur_snacks")
+    s.adosse("s", 9, "tableau_liege", haut=2)
     s.adosse("s", 11, "fontaine_eau")
     s.adosse("s", 12, "poubelle_bureau")
-    s.adosse("e", 1, "t4_sacs_sable")
     s.adosse("o", 1, "d:extincteur_mural", haut=2)
-    s.a(3, 6, "bureau_renverse", "west")                                         # barricade du palier
-    s.a(10, 6, "papiers_au_sol", "south")
-    s.tubes([(2, 2), (11, 2), (3, 7), (10, 7)], "AUEA")
+    s.adosse("o", 3, "d:radiateur_mural")
+    # barricade du palier : bureaux renversés et sacs de sable face à l'escalier
+    s.a(5, 6, "bureau_renverse", "south")
+    s.a(8, 6, "sacs_sable", "north")
+    s.a(9, 6, "sacs_sable", "north")
+    s.a(7, 7, "t4_caisses_munitions", "north")
+    s.a(3, 5, "chaise_bureau_renversee", "south")
+    s.a(10, 7, "papiers_au_sol", "south")
+    grille(s, 4, 2, "AEDA EAUE")
 
 
 def m_bureaux(v, S):
-    # chef d'état-major : bureau, classeurs, salon
+    # chef d'état-major : bureau face à la porte, classeurs, coffre
     s = S["bur1"]
     s.bureau(1, 1, "west")
     s.adosse("o", 0, "bibliotheque")
     s.adosse("o", 3, "bibliotheque")
+    s.a(3, 1, "chaise_bois", "west")
     s.adosse("n", 1, "cadre_mural", haut=2)
     s.adosse("n", 6, "classeur_metal")
     s.adosse("n", 7, "classeur_ouvert")
-    s.adosse("e", 0, "t1_fauteuil")
+    s.adosse("n", 8, "classeur_metal")
     s.adosse("e", 2, "t6_coffre_code")
-    s.adosse("s", 7, "plante_pot")
+    s.adosse("e", 3, "plante_pot")
+    s.adosse("s", 7, "canape_use")
     s.adosse("s", 1, "tableau_liege", haut=2)
     s.a(5, 1, "papiers_au_sol", "south")
-    s.tubes([(2, 2), (7, 2)], "AE")
+    grille(s, 3, 1, "AEA")
     s = S["bur2"]
     s.bureau(1, 2, "north")
     s.bureau(6, 2, "north")
-    s.a(3, 1, "photocopieur", "south")
+    s.a(3, 1, "photocopieur", "south") if False else None
     s.adosse("n", 0, "classeur_metal")
-    s.adosse("n", 5, "tableau_blanc", haut=2)
+    s.adosse("n", 4, "tableau_blanc", haut=2)
     s.adosse("n", 10, "classeur_metal")
-    s.adosse("e", 2, "t1_classeur_metal")
+    s.adosse("e", 2, "photocopieur")
+    s.adosse("e", 3, "cartons_archives")
     s.adosse("o", 1, "horloge_murale", haut=2)
+    s.adosse("o", 3, "etagere_archives") if False else None
     s.adosse("s", 9, "poubelle_bureau")
-    s.tubes([(2, 1), (7, 1)], "EA")
+    s.a(4, 1, "papiers_au_sol", "east")
+    grille(s, 3, 1, "EAD")
     # commandant : boiseries, tapis rouge, coffre ouvert
     s = S["bur3"]
     s.bureau(2, 1, "west", "bureau_travail")
-    s.adosse("o", 0, "bibliotheque")
-    s.adosse("o", 1, "bibliotheque")
-    s.adosse("o", 3, "bibliotheque")
-    s.adosse("o", 4, "bibliotheque")
+    for z in (0, 1, 3, 4):
+        s.adosse("o", z, "bibliotheque")
+    s.a(4, 1, "chaise_bois", "west")
+    s.a(4, 2, "chaise_bois_renversee", "west")
     s.adosse("s", 2, "cadre_mural", haut=2)
     s.adosse("s", 4, "t6_coffre_fort_grand")
-    s.adosse("s", 5, "ecran_mural", haut=2)
-    s.adosse("s", 9, "t1_canape")
+    s.adosse("s", 6, "ecran_mural", haut=2)
+    s.adosse("s", 9, "canape_use")
     s.adosse("s", 12, "lampadaire_salon")
-    s.adosse("e", 1, "t6_valise_diplomatique")
+    s.adosse("e", 1, "fauteuil_use")
     s.a(9, 2, "table_basse", "north")
     s.adosse("n", 10, "canape_use")
     s.adosse("n", 3, "d:carte_murale_tactique", haut=2)
     s.adosse("n", 4, "d:carte_murale_tactique", haut=2)
+    s.adosse("s", 6, "t6_valise_diplomatique")
     s.a(5, 3, "papiers_au_sol", "south")
-    s.tubes([(3, 2), (9, 2)], "EE")
+    grille(s, 3, 1, "EAE")
     # le bureau mis à sac
     s = S["bur4"]
-    s.a(3, 2, "bureau_renverse", "north")
+    s.a(4, 2, "bureau_renverse", "north")
     s.a(6, 1, "chaise_bureau_renversee", "south")
-    s.a(1, 1, "classeur_tombe", "south")
+    s.a(0, 1, "classeur_tombe", "south")
     s.adosse("o", 3, "bibliotheque_renversee")
     s.adosse("s", 4, "cartons_eventres")
-    s.a(2, 3, "papiers_au_sol", "south")
+    s.a(2, 2, "papiers_au_sol", "south")
     s.a(5, 3, "papiers_au_sol", "east")
     s.a(5, 1, "d:tache_sang[forme=petite_flaque,pose=sol]", "south")
     s.adosse("e", 3, "t4_porte_cartes")
     s.adosse("e", 1, "classeur_ouvert")
     s.plafond(1, 2, "faux_plafond_casse")
-    s.tubes([(5, 2)], "D")
+    s.tubes([(3, 2), (6, 3)], "DA")
     s = S["officiers"]
     s.adosse("o", 0, "plante_renversee")
-    s.adosse("n", 8, "d:extincteur_mural", haut=2)
+    s.adosse("n", 9, "d:extincteur_mural", haut=2)
     s.adosse("s", 10, "cadre_mural", haut=2)
-    s.tubes([(3, 0), (9, 1), (15, 0)], "AEU")
+    s.adosse("n", 18, "cadre_mural", haut=2)
+    s.a(13, 0, "papiers_au_sol", "east")
+    s.tubes([(2, 0), (7, 1), (12, 0), (17, 1)], "AEAU")
 
 
 def m_conference(v, S):
@@ -871,165 +1145,57 @@ def m_conference(v, S):
         s.a(4, z, "chaise_bureau" if z != 7 else "chaise_bureau_renversee", "east")
         s.a(7, z, "chaise_bureau" if z != 5 else "chaise_bureau_renversee", "west")
     s.a(5, 12, "chaise_bureau", "north")
+    s.a(5, 6, "papiers_au_sol", "south", haut=2)
+    s.a(6, 8, "papiers_au_sol", "east", haut=2)
     s.adosse("s", 4, "ecran_mural", haut=2)
     s.adosse("s", 6, "ecran_mural_casse", haut=2)
     s.adosse("s", 2, "tableau_blanc", haut=2)
     s.adosse("s", 9, "d:carte_murale_tactique", haut=2)
     s.adosse("s", 10, "d:carte_murale_tactique", haut=2)
     s.adosse("s", 0, "plante_morte")
-    s.adosse("s", 11, "meuble_tele") if False else None
+    s.adosse("s", 11, "plante_morte")
     s.adosse("o", 1, "classeur_metal")
-    s.adosse("o", 9, "t2_sacoche")
+    s.adosse("o", 9, "meuble_tele")
     s.adosse("e", 2, "fontaine_eau")
     s.adosse("e", 4, "t6_valise_drone")
     s.adosse("e", 7, "table_basse")
+    s.adosse("e", 13, "cartons_archives")
     s.a(2, 2, "papiers_au_sol", "south")
     s.a(9, 10, "papiers_au_sol", "east")
-    for x, z in ((3, 3), (4, 3), (8, 10)):
-        s.plafond(x, z, "faux_plafond_casse")
-    s.a(9, 3, "dalle_plafond_tombee", "south")
-    s.tubes([(3, 5), (8, 5), (3, 11), (8, 11)], "AEDA")
+    tubes = {(3, 3): "A", (8, 3): "E", (3, 7): "E", (8, 7): "D", (3, 11): "A", (8, 11): "A"}
+    casses, trou = {(9, 9), (10, 6), (2, 1), (8, 5)}, {(9, 7), (9, 8), (10, 7), (10, 8), (9, 6)}
+    for (x, z), e in tubes.items():
+        s.tubes([(x, z)], e)
+    for x in range(12):
+        for z in range(15):
+            if (x, z) in tubes or (x, z) in trou or not v.libre(X + x, BB + 4, Z + z):
+                continue
+            s.plafond(x, z, "faux_plafond_casse" if (x, z) in casses else "faux_plafond", ("south", "west")[(x + z) % 2] if (x, z) in casses else "south")
+    s.a(9, 8, "dalle_plafond_tombee", "south")
+    s.a(10, 6, "dalle_plafond_tombee", "west")
 
 
 def m_secretariat(v, S):
     s = S["secretariat"]
-    for z in (3, 7):
-        s.bureau(1, z, "east")
-        s.bureau(6, z, "west")
+    for z in (2, 5, 8):
+        s.bureau(1, z, "east", chaise="d:chaise_bureau" if z != 5 else "d:chaise_bureau_renversee")
+        s.bureau(6, z, "west") if z != 8 else None
+    s.a(6, 8, "bureau_renverse", "west")
     s.adosse("s", 1, "photocopieur")
     s.adosse("s", 2, "photocopieur")
     s.adosse("s", 4, "etagere_archives")
     s.adosse("s", 6, "etagere_archives_vide")
-    s.adosse("s", 8, "poubelle_bureau")
     s.adosse("e", 1, "classeur_metal")
-    s.adosse("e", 2, "classeur_ouvert")
-    s.adosse("e", 10, "classeur_metal")
-    s.adosse("e", 11, "t1_classeur_metal")
+    s.adosse("e", 12, "classeur_metal")
+    s.adosse("e", 13, "classeur_ouvert")
     s.adosse("n", 1, "horloge_murale", haut=2)
     s.adosse("n", 6, "plante_morte")
     s.adosse("o", 1, "tableau_liege", haut=2)
     s.adosse("o", 13, "cartons_archives")
     s.a(4, 6, "papiers_au_sol", "south")
     s.a(4, 10, "papiers_au_sol", "west")
-    s.tubes([(4, 2), (4, 7), (4, 12)], "AEA")
-
-
-def m_archives(v, S):
-    """Rayonnages en enfilade ; une travée tombée en domino ; dossiers partout ; le plancher de la première salle s'est ouvert."""
-    P, V, L, T = "etagere_archives", "etagere_archives_vide", "etagere_archives_penchee", "etagere_archives_tombee"
-    s = S["arch1"]
-    # colonne : (x, côté regardé, liste de travées de 2 à partir de z)
-    plan1 = [(3, "west", {10: P, 12: P}), (4, "east", {8: P, 10: V, 12: P}),
-             (9, "west", {8: L, 10: L, 12: P}), (12, "west", {0: P, 2: V, 4: P, 9: P, 11: P, 13: P})]
-    for x, face, d in plan1:
-        for z, n in d.items():
-            s.a(x, z, n, face)
-    s.adosse("o", 8, P)
-    s.adosse("o", 10, V)
-    s.adosse("o", 12, P)
-    s.a(7, 8, T, "west") if False else None
-    s.a(10, 13, T, "north") if False else None
-    s.adosse("n", 11, "cartons_archives")
-    s.adosse("s", 0, "cartons_archives")
-    s.a(1, 8, "papiers_au_sol", "south")
-    s.a(6, 8, "papiers_au_sol", "east")
-    s.a(7, 11, "papiers_au_sol", "south")
-    s.a(10, 7, "cartons_eventres", "west")
-    s.a(10, 11, "papiers_au_sol", "west")
-    s.a(5, 14, "cartons_eventres", "north")
-    s.adosse("s", 9, "t4_porte_cartes")
-    s.a(11, 1, "gaine_tombee", "south") if False else None
-    s.tubes([(6, 9), (11, 3), (11, 12), (2, 11), (6, 13)], "UADEA")
-    s = S["arch2"]
-    plan2 = [(3, "west", {1: P, 3: P, 5: V, 9: P, 11: P}), (4, "east", {1: P, 3: V, 9: P, 11: P}),
-             (8, "west", {1: P, 3: P, 9: L, 11: L}), (9, "east", {1: P, 3: P, 5: P, 11: V}),
-             (12, "west", {0: P, 2: P, 4: V, 9: P, 11: P})]
-    for x, face, d in plan2:
-        for z, n in d.items():
-            s.a(x, z, n, face)
-    for z, n in ((1, P), (3, P), (5, P), (7, V), (9, P), (11, P)):
-        s.adosse("o", z, n)
-    s.a(5, 5, T, "east")                                                         # tombée dans l'allée
-    s.a(9, 8, T, "south")
-    s.a(6, 9, "papiers_au_sol", "south")
-    s.a(7, 4, "papiers_au_sol", "east")
-    s.a(10, 7, "papiers_au_sol", "south")
-    s.a(2, 6, "papiers_au_sol", "west")
-    s.a(6, 11, "cartons_eventres", "south")
-    s.adosse("s", 9, "cartons_archives")
-    s.adosse("s", 0, "t6_coffre_code")
-    s.adosse("n", 11, "t2_cartons") if False else None
-    s.tubes([(6, 2), (6, 7), (6, 12), (1, 9), (11, 7)], "AEAUE")
-    s = S["microfilms"]
-    s.bureau(0, 2, "east", "bureau_travail")
-    s.bureau(0, 5, "east", "bureau_travail")
-    s.adosse("s", 4, "etagere_archives")
-    s.adosse("n", 0, "classeur_metal")
-    s.adosse("n", 1, "classeur_metal")
-    s.adosse("n", 2, "classeur_ouvert")
-    s.adosse("e", 3, "etagere_archives")
-    s.adosse("e", 5, "etagere_archives_vide")
-    s.adosse("e", 8, "t6_mallette_ouverte")
-    s.a(3, 8, "papiers_au_sol", "south")
-    s.tubes([(2, 3), (3, 8)], "AE")
-
-
-def m_serveurs(v, S):
-    """Six rangées de baies, allées de deux ; la cinquième est couchée ; le faux plafond a cédé au-dessus."""
-    s = S["serveurs"]
-    H, M, O = "baie_serveurs", "baie_serveurs_eteinte", "baie_serveurs_ouverte"
-    rangs = {1: ("south", [H, M, H, H, M, O, H, H]), 4: ("north", [M, H, H, M, H, H, M, H]), 7: ("south", [H, H, O, M, H, M, M, H]),
-             15: ("north", [M, M, O, None, None, H, M, H]), 18: ("south", [H, M, None, None, None, None, M, M]), 21: ("north", [H, H, M, H, H, M, None, None])}
-    for z, (face, l) in rangs.items():
-        for i, n in enumerate(l):
-            if n:
-                s.a(2 + i, z, n, face)
-    s.a(4, 18, "baie_serveurs_tombee", "south")                                  # la travée couchée : une rangée tombée sur l'autre
-    s.a(5, 15, "baie_serveurs_tombee", "north")
-    s.a(7, 18, "baie_serveurs_tombee", "south")
-    s.a(6, 16, "t6_baie_serveurs", "south") if False else None
-    s.adosse("e", 4, "t6_baie_serveurs")
-    s.adosse("e", 8, "t6_baie_serveurs")
-    s.adosse("n", 11, "t6_terminal_biometrique")
-    s.adosse("e", 14, "armoire_electrique")
-    s.adosse("e", 15, "armoire_electrique_ouverte")
-    s.adosse("n", 0, "d:extincteur_mural", haut=2)
-    s.adosse("o", 15, "t2_servante")
-    s.adosse("o", 19, "touret_cable")
-    for x, z in ((3, 16), (6, 17), (8, 16), (9, 19), (5, 20), (2, 17), (4, 10), (10, 12), (9, 10), (6, 3)):
-        s.a(x, z, "cables_au_sol", "south" if (x + z) % 2 else "east")
-    for x, z in ((7, 16), (3, 19), (8, 11)):
-        s.a(x, z, "dalle_plafond_tombee", "south" if x % 2 else "west")
-    casses = {(3, 16), (4, 15), (8, 17), (6, 19), (9, 16), (2, 18), (7, 14)}
-    trous = {(x, z) for x in range(3, 9) for z in range(14, 21)} - casses
-    luminaires = {(2, 2): "A", (8, 2): "E", (5, 6): "A", (10, 6): "A", (2, 9): "E", (6, 11): "A", (10, 11): "A", (1, 13): "A", (11, 17): "A", (2, 22): "E", (7, 22): "D", (11, 21): "A"}
-    s.tubes(list(luminaires), "".join(luminaires.values()))
-    for x in range(13):
-        for z in range(23):
-            if (x, z) in luminaires or not v.libre(s.x0 + x, BB + 4, s.z0 + z):
-                continue
-            if (x, z) in casses:
-                s.plafond(x, z, "faux_plafond_casse", "south" if x % 2 else "east")
-            elif (x, z) not in trous:
-                s.plafond(x, z, "faux_plafond")
-    for x, z in ((5, 17), (7, 18), (4, 19), (6, 15)):
-        s.plafond(x, z, "d:cables_pendants")
-    s = S["onduleurs"]
-    s.adosse("n", 1, "pupitre_commande")
-    s.adosse("n", 3, "pupitre_commande_eteint")
-    s.adosse("n", 5, "pupitre_commande")
-    for x in (2, 4, 6):
-        s.a(x, 1, "chaise_bureau" if x != 4 else "chaise_bureau_renversee", "north")
-    v.boite(70, BB + 3, 78, 76, BB + 3, 78, "glass_pane")                        # vitre sur les baies
-    v.vide(70, BB + 3, 79, 76, BB + 3, 79)
-    s.adosse("s", 1, "armoire_electrique")
-    s.adosse("s", 2, "armoire_electrique")
-    s.adosse("s", 3, "t5_bloc_batteries")
-    s.adosse("s", 5, "classeur_metal")
-    s.adosse("e", 2, "t6_poste_securite")
-    s.adosse("e", 5, "poubelle_bureau")
-    s.adosse("o", 5, "t1_distributeur_snacks") if False else None
-    s.tubes([(3, 3), (9, 3)], "AE")
+    s.a(7, 11, "cartons_eventres", "west")
+    grille(s, 2, 4, "AE EA AD UE")
 
 
 def m_transmissions(v, S):
@@ -1044,45 +1210,42 @@ def m_transmissions(v, S):
     s.adosse("o", 3, "t5_sac_radio")
     s.adosse("o", 4, "t5_caisse_transmissions")
     s.adosse("o", 6, "etagere_archives_vide")
-    s.adosse("o", 8, "t4_caisse_radio")
     s.adosse("e", 7, "armoire_electrique")
     s.adosse("e", 8, "armoire_electrique_ouverte")
-    s.a(5, 5, "table_tactique", "south")
-    s.a(7, 5, "table_tactique", "south")
-    s.a(5, 6, "d:chaise_metal", "north")
-    s.a(8, 6, "d:chaise_metal", "north")
+    for x in (4, 6, 8):
+        s.a(x, 5, "bureau_metal" if x != 6 else "table_tactique", "south")
+    for x in (4, 7, 9):
+        s.a(x, 6, "d:chaise_metal", "north")
     s.a(5, 4, "d:chaise_metal", "south")
     s.adosse("s", 1, "tableau_blanc", haut=2)
+    s.adosse("s", 3, "horloge_murale", haut=3)
     s.adosse("s", 4, "horloge_murale", haut=3)
     s.adosse("s", 5, "horloge_murale", haut=3)
-    s.adosse("s", 9, "t6_station_satellite")
-    s.adosse("s", 11, "t6_brouilleur")
-    s.a(3, 7, "cables_au_sol", "south")
-    s.a(9, 4, "papiers_au_sol", "south")
-    s.tubes([(3, 3), (10, 3), (3, 8), (10, 8)], "AUEA")
+    s.adosse("s", 13, "t6_station_satellite")
+    s.a(3, 8, "cables_au_sol", "south")
+    s.a(10, 4, "papiers_au_sol", "south")
+    grille(s, 4, 3, "AEUA EAEE DEAE")
     s = S["chiffre"]
-    s.bureau(1, 1, "west") if False else None
-    s.bureau(2, 2, "south")
+    s.bureau(1, 2, "south")
     s.bureau(5, 2, "south")
+    s.bureau(5, 6, "south", "bureau_metal", "chaise_bureau_renversee")
     s.adosse("n", 0, "classeur_metal")
     s.adosse("n", 1, "classeur_metal")
     s.adosse("n", 3, "d:carte_murale_tactique", haut=2)
     s.adosse("n", 6, "t6_coffres_banque")
     s.adosse("n", 7, "t6_armoire_forte")
-    s.adosse("e", 4, "t6_valise_diplomatique")
-    s.adosse("e", 6, "etagere_archives")
-    s.a(2, 6, "c:baril_feu[lit=false]") if False else None
+    s.adosse("o", 7, "etagere_archives")
     s.a(2, 7, "t1_fut_brule", "south")                                           # dossiers brûlés dans un fût avant de partir
     s.a(3, 7, "papiers_au_sol", "south")
     s.a(2, 8, "papiers_au_sol", "east")
-    s.adosse("s", 6, "cartons_eventres")
+    s.adosse("s", 7, "cartons_eventres")
     s.adosse("s", 1, "tableau_liege", haut=2)
-    s.tubes([(2, 4), (5, 8)], "EA")
+    grille(s, 2, 3, "EA AE EA")
 
 
 # ================================================================================================ mobilier : niveau C
 def m_commandement(v, S):
-    """Mur d'écrans, trois rangs de pupitres, table tactique ; dessus, la galerie de l'état-major derrière sa vitre."""
+    """Mur d'écrans, trois rangs de pupitres, table tactique ; au-dessus, la galerie de l'état-major derrière sa vitre."""
     s = S["commandement"]
     X, Z = s.x0, s.z0
     # galerie : garde-corps, cabine vitrée, deux volées le long des murs
@@ -1090,8 +1253,8 @@ def m_commandement(v, S):
         garde(v, x, BB + 1, 75, "n")
     for x0, x1 in ((38, 39), (60, 61)):
         escalier_droit(v, x0, x1, 69, 74, C, BB, MARCHE, None)
-        for i in range(6):
-            v.boite(x0, C + 1, 69 + i, x1, C + i, 69 + i, BETON) if i else None
+        for i in range(1, 6):
+            v.boite(x0, C + 1, 69 + i, x1, C + i, 69 + i, BETON)
     v.boite(44, BB + 1, 77, 55, BB + 1, 77, "c:blindage")
     v.boite(44, BB + 2, 77, 55, BB + 3, 77, "glass_pane")
     v.boite(44, BB + 4, 77, 55, BB + 4, 77, BETON)
@@ -1100,96 +1263,82 @@ def m_commandement(v, S):
         v.vide(x, BB + 1, 79, x, BB + 2, 79)
     v.porte(44, BB + 1, 79, "b:door_office", "west", ouverte=True)
     v.porte(55, BB + 1, 79, "b:door_office", "east")
-    v.pose(47, BB + 3, 77, "air")                                                # une vitre tombée
-    # sous la galerie : quatre poteaux
-    for x in (42, 47, 52, 57):
+    v.boite(47, BB + 2, 77, 47, BB + 3, 77, "air")                               # une vitre tombée
+    for x in (42, 47, 52, 57):                                                   # poteaux sous la galerie
         v.boite(x, C + 1, 75, x, C + 4, 75, BETON)
-    # mur d'écrans : 8 x 3 dalles
-    for j, y in enumerate((3, 4, 5, 6)):
+        v.pose(x, C + 1, 75, "c:blindage")
+    # mur d'écrans : 8 x 4 dalles sur fond sombre, horloges au-dessus
+    v.boite(X + 3, C + 3, Z - 1, X + 20, C + 8, Z - 1, "smooth_red_sandstone")
+    for j, y in enumerate((4, 5, 6, 7)):
         for i in range(8):
-            casse = (i * 3 + j * 5) % 7 == 0
-            s.adosse("n", 4 + 2 * i, "ecran_mural_casse" if casse else "ecran_mural", haut=y)
-    v.boite(X + 3, C + 1, Z, X + 20, C + 1, Z + 1, "polished_deepslate")
-    v.boite(X + 3, C + 1, Z + 2, X + 20, C + 1, Z + 2, "polished_deepslate_stairs[facing=north]")
+            s.adosse("n", 4 + 2 * i, "ecran_mural_casse" if (i * 3 + j * 5) % 7 == 0 else "ecran_mural", haut=y)
+    for x in (7, 10, 13, 16):
+        s.adosse("n", x, "horloge_murale", haut=9)
+    v.boite(X + 4, C + 1, Z, X + 19, C + 1, Z + 1, "polished_deepslate")          # estrade
+    v.boite(X + 4, C + 1, Z + 2, X + 19, C + 1, Z + 2, "polished_deepslate_stairs[facing=north]")
     # rangs de pupitres, face aux écrans
     for r, z in enumerate((6, 9, 12)):
         for i, x in enumerate((2, 5, 8, 14, 17, 20)):
             if r == 2 and i in (0, 5):
                 continue
-            allume = (i + r * 2) % 3 != 0
-            s.a(x, z, "pupitre_commande" if allume else "pupitre_commande_eteint", "south")
-            c = (i * 5 + r * 3) % 7
-            s.a(x, z + 1, "chaise_bureau_renversee" if c == 0 else "chaise_bureau", "north")
+            s.a(x, z, "pupitre_commande" if (i + r * 2) % 3 else "pupitre_commande_eteint", "south")
+            s.a(x, z + 1, "chaise_bureau_renversee" if (i * 5 + r * 3) % 7 == 0 else "chaise_bureau", "north")
     s.a(11, 4, "table_tactique", "south")
     s.a(11, 9, "table_tactique", "south")
     s.a(11, 12, "t6_pupitre_lancement", "south")
-    s.a(10, 7, "papiers_au_sol", "south")
-    s.a(13, 10, "papiers_au_sol", "east")
-    s.a(4, 8, "papiers_au_sol", "west")
+    for x, z, f in ((10, 7, "south"), (13, 10, "east"), (4, 8, "west"), (16, 7, "south"), (7, 14, "east")):
+        s.a(x, z, "papiers_au_sol", f)
     s.a(18, 11, "d:gravats[taille=moyen]")
-    s.a(19, 8, "gaine_tombee", "south")
-    s.adosse("o", 1, "armoire_electrique")
-    s.adosse("o", 2, "armoire_electrique_ouverte")
-    s.adosse("e", 1, "armoire_electrique")
-    s.adosse("e", 2, "armoire_electrique")
-    s.adosse("o", 7, "d:carte_murale_tactique", haut=2)
-    s.adosse("o", 8, "d:carte_murale_tactique", haut=2)
+    s.a(19, 7, "gaine_tombee", "south")
+    for z in (1, 2, 3):
+        s.adosse("o", z, "armoire_electrique" if z != 2 else "armoire_electrique_ouverte")
+        s.adosse("e", z, "armoire_electrique")
+    for z in (7, 8):
+        s.adosse("o", z, "d:carte_murale_tactique", haut=2)
+        s.adosse("o", z, "d:carte_murale_tactique", haut=3)
     s.adosse("e", 7, "tableau_blanc", haut=2)
     # sous la galerie : postes d'opérateurs
-    s.adosse("s", 1, "d:console_sonar")
-    s.adosse("s", 2, "d:console_navigation")
-    s.adosse("s", 3, "d:console_navigation")
-    s.adosse("s", 4, "t5_poste_commandement")
-    s.adosse("s", 7, "classeur_metal")
-    s.adosse("s", 8, "classeur_ouvert")
-    s.adosse("s", 14, "t5_sac_radio")
-    s.adosse("s", 15, "t4_porte_cartes")
-    s.adosse("s", 17, "d:console_navigation")
-    s.adosse("s", 18, "d:console_sonar")
-    s.adosse("s", 20, "t6_poste_securite")
-    for x in (2, 17):
+    s.rang("s", 1, ["d:console_sonar", "d:console_navigation", "d:console_navigation", "t5_poste_commandement", None, "classeur_metal", "classeur_ouvert", "classeur_metal"])
+    s.adosse("s", 14, "classeur_metal")
+    s.adosse("s", 15, "etagere_archives_vide")
+    s.rang("s", 17, ["d:console_navigation", "d:console_sonar", "d:console_navigation", "t6_poste_securite"])
+    for x in (1, 2, 17, 18):
         s.a(x, 20, "d:chaise_metal", "south")
     # cabine de l'état-major
-    s.a(8, 18, "t5_table_operations", "north", haut=7)
+    s.a(8, 18, "table_tactique", "north", haut=7)
     s.a(12, 18, "bureau_travail", "south", haut=7)
     s.a(12, 19, "chaise_bureau", "north", haut=7)
     s.a(9, 19, "chaise_bureau_renversee", "west", haut=7)
-    s.adosse("s", 8, "t6_valise_diplomatique", haut=7)
+    s.adosse("s", 8, "tableau_blanc", haut=8)
     s.adosse("s", 10, "bibliotheque", haut=7)
+    s.adosse("s", 13, "classeur_metal", haut=7)
     s.adosse("s", 14, "classeur_metal", haut=7)
-    s.adosse("s", 15, "t6_armoire_forte", haut=7)
-    # lumière
-    for x in (3, 8, 15, 20):
-        for z in (4, 9, 14):
-            e = {(3, 4): "A", (8, 4): "E", (15, 4): "A", (20, 4): "E", (3, 9): "E", (8, 9): "A", (15, 9): "D", (20, 9): "A", (3, 14): "A", (8, 14): "E", (15, 14): "A", (20, 14): "E"}[(x, z)]
-            s.tubes([(x, z)], e)
-    for x, z, e in ((3, 18, "U"), (9, 19, "A"), (14, 19, "E"), (20, 18, "U")):
-        s.tubes([(x, z)], e)
-    for x, e in ((3, "A"), (9, "E"), (14, "A"), (20, "E")):
+    s.a(16, 21, "papiers_au_sol", "south", haut=7) if False else None
+    # lumière : trois lignes au plafond, une sous la galerie
+    s.tubes([(x, z) for z in (4, 9, 14) for x in (2, 6, 10, 13, 17, 21)], "AEAEAE" "EADAEA" "AEAAUE")
+    s.tubes([(3, 18), (9, 19), (14, 19), (20, 18)], "UAEA")
+    for x, e in ((1, "E"), (6, "A"), (11, "E"), (16, "A"), (21, "E")):
         objet(v, X + x, C + 4, Z + 18, {"A": "d:neon_plafonnier", "E": "d:neon_plafonnier_eteint"}[e], "south")
 
 
 def m_foyer(v, S):
     s = S["foyer"]
-    for z, n in ((87, 0), (88, 1), (89, 2), (90, 3), (91, 4), (92, 5)):          # plein sous la dernière volée
-        if n:
-            v.boite(48, C + 1, z, 51, C + n, z, BETON)
-    s.adosse("s", 1, "t1_distributeur_snacks")
+    s.adosse("s", 1, "fontaine_eau")
     s.adosse("s", 2, "d:siege_gare")
     s.adosse("s", 3, "d:siege_gare")
     s.adosse("s", 5, "tableau_liege", haut=2)
-    s.adosse("s", 7, "tableau_ecole", haut=2) if False else None
+    s.adosse("s", 7, "tableau_liege", haut=2)
     s.adosse("s", 9, "table_basse")
-    s.adosse("s", 12, "t2_sac_sport")
+    s.adosse("s", 12, "canape_use")
     s.adosse("e", 1, "casier_militaire")
     s.adosse("e", 2, "casier_militaire")
     s.adosse("o", 1, "casier_militaire")
-    s.adosse("o", 2, "t1_vestiaire")
+    s.adosse("o", 2, "casiers_ecole_ouverts")
     s.a(5, 5, "sacs_sable", "south")
     s.a(6, 5, "sacs_sable", "south")
     s.a(7, 5, "t4_caisses_munitions", "south")
     s.a(3, 7, "papiers_au_sol", "south")
-    s.tubes([(2, 2), (11, 2), (3, 7), (10, 7)], "AEAU")
+    grille(s, 4, 2, "EAUA AEAE")
 
 
 def m_refectoire(v, S):
@@ -1198,7 +1347,7 @@ def m_refectoire(v, S):
     for x, z in ((7, 7), (15, 7)):
         v.boite(X + x, C + 1, Z + z, X + x, C + 4, Z + z, "d:mur_prison")
         v.pose(X + x, C + 1, Z + z, "d:mur_prison_bas")
-    # tables de quatre, bancs de chaises des deux côtés
+    # tables de quatre, chaises des deux côtés
     for ix, x in enumerate((2, 9, 16)):
         for iz, z in enumerate((5, 9, 12)):
             if (ix, iz) == (1, 1):
@@ -1212,10 +1361,9 @@ def m_refectoire(v, S):
                     s.a(x + k, z - 1, "d:chaise_metal", "south")
                 if (ix * 2 + iz * 3 + k * 5) % 7:
                     s.a(x + k, z + 1, "d:chaise_metal", "north")
-    # passe-plat et desserte
     s.adosse("n", 0, "d:chariot_repas")
     s.adosse("n", 7, "d:chariot_repas")
-    s.adosse("n", 8, "t1_poubelle_cuisine")
+    s.adosse("n", 8, "poubelle_bureau")
     s.adosse("n", 12, "fontaine_eau")
     s.adosse("n", 13, "t1_distributeur_snacks")
     s.adosse("n", 14, "plante_morte")
@@ -1224,132 +1372,117 @@ def m_refectoire(v, S):
     s.adosse("e", 12, "t4_rations")
     s.adosse("o", 3, "horloge_murale", haut=3)
     s.adosse("o", 6, "d:radiateur_mural")
-    s.adosse("o", 11, "nourriture3_loot_nourriture_1")
     s.a(6, 3, "papiers_au_sol", "south")
     s.a(14, 10, "d:gravats[taille=petit]")
-    s.tubes([(4, 3), (12, 3), (19, 3), (4, 10), (12, 10), (19, 10)], "AEAEAD")
+    grille(s, 5, 3, "AEAEA EAUAE AEADE")
 
 
 def m_cuisine(v, S):
     s = S["cuisine"]
-    s.rang("o", 0, ["cuisine_meuble_bas", "cuisine_evier", "cuisine_evier", "cuisine_meuble_bas", "cuisine_meuble_casse", "t1_element_cuisine", "cuisine_meuble_bas", None, "refrigerateur", "refrigerateur_ouvert"])
+    s.rang("o", 0, ["cuisine_meuble_bas", "cuisine_evier", "cuisine_evier", "cuisine_meuble_bas", "cuisine_meuble_casse", "cuisine_meuble_bas", "cuisine_meuble_bas", None, "refrigerateur", "refrigerateur_ouvert"])
     for z in (0, 3, 4, 6):
         s.adosse("o", z, "cuisine_meuble_haut", haut=3)
     for x in (5, 6, 7, 8):                                                       # îlot de cuisson sous sa hotte
-        s.a(x, 4, "cuisine_plaques" if x in (6, 7) else "cuisine_meuble_bas", "south")
-        s.a(x, 3, "cuisine_plaques" if x in (5, 8) else "cuisine_meuble_bas", "north")
+        s.a(x, 5, "cuisine_plaques" if x in (6, 7) else "cuisine_meuble_bas", "south")
+        s.a(x, 4, "cuisine_plaques" if x in (5, 8) else "cuisine_meuble_bas", "north")
     for x in (6, 7):
-        s.a(x, 4, "cuisine_hotte", "south", haut=4)
-        s.a(x, 3, "cuisine_hotte", "north", haut=4)
-    s.adosse("n", 0, "t2_congelateur_coffre") if False else None
-    s.adosse("n", 2, "t4_norvegiens_cuisine")
+        s.a(x, 5, "cuisine_hotte", "south", haut=4)
+        s.a(x, 4, "cuisine_hotte", "north", haut=4)
+    s.adosse("n", 1, "t4_norvegiens_cuisine")
     s.adosse("n", 3, "etagere_archives_vide")
     s.adosse("n", 9, "t2_etagere_conserves")
-    s.adosse("n", 10, "t2_etagere_conserves")
-    s.adosse("e", 1, "t1_element_cuisine")
-    s.adosse("e", 7, "machine_a_laver") if False else None
-    s.adosse("e", 7, "t1_poubelle_cuisine")
+    s.adosse("n", 10, "etagere_archives_vide")
+    s.adosse("e", 1, "cuisine_meuble_bas")
+    s.adosse("e", 2, "cuisine_meuble_bas")
+    s.adosse("e", 6, "cuisine_meuble_casse")
+    s.adosse("e", 7, "refrigerateur")
     s.adosse("s", 7, "cuisine_meuble_bas")
-    s.a(3, 6, "chaise_bois_renversee", "south")
-    s.tubes([(3, 5), (10, 5), (7, 8)], "AEA")
+    s.adosse("s", 8, "cuisine_meuble_bas")
+    s.a(3, 7, "chaise_bois_renversee", "south")
+    s.a(10, 7, "refrigerateur_tombe", "west") if False else None
+    s.tubes([(3, 2), (3, 7), (10, 3), (10, 7), (6, 7)], "AEEAU")
 
 
 def m_vivres(v, S):
     s = S["vivres"]
     s.rang("o", 0, ["rayon_magasin", "rayon_magasin_vide", "rayon_magasin", "rayon_magasin_vide", None, "rayon_magasin", "rayon_magasin_vide"])
     for z in (2, 3, 4, 5):
-        s.a(4, z, ("rayon_magasin_vide", "rayon_magasin", "rayon_magasin_vide", "rayon_magasin")[z - 2], "west")
-        s.a(8, z, ("rayon_magasin", "rayon_magasin_vide", "rayon_magasin_vide", "rayon_magasin")[z - 2], "east")
+        s.a(3, z, ("rayon_magasin_vide", "rayon_magasin", "rayon_magasin_vide", "rayon_magasin")[z - 2], "west")
+        s.a(4, z, ("rayon_magasin", "rayon_magasin", "rayon_magasin_vide", "rayon_magasin_vide")[z - 2], "east")
+        s.a(8, z, ("rayon_magasin", "rayon_magasin_vide", "rayon_magasin_vide", "rayon_magasin")[z - 2], "west")
+        s.a(9, z, ("rayon_magasin_vide", "rayon_magasin", "rayon_magasin", "rayon_magasin_vide")[z - 2], "east")
     s.a(6, 3, "rayon_magasin_tombe", "south")
     s.adosse("e", 1, "t4_caisse_conserves")
-    s.adosse("e", 3, "t4_rations")
-    s.adosse("e", 5, "t2_congelateur_coffre")
+    s.adosse("e", 3, "rayon_magasin")
+    s.adosse("e", 4, "rayon_magasin_vide")
+    s.adosse("e", 6, "t4_rations")
     s.adosse("n", 8, "nourriture4_loot_nourriture_3")
-    s.adosse("n", 11, "t4_rations")
-    s.adosse("s", 9, "nourriture3_loot_nourriture_2")
-    s.adosse("s", 11, "vitrine_refrigeree") if False else None
-    s.tubes([(2, 4), (6, 6), (10, 4)], "EUA")
+    s.adosse("n", 10, "cartons_archives")
+    s.adosse("s", 9, "cartons_eventres")
+    grille(s, 3, 2, "AEA EUA")
 
 
-def m_effondre(v, S):
-    s = S["effondre"]
-    for x, z, t in ((1, 1, "moyen"), (2, 4, "petit"), (3, 7, "moyen"), (11, 2, "petit"), (10, 7, "moyen"), (7, 7, "petit")):
-        s.a(x, z, "d:gravats[taille=%s]" % t)
-    s.a(1, 5, "etagere_archives_tombee", "south")
-    s.a(2, 2, "cartons_eventres", "south")
-    s.a(1, 3, "papiers_au_sol", "south")
-    s.adosse("o", 0, "t4_caisse_genie")
-    s.adosse("n", 11, "t5_caisse_pieces_blinde")
-    s.adosse("s", 9, "t2_etagere_conserves") if False else None
-    s.adosse("s", 11, "t4_caisse_bois_longue")
-    s.tubes([(11, 7)], "A")
+GRAVATS = [(18, 22, -5, "moyen"), (18, 21, -5, "petit"), (22, 15, 0, "moyen"), (22, 14, 0, "grand"), (18, 30, -10, "petit")]
 
 
 def m_secours(v, S):
     s = S["secours"]
     s.adosse("o", 1, "casier_militaire")
     s.adosse("o", 2, "casier_militaire")
-    s.adosse("o", 4, "t4_caisse_lampes")
-    s.adosse("o", 6, "d:rack_bouteilles_plongee")
+    s.adosse("o", 4, "etagere_archives_vide")
     s.adosse("o", 7, "d:rack_bouteilles_plongee")
     s.adosse("s", 1, "t5_caisse_nrbc")
     s.adosse("e", 2, "d:extincteur_mural", haut=2)
     s.adosse("e", 4, "d:panneau_danger", haut=2)
-    s.adosse("e", 6, "t4_sac_a_dos")
-    s.tubes([(3, 3), (3, 8)], "UA")
+    s.adosse("e", 6, "d:combinaison_nrbc")
+    grille(s, 1, 3, "U A E")
     # la galerie : lampes d'urgence, racines, éboulement qui la resserre, dépôt oublié
     for z, y, e in ((39, C + 4, "A"), (30, C + 9, "U"), (22, C + 14, "E"), (15, C + 19, "U"), (8, 7, "E")):
         objet(v, 20, y, z, {"A": "d:neon_plafonnier", "E": "d:neon_plafonnier_eteint", "U": "d:lampe_urgence"}[e], "east")
-    for x, z, y, t in ((18, 22, -5, "moyen"), (18, 21, -5, "petit"), (22, 15, 0, "moyen"), (22, 14, 0, "grand"), (18, 30, -10, "petit")):
+    for x, z, y, t in GRAVATS:
         objet(v, x, y, z, "d:gravats[taille=%s]" % t)
     for x, z, y in ((19, 22, -2), (21, 21, -2), (20, 14, 3), (19, 15, 3)):
         if v.libre(x, y, z):
             v.pose(x, y, z, "hanging_roots")
     objet(v, 22, C + 6, 30, "t5_caisse_munitions_lourdes", "west")
-    objet(v, 18, C + 11, 23, "t4_sac_a_dos", "east")
-    objet(v, 22, 4, 8, "t4_rations", "west")
-    objet(v, 18, 4, 9, "d:lit_camp_militaire", "south")
+    objet(v, 18, C + 11, 23, "chaise_bois_renversee", "east")
+    objet(v, 22, 4, 8, "t4_sac_a_dos", "west")
+    objet(v, 18, 4, 8, "d:lit_camp_militaire", "south")
 
 
 def m_dortoirs(v, S):
     s = S["dortoir1"]
-    for z in (1, 4, 9, 12):
-        lit_superpose(v, s.x0 + 1, C + 1, s.z0 + z, "east") if z != 4 else None
-        lit_superpose(v, s.x1 - 1, C + 1, s.z0 + z, "west")
-        if z != 4:
-            s.adosse("o", z + 1, "casier_militaire" if z != 9 else "t1_vestiaire")
-        s.adosse("e", z + 1, "casier_militaire" if z != 12 else "t4_cantine") if z != 9 else s.adosse("e", z + 1, "t4_cantine_ouverte")
-    s.a(1, 3, "c:matelas") if False else None
-    s.a(4, 5, "table_cuisine", "south")
-    s.a(4, 4, "d:chaise_metal", "south")
-    s.a(5, 6, "chaise_bois_renversee", "north")
+    for z in (0, 3, 9, 12):
+        lit_superpose(v, s.x0 + 1, C + 1, s.z0 + z, "east")
+        s.adosse("o", z + 1, "casier_militaire" if z != 9 else "casiers_ecole_ouverts")
+        lit_superpose(v, s.x1 - 1, C + 1, s.z0 + z + (1 if z == 9 else 0), "west")
+        s.adosse("e", z + 1 + (1 if z == 9 else 0), "casier_militaire" if z != 12 else "t4_cantine")
+    for z in (5, 6):
+        s.a(4, z, "d:table_metal", "south")
+        s.a(5, z, "d:table_metal", "south")
+    s.a(3, 5, "d:chaise_metal", "east")
+    s.a(6, 6, "d:chaise_metal", "west")
+    s.a(6, 5, "chaise_bois_renversee", "north")
     s.adosse("s", 5, "d:radiateur_mural")
-    s.adosse("s", 3, "tableau_liege", haut=2)
-    s.a(6, 11, "t1_tas_vetements", "south")
-    s.adosse("n", 2, "t4_paquetage")
-    s.adosse("n", 8, "t4_sac_marin")
+    s.adosse("s", 4, "tableau_liege", haut=2)
+    s.adosse("n", 2, "portant_vetements")
     s.a(5, 9, "papiers_au_sol", "south")
-    s.tubes([(5, 2), (5, 7), (5, 12)], "AEA")
+    s.a(4, 12, "d:tache_sang[forme=petite_flaque,pose=sol]", "south")
+    grille(s, 2, 4, "AE EA UE EA")
     s = S["dortoir2"]
-    for z in (1, 4, 10, 13):
-        if z != 10:
-            lit_superpose(v, s.x0 + 1, C + 1, s.z0 + z, "east")
-        lit_superpose(v, s.x1 - 1, C + 1, s.z0 + z, "west") if z != 13 else None
-    s.adosse("o", 2, "casier_militaire")
-    s.adosse("o", 3, "casier_militaire")
-    s.adosse("e", 2, "casier_militaire")
-    s.adosse("e", 3, "t4_cantine_ouverte")
-    s.adosse("e", 5, "casier_militaire")
-    s.adosse("e", 11, "t4_cantine_officier")
-    s.adosse("e", 12, "casier_militaire")
-    s.adosse("s", 4, "table_cuisine")
-    s.adosse("s", 7, "t4_sac_a_dos")
-    s.a(4, 12, "d:chaise_metal", "south")
-    s.a(3, 8, "bureau_renverse", "east") if False else None
+    for z in (0, 3, 10, 13):
+        lit_superpose(v, s.x0 + 1, C + 1, s.z0 + z, "east")
+        s.adosse("o", z + 1 if z != 13 else z - 1, "casier_militaire" if z != 10 else "t4_cantine_ouverte")
+        lit_superpose(v, s.x1 - 1, C + 1, s.z0 + z, "west") if z != 10 else None
+        s.adosse("e", z + 1 if z != 13 else z - 1, "casier_militaire")
+    s.adosse("e", 10, "casiers_ecole_ouverts")
+    s.a(4, 12, "bureau_metal", "south")
+    s.a(4, 13, "d:chaise_metal", "north")
     s.a(4, 7, "d:tache_sang[forme=trainee,pose=sol]", "south")
-    s.adosse("n", 2, "t2_sac_sport")
+    s.a(5, 9, "chaise_bois_renversee", "east")
+    s.adosse("n", 2, "portant_vetements")
     s.adosse("n", 7, "d:radiateur_mural")
-    s.tubes([(4, 3), (4, 8), (4, 12)], "EAU")
+    grille(s, 2, 4, "EA AE DA EU")
 
 
 def m_sanitaires(v, S):
@@ -1358,24 +1491,25 @@ def m_sanitaires(v, S):
     for x in (3, 5, 7, 9):                                                       # toilettes : cabines sur le mur nord
         s.adosse("n", x, "toilettes" if x != 7 else "d:toilettes_sales")
     for x in (2, 4, 6, 8, 10):
-        v.boite(X + x, C + 1, Z, X + x, C + 2, Z + 1, "white_terracotta")
+        v.boite(X + x, C + 1, Z, X + x, C + 2, Z + 1, "d:carrelage_blanc")
     for x in (3, 5, 9):
         v.porte(X + x, C + 1, Z + 1, "d:porte_sanitaires", "south", ouverte=x == 5)
     for x in (1, 3, 5):                                                          # douches sur le mur sud
         s.adosse("s", x, "douche")
     for x in (0, 2, 4, 6):
-        v.boite(X + x, C + 1, Z + 10, X + x, C + 2, Z + 10, "white_terracotta")
+        v.boite(X + x, C + 1, Z + 9, X + x, C + 2, Z + 10, "d:carrelage_blanc")
     for z in (3, 4, 5, 6, 7):                                                    # lavabos à l'est
         s.adosse("e", z, "lavabo_colonne" if z != 5 else "d:lavabo_sale")
         s.adosse("e", z, "miroir_mural", haut=2)
-    s.adosse("e", 9, "t1_panier_linge")
+    s.adosse("e", 9, "d:siege_gare")
     s.adosse("n", 11, "machine_a_laver")
     s.adosse("n", 12, "machine_a_laver")
     s.adosse("o", 2, "porte_serviettes", haut=2)
-    s.adosse("o", 8, "t1_chariot_menage")
-    s.a(6, 5, "d:siege_gare", "south")
-    s.a(7, 5, "d:siege_gare", "south")
-    s.tubes([(3, 4), (9, 4), (6, 8)], "AUE")
+    s.adosse("o", 7, "poubelle_bureau")
+    for x in (4, 5, 7, 8):
+        s.a(x, 5, "d:siege_gare", "south")
+    s.dallage(1, 6, 9, 6, LARME)
+    grille(s, 3, 2, "AEA EUA")
 
 
 def m_chambre(v, S):
@@ -1387,39 +1521,41 @@ def m_chambre(v, S):
     s.adosse("n", 9, "lit_defait")
     s.adosse("n", 12, "table_chevet")
     s.adosse("s", 1, "armoire_chambre")
-    s.adosse("s", 3, "t2_commode")
+    s.adosse("s", 3, "table_chevet")
     s.adosse("s", 5, "bureau_chambre")
     s.a(5, 6, "d:chaise_metal", "south")
     s.adosse("s", 8, "armoire_renversee")
-    s.adosse("s", 11, "t2_valise")
     s.adosse("s", 12, "t4_cantine_officier")
     s.adosse("s", 5, "cadre_mural", haut=2)
+    s.adosse("s", 11, "armoire_chambre") if False else None
     s.adosse("e", 4, "d:lavabo_sale")
     s.adosse("e", 4, "miroir_mural", haut=2)
-    s.tubes([(3, 4), (9, 4)], "EA")
+    s.a(3, 3, "tapis_salon", "south")
+    s.a(6, 4, "papiers_au_sol", "south")
+    grille(s, 3, 1, "EAE")
 
 
 def m_repos(v, S):
     s = S["repos"]
-    s.adosse("n", 1, "t1_canape")
-    s.adosse("n", 4, "canape_use")
-    s.a(2, 2, "table_basse", "south")
+    s.adosse("n", 1, "canape_use")
+    s.adosse("n", 4, "fauteuil_use")
+    s.a(1, 2, "table_basse", "south")
     s.adosse("n", 7, "bibliotheque")
     s.adosse("n", 8, "bibliotheque")
     s.adosse("n", 9, "bibliotheque")
-    s.a(8, 1, "bibliotheque_renversee", "south") if False else None
-    s.adosse("n", 11, "t1_fauteuil")
-    s.adosse("s", 2, "meuble_tele")
-    s.adosse("s", 5, "plante_morte")
-    s.adosse("s", 7, "c:juke_box") if False else None
-    s.adosse("s", 9, "t1_distributeur_snacks")
-    s.adosse("s", 10, "t2_casier_vin")
-    v.boite(s.x0 + 7, C + 1, s.z0 + 4, s.x0 + 9, C + 1, s.z0 + 5, "dark_oak_slab[type=top]")      # billard
-    v.boite(s.x0 + 7, C + 1, s.z0 + 4, s.x0 + 9, C + 1, s.z0 + 5, "lime_wool")
+    s.adosse("n", 11, "fauteuil_use")
+    s.adosse("s", 1, "meuble_tele")
+    s.adosse("s", 4, "plante_morte")
+    s.a(1, 6, "canape_use", "south")
+    v.boite(s.x0 + 6, C + 1, s.z0 + 4, s.x0 + 8, C + 1, s.z0 + 5, "lime_wool")    # billard
+    for x in range(8, 13):                                                       # bar
+        s.a(x, 7, "comptoir_accueil", "north") if x != 12 else None
+    s.adosse("s", 9, "t2_casier_vin")
+    s.adosse("s", 10, "etagere_archives_vide")
+    for x in (8, 10):
+        s.a(x, 6, "tabouret_bar", "south")
     s.adosse("e", 2, "tableau_liege", haut=2)
-    s.adosse("e", 6, "t2_buffet")
-    s.a(11, 5, "tabouret_bar", "south")
-    s.tubes([(3, 4), (9, 4)], "AE")
+    grille(s, 3, 2, "AEA EAE")
 
 
 def m_machines(v, S):
@@ -1428,20 +1564,20 @@ def m_machines(v, S):
     for x in (0, 3, 6):
         s.adosse("n", x, "cuve_inox")
     for x in range(0, 9):
-        v.pose(s.x0 + x, C + 3, s.z0, "d:conduit") if v.libre(s.x0 + x, C + 3, s.z0) else None
+        if v.libre(s.x0 + x, C + 3, s.z0):
+            v.pose(s.x0 + x, C + 3, s.z0, "d:conduit")
     s.adosse("o", 5, "pompe_industrielle")
     s.adosse("o", 6, "pompe_industrielle")
     s.adosse("o", 8, "vanne_volant")
-    s.a(3, 5, "d:pompe_hydraulique", "south")
-    s.a(6, 5, "d:pompe_hydraulique", "south")
     for x in (3, 6):
+        s.a(x, 5, "d:pompe_hydraulique", "south")
         v.boite(s.x0 + x, C + 1, s.z0 + 3, s.x0 + x, C + 1, s.z0 + 4, "u:tuyau[axis=z]")
         v.pose(s.x0 + x, C + 2, s.z0 + 4, "u:vanne[facing=south]")
-    s.adosse("s", 1, "t2_caisse_outils")
-    s.adosse("s", 7, "t2_servante")
+    s.adosse("s", 0, "etagere_archives_vide")
+    s.adosse("s", 7, "touret_cable")
     s.adosse("e", 1, "t5_reservoir_souple")
     s.adosse("e", 8, "d:extincteur_mural", haut=2)
-    s.tubes([(2, 7), (7, 7), (4, 3)], "AEU")
+    grille(s, 2, 3, "UE AE EA")
     s = S["groupe"]
     s.adosse("n", 1, "moteur_diesel")
     s.adosse("n", 4, "moteur_diesel")
@@ -1450,17 +1586,84 @@ def m_machines(v, S):
     for z in (7, 8, 9):
         s.adosse("e", z, "armoire_electrique" if z != 8 else "armoire_electrique_ouverte")
     s.adosse("o", 1, "t5_groupe_electrogene")
-    s.adosse("o", 7, "t4_futs")
-    s.adosse("o", 9, "t4_jerricans")
+    s.adosse("o", 7, "t4_jerricans")
     s.adosse("s", 1, "d:fut_renverse")
-    s.adosse("s", 3, "t2_etabli")
-    s.adosse("s", 9, "t3_extincteurs")
+    s.adosse("s", 3, "bureau_metal")
+    s.adosse("s", 8, "etagere_archives_vide")
     s.dallage(1, 3, 10, 3, RAYURES)
     s.a(4, 6, "cables_au_sol", "south")
     s.a(6, 5, "cables_au_sol", "east")
-    s.tubes([(2, 5), (9, 5), (5, 8)], "AEA")
+    for x in (2, 5):
+        for y in (3, 4):
+            if v.libre(s.x0 + x, C + y, s.z0):
+                v.pose(s.x0 + x, C + y, s.z0, "d:gaine_calorifugee")
+    grille(s, 3, 3, "AEA EUE AEA")
 
 
-MEUBLES = [m_couloirs, m_hall, m_sas, m_vestibule, m_garde, m_decontamination, m_soins, m_chambree, m_briefing, m_filtres, m_armurerie, m_equipement, m_quais,
+# ================================================================================================ couloirs et finitions
+def m_couloirs(v, S):
+    """Tubes, conduits, cloisons de sectionnement et traces de la débandade dans les couloirs des trois niveaux."""
+    motif = "AEAUEADAEAEAUEAEDAEA"
+    n = 0
+    for cle, f in (("ca", A), ("cb", BB), ("cc", C)):
+        for s in S[cle]:
+            nz = s.z1 - s.z0 >= s.x1 - s.x0
+            lon = (s.z1 - s.z0 if nz else s.x1 - s.x0) + 1
+            for p in range(2, lon - 1, 4):
+                x, z = (1, p) if nz else (p, 1)
+                X, Z = s.x0 + x, s.z0 + z
+                if not nz and any(a <= X <= b for a, b in ((33, 35), (64, 66))):
+                    continue
+                e = motif[n % len(motif)]
+                n += 1
+                s.tubes([(x, z)], e, "east" if nz else "south")
+            for p in range(lon):                                                 # conduit d'aération sous le plafond, contre le mur
+                x, z = (s.x0, s.z0 + p) if nz else (s.x0 + p, s.z0)
+                if v.lire(x, f + 4, z) == 1:
+                    v.pose(x, f + 4, z, "d:conduit")
+    # cloisons : le couloir se resserre à 2, montant rayé, tantôt à gauche, tantôt à droite
+    for f, l in ((A, ((33, 59, "z"), (64, 59, "z"), (33, 75, "z"), (64, 78, "z"), (47, 55, "x"))),
+                 (BB, ((33, 60, "z"), (64, 60, "z"), (33, 82, "z"), (64, 74, "z"), (54, 55, "x"), (42, 84, "x"), (57, 84, "x"))),
+                 (C, ((33, 61, "z"), (64, 62, "z"), (33, 74, "z"), (64, 74, "z"), (50, 55, "x"), (42, 84, "x"), (57, 84, "x")))):
+        for a, b, axe in l:
+            bout = 0 if (a + b + f) % 2 else 2
+            x, z = (a + bout, b) if axe == "z" else (a, b + bout)
+            v.boite(x, f + 1, z, x, f + 4, z, BETON)
+            v.pose(x, f + 1, z, RAYURES)
+            for k in range(3):
+                q = (a + k, b) if axe == "z" else (a, b + k)
+                v.pose(q[0], f + 4, q[1], BETON)
+    # traces : extincteurs, bancs, armoires, papiers, un barrage
+    for x, y, z, nom, face in (
+            (33, A + 2, 72, "d:extincteur_mural", "east"), (35, A + 1, 83, "d:siege_gare", "west"), (35, A + 1, 84, "d:siege_gare", "west"), (34, A + 1, 94, "papiers_au_sol", "south"),
+            (66, A + 2, 84, "d:extincteur_mural", "west"), (64, A + 1, 73, "armoire_electrique", "east"), (65, A + 1, 62, "gaine_tombee", "south"), (66, A + 1, 95, "casier_militaire", "west"),
+            (34, A + 1, 44, "papiers_au_sol", "east"), (55, A + 1, 57, "d:siege_gare", "north"), (54, A + 1, 57, "d:siege_gare", "north"), (40, A + 1, 56, "d:tache_sang[forme=gouttes,pose=sol]", "east"),
+            (33, BB + 1, 69, "armoire_electrique", "east"), (35, BB + 1, 72, "fontaine_eau", "west"), (35, BB + 1, 73, "d:siege_gare", "west"), (35, BB + 1, 74, "d:siege_gare", "west"),
+            (34, BB + 1, 77, "papiers_au_sol", "south"), (64, BB + 1, 62, "photocopieur", "east"), (66, BB + 2, 70, "d:extincteur_mural", "west"), (65, BB + 1, 80, "papiers_au_sol", "south"),
+            (39, BB + 1, 85, "chaise_bureau_renversee", "south"), (60, BB + 1, 86, "plante_morte", "north"), (52, BB + 1, 57, "d:siege_gare", "north"), (53, BB + 1, 57, "d:siege_gare", "north"),
+            (38, BB + 1, 55, "classeur_metal", "south"), (34, BB + 1, 45, "cartons_eventres", "south"), (65, BB + 1, 52, "touret_cable", "south"),
+            (33, C + 1, 68, "d:siege_gare", "east"), (33, C + 1, 69, "d:siege_gare", "east"), (35, C + 2, 71, "d:extincteur_mural", "west"), (34, C + 1, 79, "papiers_au_sol", "south"),
+            (66, C + 1, 77, "poubelle_bureau", "west"), (64, C + 1, 70, "armoire_electrique_ouverte", "east"), (65, C + 1, 72, "cables_au_sol", "south"), (59, C + 1, 85, "sacs_sable", "south"),
+            (59, C + 1, 86, "sacs_sable", "south"), (45, C + 1, 57, "touret_cable", "north"), (60, C + 1, 57, "armoire_electrique", "north"), (34, C + 1, 52, "d:tache_sang[forme=trainee,pose=sol]", "south"),
+            (65, C + 1, 58, "d:gravats[taille=petit]", "south"), (38, C + 1, 85, "d:tache_sang[forme=gouttes,pose=sol]", "east")):
+        if v.libre(x, y, z):
+            objet(v, x, y, z, nom, face)
+
+
+def f_ossature(v, S):
+    """Poutres et pilastres : posés à la fin, là où la place est restée libre."""
+    for cle, axe, places in (("hall", "x", (4, 14)), ("sas", "z", (3, 10)), ("garde", "x", (4,)), ("habillage", "z", (6,)), ("chambree", "x", (5,)), ("armurerie", "x", (4, 12)),
+                             ("equipement", "x", (3, 8, 12)), ("quai_a", "x", (8, 12)), ("filtres", "z", (6, 12, 17)), ("palier_b", "x", (4,)), ("transmissions", "z", (4, 9)), ("chiffre", "x", (4, 8)),
+                             ("arch1", "x", (7, 11)), ("arch2", "x", (4, 9)), ("microfilms", "x", (4, 8)), ("quai_b", "x", (7,)), ("foyer", "x", (4,)), ("refectoire", "z", (7, 15)),
+                             ("cuisine", "z", (4, 9)), ("vivres", "z", (6,)), ("effondre", "z", (12,)), ("secours", "x", (5,)), ("dortoir1", "x", (2, 7, 11)), ("dortoir2", "x", (4, 8, 12)),
+                             ("repos", "z", (4, 8)), ("quai_c", "x", (7,)), ("eau", "x", (3, 7)), ("groupe", "x", (3, 7))):
+        ossature(S[cle], axe, places, BRUT if S[cle].murs == BRUT else BETON)
+    s = S["commandement"]                                                        # la grande salle : poutres hautes et pilastres jusqu'au sol
+    ossature(s, "z", (0, 4, 19, 23), BETON, pilastres=False)
+    ossature(s, "x", (2, 7, 12), BETON)
+
+
+MEUBLES = [m_effondrement, m_couloirs, m_hall, m_sas, m_vestibule, m_garde, m_decontamination, m_soins, m_chambree, m_briefing, m_filtres, m_armurerie, m_equipement, m_quais,
            m_palier_b, m_bureaux, m_conference, m_secretariat, m_archives, m_serveurs, m_transmissions,
-           m_commandement, m_foyer, m_refectoire, m_cuisine, m_vivres, m_effondre, m_secours, m_dortoirs, m_sanitaires, m_chambre, m_repos, m_machines]
+           m_commandement, m_foyer, m_refectoire, m_cuisine, m_vivres, m_secours, m_dortoirs, m_sanitaires, m_chambre, m_repos, m_machines]
+FINITIONS = [f_ossature]

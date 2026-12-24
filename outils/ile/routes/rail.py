@@ -76,3 +76,11 @@ class Voie:
         for (x,z),y in zip(s.P,s.h): pts+=[round(float(x),2),round(float(y),3),round(float(z),2)]
         o={'points':pts,'genre':''.join(s.G),'gares':[{'nom':g.nom.upper(),'cyr':g.cyr.upper(),'i':g.i,'cap':float(g.cap),'cote':g.cote,'yquai':int(g.yquai)} for g in s.gares]}
         json.dump(o,open(f,'w',encoding='utf8'),ensure_ascii=False,separators=(',',':')); return o
+
+    @classmethod
+    def lire(cls,d,gares=()):
+        """Voie figée, relue de reseau.json : {"points": [[x, y, z]...], "genre": "pprr..."}."""
+        s=cls.__new__(cls); Q=np.asarray(d['points'],float); s.P=Q[:,[0,2]]; s.h=Q[:,1]; s.G=np.array(list(d['genre'])); s.n=len(s.P); s.axe=Axe(s.P,1.0,True); s.axe.h=s.h; s.R=rayons(s.P,1.0,10.0,True); s.gares=[]
+        for g in gares:
+            q=Gare(g['nom'],g['x'],g['z'],g['cap'],g['cote'],g['yquai'],g.get('style','village'),g.get('cyr')); q.i=int(np.argmin(np.hypot(*(s.P-np.array([q.x,q.z])).T))); s.gares.append(q)
+        return s

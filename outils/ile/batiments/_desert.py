@@ -26,7 +26,7 @@ BLANC = Mat("d:enduit_blanc", "d:enduit_blanc_use", "d:pierre_sable", "blanc", "
 CREME = Mat("white_concrete", "d:enduit_blanc", "d:pierre_sable", "blanc", "d:pierre_sable_mur", "d:pierre_sable_dalle", "d:pierre_sable_escalier", "d:pierre_sable")
 PISE = Mat("d:pise", None, "d:brique_crue", "sable", "mud_brick_wall", "d:pise_dalle", "d:pise_escalier", "d:brique_crue")
 BRIQUE = Mat("d:brique_crue", "d:brique_crue_usee", "d:pierre_sable", "sable", "d:enduit_sable_mur", "d:pierre_sable_dalle", "d:brique_crue_escalier", "d:pierre_sable")
-PIERRE = Mat("d:pierre_sable", "d:brique_crue", "d:pierre_sable", "sable", "d:pierre_sable_mur", "d:pierre_sable_dalle", "d:pierre_sable_escalier", "d:enduit_sable")
+PIERRE = Mat("d:pierre_sable", None, "d:pierre_sable", "sable", "d:pierre_sable_mur", "d:pierre_sable_dalle", "d:pierre_sable_escalier", "d:enduit_sable")
 GRIS = Mat("orange_concrete", "d:enduit_sable", "d:pierre_sable", "sable", "d:enduit_sable_mur", "d:enduit_sable_dalle", "d:pierre_sable_escalier", "d:pierre_sable")
 
 
@@ -116,26 +116,30 @@ def bout(v, x, y, z, face):
         v.pose(x, y, z, "d:bout_poutre[facing=%s]" % face)
 
 
-def coupole(v, cx, cz, y, r, bloc, verre=None, creux=True, ky=0.88, fleche=None):
-    """Coupole posée sur y (centre cx, cz ; peut être à .5), rayon r ; ky < 1 : plus haute que ronde ; verre : quelques oculus ; fleche : bloc au sommet."""
+def coupole(v, cx, cz, y, r, bloc, verre=None, creux=True, h=None, fleche=None, galbe=2.3):
+    """Coupole posée sur y (centre cx, cz ; peut être à .5), rayon r, h étages de haut (par défaut un peu plus que r), galbe : 2 = ronde, plus = pleine d'épaules ;
+    verre : quelques oculus ; fleche : bloc au sommet."""
     import math
     R2 = int(math.ceil(r)) + 1
-    haut = int(math.floor(r / ky))
-    for k in range(0, haut + 1):
+    h = h or int(round(r * 1.05)) + 1
+    for k in range(0, h):
+        rk = r * max(0.0, 1 - (k / (h - 0.35)) ** galbe) ** (1 / galbe)
+        r1 = r * max(0.0, 1 - ((k + 1) / (h - 0.35)) ** galbe) ** (1 / galbe) if k + 1 < h else -1
         for x in range(int(math.floor(cx - R2)), int(math.ceil(cx + R2)) + 1):
             for z in range(int(math.floor(cz - R2)), int(math.ceil(cz + R2)) + 1):
-                d = math.sqrt((x - cx) ** 2 + (z - cz) ** 2 + (k * ky) ** 2)
-                if d <= r + 0.05:
-                    if d > r - 1.0 or not creux:
-                        e = bloc
-                        ax, az = abs(x - cx), abs(z - cz)
-                        if verre and k == max(1, haut // 2) and (ax < 0.8 or az < 0.8 or abs(ax - az) < 0.3):
-                            e = verre
-                        v.pose(x, y + k, z, e)
-                    else:
-                        v.pose(x, y + k, z, "air")
+                d = math.hypot(x - cx, z - cz)
+                if d > rk + 0.05:
+                    continue
+                if d > rk - 1.0 or d > r1 + 0.05 or not creux:
+                    e = bloc
+                    ax, az = abs(x - cx), abs(z - cz)
+                    if verre and k == max(1, h // 2) and (ax < 0.8 or az < 0.8 or abs(ax - az) < 0.3):
+                        e = verre
+                    v.pose(x, y + k, z, e)
+                else:
+                    v.pose(x, y + k, z, "air")
     if fleche and cx == int(cx) and cz == int(cz):
-        v.pose(int(cx), y + haut + 1, int(cz), fleche)
+        v.pose(int(cx), y + h, int(cz), fleche)
 
 
 def toile(v, x0, z0, x1, z1, y, bloc="d:toile_safran", creux=False, axe="x"):
@@ -272,10 +276,12 @@ class Etage:
         return self.c(i, j) in " ~^"
 
     def _face(self, i, j):
-        """Côté « dehors » d'une ouverture dans un mur."""
-        ouest_est = self._mural(self.c(i - 1, j)) or self._mural(self.c(i + 1, j))
-        nord_sud = self._mural(self.c(i, j - 1)) or self._mural(self.c(i, j + 1))
-        if ouest_est and not nord_sud or (ouest_est and nord_sud and not self._mural(self.c(i, j + 1)) and not self._mural(self.c(i, j - 1))):
+        """Côté « dehors » d'une ouverture dans un mur (les vrais murs comptent plus que les autres ouvertures)."""
+        def poids(c):
+            return 3 if c in "#%" else 1 if self._mural(c) else 0
+        oe = poids(self.c(i - 1, j)) + poids(self.c(i + 1, j))
+        ns = poids(self.c(i, j - 1)) + poids(self.c(i, j + 1))
+        if oe > ns or oe == ns and not self._mural(self.c(i, j + 1)) and not self._mural(self.c(i, j - 1)):
             return "south" if self._dehors(i, j + 1) or not self._dehors(i, j - 1) else "north"
         return "east" if self._dehors(i + 1, j) or not self._dehors(i - 1, j) else "west"
 
@@ -505,3 +511,21 @@ def puits(v, x, y, z, m, eau=3, treuil=True):
 def user(v, x0, y0, z0, x1, y1, z1, m, part=0.07):
     if m.use:
         v.usure(x0, y0, z0, x1, y1, z1, m.mur, m.use, part)
+
+
+def abimer(v, n, *recettes):
+    """Dégâts d'une variante : exécute les `n` premières recettes (0 à 3)."""
+    for f in recettes[:int(n or 0)]:
+        f()
+
+
+def arbuste(v, x, y, z, tronc="oak_log", feuilles="oak_leaves[persistent=true]", h=2):
+    """Petit arbre de cour (oranger, olivier) : houppier de trois étages, sans replat où l'on resterait perché."""
+    v.boite(x, y, z, x, y + h - 1, z, tronc)
+    t = y + h
+    for dx in range(-1, 2):
+        for dz in range(-1, 2):
+            v.pose(x + dx, t, z + dz, feuilles)
+            if abs(dx) + abs(dz) < 2:
+                v.pose(x + dx, t + 1, z + dz, feuilles)
+    v.pose(x, t + 2, z, feuilles)

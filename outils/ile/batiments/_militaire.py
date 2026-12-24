@@ -11,6 +11,9 @@ from blocs import avec, DEFS  # noqa: E402
 from registre import batiment  # noqa: E402,F401
 from volume import Volume, VEC, OPP, DROITE, GAUCHE, CONT, PROPS, cellule  # noqa: E402,F401
 
+for _k in CONT:                                                      # meubles à fouiller annoncés, pas encore dans blocs_mods.json
+    DEFS.setdefault("heraliz_loot:" + _k, {"p": {"facing": ["north", "east", "south", "west"]}, "lum": 0, "plein": False, "opaque": False, "dur": True, "be": False})
+
 # ------------------------------------------------------------------------------------------------ matières (texture de côté du pack)
 BETON, BETON_P, BETON_G, BETON_N = "d:beton_banche", "d:beton_piste", "d:beton_polaire", "c:beton_bunker"
 CREPI, CREPI_U = "d:enduit_blanc", "d:enduit_blanc_use"
@@ -215,33 +218,11 @@ def escalier_u(v, x, y, z, h, vers="north", l=2, bloc="stone_stairs", dalle="smo
 
 
 # ------------------------------------------------------------------------------------------------ portes à carte (plusieurs cases)
-# nom : (largeur, hauteur, couleur de la carte, marche du bas à enterrer, axe large du modèle)
-PORTES_CARTE = {"vault_door": (5, 5, "rouge", True), "large_vehicle_door": (7, 6, "rouge", False), "secure_access_door": (5, 5, "bleue", True),
-                "water_door": (3, 3, "bleue", False), "qe_containment_door": (3, 3, "bleue", False), "cargo_door": (3, 3, "verte", False), "fire_door": (4, 3, "verte", False),
-                "sliding_blast_door": (7, 4, None, False), "round_airlock_door": (4, 4, None, False)}
-LECTEUR = {"rouge": "b:card_reader_red", "bleue": "b:card_reader_blue", "verte": "b:card_reader_green"}
-
-
-def grande_porte(v, x, y, z, nom, face="south", lecteur=None, salle=None):
-    """Porte à carte de plusieurs cases, dans un mur déjà fait. (x, y, z) : milieu, première rangée (vault_door et secure_access_door : y = le plancher, leur
-    première rangée reste une marche). lecteur : (x, y, z, face) posé dehors. salle : boîte [x0, y0, z0, x1, y1, z1] de la salle derrière."""
-    l, h, couleur, _ = PORTES_CARTE[nom]
-    dx, dz = VEC[DROITE[face]]                      # repère du jeu : x local vers la droite de `north`
-    g = (l - 1) // 2
-    parts = []
-    for i in range(-g, l - g):
-        for j in range(h):
-            q = (x + dx * i, y + j, z + dz * i)
-            v.pose(*q, "b:universal_machine_part")
-            if (i, j) != (0, 0):
-                parts.append(list(q))
-    v.pose(x, y, z, "b:%s[facing=%s,open=false,door_moving=false,part_role=controller]" % (nom, face))
-    v.notes.setdefault("grandes_portes", []).append({"p": [x, y, z], "face": face, "bloc": "heralisz_bunker:" + nom, "couleur": couleur, "largeur": l, "hauteur": h})
-    if lecteur:
-        v.pose(*lecteur[:3], avec(LECTEUR[couleur], facing=lecteur[3], status="idle", powered=False))
-        v.notes.setdefault("lecteurs", []).append({"p": list(lecteur[:3]), "face": lecteur[3], "couleur": couleur})
-    if salle:
-        v.notes["salle"] = {"couleur": couleur, "boite": list(salle), "porte": [x, y, z]}
+def porte_salle(v, x, y, z, porte_, face, nom, boite, lecteur=None):
+    """Porte à carte de plusieurs cases dans un mur déjà fait, avec son lecteur, et la salle derrière (aides communes : _salles.py)."""
+    from _salles import porte_a_carte, salle
+    porte_a_carte(v, x, y, z, porte_, face, lecteur=lecteur)
+    salle(v, nom, boite)
 
 
 # ------------------------------------------------------------------------------------------------ engins et décors en plusieurs cases (blocs à nous)
@@ -316,6 +297,15 @@ def echelle(v, x, y0, y1, z, face, bloc="ladder"):
     """Échelle contre le mur derrière elle ; face : côté d'où l'on grimpe."""
     for y in range(y0, y1 + 1):
         v.pose(x, y, z, avec(bloc, facing=face))
+
+
+def hors_jeu(v, x0, y0, z0, x1, y1, z1):
+    """Dessus d'objets où personne ne monte (poutres, ponts roulants, avions) : l'air posé juste au-dessus redevient « rien », le contrôle ne les prend plus pour des pièces."""
+    for y in range(max(y0, 2 - v.cave), y1 + 1):
+        for z in range(z0, z1 + 1):
+            for x in range(x0, x1 + 1):
+                if v.lire(x, y, z) == 1 and v.lire(x, y - 1, z) > 1:
+                    v.pose(x, y, z, 0)
 
 
 def sacs(v, pts, y=1, h=1):

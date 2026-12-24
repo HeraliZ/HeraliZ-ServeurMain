@@ -120,7 +120,7 @@ def plateforme(T, P):
             t = np.clip((dist - 1) / r, 0, 1)
             t = t * t * (3 - 2 * t)
             neuf = np.where(dist <= 1, cible, cible + (loc - cible) * t)
-            m = ((occ == 0) | (dist == 0)) & (dist <= 9)
+            m = ((occ == 0) | (occ == 3) | (dist == 0)) & (dist <= 9)
             sec = T["eau"][a:b, c:e] < 0
             m &= sec | (dist <= 1)
             z, x = zz[m], xx[m]
@@ -128,7 +128,7 @@ def plateforme(T, P):
             s[z, x] = neuf[m]
             T["eau"][z, x] = np.where(T["eau"][z, x] > T["h"][z, x], T["eau"][z, x], -99)
         if sol in ("", "enterre", "pilotis", "eau"):
-            occ[(dist <= 1.5) & (occ == 0)] = 9
+            occ[(dist <= 1.5) & ((occ == 0) | (occ == 3))] = 9
             occ[(dist <= 3.5) & (occ == 0)] = 8                      # pas d'arbre contre un mur
     return T
 
@@ -181,7 +181,7 @@ def preparer():
                 avis.append("%s : %s (%d, %d) chevauche %s (%d, %d) sur %d blocs" % (p["ville"], p["nom"], p["x"], p["z"], q["nom"], q["x"], q["z"], n))
         r[...] = i + 1
         rv = T["occupe"][p["z"] + DEMI:p["z"] + DEMI + p["p"], p["x"] + DEMI:p["x"] + DEMI + p["l"]]
-        n = int(((rv > 0) & (rv < 5)).sum())
+        n = int(np.isin(rv, (1, 2, 4)).sum())                       # chaussée, trottoir, voie ferrée (3 : talus, libre)
         if n > 4 and not p["sol"] and "route" not in p["opts"]:
             avis.append("%s : %s (%d, %d) mord sur une voie (%d blocs)" % (p["ville"], p["nom"], p["x"], p["z"], n))
     plateforme(T, poses)
@@ -203,7 +203,7 @@ def preparer():
         pj.append({"nom": p["nom"], "x": p["x"], "y": p["y"], "z": p["z"], "quarts": p["quarts"], "zone": zone_de(p["x"] + p["l"] // 2, p["z"] + p["p"] // 2), "ville": p["ville"], "genre": p["genre"],
                    "taille": [p["l"], p["h"], p["p"], p["cave"]], "loot": [[x + p["x"], y + p["y"], z + p["z"], n] for x, y, z, n in v.loot], "notes": v.notes})
     (SORTIES / "poses.json").write_text(json.dumps(pj, ensure_ascii=False))
-    pickle.dump({"T": T, "poses": poses, "extra": extra}, open(CACHE / "plan.pkl", "wb"), 4)
+    pickle.dump({"T": T, "poses": poses, "extra": extra, "noms": list(B.NOMS)}, open(CACHE / "plan.pkl", "wb"), 4)
     (SORTIES / "avis.txt").write_text("\n".join(avis))
     print("%d voies, %d bâtiments, %d conteneurs, %d avis (sorties/avis.txt), %.0f s" % (len(voies), len(poses), sum(len(p["loot"]) for p in pj), len(avis), time.time() - t0))
     for a in avis[:15]:
@@ -218,7 +218,7 @@ def hauteur_auto(T, s, v, x, z, L, D):
         dx, dz = VEC[e.get("face", "south")]
         for k in range(1, 10):
             a, b = z + pz + dz * k + DEMI, x + px + dx * k + DEMI
-            if 0 <= a < 4096 and 0 <= b < 4096 and 0 < T["occupe"][a, b] < 5:
+            if 0 <= a < 4096 and 0 <= b < 4096 and T["occupe"][a, b] in (1, 2):
                 return int(np.floor(s[a, b] + 0.3)) - 1
         if e.get("principale", True):
             break
@@ -402,6 +402,11 @@ def charger_plan():
     global _PLAN
     R.charger()
     _PLAN = pickle.load(open(CACHE / "plan.pkl", "rb"))
+    noms = _PLAN.pop("noms", None)                                    # numéros de blocs du programme qui a fait le plan -> les nôtres
+    if noms and len(_PLAN["extra"]):
+        e = np.asarray(_PLAN["extra"], np.int64).reshape(-1, 4)
+        e[:, 3] = np.array([B.ID(n) for n in noms], np.int64)[e[:, 3]]
+        _PLAN["extra"] = e
     return _PLAN
 
 

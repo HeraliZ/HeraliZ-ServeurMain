@@ -100,31 +100,34 @@ def caisson(v, x, y, z, axe, couleur, long=10, ouvert=0, sens=1, epave=False):
 COULEURS = ["rouge", "bleu", "gris", "blanc", "vert", "rouge", "bleu"]
 
 
-@batiment("conteneurs_pile", "maritime", (30, 14, 26), niveau=2, zones=("port", "gaz"), cave=0, variantes=5, note="parc à conteneurs : trois rangées, jusqu'à trois de haut, deux ouverts avec butin ; allées de 3")
+@batiment("conteneurs_pile", "maritime", (32, 14, 32), niveau=2, zones=("port", "gaz"), cave=10, variantes=5,
+          note="parc à conteneurs (deux terre-pleins sur deux) : trois rangées, jusqu'à trois de haut, deux ouverts avec butin, un tombé de travers")
 def conteneurs_pile(v, alea, o):
-    v.boite(0, 0, 0, 29, 0, 25, "d:beton_piste")
-    v.usure(0, 0, 0, 29, 0, 25, "d:beton_piste", "smooth_stone", 0.2)
+    _dalle(v, 32, 32)
+    v.boite(2, 0, 2, 29, 0, 29, "d:beton_piste")
+    v.usure(2, 0, 2, 29, 0, 29, "d:beton_piste", "smooth_stone", 0.2)
     tirage = [COULEURS[i] for i in alea.permutation(len(COULEURS))] * 3    # jamais trois de suite de la même couleur
     c = lambda: tirage.pop()  # noqa: E731
-    L = 10
-    # rangée nord : deux files de trois de haut ; rangée du milieu : une pile éboulée ; rangée sud : basse, avec les conteneurs ouverts
-    hauts = [int(alea.integers(2, 4)), int(alea.integers(1, 4)), 1]
+    L, X, Z = 10, 2, 3
+    # rangée nord : deux files, jusqu'à trois de haut ; milieu : une pile et un conteneur ouvert ; sud : un ouvert, un en travers, un tombé de la grue
     for i, h in enumerate((3, int(alea.integers(1, 3)))):
         for k in range(h):
-            caisson(v, 1 + i * 14, 1 + 4 * k, 1, "x", c(), L)
+            caisson(v, X + 1 + i * 14, 1 + 4 * k, Z + 1, "x", c(), L)
     for k in range(2):
-        caisson(v, 1, 1 + 4 * k, 9, "x", c(), L)
-    a = caisson(v, 15, 1, 9, "x", c(), L, 2, 1)
-    s = caisson(v, 3, 1, 18, "x", c(), L, 1, -1)
-    caisson(v, 17, 1, 17, "z", c(), 8, 0)
-    caisson(v, 12, 5, 16, "x", c(), L)                                     # posé de travers sur les deux derniers : tombé de la grue
+        caisson(v, X + 1, 1 + 4 * k, Z + 9, "x", c(), L)
+    caisson(v, X + 15, 1, Z + 9, "x", c(), L, 2, 1)
+    caisson(v, X + 3, 1, Z + 18, "x", c(), L, 1, -1)
+    caisson(v, X + 17, 1, Z + 17, "z", c(), 8, 0)
+    caisson(v, X + 12, 5, Z + 16, "x", c(), L)
     for y in range(1, 5):                                                  # une échelle pour monter sur les toits
-        v.pose(14, y, 11, "d:echelle_jaune[facing=west]") if v.libre(14, y, 11) else None
-    v.conteneur(16, 2, 10, "t3_caisse_douane", "east"); v.conteneur(16, 2, 11, "t2_cartons", "east"); v.conteneur(19, 2, 11, "t1_cartons_ecrases", "north"); v.conteneur(21, 2, 10, "t3_caisse_pieges", "south")
-    v.conteneur(11, 2, 19, "t2_bac_rangement", "west"); v.conteneur(11, 2, 20, "t3_caisse_cartouches", "west"); v.conteneur(8, 2, 20, "t2_sac_randonnee", "north")
-    v.meuble(6, 2, 19, "lit_camp_militaire", "west")
-    v.conteneur(26, 1, 20, "t1_fut_brule", "west"); v.pose(24, 1, 21, "d:gravats[taille=petit]"); v.meuble(26, 1, 4, "touret_cable", "west")
-    v.entree(28, 23, "south"); v.entree(0, 7, "west", principale=False)
+        if v.libre(X + 14, y, Z + 11):
+            v.pose(X + 14, y, Z + 11, "d:echelle_jaune[facing=west]")
+    C = lambda x, y, z, n, f: v.conteneur(X + x, y, Z + z, n, f)  # noqa: E731
+    C(16, 2, 10, "t3_caisse_douane", "east"); C(16, 2, 11, "t2_cartons", "east"); C(19, 2, 11, "t1_cartons_ecrases", "north"); C(21, 2, 10, "t3_caisse_pieges", "south")
+    C(11, 2, 19, "t2_bac_rangement", "west"); C(11, 2, 20, "t3_caisse_cartouches", "west"); C(8, 2, 20, "t2_sac_randonnee", "north"); C(26, 1, 20, "t1_fut_brule", "west")
+    v.meuble(X + 6, 2, Z + 19, "lit_camp_militaire", "west"); v.pose(X + 24, 1, Z + 21, "d:gravats[taille=petit]"); v.meuble(X + 26, 1, Z + 4, "touret_cable", "west")
+    v.notes["sol"] = ""
+    v.entree(28, 31, "south"); v.entree(0, 11, "west", principale=False)
 
 
 # ------------------------------------------------------------------ grues
@@ -206,41 +209,40 @@ def grue_quai(v, alea, o):
     v.entree(3, 0, "north")
 
 
-@batiment("portique_conteneurs", "maritime", (34, 24, 30), niveau=2, zones=("port",), cave=0, variantes=1, note="portique à conteneurs de 28 de portée au-dessus du parc ; se pose par-dessus conteneurs_pile (x + 2, z + 2)")
+@batiment("portique_conteneurs", "maritime", (32, 24, 32), niveau=2, zones=("port",), cave=0, variantes=1, note="portique jaune au-dessus d'un parc (mêmes x, z que conteneurs_pile, option chevauche) ; échelle et passerelle")
 def portique_conteneurs(v, alea, o):
     G, S = JAUNE, "d:tole_larmee"
-    for z in (3, 26):                                                      # deux palées : deux pieds chacune, sur rail
-        for x in (6, 27):
+    XA, XB = 1, 29
+    for z in (4, 27):                                                      # deux palées de deux pieds
+        for x in (XA, XB):
             v.boite(x, 1, z, x + 1, 1, z, S)
-            v.boite(x, 2, z, x + 1, 16, z, G)
-        v.boite(6, 17, z, 28, 18, z, G)
-        v.boite(8, 6, z, 26, 6, z, FER)
-        v.pose(6, 2, z, "magenta_concrete"); v.pose(7, 2, z, "magenta_concrete"); v.pose(27, 2, z, "magenta_concrete"); v.pose(28, 2, z, "magenta_concrete")
-    for x in (13, 21):                                                     # poutres principales, nord-sud, avec passerelle
-        v.boite(x, 19, 0, x, 20, 29, G)
-    for x in (12, 22):
-        v.boite(x, 19, 0, x, 19, 29, "d:tole_larmee_dalle[type=top]")
-    for z in (0, 29):
-        v.boite(13, 20, z, 21, 20, z, G)
+            v.boite(x, 2, z, x + 1, 2, z, "magenta_concrete")
+            v.boite(x, 3, z, x + 1, 16, z, G)
+        v.boite(XA, 17, z, XB + 1, 18, z, G)
+        v.boite(XA + 2, 15, z, XB - 1, 15, z, FER)
+    for x in (11, 19):                                                     # poutres principales, nord-sud, passerelles dehors
+        v.boite(x, 19, 0, x, 20, 31, G)
+    for x in (10, 20):
+        v.boite(x, 19, 0, x, 19, 31, "d:tole_larmee_dalle[type=top]")
+    for z in (0, 31):
+        v.boite(11, 20, z, 19, 20, z, G)
     R = Repere(v, 0, 0, 0)
-    R.rambarde({(12, 20, z): "w" for z in range(0, 30)}); R.rambarde({(22, 20, z): "e" for z in range(0, 30)})
-    # chariot, cabine et palonnier, un conteneur accroché
-    z = 13
-    v.boite(14, 21, z - 2, 20, 21, z + 2, S); v.boite(13, 21, z - 2, 13, 21, z + 2, S); v.boite(21, 21, z - 2, 21, 21, z + 2, S)
-    v.boite(15, 22, z - 1, 19, 22, z + 1, "d:carlingue_grise")
-    v.boite(18, 16, z - 5, 20, 19, z - 3, "d:verriere"); v.vide(19, 17, z - 4, 19, 18, z - 4); v.boite(18, 16, z - 5, 20, 16, z - 3, S); v.boite(18, 19, z - 5, 20, 19, z - 3, S)
-    for x in (15, 19):
+    R.rambarde({(10, 20, z): "w" for z in range(0, 32)}); R.rambarde({(20, 20, z): "e" for z in range(0, 32)})
+    z = 14                                                                 # chariot, cabine, palonnier, un conteneur accroché
+    v.boite(11, 21, z - 2, 19, 21, z + 2, S)
+    v.boite(13, 22, z - 1, 17, 22, z + 1, "d:carlingue_grise")
+    v.boite(16, 16, z - 5, 18, 19, z - 3, "d:verriere"); v.boite(17, 17, z - 4, 17, 18, z - 4, ""); v.boite(16, 16, z - 5, 18, 16, z - 3, S); v.boite(16, 19, z - 5, 18, 19, z - 3, S)
+    for x in (13, 17):
         for zz in (z - 1, z + 1):
             v.boite(x, 14, zz, x, 20, zz, "chain")
-    v.boite(14, 13, z - 1, 20, 13, z + 1, "d:tole_larmee_dalle")
-    caisson(v, 12, 9, z - 2, "x", "blanc", 10)
-    # échelle d'accès le long d'un pied
-    for y in range(1, 18):
-        v.pose(8, y, 3, "d:echelle_jaune[facing=east]")
-    v.boite(8, 18, 4, 12, 18, 4, S); v.boite(8, 17, 3, 8, 18, 3, "d:echelle_jaune[facing=east]")
-    R.rambarde({(x, 19, 4): "s" for x in range(8, 12)})
+    v.boite(12, 13, z - 1, 18, 13, z + 1, "d:tole_larmee_dalle")
+    caisson(v, 10, 9, z - 2, "x", "blanc", 10)
+    for y in range(1, 19):                                                 # échelle le long d'un pied, palier, passerelle
+        v.pose(XA + 2, y, 4, "d:echelle_jaune[facing=east]")
+    v.boite(XA + 2, 18, 5, 9, 18, 5, S)
+    R.rambarde({(x, 19, 5): "s" for x in range(XA + 2, 10)})
     v.notes["sol"] = "pilotis"
-    v.entree(9, 2, "north")
+    v.entree(4, 2, "north")
 
 
 @batiment("feu_jetee", "maritime", (9, 17, 9), niveau=1, zones=("port", "tcherno"), cave=8, variantes=2, note="petit feu de bout de jetée, rouge ou vert selon o['couleur']")
@@ -304,12 +306,17 @@ def jetee_module(v, alea, o):
     v.entree(0, 6, "west")
 
 
+def _dalle(v, l, p, cave=10):
+    """Terre-plein : massif de pierre, murs de quai sur les bords, asphalte dessus."""
+    v.boite(0, -cave, 0, l - 1, -1, p - 1, "stone")
+    v.murs(0, -cave, 0, l - 1, -1, p - 1, "stone_bricks")
+    v.boite(0, 0, 0, l - 1, 0, p - 1, "black_wool")
+    v.usure(0, 0, 0, l - 1, 0, p - 1, "black_wool", "green_wool", 0.22)
+
+
 @batiment("terre_plein", "maritime", (16, 6, 16), niveau=1, zones=("port", "gaz"), cave=10, variantes=8, note="cour de port en asphalte et dalles de béton, 16 x 16, plate, se répète ; petit encombrement (options : vide)")
 def terre_plein(v, alea, o):
-    v.boite(0, -10, 0, 15, -1, 15, "stone")
-    v.boite(0, -4, 0, 15, -1, 15, "stone"); v.murs(0, -10, 0, 15, -1, 15, "stone_bricks")
-    v.boite(0, 0, 0, 15, 0, 15, "black_wool")
-    v.usure(0, 0, 0, 15, 0, 15, "black_wool", "green_wool", 0.22)
+    _dalle(v, 16, 16)
     if o.get("vide"):
         v.notes["sol"] = ""; v.entree(8, 15); return
     k = int(alea.integers(0, 8))

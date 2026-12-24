@@ -1,0 +1,153 @@
+"""Pose les routes, les rues et la voie ferrée sur l'île : appliquer(T, reseaux) -> (T, poses).
+
+T : tableaux du terrain [z + 2048, x + 2048] (h, n, mat, eau...), modifiés sur place, plus `occupe` : 1 chaussée, 2 trottoir ou accotement, 3 talus et bas-côté (pas d'arbre), 4 voie ferrée, 5 pont.
+reseaux : {"general": reseau.json, "villes": [{"classe", "points", ...}]} ; poses : tableau [x, y, z, identifiant de blocs.py] de tout ce qui dépasse du sol (ponts, tunnels, voie, panneaux).
+"""
+import json,math,sys,time,warnings
+from pathlib import Path
+ICI=Path(__file__).resolve().parent
+for _p in (str(ICI),str(ICI.parent)):
+    if _p not in sys.path: sys.path.insert(0,_p)
+import numpy as np
+from scipy import ndimage as nd
+import blocs as B
+from voirie import *
+import matieres_routes as MR
+import ponts as PO
+import mobilier as MO
+from rail import Voie,Gare,RAIL
+DEMI=2048
+class Tampon:
+    """Blocs posés au-dessus ou en dessous du sol ; le dernier posé à un endroit l'emporte."""
+    def __init__(s): s.b={}; s.objets=[]; s._id={}
+    def id(s,e):
+        i=s._id.get(e)
+        if i is None: i=s._id[e]=B.ID('air' if e=='air' else e)
+        return i
+    def pose(s,x,y,z,e): s.b[(int(x),int(y),int(z))]=s.id(e)
+    def lire(s,x,y,z): return s.b.get((int(x),int(y),int(z)))
+    def tableau(s):
+        if not s.b: return np.zeros((0,4),np.int32)
+        k=np.array(list(s.b.keys()),np.int32); v=np.array(list(s.b.values()),np.int32); return np.concatenate([k,v[:,None]],1)
+# ------------------------------------------------------------------------------------------------ bruits (mêmes partout, quelle que soit la fenêtre)
+_T=np.random.RandomState(5).rand(65536)
+def hachage(a,b,c=0): return _T[(a.astype(np.int64)*73856093^b.astype(np.int64)*19349663^np.int64(c)*83492791)&65535]
+def bruit(X,Z,ech,g=0,octaves=2):
+    """Bruit doux 0..1 aux points (X, Z)."""
+    o=0.0; p=0.0
+    for k in range(octaves):
+        e=ech/2**k; x,z=X/e+17.3*k,Z/e-9.1*k; i,j=np.floor(x).astype(np.int64),np.floor(z).astype(np.int64); u,w=x-i,z-j; u=u*u*(3-2*u); w=w*w*(3-2*w); q=lambda a,b: hachage(i+a,j+b,g+31*k)
+        o=o+((q(0,0)*(1-u)+q(1,0)*u)*(1-w)+(q(0,1)*(1-u)+q(1,1)*u)*w)/2**k; p+=1/2**k
+    return o/p
+NOMS_MAT={'neuf':MR.ASPHALTE,'use':MR.ASPHALTE_USE,'pave':MR.PAVE,'sable':MR.PISTE,'neige':MR.NEIGE_R,'gravier':MR.GRAVIER_R,'terre':MR.TERRE_R,'sentier':MR.TERRE_R,'beton':MR.BETON,'medina':MR.DALLE_MEDINA}
+CODE=np.array([NOMS_MAT[m] for m in MATIERES_ROUTE],np.uint8)
+def peindre(v,bio):
+    """Matière de chaque case de voie (code de matieres_routes), 0 : garder celle du terrain. Usure par grandes plaques et reprises dans le sens de la route."""
+    k,i=np.nonzero(v.zone); z=v.zone[k,i]; X,Z=(i+v.x0).astype(float),(k+v.z0).astype(float); q=v.qui[k,i]; ix=v.ix[k,i]; d=v.d[k,i]; ab=v.ab[k,i]; o=np.zeros(len(k),np.uint8); D=v.D[k,i]; b=bio[k,i]; carr=v.carref[k,i]
+    ch=np.zeros(len(k),np.float32); ma=np.zeros(len(k),np.int64); gr=np.zeros(len(k),np.int64); tr=np.zeros(len(k),np.float32); G=list(GENRES)
+    for j in np.unique(q):
+        r=v.routes[j]; m=q==j; n=np.minimum(ix[m],r.axe.n-1); ch[m]=r.CH[n]; ma[m]=r.MA[n]; tr[m]=r.TR[n]; gr[m]=G.index(r.genre)
+    n1=bruit(X,Z,3.2,7); n2=bruit(X,Z,4.5,13); c=z==CHAUSSEE; code=CODE[ma]; asph=(ma<=1)&c; ad=np.abs(d)
+    t=hachage(ab//46,q,3); neuf=np.where(ma==0,t<.75,t<.38); rep=(hachage(ab//9,(d+ch)//3.6,11)<.10)&~carr; neuf=neuf^rep; o[asph]=np.where(neuf,MR.ASPHALTE,MR.ASPHALTE_USE)[asph]
+    m=asph&(tr==0)&(ch-ad<.8)&(n1>.74)&~carr; o[m]=MR.GRAVIER_R                      # bord mangé, hors des villes
+    m=c&~asph; o[m]=code[m]
+    ter=c&(ma==MATIERES_ROUTE.index('terre')); o[ter&(ad<.62)&(n2>.42)]=0; o[ter&(n1>.80)&(ad>.62)]=MR.GRAVIER_R          # bande d'herbe au milieu des chemins
+    pis=c&(ma==MATIERES_ROUTE.index('sable')); o[pis&(np.abs(ad-1.45)<.55)]=MR.PISTE_ORNIERE
+    nei=c&(ma==MATIERES_ROUTE.index('neige')); o[nei&(np.abs(ad-1.45)<.55)&(n2>.30)]=MR.NEIGE_ORNIERE
+    sen=c&(ma==MATIERES_ROUTE.index('sentier')); o[sen&(n1>.86)]=0
+    # un chemin de terre qui débouche sur une route : les premiers mètres sont goudronnés, puis le goudron s'effrite
+    for a,ka,j,qj,p in v.carrefours:
+        A,R=v.routes[a],v.routes[j]
+        if R.MA[qj]>=3 and A.MA[ka]<=1 and R.genre!='sentier':
+            m=np.flatnonzero((np.abs(X-p[0])<24)&(np.abs(Z-p[1])<24)&c&(q==j)&(ma>=3)); s=np.abs(ix[m]*.5-qj*.5)-A.CH[ka]; o[m[s<6.5+5.5*(n1[m]-.25)]]=MR.ASPHALTE_USE
+    o[z==BORDURE]=MR.BORDURE; o[z==TROTTOIR]=MR.TROTTOIR
+    a=z==ACCOT; froid=(b==10)|(b==11); sec=(b==8); g=a&((D<1.25)|(n2>.47)); o[g]=MR.GRAVIER_R; o[g&sec]=MR.PISTE; o[a&froid]=MR.NEIGE_R; o[a&(ma==MATIERES_ROUTE.index('terre'))&(n2<.62)]=0; o[a&(ma==MATIERES_ROUTE.index('sable'))]=np.where(n2[a&(ma==MATIERES_ROUTE.index('sable'))]>.5,MR.PISTE,0)
+    for m,mat in v.mat_place.values():
+        t=np.zeros(v.zone.shape,bool); t[m]=True; o[t[k,i]&(z==PLACE)]=NOMS_MAT.get(mat,MR.PAVE)
+    return k,i,o
+def surface(T): return T['h'].astype(np.float32)+1+T['n'].astype(np.float32)/8
+def chantier(T,reseaux,fen=None):
+    """Toutes les voies, calculées (emprise, hauteurs, talus) mais pas encore posées."""
+    sol=surface(T); eau=np.where(T['eau']>T['h'],T['eau']+.9,-99.).astype(np.float32); g=reseaux.get('general') or {}; rail=Voie.lire(g['rail'],g.get('gares',())) if g.get('rail') else None
+    v=Voirie(sol,-DEMI,-DEMI,eau,None,rail,fen)
+    for q in g.get('routes',()):
+        t=[(a,b,{**TRAVERSEE,'axe':1}) for _,a,b in q.get('traversees',())] if GENRES[q['classe']]['rive'] else []; o={k:q[k] for k in('pont','rail','tirant') if q.get(k)}
+        v.route(q['nom'],q['classe'],axe=reechantillonner(q['points'],.5),troncons=t,**o)
+    for n,q in enumerate(reseaux.get('villes',())):
+        c=q.get('classe','rue'); P=q.get('points') or []; nom=q.get('nom') or '%s_%d'%(q.get('ville',''),n)
+        try:
+            if c=='rond_point': v.rond_point(*q['centre'],q.get('rayon',15),q.get('genre','rue'))
+            elif c=='place': v.place(P,q.get('mat','pave'),q.get('y'))
+            else:
+                o={k:q[k] for k in('ch','tr','mat','pente','pont') if k in q}; c=c if c in GENRES else 'rue'; P=np.asarray(P,float)
+                if len(P)<2: continue
+                fin=np.median(np.hypot(*np.diff(P,axis=0).T))<=2.6
+                v.route(nom,c,None if fin else P,q.get('ferme',False),reechantillonner(P,.5) if fin else None,**o)
+        except Exception as e: print('[routes] rue %s (%s) sautée : %s: %s'%(nom,q.get('ville'),type(e).__name__,e))
+    with warnings.catch_warnings(): warnings.simplefilter('ignore'); v.calculer()
+    if rail is not None:                                                  # passages à niveau dans le tracé du train
+        for r,q,i,mode,sn in v.niveaux:
+            if mode!='niveau': continue
+            L=(float(r.CH[q])+max(float(r.TR[q]),float(r.AC[q]))+.6)/sn
+            for j in range(int(-L)-1,int(L)+2):
+                if rail.G[(i+j)%rail.n] not in 'TP': rail.G[(i+j)%rail.n]='x'
+    return v
+def poser(T,v):
+    """Écrit le chantier dans T et rend le tampon des blocs hors sol."""
+    H,W=v.H,v.W; S=(slice(v.z0+DEMI,v.z0+DEMI+H),slice(v.x0+DEMI,v.x0+DEMI+W)); h,n,mat,eau,occ,bio=T['h'][S],T['n'][S],T['mat'][S],T['eau'][S],T['occupe'][S],T['bio'][S]
+    def ecrire(m,y):
+        e=np.round(y*8).astype(np.int32); h[m]=e//8-1; n[m]=e%8; w=eau[m]; w[w<=h[m]]=-99; eau[m]=w
+    z=v.zone; pris=(z>0)&~v.pont; m=v.touche&~pris&~v.pont; ecrire(m,v.sol[m]); occ[m&(np.abs(v.sol-v.sol0)>.2)]=3; occ[(v.Db<=2.6)&~pris]=3
+    gz,gx=np.gradient(nd.gaussian_filter(v.sol,.8)); r=np.hypot(gx,gz); t=m&(r>1.25)&(np.abs(v.sol-v.sol0)>.6); froid=(bio==10)|(bio==11); mat[t]=np.where(bio[t]==8,7,14)     # talus très raide : roche (grès dans le désert)
+    ecrire(pris,v.top[pris]); k,i,c=peindre(v,bio); q=~v.pont[k,i]; k,i,c=k[q],i[q],c[q]; g=c>0; mat[k[g],i[g]]=c[g]; occ[pris]=np.where((z[pris]==CHAUSSEE),1,2)
+    V=Tampon()
+    if v.rail is not None:
+        p=v.plate; ecrire(p&~pris,v.sol[p&~pris]); mat[p&~pris]=MR.PLATE_RAIL; occ[p]=4
+        a=np.abs(v.rlat); x=(v.rail.G[v.ri]=='x')&(a<=2.55)&p; e=np.floor(v.rhy[x]-.30); ecrire(x,e); mat[x]=MR.PLATE_RAIL
+        PO.tunnels(V,v); PO.ponts_rail(V,v)
+    # sous les ponts : le terrain ne dépasse jamais du tablier
+    names={8:'desert',10:'froid',11:'froid'}
+    for r in v.routes:
+        for p0,p1 in r.ponts:
+            c=r.axe.P[(p0+p1)//2]; a,b=int(c[1]-v.z0),int(c[0]-v.x0)
+            if not(-150<a<H+150 and -150<b<W+150): continue
+            bm=int(T['bio'][min(4095,max(0,int(c[1])+DEMI)),min(4095,max(0,int(c[0])+DEMI))]); st=PO.choisir(v,r,p0,p1,names.get(bm,''))
+            t=PO.pont_treillis(V,v,r,p0,p1,st) if st in('prison','glace') else PO.pont(V,v,r,p0,p1,st)
+            if len(t.k):
+                o=h[t.k,t.i]>=t.yb-2; a,b=t.k[o],t.i[o]; h[a,b]=t.yb[o]-3; n[a,b]=0; w=eau[a,b]; w[w<=h[a,b]]=-99; eau[a,b]=w; occ[t.k,t.i]=5
+    if v.rail is not None: voie_pleine(V,v,T)
+    MO.poser(V,v,T)
+    MO.objets(V,T)
+    return V
+def voie_pleine(V,v,T):
+    """Blocs de collision invisibles sous la voie dessinée : même calcul que VoieServeur (« /train voie remplir tout »), seulement dans l'air."""
+    R=v.rail; n=R.n; P,hh=R.P,R.h; i=np.arange(n); m=(P[:,0]>v.x0-6)&(P[:,0]<v.x0+v.W+6)&(P[:,1]>v.z0-6)&(P[:,1]<v.z0+v.H+6)&(R.G!='P'); i=i[m]
+    if not len(i): return
+    def point(s): s=np.mod(s,n); a=np.floor(s).astype(int)%n; f=s-np.floor(s); b=(a+1)%n; return P[a]*(1-f)[...,None]+P[b]*f[...,None],hh[a]*(1-f)+hh[b]*f
+    t=point(i+.75)[0]-point(i-.75)[0]; t/=np.hypot(*t.T)[:,None]; g=R.G[i]; demi=np.where(g=='x',2.5,np.where(g=='T',2.25,3.9)); C={}
+    for ox in range(-5,6):
+        for oz in range(-5,6):
+            bx,bz=np.floor(P[i,0]).astype(int)+ox,np.floor(P[i,1]).astype(int)+oz; cx,cz=bx+.5-P[i,0],bz+.5-P[i,1]; le=cx*t[:,0]+cz*t[:,1]; lat=np.abs(-cx*t[:,1]+cz*t[:,0]); k=(np.abs(le)<=.55)&(lat<=demi)
+            if not k.any(): continue
+            y=point((i+le)[k])[1]; l=lat[k]; q=g[k]; pont=q=='T'; prof=np.where(pont,y-np.floor(y-.25),1.45); d=np.where(l<=2.05,np.where(np.abs(l-1.0)<=.5,y+RAIL,y),y-prof*(l-2.05)/(np.where(pont,2.25,3.9)-2.05)); d=np.where(q=='x',y+RAIL-.01,d); b=np.where(q=='x',y-1,np.where(pont,np.floor(y-.25),y-1.45))
+            for X,Z,a,e in zip(bx[k],bz[k],d,b): c=C.get((X,Z)); C[(X,Z)]=(a,e) if c is None else (max(c[0],a),min(c[1],e))
+    h,nn=T['h'],T['n']
+    for (X,Z),(d,b) in C.items():
+        if d-b<1/32 or not(-DEMI<=X<DEMI and -DEMI<=Z<DEMI): continue
+        yh,yb=int(math.floor(d-1e-4)),int(math.floor(b+1e-4)); a,c=int(Z)+DEMI,int(X)+DEMI; plein=int(h[a,c])+(1 if nn[a,c] else 0) if T['occupe'][a,c]!=5 else -99
+        for y in range(yh,max(yb,yh-3)-1,-1):
+            e=V.b.get((int(X),y,int(Z)))
+            if e is None and y<=plein or e is not None and e>1: continue
+            f=d-y if y==yh else 1.0
+            if f>=1/32: V.pose(X,y,Z,'heralisz_utils:voie_pleine[hauteur=%d]'%(min(16,max(1,int(round(f*16))))-1))
+def appliquer(T,reseaux,fen=None):
+    t0=time.time()
+    if 'occupe' not in T: T['occupe']=np.zeros_like(T['mat'],np.uint8)
+    v=chantier(T,reseaux,fen); t1=time.time(); V=poser(T,v); appliquer.v=v; appliquer.V=V
+    try: ecrire_train(v.rail,ICI/'reseau_v4.json') if v.rail is not None and fen is None else None
+    except Exception as e: print('[routes] réseau du train non écrit :',e)
+    print('[routes] %d voies, %d ponts, %d passages à niveau, %d blocs hors sol, %.0f s (calcul %.0f s)'%(len(v.routes),sum(len(r.ponts) for r in v.routes),sum(q[3]=='niveau' for q in v.niveaux),len(V.b),time.time()-t0,t1-t0),flush=True); return T,V.tableau()
+def ecrire_train(R,f):
+    p=[]
+    for (x,z),y in zip(R.P,R.h): p+=[round(float(x),2),round(float(y),3),round(float(z),2)]
+    json.dump({'points':p,'genre':''.join(R.G),'gares':[{'nom':g.nom.upper(),'cyr':g.cyr.upper(),'i':g.i,'cap':float(g.cap),'cote':g.cote,'yquai':int(g.yquai)} for g in R.gares]},open(f,'w',encoding='utf8'),ensure_ascii=False,separators=(',',':'))

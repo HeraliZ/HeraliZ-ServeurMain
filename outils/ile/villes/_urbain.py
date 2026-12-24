@@ -167,6 +167,7 @@ class Ville:
         s.x0, s.z0, s.W, s.H = z["x"] - r, z["z"] - r, 2 * r, 2 * r
         s.r = np.random.default_rng(graine)
         T = np.load(ILE / "terrain/terrain.npz")
+        s.T = T = {k: T[k] for k in T.files}
         c = (slice(s.z0 + O, s.z0 + O + s.H), slice(s.x0 + O, s.x0 + O + s.W))
         s.h0 = T["h"][c].astype(np.float32) + 1 + T["n"][c].astype(np.float32) / 8
         s.eau = T["eau"][c] > T["h"][c]
@@ -190,13 +191,13 @@ class Ville:
         a = math.radians(p["cap"])
         return (p["x"], p["z"]), (math.cos(a), math.sin(a))
 
-    def rue(s, nom, classe, pts, R=None, onde=None):
+    def rue(s, nom, classe, pts, R=None, onde=None, **o):
         from courbes import courbe, reechantillonner, tangentes
         P = []
         for p in pts:
             if isinstance(p, tuple) and isinstance(p[0], str):        # ("autre rue", x, z) : point de l'axe de l'autre rue
-                o = s.rues[p[0]]
-                P.append(tuple(o.P[int(o.pres(p[1], p[2]) * 2)]))
+                autre = s.rues[p[0]]
+                P.append(tuple(autre.P[int(autre.pres(p[1], p[2]) * 2)]))
             else:
                 P.append((float(p[0]), float(p[1])))
         Q = courbe(P, R or CLASSES[classe][2], 0.5)
@@ -209,6 +210,7 @@ class Ville:
             Q = Q + np.stack([-t[:, 1], t[:, 0]], 1) * (am * f * np.sin(u / lo * 2 * math.pi + ph))[:, None]
             Q = reechantillonner(Q, 0.5)
         r = s.rues[nom] = Rue(nom, classe, Q)
+        r.o = o
         return r
 
     def place(s, nom, poly, mat="pave", y=None):
@@ -223,34 +225,26 @@ class Ville:
     def interdire(s, poly):
         s.defense |= s.masque(poly)
 
+    def voies(s):
+        """Les voies de la ville, au format de l'assembleur (axes déjà lissés, un point tous les deux blocs)."""
+        l = [{"classe": r.classe, "nom": r.nom, "points": [[round(float(a), 2), round(float(b), 2)] for a, b in np.concatenate([r.P[:-1:4], r.P[-1:]])], **r.o} for r in s.rues.values()]
+        return l + [{k: v for k, v in dict(classe="place", nom=p["nom"], mat=p["mat"], points=p["poly"], y=p["y"]).items() if v is not None} for p in s.places]
+
     def tracer(s, bavard=True):
-        """Calcule l'emprise exacte des voies avec l'outil de l'équipe des routes (coins arrondis, trottoirs, talus)."""
-        import voirie as VO
-        import warnings
-        v = VO.Voirie(s.h0, s.x0, s.z0, s.yeau, None, None)
-        for q in s.reseau.get("routes", []):                          # routes générales qui passent par là
-            P = np.asarray(q["points"], float)
-            m = (P[:, 0] > s.x0 - 20) & (P[:, 0] < s.x0 + s.W + 20) & (P[:, 1] > s.z0 - 20) & (P[:, 1] < s.z0 + s.H + 20)
-            i = np.flatnonzero(m)
-            if len(i) < 12:
-                continue
-            for g in np.split(i, np.flatnonzero(np.diff(i) > 1) + 1):
-                if len(g) > 11:
-                    from courbes import reechantillonner
-                    v.route(q["nom"], q["classe"] if q["classe"] in VO.GENRES else "chemin", axe=reechantillonner(P[g], 0.5))
-        for r in s.rues.values():
-            v.route(r.nom, r.classe, axe=r.P)
-        for p in s.places:
-            v.place(p["poly"], p["mat"], p["y"])
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore")
-            v.calculer()
+        """Calcule l'emprise exacte des voies avec l'outil de l'équipe des routes (coins arrondis, trottoirs, talus, ponts, voie ferrée)."""
+        import appliquer as AP
+        T = s.T
+        v = AP.chantier(T, {"general": s.reseau, "villes": s.voies()}, (s.x0, s.z0, s.x0 + s.W, s.z0 + s.H))
         s.vo = v
-        s.zv = v.zone.astype(np.uint8)
+        s.zv = np.where(v.pont & (v.zone == 0), 3, v.zone).astype(np.uint8)
         s.sol = v.sol.astype(np.float32)
         s.top = np.where(v.zone > 0, v.top, v.sol).astype(np.float32)
-        s.D = nd.distance_transform_edt(s.zv == 0).astype(np.float32)
+        s.rail = np.zeros((s.H, s.W), bool)
+        if v.rail is not None:
+            s.rail = np.abs(v.rlat) < 5.2
+        s.D = nd.distance_transform_edt((s.zv == 0) & ~s.rail).astype(np.float32)
         s.noneau = nd.distance_transform_edt(~s.eau).astype(np.float32)
+        s.zv[s.rail & (s.zv == 0)] = 5
         if bavard:
             for r in s.rues.values():
                 d = r.droit()
@@ -509,5 +503,602 @@ def image_plan(s, f, k=3, noms=True, cadre=None):
     return I.size
 
 
-Ville.image = image_plan
-SOLS, CLOTURES = [], []
+
+
+# ================================================================================================ matières de sol et clôtures
+# (nom, matière du terrain ou None, (bloc plein, couche fine) ou None, couleur du plan)
+SOLS = [
+    ("rien", None, None, None),
+    ("pelouse", 0, None, (118, 156, 80)),
+    ("gravier", 3, None, (164, 158, 146)),
+    ("terre", 2, None, (134, 112, 84)),
+    ("dalles", None, ("smooth_stone", "d:couche_trottoir"), (186, 182, 172)),
+    ("paves", None, ("stone_bricks", None), (150, 146, 138)),
+    ("beton", None, ("d:beton_banche", "d:couche_beton"), (170, 166, 154)),
+    ("asphalte", None, ("green_wool", "d:couche_asphalte_use"), (92, 92, 94)),
+    ("labour", None, ("farmland[moisture=7]", None), (92, 66, 44)),
+    ("litiere", 8, None, (104, 110, 66)),
+    ("sable", 5, None, (222, 206, 160)),
+    ("pave_rond", None, ("cobblestone", "d:couche_pave"), (140, 136, 130)),
+    ("herbe_haute", 1, None, (140, 150, 84)),
+    ("pierre", None, ("stone_bricks", None), (160, 154, 142)),
+    ("planches", None, ("spruce_planks", None), (128, 100, 70)),
+    ("terrain_sport", 0, None, (104, 160, 74)),
+    ("piste_stade", None, ("purple_concrete", None), (176, 92, 80)),
+    ("dalle_sable", None, ("d:dallage_sable", None), (205, 180, 130)),
+    ("eau", None, None, (80, 128, 160)),
+    ("neuf", None, ("black_wool", "d:couche_asphalte"), (70, 70, 74)),
+]
+SOL = {n[0]: i for i, n in enumerate(SOLS)}
+# (nom, couleur du plan) ; la pile de blocs est donnée par `pile_cloture`
+CLOTURES = [("haie", (52, 92, 40)), ("haie_sombre", (38, 66, 38)), ("haie_claire", (82, 124, 52)), ("haie_basse", (66, 110, 48)), ("muret", (120, 118, 112)), ("muret_mousse", (104, 116, 92)),
+            ("mur_grille", (90, 90, 96)), ("palissade", (110, 84, 58)), ("cloture_bois", (134, 104, 70)), ("grillage", (128, 134, 138)), ("mur_haut", (100, 96, 90)), ("pilier", (70, 66, 62)),
+            ("barbele", (90, 80, 70)), ("grille", (60, 62, 68)), ("mur_brique", (140, 74, 60)), ("haie_folle", (60, 104, 44)), ("garde_corps", (90, 70, 60)), ("muret_beton", (150, 148, 140)),
+            ("mur_enduit", (196, 186, 164)), ("parapet", (112, 108, 100)), ("balustrade", (140, 110, 74)), ("grillage_haut", (110, 118, 122)), ("pilier_brique", (120, 60, 50)), ("portillon", (150, 120, 80))]
+CLO = {c[0]: i + 1 for i, c in enumerate(CLOTURES)}
+F_ = "[distance=1,persistent=true]"
+
+
+def pile_cloture(nom, h):
+    """Blocs empilés d'une clôture (de bas en haut) ; h : nombre pseudo-aléatoire 0..1 de la case."""
+    if nom == "haie":
+        return ["oak_leaves" + F_] * 2
+    if nom == "haie_sombre":
+        return ["spruce_leaves" + F_] * 2
+    if nom == "haie_claire":
+        return ["azalea_leaves" + F_] * 2
+    if nom == "haie_basse":
+        return ["oak_leaves" + F_]
+    if nom == "haie_folle":
+        return ["oak_leaves" + F_] * (1 if h < .12 else 3 if h > .55 else 2)
+    if nom == "muret":
+        return ["stone_brick_wall"]
+    if nom == "muret_mousse":
+        return ["mossy_stone_brick_wall" if h < .4 else "stone_brick_wall"]
+    if nom == "muret_beton":
+        return ["d:beton_banche_mur"]
+    if nom == "mur_grille":
+        return ["stone_bricks", "d:balustrade_fer"]
+    if nom == "grille":
+        return ["d:balustrade_fer"]
+    if nom == "palissade":
+        return ["d:bardage_gris"] * 2
+    if nom == "cloture_bois":
+        return ["spruce_fence"]
+    if nom == "balustrade":
+        return ["d:balustrade_bois"]
+    if nom == "grillage":
+        return ["d:grillage"]
+    if nom == "grillage_haut":
+        return ["d:grillage", "d:grillage_haut"]
+    if nom == "mur_haut":
+        return ["stone_bricks", "stone_bricks" if h > .25 else "cracked_stone_bricks", "stone_brick_slab"]
+    if nom == "mur_brique":
+        return ["gray_terracotta", "gray_terracotta", "stone_brick_slab"]
+    if nom == "mur_enduit":
+        return ["stone_bricks", "white_concrete", "stone_brick_slab"]
+    if nom == "pilier":
+        return ["stone_bricks", "stone_bricks", "stone_brick_slab"]
+    if nom == "pilier_brique":
+        return ["gray_terracotta", "gray_terracotta", "stone_brick_slab"]
+    if nom == "barbele":
+        return ["spruce_fence"]
+    if nom == "garde_corps":
+        return ["d:garde_corps"]
+    if nom == "parapet":
+        return ["stone_brick_wall"]
+    if nom == "portillon":
+        return []
+    raise KeyError(nom)
+
+
+def hachage(x, z, g=0):
+    v = (int(x) * 374761393 + int(z) * 668265263 + g * 2246822519) & 0xFFFFFFFF
+    v = ((v ^ (v >> 13)) * 1274126177) & 0xFFFFFFFF
+    return ((v ^ (v >> 16)) & 0xFFFF) / 65536.0
+
+
+# ================================================================================================ dessin des jardins et de la rue (en plan)
+class Dessin:
+    """Tout ce qui n'est pas un bâtiment : sol par case, clôtures par case, objets [type, x, z, …], surfaces à aplanir."""
+
+    def __init__(s, v):
+        s.v = v
+        s.sol = np.zeros((v.H, v.W), np.uint8)
+        s.cloture = np.zeros((v.H, v.W), np.uint8)
+        s.libre = np.ones((v.H, v.W), bool)                         # rien de posé dans la case
+        s.obj, s.plats = [], []
+
+    def objet(s, *e):
+        s.obj.append([a if isinstance(a, (str, dict, list)) or a is None else (int(a) if float(a).is_integer() else float(a)) for a in e])
+
+
+class Lot:
+    """Parcelle d'un bâtiment, en repère local : i le long de la façade (0..w-1), j vers la rue (0 : dernier rang du volume, > 0 : dehors devant, < 0 : dans et derrière)."""
+
+    def __init__(s, v, b):
+        s.v, s.b, s.q = v, b, b["q"]
+        s.w = b["l"] if s.q % 2 == 0 else b["p"]
+        s.p = b["p"] if s.q % 2 == 0 else b["l"]
+        s.f = fiche(b["nom"], b["graine"], s.q, {k: o for k, o in b["opts"].items() if k not in ("chevauche", "route", "y")})
+        s.n = b["n"] + 1
+
+    def m(s, i, j):
+        b, q = s.b, s.q
+        if q == 0:
+            return b["x"] + i, b["z"] + b["p"] - 1 + j
+        if q == 1:
+            return b["x"] - j, b["z"] + i
+        if q == 2:
+            return b["x"] + b["l"] - 1 - i, b["z"] - j
+        return b["x"] + b["l"] - 1 + j, b["z"] + b["p"] - 1 - i
+
+    def inv(s, x, z):
+        b, q = s.b, s.q
+        if q == 0:
+            return x - b["x"], z - b["z"] - b["p"] + 1
+        if q == 1:
+            return z - b["z"], b["x"] - x
+        if q == 2:
+            return b["x"] + b["l"] - 1 - x, b["z"] - z
+        return b["z"] + b["p"] - 1 - z, x - b["x"] - b["l"] + 1
+
+    def face(s, f):
+        """Face locale (« south » = vers la rue) -> face du monde."""
+        return FACES[(FACES.index(f) + s.q) % 4]
+
+    def ok(s, i, j):
+        """Case de la parcelle, libre ?"""
+        x, z = s.m(i, j)
+        a, c = x - s.v.x0, z - s.v.z0
+        return 0 <= a < s.v.W and 0 <= c < s.v.H and s.v.lot[c, a] == s.n and s.v.des.libre[c, a]
+
+    def dedans(s, i, j):
+        x, z = s.m(i, j)
+        a, c = x - s.v.x0, z - s.v.z0
+        return 0 <= a < s.v.W and 0 <= c < s.v.H and s.v.lot[c, a] == s.n
+
+    def rect(s, i0, j0, i1, j1, marge=0):
+        """Tout le rectangle local (et sa marge) est libre et dans la parcelle."""
+        return all(s.ok(i, j) for i in range(i0 - marge, i1 + marge + 1) for j in range(j0 - marge, j1 + marge + 1))
+
+    def prendre(s, i0, j0, i1, j1):
+        for i in range(i0, i1 + 1):
+            for j in range(j0, j1 + 1):
+                x, z = s.m(i, j)
+                s.v.des.libre[z - s.v.z0, x - s.v.x0] = False
+
+    def sol(s, i0, j0, i1, j1, code, prendre=False, seulement=True):
+        for i in range(min(i0, i1), max(i0, i1) + 1):
+            for j in range(min(j0, j1), max(j0, j1) + 1):
+                if seulement and not s.dedans(i, j):
+                    continue
+                x, z = s.m(i, j)
+                a, c = x - s.v.x0, z - s.v.z0
+                if s.v.zv[c, a] and s.v.zv[c, a] != 4:
+                    continue
+                s.v.des.sol[c, a] = SOL[code]
+                if prendre:
+                    s.v.des.libre[c, a] = False
+
+    def objet(s, t, i, j, nom, face="south", *reste, prendre=True):
+        x, z = s.m(i, j)
+        s.v.des.objet(t, x, z, nom, s.face(face) if face in FACES else face, *reste)
+        if prendre:
+            s.v.des.libre[z - s.v.z0, x - s.v.x0] = False
+
+    def prop(s, i, j, nom, face="south", l=1, p=1):
+        """Prop de l × p cases : (i, j) case en bas à gauche devant pour celui qui le regarde de la face."""
+        s.objet("m", i, j, nom, face)
+        from volume import cellule
+        for a in range(l):
+            for c in range(p):
+                d = cellule((a, 0, -c), s.face(face))
+                x, z = s.m(i, j)
+                u, w = z + d[2] - s.v.z0, x + d[0] - s.v.x0
+                if 0 <= u < s.v.H and 0 <= w < s.v.W:
+                    s.v.des.libre[u, w] = False
+
+    def loot(s, i, j, nom, face="south"):
+        s.objet("c", i, j, nom, face)
+        from volume import CONT, cellule
+        x, z = s.m(i, j)
+        for k in CONT[nom]["cellules"]:
+            d = cellule(k, s.face(face))
+            u, w = z + d[2] - s.v.z0, x + d[0] - s.v.x0
+            if 0 <= u < s.v.H and 0 <= w < s.v.W:
+                s.v.des.libre[u, w] = False
+
+    def arbre(s, i, j, fam, k, rayon):
+        x, z = s.m(i, j)
+        s.v.des.objet("arbre", x, z, fam, k, rayon)
+        s.v.des.libre[z - s.v.z0, x - s.v.x0] = False
+
+    def chercher(s, l, p, i0, i1, j0, j1, marge=1, note=None, al=None):
+        """Cherche une place libre l × p (local) dont le coin (i, j) mini est dans [i0..i1] × [j0..j1]. note(i, j) : plus petit = mieux."""
+        c = [(i, j) for i in range(i0, i1 + 1) for j in range(j0, j1 + 1)]
+        if al is not None:
+            al.shuffle(c)
+        if note is not None:
+            c.sort(key=lambda t: note(*t))
+        for i, j in c:
+            if s.rect(i, j, i + l - 1, j + p - 1, marge):
+                return i, j
+        return None
+
+
+# parcelle selon le style : profondeur devant, derrière, de côté
+ETENDUES = {"pavillon": (14, 17, 8), "maison": (12, 15, 7), "village": (8, 14, 6), "mitoyen": (5, 16, 0), "centre": (4, 14, 1), "public": (14, 10, 9), "commerce": (10, 8, 6), "ferme": (16, 16, 14),
+            "chalet": (12, 14, 10), "barre": (14, 14, 12), "industrie": (10, 10, 8), "rien": (0, 0, 0), "annexe": (0, 0, 0)}
+
+
+def parcelles(s, reste_max=170):
+    """Partage le sol entre les bâtiments : chaque case va au plus proche (mesure rectangulaire selon le style), jusqu'à la rue ; les petits restes vont au voisin."""
+    H, W = s.H, s.W
+    mieux = np.full((H, W), 1.0, np.float32)
+    lot = np.zeros((H, W), np.int16)
+    for b in s.b:
+        if b.get("parent") is not None or b["style"] == "rien":
+            continue
+        av, ar, co = b["o"].get("etendue") or ETENDUES[b["style"]]
+        q = b["q"]
+        i0, j0, i1, j1 = b["x"] - s.x0, b["z"] - s.z0, b["x"] - s.x0 + b["l"] - 1, b["z"] - s.z0 + b["p"] - 1
+        haut, bas, gauche, droite = {0: (ar, av, co, co), 1: (co, co, av, ar), 2: (av, ar, co, co), 3: (co, co, ar, av)}[q]   # nord, sud, ouest, est
+        a0, a1, c0, c1 = max(0, j0 - haut), min(H, j1 + bas + 1), max(0, i0 - gauche), min(W, i1 + droite + 1)
+        zz, xx = np.mgrid[a0:a1, c0:c1]
+        dn = np.maximum(j0 - zz, 0) / (haut + .5)
+        ds = np.maximum(zz - j1, 0) / (bas + .5)
+        dw = np.maximum(i0 - xx, 0) / (gauche + .5)
+        de = np.maximum(xx - i1, 0) / (droite + .5)
+        m = np.maximum(np.maximum(dn, ds), np.maximum(dw, de)) * .98
+        t = (m < mieux[a0:a1, c0:c1]) & (s.zv[a0:a1, c0:c1] == 0) & (s.noneau[a0:a1, c0:c1] > 1.5) & ~s.defense[a0:a1, c0:c1]
+        lab, k = nd.label(t | ((zz >= j0) & (zz <= j1) & (xx >= i0) & (xx <= i1)))
+        t &= lab == lab[(j0 + j1) // 2 - a0, (i0 + i1) // 2 - c0]
+        mieux[a0:a1, c0:c1][t] = m[t]
+        lot[a0:a1, c0:c1][t] = b["n"] + 1
+    for b in s.b:                                                     # les annexes (garage, abri) dans la parcelle de leur maison
+        if b.get("parent") is not None:
+            i, j = b["x"] - s.x0, b["z"] - s.z0
+            z = lot[max(0, j - 1):j + b["p"] + 1, max(0, i - 1):i + b["l"] + 1]
+            z[(z == 0) | (z == b["n"] + 1)] = b["parent"] + 1
+    # jusqu'à la rue, puis les petits restes entre parcelles
+    for tour in range(2):
+        vide = (lot == 0) & (s.zv == 0) & (s.noneau > 1.5) & ~s.defense
+        d, (jj, ii) = nd.distance_transform_edt(lot == 0, return_indices=True)
+        if tour == 0:
+            m = vide & (s.D < 9) & (d < 9)
+        else:
+            lab, k = nd.label(vide)
+            n = np.bincount(lab.ravel(), minlength=k + 1)
+            m = vide & (n[lab] < reste_max) & (d < 14)
+        lot[m] = lot[jj[m], ii[m]]
+    # une parcelle d'un seul tenant
+    for b in s.b:
+        n = b["n"] + 1
+        i, j = b["x"] - s.x0, b["z"] - s.z0
+        c = (slice(max(0, j - 60), j + b["p"] + 60), slice(max(0, i - 60), i + b["l"] + 60))
+        t = lot[c] == n
+        if not t.any():
+            continue
+        lab, k = nd.label(t)
+        if k > 1:
+            y, x = min(b["p"] // 2 + min(60, j), t.shape[0] - 1), min(b["l"] // 2 + min(60, i), t.shape[1] - 1)
+            g = lab[y, x] or int(np.bincount(lab[lab > 0]).argmax())
+            lot[c][t & (lab != g)] = 0
+    s.lot = lot
+    s.des = Dessin(s)
+    for b in s.b:                                                     # cases tenues par les murs
+        f = fiche(b["nom"], b["graine"], b["q"], {k: o for k, o in b["opts"].items() if k not in ("chevauche", "route", "y")})
+        i, j = b["x"] - s.x0, b["z"] - s.z0
+        s.des.libre[j:j + b["p"], i:i + b["l"]] &= ~f.bati
+        b["_bati"] = f.bati
+    return lot
+
+
+def cloturer(s, choix):
+    """Clôtures au bord des parcelles. choix(b) -> dict(rue=…, cote=…, fond=…) : noms de clôture ou None. Une ligne entre voisins, une au bord de la rue."""
+    lot, H, W = s.lot, s.H, s.W
+    g = np.pad(lot, 1)
+    r = np.pad(s.zv > 0, 1)
+    vo = [(dz, dx) for dz in (-1, 0, 1) for dx in (-1, 0, 1) if dz or dx]
+    par = {b["n"] + 1: choix(b) for b in s.b if b.get("parent") is None}
+    mi = np.zeros((H, W), bool)
+    for b in s.b:
+        i, j = b["x"] - s.x0, b["z"] - s.z0
+        mi[j:j + b["p"], i:i + b["l"]] |= b["_bati"]
+    for n, c in par.items():
+        if not c:
+            continue
+        m = lot == n
+        if not m.any():
+            continue
+        jj, ii = np.nonzero(m)
+        a0, a1, c0, c1 = jj.min(), jj.max() + 1, ii.min(), ii.max() + 1
+        t = m[a0:a1, c0:c1]
+        rue = np.zeros(t.shape, bool)
+        cote = np.zeros(t.shape, bool)
+        fond = np.zeros(t.shape, bool)
+        for dz, dx in vo:
+            q = g[a0 + 1 + dz:a1 + 1 + dz, c0 + 1 + dx:c1 + 1 + dx]
+            w = r[a0 + 1 + dz:a1 + 1 + dz, c0 + 1 + dx:c1 + 1 + dx]
+            rue |= w
+            autre = (q != n) & ~w & (q > 0)
+            pc = np.vectorize(lambda k: bool(par.get(int(k))), otypes=[bool])(q) if autre.any() else autre
+            cote |= autre & ((q > n) | ~pc)
+            fond |= (q == 0) & ~w
+        for masque, cle in ((fond, "fond"), (cote, "cote"), (rue, "rue")):
+            k = c.get(cle)
+            if not k:
+                continue
+            z = masque & t & ~mi[a0:a1, c0:c1] & s.des.libre[a0:a1, c0:c1]
+            s.des.cloture[a0:a1, c0:c1][z] = CLO[k]
+
+
+Ville.parcelles, Ville.cloturer, Ville.image = parcelles, cloturer, image_plan
+
+
+# ================================================================================================ enregistrement et relecture
+def sauver(s):
+    """Écrit villes/_<ville>.json (voies, poses, objets) et .npz (sol, clôtures, parcelles)."""
+    garder_signatures()
+    voies = s.voies()
+    poses = []
+    for b in s.b:
+        o = dict(b["opts"])
+        poses.append([b["nom"], int(b["graine"]), int(b["x"]), int(b["z"]), int(b["q"]), o])
+    d = {"voies": voies, "poses": poses, "x0": s.x0, "z0": s.z0, "objets": s.des.obj, "plats": s.des.plats, "fini": time_()}
+    (ICI / ("_%s.json" % s.id)).write_text(json.dumps(d, ensure_ascii=False))
+    q = getattr(s.des, "quai", np.zeros((1, 1), np.uint8))
+    np.savez_compressed(ICI / ("_%s.npz" % s.id), sol=s.des.sol, cloture=s.des.cloture, lot=s.lot, quai=q, quai_y=getattr(s.des, "quai_y", np.zeros((1, 1), np.int16)))
+
+
+def time_():
+    import time
+    return time.strftime("%H:%M")
+
+
+Ville.sauver = sauver
+
+
+def lire(ident):
+    """(VOIES, POSES) d'une ville déjà calculée."""
+    f = ICI / ("_%s.json" % ident)
+    if not f.exists():
+        return [], []
+    d = json.loads(f.read_text())
+    return d["voies"], d["poses"]
+
+
+class Pinceau:
+    """Pose des objets sur le sol final ; garde les points pour l'assembleur."""
+
+    def __init__(s, T):
+        s.T, s.pts, s.loot, s.tete = T, [], [], {}
+
+    def ligne(s, x, z, y, *blocs):
+        for k, e in enumerate(blocs):
+            if e:
+                s.pts.append((x, y + k, z, B.ID(e)))
+
+    def base(s, x, z):
+        """y de la première case libre au-dessus du sol ; la couche fine de la case est ôtée (ou arrondie au bloc du dessus)."""
+        T, a, c = s.T, z + O, x + O
+        if T["n"][a, c] >= 5:
+            T["h"][a, c] += 1
+        T["n"][a, c] = 0
+        return int(T["h"][a, c]) + 1
+
+    def dessus(s, x, z):
+        return float(s.T["h"][z + O, x + O]) + 1 + float(s.T["n"][z + O, x + O]) / 8
+
+    def aplanir(s, x0, z0, x1, z1, y=None):
+        """Met une petite surface à la même hauteur (médiane), arrondie au huitième."""
+        c = (slice(z0 + O, z1 + O + 1), slice(x0 + O, x1 + O + 1))
+        h = s.T["h"][c] + 1 + s.T["n"][c] / 8.0
+        y = float(np.median(h)) if y is None else y
+        e = int(round(y * 8))
+        s.T["h"][c] = e // 8 - 1
+        s.T["n"][c] = e % 8
+        return e / 8
+
+    def planer(s, x0, z0, x1, z1):
+        """Remplace le relief d'une grande surface par un plan incliné très doux (parking)."""
+        c = (slice(z0 + O, z1 + O + 1), slice(x0 + O, x1 + O + 1))
+        h = s.T["h"][c] + 1 + s.T["n"][c] / 8.0
+        zz, xx = np.mgrid[0:h.shape[0], 0:h.shape[1]]
+        A = np.stack([np.ones(h.size), xx.ravel() - xx.mean(), zz.ravel() - zz.mean()], 1)
+        k = np.linalg.lstsq(A, h.ravel(), rcond=None)[0]
+        k[1:] = np.clip(k[1:], -.045, .045)
+        e = np.round((A @ k).reshape(h.shape) * 8).astype(int)
+        lib = ~np.isin(s.T["occupe"][c], (1, 2, 4, 5, 9))
+        s.T["h"][c] = np.where(lib, e // 8 - 1, s.T["h"][c])
+        s.T["n"][c] = np.where(lib, e % 8, s.T["n"][c])
+
+    def conteneur(s, x, y, z, nom, face):
+        from volume import CONT, cellule
+        for k in CONT[nom]["cellules"]:
+            d = cellule(k, face)
+            if d == (0, 0, 0):
+                s.pts.append((x, y, z, B.ID("l:%s[facing=%s]" % (nom, face))))
+            elif abs(d[0]) <= 3 and abs(d[2]) <= 3 and 0 <= d[1] <= 3:
+                s.pts.append((x + d[0], y + d[1], z + d[2], B.ID("l:partie[dx=%d,dy=%d,dz=%d]" % (d[0] + 3, d[1], d[2] + 3))))
+        if not nom.startswith("vehicules_"):
+            s.loot.append((x, y, z, nom))
+
+    def meuble(s, x, y, z, nom, face, **props):
+        from volume import PROPS, cellule
+        full = nom if ":" in nom else "heraliz_decors:" + nom
+        full = B.decouper(full)[0]
+        d = B.DEFS.get(full)
+        if d is None:
+            B.etat(full)
+        t = (B.PREVUS.get(full) or PROPS.get(full) or {}).get("taille") or [1, 1, 1]
+        cases = [(i, j, -k) for j in range(t[1]) for k in range(t[2]) for i in range(t[0])]
+        for n, c in enumerate(cases):
+            e = cellule(c, face)
+            pr = dict(props)
+            if "facing" in d["p"]:
+                pr["facing"] = face
+            if len(cases) > 1 and "case" in d["p"]:
+                pr["case"] = n
+            s.pts.append((x + e[0], y + e[1], z + e[2], B.ID(B.avec(full, **pr) if pr else full)))
+
+
+_ARBRES = None
+
+
+def formes():
+    global _ARBRES
+    if _ARBRES is None:
+        import arbres
+        _ARBRES = arbres.tout()
+    return _ARBRES
+
+
+def amenager(ident, T, poses=()):
+    """Appelé par l'assembleur quand le sol est fini : jardins, clôtures, mobilier de rue. Rend (points [n, 4], butin)."""
+    f = ICI / ("_%s.json" % ident)
+    if not f.exists():
+        return np.zeros((0, 4), np.int64), []
+    d = json.loads(f.read_text())
+    z = np.load(ICI / ("_%s.npz" % ident))
+    sol, clo, lot = z["sol"], z["cloture"], z["lot"]
+    x0, z0 = d["x0"], d["z0"]
+    H, W = sol.shape
+    c = (slice(z0 + O, z0 + O + H), slice(x0 + O, x0 + O + W))
+    occ, h, n, mat = T["occupe"][c], T["h"][c], T["n"][c], T["mat"][c]
+    P = Pinceau(T)
+    voie = (occ == 1) | (occ == 2) | (occ == 4) | (occ == 5)
+    bati = np.zeros((H, W), bool)                                     # cases tenues par un bâtiment posé
+    for p in poses:
+        fi = fiche(p["nom"], p["graine"], p["quarts"], {k: v for k, v in p["opts"].items() if k not in ("chevauche", "route", "y")})
+        a, b = p["z"] - z0, p["x"] - x0
+        r = bati[max(0, a):a + p["p"], max(0, b):b + p["l"]]
+        r |= fi.bati[max(0, -a):max(0, -a) + r.shape[0], max(0, -b):max(0, -b) + r.shape[1]]
+    # surfaces à aplanir
+    for e in d["plats"]:
+        if len(e) > 5 and e[5] == "pente":
+            P.planer(*[int(q) for q in e[:4]])
+        else:
+            P.aplanir(*[int(q) for q in e[:4]], *(e[4:5] or [None]))
+    # quais : plateau à la hauteur du trottoir, mur jusqu'au lit de la rivière
+    if z["quai"].shape == (H, W):
+        qu, qy = z["quai"], z["quai_y"]
+        t = (qu > 0) & ~voie & ~bati
+        T["eau"][c][t] = -99
+        bas = nd.minimum_filter(np.where(T["eau"][c] > h, h, 999), 3)
+        h[t], n[t] = qy[t] - 1, 0
+        i1, i2 = B.ID("stone_bricks"), B.ID("mossy_stone_bricks")
+        for j, i in np.argwhere(t & (qu == 2)):
+            lit = int(bas[j, i])
+            if lit > 900:
+                lit = int(qy[j, i]) - 4
+            for y in range(lit - 1, int(qy[j, i])):
+                P.pts.append((i + x0, y, j + z0, i2 if y < T["eau"][c].max() and hachage(i, j, y) < .35 and y <= int(qy[j, i]) - 3 else i1))
+    # sols
+    for k, (nom, m, blocs, _) in enumerate(SOLS):
+        t = (sol == k) & ~voie
+        if k == 0 or not t.any():
+            continue
+        if m is not None:
+            mat[t] = m
+        if blocs:
+            plein, couche = blocs
+            if couche is None:
+                up = t & (n >= 4)
+                h[up] += 1
+                n[t] = 0
+            i = B.ID(plein)
+            jj, ii = np.nonzero(t)
+            P.pts.append(np.stack([ii + x0, h[jj, ii], jj + z0, np.full(len(ii), i)], 1))
+            if couche:
+                ids = np.array([0] + [B.ID("%s[niveau=%d]" % (couche, q)) for q in range(1, 9)])
+                w = n[jj, ii] > 0
+                P.pts.append(np.stack([ii[w] + x0, h[jj[w], ii[w]] + 1, jj[w] + z0, ids[n[jj[w], ii[w]]]], 1))
+    T["foret"][c][(lot > 0) | (sol > 0) | (clo > 0)] = 0
+    # clôtures
+    t = (clo > 0) & ~voie & ~bati
+    up = t & (n >= 4)
+    h[up] += 1
+    n[t] = 0
+    for j, i in np.argwhere(t):
+        nom = CLOTURES[clo[j, i] - 1][0]
+        y = int(h[j, i]) + 1
+        for q, e in enumerate(pile_cloture(nom, hachage(i + x0, j + z0, 3))):
+            P.pts.append((i + x0, y + q, j + z0, B.ID(e)))
+        occ[j, i] = 7
+    # herbes et fleurs des pelouses
+    libre = np.ones((H, W), bool)
+    for e in d["objets"]:
+        a, b = e[2] - z0, e[1] - x0
+        if 0 <= a < H and 0 <= b < W:
+            libre[max(0, a - 1):a + 2, max(0, b - 1):b + 2] = False
+    t = ((sol == SOL["pelouse"]) | (sol == SOL["herbe_haute"])) & ~voie & ~bati & (clo == 0) & libre & (n <= 1)
+    rg = np.random.default_rng(graine_de(ident, "herbes"))
+    tache = nd.gaussian_filter(rg.normal(size=(H, W)), 3.0)
+    tache /= tache.std()
+    u = rg.random((H, W))
+    haute = sol == SOL["herbe_haute"]
+    dens = np.clip(0.10 + 0.09 * tache, 0.01, 0.32) + haute * 0.30
+    fleurs = ["poppy", "dandelion", "oxeye_daisy", "azure_bluet", "cornflower"]
+    for j, i in np.argwhere(t & (u < dens)):
+        n[j, i] = 0
+        y = int(h[j, i]) + 1
+        v = u[j, i] / dens[j, i]
+        if v < .80 or tache[j, i] < .2:
+            P.pts.append((i + x0, y, j + z0, B.ID("grass" if v < .74 else "fern")))
+        elif v < .90 and haute[j, i]:
+            P.ligne(i + x0, j + z0, y, "tall_grass[half=lower]", "tall_grass[half=upper]")
+        else:
+            P.pts.append((i + x0, y, j + z0, B.ID(fleurs[int(hachage((i + x0) // 7, (j + z0) // 7, 5) * 5) % 5])))
+    # objets
+    rate = 0
+    for e in d["objets"]:
+        t, x, z_ = e[0], int(e[1]), int(e[2])
+        a, b = z_ - z0, x - x0
+        rue_ok = isinstance(e[-1], dict) and e[-1].get("rue")
+        if not (0 <= a < H and 0 <= b < W) or (voie[a, b] and not rue_ok) or (bati[a, b] and t != "arbre"):
+            rate += 1
+            continue
+        try:
+            if t == "arbre":
+                F = formes()[e[3]][int(e[4])]
+                y = P.base(x, z_)
+                q = F[:, :4].astype(np.int64).copy()
+                r = F[:, 4] == 3
+                xx, zz = q[:, 0] + x, q[:, 2] + z_
+                yy = q[:, 1] + y
+                if r.any():                                             # racines à la hauteur de leur propre case
+                    for k in np.flatnonzero(r):
+                        yy[k] = int(T["h"][zz[k] + O, xx[k] + O]) + 1 + q[k, 1] - (T["n"][zz[k] + O, xx[k] + O] == 0) * 0
+                        w = (zz[k] + O, xx[k] + O)
+                        if T["occupe"][w] in (1, 2, 4, 5) or (0 <= zz[k] - z0 < H and 0 <= xx[k] - x0 < W and bati[zz[k] - z0, xx[k] - x0]):
+                            yy[k] = -999
+                k = yy > -900
+                P.pts.append(np.stack([xx[k], yy[k], zz[k], q[k, 3]], 1))
+                occ[a, b] = 7
+            elif t == "c":
+                y = P.base(x, z_)
+                P.conteneur(x, y, z_, e[3], e[4])
+            elif t == "m":
+                P.meuble(x, P.base(x, z_), z_, e[3], e[4])
+            elif t == "b":                                              # pile de blocs : "a|b|c", face facultative (%s)
+                y = P.base(x, z_)
+                P.ligne(x, z_, y, *[q.replace("%s", str(e[4])) for q in e[3].split("|")])
+            elif t == "sol":                                            # bloc du sol lui-même
+                P.pts.append((x, int(T["h"][z_ + O, x + O]), z_, B.ID(e[3])))
+            elif t == "voiture":
+                from volume import CONT, cellule
+                cs = [cellule(k, e[4]) for k in CONT[e[3]]["cellules"]] if e[3] in CONT else [(0, 0, 0), (1, 0, 0), (-1, 0, 0), (0, 0, 1), (0, 0, -1)]
+                xs, zs = [q[0] for q in cs], [q[2] for q in cs]
+                P.aplanir(x + min(xs), z_ + min(zs), x + max(xs), z_ + max(zs))
+                y = P.base(x, z_)
+                if e[3] in CONT:
+                    P.conteneur(x, y, z_, e[3], e[4])
+                else:
+                    P.pts.append((x, y, z_, B.ID("%s[facing=%s]" % (e[3], e[4]))))
+        except Exception as ex:  # noqa: BLE001
+            print("[%s] %s : %s: %s" % (ident, e, type(ex).__name__, ex))
+    occ[((lot > 0) | (sol > 0)) & (occ == 0)] = 7
+    out = [np.asarray(q, np.int64).reshape(-1, 4) if isinstance(q, np.ndarray) else np.array([q], np.int64) for q in P.pts]
+    return (np.concatenate(out) if out else np.zeros((0, 4), np.int64)), P.loot

@@ -369,6 +369,12 @@ def trous_toit(v, y0, y1, part, garde=(), boite=None):
                         v.pose(x, y, z, "air")
 
 
+def combles(v, y):
+    """Sous un toit ouvert (charpente visible), l'air posé au-dessus de y redevient « rien » : ce n'est pas une pièce."""
+    a = v.a[y + v.cave:]
+    a[a == 1] = 0
+
+
 def fondations(v, e="cobblestone", bas=None):
     """Prolonge vers le bas les murs et la dalle posés à y = 0."""
     bas = -v.cave if bas is None else bas

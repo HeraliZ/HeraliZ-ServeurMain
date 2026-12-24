@@ -1,4 +1,6 @@
 """Aides des maisons : plans en texte, double peau (façade + doublage par pièce), fenêtres en retrait, toits, lucarnes, cheminées, jardins."""
+import json
+
 import blocs as B
 from blocs import avec, etat, NOMS
 from volume import VEC, OPP, DROITE, GAUCHE, CONT
@@ -727,3 +729,110 @@ def galerie(v, x0, z0, x1, z1, p, haut=3, pas=4, bois=None, plancher="spruce_pla
         for x in (x0, x1):
             for z in range(z0, z1):
                 v.pose(x, y + 1, z, rampe)
+
+
+# ------------------------------------------------------------------------------------------------ dégâts : o["degats"] de 0 (intacte) à 3 (ruine)
+def _etat(v):
+    return v.a.copy(), list(v.loot), dict(v.donnees), list(v.avis), json.loads(json.dumps(v.notes))
+
+
+def _remettre(v, e):
+    v.a, v.loot, v.donnees, v.avis, v.notes = e[0].copy(), list(e[1]), dict(e[2]), list(e[3]), json.loads(json.dumps(e[4]))
+
+
+def abimer(v, alea, n, essais=6):
+    """Abîme la maison : 1 trou dans le toit et lierre ; 2 toit effondré et mur ouvert ; 3 ruine (étage crevé, deux brèches, feu ou arbre couché, végétation). Garde l'essai où l'on circule le mieux."""
+    import _degats as D
+    n = max(0, min(3, int(n)))
+    toits = {k: y for k, y in v.__dict__.get("toits", {}).items()}
+    if not n:
+        return
+    av, meilleur = _etat(v), None
+    ent = [tuple(e["p"]) for e in v.notes.get("entrees", [])]
+    xs, zs = [k[0] for k in toits] or [2, v.l - 3], [k[1] for k in toits] or [2, v.p - 3]
+    x0, x1, z0, z1 = min(xs) + 1, max(xs) - 1, min(zs) + 1, max(zs) - 1
+    colle = str(v.nom).startswith("mitoyenne")                           # murs collés aux voisines : on n'y touche pas
+    for k in range(essais):
+        _remettre(v, av)
+        cote = -1 if alea.random() < .5 else 1                           # l'angle de façade qui souffre : ouest ou est, toujours côté rue
+        cx, cz = (x0 + x1) // 2, (z0 + z1) // 2
+        if n == 1:
+            D.trou_toit(v, cx + cote * int(alea.integers(2, max(3, (x1 - x0) // 3 + 1))), min(z1 - 2, cz + int(alea.integers(2, max(3, (z1 - z0) // 3 + 1)))), rayon=2.4 + alea.random(), poutres=False)
+        else:
+            r = 3.6 if n == 2 else 5.0
+            x, z = (x0 + (3 if n == 3 else 4)) if cote < 0 else (x1 - (3 if n == 3 else 4)), z1 - (2 if n == 3 else 4)
+            if colle:
+                x = cx + cote
+            D.trou_toit(v, x, z, rayon=r, percer=n - 1, vegetal=.25 * (n - 1), poutres=False)
+            if n == 3:                                                   # la façade s'est couchée à cet angle, sur la hauteur de l'étage
+                D.mur_ouvert(v, x, 5, z1, "south", largeur=5, hauteur=4, gravats=False)
+                D.mur_ouvert(v, x, 1, z1, "south", largeur=3, hauteur=3, vegetal=.4) if all(abs(x - e[0]) > 3 or abs(z1 - e[2]) > 4 for e in ent) else None
+        faces = ["north"] if colle else ["west", "east", "north"]
+        alea.shuffle(faces)
+        for f in faces[:max(0, n - 1)]:                                  # brèches au rez-de-chaussée, loin des portes
+            for _ in range(8):
+                ns = f in ("north", "south")
+                lo, hi = (x0 + 3, x1 - 2) if ns else (z0 + 3, z1 - 2)
+                if hi <= lo:
+                    break
+                u = int(alea.integers(lo, hi))
+                p = (u, 1, z1 if f == "south" else z0) if ns else (x1 if f == "east" else x0, 1, u)
+                if all(abs(p[0] - e[0]) + abs(p[2] - e[2]) > 5 for e in ent):
+                    D.mur_ouvert(v, p[0], 1, p[2], f, largeur=3 + n // 3, hauteur=3 + n // 3, vegetal=.15 * n)
+                    break
+        if n == 3 and alea.random() < .4:
+            a = int(alea.integers(x0 + 2, max(x0 + 3, x1 - 6)))
+            D.incendie(v, a, 0, z0, min(x1, a + 7), min(v.h - 1, 9), z1, force=.55)
+        d = len(v.controler(False))
+        if meilleur is None or d < meilleur[0]:
+            meilleur = (d, _etat(v))
+        if d == 0:
+            break
+    _remettre(v, meilleur[1])
+    D.lierre(v, ("south", "north") if str(v.nom).startswith("mitoyenne") else [("south", "west"), ("east", "north"), ("west", "north"), ("south", "east")][int(alea.integers(4))], densite=(.18, .3, .45)[n - 1])
+    if n > 1:
+        D.verdure(v, x0, 0, z0, x1, min(v.h - 1, 9), z1, densite=.2 * n)
+
+
+def maison(nom, genre, taille, **k):
+    """Comme @batiment, avec l'option degats (0 à 3) appliquée à la fin."""
+    from registre import batiment
+    b = batiment(nom, genre, taille, **k)
+
+    def poser(f):
+        def g(v, alea, o):
+            f(v, alea, o)
+            if o.get("degats"):
+                abimer(v, alea, o["degats"])
+        g.__module__, g.__name__ = f.__module__, f.__name__
+        b(g)
+        return f
+    return poser
+
+
+# ------------------------------------------------------------------------------------------------ murs de rondins
+def rondins(v, x0, z0, x1, z1, y0, y1, m="spruce_log", croises=True):
+    """Murs de rondins couchés déjà posés en `m` : chaque rondin suit son mur, et les bouts se croisent aux angles."""
+    nom = etat(m).split("[")[0]
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            for z in range(z0, z1 + 1):
+                ns, eo = z in (z0, z1), x in (x0, x1)
+                if (ns or eo) and B.base(v.lire(x, y, z)) == nom:
+                    a = ("x" if y % 2 else "z") if ns and eo else "x" if ns else "z"
+                    v.pose(x, y, z, "%s[axis=%s]" % (m, a))
+        if croises:
+            for x, z, dx, dz in [(x0, z, -1, 0) for z in (z0, z1)] + [(x1, z, 1, 0) for z in (z0, z1)] if y % 2 else [(x, z0, 0, -1) for x in (x0, x1)] + [(x, z1, 0, 1) for x in (x0, x1)]:
+                if B.base(v.lire(x, y, z)) == nom and v.dedans(x + dx, y, z + dz) and v.libre(x + dx, y, z + dz):
+                    v.pose(x + dx, y, z + dz, "%s[axis=%s]" % (m, "x" if dx else "z"))
+
+
+def buches(v, x0, y0, z0, x1, y1, z1, m="spruce_log", axe="z"):
+    """Tas de bûches bien rangé, un peu plus bas aux bouts."""
+    for x in range(x0, x1 + 1):
+        for z in range(z0, z1 + 1):
+            u, a, b = (x, x0, x1) if axe == "z" else (z, z0, z1)
+            h = y1 - (1 if u in (a, b) and y1 > y0 else 0)
+            for y in range(y0, h + 1):
+                if v.libre(x, y, z):
+                    v.pose(x, y, z, "%s[axis=%s]" % (m, axe))

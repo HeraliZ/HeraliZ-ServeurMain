@@ -25,6 +25,22 @@ import vues24
 _V = {}
 
 
+def _moteur():
+    """moteur24 (herbe nuancée) avec les couleurs de sommets des props d'extérieur (trois tableaux de plus, voir ../rendu_obj.py)."""
+    import importlib, moteur24
+    t = open(moteur24.__file__).read(); v = t
+    t = t.replace("q_lay, q_em,\n", "q_lay, q_em, q_c0, q_ca, q_cb,\n", 1)
+    for i in range(3):
+        k = "cc%d = c%d * teintes[ti, %d] * res[%d] * sh" % (i, i, i, i); assert k in t; t = t.replace(k, k + " * (q_c0[q, %d] + ms * q_ca[q, %d] + mt * q_cb[q, %d])" % (i, i, i))
+    f = S_ + "/ile/terrain/cache/moteur24_couleurs.py"
+    if not os.path.exists(f) or open(f).read() != t: open(f, "w").write(t)
+    sys.path.append(S_ + "/ile/terrain/cache"); m = importlib.import_module("moteur24_couleurs"); simple = moteur24.rendre
+    moteur24.rendre = lambda *a: simple(*a) if len(a) == 64 else m.rendre(*a)
+
+
+_moteur()
+
+
 class SceneIle(AP.Scene):
     """Blocs [y, z, x] (identifiants de blocs.py) -> scène complète."""
 
@@ -33,7 +49,10 @@ class SceneIle(AP.Scene):
         noms = [B.NOMS[i] or "minecraft:air" for i in u]; b = inv.reshape(A.shape).astype(np.uint16)
         if noms[0] != "minecraft:air": noms.insert(0, "minecraft:air"); b += 1
         super().__init__(b, noms, org, biome)
-        apercu24.poser(self); self._cuire()
+        apercu24.poser(self)
+        for k in self.noms:                                          # rameaux : dessins du jeu, pas des boîtes provisoires
+            if "apercu_branche" in k: AP._reel[k.split("[")[0]] = True
+        self._cuire()
         try: self.t = Tf.SceneTouffes(self)
         except ValueError: self.t = None                              # aucune feuille ici
 

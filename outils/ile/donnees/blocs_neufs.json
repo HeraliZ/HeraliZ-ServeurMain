@@ -531,6 +531,20 @@
 "apercu": "minecraft:yellow_terracotta",
 "note": "panneaux d'aluminium anodisé jaune sourd, joints fins, sans brillance (couloir de la centrale)"
 },
+"heraliz_decors:panneau_cadrans": {
+"p": {},
+"plein": true,
+"opaque": true,
+"apercu": "minecraft:light_gray_concrete",
+"note": "tôle gris clair des années 70 : rangées de petits cadrans ronds à aiguille, interrupteurs, voyants éteints ; joint fin, se répète"
+},
+"heraliz_decors:panneau_synoptique": {
+"p": {},
+"plein": true,
+"opaque": true,
+"apercu": "minecraft:cyan_terracotta",
+"note": "tôle vert d'eau passé, lignes blanches et symboles simples (vannes, cuves) comme un schéma d'usine, aucun texte"
+},
 "heraliz_decors:gros_tuyau_jaune": {
 "p": {
 "north": [

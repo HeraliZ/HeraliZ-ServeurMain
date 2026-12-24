@@ -106,7 +106,9 @@ LETTRES = {k: v.split("/") for k, v in {
 EQUIV = {"t1_vestiaire": "casiers_ecole", "t1_classeur_metal": "classeur_metal", "t1_fauteuil": "fauteuil_use", "t1_canape": "canape_use", "t1_bibliotheque": "bibliotheque", "t1_lave_linge": "machine_a_laver",
          "t2_frigo": "refrigerateur", "t1_table_chevet": "table_chevet", "t1_meuble_vasque": "lavabo_colonne", "t1_cuisiniere": "cuisine_plaques", "t1_element_cuisine": "cuisine_meuble_bas",
          "t1_meuble_tv": "meuble_tele", "t1_chariot_menage": "=air", "t1_distributeur_snacks": "=air", "t2_buffet": "=air", "t1_poubelle_cuisine": "poubelle_bureau", "t1_cartons_demenagement": "cartons_archives",
-         "t1_cartons_ecrases": "cartons_eventres", "t2_cartons": "cartons_archives", "t1_etagere_garage": "=air", "t2_commode": "=air", "t2_armoire": "=air", "t1_matelas": "=air", "t1_bureau_ecolier": "pupitre_ecole"}
+         "t1_cartons_ecrases": "cartons_eventres", "t2_cartons": "cartons_archives", "t1_etagere_garage": "=air", "t2_commode": "=air", "t2_armoire": "=air", "t1_matelas": "=air", "t1_bureau_ecolier": "pupitre_ecole",
+         "t1_range_chaussures": "=air", "t1_tas_vetements": "=air", "t1_sacs_poubelle": "=air", "t2_valises_anciennes": "=air", "t1_coffre_jouets": "=air", "t1_poussette": "=air", "t2_etagere_conserves": "=air",
+         "t1_panier_linge": "=air", "t1_valise_ouverte": "=air"}
 
 
 def butin(leg, alea, garder=0.4):
@@ -298,6 +300,8 @@ class Ville:
                 if g[z][x] in leg:
                     par.setdefault(g[z][x], []).append((x, z))
         tables = {(x, z) for c, l in par.items() if any(t in leg[c] for t in TABLES) for x, z in l}
+        pris = set()
+        porte = lambda x, z: any(car(x + a, z + b) in "dDB_" for a, b in VEC.values())  # noqa: E731
         for c in sorted(par, key=lambda k: any(t in leg[k] for t in ("chaise", "tabouret"))):
             specs = [_case(e) for e in leg[c].split(" + ")]
             reste = set(par[c])
@@ -308,12 +312,14 @@ class Ville:
                 emp = empreinte(gen, nom)
                 mieux = None
                 assis = any(t in nom for t in ("chaise", "tabouret", "fauteuil_roulant")) and "renvers" not in nom
-                for f in ((face,) if face else ("south", "north", "east", "west")):
+                for large, f in [(g_, f_) for g_ in ((False, True) if len(emp) > 1 else (False,)) for f_ in ((face,) if face else ("south", "north", "east", "west"))]:
+                    if large and mieux:
+                        break
                     for o in emp:
                         d = cellule((o[0], 0, o[1]), f)
                         a = (p[0] - d[0], p[1] - d[2])
                         cel = [(a[0] + cellule((q[0], 0, q[1]), f)[0], a[1] + cellule((q[0], 0, q[1]), f)[2]) for q in emp]
-                        if not all(q in reste for q in cel):
+                        if not all(q in reste or large and car(*q) == "." and q not in pris and not porte(*q) for q in cel):
                             continue
                         n = 0.0
                         av, ar = VEC[f], VEC[OPP[f]]
@@ -341,6 +347,7 @@ class Ville:
                     continue
                 _, f, a, cel = mieux
                 reste -= set(cel)
+                pris |= set(cel)
                 for gen, nom, hh, face in specs:
                     X, Y, Z = ox + a[0], y + 1 + hh, oz + a[1]
                     ff = face or f

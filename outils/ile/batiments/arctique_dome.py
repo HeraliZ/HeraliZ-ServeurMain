@@ -40,27 +40,22 @@ def arctique_dome(v, alea, o):
                 for yy in (f - 1, f - 2):
                     if v.lire(x, yy, z) == 1:
                         v.pose(x, yy, z, PG)
-    # ------------------------------------------------------------------ antenne : socle, fourche, parabole de 11 de large, source sur trépied
+    # ------------------------------------------------------------------ antenne : socle, mât, parabole de 11 de large tournée vers l'est, source sur trépied
     v.boite(c - 1, f + 1, c - 1, c + 1, f + 1, c + 1, PG)
-    v.boite(c, f + 2, c, c, f + 4, c, PG)
-    az, el = math.radians(-40), math.radians(38)
-    ax = np.array([math.cos(el) * math.cos(az), math.sin(el), math.cos(el) * math.sin(az)])
-    s0 = np.array([c, f + 4.6, c]) - ax * 0.4
-    for x in range(c - 7, c + 8):
-        for yy in range(f + 2, f + 13):
-            for z in range(c - 7, c + 8):
-                p = np.array([x, yy, z]) - s0
-                t = float(p @ ax)
-                r2 = float(p @ p) - t * t
-                if r2 <= 5.2 ** 2 and abs(t - r2 / 14.0) < 0.62 and v.lire(x, yy, z) in (0, 1):
-                    v.pose(x, yy, z, TB)
-    q = s0 + ax * 3.6
-    v.pose(*(int(round(k)) for k in q), PR)
-    for k in (1.6, 2.6):
-        r = s0 + ax * k
-        w = tuple(int(round(a)) for a in r)
-        if v.lire(*w) == 1:
-            v.pose(*w, "chain[axis=y]")
+    yc = f + 6
+    v.boite(c - 1, f + 2, c, c - 1, yc, c, PG)
+    for yy in range(yc - 5, yc + 6):
+        for z in range(c - 5, c + 6):
+            r = math.hypot(yy - yc, z - c)
+            if r < 5.4:
+                k = 0 if r < 2.6 else 1 if r < 4.2 else 2
+                if v.lire(c + k, yy, z) in (0, 1):
+                    v.pose(c + k, yy, z, "quartz_pillar" if r < 4.6 else PR)
+                if k and abs(z - c) + abs(yy - yc) in (3, 4) and (z == c or yy == yc) and v.lire(c + k - 1, yy, z) == 1:
+                    v.pose(c + k - 1, yy, z, PG)
+    for k in (1, 2, 3):
+        v.pose(c + k, yc, c, "chain[axis=x]")
+    v.pose(c + 4, yc, c, PR)
     # ------------------------------------------------------------------ local technique : baies, console, escalier vers la coupole
     etage(v, c - 7, y, c - 7, [
         "    .......    ",

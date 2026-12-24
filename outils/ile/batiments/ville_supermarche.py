@@ -90,8 +90,7 @@ def supermarche(v, alea, o):
     v.boite(ox + 1, 0, z1 + 1, ox + 31, 0, z1 + 6, "smooth_stone")
     for x in (10, 22):
         v.pose(ox + x, 4, z1 + 3, "c:neon_plafond[facing=north,lit=%s]" % ("true" if x == 10 else "false"))
-    b.enseigne("MARCHE", 5, 9, 32, "snow_block", "d:mur_prison_bas")
-    v.boite(ox + 4, 8, oz + 31, ox + 30, 8, oz + 31, P["cadre"])
+    b.enseigne("MARCHE", 5, 8, 32, "snow_block", "d:mur_prison_bas")
     # dehors : chariots abandonnés, quai
     for x, z in ((3, 34), (4, 34), (28, 35)):
         v.pose(ox + x, 1, oz + z, "cauldron")

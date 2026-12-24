@@ -100,7 +100,7 @@ def aero_terminal(v, alea, o):
          "=..n.,.+...+..P",
          "#Q.R...+...+..P",
          "###==####=###=#"]
-    legw = {"V": "t2_valise s", "W": "toilettes w", "h": "t1_etagere_garage w", "c": "convoyeur s", "b": "t1_valise_ouverte s", "Z": "t2_sac_sport s", "z": "t1_tas_vetements s",
+    legw = {"V": "t2_valise s", "W": "toilettes w", "h": "etagere_garage w", "c": "convoyeur s", "b": "t1_valise_ouverte s", "Z": "t2_sac_sport s", "z": "t1_tas_vetements s",
             "y": "t2_valise s", "k": "t1_chariot_menage s", "G": "t1_palette_cartons n",
             "K": "t3_bureau_police s", "C": "t3_caisse_douane s", "H": "t3_cage_scelles s", "Q": "t3_casier_police n", "R": "t3_casier_police n", "q": "classeur_tombe n", "n": "chaise_bureau n", "B": "bureau_metal s",
             "L": "lavabo_colonne e; miroir_mural e 2", "l": "lavabo_colonne e; miroir_mural e 2", "p": "toilettes w", "P": "toilettes w"}
@@ -137,8 +137,8 @@ def aero_terminal(v, alea, o):
          "J.t,...m...t,.#",
          "##%%%%#%%%%#%%#"]
     lege = {"r": "t2_frigo s", "R": "t2_congelateur_coffre s", "z": "t1_caisses_biere s", "F": "t2_etagere_conserves e", "S": "nourriture3_loot_nourriture_1 e", "E": "cuisine_meuble_bas s; cuisine_meuble_haut s 2",
-            "Q": "cuisine_evier s; cuisine_meuble_haut s 2", "P": "cuisine_plaques s; cuisine_hotte s 2", "C": "refrigerateur_ouvert s", "T": "d:table_metal s", "N": "t1_poubelle_cuisine s", "u": "t1_cuisiniere n",
-            "U": "t1_element_cuisine n", "D": "t1_mini_frigo w", "H": "t1_frigo_boissons s", "b": "comptoir_accueil s", "B": "t2_caisse_bouteilles s", "i": "tabouret_bar n", "t": "table_cuisine s",
+            "Q": "cuisine_evier s; cuisine_meuble_haut s 2", "P": "cuisine_plaques s; cuisine_hotte s 2", "C": "refrigerateur_ouvert s", "T": "d:table_metal s", "N": "poubelle_bureau s", "u": "t1_cuisiniere n",
+            "U": "nourriture2_cuisine_meuble_bas n", "D": "cuisine_meuble_bas w", "H": "t1_frigo_boissons s", "b": "comptoir_accueil s", "B": "t2_caisse_bouteilles s", "i": "tabouret_bar n", "t": "table_cuisine s",
             "k": "chaise_bois n", "J": "t1_distributeur_snacks e", "m": "table_renversee s"}
     etage(v, 0, 4, e, lege, 46, 8, mur=B_, cloison=M, sol="white_wool", sols=[(46, 15, 59, 20, "spruce_planks")], vitre=VITRE, lum=0.5, porte="b:door_office", allege=1, hv=2,
           portes={"^": "b:metal_door n"})
@@ -158,9 +158,9 @@ def aero_terminal(v, alea, o):
          ".C,C,..l+.....=",
          "p......p+I,I,.#",
          "##==#===##===##"]
-    legu = {"K": "t1_classeur_metal s", "F": "bibliotheque s", "B": "bureau_travail s", "n": "chaise_bureau n", "D": "t1_poubelle_metal e", "d": "t2_sacoche w", "G": "cuisine_meuble_bas s; cuisine_meuble_haut s 2",
+    legu = {"K": "t1_classeur_metal s", "F": "bibliotheque s", "B": "bureau_travail s", "n": "chaise_bureau n", "D": "poubelle_bureau e", "d": "t2_sacoche w", "G": "cuisine_meuble_bas s; cuisine_meuble_haut s 2",
             "g": "fontaine_eau s", "T": "table_cuisine s", "c": "chaise_bois n", "A": "etagere_archives s", "a": "cartons_eventres s", "Y": "cartons_archives w", "t": "tableau_blanc s 2", "C": "table_cuisine s",
-            "x": "chaise_bureau n", "L": "t1_mini_frigo w", "l": "photocopieur w", "p": "plante_morte n", "H": "t1_vestiaire s", "h": "t1_vestiaire s", "o": "t1_bureau_ecolier w", "I": "etagere_archives_vide n"}
+            "x": "chaise_bureau n", "L": "cuisine_meuble_bas w", "l": "photocopieur w", "p": "plante_morte n", "H": "t2_classeur_metal s", "h": "classeur_metal s", "o": "t1_bureau_ecolier w", "I": "etagere_archives_vide n"}
     etage(v, 5, 3, u, legu, 46, 8, mur=B_, cloison=M, sol="d:sol_prison", vitre=VITRE_G, lum=0.5, plafond=P)
     v.vide(45, 6, 14, 45, 8, 15)                                     # liaison mezzanine
     v.boite(45, 5, 14, 45, 5, 15, "d:sol_prison")

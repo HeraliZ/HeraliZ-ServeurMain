@@ -3,7 +3,6 @@ La largeur du volume est exactement celle de la maison, et le nu de la façade e
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from registre import batiment  # noqa: E402
 from _maisons import *  # noqa: E402,F401,F403
 
 PIERRE_ = "smooth_stone"
@@ -15,7 +14,7 @@ def corniche(v, x0, x1, z, y, m, f="south"):
         v.pose(x, y, z, st(m, OPP[f], "top"))
 
 
-@batiment("mitoyenne_brique", "maison", (10, 21, 20), niveau=1, zones=("tcherno", "valmont", "port", "belcourt"), cave=3, note="mitoyenne étroite en brique, 3 niveaux, escalier au milieu, cour derrière")
+@maison("mitoyenne_brique", "maison", (10, 21, 20), niveau=1, zones=("tcherno", "valmont", "port", "belcourt"), cave=3, note="mitoyenne étroite en brique, 3 niveaux, escalier au milieu, cour derrière")
 def mitoyenne_brique(v, alea, o):
     mur, soub, toit = choix(alea, o, "palette", [("d:brique_claire", "stone_bricks", TUILE_GRISE), ("white_terracotta", "gray_terracotta", ARDOISE), ("gray_terracotta", "stone_bricks", ARDOISE)])
     p = Pal(mur, soub, PIERRE_, toit, None, choix(alea, o, "porte", ["cherry_door", "dark_oak_door"]), chainage=False)
@@ -88,7 +87,7 @@ def mitoyenne_brique(v, alea, o):
     vieillir(v)
 
 
-@batiment("mitoyenne_oriel", "maison", (11, 20, 18), niveau=1, zones=("tcherno", "valmont", "port"), cave=3, note="mitoyenne à oriel et combles à la Mansart, 3 chambres")
+@maison("mitoyenne_oriel", "maison", (11, 20, 18), niveau=1, zones=("tcherno", "valmont", "port"), cave=3, note="mitoyenne à oriel et combles à la Mansart, 3 chambres")
 def mitoyenne_oriel(v, alea, o):
     mur, soub, toit = choix(alea, o, "palette", [("d:enduit_terre", "stone_bricks", ARDOISE), ("d:enduit_gris", "stone_bricks", TUILE_GRISE), ("white_concrete", "stone_bricks", ARDOISE)])
     p = Pal(mur, soub, PIERRE_, toit, None, "dark_oak_door", chainage=False, hsoub=1)
@@ -173,7 +172,7 @@ def mitoyenne_oriel(v, alea, o):
     vieillir(v)
 
 
-@batiment("mitoyenne_redents", "maison", (9, 22, 18), niveau=1, zones=("tcherno", "port", "belcourt"), cave=3, note="pignon à redents sur rue, atelier d'artisan en bas, logement au-dessus, comble habité")
+@maison("mitoyenne_redents", "maison", (9, 22, 18), niveau=1, zones=("tcherno", "port", "belcourt"), cave=3, note="pignon à redents sur rue, atelier d'artisan en bas, logement au-dessus, comble habité")
 def mitoyenne_redents(v, alea, o):
     mur, enc, toit = choix(alea, o, "palette", [("white_terracotta", PIERRE_, TUILE_BRUNE), ("gray_terracotta", PIERRE_, TUILE_GRISE), ("d:brique_claire", PIERRE_, TUILE_BRUNE)])
     p = Pal(mur, "stone_bricks", enc, toit, None, "d:porte_cloutee_sombre", chainage=True)
@@ -259,7 +258,7 @@ def mitoyenne_redents(v, alea, o):
     vieillir(v)
 
 
-@batiment("mitoyenne_boutique", "maison", (12, 17, 19), niveau=1, zones=("tcherno", "clairval", "valmont", "port"), cave=3, note="épicerie au rez-de-chaussée, deux niveaux de logement, toit-terrasse")
+@maison("mitoyenne_boutique", "maison", (12, 17, 19), niveau=1, zones=("tcherno", "clairval", "valmont", "port"), cave=3, note="épicerie au rez-de-chaussée, deux niveaux de logement, toit-terrasse")
 def mitoyenne_boutique(v, alea, o):
     mur, bois = choix(alea, o, "palette", [("d:enduit_gris", "dark_oak_planks"), ("orange_concrete", "dark_oak_planks"), ("d:enduit_terre", "spruce_planks"), ("white_concrete", "spruce_planks")])
     p = Pal(mur, "stone_bricks", PIERRE_, ARDOISE, None, "cherry_door", chainage=False)
@@ -349,7 +348,7 @@ def mitoyenne_boutique(v, alea, o):
     vieillir(v)
 
 
-@batiment("mitoyenne_porche", "maison", (12, 20, 18), niveau=1, zones=("tcherno", "valmont"), cave=3, note="passage couvert vers la cour, loge de gardien, deux niveaux à pans de bois")
+@maison("mitoyenne_porche", "maison", (12, 20, 18), niveau=1, zones=("tcherno", "valmont"), cave=3, note="passage couvert vers la cour, loge de gardien, deux niveaux à pans de bois")
 def mitoyenne_porche(v, alea, o):
     bois, torchis, toit = choix(alea, o, "palette", [("stripped_dark_oak_log", "d:enduit_gris", TUILE_GRISE), ("spruce_log", "orange_concrete", ARDOISE), ("stripped_dark_oak_log", "orange_concrete", TUILE_BRUNE)])
     p = Pal("d:pierre_seche", "d:pierre_seche", PIERRE_, toit, None, "dark_oak_door", chainage=False)

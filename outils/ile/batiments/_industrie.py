@@ -212,7 +212,8 @@ def escalier_droit(v, x, y, z, face, n, bloc="d:tole_larmee_escalier", largeur=1
 
 def cage(v, x, y, z, h, sens="north", large=1, bloc="d:beton_banche_escalier", palier="d:beton_piste", trou=0, entree=1, milieu=1):
     """Escalier à deux volées. (x, z) : case avant gauche en regardant vers `sens`, au départ (palier d'entrée de `entree` cases). h : d'un plancher au suivant. Volée A à droite,
-    B à gauche en revenant. Emprise : (2 x large + trou) sur (entree + nA + milieu). Renvoie (nA, nB, longueur)."""
+    B à gauche en revenant. Emprise : (2 x large + trou) sur (entree + nA + milieu). Renvoie (nA, nB, longueur).
+    Cage de 5 cases de profondeur : entree=1 pour h=5, entree=2 pour h=4 (mêmes paliers empilés) ; les 3 cases du fond sont des « s » à l'étage. Cage de 4 : h=4, entree=1."""
     f, r = VEC[sens], VEC[DROITE[sens]]
     nA = (h + 1) // 2
     nB = h - nA
@@ -508,6 +509,7 @@ class Bat:
                 elif c not in " .,s_*" and c not in DUR:
                     v.avis.append("plan : lettre inconnue « %s » en %d,%d (y %d)" % (c, x, z, y))
         tables = {(x, z) for c, l in par.items() if any(t in leg[c] for t in TABLES) and "chaise" not in leg[c].split("+")[0] for x, z in l}
+        sieges = {(x, z) for c, l in par.items() if any(t in leg[c] for t in ASSIS) and "siege" not in leg[c] for x, z in l}
         for c in sorted(par, key=lambda k: any(t in leg[k] for t in ASSIS)):
             reste = set(par[c])
             for p in par[c]:
@@ -522,6 +524,7 @@ class Bat:
                 gen, nom, hh, face = specs[0]
                 emp = empreinte(gen, nom)
                 assis = any(t in nom for t in ASSIS) and "renvers" not in nom
+                table = any(t in nom for t in ("bureau", "pupitre", "paillasse", "console")) and "chaise" not in nom
                 mieux = None
                 for f in ((face,) if face else HOR[2:] + HOR[:2]):
                     for o in emp:
@@ -542,6 +545,8 @@ class Bat:
                                 n += -4 if k in DUR and k not in "de&" else 1 if k in ".,s" or k in "de_*&" else 0.1
                                 if assis and r in tables:
                                     n += 6
+                                if table and r in sieges:
+                                    n += 5
                             for s in (VEC[DROITE[f]], VEC[GAUCHE[f]]):
                                 r = (q[0] + s[0], q[1] + s[1])
                                 if r not in cel and car(*r) in "de_DB":
@@ -691,6 +696,52 @@ LEGENDE = {
 }
 
 
+CADRANS = ou("d:panneau_cadrans", "lodestone")
+SYNOPTIQUE = ou("d:panneau_synoptique", "lime_wool")
+
+
+class Toile:
+    """Grille de lettres où l'on trace les murs et colle les pièces (chacune écrite dans son coin) ; .texte() donne le plan pour Bat.etage."""
+
+    def __init__(s, l, p, fond="."):
+        s.l, s.p, s.g = l, p, [[fond] * l for _ in range(p)]
+
+    def mettre(s, x, z, c):
+        if 0 <= x < s.l and 0 <= z < s.p:
+            s.g[z][x] = c
+
+    def mur(s, x0, z0, x1, z1, c="+"):
+        for z in range(min(z0, z1), max(z0, z1) + 1):
+            for x in range(min(x0, x1), max(x0, x1) + 1):
+                s.mettre(x, z, c)
+        return s
+
+    def cadre(s, x0=0, z0=0, x1=None, z1=None, c="#"):
+        x1, z1 = s.l - 1 if x1 is None else x1, s.p - 1 if z1 is None else z1
+        return s.mur(x0, z0, x1, z0, c).mur(x0, z1, x1, z1, c).mur(x0, z0, x0, z1, c).mur(x1, z0, x1, z1, c)
+
+    def colle(s, x, z, texte):
+        """Colle un morceau de plan, son coin en (x, z) ; un espace laisse ce qui est dessous."""
+        for j, l in enumerate(texte.strip("\n").split("\n")):
+            for i, c in enumerate(l):
+                if c != " ":
+                    if not (0 <= x + i < s.l and 0 <= z + j < s.p):
+                        raise ValueError("pièce hors du plan en %d,%d" % (x + i, z + j))
+                    if s.g[z + j][x + i] in "#+|":
+                        raise ValueError("la pièce passe sur un mur en %d,%d (« %s »)" % (x + i, z + j, l))
+                    s.g[z + j][x + i] = c
+        return s
+
+    def met(s, c, *cases):
+        """Portes, fenêtres… : la lettre c sur des cases (x, z), même sur un mur."""
+        for x, z in cases:
+            s.mettre(x, z, c)
+        return s
+
+    def texte(s):
+        return "\n".join("".join(l) for l in s.g)
+
+
 def mettre(v, x, y, z, gen, nom, face):
     if gen == "loot":
         return v.conteneur(x, y, z, nom, face)
@@ -711,8 +762,9 @@ def objet(v, x, y, z, txt, face="south"):
 
 
 # ------------------------------------------------------------------------------------------------ toits de halls
-def toit_doux(v, x0, z0, x1, z1, y, dalle, plein, axe="x", debord=1, pignon=None, bord=None, trous=None):
-    """Deux pans de pente un demi-bloc par bloc. x0..z1 : contour hors tout des murs ; y : rangée posée juste au-dessus du mur ; axe : sens du faîtage. Renvoie la hauteur du faîte."""
+def toit_doux(v, x0, z0, x1, z1, y, dalle, plein, axe="x", debord=1, pignon=None, bord=None, trous=None, comble="air"):
+    """Deux pans de pente un demi-bloc par bloc. x0..z1 : contour hors tout des murs ; y : rangée posée juste au-dessus du mur ; axe : sens du faîtage. Renvoie la hauteur du faîte.
+    comble : ce qu'on met sous le toit (« air » si la pièce est ouverte jusqu'au toit, "" s'il y a un plafond : comble perdu)."""
     a0, a1, b0, b1 = (z0, z1, x0, x1) if axe == "x" else (x0, x1, z0, z1)
     top = y
     for a in range(a0 - debord, a1 + debord + 1):
@@ -730,9 +782,9 @@ def toit_doux(v, x0, z0, x1, z1, y, dalle, plein, axe="x", debord=1, pignon=None
                 v.pose(X, yy, Z, plein if t == "top" else avec(dalle, type=t))
             else:
                 if ded:
-                    for q in range(y, yy):
+                    for q in range(y, yy) if comble else ():
                         if v.lire(X, q, Z) == 0:
-                            v.pose(X, q, Z, "air")
+                            v.pose(X, q, Z, comble)
                 v.pose(X, yy, Z, avec(bord or dalle, type=t) if b in (b0 - debord, b1 + debord) else avec(dalle, type=t))
     return top
 
@@ -793,6 +845,18 @@ def fond(v, cases, prof=3, e="d:beton_banche", dessus=None):
         for k in range(1, (prof if (x, z) in b else 1) + 1):
             if v.dedans(x, -k, z) and v.lire(x, -k, z) == 0:
                 v.pose(x, -k, z, e)
+
+
+def machines(v, x0, y0, z0, x1, y1, z1):
+    """Dessus de machines, dalles hautes… : personne n'y monte. L'air qui les couvre devient « rien » (le contrôle les compterait comme une pièce sans accès)."""
+    v.controler(False)
+    A, V = v.a, v.vu
+    pl = np.array([i > 1 and bool(B.DEFS[B.base(i)]["plein"]) for i in range(len(NOMS))])
+    for y in range(max(1, y0), y1 + 1):
+        q = y + v.cave
+        s = A[q, z0:z1 + 1, x0:x1 + 1]
+        d = A[q - 1, z0:z1 + 1, x0:x1 + 1]
+        s[(s == 1) & pl[d] & ~V[q, z0:z1 + 1, x0:x1 + 1]] = 0
 
 
 def coupe_de(v, x0, y0, z0, x1, y1, z1, f):

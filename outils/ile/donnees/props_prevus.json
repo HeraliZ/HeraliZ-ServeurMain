@@ -4247,5 +4247,887 @@
 "8"
 ]
 }
+},
+"heraliz_decors:etagere_militaire": {
+"taille": [
+2,
+2,
+1
+],
+"note": "étagère pleine : caisses de munitions, casques, bidons, sacs kaki",
+"qui": "interieur",
+"vague": 3,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:etagere_militaire_penchee": {
+"taille": [
+2,
+2,
+1
+],
+"note": "à moitié tombée, appuyée à droite, contenu qui glisse : caisses de munitions, casques, bidons, sacs kaki",
+"qui": "interieur",
+"vague": 3,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:etagere_militaire_tombee": {
+"taille": [
+2,
+1,
+2
+],
+"note": "au sol, contenu répandu : caisses de munitions, casques, bidons, sacs kaki",
+"qui": "interieur",
+"vague": 3,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:etagere_medicale": {
+"taille": [
+2,
+2,
+1
+],
+"note": "étagère pleine : boîtes de médicaments, flacons, compresses, bacs blancs",
+"qui": "interieur",
+"vague": 3,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:etagere_medicale_penchee": {
+"taille": [
+2,
+2,
+1
+],
+"note": "à moitié tombée, appuyée à droite, contenu qui glisse : boîtes de médicaments, flacons, compresses, bacs blancs",
+"qui": "interieur",
+"vague": 3,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:etagere_medicale_tombee": {
+"taille": [
+2,
+1,
+2
+],
+"note": "au sol, contenu répandu : boîtes de médicaments, flacons, compresses, bacs blancs",
+"qui": "interieur",
+"vague": 3,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:etagere_garage": {
+"taille": [
+2,
+2,
+1
+],
+"note": "étagère pleine : pneus, bidons d'huile, outils, bacs",
+"qui": "interieur",
+"vague": 3,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:etagere_garage_penchee": {
+"taille": [
+2,
+2,
+1
+],
+"note": "à moitié tombée, appuyée à droite, contenu qui glisse : pneus, bidons d'huile, outils, bacs",
+"qui": "interieur",
+"vague": 3,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:etagere_garage_tombee": {
+"taille": [
+2,
+1,
+2
+],
+"note": "au sol, contenu répandu : pneus, bidons d'huile, outils, bacs",
+"qui": "interieur",
+"vague": 3,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:etagere_conserves": {
+"taille": [
+2,
+2,
+1
+],
+"note": "étagère pleine : conserves, bocaux, sacs de farine",
+"qui": "interieur",
+"vague": 3,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:etagere_conserves_penchee": {
+"taille": [
+2,
+2,
+1
+],
+"note": "à moitié tombée, appuyée à droite, contenu qui glisse : conserves, bocaux, sacs de farine",
+"qui": "interieur",
+"vague": 3,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:etagere_conserves_tombee": {
+"taille": [
+2,
+1,
+2
+],
+"note": "au sol, contenu répandu : conserves, bocaux, sacs de farine",
+"qui": "interieur",
+"vague": 3,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:etagere_labo": {
+"taille": [
+2,
+2,
+1
+],
+"note": "étagère pleine : caisses à échantillons, verrerie, instruments",
+"qui": "interieur",
+"vague": 3,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:etagere_labo_penchee": {
+"taille": [
+2,
+2,
+1
+],
+"note": "à moitié tombée, appuyée à droite, contenu qui glisse : caisses à échantillons, verrerie, instruments",
+"qui": "interieur",
+"vague": 3,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:etagere_labo_tombee": {
+"taille": [
+2,
+1,
+2
+],
+"note": "au sol, contenu répandu : caisses à échantillons, verrerie, instruments",
+"qui": "interieur",
+"vague": 3,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:etagere_scelles": {
+"taille": [
+2,
+2,
+1
+],
+"note": "étagère pleine : sacs de scellés, classeurs, objets sous plastique",
+"qui": "interieur",
+"vague": 3,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:etagere_scelles_penchee": {
+"taille": [
+2,
+2,
+1
+],
+"note": "à moitié tombée, appuyée à droite, contenu qui glisse : sacs de scellés, classeurs, objets sous plastique",
+"qui": "interieur",
+"vague": 3,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:etagere_scelles_tombee": {
+"taille": [
+2,
+1,
+2
+],
+"note": "au sol, contenu répandu : sacs de scellés, classeurs, objets sous plastique",
+"qui": "interieur",
+"vague": 3,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:etagere_atelier": {
+"taille": [
+2,
+2,
+1
+],
+"note": "étagère pleine : pièces de machine, bobines, caisses à outils",
+"qui": "interieur",
+"vague": 3,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:etagere_atelier_penchee": {
+"taille": [
+2,
+2,
+1
+],
+"note": "à moitié tombée, appuyée à droite, contenu qui glisse : pièces de machine, bobines, caisses à outils",
+"qui": "interieur",
+"vague": 3,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:etagere_atelier_tombee": {
+"taille": [
+2,
+1,
+2
+],
+"note": "au sol, contenu répandu : pièces de machine, bobines, caisses à outils",
+"qui": "interieur",
+"vague": 3,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:etagere_polaire": {
+"taille": [
+2,
+2,
+1
+],
+"note": "étagère pleine : matériel d'expédition, sacs, bidons givrés",
+"qui": "interieur",
+"vague": 3,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:etagere_polaire_penchee": {
+"taille": [
+2,
+2,
+1
+],
+"note": "à moitié tombée, appuyée à droite, contenu qui glisse : matériel d'expédition, sacs, bidons givrés",
+"qui": "interieur",
+"vague": 3,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:etagere_polaire_tombee": {
+"taille": [
+2,
+1,
+2
+],
+"note": "au sol, contenu répandu : matériel d'expédition, sacs, bidons givrés",
+"qui": "interieur",
+"vague": 3,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:etagere_vetements": {
+"taille": [
+2,
+2,
+1
+],
+"note": "étagère pleine : piles de linge, chaussures, cartons",
+"qui": "interieur",
+"vague": 3,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:etagere_vetements_penchee": {
+"taille": [
+2,
+2,
+1
+],
+"note": "à moitié tombée, appuyée à droite, contenu qui glisse : piles de linge, chaussures, cartons",
+"qui": "interieur",
+"vague": 3,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:etagere_vetements_tombee": {
+"taille": [
+2,
+1,
+2
+],
+"note": "au sol, contenu répandu : piles de linge, chaussures, cartons",
+"qui": "interieur",
+"vague": 3,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:caisses_militaires_renversees": {
+"taille": [
+2,
+1,
+2
+],
+"note": "caisses kaki ouvertes, munitions et équipement répandus",
+"qui": "interieur",
+"vague": 3,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:cartons_medicaux_eventres": {
+"taille": [
+1,
+1,
+1
+],
+"note": "cartons blancs ouverts, boîtes et compresses au sol",
+"qui": "interieur",
+"vague": 3,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
+},
+"heraliz_decors:casier_militaire_ouvert": {
+"taille": [
+1,
+2,
+1
+],
+"note": "casier kaki, porte ouverte, affaires pêle-mêle",
+"qui": "interieur",
+"vague": 3,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:casier_militaire_tombe": {
+"taille": [
+1,
+1,
+2
+],
+"note": "casier kaki couché, porte ouverte",
+"qui": "interieur",
+"vague": 3,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:bureau_militaire": {
+"taille": [
+2,
+1,
+1
+],
+"note": "bureau kaki, radio, carte, lampe, dossiers",
+"qui": "interieur",
+"vague": 3,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:bureau_militaire_renverse": {
+"taille": [
+2,
+1,
+1
+],
+"note": "le même basculé, carte et radio au sol",
+"qui": "interieur",
+"vague": 3,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:armoire_fusils_ouverte": {
+"taille": [
+1,
+2,
+1
+],
+"note": "armoire à fusils forcée, presque vide",
+"qui": "interieur",
+"vague": 3,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
+},
+"heraliz_decors:etabli_outils": {
+"taille": [
+2,
+2,
+1
+],
+"note": "établi, panneau d'outils au mur, étau",
+"qui": "interieur",
+"vague": 3,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3"
+]
+}
+},
+"heraliz_decors:chariot_soins_renverse": {
+"taille": [
+1,
+1,
+2
+],
+"note": "chariot d'hôpital couché, tiroirs ouverts",
+"qui": "interieur",
+"vague": 3,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1"
+]
+}
 }
 }

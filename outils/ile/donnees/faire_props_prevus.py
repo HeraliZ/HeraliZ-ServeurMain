@@ -219,6 +219,22 @@ p("exterieur", 2, """
 balise_polaire|1x2x1|piquet et fanion rouge
 helice_avion|3x3x1|hélice à trois pales et cône
 """)
+# vague 3 (24/12, 9 h 25 : « exactement ce type de props pour absolument partout, en rapport avec la zone ») : la charpente des étagères d'archives, avec le contenu de chaque zone
+for _t, _d in (("militaire", "caisses de munitions, casques, bidons, sacs kaki"), ("medicale", "boîtes de médicaments, flacons, compresses, bacs blancs"), ("garage", "pneus, bidons d'huile, outils, bacs"),
+               ("conserves", "conserves, bocaux, sacs de farine"), ("labo", "caisses à échantillons, verrerie, instruments"), ("scelles", "sacs de scellés, classeurs, objets sous plastique"),
+               ("atelier", "pièces de machine, bobines, caisses à outils"), ("polaire", "matériel d'expédition, sacs, bidons givrés"), ("vetements", "piles de linge, chaussures, cartons")):
+    p("interieur", 3, "etagere_%s|2x2x1|étagère pleine : %s\netagere_%s_penchee|2x2x1|à moitié tombée, appuyée à droite, contenu qui glisse : %s\netagere_%s_tombee|2x1x2|au sol, contenu répandu : %s" % (_t, _d, _t, _d, _t, _d))
+p("interieur", 3, """
+caisses_militaires_renversees|2x1x2|caisses kaki ouvertes, munitions et équipement répandus
+cartons_medicaux_eventres|1x1x1|cartons blancs ouverts, boîtes et compresses au sol
+casier_militaire_ouvert|1x2x1|casier kaki, porte ouverte, affaires pêle-mêle
+casier_militaire_tombe|1x1x2|casier kaki couché, porte ouverte
+bureau_militaire|2x1x1|bureau kaki, radio, carte, lampe, dossiers
+bureau_militaire_renverse|2x1x1|le même basculé, carte et radio au sol
+armoire_fusils_ouverte|1x2x1|armoire à fusils forcée, presque vide
+etabli_outils|2x2x1|établi, panneau d'outils au mur, étau
+chariot_soins_renverse|1x1x2|chariot d'hôpital couché, tiroirs ouverts
+""")
 json.dump(L, open(Path(__file__).with_name("props_prevus.json"), "w"), ensure_ascii=False, indent=0)
 from collections import Counter
 print(len(L), Counter((v["qui"], v["vague"]) for v in L.values()))

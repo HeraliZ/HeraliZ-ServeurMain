@@ -116,7 +116,7 @@ def chene(g, H, R):
 
 
 def hetre(g, H, R):
-    A = Arbre(g, "jungle_wood", "azalea", "jungle_fence", "oak")
+    A = Arbre(g, "acacia_wood", "azalea", "acacia_fence", "oak")
     r = A.r; larg = 2 if H >= 15 else 1
     h = int(H * 0.80); c = tronc(A, h, larg, r.uniform(0, 1.0), 0.70); A.pied(larg, 1.0)
     n = int(r.integers(8, 11)); a0 = r.uniform(0, 6.28); T = []
@@ -132,7 +132,7 @@ def hetre(g, H, R):
 
 def bouleau(g, H, R):
     A = Arbre(g, "birch_log[axis=y]", "birch", "birch_fence")
-    r = A.r; h = int(H * 0.88); c = tronc(A, h, 1, r.uniform(0.3, 1.8)); A.pied(1, 0.25)
+    r = A.r; h = int(H * 0.88); c = tronc(A, h, 1, r.uniform(0.3, 1.8))
     n = int(H * 0.75); a0 = r.uniform(0, 6.28)
     for k in range(n):
         t = k / (n - 1); y0 = h * (0.36 + 0.62 * t); an = a0 + k * 2.399 + r.normal(0, 0.2); l = R * math.sin(math.pi * min(0.94, 0.30 + 0.68 * t)) * r.uniform(0.75, 1.15)
@@ -202,7 +202,7 @@ def mort(g, H, noir=False):
 
 
 def saule(g, H, R):
-    A = Arbre(g, "oak_wood", "oak", "oak_fence", "birch")
+    A = Arbre(g, "mangrove_wood", "oak", "mangrove_fence", "birch")
     r = A.r; h = int(H * 0.55); c = tronc(A, h, 1 if H < 9 else 2, r.uniform(0.6, 2.0), 0.8); A.pied(1 if H < 9 else 2, 1.2)
     n = int(r.integers(6, 9)); a0 = r.uniform(0, 6.28)
     for k in range(n):

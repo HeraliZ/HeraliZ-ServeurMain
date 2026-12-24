@@ -174,6 +174,9 @@ def _proprietes(k):
 def _variantes(P, k):
     k, _, o = k.partition("#")
     n, pr = _p0(k)
+    if n in B.FOUILLABLES:                                          # meuble à fouiller : même dessin que le prop
+        q = B.FOUILLABLES[n]
+        return _variantes(P, B.ecrire(q, {"facing": pr.get("facing", "south"), **({"case": "0"} if "case" in B.DEFS[q]["p"] else {})}) + ("#" + o if o else ""))
     if n.startswith("heraliz_loot:") and "facing" in pr:
         c = n[13:]
         v = [[(1, {"model": "@%s,%s" % (c, pr["facing"])})]] if c in _ix else [[(p, dict(q, y=(q.get("y", 0) + YF[pr["facing"]]) % 360)) for p, q in l] for l in _v0(P, k)]
@@ -647,6 +650,26 @@ def planche(v, sortie, vues="tout", titre=None, biome="plains", nuit=False, defa
         v.l, v.p, v.h, ", cave de %d" % v.cave if v.cave else "", b["blocs"], b["conteneurs"], " ".join("%s:%d" % q for q in b["niveaux"].items()),
         "aucun défaut" if not defauts else "%d défaut(s) à corriger" % len(defauts)))
     return sc
+
+
+# portes à carte (modèle spécial du mod bunker) : dessinées par l'aide de l'équipe des bunkers
+try:
+    sys.path.insert(0, str(ICI / "batiments"))
+    import _portes_apercu
+    _portes_apercu.brancher(sys.modules[__name__])
+except Exception as _e:  # noqa: BLE001
+    print("[aperçu] portes à carte pas dessinées :", _e)
+
+
+# ------------------------------------------------------------------------------------------ modèles OBJ
+# 24/12, à l'attention de villes_est : ajouté par l'équipe des props d'extérieur, avec l'accord du coordinateur. rendu_obj.py remplace la classe Scene et complète
+# le moteur : ombre cuite dans la couleur des sommets (palmiers), palmes et auvents qui se croisent dans une même case, ombre de face du vrai jeu, matières lumineuses.
+# Rien d'autre ne change (mêmes fonctions, mêmes images à 0,3 % près sur une maison, scène un peu plus rapide). En cas de souci : enlever ces six lignes.
+try:
+    import rendu_obj  # noqa: E402
+    rendu_obj.brancher(sys.modules[__name__])
+except Exception as _e:
+    print("[aperçu] rendu_obj non branché :", _e)
 
 
 def main():

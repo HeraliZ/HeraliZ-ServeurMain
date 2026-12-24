@@ -569,7 +569,7 @@ def gaz_torchere(v, alea, o):
     for y in range(H - 1, H + 3):
         for dx, dz in list(VEC.values()) + [(0, 0)]:
             v.pose(cx + dx, y, cz + dz, "d:panneau_carlingue_brule" if (dx or dz) or y < H + 2 else "air")
-    v.pose(cx, H + 2, cz, "coal_block") if False else None
+    v.pose(cx, H + 2, cz, "basalt") if False else None
     # plateforme haute, feux rouges
     pl = rect(cx - 3, cz - 3, cx + 3, cz + 3) - {(cx, cz)}
     for x, z in pl:
@@ -715,7 +715,7 @@ def gaz_distillation(v, alea, o):
         for x, z in couronne(rond(9, 10.5, 1.5)) if False else {(8, 10), (8, 11), (9, 9), (10, 9), (9, 12), (10, 12), (11, 10), (11, 11)}:
             v.pose(x, y, z, "d:panneau_polaire_rouge" if y >= 40 or 34 <= y < 37 else "d:panneau_polaire_blanc" if y >= 34 else "d:beton_polaire")
         for x, z in ((9, 10), (9, 11), (10, 10), (10, 11)):
-            v.pose(x, y, z, "coal_block" if y < 43 else "")
+            v.pose(x, y, z, "basalt" if y < 43 else "")
     pal = rond(9.5, 10.5, 3.2) - rond(9.5, 10.5, 1.6)
     plancher(v, pal, 31, garde_=False)
     garde(v, pal | rond(9.5, 10.5, 1.6), 31, sauf={(9, 14), (9, 7)})

@@ -97,3 +97,37 @@ def niveaux(R, mini=22):
             n[i] = cur
         q["n"] = n
     return R
+
+
+def tetes(e, brut, R, h, libre, mini=8000.0, pas=2.0):
+    """Ruisseaux en amont des têtes de rivière, hors des zones gelées : de la largeur de la rivière à un filet d'eau. Même forme que R."""
+    n = e["mer"].shape[0]; a, r, hh, mer = (e[k].ravel() for k in ("A", "r", "h", "mer"))
+    ordre = np.argsort(r, kind="stable"); rr = r[ordre]; out = []
+    for i, (q0, q) in enumerate(zip(brut, R)):
+        if q is None or len(q["x"]) < 20: continue
+        k = int(q0["cases"][-1]); L = [k]
+        while a[k] >= mini and len(L) < 260:
+            u, v = np.searchsorted(rr, [k, k + 1]); d = ordre[u:v]; d = d[(d != k) & ~mer[d]]
+            if not len(d): break
+            k = int(d[a[d].argmax()])
+            if hh[k] > 62 or (len(L) > 8 and hh[k] - hh[L[-8]] > 8 * 1.2 * pas * 0.45): break
+            L.append(k)
+        L = np.array(L); x, z = (L % n + 0.5) * pas - 2048, (L // n + 0.5) * pas - 2048
+        x[0], z[0] = q["x"][-1], q["z"][-1]
+        u, v = np.clip((z + 2048).astype(int), 0, 4095), np.clip((x + 2048).astype(int), 0, 4095)
+        ok = libre[u, v] > 0.995; m = len(ok) if ok.all() else int(np.argmin(ok)); x, z, L = x[:m], z[:m], L[:m]
+        if m < 14: continue
+        l = np.concatenate([[0], np.cumsum(np.hypot(np.diff(x), np.diff(z)))]); t = np.arange(0, l[-1], 1.0)
+        x, z = np.interp(t, l, x), np.interp(t, l, z); g = 9; k = np.minimum(np.arange(len(t)), 16) / 16.0
+        x = nd.gaussian_filter1d(x, g, mode="nearest") * k + x * (1 - k); z = nd.gaussian_filter1d(z, g, mode="nearest") * k + z * (1 - k)
+        if len(t) < 30: continue
+        u, v = np.clip(np.floor(z + 2048).astype(int), 0, 4095), np.clip(np.floor(x + 2048).astype(int), 0, 4095)
+        f = np.maximum.accumulate(nd.gaussian_filter1d(h[u, v].astype(float), 6, mode="nearest")); w0 = float(q["w"][-1])
+        w = np.maximum(w0 * (1 - t / t[-1]) ** 0.75, 0.72); w = np.minimum(w, w0)
+        nv = np.zeros(len(t), int); cur = int(q["n"][-1]); der = -9
+        for j in range(len(t)):
+            b = int(math.floor(f[j] - 0.9)) - cur
+            if b >= 1 and j - der >= 5: cur += min(b, 1 + int(b > 3) + int(b > 6)); der = j
+            nv[j] = cur
+        out.append(dict(x=x, z=z, w=w, n=nv, de=i))
+    return out

@@ -2,7 +2,6 @@
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from registre import batiment  # noqa: E402
 from _maisons import *  # noqa: E402,F401,F403
 
 CREME = Pal("white_concrete", "stone_bricks", "smooth_stone", TUILE_BRUNE, "spruce_trapdoor", "dark_oak_door")
@@ -14,7 +13,7 @@ CLAIRE = Pal("d:brique_claire", "stone_bricks", "smooth_stone", TUILE_GRISE, Non
 BLANCHE = Pal("white_terracotta", "gray_terracotta", "smooth_stone", ARDOISE, None, "dark_oak_door")
 
 
-@batiment("maison_village_lucarnes", "maison", (18, 20, 17), niveau=1, zones=("clairval", "valmont", "tcherno"), cave=3, note="crépi, deux lucarnes, 3 chambres, grenier")
+@maison("maison_village_lucarnes", "maison", (18, 20, 17), niveau=1, zones=("clairval", "valmont", "tcherno"), cave=3, note="crépi, deux lucarnes, 3 chambres, grenier")
 def maison_village_lucarnes(v, alea, o):
     p = choix(alea, o, "palette", [SABLE, GRIS, TAUPE, CREME])
     carrelage = choix(alea, o, "carrelage", ["d:carrelage_damier", "d:carrelage_blanc", "white_wool"])
@@ -77,7 +76,7 @@ def maison_village_lucarnes(v, alea, o):
     vieillir(v)
 
 
-@batiment("maison_brique_equerre", "maison", (18, 18, 18), niveau=1, zones=("clairval", "tcherno"), cave=3, note="deux ailes en équerre, grande baie, 2 grandes chambres")
+@maison("maison_brique_equerre", "maison", (18, 18, 18), niveau=1, zones=("clairval", "tcherno"), cave=3, note="deux ailes en équerre, grande baie, 2 grandes chambres")
 def maison_brique_equerre(v, alea, o):
     p = choix(alea, o, "palette", [BLANCHE, SABLE, CLAIRE, BRIQUE])
     c = choix(alea, o, "carrelage", ["d:carrelage_damier", "d:carrelage_blanc", "white_wool"])
@@ -142,7 +141,7 @@ def maison_brique_equerre(v, alea, o):
     vieillir(v)
 
 
-@batiment("maison_plain_pied", "maison", (23, 8, 17), niveau=1, zones=("clairval", "tcherno"), cave=3, note="plain-pied des années 60, abri voiture, 2 chambres")
+@maison("maison_plain_pied", "maison", (23, 8, 17), niveau=1, zones=("clairval", "tcherno"), cave=3, note="plain-pied des années 60, abri voiture, 2 chambres")
 def maison_plain_pied(v, alea, o):
     p = choix(alea, o, "palette", [Pal("orange_concrete", "stone_bricks", "spruce_planks", TUILE_GRISE, None, "dark_oak_door", chainage=False), Pal("white_concrete", "d:pierre_seche", "dark_oak_planks", TOLE, None, "cherry_door", chainage=False),
                                    Pal("d:brique_claire", "stone_bricks", "spruce_planks", TOLE, None, "dark_oak_door", chainage=False)])
@@ -196,7 +195,7 @@ def maison_plain_pied(v, alea, o):
     vieillir(v)
 
 
-@batiment("maison_colombages", "maison", (15, 21, 18), niveau=1, zones=("valmont", "tcherno"), cave=7, note="pans de bois en encorbellement, pignon sur rue, cave, 2 chambres, grenier")
+@maison("maison_colombages", "maison", (15, 21, 18), niveau=1, zones=("valmont", "tcherno"), cave=7, note="pans de bois en encorbellement, pignon sur rue, cave, 2 chambres, grenier")
 def maison_colombages(v, alea, o):
     bois, torchis = choix(alea, o, "pans", [("stripped_dark_oak_log", "orange_concrete"), ("spruce_log", "white_concrete"), ("stripped_dark_oak_log", "white_concrete")])
     toit = choix(alea, o, "toit", [TUILE_BRUNE, ARGENT, CHAUME])

@@ -15,9 +15,8 @@ def arctique_garage(v, alea, o):
     v.vide(X0 + 1, 1, Z0 + 1, X1 - 1, 8, Z1 - 1)
     v.murs(X0, 1, Z0, X1, 1, Z1, BP)
     v.murs(X0, 2, Z0, X1, 8, Z1, PB)
-    for z in range(Z0, Z1 + 1):                                          # le toit : une grande pente douce vers l'arrière, versant court devant
-        pass
     v.toit_pentes(X0, Z0, X1, Z1, 9, "d:panneau_polaire_gris_escalier", axe="x", pignon=PB, debord=1, pente=0.5)
+    fermer_pignon(v, (("x", X0), ("x", X1)), 9, 18)
     for x in range(X0, X1 + 1, 13):                                      # travées
         for z in (Z0 - 1, Z1 + 1):
             v.boite(x if x < X1 else X1, -3, z, x if x < X1 else X1, 8, z, PG)
@@ -113,4 +112,5 @@ def arctique_garage(v, alea, o):
             v.boite(x, 4, z, x, 5, z + 2, "glass_pane")
     v.porte(X0, 1, 11, "b:metal_door", "west"); v.pose(X0, 3, 11, PO); v.entree(X0 - 1, 11, "west", principale=False)
     # rampe de neige tassée devant les portes, traces
+    hors_circulation(v, 3, 7, 11, 39, 15, 26)
     neige(v, 0, 0, 42, 34, 8, 0.6, 4)
