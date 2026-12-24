@@ -370,6 +370,13 @@ final class Script {
         } else if (o.has("conduire")) {
             conduite = true;
             Conduire.lancer(mc, o, s -> journal(mc, s));
+        } else if (o.has("reglage_recu")) {
+            // {"reglage_recu": "monterArmeEnMain", "valeur": true} : réglage vrai/faux de heraliz_affichage-server.toml, comme si le serveur l'avait envoyé à ce joueur
+            try {
+                Class.forName("fr.heraliz.noyau.AffichageConfig").getField(o.get("reglage_recu").getAsString()).setBoolean(null, o.get("valeur").getAsBoolean());
+            } catch (ReflectiveOperationException ex) {
+                journal(mc, "réglage impossible : " + ex);
+            }
         } else if (o.has("monter") || o.has("plein") || o.has("descendre")) {
             gestes = true;
             ABord.lancer(o, s -> journal(mc, s), (k, action) -> entree(mc, k.getKey(), action));

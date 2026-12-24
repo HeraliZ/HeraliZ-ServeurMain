@@ -21,6 +21,7 @@ public final class AffichageConfig {
    private static final ForgeConfigSpec.BooleanValue TABLEAU_VEHICULES;
    private static final ForgeConfigSpec.EnumValue<Noms> NOMS_CARTE;
    private static final ForgeConfigSpec.BooleanValue JAUGES_A_BORD;
+   private static final ForgeConfigSpec.BooleanValue MONTER_ARME_EN_MAIN;
 
    static {
       ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
@@ -47,6 +48,10 @@ public final class AffichageConfig {
             .defineEnum("noms_carte", Noms.TOUS);
       JAUGES_A_BORD = b.comment("Vie, faim, armure et air à bord d'un véhicule : true = visibles comme à pied (24/12) ; false = cachés, comme le mod des véhicules le fait.")
             .define("jauges_a_bord", true);
+      MONTER_ARME_EN_MAIN = b.comment("Clic droit sur un véhicule avec une arme à feu ou de mêlée en main (24/12) : false = l'arme vise ou frappe, comme avant ; true = le",
+            "joueur monte (ou ouvre la portière), sauf s'il vise déjà ou s'il est accroupi. Attention : à couvert derrière une voiture, un clic droit",
+            "pour viser l'assoit au volant. Dans les deux cas, la touche « Interagir avec l'arme » (O) fait monter arme en main.")
+            .define("monter_arme_en_main", false);
       b.pop();
       SPEC = b.build();
    }
@@ -64,6 +69,8 @@ public final class AffichageConfig {
    public static volatile Noms nomsCarte = Noms.TOUS;
    /** Vie, faim, armure et air laissés à l'écran à bord ({@code JaugesABord}). */
    public static volatile boolean jaugesABord = true;
+   /** Clic droit arme en main sur un véhicule : monter au lieu de viser ({@code PortesEnMain}). */
+   public static volatile boolean monterArmeEnMain;
 
    private AffichageConfig() {}
 
@@ -80,6 +87,7 @@ public final class AffichageConfig {
       tableauVehicules = TABLEAU_VEHICULES.get();
       nomsCarte = NOMS_CARTE.get();
       jaugesABord = JAUGES_A_BORD.get();
+      monterArmeEnMain = MONTER_ARME_EN_MAIN.get();
    }
 
    /** Meubles légers permis par le serveur (true tant que rien n'est reçu). */

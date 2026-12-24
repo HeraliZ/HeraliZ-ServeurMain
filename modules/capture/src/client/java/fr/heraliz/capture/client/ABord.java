@@ -36,6 +36,7 @@ import java.util.function.Consumer;
  * <pre>{@code
  * {"plein": 100}                             tant de pour cent dans le réservoir : jerricans en main, un clic droit chacun (12,5 % au plus)
  * {"monter": "fourgon", "cote": "gauche"}    clic droit de la souris, le viseur sur la carrosserie ; "passager": true, puis touche « changer de place »
+ * {"monter": "moto", "avec": "key.tacz.interact.desc"}   par cette touche au lieu du clic droit ; "refus": true : réussi s'il reste à pied
  * {"descendre": true}                        touche S'accroupir
  * }</pre>
  * Véhicule : le plus proche (24 blocs), de ce nom s'il est donné (fourgon, buggy, moto, camion ; {@code "vehicule"} pour « plein »).
@@ -56,7 +57,9 @@ final class ABord {
     private final BiConsumer<KeyMapping, Integer> touche;
     private final String etape, nom, cote;
     private final double distance, plein;
-    private final boolean passager;
+    private final boolean passager, refus;
+    /** Touche ou bouton qui fait monter ; vide : « Utiliser » (clic droit). */
+    private final String avec;
 
     private AbstractVehicle voiture;
     private int phase, t, attente, clics, bidons, reste, place = -1;
@@ -73,6 +76,8 @@ final class ABord {
         cote = o.has("cote") ? o.get("cote").getAsString() : "";
         distance = o.has("distance") ? o.get("distance").getAsDouble() : 1.2;
         passager = o.has("passager") && o.get("passager").getAsBoolean();
+        refus = o.has("refus") && o.get("refus").getAsBoolean();
+        avec = o.has("avec") ? o.get("avec").getAsString() : "";
         plein = etape.equals("plein") ? Mth.clamp(o.get("plein").getAsDouble(), 0, 100) : 0;
     }
 
@@ -264,12 +269,12 @@ final class ABord {
                 return;
             }
             if (vise.isEmpty()) vise = String.format(Locale.ROOT, "viseur sur la carrosserie%s, à %.1f bloc des yeux (portée %.1f)", cote.isEmpty() ? "" : ", côté " + cote, h.getLocation().distanceTo(mc.player.getEyePosition()), mc.player.getEntityReach());
-            touche.accept(mc.options.keyUse, 1);
+            touche.accept(bouton(mc), 1);
             clics++;
             phase = 3;
             attente = 1;
         } else if (phase == 3) {
-            touche.accept(mc.options.keyUse, 0);
+            touche.accept(bouton(mc), 0);
             phase = 4;
             t = 0;
         } else {                   // réponse du serveur : essence en plus, ou à bord (assis) ; sinon la portière s'est ouverte, on reclique
@@ -280,7 +285,8 @@ final class ABord {
                     attente = 6;
                 }
             } else if (t > (faire ? 30 : 14)) {
-                if (faire || clics >= 3) fin(mc, false, (faire ? "le jerrican n'a rien ajouté" : "toujours pas à bord après " + clics + " clics droits") + " ; " + vise);
+                if (refus && clics >= 3) fin(mc, true, "reste à pied, comme voulu, après " + clics + " appuis" + avecQuoi(mc) + " ; " + vise);
+                else if (faire || clics >= 3) fin(mc, false, (faire ? "le jerrican n'a rien ajouté" : "toujours pas à bord après " + clics + " appuis" + avecQuoi(mc)) + " ; " + vise);
                 else phase = 1;
                 t = 0;
             }
@@ -304,7 +310,7 @@ final class ABord {
     private void assis(Minecraft mc) {
         KeyMapping changer = passager ? touche(mc, "key.ywzj_vehicle.change_seat.desc") : null;
         if (phase < 10) {
-            touche.accept(mc.options.keyUse, 0);
+            touche.accept(bouton(mc), 0);
             phase = 10;
             attente = 6;           // la liste des places arrive juste après
             t = 0;
@@ -326,8 +332,17 @@ final class ABord {
             }
         }
         boolean bon = passager ? s > 0 : s == 0 && voiture.getDriver() == mc.player;
-        fin(mc, bon, String.format(Locale.ROOT, "%s, réservoir à %.1f %% ; %s ; %d clic%s", s == 0 ? "au volant" : s > 0 ? "passager, place " + (s + 1) + " sur " + voiture.seats.size() : "à bord mais sans place", essence(voiture), vise,
-                clics, clics > 1 ? "s (portière ouverte par le premier)" : ""));
+        fin(mc, bon && !refus, (refus ? "monté alors qu'il devait rester à pied : " : "") + String.format(Locale.ROOT, "%s, réservoir à %.1f %% ; %s ; %d clic%s", s == 0 ? "au volant" : s > 0 ? "passager, place " + (s + 1) + " sur " + voiture.seats.size() : "à bord mais sans place", essence(voiture), vise,
+                clics, (clics > 1 ? "s (portière ouverte par le premier)" : "") + avecQuoi(mc)));
+    }
+
+    private KeyMapping bouton(Minecraft mc) {
+        return avec.isEmpty() ? mc.options.keyUse : touche(mc, avec);
+    }
+
+    private String avecQuoi(Minecraft mc) {
+        ItemStack main = mc.player.getMainHandItem();
+        return " (" + bouton(mc).getTranslatedKeyMessage().getString() + (main.isEmpty() ? ", main vide" : ", en main : " + ForgeRegistries.ITEMS.getKey(main.getItem())) + ")";
     }
 
     private static KeyMapping touche(Minecraft mc, String n) {

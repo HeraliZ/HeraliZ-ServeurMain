@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "ywzj_vehicle:hiace",
+      "required": false
+    },
+    {
+      "id": "ywzj_vehicle:wheeled_vehicle",
+      "required": false
+    },
+    {
+      "id": "ywzj_vehicle:motorcycle",
+      "required": false
+    },
+    {
+      "id": "ywzj_vehicle:dump_truck",
+      "required": false
+    }
+  ]
+}
