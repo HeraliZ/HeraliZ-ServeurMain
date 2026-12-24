@@ -32,7 +32,8 @@ def etats(pile, espace, nom):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--minecraft", type=Path)
-    ap.add_argument("--familles", default="rues,facades,toits,interieurs,industrie")
+    ap.add_argument("--familles", default="rues,facades,toits,interieurs,industrie,place")
+    ap.add_argument("--fichiers", type=Path, help="écrit la liste des fichiers posés : ce qu'ils remplacent, ou nouveau")
     o = ap.parse_args()
     fam = [f for f in o.familles.split(",") if (LOTS / ("ville_" + f)).is_dir()]
     racines = [LOTS / ("ville_" + f) / "assets" for f in fam]
@@ -52,6 +53,12 @@ def main():
                     textures.add(e + ":" + rel.split("/textures/")[1][:-4])
                 else:
                     modeles.add(rel)
+    if o.fichiers:
+        lignes = ["Fichiers des lots « ville » (chemins sous assets/ du pack heraliz_terrain). « nouveau » : le chemin n'existait dans aucun pack."]
+        for rel in sorted(vus):
+            q = avant.qui(rel)
+            lignes.append("%-11s %-78s %s" % (vus[rel][6:], rel, "nouveau" if q is None else "passe devant : " + q.nom))
+        o.fichiers.write_text("\n".join(lignes) + "\n", encoding="utf8")
     for t in sorted(textures):
         a, b = avant.texture(t), apres.texture(t)
         s = b[0].shape[0] * b[0].shape[1]
