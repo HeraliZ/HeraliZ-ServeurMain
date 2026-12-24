@@ -46,6 +46,11 @@ import java.util.TreeSet;
  * rendus PNG (actuel | C | écart ×4 ; de près, de loin, de dos) en moteur logiciel (textures, couleurs cuites, ombrage
  * des blocs, sans la lumière du monde).
  * <pre>java -cp &lt;classes&gt;:&lt;joml&gt; LodConteneurs &lt;textures&gt; &lt;sortie&gt; &lt;rendus: nom,nom|-&gt; [nom...]</pre>
+ * <p>
+ * Version « de loin » (24/12, {@link #choisirLoin}) : pour chaque conteneur, la plus large des mailles {@link #MAILLES} dont l'image, vue
+ * à 48 blocs dans une lunette x4, reste assez proche de la version de près (couleurs et silhouette, 6 vues). Sortie :
+ * {@code conteneurs_loin.txt}.
+ * <pre>LodConteneurs --loin &lt;textures&gt; &lt;conteneurs_lod.txt&gt; &lt;conteneurs_loin.txt&gt;</pre>
  */
 public final class LodConteneurs {
     private static final int S = Mesh.STRIDE;
@@ -63,11 +68,21 @@ public final class LodConteneurs {
     private static final float CELLULE = Allegement.CELLULE;
     private static final int TOURS = 16;
 
+    /** Version « de loin » : mailles essayées (px), écarts admis (couleur moyenne sur 255, silhouette en %), points par bloc, vues. */
+    private static final float[] MAILLES = {2.5f, 2f, 1.5f, 1f, 0.7f};
+    private static final double ECART_LOIN = 7, SILHOUETTE_LOIN = 10;
+    private static final int POINTS_LOIN = 64;
+    private static final float[][] VUES_LOIN = {{35, 12}, {125, 12}, {215, 12}, {305, 12}, {80, 3}, {10, 35}};
+
     private static BufferedImage[] pages;
 
     public static void main(String[] args) throws IOException {
         if (args[0].equals("--controle")) {
-            System.exit(controle(new File(args[1])));
+            System.exit(controle(new File(args[1]), new File(args[2])));
+            return;
+        }
+        if (args[0].equals("--loin")) {
+            choisirLoin(new File(args[1]), new File(args[2]), new File(args[3]));
             return;
         }
         File textures = new File(args[0]);
@@ -156,10 +171,11 @@ public final class LodConteneurs {
      * Contrôle rapide des données installées (sans rayons ni vues) : chaque conteneur a sa fiche, et le calcul du jeu
      * retrouve exactement l'empreinte écrite (sinon le jeu garderait ce modèle moins allégé). 0 : à jour, 1 : à refaire.
      */
-    private static int controle(File donnees) throws IOException {
-        Map<String, Allegement.Fiche> fiches;
-        try (java.io.Reader r = new java.io.InputStreamReader(new java.io.FileInputStream(donnees), StandardCharsets.UTF_8)) {
-            fiches = Allegement.lire(r);
+    private static int controle(File donnees, File loin) throws IOException {
+        Map<String, Allegement.Fiche> fiches = fiches(donnees);
+        Map<String, Allegement.FicheLoin> fichesLoin;
+        try (java.io.Reader r = new java.io.InputStreamReader(new java.io.FileInputStream(loin), StandardCharsets.UTF_8)) {
+            fichesLoin = Allegement.lireLoin(r);
         }
         int erreurs = 0;
         for (String nom : Conteneurs.noms()) {
@@ -168,6 +184,11 @@ public final class LodConteneurs {
             Allegement.Version v = f == null ? null : Allegement.calculer(m[0], f);
             String pb = f == null ? "absent des données" : v == null ? "nombre de faces changé" : f.simplifier() && !v.simplifiee()
                     ? "maillage changé (empreinte)" : null;
+            if (pb == null) {
+                Allegement.FicheLoin l = fichesLoin.get(nom);
+                if (l == null) pb = "absent des données « de loin »";
+                else if (l.cellule() > 0 && Allegement.calculerLoin(m[0], f, l) == null) pb = "version « de loin » changée";
+            }
             if (pb != null) {
                 System.out.println("[lod] " + nom + " : " + pb);
                 erreurs++;
@@ -180,6 +201,87 @@ public final class LodConteneurs {
             }
         }
         return erreurs == 0 ? 0 : 1;
+    }
+
+    private static Map<String, Allegement.Fiche> fiches(File donnees) throws IOException {
+        try (java.io.Reader r = new java.io.InputStreamReader(new java.io.FileInputStream(donnees), StandardCharsets.UTF_8)) {
+            return Allegement.lire(r);
+        }
+    }
+
+    /** Écrit la maille « de loin » de chaque conteneur (0 : aucune ne convient, il garde sa version de près). */
+    private static void choisirLoin(File textures, File donnees, File sortie) throws IOException {
+        pages = new BufferedImage[AtlasConteneurs.NOMS.length];
+        for (int k = 0; k < pages.length; k++) pages[k] = ImageIO.read(new File(textures, AtlasConteneurs.NOMS[k] + ".png"));
+        Map<String, Allegement.Fiche> fiches = fiches(donnees);
+        List<String> noms = new ArrayList<>();
+        for (String n : Conteneurs.noms()) noms.add(n);
+        Map<String, String> lignes = new java.util.concurrent.ConcurrentHashMap<>();
+        noms.parallelStream().forEach(nom -> {
+            Mesh[] m = Conteneurs.maillages(nom);
+            Allegement.Fiche f = fiches.get(nom);
+            Allegement.Version v = m == null || f == null ? null : Allegement.calculer(m[0], f);
+            if (v == null) return;
+            Geo plein = new Geo(m[0], m[1], null), pres = new Geo(v.garde(), m[1], plein);
+            String ligne = nom + " 0 " + v.faces();
+            for (float maille : MAILLES) {
+                Allegement.Version l = loin(m[0], f, maille);
+                if (l.faces() >= v.faces() * 0.8) continue;
+                double[] e = ecartsLoin(pres, new Geo(l.garde(), m[1], plein));
+                if (e[0] > ECART_LOIN || e[1] > SILHOUETTE_LOIN) continue;
+                ligne = String.format(Locale.ROOT, "%s %s %d", nom, maille, l.faces());
+                break;
+            }
+            lignes.put(nom, ligne);
+        });
+        int pres = 0, loin = 0;
+        try (PrintWriter txt = new PrintWriter(sortie, StandardCharsets.UTF_8)) {
+            txt.println("# Conteneurs de HeraliZ Loot vus de loin (Allegement.loin, DistanceConteneurs.java) : nom maille(px) faces ; maille 0 : pas de version de loin.");
+            txt.println("# ÉCRIT par python modules/loot/outils/lod_props.py --loin (ou --installer) : jamais à la main.");
+            for (String nom : noms) {
+                if (!lignes.containsKey(nom)) continue;
+                txt.println(lignes.get(nom));
+                pres += Allegement.calculer(Conteneurs.maillages(nom)[0], fiches.get(nom)).faces();
+                loin += Integer.parseInt(lignes.get(nom).split(" ")[2]);
+            }
+        }
+        System.out.printf("de près %d faces, de loin %d (%.0f %%)%n", pres, loin, 100.0 * loin / pres);
+    }
+
+    /** La version que le jeu calculera avec cette maille. */
+    private static Allegement.Version loin(Mesh opaque, Allegement.Fiche f, float maille) {
+        int n = opaque.vertexCount() / 4;
+        boolean[] retiree = new boolean[n], dessous = new boolean[n];
+        for (int i : f.retirees()) retiree[i] = true;
+        for (int i : f.dessous()) dessous[i] = true;
+        Allegement.Resultat r = Allegement.simplifier(opaque, retiree, dessous, null, maille);
+        return new Allegement.Version(r.garde(), r.dessous(), true);
+    }
+
+    /** Écart moyen des couleurs (0-255) et part de la silhouette qui change (%), à {@link #POINTS_LOIN} points par bloc. */
+    private static double[] ecartsLoin(Geo a, Geo b) {
+        float dim = Math.max(a.cadre[3] - a.cadre[0], Math.max(a.cadre[4] - a.cadre[1], a.cadre[5] - a.cadre[2])) / 16f;
+        int t = Math.max(8, Math.round(POINTS_LOIN * dim * 1.45f));
+        double couleur = 0, bord = 0;
+        for (float[] v : VUES_LOIN) {
+            BufferedImage x = a.rendu(t, 2, v[0], v[1]), y = b.rendu(t, 2, v[0], v[1]);
+            long somme = 0;
+            int n = 0, change = 0;
+            for (int j = 0; j < t; j++) {
+                int fond = x.getRGB(0, j);
+                for (int i = 0; i < t; i++) {
+                    int p = x.getRGB(i, j), q = y.getRGB(i, j);
+                    if (p == fond && q == fond) continue;
+                    n++;
+                    if (p == fond || q == fond) change++;
+                    for (int s = 0; s <= 16; s += 8) somme += Math.abs((p >> s & 255) - (q >> s & 255));
+                }
+            }
+            if (n == 0) continue;
+            couleur += somme / 3.0 / n;
+            bord += 100.0 * change / n;
+        }
+        return new double[]{couleur / VUES_LOIN.length, bord / VUES_LOIN.length};
     }
 
     private static int[] liste(Set<Integer> s) {

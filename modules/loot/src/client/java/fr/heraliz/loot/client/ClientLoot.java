@@ -19,6 +19,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.ModelEvent;
 import net.minecraftforge.client.event.ScreenEvent;
+import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.player.ItemTooltipEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -119,6 +120,12 @@ public final class ClientLoot {
             String nom = s.getTitle().getString().replaceFirst("^\\[[^\\]]*\\]\\s*", "");
             int palier = ConteneurBlock.palier(tc.getKey().substring(PREFIXE_BLOC.length()));
             e.setNewScreen(new EcranConteneur(s.getMenu(), mc.player.getInventory(), Component.literal(nom), palier));
+        }
+
+        /** Conteneurs dont le joueur s'approche ou s'éloigne : version de près ou de loin (24/12). */
+        @SubscribeEvent
+        public static void distanceConteneurs(TickEvent.ClientTickEvent e) {
+            if (e.phase == TickEvent.Phase.END) DistanceConteneurs.tick();
         }
 
         private static final String PREFIXE_BLOC = "block." + HeralizLoot.MODID + ".";

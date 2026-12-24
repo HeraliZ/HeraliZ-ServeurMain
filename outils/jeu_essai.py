@@ -17,7 +17,8 @@ et le serveur (étape « reseau » du script, Relais) ; {"taille": "640x360"} fe
 {"reglages": {"heralisz_tactical-server.toml": {"places_vues": "false"}}} valeurs changées dans defaultconfigs/ ou config/ de
 CE serveur d'essai (comparer avant / après) ; {"comme": "ci_tirs.json"} étapes et réglages repris d'un autre script ;
 {"textures": ["A_feuillages"]} et {"textures_bases": "maquettes/.../assets"} textures proposées, mises dans la copie d'essai du
-mod (vues avant / après) ;
+mod (vues avant / après) ; {"modeles": "maquettes/.../assets"} pareil pour plusieurs mods, un sous-dossier par mod ;
+{"configs": {"heraliz_loot-client.toml": "[rendu]\\n..."}} réglages du joueur, écrits dans config/ de son jeu ;
 {"largeur": 1920} largeur des images montrées dans le journal de la tâche (960 sinon).
 
 Le client entre comme un nouveau joueur : /register, puis le créateur de personnage (PREAMBULE). Sans ça, AuthMe ne le dit
@@ -237,6 +238,9 @@ def dossier_de_jeu(jeu, script, serveur, vue=None):
     modeles = script.get("options", {}).get("modeles")
     if modeles:         # modèles de plusieurs mods : un dossier « assets » du dépôt, un sous-dossier par mod
         assets_dans_jars(mods, RACINE / modeles)
+    for nom, texte in script.get("options", {}).get("configs", {}).items():      # réglages du joueur : {"mod-client.toml": "texte"}
+        (jeu / "config").mkdir(exist_ok=True)
+        (jeu / "config" / Path(nom).name).write_text(texte, encoding="utf-8")
     options = dict(OPTIONS, **({"renderDistance": str(vue)} if vue else {}))
     (jeu / "options.txt").write_text("".join("%s:%s\n" % kv for kv in options.items()), encoding="utf-8")
     (jeu / "capture").mkdir(exist_ok=True)

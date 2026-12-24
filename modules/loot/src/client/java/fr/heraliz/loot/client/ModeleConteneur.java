@@ -16,11 +16,13 @@ import net.minecraft.client.renderer.block.model.ItemTransforms;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.client.ChunkRenderTypeSet;
 import net.minecraftforge.client.model.data.ModelData;
@@ -35,7 +37,9 @@ import org.joml.Vector3f;
  * l'ombrage selon l'orientation sont cuits dans la couleur des sommets ; voyants et écrans en pleine lumière ; le verre
  * va dans la passe translucide. Remplace le modèle de blocs d'origine (dont on garde les vues d'objet et la particule).
  * Posé dans le monde, le maillage opaque est la version allégée de {@link Allegement} (31/10 ; réglage du joueur
- * {@code conteneurs_alleges} de {@code heraliz_loot-client.toml}, modèle complet si les données manquent).
+ * {@code conteneurs_alleges} de {@code heraliz_loot-client.toml}, modèle complet si les données manquent). Loin du joueur, une
+ * version trois fois plus légère encore ({@link Allegement#loin}, 24/12) : {@link DistanceConteneurs} dit laquelle au moment où le
+ * morceau de carte se construit, et le fait reconstruire quand le joueur s'approche ou s'éloigne.
  */
 public final class ModeleConteneur implements BakedModel {
     private static final ChunkRenderTypeSet OPAQUE = ChunkRenderTypeSet.of(RenderType.cutoutMipped());
@@ -46,13 +50,25 @@ public final class ModeleConteneur implements BakedModel {
     private final float yRot;
     /** Vue d'objet (inventaire, main) : le modèle est recadré pour remplir la case (grands réduits, petits agrandis). */
     private final boolean objet;
-    private volatile List<BakedQuad> opaques, verres, toutes;
-    /**
-     * Faces posées exactement sur un bord du bloc et tournées vers l'extérieur (dessous contre le sol, dos contre un
-     * mur…), par côté (indice {@link Direction#get3DDataValue}) : Minecraft ne les dessine pas quand un bloc plein les
-     * cache, comme pour n'importe quel bloc (24/10, sans rien changer à l'image). Vues d'objet : aucune.
-     */
-    private final List<BakedQuad>[] opaquesCote = vides(), verresCote = vides();
+    private volatile Vue pres, loin;
+
+    /** Faces de bloc d'une version du modèle (de près, de loin). */
+    private static final class Vue {
+        List<BakedQuad> opaques, verres, toutes;
+        /**
+         * Faces posées exactement sur un bord du bloc et tournées vers l'extérieur (dessous contre le sol, dos contre un
+         * mur…), par côté (indice {@link Direction#get3DDataValue}) : Minecraft ne les dessine pas quand un bloc plein les
+         * cache, comme pour n'importe quel bloc (24/10, sans rien changer à l'image). Vues d'objet : aucune.
+         */
+        final List<BakedQuad>[] opaquesCote = vides(), verresCote = vides();
+
+        private Vue finie() {
+            List<BakedQuad> t = new ArrayList<>(opaques);
+            t.addAll(verres);
+            toutes = t;
+            return this;
+        }
+    }
 
     @SuppressWarnings("unchecked")
     private static List<BakedQuad>[] vides() {
@@ -68,35 +84,57 @@ public final class ModeleConteneur implements BakedModel {
         this.objet = objet;
     }
 
-    private void preparer() {
-        if (toutes != null) return;
+    /** Les faces de la version demandée, fabriquées à la première demande. */
+    private Vue vue(boolean deLoin) {
+        Vue v = deLoin ? loin : pres;
+        if (v != null) return v;
         synchronized (this) {
-            if (toutes != null) return;
-            Mesh[] m = Conteneurs.maillages(nom);
-            TextureAtlasSprite[] pages = m == null ? null : pages(m);
-            if (pages == null) {
-                List<BakedQuad> l = new ArrayList<>(ancien.getQuads(null, null, RandomSource.create()));
-                for (Direction d : Direction.values()) l.addAll(ancien.getQuads(null, d, RandomSource.create()));
-                opaques = l;
-                verres = List.of();
-            } else {
-                // posé dans le monde : version allégée (faces cachées retirées, maillage simplifié, Allegement), sauf
-                // réglage du joueur ou données absentes / périmées ; vue d'objet : toujours le modèle complet
-                Allegement.Version v = objet || !ConfigLootClient.alleges() ? null : Allegement.de(nom, m[0]);
-                if (v == null) {
-                    opaques = cuire(m[0], pages, opaquesCote);
+            v = deLoin ? loin : pres;
+            if (v == null) {
+                Mesh[] m = Conteneurs.maillages(nom);
+                TextureAtlasSprite[] pages = m == null ? null : pages(m);
+                if (!deLoin) {
+                    pres = v = pages == null ? ancienne() : allegee(m, pages, objet || !ConfigLootClient.alleges() ? null : Allegement.de(nom, m[0]));
                 } else {
-                    opaques = cuire(v.garde(), pages, opaquesCote);
-                    // vues seulement par-dessous : avec les faces du côté bas, cachées par Minecraft si le bloc
-                    // d'en dessous est plein
-                    opaquesCote[Direction.DOWN.get3DDataValue()].addAll(cuire(v.dessous(), pages, opaquesCote));
+                    Allegement.Version l = pages == null ? null : Allegement.loin(nom, m[0]);
+                    loin = v = l == null ? vue(false) : allegee(m, pages, l);
                 }
-                verres = cuire(m[1], pages, verresCote);
             }
-            List<BakedQuad> t = new ArrayList<>(opaques);
-            t.addAll(verres);
-            toutes = t;
+            return v;
         }
+    }
+
+    /** Le modèle de blocs d'origine (page de texture manquante). */
+    private Vue ancienne() {
+        Vue v = new Vue();
+        v.opaques = new ArrayList<>(ancien.getQuads(null, null, RandomSource.create()));
+        for (Direction d : Direction.values()) v.opaques.addAll(ancien.getQuads(null, d, RandomSource.create()));
+        v.verres = List.of();
+        return v.finie();
+    }
+
+    /**
+     * Posé dans le monde : version allégée (faces cachées retirées, maillage simplifié, Allegement), sauf réglage du joueur ou
+     * données absentes / périmées ({@code a} null) ; vue d'objet : toujours le modèle complet.
+     */
+    private Vue allegee(Mesh[] m, TextureAtlasSprite[] pages, Allegement.Version a) {
+        Vue v = new Vue();
+        if (a == null) {
+            v.opaques = cuire(m[0], pages, v.opaquesCote);
+        } else {
+            v.opaques = cuire(a.garde(), pages, v.opaquesCote);
+            // vues seulement par-dessous : avec les faces du côté bas, cachées par Minecraft si le bloc
+            // d'en dessous est plein
+            v.opaquesCote[Direction.DOWN.get3DDataValue()].addAll(cuire(a.dessous(), pages, v.opaquesCote));
+        }
+        v.verres = cuire(m[1], pages, v.verresCote);
+        return v.finie();
+    }
+
+    /** Près ou loin ? Demandé par le terrain juste avant les faces ; rendu tel quel à {@link #getQuads}. */
+    @Override
+    public ModelData getModelData(BlockAndTintGetter level, BlockPos pos, BlockState st, ModelData data) {
+        return !objet && DistanceConteneurs.deLoin(pos) ? DistanceConteneurs.LOIN : data;
     }
 
     /** Les textures des pages d'atlas utilisées par le maillage (null si l'une manque : on garde l'ancien modèle). */
@@ -201,36 +239,34 @@ public final class ModeleConteneur implements BakedModel {
 
     @Override
     public List<BakedQuad> getQuads(BlockState st, Direction side, RandomSource r) {
-        preparer();
+        return faces(vue(false), side);
+    }
+
+    private static List<BakedQuad> faces(Vue v, Direction side) {
         if (side != null) {
-            List<BakedQuad> l = new ArrayList<>(opaquesCote[side.get3DDataValue()]);
-            l.addAll(verresCote[side.get3DDataValue()]);
+            List<BakedQuad> l = new ArrayList<>(v.opaquesCote[side.get3DDataValue()]);
+            l.addAll(v.verresCote[side.get3DDataValue()]);
             return l;
         }
-        return toutes;
+        return v.toutes;
     }
 
     @Override
     public List<BakedQuad> getQuads(BlockState st, Direction side, RandomSource r, ModelData data, RenderType type) {
-        preparer();
-        if (side != null) {
-            if (type == null) return getQuads(st, side, r);
-            return type == RenderType.translucent() ? verresCote[side.get3DDataValue()] : opaquesCote[side.get3DDataValue()];
-        }
-        if (type == null) return toutes;
-        return type == RenderType.translucent() ? verres : opaques;
+        Vue v = vue(data.has(DistanceConteneurs.DE_LOIN));
+        if (type == null) return faces(v, side);
+        if (side != null) return type == RenderType.translucent() ? v.verresCote[side.get3DDataValue()] : v.opaquesCote[side.get3DDataValue()];
+        return type == RenderType.translucent() ? v.verres : v.opaques;
     }
 
     @Override
     public ChunkRenderTypeSet getRenderTypes(BlockState st, RandomSource r, ModelData data) {
-        preparer();
-        return verres.isEmpty() ? OPAQUE : AVEC_VERRE;
+        return vue(data.has(DistanceConteneurs.DE_LOIN)).verres.isEmpty() ? OPAQUE : AVEC_VERRE;
     }
 
     @Override
     public List<RenderType> getRenderTypes(ItemStack st, boolean fabuleux) {
-        preparer();
-        return List.of(verres.isEmpty() ? Sheets.cutoutBlockSheet() : Sheets.translucentCullBlockSheet());
+        return List.of(vue(false).verres.isEmpty() ? Sheets.cutoutBlockSheet() : Sheets.translucentCullBlockSheet());
     }
 
     @Override
