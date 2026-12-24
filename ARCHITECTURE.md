@@ -625,6 +625,7 @@ monde ; on change un programme et l'île est refabriquée par GitHub.
 | Routes, rails, ponts, gares | `routes/appliquer.py`, `routes/reseau.json` | terrain retouché + tracés pour le mod |
 | Villes et lieux | `villes/<lieu>.py` : `VOIES`, `POSES`, `amenager()`, `VUES` (photos) | où va chaque bâtiment |
 | Bâtiments | `batiments/<thème>_*.py`, un programme par bâtiment (`registre.py`, `volume.py`) ; aides `_scenes.py` (pièces meublées), `_salles.py` (salles à carte), `_degats.py`, `_arbres3d.py` | 650 bâtiments différents environ |
+| Pièces garnies et lumière, sur chaque bâtiment, toutes seules (`registre.construire`) | `batiments/_garnir.py` (meubles d'usage dans les pièces pauvres, passages et portes à carte dégagés), puis `batiments/_lumiere.py` : `eclairer` (lampes manquantes) et `adoucir` (points invisibles `minecraft:light` : 9 au moins dans une pièce, 8 en souterrain, 7 en ruine) | aucune pièce vide ni noire |
 | Végétation | `terrain/vegetation.py`, `arbres.py` | arbres modelés, herbes |
 | Assemblage | `assembler.py plan`, puis `regions` ; montée de niveau de quelques meubles : `niveaux.py` | `region/*.mca` |
 | Données de jeu | `jeu.py` (zones de loot, territoires, extractions, arrivées, masque des bases, commandes) | `sorties/jeu/`, dont `depot/` (à recopier dans le dépôt) |
@@ -636,11 +637,18 @@ monde ; on change un programme et l'île est refabriquée par GitHub.
 - **À recopier dans le mod à chaque version livrée** (Release, `pour_le_mod.tar.gz`) : `ile.json` (lignes et bordures de route :
   `modules/monde/src/client/resources/assets/heralisz_utils/routes/`) et `reseau_v4.json` (voie ferrée : `…/commun/…/train/`). Les lignes de route ne sont
   dessinées que là où les blocs du monde correspondent encore ; les rails suivent toujours leur fichier.
+- **Atelier GitHub** (`outils/ile/atelier_github.py`, tâche « atelier » de `analyse_statique.yml`) : lance n'importe quelle commande de l'île (essai, aperçu, plan complet) sur
+  une machine de GitHub, 2 à 4 minutes, sans rien fabriquer ; à utiliser quand plusieurs essais tournent en même temps.
+- **Contrôles qui arrêtent la fabrication** : un lieu ou un bâtiment manquant ; `routes/controle_marches.py` (marches sur la chaussée, ponts fermés aux voitures) ;
+  `jeu.py --apres-regions` écrit le reste dans `controle.txt` (rails enterrés, salle à carte ouverte, voitures bloquées), à lire à chaque fabrication.
 - **Photos et mesures dans le vrai jeu** : option `"carte": "carte-ile"` des scripts de `outils/capture/scripts/` ; `"carte_avant"` compare deux cartes sur la même
   machine (`ci_deux_cartes.json`). Banc de 150 joueurs simulés sur l'île : champ « carte » de « Banc de charge ».
 - **Bascule sur le serveur** : `docs/NOUVELLE_CARTE.md` et `outils/carte_loot.py` (renommages seulement, essai à blanc par défaut, accord du propriétaire exigé).
 
 Ce que l'île a apporté aux mods :
+- **Lumière des lampes** (`fr.heralisz.utils.ambiance.Lumiere`) : blanc un peu chaud au lieu de l'orange de Minecraft, et intérieurs 18 % plus clairs ; `carrelage_damier`
+  s'appelle « à cabochons » (le propriétaire refuse les damiers). Dans notre pack, `black_concrete` et `coal_block` ne sont pas noirs : regarder la couleur dans
+  l'aperçu, pas dans le nom.
 - **Sols en couches** `heraliz_decors:couche_*` (niveau 1 à 8, écrits par `modules/monde/outils/couches.py`) : pentes au huitième de bloc, sans côté sombre ; niveau 8 =
   bloc plein. Les bases s'y posent (`fr.heraliz.noyau.api.Sols`, étiquettes `couches_naturelles` et `couches_construites`, `heraliz_socles.dat`).
 - **Versions légères** (`fr.heraliz.noyau.client.leger`) : au loin, un meuble devient quelques images et un arbre passe à ses modèles `_loin` puis `_horizon` ;
