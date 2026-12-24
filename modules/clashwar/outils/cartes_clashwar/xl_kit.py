@@ -9,6 +9,9 @@ import xl_lib as xl
 from xl_lib import dalle, etat, marche, oriente, tronc
 from xl_formes import C, D, G, M, S, U, LUMIERE_F, garde_corps
 
+CHASSIS = M + "wet_sponge"          # dark steel plates: bogies, frames, roofs of the rolling stock
+CHARBON = M + "blackstone"
+
 
 def W():
     return K.W
@@ -51,13 +54,13 @@ def voie(x0, z0, x1, z1, ballast=True):
     if x0 == x1:
         for z in range(min(z0, z1), max(z0, z1) + 1):
             if ballast:
-                w.set(x0, G, z, M + ("gravel" if h(x0, z) % 4 else "andesite"))
+                w.set(x0, G, z, M + "gravel")
             if w.get(x0, S, z) is None:
                 w.set(x0, S, z, etat(M + "rail", shape="north_south", waterlogged="false"))
     else:
         for x in range(min(x0, x1), max(x0, x1) + 1):
             if ballast:
-                w.set(x, G, z0, M + ("gravel" if h(x, z0) % 4 else "andesite"))
+                w.set(x, G, z0, M + "gravel")
             if w.get(x, S, z0) is None:
                 w.set(x, S, z0, etat(M + "rail", shape="east_west", waterlogged="false"))
 
@@ -71,14 +74,14 @@ def wagon_couvert(x0, z0, long=9, axe="z", couleur=M + "brown_terracotta", porte
             x, z = (x0 + j, z0 + i) if axe == "z" else (x0 + i, z0 + j)
             bout = i in (0, long - 1)
             bogie = i in (1, 2, long - 3, long - 2)
-            w.set(x, S, z, M + "coal_block" if bogie else (M + "black_concrete" if bout else None))
+            w.set(x, S, z, CHASSIS if bogie or bout else None)
             for y in (S + 1, S + 2, S + 3):
                 bord = j in (0, 2) or bout
                 if bord:
                     w.set(x, y, z, couleur if (y < S + 3 or not bout) else couleur)
-            w.set(x, S + 4, z, dalle(M + "smooth_stone", "bottom") if j == 1 else M + "gray_concrete")
+            w.set(x, S + 4, z, dalle(M + "smooth_stone", "bottom") if j == 1 else CHASSIS)
             if not bout and not bogie:
-                w.set(x, S, z, M + "coal_block" if j == 1 else None)
+                w.set(x, S, z, CHASSIS if j == 1 else None)
     if porte_ouverte:
         m = long // 2
         for j in (0, 2):
@@ -90,7 +93,7 @@ def wagon_couvert(x0, z0, long=9, axe="z", couleur=M + "brown_terracotta", porte
     w.set(x, S + 3, z, LUMIERE_F)
 
 
-def wagon_citerne(x0, z0, long=8, axe="z", couleur=M + "black_concrete"):
+def wagon_citerne(x0, z0, long=8, axe="z", couleur=M + "cyan_terracotta"):
     """Tank car: round tank (3 x 2 cross-section) on two bogies, ladder-free, dome on top."""
     w = K.W
     for i in range(long):
@@ -98,7 +101,7 @@ def wagon_citerne(x0, z0, long=8, axe="z", couleur=M + "black_concrete"):
         bogie = i in (1, long - 2)
         for j in range(3):
             x, z = (x0 + (j if axe == "z" else i), z0 + (i if axe == "z" else j))
-            w.set(x, S, z, M + "coal_block" if (bogie or j == 1) else None)
+            w.set(x, S, z, CHASSIS if (bogie or j == 1) else None)
             if j == 1:
                 w.set(x, S + 1, z, couleur)
                 w.set(x, S + 2, z, couleur)
@@ -109,22 +112,22 @@ def wagon_citerne(x0, z0, long=8, axe="z", couleur=M + "black_concrete"):
     # end caps
     for i in (0, long - 1):
         x, z = (x0 + 1, z0 + i) if axe == "z" else (x0 + i, z0 + 1)
-        w.set(x, S + 1, z, M + "netherite_block")
-        w.set(x, S + 2, z, M + "netherite_block")
+        w.set(x, S + 1, z, CHASSIS)
+        w.set(x, S + 2, z, CHASSIS)
 
 
-def tombereau(x0, z0, long=8, axe="z", charge=M + "coal_block"):
+def tombereau(x0, z0, long=8, axe="z", charge=CHARBON, couleur=M + "purple_concrete"):
     """Open gondola car: walls 2 high, half full of coal (one can climb in and crouch)."""
     w = K.W
     for i in range(long):
         for j in range(3):
             x, z = (x0 + j, z0 + i) if axe == "z" else (x0 + i, z0 + j)
             bout = i in (0, long - 1)
-            w.set(x, S, z, M + "coal_block" if (i in (1, long - 2) or j == 1) else M + "black_concrete")
+            w.set(x, S, z, CHASSIS)
             bord = j in (0, 2) or bout
             for y in (S + 1, S + 2):
                 if bord:
-                    w.set(x, y, z, M + "lime_terracotta" if (i + y) % 3 else M + "red_terracotta")
+                    w.set(x, y, z, couleur)
             if not bord:
                 w.set(x, S + 1, z, charge if h(x, z) % 3 else None)
 
@@ -136,14 +139,14 @@ def locomotive(x0, z0, long=12, axe="z", sens=1, couleur=M + "green_concrete"):
     for i in range(long):
         for j in range(3):
             x, z = (x0 + j, z0 + i) if axe == "z" else (x0 + i, z0 + j)
-            w.set(x, S, z, M + "coal_block" if i in (1, 2, long - 3, long - 2) else M + "black_concrete")
+            w.set(x, S, z, CHASSIS)
             if i in cab:
                 for y in (S + 1, S + 2, S + 3):
                     bord = j in (0, 2) or i in (cab[0], cab[-1])
                     if bord:
                         vitre = y == S + 2 and (j == 1 or i not in (cab[0], cab[-1]))
                         w.set(x, y, z, M + "gray_stained_glass_pane" if vitre else couleur)
-                w.set(x, S + 4, z, M + "gray_concrete")
+                w.set(x, S + 4, z, CHASSIS)
             elif i not in (0, long - 1):
                 if j == 1:
                     w.set(x, S + 1, z, couleur)
@@ -165,7 +168,7 @@ def butoir(x, z, facing):
 
 
 # ------------------------------------------------------------------------------------------------ containers & tanks
-COULEURS_CONTENEUR = ["bleu", "rouge", "vert", "orange", "gris", "blanc"]
+COULEURS_CONTENEUR = ["bleu", "rouge", "gris", "blanc"]
 
 
 def conteneur(x0, z0, axe="x", couleur="bleu", niveau=0, portes=True, long=6):
@@ -185,7 +188,7 @@ def conteneur(x0, z0, axe="x", couleur="bleu", niveau=0, portes=True, long=6):
                     w.set(x, y, z, oriente(D + "conteneur_paroi_" + couleur, fac))
 
 
-def citerne_ronde(cx, cz, r, haut, mat=M + "smooth_stone", cercle=M + "light_gray_concrete", toit=True):
+def citerne_ronde(cx, cz, r, haut, mat=M + "light_gray_concrete", cercle=M + "smooth_stone", toit=True):
     """Upright round tank (fuel / water) of radius r: shell only, ring bands every 4, flat roof."""
     w = K.W
     for y in range(S, S + haut):
@@ -215,7 +218,7 @@ def escalier_droit(x, z, sens, hauteur, mat=M + "stone_brick", plein=M + "stone_
             w.set(cx, y0 + i, cz, marche(mat, sens))
 
 
-def tas(x0, z0, profil, mat=M + "coal_block", dessus=None):
+def tas(x0, z0, profil, mat=CHARBON, dessus=None):
     """Heap from a height profile (list of strings, digits = height)."""
     w = K.W
     for j, ligne in enumerate(profil):

@@ -149,16 +149,15 @@ def haie(x0, z0, x1, z1, haut=1, mat="spruce"):
 
 
 def caisses(x, z, motif, y=S):
-    """Stack of crates from a small pattern: list of strings, digits = height."""
-    mats = [M + "iron_block", M + "orange_wool", M + "terracotta", M + "melon", M + "barrel"]
+    """Stack of crates from a small pattern: list of strings, digits = height. One kind of crate per stack (24/12, no
+    patchwork); sometimes a barrel on top of a stack two high."""
+    mat = (M + "iron_block", M + "orange_wool")[(h(x, z, 11) // 7) % 2]
     for j, ligne in enumerate(motif):
         for i, c in enumerate(ligne):
             if c.isdigit():
                 for k in range(int(c)):
-                    m = mats[(h(x + i, z + j, k) // 7) % len(mats)]
-                    if m == M + "barrel":
-                        m = etat(M + "barrel", facing="up", open="false")
-                    W.set(x + i, y + k, z + j, m)
+                    fut = k and k == int(c) - 1 and h(x + i, z + j, k) % 5 == 0
+                    W.set(x + i, y + k, z + j, etat(M + "barrel", facing="up", open="false") if fut else mat)
 
 
 def pneus(x, z, n=2):
@@ -198,32 +197,43 @@ def sol():
             W.set(x, G, z, M + "coarse_dirt")
 
 
-def surface(x0, z0, x1, z1, mats, graine=0):
-    """Paint the surface with a weighted list [(block, weight), ...] (patchy, deterministic)."""
-    tot = sum(p for _, p in mats)
-    for x in range(min(x0, x1), max(x0, x1) + 1):
-        for z in range(min(z0, z1), max(z0, z1) + 1):
-            # patches of 2x2 so that the noise looks like wear rather than pixels
-            v = h(x // 2 + graine, z // 2, graine) % tot
-            if h(x, z, graine + 3) % 5 == 0:
-                v = h(x, z, graine) % tot
-            for b, p in mats:
-                if v < p:
-                    W.set(x, G, z, b)
-                    break
-                v -= p
+def _bruit(x, z, echelle, graine):
+    """Smooth value noise in 0..1 (cells of `echelle` blocks)."""
+    fx, fz = x / echelle, z / echelle
+    ix, iz = math.floor(fx), math.floor(fz)
+    u, v = fx - ix, fz - iz
+    u, v = u * u * (3 - 2 * u), v * v * (3 - 2 * v)
+    a, b, c, d = (h(ix + i, iz + j, graine) / 9999.0 for j in (0, 1) for i in (0, 1))
+    return (a * (1 - u) + b * u) * (1 - v) + (c * (1 - u) + d * u) * v
 
 
-ASPHALTE = [(M + "gray_concrete", 9), (M + "black_concrete", 4), (M + "cyan_terracotta", 2), (M + "gravel", 1)]
+def surface(x0, z0, x1, z1, mats, graine=0, y=None, echelle=9, pente=None):
+    """Paint a ground with large soft patches (24/12: the owner refuses speckled grounds). `mats` is an ordered range of
+    neighbouring materials [(block, weight), ...]: each one only ever touches the next one in the list, and covers its exact
+    share. `pente(x, z)`, 0..1, pushes a cell toward the end of the list (wet middle of a basin, worn edge of a yard)."""
+    y = G if y is None else y
+    cases = [(x, z) for x in range(min(x0, x1), max(x0, x1) + 1) for z in range(min(z0, z1), max(z0, z1) + 1)]
+    n = {c: _bruit(c[0], c[1], echelle, graine) + 0.45 * _bruit(c[0], c[1], echelle / 2.6, graine + 50)
+         + (3 * pente(*c) if pente else 0) for c in cases}
+    cases.sort(key=lambda c: n[c])
+    tot, k, somme = float(sum(p for _, p in mats)), 0, mats[0][1]
+    for i, (x, z) in enumerate(cases):
+        while k < len(mats) - 1 and i >= somme / tot * len(cases):
+            k += 1
+            somme += mats[k][1]
+        W.set(x, y, z, mats[k][0])
 
 
-TROTTOIR = [(M + "stone_bricks", 8), (M + "cracked_stone_bricks", 2), (M + "andesite", 1), (M + "gravel", 1)]
+ASPHALTE = [(M + "black_wool", 11), (M + "green_wool", 4)]
 
 
-PELOUSE = [(M + "grass_block", 7), (M + "podzol", 3), (M + "coarse_dirt", 3), (M + "moss_block", 1), (M + "dirt_path", 1)]
+TROTTOIR = [(M + "stone_bricks", 9), (M + "cracked_stone_bricks", 2)]
 
 
-TERRE = [(M + "coarse_dirt", 5), (M + "dirt_path", 2), (M + "gravel", 2), (M + "podzol", 2), (M + "rooted_dirt", 1)]
+PELOUSE = [(M + "grass_block", 10), (M + "podzol", 2), (M + "coarse_dirt", 2)]
+
+
+TERRE = [(M + "grass_block", 2), (M + "podzol", 2), (M + "coarse_dirt", 6), (M + "gravel", 2)]
 
 
 def herbes_partout(dens=13):
@@ -266,6 +276,10 @@ HAUT_ENCEINTE = {}   # (x, z) -> top block y of the fence column (default S + 3:
 PASSE1 = {"actif": False}
 
 
+# look of the fence, one per map (a generator changes it after init())
+ENCEINTE = {"mur": D + "beton_banche", "poteau": M + "smooth_stone", "socle": M + "smooth_stone", "chaperon": D + "beton_banche_dalle"}
+
+
 def enceinte():
     """Concrete fence (PO-2 like panels between posts) on the outer 2-block ring; 4 high by default, higher where a
     reachable surface is near (first pass: a tall fence nobody can climb, reachability, then the needed heights)."""
@@ -273,18 +287,8 @@ def enceinte():
         top = S + 14 if PASSE1["actif"] else HAUT_ENCEINTE.get((x, z), S + 3)
         poteau = (x + z) % 4 == 0
         for y in range(S, top + 1):
-            if poteau:
-                b = M + "stone_bricks"
-            elif y == S:
-                b = M + "andesite"
-            elif y == top:
-                b = M + "smooth_stone"
-            elif y > S + 3:
-                b = M + "cracked_stone_bricks" if h(x, y, z) % 3 else M + "stone_bricks"
-            else:
-                b = M + ("chiseled_stone_bricks" if (y - S) == 1 and (x + z) % 4 == 2 else "smooth_stone")
-            W.set(x, y, z, b)
-        W.set(x, top + 1, z, dalle(M + "stone_brick", "bottom") if poteau else None)
+            W.set(x, y, z, ENCEINTE["poteau" if poteau else "socle" if y == S else "mur"])
+        W.set(x, top + 1, z, dalle(ENCEINTE["chaperon"], "bottom"))
 
     for x in range(SX):
         for z in (0, 1):
@@ -362,6 +366,9 @@ def camion(x0, z0, sens):
                 W.set(x, S + 2, z, D + "bache_kaki")
 
 
+SACS = "heralizcasino:sacs_sable"        # sandbags, full cube
+
+
 def barrage(x0, z0, x1, z1):
     """Roadblock: concrete blocks 2 high with khaki sandbags on top in places, barbed wire in front (cover at eye
     level). x0..x1 / z0..z1 is a line (1 wide)."""
@@ -369,7 +376,7 @@ def barrage(x0, z0, x1, z1):
     for x in range(min(x0, x1), max(x0, x1) + 1):
         for z in range(min(z0, z1), max(z0, z1) + 1):
             W.set(x, S, z, M + "smooth_stone")
-            W.set(x, S + 1, z, D + "bache_kaki" if i % 3 else M + "smooth_stone")
+            W.set(x, S + 1, z, SACS)
             if i % 4 == 1:
                 W.set(x, S + 2, z, dalle(D + "bache_kaki_dalle", "bottom"))
             i += 1
@@ -636,6 +643,22 @@ def etendoir(x0, z0):
         W.set(x0 + 1, S + 3, z, etat(M + "chain", axis="z", waterlogged="false"))
 
 
+def lampes():
+    """Every invisible light with a ceiling at most 4 above gets a visible tube lamp under that ceiling (24/12, same white
+    lamps as the new island); the invisible light stays where the tube is higher, so the room keeps its brightness."""
+    for (x, y, z), b in list(g.b.items()):
+        if xl.nom(b) != "minecraft:light":
+            continue
+        for yc in range(y + 1, min(y + 5, SY)):
+            c = g.get(x, yc, z)
+            if c is None or xl.nom(c) == "minecraft:light":
+                continue
+            if xl.plein(c) and g.get(x, yc - 1, z) in (None, b):
+                sens = "south" if h(x // 8, z // 8) % 2 else "east"
+                g.set(x, yc - 1, z, oriente(D + "neon_plafonnier", sens))
+            break
+
+
 def construire_carte(ident, construire, meta, dossier=str(DONNEES)):
     """Two passes: build with an unclimbable fence, flood-fill what players can reach, set each fence column just high
     enough, build again and write structures/<ident>.nbt and cartes/<ident>.json. Returns (blocks, states)."""
@@ -666,6 +689,7 @@ def construire_carte(ident, construire, meta, dossier=str(DONNEES)):
             pass
     g.b.clear()
     construire()
+    lampes()
     n, npal = ecrire(ident)
     print(f"{ident}: {n} blocs, {npal} états, taille {SX}x{SY}x{SZ}, {ch} colonnes d'enceinte rehaussées")
     return n, npal

@@ -11,8 +11,10 @@ therefore identical for both teams (sides are swapped every two rounds), while e
 """
 import gzip
 import io
+import json
 import random
 import struct
+from pathlib import Path
 
 DATA_VERSION = 3465  # Minecraft 1.20.1
 
@@ -101,22 +103,29 @@ def tourner180(b):
 # blocks that connect to their neighbours (properties computed at write time)
 RACCORDS = ("_pane", "iron_bars", "_wall", "_fence", "balustrade_fer", "balustrade_bois")
 NON_PLEINS = ("air", "_pane", "iron_bars", "_wall", "_fence", "_slab", "_stairs", "lantern", "torch", "carpet", "snow",
-              "rail", "_trapdoor", "chain", "_button", "flower_pot", "ladder", "_sign", "light", "grass", "fern", "bush",
-              "dead_bush", "_door", "cobweb", "scaffolding", "_head", "candle", "heraliz_decors:", "heralisz_utils:", "cfm:",
+              "_trapdoor", "chain", "_button", "flower_pot", "ladder", "_sign", "fern", "bush",
+              "dead_bush", "_door", "cobweb", "scaffolding", "_head", "candle", "heraliz_decors:", "heralisz_utils:", "heralizcasino:", "cfm:",
               "balustrade", "garde_corps", "grillage", "lightning_rod", "_leaves")
-PLEINS_MODDES = ("heraliz_decors:enduit", "heraliz_decors:beton_banche[", "heraliz_decors:beton_banche", "heraliz_decors:tole_toit_rouille",
-                 "heraliz_decors:tole_toit_bleue", "heraliz_decors:tole_toit_verte", "heraliz_decors:tole_larmee",
-                 "heraliz_decors:tole_blanche", "heraliz_decors:carreaux", "heraliz_decors:marquage", "heraliz_decors:beton_piste")
+
+
+def _pleins_moddes():
+    """Full cubes of our decor mods (24/12: read from the block tables of the new island, outils/ile/donnees)."""
+    dossier = Path(__file__).resolve().parents[4] / "outils" / "ile" / "donnees"
+    r = set()
+    for f in ("blocs_mods.json", "blocs_neufs.json"):
+        r |= {k for k, v in json.loads((dossier / f).read_text(encoding="utf-8")).items() if v.get("plein") and k.startswith(("heraliz_decors:", "heralisz_utils:", "heralizcasino:"))}
+    return r
+
+
+PLEINS_MODDES = _pleins_moddes()
 
 
 def plein(b):
     if b is None:
         return False
     n = nom(b)
-    for p in PLEINS_MODDES:
-        if n.startswith(p) and not any(s in n for s in ("_dalle", "_escalier", "_mur")):
-            return True
-    return not any(m in n for m in NON_PLEINS)
+    # whole names: "light_gray_concrete" and "grass_block" are full cubes
+    return n in PLEINS_MODDES or not (n in ("minecraft:light", "minecraft:grass", "minecraft:rail") or any(m in n for m in NON_PLEINS))
 
 
 # ------------------------------------------------------------------------------------------------ grid
