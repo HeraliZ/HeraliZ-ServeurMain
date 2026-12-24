@@ -1,0 +1,711 @@
+{
+ "_lisez_moi": [
+  "Arbres à cheval sur plusieurs morceaux de carte : on s'en approche et on s'en éloigne à pied, en courant et en voiture (24/12). « ARBRES COUPES 0 » attendu sur chaque mesure.",
+  "Écrit par outils/capture/arbres_approche.py ecrire : changer les plans là-bas, jamais ici. Les vidéos se lisent avec la sous-commande « lire »."
+ ],
+ "options": {
+  "vue": 8,
+  "largeur": 960,
+  "carte": "carte-ile",
+  "taille": "960x540"
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "profil": "performance"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "travelling": "camping_hetre_marche_vers",
+   "secondes": 17.67,
+   "elan": 0.5,
+   "bout": 1,
+   "heure": "12:00",
+   "nuages": 0,
+   "points": [ [ -12.5, 99, 989.5 ], [ -12.5, 99, 913.5 ] ],
+   "vers": [ [ -12.5, 85.3, 897.5 ] ],
+   "taille": [ 960, 540 ],
+   "vue": 8,
+   "pose": 200
+  },
+  {
+   "mesurer": "camping_hetre_marche_vers",
+   "secondes": 1
+  },
+  {
+   "travelling": "camping_hetre_marche_depuis",
+   "secondes": 17.67,
+   "elan": 0.5,
+   "bout": 1,
+   "heure": "12:00",
+   "nuages": 0,
+   "points": [ [ -12.5, 99, 913.5 ], [ -12.5, 99, 989.5 ] ],
+   "vers": [ [ -12.5, 85.3, 897.5 ] ],
+   "taille": [ 960, 540 ],
+   "vue": 8,
+   "pose": 200
+  },
+  {
+   "mesurer": "camping_hetre_marche_depuis",
+   "secondes": 1
+  },
+  {
+   "travelling": "camping_hetre_course_vers",
+   "secondes": 13.57,
+   "elan": 0.5,
+   "bout": 1,
+   "heure": "12:00",
+   "nuages": 0,
+   "points": [ [ -12.5, 99, 989.5 ], [ -12.5, 99, 913.5 ] ],
+   "vers": [ [ -12.5, 85.3, 897.5 ] ],
+   "taille": [ 960, 540 ],
+   "vue": 8,
+   "pose": 200
+  },
+  {
+   "mesurer": "camping_hetre_course_vers",
+   "secondes": 1
+  },
+  {
+   "travelling": "camping_hetre_course_depuis",
+   "secondes": 13.57,
+   "elan": 0.5,
+   "bout": 1,
+   "heure": "12:00",
+   "nuages": 0,
+   "points": [ [ -12.5, 99, 913.5 ], [ -12.5, 99, 989.5 ] ],
+   "vers": [ [ -12.5, 85.3, 897.5 ] ],
+   "taille": [ 960, 540 ],
+   "vue": 8,
+   "pose": 200
+  },
+  {
+   "mesurer": "camping_hetre_course_depuis",
+   "secondes": 1
+  },
+  {
+   "travelling": "camping_hetre_voiture_vers",
+   "secondes": 3.8,
+   "elan": 0.5,
+   "bout": 1,
+   "heure": "12:00",
+   "nuages": 0,
+   "points": [ [ -12.5, 99, 989.5 ], [ -12.5, 99, 913.5 ] ],
+   "vers": [ [ -12.5, 85.3, 897.5 ] ],
+   "taille": [ 960, 540 ],
+   "vue": 8,
+   "pose": 200
+  },
+  {
+   "mesurer": "camping_hetre_voiture_vers",
+   "secondes": 1
+  },
+  {
+   "travelling": "camping_hetre_voiture_depuis",
+   "secondes": 3.8,
+   "elan": 0.5,
+   "bout": 1,
+   "heure": "12:00",
+   "nuages": 0,
+   "points": [ [ -12.5, 99, 913.5 ], [ -12.5, 99, 989.5 ] ],
+   "vers": [ [ -12.5, 85.3, 897.5 ] ],
+   "taille": [ 960, 540 ],
+   "vue": 8,
+   "pose": 200
+  },
+  {
+   "mesurer": "camping_hetre_voiture_depuis",
+   "secondes": 1
+  },
+  {
+   "travelling": "marbois_sapin_course_vers",
+   "secondes": 13.57,
+   "elan": 0.5,
+   "bout": 1,
+   "heure": "12:00",
+   "nuages": 0,
+   "points": [ [ -1202.05, 101, -137.03 ], [ -1273.46, 101, -163.03 ] ],
+   "vers": [ [ -1288.5, 90.45, -168.5 ] ],
+   "taille": [ 960, 540 ],
+   "vue": 8,
+   "pose": 200
+  },
+  {
+   "mesurer": "marbois_sapin_course_vers",
+   "secondes": 1
+  },
+  {
+   "travelling": "marbois_sapin_course_depuis",
+   "secondes": 13.57,
+   "elan": 0.5,
+   "bout": 1,
+   "heure": "12:00",
+   "nuages": 0,
+   "points": [ [ -1273.46, 101, -163.03 ], [ -1202.05, 101, -137.03 ] ],
+   "vers": [ [ -1288.5, 90.45, -168.5 ] ],
+   "taille": [ 960, 540 ],
+   "vue": 8,
+   "pose": 200
+  },
+  {
+   "mesurer": "marbois_sapin_course_depuis",
+   "secondes": 1
+  },
+  {
+   "travelling": "marbois_sapin_voiture_vers",
+   "secondes": 3.8,
+   "elan": 0.5,
+   "bout": 1,
+   "heure": "12:00",
+   "nuages": 0,
+   "points": [ [ -1202.05, 101, -137.03 ], [ -1273.46, 101, -163.03 ] ],
+   "vers": [ [ -1288.5, 90.45, -168.5 ] ],
+   "taille": [ 960, 540 ],
+   "vue": 8,
+   "pose": 200
+  },
+  {
+   "mesurer": "marbois_sapin_voiture_vers",
+   "secondes": 1
+  },
+  {
+   "travelling": "marbois_sapin_voiture_depuis",
+   "secondes": 3.8,
+   "elan": 0.5,
+   "bout": 1,
+   "heure": "12:00",
+   "nuages": 0,
+   "points": [ [ -1273.46, 101, -163.03 ], [ -1202.05, 101, -137.03 ] ],
+   "vers": [ [ -1288.5, 90.45, -168.5 ] ],
+   "taille": [ 960, 540 ],
+   "vue": 8,
+   "pose": 200
+  },
+  {
+   "mesurer": "marbois_sapin_voiture_depuis",
+   "secondes": 1
+  },
+  {
+   "travelling": "vertigny_platane_marche_vers",
+   "secondes": 17.67,
+   "elan": 0.5,
+   "bout": 1,
+   "heure": "12:00",
+   "nuages": 0,
+   "points": [ [ 499.5, 91, 360.17 ], [ 461.5, 91, 294.36 ] ],
+   "vers": [ [ 453.5, 76.85, 280.5 ] ],
+   "taille": [ 960, 540 ],
+   "vue": 8,
+   "pose": 200
+  },
+  {
+   "mesurer": "vertigny_platane_marche_vers",
+   "secondes": 1
+  },
+  {
+   "travelling": "vertigny_platane_marche_depuis",
+   "secondes": 17.67,
+   "elan": 0.5,
+   "bout": 1,
+   "heure": "12:00",
+   "nuages": 0,
+   "points": [ [ 461.5, 91, 294.36 ], [ 499.5, 91, 360.17 ] ],
+   "vers": [ [ 453.5, 76.85, 280.5 ] ],
+   "taille": [ 960, 540 ],
+   "vue": 8,
+   "pose": 200
+  },
+  {
+   "mesurer": "vertigny_platane_marche_depuis",
+   "secondes": 1
+  },
+  {
+   "travelling": "vertigny_platane_course_vers",
+   "secondes": 13.57,
+   "elan": 0.5,
+   "bout": 1,
+   "heure": "12:00",
+   "nuages": 0,
+   "points": [ [ 499.5, 91, 360.17 ], [ 461.5, 91, 294.36 ] ],
+   "vers": [ [ 453.5, 76.85, 280.5 ] ],
+   "taille": [ 960, 540 ],
+   "vue": 8,
+   "pose": 200
+  },
+  {
+   "mesurer": "vertigny_platane_course_vers",
+   "secondes": 1
+  },
+  {
+   "travelling": "vertigny_platane_course_depuis",
+   "secondes": 13.57,
+   "elan": 0.5,
+   "bout": 1,
+   "heure": "12:00",
+   "nuages": 0,
+   "points": [ [ 461.5, 91, 294.36 ], [ 499.5, 91, 360.17 ] ],
+   "vers": [ [ 453.5, 76.85, 280.5 ] ],
+   "taille": [ 960, 540 ],
+   "vue": 8,
+   "pose": 200
+  },
+  {
+   "mesurer": "vertigny_platane_course_depuis",
+   "secondes": 1
+  },
+  {
+   "travelling": "vertigny_platane_voiture_vers",
+   "secondes": 3.8,
+   "elan": 0.5,
+   "bout": 1,
+   "heure": "12:00",
+   "nuages": 0,
+   "points": [ [ 499.5, 91, 360.17 ], [ 461.5, 91, 294.36 ] ],
+   "vers": [ [ 453.5, 76.85, 280.5 ] ],
+   "taille": [ 960, 540 ],
+   "vue": 8,
+   "pose": 200
+  },
+  {
+   "mesurer": "vertigny_platane_voiture_vers",
+   "secondes": 1
+  },
+  {
+   "travelling": "vertigny_platane_voiture_depuis",
+   "secondes": 3.8,
+   "elan": 0.5,
+   "bout": 1,
+   "heure": "12:00",
+   "nuages": 0,
+   "points": [ [ 461.5, 91, 294.36 ], [ 499.5, 91, 360.17 ] ],
+   "vers": [ [ 453.5, 76.85, 280.5 ] ],
+   "taille": [ 960, 540 ],
+   "vue": 8,
+   "pose": 200
+  },
+  {
+   "mesurer": "vertigny_platane_voiture_depuis",
+   "secondes": 1
+  },
+  {
+   "travelling": "vertigny_geant_course_vers",
+   "secondes": 13.57,
+   "elan": 0.5,
+   "bout": 1,
+   "heure": "12:00",
+   "nuages": 0,
+   "points": [ [ 451.97, 113, 368.95 ], [ 425.97, 113, 297.54 ] ],
+   "vers": [ [ 420.5, 116.4, 282.5 ] ],
+   "taille": [ 960, 540 ],
+   "vue": 8,
+   "pose": 200
+  },
+  {
+   "mesurer": "vertigny_geant_course_vers",
+   "secondes": 1
+  },
+  {
+   "travelling": "vertigny_geant_course_depuis",
+   "secondes": 13.57,
+   "elan": 0.5,
+   "bout": 1,
+   "heure": "12:00",
+   "nuages": 0,
+   "points": [ [ 425.97, 113, 297.54 ], [ 451.97, 113, 368.95 ] ],
+   "vers": [ [ 420.5, 116.4, 282.5 ] ],
+   "taille": [ 960, 540 ],
+   "vue": 8,
+   "pose": 200
+  },
+  {
+   "mesurer": "vertigny_geant_course_depuis",
+   "secondes": 1
+  },
+  {
+   "travelling": "clairval_tilleul_course_vers",
+   "secondes": 13.57,
+   "elan": 0.5,
+   "bout": 1,
+   "heure": "12:00",
+   "nuages": 0,
+   "points": [ [ 246.97, 86, 490.95 ], [ 220.97, 86, 419.54 ] ],
+   "vers": [ [ 215.5, 80.15, 404.5 ] ],
+   "taille": [ 960, 540 ],
+   "vue": 8,
+   "pose": 200
+  },
+  {
+   "mesurer": "clairval_tilleul_course_vers",
+   "secondes": 1
+  },
+  {
+   "travelling": "clairval_tilleul_course_depuis",
+   "secondes": 13.57,
+   "elan": 0.5,
+   "bout": 1,
+   "heure": "12:00",
+   "nuages": 0,
+   "points": [ [ 220.97, 86, 419.54 ], [ 246.97, 86, 490.95 ] ],
+   "vers": [ [ 215.5, 80.15, 404.5 ] ],
+   "taille": [ 960, 540 ],
+   "vue": 8,
+   "pose": 200
+  },
+  {
+   "mesurer": "clairval_tilleul_course_depuis",
+   "secondes": 1
+  },
+  {
+   "travelling": "camping_platane_course_vers",
+   "secondes": 13.57,
+   "elan": 0.5,
+   "bout": 1,
+   "heure": "12:00",
+   "nuages": 0,
+   "points": [ [ 36.5, 86, 867.5 ], [ -39.5, 86, 867.5 ] ],
+   "vers": [ [ -55.5, 77.85, 867.5 ] ],
+   "taille": [ 960, 540 ],
+   "vue": 8,
+   "pose": 200
+  },
+  {
+   "mesurer": "camping_platane_course_vers",
+   "secondes": 1
+  },
+  {
+   "travelling": "camping_platane_course_depuis",
+   "secondes": 13.57,
+   "elan": 0.5,
+   "bout": 1,
+   "heure": "12:00",
+   "nuages": 0,
+   "points": [ [ -39.5, 86, 867.5 ], [ 36.5, 86, 867.5 ] ],
+   "vers": [ [ -55.5, 77.85, 867.5 ] ],
+   "taille": [ 960, 540 ],
+   "vue": 8,
+   "pose": 200
+  },
+  {
+   "mesurer": "camping_platane_course_depuis",
+   "secondes": 1
+  },
+  {
+   "travelling": "belcourt_pin_course_vers",
+   "secondes": 13.57,
+   "elan": 0.5,
+   "bout": 1,
+   "heure": "12:00",
+   "nuages": 0,
+   "points": [ [ -907.83, 114, -755.5 ], [ -973.64, 114, -717.5 ] ],
+   "vers": [ [ -987.5, 100.75, -709.5 ] ],
+   "taille": [ 960, 540 ],
+   "vue": 8,
+   "pose": 200
+  },
+  {
+   "mesurer": "belcourt_pin_course_vers",
+   "secondes": 1
+  },
+  {
+   "travelling": "belcourt_pin_course_depuis",
+   "secondes": 13.57,
+   "elan": 0.5,
+   "bout": 1,
+   "heure": "12:00",
+   "nuages": 0,
+   "points": [ [ -973.64, 114, -717.5 ], [ -907.83, 114, -755.5 ] ],
+   "vers": [ [ -987.5, 100.75, -709.5 ] ],
+   "taille": [ 960, 540 ],
+   "vue": 8,
+   "pose": 200
+  },
+  {
+   "mesurer": "belcourt_pin_course_depuis",
+   "secondes": 1
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1546.1 92 58.7 45 12"
+  },
+  {
+   "attendre": 260
+  },
+  {
+   "regard": [ 45, 12 ]
+  },
+  {
+   "mesurer": "foret_depart",
+   "secondes": 1
+  },
+  {
+   "regard": [ 45, 12 ]
+  },
+  {
+   "maintenir": [ "key.forward" ],
+   "ticks": 200
+  },
+  {
+   "mesurer": "foret_lent_aller",
+   "secondes": 9
+  },
+  {
+   "regard": [ -135, 12 ]
+  },
+  {
+   "maintenir": [ "key.forward" ],
+   "ticks": 200
+  },
+  {
+   "mesurer": "foret_lent_retour",
+   "secondes": 9
+  },
+  {
+   "regard": [ 45, 12 ]
+  },
+  {
+   "maintenir": [ "key.forward", "key.sprint" ],
+   "ticks": 200
+  },
+  {
+   "mesurer": "foret_vite_aller",
+   "secondes": 9
+  },
+  {
+   "regard": [ -135, 12 ]
+  },
+  {
+   "maintenir": [ "key.forward", "key.sprint" ],
+   "ticks": 200
+  },
+  {
+   "mesurer": "foret_vite_retour",
+   "secondes": 9
+  },
+  {
+   "regard": [ -135, 6 ]
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [ 45, 6 ]
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [ -135, 6 ]
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [ 45, 6 ]
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "mesurer": "foret_demi_tours",
+   "secondes": 2
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -13 100 800 0 12"
+  },
+  {
+   "attendre": 260
+  },
+  {
+   "regard": [ 0, 12 ]
+  },
+  {
+   "mesurer": "camping_depart",
+   "secondes": 1
+  },
+  {
+   "regard": [ 0, 12 ]
+  },
+  {
+   "maintenir": [ "key.forward" ],
+   "ticks": 200
+  },
+  {
+   "mesurer": "camping_lent_aller",
+   "secondes": 9
+  },
+  {
+   "regard": [ -180, 12 ]
+  },
+  {
+   "maintenir": [ "key.forward" ],
+   "ticks": 200
+  },
+  {
+   "mesurer": "camping_lent_retour",
+   "secondes": 9
+  },
+  {
+   "regard": [ 0, 12 ]
+  },
+  {
+   "maintenir": [ "key.forward", "key.sprint" ],
+   "ticks": 200
+  },
+  {
+   "mesurer": "camping_vite_aller",
+   "secondes": 9
+  },
+  {
+   "regard": [ -180, 12 ]
+  },
+  {
+   "maintenir": [ "key.forward", "key.sprint" ],
+   "ticks": 200
+  },
+  {
+   "mesurer": "camping_vite_retour",
+   "secondes": 9
+  },
+  {
+   "regard": [ -180, 6 ]
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [ 0, 6 ]
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [ -180, 6 ]
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [ 0, 6 ]
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "mesurer": "camping_demi_tours",
+   "secondes": 2
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1289 104 -80 180 12"
+  },
+  {
+   "attendre": 260
+  },
+  {
+   "regard": [ 180, 12 ]
+  },
+  {
+   "mesurer": "marbois_depart",
+   "secondes": 1
+  },
+  {
+   "regard": [ -180, 12 ]
+  },
+  {
+   "maintenir": [ "key.forward" ],
+   "ticks": 200
+  },
+  {
+   "mesurer": "marbois_lent_aller",
+   "secondes": 9
+  },
+  {
+   "regard": [ 0, 12 ]
+  },
+  {
+   "maintenir": [ "key.forward" ],
+   "ticks": 200
+  },
+  {
+   "mesurer": "marbois_lent_retour",
+   "secondes": 9
+  },
+  {
+   "regard": [ -180, 12 ]
+  },
+  {
+   "maintenir": [ "key.forward", "key.sprint" ],
+   "ticks": 200
+  },
+  {
+   "mesurer": "marbois_vite_aller",
+   "secondes": 9
+  },
+  {
+   "regard": [ 0, 12 ]
+  },
+  {
+   "maintenir": [ "key.forward", "key.sprint" ],
+   "ticks": 200
+  },
+  {
+   "mesurer": "marbois_vite_retour",
+   "secondes": 9
+  },
+  {
+   "regard": [ 0, 6 ]
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [ -180, 6 ]
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [ 0, 6 ]
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "regard": [ -180, 6 ]
+  },
+  {
+   "attendre": 30
+  },
+  {
+   "mesurer": "marbois_demi_tours",
+   "secondes": 2
+  },
+  {
+   "fin": true
+  }
+ ]
+}

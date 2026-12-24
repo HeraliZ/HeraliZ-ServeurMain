@@ -182,6 +182,11 @@ public final class Legers {
             recevoir();
             Morceaux.tick();
         });
+        if (Temoin.ACTIF) {
+            MinecraftForge.EVENT_BUS.addListener((TickEvent.RenderTickEvent e) -> {
+                if (e.phase == TickEvent.Phase.END && Minecraft.getInstance().level != null) Temoin.image();
+            });
+        }
         MinecraftForge.EVENT_BUS.addListener(CommandeLegers::enregistrer);
     }
 
@@ -486,8 +491,8 @@ public final class Legers {
         int[] n = Morceaux.compte(), f = CommandeLegers.faces();
         Cartes.Place r = lot.rangement;
         String suspects = lot.refus(Refus.TEINTE, Refus.ERREUR, Refus.PLACE);
-        return String.format(java.util.Locale.ROOT, "morceaux entiers %d, legers %d, horizon %d ; %d objets, %d faces au lieu de %d%s%s", n[0], n[1], n[2], f[0], f[1], f[2],
-                r == null || r.refusees == 0 ? "" : " ; " + r.refusees + " PHOTOS REFUSEES faute de place", suspects.isEmpty() ? "" : " ; ENTIERS A TOUTE DISTANCE, A REGARDER : " + suspects);
+        return String.format(java.util.Locale.ROOT, "morceaux entiers %d, legers %d, horizon %d ; %d objets, %d faces au lieu de %d%s%s%s", n[0], n[1], n[2], f[0], f[1], f[2],
+                r == null || r.refusees == 0 ? "" : " ; " + r.refusees + " PHOTOS REFUSEES faute de place", Temoin.ACTIF ? Temoin.bilan() : "", suspects.isEmpty() ? "" : " ; ENTIERS A TOUTE DISTANCE, A REGARDER : " + suspects);
     }
 
     /** Morceaux de carte refaits par ce système depuis le début de la partie (mesures en mouvement, lu par HeraliZ Capture). */

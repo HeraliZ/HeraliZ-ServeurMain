@@ -5,6 +5,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -192,7 +193,9 @@ public final class Morceaux {
         m.lieu(ici, contenu);
         if (m.versions == 0) m.commencer(Famille.ARBRES, mc.gameRenderer.getMainCamera().getPosition());
         int v = m.versions;
-        return ici == m.seul ? 1 << m.niveaux[Famille.ARBRES.rang] : v;
+        if (ici == m.seul) v = 1 << m.niveaux[Famille.ARBRES.rang];
+        if (Temoin.ACTIF) Temoin.lire(pos, ici, SectionPos.asLong(pied), contenu, v);
+        return v;
     }
 
     /**
@@ -263,6 +266,7 @@ public final class Morceaux {
         Minecraft mc = Minecraft.getInstance();
         mc.execute(() -> {
             MORCEAUX.clear();
+            if (Temoin.ACTIF) Temoin.oublier();
             if (mc.level != null) mc.levelRenderer.allChanged();
         });
     }
@@ -539,6 +543,13 @@ public final class Morceaux {
             if (d < 3) n[d]++;
         }
         return n;
+    }
+
+    /** Arbres à cheval sur plusieurs morceaux ({@link Temoin}) : morceau de leur pied, et tous ceux où ils ont des faces. */
+    static void arbres(BiConsumer<Long, long[]> c) {
+        MORCEAUX.forEach((pied, m) -> {
+            if (m.versions != 0 && m.lieux.cles.length > 1) c.accept(pied, m.lieux.cles);
+        });
     }
 
     /** Coin de chaque morceau suivi, en blocs ({@code /legers}, compte des faces). */
