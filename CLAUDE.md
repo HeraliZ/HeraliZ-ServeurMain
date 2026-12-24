@@ -149,7 +149,9 @@ dans `saison/SaisonVue.bareme()` pour l'onglet Saison, annonces, loot, objet d'�
   des zones calmes, canon, poignée et petites pièces en métal (`seconde()`). Méthode : `docs/SKINS_PROTEGES.md`, collection :
   `maquettes/skins_24dec`. Les skins de couteaux lui conviennent.
 - Interface pendant le jeu (24/12, 19 h) : rester dans la direction artistique de Minecraft (« un truc MC, avec les cœurs »), en pixels ; la craie
-  (`dayzhotbar.client.JaugeArt`) et les styles trop modernes ne lui plaisent plus pour la vie et la nourriture. Arbres : feuilles ajourées, vraies branches.
+  (`dayzhotbar.client.JaugeArt`) et les styles trop modernes ne lui plaisent plus pour la vie et la nourriture. Choisi en images (24/12, 19 h 15) :
+  cœurs et boîtes de conserve en pixels avec le chiffre au bout, barre d'objets façon Minecraft, carte M « vue du ciel » avec contour rouge des zones
+  interdites à la construction, les deux bunkers jamais montrés sur la carte. Arbres : feuilles ajourées, vraies branches.
 - Outils en main : grands à l'écran, tenus à deux mains, sous le panneau de quête (`GestesOutils`, généré par
   `modules/recolte/outils/outils_v2/gestes.py`).
 
