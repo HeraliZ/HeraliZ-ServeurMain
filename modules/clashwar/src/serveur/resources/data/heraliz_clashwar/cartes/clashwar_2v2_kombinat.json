@@ -5,174 +5,111 @@
  "type": "clashwar_2v2",
  "dimension": "heraliz_clashwar:arenes",
  "taille": [
-  130,
-  28,
-  130
+  75,
+  30,
+  107
  ],
  "bornes": [
   2,
   0,
   2,
-  127,
-  31,
-  127
+  72,
+  33,
+  104
  ],
  "points": {
   "spawn_a": [
    [
-    62.5,
+    35.5,
     5.0,
-    6.5,
+    5.5,
     0.0
    ],
    [
-    66.5,
+    39.5,
     5.0,
-    6.5,
+    5.5,
     0.0
    ]
   ],
   "spawn_b": [
    [
-    67.5,
+    39.5,
     5.0,
-    123.5,
+    101.5,
     180.0
    ],
    [
-    63.5,
+    35.5,
     5.0,
-    123.5,
+    101.5,
     180.0
    ]
   ],
   "barriere_a": [
    [
-    58.0,
+    30.0,
     5.0,
     3.0,
     0.0
    ],
    [
-    71.0,
+    44.0,
     7.0,
-    9.0,
+    8.0,
     0.0
    ]
   ],
   "barriere_b": [
    [
-    58.0,
+    30.0,
     5.0,
-    120.0,
+    98.0,
     0.0
    ],
    [
-    71.0,
+    44.0,
     7.0,
-    126.0,
+    103.0,
     0.0
    ]
   ],
   "zone_centre": [
    [
-    65.0,
+    37.5,
     5.0,
-    65.0,
+    53.5,
     0.0
    ]
   ],
   "spectateur": [
    [
-    65.0,
-    29.0,
+    37.5,
+    27.0,
     2.5,
     0.0
    ],
    [
-    65.0,
-    29.0,
-    127.5,
+    37.5,
+    27.0,
+    104.5,
     180.0
-   ]
-  ],
-  "bombe_a": [
-   [
-    112.5,
-    5.0,
-    119.5,
-    160.0
-   ]
-  ],
-  "site_a": [
-   [
-    112.5,
-    5.0,
-    119.5,
-    160.0
-   ]
-  ],
-  "bombe_b": [
-   [
-    14.5,
-    5.0,
-    107.5,
-    -160.0
-   ]
-  ],
-  "site_b": [
-   [
-    14.5,
-    5.0,
-    107.5,
-    -160.0
-   ]
-  ],
-  "charge": [
-   [
-    64.5,
-    5.0,
-    6.5,
-    0.0
    ]
   ]
  },
  "format": "2v2",
  "joueurs_par_equipe": 2,
- "theme": "cité soviétique",
- "barrieres": {
-  "a": [
-   58,
-   5,
-   3,
-   71,
-   7,
-   9
-  ],
-  "b": [
-   58,
-   5,
-   120,
-   71,
-   7,
-   126
-  ]
- },
+ "theme": "chantier de béton",
  "zone": {
   "centre": [
-   65.0,
+   37.5,
    5,
-   65.0
+   53.5
   ],
-  "rayon_depart": 92.0,
-  "rayon_min": 6.0
+  "rayon_depart": 64.0,
+  "rayon_min": 7.0
  },
- "symetrie": "centrale (rotation 180° autour du point x = 65, z = 65)",
- "blocs": 76812,
- "recherche_destruction": {
-  "attaquants": "a",
-  "defenseurs": "b",
-  "note": "Sites A (garages sud-est) et B (marché sud-ouest) du côté de spawn_b, pour le mode recherche et destruction (inactif aujourd'hui) : à déplacer librement dans generer_kombinat.py, la carte reste symétrique."
- },
+ "symetrie": "centrale (demi-tour autour du point x = 37.5, z = 53.5)",
+ "blocs": 22640,
  "generateur": "modules/clashwar/outils/cartes_clashwar/generer_kombinat.py"
 }

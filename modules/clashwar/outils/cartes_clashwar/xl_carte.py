@@ -667,7 +667,7 @@ def lampes():
     """Every invisible light with a ceiling at most 4 above gets a visible tube lamp under that ceiling (24/12, same white
     lamps as the new island); the invisible light stays where the tube is higher, so the room keeps its brightness."""
     for (x, y, z), b in list(g.b.items()):
-        if xl.nom(b) != "minecraft:light":
+        if xl.nom(b) != "minecraft:light" or 'level=15' in b:     # level 15: clear light on purpose without a lamp
             continue
         for yc in range(y + 1, min(y + 5, SY)):
             c = g.get(x, yc, z)
