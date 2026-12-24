@@ -25,6 +25,13 @@ RANG = {n: i for i, l in enumerate((
     ("canape_use", "poubelle_bureau", "poubelle_ville", "cuisine_evier", "machine_a_laver", "boite_lettres_pied", "niche_chien"))) for n in l}
 RANG = {n: (0, 1, 9)[i] for n, i in RANG.items()}
 _T, _VUS, COMPTE = {}, {}, Counter()
+# grande pièce où rien ne peut s'ouvrir, même pas un meuble : un objet laissé dans un coin (deux murs), jamais dans le passage ni devant une porte ; au niveau du bâtiment
+VIDE = 24
+COINS = {1: ("t1_cartable", "t1_sac_a_main", "t1_pots_peinture", "t1_sacs_poubelle", "t1_valise_ouverte", "t1_caisses_biere"),
+         2: ("t2_malle", "t2_caisse_outils", "t2_valise", "t2_trousse_secours", "t2_sac_sport", "t2_sacoche"),
+         3: ("t3_sac_tactique", "t3_malle_pompier", "t3_sac_secours", "t3_sac_carabine", "t3_caisse_cartouches"),
+         4: ("t4_sac_a_dos", "t4_caisse_munitions_bois", "t4_rations", "t4_caisse_radio", "t4_sac_marin"),
+         5: ("t5_caisse_transmissions", "t5_caisse_optiques", "t5_kit_decontamination")}
 
 
 def doubles():
@@ -51,11 +58,20 @@ def _tables():
     return porte, plein, loot
 
 
+def tirage_(*q):
+    h = 2166136261
+    for c in q:
+        h = ((h ^ (int(c) & 0xFFFF)) * 16777619) & 0xFFFFFFFF
+    return (h >> 7) % 9973
+
+
 def chercher(v):
     """[(x, y, z, décor, double, côté)] : les meubles à rendre fouillables."""
     T, a = doubles(), v.a
     ids = np.unique(a)
     cand = {}
+    if min(a.shape[1:]) < 4:
+        return []
     for i in ids.tolist():
         if i > 1:
             n, _, e = B.NOMS[i].rstrip("]").partition("[")
@@ -64,8 +80,6 @@ def chercher(v):
                 p = dict(q.split("=") for q in e.split(",") if q)
                 if p.get("case", "0") == "0":
                     cand[i] = (m, p.get("facing", "south"))
-    if not cand or min(a.shape[1:]) < 4:
-        return []
     porte, plein, loot = _tables()
     pl = plein[a]
     libre = ~pl & ~porte[a]
@@ -75,8 +89,10 @@ def chercher(v):
     sol[1:-1] = pl[:-2] & libre[1:-1] & libre[2:]
     sol &= dessus
     ici = defaultdict(list)
-    for y, z, x in np.argwhere(np.isin(a, list(cand))).tolist():
+    for y, z, x in np.argwhere(np.isin(a, list(cand))).tolist() if cand else ():
         ici[y].append((z, x))
+    vide = a <= 1
+    seuil = nd.binary_dilation(porte[a], np.ones((1, 5, 5), bool)) if porte[a].any() else porte[a]
     butin = loot[a]
     niveaux = sorted(int(NOM.match(n)[2]) for *_, n in v.loot if NOM.match(n))
     niv = niveaux[(len(niveaux) - 1) // 2] if niveaux else 1
@@ -84,7 +100,7 @@ def chercher(v):
     salles = [s["boite"] for s in (l if isinstance(l, list) else [l]) if isinstance(s, dict) and "boite" in s]
     out, pris = [], np.zeros(a.shape, bool)
     for y in range(1, a.shape[0] - 2):
-        if not (ici.get(y) or ici.get(y + 1)) or sol[y].sum() < PIECE:
+        if sol[y].sum() < PIECE or not (ici.get(y) or ici.get(y + 1)) and sol[y].sum() < VIDE:
             continue
         lab, k = nd.label(sol[y])
         t = np.bincount(lab.ravel())
@@ -121,6 +137,18 @@ def chercher(v):
                 out.append((x_, y_, z_, m, g[max(bas) if bas else min(g)], face))
                 for d in cases:
                     pris[y_ + d[1] + v.cave, z_ + d[2], x_ + d[0]] = True
+            if t[i] >= VIDE and niveaux and not pris[b][:, w].any():
+                g = r & vide[y] & vide[y + 1] & ~seuil[y] & ~seuil[max(0, y - 1)]
+                p = pl[y] & pl[y + 1]                                                         # un vrai mur, deux blocs de haut
+                n_, s_, e_, o_ = (np.roll(p, *k) for k in ((1, 0), (-1, 0), (-1, 1), (1, 1)))
+                coin = g & (n_ | s_) & (e_ | o_)
+                l = [(int(tirage_(x_, y, z_)), x_, z_) for z_, x_ in np.argwhere(coin).tolist()]
+                if l:
+                    _, x_, z_ = min(l)
+                    if not any(s[0] <= x_ <= s[3] and s[1] <= y - v.cave <= s[4] and s[2] <= z_ <= s[5] for s in salles):
+                        k_ = COINS[min(5, max(1, niv))]
+                        out.append((x_, y - v.cave, z_, "", k_[tirage_(z_, x_, y) % len(k_)], "south" if n_[z_, x_] else "north"))
+                        pris[y, z_, x_] = True
     return out
 
 
@@ -133,6 +161,10 @@ def completer(v, cle=None):
         if cle is not None:
             _VUS[cle] = l
     for x, y, z, m, neuf, face in l:
+        if not m:                                                     # objet posé dans un coin
+            if v.conteneur(x, y, z, neuf, face):
+                COMPTE["coin"] += 1
+            continue
         taille = (B.PREVUS.get("heraliz_decors:" + m) or PROPS.get("heraliz_decors:" + m) or {}).get("taille") or [1, 1, 1]
         for j in range(taille[1]):
             for k in range(taille[2]):

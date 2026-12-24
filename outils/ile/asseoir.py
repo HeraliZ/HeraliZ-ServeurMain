@@ -3,7 +3,8 @@
   - un objet posé sur une couche basse flottait d'un à trois huitièmes de bloc : la couche monte jusqu'à lui ;
   - lampe, néon, crochet… sous un vide : la chaîne descend du plafond ; sous une dalle haute : la dalle devient pleine à cet endroit ;
   - poutre à plat sous un tablier, sans le toucher : elle remonte contre lui ;
-  - fer ou chaîne qui dépasse d'une cassure : une tige droite ; morceau de charpente, planche, câble qui ne touche plus rien : retiré (jamais un meuble, un contenant, une porte : ceux-là, le contrôle accroches.py les signale)."""
+  - montant ou traverse qui s'arrête à un quart de bloc de la poutre voisine : son bout va jusqu'à elle ;
+  - fer ou chaîne qui dépasse d'une cassure : une tige droite ; petit morceau qui ne touche plus rien : retiré (jamais un contenant, une porte, un grand objet : ceux-là, le contrôle accroches.py les signale)."""
 import re
 from collections import Counter
 
@@ -17,6 +18,8 @@ RETIRER = re.compile(r":(chain|cable_pente|cables_pendants|chemin_cables|echaf_c
                      r"neon_\w+|lampe_\w+|lanterne_\w+|gyrophare|treillis_\w+|poutre_\w+|bout_poutre|mousse_pendante|gravats|jonchee|papiers_au_sol|garde_corps\w*|grillage\w*|gaine_\w+|gros_tuyau_\w+|"
                      r"\w+_(?:slab|dalle|fence|fence_gate|wall|mur|trapdoor|planks|button|carpet|wool|stairs|escalier))$")
 MONTER = re.compile(r":(neon_plafonnier|neon_plafonnier_eteint|neon_plafond|lampe_urgence|chemin_cables|faux_plafond|glacons)$")
+GARDER = re.compile(r"^heraliz_loot:|^crac:|^cfm:|heralisz_bunker|_door|porte|:partie$|coffre|chest|keypad|clavier|drapeau|recycleur|bourse|distributeur|vehicule|voie_|rail")      # jamais retirés : le contrôle les signale
+BASSE = re.compile(r"_(?:slab|dalle)\[(?:.*,)?type=bottom")
 HAUTE = re.compile(r"_(?:slab|dalle)\[(?:.*,)?type=top")
 _F = None
 
@@ -78,11 +81,17 @@ def asseoir(a, noms, ident):
             j = int(a[y + 1, z, x])
             if j in pr and AC._colle(i, j, 0, 1, P, R, S, L):
                 continue
-            if chaine and y and int(a[y - 1, z, x]) in pr and AC._colle(i, int(a[y - 1, z, x]), 1, 0, P, R, S, L) and pr[int(a[y - 1, z, x])].split("[")[0] != "minecraft:chain" and T[a[y - 1, z, x]] and not AC.PEND.search(pr[int(a[y - 1, z, x])].split("[")[0]):
-                a[y, z, x] = nouveau("heraliz_decors:cable_pente[facing=east,pente=droite,suspente=false]")      # fer dressé sur sa cassure
-                n["fer droit"] += 1
-                continue
-            for d in range(1, 9):
+            if chaine:                                                # fers dressés sur leur cassure, un ou plusieurs l'un sur l'autre
+                b = y - 1
+                while b >= 0 and int(a[b, z, x]) in pr and pr[int(a[b, z, x])].startswith("minecraft:chain[axis=y"):
+                    b -= 1
+                k = int(a[b, z, x]) if b >= 0 else 0
+                if k in pr and P[k, 0] & R[i, 1] and not AC.PEND.search(pr[k].split("[")[0]) and pr[k].split("[")[0] != "heraliz_decors:pneu":
+                    a[b + 1:y + 1, z, x] = nouveau("heraliz_decors:cable_pente[facing=east,pente=droite,suspente=false]")
+                    n["fer droit"] += y - b
+                    continue
+            tient = False
+            for d in range(1, 15):
                 if y + d >= a.shape[0]:
                     break
                 j = int(a[y + d, z, x])
@@ -91,18 +100,55 @@ def asseoir(a, noms, ident):
                 f = pr[j]
                 if HAUTE.search(f):
                     a[y + d, z, x] = j = nouveau(f.replace("type=top", "type=double"))
+                if d == 1 and ":poutre_pente_" in f and "pente=plate," in f + ",":                               # sous une poutre qui passe au milieu de sa case : une patte la rejoint
+                    if chaine:
+                        a[y, z, x] = nouveau(f.split("[")[0] + "[bout=haut,facing=east,pente=droite,waterlogged=false]")
+                        n["patte sous une poutre"] += 1
+                    tient = True
+                    break
                 if not (P[j, 1] | S[j, 1]) or AC.PLANTE.search(f.split("[")[0]):
                     break
+                tient = True
                 if d == 1:
                     n["plafond rempli au-dessus"] += 1
                 elif MONTER.search(nom) and d <= 4:
                     a[y + d - 1, z, x], a[y, z, x] = i, 0
                     n["remonté au plafond"] += 1
-                elif not MONTER.search(nom) and d <= (4 if chaine else 8):
+                elif not MONTER.search(nom):
                     a[y + 1:y + d, z, x] = nouveau("minecraft:chain[axis=y,waterlogged=false]")
                     n["chaîne jusqu'au plafond"] += 1
+                else:
+                    tient = False
                 break
-    # 4. ce qui ne touche rien
+            if not tient and not GARDER.search(nom) and not (y + 1 < a.shape[0] and int(a[y + 1, z, x]) in pr):
+                a[y, z, x] = 0
+                n["pendait à rien, retiré"] += 1
+    # 4. montants et traverses : le bout va jusqu'à la poutre voisine ; chaîne couchée au bout libre : une tige de fer
+    F6 = {"east": 4, "west": 5, "south": 2, "north": 3}
+    for i, e in list(pr.items()):
+        pi = dict(q.split("=") for q in e[e.index("[") + 1:-1].split(",")) if "[" in e else {}
+        poutre = ":poutre_pente_" in e and pi["pente"] in ("droite", "plate")
+        if not poutre and not (e.startswith("minecraft:chain[") and pi["axis"] in "xz"):
+            continue
+        fa, fb = (1, 0) if poutre and pi["pente"] == "droite" else (F6[pi["facing"]] ^ 1, F6[pi["facing"]]) if poutre else (5, 4) if pi["axis"] == "x" else (3, 2)
+        for y, z, x in np.argwhere(a == i).tolist():
+            t = []
+            for f in (fa, fb):
+                dx, dy, dz = AC.FACES[f]
+                b, c, d = y + dy, z + dz, x + dx
+                j = int(a[b, c, d]) if 0 <= b < a.shape[0] and 0 <= c < a.shape[1] and 0 <= d < a.shape[2] else -1
+                t.append(3 if j < 0 else 0 if j not in pr else 1 if AC._colle(i, j, f, f ^ 1, P, R, S, L) else 2)      # 0 vide, 1 touche, 2 voisin sans contact, 3 bord
+            if poutre and 2 in t:
+                veut = {(False, False): "non", (True, False): "bas", (False, True): "haut", (True, True): "deux"}[pi["bout"] in ("bas", "deux") or t[0] == 2, pi["bout"] in ("haut", "deux") or t[1] == 2]
+                if veut != pi["bout"]:
+                    a[y, z, x] = nouveau(e.replace("bout=" + pi["bout"], "bout=" + veut))
+                    n["bout de poutre rejoint"] += 1
+            elif not poutre and sorted(t) in ([0, 1], [1, 2]):
+                dx, dy, dz = AC.FACES[(fa, fb)[t.index(1)]]
+                if not pr[int(a[y + dy, z + dz, x + dx])].startswith("minecraft:chain"):
+                    a[y, z, x] = nouveau("heraliz_decors:cable_pente[facing=%s,pente=plate,suspente=false]" % ("east" if pi["axis"] == "x" else "south"))
+                    n["fer droit"] += 1
+    # 5. ce qui ne touche rien
     vu = AC._inonder(a, P, R, S, L, C, T, np.array(AC.FACES, np.int64), np.array(AC.ARETES, np.int64), 62 - AC.H0)
     reste = set(map(tuple, np.argwhere(vu == 2).tolist()))
     while reste:
@@ -123,7 +169,13 @@ def asseoir(a, noms, ident):
             for k, q in zip(g, e):
                 a[k] = nouveau(q.replace("pente=plate", "pente=plate_haut"))
             n["poutre remontée sous son tablier"] += 1
-        elif len(g) <= 60 and all(RETIRER.search(q.split("[")[0]) for q in e):
+        elif any(y and BASSE.search(pr.get(int(a[y - 1, z, x]), "")) and R[a[y, z, x], 1] for y, z, x in g):                      # posé sur une demi-dalle : elle devient pleine sous lui
+            for y, z, x in g:
+                q = pr.get(int(a[y - 1, z, x]), "") if y else ""
+                if BASSE.search(q) and R[a[y, z, x], 1]:
+                    a[y - 1, z, x] = nouveau(q.replace("type=bottom", "type=double"))
+            n["demi-dalle remplie sous un objet"] += 1
+        elif len(g) <= 60 and all(RETIRER.search(q.split("[")[0]) for q in e) or len(g) <= 24 and not any(GARDER.search(q) for q in e):
             for k in g:
                 a[k] = 0
             n["morceau en l'air retiré"] += 1

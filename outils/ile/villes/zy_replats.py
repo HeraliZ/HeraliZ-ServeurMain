@@ -1,6 +1,6 @@
 """Replats accueillants (24/12, demande du propriétaire par la coordination) : de vrais endroits où poser une base, là où l'on a le droit de bâtir et où tout penchait un peu partout. Clairières,
 replats de colline, prairies, bords de lac : 15 à 25 blocs de large, un quart de bloc d'écart au plus, contour irrégulier, raccord en pente douce ; quelques-uns cachés en pleine forêt.
-Places : villes/_replats.json, écrit par « python villes/zy_replats.py placer <plan.npz> <dossier du masque> » ; une place prise depuis par autre chose est sautée.
+Places : donnees/replats.json, écrit par « python villes/zy_replats.py placer <plan.npz> <dossier du masque> » ; une place prise depuis par autre chose est sautée.
 Passe avant villes/zz_decouvertes.py (ordre des noms) : les petites scènes voient le sol fini."""
 import json
 import math
@@ -11,7 +11,7 @@ import numpy as np
 
 VOIES, POSES = [], []
 O = 2048
-PLACES = Path(__file__).resolve().parent / "_replats.json"
+PLACES = Path(__file__).resolve().parent.parent / "donnees/replats.json"
 MOUSSE = 15                                                         # terrain/matieres.py
 PENTE = 0.42                                                        # montée par bloc du raccord, au plus à peu près : on y marche sans sauter
 
@@ -41,6 +41,7 @@ def raccord(s, d, y, x, z):
 
 def amenager(T, poses):
     faits = sautes = 0
+    caches = []                                                       # ronds recouverts de forêt sur la carte M, vue du ciel (comme les bunkers)
     if not PLACES.exists():
         return np.zeros((0, 4), np.int64), []
     for x, z, r, y, foret in json.loads(PLACES.read_text(encoding="utf-8")):
@@ -62,17 +63,21 @@ def amenager(T, poses):
         if foret:                                                     # caché : les arbres du bord restent (leurs branches couvrent l'anneau) et le sol est de la mousse sombre, pas une
             f[d < -2.5] = 0                                           # pelouse claire : rien ne doit le trahir sur la carte M, vue du ciel
             T["mat"][c][(d < 1.5) & (T["mat"][c] < 3)] = MOUSSE
+            caches.append([x, z, r + 3])
             faits += 1
             continue
         f[d < 1.5] = 0                                                # une clairière : ni tronc ni buisson serré dedans
         lis = (d >= 1.5) & (d < 5)
         f[lis] = (f[lis] * .55).astype(f.dtype)
         faits += 1
+    f = Path(__file__).resolve().parent.parent / "sorties"
+    f.mkdir(exist_ok=True)
+    (f / "caches.json").write_text(json.dumps(caches), encoding="utf-8")
     print("[replats] %d endroits où poser une base, %d places sautées" % (faits, sautes))
     return np.zeros((0, 4), np.int64), []
 
 
-# ---------------------------------------------------------------------------------------------------------------- places (une fois ; écrit _replats.json)
+# ---------------------------------------------------------------------------------------------------------------- places (une fois ; écrit donnees/replats.json)
 def placer(plan, inter, combien=150, dire=print):
     """Le plus de replats possible là où il en manque, avec le moins de terre à bouger : terrain permis, libre, sec, loin des routes ; un sur cinq en pleine forêt, à l'abri des regards."""
     from scipy import ndimage as nd

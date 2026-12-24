@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Forme de chaque état de bloc posé sur l'île, pour accroches.py : donnees/accroches.npz.
+"""Forme de chaque état de bloc posé sur l'île, pour accroches.py : donnees/accroches.json.
 
     python donnees/faire_accroches.py <dossier qui contient region/> [autres états…]
 
 À relancer sur un PC d'atelier (il lui faut les modèles du jeu et de nos mods, comme apercu.py) quand un bloc nouveau est posé sur la carte."""
+import base64
+import io
 import json
 import sys
 from pathlib import Path
@@ -78,6 +80,12 @@ def main():
     noms = set(sys.argv[2:])
     for f in sorted((Path(sys.argv[1]) / "region").glob("*.mca")):
         noms |= set(AC.lire(cm, f)[1])
+    from itertools import product
+    from blocs import DEFS, ecrire
+    for n, d in DEFS.items():                                          # les pièces que asseoir.py pose ou tourne lui-même
+        if any(k in n for k in (":poutre_pente_", ":treillis_pente_", ":cable_pente", ":passerelle_", "s:conduit")) or n == "minecraft:chain" or n.endswith(("_slab", "_dalle")):
+            p = {k: (["false"] if k == "waterlogged" else v) for k, v in d["p"].items()}
+            noms |= {ecrire(n, dict(zip(p, v))) for v in product(*p.values())}
     noms = sorted(n for n in noms if n not in AC.AIR and not n.startswith("heraliz_decors:arbre_"))
     N, F, rate = [], [], {}
     for e in noms:
@@ -90,7 +98,9 @@ def main():
             continue
         N.append(e)
         F.append(forme(p))
-    np.savez_compressed(ICI / "donnees/accroches.npz", noms=np.array(json.dumps(N)), **{k: np.array([f[i] for f in F]) for i, k in enumerate(("pres", "ras", "sort", "loin", "coin", "grille"))})
+    b = io.BytesIO()
+    np.savez_compressed(b, **{k: np.array([f[i] for f in F]) for i, k in enumerate(("pres", "ras", "sort", "loin", "coin", "grille"))})
+    (ICI / "donnees/accroches.json").write_text(json.dumps({"noms": N, "formes": base64.b64encode(b.getvalue()).decode()}, ensure_ascii=False, indent=0), encoding="utf-8")
     print(len(noms), "états sur l'île,", len(N), "formes,", len(rate), "modèles illisibles", list(rate.items())[:6])
 
 

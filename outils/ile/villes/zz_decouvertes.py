@@ -1,6 +1,6 @@
 """Découvertes (24/12, demande du propriétaire : « que tu te balades pas pendant 5 minutes sans jamais rien trouver, faut toujours qu'il y ait des petits trucs à droite à gauche ») : de
 toutes petites scènes en forêt, en montagne, dans les prés, le désert, la neige et la zone morte, là où l'on marchait trop longtemps sans rien. Deux contenants en général (la moitié
-environ est pleine à un instant), surtout du T1 et du T2, de temps en temps mieux. Places : villes/_decouvertes.json, écrit par « python villes/zz_decouvertes.py placer <poses.json> <plan.npz> »
+environ est pleine à un instant), surtout du T1 et du T2, de temps en temps mieux. Places : donnees/decouvertes.json, écrit par « python villes/zz_decouvertes.py placer <poses.json> <plan.npz> »
 (à relancer si des lieux bougent) ; une place prise depuis par autre chose est sautée. Même repère que les échouages (villes/plages.py)."""
 import json
 import math
@@ -15,7 +15,7 @@ import plages as PG  # noqa: E402
 
 VOIES, POSES = [], []
 O = 2048
-PLACES = Path(__file__).resolve().parent / "_decouvertes.json"
+PLACES = Path(__file__).resolve().parent.parent / "donnees/decouvertes.json"
 
 
 class Coin(PG.Coin):
@@ -70,7 +70,7 @@ def souche_cachette(c):
     c.bloc(0, 0, e, "moss_carpet")
     for a, b in ((-1, 0), (1, 1), (0, -1)):
         c.bloc(a, b, "%s[axis=%s]" % (e, c.axe("x" if b == 0 else "z")), enfonce=1)
-    c.conteneur(1, 0, gros(c, ("t1_palette_cartons", "t1_jerricans"), ("t2_coffre_bois", "t2_malle", "t2_caisse_outils"), ("t3_caisse_cartouches", "t3_coffre_chasse"), ("t4_caisse_munitions_bois", "t4_caisse_fusils"), ("t5_caisse_optiques",)), "east")
+    c.conteneur(1, 0, gros(c, ("t1_palette_cartons", "t1_caisses_biere"), ("t2_coffre_bois", "t2_malle", "t2_caisse_outils"), ("t3_caisse_cartouches", "t3_coffre_chasse"), ("t4_caisse_munitions_bois", "t4_caisse_fusils"), ("t5_caisse_optiques",)), "east")
     c.pierre(-2, 1, "moyen")
     c.pierre(2, -1)
 
@@ -87,7 +87,7 @@ def appentis(c):
         c.bloc(a, 2, "%s_stairs[facing=%s,half=bottom]" % (e, c.f("north")))
     c.bloc(1, 1, "blue_carpet")
     c.feu(0, -2)
-    c.conteneur(-3, 0, c.au_choix("t1_jerricans", "t1_sacs_poubelle", "nourriture1_loot_nourriture_10"), "east")
+    c.conteneur(-3, 0, c.au_choix("t1_caisses_biere", "t1_sacs_poubelle", "nourriture1_loot_nourriture_10"), "east")
 
 
 def stere(c):
@@ -96,7 +96,7 @@ def stere(c):
         c.bloc(a, 1, *["spruce_log[axis=%s]" % c.axe("z")] * (3 if a in (-1, 0) else 2))
     c.bloc(2, 1, "spruce_log[axis=%s]" % c.axe("z"))
     c.bloc(-1, -2, "stripped_spruce_log[axis=y]")
-    c.conteneur(1, -1, gros(c, ("t1_etabli_outils", "t1_jerricans"), ("t2_caisse_outils", "t2_servante", "t2_etabli_outils"), ("t3_jerricans_essence",)))
+    c.conteneur(1, -1, gros(c, ("t1_etabli_outils", "t1_pneus"), ("t2_caisse_outils", "t2_servante", "t2_etabli_outils"), ("t3_jerricans_essence",)))
     c.conteneur(-3, -1, c.au_choix("t1_caisses_biere", "t2_bottes_paille", "t2_glaciere"), "east")
 
 
@@ -165,7 +165,7 @@ def muret(c):
     c.bloc(-3, 0, "cobblestone_slab")
     c.feu(-1, -1)
     c.conteneur(-1, 1, gros(c, SACS[0], SACS[1], SACS[2], SACS[3]))
-    c.conteneur(2, 0, c.au_choix("t1_jerricans", "t1_sacs_poubelle", "t2_seau"), "west")
+    c.conteneur(2, 0, c.au_choix("t1_caisses_biere", "t1_sacs_poubelle", "t2_seau"), "west")
 
 
 def ruches(c):
@@ -208,7 +208,7 @@ def cairn(c):
     c.pierre(-1, 0, "moyen")
     c.pierre(1, 1)
     c.conteneur(1, -2, gros(c, ("t2_sac_randonnee",), ("t2_sac_randonnee", "t2_trousse_secours", "t2_malle"), ("t3_malle_balisage", "t3_sac_secours", "t3_valise_scientifique"), ("t4_caisse_lampes", "t4_sac_a_dos"), ("t5_caisse_transmissions",)))
-    c.conteneur(-2, -1, "nourriture1_loot_nourriture_10" if c.rg.random() < .5 else "t1_jerricans", "east")
+    c.conteneur(-2, -1, "nourriture1_loot_nourriture_10" if c.rg.random() < .5 else "t1_sacs_courses", "east")
 
 
 def alpiniste(c):
@@ -229,7 +229,7 @@ def largage_rate(c):
 def mineur(c):
     c.conteneur(-1, 1, gros(c, ("t1_wagonnet_renverse",), ("t2_wagonnet_renverse",), ("t3_wagonnet_renverse",)))
     c.pierre(2, 1, "moyen")
-    c.conteneur(1, -2, gros(c, ("t1_jerricans",), ("t2_caisse_outils", "t2_servante"), ("t3_jerricans_essence",), ("t4_caisse_explosifs",)))
+    c.conteneur(1, -2, gros(c, ("t2_seau",), ("t2_caisse_outils", "t2_servante"), ("t3_jerricans_essence",), ("t4_caisse_explosifs",)))
     c.pierre(-2, -1)
 
 
@@ -239,7 +239,7 @@ def signal(c):
     for a, b in ((-1, 1), (1, 1), (0, -1)):
         c.pierre(a, b)
     c.conteneur(2, -1, gros(c, ("t2_trousse_secours",), ("t2_trousse_secours", "t2_malle"), ("t3_malle_pompier", "t3_malle_balisage", "t3_trousse_soins"), ("t4_poste_radio", "t4_caisse_fumigenes")), "west")
-    c.conteneur(-2, -1, c.au_choix("t1_jerricans", "nourriture1_loot_nourriture_10"), "east")
+    c.conteneur(-2, -1, c.au_choix("t1_sacs_courses", "nourriture1_loot_nourriture_10"), "east")
 
 
 # ---------------------------------------------------------------------------------------------------------------- désert
@@ -248,7 +248,7 @@ def jarres(c):
     c.bloc(0, 1, "d:petite_jarre")
     c.bloc(-2, 0, "d:petite_jarre")
     c.conteneur(1, 0, gros(c, ("t1_etagere_poteries", "t1_etal_marche"), ("t2_coffre_bois", "t2_malle", "t2_valises_anciennes"), ("t3_coffre_chasse",), ("t4_cantine_officier",)))
-    c.conteneur(-1, -2, c.au_choix("nourriture1_sacs_epices", "t1_jerricans", "t2_panier"))
+    c.conteneur(-1, -2, c.au_choix("nourriture1_sacs_epices", "t1_sacs_courses", "t2_panier"))
     c.sable(1, 1, 2.6, 3)
 
 
@@ -265,7 +265,7 @@ def ossements(c):
 def caisse_ensablee(c):
     c.conteneur(0, 0, gros(c, ("t1_palette_cartons",), ("t2_caisse_ferme", "t2_malle", "t2_coffre_bois"), ("t3_caisse_douane", "t3_malle_pompier"), ("t4_caisse_bois_longue", "t4_caisse_munitions_bois", "t4_cantine"), ("t5_caisse_mines",)))
     c.bloc(2, 1, "d:rocher[taille=moyen]")
-    c.conteneur(-2, 1, c.au_choix("t1_jerricans", "t1_pneus"), "east")
+    c.conteneur(-2, 1, c.au_choix("t1_sacs_courses", "t1_pneus"), "east")
     c.sable(0, 0, 2.6, 3)
     c.sable(-2, 1, 2.2, 2)
 
@@ -279,13 +279,13 @@ def toile(c):
             c.air(a, b, 2, "d:bache_kaki_dalle" if c.rg.random() < .93 else None)
     c.conteneur(0, 0, gros(c, ("t1_cagettes_marche",), ("t2_glaciere", "t2_coffre_bois", "t2_materiel_camping"), ("t3_jerricans_essence", "t3_sac_tactique"), ("t4_sac_eau", "t4_caisse_radio")))
     c.bloc(-1, 0, "yellow_carpet")
-    c.conteneur(1, 1, c.au_choix("t1_jerricans", "nourriture1_sacs_epices"))
+    c.conteneur(1, 1, c.au_choix("t1_sacs_courses", "nourriture1_sacs_epices"))
 
 
 def bidons_du_desert(c):
     c.meuble(-2, 0, "fut_renverse", "east")
     c.meuble(1, 1, "fut_renverse", "south")
-    c.conteneur(0, -1, gros(c, ("t1_jerricans", "t1_pneus"), ("t2_tonneau", "t2_caisse_outils"), ("t3_jerricans_essence",), ("t4_jerricans", "t4_futs")))
+    c.conteneur(0, -1, gros(c, ("t1_fut_brule", "t1_pneus"), ("t2_tonneau", "t2_caisse_outils"), ("t3_jerricans_essence",), ("t4_futs",)))
     c.conteneur(2, -1, c.au_choix("t1_pneus", "t1_poubelle_metal"), "west")
     c.sable(-2, 0, 2.2, 3)
 
@@ -294,13 +294,13 @@ def bidons_du_desert(c):
 def traineau(c):
     c.bloc(0, 1, "d:traineau[facing=%s]" % c.f("east"))
     c.conteneur(1, -1, gros(c, ("t2_malle",), ("t2_materiel_camping", "t2_malle"), ("t3_malle_balisage", "t3_sac_secours"), ("t4_norvegiens_cuisine", "t4_caisse_lampes"), ("t5_caisse_fusees",)))
-    c.conteneur(-2, 0, c.au_choix("t1_jerricans", "t2_glaciere"), "east")
+    c.conteneur(-2, 0, c.au_choix("t1_sacs_courses", "t2_glaciere"), "east")
 
 
 def balise_de_neige(c):
     c.bloc(0, 0, "d:balise_polaire[case=0,facing=%s]" % c.f("north"), "d:balise_polaire[case=1,facing=%s]" % c.f("north"))
     c.conteneur(2, 0, gros(c, ("t2_trousse_secours",), ("t2_trousse_secours", "t2_caisse_outils"), ("t3_valise_scientifique", "t3_malle_balisage"), ("t4_caisse_radio", "t4_poste_radio"), ("t5_rack_carottes",)), "west")
-    c.conteneur(-1, -2, c.au_choix("t1_jerricans", "t1_palette_cartons"))
+    c.conteneur(-1, -2, c.au_choix("t1_caisses_biere", "t1_palette_cartons"))
 
 
 def tente_gelee(c):
@@ -316,7 +316,7 @@ def muret_de_neige(c):
         c.bloc(a, 1, *["snow_block"] * (2 if abs(a) < 2 else 1))
     c.bloc(-2, 0, "snow_block")
     c.conteneur(-1, 0, gros(c, ("t2_malle",), ("t2_malle", "t2_coffre_bois"), ("t3_caisse_cartouches", "t3_sac_carabine"), ("t4_caisse_munitions_bois", "t4_sac_a_dos", "t4_rations"), ("t5_caisse_optiques",)))
-    c.conteneur(1, -1, c.au_choix("nourriture1_loot_nourriture_10", "t1_jerricans"))
+    c.conteneur(1, -1, c.au_choix("nourriture1_loot_nourriture_10", "t1_sacs_courses"))
 
 
 # ---------------------------------------------------------------------------------------------------------------- zone morte
@@ -333,7 +333,7 @@ def barricade(c):
     c.meuble(1, 1, "sacs_sable_angle", "south")
     c.bloc(-3, 0, "u:herisson")
     c.conteneur(0, 0, gros(c, ("t2_caisse_outils",), ("t2_caisse_outils", "t2_sac_sport"), ("t3_sac_tactique", "t3_caisse_cartouches"), ("t4_caisses_munitions", "t4_sac_a_dos", "t4_gilets_pare_balles"), ("t5_caisse_munitions_lourdes",)))
-    c.conteneur(-1, -2, c.au_choix("munitions1_loot_munitions_1", "t1_fut_brule", "t1_jerricans"))
+    c.conteneur(-1, -2, c.au_choix("munitions1_loot_munitions_1", "t1_fut_brule", "t1_pneus"))
 
 
 def camp_brule(c):
@@ -384,7 +384,7 @@ def amenager(T, poses):
     return (np.concatenate(out) if out else np.zeros((0, 4), np.int64)), P.loot
 
 
-# ---------------------------------------------------------------------------------------------------------------- places (une fois ; écrit _decouvertes.json)
+# ---------------------------------------------------------------------------------------------------------------- places (une fois ; écrit donnees/decouvertes.json)
 def placer(poses, plan, ecart=62.0, reserves=(), dire=print):
     """Là où l'on est le plus loin de tout contenant, on met une scène, et on recommence jusqu'à ce que rien ne soit à plus de `ecart` blocs. Jamais près d'une route (scènes de l'équipe des
     routes), d'un bâtiment, de l'eau, ni sur une pente raide ; en mer : au hasard des forêts et des reliefs d'abord, les grands prés plats restent aux bases."""

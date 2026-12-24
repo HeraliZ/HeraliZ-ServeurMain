@@ -191,6 +191,8 @@ def vertigny_pont_racines(v, alea, o):
             v.pose(x, y, z, avec("mangrove_wood" if (i // 3 + x) % 3 else "acacia_wood", axis="z"))
             for k in (1, 2, 3):
                 v.pose(x, y + k, z, "air")
+        if not -1 <= i <= n + 1:                                     # dans les immeubles : seulement le tapis de racines, rien dans les meubles
+            continue
         for x, k in ((x0 - 1, 1), (x0 + 3, 1)):                      # deux grosses lianes à hauteur de main, tressées de brins
             v.pose(x, y + k, z, "andesite_wall" if i % 5 else avec("acacia_wood", axis="y"))
         if i % 5 == 0:

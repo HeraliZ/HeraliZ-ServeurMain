@@ -6,9 +6,13 @@
   pend à rien    lampe, chaîne, câble, mousse, crochet… sans rien au-dessus
   bout libre     câble, chaîne couchée ou suspente dont un bout ne touche rien ; une poutre ou un treillis cassé peut finir dans le vide : compté à part
 
-Les formes viennent de donnees/accroches.npz (donnees/faire_accroches.py, à relancer quand un bloc nouveau arrive ; un bloc qu'il ne connaît pas est tenu pour bien accroché)."""
+Les formes viennent de donnees/accroches.json (donnees/faire_accroches.py, à relancer quand un bloc nouveau arrive ; un bloc qu'il ne connaît pas est tenu pour bien accroché)."""
 import argparse
+import base64
+import io
 import json
+import multiprocessing as mp
+import os
 import re
 import struct
 import sys
@@ -28,7 +32,7 @@ TERRE = re.compile(r"^minecraft:(stone|deepslate|bedrock|dirt|grass_block|coarse
 PLANTE = re.compile(r":(grass|tall_grass|fern|large_fern|dead_bush|vine|snow|.*(?:flower|fleur|tulip|orchid|bluet|daisy|dandelion|poppy|allium|lily|rose|peony|lilac|petals|sapling|mushroom|carpet|leaves|roots|sprouts|cane|wheat|carrots|potatoes|"
                     r"beetroots|lichen|herbe.*|touffe.*|fougere.*|lierre.*|jonc.*|roseau.*|palme.*|fronde.*|buisson.*|litiere.*|couche_.*))$")
 PEND = re.compile(r":(lampe_suspendue|lanterne_orientale|ampoule_fil|crochet_grue|cables_pendants|lustre|lustre_oriental|neon_plafonnier|neon_plafonnier_eteint|neon_plafond|mousse_pendante|glacons|lampe_operation|corde|casier_mineur_suspendu|"
-                  r"chandelier|hanging_roots|faux_plafond)$")
+                  r"chandelier|hanging_roots|faux_plafond|horloge_gare|tableau_gare)$")
 LONG = {"1x1": ((0, 0), (16, 16)), "1x2_bas": ((0, 0), (16, 8)), "1x2_haut": ((0, 8), (16, 16)), "2x1_bas": ((0, 0), (8, 16)), "2x1_haut": ((8, 0), (16, 16)), "plate": ((0, 8), (16, 8)), "droite": ((8, 0), (8, 16)),
         "plate_bas": ((0, 0), (16, 0)), "droite_bord": ((0, 0), (0, 16)), "plate_haut": ((0, 12), (16, 12)), **{"1x4_%d" % (i + 1): ((0, 4 * i), (16, 4 * i + 4)) for i in range(4)}}
 DIRE = {"pend": "pend à rien", "bout": "bout libre", "suspente": "suspente dans le vide", "poutre": "poutre finie dans le vide"}
@@ -98,9 +102,10 @@ def lire(cm, f):
 class Formes:
     """Forme de chaque état : cases de 2 points touchées sur chaque face (près, au ras, dépasse, en retrait) et sur chaque arête ; grille de 16 points."""
 
-    def __init__(self, f=ICI / "donnees/accroches.npz"):
-        d = np.load(f, allow_pickle=False)
-        self.rang = {n: i for i, n in enumerate(json.loads(str(d["noms"])))}
+    def __init__(self, f=ICI / "donnees/accroches.json"):
+        q = json.loads(Path(f).read_text(encoding="utf-8"))
+        d = np.load(io.BytesIO(base64.b64decode(q["formes"])), allow_pickle=False)
+        self.rang = {n: i for i, n in enumerate(q["noms"])}
         self.pres, self.ras, self.sort, self.loin, self.coin, self.grille = (d[k] for k in ("pres", "ras", "sort", "loin", "coin", "grille"))
         self.inconnus = Counter()
 
@@ -120,11 +125,11 @@ class Formes:
                 self.inconnus[e.split("[")[0]] += 1
         return P, R, S, L, C, T
 
-    def touche(self, e, p):
-        """L'état e a-t-il de la matière à moins de trois points de p (points, repère de sa case) ?"""
+    def touche(self, e, p, r=3):
+        """L'état e a-t-il de la matière à moins de r points de p (points, repère de sa case) ?"""
         if e == "minecraft:air":
             return False
-        a, b = [max(0, int(np.floor(q - 3))) for q in p], [min(16, int(np.ceil(q + 3))) for q in p]
+        a, b = [max(0, int(np.floor(q - r))) for q in p], [min(16, int(np.ceil(q + r))) for q in p]
         if any(u >= w for u, w in zip(a, b)):
             return False
         k = self.rang.get(e)
@@ -213,6 +218,9 @@ def bouts(nom, pr):
             return []
         (a, b), (d, e) = ((0, 0), (16, 0)) if c == "cable_pente" and pe == "plate" else LONG[pe]
         s = "bout" if c == "cable_pente" else "poutre"
+        t = 7.9 if pe in ("plate", "droite") else 0                    # bout fermé : un tenon va jusqu'à l'axe de la poutre voisine
+        bas, haut = t * (pr.get("bout") in ("bas", "deux")), t * (pr.get("bout") in ("haut", "deux"))
+        a, b, d, e = (a - bas, b, d + haut, e) if pe != "droite" else (a, b - bas, d, e + haut)
         l = [((a, b, 8), s), ((d, e, 8), s)]
         if c == "cable_pente" and pr.get("suspente") == "true" and pe != "droite":
             l.append(((8, 0, 8), "suspente"))
@@ -226,13 +234,13 @@ def region(cm, f, F):
     return [(x + rx * 512, y + H0, z + rz * 512, s, n, t) for y, z, x, s, n, t in defauts(*lire(cm, f), F)]
 
 
-def _contact(a, noms, F, y, z, x, p):
+def _contact(a, noms, F, y, z, x, p, r=3):
     """Première case voisine dont la matière touche le point p (points) de la case (y, z, x) ; None : rien."""
     for dx in (-1, 0, 1):
         for dy in (-1, 0, 1):
             for dz in (-1, 0, 1):
                 q = (p[0] - 16 * dx, p[1] - 16 * dy, p[2] - 16 * dz)
-                if (dx or dy or dz) and all(-3 < t < 19 for t in q) and 0 <= y + dy < a.shape[0] and 0 <= z + dz < a.shape[1] and 0 <= x + dx < a.shape[2] and F.touche(noms[a[y + dy, z + dz, x + dx]], q):
+                if (dx or dy or dz) and all(-r < t < 16 + r for t in q) and 0 <= y + dy < a.shape[0] and 0 <= z + dz < a.shape[1] and 0 <= x + dx < a.shape[2] and F.touche(noms[a[y + dy, z + dz, x + dx]], q, r):
                     return y + dy, z + dz, x + dx
     return None
 
@@ -301,7 +309,7 @@ def defauts(a, noms, F):
                     out.append((y, z, x, "pend à rien", nom, 1))
                 continue
             for p, sorte in b:
-                if _contact(a, noms, F, y, z, x, p) is None and (sorte != "bout" or not fer_tordu(a, noms, F, y, z, x, p)):
+                if _contact(a, noms, F, y, z, x, p, 3 if sorte != "poutre" else 8 if "treillis" in nom else 5) is None and (sorte != "bout" or not fer_tordu(a, noms, F, y, z, x, p)):
                     out.append((y, z, x, DIRE[sorte], nom, 1))
     return out
 
@@ -331,13 +339,27 @@ def grouper(l, poses, pas=6):
     return g
 
 
+_F = None
+
+
+def _une(a):
+    """Une région, dans un des programmes lancés côte à côte."""
+    global _F
+    sys.path.insert(0, str(Path(a[0]).parent))
+    import carte_monde as cm
+    _F = _F or Formes()
+    _F.inconnus.clear()
+    return region(cm, a[1], _F), dict(_F.inconnus)
+
+
 def accroches(cm, monde, poses, fichier=None, regions=None):
-    F = Formes()
-    l = []
-    for f in sorted((Path(monde) / "region").glob("r.*.mca")):
-        if regions and f.name[2:-4] not in regions:
-            continue
-        l += region(cm, f, F)
+    fs = [f for f in sorted((Path(monde) / "region").glob("r.*.mca")) if not regions or f.name[2:-4] in regions]
+    n = int(os.environ.get("FILS", "4" if os.environ.get("CI") else "1"))
+    l, inconnus = [], Counter()
+    with mp.get_context("fork").Pool(n) as p:
+        for q, k in p.imap_unordered(_une, [(cm.__file__, f) for f in fs]):
+            l += q
+            inconnus.update(k)
     g = grouper([q for q in l if q[3] != "plante"], poses)
     if fichier:
         Path(fichier).write_text(json.dumps([{"sorte": k["sorte"], "lieu": k["lieu"], "l": k["l"]} for k in g], ensure_ascii=False), encoding="utf-8")
@@ -347,8 +369,13 @@ def accroches(cm, monde, poses, fichier=None, regions=None):
     for k in sorted(graves, key=lambda k: -len(k["l"]))[:80]:
         x, y, z, s, m, t = k["l"][0]
         out.append("- %d %d %d : %s, %s%s (%s)" % (x, y, z, s, m.replace("heraliz_decors:", "").replace("minecraft:", ""), " x %d" % len(k["l"]) if len(k["l"]) > 1 else " (%d blocs)" % t if t > 1 else "", k["lieu"]))
-    if F.inconnus:
-        out.append("  formes inconnues (tenues pour bonnes) : " + ", ".join(q.split(":")[1] for q, _ in F.inconnus.most_common(12)) + (" …" if len(F.inconnus) > 12 else ""))
+    c = Counter()
+    for f in (Path(monde) / "asseoir").glob("*.json"):
+        c.update(json.loads(f.read_text(encoding="utf-8")))
+    if c:
+        out.append("  dernière passe (asseoir.py) : " + ", ".join("%s %d" % q for q in c.most_common()))
+    if inconnus:
+        out.append("  formes inconnues (tenues pour bonnes) : " + ", ".join(q.split(":")[1] for q, _ in inconnus.most_common(12)) + (" …" if len(inconnus) > 12 else ""))
     return out
 
 

@@ -66,8 +66,8 @@ def grue(v, x, z, y0, haut, sens="west", portee=30, contre=11, arrachee=False):
         poutre(v, cx + 7 * dx + rx, y1 + 6, cz + 7 * dz + rz, sens, "1x1", 2, "jaune")
     fleche(v, cx - 2 * dx, cz - 2 * dz, y1 + 2, op, contre, haut=1)
     bx, bz = cx - (contre) * dx, cz - (contre) * dz
-    v.boite(bx - abs(dz), y1, bz - abs(dx), bx + abs(dz), y1 + 1, bz + abs(dx), "light_gray_concrete")
-    v.boite(bx - abs(dz) - dx, y1, bz - abs(dx) - dz, bx + abs(dz) - dx, y1 + 1, bz + abs(dx) - dz, "light_gray_concrete")
+    v.boite(bx - abs(dz), y1 + 1, bz - abs(dx), bx + abs(dz), y1 + 2, bz + abs(dx), "light_gray_concrete")      # le lest enserre les membrures
+    v.boite(bx - abs(dz) - dx, y1 + 1, bz - abs(dx) - dz, bx + abs(dz) - dx, y1 + 2, bz + abs(dx) - dz, "light_gray_concrete")
     # tête de mât et haubans
     for i, j in ((0, 0), (2, 0), (0, 2), (2, 2)):
         for y in range(y1 + 3, y1 + 6):

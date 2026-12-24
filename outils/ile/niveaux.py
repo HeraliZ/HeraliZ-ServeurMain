@@ -29,6 +29,12 @@ VALEURS = {1: 9, 2: 14, 3: 27, 4: 54, 5: 113, 6: 232}
 OBJECTIFS = {"clairval": (17.5, 3), "valmont": (17.5, 3), "marbois": (18.0, 3), "belcourt": (18.5, 4), "tcherno": (18.5, 4), "mirage": (20.0, 4), "port": (23.0, 4), "vertigny": (26.0, 5),
              "gaz": (33.0, 4), "prison": (38.0, 5), "plateforme": (88.0, 6), "aerodrome": (56.0, 5), "labo": (92.0, 6)}
 PART_HAUTE = {5: 0.34, 6: 0.14}                                     # part de T5 et de T6 au plus dans un lieu relevé ainsi
+# un jerrican donne de l'essence : seuls les T3 en ont dans leurs tables (T1 et T4 : jamais). Ceux-là deviennent des jerricans T3 ou un autre objet de garage (24/12)
+SANS_ESSENCE = {"t4_jerricans": (("t3_jerricans_essence", 1.0),), "t1_jerricans": (("t3_jerricans_essence", 0.25), ("t1_pots_peinture", 0.6), ("t1_caisses_biere", 1.0))}
+# lieux les plus dangereux où il y avait peu d'armoires à fusils depuis que les meubles ont un contenu logique : tant de meubles de même taille y deviennent des meubles à armes
+VERS_ARMES = {"casier_militaire": "armoire_fusils_ouverte", "casier_militaire_ouvert": "armoire_fusils_ouverte", "caisse_scellee": "caisse_prototype", "valise_diplomatique": "caisse_prototype",
+              "bidons_eau_onu": "caisse_armes_onu", "cantine_onu": "caisse_armes_onu", "sacs_sable": "caisse_fusils"}
+ARMURERIES = {"radio": 26, "plateforme": 7, "bunker_bois": 4, "silo": 7}
 NOM = re.compile(r"^([a-z]+)(\d)(_.*)$")
 
 
@@ -66,6 +72,11 @@ def lieu(x, z):
         if d < 1 and (best is None or d < best[0]):
             best = (d, q)
     return best or (9.0, None)
+
+
+def _cases(n):
+    from volume import CONT
+    return sorted(map(tuple, CONT[n]["cellules"])) if n in CONT else None
 
 
 def bord_de_mer(T, r=24):
@@ -166,6 +177,29 @@ def monter(pj, T=None, dire=print):
                 parts[k] += 1
                 changer(c, k)
         releves.append("%s %.0f -> %.0f" % (id_, v0, v))
+    def echanger(c, neuf):
+        n[niveau(c[3])] -= 1
+        n[niveau(neuf)] += 1
+        faits.append((int(c[0]), int(c[1]), int(c[2]), c[3], neuf))
+        c[3] = neuf
+    ess = Counter()
+    for p in pj:
+        for c in p["loot"]:
+            for neuf, seuil in SANS_ESSENCE.get(c[3], ()):
+                if tirage(c[0], c[1], c[2], "essence") < seuil:
+                    ess[c[3], neuf] += 1
+                    echanger(c, neuf)
+                    break
+    arm = Counter()
+    for id_, combien in ARMURERIES.items():
+        for _, c in sorted(par.get(id_, ()), key=lambda q: (-niveau(q[1][3]), q[0])):
+            q = NOM.match(c[3])
+            j = VERS_ARMES.get(q[3][1:]) if q and q[1] == "t" else None
+            j = j and "t%s_%s" % (q[2], j)
+            if j in tous and _cases(j) == _cases(c[3]) and arm[id_] < combien:
+                echanger(c, j)
+                arm[id_] += 1
+    dire("[niveaux] jerricans sans essence remplacés : %s ; meubles à armes ajoutés : %s" % (dict(Counter({"%s -> %s" % k: v for k, v in ess.items()})), dict(arm)))
     dire("[niveaux] petits postes : %d T5 rendus en T4" % baisse)
     dire("[niveaux] valeur moyenne d'un conteneur relevée : " + ", ".join(releves))
     dire("[niveaux] %d conteneurs montés ; T2 %d -> %d, T3 %d -> %d, T4 %d -> %d ; surprises : %d T3 et %d T4 dans les petits lieux, %d T3 et %d T4 sur les plages"
