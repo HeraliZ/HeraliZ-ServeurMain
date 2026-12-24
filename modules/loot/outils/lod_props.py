@@ -2,8 +2,6 @@
 
     python modules/loot/outils/lod_props.py --installer [--sortie DOSSIER]    écrit les données du jeu (et le rapport)
     python modules/loot/outils/lod_props.py --sortie DOSSIER [--rendus 12] [--modeles a,b]   contrôles et rendus seuls
-    python modules/loot/outils/lod_props.py --loin                             versions « de loin » seules (une minute ; --installer les
-                                                                               écrit aussi)
     python modules/loot/outils/lod_props.py --controle                         données à jour avec les modèles ? (rapide)
 
 Pourquoi : les conteneurs T1 à T6 sont cuits dans le rendu du terrain (client/ModeleConteneur) ; 246 modèles, 231 587
@@ -19,8 +17,6 @@ Qui calcule quoi :
   - simplification : dans le JEU, une fois par modèle au premier affichage, par le même code Java que l'outil
     (rendu/conteneurs/Allegement.java) ; l'outil y ajoute les cases « gelées » (là où le regroupement abîmerait le modèle)
     et l'empreinte du résultat : le jeu garde le modèle sans simplification si son résultat diffère.
-Version « de loin » (24/12, conteneurs_loin.txt) : au-delà de 40 à 48 blocs, regroupement à 0,7 à 2,5 px selon le modèle (le plus
-large qui reste invisible à 48 blocs dans une lunette x4) : trois fois moins de faces ; choix dans client/DistanceConteneurs.java.
 À relancer (--installer) après TOUT changement d'un modèle de conteneur, de ses textures ou de l'occlusion / salissure
 cuites : sinon le jeu reconnaît que le maillage a changé et garde ce modèle complet (verifier.py lance --controle).
 
@@ -46,7 +42,6 @@ PROJET = ICI.parent
 RENDU = PROJET / "src" / "client" / "java" / "fr" / "heraliz" / "loot" / "client" / "rendu"
 TEXTURES = PROJET / "src" / "client" / "resources" / "assets" / "heraliz_loot" / "textures" / "block"
 DONNEES = PROJET / "src" / "client" / "resources" / "assets" / "heraliz_loot" / "lod" / "conteneurs_lod.txt"
-LOIN = DONNEES.with_name("conteneurs_loin.txt")
 CACHE = Path.home() / ".cache" / "heraliz"
 
 
@@ -92,11 +87,6 @@ def java(arguments, bavard=False, verifier=True):
 
 def lancer(sortie, rendus, modeles, bavard=False):
     java([str(TEXTURES), str(sortie), ",".join(rendus) if rendus else "-"] + modeles, bavard)
-
-
-def ecrire_loin():
-    java(["--loin", str(TEXTURES), str(DONNEES), str(LOIN)], bavard=True)
-    print("écrit :", LOIN.relative_to(PROJET.parent.parent))
 
 
 def lire(sortie):
@@ -163,16 +153,12 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--sortie", help="dossier des contrôles et rendus (jamais le mod)")
     ap.add_argument("--installer", action="store_true", help="écrire les données du jeu (conteneurs_lod.txt)")
-    ap.add_argument("--loin", action="store_true", help="écrire seulement les versions « de loin » (conteneurs_loin.txt)")
     ap.add_argument("--controle", action="store_true", help="les données du jeu sont-elles à jour ? (code 1 sinon)")
     ap.add_argument("--rendus", type=int, default=12, help="rendre les N modèles les plus lourds (en plus de --modeles)")
     ap.add_argument("--modeles", default="", help="modèles à rendre en plus des plus lourds (virgules) ; tous sont traités")
     a = ap.parse_args()
-    if not (a.sortie or a.installer or a.controle or a.loin):
-        ap.error("--sortie, --installer, --loin ou --controle")
-    if a.loin and not (a.sortie or a.installer or a.controle):
-        ecrire_loin()
-        return
+    if not (a.sortie or a.installer or a.controle):
+        ap.error("--sortie, --installer ou --controle")
     if a.sortie:
         sortie = Path(a.sortie).resolve()
         if PROJET in sortie.parents or sortie == PROJET:
@@ -182,14 +168,13 @@ def main():
         tmp = Path(tmp)
         if a.controle and not (a.sortie or a.installer):
             # rapide (quelques secondes) : le calcul du jeu retrouve-t-il les empreintes écrites ?
-            for f in (DONNEES, LOIN):
-                if not f.exists():
-                    print("[lod] %s absent : python modules/loot/outils/lod_props.py --installer" % f.name)
-                    sys.exit(1)
-            if java(["--controle", str(DONNEES), str(LOIN)], bavard=True, verifier=False) != 0:
-                print("[lod] conteneurs_lod.txt ou conteneurs_loin.txt n'est plus à jour : python modules/loot/outils/lod_props.py --installer")
+            if not DONNEES.exists():
+                print("[lod] %s absent : python modules/loot/outils/lod_props.py --installer" % DONNEES.name)
                 sys.exit(1)
-            print("[lod] conteneurs_lod.txt et conteneurs_loin.txt à jour")
+            if java(["--controle", str(DONNEES)], bavard=True, verifier=False) != 0:
+                print("[lod] conteneurs_lod.txt n'est plus à jour : python modules/loot/outils/lod_props.py --installer")
+                sys.exit(1)
+            print("[lod] conteneurs_lod.txt à jour")
             return
         # 1er passage : tous les modèles, sans rendu ; 2e : rendus des plus lourds et des modèles choisis
         lancer(tmp, [], [], bavard=False)
@@ -198,7 +183,6 @@ def main():
             DONNEES.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(tmp / "conteneurs_lod.txt", DONNEES)
             print("écrit :", DONNEES.relative_to(PROJET.parent.parent))
-            ecrire_loin()
         if not a.sortie:
             tot = {k: sum(r[k] for r in lignes) for k in ("faces", "apres_a", "apres_c")}
             print("faces : %d ; A %d ; C %d" % (tot["faces"], tot["apres_a"], tot["apres_c"]))

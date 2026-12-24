@@ -16,13 +16,11 @@ import net.minecraft.client.renderer.block.model.ItemTransforms;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.client.ChunkRenderTypeSet;
 import net.minecraftforge.client.model.data.ModelData;
@@ -37,9 +35,8 @@ import org.joml.Vector3f;
  * l'ombrage selon l'orientation sont cuits dans la couleur des sommets ; voyants et écrans en pleine lumière ; le verre
  * va dans la passe translucide. Remplace le modèle de blocs d'origine (dont on garde les vues d'objet et la particule).
  * Posé dans le monde, le maillage opaque est la version allégée de {@link Allegement} (31/10 ; réglage du joueur
- * {@code conteneurs_alleges} de {@code heraliz_loot-client.toml}, modèle complet si les données manquent). Loin du joueur, une
- * version trois fois plus légère encore ({@link Allegement#loin}, 24/12) : {@link DistanceConteneurs} dit laquelle au moment où le
- * morceau de carte se construit, et le fait reconstruire quand le joueur s'approche ou s'éloigne.
+ * {@code conteneurs_alleges} de {@code heraliz_loot-client.toml}, modèle complet si les données manquent). Vu de loin (24/12), quelques
+ * faces portant sa photo, comme les meubles : {@code fr.heraliz.noyau.client.leger.Legers}, qui dit laquelle dessiner.
  */
 public final class ModeleConteneur implements BakedModel {
     private static final ChunkRenderTypeSet OPAQUE = ChunkRenderTypeSet.of(RenderType.cutoutMipped());
@@ -50,9 +47,9 @@ public final class ModeleConteneur implements BakedModel {
     private final float yRot;
     /** Vue d'objet (inventaire, main) : le modèle est recadré pour remplir la case (grands réduits, petits agrandis). */
     private final boolean objet;
-    private volatile Vue pres, loin;
+    private volatile Vue vue;
 
-    /** Faces de bloc d'une version du modèle (de près, de loin). */
+    /** Faces de bloc du modèle. */
     private static final class Vue {
         List<BakedQuad> opaques, verres, toutes;
         /**
@@ -84,24 +81,31 @@ public final class ModeleConteneur implements BakedModel {
         this.objet = objet;
     }
 
-    /** Les faces de la version demandée, fabriquées à la première demande. */
-    private Vue vue(boolean deLoin) {
-        Vue v = deLoin ? loin : pres;
+    /** Les faces, fabriquées à la première demande. */
+    private Vue vue() {
+        Vue v = vue;
         if (v != null) return v;
         synchronized (this) {
-            v = deLoin ? loin : pres;
-            if (v == null) {
-                Mesh[] m = Conteneurs.maillages(nom);
-                TextureAtlasSprite[] pages = m == null ? null : pages(m);
-                if (!deLoin) {
-                    pres = v = pages == null ? ancienne() : allegee(m, pages, objet || !ConfigLootClient.alleges() ? null : Allegement.de(nom, m[0]));
-                } else {
-                    Allegement.Version l = pages == null ? null : Allegement.loin(nom, m[0]);
-                    loin = v = l == null ? vue(false) : allegee(m, pages, l);
-                }
-            }
-            return v;
+            if (vue == null) vue = fabriquer();
+            return vue;
         }
+    }
+
+    private Vue fabriquer() {
+        Mesh[] m = Conteneurs.maillages(nom);
+        TextureAtlasSprite[] pages = m == null ? null : pages(m);
+        return pages == null ? ancienne() : allegee(m, pages, objet || !ConfigLootClient.alleges() ? null : Allegement.de(nom, m[0]));
+    }
+
+    /** Toutes ses faces, pour sa photo de loin : rien n'en est gardé ici (246 conteneurs, dont beaucoup ne seront jamais vus de près). */
+    List<BakedQuad> pourPhoto() {
+        Vue v = fabriquer();
+        List<BakedQuad> l = new ArrayList<>(v.toutes);
+        for (int c = 0; c < 6; c++) {
+            l.addAll(v.opaquesCote[c]);
+            l.addAll(v.verresCote[c]);
+        }
+        return l;
     }
 
     /** Le modèle de blocs d'origine (page de texture manquante). */
@@ -129,12 +133,6 @@ public final class ModeleConteneur implements BakedModel {
         }
         v.verres = cuire(m[1], pages, v.verresCote);
         return v.finie();
-    }
-
-    /** Près ou loin ? Demandé par le terrain juste avant les faces ; rendu tel quel à {@link #getQuads}. */
-    @Override
-    public ModelData getModelData(BlockAndTintGetter level, BlockPos pos, BlockState st, ModelData data) {
-        return !objet && DistanceConteneurs.deLoin(pos) ? DistanceConteneurs.LOIN : data;
     }
 
     /** Les textures des pages d'atlas utilisées par le maillage (null si l'une manque : on garde l'ancien modèle). */
@@ -239,7 +237,7 @@ public final class ModeleConteneur implements BakedModel {
 
     @Override
     public List<BakedQuad> getQuads(BlockState st, Direction side, RandomSource r) {
-        return faces(vue(false), side);
+        return faces(vue(), side);
     }
 
     private static List<BakedQuad> faces(Vue v, Direction side) {
@@ -253,7 +251,7 @@ public final class ModeleConteneur implements BakedModel {
 
     @Override
     public List<BakedQuad> getQuads(BlockState st, Direction side, RandomSource r, ModelData data, RenderType type) {
-        Vue v = vue(data.has(DistanceConteneurs.DE_LOIN));
+        Vue v = vue();
         if (type == null) return faces(v, side);
         if (side != null) return type == RenderType.translucent() ? v.verresCote[side.get3DDataValue()] : v.opaquesCote[side.get3DDataValue()];
         return type == RenderType.translucent() ? v.verres : v.opaques;
@@ -261,12 +259,12 @@ public final class ModeleConteneur implements BakedModel {
 
     @Override
     public ChunkRenderTypeSet getRenderTypes(BlockState st, RandomSource r, ModelData data) {
-        return vue(data.has(DistanceConteneurs.DE_LOIN)).verres.isEmpty() ? OPAQUE : AVEC_VERRE;
+        return vue().verres.isEmpty() ? OPAQUE : AVEC_VERRE;
     }
 
     @Override
     public List<RenderType> getRenderTypes(ItemStack st, boolean fabuleux) {
-        return List.of(vue(false).verres.isEmpty() ? Sheets.cutoutBlockSheet() : Sheets.translucentCullBlockSheet());
+        return List.of(vue().verres.isEmpty() ? Sheets.cutoutBlockSheet() : Sheets.translucentCullBlockSheet());
     }
 
     @Override

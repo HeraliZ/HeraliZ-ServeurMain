@@ -8,16 +8,18 @@ public final class ReglagesLegers {
 
     public static final ForgeConfigSpec SPEC;
     private static final ForgeConfigSpec.BooleanValue ACTIF;
-    private static final ForgeConfigSpec.IntValue DECOR_LOIN, DECOR_PETITS, ARBRES_LOIN, ARBRES_HORIZON;
+    private static final ForgeConfigSpec.IntValue DECOR_LOIN, DECOR_PETITS, ARBRES_LOIN, ARBRES_HORIZON, PLANTES_LOIN, PLANTES_FIN;
 
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
         b.comment("Versions légères des objets et des arbres vus de loin : même allure, dix fois moins de dessin. Distances en blocs.").push("versions_legeres");
         ACTIF = b.comment("false : tout est dessiné en entier à toute distance (moins d'images par seconde).").define("actif", true);
-        DECOR_LOIN = b.comment("Meubles et objets de décor : version légère au-delà de cette distance.").defineInRange("decor_loin", 24, 12, 128);
-        DECOR_PETITS = b.comment("Petits objets de décor (chaises, cartons, lampes) : plus dessinés au-delà. 0 : toujours dessinés.").defineInRange("decor_petits", 64, 0, 256);
-        ARBRES_LOIN = b.comment("Arbres : version de loin au-delà de cette distance.").defineInRange("arbres_loin", 44, 24, 192);
-        ARBRES_HORIZON = b.comment("Arbres : version d'horizon au-delà de cette distance. 0 : jamais.").defineInRange("arbres_horizon", 96, 0, 256);
+        DECOR_LOIN = b.comment("Meubles, conteneurs de loot et objets de décor : version légère au-delà de cette distance.").defineInRange("decor_loin", 24, 12, 128);
+        DECOR_PETITS = b.comment("Petits objets et petits conteneurs (chaises, cartons, valises) : plus dessinés au-delà. 0 : toujours dessinés.").defineInRange("decor_petits", 64, 0, 256);
+        ARBRES_LOIN = b.comment("Arbres, véhicules et tout modèle livré avec sa version de loin : elle le remplace au-delà de cette distance.").defineInRange("arbres_loin", 32, 16, 192);
+        ARBRES_HORIZON = b.comment("Arbres : version d'horizon au-delà de cette distance. 0 : jamais.").defineInRange("arbres_horizon", 72, 0, 256);
+        PLANTES_LOIN = b.comment("Herbes, fleurs et plantes d'eau : une sur deux au-delà de cette distance.").defineInRange("plantes_loin", 32, 16, 256);
+        PLANTES_FIN = b.comment("Herbes, fleurs et plantes d'eau : plus dessinées au-delà. 0 : jamais retirées.").defineInRange("plantes_fin", 56, 0, 256);
         b.pop();
         SPEC = b.build();
     }
@@ -52,5 +54,13 @@ public final class ReglagesLegers {
 
     static int arbresHorizon() {
         return lire(ARBRES_HORIZON);
+    }
+
+    static int plantesLoin() {
+        return lire(PLANTES_LOIN);
+    }
+
+    static int plantesFin() {
+        return lire(PLANTES_FIN);
     }
 }

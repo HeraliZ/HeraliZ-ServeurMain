@@ -63,5 +63,5 @@
   "heraliz_noyau.legers.etat": "Лёгкие версии: %1$s. Вокруг вас: %2$s участков карты целиком, %3$s облегчённых, %4$s у горизонта; %5$s объектов, %6$s граней вместо %7$s.",
   "heraliz_noyau.legers.oui": "вкл.",
   "heraliz_noyau.legers.non": "выкл.",
-  "heraliz_noyau.legers.sans": "ничего не рисуется"
+  "heraliz_noyau.legers.sans": "мебель скрыта"
 }

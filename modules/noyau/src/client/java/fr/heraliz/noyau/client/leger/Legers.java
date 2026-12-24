@@ -14,9 +14,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Supplier;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.BlockModelShaper;
@@ -45,6 +46,7 @@ import net.minecraftforge.client.model.data.ModelData;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.event.config.ModConfigEvent;
 import org.joml.Matrix4f;
 import org.lwjgl.opengl.GL11;
@@ -55,8 +57,9 @@ import org.lwjgl.opengl.GL12;
  * <ul>
  * <li>livrée par l'atelier : à côté d'un modèle {@code nom.json}, {@code nom_loin.json} et, si on veut, {@code nom_horizon.json}. Rien à déclarer : les
  * rotations et les tirages au hasard de l'état de bloc s'appliquent aussi à elles ;</li>
- * <li>calculée ici ({@link Cartes}) pour les meubles et objets de décor ({@link #MEUBLES}) et ce que donne un autre module ({@link #envelopper}).
- * Calcul en fond, juste après le chargement ; ses photos vont dans une place réservée de la grande texture ({@link #PLACE}).</li>
+ * <li>calculée ici ({@link Cartes}) pour les meubles ({@link #MEUBLES}), les autres décors à beaucoup de faces ({@link #LOURD}) et ce que donne un
+ * autre module ({@link #envelopper}, {@link #calculee}) : conteneurs de loot. Calcul en fond, juste après le chargement ; ses photos vont dans une place
+ * réservée de la grande texture ({@link #PLACE}).</li>
  * </ul>
  * Qui est dessiné de près, de loin ou pas du tout : {@link Morceaux}. Un modèle qui pose problème garde sa version entière, sans rien arrêter.
  */
@@ -64,9 +67,12 @@ public final class Legers {
     private Legers() {}
 
     /** Mods dont les modèles peuvent avoir une version « _loin ». */
-    private static final String[] MODS = {"heraliz_decors", "heralisz_utils"};
+    private static final List<String> MODS = List.of("heraliz_decors", "heralisz_utils", "heraliz_loot");
     /** Blocs dont la version légère se calcule toute seule (noms de classe : le noyau ne dépend d'aucun autre module). */
     private static final List<String> MEUBLES = List.of("fr.heraliz.decors.bloc.Meuble", "fr.heraliz.decors.bloc.MeubleRue");
+    /** Décors, hors conteneurs (module loot) : les autres blocs reçoivent la leur à partir de ce nombre de faces (wagonnets, lampes, balustrades). */
+    private static final List<String> DECORS = List.of("heraliz_decors", "heralisz_utils");
+    private static final int LOURD = 40;
     /**
      * Arbres modelés, en plusieurs cases : {@code Arbre.pied(état, position)} dit où est le pied. Sous ce dossier, une version absente veut dire « rien
      * à dessiner à cette distance ».
@@ -121,7 +127,7 @@ public final class Legers {
         bus.addListener(Legers::texture);
         // « actif = false » du fichier de réglages : tout en entier, dès l'entrée en jeu ou à chaud
         bus.addListener((ModConfigEvent e) -> {
-            if (e.getConfig().getSpec() == ReglagesLegers.SPEC && Morceaux.impose != Morceaux.CACHE) Morceaux.imposer(ReglagesLegers.actif() ? -1 : Morceaux.ENTIER);
+            if (e.getConfig().getSpec() == ReglagesLegers.SPEC && Morceaux.entiers == ReglagesLegers.actif()) Morceaux.imposer(!ReglagesLegers.actif());
         });
         MinecraftForge.EVENT_BUS.addListener((TickEvent.ClientTickEvent e) -> {
             if (e.phase != TickEvent.Phase.END) return;
@@ -152,7 +158,7 @@ public final class Legers {
         Class<?> arbre = arbre();
         for (Block b : BuiltInRegistries.BLOCK) {
             String mod = BuiltInRegistries.BLOCK.getKey(b).getNamespace();
-            if (!List.of(MODS).contains(mod)) continue;
+            if (!MODS.contains(mod)) continue;
             boolean meuble = MEUBLES.contains(b.getClass().getName()), enArbre = arbre != null && arbre.isInstance(b);
             for (BlockState s : b.getStateDefinition().getPossibleStates()) {
                 if (s.getRenderShape() != RenderShape.MODEL) continue;
@@ -171,11 +177,9 @@ public final class Legers {
                         if (loin != null || horizon != null) {
                             neuf = new ModeleLeger(entier, Famille.ARBRES, enArbre, loin, horizon, false);
                             livres++;
-                        } else if (meuble && v.size() == 1) {
-                            neuf = envelopper(v.get(0).getModelLocation(), entier, v.get(0).getRotation(), () -> toutes(entier), Famille.DECOR);
-                            calcules++;
                         } else {
-                            neuf = entier;
+                            neuf = v.size() == 1 && (meuble || DECORS.contains(mod) && toutes(entier).size() >= LOURD) ? calculee(e, cle, entier) : entier;
+                            if (neuf != entier) calcules++;
                         }
                         faits.put(entier, neuf);
                     }
@@ -186,6 +190,7 @@ public final class Legers {
                 }
             }
         }
+        Plantes.remplacer(m);
         HeralizNoyau.LOG.info("Versions légères : {} modèles livrés avec la leur, {} à calculer", livres, calcules);
     }
 
@@ -253,6 +258,13 @@ public final class Legers {
         return m;
     }
 
+    /** Pour un autre module : ce modèle d'état de bloc avec sa version légère calculée ; tel quel s'il en a déjà une ou s'il est tiré au hasard. */
+    public static BakedModel calculee(ModelEvent.ModifyBakingResult e, ResourceLocation cle, BakedModel entier) {
+        if (entier instanceof ModeleLeger || !(e.getModelBakery().getModel(cle) instanceof MultiVariant m) || m.getVariants().size() != 1) return entier;
+        Variant v = m.getVariants().get(0);
+        return envelopper(v.getModelLocation(), entier, v.getRotation(), () -> toutes(entier), Famille.DECOR);
+    }
+
     /** Toutes les faces d'un modèle, passes et côtés réunis. */
     public static List<BakedQuad> toutes(BakedModel m) {
         RandomSource r = RandomSource.create(42);
@@ -275,6 +287,7 @@ public final class Legers {
         Map<Cartes.Face, BakedQuad> origines = new IdentityHashMap<>();
         List<Cartes.Face> faces = new ArrayList<>(quads.size());
         for (BakedQuad q : quads) {
+            if (q.isTinted()) return;                          // couleur donnée par le lieu (herbe, feuillage) : une photo ne la suivrait pas
             Cartes.Face f = face(q, images);
             faces.add(f);
             if (f.lumineuse) origines.put(f, q);
@@ -335,16 +348,32 @@ public final class Legers {
         Lot l = lot;
         l.mips = Math.min(4, GL11.glGetTexParameteri(GL11.GL_TEXTURE_2D, GL12.GL_TEXTURE_MAX_LEVEL));
         l.place = p;
+        // des fils à part, peu nombreux et peu prioritaires : ceux du jeu restent libres pour son chargement et pour la carte
+        AtomicInteger numero = new AtomicInteger();
+        ExecutorService fils = Executors.newFixedThreadPool(Math.max(1, Math.min(4, Runtime.getRuntime().availableProcessors() / 2)), r -> {
+            Thread t = new Thread(r, "HeraliZ-photos-" + numero.incrementAndGet());
+            t.setDaemon(true);
+            t.setPriority(Thread.MIN_PRIORITY);
+            return t;
+        });
         synchronized (l) {
             l.reste.set(l.demandes.size());
-            for (Demande d : l.demandes.values()) Util.backgroundExecutor().execute(() -> calculer(l, d));
+            for (Demande d : l.demandes.values()) fils.execute(() -> calculer(l, d));
         }
+        fils.shutdown();
     }
 
     /** Où en est-on autour du joueur, en une ligne (mesures automatiques, lu par HeraliZ Capture). */
     public static String etat() {
         int[] n = Morceaux.compte(), f = CommandeLegers.faces();
         return String.format(java.util.Locale.ROOT, "morceaux entiers %d, legers %d, horizon %d ; %d objets, %d faces au lieu de %d", n[0], n[1], n[2], f[0], f[1], f[2]);
+    }
+
+    /** Mesures automatiques (HeraliZ Capture, jamais livré) : ces familles ne sont plus dessinées du tout ; liste vide : tout revient. */
+    public static void cacher(List<String> familles) {
+        if (!ModList.get().isLoaded("heraliz_capture")) return;
+        Map<String, Famille> f = Map.of("meubles", Famille.DECOR, "arbres", Famille.ARBRES, "plantes", Famille.PLANTES);
+        Morceaux.imposer(!ReglagesLegers.actif(), familles.stream().map(f::get).toArray(Famille[]::new));
     }
 
     /** Tout ce qui était demandé est-il arrivé ? */

@@ -3,18 +3,20 @@ package fr.heraliz.noyau.client.leger;
 import java.util.function.IntSupplier;
 
 /**
- * Objets qui changent de dessin aux mêmes distances : meubles et objets de décor, arbres, anciens conteneurs de loot. Distances en blocs, jusqu'au
- * bord le plus proche du morceau de carte ; 0 : jamais.
+ * Objets qui changent de dessin aux mêmes distances : meubles, conteneurs et objets de décor d'un côté, arbres et véhicules de l'autre. Distances en
+ * blocs, jusqu'au bord le plus proche du morceau de carte ; 0 : jamais.
  */
 public final class Famille {
     static final int MAX = 4;
     static final Famille[] TOUTES = new Famille[MAX];
     private static int nombre;
 
-    /** Meubles et objets de décor : photos ({@link Cartes}), puis les petits disparaissent. */
+    /** Meubles, conteneurs de loot et objets de décor : photos ({@link Cartes}), puis les petits disparaissent. */
     public static final Famille DECOR = new Famille(32, ReglagesLegers::decorLoin, ReglagesLegers::decorPetits);
     /** Arbres et tout modèle livré avec sa version « _loin » (et « _horizon »). */
     public static final Famille ARBRES = new Famille(32, ReglagesLegers::arbresLoin, ReglagesLegers::arbresHorizon);
+    /** Herbes, fleurs et plantes d'eau : une sur deux, puis plus aucune ({@link Plantes}). */
+    static final Famille PLANTES = new Famille(32, ReglagesLegers::plantesLoin, ReglagesLegers::plantesFin);
 
     final int rang;
     /** Points par bloc de ses photos ({@link Cartes}). */

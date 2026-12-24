@@ -26,6 +26,8 @@ public final class Cartes {
     private static final int N = 3;
     /** Écart (blocs) au-delà duquel une pièce est « loin derrière » la photo. */
     private static final float ECART = 0.3f;
+    /** Deux photos pour un même côté si elles rapprochent ce qu'on voit de sa vraie place d'au moins ça, en moyenne (blocs). */
+    private static final float GAIN = 0.05f;
     /** Côtés, dans l'ordre de Minecraft : bas, haut, nord, sud, ouest, est. Pour chacun : sa normale, sa droite et son bas, vus de dehors. */
     private static final float[][] NORMALE = {{0, -1, 0}, {0, 1, 0}, {0, 0, -1}, {0, 0, 1}, {-1, 0, 0}, {1, 0, 0}};
     private static final float[][] DROITE = {{1, 0, 0}, {1, 0, 0}, {-1, 0, 0}, {1, 0, 0}, {0, 0, 1}, {0, 0, -1}};
@@ -212,7 +214,8 @@ public final class Cartes {
         /** Par pièce : surface visible (blocs carrés), et somme de ses profondeurs pondérée par elle. */
         final float[] aire, fond;
         int vus;
-        float plan;
+        /** Profondeur de la photo ; de celle du fond, et limite entre les deux (NaN : une seule photo). */
+        float plan, fondPlan, coupe = Float.NaN;
 
         private Vue(int cote, boolean ombre, int l, int h, float a0, float b0, float pasX, float pasY, int pieces) {
             this.cote = cote;
@@ -297,59 +300,127 @@ public final class Cartes {
                     vus++;
                 }
             }
-            if (vus > 0) plan = plan(-Float.MAX_VALUE, Float.MAX_VALUE);
+            if (vus > 0) poser();
         }
 
-        /** Où poser la photo : le plan qui porte le plus de ce qu'on voit (façade d'un meuble, dossier d'une chaise), sinon le milieu. */
-        private float plan(float de, float a) {
+        /**
+         * Où poser la photo : à la profondeur médiane, celle qui décale le moins ce qu'on voit. Deux photos ({@link #coupe}) quand l'objet a deux
+         * profondeurs franches (dossier et assise, façade et fond de niche) et que l'écart gagné le vaut.
+         */
+        private void poser() {
             float zmin = Float.MAX_VALUE, zmax = -Float.MAX_VALUE;
-            int total = 0;
             for (float v : prof) {
-                if (!(v >= de && v < a)) continue;
+                if (Float.isNaN(v)) continue;
                 zmin = Math.min(zmin, v);
                 zmax = Math.max(zmax, v);
-                total++;
             }
-            float etendue = zmax - zmin;
-            if (etendue < 1f / 64) return (zmin + zmax) / 2;
-            int cases = Math.min(128, Math.max(2, (int) Math.ceil(etendue * 32)));
+            float etendue = Math.max(1e-4f, zmax - zmin);
+            int cases = Math.min(96, Math.max(1, (int) Math.ceil(etendue * 32)));
             int[] nombre = new int[cases];
             double[] somme = new double[cases];
             for (float v : prof) {
-                if (!(v >= de && v < a)) continue;
+                if (Float.isNaN(v)) continue;
                 int k = Math.min(cases - 1, (int) ((v - zmin) / etendue * cases));
                 nombre[k]++;
                 somme[k] += v;
             }
-            int mieux = 0;
-            for (int k = 1; k < cases; k++) if (nombre[k] >= nombre[mieux]) mieux = k;
-            if (nombre[mieux] * 100 >= 35 * total) return (float) (somme[mieux] / nombre[mieux]);
-            int reste = total / 2;
-            for (int k = 0; k < cases; k++) {
-                reste -= nombre[k];
-                if (reste < 0) return (float) (somme[k] / nombre[k]);
+            double[] un = mediane(nombre, somme, 0, cases);
+            plan = (float) un[0];
+            double mieux = un[1] - GAIN * vus;
+            for (int c = 1; c < cases; c++) {
+                double[] derriere = mediane(nombre, somme, 0, c), devant = mediane(nombre, somme, c, cases);
+                if (derriere[1] + devant[1] >= mieux || Math.min(derriere[2], devant[2]) * 12 < vus) continue;
+                mieux = derriere[1] + devant[1];
+                plan = (float) devant[0];
+                fondPlan = (float) derriere[0];
+                coupe = zmin + etendue * c / cases;
             }
-            return (zmin + zmax) / 2;
         }
 
-        /** Une photo, ou deux si une bonne part de ce qu'on voit est loin derrière la première. */
+        /** Profondeur médiane des points rangés dans les cases [de, a[, somme de leurs écarts à elle, nombre de points. */
+        private static double[] mediane(int[] nombre, double[] somme, int de, int a) {
+            int total = 0;
+            for (int k = de; k < a; k++) total += nombre[k];
+            if (total == 0) return new double[]{0, 0, 0};
+            int reste = total / 2, m = de;
+            while (reste >= nombre[m]) reste -= nombre[m++];
+            double z = somme[m] / nombre[m], e = 0;
+            for (int k = de; k < a; k++) if (nombre[k] > 0) e += Math.abs(somme[k] - z * nombre[k]);
+            return new double[]{z, e, total};
+        }
+
+        /** Une photo, ou deux ({@link #poser}). */
         void cartes(List<Carte> out) {
-            float limite = plan - ECART;
-            int loin = 0;
-            for (float v : prof) if (v < limite) loin++;
-            float a = loin * pasX * pasY;
-            if (a < 0.12f || loin * 5 < vus) limite = -Float.MAX_VALUE;
-            else ajouter(out, -Float.MAX_VALUE, limite, plan(-Float.MAX_VALUE, limite));
-            ajouter(out, limite, Float.MAX_VALUE, plan);
+            if (!Float.isNaN(coupe)) ajouter(out, -Float.MAX_VALUE, coupe, fondPlan, plan - fondPlan);
+            else oublier(plan - ECART);
+            ajouter(out, Float.isNaN(coupe) ? -Float.MAX_VALUE : coupe, Float.MAX_VALUE, plan, 0);
         }
 
-        /** Les points de profondeur [de, a[, recadrés, sur une face posée à {@code d}. */
-        private void ajouter(List<Carte> out, float de, float a, float d) {
+        /**
+         * Petits morceaux loin derrière la photo : gardés s'ils bouchent un trou de l'objet (fond d'une niche), retirés s'ils dépassent à côté (débris au
+         * pied d'un meuble vu d'en haut) : la photo les ferait flotter.
+         */
+        private void oublier(float limite) {
+            int[] file = new int[l * h];
+            boolean[] vu = new boolean[l * h];
+            for (int q0 = 0; q0 < vu.length; q0++) {
+                if (vu[q0] || !(prof[q0] < limite)) continue;
+                int n = 0, bord = 0, tour = 0;
+                file[n++] = q0;
+                vu[q0] = true;
+                for (int k = 0; k < n; k++) {
+                    int q = file[k], i = q % l, j = q / l;
+                    for (int c = 0; c < 4; c++) {
+                        int u = i + (c == 0 ? 1 : c == 1 ? -1 : 0), w = j + (c == 2 ? 1 : c == 3 ? -1 : 0), v = w * l + u;
+                        boolean dehors = u < 0 || w < 0 || u >= l || w >= h || Float.isNaN(prof[v]);
+                        if (dehors || prof[v] >= limite) {
+                            tour++;
+                            if (dehors) bord++;
+                        } else if (!vu[v]) {
+                            vu[v] = true;
+                            file[n++] = v;
+                        }
+                    }
+                }
+                if (bord * 3 <= tour) continue;
+                for (int k = 0; k < n; k++) {
+                    prof[file[k]] = Float.NaN;
+                    image[file[k]] = 0;
+                }
+                vus -= n;
+            }
+        }
+
+        /**
+         * Les points de profondeur [de, a[, recadrés, sur une face posée à {@code d}. Photo de fond, à {@code derriere} blocs de la première : prolongée
+         * d'autant sous celle-ci, sinon on verrait au travers de l'objet dès qu'on le regarde un peu de côté.
+         */
+        private void ajouter(List<Carte> out, float de, float a, float d, float derriere) {
+            int[] couleur = new int[l * h], file = new int[l * h];
+            int n0 = 0;
+            for (int q = 0; q < couleur.length; q++) {
+                if (!(prof[q] >= de && prof[q] < a)) continue;
+                couleur[q] = image[q];
+                file[n0++] = q;
+            }
+            int vrais = n0, debut = 0;
+            for (int m = (int) Math.ceil(derriere / Math.min(pasX, pasY)); m > 0 && debut < n0; m--) {
+                int fin = n0;
+                for (int k = debut; k < fin; k++) {
+                    int q = file[k];
+                    for (int c = 0; c < 4; c++) {
+                        int v = c == 0 ? q + 1 : c == 1 ? q - 1 : c == 2 ? q + l : q - l;
+                        if (v < 0 || v >= couleur.length || c < 2 && v / l != q / l || couleur[v] != 0 || !(prof[v] >= a)) continue;
+                        couleur[v] = couleur[q];
+                        file[n0++] = v;
+                    }
+                }
+                debut = fin;
+            }
             int i0 = l, i1 = -1, j0 = h, j1 = -1;
             for (int j = 0; j < h; j++) {
                 for (int i = 0; i < l; i++) {
-                    float v = prof[j * l + i];
-                    if (!(v >= de && v < a)) continue;
+                    if (couleur[j * l + i] == 0) continue;
                     i0 = Math.min(i0, i);
                     i1 = Math.max(i1, i);
                     j0 = Math.min(j0, j);
@@ -366,17 +437,14 @@ public final class Cartes {
             c.hauteur = (j1 - j0) / PAS * PAS + PAS;
             c.image = new int[c.largeur * c.hauteur];
             c.pleine = true;
-            int n = 0;
             for (int j = 0; j < c.hauteur; j++) {
                 for (int i = 0; i < c.largeur; i++) {
-                    int q = (j0 + j) * l + i0 + i;
-                    if (prof[q] >= de && prof[q] < a) {
-                        c.image[j * c.largeur + i] = image[q];
-                        n++;
-                    } else c.pleine = false;
+                    int e = couleur[(j0 + j) * l + i0 + i];
+                    c.image[j * c.largeur + i] = e;
+                    c.pleine &= e != 0;
                 }
             }
-            c.aire = n * pasX * pasY;
+            c.aire = vrais * pasX * pasY;
             float[] x = {a0 + i0 * pasX, a0 + (i0 + c.largeur) * pasX}, y = {b0 + j0 * pasY, b0 + (j0 + c.hauteur) * pasY};
             float[] r = DROITE[cote], b = BAS[cote], m = NORMALE[cote];
             for (int k = 0; k < 4; k++) {

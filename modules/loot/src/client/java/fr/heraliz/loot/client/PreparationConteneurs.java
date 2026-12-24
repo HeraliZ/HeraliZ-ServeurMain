@@ -42,7 +42,6 @@ final class PreparationConteneurs {
                 Mesh[] m = Conteneurs.maillages(nom);
                 if (m != null) {
                     Allegement.de(nom, m[0]);
-                    Allegement.loin(nom, m[0]);
                 }
             });
         }

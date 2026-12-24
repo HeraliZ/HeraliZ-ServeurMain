@@ -1,8 +1,8 @@
 {
   "_lisez_moi": [
-    "Images par seconde en grande ville, sans la version de loin des conteneurs (réglage conteneurs_loin = 0), pour comparer."
+    "Images par seconde en grande ville, sans les versions légères vues de loin (réglage versions_legeres.actif = false), pour comparer."
   ],
-  "options": {"vue": 6, "largeur": 1280, "configs": {"heraliz_loot-client.toml": "[rendu]\n\tconteneurs_loin = 0\n"}},
+  "options": {"vue": 6, "largeur": 1280, "configs": {"heraliz_noyau-client.toml": "[versions_legeres]\n\tactif = false\n"}},
   "depart": 120,
   "etapes": [
     {"attendre": 60},

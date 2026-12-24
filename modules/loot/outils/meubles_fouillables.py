@@ -6,7 +6,7 @@
   - noms en français, anglais et russe (un par meuble, sans son niveau) ; étiquette de blocs heraliz_loot:meubles_fouillables (touche de TaCZ).
 
 Sources : la liste et les cases (outils/ile/donnees/meubles_fouillables.json et conteneurs.json, écrits par faire_fouillables.py) ; les collisions et la
-lumière des meubles livrés (tables Java du module monde : BlocsMeubles, FormesRue) ; les noms et matières ci-dessous. Un meuble pas encore livré reçoit
+lumière des meubles livrés (toutes les tables Java du module monde : BlocsMeubles…, BlocsRue2, FormesRue) ; les noms et matières ci-dessous. Un meuble pas encore livré reçoit
 une boîte simple : à relancer quand il arrive (outils/verifier.py loot le demande).
 
     python modules/loot/outils/meubles_fouillables.py [--verifier] [--donnees DOSSIER] [--monde DOSSIER]"""
@@ -149,7 +149,7 @@ def livres(monde):
     o = {}
     for f in sorted((monde / "src/commun/java/fr/heraliz/decors").rglob("*.java")):
         t = f.read_text(encoding="utf-8")
-        for m in re.finditer(r'\bm\("(\w+)", (\d+), (\d+), (\d+), \w+, (\d+), (?:true|false), "([^"]*)"\)', t):
+        for m in re.finditer(r'\b[a-z]\("(\w+)", (\d+), (\d+), (\d+), \w+, (\d+), (?:true|false), "([^"]*)"\)', t):      # m(…) dedans, o(…) dehors
             l, h, p, lum = map(int, m.group(2, 3, 4, 5))
             b = []
             for n, c in enumerate(m[6].split(";")):              # boîtes de chaque case : largeur d'abord, puis profondeur (vers le fond), puis hauteur

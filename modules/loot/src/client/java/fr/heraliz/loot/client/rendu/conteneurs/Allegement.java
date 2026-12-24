@@ -35,10 +35,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * Coordonnées de texture, couleurs cuites et normales des coins ne changent jamais ; le verre n'est jamais touché.
  * Données : {@code conteneurs_lod.txt}, écrit par l'outil, jamais à la main.
  * <p>
- * Version « de loin » (24/12 : « plus beau mais aussi moins lourd ») : en grande ville, 72 % des faces dessinées étaient des
- * conteneurs, dont plus de 80 % à plus de 40 blocs. Même regroupement, à une maille plus large (0,7 à 2,5 px), la plus large que
- * l'outil ait jugée invisible pour CE modèle, vu à 48 blocs dans une lunette x4 ({@link #CHEMIN_LOIN}) : environ trois fois
- * moins de faces. Choix de la version selon la distance : {@code client/DistanceConteneurs}.
+ * Vu de loin, un conteneur n'est plus dessiné avec ce maillage mais avec sa photo (24/12, {@code fr.heraliz.noyau.client.leger}).
  */
 public final class Allegement {
     private Allegement() {
@@ -47,7 +44,6 @@ public final class Allegement {
     /** Taille des cases du regroupement (px). */
     public static final float CELLULE = 0.4f;
     public static final String CHEMIN = "/assets/heraliz_loot/lod/conteneurs_lod.txt";
-    public static final String CHEMIN_LOIN = "/assets/heraliz_loot/lod/conteneurs_loin.txt";
     private static final int S = Mesh.STRIDE;
 
     /** Ce que l'outil a écrit pour un conteneur. */
@@ -61,13 +57,8 @@ public final class Allegement {
         }
     }
 
-    /** Version « de loin » d'un conteneur : maille du regroupement (px) et nombre de faces qu'elle doit donner. */
-    public record FicheLoin(float cellule, int faces) {
-    }
-
     private static volatile Map<String, Fiche> fiches;
-    private static volatile Map<String, FicheLoin> fichesLoin;
-    private static final Map<String, Optional<Version>> FAITES = new ConcurrentHashMap<>(), LOIN = new ConcurrentHashMap<>();
+    private static final Map<String, Optional<Version>> FAITES = new ConcurrentHashMap<>();
 
     /** Version allégée du conteneur (calculée une fois, gardée), ou null : garder le modèle complet. */
     public static Version de(String nom, Mesh opaque) {
@@ -84,70 +75,6 @@ public final class Allegement {
             FAITES.putIfAbsent(nom, v);
         }
         return v.orElse(null);
-    }
-
-    /** Version « de loin » (calculée une fois, gardée), ou null : ce conteneur garde sa version de près à toute distance. */
-    public static Version loin(String nom, Mesh opaque) {
-        Optional<Version> v = LOIN.get(nom);
-        if (v == null) {
-            Version r = null;
-            try {
-                Fiche f = fiches().get(nom);
-                FicheLoin l = fichesLoin().get(nom);
-                r = f == null || l == null ? null : calculerLoin(opaque, f, l);
-            } catch (RuntimeException e) {
-                r = null;
-            }
-            v = Optional.ofNullable(r);
-            LOIN.putIfAbsent(nom, v);
-        }
-        return v.orElse(null);
-    }
-
-    /** Version « de loin » d'après ses fiches, ou null si elles ne correspondent plus au maillage. */
-    public static Version calculerLoin(Mesh opaque, Fiche f, FicheLoin l) {
-        int n = opaque.vertexCount() / 4;
-        if (n != f.faces() || !(l.cellule() > 0)) return null;
-        boolean[] retiree = marques(n, f.retirees());
-        boolean[] dessous = marques(n, f.dessous());
-        if (retiree == null || dessous == null) return null;
-        Resultat r = simplifier(opaque, retiree, dessous, null, l.cellule());
-        Version v = new Version(r.garde(), r.dessous(), true);
-        return v.faces() == l.faces() ? v : null;
-    }
-
-    private static Map<String, FicheLoin> fichesLoin() {
-        Map<String, FicheLoin> m = fichesLoin;
-        if (m == null) {
-            synchronized (Allegement.class) {
-                m = fichesLoin;
-                if (m == null) {
-                    m = Map.of();
-                    try (InputStream in = Allegement.class.getResourceAsStream(CHEMIN_LOIN)) {
-                        if (in != null) m = lireLoin(new InputStreamReader(in, StandardCharsets.UTF_8));
-                    } catch (IOException | RuntimeException e) {
-                        m = Map.of();   // données absentes ou abîmées : version de près partout
-                    }
-                    fichesLoin = m;
-                }
-            }
-        }
-        return m;
-    }
-
-    /** Lecture de {@link #CHEMIN_LOIN} : « nom maille faces » par ligne. */
-    public static Map<String, FicheLoin> lireLoin(Reader r) throws IOException {
-        Map<String, FicheLoin> m = new HashMap<>();
-        BufferedReader br = new BufferedReader(r);
-        String l;
-        while ((l = br.readLine()) != null) {
-            l = l.trim();
-            if (l.isEmpty() || l.startsWith("#")) continue;
-            String[] c = l.split(" ");
-            if (c.length != 3) throw new IOException("ligne illisible : " + l);
-            m.put(c[0], new FicheLoin(Float.parseFloat(c[1]), Integer.parseInt(c[2])));
-        }
-        return m;
     }
 
     private static Map<String, Fiche> fiches() {

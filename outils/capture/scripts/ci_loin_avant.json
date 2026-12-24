@@ -2,7 +2,7 @@
   "_lisez_moi": [
     "Conteneurs vus de près et de loin (24/12), sans la version de loin, pour comparer."
   ],
-  "options": {"monde": "plat", "vue": 6, "largeur": 1920, "configs": {"heraliz_loot-client.toml": "[rendu]\n\tconteneurs_loin = 0\n"}},
+  "options": {"monde": "plat", "vue": 6, "largeur": 1920, "configs": {"heraliz_noyau-client.toml": "[versions_legeres]\n\tactif = false\n"}},
   "depart": 120,
   "etapes": [
     {"console": "difficulty peaceful"},

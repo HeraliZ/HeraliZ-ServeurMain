@@ -10,5 +10,6 @@ public final class PartieClient implements Partie {
     public void init(IEventBus busMod) {
         MinecraftForge.EVENT_BUS.addListener(Script::tick);
         MinecraftForge.EVENT_BUS.addListener(Script::chat);
+        Cacher.brancher(busMod);
     }
 }

@@ -438,24 +438,30 @@ def comparer(avant, apres):
 
 def alterner(lignes):
     """Mesures « endroit__réglage_n » : plusieurs réglages alternés au même endroit, dans la même partie. Un tableau : durée d'une image (médiane des
-    passages) par réglage, et son écart avec le dernier de la liste."""
-    motif = re.compile(r"mesure (\w+?)__(\w+?)_\d+ : [\d.]+ images/s, moyenne ([\d.]+) ms, .*1 sur 100 au-dessus de ([\d.]+) ms")
-    t = {}
+    passages) par réglage, et son écart avec « sans », ou avec « tout » ; puis, si la carte graphique les compte, les pixels calculés et les triangles."""
+    motif = re.compile(r"mesure (\w+?)__(\w+?)_\d+ : [\d.]+ images/s, moyenne ([\d.]+) ms, .*1 sur 100 au-dessus de ([\d.]+) ms(?:.*; (\d+) triangles, ([\d.]+) ecrans)?")
+    t, pixels = {}, {}
     for m in map(motif.search, lignes):
         if m:
             t.setdefault(m[1], {}).setdefault(m[2], []).append((float(m[3]), float(m[4])))
+            if m[6]:
+                pixels.setdefault(m[1], {})[m[2]] = (float(m[6]), int(m[5]))
     if not t:
         return
     milieu = lambda v: sorted(v)[len(v) // 2] if len(v) % 2 else sum(sorted(v)[len(v) // 2 - 1:len(v) // 2 + 1]) / 2  # noqa: E731
-    modes = [m for m in ("legers", "entiers", "blocs", "sans") if any(m in e for e in t.values())]
-    modes += sorted({m for e in t.values() for m in e} - set(modes))
-    ref = modes[-1]
+    tous = {m for e in t.values() for m in e}
+    ref = next((m for m in ("sans", "tout") if m in tous), None) or sorted(tous)[-1]
+    modes = [m for m in ("tout", "legers", "entiers", "blocs") if m in tous and m != ref]
+    modes += sorted(tous - set(modes) - {ref}) + [ref]
     sortie = ["| endroit (ms par image, médiane des passages) | " + " | ".join(modes) + " | images lentes : " + " / ".join(modes) + " |", "|---" * (len(modes) + 2) + "|"]
     for nom, e in t.items():
         base = milieu([x for x, _ in e[ref]]) if ref in e else None
         cases = ["%.1f%s (%s)" % (milieu([x for x, _ in e[m]]), " %+.1f %%" % (100 * (milieu([x for x, _ in e[m]]) / base - 1)) if base and m != ref else "",
                                   " ".join("%.1f" % x for x, _ in e[m])) if m in e else "" for m in modes]
         sortie.append("| %s | %s | %s |" % (nom, " | ".join(cases), " / ".join("%.0f" % milieu([y for _, y in e[m]]) if m in e else "-" for m in modes)))
+    if pixels:
+        sortie += ["", "| endroit (pixels calculés, en écrans ; triangles) | " + " | ".join(modes) + " |", "|---" * (len(modes) + 1) + "|"]
+        sortie += ["| %s | %s |" % (nom, " | ".join("%.2f ; %d" % e[m] if m in e else "" for m in modes)) for nom, e in pixels.items()]
     print("\n".join(["===== même endroit, même partie (écart avec « %s »)" % ref] + sortie), flush=True)
     s = os.environ.get("GITHUB_STEP_SUMMARY")
     if s:

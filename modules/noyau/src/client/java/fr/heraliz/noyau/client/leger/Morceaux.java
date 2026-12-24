@@ -2,6 +2,7 @@ package fr.heraliz.noyau.client.leger;
 
 import java.util.Arrays;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
@@ -94,8 +95,10 @@ public final class Morceaux {
     private static final double[] CARRES = new double[VERS_PRES + VERS_LOIN];
     private static final double[][] SEUILS = new double[Famille.MAX][2];
     private static int ticks;
-    /** Niveau imposé à tous ({@code /legers non}, mesures) ; -1 : selon la distance. */
-    static volatile int impose = -1;
+    /** Tout en entier à toute distance ({@code /legers non}). */
+    static volatile boolean entiers;
+    /** Familles pas dessinées du tout (mesures automatiques seulement). */
+    static final boolean[] CACHEES = new boolean[Famille.MAX];
 
     private static Morceau morceau(long cle, ClientLevel l) {
         Morceau m = MORCEAUX.get(cle);
@@ -107,7 +110,7 @@ public final class Morceaux {
      * prête.
      */
     static int niveau(BlockPos pos, BlockPos pied, Famille f, boolean attend) {
-        int i = impose;
+        int i = impose(f);
         if (i >= 0) return i;
         Minecraft mc = Minecraft.getInstance();
         long ici = SectionPos.asLong(pos), la = pied == pos ? ici : SectionPos.asLong(pied);
@@ -126,16 +129,28 @@ public final class Morceaux {
         return n;
     }
 
+    /** Niveau imposé, ou -1 : selon la distance. */
+    private static int impose(Famille f) {
+        return CACHEES[f.rang] ? CACHE : entiers ? ENTIER : -1;
+    }
+
     /** Quelque chose au-dessus de pos (toit, étage, tunnel) : objet d'intérieur, caché par ses murs vu de loin. */
     static boolean sousUnToit(BlockPos pos) {
         ClientLevel l = Minecraft.getInstance().level;
         return l != null && l.getHeight(Heightmap.Types.MOTION_BLOCKING, pos.getX(), pos.getZ()) > pos.getY() + 2;
     }
 
-    /** Même version pour tous ({@code /legers non}, mesures), ou selon la distance (-1) ; la carte autour du joueur est refaite. */
-    static void imposer(int niveau) {
-        if (impose == niveau) return;
-        impose = niveau;
+    /** Tout en entier, ou selon la distance ; familles cachées. La carte autour du joueur est refaite si quelque chose change. */
+    static void imposer(boolean tousEntiers, Famille... cachees) {
+        boolean change = entiers != tousEntiers;
+        entiers = tousEntiers;
+        for (Famille f : Famille.TOUTES) {
+            if (f == null) continue;
+            boolean c = List.of(cachees).contains(f);
+            change |= CACHEES[f.rang] != c;
+            CACHEES[f.rang] = c;
+        }
+        if (!change) return;
         Minecraft mc = Minecraft.getInstance();
         mc.execute(() -> {
             MORCEAUX.clear();
@@ -148,7 +163,8 @@ public final class Morceaux {
         long ici = SectionPos.asLong(pos), la = SectionPos.asLong(pied);
         Morceau m = MORCEAUX.get(la);
         int n = m == null ? -1 : (la == ici ? m.niveaux : m.bouts)[f.rang];
-        return impose >= 0 ? impose : Math.max(ENTIER, n);
+        int i = impose(f);
+        return i >= 0 ? i : Math.max(ENTIER, n);
     }
 
     /** Niveau voulu, d'après celui d'avant (-1 : premier choix) et la distance. */
@@ -172,7 +188,7 @@ public final class Morceaux {
             if (!MORCEAUX.isEmpty()) MORCEAUX.clear();
             return;
         }
-        if (++ticks % 2 != 0 || MORCEAUX.isEmpty() || impose >= 0) return;
+        if (++ticks % 2 != 0 || MORCEAUX.isEmpty() || entiers) return;
         for (Famille f : Famille.TOUTES) {
             if (f == null) continue;
             SEUILS[f.rang][0] = f.seuil(1);

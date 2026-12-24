@@ -63,5 +63,5 @@
   "heraliz_noyau.legers.etat": "Versions légères : %1$s. Autour de toi : %2$s morceaux de carte en entier, %3$s légers, %4$s à l'horizon ; %5$s objets, %6$s faces au lieu de %7$s.",
   "heraliz_noyau.legers.oui": "oui",
   "heraliz_noyau.legers.non": "non",
-  "heraliz_noyau.legers.sans": "rien n'est dessiné"
+  "heraliz_noyau.legers.sans": "meubles cachés"
 }

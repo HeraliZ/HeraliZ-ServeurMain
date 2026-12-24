@@ -1,9 +1,13 @@
 package fr.heraliz.loot.client;
 
+import com.mojang.math.Transformation;
 import fr.heraliz.loot.ConteneurBlock;
 import fr.heraliz.loot.HeralizLoot;
+import fr.heraliz.loot.MeubleFouillable;
 import fr.heraliz.loot.Rarete;
 import fr.heraliz.loot.RaretesObjets;
+import fr.heraliz.noyau.client.leger.Famille;
+import fr.heraliz.noyau.client.leger.Legers;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.MenuScreens;
@@ -12,19 +16,23 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraftforge.api.distmarker.Dist;
 import fr.heraliz.loot.client.rendu.conteneurs.Conteneurs;
+import net.minecraft.client.renderer.block.BlockModelShaper;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.ModelEvent;
 import net.minecraftforge.client.event.ScreenEvent;
-import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.player.ItemTooltipEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
+import org.joml.Quaternionf;
 
 /** Côté client : écran des coffres, rendu animé, modèles des pièces, rareté dans l'infobulle, titre des conteneurs. */
 public final class ClientLoot {
@@ -54,7 +62,9 @@ public final class ClientLoot {
                     ModelResourceLocation cle = new ModelResourceLocation(rl, "facing=" + d.getName());
                     BakedModel ancien = e.getModels().get(cle);
                     if (ancien != null) {
-                        e.getModels().put(cle, new ModeleConteneur(ancien, nom, -d.toYRot(), false));
+                        ModeleConteneur m = new ModeleConteneur(ancien, nom, -d.toYRot(), false);
+                        Transformation tour = new Transformation(null, new Quaternionf().rotationY((float) Math.toRadians(-d.toYRot())), null, null);
+                        e.getModels().put(cle, Legers.envelopper(nom, m, tour, m::pourPhoto, Famille.DECOR));
                         n++;
                     }
                 }
@@ -63,6 +73,14 @@ public final class ClientLoot {
                 if (ancien != null) e.getModels().put(objet, new ModeleConteneur(ancien, nom, -Direction.NORTH.toYRot(), true));
             }
             HeralizLoot.LOG.info("{} vues de conteneurs remplacées par les modèles HD", n);
+            // les autres (véhicules, conteneurs à modèle de bloc ordinaire) : leur photo de loin aussi, sauf si l'atelier en a livré une
+            for (Block b : BuiltInRegistries.BLOCK) {
+                if (!(b instanceof ConteneurBlock) || b instanceof MeubleFouillable) continue;
+                for (BlockState s : b.getStateDefinition().getPossibleStates()) {
+                    ResourceLocation cle = BlockModelShaper.stateToModelLocation(s);
+                    e.getModels().computeIfPresent(cle, (c, m) -> Legers.calculee(e, c, m));
+                }
+            }
             ModelesMeubles.poser(e.getModels());
             // maillages faits en fond tout de suite (une fois par lancement), plus à la première vue (audit du 19/11)
             PreparationConteneurs.lancer();
@@ -123,12 +141,6 @@ public final class ClientLoot {
             String nomBloc = tc.getArgs().length == 1 ? String.valueOf(tc.getArgs()[0]) : tc.getKey().substring(PREFIXE_BLOC.length());
             int palier = ConteneurBlock.palier(nomBloc);
             e.setNewScreen(new EcranConteneur(s.getMenu(), mc.player.getInventory(), Component.literal(nom), palier));
-        }
-
-        /** Conteneurs dont le joueur s'approche ou s'éloigne : version de près ou de loin (24/12). */
-        @SubscribeEvent
-        public static void distanceConteneurs(TickEvent.ClientTickEvent e) {
-            if (e.phase == TickEvent.Phase.END) DistanceConteneurs.tick();
         }
 
         private static final String PREFIXE_BLOC = "block." + HeralizLoot.MODID + ".";

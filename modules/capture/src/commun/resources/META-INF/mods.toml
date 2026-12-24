@@ -22,3 +22,28 @@ description='''Outil d'essai : joue un script (touches, commandes, écrans, inte
     versionRange="${minecraft_version_range}"
     ordering="NONE"
     side="BOTH"
+# modèles remplacés en dernier (étape « cacher »)
+[[dependencies.heraliz_capture]]
+    modId="heraliz_noyau"
+    mandatory=false
+    versionRange="[0,)"
+    ordering="AFTER"
+    side="CLIENT"
+[[dependencies.heraliz_capture]]
+    modId="heralisz_utils"
+    mandatory=false
+    versionRange="[0,)"
+    ordering="AFTER"
+    side="CLIENT"
+[[dependencies.heraliz_capture]]
+    modId="heraliz_decors"
+    mandatory=false
+    versionRange="[0,)"
+    ordering="AFTER"
+    side="CLIENT"
+[[dependencies.heraliz_capture]]
+    modId="heraliz_loot"
+    mandatory=false
+    versionRange="[0,)"
+    ordering="AFTER"
+    side="CLIENT"
