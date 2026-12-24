@@ -96,10 +96,10 @@ public final class AlarmeRouge {
         if (x > 0) {
             float t = Math.min(1.0F, a * (0.75F + 0.25F * x / 15.0F) * (1.0F - 0.7F * jour) * 1.3F);
             if (t > 0.005F) {
-                // 24/12, nouvelle carte : rouge moins plein, les murs et la porte restent lisibles (avant : tout devenait rouge pur)
-                r = Math.min(255, (int)(r * (1.0F + 0.35F * t) + 24.0F * t * (x / 15.0F)));
-                g = (int)(g * (1.0F - 0.62F * t));
-                b = (int)(b * (1.0F - 0.68F * t));
+                // 24/12, nouvelle carte : une lueur rouge, plus une pièce rouge ; murs, porte et couleurs du loot restent lisibles
+                r = Math.min(255, (int)(r * (1.0F + 0.16F * t) + 12.0F * t * (x / 15.0F)));
+                g = (int)(g * (1.0F - 0.42F * t));
+                b = (int)(b * (1.0F - 0.46F * t));
             }
         }
 

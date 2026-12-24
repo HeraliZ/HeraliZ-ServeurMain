@@ -32,6 +32,10 @@ sans la carte. Les huit recycleurs de terrain sont dans leurs bâtiments (`outil
    reste : protection de toute la carte, et un warp du staff par ville et par grand lieu (`/warp <nom>`, invisible des joueurs). Les
    événements n'ont pas besoin de lieu : le largage tire son point au hasard sur l'île, l'hélicoptère arrive par le bord.
 
+**Choix, pas des oublis** (24/12) : aucune extraction en Arctique, on rentre par le pont avec son butin (la plus proche est à environ
+760 blocs à vol d'oiseau, de l'autre côté de la mer) ; toute autre ville en a une à moins de 560 blocs (`VILLE_MAX` de `jeu.py`). Un
+lieu nommé sur la carte M mais vide est signalé en tête de `controle.txt` (« DÉFAUT »).
+
 ## 1. En bref
 
 - Tous nos mondes sont **dans un seul dossier**, `dayz_map/` (réglage `level-name` de `server.properties`) :

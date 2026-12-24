@@ -1,0 +1,526 @@
+{
+ "_lisez_moi": [
+  "Warps du staff (24/12) sur la nouvelle île (Release « carte-ile ») : menu vu par le staff (pastille « staff »), arrivée à chaque lieu, puis le même",
+  "menu vu par un joueur (aucun lieu de la carte). Places : celles que jeu.py a écrites dans le lot de commandes ce jour-là."
+ ],
+ "options": {
+  "vue": 8,
+  "largeur": 1600,
+  "carte": "carte-ile"
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "execute in heralisz:spawn positioned -61.5 265 2.5 rotated 0 0 run warp set essai_spawn"
+  },
+  {
+   "console": "warp nom essai_spawn Warp du spawn"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -286.5 69 1477.5 rotated -105 0 run warp set bellerive staff"
+  },
+  {
+   "console": "warp nom bellerive Bellerive"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -1320.5 72 638.5 rotated -105 0 run warp set port_margot staff"
+  },
+  {
+   "console": "warp nom port_margot Port-Margot"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -732.5 78 810.5 rotated -105 0 run warp set valmont staff"
+  },
+  {
+   "console": "warp nom valmont Valmont"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -1363.5 83 -172.5 rotated -105 0 run warp set marbois staff"
+  },
+  {
+   "console": "warp nom marbois Marbois"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -806.5 67 -993.5 rotated 15 0 run warp set belcourt staff"
+  },
+  {
+   "console": "warp nom belcourt Belcourt"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 134.5 75 459.5 rotated -105 0 run warp set clairval staff"
+  },
+  {
+   "console": "warp nom clairval Clairval"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 474.5 71 294.5 rotated -105 0 run warp set vertigny staff"
+  },
+  {
+   "console": "warp nom vertigny Vertigny"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 544.5 67 1277.5 rotated -105 0 run warp set gaz staff"
+  },
+  {
+   "console": "warp nom gaz Gaz"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1326.5 71 251.5 rotated -105 0 run warp set mirage staff"
+  },
+  {
+   "console": "warp nom mirage Mirage"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 57.5 76 -949.5 rotated -105 0 run warp set aerodrome staff"
+  },
+  {
+   "console": "warp nom aerodrome Aérodrome"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1036.5 89 -563.5 rotated -105 0 run warp set base_sentinelle staff"
+  },
+  {
+   "console": "warp nom base_sentinelle Base Sentinelle"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -1408.5 91 -856.5 rotated -105 0 run warp set silo staff"
+  },
+  {
+   "console": "warp nom silo Silo"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1590.5 78 -1066.5 rotated 15 0 run warp set prison staff"
+  },
+  {
+   "console": "warp nom prison Prison"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -291.5 68 -1486.5 rotated 15 0 run warp set arctique staff"
+  },
+  {
+   "console": "warp nom arctique Arctique"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1214.5 80 1329.5 rotated 165 0 run warp set radio staff"
+  },
+  {
+   "console": "warp nom radio Radio"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -1891.5 64 360.5 rotated -165 0 run warp set plateforme_petroliere staff"
+  },
+  {
+   "console": "warp nom plateforme_petroliere Plateforme pétrolière"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1846.5 64 1737.5 rotated 150 0 run warp set labo_sous_marin staff"
+  },
+  {
+   "console": "warp nom labo_sous_marin Labo sous-marin"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -1388.5 82 1523.5 rotated 120 0 run warp set pointe_du_phare staff"
+  },
+  {
+   "console": "warp nom pointe_du_phare Pointe du phare"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 342.5 132 -586.5 rotated 90 0 run warp set bunker_du_pic staff"
+  },
+  {
+   "console": "warp nom bunker_du_pic Bunker du Pic"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -418.5 202 -574.5 rotated -180 0 run warp set observatoire staff"
+  },
+  {
+   "console": "warp nom observatoire Observatoire"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -1051.5 96 94.5 rotated 0 0 run warp set mine_de_la_combe staff"
+  },
+  {
+   "console": "warp nom mine_de_la_combe Mine de la Combe"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 647.5 81 601.5 rotated 90 0 run warp set carriere staff"
+  },
+  {
+   "console": "warp nom carriere Carrière"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -1129.5 131 1230.5 rotated 135 0 run warp set ruines_du_chateau staff"
+  },
+  {
+   "console": "warp nom ruines_du_chateau Ruines du château"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -61.5 80 928.5 rotated -45 0 run warp set camping_du_lac staff"
+  },
+  {
+   "console": "warp nom camping_du_lac Camping du lac"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 642.5 97 -930.5 rotated -135 0 run warp set eoliennes staff"
+  },
+  {
+   "console": "warp nom eoliennes Éoliennes"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 313.5 72 886.5 rotated -45 0 run warp set casse_auto staff"
+  },
+  {
+   "console": "warp nom casse_auto Casse auto"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1050.5 65 640.5 rotated 135 0 run warp set petite_oasis staff"
+  },
+  {
+   "console": "warp nom petite_oasis Petite oasis"
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -1649.5 81 60.5 rotated 135 0 run warp set avion_ecrase staff"
+  },
+  {
+   "console": "warp nom avion_ecrase Avion écrasé"
+  },
+  {
+   "console": "op @j"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "commande": "warp"
+  },
+  {
+   "attendre_ecran": "EcranWarps",
+   "max": 100
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "00_menu_staff"
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "commande": "warp bellerive"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "capture": "01_bellerive"
+  },
+  {
+   "commande": "warp port_margot"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "capture": "02_port_margot"
+  },
+  {
+   "commande": "warp valmont"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "capture": "03_valmont"
+  },
+  {
+   "commande": "warp marbois"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "capture": "04_marbois"
+  },
+  {
+   "commande": "warp belcourt"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "capture": "05_belcourt"
+  },
+  {
+   "commande": "warp clairval"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "capture": "06_clairval"
+  },
+  {
+   "commande": "warp vertigny"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "capture": "07_vertigny"
+  },
+  {
+   "commande": "warp gaz"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "capture": "08_gaz"
+  },
+  {
+   "commande": "warp mirage"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "capture": "09_mirage"
+  },
+  {
+   "commande": "warp aerodrome"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "capture": "10_aerodrome"
+  },
+  {
+   "commande": "warp base_sentinelle"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "capture": "11_base_sentinelle"
+  },
+  {
+   "commande": "warp silo"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "capture": "12_silo"
+  },
+  {
+   "commande": "warp prison"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "capture": "13_prison"
+  },
+  {
+   "commande": "warp arctique"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "capture": "14_arctique"
+  },
+  {
+   "commande": "warp radio"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "capture": "15_radio"
+  },
+  {
+   "commande": "warp plateforme_petroliere"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "capture": "16_plateforme_petroliere"
+  },
+  {
+   "commande": "warp labo_sous_marin"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "capture": "17_labo_sous_marin"
+  },
+  {
+   "commande": "warp pointe_du_phare"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "capture": "18_pointe_du_phare"
+  },
+  {
+   "commande": "warp bunker_du_pic"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "capture": "19_bunker_du_pic"
+  },
+  {
+   "commande": "warp observatoire"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "capture": "20_observatoire"
+  },
+  {
+   "commande": "warp mine_de_la_combe"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "capture": "21_mine_de_la_combe"
+  },
+  {
+   "commande": "warp carriere"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "capture": "22_carriere"
+  },
+  {
+   "commande": "warp ruines_du_chateau"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "capture": "23_ruines_du_chateau"
+  },
+  {
+   "commande": "warp camping_du_lac"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "capture": "24_camping_du_lac"
+  },
+  {
+   "commande": "warp eoliennes"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "capture": "25_eoliennes"
+  },
+  {
+   "commande": "warp casse_auto"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "capture": "26_casse_auto"
+  },
+  {
+   "commande": "warp petite_oasis"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "capture": "27_petite_oasis"
+  },
+  {
+   "commande": "warp avion_ecrase"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "capture": "28_avion_ecrase"
+  },
+  {
+   "console": "execute in heralisz:spawn run tp @j -61.5 265 2.5 0 0"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "console": "deop @j"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "commande": "warp"
+  },
+  {
+   "attendre_ecran": "EcranWarps",
+   "max": 100
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "99_menu_joueur"
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "commande": "warp valmont"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "capture": "99_joueur_refuse"
+  },
+  {
+   "fin": true
+  }
+ ]
+}
