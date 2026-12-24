@@ -8,7 +8,9 @@
     "FaimMixin",
     "LevelDatEnFondMixin",
     "StatsSansDisqueMixin",
-    "SuccesMixin"
+    "SuccesMixin",
+    "TronconEnAttenteMixin",
+    "TronconEntierMixin"
   ],
   "injectors": {
     "defaultRequire": 1
