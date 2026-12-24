@@ -10,12 +10,15 @@ Un portillon, une barrière ou une trappe de sapin (ou chêne noir, jungle, boul
   3. il est DANS UN ARBRE : une feuille à deux blocs ou moins (portillon : ou bien il touche un tronc ou une autre branche ; barrière :
      il doit en plus toucher une feuille ou un tronc).
 Un portillon de clôture est posé sur le sol : il échoue toujours à la règle 1.
+Exception, en plein arbre seulement : un portillon ou une trappe posé contre le tronc (donc pas « flottant », ou sans feuille proche) devient
+aussi une branche s'il touche un tronc, une feuille ou une branche et que PAS UN bloc de construction ou de sol n'est à deux blocs ou moins,
+dans toutes les directions (125 blocs regardés) : impossible dans un village.
 
 De plus, l'ANDÉSITE, les ESCALIERS (andésite, sapin) et les DALLES (andésite, sapin, diorite) dont les arbres sont aussi faits prennent
-l'écorce du tronc, seulement s'il n'y a aucun bloc de construction sur leurs huit côtés, et :
+l'écorce du tronc, seulement si pas un bloc de construction n'est à deux blocs ou moins (dalle : pas de sol non plus), et :
   - andésite : du bois de tronc au-dessus ou au-dessous (à deux blocs au plus, à travers une autre andésite) ;
   - escalier : il touche du bois de tronc ;
-  - dalle : elle ne pose sur rien (air, feuilles ou bois sous elle) et touche un tronc, une feuille ou une branche.
+  - dalle : elle touche un tronc ou une feuille.
 Falaises, trottoirs, clochers et maisons gardent leur pierre et leurs planches."""
 import argparse
 import pickle
@@ -77,30 +80,44 @@ def genre(cle):
 
 
 @njit(cache=True)
+def _plein_arbre(b, cats, y, z, x, sol):
+    """Pas un bloc de construction (sol vrai : ni de sol) à deux blocs ou moins."""
+    H, N, X = b.shape
+    for yy in range(max(0, y - 2), min(H, y + 3)):
+        for zz in range(max(0, z - 2), min(N, z + 3)):
+            for xx in range(max(0, x - 2), min(X, x + 3)):
+                c = cats[b[yy, zz, xx]]
+                if c == CONSTRUCTION or (sol and c == SOL):
+                    return False
+    return True
+
+
+@njit(cache=True)
 def est_ecorce(b, cats, g, y, z, x):
     """Andésite (4), escalier (5) ou dalle (6) d'un arbre : en écorce ?"""
     H, N, X = b.shape
     if y < 2 or y >= H - 2:
         return False
-    bas, haut = cats[b[y - 1, z, x]], cats[b[y + 1, z, x]]
-    ok = haut == TRONC_BOIS or bas == TRONC_BOIS
-    if g == 4:
-        ok = ok or (haut == BOIS and cats[b[y + 2, z, x]] == TRONC_BOIS) or (bas == BOIS and cats[b[y - 2, z, x]] == TRONC_BOIS)
-    if g == 6:
-        if not (bas == AIR or bas == FEUILLE or bas == BRANCHE or bas == TRONC or bas == TRONC_BOIS):
-            return False
-        ok = ok or bas != AIR or haut == TRONC or haut == FEUILLE or haut == BRANCHE
-    for dz in range(-1, 2):
-        for dx in range(-1, 2):
-            zz, xx = z + dz, x + dx
-            if (dz == 0 and dx == 0) or zz < 0 or xx < 0 or zz >= N or xx >= X:
-                continue
-            c = cats[b[y, zz, xx]]
-            if c == CONSTRUCTION:
-                return False
-            if g != 4 and (dz == 0 or dx == 0):
-                ok = ok or c == TRONC_BOIS or (g == 6 and (c == TRONC or c == FEUILLE or c == BRANCHE))
-    return ok
+    ok = False
+    for q in range(6):
+        yy, zz, xx = y + (1 if q == 4 else -1 if q == 5 else 0), z + (-1 if q == 0 else 1 if q == 1 else 0), x + (-1 if q == 2 else 1 if q == 3 else 0)
+        if zz < 0 or xx < 0 or zz >= N or xx >= X:
+            continue
+        c = cats[b[yy, zz, xx]]
+        if g != 4 or q >= 4:
+            ok = ok or c == TRONC_BOIS or (g == 6 and (c == TRONC or c == FEUILLE)) or (g == 4 and c == BOIS and cats[b[2 * yy - y, z, x]] == TRONC_BOIS)
+    return ok and _plein_arbre(b, cats, y, z, x, g == 6)
+
+
+@njit(cache=True)
+def _feuille_proche(b, cats, y, z, x):
+    H, N, X = b.shape
+    for yy in range(max(0, y - 2), min(H, y + 3)):
+        for zz in range(max(0, z - 2), min(N, z + 3)):
+            for xx in range(max(0, x - 2), min(X, x + 3)):
+                if cats[b[yy, zz, xx]] == FEUILLE:
+                    return True
+    return False
 
 
 @njit(cache=True)
@@ -111,12 +128,12 @@ def est_branche(b, cats, g, y, z, x):
     if y < 2 or y >= H - 1:
         return False
     bas = cats[b[y - 1, z, x]]
-    if not (bas == AIR or bas == FEUILLE):
-        if g == 2 or bas != BRANCHE:
-            return False
+    flotte = bas == AIR or bas == FEUILLE
+    if not flotte and g != 2 and bas == BRANCHE:
         b2 = cats[b[y - 2, z, x]]
-        if not (b2 == AIR or b2 == FEUILLE or b2 == BRANCHE):
-            return False
+        flotte = b2 == AIR or b2 == FEUILLE or b2 == BRANCHE
+    if not flotte and (g == 2 or bas == CONSTRUCTION or bas == SOL):
+        return False
     touche, voisine = False, False
     for q in range(6):
         yy, zz, xx = y + (1 if q == 4 else -1 if q == 5 else 0), z + (-1 if q == 0 else 1 if q == 1 else 0), x + (-1 if q == 2 else 1 if q == 3 else 0)
@@ -129,16 +146,13 @@ def est_branche(b, cats, g, y, z, x):
             touche = True
         elif c == BRANCHE:
             voisine = True
-    if g == 1 and (touche or voisine):
+    if flotte and g == 1 and (touche or voisine):
         return True
     if g == 2 and not touche:
         return False
-    for yy in range(max(0, y - 2), min(H, y + 3)):
-        for zz in range(max(0, z - 2), min(N, z + 3)):
-            for xx in range(max(0, x - 2), min(X, x + 3)):
-                if cats[b[yy, zz, xx]] == FEUILLE:
-                    return True
-    return False
+    if flotte and _feuille_proche(b, cats, y, z, x):
+        return True
+    return g != 2 and (touche or voisine) and _plein_arbre(b, cats, y, z, x, True)
 
 
 @njit(cache=True)

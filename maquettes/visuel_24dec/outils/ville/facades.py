@@ -297,9 +297,9 @@ def enduits(lot):
     for g, nom, c, e, q in ((440, "enduit_blanc", (235, 228, 212), 0.024, (221, 213, 195)), (450, "enduit_ocre", (199, 129, 84), 0.036, (196, 141, 101)),
                             (460, "enduit_sable", (217, 191, 148), 0.030, (204, 180, 140)), (470, "enduit_bleu", (112, 149, 184), 0.036, (142, 160, 176))):
         lot.bloc(nom, [(6, enduit(g, c, e, delave=0.5)), (6, enduit(g + 1, c, e, delave=0.5)), (1, enduit(g + 2, c, e, delave=0.5, traits=1))], espace=H)
-        # un bloc « usé » sur trois reste seulement passé : les écailles ne font pas de motif
-        lot.bloc(nom + "_use", [(4, enduit(g + 3, c, e, delave=0.7, trou=(0.26, 0), couche=q)), (4, enduit(g + 4, c, e, delave=0.7, trou=(0.17, 0), couche=q, traits=1)),
-                                (4, "heralisz_utils:block/ville/%s_2" % nom), (1, enduit(g + 5, c, e, delave=0.8, trou=(0.44, 0.17), couche=q))], espace=H, miroir=True)
+        # un bloc « usé » sur trois reste seulement passé, un sur vingt-cinq montre la brique : les accidents ne font pas de motif
+        lot.bloc(nom + "_use", [(8, enduit(g + 3, c, e, delave=0.7, trou=(0.26, 0), couche=q)), (8, enduit(g + 4, c, e, delave=0.7, trou=(0.17, 0), couche=q, traits=1)),
+                                (8, "heralisz_utils:block/ville/%s_2" % nom), (1, enduit(g + 5, c, e, delave=0.8, trou=(0.44, 0.17), couche=q))], espace=H, miroir=True)
 
 
 def dessiner(lot):
