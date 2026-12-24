@@ -1,5 +1,5 @@
 """Vraies branches du 24/12 : à la place des portillons, barrières et trappes de sapin que la carte utilise dans ses arbres (40, 21 et 6
-faces), un rameau d'écorce avec ses aiguilles ou ses feuilles (8 à 12 faces). Les blocs ne changent pas : c'est le jeu du joueur
+faces), un rameau d'écorce avec ses aiguilles ou ses feuilles (10 à 12 faces, 6 pour une trappe). Les blocs ne changent pas : c'est le jeu du joueur
 (Branches.java) qui choisit ce dessin, et seulement pour un bloc qui flotte dans un arbre (règle essayée par regle_branches.py).
 
 Modèles : <sorte>_<sens>_<hauteur>_<n>.json ; sorte = aiguilles, feuilles, nue (arbre mort) ; sens = x, z (couchée), croix, debout."""
@@ -147,13 +147,11 @@ def modeles():
                     if sorte == "nue":                                      # arbre mort : trois bouts de bois, rien de vert
                         r1 = {"origin": [8, y, 8], "axis": "y", "angle": 45 * s}
                         r2 = {"origin": [8, y, 8], "axis": "z" if axe == "x" else "x", "angle": 22.5 * s}
-                        e = [tige(axe, y), tige(axe, y + 0.4, 8, 15, 1.3, r1), tige(axe, y + 0.6, 3, 12, 1.2, r2)]
-                    else:
-                        e = [tige(axe, y), voile(axe, y, 1, 22.5, sorte), voile(axe, y, -1, 22.5, sorte)]
-                        if h != "haut":
-                            e.append(dresse(axe, y, sorte, 7.0 if n == 0 else 5.5))
-                        else:                                               # sous un plafond de feuilles : un voile qui pend
-                            e.append(voile(axe, y - 0.5, s, 45.0, sorte, 9.0))
+                        e = [tige(axe, y), tige(axe, y + 0.4, 8, 15, 1.3, r1), tige(axe, y + 0.6, 3, 12, 1.2, r2)][:3 if h == "milieu" else 1]
+                    elif h == "milieu":                                     # portillon (40 faces), barrière : 10 faces
+                        e = [tige(axe, y), voile(axe, y, 1, 22.5, sorte), voile(axe, y, -1, 22.5, sorte), dresse(axe, y, sorte, 7.0 if n == 0 else 5.5)]
+                    else:                                                   # trappe (6 faces) : pas une face de plus
+                        e = [tige(axe, y), voile(axe, y, s, 22.5, sorte)]
                     o["%s_%s_%s_%d" % (sorte, axe, h, n)] = modele(e, ec)
         y = HAUTEURS["milieu"]
         if sorte == "nue":
@@ -161,7 +159,7 @@ def modeles():
             o["nue_debout_milieu_0"] = modele([tige("y", 0, e=2.6)], ec)
         else:
             o[sorte + "_croix_milieu_0"] = modele([tige("x", y), tige("z", y - 0.3), voile("x", y, 1, 22.5, sorte), voile("x", y, -1, 22.5, sorte)], ec)
-            o[sorte + "_debout_milieu_0"] = modele([tige("y", 0, e=2.6), dresse("x", 5.0, sorte, 9.0, 45), dresse("z", 5.0, sorte, 9.0, 45)], ec)
+            o[sorte + "_debout_milieu_0"] = modele([tige("y", 0, e=2.6), dresse("x", 5.0, sorte, 9.0, 45)], ec)
     return o
 
 

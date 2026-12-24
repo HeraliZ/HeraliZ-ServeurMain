@@ -74,6 +74,8 @@ import java.util.concurrent.CompletableFuture;
  *     sens des aiguilles) ; {@code {"pieces": "nom"}} : pièces de base vues par le jeu et verdict du plan, dans le journal ;</li>
  *     <li>(23/12, écrans) {@code {"clics": 300, "nom": "clan", "ouvrir": {"commande": "clan"}, "eviter": ["dissoudre"]}} : gestes au
  *     hasard dans un écran, erreurs dans le journal ({@link Martelage}) ;</li>
+ *     <li>(24/12, personnages) {@code {"perso": "hair_style=crew shirt_style=hoodie"}} : apparence du joueur ;
+ *     {@code {"persos": ["...", "..."], "distance": 5}} : une rangée de personnages immobiles devant lui ({@link Persos}) ;</li>
  *     <li>{@code {"capture": "nom"}} : image {@code screenshots/nom.png} et une ligne dans {@code capture/journal.txt} (classe
  *     de l'écran ouvert) ; {@code {"fermer": true}} ; {@code {"fin": true}} : le jeu se ferme.</li>
  * </ul>
@@ -291,6 +293,14 @@ final class Script {
             else for (AbstractWidget w : widgets(mc.screen)) {
                 journal(mc, "widget " + w.getClass().getSimpleName() + " [" + w.getMessage().getString() + "] " + w.getX() + "," + w.getY()
                     + " " + w.getWidth() + "x" + w.getHeight() + (w.active ? "" : " inactif") + (w.visible ? "" : " caché"));
+            }
+        } else if (o.has("perso") || o.has("persos")) {
+            // personnages choisis pour les photos (24/12), chez le client seulement
+            try {
+                if (o.has("perso")) Persos.joueur(mc, o.get("perso").getAsString());
+                else Persos.rangee(mc, o);
+            } catch (ReflectiveOperationException | LinkageError ex) {
+                journal(mc, "perso impossible : " + ex);
             }
         } else if (o.has("ips")) {
             journal(mc, "ips " + o.get("ips").getAsString() + " : " + mc.fpsString);

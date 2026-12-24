@@ -1,0 +1,101 @@
+package fr.heraliz.capture.client;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.mojang.brigadier.StringReader;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.commands.arguments.item.ItemInput;
+import net.minecraft.commands.arguments.item.ItemParser;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.phys.Vec3;
+
+import java.lang.reflect.Method;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+/**
+ * Personnages choisis pour les photos (CaraCrea, trouvé par réflexion), chez le client seulement : le serveur n'en sait rien.
+ * <ul>
+ *     <li>{@code {"perso": "hair_style=crew hair_color=black shirt_style=hoodie"}} : l'apparence du joueur (les traits non
+ *     écrits gardent ceux d'un personnage fixe) ;</li>
+ *     <li>{@code {"persos": ["hair_style=crew ...", "..."], "distance": 5, "ecart": 1.3, "lacet": 0, "objets": {"mainhand":
+ *     "minecraft:iron_axe", "head": "heraliz_armory:rempart_head"}}} : une rangée de personnages immobiles devant le joueur
+ *     ({@code lacet} 0 : de face, 180 : de dos) ; remplace la rangée d'avant ; liste vide : plus personne.</li>
+ * </ul>
+ * Traits et valeurs : ceux de {@code Trait} et {@code Catalog} (noms en anglais, ou numéro).
+ */
+final class Persos {
+    private static final List<Entity> RANGEE = new ArrayList<>();
+
+    private Persos() {
+    }
+
+    static void joueur(Minecraft mc, String choix) throws ReflectiveOperationException {
+        Object a = apparence(choix);
+        Class.forName("com.caracrea.client.ClientAppearances").getMethod("put", UUID.class, a.getClass()).invoke(null, mc.player.getUUID(), a);
+    }
+
+    static void rangee(Minecraft mc, JsonObject o) throws ReflectiveOperationException {
+        for (Entity e : RANGEE) {
+            mc.level.removeEntity(e.getId(), Entity.RemovalReason.DISCARDED);
+            e.getClass().getMethod("dispose").invoke(e);
+        }
+        RANGEE.clear();
+        int n = o.getAsJsonArray("persos").size();
+        float distance = o.has("distance") ? o.get("distance").getAsFloat() : 5, ecart = o.has("ecart") ? o.get("ecart").getAsFloat() : 1.3f;
+        float lacet = o.has("lacet") ? o.get("lacet").getAsFloat() : 0;
+        float vue = mc.player.getYRot() * Mth.DEG_TO_RAD;
+        Vec3 devant = new Vec3(-Mth.sin(vue), 0, Mth.cos(vue)), droite = new Vec3(-Mth.cos(vue), 0, -Mth.sin(vue));
+        int i = 0;
+        for (JsonElement el : o.getAsJsonArray("persos")) {
+            Object a = apparence(el.getAsString());
+            AbstractClientPlayer p = (AbstractClientPlayer) Class.forName("com.caracrea.client.gui.PreviewPlayer").getConstructor(ClientLevel.class, a.getClass())
+                    .newInstance(mc.level, a);
+            Vec3 ou = mc.player.position().add(devant.scale(distance)).add(droite.scale((i - (n - 1) / 2f) * ecart));
+            float cap = mc.player.getYRot() + 180 + lacet;
+            p.moveTo(ou.x, ou.y, ou.z, cap, 0);
+            p.yBodyRot = p.yBodyRotO = p.yHeadRot = p.yHeadRotO = p.yRotO = cap;
+            if (o.has("objets")) {
+                for (var piece : o.getAsJsonObject("objets").entrySet()) {
+                    p.setItemSlot(EquipmentSlot.byName(piece.getKey()), objet(mc, piece.getValue().getAsString()));
+                }
+            }
+            p.setId(-7000 - i++);
+            mc.level.addPlayer(p.getId(), p);
+            RANGEE.add(p);
+        }
+    }
+
+    private static net.minecraft.world.item.ItemStack objet(Minecraft mc, String texte) {
+        try {
+            var r = ItemParser.parseForItem(mc.level.registryAccess().lookupOrThrow(Registries.ITEM), new StringReader(texte));
+            return new ItemInput(r.item(), r.nbt()).createItemStack(1, false);
+        } catch (CommandSyntaxException e) {
+            throw new IllegalArgumentException(texte + " : " + e.getMessage());
+        }
+    }
+
+    /** « trait=valeur trait=valeur » : valeur par son nom du catalogue, ou par son numéro. */
+    private static Object apparence(String choix) throws ReflectiveOperationException {
+        Class<?> trait = Class.forName("com.caracrea.character.Trait"), catalogue = Class.forName("com.caracrea.character.Catalog");
+        Object a = Class.forName("com.caracrea.character.AppearanceRandomizer").getMethod("forSeed", long.class).invoke(null, 1L);
+        Method avec = a.getClass().getMethod("with", trait, int.class), count = catalogue.getMethod("count", trait), id = catalogue.getMethod("id", trait, int.class);
+        for (String c : ("marks=0 wear=clean " + choix).trim().split("\\s+")) {
+            String[] cv = c.split("=");
+            Object t = trait.getMethod("valueOf", String.class).invoke(null, cv[0].toUpperCase(java.util.Locale.ROOT));
+            int v = -1;
+            if (cv[1].matches("\\d+")) v = Integer.parseInt(cv[1]);
+            else for (int i = 0; i < (int) count.invoke(null, t); i++) if (id.invoke(null, t, i).equals(cv[1])) v = i;
+            if (v < 0) throw new IllegalArgumentException("choix inconnu : " + c);
+            a = avec.invoke(a, t, v);
+        }
+        return a;
+    }
+}
