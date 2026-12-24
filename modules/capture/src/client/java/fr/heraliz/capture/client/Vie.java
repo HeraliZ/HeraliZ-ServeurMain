@@ -339,7 +339,7 @@ final class Vie {
             BlockState s = mc.level.getBlockState(p);
             String id = nom(s);
             if (id.startsWith("crac:")) bases.add(p.immutable());
-            if (!id.startsWith("heraliz_decors:arbre_") || id.contains("buisson") || id.contains("arbuste")) continue;
+            if (!id.startsWith("heraliz_decors:arbre_") || id.contains("buisson") || id.contains("arbuste") || id.contains("rocher") || id.contains("roseau")) continue;
             if (id.startsWith("heraliz_decors:arbre_souche_")) {
                 souches++;
                 continue;
