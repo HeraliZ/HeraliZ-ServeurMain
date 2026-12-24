@@ -2,8 +2,11 @@
 
 Mêmes matières qu'aujourd'hui, plus claires et sans gris neutre. La tôle ondulée et la tôle rouillée sont mélangées dans les mêmes murs : elles ont donc
 les mêmes ondes."""
+from pathlib import Path
+
 import numpy as np
 import scipy.ndimage as nd
+from PIL import Image
 
 from atelier import (K, appareil, champ, coulures, creux, degrade, eclat, entaille, fenetre, grain, lin, lisse, melange, net, oklab, ombre, rampe, reduire, regler,
                      rvb, srgb, tons)
@@ -87,7 +90,7 @@ def panneaux(g, couleur, rangs=2, par_rang=1, joint=4, vis=0, traits=0, coule=0.
 
 # ------------------------------------------------------------------------------------------------ métal
 def larmee(g, couleur, force=1.0, usure=0.5, nb=26, rouille=0.0):
-    """Tôle larmée : petites larmes croisées en relief, polies sur le dessus, poussière entre elles (sans traits noirs)."""
+    """Tôle larmée : longues larmes croisées et serrées, même lumière dans les deux sens (sinon une larme sur deux disparaît et le sol paraît semé de confettis)."""
     r = np.random.default_rng(g)
     yy, xx = np.mgrid[0:G, 0:G] + 0.5
     h = np.zeros((G, G))
@@ -97,15 +100,50 @@ def larmee(g, couleur, force=1.0, usure=0.5, nb=26, rouille=0.0):
             a = np.pi / 4 if (i + j) % 2 else -np.pi / 4
             dy, dx = (yy - (i + 0.5) * pas + G / 2) % G - G / 2, (xx - (j + 0.5) * pas + G / 2) % G - G / 2
             p, q = dx * np.cos(a) + dy * np.sin(a), -dx * np.sin(a) + dy * np.cos(a)
-            h = np.maximum(h, np.sqrt(np.maximum(1 - (p / 21) ** 2 - (q / 6.5) ** 2, 0)))
+            h = np.maximum(h, np.sqrt(np.maximum(1 - (p / 32) ** 2 - (q / 7.5) ** 2, 0)))
     q = np.zeros((G, G, 3)) + oklab(np.array(couleur, float))
-    q[..., 0] += 0.012 * (0.7 * champ(r, G, 3) + 0.7 * champ(r, G, 20) * fenetre(G, 50)) + 0.030 * usure * h
-    img = eclat(rvb(q), ombre(7.0 * h, 0.42 * force, 1.4) * (1 - 0.22 * force * lisse(0.0, 0.12, nd.gaussian_filter(h, 4, mode="wrap")) * (h < 0.05)) * (1 + 0.24 * force * lisse(0.3, 0.9, h)))
+    q[..., 0] += 0.012 * (0.7 * champ(r, G, 3) + 0.2 * champ(r, G, 20) * fenetre(G, 50)) + 0.030 * usure * h
+    creux_ = nd.gaussian_filter(np.roll(h, 5, 0), 3, mode="wrap") * (h < 0.05)
+    img = eclat(rvb(q), ombre(7.0 * h, 0.30 * force, 1.4, angle=(0.0, -1.0)) * (1 - 0.34 * force * creux_) * (1 + 0.13 * force * lisse(0.3, 0.9, h)))
     if rouille:
         f = champ(r, G, 12) + 0.5 * champ(r, G, 4) - 0.8 * h
         f = f / f.std()
         img = melange(img, rampe(0.8 * champ(r, G, 4), degrade((136, 90, 62), 0.09, 0.010)), lisse(-0.2, 0.3, f - np.quantile(f, 1 - rouille)) * 0.7)
     return tons(net(reduire(img, N), 0.3), nb)
+
+
+def carlingue_terne(g):
+    """Panneau de carlingue terni : exactement la tôle neuve (mêmes joints, mêmes rivets, même ton), avec un voile gris, deux rayures fines et des rivets un peu rouillés."""
+    r = np.random.default_rng(g)
+    a = np.asarray(Image.open(Path(__file__).resolve().parents[4] / "modules/monde/src/client/resources/assets/heraliz_decors/textures/block/carlingue.png").convert("RGB")).astype(float)
+    voile = reduire(np.repeat(champ(r, G, 34)[..., None], 3, 2), N)[..., 0] * fenetre(N, 7)
+    a = a * (1 - 0.040 * lisse(-0.4, 1.6, voile))[..., None]
+    for x, y, dx, n in ((9, 12, 1, 9), (18, 23, -1, 6)):                  # rayures : un point clair, un point d'ombre dessous
+        for k in range(n):
+            i, j = y + k // 3, x + dx * k
+            a[i, j] = a[i, j] * 0.55 + 214 * 0.45
+            a[i + 1, j] *= 0.93
+    for y, x in ((9, 3), (21, 3)):
+        a[y:y + 2, x:x + 1] = a[y:y + 2, x:x + 1] * 0.72 + np.array((142, 104, 78.0)) * 0.28
+    return tons(a, 26)
+
+
+def blinde(g, couleur):
+    """Plaque d'acier blindé (chambres fortes, salles à carte) : cadre rapporté, plaque du milieu en retrait, quatre gros boulons. Acier brossé, sans tache."""
+    r = np.random.default_rng(g)
+    yy, xx = np.mgrid[0:G, 0:G] + 0.5
+    bord = np.minimum(np.minimum(yy, G - yy), np.minimum(xx, G - xx))
+    h = 7.0 * lisse(0, 7, bord) - 6.0 * lisse(44, 52, bord)
+    q = np.zeros((G, G, 3)) + oklab(np.array(couleur, float))
+    q[..., 0] += 0.009 * champ(r, G, 2.2, 34) + 0.006 * champ(r, G, 30) - 0.034 * lisse(46, 52, bord) - 0.012 * (yy / G - 0.5)
+    img = eclat(rvb(q), ombre(h, 0.62, 1.2, angle=(-0.25, -1.0)) * (1 - 0.34 * lisse(5, 0, bord)))
+    for cy in (25, G - 25):
+        for cx in (25, G - 25):
+            d = np.hypot(yy - cy, xx - cx)
+            tete = lisse(14, 10.5, d)
+            img = eclat(img, 1 - 0.30 * lisse(19, 13, np.hypot(yy - cy - 3, xx - cx)) * (1 - tete))
+            img = melange(img, eclat(np.zeros((G, G, 3)) + np.array(couleur, float), 1.34 - 0.026 * (yy - cy)), tete)
+    return tons(net(reduire(img, N), 0.3), 26)
 
 
 # ------------------------------------------------------------------------------------------------ blocs de la carte
@@ -137,14 +175,18 @@ def toles(lot):
     lot.bloc("prismarine_bricks", [(6, panneaux(761, v, 4, 1, gr=0.010, coule=0.3, reflet=0.05, ombre_joint=0.30, haut=4, lisses=True)), (6, panneaux(762, v, 4, 1, gr=0.010, coule=0.3, reflet=0.05, ombre_joint=0.30, haut=4, lisses=True)),
                                    (1, panneaux(763, v, 4, 1, gr=0.010, coule=0.4, reflet=0.05, rouille=0.008, ombre_joint=0.30, haut=4, lisses=True))])
     lot.bloc("carlingue_grise", [(6, panneaux(771, (132, 137, 138), 2, 2, joint=3.2, haut=2.4, ombre_joint=0.36, vis=3, gr=0.009, coule=0.3)), (6, panneaux(772, (132, 137, 138), 2, 2, joint=3.2, haut=2.4, ombre_joint=0.36, vis=3, gr=0.009, coule=0.4)),
-                                 (1, panneaux(773, (132, 137, 138), 2, 2, joint=3.2, haut=2.4, ombre_joint=0.36, vis=3, gr=0.009, coule=0.6, rouille=0.04))], espace=H)
+                                 (1, panneaux(773, (132, 137, 138), 2, 2, joint=3.2, haut=2.4, ombre_joint=0.36, vis=3, gr=0.009, coule=0.6))], espace=H)
     lot.bloc("panneau_polaire_gris", [(1, panneaux(781, (136, 141, 143), 1, 2, joint=3.2, haut=2.4, ombre_joint=0.36, vis=4, gr=0.008, coule=0.25)), (1, panneaux(782, (136, 141, 143), 1, 2, joint=3.2, haut=2.4, ombre_joint=0.36, vis=4, gr=0.008, coule=0.35))], espace=H)
     lot.image("minecraft/textures/block/sponge", panneaux(785, (110, 109, 104), 2, 1, vis=1, gr=0.009, coule=0.4))
-    lot.bloc("tole_larmee", [(7, larmee(791, (130, 133, 133))), (1, larmee(792, (130, 133, 133), rouille=0.012))], espace=H)
+    lot.bloc("tole_larmee", [(1, larmee(791, (130, 133, 133))), (1, larmee(792, (130, 133, 133)))], espace=H)
     # tôle de carlingue usée et tuyau peint : ternis et un peu cabossés, sans les entailles ni les plaques de rouille qui revenaient à chaque bloc
-    lot.image("heraliz_decors/textures/block/carlingue_usee", panneaux(776, (161, 165, 168), 1, 1, joint=3.0, haut=2.2, ombre_joint=0.30, vis=3, gr=0.020, coule=0.9, rouille=0.006))
+    lot.image("heraliz_decors/textures/block/carlingue_usee", carlingue_terne(776))
     lot.image("heralisz_utils/textures/block/tuyau_peint", enduit(845, (105, 119, 95), 0.030, delave=0.7, coule=0.5))
-    lot.bloc("light_blue_wool", [(5, larmee(795, (104, 102, 97), 0.9)), (1, larmee(796, (104, 102, 97), 0.9, rouille=0.06))])
+    lot.bloc("light_blue_wool", [(1, larmee(795, (104, 102, 97), 0.9)), (1, larmee(796, (104, 102, 97), 0.9))])
+
+
+def coffres(lot):
+    lot.image("minecraft/textures/block/netherite_block", blinde(851, (94, 100, 105)))
 
 
 def bardages(lot):
@@ -170,6 +212,7 @@ def bandes(lot):
 def dessiner(lot):
     betons(lot)
     toles(lot)
+    coffres(lot)
     bardages(lot)
     prison(lot)
     bandes(lot)

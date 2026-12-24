@@ -173,6 +173,21 @@ def sols(lot):
     lot.image("minecraft/textures/block/light_gray_terracotta", carreaux(651, 2, [(160, 110, 88), (156, 106, 85), (164, 114, 91)], (138, 112, 95), taille=16, joint=5, couleurs=22, ecart=0.004))
 
 
+def rondin_brut(g, couleur):
+    """Rondin avec son écorce (cabanes de chasseurs) : plaques d'écorce allongées, gerces sombres et étroites, arrondi ombré sur les bords.
+    Ni noir ni blanc : empilé en mur, l'ancien dessin grésillait."""
+    from atelier import cellules
+    r = np.random.default_rng(g)
+    x = (np.mgrid[0:G, 0:G][1] + 0.5) / G
+    num, d, u, v, _ = cellules(G, 54, g, 60, 0.30, ondule=5.0)
+    q = np.array([oklab(np.array(c, float)) for c in (couleur, eclat(np.array([couleur], float), 1.10)[0], eclat(np.array([couleur], float), 0.92)[0])])[r.integers(0, 3, int(num.max()) + 1)][num]
+    q[..., 0] += 0.020 * champ(r, G, 16, 2.6) + 0.010 * champ(r, G, 4, 1.6)
+    plaque = lisse(1.0, 9.0, d)
+    img = eclat(rvb(q), ombre(6.0 * plaque, 0.40, 1.2, angle=(-1.0, -0.2)) * (0.70 + 0.30 * plaque))
+    img = eclat(img, 1.14 - 0.86 * np.abs(2 * x - 1) ** 3.0)
+    return tons(net(reduire(img, N), 0.35), 28)
+
+
 def rondins(lot):
     """Rondins écorcés des chalets (16 points, comme aujourd'hui) : fil du bois dans la longueur, arrondi ombré sur les bords, bouts à cernes."""
     r = np.random.default_rng(661)
@@ -189,6 +204,7 @@ def rondins(lot):
     im = rampe(0.95 * np.cos(d / 7.2) + 0.4 * champ(r, G, 5), degrade((172, 138, 96), 0.050, 0.008))
     im = melange(im, rampe(champ(r, G, 6), degrade((126, 95, 64), 0.05)), lisse(G / 2 - 20, G / 2 - 10, c))
     lot.image("minecraft/textures/block/stripped_spruce_log_top", tons(net(reduire(im, 16), 0.3), 22))
+    lot.image("minecraft/textures/block/oak_log", rondin_brut(663, (138, 108, 78)))
     from facades import maconnerie
     t = maconnerie(671, 4, 2, [(158, 122, 94), (149, 113, 87), (167, 132, 103), (140, 107, 84)], (133, 107, 86), poids=[4, 3, 2, 2], sobres=2, joint=13, arrondi=16, plan=7, haut=9, ondule=3.0,
                    creuse=2.0, photo=("PavingStones153", 0.3))
