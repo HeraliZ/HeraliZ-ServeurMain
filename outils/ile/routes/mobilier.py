@@ -88,7 +88,8 @@ OPP={'south':'north','north':'south','east':'west','west':'east'}
 class Bord:
     """Une route générale hors des villes : positions, sens, hauteurs, et ce qui interdit d'y poser quelque chose."""
     def __init__(b,v,j,r,places):
-        b.v,b.r,b.j=v,r,j; a=r.axe; b.P,b.T,b.n=a.P,a.T,a.n; b.N=np.stack([-a.T[:,1],a.T[:,0]],1); b.h=a.h; b.R=rayons(a.P,.5,8.,r.ferme); b.larg=r.CH+r.AC; b.lib=(r.TR<=.4); b.pont=np.zeros(a.n,bool); b.carr=[]
+        b.v,b.r,b.j=v,r,j; a=r.axe; b.P,b.T,b.n=a.P,a.T,a.n; b.N=np.stack([-a.T[:,1],a.T[:,0]],1); b.h=a.h; b.R=rayons(a.P,.5,8.,r.ferme); b.larg=r.CH+r.AC; b.lib=(r.TR<=.4); b.pont=np.zeros(a.n,bool); b.carr=[]; b.scene=np.zeros(a.n,bool)
+        for i_,j_,_ in getattr(r,'paliers',()): b.scene[max(0,i_-32):j_+33]=True                    # barrage, poste ou accident posé sur la route : pas d'autre épave autour
         for p0,p1 in r.ponts: b.pont[p0:p1+1]=True
         i=np.arange(a.n)
         for x,k,y,q,_ in v.carrefours:
@@ -213,7 +214,7 @@ def abandonnees(V,S,b):
     while k<b.n-40:
         for dk in range(0,180,6):
             q=k+dk
-            if q>=b.n-20 or not b.dans[q] or not b.lib[q] or b.pont[max(0,q-12):q+13].any() or min(abs(b.T[q]))>.33: continue
+            if q>=b.n-20 or not b.dans[q] or not b.lib[q] or b.scene[q] or b.pont[max(0,q-12):q+13].any() or min(abs(b.T[q]))>.33: continue
             t=haz(b.j,q,22); d=(1 if haz(b.j,q,23)<.5 else -1)*(float(r.CH[q])-1.1 if t<.6 else float(b.larg[q])+2.6); x,z=b.pt(q,d); f=face_de(b.T[q]*(1 if d>0 else -1)); nom_v=VOITURES[int(haz(b.j,q,24)*len(VOITURES))]
             if file_libre(b,x,z,nom_v,f,d) and vehicule(V,S,x,z,nom_v,f):
                 if haz(b.j,q,25)<.5:

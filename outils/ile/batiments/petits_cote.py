@@ -309,7 +309,7 @@ def petit_ponton_peche(v, alea, o):
     v.porte(8, 1, 17, "dark_oak_door", "west", ouverte=True); fenetre(v, 12, 2, 18, "east", 1, 1); v.pose(10, 2, 15, "glass_pane"); v.pose(10, 2, 20, "glass_pane")
     v.conteneur(11, 1, 16, "t2_casier_peche", "west"); v.conteneur(9, 1, 19, "t2_caisse_peche", "north"); v.conteneur(11, 1, 19, "nourriture2_casier_peche", "west"); v.pose(10, 3, 17, "lantern[hanging=true]")
     v.meuble(10, 1, 21, "filet_peche", "south"); v.meuble(12, 1, 21, "casier_peche", "south"); v.meuble(5, 1, 22, "bitte_amarrage", "south"); v.pose(4, 2, 13, "d:lanterne_fer[pose=sol,facing=west]"); v.conteneur(7, 1, 22, "t1_casier_peche", "north")
-    v.meuble(2, -1, 9, "barque_peche", "north") if dessine("barque_peche") else v.coller(barque(choix(v, o, "barque", ["spruce", "mangrove"]), 7), 0, -2, 9, 1)
+    v.meuble(2, -1, 9, "barque_a_flot", "north") if dessine("barque_a_flot") else v.coller(barque(choix(v, o, "barque", ["spruce", "mangrove"]), 7), 0, -2, 9, 1)
     v.pose(4, 0, 13, ECORCE["oak"])
     surprise(v, o, [(9, 1, 16, "t4_sac_marin", "south"), (9, 1, 16, "t3_glaciere_gibier", "south"), (9, 1, 16, "t3_caisse_douane", "south")], 1, .6)
     v.entree(6, 0, "north")
@@ -526,7 +526,7 @@ def petit_grotte_marine(v, alea, o):
                 v.pose(x, 0, z, "spruce_planks"); v.boite(x, -4, z, x, -1, z, ECORCE["oak"]) if z % 2 else None
     b = barque("spruce", 7)
     if all(v.lire(10 + i % 3, 0, 11 + i // 3) in (0, 1) for i in range(21)):
-        v.meuble(10, 0, 17, "barque_peche", "south") if dessine("barque_peche") else v.coller(b, 10, -1, 11, 1)
+        v.meuble(10, 0, 17, "barque_a_flot", "south") if dessine("barque_a_flot") else v.coller(b, 10, -1, 11, 1)
     # cheminée : échelle jusqu'au plateau
     for y in range(1, 15):
         if y <= top[5, 9] + 0 and v.dedans(9, y, 5):

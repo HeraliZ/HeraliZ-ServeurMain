@@ -138,15 +138,15 @@ def amenager(T, poses):
     d.socles(poses, largeur=1, herbe=0, loin=3, sauf=("camping_emplacement", "camping_jeux", "camping_refuge", "camping_vigie"), nus=())
     # ponton, bateaux, pédalos
     x0, bord, fin = ponton(d)
-    for x, z, t, f in ((x0 - 4, fin + 7, "barque_peche", "s"), (x0 + 6, fin + 8, "l:t2_barque_peche", "s"), (x0 + 8, fin - 5, "barque_peche", "e"), (x0 - 12, fin + 14, "l:t2_barque_peche", "e")):
+    for x, z, t, f in ((x0 - 4, fin + 7, "barque_a_flot", "s"), (x0 + 6, fin + 8, "l:t2_barque_a_flot", "s"), (x0 + 8, fin - 5, "barque_a_flot", "e"), (x0 - 12, fin + 14, "l:t2_barque_a_flot", "e"),
+                       (x0 + 9, bord - 7, "barque_a_flot", "n"), (x0 - 6, bord - 8, "barque_a_flot", "s")):
         for r in ((0, 0), (0, 1), (0, -1), (1, 0), (-1, 0), (0, 2), (2, 0), (-2, 0)):
             if sur_l_eau(d, x + r[0], z + r[1], t, f):
                 break
-    pedalo(d, x0 + 4, bord - 5), pedalo(d, x0 - 5, bord - 6), pedalo(d, x0 + 4, fin + 16) if False else None
     for x, z, t, f in ((x0 - 10, bord + 3, "barque_retournee", "e"), (x0 + 8, bord + 4, "=d:bouee_sauvetage", "s"), (-60, 846, "transat", "s"), (-55, 846, "parasol", "s"), (-53, 846, "transat", "s"), (-49, 848, "l:t2_glaciere", "s"), (-22, 850, "transat", "s"), (-20, 851, "parasol", "s"),
                        (-66, 846, "l:t2_sac_sport", "s"), (-30, 850, "l:t1_sac_a_main", "s"), (-12, 858, "barque_retournee", "s"), (-16, 862, "l:t2_glaciere", "s")):
         d.pres(x, z, t, f, 6, pente=1)
-    pedalo(d, -52, 852), pedalo(d, -57, 853, -1) if False else None
+    d.pres(-52, 852, "barque_retournee", "e", 6, pente=1)            # les pédalos en blocs blancs faisaient brut à côté des barques modelées (24/12)
     # entrée : barrière, panneaux, voitures arrivées chargées et jamais reparties
     d.objet(-114, 914, "barriere_levante_levee", "s", sur=(0, 1, 2, 3, 7, 8), pente=2) or d.pres(-114, 914, "barriere_levante_levee", "s", 3, pente=2)
     for x, z, t, f in ((-104, 937, "panneau_affichage", "o"), (-106, 945, "panneau_direction", "s"), (-114, 944, "l:t1_vehicule_civil_3", "e"), (-122, 946, "l:t1_vehicule_civil_5", "e"), (-116, 951, "l:t1_vehicule_civil_8", "e"), (-126, 951, "vehicules_bus_bleu" if False else "l:t1_vehicule_civil_2", "e"),
