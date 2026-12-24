@@ -88,7 +88,7 @@ def modeles():
             try:
                 v = []
                 for k, d in sorted(l, key=lambda t: t[1]["hauteur"]):
-                    v.append((float(d["couronne"]), int(d.get("faces", 0)), [_tableau(q.blocs(esp, k, r), {_quart(*c, r) for c in d.get("tronc_blocs", [(0, 0, 0)])}) for r in range(4)]))
+                    fa = d.get("faces", 0); v.append((float(d["couronne"]), int(fa[0] if isinstance(fa, (list, tuple)) else fa), [_tableau(q.blocs(esp, k, r), {_quart(*c, r) for c in d.get("tronc_blocs", [(0, 0, 0)])}) for r in range(4)]))
                 o[nom] = v
             except Exception as e:  # noqa: BLE001
                 print("[végétation] arbre 3D %s : %s : %s" % (esp, type(e).__name__, e))

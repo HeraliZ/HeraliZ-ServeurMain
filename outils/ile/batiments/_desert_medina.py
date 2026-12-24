@@ -24,7 +24,8 @@ def _cases(nature, nom, face):
 class Piece:
     """Rectangle intérieur (bornes comprises), plancher y ; garder : cases (x, z) à laisser libres (portes, escalier)."""
 
-    def __init__(self, v, x0, z0, x1, z1, y, alea, garder=()):
+    def __init__(self, v, x0, z0, x1, z1, y, alea, garder=(), interdit=()):
+        self.interdit = set(interdit)
         self.v, self.x0, self.z0, self.x1, self.z1, self.y, self.alea = v, x0, z0, x1, z1, y, alea
         self.garder = {c for c in garder if x0 <= c[0] <= x1 and z0 <= c[1] <= z1}
         self.rates = []
@@ -35,7 +36,7 @@ class Piece:
     def relie(self, pris):
         """Les cases libres restent d'un seul tenant et comprennent toutes les cases à garder."""
         L = {(x, z) for x in range(self.x0, self.x1 + 1) for z in range(self.z0, self.z1 + 1) if self.libre(x, z)} - pris
-        if self.garder & pris:
+        if self.garder & pris or self.interdit & pris:
             return False
         if not L:
             return False
@@ -372,7 +373,8 @@ class Maison:
                         for z in range(q[1], q[3] + 1):
                             if self.v.nom_de(x, 4 * k, z).endswith("bois_palmier"):
                                 self.v.pose(x, 4 * k, z, "white_wool")
-                Piece(self.v, *q, 4 * k, self.alea, self.gardes[k]).garnir(t)
+                c = self.rect if self.core else (0, 0, -1, -1)
+                Piece(self.v, *q, 4 * k, self.alea, self.gardes[k], {(x, z) for x in range(c[0], c[2] + 1) for z in range(c[1], c[3] + 1)}).garnir(t)
 
 
 # ------------------------------------------------------------------------------------------------ l'îlot entier
@@ -641,6 +643,8 @@ class Ilot:
     def planches(self, x, z, axe):
         """Depuis (x, z) dans la ruelle : cherche les deux toits de part et d'autre, à la même hauteur."""
         v = self.v
+        if not self.ruelle(x, z):
+            return False
         dx, dz = (1, 0) if axe == "x" else (0, 1)
         a = [x, z]
         while self.ruelle(*a) and abs(a[0] - x) + abs(a[1] - z) < 8:

@@ -1510,5 +1510,13 @@
 "t3_couchette_marin": [
 "couchette_marin",
 "t3"
+],
+"t4_camion_militaire_abime": [
+"camion_militaire_abime_fouille",
+"t4"
+],
+"t2_semi_remorque_couche_arriere": [
+"semi_remorque_couche_arriere_fouille",
+"t2"
 ]
 }

@@ -71,9 +71,11 @@ def objet(pile, loader, tex, rx, ry, ao, rt):
                 mt = ml.split()
                 if mt and mt[0] == "newmtl":
                     nom = mt[1]
-                    mats[nom] = [None, 0.0]
+                    mats[nom] = [None, 0.0, 0]
                 elif mt and mt[0] == "map_Kd" and nom:
                     mats[nom][0] = mt[1]
+                elif mt and mt[0] == "forge_TintIndex" and nom:
+                    mats[nom][2] = int(mt[1])
                 elif mt and mt[0] == "Ka" and nom:
                     mats[nom][1] = sum(map(float, mt[1:4])) / 3
         elif t[0] == "usemtl":
@@ -88,6 +90,7 @@ def objet(pile, loader, tex, rx, ry, ao, rt):
             lum = int(courant[1] * 15) if propre else 0
             q = Quad2([[c / 16 for c in Mo._tourner_bloc(k, rx, ry)] for k in pts], uv, Mo._tex(courant[0], tex), ao=ao, rt=rt, em=lum, shade=ombre and not lum)
             q.vc = np.array(vc, float)
+            q.ti = courant[2]
             n = np.cross(q.p[1] - q.p[0], q.p[2] - q.p[0])
             if len(idx[0]) > 2 and vns:
                 n = np.array(Mo._tourner_bloc(np.array(vns[idx[0][2] - 1], float) * 8 + 8, rx, ry)) - 8
@@ -100,7 +103,7 @@ def _copie(x):
     y = Quad2.__new__(Quad2)
     for k in Mo.Quad.__slots__:
         setattr(y, k, getattr(x, k))
-    y.vc, y.dirn = getattr(x, "vc", None), getattr(x, "dirn", None)
+    y.vc, y.dirn, y.ti = getattr(x, "vc", None), getattr(x, "dirn", None), getattr(x, "ti", -1)
     return y
 
 
@@ -156,9 +159,35 @@ def _touche(q, d):
 _COINS = np.array([[x, y, z] for x in (0, 1) for y in (0, 1) for z in (0, 1)], float)
 
 
-def morceaux(k, tirage):
-    """{décalage de case: [faces]} d'un état (tirage : numéro de variante de chaque partie)."""
-    c = (k, tirage)
+_ARBRES = {}
+
+
+def ton_arbre(k, x, y, z):
+    """Couleur du feuillage d'un arbre modelé posé en (x, y, z) : une par arbre, d'après la place du pied (Arbre.ton) ; None si ce n'est pas un arbre."""
+    if not k.startswith("heraliz_decors:arbre_") or "case=" not in k:
+        return None
+    if not _ARBRES:
+        import json
+        f = ICI / "donnees/arbres3d.json"
+        for l in (json.loads(f.read_text()) if f.exists() else {}).values():
+            for d in l:
+                _ARBRES["heraliz_decors:arbre_" + d["nom"]] = d
+        _ARBRES[""] = None
+    n, pr = A._p0(k)
+    d = _ARBRES.get(n)
+    if not d or not d.get("tons"):
+        return None
+    c = d["blocs"][("north", "east", "south", "west").index(pr["facing"])][int(pr["case"])]
+    a, b = x - c[0], z - c[2]
+    h = (int(np.int32(np.int64(a) * 3129871)) ^ (b * 116129781)) & 0xFFFFFFFFFFFFFFFF         # Mth.getSeed(x, 0, z)
+    h = (h * h * 42317861 + h * 11) & 0xFFFFFFFFFFFFFFFF
+    h = (h - (1 << 64) if h >> 63 else h) >> 16
+    return tuple(d["tons"][h % len(d["tons"])])
+
+
+def morceaux(k, tirage, ton=None):
+    """{décalage de case: [faces]} d'un état (tirage : numéro de variante de chaque partie ; ton : couleur du feuillage)."""
+    c = (k, tirage, ton)
     if c not in _MORCEAUX:
         o = {}
         for l, r in zip(A._variantes(A.pile(), k), tirage):
@@ -172,6 +201,8 @@ def morceaux(k, tirage):
                             d = (dx, dy, dz)
                             if _touche(q, d):
                                 r_ = _copie(q)
+                                if ton is not None and r_.ti == 0 and r_.vc is not None:
+                                    r_.vc = r_.vc * np.array(ton)
                                 if d != (0, 0, 0):
                                     r_.p, r_.cull = q.p - np.array(d, float), None
                                 o.setdefault(d, []).extend(_triangles(r_))
@@ -204,6 +235,8 @@ def _classe(Base):
                 x = A.etendue(k)
                 if x is None:
                     vide.add(int(i))
+                elif n.startswith("heraliz_decors:arbre_"):
+                    grands.append(int(i))
                 elif (np.floor(x[0] + 0.02) < 0).any() or (np.ceil(x[1] - 0.02) > 1).any():
                     grands.append(int(i))
             neuf, lots = b.copy(), {}
@@ -211,17 +244,18 @@ def _classe(Base):
                 vs = A._variantes(A.pile(), noms[i])
                 for y, z, x in np.argwhere(b == i):
                     t = tuple(self._tirage(l, int(x + org[0]), int(y + org[1]), int(z + org[2])) for l in vs)
-                    for d in morceaux(noms[i], t):
+                    t = (t, ton_arbre(noms[i], int(x + org[0]), int(y + org[1]), int(z + org[2])))
+                    for d in morceaux(noms[i], *t):
                         c = (y + d[1], z + d[2], x + d[0])
                         if all(0 <= c[j] < b.shape[j] for j in range(3)) and (d == (0, 0, 0) or int(b[c]) in vide or int(b[c]) in grands):
                             lots.setdefault(c, []).append((i, t, d))
             vus = {}
             for c, l in lots.items():
                 i = int(b[c])
-                cle = (i if i in grands else -1, tuple(sorted(l)))
+                cle = (i if i in grands else -1, tuple(sorted(l, key=repr)))
                 if cle not in vus:
                     nom = "@cases:%d|%s" % (len(_CASES), noms[i] if i in grands else "")
-                    _CASES[nom] = [q for j, t, d in l for q in morceaux(noms[j], t)[d]]
+                    _CASES[nom] = [q for j, t, d in l for q in morceaux(noms[j], *t)[d]]
                     vus[cle] = len(noms)
                     noms.append(nom)
                 neuf[c] = vus[cle]
@@ -275,11 +309,12 @@ def brancher(module):
     A, Mo, M, Sc = module, module._Mo, module.M, module.Sc
 
     class Q2(Mo.Quad):
-        __slots__ = ("vc", "dirn")
+        __slots__ = ("vc", "dirn", "ti")
 
         def __init__(self, *a, **k):
             super().__init__(*a, **k)
             self.vc = self.dirn = None
+            self.ti = -1
     Quad2 = Q2
     if not hasattr(M, "_avant_obj"):                                  # une seule fois, même si apercu est chargé deux fois
         M._avant_obj, neuf = M.rendre, _moteur2()

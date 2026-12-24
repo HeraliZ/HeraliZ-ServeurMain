@@ -34,85 +34,13 @@
    "console": "weather clear 100000"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j 84.0 75.75 645.0 215 8"
+   "console": "execute in minecraft:overworld run tp @j -905.0 65.70 -1016.0 80 0"
   },
   {
    "attendre": 150
   },
   {
-   "console": "execute in minecraft:overworld positioned 84.0 0 645.0 positioned over motion_blocking_no_leaves run tp @j ~ ~1.38 ~ 215 8"
-  },
-  {
-   "attendre": 20
-  },
-  {
-   "regard": [
-    215,
-    8
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "clairval_stade"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j 226.0 75.83 612.0 270 2"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "console": "execute in minecraft:overworld positioned 226.0 0 612.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 270 2"
-  },
-  {
-   "attendre": 20
-  },
-  {
-   "regard": [
-    270,
-    2
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "clairval_supermarche"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j 233.0 74.20 545.0 175 0"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "console": "execute in minecraft:overworld positioned 233.0 0 545.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 175 0"
-  },
-  {
-   "attendre": 20
-  },
-  {
-   "regard": [
-    175,
-    0
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "clairval_pont_neuf"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j 52.0 77.33 306.0 80 2"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "console": "execute in minecraft:overworld positioned 52.0 0 306.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 80 2"
+   "console": "execute in minecraft:overworld positioned -905.0 0 -1016.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 80 0"
   },
   {
    "attendre": 20
@@ -120,174 +48,6 @@
   {
    "regard": [
     80,
-    2
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "clairval_ferme"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j 540.0 68.33 1199.0 0 -4"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "console": "execute in minecraft:overworld positioned 540.0 0 1199.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 0 -4"
-  },
-  {
-   "attendre": 20
-  },
-  {
-   "regard": [
-    0,
-    -4
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "gaz_portail"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j 458.0 69.08 1296.0 180 -14"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "console": "execute in minecraft:overworld positioned 458.0 0 1296.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 180 -14"
-  },
-  {
-   "attendre": 20
-  },
-  {
-   "regard": [
-    180,
-    -14
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "gaz_distillation_sol"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j 500.0 101.00 1310.0 130 14"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "console": "execute in minecraft:overworld positioned 500.0 0 1310.0 positioned over motion_blocking_no_leaves run tp @j ~ ~32.38 ~ 130 14"
-  },
-  {
-   "attendre": 20
-  },
-  {
-   "regard": [
-    130,
-    14
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "gaz_distillation_haut"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j 512.0 79.13 1338.0 40 10"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "console": "execute in minecraft:overworld positioned 512.0 0 1338.0 positioned over motion_blocking_no_leaves run tp @j ~ ~10.38 ~ 40 10"
-  },
-  {
-   "attendre": 20
-  },
-  {
-   "regard": [
-    40,
-    10
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "gaz_cuves"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j 508.0 69.45 1362.0 110 -10"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "console": "execute in minecraft:overworld positioned 508.0 0 1362.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 110 -10"
-  },
-  {
-   "attendre": 20
-  },
-  {
-   "regard": [
-    110,
-    -10
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "gaz_cuve_eventree"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j 462.0 68.83 1307.0 0 -14"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "console": "execute in minecraft:overworld positioned 462.0 0 1307.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 0 -14"
-  },
-  {
-   "attendre": 20
-  },
-  {
-   "regard": [
-    0,
-    -14
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "gaz_spheres"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j 392.0 69.08 1286.0 84 0"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "console": "execute in minecraft:overworld positioned 392.0 0 1286.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 84 0"
-  },
-  {
-   "attendre": 20
-  },
-  {
-   "regard": [
-    84,
     0
    ]
   },
@@ -295,17 +55,23 @@
    "attendre": 14
   },
   {
-   "capture": "gaz_appontement"
+   "capture": "belcourt_promenade"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j 330.0 71.08 1276.0 100 -4"
+   "console": "execute in minecraft:overworld run tp @j -930.0 65.58 -1014.0 170 -4"
   },
   {
    "attendre": 150
   },
   {
+   "console": "execute in minecraft:overworld positioned -930.0 0 -1014.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 170 -4"
+  },
+  {
+   "attendre": 20
+  },
+  {
    "regard": [
-    100,
+    170,
     -4
    ]
   },
@@ -313,16 +79,16 @@
    "attendre": 14
   },
   {
-   "capture": "gaz_bras_chargement"
+   "capture": "belcourt_pompiers"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j 500.0 69.58 1400.0 60 -30"
+   "console": "execute in minecraft:overworld run tp @j -700.0 73.20 -1040.0 60 2"
   },
   {
    "attendre": 150
   },
   {
-   "console": "execute in minecraft:overworld positioned 500.0 0 1400.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 60 -30"
+   "console": "execute in minecraft:overworld positioned -700.0 0 -1040.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 60 2"
   },
   {
    "attendre": 20
@@ -330,24 +96,222 @@
   {
    "regard": [
     60,
-    -30
+    2
    ]
   },
   {
    "attendre": 14
   },
   {
-   "capture": "gaz_torchere"
+   "capture": "belcourt_rue_des_cretes"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j 534.0 73.98 1262.0 100 8"
+   "console": "execute in minecraft:overworld run tp @j -690.0 68.33 -1060.0 215 -2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -690.0 0 -1060.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 215 -2"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    215,
+    -2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "belcourt_chapelle"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -683.0 77.70 -936.0 0 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -683.0 0 -936.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 0 -4"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    0,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "belcourt_rue_du_col"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -776.0 100.95 -768.0 90 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -776.0 0 -768.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 90 0"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    90,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "belcourt_plateau"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -874.0 65.58 -1052.0 330 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -874.0 0 -1052.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 330 0"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    330,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "belcourt_pont_de_glace"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -800.0 134.50 -1090.0 0 26"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -800.0 0 -1090.0 positioned over motion_blocking_no_leaves run tp @j ~ ~68.38 ~ 0 26"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    0,
+    26
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "belcourt_survol"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1010.0 140.88 -900.0 290 24"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -1010.0 0 -900.0 positioned over motion_blocking_no_leaves run tp @j ~ ~58.38 ~ 290 24"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    290,
+    24
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "belcourt_survol_ouest"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -274.5 101.00 180.5 90 -2"
   },
   {
    "attendre": 150
   },
   {
    "regard": [
-    100,
+    90,
+    -2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_bois_entree"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -310.5 97.00 180.5 90 -2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    90,
+    -2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_bois_ecluse"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -327.6 97.00 180.5 90 5"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    90,
+    5
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_bois_hall"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -330.8 97.00 149.4 75 8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    75,
     8
    ]
   },
@@ -355,7 +319,43 @@
    "attendre": 14
   },
   {
-   "capture": "gaz_salle_controle"
+   "capture": "bunkers_bois_armurerie"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -346.4 97.00 156.6 260 8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    260,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_bois_armurerie_allee"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -374.6 97.00 179.6 125 8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    125,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_bois_labo"
   },
   {
    "console": "diag etat"

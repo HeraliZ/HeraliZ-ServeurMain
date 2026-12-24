@@ -603,7 +603,7 @@ def nd_erode(m, n):
     return nd.binary_erosion(m, iterations=n)
 
 
-def quai(v, rue, cote, d0, d1, loin=22, parapet="parapet", sol="pierre", escaliers=2):
+def quai(v, rue, cote, d0, d1, loin=22, parapet="parapet", sol="paves", escaliers=2):
     """Berge en pierre entre une rue et l'eau : sol de quai à la hauteur du trottoir, mur jusqu'au lit, parapet, escaliers vers l'eau."""
     r = v.rues[rue]
     d1 = r.L + d1 if d1 <= 0 else d1
@@ -623,7 +623,7 @@ def quai(v, rue, cote, d0, d1, loin=22, parapet="parapet", sol="pierre", escalie
     from scipy import ndimage as nd
     m = nd.binary_closing(m, iterations=1) & (v.zv == 0) & ~v.eau & (v.pris == 0)
     d, (jj, ii) = nd.distance_transform_edt(v.zv == 0, return_indices=True)
-    y = np.floor(v.top[jj, ii] + .3).astype(int)
+    y = np.round(nd.gaussian_filter(v.top[jj, ii], 1.2) * 8).astype(int)          # en huitièmes de bloc
     bord = m & (nd.binary_dilation(v.eau, np.ones((3, 3), bool)))
     if not hasattr(v.des, "quai"):
         v.des.quai = np.zeros((v.H, v.W), np.uint8)
@@ -965,7 +965,7 @@ def promenade(v, rue, cote, d0, d1, larg=6, parapet="parapet", sol="dalles", arb
     dehors = ~m & (v.zv == 0)
     bord = m & nd.binary_dilation(dehors, np.ones((3, 3), bool)) & (v.D > larg - 1.5)
     dd, (jj, ii) = nd.distance_transform_edt(v.zv == 0, return_indices=True)
-    y = np.floor(v.top[jj, ii] + .3).astype(int)
+    y = np.round(nd.gaussian_filter(v.top[jj, ii], 1.2) * 8).astype(int)
     if not hasattr(v.des, "quai"):
         v.des.quai = np.zeros((v.H, v.W), np.uint8)
         v.des.quai_y = np.zeros((v.H, v.W), np.int16)
@@ -1223,3 +1223,82 @@ def scenes_de_rue(v, n=8, rues=None, genres=("barricade", "accident", "controle"
         fait.append((P[0], P[1]))
         k += 1
     return k
+
+
+def signalisation(v, feux=True, bus=3):
+    """Carrefours et chaussées : feux tricolores entre avenues, stops sur les petites rues, plaques d'égout tous les trente blocs, grilles contre le trottoir, panneaux d'entrée de ville, abribus."""
+    al = random.Random(graine_de(v.id, "signalisation"))
+    par = {r.nom: r for r in v.rues.values()}
+    ro = v.vo.routes
+
+    def face(n):
+        return max(("south", "west", "north", "east"), key=lambda q: dict(south=n[1], north=-n[1], east=n[0], west=-n[0])[q])
+
+    def sur_trottoir(P, T, N, s, e, t, nom, f):
+        x, z = P + N * s * e
+        i, j = int(math.floor(x)) - v.x0, int(math.floor(z)) - v.z0
+        if 0 <= i < v.W and 0 <= j < v.H and v.zv[j, i] == 3 and v.des.libre[j, i] and not v.vo.pont[j, i]:
+            v.des.objet(t, i + v.x0, j + v.z0, nom, f, {"rue": 1})
+            v.des.libre[j, i] = False
+            return True
+        return False
+    for i, k, j, q, c in v.vo.carrefours:
+        a, b = par.get(ro[i].nom), par.get(ro[j].nom)
+        if a is None or b is None:
+            continue
+        for r, autre, ab in ((b, a, q * .5), (a, b, k * .5)):
+            if r.tr < 2:
+                continue
+            gros = a.classe == "avenue" and b.classe == "avenue"
+            petit = r is b and not gros
+            if not (gros and feux) and not petit:
+                continue
+            for sens in (1, -1):
+                d = ab + sens * (autre.demi + 3.5)
+                if not 3 < d < r.L - 3:
+                    continue
+                P, T, N = r.a(d)
+                # on roule à droite vers le carrefour : direction -sens*T, bord droit
+                dv = -sens * T
+                droite = np.array((-dv[1], dv[0]))
+                s = 1 if droite @ N > 0 else -1
+                if gros:
+                    sur_trottoir(P, T, N, s, r.ch + .9, "m", "feu_tricolore", face(-dv))
+                else:
+                    sur_trottoir(P, T, N, s, r.ch + .9, "m", "panneau_stop", face(-dv))
+    for r in v.rues.values():
+        if r.classe not in ("avenue", "rue"):
+            continue
+        d = al.uniform(12, 24)
+        while d < r.L - 8:
+            P, T, N = r.a(d)
+            x, z = P + N * al.choice((-1.4, 1.4))
+            v.des.objet("plaque", math.floor(x), math.floor(z), "plaque_egout", face(T), {"rue": 1})
+            for s in (1, -1):
+                if al.random() < .6:
+                    P2, T2, N2 = r.a(min(r.L - 2, d + 6))
+                    x, z = P2 + N2 * s * (r.ch - .6)
+                    v.des.objet("plaque", math.floor(x), math.floor(z), "grille_egout", face(-N2 * s), {"rue": 1})
+            d += 30 + al.uniform(-4, 6)
+    # entrées de ville
+    for p in v.reseau.get("portes", []):
+        if p["zone"] != v.id or p["classe"] in ("chemin", "sentier"):
+            continue
+        r = min(v.rues.values(), key=lambda q: min(np.hypot(*(q.P[0] - (p["x"], p["z"]))), np.hypot(*(q.P[-1] - (p["x"], p["z"])))))
+        if min(np.hypot(*(r.P[0] - (p["x"], p["z"]))), np.hypot(*(r.P[-1] - (p["x"], p["z"])))) > 12:
+            continue
+        debut = np.hypot(*(r.P[0] - (p["x"], p["z"]))) < 12
+        P, T, N = r.a(9 if debut else r.L - 9)
+        dv = T if debut else -T                                          # sens d'entrée en ville
+        droite = np.array((-dv[1], dv[0]))
+        s = 1 if droite @ N > 0 else -1
+        x, z = P + N * s * (r.demi + 1.6)
+        objet(v, "m", x, z, "panneau_ville", face(-dv))
+    # arrêts de bus sur les grandes rues
+    l = [r for r in v.rues.values() if r.classe == "avenue" and r.L > 120]
+    al.shuffle(l)
+    for r in l[:bus]:
+        d = al.uniform(.3, .7) * r.L
+        P, T, N = r.a(d)
+        if max(abs(T[0]), abs(T[1])) > .93:
+            abribus(v, r.nom, d, al.choice(("g", "d")))

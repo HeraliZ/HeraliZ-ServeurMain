@@ -26,10 +26,10 @@ def hauteurs(v,X):
     return np.where(W>0,H/np.maximum(W,1e-12),np.nan)
 def bandes(v):
     B=[]; arbres=[(r.axe.arbre,r.CH,r.axe.P.min(0)-8,r.axe.P.max(0)+8) for r in v.routes]
-    def ajouter(t,X,y,l,d=None,r=0):
+    def ajouter(t,X,y,l,d=None,r=0,m=0):
         o=np.isfinite(y)
         if o.sum()<2: return
-        P=np.column_stack([X[:,0],y,X[:,1]])[o]; k=simplifier(P); B.append(dict(t=t,l=int(round(l*100)),d=d,r=r,p=P[k]))
+        P=np.column_stack([X[:,0],y,X[:,1]])[o]; k=simplifier(P); B.append(dict(t=t,l=int(round(l*100)),d=d,r=r,m=m,p=P[k]))
     places=[(np.array(P),y) for P,m,y in v.places]
     def dans_place(X):
         o=np.zeros(len(X),bool)
@@ -47,12 +47,12 @@ def bandes(v):
         for m,t in((ville,'t'),(camp,'a')):
             for g in _suites(m,q['ferme']):
                 if len(g)<4: continue
-                w=np.round(tr[g]*10)/10; r=np.array([v.routes[j].RI[min(k,v.routes[j].axe.n-1)] for j,k in zip(q['j'][g],q['k'][g])]); c=np.flatnonzero((np.diff(w)!=0)|((np.diff(r)!=0)&(t=='a')))+1
+                w=np.round(tr[g]*10)/10; r=np.array([v.routes[j].RI[min(k,v.routes[j].axe.n-1)] for j,k in zip(q['j'][g],q['k'][g])]); c=np.flatnonzero((np.diff(w)!=0)|(((np.diff(r)!=0)|(np.diff(q['MA'][g])!=0))&(t=='a')))+1
                 for h in np.split(np.arange(len(g)),c):
                     h=np.append(h,h[-1]+1) if h[-1]+1<len(g) else h; k=g[h]
                     if q['ferme'] and len(g)==n and len(c)==0: k=np.append(k,k[0])
                     if len(k)<3: continue
-                    ajouter(t,q['P'][k],y[k],float(w[h[0]]) if t=='t' else 1.5,r=int(r[h[0]]) if t=='a' else 0)
+                    ajouter(t,q['P'][k],y[k],float(w[h[0]]) if t=='t' else 1.5,r=int(r[h[0]]) if t=='a' else 0,m=int(q['MA'][k[len(k)//2]]) if t=='a' else 0)
     for j,r in enumerate(v.routes):                                       # lignes de l'axe, arrêtées aux carrefours
         a=r.axe; n=a.n
         if not (r.LI>0).any(): continue
@@ -101,6 +101,7 @@ def ecrire(B,f,reseau='reseau_v4'):
         q=np.round(b['p']*100).astype(int); d=np.diff(q,axis=0,prepend=np.zeros((1,3),int)); e={'t':b['t'],'l':b['l'],'p':[int(u) for u in d.ravel()]}
         if b.get('d'): e['d']=b['d']
         if b.get('r'): e['r']=1
+        if b.get('m'): e['m']=1
         o.append(e)
     json.dump({'reseau':reseau,'bandes':o},open(f,'w'),separators=(',',':'))
 # ------------------------------------------------------------------------------------------------ maillage de contrôle : le même que celui du mod
@@ -131,17 +132,17 @@ def triangles(B,cx,cz,rayon,dessus):
                     if m>b['d'][0]/100: continue
                 w=b['l']/200; h=dessus((A[0]+C[0])/2,(A[2]+C[2])/2)
                 if h is None: continue
-                q=[A-na*w,C-nc*w,C+nc*w,A+na*w]; quad([(u[0],h+.02,u[2]) for u in q],[(0,v0),(0,v1),(1,v1),(1,v0)],4 if b['t']=='l' else 5)
+                q=[A-na*w,A+na*w,C+nc*w,C-nc*w]; quad([(u[0],h+.02,u[2]) for u in q],[(0,v0),(1,v0),(1,v1),(0,v1)],4 if b['t']=='l' else 5)
             elif b['t']=='a':
-                for d0,d1,h0,h1 in((-1.5,-.75,.03,.055),(-.75,0,.055,.075)): quad([y(A+na*d0,h0),y(C+nc*d0,h0),y(C+nc*d1,h1),y(A+na*d1,h1)],[(d0%1,v0),(d0%1,v1),(d0%1+.75,v1),(d0%1+.75,v0)],8)
-                quad([y(A,.075),y(C,.075),y(C,-JUPE),y(A,-JUPE)],[(0,v0),(0,v1),(.2,v1),(.2,v0)],8)
-                if b.get('r'): quad([y(A-na*.62,.074),y(C-nc*.62,.074),y(C-nc*.46,.08),y(A-na*.46,.08)],[(0,v0),(0,v1),(1,v1),(1,v0)],4)
+                for d0,d1,h0,h1 in((-1.5,-.75,.03,.055),(-.75,0,.055,.075)): quad([y(A+na*d0,h0),y(A+na*d1,h1),y(C+nc*d1,h1),y(C+nc*d0,h0)],[(d0%1,v0),(d0%1+.75,v0),(d0%1+.75,v1),(d0%1,v1)],8+b.get('m',0))
+                quad([y(A,.075),y(A,-JUPE),y(C,-JUPE),y(C,.075)],[(0,v0),(.2,v0),(.2,v1),(0,v1)],8+b.get('m',0))
+                if b.get('r'): quad([y(A-na*.62,.074),y(A-na*.46,.08),y(C-nc*.46,.08),y(C-nc*.62,.074)],[(0,v0),(1,v0),(1,v1),(0,v1)],4)
             else:
-                w=b['l']/100; quad([y(A,HAUT_T),y(A,-JUPE),y(C,-JUPE),y(C,HAUT_T)],[(0,v0),(.32,v0),(.32,v1),(0,v1)],6); quad([y(A,HAUT_T),y(C,HAUT_T),y(C+nc*KERB,HAUT_T),y(A+na*KERB,HAUT_T)],[(0,v0),(0,v1),(KERB,v1),(KERB,v0)],6)
+                w=b['l']/100; quad([y(C,HAUT_T),y(C,-JUPE),y(A,-JUPE),y(A,HAUT_T)],[(0,v1),(.32,v1),(.32,v0),(0,v0)],6); quad([y(A,HAUT_T),y(A+na*KERB,HAUT_T),y(C+nc*KERB,HAUT_T),y(C,HAUT_T)],[(0,v0),(KERB,v0),(KERB,v1),(0,v1)],6)
                 n=max(1,int(math.ceil((w-KERB)/1.0-.05))); l=(w-KERB)/n
-                for i in range(n): d0,d1=KERB+i*l,KERB+(i+1)*l; quad([y(A+na*d0,HAUT_T),y(C+nc*d0,HAUT_T),y(C+nc*d1,HAUT_T),y(A+na*d1,HAUT_T)],[(0,v0),(0,v1),(min(1,l),v1),(min(1,l),v0)],7)
-                quad([y(A+na*w,HAUT_T),y(C+nc*w,HAUT_T),y(C+nc*w,-JUPE*2),y(A+na*w,-JUPE*2)],[(0,v0),(0,v1),(.4,v1),(.4,v0)],6)
+                for i in range(n): d0,d1=KERB+i*l,KERB+(i+1)*l; quad([y(A+na*d0,HAUT_T),y(A+na*d1,HAUT_T),y(C+nc*d1,HAUT_T),y(C+nc*d0,HAUT_T)],[(0,v0),(min(1,l),v0),(min(1,l),v1),(0,v1)],7)
+                quad([y(A+na*w,HAUT_T),y(A+na*w,-JUPE*2),y(C+nc*w,-JUPE*2),y(C+nc*w,HAUT_T)],[(0,v0),(.4,v0),(.4,v1),(0,v1)],6)
                 for q_,n_,bt,sg in((A,na,s0<1e-6,1),(C,nc,e>L-1e-6,-1)):
-                    if bt: r=[y(q_,HAUT_T),y(q_+n_*w,HAUT_T),y(q_+n_*w,-JUPE*2),y(q_,-JUPE*2)]; quad(r if sg>0 else r[::-1],[(0,0),(1,0),(1,.4),(0,.4)],6)
+                    if bt: r=[y(q_,HAUT_T),y(q_,-JUPE*2),y(q_+n_*w,-JUPE*2),y(q_+n_*w,HAUT_T)]; quad(r if sg>0 else r[::-1],[(0,0),(1,0),(1,.4),(0,.4)],6)
     if not P_: return np.zeros((0,3,3)),np.zeros((0,3,2)),np.zeros(0,np.int64),np.zeros(0)
     return np.array(P_,float),np.array(U,float),np.array(T,np.int64),np.array(K,float)

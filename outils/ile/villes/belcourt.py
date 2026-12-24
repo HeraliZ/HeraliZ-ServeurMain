@@ -53,7 +53,8 @@ def amenager(T, poses):
     x0, z0 = VILLE0()
     s = np.zeros(m.shape, np.uint8)
     a, e = z["sol"].shape
-    s[z0 - Z0:z0 - Z0 + a, x0 - X0:x0 - X0 + e] = z["sol"][:H - z0 + Z0, :L - x0 + X0]
+    i0, i1, j0, j1 = max(Z0, z0), min(Z0 + H, z0 + a), max(X0, x0), min(X0 + L, x0 + e)
+    s[i0 - Z0:i1 - Z0, j0 - X0:j1 - X0] = z["sol"][i0 - z0:i1 - z0, j0 - x0:j1 - x0]
     sol &= ~np.isin(s, [U.SOL[k] for k in ("gravier", "dalles", "paves", "beton", "asphalte", "pave_rond", "pierre", "planches")])
     mat[sol] = 6
     bio[m] = 10
@@ -91,7 +92,7 @@ def rues(v):
     v.rue("promenade", "rue", [("rue_du_pont", -853, -1020), (-884, -1014), (-918, -1020), (-950, -1015), (-982, -1008), (-1008, -988), (-1012, -962), (-994, -944), (-964, -937), ("grande_rue", -938, -926)], R=22,
           onde=(1.4, 66), pente=.12, mat="neige")
     v.rue("rue_des_cretes", "rue", [("grande_rue", -668, -977), (-664, -1002), (-678, -1028), (-706, -1041), (-738, -1036), (-768, -1016), (-796, -1000), (-822, -990), ("rue_du_pont", -847, -994)], R=22, onde=(1.6, 60), mat="neige")
-    v.rue("allee_du_sanatorium", "chemin", [(-664, -800), (-690, -796), (-716, -785), (-744, -773), (-776, -764), (-808, -760), (-838, -756), (-868, -757)], R=26, mat="neige", onde=(1.5, 70))
+    v.rue("allee_du_sanatorium", "chemin", [(-664, -800), (-690, -796), (-716, -785), (-744, -773), (-776, -766), (-808, -756), (-838, -759), (-868, -756)], R=20, mat="neige", onde=(1.6, 58))
     v.rue("chemin_de_la_chapelle", "chemin", [("rue_des_cretes", -702, -1041), (-694, -1058), (-680, -1070), (-664, -1076)], R=14, mat="neige")
 
 
@@ -141,6 +142,17 @@ def jardin_neige(v, J, b):
     b["clot"] = dict(rue=al.choice(("cloture_bois", "muret_mousse", "cloture_bois", None, "haie_sombre")), cote=al.choice((None, "cloture_bois", "haie_sombre", None)), fond=None)
 
 
+def adoucir(v, codes=("terre",), portee=5, graine=3):
+    """Bords irréguliers aux cours de terre (jamais un rectangle net) : l'herbe et le gravier y rentrent par langues."""
+    from scipy import ndimage as nd
+    b = nd.gaussian_filter(np.random.default_rng(graine).normal(size=(v.H, v.W)), 1.6)
+    b /= b.std()
+    s = v.des.sol
+    m = np.isin(s, [U.SOL[k] for k in codes])
+    d = nd.distance_transform_edt(m | (v.zv > 0) | (v.pris > 0))
+    s[m & (d + b * portee * .45 < portee * .62)] = U.SOL["pelouse"]
+
+
 def bosquets(v, J, pas=9, seuil=.25, graine=5):
     """Sapins enneigés entre les parcelles, par taches."""
     import random
@@ -148,7 +160,7 @@ def bosquets(v, J, pas=9, seuil=.25, graine=5):
     b = nd.gaussian_filter(np.random.default_rng(graine).normal(size=(v.H, v.W)), 13)
     b /= b.std()
     zz, xx = np.mgrid[0:v.H, 0:v.W]
-    dedans = np.hypot(xx + v.x0 - v.zone["x"], zz + v.z0 - v.zone["z"]) < v.zone["r"] + 30
+    dedans = (np.hypot(xx + v.x0 - v.zone["x"], zz + v.z0 - v.zone["z"]) < v.zone["r"] + 30) & (zz + v.z0 > -1150)
     libre = (v.lot == 0) & (v.zv == 0) & (v.D > 4) & (v.noneau > 10) & (v.reserve == 0) & v.des.libre & dedans & (b > seuil) & (nd.distance_transform_edt(v.pris == 0) > 6)
     a = random.Random(graine)
     l = [(int(j), int(i)) for j, i in np.argwhere(libre)]
@@ -190,15 +202,15 @@ def dessiner():
     v.remplir("allee_du_sanatorium", "g", 16, 110, ["chalet_pointu", "neige_petit_refuge", "neige_petit_cabane_chevron", "chalet_rondins"], ecart=(18, 30), etendue=(8, 8, 6), **k)
     J.annexes(v, styles=("neige",), part_garage=.3, part_abri=.45, part_serre=.0, part_bucher=.5)
     import registre as R
-    for b in v.b:                                                        # les annexes aussi sont sous la neige ; pas de potager ni de barbecue en hiver
+    for b in v.b:                                                        # les annexes aussi sont sous la neige
         if b.get("parent") is not None and "neige_" + b["nom"] in R.TOUS:
             b["nom"] = "neige_" + b["nom"]
-    v.b = [b for b in v.b if b["nom"] not in ("jardin_potager", "jardin_barbecue", "jardin_tonnelle", "jardin_serre", "jardin_jeux", "jardin_niche")] if False else v.b
     v.parcelles()
     J.tout_amenager(v)
     for b in v.b:
         if b["style"] == "neige":
             jardin_neige(v, J, b)
+    adoucir(v)
     n = bosquets(v, J)
     v.cloturer(lambda b: b.get("clot"))
     J.poteaux(v)

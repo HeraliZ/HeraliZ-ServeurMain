@@ -140,8 +140,8 @@ def saint_aubert(v):
     v.place("place_puits", [(154, 38), (180, 40), (178, 60), (156, 62)], "pave_rond")
     v.tracer()
     v.poser("hameau_puits", 164, 46, 0, style="rien", verifier=False)
-    v.poser("hameau_porte", 262, 62, 1, style="rien", verifier=False, route=1)
-    for x, z in ((117, 2), (246, 6), (194, 116)):
+    v.poser("hameau_porte", 282, 63, 1, style="rien", verifier=False, route=1)
+    for x, z in ((88, -22), (268, -8), (194, 116)):
         v.poser("hameau_tour_garde", x, z, 0, style="rien", verifier=False)
     v.sur("mitoyenne_boutique", "rue_haute", (180, 24), "g", retrait=1, style="village")
     v.remplir("rue_haute", "d", 6, -6, VILLAGE, "village", ecart=(4, 7), limite=5)
@@ -149,8 +149,8 @@ def saint_aubert(v):
     v.remplir("rue_est", "d", 6, -6, VILLAGE, "village", ecart=(4, 7), limite=2)
     v.remplir(nom(v, 230, 72), "g", 8, 70, VILLAGE, "village", ecart=(4, 7), limite=2)
     finir(v, etals=2, garees=.05)
-    enceinte = [(112, 6), (140, -4), (178, -8), (216, -4), (244, 4), (262, 26), (268, 62)]
-    J.ligne_cloture(v, enceinte, "palissade"); J.ligne_cloture(v, [(268, 84), (256, 96), (226, 102), (204, 112), (182, 122)], "palissade"); J.ligne_cloture(v, [(150, 112), (126, 96), (112, 66), (110, 30), (112, 6)], "palissade")
+    J.ligne_cloture(v, [(150, 114), (118, 104), (92, 80), (82, 50), (82, 12), (92, -14), (122, -32), (168, -38), (210, -32), (244, -18), (274, 0), (286, 28), (286, 64)], "palissade")
+    J.ligne_cloture(v, [(286, 84), (268, 96), (232, 104), (206, 112), (184, 122)], "palissade")
 
 
 def les_etangs(v):
@@ -220,8 +220,11 @@ def la_combe(v):
     v.sur("hameau_coron", "rue_corons", (-1008, 355), "g", retrait=2, style="village", etendue=(6, 12, 3))
     v.sur("hameau_coron", nom(v, -966, 290), (-966, 300), "g", retrait=2, style="village", etendue=(6, 12, 3))
     v.sur("hameau_coron", nom(v, -966, 290), (-967, 296), "d", retrait=2, style="village", etendue=(6, 12, 3))
-    v.remplir("rue_corons", "d", 4, -4, ["maison_plain_pied", "maison_bucheron", "ferme_maison_seule"], "village", ecart=(5, 9), limite=2)
-    v.remplir(nom(v, -966, 290), "g", 6, 60, ["maison_bucheron", "maison_plain_pied", "ferme_maison_seule"], "village", ecart=(5, 9), limite=1)
+    MI = ["maison_plain_pied", "maison_bucheron", "ferme_maison_seule", "mitoyenne_boutique"]
+    v.remplir("rue_corons", "d", 4, -2, MI, "village", ecart=(5, 9), limite=2, dmax=7)
+    v.remplir("rue_corons", "g", 44, -2, MI, "village", ecart=(5, 9), limite=1, dmax=7)
+    v.remplir(nom(v, -966, 290), "g", 6, 60, MI, "village", ecart=(5, 9), limite=1, dmax=6)
+    v.remplir(nom(v, -966, 290), "d", 4, 60, MI, "village", ecart=(5, 9), limite=1, dmax=6)
     finir(v, garees=.2)
 
 
@@ -233,9 +236,11 @@ def pont_rouge(v):
     v.poser("hameau_puits", -222, 1008, 0, style="rien", verifier=False)
     v.sur("ferme_cour", "rue_pres", (-206, 1040), "g", retrait=2, style="ferme") if False else None
     FE = ["ferme_maison_seule", "ferme_longere_seule", "ferme_grange", "ferme_etable", "ferme_hangar"]
+    v.sur("ferme_grange", "rue_pres", (-212, 1042), "g", retrait=2, style="ferme")
+    v.sur("ferme_silo", "rue_pres", (-236, 1036), "g", retrait=2, style="annexe")
     v.sur("ferme_silo", "rue_pres", (-240, 1000), "g", retrait=2, style="annexe") if False else None
     v.remplir("rue_pres", "d", 4, -4, FE, "ferme", ecart=(8, 12), limite=5)
-    v.remplir("rue_pres", "g", 4, -4, FE + ["ferme_poulailler"], "ferme", ecart=(8, 12), limite=4)
+    v.remplir("rue_pres", "g", 4, -4, FE + ["ferme_poulailler"], "ferme", ecart=(8, 12), limite=4, loin=400)
     v.remplir(nom(v, -200, 950), "g", 6, 80, ["ferme_longere_seule", "ferme_maison_seule", "maison_village_lucarnes"], "village", ecart=(6, 10), limite=2)
     finir(v, garees=.1)
 
@@ -247,9 +252,10 @@ def bois_noir(v):
     v.tracer()
     v.poser("hameau_puits", -890, -222, 0, style="rien", verifier=False)
     B_ = ["hameau_maison_brulee"]
-    v.remplir("rue_cendres", "g", 6, -6, B_, "village", ecart=(6, 11), limite=3, loin=1)
-    v.remplir("rue_cendres", "d", 6, -6, B_ + ["maison_bucheron"], "village", ecart=(6, 11), limite=3, loin=1)
-    v.remplir(nom(v, -880, -262), "d", 10, 150, B_ + ["maison_bucheron", "chalet_rondins"], "village", ecart=(8, 14), limite=3, loin=1)
+    v.remplir("rue_cendres", "g", 4, -4, B_, "village", ecart=(5, 9), limite=4, loin=1, dmax=7.5)
+    v.remplir("rue_cendres", "d", 4, -4, B_, "village", ecart=(5, 9), limite=2, loin=1, dmax=7.5)
+    v.remplir(nom(v, -880, -262), "d", 4, 60, ["maison_bucheron", "chalet_rondins"], "village", ecart=(8, 14), limite=1, dmax=7)
+    v.remplir(nom(v, -880, -262), "g", 120, 220, ["maison_bucheron", "chalet_rondins"] + B_, "village", ecart=(8, 14), limite=2, dmax=7)
     finir(v, arbres=2, bancs=1, lampes=False, garees=.12)
 
 
@@ -261,7 +267,8 @@ def lavandou(v):
     v.tracer()
     v.poser("hameau_puits", -1106, 1488, 0, style="rien", verifier=False)
     PE = ["pecheur_pierre", "pecheur_haute", "maison_village_lucarnes", "maison_bois_galerie"]
-    v.remplir("rue_filets", "d", 4, -4, PE, "village", ecart=(4, 8), limite=4)
+    v.remplir("rue_filets", "d", 2, -2, PE, "village", ecart=(4, 8), limite=4, dmax=7)
+    v.remplir("rue_filets", "g", 2, -2, PE, "village", ecart=(4, 8), limite=1, dmax=6)
     v.remplir(nom(v, -1080, 1520), "d", 20, 130, PE, "village", ecart=(5, 9), limite=3)
     v.remplir(nom(v, -1080, 1520), "g", 20, 130, PE, "village", ecart=(5, 9), limite=2)
     v.remplir(nom(v, -1060, 1492), "g", 10, 60, PE, "village", ecart=(5, 9), limite=2)
@@ -278,9 +285,10 @@ def hautecol(v):
     v.poser("hameau_puits", 651, -424, 0, style="rien", verifier=False)
     CH = ["chalet_montagne", "chalet_rondins", "chalet_pointu", "maison_bucheron"]
     v.sur("chalet_montagne", nom(v, 636, -440), (636, -432), "d", retrait=3, style="chalet") if False else None
-    v.remplir("rue_col", "g", 2, -2, CH, "chalet", ecart=(4, 8), limite=3)
-    v.remplir(nom(v, 636, -440), "d", 20, 110, CH, "chalet", ecart=(5, 9), limite=3)
-    v.remplir(nom(v, 636, -440), "g", 6, 60, CH, "chalet", ecart=(5, 9), limite=2)
+    v.remplir("rue_col", "g", 2, -2, CH, "chalet", ecart=(4, 8), limite=3, dmax=7)
+    v.remplir(nom(v, 636, -440), "d", 10, 150, CH, "chalet", ecart=(5, 9), limite=2, dmax=9)
+    v.sur("petit_refuge", nom(v, 636, -440), (668, -376), "d", retrait=3, style="chalet")
+    v.remplir(nom(v, 636, -440), "g", 6, 90, ["chalet_montagne", "chalet_rondins"], "chalet", ecart=(5, 9), limite=2, dmax=9)
     finir(v, fam="sapin", arbres=3)
 
 

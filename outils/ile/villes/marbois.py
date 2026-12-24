@@ -35,6 +35,18 @@ PLACE = [(-1364, -146), (-1338, -130), (-1312, -119), (-1300, -128), (-1302, -15
 SCIERIE = [(-1466, -88), (-1440, -100), (-1412, -106), (-1406, -92), (-1408, -40), (-1398, -18), (-1452, -14), (-1478, -30), (-1482, -58)]
 
 
+def adoucir(v, codes=("terre",), portee=5, graine=3):
+    """Bords irréguliers aux cours de terre (jamais un rectangle net) : l'herbe y rentre par langues."""
+    import numpy as np
+    from scipy import ndimage as nd
+    b = nd.gaussian_filter(np.random.default_rng(graine).normal(size=(v.H, v.W)), 1.6)
+    b /= b.std()
+    s = v.des.sol
+    m = np.isin(s, [U.SOL[k] for k in codes])
+    d = nd.distance_transform_edt(m | (v.zv > 0) | (v.pris > 0))
+    s[m & (d + b * portee * .45 < portee * .62)] = U.SOL["pelouse"]
+
+
 def bosquets(v, J, pas=9, seuil=0.1, famille=(("sapin", 7), ("pin", 2), ("bouleau", 1)), graine=5, marge=6):
     """Petits bois de sapins entre les maisons : là où il n'y a ni parcelle, ni rue, ni place, par taches (jamais plus d'un arbre tous les `pas` blocs)."""
     import random
@@ -97,6 +109,7 @@ def dessiner():
     J.place_vivante(v, "place_du_chene", arbres=3, fam="bouleau", ks=(4, 5, 6), bancs=5, etals=4, jardinieres=0, lampes=4, voitures=1, marge=6)
     J.etaler(v, J.cases(v, SCIERIE), "terre")
     J.tout_amenager(v)
+    adoucir(v)
     n = bosquets(v, J)
     v.cloturer(lambda b: dict(b["clot"], rue=b["clot"]["rue"] and {"haie": "cloture_bois", "haie_claire": "cloture_bois", "mur_grille": "muret_mousse", "muret_beton": "muret_mousse", "palissade": "cloture_bois"}.get(b["clot"]["rue"], b["clot"]["rue"]),
                               cote=None if b["n"] % 3 else "haie_sombre", fond=None) if b.get("clot") and b["style"] == "chalet" else b.get("clot"))

@@ -14,7 +14,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import blocs as B  # noqa: E402
 from registre import batiment  # noqa: E402
-from _bunker import (Salle, passage, porte, garde, lit_superpose, bruit, bruit3, roche, grotte, objet, ossature, grille, vitre, planter, nervures, panneau, suspension, suspendu, combler, oublier, etancher, paroi, sans_flottants)  # noqa: E402
+from _bunker import (Salle, passage, porte, garde, lit_superpose, bruit, bruit3, roche, grotte, objet, ossature, grille, vitre, planter, nervures, panneau, suspension, suspendu, combler, oublier, etancher, paroi, sans_flottants, rallumer)  # noqa: E402
 from _salles import porte_bunker  # noqa: E402
 
 BAS, SOL, HAUT, CIME = -8, 0, 8, 16          # planchers des quatre niveaux
@@ -47,6 +47,9 @@ def bunker_pic(v, alea, o):
             m(v, S)
         for m in FINITIONS:
             m(v, S)
+        for p in v.notes["pieces"]:                                              # les pannes de lumière ne laissent jamais une pièce illisible
+            if p["nom"] and p["nom"] not in ("Armurerie", "Chambrée"):
+                rallumer(v, (*p["p"], p["q"][0], max(p["q"][1], p["p"][1] + 5), p["q"][2]), 5.0)
     aire(v, alea)
     combler(v)
     verdure(v, alea, not o.get("nue"))
@@ -109,6 +112,7 @@ def creuser(v, S, al):
     S["controle"] = Salle(v, 69, 38, 86, 50, HAUT, 5, mur=BP, bas=GRIS, sol="d:moquette_grise", plafond=BP, nom="Salle de contrôle")
     S["directeur"] = Salle(v, 69, 26, 86, 35, HAUT, 4, mur="c:enduit_creme", bas="c:lambris", sol="d:parquet_sombre", plafond="d:plafond_dalles", nom="Bureau du directeur")
     S["detente"] = Salle(v, 9, 30, 26, 48, HAUT, 4, mur=BP, bas="c:lambris", sol="d:moquette_grise", plafond="d:plafond_dalles", nom="Bibliothèque")
+    S["armurerie"] = Salle(v, 39, 57, 56, 65, HAUT, 4, mur=BP, bas="c:blindage", sol=LARME, plafond=BP, nom="Armurerie")
     # ---- cime
     S["palier"] = Salle(v, 40, 30, 55, 47, CIME, 5, **BETON, nom="Palier de la cime")
     couloir(v, 26, 38, 39, 40, CIME)
@@ -292,6 +296,8 @@ def portes(v, S):
         v.vide(67, HAUT + 2, z0, 67, HAUT + 3, z1)
         v.boite(68, HAUT + 2, z0, 68, HAUT + 3, z1, "glass_pane")
     porte(v, 67, 30, HAUT, "e", "b:door_office")
+    porte(v, 42, 55, HAUT, "s", ME)                                              # armurerie : une porte fermée, l'autre arrachée
+    passage(v, 52, 55, 53, 56, HAUT, 3, sol=LARME)
     porte(v, 80, 37, HAUT, "n", "b:door_office")
     porte(v, 28, 39, HAUT, "o", "b:door_office")
     v.vide(26, HAUT + 1, 39, 28, HAUT + 2, 39) if False else None
@@ -521,7 +527,7 @@ def p_labo(v, S):
     for x, z, f in ((7, 7, "south"), (13, 8, "east"), (2, 12, "south"), (15, 9, "west")):
         s.a(x, z, "papiers_au_sol", f)
     s.a(14, 10, "d:masque_gaz_au_sol", "south")
-    grille(s, 5, 3, "AEAEA AAUEA EAADA")
+    grille(s, 5, 3, "AAAAA AAUAA AADAA")
 
 
 def p_blanche(v, S):
@@ -562,7 +568,7 @@ def p_blanche(v, S):
     s.adosse("o", 4, "armoire_pharmacie")
     s.a(10, 10, "chariot_soins_renverse", "north")
     s.a(9, 9, "cartons_medicaux_eventres", "south")
-    grille(s, 3, 3, "AEA AAA EUA")
+    grille(s, 3, 3, "AAA AAA DUA")
 
 
 def p_serveurs(v, S):
@@ -619,6 +625,46 @@ def p_archives(v, S):
                        (1, 6, "cartons_archives", "east"), (31, 9, "cartons_archives", "west")):
         s.a(x, z, n, f)
     tubes_roche(v, [(38, 9), (38, 16), (44, 9), (48, 13), (52, 9), (54, 17), (59, 9), (59, 16), (33, 13)], HAUT, 4, "AEEAAEDAA", "east")
+
+
+def p_armurerie(v, S):
+    """Armurerie de la garde, au-dessus du sas : cage à munitions, râteliers vidés, deux travées qui ont basculé l'une contre l'autre, casiers couchés, établi d'armurier."""
+    s = S["armurerie"]                                                           # 18 x 9 ; nord : porte x 3, brèche x 13..14
+    X, Z = s.x0, s.z0
+    M, P, T = "etagere_militaire", "etagere_militaire_penchee", "etagere_militaire_tombee"
+    for x, a, b in ((4, M, "t5_" + M), (6, "munitions6_" + M, P), (8, P, M), (10, "t5_" + P, None)):
+        s.a(x, 3, a, "north")
+        if b:
+            s.a(x, 4, b, "south")
+    s.a(10, 5, T, "south")
+    s.a(12, 5, "caisses_militaires_renversees", "south")
+    # la cage à munitions, à l'est
+    for z in range(9):
+        if z not in (4, 5):
+            v.boite(X + 15, HAUT + 1, Z + z, X + 15, HAUT + 4, Z + z, "d:grillage")
+    v.boite(X + 15, HAUT + 3, Z + 4, X + 15, HAUT + 4, Z + 5, "d:grillage")
+    s.adosse("e", 1, "munitions6_" + M)
+    s.adosse("e", 4, "t6_cage_munitions")
+    s.adosse("e", 7, "t5_caisse_lance_roquettes")
+    s.adosse("s", 16, "t6_caisse_scellee")
+    # mur sud : casiers et armoires à fusils
+    s.rang("s", 1, ["casier_militaire", "casier_militaire", "t5_casier_militaire_ouvert", "casier_militaire", None, "armoire_fusils_ouverte", "t5_armoire_fusils_ouverte", "armoire_fusils_ouverte", None, "ratelier_vide", "t6_ratelier_mural",
+                    "ratelier_vide", None])
+    s.a(5, 6, "casier_militaire_tombe", "east")
+    s.adosse("o", 1, "etabli_outils")
+    s.adosse("o", 4, "bureau_militaire")
+    s.a(1, 4, "d:chaise_metal", "west")
+    s.adosse("n", 6, "ratelier_vide")
+    s.adosse("n", 7, "ratelier_vide")
+    s.adosse("n", 9, "d:carte_murale_tactique", haut=2)
+    s.adosse("n", 10, "d:carte_murale_tactique", haut=2)
+    s.adosse("n", 5, "d:extincteur_mural", haut=2)
+    for x, z, f in ((2, 5, "east"), (12, 2, "south"), (9, 7, "west")):
+        s.a(x, z, "papiers_au_sol", f)
+    s.a(14, 7, "d:gravats[taille=petit]")
+    s.dallage(0, 1, 14, 1, "d:tole_larmee")
+    s.dallage(13, 0, 14, 0, RAYURES)
+    s.tubes([(2, 1), (7, 1), (12, 1), (2, 6), (7, 6), (12, 6), (16, 4), (4, 6)], "AEAEAAAU")
 
 
 def p_controle(v, S):
@@ -862,9 +908,10 @@ def p_machines(v, S):
     s.rang("n", 0, ["t6_frigo_labo", "vitrine_refrigeree", "vitrine_refrigeree", None, "etagere_medicale", None, None, "etagere_labo_penchee", None, "vitrine_refrigeree", "t6_dewar_azote"])
     s.a(15, 8, "etagere_labo_tombee", "south")
     s.adosse("o", 6, "d:sac_mortuaire", recul=0) if False else None
-    for z in (8, 10):
-        s.a(2, z, "lit_hopital", "east")
-        s.a(6, z, "lit_hopital" if z == 8 else "lit_hopital_renverse", "east")
+    for z in (8, 10):                                                           # la table d'autopsie et les brancards
+        s.a(2, z, "table_autopsie" if z == 8 else "lit_hopital", "south" if z == 8 else "east")
+        s.a(6, z, "lit_hopital" if z == 8 else "brancard_renverse", "east")
+    s.a(4, 10, "d:sac_mortuaire", "east")
     s.adosse("e", 8, "t5_glaciere_vaccins")
     s.a(10, 7, "cartons_medicaux_eventres", "south")
     s.a(12, 8, "d:tache_sang[forme=trainee,pose=sol]", "south")
@@ -901,7 +948,7 @@ def p_ossature(v, S):
         nervures(S[cle], pas, "d:carlingue_grise", deb)
 
 
-MEUBLES = [p_sas, p_caverne, p_refectoire, p_quartiers, p_labo, p_blanche, p_serveurs, p_archives, p_controle, p_detente, p_observatoire, p_specimens, p_confinement, p_machines, p_couloirs]
+MEUBLES = [p_sas, p_caverne, p_refectoire, p_quartiers, p_labo, p_blanche, p_serveurs, p_archives, p_armurerie, p_controle, p_detente, p_observatoire, p_specimens, p_confinement, p_machines, p_couloirs]
 FINITIONS = [p_ossature]
 
 

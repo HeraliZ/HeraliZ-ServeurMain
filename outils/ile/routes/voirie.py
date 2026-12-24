@@ -164,7 +164,7 @@ class Voirie:
                 if not m.any(): continue
                 b=nd.binary_dilation(m,iterations=3)&(s.zone>0)&np.isfinite(s.h)&~m; yy=y if y is not None else float(np.median(s.h[b])) if b.any() else float(np.median(s.sol0[m]))
                 s.zone[m]=PLACE; s.mat_place[n]=(np.nonzero(m),mat); s.h[m]=yy; htr[m]=.125 if b.any() and y is None else 0; s.qui[m]=np.where(s.qui[m]>=0,s.qui[m],0)
-        z=s.zone; b=np.where(z>0,s.h,0); m=(z==TROTTOIR)|(z==BORDURE)|(z==PLACE)|(z==ILOT); b[m]+=htr[m]; m=(z==CHAUSSEE)&~s.carref; b[m]+=bo[m]; s.top=(np.round(b*8)/8).astype(np.float32)
+        z=s.zone; b=np.where(z>0,s.h,0); m=(z==TROTTOIR)|(z==BORDURE)|(z==PLACE)|(z==ILOT); b[m]+=htr[m]; m=(z==CHAUSSEE)&~s.carref; b[m]+=bo[m]; s.top=(np.round(b*8)/8).astype(np.float32); m=(z==TROTTOIR)|(z==BORDURE); s.top[m]=np.floor((s.h[m]+.10)*8)/8; m=z==LISIERE; s.top[m]=np.floor((s.h[m]+.06)*8)/8          # toujours sous le trottoir dessiné (chaussée + 0,20)
     # ------------------------------------------------------------------------------------------------ terrain
     def terrasser(s,remblai=.5,deblai=.72,portee=64):
         """Raccorde le terrain au bord des routes (et de la voie) par des talus réguliers, des deux côtés, plus raides quand le relief l'est. Renvoie le nouveau dessus du terrain."""

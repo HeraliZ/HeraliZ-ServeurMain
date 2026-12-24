@@ -332,7 +332,7 @@ def matieres(o):
     m[~terre] = MA.SABLE; m[~terre & (h < -9 + 6 * br)] = MA.GRAVIER; m[~terre & (o["fal"] > 0.6) & (d > -40)] = MA.GALETS
     lit = terre & (eau > -90); m[lit] = MA.GRAVIER; m[lit & (br > 0.05)] = MA.SABLE; m[lit & (h > eau - 1.6)] = MA.GALETS
     e = o["e"]; bd = terre & ~lit & (e > 0) & np.isin(m, (MA.HERBE, MA.LITIERE, MA.HERBE_SECHE, MA.MOUSSE, MA.TERRE)); k = b(75.0, 3, 87)
-    m[bd & (e < 1.5 + 2.6 * np.clip(br + k + 0.35, 0, 1)) & (g < 0.7)] = MA.SABLE; m[bd & (e < 1.3 + 2.8 * np.clip(br - k + 0.30, 0, 1)) & (k < 0.02) & (g < 0.9)] = MA.GALETS
+    m[bd & (e < 1.4 + 3.2 * np.clip(2.4 * k + 0.45, 0, 1) + 0.6 * br) & (k > -0.10) & (g < 0.7)] = MA.SABLE; m[bd & (e < 1.4 + 2.8 * np.clip(-2.4 * k, 0, 1) + 0.6 * br) & (k <= -0.10) & (g < 0.9)] = MA.GALETS        # longues plages de sable ou de galets, jamais en damier
     # essences : pins et sapins en altitude et au nord-ouest, bouleaux par taches, feuillus en plaine, saules au bord de l'eau
     alt = h + 26 * mo; es = np.full((N, N), 1, np.uint8)
     es[b(210.0, 3, 84) > 0.13] = 2; es[b(260.0, 3, 85) > 0.10] = 5

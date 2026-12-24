@@ -60,8 +60,7 @@ def transport(epave=False, graine=0, charge=True):
             s.b(0, max(3, bas - 1), z, l - 1, 5, z, "air")
             s.b(0, 7, z, 1, 7, z, da(K))
     s.p(0, 6, 0, da(K, "top"))
-    for x in (0, 1):
-        s.p(x, 5, 3, st(K, "north", True)) if x == 0 else None
+    s.p(0, 5, 3, st(K, "north", True))
     s.b(0, 5, 2, 1, 5, 2, st(K, "north", True))
     s.p(0, 6, 1, K)
     # rampe : trois demi-marches
@@ -111,14 +110,14 @@ def transport(epave=False, graine=0, charge=True):
                 s.p(dx, 7, z, K)
             else:
                 s.p(dx, 7, z, da(K, "top"))
-        if dx > 1:
-            s.p(dx, 7, bord + 1, da(K, "top")) if dx <= 9 else None
+        if 1 < dx <= 9:
+            s.p(dx, 7, bord + 1, da(K, "top"))
     s.b(0, 7, 13, 1, 7, 13, st(K, "south"))
     # moteurs et hélices
     for dx in (7, 13):
         s.b(dx, 6, 17, dx, 6, 24, K)
         s.p(dx, 6, 16, st(K, "south", True))
-        s.b(dx, 7, 21, dx, 7, 24, st(K, "north") if False else K)
+        s.b(dx, 7, 21, dx, 7, 24, K)
         s.p(dx, 7, 24, st(K, "north"))
         s.p(dx, 5, 23, da(K, "top"))
         s.p(dx, 5, 22, da(K, "top"))
@@ -148,7 +147,7 @@ def transport(epave=False, graine=0, charge=True):
     v.pose(21, 14, 1, da(K))
     v.pose(21, 14, 2, da(K))
     for dx in range(1, 8):
-        for z in range(0 if dx < 5 else 0, 5 - dx // 3):
+        for z in range(0, 5 - dx // 3):
             s.p(dx, 7, z, da(K, "bottom"))
     # porte latérale ouverte, deux hublots
     v.boite(18, 3, 25, 18, 4, 25, "air")
@@ -359,7 +358,6 @@ def helicoptere(etat="entier", graine=0):
     s.b(0, 5, 11, 1, 5, 16, K)
     s.b(0, 5, 17, 1, 5, 17, st(K, "north"))
     s.b(0, 5, 10, 1, 5, 10, st(K, "south"))
-    s.p(1, 5, 9, "d:pneu[axis=z]") if False else None
     v.boite(9, 6, 14, 9, 7, 14, SOMBRE)
     # poutre de queue
     casse = etat == "ecrase"
@@ -385,10 +383,8 @@ def helicoptere(etat="entier", graine=0):
             e = "polished_deepslate_slab[type=%s]"
             for x, z in ((9 + d, 14), (9 - d, 14), (9, 14 + d), (9, 14 - d)):
                 v.pose(x, 7, z, e % "bottom") if d < 6 else v.pose(x, 6, z, e % "top")
-        for z in (12, 17):                                           # patins
-            s.p(2, 0, z, 0)
-        for z in range(11, 19):
-            s.p(2, 0, z, 0)
+        s.p(3, 1, 12, "d:pneu[axis=x]")                              # roues
+        v.pose(9, 1, 18, "d:pneu[axis=x]")
     # intérieur
     for x, z, n, f in ((8, 18, "d:siege_avion", "south"), (10, 18, "d:siege_avion", "south")):
         coin(v, x, 2, z, n, f)

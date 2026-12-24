@@ -572,3 +572,17 @@ def sans_flottants(v, x0, y0, z0, x1, y1, z1):
     for f in (lab[0], lab[-1], lab[:, 0], lab[:, -1], lab[:, :, 0], lab[:, :, -1]):
         bord[np.unique(f)] = True
     a[~bord[lab] & (lab > 0)] = 1
+
+
+def rallumer(v, boite, ecart=5.5):
+    """Remet en marche les tubes éteints trop loin d'un tube allumé (boîte x0, y0, z0, x1, y1, z1) : la pièce garde ses pannes sans jamais devenir illisible."""
+    x0, y0, z0, x1, y1, z1 = boite
+    eteints, allumes = [], []
+    for y, z, x in np.argwhere(v.a[y0 + v.cave:y1 + v.cave + 1, z0:z1 + 1, x0:x1 + 1] > 1):
+        n = v.nom_de(int(x) + x0, int(y) + y0, int(z) + z0)
+        if "neon_plafonnier" in n:
+            (eteints if "eteint" in n else allumes).append((int(x) + x0, int(y) + y0, int(z) + z0, n))
+    for x, y, z, n in eteints:
+        if all(math.dist((x, y, z), q[:3]) > ecart for q in allumes):
+            v.pose(x, y, z, n.replace("neon_plafonnier_eteint", "neon_plafonnier"))
+            allumes.append((x, y, z, n))

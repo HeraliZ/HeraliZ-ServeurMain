@@ -16,7 +16,7 @@ BOUCLE_NORD = [[1136, 1404], [1140, 1378], [1150, 1352], [1168, 1332], [1194, 13
 PLACE_CENTRALE = [[1286, 1234], [1300, 1231], [1330, 1231], [1362, 1231], [1376, 1235], [1381, 1246], [1373, 1256], [1346, 1259], [1318, 1260], [1296, 1260], [1284, 1252]]
 VOIES = [
     {"classe": "avenue", "points": AVENUE},
-    {"classe": "place", "mat": "beton", "points": PLACE_CENTRALE},
+    {"classe": "place", "mat": "use", "points": PLACE_CENTRALE},
     {"classe": "place", "mat": "pave", "points": [[1108, 1411], [1136, 1413], [1163, 1412], [1165, 1420], [1164, 1428], [1136, 1428], [1107, 1428], [1106, 1420]]},
     {"classe": "rue", "points": NORD_OUEST},
     {"classe": "rue", "points": EST},

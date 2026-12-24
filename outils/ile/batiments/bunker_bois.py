@@ -14,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import blocs as B  # noqa: E402
 from registre import batiment  # noqa: E402
 from volume import VEC  # noqa: E402
-from _bunker import (Salle, passage, porte, garde, lit_superpose, bruit, butte_fine, couloirs, escalier_droit, objet, ossature, grille, vitre, planter, nervures, panneau, suspension)  # noqa: E402
+from _bunker import (Salle, passage, porte, garde, lit_superpose, bruit, butte_fine, couloirs, escalier_droit, objet, ossature, grille, vitre, planter, nervures, panneau, suspension, rallumer)  # noqa: E402
 from _salles import porte_bunker  # noqa: E402
 from _degats import plancher_effondre, tas  # noqa: E402
 
@@ -27,6 +27,8 @@ SOIN = dict(mur="quartz_bricks", bas="d:mur_prison_bas", sol="d:linoleum_gris", 
 TECHNIQUE = dict(mur=BRUT, bas=None, sol="smooth_stone", plafond=BRUT)
 BUREAU = dict(mur="c:enduit_creme", bas="c:lambris", sol="d:parquet_sombre", plafond="d:plafond_dalles")
 ARCHIVE = dict(mur="light_gray_concrete", bas="d:mur_prison_bas", sol="polished_deepslate", plafond="gray_wool")
+SOMBRES = ("Armurerie", "Réserve effondrée", "Départ de la galerie de secours", "Galerie de secours", "Chambrée de la garde", "Microfilms")
+CLAIRES = ("Hall d'accueil", "Salle des serveurs", "Archives 1", "Archives 2", "Salle de commandement", "Palier B", "Foyer")
 SERVEUR = dict(mur="d:mur_serveurs", bas=None, sol="d:sol_technique", plafond="gray_wool")
 
 
@@ -42,6 +44,9 @@ def bunker_bois(v, alea, o):
             m(v, S)
         for m in FINITIONS:
             m(v, S)
+        for p in v.notes["pieces"]:                       # pannes de courant : jamais au point de ne plus rien lire là où l'on passe
+            if p["nom"] and p["nom"] not in SOMBRES:
+                rallumer(v, (*p["p"], p["q"][0], max(p["q"][1], p["p"][1] + 5), p["q"][2]), 4.5 if p["nom"] in CLAIRES else 5.5)
     dehors(v, alea)
     colline(v, alea, arbres=not o.get("nue"))
     v.notes["sol"] = "enterre"
@@ -66,7 +71,7 @@ def gros_oeuvre(v, S):
     S["chambree"] = Salle(v, 18, 42, 23, 52, A, 4, sol="d:linoleum_vert", nom="Chambrée de la garde")
     S["briefing"] = Salle(v, 38, 60, 61, 77, A, 4, mur=BETON, bas="c:lambris", sol="lime_wool", plafond="d:plafond_dalles", nom="Salle de briefing")
     S["filtres"] = Salle(v, 38, 42, 47, 52, A, 4, mur=BRUT, bas=None, sol=LARME, plafond=BRUT, nom="Filtration de l'air")
-    S["labo"] = Salle(v, 50, 42, 61, 52, A, 4, mur="d:carrelage_blanc", bas="d:mur_prison_bas", sol="d:linoleum_gris", plafond="light_gray_wool", nom="Laboratoire d'analyse")
+    S["labo"] = Salle(v, 50, 42, 61, 52, A, 4, mur="d:panneau_polaire_blanc", bas="d:carrelage_blanc", sol="d:carrelage_blanc", plafond="d:panneau_polaire_blanc", nom="Laboratoire d'analyse")
     S["armurerie"] = Salle(v, 69, 80, 81, 96, A, 4, mur=BETON, bas="c:blindage", sol="light_blue_wool", plafond=BRUT, nom="Armurerie")
     S["equipement"] = Salle(v, 69, 62, 81, 77, A, 4, mur=BETON, bas="d:mur_prison_bas", sol="smooth_stone", plafond=BETON, nom="Magasin d'équipement")
     S["quai_a"] = Salle(v, 69, 42, 81, 57, A, 4, **TECHNIQUE, nom="Quai du monte-charge A")
@@ -826,7 +831,10 @@ def m_labo(v, S):
     s.a(8, 2, "papiers_au_sol", "south")
     s.a(2, 6, "papiers_au_sol", "east")
     s.a(9, 6, "d:masque_gaz_au_sol", "west")
-    grille(s, 3, 3, "AEA AAE EAU")
+    s.dallage(2, 0, 2, -1, "d:linoleum_gris")
+    s.dallage(8, 0, 8, -1, "d:linoleum_gris")
+    s.tubes([(x, z) for z in (2, 5, 8) for x in (1, 4, 7, 10)], "AAAA" "AADA" "AAAA")
+    s.tubes([(6, 1)], "U")
 
 
 def m_armurerie(v, S):

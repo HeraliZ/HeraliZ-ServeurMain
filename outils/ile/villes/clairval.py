@@ -20,7 +20,7 @@ VUES = [["place_du_marche", 141, "+1.7", 420, 320, 2], ["mairie", 146, "+1.7", 4
 
 MAISONS = ["pavillon_sous_sol", "villa_tour", "maison_bois_galerie", "maison_village_lucarnes", "maison_brique_equerre", "maison_plain_pied", "maison_de_maitre"]
 BOURG = ["mitoyenne_boutique", "mitoyenne_brique", "mitoyenne_oriel", "mitoyenne_porche", "mitoyenne_redents"]
-IMM = ["ville_immeuble_boulangerie", "ville_immeuble_pharmacie", "ville_immeuble_cafe", "ville_immeuble_epicerie", "ville_immeuble_coiffeur", "ville_immeuble_librairie"]
+IMM = ["ville_immeuble_boulangerie", "ville_immeuble_pharmacie", "ville_immeuble_cafe", "ville_immeuble_epicerie", "ville_immeuble_coiffeur", "ville_immeuble_librairie", "ville_immeuble_laverie"]
 
 
 def dessiner():
@@ -63,6 +63,8 @@ def dessiner():
     # moulin entre son bief et la rivière
     v.poser("urbain_moulin", 114, 478, 0, style="rien", y=72)
     v.poser("urbain_roue", 109, 480, 0, style="rien", y=71, verifier=False)
+    v.sur("ville_bibliotheque", "grand_rue", (198, 418), "g", retrait=2, style="public")
+    v.sur("ville_cinema", "pont_neuf", (236, 468), "d", retrait=2, style="public")
     # centre : rangées mitoyennes
     v.remplir("pont_neuf", "g", 178, 236, IMM, "mitoyen", ecart=0, retrait=1)
     v.remplir("grand_rue", "g", 118, 170, IMM + BOURG, "mitoyen", ecart=0, retrait=1)
@@ -95,6 +97,7 @@ def dessiner():
             J.terrasse(v, b)
     J.pignons(v)
     J.lampadaires(v)
+    J.signalisation(v)
     J.trottoirs(v)
     J.garees(v)
     J.scenes_de_rue(v, 7)

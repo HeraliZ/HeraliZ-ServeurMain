@@ -10,8 +10,8 @@ DEMI_GARE=88                                                             # demi-
 
 class Gare:
     """x, z : milieu du quai SUR L'AXE de la voie ; cap 0 est, 90 sud, 180 ouest, 270 nord ; cote +1 quai à droite, -1 à gauche ; yquai entier (dessus du quai)."""
-    def __init__(s,nom,x,z,cap,cote=1,yquai=None,style='village',cyr=None):
-        s.nom,s.x,s.z,s.cap,s.cote,s.yquai,s.style,s.cyr=nom,float(x),float(z),cap,cote,yquai,style,cyr or nom; a=math.radians(cap); s.t=np.array([round(math.cos(a),6),round(math.sin(a),6)])
+    def __init__(s,nom,x,z,cap,cote=1,yquai=None,style='village',cyr=None,demi=DEMI_GARE):
+        s.demi=demi; s.nom,s.x,s.z,s.cap,s.cote,s.yquai,s.style,s.cyr=nom,float(x),float(z),cap,cote,yquai,style,cyr or nom; a=math.radians(cap); s.t=np.array([round(math.cos(a),6),round(math.sin(a),6)])
 
 class Voie:
     def __init__(s,etapes,rayon=150.0):
@@ -37,7 +37,7 @@ class Voie:
         s.P=droites(s.P)
         s.n=len(s.P); s.axe=Axe(s.P,1.0,True); s.R=rayons(s.P,1.0,10.0,True)
         for g in s.gares: g.i=int(np.argmin(np.hypot(*(s.P-np.array([g.x,g.z])).T)))
-    def poser(s,sol,eau,pente=0.02,tirant=5.0,lissage=45.0):
+    def poser(s,sol,eau,pente=0.02,tirant=5.0,lissage=45.0,raide=()):
         """sol : hauteur du terrain (dessus) sous chaque point ; eau : vrai si le point est sur l'eau, hauteur eau_y. Choisit les hauteurs et le genre de chaque point."""
         eau,eau_y=eau; s.solv=np.asarray(sol,float).copy(); i=np.arange(s.n); pl=None; t=s.solv.copy()
         if eau.any(): pl=np.where(nd.binary_dilation(np.concatenate([eau]*3),iterations=6)[s.n:2*s.n],eau_y+tirant,-99.0); t=np.interp(i,i[~eau],t[~eau])
@@ -45,7 +45,7 @@ class Voie:
         h=g3(t+.56,lissage)
         def cones(h):
             for g in s.gares:
-                d=np.abs(i-g.i); d=np.minimum(d,s.n-d); d=np.maximum(0,d-DEMI_GARE); y=g.yquai-QUAI; h=np.clip(h,y-pente*d,y+pente*d)
+                d=np.abs(i-g.i); d=np.minimum(d,s.n-d); d=np.maximum(0,d-g.demi); y=g.yquai-QUAI; h=np.clip(h,y-pente*d,y+pente*d)
             return h
         # terrain écrêté : une montagne se perce, un ravin se franchit ; le profil ne suit pas les pointes
         for _ in range(3):
@@ -63,7 +63,7 @@ class Voie:
         T=f3(f3((e>8.0)|eau,nd.binary_closing,14),nd.binary_opening,3)|eau; U=f3(f3(e<-11.0,nd.binary_closing,18),nd.binary_opening,6)
         T=f3(T,nd.binary_dilation,5); G[T]='T'; G[U&~T]='P'
         for g in s.gares:
-            for k in range(-DEMI_GARE,DEMI_GARE):
+            for k in range(-g.demi,g.demi):
                 if G[(g.i+k)%s.n] in'TP': G[(g.i+k)%s.n]='r'
         s.G=G; return s
     def troncons(s,lettre):
@@ -82,5 +82,5 @@ class Voie:
         """Voie figée, relue de reseau.json : {"points": [[x, y, z]...], "genre": "pprr..."}."""
         s=cls.__new__(cls); Q=np.asarray(d['points'],float); s.P=Q[:,[0,2]]; s.h=Q[:,1]; s.G=np.array(list(d['genre'])); s.n=len(s.P); s.axe=Axe(s.P,1.0,True); s.axe.h=s.h; s.R=rayons(s.P,1.0,10.0,True); s.gares=[]
         for g in gares:
-            q=Gare(g['nom'],g['x'],g['z'],g['cap'],g['cote'],g['yquai'],g.get('style','village'),g.get('cyr')); q.i=int(np.argmin(np.hypot(*(s.P-np.array([q.x,q.z])).T))); s.gares.append(q)
+            q=Gare(g['nom'],g['x'],g['z'],g['cap'],g['cote'],g['yquai'],g.get('style','village'),g.get('cyr'),g.get('demi',DEMI_GARE)); q.i=int(np.argmin(np.hypot(*(s.P-np.array([q.x,q.z])).T))); s.gares.append(q)
         return s

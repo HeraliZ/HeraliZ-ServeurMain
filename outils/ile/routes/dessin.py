@@ -12,7 +12,7 @@ def pile():
     global _P
     if _P is None: _P=Pile(S+'/b15_visuel/mc/jeu',[S+'/carte_routes/neuf/assets'])
     return _P
-TEX_ROUTE=('minecraft:block/light_gray_concrete','minecraft:block/smooth_stone','minecraft:block/black_wool')
+TEX_ROUTE=('minecraft:block/light_gray_concrete','minecraft:block/smooth_stone','minecraft:block/black_wool','minecraft:block/green_wool')
 ROUTE=('asphalte','trottoir[','bordure[','_route[')
 def scene(V,biome='minecraft:plains'):
     sc=Sc.Scene(pile(),None,0,0,carre=(V.b,list(V.n),(V.x0,V.y0,V.z0),biome),mip=2)
@@ -71,7 +71,7 @@ def image(sc,cam,lacet,tangage,L=1280,H=720,champ=70.0,heure=6000,vue=9,tri=()):
     img,prof,masque=np.zeros((H,L,4)),np.full((H,L),1e9),np.zeros((H,L),np.uint8); qt,qb,t=np.full((H,L),-1,np.int32),np.zeros((H,L),np.int32),sc.teintes()
     M.rendre(L,H,np.array(cam,float),av,dr,ht,tx,ty,sc.b,np.array(sc.org,float),sc.ciel,sc.blocs,h.lumiere(),sc.s_nv,sc.s_v0,sc.s_wt,sc.s_full,sc.s_op,sc.s_ao,sc.s_eau,sc.s_off,sc.s_lum,sc.s_verre,sc.v_w,sc.v_q0,sc.v_qn,*sc.q,
              sc.td,sc.toff,sc.tw,sc.th,sc.tnl,t,sc.tex_eau,1.0,t[5],8/9,True,debut,fin,fog,(vue+1.5)*16.0,img,prof,masque,qt,qb)
-    tex,sz=textures(); ech=np.ones(9)
+    tex,sz=textures(); ech=np.ones(10)
     for P_,U,T,K in tri:
         if len(P_): raster(P_.astype(float),U.astype(float),T,K,tex,sz,np.array(cam,float),av,dr,ht,tx,ty,h.lumiere()[15,0],np.array(fog,float),debut,fin,img,prof,ech)
     jj,ii=np.mgrid[0:H,0:L]; D=av+((2*(ii+.5)/L-1)*tx)[...,None]*dr+((1-2*(jj+.5)/H)*ty)[...,None]*ht; D/=np.linalg.norm(D,axis=-1,keepdims=True)

@@ -735,6 +735,10 @@ def carcasse_masque(v, plans, ys, toit, regle, sol="light_gray_concrete", fond="
                         if k < 0 and not s[z + nz * k, x + nx * k]:
                             continue
                         v.pose(x + nx * k, y, z + nz * k, bloc_vers(b, f))
+        for z, x in np.argwhere(d):                                  # embrasures : le doublage s'ouvre devant chaque vitre
+            for y in range(max(1, ya), yb):
+                if v.nom_de(int(x), y, int(z)) == B.etat(dedans_) and any(genre(v.lire(int(x) + a, y, int(z) + b)) == "vitre" and not s[z + b, x + a] for a, b in VEC.values()):
+                    v.pose(int(x), y, int(z), "air")
         if i + 1 < len(plans):                                       # la terrasse laissée par le retrait
             for z, x in np.argwhere(m & ~plans[i + 1][1]):
                 v.pose(int(x), yb, int(z), dalle_toit or sol) if v.lire(int(x), yb, int(z)) < 2 else None

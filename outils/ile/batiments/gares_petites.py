@@ -121,6 +121,11 @@ def gare_bourg(v, alea, o):
     bourg(v, alea, o, ("brique_blanc", "pierre_beige", "claire_pierre")[int(alea.integers(3))])
 
 
+@batiment("gare_bourg_court", "gare", (112, 24, 26), niveau=1, zones=("valmont",), cave=4, variantes=2, note="même gare de bourg, quai court (110) : l'avant et l'arrière du train dépassent")
+def gare_bourg_court(v, alea, o):
+    bourg(v, alea, o, ("pierre_beige", "claire_pierre")[int(alea.integers(2))])
+
+
 @batiment("gare_lac", "gare", (176, 24, 26), niveau=2, zones=("clairval",), cave=4, unique=True, note="gare du lac : même famille, terrasse du buffet au-dessus de l'eau")
 def gare_lac(v, alea, o):
     bourg(v, alea, o, "sable_blanc", True)

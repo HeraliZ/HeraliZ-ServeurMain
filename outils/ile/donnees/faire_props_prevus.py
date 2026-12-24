@@ -252,6 +252,21 @@ poste_timonerie|2x1x1|barre, compas, cadrans et levier des machines, à poser so
 couchette_marin|2x2x1|deux couchettes l'une sur l'autre contre un mur, rideau, tiroirs
 treuil_pont|2x1x1|treuil de pont : tambour, câble, moteur, manivelle (sans butin)
 """)
+# vague 5 (24/12, 11 h) : grands véhicules des routes (« face » = l'avant du véhicule, la longueur part vers le fond) et fauteuils des salles
+p("exterieur", 5, """
+camion_militaire_abime|3x3x7|camion bâché kaki, pneus crevés, bâche déchirée, ridelle arrière ouverte ; plancher de la benne à 18 points du sol
+semi_remorque_couche_tracteur|4x3x4|tracteur renversé sur le flanc, dessous à droite pour qui le regarde de face ; la remorque se pose juste derrière (avant à +4, arrière à +9)
+semi_remorque_couche_avant|4x3x5|moitié avant de la remorque couchée, creuse : on y marche ; béquilles
+semi_remorque_couche_arriere|4x3x5|moitié arrière, trois essieux, portes ouvertes, cartons répandus derrière
+autocar_accidente_avant|3x3x5|moitié avant d'un autocar accidenté, pare-brise éclaté, porte arrachée ; l'arrière se pose juste derrière (+5)
+autocar_accidente_arriere|3x3x5|moitié arrière de l'autocar, vitres brisées, moteur ouvert
+camion_militaire_abime_fouille|1x1x1|(interne : dessin du camion à fouiller, ne pas poser ; posez le conteneur t4_camion_militaire_abime)
+semi_remorque_couche_arriere_fouille|1x1x1|(interne : dessin de la remorque à fouiller, ne pas poser ; posez le conteneur t2_semi_remorque_couche_arriere)
+""")
+p("interieur", 5, """
+fauteuil_spectacle|1x1x1|fauteuil de théâtre et de cinéma : velours rouge sombre, assise relevée, accoudoirs ; se met en rangées bord à bord
+fauteuil_spectacle_casse|1x1x1|le même, assise arrachée, dossier penché, mousse qui sort
+""")
 json.dump(L, open(Path(__file__).with_name("props_prevus.json"), "w"), ensure_ascii=False, indent=0)
 from collections import Counter
 print(len(L), Counter((v["qui"], v["vague"]) for v in L.values()))

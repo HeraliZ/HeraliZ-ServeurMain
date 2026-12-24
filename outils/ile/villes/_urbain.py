@@ -352,7 +352,7 @@ class Ville:
             q = o.pop("q")
         f = fiche(nom, 0, q, {k[2:]: v for k, v in o.items() if k.startswith("o_")})
         lat = int(round((P[0] - f.l / 2) if q % 2 == 0 else (P[1] - f.p / 2)))
-        c = s.glisser(f.l, f.p, q, lat, P[0], P[1], retrait, 90)
+        c = s.glisser(f.l, f.p, q, lat, P[0], P[1], retrait, 40 + int(retrait) + (f.p if q % 2 == 0 else f.l) // 3)
         if c is None:
             s.avis.append("%s : pas de place sur %s à %.0f" % (nom, rue, d))
             return None
@@ -1134,14 +1134,17 @@ def amenager(ident, T, poses=()):
         t = (qu > 0) & ~voie & ~bati
         T["eau"][c][t] = -99
         bas = nd.minimum_filter(np.where(t, 999, h), 3)
-        h[t], n[t] = qy[t] - 1, 0
+        h[t], n[t] = qy[t] // 8 - 1, qy[t] % 8
+        r = t & (qu == 2)                                             # sous le parapet : un bloc entier
+        h[r] += n[r] >= 4
+        n[r] = 0
         i1, i2 = B.ID("stone_bricks"), B.ID("mossy_stone_bricks")
         for j, i in np.argwhere(t & (qu == 2)):
             lit = int(bas[j, i])
             if lit > 900:
-                lit = int(qy[j, i]) - 4
-            for y in range(lit - 1, int(qy[j, i])):
-                P.pts.append((i + x0, y, j + z0, i2 if y < T["eau"][c].max() and hachage(i, j, y) < .35 and y <= int(qy[j, i]) - 3 else i1))
+                lit = int(h[j, i]) - 3
+            for y in range(lit - 1, int(h[j, i]) + 1):
+                P.pts.append((i + x0, y, j + z0, i2 if hachage(i, j, y) < .35 and y <= int(h[j, i]) - 2 else i1))
     # nappes : places, parkings et cours tendus entre trottoirs et bâtiments, sans marche ni creux
     if "nappe" in z.files:
         plat = np.zeros((H, W), bool)
@@ -1243,6 +1246,13 @@ def amenager(ident, T, poses=()):
                 P.conteneur(x, y, z_, e[3], e[4])
             elif t == "m":
                 P.meuble(x, P.base(x, z_), z_, e[3], e[4])
+            elif t == "plaque":                                         # à plat dans la chaussée : là où le sol est un bloc entier
+                for q in sorted(range(-9, 10), key=abs):
+                    X, Z = (x + q, z_) if e[4] in ("east", "west") else (x, z_ + q)
+                    if T["occupe"][Z + O, X + O] == 1 and T["n"][Z + O, X + O] <= 1:
+                        T["n"][Z + O, X + O] = 0
+                        P.meuble(X, int(T["h"][Z + O, X + O]) + 1, Z, e[3], e[4])
+                        break
             elif t == "b":                                              # pile de blocs : "a|b|c", face facultative (%s)
                 y = P.base(x, z_)
                 P.ligne(x, z_, y, *[q.replace("%s", str(e[4]) if len(e) > 4 else "north") for q in e[3].split("|")])
@@ -1285,8 +1295,26 @@ def amenager(ident, T, poses=()):
                 from volume import CONT, cellule
                 cs = [cellule(k, e[4]) for k in CONT[e[3]]["cellules"]] if e[3] in CONT else [(0, 0, 0), (1, 0, 0), (-1, 0, 0), (0, 0, 1), (0, 0, -1)]
                 xs, zs = [q[0] for q in cs], [q[2] for q in cs]
-                P.aplanir(x + min(xs), z_ + min(zs), x + max(xs), z_ + max(zs))
-                y = P.base(x, z_)
+                if rue_ok:                                            # sur la chaussée : la place la plus proche où le sol tombe juste sur un bloc entier
+                    ax, az = (1, 0) if e[4] in ("east", "west") else (0, 1)
+                    mieux = None
+                    for q in sorted(range(-18, 19), key=abs):
+                        X, Z = x + ax * q, z_ + az * q
+                        c2 = (slice(Z + min(zs) + O, Z + max(zs) + O + 1), slice(X + min(xs) + O, X + max(xs) + O + 1))
+                        if not np.isin(T["occupe"][c2], (1, 2)).all() or (T["occupe"][Z + O, X + O] != 1):
+                            continue
+                        s2 = T["h"][c2] + 1 + T["n"][c2] / 8.0
+                        m2 = float(np.median(s2))
+                        co = abs(m2 - round(m2)) + float(s2.max() - s2.min()) * .5 + abs(q) * .008
+                        if mieux is None or co < mieux[0]:
+                            mieux = (co, X, Z, int(round(m2)))
+                    if mieux is None or mieux[0] > .62:
+                        rate += 1
+                        continue
+                    _, x, z_, y = mieux
+                else:
+                    P.aplanir(x + min(xs), z_ + min(zs), x + max(xs), z_ + max(zs))
+                    y = P.base(x, z_)
                 if e[3] in CONT:
                     P.conteneur(x, y, z_, e[3], e[4])
                 else:

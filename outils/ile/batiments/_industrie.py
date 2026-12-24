@@ -848,12 +848,12 @@ def fond(v, cases, prof=3, e="d:beton_banche", dessus=None):
                 v.pose(x, -k, z, e)
 
 
-def machines(v, x0, y0, z0, x1, y1, z1):
+def machines(v, x0, y0, z0, x1, y1, z1, sous=False):
     """Dessus de machines, dalles hautes… : personne n'y monte. L'air qui les couvre devient « rien » (le contrôle les compterait comme une pièce sans accès)."""
     v.controler(False)
     A, V = v.a, v.vu
     pl = np.array([i > 1 and bool(B.DEFS[B.base(i)]["plein"]) for i in range(len(NOMS))])
-    for y in range(max(1, y0), y1 + 1):
+    for y in range(y0 if sous else max(1, y0), y1 + 1):               # sous : volume posé dans une gorge, rien au-dessus du sol à cette hauteur
         q = y + v.cave
         s = A[q, z0:z1 + 1, x0:x1 + 1]
         d = A[q - 1, z0:z1 + 1, x0:x1 + 1]

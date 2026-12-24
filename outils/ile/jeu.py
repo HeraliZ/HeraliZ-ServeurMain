@@ -115,6 +115,17 @@ class Ile:
         bords = np.unique(np.concatenate([mer[0], mer[-1], mer[:, 0], mer[:, -1]]))
         self.mer = np.isin(mer, bords[bords > 0])
         self.lieux = [dict(z, sorte="zone") for z in PLAN.ZONES] + [dict(z, sorte="lieu") for z in PLAN.LIEUX] + [dict(z, sorte="hameau") for z in PLAN.HAMEAUX]
+        # hameaux et petits lieux : leur vraie place, là où les bâtiments ont été posés (le plan ne donne qu'une idée)
+        for q in self.lieux:
+            if q["sorte"] == "zone":
+                continue
+            c = [(p["x"] + p["taille"][0] / 2, p["z"] + p["taille"][2] / 2) for p in self.poses if p["taille"][0] and p["zone"] == q["id"]]
+            if len(c) >= (4 if q["sorte"] == "hameau" else 1):
+                c = np.array(c)
+                m = np.median(c, 0)
+                q["x"], q["z"] = int(round(m[0])), int(round(m[1]))
+                q["r"] = int(min(q["r"] * 1.5, max(q["r"] * 0.6, np.percentile(np.hypot(*(c - m).T), 90) + 14)))
+        self.par = {q["id"]: q for q in self.lieux}
 
     @staticmethod
     def i(x, z):
@@ -212,7 +223,7 @@ def zones_de_loot(I, reglages):
         avis("conteneur inconnu de HeraliZ Loot, laissé hors des zones : %s (%d)" % (n, k))
     zones = []                                                      # (dossier, nom de fichier, nom affiché, niveau, [conteneurs])
     for (lieu, sect), l in sorted(par.items()):
-        q = PLAN.ZONE.get(lieu)
+        q = I.par.get(lieu)
         titre = q["nom"] if q else {"plages": "Plages", "campagne": "Campagne"}[lieu] + " " + sect.replace("_", ", ")
         niveaux = np.array([c[4] for c in l])
         bas = [c for c in l if c[4] <= 3]
@@ -506,12 +517,12 @@ def extractions(I, B, radio):
     plat = (nd.maximum_filter(I.s, 2 * R + 1) - nd.minimum_filter(I.s, 2 * R + 1))[zz, xx]
     sec = nd.distance_transform_edt(~I.eau)[zz, xx]
     libre = nd.distance_transform_edt(I.occ == 0)[zz, xx]
-    ok = I.grande[zz, xx] & (plat <= 1.5) & (sec > R + 2) & (libre > R + 6) & ~np.isin(I.T["bio"][zz, xx], NEIGE) & (np.abs(X) < 1880) & (np.abs(Z) < 1880)
+    ok = I.grande[zz, xx] & (plat <= 3.2) & (sec > R + 2) & (libre > R + 6) & ~np.isin(I.T["bio"][zz, xx], NEIGE) & (np.abs(X) < 1880) & (np.abs(Z) < 1880)
     ok &= loin_des_lieux(I, X, Z, 110, 45, radio)
     foret = nd.uniform_filter(I.T["foret"].astype(f32), 21)[zz, xx] / 255
     ok &= foret < 0.45
     c = np.stack([X[ok], Z[ok]], 1).astype(float)
-    cout = plat[ok] * 12 + foret[ok] * 60
+    cout = plat[ok] * 45 + foret[ok] * 80
     if len(c) < EXTRACTIONS:
         avis("extractions : seulement %d places possibles" % len(c))
     # étalement : on part d'un bon endroit, puis toujours le plus loin des zones déjà prises (à qualité égale) ; ensuite chacune se recentre dans son secteur
@@ -537,7 +548,7 @@ def extractions(I, B, radio):
             x, z = int(c[j][0]), int(c[j][1])
             if min((math.hypot(x - a, z - b) for a, b in out), default=1e9) < 240:
                 continue
-            if not B.degage(x, z, RAYON_EXTRACTION, 1.6, 45, 0.93):
+            if not B.degage(x, z, RAYON_EXTRACTION, 3.4, 45, 0.93):
                 out.append((x, z))
                 break
         else:
@@ -547,6 +558,8 @@ def extractions(I, B, radio):
 
 def nommer_extractions(I, pts):
     """[(identifiant, nom affiché, x, y, z)] : le terrain et le lieu le plus proche ; les bunkers et l'Arctique ne sont jamais cités."""
+    AUTRES = {"Plage": ("Crique", "Anse", "Grève", "Pointe"), "Dunes": ("Sables", "Erg", "Reg"), "Steppe": ("Garrigue", "Causse", "Terres sèches"), "Lande": ("Friche", "Terres mortes"),
+              "Alpage": ("Col", "Crête"), "Clairière": ("Futaie", "Bosquet", "Sous-bois"), "Prairie": ("Plaine", "Pâture", "Champs", "Haute prairie")}
     noms, out = Counter(), []
     for x, z in sorted(pts, key=lambda p: (p[1], p[0])):
         q = I.proche(x, z, lambda q: DE.get(q["id"]))
@@ -554,14 +567,9 @@ def nommer_extractions(I, pts):
         b = I.biome(x, z)
         mer = I.mer[max(0, i - 40):i + 41, max(0, j - 40):j + 41].any()
         foret = I.T["foret"][max(0, i - 40):i + 41, max(0, j - 40):j + 41].mean() / 255
-        t = "Plage" if mer and I.s[i, j] < 69 else "Dunes" if b in (8, 9) else "Lande" if b == 14 else "Alpage" if b == 15 or I.s[i, j] > 118 else "Clairière" if foret > 0.28 else "Prairie"
-        base = "%s %s" % (t, DE[q["id"]])
-        c = cardinal(x - q["x"], z - q["z"])
-        nom = base if noms[base] == 0 else "%s %s %s" % (t, c, DE[q["id"]])
-        noms[base] += 1
-        noms[nom] += nom != base
-        if noms[nom] > 1 and nom != base:
-            nom = "%s %s %d %s" % (t, c, noms[nom], DE[q["id"]])
+        t = "Plage" if mer and I.s[i, j] < 69 else "Dunes" if b == 8 else "Steppe" if b == 9 else "Lande" if b == 14 else "Alpage" if b == 15 or I.s[i, j] > 118 else "Clairière" if foret > 0.28 else "Prairie"
+        nom = next("%s %s" % (m, DE[q["id"]]) for m in (t, *AUTRES[t], *("%s %s" % (t, c) for c in CARDINAUX)) if noms["%s %s" % (m, DE[q["id"]])] == 0)
+        noms[nom] += 1
         id_ = slug(nom.replace(" des ", " ").replace(" de la ", " ").replace(" de l'", " ").replace(" du ", " ").replace(" de ", " "))
         out.append((id_, nom, x + 0.5, I.sol(x, z), z + 0.5))
     if len({o[0] for o in out}) != len(out):
@@ -589,8 +597,9 @@ def arrivees(I, terr, radio, froid, reg):
     r = math.ceil(reg["loot"] / 16)
     lo = nd.binary_dilation(lo, np.ones((2 * r + 1, 2 * r + 1)))
     ok &= ~lo[zz // 16, xx // 16]
-    # arbres : sous un feuillage la place est refusée
-    chance = ok * (1 - np.clip(I.T["foret"][zz, xx] / 255.0, 0, 1) * 0.8)
+    # arbres : sous un feuillage la place est refusée ; montagne : personne n'a envie d'arriver sur une crête
+    raide = (nd.maximum_filter(I.s, 9) - nd.minimum_filter(I.s, 9))[zz, xx]
+    chance = ok * (1 - np.clip(I.T["foret"][zz, xx] / 255.0, 0, 1) * 0.8) * (raide < 7)
     facile = np.full(X.shape, 1e9)
     dur = np.full(X.shape, 1e9)
     for q in I.lieux:
@@ -602,16 +611,16 @@ def arrivees(I, terr, radio, froid, reg):
             dur = np.minimum(dur, d)
     cote = nd.distance_transform_edt(~I.mer)[zz, xx]
     out = []
-    note0 = lisse(1000, 300, facile) * 0.7 + lisse(150, 420, dur) * 0.8 + 0.45 * lisse(130, 40, cote)
+    note0 = lisse(1000, 300, facile) * 0.7 + lisse(150, 420, dur) * 0.8 + 0.8 * lisse(150, 50, cote) - 0.9 * lisse(110, 140, I.s[zz, xx])
     pris = np.zeros((0, 2))
-    for ray in (110, 90, 70, 50):
+    for ray, combien, bord in ((60, ARRIVEES * 2 // 3, 170), (110, ARRIVEES, 9999), (80, ARRIVEES, 9999), (50, ARRIVEES, 9999)):
         k = int(ray // pas)
         yy, xa = np.mgrid[-k:k + 1, -k:k + 1]
         dis = (np.hypot(yy, xa) <= k).astype(f32)
         part = nd.convolve(chance.astype(f32), dis / dis.sum(), mode="constant")
-        while len(out) < ARRIVEES:
+        while len(out) < combien:
             d = np.min(np.hypot(X[..., None] - pris[:, 0], Z[..., None] - pris[:, 1]), -1) if len(pris) else np.full(X.shape, 1e9)
-            n = np.where((part > 0.42) & (d > 2.1 * ray + 60), note0 + part + 0.3 * lisse(200, 700, d), -1)
+            n = np.where((part > 0.42) & (d > 2.1 * ray + 90) & (cote < bord), note0 + part + 0.5 * lisse(200, 800, d), -1)
             i, j = np.unravel_index(int(np.argmax(n)), n.shape)
             if n[i, j] < 0.9:
                 break
@@ -696,7 +705,7 @@ def points_t7(I, B, chambres):
     if B.a is None:
         return out
     for id_, t in T7.items():
-        q = PLAN.ZONE[id_]
+        q = I.par[id_]
         l = [(int(NIVEAU.match(n)[1]), x, y, z) for x, y, z, n, _ in I.conteneurs() if math.hypot(x - q["x"], z - q["z"]) < q["r"] * 1.15 + 10 and NIVEAU.match(n)]
         l = [c for c in l if not any(b[0] <= c[1] <= b[3] and b[1] <= c[2] <= b[4] and b[2] <= c[3] <= b[5] for _, _, b, _, _ in chambres)]
         for _, x, y, z in sorted(l, key=lambda c: (-c[0], c[1], c[3]))[:60]:
@@ -730,8 +739,8 @@ def noms_de_la_carte(I):
     for g in I.reseau.get("gares", []):
         n = g["nom"]
         out.append(("gare", "Gare de l'" + n if n[0] in "AEÉIOU" else "Gare de " + n, g["x"], g["z"]))
-    out += [("village", q["nom"], q["x"], q["z"]) for q in PLAN.HAMEAUX]
-    out += [(TYPES_LIEUX.get(q["id"], "point"), q["nom"], q["x"], q["z"]) for q in PLAN.LIEUX if q["id"] not in JAMAIS_SUR_LA_CARTE]
+    out += [("village", q["nom"], q["x"], q["z"]) for q in I.lieux if q["sorte"] == "hameau"]
+    out += [(TYPES_LIEUX.get(q["id"], "point"), q["nom"], q["x"], q["z"]) for q in I.lieux if q["sorte"] == "lieu" and q["id"] not in JAMAIS_SUR_LA_CARTE]
     for t, n, x, z in out:
         if len(n) > 40:
             avis("nom trop long pour la carte M (40) : " + n)
@@ -740,14 +749,13 @@ def noms_de_la_carte(I):
 
 def zones_de_zombies(I):
     """Zones de peuplement hors des villes à drapeau : villages (3 zombies par carré de 64), police autour des commissariats, danger autour des bunkers et du labo."""
-    out = [(q["id"], "village", q["x"], q["z"], int(q["r"] + 14)) for q in PLAN.HAMEAUX] + [("camping", "village", PLAN.ZONE["camping"]["x"], PLAN.ZONE["camping"]["z"], 70)]
+    out = [(q["id"], "village", q["x"], q["z"], int(q["r"] + 14)) for q in I.lieux if q["sorte"] == "hameau" or q["id"] == "camping"]
     n = 0
     for p in I.poses:
         if "commissariat" in p["nom"] or "gendarmerie" in p["nom"]:
             n += 1
             out.append(("commissariat_%d" % n, "police", p["x"] + p["taille"][0] // 2, p["z"] + p["taille"][2] // 2, max(p["taille"][0], p["taille"][2]) // 2 + 24))
-    out += [(i, "danger", PLAN.ZONE[i]["x"], PLAN.ZONE[i]["z"], PLAN.ZONE[i]["r"] + 20) for i in ("bunker_bois", "bunker_pic", "labo")]
-    out.append(("plateforme", "militaire", PLAN.ZONE["plateforme"]["x"], PLAN.ZONE["plateforme"]["z"], 80))
+    out += [(i, t, I.par[i]["x"], I.par[i]["z"], I.par[i]["r"] + 25) for i, t in (("bunker_bois", "danger"), ("bunker_pic", "danger"), ("labo", "danger"), ("plateforme", "militaire")) if i in I.par]
     return out
 
 
@@ -874,10 +882,8 @@ def apercu(I, f, terr, drapeaux, effets, ext, arr, chambres, bunkers, t7, lieux)
     im = Image.fromarray(np.clip(C, 0, 255).astype(np.uint8))
     d = ImageDraw.Draw(im, "RGBA")
     p = lambda x, z: ((x + DEMI) / 2, (z + DEMI) / 2)  # noqa: E731
-    try:
-        police = [ImageFont.truetype(str(DEPOT / "modules/monde/src/client/resources/assets/heraliz_extraction/font/dmsans_bold.ttf"), k) for k in (22, 16, 13)]
-    except OSError:
-        police = [ImageFont.load_default()] * 3
+    f_ = next((q for q in Path("/usr/share/fonts").rglob("*.ttf") if "Bold" in q.name and "Sans" in q.name and "Oblique" not in q.name), None)
+    police = [ImageFont.truetype(str(f_), k) if f_ else ImageFont.load_default(k) for k in (22, 16, 13)]
 
     def rond(x, z, r, **k):
         a, b = p(x, z)

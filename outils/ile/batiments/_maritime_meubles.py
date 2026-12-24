@@ -26,6 +26,9 @@ def _est_loot(nom):
 def cases(nom, face):
     """Décalages occupés par un meuble ou un conteneur."""
     if _est_loot(nom):
+        if nom not in CONT:
+            import difflib
+            raise B.BlocInconnu("conteneur inconnu : %s ; proches : %s" % (nom, ", ".join(difflib.get_close_matches(nom, CONT, 6, 0.5))))
         return [cellule(k, face) for k in CONT[nom]["cellules"]]
     full = "heraliz_decors:" + nom
     if full not in B.DEFS:
@@ -197,3 +200,83 @@ def fouiller(v, niveaux):
 def compte(v):
     """(butin, dont meubles neufs)"""
     return len(v.loot), sum(1 for l in v.loot if "heraliz_loot:" + l[3] in B.FOUILLABLES)
+
+
+# ------------------------------------------------------------------------------------------------ lumière
+_LUM = {"lampe_urgence": 11, "lampe_suspendue": 14, "projecteur": 15, "lanterne_fer": 14, "ampoule_fil": 13, "neon_plafond": 14, "neon_plafonnier": 13, "poele_a_bois_arctique": 7, "phare_lanterne": 15}
+
+
+def _tables():
+    n = len(B.NOMS)
+    op = np.array([False, False] + [B.DEFS[B.base(i)]["plein"] and B.DEFS[B.base(i)]["opaque"] for i in range(2, n)])
+    lu = np.array([0, 0] + [max(B.DEFS[B.base(i)].get("lum", 0) or 0, _LUM.get(B.base(i).split(":")[1], 0)) for i in range(2, n)], np.int16)
+    return op, lu
+
+
+def _etendre(l, O, garde):
+    for _ in range(15):
+        m = l.copy()
+        for ax in range(3):
+            for s in (1, -1):
+                q = np.roll(l, s, ax) - 1
+                np.maximum(m, np.where(O & ~garde, 0, q), out=m)
+        if (m == l).all():
+            break
+        l = m
+    return l
+
+
+def lumiere(v, mer=None):
+    """Lumière du jeu dans tout le volume (lampes et ciel) ; mer : hauteur du dernier bloc d'eau, sous lequel le jour n'arrive pas."""
+    op, lu = _tables()
+    O, l = op[v.a], lu[v.a].copy()
+    if mer is None:
+        O[:v.cave + 1][v.a[:v.cave + 1] == 0] = True
+    jour = np.ones(v.a.shape[1:], bool)
+    for y in range(v.a.shape[0] - 1, -1, -1):
+        jour &= ~O[y]
+        if mer is not None and y - v.cave <= mer:
+            break
+        l[y][jour] = 15
+    return _etendre(l, O, l > 0), O
+
+
+def eclairer(v, boite, bloc="d:lampe_urgence", seuil=4, maxi=10, mer=None, reste=5):
+    """Pose des lampes au plafond jusqu'à ce qu'on voie clair partout où l'on marche dans la boîte (x0, y0, z0, x1, y1, z1)."""
+    x0, y0, z0, x1, y1, z1 = boite
+    T, O = lumiere(v, mer)
+    c = v.cave
+    lum = _LUM.get(bloc.split(":")[-1].split("[")[0], 13)
+    A = v.a
+    sol = np.zeros(A.shape, bool)
+    sol[1:] = O[:-1] | np.isin(A[:-1], [i for i in range(2, len(B.NOMS)) if B.base(i).endswith(("_dalle", "_slab", "_escalier", "_stairs"))])
+    m = (A == 1) & sol
+    m[:-1] &= A[1:] == 1
+    B0 = np.zeros(A.shape, bool)
+    B0[y0 + c:y1 + c + 1, z0:z1 + 1, x0:x1 + 1] = True
+    m &= B0
+    n = 0
+    while n < maxi:
+        noir = np.argwhere(m & (T < seuil))
+        if len(noir) <= reste:
+            break
+        choix = []
+        for y, z, x in noir[:: max(1, len(noir) // 70)]:
+            h = y
+            while h + 1 < A.shape[0] and A[h + 1, z, x] == 1 and h - y < 12:
+                h += 1
+            if h - y < 2 or h + 1 >= A.shape[0] or not (O[h + 1, z, x] or "type=bottom" in B.NOMS[A[h + 1, z, x]] or B.DEFS[B.base(int(A[h + 1, z, x]))]["plein"]):
+                continue
+            d = np.abs(noir[:, 0] - h) + np.abs(noir[:, 1] - z) + np.abs(noir[:, 2] - x)
+            choix.append((int((d <= lum - seuil).sum()), int(x), int(h) - c, int(z)))
+        if not choix:
+            break
+        _, x, y, z = max(choix)
+        v.pose(x, y, z, bloc)
+        n += 1
+        a = [(max(0, k - 15), k + 16) for k in (y + c, z, x)]             # la lumière de cette lampe seule, dans une fenêtre
+        f = tuple(slice(*k) for k in a)
+        l = np.zeros(T[f].shape, np.int16)
+        l[y + c - a[0][0], z - a[1][0], x - a[2][0]] = lum
+        T[f] = np.maximum(T[f], _etendre(np.pad(l, 1), np.pad(O[f], 1, constant_values=True), np.zeros([k + 2 for k in l.shape], bool))[1:-1, 1:-1, 1:-1])
+    return n

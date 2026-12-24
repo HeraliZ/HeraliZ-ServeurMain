@@ -157,7 +157,7 @@ import glob
 POLICE=next(iter(glob.glob('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf')+glob.glob('/usr/share/fonts/**/*Sans*Bold.ttf',recursive=True)),None)
 def ecrire(s,f):
     v=s.v; o=dict(version=1,terrain=s.sol.source,routes=[dict(id=a['id'],nom=a['nom'],classe=a['classe'],de=a['de'],vers=a['vers'],points=[[round(float(x),2),round(float(z),2)] for x,z in a['P']],traversees=a['traversees'],stat=a.get('stat'),**a.get('opt',{})) for a in s.aretes],portes=s.portes,
-        gares=[dict(nom=g.nom,x=g.x,z=g.z,cap=g.cap,cote=g.cote,yquai=int(g.yquai),style=g.style) for g in v.gares],rail=dict(points=[[round(float(x),2),round(float(y),3),round(float(z),2)] for (x,z),y in zip(v.P,v.h)],genre=''.join(v.G)))
+        gares=[dict(nom=g.nom,x=g.x,z=g.z,cap=g.cap,cote=g.cote,yquai=int(g.yquai),style=g.style,demi=int(getattr(g,'demi',88))) for g in v.gares],rail=dict(points=[[round(float(x),2),round(float(y),3),round(float(z),2)] for (x,z),y in zip(v.P,v.h)],genre=''.join(v.G)))
     json.dump(o,open(f,'w',encoding='utf8'),ensure_ascii=False,separators=(',',':'))
 def tout():
     t=time.time(); sol=Sol(); v=RT.faire(sol); r=Reseau(sol,v); print(sol.source,'voie %.1f s'%(time.time()-t),flush=True)

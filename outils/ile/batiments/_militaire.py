@@ -568,6 +568,50 @@ def nervure(v, cx, y0, z, R, H, mat, n=2.0, axe="z"):
             v.pose(*((cx + d, y0 + y, z) if axe == "z" else (z, y0 + y, cx + d)), m)
 
 
+def butte(v, x0, z0, x1, z1, h, pente=0.8, mat="d:sable_tasse", couche="d:couche_sable_tasse", garder=lambda x, z: False, bosses=0.7):
+    """Butte de terre autour et par-dessus un ouvrage : plateau x0..z1 à la hauteur h (en blocs, peut être fractionnaire), pente douce autour (couches fines).
+    Ne remplit que les cases jamais posées ; garder(x, z) : cases laissées telles quelles."""
+    g = v.alea.normal(size=(12, 12))
+    for z in range(v.p):
+        for x in range(v.l):
+            if garder(x, z):
+                continue
+            d = math.hypot(max(x0 - x, 0, x - x1), max(z0 - z, 0, z - z1))
+            u, w = x / 8.0, z / 8.0
+            i, j = int(u) % 11, int(w) % 11
+            b = (g[j, i] * (1 - u % 1) + g[j, i + 1] * (u % 1)) * (1 - w % 1) + (g[j + 1, i] * (1 - u % 1) + g[j + 1, i + 1] * (u % 1)) * (w % 1)
+            t = h - max(0.0, d - 0.5) * pente + b * bosses * min(1.0, d / 3.0) + 1            # dessus du sol
+            if t <= 1.05:
+                continue
+            n = int(math.floor(t))
+            for y in range(0, n):
+                if v.dedans(x, y, z) and v.lire(x, y, z) == 0:
+                    v.pose(x, y, z, mat)
+            q = int(round((t - n) * 8))
+            if q and v.dedans(x, n, z) and v.lire(x, n, z) == 0 and v.lire(x, n - 1, z) == B.ID(mat):
+                v.pose(x, n, z, "%s[niveau=%d]" % (couche, min(q, 7)) if q < 8 else mat)
+
+
+def loger(v, w, dx, dy, dz):
+    """Colle un Volume entier (blocs, butin, données, notes) dans un plus grand, coin en (dx, dy, dz)."""
+    v.coller(w, dx, dy, dz)
+    v.avis += w.avis
+    d = (dx, dy, dz)
+    for k, n in w.notes.items():
+        if isinstance(n, list):
+            v.notes.setdefault(k, []).extend([{**e, "p": [a + b for a, b in zip(e["p"], d)]} if isinstance(e, dict) and "p" in e else e for e in n])
+        elif k == "salle":
+            m = dict(n)
+            for q in ("porte", "lecteur"):
+                if q in m:
+                    m[q] = [a + b for a, b in zip(m[q], d)]
+            if "boite" in m:
+                m["boite"] = [a + b for a, b in zip(m["boite"], d + d)]
+            v.notes[k] = m
+        else:
+            v.notes[k] = n
+
+
 # ------------------------------------------------------------------------------------------------ dégâts au choix, ceintures, soubassements
 def abimer(v, o, *actions):
     """o["degats"] de 0 à 3 : lance autant d'actions de la liste (fonctions sans argument), dans l'ordre."""

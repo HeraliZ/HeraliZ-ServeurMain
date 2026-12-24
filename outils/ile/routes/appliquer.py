@@ -51,7 +51,7 @@ def peindre(v,bio):
         r=v.routes[j]; m=q==j; n=np.minimum(ix[m],r.axe.n-1); ch[m]=r.CH[n]; ma[m]=r.MA[n]; tr[m]=r.TR[n]; gr[m]=G.index(r.genre)
     n1=bruit(X,Z,3.2,7); n2=bruit(X,Z,4.5,13); c=z==CHAUSSEE; code=CODE[ma]; asph=(ma<=1)&c; ad=np.abs(d)
     t=hachage(ab//46,q,3); neuf=np.where(ma==0,t<.75,t<.38); rep=(hachage(ab//9,(d+ch)//3.6,11)<.10)&~carr; neuf=neuf^rep; o[asph]=np.where(neuf,MR.ASPHALTE,MR.ASPHALTE_USE)[asph]
-    m=asph&(tr==0)&(ch-ad<.8)&(n1>.74)&~carr; o[m]=MR.GRAVIER_R                      # bord mangé, hors des villes
+    m=asph&(tr<=.4)&(ch-ad<2.3); o[m]=np.where(ma==0,MR.ASPHALTE,MR.ASPHALTE_USE)[m]      # le long des rives, un seul goudron : celui de la bande lisse que le mod dessine dessus
     m=c&~asph; o[m]=code[m]
     ter=c&(ma==MATIERES_ROUTE.index('terre')); o[ter&(ad<.62)&(n2>.42)]=0; o[ter&(n1>.80)&(ad>.62)]=MR.GRAVIER_R          # bande d'herbe au milieu des chemins
     pis=c&(ma==MATIERES_ROUTE.index('sable')); o[pis&(np.abs(ad-1.45)<.55)]=MR.PISTE_ORNIERE

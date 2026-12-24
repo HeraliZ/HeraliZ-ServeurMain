@@ -16,11 +16,19 @@ BAR, TL = "d:barreaux", "d:tole_larmee"
 ARD = "deepslate_tile"
 
 
-def peindre(v, x0, y, z0, x1, y1, z1, bas=1):
-    """Murs d'une pièce ou d'un couloir (boîte intérieure) : soubassement vert sur `bas` rangs, beige au-dessus. Ne touche que les blocs pleins qui bordent la pièce."""
-    habiller(v, x0, y, z0, x1, y1, z1, HAUT)
-    if bas:
-        habiller(v, x0, y, z0, x1, y + bas - 1, z1, BAS)
+def peindre(v, x0, y, z0, x1, y1, z1, bas=1, haut=HAUT, soub=BAS):
+    """Murs d'une pièce ou d'un couloir (boîte intérieure) : soubassement vert sur `bas` rangs, beige au-dessus. Ne touche que les blocs pleins qui bordent la pièce,
+    et jamais un mur de façade (dehors, on verrait la peinture)."""
+    for yy in range(y, y1 + 1):
+        e = soub if yy < y + bas else haut
+        for x in range(x0, x1 + 1):
+            for z, d in ((z0 - 1, -1), (z1 + 1, 1)):
+                if plein(v.lire(x, yy, z)) and v.lire(x, yy, z + d) > 0:
+                    v.pose(x, yy, z, e)
+        for z in range(z0, z1 + 1):
+            for x, d in ((x0 - 1, -1), (x1 + 1, 1)):
+                if plein(v.lire(x, yy, z)) and v.lire(x + d, yy, z) > 0:
+                    v.pose(x, yy, z, e)
 
 
 def repere(face, x0, z0):

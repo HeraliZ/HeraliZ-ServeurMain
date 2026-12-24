@@ -6,7 +6,7 @@ from _militaire import batiment, avec, etage, parement, coin, ventilation, lampe
 
 VUES = {"sentinelle_armurerie": [("Comptoir de distribution", 12.4, 2.62, 16.4, 150, 6), ("Réserve d'armes", 3.6, 2.62, 10.4, 235, 6), ("Munitions", 25.4, 2.62, 10.4, 125, 8), ("Atelier de l'armurier", 25.4, 2.62, 16.4, 125, 8)],
         "sentinelle_garage_blindes": [("La nef", 4.6, 2.62, 29.4, 222, 2), ("La fosse", 19.5, 2.62, 28.5, 195, 16), ("Le char", 34.5, 2.62, 27.5, 150, 6), ("Magasin de pièces", 5.5, 2.62, 9.4, 230, 6), ("Atelier", 43.4, 2.62, 9.4, 125, 8)],
-        "sentinelle_stand_tir": [("Pas de tir", 3.6, 2.62, 53.4, 215, 4), ("Une ligne", 11.0, 2.62, 49.5, 180, 0), ("Les cibles", 6.5, 1.62, 14.0, 200, 0), ("Local du moniteur", 20.5, 2.62, 53.4, 125, 8)]}
+        "sentinelle_stand_tir": [("Pas de tir", 5.6, 2.62, 54.0, 225, 4), ("Une ligne", 13.5, 2.62, 50.5, 180, 0), ("Les cibles", 6.5, 1.62, 14.0, 200, 0), ("Local du moniteur", 24.4, 2.62, 55.4, 145, 8)]}
 
 
 @batiment("sentinelle_armurerie", "militaire", (30, 12, 24), niveau=5, zones=("base_sentinelle", "aerodrome"), cave=3, unique=True,
@@ -222,24 +222,18 @@ def sentinelle_stand_tir(v, alea, o):
         for x in range(3, 25):
             if (x - 3) % 4 == 0 and 3 < x < 24:
                 v.pose(x, 0, z, "gravel")
-    # merlons latéraux et butte du fond (terre en pente, dessus irrégulier)
-    for z in range(2, 48):
-        for x, s in ((2, 1), (25, -1)):
-            h = 3 + int(1.2 * abs(math.sin(z * 0.21 + x)))
-            for k in range(3):
-                X = x + s * (k - 1)
-                hh = h - abs(k - 1) - (1 if k == 2 else 0)
-                for y in range(0, max(1, hh) + 1):
-                    if v.dedans(X, y, z) and v.lire(X, y, z) in (0, 1) or y == 0 and v.dedans(X, y, z):
-                        v.pose(X, y, z, terre if (X + y + z) % 5 else sable)
-    for z in range(1, 8):
-        for x in range(1, 27):
-            h = {1: 6, 2: 6, 3: 5, 4: 4, 5: 3, 6: 2, 7: 1}[z] + (1 if (x * 7 + z * 3) % 11 == 0 else 0)
-            for y in range(0, h + 1):
-                v.pose(x, y, z, sable if y == h or z > 5 else terre)
+    # merlons latéraux et butte du fond, en pente des deux côtés
+    for z in range(0, 48):
+        fond = {0: 3, 1: 5, 2: 6, 3: 6, 4: 5, 5: 4, 6: 3, 7: 2, 8: 1}.get(z, 0)
+        for x in range(0, 28):
+            d = min(x, 27 - x)
+            h = max(fond - (2 - d if d < 2 else 0), {0: 1, 1: 3, 2: 4, 3: 2, 4: 1}.get(d, 0) - (z > 44) * 1)
+            if h > 0:
+                v.boite(x, 0, z, x, h, z, sable)
+    v.usure(0, 0, 0, 27, 6, 47, sable, terre, 0.16)
     # cibles : panneaux de bois peints
     for i in range(5):
-        x = 5 + 4 * i
+        x = 6 + 4 * i
         for z, k in ((12, 0), (31, 1)):
             if k and i % 2:
                 continue

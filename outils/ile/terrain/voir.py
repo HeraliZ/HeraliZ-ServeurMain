@@ -39,6 +39,11 @@ def _moteur():
 
 
 _moteur()
+import regle_branches as RB
+_cat, _gen, _teinte = RB.categorie, RB.genre, None
+def _propre(k): k = k.split("#")[0]; n = k.split("[")[0]; return k if n.count(":") == 1 else None                 # cases de débord des grands modèles
+RB.categorie = lambda k: _cat(_propre(k)) if _propre(k) else RB.AIR
+RB.genre = lambda k: _gen(_propre(k)) if _propre(k) and "#" not in k else 0
 
 
 class SceneIle(AP.Scene):

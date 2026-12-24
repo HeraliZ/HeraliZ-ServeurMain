@@ -198,9 +198,9 @@ def sapin(g, H, R, neige=False):
 
 
 def mort(g, H, noir=False):
-    A = Arbre(g, "dark_oak_wood" if noir else "stripped_spruce_wood" if g % 3 == 0 else "spruce_wood", "oak", "dark_oak_fence_gate" if noir else "spruce_fence_gate")
+    A = Arbre(g, "dark_oak_wood" if noir else "stripped_spruce_wood" if g % 3 == 0 else "spruce_wood", "oak", None)
     r = A.r; larg = 2 if H >= 13 else 1; c = tronc(A, H, larg, r.uniform(0.3, 2.6), 0.42); A.pied(larg, 1.0)
-    for k in range(int(r.integers(4, 8))):
+    for k in range(int(r.integers(3, 6))):                            # grosses branches seulement : sans feuilles, le jeu dessine les rameaux détachés
         t = r.uniform(0.35, 0.92); y0 = H * t; an = r.uniform(0, 6.28); l = (1.3 - t) * r.uniform(2.6, 5.2) + 0.8; x, z = c(y0)
         m = (x + math.cos(an) * l * 0.6, y0 + l * 0.35, z + math.sin(an) * l * 0.6); q = (m[0] + math.cos(an + r.normal(0, 0.5)) * l * 0.5, m[1] + l * r.uniform(-0.05, 0.6), m[2] + math.sin(an + r.normal(0, 0.5)) * l * 0.5)
         A.ligne((x, y0, z), m, A.bois if l > 4.4 and larg == 2 else A.bar, BR); A.ligne(m, q, A.bar, BR)

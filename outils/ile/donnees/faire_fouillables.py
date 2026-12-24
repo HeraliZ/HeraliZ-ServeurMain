@@ -43,6 +43,9 @@ for n, niv in (("caisse_scelles_ouverte", T(3, 4)), ("ratelier_pompier", T(2, 4)
                ("wagonnet_renverse", T(1, 3)), ("etagere_mine", T(2, 4)), ("comptoir_pharmacie_saccage", S(1, 5)), ("coffre_fort_ouvert", T(4, 6)), ("table_navigation", T(2, 4)), ("poste_timonerie", T(3, 5)),
                ("couchette_marin", T(1, 3))):
     F[n] = niv
+# très grands objets : bloc principal AU MILIEU de l'emprise, au sol (les parties invisibles vont à 3 cases au plus), dessin entier rangé sous « <nom>_fouille ».
+# {nom: (niveaux, (rang de la case du milieu en largeur, en profondeur))}
+GRANDS = {"camion_militaire_abime": (["t4"], (1, 3)), "semi_remorque_couche_arriere": (["t2"], (1, 2))}
 # noms déjà pris par d'anciens conteneurs (identifiants figés, autre taille) : nom du meuble neuf
 AUTRE_NOM = {"t1_etagere_garage": "t1_etagere_garage_double", "t1_bibliotheque": "t1_bibliotheque_haute", "t1_classeur_metal": "t1_classeur_metal_haut", "t1_table_chevet": "t1_table_chevet_lampe"}
 
@@ -82,6 +85,12 @@ if __name__ == "__main__":
             k = AUTRE_NOM.get(t + "_" + n, t + "_" + n)
             assert k not in vieux, "nom déjà pris par un ancien conteneur : " + k
             C[k] = {"cellules": cel, "matiere": "meuble", "titre": d["note"], "prop": n}
+    for n, (niv, (mx, mz)) in GRANDS.items():
+        d = P["heraliz_decors:" + n]
+        l, h, p = d["taille"]
+        cel = [[0, 0, 0]] + [[x - mx, y, mz - z] for y in range(h) for z in range(p) for x in range(l) if (x, y, z) != (mx, 0, mz)]
+        for t in niv:
+            C[t + "_" + n] = {"cellules": cel, "matiere": "meuble", "titre": d["note"] + " ; (x, z) : case du milieu", "prop": n + "_fouille"}
     (D / "conteneurs.json").write_text(json.dumps(C, ensure_ascii=False))
     # {nom du conteneur: [prop, niveau]} : ce que lit le mod
     (D / "meubles_fouillables.json").write_text(json.dumps({k: [v["prop"], k.split("_")[0]] for k, v in C.items() if "prop" in v}, ensure_ascii=False, indent=0))

@@ -7,7 +7,7 @@ from arctique_commandement import octo  # noqa: E402
 from registre import batiment  # noqa: E402
 
 
-@batiment("prison_rotonde", "militaire", (29, 26, 39), niveau=4, zones=("prison",), cave=10, unique=True, variantes=1,
+@batiment("prison_rotonde", "militaire", (29, 28, 39), niveau=4, zones=("prison",), cave=10, unique=True, variantes=1,
           note="rotonde de surveillance : poste de garde vitré, coursive, lanterne ; dessous, le quartier d'isolement (dix cachots, salle des gardes, sortie de cave)")
 def prison_rotonde(v, alea, o):
     c = 14
@@ -30,50 +30,51 @@ def prison_rotonde(v, alea, o):
         if co:
             garde(v, x, 5, z, co)
     # ------------------------------------------------------------------ toit d'ardoise en pavillon et lanterne vitrée
-    y, k = 13, 0
-    T = octo(c, c, 14, 8)
-    while T and len(retrecir(T, 1)) > 60:
-        bT = {q for q in T if any((q[0] + a, q[1] + b) not in T for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)))}
-        arete(v, T, y, "deepslate_tile_stairs", "bottom")
+    def anneau(T):
+        return {q for q in T if any((q[0] + a, q[1] + b) not in T for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)))}
+    T, i = octo(c, c, 14, 8), 0
+    while len(T) > 110:                                                  # demi-pente : une demi-dalle basse, une haute
+        bT = anneau(T)
+        colonne(v, bT, 13 + i // 2, 13 + i // 2, "deepslate_tile_slab[type=%s]" % ("bottom" if i % 2 == 0 else "top"))
         for q in T - bT:
-            if v.lire(q[0], y, q[1]) == 0:
-                v.pose(q[0], y, q[1], "air")
-        T = T - bT
-        y += 1
-    L0 = T
-    colonne(v, bord_de(L0), y, y, PIERRE); colonne(v, bord_de(L0), y + 1, y + 3, "glass_pane"); colonne(v, L0 - bord_de(L0), y, y + 3, "air")
-    for x, z in bord_de(L0):
-        if (x + z) % 3 == 0:
+            if v.lire(q[0], 13 + i // 2, q[1]) == 0:
+                v.pose(q[0], 13 + i // 2, q[1], "air")
+        T, i = T - bT, i + 1
+    y = 13 + (i + 1) // 2
+    m = bord_de(T)
+    colonne(v, m, y - 1, y, PIERRE); colonne(v, m, y + 1, y + 3, "glass_pane"); colonne(v, T - m, y - 1, y + 3, "air")
+    for x, z in m:
+        if (x - c) % 4 == 0 and abs(z - c) >= 4 or (z - c) % 4 == 0 and abs(x - c) >= 4 or abs(x - c) + abs(z - c) >= 8 and abs(abs(x - c) - abs(z - c)) < 2:
             v.boite(x, y + 1, z, x, y + 3, z, PIERRE)
-    Z = {(a + i, b + j) for a, b in L0 for i in (-1, 0, 1) for j in (-1, 0, 1)}
-    y += 4
-    while Z:
-        bZ = {q for q in Z if any((q[0] + a, q[1] + b) not in Z for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)))}
-        if y > 24:
-            break
-        arete(v, Z, y, "deepslate_tile_stairs", "bottom", "deepslate_tiles")
-        Z = Z - bZ
-        y += 1
+    T, i = {(a + p, b + q) for a, b in T for p in (-1, 0, 1) for q in (-1, 0, 1)}, 0
+    while T:
+        bT = anneau(T)
+        colonne(v, bT, y + 4 + i // 2, y + 4 + i // 2, "deepslate_tile_slab[type=%s]" % ("bottom" if i % 2 == 0 else "top"))
+        T, i = T - bT, i + 1
+    v.pose(c, y + 4 + (i + 1) // 2, c, "lightning_rod[facing=up]")
+    for d in (-5, 3):                                                    # hautes fenêtres de la façade sur cour
+        v.boite(c + d, 5, 27, c + d + 2, 9, 27, "glass_pane"); v.boite(c + d - 1, 4, 27, c + d + 3, 4, 27, PIERRE); v.boite(c + d - 1, 10, 27, c + d + 3, 10, 27, PIERRE)
+        v.boite(c + d - 1, 5, 27, c + d - 1, 9, 27, PIERRE); v.boite(c + d + 3, 5, 27, c + d + 3, 9, 27, PIERRE); v.boite(c + d + 1, 5, 27, c + d + 1, 9, 27, "iron_bars")
     # ------------------------------------------------------------------ poste de garde au centre : octogone vitré, toit-terrasse relié à la coursive
-    P = octo(c, c, 3, 2)
+    P = octo(c, c, 4, 2)
     m = bord_de(P)
     colonne(v, P, 0, 0, "d:linoleum_gris"); colonne(v, m, 1, 1, BET); colonne(v, m, 2, 3, "glass_pane"); colonne(v, P - m, 1, 3, "air")
     for x, z in m:
-        if abs(x - c) + abs(z - c) == 4 and abs(x - c) == 3 or abs(x - c) + abs(z - c) == 4 and abs(z - c) == 3 or abs(x - c) == 2 and abs(z - c) == 2:
+        if abs(x - c) + abs(z - c) == 6 or abs(x - c) == 3 and abs(z - c) == 3:
             v.boite(x, 1, z, x, 3, z, BET)
     colonne(v, P, 4, 4, TL)
-    v.boite(c, 1, c + 3, c, 2, c + 3, "air"); v.porte(c, 1, c + 3, "b:metal_door", "south")
+    v.vide(c, 1, c + 4, c, 2, c + 4); v.porte(c, 1, c + 4, "b:metal_door", "south")
     for x, z in m:
         co = "".join(k for k, f in FA.items() if (x + VEC[f][0], z + VEC[f][1]) not in P)
-        if co and not (x == c - 3 and z == c):
+        if co and not (x == c - 4 and z == c):
             garde(v, x, 5, z, co)
-    for x in range(c - 9, c - 3):                                        # passerelle vers la coursive, à l'ouest
+    for x in range(c - 9, c - 4):                                        # passerelle vers la coursive, à l'ouest
         v.pose(x, 4, c, TL); garde(v, x, 5, c, "ns")
     e = v.nom_de(c - 10, 5, c)
     v.pose(c - 10, 5, c, "air"); v.pose(c - 9, 5, c, "air"); garde(v, c - 9, 5, c, "ns")
-    meubler(v, c, 1, c, "-1 -2 s pupitre_commande ; -2 0 e t3_bureau_police ; 2 0 o t3_armoire_fusils_ouverte ; 1 1 o chaise_bureau_renversee ; 2 1 o telephone_mural 1 ; 0 -1 n chaise_bureau".replace("-2 0 e t3_bureau_police", "-2 1 e t4_poste_radio"))
+    meubler(v, c, 1, c, "-1 -3 s pupitre_commande ; 0 -2 n chaise_bureau ; -3 0 e t4_poste_radio ; 3 0 o t3_armoire_fusils_ouverte ; 1 1 o chaise_bureau_renversee ; -2 2 n t4_casier_militaire ; 2 2 o t3_classeur_ouvert ; 0 1 s papiers_au_sol")
     v.pose(c, 3, c, "c:ampoule_fil")
-    v.conteneur(c + 1, 5, c - 1, "t4_caisses_munitions", "south"); v.meuble(c - 1, 5, c + 1, "sacs_sable", "south"); v.meuble(c + 1, 5, c + 1, "sacs_sable", "south")
+    v.conteneur(c + 1, 5, c - 2, "t4_caisses_munitions", "south"); v.meuble(c - 1, 5, c + 2, "sacs_sable", "south"); v.meuble(c, 5, c + 2, "sacs_sable", "south"); v.meuble(c + 1, 5, c + 2, "sacs_sable", "south")
     # ------------------------------------------------------------------ passages vers les ailes : ouest, nord, est (deux niveaux), porte sud (cour)
     for f, x, z in (("west", 1, c), ("east", 27, c), ("north", c, 1)):
         dx, dz = (0, 1) if f in ("west", "east") else (1, 0)
@@ -88,14 +89,6 @@ def prison_rotonde(v, alea, o):
     v.boite(c - 2, 0, 28, c + 2, 0, 29, LISSE); v.boite(c - 3, 5, 28, c + 3, 5, 29, "smooth_stone_slab[type=bottom]")
     v.boite(c - 3, 1, 29, c - 3, 4, 29, PIERRE); v.boite(c + 3, 1, 29, c + 3, 4, 29, PIERRE)
     v.entree(c, 30, "south"); v.entree(1, c, "west", principale=False); v.entree(27, c, "east", principale=False); v.entree(c, 1, "north", principale=False)
-    # fenêtres hautes sur les pans coupés et de part et d'autre
-    for d in (-9, 9):
-        for k in (-9, 9):
-            pass
-    for x, z in bord_de(S):
-        if abs(abs(x - c) - abs(z - c)) <= 2:
-            if (x + z) % 2 == 0:
-                v.boite(x, 7, z, x, 9, z, "glass_pane")
     # ------------------------------------------------------------------ escalier vers la coursive (sud-est) et descente à l'isolement (sud-ouest)
     for n in range(4):
         for z in (c + 9, c + 10):
@@ -114,28 +107,6 @@ def prison_rotonde(v, alea, o):
             v.pose(c - 3 - n, 0 - n, z, st(BETE, "e"))
     # ------------------------------------------------------------------ sous-sol : quartier d'isolement, tout en béton, plan (i = x - 2, j = z - 2)
     v.boite(1, F - 1, 1, 27, F, 27, BET)
-    etage(v, 1, F, 1, [
-        "###########################",
-        "####...#...#...#...#...####",
-        "####...#...#...#...#...####",
-        "####...#...#...#...#...####",
-        "#####D###D###D###D###D#####",
-        "##.......................##",
-        "##.......................##",
-        "#####+###+D+#####+D+##+####",
-        "####.....#...###....+...###",
-        "####.....#...###....+...###",
-        "####.....D...###....D...###",
-        "####.....#...###....+...###",
-        "########.#########D#+++####",
-        "########...................",
-        "########...................",
-        "#####D###D###D###D###D#####",
-        "####...#...#...#...#...####",
-        "####...#...#...#...#...####",
-        "####...#...#...#...#...####",
-        "####..................#####",
-        "###########################"], h=3, mur=BET, cloison=BET, sol=SOL, plafond=BET, porte="b:metal_door", portes={})
     return isolement(v, alea, c, F)
 
 
