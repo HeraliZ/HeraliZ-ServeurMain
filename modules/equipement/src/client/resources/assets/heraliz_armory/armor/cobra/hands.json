@@ -24,7 +24,6 @@
     ],
     "faces": [
      "DOWN",
-     "UP",
      "WEST",
      "EAST",
      "NORTH",
@@ -52,7 +51,6 @@
     ],
     "faces": [
      "DOWN",
-     "UP",
      "EAST",
      "WEST",
      "NORTH",
@@ -82,7 +80,6 @@
     ],
     "faces": [
      "DOWN",
-     "UP",
      "WEST",
      "EAST",
      "NORTH",
@@ -110,7 +107,6 @@
     ],
     "faces": [
      "DOWN",
-     "UP",
      "EAST",
      "WEST",
      "NORTH",
