@@ -236,7 +236,7 @@ def arbres(s, especes=None, apercu=None):
                     v[("case=%d,dizaine=%d,facing=%s" % (k % 10, k // 10, sens)) if len(cases) > COUPURE else "case=%d,facing=%s" % (k, sens)] = {"model": NS + (":block/arbre/%s/c%d" % (nom, k) if plein else ":block/arbre/vide"), **({"y": y} if y and plein else {})}
         pieces.append((nom, piece))
         s.ecrire("blockstates/arbre_%s.json" % nom, unique, serre=True)
-        h = [q for l in d["horizon"].values() for q in l]
+        h = d["objet"] or [q for l in d["horizon"].values() for q in l]
         o = affichage(h, (0, 45, 0))
         s.objet("arbre_" + nom, s.modele("arbre/objet/" + nom, h, P, affichage=o, serre=True))
         if d["souche"]:                                                  # le tronc coupé (bloc arbre_souche_<nom>, sans objet)

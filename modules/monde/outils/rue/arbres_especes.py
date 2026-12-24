@@ -107,6 +107,8 @@ PART = 0.62                                                              # part 
 
 
 EPAIS = 1.06                                                             # à l'horizon : deux images croisées, un peu élargies, car vues de biais elles sont plus étroites que l'arbre
+# formes dont l'image, prise du côté le plus large, montrait plus de 15 % d'arbre de trop par rapport à la version de 32 à 72 blocs (mesuré le 24/12, tous côtés, d'en haut et d'en bas)
+EPAIS_FORMES = dict(chene_3=0.92, chene_4=0.90, chene_6=0.90, chene_7=0.93, bouleau_5=0.84, bouleau_6=0.93, hetre_3=0.89, hetre_4=0.97, pin_2=0.94, pin_3=0.84, pin_5=0.92, saule_1=0.93)
 LOIN = dict(R=1.45, part=0.66, fond=0.30, carte=0.92, ecart=0.14)                    # version de loin : grandeur des touffes, part de la surface habillée, pied, carte à plat
 
 
@@ -901,7 +903,7 @@ def _egaler(P, pres, loin, colonne, assez=0.08, borne=1.22):
 def fabriquer(P, espece, forme, places=None):
     """Les trois versions d'un arbre, ses cases (figées dès la première livraison : arbres_cases.json) et sa souche. L'image de l'arbre entier est rangée dans la planche (places : voir reserver)."""
     fab, formes = ESPECES[espece]
-    q, g, horizon = formes[forme], graine(espece, forme), None
+    q, g, horizon, objet = formes[forme], graine(espece, forme), None, None
     fige, m = cases_figees().get(nom(espece, forme)), eclairer(_pres(P, espece, forme))
     if fab is conifere:                                                 # un sapin perd très peu de branches, jamais celles de la cime
         elaguer(P, m, 0.03, 0.72)
@@ -940,7 +942,17 @@ def fabriquer(P, espece, forme, places=None):
         im, bo = portrait(Q, horizon or m, PPB_LOIN)
         cle, h = "portrait_" + nom(espece, forme), Morceau()
         P.poser(cle, im, *(places or {}).get(cle, ()), seuil=0.35)           # les branches fines ne disparaissent pas
-        croix(h, P, cle, bo, k=EPAIS, morceaux=(max(1, int(math.ceil((bo[1] - bo[0]) / 206))), max(1, int(math.ceil((bo[3] - bo[2]) / 175)))))
+        morceaux = max(1, int(math.ceil((bo[1] - bo[0]) / 206))), max(1, int(math.ceil((bo[3] - bo[2]) / 175)))
+        croix(h, P, cle, bo, k=EPAIS, morceaux=morceaux)
+        objet = [f for l in repartir(tenir([_double(f) for f in h.f], toutes, 104), portee=104, dabord=toutes, seulement=toutes, essais=0).values() for f in l]      # l'objet de l'inventaire : toujours cette image
+        if fab is geant:                                                # trente blocs de large : à 72 blocs, on voit le jour entre deux images croisées. Peu nombreux : la version de loin sert jusqu'au bout
+            h = Morceau()
+            h.f = [_double(f) for f in k.f]
+            if len(h.f) > 300:                                          # la couronne : sans ses faces presque toujours cachées
+                h.f = [h.f[i] for i in garder(h.f, P, 0.12, fixes=np.array([f.mat == "bois" for f in h.f]))[0]]
+        else:
+            h = Morceau()
+            croix(h, P, cle, bo, k=EPAIS_FORMES.get(nom(espece, forme), 1.0 if fab is conifere else EPAIS), morceaux=morceaux)
     s = None
     if m.pied and q.get("souche", True):
         s = Morceau()
@@ -948,7 +960,7 @@ def fabriquer(P, espece, forme, places=None):
         souche(s, Q, d.pop("eco"), "coupe3" if q.get("brule") else COUPES[espece], d.pop("axe"), d.pop("rs"), d.pop("ys"), g + 5, n=7 if fab in (conifere, mort, colonne) else 8 if q.get("rt", 4) > 3.4 else 6, **d)
     cle = nom(espece, forme)
     loin = repartir(k.f, portee=48, dabord=(), seulement=_pleines(cle, toutes), essais=8)
-    loin_ = repartir(tenir(h.f, toutes, 104), portee=104, dabord=toutes, seulement=toutes, essais=0)
+    loin_ = repartir(tenir(h.f, toutes, 104), portee=104, dabord=toutes, seulement=_pleines(cle, toutes) if fab is geant else toutes, essais=0)
     _remplir(cle, toutes, pres, loin, loin_)
-    return dict(m=m, pres=pres, loin=loin, horizon=loin_, souche=s, planche=Q, cases=toutes,
+    return dict(m=m, pres=pres, loin=loin, horizon=loin_, objet=objet, souche=s, planche=Q, cases=toutes,
                 faces=(len(m.f), len(k.f), len(h.f)))
