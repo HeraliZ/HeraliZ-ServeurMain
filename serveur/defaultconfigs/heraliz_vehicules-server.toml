@@ -42,6 +42,15 @@
 	#le conducteur qui remonte le redemarre comme d'habitude. false : le vehicule continue sur sa lancee, moteur allume.
 	arret_sans_conducteur = true
 
+[physique]
+	#Vehicules a roues plus stables et plus maniables (moteur de Limitless Vehicle corrige par HeraliZ Utils).
+	#A false : physique d'origine du moteur (bonds et retournements au moindre obstacle).
+	stable = true
+	#Chaque roue suit la vraie hauteur du sol sous elle (couches de 1/8 de bloc des routes et des collines de l'ile,
+	#dalles, escaliers) et le vehicule prend la pente de la route (24/12). A false : moteur d'origine, qui compte toute
+	#couche pour un bloc entier (vehicule en l'air dans les pentes, sauts d'un bloc).
+	roues_au_sol = true
+
 [apparition]
 	#Vehicules qui apparaissent tout seuls un peu partout sur la carte (25/11, demande du proprietaire :
 	#« des vehicules en plus grande quantite un peu partout, avec une limite sur la carte, chacun avec 3 % d'essence »).
