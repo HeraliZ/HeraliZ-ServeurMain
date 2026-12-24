@@ -1,16 +1,19 @@
 {
  "variants": {
-  "facing=north": {
-   "model": "heraliz_loot:block/hd/t1_table_chevet"
-  },
-  "facing=east": {
-   "model": "heraliz_loot:block/hd/t1_table_chevet"
-  },
   "facing=south": {
-   "model": "heraliz_loot:block/hd/t1_table_chevet"
+   "model": "heraliz_loot:block/conteneurs/t1_table_chevet"
   },
   "facing=west": {
-   "model": "heraliz_loot:block/hd/t1_table_chevet"
+   "model": "heraliz_loot:block/conteneurs/t1_table_chevet",
+   "y": 90
+  },
+  "facing=north": {
+   "model": "heraliz_loot:block/conteneurs/t1_table_chevet",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "heraliz_loot:block/conteneurs/t1_table_chevet",
+   "y": 270
   }
  }
 }

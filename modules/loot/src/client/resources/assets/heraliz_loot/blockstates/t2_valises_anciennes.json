@@ -1,16 +1,19 @@
 {
  "variants": {
-  "facing=north": {
-   "model": "heraliz_loot:block/hd/t2_valises_anciennes"
-  },
-  "facing=east": {
-   "model": "heraliz_loot:block/hd/t2_valises_anciennes"
-  },
   "facing=south": {
-   "model": "heraliz_loot:block/hd/t2_valises_anciennes"
+   "model": "heraliz_loot:block/conteneurs/t2_valises_anciennes"
   },
   "facing=west": {
-   "model": "heraliz_loot:block/hd/t2_valises_anciennes"
+   "model": "heraliz_loot:block/conteneurs/t2_valises_anciennes",
+   "y": 90
+  },
+  "facing=north": {
+   "model": "heraliz_loot:block/conteneurs/t2_valises_anciennes",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "heraliz_loot:block/conteneurs/t2_valises_anciennes",
+   "y": 270
   }
  }
 }

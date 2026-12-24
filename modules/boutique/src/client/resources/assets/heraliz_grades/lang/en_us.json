@@ -1237,5 +1237,8 @@
   "message.heraliz_grades.argent.bourses": "Purses on you: %s (sell them to Mila)",
   "message.heraliz_grades.argent.capsules": "Capsules: %s in your account, %s on you",
   "message.heraliz_grades.argent.pb": "Shop points: %s PB",
-  "message.heraliz_grades.argent.rien": "Quests and Mila pay herals, at spawn"
+  "message.heraliz_grades.argent.rien": "Quests and Mila pay herals, at spawn",
+  "gui.heraliz_grades.warps.staff": "Staff",
+  "gui.heraliz_grades.warps.staff_seul": "Staff only",
+  "heraliz_grades.warp.staff": "staff"
 }

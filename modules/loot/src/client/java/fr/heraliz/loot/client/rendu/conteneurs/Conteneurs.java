@@ -32,7 +32,7 @@ public final class Conteneurs {
     private static final Map<String, float[][]> COLLISIONS = new java.util.HashMap<>();
 
     /** Lots de nouveaux modèles (classes LotXxx de ce paquet, chargées si présentes : les outils compilent un lot seul). */
-    private static final String[] LOTS = {"T1a", "T1b", "T2b", "T3b", "T4b", "T56", "T6c", "T5c", "T4c", "T3c"};
+    private static final String[] LOTS = {"T3b", "T4b", "T56", "T6c", "T5c", "T4c", "T3c"};
 
     private static void civil(String nom, Consumer<MeshBuilder> f) {
         OPAQUES.put(nom, f);
@@ -75,17 +75,6 @@ public final class Conteneurs {
     }
 
     static {
-        civil("t2_caisse_ferme", ConteneursT2::caisseFerme);
-        civil("t2_valise", ConteneursT2::valise);
-        civil("t2_cartons", ConteneursT2::cartons);
-        civil("t2_caisses_pommes", ConteneursT2::caissesPommes);
-        civil("t2_panier", ConteneursT2::panier);
-        civil("t2_bac_rangement", ConteneursT2::bacRangement);
-        civil("t2_sac_sport", ConteneursT2::sacSport);
-        civil("t2_seau", ConteneursT2::seau);
-        civil("t2_caisse_lait", ConteneursT2::caisseLait);
-        civil("t2_boites_chaussures", ConteneursT2::boitesChaussures);
-        civil("t2_sacoche", ConteneursT2::sacoche);
         civil("t3_valise_arme", ConteneursT3::valiseArme);
         civil("t3_housse_fusil", ConteneursT3::housseFusil);
         civil("t3_caisse_police", ConteneursT3::caissePolice);
@@ -169,9 +158,7 @@ public final class Conteneurs {
     }
 
     static {
-        COLLISIONS.put("t2_seau", new float[][]{{3.0f, 0, 0.6f, 15.0f, 5.0f, 7.0f}});
         COLLISIONS.put("t4_caisse_radio", new float[][]{{2.5f, 0, 0.5f, 13.5f, 12.8f, 7.5f}});
-        COLLISIONS.put("t2_panier", new float[][]{{3.6f, 0, 1.6f, 12.4f, 4.4f, 7.2f}});
     }
 
     /** Boîte englobante du modèle (px, avant vers +Z) : {x0, y0, z0, x1, y1, z1}. */

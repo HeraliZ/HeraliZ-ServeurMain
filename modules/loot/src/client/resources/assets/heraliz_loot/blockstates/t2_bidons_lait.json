@@ -1,16 +1,19 @@
 {
  "variants": {
-  "facing=north": {
-   "model": "heraliz_loot:block/hd/t2_bidons_lait"
-  },
-  "facing=east": {
-   "model": "heraliz_loot:block/hd/t2_bidons_lait"
-  },
   "facing=south": {
-   "model": "heraliz_loot:block/hd/t2_bidons_lait"
+   "model": "heraliz_loot:block/conteneurs/t2_bidons_lait"
   },
   "facing=west": {
-   "model": "heraliz_loot:block/hd/t2_bidons_lait"
+   "model": "heraliz_loot:block/conteneurs/t2_bidons_lait",
+   "y": 90
+  },
+  "facing=north": {
+   "model": "heraliz_loot:block/conteneurs/t2_bidons_lait",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "heraliz_loot:block/conteneurs/t2_bidons_lait",
+   "y": 270
   }
  }
 }

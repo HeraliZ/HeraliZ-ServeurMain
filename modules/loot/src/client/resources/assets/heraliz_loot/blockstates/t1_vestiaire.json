@@ -1,16 +1,19 @@
 {
  "variants": {
-  "facing=north": {
-   "model": "heraliz_loot:block/hd/t1_vestiaire"
-  },
-  "facing=east": {
-   "model": "heraliz_loot:block/hd/t1_vestiaire"
-  },
   "facing=south": {
-   "model": "heraliz_loot:block/hd/t1_vestiaire"
+   "model": "heraliz_loot:block/conteneurs/t1_vestiaire"
   },
   "facing=west": {
-   "model": "heraliz_loot:block/hd/t1_vestiaire"
+   "model": "heraliz_loot:block/conteneurs/t1_vestiaire",
+   "y": 90
+  },
+  "facing=north": {
+   "model": "heraliz_loot:block/conteneurs/t1_vestiaire",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "heraliz_loot:block/conteneurs/t1_vestiaire",
+   "y": 270
   }
  }
 }

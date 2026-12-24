@@ -1,1 +1,3 @@
-{"parent": "heraliz_loot:block/hd/t1_corbeille_rue"}
+{
+ "parent": "heraliz_loot:block/conteneurs/t1_corbeille_rue"
+}

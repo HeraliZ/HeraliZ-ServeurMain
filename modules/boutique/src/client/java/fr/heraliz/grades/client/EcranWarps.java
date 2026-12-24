@@ -197,7 +197,7 @@ public final class EcranWarps extends Screen {
             String nom = Ui.ellipsis(f, w.nom(), Ui.FONT, wl - 80);
             g.drawString(f, Ui.lit(nom, Ui.FONT), x0 + 26, y + 9, Ui.argb(w.permis() ? Ui.TEXT : Ui.MUTED, 255), false);
             if (w.rang() > 0) {
-                String chip = t("vip");
+                String chip = t(w.rang() >= ReseauGrades.VueWarp.STAFF ? "staff" : "vip");
                 int cw = (int) Ui.spacedWidth(f, chip.toUpperCase(Locale.ROOT), Ui.SMALL, 0.6f) + 10;
                 Ui.chip(g, f, chip, x0 + wl - cw - 6, y + 8, w.permis() ? couleur(w) : Ui.FAINT);
             }
@@ -234,7 +234,7 @@ public final class EcranWarps extends Screen {
             Ui.section(g, f, t("acces"), rx + 14, Math.max(y + 8, ly + 70), rw - 28);
             int ya = Math.max(y + 8, ly + 70) + 16;
             Grade gr = grade(w.rang());
-            String acces = gr == null ? t("tous") : Component.translatable("gui.heraliz_grades.warps.grade_min", gr.nomSansCouleur()).getString();
+            String acces = w.rang() >= ReseauGrades.VueWarp.STAFF ? t("staff_seul") : gr == null ? t("tous") : Component.translatable("gui.heraliz_grades.warps.grade_min", gr.nomSansCouleur()).getString();
             Ui.soft(g, rx + 14, ya + 2, 6, 6, Ui.argb(c, 255));
             g.drawString(f, Ui.lit(acces, Ui.SMALL), rx + 26, ya, Ui.argb(Ui.TEXT, 255), false);
             Ui.chip(g, f, t(w.permis() ? "ouvert" : "ferme"), rx + rw - 14 - (int) Ui.spacedWidth(f, t(w.permis() ? "ouvert" : "ferme")

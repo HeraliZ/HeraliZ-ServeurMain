@@ -9,6 +9,7 @@ familles : usine, quai, jardin... (toutes par défaut) ; --copie : copie des fic
 import argparse
 import importlib.util
 import json
+import math
 import shutil
 import sys
 from pathlib import Path
@@ -27,16 +28,20 @@ VEHICULES_3 = ("bus_", "tanker_", "tractor_")
 CONTENEURS_1 = ("t2_armoire", "t1_bac_roulant", "t1_bac_recyclage", "t2_sac_randonnee", "t2_commode", "t1_matelas", "t2_trousse_secours", "t2_malle", "t1_etagere_garage", "t2_etagere_conserves", "t1_pots_peinture", "t1_palette_cartons")
 CONTENEURS_3 = ("t1_coffre_jouets", "t2_etabli", "t1_benne", "t1_pneus", "t2_caisse_bouteilles", "t1_etal_marche", "t2_buffet", "t1_jerricans", "t3_jerricans_essence", "t4_jerricans", "t2_servante", "t2_vaisselier", "t2_casier_vin", "t2_brouette", "t3_caisse_cartouches", "t3_glaciere_gibier")
 CONTENEURS_2 = ("t2_caisse_outils", "t2_outils_jardin", "t2_boite_aux_lettres", "t2_frigo", "t2_sacs_grain", "t2_glaciere", "t2_coffre_jardin", "t1_mini_frigo", "t1_bibliotheque", "t1_cuisiniere", "t1_range_chaussures", "t1_sacs_poubelle")
+CONTENEURS_4 = ("t1_poussette", "t1_valise_ouverte", "t1_cartons_ecrases", "t1_cartons_demenagement", "t1_poubelle_metal", "t1_poubelle_cuisine", "t1_table_chevet", "t1_caisses_biere", "t1_corbeille_rue", "t1_fut_brule", "t1_tas_vetements", "t1_panier_linge", "t1_sac_a_main", "t1_presentoir_journaux", "t1_classeur_metal", "t1_distributeur_snacks", "t1_caddie_renverse")
+CONTENEURS_5 = ("t1_tiroir_tombe", "t1_meuble_vasque", "t1_chariot_menage", "t1_vestiaire", "t1_cagettes_marche", "t1_frigo_boissons", "t1_sacs_courses", "t1_cartable", "t1_grand_cabas", "t1_fauteuil", "t1_canape", "t1_lave_linge", "t1_bureau_ecolier", "t1_paquets_journaux", "t1_micro_ondes", "t1_element_cuisine", "t1_meuble_tv", "t1_boites_pizza")
+CONTENEURS_6 = ("t2_valise", "t2_tonneau", "t2_valises_anciennes", "t2_seau", "t2_machine_coudre", "t2_materiel_camping", "t2_sacoche", "t2_tondeuse", "t2_cuisiniere_bois", "t2_coffre_bois", "t2_caisse_peche", "t2_clapier", "t2_bidons_lait")
+CONTENEURS_7 = ("t2_caisse_ferme", "t2_boites_chaussures", "t2_panier", "t2_sac_sport", "t2_congelateur_coffre", "t2_ruche", "t2_caisses_pommes", "t2_bottes_paille", "t2_sacs_engrais", "t2_cartons", "t2_bac_rangement", "t2_caisse_lait")
 FAMILLES = [("usine", ("energie", "commande"), 512), ("quai", ("usine", "port", "camp"), 512), ("jardin", ("jardin",), 512),
             ("rue", ("signalisation", "rue", "poteaux"), 512), ("desert", ("desert",), 512),
             ("epaves", ("epaves",), 512),
             ("mobilier", ("mobilier",), 256), ("vehicules_1", ("vehicules",), 1024, VEHICULES_1), ("vehicules_2", ("vehicules",), 1024, VEHICULES_2), ("vehicules_3", ("vehicules",), 1024, VEHICULES_3), ("accidentee", ("vehicules",), 256, ("voiture_accidentee",)), ("moto", ("moto",), 256),
-            ("conteneurs_1", ("conteneurs",), 512, CONTENEURS_1), ("conteneurs_2", ("conteneurs_2",), 512, CONTENEURS_2), ("conteneurs_3", ("conteneurs_3",), 512, CONTENEURS_3)]        # image, programmes, taille
+            ("conteneurs_1", ("conteneurs",), 512, CONTENEURS_1), ("conteneurs_2", ("conteneurs_2",), 512, CONTENEURS_2), ("conteneurs_3", ("conteneurs_3",), 512, CONTENEURS_3), ("conteneurs_4", ("conteneurs_4",), (512, None), CONTENEURS_4), ("conteneurs_5", ("conteneurs_5",), (512, None), CONTENEURS_5), ("conteneurs_6", ("conteneurs_6",), (512, None), CONTENEURS_6), ("conteneurs_7", ("conteneurs_7",), (512, None), CONTENEURS_7)]        # image, programmes, taille
 JAVA = ICI.parents[1] / "src/commun/java/fr/heraliz/decors/BlocsRue2.java"
 
 
 # image : mod dont les blocs existent déjà (ni Java, ni noms) ; ETATS : leurs états de bloc sont réécrits aussi (notre avant est au sud), le modèle entier dans la partie nommée
-AILLEURS = {"epaves": "heralisz_utils", "mobilier": "heraliz_decors", "vehicules_1": "heraliz_loot", "vehicules_2": "heraliz_loot", "vehicules_3": "heraliz_loot", "accidentee": "heraliz_decors", "moto": "heraliz_loot", "conteneurs_1": "heraliz_loot", "conteneurs_2": "heraliz_loot", "conteneurs_3": "heraliz_loot"}
+AILLEURS = {"epaves": "heralisz_utils", "mobilier": "heraliz_decors", "vehicules_1": "heraliz_loot", "vehicules_2": "heraliz_loot", "vehicules_3": "heraliz_loot", "accidentee": "heraliz_decors", "moto": "heraliz_loot", "conteneurs_1": "heraliz_loot", "conteneurs_2": "heraliz_loot", "conteneurs_3": "heraliz_loot", "conteneurs_4": "heraliz_loot", "conteneurs_5": "heraliz_loot", "conteneurs_6": "heraliz_loot", "conteneurs_7": "heraliz_loot"}
 DOSSIER = {"heraliz_loot": "ark/"}                                                                              # dossier des modèles remplacés, sous models/block (conteneurs de butin : « conteneurs »)
 ETATS = {"banc_parc": (None, 0), "banc_parc_casse": (None, 0), "lampadaire_casse": (None, 0), "lampadaire_tombe": ("pied", 0), "voiture_accidentee": ("r0_g", 180)}     # partie, quart de tour (180 : modèle au nez vers le nord)
 
@@ -86,9 +91,55 @@ def modele(ns, chemin, planche, m, particule):
             "render_type": "minecraft:cutout_mipped" if troue else "minecraft:solid", "textures": {"particle": particule}}
 
 
+def serrer(F, W, H):
+    """Range les images au plus serré (rectangles libres les plus grands, meilleur petit reste) ; plusieurs ordres essayés. Vrai si tout tient."""
+    for ordre in (lambda f: (-f.ph, -f.pw), lambda f: (-max(f.pw, f.ph), -min(f.pw, f.ph)), lambda f: -f.pw * f.ph, lambda f: (-f.pw, -f.ph)):
+        libres, ou = [(0, 0, W + 1, H + 1)], []
+        for f in sorted(F, key=ordre):
+            w, h, m = f.pw, f.ph, None
+            for x, y, a, b in libres:
+                if w <= a and h <= b and (m is None or (min(a - w, b - h), y, x) < m): m = (min(a - w, b - h), y, x)
+            if m is None: break
+            _, y, x = m; ou.append((f, x, y)); neuf = []
+            for q in libres:
+                X, Y, a, b = q
+                if x >= X + a or x + w <= X or y >= Y + b or y + h <= Y: neuf.append(q); continue
+                if x > X: neuf.append((X, Y, x - X, b))
+                if x + w < X + a: neuf.append((x + w, Y, X + a - x - w, b))
+                if y > Y: neuf.append((X, Y, a, y - Y))
+                if y + h < Y + b: neuf.append((X, y + h, a, Y + b - y - h))
+            neuf = [q for q in set(neuf) if q[2] >= 2 and q[3] >= 2]; libres = [q for q in neuf if not any(r != q and r[0] <= q[0] and r[1] <= q[1] and r[0] + r[2] >= q[0] + q[2] and r[1] + r[3] >= q[1] + q[3] for r in neuf)]
+        else:
+            for f, x, y in ou: f.x, f.y = x, y
+            return True
+    return False
+
+
+def planche(image, L, taille):
+    """Image d'une famille ; (largeur, None) : hauteur juste suffisante, multiple de 16, images serrées (jamais moins fines que demandé)."""
+    if isinstance(taille, int): return A.Planche(image, L, taille).peindre()
+    larg, haut = taille; P = A.Planche(image, L, larg); ancien, P_ = A.Objet._etageres, None; A.Objet._etageres = staticmethod(serrer)
+    try:
+        P.taille = (larg, 4096); P.ranger(); aire = sum((f.pw + 1) * (f.ph + 1) for f in P.uniques)
+        for h in ([haut] if haut else range(max(64, math.ceil(aire / larg / 0.985 / 16) * 16), 2064, 16)):
+            P.taille = (larg, h)
+            if serrer_essai(P.uniques, larg, h): P_ = P; break
+        if P_ is None: raise SystemExit("trop d'objets pour " + image)
+        for m in L: m.taille = P.taille
+        return P.peindre()
+    finally: A.Objet._etageres = staticmethod(ancien)
+
+
+def serrer_essai(F, W, H):
+    for f in F: f.pw += 1; f.ph += 1
+    ok = serrer(F, W, H)
+    for f in F: f.pw -= 1; f.ph -= 1
+    return ok
+
+
 def ailleurs(image, ns, L, taille, copie):
     """Blocs déjà en jeu d'un autre mod : on ne refait que leur image et leurs modèles (et leurs versions de loin, « _loin »)."""
-    B = A.ASSETS.parent / ns if ns != "heraliz_loot" else ICI.parents[2] / "loot/src/client/resources/assets/heraliz_loot"; M = B / "models/block"; P = A.Planche(image, L, taille).peindre(); t = f"{ns}:block/{image}"; butin = image.startswith("conteneurs"); d_ = "conteneurs" if butin else image
+    B = A.ASSETS.parent / ns if ns != "heraliz_loot" else ICI.parents[2] / "loot/src/client/resources/assets/heraliz_loot"; M = B / "models/block"; P = planche(image, L, taille); t = f"{ns}:block/{image}"; butin = image.startswith("conteneurs"); d_ = "conteneurs" if butin else image
     q = "conteneurs/" if butin else DOSSIER.get(ns, ""); faits = [B / f"textures/block/{image}.png", M / f"{d_}/{image}.mtl"]
     for f in faits: f.parent.mkdir(parents=True, exist_ok=True)
     Image.fromarray(P.img, "RGBA").save(faits[0], optimize=True); F.ecrire(faits[1], F.MTL.format(t=t))
@@ -104,7 +155,7 @@ def ailleurs(image, ns, L, taille, copie):
             i = B / f"models/item/{m.nom}.json"; F.ecrire(e, json.dumps({"variants": v}, indent=1) + "\n"); F.ecrire(i, json.dumps({"parent": f"{ns}:block/{m.nom}"}, indent=1) + "\n"); faits += [e, i]
     if copie:
         for f in faits: c = copie.parent / ns / f.relative_to(B); c.parent.mkdir(parents=True, exist_ok=True); shutil.copyfile(f, c)
-    print(f"[rue2] {image} ({ns}) : {', '.join('%s %d' % (m.nom, m.compte()) for m in L)} faces ; image {taille} x {taille} remplie à {P.plein:.0%} (finesse x {P.k:.2f})")
+    print(f"[rue2] {image} ({ns}) : {', '.join('%s %d' % (m.nom, m.compte()) for m in L)} faces ; image {P.taille[0]} x {P.taille[1]} remplie à {P.plein:.0%} (finesse x {P.k:.2f})")
 
 
 def langues(L, B):

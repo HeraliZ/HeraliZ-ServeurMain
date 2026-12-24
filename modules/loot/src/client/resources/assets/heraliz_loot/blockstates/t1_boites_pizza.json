@@ -1,16 +1,19 @@
 {
  "variants": {
-  "facing=north": {
-   "model": "heraliz_loot:block/hd/t1_boites_pizza"
-  },
-  "facing=east": {
-   "model": "heraliz_loot:block/hd/t1_boites_pizza"
-  },
   "facing=south": {
-   "model": "heraliz_loot:block/hd/t1_boites_pizza"
+   "model": "heraliz_loot:block/conteneurs/t1_boites_pizza"
   },
   "facing=west": {
-   "model": "heraliz_loot:block/hd/t1_boites_pizza"
+   "model": "heraliz_loot:block/conteneurs/t1_boites_pizza",
+   "y": 90
+  },
+  "facing=north": {
+   "model": "heraliz_loot:block/conteneurs/t1_boites_pizza",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "heraliz_loot:block/conteneurs/t1_boites_pizza",
+   "y": 270
   }
  }
 }

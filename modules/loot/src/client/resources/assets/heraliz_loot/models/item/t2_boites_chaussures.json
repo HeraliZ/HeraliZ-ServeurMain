@@ -1,1 +1,3 @@
-{"parent": "heraliz_loot:block/t2_boites_chaussures"}
+{
+ "parent": "heraliz_loot:block/conteneurs/t2_boites_chaussures"
+}

@@ -60,16 +60,21 @@ import java.util.UUID;
  * la boutique (« vip » = Rescapé et plus, ou un grade précis) : le serveur refuse les autres, et une zone VIP
  * ({@link ZonesVip}) empêche d'y entrer autrement. Le staff (op connecté sur AuthMe) va partout, sans délai.
  * <p>
- * Staff : {@code /warp set <nom> [vip|rescape|traqueur|roi_de_la_zone]} (à l'endroit et dans le sens où il se tient),
+ * Staff : {@code /warp set <nom> [vip|rescape|traqueur|roi_de_la_zone|staff]} (à l'endroit et dans le sens où il se tient),
  * {@code del <nom>}, {@code liste}, {@code nom <nom> <texte>}, {@code description <nom> <texte>}, {@code icone <nom>} (objet
  * en main). Warps gardés hors du monde : {@code heraliz_grades/warps.json}. Le joueur ne fait que DEMANDER un warp par son
  * nom : lieu, grade et règles sont décidés ici. Fil serveur seulement.
+ * <p>
+ * 24/12, « staff » : warp des lieux de la carte, un par ville et par grand lieu, que le lot de commandes de la nouvelle carte
+ * pose depuis la console ({@code execute in … positioned … rotated … run warp set <nom> staff}). Un joueur ne le voit ni dans
+ * le menu ni dans les propositions, et « Warp inconnu » lui répond : il ne choisit jamais où il arrive sur la carte.
  */
 final class WarpsServeur {
     private static final Logger LOG = LogUtils.getLogger();
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
     private static final ResourceKey<Level> SPAWN = ResourceKey.create(Registries.DIMENSION, new ResourceLocation("heralisz", "spawn"));
-    private static final int DELAI_TICKS = 60, MAX_WARPS = 32;
+    private static final int DELAI_TICKS = 60, MAX_WARPS = 32, MAX_WARPS_STAFF = 64;
+    private static final int RANG_STAFF = ReseauGrades.VueWarp.STAFF;
     private static final long ANTI_SPAM_MS = 1000;
     private static final Set<String> RESERVES = Set.of("set", "del", "liste", "nom", "description", "icone");
     private static final String CLE_COMBAT = "heralisz:combat_jusqua", DRAPEAU_MATCH = "heralisz:en_match";
@@ -118,10 +123,17 @@ final class WarpsServeur {
     }
 
     private static boolean permis(ServerPlayer p, Warp w) {
+        if (duStaff(w)) return staff(p);
         return w.rang() <= 0 || staff(p) || p.isCreative() || p.isSpectator() || GradesApi.rangBoutique(p.getUUID()) >= w.rang();
     }
 
+    /** Lieu de la carte réservé au staff : n'existe pas pour un joueur. */
+    private static boolean duStaff(Warp w) {
+        return w.rang() >= RANG_STAFF;
+    }
+
     private static Component nomGrade(int rang) {
+        if (rang >= RANG_STAFF) return Component.translatableWithFallback("heraliz_grades.warp.staff", "staff");
         for (Grade g : Grade.values()) if (g.type == Grade.Type.BOUTIQUE && g.rang == rang) return g.nom();
         return Component.literal("VIP");
     }
@@ -129,7 +141,7 @@ final class WarpsServeur {
     /** Demande d'aller à un warp (menu ou /warp <nom>) : vérifie tout, puis lance le délai (ou téléporte le staff). */
     private static int aller(ServerPlayer p, String id) {
         Warp w = WARPS.get(id.toLowerCase(Locale.ROOT));
-        if (w == null) return refus(p, Component.translatableWithFallback("heraliz_grades.warp.inconnu", "Warp inconnu : %s", id));
+        if (w == null || duStaff(w) && !staff(p)) return refus(p, Component.translatableWithFallback("heraliz_grades.warp.inconnu", "Warp inconnu : %s", id));
         ServerLevel monde = p.server.getLevel(w.monde());
         if (monde == null) return refus(p, Component.translatableWithFallback("heraliz_grades.warp.monde_absent", "Ce warp mène à un monde absent."));
         if (staff(p)) {
@@ -206,10 +218,12 @@ final class WarpsServeur {
     // ------------------------------------------------------------------ menu
     static void envoyerMenu(ServerPlayer p) {
         List<ReseauGrades.VueWarp> vues = new ArrayList<>();
+        boolean staff = staff(p);
         for (Warp w : WARPS.values()) {
+            if (duStaff(w) && !staff) continue;
             vues.add(new ReseauGrades.VueWarp(w.id(), w.nom(), w.description(), w.monde().location().toString(), w.rang(), permis(p, w), icone(w)));
         }
-        ReseauGrades.CANAL.send(PacketDistributor.PLAYER.with(() -> p), new ReseauGrades.EtatWarps(vues, auSpawn(p) || staff(p)));
+        ReseauGrades.CANAL.send(PacketDistributor.PLAYER.with(() -> p), new ReseauGrades.EtatWarps(vues, auSpawn(p) || staff));
     }
 
     private static ItemStack icone(Warp w) {
@@ -219,9 +233,10 @@ final class WarpsServeur {
     }
 
     // ------------------------------------------------------------------ commandes
-    private static final SuggestionProvider<CommandSourceStack> NOMS = (c, b) -> SharedSuggestionProvider.suggest(WARPS.keySet(), b);
+    private static final SuggestionProvider<CommandSourceStack> NOMS = (c, b) -> SharedSuggestionProvider.suggest(
+            WARPS.values().stream().filter(w -> !duStaff(w) || droitStaff(c.getSource())).map(Warp::id), b);
     private static final SuggestionProvider<CommandSourceStack> GRADES = (c, b) -> SharedSuggestionProvider.suggest(
-            List.of("aucun", "vip", "rescape", "traqueur", "roi_de_la_zone"), b);
+            List.of("aucun", "vip", "rescape", "traqueur", "roi_de_la_zone", "staff"), b);
 
     private static boolean droitStaff(CommandSourceStack s) {
         return s.getEntity() instanceof ServerPlayer p ? staff(p) : CommandesGrades.console(s);
@@ -258,24 +273,29 @@ final class WarpsServeur {
             case "vip", "rescape" -> 1;
             case "traqueur" -> 2;
             case "roi_de_la_zone", "roi" -> 3;
+            case "staff" -> RANG_STAFF;
             default -> 0;
         };
     }
 
-    private static int poser(CommandContext<CommandSourceStack> c, String grade) throws CommandSyntaxException {
-        ServerPlayer p = c.getSource().getPlayerOrException();
+    /** À l'endroit et dans le sens de celui qui tape ; à la console, ceux donnés par {@code execute in … positioned … rotated …}. */
+    private static int poser(CommandContext<CommandSourceStack> c, String grade) {
+        CommandSourceStack ici = c.getSource();
+        int rang = rang(grade);
         String id = StringArgumentType.getString(c, "nom").toLowerCase(Locale.ROOT);
         if (RESERVES.contains(id)) {
             c.getSource().sendFailure(Component.translatableWithFallback("heraliz_grades.warp.nom_reserve", "Ce nom est réservé : %s", id));
             return 0;
         }
         Warp avant = WARPS.get(id);
-        if (avant == null && WARPS.size() >= MAX_WARPS) {
-            c.getSource().sendFailure(Component.translatableWithFallback("heraliz_grades.warp.trop", "%s warps au plus.", String.valueOf(MAX_WARPS)));
+        boolean staff = rang >= RANG_STAFF;
+        int max = staff ? MAX_WARPS_STAFF : MAX_WARPS;
+        if ((avant == null || duStaff(avant) != staff) && WARPS.values().stream().filter(x -> duStaff(x) == staff).count() >= max) {
+            c.getSource().sendFailure(Component.translatableWithFallback("heraliz_grades.warp.trop", "%s warps au plus.", String.valueOf(max)));
             return 0;
         }
-        Warp w = new Warp(id, avant == null ? id : avant.nom(), avant == null ? "" : avant.description(), p.level().dimension(), p.position(),
-                p.getYRot(), p.getXRot(), rang(grade), avant == null ? "minecraft:compass" : avant.icone());
+        Warp w = new Warp(id, avant == null ? id : avant.nom(), avant == null ? "" : avant.description(), ici.getLevel().dimension(), ici.getPosition(),
+                ici.getRotation().y, ici.getRotation().x, rang, avant == null ? "minecraft:compass" : avant.icone());
         WARPS.put(id, w);
         sauver();
         c.getSource().sendSuccess(() -> Component.translatableWithFallback("heraliz_grades.warp.pose", "Warp « %s » posé ici (%s).", id,

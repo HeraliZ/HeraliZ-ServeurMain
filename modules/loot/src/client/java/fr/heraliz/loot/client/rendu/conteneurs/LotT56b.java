@@ -2,8 +2,6 @@ package fr.heraliz.loot.client.rendu.conteneurs;
 
 import fr.heraliz.loot.client.rendu.mesh.MeshBuilder;
 
-import java.util.Random;
-
 import static fr.heraliz.loot.client.rendu.conteneurs.AtlasUsure.*;
 import static fr.heraliz.loot.client.rendu.conteneurs.KitUsure.*;
 import static fr.heraliz.loot.client.rendu.conteneurs.LotT56Atlas.*;

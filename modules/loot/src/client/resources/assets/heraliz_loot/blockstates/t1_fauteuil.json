@@ -1,16 +1,19 @@
 {
  "variants": {
-  "facing=north": {
-   "model": "heraliz_loot:block/hd/t1_fauteuil"
-  },
-  "facing=east": {
-   "model": "heraliz_loot:block/hd/t1_fauteuil"
-  },
   "facing=south": {
-   "model": "heraliz_loot:block/hd/t1_fauteuil"
+   "model": "heraliz_loot:block/conteneurs/t1_fauteuil"
   },
   "facing=west": {
-   "model": "heraliz_loot:block/hd/t1_fauteuil"
+   "model": "heraliz_loot:block/conteneurs/t1_fauteuil",
+   "y": 90
+  },
+  "facing=north": {
+   "model": "heraliz_loot:block/conteneurs/t1_fauteuil",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "heraliz_loot:block/conteneurs/t1_fauteuil",
+   "y": 270
   }
  }
 }

@@ -8,7 +8,6 @@ import static fr.heraliz.loot.client.rendu.conteneurs.KitUsure.*;
 import static fr.heraliz.loot.client.rendu.conteneurs.LotT56Atlas.*;
 import static fr.heraliz.loot.client.rendu.conteneurs.LotT56Kit.*;
 import static fr.heraliz.loot.client.rendu.mesh.MeshBuilder.p;
-import static fr.heraliz.loot.client.rendu.mesh.MeshBuilder.v;
 
 /**
  * Lot T6c (10/10, « que les joueurs ne croisent pas toujours le même bloc à loot ») : conteneurs T6 de plus, tous

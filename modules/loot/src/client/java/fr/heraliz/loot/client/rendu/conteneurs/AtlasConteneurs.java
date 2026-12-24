@@ -17,9 +17,9 @@ public final class AtlasConteneurs {
             "loot_hd",        // 0 militaire T4-T6 (AtlasLoot)
             "loot_hd_civil",  // 1 civil T2-T3 (AtlasCivil)
             "loot_hd_usure",  // 2 usure commune : coulures, taches, scotch, matières vieillies (AtlasUsure)
-            "loot_hd_t1a",    // 3 lot T1a
-            "loot_hd_t1b",    // 4 lot T1b
-            "loot_hd_t2b",    // 5 lot T2b
+            "loot_hd_t1a",    // 3 retirée (conteneurs refaits en modèles ordinaires) : la place reste, les numéros sont écrits dans les matières
+            "loot_hd_t1b",    // 4 retirée (conteneurs refaits en modèles ordinaires) : la place reste, les numéros sont écrits dans les matières
+            "loot_hd_t2b",    // 5 retirée (conteneurs refaits en modèles ordinaires) : la place reste, les numéros sont écrits dans les matières
             "loot_hd_t3b",    // 6 lot T3b
             "loot_hd_t4b",    // 7 lot T4b
             "loot_hd_t56",    // 8 lot T56

@@ -1237,5 +1237,8 @@
   "message.heraliz_grades.argent.bourses": "Кошельки при тебе: %s (продай их Миле)",
   "message.heraliz_grades.argent.capsules": "Капсулы: %s на счёте, %s при тебе",
   "message.heraliz_grades.argent.pb": "Очки магазина: %s PB",
-  "message.heraliz_grades.argent.rien": "Гералы дают задания и Мила, на спавне"
+  "message.heraliz_grades.argent.rien": "Гералы дают задания и Мила, на спавне",
+  "gui.heraliz_grades.warps.staff": "Персонал",
+  "gui.heraliz_grades.warps.staff_seul": "Только для персонала",
+  "heraliz_grades.warp.staff": "персонал"
 }

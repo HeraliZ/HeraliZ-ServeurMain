@@ -1,1 +1,3 @@
-{"parent": "heraliz_loot:block/hd/t2_congelateur_coffre"}
+{
+ "parent": "heraliz_loot:block/conteneurs/t2_congelateur_coffre"
+}

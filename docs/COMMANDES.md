@@ -29,7 +29,7 @@ mais toujours utilisables si on les tape), `serveur/commands.yml`.
 | `/coeur deplacer` | CRac | déplacer le cœur du clan |
 | `/purge` | CRac | créneaux de la Purge ; `forcer` : op. 15/11 : Purge arrêtée (`purge.json`), commande proposée au staff seulement |
 | `/tpa <joueur>` (`accepter [joueur]`, `refuser [joueur]`) | Grades | téléportation vers un joueur |
-| `/warp` | Grades | menu des warps du spawn (`set`, `del`… : staff) |
+| `/warp` | Grades | menu des warps du spawn (`set`, `del`… : staff ; `set <nom> staff` : lieu de la carte, pour le staff seulement, que les joueurs ne voient pas) |
 | `/kit` | Grades | kit du grade |
 | `/boutique`, `/pb`, `/trade` | Grades | boutique en jeu, solde de PB, échange entre joueurs |
 | `/hdv` | Grades | hôtel des ventes (aussi le PNJ commissaire-priseur `commissaire`) : acheter, vendre (toujours un prix en hérals, un prix en PB en plus si le vendeur veut : l'acheteur choisit ; achat en hérals au prix affiché, en PB avec une taxe de 10 % payée par l'acheteur en plus du prix (100 -> 110, le vendeur reçoit 100, 10 brûlés), `frais_pb_pourcent` ; taxe de mise en vente de 12,5 % du prix en hérals payée à la publication, jamais rendue, `taxe_mise_en_vente_pourcent`), mes ventes ; au spawn seulement, jamais en combat, à terre, en match ni au tutoriel ; réglages `config/heraliz_grades/hdv.json` (5 ventes, 12 / 24 / 48 h ; prix en PB sans plafond selon la rareté depuis le 15/11, seulement celui du site), données et journal dans `heraliz_grades/hdv/` à la racine du serveur |

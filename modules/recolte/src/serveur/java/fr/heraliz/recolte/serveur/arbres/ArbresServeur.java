@@ -50,6 +50,9 @@ public final class ArbresServeur {
     /** Tronçons dont les souches ont déjà été reprises depuis le démarrage. */
     private static final LongOpenHashSet SCRUTES = new LongOpenHashSet();
     static int reprises;
+    /** Un vrai arbre vient d'être vu dans un tronçon : dit à {@code Apparition} au prochain tick, jamais pendant le chargement du monde (le monde principal
+     *  n'existe pas encore quand Minecraft cherche le point de départ d'une carte neuve : le serveur plantait au démarrage, banc du 24/12). */
+    private static boolean decouverte;
 
     public static void brancher() {
         ReseauRecolte.COUP_SERVEUR.brancher(Abattage::coup);
@@ -97,11 +100,16 @@ public final class ArbresServeur {
         A_ELAGUER.clear();
         SCRUTES.clear();
         SCRUTES.trim();
+        decouverte = false;
         Repousse.repousses = Repousse.jeunes = Repousse.rattrapes = reprises = 0;
     }
 
     /** Fin de chaque tick. */
     public static void tick(MinecraftServer s, ServerLevel carte) {
+        if (decouverte) {
+            decouverte = false;
+            fr.heraliz.recolte.serveur.Apparition.arbresChanges(s);
+        }
         if (!Abattage.rienNeTombe()) {
             Abattage.suivre();
         }
@@ -172,7 +180,7 @@ public final class ArbresServeur {
                 f.vraisArbres = true;
                 f.setDirty();
                 HeralizRecolte.LOG.info("[recolte] cette carte a de vrais arbres : plus d'arbre a abattre pose par le serveur");
-                l.getServer().execute(() -> fr.heraliz.recolte.serveur.Apparition.arbresChanges(l.getServer()));
+                decouverte = true;
             }
             if (!t.maybeHas(ArbresServeur::souche)) {
                 continue;

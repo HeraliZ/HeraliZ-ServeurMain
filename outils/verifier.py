@@ -50,6 +50,9 @@ Contrôles :
                        (outils/accessoires_3d.py --verifier) ;
   - verif_accessoires : chaque accessoire TaCZ bien placé sur chaque arme qui l'accepte, ni flottant, ni traversant,
                        ni invisible (outils/verif_accessoires.py ; défauts acceptés listés dans l'outil) ;
+  - trouees          : images trouées des blocs (feuillages, grillages, lettres) sans point « à moitié vide » : le jeu des joueurs
+                       (Embeddium) dessine dès 0,1 d'opacité, ces points y font des taches et des liserés sombres
+                       (outils/images_trouees.py --verifier) ;
   - polices          : une seule copie des polices DM Sans, Onest et Oswald, dans le noyau ; les polices des modules la
                        citent (outils/polices_partagees.py --verifier) ;
   - synchro          : listes envoyées par différences (liste Tab, tags de clan, liste vocale, 21/11) : les trois copies
@@ -206,7 +209,7 @@ def controle_dessins():
 
 def controles_images(choisis):
     """Contrôles qui lisent les images avec numpy et Pillow (logos, icônes des accessoires, chargeurs 3D, accessoires
-    tenus en main, placement des accessoires) ; sans ces bibliothèques, sautés. Rend le nombre de problèmes. Sur GitHub :
+    tenus en main, placement des accessoires, images trouées) ; sans ces bibliothèques, sautés. Rend le nombre de problèmes. Sur GitHub :
     job « images » de branches.yml (21/11), sans aucun secret, avec numpy et Pillow figés (outils/requis_images.txt)."""
     erreurs = 0
     # logo « M » de Max Stuff retiré des icônes (choix du propriétaire, 11/10) : un gunpack remis à neuf le ramènerait.
@@ -272,6 +275,15 @@ def controles_images(choisis):
                 if l.startswith("[verif_accessoires]") and "problème(s)" not in l:
                     print(l.strip())
             print("[verif_accessoires] détail et images : python outils/verif_accessoires.py --rapport --images")
+            erreurs += 1
+    # images trouées des blocs (24/12) : un point d'opacité entre 0,1 et 0,5 est dessiné plein et sombre par Embeddium (les carrés
+    # noirs derrière les feuilles des arbres). numpy et Pillow : sans eux, sauté comme les logos.
+    if not (importlib.util.find_spec("numpy") and importlib.util.find_spec("PIL")):
+        print("[trouees] numpy ou Pillow absent : images trouées non contrôlées (à faire sur un PC)")
+    else:
+        code, out = lancer([str(O / "images_trouees.py"), "--verifier"])
+        if code != 0:
+            print("\n".join(l for l in out.splitlines() if l.strip()))
             erreurs += 1
     return erreurs
 

@@ -79,7 +79,10 @@ public final class LodConteneurs {
         if (noms.isEmpty()) for (String n : Conteneurs.noms()) noms.add(n);
         sortie.mkdirs();
         pages = new BufferedImage[AtlasConteneurs.NOMS.length];
-        for (int k = 0; k < pages.length; k++) pages[k] = ImageIO.read(new File(textures, AtlasConteneurs.NOMS[k] + ".png"));
+        for (int k = 0; k < pages.length; k++) {
+            File image = new File(textures, AtlasConteneurs.NOMS[k] + ".png");
+            if (image.exists()) pages[k] = ImageIO.read(image);   // page retirée : plus aucun conteneur ne la lit
+        }
         File dossierRendus = new File(sortie, "rendus");
         if (!rendus.isEmpty()) dossierRendus.mkdirs();
 

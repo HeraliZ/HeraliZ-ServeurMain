@@ -13,10 +13,10 @@ on:
   workflow_dispatch:
     inputs:
       source:
-        description: "Où est la nouvelle carte : dossier /carte_nouvelle du Ptero (conseillé) ou archive .zip d'une Release GitHub"
+        description: "Où est la nouvelle carte : Release GitHub (la nouvelle île, fabriquée par outils/ile) ou dossier /carte_nouvelle du Ptero"
         type: choice
-        options: [dossier_ptero, release]
-        default: dossier_ptero
+        options: [release, dossier_ptero]
+        default: release
       release_tag:
         description: "Source « release » : tag de la Release qui contient l'archive .zip de la carte"
         type: string

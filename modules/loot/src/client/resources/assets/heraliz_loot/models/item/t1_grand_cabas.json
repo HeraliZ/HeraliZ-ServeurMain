@@ -1,1 +1,3 @@
-{"parent": "heraliz_loot:block/hd/t1_grand_cabas"}
+{
+ "parent": "heraliz_loot:block/conteneurs/t1_grand_cabas"
+}
