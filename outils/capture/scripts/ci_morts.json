@@ -1,6 +1,6 @@
 {
  "_lisez_moi": [
-  "Quarante morts et réapparitions au même endroit, devant 120 coffres pleins : cherche « Failed to store chunk » dans le journal du serveur (enregistrement raté d'un morceau de carte). Écrit par un programme de l'atelier du 24/12."
+  "Quarante morts au même endroit, devant 120 coffres pleins, avec deux à trois secondes sur l'écran de mort (le morceau de carte a le temps de se décharger et d'être redemandé) : cherche « Failed to store chunk » dans le journal du serveur (enregistrement raté d'un morceau de carte). Écrit par un programme de l'atelier du 24/12."
  ],
  "options": {
   "largeur": 1280
@@ -401,7 +401,7 @@
    "console": "kill @j"
   },
   {
-   "attendre": 14
+   "attendre": 34
   },
   {
    "reapparaitre": true
@@ -425,7 +425,7 @@
    "console": "kill @j"
   },
   {
-   "attendre": 17
+   "attendre": 41
   },
   {
    "reapparaitre": true
@@ -449,7 +449,7 @@
    "console": "kill @j"
   },
   {
-   "attendre": 20
+   "attendre": 48
   },
   {
    "reapparaitre": true
@@ -473,7 +473,7 @@
    "console": "kill @j"
   },
   {
-   "attendre": 23
+   "attendre": 55
   },
   {
    "reapparaitre": true
@@ -497,7 +497,7 @@
    "console": "kill @j"
   },
   {
-   "attendre": 26
+   "attendre": 62
   },
   {
    "reapparaitre": true
@@ -521,7 +521,7 @@
    "console": "kill @j"
   },
   {
-   "attendre": 14
+   "attendre": 69
   },
   {
    "reapparaitre": true
@@ -545,7 +545,7 @@
    "console": "kill @j"
   },
   {
-   "attendre": 17
+   "attendre": 34
   },
   {
    "reapparaitre": true
@@ -569,7 +569,7 @@
    "console": "kill @j"
   },
   {
-   "attendre": 20
+   "attendre": 41
   },
   {
    "reapparaitre": true
@@ -593,7 +593,7 @@
    "console": "kill @j"
   },
   {
-   "attendre": 23
+   "attendre": 48
   },
   {
    "reapparaitre": true
@@ -617,7 +617,7 @@
    "console": "kill @j"
   },
   {
-   "attendre": 26
+   "attendre": 55
   },
   {
    "reapparaitre": true
@@ -641,7 +641,7 @@
    "console": "kill @j"
   },
   {
-   "attendre": 14
+   "attendre": 62
   },
   {
    "reapparaitre": true
@@ -665,7 +665,7 @@
    "console": "kill @j"
   },
   {
-   "attendre": 17
+   "attendre": 69
   },
   {
    "reapparaitre": true
@@ -689,7 +689,7 @@
    "console": "kill @j"
   },
   {
-   "attendre": 20
+   "attendre": 34
   },
   {
    "reapparaitre": true
@@ -713,7 +713,7 @@
    "console": "kill @j"
   },
   {
-   "attendre": 23
+   "attendre": 41
   },
   {
    "reapparaitre": true
@@ -737,7 +737,7 @@
    "console": "kill @j"
   },
   {
-   "attendre": 26
+   "attendre": 48
   },
   {
    "reapparaitre": true
@@ -761,7 +761,7 @@
    "console": "kill @j"
   },
   {
-   "attendre": 14
+   "attendre": 55
   },
   {
    "reapparaitre": true
@@ -785,7 +785,7 @@
    "console": "kill @j"
   },
   {
-   "attendre": 17
+   "attendre": 62
   },
   {
    "reapparaitre": true
@@ -809,7 +809,7 @@
    "console": "kill @j"
   },
   {
-   "attendre": 20
+   "attendre": 69
   },
   {
    "reapparaitre": true
@@ -833,7 +833,7 @@
    "console": "kill @j"
   },
   {
-   "attendre": 23
+   "attendre": 34
   },
   {
    "reapparaitre": true
@@ -857,7 +857,7 @@
    "console": "kill @j"
   },
   {
-   "attendre": 26
+   "attendre": 41
   },
   {
    "reapparaitre": true
@@ -881,7 +881,7 @@
    "console": "kill @j"
   },
   {
-   "attendre": 14
+   "attendre": 48
   },
   {
    "reapparaitre": true
@@ -905,7 +905,7 @@
    "console": "kill @j"
   },
   {
-   "attendre": 17
+   "attendre": 55
   },
   {
    "reapparaitre": true
@@ -929,7 +929,7 @@
    "console": "kill @j"
   },
   {
-   "attendre": 20
+   "attendre": 62
   },
   {
    "reapparaitre": true
@@ -953,7 +953,7 @@
    "console": "kill @j"
   },
   {
-   "attendre": 23
+   "attendre": 69
   },
   {
    "reapparaitre": true
@@ -977,7 +977,7 @@
    "console": "kill @j"
   },
   {
-   "attendre": 26
+   "attendre": 34
   },
   {
    "reapparaitre": true
@@ -1001,7 +1001,7 @@
    "console": "kill @j"
   },
   {
-   "attendre": 14
+   "attendre": 41
   },
   {
    "reapparaitre": true
@@ -1025,7 +1025,7 @@
    "console": "kill @j"
   },
   {
-   "attendre": 17
+   "attendre": 48
   },
   {
    "reapparaitre": true
@@ -1049,7 +1049,7 @@
    "console": "kill @j"
   },
   {
-   "attendre": 20
+   "attendre": 55
   },
   {
    "reapparaitre": true
@@ -1073,7 +1073,7 @@
    "console": "kill @j"
   },
   {
-   "attendre": 23
+   "attendre": 62
   },
   {
    "reapparaitre": true
@@ -1097,7 +1097,7 @@
    "console": "kill @j"
   },
   {
-   "attendre": 26
+   "attendre": 69
   },
   {
    "reapparaitre": true
@@ -1121,7 +1121,7 @@
    "console": "kill @j"
   },
   {
-   "attendre": 14
+   "attendre": 34
   },
   {
    "reapparaitre": true
@@ -1145,7 +1145,7 @@
    "console": "kill @j"
   },
   {
-   "attendre": 17
+   "attendre": 41
   },
   {
    "reapparaitre": true
@@ -1169,7 +1169,7 @@
    "console": "kill @j"
   },
   {
-   "attendre": 20
+   "attendre": 48
   },
   {
    "reapparaitre": true
@@ -1193,7 +1193,7 @@
    "console": "kill @j"
   },
   {
-   "attendre": 23
+   "attendre": 55
   },
   {
    "reapparaitre": true
@@ -1217,7 +1217,7 @@
    "console": "kill @j"
   },
   {
-   "attendre": 26
+   "attendre": 62
   },
   {
    "reapparaitre": true
@@ -1241,7 +1241,7 @@
    "console": "kill @j"
   },
   {
-   "attendre": 14
+   "attendre": 69
   },
   {
    "reapparaitre": true
@@ -1265,7 +1265,7 @@
    "console": "kill @j"
   },
   {
-   "attendre": 17
+   "attendre": 34
   },
   {
    "reapparaitre": true
@@ -1289,7 +1289,7 @@
    "console": "kill @j"
   },
   {
-   "attendre": 20
+   "attendre": 41
   },
   {
    "reapparaitre": true
@@ -1313,7 +1313,7 @@
    "console": "kill @j"
   },
   {
-   "attendre": 23
+   "attendre": 48
   },
   {
    "reapparaitre": true
@@ -1337,7 +1337,7 @@
    "console": "kill @j"
   },
   {
-   "attendre": 26
+   "attendre": 55
   },
   {
    "reapparaitre": true
