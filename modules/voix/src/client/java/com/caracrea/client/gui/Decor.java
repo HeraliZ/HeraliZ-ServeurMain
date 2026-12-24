@@ -79,7 +79,7 @@ final class Decor {
         float k = 1.05F * (1 + 0.30F * (float) (Math.log(Math.max(1, zoom)) / Math.log(2)));
         float large = Math.max(l, h * FORMAT) * k;
         float haut = large / FORMAT;
-        float v = MILIEU_V + (0.95F - vise) * (vise > 0.95F ? 0.10F : 0.27F) - pitch * 0.0016F;
+        float v = MILIEU_V + (0.95F - vise) * (vise > 0.95F ? 0.10F : 0.27F) + pitch * 0.0025F;
         float x = Mth.clamp(cx - PIEDS_U * large + 1.6F * Mth.sin(temps * 0.21F), l - large, 0);
         float y = Mth.clamp(milieu - v * haut + 1.0F * Mth.sin(temps * 0.17F + 1), h - haut, 0);
         float flou = Mth.clamp((zoom - 1.15F) / 0.75F, 0, 1) * Mth.clamp((vise - 0.35F) / 0.4F, 0, 1);

@@ -118,25 +118,70 @@ final class DetailPainter {
         }
     }
 
-    /** Un bras en deux blocs : la manche (ou le haut du bras), puis l'avant-bras et la main. */
+    /** Un bras en deux blocs : la manche, puis l'avant-bras et la main ; un bras nu d'une traite. */
     private static void bras(Canvas canvas, Look l, Part part, Slot slot) {
         float coupe = CharacterModelSpec.armSplit(l.shirt);
         int x = slot.u * Canvas.SCALE;
         int y = slot.v * Canvas.SCALE;
         int bas = y + CharacterModelSpec.armLowerRow(coupe) * 8;
         int lignes = Math.round(coupe * 8);
+        boolean nu = coupe == CharacterModelSpec.WHOLE_ARM;
         for (Face face : Face.SIDES) {
             Surface s = LimbPainter.face(l, part, face, 2);
             int cx = x + 32 * face.ordinal();              // droite, devant, gauche, derrière : dans l'ordre du dépliage
             copier(canvas, s, cx, y + 32, 0, lignes);
-            copier(canvas, s, cx, bas + 32, lignes, s.h);
+            if (!nu) {
+                copier(canvas, s, cx, bas + 32, lignes - Math.round(CharacterModelSpec.ARM_OVERLAP * 8), s.h);
+            }
         }
         copier(canvas, LimbPainter.face(l, part, Face.TOP, 2), x + 32, y, 0, 32);
-        copier(canvas, LimbPainter.face(l, part, Face.BOTTOM, 2), x + 64, bas, 0, 32);
+        copier(canvas, LimbPainter.face(l, part, Face.BOTTOM, 2), x + 64, nu ? y : bas, 0, 32);
+        if (nu) {
+            return;
+        }
         // l'intérieur de la manche, à son bord
         Surface bord = new Surface(32, 32, 2);
-        LimbPainter.uni(bord, l.manche > 0 ? l.haut : l.skin, l.manche > 0 ? 0.42F : 0.84F);
+        LimbPainter.uni(bord, l.haut, 0.42F);
         copier(canvas, bord, x + 64, y, 0, 32);
+    }
+
+    /**
+     * Prolonge d'un point chaque face peinte du corps, là où l'atlas est vide autour d'elle : tout au bord d'une boîte, l'arrondi
+     * de la carte graphique peut lire le point voisin, qui serait transparent. Pas les cheveux : leurs pointes sont découpées.
+     */
+    static void prolonger(Canvas canvas, Appearance a) {
+        int bas = Slot.HAIR.v * Canvas.SCALE;
+        for (BoxSpec box : CharacterModelSpec.visible(a)) {
+            if (box.material() == Material.HAIR) {
+                continue;
+            }
+            for (Face face : Face.VALUES) {
+                if ((box.faces() & bit(face)) != 0) {
+                    Rect r = rect(box, face);
+                    int x1 = r.x() + r.w() - 1;
+                    int y1 = r.y() + r.h() - 1;
+                    for (int x = r.x(); x <= x1; x++) {
+                        voisin(canvas, x, r.y(), x, r.y() - 1, bas);
+                        voisin(canvas, x, y1, x, y1 + 1, bas);
+                    }
+                    for (int y = r.y(); y <= y1; y++) {
+                        voisin(canvas, r.x(), y, r.x() - 1, y, bas);
+                        voisin(canvas, x1, y, x1 + 1, y, bas);
+                    }
+                }
+            }
+        }
+    }
+
+    /** Copie un point dans la case voisine si elle existe et n'est à personne. */
+    private static void voisin(Canvas canvas, int x, int y, int versX, int versY, int bas) {
+        int cote = canvas.size();
+        if (versX >= 0 && versY >= 0 && versX < cote && versY < bas) {
+            int[] p = canvas.pixels();
+            if (p[versY * cote + versX] >>> 24 == 0) {
+                p[versY * cote + versX] = p[y * cote + x];
+            }
+        }
     }
 
     private static void copier(Canvas canvas, Surface s, int x, int y, int y0, int y1) {

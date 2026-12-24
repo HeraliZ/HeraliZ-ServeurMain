@@ -76,6 +76,7 @@ public final class SkinPainter {
         Canvas canvas = new Canvas(Canvas.DETAIL_SIZE);
         DetailPainter.paint(canvas, appearance);
         tete(canvas, appearance, state);
+        DetailPainter.prolonger(canvas, appearance);
         return canvas;
     }
 

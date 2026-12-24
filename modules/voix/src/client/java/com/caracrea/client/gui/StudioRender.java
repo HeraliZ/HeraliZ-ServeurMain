@@ -36,7 +36,8 @@ final class StudioRender {
         pose.pushPose();
         pose.translate(x, pieds, 50);
         pose.mulPoseMatrix(new Matrix4f().scaling(echelle, echelle * souffle, -echelle));
-        Quaternionf vue = new Quaternionf().rotateX((float) Math.toRadians(pitch));
+        // dans ce repère, un angle positif montrerait le dessous des semelles
+        Quaternionf vue = new Quaternionf().rotateX((float) Math.toRadians(-pitch));
         pose.mulPose(new Quaternionf().rotateZ((float) Math.PI).mul(vue));
         EntityRenderDispatcher rendu = Minecraft.getInstance().getEntityRenderDispatcher();
         rendu.overrideCameraOrientation(vue.conjugate());

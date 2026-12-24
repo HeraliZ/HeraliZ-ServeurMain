@@ -16,7 +16,7 @@ import java.util.Set;
 import java.util.function.Predicate;
 
 /**
- * Le corps en 3D : torse qui s'affine à la taille, manches et mains séparées, jambes, chaussures,
+ * Le corps en 3D : torse, manches et mains séparées, jambes, chaussures,
  * accessoires des vêtements (col, capuche, poche, ceinture), et des coiffures faites d'une coque aux pointes découpées
  * et de quelques mèches en volume. La tête reste le cube de Minecraft, avec son visage peint.
  *
@@ -78,11 +78,20 @@ public final class CharacterModelSpec {
         };
     }
 
-    /** Où le bras se partage en deux boîtes : au bord de la manche, ou au coude d'un bras nu. */
+    /** Où le bras se partage en deux boîtes : au bord de la manche ; un bras nu n'en fait qu'une ({@link #WHOLE_ARM}). */
     public static float armSplit(String shirt) {
         float sleeve = sleeve(shirt);
-        return sleeve == 0 ? 5 : sleeve;
+        return sleeve == 0 ? WHOLE_ARM : sleeve;
     }
+
+    public static final float WHOLE_ARM = 12;
+
+    /**
+     * De combien l'avant-bras remonte, caché, dans la manche (unités). Deux boîtes de largeurs différentes posées bout à bout
+     * laissent un jour au bord : on y voyait le fond ou l'intérieur, en pointillé. C'est pour cela aussi qu'un membre d'une
+     * seule matière (bras nu, jambe d'un pantalon, torse) est une seule boîte, sans marche au coude, au genou ni à la taille.
+     */
+    public static final float ARM_OVERLAP = 0.5F;
 
     /** Ligne de la texture du bras où commence la seconde boîte (son dessus et son dessous), en unités. */
     public static int armLowerRow(float split) {
@@ -118,12 +127,10 @@ public final class CharacterModelSpec {
     // ----------------------------------------------------------------- torse
 
     private static void torso(List<BoxSpec> list) {
-        // Le devant des deux boîtes est sur le même plan : la taille s'affine sur les côtés, sans marche en travers du
-        // ventre. Elles se partagent le torse déplié d'un skin (8 x 12 x 4).
+        // Le torse déplié d'un skin (8 x 12 x 4), près du corps ou ample.
         Predicate<Appearance> ample = a -> AMPLES.contains(Catalog.optionId(a, Trait.SHIRT_STYLE));
-        torsoBox(list, "chest", 0, 6, 8.0F, 2.10F, BoxSpec.ALL, ample.negate());
-        torsoBox(list, "waist", 6, 6, 7.7F, 2.10F, BoxSpec.SIDES | BoxSpec.BOTTOM, ample.negate());
-        torsoBox(list, "chest_wide", 0, 12, 8.1F, 2.20F, BoxSpec.ALL, ample);
+        torsoBox(list, "chest", 7.9F, 2.10F, ample.negate());
+        torsoBox(list, "chest_wide", 8.1F, 2.20F, ample);
         // Clothing accents.
         Predicate<Appearance> collar = option(Trait.SHIRT_STYLE, "polo", "dress_shirt", "jacket", "flannel");
         int pan = BoxSpec.ALL & ~BoxSpec.BACK;
@@ -140,10 +147,9 @@ public final class CharacterModelSpec {
                 option(Trait.PANTS_STYLE, "jeans", "cargo", "trousers", "ripped_jeans", "shorts")));
     }
 
-    private static void torsoBox(List<BoxSpec> list, String name, int row, int rows, float width, float half, int faces,
-                                 Predicate<Appearance> visible) {
-        list.add(BoxSpec.of(name, Bone.BODY, Slot.TORSO, 0, row, Material.LIMB, Group.BODY,
-                -width / 2, row, -half, width, rows, 2 * half, faces, visible).textured(8, rows, 4));
+    private static void torsoBox(List<BoxSpec> list, String name, float width, float half, Predicate<Appearance> visible) {
+        list.add(BoxSpec.of(name, Bone.BODY, Slot.TORSO, 0, 0, Material.LIMB, Group.BODY,
+                -width / 2, 0, -half, width, 12, 2 * half, BoxSpec.ALL, visible).textured(8, 12, 4));
     }
 
     // ------------------------------------------------------------------ bras
@@ -159,18 +165,23 @@ public final class CharacterModelSpec {
             armPair(list, "sleeve_rolled_" + side, bone, slot, axis, 8.0F, 4.05F, 3.50F, option(Trait.SHIRT_STYLE, "flannel"));
             armPair(list, "sleeve_long_" + side, bone, slot, axis, 9.5F, 4.00F, 3.30F, option(Trait.SHIRT_STYLE, "long_sleeve", "henley", "dress_shirt"));
             armPair(list, "sleeve_wide_" + side, bone, slot, axis, 9.5F, 4.25F, 3.30F, option(Trait.SHIRT_STYLE, "hoodie", "sweater", "jacket"));
-            armPair(list, "arm_bare_" + side, bone, slot, axis, 5.0F, 3.75F, 3.45F, option(Trait.SHIRT_STYLE, "tank_top"));
+            list.add(BoxSpec.of("arm_bare_" + side, bone, slot, 0, 0, Material.LIMB, Group.BODY,
+                    axis - 1.8F, -2, -1.85F, 3.6F, WHOLE_ARM, 3.7F, BoxSpec.ALL, option(Trait.SHIRT_STYLE, "tank_top")).textured(4, WHOLE_ARM, 4));
         }
     }
 
-    /** Le bras en deux boîtes, posées sur les lignes d'un bras de Minecraft déplié (4 x 12 x 4). */
+    /**
+     * La manche, puis l'avant-bras et la main, posés sur les lignes d'un bras de Minecraft déplié (4 x 12 x 4). Le dessous de la
+     * manche est son intérieur, sombre.
+     */
     private static void armPair(List<BoxSpec> list, String name, Bone bone, Slot slot, float axis, float split, float upper, float lower,
                                 Predicate<Appearance> visible) {
         list.add(BoxSpec.of(name, bone, slot, 0, 0, Material.LIMB, Group.BODY,
                 axis - upper / 2, -2, -upper / 2, upper, split, upper, BoxSpec.ALL, visible).textured(4, split, 4));
         float depth = lower + 0.15F;
+        float top = split - ARM_OVERLAP;
         list.add(BoxSpec.of(name + "_hand", bone, slot, 0, armLowerRow(split), Material.LIMB, Group.BODY,
-                axis - lower / 2, -2 + split, -depth / 2, lower, 12 - split, depth, BoxSpec.SIDES | BoxSpec.BOTTOM, visible).textured(4, 12 - split, 4));
+                axis - lower / 2, -2 + top, -depth / 2, lower, 12 - top, depth, BoxSpec.SIDES | BoxSpec.BOTTOM, visible).textured(4, 12 - top, 4));
     }
 
     // ------------------------------------------------------------------ legs
@@ -185,13 +196,15 @@ public final class CharacterModelSpec {
             boolean left = bone.isLeft();
             String side = left ? "left" : "right";
             Slot leg = left ? Slot.LEG_LEFT : Slot.LEG_RIGHT;
+            // La jambe d'un pantalon, d'une traite jusqu'à la cheville ; coupée juste sous le haut de bottes montantes.
             int upper = BoxSpec.SIDES | BoxSpec.TOP;
-            legBox(list, "leg_upper_" + side, bone, leg, 0, 6, 4.0F, 4.0F, -2.0F, upper, usual);
-            legBox(list, "leg_upper_shorts_" + side, bone, leg, 0, 6, 4.2F, 4.2F, -2.1F, upper | BoxSpec.BOTTOM, shorts);
-            legBox(list, "leg_upper_tight_" + side, bone, leg, 0, 6, 3.85F, 3.85F, -1.95F, upper, tight);
-            // Le bas de la jambe : le tibia dans le plan de la cuisse, le mollet en retrait. Des bottes hautes le cachent.
-            legBox(list, "leg_lower_" + side, bone, leg, 6, 5.2F, 3.75F, 3.75F, -1.97F, BoxSpec.SIDES, usual.and(high.negate()));
-            legBox(list, "leg_lower_bare_" + side, bone, leg, 6, 5.2F, 3.45F, 3.45F, -1.80F, BoxSpec.SIDES, shorts.or(tight).and(high.negate()));
+            legBox(list, "leg_" + side, bone, leg, 0, 11.2F, 3.9F, 3.9F, -1.97F, upper, usual.and(high.negate()));
+            legBox(list, "leg_booted_" + side, bone, leg, 0, 6.25F, 3.9F, 3.9F, -1.97F, upper, usual.and(high));
+            legBox(list, "leg_tight_" + side, bone, leg, 0, 11.2F, 3.7F, 3.7F, -1.88F, upper, tight.and(high.negate()));
+            legBox(list, "leg_tight_booted_" + side, bone, leg, 0, 6.25F, 3.7F, 3.7F, -1.88F, upper, tight.and(high));
+            // Un short : son dessous est son intérieur, sombre, et la jambe nue commence une ligne plus haut, cachée dedans.
+            legBox(list, "leg_shorts_" + side, bone, leg, 0, 6, 4.2F, 4.2F, -2.1F, BoxSpec.ALL, shorts);
+            legBox(list, "leg_bare_" + side, bone, leg, 5, 6.2F, 3.5F, 3.5F, -1.80F, BoxSpec.SIDES, shorts.and(high.negate()));
             // Tiges des bottes : les lignes du bas de la jambe, où la peinture met la botte.
             int shaft = BoxSpec.SIDES | BoxSpec.TOP;
             legBox(list, "boot_" + side, bone, leg, 8, 2.75F, 4.05F, 4.05F, -2.05F, shaft, option(Trait.SHOES_STYLE, "boots", "hiking_boots"));
@@ -202,7 +215,7 @@ public final class CharacterModelSpec {
             foot(list, "foot_" + side, bone, foot, 10.55F, 4.1F, 1.15F, 4.35F, false, "boots", "combat_boots", "hiking_boots");
             foot(list, "foot_rain_" + side, bone, foot, 10.55F, 4.35F, 1.15F, 4.45F, false, "rain_boots");
             foot(list, "foot_sneaker_" + side, bone, foot, 10.35F, 4.2F, 1.30F, 4.4F, false, "sneakers");
-            foot(list, "foot_dress_" + side, bone, foot, 10.75F, 3.8F, 0.90F, 4.25F, false, "dress_shoes");
+            foot(list, "foot_dress_" + side, bone, foot, 10.75F, 3.95F, 0.90F, 4.25F, false, "dress_shoes");
             foot(list, "foot_sandal_" + side, bone, foot, 10.75F, 3.7F, 0.90F, 4.2F, false, "sandals");
             foot(list, "foot_bare_" + side, bone, foot, 10.8F, 3.7F, 1.20F, 4.15F, true, "barefoot");
             list.add(BoxSpec.of("sole_" + side, bone, left ? Slot.SOLE_LEFT : Slot.SOLE_RIGHT, 0, 0, Material.SOLE, Group.SHOES,
