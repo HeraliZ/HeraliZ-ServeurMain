@@ -352,30 +352,6 @@
    "capture": "observatoire_belvedere"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j 571.0 81.08 618.0 90 0.4"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "console": "execute in minecraft:overworld positioned 571.0 0 618.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 90 0.4"
-  },
-  {
-   "attendre": 20
-  },
-  {
-   "regard": [
-    90.0,
-    0.4
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "petits_lieux_camp_onu"
-  },
-  {
    "console": "diag etat"
   },
   {

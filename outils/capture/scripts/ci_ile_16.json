@@ -34,6 +34,24 @@
    "console": "weather clear 100000"
   },
   {
+   "console": "execute in minecraft:overworld run tp @j 313.0 128.08 8.0 230 2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    230,
+    2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "industrie_lieux_chateau_eau_galerie"
+  },
+  {
    "console": "execute in minecraft:overworld run tp @j -552.0 78.95 366.0 240 -16"
   },
   {

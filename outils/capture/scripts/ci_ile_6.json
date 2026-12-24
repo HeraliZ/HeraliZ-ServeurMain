@@ -34,6 +34,30 @@
    "console": "weather clear 100000"
   },
   {
+   "console": "execute in minecraft:overworld run tp @j -790.0 74.08 -939.0 0 -12"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -790.0 0 -939.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 0 -12"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    0,
+    -12
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "belcourt_escalier_de_la_gare"
+  },
+  {
    "console": "execute in minecraft:overworld run tp @j -874.0 75.33 -944.0 280 0"
   },
   {

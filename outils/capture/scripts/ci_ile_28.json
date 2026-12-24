@@ -34,6 +34,24 @@
    "console": "weather clear 100000"
   },
   {
+   "console": "execute in minecraft:overworld run tp @j 1538.8 65.08 1389.7 0 4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    0,
+    4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "routes_vues_debarcadere_labo_dessus"
+  },
+  {
    "console": "execute in minecraft:overworld run tp @j -1194.9 89.78 -403.3 185 2"
   },
   {

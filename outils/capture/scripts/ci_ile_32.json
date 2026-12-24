@@ -358,24 +358,6 @@
    "capture": "vertigny_voie_express"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j 440.0 108.08 225.0 270 5"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "regard": [
-    270,
-    5
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "vertigny_grue_couchee"
-  },
-  {
    "console": "diag etat"
   },
   {

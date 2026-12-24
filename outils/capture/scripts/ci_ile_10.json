@@ -292,30 +292,6 @@
    "capture": "bunkers_bois_colline"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j 676.0 81.33 566.0 130 12"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "console": "execute in minecraft:overworld positioned 676.0 0 566.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 130 12"
-  },
-  {
-   "attendre": 20
-  },
-  {
-   "regard": [
-    130,
-    12
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "carriere_bord"
-  },
-  {
    "console": "diag etat"
   },
   {

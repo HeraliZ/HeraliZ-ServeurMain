@@ -286,24 +286,6 @@
    "capture": "routes_vues_debarcadere_labo"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j 1538.8 65.08 1389.7 0 4"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "regard": [
-    0,
-    4
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "routes_vues_debarcadere_labo_dessus"
-  },
-  {
    "console": "diag etat"
   },
   {

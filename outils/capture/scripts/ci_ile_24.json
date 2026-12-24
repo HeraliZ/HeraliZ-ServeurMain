@@ -184,21 +184,21 @@
    "capture": "radio_centrale_place"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j 1362.0 67.75 1099.0 30 -2"
+   "console": "execute in minecraft:overworld run tp @j 1326.0 78.88 1082.0 350 6"
   },
   {
    "attendre": 150
   },
   {
-   "console": "execute in minecraft:overworld positioned 1362.0 0 1099.0 positioned over motion_blocking_no_leaves run tp @j ~ ~3.38 ~ 30 -2"
+   "console": "execute in minecraft:overworld positioned 1326.0 0 1082.0 positioned over motion_blocking_no_leaves run tp @j ~ ~10.38 ~ 350 6"
   },
   {
    "attendre": 20
   },
   {
    "regard": [
-    30,
-    -2
+    350,
+    6
    ]
   },
   {

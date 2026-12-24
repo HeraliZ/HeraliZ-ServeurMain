@@ -1,0 +1,316 @@
+{
+ "_lisez_moi": [
+  "Nouvelle carte (outils/ile, Release « carte-ile ») : une photo par endroit. Écrit par un programme de l'atelier du 24/12."
+ ],
+ "options": {
+  "vue": 8,
+  "largeur": 1600,
+  "carte": "carte-ile"
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -361.2 53.00 1615.4 52 10"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    52,
+    10
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "zz_egouts_egouts_pompes"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -206.5 92.00 538.5 239 8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    239,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "garnies_garni_maison_colombages_dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -359.5 70.00 1616.5 75 8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    75,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "garnies_garni_ville_hotel_dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 405.5 106.00 329.5 223 8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    223,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "garnies_garni_vertigny_banque_dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1399.5 72.00 -960.5 0 8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    0,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "garnies_garni_silo_missile_dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1569.5 85.00 -1114.5 288 8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    288,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "garnies_garni_prison_aile_a_dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1356.5 74.00 264.5 236 8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    236,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "garnies_garni_desert_palais_dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 140.5 78.00 369.5 344 8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    344,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "garnies_garni_ville_mairie_dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1040.5 89.00 -624.5 253 8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    253,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "garnies_garni_sentinelle_depot_enterre_dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 23.5 76.00 322.5 279 8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    279,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "garnies_garni_ferme_longere_dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 303.5 76.00 632.5 99 8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    99,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "garnies_garni_ville_supermarche_dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -284.5 71.00 -1366.5 274 8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    274,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "garnies_garni_arctique_vie_dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1842.5 34.00 1755.5 79 8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    79,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "garnies_garni_labo_sous_marin_dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 149.5 76.00 291.5 112 8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    112,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "garnies_garni_ville_ecole_dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 421.5 81.00 359.5 29 8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    29,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "garnies_garni_vertigny_tour_miroir_dedans"
+  },
+  {
+   "console": "diag etat"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "fin": true
+  }
+ ]
+}

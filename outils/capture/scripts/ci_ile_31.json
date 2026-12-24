@@ -34,6 +34,30 @@
    "console": "weather clear 100000"
   },
   {
+   "console": "execute in minecraft:overworld run tp @j -112.0 68.70 1404.0 118 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -112.0 0 1404.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 118 0"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    118,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "tcherno_supermarche"
+  },
+  {
    "console": "execute in minecraft:overworld run tp @j -480.0 67.08 1660.0 290 2"
   },
   {
@@ -178,20 +202,20 @@
    "capture": "tcherno_arbre_tombe"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j -374.0 72.95 1357.0 180 -14"
+   "console": "execute in minecraft:overworld run tp @j -380.0 72.95 1359.0 185 -14"
   },
   {
    "attendre": 150
   },
   {
-   "console": "execute in minecraft:overworld positioned -374.0 0 1357.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 180 -14"
+   "console": "execute in minecraft:overworld positioned -380.0 0 1359.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 185 -14"
   },
   {
    "attendre": 20
   },
   {
    "regard": [
-    180,
+    185,
     -14
    ]
   },

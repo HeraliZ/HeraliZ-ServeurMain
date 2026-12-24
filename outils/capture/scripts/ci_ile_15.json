@@ -154,21 +154,21 @@
    "capture": "hameaux_hautecol"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j 856.5 71.08 961.5 20 0"
+   "console": "execute in minecraft:overworld run tp @j 980.5 77.08 936.5 180 -5"
   },
   {
    "attendre": 150
   },
   {
-   "console": "execute in minecraft:overworld positioned 856.5 0 961.5 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 20 0"
+   "console": "execute in minecraft:overworld positioned 980.5 0 936.5 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 180 -5"
   },
   {
    "attendre": 20
   },
   {
    "regard": [
-    20,
-    0
+    180,
+    -5
    ]
   },
   {
@@ -344,24 +344,6 @@
   },
   {
    "capture": "industrie_lieux_chateau_eau"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j 313.0 128.08 8.0 230 2"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "regard": [
-    230,
-    2
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "industrie_lieux_chateau_eau_galerie"
   },
   {
    "console": "diag etat"

@@ -34,6 +34,24 @@
    "console": "weather clear 100000"
   },
   {
+   "console": "execute in minecraft:overworld run tp @j 440.0 108.08 225.0 270 5"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    270,
+    5
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "vertigny_grue_couchee"
+  },
+  {
    "console": "execute in minecraft:overworld run tp @j 462.0 70.83 254.0 190 -28"
   },
   {
@@ -286,15 +304,15 @@
    "capture": "zz_egouts_egouts_campement"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j -312.5 53.00 1607.5 150 8"
+   "console": "execute in minecraft:overworld run tp @j -312.6 53.00 1601.3 334 14"
   },
   {
    "attendre": 150
   },
   {
    "regard": [
-    150,
-    8
+    334,
+    14
    ]
   },
   {
@@ -302,24 +320,6 @@
   },
   {
    "capture": "zz_egouts_egouts_refuge"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j -361.2 53.00 1615.4 52 10"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "regard": [
-    52,
-    10
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "zz_egouts_egouts_pompes"
   },
   {
    "console": "diag etat"

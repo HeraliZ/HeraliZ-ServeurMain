@@ -34,14 +34,14 @@
    "console": "weather clear 100000"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j 1359.5 64.00 776.4 255 10"
+   "console": "execute in minecraft:overworld run tp @j 1406.4 64.00 768.5 165 10"
   },
   {
    "attendre": 150
   },
   {
    "regard": [
-    255,
+    165,
     10
    ]
   },
@@ -52,14 +52,14 @@
    "capture": "petits_lieux_cabane_rondins_dedans"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j 221.6 133.00 -598.3 345 6"
+   "console": "execute in minecraft:overworld run tp @j 223.7 130.00 -584.6 255 6"
   },
   {
    "attendre": 150
   },
   {
    "regard": [
-    345,
+    255,
     6
    ]
   },
@@ -350,30 +350,6 @@
   },
   {
    "capture": "port_plage"
-  },
-  {
-   "console": "execute in minecraft:overworld run tp @j -1480.0 65.45 522.0 300 0"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "console": "execute in minecraft:overworld positioned -1480.0 0 522.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 300 0"
-  },
-  {
-   "attendre": 20
-  },
-  {
-   "regard": [
-    300,
-    0
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "port_entrepots"
   },
   {
    "console": "diag etat"

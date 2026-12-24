@@ -334,30 +334,6 @@
    "capture": "tcherno_barres"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j -112.0 68.70 1404.0 118 0"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "console": "execute in minecraft:overworld positioned -112.0 0 1404.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 118 0"
-  },
-  {
-   "attendre": 20
-  },
-  {
-   "regard": [
-    118,
-    0
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "tcherno_supermarche"
-  },
-  {
    "console": "diag etat"
   },
   {

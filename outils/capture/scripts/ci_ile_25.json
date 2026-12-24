@@ -334,30 +334,6 @@
    "capture": "radio_supermarche_dedans"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j 1119.0 78.33 1503.0 0 2"
-  },
-  {
-   "attendre": 150
-  },
-  {
-   "console": "execute in minecraft:overworld positioned 1119.0 0 1503.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 0 2"
-  },
-  {
-   "attendre": 20
-  },
-  {
-   "regard": [
-    0,
-    2
-   ]
-  },
-  {
-   "attendre": 14
-  },
-  {
-   "capture": "radio_maternelle_cour"
-  },
-  {
    "console": "diag etat"
   },
   {
