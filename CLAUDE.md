@@ -2,6 +2,7 @@
 
 Serveur Minecraft **DayZ** (Forge 1.20.1 / Mohist) : survie, loot, armes TaCZ, zombies, clans, bases, events, ClashWar.
 Le plan d'ensemble et l'ordre des travaux sont dans `ARCHITECTURE.md` : le lire avant de commencer.
+**Travail en pause depuis le 24/12 au soir : reprendre par `docs/reprise_26dec/REPRISE.md`** (à retirer d'ici une fois la reprise faite).
 L'ancien dépôt reste dans l'historique Git (avant le 26/10) : on y pioche, on n'y revient pas.
 
 Les propriétaires ne sont pas développeurs : leur répondre en français simple, sans jargon, avec des questions courtes

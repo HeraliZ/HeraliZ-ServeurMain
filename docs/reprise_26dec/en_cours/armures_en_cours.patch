@@ -1,0 +1,1266 @@
+diff --git a/modules/equipement/outils/tenues/cobra.py b/modules/equipement/outils/tenues/cobra.py
+new file mode 100644
+index 000000000..3f0d65b75
+--- /dev/null
++++ b/modules/equipement/outils/tenues/cobra.py
+@@ -0,0 +1,269 @@
++"""Le Cobra (peu commun) : chasseur des marais. Chapeau de brousse à bande en peau de serpent, treillis vert vif rayé de brun, bras enduits de boue, cartouchière et machette."""
++import numpy as np
++
++from patrons import *
++from tissus import *
++
++VIF = Rampe("#1f2c12", "#34481d", "#4d692b", "#66873a", "#86a653", "#a9c479", base=3)
++RAYE = Rampe("#1d150c", "#302313", "#47341d", base=1)
++FONCE = Rampe("#142012", "#1f321a", "#2d4724", base=1)
++SANG = Rampe("#2b1c10", "#46301b", "#66482a", "#87633d", "#a98357", base=2)
++SERPENT = Rampe("#1b160f", "#5b4b2a", "#a89456", "#dccb8c", "#f1e6b9", base=2)
++LAITON = Rampe("#5d451a", "#8d6b28", "#c29a3f", "#e6c569", "#f8e6a0", base=2)
++ROUGE = Rampe("#5a1a14", "#8f2c20", "#bb4331", "#d96a50", base=2)
++NOIR = Rampe("#0f0f10", "#1b1c1e", "#2a2c2f", "#3d4044", "#595d62", base=2)
++FEUILLE = Rampe("#20320f", "#3a571a", "#5b8228", "#86ad3f", "#b4d063", base=2)
++BOIS = Rampe("#2d1a0e", "#4d2f19", "#704727", "#96643a", base=2)
++BOUE = Rampe("#3b2a19", "#5b4329", "#7d6040", "#9b7b56", "#b8986f", base=2)
++
++
++def tigre(t, i=0):
++    """Rayures de tigre : bandes couchées, brunes et vert sombre, qui s'effilent."""
++    fond(t, VIF, i, grain=0.05)
++    trame(t, 0.03)
++    met(t, bruit3(t.x + 9, t.y + 4, t.z, 8, (2.9, 0.70, 2.9)) > 0.64, FONCE, 1)
++    met(t, bruit3(t.x, t.y, t.z, 3, (2.6, 0.62, 2.6)) > 0.62, RAYE, 1)
++
++
++def chapeau(o):
++    o.pour("head")
++    px = 1.0 / o.D
++
++    def calotte(t, i=0, k=0):
++        tigre(t, 0 if k == 0 else 1)
++        if k == 0:                                                                   # la bande en peau de serpent : losanges
++            m = (t.y > 30.45) & (t.y < 31.35)
++            met(t, m, SERPENT, 2)
++            a = np.abs(np.mod(t.s, 1.0) - 0.5) + np.abs(t.y - 30.9) * 1.05
++            met(t, m & (a < 0.46), SERPENT, 0)
++            met(t, m & (a < 0.24), SERPENT, 3)
++            met(t, m & ((t.y > 31.35 - px) | (t.y < 30.45 + px)), SERPENT, 1)
++            met(t, (t.y <= 30.45) & (t.y > 30.45 - px), RAYE, 0)
++            met(t, t.v < 1, VIF, 5)
++    o.tube([octo(-4.50, 4.50, -4.50, 4.50, 30.1, (0.8,) * 4), octo(-4.40, 4.40, -4.40, 4.40, 32.35, (0.75,) * 4), octo(-3.8, 3.8, -3.8, 3.8, 33.15, (1.0,) * 4)], calotte, "head", haut=lambda t: tigre(t, 1))
++    A = rond12(4.46, 2.6, 4.22, 30.35)
++    B = rond12(6.75, 3.7, 5.35, 29.35)
++    B[:, 1] += np.array([0.15, 0.0, -0.25, 0.1, 0.2, -0.3, -0.1, 0.05, -0.2, 0.25, 0.1, -0.15])      # bord mou, un peu gondolé
++    E = B - (0, 0.18, 0)
++    for i in range(12):
++        j = (i + 1) % 12
++
++        def bord(t):
++            tigre(t)
++            for v in (3, 6, 9):
++                met(t, (t.v == t.h - v) & ((t.u + v) % 3 < 2), VIF, 5)
++            met(t, t.v >= t.h - 1, VIF, 1)
++        facette(o, "head", [A[j], B[j], B[i], A[i]], bord)
++        facette(o, "head", [E[j], A[j] - (0, 0.22, 0), A[i] - (0, 0.22, 0), E[i]], lambda t: t.aplat(FONCE, i=0))
++
++
++def filet(o):
++    """Étoffe sombre sous un filet, montée sur le nez, quelques feuilles prises dedans."""
++    o.pour("face")
++
++    def maille(t, i, k):
++        fond(t, FONCE, 0, grain=0.06)
++        u, v = np.floor(t.s * t.D + 1e-6).astype(int), np.floor(t.y * t.D + 1e-6).astype(int)
++        fil = ((u + v) % 6 < 1) | ((u - v) % 6 < 1)
++        met(t, fil, VIF, 2)
++        met(t, ((u + v) % 6 < 1) & ((u - v) % 6 < 1), VIF, 4)
++        met(t, (t.v < 2) if k == 1 else (t.v >= t.h - 1), VIF, 3)
++    o.tube([octo(-4.46, 4.46, -4.46, 4.46, 23.6, (0.8,) * 4), octo(-4.34, 4.34, -4.38, 4.34, 25.2, (0.5,) * 4), octo(-4.20, 4.20, -4.22, 4.20, 26.8, (0.25,) * 4)], maille, "head")
++
++    def feuilles(g):
++        def f(t):
++            t.aplat(FEUILLE)
++            plein = np.zeros(t.i.shape, bool)
++            for n in range(7):
++                cx, cy = (0.08 + 0.14 * n) * t.w, (0.34 + 0.26 * float(alea(n, g, 5))) * t.h
++                a = -0.7 + 1.4 * float(alea(n, g, 9))
++                x, y = t.u + 0.5 - cx, t.v + 0.5 - cy
++                l, e = x * np.sin(a) + y * np.cos(a), x * np.cos(a) - y * np.sin(a)
++                m = (np.abs(l) < 8) & (np.abs(e) < 3.0 * np.cos(np.clip(l / 8, -1, 1) * 1.45))
++                met(t, m, FEUILLE, 1 + (n + g) % 3)
++                met(t, m & (np.abs(e) < 0.5), FEUILLE, 0 if (n + g) % 3 else 3)
++                plein |= m
++            t.im[~plein] = 0
++        return f
++    y0, y1, c = 23.9, 25.9, 4.62
++    facette(o, "head", [(3.9, y1, -c), (3.9, y0, -c - 0.25), (-3.9, y0, -c - 0.25), (-3.9, y1, -c)], feuilles(1))
++    facette(o, "head", [(-3.9, y1, c), (-3.9, y0, c + 0.25), (3.9, y0, c + 0.25), (3.9, y1, c)], feuilles(2))
++    deux(o, "head", [(c, y1, 3.9), (c + 0.25, y0, 3.9), (c + 0.25, y0, -3.9), (c, y1, -3.9)], feuilles(3))
++
++
++def chemise(o):
++    o.pour("chest")
++    px = 1.0 / o.D
++
++    def corps(t, i, k):
++        tigre(t)
++        pli(t, VIF, PLIS_TORSE)
++        if i == 0:
++            met(t, np.abs(t.x + 0.4) < px / 2, FONCE, 0)
++            for s in (-1, 1):
++                a, b = sorted((s * 1.2, s * 3.8))
++                m = (t.x > a) & (t.x < b) & (t.y > 17.4) & (t.y < 20.5)
++                met(t, m & ((t.x < a + px) | (t.x > b - px) | (t.y < 17.4 + px) | (np.abs(t.y - 19.6) < px / 2)), FONCE, 0)
++                met(t, m & (t.y > 20.5 - px), VIF, 5)
++        met(t, t.y < 10.95, FONCE, 0)
++    torse(o, corps, lambda t: tigre(t, 1))
++    o.tube([octo(-3.7, 3.7, -2.95, 3.0, 23.4, (0.9,) * 4), octo(-3.5, 3.5, -2.8, 2.85, 24.4, (0.9,) * 4)], lambda t, i, k: (tigre(t, 1), met(t, t.v < 1, VIF, 5)), "body")
++    a = len(o.f)
++
++    def bras(t, i, k):                                                               # bras enduits de boue séchée, craquelée, rayée au doigt
++        fond(t, BOUE, 0, grain=0.05)
++        n = bruit3(t.x, t.y, t.z, 31, (0.9, 1.0, 0.9))
++        met(t, np.abs(n - 0.5) < 0.018, BOUE, 0)
++        met(t, n > 0.70, BOUE, 3)
++        met(t, bruit3(t.x, t.y, t.z, 33, (2.6, 0.55, 2.6)) > 0.63, RAYE, 2)
++        if i == 2:                                                                   # le creux du coude et le muscle
++            pli(t, BOUE, [(4.8, 17.6, 8.2, 17.3, 0.3)])
++    o.tube([octo(3.90, 8.12, -2.12, 2.12, 12.2, (0, 0, 0, 0)), octo(3.86, 8.16, -2.16, 2.16, 16.8, (0, 0.2, 0.2, 0)), octo(3.86, 8.20, -2.20, 2.20, 20.6, (0, 0.2, 0.2, 0))], bras, "right_arm", bas=uni("#4a3622"))
++
++    def manche(t, i, k):                                                             # manche coupée au couteau : bord effiloché
++        tigre(t)
++        pli(t, VIF, [(4.9, 22.2, 8.8, 22.6, 0.4), (10.2, 21.9, 13.2, 21.2, 0.3)])
++        if k == 0:
++            c = np.floor(t.s * t.D).astype(int)
++            t.im[t.y < 19.85 + alea(c, 3, 7) * 0.55] = 0
++    o.tube([octo(3.82, 8.48, -2.46, 2.46, 19.8, (0, 0.65, 0.65, 0)), octo(3.85, 8.42, -2.42, 2.42, 22.7, (0, 0.6, 0.6, 0)), octo(3.90, 8.14, -2.16, 2.16, 24.06, (0, 0.25, 0.25, 0)), octo(3.95, 7.10, -1.75, 1.75, 24.62, (0, 0.5, 0.5, 0))], manche, "right_arm", haut=lambda t: tigre(t, 1))
++    o.double(a)
++
++
++def harnais(o):
++    """Harnais de cuir et de toile, cartouchière en travers, machette dans le dos."""
++    o.pour("vest")
++    px = 1.0 / o.D
++
++    def sangles(t, i, k):
++        t.aplat(SANG)
++        x = np.abs(t.x)
++        m = (t.y > 12.6) & (t.y < 14.0)                                              # large ceinture ventrale
++        met(t, m & (t.y > 14.0 - px), SANG, 4)
++        met(t, m & (t.y < 12.6 + px), SANG, 0)
++        tirets(t, ligne_y(t, 13.75) | ligne_y(t, 12.9), SANG, 4)
++        if i in (0, 4):
++            c = 2.75 if i == 0 else np.clip((t.y - 14.0) * 0.30, 0.45, 2.75)          # bretelles : droites devant, en V dans le dos
++            b = (np.abs(x - c) < 0.50) & (t.y >= 14.0)
++            met(t, b, SANG, 2)
++            met(t, b & (np.abs(x - c) > 0.50 - px), SANG, 1)
++            met(t, b & (np.abs(t.y - 20.4) < 0.3) & (i == 0), LAITON, 2)
++            m = m | b
++        t.im[~m] = 0
++    o.tube([octo(-4.86, 4.86, -3.12, 3.12, y, (0.8,) * 4) for y in (12.6, 23.9)], sangles, "body")
++    for s in (1, -1):
++        o.pose((s * 2.25, 23.9, -3.12), (s * 3.25, 24.35, 3.12), lambda t, k: (t.aplat(SANG), met(t, (t.u < 1) | (t.u >= t.w - 1), SANG, 1)), "devant arriere haut " + ("droite" if s > 0 else "gauche"))
++
++        def poche(t, k):
++            fond(t, VIF, -1 if k != "haut" else 0)
++            if k == "devant":
++                met(t, (t.u < 1) | (t.u >= t.w - 1) | (t.v >= t.h - 1), FONCE, 0)
++                met(t, t.y > 13.9, SANG, 2)
++                met(t, (t.y > 13.9) & (t.y < 13.9 + px), SANG, 0)
++                met(t, t.v < 1, SANG, 4)
++                met(t, (np.abs(np.abs(t.x) - 2.95) < px) & (np.abs(t.y - 14.25) < px), LAITON, 3)
++        o.pose((s * 1.75, 12.2, -4.25), (s * 4.15, 14.95, -3.1), poche)
++
++    def cartouches(t, face):                                                         # douilles rouges à culot de laiton
++        t.aplat(SANG, i=0 if face == "dessus" else -1)
++        if face == "dessus":
++            r = t.v % 4
++            n = (t.u > 1) & (t.u < t.w - 1) & (r < 3)
++            met(t, n, ROUGE, 2)
++            met(t, n & (r == 0), ROUGE, 3)
++            met(t, n & (r == 2), ROUGE, 1)
++            met(t, n & (t.u < 4), LAITON, 2)
++            met(t, n & (t.u < 4) & (r == 0), LAITON, 4)
++            met(t, (t.u > 1) & (t.u < t.w - 1) & (r == 3), SANG, 0)
++    barre(o, "body", (3.6, 14.4, -3.16), (-3.75, 23.7, -3.16), 1.25, 0.42, (0, 0, -1), cartouches, bouts=False)
++    barre(o, "body", (3.75, 23.7, 3.16), (-3.6, 14.4, 3.16), 1.0, 0.22, (0, 0, 1), lambda t, f: (t.aplat(SANG), met(t, (t.u < 1) | (t.u >= t.w - 1), SANG, 1), tirets(t, t.u == 2, SANG, 4, axe="v")), bouts=False)
++
++    def machette(t, face):                                                           # fourreau, garde, poignée de bois
++        t.aplat(SANG, i=-1 if face != "dessus" else 0)
++        h = t.k > 0.74
++        met(t, h, BOIS, 2 if face == "dessus" else 1)
++        met(t, (t.k > 0.71) & (t.k <= 0.74), LAITON, 3)
++        if face == "dessus":
++            met(t, ~h & ((t.u < 1) | (t.u >= t.w - 1)), SANG, 0)
++            tirets(t, (t.k <= 0.71) & (t.u == 2), SANG, 4, axe="v")
++            for c in (0.80, 0.90):
++                met(t, (np.abs(t.k - c) < 0.012) & (np.abs(t.u + 0.5 - t.w / 2) < 1.1), LAITON, 3)
++            for c in (0.18, 0.5):
++                met(t, np.abs(t.k - c) < 0.035, NOIR, 2)
++    barre(o, "body", (-2.9, 13.7, 3.42), (3.1, 23.5, 3.42), 1.55, 0.62, (0, 0, 1), machette)
++
++
++def bandes(o):
++    """Mains bandées de toile, doigts libres."""
++    o.pour("hands")
++    a = len(o.f)
++
++    def f(t, i, k):
++        fond(t, SANG, 1, grain=0.05)
++        d = np.mod(t.y + t.s * 0.10, 0.5)
++        met(t, d < 1.0 / t.D, SANG, 1)
++        met(t, (d >= 1.0 / t.D) & (d < 2.0 / t.D), SANG, 4)
++    o.tube([octo(3.82, 8.22, -2.22, 2.22, y, (0,) * 4) for y in (12.45, 15.4)], f, "right_arm")
++    o.double(a)
++
++
++def bas(o):
++    px = 1.0 / o.D
++    o.pour("legs")
++    ceinture(o, SANG, LAITON, FONCE)
++
++    def gourde(t, k):
++        fond(t, VIF, -1)
++        met(t, t.y > 11.4, NOIR, 2)
++        met(t, np.abs(t.y - 10.1) < 0.22, SANG, 2)
++        if k == "droite":
++            met(t, (t.u < 1) | (t.u >= t.w - 1) | (t.v >= t.h - 1), FONCE, 0)
++    o.pose((4.62, 8.6, 0.1), (5.45, 11.9, 2.1), gourde, "droite devant arriere haut bas")
++
++    def jambe(t, i, k):
++        tigre(t)
++        pli(t, VIF, PLIS_JAMBE)
++        if i == 4:
++            m = (np.abs(t.x - 2.1) < 1.2) & (t.y > 9.2) & (t.y < 11.4)
++            met(t, m & ((np.abs(t.x - 2.1) > 1.2 - px) | (t.y < 9.2 + px)), FONCE, 0)
++        ecart(t, i, RAYE)
++    jambes(o, jambe)
++
++    def poche(t, k):
++        tigre(t, 0 if k != "haut" else 1)
++        if k == "droite":
++            met(t, (t.u < 1) | (t.u >= t.w - 1) | (t.v >= t.h - 1) | (np.abs(t.y - 9.5) < px / 2), FONCE, 0)
++    poche_jambe(o, poche, ep=0.40)
++    o.pour("knees")
++
++    def toile(t, cx, cy):
++        t.aplat(FONCE, i=1)
++        met(t, t.y > cy + 1.50 - px * 1.5, VIF, 3)
++        met(t, ((t.u + t.v) % 6 == 0) | ((t.u - t.v) % 6 == 0), FONCE, 0)
++    genouillere(o, toile, FONCE, SANG, LAITON)
++    o.pour("feet")
++
++    def botte(t, i, k):                                                              # toile verte, bout de cuir noir, boue séchée
++        fond(t, FONCE, 1)
++        trame(t, 0.06)
++        met(t, (t.y < 1.75) | ((i in (3, 4)) & (t.y < 3.4)), NOIR, 2)
++        met(t, ligne_y(t, 1.75), NOIR, 3)
++        lacets(t, i, k, NOIR, SERPENT)
++        met(t, bruit3(t.x, t.y, t.z, 21, (1.1, 0.8, 1.1)) > 0.50 + (t.y - 0.7) * 0.34, BOUE, 1)
++        ecart(t, i, RAYE)
++
++    def lien(t, i, k):                                                               # bas du pantalon serré par une corde
++        tigre(t)
++        m = (t.y > 4.85) & (t.y < 5.15)
++        met(t, m, SERPENT, 2)
++        met(t, m & (t.u % 3 == 0), SERPENT, 1)
++        ecart(t, i, RAYE)
++    bottes(o, semelle_std(NOIR), botte, haut=4.7, col=lien)
++
++
++def tenue(D=8):
++    o = Tenue(D)
++    for f in (chapeau, filet, chemise, harnais, bandes, bas):
++        f(o)
++        o._note()
++    return o
+diff --git a/modules/equipement/outils/tenues/gardien.py b/modules/equipement/outils/tenues/gardien.py
+new file mode 100644
+index 000000000..a7a765679
+--- /dev/null
++++ b/modules/equipement/outils/tenues/gardien.py
+@@ -0,0 +1,248 @@
++"""Le Gardien (peu commun) : agent de sécurité de nuit. Casquette à visière vernie et liserés d'argent, chemise bleu clair, gilet marine à bandes claires, ceinturon garni."""
++import numpy as np
++
++from patrons import *
++from tissus import *
++
++CIEL = Rampe("#2c4560", "#46648a", "#6385ab", "#80a2c6", "#9fbdda", "#c3d8ea", base=3)
++MARINE = Rampe("#0a0f1c", "#131b30", "#1d2944", "#2a3959", "#3f5077", "#5c7099", base=3)
++NOIR = Rampe("#0d0d0f", "#18191c", "#25272b", "#373a40", "#565b63", "#8b929b", base=2)
++CLAIR = Rampe("#7f888f", "#a8b1b7", "#ccd4d8", "#e9eef0", base=2)
++ARGENT = Rampe("#4c5359", "#7d868d", "#aeb7bd", "#dde3e6", base=2)
++JAUNE = Rampe("#8a6d12", "#c9a41f", "#efd04a", base=1)
++
++
++def casquette(o):
++    o.pour("head")
++    px = 1.0 / o.D
++
++    def bandeau(t, i, k):
++        t.aplat(MARINE, i=-1)                                                        # bandeau uni, deux liserés d'argent
++        trame(t, 0.10)
++        for y in (30.25, 30.95):
++            met(t, ligne_y(t, y), ARGENT, 2)
++        met(t, t.v < 1, MARINE, 0)
++        met(t, t.v >= t.h - 1, NOIR, 0)
++
++    def plateau(t, i, k):
++        fond(t, MARINE, 0 if k else -1)
++        trame(t)
++        met(t, (t.v < 1) & (k == 0), MARINE, 4)
++        if k == 0:
++            pli(t, MARINE, [(1.2, 32.1, 4.6, 31.5, 0.2), (5.0, 31.6, 8.6, 32.2, 0.2)])
++    o.tube([rond12(4.55, 2.6, 4.30, 29.75), rond12(4.62, 2.6, 4.34, 31.1)], bandeau, "head", doux=True)
++    H = [rond12(4.64, 2.6, 4.36, 31.1), rond12(5.75, 3.0, 4.95, 32.35, 0.0), rond12(5.35, 2.8, 4.65, 32.85)]
++    H[1][:, 1] += np.clip(-H[1][:, 2], 0, 9) * 0.16                                  # le devant remonte
++    H[2][:, 1] += np.clip(-H[2][:, 2], 0, 9) * 0.16
++
++    def dessus(t):
++        fond(t, MARINE)
++        trame(t)
++    o.tube(H, plateau, "head", doux=True)
++    r = H[2]
++    for a, b, c, d in ((0, 1, 2, 11), (11, 2, 3, 10), (10, 3, 4, 9), (9, 4, 5, 8), (8, 5, 6, 7)):
++        facette(o, "head", [r[c], r[b], r[a], r[d]], dessus)
++
++    def visiere(t):                                                                  # vernie : un éclat net en biais
++        t.aplat(NOIR, i=-1)
++        met(t, t.v >= t.h - 1, NOIR, 4)
++        met(t, t.v < 1, NOIR, 0)
++        met(t, (t.v > 2) & (t.v < 5) & (np.abs(t.x) < 2.3), NOIR, 4)
++        met(t, (t.v == 3) & (np.abs(t.x) < 1.6), NOIR, 5)
++    V0 = [(4.45, 29.95, -2.9), (4.0, 29.95, -4.15), (2.6, 29.95, -4.6), (-2.6, 29.95, -4.6), (-4.0, 29.95, -4.15), (-4.45, 29.95, -2.9)]
++    V1 = [(4.75, 29.6, -3.6), (4.2, 29.2, -5.6), (2.3, 29.05, -6.5), (-2.3, 29.05, -6.5), (-4.2, 29.2, -5.6), (-4.75, 29.6, -3.6)]
++    for a in range(5):
++        facette(o, "head", [V0[a], V1[a], V1[a + 1], V0[a + 1]], visiere)
++
++    def insigne(t):                                                                  # écu d'argent, sans texte, couché sur le devant de la casquette
++        t.aplat(ARGENT)
++        h = 33.0 - t.y
++        l = 0.72 - np.clip(h - 0.85, 0, 2) * 0.80
++        met(t, np.abs(t.x) > l - px, ARGENT, 0)
++        met(t, h < px, ARGENT, 3)
++        met(t, (np.abs(t.x) < 0.30) & (np.abs(h - 0.62) < 0.30), MARINE, 4)
++        t.im[np.abs(t.x) > l] = 0
++    z = lambda y: -4.73 - (y - 31.1) * 0.511
++    facette(o, "head", [(0.75, 33.0, z(33.0)), (0.75, 31.4, z(31.4)), (-0.75, 31.4, z(31.4)), (-0.75, 33.0, z(33.0))], insigne)
++
++
++def cache_col(o):
++    """Tour de cou noir remonté sur le nez."""
++    o.pour("face")
++
++    def maille(t, i, k):
++        t.aplat(NOIR, i=0)
++        met(t, np.floor(t.s * t.D + 1e-6).astype(int) % 4 == 0, NOIR, 1)
++        pli(t, NOIR, [(0.5, 25.6, 8, 25.4, 0.5), (1.0, 24.7, 7.4, 24.6, 0.3), (8.8, 25.4, 16.6, 25.2, 0.3), (17.4, 24.9, 25, 24.9, 0.4), (25.6, 25.2, 33.4, 25.5, 0.3)])
++        if k == 1:
++            met(t, t.v < 2, NOIR, 3)
++    o.tube([octo(-4.40, 4.40, -4.40, 4.40, 23.7, (0.7,) * 4), octo(-4.32, 4.32, -4.36, 4.32, 25.2, (0.45,) * 4), octo(-4.18, 4.18, -4.20, 4.18, 26.9, (0.25,) * 4)], maille, "head")
++
++
++def chemise(o):
++    o.pour("chest")
++    px = 1.0 / o.D
++
++    def corps(t, i, k):
++        fond(t, CIEL)
++        pli(t, CIEL, PLIS_TORSE)
++        if i == 0:                                                                   # cravate marine
++            c = np.abs(t.x) < np.where(t.y > 22.4, 0.42, 0.40 + (22.4 - t.y) * 0.035)
++            met(t, c, MARINE, 2)
++            met(t, c & (t.x > 0.05) & (t.x < 0.05 + px), MARINE, 4)
++            met(t, (np.abs(t.x + 0.75) < px / 2), CIEL, 1)
++        if i == 4:
++            met(t, ligne_y(t, 21.4), CIEL, 1)
++        met(t, t.y < 10.95, CIEL, 1)
++    torse(o, corps, lambda t: fond(t, CIEL, 1))
++
++    def col(t, i, k):
++        fond(t, CIEL, 1)
++        met(t, t.v >= t.h - 1, CIEL, 1)
++        if i == 0:
++            t.im[np.abs(t.x) < (t.y - 22.5) * 0.55] = 0
++    o.tube([octo(-4.1, 4.1, -2.95, 3.0, 22.8, (0.8,) * 4), octo(-3.75, 3.75, -2.8, 2.85, 24.3, (0.8,) * 4)], col, "body")
++
++    def manche(t, i, k):
++        fond(t, CIEL)
++        pli(t, CIEL, PLIS_BRAS)
++        if k == 0:
++            t.aplat(CIEL, i=-1)
++            met(t, t.v < 1, CIEL, 4)
++            met(t, t.v >= t.h - 1, CIEL, 0)
++            met(t, (i == 2) & (np.abs(t.z) < px) & (np.abs(t.y - 13.2) < px), ARGENT, 3)
++        if k == 3:                                                                   # patte d'épaule marine à deux galons
++            met(t, np.abs(t.z) < 1.1, MARINE, 3)
++            met(t, (np.abs(t.z) < 1.1) & ((np.abs(t.y - 23.1) < px) | (np.abs(t.y - 23.55) < px)), CLAIR, 2)
++        if i == 2 and k in (1, 2):                                                   # écusson : écu marine bordé de clair
++            h = 21.9 - t.y
++            l = 0.95 - np.clip(h - 1.1, 0, 3) * 0.80
++            e = (h > 0) & (np.abs(t.z) < l)
++            met(t, e, CLAIR, 2)
++            met(t, (h > px * 1.5) & (np.abs(t.z) < l - px * 1.6), MARINE, 3)
++            met(t, (np.abs(h - 0.75) < 0.16) & (np.abs(t.z) < 0.5), CLAIR, 3)
++    manches(o, manche, lambda t: fond(t, CIEL, 1))
++
++
++def gilet(o):
++    o.pour("vest")
++    px = 1.0 / o.D
++
++    def tissu(t, i, k):
++        fond(t, MARINE)
++        trame(t, 0.06)
++        for y in (13.9, 18.4):                                                       # deux bandes claires qui font le tour
++            m = (t.y >= y) & (t.y < y + 1.0)
++            met(t, m, CLAIR, 2)
++            met(t, m & (t.y >= y + 1.0 - px), CLAIR, 3)
++            met(t, m & (t.y < y + px), CLAIR, 0)
++            met(t, m & ((t.u + t.v) % 4 == 0), CLAIR, 1)
++            met(t, (t.y < y) & (t.y >= y - px), MARINE, 0)
++        if i in (2, 6):                                                              # sangles de côté
++            for y in (15.8, 17.0):
++                bande(t, y, y + 0.7, NOIR, 0, dessous=MARINE)
++        if i == 4:
++            cadre(t, -2.6, 2.6, 19.9, 21.5, MARINE, 1, "x", MARINE)
++        met(t, (t.y < 12.35 + 2 * px) | (t.y > 22.1 - 2 * px), NOIR, 1)
++    o.tube([octo(-4.96, 4.96, -3.36, 3.36, y, (0.9,) * 4) for y in (12.35, 22.1)], tissu, "body", haut=lambda t: t.aplat(MARINE, i=-1), bas=lambda t: t.aplat(MARINE, i=-3))
++    for s in (1, -1):
++        def bretelle(t, k, s=s):
++            t.aplat(MARINE, i=0)
++            tirets(t, np.abs(np.abs(t.x - s * 2.95) - 0.55) < px / 2, MARINE, 5, axe="v")
++            if k == "devant":
++                bande(t, 22.6, 23.0, NOIR, 0)
++        o.pose((s * 2.15, 22.1, -3.14), (s * 3.75, 24.40, 3.14), bretelle, "devant arriere haut " + ("droite" if s > 0 else "gauche"))
++
++    def radio(t, k):
++        t.aplat(NOIR)
++        met(t, t.v < 1, NOIR, 4)
++        if k == "devant":
++            met(t, (t.y > 20.9) & (t.y < 21.3) & (np.abs(t.x + 3.1) < 0.36), JAUNE, 1)
++            met(t, (t.y < 20.6) & (t.v % 2 == 0) & (np.abs(t.x + 3.1) < 0.36), NOIR, 0)
++    o.pose((-3.70, 19.55, -4.05), (-2.50, 21.7, -3.34), radio)
++    o.pose((-3.60, 21.7, -3.95), (-3.35, 24.2, -3.70), lambda t, k: t.aplat(NOIR, i=0), "devant arriere droite gauche haut")
++
++    def lampe(t, k):
++        t.aplat(NOIR)
++        met(t, t.y > 17.4, NOIR, 3)
++        met(t, t.v < 1, JAUNE, 2)
++        if k == "haut":
++            t.aplat(JAUNE, i=1)
++    o.pose((2.65, 15.1, -4.0), (3.45, 18.2, -3.34), lampe)
++    q = (np.array([1.1, 19.55, -3.44]), np.array([3.2, 21.6, -3.44]))                # plaque de poitrine : écu d'argent
++
++    def plaque(t):
++        h, x = 21.6 - t.y, t.x - 2.15
++        l = 0.85 - np.clip(h - 1.0, 0, 3) * 0.72
++        t.aplat(ARGENT)
++        met(t, np.abs(x) > l - px, ARGENT, 0)
++        met(t, (h < px), ARGENT, 3)
++        met(t, np.hypot(x, h - 0.75) < 0.36, MARINE, 3)
++        met(t, np.hypot(x, h - 0.75) < 0.18, ARGENT, 3)
++        t.im[(np.abs(x) > l)] = 0
++    facette(o, "body", [(q[1][0], q[1][1], q[0][2]), (q[1][0], q[0][1], q[0][2]), (q[0][0], q[0][1], q[0][2]), (q[0][0], q[1][1], q[0][2])], plaque)
++
++
++def bas(o):
++    px = 1.0 / o.D
++    o.pour("legs")
++    ceinture(o, NOIR, ARGENT, y1=12.15)
++
++    def etui(t, k):                                                                  # holster à droite, menottier et chargeurs à gauche
++        t.aplat(NOIR, i=0)
++        met(t, t.v < 1, NOIR, 4)
++        met(t, (t.y > 11.0) & (t.y < 11.25), NOIR, 0)
++        met(t, (t.u == t.w // 2) & (np.abs(t.y - 11.6) < px), ARGENT, 3)
++    o.pose((4.62, 8.9, -1.0), (5.35, 12.0, 0.9), etui, "droite devant arriere haut bas")
++    for z in (-1.5, 0.35):
++        o.pose((-5.25, 10.6, z), (-4.62, 12.3, z + 1.35), etui, "gauche devant arriere haut bas")
++
++    def jambe(t, i, k):
++        fond(t, MARINE)
++        pli(t, MARINE, PLIS_JAMBE)
++        if i == 0:                                                                   # pli repassé, poche
++            met(t, np.abs(t.x - 2.1) < px / 2, MARINE, 4)
++            met(t, (np.abs((t.x - 3.6) - (t.y - 10.6) * 0.45) < px / 1.6) & (t.y > 10.6), MARINE, 1)
++        if i == 2:                                                                   # passepoil bleu clair
++            met(t, np.abs(t.z) < 0.20, CIEL, 3)
++            met(t, np.abs(t.z - 0.20) < px / 2, CIEL, 1)
++        if i == 4:
++            cadre(t, 0.9, 3.3, 9.2, 11.2, MARINE, 0, "x", MARINE)
++        ecart(t, i, NOIR)
++    jambes(o, jambe)
++    o.pour("knees")
++
++    def coque(t, cx, cy):
++        t.aplat(NOIR, i=1)
++        met(t, t.y > cy + 1.50 - px * 1.5, NOIR, 4)
++        for d in (0.0, 0.45):
++            met(t, np.abs((t.y - cy + 0.35 + d) - np.abs(t.x - cx) * 0.55) < px * 0.6, NOIR, 0)
++    genouillere(o, coque, NOIR, NOIR, ARGENT)
++    o.pour("feet")
++
++    def cuir(t, i, k):                                                               # cuir ciré : reflets nets
++        t.aplat(NOIR, i=0)
++        lacets(t, i, k, NOIR, NOIR)
++        met(t, (k == 2) & (i in (1, 3)) & (t.u == t.w // 2), NOIR, 4)
++        if k == 1 and i == 0:
++            met(t, (np.abs(t.x - 2.05) < 1.6) & (t.v == t.h - 2), NOIR, 5)
++        if k == 0:
++            met(t, t.v < 1, NOIR, 4)
++        if k == 2 and i != 0:
++            tirets(t, ligne_y(t, 3.3), NOIR, 3)
++        met(t, (k == 2) & (t.v < 2), NOIR, 1)
++        ecart(t, i, NOIR)
++    bottes(o, semelle_std(NOIR), cuir, haut=4.9)
++
++
++def tenue(D=8):
++    o = Tenue(D)
++    for f in (casquette, cache_col, chemise, gilet):
++        f(o)
++        o._note()
++    o.pour("hands")
++    gants(o, NOIR, lambda t: met(t, (t.y > 13.0) & (t.y < 13.4) & (np.abs(t.z) < 1.4), NOIR, 3))
++    o._note()
++    bas(o)
++    o._note()
++    return o
+diff --git a/modules/equipement/outils/tenues/icones.py b/modules/equipement/outils/tenues/icones.py
+index 2a35bcd1d..b5bb4cedd 100644
+--- a/modules/equipement/outils/tenues/icones.py
++++ b/modules/equipement/outils/tenues/icones.py
+@@ -30,8 +30,9 @@ def cadrer(C, lacet, tangage, cote=COTE):
+     a = image(C, cote, cote, c, haut, yaw=lacet, pitch=tangage, fov=8, ss=8, alpha=True)
+     r = a[..., :3]
+     g = r.mean(-1, keepdims=True)
+-    r = (g + (r - g) * 1.12) * 1.16 + 4                                           # un rien plus clair et plus franc : les cases sont sombres
+     al = a[..., 3:] > 110
++    m = float(g[al].mean()) if al.any() else 128
++    r = (g + (r - g) * 1.12) * float(np.clip(62 / max(m, 1), 1.16, 1.75)) + 4        # plus clair et plus franc, surtout les pièces noires : les cases sont sombres
+     return np.where(al, np.concatenate([np.clip(r, 0, 255), np.full_like(g, 255)], 2), 0).round().astype(np.uint8)
+ 
+ 
+diff --git a/modules/equipement/outils/tenues/patrons.py b/modules/equipement/outils/tenues/patrons.py
+new file mode 100644
+index 000000000..16764eb5e
+--- /dev/null
++++ b/modules/equipement/outils/tenues/patrons.py
+@@ -0,0 +1,192 @@
++"""Patrons communs des tenues : torse, manches, gants, pantalon, bottes, calottes. Chaque emplacement a sa profondeur, la même pour toutes les tenues
++(manche < protection d'épaule, pantalon < sangle < coque de genou, jambe < botte) : deux pièces de deux tenues peuvent se porter ensemble sans se toucher."""
++import numpy as np
++
++from ours import ecart, genouillere, molle  # noqa: F401
++from pix import Rampe, alea, hexa  # noqa: F401
++from tissus import *  # noqa: F401,F403
++from tissus import CREME, FER, bande, cadre, fond, ligne_y, met, octo, pli, tirets, trame
++
++PLIS_TORSE = [(1.0, 13.4, 4.6, 12.7, 0.35), (4.8, 12.5, 8.6, 13.6, 0.35), (1.4, 15.3, 4.2, 14.4, 0.25), (13, 13.3, 17, 12.6, 0.3), (17.4, 14.6, 21.0, 13.8, 0.3), (13.5, 16.8, 16.5, 16.2, 0.2), (1.0, 20.0, 3.0, 21.2, 0.2), (5.6, 21.2, 7.6, 20.0, 0.2)]
++PLIS_BRAS = [(4.6, 19.2, 8.6, 18.2, 0.45), (5.4, 17.3, 9.4, 18.0, 0.40), (0.4, 18.8, 3.6, 18.0, 0.35), (0.6, 16.6, 3.4, 17.2, 0.3), (10.2, 18.9, 13.2, 18.1, 0.35), (4.9, 22.2, 8.8, 22.6, 0.4), (1.0, 15.6, 4.0, 15.1, 0.2), (5.6, 15.5, 8.8, 15.0, 0.25)]
++PLIS_JAMBE = [(0.2, 9.9, 3.6, 10.7, 0.3), (0.4, 8.9, 3.0, 8.4, 0.3), (0.6, 5.7, 3.8, 5.2, 0.35), (4.6, 5.9, 8.0, 5.3, 0.35), (9.4, 6.4, 12.6, 5.7, 0.35), (9.6, 9.8, 12.8, 10.6, 0.3), (9.8, 8.3, 12.2, 7.7, 0.25)]
++
++
++def uni(h):
++    """Peintre d'un dessous qu'on ne voit presque jamais : une seule couleur."""
++    return lambda t, *a: t.im.__setitem__((..., slice(0, 3)), hexa(h))
++
++
++def torse(o, peintre, dessus, c=0.7):
++    o.tube([octo(-4.55, 4.55, -2.62, 2.62, y, (c,) * 4) for y in (10.7, 24.05)], peintre, "body", haut=dessus, bas=uni("#1d1a17"))
++
++
++def manches(o, peintre, dessus, bas=12.75, ample=0.0):
++    """Manche longue, épaule tombante ; bas : hauteur du poignet ; ample : largeur en plus (vestes matelassées)."""
++    a, e = len(o.f), ample
++    M = [octo(3.92, 8.18, -2.18, 2.18, bas, (0, 0.3, 0.3, 0)), octo(3.86, 8.34 + e, -2.32 - e, 2.32 + e, bas + 0.95, (0, 0.5, 0.5, 0)), octo(3.80, 8.48 + e, -2.44 - e, 2.44 + e, 18.4, (0, 0.65, 0.65, 0)),
++         octo(3.85, 8.42 + e, -2.42 - e, 2.42 + e, 22.7, (0, 0.6, 0.6, 0)), octo(3.90, 8.14 + e * 0.7, -2.16 - e * 0.7, 2.16 + e * 0.7, 24.06, (0, 0.25, 0.25, 0)), octo(3.95, 7.10, -1.75, 1.75, 24.62, (0, 0.5, 0.5, 0))]
++    o.tube(M, peintre, "right_arm", haut=dessus, bas=uni("#17120e"))
++    o.double(a)
++
++
++def manches_revers(o, peintre, revers, dessus, bas=13.25):
++    """Manche longue à revers retourné au poignet : la chemise du joueur ne se voit jamais dessous."""
++    a = len(o.f)
++    M = [octo(3.86, 8.32, -2.32, 2.32, bas + 0.6, (0, 0.5, 0.5, 0)), octo(3.80, 8.48, -2.44, 2.44, 18.4, (0, 0.65, 0.65, 0)), octo(3.85, 8.42, -2.42, 2.42, 22.7, (0, 0.6, 0.6, 0)),
++         octo(3.90, 8.14, -2.16, 2.16, 24.06, (0, 0.25, 0.25, 0)), octo(3.95, 7.10, -1.75, 1.75, 24.62, (0, 0.5, 0.5, 0))]
++    o.tube(M, peintre, "right_arm", haut=dessus)
++    o.tube([octo(3.78, 8.52, -2.52, 2.52, bas, (0, 0.5, 0.5, 0)), octo(3.78, 8.50, -2.50, 2.50, bas + 1.05, (0, 0.5, 0.5, 0))], revers, "right_arm", haut=lambda t: revers(t, 0, 0), bas=uni("#2a241c"))
++    o.double(a)
++
++
++def gants(o, r, dos=None, haut=13.6):
++    """Gant ajusté : quatre doigts, poing fermé dessous ; dos(t) : ce qui est cousu sur le dos de la main."""
++    px, a = 1.0 / o.D, len(o.f)
++
++    def cote(t, i, k):
++        t.aplat(r)
++        l = {0: t.x - 4.0, 2: t.z + 2.0, 4: t.x - 4.0, 6: t.z + 2.0}.get(i, t.x)
++        d = np.mod(l + 1e-6, 1.0)
++        met(t, (d < px) & (t.y < 12.8), r, 0)
++        met(t, (d >= px) & (d < 2 * px) & (t.y < 12.8), r, r.base + 1)
++        met(t, (t.y > 12.8) & (t.y < 12.8 + px), r, r.base - 1)
++        if i == 2 and dos:
++            dos(t)
++
++    def poing(t):
++        t.aplat(r)
++        d = np.mod(t.x - 4.0 + 1e-6, 1.0)
++        met(t, d < px, r, 0)
++        met(t, (d >= px) & (d < 2 * px), r, r.base + 1)
++        m = (t.z > 0.5) & (t.z < 1.4) & (t.x < 6.6)
++        met(t, m, r, r.base + 1)
++        met(t, m & ((t.z > 1.4 - px) | (t.x > 6.6 - px)), r, 0)
++    o.tube([octo(3.88, 8.12, -2.12, 2.12, y, (0, 0, 0, 0)) for y in (11.86, haut)], cote, "right_arm", bas=poing)
++    o.double(a)
++
++
++def ceinture(o, r, boucle, passants=None, y1=12.05, extra=None):
++    def f(t, i, k):
++        t.aplat(r)
++        met(t, t.v < 1, r, r.base + 2)
++        met(t, t.v >= t.h - 1, r, 0)
++        if passants is not None and i in (0, 4):
++            met(t, np.abs(np.abs(t.x) - 2.9) < 0.22, passants, 2)
++        if i == 0:
++            q = np.abs(t.x) < 0.72
++            met(t, q, boucle, boucle.base)
++            met(t, q & (t.v < 1), boucle, boucle.base + 1)
++            met(t, (np.abs(t.x) < 0.42) & (t.v > 0) & (t.v < t.h - 1), r, 0)
++        if extra:
++            extra(t, i)
++    o.tube([octo(-4.68, 4.68, -2.76, 2.76, y, (0.75,) * 4) for y in (10.95, y1)], f, "body", bas=uni("#1d1a17"))
++
++
++def jambes(o, peintre, gauche=None, bas=4.6):
++    """Pantalon droit ; gauche : peintre de la jambe gauche si elle diffère."""
++    J = [octo(-0.13, 4.20, -2.24, 2.24, bas, (0, 0.5, 0.5, 0)), octo(-0.13, 4.36, -2.40, 2.40, 7.4, (0, 0.6, 0.6, 0)), octo(-0.13, 4.40, -2.42, 2.42, 12.2, (0, 0.6, 0.6, 0))]
++    a = len(o.f)
++    o.tube(J, peintre, "right_leg", sans=(5, 7))
++    n = len(o.f) - a
++    o.double(a)
++    if gauche:
++        w = type(o)(o.D)
++        w.tube(J, gauche, "right_leg", sans=(5, 7))
++        for x in range(n):
++            o.f[a + n + x][2] = w.f[x][2][:, ::-1].copy()
++
++
++def poche_jambe(o, peintre, y0=7.6, y1=10.5, ep=0.55):
++    a = len(o.f)
++    o.pose((4.36, y0, -1.5), (4.36 + ep, y1, 1.5), peintre, "droite devant arriere haut bas", "right_leg")
++    o.double(a)
++
++
++def bottes(o, semelle, cuir, haut=5.0, bout=-3.25, dessus=None, col=None):
++    """Botte ou chaussure : semelle, empeigne à bout rond, tige ; col(t, i, k) : bourrelet du haut (laine, fourrure), facultatif."""
++    a = len(o.f)
++    c = lambda d: (0.0, d, 0.5, 0.0)
++    o.tube([octo(-0.165, 4.42, bout - 0.20, 2.62, y, c(0.7)) for y in (-0.02, 0.72)], semelle, "right_leg", bas=lambda t: semelle(t, 9, 0), haut=lambda t: semelle(t, 8, 0), sans=(5, 7))
++    B = [octo(-0.19, 4.28, bout, 2.48, 0.72, c(0.7)), octo(-0.19, 4.26, bout + 0.2, 2.46, 1.75, c(0.75)), octo(-0.19, 4.24, -2.46, 2.46, 2.75, c(0.6)), octo(-0.19, 4.26, -2.46, 2.46, haut, c(0.6))]
++    o.tube(B, cuir, "right_leg", haut=dessus or uni("#1c1611"), sans=(5, 7))
++    if col:
++        o.tube([octo(-0.225, 4.42, -2.60, 2.60, haut - 0.25, c(0.6)), octo(-0.225, 4.40, -2.58, 2.58, haut + 0.6, c(0.6))], col, "right_leg", haut=lambda t: col(t, 0, 0), sans=(5, 7))
++    o.double(a)
++
++
++def semelle_std(r, claire=None):
++    def f(t, i, k):
++        c = claire or r
++        t.aplat(r, i=-1 if claire is None else 0)
++        met(t, t.v < 1, c, c.base + (0 if claire is None else 1))
++        met(t, (t.v >= t.h - 2) & ((t.u // 2) % 2 == 0), r, 0)
++        ecart(t, i, r)
++    return f
++
++
++def lacets(t, i, k, r, lacet, x=2.05, haut=9.0):
++    """Languette sombre et lacets, un rang tous les quatre points."""
++    if i == 0 and k in (1, 2):
++        px = 1.0 / t.D
++        m = (np.abs(t.x - x) < 0.85) & (t.y < haut)
++        met(t, m, r, r.base - 1)
++        v = np.floor((t.y - 1.75) * t.D).astype(int) % 4
++        met(t, m & (np.abs(t.x - x) < 0.62) & (v == 1), lacet, 1)
++        met(t, m & (np.abs(t.x - x) < 0.62) & (v == 0), r, 0)
++        met(t, m & (np.abs(np.abs(t.x - x) - 0.72) < px / 1.9) & (v == 1), FER, 3)
++
++
++def rond12(a, plat, coin, y, dz=0.0, b=None):
++    """Anneau à douze points : façades droites de -plat à plat, coins arrondis par (coin, coin) ; b : demi-profondeur si elle diffère."""
++    b = a if b is None else b
++    P = [(-plat, -b), (plat, -b), (coin, -coin * b / a), (a, -plat), (a, plat), (coin, coin * b / a), (plat, b), (-plat, b), (-coin, coin * b / a), (-a, plat), (-a, -plat), (-coin, -coin * b / a)]
++    return np.array([(x, y, z + dz) for x, z in P], float)
++
++
++def facette(o, partie, q, peintre, n=None):
++    """Une facette seule (visière, pan de tissu, sangle), notée pour la pièce en cours."""
++    o.face(q, lambda t: (setattr(t, "s", t.x + t.z), peintre(t))[1], partie, n=n)
++    o._note()
++
++
++def deux(o, partie, q, peintre):
++    """La facette et sa jumelle de l'autre côté, image retournée."""
++    a = len(o.f)
++    facette(o, partie, q, peintre)
++    p, q, im, v, n = o.f[a]
++    o.f.append([p.replace("right", "left"), q[[3, 2, 1, 0]] * (-1, 1, 1), im[:, ::-1].copy(), v, n])
++    o._note()
++
++
++def bruit3(x, y, z, g, taille):
++    """Bruit doux dans l'espace, sans couture entre facettes, par paquets de deux points."""
++    P = [np.floor(np.asarray(c) * 4) / 4 / s for c, s in zip((x, y, z), taille)]
++    b = [np.floor(c).astype(int) for c in P]
++    f = [c - np.floor(c) for c in P]
++    f = [c * c * (3 - 2 * c) for c in f]
++    v = 0
++    for i in (0, 1):
++        for j in (0, 1):
++            for k in (0, 1):
++                w = (f[0] if i else 1 - f[0]) * (f[1] if j else 1 - f[1]) * (f[2] if k else 1 - f[2])
++                v = v + w * alea(b[0] + i + 57 * (b[2] + k), b[1] + j, g)
++    return v
++
++
++def barre(o, partie, a, b, l, e, n, peintre, bouts=True):
++    """Barre droite de a à b (manche, fourreau) : large de l dans le plan, épaisse de e vers n. peintre(t, face) : dessus, cote, bout ; t.k : 0 au début, 1 à la fin."""
++    a, b, n = [np.array(v, float) for v in (a, b, n)]
++    n = n / np.linalg.norm(n)
++    d = (b - a) / np.linalg.norm(b - a)
++    w = np.cross(n, d) * l / 2
++    n = n * e
++    F = {"dessus": [b + w + n, a + w + n, a - w + n, b - w + n], "cote1": [b + w, a + w, a + w + n, b + w + n], "cote2": [b - w + n, a - w + n, a - w, b - w]}
++    if bouts:
++        F["bout1"] = [a + w + n, a + w, a - w, a - w + n]
++        F["bout2"] = [b - w + n, b - w, b + w, b + w + n]
++    for nom, q in F.items():
++        def f(t, nom=nom):
++            t.k = 1 - (t.v + 0.5) / t.h
++            peintre(t, nom.rstrip("12"))
++        facette(o, partie, q, f)
+diff --git a/modules/equipement/outils/tenues/ranger.py b/modules/equipement/outils/tenues/ranger.py
+new file mode 100644
+index 000000000..54f6b28b0
+--- /dev/null
++++ b/modules/equipement/outils/tenues/ranger.py
+@@ -0,0 +1,258 @@
++"""Le Ranger (commun) : garde forestier. Grand chapeau à quatre creux, chemise sable à revers, gilet vert sapin à poches, jumelles au cou, foulard ocre."""
++import numpy as np
++
++from patrons import *
++from tissus import *
++
++SABLE = Rampe("#5b4a30", "#7d6844", "#a08a5e", "#bda677", "#d4c094", "#e8d9b4", base=3)
++SAPIN = Rampe("#101c14", "#1c3021", "#2a4530", "#3a5b40", "#527655", "#76976f", base=3)
++PANT = Rampe("#1e2016", "#333524", "#494c34", "#5f6345", "#7b7f5b", "#9b9e78", base=3)
++OCRE = Rampe("#5e3710", "#8a5519", "#b87724", "#d69a3c", "#ecbf6c", base=2)
++FEUTRE = Rampe("#3b2c1b", "#5a452b", "#7b603d", "#987a50", "#b39668", "#cdb48a", base=3)
++CUIRM = Rampe("#24140b", "#40250f", "#633c1b", "#87562a", "#aa7540", base=2)
++LAITON = Rampe("#5d451a", "#8d6b28", "#c29a3f", "#e6c569", "#f8e6a0", base=2)
++NOIR = Rampe("#0f0f10", "#1b1c1e", "#2a2c2f", "#3d4044", "#595d62", base=2)
++VERRE = Rampe("#1d3a4c", "#2f6480", "#6fb0c8", "#bfe6ee", base=1)
++
++
++def chapeau(o):
++    o.pour("head")
++    px = 1.0 / o.D
++
++    def feutre(t, i=0, k=0):
++        fond(t, FEUTRE, grain=0.05)
++        if k == 0:
++            met(t, (t.y > 30.25) & (t.y < 31.0), CUIRM, 2)                            # ruban de cuir
++            met(t, (t.y >= 31.0 - px) & (t.y < 31.0), CUIRM, 4)
++            met(t, (t.y >= 31.0) & (t.y < 31.0 + px), FEUTRE, 1)
++            if i == 0:                                                               # petit insigne de laiton, sans texte : un sapin
++                met(t, (np.abs(t.x) < 0.62) & (np.abs(t.y - 31.15) < 0.80), LAITON, 1)
++                met(t, (np.abs(t.x) < 0.50) & (np.abs(t.y - 31.15) < 0.68), LAITON, 3)
++                h = 31.70 - t.y
++                met(t, (h > 0) & (h < 0.95) & (np.abs(t.x) < np.mod(h, 0.42) * 0.55 + h * 0.22), SAPIN, 1)
++        if k in (1, 2) and i % 3 == 0:                                               # les quatre creux du feutre, pincés au milieu de chaque côté
++            m = np.minimum(np.abs(t.x), np.abs(t.z))
++            t.im[m < 0.75, :3] *= 0.80
++            met(t, m < px, FEUTRE, 1)
++        elif k in (1, 2):
++            t.im[..., :3] *= 1.05
++    C = [rond12(4.50, 2.5, 4.28, 30.2), rond12(4.40, 2.0, 4.20, 32.3), rond12(2.55, 0.55, 3.30, 33.75), rond12(0.75, 0.40, 1.55, 34.95)]
++    o.tube(C, feutre, "head", haut=lambda t: fond(t, FEUTRE, -1))
++    A, B = rond12(4.46, 2.5, 4.26, 30.25), rond12(7.1, 3.9, 5.55, 29.95)
++    E = B - (0, 0.28, 0)
++    for i in range(12):
++        j = (i + 1) % 12
++
++        def bord(t):
++            fond(t, FEUTRE, grain=0.05)
++            tirets(t, t.v == t.h - 3, FEUTRE, 5)
++            met(t, t.v >= t.h - 1, FEUTRE, 4)
++            met(t, t.v < 2, FEUTRE, 1)
++        facette(o, "head", [A[j], B[j], B[i], A[i]], bord)
++        facette(o, "head", [B[j], E[j], E[i], B[i]], lambda t: t.aplat(FEUTRE, i=-1))
++        facette(o, "head", [E[j], A[j] - (0, 0.35, 0), A[i] - (0, 0.35, 0), E[i]], lambda t: t.aplat(FEUTRE, i=-2))
++
++
++def foulard(o):
++    """Noué au cou, visage libre."""
++    o.pour("face")
++    px = 1.0 / o.D
++
++    def tissu(t, i=0, k=0):
++        fond(t, OCRE, grain=0.05)
++        pli(t, OCRE, [(0.6, 24.4, 4.4, 23.7, 0.3), (4.6, 23.6, 8.2, 24.5, 0.3), (9, 24.4, 17, 23.9, 0.4), (17.5, 23.8, 25.5, 24.4, 0.4), (26, 24.2, 34, 23.8, 0.4)])
++        met(t, t.y > 24.75 - px, OCRE, 3)
++    o.tube([octo(-4.3, 4.3, -4.3, 4.3, 22.95, (1.2,) * 4), octo(-4.62, 4.62, -4.62, 4.62, 23.9, (1.0,) * 4), octo(-4.28, 4.28, -4.28, 4.28, 24.75, (0.6,) * 4)], tissu, "head", haut=lambda t: t.aplat(OCRE, i=-1), doux=True)
++    o.pose((-0.75, 22.95, -5.25), (0.75, 24.05, -4.4), lambda t, k: (t.aplat(CUIRM, i=0 if k != "haut" else 1), met(t, (t.v < 1) | (t.v >= t.h - 1), CUIRM, 1)), "devant droite gauche haut bas", "head")
++
++    def pans(t):
++        fond(t, OCRE, grain=0.05)
++        x, d = np.abs(t.x), 22.95 - t.y
++        met(t, x > 0.42 + d * 0.62, OCRE, 1)
++        t.im[~((x < 0.55 + d * 0.62) & (x > d * 0.16 - 0.1) & (d < 2.1 - x * 0.35))] = 0
++    facette(o, "head", [(1.9, 22.95, -4.85), (1.9, 20.8, -4.95), (-1.9, 20.8, -4.95), (-1.9, 22.95, -4.85)], pans)
++
++    def triangle(t):
++        fond(t, OCRE, grain=0.05)
++        c = np.abs(t.x) - (t.y - 20.9) * 1.35
++        met(t, c > -0.35, OCRE, 0)
++        met(t, (c > -0.6) & (c < -0.35), OCRE, 4)
++        t.im[c > 0] = 0
++    facette(o, "head", [(-4.0, 23.9, 4.66), (-4.0, 20.9, 4.75), (4.0, 20.9, 4.75), (4.0, 23.9, 4.66)], triangle)
++
++
++def chemise(o):
++    o.pour("chest")
++    px = 1.0 / o.D
++
++    def corps(t, i, k):
++        fond(t, SABLE)
++        pli(t, SABLE, PLIS_TORSE)
++        if i == 0:
++            met(t, np.abs(t.x + 0.45) < px / 2, SABLE, 1)
++            for y in np.arange(12.2, 24, 1.9):
++                met(t, (np.abs(t.x) < px) & (np.abs(t.y - y) < px), CUIRM, 3)
++                met(t, (np.abs(t.x) < px) & (t.y < y - px) & (t.y > y - 2 * px), SABLE, 1)
++            for s in (-1, 1):
++                m = cadre(t, *sorted((s * 1.3, s * 3.7)), 17.6, 20.6, SABLE, 0, "x", SABLE)
++                f = m & (t.y > 19.5)
++                met(t, f, SABLE, 2)
++                met(t, f & (t.y < 19.5 + px), SABLE, 1)
++        if i == 4:
++            met(t, ligne_y(t, 21.4), SABLE, 1)
++            tirets(t, ligne_y(t, 21.15), SABLE, 5)
++        met(t, t.y < 10.95, SABLE, 1)
++    torse(o, corps, lambda t: fond(t, SABLE, 1))
++
++    def col(t, i, k):
++        fond(t, SABLE, 1)
++        met(t, t.v >= t.h - 1, SABLE, 1)
++        tirets(t, t.v == t.h - 3, SABLE, 5)
++        if i == 0:
++            t.im[np.abs(t.x) < (t.y - 22.3) * 0.75] = 0
++    o.tube([octo(-4.2, 4.2, -2.95, 3.0, 22.6, (0.8,) * 4), octo(-3.75, 3.75, -2.8, 2.85, 24.35, (0.8,) * 4)], col, "body")
++
++    def manche(t, i, k):
++        fond(t, SABLE)
++        pli(t, SABLE, PLIS_BRAS)
++        if i == 2 and k in (1, 2):                                                        # écusson d'épaule : sapin clair sur fond vert
++            met(t, (np.abs(t.z) < 1.0) & (t.y > 20.3) & (t.y < 22.4), LAITON, 1)
++            met(t, (np.abs(t.z) < 0.85) & (t.y > 20.45) & (t.y < 22.25), SAPIN, 3)
++            h = 22.05 - t.y
++            met(t, (h > 0) & (h < 1.25) & (np.abs(t.z) < np.mod(h, 0.45) * 0.6 + h * 0.26), CREME, 2)
++            met(t, (np.abs(t.z) < px) & (h >= 1.25) & (h < 1.5), CREME, 1)
++
++    def revers(t, i, k):
++        fond(t, SABLE, 1)
++        met(t, t.v < 1, SABLE, 5)
++        met(t, t.v >= t.h - 1, SABLE, 1)
++        met(t, t.v == t.h // 2, SABLE, 2)
++    manches_revers(o, manche, revers, lambda t: fond(t, SABLE, 1))
++
++
++def gilet(o):
++    o.pour("vest")
++    px = 1.0 / o.D
++
++    def tissu(t, i, k):
++        fond(t, SAPIN)
++        trame(t)
++        ouvert = 0.75 + np.clip(t.y - 19.5, 0, 9) * 0.55
++        losange = ((t.u + t.v) % 9 == 0) | ((t.u - t.v) % 9 == 0)
++        cuir = (t.y > 20.2) & (np.abs(t.x) > ouvert) if i in (0, 1, 7) else (t.y > 19.6) & (i in (3, 4, 5))      # empiècements de cuir matelassé
++        met(t, cuir, CUIRM, 2)
++        met(t, cuir & losange, CUIRM, 1)
++        met(t, ligne_y(t, 20.2 if i in (0, 1, 7) else 19.6) & (i not in (2, 6)), SAPIN, 0)
++        if i == 4:                                                                   # carnier dans le dos
++            m = cadre(t, -3.6, 3.6, 13.0, 17.6, SAPIN, 0, "x", SAPIN)
++            met(t, m & (t.y > 16.6), SAPIN, 2)
++            met(t, m & (t.y > 16.6) & (t.y < 16.6 + px), SAPIN, 0)
++            for x in (-2.4, 0, 2.4):
++                met(t, (np.abs(t.x - x) < px) & (np.abs(t.y - 16.95) < px), LAITON, 3)
++        met(t, t.y < 12.3 + 2 * px, SAPIN, 2)
++        tirets(t, ligne_y(t, 12.85), SAPIN, 5)
++        if i == 0:                                                                   # ouvert devant : on voit la chemise
++            met(t, (np.abs(t.x) > ouvert) & (np.abs(t.x) < ouvert + 2 * px), SAPIN, 4)
++            t.im[np.abs(t.x) < ouvert] = 0
++    o.tube([octo(-4.92, 4.92, -3.22, 3.22, 12.3, (0.8,) * 4), octo(-4.90, 4.90, -3.20, 3.20, 22.6, (0.8,) * 4), octo(-4.2, 4.2, -2.98, 2.98, 24.15, (0.8,) * 4)], tissu, "body", bas=lambda t: t.aplat(SAPIN, i=-3))
++    for s in (1, -1):                                                                # poches à rabat
++        for y0, y1, p in ((12.95, 16.0, 0.75), (17.0, 19.0, 0.45)):
++            def poche(t, k, s=s, y0=y0, y1=y1):
++                fond(t, SAPIN, 0 if k != "haut" else 1)
++                if k == "devant":
++                    met(t, (t.u < 1) | (t.u >= t.w - 1) | (t.v >= t.h - 1), SAPIN, 2)
++                    yr = y1 - (y1 - y0) * 0.34
++                    met(t, t.y > yr, SAPIN, 2)
++                    met(t, t.v < 1, SAPIN, 4)
++                    met(t, (t.y > yr) & (t.y < yr + px), SAPIN, 0)
++                    met(t, (np.abs(t.x - s * 2.85) < px) & (np.abs(t.y - yr - 0.35) < px), LAITON, 3)
++                if k == "bas":
++                    t.aplat(SAPIN, i=-2)
++            o.pose((s * 1.65, y0, -3.22 - p), (s * 4.05, y1, -3.2), poche)
++
++    def tube_(t, k):                                                                 # jumelles
++        t.aplat(NOIR, i=1 if k == "haut" else 0)
++        if k == "devant":
++            met(t, t.v < 1, NOIR, 4)
++            met(t, (t.y > 17.75) & (t.y < 18.0), LAITON, 1)
++            met(t, t.u < 1, NOIR, 3)
++        if k == "bas":
++            t.aplat(NOIR, i=-1)
++            c = np.hypot(t.u + 0.5 - t.w / 2, t.v + 0.5 - t.h / 2) / t.D
++            met(t, c < 0.46, VERRE, 1)
++            met(t, (c < 0.30) & (t.u < t.w / 2), VERRE, 2)
++    for s in (1, -1):
++        o.pose((s * 0.18, 16.75, -4.45), (s * 1.38, 19.15, -3.35), tube_)
++    o.pose((-0.4, 17.4, -4.2), (0.4, 18.5, -3.4), lambda t, k: t.aplat(NOIR, i=1), "devant haut")
++    deux(o, "body", [(3.05, 24.1, -3.34), (0.95, 19.0, -3.62), (0.60, 19.0, -3.62), (2.65, 24.1, -3.34)], lambda t: (t.aplat(CUIRM, i=0), met(t, t.u < 1, CUIRM, 3)))
++
++
++def bas(o):
++    px = 1.0 / o.D
++    o.pour("legs")
++    ceinture(o, CUIRM, LAITON, PANT)
++
++    def jambe(t, i, k):
++        fond(t, PANT)
++        trame(t)
++        pli(t, PANT, PLIS_JAMBE)
++        if i == 0:
++            met(t, (np.abs((t.x - 3.6) - (t.y - 10.6) * 0.45) < px / 1.6) & (t.y > 10.6), PANT, 1)
++        if i == 4:
++            cadre(t, 0.9, 3.3, 9.2, 11.4, PANT, 0, "x", PANT)
++        if i == 2:
++            met(t, np.abs(t.z) < px / 2, PANT, 1)
++            tirets(t, np.abs(t.z - 0.25) < px / 2, PANT, 5, axe="v")
++        ecart(t, i, PANT)
++    jambes(o, jambe)
++
++    def poche(t, k):
++        fond(t, PANT, 0 if k != "haut" else 1)
++        if k == "droite":
++            met(t, (t.u < 1) | (t.u >= t.w - 1) | (t.v >= t.h - 1), PANT, 1)
++            met(t, t.y > 9.5, PANT, 2)
++            met(t, (t.y > 9.5) & (t.y < 9.5 + px), PANT, 1)
++            met(t, (np.abs(t.z) < px) & (np.abs(t.y - 9.8) < px), LAITON, 3)
++    poche_jambe(o, poche, ep=0.35)
++    o.pour("knees")
++
++    def cuir(t, cx, cy):
++        t.aplat(CUIRM, i=1)
++        met(t, t.y > cy + 1.50 - px * 1.5, CUIRM, 4)
++        d = np.maximum(np.abs(t.x - cx) / 1.0, np.abs(t.y - cy) / 1.15)
++        met(t, (d > 0.80) & (d < 0.80 + px) & ((t.u + t.v) % 3 < 2), CUIRM, 4)
++        met(t, np.hypot(t.x - cx - 0.3, t.y - cy + 0.2) < 0.28, CUIRM, 2)
++    genouillere(o, cuir, CUIRM, CUIRM, LAITON)
++    o.pour("feet")
++
++    def cuirb(t, i, k):
++        t.aplat(CUIRM, i=0)
++        n = alea(np.floor(t.s * t.D / 2).astype(int), np.floor(t.y * t.D / 2).astype(int), 17)
++        t.im[n > 0.86, :3] *= 1.07
++        lacets(t, i, k, CUIRM, OCRE)
++        if k == 0:
++            met(t, t.v < 1, CUIRM, 1)
++        if k == 2 and i != 0:
++            tirets(t, ligne_y(t, 3.3), CUIRM, 4)
++            met(t, ligne_y(t, 4.0), CUIRM, 1)
++        ecart(t, i, CUIRM)
++
++    def chaussette(t, i, k):
++        t.aplat(CREME, i=-1)
++        met(t, np.floor(t.s * t.D + 1e-6).astype(int) % 3 == 0, CREME, 0)
++        met(t, (t.y > 4.95) & (t.y < 5.2), SAPIN, 3)
++        ecart(t, i, CUIRM)
++    bottes(o, semelle_std(NOIR), cuirb, haut=4.6, col=chaussette)
++
++
++def tenue(D=8):
++    o = Tenue(D)
++    for f in (chapeau, foulard, chemise, gilet):
++        f(o)
++        o._note()
++    o.pour("hands")
++    gants(o, CUIRM, lambda t: tirets(t, ligne_y(t, 13.3), CUIRM, 4))
++    o._note()
++    bas(o)
++    o._note()
++    return o
+diff --git a/modules/equipement/outils/tenues/siberie.py b/modules/equipement/outils/tenues/siberie.py
+new file mode 100644
+index 000000000..bb133f630
+--- /dev/null
++++ b/modules/equipement/outils/tenues/siberie.py
+@@ -0,0 +1,254 @@
++"""Sibérie (rare) : soldat du froid. Casque d'acier blanchi à la brosse sur une chapka à oreillettes de fourrure claire, veste matelassée gris-vert, moufles, bottes de feutre."""
++import numpy as np
++
++from ours_casque import tache
++from patrons import *
++from tissus import *
++
++GV = Rampe("#1f2723", "#2f3a34", "#434f47", "#59675d", "#75847a", "#97a59b", base=3)
++ACIER = Rampe("#1b211e", "#2b3430", "#3d4843", "#525f58", "#6d7b73", "#8d9a93", base=3)
++NEIGE = Rampe("#8f999b", "#b4bdbe", "#d3dadb", "#ecf0f0", base=2)
++POIL = Rampe("#5d605f", "#7f8382", "#a3a7a5", "#c2c5c2", "#dcdedb", "#f0f1ee", base=3)
++CUIR = Rampe("#24170d", "#3e2917", "#5d3f24", "#7f5a36", "#a27c50", base=2)
++BORD = Rampe("#2c1013", "#471a1e", "#6b2a2e", "#8c3e40", "#ab5c59", base=2)
++FEUTRE = Rampe("#2c2c2d", "#434446", "#5e5f62", "#7b7d80", "#999b9e", base=2)
++NOIR = Rampe("#0f0f10", "#1b1c1e", "#2a2c2f", "#3d4044", "#595d62", base=2)
++BOIS = Rampe("#3a2614", "#5f4022", "#875f35", "#ae814f", base=2)
++OLIVE = Rampe("#191c10", "#2a2f1a", "#3e4528", "#545d38", "#707a4f", "#909a6e", base=3)
++
++
++def poil(t, *a):
++    """Fourrure claire : mèches larges de trois points."""
++    c = np.floor(t.s * t.D / 3).astype(int)
++    l = np.floor(t.y * t.D).astype(int) + 3 * (c % 2) + (alea(c, 0, 4) * 2.9).astype(int)
++    h = alea(c, l // 6, 11)
++    t.aplat(POIL, i=(h > 0.6).astype(int) - (h < 0.2))
++    met(t, l % 6 == 5, POIL, 1)
++    met(t, (l % 6 == 1) & (h > 0.3), POIL, 5)
++    met(t, (np.floor(t.s * t.D).astype(int) % 3 == 0) & (l % 6 < 2), POIL, 2)
++
++
++def matelas(t, r, pas=1.0, i=0):
++    """Matelassage à boudins verticaux : creux cousu, ombre d'un côté, lumière de l'autre."""
++    c = np.mod(t.s, pas) * t.D
++    fond(t, r, i, grain=0.035)
++    met(t, c < 1, r, r.base + i - 2)
++    met(t, (c >= 1) & (c < 2), r, r.base + i - 1)
++    met(t, (c >= pas * t.D - 3) & (c < pas * t.D - 1), r, r.base + i + 1)
++
++
++def casque(o):
++    o.pour("head")
++    px = 1.0 / o.D
++
++    def acier(t, i=0, k=0):
++        fond(t, ACIER, grain=0.04)
++        n = tache(t.x, t.y * 0.6, t.z, 13, 1.7)
++        b = alea(np.floor(t.s * t.D / 5).astype(int), np.floor(t.y * t.D / 2).astype(int), 6)
++        met(t, (n > 0.54) & (b > 0.22), NEIGE, 1)                                    # blanc d'hiver passé à la brosse, à moitié parti
++        met(t, (n > 0.62) & (b > 0.35), NEIGE, 2)
++        if k == 0:
++            met(t, t.v >= t.h - 3, ACIER, 2)
++            met(t, t.v == t.h - 3, ACIER, 5)
++        if k == 1:
++            met(t, (np.abs(t.y - 31.2) < px) & (np.mod(t.s, 5.6) < 2.2 * px), ACIER, 5)      # rivets
++            met(t, (np.abs(t.y - 31.2 + 2 * px) < px * 0.6) & (np.mod(t.s, 5.6) < 2.2 * px), ACIER, 1)
++    C = [rond12(5.55, 2.9, 4.72, 29.85), rond12(5.12, 2.75, 4.42, 30.7), rond12(4.86, 2.5, 4.30, 32.2), rond12(3.85, 1.8, 3.2, 33.3), rond12(2.2, 1.0, 1.85, 34.0)]
++    C[0][:, 1] -= np.clip(np.abs(C[0][:, 0]) - 3, 0, 9) * 0.20                        # le bord descend sur les tempes
++    o.tube(C, acier, "head", haut=lambda t: acier(t, 0, 3), doux=True)
++    # la chapka dessous : fourrure au front et à la nuque, oreillettes rabattues
++    o.tube([octo(-4.48, 4.48, -4.62, 4.70, 28.95, (0.7,) * 4), octo(-4.60, 4.60, -4.86, 4.90, 30.2, (0.8,) * 4)], poil, "head", bas=lambda t: t.aplat(POIL, i=-2), doux=True)
++    o.tube([octo(-4.35, 4.35, 1.4, 4.95, 25.6, (0, 0, 1.0, 1.0)), octo(-4.5, 4.5, 1.4, 5.0, 29.2, (0, 0, 1.0, 1.0))], poil, "head", bas=lambda t: t.aplat(POIL, i=-2), sans=(0,), doux=True)
++
++    def oreille(t, i, k):
++        poil(t)
++        if i == 2:                                                                   # doublure de toile, bord de fourrure
++            m = (np.abs(t.z + 0.9) < 1.35) & (t.y > 26.0) & (t.y < 29.4)
++            met(t, m, GV, 3)
++            met(t, m & ((np.abs(t.z + 0.9) > 1.35 - px) | (t.y < 26.0 + px)), GV, 1)
++    a = len(o.f)
++    o.tube([octo(4.25, 5.15, -2.5, 0.7, 24.5, (0, 0.6, 0.6, 0)), octo(4.25, 5.45, -3.1, 1.3, 26.0, (0, 0.6, 0.6, 0)), octo(4.25, 5.35, -3.1, 1.3, 29.6, (0, 0.6, 0.6, 0))], oreille, "head", bas=lambda t: t.aplat(POIL, i=-2), sans=(6,))
++    o.double(a)
++    a = len(o.f)                                                                     # cordons des oreillettes
++    o.pose((4.6, 23.0, -1.2), (4.85, 24.6, -0.95), lambda t, k: t.aplat(CUIR, i=1), "devant droite arriere gauche", "head")
++    o.double(a)
++
++
++def echarpe(o):
++    """Grosse écharpe de laine bordeaux, montée sur la bouche."""
++    o.pour("face")
++    px = 1.0 / o.D
++
++    def laine(t, i, k):
++        t.aplat(BORD)
++        u, v = np.floor(t.s * t.D + 1e-6).astype(int), np.floor(t.y * t.D + t.s * 0.9).astype(int)
++        met(t, u % 4 == 0, BORD, 1)
++        met(t, (u % 4 == 2) & (v % 4 < 2), BORD, 3)
++        d = np.mod(t.y + t.s * 0.055, 1.35)
++        met(t, d < px, BORD, 0)
++        met(t, (d >= px) & (d < 2 * px), BORD, 3)
++    o.tube([octo(-4.5, 4.5, -4.5, 4.5, 23.2, (1.0,) * 4), octo(-4.72, 4.72, -4.75, 4.72, 24.4, (0.9,) * 4), octo(-4.5, 4.5, -4.58, 4.5, 25.7, (0.6,) * 4), octo(-4.22, 4.22, -4.24, 4.22, 26.75, (0.3,) * 4)], laine, "head")
++
++    def pan(t):
++        laine(t, 0, 0)
++        met(t, np.abs(t.x - 1.7) > 1.05 - px, BORD, 0)
++        for y in (20.5, 21.0):
++            met(t, np.abs(t.y - y) < 0.14, POIL, 3)
++        t.im[(t.y < 19.95) & (t.u % 3 == 0)] = 0
++    facette(o, "head", [(2.8, 24.2, -4.95), (2.8, 19.6, -5.05), (0.6, 19.6, -5.05), (0.6, 24.2, -4.95)], pan)
++
++
++def veste(o):
++    o.pour("chest")
++
++    def corps(t, i, k):
++        matelas(t, GV)
++        if i == 0:
++            met(t, np.abs(t.x) < 0.45, GV, 2)
++            for y in (13.0, 16.0, 19.0, 22.0):                                       # brandebourgs de cuir
++                met(t, (np.abs(t.x) < 0.95) & (np.abs(t.y - y) < 0.16), CUIR, 2)
++                met(t, (np.abs(t.x) < 0.25) & (np.abs(t.y - y) < 0.26), CUIR, 4)
++        met(t, t.y < 11.0, GV, 1)
++    torse(o, corps, lambda t: matelas(t, GV, i=1))
++    o.tube([octo(-4.3, 4.3, -3.0, 3.1, 22.9, (1.1,) * 4), octo(-4.4, 4.4, -3.2, 3.35, 24.0, (1.2,) * 4), octo(-4.1, 4.1, -3.1, 3.25, 24.7, (1.2,) * 4)], poil, "body", haut=poil, doux=True)
++
++    def manche(t, i, k):
++        if k == 0:
++            poil(t)
++            return
++        matelas(t, GV)
++        for y in (17.6, 19.4):
++            pli(t, GV, [(0.2, y, 4.0, y - 0.4, 0.3), (4.6, y + 0.3, 8.8, y - 0.5, 0.4), (9.2, y - 0.2, 13.4, y + 0.3, 0.3)])
++    manches(o, manche, lambda t: matelas(t, GV, i=1), bas=13.0, ample=0.28)
++
++
++def gilet(o):
++    """Gilet plein : porte-plaques de toile olive, trois chargeurs courbes, courroies de cuir, thermos, pelle dans le dos."""
++    o.pour("vest")
++    px = 1.0 / o.D
++
++    def toile(t, i, k):
++        fond(t, OLIVE)
++        trame(t, 0.06)
++        if i in (0, 1, 7):
++            for y in (19.2, 20.4):
++                bande(t, y, y + 0.55, OLIVE, 1, dessous=OLIVE)
++                met(t, (t.y >= y) & (t.y < y + 0.55) & (np.mod(t.x, 1.1) < px), OLIVE, 0)
++        if i in (2, 6):
++            for y in (14.2, 16.4):
++                bande(t, y, y + 0.8, CUIR, 0, dessous=OLIVE)
++                met(t, (np.abs(t.z + 0.8) < 0.45) & (np.abs(t.y - y - 0.4) < 0.5), FER, 2)
++                met(t, (np.abs(t.z + 0.8) < 0.22) & (np.abs(t.y - y - 0.4) < 0.25), CUIR, 1)
++        met(t, (t.y < 12.3 + 2 * px) | (t.y > 22.2 - 2 * px), OLIVE, 1)
++        tirets(t, ligne_y(t, 12.95) | ligne_y(t, 21.55), OLIVE, 5)
++    o.tube([octo(-5.0, 5.0, -3.44, 3.44, y, (0.9,) * 4) for y in (12.3, 22.2)], toile, "body", haut=lambda t: t.aplat(OLIVE, i=-1), bas=lambda t: t.aplat(OLIVE, i=-3))
++    for s in (1, -1):
++        o.pose((s * 2.2, 22.2, -3.22), (s * 3.75, 24.44, 3.22), lambda t, k: (t.aplat(CUIR, i=0), met(t, (t.u < 1) | (t.u >= t.w - 1), CUIR, 1), met(t, (k == "devant") & (np.abs(t.y - 23.0) < 0.28), FER, 2)), "devant arriere haut " + ("droite" if s > 0 else "gauche"))
++    for x in (-3.02, 0.0, 3.02):
++        def poche(t, k, x=x):
++            fond(t, OLIVE, 0 if k != "haut" else 1)
++            if k == "bas":
++                t.aplat(OLIVE, i=-2)
++            if k == "devant":
++                met(t, (t.u < 1) | (t.u >= t.w - 1) | (t.v >= t.h - 1), OLIVE, 1)
++                met(t, t.y > 16.6 + (t.x - x) * 0.18, OLIVE, 2)
++                met(t, t.v < 1, OLIVE, 4)
++                met(t, (np.abs(t.x - x) < 0.22) & (t.y > 15.5), CUIR, 3)
++                met(t, (np.abs(t.x - x) < px) & (np.abs(t.y - 15.8) < px), FER, 3)
++        o.pose((x - 1.36, 12.9, -4.7), (x + 1.36, 18.2, -3.42), poche)
++
++    def thermos(t, k):
++        t.aplat(FEUTRE, i=0)
++        met(t, t.y > 16.3, NOIR, 3)
++        met(t, np.abs(t.y - 16.3) < px, NOIR, 0)
++        met(t, t.u == 1, FEUTRE, 4)
++        met(t, np.abs(t.y - 14.6) < 0.3, CUIR, 2)
++    o.pose((-1.4, 13.0, 3.44), (-3.0, 17.4, 4.7), thermos, "droite gauche arriere haut bas")
++
++    def pelle(t, face):                                                              # manche de bois
++        t.aplat(BOIS, i=0 if face == "dessus" else -1)
++        met(t, (t.u == 1) & (face == "dessus"), BOIS, 3)
++        met(t, t.k < 0.10, BOIS, 0)
++    barre(o, "body", (1.0, 12.7, 3.46), (1.0, 18.0, 3.46), 0.75, 0.55, (0, 0, 1), pelle)
++
++    def housse(t, face):                                                             # le fer, sous sa housse bordée de cuir
++        fond(t, OLIVE, 0 if face == "dessus" else -1)
++        if face == "dessus":
++            c = np.abs(t.u + 0.5 - t.w / 2) / t.D
++            met(t, (t.u < 2) | (t.u >= t.w - 2) | (t.v < 2) | (t.v >= t.h - 2), CUIR, 2)
++            met(t, c < 0.25, CUIR, 2)
++            met(t, (c < px) & (np.abs(t.k - 0.3) < 0.03), FER, 3)
++            tirets(t, (t.u == 3) | (t.u == t.w - 4), OLIVE, 5, axe="v")
++    barre(o, "body", (1.0, 17.5, 3.46), (1.0, 21.8, 3.46), 3.7, 0.62, (0, 0, 1), housse)
++
++
++def moufles(o):
++    o.pour("hands")
++    px, a = 1.0 / o.D, len(o.f)
++
++    def cote(t, i, k):
++        fond(t, CUIR, 0, grain=0.05)
++        if k == 1:
++            poil(t)
++            return
++        met(t, (i in (0, 4)) & (np.abs(t.x - 5.3) < px / 2), CUIR, 0)                # l'index à part, pour tirer
++        met(t, (i in (0, 4)) & (np.abs(t.x - 5.3 + px) < px / 2), CUIR, 3)
++        tirets(t, ligne_y(t, 12.95), CUIR, 4)
++        met(t, t.v >= t.h - 1, CUIR, 1)
++
++    def bout(t):
++        fond(t, CUIR, 0, grain=0.05)
++        met(t, np.abs(t.x - 5.3) < px / 2, CUIR, 0)
++        tirets(t, np.abs(t.z) < px / 2, CUIR, 4)
++    o.tube([octo(3.80, 8.22, -2.22, 2.22, 11.78, (0, 0.35, 0.35, 0)), octo(3.78, 8.30, -2.30, 2.30, 13.15, (0, 0.35, 0.35, 0)), octo(3.70, 8.72, -2.68, 2.68, 14.1, (0, 0.5, 0.5, 0))], cote, "right_arm", bas=bout, haut=poil)
++    o.double(a)
++
++
++def bas(o):
++    px = 1.0 / o.D
++    o.pour("legs")
++    ceinture(o, CUIR, FER)
++
++    def jambe(t, i, k):
++        matelas(t, GV, i=-1)
++        pli(t, GV, [(0.4, 9.2, 3.8, 8.7, 0.3), (4.6, 7.0, 8.4, 6.4, 0.35), (9.4, 7.4, 12.8, 6.8, 0.35)])
++        ecart(t, i, NOIR)
++    jambes(o, jambe)
++
++    def poche(t, k):
++        fond(t, GV, -1 if k != "haut" else 0)
++        if k == "droite":
++            met(t, (t.u < 1) | (t.u >= t.w - 1) | (t.v >= t.h - 1) | (np.abs(t.y - 9.5) < px / 2), GV, 0)
++            met(t, (np.abs(t.z) < px) & (np.abs(t.y - 9.85) < px), CUIR, 4)
++    poche_jambe(o, poche, ep=0.45)
++    o.pour("knees")
++
++    def cuir(t, cx, cy):
++        t.aplat(CUIR, i=0)
++        met(t, t.y > cy + 1.50 - px * 1.5, CUIR, 4)
++        met(t, np.mod(t.x - cx + 0.02, 0.62) < px, CUIR, 1)
++        tirets(t, (np.abs(t.y - cy - 1.1) < px / 2) | (np.abs(t.y - cy + 1.1) < px / 2), CUIR, 4)
++    genouillere(o, cuir, CUIR, CUIR, FER)
++    o.pour("feet")
++
++    def feutre(t, i, k):                                                             # bottes de feutre, claques de caoutchouc
++        t.aplat(FEUTRE)
++        n = alea(t.u // 2, t.v // 2, 23)
++        t.im[n > 0.80, :3] *= 1.07
++        t.im[n < 0.18, :3] *= 0.93
++        g = 1.85 + (0.35 if i in (3, 4, 5) else 0)
++        met(t, t.y < g, NOIR, 2)
++        met(t, np.abs(t.y - g) < px, NOIR, 4)
++        met(t, (k == 2) & (np.abs(t.y - 5.5) < 0.18), BORD, 2)
++        if i == 2:
++            tirets(t, np.abs(t.z - 0.6) < px / 2, FEUTRE, 4, axe="v")
++        ecart(t, i, NOIR)
++    bottes(o, semelle_std(NOIR), feutre, haut=6.2, dessus=uni("#2a2b2d"))
++
++
++def tenue(D=8):
++    o = Tenue(D)
++    for f in (casque, echarpe, veste, gilet, moufles, bas):
++        f(o)
++        o._note()
++    return o
