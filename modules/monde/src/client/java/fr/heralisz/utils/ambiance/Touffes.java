@@ -12,11 +12,13 @@ package fr.heralisz.utils.ambiance;
 final class Touffes {
     // ------------------------------------------------------------------------------------------------------- RÉGLAGES
     /** Largeur des rameaux (1 : validée par le propriétaire). Plus petit : moins de points à dessiner, arbres plus clairsemés. */
-    static final float LARGEUR = 1.0f;
+    static final float LARGEUR = 0.95f;
     /** Rameaux d'une pointe (bloc de feuilles presque seul) : 2, ou 1 pour alléger encore. */
     static final int PLANS_POINTE = 2;
-    /** Une pointe : au moins ce nombre de côtés libres sur 6. En dessous, un seul rameau ; aucun côté libre, rien. */
-    static final int SEUIL_POINTE = 5;
+    /** Une pointe : au moins ce nombre de côtés libres sur 6 (7 : jamais). En dessous, un seul rameau ; aucun côté libre, rien. */
+    static final int SEUIL_POINTE = 7;
+    /** Rien non plus pour une feuille presque enfermée : pas plus de côtés libres que cela et dessus couvert (jamais un buisson). */
+    static final int SEUIL_RIEN = 1;
     // ----------------------------------------------------------------------------------------------------------------
     static final int TIRAGES = 16, DIRECTIONS = 8;
     /** Genres d'arbre et cas d'un bloc. */

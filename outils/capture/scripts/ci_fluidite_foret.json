@@ -1,0 +1,8 @@
+{
+  "_lisez_moi": [
+    "Le même essai que ci_fluidite.json (« 0 lag », avant / après sur la même machine), rejoué après chaque allègement des arbres."
+  ],
+  "options": {
+    "comme": "ci_fluidite.json"
+  }
+}

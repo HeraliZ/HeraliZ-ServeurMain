@@ -176,7 +176,7 @@ public final class Feuillage {
     private static ModelData choisir(BlockAndTintGetter l, BlockPos ici, ModelData[] poses) {
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
         int libres = 0, est = 0, sud = 0;
-        boolean solDessous = false, feuilleDessous = false, neige = false;
+        boolean solDessous = false, feuilleDessous = false, neige = false, dessusLibre = false;
         for (Direction d : COTES) {
             BlockState s = l.getBlockState(p.setWithOffset(ici, d));
             boolean f = feuille(s), plein = !f && s.isSolidRender(l, p);
@@ -187,6 +187,7 @@ public final class Feuillage {
                 neige = s.is(Blocks.SNOW);
             }
             if (!f && !plein) {
+                dessusLibre |= d == Direction.UP;
                 libres++;
                 est += d.getStepX();
                 sud += d.getStepZ();
@@ -194,6 +195,7 @@ public final class Feuillage {
         }
         if (libres == 0) return RIEN;
         boolean buisson = solDessous || feuilleDessous && l.getBlockState(p.setWithOffset(ici, 0, -2, 0)).isSolidRender(l, p);
+        if (libres <= Touffes.SEUIL_RIEN && !dessusLibre && !buisson) return RIEN;
         int cas = buisson ? Touffes.BUISSON : libres >= Touffes.SEUIL_POINTE ? Touffes.POINTE : Touffes.BORD;
         return poses[(cas * 2 + (neige ? 1 : 0)) * POSES + Touffes.pose(Touffes.choix(ici.getX(), ici.getY(), ici.getZ()), est, sud)];
     }

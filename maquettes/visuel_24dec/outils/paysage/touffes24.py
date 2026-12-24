@@ -186,7 +186,7 @@ TIRAGES, DIRECTIONS = 16, 8
 # deux plans à partir de ce nombre de côtés libres (sur 6), un seul en dessous, rien à 0
 SEUIL_POINTE = 5
 LARGE = 1.0                                                              # LARGEUR de Touffes.java
-SEUIL_RIEN = 0                                                           # rien si pas plus de côtés libres que cela
+SEUIL_RIEN = 0                                                           # rien si pas plus de côtés libres que cela, dessus couvert (jamais un buisson)
 IMAGES_ORDRE = ("epicea_rameau", "epicea_rideau", "bouleau", "chene", "azalee", "azalee_fleurs", "neige")
 #          image, vers le dehors, hauteur, lacet, +-lacet, penche, +-penche, +-roule, largeur, hauteur, base, clartés (dessus : bas, haut ; dessous : bas, haut)
 COURONNE = {
@@ -289,7 +289,8 @@ def placer(b, noms, plein, org):
     dx, dz = e.astype(int) - o.astype(int), s.astype(int) - n.astype(int)
     neige = np.array([c == "snow" for c in court])[np.pad(b, 2)[P[:, 0] + 3, P[:, 1] + 2, P[:, 2] + 2]]
     lots = {}
-    for i in np.flatnonzero(libre > SEUIL_RIEN):
+    vues = (libre > 0) & ((libre > SEUIL_RIEN) | h | buisson)
+    for i in np.flatnonzero(vues):
         y, z, x = P[i]
         mx, my, mz = int(x) + org[0], int(y) + org[1], int(z) + org[2]
         v, dir0 = choix(mx, my, mz)
@@ -308,7 +309,7 @@ def placer(b, noms, plein, org):
         for im, coins, ha, ba in pose(PAQUET, 6, dr, v):
             out.append((coins[None] + np.array((x + org[0] + 0.5, y + org[1] + 0.5, z + org[2] + 0.5)), np.array([6]), np.array([0]), np.array([l]), np.array([ha]), np.array([ba])))
     coins, im, te, q, ha, ba = (np.concatenate([w[i] for w in out]) for i in range(6))
-    return coins, im, te, q, ha, ba, int((libre > 0).sum())
+    return coins, im, te, q, ha, ba, int(vues.sum())
 
 
 # ================================================================================================ rendu
