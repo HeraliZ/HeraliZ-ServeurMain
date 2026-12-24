@@ -123,6 +123,19 @@ final class FicheBase {
         return out;
     }
 
+    /**
+     * Ce que le marchand fait payer : le prix du fichier avec l'économie de la bêta, arrondi comme chez lui (HeraliZ Quêtes,
+     * {@code Ponts.prixAchat}). 24/12 : la fiche montrait le prix plein (planche 50 hérals, vendue 38).
+     */
+    private static int prixPaye(int prix) {
+        try {
+            Object f = Class.forName("fr.heraliz.loot.EconomieBeta").getMethod("facteur", String.class).invoke(null, "achat");
+            return prix > 0 && f instanceof Double d && d > 0 ? (int) Math.max(1, Math.round(prix * d)) : prix;
+        } catch (ReflectiveOperationException | LinkageError e) {
+            return prix;   // sans HeraliZ Loot : prix du fichier
+        }
+    }
+
     /** Prix de vente à l'unité des marchands (le moins cher si plusieurs le vendent). */
     private static Map<String, Integer> prix() {
         Map<String, Integer> out = new LinkedHashMap<>();
@@ -144,7 +157,7 @@ final class FicheBase {
                     for (JsonElement a : m.getAsJsonArray("articles")) {
                         JsonObject o = a.getAsJsonObject();
                         if (o.has("objet") && o.has("prix")) {
-                            out.merge(o.get("objet").getAsString(), o.get("prix").getAsInt(), Math::min);
+                            out.merge(o.get("objet").getAsString(), prixPaye(o.get("prix").getAsInt()), Math::min);
                         }
                     }
                 } catch (IOException | RuntimeException ex) {
