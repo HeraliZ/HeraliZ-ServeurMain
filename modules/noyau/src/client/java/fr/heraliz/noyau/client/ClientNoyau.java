@@ -19,6 +19,8 @@ public final class ClientNoyau implements Partie {
       net.minecraftforge.fml.ModLoadingContext.get().registerConfig(net.minecraftforge.fml.config.ModConfig.Type.CLIENT,
             fr.heraliz.noyau.client.leger.ReglagesLegers.SPEC, "heraliz_noyau-client.toml");
       fr.heraliz.noyau.client.leger.Legers.brancher(busMod);
+      // foule (24/12) : tenues, corps, noms et ombres en peu d'envois, les plus proches d'abord
+      EnvoisGroupes.brancher(net.minecraftforge.common.MinecraftForge.EVENT_BUS);
       TexturesDAvance.enregistrer();   // tenues et armes : images décodées en fond, avant d'être vues (23/12)
       BadgeRarete.enregistrer(busMod);   // badge de rareté des infobulles, dessiné (14/11)
       fr.heraliz.noyau.client.kit.InfobulleVerre.enregistrer();   // infobulles en verre (14/11), partout (23/12)

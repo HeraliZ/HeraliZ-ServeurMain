@@ -4,6 +4,7 @@ import com.mojang.authlib.GameProfile;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -22,10 +23,16 @@ import net.minecraftforge.client.event.RenderNameTagEvent;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.Event;
+import top.theillusivec4.curios.api.CuriosApi;
+import top.theillusivec4.curios.api.type.capability.ICurio;
+import top.theillusivec4.curios.api.type.capability.ICuriosItemHandler;
+import top.theillusivec4.curios.api.type.inventory.ICurioStacksHandler;
+import top.theillusivec4.curios.common.inventory.CurioStacksHandler;
 
 /**
  * Étape « foule » (24/12) : {@code {"foule": 60, "rayon": 14}} : autant de joueurs fictifs, habillés et armés au hasard (toujours les mêmes), marchent devant
- * celui qui regarde ; {@code "sans": ["armures", "armes", "noms"]} : sans ces choses ; {@code {"foule": 0}} : ils partent. Seulement dans ce jeu, le serveur n'en sait rien. Pour
+ * celui qui regarde ; {@code "sans": ["armures", "armes", "noms"]} : sans ces choses ; {@code "complet": true} : tenues entières
+ * (huit pièces, une fois sur dix une combinaison) et un sac pour deux joueurs sur trois, au lieu de quatre pièces au hasard ; {@code {"foule": 0}} : ils partent. Seulement dans ce jeu, le serveur n'en sait rien. Pour
  * savoir ce que coûte une place pleine (soir d'ouverture), avec « mesurer » et « profil_cpu ».
  */
 final class Foule {
@@ -43,7 +50,7 @@ final class Foule {
 
     private Foule() {}
 
-    static void poser(Minecraft mc, int nombre, double rayon, List<String> sans) {
+    static void poser(Minecraft mc, int nombre, double rayon, List<String> sans, boolean complet) {
         sansNoms = sans.contains("noms");
         for (Passant p : PASSANTS) mc.level.removeEntity(p.joueur.getId(), Entity.RemovalReason.DISCARDED);
         PASSANTS.clear();
@@ -71,9 +78,11 @@ final class Foule {
             p.angle = h.nextDouble() * Math.PI * 2;
             p.distance = 1 + (rayon * 0.5 - 1) * Math.sqrt(h.nextDouble());
             p.pas = (h.nextBoolean() ? 0.11 : -0.11) / p.distance;
-            // le tirage se fait toujours : les mêmes tenues, que les armures soient montrées ou non
-            for (Map.Entry<EquipmentSlot, List<Item>> e : armures.entrySet()) {
+            if (complet) {
+                if (!sans.contains("armures")) habiller(p.joueur, i, h);
+            } else for (Map.Entry<EquipmentSlot, List<Item>> e : armures.entrySet()) {
                 ItemStack s = new ItemStack(e.getValue().get(h.nextInt(e.getValue().size())));
+                // le tirage se fait toujours : les mêmes tenues, que les armures soient montrées ou non
                 if (!sans.contains("armures")) p.joueur.setItemSlot(e.getKey(), s);
             }
             if (i % 3 != 0 && !sans.contains("armes")) {
@@ -89,6 +98,43 @@ final class Foule {
             mc.level.addPlayer(p.joueur.getId(), p.joueur);
             PASSANTS.add(p);
         }
+    }
+
+    /** Les dix tenues du jeu et les combinaisons (CLAUDE.md, module equipement). */
+    private static final String[] TENUES = {"belier", "blizzard", "citadin", "cobra", "gardien", "mastodonte", "ours", "ranger", "siberie", "vipere"};
+    private static final String[] COMBINAISONS = {"arctique", "arctique_renforcee", "hazmat", "hazmat_renforce", "plongee"};
+    private static final String[][] CURIOS = {{"face", "mask"}, {"vest", "belt"}, {"hands", "hands"}, {"knees", "knees"}};
+
+    /** Une tenue entière six fois sur dix, des pièces de tenues différentes trois fois, une combinaison une fois. */
+    private static void habiller(RemotePlayer j, int i, Random h) {
+        ICuriosItemHandler curios = CuriosApi.getCuriosInventory(j).resolve().orElse(null);
+        Map<String, ICurioStacksHandler> cases = new LinkedHashMap<>();
+        int sorte = i % 10;
+        String tenue = TENUES[h.nextInt(TENUES.length)];
+        if (sorte == 9) {
+            j.setItemSlot(EquipmentSlot.CHEST, piece(COMBINAISONS[i / 10 % COMBINAISONS.length] + "_suit"));
+        } else {
+            j.setItemSlot(EquipmentSlot.HEAD, piece((sorte < 6 ? tenue : TENUES[h.nextInt(TENUES.length)]) + "_head"));
+            j.setItemSlot(EquipmentSlot.CHEST, piece((sorte < 6 ? tenue : TENUES[h.nextInt(TENUES.length)]) + "_chest"));
+            j.setItemSlot(EquipmentSlot.LEGS, piece((sorte < 6 ? tenue : TENUES[h.nextInt(TENUES.length)]) + "_legs"));
+            j.setItemSlot(EquipmentSlot.FEET, piece((sorte < 6 ? tenue : TENUES[h.nextInt(TENUES.length)]) + "_feet"));
+            for (String[] c : CURIOS) ranger(cases, curios, c[1], piece((sorte < 6 ? tenue : TENUES[h.nextInt(TENUES.length)]) + "_" + c[0]));
+        }
+        if (i % 3 != 1) ranger(cases, curios, "back", new ItemStack(BuiltInRegistries.ITEM.get(new ResourceLocation("backpacked", "backpack"))));
+        if (curios != null) curios.setCurios(cases);
+    }
+
+    private static ItemStack piece(String nom) {
+        ItemStack s = new ItemStack(BuiltInRegistries.ITEM.get(new ResourceLocation("heraliz_armory", nom)));
+        if (s.isEmpty()) throw new IllegalStateException("pièce inconnue : " + nom);
+        return s;
+    }
+
+    private static void ranger(Map<String, ICurioStacksHandler> cases, ICuriosItemHandler curios, String nom, ItemStack s) {
+        if (curios == null || s.isEmpty()) return;
+        ICurioStacksHandler c = new CurioStacksHandler(curios, nom, 1, true, false, true, ICurio.DropRule.DEFAULT);
+        c.getStacks().setStackInSlot(0, s);
+        cases.put(nom, c);
     }
 
     private static Vec3 place(Passant p) {

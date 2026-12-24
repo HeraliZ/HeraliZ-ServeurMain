@@ -694,7 +694,7 @@ def montrer(rapport, largeur):
             print("IMG %s %d/%d %s" % (p.stem, i + 1, len(parts), m))
     for p in sorted(rapport.glob("profil-*.txt")):
         print("===== %s" % p.name)
-        print(p.read_text(encoding="utf-8", errors="replace")[:20000])
+        print(p.read_text(encoding="utf-8", errors="replace")[:60000])
 
 
 # images JPEG (601, toutes les valeurs) -> couleurs d'une vidéo HD (709), sans rien changer à l'œil

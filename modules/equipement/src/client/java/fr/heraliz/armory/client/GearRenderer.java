@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import fr.heraliz.armory.HeralizArmory;
 import fr.heraliz.armory.armor.GearDef;
+import fr.heraliz.noyau.client.EnvoisGroupes;
 import java.util.Arrays;
 import java.util.IdentityHashMap;
 import java.util.List;
@@ -114,7 +115,9 @@ public class GearRenderer<T extends Item & GeoItem> extends GeoArmorRenderer<T> 
         }
         T item = (T) stack.getItem();
         prepForRender(slotContext.entity(), stack, EquipmentSlot.CHEST, base);
-        VertexConsumer consumer = buffers.getBuffer(RenderType.armorCutoutNoCull(getTextureLocation(item)));
+        // une piece lumineuse garde l'ordre d'avant : sa lueur se pose exactement sur elle
+        RenderType type = RenderType.armorCutoutNoCull(getTextureLocation(item));
+        VertexConsumer consumer = piece.glow() ? buffers.getBuffer(type) : EnvoisGroupes.tampon(buffers, type, EnvoisGroupes.PLEIN);
         allParts = true;
         try {
             renderToBuffer(poseStack, consumer, light, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);

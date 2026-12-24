@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import fr.heraliz.armory.armor.PieceDef;
 import fr.heraliz.armory.item.SetArmorItem;
+import fr.heraliz.noyau.client.EnvoisGroupes;
 import fr.heraliz.noyau.client.TexturesDouces;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
@@ -64,6 +65,9 @@ public class SetArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>> e
         HANDLED.clear();
     }
 
+    /** Faux : la couche vanilla passe sur nos pieces pour ne rien dessiner, comme avant le 24/12 (HeraliZ Capture mesure la difference). */
+    public static boolean seule = false;   // eteint jusqu'a la lecture de ci_foule_groupes
+
     /** Le rendu de cette entite dessine nos pieces lui-meme : la couche vanilla doit les ignorer. */
     public static boolean handles(LivingEntity entity) {
         return HANDLED.contains(Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(entity));
@@ -101,13 +105,15 @@ public class SetArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>> e
                               ArmorModels.Variants v, HumanoidModel<LivingEntity> model) {
         float down = !def.nvg() ? 0.0F : NvgClient.progress(entity, stack);
         if (def.nvg()) ArmorModels.applyGroups(model, "nvg", down);
-        VertexConsumer vc = ItemRenderer.getArmorFoilBuffer(buffers, v.renderType(), false, stack.hasFoil());
+        // foule (24/12) : les memes tenues de tous les joueurs partent en un seul envoi
+        VertexConsumer vc = stack.hasFoil() ? ItemRenderer.getArmorFoilBuffer(buffers, v.renderType(), false, true)
+                : EnvoisGroupes.tampon(buffers, v.renderType(), v.translucent() ? EnvoisGroupes.VERRE : EnvoisGroupes.PLEIN);
         model.renderToBuffer(pose, vc, light, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
         // jumelles en service : objectifs qui luisent en vert (pleine lumiere, additif), estompes avec la distance
         if (down > 0.95F && model instanceof MeshArmorModel mesh && mesh.hasGlow()) {
             float k = glowFade(entity) * (down - 0.95F) / 0.05F;
             if (k > 0.01F) {
-                mesh.renderGlow(pose, buffers.getBuffer(RenderType.eyes(v.texture())), k);
+                mesh.renderGlow(pose, EnvoisGroupes.tampon(buffers, RenderType.eyes(v.texture()), EnvoisGroupes.LUEUR), k);
             }
         }
     }

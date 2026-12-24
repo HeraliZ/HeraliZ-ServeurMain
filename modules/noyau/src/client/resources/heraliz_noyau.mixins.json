@@ -10,10 +10,17 @@
     "CaseVideMixin",
     "CompteObjetMixin",
     "ContoursUtilesMixin",
+    "CorpsVideMixin",
+    "EntitesTrieesMixin",
+    "EnvoisGroupesMixin",
+    "EtatNomAcces",
     "InfobulleTexteMixin",
     "MesureBlocRenduMixin",
     "MesureEntiteRenduMixin",
-    "SurvolCaseMixin"
+    "NomsGroupesMixin",
+    "OmbresGroupeesMixin",
+    "SurvolCaseMixin",
+    "TamponsAcces"
   ],
   "injectors": {
     "defaultRequire": 1

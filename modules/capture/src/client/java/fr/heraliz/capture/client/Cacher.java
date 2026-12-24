@@ -32,7 +32,8 @@ import net.minecraftforge.eventbus.api.IEventBus;
  * « blocs » : tout le reste (hors eau) ; « zones » : effets des zones froides, irradiées ou gazées chez le joueur (brouillard, voile, particules),
  * jusqu'au prochain envoi du serveur ; « ordre » : ciel dessiné avant le terrain et routes lisses après, comme avant le 24/12 (même image, plus de points
  * peints pour rien) ; « interface » : la vignette toujours dessinée et la page vide d'ApricityUI ouverte, comme avant le 24/12 (même image là aussi) ;
- * « contours » : l'image des contours d'entités recopiée à chaque image, même vide (même image).
+ * « contours » : l'image des contours d'entités recopiée à chaque image, même vide (même image) ; « foule » : tenues, corps, noms et ombres envoyés joueur
+ * par joueur à la carte graphique, comme avant le 24/12 (même image) ; « tri » : entités dessinées dans le désordre, comme avant (même image).
  */
 final class Cacher {
     private Cacher() {}
@@ -65,6 +66,9 @@ final class Cacher {
         ordre("fr.heralisz.utils.routes.RoutesRendu", "avantTerrain", !noms.contains("ordre"));
         ordre("fr.heraliz.interfaces.client.VignetteUtile", "active", !noms.contains("interface"));
         ordre("fr.heraliz.noyau.client.ContoursUtiles", "actifs", !noms.contains("contours"));
+        ordre("fr.heraliz.noyau.client.EnvoisGroupes", "actifs", !noms.contains("foule"));
+        ordre("fr.heraliz.armory.client.SetArmorLayer", "seule", !noms.contains("foule"));
+        ordre("fr.heraliz.noyau.client.EntitesTriees", "actives", !noms.contains("tri"));
         pageVide(noms.contains("interface"));
     }
 
