@@ -38,6 +38,60 @@ def cellule(c, face):
     return {"north": (-x, y, -z), "east": (z, y, -x), "west": (-z, y, x)}.get(face, (x, y, z))
 
 
+# ------------------------------------------------------------------------------------------------ usure : jamais de damier (règle du propriétaire, 24/12)
+_f = ICI / "donnees/clartes.json"
+_CLARTES = json.loads(_f.read_text()) if _f.exists() else {}
+_D, _M = "heraliz_decors:", "minecraft:"
+# mur : ses versions usées, dessinées dans le même ton (vérifié sur les images le 24/12) ; tout autre couple se voyait comme des carrés collés : là, le mur reste uni
+USEES = {_D + "enduit_blanc": (_D + "enduit_blanc_use",), _D + "enduit_blanc_use": (_D + "enduit_blanc",), _D + "enduit_sable": (_D + "enduit_sable_use",), _D + "brique_crue": (_D + "brique_crue_usee",),
+         _D + "panneau_carlingue": (_D + "panneau_carlingue_use",), _D + "sable_tasse": (_D + "sable_dune",),
+         _M + "gray_terracotta": (_M + "light_blue_terracotta",), _M + "white_terracotta": (_M + "lime_concrete",),
+         _M + "light_gray_concrete": (_M + "light_gray_wool",), _M + "stone_bricks": (_M + "mossy_stone_bricks", _M + "cracked_stone_bricks"),
+         _M + "cobblestone": (_M + "mossy_cobblestone",), _M + "packed_ice": (_M + "blue_ice",), _M + "black_wool": (_D + "bitume_fissure",)}
+ECART_SOL = 36                                                         # au sol, une nappe de sable, de terre ou de gravier est naturelle si sa clarté reste proche ; au-delà, elle ferait une tache
+
+
+def _matiere_usee(ancien, neuf, mur):
+    """La matière d'usure, ou None si elle ferait une tache : la surface reste alors d'une seule matière."""
+    if B.base(neuf) in USEES.get(ancien, ()):
+        return neuf
+    a, b = _CLARTES.get(ancien), _CLARTES.get(B.base(neuf))
+    return neuf if not mur and a is not None and b is not None and abs(a - b) <= ECART_SOL else None
+
+
+def _voisines(m):
+    """Nombre de voisines (par une face) vraies de chaque case d'un masque."""
+    n = np.zeros(m.shape, np.int8)
+    for ax in range(m.ndim):
+        a, b = [slice(None)] * m.ndim, [slice(None)] * m.ndim
+        a[ax], b[ax] = slice(1, None), slice(None, -1)
+        n[tuple(a)] += m[tuple(b)]
+        n[tuple(b)] += m[tuple(a)]
+    return n
+
+
+def _grandes(m, mini):
+    """Le masque sans ses nappes de moins de `mini` cases."""
+    r, reste = np.zeros(m.shape, bool), m.copy()
+    for p in np.argwhere(m):
+        p = tuple(int(k) for k in p)
+        if not reste[p]:
+            continue
+        reste[p] = False
+        l, i = [p], 0
+        while i < len(l):
+            y, z, x = l[i]
+            i += 1
+            for e in ((y + 1, z, x), (y - 1, z, x), (y, z + 1, x), (y, z - 1, x), (y, z, x + 1), (y, z, x - 1)):
+                if min(e) >= 0 and e[0] < m.shape[0] and e[1] < m.shape[1] and e[2] < m.shape[2] and reste[e]:
+                    reste[e] = False
+                    l.append(e)
+        if len(l) >= mini:
+            for e in l:
+                r[e] = True
+    return r
+
+
 class Volume:
     def __init__(self, l, h, p, cave=0, nom="", graine=0):
         """l : est-ouest, h : hauteur au-dessus du sol (y de 0 à h-1), p : nord-sud, cave : blocs sous le sol."""
@@ -97,21 +151,64 @@ class Volume:
             self.boite(x0, y1, z0, x1, y1, z1, plafond)
 
     def remplacer(self, x0, y0, z0, x1, y1, z1, ancien, neuf, part=1.0):
-        """Remplace un bloc par un autre dans une boîte (part : proportion, par taches naturelles)."""
+        """Remplace un bloc par un autre dans une boîte. part < 1 : seulement cette proportion, en nappes (voir usure)."""
         s = self.boite_vue(x0, y0, z0, x1, y1, z1)
         n = B.base(ancien)
         ids = [i for i in np.unique(s) if i > 1 and B.base(int(i)) == n]
         m = np.isin(s, ids)
         if part < 1:
-            m &= self.taches(s.shape, part)
+            o = self._bruit(s.shape)[0]                              # mêmes tirages qu'avant le 24/12 : rien d'autre ne bouge dans le bâtiment
+            neuf = _matiere_usee(n, neuf, s.shape[0] >= 3)
+            if neuf is None or not m.any():
+                return
+            m = self._nappes((x0, y0, z0, x1, y1, z1), m, part, o)
+            t = np.zeros(self.a.shape, bool)
+            t[self._tranches(x0, y0, z0, x1, y1, z1)] = m
+            self.__dict__.setdefault("usees", []).append((self.a.shape, np.flatnonzero(t), self.a[t], ID(neuf)))
         s[m] = ID(neuf)
 
-    def boite_vue(self, x0, y0, z0, x1, y1, z1):
-        x0, x1, y0, y1, z0, z1 = min(x0, x1), max(x0, x1), min(y0, y1), max(y0, y1), min(z0, z1), max(z0, z1)
-        return self.a[max(0, y0 + self.cave):y1 + self.cave + 1, max(0, z0):z1 + 1, max(0, x0):x1 + 1]
+    def _nappes(self, boite, m, part, o):
+        """Cases usées parmi celles de `m` : de grandes nappes d'un seul tenant, plutôt au pied des murs, sans une case seule. Seules les cases qui se voient comptent ; o : bruit doux."""
+        x0, y0, z0, x1, y1, z1 = boite
+        x0, x1, y0, y1, z0, z1 = max(0, min(x0, x1)), max(x0, x1), max(0, min(y0, y1) + self.cave), max(y0, y1) + self.cave, max(0, min(z0, z1)), max(z0, z1)
+        d = [max(0, k - 1) for k in (y0, z0, x0)]
+        g = self.a[d[0]:y1 + 2, d[1]:z1 + 2, d[2]:x1 + 2]
+        us, inv = np.unique(g, return_inverse=True)
+        plein = np.array([int(i) > 1 and bool(B.DEFS[B.base(int(i))]["plein"]) for i in us])[inv].reshape(g.shape)
+        q = [y0 - d[0], z0 - d[1], x0 - d[2]]
+        vu = (_voisines(plein) < 6)[q[0]:q[0] + m.shape[0], q[1]:q[1] + m.shape[1], q[2]:q[2] + m.shape[2]] & m
+        if vu.sum() < 6:
+            return np.zeros(m.shape, bool)
+        for ax in range(3):                                          # bruit étalé : des nappes de quatre à huit blocs, pas des carrés semés
+            if o.shape[ax] > 2:
+                for _ in range(5):
+                    c = [(1, 1) if k == ax else (0, 0) for k in range(3)]
+                    e = np.pad(o, c, mode="edge")
+                    o = (np.take(e, range(0, e.shape[ax] - 2), ax) + np.take(e, range(1, e.shape[ax] - 1), ax) + np.take(e, range(2, e.shape[ax]), ax)) / 3
+        o = o / max(1e-6, o[vu].std())
+        if m.shape[0] >= 4:                                          # un mur s'use d'abord par le pied
+            h = np.arange(m.shape[0])[:, None, None] - np.argmax(m, axis=0)[None]
+            o = o - 0.9 * np.exp(-np.maximum(h, 0) / 1.8)
+        r = vu & (o <= np.quantile(o[vu], min(1, max(0, part))))
+        for _ in range(3):
+            n = _voisines(r)
+            r = (r & (n >= 2)) | (vu & (n >= 3))                      # ni pointe d'une case, ni trou d'une case
+        while True:
+            seul = r & (_voisines(r) < 2)
+            if not seul.any():
+                break
+            r[seul] = False
+        return _grandes(r, 6)
 
-    def taches(self, forme, part, taille=2.2):
-        """Masque de taches naturelles (pas un damier) couvrant à peu près `part` de la boîte."""
+    def _tranches(self, x0, y0, z0, x1, y1, z1):
+        x0, x1, y0, y1, z0, z1 = min(x0, x1), max(x0, x1), min(y0, y1), max(y0, y1), min(z0, z1), max(z0, z1)
+        return np.s_[max(0, y0 + self.cave):y1 + self.cave + 1, max(0, z0):z1 + 1, max(0, x0):x1 + 1]
+
+    def boite_vue(self, x0, y0, z0, x1, y1, z1):
+        return self.a[self._tranches(x0, y0, z0, x1, y1, z1)]
+
+    def _bruit(self, forme, taille=2.2):
+        """(bruit doux, grain) aux dimensions `forme` ; toujours les mêmes tirages, dans le même ordre."""
         g = self.alea.normal(size=[int(n / taille) + 3 for n in forme])
         ix = [np.arange(n) / taille + self.alea.random() for n in forme]
         o = g
@@ -119,11 +216,17 @@ class Volume:
             k = np.floor(i).astype(int)
             f = (i - k).reshape([-1 if j == ax else 1 for j in range(o.ndim)])
             o = np.take(o, k, ax) * (1 - f) + np.take(o, k + 1, ax) * f
-        o = o + self.alea.normal(size=forme) * 0.25
+        return o, self.alea.normal(size=forme)
+
+    def taches(self, forme, part, taille=2.2):
+        """Masque de taches naturelles (pas un damier) couvrant à peu près `part` de la boîte."""
+        o, grain = self._bruit(forme, taille)
+        o = o + grain * 0.25
         return o <= np.quantile(o, min(1, max(0, part)))
 
     def usure(self, x0, y0, z0, x1, y1, z1, ancien, neuf, part=0.15):
-        """Usure par taches : une seule matière proche de l'ancienne, en petite quantité (jamais un damier)."""
+        """Usure : une seule matière proche de l'ancienne, en grandes nappes d'un seul tenant (au moins six cases, jamais une seule), plutôt au pied des murs.
+        Sur un mur, seulement sa propre version usée (USEES) ; toute autre matière le laisse uni. Le tirage au sort est fait quand même : rien d'autre ne bouge."""
         self.remplacer(x0, y0, z0, x1, y1, z1, ancien, neuf, part)
 
     # ------------------------------------------------------------------ objets
@@ -275,7 +378,7 @@ class Volume:
         q = quarts % 4
         w = Volume.__new__(Volume)
         w.__dict__.update(self.__dict__)
-        w.loot, w.donnees, w.notes = list(self.loot), dict(self.donnees), json.loads(json.dumps(self.notes))
+        w.loot, w.donnees, w.notes, w.usees = list(self.loot), dict(self.donnees), json.loads(json.dumps(self.notes)), []
         a, L, P = self.a, self.l, self.p
         pts = lambda t: t  # noqa: E731
         for _ in range(q):
@@ -325,6 +428,12 @@ class Volume:
         self.notes.setdefault("entrees", []).append({"p": [x, y, z], "face": face, "principale": principale})
 
     def raccords(self):
+        for forme, i, anciens, neuf in self.__dict__.get("usees", ()):  # une case usée restée seule (une fenêtre a coupé sa nappe) reprend la matière du mur
+            while forme == self.a.shape:
+                seule = (self.a.flat[i] == neuf) & (_voisines(self.a == neuf).flat[i] < 2)
+                if not seule.any():
+                    break
+                self.a.flat[i[seule]] = anciens[seule]
         B.raccorder(self.a)
         return self
 
