@@ -1,5 +1,7 @@
 package fr.heraliz.decors;
 
+import fr.heraliz.decors.bloc.Arbre;
+import fr.heraliz.decors.bloc.FormesArbres;
 import fr.heraliz.decors.bloc.Palmier;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -36,5 +38,7 @@ final class BlocsRue {
         Blocs.bloc("palme_retombante", () -> new Palmier.Palme(palmes(), s -> tourner(boite(3, 0, 4, 13, 14, 16), s.getValue(Palmier.Palme.FACING))));
         Blocs.bloc("palme_seche", () -> new Palmier.PalmeSeche(palmes()));
         Blocs.bloc("palmier_jeune", () -> new fr.heraliz.decors.bloc.Deco(palmes(), s -> boite(2, 0, 2, 14, 13, 14), true, fr.heraliz.decors.bloc.Effet.AUCUN));
+        // ---- arbres de l'île : un bloc par forme (tronc plein, feuillage traversé)
+        for (Arbre.Forme f : FormesArbres.TOUTES) Blocs.bloc("arbre_" + f.nom(), () -> Arbre.creer(prop(SoundType.WOOD, MapColor.PLANT), f));
     }
 }

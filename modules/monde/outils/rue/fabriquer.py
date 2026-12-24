@@ -25,11 +25,11 @@ class Sortie:
         self.a = Path(racine)
         self.fichiers, self.faces, self.etats, self.textes, self.boites = [], {}, {}, {}, {}
 
-    def ecrire(self, rel, texte):
+    def ecrire(self, rel, texte, serre=False):
         f = self.a / rel
         f.parent.mkdir(parents=True, exist_ok=True)
         if isinstance(texte, (dict, list)):
-            texte = json.dumps(texte, ensure_ascii=False, indent=1) + "\n"
+            texte = json.dumps(texte, ensure_ascii=False, separators=(",", ":")) if serre else json.dumps(texte, ensure_ascii=False, indent=1) + "\n"
         if not f.exists() or f.read_text(encoding="utf8") != texte:
             f.write_text(texte, encoding="utf8")
         self.fichiers.append(rel)
@@ -40,25 +40,26 @@ class Sortie:
         planche.image().save(f, optimize=True)
         self.fichiers.append("textures/block/%s.png" % planche.nom)
 
-    def modele(self, chemin, faces, planche, rendu="minecraft:cutout_mipped", ombre=False, occlusion=False, affichage=None, particule=None):
+    def modele(self, chemin, faces, planche, rendu="minecraft:cutout_mipped", ombre=False, occlusion=False, affichage=None, particule=None, serre=False):
         """models/block/<chemin>.obj et .json ; renvoie le nom du modèle."""
         d = chemin.rsplit("/", 1)[0] + "/" if "/" in chemin else ""
         mtl = "%s%s.mtl" % (d, planche.nom)
         self.ecrire("models/block/" + mtl, G.texte_mtl("%s:block/%s" % (NS, planche.nom)))
         self.ecrire("models/block/%s.obj" % chemin, G.texte_obj(faces, planche, planche.nom + ".mtl"))
-        j = {"credit": CREDIT, "loader": "forge:obj", "model": "%s:models/block/%s.obj" % (NS, chemin), "flip_v": False, "automatic_culling": False, "shade_quads": ombre,
+        j = {**({} if serre else {"credit": CREDIT}), "loader": "forge:obj", "model": "%s:models/block/%s.obj" % (NS, chemin), "flip_v": False, "automatic_culling": False, "shade_quads": ombre,
              "emissive_ambient": True, "ambientocclusion": occlusion, "render_type": rendu, "textures": {"particle": particule or "%s:block/%s" % (NS, planche.nom)}}
         if affichage:
             j["display"] = affichage
-        self.ecrire("models/block/%s.json" % chemin, j)
+        self.ecrire("models/block/%s.json" % chemin, j, serre)
         self.faces[chemin] = len(faces)
         return "%s:block/%s" % (NS, chemin)
 
     def nettoyer(self, dossiers):
         """Efface de nos dossiers de modèles ce qui n'est plus fabriqué (une couronne coupée en moins de cases…)."""
         for d in dossiers:
-            for f in (self.a / "models/block" / d).glob("*"):
-                if str(f.relative_to(self.a)) not in self.fichiers:
+            pris = set(self.fichiers)
+            for f in (self.a / "models/block" / d).rglob("*"):
+                if f.is_file() and str(f.relative_to(self.a)) not in pris:
                     f.unlink()
 
     def objet(self, nom, parent):
@@ -185,6 +186,55 @@ def palmiers(s):
     return D
 
 
+# ------------------------------------------------------------------------------------------------ arbres
+def _loin_axe(p):
+    """Écart horizontal à l'axe du pied (px)."""
+    import numpy as np
+    return float(np.hypot(p[:, 0] - 8, p[:, 2] - 8).max())
+
+
+def arbres(s, especes=None):
+    """Un bloc par forme : arbre_<espece>_<n>[facing, case]. Trois versions par case : c<n> (de près), c<n>_loin, c<n>_horizon ; une version absente ne dessine
+    rien (convention des versions de loin)."""
+    import arbres as AR
+    P = AR.planche()
+    D = []
+    vide = {"textures": {"particle": NS + ":block/arbres"}, "elements": []}
+    s.ecrire("models/block/arbre/vide.json", vide, serre=True)
+    for e in especes or AR.ESPECES:
+        for f in range(len(AR.ESPECES[e][1])):
+            nom, d = "%s_%d" % (e, f + 1), AR.fabriquer(P, e, f)
+            m = d["m"]
+            reste = sorted((c for c in d["pres"] if c not in m.tronc), key=lambda c: (c[1], c[2], c[0]))
+            cases, v, vides = m.tronc + reste, {}, []
+            for k, c in enumerate(cases):
+                modele = None
+                for n in ("pres", "loin", "horizon"):
+                    l = d[n].get(c)
+                    if l:
+                        s.modele("arbre/%s/c%d%s" % (nom, k, "" if n == "pres" else "_" + n), G.deplacer(l, (-16 * c[0], -16 * c[1], -16 * c[2])), P, serre=True)
+                        modele = "%s:block/arbre/%s/c%d" % (NS, nom, k)
+                if modele and not d["pres"].get(c):
+                    s.ecrire("models/block/arbre/%s/c%d.json" % (nom, k), vide, serre=True)
+                if not modele:
+                    vides.append(k)
+                for sens, y in TOURS:
+                    v["case=%d,facing=%s" % (k, sens)] = {"model": modele or NS + ":block/arbre/vide", **({"y": y} if y and modele else {})}
+            s.ecrire("blockstates/arbre_%s.json" % nom, {"variants": v}, serre=True)
+            h = [q for l in d["horizon"].values() for q in l]
+            s.objet("arbre_" + nom, s.modele("arbre/%s/objet" % nom, h, P, affichage=affichage(h, (0, 45, 0)), serre=True))
+            s.etats["arbre_" + nom] = {"facing": [t for t, _ in TOURS], "case": [str(i) for i in range(len(cases))]}
+            s.textes["arbre_" + nom] = tuple("%s %d" % (t, f + 1) for t in AR.TEXTES[e])
+            s.faces["arbre_%s (près, loin, horizon)" % nom] = "%d / %d / %d" % d["faces"]
+            feuilles = [q.p for q, g in zip(m.f, m.genre) if g > 0]
+            haut = max(float(q.p[:, 1].max()) for q in m.f) / 16
+            D.append(dict(nom=nom, espece=e, taille=AR.taille(e, haut), hauteur=int(round(haut)), troncs=len(m.tronc), souche=AR.SOUCHES.get(e, ""), tons=AR.TONS[e],
+                          cases=[list(c) for c in cases], dur={str(cases.index(c)): b for c, b in m.dur.items()}, vides=vides, faces=list(d["faces"]),
+                          tronc=round(m.rayon / 16, 2), couronne=round(max([_loin_axe(p) for p in feuilles] or [16.0]) / 16, 1), nu=round(max(0, min([float(p[:, 1].min()) for p in feuilles] or [0])) / 16, 1)))
+    s.image(P)
+    return D
+
+
 ANCRE = "block.heraliz_decors.bouquet_palmier"                        # nos textes sont rangés juste après celui-ci
 
 
@@ -218,6 +268,9 @@ def main():
     if "palmiers" in o.seulement:
         D["palmiers"] = palmiers(s)
         s.nettoyer(["palmier"])
+    if "arbres" in o.seulement:
+        D["arbres"] = arbres(s)
+        s.nettoyer(["arbre"])
     D["etats"], D["faces"], D["textes"], D["fichiers"] = s.etats, s.faces, s.textes, sorted(set(s.fichiers))
     D["boites"] = s.boites
     langues = Path(o.langues) if o.langues else (None if o.sortie else s.a / "lang")
@@ -226,11 +279,15 @@ def main():
     java = Path(o.java) if o.java else (None if o.sortie else ICI.parents[1] / "src/commun/java/fr/heraliz/decors/bloc/FormesRue.java")
     if java:
         import formes_java
-        java.write_text(formes_java.texte(D), encoding="utf8")
+        if "palmiers" in D:
+            java.write_text(formes_java.texte(D), encoding="utf8")
+        if "arbres" in D:
+            java.with_name("FormesArbres.java").write_text(formes_java.arbres(D["arbres"]), encoding="utf8")
     if o.donnees:
         Path(o.donnees).write_text(json.dumps(D, ensure_ascii=False, indent=0), encoding="utf8")
     for k, n in s.faces.items():
-        print("%4d faces  %s" % (n, k))
+        if not (k.startswith("arbre/") or "penche_" in k):
+            print("%4s faces  %s" % (n, k))
 
 
 if __name__ == "__main__":

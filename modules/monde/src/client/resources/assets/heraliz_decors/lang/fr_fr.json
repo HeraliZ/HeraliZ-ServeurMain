@@ -626,5 +626,13 @@
  "block.heraliz_decors.poteau_electrique_mat": "Poteau électrique",
  "block.heraliz_decors.poteau_electrique_pied": "Pied de poteau électrique",
  "block.heraliz_decors.poteau_electrique_tete": "Tête de poteau électrique",
- "block.heraliz_decors.transformateur_poteau": "Transformateur de poteau"
+ "block.heraliz_decors.transformateur_poteau": "Transformateur de poteau",
+ "block.heraliz_decors.arbre_epicea_1": "Épicéa 1",
+ "block.heraliz_decors.arbre_epicea_2": "Épicéa 2",
+ "block.heraliz_decors.arbre_epicea_3": "Épicéa 3",
+ "block.heraliz_decors.arbre_epicea_4": "Épicéa 4",
+ "block.heraliz_decors.arbre_chene_1": "Chêne 1",
+ "block.heraliz_decors.arbre_chene_2": "Chêne 2",
+ "block.heraliz_decors.arbre_chene_3": "Chêne 3",
+ "block.heraliz_decors.arbre_chene_4": "Chêne 4"
 }

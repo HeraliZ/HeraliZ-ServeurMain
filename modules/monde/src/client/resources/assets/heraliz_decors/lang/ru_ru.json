@@ -626,5 +626,13 @@
  "block.heraliz_decors.poteau_electrique_mat": "Столб ЛЭП",
  "block.heraliz_decors.poteau_electrique_pied": "Основание столба ЛЭП",
  "block.heraliz_decors.poteau_electrique_tete": "Верхушка столба ЛЭП",
- "block.heraliz_decors.transformateur_poteau": "Столбовой трансформатор"
+ "block.heraliz_decors.transformateur_poteau": "Столбовой трансформатор",
+ "block.heraliz_decors.arbre_epicea_1": "Ель 1",
+ "block.heraliz_decors.arbre_epicea_2": "Ель 2",
+ "block.heraliz_decors.arbre_epicea_3": "Ель 3",
+ "block.heraliz_decors.arbre_epicea_4": "Ель 4",
+ "block.heraliz_decors.arbre_chene_1": "Дуб 1",
+ "block.heraliz_decors.arbre_chene_2": "Дуб 2",
+ "block.heraliz_decors.arbre_chene_3": "Дуб 3",
+ "block.heraliz_decors.arbre_chene_4": "Дуб 4"
 }

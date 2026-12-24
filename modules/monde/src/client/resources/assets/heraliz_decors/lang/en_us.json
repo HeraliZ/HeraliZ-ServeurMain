@@ -626,5 +626,13 @@
  "block.heraliz_decors.poteau_electrique_mat": "Utility Pole",
  "block.heraliz_decors.poteau_electrique_pied": "Utility Pole Base",
  "block.heraliz_decors.poteau_electrique_tete": "Utility Pole Top",
- "block.heraliz_decors.transformateur_poteau": "Pole Transformer"
+ "block.heraliz_decors.transformateur_poteau": "Pole Transformer",
+ "block.heraliz_decors.arbre_epicea_1": "Spruce tree 1",
+ "block.heraliz_decors.arbre_epicea_2": "Spruce tree 2",
+ "block.heraliz_decors.arbre_epicea_3": "Spruce tree 3",
+ "block.heraliz_decors.arbre_epicea_4": "Spruce tree 4",
+ "block.heraliz_decors.arbre_chene_1": "Oak tree 1",
+ "block.heraliz_decors.arbre_chene_2": "Oak tree 2",
+ "block.heraliz_decors.arbre_chene_3": "Oak tree 3",
+ "block.heraliz_decors.arbre_chene_4": "Oak tree 4"
 }

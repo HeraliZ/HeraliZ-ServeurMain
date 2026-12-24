@@ -44,3 +44,28 @@ def texte(D):
     s += ['', '    static VoxelShape forme(double[][] boites) {', '        VoxelShape v = Shapes.empty();',
           '        for (double[] b : boites) v = Shapes.or(v, Deco.boite(b[0], b[1], b[2], b[3], b[4], b[5]));', '        return v.optimize();', '    }', '}', '']
     return "\n".join(s)
+
+
+def arbres(D):
+    """FormesArbres.java : la fiche de chaque forme d'arbre (voir Arbre.Forme)."""
+    s = ['package fr.heraliz.decors.bloc;', '', 'import fr.heraliz.decors.bloc.Arbre.Forme;', 'import fr.heraliz.decors.bloc.Arbre.Taille;', '',
+         '/** Écrit par modules/monde/outils/rue/fabriquer.py : ne pas modifier à la main. Toutes les formes d\'arbres : voir {@link Arbre.Forme}. */',
+         'public final class FormesArbres {', '    private FormesArbres() {}', '']
+    tons = {}
+    for d in D:
+        if d["espece"] not in tons:
+            tons[d["espece"]] = "TONS_" + d["espece"].upper()
+            s.append('    private static final int[] %s = {%s};' % (tons[d["espece"]], ", ".join("0x%02X%02X%02X" % tuple(int(round(255 * k)) for k in t) for t in d["tons"])))
+    s += ['', '    public static final Forme[] TOUTES = {']
+    for i, d in enumerate(D):
+        l = []
+        for k, c in enumerate(d["cases"]):
+            b = d["dur"].get(str(k))
+            l.append("%d,%d,%d" % tuple(c) + ("" if b is None else ",%s,%s,%s,%s" % tuple(n(b[j]) for j in (0, 2, 3, 5))) + ("!" if k in d["vides"] else ""))
+        t, m = ";".join(l), []
+        while t:
+            m.append(t[:112])
+            t = t[112:]
+        s.append('            new Forme("%s", "%s", Taille.%s, %d, %d, "%s",' % (d["nom"], d["espece"], d["taille"].upper(), d["hauteur"], d["troncs"], d["souche"]))
+        s.append("                    " + "\n                    + ".join('"%s"' % q for q in m) + ", %s)%s" % (tons[d["espece"]], "," if i < len(D) - 1 else ""))
+    return "\n".join(s + ["    };", "}", ""])

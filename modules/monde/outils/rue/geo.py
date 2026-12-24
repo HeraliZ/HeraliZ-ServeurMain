@@ -8,7 +8,7 @@ import numpy as np
 
 class Face:
     """pts : 3 ou 4 points (px), dans l'ordre inverse des aiguilles d'une montre vu de dehors ; uv : autant de points de la planche (points)."""
-    __slots__ = ("p", "uv", "vc", "n", "lum")
+    __slots__ = ("p", "uv", "vc", "n", "lum", "mat")
 
     def __init__(self, p, uv, vc=None, n=None, lum=False):
         self.p = np.array(p, float)
@@ -17,6 +17,7 @@ class Face:
         self.vc = np.ones((k, 3)) if vc is None else np.array(vc, float).reshape(-1, 3) * np.ones((k, 3))
         self.n = None if n is None else np.array(n, float)
         self.lum = lum
+        self.mat = None                                                  # « bois » : ne prend pas la teinte des feuilles
 
     def normale(self):
         if self.n is not None:
@@ -34,7 +35,9 @@ class Face:
         return np.linalg.norm(n) / 2
 
     def copie(self):
-        return Face(self.p.copy(), self.uv.copy(), self.vc.copy(), None if self.n is None else self.n.copy(), self.lum)
+        f = Face(self.p.copy(), self.uv.copy(), self.vc.copy(), None if self.n is None else self.n.copy(), self.lum)
+        f.mat = self.mat
+        return f
 
     def verso(self, uv=None, vc=None):
         """La même face vue de derrière."""
@@ -113,8 +116,8 @@ def texte_obj(faces, planche, mtl):
 
     def ind(k, t):
         return d[k].setdefault(t, len(d[k]) + 1)
-    for f in sorted(faces, key=lambda q: q.lum):
-        m = "lumiere" if f.lum else "corps"
+    for f in sorted(faces, key=lambda q: (q.lum, q.mat or "")):
+        m = "lumiere" if f.lum else f.mat or "corps"
         if m != mat:
             corps.append("usemtl " + m)
             mat = m
@@ -132,13 +135,15 @@ def texte_obj(faces, planche, mtl):
 
 
 def texte_mtl(tex):
-    return "newmtl corps\nmap_Kd %s\nKa 0 0 0\nnewmtl lumiere\nmap_Kd %s\nKa 1 1 1\n" % (tex, tex)
+    """corps : tintindex 0 (celui de Forge, sans effet si le bloc n'a pas de teinte) ; bois : jamais teinté ; lumiere : plein éclairage."""
+    return "newmtl corps\nmap_Kd %s\nKa 0 0 0\nnewmtl bois\nmap_Kd %s\nKa 0 0 0\nforge_TintIndex -1\nnewmtl lumiere\nmap_Kd %s\nKa 1 1 1\n" % (tex, tex, tex)
 
 
 # ------------------------------------------------------------------------------------------------ quelles cases portent les faces
-def repartir(faces, interdites=(), portee=16.0, coeur=(0, 0, 0)):
+def repartir(faces, interdites=(), portee=16.0, coeur=(0, 0, 0), dabord=(), seulement=None, essais=60):
     """{case: faces} : chaque face va à une case dont elle ne s'écarte pas de plus d'un bloc (limite du jeu : au-delà, le morceau de carte peut
-    être masqué trop tôt). Le moins de cases possible, la case du cœur d'abord. Les points restent dans le repère du cœur."""
+    être masqué trop tôt). Le moins de cases possible, la case du cœur d'abord. Les points restent dans le repère du cœur.
+    dabord : cases qui existent de toute façon (tronc), servies en premier ; seulement : ne se servir que de ces cases (versions de loin)."""
     e = portee + 1e-6
     possibles = []
     for f in faces:
@@ -146,17 +151,25 @@ def repartir(faces, interdites=(), portee=16.0, coeur=(0, 0, 0)):
         a = np.ceil((hi - 16 - e) / 16).astype(int)
         b = np.floor((lo + e) / 16).astype(int)
         s = {(i, j, k) for i in range(a[0], b[0] + 1) for j in range(a[1], b[1] + 1) for k in range(a[2], b[2] + 1)} - set(interdites)
+        if seulement is not None:
+            s &= set(seulement)
         if not s:
-            raise SystemExit("face trop grande ou hors de portée : %s %s" % (lo, hi))
+            raise SystemExit("face trop grande ou hors de portée : %s %s" % (lo.round(1), hi.round(1)))
         possibles.append(s)
     def essai(alea):
         reste, out = set(range(len(faces))), {}
+        for i in sorted(reste):
+            q = [c for c in dabord if c in possibles[i]]
+            if q:                                                       # la case du tronc la plus proche du milieu de la face
+                m = faces[i].p.mean(0) / 16 - 0.5
+                out.setdefault(min(q, key=lambda c: (abs(c[0] - m[0]) + abs(c[1] - m[1]) + abs(c[2] - m[2]), c)), []).append(i)
+                reste.discard(i)
         while reste:
             n = {}
             for i in reste:
                 for c in possibles[i]:
                     n[c] = n.get(c, 0) + 1
-            if not out and coeur in n:
+            if not out and coeur in n and not dabord:
                 c = coeur
             else:                                                       # la case qui sert le plus, avec un peu de hasard pour trouver mieux
                 c = max(n, key=lambda q: (n[q] * (1 + (alea.uniform(-0.35, 0.35) if alea else 0)), -abs(q[0]) - abs(q[2]) - 0.5 * abs(q[1]), q))
@@ -164,7 +177,7 @@ def repartir(faces, interdites=(), portee=16.0, coeur=(0, 0, 0)):
             out[c] = sorted(pris)
             reste -= set(pris)
         for c in sorted(out, key=lambda q: len(out[q])):               # une case dont toutes les faces tiennent ailleurs disparaît
-            if c == coeur:
+            if c == coeur or c in dabord:
                 continue
             ailleurs = {}
             for i in out[c]:
@@ -177,5 +190,5 @@ def repartir(faces, interdites=(), portee=16.0, coeur=(0, 0, 0)):
                     out[q].append(i)
                 del out[c]
         return out
-    out = min([essai(None)] + [essai(np.random.default_rng(g)) for g in range(60)], key=lambda o: (len(o), -len(o.get(coeur, ()))))
+    out = min([essai(None)] + [essai(np.random.default_rng(g)) for g in range(essais)], key=lambda o: (len(o), -len(o.get(coeur, ()))))
     return {c: [faces[i] for i in l] for c, l in out.items()}
