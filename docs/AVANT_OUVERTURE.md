@@ -122,6 +122,15 @@ Rien de cette liste n'a encore été testé en jeu. Le numéro (§) renvoie à l
     `vue_nocturne_par_casque` de `config/heraliz_armory-client.toml`.
 59. Lampes, lanternes, fûts, jarres, lits, gravats, grillages, garde-corps, caisse de largage : à leur place, bien éclairés, on passe et on
     s'arrête aux mêmes endroits qu'avant.
+60. Forêt et villages : les arbres ont un tronc continu et de vraies branches ; un portillon de clôture, dans un village ou une ferme, est
+    toujours un portillon, il s'ouvre et se ferme.
+61. Hache et pioche : couper un arbre, miner un gisement, frapper dans le vide, inspecter, courir, changer d'objet au milieu d'un coup, mourir
+    au milieu d'un coup. Même vitesse de récolte qu'hier ; vu par un autre joueur, l'outil est bien dans les mains.
+62. Créateur de personnage avec un compte neuf : le décor est là, chaque image choisie se voit sur le personnage, « Tout au hasard », la
+    flèche de retour en arrière, « Valider ». Puis avec un ancien personnage : il n'a pas changé.
+63. Une arme avec des autocollants et un StatTrack : tirer et recharger, tout reste en place et l'image ne saccade plus. Ouvrir l'écran de
+    personnalisation : poser un autocollant, puis un StatTrack.
+64. Changer de profil graphique en jeu : l'écran de rechargement est noir, plus rouge.
 
 ## À prévoir à part
 
