@@ -23,9 +23,11 @@
      0.25
     ],
     "faces": [
+     "DOWN",
+     "UP",
      "NORTH"
     ],
-    "detail": false,
+    "detail": true,
     "rotation": [
      -11.412764482961606,
      0.0,
@@ -55,9 +57,11 @@
     ],
     "faces": [
      "DOWN",
+     "UP",
+     "WEST",
      "NORTH"
     ],
-    "detail": false,
+    "detail": true,
     "rotation": [
      -12.272289659451173,
      21.209757509750997,
@@ -87,9 +91,11 @@
     ],
     "faces": [
      "DOWN",
-     "NORTH"
+     "UP",
+     "NORTH",
+     "EAST"
     ],
-    "detail": false,
+    "detail": true,
     "rotation": [
      -10.84642154704915,
      68.49746530228714,
@@ -119,9 +125,10 @@
     ],
     "faces": [
      "DOWN",
+     "UP",
      "NORTH"
     ],
-    "detail": false,
+    "detail": true,
     "rotation": [
      -9.147220473144037,
      90.0,
@@ -151,9 +158,11 @@
     ],
     "faces": [
      "DOWN",
+     "UP",
+     "WEST",
      "NORTH"
     ],
-    "detail": false,
+    "detail": true,
     "rotation": [
      -9.217417077132199,
      111.50253469771285,
@@ -183,9 +192,11 @@
     ],
     "faces": [
      "DOWN",
-     "NORTH"
+     "UP",
+     "NORTH",
+     "EAST"
     ],
-    "detail": false,
+    "detail": true,
     "rotation": [
      -8.135187573108189,
      158.79024249024897,
@@ -215,9 +226,10 @@
     ],
     "faces": [
      "DOWN",
+     "UP",
      "NORTH"
     ],
-    "detail": false,
+    "detail": true,
     "rotation": [
      -6.948215111612468,
      180.0,
@@ -247,9 +259,11 @@
     ],
     "faces": [
      "DOWN",
+     "UP",
+     "WEST",
      "NORTH"
     ],
-    "detail": false,
+    "detail": true,
     "rotation": [
      -8.135187573108185,
      -158.790242490249,
@@ -279,9 +293,11 @@
     ],
     "faces": [
      "DOWN",
-     "NORTH"
+     "UP",
+     "NORTH",
+     "EAST"
     ],
-    "detail": false,
+    "detail": true,
     "rotation": [
      -9.217417077132211,
      -111.50253469771286,
@@ -311,9 +327,10 @@
     ],
     "faces": [
      "DOWN",
+     "UP",
      "NORTH"
     ],
-    "detail": false,
+    "detail": true,
     "rotation": [
      -9.147220473144047,
      -90.00000000000001,
@@ -343,9 +360,10 @@
     ],
     "faces": [
      "DOWN",
+     "UP",
      "NORTH"
     ],
-    "detail": false,
+    "detail": true,
     "rotation": [
      -10.846421547049141,
      -68.49746530228714,
@@ -374,9 +392,11 @@
      0.25
     ],
     "faces": [
+     "DOWN",
+     "UP",
      "NORTH"
     ],
-    "detail": false,
+    "detail": true,
     "rotation": [
      -12.272289659451168,
      -21.20975750975099,
@@ -406,9 +426,12 @@
     ],
     "faces": [
      "DOWN",
-     "NORTH"
+     "UP",
+     "WEST",
+     "NORTH",
+     "EAST"
     ],
-    "detail": false,
+    "detail": true,
     "rotation": [
      -8.123619021372106,
      8.043174501482342,
@@ -443,7 +466,7 @@
      "NORTH",
      "EAST"
     ],
-    "detail": false,
+    "detail": true,
     "rotation": [
      -11.412764482961606,
      0.0,
@@ -472,9 +495,10 @@
      0.125
     ],
     "faces": [
-     "NORTH"
+     "NORTH",
+     "EAST"
     ],
-    "detail": false,
+    "detail": true,
     "rotation": [
      -18.034538612356457,
      -1.7372592667819156,
@@ -503,6 +527,7 @@
      0.125
     ],
     "faces": [
+     "WEST",
      "NORTH"
     ],
     "detail": true,
@@ -515,7 +540,8 @@
      -0.5997644409387731,
      -6.0875083577149605,
      -6.40203899541988
-    ]
+    ],
+    "petit": true
    },
    {
     "name": "ghillie_laniere2",
@@ -534,9 +560,10 @@
      0.125
     ],
     "faces": [
-     "NORTH"
+     "NORTH",
+     "EAST"
     ],
-    "detail": false,
+    "detail": true,
     "rotation": [
      -21.780210914654656,
      21.772221896111716,
@@ -565,6 +592,7 @@
      0.125
     ],
     "faces": [
+     "WEST",
      "NORTH"
     ],
     "detail": true,
@@ -577,7 +605,8 @@
      -4.516552350573911,
      -5.80703035787216,
      -5.5659907829499
-    ]
+    ],
+    "petit": true
    },
    {
     "name": "ghillie_laniere4",
@@ -596,9 +625,10 @@
      0.125
     ],
     "faces": [
-     "NORTH"
+     "NORTH",
+     "EAST"
     ],
-    "detail": false,
+    "detail": true,
     "rotation": [
      -17.49702226099416,
      68.16818938632018,
@@ -627,7 +657,8 @@
      0.125
     ],
     "faces": [
-     "NORTH"
+     "NORTH",
+     "EAST"
     ],
     "detail": true,
     "rotation": [
@@ -639,7 +670,8 @@
      -6.0045537002910025,
      -4.680156087310496,
      -3.236584571707143
-    ]
+    ],
+    "petit": true
    },
    {
     "name": "ghillie_laniere6",
@@ -658,9 +690,10 @@
      0.125
     ],
     "faces": [
-     "NORTH"
+     "NORTH",
+     "EAST"
     ],
-    "detail": false,
+    "detail": true,
     "rotation": [
      -90.21346210359393,
      76.11597636421871,
@@ -689,6 +722,7 @@
      0.125
     ],
     "faces": [
+     "WEST",
      "NORTH"
     ],
     "detail": true,
@@ -701,7 +735,8 @@
      -6.375798693976682,
      -4.373082383154872,
      -0.9012666206004106
-    ]
+    ],
+    "petit": true
    },
    {
     "name": "ghillie_laniere8",
@@ -720,9 +755,10 @@
      0.125
     ],
     "faces": [
-     "NORTH"
+     "NORTH",
+     "EAST"
     ],
-    "detail": false,
+    "detail": true,
     "rotation": [
      102.39857854520226,
      89.763518770688,
@@ -751,6 +787,7 @@
      0.125
     ],
     "faces": [
+     "WEST",
      "NORTH"
     ],
     "detail": true,
@@ -763,7 +800,8 @@
      -6.5274302587065165,
      -2.758254324903975,
      1.9369226179283185
-    ]
+    ],
+    "petit": true
    },
    {
     "name": "ghillie_laniere10",
@@ -782,9 +820,10 @@
      0.125
     ],
     "faces": [
-     "NORTH"
+     "NORTH",
+     "EAST"
     ],
-    "detail": false,
+    "detail": true,
     "rotation": [
      155.60361839736902,
      66.93839204425788,
@@ -813,6 +852,7 @@
      0.125
     ],
     "faces": [
+     "WEST",
      "NORTH"
     ],
     "detail": true,
@@ -825,7 +865,8 @@
      -5.515501752800943,
      -2.6292475848999124,
      5.1831788991696675
-    ]
+    ],
+    "petit": true
    },
    {
     "name": "ghillie_laniere12",
@@ -844,9 +885,10 @@
      0.125
     ],
     "faces": [
-     "NORTH"
+     "NORTH",
+     "EAST"
     ],
-    "detail": false,
+    "detail": true,
     "rotation": [
      170.45355260690175,
      19.87435685484423,
@@ -875,7 +917,8 @@
      0.125
     ],
     "faces": [
-     "NORTH"
+     "NORTH",
+     "EAST"
     ],
     "detail": true,
     "rotation": [
@@ -887,7 +930,8 @@
      -2.1504287131303914,
      -2.627402121740392,
      6.980862804183061
-    ]
+    ],
+    "petit": true
    },
    {
     "name": "ghillie_laniere14",
@@ -906,9 +950,10 @@
      0.125
     ],
     "faces": [
-     "NORTH"
+     "NORTH",
+     "EAST"
     ],
-    "detail": false,
+    "detail": true,
     "rotation": [
      173.06533590562609,
      -1.4677389119896698,
@@ -937,6 +982,7 @@
      0.125
     ],
     "faces": [
+     "WEST",
      "NORTH"
     ],
     "detail": true,
@@ -949,7 +995,8 @@
      -0.5046743769861527,
      -3.050966554459354,
      6.975686965279042
-    ]
+    ],
+    "petit": true
    },
    {
     "name": "ghillie_laniere16",
@@ -968,9 +1015,10 @@
      0.125
     ],
     "faces": [
-     "NORTH"
+     "NORTH",
+     "EAST"
     ],
-    "detail": false,
+    "detail": true,
     "rotation": [
      164.70920379780867,
      0.23830190947544275,
@@ -999,7 +1047,8 @@
      0.125
     ],
     "faces": [
-     "NORTH"
+     "NORTH",
+     "EAST"
     ],
     "detail": true,
     "rotation": [
@@ -1011,7 +1060,8 @@
      2.527513295910624,
      -2.409416269237739,
      6.893443321460768
-    ]
+    ],
+    "petit": true
    },
    {
     "name": "ghillie_laniere18",
@@ -1030,9 +1080,10 @@
      0.125
     ],
     "faces": [
-     "NORTH"
+     "NORTH",
+     "EAST"
     ],
-    "detail": false,
+    "detail": true,
     "rotation": [
      169.89550882588267,
      -20.71783609984373,
@@ -1061,7 +1112,8 @@
      0.125
     ],
     "faces": [
-     "NORTH"
+     "NORTH",
+     "EAST"
     ],
     "detail": true,
     "rotation": [
@@ -1073,7 +1125,8 @@
      5.420306715815434,
      -3.3608668021475836,
      5.270607300986429
-    ]
+    ],
+    "petit": true
    },
    {
     "name": "ghillie_laniere20",
@@ -1092,9 +1145,10 @@
      0.125
     ],
     "faces": [
+     "WEST",
      "NORTH"
     ],
-    "detail": false,
+    "detail": true,
     "rotation": [
      136.7897085693647,
      -60.592309247804245,
@@ -1123,7 +1177,8 @@
      0.125
     ],
     "faces": [
-     "NORTH"
+     "NORTH",
+     "EAST"
     ],
     "detail": true,
     "rotation": [
@@ -1135,7 +1190,8 @@
      6.4231844512012195,
      -3.6268072973824195,
      1.821280363781803
-    ]
+    ],
+    "petit": true
    },
    {
     "name": "ghillie_laniere22",
@@ -1154,9 +1210,10 @@
      0.125
     ],
     "faces": [
+     "WEST",
      "NORTH"
     ],
-    "detail": false,
+    "detail": true,
     "rotation": [
      90.37600881905061,
      -82.32439709571089,
@@ -1185,6 +1242,7 @@
      0.125
     ],
     "faces": [
+     "WEST",
      "NORTH"
     ],
     "detail": true,
@@ -1197,7 +1255,8 @@
      6.445697609050339,
      -3.601999998347504,
      -0.35540447789872043
-    ]
+    ],
+    "petit": true
    },
    {
     "name": "ghillie_laniere24",
@@ -1216,9 +1275,10 @@
      0.125
     ],
     "faces": [
+     "WEST",
      "NORTH"
     ],
-    "detail": false,
+    "detail": true,
     "rotation": [
      -90.21959235517059,
      -76.56116458484622,
@@ -1247,7 +1307,8 @@
      0.125
     ],
     "faces": [
-     "NORTH"
+     "NORTH",
+     "EAST"
     ],
     "detail": true,
     "rotation": [
@@ -1259,7 +1320,8 @@
      6.152050516176601,
      -4.80434614597296,
      -3.331714146280031
-    ]
+    ],
+    "petit": true
    },
    {
     "name": "ghillie_laniere26",
@@ -1278,9 +1340,10 @@
      0.125
     ],
     "faces": [
+     "WEST",
      "NORTH"
     ],
-    "detail": false,
+    "detail": true,
     "rotation": [
      -10.769388438523192,
      -68.94617759873103,
@@ -1309,7 +1372,8 @@
      0.125
     ],
     "faces": [
-     "NORTH"
+     "NORTH",
+     "EAST"
     ],
     "detail": true,
     "rotation": [
@@ -1321,7 +1385,8 @@
      3.5590207432362924,
      -6.041792414633019,
      -5.876152846205755
-    ]
+    ],
+    "petit": true
    },
    {
     "name": "ghillie_laniere28",
@@ -1340,9 +1405,10 @@
      0.125
     ],
     "faces": [
+     "WEST",
      "NORTH"
     ],
-    "detail": false,
+    "detail": true,
     "rotation": [
      -17.780465470427803,
      -23.980481977323382,
@@ -1371,7 +1437,8 @@
      0.125
     ],
     "faces": [
-     "NORTH"
+     "NORTH",
+     "EAST"
     ],
     "detail": true,
     "rotation": [
@@ -1383,7 +1450,8 @@
      1.6925530198027947,
      -5.87235839525957,
      -6.390343581004105
-    ]
+    ],
+    "petit": true
    },
    {
     "name": "ghillie_touffe0",
@@ -1402,9 +1470,12 @@
      0.25
     ],
     "faces": [
+     "DOWN",
+     "UP",
+     "WEST",
      "NORTH"
     ],
-    "detail": false,
+    "detail": true,
     "rotation": [
      150.62845715819992,
      -20.22198308088758,
@@ -1433,8 +1504,11 @@
      0.25
     ],
     "faces": [
+     "DOWN",
      "UP",
-     "NORTH"
+     "WEST",
+     "NORTH",
+     "EAST"
     ],
     "detail": true,
     "rotation": [
@@ -1446,7 +1520,8 @@
      -1.1904680992513963,
      -8.972771747404476,
      5.749760111753665
-    ]
+    ],
+    "petit": true
    },
    {
     "name": "ghillie_touffe2",
@@ -1465,9 +1540,13 @@
      0.25
     ],
     "faces": [
-     "NORTH"
+     "DOWN",
+     "UP",
+     "WEST",
+     "NORTH",
+     "EAST"
     ],
-    "detail": false,
+    "detail": true,
     "rotation": [
      158.15127116618442,
      39.33457401343098,
@@ -1496,7 +1575,11 @@
      0.25
     ],
     "faces": [
-     "NORTH"
+     "DOWN",
+     "UP",
+     "WEST",
+     "NORTH",
+     "EAST"
     ],
     "detail": true,
     "rotation": [
@@ -1508,7 +1591,8 @@
      3.1517776907400625,
      -8.677683071750577,
      -4.849633732148888
-    ]
+    ],
+    "petit": true
    },
    {
     "name": "ghillie_touffe4",
@@ -1528,9 +1612,12 @@
     ],
     "faces": [
      "DOWN",
-     "NORTH"
+     "UP",
+     "WEST",
+     "NORTH",
+     "EAST"
     ],
-    "detail": false,
+    "detail": true,
     "rotation": [
      -62.18938699037252,
      -17.948770093672948,
@@ -1560,7 +1647,10 @@
     ],
     "faces": [
      "DOWN",
-     "NORTH"
+     "UP",
+     "WEST",
+     "NORTH",
+     "EAST"
     ],
     "detail": true,
     "rotation": [
@@ -1572,7 +1662,8 @@
      -4.974829901149071,
      -9.086902609710068,
      -1.7322222159334135
-    ]
+    ],
+    "petit": true
    },
    {
     "name": "ghillie_touffe6",
@@ -1591,9 +1682,13 @@
      0.25
     ],
     "faces": [
-     "NORTH"
+     "DOWN",
+     "UP",
+     "WEST",
+     "NORTH",
+     "EAST"
     ],
-    "detail": false,
+    "detail": true,
     "rotation": [
      118.5165107610435,
      -68.89718560438001,
@@ -1623,7 +1718,10 @@
     ],
     "faces": [
      "DOWN",
-     "NORTH"
+     "UP",
+     "WEST",
+     "NORTH",
+     "EAST"
     ],
     "detail": true,
     "rotation": [
@@ -1635,7 +1733,8 @@
      5.103124183240318,
      -8.927704649063989,
      -1.754618581121991
-    ]
+    ],
+    "petit": true
    },
    {
     "name": "ghillie_touffe8",
@@ -1654,9 +1753,13 @@
      0.25
     ],
     "faces": [
-     "NORTH"
+     "DOWN",
+     "UP",
+     "WEST",
+     "NORTH",
+     "EAST"
     ],
-    "detail": false,
+    "detail": true,
     "rotation": [
      -31.81772968194649,
      -20.919319561799355,
@@ -1686,7 +1789,10 @@
     ],
     "faces": [
      "DOWN",
-     "NORTH"
+     "UP",
+     "WEST",
+     "NORTH",
+     "EAST"
     ],
     "detail": true,
     "rotation": [
@@ -1698,7 +1804,8 @@
      -4.3203371243734505,
      -9.521347251057273,
      3.0753784371369095
-    ]
+    ],
+    "petit": true
    },
    {
     "name": "ghillie_touffe10",
@@ -1717,10 +1824,12 @@
      0.25
     ],
     "faces": [
+     "DOWN",
      "UP",
-     "NORTH"
+     "NORTH",
+     "EAST"
     ],
-    "detail": false,
+    "detail": true,
     "rotation": [
      118.08655825507536,
      50.833955810643076,
@@ -1749,8 +1858,11 @@
      0.25
     ],
     "faces": [
+     "DOWN",
      "UP",
-     "NORTH"
+     "WEST",
+     "NORTH",
+     "EAST"
     ],
     "detail": true,
     "rotation": [
@@ -1762,7 +1874,8 @@
      3.5258188400110213,
      -9.767893483246842,
      -3.5028774238347475
-    ]
+    ],
+    "petit": true
    },
    {
     "name": "ghillie_touffe12",
@@ -1781,9 +1894,13 @@
      0.25
     ],
     "faces": [
-     "NORTH"
+     "DOWN",
+     "UP",
+     "WEST",
+     "NORTH",
+     "EAST"
     ],
-    "detail": false,
+    "detail": true,
     "rotation": [
      -28.65813552797231,
      37.30800081429469,
@@ -1812,7 +1929,11 @@
      0.25
     ],
     "faces": [
-     "NORTH"
+     "DOWN",
+     "UP",
+     "WEST",
+     "NORTH",
+     "EAST"
     ],
     "detail": true,
     "rotation": [
@@ -1824,7 +1945,8 @@
      -4.9667552811891005,
      -8.814270014694797,
      2.972368750835469
-    ]
+    ],
+    "petit": true
    },
    {
     "name": "radio_coquille_d",
@@ -1848,7 +1970,7 @@
      "NORTH",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "radio_facette_d",
@@ -1883,7 +2005,8 @@
      -5.0,
      -3.0,
      0.25
-    ]
+    ],
+    "petit": true
    },
    {
     "name": "radio_capot_d",
@@ -1904,9 +2027,11 @@
     "faces": [
      "UP",
      "WEST",
-     "NORTH"
+     "NORTH",
+     "SOUTH"
     ],
-    "detail": true
+    "detail": true,
+    "petit": true
    },
    {
     "name": "radio_coquille_g",
@@ -1930,7 +2055,7 @@
      "EAST",
      "SOUTH"
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "radio_facette_g",
@@ -1965,7 +2090,8 @@
      5.0,
      -3.0,
      0.25
-    ]
+    ],
+    "petit": true
    },
    {
     "name": "radio_capot_g",
@@ -1986,9 +2112,11 @@
     "faces": [
      "UP",
      "NORTH",
-     "EAST"
+     "EAST",
+     "SOUTH"
     ],
-    "detail": true
+    "detail": true,
+    "petit": true
    },
    {
     "name": "radio_perche",
@@ -2009,6 +2137,7 @@
     "faces": [
      "DOWN",
      "UP",
+     "WEST",
      "EAST"
     ],
     "detail": true,
@@ -2021,7 +2150,8 @@
      3.4375,
      -1.5,
      -2.8125
-    ]
+    ],
+    "petit": true
    },
    {
     "name": "radio_micro",
@@ -2057,7 +2187,8 @@
      1.5,
      -1.25,
      -4.875
-    ]
+    ],
+    "petit": true
    },
    {
     "name": "harnais_av_d",
@@ -2077,7 +2208,8 @@
     ],
     "faces": [
      "WEST",
-     "NORTH"
+     "NORTH",
+     "SOUTH"
     ],
     "detail": true,
     "rotation": [
@@ -2089,7 +2221,8 @@
      -4.34375,
      -2.25,
      -2.4375
-    ]
+    ],
+    "petit": true
    },
    {
     "name": "harnais_ar_d",
@@ -2109,7 +2242,8 @@
     ],
     "faces": [
      "WEST",
-     "NORTH"
+     "NORTH",
+     "SOUTH"
     ],
     "detail": true,
     "rotation": [
@@ -2121,7 +2255,8 @@
      -4.34375,
      -1.75,
      0.4375
-    ]
+    ],
+    "petit": true
    },
    {
     "name": "harnais_av_g",
@@ -2141,7 +2276,8 @@
     ],
     "faces": [
      "NORTH",
-     "EAST"
+     "EAST",
+     "SOUTH"
     ],
     "detail": true,
     "rotation": [
@@ -2153,7 +2289,8 @@
      4.34375,
      -2.25,
      -2.4375
-    ]
+    ],
+    "petit": true
    },
    {
     "name": "harnais_ar_g",
@@ -2173,7 +2310,8 @@
     ],
     "faces": [
      "NORTH",
-     "EAST"
+     "EAST",
+     "SOUTH"
     ],
     "detail": true,
     "rotation": [
@@ -2185,7 +2323,8 @@
      4.34375,
      -1.75,
      0.4375
-    ]
+    ],
+    "petit": true
    },
    {
     "name": "harnais_sous_menton",
@@ -2205,9 +2344,11 @@
     ],
     "faces": [
      "UP",
+     "NORTH",
      "SOUTH"
     ],
-    "detail": true
+    "detail": true,
+    "petit": true
    },
    {
     "name": "harnais_menton",
@@ -2227,9 +2368,11 @@
     ],
     "faces": [
      "UP",
+     "WEST",
      "NORTH"
     ],
-    "detail": true
+    "detail": true,
+    "petit": true
    }
   ]
  },
@@ -2259,7 +2402,7 @@
      4.75,
      0.875
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_int_0_0",
@@ -2283,7 +2426,7 @@
      4.625,
      0.875
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_lisere_0",
@@ -2307,7 +2450,7 @@
      4.75,
      0.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_lisere_dessous_0",
@@ -2331,7 +2474,7 @@
      4.75,
      0.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_0_1",
@@ -2355,7 +2498,7 @@
      4.625,
      2.625
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_0_2",
@@ -2379,7 +2522,7 @@
      4.0,
      2.125
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_0_3",
@@ -2403,7 +2546,7 @@
      2.875,
      2.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_pole_0",
@@ -2427,7 +2570,7 @@
      1.125,
      3.0
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_1_0",
@@ -2451,7 +2594,7 @@
      2.875,
      1.125
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_int_1_0",
@@ -2475,7 +2618,7 @@
      2.625,
      1.125
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_lisere_1",
@@ -2499,7 +2642,7 @@
      2.875,
      0.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_lisere_dessous_1",
@@ -2523,7 +2666,7 @@
      2.75,
      0.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_1_1",
@@ -2547,7 +2690,7 @@
      2.75,
      2.625
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_1_2",
@@ -2571,7 +2714,7 @@
      2.375,
      2.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_1_3",
@@ -2595,7 +2738,7 @@
      1.625,
      2.5
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_pole_1",
@@ -2619,7 +2762,7 @@
      0.625,
      3.0
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_2_0",
@@ -2643,7 +2786,7 @@
      3.375,
      1.75
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_int_2_0",
@@ -2667,7 +2810,7 @@
      3.125,
      1.75
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_lisere_2",
@@ -2691,7 +2834,7 @@
      3.5,
      0.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_lisere_dessous_2",
@@ -2715,7 +2858,7 @@
      3.375,
      0.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_2_1",
@@ -2739,7 +2882,7 @@
      3.125,
      2.625
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_2_2",
@@ -2763,7 +2906,7 @@
      2.75,
      2.125
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_2_3",
@@ -2787,7 +2930,7 @@
      1.875,
      2.5
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_pole_2",
@@ -2811,7 +2954,7 @@
      0.75,
      2.875
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_3_0",
@@ -2835,7 +2978,7 @@
      5.0,
      2.75
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_int_3_0",
@@ -2859,7 +3002,7 @@
      5.0,
      2.75
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_lisere_3",
@@ -2883,7 +3026,7 @@
      5.125,
      0.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_lisere_dessous_3",
@@ -2907,7 +3050,7 @@
      5.125,
      0.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_3_1",
@@ -2931,7 +3074,7 @@
      4.75,
      2.625
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_3_2",
@@ -2955,7 +3098,7 @@
      4.125,
      2.125
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_3_3",
@@ -2979,7 +3122,7 @@
      2.875,
      2.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_pole_3",
@@ -3003,7 +3146,7 @@
      1.125,
      2.75
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_4_0",
@@ -3027,7 +3170,7 @@
      3.25,
      3.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_int_4_0",
@@ -3051,7 +3194,7 @@
      3.125,
      3.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_lisere_4",
@@ -3075,7 +3218,7 @@
      3.375,
      0.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_lisere_dessous_4",
@@ -3099,7 +3242,7 @@
      3.25,
      0.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_4_1",
@@ -3123,7 +3266,7 @@
      3.125,
      2.625
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_4_2",
@@ -3147,7 +3290,7 @@
      2.75,
      2.125
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_4_3",
@@ -3171,7 +3314,7 @@
      1.875,
      2.5
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_pole_4",
@@ -3195,7 +3338,7 @@
      0.75,
      2.875
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_5_0",
@@ -3219,7 +3362,7 @@
      2.875,
      3.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_int_5_0",
@@ -3243,7 +3386,7 @@
      2.625,
      3.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_lisere_5",
@@ -3267,7 +3410,7 @@
      2.875,
      0.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_lisere_dessous_5",
@@ -3291,7 +3434,7 @@
      2.75,
      0.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_5_1",
@@ -3315,7 +3458,7 @@
      2.75,
      2.625
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_5_2",
@@ -3339,7 +3482,7 @@
      2.375,
      2.125
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_5_3",
@@ -3363,7 +3506,7 @@
      1.625,
      2.5
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_pole_5",
@@ -3387,7 +3530,7 @@
      0.625,
      3.0
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_6_0",
@@ -3411,7 +3554,7 @@
      4.75,
      3.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_int_6_0",
@@ -3435,7 +3578,7 @@
      4.75,
      3.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_lisere_6",
@@ -3459,7 +3602,7 @@
      4.875,
      0.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_lisere_dessous_6",
@@ -3483,7 +3626,7 @@
      4.75,
      0.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_6_1",
@@ -3507,7 +3650,7 @@
      4.625,
      2.625
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_6_2",
@@ -3531,7 +3674,7 @@
      4.0,
      2.125
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_6_3",
@@ -3555,7 +3698,7 @@
      2.875,
      2.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_pole_6",
@@ -3579,7 +3722,7 @@
      1.125,
      3.0
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_7_0",
@@ -3603,7 +3746,7 @@
      2.875,
      3.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_int_7_0",
@@ -3627,7 +3770,7 @@
      2.625,
      3.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_lisere_7",
@@ -3651,7 +3794,7 @@
      2.875,
      0.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_lisere_dessous_7",
@@ -3675,7 +3818,7 @@
      2.75,
      0.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_7_1",
@@ -3699,7 +3842,7 @@
      2.75,
      2.625
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_7_2",
@@ -3723,7 +3866,7 @@
      2.375,
      2.125
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_7_3",
@@ -3747,7 +3890,7 @@
      1.625,
      2.5
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_pole_7",
@@ -3771,7 +3914,7 @@
      0.625,
      3.0
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_8_0",
@@ -3795,7 +3938,7 @@
      3.25,
      3.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_int_8_0",
@@ -3819,7 +3962,7 @@
      3.125,
      3.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_lisere_8",
@@ -3843,7 +3986,7 @@
      3.375,
      0.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_lisere_dessous_8",
@@ -3867,7 +4010,7 @@
      3.25,
      0.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_8_1",
@@ -3891,7 +4034,7 @@
      3.125,
      2.625
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_8_2",
@@ -3915,7 +4058,7 @@
      2.75,
      2.125
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_8_3",
@@ -3939,7 +4082,7 @@
      1.875,
      2.5
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_pole_8",
@@ -3963,7 +4106,7 @@
      0.75,
      2.875
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_9_0",
@@ -3987,7 +4130,7 @@
      5.0,
      2.75
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_int_9_0",
@@ -4011,7 +4154,7 @@
      5.0,
      2.75
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_lisere_9",
@@ -4035,7 +4178,7 @@
      5.125,
      0.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_lisere_dessous_9",
@@ -4059,7 +4202,7 @@
      5.125,
      0.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_9_1",
@@ -4083,7 +4226,7 @@
      4.75,
      2.625
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_9_2",
@@ -4107,7 +4250,7 @@
      4.125,
      2.125
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_9_3",
@@ -4131,7 +4274,7 @@
      2.875,
      2.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_pole_9",
@@ -4155,7 +4298,7 @@
      1.125,
      2.75
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_10_0",
@@ -4179,7 +4322,7 @@
      3.375,
      1.75
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_int_10_0",
@@ -4203,7 +4346,7 @@
      3.125,
      1.75
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_lisere_10",
@@ -4227,7 +4370,7 @@
      3.5,
      0.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_lisere_dessous_10",
@@ -4251,7 +4394,7 @@
      3.375,
      0.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_10_1",
@@ -4275,7 +4418,7 @@
      3.125,
      2.625
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_10_2",
@@ -4299,7 +4442,7 @@
      2.75,
      2.125
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_10_3",
@@ -4323,7 +4466,7 @@
      1.875,
      2.5
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_pole_10",
@@ -4347,7 +4490,7 @@
      0.75,
      2.875
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_11_0",
@@ -4371,7 +4514,7 @@
      2.875,
      1.125
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_int_11_0",
@@ -4395,7 +4538,7 @@
      2.625,
      1.125
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_lisere_11",
@@ -4419,7 +4562,7 @@
      2.875,
      0.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_lisere_dessous_11",
@@ -4443,7 +4586,7 @@
      2.75,
      0.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_11_1",
@@ -4467,7 +4610,7 @@
      2.75,
      2.625
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_11_2",
@@ -4491,7 +4634,7 @@
      2.375,
      2.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_11_3",
@@ -4515,7 +4658,7 @@
      1.625,
      2.5
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "coque_pole_11",
@@ -4539,8 +4682,1362 @@
      0.625,
      3.0
     ],
-    "detail": false
+    "detail": true
+   },
+   {
+    "v": [
+     5.636,
+     -7.99,
+     3.904,
+     5.636,
+     -7.99,
+     -3.563,
+     6.315,
+     -2.59,
+     -3.882,
+     6.315,
+     -2.59,
+     4.047
+    ],
+    "uv": [
+     109.125,
+     121.625,
+     113.125,
+     121.625,
+     113.125,
+     124.375,
+     109.125,
+     124.375
+    ],
+    "n": [
+     0.84,
+     -0.419,
+     0.344,
+     0.836,
+     -0.429,
+     -0.341,
+     0.859,
+     -0.091,
+     -0.504,
+     0.854,
+     -0.148,
+     0.499
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -5.636,
+     -7.99,
+     -3.563,
+     -5.636,
+     -7.99,
+     3.904,
+     -6.315,
+     -2.59,
+     4.047,
+     -6.315,
+     -2.59,
+     -3.882
+    ],
+    "uv": [
+     113.375,
+     121.625,
+     117.375,
+     121.625,
+     117.375,
+     124.375,
+     113.375,
+     124.375
+    ],
+    "n": [
+     -0.836,
+     -0.429,
+     -0.341,
+     -0.84,
+     -0.419,
+     0.344,
+     -0.854,
+     -0.148,
+     0.499,
+     -0.859,
+     -0.091,
+     -0.504
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     3.56,
+     -7.99,
+     -5.64,
+     -3.56,
+     -7.99,
+     -5.64,
+     -3.891,
+     -2.59,
+     -6.305,
+     3.891,
+     -2.59,
+     -6.305
+    ],
+    "uv": [
+     94.375,
+     121.5,
+     98.25,
+     121.5,
+     98.25,
+     124.25,
+     94.375,
+     124.25
+    ],
+    "n": [
+     0.342,
+     -0.436,
+     -0.833,
+     -0.342,
+     -0.436,
+     -0.833,
+     -0.382,
+     -0.068,
+     -0.922,
+     0.382,
+     -0.068,
+     -0.922
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -3.301,
+     -7.99,
+     6.239,
+     3.301,
+     -7.99,
+     6.239,
+     3.741,
+     -2.59,
+     6.62,
+     -3.741,
+     -2.59,
+     6.62
+    ],
+    "uv": [
+     124.125,
+     125.125,
+     127.875,
+     125.125,
+     127.875,
+     127.875,
+     124.125,
+     127.875
+    ],
+    "n": [
+     -0.346,
+     -0.404,
+     0.847,
+     0.346,
+     -0.404,
+     0.847,
+     0.398,
+     -0.328,
+     0.857,
+     -0.398,
+     -0.328,
+     0.857
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     3.301,
+     -7.99,
+     6.239,
+     5.636,
+     -7.99,
+     3.904,
+     6.315,
+     -2.59,
+     4.047,
+     3.741,
+     -2.59,
+     6.62
+    ],
+    "uv": [
+     86.75,
+     121.0,
+     88.625,
+     121.0,
+     88.625,
+     123.75,
+     86.75,
+     123.75
+    ],
+    "n": [
+     0.346,
+     -0.404,
+     0.847,
+     0.84,
+     -0.419,
+     0.344,
+     0.854,
+     -0.148,
+     0.499,
+     0.398,
+     -0.328,
+     0.857
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -5.636,
+     -7.99,
+     3.904,
+     -3.301,
+     -7.99,
+     6.239,
+     -3.741,
+     -2.59,
+     6.62,
+     -6.315,
+     -2.59,
+     4.047
+    ],
+    "uv": [
+     88.875,
+     121.0,
+     90.75,
+     121.0,
+     90.75,
+     123.75,
+     88.875,
+     123.75
+    ],
+    "n": [
+     -0.84,
+     -0.419,
+     0.344,
+     -0.346,
+     -0.404,
+     0.847,
+     -0.398,
+     -0.328,
+     0.857,
+     -0.854,
+     -0.148,
+     0.499
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     5.636,
+     -7.99,
+     -3.563,
+     3.56,
+     -7.99,
+     -5.64,
+     3.891,
+     -2.59,
+     -6.305,
+     6.315,
+     -2.59,
+     -3.882
+    ],
+    "uv": [
+     91.0,
+     121.0,
+     92.75,
+     121.0,
+     92.75,
+     123.75,
+     91.0,
+     123.75
+    ],
+    "n": [
+     0.836,
+     -0.429,
+     -0.341,
+     0.342,
+     -0.436,
+     -0.833,
+     0.382,
+     -0.068,
+     -0.922,
+     0.859,
+     -0.091,
+     -0.504
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -3.56,
+     -7.99,
+     -5.64,
+     -5.636,
+     -7.99,
+     -3.563,
+     -6.315,
+     -2.59,
+     -3.882,
+     -3.891,
+     -2.59,
+     -6.305
+    ],
+    "uv": [
+     72.625,
+     120.25,
+     74.375,
+     120.25,
+     74.375,
+     123.0,
+     72.625,
+     123.0
+    ],
+    "n": [
+     -0.342,
+     -0.436,
+     -0.833,
+     -0.836,
+     -0.429,
+     -0.341,
+     -0.859,
+     -0.091,
+     -0.504,
+     -0.382,
+     -0.068,
+     -0.922
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -2.205,
+     -10.62,
+     -1.664,
+     2.205,
+     -10.62,
+     -1.664,
+     2.205,
+     -10.62,
+     2.138,
+     -2.205,
+     -10.62,
+     2.138
+    ],
+    "uv": [
+     16.625,
+     119.75,
+     18.875,
+     119.75,
+     18.875,
+     121.625,
+     16.625,
+     121.625
+    ],
+    "n": [
+     -0.184,
+     -0.968,
+     -0.168,
+     0.184,
+     -0.968,
+     -0.168,
+     0.184,
+     -0.98,
+     0.075,
+     -0.184,
+     -0.98,
+     0.075
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     2.205,
+     -10.62,
+     -1.664,
+     -2.205,
+     -10.62,
+     -1.664,
+     -2.838,
+     -9.59,
+     -4.31,
+     2.838,
+     -9.59,
+     -4.31
+    ],
+    "uv": [
+     30.75,
+     120.125,
+     33.625,
+     120.125,
+     33.625,
+     121.625,
+     30.75,
+     121.625
+    ],
+    "n": [
+     0.184,
+     -0.968,
+     -0.168,
+     -0.184,
+     -0.968,
+     -0.168,
+     -0.214,
+     -0.832,
+     -0.512,
+     0.214,
+     -0.832,
+     -0.512
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -1.979,
+     -10.62,
+     2.364,
+     1.979,
+     -10.62,
+     2.364,
+     2.559,
+     -9.59,
+     5.009,
+     -2.559,
+     -9.59,
+     5.009
+    ],
+    "uv": [
+     33.875,
+     120.125,
+     36.375,
+     120.125,
+     36.375,
+     121.625,
+     33.875,
+     121.625
+    ],
+    "n": [
+     -0.099,
+     -0.97,
+     0.223,
+     0.099,
+     -0.97,
+     0.223,
+     0.218,
+     -0.823,
+     0.524,
+     -0.218,
+     -0.823,
+     0.524
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     1.979,
+     -10.62,
+     2.364,
+     2.205,
+     -10.62,
+     2.138,
+     4.386,
+     -9.59,
+     3.182,
+     2.559,
+     -9.59,
+     5.009
+    ],
+    "uv": [
+     36.625,
+     120.125,
+     37.875,
+     120.125,
+     37.875,
+     121.625,
+     36.625,
+     121.625
+    ],
+    "n": [
+     0.099,
+     -0.97,
+     0.223,
+     0.184,
+     -0.98,
+     0.075,
+     0.538,
+     -0.815,
+     0.217,
+     0.218,
+     -0.823,
+     0.524
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -2.205,
+     -10.62,
+     2.138,
+     -1.979,
+     -10.62,
+     2.364,
+     -2.559,
+     -9.59,
+     5.009,
+     -4.386,
+     -9.59,
+     3.182
+    ],
+    "uv": [
+     109.125,
+     119.875,
+     110.375,
+     119.875,
+     110.375,
+     121.375,
+     109.125,
+     121.375
+    ],
+    "n": [
+     -0.184,
+     -0.98,
+     0.075,
+     -0.099,
+     -0.97,
+     0.223,
+     -0.218,
+     -0.823,
+     0.524,
+     -0.538,
+     -0.815,
+     0.217
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     2.205,
+     -10.62,
+     -1.664,
+     2.205,
+     -10.62,
+     -1.664,
+     2.838,
+     -9.59,
+     -4.31,
+     4.386,
+     -9.59,
+     -2.762
+    ],
+    "uv": [
+     93.0,
+     120.0,
+     94.125,
+     120.0,
+     94.125,
+     121.5,
+     93.0,
+     121.5
+    ],
+    "n": [
+     0.184,
+     -0.968,
+     -0.168,
+     0.184,
+     -0.968,
+     -0.168,
+     0.214,
+     -0.832,
+     -0.512,
+     0.534,
+     -0.818,
+     -0.214
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -2.205,
+     -10.62,
+     -1.664,
+     -2.205,
+     -10.62,
+     -1.664,
+     -4.386,
+     -9.59,
+     -2.762,
+     -2.838,
+     -9.59,
+     -4.31
+    ],
+    "uv": [
+     110.625,
+     119.875,
+     111.75,
+     119.875,
+     111.75,
+     121.375,
+     110.625,
+     121.375
+    ],
+    "n": [
+     -0.184,
+     -0.968,
+     -0.168,
+     -0.184,
+     -0.968,
+     -0.168,
+     -0.534,
+     -0.818,
+     -0.214,
+     -0.214,
+     -0.832,
+     -0.512
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     2.205,
+     -10.62,
+     2.138,
+     2.205,
+     -10.62,
+     -1.664,
+     4.386,
+     -9.59,
+     -2.762,
+     4.386,
+     -9.59,
+     3.182
+    ],
+    "uv": [
+     103.125,
+     119.75,
+     106.125,
+     119.75,
+     106.125,
+     121.125,
+     103.125,
+     121.125
+    ],
+    "n": [
+     0.184,
+     -0.98,
+     0.075,
+     0.184,
+     -0.968,
+     -0.168,
+     0.534,
+     -0.818,
+     -0.214,
+     0.538,
+     -0.815,
+     0.217
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -2.205,
+     -10.62,
+     -1.664,
+     -2.205,
+     -10.62,
+     2.138,
+     -4.386,
+     -9.59,
+     3.182,
+     -4.386,
+     -9.59,
+     -2.762
+    ],
+    "uv": [
+     0.125,
+     119.625,
+     3.125,
+     119.625,
+     3.125,
+     121.0,
+     0.125,
+     121.0
+    ],
+    "n": [
+     -0.184,
+     -0.968,
+     -0.168,
+     -0.184,
+     -0.98,
+     0.075,
+     -0.538,
+     -0.815,
+     0.217,
+     -0.534,
+     -0.818,
+     -0.214
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     4.386,
+     -9.59,
+     3.182,
+     4.386,
+     -9.59,
+     -2.762,
+     5.636,
+     -7.99,
+     -3.563,
+     5.636,
+     -7.99,
+     3.904
+    ],
+    "uv": [
+     16.375,
+     118.375,
+     20.125,
+     118.375,
+     20.125,
+     119.5,
+     16.375,
+     119.5
+    ],
+    "n": [
+     0.538,
+     -0.815,
+     0.217,
+     0.534,
+     -0.818,
+     -0.214,
+     0.836,
+     -0.429,
+     -0.341,
+     0.84,
+     -0.419,
+     0.344
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -4.386,
+     -9.59,
+     -2.762,
+     -4.386,
+     -9.59,
+     3.182,
+     -5.636,
+     -7.99,
+     3.904,
+     -5.636,
+     -7.99,
+     -3.563
+    ],
+    "uv": [
+     38.75,
+     118.375,
+     42.5,
+     118.375,
+     42.5,
+     119.5,
+     38.75,
+     119.5
+    ],
+    "n": [
+     -0.534,
+     -0.818,
+     -0.214,
+     -0.538,
+     -0.815,
+     0.217,
+     -0.84,
+     -0.419,
+     0.344,
+     -0.836,
+     -0.429,
+     -0.341
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     2.838,
+     -9.59,
+     -4.31,
+     -2.838,
+     -9.59,
+     -4.31,
+     -3.56,
+     -7.99,
+     -5.64,
+     3.56,
+     -7.99,
+     -5.64
+    ],
+    "uv": [
+     20.375,
+     118.375,
+     23.875,
+     118.375,
+     23.875,
+     119.5,
+     20.375,
+     119.5
+    ],
+    "n": [
+     0.214,
+     -0.832,
+     -0.512,
+     -0.214,
+     -0.832,
+     -0.512,
+     -0.342,
+     -0.436,
+     -0.833,
+     0.342,
+     -0.436,
+     -0.833
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -2.559,
+     -9.59,
+     5.009,
+     2.559,
+     -9.59,
+     5.009,
+     3.301,
+     -7.99,
+     6.239,
+     -3.301,
+     -7.99,
+     6.239
+    ],
+    "uv": [
+     27.25,
+     118.625,
+     30.5,
+     118.625,
+     30.5,
+     119.75,
+     27.25,
+     119.75
+    ],
+    "n": [
+     -0.218,
+     -0.823,
+     0.524,
+     0.218,
+     -0.823,
+     0.524,
+     0.346,
+     -0.404,
+     0.847,
+     -0.346,
+     -0.404,
+     0.847
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     2.559,
+     -9.59,
+     5.009,
+     4.386,
+     -9.59,
+     3.182,
+     5.636,
+     -7.99,
+     3.904,
+     3.301,
+     -7.99,
+     6.239
+    ],
+    "uv": [
+     115.625,
+     120.25,
+     117.25,
+     120.25,
+     117.25,
+     121.375,
+     115.625,
+     121.375
+    ],
+    "n": [
+     0.218,
+     -0.823,
+     0.524,
+     0.538,
+     -0.815,
+     0.217,
+     0.84,
+     -0.419,
+     0.344,
+     0.346,
+     -0.404,
+     0.847
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -4.386,
+     -9.59,
+     3.182,
+     -2.559,
+     -9.59,
+     5.009,
+     -3.301,
+     -7.99,
+     6.239,
+     -5.636,
+     -7.99,
+     3.904
+    ],
+    "uv": [
+     77.75,
+     119.125,
+     79.375,
+     119.125,
+     79.375,
+     120.25,
+     77.75,
+     120.25
+    ],
+    "n": [
+     -0.538,
+     -0.815,
+     0.217,
+     -0.218,
+     -0.823,
+     0.524,
+     -0.346,
+     -0.404,
+     0.847,
+     -0.84,
+     -0.419,
+     0.344
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     4.386,
+     -9.59,
+     -2.762,
+     2.838,
+     -9.59,
+     -4.31,
+     3.56,
+     -7.99,
+     -5.64,
+     5.636,
+     -7.99,
+     -3.563
+    ],
+    "uv": [
+     72.375,
+     118.875,
+     73.875,
+     118.875,
+     73.875,
+     120.0,
+     72.375,
+     120.0
+    ],
+    "n": [
+     0.534,
+     -0.818,
+     -0.214,
+     0.214,
+     -0.832,
+     -0.512,
+     0.342,
+     -0.436,
+     -0.833,
+     0.836,
+     -0.429,
+     -0.341
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -2.838,
+     -9.59,
+     -4.31,
+     -4.386,
+     -9.59,
+     -2.762,
+     -5.636,
+     -7.99,
+     -3.563,
+     -3.56,
+     -7.99,
+     -5.64
+    ],
+    "uv": [
+     99.75,
+     118.375,
+     101.25,
+     118.375,
+     101.25,
+     119.5,
+     99.75,
+     119.5
+    ],
+    "n": [
+     -0.214,
+     -0.832,
+     -0.512,
+     -0.534,
+     -0.818,
+     -0.214,
+     -0.836,
+     -0.429,
+     -0.341,
+     -0.342,
+     -0.436,
+     -0.833
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     6.315,
+     -2.59,
+     4.047,
+     6.315,
+     -2.59,
+     -3.882,
+     5.625,
+     -2.19,
+     -4.571,
+     5.625,
+     -2.19,
+     4.842
+    ],
+    "uv": [
+     9.375,
+     118.75,
+     14.125,
+     118.75,
+     14.125,
+     119.375,
+     9.375,
+     119.375
+    ],
+    "n": [
+     0.502,
+     0.865,
+     0.0,
+     0.502,
+     0.865,
+     0.0,
+     0.867,
+     0.499,
+     0.0,
+     0.867,
+     0.499,
+     0.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -6.315,
+     -2.59,
+     -3.882,
+     -6.315,
+     -2.59,
+     4.047,
+     -5.625,
+     -2.19,
+     4.842,
+     -5.625,
+     -2.19,
+     -4.571
+    ],
+    "uv": [
+     79.625,
+     118.5,
+     84.375,
+     118.5,
+     84.375,
+     119.125,
+     79.625,
+     119.125
+    ],
+    "n": [
+     -0.502,
+     0.865,
+     0.0,
+     -0.502,
+     0.865,
+     0.0,
+     -0.867,
+     0.499,
+     0.0,
+     -0.867,
+     0.499,
+     0.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     3.741,
+     -2.59,
+     6.62,
+     6.315,
+     -2.59,
+     4.047,
+     5.625,
+     -2.19,
+     4.842,
+     3.327,
+     -2.19,
+     7.14
+    ],
+    "uv": [
+     105.125,
+     118.875,
+     107.0,
+     118.875,
+     107.0,
+     119.5,
+     105.125,
+     119.5
+    ],
+    "n": [
+     0.398,
+     -0.328,
+     0.857,
+     0.854,
+     -0.148,
+     0.499,
+     0.862,
+     -0.065,
+     0.503,
+     0.405,
+     -0.281,
+     0.87
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -6.315,
+     -2.59,
+     4.047,
+     -3.741,
+     -2.59,
+     6.62,
+     -3.327,
+     -2.19,
+     7.14,
+     -5.625,
+     -2.19,
+     4.842
+    ],
+    "uv": [
+     84.625,
+     118.5,
+     86.5,
+     118.5,
+     86.5,
+     119.125,
+     84.625,
+     119.125
+    ],
+    "n": [
+     -0.854,
+     -0.148,
+     0.499,
+     -0.398,
+     -0.328,
+     0.857,
+     -0.405,
+     -0.281,
+     0.87,
+     -0.862,
+     -0.065,
+     0.503
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     5.625,
+     -2.19,
+     4.842,
+     5.625,
+     -2.19,
+     -4.571,
+     5.625,
+     -1.134,
+     -4.571,
+     5.625,
+     -1.134,
+     4.842
+    ],
+    "uv": [
+     86.75,
+     118.625,
+     91.5,
+     118.625,
+     91.5,
+     119.125,
+     86.75,
+     119.125
+    ],
+    "n": [
+     0.881,
+     0.207,
+     0.425,
+     0.869,
+     0.258,
+     -0.422,
+     0.924,
+     0.0,
+     -0.383,
+     0.924,
+     0.0,
+     0.383
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -5.625,
+     -2.19,
+     -4.571,
+     -5.625,
+     -2.19,
+     4.842,
+     -5.625,
+     -1.134,
+     4.842,
+     -5.625,
+     -1.134,
+     -4.571
+    ],
+    "uv": [
+     63.625,
+     118.125,
+     68.375,
+     118.125,
+     68.375,
+     118.625,
+     63.625,
+     118.625
+    ],
+    "n": [
+     -0.869,
+     0.258,
+     -0.422,
+     -0.881,
+     0.207,
+     0.425,
+     -0.924,
+     0.0,
+     0.383,
+     -0.924,
+     0.0,
+     -0.383
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -3.741,
+     -2.59,
+     6.62,
+     3.741,
+     -2.59,
+     6.62,
+     3.327,
+     -2.19,
+     7.14,
+     -3.327,
+     -2.19,
+     7.14
+    ],
+    "uv": [
+     105.125,
+     118.25,
+     108.875,
+     118.25,
+     108.875,
+     118.625,
+     105.125,
+     118.625
+    ],
+    "n": [
+     -0.398,
+     -0.328,
+     0.857,
+     0.398,
+     -0.328,
+     0.857,
+     0.268,
+     -0.375,
+     0.888,
+     -0.268,
+     -0.375,
+     0.888
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -2.205,
+     -10.62,
+     2.138,
+     2.205,
+     -10.62,
+     2.138,
+     1.979,
+     -10.62,
+     2.364,
+     -1.979,
+     -10.62,
+     2.364
+    ],
+    "uv": [
+     112.0,
+     118.125,
+     114.25,
+     118.125,
+     114.25,
+     118.375,
+     112.0,
+     118.375
+    ],
+    "n": [
+     -0.184,
+     -0.98,
+     0.075,
+     0.184,
+     -0.98,
+     0.075,
+     0.099,
+     -0.97,
+     0.223,
+     -0.099,
+     -0.97,
+     0.223
+    ],
+    "loin": true
    }
   ]
- }
+ },
+ "loin_de": "d872bba5b61ea303"
 }

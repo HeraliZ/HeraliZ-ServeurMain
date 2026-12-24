@@ -23,6 +23,8 @@
      0.125
     ],
     "faces": [
+     "DOWN",
+     "UP",
      "NORTH"
     ],
     "detail": true,
@@ -35,7 +37,8 @@
      -2.220446049250313e-16,
      -7.251835605004877,
      -5.333618223776201
-    ]
+    ],
+    "petit": true
    },
    {
     "name": "chapeau_campagne_ruban_30",
@@ -54,6 +57,8 @@
      0.125
     ],
     "faces": [
+     "DOWN",
+     "UP",
      "NORTH"
     ],
     "detail": true,
@@ -66,7 +71,8 @@
      -2.86822772315876,
      -7.252926017633071,
      -4.83617825452955
-    ]
+    ],
+    "petit": true
    },
    {
     "name": "chapeau_campagne_ruban_60",
@@ -85,6 +91,8 @@
      0.125
     ],
     "faces": [
+     "DOWN",
+     "UP",
      "NORTH"
     ],
     "detail": true,
@@ -97,7 +105,8 @@
      -4.763780786525163,
      -7.252861668492823,
      -2.845592749838155
-    ]
+    ],
+    "petit": true
    },
    {
     "name": "chapeau_campagne_ruban_90",
@@ -116,6 +125,8 @@
      0.125
     ],
     "faces": [
+     "DOWN",
+     "UP",
      "NORTH"
     ],
     "detail": true,
@@ -128,7 +139,8 @@
      -5.186920619388564,
      -7.251792787340232,
      4.440892098500626e-16
-    ]
+    ],
+    "petit": true
    },
    {
     "name": "chapeau_campagne_ruban_120",
@@ -147,6 +159,8 @@
      0.125
     ],
     "faces": [
+     "DOWN",
+     "UP",
      "NORTH"
     ],
     "detail": true,
@@ -159,7 +173,8 @@
      -4.763780786525163,
      -7.252861668492823,
      2.845592749838155
-    ]
+    ],
+    "petit": true
    },
    {
     "name": "chapeau_campagne_ruban_150",
@@ -178,6 +193,8 @@
      0.125
     ],
     "faces": [
+     "DOWN",
+     "UP",
      "NORTH"
     ],
     "detail": true,
@@ -190,7 +207,8 @@
      -2.868227723158762,
      -7.252926017633071,
      4.836178254529549
-    ]
+    ],
+    "petit": true
    },
    {
     "name": "chapeau_campagne_ruban_180",
@@ -209,6 +227,8 @@
      0.125
     ],
     "faces": [
+     "DOWN",
+     "UP",
      "NORTH"
     ],
     "detail": true,
@@ -221,7 +241,8 @@
      -6.759636177281544e-16,
      -7.251835605004877,
      5.3336182237762
-    ]
+    ],
+    "petit": true
    },
    {
     "name": "chapeau_campagne_ruban_210",
@@ -240,6 +261,8 @@
      0.125
     ],
     "faces": [
+     "DOWN",
+     "UP",
      "NORTH"
     ],
     "detail": true,
@@ -252,7 +275,8 @@
      2.86822772315876,
      -7.252926017633071,
      4.83617825452955
-    ]
+    ],
+    "petit": true
    },
    {
     "name": "chapeau_campagne_ruban_240",
@@ -271,6 +295,8 @@
      0.125
     ],
     "faces": [
+     "DOWN",
+     "UP",
      "NORTH"
     ],
     "detail": true,
@@ -283,7 +309,8 @@
      4.763780786525163,
      -7.252861668492823,
      2.845592749838155
-    ]
+    ],
+    "petit": true
    },
    {
     "name": "chapeau_campagne_ruban_270",
@@ -302,6 +329,8 @@
      0.125
     ],
     "faces": [
+     "DOWN",
+     "UP",
      "NORTH"
     ],
     "detail": true,
@@ -314,7 +343,8 @@
      5.186920619388564,
      -7.251792787340232,
      8.881784197001252e-16
-    ]
+    ],
+    "petit": true
    },
    {
     "name": "chapeau_campagne_ruban_300",
@@ -333,6 +363,8 @@
      0.125
     ],
     "faces": [
+     "DOWN",
+     "UP",
      "NORTH"
     ],
     "detail": true,
@@ -345,7 +377,8 @@
      4.763780786525164,
      -7.252861668492823,
      -2.8455927498381532
-    ]
+    ],
+    "petit": true
    },
    {
     "name": "chapeau_campagne_ruban_330",
@@ -364,6 +397,8 @@
      0.125
     ],
     "faces": [
+     "DOWN",
+     "UP",
      "NORTH"
     ],
     "detail": true,
@@ -376,7 +411,8 @@
      2.8682277231587614,
      -7.252926017633071,
      -4.836178254529549
-    ]
+    ],
+    "petit": true
    }
   ]
  },
@@ -406,7 +442,7 @@
      2.875,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_int_0_0",
@@ -430,7 +466,7 @@
      2.875,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_tr_b_0_0",
@@ -454,7 +490,7 @@
      2.875,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_0_1",
@@ -478,7 +514,7 @@
      2.75,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_0_2",
@@ -502,7 +538,7 @@
      2.375,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_0_3",
@@ -526,7 +562,7 @@
      1.875,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_0_4",
@@ -550,7 +586,7 @@
      1.375,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_0_5",
@@ -574,7 +610,7 @@
      0.75,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_pole_0",
@@ -598,7 +634,7 @@
      0.25,
      0.625
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_1_0",
@@ -622,7 +658,7 @@
      3.125,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_int_1_0",
@@ -646,7 +682,7 @@
      3.0,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_tr_b_1_0",
@@ -670,7 +706,7 @@
      3.0,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_1_1",
@@ -694,7 +730,7 @@
      2.875,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_1_2",
@@ -718,7 +754,7 @@
      2.5,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_1_3",
@@ -742,7 +778,7 @@
      2.0,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_1_4",
@@ -766,7 +802,7 @@
      1.375,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_1_5",
@@ -790,7 +826,7 @@
      0.75,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_pole_1",
@@ -814,7 +850,7 @@
      0.25,
      0.625
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_2_0",
@@ -838,7 +874,7 @@
      3.125,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_int_2_0",
@@ -862,7 +898,7 @@
      3.0,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_tr_b_2_0",
@@ -886,7 +922,7 @@
      3.0,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_2_1",
@@ -910,7 +946,7 @@
      2.875,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_2_2",
@@ -934,7 +970,7 @@
      2.5,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_2_3",
@@ -958,7 +994,7 @@
      1.875,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_2_4",
@@ -982,7 +1018,7 @@
      1.375,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_2_5",
@@ -1006,7 +1042,7 @@
      0.625,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_pole_2",
@@ -1030,7 +1066,7 @@
      0.25,
      0.625
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_3_0",
@@ -1054,7 +1090,7 @@
      2.75,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_int_3_0",
@@ -1078,7 +1114,7 @@
      2.75,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_tr_b_3_0",
@@ -1102,7 +1138,7 @@
      2.75,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_3_1",
@@ -1126,7 +1162,7 @@
      2.75,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_3_2",
@@ -1150,7 +1186,7 @@
      2.375,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_3_3",
@@ -1174,7 +1210,7 @@
      1.875,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_3_4",
@@ -1198,7 +1234,7 @@
      1.25,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_3_5",
@@ -1222,7 +1258,7 @@
      0.625,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_pole_3",
@@ -1246,7 +1282,7 @@
      0.25,
      0.625
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_4_0",
@@ -1270,7 +1306,7 @@
      3.125,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_int_4_0",
@@ -1294,7 +1330,7 @@
      3.0,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_tr_b_4_0",
@@ -1318,7 +1354,7 @@
      3.0,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_4_1",
@@ -1342,7 +1378,7 @@
      2.875,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_4_2",
@@ -1366,7 +1402,7 @@
      2.5,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_4_3",
@@ -1390,7 +1426,7 @@
      1.875,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_4_4",
@@ -1414,7 +1450,7 @@
      1.375,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_4_5",
@@ -1438,7 +1474,7 @@
      0.625,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_pole_4",
@@ -1462,7 +1498,7 @@
      0.25,
      0.625
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_5_0",
@@ -1486,7 +1522,7 @@
      3.125,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_int_5_0",
@@ -1510,7 +1546,7 @@
      3.0,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_tr_b_5_0",
@@ -1534,7 +1570,7 @@
      3.0,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_5_1",
@@ -1558,7 +1594,7 @@
      2.875,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_5_2",
@@ -1582,7 +1618,7 @@
      2.5,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_5_3",
@@ -1606,7 +1642,7 @@
      2.0,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_5_4",
@@ -1630,7 +1666,7 @@
      1.375,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_5_5",
@@ -1654,7 +1690,7 @@
      0.75,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_pole_5",
@@ -1678,7 +1714,7 @@
      0.25,
      0.625
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_6_0",
@@ -1702,7 +1738,7 @@
      2.875,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_int_6_0",
@@ -1726,7 +1762,7 @@
      2.875,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_tr_b_6_0",
@@ -1750,7 +1786,7 @@
      2.875,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_6_1",
@@ -1774,7 +1810,7 @@
      2.75,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_6_2",
@@ -1798,7 +1834,7 @@
      2.375,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_6_3",
@@ -1822,7 +1858,7 @@
      1.875,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_6_4",
@@ -1846,7 +1882,7 @@
      1.375,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_6_5",
@@ -1870,7 +1906,7 @@
      0.75,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_pole_6",
@@ -1894,7 +1930,7 @@
      0.25,
      0.625
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_7_0",
@@ -1918,7 +1954,7 @@
      3.125,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_int_7_0",
@@ -1942,7 +1978,7 @@
      3.0,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_tr_b_7_0",
@@ -1966,7 +2002,7 @@
      3.0,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_7_1",
@@ -1990,7 +2026,7 @@
      2.875,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_7_2",
@@ -2014,7 +2050,7 @@
      2.5,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_7_3",
@@ -2038,7 +2074,7 @@
      2.0,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_7_4",
@@ -2062,7 +2098,7 @@
      1.375,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_7_5",
@@ -2086,7 +2122,7 @@
      0.75,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_pole_7",
@@ -2110,7 +2146,7 @@
      0.25,
      0.625
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_8_0",
@@ -2134,7 +2170,7 @@
      3.125,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_int_8_0",
@@ -2158,7 +2194,7 @@
      3.0,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_tr_b_8_0",
@@ -2182,7 +2218,7 @@
      3.0,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_8_1",
@@ -2206,7 +2242,7 @@
      2.875,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_8_2",
@@ -2230,7 +2266,7 @@
      2.5,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_8_3",
@@ -2254,7 +2290,7 @@
      1.875,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_8_4",
@@ -2278,7 +2314,7 @@
      1.375,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_8_5",
@@ -2302,7 +2338,7 @@
      0.625,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_pole_8",
@@ -2326,7 +2362,7 @@
      0.25,
      0.625
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_9_0",
@@ -2350,7 +2386,7 @@
      2.75,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_int_9_0",
@@ -2374,7 +2410,7 @@
      2.75,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_tr_b_9_0",
@@ -2398,7 +2434,7 @@
      2.75,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_9_1",
@@ -2422,7 +2458,7 @@
      2.75,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_9_2",
@@ -2446,7 +2482,7 @@
      2.375,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_9_3",
@@ -2470,7 +2506,7 @@
      1.875,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_9_4",
@@ -2494,7 +2530,7 @@
      1.25,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_9_5",
@@ -2518,7 +2554,7 @@
      0.625,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_pole_9",
@@ -2542,7 +2578,7 @@
      0.25,
      0.625
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_10_0",
@@ -2566,7 +2602,7 @@
      3.125,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_int_10_0",
@@ -2590,7 +2626,7 @@
      3.0,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_tr_b_10_0",
@@ -2614,7 +2650,7 @@
      3.0,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_10_1",
@@ -2638,7 +2674,7 @@
      2.875,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_10_2",
@@ -2662,7 +2698,7 @@
      2.5,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_10_3",
@@ -2686,7 +2722,7 @@
      1.875,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_10_4",
@@ -2710,7 +2746,7 @@
      1.375,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_10_5",
@@ -2734,7 +2770,7 @@
      0.625,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_pole_10",
@@ -2758,7 +2794,7 @@
      0.25,
      0.625
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_11_0",
@@ -2782,7 +2818,7 @@
      3.125,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_int_11_0",
@@ -2806,7 +2842,7 @@
      3.0,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_tr_b_11_0",
@@ -2830,7 +2866,7 @@
      3.0,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_11_1",
@@ -2854,7 +2890,7 @@
      2.875,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_11_2",
@@ -2878,7 +2914,7 @@
      2.5,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_11_3",
@@ -2902,7 +2938,7 @@
      2.0,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_11_4",
@@ -2926,7 +2962,7 @@
      1.375,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_11_5",
@@ -2950,7 +2986,7 @@
      0.75,
      1.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_calotte_pole_11",
@@ -2974,7 +3010,7 @@
      0.25,
      0.625
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_bord_0",
@@ -2998,7 +3034,7 @@
      3.75,
      3.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_bord_tranche_0",
@@ -3022,7 +3058,7 @@
      4.625,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_bord_1",
@@ -3046,7 +3082,7 @@
      4.0,
      3.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_bord_tranche_1",
@@ -3070,7 +3106,7 @@
      4.75,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_bord_2",
@@ -3094,7 +3130,7 @@
      3.875,
      3.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_bord_tranche_2",
@@ -3118,7 +3154,7 @@
      4.75,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_bord_3",
@@ -3142,7 +3178,7 @@
      3.625,
      3.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_bord_tranche_3",
@@ -3166,7 +3202,7 @@
      4.5,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_bord_4",
@@ -3190,7 +3226,7 @@
      3.875,
      3.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_bord_tranche_4",
@@ -3214,7 +3250,7 @@
      4.75,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_bord_5",
@@ -3238,7 +3274,7 @@
      4.0,
      3.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_bord_tranche_5",
@@ -3262,7 +3298,7 @@
      4.75,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_bord_6",
@@ -3286,7 +3322,7 @@
      3.75,
      3.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_bord_tranche_6",
@@ -3310,7 +3346,7 @@
      4.625,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_bord_7",
@@ -3334,7 +3370,7 @@
      4.0,
      3.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_bord_tranche_7",
@@ -3358,7 +3394,7 @@
      4.75,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_bord_8",
@@ -3382,7 +3418,7 @@
      3.875,
      3.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_bord_tranche_8",
@@ -3406,7 +3442,7 @@
      4.75,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_bord_9",
@@ -3430,7 +3466,7 @@
      3.625,
      3.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_bord_tranche_9",
@@ -3454,7 +3490,7 @@
      4.5,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_bord_10",
@@ -3478,7 +3514,7 @@
      3.875,
      3.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_bord_tranche_10",
@@ -3502,7 +3538,7 @@
      4.75,
      0.25
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_bord_11",
@@ -3526,7 +3562,7 @@
      4.0,
      3.375
     ],
-    "detail": false
+    "detail": true
    },
    {
     "name": "chapeau_campagne_bord_tranche_11",
@@ -3550,8 +3586,1772 @@
      4.75,
      0.25
     ],
-    "detail": false
+    "detail": true
+   },
+   {
+    "v": [
+     4.955,
+     -6.99,
+     3.637,
+     4.955,
+     -6.99,
+     -3.637,
+     8.201,
+     -6.487,
+     -4.998,
+     8.201,
+     -6.487,
+     4.998
+    ],
+    "uv": [
+     103.25,
+     122.875,
+     108.25,
+     122.875,
+     108.25,
+     124.625,
+     103.25,
+     124.625
+    ],
+    "n": [
+     0.131,
+     -0.99,
+     0.054,
+     0.131,
+     -0.99,
+     -0.054,
+     0.131,
+     -0.99,
+     -0.054,
+     0.131,
+     -0.99,
+     0.054
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -4.955,
+     -6.99,
+     -3.637,
+     -4.955,
+     -6.99,
+     3.637,
+     -8.201,
+     -6.487,
+     4.998,
+     -8.201,
+     -6.487,
+     -4.998
+    ],
+    "uv": [
+     84.625,
+     122.625,
+     89.625,
+     122.625,
+     89.625,
+     124.375,
+     84.625,
+     124.375
+    ],
+    "n": [
+     -0.131,
+     -0.99,
+     -0.054,
+     -0.131,
+     -0.99,
+     0.054,
+     -0.131,
+     -0.99,
+     0.054,
+     -0.131,
+     -0.99,
+     -0.054
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     3.48,
+     -6.99,
+     -5.112,
+     -3.48,
+     -6.99,
+     -5.112,
+     -4.808,
+     -6.487,
+     -8.391,
+     4.808,
+     -6.487,
+     -8.391
+    ],
+    "uv": [
+     58.875,
+     122.25,
+     63.625,
+     122.25,
+     63.625,
+     124.0,
+     58.875,
+     124.0
+    ],
+    "n": [
+     0.054,
+     -0.99,
+     -0.13,
+     -0.054,
+     -0.99,
+     -0.13,
+     -0.054,
+     -0.99,
+     -0.13,
+     0.054,
+     -0.99,
+     -0.13
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -3.48,
+     -6.99,
+     5.112,
+     3.48,
+     -6.99,
+     5.112,
+     4.808,
+     -6.487,
+     8.391,
+     -4.808,
+     -6.487,
+     8.391
+    ],
+    "uv": [
+     63.875,
+     122.25,
+     68.625,
+     122.25,
+     68.625,
+     124.0,
+     63.875,
+     124.0
+    ],
+    "n": [
+     -0.054,
+     -0.99,
+     0.13,
+     0.054,
+     -0.99,
+     0.13,
+     0.054,
+     -0.99,
+     0.13,
+     -0.054,
+     -0.99,
+     0.13
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     4.955,
+     -6.99,
+     -3.637,
+     3.48,
+     -6.99,
+     -5.112,
+     4.808,
+     -6.487,
+     -8.391,
+     8.201,
+     -6.487,
+     -4.998
+    ],
+    "uv": [
+     81.375,
+     122.5,
+     83.75,
+     122.5,
+     83.75,
+     124.25,
+     81.375,
+     124.25
+    ],
+    "n": [
+     0.355,
+     -0.886,
+     -0.297,
+     0.297,
+     -0.887,
+     -0.355,
+     0.054,
+     -0.99,
+     -0.13,
+     0.131,
+     -0.99,
+     -0.054
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     3.48,
+     -6.99,
+     5.112,
+     4.955,
+     -6.99,
+     3.637,
+     8.201,
+     -6.487,
+     4.998,
+     4.808,
+     -6.487,
+     8.391
+    ],
+    "uv": [
+     68.875,
+     122.25,
+     71.25,
+     122.25,
+     71.25,
+     124.0,
+     68.875,
+     124.0
+    ],
+    "n": [
+     0.297,
+     -0.887,
+     0.355,
+     0.355,
+     -0.886,
+     0.297,
+     0.131,
+     -0.99,
+     0.054,
+     0.054,
+     -0.99,
+     0.13
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -4.955,
+     -6.99,
+     3.637,
+     -3.48,
+     -6.99,
+     5.112,
+     -4.808,
+     -6.487,
+     8.391,
+     -8.201,
+     -6.487,
+     4.998
+    ],
+    "uv": [
+     71.5,
+     122.25,
+     73.875,
+     122.25,
+     73.875,
+     124.0,
+     71.5,
+     124.0
+    ],
+    "n": [
+     -0.355,
+     -0.886,
+     0.297,
+     -0.297,
+     -0.887,
+     0.355,
+     -0.054,
+     -0.99,
+     0.13,
+     -0.131,
+     -0.99,
+     0.054
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -3.48,
+     -6.99,
+     -5.112,
+     -4.955,
+     -6.99,
+     -3.637,
+     -8.201,
+     -6.487,
+     -4.998,
+     -4.808,
+     -6.487,
+     -8.391
+    ],
+    "uv": [
+     74.125,
+     122.25,
+     76.5,
+     122.25,
+     76.5,
+     124.0,
+     74.125,
+     124.0
+    ],
+    "n": [
+     -0.297,
+     -0.887,
+     -0.355,
+     -0.355,
+     -0.886,
+     -0.297,
+     -0.131,
+     -0.99,
+     -0.054,
+     -0.054,
+     -0.99,
+     -0.13
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     2.241,
+     -10.79,
+     2.22,
+     2.241,
+     -10.79,
+     -2.22,
+     4.434,
+     -9.19,
+     -3.05,
+     4.434,
+     -9.19,
+     3.05
+    ],
+    "uv": [
+     52.375,
+     121.5,
+     55.375,
+     121.5,
+     55.375,
+     122.875,
+     52.375,
+     122.875
+    ],
+    "n": [
+     0.418,
+     -0.893,
+     0.165,
+     0.418,
+     -0.893,
+     -0.165,
+     0.737,
+     -0.604,
+     -0.303,
+     0.737,
+     -0.604,
+     0.303
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -2.241,
+     -10.79,
+     -2.22,
+     -2.241,
+     -10.79,
+     2.22,
+     -4.434,
+     -9.19,
+     3.05,
+     -4.434,
+     -9.19,
+     -3.05
+    ],
+    "uv": [
+     55.625,
+     121.5,
+     58.625,
+     121.5,
+     58.625,
+     122.875,
+     55.625,
+     122.875
+    ],
+    "n": [
+     -0.418,
+     -0.893,
+     -0.165,
+     -0.418,
+     -0.893,
+     0.165,
+     -0.737,
+     -0.604,
+     0.303,
+     -0.737,
+     -0.604,
+     -0.303
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     1.993,
+     -10.79,
+     -2.468,
+     -1.993,
+     -10.79,
+     -2.468,
+     -2.875,
+     -9.19,
+     -4.609,
+     2.875,
+     -9.19,
+     -4.609
+    ],
+    "uv": [
+     109.75,
+     121.25,
+     112.625,
+     121.25,
+     112.625,
+     122.625,
+     109.75,
+     122.625
+    ],
+    "n": [
+     0.165,
+     -0.893,
+     -0.419,
+     -0.165,
+     -0.893,
+     -0.419,
+     -0.303,
+     -0.6,
+     -0.74,
+     0.303,
+     -0.6,
+     -0.74
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -1.993,
+     -10.79,
+     2.468,
+     1.993,
+     -10.79,
+     2.468,
+     2.875,
+     -9.19,
+     4.609,
+     -2.875,
+     -9.19,
+     4.609
+    ],
+    "uv": [
+     97.0,
+     121.125,
+     99.875,
+     121.125,
+     99.875,
+     122.5,
+     97.0,
+     122.5
+    ],
+    "n": [
+     -0.165,
+     -0.893,
+     0.419,
+     0.165,
+     -0.893,
+     0.419,
+     0.303,
+     -0.6,
+     0.74,
+     -0.303,
+     -0.6,
+     0.74
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     2.241,
+     -10.79,
+     -2.22,
+     1.993,
+     -10.79,
+     -2.468,
+     2.875,
+     -9.19,
+     -4.609,
+     4.434,
+     -9.19,
+     -3.05
+    ],
+    "uv": [
+     79.875,
+     121.0,
+     81.0,
+     121.0,
+     81.0,
+     122.375,
+     79.875,
+     122.375
+    ],
+    "n": [
+     0.418,
+     -0.893,
+     -0.165,
+     0.165,
+     -0.893,
+     -0.419,
+     0.303,
+     -0.6,
+     -0.74,
+     0.737,
+     -0.604,
+     -0.303
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     1.993,
+     -10.79,
+     2.468,
+     2.241,
+     -10.79,
+     2.22,
+     4.434,
+     -9.19,
+     3.05,
+     2.875,
+     -9.19,
+     4.609
+    ],
+    "uv": [
+     95.0,
+     121.0,
+     96.125,
+     121.0,
+     96.125,
+     122.375,
+     95.0,
+     122.375
+    ],
+    "n": [
+     0.165,
+     -0.893,
+     0.419,
+     0.418,
+     -0.893,
+     0.165,
+     0.737,
+     -0.604,
+     0.303,
+     0.303,
+     -0.6,
+     0.74
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -2.241,
+     -10.79,
+     2.22,
+     -1.993,
+     -10.79,
+     2.468,
+     -2.875,
+     -9.19,
+     4.609,
+     -4.434,
+     -9.19,
+     3.05
+    ],
+    "uv": [
+     81.25,
+     120.875,
+     82.375,
+     120.875,
+     82.375,
+     122.25,
+     81.25,
+     122.25
+    ],
+    "n": [
+     -0.418,
+     -0.893,
+     0.165,
+     -0.165,
+     -0.893,
+     0.419,
+     -0.303,
+     -0.6,
+     0.74,
+     -0.737,
+     -0.604,
+     0.303
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -1.993,
+     -10.79,
+     -2.468,
+     -2.241,
+     -10.79,
+     -2.22,
+     -4.434,
+     -9.19,
+     -3.05,
+     -2.875,
+     -9.19,
+     -4.609
+    ],
+    "uv": [
+     82.625,
+     120.875,
+     83.75,
+     120.875,
+     83.75,
+     122.25,
+     82.625,
+     122.25
+    ],
+    "n": [
+     -0.165,
+     -0.893,
+     -0.419,
+     -0.418,
+     -0.893,
+     -0.165,
+     -0.737,
+     -0.604,
+     -0.303,
+     -0.303,
+     -0.6,
+     -0.74
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     0.395,
+     -11.59,
+     0.576,
+     0.395,
+     -11.59,
+     -0.576,
+     2.241,
+     -10.79,
+     -2.22,
+     2.241,
+     -10.79,
+     2.22
+    ],
+    "uv": [
+     16.625,
+     120.5,
+     18.875,
+     120.5,
+     18.875,
+     121.75,
+     16.625,
+     121.75
+    ],
+    "n": [
+     0.34,
+     -0.877,
+     0.338,
+     0.34,
+     -0.877,
+     -0.338,
+     0.418,
+     -0.893,
+     -0.165,
+     0.418,
+     -0.893,
+     0.165
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -0.395,
+     -11.59,
+     -0.576,
+     -0.395,
+     -11.59,
+     0.576,
+     -2.241,
+     -10.79,
+     2.22,
+     -2.241,
+     -10.79,
+     -2.22
+    ],
+    "uv": [
+     19.125,
+     120.5,
+     21.375,
+     120.5,
+     21.375,
+     121.75,
+     19.125,
+     121.75
+    ],
+    "n": [
+     -0.34,
+     -0.877,
+     -0.338,
+     -0.34,
+     -0.877,
+     0.338,
+     -0.418,
+     -0.893,
+     0.165,
+     -0.418,
+     -0.893,
+     -0.165
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     0.395,
+     -11.59,
+     -0.576,
+     -0.395,
+     -11.59,
+     -0.576,
+     -1.993,
+     -10.79,
+     -2.468,
+     1.993,
+     -10.79,
+     -2.468
+    ],
+    "uv": [
+     21.625,
+     120.5,
+     23.625,
+     120.5,
+     23.625,
+     121.75,
+     21.625,
+     121.75
+    ],
+    "n": [
+     0.34,
+     -0.877,
+     -0.338,
+     -0.34,
+     -0.877,
+     -0.338,
+     -0.165,
+     -0.893,
+     -0.419,
+     0.165,
+     -0.893,
+     -0.419
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -0.395,
+     -11.59,
+     0.576,
+     0.395,
+     -11.59,
+     0.576,
+     1.993,
+     -10.79,
+     2.468,
+     -1.993,
+     -10.79,
+     2.468
+    ],
+    "uv": [
+     23.875,
+     120.5,
+     25.875,
+     120.5,
+     25.875,
+     121.75,
+     23.875,
+     121.75
+    ],
+    "n": [
+     -0.34,
+     -0.877,
+     0.338,
+     0.34,
+     -0.877,
+     0.338,
+     0.165,
+     -0.893,
+     0.419,
+     -0.165,
+     -0.893,
+     0.419
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     0.395,
+     -11.59,
+     -0.576,
+     0.395,
+     -11.59,
+     -0.576,
+     1.993,
+     -10.79,
+     -2.468,
+     2.241,
+     -10.79,
+     -2.22
+    ],
+    "uv": [
+     80.875,
+     122.75,
+     81.125,
+     122.75,
+     81.125,
+     124.0,
+     80.875,
+     124.0
+    ],
+    "n": [
+     0.34,
+     -0.877,
+     -0.338,
+     0.34,
+     -0.877,
+     -0.338,
+     0.165,
+     -0.893,
+     -0.419,
+     0.418,
+     -0.893,
+     -0.165
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     0.395,
+     -11.59,
+     0.576,
+     0.395,
+     -11.59,
+     0.576,
+     2.241,
+     -10.79,
+     2.22,
+     1.993,
+     -10.79,
+     2.468
+    ],
+    "uv": [
+     120.125,
+     121.625,
+     120.375,
+     121.625,
+     120.375,
+     122.875,
+     120.125,
+     122.875
+    ],
+    "n": [
+     0.34,
+     -0.877,
+     0.338,
+     0.34,
+     -0.877,
+     0.338,
+     0.418,
+     -0.893,
+     0.165,
+     0.165,
+     -0.893,
+     0.419
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -0.395,
+     -11.59,
+     0.576,
+     -0.395,
+     -11.59,
+     0.576,
+     -1.993,
+     -10.79,
+     2.468,
+     -2.241,
+     -10.79,
+     2.22
+    ],
+    "uv": [
+     114.625,
+     121.375,
+     114.875,
+     121.375,
+     114.875,
+     122.625,
+     114.625,
+     122.625
+    ],
+    "n": [
+     -0.34,
+     -0.877,
+     0.338,
+     -0.34,
+     -0.877,
+     0.338,
+     -0.165,
+     -0.893,
+     0.419,
+     -0.418,
+     -0.893,
+     0.165
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -0.395,
+     -11.59,
+     -0.576,
+     -0.395,
+     -11.59,
+     -0.576,
+     -2.241,
+     -10.79,
+     -2.22,
+     -1.993,
+     -10.79,
+     -2.468
+    ],
+    "uv": [
+     96.375,
+     121.125,
+     96.625,
+     121.125,
+     96.625,
+     122.375,
+     96.375,
+     122.375
+    ],
+    "n": [
+     -0.34,
+     -0.877,
+     -0.338,
+     -0.34,
+     -0.877,
+     -0.338,
+     -0.418,
+     -0.893,
+     -0.165,
+     -0.165,
+     -0.893,
+     -0.419
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     4.434,
+     -9.19,
+     3.05,
+     4.434,
+     -9.19,
+     -3.05,
+     4.955,
+     -6.99,
+     -3.637,
+     4.955,
+     -6.99,
+     3.637
+    ],
+    "uv": [
+     29.875,
+     120.625,
+     33.5,
+     120.625,
+     33.5,
+     121.75,
+     29.875,
+     121.75
+    ],
+    "n": [
+     0.737,
+     -0.604,
+     0.303,
+     0.737,
+     -0.604,
+     -0.303,
+     0.882,
+     -0.304,
+     -0.359,
+     0.882,
+     -0.304,
+     0.359
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -4.434,
+     -9.19,
+     -3.05,
+     -4.434,
+     -9.19,
+     3.05,
+     -4.955,
+     -6.99,
+     3.637,
+     -4.955,
+     -6.99,
+     -3.637
+    ],
+    "uv": [
+     33.75,
+     120.625,
+     37.375,
+     120.625,
+     37.375,
+     121.75,
+     33.75,
+     121.75
+    ],
+    "n": [
+     -0.737,
+     -0.604,
+     -0.303,
+     -0.737,
+     -0.604,
+     0.303,
+     -0.882,
+     -0.304,
+     0.359,
+     -0.882,
+     -0.304,
+     -0.359
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     2.875,
+     -9.19,
+     -4.609,
+     -2.875,
+     -9.19,
+     -4.609,
+     -3.48,
+     -6.99,
+     -5.112,
+     3.48,
+     -6.99,
+     -5.112
+    ],
+    "uv": [
+     120.625,
+     120.625,
+     124.125,
+     120.625,
+     124.125,
+     121.75,
+     120.625,
+     121.75
+    ],
+    "n": [
+     0.303,
+     -0.6,
+     -0.74,
+     -0.303,
+     -0.6,
+     -0.74,
+     -0.359,
+     -0.301,
+     -0.884,
+     0.359,
+     -0.301,
+     -0.884
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -2.875,
+     -9.19,
+     4.609,
+     2.875,
+     -9.19,
+     4.609,
+     3.48,
+     -6.99,
+     5.112,
+     -3.48,
+     -6.99,
+     5.112
+    ],
+    "uv": [
+     124.375,
+     120.625,
+     127.875,
+     120.625,
+     127.875,
+     121.75,
+     124.375,
+     121.75
+    ],
+    "n": [
+     -0.303,
+     -0.6,
+     0.74,
+     0.303,
+     -0.6,
+     0.74,
+     0.359,
+     -0.301,
+     0.884,
+     -0.359,
+     -0.301,
+     0.884
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     4.434,
+     -9.19,
+     -3.05,
+     2.875,
+     -9.19,
+     -4.609,
+     3.48,
+     -6.99,
+     -5.112,
+     4.955,
+     -6.99,
+     -3.637
+    ],
+    "uv": [
+     118.125,
+     120.125,
+     119.25,
+     120.125,
+     119.25,
+     121.25,
+     118.125,
+     121.25
+    ],
+    "n": [
+     0.737,
+     -0.604,
+     -0.303,
+     0.303,
+     -0.6,
+     -0.74,
+     0.315,
+     -0.629,
+     -0.711,
+     0.709,
+     -0.631,
+     -0.314
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     2.875,
+     -9.19,
+     4.609,
+     4.434,
+     -9.19,
+     3.05,
+     4.955,
+     -6.99,
+     3.637,
+     3.48,
+     -6.99,
+     5.112
+    ],
+    "uv": [
+     11.625,
+     119.875,
+     12.75,
+     119.875,
+     12.75,
+     121.0,
+     11.625,
+     121.0
+    ],
+    "n": [
+     0.303,
+     -0.6,
+     0.74,
+     0.737,
+     -0.604,
+     0.303,
+     0.709,
+     -0.631,
+     0.314,
+     0.315,
+     -0.629,
+     0.711
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -4.434,
+     -9.19,
+     3.05,
+     -2.875,
+     -9.19,
+     4.609,
+     -3.48,
+     -6.99,
+     5.112,
+     -4.955,
+     -6.99,
+     3.637
+    ],
+    "uv": [
+     13.0,
+     119.875,
+     14.125,
+     119.875,
+     14.125,
+     121.0,
+     13.0,
+     121.0
+    ],
+    "n": [
+     -0.737,
+     -0.604,
+     0.303,
+     -0.303,
+     -0.6,
+     0.74,
+     -0.315,
+     -0.629,
+     0.711,
+     -0.709,
+     -0.631,
+     0.314
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -2.875,
+     -9.19,
+     -4.609,
+     -4.434,
+     -9.19,
+     -3.05,
+     -4.955,
+     -6.99,
+     -3.637,
+     -3.48,
+     -6.99,
+     -5.112
+    ],
+    "uv": [
+     14.375,
+     119.875,
+     15.5,
+     119.875,
+     15.5,
+     121.0,
+     14.375,
+     121.0
+    ],
+    "n": [
+     -0.303,
+     -0.6,
+     -0.74,
+     -0.737,
+     -0.604,
+     -0.303,
+     -0.709,
+     -0.631,
+     -0.314,
+     -0.315,
+     -0.629,
+     -0.711
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -0.395,
+     -11.82,
+     -0.418,
+     -0.237,
+     -11.82,
+     -0.576,
+     0.237,
+     -11.82,
+     -0.576,
+     -0.395,
+     -11.82,
+     0.418
+    ],
+    "uv": [
+     37.625,
+     121.375,
+     38.25,
+     121.375,
+     38.25,
+     121.75,
+     37.625,
+     121.75
+    ],
+    "n": [
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -0.237,
+     -11.82,
+     0.576,
+     0.395,
+     -11.82,
+     -0.418,
+     0.395,
+     -11.82,
+     0.418,
+     0.237,
+     -11.82,
+     0.576
+    ],
+    "uv": [
+     119.5,
+     120.875,
+     120.125,
+     120.875,
+     120.125,
+     121.25,
+     119.5,
+     121.25
+    ],
+    "n": [
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     0.395,
+     -11.82,
+     0.418,
+     0.395,
+     -11.82,
+     -0.418,
+     0.395,
+     -11.59,
+     -0.576,
+     0.395,
+     -11.59,
+     0.576
+    ],
+    "uv": [
+     15.75,
+     120.75,
+     16.375,
+     120.75,
+     16.375,
+     121.0,
+     15.75,
+     121.0
+    ],
+    "n": [
+     0.904,
+     -0.242,
+     0.352,
+     0.904,
+     -0.242,
+     -0.352,
+     0.904,
+     -0.242,
+     -0.352,
+     0.904,
+     -0.242,
+     0.352
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -0.395,
+     -11.82,
+     -0.418,
+     -0.395,
+     -11.82,
+     0.418,
+     -0.395,
+     -11.59,
+     0.576,
+     -0.395,
+     -11.59,
+     -0.576
+    ],
+    "uv": [
+     114.0,
+     120.75,
+     114.625,
+     120.75,
+     114.625,
+     121.0,
+     114.0,
+     121.0
+    ],
+    "n": [
+     -0.904,
+     -0.242,
+     -0.352,
+     -0.904,
+     -0.242,
+     0.352,
+     -0.904,
+     -0.242,
+     0.352,
+     -0.904,
+     -0.242,
+     -0.352
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -0.395,
+     -11.82,
+     0.418,
+     0.237,
+     -11.82,
+     -0.576,
+     0.395,
+     -11.82,
+     -0.418,
+     -0.237,
+     -11.82,
+     0.576
+    ],
+    "uv": [
+     102.375,
+     120.625,
+     103.0,
+     120.625,
+     103.0,
+     120.875,
+     102.375,
+     120.875
+    ],
+    "n": [
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0,
+     0.0,
+     -1.0,
+     0.0
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     0.237,
+     -11.82,
+     -0.576,
+     -0.237,
+     -11.82,
+     -0.576,
+     -0.395,
+     -11.59,
+     -0.576,
+     0.395,
+     -11.59,
+     -0.576
+    ],
+    "uv": [
+     82.75,
+     120.375,
+     83.125,
+     120.375,
+     83.125,
+     120.625,
+     82.75,
+     120.625
+    ],
+    "n": [
+     0.352,
+     -0.242,
+     -0.904,
+     -0.352,
+     -0.242,
+     -0.904,
+     -0.352,
+     -0.242,
+     -0.904,
+     0.352,
+     -0.242,
+     -0.904
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -0.237,
+     -11.82,
+     0.576,
+     0.237,
+     -11.82,
+     0.576,
+     0.395,
+     -11.59,
+     0.576,
+     -0.395,
+     -11.59,
+     0.576
+    ],
+    "uv": [
+     83.375,
+     120.375,
+     83.75,
+     120.375,
+     83.75,
+     120.625,
+     83.375,
+     120.625
+    ],
+    "n": [
+     -0.352,
+     -0.242,
+     0.904,
+     0.352,
+     -0.242,
+     0.904,
+     0.352,
+     -0.242,
+     0.904,
+     -0.352,
+     -0.242,
+     0.904
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     0.395,
+     -11.82,
+     -0.418,
+     0.237,
+     -11.82,
+     -0.576,
+     0.395,
+     -11.59,
+     -0.576,
+     0.395,
+     -11.59,
+     -0.576
+    ],
+    "uv": [
+     48.125,
+     120.75,
+     48.375,
+     120.75,
+     48.375,
+     121.0,
+     48.125,
+     121.0
+    ],
+    "n": [
+     0.904,
+     -0.242,
+     -0.352,
+     0.352,
+     -0.242,
+     -0.904,
+     0.497,
+     -0.712,
+     -0.495,
+     0.497,
+     -0.712,
+     -0.495
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     0.237,
+     -11.82,
+     0.576,
+     0.395,
+     -11.82,
+     0.418,
+     0.395,
+     -11.59,
+     0.576,
+     0.395,
+     -11.59,
+     0.576
+    ],
+    "uv": [
+     95.875,
+     120.5,
+     96.125,
+     120.5,
+     96.125,
+     120.75,
+     95.875,
+     120.75
+    ],
+    "n": [
+     0.352,
+     -0.242,
+     0.904,
+     0.904,
+     -0.242,
+     0.352,
+     0.497,
+     -0.712,
+     0.495,
+     0.497,
+     -0.712,
+     0.495
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -0.395,
+     -11.82,
+     0.418,
+     -0.237,
+     -11.82,
+     0.576,
+     -0.395,
+     -11.59,
+     0.576,
+     -0.395,
+     -11.59,
+     0.576
+    ],
+    "uv": [
+     48.125,
+     120.25,
+     48.375,
+     120.25,
+     48.375,
+     120.5,
+     48.125,
+     120.5
+    ],
+    "n": [
+     -0.904,
+     -0.242,
+     0.352,
+     -0.352,
+     -0.242,
+     0.904,
+     -0.497,
+     -0.712,
+     0.495,
+     -0.497,
+     -0.712,
+     0.495
+    ],
+    "loin": true
+   },
+   {
+    "v": [
+     -0.237,
+     -11.82,
+     -0.576,
+     -0.395,
+     -11.82,
+     -0.418,
+     -0.395,
+     -11.59,
+     -0.576,
+     -0.395,
+     -11.59,
+     -0.576
+    ],
+    "uv": [
+     114.0,
+     120.25,
+     114.25,
+     120.25,
+     114.25,
+     120.5,
+     114.0,
+     120.5
+    ],
+    "n": [
+     -0.352,
+     -0.242,
+     -0.904,
+     -0.904,
+     -0.242,
+     -0.352,
+     -0.497,
+     -0.712,
+     -0.495,
+     -0.497,
+     -0.712,
+     -0.495
+    ],
+    "loin": true
    }
   ]
- }
+ },
+ "loin_de": "6c9ca8d9b8fb4fcc"
 }

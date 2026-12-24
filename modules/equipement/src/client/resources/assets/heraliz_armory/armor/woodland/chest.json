@@ -49,7 +49,11 @@
      0.25
     ],
     "faces": [
-     "NORTH"
+     "DOWN",
+     "UP",
+     "WEST",
+     "NORTH",
+     "EAST"
     ],
     "detail": true
    },
@@ -70,7 +74,11 @@
      0.25
     ],
     "faces": [
+     "DOWN",
+     "UP",
+     "WEST",
      "NORTH",
+     "EAST",
      "SOUTH"
     ],
     "detail": true,
@@ -102,7 +110,11 @@
      0.25
     ],
     "faces": [
-     "NORTH"
+     "DOWN",
+     "UP",
+     "WEST",
+     "NORTH",
+     "EAST"
     ],
     "detail": true
    },
@@ -123,7 +135,11 @@
      0.25
     ],
     "faces": [
+     "DOWN",
+     "UP",
+     "WEST",
      "NORTH",
+     "EAST",
      "SOUTH"
     ],
     "detail": true,

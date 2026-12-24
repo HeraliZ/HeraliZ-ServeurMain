@@ -15,6 +15,8 @@ Contrôles :
   - livraison        : chaque jar de livraison/ est bien la copie du jar contrôlé (rien de copié en cours de fabrication) ;
   - lod              : conteneurs allégés à jour avec leurs modèles (module loot, JDK présent ;
                        modules/loot/outils/lod_props.py --controle) ;
+  - tenues_loin      : versions lointaines des tenues à jour avec leurs modèles et leurs images (module equipement ;
+                       modules/equipement/outils/tenues_loin.py --verifier, sans dépendance) ;
   - structures       : structures du ClashWar sans bloc de meuble absent du jar cfm (module clashwar ;
                        modules/clashwar/outils/nettoyer_structures.py --verifier) ;
   - caisses         : aucun objet de Minecraft ni objet disparu dans les caisses, et chaque objet annoncé à sa vraie
@@ -378,6 +380,15 @@ def main():
         if code != 0:
             for l in out.splitlines():
                 if l.startswith("[lod]"):
+                    print(l.strip())
+            erreurs += 1
+    # tenues vues de loin : les faces écrites par tenues_loin.py doivent suivre les modèles et les images des tenues, sinon
+    # les joueurs au-delà de 24 blocs gardent l'ancienne allure
+    if any(p.name == "equipement" for p in choisis):
+        code, out = lancer([str(chemins.MODS / "equipement" / "outils" / "tenues_loin.py"), "--verifier"])
+        if code != 0:
+            for l in out.splitlines():
+                if l.startswith("[tenues_loin]"):
                     print(l.strip())
             erreurs += 1
     # structures du ClashWar : aucun bloc de meuble absent de notre jar cfm (sinon posé en air et un avertissement

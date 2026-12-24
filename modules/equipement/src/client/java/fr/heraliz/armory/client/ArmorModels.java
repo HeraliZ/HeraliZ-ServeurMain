@@ -39,6 +39,7 @@ import java.util.Map;
  */
 public final class ArmorModels implements ResourceManagerReloadListener {
     public static final ArmorModels INSTANCE = new ArmorModels();
+    /** Version lointaine au-dela de 24 blocs ; plus loin dans une lunette (Lod.tenueSqr). */
     public static final double LOD_DISTANCE_SQR = 24 * 24;
 
     private static final String[] PARTS = {"head", "body", "right_arm", "left_arm", "right_leg", "left_leg"};
@@ -188,7 +189,7 @@ public final class ArmorModels implements ResourceManagerReloadListener {
         boolean lod = false;
         Minecraft mc = Minecraft.getInstance();
         if (mc.gameRenderer != null && mc.gameRenderer.getMainCamera().isInitialized()) {
-            lod = mc.gameRenderer.getMainCamera().getPosition().distanceToSqr(entity.position()) > LOD_DISTANCE_SQR;
+            lod = mc.gameRenderer.getMainCamera().getPosition().distanceToSqr(entity.position()) > Lod.tenueSqr();
         }
         return v.pick(slim, lod);
     }
@@ -224,7 +225,7 @@ public final class ArmorModels implements ResourceManagerReloadListener {
     /**
      * Surfaces libres de la piece ("faces" : partie -> quadrilateres {v: 12 coordonnees, uv: [u, v, w, h] en unites de
      * texture, ou les 8 valeurs des quatre coins (24/12 : membres gauches, image du membre droit retournee), n: 12 normales
-     * (surface lisse, facultatif), detail, group, glow}) en tableaux de sommets pour MeshArmorModel. Bras fins (24/12) : la
+     * (surface lisse, facultatif), detail (jamais de loin), loin (seulement de loin), group, glow}) en tableaux de sommets pour MeshArmorModel. Bras fins (24/12) : la
      * moitie exterieure du bras est rentree d'un pixel, comme la peau.
      * Cle : partie, ou "partie/groupe" pour une surface d'un groupe mobile (coordonnees relatives a la charniere), prefixee
      * de "!" pour une surface lumineuse (dessinee a part, lunettes baissees). Sans normales fournies : normale de la
@@ -241,6 +242,7 @@ public final class ArmorModels implements ResourceManagerReloadListener {
             for (JsonElement e : arr) {
                 JsonObject f = e.getAsJsonObject();
                 if (lod && f.has("detail") && f.get("detail").getAsBoolean()) continue;
+                if (!lod && f.has("loin") && f.get("loin").getAsBoolean()) continue; // volume simple, dessine seulement au-dela de 24 blocs
                 String g = f.has("group") && groups.has(f.get("group").getAsString()) ? f.get("group").getAsString() : null;
                 boolean glow = f.has("glow") && f.get("glow").getAsBoolean();
                 float px = 0, py = 0, pz = 0;
