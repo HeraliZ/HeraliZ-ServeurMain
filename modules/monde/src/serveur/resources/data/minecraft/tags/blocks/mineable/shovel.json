@@ -1,13 +1,34 @@
 {
  "replace": false,
  "values": [
-  {"id": "heraliz_decors:couche_herbe", "required": false},
-  {"id": "heraliz_decors:couche_terre", "required": false},
-  {"id": "heraliz_decors:couche_sable", "required": false},
-  {"id": "heraliz_decors:couche_sable_tasse", "required": false},
-  {"id": "heraliz_decors:couche_gravier", "required": false},
-  {"id": "heraliz_decors:couche_neige", "required": false},
-  {"id": "heraliz_decors:sable_tasse", "required": false},
+  {
+   "id": "heraliz_decors:couche_herbe",
+   "required": false
+  },
+  {
+   "id": "heraliz_decors:couche_terre",
+   "required": false
+  },
+  {
+   "id": "heraliz_decors:couche_sable",
+   "required": false
+  },
+  {
+   "id": "heraliz_decors:couche_sable_tasse",
+   "required": false
+  },
+  {
+   "id": "heraliz_decors:couche_gravier",
+   "required": false
+  },
+  {
+   "id": "heraliz_decors:couche_neige",
+   "required": false
+  },
+  {
+   "id": "heraliz_decors:sable_tasse",
+   "required": false
+  },
   "heralisz_utils:sable_desert",
   "heralisz_utils:sable_desert_ombre",
   "heralisz_utils:sable_caillouteux",

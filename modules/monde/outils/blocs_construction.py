@@ -485,16 +485,20 @@ def carreaux(base, joint, g, var, pas=4, relie=.45):
 
 
 def damier(var):
-    i, j = np.floor(Y / 8).astype(int), np.floor(X / 8).astype(int)
-    fy, fx = Y - i * 8, X - j * 8
+    """Vieux carrelage à cabochons (24/12 : plus de damier noir et blanc, refusé par le propriétaire). L'identifiant du bloc reste « carrelage_damier » (figé)."""
     n, f = b(5, 5, 311), b(30, 30, 312, 3)
     us = b(6, 6, 313 + var) * milieu(6) + b(6, 6, 313) * (1 - milieu(6))
-    noir, blanc = uni(56, 55, 56) * (1 + (f - .5) * .20)[..., None], uni(206, 200, 186) * (1 + (n - .5) * .08 + (f - .5) * .06)[..., None]
-    v = np.random.default_rng(314).normal(0, .025, (4, 4))[i, j]
-    c = mel(blanc, noir, ((i + j) % 2).astype(float)) * (1 + v)[..., None]
-    c = mel(c, rvb(128, 122, 112), doux(.52, .72, us) * .26)                                       # passage : le noir pâlit, le blanc se ternit
-    e = np.minimum(np.minimum(fx, 8 - fx), np.minimum(fy, 8 - fy))
-    return c * (1 - .28 * doux(.55, .15, e))[..., None]
+    u, w = np.mod(X, 16), np.mod(Y, 16)                                                              # grands carreaux d'un demi-bloc, coins coupés
+    dx, dy = np.minimum(u, 16 - u), np.minimum(w, 16 - w)
+    k = (np.floor(np.mod(Y, 32) / 16) * 2 + np.floor(np.mod(X, 32) / 16)).astype(int)
+    v = np.random.default_rng(314 + var).normal(0, .022, 4)[k]
+    creme = uni(196, 184, 162) * (1 + (n - .5) * .10 + (f - .5) * .07 + v)[..., None]
+    creme = mel(creme, rvb(150, 138, 118), doux(.55, .78, us) * .34)                                # passage : terni
+    cabochon = uni(112, 92, 78) * (1 + (f - .5) * .16)[..., None]                                    # petit carreau de terre cuite brune, sur la pointe
+    d = dx + dy
+    c = mel(creme, cabochon, doux(3.9, 3.5, d))
+    joint = np.maximum(doux(1.0, .3, np.abs(d - 4.2)), np.where(d > 4.3, doux(.9, .2, np.minimum(dx, dy)), 0))
+    return c * (1 - .20 * joint)[..., None]
 
 
 def linoleum(base, g, var):
@@ -954,7 +958,7 @@ TEXTES = {
     "bitume_fissure": ("Bitume fissuré", "Cracked asphalt", "Потрескавшийся асфальт"),
     "trottoir_envahi": ("Trottoir envahi", "Overgrown pavement", "Заросший тротуар"),
     "carrelage_blanc": ("Carrelage blanc", "White wall tiles", "Белая плитка"),
-    "carrelage_damier": ("Carrelage en damier", "Checkered floor tiles", "Плитка в шахматную клетку"),
+    "carrelage_damier": ("Carrelage à cabochons", "Cabochon floor tiles", "Плитка с вставками"),
     "carrelage_vert": ("Carrelage vert d'eau", "Pale green tiles", "Бледно-зелёная плитка"),
     "linoleum_gris": ("Linoléum gris", "Grey linoleum", "Серый линолеум"),
     "linoleum_vert": ("Linoléum vert", "Green linoleum", "Зелёный линолеум"),
