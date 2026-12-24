@@ -593,6 +593,15 @@ def p_blanche(v, S):
     s.adosse("o", 4, "armoire_pharmacie")
     s.a(10, 10, "chariot_soins_renverse", "north")
     s.a(9, 9, "cartons_medicaux_eventres", "south")
+    # une table d'examen devant la chambre vitrée, un lit renversé et des paillasses au nord
+    s.a(4, 9, "table_autopsie", "south")
+    s.a(3, 9, "moniteur_medical", "south")
+    s.a(6, 9, "pied_perfusion", "south")
+    v.pose(X + 5, SOL + 4, Z + 9, "d:lampe_operation[facing=south]")
+    s.adosse("n", 2, "paillasse_labo")
+    s.adosse("n", 5, "etagere_labo_penchee")
+    s.a(6, 2, "lit_hopital_renverse", "east")
+    s.a(1, 6, "paravent_hopital", "east")
     grille(s, 3, 3, "AAA AAA DUA")
 
 
@@ -686,6 +695,17 @@ def p_armurerie(v, S):
     for x, z, f in ((2, 5, "east"), (12, 2, "south"), (9, 7, "west")):
         s.a(x, z, "papiers_au_sol", f)
     s.a(14, 7, "d:gravats[taille=petit]")
+    # au pied des travées : obus, caisses et munitions en attente ; à l'ouest, le coin de l'armurier ; devant la brèche, un muret de sacs
+    for x, n in ((4, "t4_caisse_obus"), (5, "d:palettes"), (6, "t4_caisses_munitions")):
+        s.a(x, 5, n, "south")
+    s.a(8, 5, "t5_rack_obus", "south")
+    s.adosse("n", 0, "casier_militaire")
+    s.adosse("n", 1, "casier_militaire")
+    s.adosse("o", 6, "t4_ratelier_campagne")
+    s.adosse("o", 8, "t4_table_armurier")
+    s.a(1, 8, "d:chaise_metal", "west")
+    s.a(12, 1, "sacs_sable", "south")
+    s.a(2, 3, "d:tache_sang[forme=gouttes,pose=sol]", "south")
     s.dallage(0, 1, 14, 1, "d:tole_larmee")
     s.dallage(13, 0, 14, 0, RAYURES)
     s.tubes([(2, 1), (7, 1), (12, 1), (2, 6), (7, 6), (12, 6), (16, 4), (4, 6)], "AEAEAAAU")
@@ -698,8 +718,8 @@ def p_controle(v, S):
         s.adosse("o", z, n)
         s.a(1, z, "chaise_bureau" if z != 2 else "chaise_bureau_renversee", "west")
     for z in (1, 4, 9):
-        s.a(6, z, "pupitre_commande" if z != 4 else "t6_pupitre_lancement", "west" if z != 4 else "west")
-        s.a(7 if z != 4 else 7, z, "chaise_bureau", "west")
+        s.a(6, z, "pupitre_commande" if z != 4 else "t6_pupitre_lancement", "east")
+        s.a(7, z, "chaise_bureau", "west")
     for y in (2, 3):
         for z in (2, 4, 6, 8):
             s.adosse("e", z, "ecran_mural_casse" if (z + y) % 5 == 0 else "ecran_mural", haut=y)
@@ -732,7 +752,9 @@ def p_controle(v, S):
     s.a(9, 8, "papiers_au_sol", "south")
     s.a(13, 3, "papiers_au_sol", "east")
     grille(s, 4, 3, "AAAE AAAA EAUA")
-    s = S["directeur"]                                                           # 18 x 10 ; portes ouest z 4, sud x 11
+    s = S["directeur"]                                                           # 18 x 10 ; portes ouest z 4, sud x 11 : salon, table de réunion, grand bureau sur son tapis rouge
+    s.dallage(1, 0, 6, 3, "d:moquette_rouge")
+    s.dallage(11, 1, 16, 8, "d:moquette_rouge")
     s.bureau(13, 4, "east", "t5_bureau_travail")
     s.a(11, 4, "chaise_bois", "east")
     s.a(11, 6, "chaise_bois_renversee", "south")
@@ -746,9 +768,33 @@ def p_controle(v, S):
     s.adosse("n", 11, "t5_classeur_ouvert")
     s.adosse("n", 14, "cadre_mural", haut=2)
     s.adosse("s", 2, "etagere_archives")
-    s.a(5, 6, "bibliotheque_renversee", "south")
+    for x in (5, 7):                                                             # la table de réunion
+        s.a(x, 6, "table_cuisine", "south")
+    for x, z, n, f in ((5, 5, "chaise_bois", "south"), (6, 5, "chaise_bois", "south"), (8, 5, "chaise_bois", "south"), (5, 7, "chaise_bois_renversee", "east"), (7, 7, "chaise_bois", "north"),
+                       (8, 7, "chaise_bois", "north"), (4, 6, "chaise_bois", "east"), (9, 6, "chaise_bois_renversee", "south")):
+        s.a(x, z, n, f)
+    s.a(2, 7, "bibliotheque_renversee", "south")
+    s.a(1, 5, "papiers_au_sol", "east")
+    for x in (5, 6, 7):
+        s.adosse("s", x, "bibliotheque")
+    s.adosse("s", 9, "photocopieur")
+    s.adosse("s", 13, "d:tableau_blanc", haut=2)
     s.adosse("s", 15, "plante_morte")
     s.adosse("o", 1, "plante_pot")
+    s.a(0, 2, "c:fauteuil_club", "east")
+    s.a(6, 2, "fauteuil_use", "west")
+    s.adosse("n", 0, "lampadaire_salon")
+    s.adosse("n", 7, "plante_pot")
+    s.adosse("o", 7, "cadre_mural", haut=2)
+    s.adosse("n", 3, "cadre_mural", haut=3)
+    s.adosse("n", 16, "d:carte_murale_tactique", haut=2)
+    s.adosse("n", 15, "d:carte_murale_tactique", haut=2)
+    for x in (1, 6, 13):
+        s.adosse("n", x, "c:applique_laiton", haut=3)
+    for x in (4, 9, 15):
+        s.adosse("s", x, "c:applique_laiton", haut=3)
+    s.a(15, 6, "poubelle_bureau", "west")
+    s.a(16, 2, "cartons_archives", "west")
     s.a(8, 5, "papiers_au_sol", "south")
     s.a(6, 4, "papiers_au_sol", "west")
     grille(s, 4, 2, "AEAA EADE")
@@ -882,6 +928,14 @@ def p_observatoire(v, S):
     s.a(6, 13, "chaise_bureau_renversee", "east")
     s.dallage(14, 11, 16, 15, LARME)
     s.a(8, 19, "antenne_mobile", "west")
+    # au centre : la grande table des relevés, ses chaises et les caisses du matériel
+    s.a(5, 14, "tapis_salon", "south")
+    s.a(9, 11, "table_navigation", "south")
+    s.a(11, 11, "table_navigation", "south")
+    for x, z, n, f in ((9, 10, "d:chaise_metal", "south"), (11, 10, "d:chaise_metal", "south"), (10, 12, "d:chaise_metal", "north"), (12, 12, "chaise_bureau_renversee", "south"), (7, 14, "d:chaise_metal", "east")):
+        s.a(x, z, n, f)
+    s.a(10, 15, "t4_porte_cartes", "south")
+    s.a(11, 15, "cartons_archives", "west")
     s.a(7, 11, "papiers_au_sol", "south")
     s.a(10, 17, "papiers_au_sol", "east")
     grille(s, 3, 5, "EAE AEA EAE UEA AEA", "east")
