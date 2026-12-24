@@ -18,12 +18,14 @@ import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.client.event.RenderNameTagEvent;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.eventbus.api.Event;
 
 /**
  * Étape « foule » (24/12) : {@code {"foule": 60, "rayon": 14}} : autant de joueurs fictifs, habillés et armés au hasard (toujours les mêmes), marchent devant
- * celui qui regarde ; {@code "nus": true} : sans armure ni arme ; {@code {"foule": 0}} : ils partent. Seulement dans ce jeu, le serveur n'en sait rien. Pour
+ * celui qui regarde ; {@code "sans": ["armures", "armes", "noms"]} : sans ces choses ; {@code {"foule": 0}} : ils partent. Seulement dans ce jeu, le serveur n'en sait rien. Pour
  * savoir ce que coûte une place pleine (soir d'ouverture), avec « mesurer » et « profil_cpu ».
  */
 final class Foule {
@@ -35,17 +37,23 @@ final class Foule {
     private static final String[] ARMES = {"tacz:ak47", "tacz:m4a1", "tacz:glock_17", "tacz:ak47"};
     private static final List<Passant> PASSANTS = new ArrayList<>();
     private static Vec3 centre = Vec3.ZERO;
-    private static boolean branche;
+    /** Numéros d'entité des passants, en descendant : aucun du serveur n'est négatif. */
+    private static final int PREMIER = -50_000;
+    private static boolean branche, sansNoms;
 
     private Foule() {}
 
-    static void poser(Minecraft mc, int nombre, double rayon, boolean nus) {
+    static void poser(Minecraft mc, int nombre, double rayon, List<String> sans) {
+        sansNoms = sans.contains("noms");
         for (Passant p : PASSANTS) mc.level.removeEntity(p.joueur.getId(), Entity.RemovalReason.DISCARDED);
         PASSANTS.clear();
         if (nombre <= 0) return;
         if (!branche) {
             branche = true;
             MinecraftForge.EVENT_BUS.addListener(Foule::tick);
+            MinecraftForge.EVENT_BUS.addListener((RenderNameTagEvent e) -> {
+                if (sansNoms && e.getEntity().getId() <= PREMIER) e.setResult(Event.Result.DENY);
+            });
         }
         Map<EquipmentSlot, List<Item>> armures = new EnumMap<>(EquipmentSlot.class);
         for (Item i : BuiltInRegistries.ITEM) {
@@ -63,17 +71,19 @@ final class Foule {
             p.angle = h.nextDouble() * Math.PI * 2;
             p.distance = 1 + (rayon * 0.5 - 1) * Math.sqrt(h.nextDouble());
             p.pas = (h.nextBoolean() ? 0.11 : -0.11) / p.distance;
-            if (!nus) {
-                for (Map.Entry<EquipmentSlot, List<Item>> e : armures.entrySet()) p.joueur.setItemSlot(e.getKey(), new ItemStack(e.getValue().get(h.nextInt(e.getValue().size()))));
-                if (i % 3 != 0) {
-                    ItemStack a = new ItemStack(arme);
-                    a.getOrCreateTag().putString("GunId", ARMES[i % ARMES.length]);
-                    a.getOrCreateTag().putInt("GunCurrentAmmoCount", 10);
-                    p.joueur.setItemSlot(EquipmentSlot.MAINHAND, a);
-                }
+            // le tirage se fait toujours : les mêmes tenues, que les armures soient montrées ou non
+            for (Map.Entry<EquipmentSlot, List<Item>> e : armures.entrySet()) {
+                ItemStack s = new ItemStack(e.getValue().get(h.nextInt(e.getValue().size())));
+                if (!sans.contains("armures")) p.joueur.setItemSlot(e.getKey(), s);
+            }
+            if (i % 3 != 0 && !sans.contains("armes")) {
+                ItemStack a = new ItemStack(arme);
+                a.getOrCreateTag().putString("GunId", ARMES[i % ARMES.length]);
+                a.getOrCreateTag().putInt("GunCurrentAmmoCount", 10);
+                p.joueur.setItemSlot(EquipmentSlot.MAINHAND, a);
             }
             Vec3 v = place(p);
-            p.joueur.setId(-50_000 - i);
+            p.joueur.setId(PREMIER - i);
             p.joueur.moveTo(v.x, v.y, v.z, 0, 0);
             p.joueur.setOldPosAndRot();
             mc.level.addPlayer(p.joueur.getId(), p.joueur);

@@ -68,6 +68,8 @@ import java.util.concurrent.CompletableFuture;
  *     {@code {"mesurer": "nom", "secondes": 10}} : durée de chaque image pendant ce temps, faces et pixels calculés ({@link Mesure}) ;
  *     {@code {"decouper": "nom", "images": 15}} : ce que peint et coûte chaque morceau d'une image, interface comprise ({@link Decoupe}) ;
  *     {@code {"comparer": "nom", "avant": ["ordre"]}} : la même image dessinée des deux façons, comparées point par point ({@link Comparer}) ;
+ *     {@code {"envois": "nom"}} : ce qu'une image envoie à la carte graphique, et pour quoi ({@link Envois}) ; {@code {"fenetre": [960, 540]}} : taille de la
+ *     fenêtre ; {@code {"legers": "nom"}} : quels objets font les faces autour du joueur, par version (noyau) ;
  *     {@code {"foule": 60, "rayon": 14}} : des joueurs fictifs qui marchent devant celui qui regarde, 0 : ils partent ({@link Foule}) ;
  *     {@code {"basculer": ["ordre"]}} : interrupteurs de {@link Cacher} qui changent tout de suite, sans refaire la carte (liste vide : le jeu normal) ;
  *     {@code {"cacher": ["feuilles"]}} : choses à ne plus dessiner, pour savoir ce que chacune coûte ({@link Cacher}) ;
@@ -150,7 +152,7 @@ final class Script {
         }
         if (tirs && TirCible.actif()) return;   // essai de tir en cours (étape « tir_cible »)
         tirs = false;
-        if (Mesure.active() || Decoupe.active() || Comparer.actif()) return;   // étapes « mesurer », « decouper » et « comparer »
+        if (Mesure.active() || Decoupe.active() || Comparer.actif() || Envois.actif()) return;   // étapes « mesurer », « decouper » et « comparer »
         if (Travelling.actif()) return;         // film en cours (étape « travelling »)
         JsonObject o = etapes.get(index++);
         try {
@@ -296,7 +298,18 @@ final class Script {
         } else if (o.has("decouper")) {
             Decoupe.lancer(o.get("decouper").getAsString(), o.has("images") ? o.get("images").getAsInt() : 15, s -> journal(mc, s));
         } else if (o.has("foule")) {
-            Foule.poser(mc, o.get("foule").getAsInt(), o.has("rayon") ? o.get("rayon").getAsDouble() : 14, o.has("nus"));
+            Foule.poser(mc, o.get("foule").getAsInt(), o.has("rayon") ? o.get("rayon").getAsDouble() : 14, o.has("sans") ? textes(o.getAsJsonArray("sans")) : List.of());
+        } else if (o.has("envois")) {
+            Envois.lancer(o.get("envois").getAsString(), s -> journal(mc, s));
+        } else if (o.has("fenetre")) {
+            JsonArray a = o.getAsJsonArray("fenetre");
+            mc.getWindow().setWindowed(a.get(0).getAsInt(), a.get(1).getAsInt());
+        } else if (o.has("legers")) {
+            try {
+                journal(mc, "legers " + o.get("legers").getAsString() + " : " + Class.forName("fr.heraliz.noyau.client.leger.Legers").getMethod("detail").invoke(null));
+            } catch (ReflectiveOperationException | LinkageError ex) {
+                journal(mc, "legers : " + ex);
+            }
         } else if (o.has("basculer")) {
             Cacher.bascules(textes(o.getAsJsonArray("basculer")));
         } else if (o.has("comparer")) {

@@ -375,6 +375,11 @@ public final class Legers {
         fils.shutdown();
     }
 
+    /** Qui fait les faces autour du joueur (HeraliZ Capture, jamais livré). */
+    public static String detail() {
+        return CommandeLegers.detail();
+    }
+
     /** Où en est-on autour du joueur, en une ligne (mesures automatiques, lu par HeraliZ Capture). */
     public static String etat() {
         int[] n = Morceaux.compte(), f = CommandeLegers.faces();

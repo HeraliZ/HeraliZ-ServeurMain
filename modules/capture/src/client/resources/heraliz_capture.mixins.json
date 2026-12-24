@@ -1,0 +1,14 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "fr.heraliz.capture.client.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "heraliz_capture.refmap.json",
+  "client": [
+    "EnvoiMixin",
+    "TypeDeRenduMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}
