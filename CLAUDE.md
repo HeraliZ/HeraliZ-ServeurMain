@@ -92,6 +92,10 @@ Ce que tout le serveur partage :
   pendant et entre les ticks ; `diag/profil-<date>.txt`, noms lisibles par `outils/diag_noms.py` et le workflow « Lenteurs
   du serveur », qui peut aussi le lancer), rapports de blocage automatiques ; guide : `docs/GUIDE.md` section 10.
 
+Enregistrement de la carte (24/12) : `TronconEnAttenteMixin` et `TronconEntierMixin` empêchent qu'un tronçon relu pendant son
+écriture soit enregistré coupé (défaut de Minecraft 1.20.1 ; au pire, un trou dans la carte). Ne jamais les retirer ; essai :
+`ci_allers_retours.json`, compteur dans `/diag etat`.
+
 Côté serveur, un objet de mod sans effet sur les blocs est jugé par WorldGuard comme une main vide
 (`serveur/interactions/ClicObjetBukkit`) : sans ça, portes, nourriture et soins étaient refusés en visant un bloc.
 
@@ -132,6 +136,9 @@ dans `saison/SaisonVue.bareme()` pour l'onglet Saison, annonces, loot, objet d'�
 - Armures (24/12) : réalistes, façon DayZ, jamais futuristes ni chevaliers ; près du corps, couleurs franches, le regard du joueur visible, une
   histoire par tenue (police, ranger, neige…). Montrer chaque pièce séparée, puis la tenue portée, à côté de celle d'aujourd'hui. Le Titan ne
   revient pas.
+- Skins d'armes (24/12) : propres comme dans CS ou Call of Duty, jamais de morceau en 3D autour de l'arme ou du sac. Une idée par skin,
+  des zones calmes, canon, poignée et petites pièces en métal (`seconde()`). Méthode : `docs/SKINS_PROTEGES.md`, collection :
+  `maquettes/skins_24dec`. Les skins de couteaux lui conviennent.
 - Barres de vie et de nourriture : façon craie (`dayzhotbar.client.JaugeArt`, validée le 24/12). Arbres : feuilles ajourées, vraies branches.
 - Outils en main : grands à l'écran, tenus à deux mains, sous le panneau de quête (`GestesOutils`, généré par
   `modules/recolte/outils/outils_v2/gestes.py`).
