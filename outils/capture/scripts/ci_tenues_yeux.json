@@ -1,0 +1,135 @@
+{
+ "_lisez_moi": [
+  "Deux tenues proposées (Citadin et Ours, maquettes/armures_24dec/essai_pixels) vues par ses propres yeux : main nue, arme à feu, couteau. La même partie sans puis avec elles."
+ ],
+ "depart": 120,
+ "options": {
+  "monde": "plat",
+  "vue": 6,
+  "largeur": 1920,
+  "avant_apres": true,
+  "modeles": "maquettes/armures_24dec/essai_pixels/assets"
+ },
+ "etapes": [
+  {
+   "console": "difficulty peaceful"
+  },
+  {
+   "console": "gamerule doDaylightCycle false"
+  },
+  {
+   "console": "gamerule doMobSpawning false"
+  },
+  {
+   "console": "time set 5000"
+  },
+  {
+   "console": "weather clear"
+  },
+  {
+   "console": "gamemode creative @j"
+  },
+  {
+   "console": "op @j"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 500 -60 500 0 9"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "console": "gamemode survival @j"
+  },
+  {
+   "console": "effect give @j minecraft:resistance infinite 4 true"
+  },
+  {
+   "console": "clear @j"
+  },
+  {
+   "cacher_hud": false
+  },
+  {
+   "fov": 70
+  },
+  {
+   "case": 0
+  },
+  {
+   "console": "item replace entity @j armor.chest with heraliz_armory:citadin_chest"
+  },
+  {
+   "console": "curios replace hands 0 @j with heraliz_armory:citadin_hands"
+  },
+  {
+   "console": "curios replace belt 0 @j with heraliz_armory:citadin_vest"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with minecraft:air"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "capture": "citadin_yeux_main"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"tacz:m4a1\",GunFireMode:\"AUTO\",GunCurrentAmmoCount:30,HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 80
+  },
+  {
+   "capture": "citadin_yeux_arme"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with heralisz_tactical:melee{MeleeWeaponId:\"heralisz_melee:creed__blackout\"}"
+  },
+  {
+   "attendre": 80
+  },
+  {
+   "capture": "citadin_yeux_couteau"
+  },
+  {
+   "console": "item replace entity @j armor.chest with heraliz_armory:ours_chest"
+  },
+  {
+   "console": "curios replace hands 0 @j with heraliz_armory:ours_hands"
+  },
+  {
+   "console": "curios replace belt 0 @j with heraliz_armory:ours_vest"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with minecraft:air"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "capture": "ours_yeux_main"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"tacz:m4a1\",GunFireMode:\"AUTO\",GunCurrentAmmoCount:30,HasBulletInBarrel:1b}"
+  },
+  {
+   "attendre": 80
+  },
+  {
+   "capture": "ours_yeux_arme"
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with heralisz_tactical:melee{MeleeWeaponId:\"heralisz_melee:creed__blackout\"}"
+  },
+  {
+   "attendre": 80
+  },
+  {
+   "capture": "ours_yeux_couteau"
+  }
+ ]
+}
