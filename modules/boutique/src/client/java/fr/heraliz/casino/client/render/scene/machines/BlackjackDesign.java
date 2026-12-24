@@ -23,47 +23,46 @@ import java.util.Locale;
 import static fr.heraliz.casino.client.render.mesh.MeshBuilder.p;
 
 /**
- * Table de blackjack, version bunker : un plateau en demi-lune decoupe dans du contreplaque, recouvert d'un vieux tapis
- * vert agrafe dont les reperes ont ete repeints a la main, borde d'un tuyau de caoutchouc. Il repose sur deux futs et
- * des caisses ; un tube d'echafaudage sert de repose-pieds. Cote croupier : une caisse de munitions en guise de sabot,
- * un bac de tole pour les jetons, une boite de fer pour la defausse, une plaque au pochoir et une baladeuse sur sa
- * potence. Les cartes 3D sortent du sabot en arc et se retournent ; deux gants de travail uses flottent au-dessus de
- * la table et accompagnent la distribution ; les jetons de la mise sont ramasses ou payes au reglement.
+ * Table de blackjack du casino clandestin (24/12, refaite : feutre vert a filets dores, accoudoir de cuir capitonne a clous
+ * de laiton, meuble d'acajou a panneaux en demi-lune, repose-pieds de laiton). Cote croupier : bac a jetons, sabot laque,
+ * boite de defausse, plaque gravee et lampe d'atelier articulee. Les cartes 3D sortent du sabot en arc et se retournent ;
+ * deux mains gantees de blanc flottent au-dessus de la table et accompagnent la distribution ; les jetons de la mise sont
+ * ramasses ou payes au reglement.
  */
 public final class BlackjackDesign extends MachineDesign<BlackjackView> {
+    // ---- atlas : peint par outils/tables/blackjack.py (memes rectangles)
     public static final int[] R_FELT = {0, 0, 1024, 512};
     public static final int[] R_CARDS = {0, 512, 832, 384};
     public static final int[] R_CARD_BACK = {832, 512, 64, 96};
     public static final int[] R_SIGN = {896, 512, 128, 64};
-    public static final int[] R_CHIP_EDGE = {896, 576, 64, 64};
-    public static final int[] R_CHIP_WHITE = {960, 576, 64, 64};
-    public static final int[] R_CHIP_TOP = {896, 640, 64, 64};
+    public static final int[] R_WHITE = {960, 576, 64, 64};
+    public static final int[] R_EMAIL = {896, 640, 64, 64};
     public static final int[] R_DARK = {960, 640, 64, 64};
     public static final int[] R_SHOE = {896, 704, 128, 64};
     public static final int[] R_BULB = {832, 608, 64, 64};
     public static final int[] R_GLOVE = {832, 672, 64, 64};
-    public static final int[] R_TIN = {832, 736, 64, 64};
-    public static final int[] R_CABLE = {832, 800, 64, 64};
-    public static final int[] R_CRATE = {896, 768, 128, 128};
+    public static final int[] R_ACIER = {832, 736, 64, 64};
+    public static final int[] R_PANNEAU = {896, 768, 128, 128};
     public static final int[] R_WOOD = {0, 896, 256, 128};
-    public static final int[] R_RUBBER = {256, 896, 256, 128};
-    public static final int[] R_RUST = {512, 896, 256, 128};
-    public static final int[] R_DRUM = {768, 896, 256, 128};
-    /** Futs du pietement : rayon, et hauteur couverte par leur tuile (le marquage tombe entre les cerclages). */
-    public static final float DRUM_R = 4.3f, DRUM_WORLD = 12.1f;
+    public static final int[] R_CUIR = {256, 896, 256, 128};
+    public static final int[] R_TUBE = {512, 896, 128, 128};
+    public static final int[] R_LAITON = {640, 896, 128, 128};
+    public static final int[] R_PLINTHE = {768, 896, 256, 128};
 
-    private static final Mat FELT = Mats.fit(R_FELT), WOOD = Mats.tri(R_WOOD, 24), RUBBER = Mats.tri(R_RUBBER, 16);
-    private static final Mat RUST = Mats.tri(R_RUST, 12), DRUM = Mats.tri(R_DRUM, DRUM_WORLD), GLOVE = Mats.tri(R_GLOVE, 8);
-    private static final Mat SHOE = Mats.tri(R_SHOE, 8), DARK = Mats.tri(R_DARK, 4), SIGN = Mats.fit(R_SIGN);
-    private static final Mat WHITE = Mats.fit(R_CHIP_WHITE), BULB = Mats.fit(R_BULB), TIN = Mats.tri(R_TIN, 6);
-    private static final Mat CABLE = Mats.tri(R_CABLE, 6), CRATE = Mats.tri(R_CRATE, 12);
+    private static final Mat FELT = Mats.fit(R_FELT), WOOD = Mats.tri(R_WOOD, 20), CUIR = Mats.tri(R_CUIR, 5), PANNEAU = Mats.tri(R_PANNEAU, 8);
+    private static final Mat TUBE = Mats.tri(R_TUBE, 6), LAITON = Mats.tri(R_LAITON, 6), PLINTHE = Mats.tri(R_PLINTHE, 16), GLOVE = Mats.tri(R_GLOVE, 6);
+    private static final Mat SHOE = Mats.tri(R_SHOE, 8), DARK = Mats.tri(R_DARK, 4), SIGN = Mats.fit(R_SIGN), BACK_CARD = Mats.fit(R_CARD_BACK);
+    private static final Mat WHITE = Mats.fit(R_WHITE), BULB = Mats.fit(R_BULB), ACIER = Mats.tri(R_ACIER, 6), EMAIL = Mats.tri(R_EMAIL, 4);
 
     static final float TOP = 13.4f, BACK = -12.5f, TCX = 8f, RX = 22f, RZ = 26f;
     static final float CARD_W = 2.5f, CARD_H = 3.5f;
     static final float[] SHOE_MOUTH = {20.6f, TOP + 1.3f, -6.4f};
-    /** Baladeuse pendue a sa potence, au-dessus du coin gauche de la table. */
+    /** Ampoule de la lampe d'atelier, au-dessus du coin gauche de la table, tournee vers le joueur. */
     static final float[] LAMP = {-5.2f, TOP + 11.4f, -7.4f};
-    static final int GOLD_RGB = 0xFFD36A, GREEN = 0x3DF5A0, CHALK = 0xE8E0C8;
+    private static final float LAMPE_X = 0.62f, LAMPE_Z = 0.78f, LAMPE_PENCHE = 34;
+    /** Plaque gravee : centre, au-dessus des piles de jetons. */
+    private static final float PLAQUE_Y = TOP + 3.35f, PLAQUE_Z = BACK + 0.15f;
+    static final int GOLD_RGB = 0xFFD36A, GREEN = 0x3DF5A0, CHALK = 0xEBCB84;
 
     private Mesh body = Mesh.EMPTY, signGlow = Mesh.EMPTY, glove = Mesh.EMPTY, gloveL = Mesh.EMPTY, bulb = Mesh.EMPTY;
     private CardMeshes cards;
@@ -83,132 +82,141 @@ public final class BlackjackDesign extends MachineDesign<BlackjackView> {
     @Override
     protected void build() {
         MeshBuilder b = new MeshBuilder();
-        int n = seg(40);
-        // ---- plateau en demi-lune (tapis sur le dessus, chant en bois)
-        float[][] outline = new float[n + 1][];
-        for (int i = 0; i <= n; i++) {
-            double th = Math.PI - Math.PI * i / n;
-            float[] e = edge(th, 0);
-            outline[i] = new float[]{e[0], -e[1]};
+        // ---- bord arrondi, de droite a gauche en passant devant le joueur, en parts egales
+        float[][] arc = new float[201][];
+        for (int i = 0; i <= 200; i++) arc[i] = edge(Math.PI * i / 200, 0);
+        int n = seg(24) * 2;
+        float[][] bord = Salon.reparti(arc, n);
+        // ---- plateau : chant d'acajou sous l'accoudoir, jonc de laiton, dos droit
+        Salon.moulure(b, bord, new float[][]{{0.2f, TOP - 3.1f}, {1.12f, TOP - 2.9f}, {1.3f, TOP - 2.5f}, {1.3f, TOP - 0.1f}}, WOOD, 20, 0.92f, 0.55f, 1, false);
+        Salon.moulure(b, bord, new float[][]{{1.28f, TOP - 2.42f}, {1.5f, TOP - 2.2f}, {1.28f, TOP - 1.98f}}, LAITON, 12, 0.2f, 0.8f, 1, true);
+        b.bevelBox(-14.6f, TOP - 3.1f, BACK - 0.6f, 30.6f, TOP + 0.12f, BACK, 0.12f, WOOD);
+        // ---- meuble en demi-lune : socle d'acier peint, panneaux moulures, gorge sous le plateau
+        float[][] meuble = new float[201][];
+        for (int i = 0; i <= 200; i++) meuble[i] = edge(Math.PI * i / 200, -7.2f);
+        int m = seg(21);
+        meuble = Salon.reparti(meuble, m);
+        float tour = Salon.longueurs(meuble)[m] / 7;
+        int d0 = b.mark();
+        Salon.moulure(b, meuble, new float[][]{{0.55f, 0}, {0.55f, 1.25f}, {0.3f, 1.55f}, {0, 1.55f}}, PLINTHE, 16, 1, 0, 1, false);
+        Salon.moulure(b, meuble, new float[][]{{0, 1.5f}, {0, TOP - 3.6f}}, PANNEAU, tour, 1, 0, 1, false);
+        Salon.moulure(b, meuble, new float[][]{{0, TOP - 3.7f}, {0.35f, TOP - 3.45f}, {0.95f, TOP - 2.95f}}, WOOD, 20, 0.4f, 0.2f, 1, true);
+        // dos du meuble, cote croupier : quatre panneaux
+        float xa = meuble[m][0], xb = meuble[0][0];
+        for (int k = 0; k < 4; k++) {
+            float x0 = xa + (xb - xa) * k / 4, x1 = xa + (xb - xa) * (k + 1) / 4;
+            b.face(PANNEAU.asFit(), MeshBuilder.v(0, 0, -1), p(x1, 0, BACK), p(x0, 0, BACK), p(x0, TOP - 3, BACK), p(x1, TOP - 3, BACK));
         }
-        b.push().translate(0, TOP - 0.8f, 0).rotateX(-90);
-        b.slab(outline, 1.6f, 0.2f, true, FELT, WOOD, WOOD);
+        Salon.degrade(b, d0, 0, 0.62f, TOP - 3);
+        // ---- repose-pieds : tube de laiton sur cinq equerres
+        float[][] pied = new float[101][];
+        for (int i = 0; i <= 100; i++) pied[i] = edge(Math.toRadians(18 + 144 * i / 100.0), -4.1f);
+        Salon.tube(b, Salon.auNiveau(Salon.reparti(pied, seg(32)), 2.7f), 0.42f, seg(8), TUBE, true);
+        for (int k = 0; k < 5; k++) {
+            double th = Math.toRadians(26 + 32 * k);
+            float[] g = edge(th, -4.1f), q = edge(th, -7.1f);
+            Salon.tube(b, new float[][]{p(g[0], 2.7f, g[1]), p(q[0], 2.7f, q[1])}, 0.24f, 6, TUBE, false);
+        }
+        // ---- accoudoir de cuir capitonne, jonc de laiton contre le feutre
+        float[][] cuir = new float[201][];
+        float[][] jonc = new float[201][];
+        for (int i = 0; i <= 200; i++) {
+            cuir[i] = edge(Math.PI * i / 200, 0.72f);
+            jonc[i] = edge(Math.PI * i / 200, -0.5f);
+        }
+        Salon.accoudoir(b, cuir, TOP + 0.62f, 1.3f, 0.72f, 17, detail < 1 ? 2 : 3, seg(12), CUIR, true);
+        Salon.tube(b, Salon.auNiveau(Salon.reparti(jonc, n), TOP + 0.12f), 0.17f, detail < 1 ? 4 : 6, TUBE, true);
+        // ---- cote croupier : bac a jetons gaine de noir, separateurs de laiton
+        b.bevelBox(0.6f, TOP, BACK + 0.35f, 15.4f, TOP + 0.5f, BACK + 3.25f, 0.12f, WOOD, new Mat[]{null, null, null, DARK, null, null}, MeshBuilder.SKIP_NY);
+        for (int k = 0; k <= 8; k++) {
+            float x = 8 + (k - 4) * 1.76f;
+            b.box6(x - 0.06f, TOP + 0.5f, BACK + 0.55f, x + 0.06f, TOP + 0.95f, BACK + 3.05f, LAITON, LAITON, null, LAITON, null, LAITON);
+        }
+        // plaque gravee sur deux montants
+        for (float x : new float[]{5.2f, 10.8f}) {
+            b.push().translate(x, TOP, PLAQUE_Z - 0.1f);
+            b.cylinder(0.14f, 0, PLAQUE_Y - TOP, 6, TUBE, null, null);
+            b.pop();
+        }
+        b.push().translate(8, PLAQUE_Y, PLAQUE_Z).rotateX(-14);
+        b.bevelBox(-4.1f, -1.0f, -0.16f, 4.1f, 1.0f, 0.16f, 0.07f, LAITON, new Mat[]{null, null, null, null, null, SIGN}, 0);
         b.pop();
-        // ---- bourrelet : tuyau de caoutchouc cloue le long de l'arrondi, feuillard d'acier
-        float[][] rail = new float[n + 1][];
-        float[][] lip = new float[n + 1][];
-        float[][] foot = new float[n + 1][];
-        for (int i = 0; i <= n; i++) {
-            double th = Math.PI * i / n;
-            float[] e = edge(th, 0.7f);
-            rail[i] = p(e[0], TOP + 0.75f, e[1]);
-            float[] f = edge(th, -0.35f);
-            lip[i] = p(f[0], TOP + 0.8f, f[1]);
-            float[] g = edge(th, -3.4f);
-            foot[i] = p(g[0], 2.6f, g[1]);
-        }
-        b.tube(rail, fill(n + 1, 1.05f), seg(12), RUBBER, true, true, 0, false);
-        b.tube(lip, fill(n + 1, 0.16f), seg(6), RUST, true, true, 0, false);
-        // colliers de fer qui serrent le tuyau
-        for (int k = 1; k < 10; k++) {
-            double th = Math.PI * k / 10;
-            float[] e = edge(th, 0.7f);
-            double tang = Math.atan2(RZ * Math.cos(th), -RX * Math.sin(th));
-            b.push().translate(e[0], TOP + 0.75f, e[1]).rotateY((float) -Math.toDegrees(tang)).rotateZ(90);
-            b.cylinder(1.12f, -0.2f, 0.2f, seg(12), RUST, null, null);
-            b.pop();
-        }
-        // ---- repose-pieds : tube d'echafaudage sur des fers a beton
-        b.tube(foot, fill(n + 1, 0.4f), seg(8), RUST, true, true, 0, false);
-        for (int k = 1; k < 6; k++) {
-            float[] g = edge(Math.PI * k / 6, -3.4f);
-            b.push().translate(g[0], 0, g[1]);
-            b.cylinder(0.2f, 0, 2.6f, 6, RUST, null, null);
-            b.pop();
-        }
-        // ---- pietement : deux futs, deux caisses empilees, palette
-        BunkerKit.pallet(b, -8f, 0, BACK + 1.0f, 24f, 1.2f, 7.6f, 8, WOOD);
-        BunkerKit.drum(b, -1.4f, 1.2f, -5.2f, DRUM_R, TOP - 2.0f, seg(22), DRUM, RUST);
-        BunkerKit.drum(b, 17.4f, 1.2f, -5.2f, DRUM_R, TOP - 2.0f, seg(22), DRUM, RUST);
-        BunkerKit.crate(b, 3.8f, 1.2f, -2.4f, 12.2f, 7.4f, 5.4f, CRATE, WOOD);
-        BunkerKit.crate(b, 4.6f, 7.4f, -1.6f, 11.4f, TOP - 0.8f, 4.6f, CRATE, WOOD);
-        // ---- cote croupier : bac de tole pour les jetons, caisse de munitions (sabot), boite de fer (defausse), plaque
-        b.bevelBox(1.5f, TOP, BACK + 0.4f, 14.5f, TOP + 0.5f, BACK + 3.2f, 0.1f, RUST);
-        for (int k = 0; k < 8; k++) {
-            float x = 2.3f + k * 1.6f;
-            b.bevelBox(x - 0.08f, TOP + 0.5f, BACK + 0.5f, x + 0.08f, TOP + 0.9f, BACK + 3.1f, 0.02f, RUST);
-        }
+        // sabot laque : flancs, dessus en pente, carte prete a sortir, filets de laiton
         b.push().translate(21.2f, TOP, -8.6f).rotateY(-20);
-        b.bevelBox(-2f, 0, -2.4f, 2f, 1.6f, 2.4f, 0.2f, SHOE);
-        b.bevelBox(-1.7f, 1.2f, 2.0f, 1.7f, 2.1f, 2.9f, 0.15f, SHOE);
-        b.bevelBox(-1.3f, 0.2f, 2.3f, 1.3f, 1.3f, 2.5f, 0.05f, WHITE);
-        // couvercle releve, poignee et fermoir
-        b.push().translate(0, 1.6f, -2.4f).rotateX(-62);
-        b.bevelBox(-2.05f, 0, 0, 2.05f, 0.3f, 3.6f, 0.1f, SHOE);
+        float[][] sabot = {{-2.7f, 0}, {-2.7f, 2.75f}, {-2.4f, 3.0f}, {1.5f, 1.95f}, {2.35f, 1.0f}, {2.5f, 0}};
+        b.extrudeProfileX(sabot, -1.65f, 1.65f, SHOE);
+        b.profileCapX(sabot, -1.65f, false, SHOE);
+        b.profileCapX(sabot, 1.65f, true, SHOE);
+        float[] pente = {0, 0.745f, 0.667f};
+        b.poly(new float[][]{p(-1.2f, 1.02f, 2.40f), p(1.2f, 1.02f, 2.40f), p(1.2f, 1.93f, 1.58f), p(-1.2f, 1.93f, 1.58f)},
+                new float[][]{{BACK_CARD.u(0), BACK_CARD.v(1)}, {BACK_CARD.u(1), BACK_CARD.v(1)}, {BACK_CARD.u(1), BACK_CARD.v(0.62f)}, {BACK_CARD.u(0), BACK_CARD.v(0.62f)}}, null, pente);
+        for (int k = -1; k <= 1; k += 2) {
+            b.push().translate(k * 1.5f, 0, 0);
+            b.extrudeProfileX(new float[][]{{-2.72f, 0}, {-2.72f, 2.77f}, {-2.4f, 3.04f}, {1.52f, 1.99f}, {2.39f, 1.02f}, {2.54f, 0}}, -0.16f, 0.16f, LAITON);
+            b.pop();
+        }
+        b.box6(-1.2f, 0.12f, 2.4f, 1.2f, 0.95f, 2.52f, WHITE, WHITE, null, WHITE, null, WHITE);
         b.pop();
-        b.bevelBox(-0.9f, 0.5f, -2.62f, 0.9f, 0.8f, -2.4f, 0.05f, RUST);
+        // boite de defausse : cuvette laquee, cartes deja jouees
+        b.push().translate(-5.3f, TOP, -8.8f).rotateY(8);
+        b.bevelBox(-1.75f, 0, -2.25f, 1.75f, 0.3f, 2.25f, 0.08f, SHOE, null, MeshBuilder.SKIP_NY);
+        for (int k = -1; k <= 1; k += 2) b.bevelBox(k * 1.62f - 0.13f, 0.3f, -2.2f, k * 1.62f + 0.13f, 1.9f, 0.9f, 0.05f, SHOE, null, MeshBuilder.SKIP_NY);
+        b.bevelBox(-1.5f, 0.3f, -2.22f, 1.5f, 1.9f, -1.96f, 0.05f, SHOE, null, MeshBuilder.SKIP_NY);
+        b.box6(-1.25f, 0.3f, -1.85f, 1.25f, 1.05f, 1.65f, WHITE, WHITE, null, BACK_CARD, null, WHITE);
         b.pop();
-        b.bevelBox(-7.4f, TOP, -10.4f, -3.2f, TOP + 1.8f, -7.2f, 0.15f, TIN);
-        b.bevelBox(-7.0f, TOP + 1.8f, -10.0f, -3.6f, TOP + 1.84f, -7.6f, 0, DARK);
-        b.push().translate(8, TOP + 1.1f, BACK + 0.25f);
-        b.bevelBox(-4.2f, -1.1f, -0.25f, 4.2f, 1.1f, 0.3f, 0.1f, RUST, new Mat[]{null, null, null, null, null, SIGN}, 0);
-        b.pop();
-        // ---- potence de la baladeuse : tube plante dans un pneu de brouette, bras, cable enroule
-        float px = -10.4f, pz = -10.6f;
-        b.push().translate(px, TOP, pz);
-        b.cylinder(1.2f, 0, 0.7f, seg(12), RUBBER, null, RUBBER);
-        b.cylinder(0.3f, 0, 13.4f, seg(8), RUST, null, RUST);
-        b.pop();
-        b.tube(new float[][]{p(px, TOP + 13.2f, pz), p(px + 2.6f, TOP + 13.7f, pz + 1.6f), p(LAMP[0], TOP + 12.6f, LAMP[2])}, new float[]{0.22f, 0.2f, 0.18f}, seg(6), RUST, true, true, 0,
-                false);
-        b.bevelBox(LAMP[0] - 0.08f, LAMP[1] + 0.9f, LAMP[2] - 0.08f, LAMP[0] + 0.08f, TOP + 12.6f, LAMP[2] + 0.08f, 0.02f, RUST);
-        BunkerKit.cageLamp(b, LAMP[0], LAMP[1], LAMP[2], RUST);
-        BunkerKit.cable(b, p(px + 0.3f, TOP + 12.8f, pz), p(px + 0.9f, TOP + 0.4f, pz - 0.9f), 0.5f, 0.12f, CABLE);
-        Occlusion.bake(b, 0.5f, 3.5f, 0.4f, 0f);
+        // ---- lampe d'atelier articulee
+        Salon.lampe(b, -11.2f, TOP, -10.2f, 9.6f, LAMP, LAMPE_X, LAMPE_Z, LAMPE_PENCHE, seg(16), ACIER, TUBE, EMAIL, LAITON);
+        Occlusion.bake(b, 0.5f, 3.5f, 0.38f, 0f);
+        // ---- feutre : pose apres l'ombrage (ses ombres sont peintes)
+        float[] c = {8, TOP, BACK + 9};
+        for (int i = 0; i < n; i++) {
+            float[][] t = {c, p(bord[i][0], TOP, bord[i][1]), p(bord[i + 1][0], TOP, bord[i + 1][1])};
+            float[][] uv = new float[3][];
+            for (int k = 0; k < 3; k++) uv[k] = new float[]{FELT.u((t[k][0] - TCX + RX) / (2 * RX)), FELT.v((t[k][2] - BACK) / RZ)};
+            b.poly(t, uv, null, MeshBuilder.v(0, 1, 0));
+        }
+        float[] g = bord[n], d = bord[0];
+        b.poly(new float[][]{c, p(g[0], TOP, g[1]), p(d[0], TOP, d[1])}, new float[][]{{FELT.u(0.5f), FELT.v(9 / RZ)}, {FELT.u(0), FELT.v(0)}, {FELT.u(1), FELT.v(0)}}, null,
+                MeshBuilder.v(0, 1, 0));
         body = b.build();
 
         MeshBuilder sg = new MeshBuilder();
-        sg.push().translate(8, TOP + 1.1f, BACK + 0.57f);
+        sg.push().translate(8, PLAQUE_Y, PLAQUE_Z).rotateX(-14).translate(0, 0, 0.17f);
         sg.decalZ(SIGN, 0, 0, 0, 8.0f, 1.9f);
         sg.pop();
         signGlow = sg.build();
         MeshBuilder bu = new MeshBuilder();
-        bu.push().translate(LAMP[0], LAMP[1], LAMP[2]);
-        bu.sphere(0.42f, 8, 5, BULB);
-        bu.pop();
+        Salon.lampeAllumee(bu, LAMP, LAMPE_X, LAMPE_Z, LAMPE_PENCHE, seg(16), BULB);
         bulb = bu.build();
 
-        cards = new CardMeshes(R_CARDS, Mats.fit(R_CARD_BACK), WHITE, CARD_W, CARD_H);
-        chips = new ChipStacks(0.95f, 0.26f, seg(14));
+        cards = new CardMeshes(R_CARDS, BACK_CARD, WHITE, CARD_W, CARD_H);
+        chips = new ChipStacks(0.95f, 0.26f, seg(18));
         glove = glove(false);
         gloveL = glove(true);
     }
 
-    /** Gant de travail en cuir (paume vers le bas, doigts vers -Z). */
+    /** Main gantee de blanc (paume vers le bas, doigts vers -Z), poignet de chemise, manche noire et bouton de laiton. */
     private Mesh glove(boolean left) {
         MeshBuilder b = new MeshBuilder();
         float sx = left ? -1 : 1;
-        b.push().scale(1.1f, 0.5f, 1.25f);
-        b.sphere(1f, seg(12), seg(8), GLOVE);
+        b.push().translate(0, 0, 0.1f);
+        b.blob(1.02f, 0.42f, 1.12f, 0.78f, 0, 1, 1, seg(12), GLOVE);
         b.pop();
         for (int k = 0; k < 4; k++) {
-            float x = (-0.75f + k * 0.5f) * sx;
-            float len = k == 0 || k == 3 ? 1.3f : 1.6f;
-            b.tube(new float[][]{p(x, 0.05f, -0.8f), p(x * 1.05f, -0.05f, -0.8f - len * 0.6f), p(x * 1.08f, -0.3f, -0.8f - len)},
-                    new float[]{0.24f, 0.22f, 0.2f}, seg(8), GLOVE, false, true, 0, false);
+            float x = (-0.72f + k * 0.48f) * sx, ecart = (k - 1.5f) * 0.10f * sx, len = k == 1 ? 1.62f : k == 2 ? 1.72f : k == 0 ? 1.28f : 1.48f;
+            b.tube(new float[][]{p(x, 0.06f, -0.75f), p(x + ecart * 0.5f, 0.12f, -0.8f - len * 0.42f), p(x + ecart, -0.02f, -0.8f - len * 0.78f), p(x + ecart * 1.2f, -0.24f, -0.8f - len)},
+                    new float[]{0.25f, 0.235f, 0.215f, 0.12f}, seg(7), GLOVE, false, true, 0, false);
         }
-        b.tube(new float[][]{p(0.9f * sx, 0, 0.2f), p(1.4f * sx, -0.1f, -0.4f), p(1.6f * sx, -0.3f, -1.1f)}, new float[]{0.28f, 0.24f, 0.21f},
-                seg(8), GLOVE, false, true, 0, false);
-        b.push().translate(0, 0.05f, 1.3f).rotateX(90);
-        b.cylinder(0.85f, -0.2f, 0.7f, seg(12), GLOVE, GLOVE, GLOVE);
+        b.tube(new float[][]{p(0.72f * sx, -0.02f, 0.45f), p(1.18f * sx, -0.06f, -0.12f), p(1.36f * sx, -0.16f, -0.72f), p(1.38f * sx, -0.26f, -1.05f)},
+                new float[]{0.30f, 0.27f, 0.23f, 0.13f}, seg(7), GLOVE, false, true, 0, false);
+        b.push().translate(0, 0.02f, 1.05f).rotateX(90).scale(1, 1, 0.78f);
+        b.cylinder(0.80f, -0.25f, 0.42f, seg(12), GLOVE, null, GLOVE);
+        b.cylinder(0.96f, 0.3f, 1.95f, seg(12), SHOE, DARK, SHOE);
+        b.pop();
+        b.push().translate(0.55f * sx, 0.62f, 1.75f);
+        b.rivet(0.16f, 0.1f, LAITON);
         b.pop();
         return b.build();
-    }
-
-    private static float[] fill(int n, float v) {
-        float[] o = new float[n];
-        java.util.Arrays.fill(o, v);
-        return o;
     }
 
     // =================================================================== positions
@@ -231,11 +239,16 @@ public final class BlackjackDesign extends MachineDesign<BlackjackView> {
     @Override
     protected void body(Pose p, DrawList out) {
         out.solid(p, body, 0);
+        // jetons du bac (decor) : ils ne bougent jamais, ils sont figes avec le meuble
+        for (int k = 0; k < 8; k++) chips.stackOf(p, out, 3 + (k * 5) % 6, KINDS[k], 8 + (k - 3.5f) * 1.76f, TOP + 0.5f, BACK + 1.8f);
     }
+
+    /** Valeurs du bac a jetons, de gauche a droite. */
+    private static final int[] KINDS = {0, 1, 2, 3, 4, 3, 2, 1};
 
     @Override
     protected void animate(Scene s, BlackjackView v, Pose p, DrawList out) {
-        // baladeuse : elle vacille de temps en temps ; la plaque du croupier luit faiblement dessous
+        // lampe : elle vacille de temps en temps ; la plaque du croupier luit faiblement dessous
         float lampK = s.item ? 1 : Ease.hash((int) (s.time / 3) + (int) (s.seed * 100)) > 0.95f ? 0.35f : 0.92f + 0.08f * (float) Math.sin(s.time * 1.1f);
         out.solid(p, bulb, lampK);
         out.solid(p, signGlow, 0.3f * lampK);
@@ -243,10 +256,6 @@ public final class BlackjackDesign extends MachineDesign<BlackjackView> {
         BlackjackTable t = v.table;
         long now = s.tick;
         float fnow = now + s.partial;
-        // ---- jetons du rack (decor)
-        for (int k = 0; k < 8; k++) {
-            chips.stackOf(p, out, 3 + (k * 7) % 6, k % 5, 2.3f + k * 1.6f + 0.8f, TOP + 0.5f, BACK + 1.8f);
-        }
         float[] glovePos = null;
         if (!s.item) {
             double bp = t.rules().blackjackPays;
@@ -254,7 +263,7 @@ public final class BlackjackDesign extends MachineDesign<BlackjackView> {
                     : Math.abs(bp - 1.0) < 0.01 ? I18n.get("heralizcasino.bj.contre", "1", "1") : "x" + bp;
             flatText(p, out, I18n.get("heralizcasino.bj.paie", pays), 8f, -1.3f, 0.95f, CHALK, 22f, false);
             flatText(p, out, I18n.get(t.rules().dealerHitsSoft17 ? "screen.heralizcasino.bj.h17" : "screen.heralizcasino.bj.s17").toUpperCase(Locale.ROOT), 8f, 0.3f, 0.62f,
-                    0xC8C0A8, 22f, false);
+                    0xD9D2BE, 22f, false);
         }
         if (!s.item && t.phase != BlackjackTable.IDLE) {
             // ---- cartes du joueur
@@ -296,7 +305,7 @@ public final class BlackjackDesign extends MachineDesign<BlackjackView> {
                     }
                 }
             }
-            // ---- totaux et resultats (a plat sur le tapis, face au joueur)
+            // ---- totaux et resultats (a plat sur le tapis, a gauche des cartes)
             for (int h = 0; h < t.handCount; h++) {
                 int landed = landedCount(t.hands[h], t.handTicks[h], t.handSize[h], now);
                 if (landed == 0) continue;
@@ -304,7 +313,7 @@ public final class BlackjackDesign extends MachineDesign<BlackjackView> {
                 float[] c = playerCard(t, h, 0);
                 String txt = total > 21 ? I18n.get("heralizcasino.bj.saute") : (landed == 2 && total == 21 && t.handCount == 1 ? "BLACKJACK" : String.valueOf(total));
                 int col = total > 21 ? 0xFF5A5A : (t.active == h && t.phase == BlackjackTable.PLAYER && t.handCount > 1 ? GOLD_RGB : 0xFFFFFF);
-                flatText(p, out, txt, c[0] - 2.6f, c[1] + 0.2f, 1.1f, col, 3.6f, true);
+                cote(p, out, txt, c[0] - 1.75f, c[1] - 0.2f, 1.1f, col, 3.7f);
                 if (settled) {
                     String res = switch (t.results[h]) {
                         case BlackjackTable.R_WIN -> I18n.get("heralizcasino.bj.gagne");
@@ -314,8 +323,7 @@ public final class BlackjackDesign extends MachineDesign<BlackjackView> {
                     };
                     int rc = t.results[h] == BlackjackTable.R_WIN || t.results[h] == BlackjackTable.R_BLACKJACK ? GOLD_RGB
                             : t.results[h] == BlackjackTable.R_PUSH ? 0xCFE8FF : 0xFF6A6A;
-                    float[] bp = betPos(t, h);
-                    flatText(p, out, res, bp[0], bp[1] - 2.5f, 1.2f, rc);
+                    cote(p, out, res, c[0] - 1.75f, c[1] + 1.45f, 1.1f, rc, t.handCount == 1 ? 9f : 3.7f);
                 }
             }
             int dl = 0;
@@ -325,7 +333,7 @@ public final class BlackjackDesign extends MachineDesign<BlackjackView> {
                 int k = 0;
                 for (int i = 0; i < t.dealerSize && k < dl; i++) if (t.dealerTicks[i] <= now && (i != 1 || now >= t.revealTick + 3)) shown[k++] = t.dealer[i];
                 int total = Cards.total(shown, dl);
-                flatText(p, out, total > 21 ? I18n.get("heralizcasino.bj.saute") : String.valueOf(total), 1.6f, -4.6f, 1.1f, total > 21 ? 0xFF5A5A : 0xCFE8FF);
+                cote(p, out, total > 21 ? I18n.get("heralizcasino.bj.saute") : String.valueOf(total), 2.8f, -4.6f, 1.1f, total > 21 ? 0xFF5A5A : 0xCFE8FF, 7.5f);
             }
             if (settled && t.totalPayout() > t.totalBet()) {
                 out.billboard(p, Sprite.FLARE, 8, TOP + 2, 7, 6f * (1 - Ease.range(fnow, t.settleTick + 20, t.settleTick + 60)), s.time * 2, GOLD_RGB, 0.3f);
@@ -351,10 +359,14 @@ public final class BlackjackDesign extends MachineDesign<BlackjackView> {
         return k;
     }
 
-    /** Texte a plat sur le tapis, lisible depuis la place du joueur. */
-    private static void flatText(Pose p, DrawList out, String s, float x, float z, float size, int rgb) {
-        flatText(p, out, s, x, z, size, rgb, 7.5f, true);
+    /** Total ou resultat d'une main, a plat a gauche de ses cartes : il finit en x (jamais sur les cartes, quelle que soit la langue). */
+    private static void cote(Pose p, DrawList out, String s, float x, float z, float size, int rgb, float maxW) {
+        p.push().translate(x, TOP + 0.12f, z).rotX(-90);
+        out.text(p, s, 0, 0, 0, fit(s, size, maxW, true), rgb, 1f, DrawList.T_RIGHT | DrawList.T_BOLD | DrawList.T_OUTLINE, 0x05140C);
+        p.pop();
     }
+
+    /** Texte a plat sur le tapis, lisible depuis la place du joueur. */
 
     private static void flatText(Pose p, DrawList out, String s, float x, float z, float size, int rgb, float maxW, boolean outline) {
         p.push().translate(x, TOP + 0.12f, z).rotX(-90);
