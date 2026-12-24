@@ -160,26 +160,27 @@ def radio_tour_effondree(v, alea, o):
             col = [y for y in range(8, 60) if v.lire(x, y, z) > 1]
             if col and max(col) < 58 and (x * 5 + z * 3) % 7 == 0 and v.lire(x, max(col) + 1, z) == 0:
                 v.pose(x, max(col) + 1, z, "d:barreaux")
-    # ce qui est tombé : un grand talus dehors et dedans, au pied de la brèche (sud-est), des pans de coque plantés dedans, des fers
-    W = {}
-    for x in range(2, 58):
-        for z in range(2, 58):
+    # ce qui est tombé : dehors et dedans, au pied de la brèche (sud-est), un relief cassé, des pans de coque plantés dedans, des fers à béton
+    W, f0 = {}, alea.random() * 6
+    for x in range(1, 59):
+        for z in range(1, 59):
             d, a = math.hypot(x - cx, z - cz), (math.degrees(math.atan2(x - cx, z - cz)) + 360) % 360
             dd = min(abs(a - 35), 360 - abs(a - 35))
-            k = 1 - (abs(d - 22) / 13.5) ** 1.6 - (dd / 108) ** 2.4
-            if d < 22:
-                k = max(k, .62 - (math.hypot(x - 35, z - 36) / 15) ** 2)
-            bord = min(x - 1, 58 - x, z - 1, 58 - z)
-            if k > .04 and bord > 0:
-                W[x, z] = min(1.0, k, bord / 7)
-    haut = talus(v, W, 6.4, lambda x, z: 0 if (x, z) in fond_ else 1)
+            ra = math.radians(a)
+            place = min((28.5 - abs(0)) / max(.05, abs(math.sin(ra))), 28.5 / max(.05, abs(math.cos(ra))))      # jusqu'au bord du terrain
+            bout = min(place - .5, 32.5 + 1.8 * math.sin(a * .09 + f0) + 1.2 * math.sin(a * .21 + 2 * f0))
+            k = (1 - ((d - 21.5) / max(2, bout - 21.5)) ** 1.5) if d > 21.5 else 1 - ((21.5 - d) / (12 + 3 * math.sin(a * .07 + f0))) ** 1.4
+            k *= max(0, 1 - (dd / (104 + 9 * math.sin(d * .5 + f0))) ** 3)
+            if k > .03:
+                W[x, z] = min(1.0, k)
+    haut = gravats_rudes(v, W, 4.6, lambda x, z: 0 if (x, z) in fond_ else 1)
     for (x, z) in haut:
         if (x, z) not in fond_ and v.lire(x, 0, z) == 0:
             v.pose(x, 0, z, "gravel")
-    for x, z, ang, l, h, inc in ((44, 41, -38, 5.5, 9, 52), (50, 27, -78, 4.5, 7, 68), (35, 50, 8, 5, 8, 40), (38, 33, 140, 4.5, 7, 34), (52, 44, 118, 3, 5, 76), (26, 44, 24, 3.5, 6, 60)):
-        pan_penche(v, x, haut.get((x, z), 1), z, ang, l, h, inc)
-    for x, z, f, q, n, m in ((47, 35, "south", "1x2", 7, "acier"), (41, 46, "west", "2x1", 5, "rouille"), (55, 36, "north", "1x1", 4, "rouille"), (31, 39, "east", "1x2", 6, "rouille"), (43, 52, "east", "1x1", 5, "acier")):
-        poutre(v, x, haut.get((x, z), 1), z, f, q, n, m)
+    for x, z, f, l, h, inc in ((43, 43, "north", 4, 8, 62), (50, 30, "east", 3, 7, 48), (36, 49, "south", 5, 7, 38), (36, 36, "west", 3, 6, 34), (24, 47, "north", 3, 7, 80)):
+        pan_penche(v, x, haut.get((x, z), 1), z, f, l, h, inc)
+    for x, z, f, q, n in ((47, 36, "south", "1x2", 4), (41, 47, "west", "2x1", 3), (53, 38, "north", "1x1", 3), (31, 41, "east", "1x2", 4), (43, 51, "east", "1x1", 3), (30, 52, "south", "1x1", 2)):
+        cable(v, x, haut.get((x, z), 1), z, f, q, n)
     # chaussée et îlot : ce qui en reste
     for x, z in rond(cx, cz, 4):
         if v.libre(x, 0, z):

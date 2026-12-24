@@ -5,7 +5,6 @@ import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from vertigny_aides import *  # noqa: E402,F401,F403
-from vertigny_ruines import racines  # noqa: E402
 from _grands import poser_grand  # noqa: E402
 from diagonales import cable, poutre  # noqa: E402
 
@@ -257,12 +256,10 @@ def vertigny_pont(v, alea, o):
 
 
 # ------------------------------------------------------------------------------------------------ géants des places
-@batiment("vertigny_geant", "ruine", (44, 48, 44), niveau=2, zones=ZONE, cave=4, unique=True, variantes=3, note="arbre géant de la place : contreforts, racines qui soulèvent les pavés, houppier de grands chênes")
+@batiment("vertigny_geant", "ruine", (44, 60, 44), niveau=2, zones=ZONE, cave=4, unique=True, variantes=3, note="arbre géant de la place : contreforts, racines qui soulèvent les pavés, houppier de grands chênes")
 def vertigny_geant(v, alea, o):
-    h, d = int(o.get("haut", 36)), int(o.get("d", 4))
-    geant(v, 22, 22, 0, h, d, essence=o.get("essence", "figuier"), etages=((0.62, 5, 10, 5), (0.95, 3, 6, 5)), tour=int(o.get("tour", 0)))
-    racines(v, 22, 22, 1, 8)
-    v.entree(22, 30)
+    figuier(v, 22, 1, 22, int(o.get("troncons", 1)), int(alea.integers(4)))
+    v.entree(22, 32)
     v.notes["sol"] = "air"
 
 

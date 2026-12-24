@@ -212,6 +212,7 @@ CLOT_COTE = ["haie", "grillage", "palissade", "haie_folle", "cloture_bois", "hai
 def jardin(v, b):
     """Jardin complet d'une maison."""
     lo, al = Lot(v, b), seme(v, b, "jardin")
+    seuil_arriere(v, b, lo)
     w, p = lo.w, lo.p
     ent = entrees_locales(lo)
     mat = al.choice(("dalles", "gravier", "paves", "beton", "dalles", "gravier"))
@@ -666,14 +667,14 @@ def quai(v, rue, cote, d0, d1, loin=22, parapet="parapet", sol="paves", escalier
 
 
 # ------------------------------------------------------------------------------------------------ cours et abords des immeubles et des grands bâtiments
-def seuil_arriere(v, b, lo, rangs=3, ecart=1.1):
+def seuil_arriere(v, b, lo, rangs=3, ecart=.9):
     """Terrain en pente derrière une maison : trois rangs de plain-pied avec la porte de derrière, le jardin rattrape ensuite la pente tout seul (nappe tendue)."""
     y = b["opts"].get("y")
     if y is None:
         return False
     l = [lo.m(i, j) for j in range(-lo.p - rangs + 1, -lo.p + 1) for i in range(lo.w) if lo.dedans(i, j)]
     l = [(x, z) for x, z in l if v.pris[z - v.z0, x - v.x0] == 0 and v.zv[z - v.z0, x - v.x0] == 0 and not v.eau[z - v.z0, x - v.x0]]
-    if len(l) < lo.w or abs(float(np.median([v.sol[z - v.z0, x - v.x0] for x, z in l])) - (y + 1)) <= ecart:
+    if len(l) < lo.w // 2 or abs(float(np.median([v.sol[z - v.z0, x - v.x0] for x, z in l])) - (y + 1)) <= ecart:
         return False
     for x, z in l:
         v.des.plats.append([x, z, x, z, y + 1])

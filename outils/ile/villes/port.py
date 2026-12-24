@@ -60,14 +60,14 @@ def dessiner():
     J.angles(v, lieux=[(-1318, 540), (-1334, 607), (-1295, 742)], maxi=3)
     v.sur("ville_cabinet_medical", "rue_bastions", (-1290, 672), "d", retrait=2, style="public")
     J.sur_route(v, "petit_accident", "quai_commerce", (-1230, 580))
-    J.sur_route(v, "petit_bus_travers", "grande_rue", (-1292, 770))
+    J.sur_route(v, "petit_bus_travers", "route_haute", (-1212, 760))
     # terrasses serrées
-    S = dict(style="mitoyen", ecart=(0, 1), retrait=(0, 1), dmax=5.0, degats=.25, loin=80)
-    v.remplir("quai_commerce", "d", 118, 250, PECHEURS, limite=5, **S)
-    v.remplir("grande_rue", "g", 12, 120, PECHEURS + ["ville_immeuble_laverie", "ville_immeuble_cafe"], limite=6, **S)
-    v.remplir("grande_rue", "d", 40, 120, PECHEURS + ["ville_immeuble_epicerie"], limite=5, **S)
-    v.remplir("rue_filets", "d", 40, 190, PECHEURS, limite=8, **S)
-    v.remplir("rue_filets", "g", 60, 190, PECHEURS, limite=6, **S)
+    S = dict(style="mitoyen", ecart=(0, 1), retrait=(0, 1), dmax=5.0, degats=.25, loin=80, rangee=2)
+    J.rangee(v, "quai_commerce", "d", 118, 250, PECHEURS, limite=5, **S)
+    J.rangee(v, "grande_rue", "g", 12, 120, PECHEURS + ["ville_immeuble_laverie", "ville_immeuble_cafe"], limite=6, **S)
+    J.rangee(v, "grande_rue", "d", 40, 120, PECHEURS + ["ville_immeuble_epicerie"], limite=5, **S)
+    J.rangee(v, "rue_filets", "d", 40, 190, PECHEURS, limite=8, **S)
+    J.rangee(v, "rue_filets", "g", 60, 190, PECHEURS, limite=6, **S)
     P = dict(style="village", ecart=(5, 9), retrait=(1, 3), dmax=5.0)
     for r, n in (("rue_bastions", 6), ("rue_vigie", 7), ("rue_filets", 4), ("grande_rue", 5), ("route_haute", 3)):
         for c in ("g", "d"):

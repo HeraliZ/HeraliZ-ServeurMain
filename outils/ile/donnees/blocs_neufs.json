@@ -608,6 +608,8 @@
 "2x1_haut",
 "plate",
 "droite",
+"plate_bas",
+"droite_bord",
 "croisee"
 ],
 "bout": [
@@ -641,7 +643,9 @@
 "2x1_bas",
 "2x1_haut",
 "plate",
-"droite"
+"droite",
+"plate_bas",
+"droite_bord"
 ],
 "waterlogged": [
 "false",
@@ -725,6 +729,8 @@
 "2x1_haut",
 "plate",
 "droite",
+"plate_bas",
+"droite_bord",
 "croisee"
 ],
 "bout": [
@@ -758,7 +764,9 @@
 "2x1_bas",
 "2x1_haut",
 "plate",
-"droite"
+"droite",
+"plate_bas",
+"droite_bord"
 ],
 "waterlogged": [
 "false",
@@ -842,6 +850,8 @@
 "2x1_haut",
 "plate",
 "droite",
+"plate_bas",
+"droite_bord",
 "croisee"
 ],
 "bout": [
@@ -875,7 +885,9 @@
 "2x1_bas",
 "2x1_haut",
 "plate",
-"droite"
+"droite",
+"plate_bas",
+"droite_bord"
 ],
 "waterlogged": [
 "false",
@@ -959,6 +971,8 @@
 "2x1_haut",
 "plate",
 "droite",
+"plate_bas",
+"droite_bord",
 "croisee"
 ],
 "bout": [
@@ -993,6 +1007,8 @@
 "2x1_haut",
 "plate",
 "droite",
+"plate_bas",
+"droite_bord",
 "croisee"
 ],
 "bout": [
@@ -1026,7 +1042,9 @@
 "2x1_bas",
 "2x1_haut",
 "plate",
-"droite"
+"droite",
+"plate_bas",
+"droite_bord"
 ],
 "waterlogged": [
 "false",
@@ -1054,6 +1072,8 @@
 "2x1_haut",
 "plate",
 "droite",
+"plate_bas",
+"droite_bord",
 "croisee"
 ],
 "bout": [
@@ -1088,6 +1108,8 @@
 "2x1_haut",
 "plate",
 "droite",
+"plate_bas",
+"droite_bord",
 "croisee"
 ],
 "bout": [

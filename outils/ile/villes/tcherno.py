@@ -106,26 +106,26 @@ def batir(v):
     J.sur_route(v, "petit_barrage", "av_ouest", 22)
     # boulevard de la gare et avenue : immeubles mitoyens, avec quelques maisons de ville
     M = dict(style="mitoyen", ecart=0, retrait=1, degats=.2, arriere=2)
-    v.remplir("bd_gare", "d", 34, 150, IMM, **M)
-    v.remplir("bd_gare", "d", 164, 292, IMM + BOURG[:2], **M)
-    v.remplir("bd_gare", "g", 60, 150, IMM, **M)
-    v.remplir("bd_gare", "g", 172, 222, IMM, **M)
-    v.remplir("bd_gare", "g", 236, 300, IMM, **M)
-    v.remplir("bd_gare", "d", 318, 396, IMM, **M)
-    v.remplir("av_ouest", "g", 150, 322, IMM + BOURG, **M)
-    v.remplir("av_ouest", "d", 214, 325, IMM, **M)
-    v.remplir("av_est", "d", 10, 48, IMM, **M)
+    J.rangee(v, "bd_gare", "d", 34, 150, IMM, **M)
+    J.rangee(v, "bd_gare", "d", 164, 292, IMM + BOURG[:2], **M)
+    J.rangee(v, "bd_gare", "g", 60, 150, IMM, **M)
+    J.rangee(v, "bd_gare", "g", 172, 222, IMM, **M)
+    J.rangee(v, "bd_gare", "g", 236, 300, IMM, **M)
+    J.rangee(v, "bd_gare", "d", 318, 396, IMM, **M)
+    J.rangee(v, "av_ouest", "g", 150, 322, IMM + BOURG, **M)
+    J.rangee(v, "av_ouest", "d", 214, 325, IMM, **M)
+    J.rangee(v, "av_est", "d", 10, 48, IMM, **M)
     # vieille ville : rangées de maisons étroites le long du rempart, des deux côtés, avec des trous
     vieux = BOURG + ["maison_colombages", "bourg_etroite", "bourg_echoppe", "bourg_passage"]
-    v.remplir("rempart", "d", 6, 100, vieux, **M)
-    v.remplir("rempart", "d", 116, 236, vieux + IMM[2:3], **M)
-    v.remplir("rempart", "d", 262, 330, vieux, **M)
-    v.remplir("rempart", "g", 64, 150, vieux, **M)
-    v.remplir("rempart", "g", 250, 330, vieux + ["maison_de_maitre"], **M)
-    v.remplir("grande_rue", "g", 8, 40, vieux, **M)
-    v.remplir("grande_rue", "d", 8, 40, vieux, **M)
-    v.remplir("rue_gare", "g", 12, 110, BOURG + IMM[:4], **M)
-    v.remplir("rue_gare", "d", 12, 60, BOURG, **M)
+    J.rangee(v, "rempart", "d", 6, 100, vieux, **M)
+    J.rangee(v, "rempart", "d", 116, 236, vieux + IMM[2:3], **M)
+    J.rangee(v, "rempart", "d", 262, 330, vieux, **M)
+    J.rangee(v, "rempart", "g", 64, 150, vieux, **M)
+    J.rangee(v, "rempart", "g", 250, 330, vieux + ["maison_de_maitre"], **M)
+    J.rangee(v, "grande_rue", "g", 8, 40, vieux, **M)
+    J.rangee(v, "grande_rue", "d", 8, 40, vieux, **M)
+    J.rangee(v, "rue_gare", "g", 12, 110, BOURG + IMM[:4], **M)
+    J.rangee(v, "rue_gare", "d", 12, 60, BOURG, **M)
     # petit port de plaisance : jetée, feu, voiliers
     for k in range(4):
         v.poser("jetee_module", -452, 1690 + 16 * k, 1, graine=k, style="rien", verifier=False, y=65)
@@ -137,9 +137,9 @@ def batir(v):
         for c in ("g", "d"):
             v.remplir(r, c, 8, -8, ["maison_colombages", "maison_village_lucarnes", "maison_de_maitre", "ferme_maison_seule", "villa_tour"], "village", limite=n, ecart=(3, 7), retrait=(1, 3))
     # bord de mer
-    v.remplir("bd_mer", "g", 150, 330, IMM + ["villa_tour", "maison_de_maitre"], style="mitoyen", ecart=(0, 5), retrait=(2, 3))
-    v.remplir("rue_plage", "g", 14, 92, BOURG, **M)
-    v.remplir("rue_plage", "d", 14, 92, BOURG + ["pecheur_haute"], **M)
+    J.rangee(v, "bd_mer", "g", 150, 330, IMM + ["villa_tour", "maison_de_maitre"], style="mitoyen", ecart=(0, 5), retrait=(2, 3))
+    J.rangee(v, "rue_plage", "g", 14, 92, BOURG, **M)
+    J.rangee(v, "rue_plage", "d", 14, 92, BOURG + ["pecheur_haute"], **M)
     # faubourgs
     P = dict(style="pavillon", ecart=(6, 10), retrait=(2, 4))
     for r, n in (("rue_vignes", 9), ("rue_moulins", 8), ("rue_depot", 7), ("rue_falaises", 8), ("rue_mouettes", 3), ("route_nord", 5), ("rue_hopital", 4), ("av_est", 7), ("bd_mer", 9), ("av_ouest", 6), ("rue_tilleuls", 3)):

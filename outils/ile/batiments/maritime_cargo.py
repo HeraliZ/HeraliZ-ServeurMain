@@ -204,16 +204,16 @@ def usure(D, C):
 
 def breche(D, C):
     # la déchirure donne dans la cale ouverte. La cloison de la soute (salle à carte) est en x 25 : rien d'abîmé à moins de deux blocs d'elle, ni trou ni rouille
-    bas = {28: (2, 4), 29: (2, 6), 30: (2, 5), 31: (2, 5), 32: (2, 4), 33: (2, 2), 34: (2, 2)}
-    trou = {(x, y) for x, (a, f) in bas.items() for y in range(a, f + 1)} | {(33, 4), (34, 5)}
+    bas = {28: (2, 3), 29: (2, 5), 30: (2, 6), 31: (2, 6), 32: (2, 5), 33: (2, 5), 34: (2, 3), 35: (2, 2)}
+    trou = {(x, y) for x, (a, f) in bas.items() for y in range(a, f + 1)}
     for (x, y) in trou:
         for z in range(5, 8):
             if (x, y, z) in D.b:
                 D.ote(x, y, z)
-    for x, y in ((28, 5), (28, 6), (31, 6), (32, 5), (33, 3), (34, 3), (29, 7), (30, 7), (32, 6), (35, 2), (35, 3)):
+    for x, y in ((28, 4), (28, 5), (29, 6), (30, 7), (31, 7), (32, 6), (33, 6), (32, 7), (34, 4), (34, 5), (35, 3), (36, 2)):
         C.rouille(D, x, y, 1)
-    for x in (29, 33):                                                     # deux membrures encore debout
-        for y in range(2, 7):
+    for x, y0, y1 in ((28, 2, 6), (32, 6, 6), (34, 2, 6)):                 # les membrures : deux debout aux bords du trou, une arrachée
+        for y in range(y0, y1 + 1):
             if D.libre(x, y, 5):
                 D.s(x, y, 5, FER)
 
@@ -317,9 +317,9 @@ def cale(R):
     pile(36, 38, 2, 3, 2, {(36, 2): 1, (36, 3): 1, (37, 2): 1, (38, 3): 3})
     R.pose(33, 2, 1, caisse(0, 0, 1))
     R.pose(34, 2, 2, caisse(0, 0, 1))
-    for x in range(25, 36):                                                # sable entré par la brèche
+    for x in range(26, 37):                                                # sable entré par la brèche
         for z in range(1, 7):
-            f = (z - 1.6) * 0.5 - abs(x - 30) * 0.26
+            f = (z - 1.6) * 0.5 - abs(x - 31) * 0.26
             if f > 0.25 and R.libre(x, 2, z) and x > 25:
                 R.pose(x, 2, z, "sand")
     R.loot(37, 2, -3, "t1_palette_cartons", "south")

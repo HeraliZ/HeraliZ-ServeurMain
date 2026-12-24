@@ -16,7 +16,7 @@ from blocs import avec  # noqa: E402,F401
 from registre import batiment  # noqa: E402,F401
 from volume import CONT, DROITE, GAUCHE, OPP, VEC, Volume, cellule  # noqa: E402,F401
 import _arbres3d as A3  # noqa: E402
-from _degats import (Arbre, arbre_couche, arbre_geant, casser, debris, enlever, g_de, genre, incendie, lierre as _lierre, mur_ouvert, plancher_effondre, tas, toit_effondre,  # noqa: E402,F401
+from _degats import (ESSENCES as _ESSENCES, Arbre, arbre_couche, arbre_geant, casser, debris, enlever, g_de, genre, incendie, lierre as _lierre, mur_ouvert, plancher_effondre, tas, toit_effondre,  # noqa: E402,F401
                      trou_toit, variantes, verdure, _disque)
 
 ZONE = ("vertigny",)
@@ -505,6 +505,47 @@ def geant(v, x, z, y=0, haut=34, d=4, essence="figuier", percer=False, etages=((
                 break
     A.lianes(lianes)
     return out
+
+
+GRIS = "acacia_log"                                                   # écorce grise : les branches en blocs qui partent d'un figuier modelé
+if "gris" not in _ESSENCES:
+    _ESSENCES["gris"] = dict(_ESSENCES["figuier"], bois=GRIS, mousse="mangrove_wood", feuilles=())
+
+
+def figuier(v, x, y, z, troncons=3, quarts=0, percer=False):
+    """Figuier géant modelé (pièces « geant » de _arbres3d) : haut d'environ 8 x troncons + 30, tronc de 5 de diamètre, couronne de 15 de rayon. (x, y, z) : case du milieu du pied, au-dessus du sol.
+    percer : le tronc passe à travers planchers et murs. Le feuillage ne se pose que dans le vide."""
+    if "geant" not in A3.FICHES:
+        geant(v, x, z, y - 1, 8 * troncons + 32, 5, percer=percer, etages=((0.80, 6, 12, 4), (0.96, 3, 6.5, 6)))
+        return
+    for a, b, c, e in A3.figuier(troncons, quarts):
+        p = (x + a, y + b, z + c)
+        if v.dedans(*p) and (v.lire(*p) < 2 or genre(v.lire(*p)) == "plante" or percer and max(abs(a), abs(c)) <= 2 or b < 0):
+            v.pose(*p, e)
+
+
+def fenetres_boisees(v, R, ys, n=5, faces=("south", "north", "east", "west")):
+    """De jeunes bouleaux ont pris racine derrière des vitres tombées et sortent en se penchant (jeune_bouleau de _arbres3d). R : nu extérieur des murs ; ys : planchers possibles."""
+    if "jeune_bouleau" not in A3.FICHES:
+        return 0
+    a, mis, pris = v.alea, 0, []
+    ordre = ("north", "east", "south", "west")
+    for _ in range(260):
+        if mis >= n:
+            break
+        f, y = faces[int(a.integers(len(faces)))], int(ys[int(a.integers(len(ys)))])
+        dx, dz = VEC[f]
+        u = int(a.integers(3, (R[2] - R[0] if dz else R[3] - R[1]) - 2))
+        m = {"south": (R[0] + u, R[3]), "north": (R[0] + u, R[1]), "east": (R[2], R[1] + u), "west": (R[0], R[1] + u)}[f]
+        for k in (2, 1, 3):                                          # le pied, un à trois blocs derrière la façade
+            x, z = m[0] - dx * k, m[1] - dz * k
+            if g_de(v, x, y, z) != "plein" or v.lire(x, y + 1, z) != 1 or any(abs(x - p) + abs(z - q) + abs(y - r) < 9 for p, r, q in pris):
+                continue
+            if all(v.lire(x + dx * i, y + j, z + dz * i) < 2 for i in range(1, k + 2) for j in (2, 3)):
+                if A3.arbre(v, x, y + 1, z, "jeune_bouleau", int(a.integers(len(A3.FICHES["jeune_bouleau"]))), ordre.index(f)):
+                    pris.append((x, y, z)); mis += 1
+                    break
+    return mis
 
 
 def jardiniere(v, cases, y, feuilles="oak", pend=2, terre="rooted_dirt", part=0.8):

@@ -5,6 +5,8 @@
 Une pièce MONTE vers `face` (north, east, south, west), au milieu de sa case. Ses bouts tombent sur les coins des cases : une barre 1x1 qui monte vers
 l'est va du coin bas ouest au coin haut est de la case. Pentes : « 1x1 » (45 degrés), « 1x2 » (douce : monte de 1 pour 2 d'avance),
 « 2x1 » (raide : monte de 2 pour 1), « plate », « droite » (debout) ; le câble a aussi « 1x4 » (très douce).
+« plate » et « droite » passent AU MILIEU de la case. À la suite d'une pente (arche, jante, flèche qui finit à plat), prendre « plate_bas » (sur le bord bas de la
+case) et « droite_bord » (sur son bord arrière, à l'opposé de `face`) : elles continuent la pente sans décrochage. Pour le câble, « plate » est déjà sur le bord.
 
     poutre(v, 10, 1, 5, "east", "1x1", 6, "jaune")        six cases, de (10, 1, 5) à (15, 6, 5) ; le bout suivant commence en (16, 7, 5)
     treillis(v, 10, 8, 5, "east", "1x2", 12, "acier")     flèche de grue douce : douze cases d'avance, six de haut
@@ -15,7 +17,7 @@ l'est va du coin bas ouest au coin haut est de la case. Pentes : « 1x1 » (45 d
 Chaque fonction ne pose que dans les cases libres (forcer=True : partout) et renvoie la case où continuer."""
 VEC = {"north": (0, -1), "east": (1, 0), "south": (0, 1), "west": (-1, 0)}
 OPPOSE = {"north": "south", "south": "north", "east": "west", "west": "east"}
-PENTES = ("1x1", "1x2", "2x1", "plate", "droite", "1x4")
+PENTES = ("1x1", "1x2", "2x1", "plate", "droite", "1x4", "plate_bas", "droite_bord")
 
 
 def pas(pente, i):
@@ -28,10 +30,10 @@ def pas(pente, i):
         return i // 2, i, "2x1_haut" if i % 2 else "2x1_bas"
     if pente == "1x4":
         return i, i // 4, "1x4_%d" % (i % 4 + 1)
-    if pente == "plate":
-        return i, 0, "plate"
-    if pente == "droite":
-        return 0, i, "droite"
+    if pente in ("plate", "plate_bas"):
+        return i, 0, pente
+    if pente in ("droite", "droite_bord"):
+        return 0, i, pente
     raise ValueError("pente inconnue : %s ; choix : %s" % (pente, ", ".join(PENTES)))
 
 

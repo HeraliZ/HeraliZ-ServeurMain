@@ -215,6 +215,9 @@ def creuser(v, al, g):
     v.vide(60, N1 + 1, 8, 75, N1 + 3, 18)
     S["explosifs"] = Salle(v, 84, 24, 91, 32, N1, 3, mur="c:briques_sales", bas=BETON, sol=SOL, plafond=BETON, nom="Dépôt d'explosifs")
     passage(v, 92, 27, 94, 28, N1, 3, sol=SOL)
+    for x0, z0, x1, z1 in NICHES:                                               # niches de refuge : on s'y gare quand un train de berlines passe
+        v.vide(x0, N1 + 1, z0, x1, N1 + 3, z1)
+        v.boite(x0, N1, z0, x1, N1, z1, "gravel")
     # la descenderie : portail en (24, 56), on descend vers le nord
     v.vide(22, N1 + 1, 41, 26, N1 + 4, 44)
     v.boite(22, N1, 41, 26, N1, 44, "gravel")
@@ -500,6 +503,39 @@ def place(v, x, y, z, nom, face):
     return False
 
 
+NICHES = [(26, 20, 29, 22), (92, 42, 94, 45), (84, 52, 87, 54), (34, 44, 36, 47), (72, 36, 75, 38), (62, 47, 65, 48)]
+
+
+def f_galeries_vie(v, al, g):
+    """Conduite d'air comprimé le long des galeries, câbles qui pendent des chapeaux, niches de refuge garnies."""
+    for q in g.gal:
+        P, f = q["p"], q["f"]
+        if not q["voie"]:
+            continue
+        for a, b in zip(P, P[1:]):
+            d = VEC[dirs(a, b)]
+            n = max(abs(b[0] - a[0]), abs(b[1] - a[1]))
+            rx, rz = d[1], -d[0]
+            for t in range(2, n - 1):
+                x, z = a[0] + d[0] * t + rx, a[1] + d[1] * t + rz
+                if v.lire(x, f + 3, z) == 1 and v.lire(x, f + 2, z) == 1 and v.lire(x + rx, f + 3, z + rz) > 1:
+                    v.pose(x, f + 3, z, "d:conduit")
+                if t % 11 == 5 and v.lire(a[0] + d[0] * t, f + q["h"], a[1] + d[1] * t) == 1 and v.lire(a[0] + d[0] * t, f + q["h"] + 1, a[1] + d[1] * t) > 1:
+                    v.pose(a[0] + d[0] * t, f + q["h"], a[1] + d[1] * t, "d:cables_pendants")
+    for k, (x0, z0, x1, z1) in enumerate(NICHES):
+        jeu = (("d:siege_gare", "etagere_mine", "papiers_au_sol"), ("d:tas_charbon[taille=moyen]", "touret_cable", "cables_au_sol"), ("casiers_ecole", "d:siege_gare", "chaise_bois_renversee"))[k % 3]
+        for i, n in enumerate(jeu):
+            for z in range(z0, z1 + 1):
+                ok = False
+                for x in range(x0 + i, x1 + 1):
+                    face = "south" if z == z0 else "north"
+                    if place(v, x, N1 + 1, z, n, face):
+                        ok = True
+                        break
+                if ok:
+                    break
+
+
 def f_eboulement(v, al, g):
     """Au pied du fontis : cadres brisés, berline écrasée, sac d'un mineur."""
     for x, z, a in ((84, 17, "x"), (85, 19, "x"), (91, 17, "z"), (92, 19, "x")):
@@ -636,7 +672,7 @@ def f_bas(v, al, g):
             v.pose(40, y, 7, "stone")
 
 
-FOND = [f_recette, f_pause, f_atelier, f_explosifs, f_galeries, f_eboulement, f_piliers, f_pompes, f_lac, f_bas]
+FOND = [f_recette, f_pause, f_atelier, f_explosifs, f_galeries, f_galeries_vie, f_eboulement, f_piliers, f_pompes, f_lac, f_bas]
 
 
 # ================================================================================================ le carreau

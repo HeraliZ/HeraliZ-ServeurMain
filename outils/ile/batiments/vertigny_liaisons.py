@@ -34,8 +34,21 @@ def _tronc(nom, taille, note, defaut):
         for x, y, z, e in o.get("appuis", ()):                       # marches de fortune pour monter sur le tronc
             v.pose(x, y, z, e)
         planque(v, o)
+        miettes(v)
         bouts(v, k[2], k[-3])
     return f
+
+
+def miettes(v, mini=5):
+    """Bouts de racine ou de branche détachés du tronc : enlevés."""
+    from scipy import ndimage as nd
+    lab, n = nd.label(v.a > 1, np.ones((3, 3, 3), int))
+    t = np.bincount(lab.ravel())
+    for i in range(1, n + 1):
+        if t[i] < mini:
+            m = lab == i
+            if any("_wood" in B.NOMS[int(k)] or "dirt" in B.NOMS[int(k)] or "wall" in B.NOMS[int(k)] for k in np.unique(v.a[m])):
+                v.a[m] = 0
 
 
 def rejets(v, ligne, n):
@@ -204,25 +217,26 @@ def vertigny_figuier(v, alea, o):
     x, z = o.get("pied", [22, 26])
     y0 = o.get("sol", 3)                                             # dernier bloc plein du trottoir
     A1, A2 = o.get("nord", [22, 34, 14]), o.get("sud", [24, 32, 50])     # bouts des deux branches : [x, y où l'on marche, z]
-    geant(v, x, z, y0, 62, 5, percer=False, etages=((0.80, 5, 11, 5), (0.97, 3, 6, 5)), tour=o.get("tour", 40), mousse=0.5)
-    A = Arbre(v, "figuier", True)                                    # la grosse branche passe à l'est du tronc, d'un immeuble à l'autre ; deux fourches la portent
+    figuier(v, x, y0 + 1, z, 4, o.get("quarts", 1))
+    A = Arbre(v, "figuier", False)                                   # la grosse branche passe à l'est du tronc, d'un immeuble à l'autre ; deux fourches la portent
+    A.E = dict(A.E, bois=GRIS, mousse="mangrove_wood")
     ym = (A1[1] + A2[1]) / 2 - 2
     for dz in (-3, 3):
         A.segment((x + .5, ym - 7, z + .5), (A1[0] + .5, ym - 0.6, z + .5 + dz), 1.5, 1.2, mousse=0.4)
-    A.poser(par_dessus=True)
-    arbre_couche(v, (A1[0], A1[1] - 1.9, A1[2]), (A2[0], A2[1] - 1.9, A2[2]), 3, "figuier", cime=0.93, racines=False, feuillage=0.2, percer=True, marches=None, mousse=0.5, lianes=0.12, bouts=False)
+    A.poser()
+    arbre_couche(v, (A1[0], A1[1] - 1.9, A1[2]), (A2[0], A2[1] - 1.9, A2[2]), 3, "gris", cime=0.93, racines=False, feuillage=0.2, percer=True, marches=None, mousse=0.5, lianes=0.12, bouts=False)
     for k in range(5, abs(A2[2] - z) - 5, 4):                        # racines aériennes : elles descendent de la branche sud et cherchent le sol
         a, c = A1[0] - 1 + int(alea.integers(0, 3)), z + k
-        hh = next((h for h in range(A2[1] + 2, y0, -1) if "_wood" in v.nom_de(a, h, c)), None)
+        hh = next((h for h in range(A2[1] + 2, y0, -1) if "_wood" in v.nom_de(a, h, c) or GRIS in v.nom_de(a, h, c)), None)
         if hh:
             for h in range(hh - 1, y0 + int(alea.integers(5, 16)), -1):
                 if v.lire(a, h, c) in (0, 1) or genre(v.lire(a, h, c)) == "plante":
                     v.pose(a, h, c, "andesite_wall")
-    for h in range(y0 + 1, max(A1[1], A2[1]) + 1):                   # lianes sur le tronc, côté sud : on grimpe de la rue à la branche
-        for w in (-1, 0, 1):
-            for k in range(2, 9):
-                p = (x + w, h, z + k)
-                if v.lire(*p) in (0, 1) and "_wood" in v.nom_de(x + w, h, z + k - 1):
-                    v.pose(*p, "vine[north=true]")
-                    break
-    bouts(v, (x + 1, y0 + 1, z + 9), (A2[0], A2[1], A2[2] - 2), (A1[0], A1[1], A1[2] + 2))
+    # une racine aérienne épaisse, contre la branche, couverte de lianes : on grimpe de la rue jusqu'en haut
+    c = z + 7
+    yb = next(h for h in range(max(A1[1], A2[1]) + 3, y0, -1) if v.lire(A1[0], h, c) > 1 and genre(v.lire(A1[0], h, c)) == "plein") + 1
+    e = next(a for a in range(A1[0], A1[0] + 6) if all(v.lire(a, h, c) < 2 or genre(v.lire(a, h, c)) == "plante" for h in range(yb - 4, yb + 2)))
+    for h in range(y0 + 1, yb + 1):
+        v.pose(e + 1, h, c, avec(GRIS, axis="y")); v.pose(e, h, c, "vine[east=true]")
+    v.pose(e, yb + 1, c, "air")
+    bouts(v, (e, y0 + 1, c), (A2[0], A2[1], A2[2] - 2), (A1[0], A1[1], A1[2] + 2))

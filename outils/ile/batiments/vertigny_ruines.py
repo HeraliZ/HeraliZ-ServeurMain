@@ -445,9 +445,7 @@ h.....
     mur_ouvert(v, 42, 21, 30, "east", 7, 7, vegetal=0.5, gravats=False)
     tas(v, 34, 1, 44, 4.5, 2.0, MUR, vegetal=0.8); tas(v, 27, 1, 43, 3.0, 1.5, MUR, vegetal=0.8)
     v.boite(26, 0, 25, 34, 0, 36, "rooted_dirt")
-    geant(v, AX, AZ, 0, 64, 5, percer=True, etages=((0.82, 6, 13.5, 4), (0.96, 3, 6.5, 6)), basses=((95, 26, 17, 3, 3), (158, 30, 17, 3, 1), (290, 28, 15, 4, 2)), tour=20)
-    racines(v, AX, AZ, 1, 11)
-    lianes_tronc(v, AX, AZ, 1, 44)
+    figuier(v, AX, 1, AZ, 4, 0, percer=True)
     # branche maîtresse qui sort par la brèche est : on y marche
     p, q = o.get("branche") or ((AX + 2, 20, AZ + 1), (56, 23, 33))
     branche(v, tuple(p), tuple(q), 1.6)

@@ -47,17 +47,15 @@ def iceberg(g, R, H, fond):
 
 
 def aiguille(g, R, H, fond, sable=False):
-    """Pilier de roche battu par la mer : pied élargi, étranglement à hauteur d'eau, replat d'herbe au sommet."""
-    r = np.random.default_rng(g); on, n2 = _onde(r), int(R * 1.9) + 2; L = []; ph = r.uniform(0, 6.28, 3); inc = r.uniform(-0.10, 0.10, 2)
-    RO, RB, HE, MO = B.ID("sandstone" if sable else "stone"), B.ID("sandstone" if sable else "andesite"), B.ID("grass_block"), B.ID("moss_block")
+    """Pilier de roche battu par la mer : pied large, entaille au ras de l'eau, fût qui s'amincit par bancs, replat d'herbe au sommet."""
+    r = np.random.default_rng(g); on, n2 = _onde(r), int(R * 1.9) + 2; L = []; ph = r.uniform(0, 6.28, 3); inc = r.uniform(-0.12, 0.12, 2); banc = int(r.integers(3, 5)); larg = r.uniform(-0.07, 0.07, 40)
+    RO, RB, HE, MO = B.ID("sandstone" if sable else "stone"), B.ID("sandstone" if sable else "andesite"), B.ID("d:couche_herbe[niveau=8]"), B.ID("moss_block")
     for y in range(-fond, H + 1):
-        t = max(0.0, y / H); k = R * ((1.35 - 0.10 * min(4, -y)) if y < 0 else 0.80 + 0.42 * math.exp(-((t - 0.30) / 0.22) ** 2) - 0.42 * t ** 2.2) * (1 + 0.10 * math.sin(1.3 * y + ph[0]))
-        k = max(k, R * (1.15 + 0.03 * max(0, -y))) if y < 0 else k
-        cx, cz = inc[0] * y + 0.5 * math.sin(0.35 * y + ph[1]), inc[1] * y + 0.5 * math.cos(0.31 * y + ph[2]); banc = RB if (y + int(ph[0] * 3)) % 9 in (0, 1, 2) else RO
+        t = max(0.0, y / H); k = R * (1.32 + 0.04 * min(8, -y)) if y < 0 else R * (1.02 if y < 2 else (1.24 - 0.42 * t ** 0.8 - 0.26 * t ** 4) * (1 + larg[(y // banc) % 40]))         # un même rayon sur toute la hauteur d'un banc
+        cx, cz = inc[0] * (y // banc) * banc + 0.4 * math.sin(0.9 * (y // banc) + ph[1]), inc[1] * (y // banc) * banc + 0.4 * math.cos(0.8 * (y // banc) + ph[2]); roche = RB if (y // banc + int(ph[0] * 3)) % 4 == 0 else RO
         for a in range(-n2, n2 + 1):
             for b in range(-n2, n2 + 1):
-                d = math.hypot(a - cx, b - cz)
-                if d < k * (1 + 0.22 * on(math.atan2(b - cz, a - cx) + 0.05 * y)): L.append((a, y, b, HE if y == H and not sable else MO if y == H - 1 and not sable else banc))
+                if math.hypot(a - cx, b - cz) < k * (1 + 0.20 * on(math.atan2(b - cz, a - cx))): L.append((a, y, b, HE if y == H and not sable else MO if y == H - 1 and not sable else roche))
     return np.array(L, np.int32)
 
 

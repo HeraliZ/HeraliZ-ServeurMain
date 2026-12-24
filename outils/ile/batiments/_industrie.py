@@ -888,70 +888,74 @@ def bruit(v, P, L, pas):
     return np.clip(g[a:a + P, b:b + L], -1, 1)
 
 
-def talus(v, W, haut=5.0, sol=lambda x, z: 1, fond="d:beton_banche", dalle="d:beton_banche_dalle", autre="cobblestone", autre_dalle="cobblestone_slab", pied="gravel", bosses=.3):
-    """Gravats d'un seul tenant : pente d'au plus un bloc par case, demi-blocs, matières par grandes taches, gravier au pied.
-    W : {(x, z): 0 à 1}, où c'est tombé ; sol(x, z) : première case libre avant l'éboulement. Renvoie {(x, z): première case libre après}."""
-    P, L = v.a.shape[1:]
+def gravats_rudes(v, W, haut=4.5, sol=lambda x, z: 1, bloc="d:beton_banche", fin=("gravel", "cobblestone"), rudesse=.9, semis=.10):
+    """Mur ou coque tombé en morceaux : relief irrégulier en demi-blocs, les gros morceaux dépassent, les débris fins restent dans les creux.
+    W : {(x, z): 0 à 1}, où c'est tombé ; sol(x, z) : première case libre avant. Renvoie {(x, z): première case libre après}."""
+    from scipy import ndimage as nd
+    r, (P, L) = v.alea, v.a.shape[1:]
     A, G = np.zeros((P, L)), np.zeros((P, L))
     for x, z in W:
         A[z, x] = W[x, z]
     for z in range(P):
         for x in range(L):
             G[z, x] = sol(x, z)
-    plein = np.minimum(1, A * 2.5)
-    S = np.where(A > 0, G + np.maximum(0, haut * A * (1 + bosses * 1.3 * bruit(v, P, L, 9)) + haut * bosses * .8 * bruit(v, P, L, 5) * plein + .5 * bruit(v, P, L, 3) * plein), G)
-    for _ in range(60):
+    p = np.minimum(1, A * 3)
+    grain = nd.gaussian_filter(r.standard_normal((P, L)), .55) * 1.7                                                # morceaux de deux ou trois blocs, jamais une case sur deux
+    R = haut * A * (1 + .45 * bruit(v, P, L, 10)) + p * (1.0 * bruit(v, P, L, 6) + rudesse * grain)
+    S = np.where(A > 0, G + np.maximum(0, R), G)
+    for _ in range(40):                                                                                             # pas de piquet : jamais plus d'un bloc et demi au-dessus du voisin le plus bas
         M = np.pad(S, 1, mode="edge")
-        N = np.maximum(G, np.minimum(S, np.minimum.reduce([M[:-2, 1:-1], M[2:, 1:-1], M[1:-1, :-2], M[1:-1, 2:]]) + 1))
+        N = np.maximum(G, np.minimum(S, np.sort(np.stack([M[:-2, 1:-1], M[2:, 1:-1], M[1:-1, :-2], M[1:-1, 2:]]), axis=0)[1] + 1.0))
         if np.abs(N - S).max() < 1e-6:
             break
         S = N
-    t1, t2 = bruit(v, P, L, 8), bruit(v, P, L, 4)
+    creux = nd.uniform_filter(S, 5) - S
+    b = bloc if ":" in bloc else bloc
     out = {}
-    for z, x in np.argwhere(S - G >= .25):
+    for z, x in np.argwhere(S - G >= .4):
         z, x = int(z), int(x)
-        e2 = int(round((S[z, x]) * 2))
-        bas, e, d = int(G[z, x]), fond, dalle
-        if t1[z, x] > .3:
-            e, d = autre, autre_dalle
-        if S[z, x] - G[z, x] < 1.4 and t2[z, x] > -.1:
-            e = pied
+        e2, bas = int(round(S[z, x] * 2)), int(G[z, x])
+        fond = creux[z, x] > .22 or S[z, x] - G[z, x] < .9
+        e = fin[int(r.random() < .35)] if fond else b
         y = bas
-        if v.lire(x, bas, z) == 0 and bas > 0:
-            pass
         while y < e2 // 2:
             if v.lire(x, y, z) < 2:
                 v.pose(x, y, z, e)
             y += 1
-        if e2 % 2 and v.lire(x, y, z) < 2:
-            v.pose(x, y, z, d + "[type=bottom]")
+        if e2 % 2 and v.dedans(x, y, z) and v.lire(x, y, z) < 2:
+            v.pose(x, y, z, "cobblestone_slab[type=bottom]" if fond else b + "_dalle[type=bottom]")
             y += 1
+        elif v.dedans(x, y, z) and v.lire(x, y, z) < 2:
+            t = r.random()
+            if fond and t < semis * 2.2:
+                v.pose(x, y, z, "d:gravats[taille=%s]" % ("petit", "moyen", "petit", "grand")[int(r.integers(4))])
+            elif not fond and t < semis:                                                                            # arête cassée en biseau
+                v.pose(x, y, z, b + "_escalier[facing=%s,half=bottom,shape=straight]" % HOR[int(r.integers(4))])
         out[x, z] = y
     return out
 
 
-def pan_penche(v, x, y, z, ang, l, h, incl, mat="d:beton_banche", fers=2):
-    """Morceau de mur tombé, à moitié pris dans les gravats : l de demi-largeur, h de haut, incl en degrés (90 : resté debout), bord cassé et fers tordus. ang : sens de sa longueur."""
+def pan_penche(v, x, y, z, face, l, h, incl, mat="d:beton_banche", fers=3):
+    """Grand morceau de mur planté dans les gravats et penché vers `face` : l de demi-largeur, h de haut, incl en degrés (90 : debout). Un coin cassé, fers à béton tordus sur le bord."""
     r = v.alea
-    ca, sa, ci, si, f = math.cos(math.radians(ang)), math.sin(math.radians(ang)), math.cos(math.radians(incl)), math.sin(math.radians(incl)), r.random() * 6
-    face = min(HOR, key=lambda t: -(VEC[t][0] * -sa + VEC[t][1] * ca))
-    bord = {}
-    for i in range(int(l * 5) + 1):
-        for s in (-1, 1):
-            a = s * i / 5 * 1.0
-            lim = h - 1.1 * abs(math.sin(a * .9 + f)) - 1.6 * (abs(a) / l) ** 3
-            b = -2.0
-            while b <= lim:
-                X, Y, Z = int(round(x + a * ca - b * ci * sa)), int(round(y + b * si)), int(round(z + a * sa + b * ci * ca))
-                if v.dedans(X, Y, Z) and v.lire(X, Y, Z) < 2:
-                    v.pose(X, Y, Z, mat)
-                    bord[s * i] = (X, Y, Z)
-                b += .4
-    l_ = [bord[k] for k in sorted(bord)]
+    (fx, fz), ci, si = VEC[face], math.cos(math.radians(incl)), math.sin(math.radians(incl))
+    ax, az = -fz, fx                                                                                                # sens de la largeur
+    pente, coin = (.35 + .4 * r.random()) * (1 if r.random() < .5 else -1), r.random() * 2
+    haut = {}
+    for i in range(-l, l + 1):
+        lim = h - max(0, pente * i + coin) - (1 if abs(i) == l else 0) - (.8 if (i * 7 + x) % 3 == 0 else 0)
+        b = -3.0
+        while b <= lim:
+            X, Y, Z = int(round(x + i * ax + b * ci * fx)), int(round(y + b * si)), int(round(z + i * az + b * ci * fz))
+            if v.dedans(X, Y, Z) and v.lire(X, Y, Z) < 2:
+                v.pose(X, Y, Z, mat)
+                haut[i] = (X, Y, Z)
+            b += .4
+    q = sorted(haut)
     for k in range(fers):
-        if l_:
-            X, Y, Z = l_[int((k + .5) * len(l_) / fers)]
-            poutre(v, X, Y + 1, Z, face if incl < 75 or k % 2 else OPP[face], ("2x1", "1x1")[k % 2], int(r.integers(2, 4)), "rouille")
+        if q:
+            X, Y, Z = haut[q[int((k + .5) * len(q) / fers)]]
+            cable(v, X, Y + 1, Z, face if k % 2 else OPP[face], ("2x1", "1x1", "2x1")[k % 3], int(r.integers(1, 3)))
 
 
 def lampadaire(v, x, z, face="south", y=1, h=4, allume=False):

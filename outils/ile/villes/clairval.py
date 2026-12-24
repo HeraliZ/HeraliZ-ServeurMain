@@ -72,11 +72,15 @@ def dessiner():
     J.sur_route(v, "petit_barrage", "grand_rue", 18)
     J.sur_route(v, "petit_accident", "pont_neuf", 20)
     # centre : rangées mitoyennes
-    v.remplir("pont_neuf", "g", 146, 236, IMM, "mitoyen", ecart=0, retrait=1)
-    v.remplir("grand_rue", "g", 118, 170, IMM + BOURG, "mitoyen", ecart=0, retrait=1)
-    v.remplir("grand_rue", "d", 116, 172, IMM + BOURG, "mitoyen", ecart=0, retrait=1)
-    v.remplir("grand_rue", "g", 285, 330, BOURG + IMM, "mitoyen", ecart=0, retrait=1)
-    v.remplir("grand_rue", "g", 366, -4, BOURG, "mitoyen", ecart=0, retrait=1)
+    M = dict(style="mitoyen", ecart=0, retrait=1, arriere=2, rangee=2, degats=.2)
+    RUE = ["mitoyenne_boutique", "mitoyenne_oriel", "maison_colombages", "mitoyenne_porche", "mitoyenne_brique", "bourg_echoppe", "bourg_galerie", "bourg_etroite"]
+    g, p = v.rues["grand_rue"], v.rues["pont_neuf"]
+    J.rangee(v, "pont_neuf", "g", p.pres(236, 498), p.pres(231, 428), IMM, style="mitoyen", ecart=0, retrait=1)
+    for c in ("g", "d"):                                              # la vieille rue, du bas de la ville jusqu'au vieux pont
+        J.rangee(v, "grand_rue", c, g.pres(66, 487), g.pres(94, 458), RUE, limite=4, **M)
+        J.rangee(v, "grand_rue", c, g.pres(8, 529), g.pres(54, 498), RUE, limite=4, **M)
+    J.rangee(v, "grand_rue", "g", g.pres(244, 418), g.pres(276, 401), BOURG + IMM, style="mitoyen", ecart=0, retrait=1)
+    J.rangee(v, "grand_rue", "d", g.pres(244, 418), g.pres(276, 401), BOURG + IMM, style="mitoyen", ecart=0, retrait=1)
     v.remplir("grand_rue", "d", 350, -6, MAISONS, "maison", ecart=(5, 8))
     for r in ("rue_jardins", "route_lac", "route_nord", "rue_ecoles", "rue_chateau_eau", "quai_droit", "rue_stade", "pont_neuf", "grand_rue"):
         for c in ("g", "d"):

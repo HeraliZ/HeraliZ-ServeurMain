@@ -6,6 +6,11 @@ Quai est (pêche et passagers) : x -1361 à -1297, bord à z 475. Jetée est ver
 
 Y = 65
 VOIES = []
+# points de vue pour les images et l'essai en vrai jeu : nom, x, y des yeux, z, lacet, tangage
+VUES = [
+    ["depuis_la_mer", -1408, 72, 415, 10, 4], ["quai_ouest", -1398, 67.7, 466, 90, -6], ["remorqueur", -1488, 68.7, 465, 245, 0], ["conteneurs", -1436, 67.7, 489, 70, -8],
+    ["darse", -1358, 67.7, 480, 60, 4], ["quai_est", -1302, 67.7, 480, 100, 0], ["jetee_feu", -1293, 68.7, 452, 180, -4],
+]
 POSES = []
 
 

@@ -105,7 +105,7 @@ LIENS = [
     lien("vertigny_grue_couchee", (430, 108, 225), (493, 98, 222), bas=12), lien("vertigny_tronc_riviere", (504, 74, 322), (432, 85, 312), bas=14, d=4),
     # rive est
     lien("vertigny_passerelle_6", (500, 81, 200), (500, 82, 206), fleche=0.3),
-    lien("vertigny_tronc_ile", (508, 73, 317), (511, 80, 268), bas=10, d=4),
+    lien("vertigny_tronc_ile", (516, 73, 317), (511, 80, 268), bas=10, d=4),
     # en travers de la rue des Tilleuls : il a cassé le coin de l'immeuble de brique
     lien("vertigny_tronc_tilleuls", (358, 78, 299), (407, 85, 309), bas=12, d=4),
 ]
@@ -156,7 +156,7 @@ POSES += [                                                             # tout au
 POSES += [["vertigny_viaduc", 0, 322, 166, 0, {"y": 80, "chevauche": 1}], ["vertigny_pont", 0, 438, 279, 0, {"y": 70, "chevauche": 1, "ouest": 18, "est": 30}]]
 POSES += [["vertigny_inondee", 0, 492, 284, 0, {"y": 66, "chevauche": 1}], ["vertigny_metro", 0, 486, 314, 0, {"y": 70, "chevauche": 1}]]
 POSES += LIENS
-POSES += [["urbain_fontaine", 1, 512, 328, 0, {"y": 70, "chevauche": 1}], ["vertigny_geant", 1, 485, 324, 0, {"y": 70, "chevauche": 1, "haut": 38, "d": 4}], ["vertigny_geant", 2, 505, 294, 0, {"y": 70, "chevauche": 1, "haut": 34, "d": 4}],
+POSES += [["urbain_fontaine", 1, 512, 328, 0, {"y": 70, "chevauche": 1}], ["vertigny_geant", 1, 485, 324, 0, {"y": 70, "chevauche": 1, "troncons": 2}], ["vertigny_geant", 2, 509, 292, 0, {"y": 70, "chevauche": 1, "troncons": 1}],
           ["urbain_refugies", 1, 519, 335, 0, {"y": 70, "chevauche": 1}],
           ["petit_barrage", 1, 471, 384, 0, {"y": 70, "chevauche": 1, "route": 1}], ["petit_bus_travers", 1, 436, 325, 1, {"y": 70, "chevauche": 1, "route": 1}]]      # barrage de police au bout du pont, bus en travers du quai
 
@@ -277,9 +277,9 @@ def amenager(T, poses):
                             break
 
     dl = nd.distance_transform_edt(lac)                                # nénuphars du bras mort et des coins calmes de la rivière
-    nen = lac & (np.where(riv, dl < 2.6, dl < 7)) & (bruit(6, 11) > np.where(riv, 0.66, 0.50))
+    nen = lac & (np.where(riv, dl < 2.6, dl < 7)) & (bruit(6, 11) > np.where(riv, 0.72, 0.52))
     for k, i in np.argwhere(nen):
-        if al.random() < 0.30:
+        if al.random() < 0.20:
             bloc(i, int(eau[k, i]) + 1, k, "lily_pad")
 
     # ---- place : pavés soulevés par les racines, forêt au milieu
@@ -309,6 +309,19 @@ def amenager(T, poses):
     bio[verte] = 5                                                     # une ville au climat de forêt : herbe bien verte, ni palmiers ni herbes sèches au bord de l'eau
     occ[couvert & (occ == 0)] = 8
 
+    # ---- marches d'un bloc et plus près des murs et des rues : un petit soutènement de pierre, jamais une tranche de terre
+    surf = h + n / 8.0
+    bas = np.full((H, L), 999.0)
+    hb = np.full((H, L), 999)
+    for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        bas = np.minimum(bas, np.roll(np.where(lac, 999.0, surf), (a, b), (0, 1)))
+        hb = np.minimum(hb, np.roll(np.where(lac, 999, h), (a, b), (0, 1)))
+    marche = ville & ~lac & (surf - bas >= 0.95) & ((d <= 9) | (dv <= 5)) & ~bord
+    marche[[0, -1]] = marche[:, [0, -1]] = False
+    for k, i in np.argwhere(marche):
+        for y in range(int(hb[k, i]) + 1, int(h[k, i]) + (0 if occ[k, i] in (1, 2) else 1)):
+            bloc(i, y, k, "mossy_stone_bricks" if herbes[k, i] > 0.55 else "stone_bricks")
+
     # ---- rues reprises : herbe dans les fentes, par grandes taches, plus dense au bord
     g1, g2 = bruit(10, 9), bruit(3.2, 10)
     dbord = nd.distance_transform_edt(np.isin(occ, (1, 2)))
@@ -337,7 +350,7 @@ def amenager(T, poses):
     def loin(i, k, e):
         return all((i - a) ** 2 + (k - b) ** 2 > e * e for a, b in pris)
 
-    def planter(X_, Z_, taille, e=7):
+    def planter(X_, Z_, taille, e=7, sortes=("chene", "hetre", "bouleau")):
         i, k = X_ - x0, Z_ - z0
         if not (6 < i < L - 6 and 6 < k < H - 6) or bati[k - 1:k + 2, i - 1:i + 2].any() or couvert[k, i] or lac[k, i] or not loin(i, k, e):
             return False
@@ -347,7 +360,7 @@ def amenager(T, poses):
                 if abs(a) + abs(b) < 2 or al.random() < 0.6:
                     v.pose(i + b, int(h[k + a, i + b]) - Y0, k + a, "rooted_dirt")
         v.pose(i, y + 1, k, "air")
-        if petit_arbre(v, i, y + 1, k, taille):
+        if petit_arbre(v, i, y + 1, k, taille, sortes):
             pris.append((i, k))
             return True
         return False
@@ -364,12 +377,12 @@ def amenager(T, poses):
     for q_ in al.permutation(len(trot))[:1200]:
         k, i = trot[int(q_)]
         if ville[k, i] and len(pris) < 66 and dbord[k, i] <= 2:
-            planter(int(i) + x0, int(k) + z0, (8, 10, 12, 13)[int(al.integers(4))], 17)
+            planter(int(i) + x0, int(k) + z0, (8, 10, 12, 13)[int(al.integers(4))], 17, ("tilleul",) if 384 < i + x0 < 410 else ("platane", "marronnier", "tilleul", "chene"))
     prom = np.argwhere(quai)
     for q_ in al.permutation(len(prom))[:400]:
         k, i = prom[int(q_)]
         if 4 < dr[k, i] < 7 and len(pris) < 84:
-            planter(int(i) + x0, int(k) + z0, 12, 15)
+            planter(int(i) + x0, int(k) + z0, 12, 15, ("platane", "saule", "platane"))
 
     # ---- voitures arrêtées là où elles étaient, lampadaires, mobilier
     AX = {"avenue": 4.5, "rue": 3.5, "ruelle": 2.0}
