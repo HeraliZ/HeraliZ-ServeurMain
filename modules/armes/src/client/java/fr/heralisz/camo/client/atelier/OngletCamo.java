@@ -1,7 +1,7 @@
 package fr.heralisz.camo.client.atelier;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.tacz.guns.api.item.IGun;
-import com.tacz.guns.api.item.attachment.AttachmentType;
 import fr.heralisz.camo.Camo;
 import fr.heralisz.camo.CamoData;
 import fr.heralisz.camo.CollectionVue;
@@ -19,7 +19,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
@@ -36,7 +35,7 @@ import java.util.UUID;
 
 /**
  * Onglet Camo : sous les onglets, le camo de l'arme et le choix « À vie » / « Inventaire », puis les camos du joueur en une
- * rangée de cartes (l'arme photographiée avec le camo) ; en bas, l'aperçu choisi à confirmer. L'arme entière reste visible entre
+ * rangée de cartes (l'image du skin) ; en bas, l'aperçu choisi à confirmer. L'arme entière reste visible entre
  * les deux : un clic lui met le camo (aperçu, chez le joueur seulement) ; « Appliquer » l'envoie au serveur, qui revérifie tout
  * (possession, délai après une mort, arme compatible, camo définitif).
  * <p>
@@ -48,7 +47,7 @@ import java.util.UUID;
 final class OngletCamo implements AtelierArme.Partie {
    private enum Vue { VIE, INVENTAIRE }
 
-   private static final int RANG_H = 28, CARTE_MIN = 62, CARTE_H = 58, ECART = 4, MARGE_BANDE = 4, BANDEAU_H = 40;
+   private static final int RANG_H = 28, CARTE_MIN = 62, CARTE_H = 58, ECART = 4, MARGE_BANDE = 4, BANDEAU_H = 40, IMAGE = 34;
 
    private final AtelierArme a;
    private Vue vue = Vue.VIE;
@@ -58,9 +57,8 @@ final class OngletCamo implements AtelierArme.Partie {
    private Camo apercu;
    private boolean apercuVie;
    private int apercuSlot = -1;
-   /** Copies de l'arme tenue avec chaque camo (cartes) ; refaites si l'arme change. */
-   private final Map<Camo, ItemStack> rendus = new EnumMap<>(Camo.class);
-   private String rendusArme = "";
+   /** Image de chaque skin (cartes). */
+   private final Map<Camo, ResourceLocation> images = new EnumMap<>(Camo.class);
    // état de l'arme et du joueur (construire)
    @Nullable
    private Camo courant;
@@ -114,11 +112,6 @@ final class OngletCamo implements AtelierArme.Partie {
       }
       if (this.apercu == null) this.apercuSlot = -1;
       RefitSkinTab.preview = this.apercu;
-      String cle = gunId + "|" + iGun.getGunDisplayId(gun);
-      if (!cle.equals(this.rendusArme)) {
-         this.rendus.clear();
-         this.rendusArme = cle;
-      }
 
       // le camo de l'arme, à gauche de la première rangée
       this.gw = 206;
@@ -345,13 +338,7 @@ final class OngletCamo implements AtelierArme.Partie {
       g.fillGradient(x + 1, y + 1, x + w - 1, y + h - 1, Ui.argb(tier, 0), Ui.argb(tier, 40));
       Ui.softOutline(g, x + 1, y + 1, w - 2, h - 2, choisie ? Ui.argb(Ui.OR, 255) : surArme ? Ui.argb(Ui.OK, 170) : Ui.argb(0xFFFFFF, survol ? 90 : 26));
       g.fill(x + 1, y + h - 2, x + w - 1, y + h, Ui.argb(tier, 255));
-      // l'arme tenue, photographiée avec ce camo
-      float echelle = 2f;
-      g.pose().pushPose();
-      g.pose().translate(x + w / 2f - 8 * echelle, y + 1, 0);
-      g.pose().scale(echelle, echelle, 1);
-      g.renderItem(this.rendu(c), 0, 0);
-      g.pose().popPose();
+      this.dessinerImage(g, c, x + (w - IMAGE) / 2, y + 2);
       // nom entier, sur deux lignes s'il le faut, à la couleur de son niveau
       List<Component> nom = this.noms.getOrDefault(c, List.of());
       for (int i = 0; i < nom.size(); i++) {
@@ -415,17 +402,19 @@ final class OngletCamo implements AtelierArme.Partie {
    }
 
    // ------------------------------------------------------------------ outils
-   /** L'arme tenue avec ce camo (copie, pour la photo de la carte). */
-   private ItemStack rendu(Camo c) {
-      return this.rendus.computeIfAbsent(c, k -> {
-         ItemStack copie = AtelierArme.arme().copy();
-         CompoundTag tag = copie.getTag();
-         if (tag != null) {
-            for (AttachmentType t : AttachmentType.values()) tag.remove("Attachment" + t.name());
-         }
-         CamoData.set(copie, k);
-         return copie;
+   /**
+    * L'image du skin (64 x 64, celle de son objet), lissée. 24/12 : avant, l'arme en petit, mais TaCZ dessine l'arme sans son
+    * camo dans les écrans : toutes les cartes se ressemblaient.
+    */
+   private void dessinerImage(GuiGraphics g, Camo c, int x, int y) {
+      ResourceLocation image = this.images.computeIfAbsent(c, k -> {
+         ResourceLocation objet = HeraliszCamo.CAMO_ITEMS.get(k).getId();
+         return new ResourceLocation(objet.getNamespace(), "textures/item/" + objet.getPath() + ".png");
       });
+      Minecraft.getInstance().getTextureManager().getTexture(image).setFilter(true, false);
+      RenderSystem.enableBlend();
+      g.blit(image, x, y, IMAGE, IMAGE, 0f, 0f, 64, 64, 64, 64);
+      RenderSystem.disableBlend();
    }
 
    static int couleurTier(Camo.Tier t) {

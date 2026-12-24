@@ -1,0 +1,445 @@
+{
+ "_lisez_moi": [
+  "Skins sur les sacs portés (douze skins, de dos, l'arme assortie), puis les cartes et l'aperçu de l'onglet Camo de l'atelier. Écrit par un programme de l'atelier du 24/12."
+ ],
+ "options": {
+  "monde": "plat",
+  "vue": 6,
+  "largeur": 1920
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "console": "difficulty peaceful"
+  },
+  {
+   "console": "gamerule doDaylightCycle false"
+  },
+  {
+   "console": "gamerule doMobSpawning false"
+  },
+  {
+   "console": "time set 5000"
+  },
+  {
+   "console": "weather clear"
+  },
+  {
+   "console": "op @j"
+  },
+  {
+   "console": "gamemode survival @j"
+  },
+  {
+   "console": "clear @j"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 160 -60 200 0 0"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "fov": 45
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown"
+   ],
+   "distance": 3.4,
+   "ecart": 1.5,
+   "lacet": 196,
+   "objets": {
+    "mainhand": "tacz:modern_kinetic_gun{GunId:\"tacz:ak47\",GunCurrentAmmoCount:30,GunFireMode:\"SEMI\",HasBulletInBarrel:1b,HeraliszCamo:\"phenix\"}"
+   },
+   "curios": {
+    "back": "backpacked:backpack{HeraliszCamo:\"phenix\"}"
+   }
+  },
+  {
+   "attendre": 34
+  },
+  {
+   "capture": "s00_phenix"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown"
+   ],
+   "distance": 3.4,
+   "ecart": 1.5,
+   "lacet": 196,
+   "objets": {
+    "mainhand": "tacz:modern_kinetic_gun{GunId:\"tacz:ak47\",GunCurrentAmmoCount:30,GunFireMode:\"SEMI\",HasBulletInBarrel:1b,HeraliszCamo:\"dragon\"}"
+   },
+   "curios": {
+    "back": "backpacked:backpack_hiking_black{HeraliszCamo:\"dragon\"}"
+   }
+  },
+  {
+   "attendre": 34
+  },
+  {
+   "capture": "s01_dragon"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown"
+   ],
+   "distance": 3.4,
+   "ecart": 1.5,
+   "lacet": 196,
+   "objets": {
+    "mainhand": "tacz:modern_kinetic_gun{GunId:\"tacz:ak47\",GunCurrentAmmoCount:30,GunFireMode:\"SEMI\",HasBulletInBarrel:1b,HeraliszCamo:\"abysses\"}"
+   },
+   "curios": {
+    "back": "backpacked:backpack{HeraliszCamo:\"abysses\"}"
+   }
+  },
+  {
+   "attendre": 34
+  },
+  {
+   "capture": "s02_abysses"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown"
+   ],
+   "distance": 3.4,
+   "ecart": 1.5,
+   "lacet": 196,
+   "objets": {
+    "mainhand": "tacz:modern_kinetic_gun{GunId:\"tacz:ak47\",GunCurrentAmmoCount:30,GunFireMode:\"SEMI\",HasBulletInBarrel:1b,HeraliszCamo:\"singularity\"}"
+   },
+   "curios": {
+    "back": "backpacked:backpack_hiking_black{HeraliszCamo:\"singularity\"}"
+   }
+  },
+  {
+   "attendre": 34
+  },
+  {
+   "capture": "s03_singularity"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown"
+   ],
+   "distance": 3.4,
+   "ecart": 1.5,
+   "lacet": 196,
+   "objets": {
+    "mainhand": "tacz:modern_kinetic_gun{GunId:\"tacz:ak47\",GunCurrentAmmoCount:30,GunFireMode:\"SEMI\",HasBulletInBarrel:1b,HeraliszCamo:\"sakura\"}"
+   },
+   "curios": {
+    "back": "backpacked:backpack{HeraliszCamo:\"sakura\"}"
+   }
+  },
+  {
+   "attendre": 34
+  },
+  {
+   "capture": "s04_sakura"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown"
+   ],
+   "distance": 3.4,
+   "ecart": 1.5,
+   "lacet": 196,
+   "objets": {
+    "mainhand": "tacz:modern_kinetic_gun{GunId:\"tacz:ak47\",GunCurrentAmmoCount:30,GunFireMode:\"SEMI\",HasBulletInBarrel:1b,HeraliszCamo:\"pull_noel\"}"
+   },
+   "curios": {
+    "back": "backpacked:backpack_hiking_black{HeraliszCamo:\"pull_noel\"}"
+   }
+  },
+  {
+   "attendre": 34
+  },
+  {
+   "capture": "s05_pull_noel"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown"
+   ],
+   "distance": 3.4,
+   "ecart": 1.5,
+   "lacet": 196,
+   "objets": {
+    "mainhand": "tacz:modern_kinetic_gun{GunId:\"tacz:ak47\",GunCurrentAmmoCount:30,GunFireMode:\"SEMI\",HasBulletInBarrel:1b,HeraliszCamo:\"neon\"}"
+   },
+   "curios": {
+    "back": "backpacked:backpack{HeraliszCamo:\"neon\"}"
+   }
+  },
+  {
+   "attendre": 34
+  },
+  {
+   "capture": "s06_neon"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown"
+   ],
+   "distance": 3.4,
+   "ecart": 1.5,
+   "lacet": 196,
+   "objets": {
+    "mainhand": "tacz:modern_kinetic_gun{GunId:\"tacz:ak47\",GunCurrentAmmoCount:30,GunFireMode:\"SEMI\",HasBulletInBarrel:1b,HeraliszCamo:\"joyau_imperial\"}"
+   },
+   "curios": {
+    "back": "backpacked:backpack_hiking_black{HeraliszCamo:\"joyau_imperial\"}"
+   }
+  },
+  {
+   "attendre": 34
+  },
+  {
+   "capture": "s07_joyau_imperial"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown"
+   ],
+   "distance": 3.4,
+   "ecart": 1.5,
+   "lacet": 196,
+   "objets": {
+    "mainhand": "tacz:modern_kinetic_gun{GunId:\"tacz:ak47\",GunCurrentAmmoCount:30,GunFireMode:\"SEMI\",HasBulletInBarrel:1b,HeraliszCamo:\"chaines_enfer\"}"
+   },
+   "curios": {
+    "back": "backpacked:backpack{HeraliszCamo:\"chaines_enfer\"}"
+   }
+  },
+  {
+   "attendre": 34
+  },
+  {
+   "capture": "s08_chaines_enfer"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown"
+   ],
+   "distance": 3.4,
+   "ecart": 1.5,
+   "lacet": 196,
+   "objets": {
+    "mainhand": "tacz:modern_kinetic_gun{GunId:\"tacz:ak47\",GunCurrentAmmoCount:30,GunFireMode:\"SEMI\",HasBulletInBarrel:1b,HeraliszCamo:\"borealis\"}"
+   },
+   "curios": {
+    "back": "backpacked:backpack_hiking_black{HeraliszCamo:\"borealis\"}"
+   }
+  },
+  {
+   "attendre": 34
+  },
+  {
+   "capture": "s09_borealis"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown"
+   ],
+   "distance": 3.4,
+   "ecart": 1.5,
+   "lacet": 196,
+   "objets": {
+    "mainhand": "tacz:modern_kinetic_gun{GunId:\"tacz:ak47\",GunCurrentAmmoCount:30,GunFireMode:\"SEMI\",HasBulletInBarrel:1b,HeraliszCamo:\"gold\"}"
+   },
+   "curios": {
+    "back": "backpacked:backpack{HeraliszCamo:\"gold\"}"
+   }
+  },
+  {
+   "attendre": 34
+  },
+  {
+   "capture": "s10_gold"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown"
+   ],
+   "distance": 3.4,
+   "ecart": 1.5,
+   "lacet": 196,
+   "objets": {
+    "mainhand": "tacz:modern_kinetic_gun{GunId:\"tacz:ak47\",GunCurrentAmmoCount:30,GunFireMode:\"SEMI\",HasBulletInBarrel:1b,HeraliszCamo:\"patine\"}"
+   },
+   "curios": {
+    "back": "backpacked:backpack_hiking_black{HeraliszCamo:\"patine\"}"
+   }
+  },
+  {
+   "attendre": 34
+  },
+  {
+   "capture": "s11_patine"
+  },
+  {
+   "persos": []
+  },
+  {
+   "cacher_hud": false
+  },
+  {
+   "fov": 70
+  },
+  {
+   "console": "item replace entity @j hotbar.0 with tacz:modern_kinetic_gun{GunId:\"tacz:m4a1\",GunCurrentAmmoCount:30,GunFireMode:\"SEMI\",HasBulletInBarrel:1b}"
+  },
+  {
+   "case": 0
+  },
+  {
+   "console": "camos ajouter @j dragon"
+  },
+  {
+   "console": "camos ajouter @j phenix"
+  },
+  {
+   "console": "camos ajouter @j abysses"
+  },
+  {
+   "console": "camos ajouter @j singularity"
+  },
+  {
+   "console": "camos ajouter @j gold"
+  },
+  {
+   "console": "camos ajouter @j sakura"
+  },
+  {
+   "console": "camos ajouter @j dark_matter"
+  },
+  {
+   "console": "camos ajouter @j black_ice"
+  },
+  {
+   "console": "camos ajouter @j neon"
+  },
+  {
+   "console": "camos ajouter @j prisme"
+  },
+  {
+   "console": "camos ajouter @j guirlande"
+  },
+  {
+   "console": "camos ajouter @j borealis"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "ecran": "com.tacz.guns.client.gui.GunRefitScreen"
+  },
+  {
+   "attendre": 50
+  },
+  {
+   "clic": [
+    307,
+    111
+   ]
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "capture": "a0_cartes"
+  },
+  {
+   "clic": [
+    153,
+    345
+   ]
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "capture": "a1_apercu"
+  },
+  {
+   "clic": [
+    354,
+    345
+   ]
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "capture": "a2_apercu"
+  },
+  {
+   "clic": [
+    555,
+    345
+   ]
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "capture": "a3_apercu"
+  },
+  {
+   "clic": [
+    757,
+    345
+   ]
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "capture": "a4_apercu"
+  },
+  {
+   "clic": [
+    958,
+    345
+   ]
+  },
+  {
+   "attendre": 45
+  },
+  {
+   "capture": "a5_apercu"
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "fin": true
+  }
+ ]
+}
