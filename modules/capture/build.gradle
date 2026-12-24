@@ -10,11 +10,8 @@ apply from: rootProject.file('gradle/module-coupe.gradle')
 dependencies {
     // étape « tir_cible » : vraie arme de TaCZ (le mod est toujours là sur le client d'essai)
     compileOnly fg.deobf("blank:tacz-1.20.1:1.1.8-hotfix")
-<<<<<<< ours
     // étape « conduire » : véhicules de Limitless Vehicle (toujours là aussi)
     compileOnly fg.deobf("blank:ywzj_vehicle:0.5.10-fuse")
-=======
     // étape « foule » : joueurs habillés de la tête aux pieds, pièces et sac des emplacements Curios compris
     compileOnly fg.deobf("blank:curios-forge:5.14.1")
->>>>>>> theirs
 }
