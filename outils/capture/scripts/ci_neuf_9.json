@@ -1,0 +1,352 @@
+{
+ "_lisez_moi": [
+  "Nouvelle carte (outils/ile, Release « carte-ile ») : une photo par endroit. Écrit par un programme de l'atelier du 24/12."
+ ],
+ "options": {
+  "vue": 8,
+  "largeur": 1600,
+  "carte": "carte-ile"
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -738.0 77.70 812.0 92 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -738.0 0 812.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 92 -4"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    92,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "valmont_montee_nord"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -716.0 74.58 832.0 300 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -716.0 0 832.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 300 0"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    300,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "valmont_moulin"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -652.0 78.45 912.0 0 -8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -652.0 0 912.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 0 -8"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    0,
+    -8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "valmont_eglise"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -650.0 92.63 930.0 140 8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -650.0 0 930.0 positioned over motion_blocking_no_leaves run tp @j ~ ~12.38 ~ 140 8"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    140,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "valmont_vue_du_bourg"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -826.0 85.33 872.0 180 -6"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -826.0 0 872.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 180 -6"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    180,
+    -6
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "valmont_mairie"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -746.0 78.20 905.0 180 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -746.0 0 905.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 180 0"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    180,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "valmont_rue_tanneurs"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -600.0 81.95 812.0 230 2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -600.0 0 812.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 230 2"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    230,
+    2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "valmont_ferme"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -630.0 80.08 782.0 215 2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -630.0 0 782.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 215 2"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    215,
+    2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "valmont_champs"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -640.0 85.20 990.0 40 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -640.0 0 990.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 40 0"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    40,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "valmont_gare"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -451.0 52.00 1556.5 270 4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    270,
+    4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "zz_egouts_egouts_galerie"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -420.6 52.00 1548.5 315 8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    315,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "zz_egouts_egouts_bassin"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -344.4 52.00 1660.5 52 8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    52,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "zz_egouts_egouts_campement"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -312.5 52.00 1607.5 150 8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    150,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "zz_egouts_egouts_refuge"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -361.4 52.00 1615.5 52 8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    52,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "zz_egouts_egouts_pompes"
+  },
+  {
+   "console": "diag etat"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "fin": true
+  }
+ ]
+}

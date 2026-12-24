@@ -1,0 +1,358 @@
+{
+ "_lisez_moi": [
+  "Nouvelle carte (outils/ile, Release « carte-ile ») : une photo par endroit. Écrit par un programme de l'atelier du 24/12."
+ ],
+ "options": {
+  "vue": 8,
+  "largeur": 1600,
+  "carte": "carte-ile"
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1398.0 65.58 557.0 200 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -1398.0 0 557.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 200 0"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    200,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "port_anse"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1312.0 66.70 545.0 180 -6"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -1312.0 0 545.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 180 -6"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    180,
+    -6
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "port_capitainerie"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1344.0 72.95 640.0 200 4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -1344.0 0 640.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 200 4"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    200,
+    4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "port_grande_rue"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1418.0 77.08 735.0 190 4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -1418.0 0 735.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 190 4"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    190,
+    4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "port_terrasse_haute"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1330.0 90.13 690.0 175 14"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -1330.0 0 690.0 positioned over motion_blocking_no_leaves run tp @j ~ ~14.38 ~ 175 14"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    175,
+    14
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "port_vue_du_port"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1440.0 67.20 595.0 95 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -1440.0 0 595.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 95 0"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    95,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "port_rue_des_filets"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1420.0 71.58 650.0 180 4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -1420.0 0 650.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 180 4"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    180,
+    4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "port_montee"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1170.0 71.83 650.0 270 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -1170.0 0 650.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 270 0"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    270,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "port_gare"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1545.0 66.08 560.0 200 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -1545.0 0 560.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 200 0"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    200,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "port_plage"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1480.0 65.45 522.0 300 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -1480.0 0 522.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 300 0"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    300,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "port_entrepots"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1330.0 76.08 1256.0 172 -14"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1330.0 0 1256.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 172 -14"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    172,
+    -14
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "radio_centrale_place"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1352.0 69.95 1112.0 25 -14"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1352.0 0 1112.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 25 -14"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    25,
+    -14
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "radio_centrale_gravats"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1398.0 125.13 1112.0 48 27"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1398.0 0 1112.0 positioned over motion_blocking_no_leaves run tp @j ~ ~60.38 ~ 48 27"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    48,
+    27
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "radio_centrale_haut"
+  },
+  {
+   "console": "diag etat"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "fin": true
+  }
+ ]
+}

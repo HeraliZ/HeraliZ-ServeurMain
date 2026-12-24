@@ -1,0 +1,340 @@
+{
+ "_lisez_moi": [
+  "Nouvelle carte (outils/ile, Release « carte-ile ») : une photo par endroit. Écrit par un programme de l'atelier du 24/12."
+ ],
+ "options": {
+  "vue": 8,
+  "largeur": 1600,
+  "carte": "carte-ile"
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 478.0 95.75 -28.0 140 4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 478.0 0 -28.0 positioned over motion_blocking_no_leaves run tp @j ~ ~20.38 ~ 140 4"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    140,
+    4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "barrage_barrage_aval"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 412.0 70.70 -46.0 205 -14"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 412.0 0 -46.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 205 -14"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    205,
+    -14
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "barrage_barrage_pied"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 402.0 94.18 -92.0 250 2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    250,
+    2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "barrage_barrage_crete"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 470.0 100.38 -150.0 35 12"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 470.0 0 -150.0 positioned over motion_blocking_no_leaves run tp @j ~ ~12.38 ~ 35 12"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    35,
+    12
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "barrage_barrage_lac"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 430.0 69.08 -70.0 262 2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    262,
+    2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "barrage_usine_dedans"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 496.0 94.08 -296.0 90 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 496.0 0 -296.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 90 -4"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    90,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "barrage_gardien"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 392.0 95.38 -76.0 262 8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    262,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "barrage_vannes"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 141.0 75.70 420.0 320 2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 141.0 0 420.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 320 2"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    320,
+    2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "clairval_place_du_marche"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 146.0 75.08 436.0 190 -8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 146.0 0 436.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 190 -8"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    190,
+    -8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "clairval_mairie"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 200.0 77.08 412.0 75 -2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 200.0 0 412.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 75 -2"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    75,
+    -2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "clairval_grand_rue"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 234.0 75.08 446.0 180 -10"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 234.0 0 446.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 180 -10"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    180,
+    -10
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "clairval_eglise"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 168.0 73.70 476.0 150 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 168.0 0 476.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 150 0"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    150,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "clairval_quai"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 131.0 73.33 497.0 200 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 131.0 0 497.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 200 -4"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    200,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "clairval_moulin"
+  },
+  {
+   "console": "diag etat"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "fin": true
+  }
+ ]
+}

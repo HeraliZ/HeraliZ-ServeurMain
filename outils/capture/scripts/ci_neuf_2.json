@@ -1,0 +1,382 @@
+{
+ "_lisez_moi": [
+  "Nouvelle carte (outils/ile, Release « carte-ile ») : une photo par endroit. Écrit par un programme de l'atelier du 24/12."
+ ],
+ "options": {
+  "vue": 8,
+  "largeur": 1600,
+  "carte": "carte-ile"
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 146.0 73.20 462.0 60 2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 146.0 0 462.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 60 2"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    60,
+    2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "clairval_moulin_du_quai"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 78.0 72.45 474.0 235 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 78.0 0 474.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 235 0"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    235,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "clairval_vieux_pont"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 40.0 74.33 440.0 60 3"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 40.0 0 440.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 60 3"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    60,
+    3
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "clairval_rue_des_jardins"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 160.0 73.08 253.0 340 2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 160.0 0 253.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 340 2"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    340,
+    2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "clairval_ecole"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 84.0 75.75 645.0 215 8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 84.0 0 645.0 positioned over motion_blocking_no_leaves run tp @j ~ ~1.38 ~ 215 8"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    215,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "clairval_stade"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 226.0 75.83 612.0 270 2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 226.0 0 612.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 270 2"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    270,
+    2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "clairval_supermarche"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 233.0 74.20 545.0 175 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 233.0 0 545.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 175 0"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    175,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "clairval_pont_neuf"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 55.0 77.45 309.0 84 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 55.0 0 309.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 84 0"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    84,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "clairval_ferme"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -155.2 83.95 521.1 80 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -155.2 0 521.1 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 80 0"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    80,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "hameaux_valdoree"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 141.0 84.58 22.8 220 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 141.0 0 22.8 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 220 0"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    220,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "hameaux_saint_aubert"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 127.0 116.75 28.0 270 26"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 127.0 0 28.0 positioned over motion_blocking_no_leaves run tp @j ~ ~32.38 ~ 270 26"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    270,
+    26
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "hameaux_saint_aubert_haut"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -113.5 82.45 289.5 130 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -113.5 0 289.5 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 130 0"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    130,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "hameaux_les_etangs"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -96.0 116.75 204.0 0 26"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -96.0 0 204.0 positioned over motion_blocking_no_leaves run tp @j ~ ~32.38 ~ 0 26"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    0,
+    26
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "hameaux_les_etangs_haut"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -628.5 85.33 181.5 300 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -628.5 0 181.5 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 300 0"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    300,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "hameaux_rochebrune"
+  },
+  {
+   "console": "diag etat"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "fin": true
+  }
+ ]
+}

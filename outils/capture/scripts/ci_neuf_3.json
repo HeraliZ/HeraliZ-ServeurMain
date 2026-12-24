@@ -1,0 +1,382 @@
+{
+ "_lisez_moi": [
+  "Nouvelle carte (outils/ile, Release « carte-ile ») : une photo par endroit. Écrit par un programme de l'atelier du 24/12."
+ ],
+ "options": {
+  "vue": 8,
+  "largeur": 1600,
+  "carte": "carte-ile"
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -570.0 114.38 237.0 90 26"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -570.0 0 237.0 positioned over motion_blocking_no_leaves run tp @j ~ ~32.38 ~ 90 26"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    90,
+    26
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "hameaux_rochebrune_haut"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 211.5 74.08 693.5 270 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 211.5 0 693.5 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 270 0"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    270,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "hameaux_fontclaire"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 628.5 82.08 720.5 270 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 628.5 0 720.5 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 270 0"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    270,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "hameaux_montoire"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -969.5 72.70 302.5 230 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -969.5 0 302.5 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 230 0"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    230,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "hameaux_la_combe"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -215.4 82.20 1039.1 100 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -215.4 0 1039.1 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 100 0"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    100,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "hameaux_pont_rouge"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -888.2 80.70 -199.9 30 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -888.2 0 -199.9 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 30 0"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    30,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "hameaux_bois_noir"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -841.0 111.50 -192.0 90 26"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -841.0 0 -192.0 positioned over motion_blocking_no_leaves run tp @j ~ ~32.38 ~ 90 26"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    90,
+    26
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "hameaux_bois_noir_haut"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1035.5 73.95 1538.5 20 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -1035.5 0 1538.5 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 20 0"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    20,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "hameaux_lavandou"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1014.0 120.50 1461.0 45 26"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -1014.0 0 1461.0 positioned over motion_blocking_no_leaves run tp @j ~ ~32.38 ~ 45 26"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    45,
+    26
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "hameaux_lavandou_haut"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 645.5 83.33 -349.5 270 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 645.5 0 -349.5 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 270 0"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    270,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "hameaux_hautecol"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 984.5 77.83 932.5 140 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 984.5 0 932.5 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 140 0"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    140,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "hameaux_rive_est"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1362.0 63.71 748.0 0 -0.1"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 1362.0 0 748.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 0 -0.1"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    0.0,
+    -0.1
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "petits_lieux_cabane_rondins"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 288.5 82.58 176.0 180 -6"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 288.5 0 176.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 180 -6"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    180.0,
+    -6.0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "petits_lieux_ruine_ferme"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 760.1 82.45 -776.7 120 4.3"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned 760.1 0 -776.7 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 120 4.3"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    120.0,
+    4.3
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "petits_lieux_station_service"
+  },
+  {
+   "console": "diag etat"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "fin": true
+  }
+ ]
+}
