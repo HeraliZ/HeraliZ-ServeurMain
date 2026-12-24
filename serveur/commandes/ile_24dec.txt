@@ -1,0 +1,286 @@
+# 24/12 : réglages de la nouvelle île, juste après la bascule de la carte (écrit par jeu.py, à relancer avec lui ; ne pas modifier à la main).
+# Envoyé par le workflow « Commandes du serveur » (lot ile_24dec). Une commande de console par ligne.
+
+# Bordure (centre de l'île), train, points de quête restés sur l'ancienne carte
+worldborder center 0 0
+worldborder set 4500
+train reseau reseau_v4
+train actif true
+quete points vider_carte confirmer
+
+# Protection de toute la carte (WorldGuard) : ni bloc, ni seau, ni feu hors des bases ; ouvrir, conduire et se battre restent permis
+rg flag __global__ -w dayz_map passthrough deny
+rg flag __global__ -w dayz_map interact allow
+rg flag __global__ -w dayz_map use allow
+rg flag __global__ -w dayz_map chest-access allow
+rg flag __global__ -w dayz_map pvp allow
+rg flag __global__ -w dayz_map ride allow
+rg flag __global__ -w dayz_map fire-spread deny
+rg flag __global__ -w dayz_map lava-fire deny
+
+# Drapeaux des 15 territoires (centreFixe : le centre de la zone ne bouge pas)
+territoire drapeau valmont en -698 72 833 sud
+territoire drapeau tcherno en -313 69 1513 nord
+territoire drapeau marbois en -1381 82 -167 nord
+territoire drapeau belcourt en -807 67 -991 ouest
+territoire drapeau port en -1318 72 638 ouest
+territoire drapeau mirage en 1329 71 251 nord
+territoire drapeau clairval en 143 74 463 sud
+territoire drapeau gaz en 554 67 1278 sud
+territoire drapeau aerodrome en 60 76 -950 nord
+territoire drapeau base_sentinelle en 1039 89 -564 sud
+territoire drapeau silo en -1406 91 -857 est
+territoire drapeau prison en 1582 77 -1084 est
+territoire drapeau arctique en -302 70 -1502 sud
+territoire drapeau radio en 1221 80 1331 est
+territoire drapeau vertigny en 476 71 294 sud
+
+# Noms de la carte M : gares, villages, lieux (les villes ont le leur par les territoires ; les deux bunkers n'y sont pas)
+execute in minecraft:overworld positioned -341 100 1206 run carte lieu ajouter gare Gare de Bellerive
+execute in minecraft:overworld positioned -660 100 1026 run carte lieu ajouter gare Gare de Valmont
+execute in minecraft:overworld positioned -1118 100 663 run carte lieu ajouter gare Gare de Port-Margot
+execute in minecraft:overworld positioned -1198 100 -190 run carte lieu ajouter gare Gare de Marbois
+execute in minecraft:overworld positioned -790 100 -838 run carte lieu ajouter gare Gare de Belcourt
+execute in minecraft:overworld positioned 60 100 -770 run carte lieu ajouter gare Gare de l'Aérodrome
+execute in minecraft:overworld positioned 986 100 250 run carte lieu ajouter gare Gare de Mirage
+execute in minecraft:overworld positioned 1115 100 1072 run carte lieu ajouter gare Gare de Radio
+execute in minecraft:overworld positioned 622 100 1110 run carte lieu ajouter gare Gare de Gaz
+execute in minecraft:overworld positioned 95 100 912 run carte lieu ajouter gare Gare de Clairval-le-Lac
+execute in minecraft:overworld positioned -196 100 532 run carte lieu ajouter village Val-Dorée
+execute in minecraft:overworld positioned 186 100 40 run carte lieu ajouter village Saint-Aubert
+execute in minecraft:overworld positioned -61 100 258 run carte lieu ajouter village Les Étangs
+execute in minecraft:overworld positioned -644 100 229 run carte lieu ajouter village Rochebrune
+execute in minecraft:overworld positioned 210 100 741 run carte lieu ajouter village Fontclaire
+execute in minecraft:overworld positioned 680 100 754 run carte lieu ajouter village Montoire
+execute in minecraft:overworld positioned -1000 100 319 run carte lieu ajouter village La Combe
+execute in minecraft:overworld positioned -229 100 1006 run carte lieu ajouter village Pont-Rouge
+execute in minecraft:overworld positioned -879 100 -190 run carte lieu ajouter village Bois-Noir
+execute in minecraft:overworld positioned -1086 100 1475 run carte lieu ajouter village Anse-Claire
+execute in minecraft:overworld positioned 682 100 -419 run carte lieu ajouter village Hautecol
+execute in minecraft:overworld positioned 907 100 984 run carte lieu ajouter village Rive-Est
+execute in minecraft:overworld positioned -1880 100 330 run carte lieu ajouter usine Plateforme pétrolière
+execute in minecraft:overworld positioned 1840 100 1725 run carte lieu ajouter point Labo sous-marin
+execute in minecraft:overworld positioned -1414 100 1512 run carte lieu ajouter point Pointe du phare
+execute in minecraft:overworld positioned -980 100 1665 run carte lieu ajouter point Cargo échoué
+execute in minecraft:overworld positioned 430 100 -150 run carte lieu ajouter usine Barrage
+execute in minecraft:overworld positioned -418 100 -598 run carte lieu ajouter point Observatoire
+execute in minecraft:overworld positioned -1047 100 146 run carte lieu ajouter usine Mine de la Combe
+execute in minecraft:overworld positioned 607 100 603 run carte lieu ajouter usine Carrière
+execute in minecraft:overworld positioned -1111 100 1216 run carte lieu ajouter point Ruines du château
+execute in minecraft:overworld positioned -50 100 900 run carte lieu ajouter village Camping du lac
+execute in minecraft:overworld positioned 692 100 -984 run carte lieu ajouter usine Éoliennes
+execute in minecraft:overworld positioned 345 100 911 run carte lieu ajouter usine Casse auto
+execute in minecraft:overworld positioned 1031 100 646 run carte lieu ajouter point Petite oasis
+execute in minecraft:overworld positioned -1660 100 48 run carte lieu ajouter point Avion écrasé
+
+# 28 zones d'extraction (rayon 8) en rotation, puis leur nom affiché
+execute in minecraft:overworld positioned 1081.5 63.5 -1000.5 run extraction create plage_base_sentinelle 8
+execute in minecraft:overworld positioned -754.5 104 -682.5 run extraction create prairie_belcourt 8
+execute in minecraft:overworld positioned 517.5 98.5 -676.5 run extraction create prairie_aerodrome 8
+execute in minecraft:overworld positioned -1534.5 104.5 -604.5 run extraction create alpage_silo 8
+execute in minecraft:overworld positioned 1405.5 76 -562.5 run extraction create dunes_base_sentinelle 8
+execute in minecraft:overworld positioned -676.5 72.625 -172.5 run extraction create clairiere_bois_noir 8
+execute in minecraft:overworld positioned 1135.5 78.625 -124.5 run extraction create dunes_mirage 8
+execute in minecraft:overworld positioned 193.5 88.75 -112.5 run extraction create clairiere_saint_aubert 8
+execute in minecraft:overworld positioned -262.5 89 -100.5 run extraction create prairie_saint_aubert 8
+execute in minecraft:overworld positioned 1597.5 78.625 -64.5 run extraction create sables_mirage 8
+execute in minecraft:overworld positioned 661.5 77.5 -34.5 run extraction create dunes_barrage 8
+execute in minecraft:overworld positioned -1024.5 96 67.5 run extraction create prairie_mine 8
+execute in minecraft:overworld positioned -1492.5 63.5 289.5 run extraction create plage_port_margot 8
+execute in minecraft:overworld positioned 859.5 88.625 367.5 run extraction create erg_mirage 8
+execute in minecraft:overworld positioned -538.5 87.625 565.5 run extraction create prairie_valmont 8
+execute in minecraft:overworld positioned -898.5 81.625 595.5 run extraction create clairiere_valmont 8
+execute in minecraft:overworld positioned 385.5 67.375 709.5 run extraction create rive_fontclaire 8
+execute in minecraft:overworld positioned 1321.5 64.5 751.5 run extraction create reg_mirage 8
+execute in minecraft:overworld positioned 1723.5 63 787.5 run extraction create plage_mirage 8
+execute in minecraft:overworld positioned 925.5 87.125 823.5 run extraction create lande_rive_est 8
+execute in minecraft:overworld positioned -1690.5 78.5 829.5 run extraction create rive_port_margot 8
+execute in minecraft:overworld positioned -100.5 76.75 1081.5 run extraction create prairie_pont_rouge 8
+execute in minecraft:overworld positioned -1348.5 65 1123.5 run extraction create plage_chateau 8
+execute in minecraft:overworld positioned 1615.5 64 1201.5 run extraction create plage_radio 8
+execute in minecraft:overworld positioned -808.5 110.5 1321.5 run extraction create alpage_bellerive 8
+execute in minecraft:overworld positioned 805.5 66.125 1465.5 run extraction create lande_gaz 8
+execute in minecraft:overworld positioned -1162.5 77 1603.5 run extraction create clairiere_anse_claire 8
+execute in minecraft:overworld positioned 1057.5 80.5 1777.5 run extraction create clairiere_radio 8
+extraction label plage_base_sentinelle Plage de la Base Sentinelle
+extraction label prairie_belcourt Prairie de Belcourt
+extraction label prairie_aerodrome Prairie de l'Aérodrome
+extraction label alpage_silo Alpage du Silo
+extraction label dunes_base_sentinelle Dunes de la Base Sentinelle
+extraction label clairiere_bois_noir Clairière de Bois-Noir
+extraction label dunes_mirage Dunes de Mirage
+extraction label clairiere_saint_aubert Clairière de Saint-Aubert
+extraction label prairie_saint_aubert Prairie de Saint-Aubert
+extraction label sables_mirage Sables de Mirage
+extraction label dunes_barrage Dunes du Barrage
+extraction label prairie_mine Prairie de la Mine
+extraction label plage_port_margot Plage de Port-Margot
+extraction label erg_mirage Erg de Mirage
+extraction label prairie_valmont Prairie de Valmont
+extraction label clairiere_valmont Clairière de Valmont
+extraction label rive_fontclaire Rive de Fontclaire
+extraction label reg_mirage Reg de Mirage
+extraction label plage_mirage Plage de Mirage
+extraction label lande_rive_est Lande de Rive-Est
+extraction label rive_port_margot Rive de Port-Margot
+extraction label prairie_pont_rouge Prairie de Pont-Rouge
+extraction label plage_chateau Plage du Château
+extraction label plage_radio Plage de Radio
+extraction label alpage_bellerive Alpage de Bellerive
+extraction label lande_gaz Lande de Gaz
+extraction label clairiere_anse_claire Clairière de l'Anse-Claire
+extraction label clairiere_radio Clairière de Radio
+
+# Une vraie vague de 6 tout de suite (la première est partie avec une seule zone)
+extraction rotation next
+
+# Zones d'arrivée de la borne de départ : un point sûr est tiré dedans, avec toutes les règles de la borne
+execute in minecraft:overworld positioned -1236 83.625 1332 run depart zone ajouter anse_claire_nord_ouest 60
+execute in minecraft:overworld positioned 92 73.875 1092 run depart zone ajouter camping_du_lac_sud_est 60
+execute in minecraft:overworld positioned 1588 63.625 716 run depart zone ajouter mirage_sud_est 60
+execute in minecraft:overworld positioned 1628 75.625 -300 run depart zone ajouter mirage_nord_est 60
+execute in minecraft:overworld positioned 36 93.875 -236 run depart zone ajouter saint_aubert_nord_ouest 110
+execute in minecraft:overworld positioned -796 92.5 -340 run depart zone ajouter bois_noir_nord_est 110
+execute in minecraft:overworld positioned -788 89.5 260 run depart zone ajouter rochebrune_ouest 110
+execute in minecraft:overworld positioned 820 80.375 28 run depart zone ajouter mirage_nord_ouest 80
+execute in minecraft:overworld positioned -396 109.75 -212 run depart zone ajouter observatoire_sud 80
+execute in minecraft:overworld positioned -820 73.5 -28 run depart zone ajouter bois_noir_sud 80
+execute in minecraft:overworld positioned 1092 75.75 788 run depart zone ajouter petite_oasis_sud_est 80
+execute in minecraft:overworld positioned -572 98.125 44 run depart zone ajouter rochebrune_nord 80
+execute in minecraft:overworld positioned -364 74.125 420 run depart zone ajouter val_doree_nord_ouest 80
+execute in minecraft:overworld positioned 836 96 -964 run depart zone ajouter eoliennes_est 50
+execute in minecraft:overworld positioned 476 81.25 868 run depart zone ajouter casse_auto_est 50
+execute in minecraft:overworld positioned 604 78.5 -164 run depart zone ajouter barrage_est 50
+execute in minecraft:overworld positioned 892 80.5 548 run depart zone ajouter petite_oasis_nord_ouest 50
+execute in minecraft:overworld positioned -164 89.25 -212 run depart zone ajouter saint_aubert_nord_ouest_2 50
+execute in minecraft:overworld positioned -252 74.5 732 run depart zone ajouter val_doree_sud 50
+execute in minecraft:overworld positioned -1212 65.5 1092 run depart zone ajouter ruines_du_chateau_nord_ouest 50
+execute in minecraft:overworld positioned 1516 67.5 -476 run depart zone ajouter base_sentinelle_est 50
+execute in minecraft:overworld positioned 228 99.625 -316 run depart zone ajouter barrage_nord_ouest 50
+execute in minecraft:overworld positioned 572 84.375 -524 run depart zone ajouter hautecol_nord_ouest 50
+execute in minecraft:overworld positioned 804 71.5 -172 run depart zone ajouter hautecol_sud_est 50
+
+# Salles à carte : couleur, puis deux coins de l'intérieur (la porte est trouvée toute seule)
+execute in minecraft:overworld run salle creer aerodrome rouge 178 76 -869 189 82 -862
+execute in minecraft:overworld run salle creer arctique rouge -178 48 -1408 -167 53 -1398
+execute in minecraft:overworld run salle creer base_sentinelle bleue 1037 89 -644 1047 93 -630
+execute in minecraft:overworld run salle creer belcourt verte -848 99 -785 -840 102 -779
+execute in minecraft:overworld run salle creer clairval verte 148 74 367 155 76 372
+execute in minecraft:overworld run salle creer gaz verte 507 69 1260 511 72 1267
+execute in minecraft:overworld run salle creer cargo_echoue bleue -933 63 1635 -925 67 1639
+execute in minecraft:overworld run salle creer plateforme_petroliere rouge -1876 73 338 -1865 76 350
+execute in minecraft:overworld run salle creer labo_sous_marin bleue 1794 29 1691 1812 32 1700
+execute in minecraft:overworld run salle creer mirage bleue 1522 75 407 1530 77 418
+execute in minecraft:overworld run salle creer port_margot verte -1317 66 512 -1312 69 515
+execute in minecraft:overworld run salle creer prison verte 1520 82 -1064 1524 85 -1050
+execute in minecraft:overworld run salle creer radio bleue 1351 77 1270 1363 80 1277
+execute in minecraft:overworld run salle creer silo rouge -1439 63 -977 -1427 67 -967
+execute in minecraft:overworld run salle creer bellerive verte -285 66 1344 -281 69 1353
+execute in minecraft:overworld run salle creer vertigny bleue 412 64 305 426 67 319
+
+# Portes des bunkers
+execute in minecraft:overworld run salle bunker porte -316 97 179 Bunker des Bois
+execute in minecraft:overworld run salle bunker porte 309 132 -586 Bunker du Pic
+
+# Points de coffres T7 : ils n'apparaissent que sur demande (/heralizloot point declencher <nom>), 15 minutes
+execute in minecraft:overworld positioned -353 85 179 rotated 0 0 run heralizloot point ajouter bunker_bois coffre_fort evenement 900
+execute in minecraft:overworld positioned 270 148 -561 rotated 0 0 run heralizloot point ajouter bunker_pic coffre_fort evenement 900
+execute in minecraft:overworld positioned -436 70 -1388 rotated 0 0 run heralizloot point ajouter arctique capsule evenement 900
+execute in minecraft:overworld positioned -1421 72 -975 rotated 0 0 run heralizloot point ajouter silo coffre_armes evenement 900
+execute in minecraft:overworld positioned 1149 85 1442 rotated 90 0 run heralizloot point ajouter radio conteneur_heraliz evenement 900
+execute in minecraft:overworld positioned -1912 96 322 rotated 180 0 run heralizloot point ajouter plateforme mallette evenement 900
+execute in minecraft:overworld positioned 1828 29 1700 rotated 180 0 run heralizloot point ajouter labo capsule evenement 900
+execute in minecraft:overworld positioned 975 89 -587 rotated 90 0 run heralizloot point ajouter base_sentinelle coffre_armes evenement 900
+
+# Zombies hors des villes à drapeau
+execute in minecraft:overworld positioned -50 100 900 run zombies zone ajouter camping village 88
+execute in minecraft:overworld positioned -1660 100 48 run zombies zone ajouter epave_avion village 65
+execute in minecraft:overworld positioned -196 100 532 run zombies zone ajouter valdoree village 89
+execute in minecraft:overworld positioned 186 100 40 run zombies zone ajouter saint_aubert village 122
+execute in minecraft:overworld positioned -61 100 258 run zombies zone ajouter les_etangs village 59
+execute in minecraft:overworld positioned -644 100 229 run zombies zone ajouter rochebrune village 116
+execute in minecraft:overworld positioned 210 100 741 run zombies zone ajouter fontclaire village 111
+execute in minecraft:overworld positioned 680 100 754 run zombies zone ajouter montoire village 113
+execute in minecraft:overworld positioned -1000 100 319 run zombies zone ajouter la_combe village 101
+execute in minecraft:overworld positioned -229 100 1006 run zombies zone ajouter pont_rouge village 83
+execute in minecraft:overworld positioned -879 100 -190 run zombies zone ajouter bois_noir village 73
+execute in minecraft:overworld positioned -1086 100 1475 run zombies zone ajouter lavandou village 97
+execute in minecraft:overworld positioned 682 100 -419 run zombies zone ajouter hautecol village 64
+execute in minecraft:overworld positioned 907 100 984 run zombies zone ajouter rive_est village 95
+execute in minecraft:overworld positioned -967 100 -1039 run zombies zone ajouter commissariat_1 police 42
+execute in minecraft:overworld positioned -290 100 1340 run zombies zone ajouter commissariat_2 police 42
+execute in minecraft:overworld positioned -300 100 190 run zombies zone ajouter bunker_bois danger 65
+execute in minecraft:overworld positioned 293 100 -585 run zombies zone ajouter bunker_pic danger 49
+execute in minecraft:overworld positioned 1840 100 1725 run zombies zone ajouter labo danger 61
+execute in minecraft:overworld positioned -1880 100 330 run zombies zone ajouter plateforme militaire 55
+
+# Warps du staff : un par ville et par grand lieu, invisibles des joueurs (« /warp <nom> »)
+execute in minecraft:overworld positioned -315.5 70 1513.5 rotated -105 0 run warp set bellerive staff
+execute in minecraft:overworld positioned -1320.5 72 638.5 rotated -105 0 run warp set port_margot staff
+execute in minecraft:overworld positioned -697.5 73 830.5 rotated 15 0 run warp set valmont staff
+execute in minecraft:overworld positioned -1383.5 83 -166.5 rotated -105 0 run warp set marbois staff
+execute in minecraft:overworld positioned -806.5 67 -993.5 rotated 15 0 run warp set belcourt staff
+execute in minecraft:overworld positioned 140.5 74 463.5 rotated -105 0 run warp set clairval staff
+execute in minecraft:overworld positioned 473.5 71 294.5 rotated -105 0 run warp set vertigny staff
+execute in minecraft:overworld positioned 551.5 67 1278.5 rotated -105 0 run warp set gaz staff
+execute in minecraft:overworld positioned 1326.5 71 251.5 rotated -105 0 run warp set mirage staff
+execute in minecraft:overworld positioned 57.5 76 -949.5 rotated -105 0 run warp set aerodrome staff
+execute in minecraft:overworld positioned 1036.5 89 -563.5 rotated -105 0 run warp set base_sentinelle staff
+execute in minecraft:overworld positioned -1408.5 92 -856.5 rotated -105 0 run warp set silo staff
+execute in minecraft:overworld positioned 1579.5 78 -1083.5 rotated -105 0 run warp set prison staff
+execute in minecraft:overworld positioned -304.5 70 -1501.5 rotated -105 0 run warp set arctique staff
+execute in minecraft:overworld positioned 1218.5 80 1331.5 rotated -105 0 run warp set radio staff
+execute in minecraft:overworld positioned -1891.5 64 359.5 rotated -165 0 run warp set plateforme_petroliere staff
+execute in minecraft:overworld positioned 1846.5 64 1736.5 rotated 150 0 run warp set labo_sous_marin staff
+execute in minecraft:overworld positioned -1388.5 82 1523.5 rotated 120 0 run warp set pointe_du_phare staff
+execute in minecraft:overworld positioned -920.5 65 1629.5 rotated 60 0 run warp set cargo_echoue staff
+execute in minecraft:overworld positioned -272.5 103 180.5 rotated 75 0 run warp set bunker_des_bois staff
+execute in minecraft:overworld positioned 343.5 132 -586.5 rotated 90 0 run warp set bunker_du_pic staff
+execute in minecraft:overworld positioned 468.5 69 -71.5 rotated 150 0 run warp set barrage staff
+execute in minecraft:overworld positioned -418.5 202 -575.5 rotated -180 0 run warp set observatoire staff
+execute in minecraft:overworld positioned -1051.5 96 94.5 rotated 0 0 run warp set mine_de_la_combe staff
+execute in minecraft:overworld positioned 556.5 81 618.5 rotated -105 0 run warp set carriere staff
+execute in minecraft:overworld positioned -1126.5 131 1216.5 rotated -90 0 run warp set ruines_du_chateau staff
+execute in minecraft:overworld positioned 1.5 80 950.5 rotated 135 0 run warp set camping_du_lac staff
+execute in minecraft:overworld positioned 644.5 98 -930.5 rotated -135 0 run warp set eoliennes staff
+execute in minecraft:overworld positioned 313.5 72 886.5 rotated -45 0 run warp set casse_auto staff
+execute in minecraft:overworld positioned 1047.5 70 712.5 rotated 165 0 run warp set petite_oasis staff
+execute in minecraft:overworld positioned -1679.5 79 53.5 rotated -105 0 run warp set avion_ecrase staff
+warp nom bellerive Bellerive
+warp nom port_margot Port-Margot
+warp nom valmont Valmont
+warp nom marbois Marbois
+warp nom belcourt Belcourt
+warp nom clairval Clairval
+warp nom vertigny Vertigny
+warp nom gaz Gaz
+warp nom mirage Mirage
+warp nom aerodrome Aérodrome
+warp nom base_sentinelle Base Sentinelle
+warp nom silo Silo
+warp nom prison Prison
+warp nom arctique Arctique
+warp nom radio Radio
+warp nom plateforme_petroliere Plateforme pétrolière
+warp nom labo_sous_marin Labo sous-marin
+warp nom pointe_du_phare Pointe du phare
+warp nom cargo_echoue Cargo échoué
+warp nom bunker_des_bois Bunker des Bois
+warp nom bunker_du_pic Bunker du Pic
+warp nom barrage Barrage
+warp nom observatoire Observatoire
+warp nom mine_de_la_combe Mine de la Combe
+warp nom carriere Carrière
+warp nom ruines_du_chateau Ruines du château
+warp nom camping_du_lac Camping du lac
+warp nom eoliennes Éoliennes
+warp nom casse_auto Casse auto
+warp nom petite_oasis Petite oasis
+warp nom avion_ecrase Avion écrasé
+
+# Recycleurs de la carte M, puis contrôles
+carte recycleurs chercher
+salle liste
+territoire liste
+depart liste
+extraction rotation

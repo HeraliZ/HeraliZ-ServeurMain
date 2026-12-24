@@ -214,14 +214,14 @@
    "capture": "garnies_garni_ville_hotel_dedans"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j 415.5 94.00 328.5 118 8"
+   "console": "execute in minecraft:overworld run tp @j 423.5 71.00 314.5 177 8"
   },
   {
    "attendre": 150
   },
   {
    "regard": [
-    118,
+    177,
     8
    ]
   },

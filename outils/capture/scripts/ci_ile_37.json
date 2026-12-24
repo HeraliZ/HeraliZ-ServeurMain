@@ -88,14 +88,14 @@
    "capture": "garnies_garni_arctique_vie_dedans"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j 1867.5 29.00 1734.5 80 8"
+   "console": "execute in minecraft:overworld run tp @j 1841.5 64.00 1730.5 131 8"
   },
   {
    "attendre": 150
   },
   {
    "regard": [
-    80,
+    131,
     8
    ]
   },
@@ -124,14 +124,14 @@
    "capture": "garnies_garni_ville_ecole_dedans"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j 408.5 113.00 348.5 308 8"
+   "console": "execute in minecraft:overworld run tp @j 418.5 81.00 359.5 356 8"
   },
   {
    "attendre": 150
   },
   {
    "regard": [
-    308,
+    356,
     8
    ]
   },
@@ -142,14 +142,14 @@
    "capture": "garnies_garni_vertigny_tour_miroir_dedans"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j 1317.5 81.00 1185.5 267 8"
+   "console": "execute in minecraft:overworld run tp @j 1321.5 81.00 1185.5 266 8"
   },
   {
    "attendre": 150
   },
   {
    "regard": [
-    267,
+    266,
     8
    ]
   },
@@ -214,14 +214,14 @@
    "capture": "garnies_garni_desert_porte_ville_dedans"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j -458.5 85.00 837.5 18 8"
+   "console": "execute in minecraft:overworld run tp @j -464.5 85.00 848.5 220 8"
   },
   {
    "attendre": 150
   },
   {
    "regard": [
-    18,
+    220,
     8
    ]
   },

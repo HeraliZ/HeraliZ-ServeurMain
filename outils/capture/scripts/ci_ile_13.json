@@ -208,21 +208,21 @@
    "capture": "clairval_place_du_marche"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j 145.0 75.08 436.0 190 -8"
+   "console": "execute in minecraft:overworld run tp @j 146.0 75.45 429.0 173 -6"
   },
   {
    "attendre": 150
   },
   {
-   "console": "execute in minecraft:overworld positioned 145.0 0 436.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 190 -8"
+   "console": "execute in minecraft:overworld positioned 146.0 0 429.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 173 -6"
   },
   {
    "attendre": 20
   },
   {
    "regard": [
-    190,
-    -8
+    173,
+    -6
    ]
   },
   {

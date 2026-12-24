@@ -34,28 +34,28 @@
    "console": "weather clear 100000"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j 1077.8 63.08 -1287.9 308 0"
+   "console": "execute in minecraft:overworld run tp @j 987.7 81.20 774.5 2 -5"
   },
   {
    "attendre": 150
   },
   {
-   "console": "execute in minecraft:overworld positioned 1077.8 0 -1287.9 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 308 0"
+   "console": "execute in minecraft:overworld positioned 987.7 0 774.5 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 2 -5"
   },
   {
    "attendre": 20
   },
   {
    "regard": [
-    308,
-    0
+    2,
+    -5
    ]
   },
   {
    "attendre": 14
   },
   {
-   "capture": "nature_vues_iceberg"
+   "capture": "nature_vues_arche"
   },
   {
    "console": "execute in minecraft:overworld run tp @j -1596.5 67.20 723.8 66 -4"

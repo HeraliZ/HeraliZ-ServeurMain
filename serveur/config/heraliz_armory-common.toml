@@ -19,8 +19,8 @@
 
 [plongee]
 	#Eaux du labo sous-marin (17/11, demande du proprietaire) : cercles « x z rayon » de la carte principale ou, la tete sous
-	#l'eau, il faut la tenue de plongee. 1980 2025 110 : tout le labo (son verre est a 87 blocs au plus de ce centre).
-	labo_zones = ["1980 2025 110"]
+	#l'eau, il faut la tenue de plongee. 1840 1725 98 : tout le labo de la nouvelle ile.
+	labo_zones = ["1840 1725 98"]
 	#Sans la tenue, dans ces eaux : secondes d'air avant de se noyer, puis degats par seconde (4 = 2 coeurs).
 	#18/11 (demande du proprietaire) : 5,5 s d'air (avant 2,5), puis 2 coeurs par coup chaque seconde (avant 2,5).
 	labo_apnee_secondes = 5.5

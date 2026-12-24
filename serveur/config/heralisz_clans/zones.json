@@ -2,9 +2,9 @@
   {
     "id": "valmont",
     "nom": "Valmont",
-    "x": -1013,
-    "z": 751,
-    "rayon": 230,
+    "x": -700,
+    "z": 860,
+    "rayon": 220,
     "valeur": 2,
     "drapeau": null,
     "centreFixe": true
@@ -12,9 +12,9 @@
   {
     "id": "tcherno",
     "nom": "Bellerive",
-    "x": -346,
-    "z": 1682,
-    "rayon": 350,
+    "x": -330,
+    "z": 1480,
+    "rayon": 330,
     "valeur": 2,
     "drapeau": null,
     "centreFixe": true
@@ -22,9 +22,9 @@
   {
     "id": "marbois",
     "nom": "Marbois",
-    "x": -1469,
-    "z": -112,
-    "rayon": 180,
+    "x": -1380,
+    "z": -180,
+    "rayon": 190,
     "valeur": 2,
     "drapeau": null,
     "centreFixe": true
@@ -32,9 +32,9 @@
   {
     "id": "belcourt",
     "nom": "Belcourt",
-    "x": -1030,
-    "z": -769,
-    "rayon": 250,
+    "x": -820,
+    "z": -980,
+    "rayon": 220,
     "valeur": 2,
     "drapeau": null,
     "centreFixe": true
@@ -42,8 +42,8 @@
   {
     "id": "port",
     "nom": "Port-Margot",
-    "x": -1767,
-    "z": 994,
+    "x": -1330,
+    "z": 640,
     "rayon": 230,
     "valeur": 2,
     "drapeau": null,
@@ -52,9 +52,9 @@
   {
     "id": "mirage",
     "nom": "Mirage",
-    "x": 1610,
-    "z": 239,
-    "rayon": 390,
+    "x": 1330,
+    "z": 250,
+    "rayon": 300,
     "valeur": 2,
     "drapeau": null,
     "centreFixe": true
@@ -62,9 +62,9 @@
   {
     "id": "clairval",
     "nom": "Clairval",
-    "x": 137,
-    "z": 494,
-    "rayon": 190,
+    "x": 140,
+    "z": 470,
+    "rayon": 210,
     "valeur": 2,
     "drapeau": null,
     "centreFixe": true
@@ -72,8 +72,8 @@
   {
     "id": "gaz",
     "nom": "Gaz",
-    "x": 546,
-    "z": 1478,
+    "x": 560,
+    "z": 1290,
     "rayon": 190,
     "valeur": 2,
     "drapeau": null,
@@ -82,9 +82,9 @@
   {
     "id": "aerodrome",
     "nom": "Aérodrome",
-    "x": 182,
-    "z": -748,
-    "rayon": 420,
+    "x": 60,
+    "z": -950,
+    "rayon": 330,
     "valeur": 5,
     "drapeau": null,
     "centreFixe": true
@@ -92,9 +92,9 @@
   {
     "id": "base_sentinelle",
     "nom": "Base Sentinelle",
-    "x": 1092,
-    "z": -469,
-    "rayon": 200,
+    "x": 1040,
+    "z": -560,
+    "rayon": 210,
     "valeur": 5,
     "drapeau": null,
     "centreFixe": true
@@ -102,9 +102,9 @@
   {
     "id": "silo",
     "nom": "Silo",
-    "x": -1608,
-    "z": -878,
-    "rayon": 160,
+    "x": -1400,
+    "z": -860,
+    "rayon": 170,
     "valeur": 5,
     "drapeau": null,
     "centreFixe": true
@@ -112,8 +112,8 @@
   {
     "id": "prison",
     "nom": "Prison",
-    "x": 1660,
-    "z": -1128,
+    "x": 1590,
+    "z": -1080,
     "rayon": 160,
     "valeur": 4,
     "drapeau": null,
@@ -122,9 +122,9 @@
   {
     "id": "arctique",
     "nom": "Arctique",
-    "x": -202,
-    "z": -1841,
-    "rayon": 260,
+    "x": -300,
+    "z": -1500,
+    "rayon": 220,
     "valeur": 5,
     "drapeau": null,
     "centreFixe": true
@@ -132,10 +132,20 @@
   {
     "id": "radio",
     "nom": "Radio",
-    "x": 1428,
-    "z": 1442,
-    "rayon": 290,
+    "x": 1230,
+    "z": 1330,
+    "rayon": 280,
     "valeur": 5,
+    "drapeau": null,
+    "centreFixe": true
+  },
+  {
+    "id": "vertigny",
+    "nom": "Vertigny",
+    "x": 470,
+    "z": 300,
+    "rayon": 180,
+    "valeur": 3,
     "drapeau": null,
     "centreFixe": true
   }

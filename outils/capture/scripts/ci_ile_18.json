@@ -148,13 +148,13 @@
    "capture": "marbois_parc_a_grumes"
   },
   {
-   "console": "execute in minecraft:overworld run tp @j -1424.0 88.70 -214.0 150 -6"
+   "console": "execute in minecraft:overworld run tp @j -1425.0 89.33 -219.0 150 -6"
   },
   {
    "attendre": 150
   },
   {
-   "console": "execute in minecraft:overworld positioned -1424.0 0 -214.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 150 -6"
+   "console": "execute in minecraft:overworld positioned -1425.0 0 -219.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 150 -6"
   },
   {
    "attendre": 20
