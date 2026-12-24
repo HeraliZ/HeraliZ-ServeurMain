@@ -1,0 +1,334 @@
+{
+ "_lisez_moi": [
+  "Nouvelle carte (outils/ile, Release « carte-ile ») : une photo par endroit. Écrit par un programme de l'atelier du 24/12."
+ ],
+ "options": {
+  "vue": 8,
+  "largeur": 1600,
+  "carte": "carte-ile"
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -885.0 101.58 -748.0 200 -10"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -885.0 0 -748.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 200 -10"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    200,
+    -10
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "belcourt_sanatorium"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -877.0 100.08 -780.0 230 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -877.0 0 -780.0 positioned over motion_blocking_no_leaves run tp @j ~ ~0.08 ~ 230 0"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    230,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "belcourt_sanatorium_hall"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -800.0 102.00 -1010.0 0 24"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "console": "execute in minecraft:overworld positioned -800.0 0 -1010.0 positioned over motion_blocking_no_leaves run tp @j ~ ~36.38 ~ 0 24"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "regard": [
+    0,
+    24
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "belcourt_survol"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -274.5 101.00 180.5 90 -2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    90,
+    -2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_bois_entree"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -310.5 97.00 180.5 90 -2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    90,
+    -2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_bois_ecluse"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -327.6 97.00 180.5 90 5"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    90,
+    5
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_bois_hall"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -330.8 97.00 149.4 75 8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    75,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_bois_armurerie"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -346.4 97.00 156.6 260 8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    260,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_bois_armurerie_allee"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -374.6 97.00 179.6 125 8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    125,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_bois_labo"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -371.6 91.00 154.5 272 5"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    272,
+    5
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_bois_serveurs"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -349.7 91.00 148.6 60 6"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    60,
+    6
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_bois_serveurs_travee"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -340.5 91.00 205.5 90 4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    90,
+    4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_bois_archives"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -356.6 91.00 205.5 86 10"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    86,
+    10
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_bois_archives_domino"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -350.4 91.00 180.5 90 14"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    90,
+    14
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_bois_commandement_galerie"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -353.5 85.00 171.5 40 -2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    40,
+    -2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_bois_commandement"
+  },
+  {
+   "console": "diag etat"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "fin": true
+  }
+ ]
+}

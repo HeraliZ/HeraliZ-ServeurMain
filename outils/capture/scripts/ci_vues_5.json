@@ -1,0 +1,316 @@
+{
+ "_lisez_moi": [
+  "Nouvelle carte (outils/ile, Release « carte-ile ») : une photo par endroit. Écrit par un programme de l'atelier du 24/12."
+ ],
+ "options": {
+  "vue": 8,
+  "largeur": 1600,
+  "carte": "carte-ile"
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1019.0 96.00 111.0 0 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    0,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_mine_descenderie"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1050.5 96.00 138.5 0 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    0,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_mine_recette"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1079.0 96.00 116.0 40 -8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    40,
+    -8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_mine_pendus"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1074.5 101.00 123.0 320 10"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    320,
+    10
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_mine_archives"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1058.0 96.00 169.5 290 0"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    290,
+    0
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_mine_machine"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1044.0 84.00 139.5 25 2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    25,
+    2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_mine_fond_recette"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1036.0 84.00 146.5 275 4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    275,
+    4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_mine_galerie"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1083.5 90.38 172.5 180 24"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    180,
+    24
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_mine_fontis"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1048.0 73.00 123.0 120 4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    120,
+    4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_mine_piliers"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1024.5 73.00 125.0 240 -6"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    240,
+    -6
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_mine_cristaux"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -451.0 52.00 1556.5 270 4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    270,
+    4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_egouts_galerie"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -421.0 52.00 1561.5 215 8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    215,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_egouts_bassin"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -415.0 52.00 1604.0 270 3"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    270,
+    3
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_egouts_croisement"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -312.5 52.00 1607.5 150 8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    150,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_egouts_refuge"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 285.0 148.38 -474.0 180 2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    180,
+    2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_pic_falaise"
+  },
+  {
+   "console": "diag etat"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "fin": true
+  }
+ ]
+}

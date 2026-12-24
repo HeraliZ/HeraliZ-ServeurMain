@@ -26,6 +26,8 @@ mod (vues avant / après) ; {"modeles": "maquettes/.../assets"} (ou une liste) p
 fois de suite sur la même machine, sans les images proposées (textures, textures_bases, modeles) puis avec : photos « avant_… » et
 « apres_… », et tableau des durées d'image (étapes « mesurer ») ; seule façon sûre de comparer la fluidité (les machines de GitHub ont jusqu'à 25 % d'écart) ;
 "temoin" au lieu de true : deux fois SANS les images (dit combien le deuxième passage perd ou gagne tout seul) ; "inverse" : avec, puis sans.
+{"carte": "carte-ile", "carte_avant": "carte-loot"} deux cartes l'une après l'autre sur la même machine : « etapes_avant » du script sur la
+première, puis « etapes » sur la seconde (le serveur redémarre entre les deux), et le même tableau des durées d'image.
 
 Le client entre comme un nouveau joueur : /register, puis le créateur de personnage (PREAMBULE). Sans ça, AuthMe ne le dit
 pas « connecté » et l'anticheat retient tous les messages des mods (tirs, clans, bases) : premier essai du 23/12, 0 balle sur
@@ -263,6 +265,24 @@ def dossier_de_jeu(jeu, script, serveur, vue=None, mdp=None, retour=False):
     dire("dossier de jeu : %d mods joueurs + capture, serveur %s" % (len(livres), serveur))
 
 
+def poser_carte(d, monde, carte):
+    """Fichiers du monde pris dans l'archive d'une carte ; ceux d'une carte précédente sont retirés d'abord."""
+    for nom in ("region", "entities", "poi"):
+        shutil.rmtree(d / monde / nom, ignore_errors=True)
+    n = 0
+    with zipfile.ZipFile(carte) as z:
+        for i in z.infolist():
+            m = re.match(r"^[^/]+/((?:region|entities|poi|data|datapacks)/.+[^/])$", i.filename)
+            if not m or ".." in m.group(1):
+                continue
+            dst = d / monde / m.group(1)
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            with z.open(i) as src, open(dst, "wb") as f:
+                shutil.copyfileobj(src, f)
+            n += 1
+    dire("carte posée : %d fichiers dans %s" % (n, monde))
+
+
 def preparer_serveur(d, carte, options):
     import banc_charge
     import demarrage_essai
@@ -288,18 +308,7 @@ def preparer_serveur(d, carte, options):
     if options.get("carte_locale"):      # petit monde d'essai du dépôt (monde plat autour) : outils/capture/parcelles/<nom>.zip
         carte = RACINE / options["carte_locale"]
     if carte and (not plat or options.get("carte_locale")):
-        n = 0
-        with zipfile.ZipFile(carte) as z:
-            for i in z.infolist():
-                m = re.match(r"^[^/]+/((?:region|entities|poi|data|datapacks)/.+[^/])$", i.filename)
-                if not m or ".." in m.group(1):
-                    continue
-                dst = d / monde / m.group(1)
-                dst.parent.mkdir(parents=True, exist_ok=True)
-                with z.open(i) as src, open(dst, "wb") as f:
-                    shutil.copyfileobj(src, f)
-                n += 1
-        dire("carte de l'île : %d fichiers dans %s" % (n, monde))
+        poser_carte(d, monde, carte)
     # les bots entrent sans mot de passe dans l'AuthMe de CE serveur d'essai seulement ; le client, lui, s'inscrit (PREAMBULE)
     if comptes:
         banc_charge.remplacer(d / "plugins" / "AuthMe" / "config.yml",
@@ -504,7 +513,8 @@ def jouer(a):
     taille = options.get("taille") or a.taille
     if options.get("largeur"):
         (rapport / "largeur.txt").write_text(str(int(options["largeur"])), encoding="utf-8")   # images de l'étape « montrer »
-    monde, port = preparer_serveur(d, Path(a.carte) if a.carte else None, options)
+    carte = Path(a.carte) if a.carte else None
+    monde, port = preparer_serveur(d, carte.with_name("carte_avant.zip") if options.get("carte_avant") else carte, options)
     if options.get("decor"):
         poser_decor(d, monde, Path(a.script).parent.parent / options["decor"])
     relais = None
@@ -519,6 +529,8 @@ def jouer(a):
         passes = [("avant", sans), ("apres", sans if options["avant_apres"] == "temoin" else script)]
         if options["avant_apres"] == "inverse":
             passes.reverse()
+    if options.get("carte_avant"):      # deux cartes sur la même machine : « etapes_avant » sur l'ancienne, puis « etapes » sur la nouvelle
+        passes = [("avant", dict(script, etapes=script["etapes_avant"])), ("apres", script)]
     dossier_de_jeu(jeu, passes[0][1], adresse, options.get("vue"), mdp)
 
     env = banc_charge.environnement("java")
@@ -528,19 +540,27 @@ def jouer(a):
         """Aussi dans le journal de la tâche : tout ce qui touche le joueur d'essai (tirs refusés, poses jugées, alertes)."""
         IMPORTANT = re.compile(demarrage_essai.ServeurEssai.IMPORTANT.pattern + "|" + PSEUDO + r"|\[armes\]|\[Spartan\]|\[CRac\]")
 
-    serveur = ServeurJeu(["java"] + (banc_charge.PARENT_LEGER if relance else []) + ["-jar", jar[-1].name, "nogui"],
-                         d, rapport / "serveur.log", env)
+    def lancer(journal):
+        s = ServeurJeu(["java"] + (banc_charge.PARENT_LEGER if relance else []) + ["-jar", jar[-1].name, "nogui"], d, rapport / journal, env)
+        s.demarrer()
+        return s
+
+    def pret(s):
+        if not s.attendre(demarrage_essai.DONE, 0, a.attente * 60):
+            dire("ÉCHEC : le serveur n'a pas fini de démarrer")
+            return False
+        dire("serveur prêt en %d s" % (time.time() - s.debut))
+        for c in a.avant.split(";"):
+            if c.strip():
+                s.commande(c.strip())
+        return True
+
+    serveur = lancer("serveur.log")
     client = suivi = None
     code, lignes = 1, []
     try:
-        serveur.demarrer()
-        if not serveur.attendre(demarrage_essai.DONE, 0, a.attente * 60):
-            dire("ÉCHEC : le serveur n'a pas fini de démarrer")
+        if not pret(serveur):
             return 1
-        dire("serveur prêt en %d s" % (time.time() - serveur.debut))
-        for c in a.avant.split(";"):
-            if c.strip():
-                serveur.commande(c.strip())
         os.environ["HERALIZ_LANCEUR"] = str(lanceur)
         import chemins
         chemins.LANCEUR = lanceur
@@ -552,6 +572,12 @@ def jouer(a):
                 suivi.arret = True
                 ranger(jeu, rapport, passes[n - 1][0])
                 lignes += suivi.lignes
+                if options.get("carte_avant"):
+                    serveur.arreter(120)
+                    poser_carte(d, monde, carte)
+                    serveur = lancer("serveur_apres.log")
+                    if not pret(serveur):
+                        return 1
                 dossier_de_jeu(jeu, sc, adresse, options.get("vue"), mdp, retour=True)
             code = 1
             cmd = client_essai.commande(jeu, VERSION, PSEUDO, "%dM" % a.memoire_client, taille, adresse)

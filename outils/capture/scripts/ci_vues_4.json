@@ -1,0 +1,316 @@
+{
+ "_lisez_moi": [
+  "Nouvelle carte (outils/ile, Release « carte-ile ») : une photo par endroit. Écrit par un programme de l'atelier du 24/12."
+ ],
+ "options": {
+  "vue": 8,
+  "largeur": 1600,
+  "carte": "carte-ile"
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -323.6 91.00 189.6 60 14"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    60,
+    14
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_bois_bureau"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -323.7 85.00 211.4 140 8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    140,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_bois_refectoire"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 341.0 132.00 -584.5 90 -6"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    90,
+    -6
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_pic_aire"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 316.5 132.00 -584.5 90 -4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    90,
+    -4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_pic_ecluse"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 295.5 132.00 -584.5 90 -6"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    90,
+    -6
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_pic_caverne"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 293.0 140.00 -570.0 145 14"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    145,
+    14
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_pic_passerelle"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 276.6 132.00 -615.0 80 8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    80,
+    8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_pic_labo"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 263.5 132.00 -584.5 90 2"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    90,
+    2
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_pic_serveurs"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 263.0 140.00 -593.5 95 5"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    95,
+    5
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_pic_archives"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 269.5 124.00 -570.0 230 6"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    230,
+    6
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_pic_specimens"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 296.4 132.00 -624.4 50 10"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    50,
+    10
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_pic_salle_blanche"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 291.6 140.00 -623.4 30 6"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    30,
+    6
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_pic_controle"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 281.5 148.00 -561.5 5 4"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    5,
+    4
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_pic_observatoire"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1051.0 96.00 86.0 0 -8"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    0,
+    -8
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_mine_portail"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1099.0 139.38 49.0 325 24"
+  },
+  {
+   "attendre": 150
+  },
+  {
+   "regard": [
+    325,
+    24
+   ]
+  },
+  {
+   "attendre": 14
+  },
+  {
+   "capture": "bunkers_mine_survol"
+  },
+  {
+   "console": "diag etat"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "fin": true
+  }
+ ]
+}
