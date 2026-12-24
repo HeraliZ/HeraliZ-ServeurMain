@@ -174,7 +174,36 @@ def rondins(lot):
     lot.image("minecraft/textures/block/mud_bricks", reduire(t, 16))
 
 
+def porte_vitree(lot):
+    """Porte vitrée des immeubles (porte de bouleau) : même forme qu'aujourd'hui, cadre d'aluminium terni, vitre sans les traits blancs et bleus."""
+    for nom, haut in (("top", True), ("bottom", False)):
+        r = np.random.default_rng(681 + haut)
+        yy, xx = np.mgrid[0:G, 0:G] + 0.5
+        b = 4 * K
+        bord = np.minimum(np.minimum(xx, G - xx), yy if haut else G - yy)
+        serrure = (xx > G - 9 * K) & ((yy > G - 4 * K) if haut else (yy < 4 * K))
+        plein = (bord < b) | serrure
+        v = 0.7 * champ(r, G, 5, 14) + 0.6 * champ(r, G, 22)
+        img = rampe(v, degrade((143, 145, 142), 0.045, 0.003))
+        h = 5.0 * np.minimum(lisse(0, 6, bord), lisse(b, b - 7, np.where(serrure, b - 12, bord)))
+        img = eclat(img, ombre(h, 0.6, 1.0) * np.where(bord > b - 6, 0.78, 1.0))
+        img = eclat(img, 1 - 0.22 * lisse(1.2, 2.2, champ(r, G, 9)))         # traces de doigts et de choc
+        if haut:
+            pg = (xx > G - 8 * K) & (xx < G - 2.4 * K) & (yy > G - 2.6 * K)
+        else:
+            pg = (xx > G - 8 * K) & (xx < G - 2.4 * K) & (yy < 1.2 * K)
+        img = np.where(pg[..., None], eclat(np.ones_like(img) * np.array([176, 174, 166.0]), 1 + 0.10 * champ(r, G, 6)), img)
+        im = tons(net(reduire(img, N), 0.3), 20)
+        al = plein.reshape(N, K, N, K).mean((1, 3)) > 0.5
+        sale = np.zeros((N, N), bool)                                    # poussière dans les coins de la vitre
+        dist = np.minimum(np.minimum(np.arange(N), N - 1 - np.arange(N))[None, :], (np.arange(N) if haut else N - 1 - np.arange(N))[:, None]) - 4
+        sale |= (dist < 1.5) & (r.random((N, N)) < 0.05) & ~al
+        im = np.where(sale[..., None], np.array([150, 144, 130.0]) + 8 * r.standard_normal((N, N, 1)), im)
+        lot.image("minecraft/textures/block/birch_door_" + nom, np.dstack([im, np.where(al | sale, 255, 0)]))
+
+
 def dessiner(lot):
+    porte_vitree(lot)
     rondins(lot)
     murs(lot)
     bois(lot)

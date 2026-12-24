@@ -1,0 +1,10 @@
+{
+  "credit": "HeraliZ, atelier des modèles du 24/12",
+  "render_type": "minecraft:cutout",
+  "textures": {"0": "heraliz_decors:block/radiateur_mural", "particle": "heraliz_decors:block/radiateur_mural"},
+  "elements": [
+    {"from": [0, 2, 12.6], "to": [16, 14, 12.64], "faces": {"north": {"uv": [0.1667, 0.1667, 13.5, 10.1667], "texture": "#0"}}},
+    {"from": [1.4, 2.8, 12.66], "to": [14.5, 13.2, 15.5], "faces": {"up": {"uv": [0.1667, 10.5, 9.0, 12.5], "texture": "#0"}, "west": {"uv": [13.8333, 0.1667, 15.8333, 7.1667], "texture": "#0"}, "east": {"uv": [15.8333, 0.1667, 13.8333, 7.1667], "texture": "#0"}, "down": {"uv": [0.1667, 10.5, 9.0, 12.5], "texture": "#0"}}}
+  ],
+  "display": {"gui": {"rotation": [30, 225, 0], "translation": [0, 0, 0], "scale": [0.6, 0.6, 0.6]}, "ground": {"translation": [0, 3, 0], "scale": [0.25, 0.25, 0.25]}, "fixed": {"scale": [0.5, 0.5, 0.5]}, "thirdperson_righthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [0.375, 0.375, 0.375]}, "firstperson_righthand": {"rotation": [0, 45, 0], "scale": [0.4, 0.4, 0.4]}}
+}

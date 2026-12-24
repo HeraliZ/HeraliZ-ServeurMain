@@ -289,6 +289,8 @@ class Lot:
         servent). miroir : chaque dessin aussi retourné ; tours : chaque dessin tourné sur quatre côtés (sols). cotes : dessins des quatre
         côtés quand le bloc sert de sol ET de mur (images = alors le dessus seulement) ; dessous : plafond (sinon le premier des côtés)."""
         def poser(suffixe, a, i=0):
+            if isinstance(a, str):                                       # image déjà écrite par un autre bloc
+                return a
             chemin = "%s:block/%s" % (espace, nom) if not suffixe and not i else "%s:block/ville/%s%s" % (NS, nom, suffixe or "_%d" % (i + 1))
             self.image(chemin.replace(":", "/textures/", 1), a)
             return chemin
@@ -300,8 +302,8 @@ class Lot:
         tex = [(p, poser("", a, i)) for i, (p, a) in enumerate(images)]
         tirages = []
         if cotes:
-            tc = [(p, poser("_mur" + ("" if not i else "_%d" % (i + 1)), a) if not isinstance(a, str) else a) for i, (p, a) in enumerate(cotes)]
-            bas = dessous if isinstance(dessous, str) else poser("_plafond", dessous) if dessous is not None else tc[0][1]
+            tc = [(p, poser("_mur" + ("" if not i else "_%d" % (i + 1)), a)) for i, (p, a) in enumerate(cotes)]
+            bas = poser("_plafond", dessous) if dessous is not None else tc[0][1]
             suite = [t for p, t in tc for _ in range(p)]                  # les côtés tournent à leur rythme, sans multiplier les modèles
             j = 0
             for i, (p, t) in enumerate(tex):

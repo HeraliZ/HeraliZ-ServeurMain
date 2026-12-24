@@ -48,8 +48,27 @@ public final class HudQuetes {
      * envoie un nouveau suivi ou que la langue change. Avant, tout était recoupé (Font.split) à chaque image tant qu'une
      * quête était suivie.
      */
-    private record Page(Reseau.Suivi suivi, String langue, String pnj, List<FormattedCharSequence> titre,
-                        List<List<FormattedCharSequence>> lignes, List<String> droites, int hauteur) {
+    private record Page(Reseau.Suivi suivi, String langue, Capitales pnj, List<FormattedCharSequence> titre,
+                        List<List<FormattedCharSequence>> lignes, List<Capitales> droites, int hauteur) {
+    }
+
+    /** Capitales espacées prêtes à dessiner : chaque lettre et son avance (24/12 : refaites à chaque image avant). */
+    private record Capitales(FormattedCharSequence[] lettres, float[] avances) {
+        static Capitales de(Font f, String s, ResourceLocation police, float espace) {
+            int[] codes = s.toUpperCase(Locale.ROOT).codePoints().toArray();
+            FormattedCharSequence[] l = new FormattedCharSequence[codes.length];
+            float[] a = new float[codes.length];
+            for (int i = 0; i < codes.length; i++) {
+                Component c = Ui.lit(new String(Character.toChars(codes[i])), police);
+                l[i] = c.getVisualOrderText();
+                a[i] = f.getSplitter().stringWidth(c) + espace;
+            }
+            return new Capitales(l, a);
+        }
+
+        boolean vide() {
+            return this.lettres.length == 0;
+        }
     }
 
     private static Page page;
@@ -96,17 +115,17 @@ public final class HudQuetes {
         // lignes coupées à la largeur d'avant, mesurée en points d'interface (les textes y sont à leur vraie taille)
         List<FormattedCharSequence> titre = f.split(Ui.lit(TexteClient.str(s.titre()), TITRE), (int) ((LARGEUR - 16) * ECHELLE));
         List<List<FormattedCharSequence>> lignes = new ArrayList<>();
-        List<String> droites = new ArrayList<>();
+        List<Capitales> droites = new ArrayList<>();
         for (Reseau.SLigne l : s.lignes()) {
             String droite = "";
             if (l.total() > 1) droite = l.fait() + "/" + l.total();
             if (l.distance() >= 0) droite = (droite.isEmpty() ? "" : droite + " · ") + TexteClient.distance(l.distance(), l.approx());
-            droites.add(droite);
+            droites.add(Capitales.de(f, droite, MINI, 0.5F * ECHELLE));
             lignes.add(f.split(Ui.lit(TexteClient.str(l.libelle()), MOYEN), (int) ((LARGEUR - 22) * ECHELLE)));
         }
         int hauteur = 14 + titre.size() * 10 + 4;
-        for (int i = 0; i < lignes.size(); i++) hauteur += lignes.get(i).size() * 10 + (droites.get(i).isEmpty() ? 0 : 9) + 3;
-        p = new Page(s, langue, TexteClient.str(s.pnj()), titre, lignes, droites, hauteur);
+        for (int i = 0; i < lignes.size(); i++) hauteur += lignes.get(i).size() * 10 + (droites.get(i).vide() ? 0 : 9) + 3;
+        p = new Page(s, langue, Capitales.de(f, TexteClient.str(s.pnj()), MINI, 0.8F * ECHELLE), titre, lignes, droites, hauteur);
         page = p;
         return p;
     }
@@ -119,12 +138,12 @@ public final class HudQuetes {
         Reseau.Suivi suivi = page.suivi();
         List<FormattedCharSequence> titre = page.titre();
         List<List<FormattedCharSequence>> lignes = page.lignes();
-        List<String> droites = page.droites();
+        List<Capitales> droites = page.droites();
         int hauteur = page.hauteur();
         int x = w - LARGEUR - 6, y = Math.max(40, h / 3 - hauteur / 2);
         Ui.glass(g, x, y, LARGEUR, hauteur, 120);
         g.fill(x + 1, y + 3, x + 3, y + hauteur - 3, Ui.argb(Ui.OR, 200));
-        caps(g, f, page.pnj(), MINI, ECHELLE, x + 9, y + 6 + M9, 0.8F * ECHELLE, Ui.argb(Ui.OR, 230));
+        caps(g, f, page.pnj(), MINI, ECHELLE, x + 9, y + 6 + M9, Ui.argb(Ui.OR, 230));
         int cy = y + 16;
         for (FormattedCharSequence l : titre) {
             ligne(g, f, l, TITRE, ECHELLE, x + 9, cy + M11, Ui.argb(Ui.TEXT, 255));
@@ -140,8 +159,8 @@ public final class HudQuetes {
                 ligne(g, f, s, MOYEN, ECHELLE, x + 18, cy + M11, Ui.argb(couleur, 235));
                 cy += 10;
             }
-            if (!droites.get(i).isEmpty()) {
-                caps(g, f, droites.get(i), MINI, ECHELLE, x + 18, cy + M9, 0.5F * ECHELLE, Ui.argb(Ui.MUTED, 255));
+            if (!droites.get(i).vide()) {
+                caps(g, f, droites.get(i), MINI, ECHELLE, x + 18, cy + M9, Ui.argb(Ui.MUTED, 255));
                 cy += 9;
             }
             if (l.total() > 1) Ui.bar(g, x + 18, cy, LARGEUR - 28, 1, l.fait() / (float) l.total(), Ui.OK);
@@ -184,22 +203,17 @@ public final class HudQuetes {
         g.pose().popPose();
     }
 
-    /**
-     * Capitales espacées à leur vraie taille (même repère réduit que {@link #ligne}) ; espace entre les lettres en points
-     * d'interface ; chaque lettre posée sur un point de l'écran.
-     */
-    private static void caps(GuiGraphics g, Font f, String s, ResourceLocation police, float k, float x, float cy, float espace, int argb) {
-        String up = s.toUpperCase(Locale.ROOT);
+    /** Capitales espacées à leur vraie taille (même repère réduit que {@link #ligne}) ; chaque lettre posée sur un point de l'écran. */
+    private static void caps(GuiGraphics g, Font f, Capitales s, ResourceLocation police, float k, float x, float cy, int argb) {
         g.pose().pushPose();
         g.pose().scale(1 / k, 1 / k, 1);
         float cx = x * k, haut = cy * k - milieu(police);
-        for (int i = 0; i < up.length(); i = up.offsetByCodePoints(i, 1)) {
-            Component c = Ui.lit(new String(Character.toChars(up.codePointAt(i))), police);
+        for (int i = 0; i < s.lettres().length; i++) {
             g.pose().pushPose();
             placer(g, cx, haut);
-            g.drawString(f, c, 0, 0, argb, false);
+            g.drawString(f, s.lettres()[i], 0, 0, argb, false);
             g.pose().popPose();
-            cx += f.getSplitter().stringWidth(c) + espace;
+            cx += s.avances()[i];
         }
         g.pose().popPose();
     }

@@ -16,20 +16,23 @@ from rendu.ressources import Pile  # noqa: E402
 LOTS = ICI.parents[1]                                                   # maquettes/visuel_24dec
 VUES = {"foret": (560.5, 440.5, 200, -4), "plage": (-1690.5, -160.5, 150, 3), "pente": (-1699.5, -476.5, -75, 2), "riviere": (-1060.5, 80.5, 40, 4),
         "neige": (-160.5, -1660.5, 20, 0), "zone_morte": (1345.5, 1345.5, 200, 4), "desert": (1340.5, -459.5, 300, 2), "ville": (-1000.5, 770.5, 90, -4),
-        "rocher": (889.5, -770.5, 180, -6), "ruisseau": (1122.5, -940.5, 150, -2)}
+        "houppier": (560.5, 440.5, 215, -38), "rocher": (889.5, -770.5, 180, -6), "ruisseau": (1122.5, -940.5, 150, -2)}
 NOMS = {"foret": "Forêt", "plage": "Plage et mer", "pente": "Pente herbeuse", "riviere": "Rivière", "neige": "Île arctique", "zone_morte": "Zone morte",
-        "desert": "Désert", "ville": "Ville", "rocher": "Arche de pierre", "ruisseau": "Côte et rocher"}
+        "desert": "Désert", "ville": "Ville", "houppier": "Sous les arbres", "rocher": "Arche de pierre", "ruisseau": "Côte et rocher"}
 MATIN, SOIR = 24000 - 60, 12000                                          # soleil à 11° : 6 h 00 environ, 18 h 00
 
 
 class SceneRapide(S.Scene):
     """Scène dont la carte et la lumière sont gardées sur le disque (dossier cache) : seules les textures sont refaites."""
 
-    def __init__(self, pile, regions, x, z, r=128, detaille=False, mip=2, cache=None):
+    def __init__(self, pile, regions, x, z, r=128, detaille=False, mip=2, cache=None, branches=False):
         f = Path(cache or regions) / ("sc_%d_%d_%d.pkl" % (x, z, r))
         if cache and f.exists():
             self.pile, self.detaille, self.mip = pile, detaille, mip
             self.b, self.noms, self.org, self.biome, self.ciel, self.blocs = pickle.loads(f.read_bytes())
+            if branches:                                                 # vraies branches : ce que fera Branches.java
+                import apercu24
+                self.nb_branches = apercu24.poser(self)
             self._cuire()
         else:
             super().__init__(pile, regions, x, z, r, detaille, mip)

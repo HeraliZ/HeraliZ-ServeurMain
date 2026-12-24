@@ -3,6 +3,7 @@ package fr.heraliz.tactique.client.allonge;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import fr.heraliz.noyau.client.kit.Anim;
 import fr.heraliz.noyau.client.kit.Formes;
+import fr.heraliz.noyau.client.kit.FormesGardees;
 import fr.heraliz.noyau.client.kit.Palette;
 import fr.heraliz.noyau.client.kit.PoliceHud;
 import fr.heraliz.noyau.client.kit.TexteHud;
@@ -37,7 +38,8 @@ import org.joml.Matrix4f;
  * {@code delai_rallonger} et {@code delai_plongeon} envoyés par Forge, attentes annoncées par un refus du serveur, plongeon
  * accepté par le serveur) : aucun paquet de plus, quelques
  * lectures par image. Caché en F1, avec F3, en spectateur et derrière nos écrans plein écran (EcransPleins de
- * l'interface annule les surcouches). Formes puis texte, un vidage chacun ; aucune allocation par image.
+ * l'interface annule les surcouches). Silhouette gardée dans la carte graphique ({@link FormesGardees}), barre puis texte, un
+ * vidage chacun ; aucune allocation par image.
  */
 public final class HudAllonge {
    private HudAllonge() {
@@ -55,6 +57,7 @@ public final class HudAllonge {
    private enum Etat { PRET, DELAI, RECHARGE, IMPOSSIBLE, ALLONGE }
 
    private static final Anim.Fondu FONDU = new Anim.Fondu();
+   private static final FormesGardees SILHOUETTE = new FormesGardees((vc, m, px) -> soldat(vc, m, 0f, 0f, 0xFFFFFFFF, px));
    private static final TexteHud SECONDES = new TexteHud(PoliceHud.CHIFFRE_PETIT);
    private static long secondesAffichees = -1L;
 
@@ -87,7 +90,6 @@ public final class HudAllonge {
       float ox = Formes.caler(GAUCHE), oy = Formes.caler(h - HAUT);
       float px = Formes.pixel();
       Matrix4f m = g.pose().last().pose();
-      VertexConsumer vc = Formes.tampon(g);
       int silhouette, barre;
       float plein = 1f, opacite;
       switch (etat) {
@@ -122,8 +124,9 @@ public final class HudAllonge {
          }
       }
       // ombre d'un pixel d'écran, puis la silhouette (couleur opaque : les traits qui se chevauchent ne foncent pas)
-      soldat(vc, m, ox + px, oy + px, Palette.argb(0x000000, OMBRE_ALPHA * a), px);
-      soldat(vc, m, ox, oy, Palette.argb(silhouette, a), px);
+      SILHOUETTE.dessiner(g, ox + px, oy + px, Palette.argb(0x000000, OMBRE_ALPHA * a));
+      SILHOUETTE.dessiner(g, ox, oy, Palette.argb(silhouette, a));
+      VertexConsumer vc = Formes.tampon(g);
       // barre penchée sous la silhouette, centrée sur elle
       float x0 = Formes.caler(ox + (15f - L_BARRE) / 2f), y0 = Formes.caler(oy + 5f + ECART_BARRE);
       float x1 = x0 + L_BARRE, y1 = y0 + H_BARRE, r = (y0 + y1) / 2f;

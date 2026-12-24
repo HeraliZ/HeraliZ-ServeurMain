@@ -31,6 +31,7 @@ industrie   heralisz_utils/models/block/ville/carlingue_grise_2.json            
 industrie   heralisz_utils/models/block/ville/carlingue_grise_3.json                       nouveau
 facades     heralisz_utils/models/block/ville/clay_2.json                                  nouveau
 facades     heralisz_utils/models/block/ville/clay_3.json                                  nouveau
+facades     heralisz_utils/models/block/ville/clay_4.json                                  nouveau
 industrie   heralisz_utils/models/block/ville/coal_block_2.json                            nouveau
 facades     heralisz_utils/models/block/ville/cobblestone_2.json                           nouveau
 facades     heralisz_utils/models/block/ville/cobblestone_3.json                           nouveau
@@ -54,6 +55,8 @@ facades     heralisz_utils/models/block/ville/enduit_blanc_use_2.json           
 facades     heralisz_utils/models/block/ville/enduit_blanc_use_2m.json                     nouveau
 facades     heralisz_utils/models/block/ville/enduit_blanc_use_3.json                      nouveau
 facades     heralisz_utils/models/block/ville/enduit_blanc_use_3m.json                     nouveau
+facades     heralisz_utils/models/block/ville/enduit_blanc_use_4.json                      nouveau
+facades     heralisz_utils/models/block/ville/enduit_blanc_use_4m.json                     nouveau
 facades     heralisz_utils/models/block/ville/enduit_bleu_2.json                           nouveau
 facades     heralisz_utils/models/block/ville/enduit_bleu_3.json                           nouveau
 facades     heralisz_utils/models/block/ville/enduit_bleu_use_1m.json                      nouveau
@@ -61,6 +64,8 @@ facades     heralisz_utils/models/block/ville/enduit_bleu_use_2.json            
 facades     heralisz_utils/models/block/ville/enduit_bleu_use_2m.json                      nouveau
 facades     heralisz_utils/models/block/ville/enduit_bleu_use_3.json                       nouveau
 facades     heralisz_utils/models/block/ville/enduit_bleu_use_3m.json                      nouveau
+facades     heralisz_utils/models/block/ville/enduit_bleu_use_4.json                       nouveau
+facades     heralisz_utils/models/block/ville/enduit_bleu_use_4m.json                      nouveau
 facades     heralisz_utils/models/block/ville/enduit_ocre_2.json                           nouveau
 facades     heralisz_utils/models/block/ville/enduit_ocre_3.json                           nouveau
 facades     heralisz_utils/models/block/ville/enduit_ocre_use_1m.json                      nouveau
@@ -68,6 +73,8 @@ facades     heralisz_utils/models/block/ville/enduit_ocre_use_2.json            
 facades     heralisz_utils/models/block/ville/enduit_ocre_use_2m.json                      nouveau
 facades     heralisz_utils/models/block/ville/enduit_ocre_use_3.json                       nouveau
 facades     heralisz_utils/models/block/ville/enduit_ocre_use_3m.json                      nouveau
+facades     heralisz_utils/models/block/ville/enduit_ocre_use_4.json                       nouveau
+facades     heralisz_utils/models/block/ville/enduit_ocre_use_4m.json                      nouveau
 facades     heralisz_utils/models/block/ville/enduit_sable_2.json                          nouveau
 facades     heralisz_utils/models/block/ville/enduit_sable_3.json                          nouveau
 facades     heralisz_utils/models/block/ville/enduit_sable_use_1m.json                     nouveau
@@ -75,6 +82,8 @@ facades     heralisz_utils/models/block/ville/enduit_sable_use_2.json           
 facades     heralisz_utils/models/block/ville/enduit_sable_use_2m.json                     nouveau
 facades     heralisz_utils/models/block/ville/enduit_sable_use_3.json                      nouveau
 facades     heralisz_utils/models/block/ville/enduit_sable_use_3m.json                     nouveau
+facades     heralisz_utils/models/block/ville/enduit_sable_use_4.json                      nouveau
+facades     heralisz_utils/models/block/ville/enduit_sable_use_4m.json                     nouveau
 interieurs  heralisz_utils/models/block/ville/gold_ore_2.json                              nouveau
 interieurs  heralisz_utils/models/block/ville/gold_ore_3.json                              nouveau
 facades     heralisz_utils/models/block/ville/granite_2.json                               nouveau
@@ -89,6 +98,7 @@ facades     heralisz_utils/models/block/ville/gray_concrete_2s.json             
 facades     heralisz_utils/models/block/ville/gray_concrete_2w.json                        nouveau
 facades     heralisz_utils/models/block/ville/gray_terracotta_2.json                       nouveau
 facades     heralisz_utils/models/block/ville/gray_terracotta_3.json                       nouveau
+facades     heralisz_utils/models/block/ville/gray_terracotta_4.json                       nouveau
 rues        heralisz_utils/models/block/ville/gray_wool_2.json                             nouveau
 rues        heralisz_utils/models/block/ville/gray_wool_3.json                             nouveau
 facades     heralisz_utils/models/block/ville/green_terracotta_2.json                      nouveau
@@ -119,6 +129,7 @@ facades     heralisz_utils/models/block/ville/light_blue_terracotta_1n.json     
 facades     heralisz_utils/models/block/ville/light_blue_terracotta_1s.json                nouveau
 facades     heralisz_utils/models/block/ville/light_blue_terracotta_1w.json                nouveau
 industrie   heralisz_utils/models/block/ville/light_blue_wool_2.json                       nouveau
+rues        heralisz_utils/models/block/ville/light_gray_wool_2.json                       nouveau
 facades     heralisz_utils/models/block/ville/lime_concrete_2.json                         nouveau
 facades     heralisz_utils/models/block/ville/lime_concrete_3.json                         nouveau
 industrie   heralisz_utils/models/block/ville/lime_terracotta_2.json                       nouveau
@@ -157,6 +168,7 @@ industrie   heralisz_utils/models/block/ville/sol_prison_3.json                 
 facades     heralisz_utils/models/block/ville/stone_bricks_2.json                          nouveau
 facades     heralisz_utils/models/block/ville/stone_bricks_3.json                          nouveau
 facades     heralisz_utils/models/block/ville/stone_bricks_4.json                          nouveau
+facades     heralisz_utils/models/block/ville/stone_bricks_5.json                          nouveau
 industrie   heralisz_utils/models/block/ville/tole_larmee_2.json                           nouveau
 facades     heralisz_utils/models/block/ville/white_concrete_2.json                        nouveau
 facades     heralisz_utils/models/block/ville/white_concrete_3.json                        nouveau
@@ -190,6 +202,7 @@ industrie   heralisz_utils/textures/block/ville/carlingue_grise_2.png           
 industrie   heralisz_utils/textures/block/ville/carlingue_grise_3.png                      nouveau
 facades     heralisz_utils/textures/block/ville/clay_2.png                                 nouveau
 facades     heralisz_utils/textures/block/ville/clay_3.png                                 nouveau
+facades     heralisz_utils/textures/block/ville/clay_4.png                                 nouveau
 industrie   heralisz_utils/textures/block/ville/coal_block_2.png                           nouveau
 facades     heralisz_utils/textures/block/ville/cobblestone_2.png                          nouveau
 facades     heralisz_utils/textures/block/ville/cobblestone_3.png                          nouveau
@@ -204,19 +217,19 @@ interieurs  heralisz_utils/textures/block/ville/emerald_ore_2.png               
 facades     heralisz_utils/textures/block/ville/enduit_blanc_2.png                         nouveau
 facades     heralisz_utils/textures/block/ville/enduit_blanc_3.png                         nouveau
 facades     heralisz_utils/textures/block/ville/enduit_blanc_use_2.png                     nouveau
-facades     heralisz_utils/textures/block/ville/enduit_blanc_use_3.png                     nouveau
+facades     heralisz_utils/textures/block/ville/enduit_blanc_use_4.png                     nouveau
 facades     heralisz_utils/textures/block/ville/enduit_bleu_2.png                          nouveau
 facades     heralisz_utils/textures/block/ville/enduit_bleu_3.png                          nouveau
 facades     heralisz_utils/textures/block/ville/enduit_bleu_use_2.png                      nouveau
-facades     heralisz_utils/textures/block/ville/enduit_bleu_use_3.png                      nouveau
+facades     heralisz_utils/textures/block/ville/enduit_bleu_use_4.png                      nouveau
 facades     heralisz_utils/textures/block/ville/enduit_ocre_2.png                          nouveau
 facades     heralisz_utils/textures/block/ville/enduit_ocre_3.png                          nouveau
 facades     heralisz_utils/textures/block/ville/enduit_ocre_use_2.png                      nouveau
-facades     heralisz_utils/textures/block/ville/enduit_ocre_use_3.png                      nouveau
+facades     heralisz_utils/textures/block/ville/enduit_ocre_use_4.png                      nouveau
 facades     heralisz_utils/textures/block/ville/enduit_sable_2.png                         nouveau
 facades     heralisz_utils/textures/block/ville/enduit_sable_3.png                         nouveau
 facades     heralisz_utils/textures/block/ville/enduit_sable_use_2.png                     nouveau
-facades     heralisz_utils/textures/block/ville/enduit_sable_use_3.png                     nouveau
+facades     heralisz_utils/textures/block/ville/enduit_sable_use_4.png                     nouveau
 interieurs  heralisz_utils/textures/block/ville/gold_ore_2.png                             nouveau
 interieurs  heralisz_utils/textures/block/ville/gold_ore_3.png                             nouveau
 facades     heralisz_utils/textures/block/ville/granite_2.png                              nouveau
@@ -229,6 +242,7 @@ facades     heralisz_utils/textures/block/ville/gray_concrete_mur_4.png         
 facades     heralisz_utils/textures/block/ville/gray_concrete_plafond.png                  nouveau
 facades     heralisz_utils/textures/block/ville/gray_terracotta_2.png                      nouveau
 facades     heralisz_utils/textures/block/ville/gray_terracotta_3.png                      nouveau
+facades     heralisz_utils/textures/block/ville/gray_terracotta_4.png                      nouveau
 rues        heralisz_utils/textures/block/ville/gray_wool_2.png                            nouveau
 rues        heralisz_utils/textures/block/ville/gray_wool_3.png                            nouveau
 facades     heralisz_utils/textures/block/ville/green_terracotta_2.png                     nouveau
@@ -243,6 +257,7 @@ facades     heralisz_utils/textures/block/ville/light_blue_terracotta_mur.png   
 facades     heralisz_utils/textures/block/ville/light_blue_terracotta_mur_2.png            nouveau
 facades     heralisz_utils/textures/block/ville/light_blue_terracotta_mur_3.png            nouveau
 industrie   heralisz_utils/textures/block/ville/light_blue_wool_2.png                      nouveau
+rues        heralisz_utils/textures/block/ville/light_gray_wool_2.png                      nouveau
 facades     heralisz_utils/textures/block/ville/lime_concrete_2.png                        nouveau
 facades     heralisz_utils/textures/block/ville/lime_concrete_3.png                        nouveau
 industrie   heralisz_utils/textures/block/ville/lime_terracotta_2.png                      nouveau
@@ -284,6 +299,7 @@ interieurs  heralisz_utils/textures/block/ville/spruce.png                      
 facades     heralisz_utils/textures/block/ville/stone_bricks_2.png                         nouveau
 facades     heralisz_utils/textures/block/ville/stone_bricks_3.png                         nouveau
 facades     heralisz_utils/textures/block/ville/stone_bricks_4.png                         nouveau
+facades     heralisz_utils/textures/block/ville/stone_bricks_5.png                         nouveau
 industrie   heralisz_utils/textures/block/ville/tole_larmee_2.png                          nouveau
 facades     heralisz_utils/textures/block/ville/white_concrete_2.png                       nouveau
 facades     heralisz_utils/textures/block/ville/white_concrete_3.png                       nouveau
@@ -353,6 +369,7 @@ rues        minecraft/blockstates/green_wool.json                               
 industrie   minecraft/blockstates/lapis_block.json                                         passe devant : Minecraft
 facades     minecraft/blockstates/light_blue_terracotta.json                               passe devant : Minecraft
 industrie   minecraft/blockstates/light_blue_wool.json                                     passe devant : Minecraft
+rues        minecraft/blockstates/light_gray_wool.json                                     passe devant : Minecraft
 facades     minecraft/blockstates/lime_concrete.json                                       passe devant : Minecraft
 industrie   minecraft/blockstates/lime_terracotta.json                                     passe devant : Minecraft
 facades     minecraft/blockstates/mossy_stone_bricks.json                                  passe devant : Minecraft
@@ -421,9 +438,11 @@ facades     minecraft/textures/block/light_blue_terracotta.png                  
 industrie   minecraft/textures/block/light_blue_wool.png                                   passe devant : pack textures
 industrie   minecraft/textures/block/light_gray_concrete.png                               passe devant : pack textures
 interieurs  minecraft/textures/block/light_gray_terracotta.png                             passe devant : pack textures
+rues        minecraft/textures/block/light_gray_wool.png                                   passe devant : pack textures
 facades     minecraft/textures/block/lime_concrete.png                                     passe devant : pack textures
 industrie   minecraft/textures/block/lime_terracotta.png                                   passe devant : pack textures
 interieurs  minecraft/textures/block/mangrove_planks.png                                   passe devant : pack textures
+rues        minecraft/textures/block/moss_block.png                                        passe devant : pack textures
 facades     minecraft/textures/block/mossy_cobblestone.png                                 passe devant : pack textures
 facades     minecraft/textures/block/mossy_stone_bricks.png                                passe devant : pack textures
 interieurs  minecraft/textures/block/mud_bricks.png                                        passe devant : pack textures

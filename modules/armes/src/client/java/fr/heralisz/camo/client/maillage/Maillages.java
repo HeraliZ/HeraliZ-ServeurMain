@@ -127,6 +127,11 @@ public final class Maillages {
    private Maillages() {
    }
 
+   /** Vrai si le serveur ou le joueur a demandé le dessin d'origine ({@link ReglageDessin}). */
+   public static boolean origine() {
+      return Duel.choix() == DessinArmes.ORIGINE;
+   }
+
    // ------------------------------------------------------------------ dessin en cours (fil de rendu)
 
    @Nullable
@@ -352,7 +357,7 @@ public final class Maillages {
    /** Modèle prêt pour ce rendu, ou null : TaCZ le dessine (réglage, pas encore mis à plat, trop petit, autocollants, abandonné...). */
    @Nullable
    private static Suivi pret(BedrockModel modele, RenderType type, ItemDisplayContext ctx) {
-      if (Duel.choix() == DessinArmes.ORIGINE || occupe || ctx == ItemDisplayContext.GUI || !RenderSystem.isOnRenderThread() || DecorRender.actif()
+      if (origine() || occupe || ctx == ItemDisplayContext.GUI || !RenderSystem.isOnRenderThread() || DecorRender.actif()
          || !convient(type)) {
          return null;
       }

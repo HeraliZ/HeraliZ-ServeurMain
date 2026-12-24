@@ -1,0 +1,191 @@
+{
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout_mipped",
+ "textures": {
+  "ecorce": "heralisz_utils:block/ecorces/pin",
+  "rameau": "heralisz_utils:block/branches/rameau",
+  "particle": "heralisz_utils:block/ecorces/pin"
+ },
+ "elements": [
+  {
+   "from": [
+    0.0,
+    0.8999999999999999,
+    6.9
+   ],
+   "to": [
+    16.0,
+    3.1,
+    9.1
+   ],
+   "faces": {
+    "up": {
+     "uv": [
+      2,
+      0.0,
+      4.2,
+      16.0
+     ],
+     "texture": "#ecorce",
+     "rotation": 90
+    },
+    "down": {
+     "uv": [
+      5,
+      0.0,
+      7.2,
+      16.0
+     ],
+     "texture": "#ecorce",
+     "rotation": 90
+    },
+    "north": {
+     "uv": [
+      8,
+      0.0,
+      10.2,
+      16.0
+     ],
+     "texture": "#ecorce",
+     "rotation": 90
+    },
+    "south": {
+     "uv": [
+      11,
+      0.0,
+      13.2,
+      16.0
+     ],
+     "texture": "#ecorce",
+     "rotation": 90
+    }
+   }
+  },
+  {
+   "from": [
+    8,
+    1.75,
+    7.35
+   ],
+   "to": [
+    15,
+    3.05,
+    8.65
+   ],
+   "faces": {
+    "up": {
+     "uv": [
+      2,
+      8,
+      3.3,
+      15
+     ],
+     "texture": "#ecorce",
+     "rotation": 90
+    },
+    "down": {
+     "uv": [
+      5,
+      8,
+      6.3,
+      15
+     ],
+     "texture": "#ecorce",
+     "rotation": 90
+    },
+    "north": {
+     "uv": [
+      8,
+      8,
+      9.3,
+      15
+     ],
+     "texture": "#ecorce",
+     "rotation": 90
+    },
+    "south": {
+     "uv": [
+      11,
+      8,
+      12.3,
+      15
+     ],
+     "texture": "#ecorce",
+     "rotation": 90
+    }
+   },
+   "rotation": {
+    "origin": [
+     8,
+     2.0,
+     8
+    ],
+    "axis": "y",
+    "angle": 45
+   }
+  },
+  {
+   "from": [
+    3,
+    2.0,
+    7.4
+   ],
+   "to": [
+    12,
+    3.2,
+    8.6
+   ],
+   "faces": {
+    "up": {
+     "uv": [
+      2,
+      3,
+      3.2,
+      12
+     ],
+     "texture": "#ecorce",
+     "rotation": 90
+    },
+    "down": {
+     "uv": [
+      5,
+      3,
+      6.2,
+      12
+     ],
+     "texture": "#ecorce",
+     "rotation": 90
+    },
+    "north": {
+     "uv": [
+      8,
+      3,
+      9.2,
+      12
+     ],
+     "texture": "#ecorce",
+     "rotation": 90
+    },
+    "south": {
+     "uv": [
+      11,
+      3,
+      12.2,
+      12
+     ],
+     "texture": "#ecorce",
+     "rotation": 90
+    }
+   },
+   "rotation": {
+    "origin": [
+     8,
+     2.0,
+     8
+    ],
+    "axis": "z",
+    "angle": 22.5
+   }
+  }
+ ]
+}

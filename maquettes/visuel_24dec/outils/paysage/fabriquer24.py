@@ -17,7 +17,7 @@ ICI = Path(__file__).resolve().parent
 sys.path[:0] = [str(ICI), str(ICI.parents[2] / "visuel_23dec/outils")]
 from commun import Lot  # noqa: E402
 
-LOTS = {"paysage_teintes": "teintes24", "paysage_feuillages": "feuilles24", "paysage_herbes": "herbes24", "paysage_sols": "sols24", "paysage_branches": "branches24", "paysage_pluie": "pluie24"}
+LOTS = {"paysage_teintes": "teintes24", "paysage_feuillages": "feuilles24", "paysage_herbes": "herbes24", "paysage_sols": "sols24", "paysage_troncs": "troncs24", "paysage_branches": "branches24", "paysage_pluie": "pluie24"}
 
 
 def main():

@@ -1,6 +1,6 @@
 {
  "parent": "minecraft:block/cube_mirrored_all",
  "textures": {
-  "all": "heralisz_utils:block/ville/enduit_bleu_use_3"
+  "all": "heralisz_utils:block/ville/enduit_bleu_2"
  }
 }

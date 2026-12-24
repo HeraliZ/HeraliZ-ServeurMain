@@ -1,6 +1,6 @@
 {
  "parent": "minecraft:block/cube_all",
  "textures": {
-  "all": "heralisz_utils:block/ville/enduit_ocre_use_3"
+  "all": "heralisz_utils:block/ville/enduit_ocre_2"
  }
 }

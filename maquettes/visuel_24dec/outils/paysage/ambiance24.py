@@ -257,7 +257,8 @@ class Etat:
         if local > 0.01:
             fl = 24 + (1 - local) * 120
             return min(far, far * 0.5 * (1 - local)), min(far, fl + (far - fl) * (1 - local))
-        d, f = mix(far * mix(0.62, 0.36, self.nuages), far * 0.10, self.nuit), mix(far, far * 0.88, self.nuit)
+        clair, couvert = (0.72, 0.52) if self.ciel_neuf else (0.62, 0.36)     # 24/12 : voile de jour plus loin (on voit mieux un joueur)
+        d, f = mix(far * mix(clair, couvert, self.nuages), far * 0.10, self.nuit), mix(far, far * 0.88, self.nuit)
         d, f = mix(d, 12.0, self.pluie), mix(f, min(f, 140.0), self.pluie)
         return mix(d, 0.0, self.brume), mix(f, min(f, 72.0), self.brume)
 

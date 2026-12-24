@@ -10,7 +10,11 @@
     "weight": 4
    },
    {
-    "model": "heralisz_utils:block/ville/clay_3"
+    "model": "heralisz_utils:block/ville/clay_3",
+    "weight": 4
+   },
+   {
+    "model": "heralisz_utils:block/ville/clay_4"
    }
   ]
  }

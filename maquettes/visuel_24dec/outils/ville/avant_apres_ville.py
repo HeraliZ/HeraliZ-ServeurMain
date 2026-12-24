@@ -27,6 +27,10 @@ VUES = {
     "grande_ville_180": (-268.7, 71.7, 1656.3, 180.4, 0, "Grande ville, le trottoir"),
     "grande_ville_270": (-268.7, 71.7, 1656.3, 270.4, 0, "Grande ville, les immeubles"),
     "ville_voisine_90": (-609.7, 71.7, 1624.3, 90.4, 0, "Ville voisine, la cour"),
+    "grande_ville_90": (-268.7, 71.7, 1656.3, 90.4, 0, "Grande ville, la vieille boutique"),
+    "ville_voisine_0": (-609.7, 71.7, 1624.3, 0.4, 0, "Ville voisine, le mur de près"),
+    "ville_voisine_180": (-609.7, 71.7, 1624.3, 180.4, 0, "Ville voisine, l'allée"),
+    "ville_voisine_270": (-609.7, 71.7, 1624.3, 270.4, 0, "Ville voisine, la fenêtre"),
     "desert_0": (1235.3, 73.7, 152.3, 0.4, 0, "Ville du désert"),
     "tcherno": (-470.5, 71, 1703.5, 185, 2, "Tcherno, grande place"),
     "tcherno2": (-422.5, 71, 1658.5, 229, -1, "Tcherno, parking au pied des tours"),
@@ -57,11 +61,19 @@ def deux(o, nom, piles, L=1280, H=720):
     x, y, z, lacet, tangage, _ = VUES[nom]
     c = (round(x / 64) * 64, round(z / 64) * 64)
     ims, m = [], []
-    for p in piles:
+    for i, p in enumerate(piles):
+        f = o.cache / ("avant_%s_%g_%g_%g_%g.npz" % (nom, x, z, lacet, tangage)) if o.cache and not i else None
+        if f and f.exists():                                             # le jeu d'aujourd'hui ne change pas : on ne le recalcule pas
+            d = np.load(f)
+            m.append(tuple(d["m"]))
+            ims.append(Image.fromarray(d["im"]))
+            continue
         sc = V.Scene(p, o.regions, *c, 144, o.cache)
         a = V.S.image(sc, (x, y + 1.62, z), lacet, tangage, L * 3 // 2, H * 3 // 2)
         m.append((float(a.mean()), saturation(a)))
         ims.append(V.S.en_image(a).resize((L, H), Image.LANCZOS))
+        if f:
+            np.savez_compressed(f, im=np.asarray(ims[-1]), m=m[-1])
     print("[ville] %-10s clarté %.3f -> %.3f (%+.0f %%)  saturation %.3f -> %.3f (%+.0f %%)" % (nom, m[0][0], m[1][0], 100 * (m[1][0] / m[0][0] - 1), m[0][1], m[1][1],
                                                                                           100 * (m[1][1] / m[0][1] - 1)), flush=True)
     return ims

@@ -3,25 +3,33 @@
   "": [
    {
     "model": "heraliz_decors:block/enduit_sable_use",
-    "weight": 5
+    "weight": 4
    },
    {
     "model": "heralisz_utils:block/ville/enduit_sable_use_1m",
-    "weight": 5
+    "weight": 4
    },
    {
     "model": "heralisz_utils:block/ville/enduit_sable_use_2",
-    "weight": 5
+    "weight": 4
    },
    {
     "model": "heralisz_utils:block/ville/enduit_sable_use_2m",
-    "weight": 5
+    "weight": 4
    },
    {
-    "model": "heralisz_utils:block/ville/enduit_sable_use_3"
+    "model": "heralisz_utils:block/ville/enduit_sable_use_3",
+    "weight": 4
    },
    {
-    "model": "heralisz_utils:block/ville/enduit_sable_use_3m"
+    "model": "heralisz_utils:block/ville/enduit_sable_use_3m",
+    "weight": 4
+   },
+   {
+    "model": "heralisz_utils:block/ville/enduit_sable_use_4"
+   },
+   {
+    "model": "heralisz_utils:block/ville/enduit_sable_use_4m"
    }
   ]
  }
