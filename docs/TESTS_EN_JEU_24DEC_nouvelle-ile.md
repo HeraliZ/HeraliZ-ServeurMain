@@ -18,7 +18,7 @@ complète est dans `serveur/commandes/ile_24dec.txt` (lignes « warp nom »).
 
 - [ ] Fourgon et moto sur une route en pente (Belcourt, le Pic) : la voiture suit la pente, sans sauter ni rouler en l'air.
 - [ ] Traverser l'île d'une ville à l'autre : aucun bout de route bouché.
-- [ ] À bord, en bas de l'écran : vie et faim comme à pied, puis vitesse, essence et état du véhicule ; se lisent d'un coup d'œil, au volant et en
+- [ ] À bord, en bas de l'écran : vitesse, essence et état du véhicule ; se lisent d'un coup d'œil, au volant et en
   passager à deux ; rien du véhicule ne reste affiché une fois descendu.
 - [ ] Une arme en main, viser une voiture et appuyer sur **O** : on monte. Au clic droit, l'arme vise comme d'habitude.
 - [ ] Un ami au volant, vous à côté, puis vous à pied qui le regardez passer : la voiture roule bien sur la route, sans trembler (jamais essayé à deux).
@@ -62,8 +62,7 @@ complète est dans `serveur/commandes/ile_24dec.txt` (lignes « warp nom »).
 | Meubles et arbres allégés de loin, pour un joueur | `/legers oui` ou `/legers non` |
 | Un meuble disparaît, clignote ou se voit changer de loin : tous en entier, pour tout le monde | `meubles_legers = false`, dans `heraliz_affichage-server.toml`, puis redémarrage |
 | À bord d'un véhicule : revenir à l'affichage vert d'origine | `tableau_vehicules = false`, dans `heraliz_affichage-server.toml`, puis redémarrage |
-| À bord d'un véhicule : cacher de nouveau la vie et la faim | `jauges_a_bord = false`, dans `heraliz_affichage-server.toml`, puis redémarrage |
-| Vie et faim s'affichent mal, à pied ou à bord | `jauges_gardees = false`, dans `heraliz_affichage-server.toml`, puis redémarrage |
+| À bord d'un véhicule : montrer la vie et la faim (cachées à l'ouverture : environ 1 ms de plus par image, mesuré sans carte graphique) | `jauges_a_bord = true`, dans `heraliz_affichage-server.toml`, puis redémarrage |
 | Monter en voiture au clic droit, arme en main | `monter_arme_en_main = true`, dans `heraliz_affichage-server.toml`, puis redémarrage |
 | Cacher aux ennemis l'icône « micro coupé » sur la carte | `noms_carte = "CLAN"`, dans `heraliz_affichage-server.toml`, puis redémarrage |
 | Une foule s'affiche mal (tenue qui disparaît ou clignote) | `foule_groupee = false`, dans `heraliz_affichage-server.toml`, puis redémarrage |
