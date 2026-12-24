@@ -94,7 +94,7 @@ public final class CielHeraliz extends DimensionSpecialEffects.OverworldEffects 
         if (Lumiere.ACTIF) {
             if (pixelX == 0 && pixelY == 0) {                        // première case : réglages de toute la table
                 Lumiere.preparer(Mth.cos(level.getTimeOfDay(partialTicks) * Mth.TWO_PI), Ambiance.nuages, n,
-                        Minecraft.getInstance().options.gamma().get().floatValue());
+                        Minecraft.getInstance().options.gamma().get().floatValue(), Ambiance.froid);
             }
             COULEUR[0] = r;
             COULEUR[1] = g;

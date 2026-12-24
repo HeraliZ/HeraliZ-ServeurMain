@@ -37,6 +37,8 @@ public final class Ambiance {
     public static float pluie;
     /** Éclat de la lune selon sa phase : 1 pleine lune .. 0 nouvelle lune. */
     public static float lune;
+    /** 0 ailleurs .. 1 dans un biome froid (neige) : lumière du soir moins dorée ({@link Lumiere}). */
+    public static float froid;
     /** L'ambiance s'applique (monde principal) : sinon tout reste vanilla (dimensions des boss...). */
     public static boolean actif;
 
@@ -120,6 +122,8 @@ public final class Ambiance {
         int ciel = mc.level.getBrightness(LightLayer.SKY, BlockPos.containing(cam.getPosition()));
         abriCible = 1f - Mth.clamp((ciel - 5) / 8f, 0f, 1f);
         abri += (abriCible - abri) * 0.06f;
+        float f = mc.level.getBiome(BlockPos.containing(cam.getPosition())).value().getBaseTemperature() < 0.15f ? 1f : 0f;
+        froid += (f - froid) * 0.03f;
     }
 
     @SubscribeEvent

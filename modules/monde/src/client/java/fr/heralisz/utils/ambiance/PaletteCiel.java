@@ -14,8 +14,8 @@ final class PaletteCiel {
     static final float[][] C_HAUT = {{38, 50, 98}, {52, 72, 134}, {62, 98, 170}, {58, 108, 196}, {52, 110, 208}, {50, 110, 212}};
     static final float[][] C_MILIEU = {{88, 84, 128}, {128, 122, 168}, {140, 160, 206}, {130, 172, 226}, {118, 170, 234}, {116, 170, 236}};
     /** Bas du ciel (et brume du terrain), dos au soleil puis du côté du soleil. */
-    static final float[][] C_BAS = {{150, 120, 140}, {206, 168, 164}, {222, 198, 184}, {222, 216, 210}, {216, 224, 228}, {214, 224, 230}};
-    static final float[][] C_BAS_SOLEIL = {{236, 118, 66}, {255, 150, 76}, {255, 190, 116}, {246, 220, 182}, {228, 226, 216}, {218, 225, 228}};
+    static final float[][] C_BAS = {{150, 120, 140}, {198, 162, 166}, {212, 192, 188}, {206, 210, 214}, {198, 215, 232}, {194, 214, 236}};
+    static final float[][] C_BAS_SOLEIL = {{236, 118, 66}, {255, 150, 76}, {255, 190, 116}, {244, 216, 180}, {218, 220, 216}, {200, 216, 234}};
     /** Nuages : partie au soleil, ventre à l'ombre. */
     static final float[][] C_NUAGE_CLAIR = {{190, 104, 92}, {255, 168, 118}, {255, 206, 160}, {255, 236, 212}, {255, 250, 242}, {255, 252, 247}};
     static final float[][] C_NUAGE_OMBRE = {{70, 62, 98}, {136, 110, 142}, {168, 150, 176}, {178, 186, 208}, {184, 200, 222}, {188, 204, 226}};
@@ -29,7 +29,7 @@ final class PaletteCiel {
     static final float[] PLUIE_FORCE = {0.70f, 0.735f, 0.775f};
     static final float ORAGE_FORCE = 0.80f;
     /** Épaisseur de la brume claire au-dessus de l'horizon (plus grand : monte plus haut) et sa forme. */
-    static final float BRUME_HAUT = 0.225f, BRUME_FORME = 1.9f;
+    static final float BRUME_HAUT = 0.27f, BRUME_FORME = 2.0f;
     /** Moitié de brume du terrain par temps clair, en part de la distance de vue : sert d'étalon à l'épaisseur. */
     static final float BRUME_ETALON = 0.8125f;
     /** Part du ciel couverte de nuages : seuil par ciel dégagé, puis par ciel couvert (plus petit : plus de nuages). */

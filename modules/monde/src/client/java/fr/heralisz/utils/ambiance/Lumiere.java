@@ -21,6 +21,9 @@ final class Lumiere {
     /** Couleur d'un endroit à l'ombre du ciel (sous un arbre, un auvent) ; plus le bleu est haut, plus c'est froid. */
     static final float[][] OMBRE = {{0.90f, 0.86f, 1.08f}, {0.92f, 0.90f, 1.10f}, {0.92f, 0.945f, 1.12f}, {0.93f, 0.975f, 1.13f},
             {0.94f, 0.99f, 1.13f}, {0.95f, 0.99f, 1.12f}};
+    /** Soleil des pays froids : or pâle un peu rosé (la neige du soir ne devient pas du sable), et sa part dans le mélange. */
+    static final float[] SOLEIL_FROID = {1.00f, 0.945f, 0.91f};
+    static final float FROID_PART = 0.70f;
     /** Couleur de la lumière quand le ciel est couvert ou qu'il pleut (ni soleil ni ombre). */
     static final float[] COUVERT = {0.97f, 1.00f, 1.045f};
     /** Niveaux de lumière du ciel (0 à 15) entre lesquels on passe de l'ombre au plein soleil. */
@@ -44,12 +47,13 @@ final class Lumiere {
 
     private Lumiere() {}
 
-    /** Une fois par table (avant la première case). soleil : hauteur -1 à 1 ; nuages 0 à 1 ; n : nuit 0 à 1. */
-    static void preparer(float soleil, float nuages, float n, float luminosite) {
+    /** Une fois par table (avant la première case). soleil : hauteur -1 à 1 ; nuages, froid 0 à 1 ; n : nuit 0 à 1. */
+    static void preparer(float soleil, float nuages, float n, float luminosite, float froid) {
         float s = Math.max(0f, soleil);
         parHauteur(s, HAUTEURS, PLEIN_SOLEIL, SOLEIL);
         parHauteur(s, HAUTEURS, OMBRE, OMBRES);
         for (int k = 0; k < 3; k++) {
+            SOLEIL[k] += (SOLEIL_FROID[k] - SOLEIL[k]) * FROID_PART * froid;
             SOLEIL[k] += (COUVERT[k] - SOLEIL[k]) * nuages;
             OMBRES[k] += (COUVERT[k] - OMBRES[k]) * nuages;
         }
