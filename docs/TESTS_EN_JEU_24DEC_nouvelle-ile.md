@@ -20,6 +20,8 @@ complète est dans `serveur/commandes/ile_24dec.txt` (lignes « warp nom »).
 - [ ] Traverser l'île d'une ville à l'autre : aucun bout de route bouché.
 - [ ] À bord, en bas de l'écran : vie et faim comme à pied, puis vitesse, essence et état du véhicule ; se lisent d'un coup d'œil, au volant et en
   passager à deux ; rien du véhicule ne reste affiché une fois descendu.
+- [ ] Une arme en main, viser une voiture et appuyer sur **O** : on monte. Au clic droit, l'arme vise comme d'habitude.
+- [ ] Un ami au volant, vous à côté, puis vous à pied qui le regardez passer : la voiture roule bien sur la route, sans trembler (jamais essayé à deux).
 - [ ] Le train : monter, faire un tour, descendre à une gare.
 
 ## 3. Loot et salles à carte
@@ -60,4 +62,8 @@ complète est dans `serveur/commandes/ile_24dec.txt` (lignes « warp nom »).
 | Un meuble disparaît, clignote ou se voit changer de loin : tous en entier, pour tout le monde | `meubles_legers = false`, dans `heraliz_affichage-server.toml`, puis redémarrage |
 | À bord d'un véhicule : revenir à l'affichage vert d'origine | `tableau_vehicules = false`, dans `heraliz_affichage-server.toml`, puis redémarrage |
 | À bord d'un véhicule : cacher de nouveau la vie et la faim | `jauges_a_bord = false`, dans `heraliz_affichage-server.toml`, puis redémarrage |
+| Vie et faim s'affichent mal, à pied ou à bord | `jauges_gardees = false`, dans `heraliz_affichage-server.toml`, puis redémarrage |
+| Monter en voiture au clic droit, arme en main | `monter_arme_en_main = true`, dans `heraliz_affichage-server.toml`, puis redémarrage |
+| Cacher aux ennemis l'icône « micro coupé » sur la carte | `noms_carte = "CLAN"`, dans `heraliz_affichage-server.toml`, puis redémarrage |
+| Une foule s'affiche mal (tenue qui disparaît ou clignote) | `foule_groupee = false`, dans `heraliz_affichage-server.toml`, puis redémarrage |
 | Revenir à l'ancienne carte | `docs/NOUVELLE_CARTE.md`, section 8 (elle est mise de côté, jamais effacée) |
