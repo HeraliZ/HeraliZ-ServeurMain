@@ -55,11 +55,11 @@ PLANS = [
     {"nom": "vertigny_figuier", "titre": "", "son": ["feuilles", "oiseaux"], "secondes": 5.5, "heure": "11:00",
      "points": [[368, 77, 283.6], [379, 77.6, 284.5], [390, 78.8, 285.8]], "vers": [[425, 90, 290], [425, 93, 290], [425, 97, 290]]},
     {"nom": "barrage", "titre": "Barrage", "son": ["chute"], "secondes": 5.5, "heure": "14:00",
-     "points": [[431.5, 70, -4], [430, 73.5, -18], [424, 80, -30]], "vers": [[435, 83, -89], [432, 86, -92], [428, 90, -94]]},
+     "points": [[400, 80, -31], [403, 93, -43], [408, 108, -52]], "vers": [[438, 84, -86], [444, 88, -98], [450, 87, -118]]},
     {"nom": "bellerive_arbre", "titre": "Bellerive", "son": ["vent"], "secondes": 6, "heure": "15:30",
      "points": [[-371, 74.2, 1546, 270, -4.5], [-358, 73.8, 1546, 270, -9], [-345, 74.5, 1546, 270, -12.7]]},
     {"nom": "bellerive_tours", "titre": "", "son": ["vent"], "secondes": 5.5, "heure": "15:30",
-     "points": [[-149.5, 74, 1451], [-149.5, 85, 1447.3], [-149.5, 98.5, 1443.2]], "vers": [[-149, 91, 1424], [-149, 97, 1424], [-149, 99, 1420]]},
+     "points": [[-128, 84, 1454], [-137, 94, 1450], [-148, 104.5, 1443]], "vers": [[-149, 95, 1425], [-149, 98, 1423], [-149.5, 97, 1414]]},
     {"nom": "aerodrome", "titre": "Aérodrome", "son": ["vent"], "secondes": 5.5, "heure": "09:30",
      "points": [[157.5, 80.6, -943], [167, 83, -955.5], [181, 85.6, -961.5]], "vers": [[188, 79, -926]]},
     {"nom": "prison", "titre": "Prison", "son": ["interieur"], "secondes": 6, "heure": "12:00",
@@ -305,7 +305,7 @@ def verifier(archive, voulus, marge=0.45):
 
 # ------------------------------------------------------------------------------------------------ montage
 POLICES = RACINE / "modules/noyau/src/client/resources/assets/heraliz_noyau/font"
-FONDU, OUVERTURE = 0.6, 6.0              # secondes : fondu entre deux plans, carte vue du ciel au début
+FONDU, OUVERTURE = 0.6, 5.8              # secondes : fondu entre deux plans, carte vue du ciel au début
 DROITS = ["-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709"]
 
 
