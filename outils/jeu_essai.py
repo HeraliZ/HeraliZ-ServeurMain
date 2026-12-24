@@ -19,7 +19,9 @@ CE serveur d'essai (comparer avant / après) ; {"comme": "ci_tirs.json"} étapes
 {"textures": ["A_feuillages"]} et {"textures_bases": "maquettes/.../assets"} textures proposées, mises dans la copie d'essai du
 mod (vues avant / après) ; {"modeles": "maquettes/.../assets"} (ou une liste) pareil pour plusieurs mods, un sous-dossier par mod ;
 {"configs": {"heraliz_loot-client.toml": "[rendu]\\n..."}} réglages du joueur, écrits dans config/ de son jeu ;
-{"largeur": 1920} largeur des images montrées dans le journal de la tâche (960 sinon).
+{"largeur": 1920} largeur des images montrées dans le journal de la tâche (960 sinon) ; {"avant_apres": true} le même script deux
+fois de suite sur la même machine, sans les images proposées (textures, textures_bases, modeles) puis avec : photos « avant_… » et
+« apres_… », et tableau des durées d'image (étapes « mesurer ») ; seule façon sûre de comparer la fluidité (les machines de GitHub ont jusqu'à 25 % d'écart).
 
 Le client entre comme un nouveau joueur : /register, puis le créateur de personnage (PREAMBULE). Sans ça, AuthMe ne le dit
 pas « connecté » et l'anticheat retient tous les messages des mods (tirs, clans, bases) : premier essai du 23/12, 0 balle sur
@@ -63,6 +65,8 @@ PREAMBULE = [
     {"attendre": 40}, {"commande": "register @mdp @mdp"}, {"attendre_ecran": "CharacterCreatorScreen", "max": 600}, {"attendre": 40},
     {"capture": "a00_personnage"}, {"touche_ecran": 257}, {"attendre": 60}, {"fermer": True}, {"attendre": 20},
 ]
+# deuxième passe (« avant_apres ») : le compte existe déjà
+RETOUR = [{"attendre": 40}, {"commande": "login @mdp"}, {"attendre": 60}, {"fermer": True}, {"attendre": 20}]
 MANIFESTE = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json"
 FICHIERS = "https://resources.download.minecraft.net/"
 INSTALLEUR = "https://files.minecraftforge.net/maven/net/minecraftforge/forge/{0}-{1}/forge-{0}-{1}-installer.jar".format(MINECRAFT, FORGE)
@@ -212,7 +216,7 @@ def assets_dans_jars(mods, dossier):
         raise SystemExit("[jeu] aucun jar joueur pour : " + ", ".join(sorted(reste)))
 
 
-def dossier_de_jeu(jeu, script, serveur, vue=None):
+def dossier_de_jeu(jeu, script, serveur, vue=None, mdp=None, retour=False):
     """Dossier du client : exactement ce que donne le launcher (mods joueurs, gunpacks), plus HeraliZ Capture et le script."""
     mods = jeu / "mods"
     shutil.rmtree(mods, ignore_errors=True)
@@ -247,8 +251,8 @@ def dossier_de_jeu(jeu, script, serveur, vue=None):
     options = dict(OPTIONS, **({"renderDistance": str(vue)} if vue else {}))
     (jeu / "options.txt").write_text("".join("%s:%s\n" % kv for kv in options.items()), encoding="utf-8")
     (jeu / "capture").mkdir(exist_ok=True)
-    etapes = (PREAMBULE if script.get("options", {}).get("connexion", True) else []) + script["etapes"]
-    texte = json.dumps(dict(script, etapes=etapes), ensure_ascii=False).replace("@mdp", secrets.token_urlsafe(18))
+    etapes = ((RETOUR if retour else PREAMBULE) if script.get("options", {}).get("connexion", True) else []) + script["etapes"]
+    texte = json.dumps(dict(script, etapes=etapes), ensure_ascii=False).replace("@mdp", mdp or secrets.token_urlsafe(18))
     (jeu / "capture" / "script.json").write_text(texte, encoding="utf-8")
     (jeu / "capture" / "journal.txt").unlink(missing_ok=True)
     shutil.rmtree(jeu / "screenshots", ignore_errors=True)
@@ -369,9 +373,9 @@ class Relais(threading.Thread):
 class Suivi(threading.Thread):
     """Lit au fur et à mesure le journal de la capture : « console> commande » est tapée dans la console du serveur."""
 
-    def __init__(self, fichier, serveur, relais=None):
+    def __init__(self, fichier, serveur, relais=None, passe=""):
         super().__init__(daemon=True)
-        self.fichier, self.serveur, self.relais = fichier, serveur, relais
+        self.fichier, self.serveur, self.relais, self.nom = fichier, serveur, relais, "client " + passe + (" " if passe else "")
         self.fini = threading.Event()
         self.dehors = ""
         self.arret = False
@@ -390,7 +394,7 @@ class Suivi(threading.Thread):
             pos += fin
             for l in brut[:fin].decode("utf-8", "replace").splitlines():
                 self.lignes.append(l)
-                dire("client |", l[:400])
+                dire(self.nom + "|", l[:400])
                 if l.startswith("console> "):
                     self.serveur.commande(l[9:].replace("@j", PSEUDO))
                 elif l.startswith("reseau> ") and self.relais:
@@ -401,6 +405,36 @@ class Suivi(threading.Thread):
                     self.dehors = l[12:]
                     self.fini.set()
             time.sleep(0.1)
+
+
+def fermer_client(client):
+    if client and client.poll() is None:
+        try:
+            client.wait(40)   # le script finit par « fin » : le jeu se ferme tout seul
+        except subprocess.TimeoutExpired:
+            client.terminate()
+            try:
+                client.wait(20)
+            except subprocess.TimeoutExpired:
+                client.kill()
+
+
+def comparer(avant, apres):
+    """« avant_apres » : durée des images aux mêmes endroits, sans puis avec les images proposées, sur la même machine."""
+    motif = re.compile(r"mesure (.+?) : [\d.]+ images/s, moyenne ([\d.]+) ms, .*1 sur 100 au-dessus de ([\d.]+) ms")
+
+    def lire(lignes):
+        return {m[1]: (float(m[2]), float(m[3])) for m in map(motif.search, lignes) if m}
+    x, y = lire(avant), lire(apres)
+    if not x or not y:
+        return
+    sortie = ["| endroit | avant (ms par image) | après | écart | images lentes avant | après |", "|---|---|---|---|---|---|"]
+    sortie += ["| %s | %.1f | %.1f | %+.0f %% | %.0f | %.0f |" % (n, x[n][0], y[n][0], 100 * (y[n][0] / x[n][0] - 1), x[n][1], y[n][1]) for n in x if n in y]
+    print("\n".join(["===== avant / après, même machine"] + sortie), flush=True)
+    s = os.environ.get("GITHUB_STEP_SUMMARY")
+    if s:
+        with open(s, "a", encoding="utf-8") as f:
+            f.write("### Fluidité avant / après, même machine\n\n" + "\n".join(sortie) + "\n")
 
 
 def jouer(a):
@@ -427,7 +461,11 @@ def jouer(a):
         relais.start()
         relais.pret.wait(10)
     adresse = "127.0.0.1:%d" % (relais.port if relais else port)
-    dossier_de_jeu(jeu, script, adresse, options.get("vue"))
+    passes, mdp, passe = [("", script)], secrets.token_urlsafe(18), ""
+    if options.get("avant_apres"):      # le même script deux fois sur la même machine : sans les images proposées, puis avec
+        sans = {k: v for k, v in options.items() if k not in ("textures", "textures_bases", "modeles", "avant_apres")}
+        passes = [("avant", dict(script, options=sans)), ("apres", script)]
+    dossier_de_jeu(jeu, passes[0][1], adresse, options.get("vue"), mdp)
 
     env = banc_charge.environnement("java")
     env["JDK_JAVA_OPTIONS"] = "-Xmx%dM -Dheraliz.essai.sansAuthme=true -Dfile.encoding=UTF-8" % a.memoire_serveur
@@ -439,7 +477,7 @@ def jouer(a):
     serveur = ServeurJeu(["java"] + (banc_charge.PARENT_LEGER if relance else []) + ["-jar", jar[-1].name, "nogui"],
                          d, rapport / "serveur.log", env)
     client = suivi = None
-    code = 1
+    code, lignes = 1, []
     try:
         serveur.demarrer()
         if not serveur.attendre(demarrage_essai.DONE, 0, a.attente * 60):
@@ -452,63 +490,67 @@ def jouer(a):
         os.environ["HERALIZ_LANCEUR"] = str(lanceur)
         import chemins
         chemins.LANCEUR = lanceur
-        cmd = client_essai.commande(jeu, VERSION, PSEUDO, "%dM" % a.memoire_client, taille, adresse)
         ce = dict(os.environ, LIBGL_ALWAYS_SOFTWARE="1", GALLIUM_DRIVER="llvmpipe", ALSOFT_DRIVERS="null", vblank_mode="0")
-        suivi = Suivi(jeu / "capture" / "journal.txt", serveur, relais)
-        suivi.start()
-        debut = time.time()
-        depuis = serveur.nb()
-        entre = False
-        for lancement in range(3):
-            with open(rapport / "client.log", "wb") as log:
-                client = subprocess.Popen(cmd, cwd=jeu, stdout=log, stderr=subprocess.STDOUT, env=ce)
-            dire("client lancé (%s)" % taille)
-            limite, plante = time.time() + a.attente_client * 60, False
-            while time.time() < limite and not entre and not plante:
-                entre = serveur.attendre(re.escape(PSEUDO) + r".*(logged in with entity|joined the game|a rejoint)", depuis, 10)
-                plante = not entre and (client.poll() is not None or re.search(
-                    PLANTAGE_FORGE, (rapport / "client.log").read_text(encoding="utf-8", errors="replace")[:60000]) is not None)
-            if not plante:
+        for n, (passe, sc) in enumerate(passes):
+            if n:                           # passe suivante : le jeu se ferme, ses photos sont rangées, puis il repart
+                fermer_client(client)
+                time.sleep(2)
+                suivi.arret = True
+                ranger(jeu, rapport, passes[n - 1][0])
+                lignes += suivi.lignes
+                dossier_de_jeu(jeu, sc, adresse, options.get("vue"), mdp, retour=True)
+            code = 1
+            cmd = client_essai.commande(jeu, VERSION, PSEUDO, "%dM" % a.memoire_client, taille, adresse)
+            suivi = Suivi(jeu / "capture" / "journal.txt", serveur, relais, passe)
+            suivi.start()
+            debut = time.time()
+            depuis = serveur.nb()
+            entre = False
+            for lancement in range(3):
+                with open(rapport / "client.log", "wb") as log:
+                    client = subprocess.Popen(cmd, cwd=jeu, stdout=log, stderr=subprocess.STDOUT, env=ce)
+                dire("client lancé (%s)%s" % (taille, " : passe « %s »" % passe if passe else ""))
+                limite, plante = time.time() + a.attente_client * 60, False
+                while time.time() < limite and not entre and not plante:
+                    entre = serveur.attendre(re.escape(PSEUDO) + r".*(logged in with entity|joined the game|a rejoint)", depuis, 10)
+                    plante = not entre and (client.poll() is not None or re.search(
+                        PLANTAGE_FORGE, (rapport / "client.log").read_text(encoding="utf-8", errors="replace")[:60000]) is not None)
+                if not plante:
+                    break
+                # bug rare de Forge (24/12, 1 lancement sur une soixantaine) : sa fenêtre de chargement plante au départ, puis le jeu ; un
+                # joueur relance, l'essai aussi
+                dire("la fenêtre de chargement de Forge a planté (bug connu, rare) : on relance le jeu")
+                client.kill()
+                client.wait(20)
+            if entre:
+                dire("%s est entré sur le serveur %d s après le lancement du client" % (PSEUDO, time.time() - debut))
+            else:
+                dire("ÉCHEC : le client n'est jamais entré (client encore ouvert : %s)" % (client.poll() is None))
+                return 1
+            limite = time.time() + a.duree * 60
+            while time.time() < limite and client.poll() is None and not suivi.fini.is_set() and serveur.vivant():
+                time.sleep(1)
+            if suivi.dehors:
+                dire("ÉCHEC : joueur mis dehors par le serveur : %s" % suivi.dehors)
+            elif suivi.fini.is_set():
+                dire("script fini en %d s" % (time.time() - debut))
+                code = 0
+            else:
+                dire("ÉCHEC : script pas fini (client ouvert : %s, serveur vivant : %s)" % (client.poll() is None, serveur.vivant()))
+            if code:
                 break
-            # bug rare de Forge (24/12, 1 lancement sur une soixantaine) : sa fenêtre de chargement plante au départ, puis le jeu ; un
-            # joueur relance, l'essai aussi
-            dire("la fenêtre de chargement de Forge a planté (bug connu, rare) : on relance le jeu")
-            client.kill()
-            client.wait(20)
-        if entre:
-            dire("%s est entré sur le serveur %d s après le lancement du client" % (PSEUDO, time.time() - debut))
-        else:
-            dire("ÉCHEC : le client n'est jamais entré (client encore ouvert : %s)" % (client.poll() is None))
-            return 1
-        limite = time.time() + a.duree * 60
-        while time.time() < limite and client.poll() is None and not suivi.fini.is_set() and serveur.vivant():
-            time.sleep(1)
-        if suivi.dehors:
-            dire("ÉCHEC : joueur mis dehors par le serveur : %s" % suivi.dehors)
-        elif suivi.fini.is_set():
-            dire("script fini en %d s" % (time.time() - debut))
-            code = 0
-        else:
-            dire("ÉCHEC : script pas fini (client ouvert : %s, serveur vivant : %s)" % (client.poll() is None, serveur.vivant()))
         return code
     finally:
-        if client and client.poll() is None:
-            try:
-                client.wait(40)   # le script finit par « fin » : le jeu se ferme tout seul
-            except subprocess.TimeoutExpired:
-                client.terminate()
-                try:
-                    client.wait(20)
-                except subprocess.TimeoutExpired:
-                    client.kill()
+        fermer_client(client)
         if suivi:
             time.sleep(1)
             suivi.arret = True
         if serveur.vivant():
             serveur.arreter(120)
-        ranger(jeu, rapport)
+        ranger(jeu, rapport, passe)
         if suivi:
             resumer(suivi.lignes)
+            comparer(lignes, suivi.lignes)
         if code:
             for nom, n in (("client.log", 120), ("serveur.log", 60)):
                 f = rapport / nom
@@ -562,7 +604,7 @@ def montrer(rapport, largeur):
         print(p.read_text(encoding="utf-8", errors="replace")[:20000])
 
 
-def ranger(jeu, rapport):
+def ranger(jeu, rapport, passe=""):
     """Captures (PNG et petites images JPEG), journaux du client, rapports de plantage dans le rapport."""
     sortie = rapport / "captures"
     sortie.mkdir(parents=True, exist_ok=True)
@@ -570,19 +612,19 @@ def ranger(jeu, rapport):
         from PIL import Image
     except ImportError:
         Image = None
-    n = 0
+    n, devant = 0, passe + "_" if passe else ""
     for p in sorted((jeu / "screenshots").glob("*.png")):
         n += 1
         if Image:
-            Image.open(p).convert("RGB").save(sortie / (p.stem + ".jpg"), quality=88)
+            Image.open(p).convert("RGB").save(sortie / (devant + p.stem + ".jpg"), quality=88)
         else:
-            shutil.copy2(p, sortie / p.name)
+            shutil.copy2(p, sortie / (devant + p.name))
     for src in [jeu / "capture" / "journal.txt", jeu / "logs" / "latest.log", jeu / "logs" / "debug.log"] \
             + sorted((jeu / "crash-reports").glob("*.txt")):
         if src.exists():
-            shutil.copy2(src, rapport / ("client_" + src.name))
+            shutil.copy2(src, rapport / ("client_" + devant + src.name))
     for p in sorted((jeu / "capture").glob("profil-*.txt")):
-        shutil.copy2(p, rapport / p.name)
+        shutil.copy2(p, rapport / (p.name if not passe else "profil-" + devant + p.name[7:]))
     dire("%d captures dans %s" % (n, sortie))
 
 

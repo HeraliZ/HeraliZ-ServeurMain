@@ -64,6 +64,7 @@ import java.util.concurrent.CompletableFuture;
  *     {@code {"profil": "qualite"}} : profil graphique de HeraliZ Interface ; {@code {"packs": ["file/essai"]}} : packs de
  *     ressources ajoutés (liste vide : ceux de départ) ; {@code {"vise": "nom"}} : ce que vise le joueur ; {@code {"lire":
  *     [x, y, z]}} : bloc vu par le joueur à cet endroit ; {@code {"ips": "nom"}} : images par seconde ;
+ *     {@code {"mesurer": "nom", "secondes": 10}} : durée de chaque image pendant ce temps ({@link Mesure}) ;
  *     {@code {"widgets": true}} : boutons et champs de l'écran ouvert dans le journal ; {@code {"bouton": "Créer"}} : clic sur
  *     le bouton qui porte ce texte ; {@code {"champ": 0, "valeur": "TST"}} : texte tapé dans le n-ième champ de saisie ;
  *     {@code {"profil_cpu": "nom", "secondes": 30}} : où passe le temps du fil de rendu ({@link Profileur}) ;
@@ -139,6 +140,7 @@ final class Script {
         }
         if (tirs && TirCible.actif()) return;   // essai de tir en cours (étape « tir_cible »)
         tirs = false;
+        if (Mesure.active()) return;            // images chronométrées (étape « mesurer »)
         JsonObject o = etapes.get(index++);
         try {
             jouer(mc, o);
@@ -270,6 +272,8 @@ final class Script {
             BlockPos ici = mc.player.blockPosition();
             BlockPos p = new BlockPos(coord(a.get(0), ici.getX()), coord(a.get(1), ici.getY()), coord(a.get(2), ici.getZ()));
             journal(mc, "bloc " + p.toShortString() + " : " + mc.level.getBlockState(p));
+        } else if (o.has("mesurer")) {
+            Mesure.lancer(o.get("mesurer").getAsString(), o.has("secondes") ? o.get("secondes").getAsInt() : 10, s -> journal(mc, s));
         } else if (o.has("profil_cpu")) {
             // le script continue pendant la mesure (faire suivre d'une attente)
             new Profileur(mc.gameDirectory.toPath().resolve("capture"), o.get("profil_cpu").getAsString(), o.has("secondes") ? o.get("secondes").getAsInt() : 30).start();

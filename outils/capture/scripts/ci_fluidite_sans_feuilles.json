@@ -1,0 +1,29 @@
+{
+  "_lisez_moi": [
+    "Le même essai que ci_fluidite.json, sans les vraies feuilles : dit ce que coûte ou rapporte tout le reste."
+  ],
+  "options": {
+    "avant_apres": true,
+    "vue": 8,
+    "largeur": 1600,
+    "textures": [
+      "paysage_teintes",
+      "paysage_feuillages",
+      "paysage_herbes",
+      "paysage_sols",
+      "paysage_pluie",
+      "paysage_troncs",
+      "paysage_branches",
+      "ville_rues",
+      "ville_facades",
+      "ville_toits",
+      "ville_interieurs",
+      "ville_industrie"
+    ],
+    "modeles": [
+      "maquettes/bases_v4/assets",
+      "maquettes/modeles_24dec/assets"
+    ],
+    "comme": "ci_fluidite.json"
+  }
+}
