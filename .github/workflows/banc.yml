@@ -34,6 +34,10 @@ on:
         type: choice
         options: [normal, plat]
         default: normal
+      carte:
+        description: "Vraie carte posée dans le monde du banc : tag de sa Release (carte-ile, carte-loot). Vide : terrain généré"
+        type: string
+        default: ""
       scenario:
         description: "Scénario : normal ; connexions (coût d'une connexion, une toutes les 10 s) ; teleportations (pics : extraction de groupe, 10 /spawn, groupe à la borne)"
         type: choice
@@ -122,6 +126,7 @@ jobs:
       CHAUFFE: ${{ inputs.chauffe || 4 }}
       DIAG: ${{ inputs.diag || 'diag profil {s}; diag mesure {s300}' }}
       MONDE: ${{ inputs.monde || 'normal' }}
+      CARTE: ${{ inputs.carte || '' }}
       SCENARIO: ${{ inputs.scenario || 'normal' }}
       REGLES: ${{ inputs.regles || '' }}
       AB: ${{ inputs.ab && 'oui' || 'non' }}
@@ -232,8 +237,14 @@ jobs:
             (cd "$BANC" && sha256sum -c "$GITHUB_WORKSPACE/serveur/mohist.sha256")
           fi
 
+      - name: Vraie carte (Release)
+        if: inputs.carte != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download "$CARTE" --pattern "*.zip" --output _carte.zip --clobber
+
       - name: Serveur d'essai (réglages d'essai dans _banc seulement)
-        run: python outils/banc_charge.py preparer "$BANC" $PLAT --vue "$VUE" --simulation "$SIMU"
+        run: python outils/banc_charge.py preparer "$BANC" $PLAT --vue "$VUE" --simulation "$SIMU" ${CARTE:+--carte _carte.zip}
 
       # le serveur fait tourner du code d'autres auteurs (mods, plugins) : aucun jeton dans son environnement
       - name: Banc (démarrage, terrain, bots, chauffe, mesure, arrêt)
@@ -241,7 +252,7 @@ jobs:
         run: |
           python outils/sans_secrets.py python outils/banc_charge.py lancer "$BANC" --bots "$NB" --chauffe "$CH" \
             --minutes "$DUREE" --diag "$DIAG_CMD" --scenario "$SCEN" --rythmes "$RYTHMES_CMD" --regles "$REGLES_CMD" $AB_OPT \
-            --rapport "$RUNNER_TEMP/banc-rapport" --duree-max "$DUREE_MAX"
+            --rapport "$RUNNER_TEMP/banc-rapport" --duree-max "$DUREE_MAX" $([ "$CARTE" = carte-ile ] && echo "--places ile")
 
       - name: Bibliothèques de Mohist prêtes ?
         id: libs_pretes

@@ -136,6 +136,25 @@ def remplacer(fichier, motifs, obligatoire=True):
     fichier.write_text(s, encoding="utf-8")
 
 
+def poser_carte(d, monde, carte):
+    """Fichiers du monde pris dans l'archive d'une carte (Release « carte-loot » ou « carte-ile ») ; ceux d'une carte précédente sont retirés d'abord."""
+    import zipfile
+    for nom in ("region", "entities", "poi"):
+        shutil.rmtree(d / monde / nom, ignore_errors=True)
+    n = 0
+    with zipfile.ZipFile(carte) as z:
+        for i in z.infolist():
+            m = re.match(r"^[^/]+/((?:region|entities|poi|data|datapacks)/.+[^/])$", i.filename)
+            if not m or ".." in m.group(1):
+                continue
+            dst = d / monde / m.group(1)
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            with z.open(i) as src, open(dst, "wb") as f:
+                shutil.copyfileobj(src, f)
+            n += 1
+    dire("carte posée : %d fichiers dans %s" % (n, monde))
+
+
 def preparer(a):
     d = Path(a.dossier).resolve()
     r = subprocess.run([sys.executable, str(RACINE / "outils" / "serveur_local.py"), str(d), "--banc"])
@@ -182,8 +201,10 @@ def preparer(a):
     cb = d / "config" / "heraliz_banc"
     cb.mkdir(parents=True, exist_ok=True)
     shutil.copy2(COMMANDES_BOTS, cb / "commandes.txt")
+    if a.carte:                      # 24/12 : la vraie carte (villes, loot, zones, voie ferrée) au lieu d'un terrain généré
+        poser_carte(d, monde, a.carte)
     (d / "banc.json").write_text(json.dumps({"monde": monde, "plat": bool(a.plat), "graine": a.graine, "vue": vue,
-                                             "simulation": sim}), encoding="utf-8")
+                                             "simulation": sim, "carte": bool(a.carte)}), encoding="utf-8")
     dire("serveur d'essai prêt dans %s (monde %s %s, graine %s, vue %s, simulation %s)" % (
         d, monde, "plat" if a.plat else "normal", a.graine, vue, sim))
 
@@ -407,6 +428,20 @@ def repartition(bots, tuto, groupe, ecart):
     return out
 
 
+def places_ile(groupes):
+    """Les mêmes groupes de bots, dans les lieux de la nouvelle île (outils/ile/plan.py) : plusieurs dans les grandes villes, un dans les petits lieux."""
+    sys.path.insert(0, str(RACINE / "outils" / "ile"))
+    import plan
+    l = []
+    for tour in range(6):
+        for nom, z in sorted(plan.ZONE.items(), key=lambda e: -e[1]["r"]):
+            if nom in ("plateforme", "labo") or tour and z["r"] < (90, 150, 200, 250, 300)[tour - 1]:
+                continue
+            a, r = tour * 2.4, 0.45 * z["r"] if tour else 0
+            l.append((round(z["x"] + r * math.cos(a)), round(z["z"] + r * math.sin(a))))
+    return [(l[i % len(l)][0], l[i % len(l)][1], n) for i, (_, _, n) in enumerate(groupes)]
+
+
 def ligne_json(serveur, motif, depuis, limite):
     """JSON de la première ligne « motif {json} » à partir de l'indice depuis, ou None."""
     m = serveur.attendre(motif + r" (\{.*\})\s*$", depuis, limite)
@@ -553,6 +588,8 @@ def banc(a):
     tuto = a.tuto if a.tuto >= 0 else (round(bots * 0.10) if bots >= 10 else 0)
     tuto = min(tuto, bots)
     groupes = repartition(bots, tuto, max(1, a.groupe), a.ecart)
+    if a.places == "ile":
+        groupes = places_ile(groupes)
     secondes = max(10, int(a.minutes * 60))
     ry = rythmes(a.rythmes)
     regles = regles_jeu(a.regles)
@@ -1160,6 +1197,8 @@ def finir(a, d, rapport, res, serveur, gc_log):
         o += res["etat_fin"] + ["```", "</details>"]
     o += ["", "### Étapes", ""] + ["- " + e for e in res["etapes"]]
     o += ["", "### Ce que ce banc ne mesure pas", "",
+          "- La vraie carte est posée (villes, loot, zones), mais pas le spawn construit (le camp est une dalle sous le point de réveil)."
+          if info.get("carte") else
           "- Ce n'est pas la vraie carte : monde généré (graine fixe), sans conteneurs de loot, villes, décors ni spawn construit "
           "(le camp est une dalle sous le point de réveil).",
           "- Bots sans vrai jeu : le réseau est simulé (paquets mis en forme et compressés, pas envoyés) ; leurs « paquets » "
@@ -1196,6 +1235,7 @@ def main():
     pr = s.add_parser("preparer")
     pr.add_argument("dossier")
     pr.add_argument("--plat", action="store_true", help="monde plat (création du terrain presque gratuite)")
+    pr.add_argument("--carte", default="", help="archive .zip d'une vraie carte, posée dans le monde du banc")
     pr.add_argument("--graine", type=int, default=GRAINE_DEFAUT)
     pr.add_argument("--vue", type=int, default=VUE_PTERO, help="distance de vue (Ptero du 01/11 : 8, imposée par heraliz_distances-server.toml)")
     pr.add_argument("--simulation", type=int, default=SIMULATION_PTERO, help="simulation-distance (Ptero du 01/11 : 4)")
@@ -1205,6 +1245,7 @@ def main():
     la.add_argument("--tuto", type=int, default=-1, help="bots envoyés dans le tutoriel des bases (défaut : 10 %%)")
     la.add_argument("--groupe", type=int, default=5, help="bots par groupe sur la carte")
     la.add_argument("--ecart", type=int, default=320, help="blocs entre deux groupes")
+    la.add_argument("--places", choices=("grille", "ile"), default="grille", help="ile : groupes dans les lieux de la nouvelle île")
     la.add_argument("--rayon", type=int, default=48, help="rayon de jeu d'un groupe (blocs)")
     la.add_argument("--arrivee", type=int, default=150, help="rayon de la zone d'arrivée de la borne autour d'un groupe (blocs)")
     la.add_argument("--commandes", type=int, default=120, help="secondes entre deux commandes d'un bot (0 : aucune)")

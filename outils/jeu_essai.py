@@ -265,24 +265,6 @@ def dossier_de_jeu(jeu, script, serveur, vue=None, mdp=None, retour=False):
     dire("dossier de jeu : %d mods joueurs + capture, serveur %s" % (len(livres), serveur))
 
 
-def poser_carte(d, monde, carte):
-    """Fichiers du monde pris dans l'archive d'une carte ; ceux d'une carte précédente sont retirés d'abord."""
-    for nom in ("region", "entities", "poi"):
-        shutil.rmtree(d / monde / nom, ignore_errors=True)
-    n = 0
-    with zipfile.ZipFile(carte) as z:
-        for i in z.infolist():
-            m = re.match(r"^[^/]+/((?:region|entities|poi|data|datapacks)/.+[^/])$", i.filename)
-            if not m or ".." in m.group(1):
-                continue
-            dst = d / monde / m.group(1)
-            dst.parent.mkdir(parents=True, exist_ok=True)
-            with z.open(i) as src, open(dst, "wb") as f:
-                shutil.copyfileobj(src, f)
-            n += 1
-    dire("carte posée : %d fichiers dans %s" % (n, monde))
-
-
 def preparer_serveur(d, carte, options):
     import banc_charge
     import demarrage_essai
@@ -308,7 +290,7 @@ def preparer_serveur(d, carte, options):
     if options.get("carte_locale"):      # petit monde d'essai du dépôt (monde plat autour) : outils/capture/parcelles/<nom>.zip
         carte = RACINE / options["carte_locale"]
     if carte and (not plat or options.get("carte_locale")):
-        poser_carte(d, monde, carte)
+        banc_charge.poser_carte(d, monde, carte)
     # les bots entrent sans mot de passe dans l'AuthMe de CE serveur d'essai seulement ; le client, lui, s'inscrit (PREAMBULE)
     if comptes:
         banc_charge.remplacer(d / "plugins" / "AuthMe" / "config.yml",
@@ -574,7 +556,7 @@ def jouer(a):
                 lignes += suivi.lignes
                 if options.get("carte_avant"):
                     serveur.arreter(120)
-                    poser_carte(d, monde, carte)
+                    banc_charge.poser_carte(d, monde, carte)
                     serveur = lancer("serveur_apres.log")
                     if not pret(serveur):
                         return 1
