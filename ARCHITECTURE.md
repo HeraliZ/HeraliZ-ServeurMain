@@ -663,8 +663,8 @@ Ce que l'île a apporté aux mods :
   `/legers oui|non`, `heraliz_noyau-client.toml`. Un nouvel objet modelé d'un de nos mods y passe tout seul (liste `MODS` de `Legers`).
   Un arbre à cheval sur deux morceaux de carte dessine ses deux versions pendant le changement et ne quitte l'ancienne que quand Embeddium affiche la
   nouvelle partout (`leger/Moteur`, lu par réflexion ; « Moteur Embeddium illisible » dans le journal = délai fixe à la place) : sinon il perd un bout une demi-seconde.
-- **Foule** (`fr.heraliz.noyau.client.EnvoisGroupes`, `armory/client/Lod`) : au-delà de vingt tenues à l'écran, envois groupés et version lointaine dès 10 blocs, sauf pour
-  les dix plus proches. 60 joueurs complets : 66 ms par image → 51 ; 100 joueurs : 86 → 57 (24/12, `ci_foule_dense.json`). Retour : `foule_groupee = false`.
+- **Foule** (`fr.heraliz.noyau.client.EnvoisGroupes`, `armory/client/Lod`) : envois groupés dès le premier joueur ; au-delà de vingt tenues à l'écran, version lointaine
+  dès 10 blocs, sauf pour les dix plus proches. Une nouvelle couche dessinée sur un joueur passe par `EnvoisGroupes.tampon`, sinon le gain est perdu. 60 joueurs complets : 66 ms par image → 51 ; 100 joueurs : 86 → 57 (24/12, `ci_foule_dense.json`). Retour : `foule_groupee = false`.
 - **Arbres modelés** `heraliz_decors:arbre_<espèce>_<n>[facing, case]` : une forme par bloc, tronc solide, couronne libre ; la même forêt se dessine 40 à 44 % plus vite que
   les mêmes arbres en blocs (24/12, `ci_foret.json`). Tous s'abattent à la hache, laissent leur souche (`arbre_souche_<forme>`) et repoussent à leur place, 45 min plus tard
   (HeraliZ Récolte : `modules/recolte/A_FAIRE.md` section 9, `arbres_carte` de `recolte.json`) ; les arbres-entités n'existent plus que sur l'ancienne carte.
