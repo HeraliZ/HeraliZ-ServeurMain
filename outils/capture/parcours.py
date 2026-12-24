@@ -7,6 +7,7 @@ outils/jeu_essai.py). La console du serveur ne sert qu'à le déplacer d'un lieu
 commandes) est fait par lui. Les places sont celles des bâtiments (qui ne bougent pas d'une île à l'autre) ; ce qu'il vise est cherché en jeu (« viser_bloc »).
 Le journal dit tout en toutes lettres : lignes « etat », « contenu », « bandeau< », « barre< », « chat< », « dialogue< », « radio< », « suivi< »."""
 import json
+import re
 from pathlib import Path
 
 ICI = Path(__file__).resolve().parent / "scripts"
@@ -249,8 +250,154 @@ def vitres_7():
            {"vue": 8, "difficulte": "easy"}, l)
 
 
+# ------------------------------------------------------------------------------------------------ 4. récolte, clan, première base
+CLAIRIERE = (-744.5, 79, 588.5)      # clairière plate à l'ouest de Valmont, permise par le masque de construction
+
+
+def transposer(nom, dx, dy, dz, debut_, fin):
+    """Étapes d'un autre script, de l'étape qui contient « debut_ » à celle qui contient « fin » (comprise), déplacées de dx dy dz."""
+    et = json.loads((ICI / (nom + ".json")).read_text(encoding="utf-8"))["etapes"]
+    t = [json.dumps(e, ensure_ascii=False) for e in et]
+    i = next(k for k, x in enumerate(t) if debut_ in x)
+    j = next(k for k, x in enumerate(t) if k > i and fin in x)
+    out = []
+    for e in et[i:j + 1]:
+        e = json.loads(json.dumps(e))
+        for k in ("viser", "bloc", "lire"):
+            if k in e:
+                e[k] = [round(e[k][0] + dx, 3), round(e[k][1] + dy, 3), round(e[k][2] + dz, 3)]
+        m = re.match(r"^(execute in minecraft:overworld (?:run tp @j|positioned|run setblock)) (\S+) (\S+) (\S+)(.*)$", e.get("console", ""))
+        if m:
+            e["console"] = "%s %s %s %s%s" % (m[1], round(float(m[2]) + dx, 3), round(float(m[3]) + dy, 3), round(float(m[4]) + dz, 3), m[5])
+        out.append(e)
+    return out
+
+
+def base_4():
+    l = debut() + [c("clear @j"), c("gamemode survival @j")]
+    # un arbre, un rocher, un filon : avec l'outil du kit de départ
+    l += aller(-740.5, 80, 575.6, 0, 20, 280) + [c("item replace entity @j hotbar.0 with heraliz_recolte:hache_pioche"), a(20), {"case": 0}, a(30), {"viser_bloc": "heraliz_decors:arbre_", "rayon": 4}, a(6), photo("r01_arbre")]
+    for i in range(4):
+        l += [{"viser_bloc": "heraliz_decors:arbre_", "rayon": 4}, appui("key.attack", 100), a(106), photo("r02_coups_%d" % (i + 1))]
+    l += [a(80), photo("r03_arbre_tombe"), {"etat": "après l'arbre"}]
+    for quoi in ("pierre", "metal"):
+        l += aller(*CLAIRIERE, 0, 25, 60) + [c("execute in minecraft:overworld positioned -744.5 79 590.5 run recolte placer " + quoi), a(30), photo("r1_%s" % quoi)]
+        for i in range(3):
+            l += [{"viser_bloc": "heraliz_recolte:|arbre_rocher|rocher", "rayon": 4}, appui("key.attack", 100), a(106)]
+        l += [a(40), photo("r1_%s_fini" % quoi), {"etat": "après " + quoi}, c("execute in minecraft:overworld positioned -744.5 79 590.5 run recolte retirer"), a(20)]
+    # clan et base : les mêmes gestes que ci_base.json, dans la clairière de l'île (le départ exact, l'armoire, les murs, la porte, le coffre, l'entrée)
+    l += [c("effect give @j minecraft:saturation 1800 4 true"), {"commande": "clan"}, a(60), photo("k00_sans_clan"), {"widgets": True}] + FERMER + [{"commande": "clan creer"},
+         {"attendre_ecran": "ClanCreateScreen", "max": 100}, a(20), {"champ": 0, "valeur": "HZT"}, {"champ": 1, "valeur": "Essai Auto"}, a(10), {"bouton": "Fonder le clan"}, a(60), photo("k01_sans_argent"),
+         {"widgets": True}] + FERMER
+    l += [c("clan admin argent @j 20000"), c("difficulty peaceful")]
+    l += transposer("ci_base", 323, 13, -669, "run tp @j -1067.5 66 1254.5", '"porte refermee"')
+    l += [c("execute in minecraft:overworld positioned -744.5 79 580.5 run bots cible 2 immobile true 0"), a(100), photo("k90_base_et_inconnu"), {"commande": "clan"}, a(60), photo("k91_clan")] + FERMER
+    l += [{"commande": "clan inviter HzBot001"}, a(30), {"etat": "base finie"}]
+    # construire là où c'est interdit : en ville et sur une route, et casser un bloc de la carte
+    l += [c("clear @j"), c("item replace entity @j hotbar.0 with crac:building_plan"), c("item replace entity @j hotbar.1 with crac:claim_block"), c("item replace entity @j hotbar.2 with heralisz_bunker:wooden_barricade"),
+          c("item replace entity @j inventory.0 with heraliz_composants:brindilles 64")]
+    l += aller(-698.5, 73, 838.5, 0, 35, 280) + [{"case": 0}, {"plan": "foundation", "rotation": 0}, a(30), {"pieces": "fondation en ville"}, photo("k95_ville_refus"), appui("key.attack"), a(40), {"pieces": "après le clic"},
+         {"case": 1}, a(20), CLIC, a(40), photo("k96_armoire_ville"), {"case": 2}, a(20), CLIC, a(40), photo("k97_barricade_ville"), {"viser_bloc": "barricade", "rayon": 5}]
+    l += main_vide() + [appui("key.attack", 60), a(66), {"etat": "fin"}]
+    ecrire("ci_vie_4_base", "Première heure (4) : un arbre, un rocher, un filon ; clan sans argent puis avec ; première base dans une clairière de l'île ; refus de construire en ville.", {"banc": True}, l)
+
+
+# ------------------------------------------------------------------------------------------------ 5. combat, mort, retour, déconnexions
+def mort_5():
+    x, y, z = CLAIRIERE
+    affaires = [c("clear @j"), arme(0, "tacz:ak47", 30), c('item replace entity @j inventory.0 with tacz:ammo{AmmoId:"tacz:762x39"} 60'), c("item replace entity @j hotbar.1 with geckolib:food_tuna{FoodState:0} 3"),
+                c("item replace entity @j hotbar.2 with heraliz_composants:ferraille 12"), c("bourse donner @j 150"), a(20)]
+    coup = lambda n: c("damage @j %s minecraft:player_attack by HzBot001" % n)
+    l = debut(False, True) + [c("gamemode survival @j"), {"etat": "au spawn"}, photo("m00_spawn"), c("time set noon")]
+    l += aller(x, y, z, 0, 0, 280) + [c("execute in minecraft:overworld positioned %s %s %s run bots cible 2 immobile true 0" % (x, y, z + 8)), a(120)] + affaires
+    l += [{"etat": "avant le combat"}, coup(4), a(20), photo("m01_en_combat"), {"etat": "en combat"}]
+    for t in ("spawn", "home", "rtp", "warp", "tpa HzBot001", "suicide", "clan", "boutique", "hdv", "trade HzBot001"):
+        l += [{"commande": t}, a(16)]
+    l += [photo("m02_refus")] + FERMER + [a(340), {"etat": "combat fini"}, {"commande": "suicide"}, a(10)]
+    # à terre, puis mort, puis retour
+    l += [c("effect give @j minecraft:instant_health 1 4 true"), a(60)]
+    l += [{"etat": "avant la mort"}, coup(200), a(20), photo("m10_a_terre"), {"etat": "à terre"}, TIR, a(10), {"commande": "spawn"}, a(10), {"maintenir": "key.forward", "ticks": 30}, a(40), photo("m11_rampe"),
+          {"maintenir": "key.reanimation.give_up", "ticks": 80}, a(100), photo("m12_ecran_mort"), {"widgets": True}, a(30), photo("m13_ecran_mort_actif"), {"touche_ecran": 257}, a(40), {"reapparaitre": True}, a(200),
+          photo("m14_reapparu"), {"etat": "réapparu"}, {"entites": "réapparu", "rayon": 40}]
+    l += aller(x, y, z - 3, 0, 20, 300) + [{"entites": "retour au corps", "rayon": 20}, photo("m15_corps"), {"viser_entite": "heraliz_corps:", "rayon": 8}, a(4), CLIC, a(60), photo("m16_corps_ouvert"), {"contenu": "mon corps"},
+         {"prendre": 40}, a(30), photo("m17_repris")] + FERMER + [{"etat": "affaires reprises"}]
+    # partir sans combat puis revenir : rien de perdu
+    l += [{"reconnecter": 60}, a(100), photo("m20_revenu"), {"commande": "login @mdp"}, a(60), {"etat": "revenu, sans combat"}]
+    # partir en plein combat : mort, corps laissé, affaires dedans
+    l += aller(x, y, z, 0, 0, 100) + affaires + [coup(4), a(20), {"etat": "en combat, va partir"}, {"reconnecter": 100}, a(100), photo("m21_revenu_mort"), {"commande": "login @mdp"}, a(60), {"widgets": True},
+         {"etat": "revenu après une fuite en combat"}, {"reapparaitre": True}, a(160), photo("m22_apres_fuite"), {"etat": "réapparu après la fuite"}]
+    l += aller(x, y, z - 3, 0, 20, 300) + [{"entites": "corps après la fuite", "rayon": 20}, {"viser_entite": "heraliz_corps:", "rayon": 8}, a(4), CLIC, a(60), photo("m23_corps_fuite"), {"contenu": "corps après la fuite"}] + FERMER
+    # relevé par un allié (console : un bot ne sait pas réanimer), puis coup de grâce
+    l += [coup(200), a(60), c("reanimation revive @j"), a(60), photo("m30_releve"), {"etat": "relevé"}]
+    ecrire("ci_vie_5_mort", "Première heure (5) : combat et commandes refusées, à terre, mort, réapparition au spawn, retour à son corps, déconnexion sans combat puis en combat.", {"banc": True, "spawn": True}, l)
+
+
+# ------------------------------------------------------------------------------------------------ 6. route, train, largage, extraction, vente
+def route_6():
+    l = debut(True, True) + [c("gamemode survival @j"), c("event lancer largage avec_points"), a(20), {"commande": "event"}, a(20), photo("t00_annonce_largage")]
+    # une voiture trouvée au bord de la route de Clairval (posée par le staff : l'apparition toute seule demande des minutes)
+    l += [c("gamemode spectator @j")] + aller(232.25, 76.1, 502.29, 7, 20, 260) + [c("gamemode creative @j"), a(30), c("clear @j"), c("vehicules donner @j fourgon"), a(20), {"case": 0}, {"regard": [7.0, 30]}, a(8),
+         c("rg flag __global__ -w dayz_map passthrough allow"), a(6), {"bloc": [231, 75, 506]}, a(40), c("rg flag __global__ -w dayz_map passthrough deny"), c("clear @j"), c("gamemode survival @j"), a(20),
+         {"entites": "voiture posée", "rayon": 20}, {"plein": 50}, a(20), {"monter": "fourgon", "cote": "gauche"}, a(30), photo("t10_au_volant"), {"position": "au volant"}, {"maintenir": "key.forward", "ticks": 60}, a(70),
+         {"position": "après 3 s"}, photo("t11_roule"), {"maintenir": "key.back", "ticks": 30}, a(80), {"descendre": True}, a(30), {"position": "descendu"}, photo("t12_descendu")]
+    # le train à la gare de Clairval : il arrive, on monte à pied, il part
+    l += aller(94.5, 77, 906.5, 0, 5, 260) + [c("train gare clairval"), c("train info"), a(120), photo("t20_quai"), {"viser_bloc": "tableau_gare", "rayon": 8}, a(10), photo("t21_horaire"), {"regard": [0, 5]}, a(10),
+         {"maintenir": "key.forward", "ticks": 36}, a(50), {"position": "monté dans le train ?"}, photo("t22_dans_le_train"), a(700), {"position": "35 s plus tard"}, photo("t23_en_route"), c("train info"), a(400),
+         {"position": "55 s plus tard"}, photo("t24_plus_loin"), {"etat": "dans le train"}]
+    # ping, vocal, chat
+    l += aller(*CLAIRIERE, 0, 10, 260) + [appui("key.heraliz_ping.ping", 3), a(30), photo("t30_ping"), appui("key.heraliz_ping.ping", 30), a(12), photo("t31_roue_ping"), a(30), {"touche": "key.caracrea.voice.settings"}, a(50),
+         photo("t32_vocal"), {"widgets": True}] + FERMER + [appui("key.caracrea.voice.mode"), a(20), photo("t33_mode_voix"), appui("key.caracrea.voice.mute"), a(20), photo("t34_micro"), {"chat": "Il y a quelqu'un ?"}, a(20),
+         {"commande": "aide je suis coincé"}, a(30), photo("t35_chat")]
+    # le largage : attendu, puis ouvert
+    l += [a(2600), {"commande": "event"}, a(10), c("execute as @e[type=airstrike:supply_crate,limit=1] at @s run tp @j ~2.2 ~ ~ 90 15"), a(280), photo("t40_largage"), {"entites": "près du largage", "rayon": 40},
+          {"viser_entite": "airstrike:supply_crate", "rayon": 8}, a(4), CLIC, a(200), photo("t41_largage_ouvert"), {"contenu": "largage"}, {"prendre": 12}, a(20)] + FERMER + [{"etat": "après le largage"}, a(60), photo("t42_bandeaux")]
+    # extraction : la zone de Valmont ouverte par le staff, 30 s à tenir, retour au spawn, vente à Mila
+    l += [c("extraction open prairie_valmont")] + aller(-388.5, 80.9, 745.5, 0, 0, 260) + [{"commande": "extractions"}, a(20), photo("t50_extraction"), {"etat": "dans la zone"}, a(300), photo("t51_extraction_en_cours"), a(500),
+         photo("t52_extrait"), {"etat": "extrait"}, {"entites": "extrait", "rayon": 60}]
+    l += pnj("", -84.5, 20.5, ["vendre"], "t60_mila") + [a(30), photo("t61_mila_vendre"), {"widgets": True}, {"bouton": "tout"}, a(40), photo("t62_vendu")] + FERMER + [{"commande": "money"}, a(20), {"etat": "fin"}]
+    ecrire("ci_vie_6_route", "Première heure (6) : voiture, train, ping, vocal, largage public, extraction, retour au spawn et vente à Mila.", {"spawn": True}, l)
+
+
+# ------------------------------------------------------------------------------------------------ 8. PvP dans une rue de l'île
+RUE = (1335.5, 71, 171.5)            # rue pavée de Mirage, droite et plate sur plus de 80 blocs vers le sud (cherchée sur la carte)
+
+
+def pvp_8(rue, lacet):
+    import math
+    ax, az = -math.sin(math.radians(lacet)), math.cos(math.radians(lacet))
+    x, y, z = rue
+    l = debut() + [c("gamemode survival @j"), c("clear @j"), c("effect give @j minecraft:saturation 3600 4 true")] + aller(x, y, z, lacet, 0, 280) + [photo("p00_rue"), {"reseau": [60, 5]}]
+    for g, n, mode in (("glock_17", 170, "SEMI"), ("ak47", 300, "AUTO"), ("aiawp", 60, "SEMI")):
+        for d in (5, 25, 80):
+            bx, bz = x + ax * d, z + az * d
+            l += [c("execute in minecraft:overworld positioned %.1f %s %.1f run bots cible 2 %s true 0" % (bx - 1, y, bz, "marche" if d == 25 else "immobile")), arme(0, "tacz:" + g, n, mode), a(8), {"case": 0}, a(50),
+                  {"tir_cible": "HzBot001", "nom": "%s a %d blocs" % (g, d), "tirs": 12, "hauteur": 1.1, "decalages": [0.0], "image": "p1_%s_%d" % (g, d)}, a(20)]
+    # vrai duel : un robot qui tire, se décale et recharge, avec et sans armure
+    l += [c("bots cible stop"), c("effect clear @j"), {"reseau": [0, 0]}, c("bots joueurs true"), a(20)]
+    for i, tenue in enumerate(("sans armure", "avec gilet et casque")):
+        l += aller(x, y, z, lacet, 0, 40) + [c("clear @j"), arme(0, "tacz:ak47", 300), a(8), {"case": 0}, c("effect give @j minecraft:instant_health 1 4 true")]
+        if i:
+            l += [c("item replace entity @j armor.head with heraliz_armory:barricade_head"), c("item replace entity @j armor.chest with heraliz_armory:barricade_vest")]
+        l += [a(20), {"etat": "duel, " + tenue}, c("execute in minecraft:overworld positioned %.1f %s %.1f run bots lancer 1 3" % (x + ax * 18, y, z + az * 18)), a(80), photo("p2_duel_%d" % i), {"etat": "2 s de duel, " + tenue}]
+        for k in range(3):
+            l += [{"tir_cible": "HzBot001", "nom": "duel %d.%d" % (i, k), "tirs": 5, "hauteur": 1.1, "decalages": [0.0]}, c("data get entity HzBot001 Health"), {"etat": "duel %d.%d" % (i, k)}, photo("p2_duel_%d_%d" % (i, k))]
+        l += [a(60), {"entites": "après le duel", "rayon": 40}, c("bots retirer"), a(60), c("reanimation revive @j"), a(20)]
+    # à terre : le robot tombe, on le réanime (Maj + clic droit), il retombe, on l'exécute (touche tenue)
+    l += [c("bots joueurs false"), c("bots action tir false"), c("bots action course false"), c("effect give @j minecraft:resistance 3600 4 true"), c("clear @j"), arme(0, "tacz:m1911", 70, "SEMI")]
+    for geste, touches in (("reanime", ["key.sneak", "key.use"]), ("execute", ["key.reanimation.execute"])):
+        l += [c("execute in minecraft:overworld positioned %.1f %s %.1f run bots lancer 1 2" % (x + ax * 4, y, z + az * 4)), a(120), c("damage HzBot001 200 minecraft:player_attack by @j"), a(30),
+              c("execute at HzBot001 run tp @j ~%.2f ~ ~%.2f" % (-ax * 1.6, -az * 1.6)), a(20), {"viser_entite": "minecraft:player", "nom": "HzBot", "rayon": 6}, a(4), photo("p3_%s_a_terre" % geste), {"vise": geste}]
+        l += [{"maintenir": touches[0], "ticks": 150}, a(4), appui(touches[-1], 140), a(60), photo("p3_%s_pendant" % geste), a(110), photo("p3_%s_apres" % geste), c("data get entity HzBot001 Health"),
+              {"entites": geste, "rayon": 10}, c("bots retirer"), a(40)]
+    ecrire("ci_pvp_ile", "PvP sur l'île : trois armes à 5, 25 et 80 blocs dans une rue (ping 60 ms), duel contre un robot qui tire, avec et sans armure, à terre, réanimation, exécution.", {"banc": True, "reseau": True}, l)
+
+
 if __name__ == "__main__":
     spawn_1()
     fouille_2()
     salles_3()
+    base_4()
+    mort_5()
+    route_6()
     vitres_7()
+    pvp_8(RUE, 0)
