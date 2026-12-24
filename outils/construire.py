@@ -16,8 +16,8 @@ Résultat (dossier livraison/, jamais dans Git) :
     livraison/plugins/        -> plugins/ du Ptero
     livraison/banc/           -> bots de charge, posés sur le serveur seulement le temps d'un test
 Les modules de MODULES_DE_COTE (aujourd'hui : events, les boss) sont fabriqués mais livrés nulle part.
-Les jars d'autres auteurs de ALLEGES (TaCZ, meubles cfm) sont livrés en copie allégée (dossiers que rien ne lit retirés, licence et
-crédits gardés, CONTENU-RETIRE.txt dit quoi et pourquoi) ; l'original reste intact dans le dépôt.
+Les jars d'autres auteurs de ALLEGES (TaCZ, meubles cfm, geckolib222) sont livrés en copie allégée (ce que rien ne lit ni ne montre
+retiré, licence et crédits gardés, CONTENU-RETIRE.txt dit quoi et pourquoi) ; l'original reste intact dans le dépôt.
 Un mod « coupé » (tâches clientJar / serveurJar dans son build.gradle) donne 3 jars ; un mod client seulement
 (interface) donne un jar, mis côté client et solo.
 Chaque jar de nos mods rangé dans livraison/ reçoit en plus, dans chacun de ses dossiers, la mention courte
@@ -295,6 +295,10 @@ def marquer(src, dst):
 # (CONTENU-RETIRE.txt à sa racine, comme le demande la GPL pour une version modifiée). Le jar d'origine reste intact dans
 # le dépôt (serveur/mods-tiers). Un jar dont le nom change (mise à jour) n'est plus allégé : revérifier son code avant de
 # changer son nom ici.
+# « liste » (24/12) : en plus des dossiers, une liste explicite de fichiers que rien ne peut montrer (modèles, images, sons), et de
+# blocs et objets jamais posés ni donnés dont l'état et le modèle d'objet deviennent le cube manquant de Minecraft ; écrite et contrôlée
+# par outils/jars_inutiles.py (outils/donnees/jars_inutiles.json).
+JARS_INUTILES = chemins.DEPOT / "outils" / "donnees" / "jars_inutiles.json"
 ALLEGES = {
     "tacz-1.20.1-1.1.8-hotfix.jar": {
         "retirer": ("assets/tacz/custom/tacz_default_gun/",),
@@ -312,12 +316,18 @@ ALLEGES = {
     },
     "cfm-forge-1.20.1-7.0.0-pre36PATCH.jar": {
         "retirer": ("assets/minecraft/optifine/",),
+        "liste": "cfm",
+        "date": (2026, 12, 24, 0, 0, 0),
         "pourquoi": (
             "Ressources pour OptiFine (textures « random entities » de zombies et de joueurs, modèles CEM, emissive.properties) :",
             "seul OptiFine lit le dossier assets/minecraft/optifine. OptiFine n'est pas dans le pack HeraliZ (un mod en plus",
             "est signalé par l'anticheat) ; ni Minecraft, ni Forge, ni aucun autre mod du pack ne lit ce dossier (vérifié",
             "dans toutes leurs classes) ; nos zombies ont leur propre rendu et leurs propres textures.",
             "OptiFine-only resources: only OptiFine reads assets/minecraft/optifine, and OptiFine is not part of the pack.",
+            "Meubles jamais posés dans nos mondes, jamais donnés et cachés du menu créatif : leurs modèles et leurs images ne",
+            "sont plus livrés (ils remplissaient la grande texture des blocs et la mémoire des joueurs) ; les blocs existent",
+            "toujours. lobby.mp3 : Minecraft ne lit pas ce format.",
+            "Furniture never placed nor given on our server: models and textures left out; the blocks still exist.",
         ),
         # crédits de l'auteur remis (02/11, règle « jamais notre nom sur le code des autres ») : la copie d'avant affichait
         # « ArkaniaZ Props » par « HeraliZ » sur le code de MrCrayfish (com/mrcrayfish) ; licence laissée telle quelle
@@ -328,21 +338,62 @@ ALLEGES = {
             ('authors="HeraliZ"', 'authors="MrCrayfish"'),
         ),
     },
+    "geckolib222-forge-1.20.1-4.4.7.jar": {
+        "retirer": (),
+        "liste": "geckolib",
+        "date": (2026, 12, 24, 0, 0, 0),
+        "pourquoi": (
+            "Contenu ArkaniaZ joint à GeckoLib : images d'anciennes tenues et d'anciens objets, et sons, que rien ne donne, ne",
+            "montre ni ne joue plus sur le serveur (les tenues sont celles de HeraliZ Armurerie). Les objets existent toujours ;",
+            "GeckoLib, la nourriture et les armes de mêlée sont intacts.",
+            "Extra content bundled with GeckoLib that our server never gives, shows or plays; GeckoLib itself is untouched.",
+        ),
+    },
 }
 ALLEGE_NOTE = "CONTENU-RETIRE.txt"
 ALLEGE_DATE = (2026, 11, 2, 0, 0, 0)   # date de la décision (fixe : même copie, octet pour octet, à chaque fabrication)
 
 
+# état de bloc et modèle d'objet d'un bloc jamais posé ni donné : le cube manquant de Minecraft (violet et noir)
+ETAT_VIDE = b'{"variants":{"":{"model":"minecraft:builtin/missing"}}}'
+OBJET_VIDE = b'{"parent":"minecraft:builtin/missing"}'
+
+
+def contenu_ecarte(src, regle, zi):
+    """(entrées retirées, {entrée : contenu de remplacement}) de la « liste » d'une règle (outils/donnees/jars_inutiles.json)."""
+    if not regle.get("liste"):
+        return set(), {}
+    ns = regle["liste"]
+    d = json.loads(JARS_INUTILES.read_text(encoding="utf-8"))[ns]
+    if d["jar"] != src.name or d["sha256"] != _sha256(src.read_bytes()):
+        raise SystemExit("[construire] %s a changé depuis sa liste : python outils/jars_inutiles.py --ecrire <relevé des mondes>" % src.name)
+    noms = set(zi.namelist())
+    retires = {a + b for a, l in d["fichiers"].items() for b in l.split()}
+    if retires - noms:
+        raise SystemExit("[construire] %s : %d fichiers de la liste absents du jar" % (src.name, len(retires - noms)))
+    remplaces = {}
+    for i in d["vides"].split():
+        for nom, contenu in (("assets/%s/blockstates/%s.json" % (ns, i), ETAT_VIDE), ("assets/%s/models/item/%s.json" % (ns, i), OBJET_VIDE)):
+            if nom in noms:
+                remplaces[nom] = contenu
+    for f, evenements in d.get("sons", {}).items():
+        sons = json.loads(zi.read(f).decode("utf-8-sig"))
+        remplaces[f] = json.dumps({e: v for e, v in sons.items() if e not in evenements}, ensure_ascii=False, indent=1).encode("utf-8")
+    return retires, remplaces
+
+
 def alleger(src, dst, regle):
-    """Copie le jar src en dst sans les entrées sous regle["retirer"] ; ajoute ALLEGE_NOTE. Rend (nb retirés, octets)."""
+    """Copie le jar src en dst sans les entrées sous regle["retirer"] ni celles de sa liste ; ajoute ALLEGE_NOTE. Rend (nb retirés, octets)."""
     retirer = tuple(regle["retirer"])
+    date = regle.get("date", ALLEGE_DATE)
     n, octets = 0, 0
     with zipfile.ZipFile(src) as zi, zipfile.ZipFile(dst, "w", zipfile.ZIP_DEFLATED) as zo:
         noms = set(zi.namelist())
+        retires, remplaces = contenu_ecarte(src, regle, zi)
         if ALLEGE_NOTE in noms:
             raise SystemExit("[construire] %s contient déjà %s : copie allégée impossible" % (src.name, ALLEGE_NOTE))
         for i in zi.infolist():
-            if i.filename.startswith(retirer):
+            if i.filename.startswith(retirer) or i.filename in retires:
                 n += 1
                 octets += i.file_size
                 continue
@@ -350,7 +401,9 @@ def alleger(src, dst, regle):
             info.compress_type = zipfile.ZIP_STORED if i.is_dir() else zipfile.ZIP_DEFLATED
             info.external_attr = i.external_attr
             info.create_system = i.create_system
-            donnees = zi.read(i.filename)
+            donnees = remplaces.get(i.filename)
+            if donnees is None:
+                donnees = zi.read(i.filename)
             if i.filename == "META-INF/mods.toml" and regle.get("credits"):
                 t = donnees.decode("utf-8")
                 for avant, apres in regle["credits"]:
@@ -363,21 +416,24 @@ def alleger(src, dst, regle):
             raise SystemExit("[construire] %s : rien à retirer sous %s (jar changé ?) : revoir ALLEGES" % (src.name, retirer))
         texte = "\n".join([
             "Copie allégée de %s, faite pour le serveur HeraliZ le %02d/%02d/%d (modifiée : des fichiers ont été retirés,"
-            % (src.name, ALLEGE_DATE[2], ALLEGE_DATE[1], ALLEGE_DATE[0]),
-            "aucun n'a été changé ni ajouté, sauf ce fichier%s). Lighter copy made for the HeraliZ server: files removed only."
-            % (" et les crédits de l'auteur remis dans META-INF/mods.toml" if regle.get("credits") else ""),
+            % (src.name, date[2], date[1], date[0]),
+            "aucun n'a été changé ni ajouté, sauf ce fichier%s%s). Lighter copy made for the HeraliZ server%s."
+            % (" et les crédits de l'auteur remis dans META-INF/mods.toml" if regle.get("credits") else "",
+               " ; %d états de blocs, modèles d'objets et listes de sons réduits" % len(remplaces) if remplaces else "",
+               ": files removed, block states and item models of the removed models emptied" if remplaces else ": files removed only"),
             "",
             "Jar d'origine / original jar : %s (sha256 %s)" % (src.name, _sha256(src.read_bytes())),
-            "Retiré / removed : %s (%d fichiers, %.1f Mo non compressés)" % (", ".join(retirer), n, octets / 1048576),
+            "Retiré / removed : %s (%d fichiers, %.1f Mo non compressés)" % (
+                ", ".join(retirer + (("%d fichiers d'affichage" % len(retires),) if retires else ())), n, octets / 1048576),
             "",
             "Pourquoi / why :",
         ] + ["  " + l for l in regle["pourquoi"]] + [
             "",
-            "Licence inchangée ; crédits de l'auteur dans META-INF/mods.toml ; fichiers de l'auteur copiés tels quels.",
-            "License unchanged; author credits in META-INF/mods.toml; the author's files are copied as is.",
+            "Licence inchangée ; crédits de l'auteur dans META-INF/mods.toml ; autres fichiers de l'auteur copiés tels quels.",
+            "License unchanged; author credits in META-INF/mods.toml; the author's other files are copied as is.",
             "",
         ])
-        note = zipfile.ZipInfo(ALLEGE_NOTE, date_time=ALLEGE_DATE)
+        note = zipfile.ZipInfo(ALLEGE_NOTE, date_time=date)
         note.compress_type = zipfile.ZIP_DEFLATED
         zo.writestr(note, texte)
     shutil.copystat(src, dst)
@@ -395,7 +451,8 @@ def copier_tiers(j, dossiers):
     for d in dossiers[1:]:
         shutil.copy2(dossiers[0] / j.name, d / j.name)
     print("[construire] %s allégé : %.1f -> %.1f Mo (%d fichiers retirés : %s)" % (
-        j.name, j.stat().st_size / 1048576, (dossiers[0] / j.name).stat().st_size / 1048576, n, ", ".join(regle["retirer"])))
+        j.name, j.stat().st_size / 1048576, (dossiers[0] / j.name).stat().st_size / 1048576, n,
+        ", ".join(regle["retirer"] + (("ce que rien ne montre : outils/donnees/jars_inutiles.json",) if regle.get("liste") else ()))))
 
 
 def ranger():

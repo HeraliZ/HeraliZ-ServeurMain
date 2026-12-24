@@ -36,6 +36,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import chemins  # noqa: E402
+import construire  # noqa: E402  (copies allégées des jars des autres auteurs)
 
 D = chemins.DEPOT
 LIMITE = 8192
@@ -109,11 +110,18 @@ class Couche:
                 print("[atlas] %s : %s illisible (%s)" % (origine, ATLAS_JSON, e))
 
 
-def lire_jar(couche, z, origine):
+def lire_jar(couche, z, origine, ecarte=(frozenset(), {})):
+    """ecarte : (entrées pas livrées, {entrée : contenu livré à la place}) d'un jar livré en copie allégée (construire.ALLEGES)."""
+    retires, remplaces = ecarte
+
     def lire(n, k):
+        if n in remplaces:
+            return remplaces[n][:k] if k else remplaces[n]
         with z.open(n) as f:
             return f.read(k) if k else f.read()
     for n in z.namelist():
+        if n in retires:
+            continue
         if n.startswith("assets/"):
             couche.ajouter(n, lire, origine)
         elif n.startswith("META-INF/jarjar/") and n.endswith(".jar"):
@@ -158,7 +166,9 @@ def couches():
     mods = Couche("mods")
     for d in (chemins.MODS_TIERS, chemins.MODS_TIERS_CLIENT):
         for j in sorted(Path(d).glob("*.jar")):
-            lire_jar(mods, zipfile.ZipFile(j), j.name)
+            z = zipfile.ZipFile(j)
+            regle = construire.ALLEGES.get(j.name)
+            lire_jar(mods, z, j.name, construire.contenu_ecarte(j, regle, z) if regle else (frozenset(), {}))
     for m in sorted(chemins.MODS.iterdir()):
         if not m.is_dir() or m.name in MODULES_JAMAIS:
             continue

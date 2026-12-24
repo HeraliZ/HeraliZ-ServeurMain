@@ -28,6 +28,8 @@ Contrôles :
   - atlas            : grande texture des blocs dans 8192 x 8192 (au-delà, Minecraft la double : +336 Mo de mémoire
                        graphique le 17/11) et aucune image retirée par nos filtres citée par un modèle
                        (outils/atlas_blocs.py --verifier, sans dépendance : tourne aussi sur GitHub) ;
+  - jars             : rien de ce que les copies allégées de cfm et geckolib222 ne livrent pas ne sert encore
+                       (outils/jars_inutiles.py --verifier, sans dépendance : tourne aussi sur GitHub) ;
   - matmos           : sons longs de MAtmos lus en continu, à jour avec son jar (outils/sons_matmos.py --verifier) ;
   - raretes          : chaque arme, accessoire, munition, pièce d'armure et composant a sa rareté dans raretes.json
                        (sinon rien dans son infobulle), et aucun nom d'objet ne contient le mot d'une rareté (elle n'est
@@ -409,6 +411,14 @@ def main():
         if l.startswith("[atlas]") and (code != 0 or "attention" in l):
             print(l.strip())
     erreurs += code != 0
+    # copies allégées de cfm et geckolib222 (24/12) : rien de ce qui n'est pas livré n'est cité, posé dans nos structures, montré par le
+    # menu créatif ni lu par un modèle ; à refaire si un de ces jars change
+    code, out = lancer([str(O / "jars_inutiles.py"), "--verifier"])
+    if code != 0:
+        for l in out.splitlines():
+            if l.startswith("[jars]"):
+                print(l.strip())
+        erreurs += 1
     # sons longs de MAtmos lus en continu (audit du 19/11) : notre sounds.json reprend ses événements, à refaire si son
     # jar change
     code, out = lancer([str(O / "sons_matmos.py"), "--verifier"])

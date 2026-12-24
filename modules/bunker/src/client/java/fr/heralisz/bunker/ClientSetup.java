@@ -45,47 +45,16 @@ public final class ClientSetup {
 
    @SubscribeEvent
    public static void onAdditionalModels(ModelEvent.RegisterAdditional event) {
-      event.register(new ResourceLocation("heralisz_bunker", "block/doors/round_airlock_door_legacy"));
       event.register(new ResourceLocation("heralisz_bunker", "block/doors/round_airlock_door_modern"));
-      event.register(new ResourceLocation("heralisz_bunker", "block/doors/round_airlock_door_modern_clean"));
-      event.register(new ResourceLocation("heralisz_bunker", "block/doors/round_airlock_door_modern_green"));
-      event.register(new ResourceLocation("heralisz_bunker", "block/doors/large_vehicle_door_legacy"));
       event.register(new ResourceLocation("heralisz_bunker", "block/doors/large_vehicle_door_modern"));
-      event.register(new ResourceLocation("heralisz_bunker", "block/doors/large_vehicle_door_modern_rad"));
-      event.register(new ResourceLocation("heralisz_bunker", "block/doors/large_vehicle_door_modern_clean"));
-      event.register(new ResourceLocation("heralisz_bunker", "block/doors/fire_door_legacy"));
       event.register(new ResourceLocation("heralisz_bunker", "block/doors/fire_door_modern"));
-      event.register(new ResourceLocation("heralisz_bunker", "block/doors/fire_door_modern_black"));
-      event.register(new ResourceLocation("heralisz_bunker", "block/doors/fire_door_modern_orange"));
-      event.register(new ResourceLocation("heralisz_bunker", "block/doors/fire_door_modern_trefoil"));
-      event.register(new ResourceLocation("heralisz_bunker", "block/doors/fire_door_modern_yellow"));
-      event.register(new ResourceLocation("heralisz_bunker", "block/doors/secure_access_door_legacy"));
       event.register(new ResourceLocation("heralisz_bunker", "block/doors/secure_access_door_modern"));
-      event.register(new ResourceLocation("heralisz_bunker", "block/doors/secure_access_door_modern_gray"));
-      event.register(new ResourceLocation("heralisz_bunker", "block/doors/secure_access_door_modern_yellow"));
-      event.register(new ResourceLocation("heralisz_bunker", "block/doors/secure_access_door_modern_black"));
-      event.register(new ResourceLocation("heralisz_bunker", "block/doors/water_door_legacy"));
       event.register(new ResourceLocation("heralisz_bunker", "block/doors/water_door_modern"));
-      event.register(new ResourceLocation("heralisz_bunker", "block/doors/water_door_clean"));
-      event.register(new ResourceLocation("heralisz_bunker", "block/doors/qe_containment_door_legacy"));
       event.register(new ResourceLocation("heralisz_bunker", "block/doors/qe_containment_door_modern"));
-      event.register(new ResourceLocation("heralisz_bunker", "block/doors/qe_containment_door_modern_trefoil"));
-      event.register(new ResourceLocation("heralisz_bunker", "block/doors/qe_containment_door_modern_trefoil_yellow"));
-      event.register(new ResourceLocation("heralisz_bunker", "block/doors/qe_sliding_door_legacy"));
       event.register(new ResourceLocation("heralisz_bunker", "block/doors/qe_sliding_door_modern"));
-      event.register(new ResourceLocation("heralisz_bunker", "block/doors/sliding_blast_door_legacy"));
       event.register(new ResourceLocation("heralisz_bunker", "block/doors/sliding_blast_door_modern"));
-      event.register(new ResourceLocation("heralisz_bunker", "block/doors/sliding_blast_door_modern_variant1"));
-      event.register(new ResourceLocation("heralisz_bunker", "block/doors/sliding_blast_door_modern_variant2"));
-      event.register(new ResourceLocation("heralisz_bunker", "block/doors/sliding_seal_door_legacy"));
       event.register(new ResourceLocation("heralisz_bunker", "block/doors/sliding_seal_door_modern"));
-      event.register(new ResourceLocation("heralisz_bunker", "block/doors/vault_door_skin_2"));
-      event.register(new ResourceLocation("heralisz_bunker", "block/doors/vault_door_skin_81"));
-      event.register(new ResourceLocation("heralisz_bunker", "block/doors/vault_door_skin_87"));
-      event.register(new ResourceLocation("heralisz_bunker", "block/doors/vault_door_skin_99"));
       event.register(new ResourceLocation("heralisz_bunker", "block/doors/vault_door_skin_101"));
-      event.register(new ResourceLocation("heralisz_bunker", "block/doors/vault_door_skin_106"));
-      event.register(new ResourceLocation("heralisz_bunker", "block/doors/vault_door_skin_111"));
    }
 
    @SubscribeEvent
