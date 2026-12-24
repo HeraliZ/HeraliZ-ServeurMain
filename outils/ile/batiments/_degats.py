@@ -5,7 +5,7 @@
     toit_effondre(v, 2, 2, 9, 11, vers="east")                    tout un pan bascule : accroché à l'ouest, l'autre bout posé sur le plancher
     plancher_effondre(v, 4, 3, 10, 6, y=4, vers="east")           le plancher y=4 s'écroule ; rampe où l'on marche, du rez-de-chaussée vers l'étage (elle monte vers l'est)
     mur_ouvert(v, 12, 1, 5, "east", largeur=4, hauteur=4)         brèche dans un mur extérieur, (x, y, z) = milieu du bas, là où l'on marche
-    incendie(v, 1, 0, 1, 8, 5, 8, force=0.6)                      pièces brûlées : bois charbonneux, plâtre noirci, meubles réduits en cendres, suie au-dessus des fenêtres
+    incendie(v, 1, 0, 1, 8, 5, 8, force=0.6)                      un foyer par étage : noir au centre, gris, puis la matière d'origine ; le plafond et le haut des murs plus noirs que le bas
     lierre(v, "south", densite=0.4)                               lierre qui monte du sol et retombe du toit ; "tout" : les quatre façades
     verdure(v, 1, 0, 1, 8, 5, 8, densite=0.4)                     mousse, herbes et arbustes sur les sols qui voient le ciel ou une ouverture
     arbre_couche(v, (2, 1, 5), (30, 14, 9), diametre=3)           arbre tombé (souche -> cime), dessus plat où l'on marche ; perce ce qu'il traverse
@@ -14,6 +14,8 @@
 Tout est rangé : ce qui est tombé est par terre dessous, le butin et les meubles d'à côté restent en place, et l'on circule toujours (vérifiez avec v.controler()).
 `matiere` : celle des morceaux tombés (par défaut celle qui a été cassée). `vegetal` de 0 à 1 : mousse et fougères sur les gravats (Vertigny, forêt), 0 ailleurs.
 Feuilles posées « persistent », lianes accrochées à un vrai mur : rien ne se défait dans le jeu. Aucun bloc animé."""
+import heapq
+import json
 import math
 import sys
 from collections import Counter
@@ -155,6 +157,11 @@ def casser(v, x, y, z):
     return n if g in PORTEUR else None
 
 
+def _pareil(a, b, ecart=22):
+    """Même clarté, à peu près : un éclat d'une autre couleur au bord d'un trou ferait une tache."""
+    return abs(clarte(a) - clarte(b)) <= ecart
+
+
 def _principale(c, defaut="cobblestone"):
     return c.most_common(1)[0][0] if c else B.etat(defaut).split("[")[0]
 
@@ -179,6 +186,54 @@ def _disque(v, cx, cz, rx, rz=None):
                 if d < 1:
                     r[(x, z)] = d
     return r
+
+
+# ------------------------------------------------------------------------------------------------ jamais de damier
+# Règle du propriétaire (24/12) : une surface abîmée reste d'une seule matière par palier, en fondu continu, sans case isolée d'une autre couleur. Tout passe par ces trois outils.
+def _clartes():
+    f = ICI.parent / "donnees/clartes.json"
+    return {k: int(n) for k, n in json.loads(f.read_text()).items()} if f.exists() else {}
+
+
+_CLAIRE = _clartes()
+
+
+def clarte(nom):
+    """Clarté moyenne d'un cube, de 0 (noir) à 255 (blanc) ; 150 si elle n'a pas été mesurée."""
+    return _CLAIRE.get(B.base(nom) if isinstance(nom, (int, np.integer)) else B.etat(nom).split("[")[0], 150)
+
+
+def _lisse(v, F, taille=3.2):
+    """Hasard lisse, sans grain, à peu près entre -1 et 1 ; F : dimensions."""
+    o = v.alea.normal(size=[int(n / taille) + 3 for n in F])
+    for ax, n in enumerate(F):
+        i = np.arange(n) / taille + v.alea.random()
+        k = np.floor(i).astype(int)
+        f = i - k
+        f = (f * f * (3 - 2 * f)).reshape([-1 if j == ax else 1 for j in range(o.ndim)])
+        o = np.take(o, k, ax) * (1 - f) + np.take(o, k + 1, ax) * f
+    return o
+
+
+def _voisines(m):
+    """Nombre de voisines (par une face) vraies de chaque case d'un masque à 2 ou 3 dimensions."""
+    n = np.zeros(m.shape, np.int8)
+    for ax in range(m.ndim):
+        a, b = [slice(None)] * m.ndim, [slice(None)] * m.ndim
+        a[ax], b[ax] = slice(1, None), slice(None, -1)
+        n[tuple(a)] += m[tuple(b)]
+        n[tuple(b)] += m[tuple(a)]
+    return n
+
+
+def _groupee(m, mini=2):
+    """Le masque sans ses cases seules : chacune garde au moins `mini` voisines."""
+    m = m.copy()
+    while True:
+        seul = m & (_voisines(m) < mini)
+        if not seul.any():
+            return m
+        m[seul] = False
 
 
 # ------------------------------------------------------------------------------------------------ gravats
@@ -220,14 +275,23 @@ def matieres_gravats(mat):
 
 
 def _melange(v, cases, mat):
-    """{case (x, z): cube de gravats} par petites taches : fond, morceaux tombés, poussière."""
+    """{case (x, z): cube de gravats} du cœur vers le bord : les morceaux tombés, les pierres, puis la poussière ; trois anneaux, jamais de taches."""
     if not cases:
         return {}
     f, _, _, m, p = matieres_gravats(mat)
     xs, zs = [q[0] for q in cases], [q[1] for q in cases]
+    x0, z0 = min(xs) - 1, min(zs) - 1
     F = (max(zs) - min(zs) + 1, max(xs) - min(xs) + 1)
-    a, b = v.taches(F, 0.30, 1.7), v.taches(F, 0.22, 1.7)
-    return {(x, z): m if a[z - min(zs), x - min(xs)] else p if b[z - min(zs), x - min(xs)] else f for x, z in cases}
+    v.taches(F, 0.30, 1.7), v.taches(F, 0.22, 1.7)                    # tirages d'avant le 24/12, gardés : la suite du bâtiment ne change pas
+    d = np.zeros((max(zs) - z0 + 2, max(xs) - x0 + 2), bool)
+    for x, z in cases:
+        d[z - z0, x - x0] = True
+    r, reste = np.zeros(d.shape, np.int16), d.copy()                 # distance au bord, en cases
+    while reste.any():
+        r[reste] += 1
+        reste = reste & (_voisines(reste) == 4)
+    coeur = _groupee(r > max(1, 0.55 * r.max()))
+    return {(x, z): m if coeur[z - z0, x - x0] else p if r[z - z0, x - x0] <= 1 and r.max() > 2 else f for x, z in cases}
 
 
 def tas(v, x, y, z, rayon=2.5, haut=1.5, matiere="cobblestone", vegetal=0.0, garder=2, rz=None, bords=True):
@@ -323,7 +387,9 @@ def trou_toit(v, x, z, rayon=3, matiere=None, poutres=True, vegetal=0.0, dessus=
             continue
         e = _colonne(v, a, b, dessus)
         if e and abs(e[0] - haut0) <= rayon and g_de(v, a, e[0], b) == "plein" and v.alea.random() < 0.4:
-            v.pose(a, e[0], b, avec(variantes(v.nom_de(a, e[0], b))[2], type="bottom"))
+            q = v.nom_de(a, e[0], b)
+            if _pareil(q, variantes(q)[2]):
+                v.pose(a, e[0], b, avec(variantes(q)[2], type="bottom"))
     bois = any(t in mat for t in ("plank", "tuile", "tile", "bardeau", "chaume", "spruce", "oak", "brick_stairs"))
     if poutres:
         _poutres(v, d, x, z, bas0, sol0, "stripped_dark_oak_log" if bois else None)
@@ -406,8 +472,7 @@ def toit_effondre(v, x0, z0, x1, z1, vers="east", matiere=None, dessus=None, veg
         creux = 1 if w in (1, l - 2) and v.alea.random() < 0.5 else 0
         for t in range(creux, n):
             a, b = case(t, w)
-            if v.alea.random() < 0.05 and 1 < t:
-                continue
+            v.alea.random()                                           # tirage gardé : la suite du bâtiment ne change pas
             if doux:
                 y, e = bas0 - 1 - t // 2, avec(dalle, type="top") if t % 2 == 0 else avec(dalle, type="bottom")
             else:
@@ -559,6 +624,9 @@ def mur_ouvert(v, x, y, z, face="south", largeur=4, hauteur=4, epaisseur=3, mati
             if q in ouverts or not v.dedans(*q) or g_de(v, *q) != "plein" or v.alea.random() > 0.3:
                 continue
             e = variantes(v.nom_de(*q))
+            if not _pareil(v.nom_de(*q), e[2]):
+                v.alea.random() if not dk else None                  # le tirage est gardé : la suite du bâtiment ne change pas
+                continue
             if dk:
                 v.pose(*q, avec(e[2], type="top"))
             else:
@@ -571,76 +639,221 @@ def mur_ouvert(v, x, y, z, face="south", largeur=4, hauteur=4, epaisseur=3, mati
 
 
 # ------------------------------------------------------------------------------------------------ feu
-_BOIS = ("plank", "wood", "_log", "parquet", "lambris", "moquette", "wool", "bardeau", "bardage", "papier_peint", "bookshelf", "palettes", "oak", "spruce", "birch", "jungle", "mangrove")
-SUIE, SUIE_CLAIRE, CHARBON = "smooth_red_sandstone", "polished_deepslate", "acacia_planks"      # noir de fumée, gris de fumée, bois brûlé
+_BOIS = ("plank", "wood", "_log", "parquet", "lambris", "moquette", "wool", "bardeau", "bardage", "bookshelf", "palettes", "oak", "spruce", "birch", "jungle", "mangrove", "bois_", "rondin", "plancher", "chaume", "palmes")
+_TISSU = ("moquette", "wool")                                                                           # brûle comme le bois, ne roussit pas
+SUIE, SUIE_CLAIRE, VOILE = "smooth_red_sandstone", "polished_deepslate", "light_gray_concrete"      # noir de fumée, gris de fumée, voile gris (sur les murs clairs seulement)
+CHARBON, ROUSSI = "acacia_planks", "dark_oak_planks"                                                   # bois brûlé, bois roussi
+_FIXE = ("ladder", "echelle", "trapdoor", "portillon", "gate", "garde_corps", "escalier", "rampe", "ascenseur")
+PALIERS = (0.50, 0.80, 1.05)                                                                           # noir, gris, voile : part du rayon
+
+
+def _foyers(v, A, y0, y1):
+    """Un foyer par étage de la boîte A (genres [y, z, x]) : [(sol, plafond, z, x, distances par les pièces, surface)]. Le feu part du milieu de la plus grande pièce et passe par les portes."""
+    passe = ~np.isin(A, ("plein", "demi", "marche", "vitre", "rien"))
+    dur = np.isin(A, PORTEUR)
+    H, P, L = A.shape
+    sols = []
+    for j in range(H - 2):
+        m = (dur[j] if j else dur[0] | (A[0] == "rien")) & passe[j + 1] & passe[j + 2]
+        sols.append((int(m.sum()), j, m))
+    plus = max([n for n, _, _ in sols], default=0)
+    pris = []
+    for n, j, m in sorted(sols, key=lambda t: (-t[0], t[1])):
+        if n >= max(6, 0.3 * plus) and all(abs(j - k) >= 3 for k, _ in pris):
+            pris.append((j, m))
+    r = []
+    pris.sort(key=lambda t: t[0])
+    for q, (j, m) in enumerate(pris):
+        haut = pris[q + 1][0] if q + 1 < len(pris) else H
+        vus, piece = np.zeros(m.shape, bool), None
+        for z, x in np.argwhere(m):                                  # plus grande pièce de l'étage
+            if vus[z, x]:
+                continue
+            c, file = [], [(int(z), int(x))]
+            vus[z, x] = True
+            while file:
+                e = file.pop()
+                c.append(e)
+                for dz, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    s = (e[0] + dz, e[1] + dx)
+                    if 0 <= s[0] < P and 0 <= s[1] < L and m[s] and not vus[s]:
+                        vus[s] = True
+                        file.append(s)
+            if piece is None or len(c) > len(piece):
+                piece = c
+        dans = np.zeros((P + 2, L + 2), bool)
+        for z, x in piece:
+            dans[z + 1, x + 1] = True
+        prof, reste = np.zeros(dans.shape, np.int16), dans.copy()
+        while reste.any():
+            prof[reste] += 1
+            reste &= _voisines(reste) == 4
+        coeur = [(z, x) for z, x in piece if prof[z + 1, x + 1] >= max(1, prof.max() - 1)]
+        z, x = coeur[int(v.alea.integers(len(coeur)))]
+        libre = passe[j + 1] | (passe[j + 2] if j + 2 < H else False)
+        d = np.full((P, L), np.inf)
+        d[z, x] = 0
+        tas_ = [(0.0, z, x)]
+        while tas_:                                                  # plus court chemin dans l'air : la fumée contourne les murs
+            t, a, b = heapq.heappop(tas_)
+            if t > d[a, b]:
+                continue
+            for da in (-1, 0, 1):
+                for db in (-1, 0, 1):
+                    e = (a + da, b + db)
+                    if (da or db) and 0 <= e[0] < P and 0 <= e[1] < L and libre[e] and (not (da and db) or libre[a, e[1]] and libre[e[0], b]):
+                        n = t + (1.414 if da and db else 1.0)
+                        if n < d[e]:
+                            d[e] = n
+                            heapq.heappush(tas_, (n, *e))
+        r.append((j, haut, z, x, d, int(np.isfinite(d).sum())))
+    return r
 
 
 def incendie(v, x0, y0, z0, x1, y1, z1, force=0.6, suie=True, meubles=True):
-    """Feu ancien dans une boîte (étage ou pièce) : matières noircies par taches (bois charbonneux, plâtre et béton couverts de suie), vitres éclatées, meubles réduits en cendres ; le butin reste.
-    suie : traînées noires sur la façade, autour et au-dessus des fenêtres seulement."""
+    """Feu ancien dans une boîte (étage ou pièce). À chaque étage il part d'un foyer et s'éteint en fondu : noir au centre, gris, un voile sur les murs clairs, puis la matière d'origine ; le plafond
+    et le haut des murs sont plus noirs que le bas, le sol ne l'est qu'autour du foyer. Une seule matière par palier, jamais une case seule : chaque case de suie en touche au moins deux autres.
+    Vitres éclatées par fenêtres entières, meubles proches réduits en cendres ; le butin reste. force : étendue. suie : traînées sur la façade, au-dessus des fenêtres seulement."""
     x0, x1, y0, y1, z0, z1 = max(0, min(x0, x1)), min(v.l - 1, max(x0, x1)), max(-v.cave, min(y0, y1)), min(v.h - 1, max(y0, y1)), max(0, min(z0, z1)), min(v.p - 1, max(z0, z1))
-    F = (y1 - y0 + 1, z1 - z0 + 1, x1 - x0 + 1)
-    m = v.taches(F, min(1, force), 3.2)
-    clair = v.taches(F, min(1, force + 0.18), 3.2)
-    ouvertures = [(x0 + int(i), y0 + int(j), z0 + int(k)) for j, k, i in np.argwhere(np.isin(v.boite_vue(x0, y0, z0, x1, y1, z1), [int(t) for t in np.unique(v.a) if genre(int(t)) == "vitre"]))]
-    pres = {(x + dx, y + dy, z + dz) for x, y, z in ouvertures for dx in (-1, 0, 1) for dy in (0, 1, 2) for dz in (-1, 0, 1)}
-
-    def noircir(x, y, z, noir):
-        a = v.lire(x, y, z)
-        g, n = genre(a), B.base(a)
-        c = n.split(":")[1]
-        b = any(t in c for t in _BOIS)
-        if g == "plein":
-            v.pose(x, y, z, CHARBON if b else SUIE if noir else SUIE_CLAIRE)
-        else:
-            p = B.decouper(B.NOMS[a])[1]
-            if g == "demi":
-                v.pose(x, y, z, avec("acacia_slab" if b else "smooth_red_sandstone_slab", type=p.get("type", "bottom")))
-            else:
-                v.pose(x, y, z, avec("acacia_stairs" if b else "smooth_red_sandstone_stairs", facing=p["facing"], half=p["half"]))
-    for j in range(F[0]):
-        for k in range(F[1]):
-            for i in range(F[2]):
-                x, y, z = x0 + i, y0 + j, z0 + k
-                a = v.lire(x, y, z)
-                if a < 2 or not (m[j, k, i] or clair[j, k, i]):
-                    continue
-                g, n = genre(a), B.base(a)
-                c = n.split(":")[1]
-                if g == "vitre":
-                    continue
-                if g in PORTEUR:
-                    dehors = any(_dehors(v, x + dx, y, z + dz) for dx, dz in VEC.values()) or _dehors(v, x, y + 1, z)
-                    if dehors and (x, y, z) not in pres:             # la façade ne noircit qu'autour des fenêtres
-                        continue
-                    noircir(x, y, z, m[j, k, i])
-                elif not m[j, k, i]:
-                    continue
-                elif g in ("plante", "feuille"):
-                    v.pose(x, y, z, "air")
-                elif g == "objet" and meubles and not n.startswith(("heraliz_loot", "heralisz_bunker")) and "hinge" not in B.DEFS[n]["p"]:
-                    if v.alea.random() < 0.35 + 0.5 * force:
-                        grand = "lit_" in c or "bed" in c or "canape" in c or "matelas" in c
-                        enlever(v, x, y, z)
-                        if genre(v.lire(x, y - 1, z)) == "plein" and v.libre(x, y, z) and (grand or v.alea.random() < 0.5):
-                            v.pose(x, y, z, "d:jonchee[taille=%s]" % ("grand" if grand else ("petit", "moyen", "grand")[int(v.alea.integers(3))]))
-                elif "hinge" in B.DEFS[n]["p"] and v.alea.random() < force * 0.6:
-                    enlever(v, x, y, z)
-    for x, y, z in ouvertures:
-        if suie:                                                     # traînée au-dessus de la fenêtre, dehors
-            k = 1
-            while v.dedans(x, y + k, z) and genre(v.lire(x, y + k, z)) == "vitre":
-                k += 1
+    # boîte de travail : une case de plus tout autour (sol sous la boîte, façade devant les fenêtres), jamais modifiée hors des traînées
+    ox, oy, oz = max(0, x0 - 1), max(-v.cave, y0 - 1), max(0, z0 - 1)
+    ex, ey, ez = min(v.l - 1, x1 + 1), min(v.h - 1, y1 + 1), min(v.p - 1, z1 + 1)
+    I = np.array(v.boite_vue(ox, oy, oz, ex, ey, ez))
+    H, P, L = I.shape
+    us, inv = np.unique(I, return_inverse=True)
+    G = np.array([("rien" if int(i) == 0 else genre(int(i))) for i in us], object)[inv].reshape(I.shape)
+    dedans = np.zeros(I.shape, bool)
+    dedans[y0 - oy:y1 - oy + 1, z0 - oz:z1 - oz + 1, x0 - ox:x1 - ox + 1] = True
+    A = np.where(dedans | (np.arange(H)[:, None, None] < y0 - oy), G, "plein")                      # au-delà de la boîte : comme un mur
+    dur, vitre = np.isin(G, PORTEUR), G == "vitre"
+    if not (dur & dedans).any():                                       # boîte donnée au ras des murs : on brûle aussi ce qui l'entoure
+        dedans[:] = True
+        A = G
+    foyers = _foyers(v, A, y0, y1)
+    if not foyers:
+        return
+    # ---- force de la suie sur chaque surface : 0 au foyer, 1 là où elle s'arrête
+    U, N = np.full(I.shape, np.inf), _lisse(v, I.shape, 3.4)
+    air = {}
+    for sol, haut, fz, fx, d, surface in foyers:
+        R = max(3.6, 1.22 * math.sqrt(min(1.0, force + 0.3) * surface / math.pi))
+        air[sol] = (haut, d, R)
+        for z, x in np.argwhere(np.isfinite(d)):
+            top = sol + 1
+            while top < haut and top < H and A[top, z, x] not in PORTEUR:
+                top += 1
+            for y in range(sol + 1, top):
+                h = (y - sol - 1) / max(1, top - sol - 2)
+                r = R * (0.50 + 0.50 * h)
+                for b, a in ((z + 1, x), (z - 1, x), (z, x + 1), (z, x - 1)):
+                    if 0 <= b < P and 0 <= a < L and dur[y, b, a]:
+                        U[y, b, a] = min(U[y, b, a], (d[z, x] + 0.5) / r)
+            if top < H and dur[top, z, x]:
+                U[top, z, x] = min(U[top, z, x], d[z, x] / (R * 1.04))
+            if dur[sol, z, x]:
+                U[sol, z, x] = min(U[sol, z, x], (d[z, x] + 0.2) / max(4.0, 0.58 * R))
+    U = U + 0.10 * N
+    dehors = np.zeros(I.shape, bool)
+    for y, z, x in np.argwhere(dur & np.isfinite(U)):
+        X, Y, Z = x + ox, y + oy, z + oz
+        dehors[y, z, x] = _dehors(v, X, Y + 1, Z) or any(_dehors(v, X + dx, Y, Z + dz) for dx, dz in VEC.values())
+    U[dehors] += 0.32                                                  # un mur ou un toit d'une seule épaisseur se voit aussi de dehors : gris seulement, le noir est au-dessus des fenêtres
+    U[~dedans] = np.inf
+    # ---- fenêtres : entières ou éclatées, et leurs traînées dehors
+    fen, vues = [], np.zeros(I.shape, bool)
+    for y, z, x in np.argwhere(vitre & dedans):
+        if vues[y, z, x]:
+            continue
+        c, file = [], [(int(y), int(z), int(x))]
+        vues[y, z, x] = True
+        while file:
+            e = file.pop()
+            c.append(e)
+            for q in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)):
+                s = tuple(e[k] + q[k] for k in range(3))
+                if all(0 <= s[k] < I.shape[k] for k in range(3)) and vitre[s] and dedans[s] and not vues[s]:
+                    vues[s] = True
+                    file.append(s)
+        fen.append(c)
+    for c in fen:
+        u = np.inf
+        for sol, (haut, d, R) in air.items():
+            for y, z, x in c:
+                if sol < y < haut:
+                    u = min([u] + [d[z + dz, x + dx] / R for dx, dz in VEC.values() if 0 <= z + dz < P and 0 <= x + dx < L])
+        if u > 1.0:
+            continue
+        if suie:
             for f, (dx, dz) in VEC.items():
-                for h in range(0, int(v.alea.integers(1, 4))):
-                    for e in (0, 1):
-                        q = (x + dx * e, y + k + h, z + dz * e)
-                        if v.dedans(*q) and genre(v.lire(*q)) in PORTEUR and _dehors(v, q[0] + dx, q[1], q[2] + dz):
-                            noircir(*q, h < 1 or v.alea.random() < 0.4)
-                            break
-    for p in ouvertures:
-        if v.alea.random() < 0.25 + force * 0.7:
-            v.pose(*p, "air")
+                k = [e[2] if dz else e[1] for e in c]                  # le long de la façade
+                n = {e[1] if dz else e[2] for e in c}
+                if len(n) != 1 or not any(_dehors(v, e[2] + ox + dx * q, e[0] + oy, e[1] + oz + dz * q) for e in c for q in (1, 2)):
+                    continue
+                n, k0, k1, yb = n.pop(), min(k), max(k), max(e[0] for e in c)
+                for q in (0, 1):                                       # le plan de la vitre et celui de devant
+                    for t in range(k0 - 2, k1 + 3):
+                        for y in range(min(e[0] for e in c), yb + 5):
+                            p = (y, n + dz * q, t) if dz else (y, t, n + dx * q)
+                            if not all(0 <= p[j] < I.shape[j] for j in range(3)) or not dur[p] or not _dehors(v, p[2] + ox + dx, p[0] + oy, p[1] + oz + dz):
+                                continue
+                            e = max(0, k0 - t, t - k1)
+                            U[p] = min(U[p], (0.46 * e + 0.25 * (y - yb) if y > yb else 0.72 + 0.46 * (e - 1)) + 0.25 * min(1.0, u) + 0.05 * N[p])
+        if v.alea.random() < 0.4 + force:
+            for y, z, x in c:
+                v.pose(x + ox, y + oy, z + oz, "air")
+    # ---- paliers : une matière chacun ; pas de gris sur ce qui est déjà gris, pas de voile sur ce qui n'est pas clair
+    T = np.zeros(I.shape, np.int8)
+    T[U < PALIERS[2]], T[U < PALIERS[1]], T[U < PALIERS[0]] = 3, 2, 1
+    bois = np.array([int(i) > 1 and any(t in B.base(int(i)).split(":")[1] for t in _BOIS) for i in us])[inv].reshape(I.shape)
+    tissu = np.array([int(i) > 1 and any(t in B.base(int(i)) for t in _TISSU) for i in us])[inv].reshape(I.shape)
+    cl = np.array([clarte(int(i)) if int(i) > 1 else 0 for i in us])[inv].reshape(I.shape)
+    cube = G == "plein"
+    T[(T == 3) & ~np.where(bois, (cl > 112) & ~tissu, (cl > 150) & cube)] = 0
+    T[(T == 2) & ~bois & (cl < 118)] = 0
+    T[~dur] = 0
+    vu = dur & np.isfinite(U)
+    for _ in range(3):
+        for k in (1, 2, 3):                                            # une case d'un palier au milieu d'un autre rejoint ses voisines
+            seul = (T == k) & (_voisines(T == k) < 1)
+            T[seul] = np.where(_voisines(T == 1)[seul] >= 2, 1, np.where(_voisines(T == 2)[seul] >= 1, 2, T[seul]))
+        trou = vu & (T == 0) & (_voisines(T > 0) >= 4)
+        T[trou & (cl >= 118)] = 2
+    T[~_groupee(T > 0)] = 0
+    for y, z, x in np.argwhere(T > 0):
+        t, b, g = int(T[y, z, x]), bool(bois[y, z, x]), G[y, z, x]
+        m = (CHARBON, CHARBON, ROUSSI)[t - 1] if b else (SUIE, SUIE_CLAIRE, VOILE)[t - 1]
+        q = (x + ox, y + oy, z + oz)
+        if g != "plein":
+            p = B.decouper(B.NOMS[int(I[y, z, x])])[1]
+            if g == "demi":
+                m = avec(m.replace("_planks", "") + "_slab", type=p.get("type", "bottom"))
+            else:
+                m = avec(m.replace("_planks", "") + "_stairs", facing=p["facing"], half=p["half"])
+        v.pose(*q, m)
+    # ---- meubles, portes, plantes : ce qui était près du foyer
+    for sol, (haut, d, R) in air.items():
+        for z, x in np.argwhere(d < R * (0.45 + 0.6 * force)):
+            for y in range(sol + 1, min(haut, H)):
+                if not dedans[y, z, x]:
+                    continue
+                X, Y, Z = int(x) + ox, int(y) + oy, int(z) + oz
+                i = v.lire(X, Y, Z)
+                if i < 2:
+                    continue
+                g, n = genre(i), B.base(i)
+                c = n.split(":")[1]
+                if g in ("plante", "feuille"):
+                    v.pose(X, Y, Z, "air")
+                elif g != "objet" or n.startswith(("heraliz_loot", "heralisz_bunker")) or any(t in c for t in _FIXE):
+                    continue
+                elif "hinge" in B.DEFS[n]["p"]:
+                    if d[z, x] < R * 0.6 * force:
+                        enlever(v, X, Y, Z)
+                elif meubles:
+                    grand = "lit_" in c or "bed" in c or "canape" in c or "matelas" in c
+                    enlever(v, X, Y, Z)
+                    if genre(v.lire(X, Y - 1, Z)) == "plein" and v.libre(X, Y, Z) and (grand or v.alea.random() < 0.5):
+                        v.pose(X, Y, Z, "d:jonchee[taille=%s]" % ("grand" if grand or d[z, x] < 0.35 * R else "moyen" if d[z, x] < 0.7 * R else "petit"))
 
 
 def _dehors(v, x, y, z):
@@ -741,8 +954,9 @@ def lierre(v, face="south", densite=0.4, y0=1, y1=None, feuilles=None, monte=Tru
         if any(abs(x - p[0]) <= 2 and abs(z - p[2]) <= 3 and p[1] - 1 <= y <= p[1] + 2 for p in portes):
             continue
         m = v.lire(x - dx, y, z - dz)
-        if not plein:
-            if a.random() < laisser_vitres or genre(m) not in ("vitre",):
+        if not plein:                                                # une vitre se couvre avec sa colonne, jamais au hasard
+            a.random()                                                # tirage gardé : la suite du bâtiment ne change pas
+            if genre(m) != "vitre" or s < 0.18 + 0.55 * laisser_vitres:
                 continue
             c = "liane"
         elif "door" in B.NOMS[m] or "porte" in B.NOMS[m]:
@@ -754,15 +968,14 @@ def lierre(v, face="south", densite=0.4, y0=1, y1=None, feuilles=None, monte=Tru
     for _ in range(2):                                               # pas de cube de feuilles isolé : une touffe a au moins deux voisines
         for p in [p for p, c in poses.items() if c == "feuille" and sum(poses.get(q) == "feuille" for q in lat(p)) < 2]:
             poses[p] = "liane"
-    # une liane isolée au milieu des vitres ne tient à rien : on ne garde que ce qui touche un autre morceau
+    while True:                                                      # une liane seule ne tient à rien et fait une tache : chacune en touche au moins deux autres
+        seules = [p for p in poses if sum(q in poses for q in lat(p)) < 2]
+        if not seules:
+            break
+        for p in seules:
+            del poses[p]
     for p, c in poses.items():
-        x, y, z = p
-        if not any(q in poses for q in ((x, y + 1, z), (x, y - 1, z), (x + dz, y, z + dx), (x - dz, y, z - dx))):
-            continue
-        if c == "feuille":
-            v.pose(*p, feuilles)
-        else:
-            v.pose(*p, "vine[%s=true]" % dos)
+        v.pose(*p, feuilles if c == "feuille" else "vine[%s=true]" % dos)
     if pendants:                                                     # sous le feuillage qui finit : une liane qui pend
         for (x, y, z), c in poses.items():
             if c == "feuille" and (x, y - 1, z) not in poses and v.dedans(x, y - 1, z) and v.lire(x, y - 1, z) == 0 and y > 2 and a.random() < 0.35:
@@ -774,29 +987,45 @@ def lierre(v, face="south", densite=0.4, y0=1, y1=None, feuilles=None, monte=Tru
 
 
 def verdure(v, x0, y0, z0, x1, y1, z1, densite=0.35, mousse="moss_block", arbustes=0.06, portee=4):
-    """La nature entre : mousse au sol par taches près des ouvertures et sous les trous, fougères, herbes et petits arbustes dessus. Ne touche ni aux meubles ni au butin."""
+    """La nature entre près des ouvertures et sous les trous : un coussin de mousse, puis une couche qui s'amincit jusqu'au sol d'origine ; fougères, herbes et petits arbustes dans le coussin.
+    Pas de tache seule : chaque case de mousse en touche au moins deux autres. Ne touche ni aux meubles ni au butin."""
     x0, x1, z0, z1 = max(0, min(x0, x1)), min(v.l - 1, max(x0, x1)), max(0, min(z0, z1)), min(v.p - 1, max(z0, z1))
     y0, y1 = max(-v.cave + 1, y0), min(v.h - 2, y1)
     a = v.alea
+    F = (z1 - z0 + 1, x1 - x0 + 1)
+    fine = "heraliz_decors:couche_mousse" in B.DEFS and mousse == "moss_block"
     for y in range(y0, y1 + 1):
-        m = v.taches((z1 - z0 + 1, x1 - x0 + 1), min(1, densite * 1.5), 2.6)
-        for z in range(z0, z1 + 1):
-            for x in range(x0, x1 + 1):
-                if not m[z - z0, x - x0] or v.lire(x, y + 1, z) != 1 or g_de(v, x, y, z) != "plein":
-                    continue
-                if not _eclaire(v, x, y + 1, z, portee):
-                    continue
-                n = B.base(v.lire(x, y, z))
-                if any(t in n for t in ("glass", "gravel", "dirt", "_log", "_wood")):
-                    continue
-                v.pose(x, y, z, mousse)
-                r = a.random()
-                if r < arbustes and g_de(v, x, y + 2, z) == "vide":
-                    v.pose(x, y + 1, z, ("azalea", "oak_sapling", "azalea", "jungle_sapling")[int(a.integers(4))])
-                elif r < 0.20:
-                    v.pose(x, y + 1, z, "fern")
-                elif r < 0.42:
-                    v.pose(x, y + 1, z, "grass")
+        n = _lisse(v, F, 3.6)
+        m = n >= np.quantile(n, 1 - min(1, densite * 1.5))
+        for z, x in np.argwhere(m):
+            X, Z = int(x) + x0, int(z) + z0
+            m[z, x] = v.lire(X, y + 1, Z) == 1 and g_de(v, X, y, Z) == "plein" and not any(t in B.base(v.lire(X, y, Z)) for t in ("glass", "gravel", "dirt", "_log", "_wood")) and _eclaire(v, X, y + 1, Z, portee)
+        pris = _groupee(m)
+        if not pris.any():
+            continue
+        coeur = pris & (_voisines(pris) == 4) if fine else pris       # le bord de la nappe est plus mince
+        coeur = _groupee(coeur)
+        for z, x in np.argwhere(pris):
+            X, Z = int(x) + x0, int(z) + z0
+            if not coeur[z, x]:
+                v.pose(X, y + 1, Z, "d:couche_mousse[niveau=%d]" % (2 if _voisines(pris)[z, x] > 2 else 1))
+                continue
+            r = a.random()
+            if fine and v.dedans(X, y - 1, Z) and v.lire(X, y - 1, Z) == 1:       # plancher d'un seul bloc : la mousse reste dessus, le plafond de la pièce du dessous garde sa matière
+                if r < 0.34:
+                    touffe_sol(v, X, y + 1, Z)
+                else:
+                    v.pose(X, y + 1, Z, "d:couche_mousse[niveau=3]")
+                continue
+            v.pose(X, y, Z, mousse)
+            if r < arbustes and g_de(v, X, y + 2, Z) == "vide":
+                v.pose(X, y + 1, Z, ("azalea", "oak_sapling", "azalea", "jungle_sapling")[int(a.integers(4))])
+            elif r < 0.24:
+                v.pose(X, y + 1, Z, "fern")
+            elif r < 0.50:
+                v.pose(X, y + 1, Z, "grass")
+            elif fine:
+                v.pose(X, y + 1, Z, "d:couche_mousse[niveau=2]")
 
 
 def _eclaire(v, x, y, z, portee):

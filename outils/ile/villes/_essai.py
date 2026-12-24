@@ -22,8 +22,14 @@ def regler(ville):
 
     def une():
         import types  # noqa: F401
+        import os
+        import plan as PL
         m = AS.module(ICI / (ville + ".py"), "ville_" + ville)
-        return [(ville, list(m.VOIES), list(m.POSES))]
+        out, z = [], PL.ZONE.get(ville)
+        for n in filter(None, os.environ.get("HZ_AVEC", "").split(",")):      # HZ_AVEC=gares,port_quais : avec les bâtiments de ces équipes autour de la ville, pour l'image
+            g = AS.module(ICI / (n + ".py"), "ville_" + n)
+            out.append((n, [], [p for p in g.POSES if z and abs(p[2] - z["x"]) < z["r"] + 260 and abs(p[3] - z["z"]) < z["r"] + 260]))
+        return out + [(ville, list(m.VOIES), list(m.POSES))]
     AS.lire_villes = une
     vrai = AS.module
 
