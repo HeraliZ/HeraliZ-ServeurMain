@@ -285,7 +285,7 @@ public final class Morceaux {
         Regard g = m.regard;
         double d = SEUILS[Famille.DECOR.rang][0] + 2 * MARGE;
         if (g == null || carre > d * d || m.niveaux[Famille.DECOR.rang] < 0) return;
-        int r = g.examiner(l, m.x << 4, m.y << 4, m.z << 4, o, bientot, carre < 144 ? 16 : 3, ticks, ticks - deplace < IMMOBILE);
+        int r = g.examiner(l, m.x << 4, m.y << 4, m.z << 4, o, bientot, carre < 144 ? 16 : g.aRegarder() ? 8 : 3, ticks, ticks - deplace < IMMOBILE);
         if (r != 0 && m.niveaux[Famille.DECOR.rang] == ENTIER) m.demander(ticks, r > 0);
     }
 

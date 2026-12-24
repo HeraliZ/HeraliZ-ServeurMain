@@ -62,6 +62,11 @@ final class Regard {
         return (entieres >>> petiteCase(p) & 1) != 0;
     }
 
+    /** Des meubles en entier que le joueur n'a pas (ou plus) vus : à regarder vite. */
+    boolean aRegarder() {
+        return (entieres & occupees & ~vues) != 0;
+    }
+
     /** Quelque chose en entier dans ce morceau ? */
     boolean utile() {
         return (entieres & occupees) != 0;
@@ -74,7 +79,9 @@ final class Regard {
 
     /**
      * Regarde ce morceau ({@code x, y, z} : son coin, en blocs). Rend 1 s'il faut le refaire avec plus de meubles en entier, -1 avec moins, 0 sinon.
-     * {@code bouge} faux : le joueur est arrêté, ce qu'il a vu reste vu (un meuble dont un seul coin dépasse serait sinon oublié et retrouvé sans fin).
+     * {@code bouge} faux : le joueur est arrêté, ce qu'il a vu reste vu (un meuble dont un seul coin dépasse serait sinon oublié et retrouvé sans fin) ;
+     * ce qu'il n'a jamais vu perd quand même ses faces, une seule fois, quand tout le morceau a été regardé (connexion, réapparition, téléportation : tout
+     * y commence en entier).
      */
     int examiner(ClientLevel l, int x, int y, int z, Vec3 oeil, Vec3 bientot, int rayons, int tick, boolean bouge) {
         long o = occupees;
@@ -95,7 +102,7 @@ final class Regard {
             double a = x + (c & 3) * 4 + (p & 3) - 0.4 + 1.8 * HASARD.nextDouble(), b = y + (c >> 4) * 4 + (p >> 4 & 3) + 0.1 + 1.5 * HASARD.nextDouble(),
                     d = z + (c >> 2 & 3) * 4 + (p >> 2 & 3) - 0.4 + 1.8 * HASARD.nextDouble();
             if (libre(l, (i & 1) == 0 ? oeil : bientot, a, b, d)) voir(c, tick);
-            else if (!bouge) continue;
+            else if (!bouge && (vues >>> c & 1) != 0) continue;
             else if (arretes[c] < ARRETES) arretes[c]++;
             else if (tick - quand[c] > MEMOIRE) vues &= ~(1L << c);
         }
@@ -104,14 +111,14 @@ final class Regard {
             entieres |= voulues;
             return 1;
         }
-        if (bouge && tick >= retour) {
-            long trop = entieres & o & ~voulues;
+        if (tick >= retour) {
+            long trop = entieres & o & ~voulues, sures = trop;
             for (long r = trop; r != 0; r &= r - 1) {
                 int c = Long.numberOfTrailingZeros(r);
-                if (arretes[c] < ARRETES) trop &= ~(1L << c);        // pas encore assez regardée
+                if (arretes[c] < ARRETES) sures &= ~(1L << c);       // pas encore assez regardée
             }
-            if (trop != 0) {
-                entieres &= ~trop;
+            if (sures != 0 && (bouge || sures == trop)) {
+                entieres &= ~sures;
                 retour = tick + ENTRE_DEUX;
                 return -1;
             }
