@@ -17,7 +17,7 @@ et le serveur (étape « reseau » du script, Relais) ; {"taille": "640x360"} fe
 {"reglages": {"heralisz_tactical-server.toml": {"places_vues": "false"}}} valeurs changées dans defaultconfigs/ ou config/ de
 CE serveur d'essai (comparer avant / après) ; {"comme": "ci_tirs.json"} étapes et réglages repris d'un autre script ;
 {"textures": ["A_feuillages"]} et {"textures_bases": "maquettes/.../assets"} textures proposées, mises dans la copie d'essai du
-mod (vues avant / après) ; {"modeles": "maquettes/.../assets"} pareil pour plusieurs mods, un sous-dossier par mod ;
+mod (vues avant / après) ; {"modeles": "maquettes/.../assets"} (ou une liste) pareil pour plusieurs mods, un sous-dossier par mod ;
 {"configs": {"heraliz_loot-client.toml": "[rendu]\\n..."}} réglages du joueur, écrits dans config/ de son jeu ;
 {"largeur": 1920} largeur des images montrées dans le journal de la tâche (960 sinon).
 
@@ -238,9 +238,9 @@ def dossier_de_jeu(jeu, script, serveur, vue=None):
     bases = script.get("options", {}).get("textures_bases")
     if bases:           # pièces et objets de base : un dossier « assets » du dépôt
         textures_dans_jar(mods, "assets/crac/lang/fr_fr.json", "assets/", [RACINE / bases])
-    modeles = script.get("options", {}).get("modeles")
-    if modeles:         # modèles de plusieurs mods : un dossier « assets » du dépôt, un sous-dossier par mod
-        assets_dans_jars(mods, RACINE / modeles)
+    modeles = script.get("options", {}).get("modeles") or []       # modèles de plusieurs mods : un dossier « assets » du dépôt (ou une
+    for dossier in [modeles] if isinstance(modeles, str) else modeles:      # liste), un sous-dossier par mod
+        assets_dans_jars(mods, RACINE / dossier)
     for nom, texte in script.get("options", {}).get("configs", {}).items():      # réglages du joueur : {"mod-client.toml": "texte"}
         (jeu / "config").mkdir(exist_ok=True)
         (jeu / "config" / Path(nom).name).write_text(texte, encoding="utf-8")

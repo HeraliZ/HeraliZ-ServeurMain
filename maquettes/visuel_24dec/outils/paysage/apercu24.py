@@ -36,6 +36,8 @@ def feuille_voisine(b, essence, y, z, x):
 def nom_modele(cle, sorte, x, y, z):
     """Dessin choisi pour cet état à cet endroit (Branches.modele)."""
     n = cle.split("[")[0].split(":")[1]
+    if n == "andesite":
+        return "tronc"
     p = dict(q.split("=") for q in cle.split("[")[1][:-1].split(",")) if "[" in cle else {}
     k = (x * 73856093 ^ y * 19349663 ^ z * 83492791) >> 4 & 1
     if n.endswith("_fence_gate"):
@@ -56,7 +58,7 @@ def poser(sc):
     m = R.appliquer(b, cats, genres)
     b2, ids, var = b.copy(), {}, {}
     for y, z, x in np.argwhere(m):
-        q = feuille_voisine(b, ess, y, z, x)
+        q = 0 if genres[b[y, z, x]] == 4 else feuille_voisine(b, ess, y, z, x)
         sorte, teinte = ("nue", "nue") if q == 0 else ("aiguilles", "epicea") if q == 1 else ("feuilles", "bouleau" if q == 2 else "autre")
         mod = nom_modele(noms[b[y, z, x]], sorte, int(x) + sc.org[0], int(y) + sc.org[1], int(z) + sc.org[2])
         cle = "%s_%s[m=%s]" % (ETAT, teinte, mod)

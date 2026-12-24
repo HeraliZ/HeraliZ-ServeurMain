@@ -9,7 +9,10 @@ Un portillon, une barrière ou une trappe de sapin (ou chêne noir, jungle, boul
   2. il ne touche AUCUN bloc de construction ou de sol, sur les côtés et dessous ;
   3. il est DANS UN ARBRE : une feuille à deux blocs ou moins (portillon : ou bien il touche un tronc ou une autre branche ; barrière :
      il doit en plus toucher une feuille ou un tronc).
-Un portillon de clôture est posé sur le sol : il échoue toujours à la règle 1."""
+Un portillon de clôture est posé sur le sol : il échoue toujours à la règle 1.
+
+De plus, un bloc d'ANDÉSITE pris dans un tronc (bois d'arbre juste au-dessus ou juste au-dessous, et aucun bloc de construction ni de sol
+sur ses quatre côtés) prend l'écorce du tronc ; l'andésite des falaises, des clochers et des maisons garde sa pierre."""
 import argparse
 import pickle
 import sys
@@ -24,7 +27,7 @@ ICI = Path(__file__).resolve().parent
 sys.path[:0] = [str(ICI), str(ICI.parents[2] / "visuel_23dec/outils")]
 import mesures_carte as M  # noqa: E402
 
-AIR, FEUILLE, TRONC, BRANCHE, MOU, CONSTRUCTION, BOIS = range(7)
+AIR, FEUILLE, TRONC, BRANCHE, MOU, CONSTRUCTION, BOIS, TRONC_BOIS = range(8)
 MURS = ("andesite_wall", "mud_brick_wall", "diorite_wall", "mossy_cobblestone_wall")
 # blocs dont les arbres de la carte sont aussi faits, et neige posée dessus : tolérés à côté, ne prouvent rien
 TOLERES = ("andesite", "andesite_slab", "andesite_stairs", "spruce_slab", "spruce_stairs", "diorite_slab", "snow_block")
@@ -42,7 +45,9 @@ def categorie(cle):
     if n.endswith("_leaves"):
         return FEUILLE
     if e == "minecraft":
-        if n.endswith(("_wood", "_log")) or n in MURS:
+        if n.endswith("_wood"):
+            return TRONC_BOIS
+        if n.endswith("_log") or n in MURS:
             return TRONC
         if n in PORTILLONS or n in BARRIERES or n in TRAPPES:
             return BRANCHE
@@ -54,10 +59,12 @@ def categorie(cle):
 
 
 def genre(cle):
-    """1 portillon, 2 barrière, 3 trappe (0 : pas concerné ; trappe ouverte : jamais)."""
+    """1 portillon, 2 barrière, 3 trappe, 4 andésite (0 : pas concerné ; trappe ouverte : jamais)."""
     e, n = cle.split("[")[0].split(":")
     if e != "minecraft":
         return 0
+    if n == "andesite":
+        return 4
     return 1 if n in PORTILLONS else 2 if n in BARRIERES else 3 if n in TRAPPES and "open=true" not in cle else 0
 
 
@@ -67,6 +74,14 @@ def est_branche(b, cats, g, y, z, x):
     if y < 2 or y >= H - 1:
         return False
     bas = cats[b[y - 1, z, x]]
+    if g == 4:                                                           # andésite prise dans un tronc
+        if bas != TRONC_BOIS and cats[b[y + 1, z, x]] != TRONC_BOIS:
+            return False
+        for q in range(4):
+            zz, xx = z + (-1 if q == 0 else 1 if q == 1 else 0), x + (-1 if q == 2 else 1 if q == 3 else 0)
+            if 0 <= zz < N and 0 <= xx < X and cats[b[y, zz, xx]] == CONSTRUCTION:
+                return False
+        return True
     if not (bas == AIR or bas == FEUILLE):
         if g == 2 or bas != BRANCHE:
             return False
@@ -81,7 +96,7 @@ def est_branche(b, cats, g, y, z, x):
         c = cats[b[yy, zz, xx]]
         if c == CONSTRUCTION and q != 4:
             return False
-        if c == FEUILLE or c == TRONC:
+        if c == FEUILLE or c == TRONC or c == TRONC_BOIS:
             touche = True
         elif c == BRANCHE:
             voisine = True

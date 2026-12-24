@@ -1,0 +1,7 @@
+{
+ "parent": "minecraft:block/cube_column",
+ "textures": {
+  "end": "heralisz_utils:block/ecorces/sombre",
+  "side": "heralisz_utils:block/ecorces/sombre"
+ }
+}
