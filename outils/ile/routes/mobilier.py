@@ -67,10 +67,15 @@ def gares(V,v,S,liste):
         if b is None: continue
         L,P,bord,demi,mat=CG.TAILLE[b]; c,ex,d,q=CG.repere(g); vil=face_de(d); gar=face_de(-d); m=lambda x,z: CG.monde(g,b,L/2+x+.0,z)+np.array([.01,.01])
         if not dans(v,*m(0,P),60): continue
-        for x in (-demi+4,-demi//3,demi//3,demi-5): lampadaire(V,S,*m(x,P+CG.devant(b)-2),gar,haz(n,x)<.5)
+        def hors_rue(x,z,larg=1):
+            """Un objet du bord de la place recule vers la gare tant qu'il tombe sur une rue ou sur sa bordure."""
+            for k in range(10):
+                if all(S.occ_(*m(x+i,z-k+j))!=1 for i in range(-1,larg+1) for j in(-1,0,1)): return m(x,z-k)
+            return m(x,z-10)
+        for x in (-demi+4,-demi//3,demi//3,demi-5): lampadaire(V,S,*hors_rue(x,P+CG.devant(b)-2),gar,haz(n,x)<.5)
         for x in (-demi+9,demi-12):
             for k in(0,1): b.startswith('neige_') or meuble(V,S,*m(x+k,P+1),'jardiniere',vil)
-        meuble(V,S,*m(demi//2+2,P+CG.devant(b)-3),'abribus',vil); meuble(V,S,*m(-demi//2-3,P+CG.devant(b)-3),'panneau_gare',vil)
+        meuble(V,S,*hors_rue(demi//2+2,P+CG.devant(b)-3,3),'abribus',vil); meuble(V,S,*hors_rue(-demi//2-3,P+CG.devant(b)-3),'panneau_gare',vil)
         for i,x in enumerate((-demi+13,-4,demi-16)):
             if haz(n,i,7)<.62: vehicule(V,S,*m(x,P+5+int(3*haz(n,i))),VOITURES[int(haz(n,i,3)*len(VOITURES))],face_de(ex) if haz(n,i,5)<.7 else vil)
         if b not in('gare_desert','gare_halte_beton','gare_halte_bois','gare_fret'):

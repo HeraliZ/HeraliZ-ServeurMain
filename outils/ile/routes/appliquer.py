@@ -144,6 +144,7 @@ def chantier(T,reseaux,fen=None):
                 if X is None or len(X)<4: continue
                 if not ferme and c in('chemin','sentier'): X=accoster(v,X,float(o.get('ch',GENRES[c]['ch'])),ng)
                 if not ferme: X=pont_droit(v,X,c,o,nom)
+                if not ferme and c not in('chemin','sentier') and g.get('gares') and not o.get('pont'): X=CG.finir(np.asarray(X,float),g['gares'])
                 v.route(nom,c,None,ferme,X,**o)
         except Exception as e: print('[routes] rue %s (%s) sautée : %s: %s'%(nom,q.get('ville'),type(e).__name__,e))
     paliers(v)

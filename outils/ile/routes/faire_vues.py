@@ -23,7 +23,7 @@ P=pont('prison'); cote('prison_large',P,105,.05,5,1); cote('prison_rive',P,42,-.
 P=pont('glace'); cote('glace_cote',P,52,.10,1,1,-1); tablier('glace_entree',P,-.08,1); tablier('glace_milieu',P,.36,0); cote('glace_barge',P,60,.45,12,16,1)
 P=pont('viaduc','D6'); cote('viaduc_valmont',P,46,.30,-4,-3); tablier('viaduc_valmont_dessus',P,.02,4); P=pont('viaduc','D4'); cote('ravin_bois_noir',P,30,.25,2,10); tablier('ravin_bois_noir_dessus',P,-.15,4)
 P=pont('pierre','N6'); cote('pont_pierre',P,26,.20,0,2); tablier('pont_pierre_dessus',P,-.15,4); P=pont('treillis'); cote('pont_casse_auto',P,24,.20,2,2); tablier('pont_casse_auto_dessus',P,-.25,2)
-cote('pont_port',pont('beton','N4'),30,.15,1,2); cote('pont_clairval',[p for p in L if p['nom']=='grand_rue'][0],28,.12,2,4); cote('chevalets_observatoire',pont('bois','C2'),30,.15,4,8); P=pont('ponton'); cote('debarcadere_labo',P,34,-.1,4,6); tablier('debarcadere_labo_dessus',P,.1,4)
+cote('pont_port',pont('beton','N4'),30,.15,1,2); cote('pont_clairval',[p for p in L if p['nom']=='grand_rue'][0],16,.12,2,4); cote('chevalets_observatoire',pont('bois','C2'),30,.15,4,8); P=pont('ponton'); cote('debarcadere_labo',P,34,-.1,4,6); tablier('debarcadere_labo_dessus',P,.1,4)
 i=[j for j in range(n) if G[j]=='P' and G[j-1]!='P']; l=[next(k for k in range(n) if G[(j+k)%n]!='P') for j in i]; j=i[int(np.argmax(l))]; voie('tunnel_marbois',j,34,2.6,2); voie('tunnel_dedans',j+40,0,2.4,1)
 S=sorted(v.rail.troncons('T'),key=lambda q:-q[1]); rail('viaduc_train_1',S[0][0]+S[0][1]//2,46); rail('viaduc_train_2',S[1][0]+S[1][1]//2,40,-1); voie('viaduc_train_dessus',S[0][0]+8,14,2.6,6)
 j=min(range(n),key=lambda q:abs(R[q][0]-930)+abs(R[q][2]-1080)); voie('tunnel_radio',j+34,0,2.4,0); V[-1][4]=(V[-1][4]+180)%360

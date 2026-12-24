@@ -257,6 +257,9 @@ def preparer():
         extra = np.asarray(extra, np.int64).reshape(-1, 4)
         q = loot_()[extra[:, 3]]
         extra = np.concatenate([extra[~q], extra[q]])
+    if not LEGER:                                                     # grands murs droits qui se voient d'une route ou d'un lieu : falaises naturelles, une fois tout posé (terrain/murs.py)
+        import murs
+        extra = np.concatenate([murs.habiller(T, poses, extra, volume), np.asarray(extra, np.int64).reshape(-1, 4)])
     SORTIES.mkdir(exist_ok=True)
     for p in poses:
         v = volume(p["nom"], p["graine"], p["quarts"], p["opts"])

@@ -22,7 +22,7 @@ VUES = [
     ["pont_casse_auto", 257.4, 73.0, 913.5, 170, 2],
     ["pont_casse_auto_dessus", 236.5, 72.7, 890.3, 270, 2],
     ["pont_port", -1135.5, 69.0, 549.5, 98, 2],
-    ["pont_clairval", 115.5, 78.0, 429.9, 96, 4],
+    ["pont_clairval", 103.5, 78.0, 429.9, 100, 4],
     ["chevalets_observatoire", -306.6, 160.0, -456.0, 171, 8],
     ["debarcadere_labo", 1572.0, 69.0, 1406.8, 80, 6],
     ["debarcadere_labo_dessus", 1538.8, 66.7, 1389.7, 0, 4],

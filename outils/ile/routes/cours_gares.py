@@ -25,6 +25,26 @@ def cours(gares):
             a=np.linspace(0,np.pi/2,7); l=[(x0,z0),(x1,z0)]+[(x1-c+c*math.cos(t),z1-c+c*math.sin(t)) for t in a]+[(x0+c-c*math.sin(t),z1-c+c*math.cos(t)) for t in a]; return [tuple(monde(g,b,x,z)) for x,z in l]
         o.append((ronde(0,bord+.0,L,bord+13,12),'herbe',y)); o.append((ronde(L/2-demi-6,bord+4,L/2+demi+6,P+devant(b)+(3 if devant(b)>6 else 1),min(14,P-4)),'herbe',y)); o.append((ronde(L/2-demi,P-4,L/2+demi,P+devant(b),7),mat,y))
     return o
+def dedans(P,X):
+    """Quels points de X sont dans le contour P ?"""
+    c=np.zeros(len(X),bool); n=len(P)
+    for i in range(n):
+        (x1,z1),(x2,z2)=P[i],P[(i+1)%n]
+        if z1!=z2: c^=((z1>X[:,1])!=(z2>X[:,1]))&(X[:,0]<(x2-x1)*(X[:,1]-z1)/(z2-z1)+x1)
+    return c
+def finir(X,gares):
+    """Une rue qui va plus loin que la place, dans le jardin ou le bâtiment de la gare, s'arrête au bord de la place (ou du jardin)."""
+    for g in gares:
+        l=cours([g])
+        if not l or np.hypot(*(X-(g['x'],g['z'])).T).min()>130: continue
+        jardin=np.any([dedans(P,X) for P,mat,_ in l if mat=='herbe'],0); place=np.any([dedans(P,X) for P,mat,_ in l if mat!='herbe'],0)
+        for _ in (0,1):                                                  # un bout, puis l'autre
+            if len(X)>40 and jardin[0] and not place[0]:
+                k=np.flatnonzero(place); n=int(k[0]) if len(k) else int(np.flatnonzero(~jardin)[0]) if (~jardin).any() else 0
+                if len(k): n+=int(np.flatnonzero(~place[n:])[0]) if (~place[n:]).any() else 0
+                if 0<n<len(X)-40: X,jardin,place=X[n:],jardin[n:],place[n:]
+            X,jardin,place=X[::-1],jardin[::-1],place[::-1]
+    return X
 def entree(g):
     """Milieu du bord de la place, côté ville : là où la rue doit arriver, et le sens vers la gare."""
     b=CHOIX[g['nom']]; L,P=TAILLE[b][:2]; p=monde(g,b,L/2,P+devant(b)); return p,-repere(g)[2]
