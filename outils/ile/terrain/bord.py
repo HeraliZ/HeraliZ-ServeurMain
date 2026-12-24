@@ -4,7 +4,7 @@
 - combler : les trous à murs droits que le calcul avait laissés sur les plateaux sont rebouchés, au niveau de leurs bords ;
 - pointes : la falaise avance de quelques blocs sous un bâtiment posé au bord (sinon l'aplanissement laisse un coin de terre carré dans l'eau) ;
 - onduler : une côte ou un ruisseau tout droit sur 26 blocs et plus (la source d'un ruisseau sur du plat ressemblait à un canal) prend des courbes, loin de ce qui est posé (après un plan : python voies.py plan, puis python bord.py onduler) ;
-- cotes : trois côtes en arc de cercle parfait (prison, silo, radio) deviennent irrégulières, sans toucher à ce qui est posé (python bord.py cotes, une seule fois : fait le 24/12) ;
+- cotes : deux côtes en arc de cercle parfait (silo, plage de la radio) deviennent irrégulières, sans toucher à ce qui est posé (python bord.py cotes, une seule fois : fait le 24/12) ;
 - nappes : les taches du sol (sable tassé des dunes, terre et cendre de la zone morte, herbe sèche, mousse) ont des bords en courbe douce ; plus de petite plaque isolée, plus de case seule de sa matière."""
 import heapq
 import sys
@@ -220,29 +220,40 @@ def onduler(T, pris, graine=2412):
     return faits
 
 
-COTES_RONDES = (("prison", 1590, -1080, 230, 15, 62.0), ("silo", -1400, -860, 235, 15, 70.0), ("radio", 1230, 1330, 380, 16, 85.0))      # nom, centre x et z, demi-fenêtre, ampleur, longueur des vagues
+COTES_RONDES = (("silo", -1400, -860, 235, 15, 70.0, (-1480, -900, 220)), ("radio", 1230, 1330, 380, 16, 85.0, (1420, 1500, 240)))      # nom, centre x et z, demi-fenêtre, ampleur, longueur des vagues, cercle où elles agissent
 
 
 def cotes(T, pris, sites=COTES_RONDES):
-    """Casse les côtes en arc de cercle (elles se voyaient sur la carte des joueurs) : le terrain y est relu un peu à côté, 10 à 20 blocs au plus, en grandes vagues irrégulières. Rien ne bouge à moins de
+    """Casse les côtes en arc de cercle (elles se voyaient sur la carte des joueurs) : le terrain y est relu un peu à côté, 15 blocs au plus, en grandes vagues irrégulières. Rien ne bouge à moins de
     9 blocs d'une place prise (pris : tableau de vrai et faux), tout bouge à partir de 34. À ne faire qu'une fois, sur le terrain d'avant. Renvoie [(nom, décalage au plus en z, en x)]."""
     N = T["h"].shape[0]; O = N // 2; f32 = np.float32; faits = []; touche = np.zeros((N, N), bool)
-    for nom, x, z, r, amp, lon in sites:
+    for nom, x, z, r, amp, lon, (u, v, c0) in sites:
         s = np.s_[z + O - r:z + O + r, x + O - r:x + O + r]; A, B = np.mgrid[s[0], s[1]]; loin = nd.distance_transform_edt(~pris[s]).astype(f32)
 
         def bruit(g):
             q = sum(a * nd.gaussian_filter(np.random.default_rng(g + k).normal(size=A.shape).astype(f32), lon / d) * (lon / d) for k, (a, d) in enumerate(((1.0, 4.4), (0.5, 9.0))))
             return q / (np.abs(q).max() + 1e-6)
-        w = lisse(9, 34, loin) * lisse(r, r - 45, np.hypot(A - z - O, B - x - O)); dz, dx = (1.5 * amp * bruit(g) * w for g in (71, 93)); U, W = A - A[0, 0] + dz, B - B[0, 0] + dx
+        w = lisse(9, 34, loin) * lisse(c0, c0 - 45, np.hypot(A - v - O, B - u - O)); dz, dx = (1.5 * amp * bruit(g) * w for g in (71, 93))
+        for tour in range(200):                                       # jamais de repli : là où deux cases voisines iraient relire presque la même (la falaise s'y répétait en damier), la vague s'aplatit
+            (a1, a2), (a3, a4) = np.gradient(dz), np.gradient(dx); serre = (np.hypot(2 + a1 + a4, a2 - a3) - np.hypot(a1 - a4, a2 + a3)) / 2; large = (np.hypot(2 + a1 + a4, a2 - a3) + np.hypot(a1 - a4, a2 + a3)) / 2
+            f = ((serre < 0.5) | (large > 1.6)) & (np.hypot(dz, dx) > 0.05)
+            if not f.any(): break
+            f = 1 - 0.12 * np.clip(nd.gaussian_filter(nd.maximum_filter(f, 9).astype(f32), 6) * 1.6, 0, 1); dz, dx = dz * f, dx * f
+        U, W = A - A[0, 0] + dz, B - B[0, 0] + dx
         P, Q = (np.clip(np.rint(q).astype(int), 0, 2 * r - 1) for q in (U, W)); ici = (np.abs(dz) > 0.05) | (np.abs(dx) > 0.05); touche[s] |= ici; t = {k: T[k][s] for k in T}
         # pente douce, loin de l'eau : hauteur lue entre quatre cases, au huitième de bloc (relue case par case, elle se hachait en marches)
         y = t["h"] + t["n"] / f32(8); sec = nd.binary_erosion(t["eau"] < -90, np.ones((3, 3)), iterations=2, border_value=1); a0, b0 = (np.clip(np.floor(q).astype(int), 0, 2 * r - 2) for q in (U, W))
-        C = [(a0 + i, b0 + j) for i in (0, 1) for j in (0, 1)]; v = np.stack([y[c] for c in C]); doux = ici & np.all([sec[c] for c in C], 0) & (np.ptp(v, axis=0) <= 1.7) & ~np.isin(t["mat"][P, Q], DURS)
+        C = [(a0 + i, b0 + j) for i in (0, 1) for j in (0, 1)]; H = np.stack([y[c] for c in C]); doux = ici & np.all([sec[c] for c in C], 0) & (np.ptp(H, axis=0) <= 4.5) & ~np.isin(t["mat"][P, Q], DURS)
         q = np.floor(nd.map_coordinates(y, [U, W], order=1, mode="nearest") * 8 + 0.5).astype(int)
         for k in T: t[k][:] = t[k][P, Q]
         t["h"][doux], t["n"][doux] = q[doux] >> 3, q[doux] & 7
+        for _ in range(4):                                             # ni aiguille d'une case dans la mer, ni trou d'eau d'une case dans la côte
+            mer = t["eau"] == PL.MER; k = nd.uniform_filter(mer.astype(f32), 3, mode="nearest") * 9; ote, met = ici & ~mer & (t["eau"] < -90) & (k > 5.5), ici & mer & (k < 3.5)
+            if not (ote | met).any(): break
+            i1, i2 = nd.distance_transform_edt(~(mer & ~met), return_distances=False, return_indices=True), nd.distance_transform_edt(mer | ote, return_distances=False, return_indices=True)
+            for c in t: g = t[c].copy(); t[c][ote] = g[i1[0][ote], i1[1][ote]]; t[c][met] = g[i2[0][met], i2[1][met]]
         relier(t, pris[s]); m = sans_case_seule(t["mat"].copy(), t["eau"] < -90); t["mat"][ici] = m[ici]      # un ruisseau coupé par une vague est recousu ; plus de case de sol seule
-        faits.append((nom, round(float(np.abs(dz).max()), 1), round(float(np.abs(dx).max()), 1)))
+        faits.append((nom, round(float(np.abs(dz).max()), 1), round(float(np.abs(dx).max()), 1), "tours", tour, "relecture", round(float(serre[ici].min()), 2), round(float(large[ici].max()), 2)))
     e = T["eau"] > -90; h, eau = T["h"], T["eau"]; haute = nd.maximum_filter(np.where(e, eau, -99), footprint=np.array([[0, 1, 0], [1, 1, 1], [0, 1, 0]]))
     q = ~e & (haute > h) & ~pris & nd.binary_dilation(touche, iterations=3); h[q] = haute[q]; T["n"][q] = 0      # une berge n'est jamais plus basse que l'eau qu'elle touche
     return faits
