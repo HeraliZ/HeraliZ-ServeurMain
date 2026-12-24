@@ -99,13 +99,7 @@
    "capture": "t7_e_suite"
   },
   {
-   "attendre": 900
-  },
-  {
-   "capture": "t7_f_fin"
-  },
-  {
-   "attendre": 900
+   "attendre": 700
   },
   {
    "capture": "t7_g_tout"
@@ -168,13 +162,7 @@
    "capture": "l7_e_suite"
   },
   {
-   "attendre": 900
-  },
-  {
-   "capture": "l7_f_fin"
-  },
-  {
-   "attendre": 900
+   "attendre": 700
   },
   {
    "capture": "l7_g_tout"
@@ -186,7 +174,7 @@
    "attendre": 20
   },
   {
-   "journal": "fin"
+   "fin": true
   }
  ]
 }

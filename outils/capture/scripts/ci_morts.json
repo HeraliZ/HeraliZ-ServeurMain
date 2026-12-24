@@ -1367,7 +1367,7 @@
    "capture": "z_fin"
   },
   {
-   "journal": "fin des morts"
+   "fin": true
   }
  ]
 }

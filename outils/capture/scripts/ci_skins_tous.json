@@ -1530,6 +1530,12 @@
   },
   {
    "capture": "p_deagle_abysses"
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "fin": true
   }
  ]
 }
