@@ -835,5 +835,18 @@
  "block.heraliz_decors.panneau_publicitaire": "Panneau publicitaire en lambeaux",
  "block.heraliz_decors.kiosque_journaux": "Kiosque à journaux",
  "block.heraliz_decors.escabeau_piste": "Escabeau roulant",
- "block.heraliz_decors.barque_peche_fouille": "Barque de pêcheur (dessin du conteneur)"
+ "block.heraliz_decors.barque_peche_fouille": "Barque de pêcheur (dessin du conteneur)",
+ "block.heraliz_decors.caravane_abandonnee": "Caravane abandonnée",
+ "block.heraliz_decors.charrette_foin": "Charrette de foin",
+ "block.heraliz_decors.tracteur_rouille": "Tracteur rouillé",
+ "block.heraliz_decors.voile_parachute_ag": "Voile de parachute (avant gauche)",
+ "block.heraliz_decors.voile_parachute_ad": "Voile de parachute (avant droit)",
+ "block.heraliz_decors.voile_parachute_fg": "Voile de parachute (fond gauche)",
+ "block.heraliz_decors.voile_parachute_fd": "Voile de parachute (fond droit)",
+ "block.heraliz_decors.bimoteur_verins_cabine": "Bimoteur en réparation (fuselage)",
+ "block.heraliz_decors.bimoteur_verins_queue": "Bimoteur en réparation (queue)",
+ "block.heraliz_decors.bimoteur_verins_aile_gauche": "Bimoteur en réparation (aile et moteur)",
+ "block.heraliz_decors.bimoteur_verins_moteur_droit": "Bimoteur en réparation (moteur déposé)",
+ "block.heraliz_decors.bimoteur_verins_aile_deposee": "Bimoteur en réparation (aile déposée)",
+ "block.heraliz_decors.caravane_abandonnee_fouille": "Caravane abandonnée (dessin du conteneur)"
 }

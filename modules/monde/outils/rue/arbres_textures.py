@@ -72,7 +72,7 @@ class Dessin:
             self.z[j0:j1, i0:i1][v] = z
 
     def finir(self, seuil=0.42, trou=None, fond=(0.1, 0.15, 0.06)):
-        """(H, L, 4) ; trou(X, Y) : opacité des points vides (0..0,49)."""
+        """(H, L, 4) ; trou(X, Y) : opacité des points vides (0..0,49), pour un jeu qui coupe à 0,5 ; la planche les vide (voir geo.Planche.poser)."""
         s, H, L = SUR, self.H, self.L
         p = (self.z > -8).reshape(H, s, L, s)
         cov = p.mean((1, 3))

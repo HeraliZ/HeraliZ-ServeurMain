@@ -708,7 +708,7 @@ def fabriquer(P, espece, forme, places=None):
     Q = getattr(m, "planche", P)                                         # images de près et de loin ; l'horizon est toujours dans P
     im, bo = portrait(Q, m, PPB_LOIN)
     cle = "portrait_" + nom(espece, forme)
-    P.poser(cle, im, *(places or {}).get(cle, ()))
+    P.poser(cle, im, *(places or {}).get(cle, ()), seuil=0.35)           # les branches fines ne disparaissent pas
     k = eclairer(fab(P, q, g, 1))
     hb, lb = bo[3] - bo[2], bo[1] - bo[0]
     h = Morceau()

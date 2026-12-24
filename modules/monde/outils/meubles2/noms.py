@@ -106,6 +106,20 @@ NOMS = {
     "panneau_publicitaire": ("Panneau publicitaire en lambeaux", "Tattered Billboard", "Ободранный рекламный щит"),
     "kiosque_journaux": ("Kiosque à journaux", "Newsstand", "Газетный киоск"),
     "escabeau_piste": ("Escabeau roulant", "Rolling Maintenance Stairs", "Передвижная стремянка"),
+    # campagne et bord de route
+    "caravane_abandonnee": ("Caravane abandonnée", "Abandoned Caravan", "Брошенный дом на колёсах"),
+    "charrette_foin": ("Charrette de foin", "Hay Cart", "Телега с сеном"),
+    "tracteur_rouille": ("Tracteur rouillé", "Rusty Tractor", "Ржавый трактор"),
+    "voile_parachute_ag": ("Voile de parachute (avant gauche)", "Parachute Canopy (Front Left)", "Купол парашюта (спереди слева)"),
+    "voile_parachute_ad": ("Voile de parachute (avant droit)", "Parachute Canopy (Front Right)", "Купол парашюта (спереди справа)"),
+    "voile_parachute_fg": ("Voile de parachute (fond gauche)", "Parachute Canopy (Back Left)", "Купол парашюта (сзади слева)"),
+    "voile_parachute_fd": ("Voile de parachute (fond droit)", "Parachute Canopy (Back Right)", "Купол парашюта (сзади справа)"),
+    # hangar
+    "bimoteur_verins_cabine": ("Bimoteur en réparation (fuselage)", "Twin-engine Plane under Repair (Fuselage)", "Двухмоторный самолёт в ремонте (фюзеляж)"),
+    "bimoteur_verins_queue": ("Bimoteur en réparation (queue)", "Twin-engine Plane under Repair (Tail)", "Двухмоторный самолёт в ремонте (хвост)"),
+    "bimoteur_verins_aile_gauche": ("Bimoteur en réparation (aile et moteur)", "Twin-engine Plane under Repair (Wing and Engine)", "Двухмоторный самолёт в ремонте (крыло и мотор)"),
+    "bimoteur_verins_moteur_droit": ("Bimoteur en réparation (moteur déposé)", "Twin-engine Plane under Repair (Removed Engine)", "Двухмоторный самолёт в ремонте (снятый мотор)"),
+    "bimoteur_verins_aile_deposee": ("Bimoteur en réparation (aile déposée)", "Twin-engine Plane under Repair (Removed Wing)", "Двухмоторный самолёт в ремонте (снятое крыло)"),
 }
 
 # blocs du même atelier qui ne sont pas des meubles

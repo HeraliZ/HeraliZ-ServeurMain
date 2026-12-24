@@ -81,8 +81,11 @@ class Planche:
         self.lieux = {}
         self.x = self.y = self.h = 0
 
-    def poser(self, cle, im, x=None, y=None, tour=False):
-        """Range l'image (H, L, 4) ; tour : se raccorde à gauche et à droite. Renvoie son coin en points."""
+    def poser(self, cle, im, x=None, y=None, tour=False, seuil=0.5):
+        """Range l'image (H, L, 4) ; tour : se raccorde à gauche et à droite. Renvoie son coin en points. Chaque point est plein ou vide (opacité d'au moins seuil), jamais entre
+        les deux : le jeu des joueurs (Embeddium) dessine dès 0,1 d'opacité, un point « à moitié vide » y devient une tache pleine et sombre."""
+        im = im.copy()
+        im[..., 3] = im[..., 3] >= seuil
         h, l = im.shape[:2]
         m = self.marge
         if x is None:

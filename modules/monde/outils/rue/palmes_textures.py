@@ -1,8 +1,8 @@
 """Images des palmiers, dessinées par le programme : demi-palmes (dessus, dessous, sèche), écorce en écailles, racines, moignons de palmes, dattes.
 
 Une demi-palme est une bande : u le long de la nervure (base à gauche, pointe à droite), v de la nervure (haut) vers le bout des folioles (bas).
-Les deux moitiés d'une palme prennent la même bande, en miroir. Entre deux folioles, l'opacité n'est pas nulle mais faible (sous le seuil de 0,5) :
-de près c'est un trou, et au loin les petites versions de l'image (mipmaps) gardent une palme pleine au lieu de la faire disparaître."""
+Les deux moitiés d'une palme prennent la même bande, en miroir. Entre deux folioles, c'est vide : geo.Planche.poser ne garde que des
+points pleins ou vides (le jeu des joueurs dessine dès 0,1 d'opacité ; au loin, ses petites versions de l'image gardent une palme fournie)."""
 import math
 
 import numpy as np

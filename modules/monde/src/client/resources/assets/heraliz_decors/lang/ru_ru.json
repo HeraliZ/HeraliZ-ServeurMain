@@ -835,5 +835,18 @@
  "block.heraliz_decors.panneau_publicitaire": "Ободранный рекламный щит",
  "block.heraliz_decors.kiosque_journaux": "Газетный киоск",
  "block.heraliz_decors.escabeau_piste": "Передвижная стремянка",
- "block.heraliz_decors.barque_peche_fouille": "Рыбацкая лодка (модель контейнера)"
+ "block.heraliz_decors.barque_peche_fouille": "Рыбацкая лодка (модель контейнера)",
+ "block.heraliz_decors.caravane_abandonnee": "Брошенный дом на колёсах",
+ "block.heraliz_decors.charrette_foin": "Телега с сеном",
+ "block.heraliz_decors.tracteur_rouille": "Ржавый трактор",
+ "block.heraliz_decors.voile_parachute_ag": "Купол парашюта (спереди слева)",
+ "block.heraliz_decors.voile_parachute_ad": "Купол парашюта (спереди справа)",
+ "block.heraliz_decors.voile_parachute_fg": "Купол парашюта (сзади слева)",
+ "block.heraliz_decors.voile_parachute_fd": "Купол парашюта (сзади справа)",
+ "block.heraliz_decors.bimoteur_verins_cabine": "Двухмоторный самолёт в ремонте (фюзеляж)",
+ "block.heraliz_decors.bimoteur_verins_queue": "Двухмоторный самолёт в ремонте (хвост)",
+ "block.heraliz_decors.bimoteur_verins_aile_gauche": "Двухмоторный самолёт в ремонте (крыло и мотор)",
+ "block.heraliz_decors.bimoteur_verins_moteur_droit": "Двухмоторный самолёт в ремонте (снятый мотор)",
+ "block.heraliz_decors.bimoteur_verins_aile_deposee": "Двухмоторный самолёт в ремонте (снятое крыло)",
+ "block.heraliz_decors.caravane_abandonnee_fouille": "Брошенный дом на колёсах (модель контейнера)"
 }

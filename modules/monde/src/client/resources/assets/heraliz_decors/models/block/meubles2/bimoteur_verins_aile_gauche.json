@@ -1,0 +1,101 @@
+{
+ "credit": "HeraliZ, meubles de la nouvelle carte",
+ "loader": "forge:obj",
+ "model": "heraliz_decors:models/block/meubles2/bimoteur_verins_aile_gauche.obj",
+ "flip_v": false,
+ "automatic_culling": false,
+ "shade_quads": true,
+ "emissive_ambient": true,
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout_mipped",
+ "textures": {
+  "particle": "minecraft:block/iron_block"
+ },
+ "display": {
+  "gui": {
+   "rotation": [
+    30,
+    45,
+    0
+   ],
+   "translation": [
+    -0.93,
+    -5.01,
+    4.39
+   ],
+   "scale": [
+    0.156,
+    0.156,
+    0.156
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -2.19,
+    -0.92,
+    1.63
+   ],
+   "scale": [
+    0.067,
+    0.067,
+    0.067
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -4.44,
+    -1.86,
+    3.29
+   ],
+   "scale": [
+    0.136,
+    0.136,
+    0.136
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    -0.52,
+    -3.73,
+    -0.25
+   ],
+   "scale": [
+    0.088,
+    0.088,
+    0.088
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -0.59,
+    -1.36,
+    3.99
+   ],
+   "scale": [
+    0.099,
+    0.099,
+    0.099
+   ]
+  }
+ }
+}

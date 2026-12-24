@@ -28,7 +28,7 @@ from noms import AUTRES, NOMS  # noqa: E402
 MODULE = ICI.parents[1]
 ASSETS = MODULE / "src/client/resources/assets/heraliz_decors"
 JAVA = MODULE / "src/commun/java/fr/heraliz/decors/BlocsMeubles2.java"
-LOTS = tuple(l for l in ("maison", "bureau", "soins", "magasin", "vehicules", "avions", "divers", "dehors", "enseignes", "campagne") if (ICI / (l + ".py")).exists())
+LOTS = tuple(l for l in ("maison", "bureau", "soins", "magasin", "vehicules", "avions", "divers", "dehors", "enseignes", "campagne", "hangar") if (ICI / (l + ".py")).exists())
 MOD, SOUS = "heraliz_decors", "meubles2"
 # éclats quand on casse le meuble : une image de Minecraft (la planche entière donnerait n'importe quoi)
 ECLATS = {"bois": "oak_planks", "metal": "iron_block", "laine": "white_wool", "terre": "terracotta", "plastique": "white_concrete", "verre": "glass"}

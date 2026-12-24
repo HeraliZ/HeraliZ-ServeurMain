@@ -835,5 +835,18 @@
  "block.heraliz_decors.panneau_publicitaire": "Tattered Billboard",
  "block.heraliz_decors.kiosque_journaux": "Newsstand",
  "block.heraliz_decors.escabeau_piste": "Rolling Maintenance Stairs",
- "block.heraliz_decors.barque_peche_fouille": "Fishing Boat (container model)"
+ "block.heraliz_decors.barque_peche_fouille": "Fishing Boat (container model)",
+ "block.heraliz_decors.caravane_abandonnee": "Abandoned Caravan",
+ "block.heraliz_decors.charrette_foin": "Hay Cart",
+ "block.heraliz_decors.tracteur_rouille": "Rusty Tractor",
+ "block.heraliz_decors.voile_parachute_ag": "Parachute Canopy (Front Left)",
+ "block.heraliz_decors.voile_parachute_ad": "Parachute Canopy (Front Right)",
+ "block.heraliz_decors.voile_parachute_fg": "Parachute Canopy (Back Left)",
+ "block.heraliz_decors.voile_parachute_fd": "Parachute Canopy (Back Right)",
+ "block.heraliz_decors.bimoteur_verins_cabine": "Twin-engine Plane under Repair (Fuselage)",
+ "block.heraliz_decors.bimoteur_verins_queue": "Twin-engine Plane under Repair (Tail)",
+ "block.heraliz_decors.bimoteur_verins_aile_gauche": "Twin-engine Plane under Repair (Wing and Engine)",
+ "block.heraliz_decors.bimoteur_verins_moteur_droit": "Twin-engine Plane under Repair (Removed Engine)",
+ "block.heraliz_decors.bimoteur_verins_aile_deposee": "Twin-engine Plane under Repair (Removed Wing)",
+ "block.heraliz_decors.caravane_abandonnee_fouille": "Abandoned Caravan (container model)"
 }
