@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"heraliz_decors:block/arbre/chene_1/souche"},"facing=east":{"model":"heraliz_decors:block/arbre/chene_1/souche","y":90},"facing=south":{"model":"heraliz_decors:block/arbre/chene_1/souche","y":180},"facing=west":{"model":"heraliz_decors:block/arbre/chene_1/souche","y":270}}}

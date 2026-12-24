@@ -77,18 +77,20 @@ class Dessin:
 
 
 # ------------------------------------------------------------------------------------------------ conifères
-def _brin(D, r, x, y, a, l, ton, z, T, aiguille, courbe=0.0, taille=1.0, epais=1.45):
-    """Un rameau garni d'aiguilles des deux côtés, plus clair au bout ; T : (sombre, moyen, clair)."""
+def _brin(D, r, x, y, a, l, ton, z, C, aiguille, courbe=0.0, taille=1.0, epais=1.35, pas=1.15, jeune=0.30, teinte=1.0):
+    """Un rameau garni d'aiguilles des deux côtés, bien séparées, plus claires au bout (pousses de l'année) ; C : (sombre, moyen, clair)."""
     s = 0.0
     while s < l:
         t = s / l
         b = a + courbe * t
         for c in (-1, 1):
-            q = r.uniform(*aiguille) * (1 - 0.50 * t) * taille
-            k = float(np.clip(ton + 0.42 * t + r.normal(0, 0.09), 0, 1))
-            col = T[0] + (T[1] - T[0]) * min(1, k * 2) if k < 0.5 else T[1] + (T[2] - T[1]) * (k - 0.5) * 2
-            D.forme(x, y, b + c * r.uniform(0.42, 0.72), q, epais, col, z + 0.05 * t + r.uniform(0, 0.04), pli=0.18, base=0.80)
-        x, y, s = x + math.cos(b) * 0.95, y + math.sin(b) * 0.95, s + 0.95
+            q = r.uniform(*aiguille) * (1.0 - 0.42 * t * t) * taille
+            k = float(np.clip(ton + 0.24 * t + jeune * max(0, t - 0.62) / 0.38 + r.normal(0, 0.08), 0, 1))
+            col = C[0] + (C[1] - C[0]) * min(1, k * 2) if k < 0.5 else C[1] + (C[2] - C[1]) * (k - 0.5) * 2
+            D.forme(x, y, b + c * r.uniform(0.50, 0.86) * (1 - 0.35 * t), q, epais, col * teinte, z + 0.05 * t + r.uniform(0, 0.04), pli=0.16, base=0.74, rond=0.3, pointe=0.7)
+        x, y, s = x + math.cos(b) * pas, y + math.sin(b) * pas, s + pas
+    q = min(aiguille[1], 5.5) * taille
+    D.forme(x - math.cos(b) * 1.0, y - math.sin(b) * 1.0, b, q, epais, C[2] * teinte, z + 0.1, pli=0.1, base=0.9)
 
 
 def _neiger(D, r, neige):
@@ -102,42 +104,42 @@ def _neiger(D, r, neige):
 CREUX = 0.60                                                          # place du creux entre deux branches, en fraction de la longueur
 
 
-def branche(L, H, g, clair, moyen, sombre, bois=(0.34, 0.26, 0.19), pas=6.0, aiguille=(3.8, 5.0), neige=None, angle=(50, 36), dense=1.0):
-    """Branche entière de conifère vue de dessus, tronc à gauche, pointe à droite. Pleine jusqu'aux creux (elle y touche ses voisines), puis bord
-    découpé par les rameaux jusqu'à la pointe : la silhouette est celle des rameaux, jamais celle du quadrilatère."""
+def branche(L, H, g, clair, moyen, sombre, bois=(0.36, 0.265, 0.19), pas=9.0, aiguille=(4.6, 6.6), neige=None, angle=(54, 33)):
+    """Branche entière de conifère vue de dessus, tronc à gauche, pointe à droite. Des rameaux distincts, un long, un court, chacun d'une teinte un peu différente, garnis
+    d'aiguilles et clairs au bout : le bord est profondément découpé, jamais une ligne droite ; près de l'arête, de petits rameaux sombres bouchent les trous."""
     r = np.random.default_rng(g)
     D = Dessin(L, H)
-    T = [np.array(k, float) for k in (sombre, moyen, clair)]
+    C = [np.array(k, float) for k in (sombre, moyen, clair)]
     c0 = H / 2
     for c in (-1, 1):
-        x, k = L * 0.01 + (0 if c > 0 else pas / 2), 0
-        while x < L - 4:
+        x, k = L * 0.02 + (0 if c > 0 else pas / 2), 0
+        while x < L - 6:
             t = x / L
-            a = math.radians(angle[0] + (angle[1] - angle[0]) * t + r.normal(0, 4.5))
-            # jusqu'où va ce rameau : le bord du cerf-volant (droite du creux à la pointe), ou plus loin près du tronc (la géométrie le coupe)
+            a = math.radians(angle[0] + (angle[1] - angle[0]) * t + r.normal(0, 4.0))
             ca, sa = math.cos(a), math.sin(a)
-            bord = (L - x) * (H / 2) / (sa * L * (1 - CREUX) + ca * H / 2)
-            l = min(bord * r.uniform(0.74, 0.99), (H / 2 + 6) / sa)
-            z = (k % 2) * 0.5 + r.uniform(0, 0.3)
-            if l > 2.5:
-                ton = 0.17 + 0.25 * t + r.normal(0, 0.05)
-                if l > 9:
-                    for d in np.arange(0.28, 0.90, 0.17 / dense):
-                        q = 1 if r.random() < 0.5 else -1
-                        _brin(D, r, x + ca * l * d, c0 + c * sa * l * d, c * (a + q * r.uniform(0.5, 0.8)), l * 0.27, ton - 0.06, z - 0.2, T, aiguille, taille=0.85)
-                _brin(D, r, x, c0, c * a, l, ton, z, T, aiguille, courbe=-c * r.uniform(0.04, 0.22))
-            x += pas * r.uniform(0.85, 1.15) * (1 - 0.35 * t)
+            bord = (L - x) * (H / 2) / (sa * L * (1 - CREUX) + ca * H / 2)              # du rameau au bord du cerf-volant
+            l = min(bord * (r.uniform(0.90, 1.0) if k % 2 == 0 else r.uniform(0.58, 0.80)), (H / 2 + 6) / sa) - 2.5
+            tei = np.array([1.0, 1.0, 1.0]) + r.normal(0, 1, 3) * (0.07, 0.03, 0.06)
+            z, ton = (k % 2) * -0.35 + r.uniform(0, 0.25), 0.16 + 0.20 * t + r.normal(0, 0.05)
+            if l > 3:
+                for d in np.arange(0.10, 0.80 if l > 12 else 0.4, 7.0 / max(l, 12)):      # petits rameaux de côté, plus sombres : ils remplissent près de l'arête
+                    for q in (-1, 1):
+                        m = min(9.5, l * 0.30) * (1.0 - 0.75 * d)
+                        if m > 2.2:
+                            _brin(D, r, x + ca * l * d, c0 + c * sa * l * d, c * (a + q * r.uniform(0.55, 0.85)), m, ton - 0.10, z - 0.6, C, aiguille, taille=0.80, jeune=0.10, teinte=tei * 0.90)
+                _brin(D, r, x, c0, c * a, l, ton, z, C, aiguille, courbe=-c * r.uniform(0.05, 0.26), teinte=tei)
+                D.tige([(x, c0), (x + ca * l * 0.55, c0 + c * sa * l * 0.55)], 0.55, 0.25, bois, z + 0.12)
+            x += pas * r.uniform(0.86, 1.14) * (1 - 0.30 * t)
             k += 1
-    _brin(D, r, 0, c0, 0.0, L - 1.5, 0.42, 3.0, T, aiguille, taille=0.8)
-    D.tige([(0, c0), (L * 0.70, c0)], 1.5, 0.5, bois, 5)
+    _brin(D, r, 0, c0, 0.0, L - 6.5, 0.40, 3.0, C, aiguille, taille=0.85)
+    D.tige([(0, c0), (L * 0.80, c0)], 1.5, 0.5, bois, 5)
     if neige:
         _neiger(D, r, neige)
-
     def trou(X, Y):
         e = np.where(X < CREUX * L, H / 2, (L - X) / (1 - CREUX) / L * H / 2)
         v = np.abs(Y - c0) / np.maximum(e, 1)
-        return np.where(v < 0.96, 0.46 * np.clip(1.3 - v, 0, 1) ** 0.5, 0)
-    return D.finir(trou=trou, fond=T[0] * 0.62)
+        return np.where(v < 0.66, 0.47, np.where(v < 0.97, 0.47 - 0.95 * (v - 0.66), 0))
+    return D.finir(seuil=0.40, trou=trou, fond=C[0] * 0.55)
 
 
 def fleche(L, H, g, clair, moyen, sombre, aiguille=(3.2, 4.4), neige=None):
@@ -159,16 +161,26 @@ def fleche(L, H, g, clair, moyen, sombre, aiguille=(3.2, 4.4), neige=None):
 
 
 # ------------------------------------------------------------------------------------------------ feuillus
-def bouquet(N, g, clair, moyen, sombre, bois=(0.33, 0.25, 0.18), feuille=(7.0, 9.0), large=0.62, nb=150, bout=None, rond=0.45, bosses=9, chaud=None, part_chaude=0.0):
-    """Masse de feuilles : contour arrondi et bosselé, feuilles du bord tournées vers dehors ; plus claires en haut du paquet."""
+def _contour(N, r, creux=0.15):
+    """Contour d'une masse de feuilles : ni rond ni carré, des avancées et des creux inégaux (bord(angle) en points)."""
+    ph, am = r.uniform(0, 2 * math.pi, 5), r.uniform(0.7, 1.0, 5)
+    n = np.array([3, 5, 7, 11, 16])
+    p = np.array([0.34, 0.36, 0.28, 0.20, 0.12]) * creux * am
+
+    def bord(a):
+        a = np.asarray(a, float)
+        carre = (np.abs(np.cos(a)) ** 2.8 + np.abs(np.sin(a)) ** 2.8) ** (-1 / 2.8)
+        return (N / 2 - 1.0) * np.minimum(1.0 / np.maximum(np.abs(np.cos(a)), np.abs(np.sin(a))), carre * (1.03 - 0.75 * p.sum() + (p * np.sin(n * a[..., None] + ph)).sum(-1)))
+    return bord
+
+
+def bouquet(N, g, clair, moyen, sombre, bois=(0.33, 0.25, 0.18), feuille=(7.0, 9.0), large=0.62, nb=150, bout=None, rond=0.45, creux=0.15, chaud=None, part_chaude=0.0):
+    """Masse de feuilles : contour irrégulier, feuilles du bord tournées vers dehors ; plus claires en haut du paquet."""
     r = np.random.default_rng(g)
     D = Dessin(N, N)
     clair, moyen, sombre = (np.array(k, float) for k in (clair, moyen, sombre))
     c = N / 2
-    ph = r.uniform(0, 2 * math.pi, 3)
-
-    def bord(a):
-        return (N / 2 - 1.0) * (0.86 + 0.075 * np.sin(bosses * a + ph[0]) + 0.045 * np.sin((bosses * 2 - 1) * a + ph[1]) + 0.03 * np.sin(3 * a + ph[2]))
+    bord = _contour(N, r, creux)
     for i in range(7):                                                      # brindilles qui partent du centre
         a = 2 * math.pi * i / 7 + r.normal(0, 0.2)
         l = float(bord(a)) * 0.78
@@ -183,7 +195,7 @@ def bouquet(N, g, clair, moyen, sombre, bois=(0.33, 0.25, 0.18), feuille=(7.0, 9
         for j in range(m):
             b = a + r.normal(0, 0.95) if k > 0.72 else b0 + 2 * math.pi * j / m + r.normal(0, 0.3)
             lo = r.uniform(*feuille) * (0.92 if k > 0.72 else 1.0)
-            t = float(np.clip(0.42 + 0.30 * (h - 0.5) + 0.16 * (1 - y / N * 2) + r.normal(0, 0.10), 0, 1))
+            t = float(np.clip(0.42 + 0.30 * (h - 0.5) + 0.22 * (1 - y / N * 2) + r.normal(0, 0.10), 0, 1))
             col = sombre + (moyen - sombre) * min(1, t * 2) if t < 0.5 else moyen + (clair - moyen) * (t - 0.5) * 2
             if chaud is not None and r.random() < part_chaude:
                 col = np.array(chaud, float) * r.uniform(0.85, 1.1)
@@ -228,3 +240,139 @@ def ecorce(L, H, g, ton, creux, clair, cretes=7, long=22, ecailles=0.0, mousse=0
         m = np.clip((tour(16, 14) * 0.6 + tour(5, 5) * 0.4 - (0.72 - 0.35 * mousse)) / 0.08, 0, 1)[..., None]
         c = c + (np.array([0.36, 0.42, 0.20]) * (0.6 + 0.7 * fil[..., None]) - c) * m * 0.75
     return np.dstack([np.clip(c, 0, 1), np.ones((H, L))])
+
+
+def ecorce_bouleau(L, H, g):
+    """Écorce blanche : fines lignes en travers, cicatrices noires en losange, un peu de gris ; se répète dans les deux sens."""
+    r = np.random.default_rng(g)
+    y, x = np.mgrid[0:H, 0:L] + 0.5
+    c = np.ones((H, L)) * 0.90
+    for _ in range(46):                                                  # lignes horizontales fines (lenticelles)
+        cy, cx, l, e = r.uniform(0, H), r.uniform(0, L), r.uniform(3, 13), r.uniform(0.4, 0.8)
+        dx, dy = (x - cx + L / 2) % L - L / 2, (y - cy + H / 2) % H - H / 2
+        c -= r.uniform(0.10, 0.34) * np.exp(-(dy / e) ** 2) * (np.abs(dx) < l / 2)
+    for _ in range(7):                                                   # cicatrices de branches
+        cy, cx, l, h = r.uniform(0, H), r.uniform(0, L), r.uniform(7, 15), r.uniform(2.2, 5.0)
+        dx, dy = (x - cx + L / 2) % L - L / 2, (y - cy + H / 2) % H - H / 2
+        d = np.abs(dx) / (l / 2) + np.abs(dy + 0.10 * np.abs(dx)) / (h / 2)
+        c = np.where(d < 1, 0.16 + 0.10 * r.random((H, L)), np.where(d < 1.35, c * 0.72, c))
+    grain = r.random((H, L)) * 0.07 - 0.035
+    c = np.clip(c + grain, 0.08, 1)
+    col = np.array([0.93, 0.92, 0.87]) * c[..., None]
+    col[..., 2] *= 0.97 + 0.03 * c
+    return np.dstack([np.clip(col, 0, 1), np.ones((H, L))])
+
+
+def aiguilles(N, g, clair, moyen, sombre, nb=95, long=(8.5, 12.5)):
+    """Masse de pin : houppes de longues aiguilles en étoile au bout des rameaux, serrées, contour arrondi."""
+    r = np.random.default_rng(g)
+    D = Dessin(N, N)
+    clair, moyen, sombre = (np.array(k, float) for k in (clair, moyen, sombre))
+    c = N / 2
+    bord = _contour(N, r, 0.17)
+    for i in range(7):
+        a = 2 * math.pi * i / 7 + r.normal(0, 0.2)
+        l = N * 0.36
+        D.tige([(c, c), (c + math.cos(a + 0.15) * l * 0.5, c + math.sin(a + 0.15) * l * 0.5), (c + math.cos(a) * l, c + math.sin(a) * l)], 1.2, 0.5, (0.55, 0.36, 0.22), 0.0)
+    lot = []
+    for i in range(nb):
+        k = math.sqrt((i + 0.5) / nb)
+        a = i * 2.399963 + r.normal(0, 0.15)
+        R = k * max(4.0, float(bord(a)) - long[1] * 0.80) * r.uniform(0.94, 1.02)
+        lot.append((r.random(), c + math.cos(a) * R, c + math.sin(a) * R, a, k))
+    lot.sort()
+    for z, x, y, a, k in lot:
+        ton = float(np.clip(0.30 + 0.34 * z + 0.14 * (1 - y / N * 2) + r.normal(0, 0.05), 0, 1))
+        for j in range(26):
+            b = 2 * math.pi * j / 26 + r.normal(0, 0.12)
+            vers = math.cos(b - a) * k                                    # les aiguilles qui vont vers dehors sont plus longues
+            t = float(np.clip(ton + r.normal(0, 0.09), 0, 1))
+            col = sombre + (moyen - sombre) * min(1, t * 2) if t < 0.5 else moyen + (clair - moyen) * (t - 0.5) * 2
+            D.forme(x, y, b, r.uniform(*long) * (0.80 + 0.22 * vers), 1.55, col, 1 + z + r.uniform(0, 0.02), pli=0.10, base=0.72, rond=0.3, pointe=0.6)
+    return D.finir(seuil=0.40, trou=lambda X, Y: np.where(np.hypot(X - c, Y - c) < 0.95 * bord(np.arctan2(Y - c, X - c)), 0.47, 0), fond=sombre * 0.62)
+
+
+def rideau(L, H, g, clair, moyen, sombre, brins=11):
+    """Rameaux de saule qui pendent : longues tiges fines garnies de feuilles étroites, longueurs inégales."""
+    r = np.random.default_rng(g)
+    D = Dessin(L, H)
+    clair, moyen, sombre = (np.array(k, float) for k in (clair, moyen, sombre))
+    xs = np.linspace(4, L - 4, brins) + r.uniform(-1.5, 1.5, brins)
+    for i in r.permutation(brins):
+        x, y, a = xs[i], 0.0, math.pi / 2 + r.normal(0, 0.05)
+        fin = H * r.uniform(0.62, 0.99) * (1 - 0.18 * abs(xs[i] - L / 2) / (L / 2))
+        z, ton, pts = r.random(), r.uniform(0.32, 0.55), [(x, y)]
+        while y < fin:
+            a += r.normal(0, 0.05) + 0.12 * (math.pi / 2 - a)
+            x, y = x + math.cos(a) * 1.9, y + math.sin(a) * 1.9
+            pts.append((x, y))
+            for c in (-1, 1):
+                t = float(np.clip(ton + 0.22 * y / H + r.normal(0, 0.10), 0, 1))
+                col = sombre + (moyen - sombre) * min(1, t * 2) if t < 0.5 else moyen + (clair - moyen) * (t - 0.5) * 2
+                D.forme(x, y, a + c * r.uniform(0.25, 0.62), r.uniform(6.5, 9.5) * (1 - 0.35 * y / H), 2.1, col, z + r.uniform(0, 0.02), pli=0.25, base=0.80, rond=0.35)
+        D.tige(pts[::4], 0.55, 0.3, (0.50, 0.44, 0.24), z + 0.03)
+    return D.finir(seuil=0.40, trou=lambda X, Y: 0.40 * (Y < H * 0.80), fond=sombre * 0.62)
+
+
+def trou(L, H, g):
+    """Creux d'un vieux tronc : bourrelet d'écorce clair autour d'un fond noir ; contour découpé."""
+    r = np.random.default_rng(g)
+    s = SUR
+    y, x = (np.mgrid[0:H * s, 0:L * s] + 0.5) / s
+    b = bruit(r, (H * s, L * s), (6 * s, 4 * s)) * 0.24
+    d = np.hypot((x - L / 2) / (L / 2), (y - H / 2) / (H / 2)) + b
+    c = np.where((d < 0.72)[..., None], np.array([0.05, 0.04, 0.035]) + 0.05 * bruit(r, (H * s, L * s), (3 * s, 1.2 * s))[..., None],
+                 np.array([0.52, 0.43, 0.34]) * (0.70 + 0.5 * bruit(r, (H * s, L * s), (7 * s, 1.4 * s)))[..., None])
+    c = c * (1 - 0.5 * np.clip(1 - np.abs(d - 0.74) / 0.10, 0, 1))[..., None]
+    a = (d < 1.0).reshape(H, s, L, s).mean((1, 3)) > 0.5
+    return np.dstack([np.clip(c, 0, 1).reshape(H, s, L, s, 3).mean((1, 3)), a.astype(float)])
+
+
+def coupe(N, g, clair, fonce):
+    """Bois fraîchement scié, vu de dessus : cernes, fentes qui partent du cœur, aubier plus clair."""
+    r = np.random.default_rng(g)
+    s = SUR
+    y, x = (np.mgrid[0:N * s, 0:N * s] + 0.5) / s - N / 2
+    a, d = np.arctan2(y, x), np.hypot(x + 1.2, y - 0.8)
+    n = bruit(r, (N * s, N * s), (9 * s, 9 * s)) * 2.2 + 0.5 * np.sin(3 * a + 1)
+    an = 0.5 + 0.5 * np.sin((d + n) * 2.3)
+    clair, fonce = np.array(clair, float), np.array(fonce, float)
+    c = clair + (fonce - clair) * (0.16 + 0.46 * an ** 2 + 0.30 * np.clip(1 - d / (N * 0.24), 0, 1))[..., None]
+    for _ in range(5):
+        b, l = r.uniform(-math.pi, math.pi), r.uniform(0.35, 0.95) * N / 2
+        e = np.abs(np.angle(np.exp(1j * (a - b)))) * np.maximum(d, 0.5)
+        c = c * (1 - 0.45 * (e < 0.32) * (d < l))[..., None]
+    c = c * (0.93 + 0.14 * bruit(r, (N * s, N * s), (1.0 * s, 1.0 * s)))[..., None]
+    return np.dstack([np.clip(c, 0, 1).reshape(N, s, N, s, 3).mean((1, 3)), np.ones((N, N))])
+
+
+def fondu(bas, haut, H):
+    """Écorce qui passe de « bas » à « haut » (même largeur) sur H lignes, par plaques : pas de ligne nette."""
+    r = np.random.default_rng(3)
+    L = bas.shape[1]
+    y = (np.arange(H) + 0.5)[:, None] / H
+    n = bruit(r, (H, L), (7, 5)) * 0.6 + bruit(r, (H, L), (2.5, 2.0)) * 0.4
+    k = np.clip((y * 1.5 - 0.25 - n) / 0.10 + 0.5, 0, 1)[..., None]        # 0 en haut : écorce du haut
+    return haut[:H] * (1 - k) + bas[:H] * k
+
+
+def feuillage_plein(N, g, clair, moyen, sombre, feuille=(6.0, 8.0), large=0.62, nb=420, aiguille=False):
+    """Feuillage serré, sans trou ni bord : le cœur des couronnes. Sombre au fond, quelques feuilles claires devant."""
+    r = np.random.default_rng(g)
+    D = Dessin(N, N)
+    clair, moyen, sombre = (np.array(k, float) for k in (clair, moyen, sombre))
+    lot = []
+    for i in range(nb):
+        x, y, h, b0 = r.uniform(-3, N + 3), r.uniform(-3, N + 3), r.random(), r.uniform(0, 2 * math.pi)
+        m = 12 if aiguille else int(r.integers(3, 6))
+        for j in range(m):
+            b, lo = b0 + 2 * math.pi * j / m + r.normal(0, 0.3), r.uniform(*feuille)
+            t = float(np.clip(0.22 + 0.42 * h + r.normal(0, 0.09), 0, 1))
+            col = sombre + (moyen - sombre) * min(1, t * 2) if t < 0.5 else moyen + (clair - moyen) * (t - 0.5) * 2
+            lot.append((h * 0.8 + 0.4 * r.random(), x, y, b, lo, 1.6 if aiguille else lo * large, col))
+    lot.sort(key=lambda q: q[0])
+    for z, x, y, b, lo, la, col in lot:
+        D.forme(x, y, b, lo, la, col * (0.66 + 0.34 * z), 1 + z, pli=0.10 if aiguille else 0.42, base=0.78, pointe=0.75)
+    im = D.finir(seuil=0.40, fond=sombre * 0.60)
+    im[..., 3] = 1.0
+    return im

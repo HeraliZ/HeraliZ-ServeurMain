@@ -11,6 +11,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
@@ -23,6 +24,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -32,6 +34,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * Arbre modelé de la nouvelle île (24/12) : UN bloc par forme (« arbre_epicea_1 »…), dessiné d'un tenant puis coupé en cases. « case » 0 est le pied, les
  * suivantes le tronc (elles arrêtent joueurs, zombies et balles), les dernières la couronne (ni collision, ni visée). « facing » : les quatre façons de le
  * tourner. Aucune entité, rien d'animé. À la main, il se pose et part en entier.
+ * <p>
+ * On ne le casse pas à la main : HeraliZ Récolte l'abat à la hache, laisse sa souche ({@link Souche}) et le fait repousser.
  * <p>
  * Pour s'en servir du code (coupe, repousse, versions de loin), sans jamais parcourir le monde : {@link #pied} (le pied depuis n'importe quelle case),
  * {@link #forme()} (hauteur, taille, espèce, souche), {@link #estTronc}, {@link #cases}, {@link #poser}, {@link #retirer}.
@@ -43,7 +47,7 @@ public class Arbre extends Block {
 
     /**
      * Fiche d'une forme. nom : « epicea_1 » (bloc heraliz_decors:arbre_epicea_1) ; espece : « epicea » ; hauteur : en blocs ; troncs : nombre de cases du
-     * tronc (cases 0 à troncs - 1) ; souche : bloc à laisser après la coupe (heraliz_decors:arbre_souche_epicea), vide si aucune ;
+     * tronc (cases 0 à troncs - 1) ; souche : bloc à laisser après la coupe (« arbre_souche_epicea_1 », une par forme : {@link Souche}), vide si aucune ;
      * cases : lignes lues par {@link Arbre#creer} ; tons : couleurs du feuillage, une par arbre.
      */
     public record Forme(String nom, String espece, Taille taille, int hauteur, int troncs, String souche, String cases, int[] tons) {}
@@ -53,6 +57,31 @@ public class Arbre extends Block {
     private static final List<Arbre> TOUS = new ArrayList<>();
     /** Propriété « case » du bloc en cours de création : le constructeur de Block la demande avant que nos champs existent. */
     private static final ThreadLocal<IntegerProperty> EN_COURS = new ThreadLocal<>();
+
+    /** Ce que HeraliZ Récolte (partie serveur) veut savoir d'un arbre changé par autre chose qu'elle : branché au chargement, sinon rien. */
+    public interface Suivi {
+        /** Un vrai bloc (pièce de base, coffre…) vient de prendre la case « place » du feuillage : elle seule est partie, l'arbre reste. */
+        void casePrise(Level l, BlockPos pied, BlockState etat, BlockPos place);
+
+        /**
+         * L'arbre entier, ou sa souche, vient de disparaître. « neuf » : ce qui a pris la place de la case touchée. De l'air : retiré à la main (staff), il ne
+         * repousse pas ; un vrai bloc (caisse tombée pile sur le tronc) : il repousse quand la place est libre.
+         */
+        void retire(Level l, BlockPos pied, BlockState etat, BlockState neuf);
+    }
+
+    @javax.annotation.Nullable
+    private static volatile Suivi suivi;
+
+    public static void suivre(Suivi s) {
+        suivi = s;
+    }
+
+    /** Prévient {@link Suivi} : arbre ou souche disparu. */
+    static void disparu(Level l, BlockPos pied, BlockState etat, BlockState neuf) {
+        Suivi q = suivi;
+        if (q != null) q.retire(l, pied, etat, neuf);
+    }
 
     private final Forme forme;
     private final IntegerProperty caseN;
@@ -132,6 +161,12 @@ public class Arbre extends Block {
     /** État de la case k de cet arbre, tourné vers f. */
     public BlockState etat(Direction f, int k) {
         return defaultBlockState().setValue(FACING, f).setValue(caseN, k);
+    }
+
+    /** La souche que laisse cet arbre (même tronc, coupé à un demi-bloc), null s'il n'en laisse pas. */
+    @javax.annotation.Nullable
+    public Souche souche() {
+        return Souche.de(this);
     }
 
     /** Nombre de cases ; la case k d'un arbre dont le pied est en « pied » est en {@link #place}. */
@@ -217,10 +252,42 @@ public class Arbre extends Block {
         }
     }
 
+    /**
+     * « deplace » (drapeau 64 de setBlock) : l'arbre est retiré ou remplacé d'un seul coup par HeraliZ Récolte, chaque case s'en va seule. Une case du feuillage
+     * dont un vrai bloc prend la place (pièce de base, coffre) part seule aussi. Tout le reste (créatif, commande) emporte l'arbre entier.
+     */
     @Override
     public void onRemove(BlockState s, Level l, BlockPos p, BlockState neuf, boolean deplace) {
         super.onRemove(s, l, p, neuf, deplace);
-        if (!l.isClientSide && !neuf.is(this)) retirer(l, pied(s, p), s.getValue(FACING), 35);
+        if (l.isClientSide || deplace || neuf.is(this)) return;
+        BlockPos pied = pied(s, p);
+        if (!neuf.isAir() && !estTronc(s)) {
+            Suivi q = suivi;
+            if (q != null) q.casePrise(l, pied, s, p);
+            return;
+        }
+        retirer(l, pied, s.getValue(FACING), 35 | 64);
+        disparu(l, pied, s, neuf);
+    }
+
+    /** Un objet posé (coffre, caisse) peut prendre la place du feuillage, jamais celle du tronc ; l'eau n'emporte rien. */
+    @Override
+    public boolean canBeReplaced(BlockState s, BlockPlaceContext c) {
+        return !estTronc(s);
+    }
+
+    @Override
+    public boolean canBeReplaced(BlockState s, Fluid f) {
+        return false;
+    }
+
+    /** Une explosion ne mange pas la forêt, et le feuillage ne l'arrête pas. */
+    @Override
+    public void onBlockExploded(BlockState s, Level l, BlockPos p, Explosion e) {}
+
+    @Override
+    public float getExplosionResistance(BlockState s, BlockGetter l, BlockPos p, Explosion e) {
+        return estTronc(s) ? super.getExplosionResistance(s, l, p, e) : 0.0f;
     }
 
     @Override

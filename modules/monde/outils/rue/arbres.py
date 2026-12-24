@@ -2,6 +2,7 @@
 
 La propreté vient de trois choix : aucune carte de feuilles n'a sa propre ombre (la lumière est calculée à chaque sommet d'après le ciel qu'on voit de là, à travers le
 feuillage), aucune ne dépasse de la masse à laquelle elle appartient, et les conifères sont faits d'étages de branches jointives, pas de cartes qui flottent.
+Ici : lumière, feuillage, image de l'arbre entier, cases. Bois : arbres_bois.py ; espèces et formes : arbres_especes.py ; images : arbres_textures.py.
 Unités : pixels de modèle (16 = 1 bloc) ; le pied est en (8, 0, 8)."""
 import math
 
@@ -107,6 +108,8 @@ def eclairer(m, bas=0.50, haut=1.0, contraste=1.0, sol=0.34):
     E = np.empty(len(P))
     _ciel(P, T, op, np.ascontiguousarray(D), W, E)
     F = np.array([E[cle[tuple(np.round(p, 0))]] for f, g in zip(m.f, m.genre) if 0 < g <= 1 for p in f.p])
+    if not len(F):                                                       # arbre sans feuilles
+        F = E
     a, b = np.quantile(F, 0.03), np.quantile(F, 0.97)
     for f, g in zip(m.f, m.genre):
         if g > 1:                                                       # image de l'arbre entier : l'ombre y est déjà
@@ -120,79 +123,6 @@ def eclairer(m, bas=0.50, haut=1.0, contraste=1.0, sol=0.34):
         else:
             f.vc = np.clip(f.vc * (0.50 + 0.50 * np.clip((e - a * 0.8) / max(b - a * 0.8, 1e-6), 0, 1))[:, None], 0, 1)
     return m
-
-
-def rond(az):
-    """Clarté d'une paroi verticale d'azimut az (0 = devant, +z), en continu : le tronc paraît rond quel que soit le sens de pose."""
-    return 0.74 + 0.10 * math.cos(az - 0.5)
-
-
-# ------------------------------------------------------------------------------------------------ bois
-def tube(m, P, cle, pts, rayons, n, tour=1.0, v0=0.0, ech=2.0, clair=1.0, phase=0.0, bout=False):
-    """Tronc ou branche : section à n côtés le long de pts ; l'écorce se répète (tour : nombre d'images sur le tour, ech : points d'image par pixel en hauteur)."""
-    x, y, L, H = P.lieux[cle]                                         # image utile L x H, doublée à droite et en bas de quoi ne jamais déborder
-    Lu, Hu = P.motif[cle]
-    p = np.array(pts, float)
-    r = np.array(rayons, float)
-    t = np.gradient(p, axis=0)
-    t /= np.linalg.norm(t, axis=1, keepdims=True)
-    ref = np.array([0, 0, 1.0]) if abs(t[0][1]) > 0.7 else np.array([0, 1.0, 0])
-    a = np.cross(ref, t[0])
-    a /= np.linalg.norm(a)
-    anneaux = []
-    for i in range(len(p)):
-        a = a - t[i] * (a @ t[i])
-        a /= np.linalg.norm(a)
-        b = np.cross(a, t[i])
-        anneaux.append((a.copy(), b))
-    v = v0
-    pan = Lu * tour / n
-    for i in range(len(p) - 1):
-        h = np.linalg.norm(p[i + 1] - p[i]) * ech
-        vs = v % Hu
-        h = min(h, H - vs)
-        for j in range(n):
-            w0, w1 = 2 * math.pi * j / n + phase, 2 * math.pi * (j + 1) / n + phase
-
-            def pt(k, w):
-                q, s = anneaux[k]
-                d = q * math.sin(w) + s * math.cos(w)
-                return p[k] + d * r[k], d
-            (A, da), (B, db), (C, dc), (D, dd) = pt(i + 1, w0), pt(i, w0), pt(i, w1), pt(i + 1, w1)
-            u = (j * pan) % Lu
-            u1 = min(u + pan, L)
-            uv = [(x + u, y + vs), (x + u, y + vs + h), (x + u1, y + vs + h), (x + u1, y + vs)]
-            f = Face([A, B, C, D], uv)
-            c = (A + B + C + D) / 4 - (p[i] + p[i + 1]) / 2
-            q = [A, B, C, D]
-            dirs = [da, db, dc, dd]
-            if f.normale() @ c < 0:
-                q, uv, dirs = q[::-1], uv[::-1], dirs[::-1]
-            vc = [[clair * (rond(math.atan2(e[0], e[2])) * (1 - abs(e[1])) + abs(e[1]) * (0.95 if e[1] > 0 else 0.62))] * 3 for e in dirs]
-            if r[i + 1] < 0.05:                                        # bout en pointe : triangle
-                k = [0, 1, 2] if f.normale() @ c >= 0 else [1, 2, 3]
-                m.bois([q[z] for z in k], [uv[z] for z in k], [vc[z] for z in k])
-            else:
-                m.bois(q, uv, vc)
-        v += h
-    return m
-
-
-def _colonne(axe, ys, rs, n):
-    """Cases du tronc, une par hauteur ; quand il penche, la case qui contient son axe."""
-    return [(int(math.floor(axe(16 * j + 8)[0] / 16)), j, int(math.floor(axe(16 * j + 8)[2] / 16))) for j in range(n)]
-
-
-def _collisions(cases, axe, ys, rs):
-    """{case: boîte de collision en pixels dans la case} ; rien en haut, là où le tronc est mince."""
-    o = {}
-    for c in cases:
-        a, r = axe(16 * c[1] + 8), float(np.interp(16 * c[1] + 8, ys, rs)) * 0.92
-        if r < 2.0:
-            continue
-        x, z = a[0] - 16 * c[0], a[2] - 16 * c[2]
-        o[c] = [round(max(0, x - r), 1), 0, round(max(0, z - r), 1), round(min(16, x + r), 1), 16, round(min(16, z + r), 1)]
-    return o
 
 
 # ------------------------------------------------------------------------------------------------ conifères
@@ -222,57 +152,6 @@ def _branche(m, P, cle, o, az, R, haut, bas, creux, teinte, dedans, opaque=0.62,
         pose([M, creux[0], B, creux[1]], (coude[0], CREUX, 1.0, CREUX))
 
 
-def epicea(P, forme, g, niveau=0, images=("epicea0", "epicea1", "epicea2"), pointe="fleche_epicea"):
-    """niveau : 0 de près, 1 de loin. forme : dict(h, r, nu : hauteurs et rayon en blocs, serre : écart des étages, alea : irrégularité)."""
-    H, R0, nu, alea = forme["h"] * 16.0, forme["r"] * 16.0, forme["nu"] * 16.0, forme.get("alea", 0.12)
-    r = np.random.default_rng(g)
-    m = Morceau()
-    rt = 2.5 + 0.021 * H                                                # tronc : empattement, puis s'affine jusqu'à la pointe, cachée par les branches
-    pen = r.uniform(-1, 1, 2) * 0.012 * H
-
-    def axe(y):
-        k = max(y, 0) / H
-        return AXE + np.array([pen[0] * k * k, y, pen[1] * k * k])
-    haut_t = 16.0 * round(H * 0.86 / 16)
-    ys = [-4, 4, 16] + [y for y in range(64, int(H), 48) if y < haut_t - 8] + [haut_t]
-    rs = [rt * 1.75 if y < 0 else rt * 1.2 if y == 4 else max(0.6, rt * (1 - (y / H) ** 1.15)) for y in ys]
-    if niveau == 0:                                                     # de loin, le tronc est dans l'image de l'arbre entier
-        tube(m, P, "ecorce_epicea", [axe(y) for y in ys], rs, 7, tour=1.0)
-    # étages, du bas vers le haut
-    y, k, fl, dep = nu, 0, 17.0, r.uniform(0, 6)
-    while y < H - fl * 0.72:
-        t = (y - nu) / (H - nu)
-        R = max(5.5, R0 * (1 - t) ** 0.86 * (0.94 + 0.06 * math.sin(k * 2.4 + g)) * r.uniform(1 - alea, 1 + alea) * (0.90 if k == 0 else 1))
-        R = min(R, 54.0)
-        plie = niveau == 0 and R > 31
-        nb = int(np.clip(round(4.2 + R / (9.0 if plie else 11.0)), 5, 10)) if niveau == 0 else 4
-        dep += math.pi / nb + r.uniform(-0.18, 0.18)
-        pente = 0.16 + 0.10 * (1 - t)                                    # les branches du bas tombent plus
-        o, monte = axe(y), 0.22 * R + 2.0
-        az = [dep + 2 * math.pi * (j + r.uniform(-0.11, 0.11)) / nb for j in range(nb)]
-        lon = [min(54.0, R * r.uniform(1 - 1.1 * alea, 1 + 0.7 * alea)) for _ in range(nb)]
-        cr = []
-        for j in range(nb):                                            # creux entre la branche j et la suivante
-            w = (az[j] + (az[j + 1] if j + 1 < nb else az[0] + 2 * math.pi)) / 2
-            q = R * r.uniform(0.58, 0.70)
-            cr.append(o + np.array([math.sin(w) * q, monte - R * (0.40 + pente) - 1.0, math.cos(w) * q]))
-        tei = np.ones(3) * r.uniform(0.94, 1.04)
-        for j in range(nb):
-            Rj, bout = lon[j], monte - lon[j] * (0.36 + pente) + r.uniform(-0.6, 0.6)
-            _branche(m, P, images[(j + k) % 2 if Rj > 27 else 2], o, az[j], Rj, monte, bout - (0.07 * Rj if plie else 0), (cr[j - 1], cr[j]), tei, 8.0 if Rj > 39 and not plie else 0.5,
-                     coude=(0.52, monte - 0.05 * Rj + r.uniform(-1, 1)) if plie else None, deux=niveau == 0)
-        y += forme.get("serre", 1.0) * (5.6 + 0.165 * R) if niveau == 0 else 14.0 + 0.32 * R
-        k += 1
-    x, yy, L, h = P.lieux[pointe]                                        # flèche : deux plans croisés
-    o, l = axe(H - fl), fl * L / h / 2
-    for a in (0.4, 0.4 + math.pi / 2) if niveau == 0 else ():
-        d, up = np.array([math.cos(a), 0, math.sin(a)]) * l, np.array([0, fl + 1.5, 0])
-        m.feuille([o - d + up, o - d, o + d, o + d + up], [(x, yy), (x, yy + h), (x + L, yy + h), (x + L, yy)], envers=1.0, opaque=0.4)
-    m.tronc, m.dur, m.rayon = _colonne(axe, [y for y in ys], rs, int(haut_t // 16)), None, rt
-    m.dur = _collisions(m.tronc, axe, ys, rs)
-    return m
-
-
 # ------------------------------------------------------------------------------------------------ feuillus
 def _plans(m, P, cles, c, R, r, n, teinte, aplati=0.88, opaque=0.42, decale=0.22, pente=None):
     """Une masse de feuilles : n cartes qui passent près du centre, tournées également dans toutes les directions ; aucune ne sort de la boule (ni de la portée de sa case)."""
@@ -298,93 +177,118 @@ def _plans(m, P, cles, c, R, r, n, teinte, aplati=0.88, opaque=0.42, decale=0.22
         m.feuille(p, uv, teinte, envers=0.96, opaque=opaque)
 
 
-def masses_auto(centre, axes, nombre, r, creux=0.0, bosse=0.16, ecart=1.9, interdit=()):
-    """Cases où placer les masses de feuilles : bien réparties dans un ellipsoïde bosselé (centre et demi-axes en blocs, depuis le pied), surtout près de sa surface."""
-    ph = r.uniform(0, 6, 4)
-    cand = []
-    c, a = np.array(centre, float), np.array(axes, float)
-    for i in range(-7, 8):
-        for j in range(1, 24):
-            for k in range(-7, 8):
-                q = np.array([i, j + 0.5, k], float) - c
-                az = math.atan2(q[0], q[2])
-                b = 1 + bosse * math.sin(3 * az + ph[0]) * math.cos(2 * q[1] / a[1] + ph[1]) + bosse * 0.6 * math.sin(5 * az + ph[2])
-                d = math.sqrt(((q / (a * b)) ** 2).sum())
-                if creux < d <= 1.0 and (i, j, k) not in interdit:
-                    cand.append(((i, j, k), d))
-    pris = []
-    if not cand:
-        return pris
-    cand.sort(key=lambda t: -t[1] + r.uniform(0, 0.25))
-    while len(pris) < nombre and cand:                                  # le plus loin des déjà pris, en préférant la surface
-        def note(t):
-            m = min((math.dist(np.array(t[0]) * (1, 1.12, 1), np.array(p) * (1, 1.12, 1)) for p in pris), default=3.0)
-            return min(m, 2.6) + 0.7 * t[1]
-        b = max(cand, key=note)
-        if pris and min(math.dist(b[0], p) for p in pris) < ecart * 0.70:
+def touffe(m, P, cles, c, R, r, dehors, dessus=True, teinte=1.0, aplati=0.90, opaque=0.42, reste=23.6, fond=0.30):
+    """Une touffe posée sur le cœur de la couronne : deux demi-images de feuillage dressées et croisées (où que soit l'œil, l'une des deux fait le contour), et, si « dessus »,
+    une carte à plat par-dessus, d'une seule face (le relief vu de devant). Rien ne descend dans le cœur : ce serait peint pour rien.
+    c : centre de la case (px) ; fond : part de R enfoncée dans le cœur ; reste : distance (px) dont une carte peut s'écarter du centre de sa case."""
+    e, d = np.array([1, aplati, 1]), np.array(dehors, float) + r.normal(0, 0.10, 3)
+    d /= np.linalg.norm(d)
+    A = np.cross((0, 1.0, 0) if abs(d[1]) < 0.85 else (1.0, 0, 0), d)
+    A /= np.linalg.norm(A)
+    B, dep, k = np.cross(d, A), r.uniform(0, math.pi / 2), 0.88
+    lot = []
+    for i in range(2):
+        w = dep + math.pi / 2 * i + r.uniform(-0.2, 0.2)
+        T, n = A * math.cos(w) + B * math.sin(w), -A * math.sin(w) + B * math.cos(w)
+        n = n * r.uniform(-0.22, 0.22)
+        q = [d * 0.94 + n - T * k, -d * fond - T, -d * fond + T, d * 0.94 + n + T * k]
+        lot.append((q, ((0.5 - k / 2, 0), (0, 0.60), (1, 0.60), (0.5 + k / 2, 0)), True, (1.04, 0.70)))
+    if dessus:
+        w, p = r.uniform(0, 2 * math.pi), math.radians(r.uniform(6, 26))
+        N = d * math.cos(p) + (A * math.cos(w) + B * math.sin(w)) * math.sin(p)
+        U = np.cross((0, 1.0, 0) if abs(N[1]) < 0.94 else (math.cos(w), 0, math.sin(w)), N)
+        U /= np.linalg.norm(U)
+        V, w = np.cross(N, U), r.uniform(-0.4, 0.4)
+        U, V = U * math.cos(w) + V * math.sin(w), -U * math.sin(w) + V * math.cos(w)
+        o = d * 0.30
+        lot.append(([o + (-U + V) * 0.96, o + (-U - V) * 0.96, o + (U - V) * 0.96, o + (U + V) * 0.96], ((0, 0), (0, 1), (1, 1), (1, 0)), False, (1.05, 0.80)))
+    for q, uv, deux, (haut, bas) in lot:
+        q = np.array(q) * e
+        s = min(R, reste / np.abs(q).max())                                                          # reste à portée de la case
+        p = q * s + np.clip(reste - np.abs(q * s).max(0), 0, 3.0) * r.uniform(-1, 1, 3) + c          # petit écart : casse les alignements
+        x, y, L, H = P.lieux[cles[int(r.integers(len(cles)))]]
+        m1 = r.random() < 0.5
+        m.feuille(p, [(x + L * (1 - u if m1 else u), y + H * v) for u, v in uv], np.ones((4, 3)) * teinte * np.array([haut, bas, bas, haut])[:, None], envers=0.96, opaque=opaque, deux=deux)
+
+
+class Couronne:
+    """Forme d'une couronne : un ellipsoïde (centre et demi-axes en blocs depuis le pied) couvert de gros lobes ronds, avec des creux entre eux (creux : leur profondeur)."""
+
+    def __init__(self, centre, axes, lobes, r, creux=0.26):
+        self.c, self.a, self.creux = np.array(centre, float) * 16 + (8, 0, 8), np.array(axes, float) * 16, creux
+        i = np.arange(lobes) + 0.5
+        y, w = 1 - 1.72 * i / lobes, i * 2.399963 + r.uniform(0, 6)          # moins de lobes tout en bas
+        q = np.sqrt(1 - y * y)
+        u = np.stack([q * np.cos(w), y, q * np.sin(w)], 1) + r.normal(0, 0.10, (lobes, 3))
+        self.u = u / np.linalg.norm(u, axis=1, keepdims=True)
+        self.l, self.k = 1.18 * math.acos(1 - 1.86 / lobes), r.uniform(0.80, 1.0, lobes)    # demi-largeur et hauteur des lobes
+
+    def rayon(self, D):
+        """Rayon (1 = l'ellipsoïde) dans les directions D, et le lobe qui s'y trouve."""
+        x = np.arccos(np.clip(D @ self.u.T, -1, 1)) / self.l
+        g = np.sqrt(np.clip(1 - x * x, 0, 1)) * self.k
+        return 1 - self.creux + self.creux * g.max(-1), g.argmax(-1)
+
+    def point(self, D, k=1.0):
+        return self.c + self.a * D * (self.rayon(D)[0] * k)[..., None]
+
+    def ombre(self, p, force=1.0):
+        """Relief : chaque lobe est clair dessus, sombre dessous, et les creux entre lobes sont foncés (facteur de couleur des points p)."""
+        D = (np.asarray(p, float) - self.c) / self.a
+        d = np.maximum(np.linalg.norm(D, axis=-1, keepdims=True), 1e-6)
+        x = np.arccos(np.clip(D / d @ self.u.T, -1, 1)) / self.l
+        g = np.sqrt(np.clip(1 - x * x, 0, 1)) * self.k
+        i = g.argmax(-1)
+        n = D - self.u[i] * (1 - self.creux) * 0.66
+        n = n[..., 1] / np.maximum(np.linalg.norm(n, axis=-1), 1e-6)
+        return 1 + force * ((0.93 + 0.22 * n) * (0.60 + 0.40 * g.max(-1) ** 0.7) - 1)
+
+    def cases(self, nombre, r, interdit=(), dedans=0.62, dehors=0.90):
+        """Cases près de la surface, bien réparties (chaque début de la liste l'est aussi) : [(case, direction vers dehors)]."""
+        lo, hi = np.floor((self.c - self.a) / 16).astype(int) - 1, np.ceil((self.c + self.a) / 16).astype(int) + 1
+        q = np.array([(i, j, k) for i in range(lo[0], hi[0]) for j in range(max(0, lo[1]), hi[1]) for k in range(lo[2], hi[2]) if (i, j, k) not in interdit])
+        D = (q * 16 + 8 - self.c) / self.a
+        d = np.linalg.norm(D, axis=1)
+        D = D / np.maximum(d, 1e-6)[:, None]
+        ra, lobe = self.rayon(D)
+        bon = (d / ra > dedans) & (d / ra <= dehors)
+        q, D, lobe, d, v = q[bon], D[bon], lobe[bon], d[bon], (d / ra)[bon]
+        X, note, pres, pris = q * (1, 1.1, 1.0), 0.8 * v + r.uniform(0, 0.12, len(q)), np.full(len(q), 3.2), []
+        while len(pris) < min(nombre, len(q)):                              # le plus loin des déjà pris
+            w = np.minimum(pres, 3.0) + note
+            w[pris] = -9
+            pris.append(int(np.argmax(w)))
+            pres = np.minimum(pres, np.sqrt(((X - X[pris[-1]]) ** 2).sum(1)))
+        return [(tuple(int(z) for z in q[i]), (D[i] * d[i] - 0.42 * self.u[lobe[i]]) / self.a * 16) for i in pris]
+
+
+def coeur(m, P, cle, C, r, k=0.80, cote=34.0, teinte=1.0):
+    """Cœur de la couronne : une enveloppe opaque de feuillage sombre, une seule face, peinte une seule fois. Elle bouche les trous entre les touffes et cache ce qui est
+    derrière ; l'intérieur est vide. k : grandeur par rapport à la couronne ; cote : grandeur d'un pan, au plus (px)."""
+    n, ne, dep, x, y, L, H = 6, 3, r.uniform(0, 6), *P.lieux[cle]
+    while True:                                                         # assez de pans pour que chacun tienne à portée d'une case
+        q = np.random.default_rng(7)
+        an = []
+        for i in range(1, ne):
+            w, h = dep + 2 * math.pi * (np.arange(n) + q.uniform(-0.08, 0.08, n)) / n, math.pi * i / ne
+            an.append(C.point(np.stack([math.sin(h) * np.cos(w), np.full(n, math.cos(h)), math.sin(h) * np.sin(w)], 1), k))
+        haut, bas = C.point(np.array([[0, 1.0, 0]]), k)[0], C.point(np.array([[0, -1.0, 0]]), k)[0]
+        pans = [[an[i][j], an[i + 1][j], an[i + 1][(j + 1) % n], an[i][(j + 1) % n]] for i in range(ne - 2) for j in range(n)]
+        pans += [[ap, l[j], l[(j + 1) % n], l[(j + 2) % n]] for ap, l in ((haut, an[0]), (bas, an[-1])) for j in range(0, n, 2)]
+        tour = max((np.ptp([p[1], p[2]], axis=0)[[0, 2]].max() for p in pans[:(ne - 2) * n]), default=0)
+        haute = max([np.ptp(p, axis=0).max() for p in pans])
+        if haute <= cote:
             break
-        pris.append(b[0])
-        cand.remove(b)
-    return pris
-
-
-def courbe(a, b, tire, n):
-    """Branche courbe de a à b : part dans la direction « tire »."""
-    a, b, c = np.array(a, float), np.array(b, float), np.array(a, float) + np.array(tire, float)
-    return [a * (1 - t) ** 2 + 2 * c * t * (1 - t) + b * t * t for t in np.linspace(0, 1, n + 1)]
-
-
-def feuillu(P, forme, g, niveau=0):
-    """forme : dict(h, fourche : blocs ; rt : rayon du tronc en pixels ; centre, axes : couronne en blocs ; masses, cartes, R : feuillage ; branches ; penche ; images ; ecorce)."""
-    r = np.random.default_rng(g)
-    m = Morceau()
-    F, rt, eco = forme["fourche"] * 16.0, forme["rt"], forme["ecorce"]
-    pen = np.array(forme.get("penche", (0, 0)), float) * 16.0
-
-    def axe(y):
-        k = max(0, y) / F
-        return AXE + np.array([pen[0] * k ** 1.5, y, pen[1] * k ** 1.5])
-    monte = [y for y in range(48, int(F) - 8, 32)] + [F]
-    ys = ([-4, 4, 16] + monte) if niveau == 0 else [-4] + [y for y in range(32, int(F) - 8, 48)] + [F]
-    rs = [rt * (1.7 if y < 0 else 1.2 if y == 4 else 1.0 - 0.26 * (y / F)) for y in ys]
-    if niveau:
-        rs[0] = rt * 1.2
-    if niveau == 0:
-        tube(m, P, eco, [axe(y) for y in ys], rs, 8, tour=2.0 if rt > 6 else 1.0)
-    tr = _colonne(axe, ys, rs, int(math.ceil(F / 16)))
-    c = (forme["centre"][0] + pen[0] / 16, forme["centre"][1], forme["centre"][2] + pen[1] / 16)
-    ms = masses_auto(c, forme["axes"], forme["masses"], np.random.default_rng(g + 1), forme.get("creux", 0.35), forme.get("bosse", 0.16), forme.get("ecart", 1.9), tr)
-    m.masses = ms
-    R = forme.get("R", 1.32) * 16
-    cen = [np.array([16 * i + 8, 16 * j + 8, 16 * k + 8], float) + r.uniform(-0.4, 0.4, 3) for i, j, k in ms]
-    fo = axe(F)
-    if niveau == 0:                                                     # charpentières : vers des masses bien réparties autour du tronc
-        lot, angles = [], []
-        for q in sorted(range(len(cen)), key=lambda i: -np.linalg.norm((cen[i] - fo) * (1, 0.5, 1))):
-            d = cen[q] - fo
-            w = math.atan2(d[0], d[2])
-            if all(abs((w - o + math.pi) % (2 * math.pi) - math.pi) > 2 * math.pi / (forme["branches"] * 1.7) for o in angles):
-                lot.append(q)
-                angles.append(w)
-            if len(lot) >= forme["branches"]:
-                break
-        haute = max(range(len(cen)), key=lambda i: cen[i][1])
-        for z, q in enumerate([haute] + [i for i in lot if i != haute]):
-            fin = cen[q] - np.array([0, R * 0.15, 0])
-            dep = fo if z == 0 else axe(F * r.uniform(0.74, 0.98))
-            L = np.linalg.norm(fin - dep)
-            n = max(2, int(math.ceil(L / 34.0)))
-            tire = (fin - dep) * np.array([0.22, 0.60, 0.22]) + np.array([0, 4, 0]) if z else (fin - dep) * 0.5
-            r0 = rt * (0.72 if z == 0 else 0.48)
-            tube(m, P, eco, courbe(dep, fin, tire, n), np.linspace(r0, max(0.7, r0 * 0.28), n + 1), 5 if z == 0 else 4, tour=1.0, v0=r.uniform(0, 60), clair=0.96)
-    if niveau:                                                          # une masse sur deux, une carte penchée chacune ; l'image de l'arbre entier fait le reste
-        for i, q in enumerate(cen):
-            if i % 5 < 3:
-                _plans(m, P, forme["images"], q, R * 1.06, r, 1, np.ones(3), pente=(0.45, 0.80))
-    else:
-        for q in cen:
-            _plans(m, P, forme["images"], q, R, r, forme.get("cartes", 5), np.ones(3) * r.uniform(0.94, 1.05))
-    m.tronc, m.rayon, m.dur = tr, rt, _collisions(tr, axe, ys, rs)
+        if tour > cote or n < ne * 1.2:
+            n += 2
+        else:
+            ne += 1
+    for q in pans:
+        u = (x, x + L) if r.random() < 0.5 else (x + L, x)
+        uv = [(u[0], y), (u[0], y + H), (u[1], y + H), (u[1], y)]
+        if np.cross(q[2] - q[0], q[3] - q[1]) @ (sum(q) / 4 - C.c) < 0:
+            q, uv = q[::-1], uv[::-1]
+        m.feuille(q, uv, teinte, opaque=0.97, deux=False)
     return m
 
 
@@ -426,6 +330,13 @@ def _trace(V, U, C, img, x0, y0, e, im, z):
                 im[j, i, 3] = 1.0
 
 
+def cadre(p, ppb):
+    """Image d'un arbre vu de face : (largeur, hauteur en points, x0, x1, y0, y1 en pixels de modèle) pour les points p ; toujours centrée sur le pied."""
+    e, y0 = ppb / 16.0, max(-2.0, p[:, 1].min())
+    L, H = int(math.ceil(2 * max(8 - p[:, 0].min(), p[:, 0].max() - 8) * e / 2)) * 2, int(math.ceil((p[:, 1].max() - y0) * e))
+    return L, H, 8 - L / 2 / e, 8 + L / 2 / e, y0, y0 + H / e
+
+
 def portrait(P, m, ppb=10, fin=4):
     """Image de l'arbre entier vu de face, ombre comprise : (image H x L x 4, (x0, x1, y0, y1) en pixels de modèle)."""
     V, U, C = [], [], []
@@ -436,10 +347,7 @@ def portrait(P, m, ppb=10, fin=4):
             C.append(f.vc[list(t)])
     V, U, C = (np.ascontiguousarray(np.array(q, float)) for q in (V, U, C))
     e = ppb / 16.0
-    x0, x1, y0, y1 = V[..., 0].min(), V[..., 0].max(), max(-2.0, V[..., 1].min()), V[..., 1].max()
-    d = max(8 - x0, x1 - 8)
-    L, H = int(math.ceil(2 * d * e / 2)) * 2, int(math.ceil((y1 - y0) * e))
-    x0, x1, y1 = 8 - L / 2 / e, 8 + L / 2 / e, y0 + H / e
+    L, H, x0, x1, y0, y1 = cadre(V.reshape(-1, 3), ppb)
     im, z = np.zeros((H * fin, L * fin, 4)), np.full((H * fin, L * fin), -1e9)
     _trace(V, U, C, np.ascontiguousarray(P.a.astype(float)), x0, y1, e * fin, im, z)
     a = im[..., 3].reshape(H, fin, L, fin)
@@ -488,88 +396,22 @@ def croix(m, P, cle, boite, morceaux, angles=(0.0, math.pi / 2), centre=(8.0, 8.
 
 
 # ------------------------------------------------------------------------------------------------ cases
-def couper(m, seulement=None, portee=17.6):
-    """{case: faces} ; les cases du tronc existent toujours (collision) et portent d'abord ce qui est à leur portée."""
-    r = repartir(m.f, portee=portee, coeur=(0, 0, 0), dabord=m.tronc if seulement is None else (), seulement=seulement, essais=24)   # marge du jeu : 1,125 bloc
-    for c in m.tronc if seulement is None else ():
+def tenir(faces, cases, portee):
+    """Versions de loin : réduit un peu les faces qui ne tiennent à portée d'aucune case de l'arbre."""
+    C = np.array(cases, float) * 16
+    for f in faces:
+        for _ in range(12):
+            lo, hi = f.p.min(0), f.p.max(0)
+            if ((C - portee <= lo + 1e-6) & (C + 16 + portee >= hi - 1e-6)).all(1).any():
+                break
+            proche = C[np.argmin(((C + 8 - (lo + hi) / 2) ** 2).sum(1))] + 8
+            f.p = f.p.mean(0) + (f.p - f.p.mean(0)) * 0.93 + np.clip(proche - f.p.mean(0), -2.5, 2.5)
+    return faces
+
+
+def couper(m):
+    """{case: faces} ; les cases du tronc existent toujours (collision) et portent d'abord ce qui est à leur portée. Marge du jeu hors de la case : 1,125 bloc."""
+    r = repartir(m.f, portee=17.6, dabord=m.tronc, essais=16)
+    for c in m.tronc:
         r.setdefault(c, [])
     return r
-
-
-# ------------------------------------------------------------------------------------------------ images
-EPICEA = dict(clair=(0.45, 0.60, 0.34), moyen=(0.26, 0.42, 0.26), sombre=(0.115, 0.225, 0.16))
-CHENE = dict(clair=(0.63, 0.73, 0.31), moyen=(0.41, 0.545, 0.21), sombre=(0.195, 0.305, 0.11))
-
-
-def planche(P=None):
-    from geo import Planche
-    import arbres_textures as T
-    P = P or Planche("arbres", 1024, 512)
-    P.motif = {}
-
-    def ec(cle, L, H, *a, **k):
-        t = T.ecorce(L, H, *a, **k)
-        t = np.concatenate([t, t[:, :L // 2]], 1)
-        t = np.concatenate([t, t[:64]], 0)
-        P.poser(cle, t)
-        P.motif[cle] = (L, H)
-    P.poser("epicea0", T.branche(164, 84, 1, **EPICEA))
-    P.poser("epicea1", T.branche(164, 84, 2, **EPICEA))
-    P.poser("epicea2", T.branche(84, 58, 3, **EPICEA))
-    P.poser("fleche_epicea", T.fleche(30, 62, 5, **EPICEA))
-    P.poser("chene0", T.bouquet(112, 3, nb=270, feuille=(6.2, 8.2), **CHENE))
-    P.poser("chene1", T.bouquet(112, 4, nb=270, feuille=(6.2, 8.2), **CHENE))
-    ec("ecorce_epicea", 48, 96, 7, (0.40, 0.335, 0.285), (0.175, 0.14, 0.115), (0.57, 0.50, 0.44), cretes=6, long=16, ecailles=0.55)
-    ec("ecorce_chene", 64, 96, 6, (0.43, 0.35, 0.275), (0.155, 0.12, 0.092), (0.61, 0.53, 0.44), cretes=9, long=24, mousse=0.25)
-    return P
-
-
-# ------------------------------------------------------------------------------------------------ espèces et formes
-def _chene(**k):
-    return dict(dict(cartes=4, branches=5, ecart=1.6, creux=0.30, images=("chene0", "chene1"), ecorce="ecorce_chene"), **k)
-
-
-ESPECES = {
-    "epicea": (epicea, [dict(h=16.0, r=3.2, nu=1.0), dict(h=21.0, r=3.4, nu=1.6, serre=1.12), dict(h=12.0, r=2.6, nu=0.7), dict(h=7.5, r=1.9, nu=0.35, serre=0.95)]),
-    "chene": (feuillu, [_chene(h=13.5, fourche=4.7, rt=8.6, centre=(0, 9.3, 0), axes=(4.5, 3.5, 4.5), masses=38, branches=6, R=1.36),
-                        _chene(h=12, fourche=4.4, rt=7.0, centre=(0, 8.2, 0), axes=(3.7, 3.2, 3.7), masses=30),
-                        _chene(h=7.5, fourche=2.7, rt=3.7, centre=(0, 5.3, 0), axes=(2.1, 2.0, 2.1), masses=11, branches=3, ecart=1.4, creux=0.15, R=1.22),
-                        _chene(h=11, fourche=4.1, rt=8.2, centre=(0.4, 7.9, 0.2), axes=(3.9, 2.9, 3.5), masses=27, branches=6, penche=(1.0, 0.35), bosse=0.24)]),
-}
-
-
-# tons du feuillage, un par arbre (couleurs multipliées par le jeu : jamais plus clair que l'image)
-TONS = {
-    "epicea": [(0.96, 0.98, 0.96), (0.84, 0.90, 0.92), (1.00, 0.97, 0.80)],
-    "chene": [(0.96, 0.97, 0.94), (0.85, 0.92, 0.86), (1.00, 0.93, 0.74)],
-}
-TEXTES = {"epicea": ("Épicéa", "Spruce tree", "Ель"), "chene": ("Chêne", "Oak tree", "Дуб")}
-
-
-SOUCHES = {"epicea": "arbre_souche_epicea", "chene": "arbre_souche_chene"}
-
-
-def taille(espece, h):
-    return "buisson" if espece == "buisson" else "petit" if h < 8.5 else "moyen" if h < 13 else "grand" if h < 20.5 else "geant"
-
-
-def fabriquer(P, espece, forme, ppb=10):
-    """Les trois versions d'un arbre : {niveau: Morceau éclairé}, plus les cases. L'image de l'arbre entier est rangée dans la planche."""
-    fab, formes = ESPECES[espece]
-    g = 100 * list(ESPECES).index(espece) + 7 * forme + 3
-    m = eclairer(fab(P, formes[forme], g))
-    pres = couper(m)
-    im, bo = portrait(P, m, ppb)
-    cle = "portrait_%s_%d" % (espece, forme)
-    P.poser(cle, im)
-    pleines = [c for c, l in pres.items() if l]
-    q = eclairer(fab(P, formes[forme], g, 1)) if formes[forme].get("loin", True) else Morceau()
-    hb, lb = bo[3] - bo[2], bo[1] - bo[0]
-    croix(q, P, cle, bo, (2 if lb > 62 else 1, max(1, int(math.ceil(hb / 76)))), k=0.96)
-    loin = couper(q, pleines + [c for c in m.tronc if c not in pleines], 48)
-    h = Morceau()
-    h.tronc = m.tronc
-    croix(h, P, cle, bo, (1, max(1, int(math.ceil(hb / 175)))))
-    toutes = m.tronc + [c for c in pleines if c not in m.tronc]
-    horizon = repartir(h.f, portee=104, dabord=toutes, seulement=toutes, essais=0)   # porté par la case la plus proche du milieu de l'arbre
-    return dict(m=m, pres=pres, loin=loin, horizon=horizon, faces=(len(m.f), len(q.f), len(h.f)))

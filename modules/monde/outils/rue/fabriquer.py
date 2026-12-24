@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Fabrique les props d'extérieur : palmiers, désert, rue (modèles, images, états de bloc, objets, textes, formes Java).
+"""Fabrique les palmiers et les arbres de l'île (modèles, images, états de bloc, objets, textes, étiquettes, formes Java).
 
-    python modules/monde/outils/rue/fabriquer.py [--sortie DOSSIER] [--seulement palmiers,desert,rue]
-Sans --sortie : écrit dans modules/monde (à lancer depuis le dépôt). Demande numpy et Pillow."""
+    python modules/monde/outils/rue/fabriquer.py [--sortie DOSSIER] [--seulement palmiers,arbres]
+Sans --sortie : écrit dans modules/monde (à lancer depuis le dépôt). Demande numpy, numba et Pillow. Ajouter un arbre : ESPECES de arbres_especes.py."""
 import argparse
 import json
 import sys
@@ -196,14 +196,16 @@ def _loin_axe(p):
 def arbres(s, especes=None):
     """Un bloc par forme : arbre_<espece>_<n>[facing, case]. Trois versions par case : c<n> (de près), c<n>_loin, c<n>_horizon ; une version absente ne dessine
     rien (convention des versions de loin)."""
-    import arbres as AR
+    import arbres_especes as AR
     P = AR.planche()
     D = []
     vide = {"textures": {"particle": NS + ":block/arbres"}, "elements": []}
     s.ecrire("models/block/arbre/vide.json", vide, serre=True)
+    toutes = [(e, f) for e in especes or AR.ESPECES for f in range(len(AR.ESPECES[e][1]))]
+    places = AR.reserver(P, toutes)
     for e in especes or AR.ESPECES:
         for f in range(len(AR.ESPECES[e][1])):
-            nom, d = "%s_%d" % (e, f + 1), AR.fabriquer(P, e, f)
+            nom, d = AR.nom(e, f), AR.fabriquer(P, e, f, places)
             m = d["m"]
             reste = sorted((c for c in d["pres"] if c not in m.tronc), key=lambda c: (c[1], c[2], c[0]))
             cases, v, vides = m.tronc + reste, {}, []
@@ -223,16 +225,28 @@ def arbres(s, especes=None):
             s.ecrire("blockstates/arbre_%s.json" % nom, {"variants": v}, serre=True)
             h = [q for l in d["horizon"].values() for q in l]
             s.objet("arbre_" + nom, s.modele("arbre/%s/objet" % nom, h, P, affichage=affichage(h, (0, 45, 0)), serre=True))
+            if d["souche"]:                                              # le tronc coupé (bloc arbre_souche_<nom>, sans objet)
+                mod = s.modele("arbre/%s/souche" % nom, d["souche"].f, P, serre=True)
+                s.ecrire("blockstates/arbre_souche_%s.json" % nom, {"variants": {"facing=" + t: {"model": mod, **({"y": y} if y else {})} for t, y in TOURS}}, serre=True)
             s.etats["arbre_" + nom] = {"facing": [t for t, _ in TOURS], "case": [str(i) for i in range(len(cases))]}
             s.textes["arbre_" + nom] = tuple("%s %d" % (t, f + 1) for t in AR.TEXTES[e])
             s.faces["arbre_%s (près, loin, horizon)" % nom] = "%d / %d / %d" % d["faces"]
-            feuilles = [q.p for q, g in zip(m.f, m.genre) if g > 0]
+            feuilles = [q.p for q, g in zip(m.f, m.genre) if g > 0] or [q.p for q in m.f if _loin_axe(q.p) > 1.8 * m.rayon + 6]    # arbre mort : ses branches
             haut = max(float(q.p[:, 1].max()) for q in m.f) / 16
-            D.append(dict(nom=nom, espece=e, taille=AR.taille(e, haut), hauteur=int(round(haut)), troncs=len(m.tronc), souche=AR.SOUCHES.get(e, ""), tons=AR.TONS[e],
+            D.append(dict(nom=nom, espece=e, taille=AR.taille(e, haut), hauteur=int(round(haut)), troncs=len(m.tronc), souche="arbre_souche_" + nom if d["souche"] else "", brule=bool(AR.ESPECES[e][1][f].get("brule")), tons=AR.TONS[e],
                           cases=[list(c) for c in cases], dur={str(cases.index(c)): b for c, b in m.dur.items()}, vides=vides, faces=list(d["faces"]),
                           tronc=round(m.rayon / 16, 2), couronne=round(max([_loin_axe(p) for p in feuilles] or [16.0]) / 16, 1), nu=round(max(0, min([float(p[:, 1].min()) for p in feuilles] or [0])) / 16, 1)))
     s.image(P)
+    s.textes["arbre_souche"] = ("Souche", "Tree stump", "Пень")
     return D
+
+
+def etiquettes(dossier, D):
+    """Étiquettes de blocs : toutes les formes d'arbres, toutes les souches (lues par HeraliZ Récolte). Jamais minecraft:leaves : les balles la traversent, tronc compris."""
+    d = Path(dossier)
+    d.mkdir(parents=True, exist_ok=True)
+    for nom, l in (("arbres", ["%s:arbre_%s" % (NS, q["nom"]) for q in D]), ("arbres_souches", ["%s:%s" % (NS, q["souche"]) for q in D if q["souche"]])):
+        (d / (nom + ".json")).write_text(json.dumps({"replace": False, "values": l}, ensure_ascii=False, indent=1) + "\n", encoding="utf8")
 
 
 ANCRE = "block.heraliz_decors.bouquet_palmier"                        # nos textes sont rangés juste après celui-ci
@@ -258,7 +272,7 @@ def ecrire_textes(dossier, textes):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--sortie", help="dossier « assets/heraliz_decors » (défaut : celui de modules/monde)")
-    ap.add_argument("--seulement", default="palmiers")
+    ap.add_argument("--seulement", default="palmiers,arbres")
     ap.add_argument("--langues", help="dossier « lang » du mod à compléter")
     ap.add_argument("--java", help="fichier FormesRue.java à écrire")
     ap.add_argument("--donnees", help="écrit aussi les données (cases, états, faces) dans ce fichier JSON")
@@ -283,6 +297,8 @@ def main():
             java.write_text(formes_java.texte(D), encoding="utf8")
         if "arbres" in D:
             java.with_name("FormesArbres.java").write_text(formes_java.arbres(D["arbres"]), encoding="utf8")
+    if "arbres" in D and not o.sortie:
+        etiquettes(ICI.parents[1] / "src/serveur/resources/data/heraliz_decors/tags/blocks", D["arbres"])
     if o.donnees:
         Path(o.donnees).write_text(json.dumps(D, ensure_ascii=False, indent=0), encoding="utf8")
     for k, n in s.faces.items():

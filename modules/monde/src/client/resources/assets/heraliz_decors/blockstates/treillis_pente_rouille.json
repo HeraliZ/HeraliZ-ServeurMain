@@ -1,0 +1,109 @@
+{
+ "variants": {
+  "facing=east,pente=1x1": {
+   "model": "heraliz_decors:block/pente/treillis_rouille_1x1"
+  },
+  "facing=south,pente=1x1": {
+   "model": "heraliz_decors:block/pente/treillis_rouille_1x1",
+   "y": 90
+  },
+  "facing=west,pente=1x1": {
+   "model": "heraliz_decors:block/pente/treillis_rouille_1x1",
+   "y": 180
+  },
+  "facing=north,pente=1x1": {
+   "model": "heraliz_decors:block/pente/treillis_rouille_1x1",
+   "y": 270
+  },
+  "facing=east,pente=1x2_bas": {
+   "model": "heraliz_decors:block/pente/treillis_rouille_1x2_bas"
+  },
+  "facing=south,pente=1x2_bas": {
+   "model": "heraliz_decors:block/pente/treillis_rouille_1x2_bas",
+   "y": 90
+  },
+  "facing=west,pente=1x2_bas": {
+   "model": "heraliz_decors:block/pente/treillis_rouille_1x2_bas",
+   "y": 180
+  },
+  "facing=north,pente=1x2_bas": {
+   "model": "heraliz_decors:block/pente/treillis_rouille_1x2_bas",
+   "y": 270
+  },
+  "facing=east,pente=1x2_haut": {
+   "model": "heraliz_decors:block/pente/treillis_rouille_1x2_haut"
+  },
+  "facing=south,pente=1x2_haut": {
+   "model": "heraliz_decors:block/pente/treillis_rouille_1x2_haut",
+   "y": 90
+  },
+  "facing=west,pente=1x2_haut": {
+   "model": "heraliz_decors:block/pente/treillis_rouille_1x2_haut",
+   "y": 180
+  },
+  "facing=north,pente=1x2_haut": {
+   "model": "heraliz_decors:block/pente/treillis_rouille_1x2_haut",
+   "y": 270
+  },
+  "facing=east,pente=2x1_bas": {
+   "model": "heraliz_decors:block/pente/treillis_rouille_2x1_bas"
+  },
+  "facing=south,pente=2x1_bas": {
+   "model": "heraliz_decors:block/pente/treillis_rouille_2x1_bas",
+   "y": 90
+  },
+  "facing=west,pente=2x1_bas": {
+   "model": "heraliz_decors:block/pente/treillis_rouille_2x1_bas",
+   "y": 180
+  },
+  "facing=north,pente=2x1_bas": {
+   "model": "heraliz_decors:block/pente/treillis_rouille_2x1_bas",
+   "y": 270
+  },
+  "facing=east,pente=2x1_haut": {
+   "model": "heraliz_decors:block/pente/treillis_rouille_2x1_haut"
+  },
+  "facing=south,pente=2x1_haut": {
+   "model": "heraliz_decors:block/pente/treillis_rouille_2x1_haut",
+   "y": 90
+  },
+  "facing=west,pente=2x1_haut": {
+   "model": "heraliz_decors:block/pente/treillis_rouille_2x1_haut",
+   "y": 180
+  },
+  "facing=north,pente=2x1_haut": {
+   "model": "heraliz_decors:block/pente/treillis_rouille_2x1_haut",
+   "y": 270
+  },
+  "facing=east,pente=plate": {
+   "model": "heraliz_decors:block/pente/treillis_rouille_plate"
+  },
+  "facing=south,pente=plate": {
+   "model": "heraliz_decors:block/pente/treillis_rouille_plate",
+   "y": 90
+  },
+  "facing=west,pente=plate": {
+   "model": "heraliz_decors:block/pente/treillis_rouille_plate",
+   "y": 180
+  },
+  "facing=north,pente=plate": {
+   "model": "heraliz_decors:block/pente/treillis_rouille_plate",
+   "y": 270
+  },
+  "facing=east,pente=droite": {
+   "model": "heraliz_decors:block/pente/treillis_rouille_droite"
+  },
+  "facing=south,pente=droite": {
+   "model": "heraliz_decors:block/pente/treillis_rouille_droite",
+   "y": 90
+  },
+  "facing=west,pente=droite": {
+   "model": "heraliz_decors:block/pente/treillis_rouille_droite",
+   "y": 180
+  },
+  "facing=north,pente=droite": {
+   "model": "heraliz_decors:block/pente/treillis_rouille_droite",
+   "y": 270
+  }
+ }
+}

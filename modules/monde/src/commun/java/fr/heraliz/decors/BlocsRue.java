@@ -3,6 +3,7 @@ package fr.heraliz.decors;
 import fr.heraliz.decors.bloc.Arbre;
 import fr.heraliz.decors.bloc.FormesArbres;
 import fr.heraliz.decors.bloc.Palmier;
+import fr.heraliz.decors.bloc.Souche;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
@@ -39,6 +40,10 @@ final class BlocsRue {
         Blocs.bloc("palme_seche", () -> new Palmier.PalmeSeche(palmes()));
         Blocs.bloc("palmier_jeune", () -> new fr.heraliz.decors.bloc.Deco(palmes(), s -> boite(2, 0, 2, 14, 13, 14), true, fr.heraliz.decors.bloc.Effet.AUCUN));
         // ---- arbres de l'île : un bloc par forme (tronc plein, feuillage traversé)
-        for (Arbre.Forme f : FormesArbres.TOUTES) Blocs.bloc("arbre_" + f.nom(), () -> Arbre.creer(prop(SoundType.WOOD, MapColor.PLANT), f));
+        // (incassable à la main : HeraliZ Récolte l'abat à la hache, laisse sa souche et le fait repousser)
+        for (Arbre.Forme f : FormesArbres.TOUTES) {
+            Blocs.bloc("arbre_" + f.nom(), () -> Arbre.creer(prop(SoundType.WOOD, MapColor.PLANT).strength(-1.0f, 6.0f), f));
+            if (!f.souche().isEmpty()) Blocs.BLOCS.register(f.souche(), () -> new Souche(prop(SoundType.WOOD, MapColor.WOOD).strength(-1.0f, 6.0f).replaceable(), f));
+        }
     }
 }

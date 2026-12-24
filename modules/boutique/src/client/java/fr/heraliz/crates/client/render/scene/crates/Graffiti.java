@@ -57,6 +57,8 @@ public final class Graffiti extends Design {
     private static final float PX0 = -3f, PX1 = 19f, PY0 = 5f, PY1 = 16f;
     private static final int NS = 32;
     private static final float CG_X0 = 4.5f, CG_X1 = 11.5f, CG_Z0 = 9.5f, CG_Z1 = 14.5f, CG_H = 5.6f;
+    /** Loquet de la porte (hauteur dans la cage) : assez haut pour que le cadenas pende sans entrer dans le trottoir. */
+    private static final float LOQUET = CG_H * 0.87f;
     private static final float[] LAMP = {1.2f, 23.6f, 12.2f};
     /** Distance des bombes au mur quand elles peignent. */
     private static final float SPRAY_Z = WALL_Z + 3.4f;
@@ -172,7 +174,7 @@ public final class Graffiti extends Design {
         bar(dr, v(dw - 0.2f, 0.3f, 0), v(dw - 0.2f, CG_H - 0.3f, 0), 0.12f, STEEL);
         dr.face(SIGN, v(0, 0, 1), v(dw / 2 - 1.8f, CG_H / 2 - 0.2f, 0.12f), v(dw / 2 + 1.8f, CG_H / 2 - 0.2f, 0.12f),
                 v(dw / 2 + 1.8f, CG_H / 2 + 1.9f, 0.12f), v(dw / 2 - 1.8f, CG_H / 2 + 1.9f, 0.12f));
-        dr.box(dw - 0.5f, CG_H * 0.42f, -0.1f, dw + 0.15f, CG_H * 0.42f + 0.6f, 0.3f, STEEL);
+        dr.box(dw - 0.5f, LOQUET, -0.1f, dw + 0.15f, LOQUET + 0.6f, 0.3f, STEEL);
         Lustre.metal(dr, STEEL);
         door = dr.build();
         MeshBuilder dm = new MeshBuilder();
@@ -411,7 +413,7 @@ public final class Graffiti extends Design {
 
     @Override
     protected void lockPose(CrateState s, Pose p) {
-        p.translate(CG_X1 - 0.1f, SW_T + CG_H * 0.42f + 0.1f, CG_Z1 + 0.45f);
+        p.translate(CG_X1 - 0.1f, SW_T + LOQUET + 0.1f, CG_Z1 + 0.45f);
     }
 
     @Override

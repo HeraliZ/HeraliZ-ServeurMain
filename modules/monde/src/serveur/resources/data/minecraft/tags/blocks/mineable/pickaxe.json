@@ -43,6 +43,24 @@
   "heraliz_decors:gros_tuyau_jaune",
   "heraliz_decors:gros_tuyau_gris",
   "heraliz_decors:panneau_cadrans",
-  "heraliz_decors:panneau_synoptique"
+  "heraliz_decors:panneau_synoptique",
+  "heraliz_decors:poutre_pente_acier",
+  "heraliz_decors:poutre_pente_rouille",
+  "heraliz_decors:poutre_pente_jaune",
+  "heraliz_decors:poutre_pente_beton",
+  "heraliz_decors:treillis_pente_acier",
+  "heraliz_decors:treillis_pente_rouille",
+  "heraliz_decors:treillis_pente_jaune",
+  "heraliz_decors:cable_pente",
+  "heraliz_decors:poutre_croix_acier_3",
+  "heraliz_decors:poutre_croix_rouille_3",
+  "heraliz_decors:poutre_croix_jaune_3",
+  "heraliz_decors:poutre_croix_acier_4",
+  "heraliz_decors:poutre_croix_rouille_4",
+  "heraliz_decors:poutre_croix_jaune_4",
+  "heraliz_decors:poutre_pente_rouge",
+  "heraliz_decors:poutre_pente_blanc",
+  "heraliz_decors:treillis_pente_rouge",
+  "heraliz_decors:glacons"
  ]
 }
