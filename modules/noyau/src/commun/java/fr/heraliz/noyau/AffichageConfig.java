@@ -22,7 +22,7 @@ public final class AffichageConfig {
       ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
       b.comment("Affichage chez tous les joueurs. Compte au redémarrage du serveur ; chaque joueur le reçoit à sa connexion.").push("affichage");
       MEUBLES_LEGERS = b.comment("Meubles, conteneurs et véhicules vus de loin (24/12) : true = version légère (même allure, dix fois moins de dessin)",
-            "au-delà de 24 blocs ou derrière un mur ; false = en entier à toute distance, comme avant le 24/12 : à mettre si un meuble",
+            "au-delà de 40 blocs ou derrière un mur ; false = en entier à toute distance, comme avant le 24/12 : à mettre si un meuble",
             "disparaît, clignote ou se voit changer. Arbres, herbes et petits décors ne changent pas. Chez un seul joueur : /legers non",
             "(tout en entier).")
             .define("meubles_legers", true);

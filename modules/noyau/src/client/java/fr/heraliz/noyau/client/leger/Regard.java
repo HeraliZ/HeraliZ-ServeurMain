@@ -8,7 +8,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Ce que le joueur peut voir d'un morceau de carte proche (24/12). Dans une maison, la plupart des meubles à moins de 24 blocs sont derrière un mur ou
+ * Ce que le joueur peut voir d'un morceau de carte proche (24/12). Dans une maison, la plupart des meubles à moins de 40 blocs sont derrière un mur ou
  * un plancher : leurs soixante-dix faces étaient dessinées pour rien, leur photo suffit. Le morceau est partagé en 64 petites cases de 4 blocs ; à
  * chaque passage, quelques rayons partent de l'œil vers les cases qui ont un meuble (vitres, portes et grilles laissent passer ; quand le joueur
  * bouge, un rayon sur deux part d'où il sera dans une demi-seconde). Tout près, tout est en entier sans rien demander. Un meuble vu reste en entier

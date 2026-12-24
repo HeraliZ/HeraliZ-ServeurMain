@@ -37,6 +37,8 @@ public final class ModeleLeger extends BakedModelWrapper<BakedModel> {
     private volatile boolean attend;
     /** Objet long (barque, comptoir) : son bloc peut être caché et le reste se voir ; de près, toujours en entier. */
     private volatile boolean allonge;
+    /** Très grand objet (avion, remorque, but de football) : à la distance des meubles, l'échange se verrait ; en entier jusqu'à celle des petits objets retirés. */
+    private volatile boolean immense;
     /** Modèle OBJ (meuble, conteneur, véhicule) : le serveur peut les redemander tous en entier à toute distance ({@link AffichageConfig#meublesLegers}). */
     private volatile boolean obj;
     private final ModeleFige rien;
@@ -62,6 +64,7 @@ public final class ModeleLeger extends BakedModelWrapper<BakedModel> {
         loin = version;
         this.gabarit = gabarit;
         allonge = taille > 2.4f;
+        immense = taille > 3;
         attend = false;
         faces[Morceaux.LOIN] = faces[Morceaux.HORIZON] = 0;
     }
@@ -74,9 +77,16 @@ public final class ModeleLeger extends BakedModelWrapper<BakedModel> {
         return obj && !AffichageConfig.meublesLegers;
     }
 
+    /** Trop grand pour sa version légère, à cet endroit ? */
+    private boolean tropGrand(BlockPos pos) {
+        return immense || allonge && Morceaux.pres(pos, famille);
+    }
+
     /** Version dessinée en ce moment en pos ({@code /legers}). */
     int dessinee(BlockState s, BlockPos pos) {
-        return entierPartout() ? Morceaux.ENTIER : Morceaux.dessine(pos, pied(s, pos), famille);
+        if (entierPartout()) return Morceaux.ENTIER;
+        int n = Morceaux.dessine(pos, pied(s, pos), famille);
+        return n == Morceaux.LOIN && tropGrand(pos) ? Morceaux.ENTIER : n;
     }
 
     int compte(int n) {
@@ -103,7 +113,7 @@ public final class ModeleLeger extends BakedModelWrapper<BakedModel> {
     public ModelData getModelData(BlockAndTintGetter monde, BlockPos pos, BlockState s, ModelData d) {
         if (entierPartout()) return originalModel.getModelData(monde, pos, s, d);
         int n = Morceaux.niveau(pos, pied(s, pos), famille, attend);
-        if (n == Morceaux.LOIN && allonge && Morceaux.pres(pos, famille)) n = Morceaux.ENTIER;
+        if (n == Morceaux.LOIN && tropGrand(pos)) n = Morceaux.ENTIER;
         if (n == 0) return originalModel.getModelData(monde, pos, s, d);
         if (n == Morceaux.HORIZON && gabarit != Cartes.Gabarit.GRAND) n = gabarit == Cartes.Gabarit.PLAT || Morceaux.sousUnToit(pos) ? Morceaux.CACHE : Morceaux.LOIN;
         return d == ModelData.EMPTY ? DONNEES[n] : d.derive().with(NIVEAU, n).build();

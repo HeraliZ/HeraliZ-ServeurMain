@@ -14,7 +14,10 @@ public final class ReglagesLegers {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
         b.comment("Versions légères des objets et des arbres vus de loin : même allure, dix fois moins de dessin. Distances en blocs.").push("versions_legeres");
         ACTIF = b.comment("false : tout est dessiné en entier à toute distance (moins d'images par seconde).").define("actif", true);
-        DECOR_LOIN = b.comment("Meubles, conteneurs de loot et objets de décor : version légère au-delà de cette distance.").defineInRange("decor_loin", 24, 12, 128);
+        // quarante : une photo a vingt points par bloc, un écran de 1080 lignes n'en montre pas plus à cette distance (l'échange change 32 points d'écran pour un
+        // meuble moyen, 141 à vingt-quatre). Les meubles cachés passent en photo bien avant (Regard) : dans une rue garnie, 64 000 faces de meubles contre 46 000 à
+        // vingt-quatre, et 200 000 sans versions légères
+        DECOR_LOIN = b.comment("Meubles, conteneurs de loot et objets de décor : version légère au-delà de cette distance, ou plus près s'ils sont cachés.").defineInRange("decor_loin", 40, 12, 128);
         DECOR_PETITS = b.comment("Petits objets sous un toit, trop petits pour cacher un joueur (lampes, tabourets, valises) : plus dessinés au-delà. 0 : toujours dessinés.").defineInRange("decor_petits", 64, 0, 256);
         ARBRES_LOIN = b.comment("Arbres, véhicules et tout modèle livré avec sa version de loin : elle le remplace au-delà de cette distance.").defineInRange("arbres_loin", 32, 16, 192);
         ARBRES_HORIZON = b.comment("Arbres : version d'horizon au-delà de cette distance. 0 : jamais.").defineInRange("arbres_horizon", 72, 0, 256);
