@@ -154,6 +154,7 @@ public final class Feuillage {
                     v[j + 4] = Float.floatToRawIntBits(s.getU(16 * dansImage(r[k + 3], bord)));
                     v[j + 5] = Float.floatToRawIntBits(s.getV(16 * dansImage(r[k + 4], bord)));
                 }
+                // ni ombre de face ni ombrage des coins : ils sont déjà dans la couleur des sommets
                 sortie.add(new BakedQuad(v, teinte ? 0 : -1, cote == 0 ? Direction.UP : Direction.DOWN, s, false, false));
             }
         }
@@ -232,12 +233,6 @@ public final class Feuillage {
         @Override
         public @NotNull ChunkRenderTypeSet getRenderTypes(@NotNull BlockState s, @NotNull RandomSource r, @NotNull ModelData d) {
             return d.has(DESSIN) ? RAMEAUX : super.getRenderTypes(s, r, d);
-        }
-
-        /** Rameaux : lumière du bloc, sans ombrage des coins (il est dans la couleur des sommets). */
-        @Override
-        public boolean useAmbientOcclusion(@NotNull BlockState s, @NotNull RenderType t) {
-            return t != RenderType.cutoutMipped() && super.useAmbientOcclusion(s, t);
         }
     }
 
