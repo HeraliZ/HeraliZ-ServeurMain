@@ -311,15 +311,16 @@ CULTURES = re.compile(r"(^|_)(wheat|carrots|potatoes|beetroots|melon_stem|pumpki
 ARBRES = re.compile(r"(leaves|_log$|_wood$|_stem$|_hyphae$|^log|mangrove_roots|bamboo$|feuillage|feuilles|tronc|"
                     r"branche|branches|arbre)")
 ROUTES = re.compile(r"(^dirt_path$|^gravel$|route|asphalt|asphalte|goudron|bitume|chaussee|trottoir|^road|_road|"
-                    r"^couche_(bordure|pave|beton)$)")
+                    r"^couche_(bordure|pave|beton|paves_medina)$)")
 # nouvelle île (24/12) : couches de sol de 1/8 de bloc, vues comme le bloc plein de même matière (outils/couches.py du module monde)
 COUCHES = {"couche_herbe": "minecraft:grass_block", "couche_touffe": "minecraft:grass_block", "couche_terre": "minecraft:coarse_dirt",
            "couche_sable": "minecraft:sand", "couche_sable_tasse": "heraliz_decors:sable_tasse", "couche_gravier": "minecraft:gravel",
            "couche_roche": "minecraft:stone", "couche_litiere": "heraliz_decors:litiere", "couche_mousse": "heraliz_decors:mousse_sol",
            "couche_neige": "minecraft:snow_block",
            "couche_asphalte": "minecraft:black_wool", "couche_asphalte_use": "minecraft:green_wool", "couche_trottoir": "minecraft:smooth_stone",
-           "couche_bordure": "minecraft:light_gray_concrete", "couche_pave": "minecraft:cobblestone", "couche_beton": "heraliz_decors:beton_banche"}
-SOLS_ILE = {c for c in COUCHES if not re.search("asphalte|trottoir|bordure|pave|beton", c)} | {"litiere", "mousse_sol"}
+           "couche_bordure": "minecraft:light_gray_concrete", "couche_pave": "minecraft:cobblestone", "couche_beton": "heraliz_decors:beton_banche",
+           "couche_paves_medina": "heraliz_decors:paves_medina", "couche_dallage_sable": "heraliz_decors:dallage_sable"}
+SOLS_ILE = {c for c in COUCHES if not re.search("asphalte|trottoir|bordure|pave|beton|dallage", c)} | {"litiere", "mousse_sol"}
 # arbres modelés et palmiers de l'île : une seule image pour tous, donc une couleur par essence ; leur couronne déborde des cases du bloc
 ARBRES_MODELES = [(r"epicea|sapin|pin", (62, 92, 58)), (r"bouleau", (112, 140, 72)), (r"mort|brule|sec", (108, 98, 86)), (r"^palm", (112, 132, 66)),
                   (r"^arbre_", (84, 114, 54))]
