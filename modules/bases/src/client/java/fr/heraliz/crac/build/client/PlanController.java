@@ -91,6 +91,10 @@ public final class PlanController {
     /** Building the checked key would join (for the ghost's roof variant), or 0. */
     private static long checkedBuilding;
     private static long lastPlace;
+    /** Fondation visée, et la même à la hauteur où elle tient ({@link PlacementRules#ajuster}). */
+    @Nullable
+    private static PieceKey visee, ajustee;
+    private static long viseeTick = Long.MIN_VALUE;
     private static PlanState.Note rotationNote = PlanState.Note.NONE;
     /** HeraliZ (03/11) : dernier refus du serveur ({@link RefusServeur}), montré à la place du verdict pendant {@link #REFUS_MS}. */
     @Nullable
@@ -245,9 +249,14 @@ public final class PlanController {
         PieceKey tuto = fr.heraliz.crac.bases.TutoClient.vise(kind, aim.eye(), aim.look());
         if (tuto != null) {
             key = tuto;
-        } else if (key != null && aim.piece() == null) {
-            // 24/12 (nouvelle île) : visée sur une pente, la fondation monte juste assez pour ne pas être gênée par le terrain
-            key = PlacementRules.surLaPente(ClientMirror.view(), new LevelEnv(mc.level), key, 2);
+        } else if (key != null && kind.isFoundation()) {
+            // 24/12 (nouvelle île) : sur une pente, la fondation se met à la hauteur où elle tient (calculé une fois par tick et par place visée)
+            if (!key.equals(visee) || mc.level.getGameTime() != viseeTick) {
+                visee = key;
+                viseeTick = mc.level.getGameTime();
+                ajustee = PlacementRules.ajuster(ClientMirror.view(), new LevelEnv(mc.level), key, BuildClient.stability(), BuildClient.maxSkirt());
+            }
+            key = ajustee;
         }
         if (key == null) {
             status = new Status(Severity.HINT, Component.translatable(hint(kind)), false);

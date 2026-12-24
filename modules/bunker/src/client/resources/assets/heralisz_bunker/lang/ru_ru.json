@@ -150,5 +150,6 @@
   "heralisz_bunker.salle.voir.etat": "Состояние: %s",
   "heralisz_bunker.salle.rechargee": "Комната %1$s: контейнеров заполнено заново: %2$s",
   "heralisz_bunker.salle.retiree": "Комната %s удалена: её контейнеры возвращаются в обычную ротацию лута",
-  "heralisz_bunker.bunker.porte.absente": "Нет двери в точке %s"
+  "heralisz_bunker.bunker.porte.absente": "Нет двери в точке %s",
+  "message.heralisz_bunker.barricade_trou": "Здесь слишком неровно: под баррикадой яма или ступенька"
 }

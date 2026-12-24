@@ -676,5 +676,6 @@
   "crac.build.tourner_rien": "This piece looks the same whichever way it faces.",
   "crac.build.tourner_tard": "Too late to rotate (only %s min after building or upgrading).",
   "crac.build.tourner_explosif": "An explosive is stuck to this piece.",
-  "crac.build.tourner_place": "Cannot rotate it: %s"
+  "crac.build.tourner_place": "Cannot rotate it: %s",
+  "crac.rule.tree": "A tree is in the way: cut it down with an axe."
 }

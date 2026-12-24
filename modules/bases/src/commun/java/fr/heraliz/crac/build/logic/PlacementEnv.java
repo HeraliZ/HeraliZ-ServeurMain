@@ -29,6 +29,19 @@ public interface PlacementEnv {
     boolean isTerrain(BlockPos pos);
 
     /**
+     * HeraliZ (24/12, demande du propriétaire : « construire simplement ») : a full block of natural ground (grass, sand, snow, rock...) that a
+     * foundation may cut into, one block deep; it comes back when the foundation goes. Never a road, a building or a tree.
+     */
+    default boolean isDiggable(BlockPos pos) {
+        return false;
+    }
+
+    /** HeraliZ (24/12) : the trunk of one of the island's trees, felled with an axe. */
+    default boolean isTree(BlockPos pos) {
+        return false;
+    }
+
+    /**
      * An object meant to stand against a wall ({@code Adosse.Adossable}: the Claim Block and its top, the metal crate).
      * A wall on the edge of the foundation it stands on only needs the outer half of that block: the object closes the
      * inner half (HeraliZ, 26/10: walls could not be built around a Claim Block placed first in a corner).

@@ -51,6 +51,7 @@ public final class BarricadePreview {
       ps.pushPose();
       ps.translate(where.pos().x - cam.x, where.pos().y - cam.y, where.pos().z - cam.z);
       ps.mulPose(Axis.YP.rotationDegrees(-where.yaw()));
+      BarricadeMesh.incliner(ps.last(), where.pente(), where.travers());
       MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
       RenderType type = RenderType.entityTranslucent(BarricadeRenderer.TEXTURES[0]);
       float r = where.valid() ? 0.35F : 1.0F, g = where.valid() ? 1.0F : 0.25F, b = where.valid() ? 0.4F : 0.25F;

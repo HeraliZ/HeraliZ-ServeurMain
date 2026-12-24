@@ -38,7 +38,8 @@ public final class BarricadeRegistry {
          BarricadePlacement.Result where = BarricadePlacement.compute(ctx.getLevel(), ctx.getPlayer(), hit);
          if (!where.valid()) {
             if (ctx.getLevel().isClientSide) {
-               ctx.getPlayer().displayClientMessage(Component.translatable("message.heralisz_bunker.barricade_blocked"), true);
+               ctx.getPlayer().displayClientMessage(Component.translatable(where.trou()
+                  ? "message.heralisz_bunker.barricade_trou" : "message.heralisz_bunker.barricade_blocked"), true);
             }
             return InteractionResult.FAIL;
          }
@@ -46,6 +47,7 @@ public final class BarricadeRegistry {
             BarricadeEntity b = BARRICADE.get().create(ctx.getLevel());
             if (b == null) return InteractionResult.FAIL;
             b.moveTo(where.pos().x, where.pos().y, where.pos().z, where.yaw(), 0.0F);
+            b.incliner(where.pente(), where.travers());
             if (!ctx.getPlayer().getAbilities().instabuild) {
                b.dater();
             }

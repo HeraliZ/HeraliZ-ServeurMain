@@ -44,6 +44,7 @@ public final class PlacementRules {
         UNSTABLE("crac.rule.unstable"),
         TWO_BUILDINGS("crac.rule.two_buildings"),
         OBSTRUCTED("crac.rule.obstructed"),
+        TREE("crac.rule.tree"),
         NO_GROUND("crac.rule.no_ground"),
         ENTITY("crac.rule.entity"),
         OTHER_BUILDING("crac.rule.other_building");
@@ -202,8 +203,8 @@ public final class PlacementRules {
                     if (!compatibleStructure(view, env, slab, buildingId)) {
                         return Plan.fail(Result.OTHER_BUILDING);
                     }
-                } else if (!env.isFree(slab)) {
-                    return Plan.fail(Result.OBSTRUCTED);
+                } else if (!env.isFree(slab) && !entaille(env, key, slab)) {
+                    return Plan.fail(env.isTree(slab) || env.isTree(new BlockPos(slab.getX(), hautDalle(key) + 1, slab.getZ())) ? Result.TREE : Result.OBSTRUCTED);
                 }
                 int depth = 0;
                 BlockPos p = slab.below();
@@ -226,8 +227,10 @@ public final class PlacementRules {
                     return Plan.fail(Result.OTHER_BUILDING);
                 }
                 placed.add(pos.asLong());
-            } else if (env.isFree(pos)) {
+            } else if (env.isFree(pos) || entaille(env, key, pos)) {
                 placed.add(pos.asLong());
+            } else if (env.isTree(pos)) {
+                return Plan.fail(Result.TREE);
             } else if (kind.isWall() && (env.isTerrain(pos) || env.isAdossable(pos))) {
                 terrain.add(pos);
             } else {
@@ -261,48 +264,49 @@ public final class PlacementRules {
     }
 
     /**
-     * HeraliZ (24/12, nouvelle île : collines) : la fondation {@code key}, visée sur du terrain en pente, montée juste assez
-     * pour que le terrain ne traverse pas sa dalle. Le point visé est en son milieu : du côté haut, une colonne dépasse
-     * souvent d'un bloc, et le fantôme restait rouge (« gêné ») tant qu'on ne visait pas la plus haute. Nouveau bâtiment :
-     * un bloc à la fois ; contre une fondation : un cran (demi-mur) à la fois, tant qu'elles se touchent encore
-     * ({@link PieceKind#MARCHE_FONDATION}). {@code plus} fois au plus, sinon la place visée est rendue telle quelle. Le vide
-     * dessous est comblé par la jupe. Le jeu du joueur choisit la place ; toutes les règles ({@link #check}) s'appliquent
-     * ensuite, chez lui et au serveur.
+     * HeraliZ (24/12, « construire simplement ») : la fondation visée, à la hauteur où elle peut se poser. Le terrain naturel qui dépasse dans sa dalle est
+     * entaillé ({@link #entaille}) : sur une pente douce, elle va où on la vise, au même niveau que sa voisine. Trop de terrain, ou trop de vide dessous :
+     * un peu plus haut ou plus bas, d'un bloc pour un nouveau bâtiment, d'un cran (demi-mur) contre une fondation. Si rien ne va, la place visée est rendue
+     * telle quelle, avec son refus. Le jeu du joueur choisit la place ; toutes les règles ({@link #check}) s'appliquent ensuite, chez lui et au serveur.
      */
-    public static PieceKey surLaPente(StructureView view, PlacementEnv env, PieceKey key, int plus) {
-        if (!key.kind().isFoundation() || !key.isWellFormed() || !terrainDansLaDalle(env, key)) {
+    public static PieceKey ajuster(StructureView view, PlacementEnv env, PieceKey key, Stability.Params params, int maxSkirt) {
+        if (!key.kind().isFoundation() || !key.isWellFormed()) {
+            return key;
+        }
+        Result vise = check(view, env, key, params, maxSkirt).result();
+        if (vise != Result.OBSTRUCTED && vise != Result.NO_GROUND) {
             return key;
         }
         boolean seule = Topology.foundationsSharingEdge(view, key).isEmpty();
-        PieceKey k = key;
-        for (int i = 0; i < plus; i++) {
-            if (seule) {
-                k = new PieceKey(k.kind(), k.origin().above(), k.anchor(), k.h(), k.orient(), k.rot());
-            } else {
-                k = k.withH(k.h() + 1);
-                if (!k.isWellFormed() || k.h() > k.kind().maxH() || Topology.foundationsSharingEdge(view, k).isEmpty()) {
-                    break;
-                }
+        for (int d : seule ? new int[] {1, -1, 2} : new int[] {1, -1, 2, -2}) {
+            PieceKey k = seule ? new PieceKey(key.kind(), key.origin().above(d), key.anchor(), key.h(), key.orient(), key.rot()) : key.withH(key.h() + d);
+            if (!seule && (!k.isWellFormed() || k.h() < k.kind().minH() || k.h() > k.kind().maxH() || Topology.foundationsSharingEdge(view, k).isEmpty())) {
+                continue;
             }
-            if (!terrainDansLaDalle(env, k)) {
+            if (check(view, env, k, params, maxSkirt).ok()) {
                 return k;
             }
         }
         return key;
     }
 
-    /** Un bloc plein du terrain dans une case que prendrait la dalle de cette fondation (h impair : deux rangs de cases). */
-    private static boolean terrainDansLaDalle(PlacementEnv env, PieceKey key) {
-        int bas = PieceSolids.slabRow(key);
-        for (int[] c : Footprints.columns(key)) {
-            for (int y = bas; y <= bas + (key.h() & 1); y++) {
-                BlockPos p = new BlockPos(c[0], y, c[1]);
-                if (!env.isFree(p) && !env.isStructure(p) && env.isTerrain(p)) {
-                    return true;
-                }
-            }
+    /** Rang (y) le plus haut des cases que prend la dalle de cette fondation (h impair : elle en touche deux). */
+    public static int hautDalle(PieceKey key) {
+        return PieceSolids.slabRow(key) + (key.h() & 1);
+    }
+
+    /**
+     * HeraliZ (24/12) : ce bloc de terrain, dans la dalle d'une fondation, peut lui céder la place : terrain naturel, et moins d'un bloc de sol au-dessus du
+     * plancher (une couche, une plante ou de l'air, qui s'en vont avec lui). Il revient avec la fin de la fondation (StructureBlockEntity#sol). Avant, un sol
+     * qui montait d'un huitième de bloc de trop refusait la fondation : une base de quatre fondations au même niveau ne tenait que sur 38 % des pentes moyennes.
+     */
+    static boolean entaille(PlacementEnv env, PieceKey key, BlockPos pos) {
+        int haut = hautDalle(key);
+        if (!key.kind().isFoundation() || pos.getY() > haut || pos.getY() < PieceSolids.slabRow(key) || !env.isDiggable(pos)) {
+            return false;
         }
-        return false;
+        BlockPos dessus = new BlockPos(pos.getX(), haut + 1, pos.getZ());
+        return env.isFree(dessus) || env.isStructure(dessus);
     }
 
     /** Wall burial rule for one terrain block, see {@link #check}. */

@@ -42,6 +42,9 @@ public class BarricadeEntity extends Entity {
    public static final float LEG_X = 16.0F;
    private static final int SEGMENTS = LOGS;
    private static final EntityDataAccessor<Float> HP = SynchedEntityData.defineId(BarricadeEntity.class, EntityDataSerializers.FLOAT);
+   /** Pente du sol qu'elle suit, le long et vers l'arrière ({@link BarricadePlacement.Result}) ; 0 : posée à plat, ou avant le 24/12. */
+   private static final EntityDataAccessor<Float> PENTE = SynchedEntityData.defineId(BarricadeEntity.class, EntityDataSerializers.FLOAT);
+   private static final EntityDataAccessor<Float> TRAVERS = SynchedEntityData.defineId(BarricadeEntity.class, EntityDataSerializers.FLOAT);
    private final BarricadePart[] parts = new BarricadePart[SEGMENTS];
    /** 23/12 : une barricade posée par un joueur disparaît au bout de ce temps (elle ne se ramasse pas, sinon elle restait toujours). */
    private static final long DUREE_MS = 24 * 3_600_000L;
@@ -71,6 +74,23 @@ public class BarricadeEntity extends Entity {
    @Override
    protected void defineSynchedData() {
       this.entityData.define(HP, MAX_HP);
+      this.entityData.define(PENTE, 0.0F);
+      this.entityData.define(TRAVERS, 0.0F);
+   }
+
+   void incliner(float pente, float travers) {
+      this.entityData.set(PENTE, pente);
+      this.entityData.set(TRAVERS, travers);
+   }
+
+   /** Montée des rondins le long de la barricade (blocs par bloc). */
+   public float pente() {
+      return this.entityData.get(PENTE);
+   }
+
+   /** Montée du sol vers l'arrière (jambes de force). */
+   public float travers() {
+      return this.entityData.get(TRAVERS);
    }
 
    public float hp() {
@@ -93,33 +113,38 @@ public class BarricadeEntity extends Entity {
       return (i - (LOGS - 1) / 2.0) * LOG_STEP / 16.0;
    }
 
-   /** Place les segments le long de la barricade (perpendiculaire au regard de celui qui l'a posée). */
+   /**
+    * Place les segments le long de la barricade (perpendiculaire au regard de celui qui l'a posée), chacun à la hauteur des rondins
+    * dessinés à cet endroit : joueurs et balles touchent ce qu'on voit, en pente aussi.
+    */
    private void placeParts() {
       Vec3 along = BarricadePlacement.along(this.getYRot());
       for (int i = 0; i < SEGMENTS; i++) {
          Vec3 p = this.position().add(along.scale(logOffset(i)));
-         this.parts[i].setPos(p.x, p.y, p.z);
+         double y = p.y + this.pente() * logOffset(i);
+         this.parts[i].setPos(p.x, y, p.z);
          this.parts[i].xo = this.parts[i].xOld = p.x;
-         this.parts[i].yo = this.parts[i].yOld = p.y;
+         this.parts[i].yo = this.parts[i].yOld = y;
          this.parts[i].zo = this.parts[i].zOld = p.z;
       }
    }
 
    /** Position et angle pour lesquels les segments sont placés (NaN : jamais placés). */
    private double partsX = Double.NaN, partsY, partsZ;
-   private float partsYaw;
+   private float partsYaw, partsPente;
 
    @Override
    public void tick() {
       super.tick();
       // 01/11 (perf) : une barricade ne bouge pas ; ses 9 segments ne sont replacés que si elle a bougé ou tourné (avant :
       // à chaque tick, 18 vecteurs et 9 boîtes neufs par barricade chargée, côté serveur comme côté joueur)
-      if (this.getX() != this.partsX || this.getY() != this.partsY || this.getZ() != this.partsZ || this.getYRot() != this.partsYaw) {
+      if (this.getX() != this.partsX || this.getY() != this.partsY || this.getZ() != this.partsZ || this.getYRot() != this.partsYaw || this.pente() != this.partsPente) {
          this.placeParts();
          this.partsX = this.getX();
          this.partsY = this.getY();
          this.partsZ = this.getZ();
          this.partsYaw = this.getYRot();
+         this.partsPente = this.pente();
       }
       if (this.poseeLe > 0L && this.tickCount % 1200 == 20 && !this.level().isClientSide
             && System.currentTimeMillis() - this.poseeLe > DUREE_MS) {
@@ -158,7 +183,8 @@ public class BarricadeEntity extends Entity {
     */
    @Override
    public net.minecraft.world.phys.AABB getBoundingBoxForCulling() {
-      return new net.minecraft.world.phys.AABB(this.getX() - 1.7, this.getY(), this.getZ() - 1.7, this.getX() + 1.7, this.getY() + 3.0, this.getZ() + 1.7);
+      double haut = 1.6 * Math.abs(this.pente()) + 0.6 * Math.abs(this.travers());
+      return new net.minecraft.world.phys.AABB(this.getX() - 1.7, this.getY() - haut, this.getZ() - 1.7, this.getX() + 1.7, this.getY() + 3.0 + haut, this.getZ() + 1.7);
    }
 
    @Override
@@ -182,11 +208,16 @@ public class BarricadeEntity extends Entity {
          this.entityData.set(HP, tag.getFloat("Hp"));
       }
       this.poseeLe = tag.getLong("PoseeLe");
+      this.incliner(tag.getFloat("Pente"), tag.getFloat("Travers"));   // absents (posée avant le 24/12) : 0
    }
 
    @Override
    protected void addAdditionalSaveData(CompoundTag tag) {
       tag.putFloat("Hp", this.hp());
+      if (this.pente() != 0.0F || this.travers() != 0.0F) {
+         tag.putFloat("Pente", this.pente());
+         tag.putFloat("Travers", this.travers());
+      }
       if (this.poseeLe > 0L) {
          tag.putLong("PoseeLe", this.poseeLe);
       }

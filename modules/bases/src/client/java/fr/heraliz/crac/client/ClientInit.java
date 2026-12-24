@@ -70,7 +70,7 @@ public class ClientInit {
         event.register(
             (state, level, pos, tintIndex) -> level != null && pos != null
                 && level.getBlockEntity(pos) instanceof fr.heraliz.crac.build.world.StructureBlockEntity be && be.sol() != null
-                ? net.minecraft.client.Minecraft.getInstance().getBlockColors().getColor(be.sol(), level, pos, tintIndex)
+                ? net.minecraft.client.Minecraft.getInstance().getBlockColors().getColor(be.solVisible() != null ? be.solVisible() : be.sol(), level, pos, tintIndex)
                 : -1,
             ModBlocks.STRUCTURE.get()
         );

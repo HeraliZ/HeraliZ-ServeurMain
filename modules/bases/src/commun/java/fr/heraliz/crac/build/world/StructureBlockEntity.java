@@ -40,6 +40,12 @@ public class StructureBlockEntity extends BlockEntity {
      */
     @Nullable
     private BlockState sol;
+    /**
+     * HeraliZ (24/12) : la couche de sol, ou la plante, qui était posée sur le terrain entaillé par une fondation ({@code PlacementRules.entaille}), dans la case
+     * au-dessus : elle serait restée sur le plancher. Elle revient avec {@link #sol}. Null sinon.
+     */
+    @Nullable
+    private BlockState solDessus;
     /** v2 occupant data ({@code Occ}) kept untouched while the store is a stand-in for old building data (§7.6). */
     @Nullable
     private long[] legacy;
@@ -103,15 +109,47 @@ public class StructureBlockEntity extends BlockEntity {
         this.setChanged();
     }
 
+    /** Ce qui était posé sur le terrain entaillé ({@link #solDessus}), ou null. */
+    @Nullable
+    public BlockState solDessus() {
+        return this.solDessus;
+    }
+
+    public void garderDessus(@Nullable BlockState dessus) {
+        this.solDessus = dessus;
+        this.setChanged();
+    }
+
     /** Ce que la case redevient sans ses pièces : sa couche de sol, sinon de l'air. */
     public BlockState reste() {
         return this.sol != null ? this.sol : net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
     }
 
-    /** La couche de sol qu'on voit et sur laquelle on marche : aucune quand les pièces remplissent la case (dalle, jupe). */
+    /**
+     * La couche de sol qu'on voit et sur laquelle on marche : aucune quand les pièces remplissent la case (dalle, jupe) ; au bord d'une fondation tournée, elle
+     * ne dépasse jamais son plancher.
+     */
     @Nullable
     public BlockState solVisible() {
-        return this.sol != null && this.facesPleines() != 63 ? fr.heraliz.noyau.api.Sols.nue(this.sol) : null;   // sans son herbe
+        if (this.sol == null) {
+            return null;
+        }
+        int faces = this.facesPleines();
+        if (faces == 63) {
+            return null;
+        }
+        BlockState s = fr.heraliz.noyau.api.Sols.nue(this.sol);   // sans son herbe
+        double max = Double.MAX_VALUE;
+        for (Occupant o : this.occupants) {
+            if (o.kind().isFoundation()) {
+                double plancher = o.key().origin().getY() + o.key().baseY() / 16.0 - this.worldPosition.getY();
+                max = plancher > 0.0 && plancher <= 1.0 ? Math.min(max, plancher - 0.125) : max;
+            }
+        }
+        if (max < 1.0 && (faces & 1 << net.minecraft.core.Direction.DOWN.get3DDataValue()) != 0) {
+            return null;   // la dalle couvre toute la case, même si elle n'en remplit que le bas
+        }
+        return max >= fr.heraliz.noyau.api.Sols.hauteur(s) ? s : fr.heraliz.noyau.api.Sols.abaisse(s, max);
     }
 
     /** Forme de {@link #solVisible}, vide sans couche. */
@@ -301,6 +339,9 @@ public class StructureBlockEntity extends BlockEntity {
         if (this.sol != null) {
             tag.put("Sol", net.minecraft.nbt.NbtUtils.writeBlockState(this.sol));
         }
+        if (this.solDessus != null) {
+            tag.put("SolDessus", net.minecraft.nbt.NbtUtils.writeBlockState(this.solDessus));
+        }
         if (this.legacy != null) {
             tag.putLongArray("Occ", this.legacy);
         }
@@ -322,15 +363,21 @@ public class StructureBlockEntity extends BlockEntity {
         // v2 data is never interpreted (fresh worlds only): it is kept as is so a mistaken start loses nothing
         this.legacy = tag.contains("Occ", Tag.TAG_LONG_ARRAY) ? tag.getLongArray("Occ") : null;
         this.occupants = List.copyOf(list);
-        BlockState couche = tag.contains("Sol", Tag.TAG_COMPOUND)
-            ? net.minecraft.nbt.NbtUtils.readBlockState(net.minecraft.core.registries.BuiltInRegistries.BLOCK.asLookup(), tag.getCompound("Sol")) : null;
-        this.sol = couche == null || couche.isAir() ? null : couche;   // air : bloc retiré du jeu depuis
+        this.sol = lireSol(tag, "Sol");
+        this.solDessus = lireSol(tag, "SolDessus");
         this.shape = null;
         this.occlusion = null;
         this.oublierFormes();
         if (this.level != null && this.level.isClientSide()) {
             this.clientChanged();
         }
+    }
+
+    @Nullable
+    private static BlockState lireSol(CompoundTag tag, String cle) {
+        BlockState s = tag.contains(cle, Tag.TAG_COMPOUND)
+            ? net.minecraft.nbt.NbtUtils.readBlockState(net.minecraft.core.registries.BuiltInRegistries.BLOCK.asLookup(), tag.getCompound(cle)) : null;
+        return s == null || s.isAir() ? null : s;   // air : bloc retiré du jeu depuis
     }
 
     @Override

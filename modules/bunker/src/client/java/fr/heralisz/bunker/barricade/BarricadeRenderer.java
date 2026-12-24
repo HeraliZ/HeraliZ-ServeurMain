@@ -40,6 +40,7 @@ public class BarricadeRenderer extends EntityRenderer<BarricadeEntity> {
       if (mesh != null) {
          ps.pushPose();
          ps.mulPose(Axis.YP.rotationDegrees(-entity.getYRot()));
+         BarricadeMesh.incliner(ps.last(), entity.pente(), entity.travers());
          BarricadeMesh.render(mesh, ps.last(), buffers.getBuffer(RenderType.entityCutoutNoCull(this.getTextureLocation(entity))), light, 1F, 1F, 1F, 1F);
          ps.popPose();
       }

@@ -65,6 +65,21 @@ public record LevelEnv(Level level) implements PlacementEnv {
     }
 
     @Override
+    public boolean isDiggable(BlockPos pos) {
+        if (this.level.isOutsideBuildHeight(pos) || !this.level.getWorldBorder().isWithinBounds(pos)) {
+            return false;
+        }
+        BlockState s = this.level.getBlockState(pos);
+        return Sols.naturel(s) && s.isCollisionShapeFullBlock(this.level, pos) && !PlacableSet.canPlace(this.level, s.getBlock());
+    }
+
+    @Override
+    public boolean isTree(BlockPos pos) {
+        BlockState s = this.level.getBlockState(pos);
+        return s.is(Sols.ARBRES) && !Sols.libre(s);
+    }
+
+    @Override
     public boolean isAdossable(BlockPos pos) {
         return this.level.getBlockState(pos).getBlock() instanceof fr.heraliz.crac.block.Adosse.Adossable;
     }

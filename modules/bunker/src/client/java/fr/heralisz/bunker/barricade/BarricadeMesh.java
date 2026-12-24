@@ -66,6 +66,17 @@ public final class BarricadeMesh {
       }
    }
 
+   /**
+    * Suit la pente du sol : chaque point monte ou descend selon sa place le long de la barricade et vers l'arriere, les poteaux restent
+    * droits (meme calcul que les segments de collision, BarricadeEntity). Apres la rotation ; rien sur du plat.
+    */
+   static void incliner(PoseStack.Pose pose, float pente, float travers) {
+      if (pente == 0.0F && travers == 0.0F) return;
+      pose.pose().mul(new Matrix4f().m01(pente).m21(travers));
+      float l = (float) Math.sqrt(1.0 + pente * pente + travers * travers);
+      pose.normal().mul(new Matrix3f().m10(-pente / l).m11(1.0F / l).m12(-travers / l));
+   }
+
    /** Dessine le modele dans le repere de la pose (pixels convertis en blocs), teinte (r, g, b, a). */
    static void render(float[] d, PoseStack.Pose pose, VertexConsumer vc, int light, float r, float g, float b, float a) {
       Matrix4f m = pose.pose();

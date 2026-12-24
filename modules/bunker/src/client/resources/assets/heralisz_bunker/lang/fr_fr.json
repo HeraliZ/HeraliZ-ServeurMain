@@ -150,5 +150,6 @@
  "heralisz_bunker.salle.voir.etat": "État : %s",
  "heralisz_bunker.salle.rechargee": "Salle %1$s : %2$s conteneur(s) remplis à neuf",
  "heralisz_bunker.salle.retiree": "Salle %s retirée : ses conteneurs reprennent la rotation habituelle du loot",
- "heralisz_bunker.bunker.porte.absente": "Aucune porte en %s"
+ "heralisz_bunker.bunker.porte.absente": "Aucune porte en %s",
+ "message.heralisz_bunker.barricade_trou": "Le sol n'est pas assez plat ici : il y a un trou ou une marche sous la barricade"
 }

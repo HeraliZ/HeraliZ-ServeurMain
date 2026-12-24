@@ -676,5 +676,6 @@
   "crac.build.tourner_rien": "Cette pièce est pareille dans tous les sens.",
   "crac.build.tourner_tard": "Trop tard pour tourner (seulement %s min après la pose ou l'amélioration).",
   "crac.build.tourner_explosif": "Un explosif est collé sur cette pièce.",
-  "crac.build.tourner_place": "Impossible de la tourner : %s"
+  "crac.build.tourner_place": "Impossible de la tourner : %s",
+  "crac.rule.tree": "Un arbre gêne : coupe-le à la hache."
 }

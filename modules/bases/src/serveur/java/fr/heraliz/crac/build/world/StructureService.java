@@ -508,7 +508,9 @@ public final class StructureService {
         StructureBlock block = ModBlocks.STRUCTURE.get();
         for (BlockPos pos : PieceIndex.blocksOf(p)) {
             BlockState cur = level.getBlockState(pos);
-            boolean couche = Sols.couche(cur);
+            boolean entaille = p.kind().isFoundation() && !Sols.libre(cur) && Sols.naturel(cur);
+            boolean couche = Sols.couche(cur) || entaille;
+            BlockState dessus = entaille && pos.getY() == PlacementRules.hautDalle(p.key()) ? oterDessus(level, pos.above()) : null;
             if (!(cur.getBlock() instanceof StructureBlock)) {
                 internalEdits++;
                 try {
@@ -519,11 +521,40 @@ public final class StructureService {
             }
             if (level.getBlockEntity(pos) instanceof StructureBlockEntity be) {
                 if (couche) {
-                    be.garderSol(cur);   // HeraliZ (24/12) : la couche de sol revient quand la case se vide
+                    be.garderSol(cur);   // HeraliZ (24/12) : la couche de sol, ou le terrain entaillé, revient quand la case se vide
+                    be.garderDessus(dessus);
                 }
                 be.setOccupants(withOccupant(be.occupants(), Occupant.of(p)));
                 syncFaces(level, pos, be);
             }
+        }
+    }
+
+    /** Ce qui est posé sur le terrain qu'une fondation entaille : une couche s'en va (gardée, elle revient) ; une plante tombe toute seule. */
+    @Nullable
+    private static BlockState oterDessus(ServerLevel level, BlockPos pos) {
+        BlockState s = level.getBlockState(pos);
+        if (!Sols.couche(s)) {
+            return null;
+        }
+        setBlockInternal(level, pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+        return s;
+    }
+
+    /** La case d'une base se vide : sa couche de sol ou son terrain revient (24/12), avec ce qui était posé dessus, sinon de l'air. */
+    static void rendre(ServerLevel level, BlockPos pos, StructureBlockEntity be) {
+        BlockState dessus = be.solDessus();
+        setBlockInternal(level, pos, be.reste(), Block.UPDATE_ALL);
+        BlockPos haut = pos.above();
+        if (dessus == null || !fr.heraliz.noyau.api.Troncons.charge(level, haut)) {
+            return;
+        }
+        if (level.getBlockEntity(haut) instanceof StructureBlockEntity mur) {
+            if (mur.sol() == null) {
+                mur.garderSol(dessus);   // le pied d'un mur est encore là : elle revient avec lui
+            }
+        } else if (Sols.libre(level.getBlockState(haut))) {
+            setBlockInternal(level, haut, dessus, Block.UPDATE_ALL);
         }
     }
 
@@ -556,13 +587,7 @@ public final class StructureService {
                 List<Occupant> list = new ArrayList<>(be.occupants());
                 list.removeIf(o -> o.pieceId() == p.id);
                 if (list.isEmpty()) {
-                    BlockState reste = be.reste();   // air, ou la couche de sol d'avant la base (24/12)
-                    internalEdits++;
-                    try {
-                        level.setBlock(pos, reste, Block.UPDATE_ALL);
-                    } finally {
-                        internalEdits--;
-                    }
+                    rendre(level, pos, be);
                 } else {
                     be.setOccupants(list);
                     syncFaces(level, pos, be);

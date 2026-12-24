@@ -676,5 +676,6 @@
   "crac.build.tourner_rien": "Этот элемент одинаков со всех сторон.",
   "crac.build.tourner_tard": "Слишком поздно поворачивать (только в течение %s мин после постройки или улучшения).",
   "crac.build.tourner_explosif": "К этому элементу прикреплена взрывчатка.",
-  "crac.build.tourner_place": "Повернуть нельзя: %s"
+  "crac.build.tourner_place": "Повернуть нельзя: %s",
+  "crac.rule.tree": "Мешает дерево: сруби его топором."
 }

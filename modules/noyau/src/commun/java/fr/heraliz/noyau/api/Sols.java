@@ -62,6 +62,42 @@ public final class Sols {
       return (s.is(ARBRES) || s.is(BlockTags.LEAVES)) && s.getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty();
    }
 
+   /**
+    * Terrain naturel (24/12) : herbe, terre, sable, neige, roche, plein ou en couche ; jamais une route, un bâtiment, un arbre ni de l'eau. Une fondation
+    * peut l'entailler d'un bloc, et il revient quand elle s'en va.
+    */
+   public static boolean naturel(BlockState s) {
+      return s.is(NATURELS) && s.getFluidState().isEmpty() && !s.is(ARBRES) && !s.hasBlockEntity();
+   }
+
+   /** Couche de sol qui ressemble à un bloc plein du terrain ({@code heraliz_decors:couche_<sol>}). */
+   private static final Map<String, String> EN_COUCHE = Map.ofEntries(Map.entry("grass_block", "herbe"), Map.entry("moss_block", "herbe"), Map.entry("podzol", "litiere"),
+         Map.entry("litiere", "litiere"), Map.entry("mousse_sol", "mousse"), Map.entry("sand", "sable"), Map.entry("sandstone", "sable"), Map.entry("sable_tasse", "sable_tasse"),
+         Map.entry("gravel", "gravier"), Map.entry("snow_block", "neige"), Map.entry("neige_tassee", "neige"), Map.entry("dirt", "terre"), Map.entry("coarse_dirt", "terre"),
+         Map.entry("rooted_dirt", "terre"), Map.entry("mud", "terre"), Map.entry("packed_mud", "terre"), Map.entry("dirt_path", "terre"));
+
+   /**
+    * Le même sol, qui ne dépasse pas la hauteur {@code max} (0 à 1) de sa case : ce qu'on voit d'un terrain entaillé au bord d'une fondation. Un bloc plein
+    * devient la couche qui lui ressemble ; null si rien ne reste.
+    */
+   @Nullable
+   public static BlockState abaisse(BlockState s, double max) {
+      int n = (int) Math.floor(max * 8.0 + 1.0E-6);
+      if (n < 1) {
+         return null;
+      }
+      BlockState c = s;
+      if (!s.is(COUCHES)) {
+         String nom = BuiltInRegistries.BLOCK.getKey(s.getBlock()).getPath();
+         c = BuiltInRegistries.BLOCK.get(new ResourceLocation("heraliz_decors", "couche_" + EN_COUCHE.getOrDefault(nom, "roche"))).defaultBlockState();
+      }
+      Property<?> p = c.getBlock().getStateDefinition().getProperty("niveau");
+      if (p == null) {
+         p = c.getBlock().getStateDefinition().getProperty("layers");
+      }
+      return !(p instanceof IntegerProperty niveau) ? null : c.setValue(niveau, s.is(COUCHES) ? Math.min(n, s.getValue(niveau)) : Math.min(n, 8));
+   }
+
    /** Case où l'on peut poser quelque chose : air, herbes et fleurs, feuillage que l'on traverse ({@link #feuillage}). */
    public static boolean libre(BlockState s) {
       return s.isAir() || s.canBeReplaced() || feuillage(s);
