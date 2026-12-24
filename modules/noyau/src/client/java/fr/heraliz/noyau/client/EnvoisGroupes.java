@@ -52,13 +52,14 @@ public final class EnvoisGroupes {
     /** Un rendu regroupé ; il garde son tampon tant qu'on le voit ({@link #ranger}). */
     private static final class Lot {
         private final RenderType type;
-        private boolean corps;
+        /** Rang où ce rendu attend sans que personne le demande ({@link #avant}), ou -1. */
+        private int attend;
         private BufferBuilder tampon;
         private int rang, passage = -1;
 
-        private Lot(RenderType type, boolean corps) {
+        private Lot(RenderType type, int attend) {
             this.type = type;
-            this.corps = corps;
+            this.attend = attend;
         }
     }
 
@@ -235,7 +236,9 @@ public final class EnvoisGroupes {
         Lot l = LOTS.get(type);
         if (l == null) {
             if (LOTS.size() >= 1024) ranger(0);
-            LOTS.put(type, l = new Lot(type, ((EtatNomAcces) type).heraliz$nom().equals("entity_translucent") && type.toString().contains(IMAGE_CORPS)));
+            String nom = ((EtatNomAcces) type).heraliz$nom();
+            // corps modelé d'un joueur ; losange de clan au-dessus d'une tête (IconeClan, module clans) : avec les noms
+            LOTS.put(type, l = new Lot(type, nom.equals("entity_translucent") && type.toString().contains(IMAGE_CORPS) ? CORPS : nom.equals("debug_quads") ? NOM : -1));
         }
         return l;
     }
@@ -262,14 +265,16 @@ public final class EnvoisGroupes {
         if (!ouvert || qui != source) return;
         Lot l = lot(type);
         if (l.passage == passage) return;
-        if (l.corps) {
-            corpsVus++;
-            for (int p : paliers) {
-                if (p != corpsVus) continue;
-                envoyer(PLEIN);
-                envoyer(CORPS);
+        if (l.attend >= 0) {
+            if (l.attend == CORPS) {
+                corpsVus++;
+                for (int p : paliers) {
+                    if (p != corpsVus) continue;
+                    envoyer(PLEIN);
+                    envoyer(CORPS);
+                }
             }
-            garder(l, CORPS);
+            garder(l, l.attend);
             return;
         }
         // un rendu que Minecraft garde partira de toute façon à la fin
@@ -294,7 +299,7 @@ public final class EnvoisGroupes {
 
     /** Le corps d'un être à forme humaine qui garde celui de Minecraft (personnage du serveur, mannequin) attend comme ceux des joueurs. */
     public static void corps(@Nullable RenderType type) {
-        if (ouvert && type != null && ((EtatNomAcces) type).heraliz$nom().equals("entity_translucent")) lot(type).corps = true;
+        if (ouvert && type != null && ((EtatNomAcces) type).heraliz$nom().equals("entity_translucent")) lot(type).attend = CORPS;
     }
 
     /** Corps de Minecraft entièrement caché (le nôtre le remplace) : inutile de préparer la carte graphique pour ne rien dessiner. */

@@ -71,6 +71,9 @@ import java.util.concurrent.CompletableFuture;
  *     {@code {"comparer": "nom", "avant": ["ordre"]}} : la même image dessinée des deux façons, comparées point par point ({@link Comparer}) ;
  *     {@code {"envois": "nom"}} : ce qu'une image envoie à la carte graphique, et pour quoi ({@link Envois}) ; {@code {"fenetre": [960, 540]}} : taille de la
  *     fenêtre ; {@code {"legers": "nom"}} : quels objets font les faces autour du joueur, par version (noyau) ;
+ *     {@code {"embarquer": true}} : trois passants de la foule dans le véhicule le plus proche ; {@code "balles": 30} avec « comparer » : balles traçantes des
+ *     passants armés, en vol au moment de l'image ;
+ *     {@code {"noms": true}} : noms de la foule toujours affichés, et dans le journal ce que le jeu en décidait ;
  *     {@code {"foule": 60, "rayon": 14}} : des joueurs fictifs qui marchent devant celui qui regarde, 0 : ils partent ({@link Foule}) ;
  *     {@code {"basculer": ["ordre"]}} : interrupteurs de {@link Cacher} qui changent tout de suite, sans refaire la carte (liste vide : le jeu normal) ;
  *     {@code {"cacher": ["feuilles"]}} : choses à ne plus dessiner, pour savoir ce que chacune coûte ({@link Cacher}) ;
@@ -320,6 +323,13 @@ final class Script {
                 for (JsonElement e : o.getAsJsonArray("distances")) d.add(e.getAsDouble());
                 Foule.aligner(mc, d);
             } else Foule.poser(mc, o.get("foule").getAsInt(), o.has("rayon") ? o.get("rayon").getAsDouble() : 14, o.has("sans") ? textes(o.getAsJsonArray("sans")) : List.of(), o.has("complet"), o.has("situations"));
+        } else if (o.has("embarquer")) {
+            journal(mc, "embarquer : " + Foule.embarquer(mc));
+        } else if (o.has("noms")) {
+            // noms des joueurs de la foule toujours affichés, ou comme le jeu le décide ; dit ce qu'il en décidait
+            Foule.nomsForces = o.get("noms").getAsBoolean();
+            journal(mc, "noms : " + Foule.constat);
+            Foule.constat = null;
         } else if (o.has("envois")) {
             Envois.lancer(o.get("envois").getAsString(), s -> journal(mc, s));
         } else if (o.has("fenetre")) {
@@ -335,6 +345,7 @@ final class Script {
             Cacher.bascules(textes(o.getAsJsonArray("basculer")));
         } else if (o.has("comparer")) {
             List<String> avant = textes(o.getAsJsonArray("avant"));
+            if (o.has("balles")) Foule.tirer(mc, o.get("balles").getAsInt());
             Comparer.lancer(o.get("comparer").getAsString().replaceAll("[^a-zA-Z0-9_-]", "_"), avant, o.has("interface"), s -> journal(mc, s));
         } else if (o.has("vue") && !o.has("travelling")) {
             // réglage du joueur, et vue annoncée par le serveur : Mohist annonce celle de server.properties, plus courte que ce qu'il envoie

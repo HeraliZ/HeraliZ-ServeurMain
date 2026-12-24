@@ -1,6 +1,9 @@
 package fr.heraliz.capture.client;
 
 import com.mojang.authlib.GameProfile;
+import com.tacz.guns.api.DefaultAssets;
+import com.tacz.guns.entity.EntityKineticBullet;
+import io.netty.buffer.Unpooled;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -12,9 +15,11 @@ import java.util.UUID;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.RemotePlayer;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -24,6 +29,7 @@ import net.minecraftforge.client.event.RenderNameTagEvent;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.Event;
+import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.fml.util.ObfuscationReflectionHelper;
 import top.theillusivec4.curios.api.CuriosApi;
 import top.theillusivec4.curios.api.type.capability.ICurio;
@@ -51,6 +57,9 @@ final class Foule {
     /** Numéros d'entité des passants, en descendant : aucun du serveur n'est négatif. */
     private static final int PREMIER = -50_000;
     private static boolean branche, sansNoms;
+    /** Noms toujours montrés (étape « noms »), et ce que le jeu en disait avant. */
+    static boolean nomsForces;
+    static String constat;
 
     private Foule() {}
 
@@ -62,8 +71,16 @@ final class Foule {
         if (!branche) {
             branche = true;
             MinecraftForge.EVENT_BUS.addListener(Foule::tick);
-            MinecraftForge.EVENT_BUS.addListener((RenderNameTagEvent e) -> {
-                if (sansNoms && e.getEntity().getId() <= PREMIER) e.setResult(Event.Result.DENY);
+            MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, (RenderNameTagEvent e) -> {
+                if (e.getEntity().getId() > PREMIER) return;
+                if (constat == null) {
+                    // pourquoi un nom se voit ou non : dit une fois, pour l'étape « noms »
+                    Entity x = e.getEntity();
+                    constat = "nom « " + e.getContent().getString() + " » : reponse des mods " + e.getResult() + ", interface " + (Minecraft.renderNames() ? "montree" : "cachee") + ", invisible "
+                            + x.isInvisibleTo(mc.player) + ", porte quelqu'un " + x.isVehicle() + ", equipe " + x.getTeam() + ", a " + Math.round(mc.player.distanceTo(x)) + " blocs";
+                }
+                if (sansNoms) e.setResult(Event.Result.DENY);
+                else if (nomsForces) e.setResult(Event.Result.ALLOW);
             });
         }
         Map<EquipmentSlot, List<Item>> armures = new EnumMap<>(EquipmentSlot.class);
@@ -190,6 +207,58 @@ final class Foule {
             for (String[] c : CURIOS) ranger(cases, curios, c[1], piece(tenue + "_" + c[0]));
             if (curios != null) curios.setCurios(cases);
         }
+    }
+
+    /**
+     * Balles traçantes tirées par les passants armés les uns vers les autres, en plein vol devant et derrière les tenues : à l'image suivante, elles y sont
+     * encore. C'est tout ce qui se voit du tir d'un autre : TaCZ ne dessine la flamme et la douille que chez le tireur.
+     */
+    static void tirer(Minecraft mc, int nombre) {
+        Random h = new Random(7);
+        for (int i = 0, n = 0; n < nombre && i < nombre * 20; i++) {
+            RemotePlayer tireur = PASSANTS.get(h.nextInt(PASSANTS.size())).joueur, cible = PASSANTS.get(h.nextInt(PASSANTS.size())).joueur;
+            Vec3 bouche = tireur.getEyePosition().add(0, -0.25, 0), chemin = cible.getEyePosition().add(0, -0.4 - h.nextDouble(), 0).subtract(bouche);
+            if (chemin.length() < 4) continue;
+            Vec3 d = chemin.normalize(), ici = bouche.add(d.scale(2.5 + h.nextDouble() * (chemin.length() - 2)));
+            FriendlyByteBuf t = new FriendlyByteBuf(Unpooled.buffer());
+            t.writeFloat((float) Math.toDegrees(Math.atan2(d.y, Math.hypot(d.x, d.z)))).writeFloat((float) Math.toDegrees(Math.atan2(d.x, d.z)));
+            t.writeDouble(d.x * 6).writeDouble(d.y * 6).writeDouble(d.z * 6);
+            t.writeInt(tireur.getId());
+            t.writeResourceLocation(new ResourceLocation("tacz", "762x39"));
+            t.writeFloat(0).writeBoolean(false).writeBoolean(false).writeBoolean(false).writeFloat(0).writeFloat(0).writeInt(10).writeFloat(6).writeFloat(0).writeInt(1);
+            t.writeBoolean(true);
+            t.writeResourceLocation(new ResourceLocation("tacz", "ak47"));
+            t.writeResourceLocation(DefaultAssets.DEFAULT_GUN_DISPLAY_ID);
+            EntityKineticBullet b = new EntityKineticBullet(EntityKineticBullet.TYPE, mc.level);
+            b.readSpawnData(t);
+            t.release();
+            b.setPos(ici);
+            b.setOldPosAndRot();
+            b.setId(PREMIER - 1000 - n++);
+            mc.level.putNonPlayerEntity(b.getId(), b);
+        }
+    }
+
+    /** Trois passants dans la caisse du véhicule le plus proche, debout derrière ses vitres ; dit le véhicule, ou qu'il n'y en a pas. */
+    static String embarquer(Minecraft mc) {
+        Entity v = null;
+        for (Entity e : mc.level.entitiesForRendering()) {
+            if (e.getType().getDescriptionId().contains("ywzj") && e.distanceTo(mc.player) < 24 && (v == null || e.distanceTo(mc.player) < v.distanceTo(mc.player))) v = e;
+        }
+        if (v == null) return "aucun vehicule a moins de 24 blocs";
+        double r = Math.toRadians(v.getYRot());
+        for (int i = 0; i < 3 && i < PASSANTS.size(); i++) {
+            double avant = 0.6 - 0.9 * i, cote = i % 2 == 0 ? 0.45 : -0.45;
+            Passant p = PASSANTS.get(i);
+            p.fixe = v.position().add(-Math.sin(r) * avant + Math.cos(r) * cote, 0.35, Math.cos(r) * avant + Math.sin(r) * cote);
+            p.joueur.moveTo(p.fixe.x, p.fixe.y, p.fixe.z, v.getYRot() + 40 * i, 0);
+            p.joueur.setYHeadRot(v.getYRot() + 40 * i);
+            p.joueur.setYBodyRot(v.getYRot() + 40 * i);
+            p.joueur.setShiftKeyDown(true);
+            p.joueur.setPose(Pose.CROUCHING);
+            p.joueur.setOldPosAndRot();
+        }
+        return v.getType().getDescriptionId() + " a " + Math.round(v.distanceTo(mc.player)) + " blocs";
     }
 
     private static Vec3 place(Passant p) {
