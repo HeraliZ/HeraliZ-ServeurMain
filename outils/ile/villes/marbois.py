@@ -10,7 +10,7 @@ import _urbain as U  # noqa: E402
 
 ID = "marbois"
 VOIES, POSES = U.lire(ID)
-VUES = [["place_du_chene", -1360, "+1.7", -146, 262, 0], ["eglise", -1331, "+1.7", -160, 180, -8], ["auberge", -1318, "+1.7", -158, 275, -2], ["grand_rue_sud", -1399, "+1.7", -40, 180, 2], ["grand_rue_nord", -1371, "+1.7", -326, 0, 2],
+VUES = [["place_du_chene", -1358, "+1.7", -147, 262, 0], ["eglise", -1331, "+1.7", -160, 180, -8], ["auberge", -1318, "+1.7", -158, 275, -2], ["grand_rue_sud", -1399, "+1.7", -40, 180, 2], ["grand_rue_nord", -1371, "+1.7", -326, 0, 2],
         ["scierie", -1428, "+1.7", -45, 175, -4], ["scierie_dedans", -1437, "+1.7", -65, 250, 0], ["parc_a_grumes", -1404, "+1.7", -50, 88, 3], ["poste_forestier", -1424, "+1.7", -214, 150, -6], ["halte", -1242, "+1.7", -214, 330, 0],
         ["tour_de_guet", -1424, "+1.7", -222, 60, -8], ["rue_des_sapins", -1312, "+1.7", -251, 92, 2], ["chemin_de_la_cote", -1440, "+1.7", -311, 100, 2], ["survol", -1372, "+34", -112, 165, 28]]
 
@@ -96,7 +96,10 @@ def dessiner():
         for c in ("g", "d"):
             v.remplir(r, c, 16, -6, ECART, ecart=(16, 28), **kw)
     J.annexes(v, part_garage=.25, part_abri=.5, part_serre=.06, part_bucher=.4)
+    print(W.sans_rouge(v), "maisons rouges changées")
     W.hauteurs(v)
+    J.annexes_au_sec(v)
+    W.garages_accessibles(v, J)
     v.parcelles()
     # place : grand chêne dans son rond d'herbe bordé d'un muret, fontaine, étals, bancs ; l'herbe reprend entre les pavés
     cx, cz = -1341, -156
@@ -158,7 +161,8 @@ def dessiner():
     J.trottoirs(v)
     J.garees(v, part=.2)
     J.scenes_de_rue(v, 2)
-    W.arbres_modeles(v)
+    J.vie_de_rue(v)
+    J.arbres_modeles(v)
     v.sauver()
     print(n, "arbres ajoutés")
     return v

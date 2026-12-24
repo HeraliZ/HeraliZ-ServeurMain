@@ -45,9 +45,13 @@ def monument(v, al, o):
         v.pose(k, 1, 2, "stone_brick_stairs[facing=south,half=bottom]")
         v.pose(2, 1, k, "stone_brick_stairs[facing=east,half=bottom]")
         v.pose(6, 1, k, "stone_brick_stairs[facing=west,half=bottom]")
-    v.boite(3, 2, 3, 5, 3, 5, "polished_andesite")
-    v.boite(3, 4, 3, 5, 4, 5, "stone_brick_slab[type=bottom]")
-    v.boite(4, 4, 4, 4, 9, 4, "polished_diorite" if o.get("clair") else "stone_bricks")
+    pierre = "quartz_block" if o.get("clair") else "brown_concrete"      # une seule pierre claire du socle à la pointe
+    v.boite(3, 2, 3, 5, 3, 5, pierre)
+    v.boite(3, 4, 3, 5, 4, 5, "smooth_stone_slab[type=bottom]")
+    v.boite(4, 4, 4, 4, 8, 4, pierre)
+    for f, x, z in (("south", 4, 3), ("north", 4, 5), ("east", 3, 4), ("west", 5, 4)):      # pied du fût évasé
+        v.pose(x, 4, z, "smooth_stone_slab[type=double]" if False else "stone_brick_stairs[facing=%s,half=bottom]" % f)
+    v.pose(4, 9, 4, "stone_brick_wall")
     v.pose(4, 10, 4, "stone_brick_wall")
     for x, z in ((0, 0), (8, 0), (0, 8), (8, 8), (4, 0), (0, 4), (8, 4)):
         v.pose(x, 1, z, "stone_brick_wall")

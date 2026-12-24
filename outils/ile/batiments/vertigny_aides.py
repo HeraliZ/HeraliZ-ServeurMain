@@ -383,21 +383,39 @@ def prairie(v, x0, z0, x1, z1, y, part=0.5, herbe=0.42, arbustes=0.02, mousse="m
                 v.pose(x, y + 1, z, "d:couche_touffe[niveau=%d,sol=%s,plante=%s]" % (n, "herbe" if a.random() < 0.8 else "litiere", p))
 
 
-def petit_arbre(v, x, y, z, haut=8, *_, **__):
-    """Arbre modelé (batiments/_arbres3d.py) qui a poussé là : chêne de 8, 12, 13 ou 14 blocs selon `haut` ; y : première case libre, le pied sur un bloc plein. Rend vrai s'il a la place."""
-    forme = 2 if haut <= 9 else (3, 1)[int(v.alea.integers(2))] if haut <= 12 else 0
-    n = A3.FICHES["chene"][forme]["troncs"]
-    for k in range(n):                                               # un brin d'herbe ne gêne pas un tronc
-        if v.dedans(x, y + k, z) and genre(v.lire(x, y + k, z)) in ("plante",) or "couche_" in v.nom_de(x, y + k, z):
-            v.pose(x, y + k, z, "air")
-    if genre(v.lire(x, y - 1, z)) != "plein":
-        v.pose(x, y - 1, z, "rooted_dirt")
-    return A3.arbre(v, x, y, z, "chene", forme, int(v.alea.integers(4)))
+def _formes(haut, sortes=("chene", "hetre", "bouleau")):
+    """[(espèce, numéro)] des arbres modelés dont la hauteur est proche de `haut` (à 2 blocs près, sinon la plus proche)."""
+    l = [(abs(f["hauteur"] - haut), e, i) for e in sortes if e in A3.FICHES for i, f in enumerate(A3.FICHES[e])]
+    m = min(q[0] for q in l)
+    return [(e, i) for d, e, i in l if d <= max(m, 2)]
 
 
-def geant(v, x, z, y=0, haut=34, d=4, essence="figuier", percer=False, etages=((0.60, 5, 10, 5), (0.92, 3, 6, 5)), basses=(), contreforts=True, mousse=0.45, lianes=0.10, tour=None, formes=(0, 3, 1)):
+def petit_arbre(v, x, y, z, haut=8, sortes=("chene", "hetre", "bouleau"), **_):
+    """Arbre modelé (batiments/_arbres3d.py) qui a poussé là, chêne, hêtre ou bouleau d'environ `haut` blocs ; y : première case libre, le pied sur un bloc plein. Rend vrai s'il a la place."""
+    if not isinstance(sortes, (tuple, list)):
+        sortes = ("chene", "hetre", "bouleau")
+    l = _formes(haut, sortes)
+    for t in v.alea.permutation(len(l)):
+        e, forme = l[int(t)]
+        n = A3.FICHES[e][forme]["troncs"]
+        for k in range(n):                                           # un brin d'herbe ne gêne pas un tronc
+            if v.dedans(x, y + k, z) and (genre(v.lire(x, y + k, z)) == "plante" or "couche_" in v.nom_de(x, y + k, z)):
+                v.pose(x, y + k, z, "air")
+        if genre(v.lire(x, y - 1, z)) != "plein":
+            v.pose(x, y - 1, z, "rooted_dirt")
+        if A3.arbre(v, x, y, z, e, forme, int(v.alea.integers(4))):
+            return True
+    return False
+
+
+def arbuste(v, x, y, z):
+    """Buisson modelé posé sur un bloc plein."""
+    return "buisson" in A3.FICHES and A3.arbre(v, x, y, z, "buisson", int(v.alea.integers(len(A3.FICHES["buisson"]))), int(v.alea.integers(4)))
+
+
+def geant(v, x, z, y=0, haut=34, d=4, essence="figuier", percer=False, etages=((0.60, 5, 10, 5), (0.92, 3, 6, 5)), basses=(), contreforts=True, mousse=0.45, lianes=0.10, tour=None, formes=(("chene", 5), ("chene", 3), ("hetre", 2)), cime=("chene", 4)):
     """Arbre géant debout : pied à contreforts et tronc noueux en blocs d'écorce, branches maîtresses qui montent, et au bout de chacune un grand chêne modelé (_arbres3d) qui la prolonge : un houppier large, ajouré, léger.
-    (x, z) : milieu du tronc, y : dernier bloc plein du sol. etages : (hauteur de départ le long du tronc 0 à 1, nombre, portée, montée) ; basses : branches à part [(angle en degrés 0 est 90 sud, hauteur, portée, montée, forme)].
+    (x, z) : milieu du tronc, y : dernier bloc plein du sol. etages : (hauteur de départ le long du tronc 0 à 1, nombre, portée, montée) ; basses : branches à part [(angle en degrés 0 est 90 sud, hauteur, portée, montée, numéro de forme)].
     Rend [(x, y, z)] des pieds de houppier."""
     A = Arbre(v, essence, percer)
     A.E = dict(A.E, feuilles=())
@@ -420,7 +438,8 @@ def geant(v, x, z, y=0, haut=34, d=4, essence="figuier", percer=False, etages=((
                     c = (int(math.floor(x + .5 + rr * math.cos(t))), y + j, int(math.floor(z + .5 + rr * math.sin(t))))
                     A.bois.setdefault(c, avec(A.E["mousse"] if A._bruit(*c) < mousse else A.E["bois"], axis="y"))
     axe = lambda t: base + (mil - base) * t / 0.45 if t < 0.45 else mil + (som - mil) * (t - 0.45) / 0.55  # noqa: E731
-    pieds = [(som, 0)]
+    pieds = [(som, cime)]
+    touffes = []
     q0 = a.uniform(0, 6.28) if tour is None else math.radians(tour)
 
     def maitresse(c, an, port, mont, r, forme):
@@ -433,12 +452,13 @@ def geant(v, x, z, y=0, haut=34, d=4, essence="figuier", percer=False, etages=((
         g = c1 + np.array((math.cos(an - 0.8) * port * 0.35, mont * 0.4, math.sin(an - 0.8) * port * 0.35))      # une fourche nue, moussue
         A.brin(c1, g)
         pieds.append((c3, forme))
+        touffes.extend((c1, c2, g))
     for e, (t0, nb, port, mont) in enumerate(etages):
         for k in range(nb):
             an = q0 + 0.6 * e + 2 * math.pi * (k + a.uniform(-0.14, 0.14)) / nb
             maitresse(axe(min(0.98, t0 + a.uniform(-0.05, 0.05))), an, port * a.uniform(0.88, 1.12), mont * a.uniform(0.85, 1.2), max(0.9, R * (0.62 - 0.14 * e)), formes[(k + e) % len(formes)])
     for an, h, port, mont, forme in basses:
-        maitresse(axe(min(0.95, h / H)), math.radians(an), port, mont, max(0.95, R * 0.55), forme)
+        maitresse(axe(min(0.95, h / H)), math.radians(an), port, mont, max(0.95, R * 0.55), formes[forme % len(formes)])
     A.poser(par_dessus=percer)
     out = []
     for c, forme in sorted(pieds, key=lambda q: -math.hypot(q[0][0] - x, q[0][2] - z)):      # ceux du tour d'abord : leur feuillage reste entier
@@ -447,8 +467,15 @@ def geant(v, x, z, y=0, haut=34, d=4, essence="figuier", percer=False, etages=((
             if v.dedans(p[0], p[1] + 1 + k, p[2]) and v.lire(p[0], p[1] + 1 + k, p[2]) < 2:
                 if genre(v.lire(p[0], p[1] + k, p[2])) != "plein":
                     v.pose(p[0], p[1] + k, p[2], avec(A.E["bois"], axis="y"))
-                if A3.arbre(v, p[0], p[1] + 1 + k, p[2], "chene", forme, int(a.integers(4))) or A3.arbre(v, p[0], p[1] + 1 + k, p[2], "chene", 2, int(a.integers(4))):
+                if A3.arbre(v, p[0], p[1] + 1 + k, p[2], forme[0], forme[1] % len(A3.FICHES[forme[0]]), int(a.integers(4))) or petit_arbre(v, p[0], p[1] + 1 + k, p[2], 8):
                     out.append((p[0], p[1] + 1 + k, p[2]))
+                break
+    for c in touffes:                                                # rejets feuillus sur les grosses branches
+        p = tuple(int(math.floor(t)) for t in c)
+        for k in range(1, 4):
+            if v.dedans(p[0], p[1] + k, p[2]) and v.lire(p[0], p[1] + k, p[2]) < 2 and genre(v.lire(p[0], p[1] + k - 1, p[2])) == "plein":
+                if a.random() < 0.8:
+                    arbuste(v, p[0], p[1] + k, p[2])
                 break
     A.lianes(lianes)
     return out
@@ -739,6 +766,7 @@ def breches(v, o):
         mur_ouvert(v, x, y, z, f, l, h, gravats=False)
         debris(v, x + VEC[OPP[f]][0] * 2, y, z + VEC[OPP[f]][1] * 2, 0.8)
     flottants(v)
+    v.notes["sol"] = "air"                                           # villes/vertigny.py prépare le sol au plus juste, sous les murs seulement
     if v.nom in BUTIN:
         fouiller(v, *BUTIN[v.nom])
 

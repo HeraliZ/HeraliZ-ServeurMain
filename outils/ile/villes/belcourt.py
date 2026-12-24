@@ -9,6 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _urbain as U  # noqa: E402
 
 ID = "belcourt"
+U.REMPLACE.setdefault("sapin_neige", ("epicea_neige", "sapin_neige", "epicea"))          # modèle enneigé dès qu'il existe
 VOIES, POSES = U.lire(ID)
 POSES = POSES + [["telepherique_haut", 0, -971, -704, 0, {"y": 118, "neige": 1}]]          # sur la crête, hors de la fenêtre de la ville
 VUES = [["grande_rue_est", -640, "+1.7", -977, 95, 0], ["centre", -812, "+1.7", -938, 80, 0], ["escalier_de_la_gare", -790, "+1.7", -939, 0, -12], ["centre_ouest", -874, "+1.7", -944, 280, 0], ["grand_hotel", -724, "+1.7", -950, 200, -6], ["place_de_la_gare", -793, "+1.7", -881, 0, -4],
@@ -64,9 +65,20 @@ def amenager(T, poses):
     bio[(mer <= 6) & (eau <= h) & ~m & sable] = 11
     conge = sol & (n < 7) & (occ != 9) & (nd.gaussian_filter(np.random.default_rng(7).normal(size=m.shape), 3.0) > .06)       # congères : un huitième de plus par plaques
     n[conge] += 1
+    # rues sous la neige : neige tassée, deux ornières minces d'un huitième, où le goudron n'affleure que par endroits ; aux abords d'une rue déneigée la neige fond peu à peu
+    al = np.random.default_rng(11)
+    b1, b2 = ((lambda q: q / q.std())(nd.gaussian_filter(al.normal(size=m.shape), s_)) for s_ in (2.4, 1.3))
+    rue, orn = np.isin(mat, (50, 51)), mat == 51
+    dg = nd.distance_transform_edt(~(np.isin(mat, (40, 41)) & (occ == 1)))
+    fonte = rue & (occ == 1) & (b1 + .5 * b2 > -1.4 + .36 * dg)
+    mat[rue] = 6
+    mat[fonte | (orn & (b1 > 1.05))] = 41
+    creux = orn & (b2 > -1.0)
+    h[creux & (n == 0)] -= 1
+    n[creux] = (n[creux] + 7) % 8
+    pts = np.concatenate([np.asarray(pts, np.int64).reshape(-1, 4), cables(B)])
     noms = np.array([B.NOMS[i].split("[")[0].split(":")[-1] in ETE if B.NOMS[i] else False for i in range(len(B.NOMS))])
     terre = np.array([B.NOMS[i].split("[")[0].split(":")[-1] == "farmland" if B.NOMS[i] else False for i in range(len(B.NOMS))])
-    pts = np.concatenate([np.asarray(pts, np.int64).reshape(-1, 4), cables(B)])
     p = np.asarray(pts, np.int64)
     i, j = p[:, 2] - Z0, p[:, 0] - X0
     dans = (i >= 0) & (i < H) & (j >= 0) & (j < L)
@@ -101,15 +113,33 @@ def murs_parvis(T, B):
     return np.array(out, np.int64).reshape(-1, 4)
 
 
+def ligne(n, ya, yb, fleche):
+    """Câble tendu sur n cases de ya à yb (il monte) : la suite de pentes plate, 1 pour 4 et 1 pour 2 la plus proche d'une courbe qui pend de « fleche » blocs. [(case, y, pente)]."""
+    c = [ya + (yb - ya) * i / n - 4 * fleche * i / n * (1 - i / n) for i in range(n + 1)]
+    vu = {(0, ya): (0.0, None, None)}
+    for i in range(n):
+        for y in range(ya, yb + 1):
+            if (i, y) in vu:
+                for p, l, d in (("plate", 1, 0), ("1x4", 4, 1), ("1x2", 2, 1)):
+                    k = (i + l, y + d)
+                    if k[0] <= n and k[1] <= yb:
+                        e = vu[i, y][0] + sum((y + d * (q + 1) / l - c[i + q + 1]) ** 2 for q in range(l))
+                        if k not in vu or e < vu[k][0]:
+                            vu[k] = (e, (i, y), p)
+    out, k = [], (n, yb)
+    while vu[k][1] is not None:
+        (i, y), p = vu[k][1:]
+        out += [(i + q, y, "plate" if p == "plate" else "1x4_%d" % (q + 1) if p == "1x4" else ("1x2_bas", "1x2_haut")[q]) for q in range(k[0] - i)]
+        k = (i, y)
+    return out
+
+
 def cables(B):
-    """Les deux câbles du téléphérique, tendus d'appui en appui : chaînes couchées, d'un bloc plus haut à chaque palier."""
-    out, i = [], B.ID("chain[axis=z]")
-    for (_, ya, za), (_, yb, zb) in zip(CABLES, CABLES[1:]):
-        for z in range(za, zb + 1):
-            t = (z - za) / (zb - za)
-            y = ya + (yb - ya) * t - 5 * t * (1 - t) * (zb - za) / 72
-            for x in (-954, -966):
-                out.append((x, int(round(y)), z, i))
+    """Les deux câbles du téléphérique, lisses, tendus d'appui en appui."""
+    out = []
+    for (_, za, ya), (zb, _, yb) in zip(APPUIS, APPUIS[1:]):
+        for i, y, p in ligne(zb - za - 1, ya, yb, (zb - za) / 40):
+            out += [(x, y, za + 1 + i, B.ID("d:cable_pente[facing=south,pente=%s,suspente=false]" % p)) for x in (-954, -966)]
     return np.array(out, np.int64)
 
 
@@ -125,7 +155,7 @@ CENTRE = ["mitoyenne_brique", "neige_ville_immeuble_cafe", "mitoyenne_redents", 
 
 PARVIS = (-807, -893, -771, -881)                                       # x0, z0, x1, z1 : sol à 88, comme les quais
 PYLONES = {-806: (92, 15), -743: (97, 22)}                                # z du pylône : (hauteur du sol, hauteur du câble au-dessus)
-CABLES = [(-954, 92, -878), (-954, 108, -806), (-954, 120, -743), (-954, 128, -704)]
+APPUIS = [(-898, -878, 92), (-810, -802, 108), (-747, -739, 120), (-704, -698, 126)]     # câbles : première et dernière case de chaque appui, hauteur
 
 
 def rues(v):
@@ -198,12 +228,13 @@ def dessiner():
     v.poser("telepherique", -974, -914, 2, style="rien", y=78, o_neige=2, route=1)
     for z in (-806, -743):
         v.poser("telepherique_pylone", -968, z - 4, 0, style="rien", verifier=False, y=PYLONES[z][0] - 1, o_haut=PYLONES[z][1])
-    v.poser("telepherique_cabine", -969, -752, 0, style="rien", verifier=False, y=107, chevauche=1)
+    v.poser("telepherique_cabine", -969, -754, 0, style="rien", verifier=False, y=110, chevauche=1)
     v.poser("sanatorium", -906, -797, 0, style="public", o_neige=2)
     # grand escalier de la grand-rue au parvis de la gare ; le parvis lui-même, à plat entre les deux rues
     v.poser("escalier_gare", -797, -932, 0, style="rien", verifier=False, y=73, o_neige=1, route=1)
-    # réservé : abords du sanatorium ; vue dégagée de la gare sur la mer
-    for p in ([(-982, -914), (-938, -914), (-938, -872), (-982, -872)], [(-916, -806), (-826, -806), (-826, -758), (-916, -758)], [(-806, -930), (-774, -930), (-774, -884), (-806, -884)]):
+    # réservé : abords du téléphérique et du sanatorium ; vue dégagée de la gare sur la mer ; la gare elle-même
+    for p in ([(-982, -914), (-938, -914), (-938, -872), (-982, -872)], [(-916, -806), (-826, -806), (-826, -758), (-916, -758)], [(-806, -930), (-774, -930), (-774, -884), (-806, -884)],
+              [(-881, -871), (-699, -871), (-699, -837), (-881, -837)]):                       # la gare, sur toute la longueur de ses quais
         J.reserver(v, J.cases(v, p))
     v.sur("neige_ville_hotel", "grande_rue", (-722, -955), "d", retrait=3, style="public")
     v.sur("neige_ville_pompiers", "promenade", (-920, -1019), "d", retrait=3, style="public")
@@ -226,7 +257,10 @@ def dessiner():
     for b in v.b:                                                        # les annexes aussi sont sous la neige
         if b.get("parent") is not None and "neige_" + b["nom"] in R.TOUS:
             b["nom"] = "neige_" + b["nom"]
+    print(W.sans_rouge(v), "maisons rouges changées")
     W.hauteurs(v)
+    J.annexes_au_sec(v)
+    W.garages_accessibles(v, J)
     v.parcelles()
     x0, z0, x1, z1 = PARVIS                                              # parvis plat devant la gare (mis à niveau dans amenager) ; rien au pied ni en haut du grand escalier
     J.etaler(v, J.cases(v, x0=x0, z0=z0, x1=x1, z1=z1), "paves", True)
@@ -253,12 +287,11 @@ def dessiner():
     J.trottoirs(v, rues=("grande_rue", "rue_du_pont", "rue_de_la_gare", "rue_du_telepherique"))
     J.garees(v, part=.22)
     J.scenes_de_rue(v, 3)
-    for e in v.des.obj:                                                  # plus de feuilles en hiver : arbres nus, buissons sombres
-        if e[0] == "arbre" and e[3] in ("chene", "hetre", "bouleau", "saule"):
-            e[3], e[4] = "mort", int(e[4]) % 8
-        elif e[0] == "arbre" and e[3].startswith("buisson"):
-            e[3] = "buisson_sombre"
-    W.arbres_modeles(v)
+    for e in v.des.obj:                                                  # que des sapins ici : ni chêne vert ni arbre mort en blocs
+        if e[0] == "arbre" and e[3] in ("chene", "hetre", "bouleau", "saule", "mort", "pin"):
+            e[3], e[4] = "sapin_neige", int(e[4]) % 8
+    J.vie_de_rue(v)
+    J.arbres_modeles(v)
     v.sauver()
     print(n, "sapins ajoutés")
     return v

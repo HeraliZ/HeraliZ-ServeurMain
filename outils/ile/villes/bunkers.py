@@ -50,6 +50,8 @@ VUES = [
     ["pic_salle_blanche", 296.4, 133.62, -624.4, 50, 10],
     ["pic_controle", 291.6, 141.62, -623.4, 30, 6],
     ["pic_observatoire", 281.5, 149.62, -561.5, 5, 4],
+    ["pic_armurerie", 299.4, 141.62, -577.4, 220, 8],
+    ["pic_directeur", 276.4, 141.62, -607.4, 145, 4],
     ["abri_collectif_kiosque", 304, 81.62, 247, 160, 2],
     ["abri_collectif_salle", 292.4, 74.62, 213.4, 315, 11],
     ["abri_collectif_reserve", 285.4, 74.62, 211.4, 330, 10],
@@ -67,11 +69,13 @@ VUES = [
     ["mine_lampisterie", -1070.6, 97.62, 124.5, 262, 11],
     ["mine_fond_recette", -1042.3, 86.62, 154.5, 127, 11],
     ["mine_pause", -1007.6, 86.62, 157.6, 210, 11],
-    ["mine_galerie", -1036, 85.62, 146.5, 275, 4],
+    ["mine_galerie", -1037.5, 86.62, 146.5, 272, 4],
     ["mine_fontis", -1083.5, 96.2, 177.5, 180, 30],
     ["mine_piliers", -1052.5, 75.62, 110.5, 120, 6],
     ["mine_pompes", -1069.5, 75.62, 149.5, 142, 11],
     ["mine_cristaux", -1014.4, 75.62, 128.6, 165, 9],
+    ["mine_triage", -1033.5, 103.62, 126.5, 160, 4],
+    ["mine_machine", -1044.5, 97.62, 168.5, 55, -6],
     ["pic_falaise", 285, 150, -474, 180, 2],
     ["bois_colline", -250, "+34", 250, 140, 24],
 ]
@@ -117,10 +121,11 @@ def _pied_du_pic(T, w, p, v, neuf, cible, dist, F, voie):
     if voie.any():
         poids = poids * np.clip((nd.distance_transform_edt(~voie) - 3) / 6, 0, 1)
     # éboulis : talus de 3 à 8 de haut au pied des parois, des langues de 8 à 22 de long
-    haut, large = 2.0 + 6.5 * n1 ** 1.4, 7 + 15 * n3
-    talus = haut * np.clip(1 - dist / large, 0, 1) ** 1.5 * poids
+    n4 = bruit(4.5)
+    haut, large = 0.5 + 9.5 * n1 ** 1.5, 3 + 24 * np.clip(n3 * 1.5 - 0.35, 0, 1) + 7 * n4
+    talus = haut * np.clip(1 - dist / large, 0, 1) ** 1.35 * poids
     gradin = np.where(n2 > 0.56, np.ceil(talus / 2.0) * 2.0, talus)              # ressauts : bancs de roche de deux blocs
-    neuf = np.where(~F & (dist < 24) & (neuf > cible - 6), np.maximum(neuf, cible + gradin), neuf)
+    neuf = np.where(~F, neuf + gradin, neuf)                                      # posé SUR la pente : aucune marche là où l'éboulis s'arrête
     # au sud, la pente part du pied même du piton
     bas = p["z"] + D + p["p"]
     sud = np.clip((zz - (bas - 9)) / 9, 0, 1) * np.clip((xx - (p["x"] + D - 26)) / 16, 0, 1) * np.clip((p["x"] + D + p["l"] + 10 - xx) / 16, 0, 1) * np.clip((nd.distance_transform_edt(~aire) - 5) / 8, 0, 1)
@@ -131,7 +136,7 @@ def _pied_du_pic(T, w, p, v, neuf, cible, dist, F, voie):
     m = T["mat"][w].copy()
     libre = ~F & ~voie & ~aire & (T["eau"][w] < -90)
     roc = libre & ((gradin > 0.5) & (n2 > 0.56) | (sud > 0.35) & (dist < 34) & (n3 > 0.30))
-    pierrier = libre & (gradin > 0.35) & ~roc & (n1 > 0.32)
+    pierrier = libre & (gradin > 0.5) & ~roc & (n4 > 0.5) & (dist < 1 + large * 0.7)
     m[pierrier] = MA.GALETS
     m[roc] = np.where(n3 > 0.62, MA.ROCHE_BRUNE, MA.FALAISE)[roc] if hasattr(MA, "ROCHE_BRUNE") else MA.FALAISE
     T["mat"][w] = m
@@ -187,7 +192,7 @@ def amenager(T, poses):
             if voie.any():                                                       # le chemin remonte en rampe jusqu'à la cour, sur un remblai qui se fond dans la pente
                 rampe = np.maximum(s, cible - np.maximum(0, q - 5) * 0.21)
                 dr, (iz, ix) = nd.distance_transform_edt(~voie, return_indices=True)
-                neuf = np.where(voie, np.maximum(neuf, rampe), np.where(libre & ~F & (dr < 22), np.maximum(neuf, rampe[iz, ix] - np.maximum(0, dr - 1.5) * 0.5), neuf))
+                neuf = np.where(voie, np.maximum(neuf, rampe), np.where(libre & ~F & (dr < 44), np.maximum(neuf, rampe[iz, ix] - np.maximum(0, dr - 1.5) * 0.5), neuf))
                 fait = voie
         if p["nom"] == "bunker_pic":
             neuf = _pied_du_pic(T, w, p, v, neuf, cible, dist, F, voie)

@@ -6732,5 +6732,77 @@
 "west"
 ]
 }
+},
+"heraliz_decors:ogive_berceau": {
+"taille": [
+2,
+2,
+2
+],
+"note": "ogive conique kaki debout sur un berceau d'acier jaune à roulettes, timon devant (sans butin)",
+"qui": "interieur",
+"vague": 6,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7"
+]
+}
+},
+"heraliz_decors:banc_cantine_fixe": {
+"taille": [
+3,
+1,
+1
+],
+"note": "longue table de réfectoire en métal, un banc soudé de chaque côté (dans la même case) ; se met bout à bout",
+"qui": "interieur",
+"vague": 6,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+],
+"case": [
+"0",
+"1",
+"2"
+]
+}
+},
+"heraliz_decors:plateau_repas_renverse": {
+"taille": [
+1,
+1,
+1
+],
+"note": "plateau en inox retourné, restes, gobelet et cuillère au sol ; on marche dessus",
+"qui": "interieur",
+"vague": 6,
+"lum": 0,
+"p": {
+"facing": [
+"north",
+"east",
+"south",
+"west"
+]
+}
 }
 }

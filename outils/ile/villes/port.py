@@ -37,7 +37,7 @@ def dessiner():
     v.rue("montee_chats", "ruelle", [("rue_filets", -1424, 590), (-1430, 620), ("rue_bastions", -1420, 654)])
     v.rue("montee_voiles", "ruelle", [("rue_bastions", -1404, 652), (-1398, 686), ("rue_vigie", -1404, 725)])
     v.rue("montee_sel", "ruelle", [("rue_filets", -1262, 612), (-1256, 642), ("rue_bastions", -1262, 675)])
-    v.rue("rue_quai", "ruelle", [("quai_commerce", -1450, 517), (-1464, 544), (-1450, 572), ("rue_filets", -1460, 598)])
+    v.rue("rue_quai", "ruelle", [("quai_commerce", -1451, 517), (-1466, 543), (-1458, 572), ("rue_filets", -1463, 598)])
     v.rue("rue_gare", "rue", [("rue_filets", -1169, 656), (-1158, 660), (-1148, 660)])
     v.place("place_port", [(-1346, 550), (-1318, 541), (-1318, 575), (-1334, 594), (-1352, 580), (-1356, 564)], "paves")
     v.tracer()
@@ -49,7 +49,7 @@ def dessiner():
     v.poser("capitainerie", -1326, 508, 0, y=Y, **B)
     v.poser("atelier_naval", -1392, 516, 2, y=Y, route=1, **B)
     v.sur("entrepot_brique", "quai_commerce", (-1484, 519), "d", retrait=1, style="industrie")
-    v.poser("entrepot_frigo", -1452, 547, 2, style="industrie")
+    v.poser("entrepot_frigo", -1449, 547, 2, style="industrie")
     v.sur("hangar_charpente", "rue_bastions", (-1514, 616), "d", retrait=2, style="industrie")
     v.sur("douane", "quai_commerce", (-1290, 543), "d", retrait=1, style="public")
     v.sur("bar_port", "quai_commerce", (-1374, 566), "d", retrait=1, style="mitoyen")
@@ -108,7 +108,7 @@ def dessiner():
     J.garees(v)
     J.scenes_de_rue(v, 7)
     J.vie_de_rue(v)
-    W.arbres_modeles(v)
+    J.arbres_modeles(v)
     v.sauver()
     return v
 

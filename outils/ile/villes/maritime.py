@@ -29,7 +29,7 @@ VUES = [
     ["plateforme_arrivee", -1872, 70, 397, 160, -10], ["plateforme_ponton", -1890.5, 65.7, 357.5, 205, -28], ["plateforme_pont_principal", -1891, 82.7, 355, 218, -6], ["plateforme_derrick", -1890, 97.7, 340, 228, -14],
     ["plateforme_helisurface", -1899, 106.7, 342, 140, 8], ["plateforme_refectoire", -1899, 82.7, 351, 128, 6], ["plateforme_commande", -1912.5, 97.7, 326.5, 238, 8], ["plateforme_porte_rouge", -1887, 74.7, 344.5, 270, 0],
     ["plateforme_salle_rouge", -1875, 74.7, 349.5, 228, 10], ["labo_ponton", 1809, 66, 1760, 215, 2], ["labo_dehors", 1897, 44, 1780, 138, 12], ["labo_escalier", 1838.6, 49.7, 1723.6, 20, 24], ["labo_dome", 1831, 30.7, 1733, 222, -12],
-    ["labo_paillasses", 1827, 30.7, 1706.4, 215, 4], ["labo_bassin", 1860, 33.5, 1714, 320, 18], ["labo_module_noye", 1803.5, 30.7, 1748.5, 20, 16], ["labo_porte_bleue", 1803.5, 30.7, 1705, 180, 0], ["labo_chambre_forte", 1811.5, 30.7, 1700.4, 138, 8],
+    ["labo_paillasses", 1827, 30.7, 1706.4, 215, 4], ["labo_bassin", 1860, 33.5, 1714, 320, 18], ["labo_module_noye", 1803.5, 30.7, 1748.5, 20, 16], ["labo_porte_bleue", 1803.5, 30.7, 1705, 180, 0], ["labo_chambre_forte", 1803.5, 30.7, 1699.8, 215, 8],
     ["phare", -1408, "+1.7", 1522, 70, -14], ["cargo", -880, "+1.7", 1640, 70, -8],
 ]
 
@@ -49,7 +49,12 @@ class _Terrain:
         a = self.T["eau"][z + 2048, x + 2048] > self.T["h"][z + 2048, x + 2048]
         return self.T["occupe"][z + 2048, x + 2048] in (0, 3, 8) and bool(a) == eau and (x, z) not in self.pris
 
-    def objet(self, x, z, nom, face="south", force=False, y=None, **props):
+    def ecart(self, x, z):
+        """Marche que ferait un objet posé là, en huitièmes de bloc : 0 quand le sol tombe juste."""
+        n = int(self.T["n"][z + 2048, x + 2048])
+        return min(n, 8 - n)
+
+    def objet(self, x, z, nom, face="south", force=False, y=None, marche=4, **props):
         """nom : conteneur (t3_…), décor (table_rustique) ou bloc écrit en entier (« d:rocher », « orange_wool »)."""
         import blocs as B
         from volume import CONT, Volume
@@ -66,7 +71,7 @@ class _Terrain:
             return False
         g = self.h(x, z)
         if y is None:
-            if max(abs(self.h(*q) - g) for q in sols) > (1 if force else 0):
+            if max(abs(self.h(*q) - g) for q in sols) > (1 if force else 0) or max(self.ecart(*q) for q in sols) > marche:
                 return False
             for a, b in sols:                                               # assise plate, sans demi-couche dessous
                 self.T["h"][b + 2048, a + 2048] = g
@@ -80,12 +85,13 @@ class _Terrain:
         return True
 
     def pres(self, x, z, nom, face="south", rayon=6, **k):
-        """La première place libre autour de (x, z), en s'éloignant."""
-        for r in range(rayon + 1):
-            for a in range(-r, r + 1):
-                for b in range(-r, r + 1):
-                    if max(abs(a), abs(b)) == r and self.objet(x + a, z + b, nom, face, **k):
-                        return True
+        """La première place libre autour de (x, z), en s'éloignant ; d'abord là où l'objet ne ferait pas de marche avec le sol."""
+        for marche in (1, 2, 4):
+            for r in range(rayon + 1):
+                for a in range(-r, r + 1):
+                    for b in range(-r, r + 1):
+                        if max(abs(a), abs(b)) == r and self.objet(x + a, z + b, nom, face, marche=marche, **k):
+                            return True
         return False
 
     def cloture(self, x0, z0, x1, z1, recul=3, chute=6, bloc="spruce_fence"):
@@ -162,7 +168,7 @@ def amenager(T, poses):
     # plage du cargo : la cargaison rejetée par la mer, un camp de récupérateurs, du bon butin pour qui longe le rivage
     for x, z, n, f in ((-911, 1613, "orange_wool", ""), (-909, 1614, "orange_wool", ""), (-903, 1628, "iron_block", ""), (-908, 1636, "orange_wool", ""), (-893, 1637, "terracotta", ""), (-915, 1604, "terracotta", ""), (-888, 1645, "orange_wool", ""),
                        (-906, 1619, "t3_caisse_douane", "east"), (-897, 1639, "t4_caisse_bois_longue", "north"), (-911, 1637, "t3_bouee_sauvetage", "south"), (-884, 1648, "t2_tonneau", "west"), (-913, 1599, "t2_glaciere", "east"),
-                       (-901, 1634, "filet_peche", "east"), (-890, 1641, "casier_peche", "south"), (-899, 1622, "touret_cable", "south"), (-905, 1641, "d:tas_fer[taille=moyen]", ""), (-881, 1652, "d:bouee_sauvetage", "")):
+                       (-901, 1634, "filet_peche", "east"), (-890, 1641, "casier_peche", "south"), (-899, 1622, "touret_cable", "south"), (-900, 1630, "d:tas_fer[taille=moyen]", ""), (-881, 1652, "d:bouee_sauvetage", "")):
         p(x, z, n, f or "south", 4)
     p(-893, 1606, "lit_camp_militaire", "west"); p(-896, 1604, "t1_fut_brule"); p(-898, 1607, "caisse_materiel_polaire", "east"); p(-894, 1610, "t3_sac_tactique", "north"); p(-900, 1604, "chaise_bois", "east"); p(-899, 1590, "vehicules_pick_up", "south", 10)
     # en mer : des bouées autour des lieux et du cargo

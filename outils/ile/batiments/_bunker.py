@@ -378,9 +378,19 @@ def _poser_forme(v, forme, x, z, dessus, dur=True):
     return True
 
 
+def _au_hasard(v, F, alea, familles, x, z, dessus):
+    """Pose une forme prise dans la première famille qui existe (nom exact, sinon début de nom)."""
+    for k in familles:
+        l = F.get(k) or [f for q in sorted(F) if q.startswith(k) for f in F[q]]
+        if l:
+            return _poser_forme(v, l[int(alea.integers(len(l)))], int(x), int(z), dessus)
+    return False
+
+
 def planter(v, alea, dessus, permis, essences, espace=4.6, sousbois=0.05, rochers=0.0012):
     """Forêt sur la butte. permis[z, x] : pied d'arbre possible ; essences : {famille: poids} ; espace : distance entre troncs. -> nombre d'arbres."""
     F = formes()
+    essences = {k: w for k, w in essences.items() if F.get(k)} or {next(iter(F)): 1.0}      # les familles changent : on prend celles qui existent
     noms, poids = list(essences), np.array(list(essences.values()), float)
     poids /= poids.sum()
     pts = np.argwhere(permis & (dessus > -50))
@@ -405,11 +415,11 @@ def planter(v, alea, dessus, permis, essences, espace=4.6, sousbois=0.05, rocher
             continue
         y = int(dessus[z, x]) + 1
         if r < rochers:
-            _poser_forme(v, F["rocher_moussu"][int(alea.integers(0, 5))], int(x), int(z), dessus)
+            _au_hasard(v, F, alea, ("rocher_moussu", "rocher"), x, z, dessus)
         elif r < rochers + 0.0012:
-            _poser_forme(v, F["souche_oak"][int(alea.integers(4))] if alea.random() < 0.5 else F["couche_oak"][int(alea.integers(3))], int(x), int(z), dessus)
+            _au_hasard(v, F, alea, ("souche", "couche_oak", "couche"), x, z, dessus)
         elif r < rochers + 0.004:
-            _poser_forme(v, F["buisson_vert"][int(alea.integers(8))], int(x), int(z), dessus)
+            _au_hasard(v, F, alea, ("buisson_vert", "buisson"), x, z, dessus)
         elif r < rochers + 0.004 + sousbois and v.lire(int(x), y, int(z)) == 0:
             v.pose(int(x), y, int(z), "fern" if alea.random() < 0.45 else "grass")
     return n

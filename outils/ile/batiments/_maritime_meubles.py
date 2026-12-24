@@ -13,7 +13,7 @@ from collections import deque
 import numpy as np
 
 import blocs as B
-from volume import CONT, OPP, PROPS, SANS_CORPS, VEC, cellule
+from volume import CONT, PROPS, SANS_CORPS, VEC, cellule
 
 FACES = ("south", "west", "north", "east")
 _VITRES = ("pane", "glass", "verriere", "hublot", "bars", "grillage", "barreaux")

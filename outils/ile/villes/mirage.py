@@ -14,10 +14,10 @@ O = 2048
 
 
 # photos du vrai jeu : nom, x, hauteur de l'œil ("+" : au-dessus du sol), z, lacet, tangage
-VUES = [["porte_ouest", 1152, "+1.7", 285, 270, -5], ["grande_rue", 1206, "+1.7", 281, 270, -2], ["place_du_puits", 1300, "+1.7", 288, 180, -4], ["souk_allee", 1300.5, 72.62, 237, 180, -3], ["souk_coupole", 1300.5, 72.62, 222, 180, -15],
-        ["medina_placette", 1232.5, 74.62, 215.5, 150, -2], ["medina_ruelle", 1231.5, 74.62, 244, 180, -4], ["medina_toits", 1249, 86.7, 222, 110, 14], ["riad", 1449.5, 68.62, 208.5, 115, -4], ["palais_jardin", 1369.4, 70.62, 253.5, 270, -6],
-        ["palais_audience", 1388.4, 70.62, 253.5, 270, -12], ["fort_porterie", 1438, "+1.7", 425, 280, -10], ["fort_cour", 1482, 81.62, 429.5, 270, -6], ["fort_poudriere", 1524.5, 76.6, 412, 305, 2],
-        ["oasis_canal", 1158, "+1.7", 244, 60, 0], ["caravanserail", 1211.5, 76.62, 142, 180, -6]]
+VUES = [["porte_ouest", 1152, "+1.7", 285, 270, -5], ["grande_rue", 1202, "+1.7", 281, 270, -2], ["passage_terrasse", 1229.2, 86.62, 287, 185, 8], ["place_du_puits", 1300, "+1.7", 289, 180, -4],
+        ["souk_allee", 1300.5, 72.62, 237, 180, -3], ["cafe", 1322.5, 72.62, 239.4, 180, 2], ["medina_toits", 1229.5, 82.62, 237.5, 270, 22], ["palais_bibliotheque", 1388.6, 75.62, 238.4, 230, 10],
+        ["fort_porterie", 1424, "+1.7", 418, 290, -8], ["fort_reserve", 1514, 81.62, 455.4, 240, 10], ["fort_poudriere", 1525.4, 76.62, 417.4, 200, 6], ["dispensaire_pharmacie", 1326.4, 72.62, 314.6, 285, 12],
+        ["hammam", 1314.4, 73.62, 157.5, 135, -8], ["caravanserail", 1211.5, 76.62, 142, 180, -6]]
 
 
 def _rempart(v, segments, x, z, sens, y):
@@ -66,7 +66,8 @@ def dessiner():
     v.rue("rue_fort", "piste", [(1322, 284), (1342, 296), (1360, 318), (1382, 338), (1404, 354), (1419, 376), (1422, 400), (1425, 418), (1437, 430)], onde=(2.0, 60), mat="sable")
     v.rue("rue_sud", "rue", [d1, (1158, 440), (1190, 426), (1226, 414), (1258, 398), (1284, 372), (1296, 340), (1298, 312), (1300, 290)], mat="use")
     v.rue("route_nord", "piste", [p1, (1178, 52), (1200, 84), (1230, 104), (1254, 126), (1264, 152), (1265, 176)], mat="sable")
-    v.rue("rue_palais", "rue", [(1338, 264), (1343, 247), (1341, 226), (1350, 211), (1376, 214), (1400, 219), (1424, 224), (1446, 236), (1462, 256)], **med)
+    v.rue("rue_palais", "rue", [(1338, 264), (1343, 247), (1341, 226), (1350, 211), (1376, 214), (1400, 219)], **med)
+    v.rue("piste_villas", "piste", [(1400, 219), (1426, 222), (1450, 230), (1466, 250), (1468, 274), (1456, 298), (1438, 318), (1420, 336), (1407, 355)], R=18, mat="sable")
     v.place("place_puits", [(1270, 251), (1330, 251), (1336, 262), (1331, 284), (1318, 292), (1284, 292), (1270, 284), (1267, 266)], "dalle_sable")
     v.tracer()
     # ------------------------------------------------------------------ souk en croix (centre 1300, 215)
@@ -82,7 +83,7 @@ def dessiner():
     v.poser("desert_souk_porte", 1324, 206, 3, 1, **s)
     # ------------------------------------------------------------------ médina
     v.poser("desert_medina_ouest", 1203, 190, 0, 0, style="rien", y=72)
-    v.poser("desert_medina_sud", 1226, 308, 0, 0, style="rien", y=71)
+    v.poser("desert_medina_sud", 1226, 308, 0, 0, style="rien", y=71, degats=2)
     v.poser("desert_medina_nord", 1340, 160, 0, 0, style="rien", y=69)
     # rangées de maisons étroites sur la Grande Rue (mitoyennes : pas de 9)
     #   (echoppe 0 ou 1 : boutique sous une toile ; ouvert : côtés où la terrasse communique avec la voisine)
@@ -93,12 +94,12 @@ def dessiner():
     # passage habité entre les deux rangées, toiles en travers, marchandises devant les façades, voitures laissées là
     R = dict(style="rien", verifier=False, route=1)
     v.poser("desert_sabat", 1226, 268, 1, 0, y=71, chevauche=True, **R)
-    for x, z, y, d in ((1207, 271, 71, 1), (1216, 271, 71, 0), (1242, 268, 70, 1)):
-        v.poser("desert_toile_rue", x, z, 1, d, y=y, o_dechire=d, chevauche=True, **R)
     for x, z, q, g, a in ((1214, 272, 0, 3, "safran"), (1240, 269, 0, 1, None), (1254, 267, 0, 4, "bleue"), (1206, 285, 2, 0, None), (1215, 285, 2, 4, "rouge"), (1242, 282, 2, 2, None), (1200, 290, 2, 1, None)):
         v.poser("desert_marchandises", x, z, q, g, o_genre=g, **dict(R, **({"o_auvent": a} if a else {})))
     v.poser("desert_epave_rue", 1244, 271, 1, 0, o_genre=0, **R)
     v.poser("desert_epave_rue", 1201, 274, 0, 1, o_genre=1, **R)
+    for x, z, y, d in ((1207, 271, 71, 1), (1216, 271, 71, 0), (1242, 268, 70, 1)):
+        v.poser("desert_toile_rue", x, z, 1, d, y=y, o_dechire=d, chevauche=True, **R)
     v.poser("desert_maison_potier", 1267, 184, 1, 0, style="rien", verifier=False, y=70)
     v.poser("desert_cafe", 1311, 225, 0, 0, style="rien", verifier=False, y=70)
     v.poser("desert_maison_medina", 1311, 184, 0, 3, style="rien", verifier=False, y=70, chevauche=True)
@@ -106,7 +107,7 @@ def dessiner():
     # ------------------------------------------------------------------ palais, belles demeures
     v.poser("desert_palais", 1352, 230, 1, 0, style="rien", y=68)
     v.poser("desert_maison_riche", 1398, 174, 0, 0, style="rien", y=67)
-    v.poser("desert_maison_riche", 1404, 240, 2, 1, style="rien", y=66)
+    v.poser("desert_maison_riche", 1404, 240, 2, 1, style="rien", y=66, degats=2)
     v.poser("desert_maison_patio", 1434, 194, 0, 2, style="rien", y=66)
     # ------------------------------------------------------------------ porte de l'ouest, remparts, fort
     v.poser("desert_porte_ville", 1184, 265, 1, 0, style="rien", verifier=False, y=70, route=1)
@@ -115,13 +116,13 @@ def dessiner():
     _rempart(v, ["m", "r", ".", "m", "r"], 1199, 174, "e", 72)
     v.poser("desert_fort", 1460, 394, 1, 0, style="rien", verifier=False, y=79)
     # ------------------------------------------------------------------ services : hammam derrière le souk, dispensaire et grenier au sud de la place, école
-    v.poser("desert_hammam", 1297, 150, 0, 0, style="rien", y=71)
+    v.poser("desert_hammam", 1297, 150, 0, 0, style="rien", y=71, degats=1)
     v.poser("desert_dispensaire", 1307, 299, 1, 0, style="rien", y=70)
     v.poser("desert_grenier", 1307, 331, 1, 0, style="rien", y=70)
     v.poser("desert_ecole", 1216, 367, 0, 0, style="rien", y=72, degats=1)
     v.poser("desert_station", 1146, 393, 0, 0, style="rien", y=72)
     # ------------------------------------------------------------------ hors les murs : caravansérail, tour, fermes de l'oasis, quartier du sud
-    v.poser("desert_caravanserail", 1190, 114, 0, 0, style="rien", y=74)
+    v.poser("desert_caravanserail", 1190, 114, 0, 0, style="rien", y=74, degats=1)
     v.poser("desert_tour_guet", 1150, 108, 0, 0, style="rien", y=74)
     v.poser("desert_ferme_oasis", 1134, 318, 0, 0, style="rien", y=68)
     v.poser("desert_ferme_oasis", 1140, 152, 0, 1, style="rien", y=72, degats=1)
@@ -139,7 +140,8 @@ def dessiner():
                                ("desert_ruine_pise", 1420, 300, 0, 0, {}), ("desert_ruine_pise", 1450, 336, 1, 1, {}), ("desert_ruine_pise", 1284, 108, 3, 2, {}), ("desert_ruine_pise", 1282, 424, 2, 3, {}), ("desert_ruine_pise", 1356, 118, 0, 4, {}),
                                ("desert_arche", 1352, 344, 3, 0, {}), ("desert_abri_berger", 1398, 402, 0, 0, {}), ("desert_abri_berger", 1440, 128, 2, 1, {}),
                                ("desert_muret", 1406, 330, 0, 0, {}), ("desert_muret", 1378, 372, 1, 1, {}), ("desert_muret", 1270, 128, 0, 2, {}), ("desert_muret", 1176, 356, 1, 3, {}), ("desert_muret", 1338, 134, 0, 4, {})):
-        v.poser(nom, x, z, q, g, style="rien", verifier=False, route=1, **o)
+        plat = {"y": 70} if 1266 <= x <= 1330 and 250 <= z <= 290 else {}                # la place est un plateau
+        v.poser(nom, x, z, q, g, style="rien", verifier=False, route=1, **plat, **o)
     v.parcelles()
     v.des.sol[:] = 0                                                  # les sols sont faits par `amenager`, plus bas
     return v
@@ -195,7 +197,7 @@ def amenager(T, poses):
     lac = _dans(PLACE, xx, zz)
     d = (_dans(MURS, xx, zz) | lac) & ~bati & ~mouille & (occ != 4) & (occ != 5)
     H = h + 1 + n / 8.0
-    coeur = nd.binary_erosion(lac, iterations=4) & (xx < 1331) & ~bati
+    coeur = nd.binary_erosion(lac, iterations=1) & ~bati
     fixe = ~d | coeur
     H0 = np.where(coeur, 71.0, H)
     H = H0.copy()

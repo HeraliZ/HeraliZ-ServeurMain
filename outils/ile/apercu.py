@@ -10,6 +10,7 @@ En Python :  from apercu import scene, vue, coupe, planche, piece_vues ; sc = sc
 Les props pas encore livrés sont des boîtes gris-bleu à la bonne taille (bande claire = devant) ; leur vrai modèle est pris dès qu'il existe dans
 le dépôt ou dans $S/ile/props/assets/heraliz_decors/ (blockstates, models, textures)."""
 import os
+import lzma
 import sys
 S = "atelier"
 VENV = S + "/b15_visuel/venv/bin/python"
@@ -67,8 +68,8 @@ def pile():
 
 
 # ------------------------------------------------------------------------------------------ modèles : conteneurs fins, boîtes provisoires, lits
-_ix = {l.split()[0]: (int(l.split()[1]), int(l.split()[2])) for l in open(S + "/villes_est/cache/conteneurs.txt")}
-_ma = np.fromfile(S + "/villes_est/cache/conteneurs.bin", ">f4").reshape(-1, 25).astype(np.float64)
+_ix = {l.split()[0]: (int(l.split()[1]), int(l.split()[2])) for l in open(ICI / "donnees/conteneurs_dessin.txt")}
+_ma = np.frombuffer(lzma.decompress((ICI / "donnees/conteneurs_dessin.bin.xz").read_bytes()), ">f4").reshape(-1, 25).astype(np.float64)
 PAGES = ["loot_hd", "loot_hd_civil", "loot_hd_usure", "loot_hd_t1a", "loot_hd_t1b", "loot_hd_t2b", "loot_hd_t3b", "loot_hd_t4b", "loot_hd_t56"]
 COUL, _cid, _mem, _ext, _reel = [], {}, {}, {}, {}
 

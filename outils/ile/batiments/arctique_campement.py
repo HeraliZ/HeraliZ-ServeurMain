@@ -53,7 +53,7 @@ def arctique_igloo(v, alea, o):
         for z in range(v.p):
             r = math.hypot(x - cx, z - cz)
             if R - 0.6 <= r < R + 1.9 and v.lire(x, 1, z) == 0 and not (abs(x - cx) < 4 and z > cz + 4):
-                v.pose(x, 1, z, "snow[layers=%d]" % int(max(1, min(7, (R + 1.9 - r) * 3 + n[z, x]))))
+                v.pose(x, 1, z, COUCHE % int(max(1, min(7, (R + 1.9 - r) * 3 + n[z, x]))))
 
 
 def tente_pyramide(v, cx, cz, r, h, mat, porte="s"):
@@ -115,9 +115,9 @@ def arctique_campement(v, alea, o):
         for z in range(18, 25):
             h = 2.6 - 0.62 * math.hypot(x - 9.5, z - 21) + n[z, x] * 0.35
             if h > 0.2:
-                v.pose(x, 1, z, PO if h > 0.9 and n[z, x] < 0.2 else NEIGE if h > 0.9 else "snow[layers=%d]" % max(1, int(h * 8)))
+                v.pose(x, 1, z, PO if h > 0.9 and n[z, x] < 0.2 else NEIGE if h > 0.9 else COUCHE % max(1, int(h * 8)))
                 if h > 1.4:
-                    v.pose(x, 2, z, "snow[layers=%d]" % int(min(7, (h - 1) * 6)))
+                    v.pose(x, 2, z, COUCHE % int(min(7, (h - 1) * 6)))
     v.pose(13, 1, 21, "air") if v.lire(13, 1, 21) > 1 else None
     v.conteneur(14, 1, 21, "t5_sac_parachute", "east")
     # foyer, sièges, traîneaux, caisses, fanions
@@ -128,7 +128,7 @@ def arctique_campement(v, alea, o):
         for z in range(v.p):
             r = min(abs(z - z0), abs(z - z1)) if x0 - 1 <= x <= x1 + 1 else 9
             if v.lire(x, 1, z) == 0 and r <= 2 and (z < z0 or z > z1):
-                v.pose(x, 1, z, "snow[layers=%d]" % int(max(1, min(7, 5 - r * 2 + n[z, x]))))
+                v.pose(x, 1, z, COUCHE % int(max(1, min(7, 5 - r * 2 + n[z, x]))))
 
 
 @batiment("arctique_pomme", "arctique", (11, 11, 13), niveau=4, zones=("arctique",), cave=3, variantes=3, note="refuge rouge en coque ronde sur quatre pieds : deux couchettes, un poêle, une radio")
@@ -199,7 +199,7 @@ def arctique_garde(v, alea, o):
         for z in range(v.p):
             r = math.hypot(x - 7, z - 7)
             if 4.4 < r < 6.2 and v.lire(x, 1, z) == 0 and abs(x - 7) > 1:
-                v.pose(x, 1, z, "snow[layers=%d]" % int(max(1, min(6, (6.2 - r) * 3 + n[z, x]))))
+                v.pose(x, 1, z, COUCHE % int(max(1, min(6, (6.2 - r) * 3 + n[z, x]))))
     neige(v, 0, 0, 24, 18, 5, 0.6, 3)
 
 
@@ -247,7 +247,7 @@ def arctique_conteneurs(v, alea, o):
             if b >= 2:
                 v.pose(x, 1, z, TASSEE)
             elif b > 0:
-                v.pose(x, 1, z, "snow[layers=%d]" % int(max(1, min(7, b * 4))))
+                v.pose(x, 1, z, COUCHE % int(max(1, min(7, b * 4))))
 
     def boite(x, y, z, l, col, sens, ouvert=False):
         """Conteneur de 3 de large (dehors), long de l, portes au bout est (e) ou sud (s)."""

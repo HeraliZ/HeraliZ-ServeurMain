@@ -8,11 +8,12 @@ POSES = [
 ]
 
 VUES = [
-    ["egouts_galerie", -451, 53.62, 1556.5, 270, 4],
-    ["egouts_bassin", -420.6, 53.62, 1548.5, 315, 8],
-    ["egouts_campement", -344.4, 53.62, 1660.5, 52, 8],
-    ["egouts_refuge", -312.5, 53.62, 1607.5, 150, 8],
-    ["egouts_pompes", -361.4, 53.62, 1615.5, 52, 8],
+    ["egouts_galerie", -451, 54.62, 1556.5, 270, 4],
+    ["egouts_bassin", -408.2, 54.62, 1548.4, 52, 10],
+    ["egouts_pilier", -360.2, 54.62, 1564.4, 52, 10],
+    ["egouts_campement", -280.2, 54.62, 1580.4, 52, 10],
+    ["egouts_refuge", -312.5, 54.62, 1607.5, 150, 8],
+    ["egouts_pompes", -361.2, 54.62, 1615.4, 52, 10],
 ]
 
 
@@ -56,10 +57,11 @@ def _pied_du_pic(T, w, p, v, neuf, cible, dist, F, voie):
     if voie.any():
         poids = poids * np.clip((nd.distance_transform_edt(~voie) - 3) / 6, 0, 1)
     # éboulis : talus de 3 à 8 de haut au pied des parois, des langues de 8 à 22 de long
-    haut, large = 2.0 + 6.5 * n1 ** 1.4, 7 + 15 * n3
-    talus = haut * np.clip(1 - dist / large, 0, 1) ** 1.5 * poids
+    n4 = bruit(4.5)
+    haut, large = 0.5 + 9.5 * n1 ** 1.5, 3 + 24 * np.clip(n3 * 1.5 - 0.35, 0, 1) + 7 * n4
+    talus = haut * np.clip(1 - dist / large, 0, 1) ** 1.35 * poids
     gradin = np.where(n2 > 0.56, np.ceil(talus / 2.0) * 2.0, talus)              # ressauts : bancs de roche de deux blocs
-    neuf = np.where(~F & (dist < 24) & (neuf > cible - 6), np.maximum(neuf, cible + gradin), neuf)
+    neuf = np.where(~F, neuf + gradin, neuf)                                      # posé SUR la pente : aucune marche là où l'éboulis s'arrête
     # au sud, la pente part du pied même du piton
     bas = p["z"] + D + p["p"]
     sud = np.clip((zz - (bas - 9)) / 9, 0, 1) * np.clip((xx - (p["x"] + D - 26)) / 16, 0, 1) * np.clip((p["x"] + D + p["l"] + 10 - xx) / 16, 0, 1) * np.clip((nd.distance_transform_edt(~aire) - 5) / 8, 0, 1)
@@ -70,7 +72,7 @@ def _pied_du_pic(T, w, p, v, neuf, cible, dist, F, voie):
     m = T["mat"][w].copy()
     libre = ~F & ~voie & ~aire & (T["eau"][w] < -90)
     roc = libre & ((gradin > 0.5) & (n2 > 0.56) | (sud > 0.35) & (dist < 34) & (n3 > 0.30))
-    pierrier = libre & (gradin > 0.35) & ~roc & (n1 > 0.32)
+    pierrier = libre & (gradin > 0.5) & ~roc & (n4 > 0.5) & (dist < 1 + large * 0.7)
     m[pierrier] = MA.GALETS
     m[roc] = np.where(n3 > 0.62, MA.ROCHE_BRUNE, MA.FALAISE)[roc] if hasattr(MA, "ROCHE_BRUNE") else MA.FALAISE
     T["mat"][w] = m

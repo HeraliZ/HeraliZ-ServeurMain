@@ -17,7 +17,7 @@ O, E, N, S = 1494, 1688, -1195, -1015                                    # parap
 RX, RZ = 1576, -1126                                                     # coin de la rotonde
 PORTE_D7 = (1487.3, -964.2)
 R1 = [PORTE_D7, (1495, -973), (1509, -981), (1527, -984), (1545, -986), (1559, -991), (1568, -999), (1570, -1008)]
-R2 = [(1545, -986), (1572, -983), (1600, -980), (1628, -974), (1652, -964), (1673, -950), (1689, -935), (1694, -922), (1688, -914), (1677, -911)]
+R2 = [(1567, -988), (1581, -985), (1602, -980), (1628, -973), (1652, -963), (1673, -950), (1689, -935), (1694, -922), (1688, -914), (1677, -911)]
 R3 = [(1509, -981), (1492, -993), (1479, -1016), (1474, -1045), (1468, -1075), (1458, -1098), (1451, -1113)]
 C1 = [(1570, -1026), (1570, -1038), (1574, -1052), (1583, -1066), (1589, -1078), (1590, -1088)]
 C2 = [(1573, -1050), (1563, -1057), (1554, -1063), (1545, -1066)]
@@ -130,7 +130,7 @@ def amenager(T, poses):
         bloc(x, y + h, z, "u:lampadaire_tete%s[facing=%s]" % ("_allumee" if allume else "", f)); s.pris.add((x, z))
 
     def arbre(x, z, espece, forme, quarts):
-        if espece not in A3.FICHES or not s.libre(x, z):
+        if espece not in A3.FICHES or occ[z + 2048, x + 2048] not in (0, 3, 8):
             return
         y = s.haut(x, z)
         for a, b, c, e in A3.blocs(espece, forme % len(A3.FICHES[espece]), quarts):
@@ -139,8 +139,9 @@ def amenager(T, poses):
     # ------------------------------------------------------------------ dehors : barrage de police devant la porte, parking des visiteurs
     for x, z, n, f, rt in ((1560, -994, "vehicules_voiture_de_police", "e", 1), (1578, -995, "vehicules_voiture_de_police", "s", 1), (1568, -991, "t3_herse_cloutee", "s", 1), (1566, -991, "d:barricade", "s", 1),
                            (1567, -1003, "t3_caisse_police", "s", 1), (1573, -1000, "t3_loot_police_3", "e", 1), (1572, -990, "d:barricade", "s", 1), (1573, -990, "d:barricade", "s", 1), (1583, -994, "sacs_sable", "s", 1),
-                           (1584, -994, "sacs_sable", "s", 1), (1585, -994, "sacs_sable", "s", 1), (1584, -997, "t4_caisse_radio", "s", 1), (1546, -998, "u:epave_brulee", "e", 1), (1555, -997, "t3_malle_balisage", "s", 1)):
+                           (1584, -994, "sacs_sable", "s", 1), (1585, -994, "sacs_sable", "s", 1), (1584, -997, "t4_caisse_radio", "s", 1), (1555, -997, "t3_malle_balisage", "s", 1)):
         objet(x, z, n, f, rt)
+    s.grand(1546, -997, "autocar_accidente", "east") if hasattr(s, "grand") else None                      # le car de transfert, en travers du bas-côté
     P = {(x, z) for x in range(1512, 1541) for z in range(-1003, -991) if ((x - 1526) / 14.5) ** 4 + ((z + 997) / 6.0) ** 4 < 1} | {(x, z) for x in range(1521, 1531) for z in range(-993, -985)}
     dalle(P, "ASPHALTE_USE")
     for x in range(1514, 1540, 4):
@@ -156,14 +157,37 @@ def amenager(T, poses):
             if (x, z) in P and s.libre(x, z):
                 bloc(x, s.haut(x, z) - 1, z, "d:marquage_blanc")
     objet(1522, -1040, "vehicules_bus_bleu", "s"); objet(1532, -1040, "vehicules_voiture_de_police", "n"); objet(1541, -1039, "vehicules_voiture_civile_1_rouge", "s"); objet(1527, -1032, "t3_jerricans_essence", "s")
-    # ------------------------------------------------------------------ avant-cour : barricade des mutins en travers de l'allée, un passage à droite
+    # ------------------------------------------------------------------ avant-cour : barricade des mutins en travers de l'allée, un passage à droite ; le fourgon qu'ils ont renversé contre
     for x, z, n, f in ((1562, -1041, "casier_militaire_tombe", "s"), (1564, -1040, "table_renversee", "s"), (1566, -1040, "d:barricade", "s"), (1567, -1040, "d:barricade", "s"), (1568, -1041, "matelas_brule", "s"),
                        (1569, -1040, "t1_fut_brule", "s"), (1570, -1041, "table_renversee", "s"), (1572, -1041, "bureau_renverse", "s"), (1566, -1044, "t3_loot_prison_1", "e"), (1578, -1040, "t3_boucliers", "s"),
-                       (1580, -1039, "t3_loot_police_1", "s"), (1577, -1036, "t3_sac_tactique", "s")):
+                       (1580, -1039, "t3_loot_police_1", "s"), (1577, -1036, "t3_sac_tactique", "s"), (1559, -1046, "vehicules_camionnette_verte", "e"), (1563, -1049, "t3_caisse_douane", "s"), (1555, -1050, "t3_loot_prison_4", "s")):
         objet(x, z, n, f, True)
-    for x, z, n, f in ((1553, -1070, "d:banc_parc", "e"), (1553, -1058, "d:banc_parc", "e"), (1579, -1082, "d:banc_parc", "s"), (1604, -1062, "d:banc_parc", "o"), (1562, -1088, "d:banc_parc", "s"),
-                       (1546, -1072, "t1_poubelle_metal", "s"), (1608, -1088, "t1_bac_roulant", "s")):
+    for x, z, n, f in ((1553, -1070, "d:banc_parc", "e"), (1553, -1058, "d:banc_parc_casse", "e"), (1579, -1082, "d:banc_parc", "s"), (1604, -1062, "d:banc_parc", "o"), (1562, -1088, "d:banc_parc_casse", "s"),
+                       (1546, -1072, "t1_poubelle_metal", "s"), (1608, -1090, "t1_bac_roulant", "s"), (1600, -1080, "chaise_bois_renversee", "s"), (1577, -1072, "cartons_eventres", "s"), (1569, -1066, "papiers_au_sol", "s"),
+                       (1594, -1054, "t1_fut_brule", "s"), (1597, -1056, "table_renversee", "s"), (1592, -1057, "d:barricade", "e"), (1582, -1058, "papiers_au_sol", "s"), (1605, -1046, "t2_sac_sport", "s"),
+                       (1550, -1074, "t3_sac_police", "s"), (1566, -1078, "papiers_au_sol", "s"), (1590, -1064, "d:pneu", "s"), (1591, -1064, "d:pneu", "s")):
         objet(x, z, n, f)
+    # au pied de l'aile A : matelas jetés des fenêtres, literie brûlée, pierres tombées de la corniche, cordes de draps
+    for x, z, n, f in ((1526, -1096, "matelas_brule", "s"), (1533, -1096, "d:chariot_linge", "s"), (1541, -1096, "matelas_brule", "e"), (1552, -1096, "chaise_bois_renversee", "s"), (1560, -1096, "matelas_brule", "s"), (1566, -1096, "t1_tas_vetements", "s"),
+                       (1530, -1096, "t1_matelas", "s"), (1547, -1096, "t1_sacs_poubelle", "s")):
+        objet(x, z, n, f)
+    for x, z, t in ((1528, -1097, "grand"), (1537, -1096, "moyen"), (1544, -1097, "grand"), (1545, -1096, "petit"), (1555, -1097, "moyen"), (1563, -1097, "grand"), (1569, -1096, "petit"), (1574, -1090, "moyen"), (1584, -1086, "petit")):
+        if s.libre(x, z):
+            bloc(x, s.haut(x, z), z, "d:gravats[taille=%s]" % t); s.pris.add((x, z))
+    # massifs : buissons taillés en rond devant l'administration et de part et d'autre de l'allée, haies basses crevées par endroits
+    for cx, cz, r in ((1551, -1053, 2), (1577, -1045, 2), (1599, -1070, 3), (1556, -1072, 2), (1586, -1036, 2), (1560, -1080, 2)):
+        for x in range(cx - r, cx + r + 1):
+            for z in range(cz - r, cz + r + 1):
+                d = math.hypot(x - cx, z - cz)
+                if d <= r + 0.3 and s.libre(x, z):
+                    y = s.haut(x, z)
+                    if d > r - 0.7:
+                        bloc(x, y, z, "stone_brick_slab[type=bottom]"); s.pris.add((x, z))
+                    else:
+                        bloc(x, y - 1, z, "podzol")
+                        if d > 0.5:
+                            bloc(x, y, z, ("fern", "grass", "fern")[(x + z) % 3])
+        arbre(cx, cz, "buisson", cx % 5, cz % 4)
     # ------------------------------------------------------------------ cour de service : camionnette de livraison, château d'eau, palettes, charbon de la chaufferie
     objet(1653, -1109, "vehicules_camionnette_jaune", "s", True); objet(1649, -1121, "t1_palette_cartons", "s"); objet(1650, -1124, "t2_caisses_pommes", "s"); objet(1613, -1168, "u:chateau_eau", "s")
     for x, z, n in ((1647, -1140, "d:tas_charbon[taille=grand]"), (1648, -1139, "d:tas_charbon[taille=moyen]"), (1647, -1138, "d:tas_charbon[taille=grand]"), (1648, -1141, "d:tas_charbon[taille=petit]")):
@@ -194,8 +218,8 @@ def amenager(T, poses):
             c = 1 if k % 2 else -1
             f = ("west", "east")[dz * c > 0] if abs(dz) > abs(dx) else ("north", "south")[dx * c < 0]
             lampadaire(int(round(x - dz * c * d)), int(round(z + dx * c * d)), f, allume=k % 4 == 1)
-    for x, z, e, f, t in ((1556, -1047, "chene", 1, 0), (1592, -1044, "chene", 0, 1), (1601, -1053, "chene", 2, 2), (1553, -1080, "chene", 3, 3), (1571, -1080, "chene", 2, 1), (1548, -1174, "epicea", 0, 0), (1548, -1163, "epicea", 2, 1),
-                          (1573, -1167, "epicea", 3, 2), (1510, -1090, "epicea", 0, 2), (1509, -1070, "epicea", 2, 0), (1509, -1058, "epicea", 3, 1), (1604, -1036, "chene", 1, 2), (1618, -1033, "chene", 2, 3)):
+    for x, z, e, f, t in ((1550, -1034, "hetre", 2, 0), (1594, -1044, "chene", 5, 1), (1603, -1055, "arbre_mort", 6, 2), (1553, -1082, "hetre", 0, 3), (1571, -1081, "chene", 2, 1), (1548, -1174, "pin", 0, 0), (1548, -1163, "pin", 3, 1),
+                          (1573, -1167, "pin", 2, 2), (1510, -1090, "pin", 4, 2), (1509, -1070, "pin", 1, 0), (1509, -1058, "pin", 3, 1), (1604, -1036, "chene", 1, 2), (1618, -1033, "bouleau", 2, 3), (1579, -1145, "arbre_mort", 2, 0)):
         arbre(x, z, e, f, t)
     # ------------------------------------------------------------------ sentier de la falaise : un banc, une corde d'évadé, une surprise
     for x, z, n, f, rt in ((1454, -1107, "d:banc_parc", "o", 2), (1457, -1119, "t2_sac_randonnee", "s", 2), (1479, -1022, "t1_corbeille_rue", "s", 0), (1700, -1128, "t4_sac_a_dos", "s", 0), (1706, -1060, "t3_loot_prison_4", "e", 0)):

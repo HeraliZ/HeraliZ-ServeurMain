@@ -3,7 +3,7 @@ import math
 import re
 
 from registre import batiment
-from _maritime import AIR, VEC, abimer, Brouillon, Coque, Repere, canot, combles, fenetre, gabarit, gros_oeuvre
+from _maritime import AIR, abimer, Brouillon, Coque, Repere, canot, combles, fenetre, gabarit, gros_oeuvre
 from _maritime_meubles import echanger, eclairer, fouiller, ranger
 
 G = "stone_bricks"
@@ -292,7 +292,7 @@ def entrepot_frigo(v, alea, o):
     echanger(v, {"t1_cagettes_marche": (None, "t1_cagettes_marche"), "nourriture3_loot_nourriture_1": None, "t2_congelateur_coffre": (None, "t2_congelateur_coffre"), "t1_vestiaire": ("t2_casiers_ecole_ouverts", None), "t2_glaciere": None})
     ranger(v, (2, 1, 3, 7, 11), ["nourriture3_etagere_conserves", "nourriture3_etagere_conserves_penchee", "nourriture2_etagere_conserves"]); ranger(v, (2, 1, 3, 7, 11), ["nourriture2_etagere_conserves_tombee"], milieu=True)
     fouiller(v, {"bureau_travail": "t2", "classeur_ouvert": "t2", "armoire_electrique_ouverte": "t3", "cartons_eventres": "t1"})
-    eclairer(v, (2, 1, 3, 29, 6, 18), "d:lampe_urgence", 4, 6)
+    eclairer(v, (2, 1, 3, 29, 6, 18), "d:lampe_urgence", 6, 8)
     v.entree(11, Z1 + 4, "south"); v.entree(X1 + 1, 5, "east", principale=False)
 
 

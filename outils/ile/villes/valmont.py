@@ -14,8 +14,8 @@ def amenager(T, poses):
     return U.amenager(ID, T, poses)
 
 
-VUES = [["vieux_pont", -724, "+1.7", 856, 268, 0], ["halle", -654, "+1.7", 862, 62, 0], ["rue_basse", -740, "+1.7", 850, 178, 0], ["rue_haute", -786, "+1.7", 822, 170, 2], ["montee_nord", -738, "+1.7", 812, 92, -4],
-        ["moulin", -716, "+1.7", 832, 300, 0], ["eglise", -650, "+1.7", 912, 25, -8], ["vue_du_bourg", -650, "+14", 930, 140, 8], ["mairie", -826, "+1.7", 872, 180, -6], ["rue_tanneurs", -745, "+1.7", 904, 180, 0],
+VUES = [["vieux_pont", -724, "+1.7", 856, 268, 0], ["halle", -654, "+1.7", 862, 62, 0], ["rue_basse", -740, "+1.7", 850, 178, 0], ["rue_haute", -783, "+1.7", 824, 172, 2], ["montee_nord", -738, "+1.7", 812, 92, -4],
+        ["moulin", -716, "+1.7", 832, 300, 0], ["eglise", -649, "+1.7", 914, 25, -6], ["vue_du_bourg", -650, "+14", 930, 140, 8], ["mairie", -826, "+1.7", 872, 180, -6], ["rue_tanneurs", -745, "+1.7", 904, 180, 0],
         ["ferme", -600, "+1.7", 812, 230, 2], ["champs", -624, "+1.7", 774, 200, 2], ["gare", -640, "+1.7", 990, 40, 0]]
 
 VIEUX = ["bourg_etroite", "bourg_galerie", "bourg_echoppe", "bourg_passage", "bourg_etroite", "bourg_galerie", "maison_colombages", "mitoyenne_porche", "bourg_echoppe", "pecheur_pierre"]
@@ -47,6 +47,7 @@ def dessiner():
     ilot = J.cases(v, [(-694, 784), (-676, 790), (-664, 815), (-672, 834), (-700, 846), (-716, 838), (-713, 798)])
     J.reserver(v, ilot)
     R(-722, 979, -598, 1034)
+    J.reserver(v, J.cases(v, [(-741, 894), (-708, 894), (-708, 936), (-756, 936), (-744, 916)]))      # le mail au bord de l'eau
     # grands bâtiments
     v.sur("ville_mairie", "grande_rue", (-828, 850), "g", retrait=2, style="public")
     v.poser("ville_eglise", -676, 931, 2, style="public")
@@ -120,7 +121,7 @@ def dessiner():
     J.garees(v, part=.22)
     J.scenes_de_rue(v, 5)
     J.vie_de_rue(v)
-    W.arbres_modeles(v)
+    J.arbres_modeles(v)
     v.sauver()
     return v
 

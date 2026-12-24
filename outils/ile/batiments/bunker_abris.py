@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import blocs as B  # noqa: E402
 from registre import batiment  # noqa: E402
 from volume import VEC, OPP, DROITE  # noqa: E402,F401
-from _bunker import oublier, Salle, passage, porte, garde, objet, bruit, lit_superpose, grille, ossature, nervures, escalier_droit, butte_fine, panneau  # noqa: E402,F401
+from _bunker import eclairer_noirs, oublier, Salle, passage, porte, garde, objet, bruit, lit_superpose, grille, ossature, nervures, escalier_droit, butte_fine, panneau  # noqa: E402,F401
 
 BETON, BRUT = "d:beton_banche", "c:beton_bunker"
 MARCHE, LARME = "polished_deepslate_stairs", "d:tole_larmee"
@@ -73,8 +73,9 @@ def abri_jardin(v, al, o):
     v.vide(6, 1, 2, 6, 2, 2)
     v.boite(5, 1, 1, 7, 1, 1, BRUT)
     v.pose(6, 1, 1, "spruce_trapdoor[facing=south,half=bottom,open=true]")
-    for x, z in ((4, 6), (8, 10)):
-        v.boite(x, 1, z, x, 2, z, "d:conduit")
+    for x, z in ((4, 6), (8, 10)):                                               # deux bouches d'aération, coiffées, qui trahissent l'abri
+        v.boite(x, 1, z, x, 4, z, "d:conduit")
+        v.pose(x, 5, z, "d:tole_larmee_dalle[type=bottom]")
     # dedans : couchettes à gauche, vivres à droite, radio, tinette derrière un rideau
     lit_superpose(v, 4, f + 1, 6, "south")
     lit_superpose(v, 4, f + 1, 9, "south")
@@ -91,10 +92,12 @@ def abri_jardin(v, al, o):
     s.plafond(2, 6, "d:lampe_suspendue[taille=petit]")
     # butte d'herbe au-dessus
     z, x = np.mgrid[0:v.p, 0:v.l].astype(float)
-    h = 2.6 * np.clip(1.25 - np.sqrt(((x - 6) / 5.2) ** 2 + ((z - 8) / 6.2) ** 2), 0, 0.8) / 0.8
+    h = 3.6 * np.clip(1.3 - np.sqrt(((x - 6) / 5.6) ** 2 + ((z - 8.5) / 7.0) ** 2), 0, 0.85) / 0.85 + bruit(al, x.shape, 3) * 0.25
     h[:, 4:9][14:] = 0
     h[0:4, 5:8] = 0
+    h = np.maximum(h, 0)
     butte_fine(v, h, np.where(bruit(al, h.shape, 3) > 0.8, 2, 0))
+    eclairer_noirs(v, 3, lambda x, y, z, h: v.pose(x, y, z, "d:lampe_suspendue[taille=petit]") or True, boite=(3, -6, 1, 9, -1, 18), maxi=12)
     tapis_herbe(v, al, 1, 1, 11, 17)
 
 
@@ -188,7 +191,7 @@ def abri_collectif(v, al, o):
     s.a(12, 7, "papiers_au_sol", "south")
     s.a(1, 7, "papiers_au_sol", "east")
     ossature(s, "z", (4, 10), BETON, False)
-    s.tubes([(2, 2), (7, 2), (12, 2), (2, 7), (7, 7), (12, 7), (7, 5)], "AEAEAAU")
+    s.tubes([(2, 2), (7, 2), (12, 2), (2, 7), (7, 7), (12, 7), (7, 5)], "AEAAAAU")
     # ---- dortoir : quatre rangs de couchettes, une armoire renversée contre la porte
     s = dortoir                                                                  # 9 x 12
     for z in (1, 4, 7):
@@ -244,6 +247,7 @@ def abri_collectif(v, al, o):
     for z in range(8, 19):                                                       # gaine de ventilation dans la salle commune
         if v.libre(13, f + 4, z):
             v.pose(13, f + 4, z, "d:conduit")
+    eclairer_noirs(v, 3, lambda x, y, z, h: v.pose(x, y, z, "d:neon_plafonnier[facing=south]") or True, boite=(3, -8, 2, 40, -1, 34), maxi=12)
     tapis_herbe(v, al, 1, 1, 41, 35)
 
 
@@ -336,6 +340,7 @@ def cave_contrebandiers(v, al, o):
             v.boite(x, f + 1, z, x, f + 2, z, "dirt" if z % 3 else "spruce_log[axis=y]")
         v.boite(18, f + 3, z, 21, f + 3, z, "spruce_planks" if z % 3 == 0 else "dirt")
     v.boite(18, f + 1, 4, 21, f + 2, 4, PIERRE)
+    v.pose(19, f + 2, 9, "d:lampe_mineur[pose=mur,facing=east]")
     for y in range(f + 1, 1):                                                    # le puits, 2 x 2, échelle de corde
         for x in range(21, 25):
             for z in range(4, 8):
@@ -356,4 +361,5 @@ def cave_contrebandiers(v, al, o):
         v.boite(24, 2, z, 24, 3, z, "spruce_fence")
     v.boite(20, 4, 3, 25, 4, 8, "d:bardeau_dalle[type=bottom]")
     oublier(v, 5, 4, 6, 16, 8, 13)
+    eclairer_noirs(v, 3, lambda x, y, z, h: v.pose(x, y, z, "d:lampe_suspendue[taille=petit]") or True, boite=(3, -7, 3, 25, -1, 21), maxi=12)
     tapis_herbe(v, al, 1, 1, 25, 23)

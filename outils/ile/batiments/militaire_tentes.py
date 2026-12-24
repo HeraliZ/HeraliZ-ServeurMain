@@ -1,6 +1,6 @@
 """Tentes militaires (kaki ou blanches), hélicoptère posé ; crash d'hélicoptère."""
 from _militaire import *  # noqa: F401,F403
-from _militaire import batiment, avec, coin, arche, pignon, profil, lampes, sacs, abimer, disque, alea_choix  # noqa: F401
+from _militaire import batiment, coin  # noqa: F401
 import _militaire_avions as AV
 import _militaire_tentes as TT
 from _grands import poser_grand
@@ -23,7 +23,7 @@ def militaire_tente_carree(v, alea, o):
 
 @batiment("militaire_helicoptere", "militaire", (21, 10, 27), niveau=5, zones=("base_sentinelle", "aerodrome"), cave=0, unique=False, variantes=2, note="hélicoptère de transport posé, portes ouvertes, soute à fouiller")
 def militaire_helicoptere(v, alea, o):
-    w = AV.helicoptere("entier")
+    w = AV.helicoptere()
     v.coller(w, 1, 0, 1)
     v.avis += w.avis
     for x, y, z, n, f in ((9, 2, 12, "t4_sac_infirmier", "south"), (11, 2, 12, "t5_caisse_optiques", "south"), (11, 2, 16, "t4_caisses_munitions", "west"), (13, 1, 21, "t4_jerricans", "south")):

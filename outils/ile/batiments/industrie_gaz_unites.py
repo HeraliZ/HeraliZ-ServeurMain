@@ -22,6 +22,9 @@ def portique(v, a, axe="x", z0=1, l=7, haut=True):
         v.pose(*q(a, 7, w), ACIER)
         if haut:
             v.pose(*q(a, 10, w), ACIER)
+    f = ("south", "north") if axe == "x" else ("east", "west")
+    if l >= 6:
+        poutre(v, *q(a, 5, z0 + 1), f[0], "1x1", 2, "acier", (False, False)), poutre(v, *q(a, 5, z0 + l - 2), f[1], "1x1", 2, "acier", (False, False))
 
 
 def lit(v, a0, a1, axe="x", z0=1, bas=True, haut=True):
@@ -408,8 +411,9 @@ def gaz_cuve_eventree(v, alea, o):
 
 
 def charpente(v, cx, cz, y, troncons, e=None, croix=True, pas=1):
-    """Pylône carré : troncons = [(demi-largeur, hauteur)] du bas vers le haut ; croix de Saint-André sur les quatre faces. Renvoie la hauteur du dessus."""
+    """Pylône carré : troncons = [(demi-largeur, hauteur)] du bas vers le haut ; croix de Saint-André lisses sur les quatre faces. Renvoie la hauteur du dessus."""
     e = e or TREILLIS_ROUGE
+    mat = MAT_ROUGE if e == TREILLIS_ROUGE else "acier"
 
     def bloc(x, q, z):
         if v.dedans(x, q, z) and v.libre(x, q, z):
@@ -419,11 +423,12 @@ def charpente(v, cx, cz, y, troncons, e=None, croix=True, pas=1):
             for sx in (-1, 1):
                 for sz in (-1, 1):
                     bloc(cx + sx * d, y + k, cz + sz * d)
-            if croix:
-                t = -d + 2 * d * (k + 1) / (h + 1)
-                for a in {int(round(t)), -int(round(t))}:
-                    for q in ((cx + a, cz - d), (cx + a, cz + d), (cx - d, cz + a), (cx + d, cz + a)):
-                        bloc(q[0], y + k, q[1])
+        w = 2 * d - 1
+        for k in range(max(1, h // w) if croix else 0):
+            q, m = y + k * w, min(w, h - k * w)
+            for c in (-d, d):
+                poutre(v, cx - d + 1, q, cz + c, "east", "1x1", m, mat, (False, False)), poutre(v, cx + d - 1, q, cz + c, "west", "1x1", m, mat, (False, False))
+                poutre(v, cx + c, q, cz - d + 1, "south", "1x1", m, mat, (False, False)), poutre(v, cx + c, q, cz + d - 1, "north", "1x1", m, mat, (False, False))
         y += h
         for a in range(-d, d + 1):
             for q in ((cx + a, cz - d), (cx + a, cz + d), (cx - d, cz + a), (cx + d, cz + a)):

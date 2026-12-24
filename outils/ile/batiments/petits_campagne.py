@@ -305,7 +305,7 @@ def petit_source(v, alea, o):
         v.pose(x, 1, z, sl("stone_brick_slab"))
     v.pose(7, 0, 7, "water"); v.pose(7, 0, 8, "water"); v.pose(7, -1, 8, "gravel"); v.pose(6, 0, 8, "mossy_cobblestone"); v.pose(8, 0, 8, "mossy_cobblestone"); v.pose(7, 0, 9, "gravel"); v.pose(7, 0, 10, "gravel")
     # saule, banc, offrandes
-    chene(v, 12, 8, 8, 1, .8)
+    saule(v, 12, 8, 8, 1, .7)
     v.pose(3, 1, 7, "d:banc_parc[facing=east]"); v.pose(3, 1, 9, "d:rocher[taille=grand]"); v.pose(10, 1, 6, "lantern")
     tache(v, 7, 9, 4, 2.4, [("moss_block", .55), ("dirt", .8)])
     v.conteneur(4, 1, 10, "t2_panier", "east"); v.conteneur(10, 1, 9, "t1_sac_a_main", "west") if chance(v, None, "", .5) else None

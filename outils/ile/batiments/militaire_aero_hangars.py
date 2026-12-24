@@ -1,13 +1,15 @@
-"""Aérodrome : trois hangars (arche de tôle avec le chasseur, charpente et portes coulissantes avec la soute à carte rouge, entretien avec avion démonté)."""
+"""Aérodrome : trois hangars (arche de tôle avec le chasseur en réparation, charpente et portes coulissantes avec la soute à carte rouge, entretien avec avion démonté)."""
 from _militaire import *  # noqa: F401,F403
-from _militaire import alea_choix, changer, rampe, retirer, hazard, hors_jeu, pose_si_libre, porte_salle, batiment, avec, etage, arche, pignon, nervure, profil, coin, ventilation, lampes, rail, garde_corps, engin  # noqa: F401
+from _militaire import alea_choix, rampe, hazard, hors_jeu, pose_si_libre, porte_salle, batiment, avec, etage, arche, pignon, nervure, coin, ventilation, lampes, rail, engin, abimer  # noqa: F401
+from _degats import trou_toit
+from _grands import poser_grand
 import _militaire_avions as AV
 
 VUES = {"aero_hangar_arche": [("Entrée", 20.5, 2.62, 41.0, 180, 0), ("Le chasseur", 9.5, 2.62, 33.0, 215, 6), ("Atelier ouest", 7.5, 2.62, 8.5, 335, 8), ("Fond du hangar", 31.0, 2.62, 30.0, 140, 4),
                               ("Bureau des mécaniciens", 34.5, 2.62, 14.3, 145, 8), ("Vu du bureau haut", 29.0, 6.62, 13.5, 50, 14)]}
 
 
-@batiment("aero_hangar_arche", "militaire", (41, 19, 46), niveau=4, zones=("aerodrome",), cave=3, unique=True, note="hangar en arche de tôle, portes à panneaux, chasseur entier au milieu, ateliers, bureau préfabriqué")
+@batiment("aero_hangar_arche", "militaire", (41, 19, 46), niveau=4, zones=("aerodrome",), cave=3, unique=True, note="hangar en arche de tôle, portes à panneaux, chasseur accidenté en réparation au milieu, ateliers, bureau préfabriqué")
 def aero_hangar_arche(v, alea, o):
     cx, R, H, z0, z1, n = 20, 17, 14, 3, 39, 2.2
     T, P, S, W = GRIS, BETON, SOMBRE, "d:conteneur_paroi_gris"
@@ -67,9 +69,19 @@ def aero_hangar_arche(v, alea, o):
     panneau(cx + 14, z1 + 1)
     panneau(cx + 10, z1 + 2)
     panneau(cx + 6, z1 + 3)
-    # chasseur, nez vers la sortie
-    c = AV.chasseur("entier")
-    v.coller(c, cx - 7, 0, 13)
+    # chasseur accidenté ramené au hangar, nez vers la sortie : couché dans son cadre jaune, plates-formes de travail de chaque côté
+    poser_grand(v, cx - 4, 1, 17, "avion_chasse_abime", "south")
+    v.boite(cx - 8, 0, 14, cx + 8, 0, 33, "d:marquage_jaune")
+    v.boite(cx - 7, 0, 15, cx + 7, 0, 32, BETON_P)
+    for x0, e, f in ((cx - 7, "west", "south"), (cx + 6, "east", "north")):
+        z = 20 if f == "south" else 23
+        v.boite(x0, 2, z, x0 + 1, 2, z + 3, "d:tole_larmee_dalle[type=top]")
+        for zz in (z, z + 3):
+            v.pose(x0 if e == "west" else x0 + 1, 1, zz, "d:tole_larmee_mur")
+        rail(v, x0 if e == "west" else x0 + 1, z, x0 if e == "west" else x0 + 1, z + 3, 3, e)
+        dz = 1 if f == "south" else -1
+        for i in range(2):
+            v.boite(x0, 2 - i, (z + 4 + i) if dz > 0 else (z - 1 - i), x0 + 1, 2 - i, (z + 4 + i) if dz > 0 else (z - 1 - i), "d:tole_larmee_escalier[facing=%s]" % ("north" if dz > 0 else "south"))
     # marquages au sol
     for z in range(8, z1 + 4):
         v.pose(cx, 0, z, "d:marquage_jaune")
@@ -108,7 +120,7 @@ def aero_hangar_arche(v, alea, o):
     coin(v, x - 5, 1, 29, "t5_robot_demineur", "west")
     # fond : siège, bâche, caisses
     for x_, z, n_, f in ((13, 5, "t5_sac_parachute", "south"), (15, 5, "d:siege_avion", "south"), (17, 5, "t5_caisse_transmissions", "south"), (22, 5, "t4_caisse_filet", "south"), (25, 5, "t1_palette_cartons", "south"),
-                         (24, 22, "t2_caisse_outils", "west"), (12, 25, "cables_au_sol", "south"), (28, 5, "t4_caisses_militaires_renversees", "south")):
+                         (18, 32, "t2_caisse_outils", "south"), (24, 32, "t5_projecteur_campagne", "north"), (15, 14, "helice_avion", "south"), (14, 27, "cables_au_sol", "south"), (28, 5, "t4_caisses_militaires_renversees", "south")):
         coin(v, x_, 1, z, n_, f)
     # projecteurs suspendus sous les nervures
     for z in (9, 21, 33):
@@ -116,7 +128,7 @@ def aero_hangar_arche(v, alea, o):
             y = h[abs(d)]
             v.boite(cx + d, y - 2, z, cx + d, y - 1, z, "chain")
             v.pose(cx + d, y - 3, z, "d:lampe_suspendue[taille=grand]")
-    v.pose(cx + 9, 4, z0 + 1, "d:lampe_rouge_fixe[facing=south]")
+    v.pose(cx + 9, 4, z0 + 1, "d:projecteur[pose=mur,facing=south]")
     # dehors : feux, ventilation, usure
     v.pose(cx, 13, z1 + 1, "d:projecteur[pose=mur,facing=south]")
     for d in (-9, 9):
@@ -301,6 +313,7 @@ def aero_hangar_charpente(v, alea, o):
     v.pose(20, 11, z1 + 1, "d:projecteur[pose=mur,facing=south]")
     v.pose(37, 11, z1 + 1, "d:projecteur[pose=mur,facing=south]")
     v.usure(x0, 1, z0, x1, 4, z1, "white_terracotta", "lime_concrete", 0.06)
+    abimer(v, o, lambda: trou_toit(v, 24, 27, rayon=3, matiere="d:panneau_polaire_gris"))      # obus dans la toiture, à l'ouest de la nef
     v.entree(22, z1 + 4, "south")
     v.entree(16, z0 - 1, "north", principale=False)
 
@@ -397,7 +410,8 @@ def aero_hangar_entretien(v, alea, o):
     hors_jeu(v, x0 + 1, 11, z0 + 1, x1 - 1, 12, z1 - 1)
     # sol
     for x in range(12, 37):
-        v.pose(x, 0, 36, "d:marquage_jaune") if x % 2 else None
+        if x % 2:
+            v.pose(x, 0, 36, "d:marquage_jaune")
     for z in range(15, 36):
         for x in (12, 39):
             v.pose(x, 0, z, "d:marquage_jaune")
@@ -456,11 +470,13 @@ def aero_hangar_entretien(v, alea, o):
         ventilation(v, x, 11, 6)
     for x in range(x0, x1 + 1):
         for y in (0, 1):
-            v.pose(x, y, 3, P) if v.nom_de(x, y, 3).endswith("prismarine_bricks") else None
+            if v.nom_de(x, y, 3).endswith("prismarine_bricks"):
+                v.pose(x, y, 3, P)
     for z in range(3, z0):
         for x in (x0, x1):
             for y in (0, 1):
-                v.pose(x, y, z, P) if v.nom_de(x, y, z).endswith("prismarine_bricks") else None
+                if v.nom_de(x, y, z).endswith("prismarine_bricks"):
+                    v.pose(x, y, z, P)
     v.murs(x0, -3, 3, x1, -1, z0, P)
     # lampes de l'atelier
     for z in (20, 34):

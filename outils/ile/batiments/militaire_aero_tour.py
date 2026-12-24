@@ -1,6 +1,6 @@
 """Aérodrome : tour de contrôle (7 niveaux)."""
 from _militaire import *  # noqa: F401,F403
-from _militaire import batiment, avec, etage, rampe, retirer, escalier_u, lampes, terrasse, rail, garde_corps, ventilation, engin, coin, VEC  # noqa: F401
+from _militaire import batiment, avec, etage, retirer, escalier_u, lampes, terrasse, rail, garde_corps, ventilation, coin  # noqa: F401
 
 VUES = {"aero_tour_controle": [
     ("Hall d'accueil", 17.5, 2.62, 18.3, 145, 8), ("Salle de briefing des équipages", 3.6, 2.62, 18.4, 215, 8), ("Bureau des plans de vol", 8.4, 2.62, 10.4, 110, 10),
@@ -241,8 +241,10 @@ def aero_tour_controle(v, alea, o):
                 v.boite(x, 23, z, x, 24, z, VITRE_N)
     # bloc bas : bandeaux de béton en saillie, toit-terrasse
     for x in range(1, 19):
-        v.pose(x, 5, 20, P) if x < 18 else None
-        v.pose(x, 9, 20, P) if x < 18 else None
+        if x < 18:
+            v.pose(x, 5, 20, P)
+        if x < 18:
+            v.pose(x, 9, 20, P)
         v.pose(x, 9, 6, P)
         v.pose(x, 5, 6, P)
     for z in range(6, 21):
@@ -282,7 +284,7 @@ def aero_tour_controle(v, alea, o):
     v.boite(23, 32, 12, 27, 33, 16, M)
     v.boite(23, 34, 12, 27, 34, 16, S)
     v.boite(25, 35, 14, 25, 40, 14, "d:pylone_montagnes_russes")
-    v.pose(25, 41, 14, "d:lampe_rouge_fixe[facing=up]")
+    v.pose(25, 41, 14, "lightning_rod[facing=up]")
     v.pose(24, 35, 13, "d:radar_bord[facing=south]")
     for x, z in ((20, 9), (30, 9), (20, 19)):
         v.boite(x, 33, z, x, 36, z, "lightning_rod[facing=up]")

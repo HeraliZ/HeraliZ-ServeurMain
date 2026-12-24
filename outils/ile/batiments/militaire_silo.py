@@ -3,7 +3,7 @@ Quatre accès : le bâtiment d'entrée (sud), l'escalier du puits à ciel ouvert
 import math
 
 from _militaire import *  # noqa: F401,F403
-from _militaire import batiment, avec, etage, escalier_u, coin, ventilation, lampes, rail, rampe, garde_corps, sacs, hazard, hors_jeu, alea_choix, porte_salle, disque, butte, nervures, cone, B, VEC, OPP  # noqa: F401
+from _militaire import batiment, avec, etage, escalier_u, coin, ventilation, lampes, rail, rampe, garde_corps, sacs, hazard, porte_salle, disque, butte, nervures, cone, B, VEC, OPP  # noqa: F401
 
 CX, CZ = 48, 84                                                      # axe du puits
 RA, RI, RE = 8.3, 11.5, 13.5                                         # bord des passerelles, paroi, dehors du tube
@@ -129,7 +129,7 @@ def _passerelles(v):
                 v.pose(x, y + 4, z, "d:projecteur[pose=mur,facing=%s]" % f)
     for x, z, f in ((CX - 6, CZ - 9, "south"), (CX + 11, CZ - 2, "west"), (CX + 2, CZ + 11, "north"), (CX - 11, CZ + 3, "east")):
         if v.libre(x, EAU + 4, z) and v.lire(x - VEC[f][0], EAU + 4, z - VEC[f][1]) > 1:
-            v.pose(x, EAU + 4, z, "d:lampe_rouge_fixe[facing=%s]" % f)
+            v.pose(x, EAU + 4, z, "d:projecteur[pose=mur,facing=%s]" % f)
     for x, y, z, n, f in ((CX, A2 + 1, CZ - 2, "t6_boite_noire", "south"), (CX - 2, A2 + 1, CZ, "t5_caisse_fusees", "east"), (CX + 3, A1 + 1, CZ - 10, "t4_caisses_munitions", "south"), (CX - 4, A2 + 1, CZ - 10, "t5_caisse_optiques", "south"),
                           (CX - 3, A1 + 1, CZ - 10, "armoire_electrique", "south"), (CX + 2, A2 + 1, CZ - 11, "armoire_electrique", "south"), (CX + 4, A2 + 1, CZ - 10, "d:pompe_hydraulique", "south")):
         if v.libre(x, y, z):
@@ -171,12 +171,7 @@ def _escaliers(v, x, z, vers, ys, haut):
         for i in range(5):                                           # plancher sous la volée suivante
             for j in (0, 1):
                 v.pose(x + dx * i + rx * j, y1, z + dz * i + rz * j, PALIER)
-        a = 5
-        v.pose(x + dx * (a + 1) + rx * 2, y + a + 4, z + dz * (a + 1) + rz * 2, "d:lampe_urgence")
-    for i in range(7):                                               # dernière cage : on garde la trémie ouverte
-        for j in range(5):
-            if i < 5 and j in (0, 1):
-                v.pose(x + dx * i + rx * j, haut, z + dz * i + rz * j, PALIER)
+        v.pose(x + dx * 6 + rx * 2, y + 9, z + dz * 6 + rz * 2, "d:lampe_urgence")
 
 
 def _escalier_entree(v):
@@ -547,6 +542,7 @@ def _ogives(v):
     v.boite(22, SEC, 87, 22, SEC + 5, 87, P)
     v.boite(23, SEC, 82, 24, SEC, 86, RAYE)
     porte_salle(v, 22, SEC, 84, "vault_door", "east", "Chambre des ogives", (9, SEC + 1, 79, 21, SEC + 5, 89))
+    v.pose(27, SEC + 4, 84, "d:lampe_rouge_fixe[facing=down]")       # lampe d'alarme (rougit la lumière à 20 blocs) : devant la porte rouge seulement
     sacs(v, [(29, 81), (29, 82), (30, 82), (29, 87), (29, 86), (30, 86)], SEC + 1, 1)
     for x in range(34, 38):                                          # passage du puits
         for z in range(82, 87):
@@ -626,7 +622,8 @@ def _galerie(v):
         for d in (1, 2, 3):
             h = -31 + (1 if d == 3 else 0) + int(al.integers(0, 2)) * (z in (31, 34))
             v.boite(c + d, -33, z, c + d, h, z, "cobblestone")
-            v.boite(c + d, h + 1, z, c + d, EAU, z, "water")
+            if h < EAU:                                              # l'eau s'arrête au niveau de la mer
+                v.boite(c + d, h + 1, z, c + d, EAU, z, "water")
             v.pose(c + d, -23, z, AIR if d != 1 or z in (32, 33) else N)
             v.pose(c + d, -22, z, "stone")
     for z in (48, 38, 26, 17):
@@ -737,7 +734,7 @@ def _surface(v):
     v.vide(86, 1, 82, 87, 3, 86)
     v.boite(87, 1, 81, 87, 3, 81, P)
     v.boite(87, 1, 87, 87, 3, 87, P)
-    v.pose(87, 3, 84, "d:lampe_rouge_fixe[facing=west]")
+    v.pose(87, 3, 84, "d:projecteur[pose=mur,facing=west]")
     # cheminées d'aération
     for x, z in ((30, 64), (18, 100)):
         v.boite(x - 1, -3, z - 1, x + 1, 2, z + 1, N)
@@ -820,12 +817,11 @@ def _entree(v):
     v.boite(46, 6, 114, 50, 7, 122, N)
     v.boite(47, 7, 113, 49, 7, 113, "iron_bars")
     v.boite(62, 7, 107, 62, 12, 107, "d:treillis_acier")
-    v.pose(62, 13, 107, "d:lampe_rouge_fixe[facing=up]")
+    v.pose(62, 13, 107, "lightning_rod[facing=up]")
     v.pose(58, 7, 106, "d:antenne_parabolique[facing=south]")
     v.boite(43, 5, 129, 53, 5, 132, P)
     for x in (43, 53):
         v.boite(x, -2, 127, x, 4, 132, P)
-        v.pose(x, 3, 130, "d:lampe_rouge_fixe[facing=%s]" % ("east" if x == 43 else "west")) if v.libre(x, 3, 130) else None
     v.boite(44, 0, 127, 52, 0, 137, PALIER)
     v.vide(44, 1, 127, 52, 4, 132)
     hazard(v, 47, 0, 126, 49, 127)

@@ -510,6 +510,60 @@
 "apercu": "d:couche_terre",
 "note": "couche fine de minecraft:moss_block"
 },
+"heraliz_decors:couche_neige": {
+"p": {
+"niveau": [
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "d:couche_terre",
+"note": "couche fine de minecraft:snow_block"
+},
+"heraliz_decors:couche_paves_medina": {
+"p": {
+"niveau": [
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "d:couche_terre",
+"note": "couche fine de d:paves_medina"
+},
+"heraliz_decors:couche_dallage_sable": {
+"p": {
+"niveau": [
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8"
+]
+},
+"plein": false,
+"opaque": false,
+"apercu": "d:couche_terre",
+"note": "couche fine de d:dallage_sable"
+},
 "heraliz_decors:couche_touffe": {
 "p": {
 "niveau": [

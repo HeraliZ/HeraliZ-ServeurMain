@@ -3,7 +3,6 @@
 Histoire : la tempête l'a jeté à la côte ; l'équipage a pris la chaloupe de tribord, l'autre pend encore à ses bossoirs. Un mât de charge est tombé en travers du
 pavois. On entre par la déchirure de la coque (sud) ou par l'échelle de pilote (nord). Cale, machine, cabines, carré, passerelle, tout se visite."""
 import math
-import random
 
 from registre import batiment
 from _maritime import AIR, Brouillon, Coque, Repere, cloison, liss, mouiller, pont

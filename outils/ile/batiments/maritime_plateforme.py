@@ -541,8 +541,7 @@ def quartier(v):
     v.boite(25, 24, 48, 27, 24, 50, TOLE); v.boite(25, 21, 50, 25, 23, 50, FER)
     for x, z, q in ((25, 50, "sw"), (26, 50, "s"), (27, 50, "s"), (25, 49, "w")):
         R.rambarde({(x, 25, z): q})
-    for y in range(21, 34):
-        v.pose(33, y, 20, TR if y % 6 < 3 else TA)
+    treillis(v, 33, 21, 20, "east", "droite", 13, "rouille")
     v.pose(33, 34, 20, "d:lampe_rouge_fixe[facing=up]"); v.meuble(32, 21, 23, "parabole_sol", "south") if v.libre(32, 21, 23) and v.libre(33, 21, 22) else None
     v.pose(34, 31, 20, "d:antenne_parabolique[facing=east]"); v.pose(32, 28, 20, "d:antenne_parabolique[facing=west]")
     for x, z in ((20, 21), (23, 21), (21, 52)):
@@ -772,8 +771,13 @@ def plateforme(v, alea, o):
     explosion(v, alea)
     meubler(v); meubler_module(v, boite)
     # lampes de secours là où le jour n'arrive pas (le pont bas garde des coins sombres)
-    eclairer(v, [((18, 1, 19, 33, 3, 54), "d:neon_plafonnier", 6), ((18, 6, 19, 33, 8, 54), "d:lampe_urgence", 14), ((18, 11, 19, 33, 13, 54), "d:neon_plafonnier", 6), ((18, 16, 19, 33, 18, 54), "d:lampe_urgence", 6), ((28, 21, 32, 33, 23, 41), "d:lampe_urgence", 1),
-                 ((22, B + 1, 19, 39, -3, 54), "d:lampe_urgence", 8), ((56, B + 1, 41, 67, -4, 53), "d:lampe_urgence", 3), ((41, B + 1, 18, 69, -1, 55), "d:lampe_urgence", 7), ((38, 1, 15, 60, 13, 58), "d:lampe_urgence", 6)])
+    # la porte de la salle rouge se voit de loin : deux projecteurs au-dessus, une lampe devant le lecteur, un projecteur de chantier au sol
+    for z in (44, 50):
+        v.pose(54, -3, z, "d:projecteur[facing=west,pose=mur]")
+    v.pose(53, -1, 47, "d:lampe_urgence"); v.pose(50, -1, 44, "d:lampe_urgence"); v.pose(50, B + 1, 49, "d:projecteur[facing=east,pose=sol]") if v.libre(50, B + 1, 49) else None
+    eclairer(v, [((18, 1, 19, 33, 3, 54), "d:neon_plafonnier", 9), ((18, 6, 19, 33, 8, 54), "d:neon_plafonnier", 16), ((18, 11, 19, 33, 13, 54), "d:neon_plafonnier", 9), ((18, 16, 19, 33, 18, 54), "d:neon_plafonnier", 9), ((28, 21, 32, 33, 23, 41), "d:lampe_urgence", 1),
+                 ((22, B + 1, 19, 39, -3, 54), "d:neon_plafonnier", 8), ((56, B + 1, 41, 67, -4, 53), "d:neon_plafonnier", 4), ((41, 16, 28, 42, 18, 34), "d:lampe_urgence", 1)], seuil=7)
+    eclairer(v, [((20, B + 1, 18, 69, -1, 55), "d:projecteur[facing=south,pose=plafond]", 9), ((38, 1, 15, 60, 13, 58), "d:projecteur[facing=south,pose=plafond]", 5)], seuil=5)
     v.entree(40, 61, "south", y=-16)
     v.notes["sol"] = "eau"
     mouiller(v, EAU)

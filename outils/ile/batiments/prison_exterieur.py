@@ -3,56 +3,10 @@ import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _prison import *  # noqa: F401,F403,E402
+from _grands import poser_grand  # noqa: E402
 from registre import batiment  # noqa: E402
 
-CAR, CARB, CARF, CARG = "d:panneau_carlingue", "d:panneau_carlingue_bande", "d:panneau_carlingue_brule", "d:carlingue_grise"
 SUIE = "smooth_red_sandstone"                                            # ici : bloc noir de suie
-
-
-def helico(v, x0, y, cz):
-    """Hélicoptère écrasé, nez à l'est, poutre de queue pliée jusqu'au sol. x0 : milieu de la poutre ; y : sol ; cz : axe. Longueur 26, rotor 18. Porte coulissante ouverte au sud."""
-    e, g, V = CARG + "_escalier", CARG + "_dalle", "gray_stained_glass_pane"
-    b = y + 2
-    for i in range(7, 15):                                               # cabine : ventre, flancs, toit arrondi
-        x = x0 + i
-        v.boite(x, b, cz - 1, x, b, cz + 1, CARG)
-        v.pose(x, b, cz - 2, st(e, "s", "top")); v.pose(x, b, cz + 2, st(e, "n", "top"))
-        for s in (-2, 2):
-            v.pose(x, b + 1, cz + s, CARB); v.pose(x, b + 2, cz + s, V if i in (8, 9, 12, 13, 14) else CAR)
-        v.vide(x, b + 1, cz - 1, x, b + 2, cz + 1)
-        v.boite(x, b + 3, cz - 1, x, b + 3, cz + 1, CAR if i > 12 else CARF); v.pose(x, b + 3, cz - 2, st(e, "s")); v.pose(x, b + 3, cz + 2, st(e, "n"))
-    v.boite(x0 + 7, b + 1, cz - 1, x0 + 7, b + 2, cz + 1, CARF)          # cloison arrière brûlée
-    x = x0 + 15                                                          # verrière et nez en pente
-    v.boite(x, b, cz - 2, x, b, cz + 2, CARG); v.boite(x, b + 1, cz - 2, x, b + 1, cz + 2, CARB); v.boite(x, b + 2, cz - 2, x, b + 2, cz + 2, V); v.boite(x, b + 3, cz - 1, x, b + 3, cz + 1, st(e, "o"))
-    v.pose(x, b + 2, cz - 1, "air"); v.pose(x, b + 2, cz, "air")
-    v.boite(x + 1, b, cz - 1, x + 1, b, cz + 1, CARG); v.boite(x + 1, b + 1, cz - 1, x + 1, b + 1, cz + 1, CAR); v.boite(x + 1, b + 2, cz - 1, x + 1, b + 2, cz + 1, st(e, "o"))
-    v.pose(x + 1, b + 1, cz - 2, st(e, "s")); v.pose(x + 1, b + 1, cz + 2, st(e, "n"))
-    v.pose(x + 2, b, cz, CARG); v.pose(x + 2, b + 1, cz, st(e, "o")); v.pose(x + 2, b, cz - 1, st(e, "s", "top")); v.pose(x + 2, b, cz + 1, st(e, "n", "top"))
-    # porte coulissante ouverte au sud, marchepied
-    v.vide(x0 + 10, b + 1, cz + 2, x0 + 11, b + 2, cz + 2); v.boite(x0 + 10, b, cz + 2, x0 + 11, b, cz + 2, CARG); v.boite(x0 + 10, b - 1, cz + 3, x0 + 11, b - 1, cz + 3, st(e, "n"))
-    v.boite(x0 + 8, b + 1, cz + 3, x0 + 9, b + 2, cz + 3, 0)
-    # turbine, mât, moyeu, quatre pales : deux entières qui s'affaissent, une cassée, un moignon
-    v.boite(x0 + 8, b + 4, cz - 1, x0 + 11, b + 4, cz + 1, CARF); v.boite(x0 + 12, b + 4, cz - 1, x0 + 12, b + 4, cz + 1, st(e, "o")); v.boite(x0 + 7, b + 4, cz - 1, x0 + 7, b + 4, cz + 1, st(e, "e"))
-    v.pose(x0 + 10, b + 5, cz, "polished_blackstone_wall"); v.pose(x0 + 10, b + 6, cz, CARG)
-    for dx, dz, n in ((0, -1, 9), (1, 0, 9), (0, 1, 4), (-1, 0, 2)):
-        for k in range(1, n + 1):
-            v.pose(x0 + 10 + dx * k, b + 6 - (k > 5), cz + dz * k, g + "[type=%s]" % ("top" if 5 < k < 8 else "bottom"))
-    # poutre de queue pliée, dérive et petit rotor au sol
-    v.boite(x0 + 6, b + 1, cz - 1, x0 + 6, b + 2, cz + 1, CAR); v.boite(x0 + 6, b + 3, cz - 1, x0 + 6, b + 3, cz + 1, st(e, "e")); v.boite(x0 + 6, b, cz - 1, x0 + 6, b, cz + 1, st(e, "e", "top"))
-    v.boite(x0 + 5, b + 1, cz, x0 + 5, b + 2, cz, CAR); v.pose(x0 + 5, b + 2, cz - 1, st(e, "s")); v.pose(x0 + 5, b + 2, cz + 1, st(e, "n")); v.pose(x0 + 5, b + 1, cz - 1, st(e, "s", "top")); v.pose(x0 + 5, b + 1, cz + 1, st(e, "n", "top"))
-    for i, yy in ((4, 2), (3, 2), (2, 2), (1, 2), (0, 1), (-1, 1), (-2, 1), (-3, 0), (-4, 0), (-5, 0)):
-        v.pose(x0 + i, b + yy, cz, CARB if i in (1, -3) else CAR)
-        if i in (1, -2):
-            v.pose(x0 + i, b + yy + 1, cz, st(e, "e"))
-    v.pose(x0, b + 2, cz, "d:cables_pendants") if False else None
-    for s in (-2, -1, 1, 2):
-        v.pose(x0 - 2, b + 1, cz + s, g + "[type=bottom]")
-    v.boite(x0 - 6, b - 1, cz, x0 - 5, b - 1, cz, CAR); v.boite(x0 - 6, b, cz, x0 - 6, b + 2, cz, CARB); v.pose(x0 - 5, b + 1, cz, CARB); v.pose(x0 - 5, b + 2, cz, st(e, "o")); v.pose(x0 - 6, b + 3, cz, CAR)
-    v.meuble(x0 - 7, b - 1, cz + 1, "helice_avion", "south")
-    # patins : l'un tient encore, l'autre est arraché
-    v.boite(x0 + 8, y + 1, cz - 3, x0 + 14, y + 1, cz - 3, "d:tole_larmee_dalle[type=bottom]"); v.boite(x0 + 4, y + 1, cz + 7, x0 + 10, y + 1, cz + 7, "d:tole_larmee_dalle[type=bottom]")
-    v.boite(x0 + 15, y + 1, cz + 6, x0 + 20, y + 1, cz + 6, g + "[type=bottom]")
-    meubler(v, x0, b + 1, cz, "8 -1 e t4_sac_a_dos ; 8 0 e t5_sac_radio ; 8 1 e t4_caisse_grenades ; 13 -1 e d:siege_avion ; 13 1 e d:siege_avion ; 10 -1 s d:siege_avion_double ; 14 -1 o d:tableau_bord".replace(" ; 14 -1 o d:tableau_bord", ""))
 
 
 def guerite(v, cx, cz, porte="east"):
@@ -114,17 +68,18 @@ def prison_cour(v, alea, o):
     v.pose(X0 - 1, 1, mz, "d:poteau_basket[facing=east]"); v.boite(X0 - 1, 1, mz, X0 - 1, 3, mz, "d:poteau_basket[facing=east]"); v.pose(X0, 3, mz, 0); v.pose(X0 - 1, 4, mz, "d:panier_basket[facing=east]")
     v.boite(X1 + 1, 1, mz, X1 + 1, 3, mz, "d:poteau_basket[facing=west]"); v.pose(X1 + 1, 4, mz, "d:panier_basket[facing=west]")
     # ------------------------------------------------------------------ l'hélicoptère, en travers du terrain, suie et éclats
-    hx, hz = 27, 20
-    for x in range(hx - 11, hx + 24):
-        for z in range(hz - 8, hz + 10):
-            d = math.hypot((x - hx - 9) / 1.5, z - hz) + m[z, x] * 1.1
-            if d < 5.2 and v.lire(x, 0, z) > 0:
+    hx, hz = 33, 20                                                      # milieu de l'épave (11 de long, 7 de large, 4 de haut)
+    for x in range(hx - 12, hx + 13):
+        for z in range(hz - 8, hz + 9):
+            d = math.hypot((x - hx) / 1.5, z - hz) + m[z, x] * 0.9
+            if d < 5.0 and v.lire(x, 0, z) > 0:
                 v.pose(x, 0, z, SUIE); v.pose(x, 1, z, 0)
-    helico(v, hx, 0, hz)
-    for x, z, t in ((hx + 19, hz + 1, "moyen"), (hx + 18, hz - 3, "petit"), (hx + 15, hz + 4, "petit"), (hx - 2, hz + 1, "petit"), (hx + 4, hz - 3, "petit")):
+    poser_grand(v, hx - 5, 1, hz - 3, "helicoptere_ecrase", "east")
+    for x, z, t in ((hx + 8, hz + 1, "moyen"), (hx + 7, hz - 3, "petit"), (hx - 7, hz + 2, "petit"), (hx + 3, hz + 5, "petit"), (hx - 4, hz - 5, "petit")):
         if v.lire(x, 1, z) in (0, 1):
             v.pose(x, 1, z, "d:gravats[taille=%s]" % t)
-    meubler(v, 0, 1, 0, "%d %d s t4_loot_militaire_14 ; %d %d e t4_caisse_medicale" % (hx + 14, hz + 5, hx + 1, hz - 5))
+    v.boite(hx - 11, 1, hz + 5, hx - 6, 1, hz + 5, "d:carlingue_grise_dalle[type=bottom]"); v.boite(hx + 9, 1, hz - 5, hx + 12, 1, hz - 5, "d:tole_larmee_dalle[type=bottom]")      # une pale et un patin arrachés
+    meubler(v, 0, 1, 0, "%d %d s t4_loot_militaire_14 ; %d %d e t4_caisse_medicale ; %d %d s t5_sac_radio ; %d %d o t4_sac_a_dos ; %d %d s t4_caisse_grenades" % (hx + 6, hz + 5, hx - 3, hz - 5, hx + 1, hz + 5, hx + 7, hz + 3, hx - 7, hz - 3))
     # ------------------------------------------------------------------ préau au nord : toit de tôle grise sur poteaux de béton, bancs, téléphone, lavabos
     a, b, c, d = 20, 46, 2, 7
     v.boite(a, 0, c, b, 0, d, LISSE); v.boite(a, 1, c, b, 1, d, 0)
@@ -157,7 +112,11 @@ def prison_cour(v, alea, o):
     guerite(v, 6, 8, "south")
     meubler(v, 0, 1, 0, "4 7 e t3_casier_police ; 6 6 s t4_poste_radio ; 8 8 o t3_caisse_police ; 6 8 s chaise_bureau_renversee")
     g = [(x, 0) for x in range(L)] + [(0, z) for z in range(1, P)]
-    cloture(v, g, {(12, 0), (13, 0), (0, 26), (0, 27), (0, 28)})
+    couche = {(0, z) for z in range(37, 43)}                             # un pan de grillage couché par la foule
+    cloture(v, g, {(12, 0), (13, 0), (0, 26), (0, 27), (0, 28)} | couche)
+    for _, z in couche:
+        v.pose(0, 0, z, LISSE); v.pose(1, 1, z, "d:grille_toit"); v.pose(2, 1, z, "d:grille_toit") if z % 5 else None
+    v.boite(0, 1, 37, 0, 3, 42, 0)
     for x, z in ((12, 0), (13, 0), (0, 26), (0, 27), (0, 28)):
         v.pose(x, 0, z, LISSE); v.boite(x, 1, z, x, 3, z, 0)
     v.porte(12, 1, 0, "d:porte_grille", "north", "left", True); v.porte(13, 1, 0, "d:porte_grille", "north", "right", True)
@@ -166,7 +125,6 @@ def prison_cour(v, alea, o):
     # projecteurs sur mâts aux deux coins éloignés
     for x, z, f in ((58, 4, "south"), (57, 49, "north"), (4, 50, "north")):
         v.boite(x, 0, z, x, 0, z, LISSE); v.boite(x, 1, z, x, 9, z, "d:treillis_acier"); v.pose(x, 10, z, LISSE); v.pose(x, 11, z, "d:projecteur[facing=%s,pose=sol]" % f)
-    hors_circulation(v, hx - 7, 4, hz - 3, hx + 18, 10, hz + 3)
 
 
 @batiment("prison_cimetiere", "petit", (23, 12, 19), niveau=3, zones=("prison",), cave=4, unique=True, variantes=1, note="petit cimetière de la prison : tombes sans nom, un trou resté ouvert")

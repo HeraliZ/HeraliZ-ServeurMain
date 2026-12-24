@@ -25,13 +25,14 @@ VOIES = [{"classe": "avenue", "points": _c((-1470.1, -716.8), (-1458, -732), (-1
          {"classe": "rue", "tr": 0.0, "points": _c((-1398, -860), (-1380, -862), (-1356, -859), (-1330, -862), (-1318, -857))},
          {"classe": "rue", "tr": 0.0, "points": _c((-1398, -860), (-1414, -864), (-1436, -865), (-1458, -868))}]
 POSES = [["silo_missile", 0, -1448, -1056, 0, {"y": Y}],
-         ["silo_hall_assemblage", 0, -1374, -907, 0], ["silo_ergols", 0, -1464, -906, 0], ["sentinelle_baraquement_pavillon", 0, -1463, -857, 2, {"teinte": "gris"}],
+         ["silo_hall_assemblage", 0, -1374, -907, 0], ["silo_ergols", 0, -1464, -906, 0], ["sentinelle_baraquement_pavillon", 0, -1463, -857, 2, {"teinte": "gris", "degats": 1}],
          ["sentinelle_generateurs", 1, -1352, -852, 2, {"teinte": "gris"}], ["militaire_poste_garde", 0, -1400, -804, 0, {"route": 1, "teinte": "gris"}],
          ["militaire_tente_tunnel", 1, -1372, -830, 3, {"genre": "pc"}], ["militaire_tente_carree", 0, -1418, -828, 1, {"genre": "lits"}],
          ["sentinelle_mirador_beton", 0, -1334, -818, 2, {"teinte": "gris"}], ["sentinelle_mirador_acier", 1, -1478, -926, 3], ["sentinelle_mirador_acier", 0, -1330, -1000, 1]]
-VUES = [["arrivee", -1396, "+1.7", -776, 180, 0], ["survol", -1398, "+80", -820, 180, 34], ["puits_bord", -1413, "+1.7", -984, 322, 40], ["couvercle", -1424, "+8", -996, 315, 12], ["entree", -1400, "+1.7", -908, 180, 0], ["hall", -1380, "+1.7", -890, 285, 2],
-        ["falaise", -1396, 66.0, -1075, 5, -6], ["passerelle", -1392.5, 74.6, -980.0, 42, -6], ["fusee_dessous", -1404.0, 64.4, -963.5, 215, -8], ["salle_de_tir", -1425.4, 74.6, -965.6, 222, 4], ["porte_ogives", -1415.6, 65.6, -968.0, 105, 2],
-        ["archives", -1375.0, 74.6, -955.5, 45, 8], ["machines", -1362.4, 65.6, -980.6, 55, 0], ["galerie_vidange", -1397.5, 65.6, -1008.0, 170, 4]]
+VUES = [["arrivee", -1396, "+1.7", -776, 180, 0], ["site_de_haut", -1428, "+24", -1010, 322, 26], ["puits_bord", -1410, 101.0, -988, 320, 32], ["couvercle", -1424, "+9", -1000, 315, 14],
+        ["entree", -1400, "+1.7", -908, 180, 0], ["hall", -1380, "+1.7", -890, 285, 2], ["falaise", -1385, 70.0, -1080, 28, -2], ["passerelle", -1392.5, 73.62, -980.0, 42, -6],
+        ["fusee_dessous", -1404.0, 63.62, -963.5, 215, -8], ["salle_de_tir", -1425.4, 73.62, -965.6, 222, 4], ["porte_ogives", -1415.6, 64.62, -968.0, 105, 2],
+        ["archives", -1375.0, 73.62, -955.5, 45, 8], ["machines", -1362.4, 64.62, -980.6, 55, 0], ["galerie_vidange", -1397.5, 64.62, -1008.0, 170, 4]]
 
 
 def amenager(T, poses):

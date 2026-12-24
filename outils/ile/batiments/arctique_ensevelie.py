@@ -93,7 +93,7 @@ def arctique_station_ensevelie(v, alea, o):
                 h = min(7.0, 8.2 - 1.15 * math.hypot((x - 27) * 0.9, (z - (z0 + 16))))
                 y = F + 1
                 while h > 0.12 and v.lire(x, y, z) == 1:
-                    v.pose(x, y, z, NEIGE if h >= 1 else "snow[layers=%d]" % max(1, int(h * 8)))
+                    v.pose(x, y, z, NEIGE if h >= 1 else COUCHE % max(1, int(h * 8)))
                     h -= 1; y += 1
     v.pose(24, F + 4, z0 + 11, "stripped_spruce_log[axis=x]"); v.pose(27, F + 3, z0 + 12, "stripped_spruce_log[axis=z]") if v.lire(27, F + 3, z0 + 12) == 1 else None
     # ------------------------------------------------------------------ meubles
@@ -112,7 +112,7 @@ def arctique_station_ensevelie(v, alea, o):
     # neige entrée par les planches disjointes
     for x, z in ((3, z0 + 9), (4, z0 + 9), (39, z0 + 13), (39, z0 + 14), (17, z0 + 6), (20, z0 + 9)):
         if v.lire(x, F + 1, z) == 1:
-            v.pose(x, F + 1, z, "snow[layers=%d]" % int(alea.integers(2, 5)))
+            v.pose(x, F + 1, z, COUCHE % int(alea.integers(2, 5)))
     # ------------------------------------------------------------------ dehors : cheminées, mât et drapeau raide, sommet d'une lucarne, congères
     for x, z in ((6, z0 + 2), (24, z0 + 2)):
         for y in range(F + 4, 4):

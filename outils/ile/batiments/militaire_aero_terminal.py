@@ -1,6 +1,7 @@
 """Aérodrome : aérogare civile (hall, enregistrement, embarquement, bagages, douane, bar, bureaux à l'étage)."""
 from _militaire import *  # noqa: F401,F403
-from _militaire import batiment, avec, etage, rampe, retirer, ventilation, coin, garde_corps, rail, lampes  # noqa: F401
+from _militaire import batiment, avec, etage, rampe, retirer, ventilation, coin, rail, lampes, abimer  # noqa: F401
+from _degats import mur_ouvert, incendie, trou_toit
 
 VUES = {"aero_terminal": [("Hall public", 40.5, 2.62, 21.3, 130, 2), ("Comptoirs d'enregistrement", 26.5, 2.62, 21.4, 120, 8), ("Salle d'embarquement", 43.5, 2.62, 10.8, 108, 5),
                           ("Mezzanine", 20.5, 7.62, 11.4, 250, 12), ("Bar", 47.5, 2.62, 13.6, 300, 8), ("Tri des bagages", 16.8, 2.62, 14.3, 120, 8)]}
@@ -61,7 +62,8 @@ def aero_terminal(v, alea, o):
     rail(v, 43, 15, 44, 15, 6, "south")
     for x in (40, 43):                                               # limons et rampes
         for i in range(5):
-            v.boite(x, 1, 20 - i, x, i, 20 - i, M) if i else None
+            if i:
+                v.boite(x, 1, 20 - i, x, i, 20 - i, M)
     rampe(v, 41, 1, 20, "north", 5, "west")
     rampe(v, 42, 1, 20, "north", 5, "east")
     v.vide(43, 1, 16, 43, 5, 18)
@@ -252,3 +254,11 @@ def aero_terminal(v, alea, o):
     v.entree(31, 5, "north", principale=False)
     v.entree(8, 7, "north", principale=False)
     v.entree(58, 7, "north", principale=False)
+
+    def d1():                                                        # obus sur l'aile est : mur arraché à l'étage, salle de réunion brûlée
+        mur_ouvert(v, 53, 6, 21, "south", largeur=5, hauteur=3)
+        incendie(v, 47, 5, 17, 59, 8, 21, 0.45)
+
+    def d2():                                                        # toit crevé au-dessus de la douane
+        trou_toit(v, 8, 17, rayon=2, matiere=BETON)
+    abimer(v, o, d1, d2)

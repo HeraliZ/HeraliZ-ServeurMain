@@ -2,7 +2,7 @@
 import math
 
 from _militaire import *  # noqa: F401,F403
-from _militaire import batiment, avec, etage, parement, coin, ventilation, lampes, rail, rampe, garde_corps, sacs, abimer, socle, bandeau, hazard, arche, pignon, hors_jeu, alea_choix  # noqa: F401
+from _militaire import batiment, avec, etage, parement, coin, ventilation, lampes, sacs, abimer, socle, bandeau, hazard, hors_jeu  # noqa: F401
 
 VUES = {"sentinelle_armurerie": [("Comptoir de distribution", 12.4, 2.62, 16.4, 150, 6), ("Réserve d'armes", 3.6, 2.62, 10.4, 235, 6), ("Munitions", 25.4, 2.62, 10.4, 125, 8), ("Atelier de l'armurier", 25.4, 2.62, 16.4, 125, 8)],
         "sentinelle_garage_blindes": [("La nef", 4.6, 2.62, 29.4, 222, 2), ("La fosse", 19.5, 2.62, 28.5, 195, 16), ("Le char", 34.5, 2.62, 27.5, 150, 6), ("Magasin de pièces", 5.5, 2.62, 9.4, 230, 6), ("Atelier", 43.4, 2.62, 9.4, 125, 8)],
@@ -48,8 +48,10 @@ def sentinelle_armurerie(v, alea, o):
     for x in range(0, 30):
         for z, f in ((1, "south"), (19, "north")):
             if not (z == 19 and 6 <= x <= 12):
-                v.pose(x, 1, z, "d:beton_banche_escalier[facing=%s]" % f) if 1 <= x <= 28 else None
-                v.pose(x, 0, z, P) if 1 <= x <= 28 else None
+                if 1 <= x <= 28:
+                    v.pose(x, 1, z, "d:beton_banche_escalier[facing=%s]" % f)
+                if 1 <= x <= 28:
+                    v.pose(x, 0, z, P)
     for z in range(2, 19):
         for x, f in ((0, "east"), (29, "west")):
             v.pose(x, 1, z, "d:beton_banche_escalier[facing=%s]" % f)
@@ -66,7 +68,7 @@ def sentinelle_armurerie(v, alea, o):
     hazard(v, 8, 0, 19, 10, 19)
     sacs(v, [(5, 21), (5, 22), (6, 22), (12, 22), (13, 22), (13, 21)], 1, 2)
     v.boite(6, 5, 19, 12, 5, 21, P)
-    v.pose(9, 4, 19, "d:lampe_rouge_fixe[facing=south]")
+    v.pose(9, 4, 19, "d:projecteur[pose=mur,facing=south]")
     coin(v, 6, 1, 20, "t4_caisse_filet", "east")
     v.entree(9, 21, "south")
 
@@ -211,7 +213,7 @@ def sentinelle_garage_blindes(v, alea, o):
     abimer(v, o, d1)
 
 
-@batiment("sentinelle_stand_tir", "militaire", (28, 10, 60), niveau=4, zones=("base_sentinelle",), cave=3, unique=True,
+@batiment("sentinelle_stand_tir", "militaire", (28, 10, 62), niveau=4, zones=("base_sentinelle",), cave=3, unique=True,
           note="stand de tir : pas de tir couvert à cinq lignes, cibles à 25 et 45, merlons de terre, butte d'arrêt, local du moniteur")
 def sentinelle_stand_tir(v, alea, o):
     P, S, B1 = BETON, SOMBRE, "spruce_planks"
@@ -276,6 +278,20 @@ def sentinelle_stand_tir(v, alea, o):
                        (16, 54, "d:table_metal", "north"), (12, 50, "munitions4_loot_munitions_6", "south"), (17, 52, "t4_caisses_militaires_renversees", "south")):
         coin(v, x, 1, z, n, f)
     lampes(v, 4, [(7, 52), (15, 52)], eteintes=(1,))
-    v.boite(8, 0, 58, 12, 0, 59, LINO)
+    # façade : soubassement, contreforts, meurtrières grillagées, cible peinte de chaque côté de l'entrée, auvent
+    v.boite(8, 0, 58, 12, 0, 60, LINO)
     v.murs(2, -3, 57, 25, -1, 57, P)
-    v.entree(10, 58, "south")
+    for x in range(2, 26):
+        if not 9 <= x <= 11:
+            v.pose(x, 1, 57, P)
+            v.pose(x, 0, 57, P)
+    for x in (2, 6, 8, 12, 14, 18, 22, 25):
+        v.boite(x, -2, 58, x, 3, 58, P)
+    for x0, x1 in ((4, 4), (16, 16), (20, 20), (24, 24)):
+        v.boite(x0, 2, 57, x1, 3, 57, "iron_bars")
+    for x in (7, 13):
+        v.pose(x, 2, 58, "d:tag_mur[motif=cible,facing=south]")
+    v.boite(7, 4, 59, 13, 4, 61, "d:tole_grise_dalle[type=top]")
+    for x in (8, 12):
+        v.boite(x, 1, 60, x, 3, 60, S)
+    v.entree(10, 59, "south")

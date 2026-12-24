@@ -9,8 +9,9 @@ import math
 import numpy as np
 
 import blocs as B
+from diagonales import cable, poutre, treillis
 from registre import batiment
-from _maritime import AIR, OPP, VEC, Repere, combles, colimacon, mouiller, rond
+from _maritime import AIR, OPP, VEC, Repere, colimacon, mouiller, rond
 from _maritime_meubles import eclairer, ranger
 from _salles import porte_a_carte, salle
 
@@ -278,12 +279,11 @@ def ponton(v):
     # grue de service, mât et feu
     gx, gz = HX + 11, HZ - 5
     v.boite(gx, F + 1, gz, gx, F + 8, gz, JAUNE)
-    for k in range(9):
-        v.pose(gx - k, F + 9, gz, "d:treillis_acier")
+    treillis(v, gx - 8, F + 9, gz, "east", "plate", 9, "acier", True); cable(v, gx - 6, F + 10, gz, "east", "1x2", 6)
+    v.boite(gx, F + 10, gz, gx, F + 13, gz, JAUNE)
     v.pose(gx - 8, F + 8, gz, "chain"); v.pose(gx - 8, F + 7, gz, "chain"); v.pose(gx - 8, F + 6, gz, "d:crochet_grue")
     v.boite(gx + 1, F + 9, gz, gx + 1, F + 9, gz, SOMBRE)
-    for y in range(F + 6, F + 13):
-        v.pose(HX - 5, y, HZ - 4, "d:treillis_rouge" if y % 2 else "d:treillis_acier")
+    treillis(v, HX - 5, F + 6, HZ - 4, "east", "droite", 7, "rouille")
     v.pose(HX - 5, F + 13, HZ - 4, "d:lampe_rouge_fixe[facing=up]"); v.pose(HX - 4, F + 10, HZ - 4, "d:antenne_parabolique[facing=east]")
 
 
@@ -315,12 +315,11 @@ def labo(v):
     M, K = v.meuble, v.conteneur
     v.boite(41, 0, 13, 63, 0, 31, "d:carrelage_blanc"); v.boite(54, 0, 13, 63, 0, 26, "d:sol_technique")
     # sas vitré
-    v.murs(48, 1, 27, 56, 3, 31, VERRE); v.boite(48, 1, 32, 56, 3, 32, BLANC); v.boite(51, 1, 31, 53, 3, 32, AIR); v.boite(48, 4, 27, 56, 4, 31, "d:plafond_dalles"); v.boite(49, 1, 28, 55, 3, 30, AIR)
+    v.murs(48, 1, 27, 56, 3, 31, VERRE); v.boite(48, 1, 32, 56, 3, 32, BLANC); v.boite(51, 1, 31, 53, 3, 32, AIR); v.boite(48, 4, 27, 56, 4, 31, DALLE + "[type=top]"); v.boite(49, 1, 28, 55, 3, 30, AIR)
     v.porte(52, 1, 27, PORTE, "north", ouverte=True); v.boite(51, 1, 31, 53, 3, 31, AIR)
-    combles(v, 48, 5, 27, 56, 8, 31)
     M(49, 1, 28, "douche", "south"); M(55, 1, 28, "douche", "south"); M(49, 1, 30, "combinaison_nrbc", "east"); M(55, 1, 30, "combinaison_nrbc", "west")
     # cloison vitrée entre paillasses et cuves
-    v.boite(54, 1, 13, 54, 4, 26, GRIS); v.boite(54, 2, 14, 54, 3, 25, VERRE); v.boite(54, 1, 19, 54, 3, 20, AIR); combles(v, 54, 5, 13, 54, 8, 26)
+    v.boite(54, 1, 13, 54, 4, 26, GRIS); v.boite(54, 2, 14, 54, 3, 25, VERRE); v.boite(54, 1, 19, 54, 3, 20, AIR); v.boite(54, 4, 13, 54, 4, 26, "d:panneau_polaire_gris_dalle[type=top]")
     for z in (16, 19, 22):                                                  # trois rangées de paillasses
         for k, x in enumerate((44, 46, 48)):
             n = {(46, 19): "t5_paillasse_labo", (48, 22): "t6_paillasse_labo_cassee"}.get((x, z), "paillasse_labo" if (x + z) % 5 else "paillasse_labo_cassee")
@@ -364,8 +363,10 @@ def bassin(v):
     M(92, 0, zc, "poste_commande_sous_marin", "west"); K(84, 0, zc, "t6_valise_diplomatique", "east"); v.pose(90, 1, zc, "d:lampe_urgence") if v.libre(90, 1, zc) else None
     v.boite(87, 1, 53, 89, 1, 55, DALLE + "[type=top]"); v.boite(87, 1, 56, 89, 1, 56, DALLE)   # passerelle vers le kiosque
     # pont roulant
-    v.boite(74, 8, 43, 102, 8, 43, SOMBRE); v.boite(74, 8, 57, 102, 8, 57, SOMBRE); v.boite(91, 9, 43, 92, 9, 57, JAUNE); v.boite(91, 7, 47, 91, 8, 47, "chain"); v.pose(91, 6, 47, "d:crochet_grue")
-    combles(v, 74, 9, 43, 102, 11, 43); combles(v, 74, 9, 57, 102, 11, 57); combles(v, 91, 10, 43, 92, 12, 57)
+    poutre(v, 73, 8, 43, "east", "plate", 31, "acier", forcer=True); poutre(v, 73, 8, 57, "east", "plate", 31, "acier", forcer=True)
+    for x in (91, 92):
+        poutre(v, x, 9, 43, "south", "plate", 15, "jaune", forcer=True)
+    v.boite(91, 7, 47, 91, 8, 47, "chain"); v.pose(91, 6, 47, "d:crochet_grue")
     # plongée au sud, atelier au nord
     for x, n, f in ((76, "rack_bouteilles_plongee", "north"), (77, "rack_bouteilles_plongee", "north"), (78, "scaphandre", "north"), (80, "rack_bouteilles_plongee", "north")):
         M(x, 1, 63, n, f)
@@ -428,7 +429,7 @@ def controle(v):
     C = "d:enduit_gris"
     v.boite(7, 0, 41, 29, 0, 59, "d:sol_technique"); v.boite(20, 1, 41, 20, 7, 59, "d:panneau_synoptique"); v.boite(21, 1, 48, 29, 6, 48, "d:mur_serveurs"); v.boite(21, 1, 52, 29, 6, 52, C)
     v.boite(20, 1, 49, 20, 3, 51, AIR); v.boite(20, 4, 48, 20, 4, 52, GRIS); v.porte(25, 1, 48, "d:porte_atelier", "north", ouverte=True); v.porte(23, 1, 52, "d:porte_motel", "south", ouverte=True)
-    v.boite(21, 5, 41, 29, 5, 59, "d:plafond_dalles"); combles(v, 21, 6, 41, 29, 8, 59)
+    v.boite(21, 5, 41, 29, 5, 59, "d:plafond_dalles"); s = v.boite_vue(21, 6, 41, 29, 8, 59); s[s == 1] = B.ID(BLANC)   # au-dessus du faux plafond : plein (jamais une case vide sous la mer, ce serait de l'eau)
     for z in (43, 45, 48, 51, 54, 56):                                      # arc de pupitres devant la baie
         (K if z == 48 else M)(7 + (1 if z in (45, 54) else 2 if z in (48, 51) else 0), 1, z + 1, "t4_pupitre_commande" if z == 48 else "pupitre_commande" if z != 54 else "pupitre_commande_eteint", "east")
     for x, z, k in ((9, 43, ""), (11, 48, ""), (11, 52, "_renversee"), (9, 57, "")):
@@ -491,7 +492,14 @@ def noye(v):
         n = {(21, 86): "t5_etagere_labo", (27, 73): "t4_etagere_militaire_penchee"}.get((x, z), "etagere_garage" if x != 23 else "etagere_garage_penchee")
         (K if n[0] == "t" else M)(x, -5, z, n, "south", True)
     K(28, -5, 84, "t6_conteneur_securise", "west", True); M(25, -5, 80, "moteur_diesel", "south", True); M(14, -5, 75, "touret_cable", "south", True); K(8, 1, 88, "t5_caisse_optiques", "east")
-    v.pose(18, 4, 74, "d:lampe_urgence") if v.libre(18, 4, 74) else None
+    for x, z in ((18, 73), (28, 80), (9, 86), (18, 80)):                    # quatre lampes de secours, le reste dans le noir ; deux feux noyés éclairent l'eau par dessous
+        y = 5
+        while y > 2 and not v.libre(x, y, z):
+            y -= 1
+        while y < 5 and v.libre(x, y + 1, z):
+            y += 1
+        v.pose(x, y, z, "d:lampe_urgence")
+    v.pose(25, -6, 75, "sea_lantern"); v.pose(23, -6, 85, "sea_lantern"); v.pose(13, -6, 76, "sea_lantern")
     cloison_etanche(v, 31, 80, "x")
 
 
@@ -519,11 +527,26 @@ def labo_sous_marin(v, alea, o):
     hub(v); labo(v); bassin(v); vie(v); controle(v); chambre_forte(v); noye(v); remontee(v); dome_creve(v)
     puits(v); ponton(v)
     v.conteneur(HX - 5, PONTON + 1, HZ - 3, "t3_malle_balisage", "south"); v.conteneur(HX + 5, PONTON + 1, HZ + 3, "t2_caisse_outils", "west"); v.meuble(HX + 3, PONTON + 1, HZ - 5, "table_metal", "south"); v.meuble(HX - 10, PONTON + 1, HZ + 6, "touret_cable", "east")
-    # lumière : aucun jour à cette profondeur, chaque module garde ses lampes de secours ; le module noyé reste dans le noir
-    pieces = [((42, 1, 40, 62, 9, 60), "d:lampe_urgence", 8), ((41, 1, 13, 63, 7, 31), "d:neon_plafonnier", 6), ((73, 1, 37, 103, 11, 63), "d:lampe_suspendue[taille=grand]", 8), ((39, 1, 71, 65, 3, 89), "d:neon_plafonnier", 6), ((39, 6, 71, 65, 10, 89), "d:lampe_urgence", 6),
-              ((7, 1, 41, 29, 7, 59), "d:lampe_urgence", 6), ((9, 1, 15, 27, 4, 29), "d:lampe_urgence", 4), ((79, 1, 75, 89, 6, 85), "d:lampe_urgence", 2), ((48, 1, 46, 56, 38, 54), "d:lampe_urgence", 8), ((84, -1, 49, 92, 2, 51), "d:lampe_urgence", 2)]
-    pieces += [((a0, 1, c - 1, a1, 3, c + 1) if axe == "x" else (c - 1, 1, a0, c + 1, 3, a1), "d:lampe_urgence", 2, 3) for axe, a0, a1, c in TUBES]
-    eclairer(v, pieces, mer=EAU)
+    # lumière : aucun jour à cette profondeur. Balisage au sol dans les tubes, le dôme et autour du bassin (les tubes se voient de loin), lampes au plafond dans chaque module
+    for axe, a0, a1, c in TUBES:
+        for a in range(a0 + 2, a1 - 1, 5):
+            q = (a, 0, c) if axe == "x" else (c, 0, a)
+            if v.nom_de(*q) == "minecraft:obsidian":
+                v.pose(*q, "sea_lantern")
+    for k in range(8):
+        a = math.radians(22.5 + 45 * k)
+        v.pose(HX + int(round(8 * math.cos(a))), 0, HZ + int(round(8 * math.sin(a))), "sea_lantern")
+    for x in range(78, 99, 5):
+        v.pose(x, 0, 45, "sea_lantern"); v.pose(x, 0, 55, "sea_lantern")
+    for z in (50,):
+        v.pose(78, 0, z, "sea_lantern"); v.pose(98, 0, z, "sea_lantern")
+    pieces = [((42, 1, 40, 62, 9, 60), "d:lampe_urgence", 6), ((41, 1, 13, 63, 7, 31), "d:neon_plafonnier", 10), ((73, 1, 37, 103, 11, 63), "d:lampe_suspendue[taille=grand]", 10), ((39, 1, 71, 65, 3, 89), "d:neon_plafonnier", 9), ((39, 6, 71, 65, 10, 89), "d:neon_plafonnier", 9),
+              ((7, 1, 41, 19, 7, 59), "d:neon_plafonnier", 5), ((21, 1, 41, 29, 4, 59), "d:neon_plafonnier", 5), ((9, 1, 15, 27, 4, 24), "d:neon_plafonnier", 5), ((9, 1, 26, 27, 4, 29), "d:neon_plafonnier", 2), ((79, 1, 75, 89, 6, 85), "d:lampe_urgence", 3),
+              ((48, 1, 46, 56, 38, 54), "d:lampe_urgence", 10), ((84, -1, 49, 92, 2, 51), "d:lampe_urgence", 2)]
+    eclairer(v, pieces, seuil=7, mer=EAU)
+    trous = C.creux & (v.a == 0)                                            # garde-fou : une case oubliée dans un module serait de l'eau de mer
+    if trous.any():
+        v.avis.append("%d cases vides dans les modules (de l'eau entrerait)" % int(trous.sum()))
     pieds(v, [(x, z) for x in (43, 52, 61) for z in (15, 29)] + [(x, z) for x in (75, 88, 101) for z in (39, 61)] + [(x, z) for x in (41, 52, 63) for z in (73, 87)] + [(x, z) for x in (9, 27) for z in (43, 57)]
           + [(x, z) for x in (11, 25) for z in (17, 27)] + [(HX + a, HZ + b) for a in (-6, 6) for b in (-6, 6)] + [(84 + a, 80 + b) for a in (-4, 4) for b in (-3, 3)] + [(90 + a, 18 + b) for a in (-6, 6) for b in (-5, 5)] + [(68, 22), (77, 22), (36, 50), (67, 50), (34, 80), (72, 80), (52, 65), (18, 35), (18, 65), (93, 80), (84, 70)])
     for x, y, z in ((40, 4, 12), (64, 4, 12), (72, 5, 36), (104, 5, 36), (72, 5, 64), (104, 5, 64), (38, 7, 70), (66, 7, 70), (38, 7, 90), (66, 7, 90), (6, 4, 40), (6, 4, 60), (6, 4, 90), (30, 4, 90), (6, 4, 70), (8, 4, 14), (28, 4, 14), (8, 4, 30),

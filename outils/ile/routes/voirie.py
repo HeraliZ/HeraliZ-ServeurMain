@@ -34,7 +34,6 @@ class Route:
             for k,A in(('acc',s.AC),('bombe',s.BO),('rive',s.RI),('axe',s.LI)):
                 if k in c: A[i:j]=c[k]
             if 'mat' in c: s.MA[i:j]=MATIERES_ROUTE.index(c['mat'])
-CREUX=8.5                                                                 # un ravin sec moins profond est remblayé, il n'a pas de pont
 TRAVERSEE=dict(tr=2.5,ht=.125,acc=0.,bombe=0.,rive=0)                     # dans un hameau, la route devient une rue
 def disque(m,r): return nd.distance_transform_edt(~m)<=r
 def ligne_ville(pts,R,pas=.5,ferme=False):
@@ -56,7 +55,7 @@ class Voirie:
         """sol : dessus du terrain [z,x] ; eau : dessus de l'eau (y du dernier bloc d'eau + 0,9), -99 où il n'y en a pas ; fen : (x0,z0,x1,z1) du morceau à dessiner ; rail : objet Voie."""
         s.G=np.asarray(sol,np.float32); s.GE=np.full(s.G.shape,-99.,np.float32) if eau is None else np.asarray(eau,np.float32); s.gx,s.gz=int(x0),int(z0)
         f=fen or (x0,z0,x0+s.G.shape[1],z0+s.G.shape[0]); s.x0,s.z0=int(f[0]),int(f[1]); s.W,s.H=int(f[2]-f[0]),int(f[3]-f[1]); S=(slice(s.z0-s.gz,s.z0-s.gz+s.H),slice(s.x0-s.gx,s.x0-s.gx+s.W)); s.sol0=s.G[S]; s.eau=s.GE[S]
-        s.bio=bio; s.rail=rail; s.routes=[]; s.places=[]; s.ilots=[]; s._flou=None; s.carrefours=[]; s.niveaux=[]
+        s.bio=bio; s.meuble=None; s.rail=rail; s.routes=[]; s.places=[]; s.ilots=[]; s._flou=None; s.carrefours=[]; s.niveaux=[]
     # ------------------------------------------------------------------------------------------------ dessin
     def route(s,nom,genre,pts=None,ferme=False,axe=None,**o):
         """Route par ses points de passage (x, z), ou par un axe déjà lissé (points tous les demi-blocs)."""
@@ -120,13 +119,13 @@ class Voirie:
             if mouille.any(): ok=~nd.binary_dilation(mouille,iterations=3); lisse=np.interp(i,i[ok],sol[ok]) if ok.any() else np.full(len(sol),float(e.max())+3)
             def calc(o): 
                 h=profil(lisse,A.pas,r.o['pente'],r.o.get('lissage',13.),anc+[(u['m'],u['h'],u['demi']) for u in o],r.ferme,None); return h
-            for i0,i1,surf in T: r.ouvrages.append(s._ouvrage(r,i0,i1,surf,surf+s._tirant(r,(i1-i0)*A.pas)))
+            for q in r.o.get('ouvrages') or ():                           # ponts décidés dans le tracé général
+                k=0 if q['axe']=='x' else 1; M=np.array([q['a'],q['c']] if k==0 else [q['c'],q['a']],float); N=np.array([q['b'],q['c']] if k==0 else [q['c'],q['b']],float); a,b=sorted((int(A.arbre.query(M)[1]),int(A.arbre.query(N)[1])))
+                if np.hypot(*(A.P[a]-(M if A.arbre.query(M)[1]==a else N)))>2: print('[routes] pont absent de sa route',r.nom,q); continue
+                w=[x[2] for x in T if x[0]<=b and x[1]>=a]; u=s._ouvrage(r,a,b,max(w) if w else None,q['h'],q); r.ouvrages.append(u)
+            for i0,i1,surf in T:
+                if not any(u['p0']<=i1 and u['p1']>=i0 for u in r.ouvrages): r.ouvrages.append(s._ouvrage(r,i0,i1,surf,surf+s._tirant(r,(i1-i0)*A.pas)))
             A.h=calc(r.ouvrages)
-            if r.genre!='sentier' or len(T)==0:                           # ravins secs assez profonds pour mériter un pont ; les autres sont remblayés
-                pris=np.zeros(len(sol),bool)
-                for u in r.ouvrages: pris[max(0,u['p0']-24):u['p1']+25]=True
-                sec=[q for q in DR.passages(t,A.P,np.where(pris,-99,A.h),r.o.get('creux',CREUX)) if q[2] is None and not pris[q[0]:q[1]+1].any()]
-                if sec: r.ouvrages+=[s._ouvrage(r,a,b,None,float(A.h[max(0,a-4)]+A.h[min(A.n-1,b+4)])/2) for a,b,_ in sec]; A.h=calc(r.ouvrages)
             r.sol=s.sous(A.P); r.ponts=[(u['p0'],u['p1']) for u in r.ouvrages]
             for u in r.ouvrages:                                          # sur le pont : trottoirs d'un nombre entier de cases, jamais de lignes de rive décalées
                 if r.TR[u['m']]>.4: r.TR[u['p0']:u['p1']+1]=max(1.,math.floor(float(r.TR[u['m']])))
@@ -136,12 +135,24 @@ class Voirie:
         if r.genre=='sentier': return 2.2
         if r.genre in('chemin','neige','piste','ruelle'): return 3.0 if large<16 else 4.0
         return 3.7 if large<=10 else 4.3 if large<=17 else 4.9
-    def _ouvrage(s,r,i0,i1,surf,h):
+    def _ouvrage(s,r,i0,i1,surf,h,q=None):
         """Un pont : indices de rive à rive (culées comprises), hauteur entière, axe et ligne s'il est droit."""
         import droit as DR
-        A=r.axe; ax=DR.est_droit(A.P,i0,i1,2); m=(i0+i1)//2; H=float(math.ceil(h-.3)) if surf is not None else float(round(h)); k=0 if ax!='z' else 1; p0,p1=max(0,i0-5),min(A.n-1,i1+5); u=dict(i0=i0,i1=i1,p0=p0,p1=p1,m=m,h=H,surf=surf,axe=ax,demi=(p1-p0)*.25+3.0)
-        if ax: a,b=float(A.P[i0][k]),float(A.P[i1][k]); u.update(c=float(A.P[m][1-k]),sens=1 if b>a else -1,a=math.floor(min(a,b)+1e-6),b=math.ceil(max(a,b)-1e-6))
-        return u
+        A=r.axe; ax=DR.est_droit(A.P,i0,i1,2); m=(i0+i1)//2; H=float(q['h']) if q else float(math.ceil(h-.3)); u=dict(i0=i0,i1=i1,p0=max(0,i0-5),p1=min(A.n-1,i1+5),m=m,h=H,surf=surf,axe=ax,style=q.get('style') if q else None)
+        if ax:
+            k=0 if ax=='x' else 1; c=float(A.P[m][1-k]); sens=1 if A.P[i1][k]>A.P[i0][k] else -1; a,b=(int(q['a']),int(q['b'])) if q else (math.floor(min(A.P[i0][k],A.P[i1][k])+1e-6),math.ceil(max(A.P[i0][k],A.P[i1][k])-1e-6))
+            if not q:                                                     # l'eau sur toute la largeur du pont, pas seulement sous l'axe
+                w=DR.Terrain(s.G,s.GE,s.gx,s.gz).bande(ax,c,a-20,b+20,float(r.CH[m])+(2. if r.genre in('nationale','departementale','avenue','rue') else 1.))
+                if w is not None:
+                    e=w[0]; i=(a+b)//2-(a-20)
+                    if not e[i]: n=np.flatnonzero(e); i=int(n[np.argmin(np.abs(n-i))]) if len(n) else i
+                    lo=hi=i
+                    while lo>0 and e[max(0,lo-3):lo].any(): lo-=1
+                    while hi<len(e)-1 and e[hi+1:hi+4].any(): hi+=1
+                    a,b=a-20+lo,a-20+hi+1
+                L=b-a                                                     # largeur paire ou impaire selon le style : rien à corriger
+            mg=6 if u['style']=='prison' else 3; ou=lambda t: int(np.argmin(np.abs(A.P[max(0,i0-60):i1+61,k]-t)+20*np.abs(A.P[max(0,i0-60):i1+61,1-k]-c)))+max(0,i0-60); j=sorted((ou(a-mg),ou(b+mg))); u.update(c=c,sens=sens,a=a,b=b,p0=j[0],p1=j[1],m=ou((a+b)/2))
+        u['demi']=(u['p1']-u['p0'])*.25+3.0; return u
     # ------------------------------------------------------------------------------------------------ emprise
     def bande(s,r,R):
         """Colonnes de la fenêtre à moins de R de l'axe : (Z, X, écart signé, abscisse, indice)."""
@@ -187,16 +198,21 @@ class Voirie:
                 b=nd.binary_dilation(m,iterations=3)&(s.zone>0)&np.isfinite(s.h)&~m; yy=y if y is not None else float(np.median(s.h[b])) if b.any() else float(np.median(s.sol0[m]))
                 s.zone[m]=PLACE; s.mat_place[n]=(np.nonzero(m),mat); s.h[m]=yy; htr[m]=.125 if b.any() and y is None else 0; s.qui[m]=np.where(s.qui[m]>=0,s.qui[m],0)
         z=s.zone; b=np.where(z>0,s.h,0); m=(z==TROTTOIR)|(z==BORDURE)|(z==PLACE)|(z==ILOT); b[m]+=htr[m]; m=(z==CHAUSSEE)&~s.carref; b[m]+=bo[m]; s.top=(np.round(b*8)/8).astype(np.float32); m=(z==TROTTOIR)|(z==BORDURE); s.top[m]=np.floor((s.h[m]+.10)*8)/8; m=z==LISIERE; s.top[m]=np.floor((s.h[m]+.06)*8)/8          # toujours sous le trottoir dessiné (chaussée + 0,20)
+        NE=MATIERES_ROUTE.index('neige'); s.orniere=np.zeros(z.shape,bool)     # neige : deux ornières creusées d'un huitième, dans la même neige
+        for j,r in enumerate(s.routes):
+            if (r.MA==NE).any(): m=(s.qui==j)&(z==CHAUSSEE)&(np.abs(np.abs(s.d)-1.45)<.60)&~s.carref&~s.pont; m[m]=r.MA[np.minimum(s.ix[m],r.axe.n-1)]==NE; s.orniere|=m
+        s.top[s.orniere]-=.125
     # ------------------------------------------------------------------------------------------------ terrain
     def terrasser(s,remblai=.5,deblai=.72,portee=64):
         """Raccorde le terrain au bord des routes (et de la voie) par des talus réguliers, des deux côtés, plus raides quand le relief l'est. Renvoie le nouveau dessus du terrain."""
         z=s.zone; pris=(z>0)&~s.pont; s.sol=s.sol0.copy(); s.plate=np.zeros(z.shape,bool); fl=nd.gaussian_filter(s.sol0,5.0); g=np.hypot(*np.gradient(fl)); re=np.clip(remblai+1.25*np.maximum(0,g-.25),remblai,2.6).astype(np.float32); de=np.clip(deblai+1.35*np.maximum(0,g-.35),deblai,3.2).astype(np.float32); s.raide=g.astype(np.float32); del fl
         if s.rail is not None: s._plate_rail(re,de)
         base=s.sol.copy(); D,(iz,ix)=nd.distance_transform_edt(~pris,return_indices=True); D=D.astype(np.float32); hors=(z==0)&(D<=portee)&~s.pont; Z,X=np.nonzero(hors); a,b=iz[Z,X],ix[Z,X]; bord=s.h[a,b]; d=D[Z,X]; r=re[Z,X]; e=de[Z,X]; rural=z[a,b]==ACCOT
-        fosse=np.where(rural,-.5*np.clip(1-np.abs(d-1.6)/1.3,0,1),0); haut=bord+fosse+e*np.maximum(0,d-np.where(rural,2.6,1.4)); bas=bord-r*np.maximum(0,d-1.0); t=np.clip(base[Z,X],np.minimum(bas,haut),haut); p=s.plate[Z,X]; t=np.where(p,base[Z,X],t)
+        mou=s.meuble[Z,X] if s.meuble is not None else np.zeros(len(Z),bool); r=np.where(mou,np.minimum(r,np.clip(.17+1.4*np.maximum(0,g[Z,X]-.10),.17,2.6)),r); e=np.where(mou,np.minimum(e,np.clip(.19+1.5*np.maximum(0,g[Z,X]-.10),.19,3.2)),e)      # neige et sable : la route se fond dans le sol en pente très douce, sans fossé ni marche
+        fosse=np.where(rural&~mou,-.5*np.clip(1-np.abs(d-1.6)/1.3,0,1),0); haut=bord+fosse+e*np.maximum(0,d-np.where(mou,.5,np.where(rural,2.6,1.4))); bas=bord-r*np.maximum(0,d-np.where(mou,.5,1.0)); t=np.clip(base[Z,X],np.minimum(bas,haut),haut); p=s.plate[Z,X]; t=np.where(p,base[Z,X],t)
         q=z[a,b]==PLACE; u=base[Z,X]-bord; k=np.clip((d-1.0)/np.clip(5*np.abs(u)+7,9,34),0,1); t=np.where(q&~p,bord+u*k*k*(3-2*k),t)          # autour d'une place ou d'une cour : pente douce, jamais un bord carré
         s.sol[Z,X]=t; s.touche=np.abs(s.sol-s.sol0)>.05; s.sol[pris]=s.top[pris]; s.Db=D
-        f=nd.gaussian_filter(s.sol,1.2); m=hors&(D>2.6)&(D<=16)&s.touche&~s.plate; s.sol[m]=f[m]
+        f=nd.gaussian_filter(s.sol,1.2); m=hors&(D>(np.where(s.meuble,.9,2.6) if s.meuble is not None else 2.6))&(D<=16)&s.touche&~s.plate; s.sol[m]=f[m]
         q=(s.eau>-90)&(s.sol0<s.eau)&~pris; s.sol[q]=np.minimum(s.sol[q],s.sol0[q]); return s.sol          # jamais de remblai dans l'eau
     def _plate_rail(s,re,de,demi=4.6):
         """Plate-forme de la voie : pleine et plate sous le ballast (|écart| <= 2,6), couches fines au-delà, talus des deux côtés. Rien sur les ponts ni dans les tunnels."""

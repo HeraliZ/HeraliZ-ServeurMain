@@ -49,6 +49,13 @@ def bunker_pic(v, alea, o):
             m(v, S)
         for m in FINITIONS:
             m(v, S)
+        from _scenes import archives, atelier, reserve                           # le milieu des grandes pièces, rempli par les scènes communes
+        s = S["machines"]
+        atelier(v, s.x0 + 5, BAS + 1, s.z0 + 9, 9, 8, niveau=4, butin=1)
+        s = S["palier"]
+        archives(v, s.x0, CIME + 1, s.z0 + 14, 11, 4, theme="polaire", niveau=5, butin=1, desordre=1)
+        s = S["observatoire"]
+        reserve(v, s.x0 + 5, CIME + 1, s.z0 + 19, 11, 8, themes=("polaire", "militaire"), niveau=5, butin=1, dense=0.7)
         for p in v.notes["pieces"]:                                              # les pannes de lumière ne laissent jamais une pièce illisible
             if p["nom"] and p["nom"] not in ("Armurerie", "Chambrée"):
                 rallumer(v, (*p["p"], p["q"][0], max(p["q"][1], p["p"][1] + 5), p["q"][2]), 5.0)
@@ -61,7 +68,7 @@ def bunker_pic(v, alea, o):
             else:
                 suspendu(v, x, y - h + 6, z, "A", "south")
             return True
-        v.notes["lampes_ajoutees"] = eclairer_noirs(v, 5, tube)
+        v.notes["lampes_ajoutees"] = eclairer_noirs(v, 3, tube)
     verdure(v, alea, not o.get("nue"))
     v.notes["sol"] = "enterre"
 
@@ -119,14 +126,14 @@ def creuser(v, S, al):
     # ---- passerelle
     S["archives"] = grotte(v, al, 32, 6, 63, 21, HAUT, 5, 1.2, 1.0, "polished_deepslate", "polished_deepslate", nom="Archives")
     passage(v, 45, 22, 50, 25, HAUT, 3, sol=LARME)
-    S["controle"] = Salle(v, 69, 38, 86, 50, HAUT, 5, mur=BP, bas=GRIS, sol="d:moquette_grise", plafond=BP, nom="Salle de contrôle")
+    S["controle"] = Salle(v, 69, 38, 86, 50, HAUT, 5, mur=BP, bas=GRIS, sol="d:sol_technique", plafond=BP, nom="Salle de contrôle")
     S["directeur"] = Salle(v, 69, 26, 86, 35, HAUT, 4, mur="c:enduit_creme", bas="c:lambris", sol="d:parquet_sombre", plafond="d:plafond_dalles", nom="Bureau du directeur")
-    S["detente"] = Salle(v, 9, 30, 26, 48, HAUT, 4, mur=BP, bas="c:lambris", sol="d:moquette_grise", plafond="d:plafond_dalles", nom="Bibliothèque")
+    S["detente"] = Salle(v, 9, 30, 26, 48, HAUT, 4, mur=BP, bas="c:lambris", sol="d:parquet_clair", plafond="d:plafond_dalles", nom="Bibliothèque")
     S["armurerie"] = Salle(v, 39, 57, 56, 65, HAUT, 4, mur=BP, bas="c:blindage", sol=LARME, plafond=BP, nom="Armurerie")
     # ---- cime
     S["palier"] = Salle(v, 40, 30, 55, 47, CIME, 5, **BETON, nom="Palier de la cime")
     couloir(v, 26, 38, 39, 40, CIME)
-    S["observatoire"] = Salle(v, 9, 26, 25, 52, CIME, 6, mur=BP, bas=GRIS, sol="d:moquette_grise", plafond=BP, nom="Observatoire")
+    S["observatoire"] = Salle(v, 9, 26, 25, 52, CIME, 6, mur=BP, bas=GRIS, sol="d:linoleum_gris", plafond=BP, nom="Observatoire")
     passage(v, 26, 38, 26, 40, CIME, 4, sol=BP)
     # ---- fond
     S["specimens"] = grotte(v, al, 30, 26, 65, 53, BAS, 5, 2.0, 1.2, BP, "gravel", nom="Hall des spécimens")
@@ -715,7 +722,7 @@ def p_controle(v, S):
     s.a(14, 6, "cables_au_sol", "south")
     s.a(15, 3, "papiers_au_sol", "south")
     for x in (4, 9, 14):
-        s.dallage(x, 0, x, 12, "d:sol_technique")
+        s.dallage(x, 0, x, 12, "d:tole_larmee")
     s.adosse("e", 11, "t6_station_satellite")
     s.adosse("n", 14, "t5_bureau_militaire_renverse")
     s.a(9, 8, "papiers_au_sol", "south")
@@ -775,8 +782,22 @@ def p_detente(v, S):
     s.adosse("o", 9, "bureau_travail")
     s.a(1, 10, "chaise_bureau", "west")
     s.adosse("o", 13, "t2_vaisselier")
-    s.a(9, 7, "papiers_au_sol", "south")
-    s.a(9, 15, "plante_renversee", "south")
+    # coin lecture : deux longues tables, les rayonnages de l'est à moitié tombés
+    for z in (7, 10):
+        for x in (8, 10):
+            s.a(x, z, "table_cuisine", "south")
+        for x in (8, 9, 11):
+            s.a(x, z - 1, "chaise_bois", "south")
+        for x in (8, 10, 11):
+            s.a(x, z + 1, "chaise_bois", "north") if (x, z) != (10, 7) else None
+    for z, n in ((4, "etagere_archives"), (6, "etagere_archives_penchee")):
+        s.a(14, z, n, "west")
+    s.a(14, 11, "bibliotheque_renversee", "west")
+    s.adosse("e", 11, "bibliotheque")
+    s.adosse("e", 12, "bibliotheque")
+    s.a(12, 9, "papiers_au_sol", "south")
+    s.a(6, 7, "papiers_au_sol", "south")
+    s.a(9, 16, "plante_renversee", "south")
     grille(s, 4, 4, "AEAA EAEA AEAU EADA")
 
 

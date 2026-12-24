@@ -33,6 +33,8 @@ def teinte(o):
 
 def colle(*blocs):
     """Plans mis côte à côte : même nombre de lignes, collés de gauche à droite."""
+    if len({len(b) for b in blocs}) > 1:
+        raise ValueError("plans de hauteurs différentes : %s lignes" % [len(b) for b in blocs])
     return ["".join(l) for l in zip(*blocs)]
 
 
@@ -436,6 +438,13 @@ def coin(v, x, y, z, nom, face="south", **k):
         pts = [cellule((i, j, -q), face) for i in range(t[0]) for j in range(t[1]) for q in range(t[2])]
         return v.meuble(x - min(q[0] for q in pts), y, z - min(q[2] for q in pts), nom, face, **k)
     return objet(v, x, y, z, nom, face)
+
+
+def semer(v, y, liste):
+    """Pose une liste (x, z, nom, sens) à la hauteur y, seulement là où la place est libre."""
+    for x, z, n, f in liste:
+        if v.dedans(x, y, z) and v.libre(x, y, z):
+            coin(v, x, y, z, n, f)
 
 
 def _objets(v, x, y, z, desc):

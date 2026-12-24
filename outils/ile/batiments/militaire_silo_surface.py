@@ -2,7 +2,7 @@
 import math
 
 from _militaire import *  # noqa: F401,F403
-from _militaire import batiment, etage, colle, cuve_couchee, cone, coin, lampes, rail, rampe, garde_corps, abimer, socle, hazard, engin, butte, disque, nervures, hors_jeu, alea_choix  # noqa: F401
+from _militaire import batiment, etage, colle, cuve_couchee, cone, coin, lampes, rail, rampe, socle, hazard, engin, hors_jeu  # noqa: F401
 from _degats import trou_toit
 
 VUES = {"silo_hall_assemblage": [("Par la grande porte", 2.5, 2.62, 12.5, 268, -4), ("Sous l'étage de fusée", 40.5, 2.62, 18.6, 100, -4), ("De la plate-forme", 12.6, 6.62, 6.5, 290, 14), ("Magasin de pièces", 16.4, 2.62, 27.4, 125, 6), ("Bureau d'études", 28.4, 2.62, 27.4, 130, 8), ("Façade", 24.0, 2.8, 41.0, 180, -6)],
@@ -100,11 +100,11 @@ def silo_hall_assemblage(v, alea, o):
     engin(v, 42, 1, 17, "chariot_elevateur", "south")
     # annexe au sud : magasin de pièces, bureau d'études, vestiaire, entrée du personnel
     plan = colle(["#+++++++++++oo", "#A,.a,.A,.a,..", "#.............", "#.............", "#a,.L,.a,..B..", "#.............", "#..c....T,....", "#.......,,...p", "####==##==####"],
-                 ["+++v++++++++", "+D,.d,..b,.C", "+.n..n......", "+...........", "+..G,..G,.H.", "+..n..q.n...", "+...........", "+.t,.....R,.", "+.n........P", "+##==##==###"],
+                 ["+++v++++++++", "+D,.d,..b,.C", "+.n..n......", "+...........", "+..J,..J,.H.", "+..n..q.n...", "+.t,.....R,.", "+.n........P", "+##==##==###"],
                  ["+++o+++++", "+V.V.W.V.", "+........", "+..Q.Q...", "+++o+++o+", "+l..+...+", "+l..+...+", "+..w+w..+", "+##==####"],
                  ["++oo+++#", ".......#", ".......#", ".......#", ".......#", ".......#", "G......#", "......x#", "###11###"])
     etage(v, 0, 4, plan, {"A": "t4_etagere_atelier s", "a": "etagere_atelier s", "L": "t4_etagere_atelier_penchee s", "B": "t5_caisse_optiques s", "c": "cartons_eventres s", "T": "etagere_atelier_tombee s", "p": "t4_bobine_cable w",
-                           "D": "t5_bureau_travail s", "d": "bureau_travail s", "b": "tableau_blanc s 2", "C": "classeur_ouvert s", "G": "table_navigation s", "H": "bibliotheque s", "n": "chaise_bureau n", "q": "papiers_au_sol s", "t": "bureau_metal s", "R": "bureau_renverse s", "P": "t5_classeur_metal w",
+                           "D": "t5_bureau_travail s", "d": "bureau_travail s", "b": "tableau_blanc s 2", "C": "classeur_ouvert s", "J": "table_navigation s", "H": "bibliotheque s", "n": "chaise_bureau n", "q": "papiers_au_sol s", "t": "bureau_metal s", "R": "bureau_renverse s", "P": "t5_classeur_metal w",
                            "V": "casier_militaire s", "W": "t4_casier_militaire_ouvert s", "Q": "d:banc_parc s", "l": "lavabo_colonne e", "w": "toilettes n", "G": "t4_bureau_militaire e", "x": "t4_sac_a_dos w"},
           X0, Z1, mur=P, cloison=CREPI, sol=LINO, vitre=VITRE_G, porte="b:door_office", portes={"1": "d:porte_douane s"}, bas="d:beton_peint_bleu", hbas=2, lum=0.6, plafond=P,
           sols=[(31, 26, 33, 28, "d:carrelage_blanc"), (35, 26, 37, 28, "d:carrelage_blanc")])

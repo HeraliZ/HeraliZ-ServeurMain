@@ -110,7 +110,7 @@ def desert_hammam(v, alea, o):
 #........W........%.....D
 #........%...pp...%.....#
 #........%........%.....#
-#b.b...b.%j......c%h...r#
+#B.B...B.%j......c%h...r#
 #%%%AA%%%%%%%AA%%%%%%%%%#
 #..............a.a.a.%.7#
 #.wwwwww....L........d..#
@@ -125,7 +125,7 @@ def desert_hammam(v, alea, o):
 #o.i......%3...4......y.#
 ###MM##MM######DD###MM###
 """, dict(com, **{
-        "M": ("fen", "moucharabieh", 2, 1), "b": ("m", "lavabo_colonne", "south"), "m": ("m", "banc_eglise", "south"), "e": ("m", "porte_serviettes", "south"), "p": ("b", DAL), "c": ("c", "t1_panier_linge", "north"),
+        "M": ("fen", "moucharabieh", 2, 1), "b": ("m", "lavabo_colonne", "south"), "B": ("m", "lavabo_colonne", "north"), "m": ("m", "banc_eglise", "south"), "e": ("m", "porte_serviettes", "south"), "p": ("b", DAL), "c": ("c", "t1_panier_linge", "north"),
         "h": ("b", "oak_log[axis=x]"), "r": ("c", "t2_caisse_outils", "north"), "a": ("m", "douche", "south"), "s": ("m", "tabouret_bar", "south"), "7": ("m", "toilettes", "west"), "8": ("m", "toilettes", "west"),
         "o": ("m", "banquette_orientale", "east"), "i": ("c", "t1_tas_vetements", "north"), "1": ("m", "casiers_ecole", "south"), "2": ("c", "t1_vestiaire", "south"), "C": ("m", "comptoir_accueil", "south"), "E": ("c", "t1_etagere_vetements_tombee", "south"),
         "3": ("m", "plante_pot", "north"), "4": ("m", "banquette_orientale", "north"), "y": ("c", "t2_sacoche", "north"),

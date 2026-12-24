@@ -1,11 +1,10 @@
 """Bateaux à quai, à flot : y = 0 est l'EAU (poser à y 62 du monde), la coque descend de deux ou trois blocs. Étrave vers l'est (+x).
 
 chalutier, remorqueur, vedette des garde-côtes, voilier."""
-import math
 
 from registre import batiment
-from _maritime import AIR, VEC, Brouillon, Coque, Repere, cloison, gabarit, pont, mouiller
-from _maritime_meubles import echanger, fouiller, ranger
+from _maritime import AIR, Brouillon, Coque, Repere, cloison, gabarit, pont, mouiller
+from _maritime_meubles import echanger, fouiller
 
 BLANC, HUBLOT, VITRE, TOLE, FER = "d:panneau_polaire_blanc", "d:hublot", "d:verriere", "d:tole_larmee", "d:tole_larmee_mur"
 ROUGE = ("d:roche_rouge", "d:roche_rouge_escalier")

@@ -4,43 +4,49 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from vertigny_aides import *  # noqa: E402,F401,F403
 from vertigny_aides import _disque  # noqa: E402,F401
+from diagonales import cable, croix, poutre, treillis  # noqa: E402,F401
 
 JAUNE, BRUT, DALLE = "yellow_terracotta", "d:beton_banche", "d:beton_piste"
 
 
 # ------------------------------------------------------------------------------------------------ grues
+DROIT, PLAT = "d:poutre_pente_jaune[bout=non,facing=east,pente=droite]", "d:poutre_pente_jaune[bout=non,facing=%s,pente=plate]"
+
+
 def mat(v, x, z, y0, y1, repos=8):
-    """Mât de grue 3 x 3 à claire-voie : montants pleins, ceintures tous les 4 blocs, échelle dedans et palier de repos troué tous les `repos` blocs. (x, z) = coin nord-ouest."""
+    """Mât de grue 3 x 3 à claire-voie : quatre montants fins, zigzag de barres lisses sur les quatre faces, ceintures tous les 8 blocs, échelle dedans. (x, z) = coin nord-ouest."""
     for y in range(y0, y1 + 1):
         for i, j in ((0, 0), (2, 0), (0, 2), (2, 2)):
-            v.pose(x + i, y, z + j, JAUNE)
-        if (y - y0) % 4 == 0:
-            for i, j in ((1, 0), (0, 1), (2, 1), (1, 2)):
-                if y - y0 or (i, j) != (1, 2):
-                    v.pose(x + i, y, z + j, JAUNE)
+            v.pose(x + i, y, z + j, DROIT)
+        k = (y - y0) // 2
+        p = "2x1_haut" if (y - y0) % 2 else "2x1_bas"
+        for (i, j), (f, g) in (((1, 0), ("east", "west")), ((1, 2), ("west", "east")), ((0, 1), ("south", "north")), ((2, 1), ("north", "south"))):
+            if (y - y0) % repos == 0 and (y > y0 or (i, j) != (1, 2)):
+                v.pose(x + i, y, z + j, PLAT % ("east" if j != 1 else "south"))
+            elif y > y0 + 2 or (i, j) != (1, 2):
+                v.pose(x + i, y, z + j, "d:poutre_pente_jaune[bout=non,facing=%s,pente=%s]" % (f if k % 2 else g, p))
     for y in range(y0 + 1, y1 + 1):
-        v.pose(x + 1, y, z, JAUNE)                                   # montant de l'échelle
         v.pose(x + 1, y, z + 1, avec("d:echelle_jaune", facing="south"))
 
 
 def fleche(v, x, z, y, sens, long_, haut=3, deck=True):
-    """Flèche horizontale en treillis, section triangulaire : deux membrures en bas, une en haut, passerelle de tôle au milieu. Part de (x, z) vers `sens`."""
+    """Flèche horizontale en treillis lisse, caisson de 3 de large et 4 de haut : membrures plates, zigzag sur les côtés, passerelle de tôle au milieu. Part de (x, z) vers `sens`."""
     dx, dz = VEC[sens]
     rx, rz = VEC[DROITE[sens]]
+    op = OPP[sens]
     for k in range(long_):
         a, b = x + dx * k, z + dz * k
         for w in (-1, 1):
-            if v.dedans(a + rx * w, y, b + rz * w):
-                v.pose(a + rx * w, y, b + rz * w, JAUNE)
+            for yy in (y, y + haut):
+                if v.dedans(a + rx * w, yy, b + rz * w):
+                    v.pose(a + rx * w, yy, b + rz * w, PLAT % sens)
+            if haut == 3 and v.dedans(a + rx * w, y + 1, b + rz * w):
+                q = k % 4
+                v.pose(a + rx * w, y + (1, 2, 2, 1)[q], b + rz * w, "d:poutre_pente_jaune[bout=non,facing=%s,pente=1x1]" % (sens if q < 2 else op))
         if deck and v.dedans(a, y, b):
             v.pose(a, y, b, avec("d:tole_larmee_dalle", type="top"))
-        if v.dedans(a, y + haut, b) and k < long_ - 2:
-            v.pose(a, y + haut, b, JAUNE)
-        if k % 4 == 0 and k < long_ - 2:
-            for w in (-1, 1):
-                if v.dedans(a + rx * w, y + 1, b + rz * w):
-                    v.pose(a + rx * w, y + 1, b + rz * w, JAUNE); v.pose(a + rx * w, y + 2, b + rz * w, JAUNE)
-            v.pose(a, y + haut, b, JAUNE)
+        if k % 4 == 0 and v.dedans(a, y + haut, b):
+            v.pose(a, y + haut, b, PLAT % DROITE[sens])
 
 
 def grue(v, x, z, y0, haut, sens="west", portee=30, contre=11):
@@ -59,17 +65,11 @@ def grue(v, x, z, y0, haut, sens="west", portee=30, contre=11):
     v.boite(bx - abs(dz) - dx, y1, bz - abs(dx) - dz, bx + abs(dz) - dx, y1 + 1, bz + abs(dx) - dz, "light_gray_concrete")
     # tête de mât et haubans
     for i, j in ((0, 0), (2, 0), (0, 2), (2, 2)):
-        v.boite(x + i, y1 + 3, z + j, x + i, y1 + 5, z + j, JAUNE)
-    v.boite(x, y1 + 6, z, x + 2, y1 + 6, z + 2, JAUNE); v.boite(cx, y1 + 7, cz, cx, y1 + 10, cz, JAUNE)
-    for k in range(3, portee - 6, 1):
-        h = y1 + 10 - int(round(k * 5.0 / (portee - 6)))
-        q = (cx + dx * k, h, cz + dz * k)
-        if v.dedans(*q) and v.lire(*q) == 0:
-            v.pose(*q, avec("chain", axis="x" if dx else "z"))
-    for k in range(2, contre):
-        q = (cx - dx * k, y1 + 10 - int(round(k * 7.0 / contre)), cz - dz * k)
-        if v.dedans(*q) and v.lire(*q) == 0:
-            v.pose(*q, avec("chain", axis="x" if dx else "z"))
+        for y in range(y1 + 3, y1 + 6):
+            v.pose(x + i, y, z + j, DROIT)
+    v.boite(x, y1 + 6, z, x + 2, y1 + 6, z + 2, "d:tole_larmee"); v.boite(cx, y1 + 7, cz, cx, y1 + 13, cz, DROIT)
+    cable(v, cx + 15 * dx, y1 + 6, cz + 15 * dz, op, "1x2", 14)
+    cable(v, cx - contre * dx, y1 + 4, cz - contre * dz, sens, "1x1", contre - 1)
     # cabine à côté du mât, sous la flèche
     rx, rz = VEC[DROITE[sens]]
     a, b = cx + rx * 3, cz + rz * 3
@@ -448,8 +448,8 @@ h.....
     racines(v, AX, AZ, 1, 11)
     lianes_tronc(v, AX, AZ, 1, 44)
     # branche maîtresse qui sort par la brèche est : on y marche
-    if o.get("branche", 1):
-        branche(v, (AX + 2, 20, AZ + 1), (56, 23, 33), 1.6)
+    p, q = o.get("branche") or ((AX + 2, 20, AZ + 1), (56, 23, 33))
+    branche(v, tuple(p), tuple(q), 1.6)
     plancher_effondre(v, 34, 32, 40, 36, 9, "east", vegetal=0.8)
     vitres_cassees(v, X0, 1, Z0, X1, toit - 1, Z1, 0.3, 2.4)
     lierre(v, "tout", 0.5, y0=1, y1=toit, profondeur=24)
@@ -499,125 +499,164 @@ def branche(v, p, q, r=1.6, essence="figuier", bout=True, large=2):
 
 
 # ------------------------------------------------------------------------------------------------ immeuble couché contre son voisin
-PENTE = math.radians(20)
-
-
-@batiment("vertigny_penche", "ruine", (46, 56, 30), niveau=3, zones=ZONE, cave=6, unique=True,
-          note="immeuble de onze niveaux couché à vingt degrés contre son voisin : planchers en pente (calculés), meubles glissés contre le mur bas, échelles de survivants d'un étage à l'autre")
+@batiment("vertigny_penche", "ruine", (52, 58, 32), niveau=3, zones=ZONE, cave=8, unique=True,
+          note="immeuble de dix étages basculé d'un seul bloc contre son voisin (pente d'un bloc pour deux) : lignes de planchers et poteaux de béton bien droits, premier étage écrasé, meubles glissés au bas de chaque pente")
 def vertigny_penche(v, alea, o):
-    W, D, H = 18, 18, 46                                             # l'immeuble droit, avant de basculer vers l'est
-    s = Volume(W, H + 1, D, cave=1, graine=3)
-    BET, DAL = "light_gray_concrete", "smooth_stone"
-    fl = [4 * i for i in range(12)]
-    for y in range(H):
-        for z in range(D):
-            for x in range(W):
-                if y in fl:
-                    s.pose(x, y, z, DAL)
-                elif x in (0, W - 1) or z in (0, D - 1):
-                    u = x if z in (0, D - 1) else z
-                    s.pose(x, y, z, BET if u in (0, 1, 6, 11, 16, 17) or y % 4 == 1 else "glass")
-                elif z == 8 and x not in (4, 5, 12) or x == 9 and z not in (3, 4, 13, 14):
-                    s.pose(x, y, z, "d:enduit_blanc")
-    s.boite(0, H, 0, W - 1, H, D - 1, DAL)
-    vitres_cassees(s, 0, 0, 0, W - 1, H - 1, D - 1, 0.20, 3.6)       # quelques grands pans de vitres tombés, le reste tient
-    s.a[s.a == 1] = 0
-    co, si = math.cos(PENTE), math.sin(PENTE)
-    PX, Z0 = 20, 6                                                   # arête de pivot (angle bas, côté est)
-    libre = {}
+    """Tout est sur la même grille penchée : le long d'un plancher on avance de 2 et on descend de 1 ; d'un étage au suivant on avance de 2 et on monte de 4. px : arête qui touche terre (à l'est)."""
+    px, y0, N, K, Z0, D = 27, -2, 10, 16, 6, 20
+    Z1 = Z0 + D - 1
+    MUR, DAL = "white_concrete", "d:beton_banche"
+    Xk = lambda i, k: px + 2 * i - 1 - k  # noqa: E731                 colonne du rang k (0 : bout bas) à l'étage i
+    Yk = lambda i, k: y0 + 4 * i + k // 2  # noqa: E731                première case libre au-dessus du plancher
+    POT = (0, 6, 10, 16)                                             # poteaux de façade : lignes penchées de 1 pour 2
+    casse = [(2.5, 11.0, 2.6, 5.0), (7.2, 4.5, 2.0, 4.0), (4.6, 2.2, 1.5, 3.4)]      # pans de façade tombés : (étage, rang, étages, rangs)
+    v_ = v.taches((N * 4 + 8, K + 6), 0.10, 3.2)
+    VIT = "gray_stained_glass"                                       # vitres sombres : de loin, des bandes nettes, sans le détail des pièces
 
-    def src(X, yy):
-        dx = X + 0.5 - PX
-        return dx * co - yy * si + W, dx * si + yy * co
-    dans_dalle = lambda t: 0 <= math.floor(t[0]) < W and (math.floor(t[1]) in fl or math.floor(t[1]) == H)  # noqa: E731
-    for X in range(v.l):
-        for Y in range(-4, v.h):
-            m, q1, q2 = src(X, Y + 0.5), src(X, Y + 0.25), src(X, Y + 0.75)
-            a, b = math.floor(m[0]), math.floor(m[1])
-            p1, p2 = dans_dalle(q1), dans_dalle(q2)
-            dedans_ = 0 <= a < W and 0 <= b <= H
-            if not (dedans_ or p1 or p2):
-                continue
-            for z in range(D):
-                i = s.lire(a, b, z) if dedans_ else 0
-                if p1 and p2:
-                    v.pose(X, Y, Z0 + z, DAL)
-                elif (p1 or p2) and (i < 2 or genre(i) == "vitre"):
-                    v.pose(X, Y, Z0 + z, "smooth_stone_slab[type=%s]" % ("bottom" if p1 else "top"))
-                elif i > 1:
-                    v.pose(X, Y, Z0 + z, i)
-                elif dedans_ and 0 < a < W - 1 and 0 < z < D - 1:
-                    v.pose(X, Y, Z0 + z, "air")
-                    libre[(X, Y, Z0 + z)] = b // 4
-            # façades nord et sud : chaque dalle dépasse d'un bloc, d'une seule ligne penchée, avec les deux poteaux d'angle
-            for z in (Z0 - 1, Z0 + D):
-                if p1 and p2:
-                    v.pose(X, Y, z, DAL)
-                elif p1 or p2:
-                    v.pose(X, Y, z, "smooth_stone_slab[type=%s]" % ("bottom" if p1 else "top"))
-                elif dedans_ and a in (0, W - 1):
-                    v.pose(X, Y, z, BET)
-    # le pied : dalle de fondation arrachée côté ouest, terre soulevée ; côté est, les deux premiers étages se sont écrasés
-    for x in range(2, PX + 1):
-        for z in range(Z0 - 1, Z0 + D + 1):
-            for y in range(-3, 1):
+    def ouvert(i, k, r, cote):
+        t = i + r / 4.0
+        return any(((t - a) / h) ** 2 + ((k + r / 2.0 - b) / w) ** 2 < 1 for a, b, h, w in casse[:2 if cote else 3][cote::1])
+    for i in range(N + 1):
+        for k in range(-1, K + 1):
+            x, y = Xk(i, k), Yk(i, k)
+            for z in range(Z0, Z1 + 1):
+                v.pose(x, y - 1, z, DAL)
+                if i < N:
+                    for r in range(4 if k >= 0 else 2):
+                        if Z0 < z < Z1 and k < K:
+                            v.pose(x, y + r, z, "air")
+                if k % 2:
+                    v.pose(x, y, z, "d:beton_banche_dalle[type=bottom]")
+    for i in range(N):
+        for k in range(0, K):                                        # grandes façades : allège, vitres, poteaux
+            x, y = Xk(i, k), Yk(i, k)
+            for c, z in enumerate((Z0, Z1)):
+                for r in range(4):
+                    u = k + r / 2.0
+                    pot = any(abs(u - p) < 0.9 for p in POT)
+                    if ouvert(i, k, r, c) and not pot:
+                        if v.lire(x, y + r, z) != 0 and not (r == 0 and k % 2):
+                            v.pose(x, y + r, z, "air")
+                        continue
+                    v.pose(x, y + r, z, MUR if r == 0 or pot else "air" if v_[min(i * 4 + r, v_.shape[0] - 1), k] else VIT)
+        for z in range(Z0, Z1 + 1):                                  # petits côtés : le mur recule d'un bloc tous les deux rangs
+            w = (z - Z0 + 1) % 7
+            for r in range(4):
+                e = MUR if r < 2 or w == 0 or z in (Z0, Z1) else VIT
+                xa, ya = px + 2 * i + r // 2, y0 + 4 * i + r
+                xb, yb = px + 2 * i - K - 1 + r // 2, y0 + 4 * i + K // 2 + r
+                v.pose(xa, ya, z, e); v.pose(xb, yb, z, e if not (i == 5 and 4 < z - Z0 < 13 and r) else 0)
+                if r == 1:
+                    v.pose(xa + 1, ya, z, "smooth_stone_slab[type=top]"); v.pose(xb, yb + 1, z, MUR) if e == MUR else None
+    # cloisons : couloir au milieu, dans le sens de la pente, chambres des deux côtés
+    for i in range(1, N):
+        for k in range(0, K):
+            x, y = Xk(i, k), Yk(i, k)
+            for z in (Z0 + 8, Z0 + 11):
+                if k in (4, 5, 12, 13) or k == 0 or (i * 7 + k * 3 + z) % 23 == 0:
+                    continue
+                for r in range(4):
+                    if v.lire(x, y + r, z) == 1:
+                        v.pose(x, y + r, z, "d:enduit_blanc")
+        for c in (8,):
+            for r in range(4):
+                x, y = Xk(i, c) + r // 2, Yk(i, c) + r
+                for z in [q for q in range(Z0 + 1, Z1) if not Z0 + 8 < q < Z0 + 11]:
+                    if v.lire(x, y, z) == 1:
+                        v.pose(x, y, z, "d:enduit_blanc")
+    # arêtes de béton lisses : poteaux, puis nez de planchers
+    for z in (Z0 - 1, Z1 + 1):
+        for c in POT:
+            poutre(v, px - c, y0 + c // 2, z, "east", "2x1", 2 * 2 * N, "beton")
+        for i in range(N + 1):
+            poutre(v, px + 2 * i - 1, y0 + 4 * i, z, "west", "1x2", K, "beton")
+    # le pied : semelle arrachée, pieux cassés et fers qui pendent ; la terre s'est soulevée côté ouest
+    for k in range(-1, K + 1):
+        x, y = Xk(0, k), Yk(0, k)
+        for z in range(Z0, Z1 + 1):
+            v.pose(x, y - 2, z, "smooth_stone")
+            if k in (6, 7, 13, 14) and (z - Z0) % 6 in (1, 2):
+                for d in range(3, 3 + (2 if k < 9 else 3)):
+                    v.pose(x, y - d, z, DAL)
+            elif alea.random() < 0.05 and k > 5:
+                v.pose(x, y - 3, z, "chain")
+    for x in range(px - K - 5, px + 2):
+        for z in range(Z0 - 1, Z1 + 2):
+            for y in range(-5, 1):
                 if v.lire(x, y, z) == 0:
-                    v.pose(x, y, z, "rooted_dirt" if y > -2 else DAL)
-    for x, z, r, h in ((14, 10, 3.5, 1.5), (12, 19, 3.5, 1.5), (5, 13, 3.0, 1.5)):
-        tas(v, x, 1, z, r, h, DAL, vegetal=0.7, garder=1)
-    for z in range(3, Z0 + D + 3, 4):                                # bourrelet de gravats tout le long du mur qui touche terre
-        tas(v, PX + 2 + int(alea.integers(0, 2)), 1, z, 3.6, 3.0, DAL, vegetal=0.6, garder=0)
-        tas(v, PX + 6, 1, z + 1, 2.6, 1.5, DAL, vegetal=0.7, garder=0)
-
-    def sol_(x, z, etage):
-        """Plus haute case où l'on marche sur le plancher incliné `etage`, dans la colonne (x, z)."""
-        c = [Y for Y in range(-3, v.h) if libre.get((x, Y, z)) == etage and genre(v.lire(x, Y - 1, z)) in ("plein", "demi")]
-        return min(c) if c else None
-    marche = lambda x, z, y, e: y is not None and all(libre.get((x, y + k, z)) == e and v.lire(x, y + k, z) < 2 for k in (0, 1))  # noqa: E731
-    # chemins : une échelle par étage, dressée à la verticale contre un poteau, alternée nord et sud
-    for i in range(0, 10):
-        fait = False
-        for z in ([Z0 + 4, Z0 + 3, Z0 + 5] if i % 2 else [Z0 + 13, Z0 + 14, Z0 + 12]):
-            xs = [x for x in range(3, v.l - 3) if all(marche(q, z, sol_(q, z, i), i) for q in (x, x - 1)) and all(marche(q, z, sol_(q, z, i + 1), i + 1) for q in (x, x - 1, x + 1))]
-            if not xs:
-                continue
-            x = xs[len(xs) * (1 if i % 4 < 2 else 2) // 3]
-            y0, y1 = sol_(x, z, i), sol_(x, z, i + 1)
-            for y in range(y0, y1 + 1):
-                v.pose(x, y, z, "air")
-            for y in range(y0, y1):
-                if genre(v.lire(x + 1, y, z)) != "plein":
-                    v.pose(x + 1, y, z, "spruce_log")
-            for y in range(y0, y1 + (1 if v.lire(x + 1, y1, z) > 1 else 0)):
-                v.pose(x, y, z, avec("d:echelle_bois_brut", facing="west"))
-            fait = True
-            break
-        if not fait:
-            v.avis.append("penché : pas d'échelle de l'étage %d au suivant" % i)
-    # meubles glissés au bas de chaque pente
-    BUT = ("l:t2_cartons", "l:t1_classeur_metal", "l:t2_commode", "l:t2_sacoche", "l:t3_caisse_preuves", "l:t2_malle", "l:t1_tiroir_tombe", "l:t2_valise", "l:t4_cantine", "l:t3_sac_police", "l:t2_bac_rangement")
-    for i in range(0, 11):
-        for k in range(5):
-            z = Z0 + 2 + int(alea.integers(0, D - 4))
-            for x in range(v.l - 2, 2, -1):
-                y = sol_(x, z, i)
-                if y is not None and libre.get((x, y + 1, z)) == i and genre(v.lire(x, y - 1, z)) == "plein":
-                    n = ("bureau_renverse", "chaise_bureau_renversee", "classeur_tombe", "table_renversee", "cartons_eventres")[int(alea.integers(5))] if k else BUT[i]
-                    if poser(v, x, y, z, n, ("west", "north", "south")[int(alea.integers(3))]):
-                        break
-    # entrées : par le côté soulevé, et par une fenêtre du bas côté rue
-    v.entree(3, Z0 + 12, "west"); v.entree(16, Z0 + D + 2, "south", principale=False)
-    for x in range(1, 9):
-        for z in range(Z0 + 10, Z0 + 15):
+                    v.pose(x, y, z, "rooted_dirt" if y > -3 else "dirt")
+    for z in range(Z0 - 2, Z1 + 4, 4):                               # gravats : bourrelet haut devant l'arête, plus bas en s'éloignant
+        tas(v, px + 3 + int(alea.integers(0, 2)), 1, z, 3.6, 3.0, "stone", vegetal=0.6, garder=0)
+        tas(v, px + 8, 1, z + 1, 2.8, 1.5, "stone", vegetal=0.7, garder=0)
+    for x, z, r, h in ((px - 8, Z0 - 1, 3.4, 2.0), (px - 10, Z1 + 1, 3.4, 2.0), (px - 5, Z1 - 5, 2.6, 1.0), (px - 20, Z0 + 5, 2.4, 1.0)):
+        tas(v, x, 1, z, r, h, "stone", vegetal=0.8, garder=1)
+    # échelles de survivants, d'un étage à l'autre, dans le couloir
+    for i in range(1, N):
+        z = Z0 + 9 + i % 2
+        k = (3, 11, 7, 13)[i % 4]
+        x, y = Xk(i, k), Yk(i, k)
+        yy = Yk(i + 1, k + 2)                                        # plancher du dessus, dans la même colonne
+        for q in range(y, yy + 1):
+            v.pose(x, q, z, "air")
+        for q in range(y, yy):
+            v.pose(x + 1, q, z, "spruce_log"); v.pose(x, q, z, avec("d:echelle_bois_brut", facing="west"))
+        if k % 2:
+            v.pose(x, y, z, avec("d:echelle_bois_brut", facing="west"))
+        for q in (yy, yy + 1):
+            for dx in (-1, 0, 1):
+                if v.lire(x + dx, q, z) > 1 and not v.nom_de(x + dx, q, z).endswith("dalle[type=bottom]"):
+                    v.pose(x + dx, q, z, "air")
+    # meubles glissés au bas de chaque pièce
+    LOURD = ("bureau_renverse", "chaise_bureau_renversee", "classeur_tombe", "table_renversee", "cartons_eventres", "matelas_brule", "armoire_renversee", "fauteuil_renverse")
+    BUT = ("l:t2_cartons", "l:t2_commode", "l:t2_sacoche", "l:t3_caisse_preuves", "l:t2_malle", "l:t3_sac_police", "l:t2_valise", "l:t4_cantine", "l:t2_bac_rangement")
+    for i in range(1, N):
+        for bas, haut_ in ((0, 7), (10, 15)):
+            for c, (za, zb) in enumerate(((Z0 + 1, Z0 + 7), (Z0 + 12, Z1 - 1))):
+                l = [LOURD[int(alea.integers(len(LOURD)))], LOURD[int(alea.integers(len(LOURD)))]]
+                if (i + c + bas) % 3 == 0:
+                    l.insert(0, BUT[(i + c) % len(BUT)])
+                for n in l:
+                    for k in range(bas, haut_):
+                        if k % 2 == 0:
+                            z = int(alea.integers(za, zb + 1))
+                            if poser(v, Xk(i, k), Yk(i, k), z, n, ("west", "north", "south")[int(alea.integers(3))]):
+                                break
+    # sous la semelle soulevée : une planque
+    for x in range(px - K - 1, px - 8):
+        for z in range(Z0 + 6, Z0 + 14):
             for y in range(1, 4):
-                if v.lire(x, y, z) > 1 and genre(v.lire(x, y, z)) != "objet":
+                if v.lire(x, y, z) == 0:
                     v.pose(x, y, z, "air")
-    v.vide(PX - 6, 1, Z0 + D - 1, PX - 3, 3, Z0 + D + 1)
-    # le mur du haut a éclaté contre le voisin : on passe chez lui aux trois derniers étages
-    for z in range(Z0 + 3, Z0 + D - 3):
-        for x in range(27, v.l):
-            for y in range(30, 47):
-                if v.lire(x, y, z) > 1 and genre(v.lire(x, y, z)) in ("vitre", "plein") and v.lire(x + 1, y, z) == 0 and libre.get((x - 1, y, z)) is not None and not v.nom_de(x, y, z).endswith(DAL):
-                    v.pose(x, y, z, "air")
-    lierre(v, ["south", "north"], 0.22, y0=1, y1=40); lierre(v, "west", 0.35, y0=6, y1=50)
+    butin(v, [(px - 16, 1, Z0 + 7, "t4_paquetage", "west"), (px - 16, 1, Z0 + 12, "t3_sac_chasse", "west")]); v.pose(px - 18, 1, Z0 + 10, "campfire[lit=false]")
+    # entrées : par l'arête basse (premier étage au ras des gravats), et par le côté soulevé
+    i, k = 1, 1
+    for z in (Z0 + 9, Z0 + 10):
+        for x in range(px, px + 5):
+            for y in range(2, 5):
+                v.pose(x, y, z, "air")
+        for x, y, e in ((px + 1, 1, DAL), (px + 2, 1, DAL), (px + 3, 1, "d:beton_banche_dalle[type=bottom]"), (px + 4, 1, "air")):
+            v.pose(x, y, z, e)
+        for x in (px + 5, px + 6, px + 7, px + 8, px + 9):
+            for y in (1, 2, 3):
+                v.pose(x, y, z, "air")
+    v.entree(px + 9, Z0 + 9, "east"); v.entree(px - K - 3, Z0 + 10, "west", principale=False)
+    # contre le voisin : les trois derniers étages ont crevé son mur, planches et gravats en travers du vide
+    for i in range(N - 2, N):
+        for z in range(Z0 + 6, Z0 + 14):
+            for r in range(4):
+                v.pose(px + 2 * i + r // 2, y0 + 4 * i + r, z, "air")
+            v.pose(px + 2 * i + 1, y0 + 4 * i + 1, z, "air")
+        for x in range(px + 2 * i, px + 2 * N + 3):
+            for z in (Z0 + 9, Z0 + 10):
+                for r in range(0, 3):
+                    v.pose(x, y0 + 4 * i + r, z, "air")
+                v.pose(x, y0 + 4 * i - 1, z, "spruce_slab[type=top]" if x > px + 2 * i else DAL)
+    # toit : graviers, herbe, une gaine qui a glissé
+    for k in range(1, K):
+        for z in range(Z0 + 1, Z1):
+            x, y = Xk(N, k), Yk(N, k)
+            if k % 2 == 0 and alea.random() < 0.30:
+                v.pose(x, y, z, "d:couche_touffe[niveau=1,sol=herbe,plante=%s]" % ("herbe" if alea.random() < 0.7 else "fougere"))
+    poser(v, Xk(N, 2), Yk(N, 2), Z0 + 5, "groupe_ventilation", "west"); poser(v, Xk(N, 2), Yk(N, 2), Z0 + 14, "l:t3_caisse_securite_civile", "west")
+    lierre(v, "south", 0.25, y0=1, y1=24); lierre(v, "north", 0.25, y0=1, y1=24)
     breches(v, o)

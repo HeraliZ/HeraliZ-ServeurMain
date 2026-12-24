@@ -114,7 +114,7 @@ def desert_dispensaire(v, alea, o):
 #.............d...%.8.%...#
 #...l......l..%...%...%...#
 #..c%..c......%.T.%q..%.rs#
-#ab.%ab..ab..e%..*%..x%..u#
+#[(.%[(..[(..e%..*%..x%..u#
 #%%%%%%%%%d%%%%%d%%%d%%%d%#
 #.........................#
 W....l........l......l....V
@@ -129,7 +129,7 @@ W....l........l......l....V
 ,,,,,,,,,,,,,,,,,,,~~~~~~~~
 PAAPAAPAAPAAPAAPAAP~~~~~~~~
 """, dict(com, **{
-        "a": ("m", "lit_hopital", "south") if False else ("m", "table_chevet", "south"), "b": ("m", "pied_perfusion", "south"), "c": ("m", "moniteur_medical", "south"), "e": ("c", "t3_sac_secours", "west"), "=": ("c", "soins3_etagere_medicale", "south"), "T": ("c", "soins2_etagere_medicale_tombee", "south"), "*": ("c", "soins1_cartons_medicaux_eventres", "west"),
+        "a": ("m", "lit_hopital", "south") if False else ("m", "table_chevet", "south"), "b": ("m", "pied_perfusion", "south"), "[": ("m", "table_chevet", "north"), "(": ("m", "pied_perfusion", "north"), "c": ("m", "moniteur_medical", "south"), "e": ("c", "t3_sac_secours", "west"), "=": ("c", "soins3_etagere_medicale", "south"), "T": ("c", "soins2_etagere_medicale_tombee", "south"), "*": ("c", "soins1_cartons_medicaux_eventres", "west"),
         "6": ("m", "armoire_pharmacie", "south"), "9": ("c", "soins2_loot_medical_3", "west"), "7": ("m", "paillasse_labo", "south"), "8": ("m", "tabouret_bar", "south"), "q": ("c", "soins1_loot_medical_1", "east"),
         "x": ("m", "refrigerateur", "west"), "o": ("m", "toilettes", "west"), "r": ("m", "lavabo_colonne", "north"), "s": ("m", "douche", "north"), "u": ("c", "t1_chariot_menage", "north"),
         "1": ("m", "armoire_pharmacie", "south"), "2": ("m", "lit_hopital", "south") if False else ("m", "pied_perfusion", "south"), "3": ("c", "t3_trousse_soins", "south"), "4": ("m", "bureau_travail", "south"), "y": ("m", "classeur_metal", "north"),
@@ -220,7 +220,7 @@ def desert_grenier(v, alea, o):
         q = 8 if xp == 7 else 21
         if v.nom_de(q, 1, 3).startswith("heraliz_decors") or v.nom_de(q, 1, 3).startswith("minecraft:hay") or v.nom_de(q, 1, 3).startswith("minecraft:barrel"):
             v.vide(q, 1, 3, q, 2, 3)
-        v.conteneur(x0 + 1, 1, 2, "nourriture3_etagere_conserves" if x0 == 1 else "nourriture2_etagere_conserves_penchee", "south"); v.conteneur(x0 + 4, 1, 2, "t3_sacs_appats" if x0 == 1 else "t2_sacs_grain", "south"); v.meuble(x0 + 2 if x0 == 1 else x0 + 3, 1, 5, "etagere_conserves_tombee" if x0 == 1 else "sacs_epices", "south"); v.pose(x0 + 3, 3, 3, "d:lanterne_orientale[pose=plafond]")
+        v.conteneur(x0 + 1, 1, 2, "nourriture3_etagere_conserves" if x0 == 1 else "nourriture2_etagere_conserves_penchee", "south"); v.conteneur(x0 + 4, 1, 2, "t3_sacs_appats" if x0 == 1 else "t2_sacs_grain", "south"); v.meuble(x0 + 2 if x0 == 1 else x0 + 3, 1, 4 if x0 == 1 else 5, "etagere_conserves_tombee" if x0 == 1 else "sacs_epices", "south"); v.pose(x0 + 3, 3, 3, "d:lanterne_orientale[pose=plafond]")
     # corniches de bois portées par des bouts de poutres
     for y in (4, 8):
         v.boite(7, y, 7, 23, y, 7, "d:bois_palmier_dalle[type=top]")

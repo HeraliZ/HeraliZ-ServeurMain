@@ -2,7 +2,7 @@
 import math
 
 from _militaire import *  # noqa: F401,F403
-from _militaire import batiment, etage, coin, lampes, rail, rampe, garde_corps, sacs, abimer, socle, hazard, engin, butte, loger, retirer, alea_choix, teinte, Volume, B, VEC  # noqa: F401
+from _militaire import batiment, etage, coin, semer, rail, rampe, sacs, socle, engin, butte, loger, retirer, teinte, Volume, B  # noqa: F401
 import _militaire_tentes as TT
 
 VUES = {"militaire_poste_garde": [("Sous l'auvent", 6.0, 2.62, 17.5, 175, -2), ("Dans la guérite", 19.4, 2.62, 8.4, 125, 8)],
@@ -22,13 +22,6 @@ def sous_tente(v, forme, dx, dz, quarts=0, dy=0, garder=99, **o):
     avant = list(v.notes.get("entrees", []))
     loger(v, w.tourne(quarts) if quarts else w, dx, dy, dz)
     v.notes["entrees"] = avant
-
-
-def semer(v, y, liste):
-    """Pose une liste (x, z, nom, sens) à la hauteur y, seulement là où la place est libre."""
-    for x, z, n, f in liste:
-        if v.dedans(x, y, z) and v.libre(x, y, z):
-            coin(v, x, y, z, n, f)
 
 
 @batiment("militaire_poste_garde", "militaire", (24, 10, 18), niveau=4, zones=("silo", "aerodrome"), cave=3, variantes=2,

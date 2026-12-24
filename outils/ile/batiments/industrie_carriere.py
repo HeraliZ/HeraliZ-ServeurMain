@@ -19,30 +19,20 @@ def cone(v, cx, cz, r, h, e, fond_="stone"):
             v.pose(x, 0, z, fond_)
 
 
-def convoyeur(v, x0, y0, z0, x1, y1, z1, couvert=False):
-    """Transporteur à bande : poutre en treillis, bande, garde-corps ; droit selon x ou z, pente douce. On marche sur la bande."""
-    ax = "x" if x0 != x1 else "z"
-    n = abs(x1 - x0) if ax == "x" else abs(z1 - z0)
-    s = 1 if (x1 - x0 if ax == "x" else z1 - z0) > 0 else -1
-    prec = None
-    for i in range(n + 1):
-        h2 = y0 * 2 + int(round((y1 - y0) * 2 * i / n))               # en demi-blocs
-        y, demi = h2 // 2, h2 % 2
-        a, b = (x0 + s * i, z0) if ax == "x" else (x0, z0 + s * i)
-        v.pose(a, y, b, "polished_deepslate_slab[type=%s]" % ("bottom" if demi else "bottom") if demi else "polished_deepslate_slab[type=top]") if False else None
-        v.pose(a, y if demi else y - 1, b, "polished_deepslate_slab[type=%s]" % ("bottom" if demi else "top"))
-        for k in (-1, 1):
-            q = (a, b + k) if ax == "x" else (a + k, b)
-            yy = y if demi else y - 1
-            if v.libre(q[0], yy, q[1]):
-                v.pose(q[0], yy, q[1], TREILLIS)
-        if i % 7 == 3 and y > 3:
-            for q in range(1, (y if demi else y - 1)):
-                for k in (-1, 1):
-                    c = (a, b + k) if ax == "x" else (a + k, b)
-                    if v.libre(c[0], q, c[1]):
-                        v.pose(c[0], q, c[1], TREILLIS)
-    return
+def convoyeur(v, x, y, z, face, n):
+    """Transporteur à bande en pente douce (monte de 1 pour 2) : bande où l'on marche entre deux poutres en treillis lisses, pieds croisillonnés. Part de la case (x, y, z) et monte vers `face` sur n cases."""
+    dx, dz = VEC[face]
+    rx, rz = VEC[DROITE[face]]
+    for i in range(n):
+        a, b, q = x + dx * i, z + dz * i, y + i // 2
+        v.pose(a, q, b, "polished_deepslate_slab[type=%s]" % ("top" if i % 2 else "bottom"))
+        if i % 6 == 5 and q > 3:
+            for k in (-1, 1):
+                for h in range(0, q):
+                    if v.dedans(a + rx * k, h, b + rz * k) and v.libre(a + rx * k, h, b + rz * k):
+                        v.pose(a + rx * k, h, b + rz * k, BET if h == 0 else SOMBRE + "_wall" if False else "polished_deepslate_wall")
+    for k in (-1, 1):
+        treillis(v, x + rx * k, y, z + rz * k, face, "1x2", n, "acier")
 
 
 @batiment("carriere_concasseur", "industrie", (52, 27, 34), niveau=2, zones=("carriere",), cave=3, unique=True, note="concasseur de carrière : trémie au bout de la rampe des camions, tour de criblage à trois niveaux, trois tapis et leurs tas")
@@ -125,17 +115,14 @@ def carriere_concasseur(v, alea, o):
             v.pose(x, 16, z, "smooth_stone") if v.lire(x, 16, z) < 2 or True else None
     v.meuble(x0 + 2, 13, z1 - 1, "pupitre_commande", "north"), v.meuble(x0 + 1, 13, z1 - 2, "chaise_bureau", "south"), v.conteneur(x0 + 1, 13, z0 + 6, "t4_poste_radio", "east"), v.conteneur(x0 + 4, 13, z1 - 1, "t3_valise_scientifique", "north")
     v.conteneur(x0 + 8, 13, z1 - 1, "t4_sac_a_dos", "north"), v.pose(x0 + 7, 17, z0 + 5, "d:lampe_suspendue[taille=moyen]"), v.pose(x0 + 5, 11, z0 + 6, "d:lampe_suspendue[taille=moyen]")
-    # ---- tapis : du concasseur à la tour, puis de la tour vers trois tas
-    convoyeur(v, 14, 2, 10, 14, 2, 10) if False else None
-    for i in range(12):                                               # tapis principal couvert : de la salle des mâchoires (y 1) au criblage (y 7)
-        pass
-    convoyeur(v, 10, 2, 18, 23, 10, 18), v.vide(24, 10, 18, 24, 11, 18)
+    # ---- tapis : de la salle des mâchoires au criblage, puis de la tour vers les tas
     for z in range(12, 18):
-        v.pose(9, 1, z, "polished_deepslate_slab[type=top]") if False else v.pose(9, 1, z, "polished_deepslate_slab[type=bottom]")
-    v.pose(9, 1, 18, "polished_deepslate_slab[type=bottom]"), v.pose(8, 1, 18, TREILLIS) if v.libre(8, 1, 18) else None
-    convoyeur(v, 34, 11, 18, 44, 15, 18), convoyeur(v, 28, 11, 24, 28, 13, 28), v.vide(28, 10, 23, 28, 12, 23), v.vide(33, 10, 18, 33, 12, 18)
-    cone(v, 45, 18, 6, 11, "gravel"), cone(v, 28, 29, 4.2, 8, "sand" if False else "gravel"), cone(v, 45, 7, 4.6, 6, "cobblestone")
-    convoyeur(v, 34, 8, 16, 43, 8, 16) if False else None
+        v.pose(9, 1, z, "polished_deepslate_slab[type=bottom]")
+    v.pose(9, 1, 18, "polished_deepslate_slab[type=bottom]")
+    convoyeur(v, 10, 1, 18, "east", 14), v.vide(24, 8, 18, 24, 10, 18)
+    convoyeur(v, 34, 11, 18, "east", 9), v.vide(33, 11, 18, 33, 13, 18)
+    convoyeur(v, 28, 11, 24, "south", 4), v.vide(28, 11, 23, 28, 13, 23)
+    cone(v, 45, 18, 6, 12, "gravel"), cone(v, 28, 30, 3.6, 8, "gravel"), cone(v, 45, 7, 4.6, 6, "cobblestone")
     # au sol : engin, blocs, butin
     for x, z, n, f in ((16, 27, "=d:tas_fer[taille=grand]", "south"), (18, 23, "l:t2_brouette", "south"), (40, 27, "l:t4_caisse_explosifs", "west"), (14, 24, "l:t4_bobine_cable", "south"), (38, 4, "=u:panneau_radiation", "south") if False else (39, 4, "l:t2_jerrican" if "t2_jerrican" in CONT else "l:t1_jerricans", "south"),
                        (20, 30, "=d:touret_cable" if False else "touret_cable", "south")):
@@ -302,10 +289,8 @@ def casse_presse(v, alea, o):
     v.pose(gx - 1, 13, gz, "d:echelle_jaune[facing=west]")
     v.vide(gx - 1, 14, gz, gx - 1, 15, gz)
     garde(v, {(gx - 2, 0)}, 0) if False else None
-    for k in range(13):                                               # flèche vers l'est, un peu montante
-        v.pose(gx + 4 + k, 16 + k // 4, gz, TREILLIS) if v.dedans(gx + 4 + k, 16 + k // 4, gz) else None
-        if k % 4 == 3 and v.dedans(gx + 4 + k, 17 + k // 4, gz):
-            v.pose(gx + 4 + k, 17 + k // 4, gz, TREILLIS)
+    treillis(v, gx + 4, 14, gz, "east", "1x2", 9, "jaune"), poutre(v, gx + 4, 17, gz, "east", "plate", 1, "jaune")      # flèche
+    cable(v, gx + 4, 17, gz, "east", "plate", 6)
     for y in range(9, 18):
         v.pose(gx + 11, y, gz, "chain") if v.libre(gx + 11, y, gz) else None
     for a, b in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)):

@@ -44,6 +44,7 @@ def bunker_bois(v, alea, o):
             m(v, S)
         for m in FINITIONS:
             m(v, S)
+        scenes(v, S)
         for p in v.notes["pieces"]:                       # pannes de courant : jamais au point de ne plus rien lire là où l'on passe
             if p["nom"] and p["nom"] not in SOMBRES:
                 rallumer(v, (*p["p"], p["q"][0], max(p["q"][1], p["p"][1] + 5), p["q"][2]), 4.0 if p["nom"] in CLAIRES else 5.0)
@@ -51,10 +52,25 @@ def bunker_bois(v, alea, o):
         def tube(x, y, z, h):
             v.pose(x, y, z, "d:neon_plafonnier[facing=%s]" % ("east" if (x + z) % 2 else "south"))
             return True
-        v.notes["lampes_ajoutees"] = eclairer_noirs(v, 5, tube, boite=(17, -17, 41, 82, 2, 118))
+        v.notes["lampes_ajoutees"] = eclairer_noirs(v, 3, tube, boite=(17, -17, 41, 82, 2, 118))
     dehors(v, alea)
     colline(v, alea, arbres=not o.get("nue"))
     v.notes["sol"] = "enterre"
+
+
+def scenes(v, S):
+    """Pièces encore nues, remplies par les scènes communes (elles respectent ce qui est déjà posé et laissent une allée)."""
+    from _scenes import archives, dortoir, piece_de, reserve
+    c = lambda k: ((S[k].x0 + S[k].x1) // 2, S[k].f + 1, (S[k].z0 + S[k].z1) // 2)  # noqa: E731
+
+    def boite(k):
+        s = S[k]
+        return s.x0, s.f + 1, s.z0, s.x1 - s.x0 + 1, s.z1 - s.z0 + 1
+    del c, piece_de
+    dortoir(v, *boite("chambree"), niveau=4, style="militaire", butin=1, vider=True)
+    reserve(v, *boite("effondre"), themes=("conserves", "atelier"), niveau=4, butin=1)
+    archives(v, *boite("secours"), theme="militaire", niveau=4, butin=1, desordre=2, dense=0.7)
+    reserve(v, *boite("quai_a"), themes=("militaire", "atelier"), niveau=4, butin=1, dense=0.7)
 
 
 # ================================================================================================ gros œuvre

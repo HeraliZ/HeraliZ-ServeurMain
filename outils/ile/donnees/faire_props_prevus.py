@@ -280,6 +280,12 @@ p("interieur", 5, """
 fauteuil_spectacle|1x1x1|fauteuil de théâtre et de cinéma : velours rouge sombre, assise relevée, accoudoirs ; se met en rangées bord à bord
 fauteuil_spectacle_casse|1x1x1|le même, assise arrachée, dossier penché, mousse qui sort
 """)
+# vague 6 (24/12, 11 h 20) : silo, réfectoires des prisons, bunkers et casernes
+p("interieur", 6, """
+ogive_berceau|2x2x2|ogive conique kaki debout sur un berceau d'acier jaune à roulettes, timon devant (sans butin)
+banc_cantine_fixe|3x1x1|longue table de réfectoire en métal, un banc soudé de chaque côté (dans la même case) ; se met bout à bout
+plateau_repas_renverse|1x1x1|plateau en inox retourné, restes, gobelet et cuillère au sol ; on marche dessus
+""")
 json.dump(L, open(Path(__file__).with_name("props_prevus.json"), "w"), ensure_ascii=False, indent=0)
 from collections import Counter
 print(len(L), Counter((v["qui"], v["vague"]) for v in L.values()))

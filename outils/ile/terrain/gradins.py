@@ -15,7 +15,7 @@ def lisse(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 
 
 
 def gradins(o, voies=None, graine=7):
-    h = o["h"].astype(f32); N = h.shape[0]; b = lambda l, oc, g: B.champ(N, 1.0, l, graine + g, oc)  # noqa: E731
+    h = np.array(o["h"], f32); N = h.shape[0]; b = lambda l, oc, g: B.champ(N, 1.0, l, graine + g, oc)  # noqa: E731
     S = nd.gaussian_filter(h, 4.0); D = nd.gaussian_filter(h, 5.0); g = np.hypot(*np.gradient(D)).astype(f32); del D
     eau = nd.distance_transform_edt(o["eau"] < -90).astype(f32); mur = nd.distance_transform_edt(voies == 0).astype(f32) if voies is not None and voies.any() else None
     w = lisse(0.93, 1.06, g + 0.10 * b(26.0, 3, 110)) * lisse(3.6, 2.6, g) * o["libre"] * lisse(3, 10, eau) * lisse(3, 12, o["d"]); del eau

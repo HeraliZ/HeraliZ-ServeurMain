@@ -272,6 +272,6 @@ def arctique_port(v, alea, o):
                     if v.lire(x, -1 + k, z) == 0:
                         v.pose(x, -1 + k, z, "blue_ice" if (n2[z, x] * 7) % 1 > 0.7 else "packed_ice")
             elif n1[z, x] > -0.4 and v.lire(x, -1, z) == 0 and D[1][0] - D[0][0] > w + 1.0:
-                v.pose(x, -1, z, "snow[layers=%d]" % int(1 + min(4, max(0, n1[z, x] * 1.5 + n2[z, x] * 0.6))))
+                v.pose(x, -1, z, COUCHE % int(1 + min(4, max(0, n1[z, x] * 1.5 + n2[z, x] * 0.6))))
     hors_circulation(v, 14, 4, 6, 90, 30, 34)
     neige(v, 0, 0, v.l - 1, 34, 1, 0.42, 3, sauf=[(33, 19, 36, 24)])

@@ -8,24 +8,26 @@ from _degats import tas  # noqa: E402
 BET, SOMBRE, CLAIR, BLANC, BLEU, ROUGE = "d:beton_banche", "polished_deepslate", "d:beton_piste", "d:enduit_blanc", "d:beton_peint_bleu", "d:panneau_polaire_rouge"
 
 
-def pale(v, cx, cy, z, angle, long_=21, casse=None, e=BLANC):
-    """Pale d'éolienne dans le plan x-y : large près du moyeu, fine au bout ; casse : longueur où elle est rompue. angle : 0 = vers le haut, sens des aiguilles d'une montre."""
-    a = math.radians(angle)
-    ux, uy, px, py = math.sin(a), math.cos(a), math.cos(a), -math.sin(a)
-    for k in range(4, int((casse or long_) * 2) + 1):
-        t = k / 2
-        la = 1.0 if t < 3 else 2.5 - 1.9 * (t - 3) / (long_ - 3)      # largeur
-        for j in range(int(la * 2) + 1):
-            q = (int(round(cx + ux * t + px * j / 2)), int(round(cy + uy * t + py * j / 2)), z)
-            if v.dedans(*q) and v.libre(*q):
-                v.pose(*q, e)
+def pales(v, cx, cy, z, haut=True, casse=False):
+    """Trois pales lisses dans le plan est-ouest, longues de 20 : une debout, deux en pente douce de l'autre côté du moyeu. (cx, cy) : case du moyeu ; casse : une pale rompue au tiers."""
+    L = 20
+    for x in (cx - 1, cx):                                            # pale debout, plus large au pied
+        for k in range(1, L if x == cx else 11):
+            poutre(v, x, cy + k + 1 if haut else cy - k - 1, z, "east", "droite", 1, MAT_BLANC, (k == 1, k == L - 1))
+    for s, f in ((1, "west"), (-1, "east")):                          # les deux autres : 1 pour 2, vers le bas si la première est en haut
+        n = 7 if casse and s > 0 else L - 1
+        for d, m in ((0, n), (1, min(n, 10))):
+            if haut:
+                poutre(v, cx + s * (m + 1), cy - 1 - d - (m - 1) // 2, z, f, "1x2", m, MAT_BLANC)
+            else:
+                poutre(v, cx + s * 2, cy + 1 - d, z, OPP[f], "1x2", m, MAT_BLANC)
 
 
 def mat_rayon(y, h):
     return 2.7 - 1.3 * y / h
 
 
-@batiment("eolienne", "industrie", (51, 66, 21), niveau=3, zones=("ferme_vent",), cave=4, note="éolienne : mât creux (échelle, paliers), nacelle où l'on marche, trois pales ; options angle et casse (pale rompue)")
+@batiment("eolienne", "industrie", (51, 66, 21), niveau=3, zones=("ferme_vent",), cave=4, note="éolienne : mât creux (échelle, paliers), nacelle où l'on marche, trois pales ; options haut (une pale en l'air ou en bas) et casse (pale rompue)")
 def eolienne(v, alea, o):
     cx, cz, H = 25, 10, 40
     v.notes["sol"] = "pilotis"                                       # le terrain reste tel quel, le massif descend
@@ -83,9 +85,7 @@ def eolienne(v, alea, o):
     for x, y in rond(cx, y0 + 2, 1.4):
         v.pose(x, y, zm, "d:carlingue_grise"), v.pose(x, y, zm + 1, BLANC)
     v.pose(cx, y0 + 2, zm + 2, BLANC)
-    a = o.get("angle", 15)
-    for k in range(3):
-        pale(v, cx, y0 + 2, zm + 1, a + 120 * k, casse=8 if o.get("casse") and k == 1 else None)
+    pales(v, cx, y0 + 2, zm + 1, bool(o.get("haut", 1)), bool(o.get("casse")))
     if o.get("casse"):                                                # le bout de pale tombé au pied
         for k in range(13):
             x, z = cx + 9 + k, cz + 4 - k // 4
@@ -251,18 +251,20 @@ def chateau_eau_beton(v, alea, o):
 @batiment("chateau_eau_acier", "ouvrage", (17, 34, 17), niveau=2, zones=("campagne", "gare"), cave=3, note="réservoir d'eau en acier sur quatre pieds croisillonnés, échelle et passerelle ronde, toit conique")
 def chateau_eau_acier(v, alea, o):
     c, h = 8, 17
-    pied = lambda y: 5 - (y * 2) // h  # noqa: E731
     for sx in (-1, 1):
         for sz in (-1, 1):
             for y in range(1, h):
-                v.pose(c + sx * pied(y), y, c + sz * pied(y), TREILLIS)
-            v.boite(c + sx * 5, -3, c + sz * 5, c + sx * 5, 0, c + sz * 5, BET)
-    for y in (6, 11):                                                 # ceintures
-        d = pied(y)
-        for k in range(-d, d + 1):
-            for q in ((c + k, c - d), (c + k, c + d), (c - d, c + k), (c + d, c + k)):
-                if v.libre(q[0], y, q[1]):
-                    v.pose(q[0], y, q[1], TREILLIS)
+                v.pose(c + sx * 4, y, c + sz * 4, TREILLIS)
+            v.boite(c + sx * 4, -3, c + sz * 4, c + sx * 4, 0, c + sz * 4, BET)
+    for y in (8, 16):                                                 # ceintures, croix lisses entre les pieds
+        for k in range(-3, 4):
+            for q in ((c + k, c - 4), (c + k, c + 4), (c - 4, c + k), (c + 4, c + k)):
+                v.pose(q[0], y, q[1], TREILLIS)
+    for y in (1, 9):
+        for k in (-4, 4):
+            if (y, k) != (1, 4):
+                poutre(v, c - 3, y, c + k, "east", "1x1", 7), poutre(v, c + 3, y, c + k, "west", "1x1", 7)
+            poutre(v, c + k, y, c - 3, "south", "1x1", 7), poutre(v, c + k, y, c + 3, "north", "1x1", 7)
     cylindre(v, c, c, .6, 1, h, "d:panneau_polaire_gris", 0)          # colonne montante
     p, r = rond(c, c, 6), rond(c, c, 4.4)
     for x, z in p:

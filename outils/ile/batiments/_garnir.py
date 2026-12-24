@@ -61,11 +61,12 @@ R = lambda *t: ("reserve", {"themes": t})  # noqa: E731
 C = lambda s: ("couloir", {"style": s})  # noqa: E731
 SALON = ("bibliotheque", "plante_morte", "cartons_eventres", "fauteuil_use", "bibliotheque_renversee", "lampadaire_salon", "cartons_archives", "plante_renversee")
 ORIENT = ("etagere_poteries", "rouleaux_tapis", "cartons_eventres", "sacs_epices", "armoire_chambre", "table_renversee", "etagere_poteries", "cartons_archives")
+CHAMBRE = ("armoire_chambre", "cartons_eventres", "portant_vetements", "table_chevet", "etagere_vetements", "chaise_bois_renversee", "bureau_chambre", "plante_morte")
 NEF = ("banc_eglise", "cartons_eventres", "chaise_bois_renversee", "plante_morte", "bougeoir")
 SUITE = {                                                                # pièce déjà commencée : ce qui la complète, du plus au moins naturel
     "cuisine": [A("conserves"), R("conserves", "vetements")], "soins": [A("medicale"), C("hopital")], "serveurs": [("salle_serveurs", {}), A("archives")], "labo": [A("labo"), A("medicale")],
     "ecole": [A("archives"), C("ecole")], "magasin": [R("conserves", "vetements"), ("magasin", {}), A("vetements")], "militaire": [A("militaire"), C("militaire")], "dortoir": [A("vetements"), C("militaire")],
-    "chambre": [R("vetements", "archives"), A("vetements")], "atelier": [A("atelier"), ("atelier", {}), A("garage")], "bureau": [A("archives"), ("bureau", {}), C("bureau")], "ferme": [A("garage"), A("conserves")],
+    "chambre": [C(CHAMBRE), A("vetements"), ("chambre", {})], "atelier": [A("atelier"), ("atelier", {}), A("garage")], "bureau": [A("archives"), ("bureau", {}), C("bureau")], "ferme": [A("garage"), A("conserves")],
     "port": [A("atelier"), R("conserves", "garage")], "culte": [C(NEF)], "spectacle": [], "hall": [("hall", {}), C("bureau")], "orient": [C(ORIENT), A("conserves"), A("vetements")], "salon": [C(SALON), ("salon", {}), A("archives")],
     "entree": [C("immeuble")], "eau": [A("vetements"), C("hopital")], "rail": []}
 # pièce vide : d'après le bâtiment (premier motif trouvé dans son nom, sinon son genre)
@@ -132,9 +133,13 @@ def _choix(q, nom, genre, dernier_etage, nb_etages):
     """Scènes possibles pour cette pièce, les plus naturelles d'abord."""
     k = _indice(q)
     lieu = next(((s, c) for m, s, c in LIEUX if m.search(nom)), None) or GENRES.get(genre) or _DEFAUT
-    neige, habitation = "arctique" in nom or genre == "arctique", genre in ("maison", "chalet", "ferme", "immeuble") or "auberge" in nom
+    neige = "arctique" in nom or genre == "arctique"
+    bureaux = re.search("banque|mairie|administration|bureaux|miroir|penche|tour_coupee|chantier|bibliotheque|librairie|poste|gare|ecole", nom)
+    habitation = not bureaux and (genre in ("maison", "chalet", "ferme", "immeuble") or genre == "desert" or bool(re.search("auberge|hotel|motel|refuge|pecheur|gardien|hameau|medina|maison", nom)))
     if k in ("culte", "spectacle", "rail"):
         l = SUITE[k]
+    elif k == "ecole" and not any("pupitre" in n for n in q.noms):        # hall ou couloir d'école : des casiers le long des murs, pas des archives au milieu
+        l = [C("ecole"), ("hall", {})]
     elif _couloir(q) and k in (None, "hall", "entree", "bureau", "soins", "salon"):
         l = [C({"soins": "hopital", "entree": "immeuble"}.get(k, lieu[1]))]
     elif k == "orient" and genre not in ("desert", "maison") and "desert" not in nom:
@@ -147,6 +152,9 @@ def _choix(q, nom, genre, dernier_etage, nb_etages):
         l = [R("vetements", "archives"), A("vetements"), A("archives")]
     else:
         l = lieu[0]
+    if habitation:                                                       # chez les gens : du linge, des outils, des conserves ; pas de classeurs de bureau
+        l = [(s[0], {"theme": "vetements"}) if s[0] == "archives" and s[1].get("theme") == "archives" else ("reserve", {"themes": ("vetements", "garage")}) if s[0] == "reserve" and "archives" in s[1]["themes"] else s for s in l]
+        l = [s for i, s in enumerate(l) if s not in l[:i]]
     if neige:
         l = [A("polaire") if s[0] == "archives" and s[1].get("theme") in ("atelier", "garage", "vetements", "conserves") and i == 0 else s for i, s in enumerate(l)]
     return list(l)
@@ -239,12 +247,13 @@ def _remettre(v, e):
 
 
 def _perdu(v, avant):
-    """Cases que l'on atteignait, où l'on pourrait encore se tenir, et que l'on n'atteint plus."""
-    corps, _, _ = Q.tables()
-    d = corps[v.a]
-    tete = np.zeros_like(d)
+    """Cases de plancher que l'on atteignait, où l'on pourrait encore se tenir, et que l'on n'atteint plus (le dessus d'un meuble ne compte pas)."""
+    corps, _, meuble = Q.tables()
+    d, m = corps[v.a], meuble[v.a]
+    tete, dessus = np.zeros_like(d), np.zeros_like(m)
     tete[:-1] = d[1:]
-    return avant & (d != 1) & (tete != 1) & (tete != 2) & ~Q.vu(v)
+    dessus[1:] = m[:-1]
+    return avant & ~dessus & (d != 1) & (tete != 1) & (tete != 2) & ~Q.vu(v)
 
 
 def _interdits(v):
@@ -257,6 +266,8 @@ def garnir(v, nom="", genre="", niveau=2, trace=None):
     """Voir l'en-tête. trace : liste où noter chaque scène posée (contrôles et planches)."""
     if v.notes.get("garnir") is False:
         return 0
+    trace = [] if trace is None else trace
+    debut = len(trace)
     avant = Q.vu(v)
     if not avant.any():
         return 0
@@ -286,16 +297,12 @@ def garnir(v, nom="", genre="", niveau=2, trace=None):
         else:
             travail.append((q, (x0, z0, *q.cotes), c, False))
     besoin = max(par_etage.values()) > 60 and not any(pepite(q) for q in ps)
-    if besoin and not any(s[0] in ("archives", "reserve") for _, _, c, _ in travail for s in c[:1]):
-        cand = sorted([q for q in l_ if q.libre >= 12 and q.meubles / q.n < 0.30 and _indice(q) not in ("culte", "spectacle", "rail", "eau") and not _couloir(q)], key=lambda q: q.meubles / q.n - 0.004 * min(q.libre, 60))
-        k = next((i for i, t in enumerate(travail) if not _couloir(t[0])), None)
-        if k is not None:                                                # une des pièces pauvres devient la pépite
+    if besoin:                                                           # une des pièces pauvres devient la pépite, la plus grande qui s'y prête
+        k = max([i for i, t in enumerate(travail) if not _couloir(t[0]) and _indice(t[0]) not in SACRES], key=lambda i: (travail[i][2][0][0] in ("archives", "reserve"), min(travail[i][0].libre, 80)), default=None)
+        if k is not None:
             q, zone, c, _ = travail[k]
-            a = [s for s in c if s[0] in ("archives", "reserve")] or [s for s in _choix_pepite(q, nom, genre)]
-            travail[k] = (q, zone, a, True)
-        elif cand:
-            travail.append((cand[0], (*cand[0].boite[:2], *cand[0].cotes), _choix_pepite(cand[0], nom, genre), True))
-    if not travail:
+            travail[k] = (q, zone, [s for s in c if s[0] in ("archives", "reserve")] or _choix_pepite(q, nom, genre), True)
+    if not travail and not besoin:
         return 0
     # la part de butin : la pépite d'abord, puis une par pièce
     ordre = sorted(range(len(travail)), key=lambda i: (not travail[i][3], travail[i][2][0][0] not in ("archives", "reserve"), float(alea.random())))
@@ -310,18 +317,42 @@ def garnir(v, nom="", genre="", niveau=2, trace=None):
         faites, n = [], 0
         for i, (q, zone, c, p) in enumerate(travail):
             etat_ = _etat(v) if prudent else None
-            n += _une(v, q, zone, c, parts[i], niveau, nom, faites, trace if trace is not None else [], p, alea)
+            n += _une(v, q, zone, c, parts[i], niveau, nom, faites, trace, p, alea)
             if prudent and _perdu(v, avant).any():                       # cette scène coupe un passage : on l'enlève
                 _remettre(v, etat_)
-                n -= 1
-                if trace:
-                    trace.pop()
+                n = max(0, n - 1)
+                del trace[len(trace) - 1:], faites[len(faites) - 1:]
         if prudent or not _perdu(v, avant).any():
             break
         _remettre(v, depart)
-        if trace is not None:
-            trace.clear()
+        del trace[debut:]
+    if besoin:
+        n += _insister(v, avant, interdits, nom, genre, niveau, droit, trace, alea)
     return n
+
+
+SACRES = ("culte", "spectacle", "rail", "eau")
+
+
+def _insister(v, avant, interdits, nom, genre, niveau, droit, trace, alea):
+    """Toujours pas de pépite : on essaie les pièces à moitié meublées, de la plus vide à la plus remplie, et on ne garde que si le résultat en est une."""
+    ps = Q.pieces(v, 9, Q.vu(v))
+    if any(pepite(q) for q in ps):
+        return 0
+    cand = [q for q in ps if _permise(q, interdits) and q.libre >= 12 and q.meubles / q.n < 0.30 and _indice(q) not in SACRES]
+    cand.sort(key=lambda q: (_couloir(q), q.meubles / q.n - 0.004 * min(q.libre, 60)))
+    for tour in range(3):                                                # trois tirages : dans une petite pièce, tout dépend de la première étagère
+        for q in cand[:6]:
+            e, t = _etat(v), []
+            zone = (*q.boite[:2], *q.cotes) if q.libre <= 130 else next(iter(_ilots(v, q, 1, alea)), None)
+            l = _choix_pepite(q, nom, genre)
+            if zone and _une(v, q, zone, l[tour % len(l):] + l[:tour % len(l)], min(1, droit), niveau, nom, [], t, True, alea) and not _perdu(v, avant).any():
+                x0, z0, _, _ = q.boite
+                if any(pepite(u) for u in Q.pieces(v, 9, None) if u.y == q.y and u.boite[0] <= q.boite[2] and u.boite[2] >= x0 and u.boite[1] <= q.boite[3] and u.boite[3] >= z0):
+                    trace += t
+                    return 1
+            _remettre(v, e)
+    return 0
 
 
 def _choix_pepite(q, nom, genre):
@@ -348,10 +379,13 @@ def _une(v, q, zone, choix, part, niveau, nom, faites, trace, pep, alea):
     x0, z0, _, _ = q.boite
     masque = q.masque[z - z0:z - z0 + p, x - x0:x - x0 + l]
     regl = {"masque": masque, "anciens": False, "essais": 30, "maxi": max(3, min(12, q.libre // 7)) if q.libre <= 130 else 8}
+    regl["ilots"] = q.meubles < 0.04 * q.n or _indice(q) in ("militaire", "labo", "magasin")     # pas de rangée au milieu d'une pièce qui a déjà sa vie
     if f == "hall":
-        regl["comptoir"] = not any("comptoir" in n for n in q.noms)
-    if pep and f == "archives":
-        o["poste"] = False
+        regl["comptoir"] = not any("comptoir" in n for n in q.noms) and not any(t["scene"] == "hall" and t["piece"] == (x0, q.y, z0, *q.cotes) for t in trace)
+    if pep:
+        regl["pepite"] = True
+        if f == "archives":
+            o["poste"] = False
     _echanger(v, q, alea)
     k = dict(o, butin=part, desordre=2, regl=regl)
     if f not in ("classe",):
@@ -360,5 +394,5 @@ def _une(v, q, zone, choix, part, niveau, nom, faites, trace, pep, alea):
     if not r:
         return 0
     faites.append(((*centre, q.y), cle(choix[scene])))
-    trace.append({"nom": nom, "piece": (x0, q.y, z0, *q.cotes), "zone": (x, z, l, p), "scene": f, "options": o, "libre": q.libre, "meubles": q.meubles, "usage": _indice(q), "objets": len(r), "pepite": pep})
+    trace.append({"nom": nom, "piece": (x0, q.y, z0, *q.cotes), "zone": (x, z, l, p), "scene": f, "options": o, "libre": q.libre, "meubles": q.meubles, "usage": _indice(q), "objets": len(r), "pepite": pep, "liste": r})
     return 1

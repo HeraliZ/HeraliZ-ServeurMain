@@ -176,74 +176,6 @@ def transport(epave=False, graine=0, charge=True):
     return v
 
 
-def chasseur(etat="entier", graine=0):
-    """Avion de chasse à aile en delta (15 x 9 x 23). etat : entier, abime (aile arrachée, verrière partie, traces de feu)."""
-    v = Volume(15, 9, 23, cave=0, nom="avion_chasse", graine=graine)
-    s = Sym(v, 7)
-    N = "polished_blackstone"
-    # fuselage : 3 de large, 2 de haut (de 1,5 à 3,5), arrondi
-    for z in range(1, 18):
-        s.p(0, 2, z, G)
-        s.p(0, 1, z, da(G, "top"))
-        s.p(0, 3, z, G if z <= 7 or z in (12, 13) else da(G))
-    for z in range(2, 16):
-        s.p(1, 2, z, G if 5 <= z <= 14 else st(G, "west"))
-    for z in range(6, 14):                                           # épaules des entrées d'air
-        s.p(1, 3, z, da(G))
-        s.p(1, 1, z, da(G, "top"))
-    s.p(1, 2, 15, N)                                                 # bouches d'air
-    s.p(1, 2, 16, st(G, "west"))
-    # verrière
-    s.p(0, 3, 14, "black_stained_glass")
-    s.p(0, 3, 15, "black_stained_glass")
-    s.p(0, 3, 16, N + ("_slab[type=bottom]" if etat == "abime" else "_stairs[facing=north]"))
-    s.p(0, 3, 17, da(G))
-    # nez effilé
-    s.p(0, 2, 18, G)
-    s.p(0, 1, 18, da(G, "top"))
-    s.p(0, 2, 19, G)
-    s.p(0, 3, 18, 0)
-    s.p(0, 2, 20, da(G))
-    s.p(0, 2, 21, "chain[axis=z]")
-    # tuyère
-    s.p(0, 2, 0, "d:pneu[axis=z]")
-    # aile delta et empennage
-    for dx in range(2, 7):
-        for z in range(4 if dx < 6 else 3, int(round(14 - (dx - 1) * 1.9)) + 1):
-            s.p(dx, 2, z, da(G))
-    for dx, z0, z1 in ((2, 0, 2), (3, 0, 1)):
-        s.b(dx, 2, z0, dx, 2, z1, da(G))
-    s.p(1, 2, 1, da(G))
-    # dérive mince, en flèche
-    for y, z0, z1 in ((4, 1, 7), (5, 0, 5), (6, 0, 4), (7, 0, 2)):
-        for z in range(z0, z1 + 1):
-            v.pose(7, y, z, "d:panneau_polaire_gris_mur")
-    # train
-    s.p(2, 1, 7, "d:pneu[axis=x]")
-    v.pose(7, 1, 16, "d:pneu[axis=x]")
-    # points d'emport sous l'aile
-    for z in (7, 8, 9):
-        s.p(4, 1, z, "polished_blackstone_button[face=ceiling,facing=north]") if z == 8 else None
-    if etat == "abime":
-        for z in range(0, 15):                                       # aile est arrachée
-            for x in range(9, 15):
-                if v.lire(x, 2, z) and x - 9 + z * 0.25 > 2.2:
-                    v.pose(x, 2, z, 0)
-        v.pose(9, 1, 7, 0)
-        v.pose(9, 1, 6, da(G))
-        for x, z in ((11, 6), (12, 6), (12, 5), (13, 5), (11, 5), (13, 4), (12, 4)):       # morceau tombé
-            v.pose(x, 1, z, da(G))
-        for x, y, z in ((7, 3, 5), (7, 3, 6), (8, 2, 5), (8, 2, 6), (6, 2, 6), (7, 3, 4)):
-            v.pose(x, y, z, "d:panneau_carlingue_brule")
-        for x, y, z in ((8, 2, 10), (6, 2, 12), (7, 2, 18)):
-            v.pose(x, y, z, "d:panneau_carlingue_use")
-        v.pose(7, 3, 14, "air")                                      # verrière partie, siège éjecté
-        v.pose(7, 3, 15, "air")
-        for x, z in ((10, 13), (4, 2), (11, 9)):
-            v.pose(x, 1, z, "d:gravats[taille=petit]")
-    return v
-
-
 def liaison(demonte=False, graine=0):
     """Bimoteur de liaison à aile basse (25 x 12 x 19). demonte : sur vérins, aile gauche déposée, nez ouvert, un moteur en moins."""
     v = Volume(27, 12, 19, cave=0, nom="avion_liaison", graine=graine)
@@ -275,7 +207,8 @@ def liaison(demonte=False, graine=0):
     # queue
     for z in range(0, 3):
         s.p(0, 4 + b, z, H)
-        s.p(1, 4 + b, z, st(G, "west", True)) if z == 2 else None
+        if z == 2:
+            s.p(1, 4 + b, z, st(G, "west", True))
         s.p(0, 5 + b, z, G)
     s.p(1, 3 + b, 2, 0)
     s.p(0, 3 + b, 2, st(G, "south", True))
@@ -326,8 +259,8 @@ def aile_deposee(v, x, y, z):
             v.pose(x + k, y, z + i, "u:echaf_croix[facing=south]")
 
 
-def helicoptere(etat="entier", graine=0):
-    """Hélicoptère de transport (17 x 8 x 23), nez au sud. etat : entier ; ecrase (sans rotor, poutre de queue cassée, couché dans la terre : le crash y ajoute ses débris)."""
+def helicoptere(graine=0):
+    """Hélicoptère de transport entier (17 x 8 x 23), nez au sud. L'épave est un vrai modèle : _grands.poser_grand(…, "helicoptere_ecrase")."""
     v = Volume(19, 9, 25, cave=0, nom="helicoptere", graine=graine)
     s = Sym(v, 9)
     # cabine : z 9 à 18, 3 dedans, 5 dehors
@@ -360,31 +293,28 @@ def helicoptere(etat="entier", graine=0):
     s.b(0, 5, 10, 1, 5, 10, st(K, "south"))
     v.boite(9, 6, 14, 9, 7, 14, SOMBRE)
     # poutre de queue
-    casse = etat == "ecrase"
+    y = 3
     for z in range(1, 10):
-        if casse and z in (4, 5):
-            continue
-        y = 3 if not (casse and z < 4) else 1
         s.p(0, y, z, K)
-        s.p(1, y, z, st(K, "west", True)) if z >= 7 else None
-        s.p(0, y + 1, z, da(K)) if z >= 6 else None
+        if z >= 7:
+            s.p(1, y, z, st(K, "west", True))
+        if z >= 6:
+            s.p(0, y + 1, z, da(K))
     s.p(1, 4, 9, st(K, "west"))
-    y = 1 if casse else 3
     for k in range(1, 4):
         v.pose(9, y + k, 1, K if k < 3 else da(K))
         if k < 3:
             v.pose(9, y + k, 2, st(K, "north"))
     s.b(1, y + 1, 1, 3, y + 1, 1, da(K))
-    if not casse:
-        for d in (1, 2):                                             # rotor de queue
-            v.pose(10, 5 + d, 1, "chain[axis=y]")
-            v.pose(10, 5 - d, 1, "chain[axis=y]")
-        for d in range(1, 9):                                        # quatre pales un peu tombantes
-            e = "polished_deepslate_slab[type=%s]"
-            for x, z in ((9 + d, 14), (9 - d, 14), (9, 14 + d), (9, 14 - d)):
-                v.pose(x, 7, z, e % "bottom") if d < 6 else v.pose(x, 6, z, e % "top")
-        s.p(3, 1, 12, "d:pneu[axis=x]")                              # roues
-        v.pose(9, 1, 18, "d:pneu[axis=x]")
+    for d in (1, 2):                                                 # rotor de queue
+        v.pose(10, 5 + d, 1, "chain[axis=y]")
+        v.pose(10, 5 - d, 1, "chain[axis=y]")
+    for d in range(1, 9):                                            # quatre pales un peu tombantes
+        y, t = (7, "bottom") if d < 6 else (6, "top")
+        for x, z in ((9 + d, 14), (9 - d, 14), (9, 14 + d), (9, 14 - d)):
+            v.pose(x, y, z, "polished_deepslate_slab[type=%s]" % t)
+    s.p(3, 1, 12, "d:pneu[axis=x]")                                  # roues
+    v.pose(9, 1, 18, "d:pneu[axis=x]")
     # intérieur
     for x, z, n, f in ((8, 18, "d:siege_avion", "south"), (10, 18, "d:siege_avion", "south")):
         coin(v, x, 2, z, n, f)

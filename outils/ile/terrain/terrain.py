@@ -306,12 +306,12 @@ def matieres(o, y):
     terre = d > 0
     # forêt : taches larges, clairières, jamais dans les zones, moins haut en montagne ; les corniches portent des arbres
     fo = lisse(-0.10, 0.16, b(330.0, 4, 82) + 0.10 * lisse(20, 60, h) + 0.05) * (0.65 + 0.6 * np.clip(b(60.0, 3, 83) + 0.45, 0, 1))
-    ma = PL.ZONE["marbois"]; zz, xx = np.mgrid[0:N, 0:N].astype(f32) - f32(2048); dma = np.hypot(xx - ma["x"], zz - ma["z"])
+    ma = PL.ZONE["marbois"]; c_ = np.arange(N, dtype=f32) - f32(2048); dma = np.hypot(c_[None, :] - f32(ma["x"]), c_[:, None] - f32(ma["z"]))
     fo = np.maximum(fo, 0.95 * lisse(520, 300, dma) * lisse(1.3, 0.8, gm))
     fo *= lisse(1.5, 0.95, gm) * lisse(112, 84, h) * (1 - o["zw"]) * lisse(3, 12, d) * lisse(0.8, 6, o["e"])
     fo *= clairieres(h); fo = np.where(des > 0.5, 0.0, fo); fo = np.where(mort, np.maximum(fo * 0.6, 0.22), fo)
     m = np.full((N, N), MA.HERBE, np.uint8)
-    m[(fo > 0.45) & (b(38.0, 3, 101) + 0.10 * br > 0.235)] = MA.MOUSSE                      # la litière est posée par vegetation.py, au pied des arbres
+    m[(fo > 0.35) & (o["e"] > 0) & (o["e"] < 14) & (gm < 0.6) & (b(38.0, 3, 101) + 0.10 * br > 0.14)] = MA.MOUSSE   # mousse : seulement dans les creux boisés, au bord des ruisseaux                      # la litière est posée par vegetation.py, au pied des arbres
     m[(sec + 0.16 * br > 0.13) & (fo < 0.35)] = MA.HERBE_SECHE
     nu = h + 34 * br + 22 * mo > 85; m[nu] = MA.ROCHE                                      # haute montagne : roche, puis neige
     m[(h + 30 * br + 16 * mo > 112) | ((h + 34 * br + 22 * mo > 101) & (gm < 0.75))] = MA.NEIGE
@@ -409,9 +409,11 @@ if __name__ == "__main__":
     if "refaire" in sys.argv: etape1(True)
     if "refaire" in sys.argv or "etape2" in sys.argv: etape2(True)
     if "matieres" in sys.argv:                                           # matières, forêts et biomes seulement : le relief gardé
-        q = np.load(CACHE / "relief.npz"); o = {k: q[k] for k in q.files}; riv = pickle.load(open(CACHE / "rivieres.pkl", "rb")); ouvrages = None
+        o = {f.stem: np.load(f, mmap_mode="r") for f in sorted((CACHE / "relief").glob("*.npy"))}; riv = pickle.load(open(CACHE / "rivieres.pkl", "rb")); ouvrages = None
     else:
-        o, riv, ouvrages = etape3(); np.savez(CACHE / "relief.npz", **o)
+        o, riv, ouvrages = etape3(); (CACHE / "relief").mkdir(exist_ok=True)
+        for k in list(o): np.save(CACHE / "relief" / (k + ".npy"), o.pop(k))      # relu sans être chargé en entier : moins de 2 Go
+        o = {f.stem: np.load(f, mmap_mode="r") for f in sorted((CACHE / "relief").glob("*.npy"))}
     import gradins as GR, voies as VO
     GR.gradins(o, VO.lire()); dire("falaises : %.1f %% des terres" % (100 * (o["falaise"][o["d"] > 0] > 0.3).mean()))
     y, n, eau = finir(o); m, bi, fo, es = matieres(o, y); dire("matières"); n[(m == MA.GLACE) | (m == MA.FALAISE)] = 0; y = (y + MER).astype(np.int16)
@@ -421,4 +423,5 @@ if __name__ == "__main__":
     if ouvrages is not None: json.dump(ouvrages, open(ICI / "ouvrages.json", "w"), indent=1)
     empreinte(T, o["libre"])
     dire("terrain.npz : sommet y %d, terre %.1f %%" % (y.max(), 100 * (o["d"] > 0).mean()))
-    del o; rendu(T); rendu(T, "rendu_zones", 1800, True); dire("images")
+    del o; rendu(T); rendu(T, "rendu_zones", 1800, True)
+    dire("images ; mémoire au plus %s" % next(l.split(":")[1].strip() for l in open("/proc/self/status") if l.startswith("VmHWM")))

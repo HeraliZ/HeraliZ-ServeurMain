@@ -7,8 +7,8 @@ for _p in (str(ILE), str(ILE / "batiments"), str(ILE / "routes"), str(ILE / "ter
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-VOIES = [{"classe": "piste", "points": [[295.4, 892], [304, 893.5], [314, 893], [325, 895], [333, 902], [335, 912], [330, 922], [319, 927], [309, 922], [306, 911], [309, 901], [314, 893]]},
-         {"classe": "piste", "points": [[325, 895], [338, 891], [349, 884], [352, 874]]}]
+VOIES = [{"classe": "piste", "mat": "gravier", "points": [[295.4, 892], [304, 893.5], [314, 893], [325, 895], [333, 902], [335, 912], [330, 922], [319, 927], [309, 922], [306, 911], [309, 901], [314, 893]]},
+         {"classe": "piste", "mat": "gravier", "points": [[325, 895], [338, 891], [349, 884], [352, 874]]}]
 POSES = [["casse_bureau", 0, 303, 864, 0, {"route": 1}], ["casse_presse", 0, 343, 896, 1, {"route": 1}], ["casse_ratelier", 1, 308, 934, 2, {"route": 1}], ["casse_ratelier", 2, 334, 933, 2, {"route": 1}], ["casse_ratelier", 3, 362, 868, 1, {"route": 1}]]
 VUES = [["entree", 291, "+1.7", 893, 265, -4], ["cour", 318, "+1.7", 905, 300, -6], ["grue_haut", 356, "+17", 912, 120, 14], ["magasin", 309, 73.6, 880, 220, 4], ["allee_epaves", 320, "+1.7", 916, 20, 2], ["vue_haute", 285, "+26", 925, 235, 24]]
 
@@ -23,7 +23,7 @@ def amenager(T, poses):
     import numpy as np
     zz, xx = np.mgrid[fen[1]:fen[3] + 1, fen[0]:fen[2] + 1]
     cour = ((xx - 334) / 42.0) ** 4 + ((zz - 903) / 42.0) ** 4 + .10 * nap < 1
-    libre = np.isin(occ, (0, 3, 8, 9)) & (mat < 40)
+    libre = ~np.isin(occ, (1, 2, 4)) & (mat < 40)
     mat[cour & libre] = 2
     mat[cour & libre & (nap > .7)] = 12
     # palissade de tôle, portail ouvert

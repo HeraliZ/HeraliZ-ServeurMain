@@ -665,10 +665,32 @@ def _alleger(v, alea, maxi):
         v.loot.remove((x, y, z, n))
 
 
+def _retourner(v):
+    """Un petit conteneur qui regarde un mur se tourne vers la pièce."""
+    plein = lambda x, y, z: v.lire(x, y, z) > 1 and B.famille(v.lire(x, y, z))[1]  # noqa: E731
+    for i, (x, y, z, nom) in enumerate(list(v.loot)):
+        e = v.nom_de(x, y, z)
+        if not e.startswith("heraliz_loot:") or nom.startswith("vehicules"):
+            continue
+        f = B.decouper(e)[1].get("facing", "south")
+        c = _cases(nom, x, y, z, f)
+        if any(q[0] != x or q[2] != z for q in c) or not plein(x + VEC[f][0], y, z + VEC[f][1]):
+            continue
+        for g in (OPP[f], DROITE[f], GAUCHE[f]):
+            if v.libre(x + VEC[g][0], y, z + VEC[g][1]):
+                for q in c:
+                    v.pose(*q, "air")
+                v.loot.pop(i)
+                v.conteneur(x, y, z, nom, g)
+                v.loot.insert(i, v.loot.pop())
+                break
+
+
 def renouveler(v, alea, niveau=2, mini=0, part=.5, maxi=None):
     """La moitié du butin dans les meubles neufs ; au moins `mini` conteneurs, au plus `maxi`. À appeler quand tout le bâtiment est posé."""
     if maxi and len(v.loot) > maxi:
         _alleger(v, alea, maxi)
+    _retourner(v)
     garde, loot = v.a.copy(), list(v.loot)
     for elargir in (True, False):
         ordre = [i for i, (_, _, _, n) in enumerate(v.loot) if n in ECHANGES]

@@ -16,7 +16,7 @@ def amenager(T, poses):
 
 VUES = [["place_eglise", -392, "+1.7", 1462, 160, -6], ["mairie", -440, "+1.7", 1440, 90, -4], ["grande_rue", -402, "+1.7", 1548, 180, -2], ["rempart", -334, "+1.7", 1450, 160, 0], ["boulevard_gare", -315, "+1.7", 1360, 178, 0],
         ["gare", -341, "+1.7", 1262, 180, 0], ["hopital", -160, "+1.7", 1328, 180, -6], ["barres", -200, "+1.7", 1457, 300, -4], ["supermarche", -112, "+1.7", 1404, 118, 0], ["promenade", -480, "+1.7", 1660, 290, 2],
-        ["plage", -520, "+1.7", 1690, 300, -2], ["jetee", -444, "+2", 1745, 180, 2], ["faubourg_ouest", -575, "+1.7", 1500, 150, 0], ["falaises", -200, "+1.7", 1604, 250, 0], ["arbre_tombe", -352, "+1.7", 1546, 270, -12], ["theatre", -470, "+1.7", 1549, 0, -6]]
+        ["plage", -520, "+1.7", 1690, 300, -2], ["jetee", -444, "+2", 1745, 180, 2], ["faubourg_ouest", -575, "+1.7", 1500, 150, 0], ["falaises", -200, "+1.7", 1604, 250, 0], ["arbre_tombe", -352, "+1.7", 1546, 270, -12], ["pont_des_tours", -150, "+1.7", 1446, 178, -38], ["toit_de_la_tour", -166, 104, 1424, 270, 6], ["theatre", -470, "+1.7", 1549, 0, -6]]
 
 MAISONS = ["pavillon_sous_sol", "villa_tour", "maison_village_lucarnes", "maison_brique_equerre", "maison_plain_pied", "maison_de_maitre", "maison_colombages"]
 BOURG = ["mitoyenne_boutique", "mitoyenne_brique", "mitoyenne_oriel", "mitoyenne_porche", "mitoyenne_redents"]
@@ -73,6 +73,7 @@ def batir(v):
     # deux immeubles reliés par un platane tombé en travers de l'avenue
     r = v.rues["av_ouest"]
     v.poser("urbain_arbre_pont", -341, round(float(r.P[int(r.pres(-329, 1546) * 2)][1]) - 43.5), 0, graine=1, style="rien", verifier=False, route=1)
+    v.poser("petit_poste_secours", -512, 1676, 0, graine=3, style="rien", verifier=False)          # sur la plage, face à l'hôtel
     # grands bâtiments
     v.sur("ville_hopital", "rue_hopital", (-160, 1329), "g", retrait=9, style="public")
     v.sur("ville_pompiers", "route_nord", (-242, 1256), "g", retrait=4, style="public")
@@ -93,8 +94,8 @@ def batir(v):
     R(-141, 1461, -97, 1498)
     for d, c in (((-254, 1468), "d"), ((-178, 1452), "d")):
         v.sur("ville_barre", "allee_parc", d, c, retrait=5, style="barre")
-    v.sur("ville_tour", "allee_parc", (-172, 1450), "g", retrait=7, style="barre")
-    v.sur("ville_tour", "allee_parc", (-124, 1447), "g", retrait=7, style="barre")
+    tours = [v.poser("ville_tour", -188, 1407, 0, graine=4, style="barre"), v.poser("ville_tour", -141, 1408, 0, graine=5, style="barre")]      # à 47 blocs l'une de l'autre : la passerelle des toits en dépend
+    v.tours = tours
     v.sur("ville_barre", "rue_tilleuls", (-240, 1362), "g", retrait=5, style="barre") if False else None
     J.angles(v, lieux=[(-303, 1552), (-307, 1402), (-420, 1560), (-108, 1510), (-291, 1640), (-292, 1470), (-404, 1554)], maxi=7)
     v.sur("ville_cabinet_medical", "rue_hopital", (-196, 1324), "d", retrait=2, style="public")
@@ -104,7 +105,7 @@ def batir(v):
     J.sur_route(v, "petit_accident", "bd_mer", (-228, 1652))
     J.sur_route(v, "petit_barrage", "av_ouest", 22)
     # boulevard de la gare et avenue : immeubles mitoyens, avec quelques maisons de ville
-    M = dict(style="mitoyen", ecart=0, retrait=1, degats=.2)
+    M = dict(style="mitoyen", ecart=0, retrait=1, degats=.2, arriere=2)
     v.remplir("bd_gare", "d", 34, 150, IMM, **M)
     v.remplir("bd_gare", "d", 164, 292, IMM + BOURG[:2], **M)
     v.remplir("bd_gare", "g", 60, 150, IMM, **M)
@@ -157,7 +158,7 @@ def decors(v):
     # falaises : pelouse, pins, sentier au bord du vide
     J.parc(v, [(-326, 1652), (-300, 1652), (-256, 1662), (-218, 1664), (-178, 1672), (-136, 1660), (-104, 1640), (-70, 1612), (-40, 1626), (-100, 1672), (-160, 1690), (-240, 1682), (-300, 1666)],
            allees=[[(-318, 1654), (-280, 1660), (-240, 1670), (-200, 1674), (-160, 1674), (-124, 1662), (-92, 1642)]], fams=(("pin", (0, 1, 2, 3)), ("pin", (1, 2)), ("chene", (0, 1))), arbres=.006, massifs=0, bancs=9, lampes=3, herbe="herbe_haute")
-    J.plage(v, [(-660, 1610), (-560, 1640), (-400, 1668), (-330, 1680), (-330, 1740), (-660, 1740)], n=30)
+    J.plage(v, [(-660, 1610), (-560, 1640), (-400, 1668), (-330, 1680), (-330, 1740), (-660, 1740)], n=34, rangs=4)
 
 
 def dessiner():
@@ -196,7 +197,13 @@ def dessiner():
     J.garees(v)
     J.scenes_de_rue(v, 16)
     J.vie_de_rue(v)
-    W.arbres_modeles(v)
+    J.arbres_modeles(v)
+    a, b = v.tours                                                      # passerelle de planches et de lianes, de toit à toit, à trente-six blocs du sol
+    monte = b["opts"]["y"] - a["opts"]["y"]
+    if abs(monte) <= 2 and b["x"] - a["x"] == 47:
+        v.poser("urbain_pont_tours", a["x"] + 28, a["z"] + 14, 0, style="rien", verifier=False, route=1, chevauche=True, y=a["opts"]["y"] + 31, o_monte=monte)
+    else:
+        v.avis.append("passerelle des tours : toits trop décalés (%d)" % monte)
     v.sauver()
     return v
 

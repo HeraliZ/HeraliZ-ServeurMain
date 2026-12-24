@@ -18,22 +18,22 @@ for _q in IDS:
     POSES += _b
 VUES = [
     ["valdoree", -155.2, "+1.7", 521.1, 80, 0],
-    ["saint_aubert", 141.0, "+1.7", 22.8, 220, 0],
+    ["saint_aubert", 298.5, "+1.7", 72.5, 120, 0],
     ["saint_aubert_haut", 127, "+34", 28, 270, 26],
-    ["les_etangs", -113.5, "+1.7", 289.5, 130, 0],
+    ["les_etangs", -174.5, "+1.7", 237.5, 300, 0],
     ["les_etangs_haut", -96, "+34", 204, 0, 26],
     ["rochebrune", -628.5, "+1.7", 181.5, 300, 0],
     ["rochebrune_haut", -570, "+34", 237, 90, 26],
-    ["fontclaire", 211.5, "+1.7", 693.5, 270, 0],
+    ["fontclaire", 212.5, "+1.7", 698.5, 260, 0],
     ["montoire", 628.5, "+1.7", 720.5, 270, 0],
     ["la_combe", -969.5, "+1.7", 302.5, 230, 0],
     ["pont_rouge", -215.4, "+1.7", 1039.1, 100, 0],
-    ["bois_noir", -888.2, "+1.7", -199.9, 30, 0],
-    ["bois_noir_haut", -841, "+34", -192, 90, 26],
-    ["lavandou", -1035.5, "+1.7", 1538.5, 20, 0],
+    ["bois_noir", -975.5, "+1.7", -160.5, 220, 0],
+    ["bois_noir_haut", -845, "+34", -192, 90, 26],
+    ["lavandou", -1033.5, "+1.7", 1538.5, 30, 0],
     ["lavandou_haut", -1014, "+34", 1461, 45, 26],
     ["hautecol", 645.5, "+1.7", -349.5, 270, 0],
-    ["rive_est", 984.5, "+1.7", 932.5, 140, 0],
+    ["rive_est", 986.5, "+1.7", 934.5, 140, 0],
 ]
 ETANGS = [(-22, 178, 9, 7), (-62, 176, 8, 6), (-52, 284, 10, 7), (-14, 236, 7, 8)]                     # les_etangs : x, z, demi-axes
 
@@ -271,8 +271,9 @@ def bois_noir(v):
     v.tracer()
     v.poser("hameau_puits", -890, -222, 0, style="rien", verifier=False)
     B_ = ["hameau_maison_brulee", "hameau_brulee_charpente", "hameau_brulee_cheminee", "hameau_brulee_grange"]
-    v.remplir("rue_cendres", "g", 4, -4, B_, "village", ecart=(5, 9), limite=4, loin=1, dmax=7.5)
-    v.remplir("rue_cendres", "d", 4, -4, B_, "village", ecart=(5, 9), limite=2, loin=1, dmax=7.5)
+    for m in B_:                                                             # quatre ruines, toutes différentes
+        v.remplir("rue_cendres", "g", 4, -4, [m], "village", ecart=(5, 9), limite=1, loin=1, dmax=7.5)
+    v.remplir("rue_cendres", "d", 4, -4, [B_[2], B_[3]], "village", ecart=(5, 9), limite=1, loin=1, dmax=7.5)
     v.remplir(nom(v, -880, -262), "d", 4, 60, ["maison_bucheron", "chalet_rondins"], "village", ecart=(8, 14), limite=1, dmax=7)
     v.remplir(nom(v, -880, -262), "g", 120, 220, ["maison_bucheron", "chalet_rondins"] + B_, "village", ecart=(8, 14), limite=2, dmax=7)
     finir(v, arbres=2, bancs=1, lampes=False, garees=.12)

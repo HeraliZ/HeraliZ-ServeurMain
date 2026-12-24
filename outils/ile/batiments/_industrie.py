@@ -18,6 +18,7 @@ import blocs as B  # noqa: E402
 from blocs import avec, NOMS  # noqa: E402,F401
 from registre import batiment  # noqa: E402,F401
 from volume import CONT, DROITE, GAUCHE, OPP, VEC, Volume, cellule  # noqa: E402,F401
+from diagonales import cable, croix, poutre, relier, treillis  # noqa: E402,F401   pièces en pente lisses
 
 HOR = ("north", "east", "south", "west")
 
@@ -32,6 +33,35 @@ def ou(*noms):
 
 TREILLIS, TREILLIS_ROUGE = "d:treillis_acier", "d:treillis_rouge"         # charpente ajourée, 6 faces
 GROS_JAUNE, GROS_GRIS, DORE = "d:gros_tuyau_jaune", "d:gros_tuyau_gris", "d:panneau_dore"
+MAT_ROUGE = "rouge" if "heraliz_decors:poutre_pente_rouge" in B.DEFS else "rouille"      # pièces en pente assorties au treillis rouge
+MAT_BLANC = "blanc" if "heraliz_decors:poutre_pente_blanc" in B.DEFS else "beton"
+
+
+def croisillon(v, x, y, z, face, n, mat="acier"):
+    """Deux barres lisses croisées sur n x n cases, coin du bas en (x, y, z), étendues vers `face` (toutes les matières de poutre, contrairement à croix)."""
+    dx, dz = VEC[face]
+    poutre(v, x, y, z, face, "1x1", n, mat, (False, False))
+    poutre(v, x + dx * (n - 1), y, z + dz * (n - 1), OPP[face], "1x1", n, mat, (False, False))
+
+
+def jante(v, cx, cy, z, a, b, c, quoi=None, mat="acier"):
+    """Cercle à 16 pans lisse, dans le plan est-ouest, autour du coin (cx, cy) ; rayon a + 3b + c (a : demi-longueur des pans droits, b : pans doux et raides, c : pans à 45 degrés)."""
+    q = quoi or treillis
+    R = a + 3 * b + c
+    for i in range(-a, a):
+        for y in (cy + R - 1, cy - R):
+            q(v, cx + i, y, z, "east", "plate", 1, mat)
+        for x in (cx + R - 1, cx - R):
+            q(v, x, cy + i, z, "east", "droite", 1, mat)
+    h, k = a + 2 * b, a + 2 * b + c
+    q(v, cx + h - 1, cy + R - b, z, "west", "1x2", 2 * b, mat), q(v, cx - h, cy + R - b, z, "east", "1x2", 2 * b, mat)
+    q(v, cx + k - 1, cy + R - b - c, z, "west", "1x1", c, mat), q(v, cx - k, cy + R - b - c, z, "east", "1x1", c, mat)
+    q(v, cx + R - 1, cy + a, z, "west", "2x1", 2 * b, mat), q(v, cx - R, cy + a, z, "east", "2x1", 2 * b, mat)
+    q(v, cx + a, cy - R, z, "east", "1x2", 2 * b, mat), q(v, cx - a - 1, cy - R, z, "west", "1x2", 2 * b, mat)
+    q(v, cx + h, cy - R + b, z, "east", "1x1", c, mat), q(v, cx - h - 1, cy - R + b, z, "west", "1x1", c, mat)
+    q(v, cx + k, cy - h, z, "east", "2x1", 2 * b, mat), q(v, cx - k - 1, cy - h, z, "west", "2x1", 2 * b, mat)
+
+
 _C = dict(vitre="glass_pane", porte="spruce_door", porte_int="d:porte_atelier", porte_ser="acacia_door", dedans="gray_wool", cloison="gray_wool", carrele="quartz_bricks", sol="d:beton_piste",
           plafond="light_gray_concrete", garde="d:garde_corps", poteau="d:beton_banche", bas="d:beton_banche", cadre="smooth_stone", dalle="smooth_stone_slab", corniche="d:beton_banche_escalier")
 PAL = {
@@ -1293,13 +1323,12 @@ class Dehors:
                             continue
                         pose(x + i, Y[x, z] + k, z + j, e)
         for x, z in places(poutres, 5):                               # poutrelles de la charpente, en pente douce
-            ax, az = ((1, 0), (0, 1), (-1, 0), (0, -1))[int(r.integers(4))]
+            f = ("east", "south", "west", "north")[int(r.integers(4))]
             for i in range(int(r.integers(6, 11))):
-                X, Z = x + ax * i, z + az * i
-                if (X, Z) not in g or Y[x, z] + i // 3 - Y[X, Z] > 3:
+                X, Z = x + VEC[f][0] * i, z + VEC[f][1] * i
+                if (X, Z) not in g or Y[x, z] + i // 2 - Y[X, Z] > 4:
                     break
-                for q in {Y[x, z] + 1 + i // 3, Y[x, z] + 1 + (i + 1) // 3}:
-                    pose(X, q, Z, TREILLIS)
+                pose(X, Y[x, z] + 1 + i // 2, Z, "d:treillis_pente_acier[facing=%s,pente=1x2_%s]" % (f, "haut" if i % 2 else "bas"))
         occ = {(x, z) for x, y, z in s.pts}
         for c in l:                                                  # débris semés, plus serrés près du mur
             if c not in occ and r.random() < .035 + .16 * g[c]:

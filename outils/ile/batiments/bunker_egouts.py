@@ -13,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import blocs as B  # noqa: E402
 from registre import batiment  # noqa: E402
 from volume import VEC, OPP, DROITE, GAUCHE, Volume  # noqa: E402,F401
-from _bunker import Salle, objet, bruit, porte, garde, cellules  # noqa: E402,F401
+from _bunker import Salle, objet, bruit, porte, garde, cellules, eclairer_noirs  # noqa: E402,F401
 
 D = 16                                                                          # côté d'une dalle
 FOND = -13                                                                      # plancher des trottoirs (on marche à FOND + 1)
@@ -318,6 +318,15 @@ def monter(v, plan, al, ox=0, oz=0):
     for e in v.notes.get("regards", []):
         x, _, z = e["p"]
         v.notes.setdefault("entrees", []).append({"p": [x, 0, z], "face": e["face"], "principale": not v.notes.get("entrees")})
+
+    def lampe(x, y, z, h):                                                       # au mur le plus proche, sinon sous la voûte
+        for f, (dx, dz) in VEC.items():
+            if v.lire(x - dx, FOND + 3, z - dz) > 1 and v.libre(x, FOND + 3, z) and B.famille(v.lire(x - dx, FOND + 3, z - dz))[1]:
+                v.pose(x, FOND + 3, z, "c:lampe_grillagee[facing=%s,lit=true]" % f)
+                return True
+        v.pose(x, y, z, "d:neon_plafonnier[facing=south]")
+        return True
+    v.notes["lampes_ajoutees"] = eclairer_noirs(v, 3, lampe, maxi=110)
     return r
 
 

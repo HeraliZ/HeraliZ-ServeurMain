@@ -14,6 +14,7 @@ import blocs as B
 from voirie import *
 import matieres_routes as MR
 import ponts as PO
+import ouvrages as OU
 import mobilier as MO
 from rail import Voie,Gare,RAIL
 DEMI=2048
@@ -53,17 +54,21 @@ def peindre(v,bio):
     t=hachage(ab//46,q,3); neuf=np.where(ma==0,t<.75,t<.38); rep=(hachage(ab//9,(d+ch)//3.6,11)<.10)&~carr; neuf=neuf^rep; o[asph]=np.where(neuf,MR.ASPHALTE,MR.ASPHALTE_USE)[asph]
     m=asph&(tr<=.4)&(ch-ad<2.3); o[m]=np.where(ma==0,MR.ASPHALTE,MR.ASPHALTE_USE)[m]      # le long des rives, un seul goudron : celui de la bande lisse que le mod dessine dessus
     m=c&~asph; o[m]=code[m]
-    ter=c&(ma==MATIERES_ROUTE.index('terre')); o[ter&(ad<.62)&(n2>.42)]=0; o[ter&(n1>.80)&(ad>.62)]=MR.GRAVIER_R          # bande d'herbe au milieu des chemins
+    TE,NE=MATIERES_ROUTE.index('terre'),MATIERES_ROUTE.index('neige')
     pis=c&(ma==MATIERES_ROUTE.index('sable')); o[pis&(np.abs(ad-1.45)<.55)]=MR.PISTE_ORNIERE
-    nei=c&(ma==MATIERES_ROUTE.index('neige')); o[nei&(np.abs(ad-1.45)<.55)&(n2>.30)]=MR.NEIGE_ORNIERE
-    sen=c&(ma==MATIERES_ROUTE.index('sentier')); o[sen&(n1>.86)]=0
+    nei=c&(ma==NE); u=v.orniere[k,i]&nei; o[u&(n2>.70)]=MR.ASPHALTE_USE                        # de la neige partout ; au fond des ornières, un peu de goudron qui ressort par plaques
     # un chemin de terre qui débouche sur une route : les premiers mètres sont goudronnés, puis le goudron s'effrite
     for a,ka,j,qj,p in v.carrefours:
         A,R=v.routes[a],v.routes[j]
         if R.MA[qj]>=3 and A.MA[ka]<=1 and R.genre!='sentier':
             m=np.flatnonzero((np.abs(X-p[0])<24)&(np.abs(Z-p[1])<24)&c&(q==j)&(ma>=3)); s=np.abs(ix[m]*.5-qj*.5)-A.CH[ka]; o[m[s<6.5+5.5*(n1[m]-.25)]]=MR.ASPHALTE_USE
     o[z==BORDURE]=MR.BORDURE; o[z==TROTTOIR]=MR.TROTTOIR; o[z==LISIERE]=0
-    a=z==ACCOT; froid=(b==10)|(b==11); sec=(b==8); g=a&((D<1.25)|(n2>.47)); o[g]=MR.GRAVIER_R; o[g&sec]=MR.PISTE; o[a&froid]=MR.NEIGE_R; o[a&(ma==MATIERES_ROUTE.index('terre'))&(n2<.62)]=0; o[a&(ma==MATIERES_ROUTE.index('sable'))]=np.where(n2[a&(ma==MATIERES_ROUTE.index('sable'))]>.5,MR.PISTE,0)
+    a=z==ACCOT; froid=(b==10)|(b==11); sec=(b==8)
+    def doux(m,sig):
+        """Contour d'une matière sans crans d'une case : le masque est lissé puis coupé à la moitié."""
+        M=np.zeros(v.zone.shape,np.float32); M[k[m],i[m]]=1; return nd.gaussian_filter(M,sig,mode='constant')[k,i]>.5
+    st=(ma==TE)|(ma==MATIERES_ROUTE.index('sentier')); t=st&(c&(o!=MR.ASPHALTE_USE)|a&(n2<.55)); d_=doux(t|st&c,1.0); q=st&(c|a)&(o!=MR.ASPHALTE_USE); o[q]=np.where(d_[q],MR.TERRE_R,0)      # chemins et sentiers : de la terre, rien d'autre, au bord irrégulier mais sans dents
+    g=a&~st; m=doux((c|(z==BORDURE)|(z==TROTTOIR))|g&((D<1.25)|(n2>.45)),1.1)&g; o[m]=MR.GRAVIER_R; o[m&sec]=MR.PISTE; o[a&froid]=MR.NEIGE_R; w=g&(ma==MATIERES_ROUTE.index('sable')); o[w]=np.where(m[w],MR.PISTE,0)
     for m,mat in v.mat_place.values():
         t=np.zeros(v.zone.shape,bool); t[m]=True; o[t[k,i]&(z==PLACE)]=NOMS_MAT.get(mat,MR.PAVE)
     o[o==HERBE_ICI]=0
@@ -81,9 +86,9 @@ def pont_droit(v,X,c,o,nom):
 def chantier(T,reseaux,fen=None):
     """Toutes les voies, calculées (emprise, hauteurs, talus) mais pas encore posées."""
     sol=surface(T); eau=np.where(T['eau']>T['h'],T['eau']+.9,-99.).astype(np.float32); g=reseaux.get('general') or {}; rail=Voie.lire(g['rail'],g.get('gares',())) if g.get('rail') else None
-    v=Voirie(sol,-DEMI,-DEMI,eau,None,rail,fen)
+    v=Voirie(sol,-DEMI,-DEMI,eau,None,rail,fen); S=(slice(v.z0+DEMI,v.z0+DEMI+v.H),slice(v.x0+DEMI,v.x0+DEMI+v.W)); v.meuble=np.isin(T['bio'][S],(2,8,10,11))|np.isin(T['mat'][S],(5,6,7,10,19,20,21))        # neige et sable
     for q in g.get('routes',()):
-        t=[(a,b,{**TRAVERSEE,'axe':1}) for _,a,b in q.get('traversees',())] if GENRES[q['classe']]['rive'] else []; o={k:q[k] for k in('pont','rail','tirant') if q.get(k)}
+        t=[(a,b,{**TRAVERSEE,'axe':1}) for _,a,b in q.get('traversees',())] if GENRES[q['classe']]['rive'] else []; o={k:q[k] for k in('pont','rail','tirant','ouvrages') if q.get(k)}
         v.route(q['nom'],q['classe'],axe=reechantillonner(q['points'],.5),troncons=t,**o)
     if g.get('gares'):                                                   # cours des gares : terrain plat sous les quais, place devant
         for P,mat,y in CG.cours(g['gares']): v.place(P,mat,y)
@@ -122,15 +127,14 @@ def poser(T,v,general=None):
         a=np.abs(v.rlat); x=(v.rail.G[v.ri]=='x')&(a<=2.55)&p; e=np.floor(v.rhy[x]-.30); ecrire(x,e); mat[x]=MR.PLATE_RAIL
         PO.tunnels(V,v); PO.ponts_rail(V,v)
     # sous les ponts : le terrain ne dépasse jamais du tablier
-    names={8:'desert',10:'froid',11:'froid'}
     for r in v.routes:
-        for p0,p1 in r.ponts:
-            c=r.axe.P[(p0+p1)//2]; a,b=int(c[1]-v.z0),int(c[0]-v.x0)
-            if not(-150<a<H+150 and -150<b<W+150): r.styles=getattr(r,'styles',[])+['bois']; continue
-            bm=int(T['bio'][min(4095,max(0,int(c[1])+DEMI)),min(4095,max(0,int(c[0])+DEMI))]); st=PO.choisir(v,r,p0,p1,names.get(bm,'')); r.styles=getattr(r,'styles',[])+[st]
-            t=PO.pont_treillis(V,v,r,p0,p1,st) if st in('prison','glace') else PO.pont(V,v,r,p0,p1,st)
-            if len(t.k):
-                o=h[t.k,t.i]>=t.yb-2; a,b=t.k[o],t.i[o]; h[a,b]=t.yb[o]-3; n[a,b]=0; w=eau[a,b]; w[w<=h[a,b]]=-99; eau[a,b]=w; occ[t.k,t.i]=5
+        for u in r.ouvrages:
+            c=r.axe.P[u['m']]; a,b=int(c[1]-v.z0),int(c[0]-v.x0); m=(u['p1']-u['p0'])*.25+60
+            if not(-m<a<H+m and -m<b<W+m): continue
+            if u['axe']: OU.batir(V,v,T,r,u,OU.choisir(v,r,u,'desert' if int(T['bio'][min(4095,max(0,int(c[1])+DEMI)),min(4095,max(0,int(c[0])+DEMI))])==8 else ''))
+            else:                                                         # traversée restée en biais (petit chemin sans place) : passerelle qui suit le tracé
+                t=PO.pont(V,v,r,u['p0'],u['p1'],'bois' if r.genre in('chemin','sentier','neige') else 'beton')
+                if len(t.k): o=h[t.k,t.i]>=t.yb-2; a,b=t.k[o],t.i[o]; h[a,b]=t.yb[o]-3; n[a,b]=0; w=eau[a,b]; w[w<=h[a,b]]=-99; eau[a,b]=w; occ[t.k,t.i]=5
     if v.rail is not None: voie_pleine(V,v,T)
     MO.poser(V,v,T,general)
     MO.objets(V,T)

@@ -1,5 +1,6 @@
 """Assemble l'île : terrain -> voies -> plateformes et bâtiments -> végétation -> blocs (image ou régions du jeu).
 
+  python assembler.py verifier [fils]            construit une fois chaque bâtiment posé et dit ceux qui échouent (avant tout envoi, 1 à 2 minutes)
   python assembler.py plan                       prépare tout (terrain retouché, poses) dans cache/plan.pkl et sorties/poses.json, dit les défauts
   python assembler.py vue x z rayon sortie.jpg   vue en biais d'un endroit (--oeil "x,y,z,lacet,tangage" pour une vue de joueur, y relatif au sol si commence par +)
   python assembler.py regions [rx,rz ...]        écrit sorties/monde/region/*.mca (toutes, ou celles données)
@@ -251,6 +252,11 @@ def preparer():
     tmp.replace(CACHE / "plan.pkl")
     (SORTIES / "avis.txt").write_text("\n".join(avis))
     print("%d voies, %d bâtiments, %d conteneurs, %d avis (sorties/avis.txt), %.0f s" % (len(voies), len(poses), sum(len(p["loot"]) for p in pj), len(avis), time.time() - t0))
+    graves = [a for a in avis if " ne se construit pas " in a or " : bâtiment inconnu " in a or " : amenager : " in a]
+    if graves:                                                       # un lieu entier manquerait sur l'île, sans rien dire (24/12 : deux bunkers et la mine)
+        print("LIEUX MANQUANTS (%d) :\n  - " % len(graves) + "\n  - ".join(graves))
+        if os.environ.get("CI") and not os.environ.get("HZ_INCOMPLET"):
+            raise SystemExit("île incomplète : corriger, ou HZ_INCOMPLET=1 pour un essai")
     for a in avis[:15]:
         print("  -", a)
 
@@ -279,7 +285,7 @@ def _hachage(x, z, g):
     return ((v ^ (v >> np.uint32(16))) & np.uint32(0xFFFF)) / 65536.0
 
 
-COUCHES_PLEINES = False      # True dès que les couches de niveau 8 sont vérifiées sur le serveur d'essai (plus de côté sombre sur les pentes douces)
+COUCHES_PLEINES = True       # vérifiées sur le serveur d'essai le 24/12 (faces, lumière, plantes, bases) : plus de côté sombre sur les pentes douces
 
 
 @njit(cache=True)
@@ -488,6 +494,35 @@ def charger_plan():
     return _PLAN
 
 
+def _construire(q):
+    try:
+        volume(*q)
+        return None
+    except Exception as e:  # noqa: BLE001
+        return "%s %s : %s: %s" % (q[0], q[3] or "", type(e).__name__, e)
+
+
+def verifier(fils=3):
+    """Construit une fois chaque bâtiment posé par chaque ville (sans terrain ni routes) et dit ceux qui échouent. Avant tout envoi."""
+    import multiprocessing as mp
+    R.charger()
+    vus, l, rates = set(), [], []
+    for ville, _, poses in lire_villes():
+        for q in poses:
+            if q[0] not in R.TOUS:
+                rates.append("%s : bâtiment inconnu %s" % (ville, q[0]))
+                continue
+            o = q[5] if len(q) > 5 else {}
+            k = (q[0], json.dumps({a: b for a, b in o.items() if a not in ("y", "route", "chevauche")}, sort_keys=True, default=str))
+            if k not in vus:
+                vus.add(k)
+                l.append((q[0], q[1], q[4], o))
+    with mp.get_context("fork").Pool(fils) as pool:
+        rates += [x for x in pool.imap_unordered(_construire, l, 8) if x]
+    print("%d constructions, %d en échec%s" % (len(l), len(rates), "".join("\n  - " + x for x in rates[:40])))
+    return not rates
+
+
 def main():
     a = sys.argv[1:]
     if not a or a[0] == "plan":
@@ -503,6 +538,8 @@ def main():
                 tot += o
                 print("r.%d.%d : %d Ko en %.1f s" % (rx, rz, o // 1024, d), flush=True)
         print("%d régions, %d Mo, %.0f s" % (len(l), tot >> 20, time.time() - t))
+    elif a[0] == "verifier":
+        sys.exit(0 if verifier(int(a[1]) if len(a) > 1 else 3) else 1)
     elif a[0] == "vue":
         import vues
         vues.main(a[1:])

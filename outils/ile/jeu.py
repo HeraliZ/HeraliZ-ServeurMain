@@ -1021,23 +1021,31 @@ def apres_regions(S, monde, poses):
     if not vrais:
         raise SystemExit("aucun conteneur dans %s : régions pas encore écrites ?" % (monde / "region"))
     absents = {p for p, n in attendus.items() if vrais.get(p) != n}
+    dehors = sorted(p for p, n in vrais.items() if attendus.get(p) != n and not n.startswith("vehicules_"))
+    changes = set()
+    for p in dehors:                                                # posé par un programme qui ne l'a pas déclaré (sac au bord d'un sentier…) : même niveau, zone la plus proche
+        niv = NIVEAU.match(vrais[p])
+        l = [(min(math.hypot(c[0] - p[0], c[2] - p[2]) for c in d["conteneurs"]), f) for f, d in fichiers.items() if niv and d["nom"].endswith("T" + niv[1])]
+        if l:
+            f = min(l, key=lambda q: q[0])[1]
+            fichiers[f]["conteneurs"] = sorted(fichiers[f]["conteneurs"] + [[*p, vrais[p]]])
+            changes.add(f)
     de = {(c[0], c[1], c[2], c[3]): p["nom"] for p in json.loads(poses.read_text(encoding="utf-8")) for c in p["loot"]}
     for f, d in fichiers.items():
-        g = [c for c in d["conteneurs"] if tuple(c[:3]) not in absents]
-        if len(g) == len(d["conteneurs"]):
+        g = [c for c in d["conteneurs"] if vrais.get(tuple(c[:3])) == c[3]]
+        if len(g) == len(d["conteneurs"]) and f not in changes:
             continue
         if not g:
             f.unlink()
             continue
         l = ",\n".join("  " + json.dumps(c, ensure_ascii=False) for c in g)
         ecrire(f, '{\n "nom": %s,\n "actifs": %s,\n "conteneurs": [\n%s\n ]\n}\n' % (json.dumps(d["nom"], ensure_ascii=False), d["actifs"], l))
-    dehors = sorted(p for p, n in vrais.items() if p not in attendus and not n.startswith("vehicules_"))
     par = Counter(de.get((*p, attendus[p]), "?") for p in absents)
-    t = ["", "Conteneurs comparés aux %d régions écrites : %d bien posés, %d recouverts (retirés des zones de loot), %d dans le monde sans être dans une zone"
+    t = ["", "Conteneurs comparés aux %d régions écrites : %d bien posés, %d recouverts (retirés des zones de loot), %d posés sans être déclarés (ajoutés à la zone de même niveau la plus proche)"
          % (len(regions), len(attendus) - len(absents), len(absents), len(dehors))]
     t += ["- recouverts : " + ", ".join("%s %d" % q for q in par.most_common(20))] if absents else []
     t += ["- " + " ".join(map(str, p)) + " : %s, recouvert (il y a %s)" % (attendus[p], vrais.get(p, "autre chose")) for p in sorted(absents)[:60]]
-    t += ["- %d %d %d : %s, dans aucune zone" % (*p, vrais[p]) for p in dehors[:20]]
+    t += ["- %d %d %d : %s, pas déclaré par son programme" % (*p, vrais[p]) for p in dehors[:20]]
     f = S / "controle.txt"
     ecrire(f, (f.read_text(encoding="utf-8") if f.exists() else "").rstrip("\n") + "\n" + "\n".join(t) + "\n")
     print("\n".join(t[1:3]))

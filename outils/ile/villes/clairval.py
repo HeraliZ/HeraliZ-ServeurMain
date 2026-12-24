@@ -114,7 +114,7 @@ def dessiner():
     J.garees(v)
     J.scenes_de_rue(v, 7)
     J.vie_de_rue(v)
-    W.arbres_modeles(v)
+    J.arbres_modeles(v)
     v.sauver()
     return v
 

@@ -42,9 +42,10 @@ def arctique_dome(v, alea, o):
                     if v.lire(x, yy, z) == 1:
                         v.pose(x, yy, z, PG)
     # ------------------------------------------------------------------ antenne : socle, tourelle, parabole lisse de 11 de large inclinée vers l'est
-    v.boite(c - 1, f + 1, c - 1, c + 1, f + 1, c + 1, PG); v.boite(c, f + 2, c, c, f + 3, c, "d:carlingue_grise")
+    v.boite(c - 1, f + 1, c - 1, c + 1, f + 1, c + 1, PG); v.boite(c, f + 2, c, c, f + 4, c, "d:carlingue_grise")
     arete(v, rect(c - 1, c - 1, c + 1, c + 1), f + 2, "d:panneau_polaire_gris_escalier", "bottom", PG)
-    parabole(v, (c + 0.5, f + 4.2, c + 0.5), 0, 34, 5.4, 1.8)
+    parabole(v, (c + 0.5, f + 5.6, c + 0.5), 0, 34, 4.8, 1.5)
+    hors_circulation(v, c - 6, f + 4, c - 6, c + 6, f + 11, c + 6)
     # ------------------------------------------------------------------ local technique : baies, console, escalier vers la coupole
     etage(v, c - 7, y, c - 7, [
         "    .......    ",
@@ -92,7 +93,7 @@ def arctique_dome(v, alea, o):
             if d < 4 and v.lire(x, f + 1, z) == 1 and v.lire(x, f, z) > 1:
                 n = int(8 - 2 * d + alea.normal())
                 if n > 0:
-                    v.pose(x, f + 1, z, "snow[layers=%d]" % min(n, 7))
+                    v.pose(x, f + 1, z, COUCHE % min(n, 7))
     # ------------------------------------------------------------------ meubles
     meubler(v, c, y + 1, c, """
         -3 -7 s baie_serveurs ; -2 -7 s t5_baie_serveurs_ouverte ; 3 -7 s t5_baie_serveurs_ouverte ; 4 -6 s baie_serveurs_eteinte ; 5 -5 s armoire_electrique ; -4 -6 s armoire_electrique_ouverte

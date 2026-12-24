@@ -126,7 +126,7 @@ def manche_a_air(v, x, y, z, vers="east"):
     dx, dz = VEC[vers]
     for k in range(1, 5):
         v.pose(x + dx * k, y + 6, z + dz * k, "d:panneau_polaire_orange" if k % 2 else "d:panneau_polaire_blanc")
-    v.pose(x, y + 7, z, "d:lampe_rouge_fixe[facing=up]")
+    v.pose(x, y + 7, z, "lightning_rod[facing=up]")
 
 
 def cloture(v, pts, y=1, trous=(), haut=1, e="d:grillage_haut"):

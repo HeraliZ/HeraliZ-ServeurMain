@@ -45,6 +45,12 @@ VUES = [["portail", 540, "+1.7", 1199, 0, -4], ["distillation_sol", 458, "+1.7",
 def amenager(T, poses):
     from _industrie import Dehors, GROS_GRIS, GROS_JAUNE
     d = Dehors(T, 7)
+    # sols : la terre nue ne reste que par nappes, jamais de terre sous le gravier, une dalle au pied des bâtiments puis l'herbe
+    fen = (385, 1185, 660, 1475)
+    mat, nap = d.fenetre(*fen), d.nappes(*fen, 9.0)
+    mat[(mat == 2) & (nap < .75)] = 0
+    mat[mat == 3] = 12
+    d.socles(poses, herbe=0, loin=12, sauf=("gaz_quai", "gaz_rack_droit", "gaz_rack_descente", "gaz_rack_angle"))
     # enceinte : du portail aux deux bouts de la côte
     d.cloture([(533, 1207), (486, 1203), (462, 1210), (428, 1218), (412, 1226)], trous=[(446, 1214, 3)])
     d.cloture([(560, 1209), (588, 1222), (606, 1238), (616, 1252)], trous=[])

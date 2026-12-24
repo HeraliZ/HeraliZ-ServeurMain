@@ -55,7 +55,7 @@ mousse_sol|minecraft:moss_block|tapis de mousse irrégulier (ville envahie, sous
 bitume_fissure|minecraft:gray_concrete|asphalte fendu, herbes dans les fentes (ville envahie)
 trottoir_envahi|minecraft:stone_bricks|dalles de trottoir disjointes, mousse et herbes entre les joints
 """)
-for _n, _a in (("litiere", "minecraft:podzol"), ("mousse", "minecraft:moss_block")):
+for _n, _a in (("litiere", "minecraft:podzol"), ("mousse", "minecraft:moss_block"), ("neige", "minecraft:snow_block"), ("paves_medina", "d:paves_medina"), ("dallage_sable", "d:dallage_sable")):
     N["heraliz_decors:couche_" + _n] = {"p": {"niveau": [str(i) for i in range(1, 9)]}, "plein": False, "opaque": False, "apercu": "d:couche_terre", "note": "couche fine de " + _a}
 # couche fine avec une plante dessus, dans la même case (demande de l'équipe terrain) : ne reçoit rien d'autre, même collision que la couche seule
 N["heraliz_decors:couche_touffe"] = {"p": {"niveau": [str(i) for i in range(1, 9)], "sol": ["herbe", "litiere"], "plante": ["herbe", "fougere", "fleur_jaune", "fleur_blanche"]},

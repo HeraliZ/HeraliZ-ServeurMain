@@ -6,6 +6,39 @@ from _maisons import *  # noqa: E402,F401,F403
 from _maisons import maison, REGLAGES, THEMES, avec, B, VEC, etat, enneiger, signature  # noqa: E402
 
 ZL = ("belcourt",)
+_F = {"n": "north", "e": "east", "s": "south", "o": "west"}
+
+
+def garnir(v, l):
+    """« x y z côté nom ; … » : meuble de décor, ou conteneur de butin si le nom commence par son niveau (t1_, soins2_…)."""
+    for q in l.replace("\n", " ").split(";"):
+        q = q.split()
+        if q:
+            x, y, z = map(int, q[:3])
+            f = v.conteneur if q[4][:2] in ("t1", "t2", "t3", "t4", "t5", "t6") or q[4].startswith(("soins", "nourriture", "munitions")) else v.meuble
+            f(x, y, z, q[4], _F[q[3]])
+
+
+def neige_soufflee(v, y, x0, z0, x1, z1, force, fond=1):
+    """Neige entrée par le vent sur un sol couvert : épaisse au bord (nord), de plus en plus rare vers le fond ; ni sur un meuble, ni sous une porte."""
+    import numpy as np
+    from scipy import ndimage as nd
+    b = nd.gaussian_filter(v.alea.normal(size=(z1 - z0 + 21, x1 - x0 + 21)), 1.8)[10:-10, 10:-10]
+    b = b / b.std()
+    for z in range(z0, z1 + 1):
+        for x in range(x0, x1 + 1):
+            n = int(round(force * (1 - (z - z0) / max(1, z1 - z0) * fond) + 1.1 * b[z - z0, x - x0]))
+            if n > 0 and v.libre(x, y, z) and v.lire(x, y - 1, z) > 1 and B.DEFS[v.nom_de(x, y - 1, z).split("[")[0]]["plein"]:
+                v.pose(x, y, z, "d:couche_neige[niveau=%d]" % min(4, n))
+
+
+def barriere(v, y, *lignes, trous=()):
+    """Barrières de file d'attente : (x0, z0, x1, z1) droites ; trous : cases renversées."""
+    for x0, z0, x1, z1 in lignes:
+        for x in range(x0, x1 + 1):
+            for z in range(z0, z1 + 1):
+                if (x, z) not in trous and v.libre(x, y, z):
+                    v.pose(x, y, z, "d:barriere_file_attente")
 THEMES["skis"] = (("t2_etagere_vetements", "t2_etagere_garage"), ("t2_etagere_vetements_penchee",), ("t1_etagere_vetements_tombee",), ("t2_cartons_eventres",))
 THEMES["soins"] = (("soins3_etagere_medicale", "soins4_etagere_medicale", "soins3_armoire_pharmacie"), ("soins3_etagere_medicale_penchee",), ("soins3_etagere_medicale_tombee",), ("soins2_cartons_medicaux_eventres", "soins3_cartons_medicaux_eventres"))
 THEMES["archives_soins"] = (("t3_etagere_archives", "t3_classeur_metal", "t3_classeur_ouvert"), ("t3_etagere_archives_penchee",), ("t3_etagere_archives_tombee", "t3_classeur_tombe"), ("t3_cartons_eventres", "t3_cartons_archives"))
@@ -14,6 +47,7 @@ REGLAGES.update({
     "telepherique_pylone": (1, []), "telepherique_cabine": (3, []), "telepherique_haut": (6, []),
 })
 CABINE, BANDE = "white_concrete", "red_concrete"
+CABLE = "d:cable_pente[facing=south,pente=plate,suspente=false]"                # câble lisse, au ras du bas de la case
 
 
 def cabine(v, x0, y0, z0, alea, ouverte=True, butin=()):
@@ -90,11 +124,11 @@ def telepherique(v, alea, o):
     haut = Etage(v, 1, 18, 5, [
         "#........................#",
         "#........................#",
-        "#........1.........rvvr..#",
-        "#..................rvvr..#",
-        "#..................rvvr..#",
-        "#..................rvvr..#",
-        "#..................rvvr..#",
+        "#........1..........rvvr.#",
+        "#...................rvvr.#",
+        "#...................rvvr.#",
+        "#...................rvvr.#",
+        "#...................rvvr.#",
         "#||||D|||wwwwwwD||||||||D#",
         "#.......|.......|........#",
         "#ll..M..D.PP.PP.|8..zZ...#",
@@ -136,7 +170,7 @@ def telepherique(v, alea, o):
                 v.pose(x, 4, z, "d:tole_larmee_dalle[type=bottom]")
     v.boite(cx, 1, cz, cx, 4, cz, "polished_deepslate"); v.boite(cx - 1, 1, cz - 1, cx + 1, 1, cz + 1, "polished_andesite")
     for x in (7, 19):                                                    # câbles porteurs, du sabot de béton vers la montagne
-        v.boite(x, 14, 0, x, 14, 20, "chain[axis=z]"); v.boite(x, 6, 20, x, 14, 20, "polished_andesite"); v.pose(x, 14, 20, "d:tole_larmee")
+        v.boite(x, 14, 0, x, 14, 20, CABLE); v.boite(x, 6, 20, x, 14, 20, "polished_andesite"); v.pose(x, 14, 20, "d:tole_larmee")
     # ---- cabine à quai, butoirs, garde-corps
     cabine(v, 5, 5, 2, alea, True, [(1, 1, "t3_sac_secours", "east"), (4, 6, "t2_sac_randonnee", "west")])
     v.vide(5, 6, 0, 10, 13, 1)
@@ -156,6 +190,40 @@ def telepherique(v, alea, o):
     for e in (machines, hall, haut):
         e.meubler()
     lampes(v, [(5, 4, 9), (21, 4, 9), (13, 4, 15), (13, 4, 24), (20, 4, 26), (5, 4, 21), (5, 8, 28), (13, 8, 28), (21, 8, 28)])
+    # ---- salle des machines : établi, treuil de secours, bobines
+    garnir(v, """8 1 4 s t3_etabli_outils ; 11 1 4 s t2_servante ; 18 1 4 s t2_etagere_garage ; 21 1 7 o pompe_hydraulique ; 21 1 8 o pompe_hydraulique ; 5 1 13 e treuil_cable ; 20 1 14 n t4_bobine_cable ;
+        24 1 9 o t2_caisse_outils ; 16 1 5 e fut_renverse ; 3 1 7 e t1_fut_brule ; 9 1 16 n t1_jerricans ; 17 1 13 s cables_au_sol ; 8 1 7 s cables_au_sol""")
+    # ---- hall : file des guichets, location de skis derrière son comptoir, salle d'attente quittée en hâte
+    v.boite(12, 0, 19, 20, 0, 22, "spruce_planks")
+    garnir(v, """13 1 21 s comptoir_accueil ; 14 1 21 s comptoir_accueil ; 15 1 21 s t1_comptoir_accueil ; 17 1 21 s comptoir_accueil ; 13 1 19 s t2_etagere_vetements ; 15 1 19 s t1_range_chaussures ;
+        17 1 19 s t2_etagere_vetements ; 19 1 19 s skis_croises ; 20 1 19 s skis_croises ; 20 1 21 o t1_etagere_vetements_tombee ; 17 1 23 s t1_tas_vetements ; 12 1 23 s chaise_bois_renversee ;
+        2 1 26 e t1_frigo_boissons ; 9 1 26 s t1_valise_ouverte ; 13 1 26 s t2_valises_anciennes ; 5 1 28 n t1_sac_a_main ; 19 1 26 e t1_poussette ; 25 1 25 o cabine_telephone ; 21 1 28 o t1_poubelle_ville ;
+        25 1 22 o t1_presentoir_journaux ; 25 1 20 o t2_sac_sport ; 11 1 28 n plante_renversee ; 14 1 28 s gaine_tombee ; 16 1 24 s papiers_au_sol ; 6 1 25 s papiers_au_sol""")
+    barriere(v, 1, (5, 24, 5, 25), (9, 23, 9, 25), (10, 25, 12, 25), trous=((9, 24),))
+    for x, y, z, n, f in ((14, 3, 19, "panneau_departs", "south"), (17, 3, 19, "horloge_gare", "south"), (2, 2, 24, "tableau_liege", "east"), (10, 2, 20, "tableau_liege", "east")):
+        if v.libre(x, y, z):
+            v.pose(x, y, z, "d:%s[facing=%s]" % (n, f))
+    # ---- quai : files en chicane jusqu'à la cabine, bagages abandonnés, ravitaillement du refuge, motoneige des pisteurs ; toit crevé sous le poids de la neige, tas de neige dessous
+    import _degats as D
+    D.trou_toit(v, 19, 8, rayon=2.6, poutres=True, dessus=None)
+    for z in range(4, 13):
+        for x in range(14, 25):
+            r = ((x - 19.2) ** 2 + ((z - 8) * 1.1) ** 2) ** .5 + .5 * float(alea.random())
+            if v.libre(x, 6, z) and r < 4.2:
+                if r < 1.7 and v.libre(x, 7, z):
+                    v.pose(x, 6, z, "snow_block")
+                    v.pose(x, 7, z, "d:couche_neige[niveau=%d]" % max(1, int(6 - 3 * r)))
+                else:
+                    v.pose(x, 6, z, "d:couche_neige[niveau=%d]" % max(1, min(7, int(9 - 2 * r))))
+    garnir(v, """12 6 6 e t1_palette_cartons ; 12 6 8 e t2_tonneau ; 13 6 9 n t2_caisse_bouteilles ; 14 6 5 o nourriture2_loot_nourriture_4 ; 12 6 21 o motoneige ; 14 6 21 o traineau ; 15 6 22 n t3_malle_balisage ;
+        25 6 10 o siege_gare ; 25 6 11 o siege_gare ; 25 6 12 o siege_gare ; 25 6 13 o siege_gare ; 25 6 14 o t2_sac_sport ; 23 6 12 o t1_valise_ouverte ; 2 6 13 e skis_croises ; 2 6 15 e skis_croises ; 2 6 18 e skis_croises ;
+        2 6 20 e t2_etagere_vetements ; 5 6 22 s t1_etagere_vetements_tombee ; 10 6 24 n t1_vestiaire ; 13 6 24 n t2_portant_vetements ; 6 6 13 s t1_sac_a_main ; 11 6 15 s t1_valise_ouverte ; 9 6 18 e t2_sac_sport ;
+        16 6 12 s brancard_renverse ; 19 6 16 s soins2_cartons_medicaux_eventres ; 7 6 17 s papiers_au_sol ; 17 6 19 o chaise_bois_renversee ; 3 6 24 n touret_cable""")
+    barriere(v, 6, (10, 12, 15, 12), (3, 14, 13, 14), (5, 16, 15, 16), trous=((12, 12), (8, 14), (13, 16)))
+    for x, y, z, n, f in ((13, 8, 24, "panneau_departs", "north"), (18, 8, 24, "horloge_gare", "north"), (8, 7, 24, "tableau_liege", "north")):
+        if v.libre(x, y, z):
+            v.pose(x, y, z, "d:%s[facing=%s]" % (n, f))
+    neige_soufflee(v, 6, 2, 3, 25, 9, 3.2)
     fondations(v)
     vieillir(v, vitres=3)
 
@@ -179,7 +247,7 @@ def telepherique_pylone(v, alea, o):
     # traverse, sabots des deux câbles, plate-forme et garde-corps
     v.boite(1, haut, 3, 15, haut, 5, "d:tole_larmee")
     for x in (2, 14):
-        v.boite(x, haut + 1, 2, x, haut + 1, 6, "polished_deepslate"); v.boite(x, haut + 2, 0, x, haut + 2, 8, "chain[axis=z]")
+        v.boite(x, haut + 1, 2, x, haut + 1, 6, "polished_deepslate"); v.boite(x, haut + 2, 0, x, haut + 2, 8, CABLE)
     for x in range(x0 - 2, x1 + 3):
         for z in range(z0 - 1, z1 + 2):
             v.pose(x, haut, z, "d:tole_larmee")
@@ -198,7 +266,7 @@ def telepherique_pylone(v, alea, o):
 @maison("telepherique_cabine", "public", (8, 14, 11), niveau=4, zones=ZL, cave=0, unique=True, note="cabine bloquée en ligne à côté du pylône : on y descend par la trappe du toit ; petit butin de valeur")
 def telepherique_cabine(v, alea, o):
     x, y = cabine(v, 1, 0, 1, alea, False, [(1, 1, "t4_sac_a_dos", "east"), (4, 7, "t3_sac_secours", "west"), (1, 7, "t4_caisse_fumigenes", "east")])
-    v.boite(3, 9, 0, 3, 9, 10, "chain[axis=z]")
+    v.boite(4, 5, 5, 4, 7, 5, "ladder[facing=east]")                     # le long du bras, pour remonter vers le pylône ; le câble est tendu par la ville
     v.pose(5, 4, 2, "air")                                               # trappe du toit et échelle
     v.boite(5, 1, 2, 5, 4, 2, "ladder[facing=west]")
     v.entree(5, 2, "south", 5)
@@ -236,6 +304,10 @@ def telepherique_haut(v, alea, o):
             r = ((x - cx) ** 2 + (z - cz) ** 2) ** .5
             if (2.7 < r <= 4.1 or r <= 2.7 and (x == cx or z == cz)) and v.dedans(x, 6, z) and v.libre(x, 6, z):
                 v.pose(x, 6, z, "d:tole_larmee_dalle[type=top]")
+    for x in (7, 13):                                                    # les câbles entrent sous le toit jusqu'à leur sabot
+        for z in range(6):
+            if v.libre(x, 8, z):
+                v.pose(x, 8, z, CABLE)
     v.boite(cx, 1, cz, cx, 6, cz, "polished_deepslate")
     for x in range(3, 19):
         if x not in (cx, 9, 11):

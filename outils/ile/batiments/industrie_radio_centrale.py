@@ -177,10 +177,7 @@ def salle_turbines(v, alea):
                        (58, 1, 87, "d:tole_grise"), (60, 5, 85, "d:tole_grise_dalle[type=bottom]")):
         if v.libre(x, y, z):
             v.pose(x, y, z, e)
-    for k in range(7):                                                # une ferme tombée en travers
-        q = (57 + k // 2, 1 + (6 - k), 73 + k - 1)
-        if v.dedans(*q) and v.libre(*q):
-            v.pose(*q, TREILLIS)
+    treillis(v, 57, 1, 79, "north", "1x1", 7, "acier"), treillis(v, 59, 1, 88, "north", "1x2", 8, "acier")          # deux fermes tombées en travers
     # portes : grande porte des convois (ouest), porte des équipes (milieu), sortie est
     v.vide(10, 1, TZ1, 15, 6, TZ1)
     for x in range(10, 16):
@@ -543,6 +540,10 @@ def ferraille(v, x, y, z, dx, dz, l, e=None):
     """Poutrelle qui dépasse d'un tas, en pente douce, d'un seul tenant."""
     while v.dedans(x, y, z) and not v.libre(x, y, z):
         y += 1
+    f = next((k for k, d in VEC.items() if d == (dx, dz)), None)
+    if f:
+        treillis(v, x, y - 1, z, f, "1x2", l + 2, "acier")
+        return
     y -= 1
     for k in range(l):
         for q in ((x + dx * k, y + k // 2, z + dz * k), (x + dx * k, y + (k + 1) // 2, z + dz * k)):

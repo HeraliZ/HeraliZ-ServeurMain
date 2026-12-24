@@ -78,15 +78,20 @@ class Sol:
     def haut(s, x, z):
         return int(s.T["h"][z + 2048, x + 2048]) + 1
 
-    def objet(s, x, z, nom, face="s", dy=0):
+    def grand(s, x, z, nom, face):
+        """Grande épave en plusieurs morceaux, son coin nord-ouest en (x - 6, z - 6) + 1 ; la neige se couche contre elle."""
+        from _grands import poser_grand
+        return s.objet(x, z, nom, face, poseur=lambda v: poser_grand(v, 1, 1, 1, nom, face))
+
+    def objet(s, x, z, nom, face="s", dy=0, poseur=None):
         from _arctique import poser
         v = s.V(13, 8, 13)
-        poser(v, 6, 1, 6, nom, face)
+        poseur(v) if poseur else poser(v, 6, 1, 6, nom, face)
         c = [(int(a), int(b), int(d)) for b, d, a in np.argwhere(v.a > 0)]
         if not c or not all(s.libre(x + a - 6, z + d - 6) for a, b, d in c):
             return False
         y = s.haut(x, z)
-        if any(abs(s.haut(x + a - 6, z + d - 6) - y) > 0 for a, b, d in c):
+        if any(abs(s.haut(x + a - 6, z + d - 6) - y) > (1 if poseur else 0) for a, b, d in c):
             return False
         for a, b, d in c:
             s.pts.append((x + a - 6, y + b - 1 + dy, z + d - 6, int(v.a[b, d, a]))); s.pris.add((x + a - 6, z + d - 6))
@@ -94,16 +99,80 @@ class Sol:
         return True
 
 
-def amenager(T, poses):
-    s = Sol(T)
-    # pistes en neige damée : les traces sont creusées d'une fine couche, jamais de gravier brun à nu
+def _bruit(rg, forme, sig):
+    from scipy import ndimage as nd
+    b = nd.gaussian_filter(rg.standard_normal(forme), sig, mode="wrap")
+    return b / b.std()
+
+
+def _volume(p):
+    """Volume d'une pose : celui que l'assembleur garde déjà, sinon reconstruit."""
+    for m in ("assembler", "__main__"):
+        f = getattr(sys.modules.get(m), "volume", None)
+        if f:
+            return f(p["nom"], p["graine"], p["quarts"], p["opts"])
+    import registre as R
+    v = R.construire(p["nom"], p["graine"])
+    return v.tourne(p["quarts"]) if p["quarts"] else v
+
+
+def modeler_neige(T, poses, rg):
+    """La neige du site, au huitième de bloc : pistes damées qui se fondent dans la neige (bords irréguliers, deux traces peu creusées), ondes de vent, congères couchées derrière chaque pilotis."""
+    from scipy import ndimage as nd
     q = {}
     exec((ILE / "routes" / "matieres_routes.py").read_text(), q)
-    f = np.s_[-1740 + 2048:-1230 + 2048, -570 + 2048:-120 + 2048]
-    m, n = T["mat"][f], T["n"][f]
-    o = m == q["NEIGE_ORNIERE"]
-    m[o] = q["NEIGE_R"]
-    n[o & (n > 0)] -= 1
+    X0, Z0, X1, Z1 = -570, -1740, -120, -1230
+    f = np.s_[Z0 + 2048:Z1 + 2048, X0 + 2048:X1 + 2048]
+    m, n, h, eau, occ = T["mat"][f], T["n"][f], T["h"][f], T["eau"][f], T["occupe"][f]
+    R, O = (m == q["NEIGE_R"]) | (m == q["NEIGE_ORNIERE"]), m == q["NEIGE_ORNIERE"]
+    m[O] = q["NEIGE_R"]
+    blanc = (R | (m == 6)) & (eau < 0)                                   # 6 : neige du terrain
+    S = h + 1 + n / 8.0
+    # bande des pistes : profil adouci, puis creux d'une couche et demie aux bords rongés
+    P = nd.gaussian_filter(R.astype(float), 1.6)
+    pres = nd.gaussian_filter(R.astype(float), 5.0) > 0.02
+    W = blanc.astype(float)
+    lisse = nd.gaussian_filter(S * W, 2.6) / np.maximum(1e-3, nd.gaussian_filter(W, 2.6))
+    part = np.clip(nd.gaussian_filter(R.astype(float), 3.0) * 2.2, 0, 1)
+    b1, b2 = _bruit(rg, S.shape, 2.2), _bruit(rg, S.shape, 5.0)
+    N = np.where(pres, S * (1 - part) + lisse * part, S)
+    N -= 0.19 * np.clip((P + 0.10 * b1 - 0.42) * 5, 0, 1)
+    N -= 0.125 * np.clip((nd.gaussian_filter(O.astype(float), 0.8) + 0.10 * b1 - 0.33) * 5, 0, 1) * (b2 > -0.7)
+    # ondes de vent : longues, basses, couchées dans le sens du vent (nord-ouest vers sud-est), hors des pistes
+    g = rg.standard_normal((S.shape[0] + 200, S.shape[1] + 200))
+    o = nd.rotate(nd.gaussian_filter(g, (1.8, 9.0)), -38, reshape=False, order=1)[100:-100, 100:-100]
+    o /= o.std()
+    N += 0.30 * np.clip(o - 0.9, 0, 1.4) * (1 - np.clip(P * 3, 0, 1)) * (occ != 9)
+    # congères : derrière chaque pilotis, une bosse couchée par le vent ; plus hautes au pied des murs
+    zz, xx = np.mgrid[-7:8, -7:8]
+    vx, vz = 0.79, 0.61
+    for p in poses:
+        if p["sol"] != "pilotis":
+            continue
+        v = _volume(p)
+        k = v.cave + 1
+        nom = {int(i): "panneau_polaire_gris_mur" in B.NOMS[int(i)] for i in np.unique(v.a[k])}
+        for z, x in np.argwhere(np.vectorize(nom.get)(v.a[k])):
+            X, Z = p["x"] + int(x) - X0, p["z"] + int(z) - Z0
+            if not (8 < X < S.shape[1] - 8 and 8 < Z < S.shape[0] - 8):
+                continue
+            t = (X * 31 + Z * 17) % 7
+            H = 0.35 + 0.11 * t
+            u, w = xx * vx + zz * vz, -xx * vz + zz * vx
+            d = H * np.exp(-((u - 1.3) / np.where(u > 1.3, 3.2, 1.3)) ** 2 - (w / (1.0 + 0.1 * t)) ** 2)
+            j = np.s_[Z - 7:Z + 8, X - 7:X + 8]
+            N[j] = np.maximum(N[j], S[j] + d)
+    M = blanc & (np.abs(N - S) > 0.05)
+    H = np.floor(N + 1e-6)
+    K = np.round((N - H) * 8)
+    H, K = np.where(K >= 8, H + 1, H), np.where(K >= 8, 0, K)
+    h[M], n[M] = H[M] - 1, K[M]
+
+
+def amenager(T, poses):
+    s = Sol(T)
+    rg = np.random.default_rng(11)
+    modeler_neige(T, poses, rg)
     for p in (P1, P2, P3, P4):                                           # fanions le long des pistes, un côté puis l'autre
         for k, (x, z, dx, dz) in enumerate(_ligne(p, 13)):
             c = 1 if k % 2 else -1
@@ -119,6 +188,18 @@ def amenager(T, poses):
                        (-404, -1562, "t4_caisse_genie", "s"), (-398, -1564, "touret_cable", "s"), (-338, -1295, "d:traineau", "e"), (-344, -1291, "d:caisse_materiel_polaire", "e"), (-246, -1334, "t4_caisse_radio", "s"),
                        (-317, -1398, "d:fut_gele", "s"), (-316, -1398, "d:fut_gele", "s"), (-316, -1397, "d:fut_gele", "s"), (-300, -1385, "d:skis_croises", "s"), (-268, -1392, "d:traineau", "s")):
         s.objet(x, z, n, f)
+    # devant le module de vie : engins au chaud, traîneaux chargés, caisses, fûts, un petit avion pris dans la neige, la manche à air
+    for x, z, n, f in ((-312, -1331, "d:motoneige", "s"), (-309, -1331, "d:motoneige", "s"), (-306, -1332, "d:motoneige", "o"), (-303, -1334, "d:traineau", "o"), (-299, -1334, "d:caisse_materiel_polaire", "s"),
+                       (-298, -1333, "d:caisse_materiel_polaire", "e"), (-297, -1335, "t4_caisse_filet", "s"), (-330, -1329, "d:fut_gele", "s"), (-331, -1329, "d:fut_gele", "e"), (-330, -1328, "d:fut_gele", "o"), (-332, -1327, "t4_jerricans", "s"),
+                       (-328, -1311, "d:traineau", "e"), (-324, -1312, "t4_sac_marin", "s"), (-322, -1311, "t5_caisse_optiques", "s"), (-316, -1329, "touret_cable", "s"), (-336, -1337, "d:skis_croises", "s"),
+                       (-344, -1391, "d:motoneige", "e"), (-341, -1390, "d:traineau", "e"), (-312, -1405, "d:fut_gele", "s"), (-311, -1405, "d:fut_gele", "e"), (-311, -1404, "d:fut_gele", "s"), (-307, -1410, "d:caisse_materiel_polaire", "s"),
+                       (-305, -1411, "d:caisse_materiel_polaire", "e"), (-299, -1417, "d:motoneige", "n"), (-296, -1418, "d:traineau", "n"), (-290, -1424, "t4_paquetage", "s"), (-286, -1398, "d:pneu", "s"), (-256, -1424, "d:fut_gele", "s"),
+                       (-255, -1424, "d:fut_gele", "e"), (-248, -1428, "d:caisse_materiel_polaire", "s"), (-241, -1441, "d:motoneige", "s"), (-238, -1444, "t4_sac_a_dos", "s")):
+        s.objet(x, z, n, f)
+    s.grand(-323, -1321, "avion_leger_epave", "east")
+    for x, z, n in ((-313, -1318, "u:manche_a_air[facing=west]"), (-478, -1412, "u:drapeau_quarantaine[facing=east]"), (-215, -1505, "u:drapeau_quarantaine[facing=south]")):
+        if s.libre(x, z):
+            s.pts.append((x, s.haut(x, z), z, B.ID(n))); s.pris.add((x, z))
     # sous les modules, à l'abri : quelques réserves
     for x, z, n in ((-300, -1366, "t4_caisses_munitions"), (-286, -1370, "d:caisse_materiel_polaire"), (-262, -1408, "t5_palette_largage"), (-266, -1404, "d:fut_gele"), (-331, -1396, "t4_paquetage"), (-272, -1452, "t5_caisse_nrbc"), (-312, -1430, "t4_rations")):
         X, Z = x + 2048, z + 2048

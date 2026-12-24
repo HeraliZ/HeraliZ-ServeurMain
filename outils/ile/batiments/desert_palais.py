@@ -186,7 +186,7 @@ K..Z..;.=#
 #....*b..#
 K......t.#
 K.T.+..!.#
-#aaa..aca#
+#&&&..&@&#
 #####v####
 #####d####
 #(..e....#
@@ -221,7 +221,7 @@ K.....L..D
 #.h....w.#
 ###M##M###
 """, dict(com2, **{
-        "a": ("m", "bibliotheque", "south"), "b": ("m", "table_cuisine", "south"), "c": ("c", "t1_bibliotheque", "south"), "+": ("m", "papiers_au_sol", "south"), "=": ("m", "bibliotheque", "west"),
+        "a": ("m", "bibliotheque", "south"), "&": ("m", "bibliotheque", "north"), "@": ("c", "t1_bibliotheque", "north"), "b": ("m", "table_cuisine", "south"), "+": ("m", "papiers_au_sol", "south"), "=": ("m", "bibliotheque", "west"),
         ";": ("m", "etagere_archives", "north"), "X": ("c", "t3_etagere_archives", "south"), "Y": ("c", "t3_etagere_archives_penchee", "south"), "Z": ("c", "t2_etagere_archives", "north"), "T": ("c", "t3_etagere_archives_tombee", "south"), "*": ("m", "cartons_eventres", "south"), "t": ("m", "chaise_bois", "north"), "!": ("m", "chaise_bois_renversee", "south"), "(": ("m", "table_chevet", "south"), "e": ("c", "t1_table_chevet", "south"),
         "l": ("m", "lit_double", "south"), "j": ("m", "fauteuil_use", "west"), "h": ("m", "armoire_chambre", "north"), "n": ("c", "t2_commode", "north"),
         "1": ("m", "baignoire", "south"), "2": ("m", "lavabo_colonne", "south"), "3": ("m", "toilettes", "west"), "4": ("m", "douche", "east"), "5": ("c", "t1_panier_linge", "north"), "6": ("m", "machine_a_laver", "north"),
@@ -264,7 +264,7 @@ D........#
 #..b..b..#
 #....L...K
 #..b..b..K
-#g.....w.#
+#&.....w.#
 #%%%%%%%%#
 #(..e....#
 #.l....t.#
@@ -274,7 +274,7 @@ D.....L..K
 """, dict(com2, **{
         "(": ("m", "table_chevet", "south"), "e": ("c", "t2_armoire", "south"), "l": ("m", "lit_defait", "south"), "h": ("m", "armoire_chambre", "north"),
         "t": ("m", "bureau_chambre", "west"), "1": ("m", "toilettes", "west"), "2": ("m", "toilettes", "west"), "3": ("m", "lavabo_colonne", "west"), "4": ("m", "baignoire", "south"), "5": ("c", "t2_trousse_secours", "north"),
-        "6": ("m", "machine_a_laver", "north"), "j": ("m", "fauteuil_use", "west"), "n": ("c", "t2_commode", "north"), "g": ("m", "classeur_metal", "south"), "k": ("m", "bibliotheque", "south"),
+        "6": ("m", "machine_a_laver", "north"), "j": ("m", "fauteuil_use", "west"), "n": ("c", "t2_commode", "north"), "g": ("m", "classeur_metal", "south"), "&": ("m", "classeur_metal", "north"), "k": ("m", "bibliotheque", "south"),
         "b": ("m", "bureau_travail", "south"), "w": ("c", "t2_valise", "north"),
     }), mur=m.mur, cloison=bl, sols=("d:bois_palmier",), plafond="d:bois_palmier")
     R = ("b", "d:balustrade_bois")

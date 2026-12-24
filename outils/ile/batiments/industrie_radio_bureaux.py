@@ -333,9 +333,9 @@ S.....MM.....
     t.met("s", *[(x, z) for x in (14, 15, 16, 17) for z in (1, 2, 3)])
     t.colle(1, 1, "rr.rrr..rr.r\n............\n..cc..c.....\n..bb..bb....\n............\n............\nk.K....9...f".replace("..cc..c.....", "..c...c....."))
     t.colle(1, 9, "aa.AA.aa.u.u\n............\n............\n............\n............\n7...aa.aa..V")
-    t.colle(1, 16, "k.k...EEEE.x\n............\n............\n..c....c....\n.bb...bb..m.\n............".replace("m", "Z"))
+    t.colle(1, 16, "EEEE.EE.EE.x\n............\n............\nEE.YY.MM....\n......MM..Z.\n.bbc........")
     t.colle(14, 16, "....\n....\n....\nn..p\nn...\n....")
-    n1 = b.etage(t.texte(), 5, 3, LEG_L, bande=SOMBRE, plafond="smooth_stone")
+    n1 = b.etage(t.texte(), 5, 3, dict(LEG_L, **{"E": "etagere_labo", "Y": "etagere_labo_penchee", "M": "etagere_labo_tombee"}), bande=SOMBRE, plafond="smooth_stone")
     cage(v, X + 14, 0, Z + 5, 5, "north", 2, bloc="stone_brick_stairs")
     b.tremie(n1, sauf={(14, 3), (15, 3)})
     # terrasse technique sur l'aile est : filtres, gaines

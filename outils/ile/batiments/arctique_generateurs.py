@@ -83,7 +83,7 @@ def arctique_generateurs(v, alea, o):
             if v.lire(x, 0, z) > 1 and d + b[0, z, x] * 0.7 < 4.5:
                 v.pose(x, 0, z, "black_concrete_powder" if False else "smooth_red_sandstone")
             if v.lire(x, 1, z) == 1 and 1.5 < d + b[1, z, x] < 3.8:
-                v.pose(x, 1, z, "snow[layers=%d]" % int(max(1, 5 - d)))
+                v.pose(x, 1, z, COUCHE % int(max(1, 5 - d)))
     for x, z in ((21, 14), (25, 17), (26, 13)):
         v.pose(x, 7, z, "d:cables_pendants") if v.lire(x, 7, z) == 1 and v.lire(x, 8, z) > 1 else None
     # ------------------------------------------------------------------ portes : grande porte coulissante au sud (ouverte à moitié), portes de service

@@ -253,7 +253,7 @@ s.t.t..u.#
 .........G
 w..x.....#
 .........#
-y.....z.w#
+y.....z.{#
 %%%%%%%%%#
 2....%..1#
 .....C...#
@@ -275,7 +275,7 @@ y.....z.w#
         "g": ("c", "t4_caisse_conserves", "north"), "h": ("b", "barrel[facing=up]"), "i": ("c", "t2_sacs_grain", "north"),
         "k": ("c", "t2_etabli", "south"), "l": ("m", "etagere_atelier", "south"), "m": ("m", "etagere_atelier_penchee", "south"), "n": ("c", "t2_servante", "west"), "o": ("m", "touret_cable", "east"),
         "p": ("c", "t3_jerricans_essence", "north"), "q": ("c", "t1_pneus", "north"), "r": ("m", "moteur_diesel", "north"),
-        "s": ("c", "t4_table_armurier", "south"), "t": ("m", "ratelier_vide", "south"), "u": ("m", "casier_militaire", "south"), "v": ("c", "t4_ratelier_campagne", "west"), "w": ("m", "ratelier_vide", "south"),
+        "s": ("c", "t4_table_armurier", "south"), "t": ("m", "ratelier_vide", "south"), "u": ("m", "casier_militaire", "south"), "v": ("c", "t4_ratelier_campagne", "west"), "w": ("m", "ratelier_vide", "south"), "{": ("m", "ratelier_vide", "north"),
         "x": ("m", "table_cuisine", "south"), "y": ("c", "t4_caisses_munitions", "north"), "z": ("c", "munitions3_loot_munitions_4", "north"),
         "1": lambda v, x, y, z: [v.pose(x, y + 1, z + k, "d:lit_prison[facing=west,cote=%s]" % c) for k, c in enumerate(("gauche", "droite"))],
         "2": ("m", "bureau_metal", "south"), "3": ("m", "chaise_bois_renversee", "south"), "4": ("m", "classeur_metal", "east"),
@@ -324,7 +324,7 @@ t..u.....M
 .........M
 ....8....W
 .........#
-9.6.6...0#
+9..<.<..0#
 ##########
 """, 4), dict(com, **{
         "S": ("m", "lit_superpose_bois", "south"), "c": ("m", "casier_militaire", "west"), "t": ("m", "table_cuisine", "south"), "f": ("c", "t4_cantine", "east"), "g": ("c", "t4_sac_a_dos", "west"),
@@ -332,7 +332,7 @@ t..u.....M
         "k": ("m", "classeur_tombe", "south"), "m": ("m", "bureau_renverse", "north"), "n": ("m", "baie_serveurs_eteinte", "west"),
         "p": ("m", "armoire_chambre", "south"), "q": ("m", "bureau_chambre", "south"), "r": ("c", "t4_cantine_officier", "south"), "s": ("m", "bibliotheque", "west"), "u": ("m", "lit_double", "west"), "w": ("m", "fauteuil_use", "north"),
         "1": ("m", "bureau_travail", "south"), "2": ("m", "classeur_metal", "south"), "3": ("m", "etagere_archives", "south"), "4": ("m", "cartons_eventres", "north"), "5": ("m", "classeur_tombe", "south") if False else ("m", "cartons_archives", "north"),
-        "6": ("m", "etagere_archives_vide", "south"), "7": ("b", "hay_block"), "8": ("m", "table_renversee", "south"), "9": ("c", "t2_sacs_grain", "north"), "0": ("m", "sacs_sable", "north"),
+        "6": ("m", "etagere_archives_vide", "south"), "<": ("m", "etagere_archives_vide", "north"), "7": ("b", "hay_block"), "8": ("m", "table_renversee", "south"), "9": ("c", "t2_sacs_grain", "north"), "0": ("m", "sacs_sable", "north"),
     }), mur=mur, cloison="d:enduit_blanc", sols=("d:bois_palmier", "d:bois_palmier"), plafond="d:bois_palmier")
     # terrasses au-dessus des deux ailes, garde-corps sur la cour
     for x0, x1, b in ((8, 20, 20), (51, 63, 51)):
@@ -365,7 +365,7 @@ def _suite(v, alea, o, com):
 ############################
 #1232435.%........%aa..b..c#
 #........%........%........#
-#........%........%..d.....#
+#........%........%..$.....#
 #..t..t..d........d..e...f.#
 #...L....%...L....%....L...#
 #........%........%g......h#
@@ -380,7 +380,7 @@ PAAPAAPAAPAAPAAPAAPAAPAAPAAP
 """, dict(com, **{
         "1": ("c", "t2_congelateur_coffre", "south") if False else ("m", "refrigerateur_ouvert", "south"), "2": ("m", "cuisine_meuble_bas", "south"), "3": ("m", "cuisine_evier", "south"), "4": ("c", "t4_norvegiens_cuisine", "south"),
         "5": ("m", "etagere_poteries", "south"), "t": ("m", "table_cuisine", "south"), "a": ("m", "bibliotheque", "south"), "b": ("m", "carte_murale" if D.connu("carte_murale") else "tableau_liege", "south"),
-        "c": ("c", "t3_armoire_fusils", "south"), "d": ("m", "chaise_bureau", "south"), "e": ("m", "bureau_travail", "north"), "f": ("m", "fauteuil_use", "west"), "g": ("c", "t4_porte_cartes", "north"), "h": ("m", "plante_morte", "north"),
+        "c": ("c", "t3_armoire_fusils", "south"), "$": ("m", "chaise_bureau", "south"), "e": ("m", "bureau_travail", "north"), "f": ("m", "fauteuil_use", "west"), "g": ("c", "t4_porte_cartes", "north"), "h": ("m", "plante_morte", "north"),
         "i": ("m", "etagere_archives", "south"), "j": ("m", "etagere_archives_vide", "south") if False else ("m", "classeur_metal", "south"), "k": ("m", "etagere_archives_vide", "south"), "l": ("m", "bureau_renverse", "south"),
         "m": ("m", "classeur_ouvert", "north"), "n": ("m", "cartons_eventres", "north"),
     }), mur=mur, cloison="d:enduit_blanc", sols=("d:carreaux_terre_cuite", "d:dallage_sable"), plafond="d:bois_palmier")
@@ -390,7 +390,7 @@ PAAPAAPAAPAAPAAPAAPAAPAAPAAP
 #........%........%..l.....#
 #...L....%...L....%....L...#
 #........D........D.QQ.....#
-#a.a.a..c%........%.QQ..r.s#
+#a.a.a..c%........%.QQ...rs#
 #........%........%%%%%d%%%#
 #%%%%%%%%%........%1..2..3.#
 #k.k...m.%........%........#
@@ -402,7 +402,7 @@ PAAPAAPAAPAAPAAPAAPAAPAAPAAP
 RRRRRRRRRRRRRRRRRRRRRRRRRRRR
 """, dict(com, **{
         "a": ("m", "table_chevet", "south"), "c": ("m", "casier_militaire", "south"), "b": ("m", "table_chevet", "south"), "(": ("c", "t2_armoire", "south"), "l": ("m", "lit_double", "south"), "h": ("m", "armoire_forte", "west") if D.connu("armoire_forte") else ("m", "bibliotheque", "west"),
-        "r": ("m", "bureau_chambre", "south"), "s": ("m", "fauteuil_use", "west"), "1": ("m", "baignoire", "south"), "2": ("m", "lavabo_colonne", "south"), "3": ("m", "toilettes", "south"), "4": ("m", "machine_a_laver", "east"),
+        "r": ("m", "bureau_chambre", "north"), "s": ("m", "fauteuil_use", "west"), "1": ("m", "baignoire", "south"), "2": ("m", "lavabo_colonne", "south"), "3": ("m", "toilettes", "south"), "4": ("m", "machine_a_laver", "east"),
         "5": ("c", "t1_panier_linge", "west"), "6": ("m", "douche", "east"), "7": ("m", "porte_serviettes", "west"), "k": ("m", "etagere_archives", "south"), "m": ("m", "console_radar", "south"), "t": ("m", "table_tactique", "south") if False else ("m", "tabouret_bar", "south"),
         "n": ("c", "t4_cantine_officier", "north"), "g": ("m", "classeur_ouvert", "north"), "q": ("m", "table_tactique", "south"),
     }), mur=mur, cloison="d:enduit_blanc", sols=("d:bois_palmier",), dehors="d:carreaux_terre_cuite", plafond="d:bois_palmier")
@@ -471,7 +471,7 @@ M........M
     for a in ("t4_sacs_sable",):
         v.conteneur(35, 21, 20, a, "north")
     D.tapis(v, 35, 13, 37, 17, 1, "berbere")                                          # hall du commandement
-    v.meuble(33, 1, 14, "comptoir_accueil", "east"); v.meuble(33, 1, 15, "comptoir_accueil", "east"); v.meuble(32, 1, 13, "classeur_tombe", "south"); v.meuble(33, 1, 18, "banc_eglise", "north")
+    v.meuble(33, 1, 14, "comptoir_accueil", "east"); v.meuble(33, 1, 15, "comptoir_accueil", "east"); v.meuble(32, 1, 16, "classeur_tombe", "south"); v.meuble(35, 1, 9, "banc_eglise", "south")
     v.pose(32, 2, 16, "d:carte_murale_tactique[facing=east]"); v.meuble(37, 1, 18, "chaise_bois_renversee", "north"); v.pose(39, 1, 18, "d:jarre[taille=grand]")
     v.meuble(33, 5, 18, "bibliotheque", "north"); v.meuble(36, 5, 18, "canape_use", "north"); D.tapis(v, 35, 15, 36, 17, 5, "kilim")
     # ------------------------------------------------------------------ poudrière : escalier sous le hall, antichambre, porte à carte bleue
@@ -493,10 +493,10 @@ M........M
         v.boite(x, -4, 7, x, -2, 7, PS); v.boite(x, -4, 15, x, -2, 15, PS)
         for z, f in ((8, "north"), (14, "south")):
             v.pose(x, -2, z, "d:pierre_sable_escalier[facing=%s,half=top]" % f)
-    v.conteneur(14, -4, 7, "t4_caisse_fusils", "south"); v.conteneur(17, -4, 7, "t5_armoire_armes", "south"); v.conteneur(18, -4, 7, "t4_caisse_munitions_bois", "south"); v.conteneur(21, -4, 7, "t5_caisse_munitions_lourdes", "south")
+    v.conteneur(13, -4, 13, "t4_caisse_fusils", "east"); v.conteneur(17, -4, 7, "t5_armoire_armes", "south"); v.conteneur(18, -4, 7, "t4_caisse_munitions_bois", "south"); v.conteneur(21, -4, 7, "t5_caisse_munitions_lourdes", "south")
     v.conteneur(23, -4, 7, "t4_caisse_explosifs", "south"); v.conteneur(15, -4, 15, "t4_caisse_obus", "north"); v.conteneur(18, -4, 15, "t5_caisse_optiques", "north"); v.conteneur(22, -4, 15, "t4_ratelier_campagne", "north")
-    v.conteneur(13, -4, 11, "munitions4_loot_munitions_6", "east"); v.conteneur(24, -4, 14, "t4_caisse_medicale", "west")
-    for x, z in ((13, 8), (13, 9), (13, 14), (19, 15)):
+    v.conteneur(15, -4, 8, "munitions4_loot_munitions_6", "east"); v.conteneur(24, -4, 14, "t4_caisse_medicale", "west")
+    for x, z in ((15, 7), (13, 15), (19, 15)):
         if v.libre(x, -4, z):
             v.pose(x, -4, z, "barrel[facing=up]")
     for x, z, n, f in ((15, 10, "etagere_militaire", "north"), (18, 10, "etagere_militaire", "north"), (14, 11, "etagere_militaire", "south"), (17, 11, "etagere_militaire_penchee", "south"),

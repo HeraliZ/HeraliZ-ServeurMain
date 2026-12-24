@@ -22,6 +22,10 @@ FA = dict(n="north", s="south", e="east", o="west")
 PB, PG, PR, PO = "d:panneau_polaire_blanc", "d:panneau_polaire_gris", "d:panneau_polaire_rouge", "d:panneau_polaire_orange"
 TB, TG, BP, TL, GIV = "d:tole_blanche", "d:tole_blanche_givree", "d:beton_polaire", "d:tole_larmee", "d:panneau_givre"
 NEIGE, TASSEE = "snow_block", "d:neige_tassee"
+COUCHE = "d:couche_neige[niveau=%d]" if "heraliz_decors:couche_neige" in B.DEFS else "snow[layers=%d]"      # couches de neige sans côté sombre
+if "heraliz_decors:couche_neige" in B.DEFS:
+    B.DEFS["heraliz_decors:couche_neige"]["dur"] = False                 # une fine couche ne barre pas le passage (contrôle de volume.py : comme la neige de Minecraft)
+COUCHE_NOM = "heraliz_decors:couche_neige[" if COUCHE[0] == "d" else "minecraft:snow["
 PONT = 5                                   # plancher commun de tous les modules reliés par les passerelles
 
 
@@ -348,7 +352,7 @@ def neige(v, x0, z0, x1, z1, ymin=2, part=0.75, epais=4, taille=5.0, sauf=()):
                 v.pose(x, y, z, avec(n, type="double"))
             elif not ("type=top" in n or plein(int(A[y + v.cave, z, x]))):
                 continue
-            v.pose(x, y + 1, z, "snow[layers=%d]" % int(min(epais, 1 + q * epais * 0.75)))
+            v.pose(x, y + 1, z, COUCHE % int(min(epais, 1 + q * epais * 0.75)))
 
 
 def octogone(cx, cz, r, k=None):
@@ -561,7 +565,7 @@ def butte(v, hs, mat=NEIGE, fond=0):
                     break
             k = int(round((h - n) * 8))
             if haut >= 0 and k > 0 and n + 1 < v.h and v.lire(x, n + 1, z) == 0:
-                v.pose(x, n + 1, z, "snow[layers=%d]" % min(8, k) if k < 8 else mat)
+                v.pose(x, n + 1, z, COUCHE % min(8, k) if k < 8 else mat)
 
 
 def hors_circulation(v, x0, y0, z0, x1, y1, z1):
@@ -610,16 +614,18 @@ def parabole(v, s0, azimut, inclinaison, R, creux, plein="d:tole_grise", dalle="
             haut[k] = max(haut.get(k, -99.0), q[1])
             k = (int(math.floor(d[0])), int(math.floor(d[2])))
             bas[k] = min(bas.get(k, 999.0), d[1])
-    for (x, z), h in haut.items():
+    for (x, z), h in haut.items():                                       # dessus clair, dessous et bord en tôle grise : on ne voit jamais l'envers de la tôle claire
         y1 = int(math.floor(h * 2))                                      # dernière demi-case pleine
         y0 = min(y1, int(math.ceil(bas.get((x, z), h - 0.5) * 2)))
+        if y1 == y0 + 1 and y0 % 2 == 0:
+            y0 -= 1
         for y in range(y0 // 2, y1 // 2 + 1):
             lo, hi = y0 <= 2 * y <= y1, y0 <= 2 * y + 1 <= y1
-            dessus = 2 * y + 1 >= y1 - 1
+            dessous = y == y0 // 2
             if lo and hi:
-                v.pose(x, y, z, plein if dessus else dos)
+                v.pose(x, y, z, dos if dessous else plein)
             elif lo or hi:
-                v.pose(x, y, z, (dalle if dessus else dos_dalle) + "[type=%s]" % ("bottom" if lo else "top"))
+                v.pose(x, y, z, (dos_dalle if dessous else dalle) + "[type=%s]" % ("bottom" if lo else "top"))
     f = np.array(s0) + ax * (R * R / (4 * creux)) * 0.9
     fx, fy, fz = (int(math.floor(q)) for q in f)
     if source:

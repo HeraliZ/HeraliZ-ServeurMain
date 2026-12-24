@@ -2,7 +2,7 @@
 import sys,json; sys.path.insert(0,'atelier/ile/routes')
 from trace import *
 from rail import Voie
-OPTIONS=('pont','rail','tirant','troncons')
+OPTIONS=('pont','rail','tirant','troncons','ouvrages')
 def relire(f='reseau.json'):
     d=json.load(open(ICI/f)); sol=Sol(); v=Voie.lire(d['rail'],d['gares']); r=Reseau(sol,v)
     for a in d['routes']:

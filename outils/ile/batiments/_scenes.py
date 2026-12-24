@@ -121,6 +121,14 @@ def _corps(i):
     return 1 if q["dur"] else 0
 
 
+GRANDES_PORTES = ("qe_sliding_door", "cargo_door", "fire_door", "water_door", "qe_containment_door", "secure_access_door", "vault_door", "large_vehicle_door", "round_airlock_door", "universal_machine_part")
+
+
+@lru_cache(None)
+def _grande_porte(i):
+    return i > 1 and B.base(i).split(":")[1] in GRANDES_PORTES
+
+
 @lru_cache(None)
 def _vitre(i):
     c = B.base(i).split(":")[1] if i > 1 else ""
@@ -138,7 +146,7 @@ class Salle:
         masque = s.regl.get("masque")
         s.vide, s.dur = [0] * 4, [0] * 4
         s.vitre = s.appui = s.dedans = s.reserve = s.acces = s.sorties = 0
-        libre, marches, montee, tour, passants, tours = 0, 0, 0, [], {}, 0
+        libre, marches, montee, tour, passants, tours, grandes = 0, 0, 0, [], {}, 0, []
         for k in range(-1, s.p + 1):
             for i in range(-1, s.l + 1):
                 b, X, Z = s.bit(i, k), s.x + i, s.z + k
@@ -156,10 +164,13 @@ class Salle:
                 passe = dans and c[0] != 1 and c[1] in (0, 3, 4)
                 if passe:
                     passants[(i, k)] = c[0] == 4
+                if any(_grande_porte(q) for q in e[:3]):
+                    grandes.append((i, k))
                 if ici:
                     s.dedans |= b
                     if any(q > 1 and "card_reader" in B.NOMS[q] for q in e[:3]):
-                        s.reserve |= b | b << 1 | b >> 1 | b << s.W | b >> s.W   # on doit pouvoir passer sa carte
+                        for f in ("south", "north", "east", "west"):     # on doit voir le lecteur et pouvoir passer sa carte
+                            s.reserve |= b | s.vers(b, f) | s.vers(b, f, 2) | s.vers(b, f, 3)
                     if _corps(bas) == 1 and B.base(bas).split(":")[0] != "heraliz_loot" and "case=" not in B.NOMS[bas] or bas == 0 and s.y <= 1:
                         s.appui |= b
                     if dans and bas < 2 and not (bas == 0 and s.y <= 1) and _corps(v.lire(X, s.y - 2, Z)) in (1, 2):
@@ -189,6 +200,14 @@ class Salle:
                 s.reserve |= b
                 if voisins < 3 and (s.l if d[0] else s.p) >= 4:          # deux cases libres derrière une porte, une seule derrière une grande ouverture
                     s.reserve |= s.vers(b, "south" if d[1] > 0 else "north" if d[1] else "east" if d[0] > 0 else "west")
+        for i, k in grandes:                                             # devant une grande porte à carte : dégagé sur 6 cases et une de chaque côté, on doit la voir en entrant
+            for d in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+                if 0 <= i + d[0] < s.l and 0 <= k + d[1] < s.p and s.dedans & s.bit(i + d[0], k + d[1]):
+                    for n in range(1, 7):
+                        for c in (-1, 0, 1):
+                            a, b = i + d[0] * n + d[1] * c, k + d[1] * n + d[0] * c
+                            if 0 <= a < s.l and 0 <= b < s.p:
+                                s.reserve |= s.bit(a, b)
         if marches:
             s.acces |= marches & libre
             s.reserve |= marches
@@ -571,7 +590,7 @@ def _abimer(P, alea, desordre, penche, tombe, eligible, plus=False):
     np_, nt = {0: 0, 1: 1, 2: 1, 3: 2}[desordre] + (1 if plus and desordre > 1 else 0), {0: 0, 1: 0, 2: 1, 3: 2}[desordre] + (1 if plus and desordre > 1 else 0)
     pen, tom, garde = [], [], []
     l = sorted([o for o in P.o if eligible(o)], key=lambda o: -_vu(S, o) - float(alea.random()) * 1.5)
-    if len(l) < 2:
+    if len(l) < 2 and not (S.regl.get("pepite") and len(P.o) > 1):
         np_ = nt = 0
     for o in l:                                                          # penchée sur sa voisine debout, sinon contre un mur
         if len(pen) >= np_:
@@ -683,6 +702,7 @@ def piece_de(v, x, y, z, maxi=40):
 # ------------------------------------------------------------------------------------------------ archives, réserve, atelier
 def _rayons(S, alea, themes, niveau, butin, desordre, poste, dense, ilots=True, etablis=0, machine=()):
     """Moteur commun des pièces à étagères."""
+    ilots = ilots and S.regl.get("ilots", True)
     P = _rangees(S, alea, "etagere_" + themes[0], maxi=int(30 * dense), ilots=ilots)
     if ilots and S.surface > 14 or not ilots:                            # les murs restés nus
         for _ in range(2 if S.surface < 60 else 4):
@@ -746,6 +766,11 @@ def _rayons(S, alea, themes, niveau, butin, desordre, poste, dense, ilots=True, 
         P.traine(t0[3], 1 if t0[3] == "cables_au_sol" else 2, S.entree, 4)
         if themes[0] in ("garage", "atelier") and tom:
             P.coin(["tas_fer[taille=petit]"], pres=_centre(tom[0], S), rayon=4, devant=None)
+    if S.regl.get("pepite"):                                             # on doit la reconnaître du premier coup d'œil : un carton ouvert et des papiers, quoi qu'il arrive
+        c = _centre((tom or pen or P.o or [None])[0], S) if P.o else (S.l / 2, S.p / 2)
+        if not any(o.nom.startswith("cartons_") and "eventres" in o.nom for o in P.o):
+            P.coin(["cartons_eventres"], pres=c, role="pres", devant=None)
+        P.traine("papiers_au_sol", 2, c, 3)
     _butin(P, alea, niveau, butin)
     return P
 

@@ -339,7 +339,7 @@ def gaz_pompage(v, alea, o):
         v.meuble(x - 1, -2, z0 + 5, "moteur_diesel", "south") if k != 2 else v.meuble(x, -2, z0 + 5, "pompe_industrielle", "south")
         tuyau(v, [(x, -2, z0 + 3), (x, -2, z0 + 1), (x, 2, z0 + 1), (x, 2, z0 - 3), (x, 1, z0 - 3)], GROS_JAUNE if k % 2 == 0 else GROS_GRIS, True)
         v.pose(x, 0, z0 - 3, "d:beton_banche"), v.pose(x, -1, z0 - 3, "d:beton_banche")
-        v.pose(x + 1, -1, z0 + 1, "u:vanne[facing=south]") if v.libre(x + 1, -1, z0 + 1) else None
+        v.meuble(x + 1, -3, z0 + 6, "vanne_volant", "south") if v.lire(x + 1, -3, z0 + 6) < 2 else None
     # collecteurs dehors au nord
     for x in range(1, 30):
         v.pose(x, 1, 0, GROS_JAUNE)
@@ -461,7 +461,7 @@ def gaz_atelier(v, alea, o):
             v.pose(x, 0, z, "d:tole_larmee" if z % 3 else "air")
     v.conteneur(11, 1, 11, "vehicules_camion_citerne_orange", "south")
     # atelier mécanique le long du mur ouest
-    for z, n, f in ((5, "l:t2_etabli", "east"), (8, "l:t2_servante", "east"), (15, "l:t1_etagere_garage", "east"), (16, "=anvil", "east"), (18, "l:t2_etabli", "east"), (21, "l:t1_pneus", "east")):
+    for z, n, f in ((5, "l:t2_etabli", "east"), (8, "l:t2_servante", "east"), (15, "l:t1_etagere_garage", "east"), (16, "=anvil", "east"), (18, "etabli_outils", "east"), (21, "l:t1_pneus", "east")):
         objet(v, x0 + 1, 1, z, n, f)
     v.pose(x0 + 1, 1, 10, "stonecutter[facing=east]") if "minecraft:stonecutter" in B.DEFS else None
     for x, z in ((6, 22), (7, 22), (6, 21)):
@@ -487,7 +487,7 @@ def gaz_atelier(v, alea, o):
         for y in range(1, 5):
             v.pose(x, y, 13, SOU if y < 2 else "d:enduit_gris")
     for x, z, n, f in ((25, 4, "l:t1_etagere_garage", "south"), (27, 5, "l:t2_bac_rangement", "east"), (28, 4, "l:t4_caisse_genie", "south"), (30, 5, "l:t4_bobine_cable", "west"), (30, 7, "l:t3_valise_scientifique", "west"),
-                       (30, 10, "l:t4_jerricans", "west"), (27, 8, "etagere_archives_vide", "south"), (27, 11, "etagere_archives", "south")):
+                       (30, 10, "l:t4_jerricans", "west"), (26, 6, "etagere_atelier", "south"), (28, 6, "etagere_atelier", "south"), (26, 11, "etagere_atelier_penchee", "south"), (28, 11, "etagere_atelier", "south"), (28, 9, "etagere_atelier_tombee", "south"), (26, 9, "cartons_eventres", "south")):
         objet(v, x, 1, z, n, f)
     # vestiaire et sanitaires sous la mezzanine, au sud
     for z in range(14, z1):
@@ -648,7 +648,7 @@ def gaz_quai(v, alea, o):
             for q in range(1, 4):
                 if "tole_larmee" in v.nom_de(x, y + 1 + i + q, z) and "escalier" not in v.nom_de(x, y + 1 + i + q, z):
                     v.pose(x, y + 1 + i + q, z, "air")
-                elif "treillis" in v.nom_de(x, y + 1 + i + q, z):
+                elif any(t in v.nom_de(x, y + 1 + i + q, z) for t in ("treillis", "poutre")):
                     v.pose(x, y + 1 + i + q, z, "air")
             v.pose(x, y + 1 + i, z, "d:tole_larmee_escalier[facing=%s]" % f)
     v.pose(28, 1, 23, "air")

@@ -73,7 +73,7 @@ def mammouth(cx, y, cz):
 
 @batiment("arctique_labo_souterrain", "arctique", (88, 14, 70), niveau=6, zones=("arctique",), cave=26, unique=True, variantes=1,
           note="labo creusé dans la glace : descente, sas, cabanes, salle du mammouth, chambre du puits ; salle à carte rouge")
-@eclaire("c:lampe_grillagee", 6, hauteur=7, maxi=80)
+@eclaire("d:lampe_mineur[facing=south,pose=plafond]", 5, hauteur=8, maxi=60)
 def arctique_labo_souterrain(v, alea, o):
     v.notes["sol"] = "enterre"
     L, P, cave = v.l, v.p, v.cave
@@ -103,7 +103,7 @@ def arctique_labo_souterrain(v, alea, o):
     pied = C[F + 1 + cave] & ~nd.binary_erosion(C[F + 1 + cave], iterations=1)
     for z, x in np.argwhere(pied):
         if n2[z, x] > -0.2:
-            v.pose(int(x), F + 1, int(z), "snow[layers=%d]" % int(min(6, 2 + n2[z, x] * 2)))
+            v.pose(int(x), F + 1, int(z), COUCHE % int(min(6, 2 + n2[z, x] * 2)))
     # allée de tôle au milieu des galeries
     zz, xx = np.mgrid[:P, :L]
     def allee(pts, r=1.3):
@@ -229,26 +229,29 @@ def arctique_labo_souterrain(v, alea, o):
     # entre les cabanes et le long de la tranchée : fûts, caisses, chenillette d'intérieur
     meubler(v, 0, F + 1, 0, """
         43 9 s d:fut_gele ; 43 10 s d:fut_gele ; 43 12 s t4_futs ; 29 18 n t5_etagere_polaire ; 33 19 n d:caisse_materiel_polaire ; 38 19 n t5_caisse_nrbc ; 46 19 n touret_cable ; 50 19 n t5_groupe_electrogene ; 53 19 n d:traineau""")
-    # ------------------------------------------------------------------ salle du mammouth : la bête entière dans un grand bloc de glace taillé, éclairé par-dessous
-    M = mammouth(46, F + 1, 34)
-    X0, X1, Z0, Z1, YH = 32, 53, 30, 38, F + 11
+    # ------------------------------------------------------------------ salle du mammouth : la tête et les épaules sont dégagées, le reste est encore pris dans un grand bloc de glace taillé, éclairé par-dessous
+    M = mammouth(44, F + 1, 34)
+    X0, X1, Z0, Z1, YH = 42, 54, 30, 38, F + 11
     for x in range(X0, X1 + 1):
         for z in range(Z0, Z1 + 1):
             for y in range(F + 1, YH + 1):
-                coupe = (x in (X0, X1)) + (z in (Z0, Z1)) + (y == YH)    # arêtes abattues
+                bord = (x == X0) + (z in (Z0, Z1)) + (y == YH)           # arêtes abattues
                 if v.lire(x, y, z) == 1 or y == F + 1:
-                    if coupe >= 2:
-                        v.pose(x, y, z, "air")
-                        continue
-                    v.pose(x, y, z, GLACE)
+                    v.pose(x, y, z, "air" if bord >= 2 else GLACE)
+    for x in range(X0 - 1, X1 + 3):                                      # derrière, le bloc sort de la paroi
+        for z in list(range(20, Z0)) + (list(range(Z0, Z1 + 1)) if x > X1 else []):
+            for y in range(F + 1, F + 15):
+                if v.lire(x, y, z) == 1 or v.nom_de(x, y, z).startswith(COUCHE_NOM):
+                    v.pose(x, y, z, "packed_ice")
     for (x, y, z), e in M.items():
-        if X0 < x < X1 and Z0 < z < Z1 and y < YH:
-            v.pose(x, y, z, e)
-    for x in range(X0 + 1, X1):                                          # socle : cadre de tôle, rampe de lumière sous la glace
+        v.pose(x, y, z, e)
+    for x in range(X0, X1 + 1):                                          # socle : tôle, rampe de lumière sous la glace
         for z in range(Z0, Z1 + 1):
-            v.pose(x, F, z, "sea_lantern" if z in (Z0 + 2, Z1 - 1) and (x - X0) % 3 else TL)
-    for x in (X0 + 5, X0 + 16):                                          # sangles de levage autour du bloc
-        v.boite(x, F + 1, Z1 + 1, x, F + 9, Z1 + 1, "chain[axis=y]") if False else None
+            if (x, F + 1, z) not in M:
+                v.pose(x, F, z, "sea_lantern" if z in (Z0 + 2, Z1 - 1) and (x - X0) % 3 else TL)
+    for x, z, f in ((33, 31, "east"), (32, 37, "east"), (37, 29, "south"), (38, 40, "north")):                       # projecteurs braqués sur la tête
+        if v.lire(x, F + 1, z) == 1 or v.nom_de(x, F + 1, z).startswith(COUCHE_NOM):
+            v.pose(x, F + 1, z, "d:projecteur[facing=%s,pose=sol]" % f)
     # échafaudage de fouille : deux niveaux le long du flanc sud
     for x in (41, 45, 49):
         for z in (40, 42):
@@ -266,7 +269,7 @@ def arctique_labo_souterrain(v, alea, o):
             for yy in range(F + 1, F + 1 + n):
                 v.pose(36 + n, yy, z, PG)
     meubler(v, 0, F + 1, 0, """
-        31 42 e t5_projecteur_campagne ; 52 45 n t5_projecteur_campagne ; 36 46 n t6_etagere_labo ; 40 48 n t6_capsule_echantillons ; 42 48 n paillasse_labo ; 45 48 n t6_caisse_labo ; 47 47 n t5_etagere_polaire_penchee ; 33 46 e d:caisse_materiel_polaire ; 50 46 n d:traineau ; 38 44 s papiers_au_sol ; 34 32 s t5_caisse_optiques ; 31 38 e t6_mallette_ouverte""")
+        31 42 e t5_projecteur_campagne ; 52 45 n t5_projecteur_campagne ; 36 46 n t6_etagere_labo ; 40 48 n t6_capsule_echantillons ; 42 48 n paillasse_labo ; 45 48 n t6_caisse_labo ; 47 47 n t5_etagere_polaire_penchee ; 33 46 e d:caisse_materiel_polaire ; 50 46 n d:traineau ; 38 44 s papiers_au_sol ; 53 44 n t5_caisse_optiques ; 31 38 e t6_mallette_ouverte""")
     meubler(v, 0, F + 6, 0, "43 40 s t6_caisse_labo ; 47 40 s t3_valise_scientifique")
     for x, z in ((36, 38), (46, 45), (42, 30)):
         yy = max([k for k in range(F + 2, F + 14) if v.lire(x, k, z) == 1] or [0])

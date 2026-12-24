@@ -1138,8 +1138,9 @@ def habiller_pignon(P, p, face, quoi, graine):
 
 
 _A3 = None
-REMPLACE = {"chene": ("chene",), "hetre": ("hetre", "platane", "tilleul", "chene"), "bouleau": ("bouleau", "peuplier", "chene"), "pin": ("pin", "pin_maritime", "epicea"), "sapin": ("epicea", "sapin"),
-            "saule": ("saule", "aulne", "chene"), "mort": ("mort", "arbre_mort")}
+REMPLACE = {"chene": ("chene",), "hetre": ("hetre", "chene"), "tilleul": ("tilleul", "hetre", "chene"), "platane": ("platane", "hetre", "chene"), "bouleau": ("bouleau", "chene"), "pin": ("pin", "epicea"),
+            "sapin": ("epicea",), "sapin_neige": ("epicea_neige", "epicea"), "saule": ("saule", "chene"), "mort": ("arbre_mort",), "buisson_vert": ("buisson",), "buisson_clair": ("buisson",),
+            "buisson_fleuri": ("buisson",), "buisson_sombre": ("buisson",), "buisson_bouleau": ("buisson",)}
 
 
 def modele(fam):
@@ -1164,8 +1165,13 @@ def arbre3d(fam, k, x, z):
     F = _A3.FICHES[e]
     ordre = {"petit": 0, "moyen": 1, "grand": 2, "geant": 3}
     veut = 0 if k <= 0 else 1 if k <= 2 else 2
-    note = sorted(range(len(F)), key=lambda i: (abs(ordre.get(F[i]["taille"], 1) - veut), hachage(x, z, i)))
-    i = note[int(hachage(x, z, 77) * min(2, len(note)))]
+    poids = [max(0.0, 1.0 - .62 * abs(ordre.get(f["taille"], veut) - veut)) for f in F]      # la bonne taille surtout, un cran d'écart parfois : jamais deux arbres pareils côte à côte
+    if not any(poids):
+        poids = [1.0] * len(F)
+    u, i = hachage(x, z, 77) * sum(poids), 0
+    while i < len(F) - 1 and u >= poids[i]:
+        u -= poids[i]
+        i += 1
     return _A3.blocs(e, i, int(hachage(x, z, 78) * 4)), F[i]["troncs"]
 
 
@@ -1432,7 +1438,11 @@ def amenager(ident, T, poses=()):
                 P.pts += [(x + a_, y + b_, z_ + c_, B.ID(s_)) for a_, b_, c_, s_ in l[:nt]]
                 occ[a, b] = 7
             elif t == "arbre":
-                F = formes()[e[3]][int(e[4])]
+                F = formes().get(e[3])
+                if not F:
+                    rate += 1
+                    continue
+                F = F[min(int(e[4]), len(F) - 1)]
                 y = P.base(x, z_)
                 q = F[:, :4].astype(np.int64).copy()
                 r = F[:, 4] == 3

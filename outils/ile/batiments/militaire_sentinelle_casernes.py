@@ -1,12 +1,11 @@
 """Base Sentinelle : deux baraquements différents (pavillon à porche sur couloir ; bloc à coursives), réfectoire au toit crevé, infirmerie."""
 from _militaire import *  # noqa: F401,F403
-from _militaire import batiment, avec, etage, escalier_u, parement, coin, ventilation, lampes, rail, rampe, garde_corps, sacs, abimer, socle, bandeau  # noqa: F401
+from _militaire import batiment, colle, etage, parement, coin, ventilation, rampe, garde_corps, abimer, socle  # noqa: F401
 
 VUES = {"sentinelle_baraquement_pavillon": [("Hall", 18.4, 2.62, 15.4, 150, 6), ("Chambrée", 4.6, 2.62, 7.4, 230, 8), ("Couloir", 3.6, 2.62, 10.0, 272, 4), ("Vestiaire", 21.6, 2.62, 7.4, 225, 8), ("Douches", 30.6, 2.62, 7.4, 225, 8), ("Buanderie", 33.4, 2.62, 13.0, 70, 8)],
         "sentinelle_baraquement_coursives": [("Coursive", 5.0, 7.62, 18.2, 275, 6), ("Chambre", 8.6, 2.62, 11.6, 150, 10), ("Salle de repos", 26.4, 2.62, 11.5, 125, 8), ("Sanitaires", 41.4, 7.62, 11.5, 130, 8), ("Cour", 2.5, 1.62, 25.0, 215, 0)],
         "sentinelle_refectoire": [("Grande salle", 4.6, 2.62, 21.4, 225, 4), ("Sous le toit crevé", 20.5, 2.62, 20.5, 300, 0), ("Cuisine", 26.6, 2.62, 8.4, 128, 8), ("Réserve", 34.4, 2.62, 8.4, 128, 8)],
         "sentinelle_infirmerie": [("Accueil", 18.4, 2.62, 18.4, 145, 6), ("Salle de soins", 4.6, 2.62, 8.4, 230, 8), ("Bloc opératoire", 14.6, 2.62, 8.4, 230, 8), ("Pharmacie", 28.4, 2.62, 8.4, 120, 6), ("Lits", 4.6, 2.62, 18.4, 225, 8)]}
-_colle = lambda *s: ["".join(l) for l in zip(*s)]  # noqa: E731
 
 
 @batiment("sentinelle_baraquement_pavillon", "militaire", (46, 15, 24), niveau=4, zones=("base_sentinelle", "aerodrome"), cave=3, variantes=2,
@@ -18,12 +17,12 @@ def sentinelle_baraquement_pavillon(v, alea, o):
     n2 = ["+##=###=##", "+V.V.V.VV.", "+.........", "+.PPPP..A.", "+C.......Q", "+++++v++++"]
     n3 = ["+##==##==##", "+d.d.d.w.w.", "+..........", "+..........", "+LL.L...l.l", "+++++v+++++"]
     n4 = ["+##==####", "+B..B..B#", "+,..,..,#", "+...r...#", "+V...T,c#", "+++v+++##"]
-    nord = _colle(n1, n2, n3, n4)
+    nord = colle(n1, n2, n3, n4)
     s1 = ["#++++++v++++", "#V.VV.....C.", "#....x......", "#B..B.B..B..", "#,..,.,..,..", "###==###==##"]
     s2 = ["+oooo+v+++", "+t...+.S.K", "+....+....", "+....+.N,.", "+p...+..n.", "+#11%##==#"]
     s3 = ["+++++v+++++", "+m.m...mE,.", "+..........", "+T,.a...F,.", "+.........y", "+##==##==##"]
     s4 = ["+++v+++##", "+V..V.xV#", "+.......#", "+B..B..B#", "+,..,..,#", "+##==####"]
-    sud = _colle(s1, s2, s3, s4)
+    sud = colle(s1, s2, s3, s4)
     cou = ["<" + "." * 40 + ">", "#" + "." * 40 + "#"]
     leg = {"B": "lit_superpose s", "C": "t4_casier_militaire n", "V": "casier_militaire n", "T": "table_cuisine s", "x": "chaise_bois_renversee s", "r": "t4_cantine_ouverte s", "c": "t4_casier_militaire_ouvert n",
            "P": "d:banc_parc s", "A": "t4_casier_militaire_tombe s", "Q": "t4_portant_brelages n", "d": "douche s", "w": "toilettes s", "L": "lavabo_colonne n; miroir_mural n 2", "l": "lavabo_colonne n"}
@@ -135,7 +134,8 @@ def sentinelle_baraquement_coursives(v, alea, o):
         v.boite(a_, 0, 18, b_, 0, 19, LINO)
         for q in range(a_, b_ + 1):
             garde_corps(v, q, 6, 19, "south")
-            v.pose(q, 6, 17, "air") if "garde_corps" in v.nom_de(q, 6, 17) else None
+            if "garde_corps" in v.nom_de(q, 6, 17):
+                v.pose(q, 6, 17, "air")
         for q in (a_, b_):
             v.boite(q, 1, 19, q, 4, 19, P)
         garde_corps(v, x + s_ * 7, 6, 18, "east" if s_ > 0 else "west")
@@ -173,7 +173,7 @@ def sentinelle_refectoire(v, alea, o):
     a2 = ["###==##==##==", "+FQqZZE.uUu.N", "+............", "+............", "+.T,T,T,T,...", "+............", "+m...........", "+............", "+v++ooooooo++"]
     a3 = ["##==##==#####", "+P,.P,.X#fff#", "+.......#...#", "+.......c...#", "+.p,.H,.#h.h#", "+.......#...#", "+.S,.s,.#+++#", "+..........y^", "++++v++++####"]
     a3[1] = "+P,.P,.X#f.f#"
-    L = _colle(a1, a2, a3)
+    L = colle(a1, a2, a3)
     leg = {"G": "nourriture4_etagere_conserves s", "g": "etagere_conserves s", "k": "etagere_conserves n", "K": "nourriture3_etagere_conserves_penchee n", "p": "papiers_au_sol s", "q": "etagere_conserves s", "Q": "nourriture4_etagere_conserves_tombee s",
            "r": "t4_caisse_conserves w", "F": "refrigerateur s", "E": "t4_norvegiens_cuisine s", "u": "cuisine_evier s", "U": "nourriture2_cuisine_meuble_bas s", "N": "poubelle_bureau w", "T": "d:table_metal s", "m": "t1_caisses_biere e",
            "Z": "cuisine_plaques s; cuisine_hotte s 2", "P": "t4_etagere_militaire s", "X": "t4_sac_eau w", "f": "refrigerateur s", "h": "nourriture4_loot_nourriture_3 n", "H": "t4_rations s", "S": "etagere_militaire s", "s": "t4_etagere_militaire_penchee s",
@@ -263,14 +263,14 @@ def sentinelle_infirmerie(v, alea, o):
     b = ["+##==##==#", "+S.S..m.M.", "+..O......", "+..l......", "+..,..i...", "+....p....", "+A..R...c.", "+++v++++++"]
     b[2] = "+........."
     c = ["+##==###==##", "+E,.E,.e,.D#", "+..........#", "+f,.E,.....#", "+.....T,...=", "+.....,,...=", "+.G,.e,..k.#", "++++++++v+##"]
-    nord = _colle(a, b, c)
+    nord = colle(a, b, c)
     cou = ["<" + "." * 30 + "#", "#" + "." * 30 + "#"]
     d = ["#+++++v+++", "#t.......M", "#.......H.", "#L..L..L..", "#,..,..,..", "#.........", "#L..L..r..", "#,..,..,..", "###==##==#"]
     e = ["+.........", "+.........", "+.........", "+..CCCC...", "+.....n...", "+b........", "+b......F.", "+b........", "+#%11%#==#"]
     e[0] = "+oooooooo+"
     f = ["+++++v++++##", "+K.k..+t.t.#", "+.....+....#", "+.B,..+....=", "+..n..v...l#", "+.....++++##", "+U,...|.V.V#", "+.....|....#", "+##==####>##"]
     f = ["+++++v+++++#", "+K.k..+t.t.#", "+.....+....#", "+.B,..v....=", "+..n..+l..w#", "+.....+++++#", "+U,.......y#", "+..........#", "+##==##==###"]
-    L = nord + cou + _colle(d, e, f)
+    L = nord + cou + colle(d, e, f)
     leg = {"E": "soins4_etagere_medicale s", "e": "etagere_medicale s", "f": "soins4_etagere_medicale_penchee s", "T": "soins5_etagere_medicale_tombee s", "D": "t6_frigo_labo s", "G": "etagere_medicale n", "k": "soins3_cartons_medicaux_eventres n",
            "A": "soins3_armoire_pharmacie s", "m": "moniteur_medical s", "P": "paravent_hopital s", "l": "lit_hopital s", "i": "pied_perfusion s", "W": "lavabo_colonne n", "C": "soins3_chariot_soins_renverse n", "h": "t4_sac_infirmier n",
            "S": "lavabo_colonne s; miroir_mural s 2", "M": "t6_chariot_urgence s", "p": "tache_sang", "R": "soins4_loot_medical_3 n", "c": "t4_caisse_medicale n",
@@ -285,8 +285,10 @@ def sentinelle_infirmerie(v, alea, o):
     etage(v, 0, 3, L[:10], leg, 2, 3, portes={"<": "d:porte_douane w"}, sols=[(3, 11, 31, 12, "d:linoleum_vert")], **D)
     etage(v, 0, 3, [l[:20] for l in L[10:]], legs, 2, 13, portes={"1": "birch_door s"}, sols=[(13, 14, 21, 20, LINO)], **D)
     etage(v, 0, 3, [l[20:] for l in L[10:]], legt, 22, 13, **D)
-    v.meuble(17, 3, 6, "lampe_operation", "south") if v.libre(17, 3, 6) else None
-    coin(v, 15, 1, 6, "lit_hopital", "south") if v.libre(15, 1, 6) and v.libre(15, 1, 7) else None
+    if v.libre(17, 3, 6):
+        v.meuble(17, 3, 6, "lampe_operation", "south")
+    if v.libre(15, 1, 6) and v.libre(15, 1, 7):
+        coin(v, 15, 1, 6, "lit_hopital", "south")
     parement(v, 1, 2, 33, 22, 0, 4, M, appui="d:beton_banche_dalle", base=P, hbase=1)
     v.murs(1, -3, 2, 33, -1, 22, P)
     v.murs(2, -3, 3, 32, -1, 21, P)

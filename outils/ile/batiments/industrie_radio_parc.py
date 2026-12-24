@@ -47,41 +47,41 @@ def radio_grande_roue(v, alea, o):
                 v.pose(X, 1 + i, z, "d:tole_larmee_escalier[facing=%s]" % f)
                 if i:
                     v.pose(X, 1, z, BET)
-    # jantes, anneau intérieur, rayons
+    # deux jantes lisses à seize pans, rayons droits et haubans fins ; le centre est au coin (cx, yc)
     for z in (za, zb):
-        for r in (R, 6.4):
-            q = {(int(round(cx + r * math.cos(t * math.pi / 180))), int(round(yc + r * math.sin(t * math.pi / 180)))) for t in range(0, 360, 1)}
-            for x, y in q:
-                v.pose(x, y, z, TREILLIS)
-        for k in range(8):
-            t = math.pi * k / 4
-            for x, y in trait(cx + 2 * math.cos(t), yc + 2 * math.sin(t), cx + (R - 1) * math.cos(t), yc + (R - 1) * math.sin(t)):
-                if v.libre(x, y, z):
-                    v.pose(x, y, z, TREILLIS)
-        for x, y in rond(cx, yc, 1.6):
+        jante(v, cx, yc, z, 2, 2, 5, treillis), jante(v, cx, yc, z, 1, 1, 2, poutre)
+        for k in range(1, R):
+            for x, y, p in ((cx + k, yc, "plate"), (cx - 1 - k, yc, "plate"), (cx, yc + k, "droite"), (cx, yc - 1 - k, "droite")):
+                poutre(v, x, y, z, "east", p, 1, "acier", (False, False))
+        for f, x in (("east", cx), ("west", cx - 1)):
+            poutre(v, x, yc, z, f, "1x1", 8, "acier", (False, False)), cable(v, x, yc, z, f, "1x2", 11), cable(v, x, yc, z, f, "2x1", 11)
+        for f, s in (("east", -1), ("west", 1)):                      # moitié basse : les mêmes, qui montent vers le centre
+            poutre(v, cx - 8 if s < 0 else cx + 7, yc - 8, z, f, "1x1", 8, "acier", (False, False))
+            cable(v, cx - 12 if s < 0 else cx + 11, yc - 6, z, f, "1x2", 12), cable(v, cx - 6 if s < 0 else cx + 5, yc - 12, z, f, "2x1", 12)
+        for x, y in rond(cx - .5, yc - .5, 1.6):
             v.pose(x, y, z, JAUNE)
     for z in range(za - 3, zb + 4):                                   # essieu
-        for a, b in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)):
-            if v.libre(cx + a, yc + b, z):
-                v.pose(cx + a, yc + b, z, "d:carlingue_grise")
+        for a in (-1, 0):
+            for q in (-1, 0):
+                if v.libre(cx + a, yc + q, z):
+                    v.pose(cx + a, yc + q, z, "d:carlingue_grise")
     # nacelles : une manque, une autre est posée au quai, porte ouverte
     for k in range(12):
         t = math.radians(270 + 30 * k)
         px, py = cx + R * math.cos(t), yc + R * math.sin(t)
-        x, y = int(math.floor(px + (.01 if k <= 6 else -.01))), int(round(py)) - 2
+        x, y = int(round(px)) - 1, int(round(py)) - 2
         if k == 2:
             continue
-        nacelle(v, x if k else cx, y, zb - 1)
-    # pieds en A des deux côtés, entretoises
+        nacelle(v, x, y, zb - 1)
+    # pieds en A des deux côtés, doubles, entretoises
     for z in (za - 3, zb + 3):
-        for s in (-1, 1):
-            for x, y in trait(cx + s * 9, 1, cx + s, yc - 1):
-                v.pose(x, y, z, BLEU), v.pose(x + s, y, z, BLEU) if y < 8 else None
-        for x in range(cx - 5, cx + 6):
-            if v.libre(x, 8, z):
-                v.pose(x, 8, z, BLEU)
-        for s in (-1, 1):
-            v.boite(cx + s * 9, -2, z, cx + s * 10, 0, z, SOMBRE)
+        for k in (0, 1):
+            poutre(v, cx - 9 - k, 0, z, "east", "2x1", 17 + k, "acier", (True, False)), poutre(v, cx + 8 + k, 0, z, "west", "2x1", 17 + k, "acier", (True, False))
+        for y, l in ((8, 5), (13, 2)):
+            for x in range(cx - l, cx + l):
+                poutre(v, x, y, z, "east", "plate", 1, "acier", (False, False))
+        for s in (-1, 0):
+            v.boite(cx + s * 11 + (0 if s else 8), -2, z, cx + s * 11 + (2 if s else 10), 0, z, SOMBRE)
     # échelle de service : derrière, jusqu'au moyeu ; puis le long du rayon qui monte, jusqu'au sommet
     zl = za - 4
     for y in range(1, yc - 1):
@@ -348,19 +348,22 @@ def radio_montagnes_russes(v, alea, o):
             continue
         if i not in rompu:
             v.pose(x, y, z, "d:rail_montagnes_russes%s[facing=%s]" % ({"plat": "", "monte": "_pente", "descend": "_pente", "virage": "_virage"}[g], d if g != "descend" else OPP[d]))
-        if i % 3 == 0 or g == "virage":
+        if i % 4 == 0 or g == "virage":
             for q in range(1, y - (1 if i in rompu and i % 2 else 0)):
                 if v.libre(x, q, z):
                     v.pose(x, q, z, TREILLIS_ROUGE)
             v.pose(x, 0, z, BET), v.pose(x, -1, z, BET)
-            if y > 7:                                                 # jambes de force
-                rx, rz = VEC[DROITE[d]]
-                for s in (-1, 1):
-                    for q in range(1, y - 3):
-                        k = 1 + (y - 4 - q) // 4
-                        a = (x + s * rx * k, q, z + s * rz * k)
-                        if v.dedans(*a) and v.libre(*a) and (q % 4 == 0 or (y - 4 - q) % 4 == 3 or k == 1 and q == y - 4 or True):
-                            v.pose(*a, TREILLIS_ROUGE)
+            suite = voie[i:i + 5]                                     # contreventement en croix jusqu'au poteau suivant
+            if len(suite) == 5 and all(w[4] == d and w[3] != "virage" for w in suite) and i % 4 == 0:
+                bas = min(w[1] for w in suite) - 1
+                for q in range(1, bas - 1, 3):
+                    if all(v.libre(x + VEC[d][0] * a, q + h, z + VEC[d][1] * a) for a in (1, 2, 3) for h in (0, 1, 2)):
+                        croisillon(v, x + VEC[d][0], q, z + VEC[d][1], d, 3, MAT_ROUGE)
+            if y > 7:                                                 # jambes de force des deux côtés
+                for f in (DROITE[d], GAUCHE[d]):
+                    n = y - 3
+                    a = (n + 1) // 2
+                    poutre(v, x - VEC[f][0] * a, 1, z - VEC[f][1] * a, f, "2x1", 2 * a, MAT_ROUGE, (True, False))
     # morceaux de voie tombés, wagons couchés dessous
     a = [voie[i] for i in sorted(rompu)]
     for k, (x, y, z, g, d) in enumerate(a):

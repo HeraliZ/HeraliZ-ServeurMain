@@ -1,7 +1,6 @@
 """Port-Margot, le bord de l'eau : quai (module de 16), conteneurs, grue de quai, portique, feu de jetée.
 
 Repère du quai : le bord (l'eau) est au SUD ; la grue de quai se pose sur les deux rails du quai (8 blocs d'écart)."""
-import math
 
 from diagonales import cable, poutre, treillis
 from registre import batiment

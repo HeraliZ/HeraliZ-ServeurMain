@@ -135,7 +135,7 @@ def trouvaille_sentier(v, alea, o):
         _c(v, 4, 4, "t2_panier"); plante(v, 3, 3, "brown_mushroom"); plante(v, 5, 5, "red_mushroom"); plante(v, 2, 5, "brown_mushroom"); souche(v, 6, 3, e); _c(v, 6, 5, "t1_tas_vetements"); plante(v, 7, 6, "fern")
 
     def foudroye():
-        arbre_mort(v, 5, 3, h=5); _c(v, 4, 4, "t3_coffre_chasse"); tronc_couche(v, 2, 6, "x", 4, e); v.pose(6, 1, 5, "d:jonchee"); plante(v, 2, 2, "fern")
+        arbre_mort(v, 5, 3, 6, part=.5); _c(v, 4, 5, "t3_coffre_chasse"); tronc_couche(v, 2, 6, "x", 4, e); v.pose(6, 1, 5, "d:jonchee"); plante(v, 2, 2, "fern")
 
     def tente():
         for x, z in ((3, 3), (4, 3), (5, 3), (3, 4), (5, 4), (4, 5)):
@@ -149,7 +149,7 @@ def trouvaille_sentier(v, alea, o):
 @batiment("trouvaille_route", "petit", (11, 6, 9), niveau=1, zones=("route",), note="petite scène de bas-côté : voiture au fossé, moto couchée, valises, brancard, tracteur en panne")
 def trouvaille_route(v, alea, o):
     def fosse():
-        _c(v, 5, 4, ["vehicules_voiture_civile_5_bleue", "vehicules_voiture_civile_1_rouge", "vehicules_voiture_civile_1_verte"][int(alea.integers(3))], "east"); arbre_mort(v, 9, 5, h=4); _c(v, 3, 7, "t2_caisse_outils"); _c(v, 7, 7, "t1_jerricans"); v.pose(1, 1, 6, "d:pneu")
+        _c(v, 5, 4, ["vehicules_voiture_civile_5_bleue", "vehicules_voiture_civile_1_rouge", "vehicules_voiture_civile_1_verte"][int(alea.integers(3))], "east"); modele(v, 9, 4, "chene", 8, part=.5); _c(v, 3, 7, "t2_caisse_outils"); _c(v, 7, 7, "t1_jerricans"); v.pose(1, 1, 6, "d:pneu")
 
     def moto():
         _c(v, 4, 4, "vehicules_moto", "east"); _c(v, 7, 4, "t3_topcase_moto"); _sang(v, 5, 6, "trainee", "east"); _sang(v, 6, 6, "trainee", "east"); _sang(v, 7, 6, "petite_flaque"); v.pose(2, 1, 6, "d:gravats[taille=petit]")

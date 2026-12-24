@@ -320,22 +320,18 @@ def houppier(v, x, y, z, h=8):
     return modele(v, x, z, "houppier", h, y, .5) or modele(v, x, z, "chene", h, y, .5)
 
 
-def arbre_mort(v, x, z, h=6, y=1, tronc="spruce_log", branche="spruce_fence"):
-    """Tronc nu, quelques moignons."""
-    for q in range(h):
-        v.pose(x, y + q, z, tronc)
-    for q in range(2, h):
-        if v.alea.random() < 0.6:
-            f = list(VEC)[int(v.alea.integers(4))]
-            dx, dz = VEC[f]
-            for k in range(1, 1 + int(v.alea.integers(1, 3))):
-                if v.dedans(x + dx * k, y + q, z + dz * k) and v.lire(x + dx * k, y + q, z + dz * k) == 0:
-                    v.pose(x + dx * k, y + q, z + dz * k, avec(tronc, axis="x" if dx else "z") if k == 1 and q < h - 2 else branche)
+def arbre_mort(v, x, z, h=8, y=1, part=.7):
+    """Arbre mort modelé : de la souche de trois blocs au grand squelette de quinze."""
+    return modele(v, x, z, "arbre_mort", h, y, part)
+
+
+def saule(v, x, z, h=9, y=1, part=.8):
+    return modele(v, x, z, "saule", h, y, part) or chene(v, x, z, 8, y, part)
 
 
 def buisson(v, x, z, r=1.3, y=1):
     """Buisson modelé quand il existe, sinon une touffe de fougères."""
-    if modele(v, x, z, "arbuste", 2 * r, y, .7):
+    if modele(v, x, z, "buisson", 1 + r, y, .6):
         return True
     for a, b in ((0, 0), (1, 0), (0, 1), (-1, 0), (0, -1)):
         if (a == b == 0 or v.alea.random() < .55) and v.dedans(x + a, y, z + b) and v.lire(x + a, y, z + b) == 0 and v.lire(x + a, y - 1, z + b) > 1 or y == 1 and v.dedans(x + a, y, z + b) and v.lire(x + a, y, z + b) == 0 and v.lire(x + a, 0, z + b) == 0 and v.alea.random() < .7:

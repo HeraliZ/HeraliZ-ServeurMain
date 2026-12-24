@@ -205,7 +205,7 @@ def barrage_voute(v, alea, o):
         v.pose(x, P + 13, uz1 + 1, SOMBRE)
     # trois groupes : socle, alternateur rond, excitatrice ; celui du milieu est démonté, son rotor est posé à côté
     for k, x in enumerate((57, 69, 81)):
-        for r, y0, y1, e in ((4, 1, 1, BET), (3, 2, 3, "lapis_block" if k != 1 else "d:panneau_carlingue_use"), (2, 4, 4, SOMBRE), (1, 5, 6, "d:carlingue_grise")):
+        for r, y0, y1, e in ((4, 1, 1, BET), (3, 2, 3, "d:beton_peint_bleu" if k != 1 else "d:panneau_polaire_blanc"), (2, 4, 4, "d:panneau_polaire_blanc"), (1, 5, 6, "d:carlingue_grise")):
             if k == 1 and y0 > 3:
                 continue
             for a, c in rond(x, 37, r):
@@ -234,8 +234,11 @@ def barrage_voute(v, alea, o):
     for z in range(uz0 + 1, uz1):
         v.pose(74, P + 10, z, "yellow_terracotta")
     v.pose(74, P + 9, 39, SOMBRE), v.pose(74, P + 8, 39, "chain"), v.pose(74, P + 7, 39, "d:crochet_grue")
-    for x, z in ((58, 43), (69, 42), (78, 34), (87, 42)):
-        v.pose(x, P + 12, z, "d:lampe_suspendue[taille=grand]")
+    for x, z in ((57, 42), (63, 34), (69, 42), (75, 34), (81, 42), (88, 40)):          # lampes basses, au-dessus des machines
+        v.boite(x, P + 9, z, x, P + 12, z, "chain"), v.pose(x, P + 8, z, "d:lampe_suspendue[taille=grand]")
+    for x in (57, 69, 81):                                            # garde-corps du socle, cadrans contre chaque groupe, vannes
+        v.pose(x, P + 2, 41, CADRANS), v.pose(x - 1, P + 2, 41, "d:carlingue_grise"), v.pose(x + 1, P + 2, 41, "d:carlingue_grise")
+        v.pose(x - 3, P + 2, 41, "u:vanne[facing=south]") if v.lire(x - 3, P + 1, 41) > 1 else None
     # salle de commande : estrade vitrée à l'ouest, vestiaire et archives dessous
     for x in range(ux0 + 1, 53):
         for z in range(uz0 + 1, uz1):

@@ -15,11 +15,11 @@ for _k in range(0, 13):
     _a = math.radians(28 - 17.5 * _k)
     _r = .90 - .024 * _k
     RAMPE.append((CX + A * _r * math.cos(_a), CZ + B_ * _r * math.sin(_a), 79 - (_k + 1) * 14 / 13.0))
-VOIES = [{"classe": "piste", "points": [[629.9, 614.4], [631, 604], [634, 594], [643, 584], [656, 577], [668, 572]]}, {"classe": "piste", "points": [[687.5, 581.7], [680, 576], [668, 572]]},
+VOIES = [{"classe": "piste", "mat": "gravier", "points": [[629.9, 614.4], [631, 604], [634, 594], [643, 584], [656, 577], [668, 572]]}, {"classe": "piste", "points": [[687.5, 581.7], [680, 576], [668, 572]]},
          {"classe": "chemin", "points": [[634, 594], [620, 588], [604, 582], [588, 577], [574, 572]]}]
 POSES = [["carriere_concasseur", 0, 640, 586, 0, {"route": 1}], ["carriere_bureau", 0, 598, 590, 3, {"route": 1}], ["carriere_poudriere", 0, 556, 562, 1, {"route": 1}]]
 VUES = [["bord", 676, "+1.7", 566, 130, 12], ["fond", 612, "+1.7", 536, 300, -8], ["fronts", 640, "+1.7", 545, 150, -6], ["vue_haute", 690, "+30", 590, 125, 26], ["concasseur", 632, "+1.7", 604, 290, -10], ["criblage_cabine", 670, 94.7, 606, 70, 6], ["bureaux", 626, "+1.7", 606, 100, -2],
-        ["carotheque", 612, 81.7, 595, 0, 4]]
+        ["carotheque", 610, 82.6, 598.5, 110, 6]]
 
 
 def profil(X, Z):

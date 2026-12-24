@@ -2,7 +2,7 @@
 import math
 
 from _militaire import *  # noqa: F401,F403
-from _militaire import batiment, coin, alea_choix
+from _militaire import batiment, coin
 from _grands import poser_grand
 import _militaire_avions as AV
 

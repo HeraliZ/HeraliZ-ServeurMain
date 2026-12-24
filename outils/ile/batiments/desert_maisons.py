@@ -104,6 +104,9 @@ C.QQ.M^^^^^^^^^^g~~~~g
 """.replace("y%", ".%").replace("C.QQpM", "CiQQ.M").replace("C.QQ.M", "CiQp.M"), leg2, mur=m.mur, sols=("d:bois_palmier", "d:bois_palmier"), dehors="d:carreaux_terre_cuite",
           plafond="d:bois_palmier", teinte=t)
     v.boite(11, 5, 19, 16, 5, 22, "white_wool")                                       # sols carrelés des salles d'eau
+    for z in (7, 12):                                                                 # deux banquettes de l'autre côté du salon, face à face
+        if "banquette" in v.nom_de(5, 6, z):
+            v.pose(5, 6, z, "air"); v.meuble(5, 6, z, "banquette_orientale", "west")
     v.boite(2, 0, 2, 5, 0, 5, "white_wool")
     D.plafonner(v, 18, 2, 21, 5, 4)                                                   # plafond de bois sous la terrasse est
     D.plafonner(v, 18, 7, 21, 22, 4)
@@ -466,7 +469,7 @@ XXXXXXXXXXXXXXX######XXXXXXXXXXXX
         "w": ("m", "table_cuisine", "south"), "x": ("m", "chaise_bois", "east"), "y": ("m", "chaise_bois_renversee", "west"), "z": ("sol", "d:carreaux_terre_cuite"),
         "o": ("m", "banquette_orientale", "north"), "g": ("m", "meuble_tele", "north"), "h": ("c", "t2_buffet", "north"),
         "a": ("m", "baignoire", "south"), "c": ("m", "toilettes", "west"), "e": [("m", "lavabo_colonne", "east"), ("mh", "miroir_mural", "east", 2)], "f": ("c", "t1_panier_linge", "west"),
-        "s": ("c", "t2_outils_jardin", "west"), "q": ("c", "t2_brouette", "south"), "r": ("c", "t2_sacs_grain", "west"),
+        "s": ("c", "t2_outils_jardin", "west"), "q": ("c", "t2_brouette", "north"), "r": ("c", "t2_sacs_grain", "west"),
     }), mur=m.mur, cloison=blanc, sols=("d:carreaux_terre_cuite", "d:dallage_sable", "white_wool", "d:sable_tasse"), dehors="d:sable_tasse", plafond="d:bois_palmier")
     v.boite(19, 0, 3, 21, 0, 8, "white_wool")
     # véranda en palmier

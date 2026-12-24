@@ -128,6 +128,10 @@ def vertigny_tour_miroir(v, alea, o):
     for y in range(toit + 5, toit + 12):
         v.pose(20, y, 13, "chain")
     lierre(v, "tout", 0.16, y0=1, y1=60, epais=0.35, laisser_vitres=0.25, descend=True)
+    for z in range(16, 26):                                          # haut de la vitrine est : les carreaux tiennent
+        for y in (4, 5):
+            if v.lire(26, y, z) == 1:
+                v.pose(26, y, z, "glass")
     breches(v, o)
 
 

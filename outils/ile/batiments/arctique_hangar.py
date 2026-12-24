@@ -84,7 +84,7 @@ def avion(v, cx, y, z0, moteur_droit=True):
 
 @batiment("arctique_hangar", "arctique", (69, 26, 70), niveau=5, zones=("arctique",), cave=4, unique=True, variantes=2,
           note="hangar en arche enfoui sous la neige : bimoteur à skis, atelier, bureau en conteneurs, magasin de survie, voûte crevée au fond")
-@eclaire("c:lampe_grillagee", 5, hauteur=8)
+@eclaire("c:lampe_grillagee", 5, hauteur=8, maxi=30)
 def arctique_hangar(v, alea, o):
     v.notes["sol"] = "enterre"
     c, Z0, Z1, D, H0 = 34, 15, 58, 18, 15
@@ -187,7 +187,7 @@ def arctique_hangar(v, alea, o):
             h = 5.2 - 0.95 * math.hypot(x - c + 10, zz - Z0 - 6) + br[1, zz, x] * 0.4
             y = 1
             while h > 0.1 and v.lire(x, y, zz) == 1:
-                v.pose(x, y, zz, NEIGE if h >= 1 else "snow[layers=%d]" % max(1, int(h * 8)))
+                v.pose(x, y, zz, NEIGE if h >= 1 else COUCHE % max(1, int(h * 8)))
                 h -= 1
                 y += 1
     for x, y, zz in ((c - 8, 1, Z0 + 10), (c - 12, 1, Z0 + 11)):
@@ -234,8 +234,8 @@ def arctique_hangar(v, alea, o):
                         v.pose(x, k, zz, NEIGE)
                     f = int((t - int(t)) * 8)
                     if f:
-                        v.pose(x, int(t) + 1, zz, "snow[layers=%d]" % f)
+                        v.pose(x, int(t) + 1, zz, COUCHE % f)
                 elif n2[zz, x] > 0.1 and plein(v.lire(x, y, zz)):
-                    v.pose(x, y + 1, zz, "snow[layers=%d]" % int(1 + min(3, n2[zz, x] * 1.5)))
+                    v.pose(x, y + 1, zz, COUCHE % int(1 + min(3, n2[zz, x] * 1.5)))
     butte(v, hs)
     hors_circulation(v, c - 17, 4, Z0 + 1, c + 17, 14, Z1 - 1)

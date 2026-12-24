@@ -29,16 +29,17 @@ VOIES = [{"classe": "avenue", "points": _c((866.1, -661.9), (882, -645), (891, -
          {"classe": "rue", "points": _c((1128, -559), (1150, -567), (1174, -573), (1206, -587), (1236.3, -598.8))},
          {"classe": "piste", "points": _c((986.5, -368.9), (990, -398), (986, -428), (993, -452), (1000, -480), (1002, -508))}]
 POSES = [["sentinelle_portail", 0, 903, -580, 1, {"route": 1}],
-         ["sentinelle_etat_major", 0, 1009, -603, 0], ["sentinelle_infirmerie", 0, 955, -593, 0], ["sentinelle_baraquement_coursives", 0, 1070, -596, 0],
-         ["sentinelle_garage_blindes", 0, 947, -655, 0], ["sentinelle_depot_enterre", 0, 1004, -661, 0], ["sentinelle_generateurs", 0, 1078, -640, 0], ["sentinelle_stand_tir", 0, 1136, -653, 0],
+         ["sentinelle_etat_major", 0, 1009, -603, 0, {"degats": 1}], ["sentinelle_infirmerie", 0, 955, -593, 0], ["sentinelle_baraquement_coursives", 0, 1070, -596, 0],
+         ["sentinelle_garage_blindes", 0, 947, -655, 0, {"degats": 1}], ["sentinelle_depot_enterre", 0, 1004, -661, 0], ["sentinelle_generateurs", 0, 1078, -640, 0], ["sentinelle_stand_tir", 0, 1136, -653, 0],
          ["sentinelle_armurerie", 0, 955, -548, 2], ["sentinelle_refectoire", 0, 1072, -548, 2], ["sentinelle_baraquement_pavillon", 0, 1010, -491, 2], ["sentinelle_baraquement_pavillon", 1, 1066, -491, 2, {"degats": 2}],
          ["sentinelle_abri_radio", 0, 1134, -491, 2], ["sentinelle_heliport", 0, 938, -506, 0], ["militaire_helicoptere", 0, 943, -504, 1, {"chevauche": 1, "route": 1}],
          ["militaire_tente_tunnel", 0, 1140, -541, 1, {"genre": "pc"}], ["militaire_tente_tunnel", 1, 1140, -525, 1, {"genre": "dortoir"}], ["militaire_tente_tunnel", 2, 1140, -509, 1, {"genre": "soins", "degats": 1}],
          ["militaire_tente_carree", 0, 962, -466, 2, {"genre": "garde"}], ["militaire_tente_carree", 1, 1004, -546, 1, {"genre": "lits"}],
          ["sentinelle_mirador_beton", 0, 931, -659, 0], ["sentinelle_mirador_acier", 0, 1155, -558, 0], ["sentinelle_mirador_beton", 1, 1156, -465, 2], ["sentinelle_mirador_acier", 1, 931, -467, 2], ["sentinelle_mirador_acier", 0, 1056, -466, 2]]
-VUES = [["arrivee", 893, "+1.7", -590, 330, 0], ["portail", 899, "+1.7", -561, 270, 0], ["place_armes", 1033, "+1.7", -512, 180, -2], ["survol", 1048, "+75", -420, 180, 32], ["survol_nord", 900, "+60", -690, 305, 25],
-        ["rue_casernes", 1062, "+1.7", -560, 270, 0], ["garage", 966, "+1.7", -606, 180, 0], ["depot", 1020, "+2.5", -606, 190, 2], ["stand", 1150, "+1.7", -588, 180, 0], ["tentes", 1130, "+3", -520, 290, 6],
-        ["heliport", 985, "+6", -480, 105, 10], ["mirador", 1140, "+1.7", -575, 250, -14]]
+VUES = [["arrivee", 893, "+1.7", -590, 330, 0], ["portail", 899, "+1.7", -561, 270, 0], ["portail_de_haut", 884, "+18", -590, 315, 16], ["place_armes", 1033, "+1.7", -512, 180, -2],
+        ["place_de_haut", 1046, "+22", -478, 180, 20], ["garage", 966, "+1.7", -606, 180, 0], ["depot", 1020, "+2.5", -606, 190, 2], ["tentes", 1130, "+3", -520, 290, 6],
+        ["mirador", 1143, "+1.7", -543, 249, -20], ["archives", 1026.4, 90.62, -590.7, 118, 6], ["refectoire_creve", 1095.5, 90.62, -541.5, 120, 0],
+        ["fosse_du_garage", 966.5, 92.62, -626.5, 195, 16], ["soute_bleue", 1045.4, 90.62, -630.6, 145, 6], ["stand_de_tir", 1149.5, 89.62, -602.5, 180, 0]]
 
 
 def _place(m, x0, z0):

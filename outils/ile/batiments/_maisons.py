@@ -1027,61 +1027,129 @@ def _neige():
 VERTS = ("minecraft:grass_block", "minecraft:dirt", "minecraft:coarse_dirt", "minecraft:podzol", "minecraft:moss_block", "heraliz_decors:mousse_sol", "heraliz_decors:litiere", "minecraft:farmland", "minecraft:rooted_dirt")
 HERBES_ = ("grass", "fern", "tall_grass", "large_fern", "poppy", "dandelion", "oxeye_daisy", "azure_bluet", "cornflower", "rose_bush", "lilac", "peony", "allium", "white_tulip", "red_tulip", "wheat", "carrots", "potatoes",
            "beetroots", "sweet_berry_bush", "moss_carpet", "vine")
+_VITRES = ("glass", "verre", "vitr", "_door", "porte", "fenetre", "volet", "trapdoor", "lucarne")
+
+
+def _racine(c):
+    """« tuile_brune_escalier », « tuile_brune_dalle » et « tuile_brune » : même matière."""
+    for q in ("_stairs", "_slab", "_escalier", "_dalle", "_planks"):
+        if c.endswith(q):
+            return c[:-len(q)]
+    return c[:-1] if c.endswith(("bricks", "tiles")) else c
 
 
 def enneiger(v, alea, dose=2):
-    """Neige sur tout ce qui voit le ciel : pans de toit en escaliers et en dalles, terrasses et murs en couches, sol du jardin. dose 1 à 3 : 45, 80 ou 97 % des toits, par grandes plaques."""
+    """Neige sur tout ce qui voit le ciel. Toit en pente : une couverture d'un bloc d'épaisseur posée SUR le toit (la charpente garde sa couleur dessous, la rive et l'égout restent nus), avec de grandes trouées
+    là où la neige a glissé et autour des cheminées ; toit en dalles : dalles de neige ; terrasses et murs : couches fines ; sol du jardin : neige. dose 1 à 3 : 50, 88 ou 98 % des toits."""
     import numpy as np
+    from collections import Counter
     from scipy import ndimage as nd
-    m = _neige()
-    part = {1: .45, 2: .80, 3: .97}[int(dose)]
-    b = nd.gaussian_filter(alea.normal(size=(v.p + 24, v.l + 24)), 3.2)[12:-12, 12:-12]
-    s = np.quantile(b, 1 - part)
-    A = v.a
-    feu = np.zeros((v.p, v.l), bool)
-    haut = np.full((v.p, v.l), -1)
-    for z in range(v.p):
-        for x in range(v.l):
+    m, A, P, L = _neige(), v.a, v.p, v.l
+    part = {1: .50, 2: .88, 3: .98}[int(dose)]
+    haut, nat, inf = np.full((P, L), -9), np.zeros((P, L), np.int8), {}
+    for z in range(P):
+        for x in range(L):
             c = np.flatnonzero(A[:, z, x] > 1)
-            if len(c):
-                haut[z, x] = c[-1]
-    med = np.median(haut[haut >= 0]) if (haut >= 0).any() else 0
-    for z in range(v.p):                                                 # la neige fond autour d'une souche de cheminée
-        for x in range(v.l):
-            if haut[z, x] > 0:
-                w = haut[max(0, z - 2):z + 3, max(0, x - 2):x + 3]
-                feu[z, x] = haut[z, x] >= w.max() and (w < haut[z, x] - 1).mean() > .6 and haut[z, x] > med + 2
-    chaud = nd.binary_dilation(feu, iterations=2)
-    for z in range(v.p):
-        for x in range(v.l):
-            k = haut[z, x]
-            if k < 0:
+            if not len(c):
                 continue
-            y = int(k) - v.cave
-            n = v.nom_de(x, y, z)
-            base_, pr = B.decouper(n)
-            c = base_.split(":")[-1]
-            while y > 0 and c in HERBES_:                                # plantes d'été : enlevées
+            y = int(c[-1]) - v.cave
+            b_, pr = B.decouper(v.nom_de(x, y, z))
+            while y > 0 and b_.split(":")[-1] in HERBES_:                  # plantes d'été : enlevées
                 v.pose(x, y, z, "air")
                 y -= 1
-                n = v.nom_de(x, y, z)
-                base_, pr = B.decouper(n) if n else ("", {})
-                c = base_.split(":")[-1]
-            if not n or n.endswith(":air"):
+                b_, pr = B.decouper(v.nom_de(x, y, z)) if v.lire(x, y, z) > 1 else ("", {})
+            if not b_:
                 continue
-            if base_ in VERTS:
-                v.pose(x, y, z, "snow_block")
-                if y + 1 < v.h and v.lire(x, y + 1, z) == 0 and alea.random() < .35:
-                    v.pose(x, y + 1, z, "snow[layers=%d]" % int(alea.integers(1, 3)))
-                continue
-            if y < 1 or b[z, x] < s or (chaud[z, x] and dose < 3):
-                continue
-            if c.endswith(("_stairs", "_escalier")) and pr.get("half") == "bottom":
-                v.pose(x, y, z, avec(m.e, facing=pr["facing"], half="bottom", shape=pr.get("shape", "straight")))
-            elif c.endswith(("_slab", "_dalle")) and "type" in pr:
+            c = b_.split(":")[-1]
+            haut[z, x] = y
+            inf[z, x] = (b_, c, pr)
+            nat[z, x] = 1 if c.endswith(("_stairs", "_escalier")) and pr.get("half") == "bottom" else 2 if c.endswith(("_slab", "_dalle")) and "type" in pr else \
+                3 if B.DEFS[b_]["plein"] and "leaves" not in c and "loot" not in b_ and not any(q in c for q in _VITRES) else 4
+    # ---- le toit : les matières d'escaliers et de dalles les plus vues d'en haut, plus les blocs pleins de même matière qui les touchent
+    vus = Counter(_racine(inf[k][1]) for k in inf if haut[k] >= 2 and nat[k] in (1, 2))
+    fam = {k for k, n in vus.items() if n >= max(12, .10 * sum(vus.values()))}
+    pente = np.zeros((P, L), bool)
+    for k in inf:
+        pente[k] = haut[k] >= 2 and nat[k] in (1, 2) and _racine(inf[k][1]) in fam
+    croix = nd.generate_binary_structure(2, 1)
+    large = nd.binary_dilation(pente, croix)
+    for k in inf:
+        if large[k] and nat[k] == 3 and haut[k] >= 2 and _racine(inf[k][1]) in fam:
+            pente[k] = True
+    colle = v.nom.replace("neige_", "").startswith(("mitoyenne", "bourg_", "ville_immeuble"))
+    Hb = np.pad(haut, 1, mode="edge") if colle else np.pad(haut, 1, constant_values=-9)
+    bas = np.minimum(np.minimum(Hb[:-2, 1:-1], Hb[2:, 1:-1]), np.minimum(Hb[1:-1, :-2], Hb[1:-1, 2:]))
+    rive = haut - bas >= 3
+    med = np.median(haut[haut >= 0]) if (haut >= 0).any() else 0
+    feu = np.zeros((P, L), bool)                                         # la neige fond autour d'une souche de cheminée
+    for z, x in inf:
+        if haut[z, x] > med + 2:
+            w = haut[max(0, z - 2):z + 3, max(0, x - 2):x + 3]
+            feu[z, x] = haut[z, x] >= w.max() and (w < haut[z, x] - 1).mean() > .6
+    chaud = nd.binary_dilation(feu, croix, iterations=2)
+    b = nd.gaussian_filter(alea.normal(size=(P + 30, L + 30)), 3.6)[15:-15, 15:-15]
+    b = b / max(1e-6, b.std())
+    dedans = pente & ~rive
+    couvert = dedans
+    if dedans.any():
+        bt = b + .05 * np.minimum(nd.distance_transform_edt(~(rive & pente)), 6)        # la neige glisse d'abord près du bord
+        couvert = dedans & (bt >= np.quantile(bt[dedans], 1 - part)) & ~(chaud & (dose < 3))
+        for _ in range(3):                                               # ni marche seule, ni trou d'un bloc
+            f = nd.uniform_filter(couvert.astype(float), 3) / np.maximum(nd.uniform_filter(dedans.astype(float), 3), 1e-6)
+            couvert = dedans & (f > .5) & ~(chaud & (dose < 3))
+    s = np.quantile(b, 1 - part)
+    V4 = ((1, 0), (-1, 0), (0, 1), (0, -1))
+
+    def vitre(x, y, z):
+        return any(any(q in v.nom_de(x + dx, y, z + dz) for q in _VITRES) for dx, dz in V4 if v.lire(x + dx, y, z + dz) > 1)
+
+    pose = np.full((P, L), -9)                                           # dessus de la couverture posée sur les marches
+    for z, x in zip(*np.nonzero(couvert & (nat == 1))):
+        z, x = int(z), int(x)
+        y, (b_, c, pr) = int(haut[z, x]), inf[z, x]
+        dx, dz = VEC[pr["facing"]][0], VEC[pr["facing"]][-1]
+        zz, xx, t = z + dz, x + dx, y + 1
+        if 0 <= zz < P and 0 <= xx < L and pente[zz, xx] and 1 <= haut[zz, xx] - y <= 3:
+            t = int(haut[zz, xx])
+        if t >= v.h or any(not v.libre(x, q, z) for q in range(y + 1, t + 1)) or any(vitre(x, q, z) for q in range(y + 1, t + 1)):
+            continue
+        for q in range(y + 1, t):
+            v.pose(x, q, z, m.p)
+        v.pose(x, t, z, avec(m.e, facing=pr["facing"], half="bottom", shape=pr.get("shape", "straight")))
+        pose[z, x] = t
+    for z, x in inf:
+        y, (b_, c, pr) = int(haut[z, x]), inf[z, x]
+        if b_ in VERTS:
+            v.pose(x, y, z, "snow_block")
+            n = int((b[z, x] - .5) * 2.5)
+            if n > 0 and y + 1 < v.h and v.lire(x, y + 1, z) == 0:
+                v.pose(x, y + 1, z, "d:couche_neige[niveau=%d]" % min(3, n))
+            continue
+        if y < 1 or nat[z, x] in (0, 1, 4) or (chaud[z, x] and dose < 3):
+            continue
+        cotes = [int(pose[z + dz, x + dx]) for dx, dz in V4 if 0 <= z + dz < P and 0 <= x + dx < L and pose[z + dz, x + dx] > -9]
+        if pente[z, x] and nat[z, x] == 2:
+            if cotes and pr["type"] == "bottom" and max(cotes) == y:     # dalle de faîtage entre deux pans couverts
+                v.pose(x, y, z, m.p)
+            elif cotes and pr["type"] != "bottom" and y + 1 < v.h and v.libre(x, y + 1, z):
+                v.pose(x, y + 1, z, "d:couche_neige[niveau=3]")
+            elif couvert[z, x]:
                 v.pose(x, y, z, avec(m.d, type=pr["type"]) if pr["type"] != "double" else m.p)
-            elif B.DEFS[base_]["plein"] and "leaves" not in c and y + 1 < v.h and v.lire(x, y + 1, z) <= 1:
-                v.pose(x, y + 1, z, "snow[layers=%d]" % int(1 + min(3, max(0, (b[z, x] - s) * 6))))
+                if v.libre(x, y - 1, z) and v.libre(x, y - 2, z) and v.libre(x, y - 3, z):                     # vu de dessous, le toit garde sa matière
+                    v.pose(x, y - 1, z, avec(b_, type="top"))
+            continue
+        if couvert[z, x] and nat[z, x] == 3 and not cotes and any(0 <= z + dz < P and 0 <= x + dx < L and couvert[z + dz, x + dx] and nat[z + dz, x + dx] == 2 for dx, dz in V4):
+            v.pose(x, y, z, m.p)                                         # bloc plein pris dans un toit en dalles (au droit d'un pignon)
+            continue
+        if y + 1 >= v.h or not v.libre(x, y + 1, z):
+            continue
+        if nat[z, x] == 2:
+            if b[z, x] >= s:
+                v.pose(x, y, z, avec(m.d, type=pr["type"]) if pr["type"] != "double" else m.p)
+        elif cotes and max(cotes) == y + 1 and pente[z, x]:
+            v.pose(x, y + 1, z, m.p)
+        elif cotes or b[z, x] >= s:
+            v.pose(x, y + 1, z, "d:couche_neige[niveau=%d]" % (3 if cotes else 2 if rive[z, x] else int(1 + min(4, max(0, (b[z, x] - s) * 2.2)))))
 
 
 def maison(nom, genre, taille, butin=None, scenes=None, **k):

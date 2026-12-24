@@ -152,7 +152,7 @@ def phare(v, alea, o):
     echanger(v, {"t1_etagere_garage": "t2_etagere_garage_penchee", "t1_pots_peinture": "t2_etagere_garage", "t1_vestiaire": "t2_casiers_ecole_ouverts", "t2_etagere_conserves": "nourriture2_etagere_conserves_penchee", "nourriture2_loot_nourriture_4": None})
     fouiller(v, {"bureau_travail": "t3"})
     ranger(v, (cx - 4, 31, cz - 4, cx + 4, cz + 4), ["t3_classeur_ouvert"])
-    eclairer(v, (cx - 5, 1, cz - 5, cx + 5, 36, cz + 5), "d:lampe_urgence", 4, 8)
+    eclairer(v, (cx - 5, 1, cz - 5, cx + 5, 36, cz + 5), "d:lampe_urgence", 6, 10)
 
 
 @batiment("maison_gardien", "maritime", (31, 18, 27), niveau=1, zones=("phare",), cave=3, unique=True, variantes=1,

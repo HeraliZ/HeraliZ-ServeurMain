@@ -56,6 +56,25 @@ def hauteurs(v, pente=.38, bas=.45, haut=.9):
         b["opts"]["y"] = int(np.floor(y + .3)) - 1
 
 
+def garages_accessibles(v, J):
+    """Un garage a sa rue devant lui, à une pente de voiture : sinon il disparaît (après hauteurs)."""
+    voie = np.isin(v.zv, (1, 2, 3))
+
+    def refuse(b):
+        if b.get("parent") is None or "garage" not in b["nom"] or b["opts"].get("y") is None:
+            return False
+        f = U.fiche(b["nom"], b["graine"], b["q"], {k: o for k, o in b["opts"].items() if k not in ("chevauche", "route", "y")})
+        x, z, face, _ = sorted(f.entrees or [(b["l"] // 2, b["p"] // 2, U.FACES[b["q"]], True)], key=lambda e: not e[3])[0]
+        a, c = b["z"] - v.z0 + int(z), b["x"] - v.x0 + int(x)
+        dx, dz = {"south": (0, 1), "north": (0, -1), "west": (-1, 0), "east": (1, 0)}[face]
+        for k in range(0, 14):
+            p, q = a + dz * k, c + dx * k
+            if 0 <= p < v.H and 0 <= q < v.W and voie[p, q]:
+                return abs(float(v.top[p, q]) - b["opts"]["y"] - 1) > 1.2 + .28 * k
+        return False
+    return J.retirer(v, refuse)
+
+
 def adoucir(v, codes=("terre",), portee=5, graine=3):
     """Bords irréguliers aux cours de terre (jamais un rectangle net) : l'herbe y rentre par langues."""
     b = nd.gaussian_filter(np.random.default_rng(graine).normal(size=(v.H, v.W)), 1.6)
@@ -84,7 +103,7 @@ def bosquets(v, J, famille, pas=9, seuil=.1, graine=5, marge=6, taille=(4.2, 1.6
         if any((j - p) ** 2 + (i - q) ** 2 < pas * pas for dj in (-1, 0, 1) for di in (-1, 0, 1) for p, q in pris.get((c[0] + dj, c[1] + di), ())):
             continue
         f = a.choice(fam)
-        k = min(len(F[f]) - 2, max(1, int(a.gauss(taille[0] + taille[1] * min(2, b[j, i]), 1.6))))
+        k = min(len(F[f]) - 2 if f in F else 9, max(1, int(a.gauss(taille[0] + taille[1] * min(2, b[j, i]), 1.6))))
         if J.arbre(v, i + v.x0, j + v.z0, f, k, 5):
             pris.setdefault(c, []).append((j, i))
             n += 1
@@ -267,26 +286,16 @@ def details(v, J, decal=0, hiver=False, styles=("chalet", "pavillon", "maison", 
     return faits
 
 
-def arbres_modeles(v):
-    """Aucun arbre en cubes de feuilles : une essence sans modèle (batiments/_arbres3d.py) est remplacée par la plus proche qui en a un ; un buisson sans modèle est ôté. Les arbres morts n'ont pas de feuilles : ils restent."""
-    import sys
-    b = str(U.ILE / "batiments")
-    if b not in sys.path:
-        sys.path.insert(1, b)
-    from _arbres3d import FICHES
-    esp = {"chene": "chene", "hetre": "hetre", "bouleau": "bouleau", "saule": "saule", "pin": "pin", "sapin": "epicea", "sapin_neige": "epicea_neige"}
-    autre = {"hetre": "chene", "bouleau": "chene", "saule": "chene", "pin": "sapin", "sapin_neige": "sapin"}
-    F, out, n = U.formes(), [], 0
-    for e in v.des.obj:
-        if e[0] == "arbre":
-            f = e[3]
-            if f.startswith("buisson") and "buisson" not in FICHES:
+def sans_rouge(v):
+    """Le propriétaire n'aime pas les maisons toutes rouges : on prend une autre variante du même bâtiment quand son mur dominant est rouge."""
+    n = 0
+    for b in v.b:
+        if "rouge" not in b["sig"][1]:
+            continue
+        for g in sorted(range(6), key=lambda g: sum(U.signature(b["nom"], g)[1] == w["sig"][1] for w in v.b if abs(w["x"] - b["x"]) + abs(w["z"] - b["z"]) < 70)):
+            s = U.signature(b["nom"], g)
+            if "rouge" not in s[1]:
+                b["graine"], b["sig"] = g, s
                 n += 1
-                continue
-            if f in esp and esp[f] not in FICHES and f in autre:
-                e[3] = autre[f]
-                e[4] = min(int(e[4]), len(F[e[3]]) - 1)
-                n += 1
-        out.append(e)
-    v.des.obj = out
+                break
     return n

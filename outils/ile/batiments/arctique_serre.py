@@ -58,7 +58,7 @@ def arctique_serre(v, alea, o):
                 if terre and r < 0.45:
                     v.pose(x, y + 1, z, "dead_bush")
                 elif f < -0.7:
-                    v.pose(x, y + 1, z, "snow[layers=%d]" % int(min(6, 1 + -f * 2 + r)))
+                    v.pose(x, y + 1, z, COUCHE % int(min(6, 1 + -f * 2 + r)))
             elif terre:
                 r = alea.random()
                 if r < 0.30:
@@ -91,10 +91,10 @@ def arctique_serre(v, alea, o):
                     v.pose(x, yy, z, "air")
     for x in range(6, 11):
         for z in range(7, 12):
-            if v.lire(x, y + 1, z) in (1,) or v.nom_de(x, y + 1, z).startswith("minecraft:snow["):
+            if v.lire(x, y + 1, z) in (1,) or v.nom_de(x, y + 1, z).startswith(COUCHE_NOM):
                 n = int(9 - 2.2 * math.hypot(x - 8, z - 9))
                 if n > 0:
-                    v.pose(x, y + 1, z, "snow[layers=%d]" % min(8, n) if n < 8 else NEIGE)
+                    v.pose(x, y + 1, z, COUCHE % min(8, n) if n < 8 else NEIGE)
     # ------------------------------------------------------------------ local technique (cuves, pompe, semis), portes
     v.piece(28, y, z0, 33, y + 5, 12, mur=PB, sol=TL, plafond=PG)
     arete(v, rect(28, z0, 33, 12), y + 5, "d:panneau_polaire_gris_escalier", "bottom")

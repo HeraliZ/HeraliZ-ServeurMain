@@ -15,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import blocs as B  # noqa: E402
 from registre import batiment  # noqa: E402
 from volume import VEC, OPP, DROITE, GAUCHE  # noqa: E402,F401
-from _bunker import (Salle, passage, porte, garde, objet, bruit, bruit3, roche, grotte, butte_fine, planter, etancher, oublier, combler, cellules, rehausser, alleger)  # noqa: E402,F401
+from _bunker import (Salle, passage, porte, garde, objet, bruit, bruit3, roche, grotte, butte_fine, planter, etancher, oublier, combler, cellules, rehausser, alleger, eclairer_noirs)  # noqa: E402,F401
 import _industrie as I  # noqa: E402
 
 N1, N2 = -11, -22                                                               # planchers des deux étages
@@ -44,6 +44,11 @@ def mine_combe(v, al, o):
     if not o.get("vide"):
         alleger(v, 54)
     combler(v, 10, 40, ("d:filon_fer", "d:filon_charbon", "coarse_dirt"))
+    if not o.get("vide"):
+        def lampe(x, y, z, h):
+            v.pose(x, y, z, "d:lampe_mineur[pose=plafond,facing=south]")
+            return True
+        v.notes["lampes_ajoutees"] = eclairer_noirs(v, 3, lampe, boite=(1, -v.cave, 1, v.l - 2, -1, v.p - 2), maxi=120)
 
 
 # ================================================================================================ le fond : outils
@@ -394,7 +399,9 @@ def f_recette(v, al, g):
     s.a(4, 11, "touret_cable", "south")
     s.a(16, 6, "papiers_au_sol", "south")
     s.a(3, 9, "papiers_au_sol", "east")
-    lampes(v, [(48, 29), (56, 28), (64, 29), (48, 39), (57, 40), (64, 39)], N1 + 6)
+    lampes(v, [(48, 29), (52, 28), (56, 28), (60, 28), (64, 29), (48, 34), (64, 34), (48, 39), (52, 40), (57, 40), (61, 40), (64, 39)], N1 + 6)
+    s.a(2, 13, "d:projecteur[pose=sol]", "west")
+    s.a(18, 3, "d:projecteur[pose=sol]", "east")
 
 
 def lampes(v, pts, y, bloc="d:lampe_mineur[pose=plafond,facing=south]"):
@@ -766,6 +773,20 @@ def c_recette(v, al, o):
     for x, z in ((48, 38), (56, 28), (56, 41), (64, 34)):
         I.objet(v, x, 9, z, "neon_plafonnier" if (x, z) != (56, 28) else "neon_plafonnier_eteint", "east") if v.libre(x, 9, z) else None
     puits(v)
+    for x in range(52, 61):                                                      # bande rayée autour de la trémie
+        for z in range(30, 39):
+            if (x in (52, 60) or z in (30, 38)) and v.lire(x, 0, z) > 1:
+                v.pose(x, 0, z, RAYURES)
+    # ce qui attendait de descendre : bois d'étai sous la mezzanine, outils, wagonnets, casiers
+    for y, z0, z1 in ((1, 27, 30), (2, 28, 29)):
+        for z in range(z0, z1 + 1):
+            for x in range(46, 49):
+                if v.libre(x, y, z):
+                    v.pose(x, y, z, BOIS + "[axis=x]")
+    for x, z, n, f in ((46, 32, "etagere_mine", "east"), (46, 34, "etagere_mine", "east"), (48, 36, "d:tas_charbon[taille=moyen]", "south"), (62, 35, "etagere_atelier", "west"), (65, 35, "etabli_outils", "west"), (66, 41, "casiers_ecole", "west"),
+                       (66, 40, "casiers_ecole_ouverts", "west"), (52, 41, "touret_cable", "north"), (53, 42, "touret_cable", "north"), (61, 27, "c:palettes", "south"), (60, 27, "c:palettes", "south"), (61, 41, "chaise_bois_renversee", "south"),
+                       (50, 31, "papiers_au_sol", "south"), (62, 38, "papiers_au_sol", "east"), (56, 27, "d:siege_gare", "south"), (57, 27, "d:siege_gare", "south"), (58, 27, "d:siege_gare", "south")):
+        place(v, x, 1, z, n, f)
     for x, z, c in [(x, 30, "s") for x in range(53, 60)] + [(60, z, "o") for z in range(31, 38)] + [(x, 38, "n") for x in range(55, 60)] + [(52, z, "e") for z in range(31, 36)]:
         if v.libre(x, 1, z):
             garde(v, x, 1, z, c)

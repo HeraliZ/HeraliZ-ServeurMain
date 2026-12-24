@@ -666,6 +666,22 @@ def quai(v, rue, cote, d0, d1, loin=22, parapet="parapet", sol="paves", escalier
 
 
 # ------------------------------------------------------------------------------------------------ cours et abords des immeubles et des grands bâtiments
+def seuil_arriere(v, b, lo, rangs=3, ecart=1.1):
+    """Terrain en pente derrière une maison : trois rangs de plain-pied avec la porte de derrière, le jardin rattrape ensuite la pente tout seul (nappe tendue)."""
+    y = b["opts"].get("y")
+    if y is None:
+        return False
+    l = [lo.m(i, j) for j in range(-lo.p - rangs + 1, -lo.p + 1) for i in range(lo.w) if lo.dedans(i, j)]
+    l = [(x, z) for x, z in l if v.pris[z - v.z0, x - v.x0] == 0 and v.zv[z - v.z0, x - v.x0] == 0 and not v.eau[z - v.z0, x - v.x0]]
+    if len(l) < lo.w or abs(float(np.median([v.sol[z - v.z0, x - v.x0] for x, z in l])) - (y + 1)) <= ecart:
+        return False
+    for x, z in l:
+        v.des.plats.append([x, z, x, z, y + 1])
+        v.des.fixe[z - v.z0, x - v.x0] = True
+        v.des.sol[z - v.z0, x - v.x0] = SOL["dalles"]
+    return True
+
+
 def cour(v, b):
     """Cour arrière d'un immeuble ou d'une maison mitoyenne : sol dur, murs, poubelles, vélos, un arbre, du linge."""
     lo, al = Lot(v, b), seme(v, b, "cour")
@@ -679,6 +695,7 @@ def cour(v, b):
             for k in range(1, 9):
                 lo.sol(i, j - k, i + 1, j - k, "dalles", prendre=True)
     v.des.nappe |= (v.lot == lo.n) & (v.zv == 0)
+    seuil_arriere(v, b, lo)
     # devant et sur les côtés, jusqu'au trottoir : du dur, jamais une bande d'herbe entre la façade et la rue
     x0, z0 = lo.m(0, -p // 2)
     jj, ii = np.nonzero((v.lot == lo.n) & (v.zv == 0) & (v.D < 7.5))
@@ -1101,8 +1118,8 @@ def promenade(v, rue, cote, d0, d1, larg=6, parapet="parapet", sol="dalles", arb
     return m
 
 
-def plage(v, poly, al=None, n=26, surprises=(("t3_sac_secours", 1), ("t4_sac_marin", 1), ("t3_caisse_securite_civile", 1))):
-    """Vie de la plage : parasols, transats, barques, valises échouées, bois flotté, deux ou trois belles trouvailles."""
+def plage(v, poly, al=None, n=26, surprises=(("t3_sac_secours", 1), ("t4_sac_marin", 1), ("t3_caisse_securite_civile", 1)), rangs=0):
+    """Vie de la plage : parasols, transats, barques, valises échouées, bois flotté, deux ou trois belles trouvailles. rangs : carrés de transats alignés, à moitié défaits."""
     al = al or random.Random(graine_de(v.id, str(poly[0]), "plage"))
     m = v.masque(poly) & (v.zv == 0) & ~v.eau & (v.pris == 0) & np.isin(v.mat0, (5, 10, 1, 12))
     if hasattr(v.des, "quai"):
@@ -1112,11 +1129,29 @@ def plage(v, poly, al=None, n=26, surprises=(("t3_sac_secours", 1), ("t4_sac_mar
     c = np.argwhere((d > 2) & (v.mat0 == 5)).tolist()
     al.shuffle(c)
     pose = []
-    l = ["parasol", "transats", "transats", "barque", "valise", "bois", "epave", "glaciere", "filet", "bouee", "chateau"]
+    l = ["transats", "barque", "valise", "epave", "parasol", "glaciere", "filet", "bouee", "transats", "chateau"]
 
     def loin(j, i, r):
         return all((j - a) ** 2 + (i - b) ** 2 >= r * r for a, b in pose)
     k = 0
+    for _ in range(rangs):                                              # carrés de transats loués à la journée, laissés en plan
+        for j, i in c:
+            if d[j, i] < 9 or not loin(j, i, 34):
+                continue
+            for a in range(-1, 2):
+                for b in range(-3, 4):
+                    jj, ii = j + a * 5, i + b * 5
+                    if not (0 <= jj < v.H and 0 <= ii + 1 < v.W) or not m[jj, ii] or not m[jj, ii + 1] or al.random() < .22:
+                        continue
+                    x, z = ii + v.x0, jj + v.z0
+                    f = "south" if al.random() < .8 else al.choice(("east", "west", "north"))
+                    v.des.objet("m", x, z, "transat", f)
+                    if al.random() < .55:
+                        v.des.objet("m", x + 1, z, "parasol", "south")
+                    if al.random() < .16:
+                        v.des.objet("c", x + 2, z, al.choice(("t2_glaciere", "t1_sac_a_main", "t2_sac_sport", "t1_valise_ouverte", "t1_caisses_biere")), al.choice(("south", "north", "east", "west")))
+                    pose.append((jj, ii))
+            break
     for nom, nb in surprises:
         for _ in range(nb):
             for j, i in c:
@@ -1143,8 +1178,6 @@ def plage(v, poly, al=None, n=26, surprises=(("t3_sac_secours", 1), ("t4_sac_mar
             v.des.objet("c", x, z, al.choice(("t1_valise_ouverte", "t2_valise", "t1_sac_a_main")), f)
         elif t == "glaciere":
             v.des.objet("c", x, z, "t2_glaciere", f)
-        elif t == "bois":
-            v.des.objet("arbre", x, z, "couche_oak", al.randrange(4), 3)
         elif t == "epave":
             v.des.objet("c", x, z, "t2_caisse_peche", f)
         elif t == "filet":
@@ -1493,6 +1526,11 @@ def angles(v, noms=("ville_angle_cafe", "ville_angle_quincaillerie"), maxi=6, li
                         z = cz - f.p - t2 if q in (0, 1) else cz + t2
                         x, z = int(round(x)), int(round(z))
                         if v.rect_ok(x, z, f.l, f.p, 0, 1, 4.0) is None:
+                            i, j = x - v.x0, z - v.z0                    # les DEUX façades doivent border une rue
+                            bas = v.D[j + f.p - 1 if q in (0, 1) else j, i:i + f.l]
+                            cote = v.D[j:j + f.p, i + f.l - 1 if q in (0, 3) else i]
+                            if float(np.median(bas)) > 5.5 or float(np.median(cote)) > 5.5:
+                                continue
                             mieux = (t1 + t2 + pen, nom, x, z, q)
                             break
         if mieux and mieux[0] < 40 + 30:
@@ -1629,3 +1667,16 @@ def annexes_au_sec(v, ecart=1.7):
         y = b["opts"]["y"] + 1
         return abs(float(np.median(s)) - y) > ecart or float(np.percentile(s, 92)) - y > ecart + .9 or y - float(np.percentile(s, 8)) > ecart + .9
     return retirer(v, refuse)
+
+
+def arbres_modeles(v):
+    """Aucun arbre en cubes de feuilles : chaque arbre devient une essence modelée (U.REMPLACE dit laquelle, au moment de l'assemblage) ; ce qui n'a pas de modèle est ôté. Rend le nombre d'arbres gardés."""
+    F, out, n = U.formes(), [], 0
+    for e in v.des.obj:
+        if e[0] == "arbre":
+            if U.modele(e[3]) is None and (e[3] not in F or e[3].startswith("buisson")):
+                continue
+            n += 1
+        out.append(e)
+    v.des.obj = out
+    return n

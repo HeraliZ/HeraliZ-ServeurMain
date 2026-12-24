@@ -1,8 +1,7 @@
 """Port-Margot, les bâtiments publics du port : capitainerie (salle à carte verte), douane, bar du port."""
-import math
 
 from registre import batiment
-from _maritime import AIR, VEC, OPP, Repere, abimer, anneau, cheminee, colimacon, combles, fenetre, garde_ronde, gros_oeuvre, lucarne, rond, vers_centre
+from _maritime import AIR, VEC, OPP, Repere, abimer, anneau, cheminee, colimacon, combles, fenetre, gros_oeuvre, rond
 from _maritime_meubles import echanger, eclairer, fouiller, ranger
 from _salles import porte_a_carte, salle
 
@@ -154,7 +153,7 @@ def capitainerie(v, alea, o):
     v.conteneur(9, 1, 7, "t3_etagere_scelles_tombee", "south")
     fouiller(v, {"etagere_archives": "t3", "etagere_archives_penchee": "t3", "cartons_eventres": "t2", "bureau_travail": "t2|t3", "classeur_ouvert": "t2", "comptoir_accueil": ("t2", 1), "table_tactique": "t4"})
     ranger(v, (cx - 5, F + 1, cz - 5, cx + 5, cz + 5), ["t3_pupitre_commande"])
-    eclairer(v, (cx - 5, 1, cz - 5, cx + 5, F + 4, cz + 5), "d:lampe_urgence", 4, 8); eclairer(v, (2, 1, 4, 14, 9, 15), "d:lampe_urgence", 4, 6)
+    eclairer(v, (cx - 5, 1, cz - 5, cx + 5, F + 4, cz + 5), "d:lampe_urgence", 6, 10); eclairer(v, (2, 1, 4, 14, 9, 15), "d:lampe_urgence", 6, 8)
     v.entree(12, Z1 + 3, "south"); v.entree(0, 9, "west", principale=False)
 
 
@@ -315,6 +314,6 @@ def bar_port(v, alea, o):
                  "t2_tonneau": ("t2_tonneau", None), "t2_casier_vin": ("t2_casier_vin", "t2_casier_vin"), "t2_commode": None})
     ranger(v, (6, -4, 2, 11, 7), ["nourriture3_etagere_conserves"]); ranger(v, (6, -4, 2, 11, 7), ["nourriture1_etagere_conserves_tombee"], milieu=True)
     fouiller(v, {"cuisine_meuble_bas": "nourriture2", "cuisine_evier": "t1", "cuisine_meuble_casse": "nourriture1", "table_chevet": "t2"})
-    eclairer(v, (2, -4, 2, 12, 7, 11), "d:lampe_urgence", 4, 3)
+    eclairer(v, (2, -4, 2, 12, 7, 11), "d:lampe_urgence", 6, 5)
     v.entree(7, Z1 + 4, "south"); v.entree(9, 0, "north", principale=False)
     abimer(v, o, (4, 5, 2.5), (1, 1, 9, "west", 3, 3), "west")

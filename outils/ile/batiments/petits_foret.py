@@ -383,7 +383,7 @@ def petit_planque_deserteur(v, alea, o):
     herbes(v, 12, ("fern", "grass", "fern"))
 
 
-def _gros_chene(v, cx, cz, r, y1, branches, haut, tronc="oak_wood"):
+def _gros_chene(v, cx, cz, r, y1, branches, haut, tronc="dark_oak_wood"):
     """Très gros arbre : tronc carré de côté 2r+1 (r=0 : un bloc), racines, charpentières ; un houppier modelé au bout de chaque branche et un grand au sommet."""
     e = tronc
     v.boite(cx - r, 0, cz - r, cx + r, y1, cz + r, tronc)
@@ -534,8 +534,7 @@ def petit_abri_contrebandier(v, alea, o):
 @batiment("petit_tombe", "petit", (14, 13, 12), niveau=1, zones=F + ("pre", "sommet"), cave=2, note="tombe isolée sous un vieux chêne ; une seconde fosse est creusée, vide")
 def petit_tombe(v, alea, o):
     chene(v, 9, 5, 13, 1, .85)
-    for a, b in ((1, 0), (-1, 0), (0, 1)):
-        v.pose(9 + a, 1, 5 + b, "oak_wood")
+    v.pose(10, 1, 6, "d:rocher[taille=petit]"); plante(v, 8, 4, "fern"); plante(v, 10, 4, "fern")
     tache(v, 5, 7, 3.6, 2.8, [("dirt", .5), ("d:litiere", 1)])
     # la tombe : terre levée, bordure de pierres, deux planches clouées en croix
     v.pose(4, 1, 6, "d:couche_terre[niveau=5]"); v.pose(4, 1, 7, "d:couche_terre[niveau=4]"); v.pose(4, 0, 6, "dirt"); v.pose(4, 0, 7, "dirt")

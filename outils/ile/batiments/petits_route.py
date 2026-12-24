@@ -116,6 +116,7 @@ def petit_bus_travers(v, alea, o):
 def petit_camion_renverse(v, alea, o):
     v.notes["sol"], v.notes["axe_route"] = "pilotis", 8
     poser_grand(v, 3, 1, 6, "semi_remorque_couche", "west")
+    v.vide(12, 1, 6, 16, 3, 9); v.conteneur(14, 1, 7, "t2_semi_remorque_couche_arriere", "west")          # l'arrière éventré se fouille
     _tache_sang(v, 1, 8); _tache_sang(v, 1, 9, "trainee", "south"); _tache_sang(v, 1, 10, "gouttes")
     # cargaison : elle s'est ouverte comme une boîte, tout a glissé vers l'est
     for x, z, e in ((18, 5, "orange_wool"), (22, 9, "orange_wool"), (19, 11, "orange_wool"), (23, 4, "orange_wool")):
@@ -530,7 +531,8 @@ def _sillon(v, x0, x1, cz, pente=.0, large=2.4, graine=None):
 def _tronc_brise(v, x, z, h, l, f, e="spruce_wood"):
     """Arbre cassé net à h blocs, le haut couché vers f sur l blocs."""
     dx, dz = VEC[f]
-    v.boite(x, 1, z, x, h, z, e)
+    if not modele(v, x, z, "arbre_mort", h, 1, .5):                        # souche éclatée, modelée
+        v.boite(x, 1, z, x, h, z, e)
     for i in range(1, l + 1):
         X, Z = x + dx * (i + 1), z + dz * (i + 1)
         if v.dedans(X, 1, Z) and v.lire(X, 1, Z) in (0, 1):

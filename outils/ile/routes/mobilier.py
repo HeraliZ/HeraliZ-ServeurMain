@@ -220,7 +220,6 @@ def poser(V,v,T,general=None):
     S=Sol(T,V)
     if general and general.get('gares'): gares(V,v,S,general['gares'])
     n=len((general or {}).get('routes',()))
-    for r in v.routes: culees(V,v,r,S,0)
     for j,r in enumerate(v.routes[:n]):
         if r.genre not in('nationale','departementale','piste'): continue
         b=Bord(v,j,r,None)

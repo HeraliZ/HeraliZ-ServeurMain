@@ -96,7 +96,7 @@ def arctique_passerelles(v, alea, o):
         d = abs(z - (15 - oz))
         n = int(5 - d * 0.8 + (x - (85 - ox)) * 0.9 + b[1, z, x])
         if n > 0 and v.lire(x, y + 1, z) == 1:
-            v.pose(x, y + 1, z, "snow[layers=%d]" % min(5, n))
+            v.pose(x, y + 1, z, COUCHE % min(5, n))
     v.pose(87 - ox, y, 15 - oz, "air"); v.pose(87 - ox, y, 14 - oz, "air")
     v.pose(83 - ox, y + 3, 16 - oz, "d:cables_pendants")
     # ------------------------------------------------------------------ dedans

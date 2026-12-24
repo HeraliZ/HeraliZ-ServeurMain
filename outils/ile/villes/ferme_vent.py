@@ -11,12 +11,12 @@ VOIES = [{"classe": "chemin", "points": [[731.8, -936.4], [723, -949], [708, -96
          {"classe": "chemin", "points": [[708, -960], [726, -970], [744, -981], [759, -991]]},
          {"classe": "chemin", "points": [[668, -978], [650, -972], [634, -962], [621, -957]]},
          {"classe": "sentier", "points": [[690, -968], [698, -988], [701, -1010], [700, -1034]]}]
-# mât de chaque éolienne : (x, z, plancher, angle des pales, options)
-MATS = [(636, -1044, 95, 15, {}), (700, -1048, 89, 48, {"guet": 1}), (616, -968, 95, 95, {"casse": 1}), (692, -984, 95, 70, {}), (763, -1003, 93, 30, {})]
-POSES = [["eolienne", i, x - 25, z - 10, 0, dict(o, angle=a, y=y, route=1)] for i, (x, z, y, a, o) in enumerate(MATS)] + \
+# mât de chaque éolienne : (x, z, plancher, pale en l'air ou en bas, options)
+MATS = [(636, -1044, 95, 1, {}), (700, -1048, 89, 0, {"guet": 1}), (616, -968, 95, 1, {"casse": 1}), (692, -984, 95, 0, {}), (763, -1003, 93, 1, {})]
+POSES = [["eolienne", i, x - 25, z - 10, 0, dict(o, haut=a, y=y, route=1)] for i, (x, z, y, a, o) in enumerate(MATS)] + \
         [["eolienne_couchee", 0, 636, -944, 0, {"route": 1}], ["eolienne_poste", 0, 727, -968, 1, {"route": 1}]]
-VUES = [["entree", 736, "+1.7", -930, 150, -8], ["couchee", 668, "+3", -910, 170, 4], ["pied", 692, "+1.7", -962, 180, -42], ["haut", 730, "+42", -930, 130, 14], ["nacelle", 700, 131.7, -1050, 0, 4], ["poste", 720, "+1.7", -952, 235, -2],
-        ["mat_couche_dedans", 653, 96.7, -931, 270, 2]]
+VUES = [["entree", 736, "+1.7", -930, 150, -8], ["couchee", 668, "+3", -910, 170, 4], ["pied", 692, "+1.7", -962, 180, -42], ["haut", 730, "+42", -930, 130, 14], ["nacelle", 699.2, 131.7, -1052.5, 350, 6], ["poste", 720, "+1.7", -952, 235, -2],
+        ["mat_couche_dedans", 649, 96.6, -930.5, 270, 0]]
 
 
 def amenager(T, poses):

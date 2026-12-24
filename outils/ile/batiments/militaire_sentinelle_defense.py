@@ -2,7 +2,7 @@
 import math
 
 from _militaire import *  # noqa: F401,F403
-from _militaire import batiment, avec, etage, escalier_u, parement, coin, ventilation, lampes, rail, rampe, garde_corps, sacs, abimer, socle, bandeau, hazard, arche, pignon, profil, hors_jeu, alea_choix, porte_salle, engin, butte, loger, Volume, disque, cylindre  # noqa: F401
+from _militaire import batiment, avec, etage, coin, ventilation, lampes, rail, rampe, sacs, socle, hazard, arche, pignon, porte_salle, engin, butte, loger, Volume  # noqa: F401
 
 VUES = {"sentinelle_portail": [("Arrivée par la route", 20.0, 2.62, 41.0, 180, 2), ("La chicane", 14.5, 2.62, 30.0, 200, 6), ("Poste de garde", 34.4, 2.62, 18.4, 130, 8)],
         "sentinelle_mirador_beton": [("Cabine", 8.4, 15.62, 8.4, 135, 10)], "sentinelle_mirador_acier": [("Plate-forme", 8.6, 11.62, 8.6, 140, 12)],
@@ -36,10 +36,11 @@ def sentinelle_portail(v, alea, o):
     v.boite(12, 9, 17, 27, 9, 19, "d:beton_banche_dalle[type=bottom]")
     for x in (14, 19, 25):
         v.pose(x, 6, 18, "d:projecteur[pose=plafond,facing=south]")
-    v.pose(19, 8, 19, "d:lampe_rouge_fixe[facing=south]")
+    v.pose(19, 8, 19, "d:projecteur[pose=mur,facing=south]")
     # barrières levantes : une baissée, une levée cassée ; grille coulissante à demi ouverte
     for x in range(15, 20):
-        v.pose(x, 1, 23, "d:barrage_routier[facing=south]") if x % 2 else None
+        if x % 2:
+            v.pose(x, 1, 23, "d:barrage_routier[facing=south]")
     v.boite(14, 1, 23, 14, 1, 23, S)
     v.boite(25, 1, 14, 25, 1, 14, S)
     for i in range(5):
@@ -52,7 +53,8 @@ def sentinelle_portail(v, alea, o):
     for x, z in ((21, 38), (24, 38), (13, 30), (26, 27), (27, 33)):
         v.pose(x, 1, z, "u:herisson[facing=%s]" % ("south" if x % 2 else "east"))
     for x in list(range(4, 13)) + list(range(27, 36)):
-        v.pose(x, 1, 24, "u:barbeles[facing=south]") if x % 2 == 0 else None
+        if x % 2 == 0:
+            v.pose(x, 1, 24, "u:barbeles[facing=south]")
     # nid de mitrailleuse à l'ouest
     sacs(v, [(8, 26), (8, 27), (8, 28), (9, 29), (10, 29), (11, 29), (12, 28), (12, 27)], 1, 2)
     v.pose(10, 2, 29, AIR)
@@ -224,12 +226,14 @@ def sentinelle_mirador_acier(v, alea, o):
         yy = Y + 5.5 - (z - 1) * 0.1
         for x in range(1, 12):
             v.pose(x, int(yy), z, "d:tole_grise_dalle[type=%s]" % ("top" if yy % 1 >= .5 else "bottom"))
-    v.pose(6, Y + 4, 1, "d:projecteur[pose=plafond,facing=north]") if v.lire(6, Y + 5, 1) > 1 else None
+    if v.lire(6, Y + 5, 1) > 1:
+        v.pose(6, Y + 4, 1, "d:projecteur[pose=plafond,facing=north]")
     v.pose(4, Y + 4, 6, "d:lampe_suspendue[taille=petit]")
     for x, z, n, f in ((3, 3, "t5_mitrailleuse_trepied", "north"), (3, 8, "t4_caisse_munitions_bois", "east"), (9, 3, "t5_poste_observation", "north"), (5, 9, "t4_rations", "north"), (3, 5, "t4_sac_a_dos", "east")):
         coin(v, x, Y + 1, z, n, f)
     v.pose(5, 1, 6, "u:filet_camouflage[facing=south]")
-    coin(v, 5, 1, 5, "t4_jerricans", "south") if v.libre(5, 1, 5) else None
+    if v.libre(5, 1, 5):
+        coin(v, 5, 1, 5, "t4_jerricans", "south")
     v.entree(11, 13, "south")
 
 
@@ -262,7 +266,7 @@ def sentinelle_abri_radio(v, alea, o):
     v.boite(11, 0, 20, 14, 0, 22, LINO)
     v.vide(12, 1, 20, 13, 3, 22)
     v.boite(11, 3, 15, 14, 3, 16, N)
-    v.pose(12, 2, 15, "d:lampe_rouge_fixe[facing=south]")
+    v.pose(12, 2, 15, "d:projecteur[pose=mur,facing=south]")
     # butte de sable, dégagée devant l'entrée
     butte(v, 3, 4, 23, 15, 3.9, 0.62, garder=lambda x, z: 11 <= x <= 14 and z >= 15 or 25 <= x <= 29 and 6 <= z <= 10)
     v.boite(8, 4, 8, 8, 6, 8, "u:tuyau[axis=y]")
@@ -270,7 +274,7 @@ def sentinelle_abri_radio(v, alea, o):
     # mât de treillis, socle, clôture basse ; antennes
     v.boite(26, -2, 7, 28, 0, 9, P)
     v.boite(27, 1, 8, 27, 18, 8, "d:treillis_acier")
-    v.pose(27, 19, 8, "d:lampe_rouge_fixe[facing=up]")
+    v.pose(27, 19, 8, "lightning_rod[facing=up]")
     for y, dx, dz in ((14, 1, 0), (12, -1, 0), (16, 0, 1)):
         v.pose(27 + dx, y, 8 + dz, "d:antenne_parabolique[facing=%s]" % {(1, 0): "east", (-1, 0): "west", (0, 1): "south"}[(dx, dz)])
     for x, z, n, f in ((25, 14, "parabole_sol", "south"), (29, 18, "antenne_mobile", "south"), (20, 21, "antenne_mobile", "west"), (24, 20, "t5_groupe_electrogene", "south"), (29, 13, "t5_caisse_transmissions", "west"), (17, 19, "t4_filet_camouflage", "south")):
@@ -309,7 +313,8 @@ def _depot(v):
     v.vide(7, 1, 28, 11, 4, 29)
     v.boite(6, 1, 30, 6, 4, 30, "d:conteneur_porte_gris[facing=south]")
     v.boite(12, 1, 30, 12, 4, 30, "d:conteneur_porte_gris[facing=south]")
-    v.pose(9, 6, 30, "d:lampe_rouge_fixe[facing=south]")
+    v.pose(9, 6, 30, "d:projecteur[pose=mur,facing=south]")
+    v.pose(28, 5, 23, "d:lampe_rouge_fixe[facing=down]")             # lampe d'alarme (rougit la lumière à 20 blocs) : devant la porte bleue seulement
     for x, z, n, f in ((4, 8, "t4_etagere_militaire", "east"), (4, 11, "etagere_militaire", "east"), (4, 14, "t5_etagere_militaire_penchee", "east"), (4, 17, "t4_etagere_militaire", "east"), (4, 21, "t5_rack_obus", "east"),
                        (14, 9, "munitions5_etagere_militaire", "west"), (14, 12, "t4_etagere_militaire", "west"), (14, 15, "etagere_militaire", "west"), (14, 18, "t5_etagere_militaire", "west"), (13, 22, "t4_etagere_militaire_tombee", "west"),
                        (8, 12, "t5_caisse_munitions_lourdes", "south"), (9, 13, "t4_caisse_obus", "south"), (8, 17, "t5_caisse_mortier", "south"), (7, 24, "t4_caisses_militaires_renversees", "south"), (4, 25, "t3_extincteurs", "east")):
@@ -396,8 +401,10 @@ def sentinelle_generateurs(v, alea, o):
         v.pose(31, 1, z, "d:grillage_haut")
     for x in range(27, 32):
         v.pose(x, 1, 5, "d:grillage_haut")
-        v.pose(x, 1, 14, "d:grillage_haut") if x != 29 else None
-    v.pose(27, 3, 9, "d:panneau_danger[facing=east]") if v.libre(27, 3, 9) else None
+        if x != 29:
+            v.pose(x, 1, 14, "d:grillage_haut")
+    if v.libre(27, 3, 9):
+        v.pose(27, 3, 9, "d:panneau_danger[facing=east]")
     # cuve de gazole dehors, à l'ouest
     v.boite(0, 0, 6, 2, 0, 13, P)
     for z in range(7, 13):
@@ -422,7 +429,7 @@ def sentinelle_heliport(v, alea, o):
         for x in range(cx - R, cx + R + 1):
             a, b = abs(x - cx), abs(z - cz)
             if a + b <= R * 1.42:
-                bord = a == R or b == R or a + b >= int(R * 1.42) - 0
+                bord = a == R or b == R or a + b >= int(R * 1.42)
                 r = math.hypot(x - cx, z - cz)
                 e = BETON_P
                 if bord:
