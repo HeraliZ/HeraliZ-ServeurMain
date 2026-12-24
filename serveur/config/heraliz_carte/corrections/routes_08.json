@@ -1,0 +1,21 @@
+{
+ "id": "routes_08",
+ "titre": "Rue du tunnel : carrefour ouvert",
+ "pourquoi": "Deux rangées d’herbe et un trottoir barraient le carrefour.",
+ "monde": "minecraft:overworld",
+ "changements": [
+  [-455, 82, -283, "minecraft:grass_block[snowy=false]", "minecraft:smooth_stone"],
+  [-454, 82, -284, "minecraft:smooth_stone", "minecraft:green_wool"],
+  [-454, 82, -283, "minecraft:grass_block[snowy=false]", "minecraft:green_wool"],
+  [-453, 82, -285, "minecraft:smooth_stone", "minecraft:green_wool"],
+  [-453, 82, -284, "minecraft:smooth_stone", "minecraft:green_wool"],
+  [-453, 82, -283, "minecraft:grass_block[snowy=false]", "minecraft:green_wool"],
+  [-452, 82, -285, "minecraft:smooth_stone", "minecraft:green_wool"],
+  [-452, 82, -284, "minecraft:grass_block[snowy=false]", "minecraft:black_wool"],
+  [-452, 82, -283, "minecraft:grass_block[snowy=false]", "minecraft:green_wool"],
+  [-451, 82, -284, "minecraft:grass_block[snowy=false]", "minecraft:smooth_stone"],
+  [-451, 82, -283, "minecraft:grass_block[snowy=false]", "minecraft:smooth_stone"],
+  [-450, 82, -284, "minecraft:grass_block[snowy=false]", "minecraft:smooth_stone"],
+  [-450, 82, -283, "minecraft:grass_block[snowy=false]", "minecraft:smooth_stone"]
+ ]
+}

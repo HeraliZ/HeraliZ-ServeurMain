@@ -1,0 +1,786 @@
+{
+ "_lisez_moi": [
+  "Corrections de la carte (serveur/config/heraliz_carte/corrections) : photo de chaque endroit, pose de tout, nouvelle photo, annulation d'une seule. Écrit par un programme de l'atelier du 24/12."
+ ],
+ "options": {
+  "vue": 8,
+  "largeur": 1600
+ },
+ "depart": 120,
+ "etapes": [
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "gamemode spectator @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "console": "cycle pause"
+  },
+  {
+   "console": "cycle heure 12:00"
+  },
+  {
+   "console": "weather clear 100000"
+  },
+  {
+   "console": "carte corrections"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1676.5 102.0 1649.0 0 38"
+  },
+  {
+   "attendre": 130
+  },
+  {
+   "regard": [
+    0,
+    38
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "nature_01_avant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -498.0 118.0 -319.0 0 38"
+  },
+  {
+   "attendre": 130
+  },
+  {
+   "regard": [
+    0,
+    38
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "nature_02_avant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1844.0 89.4 1784.4 0 38"
+  },
+  {
+   "attendre": 130
+  },
+  {
+   "regard": [
+    0,
+    38
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "nature_03_avant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1173.5 111.9 -568.5 0 38"
+  },
+  {
+   "attendre": 130
+  },
+  {
+   "regard": [
+    0,
+    38
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "nature_04_avant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1796.0 99.0 1713.5 0 38"
+  },
+  {
+   "attendre": 130
+  },
+  {
+   "regard": [
+    0,
+    38
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "nature_05_avant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1871.5 99.0 807.0 0 38"
+  },
+  {
+   "attendre": 130
+  },
+  {
+   "regard": [
+    0,
+    38
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "nature_06_avant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1008.5 102.0 -463.0 0 38"
+  },
+  {
+   "attendre": 130
+  },
+  {
+   "regard": [
+    0,
+    38
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "nature_07_avant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -539.0 108.0 -415.0 0 38"
+  },
+  {
+   "attendre": 130
+  },
+  {
+   "regard": [
+    0,
+    38
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "nature_08_avant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1154.0 84.7 607.2 0 38"
+  },
+  {
+   "attendre": 130
+  },
+  {
+   "regard": [
+    0,
+    38
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "nature_09_avant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1376.0 112.0 663.0 0 38"
+  },
+  {
+   "attendre": 130
+  },
+  {
+   "regard": [
+    0,
+    38
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "routes_01_avant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 392.5 94.0 1277.8 0 38"
+  },
+  {
+   "attendre": 130
+  },
+  {
+   "regard": [
+    0,
+    38
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "routes_02_avant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1341.0 108.0 419.5 0 38"
+  },
+  {
+   "attendre": 130
+  },
+  {
+   "regard": [
+    0,
+    38
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "routes_03_avant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 951.5 78.4 1175.2 0 38"
+  },
+  {
+   "attendre": 130
+  },
+  {
+   "regard": [
+    0,
+    38
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "routes_04_avant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1180.5 83.7 -339.7 0 38"
+  },
+  {
+   "attendre": 130
+  },
+  {
+   "regard": [
+    0,
+    38
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "routes_05_avant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -94.0 77.2 1187.9 0 38"
+  },
+  {
+   "attendre": 130
+  },
+  {
+   "regard": [
+    0,
+    38
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "routes_06_avant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -350.0 92.7 -340.2 0 38"
+  },
+  {
+   "attendre": 130
+  },
+  {
+   "regard": [
+    0,
+    38
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "routes_07_avant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -452.5 92.4 -294.2 0 38"
+  },
+  {
+   "attendre": 130
+  },
+  {
+   "regard": [
+    0,
+    38
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "routes_08_avant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1027.0 108.0 1076.5 0 38"
+  },
+  {
+   "attendre": 130
+  },
+  {
+   "regard": [
+    0,
+    38
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "routes_09_avant"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1452.0 86.6 836.6 0 38"
+  },
+  {
+   "attendre": 130
+  },
+  {
+   "regard": [
+    0,
+    38
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "routes_10_avant"
+  },
+  {
+   "console": "carte corrections poser tout"
+  },
+  {
+   "attendre": 700
+  },
+  {
+   "console": "carte corrections"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1676.5 102.0 1649.0 0 38"
+  },
+  {
+   "attendre": 130
+  },
+  {
+   "regard": [
+    0,
+    38
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "nature_01_apres"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -498.0 118.0 -319.0 0 38"
+  },
+  {
+   "attendre": 130
+  },
+  {
+   "regard": [
+    0,
+    38
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "nature_02_apres"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1844.0 89.4 1784.4 0 38"
+  },
+  {
+   "attendre": 130
+  },
+  {
+   "regard": [
+    0,
+    38
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "nature_03_apres"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1173.5 111.9 -568.5 0 38"
+  },
+  {
+   "attendre": 130
+  },
+  {
+   "regard": [
+    0,
+    38
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "nature_04_apres"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1796.0 99.0 1713.5 0 38"
+  },
+  {
+   "attendre": 130
+  },
+  {
+   "regard": [
+    0,
+    38
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "nature_05_apres"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1871.5 99.0 807.0 0 38"
+  },
+  {
+   "attendre": 130
+  },
+  {
+   "regard": [
+    0,
+    38
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "nature_06_apres"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1008.5 102.0 -463.0 0 38"
+  },
+  {
+   "attendre": 130
+  },
+  {
+   "regard": [
+    0,
+    38
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "nature_07_apres"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -539.0 108.0 -415.0 0 38"
+  },
+  {
+   "attendre": 130
+  },
+  {
+   "regard": [
+    0,
+    38
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "nature_08_apres"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1154.0 84.7 607.2 0 38"
+  },
+  {
+   "attendre": 130
+  },
+  {
+   "regard": [
+    0,
+    38
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "nature_09_apres"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1376.0 112.0 663.0 0 38"
+  },
+  {
+   "attendre": 130
+  },
+  {
+   "regard": [
+    0,
+    38
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "routes_01_apres"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 392.5 94.0 1277.8 0 38"
+  },
+  {
+   "attendre": 130
+  },
+  {
+   "regard": [
+    0,
+    38
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "routes_02_apres"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1341.0 108.0 419.5 0 38"
+  },
+  {
+   "attendre": 130
+  },
+  {
+   "regard": [
+    0,
+    38
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "routes_03_apres"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 951.5 78.4 1175.2 0 38"
+  },
+  {
+   "attendre": 130
+  },
+  {
+   "regard": [
+    0,
+    38
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "routes_04_apres"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1180.5 83.7 -339.7 0 38"
+  },
+  {
+   "attendre": 130
+  },
+  {
+   "regard": [
+    0,
+    38
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "routes_05_apres"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -94.0 77.2 1187.9 0 38"
+  },
+  {
+   "attendre": 130
+  },
+  {
+   "regard": [
+    0,
+    38
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "routes_06_apres"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -350.0 92.7 -340.2 0 38"
+  },
+  {
+   "attendre": 130
+  },
+  {
+   "regard": [
+    0,
+    38
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "routes_07_apres"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -452.5 92.4 -294.2 0 38"
+  },
+  {
+   "attendre": 130
+  },
+  {
+   "regard": [
+    0,
+    38
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "routes_08_apres"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 1027.0 108.0 1076.5 0 38"
+  },
+  {
+   "attendre": 130
+  },
+  {
+   "regard": [
+    0,
+    38
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "routes_09_apres"
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1452.0 86.6 836.6 0 38"
+  },
+  {
+   "attendre": 130
+  },
+  {
+   "regard": [
+    0,
+    38
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "routes_10_apres"
+  },
+  {
+   "console": "carte corrections annuler routes_10"
+  },
+  {
+   "attendre": 100
+  },
+  {
+   "console": "carte corrections"
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j -1452.0 86.6 836.6 0 38"
+  },
+  {
+   "attendre": 130
+  },
+  {
+   "regard": [
+    0,
+    38
+   ]
+  },
+  {
+   "attendre": 12
+  },
+  {
+   "capture": "routes_10_annulee"
+  },
+  {
+   "console": "carte corrections poser routes_10"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "console": "diag etat"
+  },
+  {
+   "attendre": 40
+  },
+  {
+   "console": "save-all flush"
+  },
+  {
+   "attendre": 200
+  },
+  {
+   "fin": true
+  }
+ ]
+}

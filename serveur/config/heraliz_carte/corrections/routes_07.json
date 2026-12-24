@@ -1,0 +1,24 @@
+{
+ "id": "routes_07",
+ "titre": "Quartier nord de Belcourt-Est : carrefour ouvert",
+ "pourquoi": "Un trottoir barrait le carrefour entre la rue du quartier et la route.",
+ "monde": "minecraft:overworld",
+ "changements": [
+  [-353, 82, -329, "minecraft:grass_block[snowy=false]", "minecraft:smooth_stone"],
+  [-352, 82, -330, "minecraft:grass_block[snowy=false]", "minecraft:green_wool"],
+  [-352, 82, -329, "minecraft:grass_block[snowy=false]", "minecraft:smooth_stone"],
+  [-352, 82, -328, "minecraft:grass_block[snowy=false]", "minecraft:smooth_stone"],
+  [-351, 82, -330, "minecraft:grass_block[snowy=false]", "minecraft:green_wool"],
+  [-351, 82, -329, "minecraft:grass_block[snowy=false]", "minecraft:green_wool"],
+  [-351, 82, -328, "minecraft:smooth_stone", "minecraft:green_wool"],
+  [-350, 82, -330, "minecraft:grass_block[snowy=false]", "minecraft:black_wool"],
+  [-350, 82, -329, "minecraft:smooth_stone", "minecraft:green_wool"],
+  [-350, 82, -328, "minecraft:smooth_stone", "minecraft:green_wool"],
+  [-349, 82, -331, "minecraft:grass_block[snowy=false]", "minecraft:smooth_stone"],
+  [-349, 82, -330, "minecraft:grass_block[snowy=false]", "minecraft:green_wool"],
+  [-349, 82, -329, "minecraft:smooth_stone", "minecraft:green_wool"],
+  [-348, 82, -330, "minecraft:grass_block[snowy=false]", "minecraft:smooth_stone"],
+  [-348, 82, -329, "minecraft:smooth_stone", "minecraft:green_wool"],
+  [-347, 82, -329, "minecraft:smooth_stone", "minecraft:green_wool"]
+ ]
+}

@@ -1,0 +1,24 @@
+{
+ "id": "routes_06",
+ "titre": "Quartier nord de Bellerive : la rue rejoint la route",
+ "pourquoi": "La rue s’arrêtait à deux blocs de la route.",
+ "monde": "minecraft:overworld",
+ "changements": [
+  [-98, 65, 1199, "minecraft:grass_block[snowy=false]", "minecraft:smooth_stone"],
+  [-97, 65, 1199, "minecraft:grass_block[snowy=false]", "minecraft:smooth_stone"],
+  [-97, 65, 1200, "minecraft:grass_block[snowy=false]", "minecraft:smooth_stone"],
+  [-96, 65, 1199, "minecraft:grass_block[snowy=false]", "minecraft:green_wool"],
+  [-96, 65, 1200, "minecraft:grass_block[snowy=false]", "minecraft:smooth_stone"],
+  [-95, 65, 1199, "minecraft:grass_block[snowy=false]", "minecraft:green_wool"],
+  [-95, 65, 1200, "minecraft:grass_block[snowy=false]", "minecraft:green_wool"],
+  [-94, 65, 1200, "minecraft:grass_block[snowy=false]", "minecraft:green_wool"],
+  [-93, 65, 1199, "minecraft:andesite", "minecraft:green_wool"],
+  [-93, 65, 1200, "minecraft:grass_block[snowy=false]", "minecraft:black_wool"],
+  [-92, 65, 1199, "minecraft:andesite", "minecraft:green_wool"],
+  [-92, 65, 1200, "minecraft:grass_block[snowy=false]", "minecraft:smooth_stone"],
+  [-91, 65, 1199, "minecraft:grass_block[snowy=false]", "minecraft:smooth_stone"],
+  [-91, 65, 1200, "minecraft:grass_block[snowy=false]", "minecraft:smooth_stone"],
+  [-90, 65, 1199, "minecraft:grass_block[snowy=false]", "minecraft:smooth_stone"],
+  [-90, 66, 1199, "minecraft:grass", "minecraft:air"]
+ ]
+}
