@@ -43,6 +43,8 @@ ECHANGES.update({                                                        # simpl
     "munitions3_loot_munitions_4": ("munitions3_casier_militaire_ouvert",), "munitions4_loot_munitions_6": ("munitions4_casier_militaire_ouvert",), "munitions5_loot_munitions_7": ("munitions5_casier_militaire_ouvert",)})
 ECHANGES = {a: tuple(n for n in ([b] if isinstance(b, str) else b) if n in CONT) for a, b in ECHANGES.items() if a in CONT}
 
+LAIDS = re.compile("_loot_(civil|campagne|militaire|police|prison|crash|chasse|nourriture|munitions|medical)_|casier_gris|casier_rouge|^t4_caisse_medicale$|^t4_sac_infirmier$")     # remplacés partout, pas seulement dans les pièces pauvres
+
 # ------------------------------------------------------------------------------------------------ à quoi sert une pièce, d'après ce qui y est déjà
 INDICES = [(k, re.compile(m)) for k, m in (
     ("cuisine", "cuisine_|cuisiniere|evier|refrigerateur|frigo|vaisselier|micro_ondes"), ("soins", "lit_hopital|perfusion|pharmacie|medic|brancard|paravent|trousse_s|table_operations|fauteuil_roulant|autopsie|mortuaire|chariot_soins"),
@@ -193,10 +195,10 @@ def _ilots(v, q, combien, alea):
 
 
 # ------------------------------------------------------------------------------------------------ vieilles caisses -> meubles neufs
-def _echanger(v, q, alea):
-    """Les vieux conteneurs de la pièce deviennent des meubles neufs du même niveau, à la même place ou en s'étendant le long du même mur."""
+def _echanger(v, loot, alea):
+    """Ces vieux conteneurs deviennent des meubles neufs du même niveau, à la même place ou en s'étendant le long du même mur."""
     faits = 0
-    for x, y, z, nom in list(q.loot):
+    for x, y, z, nom in list(loot):
         l = list(ECHANGES.get(nom, ()))
         if not l or (x, y, z, nom) not in [tuple(e) for e in v.loot]:
             continue
@@ -284,13 +286,19 @@ def _garnir(v, nom, genre, niveau, trace):
     avant = Q.vu(v)
     if not avant.any():
         return 0
-    ps, interdits = Q.pieces(v, 9, avant), _interdits(v)
-    l_ = [q for q in ps if _permise(q, interdits)]
-    if not l_:
-        return 0
+    interdits = _interdits(v)
     e = v.alea.bit_generator.state["state"]["state"]
     alea = np.random.default_rng([zlib.crc32(nom.encode()), int(e) & 0xFFFFFFFF])
     n0 = len(v.loot)
+    laids = [l for l in v.loot if LAIDS.search(l[3]) and not any(b[0] <= l[0] <= b[3] and b[1] <= l[1] <= b[4] and b[2] <= l[2] <= b[5] for b in interdits)]
+    if laids:
+        etat_ = _etat(v)
+        if _echanger(v, laids, alea) and _perdu(v, avant).any():
+            _remettre(v, etat_)
+    ps = Q.pieces(v, 9, avant)
+    l_ = [q for q in ps if _permise(q, interdits)]
+    if not l_:
+        return 0
     droit = int(0.09 * n0 + float(alea.random()))                        # conteneurs de plus, au total
     par_etage = {}
     for q in ps:
@@ -399,7 +407,7 @@ def _une(v, q, zone, choix, part, niveau, nom, faites, trace, pep, alea):
         regl["pepite"] = True
         if f == "archives":
             o["poste"] = False
-    _echanger(v, q, alea)
+    _echanger(v, q.loot, alea)
     k = dict(o, butin=part, desordre=2, regl=regl)
     if f not in ("classe",):
         k["niveau"] = max(1, niv)

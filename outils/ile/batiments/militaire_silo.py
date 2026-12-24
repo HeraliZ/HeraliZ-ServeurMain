@@ -3,7 +3,7 @@ Quatre accès : le bâtiment d'entrée (sud), l'escalier du puits à ciel ouvert
 import math
 
 from _militaire import *  # noqa: F401,F403
-from _militaire import batiment, avec, etage, escalier_u, coin, ventilation, lampes, rail, rampe, garde_corps, sacs, hazard, porte_salle, disque, butte, nervures, cone, B, VEC, OPP  # noqa: F401
+from _militaire import batiment, avec, etage, escalier_u, coin, ventilation, lampes, rail, rampe, garde_corps, sacs, hazard, porte_salle, disque, butte, nervures, ogive, B, VEC, OPP  # noqa: F401
 
 CX, CZ = 48, 84                                                      # axe du puits
 RA, RI, RE = 8.3, 11.5, 13.5                                         # bord des passerelles, paroi, dehors du tube
@@ -137,8 +137,8 @@ def _passerelles(v):
 
 
 # ------------------------------------------------------------------------------------------------ circulations
-def _couloir(v, x0, z0, x1, z1, y, h=4, sol="d:sol_prison", bas=None, nerv=5, filets=True):
-    """Galerie droite (intérieur donné, coins compris) : murs de béton nervurés, plancher à y. Ce qui est déjà ouvert le reste."""
+def _couloir(v, x0, z0, x1, z1, y, h=4, sol="d:sol_prison", bas=None, nerv=5, filets=True, eteintes=()):
+    """Galerie droite (intérieur donné, coins compris) : murs de béton nervurés, plancher à y, une réglette tous les six blocs. Ce qui est déjà ouvert le reste."""
     est_ouest = x1 - x0 > z1 - z0
     for x in range(x0 - 1, x1 + 2):
         for z in range(z0 - 1, z1 + 2):
@@ -148,6 +148,10 @@ def _couloir(v, x0, z0, x1, z1, y, h=4, sol="d:sol_prison", bas=None, nerv=5, fi
                 if v.lire(x, yy, z) != 1:
                     v.pose(x, yy, z, sol if dedans and yy == y else bas if bas and y < yy <= y + 2 else e)
     v.vide(x0, y + 1, z0, x1, y + h, z1)
+    a0, a1 = (x0, x1) if est_ouest else (z0, z1)
+    for i, a in enumerate(range(a0 + min(3, (a1 - a0) // 2), a1 + 1, 6)):
+        x, z = (a, (z0 + z1) // 2) if est_ouest else ((x0 + x1) // 2, a)
+        v.pose(x, y + h, z, "d:neon_plafonnier%s[facing=%s]" % ("_eteint" if i in eteintes else "", "south" if est_ouest else "east"))
     if filets:
         bords = [(x, z) for x in range(x0, x1 + 1) for z in (z0, z1)] if est_ouest else [(x, z) for z in range(z0, z1 + 1) for x in (x0, x1)]
         for x, z in bords:
@@ -171,7 +175,8 @@ def _escaliers(v, x, z, vers, ys, haut):
         for i in range(5):                                           # plancher sous la volée suivante
             for j in (0, 1):
                 v.pose(x + dx * i + rx * j, y1, z + dz * i + rz * j, PALIER)
-        v.pose(x + dx * 6 + rx * 2, y + 9, z + dz * 6 + rz * 2, "d:lampe_urgence")
+        for h in (4, 9):                                             # un projecteur au mur du palier de retour, un autre en haut de la volée
+            v.pose(x + dx * 6 + rx * 2, y + h + 1, z + dz * 6 + rz * 2, "d:projecteur[pose=mur,facing=%s]" % OPP[vers])
 
 
 def _escalier_entree(v):
@@ -268,6 +273,7 @@ def _niveau_haut(v):
                             "j": "etagere_conserves n", "w": "cartons_archives n"}, 51, 98, sol="d:carrelage_vert", sols=[(52, 99, 73, 107, "d:linoleum_vert")], **D)
     nervures(v, 23, 99, 44, 107, A1, 4, 5)
     nervures(v, 52, 99, 73, 106, A1, 4, 6)
+    lampes(v, A1 + 4, [(33, 112), (40, 112), (54, 101)])
     for x in (57, 65):                                               # deux poteaux au milieu du réfectoire
         v.boite(x, A1 + 1, 103, x, A1 + 4, 103, P)
 
@@ -412,14 +418,15 @@ def _machines(v):
     for x, z, n, f in ((65, 74, "cuve_inox", "south"), (73, 74, "t4_etagere_atelier", "south"), (83, 74, "t4_futs", "south"), (74, 94, "t4_etabli_outils", "north"), (77, 94, "t4_etagere_atelier_penchee", "north"), (80, 94, "etagere_atelier", "north"), (67, 94, "t5_groupe_electrogene", "north"),
                        (75, 81, "t2_servante", "west"), (86, 77, "d:vanne_volant", "west"), (65, 78, "d:extincteur_mural", "east"), (86, 79, "touret_cable", "west")):
         coin(v, x, SEC + 1, z, n, f)
-    lampes(v, A2 - 1, [(73, 77), (73, 84), (79, 88), (67, 88), (85, 84)], eteintes=(1,))
+    lampes(v, A2 - 1, [(73, 77), (73, 84), (79, 88), (67, 88), (85, 84), (84, 77)], eteintes=(1,))
+    lampes(v, SEC + 3, [(70, 93), (76, 93), (83, 93)], eteintes=(1,))  # sous la mezzanine
     v.boite(60, SEC - 1, 82, 63, SEC + 4, 86, N)                     # passage du puits
     _percer(v, 60, 83, 64, 85, SEC)
     # niveau 2, par-dessus
     haut = ["++++++++++++++++++++++++",
             "+U,..U,..+A.a.A.+R,..r.+",
             "+,,..,,..+......+......+",
-            "+........+......+......+",
+            "+........+......+.w,...+",
             "+........+......+......+",
             "+........o......+......+",
             "+........+......+......+",
@@ -438,7 +445,7 @@ def _machines(v):
             "++++oo++++++++++++++++++"]
     etage(v, A2, 4, haut, {"U": "transformateur s", "A": "armoire_electrique s", "a": "armoire_electrique_ouverte s", "R": "t5_etagere_militaire s", "r": "t5_armoire_fusils_ouverte s", "j": "t4_jerricans n", "e": "touret_cable n", "n": "chaise_bureau_renversee n",
                             "B": "lit_superpose s", "T": "table_cuisine s", "x": "chaise_bois n", "S": "t4_sac_a_dos w", "C": "casier_militaire s", "c": "casier_militaire_ouvert n", "G": "canape_use n", "p": "poubelle_bureau n", "M": "t5_bureau_militaire n", "k": "classeur_metal n",
-                            "K": "t5_caisse_transmissions n"}, 64, 74, mur=N, cloison=N, bas=BLEU, hbas=2, porte="b:door_office", lum=0.45, plafond=N, sol="d:sol_prison", pas=6)
+                            "K": "t5_caisse_transmissions n", "w": "table_tactique s"}, 64, 74, mur=N, cloison=N, bas=BLEU, hbas=2, porte="b:door_office", lum=0.45, plafond=N, sol="d:sol_prison", pas=6)
     v.boite(60, A2 - 1, 82, 63, A2 + 5, 86, N)
     _percer(v, 60, 83, 63, 85, A2)
     _couloir(v, 68, 94, 69, 97, A2, h=3, bas=BLEU, filets=False)     # des mécaniciens aux archives
@@ -536,7 +543,7 @@ def _ogives(v):
         if not la:
             v.pose(11, SEC + 1, z, "d:tole_larmee_dalle[type=bottom]")
             continue
-        cone(v, 11, SEC + 1, z, 5, K)
+        ogive(v, 11, SEC + 1, z, K)
     v.boite(22, SEC, 80, 22, SEC + 6, 88, N)
     v.boite(22, SEC, 81, 22, SEC + 5, 81, P)
     v.boite(22, SEC, 87, 22, SEC + 5, 87, P)
@@ -588,7 +595,7 @@ def _pompes(v):
     v.vide(39, SEC + 1, 65, 39, SEC + 3, 66)
     for x, z, n, f in ((57, 56, "t4_etagere_atelier", "west"), (57, 60, "armoire_electrique", "west"), (57, 61, "armoire_electrique_ouverte", "west"), (57, 65, "etagere_atelier_penchee", "west")):
         coin(v, x, EAU + 1, z, n, f)
-    lampes(v, -24, [(46, 57), (46, 65), (52, 60)], eteintes=(1,))
+    lampes(v, -24, [(46, 57), (46, 65), (52, 60), (52, 68)], eteintes=(1,))
 
 
 def _axe(z):

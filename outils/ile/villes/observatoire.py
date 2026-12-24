@@ -7,8 +7,8 @@ for _p in (str(ILE), str(ILE / "batiments"), str(ILE / "routes"), str(ILE / "ter
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-VOIES = [{"classe": "place", "mat": "gravier", "points": [[-402, -616], [-392, -612], [-388, -600], [-391, -588], [-402, -584], [-403, -600]]},
-         {"classe": "sentier", "points": [[-396, -586], [-398, -574], [-406, -564], [-418, -560], [-430, -563]]}]
+VOIES = [{"classe": "place", "mat": "gravier", "y": 202.0, "points": [[-402, -616], [-392, -612], [-388, -600], [-391, -588], [-402, -584], [-403, -600]]},
+         {"classe": "sentier", "points": [[-395, -592], [-397, -576], [-406, -564], [-418, -560], [-430, -563]]}]
 POSES = [["observatoire", 0, -433, -622, 3, {"route": 1}]]
 VUES = [["arrivee", -389, "+1.7", -594, 60, -10], ["coupole", -396, "+4", -628, 40, -8], ["dedans_telescope", -426, 208.6, -609, 270, -14], ["archives", -429, 203.6, -582, 180, 4], ["terrasse", -422, 212.7, -590, 200, 4], ["belvedere", -418, "+1.7", -561, 0, 12]]
 

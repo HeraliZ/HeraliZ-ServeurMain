@@ -1,6 +1,6 @@
 """Ponts droits du réseau général : chaque traversée est reprise à la main (axe, rive à rive), les approches sont recalculées en courbes douces, les routes voisines raccrochées.
 refaire_ponts.py            : calcule et écrit cache/reseau_essai.json + planches/neufs_N.jpg
-refaire_ponts.py --ecrire   : remplace reseau.json (l'ancien est gardé dans cache/)"""
+refaire_ponts.py --ecrire   : remplace reseau.json (l'ancien est gardé dans cache/). Part toujours de cache/reseau_base_ponts.json (le tracé d'avant les ponts droits) : on peut relancer sans rien casser."""
 import sys,json,time,shutil; sys.path[:0]=['atelier/ile','atelier/ile/routes']
 import numpy as np, assembler as AS, droit as DR
 from courbes import *
@@ -68,7 +68,7 @@ def refaire(P,rec,routes,nom,T,avis):
         P=DR.reechantillonner_droit(np.concatenate([P[:ia],Y,P[ib+1:]]))
     return P
 def faire():
-    AS.R.charger(); T=AS.lire_terrain(); G=T['h'].astype(np.float32)+1+T['n'].astype(np.float32)/8; GE=np.where(T['eau']>T['h'],T['eau']+.9,-99.).astype(np.float32); t=DR.Terrain(G,GE,-2048,-2048); d=json.loads((ICI/'reseau.json').read_text()); R=[reechantillonner(np.array(a['points']),.5) for a in d['routes']]; vieux=[p.copy() for p in R]; avis=[]; faits=set()
+    AS.R.charger(); T=AS.lire_terrain(); G=T['h'].astype(np.float32)+1+T['n'].astype(np.float32)/8; GE=np.where(T['eau']>T['h'],T['eau']+.9,-99.).astype(np.float32); t=DR.Terrain(G,GE,-2048,-2048); d=json.loads((ICI/'cache/reseau_base_ponts.json').read_text()); R=[reechantillonner(np.array(a['points']),.5) for a in d['routes']]; vieux=[p.copy() for p in R]; avis=[]; faits=set()
     ordre=[17,12,14,24,26]+[i for i,_ in RECETTES if i not in(17,12,14,24,26)]; ordre.sort(key=lambda i: (i not in(17,12,14),i not in(24,26,49),0)); D=dict(RECETTES)
     for i in ordre: R[i]=refaire(R[i],D[i],R,'%d %s'%(i,d['routes'][i]['nom']),t,avis); faits.add(i)
     # bouts de route accrochés à une route qui a bougé : repris sur 45 blocs, d'équerre
@@ -85,6 +85,12 @@ def faire():
             try: R[i]=refaire(p,rec,R,'raccord %d %s -> %d'%(i,d['routes'][i]['nom'],j),t,avis)
             except Exception as x: avis.append('raccord %d raté : %s'%(i,x))
     return d,R,vieux,avis,t,G,GE
+def finir_reseau(ecrire_vrai):
+    """Traversées de hameaux, portes et mesures refaites sur le nouveau tracé ; remplace reseau.json si demandé."""
+    import completer as CO
+    r,_=CO.relire(str(AS.CACHE/'reseau_essai.json')); r.finir(); r.controle(); f=ICI/'reseau.json' if ecrire_vrai else AS.CACHE/'reseau_essai.json'; av=json.loads((ICI/'cache/reseau_base_ponts.json').read_text())
+    if ecrire_vrai: shutil.copy(f,ICI/('cache/reseau_%s.json'%time.strftime('%H%M'))); CO.image(r,ICI/'planches/reseau.jpg')
+    CO.ecrire(r,f); ap=json.loads(f.read_text()); q=lambda d: {(p['zone'],p['route'],p['x'],p['z']) for p in d['portes']}; print('portes changées :',sorted(q(av)^q(ap))); print('traversées :',[(a['nom'],a['traversees'],b['traversees']) for a,b in zip(av['routes'],ap['routes']) if a['traversees']!=b['traversees']]); print('ouvrages :',sum(len(a.get('ouvrages',())) for a in ap['routes']))
 if __name__=='__main__':
     t0=time.time(); d,R,vieux,avis,t,G,GE=faire(); print('\n'.join(avis))
     # les bouts de route accrochés à une route déplacée
@@ -98,3 +104,4 @@ if __name__=='__main__':
     for a in d['routes']: a.pop('ouvrages',None); a.pop('pont',None); a.pop('tirant',None)
     for i,ax,c,a,b,h,st in OUVRAGES: d['routes'][i].setdefault('ouvrages',[]).append(dict(axe=ax,c=c,a=a,b=b,h=h,style=st))
     f=AS.CACHE/'reseau_essai.json'; f.write_text(json.dumps(d,ensure_ascii=False,separators=(',',':'))); print('%.0f s'%(time.time()-t0))
+    finir_reseau('--ecrire' in sys.argv)

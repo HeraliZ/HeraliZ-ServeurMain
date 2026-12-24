@@ -551,6 +551,8 @@ def petit_verger(v, alea, o):
                 p, q = a + int(alea.integers(-2, 3)), b + int(alea.integers(-2, 3))
                 plante(v, p, q, "poppy" if False else "grass") if alea.random() < .5 else None
     v.boite(5, 1, 6, 5, 3, 6, "d:echelle_bois_brut[facing=south]") if v.lire(5, 1, 6) == 0 else None
+    for x, z in ((7, 7), (8, 8), (12, 7), (13, 7), (18, 3)):                # rien dans l'herbe à la place des cagettes
+        v.pose(x, 1, z, 0) if "grass" in v.nom_de(x, 1, z) else None
     v.conteneur(7, 1, 7, "t2_caisses_pommes", "south"); v.conteneur(8, 1, 8, "t2_caisse_ferme", "south"); v.conteneur(12, 1, 7, "t2_brouette", "south")
     v.pose(13, 1, 13, "spruce_fence"); v.pose(13, 2, 13, "u:echaf_croix[facing=south]"); v.pose(13, 3, 13, "d:petite_jarre")
     cloture(v, [(0, 1), (20, 1), (20, 15), (0, 15), (0, 1)], "spruce_fence", trous=[(x, 15) for x in (9, 10, 11)] + [(20, 6), (20, 7), (0, 10), (3, 1), (4, 1)])

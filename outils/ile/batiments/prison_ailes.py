@@ -195,6 +195,11 @@ def prison_aile_b(v, alea, o):
             x = 9 + 4 * k
             for zz in (0, 18):
                 v.boite(x, y + 3, z(zz), x + 1, y + 3, z(zz), "iron_bars")
+    for y in Y:                                                          # lames de verre des paliers, aux deux bouts
+        for x in (3, 5, L - 6, L - 4):
+            for zz in (0, 18):
+                if v.lire(x, y + 1, z(zz)) > 1:
+                    v.boite(x, y + 1, z(zz), x, y + 2, z(zz), "glass_pane")
     # toit-terrasse : gravier, acrotère, trois lanterneaux au-dessus du vide
     v.boite(1, 12, z(1), L - 2, 12, z(17), BET); v.boite(1, 13, z(1), L - 2, 13, z(17), "gravel")
     v.murs(0, 14, z(0), L - 1, 14, z(18), LISSE)

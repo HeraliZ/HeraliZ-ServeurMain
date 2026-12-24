@@ -405,6 +405,7 @@ class Ilot:
         for h in self.maisons.values():                               # les meubles en dernier : ils respectent portes et passages
             h.garnir()
         self.toits()
+        self.murs_hauts()
 
     def car(self, x, z):
         i, j = (x - self.x0) // self.E, (z - self.z0) // self.E
@@ -485,6 +486,40 @@ class Ilot:
                     self.monter(h, q)
         for h in self.maisons.values():
             self.habiter(h)
+
+    def murs_hauts(self):
+        """Murs qui dépassent des toits voisins : fenêtres et bouts de poutres, jamais de grand mur nu ; une petite claustra sur chaque côté des cages d'escalier."""
+        v = self.v
+        plein = lambda x, y, z: B.famille(v.lire(x, y, z))[1]  # noqa: E731
+        for c in sorted(self.maisons):
+            h = self.maisons[c]
+            if h.genre == "ruine":
+                continue
+            for s in COTES:
+                dx, dz = VEC[s]
+                lo, hi = (h.x0, h.x1) if dz else (h.z0, h.z1)
+                fixe = {"north": h.z0, "south": h.z1, "west": h.x0, "east": h.x1}[s]
+                der = None
+                for u in range(lo, hi + 1):
+                    x, z = (u, fixe) if dz else (fixe, u)
+                    q = self.maison_en(x + dx, z + dz)
+                    if q is None or q is h or q.toit >= h.toit:
+                        continue
+                    if u % 2 == 0 and lo < u < hi and v.dedans(x + dx, h.toit - 1, z + dz) and v.libre(x + dx, h.toit - 1, z + dz) and plein(x, h.toit - 1, z):
+                        D.bout(v, x + dx, h.toit - 1, z + dz, s)
+                    if min(u - lo, hi - u) < 2 or der is not None and u - der < 4:
+                        continue
+                    for k in range(h.n):
+                        y = 4 * k + 2
+                        if y > q.toit + 1 and all(v.libre(x + a * dx, y + b, z + a * dz) for a in (-1, 1) for b in (0, 1)) and plein(x, y, z) and plein(x, y + 1, z):
+                            D.fenetre(v, x, y, z, s, h.fen, 2)
+                            der = u
+                k = getattr(h, "kiosque", None)
+                if k:
+                    x, z = ((k[0] + k[2]) // 2, k[1] if s == "north" else k[3]) if dz else (k[0] if s == "west" else k[2], (k[1] + k[3]) // 2)
+                    y = h.toit + 2
+                    if plein(x, y, z) and v.libre(x - dx, y, z - dz) and v.dedans(x + dx, y, z + dz) and v.libre(x + dx, y, z + dz):
+                        D.fenetre(v, x, y, z, s, "claustra", 1)
 
     def libre_toit(self, h, x, z):
         k = getattr(h, "kiosque", None)

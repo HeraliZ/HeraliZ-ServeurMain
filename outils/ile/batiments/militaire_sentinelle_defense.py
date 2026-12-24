@@ -144,7 +144,8 @@ def sentinelle_mirador_beton(v, alea, o):
             if y + q <= 12:
                 v.pose(x, y + q, z, AIR)
         k += 1
-    fin = tour[k % 16]
+    for x, y, z in ((6, 3, 7), (5, 5, 6), (6, 7, 5), (7, 9, 6), (6, 11, 7)):      # hublots éclairés dans le noyau, un par volée
+        v.pose(x, y, z, "sea_lantern")
     v.boite(4, 0, 8, 6, 0, 8, LINO)
     v.vide(5, 1, 9, 5, 2, 9)
     v.porte(5, 1, 9, "d:porte_douane", "south")

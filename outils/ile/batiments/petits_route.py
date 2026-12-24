@@ -45,7 +45,10 @@ def petit_accident(v, alea, o):
     v.notes["sol"], v.notes["axe_route"] = "pilotis", 7
     a, b, c = (VOITURES[int(i)] for i in alea.permutation(len(VOITURES))[:3])
     v.conteneur(6, 1, 6, a, "west")                                        # nez vers l'est
-    v.conteneur(11, 1, 7, choix(v, o, "autre", ["vehicules_camionnette_rouge", "vehicules_camionnette_verte", b]), "north")
+    for n_ in (choix(v, o, "autre", ["vehicules_camionnette_rouge", "vehicules_camionnette_verte", b]), b, "vehicules_camionnette_rouge", "vehicules_camionnette_verte"):
+        if v.conteneur(11, 1, 7, n_, "north"):                             # la première qui tient contre l'autre
+            break
+    v.avis[:] = [k for k in v.avis if "ne tient pas" not in k]
     v.pose(16, 1, 3, "u:epave_retournee[facing=%s]" % ("east" if alea.random() < .5 else "south"))
     # débris, valises, traînée de sang vers le fossé
     v.conteneur(8, 1, 3, "t1_valise_ouverte", "south"); v.conteneur(3, 1, 10, "t2_valise", "south"); v.conteneur(14, 1, 9, "t1_sac_a_main", "west"); v.conteneur(4, 1, 3, "t1_tas_vetements", "south")
@@ -438,7 +441,7 @@ def petit_garde_barriere(v, alea, o):
     _maison_garde(v, alea, o)
     v.conteneur(12, 1, 11, "t1_bac_roulant", "west"); v.conteneur(2, 1, 12, "t2_brouette", "south") if False else v.conteneur(9, 1, 12, "t2_outils_jardin", "north")
     v.pose(12, 1, 9, "d:signal_ferroviaire[facing=south]") if "heraliz_decors:signal_ferroviaire" in B.DEFS else None
-    surprise(v, o, [(3, 1, 8, "t3_caisse_cartouches", "north"), (8, 5, 3, "t3_sac_carabine", "south"), (9, 5, 3, "t3_malle_balisage", "south")], 1)
+    surprise(v, o, [(3, 1, 8, "t3_caisse_cartouches", "north"), (8, 5, 3, "t3_sac_carabine", "south"), (9, 5, 3, "t3_sac_chasse", "south")], 1)
     chemin(v, [(5, 10), (6, 13)], "gravel", 1.5)
     fondations(v, "stone_bricks"); herbes(v, 10, ("grass", "grass", "fern"))
 

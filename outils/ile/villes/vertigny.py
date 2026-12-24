@@ -444,7 +444,7 @@ def amenager(T, poses):
     return out, loot
 
 
-VUES = [["avenue_sous_la_tour", 484, "+1.7", 396, 272, -14], ["place_foret", 538, "+1.7", 349, 135, -4], ["quai", 446, "+1.7", 236, 0, -8], ["rue_du_pont", 374, "+1.7", 283, 275, -10],
+VUES = [["avenue_sous_la_tour", 495, "+1.7", 396, 274, -16], ["place_foret", 538, "+1.7", 349, 135, -4], ["quai", 446, "+1.7", 236, 0, -8], ["rue_du_pont", 374, "+1.7", 283, 275, -10],
         ["voie_express", 352, 82.7, 199, 268, 2], ["grue_couchee", 440, 109.7, 225, 270, 5], ["figuier_de_rue", 424, "+1.7", 298, 170, -38], ["arbre_sur_la_riviere", 486, "+1.7", 346, 125, -10],
         ["du_toit_de_l_art_deco", 424, 123.7, 268, 225, 8], ["ile_du_figuier", 520, 68.7, 301, 175, -16], ["quai_du_metro", 495.5, 60.6, 327.5, 270, 2], ["dans_la_tour_couchee", 521.5, 93.6, 409, 180, 6],
         ["archives_de_la_banque", 427, 91.6, 328, 125, 8], ["vue_d_ensemble", 306, 150, 392, 232, 16]]

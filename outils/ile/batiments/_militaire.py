@@ -410,6 +410,16 @@ def cone(v, x, y, z, haut=5, mat=GRIS, base=SOMBRE):
     v.pose(x, k + 2, z, mat + "_dalle[type=bottom]")
 
 
+def ogive(v, x, y, z, mat=KAKI, base=SOMBRE):
+    """Ogive effilée de quatre blocs de haut sur son plateau : corps en croix, arrondi par quatre escaliers ; (x, y, z) : case du milieu en bas."""
+    for a, b, f in ((-1, 0, "east"), (1, 0, "west"), (0, -1, "south"), (0, 1, "north")):
+        v.pose(x + a, y, z + b, "%s[facing=%s,half=top]" % ("polished_deepslate_stairs", f))
+        v.pose(x + a, y + 1, z + b, "%s_escalier[facing=%s,half=bottom]" % (mat, f))
+    v.pose(x, y, z, base)
+    v.boite(x, y + 1, z, x, y + 2, z, mat)
+    v.pose(x, y + 3, z, "lightning_rod[facing=up]")
+
+
 def hazard(v, x0, y, z0, x1, z1):
     """Bande de sol jaune et noire."""
     v.boite(x0, y, z0, x1, y, z1, "magenta_concrete")

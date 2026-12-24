@@ -122,6 +122,10 @@ def prison_cour(v, alea, o):
     v.porte(12, 1, 0, "d:porte_grille", "north", "left", True); v.porte(13, 1, 0, "d:porte_grille", "north", "right", True)
     v.boite(0, 1, 28, 0, 2, 28, "air")
     v.entree(0, 27, "west"); v.entree(12, 0, "north", principale=False); v.entree(L - 1, 30, "east", principale=False); v.entree(30, P - 1, "south", principale=False)
+    for x in (26, 40):                                                   # lampes à cage sous la poutre du préau, ampoule dans la guérite
+        if v.lire(x, 4, 7) > 1 and v.lire(x, 3, 7) in (0, 1):
+            v.pose(x, 3, 7, "c:lampe_grillagee")
+    eclairer(v, "c:ampoule_fil", 6, (3, 1, 5, 9, 4, 11))
     # projecteurs sur mâts aux deux coins éloignés
     for x, z, f in ((58, 4, "south"), (57, 49, "north"), (4, 50, "north")):
         v.boite(x, 0, z, x, 0, z, LISSE); v.boite(x, 1, z, x, 9, z, "d:treillis_acier"); v.pose(x, 10, z, LISSE); v.pose(x, 11, z, "d:projecteur[facing=%s,pose=sol]" % f)
