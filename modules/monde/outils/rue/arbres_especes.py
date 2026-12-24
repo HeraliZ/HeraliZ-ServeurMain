@@ -9,7 +9,25 @@ import numpy as np
 import arbres_textures as T
 from arbres import PPB, Morceau, _branche, _plans, couper, croix, Couronne, cadre, coeur, eclairer, portrait, tenir, touffe
 from arbres_bois import anneaux_tronc, branche_libre, cases_tronc, courbe, decouper, ligne, rompu, souche, tube
-from geo import Planche, repartir
+from arbres_bois import rond as _rond
+from arbres_geants import FORMES as GEANTS, geant
+from geo import Planche, repartir, tourner
+
+
+_QP = {}
+
+
+def _planche_palmier():
+    """La planche des palmiers (celle des palmes de décor) : les arbres palmiers s'en servent aussi, sans nouvelle image."""
+    import palmiers as PA
+    if "palmier" not in _QP:
+        _QP["palmier"] = PA.planche()
+        x, y, L, H = _QP["palmier"].lieux["ecorce_haute"]
+        _QP["palmier"].motif = {"ecorce_haute": (L, H)}
+    return _QP["palmier"]
+
+
+PLANCHES = {"palmier": _planche_palmier}
 
 
 # ------------------------------------------------------------------------------------------------ conifères à étages
@@ -109,6 +127,8 @@ def feuillu(P, forme, g, niveau=0):
         if i == 0:
             m.pied = dict(axe=axe, ys=ys, rs=rs, eco=eco, lobes=opt["lobes"], bosses=opt["bosses"])
     m.tronc, m.dur = cases_tronc(tiges, max(t[1][-1] for t in tiges))
+    if forme.get("dur1"):                                               # une seule case à collision : le pied
+        m.tronc, m.dur = m.tronc[:1], {c: b for c, b in m.dur.items() if c == (0, 0, 0)}
     m.rayon = rt
     haut = [(t[0](t[1][-1]), t[2][-1], t) for t in tiges]                # bout de chaque tige : (point, rayon, tige)
     Rb, apl, tordu, axes = forme.get("R", 1.34), forme.get("aplati", 0.90), forme.get("tordu", 0.0), np.array(forme["axes"], float)
@@ -188,6 +208,103 @@ def _rideaux(m, P, forme, r, niveau):
             m.feuille([p[j] - e * l, p[j + 1] - e * l, p[j + 1] + e * l, p[j] + e * l], [(u[0], y + H * v0), (u[0], y + H * v1), (u[1], y + H * v1), (u[1], y + H * v0)], envers=0.92, opaque=0.45)
 
 
+def colonne(P, forme, g, niveau=0):
+    """Cyprès : une flamme de feuillage serré, opaque, dont les arêtes portent des bandes découpées. h, r ; nu : tronc visible au pied ; rt."""
+    r = np.random.default_rng(g)
+    m = Morceau()
+    H, R, y0, rt = forme["h"] * 16.0, forme["r"] * 16.0, forme["nu"] * 16.0, forme["rt"]
+    axe = ligne(forme.get("axe") or [(0, 0, 0), (forme["h"], *r.uniform(-0.12, 0.12, 2))])
+    ys = anneaux_tronc(H * 0.7)
+    rs = [rt * (1.4 if y < 0 else 1.12 if y == 4 else 1 - 0.7 * y / H) for y in ys]
+    m.tronc, m.dur = cases_tronc([(axe, ys, rs)], H * 0.7)
+    m.rayon, m.pied = rt, dict(axe=axe, ys=ys, rs=rs, eco=forme["ecorce"], lobes=4, bosses=0.04)
+    tube(m, P, forme["ecorce"], [axe(y) for y in (-4, 4, y0 + 14)], [rt * 1.4, rt * 1.12, rt], 6 if niveau == 0 else 4, lobes=4 if niveau == 0 else 0, alea=np.random.default_rng(g + 5))
+    n, nz = (6, max(4, int(math.ceil((H - y0) / 33)))) if niveau == 0 else (5, max(3, int(math.ceil((H - y0) / 70))))
+    profil = lambda u: R * min(1.0, (u / 0.13 + 0.10) ** 0.62) * (1 - max(0.0, (u - 0.32) / 0.68) ** 1.75) ** 0.85  # noqa: E731
+    dep, k = r.uniform(0, 6), r.uniform(0.90, 1.08, (nz + 1, n))
+    an = []
+    for i in range(nz + 1):
+        u = i / nz
+        y = y0 + (H - y0) * u
+        an.append([axe(y) + np.array([math.sin(w), 0, math.cos(w)]) * max(0.4, profil(u) * k[i, j]) * 0.90 for j, w in enumerate(dep + 2 * math.pi * np.arange(n) / n)])
+    x, y, L, Hi = P.lieux["cypres_plein"]
+    X, Y, A, B = P.lieux["cypres0"]
+    n0 = len(m.f)
+    for i in range(nz):
+        for j in range(n):
+            q = [an[i + 1][j], an[i][j], an[i][(j + 1) % n], an[i + 1][(j + 1) % n]]
+            m.feuille(q, [(x, y), (x, y + Hi), (x + L, y + Hi), (x + L, y)], r.uniform(0.80, 0.90), opaque=0.97, deux=False)
+    for i in range(nz):                                                 # bandes découpées le long des arêtes
+        for j in range(n):
+            if niveau and (i + j) % 2:
+                continue
+            w = dep + 2 * math.pi * j / n + r.uniform(-0.25, 0.25)
+            d, l = np.array([math.sin(w), 0, math.cos(w)]), r.uniform(8.0, 10.5) * (0.55 + 0.45 * profil(min(1, (i + 0.5) / nz)) / R)
+            a, b = an[i][j] - d * 3 - (0, 2, 0), an[i + 1][j] - d * 3 + (0, 3.0, 0)
+            if b[1] - a[1] > 34 and niveau == 0:
+                b[1] = a[1] + 34
+            m.feuille([b, a, a + d * (l + 3), b + d * (l * 0.8 + 3) + (0, 1.0, 0)], [(X, Y), (X, Y + B), (X + A, Y + B), (X + A, Y)], r.uniform(0.95, 1.08), envers=0.95, opaque=0.35)
+    fl = 13.0                                                           # pointe
+    o = axe(H - fl)
+    for a in (dep, dep + math.pi / 2):
+        d, up = np.array([math.cos(a), 0, math.sin(a)]) * 4.0, np.array([0, fl + 5, 0])
+        m.feuille([o - d * 0.3 + up, o - d, o + d, o + d * 0.3 + up], [(X + A * 0.2, Y), (X, Y + B * 0.45), (X + A, Y + B * 0.45), (X + A * 0.8, Y)], 1.0, envers=1.0, opaque=0.4)
+    return m
+
+
+def _stipe(m, Q, axe, H, niveau, r1=1.0):
+    """Tronc de palmier : cônes d'écailles emboîtés, un par bloc ; bourrelet de racines au pied, moignons de palmes sous la couronne."""
+    def anneau(cle, y0, y1, a, b, v0, v1, ombre, cotes=8, decal=0):
+        x, y, L, h = Q.lieux[cle]
+        c0, c1, pan = axe(y0), axe(y1), L / cotes
+        for i in range(cotes):
+            w = [2 * math.pi * k / cotes for k in (i, i + 1)]
+            d = [np.array([math.sin(k), 0, math.cos(k)]) for k in w]
+            k = (i + decal) % cotes
+            p = [c1 + d[0] * b, c0 + d[0] * a, c0 + d[1] * a, c1 + d[1] * b]
+            uv = [(x + k * pan, y + v1), (x + k * pan, y + v0), (x + (k + 1) * pan, y + v0), (x + (k + 1) * pan, y + v1)]
+            m.bois(p, uv, [[1.22 * _rond(w[0]) * ombre[1]] * 3, [1.22 * _rond(w[0]) * ombre[0]] * 3, [1.22 * _rond(w[1]) * ombre[0]] * 3, [1.22 * _rond(w[1]) * ombre[1]] * 3])
+    if niveau:                                                          # de loin : un simple tube
+        z = np.linspace(-2, H, max(2, int(math.ceil(H / 90))) + 1)
+        for y0, y1 in zip(z, z[1:]):
+            anneau("ecorce_haute", y0, y1, 3.9 * r1, 3.7 * r1, 70, 0, (0.95, 1.0), cotes=4)
+        return
+    anneau("racines", -2.0, 4.6, 6.3 * r1, 4.35 * r1, 24, 1, (0.74, 0.95))
+    n = max(1, int(round((H - 13) / 16)))
+    ys = np.linspace(3.4, H - 9.5, n + 1)
+    for i, (y0, y1) in enumerate(zip(ys, ys[1:])):
+        k = r1 * (1.0 - 0.10 * i / max(n - 1, 1))
+        anneau("ecorce_haute", y0 - 1.0, y1 + 1.5, 3.1 * k, 4.15 * k, 70, 0, (0.82, 1.0), decal=3 * i)
+    anneau("moignons", H - 11.5, H - 2.0, 3.2 * r1, 5.0 * r1, 44, 4, (0.70, 0.92), decal=1)
+    anneau("moignons", H - 5.5, H + 4.5, 3.6 * r1, 5.9 * r1, 44, 0, (0.60, 0.88), decal=4)
+
+
+def palmier(P, forme, g, niveau=0):
+    """h : hauteur du tronc ; axe ; couronne : modèle de couronne (0 grande avec dattes, 1 ronde, 2 clairsemée) ; palmes, taille : nombre et longueur ; tiges : deuxième tronc.
+    Images : la planche des palmiers."""
+    import palmiers as PA
+    Q, m = PLANCHES["palmier"](), Morceau()
+    r = np.random.default_rng(g)
+    tiges = []
+    for i, l in enumerate([forme.get("axe") or [(0, 0, 0), (forme["h"], *r.uniform(-0.15, 0.15, 2))]] + forme.get("tiges", [])):
+        axe, H, k = ligne(l), l[-1][0] * 16.0, 1.0 if i == 0 else 0.92
+        _stipe(m, Q, axe, H, niveau, k * forme.get("gros", 1.0))
+        tiges.append((axe, [0, H], [3.8 * k, 3.6 * k]))
+        ech = forme.get("taille", 1.0) * (1.0 if i == 0 else 0.88)
+        mod = (forme["couronne"] + i) % 3
+        f, b = PA.couronne(Q, mod, forme.get("palmes", 16) if niveau == 0 else 10 if not forme.get("tiges") else 6, 3 if niveau == 0 else 2, ech)
+        d, w = axe(H) - np.array([8.0, 0.0, 8.0]), r.uniform(0, 360)
+        for q in tourner(f, angle=w) + (tourner(b, angle=w) if niveau == 0 else []):
+            q.p = q.p + d
+            m.f.append(q)
+            m.genre.append(2.0)                                         # lumière déjà cuite par palmiers.eclairer
+            m.op.append(0.45)
+    m.tronc, m.dur = cases_tronc(tiges, max(t[1][-1] for t in tiges))
+    axe, H = tiges[0][0], tiges[0][1][-1]
+    m.rayon, m.pied, m.planche = 3.8, dict(axe=axe, ys=[-4, 4, 8, H], rs=[6.0, 4.4, 4.0, 3.6], eco="ecorce_haute", lobes=0, bosses=0.03, v0=10.0), Q
+    return m
+
+
 # ------------------------------------------------------------------------------------------------ arbres morts, buissons
 def _ramure(m, P, eco, axe, ys, rs, F, H, forme, r, niveau, nb, dep, cime=True):
     """Branches nues d'une tige : elles partent en spirale, se divisent, certaines sont cassées court. cime : la dernière prolonge la tige."""
@@ -259,16 +376,18 @@ def buisson(P, forme, g, niveau=0):
     m = Morceau()
     for i, (x, y, z, R, h) in enumerate(forme["masses"]):
         C = Couronne((x, y, z), (R, h, R), 5, np.random.default_rng(g + i), 0.22)
-        coeur(m, P, forme["plein"], C, np.random.default_rng(g + i), 0.70, 35.0 if niveau == 0 else 90.0, 0.78)
+        haute = h > 1.3 * R
+        coeur(m, P, forme["plein"], C, np.random.default_rng(g + i), 0.58 if haute else 0.64, 35.0 if niveau == 0 else 90.0, 0.70)
         n = forme.get("touffes", 6) if niveau == 0 else 3
         for j in range(n):                                              # couronne de touffes, une au sommet
-            w, e = 2.399963 * j + g, 1.15 if j == 0 else 0.30 + 0.5 * (j % 2)
+            w, e = 2.399963 * j + g, 1.15 if j == 0 else (-0.45, 0.55, 0.0)[j % 3] if haute else (0.05, 0.62)[j % 2]
             d = np.array([math.cos(e) * math.sin(w), math.sin(e), math.cos(e) * math.cos(w)])
-            touffe(m, P, forme["images"], C.c + C.a * d * 0.62, min(R, h) * 16 * (0.80 if niveau == 0 else 0.95), r, d / C.a * 16, niveau == 0, r.uniform(0.95, 1.06), 0.92, reste=17.4 if niveau == 0 else 40.0)
+            touffe(m, P, forme["images"], C.c + C.a * d * 0.62, min(R, h) * 16 * (0.80 if niveau == 0 else 0.95), r, d / C.a * 16, niveau == 0 and j < forme.get("dessus", 9), r.uniform(0.95, 1.06), 0.92, reste=17.4 if niveau == 0 else 40.0)
     if niveau == 0:
         for i in range(forme.get("tiges", 0)):
             a = r.uniform(0, 6)
-            branche_libre(m, P, forme.get("ecorce", "ecorce_chene"), (8 + 2 * math.sin(a), -2, 8 + 2 * math.cos(a)), (math.sin(a) * 0.6, 1.0, math.cos(a) * 0.6), 18, 1.0, r, n=1, cotes=3, tordu=0.2)
+            v = np.array([math.sin(a) * 0.6, 1.0, math.cos(a) * 0.6]) if "vers" not in forme else np.array(forme["vers"], float) + (math.sin(a) * 0.4, 0, math.cos(a) * 0.3)
+            branche_libre(m, P, forme.get("ecorce", "ecorce_tilleul"), (8 + 2 * math.sin(a), -2, 8 + 2 * math.cos(a)), v, 18 * forme.get("haut_tiges", 1.0) + 2, 1.1, r, n=1, cotes=3, tordu=0.2)
     m.tronc, m.dur, m.rayon, m.pied = [(0, 0, 0)], {}, 0.0, None
     return m
 
@@ -281,12 +400,17 @@ VERT = {
     "bouleau": dict(clair=(0.76, 0.83, 0.38), moyen=(0.54, 0.66, 0.27), sombre=(0.28, 0.39, 0.15)),
     "hetre": dict(clair=(0.58, 0.72, 0.30), moyen=(0.35, 0.51, 0.19), sombre=(0.155, 0.285, 0.11)),
     "saule": dict(clair=(0.72, 0.77, 0.40), moyen=(0.51, 0.60, 0.29), sombre=(0.27, 0.36, 0.17)),
+    "tilleul": dict(clair=(0.68, 0.78, 0.36), moyen=(0.45, 0.60, 0.25), sombre=(0.215, 0.335, 0.135)),
+    "platane": dict(clair=(0.66, 0.73, 0.38), moyen=(0.45, 0.555, 0.27), sombre=(0.22, 0.315, 0.145)),
+    "marronnier": dict(clair=(0.50, 0.66, 0.27), moyen=(0.29, 0.455, 0.17), sombre=(0.125, 0.245, 0.095)),
+    "pommier": dict(clair=(0.62, 0.72, 0.37), moyen=(0.42, 0.545, 0.26), sombre=(0.205, 0.31, 0.145)),
+    "cypres": dict(clair=(0.44, 0.57, 0.31), moyen=(0.25, 0.385, 0.21), sombre=(0.105, 0.20, 0.12)),
     "buisson": dict(clair=(0.56, 0.68, 0.30), moyen=(0.35, 0.49, 0.20), sombre=(0.16, 0.275, 0.11)),
 }
 
 
 def planche():
-    P = Planche("arbres", 1024, 1024)
+    P = Planche("arbres", 1024, 1536)
     P.motif = {}
 
     def ec(cle, L, H, *a, **k):
@@ -300,6 +424,8 @@ def planche():
     ec("ecorce_pin", *pb[0], **pb[1])
     ec("ecorce_pin_haut", *ph[0], **ph[1])
     ec("ecorce_pin_mi", 64, 64, image=T.fondu(T.ecorce(*pb[0], **pb[1]), T.ecorce(*ph[0], **ph[1]), 64))
+    ec("ecorce_tilleul", 64, 96, 16, (0.455, 0.42, 0.365), (0.22, 0.195, 0.165), (0.62, 0.59, 0.53), cretes=8, long=34, mousse=0.10)
+    ec("ecorce_platane", 64, 96, image=T.ecorce_platane(64, 96, 17))
     ec("ecorce_saule", 64, 96, 12, (0.46, 0.41, 0.33), (0.19, 0.16, 0.125), (0.64, 0.585, 0.49), cretes=7, long=30, mousse=0.30)
     ec("ecorce_morte", 48, 96, 13, (0.60, 0.57, 0.52), (0.30, 0.275, 0.245), (0.78, 0.755, 0.70), cretes=7, long=44)
     ec("ecorce_blanchie", 48, 96, 15, (0.80, 0.755, 0.67), (0.50, 0.445, 0.37), (0.93, 0.90, 0.83), cretes=6, long=52)
@@ -316,6 +442,12 @@ def planche():
     for k, n, f in (("chene", 81, {}), ("bouleau", 82, dict(feuille=(4.4, 5.8), large=0.72, nb=620)), ("hetre", 83, dict(feuille=(5.6, 7.4), large=0.66, nb=460)), ("saule", 84, dict(feuille=(8.0, 11.0), large=0.30, nb=430)),
                     ("buisson", 86, dict(feuille=(4.6, 6.2), large=0.68, nb=560)), ("pin", 85, dict(feuille=(8.0, 11.0), aiguille=True, nb=260))):
         P.poser(k + "_plein", T.feuillage_plein(88, n, **f, **VERT[k]))
+    for k, n, f in (("tilleul", 101, dict(feuille=(6.0, 7.6), large=0.86, nb=270)), ("platane", 103, dict(feuille=(8.6, 11.0), large=0.84, nb=165)), ("marronnier", 105, dict(feuille=(8.8, 11.6), large=0.46, nb=210)),
+                    ("pommier", 107, dict(feuille=(5.2, 6.8), large=0.64, nb=290))):
+        P.poser(k + "0", T.bouquet(112, n, **f, **(dict(fruits=15) if k == "pommier" else {}), **VERT[k]))
+        P.poser(k + "_plein", T.feuillage_plein(88, n + 1, **dict(f, nb=380), **VERT[k]))
+    P.poser("cypres_plein", T.cypres(88, 88, 109, plein=True, **VERT["cypres"]))
+    P.poser("cypres0", T.cypres(36, 112, 110, **VERT["cypres"]))
     P.poser("saule0", T.bouquet(112, 41, feuille=(8.0, 11.0), large=0.30, nb=330, **VERT["saule"]))
     P.poser("buisson0", T.bouquet(112, 51, feuille=(4.6, 6.2), large=0.68, nb=330, **VERT["buisson"]))
     P.poser("pin0", T.aiguilles(112, 61, **VERT["pin"]))
@@ -326,6 +458,7 @@ def planche():
     P.poser("fleche_epicea", T.fleche(30, 62, 5, **VERT["epicea"]))
     P.poser("fleche_neige", T.fleche(30, 62, 5, neige=0.8, **VERT["epicea"]))
     P.poser("trou", T.trou(26, 44, 7))
+    P.poser("terre_racines", T.terre_racines(96, 91))
     for i, (c, f) in enumerate((((0.80, 0.63, 0.42), (0.60, 0.43, 0.26)), ((0.72, 0.52, 0.32), (0.50, 0.33, 0.19)), ((0.88, 0.77, 0.58), (0.70, 0.55, 0.37)), ((0.30, 0.27, 0.25), (0.13, 0.12, 0.11)))):
         P.poser("coupe%d" % i, T.coupe(48, 70 + i, c, f))
     return P
@@ -341,6 +474,11 @@ _BO = dict(coeur=0.68, branches=4,  images=("bouleau0", "bouleau1"), plein="boul
 _HE = dict(branches=6,  images=("hetre0", "hetre1"), plein="hetre_plein", ecorce="ecorce_hetre", R=1.38, bosses=0.03)
 _PI = dict(branches=5,  images=("pin0", "pin1"), plein="pin_plein", ecorce="ecorce_pin", ecorce_haut="ecorce_pin_haut", R=1.34, aplati=0.66, fin=0.60, lobes=3)
 _SA = dict(branches=5,  images=("saule0",), plein="saule_plein", ecorce="ecorce_saule", R=1.32, bosses=0.09)
+_TI = dict(branches=5, images=("tilleul0",), plein="tilleul_plein", ecorce="ecorce_tilleul", R=1.30, lobes=5, lobes_feuilles=8, creux=0.22)
+_PL = dict(branches=6, images=("platane0",), plein="platane_plein", ecorce="ecorce_platane", R=1.38, bosses=0.05, lobes_feuilles=9, creux=0.32)
+_MA = dict(branches=5, images=("marronnier0",), plein="marronnier_plein", ecorce="ecorce_tilleul", R=1.38, lobes=5, lobes_feuilles=11, creux=0.18)
+_PO = dict(branches=4, images=("pommier0",), plein="pommier_plein", ecorce="ecorce_tilleul", R=1.10, tordu=0.7, bosses=0.10, lobes_feuilles=6, creux=0.26)
+_CY = dict(ecorce="ecorce_saule")
 _NE = dict(images=("neige0", "neige1", "neige2"), pointe="fleche_neige")
 _MO, _BR = dict(ecorce="ecorce_morte", coupe="coupe1"), dict(ecorce="ecorce_brulee", coupe="coupe3", brule=True)
 _BL = dict(ecorce="ecorce_blanchie", coupe="coupe2")
@@ -417,6 +555,58 @@ ESPECES = {
         _f(_BR, h=2.6, rt=8.4, fourche=0.84, branches=1, casses=1.0, rompu=22, bosses=0.12, lobes=5, rameaux=0, fin=0.2),           # 11 : souche haute, brûlée
         _f(_MO, h=11.0, rt=5.6, branches=7, tordu=0.62, bosses=0.12, axe=[(0, 0, 0), (2.6, 0.6, 0.1), (5.0, 0.1, 0.55), (6.8, 0.7, 0.6)]),    # 12 : tordu
     ]),
+    "tilleul": (feuillu, [
+        _f(_TI, fourche=3.6, rt=5.8, centre=(0, 7.4, 0), axes=(3.2, 4.1, 3.2)),                                                 # grand, ovale
+        _f(_TI, fourche=2.9, rt=4.4, centre=(0, 5.8, 0), axes=(2.5, 3.0, 2.5), branches=4),                                      # moyen
+        _f(_TI, fourche=2.8, rt=5.2, centre=(0, 5.2, 0), axes=(3.0, 1.9, 3.0), creux=0.10, lobes_feuilles=12),                    # taillé en plateau
+    ]),
+    "platane": (feuillu, [
+        _f(_PL, fourche=4.6, rt=9.4, centre=(0, 9.4, 0), axes=(4.8, 4.0, 4.8), branches=7, dense=0.95),                           # vieux, très large
+        _f(_PL, fourche=4.0, rt=7.2, centre=(0, 7.9, 0), axes=(3.8, 3.3, 3.8)),
+        _f(_PL, fourche=3.3, rt=8.6, centre=(0, 5.6, 0), axes=(3.0, 1.9, 3.0), bosses=0.15, tordu=0.9, branches=8, libres=2),       # taillé chaque hiver : têtes noueuses
+    ]),
+    "marronnier": (feuillu, [
+        _f(_MA, fourche=3.3, rt=8.0, centre=(0, 7.7, 0), axes=(4.2, 4.2, 4.2), dense=0.95),
+        _f(_MA, fourche=2.7, rt=5.8, centre=(0, 6.0, 0), axes=(3.2, 3.2, 3.2), branches=4),
+    ]),
+    "pommier": (feuillu, [
+        _f(_PO, fourche=1.5, rt=3.9, centre=(0, 3.5, 0), axes=(2.3, 1.6, 2.2)),
+        _f(_PO, fourche=1.4, rt=3.6, centre=(0.5, 3.0, 0.1), axes=(1.9, 1.3, 1.9), axe=[(0, 0, 0), (0.7, 0.30, 0.0), (1.4, 0.55, 0.15)]),    # penché
+        _f(_PO, fourche=1.8, rt=4.4, centre=(0, 4.2, 0), axes=(2.5, 2.0, 2.5), branches=5, libres=2),                              # vieux
+    ]),
+    "cypres": (colonne, [
+        _f(_CY, h=11.0, r=1.15, nu=0.45, rt=3.4), _f(_CY, h=14.0, r=1.30, nu=0.6, rt=4.2), _f(_CY, h=7.2, r=0.95, nu=0.35, rt=2.6),
+    ]),
+    "palmier": (palmier, [
+        dict(h=9, couronne=0), dict(h=11, couronne=1, axe=[(0, 0, 0), (3, 0, -0.75), (7, 0, -1.25), (11, 0, -1.4)]),                    # droit ; un peu penché vers « facing »
+        dict(h=8, couronne=2, axe=[(0, 0, 0), (2.5, 0.1, -0.7), (8, 0.1, -1.1)]),
+        dict(h=12, couronne=1, axe=[(0, 0, 0), (3, 0, -1.35), (7, 0, -2.5), (12, 0, -3.0)]),                                         # très penché
+        dict(h=7, couronne=0), dict(h=14, couronne=1, palmes=17, axe=[(0, 0, 0), (5, 0.1, -0.5), (14, -0.2, -0.8)]),
+        dict(h=10, couronne=0, axe=[(0, 0, 0), (2.5, 0, -1.2), (6, 0, -2.2), (10, 0, -2.5)]),
+        dict(h=13, couronne=2, axe=[(0, 0, 0), (3.5, 0.5, -0.4), (8, 0.1, -1.0), (13, 0.4, -1.5)]),
+        dict(h=4, couronne=1, taille=0.86, palmes=13),                                                                              # jeune
+        dict(h=10, couronne=1, palmes=10, axe=[(0, 0, 0), (3, 0.55, -0.35), (10, 1.45, -0.7)], tiges=[[(0, 0, 0), (2.5, -0.65, 0.1), (7.5, -1.75, 0.5)]]),    # deux troncs du même pied
+    ]),
+    "jeune_bouleau": (feuillu, [                                         # pousse dans un immeuble : sort par la fenêtre, penché vers « facing », puis remonte
+        _f(_BO, fourche=4.0, rt=2.3, centre=(0.05, 4.7, -3.0), axes=(1.5, 1.35, 1.5), R=1.05, branches=2, dur1=True, coeur=0.52, axe=[(0, 0, 0), (1.0, 0, -1.10), (2.0, 0.05, -2.15), (3.1, 0.05, -2.8), (4.0, 0.05, -3.0)]),
+        _f(_BO, fourche=3.7, rt=2.0, centre=(-0.3, 4.3, -2.8), axes=(1.4, 1.25, 1.4), R=1.0, branches=2, dur1=True, coeur=0.52, axe=[(0, 0, 0), (0.8, -0.05, -1.05), (1.7, -0.15, -2.0), (2.8, -0.3, -2.6), (3.7, -0.3, -2.8)]),
+        _f(_BO, fourche=4.3, rt=2.5, centre=(0.3, 5.0, -3.2), axes=(1.3, 1.6, 1.3), R=1.05, branches=2, libres=1, dur1=True, coeur=0.52, axe=[(0, 0, 0), (1.1, 0.1, -1.25), (2.1, 0.2, -2.35), (3.2, 0.3, -3.0), (4.3, 0.3, -3.2)]),
+    ]),
+    "arbuste": (buisson, [                                               # toits, balcons, gravats
+        dict(masses=[(0, 1.45, 0, 1.25, 1.15)], images=("bouleau0", "buisson0"), plein="buisson_plein", touffes=6, tiges=4, haut_tiges=1.1),
+        dict(masses=[(0.15, 1.05, 0, 1.05, 0.85), (-0.55, 1.75, 0.25, 0.75, 0.70)], images=("hetre0", "buisson0"), plein="hetre_plein", touffes=3, dessus=1, tiges=3, haut_tiges=0.9),
+        dict(masses=[(0, 1.15, 0, 1.0, 0.95)], images=("saule0", "bouleau0"), plein="bouleau_plein", touffes=6, tiges=4, haut_tiges=0.9),
+    ]),
+    "arbuste_penche": (buisson, [                                        # au bord du vide : déborde vers « facing » et retombe sous son pied
+        dict(masses=[(0, 0.65, -0.55, 0.90, 0.75), (0.1, 0.10, -1.55, 0.80, 0.80), (0.0, -0.65, -1.95, 0.65, 0.70)], images=("buisson0", "bouleau0"), plein="buisson_plein", touffes=3, dessus=2, tiges=2, vers=(0, 0.8, -1.0)),
+        dict(masses=[(0, 0.55, -0.70, 0.85, 0.70), (-0.25, -0.20, -1.60, 0.75, 0.90)], images=("hetre0", "buisson0"), plein="hetre_plein", touffes=4, dessus=2, tiges=3, vers=(0, 0.7, -1.0)),
+    ]),
+    "jeune_tordu": (feuillu, [                                           # petits arbres tordus, pour toits, façades, jardinières
+        _f(_CH, fourche=1.5, rt=2.3, centre=(0.35, 2.75, 0.1), axes=(1.15, 0.95, 1.15), R=0.95, coeur=0.52, branches=2, tordu=0.6, bosses=0.12, lobes_feuilles=5, axe=[(0, 0, 0), (0.5, 0.22, -0.05), (1.0, 0.02, 0.10), (1.5, 0.35, 0.12)]),
+        _f(_BO, fourche=1.8, rt=1.8, centre=(-0.25, 3.05, -0.15), axes=(0.95, 1.15, 0.95), R=0.92, coeur=0.52, branches=2, tordu=0.5, axe=[(0, 0, 0), (0.7, -0.30, 0.0), (1.8, -0.20, -0.15)]),
+        _f(_PI, fourche=1.3, rt=2.2, centre=(0.55, 2.15, 0.25), axes=(1.25, 0.65, 1.15), R=0.95, coeur=0.55, branches=3, tordu=1.0, lobes_feuilles=5, axe=[(0, 0, 0), (0.45, 0.35, 0.0), (0.9, 0.15, 0.25), (1.3, 0.55, 0.25)]),
+    ]),
+    "geant": (geant, [_f(dict(ecorce="ecorce_hetre", images=("hetre0", "hetre1"), plein="hetre_plein"), **q) for q in GEANTS]),      # pièces du figuier de la ville envahie
     "buisson": (buisson, [
         dict(masses=[(0, 0.55, 0, 1.35, 0.95), (1.05, 0.40, 0.35, 0.95, 0.70)], images=("buisson0",), plein="buisson_plein", touffes=5),                # bas et large
         dict(masses=[(0, 0.75, 0, 1.25, 1.15)], images=("hetre0", "buisson0"), plein="hetre_plein", touffes=7),                                       # rond
@@ -431,21 +621,33 @@ TONS = {
     "epicea": [(0.96, 0.98, 0.96), (0.84, 0.90, 0.92), (1.00, 0.97, 0.80)], "chene": [(0.96, 0.97, 0.94), (0.85, 0.92, 0.86), (1.00, 0.93, 0.74)],
     "bouleau": [(0.97, 0.97, 0.94), (0.88, 0.94, 0.86), (1.00, 0.92, 0.66)], "hetre": [(0.96, 0.98, 0.95), (0.86, 0.94, 0.88), (1.00, 0.93, 0.78)],
     "pin": [(0.96, 0.98, 0.97), (0.86, 0.92, 0.94), (1.00, 0.96, 0.82)], "saule": [(0.97, 0.98, 0.94), (0.89, 0.95, 0.86), (1.00, 0.95, 0.76)],
-    "epicea_neige": [(1.0, 1.0, 1.0), (0.93, 0.95, 1.0), (0.98, 0.98, 0.96)], "arbre_mort": [(1.0, 1.0, 1.0)], "buisson": [(0.96, 0.98, 0.94), (0.85, 0.92, 0.84), (1.00, 0.94, 0.76)],
+    "epicea_neige": [(1.0, 1.0, 1.0), (0.93, 0.95, 1.0), (0.98, 0.98, 0.96)], "arbre_mort": [(1.0, 1.0, 1.0)], "tilleul": [(0.96, 0.98, 0.94), (0.87, 0.94, 0.88), (1.00, 0.95, 0.76)], "platane": [(0.97, 0.98, 0.94), (0.89, 0.94, 0.88), (1.00, 0.94, 0.74)],
+    "marronnier": [(0.97, 0.98, 0.96), (0.87, 0.93, 0.90), (1.00, 0.93, 0.76)], "pommier": [(0.98, 0.98, 0.95), (0.90, 0.95, 0.88), (1.00, 0.95, 0.80)], "cypres": [(0.97, 0.98, 0.97), (0.88, 0.93, 0.93), (1.00, 0.97, 0.86)], "geant": [(0.92, 0.97, 0.92)], "palmier": [(1.0, 1.0, 1.0), (0.90, 0.95, 0.90), (1.00, 0.95, 0.80)],
+    "jeune_bouleau": [(0.97, 0.97, 0.94), (0.88, 0.94, 0.86), (1.00, 0.92, 0.66)], "arbuste": [(0.96, 0.98, 0.94), (0.85, 0.92, 0.84), (1.00, 0.94, 0.76)], "arbuste_penche": [(0.96, 0.98, 0.94), (0.85, 0.92, 0.84), (1.00, 0.94, 0.76)],
+    "jeune_tordu": [(0.97, 0.98, 0.95), (0.88, 0.94, 0.88), (1.00, 0.94, 0.78)], "buisson": [(0.96, 0.98, 0.94), (0.85, 0.92, 0.84), (1.00, 0.94, 0.76)],
 }
 TEXTES = {"epicea": ("Épicéa", "Spruce tree", "Ель"), "chene": ("Chêne", "Oak tree", "Дуб"), "bouleau": ("Bouleau", "Birch tree", "Берёза"), "hetre": ("Hêtre", "Beech tree", "Бук"),
           "pin": ("Pin", "Pine tree", "Сосна"), "saule": ("Saule pleureur", "Weeping willow", "Плакучая ива"), "epicea_neige": ("Épicéa enneigé", "Snowy spruce", "Заснеженная ель"),
-          "arbre_mort": ("Arbre mort", "Dead tree", "Мёртвое дерево"), "buisson": ("Buisson", "Bush", "Куст")}
-COUPES = {"epicea": "coupe0", "epicea_neige": "coupe0", "chene": "coupe1", "bouleau": "coupe2", "hetre": "coupe2", "pin": "coupe0", "saule": "coupe1", "arbre_mort": "coupe1"}
+          "arbre_mort": ("Arbre mort", "Dead tree", "Мёртвое дерево"), "buisson": ("Buisson", "Bush", "Куст"), "tilleul": ("Tilleul", "Linden tree", "Липа"), "platane": ("Platane", "Plane tree", "Платан"),
+          "marronnier": ("Marronnier", "Chestnut tree", "Каштан"), "pommier": ("Pommier", "Apple tree", "Яблоня"), "cypres": ("Cyprès", "Cypress", "Кипарис"), "palmier": ("Palmier", "Palm tree", "Пальма"), "geant": ("Arbre géant", "Giant tree", "Гигантское дерево"),
+          "jeune_bouleau": ("Jeune bouleau penché", "Leaning young birch", "Наклонная молодая берёза"), "arbuste": ("Arbuste", "Shrub", "Кустарник"), "arbuste_penche": ("Arbuste retombant", "Drooping shrub", "Свисающий кустарник"),
+          "jeune_tordu": ("Jeune arbre tordu", "Twisted young tree", "Искривлённое молодое дерево")}
+NOMS_FORMES = {                                                         # pièces qui ont un nom à elles
+    ("geant", 0): ("Figuier géant : pied", "Giant fig: base", "Гигантский фикус: основание"), ("geant", 1): ("Figuier géant : tronc", "Giant fig: trunk", "Гигантский фикус: ствол"),
+    ("geant", 2): ("Figuier géant : tronc aux lianes", "Giant fig: trunk with vines", "Гигантский фикус: ствол с лианами"), ("geant", 3): ("Figuier géant : branches", "Giant fig: branches", "Гигантский фикус: ветви"),
+    ("geant", 4): ("Figuier géant : couronne", "Giant fig: crown", "Гигантский фикус: крона"), ("geant", 5): ("Cime d'arbre tombée", "Fallen treetop", "Упавшая верхушка дерева"),
+    ("geant", 6): ("Motte de racines arrachée", "Uprooted root ball", "Вывороченный корневой ком"),
+}
+COUPES = {"epicea": "coupe0", "epicea_neige": "coupe0", "chene": "coupe1", "bouleau": "coupe2", "hetre": "coupe2", "pin": "coupe0", "saule": "coupe1", "arbre_mort": "coupe1", "tilleul": "coupe2", "platane": "coupe0", "marronnier": "coupe2", "pommier": "coupe1", "cypres": "coupe0", "palmier": "coupe_palmier", "jeune_bouleau": "coupe2", "jeune_tordu": "coupe1"}
 
 
 def nom(espece, forme):
     """Nom du bloc sans « arbre_ » : epicea_1, mort_1 (arbre_mort_1)…"""
-    return "%s_%d" % (espece.replace("arbre_", ""), forme + 1)
+    return "%s_%d" % ("mort" if espece == "arbre_mort" else espece, forme + 1)
 
 
 def taille(espece, h):
-    return "buisson" if espece == "buisson" else "petit" if h < 8.6 else "moyen" if h < 13 else "grand" if h < 21.5 else "geant"
+    return "buisson" if espece in ("buisson", "arbuste", "arbuste_penche") else "petit" if h < 8.6 else "moyen" if h < 13 else "grand" if h < 21.5 else "geant"
 
 
 PPB_LOIN = 8                                                           # points par bloc de l'image de l'arbre entier (à 96 blocs, un bloc fait moins de 8 points d'écran)
@@ -479,18 +681,19 @@ def fabriquer(P, espece, forme, places=None):
     q, g = formes[forme], graine(espece, forme)
     m = eclairer(fab(P, q, g))
     pres = couper(m)
-    im, bo = portrait(P, m, PPB_LOIN)
+    Q = getattr(m, "planche", P)                                         # images de près et de loin ; l'horizon est toujours dans P
+    im, bo = portrait(Q, m, PPB_LOIN)
     cle = "portrait_" + nom(espece, forme)
     P.poser(cle, im, *(places or {}).get(cle, ()))
     toutes = m.tronc + [c for c in pres if c not in m.tronc]
     k = eclairer(fab(P, q, g, 1))
     hb, lb = bo[3] - bo[2], bo[1] - bo[0]
     h = Morceau()
-    croix(h, P, cle, bo, (1, max(1, int(math.ceil(hb / 175)))))
+    croix(h, P, cle, bo, (max(1, int(math.ceil(lb / 206))), max(1, int(math.ceil(hb / 175)))))
     s = None
     if m.pied and q.get("souche", True):
         s = Morceau()
         d = dict(m.pied)
-        souche(s, P, d.pop("eco"), "coupe3" if q.get("brule") else COUPES[espece], d.pop("axe"), d.pop("rs"), d.pop("ys"), g + 5, n=7 if fab in (conifere, mort) else 8 if q["rt"] > 3.4 else 6, **d)
-    return dict(m=m, pres=pres, loin=repartir(tenir(k.f, toutes, 48), portee=48, dabord=(), seulement=toutes, essais=8), horizon=repartir(tenir(h.f, toutes, 104), portee=104, dabord=toutes, seulement=toutes, essais=0), souche=s,
+        souche(s, Q, d.pop("eco"), "coupe3" if q.get("brule") else COUPES[espece], d.pop("axe"), d.pop("rs"), d.pop("ys"), g + 5, n=7 if fab in (conifere, mort, colonne) else 8 if q.get("rt", 4) > 3.4 else 6, **d)
+    return dict(m=m, pres=pres, loin=repartir(tenir(k.f, toutes, 48), portee=48, dabord=(), seulement=toutes, essais=8), horizon=repartir(tenir(h.f, toutes, 104), portee=104, dabord=toutes, seulement=toutes, essais=0), souche=s, planche=Q,
                 faces=(len(m.f), len(k.f), len(h.f)))

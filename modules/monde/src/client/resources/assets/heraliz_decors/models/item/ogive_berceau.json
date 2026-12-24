@@ -1,0 +1,124 @@
+{
+ "parent": "heraliz_decors:block/meubles/ogive_berceau",
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
+   ],
+   "translation": [
+    -1.199,
+    -3.345,
+    2.337
+   ],
+   "scale": [
+    0.418,
+    0.418,
+    0.418
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -1.846,
+    -0.754,
+    1.432
+   ],
+   "scale": [
+    0.231,
+    0.231,
+    0.231
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    3.692,
+    -3.508,
+    -2.864
+   ],
+   "scale": [
+    0.462,
+    0.462,
+    0.462
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    -0.11,
+    0.028,
+    2.122
+   ],
+   "scale": [
+    0.248,
+    0.248,
+    0.248
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    -0.11,
+    0.028,
+    2.122
+   ],
+   "scale": [
+    0.248,
+    0.248,
+    0.248
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -0.124,
+    -0.121,
+    2.804
+   ],
+   "scale": [
+    0.279,
+    0.279,
+    0.279
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -0.124,
+    -0.121,
+    2.804
+   ],
+   "scale": [
+    0.279,
+    0.279,
+    0.279
+   ]
+  }
+ }
+}

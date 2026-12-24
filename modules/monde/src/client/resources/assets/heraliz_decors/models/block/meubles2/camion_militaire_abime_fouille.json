@@ -1,0 +1,101 @@
+{
+ "credit": "HeraliZ, meubles de la nouvelle carte",
+ "loader": "forge:obj",
+ "model": "heraliz_decors:models/block/meubles2/camion_militaire_abime_fouille.obj",
+ "flip_v": false,
+ "automatic_culling": false,
+ "shade_quads": true,
+ "emissive_ambient": true,
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout_mipped",
+ "textures": {
+  "particle": "minecraft:block/iron_block"
+ },
+ "display": {
+  "gui": {
+   "rotation": [
+    30,
+    45,
+    0
+   ],
+   "translation": [
+    2.77,
+    -4.44,
+    3.96
+   ],
+   "scale": [
+    0.123,
+    0.123,
+    0.123
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -0.87,
+    -0.8,
+    2.55
+   ],
+   "scale": [
+    0.053,
+    0.053,
+    0.053
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -1.76,
+    -1.62,
+    5.16
+   ],
+   "scale": [
+    0.106,
+    0.106,
+    0.106
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    1.56,
+    -3.33,
+    -0.19
+   ],
+   "scale": [
+    0.069,
+    0.069,
+    0.069
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    1.75,
+    -1.18,
+    3.57
+   ],
+   "scale": [
+    0.078,
+    0.078,
+    0.078
+   ]
+  }
+ }
+}

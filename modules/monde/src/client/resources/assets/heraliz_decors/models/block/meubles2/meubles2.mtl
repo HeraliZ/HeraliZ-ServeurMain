@@ -28,3 +28,21 @@ Ka 0 0 0
 newmtl magasin_lum
 map_Kd heraliz_decors:block/meubles2/magasin
 Ka 1 1 1
+newmtl vehicules
+map_Kd heraliz_decors:block/meubles2/vehicules
+Ka 0 0 0
+newmtl vehicules_lum
+map_Kd heraliz_decors:block/meubles2/vehicules
+Ka 1 1 1
+newmtl avions
+map_Kd heraliz_decors:block/meubles2/avions
+Ka 0 0 0
+newmtl avions_lum
+map_Kd heraliz_decors:block/meubles2/avions
+Ka 1 1 1
+newmtl divers
+map_Kd heraliz_decors:block/meubles2/divers
+Ka 0 0 0
+newmtl divers_lum
+map_Kd heraliz_decors:block/meubles2/divers
+Ka 1 1 1

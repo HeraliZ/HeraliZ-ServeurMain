@@ -1,0 +1,101 @@
+{
+ "credit": "HeraliZ, meubles de la nouvelle carte",
+ "loader": "forge:obj",
+ "model": "heraliz_decors:models/block/meubles2/avion_leger_epave_aile_gauche.obj",
+ "flip_v": false,
+ "automatic_culling": false,
+ "shade_quads": true,
+ "emissive_ambient": true,
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout_mipped",
+ "textures": {
+  "particle": "minecraft:block/iron_block"
+ },
+ "display": {
+  "gui": {
+   "rotation": [
+    30,
+    45,
+    0
+   ],
+   "translation": [
+    2.52,
+    -13.71,
+    4.36
+   ],
+   "scale": [
+    0.376,
+    0.376,
+    0.376
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -2.46,
+    -4.15,
+    3.98
+   ],
+   "scale": [
+    0.161,
+    0.161,
+    0.161
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -4.97,
+    -8.41,
+    8.06
+   ],
+   "scale": [
+    0.326,
+    0.326,
+    0.326
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    1.41,
+    -7.17,
+    -3.71
+   ],
+   "scale": [
+    0.211,
+    0.211,
+    0.211
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    1.59,
+    -6.13,
+    6.72
+   ],
+   "scale": [
+    0.238,
+    0.238,
+    0.238
+   ]
+  }
+ }
+}

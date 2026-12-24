@@ -1,0 +1,10 @@
+newmtl corps
+map_Kd heraliz_decors:block/palmier
+Ka 0 0 0
+newmtl bois
+map_Kd heraliz_decors:block/palmier
+Ka 0 0 0
+forge_TintIndex -1
+newmtl lumiere
+map_Kd heraliz_decors:block/palmier
+Ka 1 1 1

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Pièces en pente (BlocsPente.java, heraliz_decors) : poutres, treillis, câbles et croix de contreventement lisses, qui se suivent de bloc en bloc.
-Remplace les diagonales faites de cubes en escalier. Même atelier pour les glaçons (glacons). Écrit les images (32 points ; treillis 64), les maillages OBJ, les modèles, les états et les textes.
+Remplace les diagonales faites de cubes en escalier. Même atelier pour les glaçons (glacons) et la glace claire (glace_claire). Écrit les images (32 points ; treillis 64), les maillages OBJ, les modèles, les états et les textes.
 
     python modules/monde/outils/pieces_pente.py
 
@@ -126,6 +126,30 @@ def glace():
     for x0 in (4, 12, 20, 28):                                                                                # une arête claire par bande de 8 points
         c = mel(c, rvb(244, 250, 254), doux(1.3, .5, np.abs(X - x0 + 1.4)) * .55)
     a = np.clip(.92 - .42 * y + .16 * (n - .5) + .10 * (f - .5), .42, .96)
+    return np.dstack([(np.clip(reduire(c), 0, 1) * 255 + .5).astype(np.uint8), (a.reshape(N, F, N, F).mean((1, 3)) * 255 + .5).astype(np.uint8)])
+
+
+def glace_claire(var):
+    """Glace lisse, bleu clair, sans cadre : translucide, teinte égale partout, une ou deux fêlures fines et quelques bulles. Se raccorde de tous les côtés. RVBA."""
+    n, f = b(11, 11, 731, 3), b(40, 40, 732, 3)
+    c = uni(168, 208, 231) * (1 + (n - .5) * .07 + (f - .5) * .05)[..., None]
+    r = np.random.default_rng(740 + var)
+    m = np.zeros((C, C), np.float32)
+    for _ in range((0, 1, 2)[var]):                                                                          # fêlure : ligne brisée, qui passe d'un bord à l'autre sans couture
+        x, y, q = r.uniform(4, 28), r.uniform(4, 28), r.uniform(0, 2 * np.pi)
+        for k in range(5):
+            l, x0, y0 = r.uniform(2.0, 4.2), x, y
+            q += r.uniform(-.7, .7)
+            x, y = x + l * np.cos(q), y + l * np.sin(q)
+            dx, dy = x - x0, y - y0
+            u, v = (X - x0 + N / 2) % N - N / 2, (Y - y0 + N / 2) % N - N / 2
+            s = np.clip((u * dx + v * dy) / (dx * dx + dy * dy), 0, 1)
+            m = np.maximum(m, doux(.55, .20, np.hypot(u - dx * s, v - dy * s)) * (.75 - .10 * k))
+    for _ in range(5 + 3 * var):                                                                             # bulles
+        x, y, d = r.uniform(0, N), r.uniform(0, N), r.uniform(.35, .8)
+        m = np.maximum(m, doux(d, d * .5, np.hypot((X - x + N / 2) % N - N / 2, (Y - y + N / 2) % N - N / 2)) * .45)
+    c = mel(c, rvb(236, 246, 252), m)
+    a = np.clip(.60 + .20 * m + .03 * (f - .5), .5, .85)
     return np.dstack([(np.clip(reduire(c), 0, 1) * 255 + .5).astype(np.uint8), (a.reshape(N, F, N, F).mean((1, 3)) * 255 + .5).astype(np.uint8)])
 
 
@@ -311,6 +335,14 @@ def main():
     ecrire("blockstates/glacons.json", {"variants": {"": [{"model": P + "glacons_%d" % (i + 1), **({"y": y} if y else {})} for i in (0, 1) for y in (0, 90, 180, 270)]}})
     objet("glacons", "glacons_1", 1.1, -1.0)
     textes["glacons"] = ("Glaçons", "Icicles", "Сосульки")
+    # glace claire : cube translucide, sans cadre
+    for i in range(3):
+        n = K.nv("glace_claire", i)
+        image(n, glace_claire(i))
+        ecrire("models/block/construction/%s.json" % n, {"parent": "minecraft:block/cube_all", "textures": {"all": T + n}, "render_type": "minecraft:translucent"})
+    ecrire("blockstates/glace_claire.json", {"variants": {"": [{"model": T + K.nv("glace_claire", i), "weight": p, **({"y": y} if y else {})} for i, p in enumerate((3, 2, 1)) for y in (0, 90, 180, 270)]}})
+    ecrire("models/item/glace_claire.json", {"parent": T + "glace_claire"})
+    textes["glace_claire"] = ("Glace claire", "Clear ice", "Прозрачный лёд")
     K.TEXTES.clear()
     K.TEXTES.update(textes)
     K.OUTILS.clear()

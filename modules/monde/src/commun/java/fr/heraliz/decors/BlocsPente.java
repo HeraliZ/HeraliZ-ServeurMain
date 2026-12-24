@@ -4,6 +4,7 @@ import fr.heraliz.decors.bloc.Diagonale;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.GlassBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
@@ -14,7 +15,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * Pièces en pente de la nouvelle île (24/12) : poutres, treillis, câble et croix de contreventement, à la place des diagonales en cubes
- * ({@link Diagonale}) ; glaçons, faits par le même outil. Identifiants figés : ils sont posés sur la carte. Images, modèles, états et textes écrits par {@code outils/pieces_pente.py}.
+ * ({@link Diagonale}) ; glaçons et glace claire, faits par le même outil. Identifiants figés : ils sont posés sur la carte. Images, modèles, états et textes écrits par {@code outils/pieces_pente.py}.
  */
 final class BlocsPente {
     private BlocsPente() {}
@@ -31,6 +32,9 @@ final class BlocsPente {
         Blocs.bloc("cable_pente", () -> new Diagonale.Cable(prop(MapColor.METAL, SoundType.CHAIN)));
         Blocs.bloc("glacons", () -> new Glacons(BlockBehaviour.Properties.of().mapColor(MapColor.ICE).strength(0.2f).sound(SoundType.GLASS).noLootTable().noOcclusion()
                 .noCollission().pushReaction(PushReaction.DESTROY)));
+        // glace claire : comme le verre de Minecraft, pas de faces entre deux blocs de glace, et le jour passe au travers sans rien perdre
+        Blocs.bloc("glace_claire", () -> new GlassBlock(BlockBehaviour.Properties.of().mapColor(MapColor.ICE).strength(0.6f).sound(SoundType.GLASS).noLootTable().noOcclusion()
+                .isValidSpawn((s, l, p, t) -> false).isRedstoneConductor((s, l, p) -> false).isSuffocating((s, l, p) -> false).isViewBlocking((s, l, p) -> false)));
     }
 
     private static void matiere(String nom, MapColor c) {

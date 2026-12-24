@@ -32,6 +32,10 @@ def planche():
                                  levre=(0.850, 0.745, 0.550), dent=0.6, vert=((0.600, 0.620, 0.320), 0.6)), tour=True)
     P.poser("dattes", T.dattes(24, 44, al(8)))
     P.poser("racines", T.racines(96, 24, al(6), [(0.55, 0.45, 0.34), (0.47, 0.38, 0.28), (0.63, 0.53, 0.41)], (0.17, 0.13, 0.095)), tour=True)
+    # à la fin : les palmiers de décor gardent leur place dans la planche
+    P.poser("ecorce_haute", np.concatenate([T.ecorce(COTES, al(k), 2, 16, PAN, 6, **ec)[a:b] for k, a, b in ((5, 0, 38), (55, 6, 38))], 0), tour=True)      # quatre rangs : arbres palmiers
+    from arbres_textures import coupe
+    P.poser("coupe_palmier", coupe(32, 77, (0.74, 0.60, 0.42), (0.52, 0.38, 0.24)))
     return P
 
 
@@ -260,10 +264,12 @@ def regime(P, az, r=5.0, y=2.5, h=10.5, l=6.0):
     return out
 
 
-def couronne(P, modele):
-    """(faces des palmes, faces du cœur) d'une couronne entière, dans le repère de la case du cœur."""
+def couronne(P, modele, nombre=None, pans=None, echelle=1.0):
+    """(faces des palmes, faces du cœur) d'une couronne entière, dans le repère de la case du cœur.
+    nombre, pans : moins de palmes, moins de morceaux par palme (arbres palmiers, versions de loin) ; echelle : longueur des palmes."""
     R = np.random.default_rng((101, 202, 303)[modele])
     n, L0, ouvre, penche = ((19, 58, 1.0, 0.0), (18, 50, 0.90, 0.0), (17, 55, 1.04, 8.0))[modele]
+    n, L0 = nombre or n, L0 * echelle
     palmes, seches, d = [], [], []
     dep = R.uniform(0, 360)
     for i in range(n):
@@ -275,15 +281,15 @@ def couronne(P, modele):
         age = max(0, (t - 0.45) / 0.55)
         tei = np.array([0.97, 1.0, 0.90]) * (1 - age) + np.array([1.0, 0.95, 0.86]) * age
         palmes.append(Palme(az, th0, th1, L, racine=(0.6 + 2.4 * t, 10.5 - 7.5 * t), larg=(5.6 + 2.9 * min(1, t / 0.3)) * R.uniform(0.94, 1.06), v0=34 - 14 * t, v1=-4 - 30 * t,
-                            roulis=R.uniform(-34, 34) * min(1, t * 2 + 0.2), n=5 if 0.18 < t < 0.62 else 4, exp=1.18 + 0.25 * t, image="verte%d" % (i % 2) if t < 0.72 else "agee",
+                            roulis=R.uniform(-34, 34) * min(1, t * 2 + 0.2), n=pans or (5 if 0.18 < t < 0.62 else 4), exp=1.18 + 0.25 * t, image="verte%d" % (i % 2) if t < 0.72 else "agee",
                             envers="dessous0" if t < 0.72 else "dessous1", teinte=tei * R.uniform(0.94, 1.0), lacet=R.uniform(-16, 16)))
-    ns = (3, 2, 4)[modele]
+    ns = (3, 2, 4)[modele] if pans != 2 else 0
     for i in range(ns):
         az = dep + 40 + i * (360 / ns) + R.normal(0, 18)
-        seches.append(Palme(az, R.uniform(-28, -12), -84, R.uniform(33, 42), racine=(3.6, 1.6), larg=R.uniform(5.0, 6.2), v0=40, v1=56, roulis=R.uniform(-30, 30), n=3, exp=0.62,
+        seches.append(Palme(az, R.uniform(-28, -12), -84, R.uniform(33, 42), racine=(3.6, 1.6), larg=R.uniform(5.0, 6.2), v0=40, v1=56, roulis=R.uniform(-30, 30), n=min(pans or 3, 3), exp=0.62,
                             image="seche0", envers="seche0", teinte=(0.98, 0.98, 0.98)))
     f = [q for p in palmes + seches for q in p.faces(P)]
-    for i in range((3, 2, 0)[modele]):
+    for i in range((3, 2, 0)[modele] if pans != 2 else 0):
         d += regime(P, dep + 15 + i * 120 + R.normal(0, 12), r=R.uniform(4.6, 5.6), h=R.uniform(9.5, 11.5))
     return eclairer(f + d), bulbe(P)
 

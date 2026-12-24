@@ -214,7 +214,7 @@ def arbres(s, especes=None):
                 for n in ("pres", "loin", "horizon"):
                     l = d[n].get(c)
                     if l:
-                        s.modele("arbre/%s/c%d%s" % (nom, k, "" if n == "pres" else "_" + n), G.deplacer(l, (-16 * c[0], -16 * c[1], -16 * c[2])), P, serre=True)
+                        s.modele("arbre/%s/c%d%s" % (nom, k, "" if n == "pres" else "_" + n), G.deplacer(l, (-16 * c[0], -16 * c[1], -16 * c[2])), P if n == "horizon" else d["planche"], serre=True)
                         modele = "%s:block/arbre/%s/c%d" % (NS, nom, k)
                 if modele and not d["pres"].get(c):
                     s.ecrire("models/block/arbre/%s/c%d.json" % (nom, k), vide, serre=True)
@@ -226,17 +226,18 @@ def arbres(s, especes=None):
             h = [q for l in d["horizon"].values() for q in l]
             s.objet("arbre_" + nom, s.modele("arbre/%s/objet" % nom, h, P, affichage=affichage(h, (0, 45, 0)), serre=True))
             if d["souche"]:                                              # le tronc coupé (bloc arbre_souche_<nom>, sans objet)
-                mod = s.modele("arbre/%s/souche" % nom, d["souche"].f, P, serre=True)
+                mod = s.modele("arbre/%s/souche" % nom, d["souche"].f, d["planche"], serre=True)
                 s.ecrire("blockstates/arbre_souche_%s.json" % nom, {"variants": {"facing=" + t: {"model": mod, **({"y": y} if y else {})} for t, y in TOURS}}, serre=True)
             s.etats["arbre_" + nom] = {"facing": [t for t, _ in TOURS], "case": [str(i) for i in range(len(cases))]}
-            s.textes["arbre_" + nom] = tuple("%s %d" % (t, f + 1) for t in AR.TEXTES[e])
+            s.textes["arbre_" + nom] = AR.NOMS_FORMES.get((e, f)) or tuple("%s %d" % (t, f + 1) for t in AR.TEXTES[e])
             s.faces["arbre_%s (près, loin, horizon)" % nom] = "%d / %d / %d" % d["faces"]
             feuilles = [q.p for q, g in zip(m.f, m.genre) if g > 0] or [q.p for q in m.f if _loin_axe(q.p) > 1.8 * m.rayon + 6]    # arbre mort : ses branches
             haut = max(float(q.p[:, 1].max()) for q in m.f) / 16
             D.append(dict(nom=nom, espece=e, taille=AR.taille(e, haut), hauteur=int(round(haut)), troncs=len(m.tronc), souche="arbre_souche_" + nom if d["souche"] else "", brule=bool(AR.ESPECES[e][1][f].get("brule")), tons=AR.TONS[e],
                           cases=[list(c) for c in cases], dur={str(cases.index(c)): b for c, b in m.dur.items()}, vides=vides, faces=list(d["faces"]),
                           tronc=round(m.rayon / 16, 2), couronne=round(max([_loin_axe(p) for p in feuilles] or [16.0]) / 16, 1), nu=round(max(0, min([float(p[:, 1].min()) for p in feuilles] or [0])) / 16, 1)))
-    s.image(P)
+    for Q in [P] + [f() for f in AR.PLANCHES.values()]:                  # la planche des arbres, et celles que des espèces partagent (palmiers)
+        s.image(Q)
     s.textes["arbre_souche"] = ("Souche", "Tree stump", "Пень")
     return D
 

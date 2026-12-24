@@ -1,0 +1,101 @@
+{
+ "credit": "HeraliZ, meubles de la nouvelle carte",
+ "loader": "forge:obj",
+ "model": "heraliz_decors:models/block/meubles2/helicoptere_pose_cabine.obj",
+ "flip_v": false,
+ "automatic_culling": false,
+ "shade_quads": true,
+ "emissive_ambient": true,
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout_mipped",
+ "textures": {
+  "particle": "minecraft:block/iron_block"
+ },
+ "display": {
+  "gui": {
+   "rotation": [
+    30,
+    45,
+    0
+   ],
+   "translation": [
+    2.73,
+    -5.11,
+    3.45
+   ],
+   "scale": [
+    0.124,
+    0.124,
+    0.124
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -0.85,
+    -1.16,
+    2.51
+   ],
+   "scale": [
+    0.053,
+    0.053,
+    0.053
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -1.73,
+    -2.34,
+    5.07
+   ],
+   "scale": [
+    0.108,
+    0.108,
+    0.108
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    1.53,
+    -3.4,
+    -0.66
+   ],
+   "scale": [
+    0.07,
+    0.07,
+    0.07
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    1.73,
+    -1.71,
+    3.51
+   ],
+   "scale": [
+    0.079,
+    0.079,
+    0.079
+   ]
+  }
+ }
+}

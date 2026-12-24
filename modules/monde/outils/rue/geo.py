@@ -116,17 +116,21 @@ def texte_obj(faces, planche, mtl):
 
     def ind(k, t):
         return d[k].setdefault(t, len(d[k]) + 1)
+
+    def n_(v, p):                                                        # nombres courts : des milliers de petits fichiers
+        s = ("%.*f" % (p, v)).rstrip("0").rstrip(".")
+        return "0" if s in ("-0", "") else s
     for f in sorted(faces, key=lambda q: (q.lum, q.mat or "")):
         m = "lumiere" if f.lum else f.mat or "corps"
         if m != mat:
             corps.append("usemtl " + m)
             mat = m
         n = f.normale()
-        nn = ind(2, "%.3f %.3f %.3f" % tuple(n + 0.0))
+        nn = ind(2, " ".join(n_(v, 2) for v in n))
         l = []
         for p, t, c in zip(f.p, f.uv, f.vc):
-            l.append("%d/%d/%d/%d" % (ind(0, "%.5f %.5f %.5f" % tuple(p / 16 + 0.0)), ind(1, "%.6f %.6f" % (t[0] / planche.L, t[1] / planche.H)), nn,
-                                      ind(3, "%.3f %.3f %.3f 1" % tuple(np.clip(c, 0, 1)))))
+            l.append("%d/%d/%d/%d" % (ind(0, " ".join(n_(v, 4) for v in p / 16)), ind(1, n_(t[0] / planche.L, 5) + " " + n_(t[1] / planche.H, 5)), nn,
+                                      ind(3, " ".join(n_(v, 3) for v in np.clip(c, 0, 1)) + " 1")))
         corps.append("f " + " ".join(l))
     out = ["mtllib " + mtl]
     for nom, q in zip(("v", "vt", "vn", "vc"), d):

@@ -13,6 +13,7 @@ NS = "heraliz_decors"
 BLOC = "garde_corps"
 NOMS = {BLOC: ("Garde-corps (métal)", "Railing (metal)")}
 TEX = "cfm:block/blocks/iron_block"
+GRIS = BLOC + "_gris"
 
 # boîtes du Model 240 (côté nord), décalées de 1 px vers l'intérieur du bloc (z de 0 à 1) ; mêmes UV
 BOITES = (
@@ -62,5 +63,41 @@ def ecrire(A):
             json.dump(obj, f, indent=1)
 
 
+def ecrire_gris(A):
+    """garde_corps_gris (24/12, nouvelle carte) : même modèle et mêmes raccords, métal gris propre pour les bunkers, la tour et la base arctique.
+    L'image est celle du garde-corps, la rouille en moins : chaque point rouillé reprend le métal nu le plus proche, le long de la barre."""
+    import numpy as np
+    from PIL import Image
+    im = np.asarray(Image.open(os.path.join(A, "textures/block", BLOC + ".png")).convert("RGBA")).astype(float)
+    c, al = im[..., :3], im[..., 3] > 127
+    net = al & ((c.max(-1) - c.min(-1)) < 22)
+    out, h, w = c.copy(), *al.shape
+    for y in range(h):
+        for x in range(w):
+            if al[y, x] and not net[y, x]:
+                for dy, dx in ((0, 1), (1, 0)):                      # le long de la ligne (barres), sinon de la colonne (montants)
+                    l, t = [], 1
+                    while len(l) < 4 and t < 48:
+                        for s in (t, -t):
+                            a, b = y + s * dy, x + s * dx
+                            if 0 <= a < h and 0 <= b < w and net[a, b]:
+                                l.append(c[a, b])
+                        t += 1
+                    if len(l) >= 3:
+                        out[y, x] = np.median(l, 0)
+                        break
+                else:
+                    out[y, x] = (92, 93, 94)
+    g = out.mean(-1, keepdims=True)
+    r = np.random.default_rng(7).normal(0, 2.2, (h, w, 1))
+    out = np.clip((g * 1.12 + 10 + r) * np.array([0.985, 1.0, 1.02]), 0, 255)       # un peu plus clair, à peine bleuté
+    Image.fromarray(np.dstack([out, im[..., 3]]).astype("uint8")).save(os.path.join(A, "textures/block", GRIS + ".png"), optimize=True)
+    for sous in ("models/block", "models/item", "blockstates"):
+        t = open(os.path.join(A, sous, BLOC + ".json"), encoding="utf-8").read()
+        with open(os.path.join(A, sous, GRIS + ".json"), "w", encoding="utf-8") as f:
+            f.write(t.replace(NS + ":block/" + BLOC + '"', NS + ":block/" + GRIS + '"'))
+
+
 if __name__ == "__main__":
     ecrire(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "client", "resources", "assets", NS))
+    ecrire_gris(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "client", "resources", "assets", NS))

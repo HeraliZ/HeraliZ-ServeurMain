@@ -94,7 +94,7 @@ def cases_tronc(tiges, haut):
     for axe, ys, rs in tiges:
         for j in range(int(math.ceil(min(haut, ys[-1]) / 16 - 1e-6))):
             y = min(16 * j + 8, ys[-1])
-            c, r = axe(y), float(np.interp(y, ys, rs)) * 0.90
+            c, r = axe(y), max(float(np.interp(y, ys, rs)) * 0.90, 2.4 if j < 3 else 0)      # jusqu'à 3 blocs de haut, le tronc a toujours un corps : la hache et les balles le touchent
             milieu = (int(math.floor(c[0] / 16)), j, int(math.floor(c[2] / 16)))
             for i in range(int(math.floor((c[0] - r) / 16)), int(math.floor((c[0] + r) / 16)) + 1):
                 for k in range(int(math.floor((c[2] - r) / 16)), int(math.floor((c[2] + r) / 16)) + 1):
@@ -105,9 +105,10 @@ def cases_tronc(tiges, haut):
                     elif q == milieu or (r >= 2.0 and b[2] - b[0] > 2.6 and b[3] - b[1] > 2.6):
                         v = o.get(q)
                         o[q] = b if v is None else [min(v[0], b[0]), min(v[1], b[1]), max(v[2], b[2]), max(v[3], b[3])]
+    if (0, 0, 0) not in o:                                             # tronc très penché : le pied reste la première case
+        r = max(2.0, float(tiges[0][2][0]) * 0.8)
+        o[(0, 0, 0)] = [max(0, 8 - r), max(0, 8 - r), min(16, 8 + r), min(16, 8 + r)]
     l = sorted(o, key=lambda q: (q[1], abs(q[0]) + abs(q[2]), q))
-    if l[0] != (0, 0, 0):
-        raise SystemExit("le pied n'est pas en (0, 0, 0) : %s" % (l[0],))
     return l, {q: [round(o[q][0], 1), 0, round(o[q][1], 1), round(o[q][2], 1), 16, round(o[q][3], 1)] for q in l if o[q] is not None}
 
 
@@ -176,12 +177,12 @@ def rompu(m, P, eco, coupe, bord, vers, r, haut=14.0, fond=0.5, cote=None):
         m.bois(q, uv, [[0.62] * 3, [0.94] * 3, [0.94] * 3])
 
 
-def souche(m, P, eco, coupe, axe, rs, ys, g, lobes=4, bosses=0.04, n=8, h=8.0):
+def souche(m, P, eco, coupe, axe, rs, ys, g, lobes=4, bosses=0.04, n=8, h=8.0, v0=0.0):
     """Tronc coupé franc à h pixels du sol : même écorce, mêmes contreforts, dessus en bois clair avec ses cernes."""
     q = np.random.default_rng(g)
     r_ = lambda y: float(np.interp(y, ys, rs))  # noqa: E731
     a = len(m.f)
-    tube(m, P, eco, [axe(-4), axe(4), axe(h)], [r_(-4), r_(4), r_(h) * 1.02], n, tour=2.0 if r_(4) > 6 else 1.0, lobes=lobes, bosses=bosses, alea=q)
+    tube(m, P, eco, [axe(-4), axe(4), axe(h)], [r_(-4), r_(4), r_(h) * 1.02], n, tour=2.0 if r_(4) > 6 and v0 == 0 else 1.0, v0=v0, lobes=lobes, bosses=bosses, alea=q)
     haut = [f.p[np.argsort(f.p[:, 1])[-2:]] for f in m.f[a + n:a + 2 * n]]    # bord du haut : les points du dernier anneau
     pts = np.unique(np.round(np.concatenate(haut), 3), axis=0)
     c = pts.mean(0)

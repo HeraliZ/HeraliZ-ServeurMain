@@ -278,7 +278,11 @@ def _tablette(m, y, p=11.0, x0=0.03, x1=15.97):
 
 
 def _produits(m, tex, y, h, z0, z1, x0=0.3, x1=15.7, dessus=(0.42, 0.38, 0.32)):
-    m.b(x0, y, z0, x1, y + h, z1, CARTON, sauf="ba", teinte=dessus, f=tex)
+    """Une rangée : l'image des produits devant et sur les deux côtés (vus au bout d'une allée)."""
+    m.b(x0, y, z0, x1, y + h, z1, CARTON, sauf="badg", teinte=dessus, f=tex)
+    k = (z1 - z0) / (x1 - x0)
+    for x, u0, u1, p in ((x0, 0.02, 0.02 + k, (z0, z1)), (x1, 0.98 - k, 0.98, (z1, z0))):
+        m.q([(x, y, p[0]), (x, y, p[1]), (x, y + h, p[1]), (x, y + h, p[0])], tex, (0.86, 0.86, 0.86), uv=[tex.abs(u0, 1), tex.abs(u1, 1), tex.abs(u1, 0), tex.abs(u0, 0)])
 
 
 @meuble("rayon_magasin", 1, 2, 1, son="metal", boites=[(0, 0, 0.6, 16, 30, 13.8)])

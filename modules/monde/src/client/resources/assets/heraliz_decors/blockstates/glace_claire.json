@@ -1,0 +1,63 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "heraliz_decors:block/construction/glace_claire",
+    "weight": 3
+   },
+   {
+    "model": "heraliz_decors:block/construction/glace_claire",
+    "weight": 3,
+    "y": 90
+   },
+   {
+    "model": "heraliz_decors:block/construction/glace_claire",
+    "weight": 3,
+    "y": 180
+   },
+   {
+    "model": "heraliz_decors:block/construction/glace_claire",
+    "weight": 3,
+    "y": 270
+   },
+   {
+    "model": "heraliz_decors:block/construction/glace_claire_2",
+    "weight": 2
+   },
+   {
+    "model": "heraliz_decors:block/construction/glace_claire_2",
+    "weight": 2,
+    "y": 90
+   },
+   {
+    "model": "heraliz_decors:block/construction/glace_claire_2",
+    "weight": 2,
+    "y": 180
+   },
+   {
+    "model": "heraliz_decors:block/construction/glace_claire_2",
+    "weight": 2,
+    "y": 270
+   },
+   {
+    "model": "heraliz_decors:block/construction/glace_claire_3",
+    "weight": 1
+   },
+   {
+    "model": "heraliz_decors:block/construction/glace_claire_3",
+    "weight": 1,
+    "y": 90
+   },
+   {
+    "model": "heraliz_decors:block/construction/glace_claire_3",
+    "weight": 1,
+    "y": 180
+   },
+   {
+    "model": "heraliz_decors:block/construction/glace_claire_3",
+    "weight": 1,
+    "y": 270
+   }
+  ]
+ }
+}

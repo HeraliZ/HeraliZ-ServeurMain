@@ -517,7 +517,7 @@ def rideau_droit(m):
 @meuble("store_venitien", 1, 1, 1, appui="mur", son="metal", boites=[(0, 0, 0.4, 16, 16, 2.8)], traverse=True)
 def store_venitien(m):
     """Store vénitien : caisson, lames inclinées ; le bas a lâché d'un côté, deux lames pliées."""
-    B, D = (0.90, 0.875, 0.80), (0.70, 0.68, 0.62)
+    B, D = (0.79, 0.75, 0.665), (0.53, 0.50, 0.44)                    # soutenu : trop pâle, il disparaissait contre un mur clair
     m.b(0.2, 14.4, 0.6, 15.8, 16.0, 2.7, PLAST, teinte=(0.86, 0.84, 0.77))
     for i in range(12):
         y = 13.6 - i * 0.90
@@ -526,7 +526,7 @@ def store_venitien(m):
         xs = [0.4, plie[0], 15.6] if plie else [0.4, 15.6]
         ys = [y, y - chute * plie[0] / 16 + plie[1], y - chute] if plie else [y, y - chute]
         for (xa, xb), (ya, yb) in zip(zip(xs, xs[1:]), zip(ys, ys[1:])):
-            p = [(xa, ya - 0.38, 2.3), (xb, yb - 0.38, 2.3), (xb, yb + 0.38, 1.05), (xa, ya + 0.38, 1.05)]
+            p = [(xa, ya - 0.47, 2.3), (xb, yb - 0.47, 2.3), (xb, yb + 0.47, 1.05), (xa, ya + 0.47, 1.05)]
             m.q(p, PLAST, B, libre=True)
             m.q([p[1], p[0], p[3], p[2]], PLAST, D, libre=True)
     for x, b in ((3.2, 2.6), (12.8, 0.6)):

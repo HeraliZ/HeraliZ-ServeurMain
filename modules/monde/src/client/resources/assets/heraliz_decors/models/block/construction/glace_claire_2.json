@@ -1,0 +1,7 @@
+{
+ "parent": "minecraft:block/cube_all",
+ "textures": {
+  "all": "heraliz_decors:block/construction/glace_claire_2"
+ },
+ "render_type": "minecraft:translucent"
+}

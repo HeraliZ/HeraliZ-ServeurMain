@@ -1209,10 +1209,15 @@ def etiquettes():
     d = Path(__file__).resolve().parents[1] / "src/serveur/resources/data/minecraft/tags/blocks/mineable"
     for outil, l in OUTILS.items():
         f = d / (outil + ".json")
-        o = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {"replace": False, "values": []}
+        t = f.read_text(encoding="utf-8") if f.exists() else '{\n "replace": false,\n "values": [\n ]\n}\n'
+        deja = json.loads(t)["values"]
         v = ["heraliz_decors:" + n + s for n in l for s in (("", "_escalier", "_dalle") if n in TOITS else ("",))]
-        o["values"] += [x for x in v if x not in o["values"]]
-        f.write_text(json.dumps(o, indent=1) + "\n", encoding="utf-8", newline="\n")
+        neuf = [x for x in v if x not in deja]
+        if neuf:                                                           # ajoutés à la fin, le reste du fichier (à d'autres outils) ne bouge pas
+            i = t.rindex("]")
+            t = t[:i].rstrip() + ("," if deja else "") + "\n" + ",\n".join('  "%s"' % x for x in neuf) + "\n " + t[i:]
+            json.loads(t)
+            f.write_text(t, encoding="utf-8", newline="\n")
 
 
 def main():

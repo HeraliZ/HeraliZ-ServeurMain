@@ -172,6 +172,8 @@ public final class Blocs {
 
     // ------------------------------------------------------------------ garde-corps en métal (1.10.0) : 1 à 4 côtés par bloc
     public static final RegistryObject<Block> GARDE_CORPS = bloc("garde_corps", () -> new fr.heraliz.decors.bloc.GardeCorps(grillage()));
+    /** Le même en métal gris propre, sans rouille (nouvelle carte : bunkers, tour, base arctique). */
+    public static final RegistryObject<Block> GARDE_CORPS_GRIS = bloc("garde_corps_gris", () -> new fr.heraliz.decors.bloc.GardeCorps(grillage()));
 
     // ------------------------------------------------------------------ mobilier de prison (1.11.0) : modèles par outils/prison.py
     public static final RegistryObject<Block> TOILETTES_SALES = bloc("toilettes_sales", () -> new Deco.Oriente(meuble(SoundType.STONE),

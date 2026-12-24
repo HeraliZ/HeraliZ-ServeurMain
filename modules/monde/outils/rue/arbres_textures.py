@@ -44,6 +44,15 @@ class Dessin:
         self.c[j0:j1, i0:i1][v] = c[v]
         self.z[j0:j1, i0:i1][v] = z
 
+    def boule(self, x, y, q, couleur, z):
+        s = SUR
+        i0, i1, j0, j1 = int(max(0, (x - q) * s)), int(min(self.L * s, (x + q) * s + 1)), int(max(0, (y - q) * s)), int(min(self.H * s, (y + q) * s + 1))
+        X, Y = np.meshgrid(((np.arange(i0, i1) + 0.5) / s - x) / q, ((np.arange(j0, j1) + 0.5) / s - y) / q)
+        v = X * X + Y * Y < 1
+        k = 0.62 + 0.50 * np.clip(-0.5 * X - 0.7 * Y + 0.45, 0, 1)
+        self.c[j0:j1, i0:i1][v] = (np.asarray(couleur, float) * k[..., None] + 0.35 * np.clip(1 - np.hypot(X + 0.35, Y + 0.4) / 0.28, 0, 1)[..., None])[v]
+        self.z[j0:j1, i0:i1][v] = z
+
     def tige(self, points, r0, r1, couleur, z):
         n = max(1, len(points) - 1)
         for k, ((x0, y0), (x1, y1)) in enumerate(zip(points, points[1:])):
@@ -174,7 +183,7 @@ def _contour(N, r, creux=0.15):
     return bord
 
 
-def bouquet(N, g, clair, moyen, sombre, bois=(0.33, 0.25, 0.18), feuille=(7.0, 9.0), large=0.62, nb=150, bout=None, rond=0.45, creux=0.15, chaud=None, part_chaude=0.0):
+def bouquet(N, g, clair, moyen, sombre, bois=(0.33, 0.25, 0.18), feuille=(7.0, 9.0), large=0.62, nb=150, bout=None, rond=0.45, creux=0.15, chaud=None, part_chaude=0.0, fruits=0):
     """Masse de feuilles : contour irrégulier, feuilles du bord tournées vers dehors ; plus claires en haut du paquet."""
     r = np.random.default_rng(g)
     D = Dessin(N, N)
@@ -203,6 +212,11 @@ def bouquet(N, g, clair, moyen, sombre, bois=(0.33, 0.25, 0.18), feuille=(7.0, 9
     lot.sort(key=lambda q: q[0])
     for z, x, y, b, lo, la, col in lot:
         D.forme(x, y, b, lo, la, col * (0.80 + 0.26 * z), 1 + z, pli=0.42, bout=bout, base=0.78, pointe=0.75, rond=rond)
+
+    for i in range(fruits):                                                 # pommes : petites boules rouges et jaunes, un reflet
+        k, a = 0.80 * math.sqrt((i + 0.6) / fruits), i * 2.399963 + 1.0
+        x, y, q = c + math.cos(a) * k * N / 2 * 0.86, c + math.sin(a) * k * N / 2 * 0.86, r.uniform(3.0, 3.9)
+        D.boule(x, y, q, np.array([0.80, 0.16, 0.10]) * (1 - (m := r.random() * 0.45)) + np.array([0.86, 0.66, 0.18]) * m, 4.0)
 
     def trou(X, Y):
         return np.where(np.hypot(X - c, Y - c) < 0.97 * bord(np.arctan2(Y - c, X - c)), 0.47, 0)
@@ -374,5 +388,67 @@ def feuillage_plein(N, g, clair, moyen, sombre, feuille=(6.0, 8.0), large=0.62, 
     for z, x, y, b, lo, la, col in lot:
         D.forme(x, y, b, lo, la, col * (0.66 + 0.34 * z), 1 + z, pli=0.10 if aiguille else 0.42, base=0.78, pointe=0.75)
     im = D.finir(seuil=0.40, fond=sombre * 0.60)
+    im[..., 3] = 1.0
+    return im
+
+
+def ecorce_platane(L, H, g):
+    """Écorce de platane : plaques qui se détachent, crème, olive, gris et brun, bords nets ; se répète dans les deux sens."""
+    r = np.random.default_rng(g)
+    y, x = np.mgrid[0:H, 0:L] + 0.5
+    pal = np.array([(0.74, 0.70, 0.56), (0.56, 0.56, 0.41), (0.50, 0.46, 0.38), (0.63, 0.60, 0.50), (0.42, 0.40, 0.31)])
+    c, haut = np.ones((H, L, 3)) * pal[1], np.zeros((H, L))
+    for i in range(90):
+        cy, cx, a, b, w = r.uniform(0, H), r.uniform(0, L), r.uniform(4, 13), r.uniform(3, 7.5), r.uniform(-0.5, 0.5)
+        dx, dy = (x - cx + L / 2) % L - L / 2, (y - cy + H / 2) % H - H / 2
+        u, v = dx * math.cos(w) + dy * math.sin(w), -dx * math.sin(w) + dy * math.cos(w)
+        az = np.arctan2(v, u)
+        d = np.hypot(u / b, v / a) * (1 + 0.16 * np.sin(3 * az + i) + 0.10 * np.sin(5 * az + 2 * i))
+        k = pal[int(r.choice(5, p=[0.30, 0.22, 0.18, 0.18, 0.12]))] * r.uniform(0.94, 1.05)
+        c = np.where((d < 1)[..., None], k * (1 - 0.34 * np.clip((d - 0.84) / 0.16, 0, 1))[..., None], c)
+    c = c * (0.93 + 0.14 * r.random((H, L)))[..., None]
+    return np.dstack([np.clip(c, 0, 1), np.ones((H, L))])
+
+
+def cypres(L, H, g, clair, moyen, sombre, plein=False):
+    """Feuillage de cyprès : gerbes serrées qui montent toutes ; plein : pour l'enveloppe, sans trou ; sinon une bande dont le bord droit est découpé en flammes."""
+    r = np.random.default_rng(g)
+    D = Dessin(L, H)
+    T = [np.array(k, float) for k in (sombre, moyen, clair)]
+    lot = []
+    for i in range(int(L * H / 26)):
+        x, y, h = r.uniform(-2, L + 2) if plein else L * r.random() ** 1.15 * 0.86, r.uniform(-3, H + 8), r.random()
+        lot.append((h, x, y))
+    for h, x, y in sorted(lot):
+        t = float(np.clip(0.20 + 0.45 * h + r.normal(0, 0.09), 0, 1))
+        col = T[0] + (T[1] - T[0]) * min(1, t * 2) if t < 0.5 else T[1] + (T[2] - T[1]) * (t - 0.5) * 2
+        a = -math.pi / 2 + (r.normal(0, 0.20) if plein else 0.10 + 0.40 * x / L + r.normal(0, 0.13))
+        for j in range(5):
+            D.forme(x, y, a + (j - 2) * 0.16, r.uniform(8, 13) * (1 - 0.13 * abs(j - 2)), 2.2, col * r.uniform(0.92, 1.06), 1 + h + 0.01 * j, pli=0.18, base=0.70, rond=0.35)
+    im = D.finir(seuil=0.40, trou=lambda X, Y: np.where(X < L * 0.72, 0.47, 0.12), fond=T[0] * 0.6)
+    if plein:
+        im[..., 3] = 1.0
+    return im
+
+
+def terre_racines(N, g):
+    """Motte de terre arrachée : terre brune, cailloux, racines fines qui partent du centre."""
+    r = np.random.default_rng(g)
+    D = Dessin(N, N)
+    H = N * SUR
+    n = bruit(r, (H, H), (7 * SUR, 7 * SUR)) * 0.5 + bruit(r, (H, H), (2.2 * SUR, 2.2 * SUR)) * 0.3 + bruit(r, (H, H), (0.9 * SUR, 0.9 * SUR)) * 0.2
+    D.c[:] = np.array([0.165, 0.115, 0.080]) + (np.array([0.43, 0.315, 0.215]) - np.array([0.165, 0.115, 0.080])) * np.clip(n * 1.35 - 0.12, 0, 1)[..., None]
+    D.z[:] = 0.0
+    for i in range(26):                                                  # cailloux
+        D.boule(r.uniform(3, N - 3), r.uniform(3, N - 3), r.uniform(1.0, 2.8), np.array([0.50, 0.46, 0.41]) * r.uniform(0.7, 1.15), 0.5 + 0.01 * i)
+    for i in range(46):                                                  # racines
+        a, l = i * 2.4 + r.normal(0, 0.2), r.uniform(0.30, 0.62) * N
+        k, p = r.uniform(0.0, 0.30) * N, []
+        for j in range(7):
+            q = k + l * j / 6
+            p.append((N / 2 + math.cos(a) * q, N / 2 + math.sin(a) * q))
+            a += r.normal(0, 0.11)
+        D.tige(p, r.uniform(0.7, 2.0), 0.35, np.array([0.60, 0.47, 0.34]) * r.uniform(0.75, 1.12), 1 + 0.01 * i)
+    im = D.finir()
     im[..., 3] = 1.0
     return im

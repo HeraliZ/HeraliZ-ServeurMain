@@ -8,6 +8,8 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.phys.shapes.BooleanOp;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
@@ -19,10 +21,11 @@ public class CoucheTouffe extends Couche {
     public static final EnumProperty<Plante> PLANTE = EnumProperty.create("plante", Plante.class);
 
     /**
-     * Niveau 8 : un cheveu sous le bloc plein. Un bloc plein et opaque n'a aucune lumière dans sa case, donc sa plante était toute noire
-     * (photos du 24/12) ; ainsi la lumière entre par le dessus, et toujours pas par le dessous.
+     * Niveau 8 : un bloc plein avec un petit creux au milieu du dessus (jamais vu, la plante est dessus). Un bloc plein et opaque n'a aucune
+     * lumière dans sa case, donc sa plante était toute noire (photos du 24/12) ; ainsi la lumière entre par le dessus seulement, et les côtés
+     * restent entiers : les faces des blocs voisins restent cachées.
      */
-    private static final VoxelShape PRESQUE_PLEIN = Block.box(0, 0, 0, 16, 15.98, 16);
+    private static final VoxelShape PRESQUE_PLEIN = Shapes.join(Shapes.block(), Block.box(6, 15, 6, 10, 16, 10), BooleanOp.ONLY_FIRST);
 
     public CoucheTouffe(BlockBehaviour.Properties p) {
         super(p);
