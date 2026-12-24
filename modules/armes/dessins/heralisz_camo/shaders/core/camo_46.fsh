@@ -181,8 +181,8 @@ vec3 camo(vec3 p) {
     vec3 n = nua(q + 1.5 * w), m = nua(q * 2.1 + 1.2 * w + vec3(-t * 0.6, 0.0, 0.0));
     float large = nua(vec2(p.x * 2.2 - t * 0.33, p.y * 5.0 + 3.0)).z;
     float f = (n.x - 0.5) * 1.6 + 0.24 + 0.55 * (large - 0.5) * 2.0 + 0.20 * p.x + 0.16 * (m.x - 0.5);
-    float flamme = sat(f * 2.6 - 0.55);
-    vec3 fc = feu(sat(flamme * 0.95));
+    float flamme = sat(f * 2.2 - 0.55);
+    vec3 fc = feu(sat(flamme * 0.80));
     vec2 e = planFace(p) * vec2(34.0, 52.0);
     e.y += 0.5 * mod(floor(e.x), 2.0);
     vec2 r = fract(e) - 0.5;

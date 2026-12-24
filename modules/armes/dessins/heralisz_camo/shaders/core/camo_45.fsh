@@ -171,23 +171,23 @@ vec3 camo(vec3 p) {
     float t = CamoTime;
     vec2 u = vec2(p.x, p.y + 0.8 * p.z);
     float cran = floor(t * 9.0);
-    float rang = floor(u.y * 46.0);
+    float rang = floor(u.y * 34.0);
     float sa = h1(vec2(floor(rang * 0.34), cran));
     u.x += (sa > 0.82 ? (sa - 0.91) * 0.5 : 0.0);
-    vec2 g = u * vec2(34.0, 74.0), c = floor(g), f = g - c;
+    vec2 g = u * vec2(24.0, 50.0), c = floor(g), f = g - c;
     vec3 h = h3(c), k = h3(vec2(floor(c.x * 0.25), c.y) + 40.0);
     float vie = h1(c + floor(t * (1.0 + 3.0 * h.x)) * 7.0);
     vec2 px = floor(f * vec2(5.0, 6.0));
-    float car = step(0.5, h1(px + c * 7.0 + floor(vie * 4.0))) * step(px.x, 3.5) * step(px.y, 4.5) * pres(1.0 / 60.0);
-    float bloc = step(0.90, vie);
+    float car = step(0.5, h1(px + c * 7.0 + floor(vie * 4.0))) * step(px.x, 3.5) * step(px.y, 4.5) * pres(1.0 / 42.0);
+    float bloc = step(0.86, vie);
     vec3 cy = hexc(0x16f0ff), ma = hexc(0xff2ad0);
     vec3 lc = k.x < 0.5 ? cy : ma;
     float ligne = 0.80 + 0.20 * sin((p.y + p.z) * 900.0 + t * 20.0) * pres(1.0 / 140.0);
     float bal = fract(t * 0.25) * 1.5 - 0.25 - (p.x + 0.5);
     float b = sat(1.0 - abs(bal) * 36.0);
     vec3 col = mix(hexc(0x0d1224), hexc(0x262f56), k.y) + lc * car * 0.16;
-    col = mix(col, lc * 0.5, bloc * 0.8);
-    EM = (lc * (car * (0.10 + 0.62 * step(0.72, k.z)) + bloc * 0.42) + bloc * vec3(step(f.x, 0.12), 0.0, step(0.88, f.x)) * 0.4 + cy * b * b * 0.75) * ligne;
+    col = mix(col, lc * 0.45, bloc * 0.9);
+    EM = (lc * (car * (0.10 + 0.62 * step(0.72, k.z)) + bloc * 0.62) + bloc * vec3(step(f.x, 0.12), 0.0, step(0.88, f.x)) * 0.4 + cy * b * b * 0.75) * ligne;
     return vernis(col * ligne, VN, 0.10, 0.7) * mix(1.0, RELIEF, 0.4);
 }
 void main() {

@@ -218,7 +218,7 @@ vec3 lame(vec3 p) {
     float l = longueur(p);
     vec3 base;
     vec2 g = vec2(p.x * 6.0 + p.y * 3.0, (p.y + 0.5 * p.z) * 14.0), c = floor(g), f = g - c;
-    float noir = step(0.60, h1(c + 3.0));
+    float noir = step(0.62, h1(c + 11.0));
     vec2 b = min(f, 1.0 - f) / vec2(6.0, 14.0);
     float px = PX * 0.8, joint = trait(min(b.x, b.y), 0.0042, px);
     vec2 o = (f - vec2(0.14, 0.24)) / vec2(6.0, 14.0);

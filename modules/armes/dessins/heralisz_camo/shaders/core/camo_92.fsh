@@ -241,7 +241,7 @@ vec3 camo(vec3 p) {
     float d = grand || a2 > 0.5 && dot(q2, q2) < 1.15 ? flocon(q, grand ? h : k) * R : 1.0;
     float w = max(R * 0.040, 0.0008), px = PX * 0.8;
     float tr = trait(d, w, px), bo = trait(d, w * 2.6, px) * (1.0 - tr);
-    vec3 r = refl(VN), e = decor(r, 0.28), v = decor(r, 0.05);
+    vec3 r = refl(VN), e = min(decor(r, 0.28), vec3(1.0)), v = decor(r, 0.05);
     vec3 laque = mix(hexc(0x0a1f5a), hexc(0x2350c4), 0.15 + 0.45 * nuad(p * 5.0).x + 0.35 * lum3(e)) * (0.62 + 0.55 * lum3(e));
     laque += hexc(0x7aa6ff) * paillettes(p, 240.0, r, 0.12) * 0.45;
     vec3 col = laque + ton(v) * (0.05 + 0.55 * LARGE * fresnel(NDV));

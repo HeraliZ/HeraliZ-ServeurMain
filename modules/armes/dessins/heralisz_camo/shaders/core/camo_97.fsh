@@ -181,8 +181,8 @@ vec2 repereAxes() {
 }
 vec3 rampeOr(vec3 e) {
     float L = lum3(e);
-    L = L * (0.45 + 0.55 * L);
-    return ramp5(L / (L + 0.34), hexc(0x5a3206), hexc(0xb87a10), hexc(0xf0b52a), hexc(0xffe07a), hexc(0xfffbe6)) * (0.94 + 0.10 * L);
+    L = L * (0.22 + 0.80 * L);
+    return ramp5(L / (L + 0.38), hexc(0x4a2604), hexc(0xb0700a), hexc(0xeeaa1c), hexc(0xffd558), hexc(0xfff4c4)) * (0.94 + 0.10 * L);
 }
 vec3 camo(vec3 p) {
     float t = CamoTime;

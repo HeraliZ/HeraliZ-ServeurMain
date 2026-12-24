@@ -188,8 +188,8 @@ vec2 repereMotif() {
 }
 vec3 rampeOr(vec3 e) {
     float L = lum3(e);
-    L = L * (0.45 + 0.55 * L);
-    return ramp5(L / (L + 0.34), hexc(0x5a3206), hexc(0xb87a10), hexc(0xf0b52a), hexc(0xffe07a), hexc(0xfffbe6)) * (0.94 + 0.10 * L);
+    L = L * (0.22 + 0.80 * L);
+    return ramp5(L / (L + 0.38), hexc(0x4a2604), hexc(0xb0700a), hexc(0xeeaa1c), hexc(0xffd558), hexc(0xfff4c4)) * (0.94 + 0.10 * L);
 }
 vec3 camo(vec3 p) {
     NO_SHADE = 0.45;
@@ -220,7 +220,7 @@ vec3 camo(vec3 p) {
     vec3 r = refl(n);
     float ndv = regard(n);
     vec3 e = decor(r, mix(0.6, 0.10, LARGE));
-    vec3 gold = rampeOr(e * (0.78 + 0.44 * h));
+    vec3 gold = rampeOr(min(e, vec3(1.2)) * (0.66 + 0.42 * h));
     vec3 col = mix(gold, vec3(lum3(gold)) * vec3(1.12, 1.05, 0.86), pale * 0.45);
     col = mix(col, gold * vec3(0.55, 0.34, 0.20), coeur);
     vec3 nr = hexc(0x070605) + ton(e * e * 0.35) * (0.12 + 0.5 * LARGE * fresnel(ndv)) + iris(0.55 + 1.5 * (1.0 - ndv) + 0.2 * r.y) * (1.0 - ndv) * 0.22;

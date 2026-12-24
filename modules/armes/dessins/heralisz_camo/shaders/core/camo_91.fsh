@@ -203,7 +203,7 @@ vec3 camo(vec3 p) {
     float on = (0.22 + 0.78 * sat(vague * 1.8 - 0.55)) * (0.85 + 0.15 * sin(t * (2.0 + 3.0 * bh) + bh * 40.0));
     float px = PX * 0.8, bulbe = sat((RB - d) / px + 0.5), fil = trait(dfil, 0.0013, px) * (1.0 - bulbe);
     float x = d / RB, coeur = sat(1.0 - x * 1.5), lueur = sat(1.3 - x * 0.13) / (1.0 + x * x * 0.30);
-    vec3 r = refl(VN), en = decor(r, 0.16);
+    vec3 r = refl(VN), en = min(decor(r, 0.16), vec3(1.1));
     vec3 laque = mix(hexc(0x03130a), hexc(0x0d3520), nua(p * vec3(40.0, 90.0, 90.0)).x) + en * en * 0.07 + en * (0.02 + 0.45 * LARGE * fresnel(NDV));
     vec3 or_ = mix(hexc(0x7a5016), hexc(0xffdc90), sat(lum3(en) * 1.1));
     vec3 col = mix(laque, or_, fil);

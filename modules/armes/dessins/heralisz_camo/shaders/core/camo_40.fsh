@@ -22,7 +22,6 @@ in vec2 quadUV;
 in vec3 repos;
 flat in float partie;
 out vec4 fragColor;
-const float TAU = 6.2831853;
 vec3 P = vec3(0.0);
 vec3 DPX = vec3(0.0), DPY = vec3(0.0);
 float PX = 1e-3;
@@ -132,8 +131,8 @@ vec3 hexc(int h) {
 float lum3(vec3 c) {
     return dot(c, vec3(0.299, 0.587, 0.114));
 }
-vec3 iris(float h) {
-    return 0.5 + 0.5 * cos(TAU * (h + vec3(0.0, 0.33, 0.67)));
+vec3 spectre(float h) {
+    return clamp(abs(fract(h + vec3(0.0, 0.6667, 0.3333)) * 6.0 - 3.0) - 1.0, 0.0, 1.0);
 }
 float sat(float x) {
     return clamp(x, 0.0, 1.0);
@@ -175,8 +174,8 @@ vec3 camo(vec3 p) {
     vec3 w = nuad(q * 0.45 + vec3(t * 0.03, 0.0, 0.0)) - 0.5;
     vec3 n = nua(q * 0.9 + 1.2 * w + vec3(-t * 0.05, t * 0.03, 0.0)), m = nua(q * 2.3 + 0.8 * w + vec3(t * 0.06, 0.0, 0.0));
     vec3 c = cel(q * 1.7 + 0.5 * w), g = nua(p * 40.0);
-    float etend = sat(0.46 + (w.x + w.y) * 2.4 + 0.18 * sin(t * 0.35 + p.x * 5.0));
-    vec3 teinte = mix(iris(t * 0.035 + 0.55), iris(t * 0.035 + 0.80), n.y);
+    float etend = sat(0.50 + (w.x + w.y) * 3.4 + 0.25 * sin(t * 0.35 + p.x * 5.0));
+    vec3 teinte = mix(spectre(t * 0.08 + 0.25), spectre(t * 0.08 + 0.55), 0.5 + 0.5 * sin(t * 0.9 + w.z * 5.0 + p.x * 2.5));
     float v1 = crete(n.x, 0.075), v2 = crete(m.x, 0.055);
     float veine = max(v1 * v1, v2 * v2 * 0.6);
     float bat = 0.62 + 0.38 * sin(t * 2.2 + c.z * 60.0);
@@ -185,8 +184,8 @@ vec3 camo(vec3 p) {
     float ar;
     vec3 nn = chanfrein(0.005, 0.5, ar);
     vec3 fer = mix(hexc(0x1d1712), hexc(0x57463a), g.x) * (0.55 + 0.6 * m.y) + decor(refl(nn), 0.55) * (0.035 + 0.10 * ar);
-    vec3 chair = mix(hexc(0x10180c), teinte * 0.30, sat(m.z * 1.6 - 0.3));
-    EM = teinte * (veine * 0.72 + pus * pus * bat * 1.05) * etend;
+    vec3 chair = mix(hexc(0x120f0d), teinte * 0.34, sat(m.z * 1.6 - 0.3));
+    EM = teinte * (veine * 1.05 + pus * pus * bat * 1.2 + 0.30 * etend * m.z) * etend;
     return mix(fer, chair, etend * 0.75) * mix(1.0, RELIEF, 0.5) + teinte * pus * etend * 0.12;
 }
 void main() {

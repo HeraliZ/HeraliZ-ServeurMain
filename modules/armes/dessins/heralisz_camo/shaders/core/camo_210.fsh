@@ -175,8 +175,8 @@ void reliefPoignee() {
 }
 vec3 rampeOr(vec3 e) {
     float L = lum3(e);
-    L = L * (0.45 + 0.55 * L);
-    return ramp5(L / (L + 0.34), hexc(0x5a3206), hexc(0xb87a10), hexc(0xf0b52a), hexc(0xffe07a), hexc(0xfffbe6)) * (0.94 + 0.10 * L);
+    L = L * (0.22 + 0.80 * L);
+    return ramp5(L / (L + 0.38), hexc(0x4a2604), hexc(0xb0700a), hexc(0xeeaa1c), hexc(0xffd558), hexc(0xfff4c4)) * (0.94 + 0.10 * L);
 }
 vec3 camo(vec3 p) {
     float t = CamoTime;
@@ -188,18 +188,18 @@ vec3 camo(vec3 p) {
     vec2 s = (a.xy - 0.5) * 1.9 + (b.xy - 0.5) * 0.35;
     s.x += cos((p.x + adv * 1.6) * 75.0 + a.x * 8.0) * 0.10 * pres(0.012);
     vec3 n = normalize(VN + TU * s.x + TV * s.y);
-    vec3 gold = rampeOr(min(decor(refl(n), mix(0.6, 0.10, LARGE)), vec3(0.95)));
-    float T = a.z + 0.30 * (b.z - 0.5), chaud = sat(T * 4.4 - 2.75), coeur = sat(T * 3.6 - 2.9);
+    vec3 gold = rampeOr(min(decor(refl(n), mix(0.6, 0.10, LARGE)), vec3(0.95)) * 0.82);
+    float T = a.z + 0.30 * (b.z - 0.5), chaud = sat(T * 4.4 - 2.45), coeur = sat(T * 3.6 - 2.9);
     vec3 fc = feu(sat(0.40 + 0.26 * (b.x - 0.5) + 0.24 * coeur));
     vec3 f = nua(vec3((p.x + adv * 1.3) * 2.2, (p.y + p.z * 0.6) * 9.0, 0.0) + w * 0.5);
     float fl = (p.y + p.z * 0.6) * 34.0 + 5.5 * (f.x - 0.5), k = floor(fl + 0.5);
     float dl = abs(fl - k) / pente(vec3(fl), 10.0).x;
-    float on = sat(f.y * 3.4 - 1.35) * step(0.30, h1(vec2(k, 4.0)));
-    float filet = trait(dl, 0.0011, PX * 0.707) * on, halo = on / (1.0 + dl * dl * 60000.0);
+    float on = sat(f.y * 3.4 - 1.10) * step(0.18, h1(vec2(k, 4.0)));
+    float filet = trait(dl, 0.0017, PX * 0.707) * on, halo = on / (1.0 + dl * dl * 26000.0);
     vec3 col = mix(gold, fc * 0.9, chaud * 0.85);
-    col = mix(col, hexc(0xfff0c0), filet);
+    col = mix(mix(col, hexc(0xff8a18), halo * 0.45), hexc(0xfff6dc), filet);
     float bat = 0.86 + 0.14 * sin(t * 2.2 + a.x * 9.0);
-    EM = fc * chaud * (0.24 + 0.16 * coeur) * bat + hexc(0xffd880) * filet * 0.85 + hexc(0xff7a10) * halo * 0.30;
+    EM = fc * chaud * (0.24 + 0.16 * coeur) * bat + hexc(0xffe0a0) * filet * 0.95 + hexc(0xff6a08) * halo * 0.38;
     return col * reliefMetal(0.35);
 }
 void main() {

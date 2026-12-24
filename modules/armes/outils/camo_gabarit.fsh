@@ -495,7 +495,9 @@ vec3 peinture(vec3 c, float grain, float rugo, float brillance) {
     vec3 e = decor(refl(n), rugo);
     float f = fresnel(regard(n));
     vec3 col = c * (0.90 + 0.20 * grain) * mix(1.0, RELIEF, 0.85);
-    return col * (1.0 + 0.30 * ar) + e * (brillance * (0.055 + 0.5 * f) + 0.05 * ar) * mix(vec3(1.0), c, 0.4) * min(RELIEF, 1.1);
+    col = col * (1.0 + 0.30 * ar) + e * (brillance * (0.055 + 0.5 * f) + 0.05 * ar) * mix(vec3(1.0), c, 0.4) * min(RELIEF, 1.1);
+    // les teintes claires ne brûlent pas en plein soleil : les gravures restent lisibles
+    return col - 0.55 * max(col - 0.70, vec3(0.0));
 }
 
 #if CAMO_ID >= 20 && CAMO_ID <= 25
@@ -521,13 +523,14 @@ vec3 carbone(vec3 p, float s, vec3 teinte) {
     float m = couche ? mod(c.x + c.y, 4.0) : mod(c.x + c.y, 4.0) - 2.0;
     float l = (couche ? f.x : f.y) + (m < 0.5 ? 0.5 : -0.5) * 1.0;
     float d = pres(1.0 / s);
-    // la mèche est bombée en travers et plonge à ses bouts
+    // fibres : toutes les mèches d'un même sens renvoient le même point du décor (penché en travers d'elles), l'autre sens un
+    // autre : le sergé s'éclaire d'un côté puis de l'autre quand l'arme tourne ; la mèche est un peu bombée et plonge à ses bouts
     vec3 dT = couche ? TV : TU, dL = couche ? TU : TV;
-    vec3 n = normalize(VN + (dT * t * 0.9 + dL * l * 0.35) * d);
+    vec3 n = normalize(VN + dT * (couche ? 0.42 : -0.34) + (dT * t * 0.42 + dL * l * 0.16) * d);
     float brin = 0.86 + 0.14 * cos(t * TAU * 5.0) * d;
-    float creux = 1.0 - 0.55 * smoothstep(0.34, 0.5, abs(t)) * d;
+    float creux = 1.0 - (0.42 * smoothstep(0.34, 0.5, abs(t)) + 0.16 * l * l) * d;
     vec3 e = decor(refl(n), 0.42);
-    vec3 col = teinte * (0.035 + 0.42 * e * (couche ? 1.0 : 0.62)) * brin * creux;
+    vec3 col = teinte * (0.040 + 0.62 * min(e, vec3(1.0)) * (couche ? 1.0 : 0.50)) * brin * creux;
     return vernis(col, VN, 0.06, 0.85) * mix(1.0, RELIEF, 0.6);
 }
 #endif
@@ -535,7 +538,7 @@ vec3 carbone(vec3 p, float s, vec3 teinte) {
 #if CAMO_ID == 13
 vec3 camo(vec3 p) {
     NO_SHADE = 0.25;
-    return carbone(p, 62.0, vec3(0.80, 0.86, 0.98));
+    return carbone(p, 88.0, vec3(0.86, 0.92, 1.04));
 }
 #endif
 
@@ -564,7 +567,7 @@ vec3 camo(vec3 p) {
     vec3 col = hexc(0x84898f);
     col = mix(col, hexc(0x565b62), step(0.50, v.x));
     col = mix(col, hexc(0x24272b), step(0.565, v.y));
-    col = mix(col, hexc(0xc9cdd1), step(0.60, v.z));
+    col = mix(col, hexc(0xb2b7bc), step(0.605, v.z));
     // pixels sous trois pixels d'écran : teinte moyenne
     col = mix(hexc(0x6c7076), col, pres(1.0 / 40.0));
     return peinture(col, nua(p * 60.0).x, 0.62, 0.65);
@@ -581,7 +584,7 @@ vec3 camo(vec3 p) {
     float d = abs(s - k - 0.5);                                                     // 0 au milieu de la rayure
     // épaisse sur le dos, elle s'effile vers le ventre ; une sur trois se dédouble
     float haut = sat(p.y * 4.2 + 0.62 + (n.y - 0.5) * 1.5);
-    float w = 0.33 * haut * (0.55 + 0.9 * h1(vec2(k, 3.0)));
+    float w = 0.27 * haut * (0.55 + 0.9 * h1(vec2(k, 3.0)));
     float fourche = h1(vec2(k, 7.0)) > 0.62 ? 0.16 * (1.0 - haut) : 0.0;
     float r = w - abs(d - fourche) + (g.x - 0.5) * 0.10;
     float raie = bord(0.0, r, max(fwidth(s) * 1.2, 0.03)) * step(0.02, w);
@@ -772,7 +775,7 @@ vec3 camo(vec3 p) {
     float bomb = pres(1.0 / 31.0);
     vec3 n = normalize(VN + (TU * (a - 0.5) + TV * (h1(floor(id * 2.0 + 9.5)) - 0.5)) * 0.32 * bomb);
     vec3 verre = mix(hexc(0x0b1122), hexc(0x263860), sat(h * 2.2)) * (0.75 + 0.5 * a) + lum * allume * 0.16 * sat(h * 2.0);
-    vec3 col = vernis(verre, n, 0.10, 1.0) + decor(refl(n), 0.10) * 0.07;
+    vec3 col = vernis(verre, n, 0.10, 0.65) + decor(refl(n), 0.16) * 0.028;
     col = mix(col, mix(hexc(0x2a3658), lum, 0.35 + 0.5 * allume), ligne);
     EM = lum * (ligne * (0.10 + 0.75 * allume) + lueur * lueur * allume * 0.30);
     return col * mix(1.0, RELIEF, 0.35);
@@ -806,14 +809,14 @@ vec3 camo(vec3 p) {
 vec3 camo(vec3 p) {
     float t = CamoTime;
     float y = p.y + 0.35 * p.z;
-    vec3 col = mix(hexc(0x030716), hexc(0x122a52), sat(0.5 - y * 3.2));
+    vec3 col = mix(hexc(0x0a0a26), hexc(0x16305e), sat(0.5 - y * 3.2));
     vec3 a = nua(vec2(p.x * 3.4 - t * 0.06, t * 0.030)), b = nua(vec2(p.x * 2.3 + t * 0.045, 3.0 - t * 0.025));
     vec3 r = nua(vec2(p.x * 40.0 + a.x * 5.0 + t * 0.25, y * 1.5));
     // bord bas de chaque rideau, ses rayons montent et s'éteignent
     vec3 bas = vec3(-0.085, -0.030, 0.028) + 0.20 * (vec3(a.x, a.y, b.x) - 0.5);
     vec3 h = y - bas;
-    vec3 rid = clamp(h * 90.0 + 0.5, 0.0, 1.0) * clamp(1.0 - h * vec3(6.5, 7.5, 9.0), 0.0, 1.0);
-    rid *= clamp(vec3(b.y, b.z, a.z) * 2.6 - 0.62, 0.0, 1.0) * (0.30 + 1.05 * r.x * r.x * 1.6);
+    vec3 rid = clamp(h * 90.0 + 0.5, 0.0, 1.0) * clamp(1.0 - h * vec3(5.2, 6.0, 7.5), 0.0, 1.0);
+    rid *= clamp(vec3(b.y, b.z, a.z) * 2.4 - 0.32, 0.0, 1.0) * (0.30 + 1.05 * r.x * r.x * 1.6);
     vec3 m = clamp(h * 8.5, 0.0, 1.0);
     const vec3 V = vec3(0.10, 1.0, 0.50), M = vec3(0.62, 0.28, 1.0);
     vec3 au = mix(V, M, m.x) * rid.x + mix(vec3(0.05, 0.9, 0.75), M, m.y) * rid.y + mix(V, vec3(1.0, 0.25, 0.75), m.z) * rid.z;
@@ -881,16 +884,16 @@ vec3 camo(vec3 p) {
     float vag = 0.5 + 0.5 * sin(p.x * 9.0 + n.y * 5.0 - t * 1.1);
     float vie = sat(0.42 + 0.9 * vag * vag);
     // corps : coeur lumineux, anneau fin ; petits points autour ; veines entre eux
-    float r = 0.20 + 0.14 * c.z;
-    float corps = sat(1.0 - c.y / r), anneau = sat(1.0 - abs(c.y - r * 1.7) * 26.0) * 0.45;
-    float existe = step(0.42, c.z);
+    float r = 0.22 + 0.17 * c.z;
+    float corps = sat(1.0 - c.y / r), anneau = sat(1.0 - abs(c.y - r * 1.6) * 24.0) * 0.60;
+    float existe = step(0.36, c.z);
     float pt = sat(1.0 - d.y / 0.20) * step(0.55, d.z);
     float veine = crete(n.x, 0.075);
     vec3 teinte = mix(mix(hexc(0x00f5d8), hexc(0x2f86ff), n.z), hexc(0xb060ff), step(0.88, c.z));
-    float lum = (corps * corps * 1.1 + anneau) * existe * (0.35 + 0.65 * sin(t * (1.0 + c.z) + c.z * 60.0) * 0.5 + 0.33) + pt * pt * 0.75 + veine * veine * 0.62;
+    float lum = (corps * corps * 1.7 + anneau) * existe * (0.35 + 0.65 * sin(t * (1.0 + c.z) + c.z * 60.0) * 0.5 + 0.33) + pt * pt * 0.90 + veine * veine * 0.90;
     EM = teinte * lum * vie;
-    vec3 fond = mix(hexc(0x02090e), hexc(0x0b3340), sat(n.x * 1.3 - 0.2)) * (0.6 + 0.8 * g.x);
-    return vernis(fond + teinte * lum * vie * 0.15, VN, 0.08, 0.9) * mix(1.0, RELIEF, 0.4);
+    vec3 fond = mix(hexc(0x01060a), hexc(0x072832), sat(n.x * 1.3 - 0.2)) * (0.6 + 0.8 * g.x);
+    return vernis(fond + teinte * lum * vie * 0.15, VN, 0.08, 0.6) * mix(1.0, RELIEF, 0.4);
 }
 #endif
 
@@ -978,7 +981,7 @@ vec3 camo(vec3 p) {
     float f = sat((n.x - 0.5) * 1.6 + 0.40 + 0.16 * (m.x - 0.5));
     vec3 col = ramp5(f, hexc(0x0b0200), hexc(0x521000), hexc(0xc23400), hexc(0xff8a14), hexc(0xffe9a8));
     vec3 c = cel(q * 2.2 + vec3(t * 0.12, -t * 0.06, 0.0));
-    float rond = sat((0.20 - c.y) * 14.0);
+    float rond = sat((0.165 - c.y) * 16.0);
     float tache = rond * step(0.58, c.z), pic = rond * step(c.z, 0.20) * (0.65 + 0.35 * sin(t * 3.0 + c.z * 300.0));
     float fil = crete(m.y, 0.065);
     fil *= fil * sat(n.x * 2.4 - 0.7);
@@ -998,8 +1001,8 @@ vec3 camo(vec3 p) {
     vec3 w = nuad(q * 0.45 + vec3(t * 0.03, 0.0, 0.0)) - 0.5;
     vec3 n = nua(q * 0.9 + 1.2 * w + vec3(-t * 0.05, t * 0.03, 0.0)), m = nua(q * 2.3 + 0.8 * w + vec3(t * 0.06, 0.0, 0.0));
     vec3 c = cel(q * 1.7 + 0.5 * w), g = nua(p * 40.0);
-    float etend = sat(0.46 + (w.x + w.y) * 2.4 + 0.18 * sin(t * 0.35 + p.x * 5.0));
-    vec3 teinte = mix(iris(t * 0.035 + 0.55), iris(t * 0.035 + 0.80), n.y);
+    float etend = sat(0.50 + (w.x + w.y) * 3.4 + 0.25 * sin(t * 0.35 + p.x * 5.0));
+    vec3 teinte = mix(spectre(t * 0.08 + 0.25), spectre(t * 0.08 + 0.55), 0.5 + 0.5 * sin(t * 0.9 + w.z * 5.0 + p.x * 2.5));
     float v1 = crete(n.x, 0.075), v2 = crete(m.x, 0.055);
     float veine = max(v1 * v1, v2 * v2 * 0.6);
     float bat = 0.62 + 0.38 * sin(t * 2.2 + c.z * 60.0);
@@ -1008,8 +1011,9 @@ vec3 camo(vec3 p) {
     float ar;
     vec3 nn = chanfrein(0.005, 0.5, ar);
     vec3 fer = mix(hexc(0x1d1712), hexc(0x57463a), g.x) * (0.55 + 0.6 * m.y) + decor(refl(nn), 0.55) * (0.035 + 0.10 * ar);
-    vec3 chair = mix(hexc(0x10180c), teinte * 0.30, sat(m.z * 1.6 - 0.3));
-    EM = teinte * (veine * 0.72 + pus * pus * bat * 1.05) * etend;
+    vec3 chair = mix(hexc(0x120f0d), teinte * 0.34, sat(m.z * 1.6 - 0.3));
+    // la zone infestée luit d'elle-même, de plus en plus vers son coeur ; veines et pustules y battent
+    EM = teinte * (veine * 1.05 + pus * pus * bat * 1.2 + 0.30 * etend * m.z) * etend;
     return mix(fer, chair, etend * 0.75) * mix(1.0, RELIEF, 0.5) + teinte * pus * etend * 0.12;
 }
 #endif
@@ -1021,16 +1025,16 @@ vec3 camo(vec3 p) {
     vec2 u = vec2(p.x, p.y + 0.8 * p.z);
     float cran = floor(t * 9.0);
     // bandes qui sautent sur le côté par à-coups
-    float rang = floor(u.y * 46.0);
+    float rang = floor(u.y * 34.0);
     float sa = h1(vec2(floor(rang * 0.34), cran));
     u.x += (sa > 0.82 ? (sa - 0.91) * 0.5 : 0.0);
-    vec2 g = u * vec2(34.0, 74.0), c = floor(g), f = g - c;
+    vec2 g = u * vec2(24.0, 50.0), c = floor(g), f = g - c;
     vec3 h = h3(c), k = h3(vec2(floor(c.x * 0.25), c.y) + 40.0);
     float vie = h1(c + floor(t * (1.0 + 3.0 * h.x)) * 7.0);
     // caractères faits de pixels
     vec2 px = floor(f * vec2(5.0, 6.0));
-    float car = step(0.5, h1(px + c * 7.0 + floor(vie * 4.0))) * step(px.x, 3.5) * step(px.y, 4.5) * pres(1.0 / 60.0);
-    float bloc = step(0.90, vie);
+    float car = step(0.5, h1(px + c * 7.0 + floor(vie * 4.0))) * step(px.x, 3.5) * step(px.y, 4.5) * pres(1.0 / 42.0);
+    float bloc = step(0.86, vie);
     vec3 cy = hexc(0x16f0ff), ma = hexc(0xff2ad0);
     vec3 lc = k.x < 0.5 ? cy : ma;
     float ligne = 0.80 + 0.20 * sin((p.y + p.z) * 900.0 + t * 20.0) * pres(1.0 / 140.0);
@@ -1038,8 +1042,8 @@ vec3 camo(vec3 p) {
     float b = sat(1.0 - abs(bal) * 36.0);
     vec3 col = mix(hexc(0x0d1224), hexc(0x262f56), k.y) + lc * car * 0.16;
     // bloc allumé : bords rouge et bleu séparés
-    col = mix(col, lc * 0.5, bloc * 0.8);
-    EM = (lc * (car * (0.10 + 0.62 * step(0.72, k.z)) + bloc * 0.42) + bloc * vec3(step(f.x, 0.12), 0.0, step(0.88, f.x)) * 0.4 + cy * b * b * 0.75) * ligne;
+    col = mix(col, lc * 0.45, bloc * 0.9);
+    EM = (lc * (car * (0.10 + 0.62 * step(0.72, k.z)) + bloc * 0.62) + bloc * vec3(step(f.x, 0.12), 0.0, step(0.88, f.x)) * 0.4 + cy * b * b * 0.75) * ligne;
     return vernis(col * ligne, VN, 0.10, 0.7) * mix(1.0, RELIEF, 0.4);
 }
 #endif
@@ -1053,8 +1057,8 @@ vec3 camo(vec3 p) {
     vec3 n = nua(q + 1.5 * w), m = nua(q * 2.1 + 1.2 * w + vec3(-t * 0.6, 0.0, 0.0));
     float large = nua(vec2(p.x * 2.2 - t * 0.33, p.y * 5.0 + 3.0)).z;
     float f = (n.x - 0.5) * 1.6 + 0.24 + 0.55 * (large - 0.5) * 2.0 + 0.20 * p.x + 0.16 * (m.x - 0.5);
-    float flamme = sat(f * 2.6 - 0.55);
-    vec3 fc = feu(sat(flamme * 0.95));
+    float flamme = sat(f * 2.2 - 0.55);
+    vec3 fc = feu(sat(flamme * 0.80));
     // écailles du dragon sous la laque, en quinconce
     vec2 e = planFace(p) * vec2(34.0, 52.0);
     e.y += 0.5 * mod(floor(e.x), 2.0);
@@ -1138,8 +1142,8 @@ vec3 camo(vec3 p) {
 // or jaune poli : la lumière reflétée passe par une rampe d'or (creux brun profond, or saturé, jaune pâle, éclats blancs)
 vec3 rampeOr(vec3 e) {
     float L = lum3(e);
-    L = L * (0.45 + 0.55 * L);
-    return ramp5(L / (L + 0.34), hexc(0x5a3206), hexc(0xb87a10), hexc(0xf0b52a), hexc(0xffe07a), hexc(0xfffbe6)) * (0.94 + 0.10 * L);
+    L = L * (0.22 + 0.80 * L);
+    return ramp5(L / (L + 0.38), hexc(0x4a2604), hexc(0xb0700a), hexc(0xeeaa1c), hexc(0xffd558), hexc(0xfff4c4)) * (0.94 + 0.10 * L);
 }
 
 vec3 rampeArgent(vec3 e) {
@@ -1249,10 +1253,10 @@ vec3 camo(vec3 p) {
     vec3 r = refl(n);
     float ndv = regard(n);
     vec3 a = nuad(p * vec3(4.5, 7.5, 7.5) + vec3(t * 0.03, 0.0, 0.0));
-    float h = 0.50 + 0.75 * (a.x - 0.5) + 0.36 * r.y + 0.24 * r.x + 0.40 * (0.6 - ndv) + 0.05 * sin(t * 0.4);
-    vec3 col = ramp5(sat(h), hexc(0x5a0034), hexc(0xd00850), hexc(0xf01a1a), hexc(0xff6a10), hexc(0xffc03a));
+    float h = 0.52 + 1.15 * (a.x - 0.5) + 0.38 * r.y + 0.26 * r.x + 0.45 * (0.6 - ndv) + 0.05 * sin(t * 0.4);
+    vec3 col = ramp6(sat(h), hexc(0x5c0070), hexc(0xc400a4), hexc(0xf0064e), hexc(0xff2410), hexc(0xff7c10), hexc(0xffcf3c));
     vec3 e = decor(r, 0.40);
-    col *= 0.34 + 0.72 * lum3(e);
+    col *= 0.42 + 0.76 * lum3(e);
     // paillettes : chacune a son angle
     vec3 g = cel(p * 105.0);
     float al = fract(g.z * 7.0 + dot(r, vec3(2.3, 3.1, 1.7)));
@@ -1805,7 +1809,7 @@ vec3 camo(vec3 p) {
     vec3 r = refl(n);
     float ndv = regard(n);
     vec3 e = decor(r, mix(0.6, 0.10, LARGE));
-    vec3 gold = rampeOr(e * (0.78 + 0.44 * h));
+    vec3 gold = rampeOr(min(e, vec3(1.2)) * (0.66 + 0.42 * h));
     vec3 col = mix(gold, vec3(lum3(gold)) * vec3(1.12, 1.05, 0.86), pale * 0.45);
     col = mix(col, gold * vec3(0.55, 0.34, 0.20), coeur);
     vec3 nr = hexc(0x070605) + ton(e * e * 0.35) * (0.12 + 0.5 * LARGE * fresnel(ndv)) + iris(0.55 + 1.5 * (1.0 - ndv) + 0.2 * r.y) * (1.0 - ndv) * 0.22;
@@ -1954,7 +1958,7 @@ vec3 camo(vec3 p) {
     float on = (0.22 + 0.78 * sat(vague * 1.8 - 0.55)) * (0.85 + 0.15 * sin(t * (2.0 + 3.0 * bh) + bh * 40.0));
     float px = PX * 0.8, bulbe = sat((RB - d) / px + 0.5), fil = trait(dfil, 0.0013, px) * (1.0 - bulbe);
     float x = d / RB, coeur = sat(1.0 - x * 1.5), lueur = sat(1.3 - x * 0.13) / (1.0 + x * x * 0.30);
-    vec3 r = refl(VN), en = decor(r, 0.16);
+    vec3 r = refl(VN), en = min(decor(r, 0.16), vec3(1.1));
     vec3 laque = mix(hexc(0x03130a), hexc(0x0d3520), nua(p * vec3(40.0, 90.0, 90.0)).x) + en * en * 0.07 + en * (0.02 + 0.45 * LARGE * fresnel(NDV));
     vec3 or_ = mix(hexc(0x7a5016), hexc(0xffdc90), sat(lum3(en) * 1.1));
     vec3 col = mix(laque, or_, fil);
@@ -1987,7 +1991,7 @@ vec3 camo(vec3 p) {
     float d = grand || a2 > 0.5 && dot(q2, q2) < 1.15 ? flocon(q, grand ? h : k) * R : 1.0;
     float w = max(R * 0.040, 0.0008), px = PX * 0.8;
     float tr = trait(d, w, px), bo = trait(d, w * 2.6, px) * (1.0 - tr);
-    vec3 r = refl(VN), e = decor(r, 0.28), v = decor(r, 0.05);
+    vec3 r = refl(VN), e = min(decor(r, 0.28), vec3(1.0)), v = decor(r, 0.05);
     vec3 laque = mix(hexc(0x0a1f5a), hexc(0x2350c4), 0.15 + 0.45 * nuad(p * 5.0).x + 0.35 * lum3(e)) * (0.62 + 0.55 * lum3(e));
     laque += hexc(0x7aa6ff) * paillettes(p, 240.0, r, 0.12) * 0.45;
     vec3 col = laque + ton(v) * (0.05 + 0.55 * LARGE * fresnel(NDV));
@@ -2284,8 +2288,9 @@ vec3 camo(vec3 p) {
     ph += vec3(0.40, 0.44, 0.60) * (b - 0.5);
     vec3 d = abs(ph - floor(ph + 0.5)) / pente(ph, 2.5);
     float px = PX * 0.707;
-    vec3 m = clamp(b.yzx * 3.0 - vec3(0.72, 0.85, 0.95), 0.0, 1.0);
-    float or_ = max(trait(d.x, 0.0024 * (0.35 + 0.9 * m.x), px) * sat(m.x * 2.0), trait(d.x - 0.0085, 0.0009, px) * m.y);
+    vec3 m = clamp(b.yzx * 3.0 - vec3(0.45, 0.85, 0.95), 0.0, 1.0);
+    float or_ = max(trait(d.x, 0.0026 * (0.35 + 0.9 * m.x), px) * sat(m.x * 2.4), trait(d.x - 0.0085, 0.0010, px) * sat(m.y * 1.6 + 0.2));
+    or_ = max(or_, trait(d.y - 0.0030, 0.0011, px) * sat(m.z * 1.5));
     float gris = trait(d.y, 0.0016, px) * m.y * 0.60 + trait(d.z, 0.0008, px) * m.z * 0.45 + 0.16 * sat(1.0 - d.y * 90.0) * m.y;
     axesFace();
     float ar;
@@ -2337,20 +2342,20 @@ vec3 camo(vec3 p) {
     vec2 s = (a.xy - 0.5) * 1.9 + (b.xy - 0.5) * 0.35;
     s.x += cos((p.x + adv * 1.6) * 75.0 + a.x * 8.0) * 0.10 * pres(0.012);
     vec3 n = normalize(VN + TU * s.x + TV * s.y);
-    vec3 gold = rampeOr(min(decor(refl(n), mix(0.6, 0.10, LARGE)), vec3(0.95)));
+    vec3 gold = rampeOr(min(decor(refl(n), mix(0.6, 0.10, LARGE)), vec3(0.95)) * 0.82);
     // métal chauffé à blanc qui affleure
-    float T = a.z + 0.30 * (b.z - 0.5), chaud = sat(T * 4.4 - 2.75), coeur = sat(T * 3.6 - 2.9);
+    float T = a.z + 0.30 * (b.z - 0.5), chaud = sat(T * 4.4 - 2.45), coeur = sat(T * 3.6 - 2.9);
     vec3 fc = feu(sat(0.40 + 0.26 * (b.x - 0.5) + 0.24 * coeur));
     // filets : lignes de coulée
     vec3 f = nua(vec3((p.x + adv * 1.3) * 2.2, (p.y + p.z * 0.6) * 9.0, 0.0) + w * 0.5);
     float fl = (p.y + p.z * 0.6) * 34.0 + 5.5 * (f.x - 0.5), k = floor(fl + 0.5);
     float dl = abs(fl - k) / pente(vec3(fl), 10.0).x;
-    float on = sat(f.y * 3.4 - 1.35) * step(0.30, h1(vec2(k, 4.0)));
-    float filet = trait(dl, 0.0011, PX * 0.707) * on, halo = on / (1.0 + dl * dl * 60000.0);
+    float on = sat(f.y * 3.4 - 1.10) * step(0.18, h1(vec2(k, 4.0)));
+    float filet = trait(dl, 0.0017, PX * 0.707) * on, halo = on / (1.0 + dl * dl * 26000.0);
     vec3 col = mix(gold, fc * 0.9, chaud * 0.85);
-    col = mix(col, hexc(0xfff0c0), filet);
+    col = mix(mix(col, hexc(0xff8a18), halo * 0.45), hexc(0xfff6dc), filet);
     float bat = 0.86 + 0.14 * sin(t * 2.2 + a.x * 9.0);
-    EM = fc * chaud * (0.24 + 0.16 * coeur) * bat + hexc(0xffd880) * filet * 0.85 + hexc(0xff7a10) * halo * 0.30;
+    EM = fc * chaud * (0.24 + 0.16 * coeur) * bat + hexc(0xffe0a0) * filet * 0.95 + hexc(0xff6a08) * halo * 0.38;
     return col * reliefMetal(0.35);
 }
 #endif
@@ -2410,7 +2415,7 @@ vec3 camo(vec3 p) {
     float g = (pj.x + 0.5) / 0.21, ci = floor(g);
     vec3 h = h3(vec2(ci, 8.0));
     float flanc = abs(dot(normaleFace(), vec3(0.0, 0.0, 1.0)));
-    if (h.x > 0.18 && flanc > 0.55) {
+    if (h.x > 0.04 && flanc > 0.55) {
         vec4 md = meduse(pj.xy, vec2((ci + 0.42 + 0.16 * h.y) * 0.21 - 0.5, 0.018 * h.z), 0.050 + 0.018 * h.z, t, h.y * 20.0, PX * 0.707);
         float k = sat(flanc * 3.0 - 1.65);
         col *= 1.0 - 0.35 * md.a * k;
@@ -2680,7 +2685,7 @@ vec3 lame(vec3 p) {
 #else
     // 66 Autotronic : rouge anodisé, panneaux de carbone noir, joints gravés, rivets d'acier
     vec2 g = vec2(p.x * 6.0 + p.y * 3.0, (p.y + 0.5 * p.z) * 14.0), c = floor(g), f = g - c;
-    float noir = step(0.60, h1(c + 3.0));
+    float noir = step(0.62, h1(c + 11.0));
     vec2 b = min(f, 1.0 - f) / vec2(6.0, 14.0);
     float px = PX * 0.8, joint = trait(min(b.x, b.y), 0.0042, px);
     vec2 o = (f - vec2(0.14, 0.24)) / vec2(6.0, 14.0);

@@ -173,7 +173,8 @@ vec3 peinture(vec3 c, float grain, float rugo, float brillance) {
     vec3 e = decor(refl(n), rugo);
     float f = fresnel(regard(n));
     vec3 col = c * (0.90 + 0.20 * grain) * mix(1.0, RELIEF, 0.85);
-    return col * (1.0 + 0.30 * ar) + e * (brillance * (0.055 + 0.5 * f) + 0.05 * ar) * mix(vec3(1.0), c, 0.4) * min(RELIEF, 1.1);
+    col = col * (1.0 + 0.30 * ar) + e * (brillance * (0.055 + 0.5 * f) + 0.05 * ar) * mix(vec3(1.0), c, 0.4) * min(RELIEF, 1.1);
+    return col - 0.55 * max(col - 0.70, vec3(0.0));
 }
 vec3 camo(vec3 p) {
     vec2 u = planFace(p);
@@ -183,7 +184,7 @@ vec3 camo(vec3 p) {
     vec3 col = hexc(0x84898f);
     col = mix(col, hexc(0x565b62), step(0.50, v.x));
     col = mix(col, hexc(0x24272b), step(0.565, v.y));
-    col = mix(col, hexc(0xc9cdd1), step(0.60, v.z));
+    col = mix(col, hexc(0xb2b7bc), step(0.605, v.z));
     col = mix(hexc(0x6c7076), col, pres(1.0 / 40.0));
     return peinture(col, nua(p * 60.0).x, 0.62, 0.65);
 }

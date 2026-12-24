@@ -248,7 +248,7 @@ vec3 camo(vec3 p) {
     float g = (pj.x + 0.5) / 0.21, ci = floor(g);
     vec3 h = h3(vec2(ci, 8.0));
     float flanc = abs(dot(normaleFace(), vec3(0.0, 0.0, 1.0)));
-    if (h.x > 0.18 && flanc > 0.55) {
+    if (h.x > 0.04 && flanc > 0.55) {
         vec4 md = meduse(pj.xy, vec2((ci + 0.42 + 0.16 * h.y) * 0.21 - 0.5, 0.018 * h.z), 0.050 + 0.018 * h.z, t, h.y * 20.0, PX * 0.707);
         float k = sat(flanc * 3.0 - 1.65);
         col *= 1.0 - 0.35 * md.a * k;

@@ -180,16 +180,16 @@ vec3 camo(vec3 p) {
     vec3 c = cel(q * 2.0 + 0.5 * w), d = cel(q * 5.6 + 2.0);
     float vag = 0.5 + 0.5 * sin(p.x * 9.0 + n.y * 5.0 - t * 1.1);
     float vie = sat(0.42 + 0.9 * vag * vag);
-    float r = 0.20 + 0.14 * c.z;
-    float corps = sat(1.0 - c.y / r), anneau = sat(1.0 - abs(c.y - r * 1.7) * 26.0) * 0.45;
-    float existe = step(0.42, c.z);
+    float r = 0.22 + 0.17 * c.z;
+    float corps = sat(1.0 - c.y / r), anneau = sat(1.0 - abs(c.y - r * 1.6) * 24.0) * 0.60;
+    float existe = step(0.36, c.z);
     float pt = sat(1.0 - d.y / 0.20) * step(0.55, d.z);
     float veine = crete(n.x, 0.075);
     vec3 teinte = mix(mix(hexc(0x00f5d8), hexc(0x2f86ff), n.z), hexc(0xb060ff), step(0.88, c.z));
-    float lum = (corps * corps * 1.1 + anneau) * existe * (0.35 + 0.65 * sin(t * (1.0 + c.z) + c.z * 60.0) * 0.5 + 0.33) + pt * pt * 0.75 + veine * veine * 0.62;
+    float lum = (corps * corps * 1.7 + anneau) * existe * (0.35 + 0.65 * sin(t * (1.0 + c.z) + c.z * 60.0) * 0.5 + 0.33) + pt * pt * 0.90 + veine * veine * 0.90;
     EM = teinte * lum * vie;
-    vec3 fond = mix(hexc(0x02090e), hexc(0x0b3340), sat(n.x * 1.3 - 0.2)) * (0.6 + 0.8 * g.x);
-    return vernis(fond + teinte * lum * vie * 0.15, VN, 0.08, 0.9) * mix(1.0, RELIEF, 0.4);
+    vec3 fond = mix(hexc(0x01060a), hexc(0x072832), sat(n.x * 1.3 - 0.2)) * (0.6 + 0.8 * g.x);
+    return vernis(fond + teinte * lum * vie * 0.15, VN, 0.08, 0.6) * mix(1.0, RELIEF, 0.4);
 }
 void main() {
     vec4 base = texture(Sampler0, texCoord0);

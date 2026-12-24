@@ -134,9 +134,9 @@ float lum3(vec3 c) {
 float sat(float x) {
     return clamp(x, 0.0, 1.0);
 }
-vec3 ramp5(float t, vec3 a, vec3 b, vec3 c, vec3 d, vec3 e) {
-    t *= 4.0;
-    return a + (b - a) * sat(t) + (c - b) * sat(t - 1.0) + (d - c) * sat(t - 2.0) + (e - d) * sat(t - 3.0);
+vec3 ramp6(float t, vec3 a, vec3 b, vec3 c, vec3 d, vec3 e, vec3 f) {
+    t *= 5.0;
+    return a + (b - a) * sat(t) + (c - b) * sat(t - 1.0) + (d - c) * sat(t - 2.0) + (e - d) * sat(t - 3.0) + (f - e) * sat(t - 4.0);
 }
 vec3 ton(vec3 c) {
     float m = max(max(c.r, c.g), c.b);
@@ -201,10 +201,10 @@ vec3 camo(vec3 p) {
     vec3 r = refl(n);
     float ndv = regard(n);
     vec3 a = nuad(p * vec3(4.5, 7.5, 7.5) + vec3(t * 0.03, 0.0, 0.0));
-    float h = 0.50 + 0.75 * (a.x - 0.5) + 0.36 * r.y + 0.24 * r.x + 0.40 * (0.6 - ndv) + 0.05 * sin(t * 0.4);
-    vec3 col = ramp5(sat(h), hexc(0x5a0034), hexc(0xd00850), hexc(0xf01a1a), hexc(0xff6a10), hexc(0xffc03a));
+    float h = 0.52 + 1.15 * (a.x - 0.5) + 0.38 * r.y + 0.26 * r.x + 0.45 * (0.6 - ndv) + 0.05 * sin(t * 0.4);
+    vec3 col = ramp6(sat(h), hexc(0x5c0070), hexc(0xc400a4), hexc(0xf0064e), hexc(0xff2410), hexc(0xff7c10), hexc(0xffcf3c));
     vec3 e = decor(r, 0.40);
-    col *= 0.34 + 0.72 * lum3(e);
+    col *= 0.42 + 0.76 * lum3(e);
     vec3 g = cel(p * 105.0);
     float al = fract(g.z * 7.0 + dot(r, vec3(2.3, 3.1, 1.7)));
     col += col * step(0.86, al) * sat(1.0 - g.y * 2.2) * pres(0.004) * 1.6;

@@ -205,11 +205,11 @@ vec3 carbone(vec3 p, float s, vec3 teinte) {
     float l = (couche ? f.x : f.y) + (m < 0.5 ? 0.5 : -0.5) * 1.0;
     float d = pres(1.0 / s);
     vec3 dT = couche ? TV : TU, dL = couche ? TU : TV;
-    vec3 n = normalize(VN + (dT * t * 0.9 + dL * l * 0.35) * d);
+    vec3 n = normalize(VN + dT * (couche ? 0.42 : -0.34) + (dT * t * 0.42 + dL * l * 0.16) * d);
     float brin = 0.86 + 0.14 * cos(t * TAU * 5.0) * d;
-    float creux = 1.0 - 0.55 * smoothstep(0.34, 0.5, abs(t)) * d;
+    float creux = 1.0 - (0.42 * smoothstep(0.34, 0.5, abs(t)) + 0.16 * l * l) * d;
     vec3 e = decor(refl(n), 0.42);
-    vec3 col = teinte * (0.035 + 0.42 * e * (couche ? 1.0 : 0.62)) * brin * creux;
+    vec3 col = teinte * (0.040 + 0.62 * min(e, vec3(1.0)) * (couche ? 1.0 : 0.50)) * brin * creux;
     return vernis(col, VN, 0.06, 0.85) * mix(1.0, RELIEF, 0.6);
 }
 vec3 NL = vec3(0.0, 0.0, 1.0);

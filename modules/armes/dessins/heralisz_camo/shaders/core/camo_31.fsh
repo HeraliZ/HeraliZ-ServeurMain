@@ -175,13 +175,13 @@ vec2 etoiles(vec3 p, float ech, float r, float seuil) {
 vec3 camo(vec3 p) {
     float t = CamoTime;
     float y = p.y + 0.35 * p.z;
-    vec3 col = mix(hexc(0x030716), hexc(0x122a52), sat(0.5 - y * 3.2));
+    vec3 col = mix(hexc(0x0a0a26), hexc(0x16305e), sat(0.5 - y * 3.2));
     vec3 a = nua(vec2(p.x * 3.4 - t * 0.06, t * 0.030)), b = nua(vec2(p.x * 2.3 + t * 0.045, 3.0 - t * 0.025));
     vec3 r = nua(vec2(p.x * 40.0 + a.x * 5.0 + t * 0.25, y * 1.5));
     vec3 bas = vec3(-0.085, -0.030, 0.028) + 0.20 * (vec3(a.x, a.y, b.x) - 0.5);
     vec3 h = y - bas;
-    vec3 rid = clamp(h * 90.0 + 0.5, 0.0, 1.0) * clamp(1.0 - h * vec3(6.5, 7.5, 9.0), 0.0, 1.0);
-    rid *= clamp(vec3(b.y, b.z, a.z) * 2.6 - 0.62, 0.0, 1.0) * (0.30 + 1.05 * r.x * r.x * 1.6);
+    vec3 rid = clamp(h * 90.0 + 0.5, 0.0, 1.0) * clamp(1.0 - h * vec3(5.2, 6.0, 7.5), 0.0, 1.0);
+    rid *= clamp(vec3(b.y, b.z, a.z) * 2.4 - 0.32, 0.0, 1.0) * (0.30 + 1.05 * r.x * r.x * 1.6);
     vec3 m = clamp(h * 8.5, 0.0, 1.0);
     const vec3 V = vec3(0.10, 1.0, 0.50), M = vec3(0.62, 0.28, 1.0);
     vec3 au = mix(V, M, m.x) * rid.x + mix(vec3(0.05, 0.9, 0.75), M, m.y) * rid.y + mix(V, vec3(1.0, 0.25, 0.75), m.z) * rid.z;

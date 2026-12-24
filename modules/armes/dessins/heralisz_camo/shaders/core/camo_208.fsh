@@ -191,8 +191,8 @@ void reliefPoignee() {
 }
 vec3 rampeOr(vec3 e) {
     float L = lum3(e);
-    L = L * (0.45 + 0.55 * L);
-    return ramp5(L / (L + 0.34), hexc(0x5a3206), hexc(0xb87a10), hexc(0xf0b52a), hexc(0xffe07a), hexc(0xfffbe6)) * (0.94 + 0.10 * L);
+    L = L * (0.22 + 0.80 * L);
+    return ramp5(L / (L + 0.38), hexc(0x4a2604), hexc(0xb0700a), hexc(0xeeaa1c), hexc(0xffd558), hexc(0xfff4c4)) * (0.94 + 0.10 * L);
 }
 vec3 camo(vec3 p) {
     float t = CamoTime;
@@ -203,8 +203,9 @@ vec3 camo(vec3 p) {
     ph += vec3(0.40, 0.44, 0.60) * (b - 0.5);
     vec3 d = abs(ph - floor(ph + 0.5)) / pente(ph, 2.5);
     float px = PX * 0.707;
-    vec3 m = clamp(b.yzx * 3.0 - vec3(0.72, 0.85, 0.95), 0.0, 1.0);
-    float or_ = max(trait(d.x, 0.0024 * (0.35 + 0.9 * m.x), px) * sat(m.x * 2.0), trait(d.x - 0.0085, 0.0009, px) * m.y);
+    vec3 m = clamp(b.yzx * 3.0 - vec3(0.45, 0.85, 0.95), 0.0, 1.0);
+    float or_ = max(trait(d.x, 0.0026 * (0.35 + 0.9 * m.x), px) * sat(m.x * 2.4), trait(d.x - 0.0085, 0.0010, px) * sat(m.y * 1.6 + 0.2));
+    or_ = max(or_, trait(d.y - 0.0030, 0.0011, px) * sat(m.z * 1.5));
     float gris = trait(d.y, 0.0016, px) * m.y * 0.60 + trait(d.z, 0.0008, px) * m.z * 0.45 + 0.16 * sat(1.0 - d.y * 90.0) * m.y;
     axesFace();
     float ar;

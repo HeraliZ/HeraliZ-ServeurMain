@@ -190,7 +190,7 @@ vec3 camo(vec3 p) {
     float f = sat((n.x - 0.5) * 1.6 + 0.40 + 0.16 * (m.x - 0.5));
     vec3 col = ramp5(f, hexc(0x0b0200), hexc(0x521000), hexc(0xc23400), hexc(0xff8a14), hexc(0xffe9a8));
     vec3 c = cel(q * 2.2 + vec3(t * 0.12, -t * 0.06, 0.0));
-    float rond = sat((0.20 - c.y) * 14.0);
+    float rond = sat((0.165 - c.y) * 16.0);
     float tache = rond * step(0.58, c.z), pic = rond * step(c.z, 0.20) * (0.65 + 0.35 * sin(t * 3.0 + c.z * 300.0));
     float fil = crete(m.y, 0.065);
     fil *= fil * sat(n.x * 2.4 - 0.7);

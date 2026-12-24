@@ -188,7 +188,7 @@ vec3 camo(vec3 p) {
     float bomb = pres(1.0 / 31.0);
     vec3 n = normalize(VN + (TU * (a - 0.5) + TV * (h1(floor(id * 2.0 + 9.5)) - 0.5)) * 0.32 * bomb);
     vec3 verre = mix(hexc(0x0b1122), hexc(0x263860), sat(h * 2.2)) * (0.75 + 0.5 * a) + lum * allume * 0.16 * sat(h * 2.0);
-    vec3 col = vernis(verre, n, 0.10, 1.0) + decor(refl(n), 0.10) * 0.07;
+    vec3 col = vernis(verre, n, 0.10, 0.65) + decor(refl(n), 0.16) * 0.028;
     col = mix(col, mix(hexc(0x2a3658), lum, 0.35 + 0.5 * allume), ligne);
     EM = lum * (ligne * (0.10 + 0.75 * allume) + lueur * lueur * allume * 0.30);
     return col * mix(1.0, RELIEF, 0.35);
