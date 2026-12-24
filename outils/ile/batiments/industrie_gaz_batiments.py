@@ -4,7 +4,6 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _industrie import *  # noqa: F401,F403,E402
 from industrie_gaz_unites import charpente  # noqa: E402
-from _degats import enlever, incendie, lierre, mur_ouvert, plancher_effondre, trou_toit  # noqa: E402,F401
 
 JAUNE = "yellow_terracotta"
 MED = {"1": "armoire_pharmacie", "2": "l:soins2_loot_medical_3", "3": "l:t3_trousse_soins", "4": "lit_hopital", "5": "paravent_hopital"}

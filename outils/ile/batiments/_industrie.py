@@ -21,6 +21,24 @@ from blocs import avec, NOMS  # noqa: E402,F401
 from registre import batiment  # noqa: E402,F401
 from volume import CONT, DROITE, GAUCHE, OPP, VEC, Volume, cellule  # noqa: E402,F401
 from diagonales import cable, croix, poutre, relier, treillis  # noqa: E402,F401   pièces en pente lisses
+import _degats as _DG  # noqa: E402
+from _degats import enlever, lierre, verdure  # noqa: E402,F401
+
+
+def _gris(f):
+    """Dégâts à gravats gris : les matières du désert (sable, brique crue), prévues pour les murs blancs du sud, ne viennent pas dans nos bâtiments."""
+    def g(*a, **k):
+        m = _DG.matieres_gravats
+        _DG.matieres_gravats = getattr(_DG, "_gravats_desert", m)
+        try:
+            return f(*a, **k)
+        finally:
+            _DG.matieres_gravats = m
+    g.__doc__ = f.__doc__
+    return g
+
+
+tas, trou_toit, mur_ouvert, toit_effondre, plancher_effondre, incendie = (_gris(getattr(_DG, n)) for n in ("tas", "trou_toit", "mur_ouvert", "toit_effondre", "plancher_effondre", "incendie"))
 
 HOR = ("north", "east", "south", "west")
 
@@ -1007,7 +1025,6 @@ def fouillables():
 def butin(v, niveaux=(2, 4), total=30, part=0.5, garder=(), ecart=2.5):
     """Règle le butin d'un bâtiment fini : la moitié environ dans des meubles posés (bureaux, étagères, classeurs… qui se fouillent), le reste dans nos conteneurs.
     Retire au hasard ce qui dépasse `total` (jamais dans la salle à carte ni les noms de `garder`)."""
-    from _degats import enlever
     F, r = fouillables(), v.alea
     v.controler(False)
     vu = v.vu
@@ -1073,7 +1090,6 @@ T5_DE_T6 = {"t6_baie_serveurs": "t5_baie_serveurs_ouverte", "t6_cartons_archives
 
 def moins_t6(v, garder=1):
     """Ne garde que `garder` conteneurs T6 dans le bâtiment (hors salle à carte) ; les autres deviennent des T5 qui tiennent exactement dans les mêmes cases."""
-    from _degats import enlever
     s = v.notes.get("salle", {}).get("boite")
     l = [q for q in v.loot if q[3].startswith("t6_") and not (s and s[0] <= q[0] <= s[3] and s[1] <= q[1] <= s[4] and s[2] <= q[2] <= s[5])]
     fixes = [q for q in l if q[3] not in T5_DE_T6 and "t5" + q[3][2:] not in CONT]
@@ -1498,11 +1514,10 @@ class Dehors:
     # ---- éboulement d'un mur : tas en éventail, blocs, pans de mur, poutrelles
     def tas(s, x, z, rayon=3.0, haut=2.0, matiere="d:beton_banche", Y=None):
         """Tas de gravats de _degats posé sur le terrain : il suit la pente colonne par colonne. Y : {(x, z): dessus} tenu à jour."""
-        from _degats import tas as _tas
         R = int(rayon + 3)
         v = Volume(2 * R + 1, int(haut + 5), 2 * R + 1, 1, "", int(s.r.integers(1 << 30)))
         v.boite(0, 0, 0, 2 * R, 0, 2 * R, "stone")
-        _tas(v, R, 1, R, rayon, haut, matiere, garder=0)
+        tas(v, R, 1, R, rayon, haut, matiere, garder=0)
         for k, l in {(int(a), int(b)): v.a[2:, b, a] for b, a in np.argwhere((v.a[2:] > 1).any(0))}.items():
             q = (x + k[0] - R, z + k[1] - R)
             if not s.libre(*q, (0, 3, 8)):

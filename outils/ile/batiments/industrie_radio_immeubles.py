@@ -3,7 +3,6 @@ import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _industrie import *  # noqa: F401,F403,E402
-from _degats import incendie, lierre, mur_ouvert, plancher_effondre, trou_toit, verdure  # noqa: E402,F401
 
 BET, SOMBRE, CLAIR = "d:beton_banche", "polished_deepslate", "d:beton_piste"
 # meubles d'appartement : 0 à 1 conteneur civil par pièce, et ce que les secours ont laissé (niveau 4 à 6)
@@ -318,7 +317,6 @@ def radio_tour_logements(v, alea, o):
         def parti(x, y, z):
             t = (x - (X + 15)) + ((Z + 9) - z)
             return y >= 13 and t > 9 - (y - 12) * .28 + 1.6 * math.sin(y * .9) + 1.4 * r_[(x * 3 + z * 5) % 60] and x >= X + 15 and z <= Z + 9
-        from _degats import enlever
         touche = set()
         for y in range(13, 32):
             for x in range(X + 15, X + 27):

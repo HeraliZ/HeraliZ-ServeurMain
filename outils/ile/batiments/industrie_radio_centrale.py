@@ -3,7 +3,6 @@ import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _industrie import *  # noqa: F401,F403,E402
-from _degats import tas  # noqa: E402
 from industrie_gaz_unites import charpente  # noqa: E402
 
 BET, BLANC, SOMBRE, CLAIR, VERRE = "d:beton_banche", "d:enduit_blanc", "polished_deepslate", "d:beton_piste", "d:verriere"

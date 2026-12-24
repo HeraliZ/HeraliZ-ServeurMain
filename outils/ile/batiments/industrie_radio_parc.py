@@ -3,7 +3,6 @@ import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _industrie import *  # noqa: F401,F403,E402
-from _degats import tas, trou_toit  # noqa: E402
 
 BET, SOMBRE, CLAIR, BLANC, BLEU, ROUGE, JAUNE = "d:beton_banche", "polished_deepslate", "d:beton_piste", "d:enduit_blanc", "d:beton_peint_bleu", "d:panneau_polaire_rouge", "yellow_terracotta"
 PARTIES = [("bas_avant_gauche", 0, 0, 0), ("bas_avant_droite", 1, 0, 0), ("bas_arriere_gauche", 0, 0, -1), ("bas_arriere_droite", 1, 0, -1), ("haut_avant_gauche", 0, 1, 0), ("haut_avant_droite", 1, 1, 0), ("haut_arriere_gauche", 0, 1, -1), ("haut_arriere_droite", 1, 1, -1)]
