@@ -6,15 +6,21 @@
    },
    {
     "model": "heraliz_decors:block/filon_charbon",
-    "y": 90
-   },
-   {
-    "model": "heraliz_decors:block/filon_charbon",
     "y": 180
    },
    {
-    "model": "heraliz_decors:block/filon_charbon",
-    "y": 270
+    "model": "heraliz_decors:block/construction/filon_charbon_2"
+   },
+   {
+    "model": "heraliz_decors:block/construction/filon_charbon_2",
+    "y": 180
+   },
+   {
+    "model": "heraliz_decors:block/construction/filon_charbon_3"
+   },
+   {
+    "model": "heraliz_decors:block/construction/filon_charbon_3",
+    "y": 180
    }
   ]
  }

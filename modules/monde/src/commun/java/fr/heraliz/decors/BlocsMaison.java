@@ -12,6 +12,8 @@ import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraftforge.registries.RegistryObject;
 
 /**
@@ -111,7 +113,7 @@ final class BlocsMaison {
         cube("carlingue_kaki", M.METAL, MapColor.COLOR_GREEN, "escalier", "dalle");
         cube("carlingue_grise", M.METAL, MapColor.COLOR_GRAY, "escalier", "dalle");
         translucide("verriere", M.METAL, MapColor.COLOR_CYAN);
-        pilier("pneu", M.LAINE, MapColor.COLOR_BLACK);
+        Blocs.bloc("pneu", () -> new Pneu(prop(M.LAINE, MapColor.COLOR_BLACK).noOcclusion().isViewBlocking((s, l, p) -> false).isSuffocating((s, l, p) -> false)));
         cube("bache_kaki", M.TOILE, MapColor.COLOR_GREEN, "escalier", "dalle");
     }
 
@@ -142,6 +144,24 @@ final class BlocsMaison {
         @Override
         public boolean propagatesSkylightDown(BlockState s, BlockGetter l, BlockPos p) {
             return true;
+        }
+    }
+
+    /** Pile de trois pneus (24/12, à la place d'un cube noir) ; couchée : défense de quai, roue. Modèles et images : modules/monde/outils/pneu.py. */
+    private static final class Pneu extends RotatedPillarBlock {
+        private static final VoxelShape DEBOUT = Block.box(.5, 0, .5, 15.5, 16, 15.5), LONG_X = Block.box(0, .5, .5, 16, 15.5, 15.5), LONG_Z = Block.box(.5, .5, 0, 15.5, 15.5, 16);
+
+        Pneu(BlockBehaviour.Properties p) {
+            super(p);
+        }
+
+        @Override
+        public VoxelShape getShape(BlockState s, BlockGetter l, BlockPos p, CollisionContext c) {
+            return switch (s.getValue(AXIS)) {
+                case X -> LONG_X;
+                case Z -> LONG_Z;
+                default -> DEBOUT;
+            };
         }
     }
 

@@ -82,7 +82,8 @@ NEIGE = [(213, 225, 244), (222, 232, 247), (231, 238, 250), (238, 243, 252), (24
 
 
 def neige(g):
-    """Neige bleutée dans les creux, blanche sur les bosses, quelques grains qui brillent. Sans direction : le jeu tourne ce bloc."""
+    """Neige bleutée dans les creux, blanche sur les bosses, de rares grains qui brillent. Sans direction : le jeu tourne ce bloc.
+    Pas de grain bleu isolé : sur une plaine, ces points se voyaient un par un et revenaient partout."""
     r = np.random.default_rng(g)
     n = N * K
     v = 0.75 * grain(r, n, 13) + 0.45 * grain(r, n, 6) + 0.16 * grain(r, n, 2)
@@ -90,8 +91,7 @@ def neige(g):
     v = v / v.std()
     img = np.array(NEIGE, float)[np.clip(((v * 0.155 + 0.60) * len(NEIGE)).astype(int), 0, len(NEIGE) - 1)]
     m = r.random((N, N))
-    img[m < 0.006] = (255, 255, 255)
-    img[m > 0.996] = (196, 213, 242)
+    img[m < 0.004] = (255, 255, 255)
     return octets(img)
 
 

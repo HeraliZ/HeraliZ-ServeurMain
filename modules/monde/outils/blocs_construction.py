@@ -168,8 +168,8 @@ def tole_grise(var):
             rou = np.maximum(rou, a * np.exp(-((X - x0) / .75) ** 2) * doux(l, .3, (Y - y0) % N))
     c = mel(c, rvb(128, 98, 78), rou * (.30 + .40 * n))
     if var:
-        t = doux(.60, .74, b(5, 7, 70 + var)) * milieu()
-        c = mel(c, rvb(140, 112, 92) * (.86 + .3 * f)[..., None] * (1 + .12 * np.cos(p - .7))[..., None], t * .55)
+        t = doux(.60, .74, b(5, 7, 70 + var)) * milieu()                                          # nappes ternies, sans point de rouille qui revient
+        c = mel(c, rvb(146, 144, 140) * (.90 + .2 * f)[..., None] * (1 + .12 * np.cos(p - .7))[..., None], t * .30)
     return mel(c, rvb(88, 88, 88), vis * .85)
 
 
@@ -281,10 +281,10 @@ def bardage(tons, nu, g, var, peint):
     c = relief(c, flou(H, 1.2), .75)
     if peint:                                                             # peinture écaillée : le bois gris apparaît
         u = b(9, 12, g + 4 + 9 * var, 4, .6) + .10 * doux(.55, 1, fy) + .22 * flou(j, 6)
-        seuil = (.83, .80, .765, .70)[var]
+        seuil = (.90, .88, .86, .82)[var]
         e = doux(seuil, seuil + .035, u) * milieu(4)
         nb = uni(*nu) * (.86 + .5 * (fil - .3))[..., None]
-        c = mel(c * (1 - .20 * np.clip(flou(e, 4) * 2, 0, 1) * (1 - e))[..., None], nb, e * .92)
+        c = mel(c * (1 - .10 * np.clip(flou(e, 4) * 2, 0, 1) * (1 - e))[..., None], nb, e * .55)
     elif var:
         q = doux(.60, .74, b(5, 7, g + 20 + var)) * milieu()
         c = mel(c, uni(*nu) * (.8 + .5 * fil)[..., None], q * .5)
@@ -649,8 +649,8 @@ def lambris_blanc(var):
     c = c * (1 - .26 * doux(.55, .15, np.minimum(p, 8 - p)) + .05 * doux(1.6, .9, p) * (p > .55))[..., None]
     if var:
         u = b(12, 9, 483 + var, 4, .6) + .10 * doux(18, 30, Y)
-        e = doux(.72, .76, u) * milieu(4)
-        c = mel(c, rvb(150, 138, 120) * (.86 + .4 * fil)[..., None], e * .85)
+        e = doux(.80, .86, u) * milieu(4)
+        c = mel(c, rvb(176, 168, 152) * (.9 + .3 * fil)[..., None], e * .5)
     cim, pli = doux(3.6, 3.4, Y), doux(25.6, 25.8, Y)
     prof = np.interp(Y, [0, .8, 1.8, 2.8, 3.5, 3.6, 5.2], [1.06, 1.10, 1.0, .96, .80, .72, 1.0])
     prof2 = np.interp(Y, [24.2, 25.6, 26.4, 27.4, 31, 32], [1.0, .82, 1.10, 1.02, .97, .84])
@@ -1161,8 +1161,8 @@ def neige():
     ecrire("blockstates/neige_dalle.json", {"variants": {"type=bottom": {"model": T + "neige_dalle"}, "type=top": {"model": T + "neige_dalle_haut"}, "type=double": {"model": "minecraft:block/snow_block"}}})
     for s in ("escalier", "dalle"):
         ecrire("models/item/neige_%s.json" % s, {"parent": T + "neige_" + s})
-    f = Path(__file__).resolve().parents[1] / "src/serveur/resources/data/minecraft/tags/blocks/snow.json"          # l'herbe dessous se couvre de neige
-    f.write_text(json.dumps({"replace": False, "values": ["heraliz_decors:neige_escalier", "heraliz_decors:neige_dalle"]}, indent=1) + "\n", encoding="utf-8", newline="\n")
+    # l'herbe dessous se couvre de neige
+    ajouter(Path(__file__).resolve().parents[1] / "src/serveur/resources/data/minecraft/tags/blocks/snow.json", ["heraliz_decors:neige_escalier", "heraliz_decors:neige_dalle"])
 
 
 def sol(nom, peindre, poids, cote, bas, tours):
@@ -1206,19 +1206,48 @@ def textes():
             f.write_bytes((fin[:-1].rstrip() + "," + nl + ("," + nl).join(' "%s": %s' % (k, json.dumps(t, ensure_ascii=False)) for k, t in neuf.items()) + nl + "}" + s[len(fin):]).encode("utf-8"))
 
 
+def filons():
+    """Filons de la mine (filon_charbon, filon_fer) : la roche du jeu, et dedans des lentilles de minerai couchées, qui s'effacent avant le bord du bloc."""
+    pack = A.parents[1] / "resourcepacks/heraliz_terrain/assets/minecraft/textures/block/stone.png"
+    roche = np.asarray(Image.open(pack).convert("RGB"), np.float32).repeat(F, 0).repeat(F, 1) / 255
+    for nom, fonce, moyen, clair, g in (("filon_charbon", (41, 40, 42), (62, 60, 61), (104, 102, 104), 811), ("filon_fer", (98, 64, 47), (138, 90, 62), (178, 130, 94), 831)):
+        im = {}
+        for i in range(3):
+            pente = (Y + 2.2 * np.sin(2 * np.pi * (X / N + i / 3))) % N                                      # couches un peu ondulées
+            yi, xi = np.clip((pente * F).astype(int), 0, C - 1), np.arange(C)[None, :].repeat(C, 0)
+            v = (b(7, 2, g + i, 3, .5) * .7 + b(16, 5, g + 5 + i, 3) * .3)[yi, xi]
+            f = b(40, 30, g + 9, 2)
+            m = doux(.53, .60, v) * milieu(6.5)
+            c = mel(uni(*moyen), rvb(*fonce), doux(.56, .68, v)[..., None][..., 0]) * (1 + (f - .5) * .30)[..., None]
+            c = mel(c, rvb(*clair), doux(.74, .82, f) * .55)
+            c = mel(roche * (1 - .20 * doux(.47, .55, v) * milieu(6.5) * (1 - m))[..., None], c, m * .92)
+            im[i] = reduire(relief(c, flou(m * F * .6, 1.2), .5))
+        im = palette(im, 40)
+        Image.fromarray(im[0], "RGB").save(A / ("textures/block/%s.png" % nom), "PNG", optimize=True)
+        for i in (1, 2):
+            image("%s_%d" % (nom, i + 1), im[i])
+            ecrire("models/block/construction/%s_%d.json" % (nom, i + 1), {"parent": "minecraft:block/cube_all", "textures": {"all": T + "%s_%d" % (nom, i + 1)}})
+        m = ["heraliz_decors:block/" + nom] + [T + "%s_%d" % (nom, i) for i in (2, 3)]
+        ecrire("blockstates/%s.json" % nom, {"variants": {"": [{"model": q, **({"y": y} if y else {})} for q in m for y in (0, 180)]}})
+
+
+def ajouter(f, v):
+    """Ajoute à la fin d'une étiquette de blocs ceux qui y manquent ; le reste du fichier (à d'autres outils) ne bouge pas."""
+    t = f.read_text(encoding="utf-8") if f.exists() else '{\n "replace": false,\n "values": [\n ]\n}\n'
+    deja = [x["id"] if isinstance(x, dict) else x for x in json.loads(t)["values"]]
+    neuf = [x for x in v if x not in deja]
+    if neuf:
+        i = t.rindex("]")
+        t = t[:i].rstrip() + ("," if deja else "") + "\n" + ",\n".join('  "%s"' % x for x in neuf) + "\n " + t[i:]
+        json.loads(t)
+        f.write_text(t, encoding="utf-8", newline="\n")
+
+
 def etiquettes():
     d = Path(__file__).resolve().parents[1] / "src/serveur/resources/data/minecraft/tags/blocks/mineable"
     for outil, l in OUTILS.items():
         f = d / (outil + ".json")
-        t = f.read_text(encoding="utf-8") if f.exists() else '{\n "replace": false,\n "values": [\n ]\n}\n'
-        deja = json.loads(t)["values"]
-        v = ["heraliz_decors:" + n + s for n in l for s in (("", "_escalier", "_dalle") if n in TOITS else ("",))]
-        neuf = [x for x in v if x not in deja]
-        if neuf:                                                           # ajoutés à la fin, le reste du fichier (à d'autres outils) ne bouge pas
-            i = t.rindex("]")
-            t = t[:i].rstrip() + ("," if deja else "") + "\n" + ",\n".join('  "%s"' % x for x in neuf) + "\n " + t[i:]
-            json.loads(t)
-            f.write_text(t, encoding="utf-8", newline="\n")
+        ajouter(f, ["heraliz_decors:" + n + s for n in l for s in (("", "_escalier", "_dalle") if n in TOITS else ("",))])
 
 
 def main():
@@ -1238,6 +1267,8 @@ def main():
         sol(n, *SOLS[n])
     if veut("neige"):
         neige()
+    if veut("filons"):
+        filons()
     for n in filter(veut, INTERIEURS):
         cube(n, *INTERIEURS[n])
     for n in filter(veut, TREILLIS):

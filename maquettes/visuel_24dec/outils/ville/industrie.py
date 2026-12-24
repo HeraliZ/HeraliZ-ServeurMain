@@ -130,17 +130,20 @@ def reduire16(a):
 def toles(lot):
     t, ro = (139, 141, 139), (134, 82, 54)
     o = dict(ondes=4, sens="h", vis=False, ecart=0.085)
-    lot.bloc("pink_wool", [(7, tole(751, t, ro, part=0.004, **o)), (7, tole(752, t, ro, part=0.010, doux=0.6, **o)), (1, tole(753, t, ro, part=0.09, coule=2.2, doux=1.0, plein=0.72, **o))])
+    lot.bloc("pink_wool", [(7, tole(751, t, ro, part=0.0005, **o)), (7, tole(752, t, ro, part=0.002, doux=0.6, **o)), (1, tole(753, t, ro, part=0.016, coule=0.8, doux=1.0, plein=0.5, **o))])
     r_ = (156, 94, 58)
     lot.bloc("lime_terracotta", [(1, tole(755, r_, (116, 66, 42), part=0.45, coule=1.2, doux=1.2, delave=0.2, **o)), (1, tole(756, r_, (116, 66, 42), part=0.5, coule=1.2, doux=1.2, delave=0.2, **o))])
     v = (150, 158, 151)                                                  # bardage de tôle peinte, gris-vert
     lot.bloc("prismarine_bricks", [(6, panneaux(761, v, 4, 1, gr=0.010, coule=0.3, reflet=0.05, ombre_joint=0.30, haut=4, lisses=True)), (6, panneaux(762, v, 4, 1, gr=0.010, coule=0.3, reflet=0.05, ombre_joint=0.30, haut=4, lisses=True)),
-                                   (1, panneaux(763, v, 4, 1, gr=0.010, coule=0.4, reflet=0.05, rouille=0.04, ombre_joint=0.30, haut=4, lisses=True))])
+                                   (1, panneaux(763, v, 4, 1, gr=0.010, coule=0.4, reflet=0.05, rouille=0.008, ombre_joint=0.30, haut=4, lisses=True))])
     lot.bloc("carlingue_grise", [(6, panneaux(771, (132, 137, 138), 2, 2, joint=3.2, haut=2.4, ombre_joint=0.36, vis=3, gr=0.009, coule=0.3)), (6, panneaux(772, (132, 137, 138), 2, 2, joint=3.2, haut=2.4, ombre_joint=0.36, vis=3, gr=0.009, coule=0.4)),
                                  (1, panneaux(773, (132, 137, 138), 2, 2, joint=3.2, haut=2.4, ombre_joint=0.36, vis=3, gr=0.009, coule=0.6, rouille=0.04))], espace=H)
     lot.bloc("panneau_polaire_gris", [(1, panneaux(781, (136, 141, 143), 1, 2, joint=3.2, haut=2.4, ombre_joint=0.36, vis=4, gr=0.008, coule=0.25)), (1, panneaux(782, (136, 141, 143), 1, 2, joint=3.2, haut=2.4, ombre_joint=0.36, vis=4, gr=0.008, coule=0.35))], espace=H)
     lot.image("minecraft/textures/block/sponge", panneaux(785, (110, 109, 104), 2, 1, vis=1, gr=0.009, coule=0.4))
-    lot.bloc("tole_larmee", [(7, larmee(791, (130, 133, 133))), (1, larmee(792, (130, 133, 133), rouille=0.05))], espace=H)
+    lot.bloc("tole_larmee", [(7, larmee(791, (130, 133, 133))), (1, larmee(792, (130, 133, 133), rouille=0.012))], espace=H)
+    # tôle de carlingue usée et tuyau peint : ternis et un peu cabossés, sans les entailles ni les plaques de rouille qui revenaient à chaque bloc
+    lot.image("heraliz_decors/textures/block/carlingue_usee", panneaux(776, (161, 165, 168), 1, 1, joint=3.0, haut=2.2, ombre_joint=0.30, vis=3, gr=0.020, coule=0.9, rouille=0.006))
+    lot.image("heralisz_utils/textures/block/tuyau_peint", enduit(845, (105, 119, 95), 0.030, delave=0.7, coule=0.5))
     lot.bloc("light_blue_wool", [(5, larmee(795, (104, 102, 97), 0.9)), (1, larmee(796, (104, 102, 97), 0.9, rouille=0.06))])
 
 
@@ -154,8 +157,8 @@ def bardages(lot):
 
 def prison(lot):
     c, v, s = (201, 194, 173), (82, 111, 90), (122, 129, 131)
-    lot.bloc("mur_prison", [(5, enduit(811, c, 0.026)), (5, enduit(812, c, 0.026)), (1, enduit(813, c, 0.026, trou=(0.08, 0), couche=(170, 164, 150))), (1, enduit(814, c, 0.026, traits=1))], espace=H)
-    lot.bloc("mur_prison_bas", [(5, enduit(821, v, 0.032)), (5, enduit(822, v, 0.032)), (1, enduit(823, v, 0.032, trou=(0.09, 0), couche=(164, 160, 146)))], espace=H)
+    lot.bloc("mur_prison", [(5, enduit(811, c, 0.026)), (5, enduit(812, c, 0.026)), (1, enduit(813, c, 0.026, eclats=0.035, couche=(184, 177, 159))), (1, enduit(814, c, 0.026, traits=1))], espace=H)
+    lot.bloc("mur_prison_bas", [(5, enduit(821, v, 0.032)), (5, enduit(822, v, 0.032)), (1, enduit(823, v, 0.032, eclats=0.035, couche=(116, 132, 116)))], espace=H)
     lot.bloc("sol_prison", [(3, panneaux(831, s, 1, 1, joint=3.4, gr=0.010, ombre_joint=0.30, coule=0)), (3, panneaux(832, s, 1, 1, joint=3.4, gr=0.010, ombre_joint=0.30, coule=0)), (1, panneaux(833, s, 1, 1, joint=3.4, gr=0.010, ombre_joint=0.30, coule=0, traits=1))], espace=H)
 
 

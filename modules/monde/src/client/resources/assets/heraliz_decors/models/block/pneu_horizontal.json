@@ -1,7 +1,15 @@
 {
- "parent": "minecraft:block/cube_column_horizontal",
+ "loader": "forge:obj",
+ "model": "heraliz_decors:models/block/pneu_horizontal.obj",
+ "flip_v": false,
+ "automatic_culling": false,
+ "shade_quads": true,
+ "emissive_ambient": true,
+ "ambientocclusion": false,
+ "render_type": "minecraft:solid",
  "textures": {
-  "end": "heraliz_decors:block/pneu_bout",
-  "side": "heraliz_decors:block/pneu"
+  "bande": "heraliz_decors:block/pneu",
+  "flanc": "heraliz_decors:block/pneu_bout",
+  "particle": "heraliz_decors:block/pneu"
  }
 }

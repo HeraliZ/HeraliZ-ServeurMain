@@ -1,0 +1,15 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "heraliz_decors:block/beton_piste"
+   },
+   {
+    "model": "heralisz_utils:block/ville/beton_piste_2"
+   },
+   {
+    "model": "heralisz_utils:block/ville/beton_piste_3"
+   }
+  ]
+ }
+}

@@ -38,7 +38,7 @@ COUCHES = {
     "beton": ([("heraliz_decors:block/beton_banche", 1, 0)], 0, "Couche de béton", "Concrete layer", "Слой бетона"),
     "herbe": (tourne([(M + "grass_block_top", 1), (SOL + "herbe_2", 1)]), 1, "Couche d'herbe", "Grass layer", "Слой травы"),
     "sable": ([(SOL + "sable_1", 1, 0), (SOL + "sable_2", 1, 0), (SOL + "sable_3", 1, 0)], 0, "Couche de sable", "Sand layer", "Слой песка"),
-    "sable_tasse": ([("heraliz_decors:block/sable_tasse", 1, 0)], 0, "Couche de sable tassé", "Packed sand layer", "Слой утрамбованного песка"),
+    "sable_tasse": (tourne([("heraliz_decors:block/sable_tasse", 1), (V + "sable_tasse_2", 1), (V + "sable_tasse_3", 1)]), 0, "Couche de sable tassé", "Packed sand layer", "Слой утрамбованного песка"),
     "roche": ([(M + "stone", 1, 0)], 0, "Couche de roche", "Rock layer", "Слой камня"),
     "litiere": (tourne([(D + "litiere", 1), (D + "litiere_2", 1), (D + "litiere_3", 1)]), 0, "Couche de feuilles mortes", "Leaf litter layer", "Слой лесной подстилки"),
     "neige": (tourne([(M + "snow", 1)]), 0, "Couche de neige", "Snow layer", "Слой снега"),
@@ -96,7 +96,8 @@ def main():
             f = {"down": face([0, 0, 16, 16], cullface="down"), "up": face([0, 0, 16, 16], **({"cullface": "up"} if n == 8 else {}))}
             f.update({c: face([0, 16 - h, 16, 16], cullface=c) for c in ("north", "south", "west", "east")})
             ecrire(A / ("models/block/couche/gabarit_%s%d.json" % ("teinte_" if teinte else "", n)),
-                   {"parent": "minecraft:block/block", "textures": {"particle": "#t"}, "elements": [{"from": [0, 0, 0], "to": [16, h, 16], "shade": False, "faces": f}]})
+                   {"parent": "minecraft:block/block", "ambientocclusion": False, "textures": {"particle": "#t"},          # lumière simple : lissée, elle trace chaque marche en noir
+                    "elements": [{"from": [0, 0, 0], "to": [16, h, 16], "shade": False, "faces": f}]})
     faits = 0
     for nom, (var, teinte, fr, en, ru) in COUCHES.items():
         textures = list(dict.fromkeys(t for t, _, _ in var))

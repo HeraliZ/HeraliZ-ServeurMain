@@ -1,0 +1,51 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "heraliz_decors:block/sable_tasse"
+   },
+   {
+    "model": "heraliz_decors:block/sable_tasse",
+    "y": 90
+   },
+   {
+    "model": "heraliz_decors:block/sable_tasse",
+    "y": 180
+   },
+   {
+    "model": "heraliz_decors:block/sable_tasse",
+    "y": 270
+   },
+   {
+    "model": "heralisz_utils:block/ville/sable_tasse_2"
+   },
+   {
+    "model": "heralisz_utils:block/ville/sable_tasse_2",
+    "y": 90
+   },
+   {
+    "model": "heralisz_utils:block/ville/sable_tasse_2",
+    "y": 180
+   },
+   {
+    "model": "heralisz_utils:block/ville/sable_tasse_2",
+    "y": 270
+   },
+   {
+    "model": "heralisz_utils:block/ville/sable_tasse_3"
+   },
+   {
+    "model": "heralisz_utils:block/ville/sable_tasse_3",
+    "y": 90
+   },
+   {
+    "model": "heralisz_utils:block/ville/sable_tasse_3",
+    "y": 180
+   },
+   {
+    "model": "heralisz_utils:block/ville/sable_tasse_3",
+    "y": 270
+   }
+  ]
+ }
+}

@@ -6,15 +6,21 @@
    },
    {
     "model": "heraliz_decors:block/filon_fer",
-    "y": 90
-   },
-   {
-    "model": "heraliz_decors:block/filon_fer",
     "y": 180
    },
    {
-    "model": "heraliz_decors:block/filon_fer",
-    "y": 270
+    "model": "heraliz_decors:block/construction/filon_fer_2"
+   },
+   {
+    "model": "heraliz_decors:block/construction/filon_fer_2",
+    "y": 180
+   },
+   {
+    "model": "heraliz_decors:block/construction/filon_fer_3"
+   },
+   {
+    "model": "heraliz_decors:block/construction/filon_fer_3",
+    "y": 180
    }
   ]
  }
