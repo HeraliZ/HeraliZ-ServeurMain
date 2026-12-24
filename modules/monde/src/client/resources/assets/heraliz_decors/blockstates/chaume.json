@@ -1,0 +1,18 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "heraliz_decors:block/construction/chaume",
+    "weight": 5
+   },
+   {
+    "model": "heraliz_decors:block/construction/chaume_2",
+    "weight": 3
+   },
+   {
+    "model": "heraliz_decors:block/construction/chaume_3",
+    "weight": 2
+   }
+  ]
+ }
+}

@@ -26,6 +26,8 @@ public final class BlocsCouches {
     public static final RegistryObject<Block> SABLE = couche("couche_sable", MapColor.SAND, SoundType.SAND, 0.5f);
     public static final RegistryObject<Block> SABLE_TASSE = couche("couche_sable_tasse", MapColor.SAND, SoundType.SAND, 0.8f);
     public static final RegistryObject<Block> ROCHE = couche("couche_roche", MapColor.STONE, SoundType.STONE, 1.5f);
+    public static final RegistryObject<Block> LITIERE = couche("couche_litiere", MapColor.PODZOL, SoundType.ROOTED_DIRT, 0.4f);
+    public static final RegistryObject<Block> MOUSSE = couche("couche_mousse", MapColor.COLOR_GREEN, SoundType.MOSS, 0.4f);
 
     private BlocsCouches() {}
 

@@ -1,0 +1,18 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "heraliz_decors:block/construction/trottoir_envahi"
+   },
+   {
+    "model": "heraliz_decors:block/construction/trottoir_envahi_2"
+   },
+   {
+    "model": "heraliz_decors:block/construction/trottoir_envahi_3"
+   },
+   {
+    "model": "heraliz_decors:block/construction/trottoir_envahi_4"
+   }
+  ]
+ }
+}

@@ -1,0 +1,21 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "heraliz_decors:block/construction/bardage_rouge",
+    "weight": 6
+   },
+   {
+    "model": "heraliz_decors:block/construction/bardage_rouge_2",
+    "weight": 5
+   },
+   {
+    "model": "heraliz_decors:block/construction/bardage_rouge_3",
+    "weight": 3
+   },
+   {
+    "model": "heraliz_decors:block/construction/bardage_rouge_4"
+   }
+  ]
+ }
+}

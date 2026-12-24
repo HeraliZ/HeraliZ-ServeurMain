@@ -1,0 +1,7 @@
+{
+ "parent": "heraliz_decors:block/construction/gabarit_toit_dalle",
+ "textures": {
+  "devant": "heraliz_decors:block/construction/tuile_brune_2",
+  "dessous": "heraliz_decors:block/construction/toit_dessous"
+ }
+}

@@ -1,0 +1,18 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "heraliz_decors:block/construction/bardeau",
+    "weight": 5
+   },
+   {
+    "model": "heraliz_decors:block/construction/bardeau_2",
+    "weight": 3
+   },
+   {
+    "model": "heraliz_decors:block/construction/bardeau_3",
+    "weight": 2
+   }
+  ]
+ }
+}

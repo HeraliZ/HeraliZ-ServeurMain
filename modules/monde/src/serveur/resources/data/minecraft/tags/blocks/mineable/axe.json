@@ -1,0 +1,11 @@
+{
+ "replace": false,
+ "values": [
+  "heraliz_decors:bardeau",
+  "heraliz_decors:bardeau_escalier",
+  "heraliz_decors:bardeau_dalle",
+  "heraliz_decors:bardage_blanc",
+  "heraliz_decors:bardage_gris",
+  "heraliz_decors:bardage_rouge"
+ ]
+}

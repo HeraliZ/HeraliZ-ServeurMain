@@ -1,0 +1,6 @@
+{
+ "parent": "heraliz_decors:block/couche/gabarit_2",
+ "textures": {
+  "t": "heraliz_decors:block/construction/litiere_2"
+ }
+}

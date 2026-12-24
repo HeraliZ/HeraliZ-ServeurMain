@@ -1,0 +1,51 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "heraliz_decors:block/construction/mousse_sol"
+   },
+   {
+    "model": "heraliz_decors:block/construction/mousse_sol",
+    "y": 90
+   },
+   {
+    "model": "heraliz_decors:block/construction/mousse_sol",
+    "y": 180
+   },
+   {
+    "model": "heraliz_decors:block/construction/mousse_sol",
+    "y": 270
+   },
+   {
+    "model": "heraliz_decors:block/construction/mousse_sol_2"
+   },
+   {
+    "model": "heraliz_decors:block/construction/mousse_sol_2",
+    "y": 90
+   },
+   {
+    "model": "heraliz_decors:block/construction/mousse_sol_2",
+    "y": 180
+   },
+   {
+    "model": "heraliz_decors:block/construction/mousse_sol_2",
+    "y": 270
+   },
+   {
+    "model": "heraliz_decors:block/construction/mousse_sol_3"
+   },
+   {
+    "model": "heraliz_decors:block/construction/mousse_sol_3",
+    "y": 90
+   },
+   {
+    "model": "heraliz_decors:block/construction/mousse_sol_3",
+    "y": 180
+   },
+   {
+    "model": "heraliz_decors:block/construction/mousse_sol_3",
+    "y": 270
+   }
+  ]
+ }
+}

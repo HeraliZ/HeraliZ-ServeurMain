@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=south": {
+   "model": "heraliz_decors:block/meubles/faux_plafond"
+  },
+  "facing=west": {
+   "model": "heraliz_decors:block/meubles/faux_plafond",
+   "y": 90
+  },
+  "facing=north": {
+   "model": "heraliz_decors:block/meubles/faux_plafond",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "heraliz_decors:block/meubles/faux_plafond",
+   "y": 270
+  }
+ }
+}

@@ -1,0 +1,17 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "heraliz_decors:block/construction/enduit_gris",
+    "weight": 6
+   },
+   {
+    "model": "heraliz_decors:block/construction/enduit_gris_2",
+    "weight": 6
+   },
+   {
+    "model": "heraliz_decors:block/construction/enduit_gris_3"
+   }
+  ]
+ }
+}

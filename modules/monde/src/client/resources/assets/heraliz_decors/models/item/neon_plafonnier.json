@@ -1,0 +1,124 @@
+{
+ "parent": "heraliz_decors:block/meubles/neon_plafonnier",
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
+   ],
+   "translation": [
+    0.0,
+    -6.145,
+    -2.684
+   ],
+   "scale": [
+    0.992,
+    0.992,
+    0.992
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0.0,
+    -2.192,
+    0.0
+   ],
+   "scale": [
+    0.48,
+    0.48,
+    0.48
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0.0,
+    -6.384,
+    0.0
+   ],
+   "scale": [
+    0.96,
+    0.96,
+    0.96
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    0.0,
+    -2.189,
+    -0.733
+   ],
+   "scale": [
+    0.635,
+    0.635,
+    0.635
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    0.0,
+    -2.189,
+    -0.733
+   ],
+   "scale": [
+    0.635,
+    0.635,
+    0.635
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.0,
+    -2.76,
+    0.0
+   ],
+   "scale": [
+    0.716,
+    0.716,
+    0.716
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.0,
+    -2.76,
+    0.0
+   ],
+   "scale": [
+    0.716,
+    0.716,
+    0.716
+   ]
+  }
+ }
+}

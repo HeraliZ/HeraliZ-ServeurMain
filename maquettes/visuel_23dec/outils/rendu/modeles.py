@@ -105,7 +105,7 @@ def _objet(pile, loader, tex, rx, ry, ao, rt):
     """Modèle forge:obj (triangles gardés en quadrilatères à deux points confondus)."""
     ns, p = pile.loc(loader["model"])
     b = pile.lire("%s/%s" % (ns, p))
-    out, vs, vts, mats, courant = [], [], [], {}, None
+    out, vs, vts, mats, courant, brillant, em = [], [], [], {}, None, set(), 0      # brillant : matières qui luisent (Ka 1 1 1)
     for l in (b or b"").decode("utf8", "replace").splitlines():
         t = l.split()
         if not t:
@@ -123,8 +123,11 @@ def _objet(pile, loader, tex, rx, ry, ao, rt):
                     nom = mt[1]
                 elif mt and mt[0] == "map_Kd" and nom:
                     mats[nom] = mt[1]
+                elif mt and mt[0] == "Ka" and nom and mt[1:4] == ["1", "1", "1"]:
+                    brillant.add(nom)
         elif t[0] == "usemtl":
             courant = mats.get(t[1])
+            em = 15 if t[1] in brillant else 0
         elif t[0] == "f" and courant:
             idx = [x.split("/") for x in t[1:]]
             pts = [vs[int(i[0]) - 1] for i in idx]
@@ -132,7 +135,7 @@ def _objet(pile, loader, tex, rx, ry, ao, rt):
             if len(pts) == 3:
                 pts, uv = pts + pts[2:], uv + uv[2:]
             if len(pts) == 4:
-                out.append(Quad([[c / 16 for c in _tourner_bloc(q, rx, ry)] for q in pts], uv, _tex(courant, tex), ao=ao, rt=rt))
+                out.append(Quad([[c / 16 for c in _tourner_bloc(q, rx, ry)] for q in pts], uv, _tex(courant, tex), ao=ao, rt=rt, em=em))
     return out
 
 

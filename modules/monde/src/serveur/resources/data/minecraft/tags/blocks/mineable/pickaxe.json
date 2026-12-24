@@ -1,0 +1,20 @@
+{
+ "replace": false,
+ "values": [
+  "heraliz_decors:tuile_brune",
+  "heraliz_decors:tuile_brune_escalier",
+  "heraliz_decors:tuile_brune_dalle",
+  "heraliz_decors:tuile_grise",
+  "heraliz_decors:tuile_grise_escalier",
+  "heraliz_decors:tuile_grise_dalle",
+  "heraliz_decors:tole_grise",
+  "heraliz_decors:tole_grise_escalier",
+  "heraliz_decors:tole_grise_dalle",
+  "heraliz_decors:enduit_gris",
+  "heraliz_decors:enduit_terre",
+  "heraliz_decors:pierre_seche",
+  "heraliz_decors:brique_claire",
+  "heraliz_decors:bitume_fissure",
+  "heraliz_decors:trottoir_envahi"
+ ]
+}

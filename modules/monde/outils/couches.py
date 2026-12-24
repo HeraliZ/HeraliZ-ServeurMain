@@ -13,6 +13,7 @@ from pathlib import Path
 A = Path(__file__).resolve().parents[1] / "src/client/resources/assets/heraliz_decors"
 V, SOL = "heralisz_utils:block/ville/", "heralisz_utils:block/sol/"
 M = "minecraft:block/"
+D = "heraliz_decors:block/construction/"                              # images de blocs_construction.py
 
 
 def tourne(l):
@@ -37,6 +38,8 @@ COUCHES = {
     "sable": ([(SOL + "sable_1", 1, 0), (SOL + "sable_2", 1, 0), (SOL + "sable_3", 1, 0)], 0, "Couche de sable", "Sand layer", "Слой песка"),
     "sable_tasse": ([("heraliz_decors:block/sable_tasse", 1, 0)], 0, "Couche de sable tassé", "Packed sand layer", "Слой утрамбованного песка"),
     "roche": ([(M + "stone", 1, 0)], 0, "Couche de roche", "Rock layer", "Слой камня"),
+    "litiere": (tourne([(D + "litiere", 1), (D + "litiere_2", 1), (D + "litiere_3", 1)]), 0, "Couche de feuilles mortes", "Leaf litter layer", "Слой лесной подстилки"),
+    "mousse": (tourne([(D + "mousse_sol", 1), (D + "mousse_sol_2", 1), (D + "mousse_sol_3", 1)]), 0, "Couche de mousse", "Moss layer", "Слой мха"),
 }
 
 

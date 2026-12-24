@@ -1,0 +1,124 @@
+{
+ "parent": "heraliz_decors:block/meubles/neon_decroche",
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
+   ],
+   "translation": [
+    1.599,
+    -3.502,
+    -0.797
+   ],
+   "scale": [
+    1.072,
+    1.072,
+    1.072
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0.618,
+    -0.133,
+    0.504
+   ],
+   "scale": [
+    0.497,
+    0.497,
+    0.497
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    -1.235,
+    -2.266,
+    -1.007
+   ],
+   "scale": [
+    0.994,
+    0.994,
+    0.994
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    0.97,
+    0.037,
+    -0.385
+   ],
+   "scale": [
+    0.693,
+    0.693,
+    0.693
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    0.97,
+    0.037,
+    -0.385
+   ],
+   "scale": [
+    0.693,
+    0.693,
+    0.693
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    1.093,
+    0.219,
+    -0.127
+   ],
+   "scale": [
+    0.781,
+    0.781,
+    0.781
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    1.093,
+    0.219,
+    -0.127
+   ],
+   "scale": [
+    0.781,
+    0.781,
+    0.781
+   ]
+  }
+ }
+}

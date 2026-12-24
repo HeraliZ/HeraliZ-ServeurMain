@@ -1,0 +1,82 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "heraliz_decors:block/construction/bitume_fissure",
+    "weight": 3
+   },
+   {
+    "model": "heraliz_decors:block/construction/bitume_fissure",
+    "y": 90,
+    "weight": 3
+   },
+   {
+    "model": "heraliz_decors:block/construction/bitume_fissure",
+    "y": 180,
+    "weight": 3
+   },
+   {
+    "model": "heraliz_decors:block/construction/bitume_fissure",
+    "y": 270,
+    "weight": 3
+   },
+   {
+    "model": "heraliz_decors:block/construction/bitume_fissure_2",
+    "weight": 3
+   },
+   {
+    "model": "heraliz_decors:block/construction/bitume_fissure_2",
+    "y": 90,
+    "weight": 3
+   },
+   {
+    "model": "heraliz_decors:block/construction/bitume_fissure_2",
+    "y": 180,
+    "weight": 3
+   },
+   {
+    "model": "heraliz_decors:block/construction/bitume_fissure_2",
+    "y": 270,
+    "weight": 3
+   },
+   {
+    "model": "heraliz_decors:block/construction/bitume_fissure_3",
+    "weight": 3
+   },
+   {
+    "model": "heraliz_decors:block/construction/bitume_fissure_3",
+    "y": 90,
+    "weight": 3
+   },
+   {
+    "model": "heraliz_decors:block/construction/bitume_fissure_3",
+    "y": 180,
+    "weight": 3
+   },
+   {
+    "model": "heraliz_decors:block/construction/bitume_fissure_3",
+    "y": 270,
+    "weight": 3
+   },
+   {
+    "model": "heraliz_decors:block/construction/bitume_fissure_4",
+    "weight": 2
+   },
+   {
+    "model": "heraliz_decors:block/construction/bitume_fissure_4",
+    "y": 90,
+    "weight": 2
+   },
+   {
+    "model": "heraliz_decors:block/construction/bitume_fissure_4",
+    "y": 180,
+    "weight": 2
+   },
+   {
+    "model": "heraliz_decors:block/construction/bitume_fissure_4",
+    "y": 270,
+    "weight": 2
+   }
+  ]
+ }
+}

@@ -1,0 +1,46 @@
+{
+ "variants": {
+  "type=bottom": [
+   {
+    "model": "heraliz_decors:block/construction/tuile_brune_dalle",
+    "weight": 5
+   },
+   {
+    "model": "heraliz_decors:block/construction/tuile_brune_dalle_2",
+    "weight": 3
+   },
+   {
+    "model": "heraliz_decors:block/construction/tuile_brune_dalle_3",
+    "weight": 2
+   }
+  ],
+  "type=top": [
+   {
+    "model": "heraliz_decors:block/construction/tuile_brune_dalle_haut",
+    "weight": 5
+   },
+   {
+    "model": "heraliz_decors:block/construction/tuile_brune_dalle_haut_2",
+    "weight": 3
+   },
+   {
+    "model": "heraliz_decors:block/construction/tuile_brune_dalle_haut_3",
+    "weight": 2
+   }
+  ],
+  "type=double": [
+   {
+    "model": "heraliz_decors:block/construction/tuile_brune",
+    "weight": 5
+   },
+   {
+    "model": "heraliz_decors:block/construction/tuile_brune_2",
+    "weight": 3
+   },
+   {
+    "model": "heraliz_decors:block/construction/tuile_brune_3",
+    "weight": 2
+   }
+  ]
+ }
+}

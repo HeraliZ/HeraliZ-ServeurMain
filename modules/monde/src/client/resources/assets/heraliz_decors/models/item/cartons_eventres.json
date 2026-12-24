@@ -1,0 +1,124 @@
+{
+ "parent": "heraliz_decors:block/meubles/cartons_eventres",
+ "display": {
+  "gui": {
+   "rotation": [
+    24,
+    32,
+    0
+   ],
+   "translation": [
+    -0.496,
+    2.971,
+    0.819
+   ],
+   "scale": [
+    0.644,
+    0.644,
+    0.644
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -0.162,
+    2.063,
+    -0.109
+   ],
+   "scale": [
+    0.336,
+    0.336,
+    0.336
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0.323,
+    2.127,
+    0.217
+   ],
+   "scale": [
+    0.671,
+    0.671,
+    0.671
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    -0.324,
+    3.35,
+    0.239
+   ],
+   "scale": [
+    0.361,
+    0.361,
+    0.361
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    10,
+    45,
+    0
+   ],
+   "translation": [
+    -0.324,
+    3.35,
+    0.239
+   ],
+   "scale": [
+    0.361,
+    0.361,
+    0.361
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -0.366,
+    3.291,
+    0.046
+   ],
+   "scale": [
+    0.407,
+    0.407,
+    0.407
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -0.366,
+    3.291,
+    0.046
+   ],
+   "scale": [
+    0.407,
+    0.407,
+    0.407
+   ]
+  }
+ }
+}

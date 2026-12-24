@@ -1,0 +1,18 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "heraliz_decors:block/construction/bardage_gris",
+    "weight": 4
+   },
+   {
+    "model": "heraliz_decors:block/construction/bardage_gris_2",
+    "weight": 4
+   },
+   {
+    "model": "heraliz_decors:block/construction/bardage_gris_3",
+    "weight": 3
+   }
+  ]
+ }
+}

@@ -1,0 +1,46 @@
+{
+ "variants": {
+  "type=bottom": [
+   {
+    "model": "heraliz_decors:block/construction/chaume_dalle",
+    "weight": 5
+   },
+   {
+    "model": "heraliz_decors:block/construction/chaume_dalle_2",
+    "weight": 3
+   },
+   {
+    "model": "heraliz_decors:block/construction/chaume_dalle_3",
+    "weight": 2
+   }
+  ],
+  "type=top": [
+   {
+    "model": "heraliz_decors:block/construction/chaume_dalle_haut",
+    "weight": 5
+   },
+   {
+    "model": "heraliz_decors:block/construction/chaume_dalle_haut_2",
+    "weight": 3
+   },
+   {
+    "model": "heraliz_decors:block/construction/chaume_dalle_haut_3",
+    "weight": 2
+   }
+  ],
+  "type=double": [
+   {
+    "model": "heraliz_decors:block/construction/chaume",
+    "weight": 5
+   },
+   {
+    "model": "heraliz_decors:block/construction/chaume_2",
+    "weight": 3
+   },
+   {
+    "model": "heraliz_decors:block/construction/chaume_3",
+    "weight": 2
+   }
+  ]
+ }
+}

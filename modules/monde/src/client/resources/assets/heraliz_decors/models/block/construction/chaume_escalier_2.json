@@ -1,0 +1,9 @@
+{
+ "parent": "heraliz_decors:block/construction/gabarit_toit_escalier",
+ "textures": {
+  "devant": "heraliz_decors:block/construction/chaume_2",
+  "cote": "heraliz_decors:block/construction/chaume_rive",
+  "dessous": "heraliz_decors:block/construction/toit_dessous",
+  "dessus": "heraliz_decors:block/construction/chaume_rampant_2"
+ }
+}

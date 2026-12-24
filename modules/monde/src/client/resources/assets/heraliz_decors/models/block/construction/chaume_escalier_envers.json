@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/stairs",
+ "textures": {
+  "bottom": "heraliz_decors:block/construction/chaume",
+  "top": "heraliz_decors:block/construction/chaume",
+  "side": "heraliz_decors:block/construction/chaume"
+ }
+}

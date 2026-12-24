@@ -1,0 +1,18 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "heraliz_decors:block/construction/pierre_seche"
+   },
+   {
+    "model": "heraliz_decors:block/construction/pierre_seche_2"
+   },
+   {
+    "model": "heraliz_decors:block/construction/pierre_seche_3"
+   },
+   {
+    "model": "heraliz_decors:block/construction/pierre_seche_4"
+   }
+  ]
+ }
+}

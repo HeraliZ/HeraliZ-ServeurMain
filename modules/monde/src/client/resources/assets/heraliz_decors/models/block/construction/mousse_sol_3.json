@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/cube_bottom_top",
+ "textures": {
+  "top": "heraliz_decors:block/construction/mousse_sol_3",
+  "side": "heraliz_decors:block/construction/mousse_sol_cote",
+  "bottom": "minecraft:block/dirt"
+ }
+}

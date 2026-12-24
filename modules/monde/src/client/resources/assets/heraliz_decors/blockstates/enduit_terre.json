@@ -1,0 +1,17 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "heraliz_decors:block/construction/enduit_terre",
+    "weight": 6
+   },
+   {
+    "model": "heraliz_decors:block/construction/enduit_terre_2",
+    "weight": 6
+   },
+   {
+    "model": "heraliz_decors:block/construction/enduit_terre_3"
+   }
+  ]
+ }
+}

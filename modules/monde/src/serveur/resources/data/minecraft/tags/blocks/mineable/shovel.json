@@ -4,6 +4,10 @@
   "heralisz_utils:sable_desert",
   "heralisz_utils:sable_desert_ombre",
   "heralisz_utils:sable_caillouteux",
-  "heralisz_utils:terre_craquelee"
+  "heralisz_utils:terre_craquelee",
+  "heraliz_decors:litiere",
+  "heraliz_decors:couche_litiere",
+  "heraliz_decors:mousse_sol",
+  "heraliz_decors:couche_mousse"
  ]
 }

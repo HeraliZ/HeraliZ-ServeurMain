@@ -795,6 +795,12 @@ public final class Blocs {
     static {
         BlocsMaison.enregistrer();
         BlocsCouches.enregistrer();          // couches de sol de la nouvelle carte (routes et terrain en pente douce)
+        BlocsConstruction.enregistrer();     // toits, façades, intérieurs et sols envahis de la nouvelle île
+    }
+
+    // ------------------------------------------------------------------ mobilier de la nouvelle île (24/12)
+    static {
+        BlocsMeubles.enregistrer();
     }
 
     private Blocs() {}
