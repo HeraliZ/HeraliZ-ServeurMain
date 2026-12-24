@@ -21,6 +21,7 @@ public final class CrateTextures extends SimplePreparableReloadListener<Map<Reso
     protected Map<ResourceLocation, NativeImage[]> prepare(ResourceManager resourceManager, ProfilerFiller profiler) {
         Map<ResourceLocation, NativeImage[]> out = new LinkedHashMap<>();
         for (CrateType type : CrateType.values()) {
+            if (type.fermee()) continue;   // 24/12 : personne ne la voit, 8 Mo de memoire graphique (11 avec les mipmaps)
             load(resourceManager, SceneRenderer.texture(type.id), out);
             load(resourceManager, SceneRenderer.glowTexture(type.id), out);
         }

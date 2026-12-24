@@ -33,7 +33,6 @@ import java.util.Objects;
  *   ({@link FormeArt}) et les tissus 3D ({@link TissuTexture}), pas l'atlas ({@link AtlasSdf}, relu au rechargement des
  *   ressources seulement, sur un fil de fond).</li>
  * </ul>
- * L'ancienne planche {@code textures/gui/emblemes.png} n'est plus lue.
  */
 public final class BannerArt {
     private BannerArt() {

@@ -139,11 +139,32 @@ public final class StaticCrate {
         return getAsync(d, yRotDeg, false);
     }
 
+    /**
+     * Modele pas encore construit (caisse fermee, jamais preparee au demarrage : {@code CrateType.fermee}) : construit en arriere-plan, une
+     * fois. En cas d'echec il reste en attente : jamais reessaye a chaque image.
+     */
+    private static void construire(Design d) {
+        String modele = d.id + "|" + d.detail;
+        if (!PENDING.add(modele)) return;
+        BAKER.execute(() -> {
+            try {
+                d.ensureBuilt();
+                PENDING.remove(modele);
+            } catch (Throwable e) {
+                HeralizCrates.LOGGER.error("[HeralizCrates] Construction du modele {} impossible", d.id, e);
+            }
+        });
+    }
+
     @Nullable
     public static Baked getAsync(Design d, float yRotDeg, boolean item) {
         String key = key(d, yRotDeg, item);
         Baked b = CACHE.get(key);
-        if (b != null || !d.isBuilt()) return b;
+        if (b != null) return b;
+        if (!d.isBuilt()) {
+            construire(d);
+            return null;
+        }
         if (PENDING.add(key)) {
             int gen = generation;
             BAKER.execute(() -> {

@@ -61,7 +61,6 @@ public final class ModRegistry {
     public static final RegistryObject<SoundEvent> SND_OPEN = registerSound("crate.open");
     public static final RegistryObject<SoundEvent> SND_CLOSE = registerSound("crate.close");
     public static final RegistryObject<SoundEvent> SND_PLACE = registerSound("crate.place");
-    public static final RegistryObject<SoundEvent> SND_AMBIENT = registerSound("crate.ambient");
     public static final RegistryObject<SoundEvent> SND_ROLL_START = registerSound("roll.start");
     public static final RegistryObject<SoundEvent> SND_ROLL_TICK = registerSound("roll.tick");
     public static final RegistryObject<SoundEvent> SND_ROLL_STOP = registerSound("roll.stop");

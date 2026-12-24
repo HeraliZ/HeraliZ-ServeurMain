@@ -43,10 +43,6 @@ public final class CardArt {
         g.fill(x + w, y + 1, x + w + 1, y + h - 1, argb);
     }
 
-    /** Petites capitales et textes fins des cartes (DM Sans 6,5). */
-    public static final net.minecraft.resources.ResourceLocation MINI = fr.heraliz.crates.HeralizCrates.id("ui_mini"),
-            MINI_GRAS = fr.heraliz.crates.HeralizCrates.id("ui_mini_bold");
-
     /** Objet centre en (cx, cy), de px pixels de cote. */
     public static void item(GuiGraphics g, ItemStack stack, float cx, float cy, float px) {
         if (stack.isEmpty()) return;

@@ -223,10 +223,6 @@ public final class ModRegistry {
     static {
         building("moquette_casino", () -> new net.minecraft.world.level.block.Block(BlockBehaviour.Properties.of()
                 .mapColor(MapColor.COLOR_RED).strength(0.8F).sound(SoundType.WOOL)));
-        building("moquette_casino_verte", () -> new net.minecraft.world.level.block.Block(BlockBehaviour.Properties.of()
-                .mapColor(MapColor.COLOR_GREEN).strength(0.8F).sound(SoundType.WOOL)));
-        building("carrelage_sale", () -> new net.minecraft.world.level.block.Block(BlockBehaviour.Properties.of()
-                .mapColor(MapColor.QUARTZ).strength(1.5F, 6.0F).requiresCorrectToolForDrops().sound(SoundType.STONE)));
         building("beton_bunker", () -> new net.minecraft.world.level.block.Block(BlockBehaviour.Properties.of()
                 .mapColor(MapColor.STONE).strength(2.0F, 6.0F).requiresCorrectToolForDrops().sound(SoundType.STONE)));
         building("tole_ondulee", () -> new net.minecraft.world.level.block.Block(BlockBehaviour.Properties.of()
@@ -260,8 +256,6 @@ public final class ModRegistry {
         // ---- 2.0.0 : le Trou
         building("briques_sales", () -> new net.minecraft.world.level.block.Block(BlockBehaviour.Properties.of()
                 .mapColor(MapColor.TERRACOTTA_RED).strength(2.0F, 6.0F).requiresCorrectToolForDrops().sound(SoundType.STONE)));
-        building("carrelage_metro", () -> new net.minecraft.world.level.block.Block(BlockBehaviour.Properties.of()
-                .mapColor(MapColor.QUARTZ).strength(1.5F, 6.0F).requiresCorrectToolForDrops().sound(SoundType.STONE)));
         building("bache_bleue", () -> new net.minecraft.world.level.block.Block(BlockBehaviour.Properties.of()
                 .mapColor(MapColor.COLOR_BLUE).strength(0.8F).sound(SoundType.WOOL).ignitedByLava()));
         building("sacs_sable", () -> new net.minecraft.world.level.block.Block(BlockBehaviour.Properties.of()
@@ -271,8 +265,6 @@ public final class ModRegistry {
                 .mapColor(MapColor.COLOR_BLACK).strength(2.0F, 6.0F).requiresCorrectToolForDrops().sound(SoundType.STONE)));
         building("damier_marbre", () -> new net.minecraft.world.level.block.Block(BlockBehaviour.Properties.of()
                 .mapColor(MapColor.QUARTZ).strength(2.0F, 6.0F).requiresCorrectToolForDrops().sound(SoundType.STONE)));
-        building("velours_capitonne", () -> new net.minecraft.world.level.block.Block(BlockBehaviour.Properties.of()
-                .mapColor(MapColor.COLOR_RED).strength(0.8F).sound(SoundType.WOOL).ignitedByLava()));
     }
 
     private static void building(String id, java.util.function.Supplier<net.minecraft.world.level.block.Block> factory) {

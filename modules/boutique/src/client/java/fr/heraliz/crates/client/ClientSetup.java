@@ -30,6 +30,7 @@ public final class ClientSetup {
         // pour ne pas figer l'image la premiere fois qu'une caisse apparait
         Thread t = new Thread(() -> {
             for (CrateType type : CrateType.values()) {
+                if (type.fermee()) continue;   // 24/12 : personne ne la voit
                 try {
                     Designs.get(type.id).ensureBuilt();
                     Designs.getLod(type.id).ensureBuilt();
