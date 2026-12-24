@@ -1,0 +1,101 @@
+{
+ "credit": "HeraliZ, meubles de la nouvelle carte",
+ "loader": "forge:obj",
+ "model": "heraliz_decors:models/block/meubles2/totem_station.obj",
+ "flip_v": false,
+ "automatic_culling": false,
+ "shade_quads": true,
+ "emissive_ambient": true,
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout_mipped",
+ "textures": {
+  "particle": "minecraft:block/iron_block"
+ },
+ "display": {
+  "gui": {
+   "rotation": [
+    30,
+    45,
+    0
+   ],
+   "translation": [
+    -2.26,
+    -6.54,
+    -1.24
+   ],
+   "scale": [
+    0.079,
+    0.079,
+    0.079
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -1.35,
+    -2.69,
+    -0.02
+   ],
+   "scale": [
+    0.034,
+    0.034,
+    0.034
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -2.73,
+    -5.45,
+    -0.04
+   ],
+   "scale": [
+    0.068,
+    0.068,
+    0.068
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    -1.27,
+    -2.1,
+    -3.09
+   ],
+   "scale": [
+    0.044,
+    0.044,
+    0.044
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -1.43,
+    -3.98,
+    1.39
+   ],
+   "scale": [
+    0.05,
+    0.05,
+    0.05
+   ]
+  }
+ }
+}

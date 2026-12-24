@@ -6,6 +6,7 @@ import math
 
 import numpy as np
 
+from atelier import sens as _sens
 from dessin import POUSSIERE, ROUILLE, Dessin, soleil
 from planches import CHROME, GALVA, NOIR, P, SKAI, TISSU, TOLE, TOLE_USEE, Planche, Troue, photo, salir
 
@@ -426,13 +427,6 @@ def _chasseur(m):
     m.solide(-11, 0, Z(213), 11, 24, Z(160))
     m.solide(-2.2, 24, Z(208), 2.2, 40, Z(168))
     m.solide(-2.2, 40, Z(208), 2.2, 61, Z(184))
-
-
-def _sens(q, dehors):
-    """Ordre des quatre coins pour que la face regarde vers « dehors »."""
-    p = np.asarray(q, float)
-    n = np.cross(p[2] - p[0], p[3] - p[1])
-    return (0, 1, 2, 3) if n @ np.asarray(dehors, float) > 0 else (1, 0, 3, 2)
 
 
 def _plan_aile(x):

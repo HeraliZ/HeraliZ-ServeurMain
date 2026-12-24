@@ -148,7 +148,9 @@ class Meuble:
             self.disque(c(y0, r), mat if dessous is True else dessous, teinte, lum, dessous=True, libre=libre)
 
     def tube(self, pts, r, mat, n=4, teinte=None, bouts=False, lum=False, phase=0.5, libre=False):
-        """Tube le long d'une ligne brisée (n côtés, coudes ajustés)."""
+        """Tube le long d'une ligne brisée (n côtés, coudes ajustés) ; r : un rayon, ou un par point (branche, racine, pointe)."""
+        R = list(r) if isinstance(r, (list, tuple)) else [r] * len(pts)
+        r = max(R)
         if self.niveau:
             if r < (0.6, 1.5)[self.niveau - 1]:
                 return
@@ -170,7 +172,7 @@ class Meuble:
             c = []
             for j in range(n):
                 a = 2 * math.pi * (j + phase) / n
-                q = P[i] + (u * math.cos(a) + v * math.sin(a)) * r
+                q = P[i] + (u * math.cos(a) + v * math.sin(a)) * R[i]
                 # projection sur le plan du coude, le long du segment d'avant
                 t = np.dot(P[i] - q, d) / max(0.35, np.dot(e, d))
                 c.append(q + e * t)
@@ -442,6 +444,13 @@ class Meuble:
                 corps.append("f " + " ".join(l))
         L = ["mtllib " + mtl] + ["v " + k for k in vs] + ["vt " + k for k in vts] + ["vn " + k for k in vns] + ["vc " + k for k in vcs]
         return "\n".join(L + corps) + "\n"
+
+
+def sens(q, dehors):
+    """Ordre des quatre coins pour que la face regarde vers « dehors »."""
+    p = np.asarray(q, float)
+    n = np.cross(p[2] - p[0], p[3] - p[1])
+    return (0, 1, 2, 3) if n @ np.asarray(dehors, float) > 0 else (1, 0, 3, 2)
 
 
 def _aire(pts):

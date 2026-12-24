@@ -1,0 +1,101 @@
+{
+ "credit": "HeraliZ, meubles de la nouvelle carte",
+ "loader": "forge:obj",
+ "model": "heraliz_decors:models/block/meubles2/croix_pharmacie.obj",
+ "flip_v": false,
+ "automatic_culling": false,
+ "shade_quads": true,
+ "emissive_ambient": true,
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout_mipped",
+ "textures": {
+  "particle": "minecraft:block/iron_block"
+ },
+ "display": {
+  "gui": {
+   "rotation": [
+    30,
+    45,
+    0
+   ],
+   "translation": [
+    3.4,
+    -1.37,
+    3.14
+   ],
+   "scale": [
+    0.764,
+    0.764,
+    0.764
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -0.0,
+    0.16,
+    2.06
+   ],
+   "scale": [
+    0.327,
+    0.327,
+    0.327
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -0.0,
+    0.33,
+    4.17
+   ],
+   "scale": [
+    0.663,
+    0.663,
+    0.663
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    1.91,
+    -1.79,
+    0.7
+   ],
+   "scale": [
+    0.429,
+    0.429,
+    0.429
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    2.15,
+    0.24,
+    2.15
+   ],
+   "scale": [
+    0.483,
+    0.483,
+    0.483
+   ]
+  }
+ }
+}

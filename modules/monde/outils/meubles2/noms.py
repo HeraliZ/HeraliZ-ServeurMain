@@ -85,6 +85,27 @@ NOMS = {
     "matelas_brule": ("Matelas brûlé", "Burnt Mattress", "Обгоревший матрас"),
     "douche_murale": ("Douche murale", "Wall Shower", "Настенный душ"),
     "rack_carottes": ("Carottes de glace", "Ice Core Rack", "Стеллаж с ледяными кернами"),
+    # rue, campagne, rivage
+    "barriere_levante_baissee": ("Barrière levante baissée", "Lowered Boom Gate", "Опущенный шлагбаум"),
+    "barriere_levante_levee": ("Barrière levante levée", "Raised Boom Gate", "Поднятый шлагбаум"),
+    "cible_tir": ("Cible de tir", "Shooting Target", "Стрелковая мишень"),
+    "cheminee_brique": ("Souche de cheminée", "Brick Chimney", "Кирпичная дымовая труба"),
+    "cheminee_brique_petite": ("Petite souche de cheminée", "Small Brick Chimney", "Малая кирпичная труба"),
+    "table_pique_nique": ("Table de pique-nique", "Picnic Table", "Стол для пикника"),
+    "tronc_couche": ("Tronc couché", "Fallen Tree Trunk", "Поваленное дерево"),
+    "barque_peche": ("Barque de pêcheur", "Fishing Boat", "Рыбацкая лодка"),
+    "barque_retournee": ("Barque retournée", "Overturned Boat", "Перевёрнутая лодка"),
+    "croix_pharmacie_mat": ("Croix de pharmacie sur mât", "Pharmacy Cross on Pole", "Аптечный крест на столбе"),
+    "croix_pharmacie": ("Croix de pharmacie", "Pharmacy Cross", "Аптечный крест"),
+    # station-service, stade, village, bord de route, hangar
+    "totem_station": ("Totem de station-service", "Gas Station Sign", "Стела автозаправки"),
+    "mat_stade": ("Mât d'éclairage", "Floodlight Mast", "Прожекторная мачта"),
+    "but_football": ("But de football", "Football Goal", "Футбольные ворота"),
+    "but_football_couche": ("But de football basculé", "Tipped-over Football Goal", "Опрокинутые футбольные ворота"),
+    "panneau_affichage": ("Panneau d'affichage", "Notice Board", "Доска объявлений"),
+    "panneau_publicitaire": ("Panneau publicitaire en lambeaux", "Tattered Billboard", "Ободранный рекламный щит"),
+    "kiosque_journaux": ("Kiosque à journaux", "Newsstand", "Газетный киоск"),
+    "escabeau_piste": ("Escabeau roulant", "Rolling Maintenance Stairs", "Передвижная стремянка"),
 }
 
 # blocs du même atelier qui ne sont pas des meubles

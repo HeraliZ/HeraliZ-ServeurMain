@@ -1,0 +1,58 @@
+{
+ "variants": {
+  "facing=south,case=0": {
+   "model": "heraliz_decors:block/meubles2/vide_terre"
+  },
+  "facing=south,case=1": {
+   "model": "heraliz_decors:block/meubles2/cheminee_brique_petite_1"
+  },
+  "facing=south,case=2": {
+   "model": "heraliz_decors:block/meubles2/cheminee_brique_petite_2"
+  },
+  "facing=south,case=3": {
+   "model": "heraliz_decors:block/meubles2/vide_terre"
+  },
+  "facing=west,case=0": {
+   "model": "heraliz_decors:block/meubles2/vide_terre"
+  },
+  "facing=west,case=1": {
+   "model": "heraliz_decors:block/meubles2/cheminee_brique_petite_1",
+   "y": 90
+  },
+  "facing=west,case=2": {
+   "model": "heraliz_decors:block/meubles2/cheminee_brique_petite_2",
+   "y": 90
+  },
+  "facing=west,case=3": {
+   "model": "heraliz_decors:block/meubles2/vide_terre"
+  },
+  "facing=north,case=0": {
+   "model": "heraliz_decors:block/meubles2/vide_terre"
+  },
+  "facing=north,case=1": {
+   "model": "heraliz_decors:block/meubles2/cheminee_brique_petite_1",
+   "y": 180
+  },
+  "facing=north,case=2": {
+   "model": "heraliz_decors:block/meubles2/cheminee_brique_petite_2",
+   "y": 180
+  },
+  "facing=north,case=3": {
+   "model": "heraliz_decors:block/meubles2/vide_terre"
+  },
+  "facing=east,case=0": {
+   "model": "heraliz_decors:block/meubles2/vide_terre"
+  },
+  "facing=east,case=1": {
+   "model": "heraliz_decors:block/meubles2/cheminee_brique_petite_1",
+   "y": 270
+  },
+  "facing=east,case=2": {
+   "model": "heraliz_decors:block/meubles2/cheminee_brique_petite_2",
+   "y": 270
+  },
+  "facing=east,case=3": {
+   "model": "heraliz_decors:block/meubles2/vide_terre"
+  }
+ }
+}

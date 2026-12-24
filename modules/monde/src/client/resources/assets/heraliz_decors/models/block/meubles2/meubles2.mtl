@@ -46,3 +46,15 @@ Ka 0 0 0
 newmtl divers_lum
 map_Kd heraliz_decors:block/meubles2/divers
 Ka 1 1 1
+newmtl dehors
+map_Kd heraliz_decors:block/meubles2/dehors
+Ka 0 0 0
+newmtl dehors_lum
+map_Kd heraliz_decors:block/meubles2/dehors
+Ka 1 1 1
+newmtl enseignes
+map_Kd heraliz_decors:block/meubles2/enseignes
+Ka 0 0 0
+newmtl enseignes_lum
+map_Kd heraliz_decors:block/meubles2/enseignes
+Ka 1 1 1

@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=south": {
+   "model": "heraliz_decors:block/meubles2/croix_pharmacie"
+  },
+  "facing=west": {
+   "model": "heraliz_decors:block/meubles2/croix_pharmacie",
+   "y": 90
+  },
+  "facing=north": {
+   "model": "heraliz_decors:block/meubles2/croix_pharmacie",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "heraliz_decors:block/meubles2/croix_pharmacie",
+   "y": 270
+  }
+ }
+}

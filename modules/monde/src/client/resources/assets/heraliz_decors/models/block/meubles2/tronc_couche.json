@@ -1,0 +1,101 @@
+{
+ "credit": "HeraliZ, meubles de la nouvelle carte",
+ "loader": "forge:obj",
+ "model": "heraliz_decors:models/block/meubles2/tronc_couche.obj",
+ "flip_v": false,
+ "automatic_culling": false,
+ "shade_quads": true,
+ "emissive_ambient": true,
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout_mipped",
+ "textures": {
+  "particle": "minecraft:block/oak_planks"
+ },
+ "display": {
+  "gui": {
+   "rotation": [
+    30,
+    45,
+    0
+   ],
+   "translation": [
+    -3.38,
+    -3.44,
+    3.86
+   ],
+   "scale": [
+    0.15,
+    0.15,
+    0.15
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -2.56,
+    -0.45,
+    0.51
+   ],
+   "scale": [
+    0.064,
+    0.064,
+    0.064
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -5.18,
+    -0.91,
+    1.04
+   ],
+   "scale": [
+    0.13,
+    0.13,
+    0.13
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    -1.89,
+    -2.9,
+    0.17
+   ],
+   "scale": [
+    0.084,
+    0.084,
+    0.084
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -2.14,
+    -0.67,
+    3.21
+   ],
+   "scale": [
+    0.095,
+    0.095,
+    0.095
+   ]
+  }
+ }
+}

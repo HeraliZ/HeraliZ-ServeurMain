@@ -1,0 +1,101 @@
+{
+ "credit": "HeraliZ, meubles de la nouvelle carte",
+ "loader": "forge:obj",
+ "model": "heraliz_decors:models/block/meubles2/barriere_levante_levee.obj",
+ "flip_v": false,
+ "automatic_culling": false,
+ "shade_quads": true,
+ "emissive_ambient": true,
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout_mipped",
+ "textures": {
+  "particle": "minecraft:block/iron_block"
+ },
+ "display": {
+  "gui": {
+   "rotation": [
+    30,
+    45,
+    0
+   ],
+   "translation": [
+    0.08,
+    -5.31,
+    -2.97
+   ],
+   "scale": [
+    0.194,
+    0.194,
+    0.194
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -0.0,
+    -2.61,
+    0.05
+   ],
+   "scale": [
+    0.083,
+    0.083,
+    0.083
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -0.0,
+    -5.27,
+    0.1
+   ],
+   "scale": [
+    0.169,
+    0.169,
+    0.169
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0.05,
+    -0.93,
+    -3.28
+   ],
+   "scale": [
+    0.109,
+    0.109,
+    0.109
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.05,
+    -3.85,
+    0.05
+   ],
+   "scale": [
+    0.123,
+    0.123,
+    0.123
+   ]
+  }
+ }
+}

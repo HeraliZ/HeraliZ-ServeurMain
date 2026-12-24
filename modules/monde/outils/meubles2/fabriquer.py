@@ -28,7 +28,7 @@ from noms import AUTRES, NOMS  # noqa: E402
 MODULE = ICI.parents[1]
 ASSETS = MODULE / "src/client/resources/assets/heraliz_decors"
 JAVA = MODULE / "src/commun/java/fr/heraliz/decors/BlocsMeubles2.java"
-LOTS = ("maison", "bureau", "soins", "magasin", "vehicules", "avions", "divers")
+LOTS = tuple(l for l in ("maison", "bureau", "soins", "magasin", "vehicules", "avions", "divers", "dehors", "enseignes", "campagne") if (ICI / (l + ".py")).exists())
 MOD, SOUS = "heraliz_decors", "meubles2"
 # éclats quand on casse le meuble : une image de Minecraft (la planche entière donnerait n'importe quoi)
 ECLATS = {"bois": "oak_planks", "metal": "iron_block", "laine": "white_wool", "terre": "terracotta", "plastique": "white_concrete", "verre": "glass"}
@@ -36,8 +36,14 @@ Y = {"south": 0, "west": 90, "north": 180, "east": 270}
 
 
 def empreinte(lot):
-    """Résumé des programmes dont dépend un lot."""
-    return hashlib.sha1(b"".join((ICI / f).read_bytes() for f in ("atelier.py", "planches.py", "dessin.py", lot + ".py", "fabriquer.py") if (ICI / f).exists())).hexdigest()[:16]
+    """Résumé des programmes dont dépend un lot (les siens, et les lots où il prend des images)."""
+    noms, reste = ["atelier", "planches", "dessin", "fabriquer"], [lot]
+    while reste:
+        n = reste.pop()
+        if n not in noms and (ICI / (n + ".py")).exists():
+            noms.append(n)
+            reste += re.findall(r"^from (\w+) import", (ICI / (n + ".py")).read_text(encoding="utf-8"), re.M)
+    return hashlib.sha1(b"".join((ICI / (n + ".py")).read_bytes() for n in noms)).hexdigest()[:16]
 
 
 def construire(lots):
@@ -228,7 +234,7 @@ def main():
     p.add_argument("--vers")
     p.add_argument("--seul", default="")
     a = p.parse_args()
-    lots = [l for l in (a.lots.split(",") if a.lots else LOTS) if (ICI / (l + ".py")).exists()]
+    lots = a.lots.split(",") if a.lots else LOTS
     meubles, defauts = construire(lots)
     if a.seul:
         meubles = [x for x in meubles if x[0].nom in a.seul.split(",")]
