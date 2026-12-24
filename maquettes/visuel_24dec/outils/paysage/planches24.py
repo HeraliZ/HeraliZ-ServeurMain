@@ -41,19 +41,29 @@ PLANCHES = {
     "5_troncs_et_branches": ("5. Troncs et vraies branches", "Les portillons en « H », les planches et les tranches de pierre deviennent des rameaux et de l'écorce. " + NOTE, BRANCHES,
                              [("Dans la forêt", "rameaux4", "midi", {}), ("Sous les arbres", "houppier", "midi", {}), ("Pied des arbres", "rameaux3", "midi", {}),
                               ("Arbres morts, zone morte", "zone_morte", "midi", {})], VEGETATION),
+    "6_vraies_feuilles": ("6. Vraies feuilles", "Plus de cubes : des rameaux ajourés. On voit le ciel, les troncs et les branches à travers. " + NOTE, BRANCHES,
+                          [("Dans la forêt", "rameaux2", "midi", {}), ("Sous les arbres", "houppier", "midi", {}), ("Lisière, de loin", "lisiere2", "midi", {}),
+                           ("Buissons, de près", "buisson", "midi", {})], BRANCHES),
 }
 
 
-def paire(piles, zones, nuages, vue, moment, reglages, L=1200, large=796, verts=None, deja=False, branches=False):
+def paire(piles, zones, nuages, vue, moment, reglages, L=1200, large=796, verts=None, deja=False, branches=False, touffes=False):
     R, _, cache = V.chemins()
     x, z, lacet, tangage = {**V.VUES, **OUEST}[vue]
     ims, mes = [], []
     for i, p in enumerate(piles):
-        sc = V.SceneRapide(p, R, int(x), int(z), cache=cache, branches=branches and bool(i))
+        sc = V.SceneRapide(p, R, int(x), int(z), cache=cache, branches=branches and (bool(i) or touffes))
         neuf = bool(i) or deja
         n = zones.niveau(x, z)
         e = A.Etat(neuf=neuf, zone=n, **reglages) if moment == "x" else V.etat(sc, x, z, zones, moment, neuf, **reglages)
-        a = A.image(sc, (x, sc.sol(x, z) + 1.62, z), lacet, tangage, e, L=L, H=L * 9 // 16, tex_nuages=nuages, verdure=verts if neuf else None)
+        cam = (x, sc.sol(x, z) + 1.62, z)
+        if touffes and i:
+            import touffes24
+            st = touffes24.SceneTouffes(sc)
+            a = st.image(cam, lacet, tangage, e, L=L, H=L * 9 // 16, tex_nuages=nuages, verdure=verts)
+            print("couches de feuilles par point de l'écran : %.2f en moyenne, %d au plus" % (st.couches.mean(), st.couches.max()))
+        else:
+            a = A.image(sc, cam, lacet, tangage, e, L=L, H=L * 9 // 16, tex_nuages=nuages, verdure=verts if neuf else None)
         mes.append(A.mesures(a))
         im = Image.fromarray((np.clip(a, 0, 1) * 255 + 0.5).astype(np.uint8)).resize((large, large * 9 // 16), Image.LANCZOS)
         ims.append(etiquette(im, ("AVANT", "APRÈS")[i], 18))
@@ -84,7 +94,7 @@ def main():
             continue
         piles, blocs = (V.pile(MC, deja[0] if deja else ()), V.pile(MC, lots)), []
         for lt, vue, moment, reg in lignes:
-            ims, m = paire(piles, zones, nuages, vue, moment, reg, verts=verdure24.tables() if lots else None, deja=bool(deja), branches="paysage_branches" in lots)
+            ims, m = paire(piles, zones, nuages, vue, moment, reg, verts=verdure24.tables() if lots else None, deja=bool(deja), branches="paysage_branches" in lots, touffes=nom[:2] == "6_")
             print("%-26s %-22s clarté %.3f -> %.3f (%+.0f %%)  saturation %.3f -> %.3f (%+.0f %%)" % (nom, lt, m[0][0], m[1][0], 100 * (m[1][0] / m[0][0] - 1),
                                                                                                 m[0][1], m[1][1], 100 * (m[1][1] / m[0][1] - 1)), flush=True)
             blocs.append([coller([[titre(1600, lt, hauteur=44)], [coller([ims])]], 0)])
