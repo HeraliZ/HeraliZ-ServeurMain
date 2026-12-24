@@ -264,6 +264,13 @@ def trous(g, restes=None, sombre=1.0, **o):
     return maconnerie(g, restes=restes, **{**q, **o})
 
 
+def coeur(g):
+    """Cœur de mur éventré : morceaux de brique et de béton noyés dans le mortier, noircis. Sert aussi de remblai au bord des routes."""
+    P_ = [(134, 96, 78), (121, 88, 74), (128, 122, 110), (115, 110, 100), (141, 131, 113), (108, 80, 69)]
+    return moellons(g, 34, P_, (106, 99, 87), poids=[4, 3, 4, 3, 2, 2], sobres=4, joint=3.0, arrondi=8, aplati=1.5, plan=9, photo=("Bricks097", 0.35), gr=0.020, ecart=0.018, haut=7.5,
+                    creux_=0.09, patine=1.0, ton_joint=1.3)
+
+
 def mortier(g, creuse=False):
     """Enduit d'accroche : gris-beige, taloché, quelques manques."""
     r = np.random.default_rng(g)
