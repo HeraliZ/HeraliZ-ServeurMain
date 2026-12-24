@@ -10,6 +10,7 @@ import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.commands.arguments.item.ItemInput;
 import net.minecraft.commands.arguments.item.ItemParser;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -17,6 +18,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.items.IItemHandlerModifiable;
+import net.minecraftforge.registries.ForgeRegistries;
 
 import java.lang.reflect.Method;
 import java.util.ArrayList;
@@ -33,7 +35,8 @@ import java.util.UUID;
  *     <li>{@code {"persos": ["hair_style=crew ...", "..."], "distance": 5, "ecart": 1.3, "lacet": 0, "objets": {"mainhand":
  *     "minecraft:iron_axe", "head": "heraliz_armory:rempart_head"}, "curios": {"belt": "heraliz_armory:rempart_vest"}}} : une
  *     rangée de personnages immobiles devant le joueur
- *     ({@code lacet} 0 : de face, 180 : de dos) ; remplace la rangée d'avant ; liste vide : plus personne.</li>
+ *     ({@code lacet} 0 : de face, 180 : de dos) ; remplace la rangée d'avant ; liste vide : plus personne ;
+ *     {@code "tenues": ["citadin", "ranger"]} : une tenue de l'Armurerie par personnage, toutes les pièces qu'elle a.</li>
  * </ul>
  * Traits et valeurs : ceux de {@code Trait} et {@code Catalog} (noms en anglais, ou numéro). Cases d'objets : {@code mainhand},
  * {@code offhand}, {@code head}, {@code chest}, {@code legs}, {@code feet} ; cases de Curios : {@code mask} (visage),
@@ -77,10 +80,25 @@ final class Persos {
                 }
             }
             if (o.has("curios")) curios(mc, p, o.getAsJsonObject("curios"));
+            if (o.has("tenues")) tenue(mc, p, o.getAsJsonArray("tenues").get(i % o.getAsJsonArray("tenues").size()).getAsString());
             p.setId(-7000 - i++);
             mc.level.addPlayer(p.getId(), p);
             RANGEE.add(p);
         }
+    }
+
+    /** Tenue complète de l'Armurerie ({@code heraliz_armory:<nom>_<pièce>}) : les pièces qui n'existent pas sont laissées. */
+    private static void tenue(Minecraft mc, AbstractClientPlayer p, String nom) throws ReflectiveOperationException {
+        for (String piece : new String[]{"head", "chest", "legs", "feet"}) {
+            ResourceLocation id = new ResourceLocation("heraliz_armory", nom + "_" + piece);
+            if (ForgeRegistries.ITEMS.containsKey(id)) p.setItemSlot(EquipmentSlot.byName(piece), objet(mc, id.toString()));
+        }
+        JsonObject cases = new JsonObject();
+        for (String[] c : new String[][]{{"face", "mask"}, {"vest", "belt"}, {"hands", "hands"}, {"knees", "knees"}}) {
+            ResourceLocation id = new ResourceLocation("heraliz_armory", nom + "_" + c[0]);
+            if (ForgeRegistries.ITEMS.containsKey(id)) cases.addProperty(c[1], id.toString());
+        }
+        curios(mc, p, cases);
     }
 
     /** Pièces des cases de Curios (gilet, gants, masque…) : le serveur ne les envoie pas pour ces personnages, on les pose ici. */

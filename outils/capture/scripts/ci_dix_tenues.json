@@ -1,0 +1,448 @@
+{
+ "_lisez_moi": [
+  "Les tenues gardées, complètes, dans le vrai jeu : de près (face, dos, arme en main), puis de part et d'autre de la limite des 24 blocs, à l'œil et à la lunette."
+ ],
+ "depart": 120,
+ "options": {
+  "monde": "plat",
+  "vue": 6,
+  "largeur": 1920
+ },
+ "etapes": [
+  {
+   "console": "difficulty peaceful"
+  },
+  {
+   "console": "gamerule doDaylightCycle false"
+  },
+  {
+   "console": "gamerule doMobSpawning false"
+  },
+  {
+   "console": "time set 5000"
+  },
+  {
+   "console": "weather clear"
+  },
+  {
+   "console": "gamemode creative @j"
+  },
+  {
+   "console": "op @j"
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "fov": 45
+  },
+  {
+   "console": "execute in minecraft:overworld run tp @j 500 -60 500 0 3"
+  },
+  {
+   "attendre": 60
+  },
+  {
+   "fermer": true
+  },
+  {
+   "cacher_hud": true
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=tan eye_shape=hooded eye_color=brown eye_size=1 eye_spacing=1 eye_height=3 iris_size=2 brow_style=angled nose_style=pointed mouth_style=frown mouth_width=2 hair_style=slicked_back hair_color=soft_black facial_hair=full_beard shirt_style=flannel shirt_color=red shirt_color2=black pants_style=jeans pants_color=navy shoes_style=hiking_boots shoes_color=brown",
+    "skin_tone=light eye_shape=narrow eye_color=dark_brown eye_size=1 eye_spacing=2 eye_height=2 iris_size=1 brow_style=straight nose_style=small mouth_style=thin mouth_width=1 hair_style=crew hair_color=black facial_hair=none shirt_style=camo shirt_color=olive shirt_color2=brown pants_style=camo pants_color=olive shoes_style=combat_boots shoes_color=black",
+    "skin_tone=sand eye_shape=downturned eye_color=hazel eye_size=2 eye_spacing=2 eye_height=1 iris_size=2 brow_style=arched nose_style=wide mouth_style=smile mouth_width=3 hair_style=curly_short hair_color=dark_brown facial_hair=mustache shirt_style=polo shirt_color=cream pants_style=shorts pants_color=khaki shoes_style=sandals shoes_color=brown"
+   ],
+   "tenues": [
+    "citadin",
+    "ranger",
+    "gardien",
+    "cobra"
+   ],
+   "distance": 5.2,
+   "ecart": 1.35,
+   "lacet": 22
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "capture": "t0_face"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=tan eye_shape=hooded eye_color=brown eye_size=1 eye_spacing=1 eye_height=3 iris_size=2 brow_style=angled nose_style=pointed mouth_style=frown mouth_width=2 hair_style=slicked_back hair_color=soft_black facial_hair=full_beard shirt_style=flannel shirt_color=red shirt_color2=black pants_style=jeans pants_color=navy shoes_style=hiking_boots shoes_color=brown",
+    "skin_tone=light eye_shape=narrow eye_color=dark_brown eye_size=1 eye_spacing=2 eye_height=2 iris_size=1 brow_style=straight nose_style=small mouth_style=thin mouth_width=1 hair_style=crew hair_color=black facial_hair=none shirt_style=camo shirt_color=olive shirt_color2=brown pants_style=camo pants_color=olive shoes_style=combat_boots shoes_color=black",
+    "skin_tone=sand eye_shape=downturned eye_color=hazel eye_size=2 eye_spacing=2 eye_height=1 iris_size=2 brow_style=arched nose_style=wide mouth_style=smile mouth_width=3 hair_style=curly_short hair_color=dark_brown facial_hair=mustache shirt_style=polo shirt_color=cream pants_style=shorts pants_color=khaki shoes_style=sandals shoes_color=brown"
+   ],
+   "tenues": [
+    "citadin",
+    "ranger",
+    "gardien",
+    "cobra"
+   ],
+   "distance": 5.2,
+   "ecart": 1.35,
+   "lacet": 160
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "capture": "t0_dos"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=tan eye_shape=hooded eye_color=brown eye_size=1 eye_spacing=1 eye_height=3 iris_size=2 brow_style=angled nose_style=pointed mouth_style=frown mouth_width=2 hair_style=slicked_back hair_color=soft_black facial_hair=full_beard shirt_style=flannel shirt_color=red shirt_color2=black pants_style=jeans pants_color=navy shoes_style=hiking_boots shoes_color=brown",
+    "skin_tone=light eye_shape=narrow eye_color=dark_brown eye_size=1 eye_spacing=2 eye_height=2 iris_size=1 brow_style=straight nose_style=small mouth_style=thin mouth_width=1 hair_style=crew hair_color=black facial_hair=none shirt_style=camo shirt_color=olive shirt_color2=brown pants_style=camo pants_color=olive shoes_style=combat_boots shoes_color=black",
+    "skin_tone=sand eye_shape=downturned eye_color=hazel eye_size=2 eye_spacing=2 eye_height=1 iris_size=2 brow_style=arched nose_style=wide mouth_style=smile mouth_width=3 hair_style=curly_short hair_color=dark_brown facial_hair=mustache shirt_style=polo shirt_color=cream pants_style=shorts pants_color=khaki shoes_style=sandals shoes_color=brown"
+   ],
+   "tenues": [
+    "citadin",
+    "ranger",
+    "gardien",
+    "cobra"
+   ],
+   "distance": 5.2,
+   "ecart": 1.35,
+   "lacet": -25,
+   "objets": {
+    "mainhand": "tacz:modern_kinetic_gun{GunId:\"tacz:m4a1\",GunFireMode:\"AUTO\"}"
+   }
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "capture": "t0_arme"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=tan eye_shape=hooded eye_color=brown eye_size=1 eye_spacing=1 eye_height=3 iris_size=2 brow_style=angled nose_style=pointed mouth_style=frown mouth_width=2 hair_style=slicked_back hair_color=soft_black facial_hair=full_beard shirt_style=flannel shirt_color=red shirt_color2=black pants_style=jeans pants_color=navy shoes_style=hiking_boots shoes_color=brown",
+    "skin_tone=light eye_shape=narrow eye_color=dark_brown eye_size=1 eye_spacing=2 eye_height=2 iris_size=1 brow_style=straight nose_style=small mouth_style=thin mouth_width=1 hair_style=crew hair_color=black facial_hair=none shirt_style=camo shirt_color=olive shirt_color2=brown pants_style=camo pants_color=olive shoes_style=combat_boots shoes_color=black",
+    "skin_tone=sand eye_shape=downturned eye_color=hazel eye_size=2 eye_spacing=2 eye_height=1 iris_size=2 brow_style=arched nose_style=wide mouth_style=smile mouth_width=3 hair_style=curly_short hair_color=dark_brown facial_hair=mustache shirt_style=polo shirt_color=cream pants_style=shorts pants_color=khaki shoes_style=sandals shoes_color=brown"
+   ],
+   "tenues": [
+    "siberie",
+    "vipere",
+    "belier",
+    "blizzard"
+   ],
+   "distance": 5.2,
+   "ecart": 1.35,
+   "lacet": 22
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "capture": "t1_face"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=tan eye_shape=hooded eye_color=brown eye_size=1 eye_spacing=1 eye_height=3 iris_size=2 brow_style=angled nose_style=pointed mouth_style=frown mouth_width=2 hair_style=slicked_back hair_color=soft_black facial_hair=full_beard shirt_style=flannel shirt_color=red shirt_color2=black pants_style=jeans pants_color=navy shoes_style=hiking_boots shoes_color=brown",
+    "skin_tone=light eye_shape=narrow eye_color=dark_brown eye_size=1 eye_spacing=2 eye_height=2 iris_size=1 brow_style=straight nose_style=small mouth_style=thin mouth_width=1 hair_style=crew hair_color=black facial_hair=none shirt_style=camo shirt_color=olive shirt_color2=brown pants_style=camo pants_color=olive shoes_style=combat_boots shoes_color=black",
+    "skin_tone=sand eye_shape=downturned eye_color=hazel eye_size=2 eye_spacing=2 eye_height=1 iris_size=2 brow_style=arched nose_style=wide mouth_style=smile mouth_width=3 hair_style=curly_short hair_color=dark_brown facial_hair=mustache shirt_style=polo shirt_color=cream pants_style=shorts pants_color=khaki shoes_style=sandals shoes_color=brown"
+   ],
+   "tenues": [
+    "siberie",
+    "vipere",
+    "belier",
+    "blizzard"
+   ],
+   "distance": 5.2,
+   "ecart": 1.35,
+   "lacet": 160
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "capture": "t1_dos"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=tan eye_shape=hooded eye_color=brown eye_size=1 eye_spacing=1 eye_height=3 iris_size=2 brow_style=angled nose_style=pointed mouth_style=frown mouth_width=2 hair_style=slicked_back hair_color=soft_black facial_hair=full_beard shirt_style=flannel shirt_color=red shirt_color2=black pants_style=jeans pants_color=navy shoes_style=hiking_boots shoes_color=brown",
+    "skin_tone=light eye_shape=narrow eye_color=dark_brown eye_size=1 eye_spacing=2 eye_height=2 iris_size=1 brow_style=straight nose_style=small mouth_style=thin mouth_width=1 hair_style=crew hair_color=black facial_hair=none shirt_style=camo shirt_color=olive shirt_color2=brown pants_style=camo pants_color=olive shoes_style=combat_boots shoes_color=black",
+    "skin_tone=sand eye_shape=downturned eye_color=hazel eye_size=2 eye_spacing=2 eye_height=1 iris_size=2 brow_style=arched nose_style=wide mouth_style=smile mouth_width=3 hair_style=curly_short hair_color=dark_brown facial_hair=mustache shirt_style=polo shirt_color=cream pants_style=shorts pants_color=khaki shoes_style=sandals shoes_color=brown"
+   ],
+   "tenues": [
+    "siberie",
+    "vipere",
+    "belier",
+    "blizzard"
+   ],
+   "distance": 5.2,
+   "ecart": 1.35,
+   "lacet": -25,
+   "objets": {
+    "mainhand": "tacz:modern_kinetic_gun{GunId:\"tacz:m4a1\",GunFireMode:\"AUTO\"}"
+   }
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "capture": "t1_arme"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=tan eye_shape=hooded eye_color=brown eye_size=1 eye_spacing=1 eye_height=3 iris_size=2 brow_style=angled nose_style=pointed mouth_style=frown mouth_width=2 hair_style=slicked_back hair_color=soft_black facial_hair=full_beard shirt_style=flannel shirt_color=red shirt_color2=black pants_style=jeans pants_color=navy shoes_style=hiking_boots shoes_color=brown",
+    "skin_tone=light eye_shape=narrow eye_color=dark_brown eye_size=1 eye_spacing=2 eye_height=2 iris_size=1 brow_style=straight nose_style=small mouth_style=thin mouth_width=1 hair_style=crew hair_color=black facial_hair=none shirt_style=camo shirt_color=olive shirt_color2=brown pants_style=camo pants_color=olive shoes_style=combat_boots shoes_color=black",
+    "skin_tone=sand eye_shape=downturned eye_color=hazel eye_size=2 eye_spacing=2 eye_height=1 iris_size=2 brow_style=arched nose_style=wide mouth_style=smile mouth_width=3 hair_style=curly_short hair_color=dark_brown facial_hair=mustache shirt_style=polo shirt_color=cream pants_style=shorts pants_color=khaki shoes_style=sandals shoes_color=brown"
+   ],
+   "tenues": [
+    "ours",
+    "mastodonte",
+    "meute",
+    "rescape"
+   ],
+   "distance": 5.2,
+   "ecart": 1.35,
+   "lacet": 22
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "capture": "t2_face"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=tan eye_shape=hooded eye_color=brown eye_size=1 eye_spacing=1 eye_height=3 iris_size=2 brow_style=angled nose_style=pointed mouth_style=frown mouth_width=2 hair_style=slicked_back hair_color=soft_black facial_hair=full_beard shirt_style=flannel shirt_color=red shirt_color2=black pants_style=jeans pants_color=navy shoes_style=hiking_boots shoes_color=brown",
+    "skin_tone=light eye_shape=narrow eye_color=dark_brown eye_size=1 eye_spacing=2 eye_height=2 iris_size=1 brow_style=straight nose_style=small mouth_style=thin mouth_width=1 hair_style=crew hair_color=black facial_hair=none shirt_style=camo shirt_color=olive shirt_color2=brown pants_style=camo pants_color=olive shoes_style=combat_boots shoes_color=black",
+    "skin_tone=sand eye_shape=downturned eye_color=hazel eye_size=2 eye_spacing=2 eye_height=1 iris_size=2 brow_style=arched nose_style=wide mouth_style=smile mouth_width=3 hair_style=curly_short hair_color=dark_brown facial_hair=mustache shirt_style=polo shirt_color=cream pants_style=shorts pants_color=khaki shoes_style=sandals shoes_color=brown"
+   ],
+   "tenues": [
+    "ours",
+    "mastodonte",
+    "meute",
+    "rescape"
+   ],
+   "distance": 5.2,
+   "ecart": 1.35,
+   "lacet": 160
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "capture": "t2_dos"
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=tan eye_shape=hooded eye_color=brown eye_size=1 eye_spacing=1 eye_height=3 iris_size=2 brow_style=angled nose_style=pointed mouth_style=frown mouth_width=2 hair_style=slicked_back hair_color=soft_black facial_hair=full_beard shirt_style=flannel shirt_color=red shirt_color2=black pants_style=jeans pants_color=navy shoes_style=hiking_boots shoes_color=brown",
+    "skin_tone=light eye_shape=narrow eye_color=dark_brown eye_size=1 eye_spacing=2 eye_height=2 iris_size=1 brow_style=straight nose_style=small mouth_style=thin mouth_width=1 hair_style=crew hair_color=black facial_hair=none shirt_style=camo shirt_color=olive shirt_color2=brown pants_style=camo pants_color=olive shoes_style=combat_boots shoes_color=black",
+    "skin_tone=sand eye_shape=downturned eye_color=hazel eye_size=2 eye_spacing=2 eye_height=1 iris_size=2 brow_style=arched nose_style=wide mouth_style=smile mouth_width=3 hair_style=curly_short hair_color=dark_brown facial_hair=mustache shirt_style=polo shirt_color=cream pants_style=shorts pants_color=khaki shoes_style=sandals shoes_color=brown"
+   ],
+   "tenues": [
+    "ours",
+    "mastodonte",
+    "meute",
+    "rescape"
+   ],
+   "distance": 5.2,
+   "ecart": 1.35,
+   "lacet": -25,
+   "objets": {
+    "mainhand": "tacz:modern_kinetic_gun{GunId:\"tacz:m4a1\",GunFireMode:\"AUTO\"}"
+   }
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "capture": "t2_arme"
+  },
+  {
+   "fov": 70
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=tan eye_shape=hooded eye_color=brown eye_size=1 eye_spacing=1 eye_height=3 iris_size=2 brow_style=angled nose_style=pointed mouth_style=frown mouth_width=2 hair_style=slicked_back hair_color=soft_black facial_hair=full_beard shirt_style=flannel shirt_color=red shirt_color2=black pants_style=jeans pants_color=navy shoes_style=hiking_boots shoes_color=brown",
+    "skin_tone=light eye_shape=narrow eye_color=dark_brown eye_size=1 eye_spacing=2 eye_height=2 iris_size=1 brow_style=straight nose_style=small mouth_style=thin mouth_width=1 hair_style=crew hair_color=black facial_hair=none shirt_style=camo shirt_color=olive shirt_color2=brown pants_style=camo pants_color=olive shoes_style=combat_boots shoes_color=black",
+    "skin_tone=sand eye_shape=downturned eye_color=hazel eye_size=2 eye_spacing=2 eye_height=1 iris_size=2 brow_style=arched nose_style=wide mouth_style=smile mouth_width=3 hair_style=curly_short hair_color=dark_brown facial_hair=mustache shirt_style=polo shirt_color=cream pants_style=shorts pants_color=khaki shoes_style=sandals shoes_color=brown",
+    "skin_tone=beige eye_shape=upturned eye_color=grey eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=thick nose_style=medium mouth_style=neutral mouth_width=2 hair_style=undercut hair_color=dark_blonde facial_hair=short_beard shirt_style=jacket shirt_color=brown shirt_color2=light_grey pants_style=ripped_jeans pants_color=charcoal shoes_style=boots shoes_color=black",
+    "skin_tone=porcelain eye_shape=hooded eye_color=light_blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=straight nose_style=pointed mouth_style=thin mouth_width=2 hair_style=side_part hair_color=grey facial_hair=short_beard shirt_style=dress_shirt shirt_color=light_blue pants_style=trousers pants_color=navy shoes_style=dress_shoes shoes_color=black"
+   ],
+   "tenues": [
+    "citadin",
+    "ranger",
+    "gardien",
+    "cobra",
+    "siberie",
+    "vipere"
+   ],
+   "distance": 28,
+   "ecart": 1.6,
+   "lacet": 20
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "capture": "t5_loin"
+  },
+  {
+   "fov": 30
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "t5_loin_lunette"
+  },
+  {
+   "fov": 70
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=tan eye_shape=hooded eye_color=brown eye_size=1 eye_spacing=1 eye_height=3 iris_size=2 brow_style=angled nose_style=pointed mouth_style=frown mouth_width=2 hair_style=slicked_back hair_color=soft_black facial_hair=full_beard shirt_style=flannel shirt_color=red shirt_color2=black pants_style=jeans pants_color=navy shoes_style=hiking_boots shoes_color=brown",
+    "skin_tone=light eye_shape=narrow eye_color=dark_brown eye_size=1 eye_spacing=2 eye_height=2 iris_size=1 brow_style=straight nose_style=small mouth_style=thin mouth_width=1 hair_style=crew hair_color=black facial_hair=none shirt_style=camo shirt_color=olive shirt_color2=brown pants_style=camo pants_color=olive shoes_style=combat_boots shoes_color=black",
+    "skin_tone=sand eye_shape=downturned eye_color=hazel eye_size=2 eye_spacing=2 eye_height=1 iris_size=2 brow_style=arched nose_style=wide mouth_style=smile mouth_width=3 hair_style=curly_short hair_color=dark_brown facial_hair=mustache shirt_style=polo shirt_color=cream pants_style=shorts pants_color=khaki shoes_style=sandals shoes_color=brown",
+    "skin_tone=beige eye_shape=upturned eye_color=grey eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=thick nose_style=medium mouth_style=neutral mouth_width=2 hair_style=undercut hair_color=dark_blonde facial_hair=short_beard shirt_style=jacket shirt_color=brown shirt_color2=light_grey pants_style=ripped_jeans pants_color=charcoal shoes_style=boots shoes_color=black",
+    "skin_tone=porcelain eye_shape=hooded eye_color=light_blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=straight nose_style=pointed mouth_style=thin mouth_width=2 hair_style=side_part hair_color=grey facial_hair=short_beard shirt_style=dress_shirt shirt_color=light_blue pants_style=trousers pants_color=navy shoes_style=dress_shoes shoes_color=black"
+   ],
+   "tenues": [
+    "citadin",
+    "ranger",
+    "gardien",
+    "cobra",
+    "siberie",
+    "vipere"
+   ],
+   "distance": 22,
+   "ecart": 1.6,
+   "lacet": 20
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "capture": "t5_pres_meme_cadre"
+  },
+  {
+   "fov": 30
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "t5_pres_lunette"
+  },
+  {
+   "fov": 70
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=tan eye_shape=hooded eye_color=brown eye_size=1 eye_spacing=1 eye_height=3 iris_size=2 brow_style=angled nose_style=pointed mouth_style=frown mouth_width=2 hair_style=slicked_back hair_color=soft_black facial_hair=full_beard shirt_style=flannel shirt_color=red shirt_color2=black pants_style=jeans pants_color=navy shoes_style=hiking_boots shoes_color=brown",
+    "skin_tone=light eye_shape=narrow eye_color=dark_brown eye_size=1 eye_spacing=2 eye_height=2 iris_size=1 brow_style=straight nose_style=small mouth_style=thin mouth_width=1 hair_style=crew hair_color=black facial_hair=none shirt_style=camo shirt_color=olive shirt_color2=brown pants_style=camo pants_color=olive shoes_style=combat_boots shoes_color=black",
+    "skin_tone=sand eye_shape=downturned eye_color=hazel eye_size=2 eye_spacing=2 eye_height=1 iris_size=2 brow_style=arched nose_style=wide mouth_style=smile mouth_width=3 hair_style=curly_short hair_color=dark_brown facial_hair=mustache shirt_style=polo shirt_color=cream pants_style=shorts pants_color=khaki shoes_style=sandals shoes_color=brown",
+    "skin_tone=beige eye_shape=upturned eye_color=grey eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=thick nose_style=medium mouth_style=neutral mouth_width=2 hair_style=undercut hair_color=dark_blonde facial_hair=short_beard shirt_style=jacket shirt_color=brown shirt_color2=light_grey pants_style=ripped_jeans pants_color=charcoal shoes_style=boots shoes_color=black",
+    "skin_tone=porcelain eye_shape=hooded eye_color=light_blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=straight nose_style=pointed mouth_style=thin mouth_width=2 hair_style=side_part hair_color=grey facial_hair=short_beard shirt_style=dress_shirt shirt_color=light_blue pants_style=trousers pants_color=navy shoes_style=dress_shoes shoes_color=black"
+   ],
+   "tenues": [
+    "belier",
+    "blizzard",
+    "ours",
+    "mastodonte",
+    "meute",
+    "rescape"
+   ],
+   "distance": 28,
+   "ecart": 1.6,
+   "lacet": 20
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "capture": "t6_loin"
+  },
+  {
+   "fov": 30
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "t6_loin_lunette"
+  },
+  {
+   "fov": 70
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "persos": [
+    "skin_tone=fair eye_shape=almond eye_color=blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=natural nose_style=medium mouth_style=neutral mouth_width=2 hair_style=short_messy hair_color=chestnut facial_hair=stubble shirt_style=henley shirt_color=olive pants_style=jeans pants_color=denim shoes_style=boots shoes_color=brown",
+    "skin_tone=tan eye_shape=hooded eye_color=brown eye_size=1 eye_spacing=1 eye_height=3 iris_size=2 brow_style=angled nose_style=pointed mouth_style=frown mouth_width=2 hair_style=slicked_back hair_color=soft_black facial_hair=full_beard shirt_style=flannel shirt_color=red shirt_color2=black pants_style=jeans pants_color=navy shoes_style=hiking_boots shoes_color=brown",
+    "skin_tone=light eye_shape=narrow eye_color=dark_brown eye_size=1 eye_spacing=2 eye_height=2 iris_size=1 brow_style=straight nose_style=small mouth_style=thin mouth_width=1 hair_style=crew hair_color=black facial_hair=none shirt_style=camo shirt_color=olive shirt_color2=brown pants_style=camo pants_color=olive shoes_style=combat_boots shoes_color=black",
+    "skin_tone=sand eye_shape=downturned eye_color=hazel eye_size=2 eye_spacing=2 eye_height=1 iris_size=2 brow_style=arched nose_style=wide mouth_style=smile mouth_width=3 hair_style=curly_short hair_color=dark_brown facial_hair=mustache shirt_style=polo shirt_color=cream pants_style=shorts pants_color=khaki shoes_style=sandals shoes_color=brown",
+    "skin_tone=beige eye_shape=upturned eye_color=grey eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=thick nose_style=medium mouth_style=neutral mouth_width=2 hair_style=undercut hair_color=dark_blonde facial_hair=short_beard shirt_style=jacket shirt_color=brown shirt_color2=light_grey pants_style=ripped_jeans pants_color=charcoal shoes_style=boots shoes_color=black",
+    "skin_tone=porcelain eye_shape=hooded eye_color=light_blue eye_size=2 eye_spacing=2 eye_height=2 iris_size=2 brow_style=straight nose_style=pointed mouth_style=thin mouth_width=2 hair_style=side_part hair_color=grey facial_hair=short_beard shirt_style=dress_shirt shirt_color=light_blue pants_style=trousers pants_color=navy shoes_style=dress_shoes shoes_color=black"
+   ],
+   "tenues": [
+    "belier",
+    "blizzard",
+    "ours",
+    "mastodonte",
+    "meute",
+    "rescape"
+   ],
+   "distance": 22,
+   "ecart": 1.6,
+   "lacet": 20
+  },
+  {
+   "attendre": 25
+  },
+  {
+   "capture": "t6_pres_meme_cadre"
+  },
+  {
+   "fov": 30
+  },
+  {
+   "attendre": 20
+  },
+  {
+   "capture": "t6_pres_lunette"
+  },
+  {
+   "fov": 70
+  },
+  {
+   "attendre": 10
+  },
+  {
+   "persos": []
+  },
+  {
+   "fin": true
+  }
+ ]
+}
