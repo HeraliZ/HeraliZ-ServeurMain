@@ -71,6 +71,12 @@ def main(ident):
                     autorise = {"true", "false"}
                 if kp and k in kp and v not in autorise:
                     print("bad value", n, k, v, "allowed", sorted(kp[k])); pb += 1
+    # sand and gravel over nothing fall out of the arena as soon as it is placed: a hole to the void
+    par_place = {tuple(o["pos"]): racine["palette"][o["state"]]["Name"] for o in racine["blocks"]}
+    trous = sum(1 for (x, y, z), n in par_place.items() if n in ("minecraft:sand", "minecraft:gravel", "minecraft:red_sand")
+                and par_place.get((x, y - 1, z), "minecraft:light") == "minecraft:light")
+    if trous:
+        print("sand or gravel over nothing (holes in the floor):", trous); pb += 1
     print(f"{ident}: {len(noms)} block ids, {len(palette)} states, {len(blocs)} blocks, {pb} problem(s)")
     return pb
 

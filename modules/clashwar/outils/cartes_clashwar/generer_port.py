@@ -53,9 +53,10 @@ K.init(SX, SY, SZ, PAL_B, VAR_B, graine=33)
 from xl_carte import *  # noqa: E402,F401,F403
 
 QUAI_SOL = [(M + "stone_bricks", 9), (M + "cracked_stone_bricks", 2)]
-BETON = [(D + "beton_piste", 12), (M + "light_gray_wool", 3)]
+BETON = [(D + "beton_piste", 1)]
+BORDURE = M + "stone_bricks"
 CHAUSSEE = [(M + "black_wool", 10), (M + "green_wool", 3)]
-VASE = [(M + "gravel", 2), (U + "terre_craquelee", 7), (M + "coarse_dirt", 5), (M + "mud", 5)]       # quay foot -> wet middle
+VASE = [(M + "coarse_dirt", 4), (M + "gray_concrete", 6), (M + "purple_wool", 5), (M + "black_terracotta", 3), (M + "mud", 3)]   # quay foot -> dry mud -> wet middle
 
 
 def surfaces():
@@ -65,6 +66,15 @@ def surfaces():
     # the road: from the customs house down to the bridge, and along the back of the quay
     surface(72, 12, 89, 54, CHAUSSEE, graine=6, echelle=12)
     surface(2, 50, 144, 54, CHAUSSEE, graine=6, echelle=12)
+    # curb one block wide between the road and the concrete yards
+    for z in range(12, 50):
+        for x in (71, 90):
+            W.set(x, G, z, BORDURE)
+    for x in range(2, 146):
+        if not 72 <= x <= 89:
+            W.set(x, G, 49, BORDURE)
+    for z in range(49, 55):
+        W.set(145, G, z, BORDURE)
     for z in range(13, 50):
         if z % 5 < 3:
             W.set(80, G, z, D + "marquage_blanc")

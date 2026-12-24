@@ -329,7 +329,7 @@ class Barre:
         u0 = p + 8
         for dv, n in ((P, 3), (P + 1, 2), (P + 2, 1)):
             for k in range(n):
-                l.set(u0, S + k, dv, [M + "iron_block", M + "orange_wool", M + "terracotta"][(k + dv) % 3])
+                l.set(u0, S + k, dv, M + "orange_wool")
         # bench next to the door (babushka bench)
         l.set(p, S, P, oriente(D + "banc_parc", l.d("+v")))
         l.set(p - 1, S, P, oriente(D + "banc_parc", l.d("+v")))
@@ -500,22 +500,21 @@ class Barre:
 
 
 # ------------------------------------------------------------------------------------------------ styles
+# 24/12: beige brick or grey panels, sober bands, one material per role (no scattered blocks)
 STYLE_BRIQUE = {
-    "mur": M + "bricks", "mur_var": M + "bricks", "joint": None, "bandeau": M + "light_gray_concrete", "socle": M + "stone",
-    "sol_hall": M + "smooth_stone", "sol_appart": M + "spruce_planks", "sol_appart2": M + "brown_terracotta",
-    "toit": M + "black_concrete", "toit2": M + "gray_concrete", "acrotere": M + "stone_bricks",
-    "cloison": M + "white_wool", "mur_cage": M + "white_wool", "mur_cage_bas": M + "stone",
-    "peinture_bas": M + "green_concrete", "peinture_haut": M + "white_wool",
-    "marche": M + "stone_brick", "sous_marche": M + "stone", "palier": M + "polished_andesite", "rampe": D + "balustrade_fer",
+    "mur": M + "red_terracotta", "mur_var": None, "joint": None, "bandeau": M + "smooth_stone", "socle": D + "beton_banche",
+    "sol_hall": D + "carreaux_terre_cuite", "sol_appart": D + "parquet_clair", "sol_appart2": D + "parquet_sombre",
+    "toit": M + "sponge", "toit2": M + "sponge", "acrotere": M + "smooth_stone",
+    "cloison": D + "lambris_blanc", "mur_cage": D + "enduit_blanc", "mur_cage_bas": D + "beton_banche",
+    "peinture_bas": D + "beton_peint_vert", "peinture_haut": D + "enduit_blanc",
+    "marche": M + "stone_brick", "sous_marche": D + "beton_banche", "palier": M + "polished_andesite", "rampe": D + "balustrade_fer",
     "vitre_cage": M + "gray_stained_glass_pane", "vitre": M + "gray_stained_glass_pane", "vitre_cassee": M + "iron_bars",
-    "barreaux": M + "iron_bars", "dalle_balcon": M + "smooth_stone", "garde_plein": M + "light_gray_concrete",
-    "garde_bois": M + "gold_block", "garde_tole": M + "pink_wool", "vitre_balcon": M + "glass_pane", "cadre_balcon": M + "coal_block",
-    "auvent": M + "smooth_stone", "poteau_auvent": M + "stone_brick_wall", "sol_arche": M + "black_concrete",
-    "edicule": M + "bricks", "porte_toit": M + "lapis_block", "ventil": M + "stone_bricks",
+    "barreaux": M + "iron_bars", "dalle_balcon": M + "smooth_stone", "garde_plein": D + "beton_banche",
+    "garde_bois": M + "gold_block", "garde_tole": M + "pink_wool", "vitre_balcon": M + "glass_pane", "cadre_balcon": M + "smooth_stone",
+    "auvent": M + "smooth_stone", "poteau_auvent": M + "stone_brick_wall", "sol_arche": M + "black_wool",
+    "edicule": M + "red_terracotta", "porte_toit": M + "lapis_block", "ventil": M + "smooth_stone",
 }
 STYLE_PANNEAU = dict(STYLE_BRIQUE)
 STYLE_PANNEAU.update({
-    "mur": M + "blue_concrete", "mur_var": M + "smooth_stone", "joint": M + "light_gray_concrete", "bandeau": M + "orange_terracotta",
-    "socle": M + "andesite", "cloison": M + "yellow_wool", "peinture_bas": M + "cyan_terracotta", "edicule": M + "light_gray_concrete",
-    "sol_appart": M + "oak_planks",
+    "mur": M + "blue_concrete", "edicule": M + "blue_concrete",
 })
